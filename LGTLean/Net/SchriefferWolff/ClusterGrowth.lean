@@ -37,7 +37,7 @@ The clusters of a diagonal operator on `ℓ²`, with any degeneracy, and of an o
 orthonormal basis of eigenvectors are `ManyBody.isClusterSplitting_diagonalOperator` and
 `ManyBody.IsClusterSplitting.of_hilbertBasis`.
 
-The file states no gauge theory and belongs in QICLean. The statements are not taken from a source.
+The statements are not taken from a source.
 -/
 
 open scoped lp InnerProductSpace

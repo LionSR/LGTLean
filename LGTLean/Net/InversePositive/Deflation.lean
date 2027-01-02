@@ -12,9 +12,6 @@ Divide by a strictly positive bottom eigenvector before differencing.
 Every other eigenvalue is divided by the bottom eigenvalue. Each
 such eigenspace is carried bijectively onto the corresponding one
 on the shorter chain.
-
-Move this matrix result to QICLean once the interface for products
-of nonsymmetric factors has settled.
 -/
 
 open Matrix Finset
@@ -81,7 +78,7 @@ theorem lift (h : Deflation M l v N) (hy : y ≠ 0) (he : N *ᵥ y = r • y) :
     ∃ x, project v x = y ∧ M *ᵥ x = (r * l) • x := by
   have hn : r ≠ 1 := fun hr ↦ h.separate y hy (by rw [he, hr, one_smul])
   rw [h.reduced] at he
-  obtain ⟨z,hz,he'⟩ := derivative_lift h.one he hn
+  obtain ⟨z, hz, he'⟩ := derivative_lift h.one he hn
   refine ⟨v * z, ?_, ?_⟩
   · have hv : v * z / v = z := by
       ext i

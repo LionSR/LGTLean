@@ -17,9 +17,6 @@ They give *lower* bounds on the spectral parameter `r`.
 The second bound uses the previous diagonal of the opposite
 factor, through its residual `b`. This matters when the two
 diagonals have different orders of growth.
-
-Move this matrix result to QICLean once the interface for products
-of nonsymmetric factors has settled.
 -/
 
 open Matrix Finset
@@ -124,7 +121,7 @@ theorem second (h : Window P Q K R d D E u v b)
     have hk : a * (r * l + b * z) ≤ r * x := by
       exact (le_add_of_nonneg_right (mul_nonneg hp hn)).trans aux
     linarith only [mul_le_mul_of_nonneg_left he' ha.le, mul_le_mul_of_nonneg_left hk h.hE,
-      mul_le_mul_of_nonneg_right h₂ (mul_pos g.hr g.hx).le,h₀]
+      mul_le_mul_of_nonneg_right h₂ (mul_pos g.hr g.hx).le, h₀]
   have hd : b * (K * x) ≤ r * l + b * z := by
     linarith only [mul_le_mul_of_nonneg_left g.prev h.hb, mul_le_mul_of_nonneg_right hb.le g.hl]
   apply le_of_mul_le_mul_right _ g.hx

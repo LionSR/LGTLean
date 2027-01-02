@@ -20,8 +20,8 @@ estimates are made in the block norms of `LGTLean/Reduction/ProductVacuum/BlockN
 The file also has the two estimates `‖e^a‖ ≤ e^{‖a‖}` and `‖e^a - 1‖ ≤ ‖a‖ e^{‖a‖}` in a Banach
 algebra, and the resulting bound for the difference of two conjugations.
 
-This file mentions no gauge theory; it belongs in QICLean. It is stated here for the
-perturbation of product vacua (`LGTLean/Reduction/ProductVacuum/Gap.lean`).
+It is stated here for the perturbation of product vacua
+(`LGTLean/Reduction/ProductVacuum/Gap.lean`).
 
 ## Main definitions
 

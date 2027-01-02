@@ -21,8 +21,7 @@ with `δ(T) = O(l² e^{-c T})`, and `tr e^{-T H_s} ≤ tr e^{-T H_1}`. At a time
 `log l` there is no room for a second eigenvalue
 (`LGT.TraceSpectrum.exists_top_of_trace_le`, `LGT.TraceSpectrum.exists_time`).
 
-That an exponential decay in imaginary time gives a gap is standard. This file mentions no gauge
-theory; it belongs in QICLean.
+That an exponential decay in imaginary time gives a gap is standard.
 -/
 
 open Finset Filter

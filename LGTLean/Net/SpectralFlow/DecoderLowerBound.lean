@@ -11,8 +11,6 @@ import LGTLean.Net.SpectralFlow.Decoder
 If a region supports a coherent decoder of error `ε`, it supports a contraction with
 an off-diagonal matrix element of modulus at least `1 - 2 ε²`. Consequently the accuracy
 of erasure detection on the same region places a lower bound on decoding error.
-
-This belongs with quantum channels on finite systems in QICLean once its interface settles.
 -/
 
 open Matrix Finset

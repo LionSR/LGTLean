@@ -9,11 +9,9 @@ import LGTLean.Gauge.Lattices.PairWaves
 /-!
 # Sharp mass and momentum bounds on a hopping error
 
-The weight is exponential in the graph distance. Its contribution
-involves two separate quantities. Internal variations cost only the
-mass, while oscillations of the mean cost a one-coordinate second
-moment. Both use the original exponential rate. The estimates are
-uniform over all torus periods. This file belongs in QICLean.
+The weight is exponential in the graph distance. Its contribution involves two separate quantities.
+Internal variations cost only the mass, while oscillations of the mean cost a one-coordinate second
+moment. Both use the original exponential rate. The estimates are uniform over all torus periods.
 -/
 
 open Finset ManyBody

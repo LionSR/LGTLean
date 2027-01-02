@@ -14,8 +14,6 @@ the characteristic polynomial of `B` be `∏_i (X - λ_i)`. Then there is an ort
 eigenvectors of `A` with the same index, with eigenvalues that differ by at most `η` from `λ_i`
 (`LGT.exists_eigenbasis_near`). This is Weyl's perturbation bound for the eigenvalues in increasing
 order, without the order in the statement.
-
-This file mentions no gauge theory and belongs in QICLean.
 -/
 
 open Matrix Polynomial

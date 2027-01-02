@@ -11,8 +11,6 @@ import LGTLean.Net.Readout.Reduction
 To reproduce the logical marginal, a channel may replace everything
 outside the readout support by a fixed state. This costs no accuracy,
 even on transition matrices.
-
-These finite-register lemmas belong with site placement and channels in QICLean.
 -/
 
 open Finset Matrix

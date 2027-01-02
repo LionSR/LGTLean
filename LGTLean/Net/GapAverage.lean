@@ -30,8 +30,6 @@ them arbitrary, the same average inverts the commutator on the block-off-diagona
 Both maps preserve every closed subalgebra that contains `X` and the local part of the generator
 (`average_mem`, `primitive_mem`).
 
-This file mentions no gauge theory and belongs in QICLean.
-
 Source: the commutator equation of perturbation theory, arXiv:1105.0675, lines 1799–1895, and
 arXiv:1509.05386, lines 1256–1284, where the spectrum is integer. A
 weighted time average for a generator with a gap is used by Hastings and Wen,

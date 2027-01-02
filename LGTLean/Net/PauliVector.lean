@@ -15,8 +15,6 @@ A Pauli string on the qubits `J` is, up to a phase, a function `J → 𝔽₂ ×
 `(0, 1)` and `(1, 1)` stand for `X`, `Z` and `Y`. Two strings anticommute if and only if their
 symplectic form is `1`. The number of qubits on which the string is not the identity, modulo two, is
 a quadratic form with this polar form (`ManyBody.PauliVector.form`).
-
-The file mentions no gauge theory and is to be moved to QICLean.
 -/
 
 namespace ManyBody

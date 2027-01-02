@@ -30,8 +30,6 @@ kernel with a square root (`LGT.ClassHeat.isLinkKernel_loop`).
 
 If `h ≥ γ` on the functions of mean zero, `|K_s - 1| ≤ |G| e^{-s γ}`
 (`LGT.ClassHeat.abs_loop_sub_one_le`).
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open Matrix Finset MeasureTheory Filter ManyBody

@@ -27,8 +27,8 @@ makes sense in infinite volume.
 agrees with that of `H` on the vectors orthogonal to `ψ`. The two statements are
 `LGT.norm_integral_inner_propagator_le` and `LGT.nonneg_commutator_of_eigen` for `H'`.
 
-The statements mention no gauge theory; the file moves to QICLean with `LGT.FluxTail`. That a gap is
-equivalent to such conditions is standard; the forms here and the proofs are the library's own.
+That a gap is equivalent to such conditions is standard; the forms here and the proofs are the
+library's own.
 
 ## Main results
 

@@ -40,8 +40,8 @@ private theorem radius_exit {u : 𝕍} (hu : u ∈ boxSites L R (2 * R)) (hr : r
     1 / 2 ≤ ∑ q ∈ D, ∑ z ∈ W, (faceCount z.val k h * w +
       (∑ i, faceCount (q i).val (u i).val r) * Real.tanh y) *
       timePair L N w y (pt L N u k) (pt L N q z) := by
-  obtain ⟨hb,hx⟩ := block_internal hl hn hu hr hh
-  have he := lt_of_not_ge fun h ↦ hno ⟨_,hb,_,hx,h⟩
+  obtain ⟨hb, hx⟩ := block_internal hl hn hu hr hh
+  have he := lt_of_not_ge fun h ↦ hno ⟨_, hb, _, hx, h⟩
   have he' := exitWeight_centredBox_le_sum (M := sides L N)
     (t := spaceTime (Real.tanh y) w)
     (fun i ↦ (spaceTime_mem hw hw₁ hy i).1) (fun i ↦ (spaceTime_mem hw hw₁ hy i).2)
@@ -50,9 +50,9 @@ private theorem radius_exit {u : 𝕍} (hu : u ∈ boxSites L R (2 * R)) (hr : r
   refine (sum_le_sum_of_subset_of_nonneg (block_inside hl hu hr) (fun v _ _ ↦
     sum_nonneg fun i _ ↦ mul_nonneg (mul_nonneg (faceCount_nonneg _ _ _)
       (spaceTime_mem hw hw₁ hy i).1) (timePair_nonneg hw hw₁ hy _ _))).trans ?_
-  rw [sum_image (columnEquiv L N).injective.injOn,sum_product]
+  rw [sum_image (columnEquiv L N).injective.injOn, sum_product]
   refine le_of_eq (sum_congr rfl fun q _ ↦ sum_congr rfl fun z _ ↦ ?_)
-  rw [Fintype.sum_option,← sum_mul,← add_mul,sum_mul]
+  rw [Fintype.sum_option, ← sum_mul, ← add_mul, sum_mul]
   rfl
 
 private theorem centre_exit {u : 𝕍} (hu : u ∈ boxSites L R (2 * R)) :
@@ -60,15 +60,15 @@ private theorem centre_exit {u : 𝕍} (hu : u ∈ boxSites L R (2 * R)) :
       timePair L N w y (pt L N u k) (pt L N q z) := by
   have he := sum_le_sum (s := range R) fun r hr ↦
     radius_exit hw hw₁ hy hl hn hh hno hu (mem_range.mp hr)
-  rw [sum_const,card_range,nsmul_eq_mul,mul_one_div,sum_comm] at he
+  rw [sum_const, card_range, nsmul_eq_mul, mul_one_div, sum_comm] at he
   refine he.trans (sum_le_sum fun q _ ↦ ?_)
   rw [sum_comm]
   refine sum_le_sum fun z _ ↦ ?_
-  rw [← sum_mul,sum_add_distrib,sum_const,card_range,nsmul_eq_mul,← sum_mul,
-    sum_comm,Fin.sum_univ_two,add_comm]
+  rw [← sum_mul, sum_add_distrib, sum_const, card_range, nsmul_eq_mul, ← sum_mul,
+    sum_comm, Fin.sum_univ_two, add_comm]
   refine mul_le_mul_of_nonneg_right (add_le_add ?_ ?_) (timePair_nonneg hw hw₁ hy _ _)
   · refine mul_le_mul_of_nonneg_right ?_ (tanh_nonneg hy)
-    linarith only [sum_faceCount (q 0).val (u 0).val R,sum_faceCount (q 1).val (u 1).val R]
+    linarith only [sum_faceCount (q 0).val (u 0).val R, sum_faceCount (q 1).val (u 1).val R]
   · gcongr
     exact mul_le_of_le_one_right (faceCount_nonneg _ _ _) hw₁.le
 
@@ -77,17 +77,17 @@ private theorem block_exit_sum :
       timeBlock w y D (k : ZMod N) z := by
   have he := sum_le_sum (s := boxSites L R (2 * R)) fun _ hu ↦
     centre_exit hw hw₁ hy hl hn hh hno hu
-  rw [sum_const,nsmul_eq_mul,card_boxSites R (by omega : 2 * R ≤ L),
-    show 2 * R - R = R by omega,Nat.cast_pow] at he
+  rw [sum_const, nsmul_eq_mul, card_boxSites R (by omega : 2 * R ≤ L),
+    show 2 * R - R = R by omega, Nat.cast_pow] at he
   have he' := he.trans (sum_le_sum_of_subset_of_nonneg (boxSites_middle hl)
     (fun p _ _ ↦ sum_nonneg fun q _ ↦ sum_nonneg fun z _ ↦ mul_nonneg
       (add_nonneg (mul_nonneg (by norm_num) (tanh_nonneg hy))
         (mul_nonneg (Nat.cast_nonneg _) (faceCount_nonneg _ _ _)))
       (timePair_nonneg hw hw₁ hy _ _)))
-  rw [sum_congr rfl fun _ _ ↦ sum_comm,sum_comm] at he'
+  rw [sum_congr rfl fun _ _ ↦ sum_comm, sum_comm] at he'
   refine le_trans (le_of_eq ?_) (he'.trans (le_of_eq ?_))
   · ring
-  · simp only [timeBlock,mul_sum]
+  · simp only [timeBlock, mul_sum]
 
 omit hw hw₁ hy hl hn hh hno in
 private theorem face_time_sum :
@@ -98,7 +98,7 @@ private theorem face_time_sum :
   have h₂ : ((W).filter fun z ↦ z.val + h = k).card ≤ 1 := by
     refine card_le_one.mpr fun z hz z' hz' ↦ ZMod.val_injective N ?_
     exact Nat.add_right_cancel ((mem_filter.mp hz).2.trans (mem_filter.mp hz').2.symm)
-  simp only [faceCount,sum_add_distrib,sum_boole]
+  simp only [faceCount, sum_add_distrib, sum_boole]
   exact_mod_cast show _ + _ ≤ 2 by exact Nat.add_le_add h₁ h₂
 
 omit hw hw₁ hy hl hn hh hno in
@@ -107,13 +107,13 @@ private theorem face_time_eq (z : ZMod N) :
       faceCount z.val k h * timeBlock w y D (0 : ZMod N) h := by
   by_cases h₁ : z.val = k + h
   · have hz : z - k = (h : ZMod N) := by
-      rw [← ZMod.natCast_zmod_val z,h₁,Nat.cast_add,add_sub_cancel_left]
-    rw [timeBlock_shift _ _ _ (k : ZMod N),hz]
+      rw [← ZMod.natCast_zmod_val z, h₁, Nat.cast_add, add_sub_cancel_left]
+    rw [timeBlock_shift _ _ _ (k : ZMod N), hz]
   by_cases h₂ : z.val + h = k
   · have hz : k - z = (h : ZMod N) := by
-      rw [← h₂,Nat.cast_add,ZMod.natCast_zmod_val,add_sub_cancel_left]
-    rw [timeBlock_comm _ _ _ (k : ZMod N),timeBlock_shift _ _ _ z,hz]
-  simp only [faceCount,ite_eq_right h₁,ite_eq_right h₂,add_zero,zero_mul]
+      rw [← h₂, Nat.cast_add, ZMod.natCast_zmod_val, add_sub_cancel_left]
+    rw [timeBlock_comm _ _ _ (k : ZMod N), timeBlock_shift _ _ _ z, hz]
+  simp only [faceCount, ite_eq_right h₁, ite_eq_right h₂, add_zero, zero_mul]
 
 /-- At every mesh where the finite criterion fails, block correlations
 must account for the exits through either the sides or the two lids. -/
@@ -121,16 +121,16 @@ theorem block_exit :
     R ^ 3 / 2 ≤ 4 * (2 * h + 1) * Real.tanh y * timeBlock w y D (0 : ZMod N) 0 +
       2 * R * timeBlock w y D (0 : ZMod N) h := by
   have he := block_exit_sum hw hw₁ hy hl hn hh hno
-  simp only [add_mul,sum_add_distrib,mul_assoc (R : ℝ),face_time_eq] at he
+  simp only [add_mul, sum_add_distrib, mul_assoc (R : ℝ), face_time_eq] at he
   refine he.trans (add_le_add ?_ ?_)
   · have ht := tanh_nonneg hy
     refine (sum_le_sum fun z _ ↦ mul_le_mul_of_nonneg_left (timeBlock_le hw hw₁ hy D k z)
       (mul_nonneg (by norm_num) ht)).trans ?_
-    rw [sum_const,nsmul_eq_mul]
+    rw [sum_const, nsmul_eq_mul]
     have hn' := timeBlock_nonneg (N := N) hw hw₁ hy D 0 0
     exact (mul_le_mul_of_nonneg_right (card_window_le N k h) (by positivity)).trans
       (le_of_eq (by ring))
-  · rw [← mul_sum,← sum_mul,← mul_assoc,mul_comm (2 : ℝ)]
+  · rw [← mul_sum, ← sum_mul, ← mul_assoc, mul_comm (2 : ℝ)]
     exact mul_le_mul_of_nonneg_right
       (mul_le_mul_of_nonneg_left face_time_sum (Nat.cast_nonneg _))
       (timeBlock_nonneg hw hw₁ hy _ _ _)

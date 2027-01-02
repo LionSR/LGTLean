@@ -19,8 +19,6 @@ with `W`, the family can be replaced by its average `(1/m) ∑_{k<m} φ^k V`
   carries the local spaces along (`LGT.PatternGap.IsEnergySymmetry.exists_averageFamily`).
 
 So a decomposition that is not invariant gives an invariant one, whatever its origin.
-
-The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open ManyBody LGT.FluxTail LGT.ProductVacuum

@@ -28,16 +28,17 @@ private theorem spin_kernel {τ : ℝ} (hτ : 0 < τ) (hτ' : τ < 1) :
       IsLinearKernel (fun x y : ℤˣ ↦ 1 + τ * (((x : ℤ) : ℝ) * ((y : ℤ) : ℝ))) κ
         (fun x ↦ ((x : ℤ) : ℝ)) ζ ((1 + τ) ^ 2 / τ) := by
   let e (x : ℤˣ) (_ : Unit) := signEquiv.symm x
-  have he (x : ℤˣ) (i) : sgn (e x i) = ((x : ℤ) : ℝ) := by simp [e,sgn]
+  have he (x : ℤˣ) (i) : sgn (e x i) = ((x : ℤ) : ℝ) := by simp [e, sgn]
   have h := isLinearKernel_column (ι := Unit) hτ hτ'
   let K (x : ℤˣ) (u : Unit → Multiplicative (ZMod 2)) :=
     ∏ i, (1 + Real.sqrt τ * (sgn (e x i) * sgn (u i))) / Real.sqrt 2
-  refine ⟨K,fun u ↦ ∑ i, 1 * ((1 + τ) / Real.sqrt τ * sgn (u i)),?_⟩
+  refine ⟨K, fun u ↦ ∑ i, 1 * ((1 + τ) / Real.sqrt τ * sgn (u i)), ?_⟩
   constructor <;> intro x y
-  · simpa only [he,Fintype.prod_unique] using h.nonneg (e x) (e y)
-  · simpa only [K,he,Fintype.prod_unique] using h.factor (e x) (e y)
-  · simpa only [K,he,Fintype.prod_unique,Fintype.sum_unique] using h.mean (e x) (e y)
-  · simpa only [K,he,Fintype.prod_unique,Fintype.sum_unique,Fintype.card_unit,Nat.cast_one,one_mul]
+  · simpa only [he, Fintype.prod_unique] using h.nonneg (e x) (e y)
+  · simpa only [K, he, Fintype.prod_unique] using h.factor (e x) (e y)
+  · simpa only [K, he, Fintype.prod_unique, Fintype.sum_unique] using h.mean (e x) (e y)
+  · simpa only [K, he, Fintype.prod_unique, Fintype.sum_unique, Fintype.card_unit, Nat.cast_one,
+      one_mul]
       using h.second (e x) (e y)
 
 variable {I : Type*} [Fintype I] [DecidableEq I] {L : ℕ} [NeZero L]
@@ -54,13 +55,13 @@ theorem gradient_correlation {τ : ℝ} (hτ : 0 < τ) (hτ' : τ < 1)
     (hg : ∀ j i, g j i * ∑ u, W u = ∑ u, P u * ((u j i : ℤ) : ℝ) * W u)
     (j : ZMod L) :
     ∑ i, (g j i - g (j + 1) i) ^ 2 ≤ (1 + τ) ^ 2 / τ := by
-  obtain ⟨κ,ζ,hk⟩ := spin_kernel hτ hτ'
+  obtain ⟨κ, ζ, hk⟩ := spin_kernel hτ hτ'
   let β (i) := g j i - g (j + 1) i
   let C := ∑ i, β i ^ 2
   let r (u : ZMod L → 𝕊) :=
     (∑ i, β i * ((u j i : ℤ) : ℝ)) - ∑ i, β i * ((u (j + 1) i : ℤ) : ℝ)
   let Z := ∑ u, W u
-  have hc : ∑ u, r u ^ 2 * W u ≤ C * ((1+τ)^2/τ) * Z := by
+  have hc : ∑ u, r u ^ 2 * W u ≤ C * ((1 + τ) ^ 2 / τ) * Z := by
     unfold Z
     simp only [hw]
     exact (hk.weighted_product β).cycle_bound hd j
@@ -72,27 +73,27 @@ theorem gradient_correlation {τ : ℝ} (hτ : 0 < τ) (hτ' : τ < 1)
         ∑ i, β i * (P u * ((u j i : ℤ) : ℝ) * W u -
           P u * ((u (j + 1) i : ℤ) : ℝ) * W u) := by
       unfold r
-      rw [← sum_sub_distrib,mul_sum,sum_mul]
+      rw [← sum_sub_distrib, mul_sum, sum_mul]
       exact sum_congr rfl fun _ _ ↦ by ring
     simp only [hu]
     rw [sum_comm]
     unfold C
     rw [sum_mul]
     refine sum_congr rfl fun i _ ↦ ?_
-    rw [← mul_sum,sum_sub_distrib,← hg,← hg]
+    rw [← mul_sum, sum_sub_distrib, ← hg, ← hg]
     unfold β Z
     ring
-  have hl : 0 ≤ ∑ u, (r u - C * P u)^2 * W u :=
+  have hl : 0 ≤ ∑ u, (r u - C * P u) ^ 2 * W u :=
     sum_nonneg fun u _ ↦ mul_nonneg (sq_nonneg _) (hn u)
-  have hv (u) : (r u - C * P u)^2 * W u = r u ^ 2 * W u -
-      2 * C * (P u * r u * W u) + C^2 * W u := by
-    rw [sub_sq,mul_pow,hp]
+  have hv (u) : (r u - C * P u) ^ 2 * W u = r u ^ 2 * W u -
+      2 * C * (P u * r u * W u) + C ^ 2 * W u := by
+    rw [sub_sq, mul_pow, hp]
     ring
-  simp only [hv,sum_add_distrib,sum_sub_distrib,← mul_sum,he] at hl
+  simp only [hv, sum_add_distrib, sum_sub_distrib, ← mul_sum, he] at hl
   change C ≤ _
   by_contra! h
   have hq : 0 < C := lt_trans (by positivity) h
   change 0 < Z at hz
-  linarith only [mul_lt_mul_of_pos_right (mul_lt_mul_of_pos_left h hq) hz,hl,hc]
+  linarith only [mul_lt_mul_of_pos_right (mul_lt_mul_of_pos_left h hq) hz, hl, hc]
 
 end LGT.Ising.Boundary

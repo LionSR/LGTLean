@@ -28,7 +28,7 @@ variable {J E : Type} [Fintype J] [DecidableEq J] [Fintype E]
 local notation "𝕁" => J → ZMod 2
 
 def shiftStep (p : 𝕁) : Module.End ℝ (𝕁 → ℝ) where
-  toFun f u := f (u+p)
+  toFun f u := f (u + p)
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
 
@@ -37,12 +37,12 @@ def signStep (x : J) : Module.End ℝ (𝕁 → ℝ) where
   map_add' f g := by funext u; exact mul_add _ _ _
   map_smul' s f := by funext u; exact mul_left_comm _ s _
 
-theorem sum_shift (p : 𝕁) (f : 𝕁 → ℝ) : ∑ u, f (u+p) = ∑ u, f u :=
+theorem sum_shift (p : 𝕁) (f : 𝕁 → ℝ) : ∑ u, f (u + p) = ∑ u, f u :=
   Equiv.sum_comp (Equiv.addRight p) f
 
 private theorem shift_symm (p : 𝕁) (f g : 𝕁 → ℝ) :
     f ⬝ᵥ shiftStep p g = shiftStep p f ⬝ᵥ g := by
-  change (∑ u, f u * g (u+p)) = ∑ u, f (u+p) * g u
+  change (∑ u, f u * g (u + p)) = ∑ u, f (u + p) * g u
   rw [← sum_shift p]
   simp only [cancel_pair]
 
@@ -62,15 +62,16 @@ theorem momentAction_apply (h : 𝕁 → ℝ) (u : 𝕁) :
     momentAction src dst a b h u =
       (∑ i, a i * h (u + pairCharge (src i) (dst i))) +
       (∑ x, b x * (if u x = 0 then 1 else -1)) * h u := by
-  simp only [momentAction,LinearMap.add_apply,LinearMap.sum_apply,LinearMap.smul_apply,
-    Pi.add_apply,Finset.sum_apply,Pi.smul_apply,smul_eq_mul,sum_mul,mul_assoc]
+  simp only [momentAction, LinearMap.add_apply, LinearMap.sum_apply, LinearMap.smul_apply,
+    Pi.add_apply, Finset.sum_apply, Pi.smul_apply, smul_eq_mul, sum_mul, mul_assoc]
   rfl
 
 theorem momentAction_symm (f g : 𝕁 → ℝ) :
     f ⬝ᵥ momentAction src dst a b g = momentAction src dst a b f ⬝ᵥ g := by
-  simp only [momentAction,LinearMap.add_apply,LinearMap.sum_apply,LinearMap.smul_apply,
-    dotProduct_add,add_dotProduct,sum_dotProduct,dotProduct_sum,smul_dotProduct,dotProduct_smul,
-    sign_symm,shift_symm]
+  simp only [momentAction, LinearMap.add_apply, LinearMap.sum_apply, LinearMap.smul_apply,
+    dotProduct_add, add_dotProduct, sum_dotProduct, dotProduct_sum, smul_dotProduct,
+      dotProduct_smul,
+    sign_symm, shift_symm]
 
 variable {a b}
 
@@ -84,17 +85,17 @@ theorem exists_moment_eigenvector (ha : ∀ i, 0 ≤ a i) (hb : ∀ x, 0 ≤ b x
   · intro h hh hn
     have h₀ := IsMoment.zero hh
     simp [hn] at h₀
-  · rintro (i|x)
+  · rintro (i | x)
     · exact ha i
     exact hb x
   · intro x
     rw [Fintype.sum_sum_type]
-    simp only [momentAction,LinearMap.add_apply,LinearMap.sum_apply,LinearMap.smul_apply]
+    simp only [momentAction, LinearMap.add_apply, LinearMap.sum_apply, LinearMap.smul_apply]
     rfl
-  rintro (i|x) h hh s hs hs'
-  · obtain ⟨g,r,hg,hg'⟩ := Realized.add_pair hh (src i) (dst i) hs.le hs'.le
-    exact ⟨g,hg,r,funext hg'⟩
-  obtain ⟨g,r,hg,hg'⟩ := Realized.move hh x hs.le hs'.le
-  exact ⟨g,hg,r,funext hg'⟩
+  rintro (i | x) h hh s hs hs'
+  · obtain ⟨g, r, hg, hg'⟩ := Realized.add_pair hh (src i) (dst i) hs.le hs'.le
+    exact ⟨g, hg, r, funext hg'⟩
+  obtain ⟨g, r, hg, hg'⟩ := Realized.move hh x hs.le hs'.le
+  exact ⟨g, hg, r, funext hg'⟩
 
 end LGT.Ising.Boundary

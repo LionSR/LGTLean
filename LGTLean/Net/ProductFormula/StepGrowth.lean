@@ -21,7 +21,7 @@ observable, it suffices to know how these grow: here `Φ_j z C` is an arbitrary 
 vectors that grow at most by the factors `e^{λ_j}` in one step, and `Ψ X c` a bound of operators
 that grows at most by `e^v`.
 
-These statements mention no gauge theory and belong in QICLean. They are not taken from a source.
+They are not taken from a source.
 -/
 
 open NormedSpace ProductFormula Set

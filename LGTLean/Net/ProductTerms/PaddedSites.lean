@@ -19,8 +19,6 @@ The states of the sites with the idle factors in the state `0` are labels as in
 becomes an operator on the positions that does not act on the idle factors
 (`LGT.ProductTerms.siteOp`). It commutes with the restriction to the labels that are used, and to
 sets of states of the single sites that it preserves (`LGT.ProductTerms.commute_siteOp_labelProj`).
-
-This file mentions no gauge theory and belongs in QICLean.
 -/
 
 open ManyBody Matrix

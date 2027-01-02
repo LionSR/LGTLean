@@ -11,8 +11,6 @@ import LGTLean.Net.Visibility.Dilation.Protocol
 For a uniform testing error the effective code weight is reduced by
 that error. One can read the result both as an overlap bound and as
 an explicit lower bound on a light cone's linear extent.
-
-These finite-register lemmas belong with site placement and channels in QICLean.
 -/
 
 open Finset Matrix QuantumCircuit ManyBody.SpectralFlow

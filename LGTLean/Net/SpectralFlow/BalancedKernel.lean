@@ -11,8 +11,6 @@ import LGTLean.Net.SpectralFlow.BandMass
 Normalize at unit bandwidth and rescale only at the end. The Fourier transform equals
 one at zero and vanishes at and beyond the bandwidth. Absolute moments are bounded by
 those of a *fixed* order-one filter for all choices of the variable index.
-
-This belongs with the spectral filters in QICLean.
 -/
 
 open MeasureTheory Real

@@ -33,8 +33,6 @@ small in `r`. The number of steps, about `4 ‖B‖ / Δ`, does not depend on `r
 That a local change of a gapped Hamiltonian changes its ground state locally is due to S. Bachmann,
 S. Michalakis, B. Nachtergaele and R. Sims, arXiv:1102.0842, by the spectral flow; with an
 exponential rate it is due to W. De Roeck and M. Schütz, arXiv:1501.04571.
-
-This file mentions no gauge theory and belongs in QICLean.
 -/
 
 open Finset Matrix GaussianFilter

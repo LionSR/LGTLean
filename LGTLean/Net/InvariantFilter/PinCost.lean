@@ -24,8 +24,6 @@ boundary. So the cost is of the order of the boundary.
 `p_i` is at most the rank `r_j` of `q_j`. Hence
 `λ_i d_i log d_i = ∑_j tr (ρ p_i q_j p_i) log d_i ≤ ∑_j tr (ρ p_i q_j p_i) log r_j`, and the sum
 over `i` is `∑_j tr (ρ q_j) log r_j`. The representations of the symmetry do not occur.
-
-The statements mention no gauge theory and belong in QICLean.
 -/
 
 open Complex Matrix ManyBody

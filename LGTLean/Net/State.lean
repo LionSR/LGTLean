@@ -32,8 +32,6 @@ approximated, uniformly along the sequence, by elements of the span of a countab
 subsequence the functionals converge on every element
 (`ManyBody.exists_strictMono_forall_exists_tendsto`).
 
-The statements mention no gauge theory; the file moves to QICLean with `ManyBody.LocalNet`.
-
 ## Main definitions
 
 * `ManyBody.IsState` — the states of a C*-algebra.

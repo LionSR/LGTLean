@@ -24,8 +24,6 @@ This is the first step of the renormalization in the theory of prethermalization
 W. De Roeck, W. W. Ho and F. Huveneers, arXiv:1509.05386, for a part of the Hamiltonian with integer
 spectrum. Only this step is carried out here.
 
-The statements mention no gauge theory; the file moves to QICLean with `ManyBody.LocalNet`.
-
 ## Main results
 
 * `ManyBody.norm_flow_add_sub_le_of_lie` — **the change of an evolution by a term that is a

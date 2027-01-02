@@ -9,11 +9,9 @@ import LGTLean.Net.HoppingGraph
 /-!
 # Commutators of exchanges dressed by spectator signs
 
-For the edge convention of arXiv:2610.07173v1 (supplement, single excitations) we
-generalize the intermediate-site calculation of arXiv:2605.00979v2 (lie_qc.tex,
-lines 221–235) to *two* dressed inputs. This gives a finite replacement for
-transport by signed swaps. Move with HoppingGraph to QICLean once the graph
-classification interface is settled.
+For the edge convention of arXiv:2610.07173v1 (supplement, single excitations) we generalize the
+intermediate-site calculation of arXiv:2605.00979v2 (lie_qc.tex, lines 221–235) to *two* dressed
+inputs. This gives a finite replacement for transport by signed swaps.
 -/
 
 attribute [local instance 100] LieRing.ofAssociativeRing

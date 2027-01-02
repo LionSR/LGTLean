@@ -13,8 +13,6 @@ local entropies and a multiple of the global variance. The dependence on
 the reciprocal of the smallest relative density is logarithmic. In a
 low-temperature application the local laws can therefore have exponentially
 small tails.
-
-The interface belongs with product heat baths when they move to QICLean.
 -/
 
 noncomputable section

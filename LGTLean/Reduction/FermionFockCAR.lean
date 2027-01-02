@@ -24,8 +24,6 @@ The modes are stated on `ℓ²(2ⁿ × κ)`, the Fock space tensored with a fini
 operator `1 ⊗ W` of the other factor commutes with every mode.
 
 This file states no gauge theory: it is the second quantization of `n` modes as a Hilbert space.
-It belongs with the many-body layers of QICLean, beside the fermionic modes of
-`LGT.CARFamily`, and is stated here while that interface is settled.
 
 Sources: the fermions of the loop method, Zohar, Cirac and Reznik, arXiv:1303.5040v3
 (`Gauge.tex`), lines 1042–1056 (two species of fermions with the canonical anticommutation

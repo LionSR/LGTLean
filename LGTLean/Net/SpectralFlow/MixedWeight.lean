@@ -14,8 +14,6 @@ Admissible weights are closed under pointwise minimum. At each centre take the
 estimate corresponding to the smaller weight there. The strength is the larger
 of two constants, with no sum of rates. Splitting the minimum by the geometric mean
 then pays for distance with the variable exponent and for summation with a fixed one.
-
-This belongs with spectral flow in QICLean once the local net interface settles.
 -/
 
 open Finset Matrix SpectralFilter

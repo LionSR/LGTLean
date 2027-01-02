@@ -11,9 +11,6 @@ import LGTLean.Rep.OddDeterminant
 Exchanging two pairs is even. Each pair reversed contributes a minus sign. We use this
 calculation to evaluate the determinant contraction for the odd orthogonal groups
 (arXiv:1701.06941, §4.2, screening question).
-
-These permutation lemmas will move with `Matrix.OddDeterminant.Positions` and
-`Matrix.detTensor` to QICLean.
 -/
 
 open Matrix Equiv Equiv.Perm

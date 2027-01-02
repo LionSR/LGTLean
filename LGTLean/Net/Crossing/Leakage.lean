@@ -12,8 +12,6 @@ The error in moving a symmetry past the earlier tests is measured on
 the invariant input. For a product it is bounded by the sum of the
 individual errors. The cost of subsequently applying a new test is
 controlled by the weight that it rejected before the symmetry.
-
-This belongs with the finite-dimensional subspace tools in QICLean.
 -/
 
 open Matrix Finset

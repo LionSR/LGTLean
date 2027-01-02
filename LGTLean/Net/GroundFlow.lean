@@ -21,8 +21,6 @@ self-adjoint generator `K = H - E₀`:
 * if `H` has the gap `δ` above approximate ground vectors, then
   `δ (‖x‖² - |⟨Ω, x⟩|²) ≤ Re ⟨x, K x⟩` on the whole domain of `K`
   (`ManyBody.IsGroundVector.gap_le_generator`).
-
-This file mentions no gauge theory and belongs in QICLean.
 -/
 
 open Filter Topology LGT

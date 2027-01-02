@@ -37,8 +37,6 @@ exist for a finite sum of operators that shift the quantum numbers on which `D` 
 Only the terms that violate the conservation of `K` need this form; nothing is assumed of the
 commutators of the other terms with `N`. The spectrum of `N` need not be discrete.
 
-This file mentions no gauge theory and belongs in QICLean.
-
 *Source.* Gauge transformations between the steps of a simulation, with equal, optimized or random
 angles, are used by Tran, Su, Carney and Taylor, arXiv:2006.16248 (`main-arxiv.tex`), lines 247–333,
 for bounded Hamiltonians. Angles that grow linearly and the bound are not in the source.

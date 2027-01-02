@@ -18,10 +18,7 @@ phase of `Ω` one has `‖φ - Ω‖ ≤ √2 r / Δ`
 
 The gap is the min–max principle on two-dimensional subspaces and the distance is the estimate of
 the residual; both are taken from QICLean's module `QICLean.Spectral.Gap.CodimensionOneGap`, where
-they are stated for positive operators and energies without the predicate `ManyBody.IsGapped`. The
-statement mentions no gauge theory. It is used for the truncation of a Hamiltonian with infinitely
-many levels on each link, where `φ` is the normalized restriction of the exact ground state to the
-box of small fluxes, and moves to QICLean once its interface is settled.
+they are stated for positive operators and energies without the predicate `ManyBody.IsGapped`.
 -/
 
 open Matrix

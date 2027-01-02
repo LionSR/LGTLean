@@ -20,8 +20,6 @@ a finite group on the links of a finite graph, as matrices, and let `P_a = |G^V|
 * If `e^{β₁ A} P_{ab}` is dominated by `ε e^{β₁ A} P_1` in every entry, then for `(m + 1) β₁ ≤ t`
   `|Σ_a tr (e^{tA} P_{aa})| ≤ (|K| ε)^{m+1} tr (e^{tA} P_1)`
   (`LGT.GroupFold.norm_sum_trace_gaugeMean_le`).
-
-This file mentions no Hamiltonian of a gauge theory; it belongs in QICLean.
 -/
 
 open Matrix Finset Function ManyBody

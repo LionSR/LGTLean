@@ -11,9 +11,6 @@ import LGTLean.Net.Krylov.RatioContinuants
 Discard all rows outside an interval. At each of the two
 new ends discard the outer term crossing the cut. The normalized
 weights are identical at all the remaining interior sites.
-
-Move this ratio calculation to QICLean once the interface for the
-four-term equations has settled.
 -/
 
 open Finset
@@ -34,15 +31,15 @@ def segment (l m : ℕ) (h : l + m ≤ n) : RatioData m where
   q i := D.q (l + i)
   left := ite_eq_left rfl
   right := ite_eq_left rfl
-  xp i hi := by rw [ite_eq_right (Nat.succ_ne_zero _),← Nat.add_assoc]; exact D.xp _ (by omega)
+  xp i hi := by rw [ite_eq_right (Nat.succ_ne_zero _), ← Nat.add_assoc]; exact D.xp _ (by omega)
   yp i hi := by rw [ite_eq_right (by omega : i ≠ m + 1)]; exact D.yp _ (by omega)
   pp _ _ := D.pp _ (by omega)
   qp _ _ := D.qp _ (by omega)
   smallX i hi := by
-    rw [ite_eq_right (Nat.succ_ne_zero _),← Nat.add_assoc]
+    rw [ite_eq_right (Nat.succ_ne_zero _), ← Nat.add_assoc]
     exact D.smallX _ (by omega)
   smallY i hi := by
-    rw [ite_eq_right (by omega : i + 1 ≠ m + 1),← Nat.add_assoc]
+    rw [ite_eq_right (by omega : i + 1 ≠ m + 1), ← Nat.add_assoc]
     exact D.smallY _ (by omega)
 
 /-- Each new endpoint is at distance at least k, unless already
@@ -56,24 +53,24 @@ structure Inside (n l m k i : ℕ) : Prop where
 theorem segment_left (hs : l + m ≤ n) (i : ℕ) (hi : l = 0 ∨ i ≠ 0) :
     (D.segment l m hs).weights.a i = D.weights.a (l + i) := by
   by_cases hz : i = 0
-  · rw [hz,Interaction.left,hi.resolve_right (by simp [hz]),Nat.zero_add,Interaction.left]
-  simp only [segment,weights,ite_eq_right hz,show l + i - 1 = l + (i - 1) by omega]
+  · rw [hz, Interaction.left, hi.resolve_right (by simp [hz]), Nat.zero_add, Interaction.left]
+  simp only [segment, weights, ite_eq_right hz, show l + i - 1 = l + (i - 1) by omega]
 
 theorem segment_right (hs : l + m ≤ n) {i : ℕ} (hi : i ≤ m) (hr : l + m = n ∨ i ≠ m) :
     (D.segment l m hs).weights.b i = D.weights.b (l + i) := by
   rcases hi.eq_or_lt with rfl | ht
-  · rw [Interaction.right,hr.resolve_right (by simp),Interaction.right]
-  simp only [segment,weights,ite_eq_right (show i + 1 ≠ m + 1 by omega),
+  · rw [Interaction.right, hr.resolve_right (by simp), Interaction.right]
+  simp only [segment, weights, ite_eq_right (show i + 1 ≠ m + 1 by omega),
     min_eq_left (show i + 1 ≤ m from ht),
-    min_eq_left (show l + i + 1 ≤ n by omega),← Nat.add_assoc]
+    min_eq_left (show l + i + 1 ≤ n by omega), ← Nat.add_assoc]
 
 theorem agree (hs : l + m ≤ n) (hi : Inside n l m k i) :
     D.weights.Agree (D.segment l m hs).weights i (i - l) k := by
-  rcases hi with ⟨_,_,_,_⟩
+  rcases hi with ⟨_, _, _, _⟩
   intro u _ v hv huv h₁ h₂
-  rw [D.segment_left hs v (by omega),D.segment_right hs hv (by omega),
+  rw [D.segment_left hs v (by omega), D.segment_right hs hv (by omega),
     show u = l + v by omega]
-  exact ⟨rfl,rfl⟩
+  exact ⟨rfl, rfl⟩
 
 end RatioData
 

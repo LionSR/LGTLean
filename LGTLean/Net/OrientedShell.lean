@@ -24,8 +24,6 @@ in the shell.
   the first kind, it spans all chains on the links of `Λ_s` that the first one spans.
 * `LGT.OrientedCells.exists_surface_of_attached`: the surfaces for cycles of links in the inner box
   and in clusters in sub-boxes.
-
-The statements mention no gauge theory; the file moves to QICLean.
 -/
 
 open Finset

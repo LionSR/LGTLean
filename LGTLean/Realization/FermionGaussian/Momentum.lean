@@ -40,9 +40,6 @@ If `Ψ` is a product over the sites of copies of one Gaussian state, with the co
 **Local fix (sign of `G_in`):** the source prints `D - G_in(k)` in `eq:Gaussian_map` and `ddef`. As
 in real space the sign is `+`; see `docs/paper-gaps/zc17_gaussian_map_sign.tex`.
 
-Nothing in this file mentions gauge theory. It belongs in QICLean, next to the covariance matrices
-of fermionic Gaussian states, and is here until its interface is settled.
-
 Source: Zohar, Burrello, Wahl and Cirac, arXiv:1507.08837, `U1PEPS.tex`, lines 664–706
 (`FT_Majorana`, `Gamma_k`, `Psym`) and 2197–2298 (`eq:Gaussian_map`, `ddef`). The source treats the
 square lattice with one physical mode at a site; here the group of translations and the numbers of

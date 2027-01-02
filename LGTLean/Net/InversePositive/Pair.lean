@@ -13,9 +13,6 @@ Normalize the two blocks on the positive ground ray and its image.
 The mixed inequalities give irreducible Z-matrices on both quotient
 chains. They can therefore be used without computing the ground vector
 or testing minors of growing size.
-
-Move this matrix result to QICLean once the interface for products
-of nonsymmetric factors has settled.
 -/
 
 open Matrix Finset
@@ -81,7 +78,7 @@ theorem Pair.deflate (h : Pair A B) (pf : PerronFor (Fin (n + 1)))
   have hV : FiveZ V := h.right.normalize one_pos hw hg.strict
   refine ⟨⟨(h₂.normalize one_pos hg.pos hw hg.strict).derivative hV hU hv hu,
     (h₁.normalize hg.pos one_pos hg.strict hw).derivative hU hV hu hv,
-    hU.connected.derivative_roots hu,hV.connected.derivative_roots hv⟩,hg,?_,?_⟩
+    hU.connected.derivative_roots hu, hV.connected.derivative_roots hv⟩, hg, ?_, ?_⟩
   · rw [normalize_mul A B l v _ hw, derivative_mul hu]
   · intro z hz he
     apply hU.connected.no_resonance hV.connected hu hv hz (r := 1) _ rfl
@@ -92,10 +89,10 @@ theorem Pair.second [Nonempty (Fin n)] (h : Pair A B) (pf : PerronFor (Fin (n + 
     (pf' : PerronFor (Fin n)) (hg : IsBottom (A * B) l v)
     (h₁ : Cross A B) (h₂ : Cross B A) :
     ∃ r x, IsNext (A * B) l r x ∧ StrictMono (x / v) := by
-  obtain ⟨h',hd⟩ := h.deflate pf hg h₁ h₂
-  obtain ⟨r,y,hy⟩ := h'.bottom pf'
-  obtain ⟨x,_,hx⟩ := hd.second hy
-  exact ⟨r * l,x,hx⟩
+  obtain ⟨h', hd⟩ := h.deflate pf hg h₁ h₂
+  obtain ⟨r, y, hy⟩ := h'.bottom pf'
+  obtain ⟨x, _, hx⟩ := hd.second hy
+  exact ⟨r * l, x, hx⟩
 
 end Reduction
 

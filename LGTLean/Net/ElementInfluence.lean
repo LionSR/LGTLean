@@ -18,8 +18,6 @@ Random clusters with a factor `f` (`LGTLean/Net/FactorClusters.lean`) and one el
   `κ⁻² p (1 - p)` times the change of `m`**, if the quotient is at least `κ`. The factor
   `p (1 - p)` is of the order of the time step for all elements of a quantum model in small time
   steps.
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open Finset

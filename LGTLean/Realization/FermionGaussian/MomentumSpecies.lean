@@ -23,9 +23,6 @@ of nonnegative terms, whose range is given by the Fourier coefficients of its tw
 `LGTLean/Realization/FermionGaussian/MomentumBCS.lean` and
 `LGTLean/Realization/FermionGaussian/ParentHamiltonian.lean`.
 
-Nothing in this file mentions gauge theory. It belongs in QICLean, next to the fermionic Gaussian
-states, and is here until its interface is settled.
-
 Source: Zohar, Wahl, Burrello and Cirac, arXiv:1607.08115, `SU2PEPS.tex`, lines 581–633, where two
 species occur, and Zohar, Burrello, Wahl and Cirac, arXiv:1507.08837, `U1PEPS.tex`, lines 905–987,
 for one species.

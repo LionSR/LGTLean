@@ -11,9 +11,8 @@ import Mathlib.Analysis.Normed.Module.FiniteDimension
 /-!
 # Momentum coordinates for a heat kernel comparison
 
-Use the sup norm for the integration region and the Euclidean square
-for the Gaussian. Both estimates include the boundary of the cube.
-The analytic lemmas in this file belong in QICLean.
+Use the sup norm for the integration region and the Euclidean square for the Gaussian. Both
+estimates include the boundary of the cube.
 -/
 
 open Finset Real Filter

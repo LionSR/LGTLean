@@ -17,8 +17,6 @@ For the weight `W(g) = Π_{(x, y)} K(g_x, g_y)` of a kernel with `∫ K(x, y) d�
   `B` (`LGT.IsLinkKernel.integral_bad_le`);
 * if `K ≥ k` on a set of measure `v`, then `∫ W ≥ v^{|V|} k^{|E|}`
   (`LGT.IsLinkKernel.le_integral_kernelWeight`).
-
-The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open MeasureTheory Finset Function

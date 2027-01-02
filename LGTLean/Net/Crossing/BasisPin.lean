@@ -11,8 +11,6 @@ import LGTLean.Net.SpectralFlow.SectorOrbit
 
 The matrix element of a supported observable between two fixed copies
 of the specified configuration is supported outside the region.
-
-This belongs with the finite-dimensional subspace tools in QICLean.
 -/
 
 open Matrix Finset

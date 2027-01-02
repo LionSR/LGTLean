@@ -38,8 +38,7 @@ is possible, and the present bound is smaller for `m ≥ 2` by about the factor
 `√(2π m) / 2^m`. In general `ManyBody.IsLinearRate.of_levels` gives only `β = 2 χ`, and then the
 present bound is larger by the factor `√(2π m)`, about.
 
-This file mentions no gauge theory and belongs in QICLean. The statements are not taken from a
-source.
+The statements are not taken from a source.
 
 ## Main results
 

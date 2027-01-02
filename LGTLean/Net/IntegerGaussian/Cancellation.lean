@@ -29,7 +29,7 @@ namespace ManyBody.IntegerGaussian
 def step : Fin 4 → ℤ := ![1, -1, 2, -2]
 
 /-- Fourth-order finite difference for the first derivative. -/
-def coeff : Fin 4 → ℝ := ![2/3, -2/3, -1/12, 1/12]
+def coeff : Fin 4 → ℝ := ![2 / 3, -2 / 3, -1 / 12, 1 / 12]
 
 theorem coeff_step : ∑ r, coeff r * step r = 1 := by
   norm_num [Fin.sum_univ_succ, coeff, step]

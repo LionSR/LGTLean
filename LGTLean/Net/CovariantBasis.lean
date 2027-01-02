@@ -19,8 +19,6 @@ permuting the vectors. This includes the infinite lattice with several vectors p
 The proof works on the original Hilbert space. If `R` takes vectors to their coordinates
 in the given basis, use the positive operator `√(R†R)` on the basis vectors. To check
 the commutation with a symmetry, only its matrix elements in the given basis are needed.
-
-This Hilbert space result belongs in QICLean.
 -/
 
 open Filter Topology

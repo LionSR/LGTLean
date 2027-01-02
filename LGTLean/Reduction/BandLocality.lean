@@ -34,8 +34,6 @@ on the number of the sites.
 `LGT.exists_band_frame`, with the functions `F(x) = (κ₀ / 2) N(B ∪ {e : x_e ≠ p_e})`. If two
 configurations with energy inside `X ∈ 𝒮` agree outside `X`, then their values of `N` differ at
 most by `|X|`.
-
-The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open ManyBody LGT.FluxTail LGT.ProductVacuum Filter Topology

@@ -13,8 +13,6 @@ Overlaps of multiple colours need no special treatment. Remove from the old regi
 every test ball that still needs the last colour. A test seeing any removed point is
 within two radii of such a ball's centre and so is covered by the last colour.
 All pieces can only shrink, with no change in layer count or gate diameter.
-
-This belongs with spectral flow in QICLean once the local net interface settles.
 -/
 
 open Finset

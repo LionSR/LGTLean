@@ -14,8 +14,6 @@ Let `x_i` be finitely many orthonormal vectors and `y_i` vectors with
 `φ_i` with `‖φ_i - x_i‖ ≤ 2 ε` (`LGT.exists_orthonormal_near`). The bound does not depend on the
 number of the vectors. The `φ_i` are the images of the `x_i` under the isometric part of the polar
 decomposition of `x_i ↦ y_i`.
-
-The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open scoped InnerProductSpace

@@ -26,8 +26,6 @@ where the vectors `J T x + s J x` are dense. When it exists,
 
 The bounded operator `R` carries the whole argument: Mathlib has the spectral theorem for compact
 self-adjoint operators and the Fredholm alternative, and no spectral theory of unbounded operators.
-
-This file mentions no gauge theory and belongs in QICLean.
 -/
 
 open scoped InnerProductSpace

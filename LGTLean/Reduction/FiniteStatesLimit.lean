@@ -12,8 +12,6 @@ import LGTLean.Reduction.ConfigLimitState
 For countably many sites with finitely many states each, every sequence of unit vectors has a
 subsequence along which the expectations of all quasi-local operators converge to those of a state
 (`ManyBody.exists_subseq_limitState`).
-
-This file mentions no gauge theory and belongs in QICLean.
 -/
 
 open Filter Topology LGT LGT.FluxTail

@@ -14,8 +14,6 @@ another orthonormal basis of `W` in which `A` is diagonal, `⟨v_i, A v_j⟩ = �
 operator `A'` the `v_j` are eigenvectors of `A'` up to a small error only.
 `LGT.FluxTail.exists_diagonal_on_span`: there is a self-adjoint `A''` within `κ q²` of `A'` that
 maps `W` to `W` and has the eigenvectors `v_j` with the eigenvalues `m_j`.
-
-The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open ManyBody

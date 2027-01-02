@@ -32,8 +32,6 @@ condition `‖h_k‖ ≤ m/4` and the constants are the library's own. The state
 of ground states of finite volumes with these boundary conditions* agree. It does not say that there
 are no other ground states in infinite volume.
 
-The statements mention no gauge theory; the file moves to QICLean with `LGT.FluxTail`.
-
 ## Main results
 
 * `LGT.exists_tendsto_vectorState` — **the limit along all finite sets of terms**.

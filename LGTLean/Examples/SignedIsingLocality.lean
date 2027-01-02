@@ -24,8 +24,6 @@ from `x` to `x'`; the rest is `ManyBody.exists_distant_change_le`, where the met
 of the exponential rate are explained and credited. For weaker couplings of any sign
 the ferromagnet with the couplings `K` has the smallest gap; for this comparison see the references
 given there.
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open LGT.GroupElement (sgn)

@@ -28,9 +28,9 @@ private theorem open_power {Y : Type*} [Fintype Y] [DecidableEq Y] (A : Matrix Y
         ((∏ j : Fin n, A (u j.castSucc) (u j.succ)) * A (u (Fin.last n)) z) * f z := by
   have he (x y) : (A ^ (n + 1)) x y = ∑ u : Fin (n + 1) → Y, if u 0 = x then
       (∏ i : Fin n, A (u i.castSucc) (u i.succ)) * A (u (Fin.last n)) y else 0 := by
-    simpa only [List.map_const',List.prod_replicate,List.length_range] using
+    simpa only [List.map_const', List.prod_replicate, List.length_range] using
       prod_range_apply n (fun _ ↦ A) x y
-  simp only [mulVec,dotProduct,he,sum_mul,mul_sum]
+  simp only [mulVec, dotProduct, he, sum_mul, mul_sum]
   rw [sum_comm]
   symm
   rw [sum_comm]
@@ -38,9 +38,9 @@ private theorem open_power {Y : Type*} [Fintype Y] [DecidableEq Y] (A : Matrix Y
   rw [sum_comm]
   refine sum_congr rfl fun u _ ↦ ?_
   rw [sum_eq_single (u 0)]
-  · rw [ite_eq_left rfl,mul_assoc]
+  · rw [ite_eq_left rfl, mul_assoc]
   · intro j _ hj
-    rw [ite_eq_right (Ne.symm hj),zero_mul,mul_zero]
+    rw [ite_eq_right (Ne.symm hj), zero_mul, mul_zero]
   · exact fun h ↦ False.elim (h (mem_univ _))
 
 variable {L : ℕ} [NeZero L]
@@ -56,7 +56,7 @@ theorem amplitude_steps (a b : ℝ) (m n : ℕ) (f : 𝕌 → ℝ) (z : 𝕁) :
         tailWeight (stepTime b m) f (σ ∘ (fun p ↦ pt L (n + 1) p (Fin.last n))) *
         weight (bsrc _) (bdst _)
           (slabCoupling L (n + 1) (stepTime b m) (Real.tanh (a / (m + 1)))) σ := by
-  rw [amplitude_apply,open_power _ n (fun U ↦ chi z (signEquiv ∘ U)),mul_sum]
+  rw [amplitude_apply, open_power _ n (fun U ↦ chi z (signEquiv ∘ U)), mul_sum]
   refine Fintype.sum_equiv ((Equiv.piComm fun _ _ ↦ Multiplicative (ZMod 2)).trans (pathSpins n))
     _ _ fun u ↦ ?_
   change _ = _ * (chi z (signEquiv ∘ u 0) *
@@ -64,7 +64,7 @@ theorem amplitude_steps (a b : ℝ) (m n : ℕ) (f : 𝕌 → ℝ) (z : 𝕁) :
       weight (bsrc _) (bdst _)
         (slabCoupling L (n + 1) (stepTime b m) (Real.tanh (a / (m + 1))))
         (pathSpins n fun p j ↦ u j p))
-  rw [tailWeight,mul_sum,sum_mul,mul_sum]
+  rw [tailWeight, mul_sum, sum_mul, mul_sum]
   exact sum_congr rfl fun U _ ↦ by rw [open_steps]; ring
 
 theorem free_end_le {a b : ℝ} (ha : 0 ≤ a) (hb : 0 < b) (m : ℕ) {N : ℕ} [NeZero N]
@@ -72,13 +72,13 @@ theorem free_end_le {a b : ℝ} (ha : 0 ≤ a) (hb : 0 < b) (m : ℕ) {N : ℕ} 
     faceResponse L N (stepTime b m) (Real.tanh (a / (m + 1))) 0 p *
       amplitude (stepMatrix L a b m ^ N *ᵥ f) 0 ≤
         amplitude (stepMatrix L a b m ^ N *ᵥ f) (pairCharge 0 p) := by
-  obtain ⟨n,rfl⟩ := Nat.exists_eq_succ_of_ne_zero (NeZero.ne N)
+  obtain ⟨n, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (NeZero.ne N)
   have hc := tail_monotone (N := n + 1) (stepTime_pos b m).le (stepTime_lt_one hb m)
     (tanh_nonneg (by positivity : 0 ≤ a / (m + 1 : ℝ))) (Real.tanh_lt_one _) hf p
     (Fin.last n : ZMod (n + 1))
-  rw [amplitude_steps,amplitude_steps,mul_left_comm]
+  rw [amplitude_steps, amplitude_steps, mul_left_comm]
   refine mul_le_mul_of_nonneg_left ?_ (pow_nonneg (stepFactor_pos _).le _)
-  simpa only [chi_zero,one_mul,pairCharge,chi_add,chi_single,spin,prod_singleton,
+  simpa only [chi_zero, one_mul, pairCharge, chi_add, chi_single, spin, prod_singleton,
     Function.comp_apply] using hc
 
 end LGT.Ising.Boundary

@@ -23,8 +23,6 @@ patterns `p_i`, `i ∈ ι`, the size `a` of the interaction, the error `η` and 
 
 The `φ_i` are combinations of eigenvectors whose energies differ by at most `2 η`. They need not be
 eigenvectors. The vectors `φ_i` and `1_{p_i}` themselves are not close in a large volume.
-
-The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open ManyBody LGT.FluxTail LGT.LocalCutoff LGT.UniformTrotter Filter Topology

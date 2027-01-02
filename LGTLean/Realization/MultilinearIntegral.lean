@@ -15,8 +15,6 @@ own variable, `∫ M((f_e(g_e))_e) Π dμ(g_e) = M((∫ f_e dμ)_e)`
 (`ManyBody.integral_multilinearMap`). In particular a product of commuting operators
 that depend on independent variables is averaged factor by factor inside any linear functional
 (`ManyBody.integral_apply_noncommProd`).
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open MeasureTheory

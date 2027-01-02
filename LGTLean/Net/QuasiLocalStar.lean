@@ -13,8 +13,6 @@ import LGTLean.Net.StatesProjection
   on finitely many sites, on `ℓ²(𝔼 → κ)`, as a C*-algebra.
 * `ManyBody.IsDecayingPotential.starDynamics`: the dynamics of a decaying potential as automorphisms
   of this algebra.
-
-This file mentions no gauge theory and belongs in QICLean.
 -/
 
 open LGT

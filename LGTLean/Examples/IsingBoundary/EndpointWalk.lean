@@ -42,7 +42,7 @@ private theorem first_le (hw : ∀ D u, 0 ≤ w D u) {a : 𝕊} {x p y : V}
     (hxP : x ∈ P) (hyP : y ∈ P) :
     charge w h f D F x p y + (∑ z ∈ live P (a + pairCharge x y), fromPivot P w h f D F p z) ≤
       ∑ z ∈ live P a, fromPivot P w h f D F p z := by
-  have hx' : x ∈ live P a := mem_live.mpr ⟨hxP,hx⟩
+  have hx' : x ∈ live P a := mem_live.mpr ⟨hxP, hx⟩
   rw [← add_sum_erase _ _ hx']
   refine add_le_add ?_ (sum_le_sum_of_subset_of_nonneg
     (live_removed hx hy hne) (fun _ _ _ ↦ fromPivot_nonneg hw _ _ _ _))
@@ -53,9 +53,9 @@ omit [Fintype V] in
 private theorem update_count {a : 𝕊} {x y : V} (hx : a x ≠ 0) (hy : a y ≠ 0)
     (hne : x ≠ y) (hxP : x ∈ P) (hyP : y ∈ P) :
     2 ≤ #(live P a) ∧ #(live P (a + pairCharge x y)) < #(live P a) := by
-  have hx' : x ∈ live P a := mem_live.mpr ⟨hxP,hx⟩
-  have hy' : y ∈ (live P a).erase x := mem_erase.mpr ⟨hne.symm,mem_live.mpr ⟨hyP,hy⟩⟩
-  have := card_pos.mpr ⟨y,hy'⟩
+  have hx' : x ∈ live P a := mem_live.mpr ⟨hxP, hx⟩
+  have hy' : y ∈ (live P a).erase x := mem_erase.mpr ⟨hne.symm, mem_live.mpr ⟨hyP, hy⟩⟩
+  have := card_pos.mpr ⟨y, hy'⟩
   have := card_erase_add_one hx'
   have := card_le_card (live_removed (P := P) hx hy hne)
   omega
@@ -89,14 +89,14 @@ private theorem live_bound (hw : ∀ D u, 0 ≤ w D u) (hs : IsSwitchable src ds
         ∑ z ∈ live P b, fromPivot P w h f F D p z) := by
   induction n generalizing a b D F with
   | zero =>
-    obtain ⟨x,hx,_⟩ := hab
-    have := card_pos.mpr ⟨x,(mem_live.mpr ⟨ha' x hx,hx⟩ : x ∈ live P a)⟩
+    obtain ⟨x, hx, _⟩ := hab
+    have := card_pos.mpr ⟨x, (mem_live.mpr ⟨ha' x hx, hx⟩ : x ∈ live P a)⟩
     omega
   | succ n ih =>
-    obtain ⟨x,y,hx,he,hne,hy,hxy,halt⟩ := hab.step ha
+    obtain ⟨x, y, hx, he, hne, hy, hxy, halt⟩ := hab.step ha
     have hxP := ha' x hx
     have hyP := ha' y hy
-    obtain ⟨h₂,hlt⟩ := update_count hx hy hne hxP hyP
+    obtain ⟨h₂, hlt⟩ := update_count hx hy hne hxP hyP
     have hn' : 0 < n := by omega
     let d := a + pairCharge x y
     have hd : live P d ⊆ C := (live_removed hx hy hne).trans ((erase_subset _ _).trans hA)
@@ -106,9 +106,9 @@ private theorem live_bound (hw : ∀ D u, 0 ≤ w D u) (hs : IsSwitchable src ds
           ∑ z ∈ live P d, fromPivot P w h f D F p z) := by
       rcases halt with h₀ | halt
       · change b = d at h₀
-        have hdc : Common src dst P D F d := ⟨hd',ha.add hxy,h₀ ▸ hb⟩
+        have hdc : Common src dst P D F d := ⟨hd', ha.add hxy, h₀ ▸ hb⟩
         have hdz := hC d hdc hd (hlt.trans_le (card_le_card hA))
-        simp [h₀,hdz,live,remaining_self]
+        simp [h₀, hdz, live, remaining_self]
       exact ih hb (ha.add hxy) hb' hd' halt hC.swap hB hd (by unfold d; omega)
     rw [Nat.cast_succ]
     have hstep := hs.step (h := h) (f := f) (F := F) hw he hxy hxP hyP (Nat.cast_nonneg n)
@@ -125,8 +125,8 @@ private theorem sum_pivots (hw : ∀ D u, 0 ≤ w D u) (D F : Finset E) (a : �
 
 omit [Fintype V] [DecidableEq V] in
 theorem live_positive {a : 𝕊} (ha : Supported P a) (hn : a ≠ 0) : 0 < #(live P a) := by
-  obtain ⟨x,hx⟩ := Function.ne_iff.mp hn
-  exact card_pos.mpr ⟨x,mem_live.mpr ⟨ha x hx,hx⟩⟩
+  obtain ⟨x, hx⟩ := Function.ne_iff.mp hn
+  exact card_pos.mpr ⟨x, mem_live.mpr ⟨ha x hx, hx⟩⟩
 
 theorem MinimalSwitch.average {a : 𝕊} (hC : MinimalSwitch src dst P D F (live P a))
     (hw : ∀ D u, 0 ≤ w D u) (hs : IsSwitchable src dst P w)
@@ -135,14 +135,15 @@ theorem MinimalSwitch.average {a : 𝕊} (hC : MinimalSwitch src dst P D F (live
     2 * ((∑ x ∈ live P a, fromVertex P w h f D F x) +
          (∑ x ∈ live P a, fromVertex P w h f F D x)) := by
   have hh (p) (hp : p ∈ live P a) := live_bound (h := h) (f := f) hw hs (2*#(live P a))
-    ha.2.1 ha.2.2 ha.1 ha.1 (p := p) ⟨p,(mem_live.mp hp).2,by simp⟩
+    ha.2.1 ha.2.2 ha.1 ha.1 (p := p) ⟨p, (mem_live.mp hp).2, by simp⟩
     hC Subset.rfl Subset.rfl (by omega)
   have hc := sum_le_sum hh
-  simp only [sum_const,nsmul_eq_mul,Nat.cast_mul,Nat.cast_ofNat,← mul_sum,sum_add_distrib] at hc
-  have hp : (0:ℝ) < #(live P a) := Nat.cast_pos.mpr (live_positive ha.1 hne)
+  simp only [sum_const, nsmul_eq_mul, Nat.cast_mul, Nat.cast_ofNat, ← mul_sum,
+    sum_add_distrib] at hc
+  have hp : (0 : ℝ) < #(live P a) := Nat.cast_pos.mpr (live_positive ha.1 hne)
   apply le_of_mul_le_mul_left _ hp
   refine hc.trans ?_
-  rw [mul_assoc,mul_left_comm (2:ℝ)]
+  rw [mul_assoc, mul_left_comm (2 : ℝ)]
   exact mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left
     (add_le_add (sum_pivots hw _ _ _) (sum_pivots hw _ _ _)) two_pos.le) hp.le
 

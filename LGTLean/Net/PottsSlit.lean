@@ -26,9 +26,6 @@ satisfy the conditions with the twist at all open bonds and are trivial in `B`. 
 with them is a bijection between the spins that are counted. In any case at most as many spins are
 counted as without the operator, since the quotient of two of them satisfies the conditions without
 a twist.
-
-This file mentions no gauge theory. It moves to QICLean together with
-`LGTLean/Net/RandomCluster.lean`.
 -/
 
 open Finset Filter Matrix LGT.Clusters LGT.DecisionTree LGT.RandomCluster LGT.HomogeneousClusters

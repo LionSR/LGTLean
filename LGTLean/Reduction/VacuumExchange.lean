@@ -18,8 +18,6 @@ energy changes because of the mass. This file contains the bounds of `C T C*` fo
 operators that raise the energy by a bounded amount (`LGT.PatternGap.IsExchange.hasRaise`), and the
 sizes of the creators from one of the vacua, which become creators from the other one
 (`LGT.PatternGap.IsExchange.isCreatorAt`).
-
-The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open ManyBody LGT.FluxTail LGT.ProductVacuum Filter Topology

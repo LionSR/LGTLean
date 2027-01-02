@@ -26,10 +26,6 @@ product `⟨w, v⟩ = Σ_i \overline{w_i} v_i` is invariant under `U`.
 * `Matrix.hasInvariantComplements_of_unitary`: **complete reducibility of a unitary family**,
   with the orthogonal complement (`Matrix.mem_orthogonalComplement_iff`) as the complement.
 
-This file mentions no gauge theory; it belongs in QICLean next to `ProjectiveRepresentation`,
-and moves there with the next QICLean pin, together with `LGTLean.States.CompactReducibility`
-and `LGTLean.States.CompleteReducibility`.
-
 Source: Kull, Molnár, Zohar and Cirac, arXiv:1708.00362v2, lines 459–463 (projective unitary
 representations; "all representations will be assumed to be unitary and finite dimensional"),
 and the proofs of `prop:HBsturct` (lines 1940–1949), where complete reducibility (stated without

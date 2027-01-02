@@ -11,8 +11,6 @@ import LGTLean.Net.Visibility.Dilation.Twist
 Keep the tensor factorization as an equivalence of configurations.
 The Hilbert space identities then work unchanged for a different
 environment space on every site.
-
-These finite-register lemmas belong with site placement and channels in QICLean.
 -/
 
 open Finset Matrix QuantumCircuit ManyBody.SpectralFlow

@@ -42,10 +42,10 @@ def minorNum (w : Bool × Fin 3 → ℕ) (i j k : Fin 3) (F : PairPoly) :=
   let a := C (legFactor w i)
   let b := C (legFactor w j)
   a * b * diagonalMinor i j k F -
-    X (j,i) * X (i,j) *
+    X (j, i) * X (i, j) *
       (reroute i j k (reroute j k i F) - b * contract i j F) +
-    b * X (j,i) * X (i,k) * pderiv (j,k) (reroute i j k F) +
-    a * X (j,k) * X (i,j) * pderiv (i,k) (reroute j k i F)
+    b * X (j, i) * X (i, k) * pderiv (j, k) (reroute i j k F) +
+    a * X (j, k) * X (i, j) * pderiv (i, k) (reroute j k i F)
 
 namespace IsVertexPolynomial
 
@@ -71,14 +71,14 @@ theorem numerator :
 
 theorem numerator_minor (hij : i ≠ j) (hik : i ≠ k) (hjk : j ≠ k) :
     C (legFactor w i) * C (legFactor w j) * off (minor i j F) = minorNum w i j k (off F) := by
-  have h₁ := congrArg (pderiv (j,k)) (h.clear_one hij hik hjk)
-  have h₂ := congrArg (pderiv (i,k)) (h.clear_one hjk hij.symm hik.symm)
+  have h₁ := congrArg (pderiv (j, k)) (h.clear_one hij hik hjk)
+  have h₂ := congrArg (pderiv (i, k)) (h.clear_one hjk hij.symm hik.symm)
   simp only [Derivation.leibniz, pderiv_C, smul_eq_mul, mul_zero, add_zero, map_neg] at h₁ h₂
   rw [off_minor hij hik hjk, minorNum]
   dsimp only
-  linear_combination -X (j,i) * X (i,j) * h.clear_two hij hik hjk -
-    C (legFactor w j) * X (j,i) * X (i,k) * h₁ -
-    C (legFactor w i) * X (j,k) * X (i,j) * h₂
+  linear_combination -X (j, i) * X (i, j) * h.clear_two hij hik hjk -
+    C (legFactor w j) * X (j, i) * X (i, k) * h₁ -
+    C (legFactor w i) * X (j, k) * X (i, j) * h₂
 
 theorem chart_passive :
     C (H w) * chart (tripleDeriv true (pairFun false t F)) = passiveNum w (off F) := by

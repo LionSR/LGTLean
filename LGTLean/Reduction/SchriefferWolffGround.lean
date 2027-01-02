@@ -38,8 +38,6 @@ Without a hypothesis of this kind the bounds here do not decide where the ground
 second-order energy is extensive, and the vectors compatible with a violation may differ from those
 of `K` far away from it.
 
-This file states no gauge theory, and belongs in QICLean with `LGT.SchriefferWolff`.
-
 Source: the application is the effective Hamiltonian of the ground sector of a Gauss-law penalty,
 arXiv:1503.02312, `eq:HG`, lines 1749–1760. The role of the last statement is that of Lemma
 `lemma:new` (line 1557) and Corollary `corol:overall` (line 1707) of Bravyi, DiVincenzo and Loss,

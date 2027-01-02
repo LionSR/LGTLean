@@ -27,8 +27,6 @@ Two sub-boxes `K ⊂ K'` of the box, `A` the open links and `D` the closed plaqu
   conditional law in `K`, given all elements outside, is determined by a good shell.**
 * `LGT.CubicCells.IsGood.mono`: a shell with less open links and less closed plaquettes than a good
   one is good; `LGT.CubicCells.isGood_empty`: the empty shell is good.
-
-The file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open Finset

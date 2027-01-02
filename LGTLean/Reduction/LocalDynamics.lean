@@ -38,8 +38,6 @@ local algebras on `ℓ²(X)`, and the proofs are the library's own.
 If the region algebras are commutants, `τ^F_t(B)` is localized in every region that contains `Y` and
 the supports of the terms of `F` (`LGT.localDynamics_mem_region`).
 
-The statements mention no gauge theory; the file moves to QICLean with `ManyBody.LocalNet`.
-
 ## Main definitions
 
 * `LGT.IsOnSite` — a diagonal term whose evolution preserves every region.

@@ -25,8 +25,7 @@ variables, `l_i ≠ 0`.
   `m ≤ ν(l) + W(σ(l)) - 2 e n v |l|` for all `l ≠ 0`, with `m > 0`, then `H + W(σ)` has a unique
   ground state among all states, with a gap of at least `m`, and it lies in the sector `σ = 0`.
 
-The bounds are the library's own. The statements mention no gauge theory; the file moves to QICLean
-with `LGT.ClusterAlgebra`.
+The bounds are the library's own.
 -/
 
 open Finset Matrix ManyBody

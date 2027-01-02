@@ -13,8 +13,6 @@ import Mathlib.Analysis.Calculus.InverseFunctionTheorem.ContDiff
 If `G(p, x)` is real analytic, `G(p, X(p)) = 0` near `p₀` for a function `X` continuous at `p₀`, and
 `∂G/∂x ≠ 0` at `(p₀, X(p₀))`, then `X` is analytic at `p₀`
 (`LGT.analyticAt_of_implicit`).
-
-This analysis belongs in QICLean.
 -/
 
 open Filter

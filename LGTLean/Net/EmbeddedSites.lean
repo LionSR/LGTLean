@@ -17,8 +17,6 @@ position, with amplitude zero on the labels that are not used.
 
 The choice of the labels is immaterial: two choices differ by a permutation of the labels at every
 position (`ManyBody.exists_perm_embedVector`).
-
-This file mentions no gauge theory and belongs in QICLean.
 -/
 
 noncomputable section

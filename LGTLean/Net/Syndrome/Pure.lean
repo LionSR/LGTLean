@@ -7,9 +7,6 @@ import QICLean.Analysis.Projection.MatrixStarProjection
 
 /-!
 # Pure-state probabilities in the Euclidean basis
-
-These finite-system lemmas belong with measurement in QICLean once
-the subspace and weight interfaces settle.
 -/
 
 open Finset Matrix

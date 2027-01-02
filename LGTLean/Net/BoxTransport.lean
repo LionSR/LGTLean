@@ -17,9 +17,6 @@ import LGTLean.Net.SpaceTimeCells
 * `LGT.SpaceTime.badProb_eq`: **all cells of a torus are equivalent.**
 * `LGT.SpaceTime.badProb_eq_of_large`: **the size of the torus does not matter**, if the box is
   smaller than the torus.
-
-This file mentions no gauge theory. It moves to QICLean together with
-`LGTLean/Net/SpaceTimeTorus.lean`.
 -/
 
 open Finset LGT.HomogeneousClusters LGT.BadChains LGT.DecisionTree LGT.RandomCluster

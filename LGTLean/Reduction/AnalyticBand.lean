@@ -11,11 +11,10 @@ import LGTLean.Reduction.BlochMatrixLimit
 /-!
 # Analyticity of a simple dispersion relation
 
-A switch between nonorthogonal and orthonormal frames is harmless
-because we only identify characteristic polynomials. Continuity of
-the lowest level holds on the whole real torus. Analyticity holds at
-every simple point, in particular throughout an explicit neighbourhood
-in the quadratic case. This file belongs in QICLean.
+A switch between nonorthogonal and orthonormal frames is harmless because we only identify
+characteristic polynomials. Continuity of the lowest level holds on the whole real torus.
+Analyticity holds at every simple point, in particular throughout an explicit neighbourhood in the
+quadratic case.
 -/
 
 open Matrix Filter Finset

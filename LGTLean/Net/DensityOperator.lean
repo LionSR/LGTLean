@@ -27,8 +27,6 @@ slices `ψ_y(x) = Ω(x, y)` of a vector `Ω` of `ℓ²(X × Y)`. The density ope
   `∑_i p_i = ∑_y ‖ψ_y‖²` (`LGT.IsEigenfamily`). Such a family always exists
   (`LGT.exists_isEigenfamily`), and it can be adapted to a symmetry
   (`LGT.exists_isEigenfamily_irreducible`).
-
-The statements mention no gauge theory and belong in QICLean.
 -/
 
 open scoped InnerProductSpace ComplexConjugate lp

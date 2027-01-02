@@ -13,8 +13,6 @@ Given a core `S` inside a larger set `K`, split transport into a unitary on `K` 
 one on the complement of `S`. Only the buffer is shared. The approximation is in operator
 norm on the full Hilbert space. It therefore gives a single approximation valid on
 superpositions, without decomposing a local observable into matrix elements.
-
-This belongs with spectral flow in QICLean once the net interface settles.
 -/
 
 open Finset Matrix SpectralFilter

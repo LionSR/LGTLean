@@ -33,8 +33,6 @@ effective Hamiltonian without this condition. For two blocks and a sum of single
 `N`, arXiv:1105.0675 compares the orders of the two methods up to a unitary of the low-energy space
 (`thm:iso`, line 2205), with constants that depend on the order and are not specified.
 
-The file states no gauge theory and belongs in QICLean.
-
 ## Main definitions
 
 * `ManyBody.LocalSplitting.secondPot` — the potential `K₂`.

@@ -9,8 +9,6 @@ import QICLean.Circuit.Model.Channel
 
 /-!
 # From clean unitary encoders to physical channels
-
-This finite-register construction belongs with the unitary circuit model in QICLean.
 -/
 
 open Finset Matrix QuantumCircuit ManyBody.Reversible

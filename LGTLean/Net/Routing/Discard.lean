@@ -11,8 +11,6 @@ import QICLean.Circuit.Core.Parallel
 
 Trace out every auxiliary slot locally. On a dyad of two padded
 vectors, only the all-identity Kraus index survives.
-
-This finite-register construction belongs with the unitary circuit model in QICLean.
 -/
 
 open Finset Matrix QuantumCircuit

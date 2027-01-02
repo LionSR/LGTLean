@@ -11,8 +11,6 @@ import LGTLean.Net.Visibility.Dilation.Slices
 Project onto the entire target tensor the environment. The best
 vector attains the marginal weight. Its partner has zero overlap
 and the same marginal on the environment.
-
-These finite-register lemmas belong with site placement and channels in QICLean.
 -/
 
 open Finset Matrix QuantumCircuit ManyBody.SpectralFlow

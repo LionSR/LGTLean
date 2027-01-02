@@ -12,8 +12,6 @@ import LGTLean.Net.SpectralFlow.Dyadic
 For buffers bounded by `R + S 2^n` at level `n`, the cost per symmetry is at most
 `1 + d + 2R + S l` at height `l`. In particular the largest buffer is paid only once.
 The loss is exponentially small in the number of array positions divided by this cost.
-
-This belongs with the circuit preparation bounds in QICLean once their interface settles.
 -/
 
 open SpectralFilter

@@ -12,8 +12,6 @@ import LGTLean.Net.SpectralFlow.TestSpacing
 In every group of k other balls find one at distance at least a
 constant times k times the chosen filter index. The commutator bound
 then compensates for the cost of moving through all k tests.
-
-This belongs with spectral flow in QICLean once the local net interface settles.
 -/
 
 open Finset Matrix SpectralFilter

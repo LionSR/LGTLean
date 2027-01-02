@@ -26,8 +26,6 @@ The group is the group of phases of `LGTLean/Net/Leakage/Generator.lean` in the 
 Hilbert basis (`ManyBody.UnitaryFlow.ofHilbertBasis`). This connects the spectral theory of
 `LGTLean/Net/CompactResolvent.lean` with the evolutions of `LGTLean/Net/Leakage` and
 `LGTLean/Net/ProductFormula`, which are stated for the groups.
-
-This file mentions no gauge theory and belongs in QICLean.
 -/
 
 open Filter Topology

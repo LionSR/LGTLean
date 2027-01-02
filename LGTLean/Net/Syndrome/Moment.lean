@@ -13,9 +13,6 @@ import Mathlib.Algebra.BigOperators.Group.Finset.Piecewise
 Bounds on simultaneous successes control the expectation of
 every product of nonnegative factors that reward success.
 The factors may differ across sites.
-
-These finite-system lemmas belong with measurement in QICLean once
-the subspace and weight interfaces settle.
 -/
 
 open Finset

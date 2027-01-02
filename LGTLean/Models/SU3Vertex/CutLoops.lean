@@ -42,7 +42,7 @@ theorem Powers.loop_cut (h : Powers s 0 1 2 x y F) :
   have he : loop s 0 1 2 * cut s 0 1 2 F =
       number (arrow s 1 2) (number (arrow s 2 0) (number (arrow s 0 1) F)) := by
     cases s <;> simp [loop, arrow, cut, number, Derivation.leibniz] <;> ring
-  obtain ⟨ha,hb,hc,-,-,-⟩ := h
+  obtain ⟨ha, hb, hc, -, -, -⟩ := h
   unfold Counts at ha hb hc
   rw [he, hc, number_C, hb, number_C, number_C, ha, volume, map_mul, map_mul]
   ring
@@ -53,7 +53,7 @@ theorem Powers.cut_loop (h : Powers s 0 1 2 x y F) :
   have he : cut s 0 1 2 (loop s 0 1 2 * F) =
       N (arrow s 1 2) (N (arrow s 2 0) (N (arrow s 0 1) F)) := by
     cases s <;> simp [N, loop, arrow, cut, number, Derivation.leibniz] <;> ring
-  obtain ⟨ha,hb,hc,-,-,-⟩ := h
+  obtain ⟨ha, hb, hc, -, -, -⟩ := h
   unfold Counts at ha hb hc
   rw [he]
   simp only [N, number_add, number_C, ha, hb, hc, volume, Pi.add_apply, Pi.one_apply,

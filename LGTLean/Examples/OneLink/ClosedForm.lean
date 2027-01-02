@@ -28,9 +28,8 @@ In the ring `ℝ⟦x⟧⟦T⟧` with the derivations `∂/∂x` (`LGT.OneLink.dx
 * `-T (2 θ + x ∂/∂x) u = x θW` and `θu = u (1 - 2 θ - x ∂/∂x) (x W)`
   (`LGT.OneLink.Param.identities`).
 
-`LGTLean.Examples.OneLink.LimitCoeff` reads these identities as the solution of the large-`N`
-limit of the Toda equation. Nothing here mentions a gauge theory: `LGT.OneLink.mapCoeffDer` and
-`LGT.OneLink.exists_fixedPoint` belong in QICLean once a second use fixes their interface.
+`LGTLean.Examples.OneLink.LimitCoeff` reads these identities as the solution of the large-`N` limit
+of the Toda equation.
 -/
 
 open Finset PowerSeries

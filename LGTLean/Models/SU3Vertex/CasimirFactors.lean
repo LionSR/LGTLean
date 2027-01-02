@@ -63,7 +63,7 @@ theorem active_ket :
     C (denominator false x y t) *
         chart (block false (ket (triangle x y) false t)) =
       five (center false x y t) (adjacent false x y t) (adjacent false y x t) (word x y) := by
-  obtain ⟨F,h,hF,hw⟩ := harmonic_word x y (t + 1)
+  obtain ⟨F, h, hF, hw⟩ := harmonic_word x y (t + 1)
   have g := word_powers x y
   rw [← hw] at g
   have he := h.active_value g
@@ -78,7 +78,7 @@ theorem passive_ket_leg :
         chart (tripleAnnihilate true (ket (triangle x y) false t)) =
       descent false (factors (counts x) (counts y) (t : ℂ)) (counts x) (counts y) (word x y) +
       descent true (factors (counts x) (counts y) (t : ℂ)) (counts y) (counts x) (word x y) := by
-  obtain ⟨F,h,hF,hw⟩ := harmonic_word x y t
+  obtain ⟨F, h, hF, hw⟩ := harmonic_word x y t
   have g := word_powers x y
   rw [← hw] at g
   have he := h.passive_value g

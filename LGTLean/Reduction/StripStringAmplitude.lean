@@ -19,8 +19,6 @@ one colour, a sum over perfect matchings of the quarks at the even and at the od
   any matching of `L - a₀ d`, `d` the distance, `a₀` the energy of the flux of one box. The diagram
   of a link can only be trivial if the quarks to its left do not balance.
 * `LGT.StripString.inflow_le`: the hops need a part of this energy.
-
-The statements mention no gauge theory; the file moves to QICLean.
 -/
 
 open Finset

@@ -11,9 +11,6 @@ import LGTLean.Net.InversePositive.SecondReduction
 The two eigenvectors above the bottom give plane coordinates after
 division by the strictly positive bottom vector. In these coordinates
 the first coordinate increases and the slopes strictly increase.
-
-Move this matrix result to QICLean once the interface for products
-of nonsymmetric factors has settled.
 -/
 
 open Matrix Finset
@@ -30,10 +27,10 @@ theorem Deflation.two_above [Nonempty (Fin n)] (h : Deflation M l v N) {s : ℝ}
     {z : Fin n → ℝ} (hy : IsBottom N r y) (hz : IsNext N r s z) (hm : StrictMono (z / y)) :
     ∃ p q, IsNext M l (r * l) p ∧ IsNext M (r * l) (s * l) q ∧
       StrictMono (p / v) ∧ StrictMono (project v q / project v p) := by
-  obtain ⟨p,hp,hp',hp''⟩ := h.second hy
-  obtain ⟨q,hq,hq'⟩ := h.next_level hy.pos.le hz
+  obtain ⟨p, hp, hp', hp''⟩ := h.second hy
+  obtain ⟨q, hq, hq'⟩ := h.next_level hy.pos.le hz
   rw [max_eq_right hp'.lt.le] at hq'
-  exact ⟨p,q,hp',hq',hp'',by rwa [hp, hq]⟩
+  exact ⟨p, q, hp', hq', hp'', by rwa [hp, hq]⟩
 
 variable {A B : Matrix (Fin (n + 2)) (Fin (n + 2)) ℝ}
 
@@ -45,10 +42,10 @@ theorem Pair.three [Nonempty (Fin n)] (h : Pair A B)
     (h₁ : Cross A B) (h₂ : Cross B A) (h₃ : LongCross A B) (h₄ : LongCross B A) :
     ∃ r s p q, IsNext (A * B) l r p ∧ IsNext (A * B) r s q ∧
       StrictMono (p / v) ∧ StrictMono (project v q / project v p) := by
-  obtain ⟨U,V,h',hd,ha,hb⟩ := h.second_test (pf _) hg h₁ h₂ h₃ h₄
-  obtain ⟨r,y,hy⟩ := h'.bottom (pf _)
-  obtain ⟨s,z,hz,hm⟩ := h'.second (pf _) (pf _) hy ha hb
-  exact ⟨r * l,s * l,hd.two_above hy hz hm⟩
+  obtain ⟨U, V, h', hd, ha, hb⟩ := h.second_test (pf _) hg h₁ h₂ h₃ h₄
+  obtain ⟨r, y, hy⟩ := h'.bottom (pf _)
+  obtain ⟨s, z, hz, hm⟩ := h'.second (pf _) (pf _) hy ha hb
+  exact ⟨r * l, s * l, hd.two_above hy hz hm⟩
 
 end ManyBody.InversePositive
 

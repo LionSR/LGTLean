@@ -13,8 +13,6 @@ import QICLean.Analysis.Real.StretchedExponentialSummability
 On a finite pseudometric space of polynomial growth, a sum of terms of fixed range has
 bounded weighted strength. This applies in particular when there are several links with
 the same base point. No embedding of the finite systems in a common infinite lattice is needed.
-
-The geometry and propagation estimates belong in QICLean when the net interface settles.
 -/
 
 open Finset

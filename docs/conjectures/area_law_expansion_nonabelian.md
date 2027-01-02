@@ -62,7 +62,7 @@ Schwarz lemma in the couplings of the shells. The phases of the single coefficie
 | The norm `‖·‖_A` and the properties (a), (b) | `LGT.ProductVacuum.IsExcitationNorm`, `LGT.ProductVacuum.isExcitationNorm_cutSeminorm` |
 | (c) | `LGT.ProductVacuum.excNorm_cut_mulVec_le` |
 | The invariance of the ball, for both norms | `LGT.ProductVacuum.IsWeakCoupling.excSiteNorm_clusterStep_le` |
-| The decay and the entropy in `‖·‖_A` | `LGT.ProductVacuum.IsWeakPerturbationIn.excNorm_dressing_far_le`, `LGT.ProductVacuum.IsWeakPerturbationIn.cutNorm_le_boundary` |
+| The decay and the entropy in `‖·‖_A` | `LGT.ProductVacuum.IsWeakPerturbationIn.excNorm_dressingWith_far_le`, `LGT.ProductVacuum.IsWeakPerturbationIn.cutNorm_le_boundary` |
 | (d), between finitely many states of the links | `LGT.YangMills.IsLinkBasis.excNorm_cut_cutoffInteraction_le` |
 | The theorem without a cutoff | `LGT.YangMills.IsLinkBasis.exists_groundVector_expansion` |
 | `SU(N)` on any finite lattice | `LGT.YangMills.exists_groundVector_expansion_specialUnitary` |

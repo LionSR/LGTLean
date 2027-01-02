@@ -23,7 +23,7 @@ open ManyBody.PolynomialCertificate
 
 /-- Either adjacent interchange on three counts. -/
 def interchange {R : Type*} (b : Bool) (x : Fin 3 → R) :=
-  if b then ![x 0,x 2,x 1] else ![x 1,x 0,x 2]
+  if b then ![x 0, x 2, x 1] else ![x 1, x 0, x 2]
 
 theorem interchange_twice {R : Type*} (b : Bool) (x : Fin 3 → R) :
     interchange b (interchange b x) = x := by

@@ -21,8 +21,6 @@ The same holds on every subspace `L` of `M` invariant under `D` and `V`
 (`ManyBody.exists_isCompactResolvent_restrict`): `D` is diagonalized on `L`, and its eigenvalues on
 `L` have the same finiteness property. The Rayleigh bounds of the restriction are the sets
 `ManyBody.minMaxBoundsOn` (`ManyBody.ritzBounds_restrict`).
-
-This file mentions no gauge theory and belongs in QICLean.
 -/
 
 open scoped InnerProductSpace

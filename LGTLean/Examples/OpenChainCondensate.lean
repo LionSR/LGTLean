@@ -33,8 +33,7 @@ namespace LGT
 namespace OpenChain
 
 /-- **Comparison of a sum with an integral** for a monotone function `F` with values in `[0, M]` on
-`[0, b]`, at the points `2 b q / (2 K + 1)`, `q = 1, …, K`. This mentions no gauge theory and
-belongs in QICLean. -/
+`[0, b]`, at the points `2 b q / (2 K + 1)`, `q = 1, …, K`. -/
 theorem abs_sum_sub_integral_le {F : ℝ → ℝ} {b M : ℝ} (hb : 0 < b) (hF : MonotoneOn F (Icc 0 b))
     (h0 : ∀ y ∈ Icc 0 b, 0 ≤ F y) (hM : ∀ y ∈ Icc 0 b, F y ≤ M) (K : ℕ) :
     |∑ q ∈ Finset.range K, F ((q + 1) * (2 * b) / (2 * K + 1)) -

@@ -27,8 +27,6 @@ nearly `0` or nearly `1`: `⟨y (1 - y)⟩_a ≤ η²/2` in the law `Z_n(a)⁻¹
 *Proof.* The law gives at least the weight `1/4` to `y ≥ 1 - η` or to `y ≤ η`. In the first case
 `Z_n(a + δ) ≥ e^{δ V_n (1 - η)} Z_n(a) / 4`, in the second `Z_n(a - δ) ≥ e^{-δ V_n η} Z_n(a) / 4`.
 One of the cases occurs for infinitely many `n`. Neither differentiability nor convexity is used.
-
-The file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open Filter MeasureTheory Set Topology

@@ -30,10 +30,10 @@ private theorem fieldSum_eq (w y h : ℝ) :
       (dirCoupling (sides L N) (spaceTime (Real.tanh y) w))
       (fun _ s ↦ Real.exp (h * Ising.sgnR s)) σ := by
   refine sum_congr rfl fun σ _ ↦ ?_
-  rw [fieldWeight,weight_apply,mul_sum,Real.exp_sum]
+  rw [fieldWeight, weight_apply, mul_sum, Real.exp_sum]
   congr 1
   · exact prod_congr rfl fun e _ ↦ by rw [bond_apply]; rfl
-  · exact prod_congr rfl fun v _ ↦ by rw [spin,prod_singleton]; rfl
+  · exact prod_congr rfl fun v _ ↦ by rw [spin, prod_singleton]; rfl
 
 /-- Uniform in the positive longitudinal field, in all sufficiently
 large spatial volumes and at all sufficiently low temperatures. -/
@@ -44,14 +44,14 @@ theorem exists_field_bound (ha : 0 ≤ a) (hβ : β < 0) (h : HasFiniteCriterion
       (NormedSpace.exp ((T : ℝ) • addField (twistedMatrix (l := L) (fun _ ↦ 1) a b)
         spinTotal u)).trace ≤ Real.exp (T * (C * L ^ 2 * u ^ 2)) *
         (NormedSpace.exp ((T : ℝ) • twistedMatrix (l := L) (fun _ ↦ 1) a b)).trace := by
-  obtain ⟨κ,M,R,hκ,hmix⟩ := exists_mixing ha hβ h
+  obtain ⟨κ, M, R, hκ, hmix⟩ := exists_mixing ha hβ h
   let C := 2 * (2 * (1 + κ) / κ) ^ 3
   have hc : 0 < C := by unfold C; positivity
   have hb' : 0 < b := by linarith
-  refine ⟨C,hc,M + 1,R + 1,?_⟩
+  refine ⟨C, hc, M + 1, R + 1, ?_⟩
   intro L T _ _ hl ht u hu
   have he : addField (twistedMatrix (l := L) (fun _ ↦ 1) a b) spinTotal 0 =
-      twistedMatrix (l := L) (fun _ ↦ 1) a b := by rw [addField,zero_smul,add_zero]
+      twistedMatrix (l := L) (fun _ ↦ 1) a b := by rw [addField, zero_smul, add_zero]
   conv_rhs => rhs; rw [← he]
   refine le_of_tendsto_of_tendsto_of_frequently (tendsto_stepField a b u T)
     ((tendsto_stepField a b 0 T).const_mul _) (hmix.mono fun m hm ↦ ?_)
@@ -62,7 +62,7 @@ theorem exists_field_bound (ha : 0 ≤ a) (hβ : β < 0) (h : HasFiniteCriterion
   have hy : 0 ≤ y := by unfold y; positivity
   have ht₀ (e) : 0 ≤ t e := (spaceTime_mem (stepTime_pos b m).le (stepTime_lt_one hb' m) hy e.2).1
   have ht₁ (e) : t e < 1 := (spaceTime_mem (stepTime_pos b m).le (stepTime_lt_one hb' m) hy e.2).2
-  have ht₂ (e) : t e ≤ stepPlane a β m e.2 := by rw [stepPlane_eq,← hb]; exact le_rfl
+  have ht₂ (e) : t e ≤ stepPlane a β m e.2 := by rw [stepPlane_eq, ← hb]; exact le_rfl
   have hcov := hm L N hl (Nat.mul_le_mul_right _ ht) t ht₀ ht₂
   have hp := partition_le (src := bsrc (sides L N)) (dst := bdst _) ht₀ ht₁
     (C := C * (m + 1)) (h := u / (m + 1)) (fun x v ↦
@@ -76,7 +76,7 @@ theorem exists_field_bound (ha : 0 ≤ a) (hβ : β < 0) (h : HasFiniteCriterion
     push_cast
     field_simp
   rw [hm'] at hp
-  rw [stepField,stepField,zero_div,fieldSum_eq,fieldSum_eq,mul_left_comm (Real.exp _)]
+  rw [stepField, stepField, zero_div, fieldSum_eq, fieldSum_eq, mul_left_comm (Real.exp _)]
   exact mul_le_mul_of_nonneg_left hp (pow_nonneg (stepFactor_pos _).le _)
 
 end LGT.Ising.Boundary

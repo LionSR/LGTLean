@@ -32,8 +32,6 @@ They are the cases of constant coefficients of the bounds in
 `LGTLean/Net/ProductFormula/DrivenChargeOrder.lean`, where there is also a bound for arbitrary
 weights of the terms and an arbitrary set of terms.
 
-These statements mention no gauge theory and belong in QICLean.
-
 *Sources.* Childs, Su, Tran, Wiebe and Zhu, arXiv:1912.08854, `theory.tex`,
 `thm:trotter_error_comm_scaling`, `prelim.tex`, `eq:pf2k` (Suzuki's formulas), and `app.tex`,
 `prop:pf-local-obs`, for bounded operators; the bounds for unbounded energies are not in the source.

@@ -36,9 +36,6 @@ representation of finite dimension, or be metrizable. Completeness is asked of u
 representations only, and then holds for every continuous irreducible representation
 (`LGT.CompactGroup.IrrepFamily.exists_equiv`).
 
-This file mentions no gauge theory; it belongs in QICLean, with the orthogonality relations, and
-moves there with them.
-
 ## Main definitions
 
 * `LGT.CompactGroup.matrixCoeff` — the continuous function `g ↦ D(g)_{ij}`.

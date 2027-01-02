@@ -11,8 +11,6 @@ import LGTLean.Net.Krylov.TableSize
 The same short forward table that computes the determinant gives
 a linear bijection between the kernel of the final residual and
 the full kernel, over an arbitrary commutative ring.
-
-This can move to QICLean with the band solver once its interface settles.
 -/
 
 open Matrix Finset
@@ -44,11 +42,11 @@ def extendLin : (Fin w → R) →ₗ[R] Fin n → R where
   toFun := extend h M d
   map_add' x y := by
     ext i
-    obtain ⟨i,rfl⟩ := (columns h).surjective i
+    obtain ⟨i, rfl⟩ := (columns h).surjective i
     cases i <;> simp [extend_left, extend_right, mulVec_add]
   map_smul' c x := by
     ext i
-    obtain ⟨i,rfl⟩ := (columns h).surjective i
+    obtain ⟨i, rfl⟩ := (columns h).surjective i
     cases i <;> simp [extend_left, extend_right, mulVec_smul]
 
 theorem rotated_mulVec (v : Fin n → R) :
@@ -88,7 +86,7 @@ theorem extend_zero_iff (z : Fin w → R) :
   have he := hM.action h z
   rw [hz] at he
   ext i
-  obtain ⟨i,rfl⟩ := (rows h).surjective i
+  obtain ⟨i, rfl⟩ := (rows h).surjective i
   cases i <;> exact congrFun he _
 
 theorem leading_injective : Function.Injective (rotated h M).toBlocks₁₁.mulVec := by
@@ -111,7 +109,7 @@ theorem recover {v : Fin n → R} (hv : M *ᵥ v = 0) :
     rw [mulVec_mulVec, hM.table_eq h, neg_mulVec]
     exact (eq_neg_of_add_eq_zero_left hu).symm
   ext i
-  obtain ⟨i,rfl⟩ := (columns h).surjective i
+  obtain ⟨i, rfl⟩ := (columns h).surjective i
   cases i with
   | inl i => rw [extend_left, hl]; rfl
   | inr i => exact extend_right _ _ _ _ _
@@ -122,7 +120,7 @@ theorem kernel_iff {v : Fin n → R} :
   constructor
   · intro hv
     exact ⟨_, (hM.extend_zero_iff h _).mp (by rwa [hM.recover h hv]), hM.recover h hv⟩
-  rintro ⟨z,hz,rfl⟩
+  rintro ⟨z, hz, rfl⟩
   exact (hM.extend_zero_iff h z).mpr hz
 
 end IsBand

@@ -25,8 +25,8 @@ namespace LGT.SU3Vertex.LoopChart
 def flip : PairPoly →ₐ[ℂ] PairPoly := rename Prod.swap
 
 theorem flip_pderiv (i j : Fin 3) (F : PairPoly) :
-    flip (pderiv (i,j) F) = pderiv (j,i) (flip F) :=
-  (pderiv_rename (f := Prod.swap) (Function.Involutive.injective Prod.swap_swap) (i,j) F).symm
+    flip (pderiv (i, j) F) = pderiv (j, i) (flip F) :=
+  (pderiv_rename (f := Prod.swap) (Function.Involutive.injective Prod.swap_swap) (i, j) F).symm
 
 @[simp] theorem flip_flip (F : PairPoly) : flip (flip F) = F := by
   rw [flip, rename_rename]
@@ -39,7 +39,7 @@ theorem flip_omega (F : PairPoly) : flip (omega F) = omega (flip F) := by
 theorem swap_pairEval (F : PairPoly) :
     swapSpecies (pairEval false F) = pairEval false (flip F) := by
   have he : swapSpecies.comp (pairEval false) = (pairEval false).comp flip := by
-    ext ⟨i,j⟩
+    ext ⟨i, j⟩
     simp [flip, pairEval, swapSpecies_pair]
   exact DFunLike.congr_fun he F
 
@@ -58,13 +58,14 @@ theorem active_zero (F : PairPoly) :
 
 /-- Restricted determinant in the six surviving coordinates. -/
 def boundaryDet : PairPoly :=
-  X (0,1) * X (1,2) * X (2,0) + X (1,0) * X (2,1) * X (0,2)
+  X (0, 1) * X (1, 2) * X (2, 0) + X (1, 0) * X (2, 1) * X (0, 2)
 
 @[simp] theorem chart_pairEval (F : PairPoly) : chart (pairEval false F) = off F := by
   simpa only [pairFun_apply, pow_zero, one_mul] using chart_pairFun 0 F
 
 theorem chart_triple_other : chart (triple true) = boundaryDet := by
-  have he : chart (triple true) = X (0,1) * X (1,2) * X (2,0) + X (0,2) * X (1,0) * X (2,1) := by
+  have he : chart (triple true) = X (0, 1) * X (1, 2) * X (2, 0) + X (0, 2) * X (1, 0) * X (2,
+    1) := by
     simpa [Matrix.det_fin_three] using congrArg chart (triple_mul_triple false)
   rw [he, boundaryDet]
   ring

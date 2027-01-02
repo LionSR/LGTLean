@@ -8,10 +8,9 @@ import LGTLean.Net.ColoredPairs
 /-!
 # Two markers per colour suffice for directed pairs
 
-Select one or two vertices of each nonempty colour. Mark them separately
-and leave all other vertices of this colour in a common class. Every
-original type of edge now has a singleton representative in the refined
-partition. This file belongs in QICLean.
+Select one or two vertices of each nonempty colour. Mark them separately and leave all other
+vertices of this colour in a common class. Every original type of edge now has a singleton
+representative in the refined partition.
 -/
 
 open Matrix Finset
@@ -44,13 +43,13 @@ private theorem exists_pick [Nonempty I] (f : I → C) (g : C → I → Prop) :
 
 theorem exists_pairMarkers [Nonempty I] (f : I → C) : Nonempty (PairMarkers f) := by
   classical
-  obtain ⟨a,ha⟩ := exists_pick f (fun _ _ ↦ True)
-  obtain ⟨b,hb⟩ := exists_pick f (fun c i ↦ i ≠ a c)
-  have h₁ (i) : f (a (f i)) = f i := (ha _ ⟨i,rfl,trivial⟩).1
+  obtain ⟨a, ha⟩ := exists_pick f (fun _ _ ↦ True)
+  obtain ⟨b, hb⟩ := exists_pick f (fun c i ↦ i ≠ a c)
+  have h₁ (i) : f (a (f i)) = f i := (ha _ ⟨i, rfl, trivial⟩).1
   let tag (i : I) : Fin 3 := if i = a (f i) then 0 else if i = b (f i) then 1 else 2
   let g (i) := (f i, tag i)
   have hn (x y) (h : x = a (f x) ∨ x = b (f x)) (e : g y = g x) : y = x := by
-    obtain ⟨hf,ht⟩ := Prod.mk.inj e
+    obtain ⟨hf, ht⟩ := Prod.mk.inj e
     unfold tag at ht
     rw [hf] at ht
     split_ifs at ht <;> grind
@@ -63,7 +62,7 @@ theorem exists_pairMarkers [Nonempty I] (f : I → C) : Nonempty (PairMarkers f)
       have he : ∃ i, f i = f (dst p) ∧ i ≠ a (f (dst p)) := by
         by_cases h' : dst p = a (f (dst p))
         · exact ⟨src p, h, by rw [← h']; exact src_ne_dst p⟩
-        · exact ⟨dst p,rfl,h'⟩
+        · exact ⟨dst p, rfl, h'⟩
       rw [h]
       exact ⟨(hb _ he).2.symm, (hb _ he).1⟩
     next h =>
@@ -83,7 +82,7 @@ theorem exists_pairMarkers [Nonempty I] (f : I → C) : Nonempty (PairMarkers f)
       unfold v
       split <;> simp
   · intro p q e
-    obtain ⟨hs,hd⟩ := Prod.mk.inj e
+    obtain ⟨hs, hd⟩ := Prod.mk.inj e
     apply ArrowPair.ext <;> simp [u, v, hs, hd]
 
 end ManyBody

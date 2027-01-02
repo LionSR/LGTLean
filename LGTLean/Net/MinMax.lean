@@ -24,8 +24,6 @@ nonzero vector of energy at most `c'`, then `level S k ≤ c'` as soon as `level
 the form in which `LGT.Feshbach` compares a Hamiltonian with its effective Hamiltonians, with
 multiplicities and without an assumption on the dimension.
 
-This file states no gauge theory, and belongs in QICLean (`QICLean/Spectral/Eigenvalue/`).
-
 Source: the variational principle is standard, R. Bhatia, *Matrix Analysis*, Cor. III.1.2.
 
 ## Main results

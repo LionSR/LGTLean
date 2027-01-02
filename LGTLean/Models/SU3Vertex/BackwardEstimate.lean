@@ -25,7 +25,7 @@ variable (Q : LoopChain) (s : Bool) (n t : ℕ)
 
 theorem weight_ratio (i j : Fin (n + 1)) (h : i.val + 1 = j.val ∨ i.val + 2 = j.val) :
     Q.weights n t i / Q.weights n t j ≤ 1 / 4 := by
-  rcases h with h|h
+  rcases h with h | h
   · rw [Q.weight_step n t j i h, mul_div_cancel_left₀ _ (Q.weights_pos _ _ _).ne']
     exact Q.shrink_le _ _ (by omega)
   · let k : Fin (n + 1) := ⟨i.val + 1, by omega⟩
@@ -47,7 +47,7 @@ theorem back_two (i j : Fin (n + 1)) (h : i.val + 2 = j.val) :
       (adjacent s (rise Q.y (n - (j.val - 1))) (rise Q.x (j.val - 1)) t : ℝ) := by
     have hm := Q.right_volume n t (show i.val ≤ n by omega)
     have hn := Q.backward_scale s n t (show j.val - 1 ≤ n by omega)
-    linarith only [hm,hn,Q.stepScale_pos n t]
+    linarith only [hm, hn, Q.stepScale_pos n t]
   rw [secondSize, rise_pred Q.y hp, show n - i.val - 1 = n - (j.val - 1) by omega, back,
     firstEntry]
   exact mul_le_mul_of_nonneg_right hl (volume_nonneg _)
@@ -55,7 +55,7 @@ theorem back_two (i j : Fin (n + 1)) (h : i.val + 2 = j.val) :
 theorem back_bound (i j : Fin (n + 1)) (h : i.val + 1 = j.val ∨ i.val + 2 = j.val) :
     |Q.weighted s n t j i| ≤ Q.back s n t (j.val - 1) / 4 := by
   have hm : |(Q.mat s n t j i : ℝ)| ≤ Q.back s n t (j.val - 1) := by
-    rcases h with h|h
+    rcases h with h | h
     · rw [Q.left_one _ _ _ _ _ h, abs_neg, abs_of_nonneg (firstEntry_nonneg _ _ _ _),
         show j.val - 1 = i.val by omega]
       exact le_rfl

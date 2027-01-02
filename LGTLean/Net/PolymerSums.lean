@@ -25,8 +25,6 @@ convergence of cluster expansions. Different polymers may have the same sites.
 (`ManyBody.sum_rooted_prod_le`), by induction on `s`: the polymers of `F` that meet `R` are any set
 `B` of such polymers, and the others are rooted at the sites of `B`.
 
-This file mentions no gauge theory and no operators; it belongs in QICLean.
-
 ## Main definitions
 
 * `ManyBody.IsRootedFamily J R F`, `ManyBody.IsConnectedFamily J C`.

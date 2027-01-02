@@ -26,8 +26,6 @@ Hamiltonian is `H_eff = p₀ U H U* p₀`. This file proves the following exact 
 
 There is no hypothesis on the dimension, nor on the size of `H`.
 
-The file states no gauge theory and belongs in QICLean.
-
 Source: Bravyi, DiVincenzo and Loss, Ann. Phys. 326 (2011) 2793, arXiv:1105.0675,
 `longSWpaper_v5.tex`, lines 843–848 (the definition of `H_eff`) and 115–121 (its spectrum), in
 finite dimension.

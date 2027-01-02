@@ -22,8 +22,6 @@ torus `(ℤ/L)²` is, up to a constant and the numbering of the bonds, the matri
   `0 ≤ F ≤ 1`, and then multiply the spins with any `t`, are the same for all `γ` up to
   `e^{-c' L}`**, and for `γ = 1` they are those of the state `e^{-L H}`
   (`LGT.SpaceTime.gibbsMean`), for all `F`.
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open Finset Matrix LGT.PottsTrace LGT.SpaceTime

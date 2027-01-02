@@ -9,8 +9,6 @@ import LGTLean.Net.Crossing.BasisPin
 # Matching a reference configuration on a union
 
 All probabilities are left unnormalized to allow prior tests.
-
-These finite-register lemmas belong with site placement and channels in QICLean.
 -/
 
 open Finset Matrix ManyBody.SpectralFlow ManyBody.Crossing

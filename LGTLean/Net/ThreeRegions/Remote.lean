@@ -10,8 +10,6 @@ import LGTLean.Net.ThreeRegions.Witness
 
 Remove a test with small commutator at each step. In a two-dimensional packing
 the available distance grows as the square root of the number left.
-
-These finite-register lemmas belong with site placement and channels in QICLean.
 -/
 
 open Finset Matrix ManyBody.SpectralFlow ManyBody.Crossing

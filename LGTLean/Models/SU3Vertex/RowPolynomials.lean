@@ -29,7 +29,7 @@ structure VolumeCubic where
 deriving Repr
 
 def compileVolume (x : Fin 3 → ℕ) :=
-  (⟨second (counts x),perimeter (counts x)⟩ : VolumeCubic)
+  (⟨second (counts x), perimeter (counts x)⟩ : VolumeCubic)
 
 def VolumeCubic.eval (x : VolumeCubic) (i : ℕ) :=
   (i : ℤ) * (i * (i + x.quadratic) + x.linear)
@@ -37,18 +37,18 @@ def VolumeCubic.eval (x : VolumeCubic) (i : ℕ) :=
 theorem counts_rise {R : Type*} [CommRing R] (x : Fin 3 → ℕ) (i : ℕ) :
     (counts (rise x i) : Fin 3 → R) = counts x + fun _ ↦ (i : R) := by
   funext j
-  simp [counts,rise]
+  simp [counts, rise]
 
 theorem counts_rise_sub {R : Type*} [CommRing R] (x : Fin 3 → ℕ) {i n : ℕ} (hi : i ≤ n) :
     (counts (rise x (n - i)) : Fin 3 → R) = counts (rise x n) - fun _ ↦ (i : R) := by
-  rw [counts_rise,counts_rise,Nat.cast_sub hi]
+  rw [counts_rise, counts_rise, Nat.cast_sub hi]
   funext j
   simp [add_sub_assoc]
 
 theorem eval_volume (x : Fin 3 → ℕ) (hx : ∃ k, x k = 0) (i : ℕ) :
     (compileVolume x).eval i = volume (counts (rise x i)) := by
-  obtain ⟨k,hk⟩ := hx
-  rw [counts_rise,volume_shift,volume_zero _ hk,zero_add]
+  obtain ⟨k, hk⟩ := hx
+  rw [counts_rise, volume_shift, volume_zero _ hk, zero_add]
   rfl
 
 theorem affine_left (x y : Fin 3 → ℕ) (t : ℕ) {n i : ℕ} (hi : i ≤ n) :
@@ -56,7 +56,7 @@ theorem affine_left (x y : Fin 3 → ℕ) (t : ℕ) {n i : ℕ} (hi : i ≤ n) :
       intercept (counts x) (counts (rise y n)) (t : ℤ) -
       decrement (counts x) (counts (rise y n)) (t : ℤ) * i -
       volume (counts (rise x i)) + 2 * volume (counts (rise y (n - i))) := by
-  rw [edgeNear_symmetric,counts_rise_sub y hi,counts_rise x i,intercept_shift]
+  rw [edgeNear_symmetric, counts_rise_sub y hi, counts_rise x i, intercept_shift]
 
 theorem affine_right (x y : Fin 3 → ℕ) (t : ℕ) {n i : ℕ} (hi : i ≤ n) :
     edgeNear (rise y (n - i)) (rise x i) t =
@@ -64,14 +64,14 @@ theorem affine_right (x y : Fin 3 → ℕ) (t : ℕ) {n i : ℕ} (hi : i ≤ n) 
       decrement (counts x) (counts (rise y n)) (t : ℤ) * i -
       volume (counts (rise y (n - i))) + 2 * volume (counts (rise x i)) := by
   have h := intercept_shift (counts (rise y n)) (counts x) (t : ℤ) (-(i : ℤ))
-  have h₁ : counts (rise y n) + (fun _ ↦ -(i : ℤ)) = counts (rise y (n-i)) := by
+  have h₁ : counts (rise y n) + (fun _ ↦ -(i : ℤ)) = counts (rise y (n - i)) := by
     rw [counts_rise_sub y hi]; rfl
   have h₂ : counts x - (fun _ ↦ -(i : ℤ)) = counts (rise x i) := by
     rw [counts_rise]
     funext j
     simp
-  rw [h₁,h₂,decrement_symm,mul_neg,sub_neg_eq_add] at h
-  rw [edgeNear_symmetric,h]
+  rw [h₁, h₂, decrement_symm, mul_neg, sub_neg_eq_add] at h
+  rw [edgeNear_symmetric, h]
 
 end LGT.SU3Vertex.LoopChart
 

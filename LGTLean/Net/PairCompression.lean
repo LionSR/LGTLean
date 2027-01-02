@@ -9,10 +9,9 @@ import LGTLean.Net.OrbitCompression
 /-!
 # A bounded quotient for any coloured pair matrix
 
-Use all *realized* ordered pairs of refined colours. With two markers
-per colour the quotient has at most `9 m²` rows, independently of the
-number of vertices. Each row sum can be taken at any representative.
-This file belongs in QICLean.
+Use all *realized* ordered pairs of refined colours. With two markers per colour the quotient has at
+most `9 m²` rows, independently of the number of vertices. Each row sum can be taken at any
+representative.
 -/
 
 open Matrix Finset
@@ -62,7 +61,7 @@ theorem quotient_apply (h : IsColoredPairMatrix A f) (p : ArrowPair I) (k : u.Ce
   let p' := (u.onto (u.cell p)).choose
   have he : colors u.label p' = colors u.label p :=
     congrArg Subtype.val (u.onto (u.cell p)).choose_spec
-  obtain ⟨σ,hσ,hp⟩ := exists_relabel he
+  obtain ⟨σ, hσ, hp⟩ := exists_relabel he
   have hc (q) : u.cell (relabel σ q) = u.cell q := Subtype.ext (colors_relabel hσ q)
   refine sum_equiv (relabel σ) (fun q ↦ by simp [hc]) fun q _ ↦ ?_
   exact ((congrArg (fun t ↦ A t (relabel σ q)) hp.symm).trans (u.colored h σ hσ p' q)).symm
@@ -74,8 +73,8 @@ theorem compression (h : IsColoredPairMatrix A f) :
   sum p k := (u.quotient_apply h p k).symm
   singleton p q he := u.fixed p q (congrArg Subtype.val he)
   orbit p := by
-    obtain ⟨σ,hσ,hp⟩ := exists_relabel (u.colors_rep p).symm
-    exact ⟨relabel σ,hp,h σ hσ⟩
+    obtain ⟨σ, hσ, hp⟩ := exists_relabel (u.colors_rep p).symm
+    exact ⟨relabel σ, hp, h σ hσ⟩
 
 end PairMarkers
 

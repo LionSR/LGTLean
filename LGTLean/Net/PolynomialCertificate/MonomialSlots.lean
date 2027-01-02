@@ -13,9 +13,6 @@ import Mathlib.Algebra.MvPolynomial.Eval
 Every exponent is a base-`q` digit. Substituting powers of the
 coefficient radix evaluates the polynomial and concatenates its
 coefficients in one operation.
-
-Move the calculation to QICLean once the coefficient certificate
-interface has been tested on the vertex inequalities.
 -/
 
 open Finset MvPolynomial
@@ -26,7 +23,7 @@ namespace ManyBody.PolynomialCertificate
 
 variable {k q : ℕ} {m m' : Fin k →₀ ℕ} {P : MvPolynomial (Fin k) ℕ}
 
-def exponent (m : Fin k →₀ ℕ) (j : ℕ) := if h : j < k then m ⟨j,h⟩ else 0
+def exponent (m : Fin k →₀ ℕ) (j : ℕ) := if h : j < k then m ⟨j, h⟩ else 0
 
 /-- Slot of a monomial in Kronecker substitution. -/
 def position (q : ℕ) (m : Fin k →₀ ℕ) := pack q k (exponent m)

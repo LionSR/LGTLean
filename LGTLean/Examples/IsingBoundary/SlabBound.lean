@@ -43,15 +43,15 @@ private theorem side_bound (hw : 0 ≤ w) (hw' : w < 1) (ht : 0 ≤ τ) (ht' : �
   have hu := exit_slab hw hw' ht ht' hk hl hn ha.le fun s p i hi ↦ (h _ _ _ hi).le
   have hs : 4 * L * N * τ * α ≤ 1 / 4 := by
     unfold α
-    rw [← mul_div_assoc, mul_one,div_le_div_iff₀ (by positivity) (by positivity)]
+    rw [← mul_div_assoc, mul_one, div_le_div_iff₀ (by positivity) (by positivity)]
     linarith only [mul_le_mul_of_nonneg_left hc' (Nat.cast_nonneg L)]
-  linarith only [hs,he,hu,hm]
+  linarith only [hs, he, hu, hm]
 
 private theorem face_internal (hk : r < K) (hl : 2 * K ≤ L) (hn : 2 * t + 2 < N) :
     Disjoint B (walls _) ∧ pt L N (fun _ ↦ K) (t + 1 : ℕ) ∈ B := by
   have hr (i) : sides r t i < sides K (t + 1) i := by
     cases i
-    exacts [Nat.lt_succ_self _,hk]
+    exacts [Nat.lt_succ_self _, hk]
   have hs (i) : sides K (t + 1) i < sides L N i := by
     cases i
     · change t + 1 < N
@@ -60,16 +60,16 @@ private theorem face_internal (hk : r < K) (hl : 2 * K ≤ L) (hn : 2 * t + 2 < 
     omega
   constructor
   · refine disjoint_left.mpr fun v hv hv' ↦ ?_
-    obtain ⟨i,hi⟩ := (mem_filter.mp hv').2
+    obtain ⟨i, hi⟩ := (mem_filter.mp hv').2
     have hu := ((mem_filter.mp hv).2 i).2
-    rw [hi,ZMod.val_zero,zero_add] at hu
+    rw [hi, ZMod.val_zero, zero_add] at hu
     exact (hr i).not_ge hu
-  refine mem_filter.mpr ⟨mem_univ _,fun i ↦ ?_⟩
+  refine mem_filter.mpr ⟨mem_univ _, fun i ↦ ?_⟩
   have hv : (pt L N (fun _ ↦ K) (t + 1 : ℕ) i).val = sides K (t + 1) i := by
     convert ZMod.val_natCast_of_lt (hs i) using 2
     cases i <;> rfl
   rw [hv]
-  exact ⟨Nat.le_add_right _ _,Nat.le_add_right _ _⟩
+  exact ⟨Nat.le_add_right _ _, Nat.le_add_right _ _⟩
 
 /-- A polynomial lower bound for a boundary pair on one of the two axes.
 All hypotheses are finite. The only assumption on the phase is failure
@@ -85,18 +85,18 @@ theorem slab_bound (hw : 1 / 2 ≤ w) (hw' : w < 1) (ht : 0 < τ) (ht' : τ < 1)
   have hw₀ : 0 ≤ w := le_trans (by norm_num) hw
   have hp := NeZero.pos L
   by_cases hex : ∃ t ≤ S, faceMass L N w τ t ≤ 1 / 8
-  · obtain ⟨t,hts,hm,u,hu⟩ := faceMass_balance hw₀ hw' ht.le ht' hw (by omega) hex
+  · obtain ⟨t, hts, hm, u, hu⟩ := faceMass_balance hw₀ hw' ht.le ht' hw (by omega) hex
     have hn' : 2 * t + 2 < N := by omega
-    obtain ⟨h₁,h₂⟩ := face_internal hk hl hn'
-    have he := lt_of_not_ge fun h ↦ hno ⟨_,h₁,_,h₂,h⟩
-    obtain ⟨s,p,i,hi,hs⟩ := side_bound hw₀ hw' ht.le ht' hk hl hn' hc hc' hm he
-    refine ⟨i,?_⟩
+    obtain ⟨h₁, h₂⟩ := face_internal hk hl hn'
+    have he := lt_of_not_ge fun h ↦ hno ⟨_, h₁, _, h₂, h⟩
+    obtain ⟨s, p, i, hi, hs⟩ := side_bound hw₀ hw' ht.le ht' hk hl hn' hc hc' hm he
+    refine ⟨i, ?_⟩
     have hnᵢ : (-p) i = r ∨ (-p) i = -r := by
       rw [Pi.neg_apply]
-      rcases hi with h|h <;> simp [h]
+      rcases hi with h | h <;> simp [h]
     rw [slab_comm] at hs
     have he' := slab_add (w := w) (τ := τ) 0 (-p) p s (t : ZMod N)
-    rw [zero_add,neg_add_cancel] at he'
+    rw [zero_add, neg_add_cancel] at he'
     rw [he'] at hs
     have hj := (pow_le_pow_left₀ (by positivity) hs 2).trans
       (square_side (L := L) (N := N) (r := r) hw₀ hw' ht.le ht' s t (-p) i hnᵢ)
@@ -105,9 +105,9 @@ theorem slab_bound (hw : 1 / 2 ≤ w) (hw' : w < 1) (ht : 0 < τ) (ht' : τ < 1)
       (attach_face (N := N) hw₀ hw' ht.le ht' t u (Pi.single i (2 * r)))
     exact le_trans (le_of_eq (by ring)) hh
   have hm (s : ℕ) (h : s ≤ S) : 1 / 8 ≤ faceMass L N w τ s :=
-    le_of_not_gt fun h' ↦ hex ⟨s,h,h'.le⟩
-  refine ⟨0,le_trans ?_ (large_face (S := S) (N := N) hw₀ hw' ht ht' (by omega) hs hm _)⟩
-  have hL : (1:ℝ) ≤ L := by exact_mod_cast hp
+    le_of_not_gt fun h' ↦ hex ⟨s, h, h'.le⟩
+  refine ⟨0, le_trans ?_ (large_face (S := S) (N := N) hw₀ hw' ht ht' (by omega) hs hm _)⟩
+  have hL : (1 : ℝ) ≤ L := by exact_mod_cast hp
   have hC : 256 ≤ 65536 * C ^ 2 := by nlinarith
   gcongr
   norm_num

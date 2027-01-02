@@ -13,8 +13,6 @@ Cut off the Hamiltonian by retaining terms centred up to radius `r` about `x`. T
 evolution of a term at `x` on increasing `r` by one is exponentially small outside the light cone.
 Comparing consecutive cutoffs suffices for a telescoping expansion of the generator. In particular,
 we only need volume control at a single radius in this estimate.
-
-This belongs in QICLean together with the local net interface.
 -/
 
 open Finset ProductFormula LGT.PeriodicAverage

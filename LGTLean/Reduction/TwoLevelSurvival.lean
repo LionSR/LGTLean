@@ -12,8 +12,6 @@ import LGTLean.Reduction.TwoLevelResonance
   symmetric matrix `H`, then `|⟨S, e^{-itH} S⟩| ≥ 2 x² - 1` for all times `t`.
 * `LGT.TwoLevel.lowest_survival_ge`, `LGT.TwoLevel.next_survival_ge`: this for a site that has the
   lowest diagonal element, or the lowest but one, up to a form-bounded perturbation.
-
-The statements mention no gauge theory; the file moves to QICLean.
 -/
 
 open Finset Matrix

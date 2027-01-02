@@ -55,39 +55,39 @@ variable {a b M : ℝ}
 
 theorem IsResidualMagnetization.order_iff (h : IsResidualMagnetization a b M)
     (hb : 0 < b) : ResidualOrder a b ↔ 0 < M := by
-  obtain ⟨m,hm,hl⟩ := h
+  obtain ⟨m, hm, hl⟩ := h
   constructor
-  · rintro ⟨ε,hε,he⟩
+  · rintro ⟨ε, hε, he⟩
     refine hε.trans_le (ge_of_tendsto hm ?_)
-    filter_upwards [he,self_mem_nhdsWithin] with u hu hu'
-    obtain ⟨d,hd,hd'⟩ := hl u hu'
+    filter_upwards [he, self_mem_nhdsWithin] with u hu hu'
+    obtain ⟨d, hd, hd'⟩ := hl u hu'
     refine ge_of_tendsto_of_frequently hd (hu.mono ?_)
-    rintro n ⟨j,hj,hj'⟩
+    rintro n ⟨j, hj, hj'⟩
     exact hj'.trans_eq (tendsto_nhds_unique (tendsto_siteThermal hb hj) (hd' n))
   intro hp
-  refine ⟨M / 2,by positivity,?_⟩
-  filter_upwards [hm.eventually_const_lt (show M / 2 < M by linarith),self_mem_nhdsWithin]
+  refine ⟨M / 2, by positivity, ?_⟩
+  filter_upwards [hm.eventually_const_lt (show M / 2 < M by linarith), self_mem_nhdsWithin]
     with u hu hu'
-  obtain ⟨d,hd,hd'⟩ := hl u hu'
+  obtain ⟨d, hd, hd'⟩ := hl u hu'
   refine (hd.eventually_const_lt hu).frequently.mono fun n hn ↦ ?_
   let A := isHermitian_addField
     (isHermitian_twistedMatrix (l := 2 * n + 1) (fun _ ↦ 1) a b) spinTotal u
-  obtain ⟨j,hj⟩ := Finite.exists_max A.eigenvalues
-  exact ⟨j,hj,hn.le.trans_eq (tendsto_nhds_unique (hd' n) (tendsto_siteThermal hb hj))⟩
+  obtain ⟨j, hj⟩ := Finite.exists_max A.eigenvalues
+  exact ⟨j, hj, hn.le.trans_eq (tendsto_nhds_unique (hd' n) (tendsto_siteThermal hb hj))⟩
 
 /-- One-sided use of critical continuity. If a positive residual
 magnetization is seen, it is already seen at some smaller coupling.
 No estimate on the size of that decrease is used. -/
 theorem VanishingAtOnset.smaller (h : VanishingAtOnset b) (hb : 0 < b)
     (ha : 0 ≤ a) (ho : ResidualOrder a b) : ∃ c, 0 ≤ c ∧ c < a ∧ ResidualOrder c b := by
-  obtain ⟨M,hM,hcrit⟩ := h
+  obtain ⟨M, hM, hcrit⟩ := h
   let S := {c | 0 ≤ c ∧ 0 < M c}
   have hm := ((hM a ha).order_iff hb).mp ho
-  have haS : a ∈ S := ⟨ha,hm⟩
+  have haS : a ∈ S := ⟨ha, hm⟩
   by_contra! hno
   have he : sInf S = a := by
-    refine le_antisymm (csInf_le ⟨0,fun _ h ↦ h.1⟩ haS)
-      (le_csInf ⟨a,haS⟩ (fun c hc ↦ ?_))
+    refine le_antisymm (csInf_le ⟨0, fun _ h ↦ h.1⟩ haS)
+      (le_csInf ⟨a, haS⟩ (fun c hc ↦ ?_))
     exact le_of_not_gt fun hlt ↦ hno c hc.1 hlt (((hM c hc.1).order_iff hb).mpr hc.2)
   change M (sInf S) = 0 at hcrit
   rw [he] at hcrit

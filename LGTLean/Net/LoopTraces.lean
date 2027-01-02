@@ -25,9 +25,6 @@ under the global group.
   then for all large `m` the probability of an open loop around the torus in a direction `i` with
   `γ_i ≠ 1` is at most `q (1 + D e^{-k g} - e^{-k |λ_1 - λ_γ|}) + ε`** on the torus with `k` units
   of time.
-
-This file mentions no gauge theory. It moves to QICLean together with
-`LGTLean/Net/RandomCluster.lean`.
 -/
 
 open Finset Filter Matrix LGT.PottsTrace

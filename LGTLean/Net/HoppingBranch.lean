@@ -9,10 +9,9 @@ import Mathlib.Combinatorics.SimpleGraph.Bipartite
 /-!
 # Branching and nonbipartite hopping graphs
 
-A star gives two different masks for one exchange. Commuting out and back permits
-toggling two spectators on any exchange. If no triangle of bare exchanges is
-available, the bare neighbours of a fixed root give a two-colouring. This extends
-the triangle theorem in HoppingGraph. Move to QICLean with that file.
+A star gives two different masks for one exchange. Commuting out and back permits toggling two
+spectators on any exchange. If no triangle of bare exchanges is available, the bare neighbours of a
+fixed root give a two-colouring. This extends the triangle theorem in HoppingGraph.
 -/
 
 attribute [local instance 100] LieRing.ofAssociativeRing

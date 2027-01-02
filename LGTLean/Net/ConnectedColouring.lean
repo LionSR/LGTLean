@@ -22,8 +22,7 @@ of sites that lie in a common support. The supports are connected in it, and uni
 connected sets that meet are connected. Its degree is at most `g (s - 1)` if every site lies in at
 most `g` supports and these have at most `s` sites.
 
-This file mentions no gauge theory and belongs in QICLean. The bound on the balls
-(`ManyBody.card_graphBall_le`) and the greedy colouring
+The bound on the balls (`ManyBody.card_graphBall_le`) and the greedy colouring
 (`SimpleGraph.colorable_succ_of_forall_degree_le`) are those of QICLean.
 
 ## Main definitions

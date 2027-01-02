@@ -26,8 +26,6 @@ of time steps. For equal couplings compare `LGT.Ising.exists_sum_excess_le`.
 *Proof.* For the first statement `Σ_e c_e (1 + ⟨β_e⟩)/(2 (1 + s c_e))` is the derivative of the
 logarithm of the partition function. The second one is the second inequality of Griffiths for the
 functions `(1 + σ_r)/2` and `(1 + β_f)/2`.
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open Finset LGT.RandomCluster

@@ -9,8 +9,6 @@ import LGTLean.Net.SpectralFlow.BlockCircuit
 
 /-!
 # Range and pair inclusions for block geometries
-
-These bridge lemmas belong with the circuit geometry interface in QICLean.
 -/
 
 open ManyBody.SpectralFlow.Regional ManyBody.Routing

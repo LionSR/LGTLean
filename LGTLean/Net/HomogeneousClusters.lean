@@ -30,9 +30,6 @@ ball. So the unit of the distance can be a block of many small steps in one dire
 quantum Potts model with small time steps; what is needed is that the graph is homogeneous under
 single steps. This is the proof of Theorem `thm:RCM` of H. Duminil-Copin, A. Raoufi, V. Tassion,
 arXiv:1705.03104v2, in this setting.
-
-This file mentions no gauge theory. It moves to QICLean together with
-`LGTLean/Net/RandomCluster.lean`.
 -/
 
 open Finset LGT.Clusters LGT.DecisionTree LGT.RandomCluster

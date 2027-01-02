@@ -12,9 +12,8 @@ import Mathlib.Analysis.SpecificLimits.Normed
 
 `∑_y e^{-c dist(x, y)}` is bounded uniformly in the period of the torus, for the distance in the
 graph `LGT.hypercubicNeighbours` (`LGT.sum_exp_neg_dist_le`), which is invariant under translations
-(`LGT.dist_hypercubicNeighbours_add`). The sharper constants `cubeMass` and `cubeMoment` come
-from geometric mixtures of cubes. They keep the original exponential rate even for second moments.
-These geometric estimates belong in QICLean.
+(`LGT.dist_hypercubicNeighbours_add`). The sharper constants `cubeMass` and `cubeMoment` come from
+geometric mixtures of cubes. They keep the original exponential rate even for second moments.
 -/
 
 open Finset ManyBody

@@ -25,9 +25,6 @@ matching `e_s ↔ f_s` of some of the labels `i` with some of the labels `j` suc
 
 (`LGT.exists_unitary_twoBlockProjection`). The plane spanned by `w_{e_s}` and `v_{f_s}` is
 invariant under `P`, which acts on it as the projection onto `(√a, √(1 - a))`.
-
-Nothing in this file mentions gauge theory. It belongs in QICLean, next to the compact singular
-value decomposition, and is here until its interface is settled.
 -/
 
 open Matrix

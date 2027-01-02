@@ -40,8 +40,6 @@ operator on the finite linear combinations of configurations whose restriction t
 `l → ∞`, and the same bound holds for the limit, with the tail
 `2 √|X| ∑_{l > m} G(k + l) (χ|t|)^l / l!`.
 
-These statements mention no gauge theory and belong in QICLean.
-
 *Source.* Tong, Albert, McClean, Preskill and Su, arXiv:2110.06942, `main_quantum.tex`, line 486,
 raise the question of the error of unbounded observables, naming "the boson occupation number and
 the electric field value". The amplitude of large heights is that of `thm:long_time_bound2`, lines

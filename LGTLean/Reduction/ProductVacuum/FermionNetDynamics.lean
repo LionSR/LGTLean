@@ -14,8 +14,6 @@ The regions of the net of the even operators (`LGT.ProductVacuum.fermionNet`) ar
 (`LGT.FluxTail.isOnSite_fermionNet`), whether the functions are bounded or not. So the bounds of
 `LGTLean/Reduction/LocalDynamics.lean` hold for canonical fermions with their Jordan–Wigner strings,
 and the evolution of an even operator with the terms in a region is an even operator of that region.
-
-The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open ManyBody LGT.UniformTrotter LGT.ProductVacuum

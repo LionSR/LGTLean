@@ -8,11 +8,9 @@ import LGTLean.Net.LoopPolynomial
 /-!
 # Squared norms of matching tensors
 
-For each first channel multiply by `N²-1`, and for each traceless one by
-`1`. This clears a common denominator before taking the sum of squares.
-We compute that sum as an integer polynomial, with the same elementary
-coefficient test as for a single contraction. This moves to QICLean together
-with the matching tensor interface of `LoopPolynomial`.
+For each first channel multiply by `N²-1`, and for each traceless one by `1`. This clears a common
+denominator before taking the sum of squares. We compute that sum as an integer polynomial, with the
+same elementary coefficient test as for a single contraction.
 -/
 
 namespace LGT.LoopPolynomial

@@ -10,9 +10,6 @@ import LGTLean.Net.InversePositive.Product
 
 Different scalar multiples of the one-norm may be appropriate
 for the two coordinate spaces. They cancel in the spectral bound.
-
-Move this matrix result to QICLean once the interface for products
-of nonsymmetric factors has settled.
 -/
 
 open Matrix Finset
@@ -25,7 +22,7 @@ variable {ι : Type*} [Fintype ι] {A B : Matrix ι ι ℝ} {x : ι → ℝ} {a 
 
 theorem ConnectedZ.diag_pos [Nonempty ι] (h : ConnectedZ A) (hp : PositiveRoots A)
     (pf : PerronFor ι) (i : ι) : 0 < A i i := by
-  obtain ⟨v,hv,hv'⟩ := h.positive_vector hp pf
+  obtain ⟨v, hv, hv'⟩ := h.positive_vector hp pf
   have he : ∑ j, A i j * v j ≤ A i i * v i := by
     rw [← sum_singleton (f := fun j ↦ A i j * v j)]
     refine sum_le_sum_of_subset_of_nonpos (subset_univ _) fun j _ he ↦ ?_
@@ -51,9 +48,9 @@ theorem Columns.bound (h : Columns A a b c) (ha : 0 < a) (x : ι → ℝ) :
 theorem Columns.product_le (h : Columns A a b c) (h' : Columns B b a c)
     (ha : 0 < a) (hb : 0 < b) (hc : 0 ≤ c) (hx : x ≠ 0) (he : (A * B) *ᵥ x = r • x) :
     |r| ≤ c ^ 2 := by
-  obtain ⟨i,hi⟩ := Function.ne_iff.mp hx
+  obtain ⟨i, hi⟩ := Function.ne_iff.mp hx
   have hp : 0 < ∑ j, |x j| := sum_pos' (fun _ _ ↦ abs_nonneg _)
-    ⟨i,mem_univ _,abs_pos.mpr hi⟩
+    ⟨i, mem_univ _, abs_pos.mpr hi⟩
   have hu := (h.bound ha (B *ᵥ x)).trans (mul_le_mul_of_nonneg_left (h'.bound hb x) hc)
   rw [mulVec_mulVec, he] at hu
   simp only [Pi.smul_apply, smul_eq_mul, abs_mul, ← mul_sum] at hu

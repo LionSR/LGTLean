@@ -25,8 +25,6 @@ as `μ |S₀| ≤ C₀ n²`, so that a `μ` that is a power of `log |S₀|` chan
 The proof is that of QICLean. The number of constraints at distance `d` is at most
 `μ |S₀| K_b (d + 1)⁴` in place of `μ |S₀| K_b (d + 1)²`, and the tails `e^{-c √d}` control both.
 
-The statements mention no gauge theory and belong in QICLean.
-
 ## Main definitions
 
 * `LGT.ProductTerms.truncConstraint` — the expectation onto a ball whose radius grows with the

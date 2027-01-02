@@ -14,8 +14,6 @@ that is on zero flux, and `h = 1 - P = Σ_g q⁻¹ (1 - Θ_g)`. Then `e^{-s h}` 
 `p_s(g) = e^{-s} 1(g = 1) + (1 - e^{-s}) / q` (`LGT.ClassHeat.weight_projection`), and for a
 commutative group the loop kernel is `K_s(x, y) = 1 - e^{-s} + q e^{-s} 1(x = y)`
 (`LGT.ClassHeat.loop_projection`): the weight of a link in the Potts model with `q` colours.
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open Finset Matrix

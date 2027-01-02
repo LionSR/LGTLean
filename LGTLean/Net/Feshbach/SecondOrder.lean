@@ -33,8 +33,6 @@ Hence the min–max levels of `H` and `T` agree, index by index, up to
 `2 v³ / Δ²` for `D = 0`. In finite dimension the levels are the sorted eigenvalues, and this is a
 statement about the spectra with multiplicities, in both directions.
 
-This file states no gauge theory, and belongs in QICLean.
-
 Source: the effective Hamiltonian is that of the second order of degenerate perturbation theory,
 used by E. Zohar, J. I. Cirac and B. Reznik, arXiv:1503.02312, lines 1749–1760. The argument is
 the Feshbach–Schur (Schur complement) one, not the Schrieffer–Wolff transformation; to second

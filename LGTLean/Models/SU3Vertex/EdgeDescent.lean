@@ -39,9 +39,9 @@ theorem edgeNear_pos : (0 : ℝ) < edgeNear x y t := by
   exact (denominator_pos true x y t).trans (h.lt_near hp (counts_nonneg y))
 
 theorem cut_vanish (hy : ∃ i, y i = 0) : cut true 0 1 2 (word x y) = 0 := by
-  obtain ⟨i,hi⟩ := hy
+  obtain ⟨i, hi⟩ := hy
   have h := (word_powers x y).flip.loop_cut
-  simp only [Bool.not_false,volume_zero y hi,map_zero,zero_mul] at h
+  simp only [Bool.not_false, volume_zero y hi, map_zero, zero_mul] at h
   exact (mul_eq_zero.mp h).resolve_left (loop_ne_zero true)
 
 theorem edge_chart (hy : ∃ i, y i = 0) :
@@ -52,13 +52,13 @@ theorem edge_chart (hy : ∃ i, y i = 0) :
   have h := passive_ket_leg (x + 1) y t
   have hz : descent true (rates true x y t) (counts y) (counts (x + 1))
       (word (x + 1) y) = 0 := by
-    rw [descent,cut_vanish _ _ hy]
+    rw [descent, cut_vanish _ _ hy]
     simp [cut]
   simp only [counts_add_one, factors_left] at h hz
   change C (denominator true x y t) * _ = _ +
     descent true (rates true x y t) (counts y) (counts x + 1) (word (x + 1) y) at h
-  rw [h,hz,add_zero,descent,word_add_left,(word_powers x y).cut_loop,cut_C,
-    counts_add_one,← word_shift,edgeNear]
+  rw [h, hz, add_zero, descent, word_add_left, (word_powers x y).cut_loop, cut_C,
+    counts_add_one, ← word_shift, edgeNear]
   simp only [rates, ite_true, shift, Bool.not_false]
   ring
 

@@ -24,8 +24,6 @@ most `4 n` edges, and the budget is at most `n` times a power of `log n`.
   `S₀`.
 * `LGT.AreaLawInterface.eventually_nonempty_scanTerms` — **the terms of the scan** from local terms.
 * `LGT.AreaLawInterface.truncatedLocalTerms` — the local terms of a family of truncated constraints.
-
-The statements mention no gauge theory and belong in TNLean.
 -/
 
 open Matrix ManyBody Filter LGT.ProductTerms

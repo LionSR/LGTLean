@@ -11,8 +11,6 @@ import LGTLean.Net.ThreeRegions.Ordering
 Even when those projections do not preserve the code, their
 commutators with the paths suffice to control the defect in all
 three operator identities.
-
-These finite-register lemmas belong with site placement and channels in QICLean.
 -/
 
 open Finset Matrix ManyBody.SpectralFlow ManyBody.Crossing

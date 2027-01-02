@@ -35,9 +35,6 @@ functional on finite matrices. This is the quantitative form of the statement th
 locally normal. For quantum chromodynamics on `ℤ³` a related property of the limits of ground states
 of cubes, regularity, is Lemma 3.7 of arXiv:1512.06319, proved by other means and with no rate.
 
-The statements mention no gauge theory beyond the fluxes; the file moves to QICLean with
-`LGT.FluxTail.fluxNet`.
-
 ## Main definitions
 
 * `LGT.FluxTail.fluxProj` — the projection on finitely many fluxes on finitely many links.

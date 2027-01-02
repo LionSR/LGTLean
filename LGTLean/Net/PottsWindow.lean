@@ -15,8 +15,7 @@ The theorem of `LGTLean/Net/PottsTransition.lean` is written here in the variabl
 `|s₀ - (1 - 1/D) log q| ≤ 5`,
 
 such that for `s ≤ s₀ - C / L^D` nearly all links are ordered and for `s ≥ s₀ + C / L^D` nearly all
-are disordered (`LGT.Potts.exists_window`). This file mentions no gauge theory; it belongs in
-QICLean.
+are disordered (`LGT.Potts.exists_window`).
 -/
 
 open Finset

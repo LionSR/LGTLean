@@ -29,8 +29,6 @@ charge `q` orthogonal to `Ω` satisfies**
 the orthogonality holds by itself, and this is a bound of the energy of the charges; for `q = 0` it
 is a bound of the gap.
 
-The statements mention no gauge theory; the file moves to QICLean.
-
 ## Main definitions
 
 * `LGT.ClusterAlgebra.ofKernel` — the operator of a matrix.

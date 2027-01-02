@@ -26,8 +26,6 @@ The unitary operator is quasi-local (`LGT.PatternGap.IsQuasiLocalAbove`) with th
 
 The bounds are uniform in the number of sites. The number of steps is fixed; nothing is said about
 its limit.
-
-The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open ManyBody LGT.FluxTail LGT.ProductVacuum Filter Topology NormedSpace

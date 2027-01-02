@@ -30,7 +30,7 @@ given by the function (`ManyBody.drivenTrotterError`)
   light cone of the observable, for balls of polynomial growth. No constant depends on the number of
   terms or charges.
 
-These statements mention no gauge theory and belong in QICLean. They are not taken from a source.
+They are not taken from a source.
 -/
 
 open Filter ManyBody ProductFormula

@@ -31,8 +31,6 @@ A cell scar with the largest eigenvalue `m` has an amplitude on a configuration 
 spins up. A lower bound for the number of spins up is therefore an upper bound for the eigenvalue
 (`ManyBody.cellScars_eq_bot`).
 
-The file mentions no gauge theory and is to be moved to QICLean.
-
 ## Main definitions
 
 * `ManyBody.cellScars`, `ManyBody.ladderDown`, `ManyBody.ladderUp`.

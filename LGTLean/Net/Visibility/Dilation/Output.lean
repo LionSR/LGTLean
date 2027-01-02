@@ -11,8 +11,6 @@ import LGTLean.Net.Visibility.Attains
 
 The projected mass of the joint pure state is exactly the Born
 probability of the physical projection after discarding the environment.
-
-These finite-register lemmas belong with site placement and channels in QICLean.
 -/
 
 open Finset Matrix QuantumCircuit ManyBody.SpectralFlow

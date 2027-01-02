@@ -13,8 +13,6 @@ it is at most `M` for `T₀` and for `T₀ ± S T₁`, then it changes by at mos
 `T₀ + T₁`, `S ≥ 1` (`LGT.PatternGap.norm_secondForm_add_sub_le`). The bounds `M` may contain
 cancellations between terms of the size of the volume, which a direct estimate of the mixed terms
 would have to repeat.
-
-The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open ManyBody LGT.FluxTail

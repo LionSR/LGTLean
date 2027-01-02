@@ -16,8 +16,6 @@ generator `A` (`ManyBody.UnitaryFlow.generator`). For `Re z > 0` the vector
 * `(z + iA) R_z y = y` (`ManyBody.UnitaryFlow.laplace_mem_graph`);
 * `R_z (z + iA) x = x` for `x` in the domain (`ManyBody.UnitaryFlow.laplace_apply_of_mem_graph`);
 * `Re z ‖R_z y‖ ≤ ‖y‖` (`ManyBody.UnitaryFlow.norm_laplace_le`).
-
-This file mentions no gauge theory and belongs in QICLean.
 -/
 
 open Filter MeasureTheory Set Topology

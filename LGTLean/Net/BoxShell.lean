@@ -9,8 +9,6 @@ import LGTLean.Net.BoxCells
 # The vertices of a sub-box, and the plaquettes at a set of cubes
 
 Two definitions for the shells of `LGTLean/Net/OrientedShell.lean` and `LGTLean/Net/GoodShell.lean`.
-
-The statements mention no gauge theory; the file moves to QICLean.
 -/
 
 open Finset

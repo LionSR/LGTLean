@@ -20,8 +20,6 @@ import LGTLean.Net.AngleMonotone
 
 So the kernels of the products `(A B)^n A` of a product formula can be compared by induction over
 the number of steps, without a formula for the integrals over the paths.
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open MeasureTheory Finset Filter Matrix

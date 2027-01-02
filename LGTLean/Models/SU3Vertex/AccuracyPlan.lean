@@ -39,13 +39,13 @@ def binarySupport := min (n + 2) (2 * binaryWidth n b + 3)
 
 theorem binaryWidth_le (s : ℕ) :
     binaryWidth n b ≤ s ↔ 7 * (n + 3) * (b + 1) ≤ 10 * s ^ 2 := by
-  rw [binaryWidth,← Nat.lt_iff_add_one_le,Nat.sqrt_lt',Nat.div_lt_iff_lt_mul (by decide)]
+  rw [binaryWidth, ← Nat.lt_iff_add_one_le, Nat.sqrt_lt', Nat.div_lt_iff_lt_mul (by decide)]
   have hp : 0 < 7 * (n + 3) * (b + 1) := by positivity
   omega
 
 theorem binaryMargin_le (k : ℕ) :
     binaryMargin n b ≤ k ↔ (binaryWidth n b + 1) ^ 2 * 2 ^ b ≤ 7 ^ (2 * k) := by
-  rw [binaryMargin,Nat.clog_le_iff_le_pow (by decide : 1 < 49),pow_mul]
+  rw [binaryMargin, Nat.clog_le_iff_le_pow (by decide : 1 < 49), pow_mul]
   rfl
 
 theorem plan_spec (Q : LoopChain) (s : Bool) (t : ℕ) (hb : 0 < b) :

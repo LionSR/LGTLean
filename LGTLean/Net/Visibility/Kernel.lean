@@ -10,8 +10,6 @@ import LGTLean.Net.Visibility.Reject
 
 We can choose one unit vector with zero overlap against a specified
 input column. This avoids paying a factor of the code dimension.
-
-These finite-register lemmas belong with site placement and channels in QICLean.
 -/
 
 open Finset Matrix

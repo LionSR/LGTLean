@@ -22,8 +22,6 @@ two static charges.
 * `LGT.StripString.exists_oscillation`: at the resonance the string breaks and forms again, with a
   frequency that is known up to a factor `C^k`, `C` depending on `N` and the ratio of the largest
   and the smallest hopping amplitude.
-
-The statements mention no gauge theory; the file moves to QICLean.
 -/
 
 open Finset Matrix

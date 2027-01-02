@@ -12,9 +12,6 @@ import Mathlib.Tactic.Linarith
 
 The matrix need not be Hermitian in the coordinate inner product.
 A single positive supersolution suffices for the comparison argument.
-
-Move this matrix result to QICLean once the interface for products
-of nonsymmetric factors has settled.
 -/
 
 open Matrix Finset
@@ -58,7 +55,7 @@ theorem ConnectedZ.strong (h : ConnectedZ A) (hx : 0 ≤ x) (hne : x ≠ 0)
 /-- Scale by a positive test vector and compare at a minimum of the ratios. -/
 theorem ConnectedZ.maximum [Nonempty ι] (h : ConnectedZ A)
     (hy : ∀ i, 0 < y i) (hAy : ∀ i, 0 < (A *ᵥ y) i) (hx : 0 ≤ A *ᵥ x) : 0 ≤ x := by
-  obtain ⟨i,hi⟩ := Finite.exists_min fun j ↦ x j / y j
+  obtain ⟨i, hi⟩ := Finite.exists_min fun j ↦ x j / y j
   let r := x i / y i
   have hz : 0 ≤ x - r • y := fun j ↦ sub_nonneg.mpr ((le_div_iff₀ (hy j)).mp (hi j))
   have he : (x - r • y) i = 0 := sub_eq_zero.mpr (div_mul_cancel₀ (x i) (hy i).ne').symm
@@ -72,7 +69,7 @@ theorem connectedZ_fin {n : ℕ} {M : Matrix (Fin n) (Fin n) ℝ}
     (h₁ : ∀ i j, i ≠ j → M i j ≤ 0)
     (h₂ : ∀ i j : Fin n, i.val + 1 = j.val ∨ j.val + 1 = i.val → M i j < 0) :
     ConnectedZ M := by
-  refine ⟨h₁, fun Z ⟨i,hi⟩ hZ ↦ Set.eq_univ_of_forall fun j ↦ ?_⟩
+  refine ⟨h₁, fun Z ⟨i, hi⟩ hZ ↦ Set.eq_univ_of_forall fun j ↦ ?_⟩
   suffices h : ∀ m : ℕ, ∀ k : Fin n, k.val ≤ i.val + m → i.val ≤ k.val + m → k ∈ Z by
     exact h n j (by omega) (by omega)
   intro m
@@ -82,7 +79,7 @@ theorem connectedZ_fin {n : ℕ} {M : Matrix (Fin n) (Fin n) ℝ}
     rwa [show k = i by omega]
   | succ m ih =>
     intro k hk hk'
-    rcases lt_trichotomy k i with hl|he|hr
+    rcases lt_trichotomy k i with hl | he | hr
     · let u : Fin n := ⟨k.val + 1, by omega⟩
       exact hZ u (ih u (by dsimp [u]; omega) (by dsimp [u]; omega)) k (h₂ u k (Or.inr rfl))
     · rwa [he]

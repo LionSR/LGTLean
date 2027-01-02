@@ -12,9 +12,6 @@ The clock determines sequential order, the slot determines simultaneous blocks.
 An update may read a site scheduled in the same or a later layer. If two updates
 in one layer share an input, they belong to the same block. A separate triangular
 order certifies reversibility, allowing a whole chain to become a single block gate.
-
-This belongs with the unitary circuit model in QICLean once its block gate
-interface settles.
 -/
 
 open Finset Matrix QuantumCircuit QuantumCircuit.UnitaryCircuit

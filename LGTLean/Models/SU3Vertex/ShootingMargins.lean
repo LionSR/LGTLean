@@ -67,19 +67,19 @@ theorem initial_pos (hx : 0 ≤ x) (hy : 0 ≤ y) (ht : 0 ≤ t) :
   have he : (initial s inputX inputY inputT).value (inputs x y t) = initial s x y t := by
     cases s <;> rfl
   have hm := Grid.pos short_good (initial_check s) _ (inputs_nonneg hx hy ht)
-  rw [he,initial] at hm
+  rw [he, initial] at hm
   dsimp only at hm
   linarith only [hm]
 
 theorem edge_margin (hx : 0 ≤ x) (hy : 0 ≤ y) (ht : 0 ≤ t)
     (ho : InOrder x) (ho' : InOrder y) :
     7 * unitScale x y t < 8 * edgeValue s x y t := by
-  obtain ⟨a,ha,rfl⟩ := ho.exists_stages hx
-  obtain ⟨b,hb,rfl⟩ := ho'.exists_stages hy
+  obtain ⟨a, ha, rfl⟩ := ho.exists_stages hx
+  obtain ⟨b, hb, rfl⟩ := ho'.exists_stages hy
   have he : (margin s (stages inputX) (stages inputY) inputT).value (inputs a b t) =
       margin s (stages a) (stages b) t := by cases s <;> rfl
   have hm := Grid.pos short_good (margin_check s) _ (inputs_nonneg ha hb ht)
-  rw [he,margin] at hm
+  rw [he, margin] at hm
   linarith only [hm]
 
 end LGT.SU3Vertex.LoopChart.Shooting

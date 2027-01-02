@@ -51,13 +51,13 @@ variable (Q : LoopChain) (n t : ℕ)
 def compile : RowConstants n :=
   let x : Fin 3 → ℤ := counts Q.x
   let y : Fin 3 → ℤ := counts (rise Q.y n)
-  ⟨compileVolume Q.x,compileVolume Q.y,intercept x y t,intercept y x t,decrement x y t⟩
+  ⟨compileVolume Q.x, compileVolume Q.y, intercept x y t, intercept y x t, decrement x y t⟩
 
 theorem compile_eq {i : ℕ} (hi : i ≤ n) :
     (Q.compile n t).row i = Q.zeroRow n t i := by
-  simp only [compile,RowConstants.row,zeroRow,innerSlot,outerSlot,
-    affine_left _ _ _ hi,affine_right _ _ _ hi,
-    eval_volume _ Q.hx,eval_volume _ Q.hy,rise_succ]
+  simp only [compile, RowConstants.row, zeroRow, innerSlot, outerSlot,
+    affine_left _ _ _ hi, affine_right _ _ _ hi,
+    eval_volume _ Q.hx, eval_volume _ Q.hy, rise_succ]
 
 end LoopChain
 

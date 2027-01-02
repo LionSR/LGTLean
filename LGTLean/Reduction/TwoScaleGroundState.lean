@@ -26,8 +26,6 @@ symmetries of the product state (`LGT.LocalCutoff.IsTwoScaleFor.map_eq`). **`B_p
 than `Δ`**: with the best `ω` the condition is `B ≪ Δ (Δ'/Δ)^{1/(h+1)}`, up to a constant; for one
 heavy site in every term, `B² ≪ Δ Δ'`, the scale of the second order of perturbation theory. The
 terms may be local for an exchange factor, such as the hopping terms of fermions.
-
-The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open Filter ManyBody Matrix Topology LGT.FluxTail LGT.ProductVacuum

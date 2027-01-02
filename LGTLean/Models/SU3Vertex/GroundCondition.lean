@@ -31,16 +31,16 @@ def subspace := Submodule.span ℂ
 
 theorem reweight (hy : y ∈ subspace n t S) :
     ∃ u : Fin (n + 2) → ℂ, y = ∑ i ∈ S, u i • equalLegs.groundTerm false n t i := by
-  obtain ⟨c,hc⟩ := (Submodule.mem_span_image_finset_iff_exists_fun' ℂ).mp hy
-  refine ⟨fun i ↦ c i / ((equalLegs.amplitude n t i : ℂ) * (-1 : ℂ)^i.val),?_⟩
+  obtain ⟨c, hc⟩ := (Submodule.mem_span_image_finset_iff_exists_fun' ℂ).mp hy
+  refine ⟨fun i ↦ c i / ((equalLegs.amplitude n t i : ℂ) * (-1 : ℂ) ^ i.val), ?_⟩
   rw [← hc]
   apply Finset.sum_congr rfl
   intro i _
   have hp : (equalLegs.amplitude n t i : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr
     (equalLegs.amplitude_pos n t (by omega)).ne'
   dsimp only
-  rw [groundTerm,signedKet,exchange_false,alt,smul_smul,smul_smul,
-    mul_assoc,div_mul_cancel₀ _ (mul_ne_zero hp (by simp))]
+  rw [groundTerm, signedKet, exchange_false, alt, smul_smul, smul_smul,
+    mul_assoc, div_mul_cancel₀ _ (mul_ne_zero hp (by simp))]
 
 theorem charged (ht : 16 * (n + 1) ^ 3 ≤ t ^ 2) :
     DiagonalShare (equalLegs.ground false (n + 1) t)
@@ -57,7 +57,7 @@ theorem infidelity_lower (ht : 16 * (n + 1) ^ 3 ≤ t ^ 2) (hy : y ∈ subspace 
     (hδ : δ * ∑ i : Fin (n + 2), equalLegs.amplitude n t i ≤
       ∑ i ∈ Sᶜ, equalLegs.amplitude n t i) :
     let x := equalLegs.ground false (n + 1) t
-    δ / 2 ≤ 1 - ‖⟪y,x⟫_ℂ‖ ^ 2 / (‖x‖ ^ 2 * ‖y‖ ^ 2) := by
+    δ / 2 ≤ 1 - ‖⟪y, x⟫_ℂ‖ ^ 2 / (‖x‖ ^ 2 * ‖y‖ ^ 2) := by
   rw [show δ / 2 = (2 * (3 / 4) - 1) * δ by ring]
   exact (equalLegs.ground_expansion false n t).infidelity (charged n t ht)
     (by norm_num) S hδ (equalLegs.ground_ne_zero _ _ _) hn (reweight n t S hy)

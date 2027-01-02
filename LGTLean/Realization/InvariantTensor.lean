@@ -23,8 +23,6 @@ the operators `e_{ij}` have. So one of its eigenvalues is not larger than `c + c
 eigenvalue with integral weights is at least `N`, the value of the adjoint representation
 (`LGT.SpecialLinear.two_mul_card_le_sum_sq_add_sum_abs`). So zero is an eigenvalue, and its highest
 weight vector has the weight zero.
-
-The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open Module Finset

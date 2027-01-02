@@ -8,10 +8,9 @@ import LGTLean.Reduction.BlochRepresentative
 /-!
 # Symmetries with a different translation on each internal state
 
-The permutation `(x,q) ↦ (σx − d(q), ρq)` on a torus intertwines
-the fibres at dual momenta, up to the diagonal factors `χ'(d(q))`.
-The identity survives subtraction of a vacuum energy and a common
-thermodynamic limit. This file belongs in QICLean.
+The permutation `(x,q) ↦ (σx − d(q), ρq)` on a torus intertwines the fibres at dual momenta, up to
+the diagonal factors `χ'(d(q))`. The identity survives subtraction of a vacuum energy and a common
+thermodynamic limit.
 -/
 
 open Matrix Finset Filter

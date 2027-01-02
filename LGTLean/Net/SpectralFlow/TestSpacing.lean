@@ -11,8 +11,6 @@ import LGTLean.Net.SpectralFlow.LogScale
 Choose one index for a whole interval of test counts. It is enough to
 separate the tests by a constant times the index. Exponential decay in
 the number of tests then holds throughout the interval.
-
-This belongs with the spectral filters in QICLean.
 -/
 
 open Real

@@ -45,9 +45,6 @@ space of finitely supported wave functions is thus identified with a dense subsp
 `L²(SU(2))`, the span of the matrix coefficients, which is what the representation-basis
 formulation of the sources uses.
 
-The constructions mention gauge theory only through the link space; the statements on matrix
-coefficients belong with `LGT.SU2Irreps` in QICLean.
-
 ## Main definitions
 
 * `LGT.SU2Irreps.blockFunction` — the function on `SU(2)` of one block.

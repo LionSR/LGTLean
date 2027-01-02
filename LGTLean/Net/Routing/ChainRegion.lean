@@ -8,8 +8,6 @@ import LGTLean.Net.Routing.Scan
 
 /-!
 # Regional support certificates for parallel operations
-
-This finite-register construction belongs with the unitary circuit model in QICLean.
 -/
 
 open Finset Matrix QuantumCircuit ManyBody.Reversible ManyBody.Routing

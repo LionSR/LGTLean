@@ -15,8 +15,6 @@ parts of `Ω` are eigenvectors with the same energy, and a combination of them i
 Since the gap is stated for finitely supported functions, `K` has to contain the restrictions of its
 elements to the sets of an increasing sequence of finite sets that contains every configuration. For
 `K` the space of all functions this is `LGT.FluxTail.IsGappedGroundState.eq_zero_of_notMem`.
-
-The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open ManyBody Filter

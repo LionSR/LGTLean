@@ -40,8 +40,6 @@ from Duhamel's formula for the commutator with an evolved element
 with the locality of `T_a` invariant, the sum of `X₀` and of the terms unrelated to `a`, drops out,
 as in an interaction picture.
 
-These statements mention no gauge theory and belong in QICLean.
-
 *Sources.* Tong, Albert, McClean, Preskill and Su, arXiv:2110.06942, `main_quantum.tex`, section
 `sec:LR_veclocity_on_site`, for the independence of the Lieb–Robinson velocity of the on-site terms;
 the bound summed over the distant terms with exponential weights replaces their interaction picture

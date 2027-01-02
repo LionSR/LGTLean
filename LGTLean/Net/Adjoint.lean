@@ -12,9 +12,6 @@ Two operators `A`, `B` on a complex vector space with a basis `b` are adjoint to
 `⟨A u, v⟩ = ⟨u, B v⟩` for the inner product `ManyBody.basisInner b`, in which `b` is orthonormal.
 On finitely supported wave functions an operator need not have an adjoint, so this is a relation.
 
-This file mentions no gauge theory and moves to QICLean together with
-`LGTLean/Net/BasisInner.lean`.
-
 ## Main definitions
 
 * `ManyBody.IsAdjoint` — two operators adjoint to each other for `ManyBody.basisInner b`.

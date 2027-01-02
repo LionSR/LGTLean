@@ -74,21 +74,21 @@ theorem basis_zero (hρ : 0 < ρ) : s.basis n 0 ρ = 1 := by
   exact nonsing_inv_mul _ ((isUnit_iff_isUnit_det _).mp (pascal_isUnit n))
 
 theorem values_strictAnti (hζ : 0 ≤ ζ) (hρ : 0 < ρ) : StrictAnti (s.values n ζ ρ) := by
-  rcases hζ.eq_or_lt with h|h
+  rcases hζ.eq_or_lt with h | h
   · rw [← h, s.values_zero n hρ]
     exact left_strict n hρ
   exact levels_strictAnti (s.lower_neg n ζ h) (s.upper_neg n ζ ρ hζ hρ)
 
 theorem cubic_basis (hζ : 0 ≤ ζ) (hρ : 0 < ρ) :
     s.cubic n ζ ρ * s.basis n ζ ρ = s.basis n ζ ρ * diagonal (s.values n ζ ρ) := by
-  rcases hζ.eq_or_lt with h|h
+  rcases hζ.eq_or_lt with h | h
   · rw [← h, s.basis_zero n hρ, s.values_zero n hρ, s.cubic_zero, mul_one, one_mul]
   apply (pascal_isUnit n).mul_right_inj.mp
   rw [← mul_assoc, s.pascal_cubic, mul_assoc, ← mul_assoc (pascal n), s.pascal_basis]
   exact frame_eigen (s.lower_neg n ζ h) (s.upper_neg n ζ ρ hζ hρ)
 
 theorem basis_isUnit (hζ : 0 ≤ ζ) (hρ : 0 < ρ) : IsUnit (s.basis n ζ ρ) := by
-  rcases hζ.eq_or_lt with h|h
+  rcases hζ.eq_or_lt with h | h
   · rw [← h, s.basis_zero n hρ]
     exact isUnit_one
   exact (isUnit_nonsing_inv_iff.mpr (pascal_isUnit n)).mul

@@ -36,8 +36,8 @@ theorem openTime_bounds (hw : 0 ≤ w) (hw' : w < 1) (s : ZMod N) :
     0 ≤ openTime w s ∧ openTime w s < 1 := by
   unfold openTime
   split
-  · exact ⟨le_rfl,zero_lt_one⟩
-  · exact ⟨hw,hw'⟩
+  · exact ⟨le_rfl, zero_lt_one⟩
+  · exact ⟨hw, hw'⟩
 
 /-- All the parameters in the slab. -/
 def slabCoupling (L N : ℕ) (w τ : ℝ) (e : Box (sides L N) × Option (Fin 2)) : ℝ :=
@@ -48,9 +48,9 @@ def slabCoupling (L N : ℕ) (w τ : ℝ) (e : Box (sides L N) × Option (Fin 2)
 omit [NeZero L] [NeZero N] in
 theorem slabCoupling_bounds (hw : 0 ≤ w) (hw' : w < 1) (ht : 0 ≤ τ) (ht' : τ < 1) (e : 𝔼) :
     0 ≤ slabCoupling L N w τ e ∧ slabCoupling L N w τ e < 1 := by
-  rcases e with ⟨x,_ | μ⟩
+  rcases e with ⟨x, _ | μ⟩
   · exact openTime_bounds hw hw' (x none)
-  · exact ⟨ht,ht'⟩
+  · exact ⟨ht, ht'⟩
 
 /-- The two-point function on the slab. -/
 def slabPair (L N : ℕ) [NeZero L] [NeZero N] (w τ : ℝ) (x y : Box (sides L N)) :=
@@ -76,15 +76,15 @@ theorem slab_pos :
 
 theorem slab_self (x : 𝔹) : slabPair L N w τ x x = 1 := by
   have he (σ) : spin {x} σ * spin {x} σ = 1 := by
-    rcases spin_eq {x} σ with h|h <;> rw [h] <;> norm_num
-  rw [slabPair,mean_eq]
-  simp only [he,one_mul]
+    rcases spin_eq {x} σ with h | h <;> rw [h] <;> norm_num
+  rw [slabPair, mean_eq]
+  simp only [he, one_mul]
   exact div_self (slab_pos hw hw' ht ht').ne'
 
 theorem slab_mul (x y z : 𝔹) :
     slabPair L N w τ x y * slabPair L N w τ y z ≤ slabPair L N w τ x z := by
   have he (σ) : spin {x} σ * spin {y} σ * (spin {y} σ * spin {z} σ) = spin {x} σ * spin {z} σ := by
-    rcases spin_eq {y} σ with h|h <;> rw [h] <;> ring
+    rcases spin_eq {y} σ with h | h <;> rw [h] <;> ring
   have hc := coupledMean_mul_coupledMean_le
     (S := fun e ↦ symmDiff {bsrc (sides L N) e} {bdst (sides L N) e})
     (fun e ↦ (slabCoupling_bounds hw hw' ht ht' e).1)
@@ -95,16 +95,16 @@ theorem slab_mul (x y z : 𝔹) :
   exact hc
 
 theorem slab_vertical (p : 𝕍) {s : ℕ} (hs : s + 1 < N) :
-    w ≤ slabPair L N w τ (pt L N p s) (pt L N p (s+1 : ℕ)) := by
+    w ≤ slabPair L N w τ (pt L N p s) (pt L N p (s + 1 : ℕ)) := by
   let e : 𝔼 := (pt L N p s, none)
-  have he : bdst (sides L N) e = pt L N p (s+1 : ℕ) := by
+  have he : bdst (sides L N) e = pt L N p (s + 1 : ℕ) := by
     rw [Nat.cast_succ]
     exact columnEquiv_add_time p _
   have hu : (s : ZMod N) + 1 ≠ 0 := by
     rw [← Nat.cast_succ]
     intro h
     have := ZMod.val_natCast_of_lt hs
-    rw [h,ZMod.val_zero] at this
+    rw [h, ZMod.val_zero] at this
     omega
   have hc : slabCoupling L N w τ e = w := ite_eq_right hu
   have hv := le_mean_bond (src := bsrc (sides L N)) (dst := bdst (sides L N))
@@ -112,7 +112,7 @@ theorem slab_vertical (p : 𝕍) {s : ℕ} (hs : s + 1 < N) :
     (fun e ↦ (slabCoupling_bounds hw hw' ht ht' e).2.le) e
   rw [hc] at hv
   refine hv.trans_eq (congrArg _ (funext fun σ ↦ ?_))
-  rw [bond,← spin_mul_spin,he]
+  rw [bond, ← spin_mul_spin, he]
   rfl
 
 end LGT.Ising.Boundary

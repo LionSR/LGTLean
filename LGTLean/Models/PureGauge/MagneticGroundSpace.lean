@@ -76,10 +76,7 @@ open ManyBody
 
 noncomputable section
 
-/-! ### The trace of a unitary matrix
-
-The statements of this section mention no gauge theory; they move to QICLean
-(`QICLean/Algebra/Unitary/`). -/
+/-! ### The trace of a unitary matrix -/
 
 namespace Matrix
 

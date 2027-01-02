@@ -58,7 +58,7 @@ private theorem abs_estimate {d h p c : ℝ}
     (ha : 0 < 2 * h * p + (2 + 2) * d - 2 * h * h - c)
     (hb : 0 < 2 * h * p - (2 + 2) * d - c) :
     (h / 2) ^ 2 + |d - (h / 2) ^ 2| + c / 4 < h / 2 * p := by
-  rcases le_total (d - (h / 2) ^ 2) 0 with hl|hl
+  rcases le_total (d - (h / 2) ^ 2) 0 with hl | hl
   · rw [abs_of_nonpos hl]
     linarith only [ha]
   · rw [abs_of_nonneg hl]

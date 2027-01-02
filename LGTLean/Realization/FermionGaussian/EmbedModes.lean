@@ -14,9 +14,6 @@ under the embedding of the modes. An embedding of the modes carries the pairing 
 families of modes, its adjoint and their exponentials to those of the images. A pairing operator of
 one family with itself depends only on the antisymmetric part of its matrix.
 
-This file mentions no gauge theory; it belongs in QICLean, with `LGTLean.Realization.FermionPairing`
-and `LGTLean.Realization.FermionEmbedding`.
-
 ## Main results
 
 * `LGT.FermionFock.fockInner_reindexFock`, `LGT.FermionFock.norm_reindexFock` — a bijection of the

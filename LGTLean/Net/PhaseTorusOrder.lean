@@ -21,8 +21,6 @@ with the weight `W(g) = Π_{(x, y)} K(g_x, g_y)`:
 *Proof.* The first item is the infrared bound of `LGTLean/Net/PhaseInfraredBound.lean` for the
 reflections through the centres of links. For the second one takes for `f` the flow of bounded
 energy from `x` to `y` of `LGTLean/Net/TorusFlow.lean`. No Fourier transform on the torus is used.
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open MeasureTheory Finset

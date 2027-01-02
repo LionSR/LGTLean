@@ -24,9 +24,6 @@ eigenvectors of `LGT.SpaceTime.pottsMatrix` for the largest eigenvalue.
 *Proof.* The mean of an operator of norm one in the state `e^{M X_γ}` is that in `v_γ` up to the
 weight of the other levels, and the traces with these operators are compared in
 `LGT.SpaceTime.HasDecay.abs_trace_shiftOperator_sub_le`.
-
-This file mentions no gauge theory. It moves to QICLean together with
-`LGTLean/Net/RandomCluster.lean`.
 -/
 
 open Finset Matrix LGT.PottsTrace

@@ -21,8 +21,6 @@ constant `⟨B|B⟩`. The projection of `ω |Ψ⟩` onto the vacuum of the modes
 (`LGT.FermionFock.emptyProj_prodVec_gaussianState`). Changes of the modes `k` pass from `|Ψ⟩` to
 `|B⟩` (`LGT.FermionFock.contract_secondQ`).
 
-This file mentions no gauge theory; it belongs in QICLean with the Fock space.
-
 Sources: Zohar and Cirac, arXiv:1710.11013, `MC.tex`, appendix `appd`, lines 446–453 and
 476–492; Zohar, Burrello, Wahl and Cirac, arXiv:1507.08837, `U1PEPS.tex`, lines 154–178.
 -/

@@ -32,8 +32,6 @@ them. If `4 (k₀ + 2) e n c < Δ`, then
 first step is a statement on every weakly coupled system
 (`LGT.ClusterAlgebra.IsClusterSystem.exists_isGapped`, `LGTLean/Reduction/ClusterMatrixGap.lean`).
 The bounds are the library's own.
-
-The statements mention no gauge theory; the file moves to QICLean with `LGT.FluxTail`.
 -/
 
 open Finset Matrix ManyBody

@@ -11,8 +11,6 @@ import LGTLean.Net.Routing.Costed
 Merge same-time writes into one gate per occupied slot. The order for
 invertibility may differ from the schedule. An empty block costs nothing,
 including when a boundary interrupts a chain.
-
-This belongs with the unitary circuit model and supported gates in QICLean.
 -/
 
 open Finset Matrix QuantumCircuit QuantumCircuit.UnitaryCircuit

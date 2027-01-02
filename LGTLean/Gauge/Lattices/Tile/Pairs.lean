@@ -34,7 +34,7 @@ theorem bridges (hr : 0 < r) : (ℓ).bridges.card ≤ ((L - 1) / r + 1) ^ 2 * 2 
   have hh : (ℓ).bridges ⊆ univ.image (neighbors (L := L) (r := r)) := by
     intro z hz
     obtain ⟨hp, hd⟩ := mem_filter.1 hz
-    obtain ⟨⟨⟨x,y⟩, d⟩, -, rfl⟩ := mem_image.1 hp
+    obtain ⟨⟨⟨x, y⟩, d⟩, -, rfl⟩ := mem_image.1 hp
     refine mem_image.2 ⟨((index r x, index r y), d), mem_univ _, ?_⟩
     cases d
     · have h : index r (x + 1) ≠ index r x := fun h ↦ hd (Prod.ext h.symm rfl)

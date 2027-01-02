@@ -33,8 +33,6 @@ density matrix `σ` on the subspace
 The terms on one side do not enter, however large they are, and the dimensions of the sites do not
 enter either. The proof compares `ρ` with `ρ_A ⊗ ρ_{Aᶜ}`, which has the same energy of every term
 on one side of the cut. This is the argument of arXiv:0704.3906v2, `MIPRL.tex`, lines 248–270.
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open Matrix

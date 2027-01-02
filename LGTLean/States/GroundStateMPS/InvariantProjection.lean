@@ -25,7 +25,7 @@ a matrix product state of bond dimension `q² D` if `Ψ` is one of bond dimensio
 (`LGT.GroundStateMPS.isOpenMPS_starProjection_fixedVectors`). The symmetries need not be a compact
 group: only the commutant of a set of matrices is used.
 
-The statements mention no gauge theory; they move to TNLean. They are the library's own.
+They are the library's own.
 
 ## Main definitions
 

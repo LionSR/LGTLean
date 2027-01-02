@@ -41,11 +41,6 @@ requires the multipliers of a compact Lie group to be continuous (line 456).
 carries the multiplier `γ` of `X` so that `X^∨ ⊗ Y` is a linear representation; line 1203
 misprints `Y(g) = D^l_{γ⁻¹}(g)`. See `docs/paper-gaps/kmzc17_gauge_tensor_blocks.tex`.
 
-The sections on complete reducibility and on `ProjectiveRepresentation.contragredientKronecker`
-mention no gauge theory; they belong in QICLean next to `Matrix.IsIrreducibleAction` and
-`ProjectiveRepresentation`, and move there with `LGTLean.States.InvariantDecomposition` and the
-Schur section of `LGTLean.States.GaugeTensorBlocks`.
-
 Source: Kull, Molnár, Zohar and Cirac, arXiv:1708.00362v2, line 446, `thm:GenWigEck` (line 560),
 `rem:uniqueCoice` (line 583), `eq:AGroupTrans` (line 1146), Definition `def:ElementaryAblock`
 (line 1191) and Proposition `lem:WigEckClassA` (line 1200, proof at lines 2320–2336).

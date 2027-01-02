@@ -11,8 +11,6 @@ import LGTLean.Net.SpectralFlow.CutGenerator
 Iterate a restricted generator and a full generator along a time mesh. The error bound
 only uses a tail on the full evolution. Summing the errors incurs the total elapsed time
 and the omitted weight, independently of the step size.
-
-This belongs with spectral flow in QICLean once the net interface settles.
 -/
 
 open Finset Matrix SpectralFilter LGT.PeriodicAverage

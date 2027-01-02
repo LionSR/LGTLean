@@ -51,13 +51,13 @@ theorem assemble_mem (v : Fin (n + 2) → ℂ) :
   add_mem (Q.lift_mem _ _ _ _) (Submodule.smul_mem _ _ (Q.tip_mem _ _ _))
 
 private def cancellationPoint (j : Fin 3 × Fin 3) : ℂ :=
-  if j = (0,1) then -1 else 1
+  if j = (0, 1) then -1 else 1
 
 private theorem cancellation : eval cancellationPoint boundaryDet = 0 := by
   simp [boundaryDet, cancellationPoint]
 
 private theorem eval_tip_ne : eval cancellationPoint (chart (Q.tip n t)) ≠ 0 := by
-  rw [tip,alt,state,chart_smul,chart_word,word_eq]
+  rw [tip, alt, state, chart_smul, chart_word, word_eq]
   simp [cancellationPoint]
 
 theorem tip_independent (v : Fin (n + 1) → ℂ) (a : ℂ)
@@ -67,11 +67,11 @@ theorem tip_independent (v : Fin (n + 1) → ℂ) (a : ℂ)
   rw [exchange_twice, map_zero] at he
   have hz := congrArg (eval cancellationPoint ∘ chart) he
   simp only [Function.comp_apply, map_zero, map_add, chart_create, chart_triple_other,
-    chart_smul,map_mul,cancellation,zero_mul,zero_add,eval_C] at hz
+    chart_smul, map_mul, cancellation, zero_mul, zero_add, eval_C] at hz
   exact (mul_eq_zero.mp hz).resolve_right (Q.eval_tip_ne n t)
 
 theorem assemble_injective : Function.Injective (Q.assemble s n t) := by
-  rw [← LinearMap.ker_eq_bot,LinearMap.ker_eq_bot']
+  rw [← LinearMap.ker_eq_bot, LinearMap.ker_eq_bot']
   intro v hv
   have hh : v (Fin.last (n + 1)) = 0 := Q.tip_independent s n t (v ∘ Fin.castSucc) _ hv
   rw [assemble_apply, hh, zero_smul, add_zero] at hv

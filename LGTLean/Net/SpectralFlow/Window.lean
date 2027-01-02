@@ -13,8 +13,6 @@ An isolated group of `d` levels lies within `δ` of some center, with the other 
 least `g` above the center. This property passes to limits without changing the constants.
 The center itself need not converge. Eliminate it by comparing pairs of eigenvalues, then
 use Weyl continuity and the finiteness of the possible index sets.
-
-This belongs with the low-energy spectral theory in QICLean once its interface settles.
 -/
 
 open Filter Finset Matrix SpectralFilter

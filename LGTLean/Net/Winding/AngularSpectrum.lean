@@ -41,7 +41,7 @@ theorem planeMode_twist (ht : ∀ x, T^[L] x = U x)
     (ho : ∀ j k x, B j k (U x) = -B j k x)
     (p : ZMod N × ZMod N) (hm : 0 < ‖trial ψ (planeMode B p)‖ ^ 2) :
     ZMod.stdAddChar p.1 ^ L = -1 := by
-  obtain ⟨x,hx⟩ : ∃ x, planeMode B p x ≠ 0 := by
+  obtain ⟨x, hx⟩ : ∃ x, planeMode B p x ≠ 0 := by
     by_contra! h
     rw [norm_trial_sq] at hm
     simp [h] at hm
@@ -54,10 +54,10 @@ theorem planeMode_twist (ht : ∀ x, T^[L] x = U x)
 private theorem nontrivial_power {p : ZMod N × ZMod N} {k R : ℕ}
     (hp : p ∈ shortArc N R ×ˢ shortArc N R) (hk : k ≤ R) (hk' : 0 < k)
     (ht : ZMod.stdAddChar p.1 ^ L = -1) :
-    ZMod.stdAddChar p.1 ^ (2*k) ≠ 1 := by
+    ZMod.stdAddChar p.1 ^ (2 * k) ≠ 1 := by
   intro h
   have ha := congrArg Prod.fst (frequency_smul p hp hk)
-  change k • (2 * (ZMod.stdAddChar p.1).arg) = (ZMod.stdAddChar p.1 ^ (2*k)).arg at ha
+  change k • (2 * (ZMod.stdAddChar p.1).arg) = (ZMod.stdAddChar p.1 ^ (2 * k)).arg at ha
   rw [h, Complex.arg_one, nsmul_eq_mul] at ha
   have he := (mul_eq_zero.mp ha).resolve_left (by positivity)
   have he' : (ZMod.stdAddChar p.1).arg = 0 := by linarith
@@ -91,12 +91,12 @@ theorem IsFlipHamiltonian.exists_angular_spectrum
     (div_le_iff₀' (by norm_num : (0 : ℝ) < 14)).mpr
       (sqrt_sum_sq_le_rays I K frequency frequency_inj.injOn hne)
   refine hasMomentumStates_of_args D hc fun y hy ↦ ?_
-  obtain ⟨p,hp,h⟩ := mem_biUnion.mp hy
-  obtain ⟨k,hk,rfl⟩ := mem_image.mp h
-  obtain ⟨hk₁,hk₂⟩ := mem_Icc.mp hk
-  let f := angularPower (2*k) ∘ planeMode B p
-  let z := ZMod.stdAddChar p.1 ^ (2*k)
-  let w := ZMod.stdAddChar p.2 ^ (2*k)
+  obtain ⟨p, hp, h⟩ := mem_biUnion.mp hy
+  obtain ⟨k, hk, rfl⟩ := mem_image.mp h
+  obtain ⟨hk₁, hk₂⟩ := mem_Icc.mp hk
+  let f := angularPower (2 * k) ∘ planeMode B p
+  let z := ZMod.stdAddChar p.1 ^ (2 * k)
+  let w := ZMod.stdAddChar p.2 ^ (2 * k)
   have hz : z ≠ 1 := nontrivial_power (hs p hp) hk₂ hk₁ (htw p hp)
   have hzL : z ^ L = 1 := by
     rw [show z = _ from rfl, ← pow_mul, mul_comm, pow_mul, htw p hp, pow_mul]
@@ -113,14 +113,14 @@ theorem IsFlipHamiltonian.exists_angular_spectrum
     rw [hn]
     have hr := response_nonneg ψ τ (planeMode B p)
     calc
-      _ ≤ b * (((2*k : ℕ) : ℝ) ^ 2 * response ψ τ (planeMode B p)) :=
+      _ ≤ b * (((2 * k : ℕ) : ℝ) ^ 2 * response ψ τ (planeMode B p)) :=
         mul_le_mul_of_nonneg_left (flipForm_angularPower hτ le_rfl hkpos) hb
       _ = 4 * b * (k : ℝ) ^ 2 * response ψ τ (planeMode B p) := by push_cast; ring
       _ ≤ 4 * b * (K p : ℝ) ^ 2 * response ψ τ (planeMode B p) := by gcongr
       _ ≤ _ := he p hp
-  obtain ⟨v,e,hv,hU,hl,hu,heig,hvT,hvS⟩ := A.exists_joint_state hT hS ht hHT hHS hz hzL
+  obtain ⟨v, e, hv, hU, hl, hu, heig, hvT, hvS⟩ := A.exists_joint_state hT hS ht hHT hHS hz hzL
     hf hg ((hm p hp).trans_eq hn.symm) hub
-  refine ⟨v,e,z,w,frequency_smul p (hs p hp) hk₂,?_,?_,hv,hU,hl,hu,heig,hz,hvT,hvS⟩
+  refine ⟨v, e, z, w, frequency_smul p (hs p hp) hk₂, ?_, ?_, hv, hU, hl, hu, heig, hz, hvT, hvS⟩
   · rw [show z = _ from rfl, norm_pow, norm_apply, one_pow]
   rw [show w = _ from rfl, norm_pow, norm_apply, one_pow]
 

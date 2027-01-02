@@ -8,10 +8,9 @@ import LGTLean.Net.PairNorm
 /-!
 # A Poincaré inequality on the pairs of a finite set
 
-The constant vector has squared singular value 2(n−1) for unsigned
-incidence. On its orthogonal complement the bound is n−2. This
-dimension gap follows from the smaller, endpoint Gram matrix, without
-counting paths between pairs. These estimates belong in QICLean.
+The constant vector has squared singular value 2(n−1) for unsigned incidence. On its orthogonal
+complement the bound is n−2. This dimension gap follows from the smaller, endpoint Gram matrix,
+without counting paths between pairs.
 -/
 
 open Matrix Finset

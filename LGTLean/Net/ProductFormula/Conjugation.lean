@@ -17,8 +17,6 @@ the operators on the path of the vector under the successive exponentials; the l
 `‖T z‖` over the points `z` of the path is such a seminorm. These are the tools for the error of one
 observable in the Heisenberg picture.
 
-These statements mention no gauge theory and belong in QICLean.
-
 *Source.* Childs, Su, Tran, Wiebe and Zhu, "A Theory of Trotter Error", arXiv:1912.08854,
 `local-observable.tex`, and `app.tex`, lines 198–317.
 

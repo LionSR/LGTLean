@@ -24,8 +24,6 @@ Let `Ω` be a unit vector of `ℓ²(X × Y)` with the density operator `ρ` on `
 `w_ij = |⟨u_j, x_i⟩|²` and `q_i = ⟨x_i, ρ x_i⟩ = ∑_j w_ij p_j`. From `-t log t ≤ q - t - t log q`
 and `∑_j w_ij ≤ 1` one has `∑_j w_ij η(p_j) ≤ η(q_i)`. The sum over `i` gives the claim, since
 `∑_i w_ij = 1`: otherwise `∑_i q_i < ∑_j p_j`.
-
-The statements mention no gauge theory and belong in QICLean.
 -/
 
 open scoped InnerProductSpace lp ENNReal

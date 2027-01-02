@@ -34,8 +34,6 @@ where `a_k`, `b_k` are the Taylor coefficients of `x coth x` and `tanh (x / 2)` 
 The proof bounds the partial sums `σ_N = Σ_{n ≤ N} ‖S_n‖ ρⁿ` directly from the recursion:
 `2 σ_N ≤ 1` implies `σ_{N+1} ≤ ρ κ v (2 σ_N + Σ_k |a_k| (2 σ_N)^k) ≤ (5 / 2) ρ κ v`.
 
-The file states no gauge theory and belongs in QICLean.
-
 Source: Bravyi, DiVincenzo and Loss, Ann. Phys. 326 (2011) 2793, arXiv:1105.0675,
 `longSWpaper_v5.tex`, `Seq1`–`Heff` (lines 950–984), and the convergence lemma of the subsection
 `subs:convergence` (lines 1227–1233). The source continues the spectral projection analytically and

@@ -30,8 +30,6 @@ finite abelian group, in the form that the locality estimates need.
 * `LGT.AbelianDuality.flux` — the fluxes, a homomorphism.
 * `LGT.AbelianDuality.dualTerm` — the kinetic energy of a link in the dual model.
 * `LGT.AbelianDuality.twist` — the multiplication by a character of the fluxes.
-
-The first two sections mention no gauge theory and belong in QICLean.
 -/
 
 open Matrix ManyBody

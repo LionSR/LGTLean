@@ -23,8 +23,6 @@ of the fermions. A vertex with one fermion is added with a higher or a lower spi
 and a vertex with two fermions by `S_v = c†_{v↑} c†_{v↓}`. This file has the relations of these
 operators with the hop `T_{uv} = Σ_σ c†_{uσ} c_{vσ}`, in any ring. They have no square roots and no
 symbols of the coupling of angular momenta.
-
-The statements mention no gauge theory; the file moves to QICLean.
 -/
 
 namespace LGT

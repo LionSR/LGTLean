@@ -47,8 +47,6 @@ for every `α > d`, but the bound is exponential in `t`; in this case the source
 long times. The proposition itself is in `LGTLean.Net.ProductFormula.LightConeHamiltonian`
 (`docs/paper-gaps/cstwz19_local_observables.tex`).
 
-These statements mention no gauge theory and belong in QICLean.
-
 Source: Childs, Su, Tran, Wiebe and Zhu, "A Theory of Trotter Error", arXiv:1912.08854,
 `local-observable.tex`, and `app.tex`, lines 198–317.
 

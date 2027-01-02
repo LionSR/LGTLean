@@ -28,8 +28,6 @@ The values of the two integrals come from the same formula. By Fubini's theorem 
 `∫₀^∞ tanh (π u / 2) coth (π u / 2) / (1 + u²) du`, and the second one is a telescoping sum by the
 expansion of `tanh` in partial fractions.
 
-This file is analysis on the real line and belongs in QICLean.
-
 Source: the extremal problem goes back to B. Sz.-Nagy, whose paper was not consulted; for the use in
 the commutator equation, Bhatia, Davis and McIntosh, Linear Algebra Appl. 52–53 (1983) 45, and
 Bhatia, *Matrix Analysis*, section VII.2. The formula with `tanh` and the proof are not taken from

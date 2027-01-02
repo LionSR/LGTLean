@@ -52,7 +52,7 @@ may have unbounded energy.
 
 The transformation for finite matrices is that of S. Bravyi, D. P. DiVincenzo and D. Loss,
 arXiv:1105.0675, lines 884–984 of `longSWpaper_v5.tex`. Unbounded operators and relatively bounded
-perturbations are not in this source. The file states no gauge theory and belongs in QICLean.
+perturbations are not in this source.
 
 ## Main definitions
 

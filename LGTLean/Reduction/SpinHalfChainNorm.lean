@@ -17,8 +17,6 @@ states that the hop connects are related by
 
 (`LGT.SpinHalfChain.normSq_replace`). They follow from the commutator `[T, T†] = n_u - n_v` of the
 hop `T` with its adjoint, and from the coefficients of `T` alone.
-
-The statements mention no gauge theory; the file moves to QICLean.
 -/
 
 open ManyBody

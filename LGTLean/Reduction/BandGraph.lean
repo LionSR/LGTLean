@@ -27,8 +27,6 @@ lies in every closed set that contains zero and is preserved by the right side. 
 symmetries, invariant subspaces, and the decay that is expressed by the norms of conjugates
 `e^F y e^{-F}` (`LGT.exists_invariant_graph`). The operator `(1 + X* X)^{-1/2}`, which makes a
 basis of the band orthonormal, is found in the same way (`LGT.exists_inverse_root`).
-
-The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open Filter Topology

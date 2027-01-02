@@ -12,9 +12,6 @@ Remove the last row and the first column of each factor. If both
 remaining square blocks have energy strictly below minus `r`, an
 eigenvector of the product at magnitude at most `r²` is determined
 by one boundary entry at each stage of the product.
-
-Move this matrix result to QICLean once the interface for products
-of nonsymmetric factors has settled.
 -/
 
 open Matrix Finset
@@ -39,8 +36,8 @@ theorem NegativeEnergy.expand (h : NegativeEnergy (shifted A) r)
     (hr : 0 ≤ r) (hx : x 0 = 0) (hn : x ≠ 0) :
     r ^ 2 * (∑ i, x i ^ 2) < ∑ i, (A *ᵥ x) i ^ 2 := by
   have hp : 0 < ∑ i, x i ^ 2 := by
-    obtain ⟨i,hi⟩ := Function.ne_iff.mp hn
-    exact sum_pos' (fun _ _ ↦ sq_nonneg _) ⟨i,mem_univ _,sq_pos_of_ne_zero hi⟩
+    obtain ⟨i, hi⟩ := Function.ne_iff.mp hn
+    exact sum_pos' (fun _ _ ↦ sq_nonneg _) ⟨i, mem_univ _, sq_pos_of_ne_zero hi⟩
   have hy : (fun i : Fin n ↦ x i.succ) ≠ 0 := by
     intro e
     apply hn

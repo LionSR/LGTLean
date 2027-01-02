@@ -11,8 +11,6 @@ import LGTLean.Net.Crossing.JoinCost
 Keep every nonempty gate cell, and make the free wires singleton
 parts. The decrease in the number of parts from the singleton
 partition is exactly the work of the layer.
-
-The circuit estimates belong in QICLean with the cut-rank interface.
 -/
 
 open Matrix Finset ManyBody

@@ -15,8 +15,6 @@ they have a common face or only a common edge. These are the chains that separat
 *Proof.* The potential of a contour has the same value in two cells of a square that are both
 outside of `A` (`LGT.ContourField.potential_eq_of_square`): if the other two cells are in `A`, the
 two faces on the way belong to one contour, so they both change the value or both do not.
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open Finset

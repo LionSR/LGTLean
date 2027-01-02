@@ -17,8 +17,6 @@ values in `[0, 1]`, for example a density that vanishes on a vacuum.
 `LGT.PatternGap.tsum_density_le`: **if the energy `H₀ = ∑_b h_b` in the state `U₂ χ` is at most `D`,
 and `H₀ ≥ Δ₀` wherever `g` does not vanish, then the mean of `g` in the state `U₁* χ` is at most
 `D / Δ₀` up to the sizes of the two transformations.** The bound does not depend on the volume.
-
-The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open ManyBody LGT.FluxTail LGT.ProductVacuum

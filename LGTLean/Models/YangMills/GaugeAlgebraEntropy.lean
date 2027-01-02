@@ -38,7 +38,7 @@ noncomputable section
 
 namespace ManyBody
 
-/-- An isometry with a right inverse is unitary. The statement belongs in QICLean. -/
+/-- An isometry with a right inverse is unitary. -/
 theorem mem_unitary_of_isometry_of_mul_eq_one {𝓗 : Type*} [NormedAddCommGroup 𝓗]
     [InnerProductSpace ℂ 𝓗] [CompleteSpace 𝓗] {U W : 𝓗 →L[ℂ] 𝓗} (hU : ∀ x, ‖U x‖ = ‖x‖)
     (h : U * W = 1) : U ∈ unitary (𝓗 →L[ℂ] 𝓗) := by

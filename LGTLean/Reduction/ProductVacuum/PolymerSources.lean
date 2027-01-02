@@ -18,8 +18,6 @@ contain none of the sources, at most `s₀`, at most `s₁`, and any of them sat
 with the distance `ℓ` of the sources (`LGT.ProductVacuum.norm_sourceSum_mul_sub_le`), and `C` an
 absolute constant. This is `LGT.ProductVacuum.IsSmallActivity.norm_mul_sub_mul_le` for the gas of
 the connected sets of polymers.
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open Finset ManyBody

@@ -12,8 +12,6 @@ import LGTLean.Net.RegisterStates
 The state on the block and the state of the remaining sites can both
 be entangled internally. Applying any operator disjoint from the block
 preserves the outcome of the test.
-
-This belongs with the finite-dimensional subspace tools in QICLean.
 -/
 
 open Matrix Finset

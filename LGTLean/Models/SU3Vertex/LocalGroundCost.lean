@@ -40,7 +40,7 @@ private theorem padding_bound (he : 0 < ε) (he' : ε ≤ 1)
     have h₁ := (Real.sqrt_le_left (Nat.cast_nonneg w)).mp ((Nat.ceil_le.mp hw))
     rw [← mul_le_mul_iff_right₀ (show 0 < (n : ℝ) + 3 by positivity)]
     exact h₁.trans (by rw [sq]; exact mul_le_mul_of_nonneg_right hs' (by positivity))
-  have hi : (Real.sqrt ε)⁻¹ ≤ (3 : ℝ)^w := by
+  have hi : (Real.sqrt ε)⁻¹ ≤ (3 : ℝ) ^ w := by
     calc
       _ ≤ (ε / 2)⁻¹ := by
         apply inv_anti₀ (by positivity)
@@ -55,7 +55,7 @@ private theorem padding_bound (he : 0 < ε) (he' : ε ≤ 1)
   have hk : ((w + 1 : ℕ) : ℝ) ≤ 2 ^ w := by
     exact_mod_cast (show w + 1 ≤ 2 ^ w from Nat.lt_two_pow_self)
   apply Nat.clog_le_of_le_pow
-  rw [Nat.ceil_le,div_eq_mul_inv]
+  rw [Nat.ceil_le, div_eq_mul_inv]
   exact (mul_le_mul hk hi (by positivity) (by positivity)).trans (by
     rw [← mul_pow]; push_cast; exact pow_le_pow_left₀ (by norm_num) (by norm_num) _)
 
@@ -66,7 +66,7 @@ theorem work_bound (he : 0 < ε) (he' : ε ≤ 1) (hw : radius n (ε / 2) ≤ w)
     · have := padding_bound n he he' hw hs
       omega
     · omega
-  rw [workBound,Nat.cast_add,Nat.cast_mul,add_assoc (10 * Real.sqrt (n + 1))]
+  rw [workBound, Nat.cast_add, Nat.cast_mul, add_assoc (10 * Real.sqrt (n + 1))]
   exact add_le_add (search_bound n) (by exact_mod_cast h)
 
 /-- Total scalar problem sizes of the algorithm in `local_ground`. -/

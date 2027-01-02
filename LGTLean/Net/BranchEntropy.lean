@@ -23,8 +23,6 @@ increase the mean entanglement entropy of a pure state.
 *Proof.* The weighted entropy `G(N) = S(N Nᴴ) - η(tr N Nᴴ)` of a finite section is at least the sum
 of those of its blocks (`LGT.SiteEntropy.sum_weightedEntropy_block_le`), it is not increased by a
 contraction, and `G(z N) = |z|² G(N)`.
-
-The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open Matrix

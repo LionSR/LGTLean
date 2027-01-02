@@ -50,8 +50,8 @@ private theorem capacity {x y a b r j : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b)
   have h₄ := mul_le_mul_of_nonneg_left (hx.trans (add_le_add_left h _))
     (show 0 ≤ 4 * (2 * j + 1) * a by positivity)
   have h₅ := h₄.trans (mul_le_mul_of_nonneg_right h₃ hy)
-  linarith only [he,h₅,mul_le_mul_of_nonneg_left h hr.le,
-    mul_le_mul_of_nonneg_right h₁ (sq_nonneg r),mul_le_mul_of_nonneg_right h₂ (sq_nonneg r),
+  linarith only [he, h₅, mul_le_mul_of_nonneg_left h hr.le,
+    mul_le_mul_of_nonneg_right h₁ (sq_nonneg r), mul_le_mul_of_nonneg_right h₂ (sq_nonneg r),
     pow_pos hr 3]
 
 /-- At time J one spin correlation must still be appreciable. -/
@@ -64,7 +64,7 @@ theorem exists_large_groundTwo (ha : 0 ≤ a) (hβ : β < 0) (hno : ¬ HasFinite
   have he := block_ground ha hβ hl hJ hno hb hi
   have hx := sum_groundPair_le (a := a) hb'.le D i (Nat.cast_nonneg J)
   have hd : ((D).card : ℝ) = (3 * (R : ℝ)) ^ 2 := by
-    rw [card_boxSites 0 (by omega : 3 * R ≤ L),Nat.sub_zero]
+    rw [card_boxSites 0 (by omega : 3 * R ≤ L), Nat.sub_zero]
     push_cast
     rfl
   rw [hd] at hx
@@ -72,7 +72,7 @@ theorem exists_large_groundTwo (ha : 0 ≤ a) (hβ : β < 0) (hno : ¬ HasFinite
   have hy := capacity ha hb'.le (Nat.cast_pos.mpr hr) hj h₁ h₂ he hx
   by_contra! h
   have hu := sum_le_sum (s := D) fun p _ ↦ sum_le_sum (s := D) fun q _ ↦ h p q
-  simp only [sum_const,nsmul_eq_mul,hd] at hu
+  simp only [sum_const, nsmul_eq_mul, hd] at hu
   exact hy.not_ge (hu.trans (le_of_eq (by field_simp; ring)))
 
 /-- For each pair, the error left after using the even gap is an
@@ -89,7 +89,7 @@ theorem groundTwo_sq_le_pair (ha : 0 ≤ a) (hb : 0 < b) (hgap : HasEvenGap L a 
     (Ψ := pairSign (d + x) (d + y)) (pairSign_flipAll x y)
     (fun U ↦ (sq_pairSign _ _ U).le) fun U ↦ (sq_pairSign _ _ U).le
   have he : groundPair L a b i (d + x) (d + y) = groundPair L a b i x y := by
-    rw [add_comm d x,add_comm d y]
+    rw [add_comm d x, add_comm d y]
     exact groundPair_symm hb hi (Equiv.addRight d) (isingPotential_add a d) x y
   rw [sq]
   refine le_trans ?_ (le_of_eq (congrArg (fun z ↦ groundPair L a b i x y * z +
@@ -103,7 +103,7 @@ theorem order_of_even_gap (ha : 0 ≤ a) (hβ : β < 0) (hno : ¬ HasFiniteCrite
     (h₁ : 12 * a * J ≤ R) (h₂ : 1728 * a * b * J ^ 2 ≤ R)
     (hg : HasEvenGap L a b g) (ht : Real.exp (-(g * J)) ≤ (1 / (2048 * (R : ℝ) ^ 2)) ^ 2)
     (x y : 𝕍) : 1 / (2048 * (R : ℝ) ^ 2) < groundPair L a b i x y := by
-  obtain ⟨p,q,hpq⟩ := exists_large_groundTwo ha hβ hno hb hi hJ hr hl h₁ h₂
+  obtain ⟨p, q, hpq⟩ := exists_large_groundTwo ha hβ hno hb hi hJ hr hl h₁ h₂
   have hb' : 0 < b := by linarith
   have h := (pow_lt_pow_left₀ hpq (by positivity) (by decide : (2 : ℕ) ≠ 0)).trans_le
     (groundTwo_sq_le_pair ha hb' hg hi hJ p q x y)
@@ -113,14 +113,14 @@ theorem order_of_even_gap (ha : 0 ≤ a) (hβ : β < 0) (hno : ¬ HasFiniteCrite
   rw [he] at h
   by_contra! hcon
   have hu := pow_le_pow_left₀ (groundPair_nonneg ha hb' hi x y) hcon 2
-  linarith only [hu,h,ht,sq_nonneg (1 / (2048 * (R : ℝ) ^ 2))]
+  linarith only [hu, h, ht, sq_nonneg (1 / (2048 * (R : ℝ) ^ 2))]
 
 /-- At a prescribed positive spectral width one can fix the spatial
 and temporal scales independently of the size of the torus. -/
 theorem exists_block_scale (a b : ℝ) (hg : 0 < g) :
     ∃ J R : ℕ, 0 < J ∧ 0 < R ∧ 12 * a * J ≤ R ∧ 1728 * a * b * J ^ 2 ≤ R ∧
       Real.exp (-(g * J)) ≤ (1 / (2048 * (R : ℝ) ^ 2)) ^ 2 := by
-  obtain ⟨J,ht,h₁,h₂,hj⟩ :=
+  obtain ⟨J, ht, h₁, h₂, hj⟩ :=
     ((eventually_pow_mul_exp_lt 12 hg (by norm_num : (0 : ℝ) < 1 / 4194304)).and
       ((tendsto_natCast_atTop_atTop.eventually (eventually_ge_atTop (12 * a))).and
         ((tendsto_natCast_atTop_atTop.eventually (eventually_ge_atTop (1728 * a * b))).and
@@ -136,11 +136,11 @@ theorem exists_block_scale (a b : ℝ) (hg : 0 < g) :
     rw [show (R : ℝ) = J ^ 3 by unfold R; push_cast; rfl]
     linarith only [mul_le_mul_of_nonneg_right h₂ (sq_nonneg (J : ℝ))]
   have ht' : Real.exp (-(g * J)) ≤ (1 / (2048 * (R : ℝ) ^ 2)) ^ 2 := by
-    rw [div_pow,le_div_iff₀ (by positivity)]
+    rw [div_pow, le_div_iff₀ (by positivity)]
     unfold R
     push_cast
     linarith only [ht]
-  exact ⟨J,R,hj,hr,h₁',h₂',ht'⟩
+  exact ⟨J, R, hj, hr, h₁', h₂', ht'⟩
 
 /-- A fixed positive even gap forces positive magnetization squared,
 uniformly on all sufficiently large tori with that gap. -/
@@ -150,8 +150,8 @@ theorem uniform_order_of_even_gap (ha : 0 ≤ a) (hβ : β < 0) (hno : ¬ HasFin
       ∀ i, (∀ j, (isHermitian_twistedMatrix (l := L) (fun _ ↦ 1) a b).eigenvalues j ≤
         (isHermitian_twistedMatrix (l := L) (fun _ ↦ 1) a b).eigenvalues i) →
         ∀ x y, ε < groundPair L a b i x y := by
-  obtain ⟨J,R,hj,hr,h₁',h₂',ht'⟩ := exists_block_scale a b hg
-  refine ⟨1 / (2048 * (R : ℝ) ^ 2),by positivity,?_⟩
+  obtain ⟨J, R, hj, hr, h₁', h₂', ht'⟩ := exists_block_scale a b hg
+  refine ⟨1 / (2048 * (R : ℝ) ^ 2), by positivity, ?_⟩
   filter_upwards [eventually_ge_atTop (4 * R)] with L hl _ hgap i hi x y
   exact order_of_even_gap ha hβ hno hb hi hj hr hl h₁' h₂' hgap ht' x y
 

@@ -39,8 +39,7 @@ minimum of `|e_j|` and `|e_k|` because `V R` and `R V`, `R = (T - c)⁻¹`, are 
 symmetric `V`; with a bound of `V R` alone the statement is false, see
 `LGTLean.Net.SchriefferWolff.TriangularTruncation`.
 
-The file states no gauge theory and belongs in QICLean. The statement is not in the sources of
-`LGTLean.Net.SchriefferWolff.Splitting`.
+The statement is not in the sources of `LGTLean.Net.SchriefferWolff.Splitting`.
 
 ## Main definitions
 

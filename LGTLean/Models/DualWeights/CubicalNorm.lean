@@ -35,7 +35,7 @@ def binaryPower (x : Star) := incidence x / 3 - 2
 
 private def armEquiv : Fin 6 ≃ Arm where
   toFun := ![(0, true), (0, false), (1, true), (1, false), (2, true), (2, false)]
-  invFun := fun a ↦ if a.2 then ![0,2,4] a.1 else ![1,3,5] a.1
+  invFun := fun a ↦ if a.2 then ![0, 2, 4] a.1 else ![1, 3, 5] a.1
   left_inv := by decide +kernel
   right_inv := by decide +kernel
 
@@ -43,32 +43,40 @@ private def normTest (x : Star) :=
   checkSquares (List.ofFn (starChoices x ∘ armEquiv)) (binaryPower x) (colorPower x) &&
     decide (incidence x ≤ 12)
 
-private theorem normTest_fff : ∀ d e f g h : Bool, normTest ![false,false,false,d,e,f,g,h] = true := by
+private theorem normTest_fff : ∀ d e f g h : Bool,
+    normTest ![false, false, false, d, e, f, g, h] = true := by
   decide +kernel
 
-private theorem normTest_fft : ∀ d e f g h : Bool, normTest ![false,false,true,d,e,f,g,h] = true := by
+private theorem normTest_fft : ∀ d e f g h : Bool,
+    normTest ![false, false, true, d, e, f, g, h] = true := by
   decide +kernel
 
-private theorem normTest_ftf : ∀ d e f g h : Bool, normTest ![false,true,false,d,e,f,g,h] = true := by
+private theorem normTest_ftf : ∀ d e f g h : Bool,
+    normTest ![false, true, false, d, e, f, g, h] = true := by
   decide +kernel
 
-private theorem normTest_ftt : ∀ d e f g h : Bool, normTest ![false,true,true,d,e,f,g,h] = true := by
+private theorem normTest_ftt : ∀ d e f g h : Bool,
+    normTest ![false, true, true, d, e, f, g, h] = true := by
   decide +kernel
 
-private theorem normTest_tff : ∀ d e f g h : Bool, normTest ![true,false,false,d,e,f,g,h] = true := by
+private theorem normTest_tff : ∀ d e f g h : Bool,
+    normTest ![true, false, false, d, e, f, g, h] = true := by
   decide +kernel
 
-private theorem normTest_tft : ∀ d e f g h : Bool, normTest ![true,false,true,d,e,f,g,h] = true := by
+private theorem normTest_tft : ∀ d e f g h : Bool,
+    normTest ![true, false, true, d, e, f, g, h] = true := by
   decide +kernel
 
-private theorem normTest_ttf : ∀ d e f g h : Bool, normTest ![true,true,false,d,e,f,g,h] = true := by
+private theorem normTest_ttf : ∀ d e f g h : Bool,
+    normTest ![true, true, false, d, e, f, g, h] = true := by
   decide +kernel
 
-private theorem normTest_ttt : ∀ d e f g h : Bool, normTest ![true,true,true,d,e,f,g,h] = true := by
+private theorem normTest_ttt : ∀ d e f g h : Bool,
+    normTest ![true, true, true, d, e, f, g, h] = true := by
   decide +kernel
 
 private theorem normTest_all : ∀ a b c d e f g h : Bool,
-    normTest ![a,b,c,d,e,f,g,h] = true
+    normTest ![a, b, c, d, e, f, g, h] = true
   | false, false, false => normTest_fff
   | false, false, true => normTest_fft
   | false, true, false => normTest_ftf
@@ -79,7 +87,7 @@ private theorem normTest_all : ∀ a b c d e f g h : Bool,
   | true, true, true => normTest_ttt
 
 private theorem normTest_star (x : Star) : normTest x := by
-  have hx : ![x 0,x 1,x 2,x 3,x 4,x 5,x 6,x 7] = x := by
+  have hx : ![x 0, x 1, x 2, x 3, x 4, x 5, x 6, x 7] = x := by
     funext i; fin_cases i <;> rfl
   exact hx ▸ normTest_all (x 0) (x 1) (x 2) (x 3) (x 4) (x 5) (x 6) (x 7)
 

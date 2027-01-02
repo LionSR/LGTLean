@@ -48,11 +48,11 @@ def HasWallPair (s : V → Bool) (σ : V → V) (L N Q : ℕ) (W ε c : ℝ)
     (∀ k, A i ≤ A k) ∧ (∀ k, B j ≤ B k) ∧
     let l := -(W / N) * Q
     let r := -(W / N) * (Q + N : ℕ)
-    (∀ u, A i + u*l - (B j + (u-1)*r) = (u-c)*W) ∧
+    (∀ u, A i + u * l - (B j + (u - 1) * r) = (u - c) * W) ∧
     ∀ u, 0 ≤ u → u ≤ 1 →
       IsGappedGroundSpaceOn K (d u) T (Sum.elim Ψ Φ) (movedLevels A B l r u)
-        (min (A i + u*l) (B j + (u-1)*r))
-        (ε * (W / 2) + |(u-c)*W|) ((1/4-ε)*W)
+        (min (A i + u * l) (B j + (u - 1) * r))
+        (ε * (W / 2) + |(u - c) * W|) ((1 / 4 - ε) * W)
 
 variable {K : Submodule ℂ (ConfigL2 (E ⊕ V) (κ × Finset (Fin N)))}
     {d : ℝ → (E ⊕ V → κ × Finset (Fin N)) → ℝ}
@@ -107,7 +107,7 @@ theorem HasResolvedWall.crossing [Nonempty {v // s v = false}] (hN : 0 < N) (hW 
     unfold interpolate
     rw [hd 1, hd u]
     ring
-  rw [← he, show (1/4-ε)*W = (1-ε)*(W/2) - ε*(W/2) - W/4 by ring]
+  rw [← he, show (1 / 4 - ε) * W = (1 - ε) * (W / 2) - ε * (W / 2) - W / 4 by ring]
   exact hspec u hu hu'
 
 omit [Fintype E] [DecidableEq V] in
@@ -115,10 +115,10 @@ omit [Fintype E] [DecidableEq V] in
 theorem HasWallPair.separation {c u : ℝ}
     (h : HasWallPair s σ L N Q W ε c K d T) (hε : ε < 1 / 32) (hW : 0 < W)
     (hu : |u - 1 / 2| ≤ 1 / 8) :
-    ε * (W / 2) + |(u-c)*W| + W / 32 ≤ (1/4-ε)*W := by
+    ε * (W / 2) + |(u - c) * W| + W / 32 ≤ (1 / 4 - ε) * W := by
   have hc := abs_le.mp h.2.1
   have hu' := abs_le.mp hu
-  have huc : |u-c| ≤ 1 / 8 + ε := abs_le.mpr ⟨by linarith, by linarith⟩
+  have huc : |u - c| ≤ 1 / 8 + ε := abs_le.mpr ⟨by linarith, by linarith⟩
   rw [abs_mul, abs_of_pos hW]
   linarith [mul_le_mul_of_nonneg_right huc hW.le, mul_lt_mul_of_pos_right hε hW]
 

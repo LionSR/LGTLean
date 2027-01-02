@@ -41,8 +41,7 @@ of factors that depend on the types before and after, and on whether the value a
 special (`LGT.LinkHistory.weight_le`). Sum first over the histories with given cuts, with at most
 three special values at each cut (`LGT.LinkHistory.sum_stepWeight_le`), then over cuts and types.
 
-This is section 3.5 of `docs/conjectures/large_group_quantum_transition.md`. The file mentions no
-gauge theory; it belongs in QICLean.
+This is section 3.5 of `docs/conjectures/large_group_quantum_transition.md`.
 -/
 
 open Finset Function

@@ -42,10 +42,10 @@ theorem lift_eigen_iff (v : Fin (n + 1) → ℂ) (μ : ℂ) :
 theorem exists_lift_of_eigen {p : Fock} {μ : ℂ} (hp : p ∈ sector (Q.weight (n + 1) t s))
     (hn : μ ≠ 0) (he : seventhCasimir p = μ • p) :
     ∃ v, Q.lift s n t v = p := by
-  obtain ⟨z,hz,hz₀,hz'⟩ := Q.zero_mode s n t
-  obtain ⟨⟨c,v⟩,hv⟩ := (supplement_bijective hz hz₀ hz').2 ⟨p,hp⟩
+  obtain ⟨z, hz, hz₀, hz'⟩ := Q.zero_mode s n t
+  obtain ⟨⟨c, v⟩, hv⟩ := (supplement_bijective hz hz₀ hz').2 ⟨p, hp⟩
   have hu : c • z + Q.lift s n t v = p := congrArg Subtype.val hv
-  have h : ⟪p,z⟫_ℂ = 0 := by
+  have h : ⟪p, z⟫_ℂ = 0 := by
     have hs := sector_le_harmonic _ hz
     have he' := inner_seventhCasimir p hs
     rw [he, inner_smul_left, (seventhCasimir_eq_zero_iff hs).mp hz', inner_zero_right] at he'
@@ -61,7 +61,7 @@ theorem lift_conj {z : Fock} (hz : z ∈ sector (Q.weight (n + 1) t s)) (hn : z 
     (Q.totalScale n t : ℂ) • sectorCasimir (Q.weight (n + 1) t s) := by
   apply LinearMap.ext
   intro p
-  obtain ⟨⟨c,v⟩,rfl⟩ := (splitEquiv hz hn he).surjective p
+  obtain ⟨⟨c, v⟩, rfl⟩ := (splitEquiv hz hn he).surjective p
   apply Subtype.ext
   rw [LinearEquiv.conj_apply]
   have heq (u : ℂ × (Fin (n + 1) → ℂ)) :
@@ -77,7 +77,7 @@ The parameters `n,t` give dimension `n+2` and absolute excess `t`. -/
 theorem charpoly_factors :
     ((Q.totalScale n t : ℂ) • sectorCasimir (Q.weight (n + 1) t s)).charpoly =
       Polynomial.X * (Q.product n t (R := ℤ)).charpoly.map (Int.castRingHom ℂ) := by
-  obtain ⟨z,hz,hn,he⟩ := Q.zero_mode s n t
+  obtain ⟨z, hz, hn, he⟩ := Q.zero_mode s n t
   rw [← Q.lift_conj s n t hz hn he, LinearEquiv.charpoly_conj, LinearMap.charpoly_prodMap,
     LinearMap.charpoly_zero, Module.finrank_self, pow_one, Matrix.charpoly_mulVecLin,
     ← Matrix.charpoly_map, Q.map_product]

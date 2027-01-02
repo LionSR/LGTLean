@@ -9,10 +9,8 @@ import LGTLean.Net.RankOneDeterminant
 /-!
 # Characteristic polynomials of rectangular Gram matrices
 
-Move the spectral parameter by the scalar term before applying
-Sylvester's identity. The resulting polynomial identity works with
-either ordering of the two sizes and at zero hopping strength.
-This linear algebra belongs in QICLean.
+Move the spectral parameter by the scalar term before applying Sylvester's identity. The resulting
+polynomial identity works with either ordering of the two sizes and at zero hopping strength.
 -/
 
 open Matrix Finset Polynomial

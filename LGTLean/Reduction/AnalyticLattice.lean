@@ -9,10 +9,8 @@ import LGTLean.Reduction.BlochLimit
 /-!
 # Joint analytic continuation up to the exponential decay rate
 
-The full open strip corresponds to the dual norm of the maximum
-norm on the lattice. In particular convergence of power series holds
-on a neighbourhood in all momentum variables at once. This Fourier
-analysis belongs in QICLean.
+The full open strip corresponds to the dual norm of the maximum norm on the lattice. In particular
+convergence of power series holds on a neighbourhood in all momentum variables at once.
 -/
 
 open Finset ManyBody

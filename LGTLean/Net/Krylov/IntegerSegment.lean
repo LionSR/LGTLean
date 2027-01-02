@@ -12,9 +12,6 @@ import LGTLean.Net.Krylov.SegmentBounds
 Construct the clipped list of rows directly in the integer
 ring. Each array lookup in the physical range agrees with
 the real-valued ratio model.
-
-Move this ratio calculation to QICLean once the interface for the
-four-term equations has settled.
 -/
 
 open Finset
@@ -45,7 +42,7 @@ def clip (l m i : ℕ) : Row ℤ :=
   let u := Z.row (l + i)
   ⟨if i = 0 then 0 else u.a, u.b, u.c, if i = m then 0 else u.d⟩
 
-def solve (l m : ℕ) : Segment := ⟨l,table (Z.clip l m) (m + 1)⟩
+def solve (l m : ℕ) : Segment := ⟨l, table (Z.clip l m) (m + 1)⟩
 
 @[simp] theorem solve_size (l m : ℕ) : (Z.solve l m).entries.size = m + 2 := table_size _ _
 
@@ -63,32 +60,32 @@ theorem Models.clip (hs : l + m ≤ n) (hi : i ≤ m) :
   have hc := congrArg Row.c he
   have ha := congrArg Row.a he
   have hd := congrArg Row.d he
-  simp only [Row.map,RatioData.row,Int.coe_castRingHom] at ha hb hc hd
-  simp only [IntegerChain.clip,Row.map,RatioData.row,RatioData.segment,
-    Int.coe_castRingHom,hb,hc,ite_eq_right (show i ≠ m + 1 by omega),
-    ite_eq_right (Nat.succ_ne_zero _),← Nat.add_assoc]
+  simp only [Row.map, RatioData.row, Int.coe_castRingHom] at ha hb hc hd
+  simp only [IntegerChain.clip, Row.map, RatioData.row, RatioData.segment,
+    Int.coe_castRingHom, hb, hc, ite_eq_right (show i ≠ m + 1 by omega),
+    ite_eq_right (Nat.succ_ne_zero _), ← Nat.add_assoc]
   rw [Row.mk.injEq]
-  refine ⟨?_,rfl,rfl,?_⟩
+  refine ⟨?_, rfl, rfl, ?_⟩
   · by_cases hz : i = 0
     · simp [hz]
-    · simp only [ite_eq_right hz,ha,ite_eq_right (show l + i ≠ 0 by omega),
-        ite_eq_right (show i - 1 ≠ m + 1 by omega),show l + (i - 1) = l + i - 1 by omega]
+    · simp only [ite_eq_right hz, ha, ite_eq_right (show l + i ≠ 0 by omega),
+        ite_eq_right (show i - 1 ≠ m + 1 by omega), show l + (i - 1) = l + i - 1 by omega]
   · by_cases ht : i = m
     · simp [ht]
-    · simp only [ite_eq_right ht,hd,ite_eq_right (show l + i ≠ n by omega)]
+    · simp only [ite_eq_right ht, hd, ite_eq_right (show l + i ≠ n by omega)]
 
 theorem Models.value (hs : l + m ≤ n) (hi : i ≤ l + m + 1) :
     ((Z.solve l m).atSite i : ℝ) = D.part l m hs i := by
   have hx := map_table (Int.castRingHom ℝ) (N := m + 1)
     (w := Z.clip l m) (v := (D.segment l m hs).row)
-    (fun _ hj ↦ h.clip hs (Nat.le_of_lt_succ hj)) (j := i-l) (by omega)
+    (fun _ hj ↦ h.clip hs (Nat.le_of_lt_succ hj)) (j := i - l) (by omega)
   rw [Int.coe_castRingHom] at hx
   change _ = D.part l m hs i at hx
   have hp := Int.cast_pos (R := ℝ) |>.mp (hx.trans_gt (RatioData.part_pos hs hi))
   rw [← hx]
   unfold solve Segment.atSite
   dsimp only
-  rw [← Int.cast_natCast,Int.toNat_of_nonneg hp.le]
+  rw [← Int.cast_natCast, Int.toNat_of_nonneg hp.le]
 
 end IntegerChain
 

@@ -20,8 +20,6 @@ parts outside the `K i`:
   `|⟪w, z - P_K z⟫| ≤ ∑_i ‖w - P_i w‖ ‖z - P_i z‖`, which pairs the part of `w` that leaves `K i`
   with the part of `z` outside the same `K i`. It lets the coupling between `K` and its complement
   be estimated for each quantum number separately.
-
-This file mentions no gauge theory and belongs in QICLean.
 -/
 
 open scoped InnerProductSpace

@@ -10,11 +10,8 @@ import Mathlib.LinearAlgebra.Matrix.Block
 /-!
 # Cyclicity outside finitely many parameters
 
-An order-`n` matrix family of degree at most `d` with cyclic leading
-matrix is cyclic outside at most `d * n.choose 2` parameters. The cyclic
-vector is the same in all these cases. This general criterion can move
-to QICLean with the Krylov basis interface once its use in the seventh
-Casimir problem has settled.
+An order-`n` matrix family of degree at most `d` with cyclic leading matrix is cyclic outside at
+most `d * n.choose 2` parameters. The cyclic vector is the same in all these cases.
 -/
 
 open Polynomial Finset

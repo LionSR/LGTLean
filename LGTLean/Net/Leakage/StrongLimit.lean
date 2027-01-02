@@ -22,8 +22,6 @@ entries `max (-R) (min R (ω k))` (`ManyBody.IsGeneratedBy.tendsto_clip`). The c
 by no more than the original ones when the configuration changes, so an estimate for bounded
 diagonal operators that uses only such changes holds for unbounded ones.
 
-These statements mention no gauge theory and belong in QICLean.
-
 *Source.* The interaction picture is that of arXiv:2110.06942, `main_quantum.tex`, lines 710–719;
 the convergence statement is standard (Reed and Simon, *Methods of Modern Mathematical Physics I*,
 section VIII.7), proved here from the integral equation of the interaction picture.

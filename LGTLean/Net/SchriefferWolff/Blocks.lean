@@ -19,10 +19,8 @@ block-off-diagonal element exchanges the two classes. Every `x` is the sum of it
 `p x p + (1 - p) x (1 - p)` and of its off-diagonal part `p x (1 - p) + (1 - p) x p`; for a
 self-adjoint `p` in a C*-algebra both parts have norm at most `‖x‖`.
 
-These are the superoperators `𝒟` and `𝒪` of Bravyi, DiVincenzo and Loss, Ann. Phys. 326 (2011)
-2793, arXiv:1105.0675, `longSWpaper_v5.tex`, lines 863–875. The file states no gauge theory and
-belongs in QICLean; it is stated here with the Schrieffer–Wolff transformation of
-`LGTLean.Net.SchriefferWolff`.
+These are the superoperators `𝒟` and `𝒪` of Bravyi, DiVincenzo and Loss, Ann. Phys. 326 (2011) 2793,
+arXiv:1105.0675, `longSWpaper_v5.tex`, lines 863–875.
 
 ## Main definitions
 

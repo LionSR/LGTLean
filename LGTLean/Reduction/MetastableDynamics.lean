@@ -21,8 +21,6 @@ volume. Nevertheless the mean of a local observable changes slowly.
   radius, then `‖[D, A(s)]‖` is at most `γ ‖A‖` times a polynomial of degree `p` in `|s|`;
 * `LGT.PatternGap.norm_inner_localDynamics_sub_le`: **the mean of a local observable changes by at
   most a constant times `(γ t (1 + w t)^p + η t) ‖A‖`, uniformly in the volume.**
-
-The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open Filter ManyBody LGT.FluxTail LGT.UniformTrotter Topology

@@ -24,8 +24,7 @@ An example are the eight words `x^{±1} y^{±1} x^{±1} y^{±1} x^{±1} y^{±1}`
 the first three and the last three exponents are the same (`pingPong_eightWord`), or the eight words
 `w w`, where `w` has three letters `x` or `y` (`pingPong_positiveWord`).
 
-These statements mention no gauge theory. They belong in QICLean and are here until the interface is
-settled by their use for the bilayer dimer model.
+These statements mention no gauge theory.
 -/
 
 open Finset

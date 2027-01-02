@@ -32,7 +32,7 @@ In both cases `A` may have matrix elements that grow like `n`. For matrix elemen
 the energy, `n²`, the splitting of all levels fails in general, see
 `LGTLean.Net.SchriefferWolff.ClusterGrowth`.
 
-The file states no gauge theory and belongs in QICLean. The statements are not taken from a source.
+The statements are not taken from a source.
 -/
 
 open Finset LGT Real

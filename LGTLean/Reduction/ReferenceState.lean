@@ -23,8 +23,6 @@ are supposed to contain this projection, `Q A = A = A Q`.
   multiple of `Q`, a creator of energy from `q`, its adjoint, and an operator that vanishes on `q`.
 * `LGT.PatternGap.IsReference.exists_generator`: the generator of one step of the
   block-diagonalization, from the linear equation `LGT.PatternGap.exists_linear_solutionAt`.
-
-The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open ManyBody LGT.FluxTail LGT.ProductVacuum Filter Topology

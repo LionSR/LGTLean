@@ -28,8 +28,6 @@ amount. A hopping term `t Σ_a d_a A_a + h.c.`, the `A_a` again annihilation ope
 fermionic modes, is bounded by `N |t|` (`LGT.two_mul_norm_basisInner_hop_le`): one half of the
 bound of its terms, since on every mode either the fermion or the hole gives the better estimate.
 
-The statements mention no gauge theory; the file moves to QICLean.
-
 ## Main definitions
 
 * `LGT.IsCARFamily` — the canonical anticommutation relations of a family of modes.

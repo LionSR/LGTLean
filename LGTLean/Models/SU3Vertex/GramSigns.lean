@@ -48,11 +48,11 @@ the sign is the parity of the difference of their indices. -/
 theorem chainKet_gram_sign {i j : ℕ} (hi : i ≤ chainLength d e f)
     (hj : j ≤ chainLength d e f) :
     ∃ r : ℝ, 0 < r ∧
-      (-1 : ℂ) ^ (i + j) * ⟪chainKet s t a b c d e f i,chainKet s t a b c d e f j⟫_ℂ = r := by
-  obtain ⟨r,hr,he⟩ := signed_gram_positive s t d e f h0 hi hj
-  refine ⟨r,hr,?_⟩
-  rwa [alt,alt,inner_smul_left,inner_smul_right,map_pow,map_neg,map_one,
-    ← mul_assoc,← pow_add] at he
+      (-1 : ℂ) ^ (i + j) * ⟪chainKet s t a b c d e f i, chainKet s t a b c d e f j⟫_ℂ = r := by
+  obtain ⟨r, hr, he⟩ := signed_gram_positive s t d e f h0 hi hj
+  refine ⟨r, hr, ?_⟩
+  rwa [alt, alt, inner_smul_left, inner_smul_right, map_pow, map_neg, map_one,
+    ← mul_assoc, ← pow_add] at he
 
 end LGT.SU3Vertex
 

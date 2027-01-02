@@ -29,9 +29,6 @@ separate the clusters of `O`.
 This is the argument of H. Duminil-Copin, A. Raoufi, V. Tassion, arXiv:1705.03104v2, Lemma
 `cor:OSSS`, for chains of cells in place of open bonds; see also
 `LGTLean/Net/ClusterExploration.lean`, which is the case of the open bonds.
-
-This file mentions no gauge theory. It moves to QICLean together with
-`LGTLean/Net/DecisionTree.lean`.
 -/
 
 open Finset LGT.DecisionTree

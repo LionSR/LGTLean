@@ -17,8 +17,6 @@ momentum `k₀`. Then the wave packet `∑_x φ(x) ∑_q v_q g_{(x, q)}` with a 
 `k₀` on a box with `N^D` points is nearly an eigenvector of `H`: the square norm of its image under
 `H - z` is at most `B (ε N^D + 2 D C N^{D - 1})`, with constants that do not depend on the torus
 (`LGT.norm_packet_frame_sq_le`).
-
-This file mentions no gauge theory and belongs in QICLean.
 -/
 
 open Finset ManyBody Matrix

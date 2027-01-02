@@ -20,8 +20,6 @@ Let a Hilbert space be identified with `L²(ρ)`, for a finite measure `ρ` on `
   (`LGT.HasKernel.apply_average`). If this is at most `ε ∫ K(x, g · y) dg` in absolute value, for
   all `x` and `y`, then `|f| ≤ f'` implies `|A P_c f| ≤ ε A P_1 f'`
   (`LGT.HasKernel.dominated_average`).
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open MeasureTheory Filter Topology

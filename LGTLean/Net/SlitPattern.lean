@@ -25,9 +25,6 @@ outside of `Y`. Let `A` be the bonds in time from `(y, -1)` to `(y, 0)`, `y ∈ 
 No decay of the clusters is assumed. The operators need not be increasing or decreasing in the
 clusters; the increasing events are what can be compared between two tori
 (`LGT.SpaceTime.mean_pattern_le`).
-
-This file mentions no gauge theory. It moves to QICLean together with
-`LGTLean/Net/RandomCluster.lean`.
 -/
 
 open Finset LGT.Clusters LGT.RandomCluster LGT.HomogeneousClusters

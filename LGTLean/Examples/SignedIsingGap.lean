@@ -36,8 +36,6 @@ over real longitudinal fields, which are not treated here, is stated in the abst
 W. Xiao, *Ferromagnets Minimize the Transverse-Field Ising Gap*, December 2026,
 doi:10.20944/preprints202612.1660.v1. Only the abstract was available, so the two statements and
 the two proofs are not compared.
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open LGT.GroupElement (sgn)

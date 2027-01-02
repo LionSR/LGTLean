@@ -11,8 +11,6 @@ import LGTLean.Net.ThreeRegions.Compression
 We compare unnormalized vectors to the same upper norm bound. An
 approximate eigenvector condition is charged in absolute norm,
 without dividing by a small conditional survival probability.
-
-These finite-register lemmas belong with site placement and channels in QICLean.
 -/
 
 open Finset Matrix ManyBody.SpectralFlow ManyBody.Crossing

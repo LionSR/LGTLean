@@ -19,8 +19,6 @@ enter: for local terms neither the volume nor the norms of the parts that commut
 
 *Proof.* The bound is a telescoping sum for the observable `O - i P_n`, whose second summand, a
 corrector, cancels the first order (`ManyBody.norm_conjIsometry_stepProd_sub_le_of_corrector`).
-
-This file mentions no gauge theory and belongs in QICLean.
 -/
 
 open Finset NormedSpace LGT.PeriodicAverage

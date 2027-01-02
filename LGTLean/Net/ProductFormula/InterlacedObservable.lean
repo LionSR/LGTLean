@@ -44,8 +44,6 @@ The conservation of an observable that commutes with `H̄` is better controlled 
 `LGTLean.Net.ProductFormula.SymmetryProtection`: there the time enters quadratically and not
 exponentially.
 
-This file mentions no gauge theory and belongs in QICLean.
-
 *Source.* Simulations with interlaced symmetry transformations are due to Tran, Su, Carney and
 Taylor, arXiv:2006.16248, `main-arxiv.tex`, lines 247–315, who bound the error of the evolution
 operator (`lem:pf1finalbound`, lines 479–491). The bounds for local observables and the symmetric

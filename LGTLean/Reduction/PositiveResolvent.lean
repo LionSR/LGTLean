@@ -26,8 +26,6 @@ closed cone.
 error, so it is close to `w`. This is the argument of Beurling and Deny. The second statement
 follows from `(1 + r H)⁻¹ - (1 + r H')⁻¹ = (1 + r H)⁻¹ r (T' - T) (1 + r H')⁻¹` and
 `e^{-t H} = lim (1 + (t / n) H)^{-n}`.
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open Filter ManyBody Topology LGT.FluxTail

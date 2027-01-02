@@ -65,8 +65,8 @@ theorem second_interchange :
     (secondSize (interchange b x) : ℝ) = secondSize x := by
   have h : interchange b x - 1 = interchange b (x - 1) := by
     funext i; cases b <;> fin_cases i <;> rfl
-  rw [secondSize,secondSize,h,counts_interchange,counts_interchange,
-    volume_interchange,volume_interchange]
+  rw [secondSize, secondSize, h, counts_interchange, counts_interchange,
+    volume_interchange, volume_interchange]
 
 theorem first_interchange :
     (firstEntry s (interchange b x) y t : ℝ) = firstEntry s x y t ∧
@@ -75,17 +75,18 @@ theorem first_interchange :
     (counts_nonneg y) (Nat.cast_nonneg t))
   have h' := sub_eq_zero.mp (Shooting.near_zero s b true (counts_nonneg x)
     (counts_nonneg y) (Nat.cast_nonneg t))
-  simp only [firstEntry, ← edgeValue_counts,counts_interchange,volume_interchange,h,h',and_self]
+  simp only [firstEntry, ← edgeValue_counts, counts_interchange, volume_interchange, h, h',
+    and_self]
 
 theorem center_interchange : (center s (interchange b x) y t : ℝ) = center s x y t := by
   have h := colMass_interchange s b (counts_nonneg x) (counts_nonneg y) (Nat.cast_nonneg t)
-  rw [← counts_interchange,colMass_eq,colMass_eq,(first_interchange s b x y t).1,
-    (first_interchange s b x y t).2,second_interchange] at h
+  rw [← counts_interchange, colMass_eq, colMass_eq, (first_interchange s b x y t).1,
+    (first_interchange s b x y t).2, second_interchange] at h
   exact add_right_cancel (add_right_cancel h)
 
 theorem center_symm : (center s x y t : ℝ) = center s y x t := by
   have h := colMass_symm s (counts_nonneg x) (counts_nonneg y) (Nat.cast_nonneg t)
-  rw [colMass_eq,colMass_eq] at h
+  rw [colMass_eq, colMass_eq] at h
   linarith only [h]
 
 end LGT.SU3Vertex.LoopChart

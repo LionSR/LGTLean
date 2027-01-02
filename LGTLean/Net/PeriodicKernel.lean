@@ -23,8 +23,6 @@ The relations are those of `ManyBody.IsReducedResolvent P₀ N 0 R`. They determ
 the reduced resolvent from the element and the eigenvalue (`ManyBody.IsReducedResolvent.eq`), and
 imply that the projection onto a real eigenvalue of a self-adjoint element is self-adjoint.
 
-This file mentions no gauge theory and belongs in QICLean.
-
 ## Main definitions
 
 * `LGT.PeriodicAverage.kernelProj`, `LGT.PeriodicAverage.kernelInv` — the two integrals.

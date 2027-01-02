@@ -100,8 +100,8 @@ theorem exists_resolved_wall (hN : 3 ≤ N) {ε η : ℝ}
     ⟨by linarith, by rw [min_def]; split <;> linarith⟩)
   obtain ⟨-, Q', f, -, hQ', h₁⟩ := H' (he 1) hηW (.inr
     ⟨by linarith, by rw [min_def]; split <;> linarith⟩)
-  rw [decide_eq_false (by linarith : ¬ W < (1/2+0)*W)] at h₀
-  rw [decide_eq_true (by linarith : W < (1/2+1)*W)] at h₁
+  rw [decide_eq_false (by linarith : ¬ W < (1 / 2 + 0) * W)] at h₀
+  rw [decide_eq_true (by linarith : W < (1 / 2 + 1) * W)] at h₁
   refine ⟨hW0, s, hmod.mass_eq, hcard, fun a b c ↦ (H' a b c).2, Q, ?_⟩
   have : Nonempty {v // s v = false} := Fintype.card_pos_iff.mp (by omega)
   obtain ⟨_, hb, -⟩ := hq

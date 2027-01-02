@@ -15,12 +15,10 @@ of `N` per component including isolated vertices. We implement this by eliminati
 one color at a time. With as many edges as vertices the exponent is just the
 number of redundant equalities.
 
-A local tensor can be a pair of deltas `A`, or the traceless combination `N B − A`.
-`contract` computes their contraction as an integer polynomial in `N - 2`, using only
-the lists of pairs. Nonnegative coefficients therefore certify a sign for *every*
-integer `N ≥ 2`. No evaluation at a sample of dimensions is needed.
-The color counting and tensor interface move to QICLean once the choices of
-matchings are independent of the cubical application.
+A local tensor can be a pair of deltas `A`, or the traceless combination `N B − A`. `contract`
+computes their contraction as an integer polynomial in `N - 2`, using only the lists of pairs.
+Nonnegative coefficients therefore certify a sign for *every* integer `N ≥ 2`. No evaluation at a
+sample of dimensions is needed.
 -/
 
 namespace LGT.LoopPolynomial

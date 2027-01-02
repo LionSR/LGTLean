@@ -11,9 +11,6 @@ import LGTLean.Net.InversePositive.FiveBand
 
 A boundary entry is allowed to vanish. Only a bound on the column is
 needed, so the same proof applies without any endpoint hypotheses.
-
-Move this matrix result to QICLean once the interface for products
-of nonsymmetric factors has settled.
 -/
 
 open Matrix Finset
@@ -28,7 +25,7 @@ theorem sum_if_unique (f : Fin n → Prop) [DecidablePred f] (u : ℝ) (hu : 0 �
     (hs : ∀ i k, f i → f k → i = k) :
     ∑ i, (if f i then u else 0) ≤ u := by
   by_cases h : ∃ i, f i
-  · obtain ⟨i,hi⟩ := h
+  · obtain ⟨i, hi⟩ := h
     rw [sum_eq_single i, ite_eq_left hi]
     · intro k _ hk
       exact ite_eq_right fun h' ↦ hk (hs k i h' hi)

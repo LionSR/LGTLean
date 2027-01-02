@@ -11,8 +11,6 @@ import LGTLean.Net.ThreeRegions.Witness
 
 A unital star homomorphism preserves the two unitary paths and their
 measurement. Intertwining on vectors transports the three identities.
-
-These finite-register lemmas belong with site placement and channels in QICLean.
 -/
 
 open Finset Matrix QuantumCircuit ManyBody.Visibility ManyBody.Visibility.Dilation

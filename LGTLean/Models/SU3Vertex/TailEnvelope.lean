@@ -47,16 +47,16 @@ def fullEnvelope (c : Chamber) (s : Bool) :=
   let z : Fin 7 → Expr 7 := Expr.var
   let e (x : Fin 7 → Expr 7) := wholeMass c s x (.lit 0) (.var 4)
   let f (x : Fin 7 → Expr 7) := wholeMass c s x (.var 4) (.lit 0)
-  let u := ![z 0,z 1,Expr.lit 0,z 3,z 4,z 5,z 6]
-  let v := ![z 0,z 1,z 2,Expr.lit 0,z 4,z 5,z 6]
-  let w := ![z 0,z 1,Expr.lit 0,Expr.lit 0,z 4,z 5,z 6]
+  let u := ![z 0, z 1, Expr.lit 0, z 3, z 4, z 5, z 6]
+  let v := ![z 0, z 1, z 2, Expr.lit 0, z 4, z 5, z 6]
+  let w := ![z 0, z 1, Expr.lit 0, Expr.lit 0, z 4, z 5, z 6]
   match c with
   | .both | .last => e z
   | .first => e z + f z - f u - e v + e w
 
 /-- The global envelope needs only the gaps, total length and excess. -/
 def fullInputs {R : Type*} (z : Fin 7 → R) (n : R) : Fin 7 → R :=
-  ![z 0,z 1,z 2,z 3,n,n,z 6]
+  ![z 0, z 1, z 2, z 3, n, n, z 6]
 
 def whole (c : Chamber) (s : Bool) (n : Expr 7) :=
   (fullEnvelope c s).bind (fullInputs Expr.var n)
@@ -66,7 +66,7 @@ def wholeValue (c : Chamber) (s : Bool) (z : Fin 7 → ℝ) (n : ℝ) :=
 
 theorem whole_value (c : Chamber) (s : Bool) (z : Fin 7 → ℝ) (n : Expr 7) :
     (whole c s n).value z = wholeValue c s z (n.value z) := by
-  rw [whole,Expr.value_bind,wholeValue]
+  rw [whole, Expr.value_bind, wholeValue]
   apply congrArg ((fullEnvelope c s).value)
   funext i
   fin_cases i <;> rfl
@@ -74,7 +74,7 @@ theorem whole_value (c : Chamber) (s : Bool) (z : Fin 7 → ℝ) (n : Expr 7) :
 /-- Combine the active factor with the zero-excess difference.
 This bounds the mass of either factor after the endpoint corrections. -/
 private def joint (c : Chamber) (z : Fin 7 → Expr 7) (i j : Expr 7) :=
-  let z₀ := ![z 0,z 1,z 2,z 3,z 4,z 5,Expr.lit 0]
+  let z₀ := ![z 0, z 1, z 2, z 3, z 4, z 5, Expr.lit 0]
   wholeMass c false z i j + wholeMass c true z₀ i j - wholeMass c false z₀ i j
 
 /-- Sum the two endpoint bounds and subtract the overlap for the
@@ -84,18 +84,18 @@ def tailEnvelope (c : Chamber) :=
   let z : Fin 7 → Expr 7 := Expr.var
   let i := z 4
   let j := z 5
-  let w := ![z 0,z 1,Expr.lit 0,Expr.lit 0,i,j,z 6]
+  let w := ![z 0, z 1, Expr.lit 0, Expr.lit 0, i, j, z 6]
   let adjust (u v : Fin 7 → Expr 7) :=
-    joint c z i j + joint c z (i+j) (.lit 0) - joint c v i j -
+    joint c z i j + joint c z (i + j) (.lit 0) - joint c v i j -
       joint c u j (.lit 0) + joint c w j (.lit 0)
   match c with
   | .both | .last => adjust z w
   | .first =>
-    adjust ![z 0,z 1,Expr.lit 0,z 3,i,j,z 6] ![z 0,z 1,z 2,Expr.lit 0,i,j,z 6]
+    adjust ![z 0, z 1, Expr.lit 0, z 3, i, j, z 6] ![z 0, z 1, z 2, Expr.lit 0, i, j, z 6]
 
 /-- Apply the suffix envelope to the distances in a contact window. -/
 def tailInputs {R : Type*} (z : Fin 7 → R) (i j : R) : Fin 7 → R :=
-  ![z 0,z 1,z 2,z 3,i,j,z 6]
+  ![z 0, z 1, z 2, z 3, i, j, z 6]
 
 def envelope (c : Chamber) :=
   (tailEnvelope c).bind (tailInputs Expr.var (.var 4 + 1) (.var 5 + 2))

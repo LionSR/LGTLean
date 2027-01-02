@@ -50,8 +50,6 @@ is known for the whole state (arXiv:2110.06942), whose outlook asks for a bound 
 observables that respects the locality of the dynamics; this is such a bound, with another proof.
 The constants are those of the proof and are not optimized.
 
-The statements mention no gauge theory; the file moves to QICLean with `LGT.FluxTail`.
-
 ## Main definitions
 
 * `LGT.FluxTail.hop` — a hopping term `A_k + A_k†`.

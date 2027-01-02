@@ -12,8 +12,6 @@ import QICLean.ManyBody.Hamiltonian.GaussianFilterLocality
 A symmetry commuting with a Hermitian matrix preserves every eigenspace.
 Conjugating both symmetries by a unitary preserves their commutation
 phase and carries the whole invariant subspace with them.
-
-This belongs with the finite-dimensional subspace tools in QICLean.
 -/
 
 open Matrix Finset

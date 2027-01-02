@@ -23,8 +23,8 @@ namespace ManyBody.IntegerGaussian.Box
 variable {l m n : ℕ}
 
 theorem square_cube (x y : ℝ) :
-    (x^2-y^2) * (x^2-y^2) ≤ 2 * ((x-y) * (x^3-y^3)) := by
-  nlinarith only [mul_nonneg (sq_nonneg (x-y)) (add_nonneg (sq_nonneg x) (sq_nonneg y))]
+    (x ^ 2 - y ^ 2) * (x ^ 2 - y ^ 2) ≤ 2 * ((x - y) * (x ^ 3 - y ^ 3)) := by
+  nlinarith only [mul_nonneg (sq_nonneg (x - y)) (add_nonneg (sq_nonneg x) (sq_nonneg y))]
 
 theorem line_square_cube (u : Fin n → ℝ) :
     line (fun i ↦ u i ^ 2) (fun i ↦ u i ^ 2) ≤ 2 * line u (fun i ↦ u i ^ 3) := by
@@ -42,12 +42,12 @@ theorem energy_square_cube (u : Sites l m n → ℝ) :
 
 private theorem exists_cube (x : ℝ) : ∃ t : ℝ, t ^ 3 = x := by
   have hp := abs_nonneg x
-  have h : |x| ≤ (|x|+1)^3 := by nlinarith [pow_nonneg hp 3]
+  have h : |x| ≤ (|x|+1) ^ 3 := by nlinarith [pow_nonneg hp 3]
   have ha : -(|x|+1) ≤ |x|+1 := by linarith
-  have hb : x ∈ Set.Icc ((-(|x|+1))^3) ((|x|+1)^3) :=
+  have hb : x ∈ Set.Icc ((-(|x|+1)) ^ 3) ((|x|+1) ^ 3) :=
     ⟨by linarith [neg_abs_le x], (le_abs_self x).trans h⟩
   obtain ⟨t, -, ht⟩ := intermediate_value_Icc ha
-    (show ContinuousOn (fun s : ℝ ↦ s^3) _ from (continuous_id.pow 3).continuousOn) hb
+    (show ContinuousOn (fun s : ℝ ↦ s ^ 3) _ from (continuous_id.pow 3).continuousOn) hb
   exact ⟨t, ht⟩
 
 /-- A row of the inverse precision matrix. -/
@@ -95,13 +95,13 @@ theorem green_fourth_le {a : ℝ} (ha : 0 < a) (i : Sites l m n) :
     have hh := (pow_lt_pow_iff_left₀ hc.le hpos.le (by decide : (3 : ℕ) ≠ 0)).mpr h'
     nlinarith only [hi.trans h, mul_lt_mul_of_pos_right hh hpos]
   refine h.trans ((mul_le_mul_of_nonneg_left he (pow_nonneg hc.le _)).trans_eq ?_)
-  change C^3 * C = C^4
+  change C ^ 3 * C = C ^ 4
   ring
 
 theorem abs_green_le {a : ℝ} (ha : 0 < a) (i j : Sites l m n) :
     |green a i j| ≤ 128 / a := by
   apply (pow_le_pow_iff_left₀ (abs_nonneg _) (by positivity) (by decide : (4 : ℕ) ≠ 0)).mp
-  rw [Even.pow_abs (show Even 4 from ⟨2,rfl⟩)]
+  rw [Even.pow_abs (show Even 4 from ⟨2, rfl⟩)]
   exact (single_le_sum (f := fun j ↦ green a i j ^ 4) (fun _ _ ↦ by positivity)
     (mem_univ j)).trans (green_fourth_le ha i)
 
@@ -111,7 +111,7 @@ theorem green_fifth_le {a : ℝ} (ha : 0 < a) (i : Sites l m n) :
   refine le_trans ?_ (mul_le_mul_of_nonneg_right (green_fourth_le ha i) (by positivity))
   rw [sum_mul]
   refine sum_le_sum fun j _ ↦ ?_
-  rw [pow_succ, Even.pow_abs (show Even 4 from ⟨2,rfl⟩)]
+  rw [pow_succ, Even.pow_abs (show Even 4 from ⟨2, rfl⟩)]
   exact mul_le_mul_of_nonneg_left (abs_green_le ha i j) (by positivity)
 
 end ManyBody.IntegerGaussian.Box

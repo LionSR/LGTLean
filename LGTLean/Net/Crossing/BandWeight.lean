@@ -12,8 +12,6 @@ Convert a bound on squared overlaps with arbitrary normalized band
 vectors to a trace estimate. The estimate is linear in the input
 density matrix and homogeneous in its trace, so it can be summed over
 selected outcomes before normalization.
-
-This belongs with the finite-dimensional subspace tools in QICLean.
 -/
 
 open Matrix Finset

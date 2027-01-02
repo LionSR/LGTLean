@@ -11,8 +11,6 @@ import LGTLean.Net.ThreeRegions.Remote
 Charge the commutator with a remote test to the subfamily that
 remains. Pass that test to the input of the induction hypothesis.
 This avoids dividing by any survival probability.
-
-These finite-register lemmas belong with site placement and channels in QICLean.
 -/
 
 open Finset Matrix ManyBody.SpectralFlow ManyBody.Crossing

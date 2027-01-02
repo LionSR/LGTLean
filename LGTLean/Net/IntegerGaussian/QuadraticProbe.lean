@@ -15,9 +15,6 @@ is zero. We sum the one-dimensional second moment comparison of
 Regev and Stephens-Davidowitz, arXiv:1502.04796v3, Corollary 3.2,
 over a decomposition of the form into squares. This is the comparison
 used in lines 940–951 for a change of metric.
-
-Move this to QICLean with `CovarianceMinimum` when the unsettled
-interface for quadratic and linear probes has been fixed.
 -/
 
 open Matrix

@@ -51,8 +51,7 @@ order `1 / (J² τ)`.
 * `ManyBody.IsAlternatingTriple.exists_one_le_norm_alternating_pow_sub`.
 * `ManyBody.isAlternatingTriple_matrix`.
 
-This file mentions no gauge theory and belongs in QICLean. The statements are elementary and are
-not taken from a source.
+The statements are elementary and are not taken from a source.
 -/
 
 open Finset NormedSpace

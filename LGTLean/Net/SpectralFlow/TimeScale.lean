@@ -12,8 +12,6 @@ import LGTLean.Net.SpectralFlow.UniformMoments
 The first moment is bounded by a constant times `1/s`, uniformly in the filter index.
 Two residual exponentials provide a fixed spatial rate for summation and a tunable
 rate for propagation.
-
-This belongs with the spectral filters in QICLean once their interface settles.
 -/
 
 open MeasureTheory

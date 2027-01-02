@@ -29,7 +29,7 @@ variable {src dst : E → V} {P : Finset V} {t : E → ℝ} {w : Finset E → (V
 omit [Fintype V] [DecidableEq V] in
 theorem Supported.translate {a : 𝕊} (ha : Supported P a) (u : 𝕊) :
     Supported P (u + a) ↔ Supported P u := by
-  refine ⟨fun h₁ ↦ ?_,fun h₁ ↦ h₁.add ha⟩
+  refine ⟨fun h₁ ↦ ?_, fun h₁ ↦ h₁.add ha⟩
   simpa only [cancel_pair] using h₁.add ha
 
 open Classical in
@@ -60,10 +60,10 @@ theorem terminalMoment_support {a b u : 𝕊}
     Supported P a := by
   have hu : Supported P u := by
     by_contra hn
-    simp [terminalMoment,hn] at hne
+    simp [terminalMoment, hn] at hne
   have hv : Supported P (u + a) := by
     by_contra hn
-    simp [terminalMoment,hn] at hne
+    simp [terminalMoment, hn] at hne
   exact (hu.translate a).mp (add_comm u a ▸ hv)
 
 private theorem switchedWeight_total (b a u : 𝕊) :
@@ -74,26 +74,26 @@ private theorem switchedWeight_total (b a u : 𝕊) :
     · have he (D : Finset E) (hd : D ∈ layer src dst a) :
           switchedWeight src dst t P b D u =
             pairWeight src dst t D (u + b) / (loopSum src dst t 0) ^ 2 := by
-        simp [switchedWeight,(mem_filter.mp hd).2,ha,hu]
-      rw [sum_congr rfl he,← sum_div,layer,sum_pairWeight]
-      simp only [terminalMoment,hu,hu.add ha,↓reduceIte]
-      rw [div_mul_div_comm,sq,add_right_comm u b a]
-    simp [terminalMoment,switchedWeight,hu]
+        simp [switchedWeight, (mem_filter.mp hd).2, ha, hu]
+      rw [sum_congr rfl he, ← sum_div, layer, sum_pairWeight]
+      simp only [terminalMoment, hu, hu.add ha, ↓reduceIte]
+      rw [div_mul_div_comm, sq, add_right_comm u b a]
+    simp [terminalMoment, switchedWeight, hu]
   rw [not_not.mp (mt terminalMoment_support ha)]
-  exact sum_eq_zero fun D hd ↦ by simp [switchedWeight,(mem_filter.mp hd).2,ha]
+  exact sum_eq_zero fun D hd ↦ by simp [switchedWeight, (mem_filter.mp hd).2, ha]
 
 private theorem ising_histories (ht : ∀ e, 0 ≤ t e) (b : 𝕊) :
     Histories src dst P (switchedWeight src dst t P b) (terminalMoment src dst t P b) := by
   classical
-  refine ⟨?_,terminalMoment_nonneg ht b,fun _ _ ↦ terminalMoment_support,
-    switchedWeight_total b,?_⟩
+  refine ⟨?_, terminalMoment_nonneg ht b, fun _ _ ↦ terminalMoment_support,
+    switchedWeight_total b, ?_⟩
   · intro D u
     unfold switchedWeight
     split_ifs
     · exact div_nonneg (pairWeight_nonneg ht _ _) (sq_nonneg _)
     exact le_rfl
   · intro D a ha haP u
-    simp only [switchedWeight,haP.translate,add_right_comm u a b,ha.invariant]
+    simp only [switchedWeight, haP.translate, add_right_comm u a b, ha.invariant]
 
 omit [DecidableEq E] in
 theorem terminal_weighted (ht : ∀ e, 0 ≤ t e) (P : Finset V) (b : 𝕊) (f : 𝕊 → X) :

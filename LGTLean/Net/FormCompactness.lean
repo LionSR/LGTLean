@@ -32,8 +32,6 @@ the states that are supported on the configurations with given values of conserv
 `y = (H + s) x` and a level `e`, the part of `R y = x` on the configurations with
 `ω_k + s - C > e` has a squared norm at most `Re ⟨x, (H + s) x⟩ / e ≤ ‖y‖² / e`. Hence `R` is a
 limit of operators of finite rank.
-
-This file mentions no gauge theory and belongs in QICLean.
 -/
 
 open Filter Topology LGT

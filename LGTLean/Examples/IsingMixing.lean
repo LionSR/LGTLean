@@ -32,8 +32,6 @@ the finite criterion (`LGT.Ising.pair_le_prod`).
 
 **Scope.** The bound is for pairs of spins. The source states strong spatial mixing in total
 variation for sets of spins, Corollary `C:mixing`; this is not formalized.
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open Finset Filter

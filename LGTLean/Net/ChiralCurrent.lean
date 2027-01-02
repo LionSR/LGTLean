@@ -19,8 +19,7 @@ of the copies of `su(2)` indexed by `ι` to the matrices (`ManyBody.ChiralCurren
 which sends the two generators of `ManyBody.su2.lieSpan_eq_top` to `i P` and `i h`.
 
 For the hopping matrix `h` of a bipartite lattice and the staggering sign `P` this is the
-one-particle form of the hopping and mass terms. The file mentions no gauge theory and is to be
-moved to QICLean.
+one-particle form of the hopping and mass terms.
 -/
 
 open Matrix Polynomial

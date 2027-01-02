@@ -12,8 +12,6 @@ import LGTLean.Net.ThreeRegions.Amplify
 Each physical witness must have empty triple intersection after
 propagation and small tails on the other tests. These estimates do
 not mention any input alphabet or dilation.
-
-These finite-register lemmas belong with site placement and channels in QICLean.
 -/
 
 open Finset Matrix QuantumCircuit ManyBody.Visibility ManyBody.Visibility.Dilation

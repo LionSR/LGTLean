@@ -28,8 +28,6 @@ patterns on every small set (`LGT.PatternGap.IsBalancedPair.isLocallyBalanced`),
 
 With the recursion for invariant families this gives the stability of the two ground states and of
 the gap above them (`LGT.PatternGap.exists_isGappedGroundSpaceOn_of_balancedPair`).
-
-The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open ManyBody LGT.FluxTail LGT.ProductVacuum LGT.LocalCutoff LGT.UniformTrotter Filter

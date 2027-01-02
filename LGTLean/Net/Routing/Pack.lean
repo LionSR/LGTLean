@@ -12,8 +12,6 @@ import Mathlib.Data.Fintype.EquivFin
 
 Arbitrary injective packing is sufficient. There is no assumption
 that the signals are independent or uniformly distributed.
-
-This finite-register construction belongs with the unitary circuit model in QICLean.
 -/
 
 open Finset

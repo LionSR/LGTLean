@@ -11,9 +11,6 @@ import LGTLean.Net.InversePositive.PositiveShooting
 
 The cut is tested only when the two forward ratios at the cut
 are small. All earlier ratios may be much larger.
-
-Move this matrix result to QICLean once the interface for products
-of nonsymmetric factors has settled.
 -/
 
 open Matrix Finset
@@ -44,7 +41,7 @@ theorem Section.difference {u v : Fin (n + 1) → ℝ} (h : Section A k σ a u v
     (he : ∀ i, (A *ᵥ x) i + σ * y i = 0) (hi : i < k) :
     (A *ᵥ (x - u)) i + σ * (y - v) i = 0 := by
   rw [mulVec_sub, Pi.sub_apply, Pi.sub_apply]
-  linarith only [he i,h.equation i hi]
+  linarith only [he i, h.equation i hi]
 
 namespace ShootingPair
 
@@ -59,8 +56,8 @@ theorem decay (h : ShootingPair A B w v p q T) (hs : 0 ≤ σ) (hr : σ ≤ T ^ 
   have hu := section_decay h.weight h.pos h.first h.second h.left.toFiveZ h.right.toFiveZ
     hs hr (h.left.pos j h₁).le hx hy (fun i e ↦ he i (e.trans_le hj))
     (fun i e ↦ he' i (e.trans_le hj)) hi
-    (fun l hl ↦ by rw [h.left.two l i j hl hi,neg_neg,mul_assoc,h.step l i hl]; ring)
-    (fun l hl ↦ by rw [h.right.two l i j hl hi,neg_neg,mul_assoc,h.step l i hl]; ring)
+    (fun l hl ↦ by rw [h.left.two l i j hl hi, neg_neg, mul_assoc, h.step l i hl]; ring)
+    (fun l hl ↦ by rw [h.right.two l i j hl hi, neg_neg, mul_assoc, h.step l i hl]; ring)
   have hp : 0 ≤ pairSize x y j := add_nonneg (abs_nonneg _) (abs_nonneg _)
   apply le_of_mul_le_mul_left _ (mul_pos (by norm_num : (0 : ℝ) < 2) h.pos)
   linarith only [mul_le_mul_of_nonneg_left hu ha, mul_le_mul_of_nonneg_right hc hp]

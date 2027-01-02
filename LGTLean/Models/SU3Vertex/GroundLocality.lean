@@ -37,13 +37,13 @@ theorem cropped_mem (w : ℕ) (δ : ℝ) :
     Q.cropped s n t w δ ∈ sector (Q.weight (n + 1) t s) := by
   unfold cropped
   refine sum_mem fun i _ ↦ ?_
-  rw [signedKet,alt,map_smul]
+  rw [signedKet, alt, map_smul]
   exact Submodule.smul_mem _ _ (Submodule.smul_mem _ _ (Q.exchange_mem _ _ _ (by omega)))
 
 /-- Compare after matching the reference coefficient. -/
 theorem cropped_error (w : ℕ) {δ : ℝ} (hd : 0 < δ) (hd' : δ ≤ 1) :
     ∃ a : ℂ, RelativeApproximation (Q.ground s (n + 1) t) (a • Q.cropped s n t w δ)
-      (tailBudget n w + (δ / 2)^2) := by
+      (tailBudget n w + (δ / 2) ^ 2) := by
   let D := Q.ratioData n t
   let z := Q.amplitude n t
   let y := D.compactVector w δ
@@ -59,11 +59,11 @@ theorem cropped_error (w : ℕ) {δ : ℝ} (hd : 0 < δ) (hd' : δ ≤ 1) :
     intro i _
     have hp : (z i : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr
       (Q.amplitude_pos n t (i := i) (by omega)).ne'
-    simp only [u,scaleRatio,groundTerm,smul_smul,a,Complex.ofReal_div,Complex.ofReal_mul]
-    rw [show Q.amplitude n t i = z i by rfl,div_mul_cancel₀ _ hp]
-  refine ⟨a,he.symm ▸ Q.ground_approximation s n t (D.selected w) u ?_ ?_⟩
+    simp only [u, scaleRatio, groundTerm, smul_smul, a, Complex.ofReal_div, Complex.ofReal_mul]
+    rw [show Q.amplitude n t i = z i by rfl, div_mul_cancel₀ _ hp]
+  refine ⟨a, he.symm ▸ Q.ground_approximation s n t (D.selected w) u ?_ ?_⟩
   · intro i hi
-    simp only [u,← Complex.ofReal_one,← Complex.ofReal_sub,Complex.norm_real,Real.norm_eq_abs]
+    simp only [u, ← Complex.ofReal_one, ← Complex.ofReal_sub, Complex.norm_real, Real.norm_eq_abs]
     exact h.selected_error w δ hc hd hd' hi
   · rw [← tailBudget_eq]
     exact h.selected_tail w hc
@@ -79,11 +79,11 @@ theorem local_ground {ε : ℝ} (he : 0 < ε) (he' : ε < 1) :
     let y := Q.cropped s n t w (Real.sqrt ε)
     ((Q.ratioData n t).selected w).card ≤ min (n + 2) (2 * w + 3) ∧
       y ∈ sector (Q.weight (n + 1) t s) ∧ y ≠ 0 ∧
-      1 - ε ≤ ‖⟪y,x⟫_ℂ‖ ^ 2 / (‖x‖ ^ 2 * ‖y‖ ^ 2) := by
-  obtain ⟨a,ha⟩ := Q.cropped_error s n t (radius n (ε / 2)) (Real.sqrt_pos.mpr he)
+      1 - ε ≤ ‖⟪y, x⟫_ℂ‖ ^ 2 / (‖x‖ ^ 2 * ‖y‖ ^ 2) := by
+  obtain ⟨a, ha⟩ := Q.cropped_error s n t (radius n (ε / 2)) (Real.sqrt_pos.mpr he)
     (Real.sqrt_le_one.mpr he'.le)
-  have hh : tailBudget n (radius n (ε / 2)) + (Real.sqrt ε / 2)^2 ≤ ε := by
-    linarith only [he,Real.sq_sqrt he.le,radius_spec n (half_pos he)]
+  have hh : tailBudget n (radius n (ε / 2)) + (Real.sqrt ε / 2) ^ 2 ≤ ε := by
+    linarith only [he, Real.sq_sqrt he.le, radius_spec n (half_pos he)]
   exact ⟨RatioData.selected_card _ _, Q.cropped_mem _ _ _ _ _,
     RelativeApproximation.ray (ha.mono hh) (Q.ground_ne_zero _ _ _) he'⟩
 

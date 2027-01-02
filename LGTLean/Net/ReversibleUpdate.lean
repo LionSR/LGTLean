@@ -12,9 +12,6 @@ import QICLean.ManyBody.Sites.PairSwapPermutation
 A triangular classical map can update any subset of its outputs in one reversible
 operation. This uses only inputs read by that subset. The circuit acts coherently on
 arbitrary inputs. No clean work register, measurement or postselection is used.
-
-This belongs with the unitary circuit model in QICLean once its block gate
-interface settles.
 -/
 
 open Finset Matrix QuantumCircuit QuantumCircuit.UnitaryCircuit

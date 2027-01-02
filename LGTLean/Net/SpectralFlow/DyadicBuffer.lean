@@ -11,8 +11,6 @@ import LGTLean.Net.SpectralFlow.DyadicWidth
 The filter index is fixed once for the entire array, at the scale of the system `L`.
 For prefactor `exp(K) p^k` a buffer of order `log(L) (K + log(L) + 2^n)` suffices
 at level `n`. The term growing like `2^n` has a coefficient independent of `K`.
-
-This belongs with the circuit preparation bounds in QICLean once their interface settles.
 -/
 
 open SpectralFilter

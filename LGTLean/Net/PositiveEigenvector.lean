@@ -19,8 +19,6 @@ nonnegative and connect all points.
   nonnegative elements and `Φ > 0`, then `S Φ ≤ ρ Φ` gives `tr S ^ m ≤ |X| ρ ^ m`; and for positive
   semidefinite `S`, `ρ Φ ≤ S Φ` gives `ρ ^ m ≤ |X| tr S ^ m`. So one positive function with
   `S Φ ≈ ρ Φ` gives the exponential rate of the traces.
-
-The file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open Finset Matrix

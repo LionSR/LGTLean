@@ -62,23 +62,23 @@ theorem hasSectorProgression_of_sensitive (hb : 0 < b) (hd : 0 < d)
   have hsize : 0 < 2 * L := hR.trans_le hL
   let ψ := twistedEigenstate (torusSign ![s.2, s.1]) a b i
   have ht := twistedEigenstate_signedTranslation μ hs hb hi
-  obtain ⟨p,hp,hpos⟩ := exists_ordered_mode hn hR hL hsep
+  obtain ⟨p, hp, hpos⟩ := exists_ordered_mode hn hR hL hsep
     (norm_twistedEigenstate _ _ _ _) ht hS h₁ h₂ hB ho
   let f := planeMode (spatialWindow n B) p
   let z := ZMod.stdAddChar p.1
   have hf (x) : f (signedTranslation L μ x) = z * f x :=
     mode_translate (transverse_translate (window_translate₁ n h₁) p.2) p.1 x
   have hz : z ^ L = -1 := by
-    obtain ⟨x,hx⟩ : ∃ x, f x ≠ 0 := by
+    obtain ⟨x, hx⟩ : ∃ x, f x ≠ 0 := by
       by_contra! h
       have hh : 0 < ‖trial ψ f‖ ^ 2 := lt_of_lt_of_le (by positivity) hpos
       rw [norm_trial_sq] at hh
       simp [h] at hh
     have hg (x) : f (flipAll x) = -f x := by
-      simp only [f,planeMode,mode,spatialWindow,hu,expect_neg_distrib,mul_neg]
+      simp only [f, planeMode, mode, spatialWindow, hu, expect_neg_distrib, mul_neg]
     have h := perm_iterate hf L x
-    rw [signedTranslation_period,hg] at h
-    exact mul_right_cancel₀ hx (by rw [← h,neg_one_mul])
+    rw [signedTranslation_period, hg] at h
+    exact mul_right_cancel₀ hx (by rw [← h, neg_one_mul])
   have hz' : (M : ℝ) * ‖z - 1‖ < 2 := by
     have h : 2 * (R : ℝ) * ‖z - 1‖ < 1 := (mem_shortArc p.1).mp (mem_product.mp hp).1
     have hl : (M : ℝ) * ‖z - 1‖ ≤ (R : ℝ) * ‖z - 1‖ := by gcongr
@@ -86,13 +86,13 @@ theorem hasSectorProgression_of_sensitive (hb : 0 < b) (hd : 0 < d)
   have hg (x) : f (spinTranslation L ![s.2, s.1] (μ + 1) x) = ZMod.stdAddChar p.2 * f x := by
     rw [← hsp]
     exact transverse_eigen (window_translate₂ n h₂) p.2 p.1 x
-  refine ⟨μ,z,ZMod.stdAddChar p.2,?_⟩
+  refine ⟨μ, z, ZMod.stdAddChar p.2, ?_⟩
   refine isSectorProgression_of_joint_mode hb (by positivity) (by positivity) μ hs hi
     (AddChar.norm_apply _ _) hz hz' hf (AddChar.norm_apply _ _) hg hpos
     (planeMode_window_response hn p ?_)
   have h := response_le_of_sensitive (ψ := ψ) (τ := flipSpin)
     (fun jk : ℐ × ℐ ↦ B jk.1 jk.2) hq (fun jk ↦ hchange jk.1 jk.2)
-    (fun p x ↦ by rw [← univ_product_univ,expect_product]; exact hsite p x)
+    (fun p x ↦ by rw [← univ_product_univ, expect_product]; exact hsite p x)
     (fun jk ↦ hcount jk.1 jk.2)
   simpa only [← univ_product_univ, expect_product] using h
 

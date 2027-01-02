@@ -31,9 +31,9 @@ block-diagonal elements. If one of the two transformations leaves an off-diagona
 `T' T⁻¹` is block-diagonal up to a multiple of the remainder
 (`ManyBody.BlockSplitting.norm_sub_diag_le_of_mem_graph`).
 
-The file states no gauge theory and belongs in QICLean. The statements are not in the sources;
-for two blocks, Bravyi, DiVincenzo and Loss, arXiv:1105.0675, `longSWpaper_v5.tex`, lines
-880–882, state that the generator of the direct rotation is the only small block-off-diagonal one.
+The statements are not in the sources; for two blocks, Bravyi, DiVincenzo and Loss, arXiv:1105.0675,
+`longSWpaper_v5.tex`, lines 880–882, state that the generator of the direct rotation is the only
+small block-off-diagonal one.
 
 ## Main results
 

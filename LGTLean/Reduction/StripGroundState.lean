@@ -17,8 +17,6 @@ of `A + Σ_v (t_v T_v + h.c.)` with amplitudes `t_v ≠ 0` and an operator `A` t
 `φ_x` is unique (`LGT.StripPaths.IsChainBasis.exists_unique_groundState`), by the theorem of Perron
 and Frobenius. At each end there may be one vertex without hops, with a fixed number of particles.
 The phases of the amplitudes are removed by phases of the vertices.
-
-The statements mention no gauge theory; the file moves to QICLean.
 -/
 
 open Finset ManyBody

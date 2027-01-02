@@ -21,8 +21,6 @@ The property holds for
 
 * the operators on the tensor factors (`LGT.FluxTail.isSiteNet_configNet`);
 * the even operators of fermions, with their strings (`LGT.FluxTail.isSiteNet_fermionNet`).
-
-The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open ManyBody Matrix LGT.ProductVacuum

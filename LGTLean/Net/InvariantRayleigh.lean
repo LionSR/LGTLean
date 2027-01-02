@@ -18,8 +18,6 @@ with permutations `act k` of `X`, `k ∈ K`. For a function `f` let `F(x)` be th
 So if the permutations are a group, for which `F` is invariant
 (`ManyBody.orbitMean_act`), the largest value of `⟨f, N f⟩ / ⟨f, f⟩` is reached on the invariant
 functions. For a Hamiltonian `E - N` no charge has a lower energy than the vacuum.
-
-This file mentions no gauge theory and belongs in QICLean.
 -/
 
 open Finset

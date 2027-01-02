@@ -11,9 +11,6 @@ import LGTLean.Net.InversePositive.Complex
 
 Only a matrix of order three needs to be inverted. No hypothesis on
 the separation of the sampling sites beyond distinctness is needed.
-
-Move this matrix result to QICLean once the interface for products
-of nonsymmetric factors has settled.
 -/
 
 open Matrix Finset
@@ -34,10 +31,10 @@ theorem reconstruction_eq (hv : ∀ i, 0 < v i) (hx : StrictMono (x / v))
     (hy : StrictMono (project v y / project v x)) (i j k : Fin (n + 1))
     (hij : i < j) (hjk : j < k) (a : Fin 3 → ℂ) :
     let u := combine v x y a
-    reconstruction v x y i j k ![u i,u j,u k] = a := by
+    reconstruction v x y i j k ![u i, u j, u k] = a := by
   intro u
   let M := (samples v x y i j k).map Complex.ofRealHom
-  have hu : ![u i,u j,u k] = M *ᵥ a := by
+  have hu : ![u i, u j, u k] = M *ᵥ a := by
     ext r
     fin_cases r <;> simp [M, u, samples, combine, mulVec, dotProduct, Fin.sum_univ_three,
       mul_comm]

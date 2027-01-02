@@ -32,20 +32,20 @@ theorem order_counts {P : (Fin 3 → ℝ) → Prop}
     (pull : ∀ x, 0 ≤ x → ∀ b, Inversion b x → P (interchange b x) → P x)
     {x : Fin 3 → ℝ} (hx : 0 ≤ x) : P x := by
   have last (u : Fin 3 → ℝ) (hu : 0 ≤ u) (h₀ : u 0 ≤ u 2) (h₁ : u 1 ≤ u 2) : P u := by
-    rcases le_total (u 0) (u 1) with h|h
-    · exact base _ hu ⟨h,h₁⟩
-    · exact pull _ hu false h (base _ (interchange_nonneg _ hu) ⟨h,h₀⟩)
+    rcases le_total (u 0) (u 1) with h | h
+    · exact base _ hu ⟨h, h₁⟩
+    · exact pull _ hu false h (base _ (interchange_nonneg _ hu) ⟨h, h₀⟩)
   have mid (u : Fin 3 → ℝ) (hu : 0 ≤ u) (h : u 0 ≤ u 1) : P u := by
-    rcases le_total (u 1) (u 2) with h'|h'
-    · exact base _ hu ⟨h,h'⟩
+    rcases le_total (u 1) (u 2) with h' | h'
+    · exact base _ hu ⟨h, h'⟩
     · exact pull _ hu true h' (last _ (interchange_nonneg _ hu) h h')
-  rcases le_total (x 0) (x 1) with h|h
+  rcases le_total (x 0) (x 1) with h | h
   · exact mid _ hx h
   · exact pull _ hx false h (mid _ (interchange_nonneg _ hx) h)
 
 theorem InOrder.exists_stages {x : Fin 3 → ℝ} (h : InOrder x) (hx : 0 ≤ x) :
     ∃ u, 0 ≤ u ∧ x = stages u := by
-  refine ⟨![x 0, x 1 - x 0, x 2 - x 1],?_,?_⟩
+  refine ⟨![x 0, x 1 - x 0, x 2 - x 1], ?_, ?_⟩
   · intro i
     fin_cases i
     · exact hx 0

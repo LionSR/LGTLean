@@ -10,9 +10,6 @@ import LGTLean.Net.Syndrome.Projection
 
 Recover the mean and every spectral cutoff of the actual linear
 operator. This avoids any assumption of a diagonal input.
-
-These finite-system lemmas belong with measurement in QICLean once
-the subspace and weight interfaces settle.
 -/
 
 open Finset Matrix

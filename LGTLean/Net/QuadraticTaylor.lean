@@ -9,9 +9,8 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Sinc
 /-!
 # Quadratic approximation with a uniform fourth-order remainder
 
-For an even analytic energy the odd Taylor terms cancel before any
-coordinates are chosen. One continuous bilinear form then controls all
-directions simultaneously. This file belongs in QICLean.
+For an even analytic energy the odd Taylor terms cancel before any coordinates are chosen. One
+continuous bilinear form then controls all directions simultaneously.
 -/
 
 open Filter Finset

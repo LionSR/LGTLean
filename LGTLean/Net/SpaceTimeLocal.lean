@@ -23,9 +23,6 @@ uniform in the time step.
 
 *Proof.* With a wired boundary the means are equal in the two tori. The wired and the free means are
 compared in `LGTLean/Net/WiredComparison.lean`.
-
-This file mentions no gauge theory. It moves to QICLean together with
-`LGTLean/Net/RandomCluster.lean`.
 -/
 
 open Finset LGT.Clusters LGT.DecisionTree LGT.RandomCluster LGT.HomogeneousClusters

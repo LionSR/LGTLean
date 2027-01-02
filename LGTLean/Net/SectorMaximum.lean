@@ -15,8 +15,7 @@ that the admissible vectors are closed under `f ↦ M f - t f` for each
 scalar `t`. Apply such factors to eliminate all but one eigenvalue,
 keeping the whole eigenspace at that value.
 
-The proof uses the real coefficient formulas of
-`LGTLean.Net.SimpleTopEigenvalue`. It belongs in QICLean with those formulas.
+The proof uses the real coefficient formulas of `LGTLean.Net.SimpleTopEigenvalue`.
 -/
 
 open Matrix Finset

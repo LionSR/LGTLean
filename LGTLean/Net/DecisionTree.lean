@@ -44,9 +44,6 @@ sequences of uniform random variables.
 **Scope restriction (positive weights):** the source, theorem `thm:OSSS`, lines 278–290, is for all
 monotonic measures; here every subset has a positive weight
 (see `docs/paper-gaps/dcrt17_osss_positive_weights.tex`).
-
-This file mentions no gauge theory. It moves to QICLean together with the random clusters of
-`LGTLean/Net/RandomCluster.lean`.
 -/
 
 open Finset

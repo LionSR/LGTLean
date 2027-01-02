@@ -26,7 +26,7 @@ contains all sites. In `e^{T} |o⟩` only the part of `T` that excites both side
 entanglement. So the entropy of the normalized vector is at most four times the sum of `|T(x)|` over
 the configurations `x` excited on both sides (`regionEntropy_dressed_le`).
 
-The dimensions of the sites do not enter. This file mentions no gauge theory; it belongs in QICLean.
+The dimensions of the sites do not enter.
 
 ## Main definitions
 

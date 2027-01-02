@@ -12,8 +12,6 @@ import QICLean.Algebra.Kronecker.MaximallyEntangled
 Split the system as `A × B`, lose `A`, then relabel `B` as `A × I`.
 The decoder keeps only `I`. Recovery adjoins a maximally entangled
 pair on two copies of `A` and undoes both relabellings.
-
-The tensor product arguments belong in QICLean with the cut interface.
 -/
 
 open Matrix Finset

@@ -17,9 +17,7 @@ opposite real exponential tilts have larger product for the first law,
 with equality at zero, then its variance is larger. The summability
 assumption here is verified for all tilts in the Gaussian application.
 
-The scalar interface is unsettled. In particular the fourth moment
-argument also uses joint tilts. Move the scalar calculus to QICLean
-once both arguments use a common interface for exponential moments.
+The scalar interface is unsettled. In particular the fourth moment argument also uses joint tilts.
 -/
 
 open Filter
@@ -73,7 +71,7 @@ theorem HasExponentialMoments.summable (h : HasExponentialMoments w X) (n : ℕ)
 
 /-- Any number of source derivatives can be taken term by term. -/
 theorem HasExponentialMoments.derivative (h : HasExponentialMoments w X) (n : ℕ) (t : ℝ) :
-    HasDerivAt (tiltedMoment w X n) (tiltedMoment w X (n+1) t) t := by
+    HasDerivAt (tiltedMoment w X n) (tiltedMoment w X (n + 1) t) t := by
   let s := (n : ℝ) + 2 + |t|
   refine hasDerivAt_tsum_of_isPreconnected (𝕜 := ℝ)
     (u := expBound w X s) (t := Metric.ball t 1) (y₀ := t)
@@ -86,7 +84,7 @@ theorem HasExponentialMoments.derivative (h : HasExponentialMoments w X) (n : �
       using 1
     ring
   · rw [Metric.mem_ball, Real.dist_eq] at hy
-    refine tiltedMoment_bound w X (n+1) k ?_
+    refine tiltedMoment_bound w X (n + 1) k ?_
     dsimp only [s]
     push_cast
     linarith [abs_sub_abs_le_abs_sub y t]

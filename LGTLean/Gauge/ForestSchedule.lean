@@ -67,7 +67,7 @@ theorem ForestOn.schedule [Finite V] (h : Λ.ForestOn D) (o : V) :
         · exact ⟨true, hv⟩
         exact ⟨false, hv⟩
       obtain ⟨s, h1, h2⟩ := hs
-      refine ⟨insert (Λ.tip e s) S, (e,s) :: w, ?_, by simp [Ne.symm h1, ho]⟩
+      refine ⟨insert (Λ.tip e s) S, (e, s) :: w, ?_, by simp [Ne.symm h1, ho]⟩
       simpa only [insert_erase he] using Peels.cons (notMem_erase e D) hd h2 ht
     rw [not_nonempty_iff_eq_empty.1 hn]
     exact ⟨∅, [], .nil, notMem_empty _⟩

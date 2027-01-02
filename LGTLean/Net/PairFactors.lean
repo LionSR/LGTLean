@@ -8,9 +8,8 @@ import LGTLean.Net.PairModes
 /-!
 # Multiplicity accounting for labelled spectral factors
 
-A label of dimension zero contributes no spectral point. At crossings,
-the dimensions of all labels with the same energy add. This file belongs
-in QICLean.
+A label of dimension zero contributes no spectral point. At crossings, the dimensions of all labels
+with the same energy add.
 -/
 
 open Finset Matrix Polynomial

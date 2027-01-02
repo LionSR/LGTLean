@@ -38,8 +38,6 @@ most `M^j`, the state differs from one with heights at most `k` in the light con
 error grows by four times this (`ManyBody.norm_inner_sub_inner_le_of_norm_sub_le`). This gives a
 cutoff that is a power of `1/ε`, with exponent `1/j`, and not a logarithm.
 
-These statements mention no gauge theory and belong in QICLean.
-
 *Sources.* Tong, Albert, McClean, Preskill and Su, arXiv:2110.06942, `main_quantum.tex`,
 `thm:truncate_ham` and `rem:ham_truncation_models`, for the truncation error of the whole state,
 with a cutoff polylogarithmic in the error; line 486 raises the question of bounds for local

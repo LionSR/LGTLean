@@ -35,8 +35,6 @@ where `τ` is a one-parameter group of automorphisms of `A`. Then
 
 The gap is passed to the limit through the correlation functions (`LGTLean.Net.GeneratorGap`). It
 is a statement about the whole domain of the generator; no core is needed.
-
-This file mentions no gauge theory and belongs in QICLean.
 -/
 
 open Filter MeasureTheory Set Topology

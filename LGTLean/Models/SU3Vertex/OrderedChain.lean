@@ -37,7 +37,7 @@ structure Arranged : Prop where
 
 private theorem first_zero (x : Fin 3 → ℕ) (hx : ∃ i, x i = 0)
     (ho : InOrder (counts x)) : x 0 = 0 := by
-  obtain ⟨i,hi⟩ := hx
+  obtain ⟨i, hi⟩ := hx
   have h₀ : x 0 ≤ x 1 := by exact_mod_cast (show (x 0 : ℝ) ≤ x 1 from ho.1)
   have h₁ : x 1 ≤ x 2 := by exact_mod_cast (show (x 1 : ℝ) ≤ x 2 from ho.2)
   have hl : x 0 ≤ x i := by
@@ -49,7 +49,7 @@ private theorem first_zero (x : Fin 3 → ℕ) (hx : ∃ i, x i = 0)
 
 private theorem order_add (x : Fin 3 → ℕ) (ho : InOrder (counts x)) (m : ℕ) :
     InOrder (counts (rise x m)) := by
-  simpa [InOrder,counts,rise] using ho
+  simpa [InOrder, counts, rise] using ho
 
 theorem ordered_left (hq : Q.Arranged) (i : Fin (n + 1)) :
     InOrder (Q.leftCounts n i) := order_add _ hq.first _
@@ -59,7 +59,7 @@ theorem ordered_right (hq : Q.Arranged) (i : Fin (n + 1)) :
 
 theorem rate_margin (hq : Q.Arranged) (i : Fin (n + 1)) :
     7 * Q.stepScale n t < 4 * Q.rateAt s n t i := by
-  rw [Q.scale_at n t i,rateAt]
+  rw [Q.scale_at n t i, rateAt]
   linarith only [edge_margin s (x := Q.leftCounts n i) (y := Q.rightCounts n i)
     (counts_nonneg _) (counts_nonneg _)
     (Nat.cast_nonneg t) (Q.ordered_left n hq i) (Q.ordered_right n hq i)]
@@ -79,18 +79,18 @@ theorem represent (hq : Q.Arranged) (i j : ℕ) :
   have h₂ : (Q.y 1 : ℝ) ≤ Q.y 2 := hq.second.2
   have h₃ : (Q.x 1 : ℝ) + Q.x 2 ≤ Q.y 1 + Q.y 2 := by
     have h₄ := hq.towards
-    simp only [Fin.sum_univ_three,hx,hy,zero_add] at h₄
+    simp only [Fin.sum_univ_three, hx, hy, zero_add] at h₄
     exact_mod_cast h₄
-  obtain ⟨c,z,hz,ha,hb,hc,hd,hu,hv,hw⟩ := chamber (Nat.cast_nonneg (Q.x 1))
+  obtain ⟨c, z, hz, ha, hb, hc, hd, hu, hv, hw⟩ := chamber (Nat.cast_nonneg (Q.x 1))
     (sub_nonneg.mpr h₁) (Nat.cast_nonneg (Q.y 1)) (sub_nonneg.mpr h₂)
     (by linarith only [h₃]) (Nat.cast_nonneg i) (Nat.cast_nonneg j) (Nat.cast_nonneg t)
-  refine ⟨c,z,⟨hz,hw,?_,?_⟩,hu,hv⟩
+  refine ⟨c, z, ⟨hz, hw, ?_, ?_⟩, hu, hv⟩
   · intro u
     funext k
-    fin_cases k <;> simp [wholeLeft,ha,hb,leftCounts,counts,rise,hx] <;> ring
+    fin_cases k <;> simp [wholeLeft, ha, hb, leftCounts, counts, rise, hx] <;> ring
   · intro u
     funext k
-    fin_cases k <;> simp [wholeRight,hc,hd,rightCounts,counts,rise,hy] <;> ring
+    fin_cases k <;> simp [wholeRight, hc, hd, rightCounts, counts, rise, hy] <;> ring
 
 variable {Q n t} {c : Chamber} {z : Fin 7 → ℝ}
 
@@ -112,16 +112,16 @@ theorem chamber_at (hq : Q.Arranged) (i : Fin (n + 1)) (hi : 1 ≤ i.val) (hj : 
     ∃ c : Chamber, ∃ z : Fin 7 → ℝ, Q.Represents n t c z ∧
       left c z = Q.leftCounts n i ∧ right c z = Q.rightCounts n i ∧
       z 4 + 1 = (i.val : ℝ) ∧ z 5 + 2 = ((n - i.val : ℕ) : ℝ) := by
-  obtain ⟨c,z,h,hu,hv⟩ := Q.represent n t hq (i.val - 1) (n - i.val - 2)
-  rw [Nat.cast_sub hi,Nat.cast_one] at hu
+  obtain ⟨c, z, h, hu, hv⟩ := Q.represent n t hq (i.val - 1) (n - i.val - 2)
+  rw [Nat.cast_sub hi, Nat.cast_one] at hu
   rw [Nat.cast_sub (show 2 ≤ n - i.val by omega), Nat.cast_ofNat] at hv
-  have hl : z 4 + 1 = (i.val : ℝ) := by rw [hu,sub_add_cancel]
-  have hr : z 5 + 2 = ((n - i.val : ℕ) : ℝ) := by rw [hv,sub_add_cancel]
-  refine ⟨c,z,h,?_,?_,hl,hr⟩
+  have hl : z 4 + 1 = (i.val : ℝ) := by rw [hu, sub_add_cancel]
+  have hr : z 5 + 2 = ((n - i.val : ℕ) : ℝ) := by rw [hv, sub_add_cancel]
+  refine ⟨c, z, h, ?_, ?_, hl, hr⟩
   · change wholeLeft c z (z 4 + 1) = _
-    rw [hl,h.asc]
+    rw [hl, h.asc]
   · change wholeRight c z (z 5 + 2) = _
-    rw [hr,h.desc i]
+    rw [hr, h.desc i]
 
 end LGT.SU3Vertex.LoopChart.LoopChain
 

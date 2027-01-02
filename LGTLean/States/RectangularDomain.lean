@@ -11,7 +11,7 @@ import QICLean.ManyBody.Sites.Lattice.RectangleColumns
 
 The graph of the `L × L` square in the plane is connected
 (`LGT.PlanarLinks.preconnected_rectangularDomain`), and so is its part in every rectangle
-(`LGT.PlanarLinks.iff_of_mem_rect`). The statements mention no gauge theory and belong in QICLean.
+(`LGT.PlanarLinks.iff_of_mem_rect`).
 -/
 
 open ManyBody

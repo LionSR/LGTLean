@@ -21,8 +21,7 @@ energy that is not inside the set satisfy the hypotheses of
 that is small enough, uniformly in the length of the ring, leaves two low states with a gap above
 them (`LGT.AlternatingRing.exists_isGappedGroundSpaceOn`).
 
-The example shows that the hypotheses of `LGT.PatternGap.IsBalancedPair` can be satisfied. The file
-mentions no gauge theory and belongs in QICLean.
+The example shows that the hypotheses of `LGT.PatternGap.IsBalancedPair` can be satisfied.
 -/
 
 open ManyBody LGT.FluxTail LGT.ProductVacuum LGT.PatternGap Filter

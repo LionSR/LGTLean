@@ -24,8 +24,6 @@ The states `Y* ψ` are dressed: they look like `ψ` for local observables up to 
 of the order `1 / λ` as well, so it says nothing at long times.
 
 The proof is that of arXiv:1509.05386, lines 785–848; the statement is not in that source.
-
-This file mentions no gauge theory and belongs in QICLean.
 -/
 
 open Finset NormedSpace LGT LGT.PeriodicAverage

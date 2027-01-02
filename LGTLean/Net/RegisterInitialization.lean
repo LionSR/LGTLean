@@ -11,9 +11,6 @@ import LGTLean.Net.RegisterStates
 The input block can hold an arbitrary (possibly entangled) vector. Pinning
 the other sites preserves its norm. Applying parallel local basis changes
 on the spectators gives the product factors in `attach`.
-
-This belongs with the unitary circuit model in QICLean once its block gate
-interface settles.
 -/
 
 open Finset Matrix QuantumCircuit QuantumCircuit.UnitaryCircuit

@@ -19,8 +19,6 @@ A curve `χ` of algebraic states solves the Schrödinger equation of `K` if
 the span of finitely many orthonormal states `f x`, its coefficients are those of the exponential of
 the matrix of `K` (`LGT.IsSchroedingerCurve.basisInner_eq`), and such a curve exists if the span is
 invariant (`LGT.exists_isSchroedingerCurve`).
-
-The statements mention no gauge theory; the file moves to QICLean.
 -/
 
 open Matrix ManyBody NormedSpace

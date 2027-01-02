@@ -25,8 +25,6 @@ preserves the functions that are not negative
 *Proof.* `w = (1 + r H)⁻¹ f` is the fixed point of the contraction
 `x ↦ (1 + r (u + M))⁻¹ (f + r (M - T) x)`, for `r M < 1`, so the domination passes to the
 resolvents, and to `e^{-t H} = lim (1 + (t/n) H)^{-n}`.
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open MeasureTheory Filter Topology LGT.FluxTail

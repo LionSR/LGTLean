@@ -11,8 +11,6 @@ import LGTLean.Net.Visibility.Dilation.Mixtures
 The input can be any separable state with arbitrary finite local
 alphabets. All gates may be noisy. Classical feedforward across
 sites and conditioning on a successful branch are outside this model.
-
-These finite-register lemmas belong with site placement and channels in QICLean.
 -/
 
 open Finset Matrix QuantumCircuit ManyBody.SpectralFlow

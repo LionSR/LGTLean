@@ -19,8 +19,6 @@ group `B`; an open plaquette asks for the flux zero and an open link for the val
 * `LGT.CubicCells.torus_openProb_mem_Icc`: **the probability that a link of a box is open in the
   torus lies between the two probabilities in the box, with free links and with fixed links in the
   surface.** The topology of the torus does not enter.
-
-This file mentions no quantum model; it belongs in QICLean.
 -/
 
 open Finset

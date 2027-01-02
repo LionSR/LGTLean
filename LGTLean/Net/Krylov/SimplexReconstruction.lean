@@ -9,10 +9,8 @@ import LGTLean.Net.Krylov.Simplex
 /-!
 # Reconstructing polynomials from small labels
 
-For a total degree budget the lattice simplex is exactly large enough. The
-formula is a sum of normalized cardinal polynomials, with no linear solve.
-This argument can move to QICLean together with the simplex nodes once the
-reconstruction interface has settled.
+For a total degree budget the lattice simplex is exactly large enough. The formula is a sum of
+normalized cardinal polynomials, with no linear solve.
 -/
 
 open MvPolynomial Finset

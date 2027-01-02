@@ -18,8 +18,6 @@ followed by `σ`. It is orthogonal (`LGT.QubitField.dualMatrix_transpose_mul`,
 `LGT.QubitField.dualMatrix_mul_transpose`), and
 
 * `LGT.QubitField.dualMatrix_mul_fieldMatrix` — `D H(a, h, b, J) = H(h, a, J, b) D`.
-
-The statements mention no gauge theory; the file moves to QICLean.
 -/
 
 open Finset Matrix

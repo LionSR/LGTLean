@@ -30,8 +30,6 @@ are then invariant, so a gap on the invariant vectors is sufficient to control t
 which holds for the invariant minimizers in the same form
 (`ManyBody.OnsiteSymmetry.invariantPatch_stationarity`).
 
-The statements mention no gauge theory and belong in QICLean.
-
 ## References
 
 * OpenAI, *Polynomial PEPS approximation of gapped square-grid ground states*, September 24, 2026,

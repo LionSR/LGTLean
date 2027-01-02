@@ -41,14 +41,14 @@ def compare :=
 
 def margin :=
   let four := (2 + 2 : R)
-  finish x y t * start x y t - (four*four)*(volume (x + 1) * finish y x t)
+  finish x y t * start x y t - (four * four) * (volume (x + 1) * finish y x t)
 
 def change (u U p P q L H k : R) :=
-  k * (H - L) * (p*p + 2*u*q) -
-    (2 + 2 : R) * (H + L) * ((P - p)*p + 2*(U - u)*q)
+  k * (H - L) * (p * p + 2 * u * q) -
+    (2 + 2 : R) * (H + L) * ((P - p) * p + 2 * (U - u) * q)
 
 def spread :=
-  let sq := fun a : R ↦ a*a
+  let sq := fun a : R ↦ a * a
   sq (volume x) * (sq (x 0 - x 1) + sq (x 1 - x 2) + sq (x 0 - x 2))
 
 def increase :=
@@ -63,7 +63,7 @@ def decrease :=
 end Tests
 
 private def grid : Grid 7 where
-  w := ![9786,33167,3795,38121,2699,34696,39216]
+  w := ![9786, 33167, 3795, 38121, 2699, 34696, 39216]
   top := 39216
   degree := 9
   height := 39
@@ -107,10 +107,10 @@ theorem data (hx : 0 ≤ x) (hy : 0 ≤ y) (ht : 0 ≤ t) :
   rw [eh₃] at h₃
   unfold margin at h₃
   norm_num only [sub_nonneg] at h₃
-  exact ⟨sub_pos.mp h₁,sub_nonneg.mp h₂,h₃⟩
+  exact ⟨sub_pos.mp h₁, sub_nonneg.mp h₂, h₃⟩
 
 theorem spread_nonneg (x : Fin 3 → ℝ) : 0 ≤ spread x := by
-  simp only [spread,← sq]
+  simp only [spread, ← sq]
   positivity
 
 theorem slopes (hx : 0 ≤ x) (hy : 0 ≤ y) (ht : 0 ≤ t) :
@@ -129,7 +129,7 @@ theorem slopes (hx : 0 ≤ x) (hy : 0 ≤ y) (ht : 0 ≤ t) :
   unfold increase change at h₁
   unfold decrease change at h₂
   unfold Slope
-  exact ⟨by linarith only [h₁,hp],by linarith only [h₂,hp]⟩
+  exact ⟨by linarith only [h₁, hp], by linarith only [h₂, hp]⟩
 
 end LGT.SU3Vertex.LoopChart.Ratios
 

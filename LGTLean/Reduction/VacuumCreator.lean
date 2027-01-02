@@ -23,8 +23,6 @@ these bounds.
 * `LGT.PatternGap.IsCreatorAt.hasColumn_mul`: if the columns of `V` are at most `v` times the excess
   plus a constant `w`, then `V O` has on `p` the size `v ∑_b t_b + w s`, where the sum is over the
   energies inside `X ∩ Y` only, and `s` is the plain size of `O`.
-
-The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open ManyBody LGT.FluxTail LGT.ProductVacuum Filter Topology

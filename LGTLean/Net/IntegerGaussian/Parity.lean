@@ -19,9 +19,7 @@ arXiv:1502.04796v3, equations (2) and (3). Coordinates are in a lattice
 basis, with `A` the Gram matrix. Our displacement `x` gives the coset
 shift `-x` in those coordinates.
 
-The interface between additive restrictions and the gauge constraints is
-still unsettled. Move this comparison to QICLean with `IntegerGaussian.Offset`
-once the displacement and subgroup sums share a common interface.
+The interface between additive restrictions and the gauge constraints is still unsettled.
 -/
 
 open Matrix

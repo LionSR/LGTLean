@@ -13,9 +13,6 @@ Nonsingularity is proved at every coupling by moving the cut to
 the last nonzero coordinate. The only remaining hypothesis for a
 positive solution is that a nonnegative solution has no zero before
 or at the cut.
-
-Move this matrix result to QICLean once the interface for products
-of nonsymmetric factors has settled.
 -/
 
 open Matrix Finset
@@ -34,16 +31,16 @@ theorem section_zero {T : ℝ} (hw : ∀ i, 0 < w i) (hT : 0 < T)
     (hs : 0 ≤ σ) (hr : σ ≤ T ^ 2) (ha : Section A k σ 0 x y)
     (hb : Section B k σ 0 y x) : x = 0 ∧ y = 0 := by
   suffices h : ∀ i, x i = 0 ∧ y i = 0 from
-    ⟨funext fun i ↦ (h i).1,funext fun i ↦ (h i).2⟩
+    ⟨funext fun i ↦ (h i).1, funext fun i ↦ (h i).2⟩
   by_contra! hn
   let s := univ.filter fun i ↦ ¬(x i = 0 ∧ y i = 0)
-  have hmem (i) : i ∈ s ↔ ¬(x i = 0 ∧ y i = 0) := by simp only [s,mem_filter,mem_univ,true_and]
+  have hmem (i) : i ∈ s ↔ ¬(x i = 0 ∧ y i = 0) := by simp only [s, mem_filter, mem_univ, true_and]
   have hp : s.Nonempty := by
-    obtain ⟨i,hi⟩ := hn
-    exact ⟨i,(hmem i).mpr (by tauto)⟩
-  obtain ⟨j,hj,hmax⟩ := s.exists_max_image id hp
+    obtain ⟨i, hi⟩ := hn
+    exact ⟨i, (hmem i).mpr (by tauto)⟩
+  obtain ⟨j, hj, hmax⟩ := s.exists_max_image id hp
   have hne := (hmem j).mp hj
-  have hle : j ≤ k := le_of_not_gt fun h ↦ hne ⟨ha.after j h,hb.after j h⟩
+  have hle : j ≤ k := le_of_not_gt fun h ↦ hne ⟨ha.after j h, hb.after j h⟩
   have ht (i) (hi : j < i) : x i = 0 ∧ y i = 0 := by
     by_contra h
     exact hi.not_ge (hmax i ((hmem i).mpr h))
@@ -53,7 +50,7 @@ theorem section_zero {T : ℝ} (hw : ∀ i, 0 < w i) (hT : 0 < T)
     (fun i hi ↦ by simp [hb.equation i (hi.trans_le hle)])
   have hp' : 0 < |x j| + |y j| := by
     by_cases h : x j = 0
-    · simpa [h] using abs_pos.mpr (show y j ≠ 0 from fun hz ↦ hne ⟨h,hz⟩)
+    · simpa [h] using abs_pos.mpr (show y j ≠ 0 from fun hz ↦ hne ⟨h, hz⟩)
     exact add_pos_of_pos_of_nonneg (abs_pos.mpr h) (abs_nonneg _)
   exact (mul_pos (by positivity : 0 < 2 * T) hp').not_ge (by simpa using hm)
 
@@ -66,23 +63,23 @@ def sectionMap (A B : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ)
     (k : Fin (n + 1)) (t : ℝ) : Paired n →ₗ[ℝ] Paired n where
   toFun v p :=
     let i := p.2
-    let j : Fin (n + 1) := ⟨i.val - 1,by omega⟩
+    let j : Fin (n + 1) := ⟨i.val - 1, by omega⟩
     if i = 0 ∨ k < i then v p
-    else ((if p.1 then B else A) *ᵥ fun l ↦ v (p.1,l)) j + t * v (!p.1,j)
+    else ((if p.1 then B else A) *ᵥ fun l ↦ v (p.1, l)) j + t * v (!p.1, j)
   map_add' x y := by
     ext p
     simp only [Pi.add_apply]
     split
     · rfl
-    rw [show (fun l ↦ x (p.1,l) + y (p.1,l)) =
-      (fun l ↦ x (p.1,l)) + fun l ↦ y (p.1,l) from rfl, mulVec_add, Pi.add_apply]
+    rw [show (fun l ↦ x (p.1, l) + y (p.1, l)) =
+      (fun l ↦ x (p.1, l)) + fun l ↦ y (p.1, l) from rfl, mulVec_add, Pi.add_apply]
     ring
   map_smul' a v := by
     ext p
     simp only [RingHom.id_apply, Pi.smul_apply]
     split
     · rfl
-    rw [show (fun l ↦ a • v (p.1,l)) = a • fun l ↦ v (p.1,l) from rfl,
+    rw [show (fun l ↦ a • v (p.1, l)) = a • fun l ↦ v (p.1, l) from rfl,
       mulVec_smul, Pi.smul_apply]
     simp only [smul_eq_mul]
     ring
@@ -93,23 +90,25 @@ def seed (n : ℕ) (a b : ℝ) : Paired n :=
 theorem sectionMap_component {v : Paired n} {a b : ℝ}
     (h : sectionMap A B k σ v = seed n a b)
     (s : Bool) :
-    Section (if s then B else A) k σ (if s then b else a) (fun i ↦ v (s,i)) (fun i ↦ v (!s,i)) where
-  initial := by simpa [sectionMap,seed] using congrFun h (s,0)
+    Section (if s then B else A) k σ (if s then b else a) (fun i ↦ v (s, i)) (fun i ↦
+      v (!s, i)) where
+  initial := by simpa [sectionMap, seed] using congrFun h (s, 0)
   after j hj := by
     have hz : j ≠ 0 := (lt_of_le_of_lt (Fin.zero_le _) hj).ne'
-    simpa [sectionMap,seed,hj,hz] using congrFun h (s,j)
+    simpa [sectionMap, seed, hj, hz] using congrFun h (s, j)
   equation i hi := by
-    let j : Fin (n + 1) := ⟨i.val + 1,by omega⟩
+    let j : Fin (n + 1) := ⟨i.val + 1, by omega⟩
     have hn : ¬ k < j := not_lt_of_ge (show i.val + 1 ≤ k.val from hi)
     have hz : j ≠ 0 := (show (0 : ℕ) < i.val + 1 by omega).ne' ∘ congrArg Fin.val
-    have he : (⟨j.val - 1,by omega⟩ : Fin (n + 1)) = i := by ext; simp [j]
-    simpa only [sectionMap,LinearMap.coe_mk,AddHom.coe_mk,seed,hz,hn,or_self,ite_false,he] using
-      congrFun h (s,j)
+    have he : (⟨j.val - 1, by omega⟩ : Fin (n + 1)) = i := by ext; simp [j]
+    simpa only [sectionMap, LinearMap.coe_mk, AddHom.coe_mk, seed, hz, hn, or_self, ite_false,
+      he] using
+      congrFun h (s, j)
 
 private theorem sectionMap_continuous (A B : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ)
     (k : Fin (n + 1)) (v : Paired n) (p : Bool × Fin (n + 1)) :
     Continuous fun t ↦ sectionMap A B k t v p := by
-  simp only [sectionMap,LinearMap.coe_mk,AddHom.coe_mk]
+  simp only [sectionMap, LinearMap.coe_mk, AddHom.coe_mk]
   by_cases h : p.2 = 0 ∨ k < p.2
   · simp only [ite_eq_left h]
     exact continuous_const
@@ -127,7 +126,7 @@ theorem sectionMap_zero {T : ℝ} (hw : ∀ i, 0 < w i) (hT : 0 < T)
     simp [seed]
   have hz := section_zero hw hT hA hB hs hr
     (sectionMap_component he false) (sectionMap_component he true)
-  ext ⟨s,i⟩
+  ext ⟨s, i⟩
   cases s
   · exact congrFun hz.1 i
   · exact congrFun hz.2 i
@@ -147,30 +146,30 @@ theorem shoot {T a b : ℝ} (hw : ∀ i, 0 < w i) (hT : 0 < T)
   have hk (t : ℝ) (ht : t ∈ Set.Icc 0 σ) :=
     sectionMap_zero (k := k) hw hT hA hB ht.1 (ht.2.trans hr)
   have h₀ (v : Paired n) (hv : sectionMap A B k 0 v = seed n a b) : ∀ i, P i → 0 < v i := by
-    rintro ⟨s,i⟩ hi
+    rintro ⟨s, i⟩ hi
     cases s
     · exact ha.strict (sectionMap_component hv false) h₁ i hi
     · exact hb.strict (sectionMap_component hv true) h₂ i hi
   have hc (t : ℝ) (ht : t ∈ Set.Icc 0 σ) (v : Paired n) (hv : sectionMap A B k t v = seed n a b)
       (hn : ∀ i, P i → 0 ≤ v i) : ∀ i, P i → 0 < v i := by
-    rcases ht.1.eq_or_lt with he|he
+    rcases ht.1.eq_or_lt with he | he
     · subst t
       exact h₀ _ hv
-    have hp (s : Bool) : 0 ≤ fun i ↦ v (s,i) := by
+    have hp (s : Bool) : 0 ≤ fun i ↦ v (s, i) := by
       intro i
-      rcases le_or_gt i k with hi|hi
-      · exact hn (s,i) hi
+      rcases le_or_gt i k with hi | hi
+      · exact hn (s, i) hi
       · exact ((sectionMap_component hv s).after i hi).ge
     have hu := step t he ht.2 _ _ (sectionMap_component hv false)
       (sectionMap_component hv true) (hp false) (hp true)
-    rintro ⟨s,i⟩ hi
+    rintro ⟨s, i⟩ hi
     cases s
     · exact (hu i hi).1
     · exact (hu i hi).2
-  obtain ⟨v,hv,hp⟩ := continue_positive hs (seed n a b) (sectionMap A B k)
+  obtain ⟨v, hv, hp⟩ := continue_positive hs (seed n a b) (sectionMap A B k)
     (sectionMap_continuous A B k) hk P h₀ hc
-  exact ⟨_,_,sectionMap_component hv false,sectionMap_component hv true,
-    fun i hi ↦ ⟨hp (false,i) hi,hp (true,i) hi⟩⟩
+  exact ⟨_, _, sectionMap_component hv false, sectionMap_component hv true,
+    fun i hi ↦ ⟨hp (false, i) hi, hp (true, i) hi⟩⟩
 
 end ManyBody.InversePositive
 

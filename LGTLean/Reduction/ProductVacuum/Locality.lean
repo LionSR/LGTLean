@@ -27,8 +27,7 @@ change of an expectation value by the terms outside `{lev ≤ j}` and the correl
 Schwarz lemma in every variable `z_j` gives a factor `ρ |z_j|` for every shell, and the claim is the
 case `z = 1`.
 
-No expansion over connected sets of terms is used. This file mentions no gauge theory; it belongs in
-QICLean.
+No expansion over connected sets of terms is used.
 
 ## Main definitions
 

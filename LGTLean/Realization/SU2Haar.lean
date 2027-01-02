@@ -35,9 +35,6 @@ average `∫ D^j(g) X D^{j'}(g⁻¹) dμ(g)` intertwines the two representations
 the Wigner matrices (`LGTLean/Realization/SU2Schur.lean`) it vanishes for `j ≠ j'` and is the
 scalar `tr X / (2j + 1)` for `j = j'`.
 
-The orthogonality relations mention no gauge theory and move to QICLean with
-`LGT.SU2Irreps` (`docs/paper-gaps/su2_monomial_coupling.tex`).
-
 ## Main definitions
 
 * `LGT.SU2Irreps.wignerHom` — `g ↦ D^j(g)` as a homomorphism on `SU(2)`.

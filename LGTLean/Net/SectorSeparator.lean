@@ -27,8 +27,6 @@ sector `k`, and `dim W = d_k`. Every eigenvalue `r` of `ρ_𝓕` with an eigenve
 
 For a lattice gauge theory `𝓕` is the space of the links between two regions: the gauge
 transformations of one region act on the other only through these links.
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open ManyBody

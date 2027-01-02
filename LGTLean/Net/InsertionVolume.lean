@@ -18,8 +18,6 @@ The random clusters of a finite abelian group with an insertion
   the box in both systems.
 * `LGT.CubicCells.cmean_free_eq`: **so the means with all elements outside of the box closed agree
   for two tori that contain the box.**
-
-This file mentions no quantum model; it belongs in QICLean.
 -/
 
 open Finset

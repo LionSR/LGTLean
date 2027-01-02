@@ -28,8 +28,6 @@ weight of `σ` is ferromagnetic,
 `(1 + t σ_S)(1 + J t σ_S τ_S) = 1 + J t² τ_S + t (1 + J τ_S) σ_S`, and the function is
 `σ_u σ_v (1 ± τ_z τ_u)(1 ∓ j τ_z τ_v)`. For the second one divide `⟨σ_{k_0} σ_{k_i}⟩_J`, with the
 product of the signs up to `i`, by `⟨σ_{k_0} σ_{k_i}⟩`. The quotient changes from `1` to `-1`.
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open Finset

@@ -19,8 +19,6 @@ two values are infima.
 The other lemmas are the inner product of product vectors
 (`ManyBody.basisInner_tensorProduct_tmul`, `ManyBody.basisInner_piTensorProduct_tprod`) and the
 bounds on the quadratic form of a diagonal operator.
-
-The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open scoped TensorProduct

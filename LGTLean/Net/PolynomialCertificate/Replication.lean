@@ -11,9 +11,6 @@ import LGTLean.Net.PolynomialCertificate.Folding
 The reconstruction uses repeated doubling. Its cost in bit
 operations is linear in the size of the output, without a loop
 over individual coefficients.
-
-Move the calculation to QICLean once the coefficient certificate
-interface has been tested on the vertex inequalities.
 -/
 
 open Finset
@@ -27,28 +24,28 @@ variable {q l i b k : ℕ} {F G : ℕ → ℕ}
 /-- Repeat a block of bits `2^k` times. -/
 def spread (p width : ℕ) : ℕ → ℕ
   | 0 => p
-  | d+1 =>
+  | d + 1 =>
     let a := spread p width d
-    a + (a <<< (width * 2^d))
+    a + (a <<< (width * 2 ^ d))
 
 theorem pack_append (a b q : ℕ) (F : ℕ → ℕ) :
-    pack q (a+b) F = pack q a F + pack q b (fun i ↦ F (a+i)) * q ^ a := by
+    pack q (a + b) F = pack q a F + pack q b (fun i ↦ F (a + i)) * q ^ a := by
   simp only [pack, sum_range_add, sum_mul, pow_add, mul_assoc]
   apply congrArg (_ + ·)
   exact sum_congr rfl fun i _ ↦ by rw [mul_comm (q ^ a)]
 
 theorem spread_pack (q l k : ℕ) (F : ℕ → ℕ) :
     spread (pack (2 ^ q) l F) (q * l) k =
-      pack (2 ^ q) (2^k * l) (fun i ↦ F (i % l)) := by
+      pack (2 ^ q) (2 ^ k * l) (fun i ↦ F (i % l)) := by
   induction k with
   | zero =>
-    rw [spread,pow_zero,one_mul]
+    rw [spread, pow_zero, one_mul]
     exact sum_congr rfl fun i hi ↦ by simp [Nat.mod_eq_of_lt (mem_range.mp hi)]
   | succ k ih =>
-    rw [spread,ih,pow_succ,mul_two,add_mul,pack_append]
+    rw [spread, ih, pow_succ, mul_two, add_mul, pack_append]
     dsimp only
     rw [Nat.shiftLeft_eq,
-      show q * l*2^k = q*(2^k * l) by ring, pow_mul]
+      show q * l * 2 ^ k = q * (2 ^ k * l) by ring, pow_mul]
     simp only [Nat.mul_add_mod_self_right]
 
 theorem pack_bit (hf : ∀ i < l, F i < 2 ^ q) (hi : i < l) (hb : b < q) :

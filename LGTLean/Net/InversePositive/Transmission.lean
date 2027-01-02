@@ -11,9 +11,6 @@ import LGTLean.Net.InversePositive.CoupledEnergy
 Apply the same energy estimate on every initial interval by
 extending test vectors by zero. Only the last equation in the
 interval can see the next coordinate.
-
-Move this matrix result to QICLean once the interface for products
-of nonsymmetric factors has settled.
 -/
 
 open Matrix Finset

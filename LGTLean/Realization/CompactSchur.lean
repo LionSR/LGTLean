@@ -24,9 +24,6 @@ The proof is Schur's: the average `∫ B(g) X A(g⁻¹) dμ(g)` intertwines `A` 
 (`LGT.CompactGroup.mul_twirl`), so it vanishes for inequivalent irreducible representations and is
 the scalar `tr X / dim` for `A = B`.
 
-This file mentions no gauge theory; it belongs in QICLean, next to the orthogonality relations of
-a finite group, and moves there with them.
-
 ## Main definitions
 
 * `LGT.CompactGroup.twirl` — the average `∫ B(g) X A(g⁻¹) dμ(g)`.

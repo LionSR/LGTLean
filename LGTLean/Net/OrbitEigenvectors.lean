@@ -8,10 +8,8 @@ import LGTLean.Net.OrbitHermitian
 /-!
 # Read multiplicities from one Hermitian eigendecomposition
 
-The column weight of an eigenvector is the sum of its squared moduli
-against the orbit weights. Add all column weights in a repeated
-eigenspace before interpreting the result as a multiplicity.
-This file belongs in QICLean.
+The column weight of an eigenvector is the sum of its squared moduli against the orbit weights. Add
+all column weights in a repeated eigenspace before interpreting the result as a multiplicity.
 -/
 
 open Matrix Polynomial Finset
@@ -52,7 +50,7 @@ theorem indicator_diagonal (hH : H.IsHermitian) (j : J) (z : ℂ) :
         ((‖hH.eigenvectorUnitary.val j i‖ ^ 2 : ℝ) : ℂ) := by
   have he (i) : (hH.eigenvalues i : ℂ) ∈ spectrum ℂ H := by
     rw [hH.spectrum_eq_image_range]
-    exact ⟨_,⟨i,rfl⟩,rfl⟩
+    exact ⟨_, ⟨i, rfl⟩, rfl⟩
   rw [diagonal_aeval_hermitian hH]
   simp only [fun i ↦ eval_spectralIndicator (he i) z, mul_ite, mul_one, mul_zero, sum_filter]
 

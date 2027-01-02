@@ -18,8 +18,6 @@ A subset `K` of a finite set has the weight `∏_i (A i` if `i ∈ K`, and `B i`
   the part `∏_j Σ_{i ∈ F j} η i` of the total weight, if `A i ≤ η i (A i + B i)`.
 * `LGT.ProductBlocks.sum_avoid_le`: `K` avoids a set `S` with at most the part `∏_{i ∈ S} θ i`, if
   `B i ≤ θ i (A i + B i)`.
-
-The file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open Finset

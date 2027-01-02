@@ -22,8 +22,6 @@ of the subspace of a variational circuit in arXiv:2606.05719v1, line 344; the se
 A subspace of a finite-dimensional space is closed, so it is invariant under `exp(-iα A)` for all
 real `α` if and only if it is invariant under `A`: one direction is the exponential series, the
 other the derivative at `α = 0`.
-
-The file mentions no gauge theory and is to be moved to QICLean.
 -/
 
 open NormedSpace

@@ -11,8 +11,6 @@ import LGTLean.Net.Routing.Costed
 Track support as well as work and depth. Locality is checked directly
 on the classical function. Once certified it passes to the adjoint
 without any further analysis of the inverse map.
-
-This belongs with the unitary circuit model and supported gates in QICLean.
 -/
 
 open Finset Matrix QuantumCircuit QuantumCircuit.UnitaryCircuit

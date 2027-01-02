@@ -33,8 +33,6 @@ Pfaffians of lattice fermions:
 
 For the last four the Pfaffian is identified with the scalar part of a product of vectors in the
 exterior algebra, deformed by the bilinear form (`CliffordAlgebra.changeForm`).
-
-The file mentions no gauge theory and is to be moved to QICLean.
 -/
 
 noncomputable section

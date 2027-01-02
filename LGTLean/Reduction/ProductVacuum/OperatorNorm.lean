@@ -24,8 +24,6 @@ point is what a bound of column sums does not give in general: a term with a bou
 such as the character of a plaquette of `SU(N)` in a basis of matrix coefficients, can have column
 sums that grow with the dimensions.
 
-This file mentions no gauge theory; it belongs in QICLean.
-
 ## Main definitions
 
 * `LGT.ProductVacuum.IsWeakPerturbationL2` — weak perturbations with a bound of the operator norms.

@@ -11,8 +11,6 @@ import LGTLean.Net.SpectralFlow.Transport
 
 Uniform control of each infinitesimal generator gives the same control for a limiting
 transport. The subdivision disappears from the bound before taking the limit.
-
-This belongs in QICLean when the interface between local nets and filtered evolutions settles.
 -/
 
 open Matrix SpectralFilter LGT.PeriodicAverage Filter Topology

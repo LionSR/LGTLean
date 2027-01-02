@@ -41,8 +41,6 @@ Solutions exist for every initial vector (`ManyBody.exists_isInteractionSolution
 the norm of `w = (1 - P) ψ - (i / a) Z ψ` satisfies `d‖w‖ / dt ≤ κ ‖ψ‖`. No adiabatic propagator
 is needed.
 
-This file mentions no gauge theory and belongs in QICLean.
-
 Source: Jansen, Ruskai and Seiler, arXiv:quant-ph/0603175v3, `theorem-gap1`, for `a = 1` and
 bounded `H`, `H'`, `H''`, with a band of `m` eigenvalues: there the terms of the bound carry the
 factors `m` and `7 m √m`, and `P(t)` is also compared with the evolved projection. The bound here

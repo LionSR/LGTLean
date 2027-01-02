@@ -10,8 +10,6 @@ import Mathlib.MeasureTheory.Constructions.Pi
 
 `LGT.twistOn τ J` applies `τ` to the variables in `J` and leaves the others; it preserves a product
 measure if `τ` preserves each factor.
-
-This file mentions no gauge theory and belongs in QICLean.
 -/
 
 open MeasureTheory

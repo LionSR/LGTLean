@@ -29,9 +29,6 @@ its average as long as the sites averaged over are not seen by the other factor:
 `ε_S(X Z) = ε_S(ε_U(X) Z)` for `X` supported on `R` and `Z` on `M` with `R ∩ M ⊆ U` and
 `R ∩ S ⊆ U` (`ManyBody.SiteExpectations.expectation_expectation_mul`).
 
-This file mentions no gauge theory; it belongs in QICLean, where `ε_S` for the matrices of a finite
-system is the region expectation.
-
 ## Main definitions
 
 * `ManyBody.SiteExpectations`, `ManyBody.SiteExpectations.supported`,

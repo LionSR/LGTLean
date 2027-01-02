@@ -15,9 +15,6 @@ functions `ψ` of the labels of the links it is `(H ψ)(x) = Σ_e a_e C(x_e) ψ(
 magnetic energy `B` as a bounded operator, on the domain of all `ψ` for which this function is
 square-summable (`LGT.YangMills.IsLinkBasis.mem_generator_graph_iff`). This is the form in which the
 levels and the glueballs are stated.
-
-The first part, for a diagonal operator and a bounded one, mentions no gauge theory and belongs in
-QICLean (`ManyBody.IsDiagonalAddTerms.mem_generator_graph_iff`).
 -/
 
 open Filter ManyBody MeasureTheory Topology

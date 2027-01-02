@@ -45,9 +45,6 @@ does not follow from the state being nonzero: `α(χ)` can vanish at the momentu
 then occupied. The product form with `α` and `β` holds without this hypothesis. See
 `docs/paper-gaps/zbwc15_bcs_vacuum_amplitude.tex`.
 
-Nothing in this file mentions gauge theory. It belongs in QICLean, next to the fermionic Gaussian
-states, and is here until its interface is settled.
-
 Source: Zohar, Burrello, Wahl and Cirac, arXiv:1507.08837, `U1PEPS.tex`, lines 905–987
 (`FTconv`, `BCSnormd`, `BCSnnormd`, `BCSfuncs0`) and 2325–2620, for the square lattice.
 

@@ -14,8 +14,6 @@ Take a single subsequence in a finite product, indexed by regions. The resulting
 unitaries propagate tails in both directions. The omission estimate works for any
 second restriction, with constants independent of the first region. In particular the
 same unitaries allow different spatial weights on successive cuts.
-
-This belongs with spectral flow in QICLean once the local net interface settles.
 -/
 
 open Filter Finset Matrix SpectralFilter Topology

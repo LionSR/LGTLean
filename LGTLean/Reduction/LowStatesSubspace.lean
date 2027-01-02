@@ -13,8 +13,6 @@ and the gap `Δ > δ` above `E₀` (`LGT.FluxTail.IsGappedGroundSpaceOn`).
 
 `LGT.FluxTail.IsGappedGroundSpaceOn.mem_of_le`: **if `H` has as many low states in the same window
 on a smaller subspace, for example a sector of a symmetry, then all low states lie in it.**
-
-The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open Filter ManyBody LGT.LocalCutoff

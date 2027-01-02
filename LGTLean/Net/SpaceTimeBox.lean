@@ -20,9 +20,6 @@ vertex.
   with a wired boundary at `2n` is the same for all large tori.**
 * `LGT.SpaceTime.joinedProb_le`: the probabilities that the ends of a bond are joined to each other,
   in two large tori without a wired boundary, differ by at most twice this number.
-
-This file mentions no gauge theory. It moves to QICLean together with
-`LGTLean/Net/RandomCluster.lean`.
 -/
 
 open Finset LGT.Clusters LGT.DecisionTree LGT.RandomCluster LGT.HomogeneousClusters

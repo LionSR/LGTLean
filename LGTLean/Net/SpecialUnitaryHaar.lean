@@ -23,8 +23,7 @@ transpositions of two basis vectors with a sign. For the second integral the mat
 `∫ ∏_k U_{f(k) g(k)} dU` vanishes unless `f` is a permutation and is antisymmetric in it. The trace
 in question is its trace against a transposition, that is, minus `∫ det U dU`.
 
-These statements mention no gauge theory and belong in QICLean. They are used in
-`LGTLean/Models/DualWeights/NegativeWeight.lean`.
+They are used in `LGTLean/Models/DualWeights/NegativeWeight.lean`.
 -/
 
 open Matrix MeasureTheory Finset

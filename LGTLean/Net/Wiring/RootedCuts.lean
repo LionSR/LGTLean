@@ -14,8 +14,6 @@ The selected edges already force agreement on all internal wires.
 Adding all the terminal comparisons then forces a constant binary
 coloring. Hence the number of components is at most one more than
 the largest number of simultaneous terminal disagreements.
-
-This graph argument belongs with the circuit estimates in QICLean.
 -/
 
 open Finset

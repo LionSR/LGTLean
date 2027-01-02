@@ -37,8 +37,6 @@ symmetry is an eigenvector with the same eigenvalue and the same component on `x
 `Ω`. If `E₁ < E₀ + κ`, then `Ω` is not orthogonal to `ψ`, so that a symmetry that fixes `Ω` fixes
 `ψ`.
 
-The statements are the library's own and mention no gauge theory; the file moves to QICLean.
-
 ## Main definitions
 
 * `LGT.IsGappedVacuum` — gapped vacua.

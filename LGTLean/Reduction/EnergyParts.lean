@@ -16,8 +16,6 @@ import LGTLean.Reduction.EnergyFamily
   is bounded by `v E_X` as a quadratic form (`LGT.PatternGap.abs_inner_le`).
 * The commutator with the energy, from the matrix elements
   (`LGT.hasEnergyCommutator_of_apply`).
-
-The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open ManyBody LGT.FluxTail LGT.ProductVacuum Filter Topology

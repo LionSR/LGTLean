@@ -39,8 +39,6 @@ The derivative of `e^{S(t)}`, where `S'(t)` need not commute with `S(t)`, is
 (`ManyBody.hasDerivAt_exp_of_hasDerivAt`), from Duhamel's identity
 `e^Y e^{-X} - 1 = ∫₀¹ e^{s Y} (Y - X) e^{-s X} ds`.
 
-This file mentions no gauge theory and belongs in QICLean.
-
 Source: Abanin, De Roeck, Ho and Huveneers, arXiv:1509.05386
 (`slowheating_nonperturbative_submitted.tex`), lines 630–653 for the setting, and lines 924–984 for
 the derivative of the exponential. The proofs there are formal at this level of regularity.

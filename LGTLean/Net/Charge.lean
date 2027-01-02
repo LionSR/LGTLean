@@ -19,8 +19,6 @@ products. This is the infinitesimal form of a phase, `u(θ) A u(θ)⁻¹ = e^{i 
 `u(θ) = e^{i θ N}`. For a link of `SU(2)` and `N = 2 L_z` the entries of the link variable carry
 charges `±1`.
 
-This file mentions no gauge theory and belongs in QICLean.
-
 ## Main definitions
 
 * `ManyBody.HasCharge` — `[N, A] = l A`.

@@ -11,8 +11,6 @@ import LGTLean.Net.Visibility.Reject
 If every site is examined at least `m` times, then each nonreference
 configuration fails at least `m` tests. The bound is linear in the
 total mass, regardless of the number of changed sites.
-
-These finite-register lemmas belong with site placement and channels in QICLean.
 -/
 
 open Finset Matrix ManyBody.SpectralFlow

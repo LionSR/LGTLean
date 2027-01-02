@@ -13,8 +13,6 @@ import Mathlib.Data.Fintype.EquivFin
 Steps of equal priority may run in any order. At each intermediate
 set, every step of strictly smaller priority than a completed step
 has already run.
-
-This finite-register construction belongs with the unitary circuit model in QICLean.
 -/
 
 open Finset

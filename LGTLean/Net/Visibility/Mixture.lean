@@ -11,8 +11,6 @@ import LGTLean.Net.Crossing.Mixture
 
 The input factors and individual summands need no normalization.
 Charge a pure input by its trace and sum over the mixture.
-
-These finite-register lemmas belong with site placement and channels in QICLean.
 -/
 
 open Finset Matrix ManyBody.SpectralFlow

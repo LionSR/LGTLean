@@ -65,10 +65,10 @@ theorem level_eigenspace (ha : 0 ≤ a) (h : IsNext (Q.product n t) a l v) :
     have he := Module.End.mem_eigenspace_iff.mp hp.2
     have hn : ((l / Q.totalScale n t : ℝ) : ℂ) ≠ 0 :=
       Complex.ofReal_ne_zero.mpr (div_pos (ha.trans_lt h.lt) hD).ne'
-    obtain ⟨x,rfl⟩ := Q.exists_lift_of_eigen s n t hp.1 hn he
+    obtain ⟨x, rfl⟩ := Q.exists_lift_of_eigen s n t hp.1 hn he
     rw [Q.scaled_eigen_iff, mul_div_cancel₀ l hD.ne'] at he
-    obtain ⟨z,rfl⟩ := simple_complex h.simple he
-    exact Submodule.mem_span_singleton.mpr ⟨z,(map_smul _ _ _).symm⟩
+    obtain ⟨z, rfl⟩ := simple_complex h.simple he
+    exact Submodule.mem_span_singleton.mpr ⟨z, (map_smul _ _ _).symm⟩
   · exact (Submodule.span_singleton_le_iff_mem _ _).mpr
       ⟨Q.lift_mem _ _ _ _, Module.End.mem_eigenspace_iff.mpr (level_lift s h)⟩
 
@@ -79,14 +79,14 @@ theorem simpleLevel (ha : 0 ≤ a) (h : IsNext (Q.product n t) a l v) :
   · rw [level_eigenspace s ha h, finrank_span_singleton (level_lift_ne_zero s h)]
   · intro r hr p hp hn he
     have hp' := (div_nonneg ha hD.le).trans_lt hr
-    obtain ⟨x,rfl⟩ := Q.exists_lift_of_eigen s n t hp (Complex.ofReal_ne_zero.mpr hp'.ne') he
+    obtain ⟨x, rfl⟩ := Q.exists_lift_of_eigen s n t hp (Complex.ofReal_ne_zero.mpr hp'.ne') he
     rw [Q.scaled_eigen_iff] at he
     apply (div_le_iff₀' hD).mpr
     exact least_complex (h.least _ ((div_lt_iff₀' hD).mp hr))
       (fun hz ↦ hn (by rw [hz, map_zero])) he
 
 theorem firstLevel (h : IsBottom (Q.product n t) l v) : IsNext (Q.product n t) 0 l v :=
-  ⟨h.pos,fun e ↦ (h.strict 0).ne' (congrFun e 0),h.eigen,h.least,h.simple⟩
+  ⟨h.pos, fun e ↦ (h.strict 0).ne' (congrFun e 0), h.eigen, h.least, h.simple⟩
 
 theorem simpleGap (h : IsBottom (Q.product n t) l v) :
     IsSimpleGap (Q.weight (n + 1) t s) (l / Q.totalScale n t) := by

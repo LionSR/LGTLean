@@ -23,8 +23,6 @@ If `Σ_a u_i(a) v_j(a) = 0` for all `i, j`, then `Φ` vanishes on the configurat
 `|I|` spins up and on those with fewer than `|I|` spins down
 (`ManyBody.card_le_of_detState_ne_zero`).
 
-Like `LGTLean/Net/SpinFlipSum.lean` this belongs in QICLean; it is used for the quantum link model.
-
 ## Main definitions
 
 * `ManyBody.detState`.

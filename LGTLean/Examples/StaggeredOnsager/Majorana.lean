@@ -16,8 +16,6 @@ For Majorana operators, `γ_x γ_y + γ_y γ_x = 2 δ_{xy}`, the bilinears
 `bilinear γ X = (1/4) ∑ X_{xy} γ_x γ_y` of antisymmetric matrices satisfy
 `[bilinear X, bilinear Y] = bilinear (X Y - Y X)`. A charge `(i/4) ∑ X_{xy} γ_x γ_y` is therefore
 represented faithfully, as far as commutators are concerned, by its antisymmetric matrix `X`.
-
-The statement mentions no gauge theory; it belongs in QICLean once its interface is settled.
 -/
 
 open Finset Matrix

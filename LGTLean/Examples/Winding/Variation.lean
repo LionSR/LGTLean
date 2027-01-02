@@ -40,7 +40,7 @@ theorem mask_eq_one {u : ZMod L} (h : u.val < n) (hn : n ≤ L) : mask n u = 1 :
   refine sum_eq_single_of_mem u.val (mem_range.mpr h) ?_ |>.trans ?_
   · intro k hk hne
     exact ite_eq_right (fun he ↦ hne (by
-      rw [he,ZMod.val_natCast_of_lt ((mem_range.mp hk).trans_le hn)]))
+      rw [he, ZMod.val_natCast_of_lt ((mem_range.mp hk).trans_le hn)]))
   simp
 
 private theorem mask_le_one (h : n ≤ L) (u : ZMod L) : mask n u ≤ 1 := by
@@ -197,7 +197,7 @@ theorem translatedMean_plane_variation (hn : 0 < n) {S : Equiv.Perm 𝒮}
     unfold q at h
     rw [sub_add_cancel] at h
     rw [h]
-    simpa only [q,Pi.sub_apply,Pi.single_eq_same,Pi.single_eq_of_ne (transverse_ne μ),sub_zero]
+    simpa only [q, Pi.sub_apply, Pi.single_eq_same, Pi.single_eq_of_ne (transverse_ne μ), sub_zero]
       using translate_flip_le μ hn j q (S^[k.val] x)
   have hc : (Fintype.card (𝕍) : ℝ) = (L : ℝ) ^ 2 := by simp [ZMod.card]
   calc
@@ -209,7 +209,7 @@ theorem translatedMean_plane_variation (hn : 0 < n) {S : Equiv.Perm 𝒮}
       simp only [← expect_mul, ← mul_expect, expect_mask]
       field_simp
     _ = _ := by
-      rw [sum_const,card_univ,nsmul_eq_mul,hc]
+      rw [sum_const, card_univ, nsmul_eq_mul, hc]
       field_simp
       norm_num
 

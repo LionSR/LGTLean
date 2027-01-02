@@ -37,8 +37,6 @@ H. Duminil-Copin, V. Tassion, arXiv:1502.03050v3. The argument is the one of the
 Bernoulli percolation (Lemma `lem:meanField`) with the independence replaced by stochastic
 domination. For the Ising model the source uses random currents and has a better inequality for `θ²`
 (Theorem `thm:Ising`, first item), which is not proved here.
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open Finset LGT.RandomCluster

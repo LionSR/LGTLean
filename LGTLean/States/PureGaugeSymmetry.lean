@@ -37,11 +37,6 @@ This file treats a normal tensor, the canonical form with one block (the weight 
 cancels from the statement). The theorem as stated in the source, for a tensor in canonical form
 II with several normal blocks, is in `LGTLean/States/PureGaugeSymmetryCF.lean`.
 
-The lemmas on the letters of a block-injective family (`exists_sum_mul_letter_eq_one` to
-`exists_gl_of_mul_eq_mul`) and on unitary mixing (`sum_conjTranspose_twist_mul_twist`) mention
-no gauge theory; they belong in QICLean's `Kraus` layer and move there with the next QICLean
-pin.
-
 ## Main results
 
 * `LGT.MPS.PairInvariant` — Definition `def:BBSymm` on the first two sites of a chain.

@@ -11,9 +11,6 @@ import LGTLean.Net.InversePositive.TailBalance
 If absolute column sums past a cut are small, the balance of
 a positive section forces a large discrepancy near that cut.
 A decay estimate for the discrepancy then rules out the eigenvector.
-
-Move this matrix result to QICLean once the interface for products
-of nonsymmetric factors has settled.
 -/
 
 open Matrix Finset
@@ -27,7 +24,7 @@ variable {n : ℕ} {A B : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ}
 variable {k : Fin (n + 1)} {a b : ℝ}
 variable {u v : Fin (n + 1) → ℝ} {C : ℝ}
 
-def earlier (k : Fin (n + 1)) (d : ℕ) : Fin (n + 1) := ⟨k.val - d,by omega⟩
+def earlier (k : Fin (n + 1)) (d : ℕ) : Fin (n + 1) := ⟨k.val - d, by omega⟩
 
 /-- Column bounds relevant for a discrepancy in the retained equations. -/
 structure TailBudget (A : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ)
@@ -50,9 +47,9 @@ theorem TailBudget.bound (h : TailBudget A k C) (ha : FiveZ A)
   refine sum_le_sum fun j _ ↦ ?_
   by_cases hj : k ≤ j
   · have hf : (if k < j then |x j| else 0) + b k j = |x j| := by
-      rcases hj.eq_or_lt with rfl|hj'
+      rcases hj.eq_or_lt with rfl | hj'
       · simp [b]
-      · simp [b,hj',hj'.ne]
+      · simp [b, hj', hj'.ne]
     rw [hf]
     exact (mul_le_mul_of_nonneg_right (h.past j hj) (abs_nonneg _)).trans
       (le_add_of_nonneg_right (mul_nonneg (by positivity) (add_nonneg (hb _ _) (hb _ _))))
@@ -62,17 +59,17 @@ theorem TailBudget.bound (h : TailBudget A k C) (ha : FiveZ A)
   by_cases hr : j.val + 1 = k.val ∨ j.val + 2 = k.val
   · refine (mul_le_mul_of_nonneg_right (h.edge j hr) (abs_nonneg _)).trans
       (mul_le_mul_of_nonneg_left ?_ (by positivity))
-    rcases hr with hr|hr
+    rcases hr with hr | hr
     · apply le_add_of_le_of_nonneg _ (hb _ _)
-      simp [b,show earlier k 1 = j by ext; simp [earlier]; omega]
+      simp [b, show earlier k 1 = j by ext; simp [earlier]; omega]
     · apply le_add_of_nonneg_of_le (hb _ _)
-      simp [b,show earlier k 2 = j by ext; simp [earlier]; omega]
+      simp [b, show earlier k 2 = j by ext; simp [earlier]; omega]
   have h₀ : beyond A k j = 0 := by
     refine sum_eq_zero fun i _ ↦ ?_
     split_ifs
-    · rw [ha.far i j (Or.inr (by omega)),abs_zero]
+    · rw [ha.far i j (Or.inr (by omega)), abs_zero]
     · rfl
-  rw [h₀,zero_mul]
+  rw [h₀, zero_mul]
   exact mul_nonneg (by positivity) (add_nonneg (hb _ _) (hb _ _))
 
 def pairSize (x y : Fin (n + 1) → ℝ) (i : Fin (n + 1)) := |x i| + |y i|
@@ -91,15 +88,15 @@ theorem impossible_tail (ha : ColumnZ A) (hb : ColumnZ B) (hs : 0 < σ)
     (he' : ∀ i, (B *ᵥ y) i + σ * x i = 0)
     (hc : TailBudget A k (9 * σ / 20)) (hc' : TailBudget B k (9 * σ / 20))
     (hd : Fades k (x - u) (y - v)) : False := by
-  obtain ⟨h₀,h₁,h₂⟩ := hd
+  obtain ⟨h₀, h₁, h₂⟩ := hd
   unfold pairSize at h₀ h₁ h₂
   have hx := (ha.balance hs hu hv hn hn' hpos he).trans_le
     (add_le_add le_rfl (hc.bound ha.toFiveZ (x - u)))
   have hy := (hb.balance hs hv hu hn' hn hpos.symm he').trans_le
     (add_le_add le_rfl (hc'.bound hb.toFiveZ (y - v)))
   have hm : 0 ≤ tail k (x - u) + tail k (y - v) := add_nonneg tail_nonneg tail_nonneg
-  linarith only [hx,hy,mul_nonneg hs.le hm,mul_le_mul_of_nonneg_left h₀ hs.le,
-    mul_le_mul_of_nonneg_left h₁ hs.le,mul_le_mul_of_nonneg_left h₂ hs.le]
+  linarith only [hx, hy, mul_nonneg hs.le hm, mul_le_mul_of_nonneg_left h₀ hs.le,
+    mul_le_mul_of_nonneg_left h₁ hs.le, mul_le_mul_of_nonneg_left h₂ hs.le]
 
 end ManyBody.InversePositive
 

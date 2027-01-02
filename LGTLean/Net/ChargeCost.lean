@@ -35,8 +35,6 @@ over the columns. The result is a trace of a polynomial in `S`; the trace of `S�
 traces of `S` for `s_c` and `-s_cᵀ` cancel, and `S ≥ -L` for `L = √(K q)` bounds the trace of `S³`.
 For `SU(2)` one takes `L = j/2`, and `S (S + j/2) = (j + 1)/2 (S + j/2)` on these states.
 
-The file mentions no gauge theory; it belongs in QICLean once `ManyBody.basisInner` is there.
-
 ## Main definitions
 
 * `ManyBody.matrixForm` — the form `Σ_{a,a'} ⟨Y_a, A_{aa'} Y_{a'}⟩` of a matrix of operators.

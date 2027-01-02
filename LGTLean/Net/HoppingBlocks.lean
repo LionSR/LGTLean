@@ -9,11 +9,9 @@ import Mathlib.LinearAlgebra.Matrix.Trace
 /-!
 # Real block coordinates for the bipartite algebra
 
-Keep the smaller member of each complementary pair. In case of a tie keep
-the configuration containing a chosen site. Thus the second block of the
-matrix can only mix pairs at half filling. The two signs of the square of
-signed complement give the split real and traceless complex cases.
-Move to QICLean with HoppingGraph.
+Keep the smaller member of each complementary pair. In case of a tie keep the configuration
+containing a chosen site. Thus the second block of the matrix can only mix pairs at half filling.
+The two signs of the square of signed complement give the split real and traceless complex cases.
 -/
 
 attribute [local instance 100] LieRing.ofAssociativeRing

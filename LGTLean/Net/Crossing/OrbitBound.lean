@@ -11,8 +11,6 @@ import LGTLean.Net.VectorForms
 No group structure on the index set is needed. If at most one of
 the permutations can take any point to an event, the event has
 probability at most the reciprocal of their number.
-
-This belongs with the finite bipartite estimates in QICLean.
 -/
 
 open Matrix Finset

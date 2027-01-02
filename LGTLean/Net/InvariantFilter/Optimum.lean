@@ -20,8 +20,6 @@ then `‖K_{m-1} ⋯ K_0 Ω‖ ≤ ∏ x_j / √(1 - E/Δ)^m` (`Entropy.pow_sqrt
 the maximum taken over the invariant filters. The result is an invariant vector, so the gap applies
 to it and bounds its overlap with `Ω` from below.
 
-The statements mention no gauge theory and belong in QICLean.
-
 ## References
 
 * OpenAI, *A two-dimensional area law from a global spectral gap*, September 24, 2026, Lemma 3.2, as

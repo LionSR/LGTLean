@@ -9,9 +9,8 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 /-!
 # Error bounds in a cosine coordinate
 
-The estimate still detects the sign of the dispersion close to a
-stationary point of cosine, where an absolute derivative error would
-be inconclusive. This file belongs in QICLean.
+The estimate still detects the sign of the dispersion close to a stationary point of cosine, where
+an absolute derivative error would be inconclusive.
 -/
 
 open Filter

@@ -50,11 +50,11 @@ def orientationShift (N : ℕ) : ℝ :=
 variable {N : ℕ}
 
 theorem neutralReturn_eq (hN : 2 ≤ N) :
-    neutralReturn N = -(N : ℝ) / (((N : ℝ)^2 - 1) * (N^2 + 1)) := by
+    neutralReturn N = -(N : ℝ) / (((N : ℝ) ^ 2 - 1) * (N ^ 2 + 1)) := by
   have hn : (2 : ℝ) ≤ N := by exact_mod_cast hN
   have h : (0 : ℝ) < N := by linarith
-  have h1 : (0 : ℝ) < (N : ℝ)^2 - 1 := by nlinarith
-  have h2 : (0 : ℝ) < (N : ℝ)^2 + 1 := by positivity
+  have h1 : (0 : ℝ) < (N : ℝ) ^ 2 - 1 := by nlinarith
+  have h2 : (0 : ℝ) < (N : ℝ) ^ 2 + 1 := by positivity
   simp only [neutralReturn, fundamentalCasimir, Fintype.card_fin]
   field_simp
   ring_nf at h2 ⊢
@@ -62,15 +62,15 @@ theorem neutralReturn_eq (hN : 2 ≤ N) :
   ring
 
 theorem singleSquareShift_eq (hN : 4 ≤ N) :
-    singleSquareShift N = -5 * N * ((N : ℝ)^2 + 3) /
-      (((N : ℝ)^2 - 9) * (N^2 - 1) * (N^2 + 1)) := by
+    singleSquareShift N = -5 * N * ((N : ℝ) ^ 2 + 3) /
+      (((N : ℝ) ^ 2 - 9) * (N ^ 2 - 1) * (N ^ 2 + 1)) := by
   have hn : (4 : ℝ) ≤ N := by exact_mod_cast hN
   have h : (0 : ℝ) < N := by linarith
-  have h1 : (0 : ℝ) < (N : ℝ)^2 - 1 := by nlinarith
-  have h2 : (0 : ℝ) < (N : ℝ)^2 + 1 := by positivity
-  have h3 : (0 : ℝ) < (N : ℝ)^2 - 9 := by nlinarith
-  have hm : (0 : ℝ) < (N : ℝ)^2 - 2 * N - 3 := by nlinarith
-  have hp : (0 : ℝ) < (N : ℝ)^2 + 2 * N - 3 := by nlinarith
+  have h1 : (0 : ℝ) < (N : ℝ) ^ 2 - 1 := by nlinarith
+  have h2 : (0 : ℝ) < (N : ℝ) ^ 2 + 1 := by positivity
+  have h3 : (0 : ℝ) < (N : ℝ) ^ 2 - 9 := by nlinarith
+  have hm : (0 : ℝ) < (N : ℝ) ^ 2 - 2 * N - 3 := by nlinarith
+  have hp : (0 : ℝ) < (N : ℝ) ^ 2 + 2 * N - 3 := by nlinarith
   rw [singleSquareShift, neutralReturn_eq (by omega)]
   simp only [parallelReturn, fundamentalCasimir, antisymmetricCasimir, Fintype.card_fin]
   field_simp
@@ -84,7 +84,7 @@ theorem orientationShift_four : orientationShift 4 = -(98 / 255) := by
 theorem orientationShift_pos (hN : 5 ≤ N) : 0 < orientationShift N := by
   have hn : (5 : ℝ) ≤ N := by exact_mod_cast hN
   have h : (0 : ℝ) < N := by linarith
-  have h1 : (0 : ℝ) < (N : ℝ)^2 - 1 := by nlinarith
+  have h1 : (0 : ℝ) < (N : ℝ) ^ 2 - 1 := by nlinarith
   rw [orientationShift, ite_eq_right (by omega), neutralReturn_eq (by omega), neg_div, neg_neg,
     sub_zero]
   positivity

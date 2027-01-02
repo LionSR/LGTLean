@@ -12,8 +12,6 @@ import LGTLean.Net.Visibility.Product
 No restriction on the local dimensions, dilation factor in the
 input amplitudes, or the number of logical labels. The bound is
 for the squared norm of the entire code projection.
-
-These finite-register lemmas belong with site placement and channels in QICLean.
 -/
 
 open Finset Matrix ManyBody.SpectralFlow

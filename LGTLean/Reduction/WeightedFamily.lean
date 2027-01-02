@@ -24,8 +24,6 @@ energy `H₀` with the weight `e^{ε |X|}` in the sum over the sets
 
 An example of a function `F` is `ε` times the least size of a connected set that contains a given
 site and all sites with energy.
-
-The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open ManyBody LGT.FluxTail LGT.ProductVacuum

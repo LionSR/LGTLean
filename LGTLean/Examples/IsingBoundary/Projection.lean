@@ -34,28 +34,28 @@ theorem uniform_overlap (hM : M.IsHermitian) (hpos : ∀ i j, i ≠ j → 0 ≤ 
     1 ≤ hM.realCoefficient (fun _ ↦ 1) i ^ 2 := by
   let v := hM.eigenfunction i
   have hn : ∑ x, v x ^ 2 = 1 := by
-    simpa only [v,sq,ite_true] using hM.sum_eigenfunction_mul i i
+    simpa only [v, sq, ite_true] using hM.sum_eigenfunction_mul i i
   have ha := hM.eq_of_le_energy hi (f := fun x ↦ |v x|) (by
-    simp only [sq_abs,v,← hM.energy_eigenfunction]
+    simp only [sq_abs, v, ← hM.energy_eigenfunction]
     exact Matrix.IsHermitian.energy_le_abs hpos _)
   let c := hM.realCoefficient (fun x ↦ |v x|) i
   have hx x : |v x| = c * v x := ha x
-  have hc : c^2 = 1 := by
+  have hc : c ^ 2 = 1 := by
     have hh := sum_congr (s₁ := univ) rfl fun x _ ↦ congrArg (· ^ 2) (hx x)
-    simpa only [sq_abs,mul_pow,← mul_sum,hn,mul_one] using hh.symm
+    simpa only [sq_abs, mul_pow, ← mul_sum, hn, mul_one] using hh.symm
   have h := sum_sq_le_sq_sum_of_nonneg (s := univ) fun x _ ↦ abs_nonneg (v x)
-  simp only [hn,hx,← mul_sum,mul_pow,hc,one_mul] at h
-  simpa only [Matrix.IsHermitian.realCoefficient,mul_one] using h
+  simp only [hn, hx, ← mul_sum, mul_pow, hc, one_mul] at h
+  simpa only [Matrix.IsHermitian.realCoefficient, mul_one] using h
 
 theorem exp_coefficient (hM : M.IsHermitian) (T : ℝ) (f : X → ℝ) (i : X) :
     hM.realCoefficient (NormedSpace.exp (T • M) *ᵥ f) i =
       Real.exp (T * hM.eigenvalues i) * hM.realCoefficient f i := by
   have he : (NormedSpace.exp (T • M))ᵀ = NormedSpace.exp (T • M) := by
     ext x y
-    rw [transpose_apply,hM.exp_smul_apply,hM.exp_smul_apply]
+    rw [transpose_apply, hM.exp_smul_apply, hM.exp_smul_apply]
     exact sum_congr rfl fun _ _ ↦ by rw [mul_comm (hM.eigenfunction _ _)]
   change hM.eigenfunction i ⬝ᵥ (_ *ᵥ f) = _
-  rw [dotProduct_mulVec,← mulVec_transpose,he,exp_action hM,smul_dotProduct]
+  rw [dotProduct_mulVec, ← mulVec_transpose, he, exp_action hM, smul_dotProduct]
   rfl
 
 theorem exp_norm_bound (hM : M.IsHermitian) (f : X → ℝ) {i : X} {d T : ℝ}
@@ -64,31 +64,32 @@ theorem exp_norm_bound (hM : M.IsHermitian) (f : X → ℝ) {i : X} {d T : ℝ}
       hM.eigenvalues j ≤ hM.eigenvalues i - d) :
     let v := NormedSpace.exp (T • M) *ᵥ f
     0 < hM.realCoefficient v i ^ 2 ∧
-      ∑ x, v x ^ 2 ≤ (1 + (∑ x, f x ^ 2) * Real.exp (-(2*T*d))) * hM.realCoefficient v i ^ 2 := by
+      ∑ x, v x ^ 2 ≤ (1 + (∑ x, f x ^ 2) * Real.exp (-(2 * T * d))) *
+        hM.realCoefficient v i ^ 2 := by
   intro v
   have hv (j) : hM.realCoefficient v j ^ 2 =
-      Real.exp (2*T*hM.eigenvalues j) * hM.realCoefficient f j ^ 2 := by
+      Real.exp (2 * T * hM.eigenvalues j) * hM.realCoefficient f j ^ 2 := by
     unfold v
-    rw [exp_coefficient,mul_pow,← Real.exp_natCast_mul]
+    rw [exp_coefficient, mul_pow, ← Real.exp_natCast_mul]
     push_cast
     rw [mul_assoc]
   have h₀ : 0 < hM.realCoefficient v i ^ 2 := by
     rw [hv]
     exact mul_pos (Real.exp_pos _) (zero_lt_one.trans_le hi)
-  refine ⟨h₀,?_⟩
-  let C := Real.exp (-(2*T*d)) * hM.realCoefficient v i ^ 2
+  refine ⟨h₀, ?_⟩
+  let C := Real.exp (-(2 * T * d)) * hM.realCoefficient v i ^ 2
   have hu (j : X) (hj : j ≠ i) : hM.realCoefficient v j ^ 2 ≤ hM.realCoefficient f j ^ 2 * C := by
     rw [hv]
-    rcases hg j hj with h|h
+    rcases hg j hj with h | h
     · simp [h]
     rw [mul_comm]
     refine mul_le_mul_of_nonneg_left ?_ (sq_nonneg _)
     unfold C
-    rw [hv,← mul_assoc,← Real.exp_add]
+    rw [hv, ← mul_assoc, ← Real.exp_add]
     refine le_trans (Real.exp_le_exp.mpr ?_) (le_mul_of_one_le_right (Real.exp_pos _).le hi)
     linarith only [mul_le_mul_of_nonneg_left h ht]
-  rw [hM.sum_sq v,hM.sum_sq f,← add_sum_erase _ _ (mem_univ i),add_mul,one_mul,
-    mul_assoc,sum_mul]
+  rw [hM.sum_sq v, hM.sum_sq f, ← add_sum_erase _ _ (mem_univ i), add_mul, one_mul,
+    mul_assoc, sum_mul]
   refine add_le_add le_rfl ?_
   exact (sum_le_sum fun j hj ↦ hu j (ne_of_mem_erase hj)).trans
     (sum_le_univ_sum_of_nonneg fun _ ↦ mul_nonneg (sq_nonneg _)

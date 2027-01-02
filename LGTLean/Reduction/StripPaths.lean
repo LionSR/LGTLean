@@ -24,8 +24,6 @@ from zero. A hop out of the set of the chains of diagrams has the element zero
 
 The formula is the one of Young's seminormal form and of the basis of Gelfand and Tsetlin; it is
 proved here from the relations that it has to satisfy, and no source was used.
-
-The statements mention no gauge theory; the file moves to QICLean.
 -/
 
 open Finset

@@ -13,8 +13,6 @@ import Mathlib.Algebra.Order.BigOperators.Group.Finset
 A uniformly random two-coloring splits exactly half of the pairs
 with distinct labels. Consequently the additive slack doubles but
 the coefficient of the number of wires is unchanged.
-
-This graph argument belongs with the circuit estimates in QICLean.
 -/
 
 open Finset

@@ -26,8 +26,6 @@ modes and commutes with the second quantization of every matrix, and that for an
 gauge system for any group (`LGTLean.Realization.FermionMatter`). For two colours
 `LGT.SU2Fermion` describes it in the basis of the sectors `ℂ ⊕ ℂ² ⊕ ℂ`.
 
-This file mentions no gauge theory and belongs in QICLean.
-
 Sources: Zohar and Cirac, arXiv:1805.05347, lines 68 and 78–79 (the fermions `ψ_{x,m}` of
 `N` colours, for `U(N)` and `SU(N)` in the fundamental representation) and `Gauss2`,
 lines 389–393 (their parity `e^{iπ n_x}`); Zohar and Burrello, arXiv:1409.3085v2, lines 143–175

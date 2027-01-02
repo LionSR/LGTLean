@@ -45,7 +45,7 @@ theorem alternating_three {V : Type*} [AddCommGroup V] [Module ℂ V]
 
 /-- A three-cycle of link derivatives. -/
 def cycle (i j k : Fin 3) (F : PairPoly) :=
-  pderiv (i,j) (pderiv (j,k) (pderiv (k,i) F))
+  pderiv (i, j) (pderiv (j, k) (pderiv (k, i) F))
 
 /-- The determinant of the matrix of pair derivatives. -/
 def omega (F : PairPoly) :=
@@ -53,13 +53,13 @@ def omega (F : PairPoly) :=
     contract 1 2 (normal 0 F) - contract 0 2 (normal 1 F) - contract 0 1 (normal 2 F)
 
 theorem coordinates_pderiv (i c : Fin 3) (p : Fock) :
-    coordinates (pderiv (true,i,c) p) = pderiv (c,i) (coordinates p) := by
+    coordinates (pderiv (true, i, c) p) = pderiv (c, i) (coordinates p) := by
   induction p using MvPolynomial.induction_on with
   | C a => simp [coordinates]
   | add p q hp hq => simp only [map_add, hp, hq]
   | mul_X p m ih =>
-    have he : coordinates (pderiv (true,i,c) (X m)) = pderiv (c,i) (coordinates (X m)) := by
-      obtain ⟨s,k,l⟩ := m
+    have he : coordinates (pderiv (true, i, c) (X m)) = pderiv (c, i) (coordinates (X m)) := by
+      obtain ⟨s, k, l⟩ := m
       cases s
       · by_cases hk : k = l <;> simp [coordinates, hk]
       · by_cases hk : k = i <;> by_cases hl : l = c <;>
@@ -70,14 +70,14 @@ theorem coordinates_passive (p : Fock) :
     coordinates (tripleDeriv true p) = omega (coordinates p) := by
   rw [tripleDeriv, map_sum]
   simp only [map_smul, coordinates_pderiv]
-  rw [alternating_three (fun a b c ↦ pderiv (a,0) (pderiv (b,1) (pderiv (c,2) (coordinates p))))]
+  rw [alternating_three (fun a b c ↦ pderiv (a, 0) (pderiv (b, 1) (pderiv (c, 2) (coordinates p))))]
   simp only [omega, cycle, normal, contract, pderiv_comm]
 
 /-- Exact action before multiplying the two annihilators. -/
 theorem passive (t : ℕ) (F : PairPoly) :
     tripleDeriv true (pairFun false t F) = pairFun false (t + 1) (omega F) := by
-  have h : pairFun false t F ∈ pairFunctions false t := ⟨F,rfl⟩
-  obtain ⟨G,hG⟩ := mem_pairFunctions.mp (tripleDeriv_mem_pairFunctions h)
+  have h : pairFun false t F ∈ pairFunctions false t := ⟨F, rfl⟩
+  obtain ⟨G, hG⟩ := mem_pairFunctions.mp (tripleDeriv_mem_pairFunctions h)
   change pairFun false (t + 1) G = _ at hG
   have he := congrArg coordinates hG
   rw [coordinates_pairFun, Bool.not_false, coordinates_passive, coordinates_pairFun] at he

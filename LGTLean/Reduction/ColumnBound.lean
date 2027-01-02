@@ -16,8 +16,6 @@ infinitely many labels.
 
 * `LGT.HasColumn.norm_inner_le`: the test of Schur for the blocks of the labels, a bound of the
   matrix elements `⟨φ, V ψ⟩` of a self-adjoint `V` by its columns.
-
-The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open LGT.FluxTail Filter Topology

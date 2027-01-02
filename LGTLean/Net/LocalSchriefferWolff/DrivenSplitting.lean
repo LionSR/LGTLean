@@ -43,8 +43,6 @@ independent of the finite region in which the evolution takes place. This is the
 Source: the recursion is that of arXiv:1509.05386, lines 924–984, which uses the primitive that
 vanishes at `0`. The statements for other primitives and the conservation of a local operator are
 not in the source.
-
-This file mentions no gauge theory and belongs in QICLean.
 -/
 
 open Finset NormedSpace MeasureTheory

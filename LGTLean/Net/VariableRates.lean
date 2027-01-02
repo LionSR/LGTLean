@@ -26,8 +26,6 @@ development to equal rates `z = fun _ ↦ a`.
 * `LGT.VariableRates.IsTop.tile`: disjoint blocks of variables.
 * `LGT.VariableRates.eventually_step`: short steps in time act on the positive eigenvector nearly as
   exponentials.
-
-The file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open Finset Function Filter Topology

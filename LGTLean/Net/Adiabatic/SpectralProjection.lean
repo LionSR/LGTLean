@@ -28,8 +28,6 @@ that are off-diagonal for `P(s)` (`ManyBody.IsGappedPath`). If `B` is differenti
 The proof uses no contour integral: `X = L_s(Y)` is the solution of a linear equation in the
 algebra, and the difference of the equations for two values of `s` is divided by `s - t`.
 
-This file mentions no gauge theory and belongs in QICLean.
-
 Source for bounded `H(s)`, `H'(s)`, `H''(s)`: Jansen, Ruskai and Seiler,
 arXiv:quant-ph/0603175v3, `lemma-gap1` to `lemma-gap4`. There the constants contain powers of the
 number `m` of the eigenvalues in the band, for example `‖P'‖ ≤ √m ‖H'‖ / g` for the gap `g`.

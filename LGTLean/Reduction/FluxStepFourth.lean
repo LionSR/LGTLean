@@ -22,8 +22,6 @@ operator `H₀` may be unbounded.
 
 This is one step. The creators that remain are of the second order; a second step gives the full
 effective operator to the fourth order (`LGTLean/Reduction/FluxTwoSteps.lean`).
-
-The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open ManyBody LGT.FluxTail LGT.ProductVacuum Filter Topology

@@ -8,10 +8,8 @@ import LGTLean.Net.HeatMomentum
 /-!
 # An integrable remainder for the heat multiplier
 
-An exponential envelope absorbs two powers of the radial variable.
-Keep both a relative quadratic error and a quartic error. The former
-can be set to zero when the exact kinetic coefficient is used.
-These elementary estimates belong in QICLean.
+An exponential envelope absorbs two powers of the radial variable. Keep both a relative quadratic
+error and a quartic error. The former can be set to zero when the exact kinetic coefficient is used.
 -/
 
 open Finset Real Filter

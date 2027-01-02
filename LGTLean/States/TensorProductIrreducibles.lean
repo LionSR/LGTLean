@@ -44,9 +44,6 @@ The representations of the source are unitary (lines 459–463), and
 group. The companion `ProjectiveRepresentation.exists_tensor_decomposition_of_continuous` takes `L`
 and `R` continuous for a compact group in place of unitary.
 
-This file mentions no gauge theory; it belongs in QICLean next to `ProjectiveRepresentation`, and
-moves there with `LGTLean.States.InvariantDecomposition`.
-
 ## Main definitions
 
 * `ProjectiveRepresentation.TensorDecomposition` — the decomposition of `W`.

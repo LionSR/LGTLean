@@ -19,8 +19,6 @@ plane waves `∑_x χ(x) g_{(x, q)}` are linearly independent, then `H - e` has 
 
 The use is that `g` and `y` can be controlled in the limit of infinite volume, while the orthonormal
 basis is not unique.
-
-This file mentions no gauge theory and belongs in QICLean.
 -/
 
 open Finset ManyBody Matrix

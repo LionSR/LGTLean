@@ -25,8 +25,6 @@ link, and `e^{i θ Q_e}` multiplies the link variable by a phase.
 *Proof.* `e^{-s κ (Q - c)²}` is the mean of `e^{i t y (Q - c)}`, `t² = 2 s κ`, over a normal
   variable
 `y`, and the numbers `e^{-i t y c}` have the modulus one.
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open ManyBody MeasureTheory Filter Topology ProbabilityTheory

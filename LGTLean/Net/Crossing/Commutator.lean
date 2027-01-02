@@ -15,8 +15,6 @@ then acts on an input which has already passed some of the tests.
 
 This gives a multiplicative estimate even though the individual
 commutators are measured in absolute operator norm.
-
-This belongs with the finite-dimensional subspace tools in QICLean.
 -/
 
 open Matrix Finset

@@ -11,9 +11,6 @@ import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 
 The ambient space can be infinite-dimensional. In particular no
 spectral theorem on the ambient space is used.
-
-Move this matrix result to QICLean once the interface for products
-of nonsymmetric factors has settled.
 -/
 
 open Matrix Finset

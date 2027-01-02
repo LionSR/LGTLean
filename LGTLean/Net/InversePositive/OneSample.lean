@@ -12,9 +12,6 @@ import Mathlib.LinearAlgebra.Eigenspace.Basic
 At a positive product eigenvalue, equality of the two boundary
 values in the system with negative coupling is a single linear
 condition. Its kernel vanishes on the eigenspace.
-
-Move this matrix result to QICLean once the interface for products
-of nonsymmetric factors has settled.
 -/
 
 open Matrix Finset
@@ -42,16 +39,16 @@ theorem one_sample (h : ShootingPair A B w v p q T)
       hy (by simpa [hy] using hb) he
   refine (h.no_equal hs hr hA hB (x := -(σ * y 0)⁻¹ • (B *ᵥ y))
     (y := (y 0)⁻¹ • y) ?_ ?_ ?_ ?_).elim
-  · rw [Pi.smul_apply,smul_eq_mul,show (B *ᵥ y) 0 = -(σ * y 0) by linarith only [hb],
-      neg_mul_neg,inv_mul_cancel₀ (mul_ne_zero hs.ne' hy)]
+  · rw [Pi.smul_apply, smul_eq_mul, show (B *ᵥ y) 0 = -(σ * y 0) by linarith only [hb],
+      neg_mul_neg, inv_mul_cancel₀ (mul_ne_zero hs.ne' hy)]
   · exact inv_mul_cancel₀ hy
   · intro i
-    rw [mulVec_smul,mulVec_mulVec,he,Pi.smul_apply,Pi.smul_apply,Pi.smul_apply]
+    rw [mulVec_smul, mulVec_mulVec, he, Pi.smul_apply, Pi.smul_apply, Pi.smul_apply]
     simp only [smul_eq_mul]
     field_simp
     ring
   · intro i
-    rw [mulVec_smul,Pi.smul_apply,Pi.smul_apply]
+    rw [mulVec_smul, Pi.smul_apply, Pi.smul_apply]
     simp only [smul_eq_mul]
     field_simp
     ring
@@ -68,15 +65,15 @@ theorem sample_injective (h : ShootingPair A B w v p q T)
     Function.Injective ((sample B σ).comp
       (Module.End.eigenspace ((A * B).map Complex.ofRealHom).mulVecLin
         ((σ ^ 2 : ℝ) : ℂ)).subtype) := by
-  rw [← LinearMap.ker_eq_bot,Submodule.eq_bot_iff]
+  rw [← LinearMap.ker_eq_bot, Submodule.eq_bot_iff]
   intro z hz
   have hb : (B.map Complex.ofRealHom *ᵥ z.val) 0 + (σ : ℂ) * z.val 0 = 0 :=
     LinearMap.mem_ker.mp hz
-  obtain ⟨h₁,h₂⟩ := split_eigen (Module.End.mem_eigenspace_iff.mp z.property)
+  obtain ⟨h₁, h₂⟩ := split_eigen (Module.End.mem_eigenspace_iff.mp z.property)
   have hu := h.one_sample hs hr hA hB h₁ (by
-    simpa [mulVec,dotProduct,Complex.re_sum] using congrArg Complex.re hb)
+    simpa [mulVec, dotProduct, Complex.re_sum] using congrArg Complex.re hb)
   have hv := h.one_sample hs hr hA hB h₂ (by
-    simpa [mulVec,dotProduct,Complex.im_sum] using congrArg Complex.im hb)
+    simpa [mulVec, dotProduct, Complex.im_sum] using congrArg Complex.im hb)
   exact Subtype.ext (funext fun i ↦ Complex.ext (congrFun hu i) (congrFun hv i))
 
 theorem rank_le_one (h : ShootingPair A B w v p q T)

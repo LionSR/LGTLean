@@ -14,8 +14,6 @@ representation `B` *transforms like the component `i₀` of `A`* if every relati
 `Σ_g c_g B(g) z = 0`. This condition is linear in `z`, and it needs neither the other components of
 the multiplet nor an integral over the group. If `B` is irreducible and not equivalent to `A`, only
 `z = 0` satisfies it (`LGT.CompactGroup.eq_zero_of_transforms_like`).
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open Matrix

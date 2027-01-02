@@ -17,8 +17,6 @@ of the signs of the spins. Let `F_S` be the flip of the spins in `S`, and `B_Q` 
 
 is the same for both (`LGT.Ising.signedLoopMean_gauge`), with the signs of the couplings of the
 respective model. Only the products of the signs along closed paths matter.
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open LGT.GroupElement (sgn)

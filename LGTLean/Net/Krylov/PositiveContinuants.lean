@@ -13,9 +13,6 @@ If the two inner entries dominate the outer entries in
 each adjacent pair of equations, both sets of continuants
 are positive. This gives a positive vector in the kernel
 without cofactors or a spectral theorem.
-
-Move this recurrence to QICLean once the interface for the
-rectangular calculation has settled.
 -/
 
 open Finset
@@ -48,8 +45,8 @@ theorem reversed : Dominates (reverse w N) N where
   gap i hi := by
     have e := h.gap (N - 1 - (i + 1)) (by omega)
     rw [show N - 1 - (i + 1) + 1 = N - 1 - i by omega] at e
-    simp only [reverse,Row.flip]
-    rwa [mul_comm,mul_comm (w _).b]
+    simp only [reverse, Row.flip]
+    rwa [mul_comm, mul_comm (w _).b]
 
 theorem forward (i : ℕ) (hi : i ≤ N) :
     0 < (left w i).p ∧ 0 ≤ (left w i).q ∧ 0 ≤ (left w i).r ∧
@@ -59,18 +56,18 @@ theorem forward (i : ℕ) (hi : i ≤ N) :
   cases i with
   | zero => simp [left]
   | succ i =>
-    obtain ⟨hp,hq,-,-⟩ := ih i (by omega) (by omega)
+    obtain ⟨hp, hq, -, -⟩ := ih i (by omega) (by omega)
     have hu : 0 < (left w (i + 1)).q := by
       rw [left]
       simp only [Row.step]
       apply sub_pos.mpr
       cases i with
       | zero =>
-        simp only [left,mul_zero,mul_one]
+        simp only [left, mul_zero, mul_one]
         exact h.c _ hi
       | succ j =>
-        obtain ⟨hprev,hprevq,-⟩ := ih j (by omega) (by omega)
-        simp only [left,Row.step]
+        obtain ⟨hprev, hprevq, -⟩ := ih j (by omega) (by omega)
+        simp only [left, Row.step]
         rw [← mul_assoc]
         refine (mul_lt_mul_of_pos_right (h.gap j hi) hprev).trans_le ?_
         rw [mul_assoc]
@@ -81,11 +78,11 @@ theorem forward (i : ℕ) (hi : i ≤ N) :
 
 theorem positive (i : ℕ) (hi : i ≤ N) : 0 < coefficient w N i := by
   rcases hi.eq_or_lt with rfl | ht
-  · rw [coefficient, cut,right_last]
+  · rw [coefficient, cut, right_last]
     simpa using (h.forward i le_rfl).1
   rw [before w N ht]
-  obtain ⟨-,-,hr,hq⟩ := h.forward (i + 1) ht
-  obtain ⟨hp,ht',-⟩ := h.reversed.forward (N - (i + 1)) (Nat.sub_le _ _)
+  obtain ⟨-, -, hr, hq⟩ := h.forward (i + 1) ht
+  obtain ⟨hp, ht', -⟩ := h.reversed.forward (N - (i + 1)) (Nat.sub_le _ _)
   exact add_pos_of_pos_of_nonneg (mul_pos (hq (Nat.succ_pos _)) hp) (mul_nonneg hr ht')
 
 end Dominates

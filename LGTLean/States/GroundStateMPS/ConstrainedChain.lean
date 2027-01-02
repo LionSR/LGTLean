@@ -45,8 +45,6 @@ A configuration of the box may be the image of several configurations of the cha
 are not used: in an open chain with a link variable to the right of every site, the last site has no
 link. The maps `reset` of the digits choose one of them.
 
-The statements mention no gauge theory; they move to TNLean.
-
 ## Main results
 
 * `LGT.GroundStateMPS.isOpenMPS_constraints` — the constraints are a matrix product state.

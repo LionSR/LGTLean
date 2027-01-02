@@ -20,11 +20,9 @@ the Fourier coefficients are mutually orthogonal. Their squared norms control
 the mean squared overlap with every test vector. A large Fourier coefficient
 must lie at small momentum if two successive translates differ little.
 
-The application to a winding string uses twice the period of the spatial
-torus. A translation around the torus once reverses all the spins. The modules
-here use the finite spin representation of the signed Ising dual. The
-abstract translation statements can move to QICLean when the interface
-with its finite-group Fourier transform is fixed.
+The application to a winding string uses twice the period of the spatial torus. A translation around
+the torus once reverses all the spins. The modules here use the finite spin representation of the
+signed Ising dual.
 -/
 
 open Finset AddChar
@@ -78,7 +76,7 @@ private theorem bessel {E ι : Type*} [NormedAddCommGroup E] [InnerProductSpace 
     · simp
   have hn : ‖w‖ ^ 2 = ∑ i, ‖⟪x, v i⟫_ℂ‖ ^ 2 * ‖v i‖ ^ 2 := by
     apply Complex.ofReal_injective
-    rw [Complex.ofReal_pow, ← show ⟪w, w⟫_ℂ = (‖w‖ : ℂ)^2 from inner_self_eq_norm_sq_to_K _,
+    rw [Complex.ofReal_pow, ← show ⟪w, w⟫_ℂ = (‖w‖ : ℂ) ^ 2 from inner_self_eq_norm_sq_to_K _,
       Complex.ofReal_sum]
     conv_lhs => lhs; change ∑ i, ⟪v i, x⟫_ℂ • v i
     rw [sum_inner]

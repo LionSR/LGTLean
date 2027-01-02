@@ -14,8 +14,6 @@ unitary matrices `Γ g`. If `Γ(g) ⊗ Γ(h)‾` acts on the system as `Δ(g, h)
 the vectors of the system that all `Δ(g, h)` fix is `P ⊗ P̄` with a projection `P` of one half
 (`LGT.exists_reflected_projection`). In reflection positivity this is the projection onto the
 gauge-invariant states.
-
-This file mentions no gauge theory and belongs in QICLean.
 -/
 
 open Matrix

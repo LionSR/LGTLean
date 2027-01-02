@@ -20,8 +20,6 @@ configuration that `C` maps to such functions.
   elements only between configurations whose energies determine each other.
 * `LGT.PatternGap.vacCut_mul_mul_vacCut`: an even operator on a region is a constant on a
   configuration that is determined in the region by its energies.
-
-The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open ManyBody LGT.FluxTail LGT.ProductVacuum

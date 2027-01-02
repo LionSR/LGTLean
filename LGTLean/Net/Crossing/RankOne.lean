@@ -8,8 +8,6 @@ import QICLean.ManyBody.Sites.CutMatrix
 
 /-!
 # Bipartite tensor products have cut rank at most one
-
-This belongs with the circuit model in QICLean.
 -/
 
 open Matrix Finset ManyBody

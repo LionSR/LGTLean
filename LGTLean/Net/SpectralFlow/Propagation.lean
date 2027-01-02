@@ -16,8 +16,6 @@ in a region `Z`, evolution multiplies `C` by at most `exp(2 J |t|)`. Only the we
 of interaction strengths at each site enters `J`. This lets us change Hamiltonians at every
 step without paying for the number of steps. The comparison uses only the commutators with
 the terms themselves and one extra test, with no supremum over any local algebra.
-
-This belongs in QICLean together with the local nets.
 -/
 
 open Finset NormedSpace ProductFormula LGT.PeriodicAverage

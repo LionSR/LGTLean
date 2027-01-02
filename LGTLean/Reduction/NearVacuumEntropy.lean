@@ -28,8 +28,7 @@ about the sites of `h`, and `‖D_r‖ ≤ d_r = A e^{-c r^α}`
 (`LGTLean/Reduction/LocalRelativeEvolution.lean`). The mean energy of a site in `D_r χ` is at most
 `b₁ d_r`. So `LGT.ProductVacuum.signedEntropy_sum_apply_le` applies.
 
-The balls must grow at most like a power of the radius. The file mentions no gauge theory and
-belongs in QICLean.
+The balls must grow at most like a power of the radius.
 -/
 
 open Filter ManyBody MeasureTheory SpectralFilter Topology

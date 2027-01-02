@@ -8,8 +8,6 @@ import QICLean.ManyBody.Sites.Product.ProductVector
 
 /-!
 # Cost of product input for a maximally mixed cut
-
-The finite tensor product arguments belong in QICLean.
 -/
 
 open Matrix Finset

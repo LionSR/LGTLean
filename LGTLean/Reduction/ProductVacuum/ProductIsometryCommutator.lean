@@ -14,8 +14,6 @@ Let `W_D = ∏_{t ∈ D} w_t` for isometries `w_t` of the sites (`ManyBody.produ
 on the `w_t` with `t ∈ B` (`ManyBody.norm_commutator_productIsometry`), since `W_D` is the product
 of `W_{D \ B}`, which is an isometry and commutes with `X`, and of `W_B`
 (`ManyBody.productIsometry_union`).
-
-This file mentions no gauge theory and belongs in QICLean.
 -/
 
 open LGT LGT.ProductVacuum

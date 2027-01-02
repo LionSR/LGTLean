@@ -36,7 +36,7 @@ theorem zero_mode :
 variable {Q s n t} {z : Fock}
 
 theorem lift_orthogonal (hz : z ∈ sector (Q.weight (n + 1) t s))
-    (he : seventhCasimir z = 0) (v : Fin (n + 1) → ℂ) : ⟪Q.lift s n t v,z⟫_ℂ = 0 := by
+    (he : seventhCasimir z = 0) (v : Fin (n + 1) → ℂ) : ⟪Q.lift s n t v, z⟫_ℂ = 0 := by
   have hh := sector_le_harmonic _ hz
   rw [lift_create, inner_tripleCreate true hh,
     inner_tripleCreate false (tripleAnnihilate_mem_harmonic true hh),
@@ -66,9 +66,9 @@ theorem supplement_bijective (hz : z ∈ sector (Q.weight (n + 1) t s))
     Function.Bijective (supplement hz) := by
   have hi : Function.Injective (supplement hz) := by
     rw [← LinearMap.ker_eq_bot, LinearMap.ker_eq_bot']
-    rintro ⟨c,v⟩ h
+    rintro ⟨c, v⟩ h
     have hu : c • z + Q.lift s n t v = 0 := congrArg Subtype.val h
-    have hp := congrArg (fun a ↦ ⟪a,z⟫_ℂ) hu
+    have hp := congrArg (fun a ↦ ⟪a, z⟫_ℂ) hu
     simp only [inner_add_left, inner_smul_left, lift_orthogonal hz he, add_zero,
       inner_zero_left] at hp
     have hc : c = 0 := by

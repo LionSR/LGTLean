@@ -28,8 +28,6 @@ The proof lowers the function `h` that describes the difference, at a face where
 `K` is the largest among those. If the move is not possible there, some edge `e` with `P e = f` is
 empty in both configurations, and the face `Q e` is another maximum of `h` with a larger value
 of `K`.
-
-The file mentions no gauge theory and is to be moved to QICLean.
 -/
 
 open Finset

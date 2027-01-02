@@ -47,8 +47,6 @@ Two points differ from the source.
 conjugation is bounded, as in `thm:comm_exp_conj`, but the source's formula for it as a sum of
 integrals is not stated. Documented in `docs/paper-gaps/cstwz19_commutator_expansion.tex`.
 
-These statements mention no gauge theory and belong in QICLean.
-
 Source: Childs, Su, Tran, Wiebe and Zhu, "A Theory of Trotter Error", arXiv:1912.08854,
 `theory.tex`: `thm:comm_exp_conj` (line 221), `thm:trotter_error_comm_scaling` (lines 269–282),
 `cor:trotter_number_comm_scaling` (line 283); `rep.tex` for the proof.

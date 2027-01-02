@@ -19,8 +19,6 @@ symmetry of the sites is one of the positions (`ManyBody.LocalSymmetry.group`).
 the energy of the other vectors. It is preserved when the sites are grouped
 (`ManyBody.IsInvariantGroundState.group`), and a unique ground state with a gap on all vectors is
 the case of the symmetry without members (`ManyBody.IsInvariantGroundState.of_isGapped`).
-
-The statements mention no gauge theory and belong in QICLean.
 -/
 
 open Matrix

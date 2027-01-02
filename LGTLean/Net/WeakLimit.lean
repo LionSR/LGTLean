@@ -16,8 +16,6 @@ index set there is `S` with `‖S‖ ≤ C` and `⟨S_n x, y⟩ → ⟨S x, y⟩
 compactness of the ball in the weak operator topology, in the form in which it is used to pass to
 the limit in a linear equation.
 
-The file states no gauge theory and belongs in QICLean.
-
 The statements are classical and are proved here, not taken from a source.
 -/
 

@@ -25,7 +25,7 @@ is that of `conj (det S)`. This gives
   `(-1)^n det S · det (1 - (S ⊗ 1)ᴴ H) ≥ 0`
 
 for the boosts of `LGT.TimeEvolutionFermion.exists_det_eq_ofReal`, which are defined by a second
-unitary matrix. These statements mention no gauge theory and belong in QICLean.
+unitary matrix.
 -/
 
 open Matrix ComplexConjugate

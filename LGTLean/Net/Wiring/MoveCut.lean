@@ -11,8 +11,6 @@ import QICLean.ManyBody.Sites.CutMatrix
 A wire moved to the opposite side of a cut costs at most its dimension
 in Schmidt rank. Factor the old coefficient matrix through a minimal
 index set and add the wire value to this index.
-
-The circuit estimates belong in QICLean with the cut-rank interface.
 -/
 
 open Matrix Finset ManyBody

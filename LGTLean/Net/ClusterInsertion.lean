@@ -23,8 +23,6 @@ the spins. `LGT.SpinClusters.mean_abs_insertion_le`: the factors `1/t_e` and `(1
 are large, but the mean absolute value of a product of `k` factors is at most `3^k`, for every
 conditional law given other elements. In a transfer matrix the first factor is an operator that is
 diagonal in the spins, and the second one the flip of a link between two time slices.
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open Finset LGT.Ising

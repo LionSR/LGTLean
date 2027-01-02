@@ -9,11 +9,9 @@ import Mathlib.Data.Matrix.Basis
 /-!
 # The ordered exterior-power action
 
-A coordinate rotation on the sites acts on increasing occupied monomials by
-one exchange with a sign for every intervening occupied site. This is the
-occupation-basis form of the adjacent-only result of arXiv:2605.00979v2
-(lie_qc.tex lines 274–284). We work on all weights at once.
-Move to QICLean with HoppingGraph.
+A coordinate rotation on the sites acts on increasing occupied monomials by one exchange with a sign
+for every intervening occupied site. This is the occupation-basis form of the adjacent-only result
+of arXiv:2605.00979v2 (lie_qc.tex lines 274–284). We work on all weights at once.
 -/
 
 attribute [local instance 100] LieRing.ofAssociativeRing

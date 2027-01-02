@@ -21,8 +21,6 @@ in its spectrum only if `z⁻¹ - i` is in the spectrum of `A`, that is for `z =
 `t ≥ Δ`. The number `-i` would be an isolated point of the spectrum of `N`, hence an eigenvalue, and
 its eigenvector a second vector in the kernel of `A`. So `‖N‖`, the spectral radius, is at most
 `(Δ² + 1)^{-1/2}`.
-
-This file mentions no gauge theory and belongs in QICLean.
 -/
 
 open scoped InnerProductSpace

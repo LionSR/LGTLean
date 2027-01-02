@@ -11,8 +11,6 @@ import LGTLean.Net.ThreeRegions.Reference
 Both tests use the same overlap with the basis column. Hence the sum
 of their best squared overlaps on their respective ranges is at most
 one. The estimate also records the cost of imperfect support.
-
-These finite-register lemmas belong with site placement and channels in QICLean.
 -/
 
 open Finset Matrix ManyBody.SpectralFlow ManyBody.Crossing

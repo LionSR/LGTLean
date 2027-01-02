@@ -39,15 +39,15 @@ theorem exists_stationary (S : Set (α → ℝ)) (hS : IsCompact (closure S))
     exact hS.prod hS
   have hz (z) (h : z ∈ closure (S ×ˢ S)) : z.1 ≠ 0 ∧ z.2 ≠ 0 := by
     rw [closure_prod_eq] at h
-    exact ⟨h₀ _ h.1,h₀ _ h.2⟩
+    exact ⟨h₀ _ h.1, h₀ _ h.2⟩
   have hd (i) (z) (h : z ∈ S ×ˢ S) (s : ℝ) (hs : 0 < s) (hs' : s < 1) :
       ∃ v ∈ S ×ˢ S, ∃ c d : ℝ, z.1 + s • G i z.1 = c • v.1 ∧ z.2 + s • G i z.2 = d • v.2 := by
-    obtain ⟨x,hx,c,hc⟩ := hg i z.1 h.1 s hs hs'
-    obtain ⟨y,hy,d,hd⟩ := hg i z.2 h.2 s hs hs'
-    exact ⟨(x,y),⟨hx,hy⟩,c,d,hc,hd⟩
-  obtain ⟨z,hz,r,_,hr,_⟩ := exists_joint_stationary (S ×ˢ S) hc
+    obtain ⟨x, hx, c, hc⟩ := hg i z.1 h.1 s hs hs'
+    obtain ⟨y, hy, d, hd⟩ := hg i z.2 h.2 s hs hs'
+    exact ⟨(x, y), ⟨hx, hy⟩, c, d, hc, hd⟩
+  obtain ⟨z, hz, r, _, hr, _⟩ := exists_joint_stationary (S ×ˢ S) hc
     (hne.prod hne) hz M hs G w hw he hd
   rw [closure_prod_eq] at hz
-  exact ⟨z.1,hz.1,r,hr⟩
+  exact ⟨z.1, hz.1, r, hr⟩
 
 end LGT.Ising.Boundary

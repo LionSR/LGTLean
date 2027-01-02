@@ -26,8 +26,6 @@ conserves. Its change under the evolution is the time integral of the current `J
   intertwines their evolutions.
 
 They are used for a theorem of Lieb–Schultz–Mattis type.
-
-The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open MeasureTheory Filter Topology

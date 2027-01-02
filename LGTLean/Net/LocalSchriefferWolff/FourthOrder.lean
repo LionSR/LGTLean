@@ -34,8 +34,6 @@ of one step can be cut at any order.
 (`ManyBody.CommutatorSolution.normLE_fourthPot_add_sub`): if the energies in `D₂` are of the fourth
 order, `F(D₁, V)` can replace `F(D, V)`.
 
-The file states no gauge theory and belongs in QICLean.
-
 Source of the iteration: arXiv:1509.05386, lines 950–1050. The bounds here are ours.
 
 ## Main definitions

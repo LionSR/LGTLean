@@ -29,12 +29,12 @@ theorem exp_action {Y : Type*} [Fintype Y] [DecidableEq Y]
     NormedSpace.exp (t • A) *ᵥ h.eigenfunction i =
       Real.exp (t * h.eigenvalues i) • h.eigenfunction i := by
   funext x
-  simp only [mulVec,dotProduct,h.exp_smul_apply,sum_mul,Pi.smul_apply,smul_eq_mul]
+  simp only [mulVec, dotProduct, h.exp_smul_apply, sum_mul, Pi.smul_apply, smul_eq_mul]
   rw [sum_comm]
   have he (j) : (∑ y, Real.exp (t * h.eigenvalues j) *
       (h.eigenfunction j x * h.eigenfunction j y) * h.eigenfunction i y) =
       Real.exp (t * h.eigenvalues j) * h.eigenfunction j x * if j = i then 1 else 0 := by
-    rw [← h.sum_eigenfunction_mul j i,mul_sum]
+    rw [← h.sum_eigenfunction_mul j i, mul_sum]
     exact sum_congr rfl fun _ _ ↦ by ring
   simp [he]
 
@@ -51,17 +51,17 @@ private theorem transfer_limit (T : ℕ) {i : 𝕌} {r : ℝ}
       (𝓝 (Real.exp ((T : ℝ) * (𝕄).eigenvalues i) * amplitude f z)) := by
   intro f
   have hc : Continuous (fun X : Matrix (𝕌) (𝕌) ℝ ↦ amplitude (X *ᵥ f) z) := by
-    simp only [amplitude_apply,mulVec,dotProduct]
+    simp only [amplitude_apply, mulVec, dotProduct]
     fun_prop
   have hl := ((tendsto_stepMatrix (l := L) a b).pow T)
   rw [exp_pow] at hl
   have he : NormedSpace.exp ((T : ℝ) • periodicMatrix L a b) *ᵥ f =
       Real.exp ((T : ℝ) * (𝕄).eigenvalues i) • f := by
     unfold f
-    rw [Matrix.mulVec_smul,exp_action (𝕄),smul_comm]
+    rw [Matrix.mulVec_smul, exp_action (𝕄), smul_comm]
   have hu := (hc.tendsto _).comp hl
-  rw [he,map_smul,Pi.smul_apply,smul_eq_mul] at hu
-  exact hu.congr fun m ↦ by simp only [Function.comp_apply,← pow_mul,Nat.mul_comm (m + 1) T]
+  rw [he, map_smul, Pi.smul_apply, smul_eq_mul] at hu
+  exact hu.congr fun m ↦ by simp only [Function.comp_apply, ← pow_mul, Nat.mul_comm (m + 1) T]
 
 theorem free_end_eventually_lt (ha : 0 < a) (hb : 0 < b)
     {i : 𝕌} (hi : ∀ j, (𝕄).eigenvalues j ≤ (𝕄).eigenvalues i)
@@ -80,13 +80,13 @@ theorem free_end_eventually_lt (ha : 0 < a) (hb : 0 < b)
   have h₁ := transfer_limit (a := a) (b := b) T (i := i) (r := r) (pairCharge 0 p)
   change Tendsto (fun m ↦ amplitude (stepMatrix L a b m ^ (T * (m + 1)) *ᵥ f) 0) atTop
     (𝓝 (Real.exp ((T : ℝ) * (𝕄).eigenvalues i) * amplitude f 0)) at h₀
-  rw [hh.zero,mul_one] at h₀
+  rw [hh.zero, mul_one] at h₀
   have hc := h₁.eventually_lt (h₀.const_mul c) (by
     change Real.exp _ * amplitude f _ < _
-    rw [hf,mul_comm c]
+    rw [hf, mul_comm c]
     exact mul_lt_mul_of_pos_left h (Real.exp_pos _))
-  filter_upwards [hc,h₀.eventually_const_lt (Real.exp_pos _)] with m hm hm'
+  filter_upwards [hc, h₀.eventually_const_lt (Real.exp_pos _)] with m hm hm'
   exact lt_of_mul_lt_mul_right
-    ((free_end_le ha.le hb m (N := T * (m+1)) hh.nonneg p).trans_lt hm) hm'.le
+    ((free_end_le ha.le hb m (N := T * (m + 1)) hh.nonneg p).trans_lt hm) hm'.le
 
 end LGT.Ising.Boundary

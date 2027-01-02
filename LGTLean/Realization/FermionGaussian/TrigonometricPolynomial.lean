@@ -20,9 +20,6 @@ trigonometric polynomials (`LGT.IsTrigPoly.det`, `LGT.IsTrigPoly.adjugate`).
 On a finite group every function is of this form with `B` the whole group. The content is the
 dependence on `B`, for example on a set of short translations that does not grow with a torus.
 
-Nothing in this file mentions gauge theory. It belongs in QICLean, next to the block-circulant
-matrices, and is here until its interface is settled.
-
 Source: Zohar, Burrello, Wahl and Cirac, arXiv:1507.08837 (`Papers/1507.08837/U1PEPS.tex`), lines
 701–706 and 743, where the finite range of a parent Hamiltonian is deduced from the degrees of
 trigonometric polynomials.

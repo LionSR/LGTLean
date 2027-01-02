@@ -21,8 +21,6 @@ which is defined by vectors of `L` only
 (`ManyBody.IsDiagonalAddTerms.exists_hilbertBasis_minMaxValueOn`). In particular the value at level
 zero is the least point of the spectrum, and a lower bound on the value at level one is a gap above
 a simple eigenvalue.
-
-This file mentions no gauge theory and belongs in QICLean.
 -/
 
 open scoped InnerProductSpace lp

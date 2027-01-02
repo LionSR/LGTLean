@@ -11,8 +11,6 @@ import LGTLean.Net.UniformMarginal.BellReference
 For a Hermitian matrix on the reference and physical system one
 can test the columns, without exhibiting a logical density matrix
 or choosing a convex decomposition.
-
-The tensor product arguments belong in QICLean with the cut interface.
 -/
 
 open Matrix Finset

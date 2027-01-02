@@ -13,8 +13,6 @@ An estimate proved on normalized branches for pure product inputs
 applies unchanged to any finite incoherent mixture and any subset of
 the classical outcomes. The trace of the selected output is its total
 success weight.
-
-This belongs with the finite-dimensional subspace tools in QICLean.
 -/
 
 open Matrix Finset

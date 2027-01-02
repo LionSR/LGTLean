@@ -12,8 +12,6 @@ If a bounded operator `V` maps the states with a given label to at most `M` labe
 the norms of its blocks over the final labels is at most `M ‖V‖` (`LGT.hasColumn_of_reach`). For the
 labels by the values of energies inside a set, it suffices to count the values of every energy
 (`LGT.PatternGap.hasColumn_energyLabel_of_reach`).
-
-The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open ManyBody LGT.FluxTail

@@ -12,9 +12,6 @@ In a five-diagonal equation the only omitted term at the cut
 is the one coming from the second neighbour. Repeating the
 transmission bound therefore controls the three terms needed
 for the tail test.
-
-Move this matrix result to QICLean once the interface for products
-of nonsymmetric factors has settled.
 -/
 
 open Matrix Finset
@@ -34,12 +31,12 @@ private theorem strip (ha : FiveZ A) {j i : Fin (n + 1)} (hi : i < k)
   rw [eq_sub_iff_add_eq]
   have he (l) : A i l * truncate k x l + (if l = j then A i j * x j else 0) = A i l * x l := by
     by_cases hl : l ≤ k
-    · rw [truncate_at hl,ite_eq_right (by omega : l ≠ j),add_zero]
-    rw [truncate_after (lt_of_not_ge hl),mul_zero,zero_add]
+    · rw [truncate_at hl, ite_eq_right (by omega : l ≠ j), add_zero]
+    rw [truncate_after (lt_of_not_ge hl), mul_zero, zero_add]
     split_ifs with h
     · rw [h]
-    · rw [ha.far i l (Or.inl (by omega)),zero_mul]
-  simpa only [mulVec,dotProduct,sum_add_distrib,sum_ite_eq',mem_univ,ite_true] using
+    · rw [ha.far i l (Or.inl (by omega)), zero_mul]
+  simpa only [mulVec, dotProduct, sum_add_distrib, sum_ite_eq', mem_univ, ite_true] using
     (sum_congr (s₁ := univ) rfl fun l _ ↦ he l)
 
 private theorem strip_force (ha : FiveZ A)
@@ -49,10 +46,10 @@ private theorem strip_force (ha : FiveZ A)
     (i : Fin (n + 1)) (hi : i < k) :
     ((A *ᵥ truncate k x) i + σ * truncate k y i) * w k =
       if i.val + 1 = k.val then a * x j * w i else 0 := by
-  rw [strip ha hi hj,truncate_at hi.le]
+  rw [strip ha hi hj, truncate_at hi.le]
   split_ifs with h
   · linear_combination w k * he i hi + x j * ha' i h
-  · rw [ha.far i j (Or.inl (by omega)),zero_mul,sub_zero,he i hi,zero_mul]
+  · rw [ha.far i j (Or.inl (by omega)), zero_mul, sub_zero, he i hi, zero_mul]
 
 theorem section_decay {T a : ℝ} (hw : ∀ i, 0 < w i) (hT : 0 < T)
     (hA : NegativeEnergy (shifted (scaled A w)) (T ^ 2))
@@ -70,7 +67,7 @@ theorem section_decay {T a : ℝ} (hw : ∀ i, 0 < w i) (hT : 0 < T)
     hw hT hA hB hs hr ha k ((truncate_at (Fin.zero_le _)).trans hx)
     ((truncate_at (Fin.zero_le _)).trans hy) (fun _ h ↦ truncate_after h)
     (fun _ h ↦ truncate_after h) (strip_force h₁ hj hc he) (strip_force h₂ hj hc' he')
-  rwa [truncate_at le_rfl,truncate_at le_rfl] at hm
+  rwa [truncate_at le_rfl, truncate_at le_rfl] at hm
 
 /-- Three applications of the transmission estimate suffice. -/
 theorem Fades.of_steps {j : Fin (n + 1)} (hj : k.val + 1 = j.val)

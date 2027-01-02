@@ -26,9 +26,6 @@ passes to the hopping terms built from them.
 Source: Zohar, Farace, Reznik and Cirac, arXiv:1607.08121, `DigSimLong_Final.tex`, appendix B
 (lines 1768–1797 for the ladder relations, lines 1812–1819 for the phase relations).
 
-These definitions mention no gauge theory and belong in QICLean. They are stated here while
-their interface is unsettled, and move to QICLean together with `ManyBody.LocalNet`.
-
 ## Main definitions
 
 * `LGT.IsLadder` — `N X - X N = c X`.

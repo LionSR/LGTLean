@@ -18,8 +18,7 @@ does not vanish. The lower band is allowed to vanish, including at the
 diagonal limit of the cubic proposed for the problem in
 arXiv:2407.19181v2, lines 687–691.
 
-This interface is being tested on the cubic multiplicity spaces. Move it to
-QICLean with the results about continuous paths of Jacobi matrices.
+This interface is being tested on the cubic multiplicity spaces.
 -/
 
 open Matrix Finset

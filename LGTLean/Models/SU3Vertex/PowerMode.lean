@@ -21,7 +21,7 @@ noncomputable section
 namespace LGT.SU3Vertex.LoopChart
 
 /-- Oriented edge, with `true` for the reverse orientation. -/
-def arrow (s : Bool) (i j : Fin 3) := if s then (j,i) else (i,j)
+def arrow (s : Bool) (i j : Fin 3) := if s then (j, i) else (i, j)
 
 /-- Euler operator on a single link. -/
 def number (m : Fin 3 × Fin 3) (F : PairPoly) := X m * pderiv m F
@@ -93,7 +93,7 @@ theorem loop_rot (s : Bool) (i j k : Fin 3) : loop s j k i = loop s i j k := by
 
 theorem Powers.after_cut (h : Powers s i j k x y F) (hij : i ≠ j) (hik : i ≠ k) (hjk : j ≠ k) :
     Powers s i j k (x - 1) y (cut s i j k F) := by
-  have ne (m n p q : Fin 3) (hn : (m,p) ≠ (n,q)) : arrow s m p ≠ arrow s n q := by
+  have ne (m n p q : Fin 3) (hn : (m, p) ≠ (n, q)) : arrow s m p ≠ arrow s n q := by
     cases s <;> simpa [arrow, and_comm] using hn
   have hab := ne j k k i (by simp [hjk])
   have hac := ne j i k j (by simp [hij.symm])

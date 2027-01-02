@@ -35,8 +35,6 @@ operators:
 
 For bounded `H` the evolution is `LGT.PeriodicAverage.flow`.
 
-The statements mention no gauge theory; the file moves to QICLean with `LGT.FluxTail`.
-
 ## Main definitions
 
 * `LGT.phaseConj` — the evolution `e^{i t d} A e^{-i t d}` under the diagonal term alone.

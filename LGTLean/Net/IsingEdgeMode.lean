@@ -22,8 +22,6 @@ Compare Fendley, arXiv:1209.0472, (8)–(10), for the edge mode. Here the chain 
 finite and we allow extra spins subject only to the same transverse field.
 **Local fix.** The left commutator printed after (10) needs a factor `-2i` in
 the notation of the paper. See `docs/paper-gaps/f12_ising_commutator.tex`.
-
-This calculation belongs with `LGT.FieldResponse` when that file moves to QICLean.
 -/
 
 open Matrix Finset LGT.FieldResponse

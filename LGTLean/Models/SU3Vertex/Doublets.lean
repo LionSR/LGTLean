@@ -32,7 +32,7 @@ for the two explicit coordinates. -/
 theorem finrank_sector_inf_eigenspace_le_two (w : Bool × Fin 3 → ℕ) (μ : ℂ) :
     Module.finrank ℂ ↥(sector w ⊓ Module.End.eigenspace seventhCasimir μ) ≤ 2 := by
   by_cases hd : 2 ≤ Module.finrank ℂ (sector w)
-  · obtain ⟨Q,s,n,t,rfl⟩ := exists_long_chain hd
+  · obtain ⟨Q, s, n, t, rfl⟩ := exists_long_chain hd
     exact Q.rank_le_two s n t (perronFor _) μ
   · exact (Submodule.finrank_mono inf_le_left).trans (by omega)
 

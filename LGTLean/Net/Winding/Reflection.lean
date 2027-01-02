@@ -57,7 +57,7 @@ variable {R : Equiv.Perm V} {H : V → Prop}
 omit [Fintype V] [DecidableEq V] [Fintype S] in
 private def joinHalves [DecidablePred H] :
     (({v // H v} → S) × ({v // H v} → S)) ≃ (V → S) where
-  toFun z v := if h : H v then z.1 ⟨v,h⟩ else z.2 ⟨R v,(hH v).mpr h⟩
+  toFun z v := if h : H v then z.1 ⟨v, h⟩ else z.2 ⟨R v, (hH v).mpr h⟩
   invFun x := (fun v ↦ x v.val, fun v ↦ x (R v.val))
   left_inv := by
     rintro ⟨x, y⟩
@@ -82,17 +82,17 @@ theorem exists_reflectedStates (ψ : (V → S) → ℝ) :
   classical
   let X := {v // H v} → S
   let J : X × X ≃ (V → S) := joinHalves hR hH
-  let M (x y : X) := ψ (J (x,y))
-  obtain ⟨A,B,h⟩ := exists_reflectedPair M
+  let M (x y : X) := ψ (J (x, y))
+  obtain ⟨A, B, h⟩ := exists_reflectedPair M
   let P (z) := A (J.symm z).1 (J.symm z).2
   let Q (z) := B (J.symm z).1 (J.symm z).2
-  have hp (x y) : P (J (x,y)) = A x y := by simp [P]
-  have hq (x y) : Q (J (x,y)) = B x y := by simp [Q]
-  have hm (x y) : ψ (J (x,y)) = M x y := rfl
-  have hj (x y : X) (v : V) (hv : H v) : J (x,y) v = x ⟨v,hv⟩ := dite_eq_left hv
+  have hp (x y) : P (J (x, y)) = A x y := by simp [P]
+  have hq (x y) : Q (J (x, y)) = B x y := by simp [Q]
+  have hm (x y) : ψ (J (x, y)) = M x y := rfl
+  have hj (x y : X) (v : V) (hv : H v) : J (x, y) v = x ⟨v, hv⟩ := dite_eq_left hv
   have hj' (x y : X) (v : V) (hv : ¬ H v) :
-      J (x,y) v = y ⟨R v,(hH _).mpr hv⟩ := dite_eq_right hv
-  have hs (x y : X) (v : V) (hv : H v) : J (x,y) (R v) = y ⟨v,hv⟩ := by
+      J (x, y) v = y ⟨R v, (hH _).mpr hv⟩ := dite_eq_right hv
+  have hs (x y : X) (v : V) (hv : H v) : J (x, y) (R v) = y ⟨v, hv⟩ := by
     rw [hj' _ _ _ (fun h ↦ (hH _).mp h hv)]
     exact congrArg y (Subtype.ext (hR _))
   have hl (x) : ∑ y, A x y ^ 2 = ∑ y, M x y ^ 2 := by simpa [sq] using h.left x x
@@ -109,8 +109,8 @@ theorem exists_reflectedStates (ψ : (V → S) → ℝ) :
     unfold bondCost
     rw [← J.sum_comp, ← J.sum_comp, ← J.sum_comp]
     simp only [Fintype.sum_prod_type, hp, hq, hm, hj _ _ _ hv, hs _ _ _ hv, sub_zero]
-    exact h.bond (fun x ↦ s (x ⟨v,hv⟩)) t
-  refine ⟨P,Q, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+    exact h.bond (fun x ↦ s (x ⟨v, hv⟩)) t
+  refine ⟨P, Q, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · rw [← J.sum_comp, ← J.sum_comp (fun z ↦ ψ z ^ 2)]
     simp only [Fintype.sum_prod_type, hp, hm, hl]
   · rw [← J.sum_comp, ← J.sum_comp (fun z ↦ ψ z ^ 2)]
@@ -126,17 +126,17 @@ theorem exists_reflectedStates (ψ : (V → S) → ℝ) :
     rw [hswap]
     exact h.right_symm _ _
   · intro k v hv
-    let u : {v // H v} := ⟨v,hv⟩
-    have hu (x y : X) : Function.update (J (x,y)) v (k (J (x,y) v)) =
+    let u : {v // H v} := ⟨v, hv⟩
+    have hu (x y : X) : Function.update (J (x, y)) v (k (J (x, y) v)) =
         J (Function.update x u (k (x u)), y) := by
       funext w
       by_cases hw : w = v
       · subst w
         rw [Function.update_self, hj _ _ _ hv, hj _ _ _ hv]
-        rw [show (⟨v,hv⟩ : {v // H v}) = u from rfl, Function.update_self]
+        rw [show (⟨v, hv⟩ : {v // H v}) = u from rfl, Function.update_self]
       rw [Function.update_of_ne hw]
       by_cases hw' : H w
-      · rw [hj _ _ _ hw', hj _ _ _ hw', Function.update_of_ne (show (⟨w,hw'⟩ : {v // H v}) ≠ u
+      · rw [hj _ _ _ hw', hj _ _ _ hw', Function.update_of_ne (show (⟨w, hw'⟩ : {v // H v}) ≠ u
           from fun h ↦ hw (congrArg Subtype.val h))]
       rw [hj' _ _ _ hw', hj' _ _ _ hw']
     unfold flipScore
@@ -144,19 +144,19 @@ theorem exists_reflectedStates (ψ : (V → S) → ℝ) :
     simp only [Fintype.sum_prod_type, hu, hp, hm]
     exact sum_congr rfl fun x _ ↦ h.left x _
   · intro k v hv
-    let u : {v // H v} := ⟨R v,(hH _).mpr hv⟩
-    have hu (x y : X) : Function.update (J (x,y)) v (k (J (x,y) v)) =
+    let u : {v // H v} := ⟨R v, (hH _).mpr hv⟩
+    have hu (x y : X) : Function.update (J (x, y)) v (k (J (x, y) v)) =
         J (x, Function.update y u (k (y u))) := by
       funext w
       by_cases hw : w = v
       · subst w
         rw [Function.update_self, hj' _ _ _ hv, hj' _ _ _ hv]
-        rw [show (⟨R v,(hH _).mpr hv⟩ : {v // H v}) = u from rfl, Function.update_self]
+        rw [show (⟨R v, (hH _).mpr hv⟩ : {v // H v}) = u from rfl, Function.update_self]
       rw [Function.update_of_ne hw]
       by_cases hw' : H w
       · rw [hj _ _ _ hw', hj _ _ _ hw']
       rw [hj' _ _ _ hw', hj' _ _ _ hw', Function.update_of_ne
-        (show (⟨R w,(hH _).mpr hw'⟩ : {v // H v}) ≠ u
+        (show (⟨R w, (hH _).mpr hw'⟩ : {v // H v}) ≠ u
           from fun h ↦ hw (R.injective (congrArg Subtype.val h)))]
     unfold flipScore
     rw [← J.sum_comp, ← J.sum_comp]

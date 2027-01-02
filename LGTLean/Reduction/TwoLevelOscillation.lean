@@ -22,8 +22,6 @@ eigenvectors, with the energies `E ≤ E'`.
   the two eigenvectors up to the weight of the sites outside them (`LGT.TwoLevel.norm_exp_sub_le`).
 * `LGT.TwoLevel.splitting_le`: **an upper bound of the splitting** by the flow of the ground state
   through the middle between `S` and `B`.
-
-The statements mention no gauge theory; the file moves to QICLean.
 -/
 
 open Finset Matrix WithLp

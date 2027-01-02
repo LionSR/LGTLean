@@ -30,9 +30,8 @@ clusters), and so does every term of the series of `K`: conservation of `N` to e
 operator with integer spectrum is the case `Δ = 1` of the first theorem
 (`LGT.HasIntegerSpectrum.hasGap`).
 
-The file states no gauge theory and belongs in QICLean. The two block statement is that of Bravyi,
-DiVincenzo and Loss, Ann. Phys. 326 (2011) 2793, arXiv:1105.0675, `longSWpaper_v5.tex`, lines
-853–1015; more than two blocks are not in the source.
+The two block statement is that of Bravyi, DiVincenzo and Loss, Ann. Phys. 326 (2011) 2793,
+arXiv:1105.0675, `longSWpaper_v5.tex`, lines 853–1015; more than two blocks are not in the source.
 
 ## Main definitions
 

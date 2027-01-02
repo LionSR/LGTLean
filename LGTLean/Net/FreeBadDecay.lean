@@ -25,9 +25,6 @@ import LGTLean.Net.UniformDecay
 
 So for chains of bad cells there is no region of couplings between "no small number at any distance"
 and exponential decay with the worst boundary. The hypothesis is that all cells are equivalent.
-
-This file mentions no gauge theory. It moves to QICLean together with
-`LGTLean/Net/DecisionTree.lean`.
 -/
 
 open Finset LGT.DecisionTree LGT.RandomCluster

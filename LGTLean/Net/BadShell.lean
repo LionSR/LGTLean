@@ -29,8 +29,6 @@ its outer side.
   `LGTLean/Net/ChainDecay.lean`. *Reason:* a chain can be cut at the first block outside `Y`.
   If a cluster before it is connected with `r`, the second event occurs. If not, it is a chain of
   clusters that are apart from `r`.
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open Finset

@@ -29,8 +29,6 @@ mean energies in `H - s g` is at most `λ + κ - s ⟨g²⟩/G`, because
 inequality of Peierls for the two families of vectors, and Jensen's inequality for the weights at
 zero field, give `Z(0) e^{β (s ⟨g²⟩_0/G - κ)} ≤ 2 Z(s)`. In the same way
 `Z(s) e^{-β s ⟨g⟩_s} ≤ Z(0)`.
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open ManyBody LGT.FluxTail

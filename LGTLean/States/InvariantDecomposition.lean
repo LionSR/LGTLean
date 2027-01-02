@@ -25,11 +25,6 @@ two decompositions that arXiv:1708.00362v2 takes from the literature are instanc
 A basis `u_μ` on which `A` acts by the matrix `D`, `A u_μ = Σ_ν D_{νμ} u_ν`, is an injective
 linear map `s ↦ Σ_μ s_μ u_μ` that intertwines `D` with `A` (`Matrix.apply_linearCombination`).
 
-This file mentions no gauge theory; it belongs in QICLean next to `Matrix.IsIrreducibleAction` and
-moves there with the next QICLean pin, together with `LGTLean.States.UnitaryReducibility`,
-`LGTLean.States.CompactReducibility`, `LGTLean.States.TensorProductIrreducibles` and
-`LGTLean.States.CompleteReducibility`.
-
 ## Main definitions
 
 * `Matrix.HasComplementsIn` — invariant subspaces of `W` have invariant complements in `W`.

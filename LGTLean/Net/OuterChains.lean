@@ -17,8 +17,6 @@ the space of the vectors in the span of `η \ K` that vanish outside `L`.
   dimension of `span A ⊓ U`.
 * `LGT.SpinClusters.mean_outerValues_congr`: **the conditional mean, given `η`, of a function of the
   elements in `K` depends on `η` only through `U η`.**
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open Finset LGT.Ising LGT.Linking

@@ -24,8 +24,6 @@ states of a sequence of finite truncations: no convergence of the `χ_i` is assu
 *The argument.* Along an ultrafilter the `χ_i` converge pointwise to a vector `χ` with `‖χ‖ ≤ 1`.
 The inequality for `χ` and `y = ψ₀` gives `|⟨χ, ψ₀⟩| ≥ 1`, so that `χ` and `ψ₀` differ by a phase.
 
-The statements mention no gauge theory; the file moves to QICLean with `LGT.FluxTail`.
-
 ## Main results
 
 * `LGT.FluxTail.energy_eq_of_apply_eq` — the energy of an eigenvector.

@@ -30,8 +30,6 @@ where `‖h_k‖, ‖h'_k‖ ≤ J`, every support has at most `q` elements and 
 sites, links and terms does not enter.** Both theories are compared with the same truncated
 Hamiltonian; the difference of the on-site energies is an error of its terms.
 
-The statements mention no gauge theory; the file moves to QICLean with `LGT.FluxTail`.
-
 ## Main definitions
 
 * `LGT.FluxTail.padded` — a Hamiltonian with a zero term added for every `e`.

@@ -63,7 +63,7 @@ theorem packedMargin_check (s rev long : Bool) :
 theorem packedMargin_pos (s rev long : Bool) {x y : Fin 3 → ℝ} {t : ℝ}
     (hx : 0 ≤ x) (hy : 0 ≤ y) (ht : 0 ≤ t) :
     0 < if long then longMargin s rev x y t else slopeMargin s x y t := by
-  let v : Fin 7 → ℝ := ![x 0,x 1,x 2,y 0,y 1,y 2,t]
+  let v : Fin 7 → ℝ := ![x 0, x 1, x 2, y 0, y 1, y 2, t]
   have hv (i : Fin 7) : 0 ≤ v i := by
     fin_cases i
     · exact hx 0

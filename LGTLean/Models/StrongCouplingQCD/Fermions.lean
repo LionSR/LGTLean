@@ -17,8 +17,7 @@ They satisfy the canonical anticommutation relations (`annihilate_mul_create` an
 kernel can compute with this basis.
 `commutator_bilinear` gives the commutator of two bilinears `ψ†_m ψ_n`.
 
-These statements mention no gauge theory and belong in QICLean. They are used in
-`LGTLean/Models/StrongCouplingQCD/HadronStates.lean`. -/
+They are used in `LGTLean/Models/StrongCouplingQCD/HadronStates.lean`. -/
 
 open Finset
 

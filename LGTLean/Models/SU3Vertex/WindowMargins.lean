@@ -66,18 +66,18 @@ theorem local_margins (hx : 0 ≤ x) (hy : 0 ≤ y) (ht : 0 ≤ t)
     front s (x + 1) (y + 1 + 1) t ≤ edgeValue s (x + 1) (y + 1 + 1) t ∧
       strength s (x + 1) (y + 1 + 1) t ∧ separation s (x + 1) (y + 1 + 1) t := by
   have hp (i : Test) : 0 < localMargin s (x + 1) (y + 1 + 1) t i := by
-    obtain ⟨a,ha,rfl⟩ := ho.exists_stages hx
-    obtain ⟨b,hb,rfl⟩ := ho'.exists_stages hy
+    obtain ⟨a, ha, rfl⟩ := ho.exists_stages hx
+    obtain ⟨b, hb, rfl⟩ := ho'.exists_stages hy
     rw [← eval_test]
     exact Grid.pos short_good (check_local s i) _ (inputs_nonneg ha hb ht)
-  refine ⟨(sub_pos.mp (hp .drop)).le,?_,?_⟩
+  refine ⟨(sub_pos.mp (hp .drop)).le, ?_, ?_⟩
   · have h := hp .strength
     dsimp only [localMargin] at h
     unfold strength
     linarith only [h]
   · have h := hp .separate
     cases s <;>
-      simp only [localMargin,separation,ite_true,ite_false,Bool.false_eq_true] at h ⊢ <;>
+      simp only [localMargin, separation, ite_true, ite_false, Bool.false_eq_true] at h ⊢ <;>
       linarith only [h]
 
 private theorem gap_arithmetic (s : Bool) {P Q K R D E : ℝ}

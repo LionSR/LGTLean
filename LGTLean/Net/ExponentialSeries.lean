@@ -9,11 +9,9 @@ import Mathlib.Analysis.Calculus.FDeriv.Analytic
 /-!
 # Joint analyticity from an exponential moment
 
-A countable sum of exponentials of continuous linear forms converges
-as a multivariable power series as soon as it has a positive exponential
-moment. The proof sums the multilinear coefficients in operator norm,
-so the radius is independent of a choice of line. This analytic tool
-belongs in QICLean.
+A countable sum of exponentials of continuous linear forms converges as a multivariable power series
+as soon as it has a positive exponential moment. The proof sums the multilinear coefficients in
+operator norm, so the radius is independent of a choice of line.
 -/
 
 open NormedSpace ContinuousMultilinearMap Finset

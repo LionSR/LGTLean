@@ -49,7 +49,7 @@ namespace LoopChain
 
 variable (Q : LoopChain) (n t : ℕ)
 
-def reverse : LoopChain := ⟨Q.y,Q.x,Q.hy,Q.hx⟩
+def reverse : LoopChain := ⟨Q.y, Q.x, Q.hy, Q.hx⟩
 
 def orient (s : Bool) := if s then Q.reverse else Q
 
@@ -61,7 +61,7 @@ def weight (s : Bool) :=
   label (triangle (Q.orient s).x (rise (Q.orient s).y n)) s t
 
 theorem zero_prod : Q.x 2 * Q.x 0 * Q.x 1 = 0 := by
-  obtain ⟨i,hi⟩ := Q.hx
+  obtain ⟨i, hi⟩ := Q.hx
   fin_cases i
   · rw [show Q.x 0 = 0 from hi, mul_zero, zero_mul]
   · rw [show Q.x 1 = 0 from hi, mul_zero]
@@ -69,7 +69,7 @@ theorem zero_prod : Q.x 2 * Q.x 0 * Q.x 1 = 0 := by
 
 theorem length_eq :
     chainLength (Q.y 2 + n) (Q.y 0 + n) (Q.y 1 + n) = n := by
-  obtain ⟨i,hi⟩ := Q.hy
+  obtain ⟨i, hi⟩ := Q.hy
   unfold chainLength
   fin_cases i
   · rw [show Q.y 0 = 0 from hi]; omega

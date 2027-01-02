@@ -22,8 +22,7 @@ on `ℓ²(𝔼 → G)`.
 * `ManyBody.eq_regionOperator`: **every operator on the sites of `S` has this form.**
 * `ManyBody.regionOperator_finiteL2`: its action on the states of finitely many sites placed on `𝔼`.
 
-For `G = ℤ₂` compare `LGTLean/Net/SignFlip.lean`. This file mentions no gauge theory; it belongs in
-QICLean.
+For `G = ℤ₂` compare `LGTLean/Net/SignFlip.lean`.
 -/
 
 open Finset

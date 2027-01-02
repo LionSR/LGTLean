@@ -8,9 +8,8 @@ import TNLean.MPS.Tensor.Defs
 /-!
 # Words of matrices as ordered products
 
-The evaluation of a word of matrices is the product of the list of its letters, and a coefficient
-of a matrix product vector is the trace of such a product. Both statements belong next to
-`Kraus.evalWord` in QICLean and `MPSTensor.mpv` in TNLean.
+The evaluation of a word of matrices is the product of the list of its letters, and a coefficient of
+a matrix product vector is the trace of such a product.
 
 * `LGT.MPS.evalWord_eq_prod`, `LGT.MPS.mpv_eq_trace_prod`.
 -/

@@ -12,8 +12,6 @@ The tunable and fixed decay laws hold multiplicatively. The proof uses two disti
 lower bounds on the same normalizing integral. Below time `p`, the relative estimate
 suffices since the tunable exponential still costs only a constant. After time `p`,
 the absolute estimate costs a factor `p` which can be paid for by one power of time.
-
-This belongs with the spectral filters in QICLean.
 -/
 
 open Real

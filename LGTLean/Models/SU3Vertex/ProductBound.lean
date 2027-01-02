@@ -36,7 +36,7 @@ theorem volume_pred (x : Fin 3 → ℕ) :
       rw [Nat.cast_sub (show 1 ≤ x i from h i), Nat.cast_one]
     rw [secondSize, he]
   · push Not at h
-    obtain ⟨i,hi⟩ := h
+    obtain ⟨i, hi⟩ := h
     rw [secondSize, volume_zero x (Nat.eq_zero_of_le_zero hi), zero_mul, zero_mul]
 
 theorem colMass_eq (s : Bool) (x y : Fin 3 → ℕ) (t : ℕ) :

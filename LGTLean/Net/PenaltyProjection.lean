@@ -21,8 +21,6 @@ orthonormal basis, and let the symmetric operator `X` commute with them.
   `L` is one for the second min–max value of `X` on all vectors
   (`ManyBody.le_of_mem_minMaxBoundsOn_one`), and the first min–max values agree if the forms are
   bounded by the first one (`ManyBody.minMaxValueOn_zero_eq_of_projection`).
-
-The file mentions no gauge theory; it belongs in QICLean once `ManyBody.basisInner` is there.
 -/
 
 open Module

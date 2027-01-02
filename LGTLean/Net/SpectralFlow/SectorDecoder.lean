@@ -13,8 +13,6 @@ Undo the near factor of the transport, coherently read the sector label and undo
 shift. The far factor commutes with the label and its shifts, so it acts on the residual
 state alone. The decoding error is bounded by the factorization error in operator norm.
 No explicit formula for the initial wavefunction is used.
-
-This belongs with the matrix subspace tools in QICLean once their interface settles.
 -/
 
 open Finset Matrix LGT

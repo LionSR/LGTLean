@@ -35,18 +35,18 @@ theorem volAt_pos (x : Fin 3 → ℕ) {j : ℕ} (hj : 0 < j) :
     0 < volAt x j := volume_pos _ (rise_pos x hj)
 
 theorem volAt_zero (x : Fin 3 → ℕ) (h : ∃ i, x i = 0) : volAt x 0 = 0 := by
-  obtain ⟨i,hi⟩ := h
-  rw [volAt,rise_zero,volume_zero _ hi]
+  obtain ⟨i, hi⟩ := h
+  rw [volAt, rise_zero, volume_zero _ hi]
 
 theorem small_left {i : ℕ} (hi : i < n) :
     16 * (volAt Q.x (i + 1) * Q.ratioQ n t i) ≤ Q.ratioP n t (i + 1) * Q.ratioP n t i := by
-  simp only [volAt,ratioP,ratioQ,show n - i = n - (i + 1) + 1 by omega,rise_succ]
+  simp only [volAt, ratioP, ratioQ, show n - i = n - (i + 1) + 1 by omega, rise_succ]
   exact Ratios.small _ _ _
 
 theorem small_right {i : ℕ} (hi : i < n) :
     16 * (volAt Q.y (n + 1 - (i + 1)) * Q.ratioP n t (i + 1)) ≤
       Q.ratioQ n t i * Q.ratioQ n t (i + 1) := by
-  simp only [volAt,ratioP,ratioQ,Nat.add_sub_add_right,show n - i = n - (i + 1) + 1 by omega,
+  simp only [volAt, ratioP, ratioQ, Nat.add_sub_add_right, show n - i = n - (i + 1) + 1 by omega,
     rise_succ]
   exact Ratios.small _ _ _
 
@@ -57,7 +57,7 @@ def ratioData : RatioData n where
   p := Q.ratioP n t
   q := Q.ratioQ n t
   left := volAt_zero _ Q.hx
-  right := by rw [Nat.sub_self,volAt_zero _ Q.hy]
+  right := by rw [Nat.sub_self, volAt_zero _ Q.hy]
   xp i _ := volAt_pos _ (Nat.succ_pos _)
   yp i hi := volAt_pos _ (by omega)
   pp _ _ := edgeNear_pos _ _ _
@@ -67,12 +67,12 @@ def ratioData : RatioData n where
 
 theorem ratios_regular : (Q.ratioData n t).Regular := by
   intro i hi
-  simp only [ratioData,volAt,ratioP,ratioQ,
+  simp only [ratioData, volAt, ratioP, ratioQ,
     show n + 1 - i = n - (i + 1) + 1 + 1 by omega,
     show n + 1 - (i + 1) = n - (i + 1) + 1 by omega,
-    show n + 1 - (i + 2) = n - (i + 1) by omega,show n - i = n - (i + 1) + 1 by omega,
+    show n + 1 - (i + 2) = n - (i + 1) by omega, show n - i = n - (i + 1) + 1 by omega,
     rise_succ]
-  exact ⟨Ratios.forward _ _ _,Ratios.forward _ _ _⟩
+  exact ⟨Ratios.forward _ _ _, Ratios.forward _ _ _⟩
 
 end LGT.SU3Vertex.LoopChart.LoopChain
 

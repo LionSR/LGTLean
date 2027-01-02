@@ -18,8 +18,6 @@ in the bounds relative to the energy.
 * `LGT.PatternGap.IsGradedFamily.comm`: the commutators of two such families are of the same kind.
 * `LGT.PatternGap.IsGradedFamily.of_hasSum`: **so are the series of iterated commutators, with the
   same factor `m`.**
-
-The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open ManyBody LGT.FluxTail LGT.ProductVacuum Filter Topology NormedSpace

@@ -23,8 +23,6 @@ single spin fixes it to `+1`.
   same box with the same couplings inside differ by at most the difference of these two.
 * `LGT.SpinClusters.coupledMean_field_sub_le` — an external field on the observed spin itself only
   lowers the difference of two means.
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open Finset LGT.Ising

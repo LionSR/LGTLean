@@ -22,8 +22,6 @@ Let `H = d + ∑_k h_k` have a unique ground state `Ω` on a closed subspace `�
   operators near the ends on the vectors of `𝒦`. Then `⟨M₁⟩ ⟨M₂⟩` is nearly `e^{-iφ⟨C⟩}` in the
   state `Ω`, where `M_i` is the product of `ζ_i` and the operator of the end `i`, if `M₁` and `M₂`
   are nearly uncorrelated.
-
-The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open Filter ManyBody MeasureTheory SpectralFilter Topology

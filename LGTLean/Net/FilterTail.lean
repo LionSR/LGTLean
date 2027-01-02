@@ -14,8 +14,6 @@ then `∫ |f(t)| φ(t) dt` is at most `C' e^{-c' l^α}`
 (`SpectralFilter.integral_abs_spectralKernel_mul_le`), with the constants of QICLean. This is the
 estimate in the proof of `SpectralFilter.norm_filterIntegral_sub_map_le_filterLocalityConst_mul`,
 without matrices.
-
-This file mentions no gauge theory and belongs in QICLean.
 -/
 
 open MeasureTheory

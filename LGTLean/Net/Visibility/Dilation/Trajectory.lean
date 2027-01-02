@@ -11,8 +11,6 @@ import QICLean.Circuit.Compile.Dilation
 
 Follow a single trajectory of a circuit. The resulting geometric
 bound will be used for the unique trajectory of a unitary dilation.
-
-These finite-register lemmas belong with site placement and channels in QICLean.
 -/
 
 open Finset Matrix QuantumCircuit ManyBody.SpectralFlow

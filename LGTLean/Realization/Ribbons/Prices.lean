@@ -137,7 +137,7 @@ private theorem prices_succ {u v : ℝ} :
       (sum_range_succ' (fun i => x i * b i) n).symm⟩
   rintro ⟨z, x, _, hz₀, hz₁, hl, hr, ⟨f, ⟨g, rfl, hg⟩, rfl⟩, rfl⟩
   refine ⟨prepend x f, ⟨prepend u g, rfl, ?_⟩, ?_⟩
-  · rintro (_|i) hi
+  · rintro (_ | i) hi
     · exact ⟨hz₀, hz₁, hl, hr⟩
     exact hg i (Nat.lt_of_succ_lt_succ hi)
   rw [sum_range_succ']
@@ -214,7 +214,7 @@ theorem cost_eq_zero : cost n b = 0 ↔ ∀ i < n, b i ≤ 0 := by
       have h₁ := shortfall_nonneg (n + 1) b
       have h₂ := cost_nonneg n (tail b)
       have ht := (ih (b := tail b)).mp (by linarith)
-      rintro (_|i) hi
+      rintro (_ | i) hi
       · have hb := le_max_right (0 : ℝ) (demand (b 0) + shortfall n (tail b))
         rw [shortfall] at h
         exact le_trans (le_max_left (b 0) (2 * b 0) : b 0 ≤ demand (b 0))

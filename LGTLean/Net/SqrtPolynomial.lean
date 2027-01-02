@@ -16,8 +16,6 @@ For every `M ≥ 0` and `δ > 0` there is a real polynomial `p` with `√t ≤ p
 in `[-√M, √M]` the function `p(F²)` is thus close to `|F|`, and its derivatives are at most those of
 `F`, up to a factor `1 + δ`. The use of `√(|ψ|² + ε²)` for this purpose is the standard proof of the
 diamagnetic inequality; the polynomial stays in an algebra of functions that contains `|ψ|²`.
-
-No statement here mentions gauge theory; the file belongs in Mathlib or QICLean.
 -/
 
 open Polynomial Set

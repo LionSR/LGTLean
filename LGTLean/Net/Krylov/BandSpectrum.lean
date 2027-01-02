@@ -10,10 +10,8 @@ import Mathlib.LinearAlgebra.Matrix.Charpoly.Basic
 /-!
 # Spectral evaluation for sharp bands
 
-The entries may be taken in a field and the spectral parameter in any
-commutative algebra over it. The same formula covers exact symbolic and
-pointwise calculations. This interface can move to QICLean together with
-the band solver once the Casimir application has settled.
+The entries may be taken in a field and the spectral parameter in any commutative algebra over it.
+The same formula covers exact symbolic and pointwise calculations.
 -/
 
 open Matrix Finset

@@ -19,8 +19,7 @@ satisfies `(Dφ(z) w)² ≤ ‖w‖² k(z)`,
 
   `∫_B ∫_B (φ x - φ y)² ≤ 2 ^ D (2 r)² μ(B) ∫_B k`
 
-(`Laplace.integral_sq_sub_le`). The constant is not optimal. The file mentions no gauge theory and
-belongs in QICLean or Mathlib; it moves there together with `LGTLean.Net.LaplaceZeroSet`.
+(`Laplace.integral_sq_sub_le`). The constant is not optimal.
 -/
 
 open MeasureTheory Set Filter Topology

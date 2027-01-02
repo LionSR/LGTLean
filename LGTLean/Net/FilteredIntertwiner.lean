@@ -26,8 +26,7 @@ states, and it is local near the support of `H' - H` if the evolution is
 bounded coefficients.
 
 The estimate of the integral repeats that of `SpectralFilter.norm_filterIntegral_sub_map_le` of
-QICLean, which is stated for `e^{itH} A e^{-itH}`. The file mentions no gauge theory and belongs in
-QICLean.
+QICLean, which is stated for `e^{itH} A e^{-itH}`.
 -/
 
 open Matrix SpectralFilter ManyBody MeasureTheory

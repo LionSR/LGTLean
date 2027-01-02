@@ -29,9 +29,8 @@ do not have a label.
 An operator of the form `1 + (O - 1)` with a single polymer is the case of one operator that acts on
 a connected set of sites (`ManyBody.hasOperatorNetwork_of_local`).
 
-The theorem mentions no gauge theory and belongs in QICLean. Similar networks:
-`ManyBody.ClusterExpansion.clusterProductForm` there, with coefficients that depend on all sites
-near a site, and `LGT.PEPS.gpeps_eq_clusterSum` for states.
+Similar networks: `ManyBody.ClusterExpansion.clusterProductForm` there, with coefficients that
+depend on all sites near a site, and `LGT.PEPS.gpeps_eq_clusterSum` for states.
 -/
 
 open Finset

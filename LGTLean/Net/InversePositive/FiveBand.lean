@@ -12,9 +12,6 @@ import Mathlib.Tactic.Module
 A column is specified by its center and the four magnitudes.
 At a boundary the unused magnitudes are required to vanish.
 All distances, including two, use natural indices.
-
-Move this matrix result to QICLean once the interface for products
-of nonsymmetric factors has settled.
 -/
 
 open Matrix Finset

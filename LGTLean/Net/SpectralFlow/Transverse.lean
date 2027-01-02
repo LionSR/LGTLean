@@ -13,8 +13,6 @@ Two distance coordinates control a crossing if their sum bounds the
 distance to its centre. The radius depends on the gap, strength and
 geometry alone. It is independent of the length of the symmetry operators
 and of the filter index.
-
-This belongs with spectral flow in QICLean once the local net interface settles.
 -/
 
 open Finset Matrix SpectralFilter

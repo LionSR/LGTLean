@@ -19,9 +19,6 @@ a lattice in `d` dimensions, a ball of radius `r` around a term has at most `3^d
 These numbers enter the bounds on the errors of product formulas for local observables
 (`LGTLean.Net.ProductFormula.LightConeObservable`) through the volume of the light cone.
 
-The statements mention no gauge theory and belong in QICLean, next to
-`QICLean.Algebra.Combinatorics.OverlapGraph`.
-
 ## Main results
 
 * `ManyBody.edist_le_of_walk_overlapGraph` — a walk of `n` steps between terms moves the sites by at

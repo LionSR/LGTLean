@@ -16,8 +16,6 @@ The unitary matrix representation of a group that multiplies the basis vector `i
 `χ_i` (`LGT.diagonalRep`), and for `U(1)` that with the characters `z ↦ z ^ q_i` for integers `q_i`
 (`LGT.CircleIrreps.chargeRep`), together with the normalized Haar measure of `U(1)`
 (`LGT.CircleIrreps.haarCircle`).
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open Matrix MeasureTheory

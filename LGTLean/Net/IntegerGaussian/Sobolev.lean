@@ -39,7 +39,7 @@ theorem loom (a : Y → Z → ℝ) (b : X → Z → ℝ) (c : X → Y → ℝ)
   have H := Real.sum_sqrt_mul_sqrt_le univ (fun p : X × Y ↦ hc p.1 p.2) hd
   rw [he, Fintype.sum_prod_type, Fintype.sum_prod_type] at H
   refine le_trans (sum_le_sum fun x _ ↦ sum_le_sum fun y _ ↦ ?_) H
-  rw [← mul_sum, show √(d (x,y)) = _ from Real.sqrt_mul
+  rw [← mul_sum, show √(d (x, y)) = _ from Real.sqrt_mul
     (sum_nonneg fun z _ ↦ ha y z) (∑ z, b x z)]
   exact mul_le_mul_of_nonneg_left (Real.sum_sqrt_mul_sqrt_le univ (ha y) (hb x))
     (Real.sqrt_nonneg _)
@@ -53,9 +53,9 @@ abbrev Sites (l m n : ℕ) := Fin l × Fin m × Fin n
 
 /-- Bilinear form of the Dirichlet Laplacian. -/
 def energy (f g : Sites l m n → ℝ) : ℝ :=
-  (∑ y, ∑ z, line (fun x ↦ f (x,y,z)) (fun x ↦ g (x,y,z))) +
-  (∑ x, ∑ z, line (fun y ↦ f (x,y,z)) (fun y ↦ g (x,y,z))) +
-  ∑ x, ∑ y, line (fun z ↦ f (x,y,z)) (fun z ↦ g (x,y,z))
+  (∑ y, ∑ z, line (fun x ↦ f (x, y, z)) (fun x ↦ g (x, y, z))) +
+  (∑ x, ∑ z, line (fun y ↦ f (x, y, z)) (fun y ↦ g (x, y, z))) +
+  ∑ x, ∑ y, line (fun z ↦ f (x, y, z)) (fun z ↦ g (x, y, z))
 
 theorem energy_nonneg (f : Sites l m n → ℝ) : 0 ≤ energy f f := by
   unfold energy
@@ -88,7 +88,7 @@ private theorem sum_bound {X Y : Type*} [Fintype X] [Fintype Y]
 
 private theorem eliminate {Q M : ℝ} (hQ : 0 ≤ Q) (hM : 0 ≤ M)
     (h : M ^ 2 ≤ (8 * √Q * √M) ^ 3) : M ≤ 8 ^ 6 * Q ^ 3 := by
-  rcases hM.eq_or_lt with hM|hM
+  rcases hM.eq_or_lt with hM | hM
   · rw [← hM]
     positivity
   apply le_of_mul_le_mul_right _ (pow_pos hM 3)
@@ -101,9 +101,9 @@ private theorem eliminate {Q M : ℝ} (hQ : 0 ≤ Q) (hM : 0 ≤ M)
 /-- The box Sobolev inequality with zero boundary heights. -/
 theorem sobolev (f : Sites l m n → ℝ) :
     ∑ i, f i ^ 6 ≤ 8 ^ 6 * energy f f ^ 3 := by
-  let a y z := bound (fun x ↦ f (x,y,z))
-  let b x z := bound (fun y ↦ f (x,y,z))
-  let c x y := bound (fun z ↦ f (x,y,z))
+  let a y z := bound (fun x ↦ f (x, y, z))
+  let b x z := bound (fun y ↦ f (x, y, z))
+  let c x y := bound (fun z ↦ f (x, y, z))
   let M := ∑ i, f i ^ 6
   let Q := energy f f
   let B := 8 * √Q * √M
@@ -119,14 +119,14 @@ theorem sobolev (f : Sites l m n → ℝ) :
       (loom a b c ha hb hc)
     rw [← Real.sqrt_mul (ha y z), ← Real.sqrt_mul (hc x y)]
     apply Real.le_sqrt_of_sq_le
-    rw [show (f (x,y,z) ^ 6) ^ 2 =
-        f (x,y,z) ^ 4 * (f (x,y,z) ^ 4 * f (x,y,z) ^ 4) by ring]
-    exact mul_le_mul (fourth_le_line (fun z ↦ f (x,y,z)) z)
-      (mul_le_mul (fourth_le_line (fun x ↦ f (x,y,z)) x)
-        (fourth_le_line (fun y ↦ f (x,y,z)) y) (by positivity) (ha _ _))
+    rw [show (f (x, y, z) ^ 6) ^ 2 =
+        f (x, y, z) ^ 4 * (f (x, y, z) ^ 4 * f (x, y, z) ^ 4) by ring]
+    exact mul_le_mul (fourth_le_line (fun z ↦ f (x, y, z)) z)
+      (mul_le_mul (fourth_le_line (fun x ↦ f (x, y, z)) x)
+        (fourth_le_line (fun y ↦ f (x, y, z)) y) (by positivity) (ha _ _))
       (by positivity) (hc _ _)
   have h₁ : ∑ y, ∑ z, a y z ≤ B := by
-    refine sum_bound (fun y z x ↦ f (x,y,z)) ?_ ?_
+    refine sum_bound (fun y z x ↦ f (x, y, z)) ?_ ?_
     · unfold Q energy
       apply le_add_of_le_of_nonneg
       · exact le_add_of_nonneg_right (sum_nonneg fun _ _ ↦ sum_nonneg fun _ _ ↦ line_nonneg _)
@@ -135,7 +135,7 @@ theorem sobolev (f : Sites l m n → ℝ) :
       conv_rhs => rw [sum_comm]
       exact sum_congr rfl fun _ _ ↦ sum_comm
   have h₂ : ∑ x, ∑ z, b x z ≤ B := by
-    refine sum_bound (fun x z y ↦ f (x,y,z)) ?_ ?_
+    refine sum_bound (fun x z y ↦ f (x, y, z)) ?_ ?_
     · unfold Q energy
       apply le_add_of_le_of_nonneg
       · exact le_add_of_nonneg_left (sum_nonneg fun _ _ ↦ sum_nonneg fun _ _ ↦ line_nonneg _)
@@ -143,7 +143,7 @@ theorem sobolev (f : Sites l m n → ℝ) :
     · simp only [M, Fintype.sum_prod_type]
       exact sum_congr rfl fun _ _ ↦ sum_comm
   have h₃ : ∑ x, ∑ y, c x y ≤ B := by
-    refine sum_bound (fun x y z ↦ f (x,y,z)) ?_ ?_
+    refine sum_bound (fun x y z ↦ f (x, y, z)) ?_ ?_
     · unfold Q energy
       exact le_add_of_nonneg_left (add_nonneg
         (sum_nonneg fun _ _ ↦ sum_nonneg fun _ _ ↦ line_nonneg _)

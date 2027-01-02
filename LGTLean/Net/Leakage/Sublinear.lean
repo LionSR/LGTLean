@@ -32,8 +32,6 @@ Both are read off from one Dyson expansion valid at all times. The source instea
 into short pieces; its theorem `thm:long_time_bound` (lines 825–836) is false for `r > 0` as
 printed, see `LGTLean.Net.Leakage.Counterexample` and
 `docs/paper-gaps/tamps22_long_time_leakage.tex`.
-
-This file mentions no gauge theory and belongs in QICLean.
 -/
 
 open Filter Topology Finset

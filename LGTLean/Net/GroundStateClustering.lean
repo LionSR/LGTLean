@@ -35,8 +35,6 @@ for the integral over all times; the second is QICLean's
 `ManyBody.norm_centered_ground_correlation_le_gaussian`, the argument of Hastings and Koma. A
 version without on-site terms is TNLean's `exists_open_square_connected_clustering`.
 
-The file mentions no gauge theory and belongs in QICLean.
-
 *Source.* Hastings and Koma, *Spectral gap and exponential decay of correlations*,
 arXiv:math-ph/0507008, as formalized in QICLean.
 -/

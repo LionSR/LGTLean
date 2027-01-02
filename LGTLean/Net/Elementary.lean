@@ -18,8 +18,6 @@ Signs of a Boolean (`LGT.intSign`, `LGT.complexSign`, `LGT.oddSign`) and of a un
 a torus (`LGT.checkerboard`), the sites and unit steps of a cubic torus (`LGT.TorusSite`,
 `LGT.torusUnit`), integer vectors as complex vectors (`ManyBody.GaussianSum.intVec`), a few facts
 on residues and `tanh`, and `2 ≠ 0` for real power series (`ManyBody.two_ne_zero_powerSeries`).
-
-This file mentions no gauge theory and belongs in QICLean.
 -/
 
 namespace LGT

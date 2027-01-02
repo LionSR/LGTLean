@@ -11,9 +11,6 @@ import QICLean.Analysis.Projection.MatrixStarProjection
 
 Use columns directly so all probabilities are on the original
 finite index type. No enumeration of the possible syndromes is needed.
-
-These finite-system lemmas belong with measurement in QICLean once
-the subspace and weight interfaces settle.
 -/
 
 open Finset Matrix

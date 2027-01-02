@@ -9,10 +9,9 @@ import LGTLean.Net.GramTrial
 /-!
 # Following symmetry sectors through crossings
 
-A simple test for a pair of energies to obey *every* linear form
-comparison is that their linear combinations occur in the corresponding
-matrix pencils. Polynomial factorizations verify this without a common
-choice of eigenvectors. This file belongs in QICLean.
+A simple test for a pair of energies to obey *every* linear form comparison is that their linear
+combinations occur in the corresponding matrix pencils. Polynomial factorizations verify this
+without a common choice of eigenvectors.
 -/
 
 open Matrix ManyBody

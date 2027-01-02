@@ -12,9 +12,6 @@ import LGTLean.Net.InversePositive.Transmission
 
 Only a first-zero exclusion on the closed orthant is needed.
 The family can be non-Hermitian.
-
-Move this matrix result to QICLean once the interface for products
-of nonsymmetric factors has settled.
 -/
 
 open Matrix Finset
@@ -48,7 +45,7 @@ theorem continuous_solve {S : Type*} [TopologicalSpace S]
   refine ⟨fun t ↦ (M t)⁻¹ *ᵥ b, hi.matrix_mulVec continuous_const, fun t ↦ ?_⟩
   rw [← LinearMap.toMatrix'_mulVec, mulVec_mulVec]
   change (M t * (M t)⁻¹) *ᵥ b = b
-  rw [mul_nonsing_inv _ (hu t),one_mulVec]
+  rw [mul_nonsing_inv _ (hu t), one_mulVec]
 
 /-- The selected coordinates stay positive all along a segment. -/
 theorem continue_positive (hs : 0 ≤ σ) (b : ι → ℝ)
@@ -62,7 +59,7 @@ theorem continue_positive (hs : 0 ≤ σ) (b : ι → ℝ)
     ∃ z, F σ z = b ∧ ∀ i, p i → 0 < z i := by
   let S := Set.Icc 0 σ
   have : PreconnectedSpace S := isPreconnected_iff_preconnectedSpace.mp isPreconnected_Icc
-  obtain ⟨z,hz,he⟩ := continuous_solve (fun t : S ↦ F t) b
+  obtain ⟨z, hz, he⟩ := continuous_solve (fun t : S ↦ F t) b
     (fun v i ↦ (hc v i).comp continuous_subtypeVal) (fun t ↦ hk t t.property)
   let U := {t : S | ∀ i, p i → 0 < z t i}
   have hu : IsClopen U := by
@@ -76,9 +73,9 @@ theorem continue_positive (hs : 0 ≤ σ) (b : ι → ℝ)
     · simp only [U, Set.ofPred_forall]
       exact isOpen_iInter_of_finite fun i ↦ isOpen_iInter_of_finite fun _ ↦
         isOpen_lt continuous_const (continuous_pi_iff.mp hz i)
-  have hv : U = Set.univ := hu.eq_univ ⟨⟨0,le_rfl,hs⟩,start _ (he ⟨0,le_rfl,hs⟩)⟩
-  let t : S := ⟨σ,hs,le_rfl⟩
-  exact ⟨z t,he t,show t ∈ U by rw [hv]; exact Set.mem_univ _⟩
+  have hv : U = Set.univ := hu.eq_univ ⟨⟨0, le_rfl, hs⟩, start _ (he ⟨0, le_rfl, hs⟩)⟩
+  let t : S := ⟨σ, hs, le_rfl⟩
+  exact ⟨z t, he t, show t ∈ U by rw [hv]; exact Set.mem_univ _⟩
 
 end ManyBody.InversePositive
 

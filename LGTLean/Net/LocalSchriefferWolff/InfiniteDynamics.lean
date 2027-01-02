@@ -33,8 +33,6 @@ conjugation to a potential `Ψ`, by `ManyBody.Potential.totalOn_conjPot`, which 
 `Σ_Z ‖Ψ_Z‖ ≤ ‖Ψ‖_0`. This needs `‖Q‖_κ` small; in general one conjugates `m` times with
 `e^{Q_Λ / m}`. No Lieb–Robinson bound is used, and the set of sites need not be countable.
 
-This file mentions no gauge theory and belongs in QICLean.
-
 Source for the existence of the dynamics, under a condition of the same kind: Bratteli and Robinson,
 *Operator Algebras and Quantum Statistical Mechanics 2*, Theorem 6.2.4.
 

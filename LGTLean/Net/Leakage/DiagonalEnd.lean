@@ -12,8 +12,6 @@ Let `b` be a basis, indexed by `κ`, of a vector space `M` with the norm in whic
 A function `f` on `κ`, bounded or not, defines the operator `ManyBody.diagonalEnd b f` that
 multiplies the coefficients in the basis `b` by `f`. This file contains its products, sums and
 commutators, and the bound of its norm by `sup |f|`.
-
-This file mentions no gauge theory and belongs in QICLean.
 -/
 
 open LGT

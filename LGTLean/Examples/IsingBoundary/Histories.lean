@@ -55,7 +55,7 @@ theorem collect_sum {I : Type*} (s : Finset I) (g : Finset E → Finset E → I 
 
 theorem collect_add (g G : Finset E → Finset E → ℝ) :
     collect src dst (fun D F ↦ g D F + G D F) = collect src dst g + collect src dst G := by
-  simp only [collect,sum_add_distrib]
+  simp only [collect, sum_add_distrib]
 
 theorem collect_swap (g : Finset E → Finset E → ℝ) :
     collect src dst (fun D F ↦ g F D) = collect src dst g := by
@@ -63,7 +63,7 @@ theorem collect_swap (g : Finset E → Finset E → ℝ) :
 
 theorem collect_mul (g : Finset E → Finset E → ℝ) (c : ℝ) :
     collect src dst (fun D F ↦ g D F * c) = collect src dst g * c := by
-  simp only [collect,sum_mul]
+  simp only [collect, sum_mul]
 
 theorem collect_mono {g G : Finset E → Finset E → ℝ}
     (h : ∀ D F, g D F ≤ G D F) : collect src dst g ≤ collect src dst G :=
@@ -72,7 +72,7 @@ theorem collect_mono {g G : Finset E → Finset E → ℝ}
 theorem Histories.joint (H : Histories src dst P w h) (a u v : 𝕊) :
     (∑ D ∈ layer src dst a, ∑ F ∈ layer src dst a, w D u * w F v) =
       h u * h (u + a) * (h v * h (v + a)) := by
-  simp only [← mul_sum,← sum_mul,H.total]
+  simp only [← mul_sum, ← sum_mul, H.total]
 
 theorem Histories.mixed (H : Histories src dst P w h) (u v : 𝕊) :
     collect src dst (fun D F ↦ w D u * w F v) ≤ mass h * (h u * h v) := by
@@ -82,7 +82,7 @@ theorem Histories.mixed (H : Histories src dst P w h) (u v : 𝕊) :
     have hc := sum_le_sum (s := univ) (fun a _ ↦
       show 2 * (h (u + a) * h (v + a)) ≤ h (u + a) ^ 2 + h (v + a) ^ 2 by
         linarith only [sq_nonneg (h (u + a) - h (v + a))])
-    rw [← mul_sum,sum_add_distrib,ht,ht] at hc
+    rw [← mul_sum, sum_add_distrib, ht, ht] at hc
     linarith only [hc]
   refine le_trans (le_of_eq ?_) (mul_le_mul_of_nonneg_right he (mul_nonneg (H.pos _) (H.pos _)))
   unfold collect

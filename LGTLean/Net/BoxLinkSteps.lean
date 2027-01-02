@@ -24,8 +24,6 @@ in space with `q ≤ 2 s / m`.
 `LGTLean/Net/BoxClusterMoments.lean` has exponential moments for the number of the blocks that are
 met by the clusters of a set of blocks. Here the factor `q`, which is of the order of the time step,
 is needed: the bound is summed over all links in space of a block.
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open Finset LGT.Clusters

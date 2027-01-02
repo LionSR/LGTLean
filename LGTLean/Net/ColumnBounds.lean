@@ -21,8 +21,6 @@ sub-box with the corners `lo` and `hi`.
 * `LGT.CubicCells.abs_mean_ratio_link_sub_le`: **the mean of the quotient for a closed link differs
   from `1 / |B|` by at most the probability of this event for independent elements, whatever the
   probabilities of all other elements are**, in the box and outside.
-
-This file mentions no quantum model; it belongs in QICLean.
 -/
 
 open Finset

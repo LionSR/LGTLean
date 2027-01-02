@@ -32,10 +32,6 @@ A finite group with the discrete topology is a compact group, and every represen
 continuous; this is how the finite-group statements of `LGTLean.States.TensorProductIrreducibles`
 and `LGTLean.States.CompleteReducibility` are obtained from the compact ones.
 
-This file mentions no gauge theory; it belongs in QICLean next to `ProjectiveRepresentation`,
-and moves there with the next QICLean pin, together with `LGTLean.States.UnitaryReducibility`
-and `LGTLean.States.CompleteReducibility`.
-
 Source: Kull, Molnár, Zohar and Cirac, arXiv:1708.00362v2, line 446 (`G` finite or compact Lie),
 and the proofs of `prop:HBsturct` (lines 1940–1949), where complete reducibility (stated without
 proof at lines 481–486) is used, and of `lem:WigEckClassA` (lines 2320–2336), where the

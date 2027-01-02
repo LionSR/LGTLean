@@ -26,9 +26,6 @@ other, until there is none left.
 
 This is the exploration in the proof of Lemma `cor:OSSS` of H. Duminil-Copin, A. Raoufi, V. Tassion,
 arXiv:1705.03104v2, without the choice of a box.
-
-This file mentions no gauge theory. It moves to QICLean together with
-`LGTLean/Net/DecisionTree.lean`.
 -/
 
 open Finset LGT.Clusters

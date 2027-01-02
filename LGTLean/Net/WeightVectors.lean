@@ -19,10 +19,6 @@ with `T θ m = χ(θ) m` for every `θ`. Weight vectors of pairwise distinct wei
 all vanish: the argument of Dedekind's independence of characters. Applied to the gauge
 transformations of an abelian group, it separates the components of a state by their charges.
 
-This file mentions no gauge theory; it belongs in QICLean or Mathlib. It is stated here for the
-charge sectors of the auxiliary `U(1)` field (`LGTLean/Reduction/FermionElimination/
-AuxiliaryU1Physical.lean`) and moves with the next QICLean release.
-
 ## Main results
 
 * `LGT.eq_zero_of_sum_eq_zero_of_weight` — weight vectors of pairwise distinct weights summing to

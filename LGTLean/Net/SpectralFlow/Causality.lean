@@ -11,8 +11,6 @@ import QICLean.ManyBody.Sites.Product.ProductVector
 
 A unitary with a finite propagation radius gives a finite correlation range from
 a product input. This includes gates that overlap and commute within a layer.
-
-This belongs with the geometry and circuit tools in QICLean once their interface settles.
 -/
 
 open Finset Matrix

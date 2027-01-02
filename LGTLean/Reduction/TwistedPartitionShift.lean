@@ -16,8 +16,6 @@ sector, `P Γ = Γ P = Γ`, then
 
 (`LGT.IsThermalFamily.twistedPartition_eq_of_shift`). For a gauge theory the sector is that of
 static charges, and `u - u'` a linear function of the abelian electric flux.
-
-The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open ManyBody

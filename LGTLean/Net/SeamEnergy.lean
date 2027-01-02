@@ -19,8 +19,6 @@ If between `K₁` and `K₂` the sum `Σ_{e ∈ A} (⟨σ σ⟩_e - J_e ⟨σ σ
 `Z_J(K₂) e^{(K₂ - K₁) Γ} ≤ Z(K₂)` (`LGT.Ising.signed_mul_exp_le`).
 
 *Proof.* The sum is the derivative of `log (Z/Z_J)`, and `Z_J ≤ Z` at `K₁`.
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open Finset

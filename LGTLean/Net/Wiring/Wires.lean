@@ -12,8 +12,6 @@ import Mathlib.Data.Fintype.Sum
 Each new node consumes its input ends and sends one segment to the
 next layer for each such end. The number of ports at all old nodes
 is unchanged.
-
-The circuit estimates belong in QICLean with the cut-rank interface.
 -/
 
 open Finset

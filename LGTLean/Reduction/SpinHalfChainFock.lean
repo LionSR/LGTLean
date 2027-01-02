@@ -21,8 +21,6 @@ spins that ends at the spin zero the state is a constant, that is, a state of th
 * span the states without total charge (`LGT.SpinHalfChain.mem_span_pathState`), and
 * the hop between neighbouring vertices has nonnegative coefficients in them
   (`LGT.SpinHalfChain.hop_pathState`).
-
-The statements mention no gauge theory; the file moves to QICLean.
 -/
 
 namespace LGT

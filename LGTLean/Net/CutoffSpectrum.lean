@@ -40,8 +40,6 @@ by `μ_k(p)`, while `μ_k` is the `k`-th min–max value of `H` on `L`.
 `⟨y, H y⟩ = ⟨x, H x⟩ - 2 Re ⟨z, V y⟩ - ⟨z, H z⟩ ≤ e ‖y‖² + 2 v ‖y‖ ‖z‖ - (Λ - v - e) ‖z‖²`,
 which is at most `(e + v² / (Λ - v - e)) ‖y‖²`. The same inequality shows that `P` is injective on
 `W`, so `P W` is a trial space for the truncated operator.
-
-This file mentions no gauge theory and belongs in QICLean.
 -/
 
 open Filter Topology LGT

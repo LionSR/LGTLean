@@ -20,8 +20,6 @@ multiplication with a real function `d` on `ℓ²(X)`, which need not be bounded
   `ManyBody.LocalSplitting` and all their bounds;
 * `LGT.rotation_apply_mem`: `Y_n` and `Y_n*` preserve the closed subspaces that the local algebras
   preserve.
-
-The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open ManyBody ManyBody.Potential NormedSpace Filter

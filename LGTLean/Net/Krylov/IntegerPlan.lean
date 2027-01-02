@@ -12,9 +12,6 @@ import LGTLean.Net.Krylov.IntegerVector
 Run the search once, allocate one table per occupied block,
 then form the window. The count is the sum of lengths of
 the tables, including the comparisons.
-
-Move this ratio calculation to QICLean once the interface for the
-four-term equations has settled.
 -/
 
 open Finset
@@ -42,7 +39,7 @@ def run :=
   let T := Z.tables p.1 w k
   let a := T.emit (n + 1) p.1 w k S
   let m := ∑ b ∈ blocks n p.1 w k, (T.fetch b).entries.size
-  (⟨p.1,a,p.2 + m⟩ : Report)
+  (⟨p.1, a, p.2 + m⟩ : Report)
 
 theorem size_le : (Z.run w k S).array.values.size ≤ min (n + 2) (2 * w + 3) :=
   Tables.emit_bound _ _ _ _ _ _
@@ -54,12 +51,12 @@ include h
 theorem Models.center : (Z.run w k S).center = D.seek := h.search.1
 
 theorem Models.work : (Z.run w k S).work = D.totalWork w k := by
-  simp only [run,tables_work,totalWork,h.search.1]
-  rw [IntegerChain.search,h.scan_eq _ _ _ le_rfl]
+  simp only [run, tables_work, totalWork, h.search.1]
+  rw [IntegerChain.search, h.scan_eq _ _ _ le_rfl]
 
 theorem Models.get (hj : D.seek ≤ n + 1) (i : Fin (n + 2)) :
     (Z.run w k S).array.atSite i = if i ∈ D.selected w then D.integers k S i else 0 := by
-  simp only [run,h.search.1]
+  simp only [run, h.search.1]
   split
   next hi => exact (h.gives hj w k).emit S hi
   next hi => exact Tables.emit_out _ _ _ _ _ _ hi

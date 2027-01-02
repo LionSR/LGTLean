@@ -10,8 +10,6 @@ import LGTLean.Net.ThreeRegions.Triangle
 
 The measurement accepts the original state and rejects the state
 obtained by taking either route. Both identities are homogeneous.
-
-These finite-register lemmas belong with site placement and channels in QICLean.
 -/
 
 open Finset Matrix ManyBody.SpectralFlow ManyBody.Crossing

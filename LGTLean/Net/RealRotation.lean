@@ -10,8 +10,6 @@ import Mathlib.Analysis.SpecialFunctions.Complex.Arg
 
 For any real `(a, h)` there is a unit pair `(c, s)` with `c² + s² = 1`, `h = √(a² + h²) (c² - s²)`
 and `a = √(a² + h²) (2 c s)` (`LGT.QubitField.exists_rotation`).
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 noncomputable section

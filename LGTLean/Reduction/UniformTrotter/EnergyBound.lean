@@ -24,8 +24,6 @@ the links `E`. Let every link lie in at most `n` loops, let every loop have at m
 
 The constants do not contain `1/g`: the large coefficient of `B` enters only through the energy of
 the state.
-
-The statements mention no gauge theory; the file moves to QICLean with `LGT.FluxTail`.
 -/
 
 open scoped ENNReal ComplexConjugate lp

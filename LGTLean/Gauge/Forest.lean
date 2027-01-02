@@ -23,9 +23,6 @@ the auxiliary `U(1)` field of arXiv:1905.00652, lines 764–833, where the physi
 enlarged theory carry, for each charge distribution of the matter, the fluxes of that
 divergence.
 
-This file mentions only graphs; it belongs in QICLean or Mathlib with `LGT.Lattice` once the
-interface of lattices is settled there.
-
 ## Main definitions
 
 * `LGT.Lattice.IsForest` — the lattice has no cycle: every closed path that follows no link twice

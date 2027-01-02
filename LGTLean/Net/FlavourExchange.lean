@@ -26,8 +26,8 @@ fermions with a strong repulsion, or with a strong electric field energy of a la
 For two flavours `Π_{xy} = 2 S⃗_x · S⃗_y + N_x N_y / 2` with the spin operators
 `S⃗_x = ½ Σ_{ab} ψ†_{x,a} σ⃗_{ab} ψ_{x,b}`.
 
-The adjoint is not used: `ψ†` need not be the adjoint of `ψ`. This file mentions no gauge theory and
-belongs in QICLean. The statements are not taken from a source.
+The adjoint is not used: `ψ†` need not be the adjoint of `ψ`. The statements are not taken from a
+source.
 
 ## Main definitions
 

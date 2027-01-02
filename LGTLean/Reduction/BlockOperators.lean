@@ -32,7 +32,7 @@ everything but the copy `i`, in each of which the copy is in a state `φ_r`, so 
 
 `LGTLean.Reduction.BlockEnergy` has the case of the Hamiltonians `Σ_e φ(l_e) - c Σ_k (T_k + T_k†)`
 of an abelian group, whose ground states may be chosen nonnegative; here the operators are
-arbitrary. The statements mention no gauge theory; the file moves to QICLean with `LGT.FluxTail`.
+arbitrary.
 
 ## Main definitions
 

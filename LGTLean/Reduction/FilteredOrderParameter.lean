@@ -32,8 +32,6 @@ which is the one of `LGT.propagator` (`LGT.conj_perturb_eq_heisenberg`).
 * `LGT.norm_filter_sub_localFilter_le`: **`‖Ã - Ã_F‖ ≤ ‖A‖ C e^{-c R^α}`** if `F` consists of the
   terms that are reached from the sites of `A` in fewer than `R` steps. The on-site energies `d` do
   not enter the constants, and neither does the number of the terms.
-
-The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open Filter ManyBody MeasureTheory SpectralFilter Topology LGT.LocalCutoff

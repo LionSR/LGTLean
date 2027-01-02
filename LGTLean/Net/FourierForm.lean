@@ -8,10 +8,9 @@ import LGTLean.Net.VectorForms
 /-!
 # Fourier forms measured relative to the constant state
 
-The phases need only have modulus one. A real kernel with a
-Hermitian zero-momentum matrix and a constant rest eigenvector
-gives an exact identity in squared differences. All conclusions
-hold for signed kernels. This linear algebra belongs in QICLean.
+The phases need only have modulus one. A real kernel with a Hermitian zero-momentum matrix and a
+constant rest eigenvector gives an exact identity in squared differences. All conclusions hold for
+signed kernels.
 -/
 
 open Matrix Finset ManyBody

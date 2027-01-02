@@ -45,8 +45,6 @@ and heights that the term changes. Bounded functions of the configuration
 (`ManyBody.ChargeTerms.isAwayFrom_of_diagonal`), the terms of the Hamiltonian
 (`ManyBody.ChargeTerms.isAwayFrom_term`) and their linear combinations are examples.
 
-These statements mention no gauge theory and belong in QICLean.
-
 *Source.* Tong, Albert, McClean, Preskill and Su, arXiv:2110.06942, `main_quantum.tex`, line 486,
 raise the question: "For local observables in lattice models with a finite speed limit for
 information propagation, one intuitively expects the observable error to also have a bound that

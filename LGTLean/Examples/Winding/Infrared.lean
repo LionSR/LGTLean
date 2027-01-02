@@ -51,7 +51,7 @@ omit [NeZero L] in
 private theorem coordinate_bound (hn : 0 < n) (hL : 2 * n ≤ L) (ν μ : Fin 2) :
     ((Pi.single ν (n : ZMod L) : 𝕍) μ).val ≤ n := by
   by_cases h : μ = ν
-  · rw [h,Pi.single_eq_same,ZMod.val_natCast_of_lt (by omega)]
+  · rw [h, Pi.single_eq_same, ZMod.val_natCast_of_lt (by omega)]
   simp [Pi.single_eq_of_ne h]
 
 /-- **Squared difference between neighbouring blocks in a signed ground
@@ -67,9 +67,9 @@ theorem signed_average_sub_sq_le (ha : 0 < a) (hb : 0 < b) (hn : 0 < n)
       16 / (r : ℝ) + (b / a) * r / (2 * (n : ℝ) ^ 2) + 896 * (n : ℝ) ^ 2 / L := by
   let ψ := (isHermitian_twistedMatrix (torusSign s) a b).eigenfunction i
   have hψ : ∑ x, ψ x ^ 2 = 1 := by
-    simpa [ψ,sq] using (isHermitian_twistedMatrix (torusSign s) a b).sum_eigenfunction_mul i i
-  obtain ⟨B,hB,he⟩ := signed_shifted_score_deficit s ha.le hb.le hi
-  obtain ⟨m,p,hm,hm',hp,hd⟩ := exists_packed_flows hn hL ν
+    simpa [ψ, sq] using (isHermitian_twistedMatrix (torusSign s) a b).sum_eigenfunction_mul i i
+  obtain ⟨B, hB, he⟩ := signed_shifted_score_deficit s ha.le hb.le hi
+  obtain ⟨m, p, hm, hm', hp, hd⟩ := exists_packed_flows hn hL ν
   let I := Fin 2 → Fin m
   let y : 𝕍 := Pi.single ν (n : ZMod L)
   let A (j : I) (x : 𝒮) :=
@@ -83,7 +83,7 @@ theorem signed_average_sub_sq_le (ha : 0 < a) (hb : 0 < b) (hn : 0 < n)
       (m : ℝ) ^ 2 * (16 / (n : ℝ) ^ 2) := by
     rw [sum_comm]
     exact (sum_le_sum (s := univ) (fun j _ ↦ sum_dipole_flip_sq hn (by omega : n ≤ L)
-      (p j) (p j + y) x)).trans_eq (by rw [sum_const,card_univ,nsmul_eq_mul,hc])
+      (p j) (p j + y) x)).trans_eq (by rw [sum_const, card_univ, nsmul_eq_mul, hc])
   have ht := sum_moment_le ha.le hb.le (show Function.Involutive τ from by
     unfold Function.Involutive; decide) hB ψ hψ A hA hg F
     (dipole_field_reward hn (by omega) ν p hd) hr
@@ -92,8 +92,8 @@ theorem signed_average_sub_sq_le (ha : 0 < a) (hb : 0 < b) (hn : 0 < n)
     exact sum_average_translate hb hi (p j) y (n := n) (fun μ ↦ by
       have hh := hp j μ
       have hy : (y μ).val ≤ n := coordinate_bound hn hL ν μ
-      omega) (fun x z ↦ (x-z)^2)
-  rw [sum_congr rfl fun j _ ↦ ht' j, sum_const,card_univ,nsmul_eq_mul,hc] at ht
+      omega) (fun x z ↦ (x - z) ^ 2)
+  rw [sum_congr rfl fun j _ ↦ ht' j, sum_const, card_univ, nsmul_eq_mul, hc] at ht
   exact unpack ha hn hr hm hm' (ht.trans (add_le_add_left he _))
 
 end LGT.Ising

@@ -18,8 +18,7 @@ For a Hermitian matrix `H` on a finite basis, `gibbs H = e^{-H} / Tr e^{-H}` is 
 
 `S(σ) - ⟨H⟩_σ ≤ log Tr e^{-H}`, with equality for `σ = gibbs H`.
 
-This is Klein's inequality for the relative entropy of `σ` with respect to `gibbs H`. The file
-mentions no gauge theory; it moves to QICLean.
+This is Klein's inequality for the relative entropy of `σ` with respect to `gibbs H`.
 
 ## Main definitions
 

@@ -39,8 +39,8 @@ namespace LGT
 
 namespace OpenChain
 
-/-- If `A B = B diag(d)` with `B` invertible, the numbers `d` are the eigenvalues of `A` with
-their multiplicity. This mentions no gauge theory and belongs in QICLean. -/
+/-- If `A B = B diag(d)` with `B` invertible, the numbers `d` are the eigenvalues of `A` with their
+multiplicity. -/
 theorem sum_eigenvalues_eq {ι : Type*} [Fintype ι] [DecidableEq ι] {A B : Matrix ι ι ℂ}
     (hA : A.IsHermitian) (hB : IsUnit B) {d : ι → ℝ}
     (h : A * B = B * diagonal (fun i ↦ (d i : ℂ))) {M : Type*} [AddCommMonoid M] (f : ℝ → M) :

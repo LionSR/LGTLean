@@ -39,8 +39,8 @@ theorem chart_word (t : ℕ) : chart (ket (triangle x y) false t) = word x y := 
   rw [chart_ket, ← pairFun_monomial_ketExponent, chart_pairFun, word]
 
 theorem word_eq :
-    word x y = X (1,2) ^ x 0 * X (2,0) ^ x 1 * X (0,1) ^ x 2 *
-      (X (2,1) ^ y 0 * X (0,2) ^ y 1 * X (1,0) ^ y 2) := by
+    word x y = X (1, 2) ^ x 0 * X (2, 0) ^ x 1 * X (0, 1) ^ x 2 *
+      (X (2, 1) ^ y 0 * X (0, 2) ^ y 1 * X (1, 0) ^ y 2) := by
   rw [← chart_word x y 0, chart_ket]
   simp [ketProduct, triangle, quanta]
   ring
@@ -62,8 +62,8 @@ theorem Counts.off_of_ne {i j : Fin 3} {z : ℂ} {F : PairPoly} (h : Counts (i, 
 
 theorem word_powers : Powers false 0 1 2 (counts x) (counts y) (word x y) := by
   have hp (i j : Fin 3) (hij : i ≠ j) :
-      Counts (i,j) (triangle x y i j) (word x y) := by
-    have h := counts_monomial (i,j) (ketExponent false (triangle x y))
+      Counts (i, j) (triangle x y i j) (word x y) := by
+    have h := counts_monomial (i, j) (ketExponent false (triangle x y))
     rw [ketExponent_apply, ite_eq_right hij, ite_eq_left rfl] at h
     exact h.off_of_ne hij
   exact ⟨hp 1 2 (by decide), hp 2 0 (by decide), hp 0 1 (by decide),

@@ -29,8 +29,6 @@ For `δ = [H₀, ·]` this is `e^S (H₀ + D + W) = (H₀ + D + tanh (ad S / 2) 
 The proof is Duhamel's formula `δ(e^S) = Σ_k (ad S)^k (δ(S)) / (k + 1)! · e^S` and the identity
 `((e^x - 1) / x) x coth x = e^x - tanh (x / 2)` of power series.
 
-The file states no gauge theory and belongs in QICLean.
-
 Source: Bravyi, DiVincenzo and Loss, Ann. Phys. 326 (2011) 2793, arXiv:1105.0675,
 `longSWpaper_v5.tex`, `transformed1` (line 920) and `Heff` (line 981), in finite dimension. The
 extension

@@ -32,8 +32,6 @@ The last statement is, for an invertible `A = a²`, the arithmetic–geometric m
 numerical range: if `P = a S a⁻¹` and `Q = a⁻¹ S a`, then `P Q* = a S S* a⁻¹` has `‖S‖²` in its
 spectrum, while `2 (P Q* + Q P*) ≤ (P + Q) (P + Q)* ≤ ‖P + Q‖²`.
 
-The file states no gauge theory and belongs in QICLean.
-
 *Source.* G. Corach, H. Porta and L. Recht, *An operator inequality*, Linear Algebra Appl. 142
 (1990) 153–158, for the inequality; R. Bhatia and C. Davis, *More matrix forms of the
 arithmetic–geometric mean inequality*, SIAM J. Matrix Anal. Appl. 14 (1993) 132–136. The statement

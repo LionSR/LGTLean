@@ -24,9 +24,6 @@ of `D''` and a factor that no other element constrains.
 The information `P O` on the elements that are not revealed does no harm, by the positive
 association. So the two means are close if the exploration in the law for `D` alone is good with a
 high probability. No coupling of the two laws is used.
-
-This file mentions no gauge theory. It moves to QICLean together with
-`LGTLean/Net/RandomCluster.lean`.
 -/
 
 open Finset LGT.DecisionTree

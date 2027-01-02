@@ -20,8 +20,6 @@ from the mean of a plaquette, up to an error that contains the sum of the coupli
 couplings in time to the power of the half height (`LGT.CubicCells.coupledMean_plaq_le`), and the
 mean of a link at `x₀` without its own coupling is at most this error
 (`LGT.CubicCells.coupledMean_link_le`).
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open Finset

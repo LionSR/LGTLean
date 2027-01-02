@@ -10,9 +10,6 @@ import LGTLean.Net.Syndrome.Tiles
 
 The input is any normalized density matrix. At zero discount and
 zero threshold one recovers the probability of the full ground space.
-
-These finite-system lemmas belong with measurement in QICLean once
-the subspace and weight interfaces settle.
 -/
 
 open Finset Matrix

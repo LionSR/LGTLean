@@ -27,8 +27,6 @@ The functions `a_v` contain the flux potentials of `LGT.FluxPotential.exists_pot
 raise the energy of all states to the ground state energy, and a constant for the violation of the
 conditions on the digits. The terms `Δ (1 - P_l)` then give the gap.
 
-The statements mention no gauge theory; the file moves to QICLean.
-
 ## Main definitions
 
 * `LGT.FluxPotential.constrain` — the term `P_l b_l P_l`.

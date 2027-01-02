@@ -31,8 +31,6 @@ of `δ` and of the mean of the height (in this library `LGTLean/Net/Leakage/Eige
 couplings may there grow with the height, and no growth of the diagonal is used. Here no gap, no
 isolation and no mean are assumed; the hypothesis is instead that the energy `Λ n` of the tails
 passes `μ`, and the bound decreases faster than exponentially when `Λ` grows without bound.
-
-This file mentions no gauge theory and belongs in QICLean.
 -/
 
 open Filter Topology LGT

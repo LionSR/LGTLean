@@ -18,8 +18,6 @@ it is
 (`LGT.PatternGap.secondForm`), up to an error of the third order in the size of the interaction `B`
 (`LGT.PatternGap.norm_expConj_sub_second_le`). The error decays with the distance of the states in
 the same way as the matrix elements.
-
-The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open ManyBody LGT.FluxTail LGT.ProductVacuum

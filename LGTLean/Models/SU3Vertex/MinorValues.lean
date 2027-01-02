@@ -33,10 +33,10 @@ def minorStay {R : Type*} [Add R] [Sub R] [Mul R] [One R]
 theorem minor_pack (w : Bool × Fin 3 → ℕ) (i j k : Fin 3) (F : PairPoly) :
     minorNum w i j k F =
       C (legFactor w i) * C (legFactor w j) * diagonalMinor i j k F -
-      X (j,i) * X (i,j) * reroute i j k (reroute j k i F) +
-      C (legFactor w j) * (X (j,i) * X (i,j) * contract i j F) +
-      C (legFactor w j) * (X (j,i) * X (i,k) * pderiv (j,k) (reroute i j k F)) +
-      C (legFactor w i) * (X (j,k) * X (i,j) * pderiv (i,k) (reroute j k i F)) := by
+      X (j, i) * X (i, j) * reroute i j k (reroute j k i F) +
+      C (legFactor w j) * (X (j, i) * X (i, j) * contract i j F) +
+      C (legFactor w j) * (X (j, i) * X (i, k) * pderiv (j, k) (reroute i j k F)) +
+      C (legFactor w i) * (X (j, k) * X (i, j) * pderiv (i, k) (reroute j k i F)) := by
   unfold minorNum
   ring
 
@@ -48,7 +48,7 @@ theorem Powers.minor_expansion (h : Powers false i j k x y F)
       C (legFactor w i - (y k - 1)) * (loop false i j k * cut true i j k F) := by
   have hx := (h.after_cut hij hik hjk).c
   have hy := (h.flip.after_cut hij hik hjk).c
-  obtain ⟨ha,hb,hc,hu,hv,hw⟩ := h
+  obtain ⟨ha, hb, hc, hu, hv, hw⟩ := h
   simp only [arrow, Counts, Bool.not_false, Bool.false_eq_true, ite_true, ite_false,
     Pi.sub_apply, Pi.one_apply] at ha hb hc hu hv hw hx hy
   rw [minor_pack, diagonalMinor_eq hij hik hjk, contract_number hij, cross_left hij hik hjk,
@@ -62,7 +62,7 @@ theorem minor_symm (i j : Fin 3) (F : PairPoly) :
   unfold minor
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun a _ ↦ Finset.sum_congr rfl fun b _ ↦ ?_
-  rw [pderiv_comm (i,b)]
+  rw [pderiv_comm (i, b)]
   ring
 
 end LGT.SU3Vertex.LoopChart

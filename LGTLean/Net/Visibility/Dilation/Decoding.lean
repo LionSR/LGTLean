@@ -14,8 +14,6 @@ A decoder error bound on the system alone gives a bound with the
 same scale when the input is entangled with an arbitrary reference.
 Two states with identical reference marginal have one common ideal
 expectation.
-
-These finite-register lemmas belong with site placement and channels in QICLean.
 -/
 
 open Finset Matrix QuantumCircuit ManyBody.SpectralFlow

@@ -8,9 +8,9 @@ import LGTLean.Net.SpectralFlow.Localization
 /-!
 # A support-sensitive estimate for inverse transport
 
-Rather than multiply a worst-case bound by the size of a test region, retain the sum of
-the decaying weights over pairs of sites. This form can be averaged over many representatives
-of a logical observable. It belongs with spectral flow in QICLean when the net interface settles.
+Rather than multiply a worst-case bound by the size of a test region, retain the sum of the decaying
+weights over pairs of sites. This form can be averaged over many representatives of a logical
+observable.
 -/
 
 open Matrix Finset SpectralFilter

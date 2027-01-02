@@ -25,8 +25,6 @@ Let `H = d + T`, and let `F` be a subspace, for example the states with a given 
   energies in `F` are at least `E + (1 - r) m - η`.
 
 No configuration without energy is needed.
-
-The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open ManyBody LGT.FluxTail LGT.LocalCutoff

@@ -33,7 +33,7 @@ theorem LoopChart.LoopChain.exists_gap_vector (Q : LoopChain) (s : Bool) (n t : 
       IsSimpleGap (Q.weight (n + 1) t s) r ∧
       sector (Q.weight (n + 1) t s) ⊓ Module.End.eigenspace seventhCasimir (r : ℂ) =
         Submodule.span ℂ {Q.lift s n t (fun i ↦ (v i : ℂ))} := by
-  obtain ⟨l,v,h⟩ := Q.bottom n t (perronFor _)
+  obtain ⟨l, v, h⟩ := Q.bottom n t (perronFor _)
   exact ⟨l / Q.totalScale n t, v, h.strict, LoopChain.simpleGap s h,
     LoopChain.level_eigenspace s le_rfl (LoopChain.firstLevel h)⟩
 
@@ -42,9 +42,9 @@ in every sector of dimension at least two. This is a partial result on
 the conjecture before Eq. (76) in arXiv:2407.19181v2, for Eq. (67). -/
 theorem exists_simple_gap_seventhCasimir {w : Bool × Fin 3 → ℕ}
     (hw : 2 ≤ Module.finrank ℂ (sector w)) : ∃ r, IsSimpleGap w r := by
-  obtain ⟨Q,s,n,t,rfl⟩ := exists_long_chain hw
-  obtain ⟨r,_,_,hr,_⟩ := Q.exists_gap_vector s n t
-  exact ⟨r,hr⟩
+  obtain ⟨Q, s, n, t, rfl⟩ := exists_long_chain hw
+  obtain ⟨r, _, _, hr, _⟩ := Q.exists_gap_vector s n t
+  exact ⟨r, hr⟩
 
 /-- **First and second positive levels**, both with multiplicity one.
 For the monotonicity of the ratio of their eigenvectors see
@@ -53,11 +53,11 @@ before Eq. (76) of arXiv:2407.19181v2 concerning those two levels. -/
 theorem exists_two_simple_levels_seventhCasimir {w : Bool × Fin 3 → ℕ}
     (hw : 3 ≤ Module.finrank ℂ (sector w)) :
     ∃ a b, IsSimpleGap w a ∧ IsSimpleLevel w a b := by
-  obtain ⟨Q,s,n,t,rfl⟩ := exists_long_chain (le_trans (by decide : 2 ≤ 3) hw)
+  obtain ⟨Q, s, n, t, rfl⟩ := exists_long_chain (le_trans (by decide : 2 ≤ 3) hw)
   rw [Q.dimension] at hw
   have : Nonempty (Fin n) := ⟨⟨0, by omega⟩⟩
-  obtain ⟨a,b,_,_,_,_,ha,hb,_⟩ := Q.two_levels s n t (perronFor _) (perronFor _)
-  exact ⟨a,b,ha,hb⟩
+  obtain ⟨a, b, _, _, _, _, ha, hb, _⟩ := Q.two_levels s n t (perronFor _) (perronFor _)
+  exact ⟨a, b, ha, hb⟩
 
 /-- **Full nondegeneracy through dimension four**, for the operator in
 arXiv:2407.19181v2, Eq. (67), conjecture immediately before Eq. (76).

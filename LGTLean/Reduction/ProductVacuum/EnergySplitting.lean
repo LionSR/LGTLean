@@ -19,8 +19,6 @@ terms (`LGT.ProductVacuum.IsTwoScale.norm_energy_sub_le`).
 *Proof.* The difference of the energies is an analytic function of the couplings
 (`LGT.ProductVacuum.IsTwoScale.exists_analytic_energy`) that vanishes when the couplings of one of
 the sets vanish. Apply the Schwarz lemma once for each set.
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open ManyBody Metric

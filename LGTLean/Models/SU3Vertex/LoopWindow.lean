@@ -36,8 +36,8 @@ theorem local_contact (pf : PerronFor (Fin (n + 1)))
       (Q.volumeAt n i) (Q.volumeAt n o)
       (Q.mat (!s) n t o o - backwardMass (Q.mat (!s) n t) o) r a b c d e) :
     localContact s (Q.leftCounts n i) (Q.rightCounts n i) t r a b c d e := by
-  rw [Q.front_at _ _ _ h₁ h₂,Q.opposite_at s n t h₁,Q.prior_at _ _ _ h₀,
-    Q.residual_at s n t pf h₀,Q.site_at,Q.site_at,volumeAt,← Q.left_sub n h₀] at h
+  rw [Q.front_at _ _ _ h₁ h₂, Q.opposite_at s n t h₁, Q.prior_at _ _ _ h₀,
+    Q.residual_at s n t pf h₀, Q.site_at, Q.site_at, volumeAt, ← Q.left_sub n h₀] at h
   exact h
 
 theorem local_window (pf : PerronFor (Fin (n + 1))) (hq : Q.Arranged)
@@ -48,8 +48,8 @@ theorem local_window (pf : PerronFor (Fin (n + 1))) (hq : Q.Arranged)
   have hm := local_margins s (x := Q.leftCounts n o) (y := Q.rightCounts n l)
     (counts_nonneg _) (counts_nonneg _) (Nat.cast_nonneg t)
     (Q.ordered_left n hq o) (Q.ordered_right n hq l)
-  rw [← Q.left_step n h₀,← Q.right_step n h₂,← Q.right_step n h₁] at hm
-  obtain ⟨hd,hk,hs⟩ := hm
+  rw [← Q.left_step n h₀, ← Q.right_step n h₂, ← Q.right_step n h₁] at hm
+  obtain ⟨hd, hk, hs⟩ := hm
   have ha := Q.first_band s n t pf
   have hb := Q.first_band (!s) n t pf
   have hp := ha.rate l (show 0 < l.val by omega)
@@ -62,9 +62,9 @@ theorem local_window (pf : PerronFor (Fin (n + 1))) (hq : Q.Arranged)
       rw [Q.left_sub n h₀]; exact volume_nonneg _)
   have hD (b : Bool) (j) := (Q.connected b n t).diag_pos (Q.positiveRoots b n t) pf j
   have hδ := ha.remainder i
-  rw [Q.site_at,Q.mass_at _ _ _ pf] at hδ
-  refine ⟨⟨hp,hq',hK,hR,?_,?_,?_,volume_nonneg _,?_,?_,hδ.le,hd,
-    gap_test _ hp hK hR hk hs⟩,hs,hk⟩
+  rw [Q.site_at, Q.mass_at _ _ _ pf] at hδ
+  refine ⟨⟨hp, hq', hK, hR, ?_, ?_, ?_, volume_nonneg _, ?_, ?_, hδ.le, hd,
+    gap_test _ hp hK hR hk hs⟩, hs, hk⟩
   · rw [← Q.site_at]; exact (hD _ _).le
   · rw [← Q.site_at]; exact (hD _ _).le
   · rw [← Q.prior_at _ _ _ h₀]; exact (hD _ _).le

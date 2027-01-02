@@ -24,8 +24,6 @@ For the second statement, a null vector `u` of the matrix of size `n + 1`, when
 `D (n+1) = E (n+1) = 0` and `D n ≠ 0`, is orthogonal to one more row on each side. By the recursion
 `(j u_j)` is then a null vector too, so that `u` has one nonzero entry only, while its first and
 last entries do not vanish.
-
-The module mentions no gauge theory; it moves to QICLean when its interface is settled.
 -/
 
 open Finset Matrix

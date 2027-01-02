@@ -42,31 +42,38 @@ private def loopBounds (x : Star) : Prop :=
 
 private instance (x : Star) : Decidable (loopBounds x) := by unfold loopBounds; infer_instance
 
-private theorem bounds_fff : ∀ d e f g h : Bool, loopBounds ![false,false,false,d,e,f,g,h] := by
+private theorem bounds_fff : ∀ d e f g h : Bool,
+    loopBounds ![false, false, false, d, e, f, g, h] := by
   decide +kernel
 
-private theorem bounds_fft : ∀ d e f g h : Bool, loopBounds ![false,false,true,d,e,f,g,h] := by
+private theorem bounds_fft : ∀ d e f g h : Bool,
+    loopBounds ![false, false, true, d, e, f, g, h] := by
   decide +kernel
 
-private theorem bounds_ftf : ∀ d e f g h : Bool, loopBounds ![false,true,false,d,e,f,g,h] := by
+private theorem bounds_ftf : ∀ d e f g h : Bool,
+    loopBounds ![false, true, false, d, e, f, g, h] := by
   decide +kernel
 
-private theorem bounds_ftt : ∀ d e f g h : Bool, loopBounds ![false,true,true,d,e,f,g,h] := by
+private theorem bounds_ftt : ∀ d e f g h : Bool,
+    loopBounds ![false, true, true, d, e, f, g, h] := by
   decide +kernel
 
-private theorem bounds_tff : ∀ d e f g h : Bool, loopBounds ![true,false,false,d,e,f,g,h] := by
+private theorem bounds_tff : ∀ d e f g h : Bool,
+    loopBounds ![true, false, false, d, e, f, g, h] := by
   decide +kernel
 
-private theorem bounds_tft : ∀ d e f g h : Bool, loopBounds ![true,false,true,d,e,f,g,h] := by
+private theorem bounds_tft : ∀ d e f g h : Bool,
+    loopBounds ![true, false, true, d, e, f, g, h] := by
   decide +kernel
 
-private theorem bounds_ttf : ∀ d e f g h : Bool, loopBounds ![true,true,false,d,e,f,g,h] := by
+private theorem bounds_ttf : ∀ d e f g h : Bool,
+    loopBounds ![true, true, false, d, e, f, g, h] := by
   decide +kernel
 
-private theorem bounds_ttt : ∀ d e f g h : Bool, loopBounds ![true,true,true,d,e,f,g,h] := by
+private theorem bounds_ttt : ∀ d e f g h : Bool, loopBounds ![true, true, true, d, e, f, g, h] := by
   decide +kernel
 
-private theorem all_bounds : ∀ a b c d e f g h : Bool, loopBounds ![a,b,c,d,e,f,g,h]
+private theorem all_bounds : ∀ a b c d e f g h : Bool, loopBounds ![a, b, c, d, e, f, g, h]
   | false, false, false => bounds_fff
   | false, false, true => bounds_fft
   | false, true, false => bounds_ftf
@@ -79,7 +86,7 @@ private theorem all_bounds : ∀ a b c d e f g h : Bool, loopBounds ![a,b,c,d,e,
 theorem loop_bounds (x : Star) :
     24 ≤ 2 * firstLoops x + incidence x + localCount x ∧
     72 ≤ 3 * (firstLoops x + firstLoops (flip x)) + 5 * incidence x := by
-  have hx : ![x 0,x 1,x 2,x 3,x 4,x 5,x 6,x 7] = x := by
+  have hx : ![x 0, x 1, x 2, x 3, x 4, x 5, x 6, x 7] = x := by
     funext i; fin_cases i <;> rfl
   exact hx ▸ all_bounds (x 0) (x 1) (x 2) (x 3) (x 4) (x 5) (x 6) (x 7)
 

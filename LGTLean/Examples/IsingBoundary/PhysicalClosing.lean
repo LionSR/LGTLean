@@ -38,17 +38,17 @@ theorem exists_sharp_untwisted_closing :
         ∀ d : ℕ → ℝ, (∀ (L : ℕ) [NeZero L], 2 ≤ L → HasFirstGap (chargeClass L 1 1)
           (couplings (L := L) a (2 * |β| : ℝ)).interaction.hamiltonian (d L)) →
            Tendsto d atTop (𝓝 0)) := by
-  obtain ⟨l,hl,h⟩ := exists_sharp_even_closing
-  obtain ⟨c,hc,hc'⟩ := exists_uniform_first
-  refine ⟨l,c,hl,hc,fun {a β} ha hβ ↦ ⟨(h ha hβ).1,?_,?_⟩⟩
+  obtain ⟨l, hl, h⟩ := exists_sharp_even_closing
+  obtain ⟨c, hc, hc'⟩ := exists_uniform_first
+  refine ⟨l, c, hl, hc, fun {a β} ha hβ ↦ ⟨(h ha hβ).1, ?_, ?_⟩⟩
   · intro L _ hL
     exact hc' L hL a _ ha.le (mul_pos two_pos (abs_pos.mpr hβ.ne))
   intro he hon d hd
-  refine tendsto_order.mpr ⟨fun y hy ↦ ?_,fun y hy ↦ ?_⟩
+  refine tendsto_order.mpr ⟨fun y hy ↦ ?_, fun y hy ↦ ?_⟩
   · filter_upwards [eventually_ge_atTop 2] with L hl'
     have : NeZero L := ⟨by omega⟩
     exact hy.trans_le (hd L hl').1
-  filter_upwards [eventually_ge_atTop 2,(h ha hβ).2 he hon y hy] with L hl' hn
+  filter_upwards [eventually_ge_atTop 2, (h ha hβ).2 he hon y hy] with L hl' hn
   have : NeZero L := ⟨by omega⟩
   have hb : 0 < 2 * |β| := mul_pos two_pos (abs_pos.mpr hβ.ne)
   exact lt_of_not_ge fun h' ↦ hn ((first_iff_even hb hl' (hd L hl') y).mpr h')

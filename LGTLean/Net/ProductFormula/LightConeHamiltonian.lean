@@ -36,8 +36,6 @@ Lieb–Robinson bound, which gives the power `(|t| / r)^p` for every `p ≤ Γ`
 (`ManyBody.norm_flow_sub_flow_ball_le_of_steps`). The formula enters through its order `p` alone,
 which is at most `Υ + 1 = Γ` (`ProductFormula.IsFormulaOfOrder.le_stages_add_one`). The differences
 from the argument of the source are described in `docs/paper-gaps/cstwz19_local_observables.tex`.
-
-These statements mention no gauge theory and belong in QICLean.
 -/
 
 open Finset ManyBody

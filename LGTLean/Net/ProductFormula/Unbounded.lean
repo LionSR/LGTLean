@@ -56,8 +56,7 @@ finitely supported vectors are a core (`ManyBody.UnitaryFlow.isInvariantCore_dia
 `LGTLean/Net/ProductFormula/ChargeSteps.lean` gives the constants for an energy of charges.
 
 The source treats bounded operators only. Bounds of this kind for unbounded operators are due to
-Jahnke and Lubich, BIT Numer. Math. 40 (2000) 735. This file mentions no gauge theory and belongs in
-QICLean.
+Jahnke and Lubich, BIT Numer. Math. 40 (2000) 735.
 -/
 
 open Filter Topology NormedSpace

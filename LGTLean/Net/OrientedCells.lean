@@ -24,8 +24,7 @@ boundary of the plaquette with the normal direction `k` runs through the link `k
   every closed path of cubes through the plaquettes in `ω`**, and the choice of the surface does not
   matter.
 
-`LGTLean/Net/BoxCells.lean` has the first two modulo two. The statements mention no gauge theory;
-the file moves to QICLean.
+`LGTLean/Net/BoxCells.lean` has the first two modulo two.
 -/
 
 open Finset

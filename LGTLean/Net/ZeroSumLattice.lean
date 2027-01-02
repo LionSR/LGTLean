@@ -17,8 +17,6 @@ symmetric matrix that vanishes on the constants and inverts `G` up to constants
 `Σ_{N, Σ N = 0} exp(-π N·GN + 2πi N·X) = c Σ_{M ∈ ℤ^P / ℤ} exp(-π (M - X)·H(M - X))`,
 and the second moments correspond as in `LGTLean.Net.PoissonMoments`
 (`ManyBody.GaussianSum.IsDualPair.exists_tsum_eq`).
-
-This file mentions no gauge theory and belongs in QICLean.
 -/
 
 open Complex Matrix

@@ -34,14 +34,14 @@ def boxSites (L m n : ℕ) :=
 
 theorem mem_boxSites (hn : n ≤ L) (p : 𝕍) :
     p ∈ boxSites L m n ↔ ∀ i, m ≤ (p i).val ∧ (p i).val < n := by
-  rw [boxSites,Fintype.mem_piFinset]
+  rw [boxSites, Fintype.mem_piFinset]
   constructor
   · intro hp i
-    obtain ⟨j,hj,hij⟩ := mem_image.mp (hp i)
-    rcases mem_Ico.mp hj with ⟨h₁,h₂⟩
+    obtain ⟨j, hj, hij⟩ := mem_image.mp (hp i)
+    rcases mem_Ico.mp hj with ⟨h₁, h₂⟩
     rw [← hij, ZMod.val_natCast_of_lt (h₂.trans_le hn)]
-    exact ⟨h₁,h₂⟩
-  exact fun hp i ↦ mem_image.mpr ⟨_,mem_Ico.mpr (hp i),ZMod.natCast_zmod_val _⟩
+    exact ⟨h₁, h₂⟩
+  exact fun hp i ↦ mem_image.mpr ⟨_, mem_Ico.mpr (hp i), ZMod.natCast_zmod_val _⟩
 
 omit [NeZero L] in
 theorem card_boxSites (m : ℕ) (hn : n ≤ L) :
@@ -50,15 +50,15 @@ theorem card_boxSites (m : ℕ) (hn : n ≤ L) :
     intro i hi j hj he
     simpa only [ZMod.val_natCast_of_lt ((mem_Ico.mp hi).2.trans_le hn),
       ZMod.val_natCast_of_lt ((mem_Ico.mp hj).2.trans_le hn)] using congrArg ZMod.val he
-  rw [boxSites,Fintype.card_piFinset]
-  simp only [card_image_of_injOn hi,Nat.card_Ico,prod_const,card_univ,Fintype.card_fin]
+  rw [boxSites, Fintype.card_piFinset]
+  simp only [card_image_of_injOn hi, Nat.card_Ico, prod_const, card_univ, Fintype.card_fin]
 
 theorem boxSites_middle (hl : 4 * R ≤ L) :
     boxSites L R (2 * R) ⊆ boxSites L 0 (3 * R) := by
   intro u hu
   rw [mem_boxSites (by omega : 2 * R ≤ L)] at hu
   rw [mem_boxSites (by omega : 3 * R ≤ L)]
-  exact fun i ↦ ⟨Nat.zero_le _,(hu i).2.trans_le (by omega)⟩
+  exact fun i ↦ ⟨Nat.zero_le _, (hu i).2.trans_le (by omega)⟩
 
 /-- Space-time centre. -/
 def blockCentre (u : 𝕍) (k : ℕ) : Option (Fin 2) → ℕ
@@ -86,7 +86,7 @@ theorem sum_faceCount (d c R : ℕ) : ∑ r ∈ range R, faceCount d c r ≤ 2 :
     have := (mem_filter.mp hr).2
     have := (mem_filter.mp hs).2
     omega
-  simp only [faceCount,sum_add_distrib,sum_boole]
+  simp only [faceCount, sum_add_distrib, sum_boole]
   exact_mod_cast show _ + _ ≤ 2 by exact Nat.add_le_add h₁ h₂
 
 variable {u : Fin 2 → ZMod L} (hl : 4 * R ≤ L) (hn : 2 * k ≤ N) (hu : u ∈ boxSites L R (2 * R))
@@ -100,13 +100,13 @@ theorem block_inside :
   intro v hv
   have hv' := (mem_filter.mp hv).2
   rw [mem_boxSites (by omega : 2 * R ≤ L)] at hu
-  refine mem_image.mpr ⟨_,mem_product.mpr ⟨?_,mem_filter.mpr ⟨mem_univ _,hv' none⟩⟩,
+  refine mem_image.mpr ⟨_, mem_product.mpr ⟨?_, mem_filter.mpr ⟨mem_univ _, hv' none⟩⟩,
     (columnEquiv L N).apply_symm_apply v⟩
   rw [mem_boxSites (by omega : 3 * R ≤ L)]
   intro i
   have hi : (v (some i)).val ≤ (u i).val + r := (hv' (some i)).1
   have := hu i
-  exact ⟨Nat.zero_le _,show (v (some i)).val < 3 * R by omega⟩
+  exact ⟨Nat.zero_le _, show (v (some i)).val < 3 * R by omega⟩
 
 include hl hu hr hh in
 theorem block_radii (i : Option (Fin 2)) : sides r h i < blockCentre u k i := by
@@ -130,16 +130,16 @@ include hl hn hu hr hh in
 theorem block_internal : Disjoint B (walls _) ∧ pt L N u k ∈ B := by
   constructor
   · refine disjoint_left.mpr fun v hv hv' ↦ ?_
-    obtain ⟨i,hi⟩ := (mem_filter.mp hv').2
+    obtain ⟨i, hi⟩ := (mem_filter.mp hv').2
     have hv'' := ((mem_filter.mp hv).2 i).2
-    rw [hi,ZMod.val_zero,zero_add] at hv''
+    rw [hi, ZMod.val_zero, zero_add] at hv''
     exact (block_radii hl hu hr hh i).not_ge hv''
-  refine mem_filter.mpr ⟨mem_univ _,fun i ↦ ?_⟩
+  refine mem_filter.mpr ⟨mem_univ _, fun i ↦ ?_⟩
   have hv : (pt L N u k i).val = blockCentre u k i := by
     cases i with
     | none => exact ZMod.val_natCast_of_lt (by omega : k < N)
     | some i => rfl
   rw [hv]
-  exact ⟨Nat.le_add_right _ _,Nat.le_add_right _ _⟩
+  exact ⟨Nat.le_add_right _ _, Nat.le_add_right _ _⟩
 
 end LGT.Ising.Boundary

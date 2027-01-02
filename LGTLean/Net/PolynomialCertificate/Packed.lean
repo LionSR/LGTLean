@@ -12,9 +12,6 @@ For `k` variables of total degree `d`, this uses `(d+1)^k` slots of
 `h+1` bits. Its intended regime is small fixed degree and arity,
 with many terms after expansion. An insufficient bit budget returns
 false. There is no trust in a numerical or symbolic solver.
-
-Move the calculation to QICLean once the coefficient certificate
-interface has been tested on the vertex inequalities.
 -/
 
 open MvPolynomial

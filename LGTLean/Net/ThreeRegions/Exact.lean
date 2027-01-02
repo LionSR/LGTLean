@@ -11,8 +11,6 @@ import LGTLean.Net.ThreeRegions.Obstruction
 
 For each patch the two routes may overlap one another. Only their
 common overlap must miss the measurement, after taking neighborhoods.
-
-These finite-register lemmas belong with site placement and channels in QICLean.
 -/
 
 open Finset Matrix QuantumCircuit ManyBody.Visibility ManyBody.Visibility.Dilation

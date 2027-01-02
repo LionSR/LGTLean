@@ -10,8 +10,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Determinants and characteristic polynomials for a rank-one update
 
-All formulas are polynomial identities. They require neither inverses
-nor distinct diagonal entries. This linear algebra belongs in QICLean.
+All formulas are polynomial identities. They require neither inverses nor distinct diagonal entries.
 -/
 
 open Finset Matrix Polynomial

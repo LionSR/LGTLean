@@ -19,8 +19,6 @@ The point is that the finite projections and the Hamiltonian applied to them pre
 convergence in the sense of `TendstoLocally`. First use a core of *converging families*
 to obtain asymptotic locality, then use completeness. The part orthogonal to the band
 therefore also converges, and approximates the entire orthogonal complement in the limit.
-
-This file belongs in QICLean together with `IsIsolatedBand`.
 -/
 
 open Filter Topology

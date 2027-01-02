@@ -15,9 +15,6 @@ For N equations on N+1 variables with rows of the form
 They carry three elements of the ground ring each. No pivot
 hypothesis or division is needed, even over rings with zero
 divisors. Strict positivity is a separate question.
-
-Move this recurrence to QICLean once the interface for the
-rectangular calculation has settled.
 -/
 
 open Finset
@@ -41,24 +38,24 @@ structure Front (R : Type*) where
 
 variable {R : Type*} [CommRing R] (w : ℕ → Row R) (N : ℕ)
 
-def Row.flip (u : Row R) : Row R := ⟨u.d,u.c,u.b,u.a⟩
+def Row.flip (u : Row R) : Row R := ⟨u.d, u.c, u.b, u.a⟩
 
 def Row.step (u : Row R) (x : Front R) : Front R :=
   ⟨u.b * x.p + u.a * x.q, u.c * x.p - u.a * x.r, u.d * x.p⟩
 
 def left : ℕ → Front R
-  | 0 => ⟨1,0,0⟩
+  | 0 => ⟨1, 0, 0⟩
   | i + 1 => (w i).step (left i)
 
 def reverse (i : ℕ) := (w (N - 1 - i)).flip
 
 def right (i : ℕ) := left (reverse w N) (N - i)
 
-theorem right_last : right w N N = ⟨1,0,0⟩ := by rw [right,Nat.sub_self,left]
+theorem right_last : right w N N = ⟨1, 0, 0⟩ := by rw [right, Nat.sub_self, left]
 
 theorem right_step {i : ℕ} (hi : i < N) :
     right w N i = (w i).flip.step (right w N (i + 1)) := by
-  rw [right,right,show N - i = N - (i + 1) + 1 by omega,left,reverse,
+  rw [right, right, show N - i = N - (i + 1) + 1 by omega, left, reverse,
     show N - 1 - (N - (i + 1)) = i by omega]
 
 /-- Difference of two products at a cut. -/
@@ -75,7 +72,7 @@ theorem before {i : ℕ} (hi : i < N) : coefficient w N i =
 
 theorem after {i : ℕ} (hi : i < N) : coefficient w N (i + 1) =
     (left w i).p * (right w N i).q + (left w i).q * (right w N i).r := by
-  rw [coefficient, right_step w N hi,left]
+  rw [coefficient, right_step w N hi, left]
   simp only [cut, Row.step, Row.flip]
   ring
 
@@ -84,7 +81,7 @@ private theorem transfer (u : Row R) (x y : Front R) :
     let r := u.flip.step y
     u.a * (x.q * r.p + x.r * r.q) + u.b * cut x r =
       u.c * cut l y + u.d * (l.p * y.q + l.q * y.r) := by
-  simp only [Row.step,Row.flip,cut]
+  simp only [Row.step, Row.flip, cut]
   ring
 
 /-- The local conservation identity. No nonsingularity assumption. -/
@@ -94,7 +91,7 @@ theorem equation (ha : (w 0).a = 0) (hd : (w (N - 1)).d = 0) {i : ℕ} (hi : i <
   have h₀ : (w i).a * coefficient w N (i - 1) =
       (w i).a * ((left w i).q * (right w N i).p + (left w i).r * (right w N i).q) := by
     cases i with
-    | zero => rw [ha,zero_mul,zero_mul]
+    | zero => rw [ha, zero_mul, zero_mul]
     | succ i => rw [Nat.add_sub_cancel, before w N (by omega : i < N)]
   have h₁ : (w i).d * coefficient w N (i + 2) = (w i).d *
       ((left w (i + 1)).p * (right w N (i + 1)).q +
@@ -102,8 +99,8 @@ theorem equation (ha : (w 0).a = 0) (hd : (w (N - 1)).d = 0) {i : ℕ} (hi : i <
     by_cases h : i + 1 < N
     · rw [after w N h]
     · have hz : (w i).d = 0 := by rwa [show i = N - 1 by omega]
-      rw [hz,zero_mul,zero_mul]
-  rw [h₀,h₁,coefficient,coefficient,right_step w N hi,
+      rw [hz, zero_mul, zero_mul]
+  rw [h₀, h₁, coefficient, coefficient, right_step w N hi,
     show left w (i + 1) = (w i).step (left w i) from rfl]
   exact transfer _ _ _
 
@@ -131,9 +128,9 @@ theorem kernel (ha : (w 0).a = 0) (hd : (w (N - 1)).d = 0) {i : ℕ} (hi : i < N
   have h₁ := one_slot N z (w i).b i 0 (by omega)
   have h₂ := one_slot N z (w i).c (i + 1) 0 (by omega)
   have h₃ := one_slot N z (w i).d (i + 2) 0 (by intro h; rwa [show i = N - 1 by omega])
-  simp only [z,Nat.add_zero,Nat.sub_zero] at h₀ h₁ h₂ h₃
-  simp only [entry,sub_mul,add_mul,sum_sub_distrib,sum_add_distrib,h₀,h₁,h₂,h₃,
-    equation w N ha hd hi,sub_self]
+  simp only [z, Nat.add_zero, Nat.sub_zero] at h₀ h₁ h₂ h₃
+  simp only [entry, sub_mul, add_mul, sum_sub_distrib, sum_add_distrib, h₀, h₁, h₂, h₃,
+    equation w N ha hd hi, sub_self]
 
 end ManyBody.FourTerm
 

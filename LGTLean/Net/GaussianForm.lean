@@ -15,9 +15,6 @@ real positive definite matrices, and it is closed under the inverse
 variable (`ManyBody.GaussianSum.IsGaussian.schur`). The inverse form and the determinant are split
 into the part of the first variable and that of the Schur complement
 (`ManyBody.GaussianSum.dotProduct_inv_option`, `ManyBody.GaussianSum.det_option`).
-
-The file mentions no gauge theory and belongs in QICLean; it serves
-`LGTLean.Net.PoissonSummation`.
 -/
 
 open Complex Matrix

@@ -27,8 +27,6 @@ properties of `ν` (`LGT.ProductVacuum.IsExcitationNorm`):
 The norm need not be monotone in `|f|`. So it can be the trace norm of `f` as a matrix between the
 configurations of a set `A` of sites and those of its complement.
 
-This file mentions no gauge theory; it belongs in QICLean.
-
 ## Main definitions
 
 * `LGT.ProductVacuum.weigh` — multiplication by a function of the set of excited sites.

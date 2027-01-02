@@ -8,9 +8,6 @@ import LGTLean.Net.Syndrome.Pure
 
 /-!
 # Spectral support of a state passing all but a fixed set of checks
-
-These finite-system lemmas belong with measurement in QICLean once
-the subspace and weight interfaces settle.
 -/
 
 open Finset Matrix

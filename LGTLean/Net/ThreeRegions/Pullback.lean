@@ -13,8 +13,6 @@ import LGTLean.Net.Visibility.Dilation.Unitary
 Extension by a local identity preserves support. Changing local
 dimensions in a layer and discarding arbitrarily many registers
 at the output cost no factor in the operator norm.
-
-These finite-register lemmas belong with site placement and channels in QICLean.
 -/
 
 open Finset Matrix QuantumCircuit ManyBody.Visibility ManyBody.Visibility.Dilation

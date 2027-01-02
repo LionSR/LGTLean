@@ -13,8 +13,6 @@ One layer enlarges the support of an observable by at most one cell diameter.
 An arbitrary number of gates may overlap within a layer. Gates meeting
 the original support may be moved to one side by commutation, so the other
 gates drop out of the conjugation.
-
-This belongs with the circuit geometry of QICLean.
 -/
 
 open Matrix Finset QuantumCircuit.UnitaryCircuit

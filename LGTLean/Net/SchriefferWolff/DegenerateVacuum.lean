@@ -34,8 +34,6 @@ and the error is proportional to the number of terms, not to its square.
 *Proof.* The local Schrieffer–Wolff rotation of `LGTLean/Net/SchriefferWolff/VacuumEnergy.lean`. The
 second order of `a` is `-w_a / e_a + g_a` on the vacuum of the region, a number plus a part of `ν`;
 the total `ν` commutes with the rotation (`ManyBody.IsLocalVacuum.le_inner_add_of_commute`).
-
-This file mentions no gauge theory and belongs in QICLean.
 -/
 
 open Finset LGT

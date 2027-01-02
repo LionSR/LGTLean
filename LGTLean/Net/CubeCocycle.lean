@@ -20,8 +20,6 @@ are involutions and have the same commutation relations are conjugate by a diago
 The statement is used for the fermion elimination of `ℤ₂` lattice gauge theory
 (`LGTLean.Models.FluxMatter.Z2FermionElimination`).
 
-The statement mentions no gauge theory and moves to QICLean when `ManyBody.LocalNet` does.
-
 ## Main results
 
 * `ManyBody.exists_phase_of_cubeCocycle` — the existence of the phase.

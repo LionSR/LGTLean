@@ -75,12 +75,12 @@ theorem IsSwitchable.step (hw : ∀ D u, 0 ≤ w D u) (hs : IsSwitchable src dst
   rw [← Equiv.sum_comp (Equiv.addRight (a + b)) (fun u ↦
     w F u * w D (u + (b + (a + pairCharge x y))) *
       cost f (better h u (u + (b + (a + pairCharge x y)))) (u + b))]
-  rw [mul_sum,mul_sum,← sum_add_distrib,mul_sum]
+  rw [mul_sum, mul_sum, ← sum_add_distrib, mul_sum]
   refine sum_le_sum fun u _ ↦ ?_
   have h₁ : u + (a + b) + (b + (a + pairCharge x y)) = u + pairCharge x y := by
-    simp only [← add_assoc,cancel_pair]
-  have h₂ : u + (a + b) + b = u + a := by rw [← add_assoc,cancel_pair]
-  simp only [Equiv.coe_addRight,h₁,h₂,he,min_self]
+    simp only [← add_assoc, cancel_pair]
+  have h₂ : u + (a + b) + b = u + a := by rw [← add_assoc, cancel_pair]
+  simp only [Equiv.coe_addRight, h₁, h₂, he, min_self]
   rw [hab]
   have ht := mul_le_mul_of_nonneg_left
     (cost_step f (better h u (u + pairCharge x p))

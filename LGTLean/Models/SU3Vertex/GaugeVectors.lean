@@ -51,11 +51,12 @@ def restore (v : Fin (n + 1) → ℂ) (i : Fin (n + 1)) := v i / (Q.stretch i.va
 
 theorem encode_restore (v : Fin (n + 1) → ℂ) : Q.encode n (Q.restore n v) = v := by
   funext i
-  rw [encode_apply,restore,mul_div_cancel₀ _ (Int.cast_ne_zero.mpr (Q.stretch_pos i.val).ne')]
+  rw [encode_apply, restore, mul_div_cancel₀ _ (Int.cast_ne_zero.mpr (Q.stretch_pos i.val).ne')]
 
 theorem restore_encode (v : Fin (n + 1) → ℂ) : Q.restore n (Q.encode n v) = v := by
   funext i
-  rw [restore,encode_apply,mul_div_cancel_left₀ _ (Int.cast_ne_zero.mpr (Q.stretch_pos i.val).ne')]
+  rw [restore, encode_apply,
+    mul_div_cancel_left₀ _ (Int.cast_ne_zero.mpr (Q.stretch_pos i.val).ne')]
 
 theorem encode_injective : Function.Injective (Q.encode n) :=
   Function.LeftInverse.injective (Q.restore_encode n)
@@ -64,19 +65,19 @@ theorem encoded_action (v : Fin (n + 1) → ℂ) :
     (Q.unitProduct n t).map (Int.castRingHom ℂ) *ᵥ Q.encode n v =
       Q.encode n (Q.product n t *ᵥ v) := by
   have h := congrArg (fun A ↦ Matrix.map A (Int.castRingHom ℂ)) (Q.gauge_product n t)
-  rw [Matrix.map_mul,Matrix.map_mul,Q.map_product] at h
+  rw [Matrix.map_mul, Matrix.map_mul, Q.map_product] at h
   rw [encode, mulVecLin_apply, mulVecLin_apply, mulVec_mulVec, h, mulVec_mulVec]
 
 theorem pencil_encode (z : ℂ) (v : Fin (n + 1) → ℂ) :
     Q.pencil n t z *ᵥ Q.encode n v = 0 ↔ Q.product n t *ᵥ v = z • v := by
   have h : Matrix.scalar (Fin (n + 1)) z *ᵥ Q.encode n v = Q.encode n (z • v) := by
-    rw [map_smul,Matrix.scalar_apply]
+    rw [map_smul, Matrix.scalar_apply]
     exact funext (mulVec_diagonal _ _)
-  rw [pencil,sub_mulVec,h,encoded_action,sub_eq_zero,(Q.encode_injective n).eq_iff,eq_comm]
+  rw [pencil, sub_mulVec, h, encoded_action, sub_eq_zero, (Q.encode_injective n).eq_iff, eq_comm]
 
 theorem pencil_restore (z : ℂ) (v : Fin (n + 1) → ℂ) :
     Q.pencil n t z *ᵥ v = 0 ↔ Q.product n t *ᵥ Q.restore n v = z • Q.restore n v := by
-  rw [← pencil_encode,encode_restore]
+  rw [← pencil_encode, encode_restore]
 
 theorem pencil_singular {z : ℂ} (hz : z ≠ 0) :
     Q.localDet n t (Int.castRingHom ℂ) z = 0 ↔ ∃ v, v ≠ 0 ∧ Q.pencil n t z *ᵥ v = 0 := by

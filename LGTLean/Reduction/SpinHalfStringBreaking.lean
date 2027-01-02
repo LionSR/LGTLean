@@ -17,8 +17,6 @@ matrix element of at least `1 / √2`.
 
 * `LGT.SpinHalfString.exists_breaking`: **at resonance the string of spin one half breaks.**
 * `LGT.SpinHalfString.survival_ge`: **away from the resonance it stays for all times.**
-
-The statements mention no gauge theory; the file moves to QICLean.
 -/
 
 open ManyBody

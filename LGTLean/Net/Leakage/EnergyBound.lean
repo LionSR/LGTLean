@@ -25,8 +25,6 @@ The energy of an unbounded operator is conserved in its form domain. The proof a
 it truncates the theory to windows on which `ω` is bounded, where the conservation is an identity
 of bounded operators, and uses the convergence of the truncated evolutions.
 
-This file mentions no gauge theory and belongs in QICLean.
-
 ## Main results
 
 * `ManyBody.inner_expFlow` — the energy of a bounded Hamiltonian is conserved.

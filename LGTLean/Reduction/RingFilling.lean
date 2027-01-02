@@ -37,8 +37,6 @@ The proof follows the index theorem of Bachmann, Bols, De Roeck and Fraas, arXiv
 of spins with bounded terms and a charge with integer values. Here the energies of the sites may be
 unbounded, the gap is needed on `𝒦` only, and the integrality of the charge is replaced by the
 condition on the phase of one step.
-
-The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open LGT.AbelianDuality (cycleDist cycleDist_self cycleDist_comm cycleDist_triangle

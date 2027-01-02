@@ -34,9 +34,9 @@ theorem interpret_compress :
     Q.interpret s n t (Q.compress n t b).array =
       Q.integerState s n t (binaryWidth n b) (binaryMargin n b) (binaryLimit n b) := by
   unfold interpret
-  simp only [Q.compress_values,Nat.cast_ite,Nat.cast_zero,ite_smul,zero_smul,
+  simp only [Q.compress_values, Nat.cast_ite, Nat.cast_zero, ite_smul, zero_smul,
     ← Finset.sum_filter]
-  rw [Finset.filter_mem_eq_inter,Finset.univ_inter]
+  rw [Finset.filter_mem_eq_inter, Finset.univ_inter]
   rfl
 
 /-- **Verified executable compression.** For any positive bit target b,
@@ -53,16 +53,16 @@ theorem compress_spec (hb : 0 < b) :
         6 * (binaryWidth n b + 1 + binaryMargin n b) ∧
       y ∈ sector (Q.weight (n + 1) t s) ∧ y ≠ 0 ∧
       1 - (2 ^ b : ℝ)⁻¹ ≤ ‖⟪y, x⟫_ℂ‖ ^ 2 / (‖x‖ ^ 2 * ‖y‖ ^ 2) := by
-  obtain ⟨_,hu,hw,hy⟩ := plan_spec n b Q s t hb
+  obtain ⟨_, hu, hw, hy⟩ := plan_spec n b Q s t hb
   dsimp only
   rw [interpret_compress]
-  refine ⟨IntegerChain.size_le _ _ _ _,?_,?_,hy⟩
+  refine ⟨IntegerChain.size_le _ _ _ _, ?_, ?_, hy⟩
   · intro i
     rw [compress_values]
     split
     next hi => exact hu _ hi
     · exact Nat.zero_le _
-  · rw [compress,(Q.integerChain_models n t).work]
+  · rw [compress, (Q.integerChain_models n t).work]
     exact hw
 
 /-- The full-array alternative returns the exact ground state. -/

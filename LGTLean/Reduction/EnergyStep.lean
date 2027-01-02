@@ -13,8 +13,6 @@ energy from the patterns. There is a unitary operator that transforms `H` to an 
 same form, up to a constant and a small remainder, in which the `V_X` have changed by an amount
 linear in the size `u` of the `K_X`, and the new `K_X` have a size of order `u²`
 (`LGT.PatternGap.IsStage.exists_next`).
-
-The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open ManyBody LGT.FluxTail LGT.ProductVacuum Filter Topology NormedSpace

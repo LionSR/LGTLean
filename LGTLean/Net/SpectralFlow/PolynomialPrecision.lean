@@ -10,8 +10,6 @@ import LGTLean.Net.SpectralFlow.AdaptiveBuffer
 
 If the prefactor divided by the target error grows only polynomially
 with size, the required width grows at most like log L times log log L.
-
-This belongs with spectral flow in QICLean once the local net interface settles.
 -/
 
 open Real

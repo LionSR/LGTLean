@@ -18,8 +18,6 @@ energy `a d (d + 2) / 3`, which is `a` for the spin one half, and a quark the ma
 * `LGT.SpinHalfString.gap`, `LGT.SpinHalfString.above`: near `2 M = k a` **all paths other than the
   string and the broken string have a higher energy**.
 * `LGT.SpinHalfString.breakingPath`: a path of `k` hops from the string to the broken string.
-
-The statements mention no gauge theory; the file moves to QICLean.
 -/
 
 namespace LGT

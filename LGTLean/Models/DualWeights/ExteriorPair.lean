@@ -52,13 +52,13 @@ private theorem completed_commutes (V : SU N) :
     first | exact continuous_const.mul (hi i s) | exact (hi r i).mul continuous_const
 
 private theorem completed_entries (a b c d : Fin N) :
-    completed N ![a,b] ![c,d] =
+    completed N ![a, b] ![c, d] =
       ∫ W, tr W ^ (N - 2) * (entry W a c * entry W b d) ∂haar N := by
   simp only [completed, Matrix.of_apply, squareRep, piKronecker_apply, Fin.prod_univ_two,
     Matrix.cons_val, entry]
 
 private theorem completed_diag (hN : 2 ≤ N) :
-    ∑ a, ∑ b, completed N ![a,b] ![a,b] = 1 := by
+    ∑ a, ∑ b, completed N ![a, b] ![a, b] = 1 := by
   have hi (a b : Fin N) : Integrable (fun W : SU N ↦
       tr W ^ (N - 2) * (entry W a a * entry W b b)) (haar N) :=
     integrable_of_continuous ((continuous_tr.pow _).mul
@@ -73,7 +73,7 @@ private theorem completed_diag (hN : 2 ≤ N) :
   rw [← sq, ← pow_add, Nat.sub_add_cancel hN]
 
 private theorem completed_flip (hN : 2 ≤ N) :
-    ∑ a, ∑ b, completed N ![a,b] ![b,a] = -1 := by
+    ∑ a, ∑ b, completed N ![a, b] ![b, a] = -1 := by
   obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' hN
   have hi (a b : Fin (m + 2)) : Integrable (fun W : SU (m + 2) ↦
       tr W ^ (m + 2 - 2) * (entry W a b * entry W b a)) (haar (m + 2)) :=
@@ -88,7 +88,7 @@ private theorem completed_flip (hN : 2 ≤ N) :
   exact mul_comm _ _
 
 private theorem completed_formula (hN : 2 ≤ N) (a b c d : Fin N) :
-    ((N : ℂ) * (N - 1 : ℂ)) * completed N ![a,b] ![c,d] =
+    ((N : ℂ) * (N - 1 : ℂ)) * completed N ![a, b] ![c, d] =
       colorDelta a c * colorDelta b d - colorDelta a d * colorDelta b c := by
   obtain ⟨α, β, h⟩ := squareRep_span _ (completed_commutes (N := N))
   have h₁ := completed_diag hN
@@ -107,12 +107,12 @@ private theorem completed_formula (hN : 2 ≤ N) (a b c d : Fin N) :
   linear_combination (colorDelta a c * colorDelta b d - colorDelta a d * colorDelta b c) * hh
 
 private theorem completed_action (hN : 2 ≤ N) (a b : Fin N) (U : SU N) (q : Fin 2 → Fin N) :
-    ((N : ℂ) * (N - 1 : ℂ)) * (completed N * squareRep U) ![a,b] q =
-      squareRep U ![a,b] q - squareRep U ![b,a] q := by
+    ((N : ℂ) * (N - 1 : ℂ)) * (completed N * squareRep U) ![a, b] q =
+      squareRep U ![a, b] q - squareRep U ![b, a] q := by
   have he (r : Fin 2 → Fin N) :
-      ((N : ℂ) * (N - 1 : ℂ)) * completed N ![a,b] r =
-        (if ![a,b] = r then 1 else 0) - (if ![b,a] = r then 1 else 0) := by
-    have hr : r = ![r 0,r 1] := by funext i; fin_cases i <;> rfl
+      ((N : ℂ) * (N - 1 : ℂ)) * completed N ![a, b] r =
+        (if ![a, b] = r then 1 else 0) - (if ![b, a] = r then 1 else 0) := by
+    have hr : r = ![r 0, r 1] := by funext i; fin_cases i <;> rfl
     rw [hr, completed_formula hN]
     simp [colorDelta, funext_iff, Fin.forall_fin_two, and_comm, ← ite_and]
   rw [Matrix.mul_apply, mul_sum]
@@ -126,14 +126,14 @@ private theorem pair_integral (hN : 2 ≤ N) (U : SU N) (a b c d : Fin N) :
     ∫ V, pairKernel U V * (entry V a c * entry V b d) ∂haar N =
       (entry U a c * entry U b d - entry U b c * entry U a d) / 2 := by
   have hi (i : Fin 2 → Fin N) : Integrable (fun V : SU N ↦ tr V ^ (N - 2) *
-      squareRep V ![a,b] i * squareRep U i ![c,d]) (haar N) :=
+      squareRep V ![a, b] i * squareRep U i ![c, d]) (haar N) :=
     integrable_of_continuous (((continuous_tr.pow _).mul
       (continuous_squareRep _ _)).mul continuous_const)
   have hs (V : SU N) (i j k l : Fin N) :
-      entry V i k * entry V j l = squareRep V ![i,j] ![k,l] := by
+      entry V i k * entry V j l = squareRep V ![i, j] ![k, l] := by
     simp only [squareRep, piKronecker_apply, Fin.prod_univ_two, Matrix.cons_val, entry]
-  have he : (completed N * squareRep U) ![a,b] ![c,d] =
-      ∫ V, tr V ^ (N - 2) * squareRep (V * U) ![a,b] ![c,d] ∂haar N := by
+  have he : (completed N * squareRep U) ![a, b] ![c, d] =
+      ∫ V, tr V ^ (N - 2) * squareRep (V * U) ![a, b] ![c, d] ∂haar N := by
     rw [Matrix.mul_apply]
     simp only [completed, Matrix.of_apply, ← integral_mul_const]
     rw [← integral_finsetSum _ fun i _ ↦ hi i]

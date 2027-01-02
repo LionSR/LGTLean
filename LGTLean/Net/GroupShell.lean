@@ -25,8 +25,6 @@ configurations that satisfy its constraints as a factor.
 chains on these links, with coefficients in the characters of `B`, that are the sum of a chain on
 the open links and of a boundary of open plaquettes outside of `K`. A good shell determines these
 chains for every coefficient group (`LGT.CubicCells.groupSpan_inf_eq_of_isGood`).
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open Finset

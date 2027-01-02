@@ -21,9 +21,7 @@ and let the value be at least `m₂` on all others.
 above the lower end of the interval. The unperturbed level is degenerate; the perturbation can split
 it, and the splitting is not resolved.
 
-For `m₁ = 0` this is contained in
-`LGT.PatternGap.IsTransform.exists_isGappedGroundSpaceOn_window`. The file mentions no gauge theory
-and belongs in QICLean.
+For `m₁ = 0` this is contained in `LGT.PatternGap.IsTransform.exists_isGappedGroundSpaceOn_window`.
 -/
 
 open Filter ManyBody Topology LGT.FluxTail LGT.LocalCutoff LGT.UniformTrotter

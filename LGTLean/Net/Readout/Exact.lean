@@ -11,8 +11,6 @@ import LGTLean.Net.Readout.Observables
 The register may strictly contain the logical subspace. The isometry
 extends to the entire register, so the decoding and reconstruction
 channels need no projection onto legal classical labels.
-
-These finite-register lemmas belong with site placement and channels in QICLean.
 -/
 
 open Finset Matrix

@@ -23,8 +23,6 @@ by the difference of a function with values in `{0, …, z |X|}` (`LGT.PatternGa
 
 The bounds are extensive in the number of sites. They compare exponential moments of `N` before and
 after a transformation by finitely many local Schrieffer–Wolff steps.
-
-The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open ManyBody LGT.FluxTail NormedSpace

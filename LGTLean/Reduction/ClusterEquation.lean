@@ -48,8 +48,6 @@ any volume, is a theorem of Yarotsky (arXiv:math-ph/0411042, and arXiv:math-ph/0
 relatively bounded perturbations of classical systems). The form of the statement, the algebra and
 the constants are the library's own.
 
-The statements mention no gauge theory; the file moves to QICLean.
-
 ## Main definitions
 
 * `LGT.ClusterAlgebra.siteNorm` — the norm at a site.

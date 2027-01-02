@@ -28,8 +28,6 @@ functions.
   `|⟨ψ, H ψ⟩ - E ‖ψ‖² - ⟨U ψ, d U ψ⟩| ≤ s ⟨U ψ, d U ψ⟩ + η ‖ψ‖²`, with `s < 1` independent of `η`,
   then the levels `E_k` of `H` and `e_k` of `d` satisfy `|E_k - E_0 - e_k| ≤ s e_k` for every `k`,
   if `e_0 = 0`.
-
-The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open Filter ManyBody Topology LGT.LocalCutoff LGT.UniformTrotter

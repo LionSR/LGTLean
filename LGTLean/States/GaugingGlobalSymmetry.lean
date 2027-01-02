@@ -46,10 +46,6 @@ operator is read as the product `𝓡(g) 𝓛(g)` at the one site
 (`LGT.MPS.TransformsBy.single_invariant`, `LGT.MPS.TripleTransformsBy.singleTripleInvariant`);
 here `𝓡(g)` and `𝓛(g)` commute.
 
-The lemmas on translation and on two-site operators (`mpv_comp_add`,
-`sum_mul_mpv_update_update`) mention no gauge theory; they belong in TNLean next to
-`MPTensor.mpv` and move there with the next TNLean pin.
-
 Source: arXiv:1708.00362v2, Proposition `thm:GaugeGlobSymm` (line 1269, proof at
 lines 2575–2587), Theorem `thm:GlobalSymmVirtTrans` (line 1246, `eq:AGlobalSymm`), Definitions
 `def:BBSymm` (line 644) and `def:BABSymm` (line 666).

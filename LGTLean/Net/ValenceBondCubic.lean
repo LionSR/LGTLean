@@ -45,8 +45,6 @@ Consider the graph `H` on the other sites.
   cycle of four sites in it is a cell. By `ManyBody.ValenceBond.Cell.sum_filter_eq_zero` the
   relation holds separately for the coverings that agree on the cell, and `A` can be enlarged.
 
-The file mentions no gauge theory and is to be moved to QICLean.
-
 ## Main results
 
 * `ManyBody.ValenceBond.exists_cell`: a graph of this kind with a cycle has a cell.

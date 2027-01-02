@@ -26,7 +26,7 @@ variable {N M k : ℕ} [NeZero N] {z : ℂ}
 
 /-- For small momenta one can count the first M even powers on the line. -/
 theorem arg_short_power (hz : ‖z‖ = 1) (h : 2 * (M : ℝ) * ‖z - 1‖ < 1) (hk : k ≤ M) :
-    (z ^ (2*k)).arg = k • (2 * z.arg) := by
+    (z ^ (2 * k)).arg = k • (2 * z.arg) := by
   have he : Complex.exp (z.arg * Complex.I) = z := by
     simpa [hz] using Complex.norm_mul_exp_arg_mul_I z
   have h₁ : 2 / Real.pi * (|z.arg| / 2) ≤ |Real.sin (z.arg / 2)| := by
@@ -35,27 +35,27 @@ theorem arg_short_power (hz : ‖z‖ = 1) (h : 2 * (M : ℝ) * ‖z - 1‖ < 1)
     rcases le_total 0 z.arg with ha | ha
     · rw [abs_of_nonneg ha]
       exact le_abs_self _
-    rw [abs_of_nonpos ha,neg_div,Real.sin_neg]
+    rw [abs_of_nonpos ha, neg_div, Real.sin_neg]
     exact neg_le_abs _
   have h₂ : ‖z - 1‖ = 2 * |Real.sin (z.arg / 2)| := by
     have := Complex.norm_exp_I_mul_ofReal_sub_one z.arg
-    rwa [mul_comm,he,Real.norm_eq_abs,abs_mul,abs_of_pos (by norm_num : (0 : ℝ) < 2)] at this
+    rwa [mul_comm, he, Real.norm_eq_abs, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 2)] at this
   have h₃ : |z.arg| ≤ Real.pi * ‖z - 1‖ / 2 := by
     rw [h₂]
     field_simp [Real.pi_pos] at h₁
     linarith
-  have h₄ : |((2*k : ℕ) : ℝ) * z.arg| < Real.pi := by
-    rw [abs_mul,abs_of_nonneg (Nat.cast_nonneg _)]
+  have h₄ : |((2 * k : ℕ) : ℝ) * z.arg| < Real.pi := by
+    rw [abs_mul, abs_of_nonneg (Nat.cast_nonneg _)]
     push_cast
     calc
       _ ≤ 2 * (M : ℝ) * (Real.pi * ‖z - 1‖ / 2) := by gcongr
-      _ < _ := by linarith only [mul_lt_mul_of_pos_left h Real.pi_pos,Real.pi_pos]
-  have h₅ : z ^ (2*k) = Complex.exp ((((2*k : ℕ) : ℝ) * z.arg : ℝ) * Complex.I) := by
-    rw [Complex.ofReal_mul,Complex.ofReal_natCast,mul_assoc,Complex.exp_natCast_mul,he]
+      _ < _ := by linarith only [mul_lt_mul_of_pos_left h Real.pi_pos, Real.pi_pos]
+  have h₅ : z ^ (2 * k) = Complex.exp ((((2 * k : ℕ) : ℝ) * z.arg : ℝ) * Complex.I) := by
+    rw [Complex.ofReal_mul, Complex.ofReal_natCast, mul_assoc, Complex.exp_natCast_mul, he]
   rw [h₅, Complex.arg_exp_mul_I, (toIocMod_eq_self _).mpr, nsmul_eq_mul]
   · push_cast
     ring
-  exact ⟨(abs_lt.mp h₄).1,by linarith only [(abs_lt.mp h₄).2]⟩
+  exact ⟨(abs_lt.mp h₄).1, by linarith only [(abs_lt.mp h₄).2]⟩
 
 /-- The characters in the arc used in the preceding lemma. -/
 def shortArc (N M : ℕ) [NeZero N] : Finset (ZMod N) :=
@@ -69,8 +69,8 @@ private theorem short_packet {p : ZMod N} (hp : p ∈ shortArc N M) :
     (M : ℝ) / 2 ≤ ‖∑ j ∈ range M, ZMod.stdAddChar (-((j : ZMod N) * p))‖ := by
   have h (j : ℕ) (hj : j ∈ range M) :
       ‖ZMod.stdAddChar (-((j : ZMod N) * p)) - 1‖ ≤ 1 / 2 := by
-    rw [map_neg_eq_conj,← nsmul_eq_mul,map_nsmul_eq_pow,← map_one (starRingEnd ℂ),
-      ← map_sub,RCLike.norm_conj]
+    rw [map_neg_eq_conj, ← nsmul_eq_mul, map_nsmul_eq_pow, ← map_one (starRingEnd ℂ),
+      ← map_sub, RCLike.norm_conj]
     have h₁ : ‖ZMod.stdAddChar p ^ j - 1‖ ≤ (j : ℝ) * ‖ZMod.stdAddChar p - 1‖ := by
       cases j with
       | zero => simp
@@ -82,9 +82,9 @@ private theorem short_packet {p : ZMod N} (hp : p ∈ shortArc N M) :
   let S := ∑ j ∈ range M, ZMod.stdAddChar (-((j : ZMod N) * p))
   have hs : ‖S - M‖ ≤ (M : ℝ) / 2 := by
     have ht := (norm_sum_le _ _).trans (sum_le_sum h)
-    simpa [sum_sub_distrib,nsmul_eq_mul,S,div_eq_mul_inv] using ht
+    simpa [sum_sub_distrib, nsmul_eq_mul, S, div_eq_mul_inv] using ht
   have ht := (norm_sub_le S (S - M)).trans (add_le_add_right hs _)
-  rw [sub_sub_cancel,Complex.norm_natCast] at ht
+  rw [sub_sub_cancel, Complex.norm_natCast] at ht
   change _ ≤ ‖S‖
   linarith
 
@@ -96,22 +96,22 @@ theorem card_shortArc (hm : 0 < M) (hN : M ≤ N) :
     intro i hi j hj he
     simpa only [ZMod.val_natCast_of_lt ((mem_range.mp hi).trans_le hN),
       ZMod.val_natCast_of_lt ((mem_range.mp hj).trans_le hN)] using congrArg ZMod.val he
-  have hS : #S = M := by rw [show S = _ from rfl,card_image_of_injOn hinj,card_range]
+  have hS : #S = M := by rw [show S = _ from rfl, card_image_of_injOn hinj, card_range]
   let f (j : ZMod N) : ℂ := if j ∈ S then 1 else 0
-  let F (p : ZMod N) := 𝔼 j, ZMod.stdAddChar (-(j*p)) * f j
+  let F (p : ZMod N) := 𝔼 j, ZMod.stdAddChar (-(j * p)) * f j
   have hf : (𝔼 j, ‖f j‖ ^ 2) = (M : ℝ) / N := by
-    rw [Fintype.expect_eq_sum_div_card,ZMod.card]
-    simp only [f,apply_ite norm,norm_one,norm_zero,ite_pow,one_pow,
+    rw [Fintype.expect_eq_sum_div_card, ZMod.card]
+    simp only [f, apply_ite norm, norm_one, norm_zero, ite_pow, one_pow,
       zero_pow (by decide : 2 ≠ 0)]
-    rw [sum_ite_mem,univ_inter,sum_const,hS,nsmul_eq_mul,mul_one]
-  have hp (p) (hp : p ∈ shortArc N M) : ((M : ℝ) / 2 / N)^2 ≤ ‖F p‖^2 := by
+    rw [sum_ite_mem, univ_inter, sum_const, hS, nsmul_eq_mul, mul_one]
+  have hp (p) (hp : p ∈ shortArc N M) : ((M : ℝ) / 2 / N) ^ 2 ≤ ‖F p‖ ^ 2 := by
     refine pow_le_pow_left₀ (by positivity) ?_ _
     unfold F f
-    rw [Fintype.expect_eq_sum_div_card,ZMod.card,norm_div,Complex.norm_natCast]
-    simp only [mul_ite,mul_one,mul_zero]
-    rw [sum_ite_mem,univ_inter,show S = _ from rfl,sum_image hinj]
+    rw [Fintype.expect_eq_sum_div_card, ZMod.card, norm_div, Complex.norm_natCast]
+    simp only [mul_ite, mul_one, mul_zero]
+    rw [sum_ite_mem, univ_inter, show S = _ from rfl, sum_image hinj]
     exact div_le_div_of_nonneg_right (short_packet hp) (Nat.cast_nonneg _)
-  have he : (#(shortArc N M) : ℝ) * ((M : ℝ) / 2 / N)^2 ≤ (M : ℝ) / N := by
+  have he : (#(shortArc N M) : ℝ) * ((M : ℝ) / 2 / N) ^ 2 ≤ (M : ℝ) / N := by
     rw [← nsmul_eq_mul, ← sum_const, ← hf, parseval]
     exact (sum_le_sum hp).trans (sum_le_sum_of_subset_of_nonneg (subset_univ _)
       (by intros; positivity))

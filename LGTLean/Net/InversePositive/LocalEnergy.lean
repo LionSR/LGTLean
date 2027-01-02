@@ -11,9 +11,6 @@ import LGTLean.Net.InversePositive.ShiftedBlock
 
 A constant outer diagonal cancels most of the main diagonal in the
 symmetric part. Two more bands on each side have to be budgeted.
-
-Move this matrix result to QICLean once the interface for products
-of nonsymmetric factors has settled.
 -/
 
 open Matrix Finset
@@ -89,7 +86,7 @@ theorem EdgeBudget.energy (h : EdgeBudget A r l u) : NegativeEnergy (shifted A) 
     apply le_trans _ (add_le_add (left_sum a hl i) (right_sum b hr i))
     rw [← sum_add_distrib]
     refine sum_le_sum fun j _ ↦ ?_
-    rcases lt_trichotomy i j with hij|rfl|hji
+    rcases lt_trichotomy i j with hij | rfl | hji
     · exact le_add_of_nonneg_of_le (halfRow_nonneg _ hl _ _)
         (h.half i j hij _ _ hr (fun _ ↦ rfl) fun he ↦ (h.backward _ _ he).1)
     · simp [combined, halfRow]
@@ -99,7 +96,7 @@ theorem EdgeBudget.energy (h : EdgeBudget A r l u) : NegativeEnergy (shifted A) 
           fun he ↦ (h.backward _ _ he).2) (halfRow_nonneg _ hr _ _)
   unfold a b at he
   change 2 * (r + A i.castSucc i.succ) + _ < _
-  linarith only [he,h.before i,h.after i]
+  linarith only [he, h.before i, h.after i]
 
 end ManyBody.InversePositive
 

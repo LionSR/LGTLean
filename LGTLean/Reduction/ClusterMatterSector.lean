@@ -21,9 +21,6 @@ finite sets of configurations (`LGT.IsGappedVacuum.apply_eq`), which have theref
 Hence the least energies on both spaces agree, and the ground state of charge zero is that of the
 whole space.
 
-The statements are the library's own and mention no gauge theory; the file moves to QICLean with
-`LGTLean/Reduction/ClusterMatter.lean`.
-
 ## Main results
 
 * `LGT.IsWeaklyCoupledMatter.groundEnergyOn_charge_eq` — the least energy is that of charge zero.

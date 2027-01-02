@@ -203,7 +203,7 @@ group, any lattice (1409.3085 lines 360–367, 397, 407: candidate theorems 10,
 - `Realization/GroupElement.lean`: the link algebra of operators on finitely
   supported functions on the group, with `left`, `right` the translations and the diagonal `U`
   of 1409.3085 `gUh`; the electric term from a class function.
-- `Net/FinsuppNet.lean`: operators on finitely supported wave functions of a
+- `Net/TensorSites.lean`: operators on finitely supported wave functions of a
   system of sites with arbitrary basis types, as `SiteAlgebras`.
 
 Acceptance: the abelian-flux and finite-group links are `GaugeLink`s; on a
@@ -216,7 +216,7 @@ Source: arXiv:1305.3765, `eq:Hspin`, `eq:H`, lines 243–299.
 
 - `Models/Schwinger/`: the open chain of `N` sites in spin form with links in
   the flux basis `ℤ`.
-- `Reduction/OpenChain.lean`: for a fixed boundary flux `ℓ`, the isometry `W`
+- `Models/Schwinger/GaugeElimination.lean`: for a fixed boundary flux `ℓ`, the isometry `W`
   from spin configurations to the gauge-invariant sector and
   `H ∘ W = W ∘ H_eff`, with `H_eff` the long-range Hamiltonian `eq:H`.
 - `Reduction/FluxTruncation.lean`: with flux labels in `ZMod M` or cut off at
@@ -601,14 +601,13 @@ Stage 1, in order:
   preserved by operators commuting with the gauge transformations and by every
   Kogut–Susskind Hamiltonian; distinct sectors intersect trivially
 - [x] `Realization/FinsuppOperator.lean`, `Realization/AbelianFlux.lean`
-- [x] `Realization/GroupElement.lean` (replaces `Realization/FiniteGroup.lean`): the link in the
+- [x] `Realization/GroupElement.lean`: the link in the
   group-element basis on finitely supported functions, for any group; electric terms from class
   functions of a finite group
 - [x] `Realization/GroupElementWilson.lean`: Wilson lines are `D` of the holonomy on product basis
   states; Wilson loops are diagonal with the character as eigenvalue (1409.3085 `discmag`)
 - [x] `Rep/Intertwiner.lean` (see Stage 2)
-- [x] `Net/TensorSites.lean` (operators on a tensor product of arbitrary site modules; replaces
-  the planned `Net/FinsuppNet.lean`) and `Gauge/TensorSystem.lean` (the gauge system on
+- [x] `Net/TensorSites.lean` (operators on a tensor product of arbitrary site modules) and `Gauge/TensorSystem.lean` (the gauge system on
   `(⨂ v, MM v) ⊗ (⨂ e, ML e)` for any link and matter realizations)
 
 
@@ -1685,7 +1684,7 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   hypothesis is the centre acting on the charge (`eq_one_of_matterEmb_charge`); static charges
   moved to the matter layer (`Gauge/StaticCharge.lean`, `LGT.Matter.static`), the rectangle
   plaquettes to `Gauge/Lattices/SquareRectangle.lean`, and the Wilson-line product lemma
-  `LGT.tensorFunctional_wilsonLine_mul_prod` to `Gauge/TensorFunctional.lean`
+  `LGT.GaugeSystem.tensorFunctional_wilsonLine_mul_prod` to `Gauge/TensorFunctional.lean`
 - [ ] move `gaugeAverage`, `entryFunctional`, `tensorFunctional_gaugeAverage` of
   `Examples/S3Screening.lean` to the representation-basis layer once a second use appears
 - [x] the Clebsch–Gordan coefficients of `SU(2)` copied from Tau Ceti (`LGTLean/TauCeti/`,
@@ -1851,9 +1850,7 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   (`LGT.FiniteFourier.fourierAdjoint_U_fourier_single_eq_sum`), and as printed when `K` occurs
   once in `J ⊗ j` (`fourierAdjoint_U_fourier_single_eq_mul`)
 - [x] one definition of the representation `v ↦ D(g) v` of a matrix representation:
-  `Matrix.mulVecRepresentation` (`Rep/MatrixRepresentation.lean`), replacing
-  `LGT.RepBasis.matrixRepresentation` and the local notation of
-  `Realization/FiniteFourier.lean`
+  `Matrix.mulVecRepresentation` (`Rep/MatrixRepresentation.lean`)
 - [x] `LGT.RepBasis.exists_eq_smul_one_of_mem_center` derived from
   `LGT.FiniteFourier.mem_range_scalar_of_isIrreducible`, deleting the repeated Schur argument
 - [ ] for the finite Fourier transform: move the orthogonality and unitarization to QICLean,
@@ -5295,7 +5292,7 @@ A state with the same static charges, screened by a hole and a fermion, has an e
 with the distance (`Examples/ScreenedCharges.lean`, on every finite lattice, with plaquettes). So the long string is not the
 lowest state (`Examples/MetastableString.lean`, `LGT.YangMills.exists_metastable_string`). The trial state is that of the
 tensor product model (`Models/YangMills/BrokenString.lean`), carried to the space of configurations by an isometry that
-preserves the energies and the gauge transformations (`Models/YangMills/{SiteBridge,MassiveBridge}.lean`,
+preserves the energies and the gauge transformations (`Models/YangMills/SiteBridge.lean`, `Examples/QuarkWall/MassiveBridge.lean`,
 `Gauge/SystemPair.lean`). Open: the mean electric energy, the start in the bare string (for a finite gauge group see the next paragraph); record in
 [`conjectures/string_lifetime_chain.md`](conjectures/string_lifetime_chain.md). For every `D ≥ 1`, with
 plaquettes, on the torus, a string along an axis is metastable (`Examples/StringLifetimeTorus.lean`,

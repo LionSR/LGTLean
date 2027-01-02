@@ -24,8 +24,6 @@ is a real number. Also `Tr (e^{-βH} Γ) ≥ 0` (`LGT.IsThermalFamily.twistedPar
 *Proof.* `e^{-βH} - e^{-βc} e^{-βH'}` preserves the functions that are not negative
 (`LGT.HasModulus.exp_sub_mem`), and so does its product with `Γ`. A trace class operator with this
 property has a trace that is not negative (`LGT.tsum_inner_nonneg_of_indicator`).
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open MeasureTheory

@@ -12,9 +12,6 @@ import Mathlib.Algebra.BigOperators.Fin
 
 The same digit lemma will be used for the exponents and, at a much
 larger radix, for the coefficients.
-
-Move the calculation to QICLean once the coefficient certificate
-interface has been tested on the vertex inequalities.
 -/
 
 open Finset

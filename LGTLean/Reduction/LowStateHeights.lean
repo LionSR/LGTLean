@@ -23,8 +23,6 @@ space of the gauge-invariant states.
 
 The last hypothesis is about all of `W`. A bound of the mean of the electric energy, averaged over
 an orthonormal basis of `W`, implies it.
-
-The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open Filter ManyBody Topology LGT.FluxTail LGT.LocalCutoff

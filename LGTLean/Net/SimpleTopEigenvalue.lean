@@ -20,8 +20,6 @@ import Mathlib.Analysis.Matrix.Spectrum
 * `Matrix.IsHermitian.top_comp_eq` — if `M` is nonnegative outside the diagonal, the eigenvector for
   `i₀` is invariant under every permutation that preserves `M`. This is the argument of Perron and
   Frobenius: the absolute value of the eigenvector is an eigenvector as well.
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open Finset

@@ -12,9 +12,6 @@ import Mathlib.Analysis.InnerProductSpace.Spectrum
 A self-adjoint operator on a finite-dimensional subspace can be given by a basis of
 chains of iterates. Only the image of the last vector in a chain has to be supplied.
 We allow chains of length zero to keep the reduced system of constant size.
-
-This linear algebra belongs in QICLean once the interface for the SU(3) application
-has settled.
 -/
 
 open scoped InnerProductSpace

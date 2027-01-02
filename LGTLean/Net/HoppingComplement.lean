@@ -8,10 +8,9 @@ import LGTLean.Net.HoppingBranch
 /-!
 # Signed complement and the missing central direction
 
-On a bipartite graph the full Lie algebra commutes with the signed particle-hole
-map. Its trace against that map vanishes, even when the map squares to minus one.
-These intrinsic equations will also be sufficient in the branching case.
-Move with HoppingGraph to QICLean once the interface is settled.
+On a bipartite graph the full Lie algebra commutes with the signed particle-hole map. Its trace
+against that map vanishes, even when the map squares to minus one. These intrinsic equations will
+also be sufficient in the branching case.
 -/
 
 attribute [local instance 100] LieRing.ofAssociativeRing

@@ -17,8 +17,6 @@ condition of smallness is one on the norm of the whole perturbation. The local t
 are a splitting of the algebra `𝔄(Λ)` for the derivation `[N_Λ, ·]`, so that the general theorems
 apply to one region.
 
-This file mentions no gauge theory and belongs in QICLean.
-
 ## Main definitions
 
 * `ManyBody.LocalBlockSplitting.toBlockSplitting`.

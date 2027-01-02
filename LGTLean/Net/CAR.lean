@@ -10,8 +10,6 @@ import Mathlib.Algebra.Ring.Defs
 
 The algebraic canonical anticommutation relations (CAR) of a family of annihilation operators `c`
 and creation operators `cdag` in any ring (`LGT.IsCAR`).
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 namespace LGT

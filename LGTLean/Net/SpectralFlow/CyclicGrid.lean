@@ -14,8 +14,6 @@ the intervals as evenly as possible. For k at least two their lengths are in [2w
 A translated grid leaves a gap of 2r sites at each cut. Its translation is chosen so
 that centres at which a ball of radius t might fail to fit fall in prescribed half-open
 windows of length 2(r+t).
-
-This belongs with spectral flow in QICLean once the local net interface settles.
 -/
 
 open Finset

@@ -39,8 +39,6 @@ interactions of finite range of any kind on a flux net and for subsequences, wit
 hypothesis; its proof through the truncations of the Hamiltonian
 (`LGT.integral_inner_heisenberg_nonneg`) and the continuity from tightness are the library's own.
 
-The statements mention no gauge theory; the file moves to QICLean with `ManyBody.LocalNet`.
-
 ## Main definitions
 
 * `LGT.IsVolumeGroundState` — the normalized ground states of finitely many terms.

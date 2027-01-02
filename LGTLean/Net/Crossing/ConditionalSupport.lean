@@ -11,8 +11,6 @@ import LGTLean.Net.Crossing.OrbitBound
 Weight each row by its probability. For a fixed column, the total
 weight of compatible rows controls product overlap. There is no
 assumption of equal row weights or independence.
-
-This belongs with the finite bipartite estimates in QICLean.
 -/
 
 open Matrix Finset

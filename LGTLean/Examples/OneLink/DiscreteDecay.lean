@@ -16,8 +16,6 @@ import Mathlib.Tactic.Ring
 
 If `2 λ u_n ≤ u_{n+1} + u_{n-1} + η` for `0 < n < M`, `λ > 1`, `u_0 ≤ 0` and `u_M ≤ B`, then
 `u_n ≤ η / (2 (λ - 1)) + B λ^n / λ^M` for `n ≤ M`.
-
-The module mentions no gauge theory; it moves to QICLean when its interface is settled.
 -/
 
 open Finset

@@ -38,8 +38,6 @@ orthonormal family. The spectral measurement has the least entropy
 (`LGT.IsEigenfamily.tsum_negMulLog_le`), and the eigenvectors of the `ρ_k` attain it.
 If the density operator is `⨁_k 1 ⊗ T_k`, then `T_k = p_k ρ_k / d_k`, and every eigenvalue `λ` of
 `p_k ρ_k` gives `d_k` eigenvalues `λ / d_k`; `d η(λ / d) = η(λ) + λ log d`.
-
-The statements mention no gauge theory and belong in QICLean.
 -/
 
 open scoped InnerProductSpace lp ENNReal

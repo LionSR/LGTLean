@@ -52,14 +52,14 @@ theorem right : Q.synthesis n t r * Q.analysis n t r = 1 := mul_eq_one_comm.mp h
 
 theorem det_ne_zero : (Q.synthesis n t r).det ≠ 0 := by
   have hi := congrArg Matrix.det h.right
-  rw [Matrix.det_mul,Matrix.det_one] at hi
+  rw [Matrix.det_mul, Matrix.det_one] at hi
   exact (IsUnit.of_mul_eq_one _ hi).ne_zero
 
 theorem diagonalize :
     (Q.completeMat n t).map (Int.castRingHom ℂ) * Q.synthesis n t r =
       Q.synthesis n t r * Matrix.diagonal r := by
   ext i j
-  rw [Matrix.mul_diagonal,mul_comm]
+  rw [Matrix.mul_diagonal, mul_comm]
   exact congrFun (Q.state_eigen n t (h.root j)) i
 
 /-- Integer polynomial with simple nonnegative roots after complexification. -/
@@ -72,8 +72,8 @@ theorem factor :
 theorem exhaustive (z : ℂ) :
     Q.localDet n t (Int.castRingHom ℂ) z = 0 ↔ ∃ i, z = r i := by
   simp only [← eval_localDet, ← Polynomial.eval_map, h.factor, Polynomial.eval_prod,
-    Polynomial.eval_sub,Polynomial.eval_X,Polynomial.eval_C, Finset.prod_eq_zero_iff,
-    Finset.mem_univ,true_and,sub_eq_zero]
+    Polynomial.eval_sub, Polynomial.eval_X, Polynomial.eval_C, Finset.prod_eq_zero_iff,
+    Finset.mem_univ, true_and, sub_eq_zero]
 
 theorem separable : ((Q.levelPolynomial n t).map (Int.castRingHom ℂ)).Separable := by
   rw [h.factor]
@@ -85,7 +85,7 @@ theorem separable : ((Q.levelPolynomial n t).map (Int.castRingHom ℂ)).Separabl
 theorem expansion (v : Fin (n + 2) → ℂ) :
     ∑ i, (Q.dualState n t (r i) ⬝ᵥ v) • Q.stateVector n t (r i) = v := by
   have he : Q.synthesis n t r *ᵥ Q.analysis n t r *ᵥ v = v := by
-    rw [mulVec_mulVec,h.right,one_mulVec]
+    rw [mulVec_mulVec, h.right, one_mulVec]
   refine Eq.trans ?_ he
   funext j
   rw [Finset.sum_apply]
@@ -94,7 +94,7 @@ theorem expansion (v : Fin (n + 2) → ℂ) :
 /-- Reconstruction in the original Fock space from the computed amplitudes. -/
 theorem physical (v : Fin (n + 2) → ℂ) :
     ∑ i, (Q.dualState n t (r i) ⬝ᵥ v) • Q.spectralState s n t (r i) = Q.decode s n t v := by
-  simpa only [map_sum,map_smul,decode_state] using congrArg (Q.decode s n t) (h.expansion v)
+  simpa only [map_sum, map_smul, decode_state] using congrArg (Q.decode s n t) (h.expansion v)
 
 end IsListing
 

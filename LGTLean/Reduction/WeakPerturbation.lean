@@ -28,8 +28,7 @@ small in the ground states, although not in the norm, changes the local mean val
 that is small with `η` and does not grow with the volume, if the sum converges.
 
 The statements and the constants are the library's own; the constants are not optimal. That the gap
-exists for all the intermediate Hamiltonians is an assumption here. The statements mention no gauge
-theory; the file moves to QICLean with `LGT.FluxTail`.
+exists for all the intermediate Hamiltonians is an assumption here.
 
 ## Main results
 

@@ -36,7 +36,7 @@ with the evolution with all terms, which costs the commutators of the terms outs
 observable. The general case is the limit of clipped energies
 (`ManyBody.WeightedSteps.tendsto_clip_driven`).
 
-These statements mention no gauge theory and belong in QICLean. They are not taken from a source.
+They are not taken from a source.
 -/
 
 open AffineMap LGT MeasureTheory NormedSpace ProductFormula Set

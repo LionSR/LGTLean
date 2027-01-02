@@ -22,9 +22,6 @@ compares means with these weights up to errors of order `1 / t`:
 * `Laplace.isBigOInv_fderiv_apply`: integration by parts. The derivative of `V` along a
   compactly supported `C¹` vector field has mean `O(1 / t)`.
 * `Laplace.isBigOInv_of_eq_zero`: a function that vanishes near the zero set has mean `O(1 / t)`.
-
-Nothing here mentions a gauge theory; the file belongs in Mathlib or QICLean, and is stated here
-while its interface is unsettled.
 -/
 
 open MeasureTheory Filter Topology Set Real

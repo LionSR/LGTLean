@@ -20,8 +20,6 @@ from the point `x` to the point `y` with the energy at most `64 d²`. The bound 
 extended one after the other, from `m` to `m + 1`. One extension needs a flow with the energy at
 most `m^{-d}` (`LGT.hasFlow_boxDensity`), and `Σ_m m^{-d/2} < ∞` for `d ≥ 3`. The last box is the
 whole torus, for every `x`.
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open Finset

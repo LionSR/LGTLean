@@ -18,8 +18,6 @@ The statements of `LGTLean/Reduction/PatternTransport.lean` for one ground state
 * a unitary equivalence that preserves `K` transports the ground state
   (`LGT.FluxTail.IsGappedGroundStateOn.of_isEquivalent`), also with a bounded operator that commutes
   with it (`LGT.IsEquivalent.add_commute`), for example a chemical potential.
-
-The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open ManyBody LGT.FluxTail

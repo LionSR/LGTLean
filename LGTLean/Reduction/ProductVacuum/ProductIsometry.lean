@@ -19,8 +19,6 @@ square-summable functions of the configuration (`ManyBody.productIsometry`) has 
 otherwise (`ManyBody.productIsometry_ketL2_apply`). It is an isometry and an operator on the sites
 of `B` (`ManyBody.productIsometry_mem`). Gauge transformations of a lattice gauge theory that differ
 from the identity at finitely many vertices are of this form.
-
-This file mentions no gauge theory and belongs in QICLean.
 -/
 
 open LGT LGT.ProductVacuum

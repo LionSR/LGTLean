@@ -58,7 +58,7 @@ theorem left_two (i j : Fin (n + 1)) (h : j.val + 2 = i.val) :
 theorem comparison (i j k : Fin (n + 1)) (h : Run i j k) {a : ℝ} (ha : 0 ≤ a) (ha' : a ≤ 7 / 2) :
     0 < Q.mat s n t i j * Q.mat (!s) n t j k + a * Q.mat s n t i i * Q.mat (!s) n t i k := by
   rw [Q.diagonal]
-  rcases h with ⟨h₁,h₂⟩|⟨h₁,h₂⟩
+  rcases h with ⟨h₁, h₂⟩ | ⟨h₁, h₂⟩
   · rw [Q.right_one s n t _ _ h₁, Q.right_one _ n t _ _ h₂, Q.right_two _ _ _ _ _ (by omega),
       neg_mul_neg, mul_neg, ← sub_eq_add_neg, show n - i.val = n - j.val + 1 by omega,
       show n - j.val = n - k.val + 1 by omega]

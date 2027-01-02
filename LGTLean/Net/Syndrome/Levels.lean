@@ -7,9 +7,6 @@ import LGTLean.Net.Syndrome.Pattern
 
 /-!
 # One-site marginal and mean defect count
-
-These finite-system lemmas belong with measurement in QICLean once
-the subspace and weight interfaces settle.
 -/
 
 open Finset

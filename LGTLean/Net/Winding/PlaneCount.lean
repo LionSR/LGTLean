@@ -37,7 +37,7 @@ theorem transverse_orbit (t : ZMod K) :
   have hb (j x) : ‖mode (B j) t x‖ ≤ 1 := by
     unfold mode
     refine (RCLike.norm_expect_le (K := ℂ)).trans (expect_le univ_nonempty fun k _ ↦ ?_)
-    rw [norm_mul,AddChar.norm_apply,one_mul]
+    rw [norm_mul, AddChar.norm_apply, one_mul]
     exact (P k).bounded _ _
   have hd (j x y) : ‖mode (B j) t x - mode (B j) t y‖ ≤ 2 :=
     (norm_sub_le _ _).trans ((add_le_add (hb _ _) (hb _ _)).trans_eq (by norm_num))
@@ -49,7 +49,7 @@ theorem transverse_orbit (t : ZMod K) :
     exact (norm_sub_le _ _).trans ((add_le_add (hb _ _) (hb _ _)).trans_eq (by norm_num))
   · intro j x
     exact (sum_le_sum (s := univ) (fun a _ ↦ pow_le_pow_left₀ (norm_nonneg _)
-      (hd j (τ a x) x) 2)).trans_eq (by rw [sum_const,card_univ,nsmul_eq_mul])
+      (hd j (τ a x) x) 2)).trans_eq (by rw [sum_const, card_univ, nsmul_eq_mul])
   intro x
   exact (sum_le_sum (s := univ) (fun a _ ↦ pow_le_pow_left₀
     (expect_nonneg fun _ _ ↦ norm_nonneg _)
@@ -71,12 +71,12 @@ theorem count_plane (W : WindowTest ψ U τ b u v)
       ‖trial ψ (mode (fun j ↦ mode (B j) t) p)‖ ^ 2 ≤ q
   · have h₁ (j k x) : B j k (T x) = B (j + 1) k x := (P k).translate _ _
     exact Or.inl (product_count_of_inner_bound (B := fun jk : ZMod N × ZMod K ↦ B jk.1 jk.2)
-      (step := fun jk ↦ (jk.1 + 1,jk.2)) W (P 0).unit (fun j ↦ (P j.2).ordered_translate j.1)
+      (step := fun jk ↦ (jk.1 + 1, jk.2)) W (P 0).unit (fun j ↦ (P j.2).ordered_translate j.1)
       (fun j ↦ (P j.2).odd j.1) (fun j ↦ (P j.2).bounded j.1) (fun j ↦ (P j.2).step j.1)
       (P 0).ratio (fun j ↦ (P j.2).variation j.1) hd hu hb hr hq hprod hs
       (plane_inner_sq_le (P 0).invariant hS h₁ h₂ hq hm))
   push Not at hm
-  obtain ⟨p,t,hz,hp⟩ := hm
+  obtain ⟨p, t, hz, hp⟩ := hm
   exact Or.inr ((transverse_orbit P hvar t).power_count W hu hb hr he hq hL hR hsep hpow p hz hp)
 
 end LGT.Winding.TwistedOrbit

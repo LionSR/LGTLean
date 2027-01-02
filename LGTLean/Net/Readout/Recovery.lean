@@ -10,8 +10,6 @@ import LGTLean.Net.Readout.Exact
 
 Both the encoding and the recovery are channels on *all* density
 matrices. The logical register can contain unused dimensions.
-
-These finite-register lemmas belong with site placement and channels in QICLean.
 -/
 
 open Finset Matrix

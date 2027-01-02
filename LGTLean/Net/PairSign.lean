@@ -35,8 +35,7 @@ is `-1` where both are `-1` and `1` otherwise. For a set `s` of unordered pairs,
 * `ManyBody.pairSign_apply_of_eigen`: on a common eigenvector `v` of operators `P_e` with
   `P_e v = s_e v`, `W(s)` is the number `ManyBody.pairSignValue`, which is `±1` if all `s_e` are.
 
-These facts mention no gauge theory. They belong in QICLean and are stated here while their
-interface is unsettled.
+These facts mention no gauge theory.
 -/
 
 namespace ManyBody

@@ -47,8 +47,6 @@ used in `LGTLean.Net.OnSitePropagation`, the distance from the commutant is an u
 commutators with unbounded operators affiliated with `S_a` as well, on the vectors where these are
 defined (`LGTLean.Net.ProductFormula.LocalUnbounded`).
 
-These statements mention no gauge theory and belong in QICLean.
-
 *Source.* Lieb and Robinson, Commun. Math. Phys. 28, 251 (1972). The form with weights follows
 `LGTLean.Net.LiebRobinson`; compare Tong, Albert, McClean, Preskill and Su, arXiv:2110.06942,
 `main_quantum.tex`, section `sec:LR_veclocity_on_site`, for the independence of the velocity of the

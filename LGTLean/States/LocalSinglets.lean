@@ -29,10 +29,6 @@ finite nor compact, nor unitary (the source's `G` is a finite group or a compact
 line 446, and its representations are unitary, line 463). The converse also holds
 (`LGT.MPS.local_invariant_iff_mem_productSubmodule`).
 
-`QuantumCircuit.productSubmodule` and `QuantumCircuit.mem_productSubmodule_iff` mention no gauge
-theory; they belong in QICLean next to `QuantumCircuit.productVector`
-(`QICLean/ManyBody/Sites/Product/ProductVector.lean`) and move there with the next QICLean pin.
-
 Source: arXiv:1708.00362v2, Proposition `prop:Singlets` (line 747, proof at lines 1623–1637),
 Definition `def:OneDofSymm` (line 615).
 

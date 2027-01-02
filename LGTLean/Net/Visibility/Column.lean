@@ -13,8 +13,6 @@ Choose a second code vector whose pullback has zero amplitude on
 the preparation input. Correctability compares their test statistics,
 and the counting estimate on the second vector bounds the desired
 overlap. All tests can have different errors.
-
-These finite-register lemmas belong with site placement and channels in QICLean.
 -/
 
 open Finset Matrix ManyBody.SpectralFlow

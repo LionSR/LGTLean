@@ -16,8 +16,6 @@ an isometry `C` multiply every `Ψ_s` by a phase `z_s`. If `C` fixes a vector `�
 *Proof.* If the ground states for two couplings are orthogonal, the one with the smaller energy
 violates the gap above the other one, unless `|s - s'| ‖T‖ ≥ Δ`. So for close couplings they are
 not orthogonal, and then the phases are equal. At `s = 0` the ground state is not orthogonal to `Ω`.
-
-The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open LGT.FluxTail

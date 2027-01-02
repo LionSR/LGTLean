@@ -12,8 +12,6 @@ import QICLean.ManyBody.Sites.PairSwap
 Push the onsite changes of basis to the input by conjugating the intervening
 gates. Every charged layer remains a list of commuting supported unitaries.
 The construction has no dependence on the number of zero-depth layers.
-
-The abstract circuit statement belongs in QICLean.
 -/
 
 open Matrix Finset ManyBody

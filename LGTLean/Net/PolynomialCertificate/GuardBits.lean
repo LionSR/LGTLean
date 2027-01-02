@@ -12,9 +12,6 @@ Pack each coefficient in a slot with one extra bit. Add the mask
 of all high bits to the larger candidate and subtract the other
 packed integer. Each guard prevents borrowing from the next slot.
 A single bitwise intersection tests every comparison at once.
-
-Move the calculation to QICLean once the coefficient certificate
-interface has been tested on the vertex inequalities.
 -/
 
 open Finset

@@ -17,8 +17,6 @@ term of a local interaction (`LGT.LocalCutoff.isLocalInteraction_hermitianTerm`)
 operators of the sites in `S`, is self-adjoint, has norm at most `2 C |z|`, raises the height of
 every site by at most one, and is a sum of at most `2 N` products
 (`LGT.LocalCutoff.IsSiteTerm.hasSiteProducts`).
-
-The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open ManyBody LGT.FluxTail

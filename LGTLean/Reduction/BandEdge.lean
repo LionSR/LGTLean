@@ -9,10 +9,9 @@ import LGTLean.Net.GramTrial
 /-!
 # Isolation of a band edge by a single linear observable
 
-A form bound on the kernel of one functional keeps all but one
-eigenvalue above a threshold. Relative spectral comparison transports
-this isolation with algebraic multiplicity, without a continuous
-choice of eigenvectors. This principle belongs in QICLean.
+A form bound on the kernel of one functional keeps all but one eigenvalue above a threshold.
+Relative spectral comparison transports this isolation with algebraic multiplicity, without a
+continuous choice of eigenvectors.
 -/
 
 open Matrix Submodule ManyBody Polynomial Finset

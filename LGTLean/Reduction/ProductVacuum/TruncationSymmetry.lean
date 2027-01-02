@@ -17,8 +17,6 @@ a polymer depends on this set only. So **the truncation of the dressed vacuum to
 at most `M` is invariant as well**
 (`LGT.ProductVacuum.IsWeakPerturbationIn.mulVec_truncatedVacuum`), and no projection onto the
 invariant vectors is needed.
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open ManyBody Matrix

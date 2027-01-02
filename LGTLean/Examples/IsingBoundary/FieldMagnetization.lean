@@ -45,12 +45,12 @@ theorem top_zero_le_field (hb : 0 < b) {i j : 𝕌}
   have hv : ∀ U, v (flipAll U) = v U := (twistedMatrix_top _ a hb hi).2
   have hz : ∑ U, spinTotal U * v U ^ 2 = 0 := by
     have h := sum_flipAll fun U ↦ spinTotal U * v U ^ 2
-    simp only [spinTotal_flipAll,hv,neg_mul,sum_neg_distrib] at h
+    simp only [spinTotal_flipAll, hv, neg_mul, sum_neg_distrib] at h
     linarith
   have h := form_le_max _ hj v
   have hn : ∑ U, v U ^ 2 = 1 := sum_eigenfunction_sq a b i
   have hv' : form (periodicMatrix L a b) v = (𝕄).eigenvalues i := top_form _ _
-  rw [hn,mul_one,form_addField,hz,mul_zero,add_zero] at h
+  rw [hn, mul_one, form_addField, hz, mul_zero, add_zero] at h
   exact hv'.ge.trans h
 
 theorem exists_field_top_bound (ha : 0 ≤ a) (hβ : β < 0) (h : HasFiniteCriterion a β)
@@ -60,11 +60,11 @@ theorem exists_field_top_bound (ha : 0 ≤ a) (hβ : β < 0) (h : HasFiniteCrite
       ∀ u : ℝ, 0 < u → ∀ i, (∀ k, A.eigenvalues k ≤ A.eigenvalues i) →
         ∀ j, (isHermitian_addField A spinTotal u).eigenvalues j ≤
           A.eigenvalues i + C * L ^ 2 * u ^ 2 := by
-  obtain ⟨C,hc,M,R,hc'⟩ := exists_field_bound ha hβ h hb
-  refine ⟨C,hc,M,?_⟩
+  obtain ⟨C, hc, M, R, hc'⟩ := exists_field_bound ha hβ h hb
+  refine ⟨C, hc, M, ?_⟩
   intro L _ hl A u hu i hi
   refine top_le_of_traces A (isHermitian_addField A spinTotal u) hi ?_
-  filter_upwards [eventually_ge_atTop R,eventually_gt_atTop 0] with T ht ht'
+  filter_upwards [eventually_ge_atTop R, eventually_gt_atTop 0] with T ht ht'
   have : NeZero T := ⟨ht'.ne'⟩
   exact hc' L T hl ht u hu
 
@@ -74,17 +74,17 @@ theorem exists_density_bound (ha : 0 ≤ a) (hβ : β < 0) (h : HasFiniteCriteri
       let A := isHermitian_twistedMatrix (l := L) (fun _ ↦ 1) a b
       ∀ u : ℝ, 0 < u → ∀ j, (∀ k, (isHermitian_addField A spinTotal u).eigenvalues k ≤
         (isHermitian_addField A spinTotal u).eigenvalues j) → fieldDensity L a b u j ≤ C * u := by
-  obtain ⟨C,hc,M,hc'⟩ := exists_field_top_bound ha hβ h hb
-  refine ⟨4 * C,by positivity,M,?_⟩
+  obtain ⟨C, hc, M, hc'⟩ := exists_field_top_bound ha hβ h hb
+  refine ⟨4 * C, by positivity, M, ?_⟩
   intro L _ hl A u hu j hj
-  obtain ⟨i,hi⟩ := Finite.exists_max A.eigenvalues
-  obtain ⟨k,hk⟩ := Finite.exists_max (isHermitian_addField A spinTotal (2 * u)).eigenvalues
+  obtain ⟨i, hi⟩ := Finite.exists_max A.eigenvalues
+  obtain ⟨k, hk⟩ := Finite.exists_max (isHermitian_addField A spinTotal (2 * u)).eigenvalues
   have hd := field_secant A spinTotal u (2 * u) hk j
   have he := hc' L hl (2 * u) (by positivity) i hi k
   have hf := top_zero_le_field (by linarith : 0 < b) hi hj
   have hp := NeZero.pos L
-  rw [fieldDensity,div_le_iff₀ (by positivity)]
+  rw [fieldDensity, div_le_iff₀ (by positivity)]
   apply le_of_mul_le_mul_left _ hu
-  linarith only [hd,he,hf]
+  linarith only [hd, he, hf]
 
 end LGT.Ising.Boundary

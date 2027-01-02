@@ -13,9 +13,6 @@ import Mathlib.Basic.Real.Basic
 First evaluate each polynomial at the all-ones vector to bound
 every digit. The evaluations at the Kronecker grid then certify
 pointwise domination of all coefficients.
-
-Move the calculation to QICLean once the coefficient certificate
-interface has been tested on the vertex inequalities.
 -/
 
 open Finset MvPolynomial

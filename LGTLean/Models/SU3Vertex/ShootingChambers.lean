@@ -72,7 +72,7 @@ theorem skew_nonneg (c : Chamber) {z : Fin 7 → ℝ} (hz : ∀ i, 0 ≤ z i) :
   have := hz 1
   have := hz 2
   have := hz 3
-  cases c <;> dsimp only [skew,gapA,gapB,gapC,gapD] <;> positivity
+  cases c <;> dsimp only [skew, gapA, gapB, gapC, gapD] <;> positivity
 
 /-- The decomposition is over the reals. No parity assumption
 on the two gaps is necessary. -/
@@ -81,18 +81,18 @@ theorem chamber {A B C D i j t : ℝ} (hA : 0 ≤ A) (hB : 0 ≤ B) (hC : 0 ≤ 
     ∃ c : Chamber, ∃ z : Fin 7 → ℝ, (∀ k, 0 ≤ z k) ∧
       gapA c z = A ∧ gapB c z = B ∧ gapC c z = C ∧ gapD c z = D ∧
       z 4 = i ∧ z 5 = j ∧ z 6 = t := by
-  rcases le_total A C with h₁|h₁
-  · rcases le_total B D with h₂|h₂
-    · refine ⟨.both,![A,B,C-A,D-B,i,j,t],?_,?_⟩
+  rcases le_total A C with h₁ | h₁
+  · rcases le_total B D with h₂ | h₂
+    · refine ⟨.both, ![A, B, C - A, D - B, i, j, t], ?_, ?_⟩
       · intro k; fin_cases k <;> simp <;> linarith
-      · simp [gapA,gapB,gapC,gapD]
-    · refine ⟨.last,![A,D,(B-D)/2,C-A-(B-D)/2,i,j,t],?_,?_⟩
+      · simp [gapA, gapB, gapC, gapD]
+    · refine ⟨.last, ![A, D, (B - D) / 2, C - A - (B - D) / 2, i, j, t], ?_, ?_⟩
       · intro k; fin_cases k <;> simp <;> linarith
-      · simp [gapA,gapB,gapC,gapD]
+      · simp [gapA, gapB, gapC, gapD]
         ring
-  · refine ⟨.first,![C,B,A-C,D-B-2*(A-C),i,j,t],?_,?_⟩
+  · refine ⟨.first, ![C, B, A - C, D - B - 2 * (A - C), i, j, t], ?_, ?_⟩
     · intro k; fin_cases k <;> simp <;> linarith
-    · simp [gapA,gapB,gapC,gapD]
+    · simp [gapA, gapB, gapC, gapD]
 
 end LGT.SU3Vertex.LoopChart.Shooting
 

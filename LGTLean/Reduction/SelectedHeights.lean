@@ -18,8 +18,6 @@ state with a gap (`LGTLean/Reduction/LowStateHeights.lean`) holds for `H + h`.
 * `LGT.LocalCutoff.exists_norm_exp_height_le`: **the exponential moments of the shifted heights are
   bounded in the ground state of `H + h`**, with constants that do not depend on the number of the
   sites.
-
-The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open ManyBody LGT.FluxTail LGT.UniformTrotter

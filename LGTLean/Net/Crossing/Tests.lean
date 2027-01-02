@@ -12,8 +12,6 @@ import QICLean.Analysis.Norm.MatrixToEuclidean
 
 Use unordered products, so the order of the tests can be chosen again
 when estimating the error for each symmetry.
-
-This belongs with the finite-dimensional subspace tools in QICLean.
 -/
 
 open Matrix Finset

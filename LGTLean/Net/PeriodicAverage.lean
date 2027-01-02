@@ -39,8 +39,6 @@ The two maps preserve every closed subalgebra that contains `M` and `X`
 `LGTLean.Net.LocalSchriefferWolff`. `LGTLean.Net.GapAverage` replaces the periodicity by a gap in
 the spectrum.
 
-This file states no gauge theory, and belongs in QICLean (`QICLean/Analysis/Exponential/`).
-
 Source: the application is the effective Hamiltonian of arXiv:1503.02312, `eq:HG`, lines
 1749–1760, which gives no construction. The commutator equation is that of the local
 Schrieffer–Wolff transformation, Bravyi, DiVincenzo and Loss, Ann. Phys. 326 (2011) 2793,

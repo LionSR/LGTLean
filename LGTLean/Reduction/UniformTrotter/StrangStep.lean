@@ -24,8 +24,6 @@ operator `B = b + Σ_k c_k(x) ψ(σ_k x)` the first two terms and the part `-i s
 add up to at most `(s²/8) ‖Σ_k |c_k| (f - f ∘ σ_k)² |u ∘ σ_k|‖`
 (`LGT.UniformTrotter.norm_bracket_le`). The bound uses the state `u`, not the norm of an operator.
 
-The statements mention no gauge theory; the file moves to QICLean with `LGT.FluxTail`.
-
 ## Main definitions
 
 * `LGT.UniformTrotter.expI` — the unitary operator `e^{-i t B}` of a bounded `B`.

@@ -19,8 +19,6 @@ and the number `K` of the bands (`LGT.PowLog.scanner_D`, `LGT.PowLog.inv_scanner
 
 The bound of the selected energy (`LGT.eventually_scanEnergy_le`) is used in
 `LGTLean/States/ScanBounds.lean`.
-
-The statements mention no gauge theory and belong in TNLean.
 -/
 
 open Filter TNLean.PEPS.AreaLaw TNLean.PEPS.AreaLaw.Scan LGT.BootstrapScales

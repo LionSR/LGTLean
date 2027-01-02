@@ -32,9 +32,6 @@ only the terms that cross a cut.
 The norm of the terms on the bonds enters through `J/Δ` only. For `ε → 0` or `L → ∞` at fixed `q`
 and `J/Δ` the bond dimension is polynomial in `L/ε`.
 
-The statement mentions no gauge theory; it moves to TNLean, where the private lemmas on families of
-interactions that it uses are proved.
-
 ## Main definitions
 
 * `LGT.GroundStateMPS.areaLawBondDim` — the bond dimension.

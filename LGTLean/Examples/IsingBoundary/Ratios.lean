@@ -40,9 +40,9 @@ theorem terminal_ratios {src dst : E → V} {t : E → ℝ}
     HasRatios (fun u ↦ mean src dst t (chi (push univ e u + b)))
       (fun v ↦ mean src dst t (chi (push univ e v))) := by
   classical
-  refine ⟨fun _ ↦ mean_nonneg ht ht' (GroupElement.isPositive_chi _),fun u v ↦ ?_⟩
+  refine ⟨fun _ ↦ mean_nonneg ht ht' (GroupElement.isPositive_chi _), fun u v ↦ ?_⟩
   dsimp only
-  rw [push_add,add_right_comm]
+  rw [push_add, add_right_comm]
   have he : chi (push univ e u + b + push univ e v) =
       fun σ ↦ chi (push univ e u + b) σ * chi (push univ e v) σ :=
     funext (chi_add _ _)
@@ -67,7 +67,7 @@ theorem HasRatios.axis {h g : ((Fin 2 → ZMod L) → ZMod 2) → ℝ} {m : ℝ}
     (hp : ∀ (x : Fin 2 → ZMod L) (μ : Fin 2) (j : ZMod L),
        m ≤ g (pairCharge x (x + Pi.single μ j))) : AxisBound h m := by
   intro x μ j u
-  rw [← mul_pow,mul_comm m]
+  rw [← mul_pow, mul_comm m]
   exact pow_le_pow_left₀ (mul_nonneg (hG.1 _) hm)
     ((mul_le_mul_of_nonneg_left (hp x μ j) (hG.1 u)).trans (hG.2 _ _)) _
 

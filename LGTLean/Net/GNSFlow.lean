@@ -29,8 +29,6 @@ is a strongly continuous unitary group `V t = e^{-itH}` (`ManyBody.IsStateFlow.u
   (`ManyBody.IsStateFlow.mem_generator_graph`), that is, if `C = [H, O]`. If this holds for the
   pairs of a symmetric relation, `H` is a self-adjoint extension of the symmetric operator of
   `ManyBody.gnsHamiltonian` (`ManyBody.IsStateFlow.gnsHamiltonian_le`).
-
-This file mentions no gauge theory and belongs in QICLean.
 -/
 
 open Filter MeasureTheory Topology UniformSpace

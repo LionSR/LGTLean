@@ -29,8 +29,7 @@ of excitations if the matrices `w_e` do not change the factor
 (`LGT.ProductVacuum.ExchangeFactor.IsPreservedBy`). For fermions this is so if they preserve the
 parity at every site.
 
-This file mentions no gauge theory; it belongs in QICLean. The method is that of
-`LGTLean/Reduction/ProductVacuum/Gap.lean`.
+The method is that of `LGTLean/Reduction/ProductVacuum/Gap.lean`.
 
 ## Main definitions
 

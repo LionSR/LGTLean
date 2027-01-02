@@ -24,8 +24,8 @@ variable {i j k : Fin 3} {w : Bool × Fin 3 → ℕ} {t : ℕ} {F : PairPoly}
 
 /-- A minor times the corresponding two derivatives. -/
 def minor (i j : Fin 3) (F : PairPoly) :=
-  ∑ a, ∑ b, (X (i,a) * X (j,b) - X (j,a) * X (i,b)) *
-    pderiv (i,a) (pderiv (j,b) F)
+  ∑ a, ∑ b, (X (i, a) * X (j, b) - X (j, a) * X (i, b)) *
+    pderiv (i, a) (pderiv (j, b) F)
 
 /-- The lower-order terms on the coordinate ring of the pair matrix. -/
 def correction (t : ℕ) (F : PairPoly) :=
@@ -34,11 +34,11 @@ def correction (t : ℕ) (F : PairPoly) :=
     (t + 1 : PairPoly) * (t + 2 : PairPoly) * F
 
 theorem row_zero (l i : Fin 3) (F : PairPoly) :
-    rowOp 0 l i F = ∑ a, X (l,a) * pderiv (i,a) F := by simp [rowOp]
+    rowOp 0 l i F = ∑ a, X (l, a) * pderiv (i, a) F := by simp [rowOp]
 
 theorem row_product (l i m j : Fin 3) (F : PairPoly) :
     rowOp 0 l i (rowOp 0 m j F) =
-      (∑ a, ∑ b, X (l,a) * X (m,b) * pderiv (i,a) (pderiv (j,b) F)) +
+      (∑ a, ∑ b, X (l, a) * X (m, b) * pderiv (i, a) (pderiv (j, b) F)) +
       if m = i then rowOp 0 l j F else 0 := by
   simp only [row_zero, map_sum, Derivation.leibniz, smul_eq_mul, Finset.mul_sum, mul_add,
     Finset.sum_add_distrib, mul_assoc, pderiv_X, Pi.single_apply, Prod.mk.injEq]

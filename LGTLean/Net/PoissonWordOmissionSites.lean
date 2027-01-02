@@ -23,8 +23,6 @@ irrelevant. The reduction does not apply to bounds that contain `log q`.
 * `ManyBody.domainConstraintWord_omission_of_growth_sites`: the omission bound.
 * `ManyBody.domainConstraintWord_truncation_sites`: the truncation bound, proved directly, with a
   bound for the number of labels at the sites near `S` only.
-
-These statements mention no gauge theory and belong in QICLean.
 -/
 
 open QuantumCircuit SpectralFilter Matrix MeasureTheory

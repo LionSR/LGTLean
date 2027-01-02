@@ -9,10 +9,9 @@ import LGTLean.Reduction.SpectralMatching
 /-!
 # Joint absolute and relative comparison of spectra
 
-The relative estimate concerns differences from two reference
-energies. It survives small level spacings. Both estimates use the
-same ordering of the eigenvalues and hence the same matching,
-even at crossings. This finite-dimensional principle belongs in QICLean.
+The relative estimate concerns differences from two reference energies. It survives small level
+spacings. Both estimates use the same ordering of the eigenvalues and hence the same matching, even
+at crossings.
 -/
 
 open Matrix Submodule ManyBody

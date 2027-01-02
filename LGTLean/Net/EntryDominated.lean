@@ -21,8 +21,7 @@ preserve this relation, and it bounds the trace.
 and `b`, then `S^{m+1} P_{ab}` is dominated by `|K|^m ε^{m+1} S^{m+1} P₀`.
 
 This is the finite-dimensional form of `LGTLean/Reduction/DominatedSlices.lean`, which treats
-operators on `L²`; for matrices no measure is needed. This file mentions no gauge theory; it belongs
-in QICLean.
+operators on `L²`; for matrices no measure is needed.
 -/
 
 open Matrix Finset Filter

@@ -27,8 +27,6 @@ This is the expansion of `docs/conjectures/compact_group_gap.md`. For the terms 
 theory, which permute the configurations, the scheme is that of
 `docs/conjectures/compact_qed_gap.md`.
 
-This file mentions no gauge theory; it belongs in QICLean, with the other files of this directory.
-
 ## Main results
 
 * `LGT.ProductVacuum.IsFillingPerturbation.exists_isDressing` — the dressing of the vacuum.

@@ -79,7 +79,7 @@ private theorem positive_of_start {f : ℝ → ℝ} (hc : Continuous (fun t ↦ 
   have hb : 0 ≤ f |0| := by simp [h0]
   obtain ⟨t, ht⟩ := intermediate_value_univ ζ 0 hc (show 0 ∈ Set.Icc (f |ζ|) (f |0|) from
     ⟨ha, hb⟩)
-  rcases (abs_nonneg t).eq_or_lt with he|he
+  rcases (abs_nonneg t).eq_or_lt with he | he
   · simp [← he, h0] at ht
   · exact hn _ he ht
 

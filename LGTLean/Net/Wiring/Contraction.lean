@@ -13,8 +13,6 @@ import LGTLean.Net.Crossing.RankOne
 Record the actual sizes of all intermediate wire alphabets, independently
 of the input. For any bipartition of the gates and output terminals,
 every wire crossing contributes at most one dimension factor.
-
-The circuit estimates belong in QICLean with the cut-rank interface.
 -/
 
 open Matrix Finset ManyBody

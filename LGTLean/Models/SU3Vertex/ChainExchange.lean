@@ -44,7 +44,7 @@ theorem exchange_twice (s : Bool) (p : Fock) : exchange s (exchange s p) = p := 
   · change swapSpecies (swapSpecies p) = p
     have he : swapMode ∘ swapMode = id := by
       funext m
-      obtain ⟨s,i,j⟩ := m
+      obtain ⟨s, i, j⟩ := m
       simp [swapMode]
     rw [swapSpecies, rename_rename, he, rename_id_apply]
 
@@ -77,7 +77,7 @@ theorem exchange_casimir (s : Bool) {p : Fock} (hp : p ∈ harmonic) :
     simp only [exchange_true, swapSpecies_tripleAnnihilate, Bool.not_true, Bool.not_false, hc]
 
 theorem revIndex_le (s : Bool) {n j : ℕ} (hj : j ≤ n) : revIndex s n j ≤ n := by
-  cases s <;> simp [revIndex,hj]
+  cases s <;> simp [revIndex, hj]
 
 theorem LoopChain.exchange_state (Q : LoopChain) (s : Bool) (n t : ℕ)
     {j : ℕ} (hj : j ≤ n) : exchange s (Q.state n t j) =
@@ -85,16 +85,17 @@ theorem LoopChain.exchange_state (Q : LoopChain) (s : Bool) (n t : ℕ)
         ((Q.orient s).y 2 + n) ((Q.orient s).y 0 + n) ((Q.orient s).y 1 + n) (revIndex s n j) := by
   cases s
   · rw [exchange_false]
-    simp only [orient,revIndex,Bool.false_eq_true,ite_false]
+    simp only [orient, revIndex, Bool.false_eq_true, ite_false]
     exact Q.state_eq n t hj
-  · rw [exchange_true,state,triangle,swapSpecies_ket]
-    simp only [rise,chainKet, Bool.not_false,revIndex,orient,ite_true,reverse,Nat.add_sub_assoc
-      (Nat.sub_le n j),Nat.sub_sub_self hj]
+  · rw [exchange_true, state, triangle, swapSpecies_ket]
+    simp only [rise, chainKet, Bool.not_false, revIndex, orient, ite_true, reverse,
+      Nat.add_sub_assoc
+      (Nat.sub_le n j), Nat.sub_sub_self hj]
 
 theorem LoopChain.exchange_mem (Q : LoopChain) (s : Bool) (n t : ℕ)
     {j : ℕ} (hj : j ≤ n) : exchange s (Q.state n t j) ∈ sector (Q.weight n t s) := by
   rw [Q.exchange_state _ _ _ hj]
-  rw [weight,triangle]
+  rw [weight, triangle]
   apply chainKet_mem_sector
   simp only [rise, (Q.orient s).length_eq]
   exact revIndex_le s hj

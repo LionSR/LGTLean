@@ -35,9 +35,6 @@ The matrix `T` of the sources is not assumed antisymmetric, while the operator d
 antisymmetric (`LGT.FermionFock.charge_gaussianState_eq_iff`) or pairs two disjoint families of
 modes (`LGT.FermionFock.secondQ_fromBlocks_pairingState_eq_smul_iff`).
 
-The lemmas on exponentials of nilpotent elements mention no fermions and belong in QICLean or
-Mathlib.
-
 Sources: Zohar, Burrello, Wahl and Cirac, arXiv:1507.08837, `U1PEPS.tex`, lines 129–137 (the
 fiducial state `fst`) and 301–337 (Statement `th:gauss`); Zohar, Wahl, Burrello and Cirac,
 arXiv:1607.08115, `SU2PEPS.tex`, lines 412–488.

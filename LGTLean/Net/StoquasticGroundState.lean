@@ -21,8 +21,6 @@ the component of `i`, then **no eigenvector for the least eigenvalue of `M` has 
 The proof moves the absolute value of the eigenvector along `σ`. The result is a vector `≥ 0` with
 at most the same energy, so it is again an eigenvector for the least eigenvalue. Such a vector
 vanishes on a whole component as soon as it vanishes at one index of it.
-
-The file mentions no gauge theory and is to be moved to QICLean.
 -/
 
 open Finset Matrix

@@ -24,8 +24,6 @@ In two space-time dimensions `w` is the Boltzmann factor of a plaquette, and the
 the links inside a rectangle gives a convolution power with one factor for each plaquette, which is
 Migdal's recursion (`LGTLean/Gauge/RectangleIntegration.lean`).
 
-This file mentions no gauge theory and belongs in QICLean.
-
 Source: A. A. Migdal, *Recursion equations in gauge field theories*, Sov. Phys. JETP 42 (1975)
 413; the bound is Doeblin's.
 

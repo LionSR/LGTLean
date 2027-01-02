@@ -12,8 +12,6 @@ import QICLean.Circuit.Model.Unitary
 We use QICLean's gate cells, costs and preparation from arbitrary product vectors.
 We apply `QuantumCircuit.IsPreparedInDepth.dotProduct_mul_eq` from
 `QICLean.Circuit.Model.Unitary` to give a distance criterion on any of our finite geometries.
-
-This belongs with the geometry and circuit tools in QICLean once their interface settles.
 -/
 
 open Finset Matrix QuantumCircuit

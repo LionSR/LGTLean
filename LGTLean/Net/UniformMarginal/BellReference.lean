@@ -12,8 +12,6 @@ import QICLean.Algebra.Kronecker.TensorMap
 The first theorem applies to a mixed logical input. The second checks
 preservation of coherences directly on a pair of physical wave functions
 entangled with a reference system.
-
-The tensor product arguments belong in QICLean with the cut interface.
 -/
 
 open Matrix Finset

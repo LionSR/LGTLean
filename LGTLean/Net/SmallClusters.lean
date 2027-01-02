@@ -24,9 +24,6 @@ Twists `c` of the bonds in space of the torus `(ℤ/M)^d`, and the random cluste
 * `LGT.SpaceTime.exp_neg_le_mean_fitsTwist`: **so the probability that the open bonds fit the
   twists is at least `e^{-k W}` for `k` units of time**, if `W` is a bound for the sum over the
   sites of the costs of these conditions, which are all decreasing.
-
-This file mentions no gauge theory. It moves to QICLean together with
-`LGTLean/Net/RandomCluster.lean`.
 -/
 
 open Finset Filter LGT.Clusters LGT.DecisionTree LGT.RandomCluster LGT.HomogeneousClusters

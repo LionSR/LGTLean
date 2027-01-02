@@ -18,8 +18,6 @@ the partial derivative, and the monomials are orthogonal with `‖x^α‖² = α
 It is the same space as `LGT.Boson.Fock` of `LGTLean/Realization/Boson.lean`, which uses the
 orthonormal basis `x^α / √α!`; here the ring structure is needed.
 
-The statements mention no gauge theory; they move to QICLean with its next pin.
-
 ## Main definitions
 
 * `MvPolynomial.fockCore` — the inner product, with `⟪x^α, x^β⟫ = α! δ_{αβ}`.

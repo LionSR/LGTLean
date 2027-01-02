@@ -31,8 +31,7 @@ of the commuting variables between the states of `P`
 (`ManyBody.IsFermionModes.proj_mul_ladderFourth_mul_proj`): a sum over the closed walks of at most
 four hops that start in `s`. The Pauli principle for hops that share a mode is contained in it.
 
-This file mentions no gauge theory and belongs in QICLean. The statements are ours; no source is
-used.
+The statements are ours; no source is used.
 
 ## Main definitions
 

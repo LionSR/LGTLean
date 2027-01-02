@@ -8,10 +8,9 @@ import LGTLean.Net.SpectralFlow.Correctability
 /-!
 # Distance at prescribed accuracy
 
-We count the smallest support of a contraction whose compression is more than `ε` from every
-scalar in operator norm. This is a detection criterion on observables. In particular it does
-not require a choice of noise channel or recovery operation. These definitions belong with
-the matrix net in QICLean when the correctability interface settles.
+We count the smallest support of a contraction whose compression is more than `ε` from every scalar
+in operator norm. This is a detection criterion on observables. In particular it does not require a
+choice of noise channel or recovery operation.
 -/
 
 open Matrix

@@ -12,8 +12,6 @@ Each extra halving level doubles the maximum stride and adds at most
 two parallel layers around the smaller problem. The total number of
 gates is at most twice the number of edges, even at full recursion.
 The adjoint implements a parallel prefix computation.
-
-This finite-register construction belongs with the unitary circuit model in QICLean.
 -/
 
 open Finset Matrix QuantumCircuit ManyBody.Reversible ManyBody.Routing

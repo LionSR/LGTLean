@@ -34,7 +34,7 @@ theorem sparse_lower (ht : 16 * (n + 1) ^ 3 ≤ t ^ 2) (hy : y ∈ subspace n t 
     Real.exp (-(12 * (S.card : ℝ) ^ 2 / (n + 1))) / 4 ≤
       1 - ‖⟪y, x⟫_ℂ‖ ^ 2 / (‖x‖ ^ 2 * ‖y‖ ^ 2) := by
   have h := infidelity_lower n t S ht hy hn (equalLegs_omission n t S hs)
-  rwa [div_div,show (2 : ℝ) * 2 = 4 by norm_num] at h
+  rwa [div_div, show (2 : ℝ) * 2 = 4 by norm_num] at h
 
 /-- **Lower bound matching the two-parameter support scaling.**
 Here N = n+1 and ε is the infidelity tolerance. The logarithmic
@@ -50,8 +50,8 @@ theorem support_lower (ht : 16 * (n + 1) ^ 3 ≤ t ^ 2) (hy : y ∈ subspace n t
     have hh := sparse_lower n t S ht hy hn hs
     dsimp only at hf hh
     have he' : Real.exp (-(12 * (S.card : ℝ) ^ 2 / (n + 1))) ≤ 4 * ε := by
-      linarith only [hh,hf]
-    rw [← Real.le_log_iff_exp_le (by positivity),neg_le,le_div_iff₀ (by positivity)] at he'
+      linarith only [hh, hf]
+    rw [← Real.le_log_iff_exp_le (by positivity), neg_le, le_div_iff₀ (by positivity)] at he'
     linarith only [he']
   · apply min_le_of_left_le
     rw [div_le_iff₀ (by positivity)]
@@ -59,7 +59,7 @@ theorem support_lower (ht : 16 * (n + 1) ^ 3 ≤ t ^ 2) (hy : y ∈ subspace n t
 
 /-- One explicit family realizing the lower bound, in every dimension ≥ 2. -/
 theorem witness (n : ℕ) : 16 * (n + 1) ^ 3 ≤ (4 * (n + 1) ^ 2) ^ 2 := by
-  rw [mul_pow,← pow_mul]
+  rw [mul_pow, ← pow_mul]
   exact Nat.mul_le_mul_left 16 (Nat.pow_le_pow_right (by omega) (by decide))
 
 end LGT.SU3Vertex.LoopChart.LoopChain.EqualLegs

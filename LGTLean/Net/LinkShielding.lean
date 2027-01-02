@@ -22,8 +22,6 @@ quotient of the numbers of solutions with and without `e` (`LGTLean/Net/ElementI
   the one without open links in the interior by at most the probability of
   `LGT.CubicCells.HasOpenColumn` for independent elements.** This holds for free links outside
   (`D` empty) and for fixed ones.
-
-This file mentions no quantum model; it belongs in QICLean.
 -/
 
 open Finset

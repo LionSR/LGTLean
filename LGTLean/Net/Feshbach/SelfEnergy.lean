@@ -34,8 +34,6 @@ The reason for the even order is the exact identity (`LGT.Feshbach.inner_dressin
 `⟨φ - X_n φ, (h + V - c) (φ - X_n φ)⟩ = ⟨φ, F_{2n}(c) φ⟩`, `X_n` the first `n` orders of
 `R V - R V R V + …`: the trial vector to order `n` gives the energy to order `2n + 1`.
 
-This file states no gauge theory, and belongs in QICLean.
-
 Source: the energy-dependent effective Hamiltonian `H_eff(z) = (H₀)₋ + Σ₋(z)` is the
 self-energy method described by S. Bravyi, D. P. DiVincenzo and D. Loss, Ann. Phys. 326 (2011)
 2793, arXiv:1105.0675, `longSWpaper_v5.tex`, lines 232–305, and compared there with the

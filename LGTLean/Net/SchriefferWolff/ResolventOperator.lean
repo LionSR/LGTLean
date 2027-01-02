@@ -21,8 +21,8 @@ projection `𝒟` and a linear map `L₀` from the bimodule to the bounded opera
 operator on the space suffices; that `e^S` preserves the domain is part of the conclusion. The two
 instances are `LGTLean.Net.SchriefferWolff.HalfLines` and `LGTLean.Net.SchriefferWolff.Clusters`.
 
-The file states no gauge theory and belongs in QICLean. The statement is not in the sources of
-`LGTLean.Net.SchriefferWolff.Splitting`, which treat matrices.
+The statement is not in the sources of `LGTLean.Net.SchriefferWolff.Splitting`, which treat
+matrices.
 
 ## Main definitions
 

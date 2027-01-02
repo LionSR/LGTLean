@@ -20,8 +20,6 @@ of an open set `U`. From the Picard–Lindelöf theorem of Mathlib:
 * a solution on `(a, b)` with values in a compact subset of `U` extends to a solution in `U` on a
   larger interval `(a, b')` (`ManyBody.exists_extension_of_isCompact`). So a solution that cannot be
   extended beyond the finite time `b` leaves every compact subset of `U`.
-
-The file states no gauge theory and belongs in QICLean.
 -/
 
 open Set Filter Topology

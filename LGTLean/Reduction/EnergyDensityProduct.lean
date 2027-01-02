@@ -28,8 +28,6 @@ The ground state energy of `d + A` on `ℓ²` is the infimum of `Re ⟨y, (d + A
 normalized states `y` of finite support (`LGT.FluxTail.groundEnergyOn_eq`), and so determined by the
 Hamiltonian on these states, where it is defined with no analysis.
 
-The statements mention no gauge theory; the file moves to QICLean with `LGT.FluxTail`.
-
 ## Main definitions
 
 * `LGT.FluxTail.groundEnergyOn` — the ground state energy of a Hamiltonian on the states of finite

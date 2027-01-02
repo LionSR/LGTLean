@@ -24,8 +24,6 @@ configurations that satisfy all constraints as a factor.
 * `LGT.GroupClusters.mean_congr`: **the conditional law of the elements in `K`, given the others,
   depends on these only through the configurations on `L` that they allow**, if the constraints of
   the elements in `K` are about the values on `L`.
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open Finset

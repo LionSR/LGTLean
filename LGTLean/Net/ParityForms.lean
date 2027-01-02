@@ -9,10 +9,8 @@ import LGTLean.Net.ParityLift
 /-!
 # Quadratic forms and variation in parity coordinates
 
-Unnormalized sums and differences diagonalize the two blocks. In
-particular the spread between pairs of indices separates as the
-spread of the sum plus a scalar times the norm of the difference.
-This linear algebra belongs in QICLean.
+Unnormalized sums and differences diagonalize the two blocks. In particular the spread between pairs
+of indices separates as the spread of the sum plus a scalar times the norm of the difference.
 -/
 
 open Matrix Finset

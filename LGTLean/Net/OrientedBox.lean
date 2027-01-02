@@ -23,8 +23,7 @@ by its lowest vertex and its normal direction, and a box is a product of three i
   can be changed by a volume such that it is in the surface of the box.
 
 No field is needed. `LGTLean/Net/BoxHomology.lean` specializes this canonical development to
-`A = ZMod 2`. The proofs push a chain down in one direction after the other. The statements mention
-no gauge theory; the file moves to QICLean.
+`A = ZMod 2`. The proofs push a chain down in one direction after the other.
 -/
 
 open Finset

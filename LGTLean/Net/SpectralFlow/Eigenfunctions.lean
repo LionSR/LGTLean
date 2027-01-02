@@ -11,8 +11,6 @@ import LGTLean.Net.SpectralFlow.Bands
 A list of orthonormal eigenfunctions, a splitting estimate and a bound on all other
 eigenvalues imply the quadratic-form gap used by spectral transport. The energy window
 may straddle the reference energy.
-
-This belongs with the low-energy spectral theory in QICLean once its interface settles.
 -/
 
 open Matrix

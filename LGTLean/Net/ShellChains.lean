@@ -27,8 +27,6 @@ bonds between cubes, the second kind the open links.
 block of a chain that begins near `K`, and every cluster of links that is reached is near `K`, or
 contains a cycle and has such a cube at its hull. A cluster that comes to the surface of `K'` is
 never reached, since chains and clusters are short.
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open Finset

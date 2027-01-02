@@ -10,9 +10,6 @@ import LGTLean.Net.InversePositive.DifferenceSigns
 
 The three-edge comparison is homogeneous under diagonal normalization.
 It ensures that the two-edge condition passes to the quotient.
-
-Move this matrix result to QICLean once the interface for products
-of nonsymmetric factors has settled.
 -/
 
 open Matrix Finset

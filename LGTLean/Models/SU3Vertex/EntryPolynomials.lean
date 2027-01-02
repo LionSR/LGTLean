@@ -25,7 +25,7 @@ def inputX : Fin 3 → Expr 7 := ![.var 0, .var 1, .var 2]
 def inputY : Fin 3 → Expr 7 := ![.var 3, .var 4, .var 5]
 def inputT : Expr 7 := .var 6
 
-def inputs (x y : Fin 3 → ℝ) (t : ℝ) : Fin 7 → ℝ := ![x 0,x 1,x 2,y 0,y 1,y 2,t]
+def inputs (x y : Fin 3 → ℝ) (t : ℝ) : Fin 7 → ℝ := ![x 0, x 1, x 2, y 0, y 1, y 2, t]
 
 theorem inputs_nonneg {x y : Fin 3 → ℝ} {t : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y)
     (ht : 0 ≤ t) (i : Fin 7) : 0 ≤ inputs x y t i := by

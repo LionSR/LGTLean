@@ -44,7 +44,7 @@ theorem face_of_mesh_lower (ha : 0 < a) (hβ : β < 0)
       have hh := boundary_pair_axis ha hb hi 0 j j₀
       rw [zero_add] at hh
       exact hh.trans_lt h)
-  obtain ⟨m,⟨j,hj⟩,hm⟩ := (he.and (eventually_all.mpr hu)).exists
+  obtain ⟨m, ⟨j, hj⟩, hm⟩ := (he.and (eventually_all.mpr hu)).exists
   exact hj.not_gt (hm j)
 
 theorem face_of_failure (ha : 0 < a) (hβ : β < 0) (hA : a ≤ A)
@@ -53,7 +53,7 @@ theorem face_of_failure (ha : 0 < a) (hβ : β < 0) (hA : a ≤ A)
     {r : ℕ} (hr : 1 ≤ r) (hr' : 4 * r + 1 ≤ L) :
     1 / (65536 * (8 * (1024 + A)) ^ 2 * (L : ℝ) ^ 16) ≤
       boundaryAmplitude ((𝕄).eigenfunction i) (pairCharge 0 (Pi.single 0 (2 * r))) := by
-  obtain ⟨T,hT,he⟩ := mesh_face ha hβ hA hno hr hr'
+  obtain ⟨T, hT, he⟩ := mesh_face ha hβ hA hno hr hr'
   have : NeZero T := ⟨hT.ne'⟩
   exact face_of_mesh_lower ha hβ hi he
 
@@ -70,7 +70,7 @@ theorem closed_amplitude_lower (b c : ℝ) (u : 𝕁) :
     (continuous_apply v).comp hx
   have hf : Continuous F := by
     refine continuous_pi fun v ↦ ?_
-    simp only [F,squareAction,momentAction_apply]
+    simp only [F, squareAction, momentAction_apply]
     exact (continuous_finsetSum _ (fun j _ ↦ continuous_fst.mul (hv _))).add
       (continuous_const.mul (hv v))
   let Y := {z : ℝ × X | c ≤ z.2.val u ∧ F z = (F z 0) • z.2.val}
@@ -80,12 +80,12 @@ theorem closed_amplitude_lower (b c : ℝ) (u : 𝕁) :
       ∃ s : ℝ, squareAction L k b h = s • h} = Prod.fst '' Y := by
     ext k
     constructor
-    · rintro ⟨h,hh,hu,s,hs⟩
-      refine ⟨(k,⟨h,hh⟩),⟨hu,?_⟩,rfl⟩
+    · rintro ⟨h, hh, hu, s, hs⟩
+      refine ⟨(k, ⟨h, hh⟩), ⟨hu, ?_⟩, rfl⟩
       change squareAction L k b h = squareAction L k b h 0 • h
-      rw [hs,Pi.smul_apply,hh.zero,smul_eq_mul,mul_one]
-    · rintro ⟨z,⟨hu,hz⟩,rfl⟩
-      exact ⟨_,z.2.property,hu,_,hz⟩
+      rw [hs, Pi.smul_apply, hh.zero, smul_eq_mul, mul_one]
+    · rintro ⟨z, ⟨hu, hz⟩, rfl⟩
+      exact ⟨_, z.2.property, hu, _, hz⟩
   rw [he]
   exact isClosedMap_fst_of_compactSpace _ hy
 
@@ -100,16 +100,16 @@ theorem critical_face (ha : 0 < a) (hβ : β < 0) (hA : a < A)
   have hb : 0 < -(2 * β) := by linarith
   have hc : a ∈ closure (Set.Ioc a A) := by
     rw [closure_Ioc hA.ne]
-    exact ⟨le_rfl,hA.le⟩
+    exact ⟨le_rfl, hA.le⟩
   have he : ∃ h : 𝕁 → ℝ, IsMoment h ∧ c ≤ h u ∧
       ∃ s : ℝ, squareAction L a (-(2 * β)) h = s • h := by
     refine closure_minimal ?_ (closed_amplitude_lower (-(2 * β)) c u) hc
-    rintro y ⟨hy,hA'⟩
-    obtain ⟨j,hj⟩ := Finite.exists_max
+    rintro y ⟨hy, hA'⟩
+    obtain ⟨j, hj⟩ := Finite.exists_max
       (isHermitian_twistedMatrix (l := L) (fun _ ↦ 1) y (-(2 * β))).eigenvalues
-    exact ⟨_,(ground_moment (ha.trans hy) hb hj).2,
-      face_of_failure (ha.trans hy) hβ hA' (hno y hy) hj hr hr',_,boundary_eigenvector j⟩
-  obtain ⟨h,hh,hu,s,hs⟩ := he
+    exact ⟨_, (ground_moment (ha.trans hy) hb hj).2,
+      face_of_failure (ha.trans hy) hβ hA' (hno y hy) hj hr hr', _, boundary_eigenvector j⟩
+  obtain ⟨h, hh, hu, s, hs⟩ := he
   rw [(hh.eq_ground ha hb hs hi).2]
   exact hu
 

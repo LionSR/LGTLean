@@ -32,7 +32,7 @@ def Factors.copies (A : Factors G) (n : ℕ) : Factors (Fin n → G) where
   prime i := A.prime i.2
   form :=
     { toFun := fun x i ↦ A.form (x i.1) i.2
-      invFun := fun y j ↦ A.form.symm (fun i ↦ y (j,i))
+      invFun := fun y j ↦ A.form.symm (fun i ↦ y (j, i))
       left_inv := fun x ↦ funext fun j ↦ A.form.symm_apply_apply (x j)
       right_inv := fun y ↦ by
         funext i
@@ -62,16 +62,16 @@ This test by itself does not require the matrix to preserve norms. -/
 def Passes (G H : Type*) [AddCommGroup G] [AddCommGroup H] [Fintype G] [Fintype H]
     [DecidableEq (Double G)] [DecidableEq (Double H)] (p k : ℕ) : Prop :=
   ∃ V : Matrix (Double G) (Double H) ℂ, V ≠ 0 ∧
-    Respects (torus G) (torus H) 0 (p ^ (k+1)) V ∧
-    Respects (torus G) (torus H) (p ^ k) (p ^ (k+1)) V
+    Respects (torus G) (torus H) 0 (p ^ (k + 1)) V ∧
+    Respects (torus G) (torus H) (p ^ k) (p ^ (k + 1)) V
 
 theorem Stores.passes (h : Stores G H) (p k : ℕ) : Passes G H p k := by
-  obtain ⟨V,hV,hs⟩ := h
+  obtain ⟨V, hV, hs⟩ := h
   refine ⟨V, ?_, ?_, ?_⟩
   · rintro rfl
     simp at hV
-  · simpa only [one_smul] using hs 1 0 (p ^ (k+1))
-  simpa only [one_smul] using hs 1 (p^k) (p ^ (k+1))
+  · simpa only [one_smul] using hs 1 0 (p ^ (k + 1))
+  simpa only [one_smul] using hs 1 (p ^ k) (p ^ (k + 1))
 
 /-- The two tests at each input divisor suffice. The witnesses on the right
 need not agree, even up to a change of basis or normalization. -/
@@ -83,9 +83,9 @@ theorem stores_iff_passes (B : Factors H) :
   intro p hp k
   by_cases hb : B.mult p k = 0
   · exact hb.trans_le (Nat.zero_le _)
-  obtain ⟨i,hi⟩ := card_pos.mp (Nat.pos_of_ne_zero hb)
-  obtain ⟨-,he,hk⟩ := mem_filter.mp hi
-  obtain ⟨V,hV,h₀,h₁⟩ := h i
+  obtain ⟨i, hi⟩ := card_pos.mp (Nat.pos_of_ne_zero hb)
+  obtain ⟨-, he, hk⟩ := mem_filter.mp hi
+  obtain ⟨V, hV, h₀, h₁⟩ := h i
   rw [he, hk] at h₀ h₁
   exact mult_le A B hp k hV h₀ h₁
 
@@ -149,7 +149,7 @@ theorem stores_homogeneous_iff {p q : ℕ} (hp : Nat.Prime p) (hq : Nat.Prime q)
     · rename_i he
       exact ⟨he.1, he.2, by simpa using hc⟩
     simp [hm.ne'] at hc
-  rintro ⟨rfl,rfl,hmn⟩ a _ b
+  rintro ⟨rfl, rfl, hmn⟩ a _ b
   exact Nat.mul_le_mul_right _ hmn
 
 end LGT.Ribbons

@@ -18,8 +18,6 @@ the truncations `trunc L f (ξ, h) = ∑_{m < L} f_m(ξ) h^m`.  A function `Φ (
 `0 ≤ ξ`, `0 < h ≤ 1`, `ξ + h ≤ 1 - δ`.  This relation is compatible with sums and products, and the
 truncation at a shifted argument is approximated by the formal shift (`approx_shift`): this is
 Taylor's formula with a uniform remainder (`exists_taylor_bound`).
-
-The module mentions no gauge theory; it moves to QICLean when its interface is settled.
 -/
 
 open Finset Asymptotics Filter

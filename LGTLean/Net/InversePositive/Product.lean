@@ -10,9 +10,6 @@ import LGTLean.Net.InversePositive.Inverse
 
 The matrices may be positive in different inner products. In
 particular the proof does not assume a common diagonal symmetrizer.
-
-Move this matrix result to QICLean once the interface for products
-of nonsymmetric factors has settled.
 -/
 
 open Matrix Finset
@@ -34,7 +31,7 @@ structure IsBottom (A : Matrix ι ι ℝ) (l : ℝ) (v : ι → ℝ) : Prop wher
 
 theorem mulVec_pos (h : ∀ i j, 0 < A i j) (hx : 0 ≤ x) (hne : x ≠ 0) (i : ι) :
     0 < (A *ᵥ x) i := by
-  obtain ⟨k,hk⟩ := Function.ne_iff.mp hne
+  obtain ⟨k, hk⟩ := Function.ne_iff.mp hne
   have hp : 0 < x k := lt_of_le_of_ne (hx k) (Ne.symm hk)
   exact (mul_pos (h i k) hp).trans_le (single_le_sum
     (f := fun j ↦ A i j * x j) (fun j _ ↦ mul_nonneg (h i j).le (hx j)) (mem_univ k))
@@ -49,7 +46,7 @@ theorem inv_eigen (hA : IsUnit A.det) {r : ℝ} (hr : r ≠ 0) (he : A *ᵥ x = 
 
 theorem exists_bottom [Nonempty ι] (pf : PerronFor ι) (hA : IsUnit A.det)
     (hp : ∀ i j, 0 < A⁻¹ i j) : ∃ l v, IsBottom A l v := by
-  obtain ⟨r,v,hv,hv₀,hv',hmax,hs⟩ := pf A⁻¹ fun i j ↦ (hp i j).le
+  obtain ⟨r, v, hv, hv₀, hv', hmax, hs⟩ := pf A⁻¹ fun i j ↦ (hp i j).le
   have hpos (i) : 0 < r * v i := by
     have h := mulVec_pos hp hv₀ hv i
     rw [hv', Pi.smul_apply, smul_eq_mul] at h
@@ -57,7 +54,7 @@ theorem exists_bottom [Nonempty ι] (pf : PerronFor ι) (hA : IsUnit A.det)
   obtain ⟨i⟩ := ‹Nonempty ι›
   have hr := pos_of_mul_pos_left (hpos i) (hv₀ i)
   have hw (j) := pos_of_mul_pos_right (hpos j) hr.le
-  refine ⟨r⁻¹,v, inv_pos.mpr hr, hw, ?_, ?_, ?_⟩
+  refine ⟨r⁻¹, v, inv_pos.mpr hr, hw, ?_, ?_, ?_⟩
   · have h := congrArg (A *ᵥ ·) hv'
     rw [mulVec_mulVec, mul_nonsing_inv _ hA, one_mulVec, mulVec_smul] at h
     rw [← inv_smul_smul₀ hr.ne' (A *ᵥ v), ← h]

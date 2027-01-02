@@ -87,19 +87,23 @@ def arms : List Arm := [(0, true), (0, false), (1, true), (1, false), (2, true),
 
 def checkStar (x : Star) := check (arms.map (starChoices x)) []
 
-private theorem check_ff : ∀ c d e f g h : Bool, checkStar ![false,false,c,d,e,f,g,h] = true := by
+private theorem check_ff : ∀ c d e f g h : Bool,
+    checkStar ![false, false, c, d, e, f, g, h] = true := by
   decide +kernel
 
-private theorem check_ft : ∀ c d e f g h : Bool, checkStar ![false,true,c,d,e,f,g,h] = true := by
+private theorem check_ft : ∀ c d e f g h : Bool,
+    checkStar ![false, true, c, d, e, f, g, h] = true := by
   decide +kernel
 
-private theorem check_tf : ∀ c d e f g h : Bool, checkStar ![true,false,c,d,e,f,g,h] = true := by
+private theorem check_tf : ∀ c d e f g h : Bool,
+    checkStar ![true, false, c, d, e, f, g, h] = true := by
   decide +kernel
 
-private theorem check_tt : ∀ c d e f g h : Bool, checkStar ![true,true,c,d,e,f,g,h] = true := by
+private theorem check_tt : ∀ c d e f g h : Bool,
+    checkStar ![true, true, c, d, e, f, g, h] = true := by
   decide +kernel
 
-private theorem check_all : ∀ a b c d e f g h : Bool, checkStar ![a,b,c,d,e,f,g,h] = true
+private theorem check_all : ∀ a b c d e f g h : Bool, checkStar ![a, b, c, d, e, f, g, h] = true
   | false, false => check_ff
   | false, true => check_ft
   | true, false => check_tf
@@ -107,7 +111,7 @@ private theorem check_all : ∀ a b c d e f g h : Bool, checkStar ![a,b,c,d,e,f,
 
 /-- All assignments of colors to the eight cubes, including the checkerboard. -/
 theorem check_star (x : Star) : checkStar x := by
-  have hx : ![x 0,x 1,x 2,x 3,x 4,x 5,x 6,x 7] = x := by
+  have hx : ![x 0, x 1, x 2, x 3, x 4, x 5, x 6, x 7] = x := by
     funext i; fin_cases i <;> rfl
   exact hx ▸ check_all (x 0) (x 1) (x 2) (x 3) (x 4) (x 5) (x 6) (x 7)
 

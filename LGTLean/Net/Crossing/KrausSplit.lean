@@ -11,8 +11,6 @@ import QICLean.Circuit.Core.Layer
 The two sides may have arbitrary internal entanglement. The intervening
 operation may change local dimensions. All identities hold for a fixed
 branch before normalization.
-
-This belongs with the circuit model in QICLean.
 -/
 
 open Matrix Finset ManyBody

@@ -12,8 +12,6 @@ Add one batch of disjoint blocks at a time. If a test ball sees part of the regi
 outside the preceding batches, its intersection with this region must be covered
 by the new batch. Fold the overlap correction into each new gate. The depth grows
 by just one per batch.
-
-This belongs with spectral flow in QICLean once the local net interface settles.
 -/
 
 open Finset Matrix QuantumCircuit QuantumCircuit.UnitaryCircuit

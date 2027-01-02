@@ -24,9 +24,6 @@ divided by `A`: a wall between two times has one bond for each site, and one bet
 in the mean at most `α e^{t₁}` open bonds in a unit of time. So for one cell in the middle of a
 tile the probability is small with free boundaries of the tile, and more so in the larger free box
 around the cell.
-
-This file mentions no gauge theory. It moves to QICLean together with
-`LGTLean/Net/SpaceTimeTorus.lean`.
 -/
 
 open Finset LGT.HomogeneousClusters LGT.BadChains LGT.DecisionTree LGT.RandomCluster

@@ -15,8 +15,6 @@ The nodes represent gates and output terminals. Each wire segment
 joins the gate writing the value to the next gate reading it, or
 to an output terminal. Input ends are recorded separately. Every
 component has an output.
-
-The circuit estimates belong in QICLean with the cut-rank interface.
 -/
 
 open Finset

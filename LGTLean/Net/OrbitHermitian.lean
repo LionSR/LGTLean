@@ -8,10 +8,9 @@ import LGTLean.Net.OrbitMultiplicities
 /-!
 # Hermitian spectral compression by weighted cells
 
-The quotient of a Hermitian matrix is self-adjoint for the inner
-product weighted by cell sizes. Conjugate by their square roots.
-The resulting Hermitian matrix has exactly the original spectral set.
-All polynomial trace weights stay unchanged. This file belongs in QICLean.
+The quotient of a Hermitian matrix is self-adjoint for the inner product weighted by cell sizes.
+Conjugate by their square roots. The resulting Hermitian matrix has exactly the original spectral
+set. All polynomial trace weights stay unchanged.
 -/
 
 open Matrix Polynomial Finset
@@ -37,8 +36,8 @@ variable {A : Matrix I I ℂ} {B : Matrix J J ℂ} {c : I → J} {r : I → I}
 include h
 
 theorem scale_ne (j : J) : cellScale c j ≠ 0 := by
-  obtain ⟨i,hi⟩ := h.onto j
-  have hp : 0 < #{i | c i = j} := card_pos.mpr ⟨i,mem_filter.mpr ⟨mem_univ _,hi⟩⟩
+  obtain ⟨i, hi⟩ := h.onto j
+  have hp : 0 < #{i | c i = j} := card_pos.mpr ⟨i, mem_filter.mpr ⟨mem_univ _, hi⟩⟩
   unfold cellScale
   positivity
 

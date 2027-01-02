@@ -16,11 +16,9 @@ Regev and Stephens-Davidowitz, arXiv:1502.04796v3, lines 954–971,
 in these coordinates. A pin fixes the underlying height to zero in
 both partition sums.
 
-The choice between pinned subgroups and eliminating the pinned
-coordinates is unsettled. Move the comparison to QICLean with
-`Pinning` when these representations are reconciled. A gradient
-with a constant zero mode requires removing a reference height before
-using the injective matrix formulation.
+The choice between pinned subgroups and eliminating the pinned coordinates is unsettled. A gradient
+with a constant zero mode requires removing a reference height before using the injective matrix
+formulation.
 -/
 
 open Matrix

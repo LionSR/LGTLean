@@ -12,8 +12,6 @@ A polynomial prefactor of *any fixed degree* in the filter index gives a loss
 exponential in `L / (d + O(log(L)^2))` for exact correlation range `d`. The leading
 quadratic logarithm is independent of the size of the constant prefactor. The finite
 estimates have no size cutoff other than `2 ≤ L`.
-
-This belongs with the circuit preparation bounds in QICLean once their interface settles.
 -/
 
 open SpectralFilter

@@ -11,8 +11,6 @@ import Mathlib.Data.Nat.Choose.Basic
 The same weights occur in the abelian spectral multiplicities
 and in the nonabelian pinned-state probabilities. Keep this file
 light so the integer algorithm needs no Hilbert space imports.
-
-This belongs with measurement statistics in QICLean.
 -/
 
 namespace ManyBody.Syndrome

@@ -24,8 +24,7 @@ there where the random clusters decay.
 coefficients that do not depend on the torus (`LGT.SpaceTime.exists_slitRatio_eq_sum`). The
 probabilities of these events on two large tori are nearly equal (`LGT.SpaceTime.mean_pattern_le`).
 
-The means are those in all `|K|` ordered states together. This file mentions no gauge theory. It
-moves to QICLean together with `LGTLean/Net/RandomCluster.lean`.
+The means are those in all `|K|` ordered states together.
 -/
 
 open Finset Filter LGT.DecisionTree LGT.RandomCluster LGT.HomogeneousClusters LGT.BadChains

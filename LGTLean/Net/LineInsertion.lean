@@ -40,8 +40,6 @@ If `𝕋` has a semisimple dominant eigenvalue `λ_R` of any multiplicity, with 
 For a simple eigenvalue `R = |v_R⟩⟨u_R|`, and the overlap is `⟨α, v_R⟩ u_R(β)`
 (`Module.End.IsDominantPair.isDominantProjection`). The rate compares the leading eigenvalue of `𝕋`
 with that of `Φ`; the second eigenvalue of `𝕋` enters only in the correction `O(q^t)`.
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open Filter Topology Module.End

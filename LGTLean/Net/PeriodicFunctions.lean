@@ -27,8 +27,6 @@ For `T > 0` the average `T⁻¹ ∫₀ᵀ f` and the primitive `∫₀ᵗ f - (t
 `(T / 2) ‖f‖`, since for `0 ≤ t ≤ T` it equals `(1 - t / T) ∫₀ᵗ f - (t / T) ∫ₜᵀ f`, of norm at most
 `2 t (T - t) / T ‖f‖`.
 
-This file mentions no gauge theory and belongs in QICLean.
-
 Source: Abanin, De Roeck, Ho and Huveneers, arXiv:1509.05386
 (`slowheating_nonperturbative_submitted.tex`): the norm of time-dependent potentials with the
 supremum over time, lines 666–669; the primitive that vanishes at the stroboscopic times and its

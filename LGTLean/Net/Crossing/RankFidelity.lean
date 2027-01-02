@@ -10,8 +10,6 @@ import LGTLean.Net.Crossing.RankExpansion
 
 Each power of Schmidt rank recovers at most the same factor of
 squared overlap, uniformly over the shape and sizes of the two sides.
-
-This belongs with the finite bipartite estimates in QICLean.
 -/
 
 open Matrix Finset

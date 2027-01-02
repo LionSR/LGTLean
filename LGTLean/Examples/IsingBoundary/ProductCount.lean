@@ -46,11 +46,11 @@ theorem count_products (z : (D → Y) → X → ℝ)
     rw [← Fintype.prod_sum (κ := fun _ ↦ Y) (fun i y ↦ B i (x i) y)]
     refine (prod_le_prod₀ (fun i _ ↦ sum_nonneg fun y _ ↦ hB i (x i) y)
       (fun i _ ↦ hrow i (x i))).trans_eq ?_
-    simp only [n,Fintype.card_fun,prod_const,card_univ,mul_pow,Nat.cast_pow]
+    simp only [n, Fintype.card_fun, prod_const, card_univ, mul_pow, Nat.cast_pow]
   have hu := sum_le_sum (s := W) fun j hj ↦ sum_inner_sq_le_abs_row z (v j) _ (hv j hj) hs
-  rw [sum_comm,sum_const,nsmul_eq_mul] at hu
+  rw [sum_comm, sum_const, nsmul_eq_mul] at hu
   have hl := (sum_le_sum (s := univ) (fun x _ ↦ hc x)).trans hu
-  rw [sum_const,card_univ,nsmul_eq_mul,mul_left_comm (W.card : ℝ)] at hl
+  rw [sum_const, card_univ, nsmul_eq_mul, mul_left_comm (W.card : ℝ)] at hl
   exact (mul_le_mul_iff_right₀ hn).mp hl
 
 /-- Two-time correlations imply a lower bound on the dimension of

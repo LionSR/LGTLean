@@ -8,11 +8,9 @@ import LGTLean.Net.PairGram
 /-!
 # Five orbits of two oriented pairs
 
-An ordered pair of distinct vertices is a directed edge. The orbits
-of two directed edges under relabelling vertices and reversing both
-edges are determined by two integers. Count equal ends and opposite
-ends. Their possible values are (2,0), (0,2), (1,0), (0,1) and (0,0).
-This combinatorial result belongs in QICLean.
+An ordered pair of distinct vertices is a directed edge. The orbits of two directed edges under
+relabelling vertices and reversing both edges are determined by two integers. Count equal ends and
+opposite ends. Their possible values are (2,0), (0,2), (1,0), (0,1) and (0,0).
 -/
 
 open Matrix Finset
@@ -72,8 +70,8 @@ theorem src_ne_dst (p : ArrowPair I) : src p ≠ dst p := by
   cases h : p.2 <;> simp [src, dst, reverse, h]
 
 theorem ext {p q : ArrowPair I} (h : src p = src q) (h' : dst p = dst q) : p = q := by
-  obtain ⟨⟨⟨a,b⟩, ha⟩, s⟩ := p
-  obtain ⟨⟨⟨c,d⟩, hc⟩, t⟩ := q
+  obtain ⟨⟨⟨a, b⟩, ha⟩, s⟩ := p
+  obtain ⟨⟨⟨c, d⟩, hc⟩, t⟩ := q
   change a < b at ha
   change c < d at hc
   cases s <;> cases t <;> simp [src, dst] at * <;> grind
@@ -111,11 +109,11 @@ theorem eq_of_pattern {X : Type*} {A : ArrowPair I → ArrowPair I → X}
     (hr : ∀ p q, A (reverse p) (reverse q) = A p q)
     {p q u v : ArrowPair I} (hs : same p q = same u v) (ho : opposite p q = opposite u v) :
     A p q = A u v := by
-  rcases pattern hs ho with ⟨e1,e2,e3,e4⟩ | ⟨e1,e2,e3,e4⟩
-  · obtain ⟨σ,h1,h2,h3,h4⟩ := exists_perm_of_two_edges (src_ne_dst p) (src_ne_dst q)
+  rcases pattern hs ho with ⟨e1, e2, e3, e4⟩ | ⟨e1, e2, e3, e4⟩
+  · obtain ⟨σ, h1, h2, h3, h4⟩ := exists_perm_of_two_edges (src_ne_dst p) (src_ne_dst q)
       (src_ne_dst u) (src_ne_dst v) e1 e2 e3 e4
     exact ha σ p q u v h1 h2 h3 h4
-  · obtain ⟨σ,h1,h2,h3,h4⟩ := exists_perm_of_two_edges (src_ne_dst p) (src_ne_dst q)
+  · obtain ⟨σ, h1, h2, h3, h4⟩ := exists_perm_of_two_edges (src_ne_dst p) (src_ne_dst q)
       (src_ne_dst u).symm (src_ne_dst v).symm e1 e2 e3 e4
     rw [← hr u v]
     apply ha σ <;> simp [h1, h2, h3, h4]
@@ -140,7 +138,7 @@ theorem eq_sample {A : Matrix (ArrowPair I) (ArrowPair I) ℂ} (hA : A.IsHermiti
   intro p q
   unfold sample
   have hx : ∃ x : ArrowPair I × ArrowPair I, same x.1 x.2 = same p q ∧
-      opposite x.1 x.2 = opposite p q := ⟨(p,q), rfl, rfl⟩
+      opposite x.1 x.2 = opposite p q := ⟨(p, q), rfl, rfl⟩
   simp only [dite_eq_left hx]
   rw [he hx.choose_spec.1 hx.choose_spec.2]
   have hc : star (A p q) = A p q := (hA.apply q p).trans (he (same_comm _ _) (opposite_comm _ _))

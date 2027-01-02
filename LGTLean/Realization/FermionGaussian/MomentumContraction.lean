@@ -31,9 +31,6 @@ parameter of `T` and are `1` at `T = 0` (`LGT.FermionFock.contract_eq_prod_smul_
 true when `α` vanishes: for `α(χ) ≠ 0` they follow from `LGT.FermionFock.contract_eq_smul_bcsState`,
 and the general case is the limit along the matrices `s² T`.
 
-Nothing in this file mentions gauge theory. It belongs in QICLean, next to the fermionic Gaussian
-states, and is here until its interface is settled.
-
 Source: Zohar, Burrello, Wahl and Cirac, arXiv:1507.08837, `U1PEPS.tex`, lines 905–987
 (`BCSnnormd`, `BCSfuncs0`) and 2325–2670, for the square lattice.
 

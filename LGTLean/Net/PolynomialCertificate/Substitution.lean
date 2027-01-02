@@ -10,9 +10,6 @@ import LGTLean.Net.PolynomialCertificate.Packed
 
 A single upper polynomial can be used on multiple domains by
 composing it with different changes of variables.
-
-Move the calculation to QICLean once the coefficient certificate
-interface has been tested on the vertex inequalities.
 -/
 
 open MvPolynomial

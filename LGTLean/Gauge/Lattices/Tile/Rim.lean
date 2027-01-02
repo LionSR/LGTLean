@@ -74,7 +74,7 @@ theorem connected : (ℓ).Connected := by
     exact h ((z, -1), false) ((ℓ).mem_outgoing.2 ⟨line _, rfl⟩) rfl (by simp [loop, marker, hz])
   have row (v : 𝒱) (hv : v ∈ (ℓ).bank ()) : P v ↔ P (low i, -1) := by
     have he := core.1 ((ℓ).mem_bank.1 hv).1
-    rcases v with ⟨x,y⟩
+    rcases v with ⟨x, y⟩
     change y = -1 at he
     rw [he]
     exact edge _

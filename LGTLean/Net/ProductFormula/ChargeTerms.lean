@@ -25,8 +25,6 @@ at most
 The only assumption on the energies is that each `F_i` is bounded from below, or the charge `q_i` is
 bounded. The derivatives are then bounded relative to the energy, by the discrete form of the
 inequality `(F')² ≤ 2 sup F'' (F - inf F)` of Landau (`ManyBody.sq_centralDiff_le`).
-
-This file mentions no gauge theory and belongs in QICLean.
 -/
 
 open LGT ManyBody.UnitaryFlow

@@ -43,11 +43,11 @@ theorem hasSectorTower_of_products (hb : 0 < b) {i : 𝕌}
     (hθ : 0 < θ) (hk : (k + 1) * θ ^ Fintype.card D ≤
       α ^ Fintype.card D - Real.exp (-(g * t))) :
     HasSectorTower L a b 1 k g := by
-  obtain ⟨m,v,e,h⟩ := exists_even_resolution (L := L) a b
+  obtain ⟨m, v, e, h⟩ := exists_even_resolution (L := L) a b
   let z x U := F x U * (𝕄).eigenfunction i U
   have he' (x U) : z x (flipAll U) = z x U := by
     unfold z
-    rw [he,(twistedMatrix_top _ a hb hi).2]
+    rw [he, (twistedMatrix_top _ a hb hi).2]
   have hw (x) := weighted_coeff (𝕄) (v := v) (e := e) (he := h.eigen)
     (f := z x) (hf := h.expand _ (he' x))
   refine tower_of_real hb hi h ((mul_le_mul_iff_left₀ (pow_pos hθ _)).mp (hk.trans
@@ -59,9 +59,9 @@ theorem hasSectorTower_of_products (hb : 0 < b) {i : 𝕌}
     simpa [sq] using h.orthogonal j j
   · intro x
     have hu := hw x (fun _ ↦ 1)
-    simp only [one_mul,← (𝕄).sum_sq] at hu
+    simp only [one_mul, ← (𝕄).sum_sq] at hu
     rw [← hu]
-    simp only [z,mul_pow,hf,one_mul]
+    simp only [z, mul_pow, hf, one_mul]
     exact sum_eigenfunction_sq a b i
   intro x
   refine (ha x).trans_eq ?_
@@ -87,9 +87,9 @@ theorem hasSectorTower_exponential (hb : 0 < b) {i : 𝕌}
     HasSectorTower L a b 1 (2 ^ Fintype.card D - 2) g := by
   refine hasSectorTower_of_products hb hi F B he hf hB hrow hgram ht ha hθ ?_
   have h₁ := Real.exp_le_exp.mpr hg
-  rw [Real.exp_natCast_mul,Real.exp_log hθ] at h₁
+  rw [Real.exp_natCast_mul, Real.exp_log hθ] at h₁
   have h₂ := pow_le_pow_left₀ (by positivity) hc (Fintype.card D)
   rw [mul_pow] at h₂
-  linarith only [h₁,h₂]
+  linarith only [h₁, h₂]
 
 end LGT.Z2

@@ -11,8 +11,6 @@ import LGTLean.Net.UniformMarginal.Transition
 For a superposition of distinct basis states with all coefficients one,
 a uniform marginal forces every local label to occur and rules out any
 collision on the complementary coordinates.
-
-The finite tensor product arguments belong in QICLean.
 -/
 
 open Matrix Finset

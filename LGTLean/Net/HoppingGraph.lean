@@ -21,8 +21,7 @@ The ring with one additional bond between next nearest neighbours is an example,
 examined".
 
 If the generators are the rotations on *all* pairs of sites, the statement for a sector is
-Proposition `prop:universal_so_w` of arXiv:2605.00979v2 (`lie_qc.tex`, line 217). The file
-mentions no gauge theory and is to be moved to QICLean.
+Proposition `prop:universal_so_w` of arXiv:2605.00979v2 (`lie_qc.tex`, line 217).
 -/
 
 attribute [local instance 100] LieRing.ofAssociativeRing

@@ -18,8 +18,6 @@ sites with energies `w_i ≥ 0` and `∑_x e^{-w_i(x)} ≤ z` this gives
 
 *Proof.* The entropy is at most that of the probabilities `q_x = ⟨x|ρ|x⟩`, and
 `-q_x log q_x ≤ q_x w(x) + q_x log Z + e^{-w(x)} / Z - q_x`.
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open ManyBody

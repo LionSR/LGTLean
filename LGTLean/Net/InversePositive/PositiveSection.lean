@@ -11,9 +11,6 @@ import LGTLean.Net.InversePositive.Transmission
 Strictly positive column sums let us test against the set of positive
 coordinates. In particular, a solution with a fixed sign at one end
 must have that sign at the other end.
-
-Move this matrix result to QICLean once the interface for products
-of nonsymmetric factors has settled.
 -/
 
 open Matrix Finset
@@ -47,7 +44,7 @@ theorem ColumnZ.partial (h : ColumnZ A) {j : Fin (n + 1)} (hj : j ∈ s) :
     exact h.off _ _ fun he ↦ mem_compl.mp hi (he.symm ▸ hj)
   have ht := h.excess j
   rw [← sum_add_sum_compl s] at ht
-  linarith only [ht,hs]
+  linarith only [ht, hs]
 
 private theorem sign_term (h : ColumnZ A)
     (hs : ∀ i, i ∈ s ↔ 0 < x i) (j : Fin (n + 1)) :
@@ -60,23 +57,23 @@ private theorem sign_term (h : ColumnZ A)
 
 theorem ColumnZ.positive_somewhere (h : ColumnZ A)
     (hx : ∃ j, 0 < x j) : ∃ i, 0 < x i ∧ 0 < (A *ᵥ x) i := by
-  obtain ⟨j,hj⟩ := hx
+  obtain ⟨j, hj⟩ := hx
   let s := univ.filter fun i ↦ 0 < x i
   have hs (i) : i ∈ s ↔ 0 < x i := by simp [s]
   have hp : 0 < ∑ i ∈ s, (A *ᵥ x) i := by
-    simp only [mulVec,dotProduct]
+    simp only [mulVec, dotProduct]
     rw [sum_comm]
     simp_rw [← sum_mul]
     exact sum_pos' (fun i _ ↦ sign_term h hs i)
-      ⟨j,mem_univ _,mul_pos (h.partial ((hs _).mpr hj)) hj⟩
+      ⟨j, mem_univ _, mul_pos (h.partial ((hs _).mpr hj)) hj⟩
   by_contra! hn
   exact hp.not_ge (sum_nonpos fun i hi ↦ hn i ((hs _).mp hi))
 
 variable {a : ℝ}
 
 theorem ColumnZ.last_pos (h : ColumnZ A) (hs : Section A k 0 a x y) (ha : 0 < a) : 0 < x k := by
-  obtain ⟨i,hi,hp⟩ := h.positive_somewhere (x := x) ⟨0,hs.initial ▸ ha⟩
-  rcases lt_trichotomy i k with hl|rfl|hr
+  obtain ⟨i, hi, hp⟩ := h.positive_somewhere (x := x) ⟨0, hs.initial ▸ ha⟩
+  rcases lt_trichotomy i k with hl | rfl | hr
   · exact False.elim (hp.ne' (by simpa using hs.equation i hl))
   · exact hi
   · exact False.elim (hi.ne' (hs.after _ hr))
@@ -85,10 +82,10 @@ theorem ColumnZ.nonneg (h : ColumnZ A) (hs : Section A k 0 a x y) (ha : 0 < a) :
   intro j
   change 0 ≤ x j
   by_contra! hj
-  obtain ⟨i,hi,hp⟩ := h.positive_somewhere (x := -x) ⟨j,neg_pos.mpr hj⟩
-  rw [Pi.neg_apply,neg_pos] at hi
-  rw [mulVec_neg,Pi.neg_apply,neg_pos] at hp
-  rcases lt_trichotomy i k with hl|rfl|hr
+  obtain ⟨i, hi, hp⟩ := h.positive_somewhere (x := -x) ⟨j, neg_pos.mpr hj⟩
+  rw [Pi.neg_apply, neg_pos] at hi
+  rw [mulVec_neg, Pi.neg_apply, neg_pos] at hp
+  rcases lt_trichotomy i k with hl | rfl | hr
   · exact hp.ne (by simpa using hs.equation i hl)
   · exact hi.not_ge (h.last_pos hs ha).le
   · exact hi.ne (hs.after _ hr)
@@ -98,14 +95,14 @@ theorem ColumnZ.strict (h : ColumnZ A) (hs : Section A k 0 a x y) (ha : 0 < a)
   induction i using Fin.induction with
   | zero => rw [hs.initial]; exact ha
   | succ i ih =>
-    rcases hi.eq_or_lt with he|hely
+    rcases hi.eq_or_lt with he | hely
     · rw [he]
       exact h.last_pos hs ha
     have hu := ih (Fin.castSucc_lt_succ.trans hely).le
     refine lt_of_le_of_ne (h.nonneg hs ha _) fun he ↦ ?_
     have hp : (A *ᵥ x) i.succ < 0 := sum_neg'
       (fun j _ ↦ h.connected.term_nonpos (h.nonneg hs ha) he.symm j)
-      ⟨i.castSucc,mem_univ _,mul_neg_of_neg_of_pos (h.edge _ _ (Or.inr rfl)) hu⟩
+      ⟨i.castSucc, mem_univ _, mul_neg_of_neg_of_pos (h.edge _ _ (Or.inr rfl)) hu⟩
     exact hp.ne (by simpa using hs.equation _ hely)
 
 end ManyBody.InversePositive

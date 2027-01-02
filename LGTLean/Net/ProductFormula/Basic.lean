@@ -20,9 +20,6 @@ of the statements, and every list of pairs is allowed.
 The Lie formula `𝒮₁`, the symmetric formula `𝒮₂` and the Suzuki formulas `𝒮_{2k}` are the lists
 `lieList`, `strangList` and `suzukiList`.
 
-These statements mention no gauge theory and belong in QICLean, next to
-`QICLean/Analysis/Exponential/ProductFormula.lean`; they move there with `LGTLean.Net.Trotter`.
-
 Source: Childs, Su, Tran, Wiebe and Zhu, "A Theory of Trotter Error", arXiv:1912.08854,
 `prelim.tex`, lines 126–151.
 

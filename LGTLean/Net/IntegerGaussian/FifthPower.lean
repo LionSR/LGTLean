@@ -22,7 +22,7 @@ noncomputable section
 
 namespace ManyBody.IntegerGaussian
 
-private def poly (x : ℝ) : ℝ := 1 + x + x^2/2 + x^3/6 + x^4/24
+private def poly (x : ℝ) : ℝ := 1 + x + x ^ 2 / 2 + x ^ 3 / 6 + x ^ 4 / 24
 
 private theorem abs_exp_sub_poly (x : ℝ) :
     |Real.exp x - poly x| ≤ |x| ^ 5 * Real.exp |x| := by

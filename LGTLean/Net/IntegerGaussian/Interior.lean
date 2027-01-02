@@ -32,10 +32,10 @@ def Interior (i : Sites l m n) (r : ℕ) : Prop :=
 
 theorem Interior.centre_le {i : Sites l m n} {r : ℕ} (hi : Interior i r)
     (hβ : 0 < β) (z : Displacement) : row β (centre r) z ≤ row β i z := by
-  obtain ⟨hl,hm,hn,hu,hv,hw⟩ := hi
-  have ha : i.1.val-r+(2*r+1) ≤ l := by omega
-  have hb : i.2.1.val-r+(2*r+1) ≤ m := by omega
-  have hc : i.2.2.val-r+(2*r+1) ≤ n := by omega
+  obtain ⟨hl, hm, hn, hu, hv, hw⟩ := hi
+  have ha : i.1.val - r + (2 * r + 1) ≤ l := by omega
+  have hb : i.2.1.val - r + (2 * r + 1) ≤ m := by omega
+  have hc : i.2.2.val - r + (2 * r + 1) ≤ n := by omega
   have he : shift ha hb hc (centre r) = i := by
     simp [shift, centre, Nat.sub_add_cancel hl, Nat.sub_add_cancel hm, Nat.sub_add_cancel hn]
   simpa only [he] using row_le_translated ha hb hc hβ (centre r) z
@@ -50,7 +50,7 @@ theorem tsum_row (β : ℝ) (i : Sites l m n) :
   rw [Function.support_subset_iff]
   intro z hz
   by_contra hn
-  exact hz (sum_eq_zero fun j _ ↦ ite_eq_right (fun h ↦ hn ⟨j,h⟩))
+  exact hz (sum_eq_zero fun j _ ↦ ite_eq_right (fun h ↦ hn ⟨j, h⟩))
 
 /-- Susceptibility of the infinite-volume two-point function. -/
 def susceptibility (β : ℝ) := ∑' z, correlation β z

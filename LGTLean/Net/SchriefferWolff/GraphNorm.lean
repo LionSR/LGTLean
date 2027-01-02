@@ -27,8 +27,8 @@ For an operator `T` with a domain on `H`, a point `c` and a scale `s > 0`, the g
 `max (‖x‖, ‖(T - c) x‖ / s)`. A linear map `V` of the domain with `‖V x‖ ≤ a ‖x‖ + b ‖(T - c) x‖` is
 a bounded operator on this space with norm at most `a + b s` (`ManyBody.ofRelBounded`).
 
-The file states no gauge theory and belongs in QICLean. The statements are not in the sources of
-`LGTLean.Net.SchriefferWolff.Splitting`, which treat bounded operators.
+The statements are not in the sources of `LGTLean.Net.SchriefferWolff.Splitting`, which treat
+bounded operators.
 
 ## Main definitions
 

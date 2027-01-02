@@ -8,8 +8,6 @@ import QICLean.Circuit.Model.UnitaryPlacement
 
 /-!
 # Increasing the gate diameter without changing the circuit
-
-This belongs with spectral flow in QICLean once the local net interface settles.
 -/
 
 open QuantumCircuit QuantumCircuit.UnitaryCircuit

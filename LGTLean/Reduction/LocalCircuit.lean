@@ -34,8 +34,6 @@ of steps are fixed, whatever the size of the lattice
 fixed as well, since the gates of a step can be ordered in a number of layers that depends on `q`
 and `n` only.
 
-The statements mention no gauge theory; the file moves to QICLean with `LGT.FluxTail`.
-
 ## Main definitions
 
 * `LGT.FluxTail.circuit` — one step of the circuit on the registers.

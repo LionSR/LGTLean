@@ -19,9 +19,6 @@ on linear functionals (`LGT.IsAverage`). It is unique, and it exists for the fin
 vectors with continuous coefficients (`LGT.expansions`, `LGT.exists_isAverage`), which is what a
 group acting on polynomials gives. The averaged product of the matrix elements of two
 representations is an intertwiner (`LGT.average_intertwines`).
-
-This file mentions no gauge theory and belongs in QICLean; it is stated here while its interface is
-unsettled.
 -/
 
 open Matrix MeasureTheory

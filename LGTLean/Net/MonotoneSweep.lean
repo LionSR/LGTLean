@@ -9,11 +9,9 @@ import Mathlib.Algebra.BigOperators.Ring.Finset
 /-!
 # Weighted counting under a monotone boundary
 
-Count pairs satisfying a predicate that is antitone in the first index
-and monotone in the second. A step discards one row or one column. No array
-of weights is needed. Two forward streams and the remaining column weight
-suffice. This counting lemma is independent of gauge theory and belongs in
-QICLean.
+Count pairs satisfying a predicate that is antitone in the first index and monotone in the second. A
+step discards one row or one column. No array of weights is needed. Two forward streams and the
+remaining column weight suffice.
 -/
 
 open Finset

@@ -15,8 +15,7 @@ Identities and norm bounds for the bilinears `ψ†_a W_{ab} χ_b` of fermion mo
 canonical anticommutation relations: the commutator of two bilinears is a combination of
 bilinears, and in a C*-algebra the tunnelling term `Σ_{ab} ψ†_a W_{ab} χ_b ± h.c.` with a unitary
 matrix `W` of commuting coefficients has norm at most the number of components. These are the
-steps of arXiv:1804.02082, lines 1104–1122, that mention no gauge theory; they move to QICLean
-with the product formulas of `Trotter.lean`.
+steps of arXiv:1804.02082, lines 1104–1122, that do not involve the gauge field.
 
 **Local fix (rewriting by `𝒰_W`):** the source reduces the gauge–matter terms to pure fermionic
 tunnelling by conjugation with the unitaries `𝒰_W` (lines 1104–1116). Here the same reduction is
@@ -160,7 +159,6 @@ theorem commute_mul_of_anticomm {R : Type*} [Ring R] {a b d : R} (hb : a * b = -
     (hd : a * d = -(d * a)) : Commute a (b * d) := by
   change a * (b * d) = b * d * a
   rw [← mul_assoc, hb, neg_mul, mul_assoc, hd, mul_neg, neg_neg, mul_assoc]
-
 
 variable [NormedAlgebra ℂ 𝒜] [StarModule ℂ 𝒜] {n : Type*} [Fintype n] [DecidableEq n]
 

@@ -27,8 +27,6 @@ across one of the `Γ` shells of width `ℓ` around this ball are removed; the o
 of the shell by at most one, and the evolution is that of the Hamiltonian of the ball of radius
 `y + Γ ℓ` (`ManyBody.norm_flow_sub_flow_shells_le`). This Hamiltonian is the same for `H` and for
 the terms in the ball of radius `L`.
-
-These statements mention no gauge theory and belong in QICLean.
 -/
 
 open Finset

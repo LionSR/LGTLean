@@ -25,11 +25,17 @@ jobs:
         run: python3 scripts/check_paper_gaps.py
       - name: Offline citation registry check
         run: python3 scripts/check_citations.py
+      - name: Style rules and their exceptions
+        run: python3 scripts/check_style.py
       - uses: leanprover/lean-action@v1
         with:
           use-mathlib-cache: true
       - name: Build comparator solutions
         run: lake build LGTComparator
+      - name: Names quoted in the documentation
+        run: |
+          lake env lean --run scripts/declarations.lean LGTLean QICLean TNLean > declarations.tsv
+          python3 scripts/check_doc_references.py declarations.tsv
       - name: No sorry, admit, axiom, native_decide or unsafeCast
         run: |
           ! grep -rnE '\b(sorry|admit|native_decide|unsafeCast)\b|^\s*axiom\b' LGTLean LGTLean.lean comparator/*/Solution.lean

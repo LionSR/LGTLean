@@ -17,8 +17,6 @@ If every region algebra is closed under the adjoint, so is the quasi-local algeb
 `ManyBody.LocalNet.quasiLocal`, the norm closure of the union of the region algebras. With the
 adjoint it is a C*-algebra, `ManyBody.LocalNet.starQuasiLocal`.
 
-The statements mention no gauge theory; the file moves to QICLean with `ManyBody.LocalNet`.
-
 ## Main definitions
 
 * `ManyBody.LocalNet.IsCommutantNet` — the region algebras are commutants closed under the adjoint.

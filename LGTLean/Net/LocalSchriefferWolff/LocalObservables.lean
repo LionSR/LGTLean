@@ -50,10 +50,9 @@ identity. The static dressing `Y` is not: it is compared with the identity on `B
 **Corrected (false-source, local observables at long times):** see
 `docs/paper-gaps/adhh15_local_observables.tex`.
 
-The regions of the terms of `H` belong to a family `P` closed under unions of regions that meet,
-and the weight `ω` varies slowly on `P` (`ManyBody.IsSlowWeight`); in the source these are the
-connected regions of `ℤ^d`, lines 656–673. This file mentions no gauge theory and belongs in
-QICLean.
+The regions of the terms of `H` belong to a family `P` closed under unions of regions that meet, and
+the weight `ω` varies slowly on `P` (`ManyBody.IsSlowWeight`); in the source these are the connected
+regions of `ℤ^d`, lines 656–673.
 
 ## Main results
 

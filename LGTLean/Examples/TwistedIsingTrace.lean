@@ -17,8 +17,6 @@ as a matrix in the basis in which the couplings are diagonal (`LGT.Ising.twisted
 Its trace `tr e^{-u H_J}` is the limit of the partition functions of the classical Ising model on
 `(ℤ/l)² × ℤ/N` with the couplings `J_e tanh(κ u/N)` in space and `e^{-2 b u/N}` in time
 (`LGT.Ising.tendsto_twistedTrace`), with a factor `stepFactor ^ N` that depends on `u/N` only.
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open LGT.GroupElement (sgn)

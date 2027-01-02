@@ -62,8 +62,6 @@ and not `κ₀⁻²` for large `κ₀`, and for `κ' = κ₀ / 2` it is at most 
 here it is `(‖D‖ + ‖V‖) ‖V‖`, since `D̂` need not vanish with `D`. The integral equations of
 lines 650 and 694 are printed without the initial value `1`.
 
-This file mentions no gauge theory and belongs in QICLean.
-
 ## Main definitions
 
 * `ManyBody.PeriodicDrive.splitting` — time average and primitive as a local splitting.

@@ -20,8 +20,6 @@ bounded functions of `u`, for example the gauge-invariant functions
 *Proof.* The operator `R = D (1 + D T D)⁻¹ D`, `D = (u + s)^{-1/2}`, is compact for a large number
 `s`, and it is the inverse of `u + T + s`. The bound of the partition function is Jensen's
 inequality for the probabilities `|ψ_k(x)|²` and Bessel's inequality.
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open ManyBody LGT.FluxTail

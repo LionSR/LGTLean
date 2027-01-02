@@ -10,9 +10,6 @@ import LGTLean.Net.InversePositive.Deflation
 
 Strict increase of the slopes forces all ordered three-row minors to
 be positive. Site locations may be chosen independently of the modes.
-
-Move this matrix result to QICLean once the interface for products
-of nonsymmetric factors has settled.
 -/
 
 open Matrix Finset
@@ -31,7 +28,7 @@ private theorem rise_interval (f : Fin (n + 1) → ℝ) (i j : Fin (n + 1)) (h :
   | succ j ih =>
     have he := hs j (Nat.le_of_lt_succ h) (Nat.lt_succ_self _)
     rcases lt_or_eq_of_le (show i ≤ j.castSucc by
-      simpa only [Fin.le_def,Fin.val_castSucc,Fin.lt_def,Fin.val_succ,Nat.lt_succ_iff] using h)
+      simpa only [Fin.le_def, Fin.val_castSucc, Fin.lt_def, Fin.val_succ, Nat.lt_succ_iff] using h)
       with hl|rfl
     · exact (ih hl (fun k hk h' ↦ hs k hk (h'.trans (Nat.lt_succ_self _)))).trans he
     · exact he
@@ -41,7 +38,7 @@ theorem slope_strict {f g : Fin (n + 1) → ℝ} (hf : StrictMono f)
     (g j - g i) * (f k - f j) < (g k - g j) * (f j - f i) := by
   let a : Fin n := ⟨j.val - 1, by omega⟩
   let b : Fin n := ⟨j.val, by omega⟩
-  obtain ⟨r,har,hrb⟩ := exists_between (hg (show a < b by change j.val - 1 < j.val; omega))
+  obtain ⟨r, har, hrb⟩ := exists_between (hg (show a < b by change j.val - 1 < j.val; omega))
   have hp (l : Fin n) : 0 < delta n f l := sub_pos.mpr (hf Fin.castSucc_lt_succ)
   have hl : r * f i - g i < r * f j - g j := by
     apply rise_interval (fun l ↦ r * f l - g l) _ _ hij

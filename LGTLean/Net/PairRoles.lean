@@ -8,10 +8,9 @@ import LGTLean.Net.PairCounts
 /-!
 # Seven ways to meet a directed pair
 
-Relative to a fixed row, a column endpoint can be the row source, the
-row destination, or a different vertex. The two repeated singleton
-patterns are impossible. The refined counts require only the original
-vertex counts and the two row colours. This file belongs in QICLean.
+Relative to a fixed row, a column endpoint can be the row source, the row destination, or a
+different vertex. The two repeated singleton patterns are impossible. The refined counts require
+only the original vertex counts and the two row colours.
 -/
 
 open Matrix Finset
@@ -77,11 +76,11 @@ private theorem erase_count (s : Finset I) (x : I) :
 theorem vertexCount_role [Fintype I] (f : I → C) (p : ArrowPair I) :
     vertexCount (fun i ↦ (f i, role p i)) =
       roleCount (vertexCount f) (colors f p) := by
-  funext ⟨a,t⟩
+  funext ⟨a, t⟩
   let s := univ.filter (fun i ↦ f i = a)
   cases t with
   | none =>
-    have he : univ.filter (fun i ↦ (f i, role p i) = (a,none)) =
+    have he : univ.filter (fun i ↦ (f i, role p i) = (a, none)) =
         (s.erase (src p)).erase (dst p) := by
       ext
       simp [s]

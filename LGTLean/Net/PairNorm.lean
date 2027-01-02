@@ -8,10 +8,8 @@ import LGTLean.Net.PairGram
 /-!
 # The sharp norm bound for the symmetric pair factor
 
-For n ≥ 2 the right Gram matrix has norm at most
-`(2 − 2/n) ∑ |uᵢ|²`. The factor is attained at constant amplitude.
-The saving of `2/n` gives the correct zero of the energy at rest.
-This finite-dimensional result belongs in QICLean.
+For n ≥ 2 the right Gram matrix has norm at most `(2 − 2/n) ∑ |uᵢ|²`. The factor is attained at
+constant amplitude. The saving of `2/n` gives the correct zero of the energy at rest.
 -/
 
 open Matrix Finset

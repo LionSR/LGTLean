@@ -12,8 +12,6 @@ import LGTLean.Net.Crossing.BandProjection
 For each test use two symmetries of the same subspace. They need not
 preserve individual vectors. We need no independence assumption on
 the outcomes and no scalar compression estimate on unions of regions.
-
-This belongs with the finite-dimensional subspace tools in QICLean.
 -/
 
 open Matrix Finset

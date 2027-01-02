@@ -13,8 +13,6 @@ configurations at a distance of at most one. The effective terms of the orders t
 configurations at a distance of at most four (`LGT.PatternGap.reaches_effectiveTerms`): the
 projections and the inverse energies are functions of the configuration. So a motion that needs more
 than four steps does not occur in these orders.
-
-The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open ManyBody LGT.FluxTail LGT.ProductVacuum

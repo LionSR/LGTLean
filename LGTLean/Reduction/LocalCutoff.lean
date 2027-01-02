@@ -35,8 +35,6 @@ The terms are arbitrary operators of the local algebras and not weighted permuta
 configurations, as in `LGT.FluxTail.HopData`. This is needed for a nonabelian gauge group, where a
 link variable maps a basis state to a combination of basis states. The gap is a hypothesis on all of
 `ℓ²(𝔼 → κ)`.
-
-The statements mention no gauge theory; the file moves to QICLean with `LGT.FluxTail`.
 -/
 
 open scoped ENNReal lp InnerProductSpace

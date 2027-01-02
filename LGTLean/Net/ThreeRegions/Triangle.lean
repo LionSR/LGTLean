@@ -11,8 +11,6 @@ import LGTLean.Net.ThreeRegions.Paths
 The two routes need only agree on the vector being tested. The
 third region separates the two sectors. Empty triple intersection
 is enough, with no requirement on any pairwise intersection.
-
-These finite-register lemmas belong with site placement and channels in QICLean.
 -/
 
 open Finset Matrix ManyBody.SpectralFlow ManyBody.Crossing

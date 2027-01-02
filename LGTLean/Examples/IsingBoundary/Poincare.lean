@@ -35,7 +35,7 @@ def pairEnergy (P : Finset V) (h : 𝕊 → ℝ) (f : 𝕊 → X) :=
 theorem weightedPairs_le {C : ℝ} (f : 𝕊 → X)
     (hc : ∀ x ∈ P, ∀ y ∈ P, pairLoad P h x y ≤ C) :
     weightedPairs P h f ≤ C * pairEnergy P h f := by
-  simp only [weightedPairs,pairEnergy,mul_sum]
+  simp only [weightedPairs, pairEnergy, mul_sum]
   exact sum_le_sum fun x hx ↦ sum_le_sum fun y hy ↦
     mul_le_mul_of_nonneg_right (hc x hx y hy) (edgeEnergy_nonneg _ _ _)
 
@@ -43,14 +43,14 @@ theorem weightedPairs_size {f : 𝕊 → X}
     (hc : spread h f ≤ 4 * weightedPairs P h f) :
     spread h f ≤ 12 * (#P : ℝ) * mass h * pairEnergy P h f := by
   have he := weightedPairs_le (h := h) (P := P) f (fun x _ y _ ↦ pairLoad_size x y)
-  linarith only [hc,he]
+  linarith only [hc, he]
 
 theorem weightedPairs_susceptibility {f : 𝕊 → X}
     (hc : spread h f ≤ 4 * weightedPairs P h f) (hp : ∀ u, 0 ≤ h u) {k : ℝ}
     (hk : ∀ x ∈ P, (∑ p ∈ P, overlap h x p) ≤ k * mass h) :
     spread h f ≤ 16 * k * mass h * pairEnergy P h f := by
   have he := weightedPairs_le f (fun _ hx _ hy ↦ pairLoad_susceptibility hp hk hx hy)
-  linarith only [hc,he]
+  linarith only [hc, he]
 
 /-- **Endpoint comparison.** The unnormalized pair variance is bounded
 by 12 times the number of terminals times one partition
@@ -77,8 +77,8 @@ theorem poincare_normalized {f : 𝕊 → X}
     (∑ u, ∑ v, law h u * law h v * dist (f u) (f v) ^ 2) / 2 ≤ 6 * (#P : ℝ) *
       ∑ x ∈ P, ∑ y ∈ P, ∑ u,
         min (law h u) (law h (u + pairCharge x y)) * dist (f u) (f (u + pairCharge x y)) ^ 2 := by
-  simp only [law,div_mul_div_comm,min_div_div_right hm.le]
-  simp only [div_mul_eq_mul_div,← sum_div]
+  simp only [law, div_mul_div_comm, min_div_div_right hm.le]
+  simp only [div_mul_eq_mul_div, ← sum_div]
   change spread h f / (mass h * mass h) / 2 ≤
     6 * (#P : ℝ) * (pairEnergy P h f / mass h)
   field_simp

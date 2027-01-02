@@ -14,8 +14,6 @@ Elementary estimates for expansions with an error `exp (K C / lam ^ (M + 1)) - 1
 the order for which the error is at most `ε / 2` (`ManyBody.exp_error_le`, `ManyBody.le_pow_order`),
 the size of `B ^ M` at this order (`ManyBody.pow_order_le`), and the distance of two unit vectors up
 to a phase (`ManyBody.exists_phase_norm_sub_le`).
-
-The statements mention no gauge theory and belong in QICLean.
 -/
 
 open scoped InnerProductSpace

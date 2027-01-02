@@ -12,9 +12,6 @@ import LGTLean.Net.InversePositive.Complex
 A common positive change of coordinates on both factors suffices.
 The conclusion on the original coordinates applies also to complex
 eigenvectors at a real spectral value.
-
-Move this matrix result to QICLean once the interface for products
-of nonsymmetric factors has settled.
 -/
 
 open Matrix Finset
@@ -33,7 +30,7 @@ def scaled (A : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ) (w : Fin (n + 1) → ℝ
 
 theorem scaled_apply (A : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ)
     (w : Fin (n + 1) → ℝ) (i j) : scaled A w i j = A i j * w j / w i := by
-  simp [scaled,normalize]
+  simp [scaled, normalize]
 
 theorem scaled_action (A : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ) (hw : ∀ i, 0 < w i)
     (x : Fin (n + 1) → ℝ) : scaled A w *ᵥ (x / w) = (A *ᵥ x) / w := by
@@ -64,7 +61,7 @@ theorem complex_boundary (hw : ∀ i, 0 < w i)
       (h₁ : (B *ᵥ z) 0 = 0) : z = 0 := by
     by_contra hn
     exact hn (scaled_boundary hw hA hB hr (hl _ hn hz) h₀ h₁ hz)
-  obtain ⟨hu,ht⟩ := split_eigen he
+  obtain ⟨hu, ht⟩ := split_eigen he
   have h₁ := aux _ hu (by simp [hx]) (by
     simpa [mulVec, dotProduct, Complex.re_sum] using congrArg Complex.re hy)
   have h₂ := aux _ ht (by simp [hx]) (by

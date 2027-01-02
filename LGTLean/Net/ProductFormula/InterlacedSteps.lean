@@ -72,8 +72,6 @@ order `τ` in every step, and with an average of the error over the evolution. L
 Yamauchi, arXiv:2005.12688, lines 128–143, give a random walk argument for random gauge
 transformations, not a theorem.
 
-This file mentions no gauge theory and belongs in QICLean.
-
 ## Main definitions
 
 * `ManyBody.stepProd` — the ordered product `S_{n-1} ⋯ S_0`.

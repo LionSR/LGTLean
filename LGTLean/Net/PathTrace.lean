@@ -20,8 +20,6 @@ with a function `v` and an observable `Φ` of the configuration. It is a sum ove
 `c(g) ≤ 0` for `g ≠ 1`, and invariant under the multiplication of the whole path by a central
 element. For `N → ∞` it tends to `tr (Φ e^{-s Σ_e h_e + v} S(g))`
 (`LGT.GroupFold.tendsto_trotter_trace`).
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open Matrix Finset Function ManyBody MeasureTheory Filter

@@ -10,8 +10,6 @@ import LGTLean.Net.Routing.Preparation
 
 A unitary on the physical links directly witnesses both adaptive
 work budgets. There is no workspace or final discard.
-
-This finite-register construction belongs with the unitary circuit model in QICLean.
 -/
 
 open Finset Matrix QuantumCircuit ManyBody.Reversible

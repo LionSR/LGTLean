@@ -24,8 +24,7 @@ which has the flux zero at every plaquette.
   open links contains neither the other vertex of `l` nor a vertex with a given value: the
   configurations have the value zero at `l` with the probability `1 / |B|`.
 
-This replaces, for all groups, the expansion for Ising spins in `LGTLean/Net/LinkRemoval.lean`. This
-file mentions no quantum model; it belongs in QICLean.
+This replaces, for all groups, the expansion for Ising spins in `LGTLean/Net/LinkRemoval.lean`.
 -/
 
 open Finset

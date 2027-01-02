@@ -15,8 +15,6 @@ constant `c` of the summation formula, `y_m = A⁻¹(z + m)`, `w(n) = exp(-π n�
 * `Σ_n (n·u) w(n) = i c Σ_m (u·y_m) d(m)` (`ManyBody.GaussianSum.IsGaussian.tsum_first_moment`);
 * `Σ_n (n·u)(n·v) w(n) = c ((u·A⁻¹v / 2π) Σ_m d(m) - Σ_m (u·y_m)(v·y_m) d(m))`
   (`ManyBody.GaussianSum.IsGaussian.tsum_second_moment`).
-
-This file mentions no gauge theory and belongs in QICLean.
 -/
 
 open Complex Matrix

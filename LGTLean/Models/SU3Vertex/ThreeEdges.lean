@@ -39,7 +39,7 @@ private theorem three_edge_ineq {a b r s d e : ℝ} (ha : 0 < a) (hb : 0 < b) (h
     (hs : 0 < s) (h₁ : 0 < 2 * (r * s) - 7 * d) (h₂ : 0 < 2 * (b * r) - 7 * e)
     (h₃ : 0 < 2 * (b * s) - 7 * e) (h₄ : 0 < 3 * r - 2 * a) :
     e * (s + a) < (r * s - d) * b := by
-  rcases le_total e 0 with he|he
+  rcases le_total e 0 with he | he
   · exact (mul_nonpos_of_nonpos_of_nonneg he (add_pos hs ha).le).trans_lt
       (mul_pos (by linarith only [h₁, mul_pos hr hs]) hb)
   linarith only [mul_pos h₁ hb, mul_pos h₂ hs, mul_pos h₃ hr, mul_nonneg h₄.le he]

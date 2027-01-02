@@ -12,8 +12,6 @@ If a subspace is invariant under a finite family of unitaries, the squared overl
 it is at most its dimension times the maximum average absolute Gram entry of the orbit.
 The unitaries need not form a group. This form of Bessel's inequality lets one amplify
 an uncertainty bound on many parallel strips without diagonalizing the symmetry algebra.
-
-This belongs with the matrix subspace tools in QICLean once their interface settles.
 -/
 
 open Finset Matrix

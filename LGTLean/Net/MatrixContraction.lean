@@ -20,8 +20,6 @@ at most one: the bounds are linear in `n`, while the entries alone would give `n
 The norm of `CStarMatrix` is stated for a C⋆-algebra with its order. It does not depend on the
 choice; `Matrix.IsContraction` uses the spectral order, so that no order appears in the statements.
 
-The file states no gauge theory; it belongs in QICLean.
-
 ## Main definitions
 
 * `Matrix.IsContraction` — the operator norm on `Aⁿ` is at most one.

@@ -20,9 +20,6 @@ spins in a finite set `Y` only, and `t₀` is trivial outside of `Y`.
 * `LGT.SpaceTime.slitRatio_eq_boxRatio`: **if no vertex of `Y`, at the times `0` and `-1`, is
   joined to a large distance, this is the function `LGT.SpaceTime.boxRatio` of the open bonds in a
   box**, which is the same for all large tori.
-
-This file mentions no gauge theory. It moves to QICLean together with
-`LGTLean/Net/RandomCluster.lean`.
 -/
 
 open Finset LGT.Clusters LGT.RandomCluster LGT.HomogeneousClusters LGT.SpinRatio

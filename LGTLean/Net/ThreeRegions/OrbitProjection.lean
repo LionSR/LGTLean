@@ -11,8 +11,6 @@ import QICLean.ManyBody.Sites.ConfigurationMap
 The averaging convention evaluates a vector on the forward orbit.
 The reverse order in multiplication of permutation matrices disappears
 after the sum over the group.
-
-These finite-register lemmas belong with site placement and channels in QICLean.
 -/
 
 open Finset Matrix

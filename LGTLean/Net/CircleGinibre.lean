@@ -22,8 +22,6 @@ admissible follows from the identity (`LGT.circleHeat_mul_circleHeat`)
 `q_s(z) = Σ_a e^{-s (2a + 1)²/2} z^{2a + 1}`,
 
 which is the sum over `n`, `m` in the order of `n + m` and `n - m`, two integers of the same parity.
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open MeasureTheory Finset Filter

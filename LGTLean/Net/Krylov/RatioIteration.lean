@@ -15,9 +15,6 @@ In balanced coordinates the four-term equation has only two
 small coefficients at each site. The update uses the reciprocal
 at the preceding site and the value at the next one. We bound
 both the value and its reciprocal by 16/15.
-
-Move this ratio calculation to QICLean once the interface for the
-four-term equations has settled.
 -/
 
 open Finset
@@ -37,13 +34,13 @@ structure Interaction (n : ℕ) where
 
 /-- Both orientations of a ratio lie in the invariant interval. -/
 def Balanced (n : ℕ) (x : ℕ → ℝ) :=
-  ∀ i, i ≤ n → 0 < x i ∧ x i ≤ 16/15 ∧ (x i)⁻¹ ≤ 16/15
+  ∀ i, i ≤ n → 0 < x i ∧ x i ≤ 16 / 15 ∧ (x i)⁻¹ ≤ 16 / 15
 
 namespace Interaction
 
 variable {n : ℕ} (A : Interaction n) {x : ℕ → ℝ}
 
-def fraction (a b x y : ℝ) := (1 + a*x) / (1 + b*y)
+def fraction (a b x y : ℝ) := (1 + a * x) / (1 + b * y)
 
 /-- The clamp at the final site is immaterial since `b n = 0`. -/
 def update (x : ℕ → ℝ) (i : ℕ) :=
@@ -68,18 +65,18 @@ theorem fraction_pos (ha : 0 ≤ a) (hb : 0 ≤ b) (hu : 0 < u) (hv : 0 < v) :
 
 theorem fraction_le (ha : 0 ≤ a) (hb : 0 ≤ b) (ha' : 16 * a ≤ 1)
     (hu : 0 < u) (hv : 0 < v) : fraction a b u v ≤ 1 + u / 16 := by
-  refine (div_le_self (by positivity : 0 ≤ 1 + a*u)
+  refine (div_le_self (by positivity : 0 ≤ 1 + a * u)
     (le_add_of_nonneg_right (mul_nonneg hb hv.le))).trans ?_
   linarith only [mul_le_mul_of_nonneg_right ha' hu.le]
 
 theorem update_balanced (h : Balanced n x) : Balanced n (A.update x) := by
   intro i hi
-  obtain ⟨hu,_,hu'⟩ := h (i - 1) (by omega)
-  obtain ⟨hv,hv',_⟩ := h (min (i + 1) n) (min_le_right _ _)
-  obtain ⟨ha,ha'⟩ := A.prev i hi
-  obtain ⟨hb,hb'⟩ := A.next i hi
+  obtain ⟨hu, _, hu'⟩ := h (i - 1) (by omega)
+  obtain ⟨hv, hv', _⟩ := h (min (i + 1) n) (min_le_right _ _)
+  obtain ⟨ha, ha'⟩ := A.prev i hi
+  obtain ⟨hb, hb'⟩ := A.next i hi
   have hw := inv_pos.mpr hu
-  rw [update,flip_fraction]
+  rw [update, flip_fraction]
   exact ⟨fraction_pos ha hb hw hv,
     (fraction_le ha hb ha' hw hv).trans (by linarith only [hu']),
     (fraction_le hb ha hb' hv hw).trans (by linarith only [hv'])⟩
@@ -93,8 +90,8 @@ variable {A}
 
 theorem Solves.upper (h : A.Solves x) {i : ℕ} (hi : i ≤ n) :
     x i ≤ 1 + (x (i - 1))⁻¹ / 16 ∧ (x i)⁻¹ ≤ 1 + x (min (i + 1) n) / 16 := by
-  obtain ⟨ha,ha'⟩ := A.prev i hi
-  obtain ⟨hb,hb'⟩ := A.next i hi
+  obtain ⟨ha, ha'⟩ := A.prev i hi
+  obtain ⟨hb, hb'⟩ := A.next i hi
   have hu := inv_pos.mpr (h.pos (i - 1) (by omega))
   have hv := h.pos (min (i + 1) n) (min_le_right _ _)
   have he := h.eq i hi
@@ -106,26 +103,26 @@ theorem Solves.upper (h : A.Solves x) {i : ℕ} (hi : i ≤ n) :
 one step away. There is no dependence on the length. -/
 theorem Solves.balanced (h : A.Solves x) : Balanced n x := by
   intro i hi
-  obtain ⟨hp,hq⟩ := h.upper hi
-  refine ⟨h.pos _ hi,?_,?_⟩
+  obtain ⟨hp, hq⟩ := h.upper hi
+  refine ⟨h.pos _ hi, ?_, ?_⟩
   · by_cases he : i = 0
     · subst i
-      rw [h.eq 0 hi,update,fraction,A.left,zero_mul,add_zero]
+      rw [h.eq 0 hi, update, fraction, A.left, zero_mul, add_zero]
       have hz := mul_nonneg (A.next 0 hi).1 (h.pos _ (min_le_right (0 + 1) n)).le
       exact (div_le_self zero_le_one (le_add_of_nonneg_right hz)).trans (by norm_num)
     have hn := (h.upper (show i - 1 ≤ n by omega)).2
     rw [show min (i - 1 + 1) n = i by omega] at hn
-    linarith only [hn,hp]
+    linarith only [hn, hp]
   · by_cases he : i = n
     · subst i
-      rw [h.eq n hi,update,flip_fraction,fraction,A.right,zero_mul,add_zero]
+      rw [h.eq n hi, update, flip_fraction, fraction, A.right, zero_mul, add_zero]
       have hz := mul_nonneg (A.prev n hi).1
         (inv_nonneg.mpr (h.pos (n - 1) (by omega)).le)
       exact (div_le_self zero_le_one (le_add_of_nonneg_right hz)).trans (by norm_num)
     have hn := (h.upper (show i + 1 ≤ n by omega)).1
     rw [Nat.add_sub_cancel] at hn
     rw [min_eq_left (show i + 1 ≤ n by omega)] at hq
-    linarith only [hn,hq]
+    linarith only [hn, hq]
 
 end Interaction
 

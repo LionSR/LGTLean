@@ -30,8 +30,7 @@ depends little on the time (`LGT.SpaceTime.abs_siteMean_sub_le`), so the traces 
 `2 M` and `3 M` remain those of `q` levels (`LGT.TraceSpectrum.exists_levels_of_mean`).
 
 **What is assumed.** `RejoinedAgree` is a hypothesis in this file. It follows from the decay of bad
-chains, `LGT.SpaceTime.BadDecays.rejoinedAgree` (`LGTLean/Net/RejoinedDecay.lean`). This file
-mentions no gauge theory. It moves to QICLean together with `LGTLean/Net/RandomCluster.lean`.
+chains, `LGT.SpaceTime.BadDecays.rejoinedAgree` (`LGTLean/Net/RejoinedDecay.lean`).
 -/
 
 open Finset Filter Matrix LGT.PottsTrace LGT.RandomCluster LGT.HomogeneousClusters

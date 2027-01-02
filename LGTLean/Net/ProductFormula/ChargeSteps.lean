@@ -41,8 +41,6 @@ charge are bounded they are proportional to the number of charges, and not to it
 The double commutator `[B, [D, B]]` need not be bounded: a hopping term does not commute with the
 loops around its link, and their commutator is multiplied by the flux. It is bounded relative to the
 charges, which suffices.
-
-This file mentions no gauge theory and belongs in QICLean.
 -/
 
 open LGT ManyBody.UnitaryFlow

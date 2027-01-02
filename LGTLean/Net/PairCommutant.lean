@@ -11,11 +11,9 @@ import LGTLean.Net.PairPoincare
 /-!
 # The algebra of permutation-invariant oriented pairs
 
-A simultaneous reversal symmetry splits the matrix into an even
-and an odd block. The even block uses the identity, the unsigned
-incidence Gram matrix and the matrix of ones. The odd block uses
-the identity and the signed incidence Gram matrix. All coefficients
-are real for a Hermitian matrix. This file belongs in QICLean.
+A simultaneous reversal symmetry splits the matrix into an even and an odd block. The even block
+uses the identity, the unsigned incidence Gram matrix and the matrix of ones. The odd block uses the
+identity and the signed incidence Gram matrix. All coefficients are real for a Hermitian matrix.
 -/
 
 open Matrix Finset
@@ -76,8 +74,8 @@ private theorem counts (p q : PairIndex I) :
       (p ≠ q ∧ ((same (p, false) (q, false) = 1 ∧ opposite (p, false) (q, false) = 0) ∨
         (same (p, false) (q, false) = 0 ∧ opposite (p, false) (q, false) = 1) ∨
         (same (p, false) (q, false) = 0 ∧ opposite (p, false) (q, false) = 0))) := by
-  obtain ⟨⟨a,b⟩, hab⟩ := p
-  obtain ⟨⟨c,d⟩, hcd⟩ := q
+  obtain ⟨⟨a, b⟩, hab⟩ := p
+  obtain ⟨⟨c, d⟩, hcd⟩ := q
   change a < b at hab
   change c < d at hcd
   simp only [same, opposite, src, dst, Bool.false_eq_true, ite_false]
@@ -101,8 +99,8 @@ private theorem entries_blocks (f : ℕ → ℕ → ℝ) (p q : PairIndex I) :
 
 theorem pairOperator_entries (f : ℕ → ℕ → ℝ) (p q : ArrowPair I) :
     pairOperator I (pairCoefficientsOfEntries f) p q = (f (same p q) (opposite p q) : ℂ) := by
-  obtain ⟨p,s⟩ := p
-  obtain ⟨q,t⟩ := q
+  obtain ⟨p, s⟩ := p
+  obtain ⟨q, t⟩ := q
   simp only [pairOperator, parityLift, Matrix.of_apply, parityMix,
     (entries_blocks f p q).1, (entries_blocks f p q).2]
   cases s <;> cases t <;> simp [same, opposite, src, dst, add_comm] <;> ring

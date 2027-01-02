@@ -12,9 +12,6 @@ import LGTLean.Net.Syndrome.Laplace
 Group the constraints into arbitrary disjoint collections. If each
 joint event has small probability then the energy must typically be
 large. There is no requirement to assign every check to a patch.
-
-These finite-system lemmas belong with measurement in QICLean once
-the subspace and weight interfaces settle.
 -/
 
 open Finset Matrix

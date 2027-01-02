@@ -19,8 +19,6 @@ Let `K(x, y)` be a bounded measurable kernel on a probability space with
 
 *Proof.* The mean of `Σ_{i j} F(x_i) F(x_j)‾ K(x_i, x_j)` over `m` independent points is
 `m ∫ |F(x)|² K(x, x) + m (m - 1) ∬ F(x) F(y)‾ K(x, y)`. Divide by `m²` and let `m → ∞`.
-
-This file mentions no gauge theory and belongs in QICLean.
 -/
 
 open MeasureTheory Filter Topology

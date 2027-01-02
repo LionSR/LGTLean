@@ -20,8 +20,6 @@ algebra (`LGT.FluxTail.exists_tendsto_vectorState_of_fg`).
 
 `LGTLean/Reduction/LimitState.lean` applies this to the fluxes on the links of a lattice, and
 `LGTLean/Reduction/ConfigLimitState.lean` to sites with any set of states.
-
-The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open Filter Topology ManyBody ManyBody.LocalNet

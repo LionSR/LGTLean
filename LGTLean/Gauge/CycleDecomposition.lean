@@ -28,9 +28,6 @@ invariant operators are closed and open loops) and lines 815–887 (the `ℤ_N` 
 law `G_n = Π P†_{l+} Π P_{l-}` at lines 871–884). The decomposition proving the statement for
 `ℤ_N` is ours here.
 
-This file mentions only graphs and abelian groups; it belongs in QICLean or Mathlib with
-`LGT.Lattice` once the interface of lattices is settled there.
-
 ## Main results
 
 * `LGT.Lattice.IsBridgeless.exists_path` — a link of a bridgeless set is closed by a path through

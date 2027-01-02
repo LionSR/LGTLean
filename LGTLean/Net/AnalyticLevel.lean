@@ -12,11 +12,10 @@ import Mathlib.Analysis.Complex.CauchyIntegral
 /-!
 # Analyticity of an isolated real eigenvalue
 
-A continuous real root of a complex characteristic polynomial is
-real analytic wherever it is simple and the entries are real analytic.
-The equation for the real implicit function theorem is obtained by
-projecting along the complex derivative. Thus the matrix need not be
-Hermitian in the analytic frame. This file belongs in QICLean.
+A continuous real root of a complex characteristic polynomial is real analytic wherever it is simple
+and the entries are real analytic. The equation for the real implicit function theorem is obtained
+by projecting along the complex derivative. Thus the matrix need not be Hermitian in the analytic
+frame.
 -/
 
 open Filter Matrix Polynomial Finset

@@ -31,8 +31,6 @@ number of steps for a precision `ε` grows as `t^{1 + 1/p} ε^{-1/p}` for short 
 `ManyBody.ChargeSteps.norm_sub_suzuki_pow_le` is the case of Suzuki's formulas of order `2 j + 2`,
 and `ManyBody.ChargeTerms.chargeSteps` the case of integer charges.
 
-These statements mention no gauge theory and belong in QICLean.
-
 *Sources.* Childs, Su, Tran, Wiebe and Zhu, arXiv:1912.08854, `theory.tex`,
 `thm:trotter_error_comm_scaling`, and `prelim.tex`, `eq:pf2k` (Suzuki's formulas), for bounded
 operators; the bounds for unbounded energies are not in the source.

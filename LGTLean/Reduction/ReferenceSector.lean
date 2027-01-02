@@ -18,8 +18,6 @@ The local operators are replaced by the closures of the spaces `{A Q}`
 
 `LGT.PatternGap.isReference_sectorSpace`: the conditions on the constants and on the changes of the
 energy have to be proved for the local operators `A` themselves, and for states in the sector only.
-
-The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open ManyBody LGT.FluxTail LGT.ProductVacuum Filter Topology

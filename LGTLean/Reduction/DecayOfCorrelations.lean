@@ -27,8 +27,7 @@ overlapping supports have a site in `Z`. With `v = 2 e q n J`,
 
 The bound is `ManyBody.HasGap.norm_apply_mul_sub_le_exp` with the Lieb–Robinson bound for arbitrary
 on-site terms. For quantum spin systems it is known, see that file; the constants are the library's
-own and not optimal. The statements mention no gauge theory; the file moves to QICLean with
-`ManyBody.LocalNet`.
+own and not optimal.
 
 ## Main results
 

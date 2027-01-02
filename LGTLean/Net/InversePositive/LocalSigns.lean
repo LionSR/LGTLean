@@ -12,9 +12,6 @@ import Mathlib.Tactic.FieldSimp
 The criterion compares a two-step jump with two successive nearest
 jumps in different factors. It is unchanged by positive diagonal
 rescaling of the input, intermediate and output coordinates.
-
-Move this matrix result to QICLean once the interface for products
-of nonsymmetric factors has settled.
 -/
 
 open Matrix Finset

@@ -8,10 +8,9 @@ import LGTLean.Net.PairRoles
 /-!
 # Assembling a condensed matrix with seven samples per entry
 
-For each row and target cell, collect the columns by the seven possible
-endpoint overlaps. One sample suffices in each nonempty class. Its
-coefficient is computed from the histogram of vertex labels. The choice
-of sample depends on the labels alone. This file belongs in QICLean.
+For each row and target cell, collect the columns by the seven possible endpoint overlaps. One
+sample suffices in each nonempty class. Its coefficient is computed from the histogram of vertex
+labels. The choice of sample depends on the labels alone.
 -/
 
 open Matrix Finset
@@ -26,14 +25,14 @@ namespace ArrowPair
 
 /-- Pair the two colours with the roles of the two endpoints. -/
 def withRoles (k : C × C) (t : Option Bool × Option Bool) :=
-  ((k.1,t.1),(k.2,t.2))
+  ((k.1, t.1), (k.2, t.2))
 
 theorem withRoles_iff (f : I → C) (p q : ArrowPair I) (k : C × C)
     (t : Option Bool × Option Bool) :
     colors (fun i ↦ (f i, role p i)) q = withRoles k t ↔
       colors f q = k ∧ colors (role p) q = t := by
-  obtain ⟨_,_⟩ := k
-  obtain ⟨_,_⟩ := t
+  obtain ⟨_, _⟩ := k
+  obtain ⟨_, _⟩ := t
   simp [withRoles, colors]
   tauto
 
@@ -51,9 +50,9 @@ theorem readEntry_eq [Zero K] (h : IsColoredPairMatrix A f)
     (he : colors (fun i ↦ (f i, role p i)) q = withRoles k t) :
     readEntry A f p k t = A p q := by
   let g := fun i ↦ (f i, role p i)
-  have hs : ∃ q, colors g q = withRoles k t := ⟨q,he⟩
+  have hs : ∃ q, colors g q = withRoles k t := ⟨q, he⟩
   rw [readEntry, dite_eq_left hs]
-  obtain ⟨σ,hσ,hq⟩ := exists_relabel (he.trans hs.choose_spec.symm)
+  obtain ⟨σ, hσ, hq⟩ := exists_relabel (he.trans hs.choose_spec.symm)
   have hr (i) : role p (σ i) = role p i := congrArg Prod.snd (hσ i)
   have hp : relabel σ p = p := by
     apply ArrowPair.ext

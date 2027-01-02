@@ -33,8 +33,6 @@ This is the bound `‖A x‖² ≥ μ² (1/r - 1) ‖x‖²`. No spectral measur
 
 **The accuracy.** `a_n` decreases exponentially in `n`, so that an approximate value of `a_n` gives
 `m_n` only if its error is small against an exponentially small number.
-
-This file mentions no gauge theory and belongs in QICLean.
 -/
 
 open Filter MeasureTheory ProbabilityTheory Set Topology

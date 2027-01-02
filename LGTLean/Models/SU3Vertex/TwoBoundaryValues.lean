@@ -66,17 +66,17 @@ theorem rank_transfer {d : ℕ} (hd : 1 ≤ d)
   by_cases hn : W ⊓ Module.End.eigenspace seventhCasimir μ = ⊥
   · rw [hn, finrank_bot]
     exact Nat.zero_le _
-  obtain ⟨p,hp,hp'⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hn
-  obtain ⟨r,hr,rfl⟩ := nonneg_of_seventhCasimir_eq_smul (sector_le_harmonic _ hp.1)
+  obtain ⟨p, hp, hp'⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hn
+  obtain ⟨r, hr, rfl⟩ := nonneg_of_seventhCasimir_eq_smul (sector_le_harmonic _ hp.1)
     hp' (Module.End.mem_eigenspace_iff.mp hp.2)
-  have hp₀ : 0 < r := lt_of_le_of_ne hr (fun e ↦ h₀ (by rw [← e,Complex.ofReal_zero]))
+  have hp₀ : 0 < r := lt_of_le_of_ne hr (fun e ↦ h₀ (by rw [← e, Complex.ofReal_zero]))
   apply le_trans _ (h _ (mul_pos (Q.totalScale_pos n t) hp₀))
   apply le_trans _ (Submodule.finrank_map_le (Q.lift s n t) _)
   apply Submodule.finrank_mono
   intro z hz
   have he := Module.End.mem_eigenspace_iff.mp hz.2
-  obtain ⟨v,rfl⟩ := Q.exists_lift_of_eigen s n t hz.1 h₀ he
-  exact ⟨v,Module.End.mem_eigenspace_iff.mpr ((Q.scaled_eigen_iff _ _ _ _ _).mp he),rfl⟩
+  obtain ⟨v, rfl⟩ := Q.exists_lift_of_eigen s n t hz.1 h₀ he
+  exact ⟨v, Module.End.mem_eigenspace_iff.mpr ((Q.scaled_eigen_iff _ _ _ _ _).mp he), rfl⟩
 
 theorem rank_le_two (pf : PerronFor (Fin (n + 1))) (μ : ℂ) :
     Module.finrank ℂ ↥(sector (Q.weight (n + 1) t s) ⊓

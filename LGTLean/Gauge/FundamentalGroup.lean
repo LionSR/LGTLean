@@ -32,9 +32,6 @@ two faces `α d⁻¹` and `d β` gives an isomorphic group
 (`LGT.Lattice.FundamentalGroup.diagonalEquiv`), a Tietze transformation eliminating the
 generator `d = β⁻¹`.
 
-This file mentions only groups and graphs with faces; it belongs in QICLean or Mathlib once the
-interface of lattices with plaquettes is settled there.
-
 ## Main definitions
 
 * `LGT.Lattice.Path.word` — the word of a path in the free group on the links.

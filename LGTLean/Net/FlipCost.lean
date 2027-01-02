@@ -20,8 +20,7 @@ two ends. Replacing it by its absolute value thus gains at least twice that
 matrix element in the quadratic form of `P^n`. A scalar bound on differences
 of powers converts the estimate to a gap for the original Hamiltonian.
 
-The estimate is independent of the dimension of the finite matrix. It belongs
-with `LGT.FieldResponse` when that file moves to QICLean.
+The estimate is independent of the dimension of the finite matrix.
 -/
 
 open Matrix Finset LGT.FieldResponse

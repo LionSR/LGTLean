@@ -45,8 +45,6 @@ affine functions have to be compared.
   one orientation and its reversal, and these are independent.
 * *Two vertices.* There is only one such orientation. *One vertex*: this is a computation.
 
-The file mentions no gauge theory and is to be moved to QICLean.
-
 ## Main results
 
 * `ManyBody.EulerianState.isExact`: all relations are affine.

@@ -23,8 +23,7 @@ the dynamics `τ_t` in infinite volume, in two forms.
   Hamiltonian of the infinite system.
 
 That a uniform gap of finite volumes persists in the limit in this sense is standard; the form for
-an unbounded diagonal term and the proofs are the library's own. The statements mention no gauge
-theory; the file moves to QICLean with `ManyBody.LocalNet`.
+an unbounded diagonal term and the proofs are the library's own.
 
 ## Main results
 

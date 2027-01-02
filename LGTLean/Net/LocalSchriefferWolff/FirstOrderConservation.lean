@@ -21,8 +21,6 @@ with a bound that does not depend on the number of sites
 (`ManyBody.norm_flow_sub_le_of_commute_average`). A resonance of second order shows that no better
 power of `λ` holds in general (`LGTLean.Models.QuantumLinkRing.NoncompliantResonance`).
 
-This file mentions no gauge theory and belongs in QICLean.
-
 ## Main results
 
 * `ManyBody.norm_flow_sub_le_of_commute_average`.

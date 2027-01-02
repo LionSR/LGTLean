@@ -27,8 +27,6 @@ probabilities; all other elements are given.
 * `LGT.CubicCells.plaq_influence_le`: **for any two outsides `η ⊆ η'` the mean for `η'` exceeds that
   for `η` by at most this number plus twice the bound `LGT.CubicCells.columnBound` for the
   probability of an open link in space or of an open column in the interior.**
-
-This file mentions no quantum model; it belongs in QICLean.
 -/
 
 open Finset

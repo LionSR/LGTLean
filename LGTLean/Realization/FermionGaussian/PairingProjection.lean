@@ -34,9 +34,6 @@ for the virtual modes. If the square block of `X` of the virtual modes, whose de
 `± ᾱ`, is invertible, the determinant is computed in a basis of the kernel of `X`. Both sides are
 continuous in `t`, and `α ≠ 0` for a dense set of multiples of `t`.
 
-Nothing in this file mentions gauge theory. It belongs in QICLean, next to the fermionic Gaussian
-states, and is here until its interface is settled.
-
 Source: Zohar, Burrello, Wahl and Cirac, arXiv:1507.08837, `U1PEPS.tex`, lines 2406–2449. The
 source obtains the identity from the norm of the output of a Gaussian map.
 -/

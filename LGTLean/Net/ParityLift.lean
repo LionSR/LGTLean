@@ -16,8 +16,7 @@ entry and the half-difference is the opposite-orientation entry. The
 characteristic polynomial is the product of the two parity polynomials,
 including multiplicities and without assumptions on degeneracies.
 
-This matrix identity is independent of gauge theory. It belongs in QICLean
-with the frame estimates once their interface has stabilized.
+This matrix identity is independent of gauge theory.
 -/
 
 open Finset Matrix

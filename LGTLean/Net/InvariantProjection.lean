@@ -14,8 +14,6 @@ nearest one in `L`, the orthogonal projection onto `L` is an operator on `M`, eq
 and it commutes with every symmetric operator that preserves `L`
 (`ManyBody.exists_projection`). The use is `L` the space of invariant vectors of a group that acts
 by operators preserving finite-dimensional subspaces that exhaust `M`.
-
-This file mentions no gauge theory and belongs in QICLean.
 -/
 
 noncomputable section

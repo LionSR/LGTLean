@@ -37,9 +37,9 @@ theorem timeBlock_comm (w y : ℝ) (D : Finset (𝕍)) (u v : ZMod N) :
   exact sum_congr rfl fun _ _ ↦ sum_congr rfl fun _ _ ↦ timePair_comm _ _ _ _
 
 theorem timeBlock_shift (w y : ℝ) (D : Finset (𝕍)) (u v : ZMod N) :
-    timeBlock w y D u v = timeBlock w y D 0 (v-u) := by
+    timeBlock w y D u v = timeBlock w y D 0 (v - u) := by
   refine sum_congr rfl fun p _ ↦ sum_congr rfl fun q _ ↦ ?_
-  simpa only [add_zero,zero_add,sub_add_cancel] using timePair_add w y p q 0 0 (v-u) u
+  simpa only [add_zero, zero_add, sub_add_cancel] using timePair_add w y p q 0 0 (v - u) u
 
 private theorem timeBlock_eq (w y : ℝ) (D : Finset (𝕍)) (u v : ZMod N) :
     timeBlock w y D u v = mean (bsrc (sides L N)) (bdst (sides L N))
@@ -48,7 +48,7 @@ private theorem timeBlock_eq (w y : ℝ) (D : Finset (𝕍)) (u v : ZMod N) :
   unfold timeBlock timePair mean coupledMean
   simp only [← sum_div]
   congr 1
-  rw [sum_congr rfl fun _ _ ↦ sum_comm,sum_comm]
+  rw [sum_congr rfl fun _ _ ↦ sum_comm, sum_comm]
   exact sum_congr rfl fun _ _ ↦ by rw [sum_mul_sum, sum_mul]; simp only [sum_mul]
 
 variable (hw : 0 ≤ w) (hw₁ : w < 1) (hy : 0 ≤ y)
@@ -61,16 +61,16 @@ theorem timeBlock_nonneg (D : Finset (𝕍)) (u v : ZMod N) : 0 ≤ timeBlock w 
 theorem timeBlock_le (D : Finset (𝕍)) (u v : ZMod N) :
     timeBlock w y D u v ≤ timeBlock w y D (0 : ZMod N) 0 := by
   have hh : 2 * timeBlock w y D u v ≤ timeBlock w y D u u + timeBlock w y D v v := by
-    rw [timeBlock_eq,timeBlock_eq,timeBlock_eq,mean,mean,mean,coupledMean,coupledMean,
-      coupledMean,← mul_div_assoc,← add_div,mul_sum,← sum_add_distrib]
+    rw [timeBlock_eq, timeBlock_eq, timeBlock_eq, mean, mean, mean, coupledMean, coupledMean,
+      coupledMean, ← mul_div_assoc, ← add_div, mul_sum, ← sum_add_distrib]
     apply div_le_div_of_nonneg_right _ (circleSum_pos hw hy).le
     refine sum_le_sum fun σ _ ↦ ?_
-    rw [← mul_assoc,← add_mul]
+    rw [← mul_assoc, ← add_mul]
     refine mul_le_mul_of_nonneg_right ?_ (coupledWeight_nonneg
       (t := dirCoupling (sides L N) (spaceTime (Real.tanh y) w))
       (fun e ↦ (spaceTime_mem hw hw₁ hy e.2).1) (fun e ↦ (spaceTime_mem hw hw₁ hy e.2).2.le) σ)
     linarith only [sq_nonneg ((∑ p ∈ D, spin {pt L N p u} σ) - (∑ p ∈ D, spin {pt L N p v} σ))]
-  rw [timeBlock_shift _ _ _ u u,timeBlock_shift _ _ _ v v,sub_self,sub_self] at hh
+  rw [timeBlock_shift _ _ _ u u, timeBlock_shift _ _ _ v v, sub_self, sub_self] at hh
   linarith
 
 end LGT.Ising.Boundary

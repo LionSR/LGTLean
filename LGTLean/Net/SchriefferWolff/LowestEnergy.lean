@@ -15,8 +15,6 @@ the lowest point of the spectrum; here it is shown that it is approximated by al
 (`ManyBody.exists_norm_sub_smul_le`), with the bound `‖T z - e z‖² ≤ δ / 2` if some unit vector has
 the energy `e + δ`.
 
-This file mentions no gauge theory and belongs in QICLean.
-
 Source: the variational principle; the statement on almost eigenvectors is standard.
 
 ## Main definitions

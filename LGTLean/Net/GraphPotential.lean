@@ -24,8 +24,6 @@ the closed ones and `∂` the boundary: a cycle of links is the boundary of a ch
 plaquettes if and only if a surface that it bounds has the total intersection zero with every closed
 path of closed plaquettes. There is no torsion, since the closed plaquettes enter as a graph; `A`
 need not be a field, compare `LGTLean/Net/ClusterLinking.lean`.
-
-The statements mention no gauge theory; the file moves to QICLean.
 -/
 
 namespace LGT

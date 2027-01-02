@@ -32,8 +32,6 @@ faces between `X` and its complement (`LGT.ContourField.contours`).
 
 So there is one kind of cells outside of all contours. No statement on inner and outer sides or on
 nested contours is needed.
-
-The file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open Finset Relation

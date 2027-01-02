@@ -9,9 +9,8 @@ import Mathlib.Basic.Complex.BigOperators
 /-!
 # The independent middle sector
 
-Representatives at half filling carry either two real skew matrices, or
-one traceless skew-Hermitian matrix. This file gives the coordinate tests,
-their inverses, and the number of representatives. Move to QICLean with HoppingGraph.
+Representatives at half filling carry either two real skew matrices, or one traceless skew-Hermitian
+matrix. This file gives the coordinate tests, their inverses, and the number of representatives.
 -/
 
 attribute [local instance 100] LieRing.ofAssociativeRing

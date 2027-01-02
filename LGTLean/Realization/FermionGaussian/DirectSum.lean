@@ -21,8 +21,6 @@ import Mathlib.Data.Matrix.Block
 * **Changes of modes** (`LGT.FermionFock.covMajorana_secondQ`). A unitary change of modes `U` acts
   on the Majorana covariance matrix by the orthogonal matrix `O(U) = [[Re U, Im U], [-Im U, Re U]]`.
 
-This file mentions no gauge theory; it belongs in QICLean with the Fock space.
-
 Sources: Zohar and Cirac, arXiv:1710.11013, `MC.tex`, appendix `appd`, lines 435–443 (the direct
 sum) and lines 475–502 (the orthogonal transformations); Zohar, Burrello, Wahl and Cirac,
 arXiv:1507.08837, `U1PEPS.tex`, lines 2065–2078 and 2162–2181.

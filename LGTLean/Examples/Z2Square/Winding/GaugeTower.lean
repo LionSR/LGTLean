@@ -157,15 +157,15 @@ theorem hasSectorTower_of_even (hb : 0 < b)
       e j ≤ -sectorEigenvalue a b ![s.2, s.1] i + u ∧
       toEuclideanLin (-((twistedMatrix (torusSign ![s.2, s.1]) a b).map ((↑) : ℝ → ℂ))) (v j) =
         (e j : ℂ) • v j) : HasSectorTower L a b s k u := by
-  obtain ⟨c,hc⟩ := isSectorTower_of_even hb hi (v := v) (e := e) (w := fun _ ↦ u) ho hv
-  exact ⟨m,_,hk,hc⟩
+  obtain ⟨c, hc⟩ := isSectorTower_of_even hb hi (v := v) (e := e) (w := fun _ ↦ u) ho hv
+  exact ⟨m, _, hk, hc⟩
 
 theorem IsSectorTower.mono {v : Fin m → 𝓗} {w w' : Fin m → ℝ}
     (h : IsSectorTower L a b s w v) (hle : ∀ j, w j ≤ w' j) : IsSectorTower L a b s w' v := by
-  obtain ⟨E,φ,e,hφ,hH,hlin,horth,hv⟩ := h
-  refine ⟨E,φ,e,hφ,hH,hlin,horth,fun j ↦ ?_⟩
-  obtain ⟨hp,hs,hlt,hu,he⟩ := hv j
-  exact ⟨hp,hs,hlt,hu.trans (add_le_add_right (hle j) _),he⟩
+  obtain ⟨E, φ, e, hφ, hH, hlin, horth, hv⟩ := h
+  refine ⟨E, φ, e, hφ, hH, hlin, horth, fun j ↦ ?_⟩
+  obtain ⟨hp, hs, hlt, hu, he⟩ := hv j
+  exact ⟨hp, hs, hlt, hu.trans (add_le_add_right (hle j) _), he⟩
 
 /-- **Low excitations of a winding electric string.** For every nontrivial
 electric flux on any sufficiently large torus, the indicated second moment

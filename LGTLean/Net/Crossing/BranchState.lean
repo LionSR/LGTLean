@@ -13,8 +13,6 @@ import QICLean.Circuit.Model.Unitary
 Every uncovered cut that was factored initially gives a pinning test
 on the output. This holds after arbitrary rescaling of the branch,
 including normalization on a postselected outcome.
-
-This belongs with the circuit model in QICLean.
 -/
 
 open Matrix Finset ManyBody

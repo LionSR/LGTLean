@@ -12,8 +12,6 @@ import Mathlib.Combinatorics.Enumerative.Catalan.Basic
 The semicircle density on `[a, b]` is `LGT.OneLink.semicircle a b`. Its moments about the centre,
 in the variable `(z - (a + b) / 2) / 2`, are the Catalan numbers times powers of `(b - a)² / 64`
 (`LGT.OneLink.integral_semicircle_even`, `LGT.OneLink.integral_semicircle_odd`).
-
-The module mentions no gauge theory; it moves to QICLean when its interface is settled.
 -/
 
 open MeasureTheory Set

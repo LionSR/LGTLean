@@ -12,9 +12,6 @@ One component in the shifted energy estimate is missing its
 partner at the cut. Keeping the corresponding half square gives
 a bound on transmission across the cut even at the spectral
 endpoint.
-
-Move this matrix result to QICLean once the interface for products
-of nonsymmetric factors has settled.
 -/
 
 open Matrix Finset
@@ -64,13 +61,13 @@ theorem coupled_cost (hs : 0 ≤ σ) (hr : σ ≤ r) (hx : x 0 = 0)
   have hu := sum_le_sum (s := univ) fun i _ ↦ hl i
   simp only [← mul_sum, sum_add_distrib] at hu
   have he : (∑ i : Fin n, x i.succ ^ 2) = ∑ i, x i ^ 2 := by
-    rw [Fin.sum_univ_succ (n := n) (fun i ↦ x i ^ 2),hx,zero_pow (by decide),zero_add]
+    rw [Fin.sum_univ_succ (n := n) (fun i ↦ x i ^ 2), hx, zero_pow (by decide), zero_add]
   have hm : (∑ i : Fin n, if i.castSucc = k then 0 else y i.castSucc ^ 2) + y k ^ 2 ≤
       ∑ i, y i ^ 2 := by
     have ho (i : Fin (n + 1)) :
         y i ^ 2 = (if i = k then 0 else y i ^ 2) + (if i = k then y k ^ 2 else 0) := by
       split_ifs with h <;> simp [*]
-    conv_rhs => enter [2,i]; rw [ho i]
+    conv_rhs => enter [2, i]; rw [ho i]
     rw [sum_add_distrib, sum_ite_eq', ite_eq_left (mem_univ _)]
     gcongr
     rw [Fin.sum_univ_castSucc]
@@ -100,13 +97,13 @@ theorem sum_abs_of_sq {a b c d T u : ℝ} (hu : 0 ≤ u)
     (he : T * (a ^ 2 + b ^ 2) ≤ -(2 * u * (a * c + b * d))) :
     2 * T * (|a| + |b|) ≤ 5 * u * (|c| + |d|) := by
   by_cases h : a = 0 ∧ b = 0
-  · simp only [h.1,h.2,abs_zero,add_zero,mul_zero]
+  · simp only [h.1, h.2, abs_zero, add_zero, mul_zero]
     positivity
   have hp : 0 < a ^ 2 + b ^ 2 :=
     (add_nonneg (sq_nonneg a) (sq_nonneg b)).lt_of_ne fun he ↦ by
       have h₁ := sq_nonneg a
       have h₂ := sq_nonneg b
-      exact h ⟨sq_eq_zero_iff.mp (by linarith),sq_eq_zero_iff.mp (by linarith)⟩
+      exact h ⟨sq_eq_zero_iff.mp (by linarith), sq_eq_zero_iff.mp (by linarith)⟩
   have hk : -(a * c + b * d) ≤ |a| * |c| + |b| * |d| := by
     rw [← abs_mul, ← abs_mul]
     exact (neg_le_abs _).trans (abs_add_le _ _)

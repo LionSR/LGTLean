@@ -17,9 +17,6 @@ constants, `shiftSq f (V ^ m) ≤ m² shiftSq f V`, and its mean over a density 
 small set `B` bounds it at every point of `B` (`LGT.TransferMatrix.shiftSq_le_of_mean`). Together
 these turn a bound of a nonlocal quadratic form `∫ w(V) shiftSq f V` into a modulus of continuity in
 `L²`. No representation theory is used.
-
-The statements mention no gauge theory; they are kept here while their only use is the transfer
-matrix, and are to be moved to QICLean.
 -/
 
 open MeasureTheory Filter

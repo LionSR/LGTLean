@@ -10,8 +10,6 @@ import LGTLean.Net.SpectralFlow.Adaptive
 
 A buffer of order `log X log log X` suffices to make an almost exponential smaller than
 `1/X`. We avoid the Lambert W function and cover small volumes as well.
-
-This belongs with the spectral filters in QICLean once their interface settles.
 -/
 
 noncomputable section

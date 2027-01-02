@@ -30,8 +30,6 @@ need not converge. With `n` a multiple of `log (λ / λ₁)` the first term is o
 The identity for `K₂` is algebraic. It holds for every solution of `[𝒮(X), N] = 𝒟(X) - X` with
 `𝒟 𝒮 = 0`, in every finite region of a finite or infinite system.
 
-This file mentions no gauge theory and belongs in QICLean.
-
 Source of the transformation: arXiv:1509.05386, `thm: mainstatic`, lines 785–811. The statement on
 the terms of second order is ours.
 

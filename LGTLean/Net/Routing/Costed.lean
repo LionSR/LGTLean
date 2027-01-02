@@ -10,8 +10,6 @@ import LGTLean.Net.ReversibleUpdate
 
 A cost estimate retains both bounds on one implementation, including
 its phase on superpositions.
-
-This belongs with the unitary circuit model and supported gates in QICLean.
 -/
 
 open Finset Matrix QuantumCircuit QuantumCircuit.UnitaryCircuit

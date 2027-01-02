@@ -11,8 +11,6 @@ import LGTLean.Net.Crossing.LayerCut
 Count the cuts crossed on the actual path of outcomes. Every other
 factorization is preserved. Both the additive cell work on that path
 and the circuit's worst-case cost give upper bounds.
-
-This belongs with the circuit model in QICLean.
 -/
 
 open Matrix Finset ManyBody

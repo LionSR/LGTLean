@@ -17,8 +17,6 @@ the generators of unitary groups, and `ManyBody.exists_mem_spectrumSet_abs_le` f
 
 *Proof.* The resolvent `R = (A + i)⁻¹` is bounded and normal, so its norm is the absolute value of a
 point `z` of its spectrum, and `z⁻¹ - i` is in the spectrum of `A`.
-
-This file mentions no gauge theory and belongs in QICLean, with `ManyBody.spectrumSet`.
 -/
 
 open scoped InnerProductSpace

@@ -26,8 +26,7 @@ The vector `w = R V x` occurs in the statements through its properties, `p₀ w 
 
 The formula for the second order is that of S. Bravyi, D. P. DiVincenzo and D. Loss,
 arXiv:1105.0675, `Heff` and `H1`, lines 981 and 1003 of `longSWpaper_v5.tex`, for matrices.
-Unbounded operators and the error bounds are not in this source. The file states no gauge theory
-and belongs in QICLean.
+Unbounded operators and the error bounds are not in this source.
 
 ## Main results
 
