@@ -220,6 +220,17 @@ theorem card_levels_le_of_twoTime (hM : M.IsHermitian) {Ω : X → ℝ} (hΩ : �
   rw [h2]
   linarith
 
+/-- The eigenvalue of a positive eigenvector is in the list of the eigenvalues. -/
+theorem exists_eigenvalue_eq [Nonempty X] (hM : M.IsHermitian) {Ω : X → ℝ} (hΩ : ∀ x, 0 < Ω x)
+    {l : ℝ} (hl : M *ᵥ Ω = l • Ω) : ∃ i, hM.eigenvalues i = l := by
+  by_contra! h0
+  have h2 : (hM.eigenvectorUnitary : Matrix X X ℝ)ᵀ *ᵥ Ω = 0 := funext fun i ↦ by
+    by_contra h3
+    exact h0 i (mul_right_cancel₀ h3 (eigenvalues_mul_coefficient hM hl i))
+  have h3 := congrArg (fun v ↦ (hM.eigenvectorUnitary : Matrix X X ℝ) *ᵥ v) h2
+  simp only [mulVec_mulVec, eigenvectorUnitary_mul_transpose hM, one_mulVec, mulVec_zero] at h3
+  exact (hΩ (Classical.arbitrary X)).ne' (congrFun h3 _)
+
 /-- **A gap from the decay of covariances at two times in the ground state.** If for every function
 `f` the covariance of `f` at the times `0` and `t` is at most `C_f e^{-gt}` at arbitrarily large
 `t`, then at most one eigenvalue of `M` is larger than `l - g`; and `l` is one, if `g > 0`. -/
@@ -236,15 +247,7 @@ theorem eigenvalue_le_of_covariance (hM : M.IsHermitian) {Ω : X → ℝ} (hΩ :
     simp only [one_mul] at h2
     rwa [h2, zero_pow two_ne_zero, sub_zero] at ht
   rw [Fintype.card_unit, card_le_one] at h1
-  have hΩ0 : Ω ≠ 0 := fun h0 ↦ (hΩ (Classical.arbitrary X)).ne' (congrFun h0 _)
-  obtain ⟨i₀, hi₀⟩ : ∃ i, hM.eigenvalues i = l := by
-    by_contra! h0
-    have h2 : (hM.eigenvectorUnitary : Matrix X X ℝ)ᵀ *ᵥ Ω = 0 := funext fun i ↦ by
-      by_contra h3
-      exact h0 i (mul_right_cancel₀ h3 (eigenvalues_mul_coefficient hM hl i))
-    have h3 := congrArg (fun v ↦ (hM.eigenvectorUnitary : Matrix X X ℝ) *ᵥ v) h2
-    simp only [mulVec_mulVec, eigenvectorUnitary_mul_transpose hM, one_mulVec, mulVec_zero] at h3
-    exact hΩ0 h3
+  obtain ⟨i₀, hi₀⟩ := exists_eigenvalue_eq hM hΩ hl
   refine ⟨i₀, hi₀, fun i hi ↦ ?_⟩
   by_contra! h3
   exact hi (h1 i (mem_filter.2 ⟨mem_univ _, h3⟩) i₀ (mem_filter.2 ⟨mem_univ _, by linarith⟩))
