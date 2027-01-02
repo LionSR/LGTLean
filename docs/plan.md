@@ -4410,7 +4410,8 @@ volume (the library's own statements; the question is in the outlook of 2110.069
   holds for every even number of sites and every mass (with `HeightExchange`, `WalkEnergy`, `HeightSystem`,
   `HeightOrdering`); the half `q ≤ 0` is equivalent to one inequality, which fails for some negative masses, also on the
   lattice of the source. It is proved for `3 m g² a³ > 1` (`HeightWindows`, `HeightGap`, `ChargeSectorsPositiveMass`), which
-  includes the parameters of the source, and is open for small `m > 0`; record in
+  includes the parameters of the source, and for `a = 1/g` and every `m ≥ 0` (`LocalMap`, `HeightCut`,
+  `ChargeSectorsUnitSpacing`); it is open for small `m > 0` at other spacings; record in
   `docs/conjectures/one_dimensional_hamiltonian.md` and `docs/conjectures/charge_sector_ordering.md`
 - [x] the classical Gauss's law code of arXiv:2608.00165 in `D ≥ 2` dimensions: from distance
   `≥ d`, `8 n_out ≥ ((2D+3)d + d mod 2) N`; for `d = 3` the minimal length is `(D+1)N`

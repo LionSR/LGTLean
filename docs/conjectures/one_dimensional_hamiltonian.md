@@ -52,9 +52,9 @@ Mass `m ≥ 0` is probably the case that the authors had in mind. The proofs are
 * Proved in Lean (`ChargeSectorsPositiveMass.lean`): `E^{(0)} < E^{(-1)}` for every even `N` if `m > 0` and `3 m J > 2 w²`, that is
   `3 m g² a³ > 1`, and under a sharper condition that at `a = 1/g` allows `m ≥ 0.18 g`. So both halves of the conjecture hold at the
   parameters `m = g`, `a = 1/g` of the source, for every even `N` (`chargeEnergy_ordering_source`).
-* Paper proof, not formalized: `E^{(0)} < E^{(-1)}` for every even `N` at `m = 0`.
-* Paper proof with a certificate in rational arithmetic, not formalized: at `a = 1/g`, `E^{(0)} < E^{(-1)}` for every even `N`
-  and every `m ≥ 0` (section 7 of the note).
+* Paper proof, not formalized: `E^{(0)} < E^{(-1)}` for every even `N` at `m = 0` and every `J/w`.
+* Proved in Lean (`ChargeSectorsUnitSpacing.lean`): at `a = 1/g` both halves hold for every even `N` and every `m ≥ 0`
+  (`chargeEnergy_ordering_unit_spacing`; section 7 of the note).
 * Open: `E^{(-1)} > E^{(0)}` for other `J/w` and small `m > 0`. No violation was found for even `N ≤ 10`.
 
 **The source's figure.** The numbers in the source's figure of the energies are reproduced by the Hamiltonian without the

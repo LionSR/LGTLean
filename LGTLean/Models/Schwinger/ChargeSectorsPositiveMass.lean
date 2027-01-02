@@ -20,7 +20,8 @@ This includes `m = g`, `a = 1 / g`.
 
 **Scope restriction (the mass):** the source states the conjecture for every mass. For some
 negative masses it is false (`LGT.Schwinger.chargeEnergy_neg_one_lt_zero_ten_sites`). For
-`m ≥ 0` outside the range above the inequality `E^{(0)} < E^{(-1)}` is not proved here. See
+`m ≥ 0` outside the range above the inequality `E^{(0)} < E^{(-1)}` is not proved here; for
+`a = 1 / g` see `LGT.Schwinger.chargeEnergy_ordering_unit_spacing`. See
 `docs/paper-gaps/schwinger_charge_sectors.tex` and `docs/conjectures/charge_sector_ordering.md`.
 
 ## Main results
