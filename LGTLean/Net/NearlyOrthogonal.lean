@@ -20,6 +20,11 @@ commute with each other. For two positive operators this is a case of the inequa
 `LGT.exists_lowest`: a symmetric operator on an invariant subspace of finite dimension has a lowest
 energy, and it is the minimum of the quadratic form.
 
+For the mean densities of the excitations of such projections: `LGT.norm_sq_add_norm_sq_le` for a
+pair, `LGT.le_chain` for the least energy of a chain of four kinds of projections where neighbours
+are nearly orthogonal, and `LGT.chain_regimes`, `LGT.pair_regimes` for the densities in a state of
+low energy.
+
 The file mentions no gauge theory; it belongs in QICLean.
 -/
 
@@ -167,5 +172,111 @@ theorem exists_lowest [FiniteDimensional ℂ H] {T : H →ₗ[ℂ] H} (hT : T.Is
       refine le_of_eq (h2.trans ?_)
       field_simp
   exact (le_div_iff₀ hn).1 h1
+
+/-! ### Densities -/
+
+/-- **Two nearly orthogonal projections**: `‖Q x‖² + ‖P x‖² ≤ (1 + 1/√q) ‖x‖²`. -/
+theorem norm_sq_add_norm_sq_le {Q P : H →ₗ[ℂ] H} (hQ : Q.IsSymmetric) (hQ2 : ∀ x, Q (Q x) = Q x) (hP : P.IsSymmetric)
+    (hP2 : ∀ x, P (P x) = P x) {q : ℝ} (hq : 0 < q) (hPQ : ∀ x, ‖P (Q x)‖ ^ 2 ≤ ‖x‖ ^ 2 / q)
+    (x : H) : ‖Q x‖ ^ 2 + ‖P x‖ ^ 2 ≤ (1 + 1 / √q) * ‖x‖ ^ 2 := by
+  have h1 := sum_projection_le (P := fun _ : Unit ↦ P) (s := univ) hQ hQ2 (fun _ _ ↦ hP)
+    (fun _ _ ↦ hP2) zero_le_one zero_le_one hq (fun _ _ ↦ hPQ) x
+  simpa using h1
+
+/-- The least value of the energy of a chain: `x + y ≥ t`, `x + w ≥ t`, `z + w ≥ t` imply
+`A x + B y + C z + D w ≥ t min (A + D) (min (B + D) (A + C))`. -/
+theorem le_chain {A B C D x y z w t : ℝ} (hA : 0 ≤ A) (hB : 0 ≤ B) (hC : 0 ≤ C) (hD : 0 ≤ D)
+    (hx : 0 ≤ x) (hy : 0 ≤ y) (hz : 0 ≤ z) (hw : 0 ≤ w) (h1 : t ≤ x + y) (h2 : t ≤ x + w)
+    (h3 : t ≤ z + w) :
+    t * min (A + D) (min (B + D) (A + C)) ≤ A * x + B * y + (C * z + D * w) := by
+  -- the weights of the three conditions
+  have h4 : min (A + D) (min (B + D) (A + C)) =
+      min A B + min C D + min (A - min A B) (D - min C D) := by
+    simp only [min_def]
+    split_ifs <;> linarith
+  set l := min A B with hl
+  set r := min C D with hr
+  set c := min (A - l) (D - r) with hc
+  have l1 : l ≤ A := min_le_left _ _
+  have l2 : l ≤ B := min_le_right _ _
+  have r1 : r ≤ C := min_le_left _ _
+  have r2 : r ≤ D := min_le_right _ _
+  have c1 : c ≤ A - l := min_le_left _ _
+  have c2 : c ≤ D - r := min_le_right _ _
+  have l0 : 0 ≤ l := le_min hA hB
+  have r0 : 0 ≤ r := le_min hC hD
+  have c0 : 0 ≤ c := le_min (sub_nonneg.2 l1) (sub_nonneg.2 r2)
+  rw [h4]
+  nlinarith [mul_le_mul_of_nonneg_left h1 l0, mul_le_mul_of_nonneg_left h2 c0,
+    mul_le_mul_of_nonneg_left h3 r0, mul_nonneg hx (by linarith : 0 ≤ A - l - c),
+    mul_nonneg hy (by linarith : 0 ≤ B - l), mul_nonneg hz (by linarith : 0 ≤ C - r),
+    mul_nonneg hw (by linarith : 0 ≤ D - r - c)]
+
+/-- **Three regimes of a chain**: if the energy is at most the least value `m` for `t = 1`, then away
+from the boundaries of the regimes two of the four densities are at most `ε = c m / s`, and the two
+others at least `1 - c - ε`. -/
+theorem chain_regimes {A B C D x y z w c s : ℝ} (hA : 0 ≤ A) (hB : 0 ≤ B) (hC : 0 ≤ C) (hD : 0 ≤ D)
+    (x0 : 0 ≤ x) (y0 : 0 ≤ y) (z0 : 0 ≤ z) (w0 : 0 ≤ w) (h1 : 1 - c ≤ x + y) (h2 : 1 - c ≤ x + w)
+    (h3 : 1 - c ≤ z + w) (hs : 0 < s)
+    (h4 : A * x + B * y + (C * z + D * w) ≤ min (A + D) (min (B + D) (A + C))) :
+    let ε := c * min (A + D) (min (B + D) (A + C)) / s
+    (A + s ≤ B → D + s ≤ C → y + z ≤ ε ∧ 1 - c - ε ≤ x ∧ 1 - c - ε ≤ w) ∧
+    (B + s ≤ A → B + D + 2 * s ≤ A + C → s ≤ C →
+      x + z ≤ ε ∧ 1 - c - ε ≤ y ∧ 1 - c - ε ≤ w) ∧
+    (C + s ≤ D → C + A + 2 * s ≤ D + B → s ≤ B →
+      y + w ≤ ε ∧ 1 - c - ε ≤ x ∧ 1 - c - ε ≤ z) := by
+  intro ε
+  set m := min (A + D) (min (B + D) (A + C)) with hm
+  have hε : ∀ u, u * s ≤ c * m → u ≤ ε := fun u hu ↦ (le_div_iff₀ hs).2 hu
+  refine ⟨fun r1 r2 ↦ ?_, fun r1 r2 r3 ↦ ?_, fun r1 r2 r3 ↦ ?_⟩
+  · have hm1 : m = A + D := by
+      rw [hm, min_eq_left (le_min (by linarith) (by linarith))]
+    have h5 : y + z ≤ ε := hε _ (by
+      nlinarith [mul_le_mul_of_nonneg_left h1 (by linarith : 0 ≤ A),
+        mul_le_mul_of_nonneg_left h3 (by linarith : 0 ≤ D),
+        mul_le_mul_of_nonneg_right r1 y0, mul_le_mul_of_nonneg_right r2 z0])
+    exact ⟨h5, by linarith, by linarith⟩
+  · have hm1 : m = B + D := by
+      rw [hm, min_eq_left (by linarith : B + D ≤ A + C),
+        min_eq_right (by linarith)]
+    have h5 : x + z ≤ ε := hε _ (by
+      -- the weight of the condition on `x + w`
+      obtain ⟨l, l0, l1, l2, l3⟩ : ∃ l, 0 ≤ l ∧ l ≤ D ∧ B + l + s ≤ A ∧
+          D - l + s ≤ C := by
+        rcases le_total (D + s) C with h6 | h6
+        · exact ⟨0, le_rfl, by linarith, by linarith, by linarith⟩
+        · exact ⟨D + s - C, by linarith, by linarith, by linarith, by linarith⟩
+      nlinarith [mul_le_mul_of_nonneg_left h1 hB, mul_le_mul_of_nonneg_left h2 l0,
+        mul_le_mul_of_nonneg_left h3 (by linarith : 0 ≤ D - l),
+        mul_le_mul_of_nonneg_right l2 x0, mul_le_mul_of_nonneg_right l3 z0])
+    exact ⟨h5, by linarith, by linarith⟩
+  · have hm1 : m = A + C := by
+      rw [hm, min_eq_right (by linarith : A + C ≤ B + D),
+        min_eq_right (by linarith)]
+    have h5 : y + w ≤ ε := hε _ (by
+      obtain ⟨l, l0, l1, l2, l3⟩ : ∃ l, 0 ≤ l ∧ l ≤ A ∧ C + l + s ≤ D ∧
+          A - l + s ≤ B := by
+        rcases le_total (A + s) B with h6 | h6
+        · exact ⟨0, le_rfl, by linarith, by linarith, by linarith⟩
+        · exact ⟨A + s - B, by linarith, by linarith, by linarith, by linarith⟩
+      nlinarith [mul_le_mul_of_nonneg_left h3 hC, mul_le_mul_of_nonneg_left h2 l0,
+        mul_le_mul_of_nonneg_left h1 (by linarith : 0 ≤ A - l),
+        mul_le_mul_of_nonneg_right l2 w0, mul_le_mul_of_nonneg_right l3 y0])
+    exact ⟨h5, by linarith, by linarith⟩
+
+/-- **Two regimes**: `x + y ≥ 1 - c` and an energy `A x + B y ≤ min A B`. -/
+theorem pair_regimes {A B x y c s : ℝ} (hA : 0 ≤ A) (hB : 0 ≤ B) (x0 : 0 ≤ x) (y0 : 0 ≤ y)
+    (h1 : 1 - c ≤ x + y) (hs : 0 < s) (h4 : A * x + B * y ≤ min A B) :
+    (A + s ≤ B → y ≤ c * A / s ∧ 1 - c - c * A / s ≤ x) ∧
+      (B + s ≤ A → x ≤ c * B / s ∧ 1 - c - c * B / s ≤ y) := by
+  refine ⟨fun r ↦ ?_, fun r ↦ ?_⟩
+  · rw [min_eq_left (by linarith)] at h4
+    have h5 : y ≤ c * A / s := (le_div_iff₀ hs).2 (by
+      nlinarith [mul_le_mul_of_nonneg_left h1 hA, mul_le_mul_of_nonneg_right r y0])
+    exact ⟨h5, by linarith⟩
+  · rw [min_eq_right (by linarith)] at h4
+    have h5 : x ≤ c * B / s := (le_div_iff₀ hs).2 (by
+      nlinarith [mul_le_mul_of_nonneg_left h1 hB, mul_le_mul_of_nonneg_right r x0])
+    exact ⟨h5, by linarith⟩
 
 end LGT
