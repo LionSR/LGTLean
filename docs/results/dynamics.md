@@ -459,11 +459,12 @@ bounds there).
 
 Let the commuting Gauss generators `G_v` have integer eigenvalues. Let `W = Σ_k W_k` be a finite sum
 of hops with `‖W_k‖ ≤ J` on a finite-dimensional space, each of which violates the Gauss laws by a
-fixed amount, `Σ_v δ_{k,v}² = c ≠ 0`, and meets at most `z` hops, itself included. If `zJ ≤ λ`, then
-`λ Σ_v G_v² + W` is unitarily equivalent, up to `300 |κ| z² J³/λ²` with `|κ|` the number of hops, to
-`λ Σ_v G_v² + T`, where `T` commutes with the penalty and is `-(λc)⁻¹ P W² P` on the gauge-invariant
-subspace. The `j`-th lowest eigenvalue is at most that of `-(λc)⁻¹ P W² P` plus this error. The
-reverse inequality is not proved in general.
+fixed amount, `Σ_v δ_{k,v}² = c ≠ 0`, and meets at most `z` hops, itself included; hops that do not
+meet commute and change different Gauss generators. If `zJ ≤ λ`, then `λ Σ_v G_v² + W` is unitarily
+equivalent, up to `300 |κ| z² J³/λ²` with `|κ|` the number of hops, to `λ Σ_v G_v² + T`, where `T`
+commutes with the penalty and is `-(λc)⁻¹ P W² P` on the gauge-invariant subspace. The `j`-th lowest
+eigenvalue is at most that of `-(λc)⁻¹ P W² P` plus this error. The reverse inequality is not proved
+in general.
 
 - For bosons with at most `M` atoms on every link, `M + 1 ≤ C N₀`, amplitudes `t_k/N₀` and a bounded
   number of hops ending at a vertex the error per hop depends neither on the lattice nor on `N₀`.
@@ -747,10 +748,17 @@ Source: not in the sources.
 
 Let `H(s) = Σ_i f_i(s) E_i + Σ_a β_a(s) T_a`, with real functions `E_i` of the configurations,
 bounded or not, bounded symmetric `T_a`, and coefficients in `[-1, 1]`. In each step a formula of
-order `p` is applied with the means of the coefficients. On a state with bounds on the moments of
-the changes of the `E_i`, the error is that of the time-independent formula plus a term of order
-`1/N²` for Lipschitz coefficients. For a local observable the bound involves the terms near the
-observable and an exponentially small remainder, and does not depend on the volume.
+order `p` is applied with the means of the coefficients. The hypotheses are:
+
+- a `T_a` changes `E_i` by at most a weight `w_i > 0`, a function of the initial configuration, and
+  `w_i` by at most `ε w_i`, `(1 + ε)^p ≤ 2`;
+- the norms of the `T_a` that change one `E_i` add up to at most `χ`, and
+  `γ |t| ((1 + ε)^p − 1) χ ≤ 1`, with `γ ≥ 1` the total length of the exponentials of a part;
+- the moments of order `p` of the `w_i` are finite in the initial state.
+
+The error is that of the time-independent formula plus a term of order `1/N²` for Lipschitz
+coefficients. For a local observable the bound involves the terms near the observable and an
+exponentially small remainder, and does not depend on the volume.
 
 Lean: `ManyBody.WeightedSteps.norm_sub_drivenFormula_le`
 (`Net/ProductFormula/DrivenUnbounded.lean`),

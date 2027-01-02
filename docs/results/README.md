@@ -18,6 +18,6 @@ written by AI agents working for the owner of the repository. Results marked as 
 have not been refereed.
 
 **Adding a result.** Put it into the section of its subject, not at the end: a short title, the theorem
-with its hypotheses in at most five sentences, a line `Lean:` with full names, a line `Source:`, and a
+with all its hypotheses, those hidden in a structure included, as briefly as possible, a line `Lean:` with full names, a line `Source:`, and a
 line `Not proved:` if a reader could expect more. A theorem that generalizes an entry replaces it. CI
 checks that the quoted names and files exist.

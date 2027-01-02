@@ -39,8 +39,9 @@ open are in the register [`docs/conjectures/README.md`](../conjectures/README.md
   `SU(2)` a single term is negative from `d = 3` on,
   `LGT.DualWeights.exists_resolvedWeight_neg_three`.
 * `SU(2)` quantum link models recover the Kogut–Susskind theory for large representations
-  (arXiv:2602.23213). **Depends on the family**: proved for the symmetric family with an error
-  `O(1/n²)`, `LGT.QuantumLinkSU2.abs_symmetricLevel_sub_le`; false for every family of irreducible
+  (arXiv:2602.23213). **Depends on the family**: proved for the symmetric family, for every level on
+  a fixed finite lattice, with an error `O(1/n²)` whose constant grows with the lattice,
+  `LGT.QuantumLinkSU2.abs_symmetricLevel_sub_le`; false for every family of irreducible
   representations with `L² ≠ R²`,
   `LGT.QuantumLinkSU2.not_forall_tendsto_groundEnergy_of_isAsymmetric`.
 * Stark gauge protection stabilizes the local symmetry for all accessible times (arXiv:2203.01338).

@@ -431,7 +431,9 @@ Take staggered fermions with masses `|m_x| ≥ m₀ > 0` of either sign and hopp
 `N`-dimensional unitary representation. Put `Δ = min((g²/2) c, m₀)` and `w = max(1/(2g²), t)`. If
 `160 e N d w ≤ Δ`, the self-adjoint Hamiltonian has one ground state, which is gauge invariant, and
 the gap is at least `Δ − 32 e N d w ≥ (4/5)Δ`, uniformly in the volume. For `SU(N)`, `N ≥ 2`, one
-has `c = C_F`. A general theorem holds on every finite lattice of bounded degree.
+has `c = C_F`. A general theorem holds on every finite lattice of bounded degree for matter with a
+gauge-invariant state at every vertex, a gap `Δ` above it, and loops and hopping terms that are
+small against `Δ` in the same sense.
 
 Lean: `LGT.YangMills.massGap_staggered_specialUnitary`,
 `LGT.YangMills.massGap_staggered_hypercubicTorus`, `LGT.YangMills.massGap_massiveFermions`
@@ -602,7 +604,7 @@ a link. For `|β_p| ≤ θ ≤ x₀ a` the eigenvalues on the gauge-invariant st
 `|E_k − E₀ − e_k| ≤ K (θ/a) e_k` for all `k`, where `e_k` are the eigenvalues of `a Σ_e E_e²`. The
 constants `x₀`, `K` depend on `N` and `q` only and are not computed. The error is relative, so
 single levels are resolved only at the bottom of the spectrum. The `e_k` are not computed. A version
-holds for compact groups.
+holds for compact groups with `c > 0`.
 
 Lean: `LGT.YangMills.exists_spectrum_specialUnitary` (`Examples/PureGaugeSpectrum.lean`),
 `LGT.YangMills.exists_levels_pureGauge` (`Models/YangMills/PureGaugeLevels.lean`).
@@ -1091,9 +1093,9 @@ Let `β ≠ 0` be real and uniform. The energy law of every packet is absolutely
 is no eigenvalue in the energy window of the band. The position divided by the time converges in law
 to the group velocity, and every strip of sublinear width, moving or not, loses all probability. For
 a Wannier state the root mean square speed along an axis is `4√2 β²/(21a) + O(|β|³/a²)`. The speed
-of its front is `8β²/(21a) + O(|β|³/a²)`, and beyond the front the probability decays exponentially,
-with upper and lower bounds of the same order `3/2` in the excess speed. Positions refer to a
-covariant orthonormal basis of the band.
+of its front is `8β²/(21a) + O(|β|³/a²)`, and beyond the front the probability decays exponentially
+in time, for small excess speeds with upper and lower bounds on the rate of the same order `3/2` in
+the excess speed. Positions refer to a covariant orthonormal basis of the band.
 
 Lean: `LGT.YangMills.exists_propagating_glueball_band` (`Examples/GlueballPropagation.lean`).
 
@@ -1113,8 +1115,14 @@ bands.
 
 Above a simple ground state there are exactly `d L^d` eigenvalues with `|E − E₀ − η| ≤ K θ²/a`, and
 every other energy is at least `E₀ + η + κa`. The band has an orthonormal basis labelled by the
-links, in which the matrix of `H` decays exponentially off the diagonal. The general statement
-behind it concerns a band above one pattern in which the interaction has no first order.
+links, in which the matrix of `H` decays exponentially off the diagonal.
+
+The general statement behind it is for `H = Σ_b h_b + Σ_X V_X` as in "All levels above one pattern".
+Let `Σ_b h_b` have on a closed invariant subspace, above the pattern, a finite band of states of one
+energy `e`, no other energy below `e + gJ` and none of its values near `e`, `J` the common gap of
+the `h_b`. Let the `V_X` have no mean in the pattern and no matrix elements between the states of
+the band, which are attached to sets of sites whose decay factors are summable. Then the band stays
+isolated and moves by `O(s²)`, `s` the relative size of the `V_X`.
 
 Lean: `LGT.YangMills.exists_meson_band` (`Examples/MesonBand.lean`),
 `LGT.PatternGap.exists_band_of_first_order_eq_zero` (`Reduction/SilentBand.lean`, no gauge theory).

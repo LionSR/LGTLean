@@ -603,10 +603,10 @@ Let `q > 1`, and take as target any nonzero subspace of the double code.
   depth `d` of a nonadaptive channel from a separable input and the least depth `u` of a unitary
   circuit on the links satisfy `S ≤ 9d`, `d ≤ u ≤ 6S + 2` with `S = ⌊log₂ min(L, t)⌋ + ⌈L/t⌉`.
 * Number of gates. Let `L > 1`, pair gates of any range, at most `k ≥ 1` group symbols per wire
-  after each layer, and `1/q < F ≤ 1`. The least number `w` of operations, with adaptive choices and
-  also with postselection, satisfies `w ≥ 2L² - 1`, with equality for `k ≥ 2L`; in general the
-  excess over this minimum is of order `(L/min(k, 2L))²`, after rounding up to at least one
-  operation.
+  after each layer, a separable input, and `1/q < F ≤ 1`. The least number `w` of operations, with
+  adaptive choices and also with postselection, satisfies `w ≥ 2L² - 1`, with equality for `k ≥ 2L`;
+  in general the excess over this minimum is of order `(L/min(k, 2L))²`, after rounding up to at
+  least one operation.
 
 The bound on the depth concerns nonadaptive channels only.
 
@@ -643,8 +643,13 @@ summand of `G`. It is enough that for each elementary divisor of `H` a nonzero m
 tests; the matrices need not agree. `n` copies of `G` store `m` copies of `H` if and only if `m`
 times the multiplicity of each elementary divisor in `H` is at most `n` times that in `G`. Cyclic
 layers of order `p^k` store layers of order `p'^{k'}` only if the orders agree; for example, no
-number of layers of order `4` replaces one of order `2`, or conversely. A dual formula expresses the
-total shortfall as a maximum over admissible prices.
+number of layers of order `4` replaces one of order `2`, or conversely.
+
+At one prime `p` let `b_i`, `0 ≤ i < n`, be the multiplicity of `p^{i+1}` in `H` minus that in `G`.
+Count a positive `b_i` twice, add for each `m` the largest of `0` and the sums of the initial
+segments of `b_m, b_{m+1}, …`. This total shortfall is the maximum of `Σ_i x_i b_i` over the `x` for
+which there are `z_i ≥ 0` with `z_0 = 0`, `z_{i+1} ≤ z_i + 1` and `z_{i+1} ≤ x_i ≤ 2 z_{i+1}`. Only
+its vanishing is related to storage here; a positive value is an arithmetic quantity.
 
 Not proved: statements with extra memory or with a nonzero error. The realization by strips on a
 lattice requires a separate argument.
@@ -710,15 +715,18 @@ Lean: `LGT.Z2.hasSectorTower_of_products` (`Examples/IsingBoundary/PhysicalProdu
 
 ### Excitations at distinct momenta from a twist
 
-Let a finite spin system have a simple ground state and two commuting translations, of which the
-first equals the flip of all spins after one period, and let a family of local observables be odd
-under the flip. If each Fourier mode `p` of the family admits `K(p)` powers of its phase (short
-arcs, and bounds on the mean squared change under single flips), then there are at least `‖K‖₂/14`
-eigenstates, even under the flip, at distinct pairs of momenta, with energies strictly above the
-minimum and at most `u` above it. A single bound on the order in one window gives at least `M/14` of
-them. The combinatorial input is that the first `K(p)` multiples of distinct frequencies contain at
-least `‖K‖₂/14` distinct vectors. Without the resolution of both momenta there are counts of
-orthonormal even excitations, at least `M/4 - 1` or `M/28 - 1`.
+Let a finite spin system have a symmetric Hamiltonian that commutes with the flip of all spins, with
+a simple ground state `ψ`, invariant under the flip, such that for every function `f` of the spins
+the energy form of `fψ` above the minimum is at most `b Σ |ψ(x) ψ(x')| |f(x') − f(x)|²`, `b ≥ 0`,
+the sum over the configurations `x` and their single flips `x'`. Let `H` and `ψ` be invariant under
+two translations, of which the first equals the flip of all spins after one period, and let a family
+of local observables be odd under the flip. If each Fourier mode `p` of the family admits `K(p)`
+powers of its phase (short arcs, and bounds on the mean squared change under single flips), then
+there are at least `‖K‖₂/14` eigenstates, even under the flip, at distinct pairs of momenta, with
+energies strictly above the minimum and at most `u` above it. A single bound on the order in one
+window gives at least `M/14` of them. The combinatorial input is that the first `K(p)` multiples of
+distinct frequencies contain at least `‖K‖₂/14` distinct vectors. Without the resolution of both
+momenta there are counts of orthonormal even excitations, at least `M/4 - 1` or `M/28 - 1`.
 
 The theorems assume the indicated twist, symmetries, flip estimates and order. Energies at distinct
 momenta may coincide.
