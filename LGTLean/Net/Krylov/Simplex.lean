@@ -14,9 +14,6 @@ The number of lattice nodes of total weight at most `d` equals the dimension
 of the polynomials of total degree at most `d`. Add a slack coordinate to make
 the total weight exactly `d`. A product of falling factorials in the resulting
 affine coordinates separates one node from all the others.
-
-This general interpolation argument belongs in QICLean after the interface
-for recovering local matrix entries from small sectors has settled.
 -/
 
 open MvPolynomial Finset

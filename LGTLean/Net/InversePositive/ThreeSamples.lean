@@ -10,9 +10,6 @@ import LGTLean.Net.InversePositive.Deflation
 
 Strict increase of the slopes forces all ordered three-row minors to
 be positive. Site locations may be chosen independently of the modes.
-
-Move this matrix result to QICLean once the interface for products
-of nonsymmetric factors has settled.
 -/
 
 open Matrix Finset

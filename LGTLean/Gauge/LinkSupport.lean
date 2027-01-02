@@ -39,9 +39,6 @@ vacuum has no excited link, every excited link raises the energy by the Casimir,
 restricts the excited links to closed lines or lines between charges. The combinatorial statements
 are not spelled out there.
 
-This file mentions only graphs; it belongs in QICLean or Mathlib with `LGT.Lattice` once the
-interface of lattices is settled there.
-
 ## Main definitions
 
 * `LGT.Lattice.linkDegree` — the number of ends at a vertex of the links of a set. The set is

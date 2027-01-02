@@ -11,9 +11,6 @@ import LGTLean.Net.Krylov.PositiveContinuants
 
 The smallness test on the ratio equation is stronger than
 the local dominance needed for the exact continuants.
-
-Move this ratio calculation to QICLean once the interface for the
-four-term equations has settled.
 -/
 
 open Finset

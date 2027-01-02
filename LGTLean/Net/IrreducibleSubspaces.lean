@@ -21,8 +21,6 @@ under `𝒢` exactly if its projection commutes with `𝒢`.
 * **Schur's lemma**: if `P` is the projection onto an irreducible invariant subspace of finite
   dimension and `T` commutes with `𝒢`, then `P T P` is a multiple of `P`
   (`LGT.IsIrreducibleSubspace.exists_smul_eq`).
-
-The statements mention no gauge theory and belong in QICLean.
 -/
 
 open scoped InnerProductSpace

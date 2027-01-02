@@ -12,8 +12,6 @@ import LGTLean.Net.Visibility.Dilation.Protocol
 The exponent counts disjoint tests, with no cost for the rank of the
 physical subspace. Arbitrary finite local registers, arbitrary separable
 inputs and discarded outputs are allowed.
-
-These finite-register lemmas belong with site placement and channels in QICLean.
 -/
 
 open Finset Matrix QuantumCircuit ManyBody.Visibility ManyBody.Visibility.Dilation

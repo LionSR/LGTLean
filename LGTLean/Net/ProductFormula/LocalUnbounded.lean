@@ -41,8 +41,6 @@ with `S_a`. This vanishes if `O` is replaced by an element of the commutant, and
 `2 ‖p_a‖ ‖ψ‖ L_a(O)` (`ManyBody.norm_variation_le_of_commutant`): the norm of `p_a` contains the
 unbounded energies only through the state, and the locality enters through the observable.
 
-These statements mention no gauge theory and belong in QICLean.
-
 *Sources.* Childs, Su, Tran, Wiebe and Zhu, arXiv:1912.08854, `local-observable.tex`, for the
 errors of local observables of Hamiltonians with bounded terms. Tong, Albert, McClean, Preskill and
 Su, arXiv:2110.06942, `main_quantum.tex`, line 486, for the question of errors of local observables

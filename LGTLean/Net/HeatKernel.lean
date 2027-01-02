@@ -9,11 +9,9 @@ import LGTLean.Net.HeatComparison
 /-!
 # A quantitative Gaussian limit for a single band
 
-Subtract the exact rest energy. The heat multiplier of the lowest
-dispersion can be compared to a Gaussian at all positive times, with
-error uniform in the Fourier variable. This is the scalar propagation
-kernel of a band, without any matrix-valued form factor. The method
-and estimates belong in QICLean.
+Subtract the exact rest energy. The heat multiplier of the lowest dispersion can be compared to a
+Gaussian at all positive times, with error uniform in the Fourier variable. This is the scalar
+propagation kernel of a band, without any matrix-valued form factor.
 -/
 
 open Finset Real Filter MeasureTheory

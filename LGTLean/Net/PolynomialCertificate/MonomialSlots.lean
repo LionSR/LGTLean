@@ -13,9 +13,6 @@ import Mathlib.Algebra.MvPolynomial.Eval
 Every exponent is a base-`q` digit. Substituting powers of the
 coefficient radix evaluates the polynomial and concatenates its
 coefficients in one operation.
-
-Move the calculation to QICLean once the coefficient certificate
-interface has been tested on the vertex inequalities.
 -/
 
 open Finset MvPolynomial

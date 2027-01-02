@@ -13,8 +13,6 @@ A constant outer diagonal is preserved by changing the ring and
 multiplies under matrix multiplication. When that diagonal is one
 the entire shifted determinant calculation works in any commutative
 ring. This includes integer polynomials and scalar evaluation.
-
-This can move to QICLean with the band solver once its interface settles.
 -/
 
 open Matrix Finset

@@ -13,8 +13,6 @@ import LGTLean.Net.RegisterStates
 
 Realize the product by a layer of free single-site rotations.
 There is no normalization assumption on the individual factors.
-
-These finite-register lemmas belong with site placement and channels in QICLean.
 -/
 
 open Finset Matrix ManyBody.SpectralFlow

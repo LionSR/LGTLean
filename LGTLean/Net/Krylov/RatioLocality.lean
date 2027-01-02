@@ -11,9 +11,6 @@ import LGTLean.Net.Krylov.RatioError
 Two segments may have different lengths and origins. Matching
 coefficients on their common window give identical iterates there
 at the center, even if one segment reaches a free boundary first.
-
-Move this ratio calculation to QICLean once the interface for the
-four-term equations has settled.
 -/
 
 open Finset

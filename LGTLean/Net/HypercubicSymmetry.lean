@@ -8,10 +8,9 @@ import LGTLean.Net.QuadraticTaylor
 /-!
 # Isotropy of the quadratic term under discrete symmetries
 
-Invariance under individual sign changes eliminates all mixed terms.
-Permutations give one common value on coordinate vectors. The argument
-works in any finite dimension and uses no continuous rotation symmetry.
-This file belongs in QICLean.
+Invariance under individual sign changes eliminates all mixed terms. Permutations give one common
+value on coordinate vectors. The argument works in any finite dimension and uses no continuous
+rotation symmetry.
 -/
 
 open Finset Filter

@@ -8,9 +8,8 @@ import LGTLean.Net.HoppingBranch
 /-!
 # The low-degree alternative
 
-Order a longest simple path. No vertex can be left out, since the interior
-vertices have exhausted their degree and the ends cannot be extended.
-The only possible extra edge closes the cycle. Move to QICLean with HoppingGraph.
+Order a longest simple path. No vertex can be left out, since the interior vertices have exhausted
+their degree and the ends cannot be extended. The only possible extra edge closes the cycle.
 -/
 
 namespace ManyBody.Hopping

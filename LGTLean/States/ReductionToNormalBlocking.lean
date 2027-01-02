@@ -58,10 +58,6 @@ For `D₁ ≠ D₂` one of them can have the eigenvalue `0` where the other has 
 eigenvalues and the spectral radius agree (`LinearMap.hasEigenvalue_comp_comm`,
 `LinearMap.spectralRadius_comp_comm`). See `docs/paper-gaps/kmzc17_gauge_tensor_blocks.tex`.
 
-The sections on the spectra of `fg` and `gf`, on spectral aperiodicity and on the Kraus maps of
-compressions, and `LGT.MPS.isNormal_of_isSpectrallyAperiodic`, mention no gauge theory; they
-belong in QICLean and TNLean and move with the next pins.
-
 Source: Kull, Molnár, Zohar and Cirac, arXiv:1708.00362v2, Proposition `prop:RedToNormal`
 (line 1161, proof at lines 2229–2269); normality and primitivity, `def:NormalTensor` and
 `prop:NormalIFFPrimitive` (lines 377–393).

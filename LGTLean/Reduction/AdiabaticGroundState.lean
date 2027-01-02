@@ -36,9 +36,8 @@ If `ψ(0)` is the ground state of `d + T'` instead of `d + S(0)`, the first term
 The bound is one for the vector. For a lattice Hamiltonian `‖S'‖` is a sum over the terms, so the
 bound grows with the volume at a fixed rate of change.
 
-The statements mention no gauge theory; the file moves to QICLean with `LGT.FluxTail`. They are not
-taken from a source; see `LGTLean/Net/Adiabatic/Evolution.lean` for the literature on the theorem
-for bounded operators.
+They are not taken from a source; see `LGTLean/Net/Adiabatic/Evolution.lean` for the literature on
+the theorem for bounded operators.
 -/
 
 open ManyBody Filter Topology Set

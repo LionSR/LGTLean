@@ -45,9 +45,8 @@ supports, so `K` differs from the diagonal operator `E₀ + ε` by at most `η |
 configurations have at least `n` excited sites has no component outside the vacuum.
 
 The method is that of the theory of weak perturbations of product ground states, D. Yarotsky,
-arXiv:math-ph/0412040 and J. Stat. Phys. 118 (2005) 119; the argument here is a variant for a
-finite system with constants of its own, not a transcription. This file mentions no gauge theory;
-it belongs in QICLean.
+arXiv:math-ph/0412040 and J. Stat. Phys. 118 (2005) 119; the argument here is a variant for a finite
+system with constants of its own, not a transcription.
 
 ## Main definitions
 

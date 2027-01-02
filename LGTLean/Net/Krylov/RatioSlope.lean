@@ -11,9 +11,6 @@ import LGTLean.Net.Krylov.RatioCoefficients
 The numerator grows and the denominator decreases. Two local
 polynomial bounds control their combined effect. The weights
 three and five split a relative increment between the two.
-
-Move this ratio calculation to QICLean once the interface for the
-four-term equations has settled.
 -/
 
 open Finset

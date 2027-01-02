@@ -8,10 +8,8 @@ import LGTLean.Net.OrbitHermitian
 /-!
 # Read multiplicities from one Hermitian eigendecomposition
 
-The column weight of an eigenvector is the sum of its squared moduli
-against the orbit weights. Add all column weights in a repeated
-eigenspace before interpreting the result as a multiplicity.
-This file belongs in QICLean.
+The column weight of an eigenvector is the sum of its squared moduli against the orbit weights. Add
+all column weights in a repeated eigenspace before interpreting the result as a multiplicity.
 -/
 
 open Matrix Polynomial Finset

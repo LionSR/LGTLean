@@ -10,9 +10,6 @@ import LGTLean.Net.InversePositive.Difference
 
 Each entry is a sum over a half chain. Only the first site of that
 sum can require a comparison of two nonzero off-diagonal terms.
-
-Move this matrix result to QICLean once the interface for products
-of nonsymmetric factors has settled.
 -/
 
 open Matrix Finset

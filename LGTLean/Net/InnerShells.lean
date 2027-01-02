@@ -22,8 +22,6 @@ the box only in links of its surface.
   cells**, at most `2 B (N ∑_{i ∈ K_N} (P'(i open) - P(i open)) + ∏ ε_i)`, for a function of the
   cells in the sub-box `K_0` with conditional means of the absolute value of at most `B`, where `N`
   shells between `K_0` and `K_N` are not good with probabilities of at most `ε_i`.
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open Finset LGT.Ising LGT.SpinClusters LGT.Linking

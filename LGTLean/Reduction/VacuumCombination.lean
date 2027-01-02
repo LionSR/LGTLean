@@ -20,8 +20,6 @@ example the ground states of `H + h_j` for terms `h_j` that select one vacuum. T
   `∑_j z_j u_j` with `∑_j |z_j|² ≤ 4`.**
 * `LGT.BoxEntropy.configEntropy_sum_smul_le_of_norm_le`: the entropy of such a combination is at
   most a constant times the sum of the entropies of the `u_j`, plus a constant.
-
-The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open ManyBody SpectralFilter LGT.UniformTrotter

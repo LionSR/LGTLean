@@ -28,8 +28,6 @@ the product of `K_e = 1 + (K_e - 1)` over the links `B` that meet `R`. The term 
 `K_e - 1` vanishes by the symmetry, if `y ∉ S`. The other terms, with the factors of a set
 `∅ ≠ D ⊆ B`, are at most `δ^{|D|}` times an integral of the same kind, with the at most `|D|` new
 ends of the links of `D` for `R`. Removing the links `B` from the weight costs `(1 - δ)^{-|B|}`.
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open MeasureTheory Finset

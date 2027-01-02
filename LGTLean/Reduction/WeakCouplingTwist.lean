@@ -27,8 +27,6 @@ of the terms of `γ` (`LGT.ProductVacuum.norm_expectation_sub_le_of_change`).
 perturbation of the product vacuum, so the gap is at least `δ`, and every step is a small local
 change far from `A` (`ManyBody.norm_expectation_sub_le_of_chain`). At the end the expectation value
 of `A` is that of `W† A W`.
-
-The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open Matrix ManyBody

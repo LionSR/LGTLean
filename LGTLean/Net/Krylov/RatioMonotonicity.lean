@@ -12,9 +12,6 @@ After the rising and falling factors are removed, the ratios
 increase. They grow strictly more slowly than either of the two
 volume factors changes. The two tests are the same upon reversing
 the orientation.
-
-Move this ratio calculation to QICLean once the interface for the
-four-term equations has settled.
 -/
 
 open Finset

@@ -11,9 +11,6 @@ import LGTLean.Net.Krylov.RatioContinuants
 Discard all rows outside an interval. At each of the two
 new ends discard the outer term crossing the cut. The normalized
 weights are identical at all the remaining interior sites.
-
-Move this ratio calculation to QICLean once the interface for the
-four-term equations has settled.
 -/
 
 open Finset

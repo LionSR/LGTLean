@@ -29,8 +29,6 @@ of `Υ` stages, and the order is at most this number.
 `w_i = k`, and `A_k e_i = 0` otherwise, on the space with basis `e_0, …, e_p`. Then
 `A_k^2 = 0`, the component of `e^{t ∑ A_k} e_0` along `e_p` is `t^p / p!`, and the component of the
 formula along `e_i` vanishes unless the first `i` letters of `w` are a sublist of the formula.
-
-These statements mention no gauge theory and belong in QICLean.
 -/
 
 open NormedSpace Finset Filter Asymptotics

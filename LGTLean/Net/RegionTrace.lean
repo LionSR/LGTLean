@@ -22,8 +22,6 @@ reference state outside `A` (`ManyBody.regionTrace`).
 * `ManyBody.IsTraceNet.regionTrace_mul`: **`tr_{A ∪ B} (O O') = tr_A O · tr_B O'`** for disjoint
   regions.
 * `ManyBody.IsTraceNet.regionTrace_noncommProd`: the same for finitely many regions.
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open Finset Matrix

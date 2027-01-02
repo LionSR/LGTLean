@@ -30,8 +30,6 @@ there is no energy. With the values `v_X(0)`, `v_X(1)` of `T_X` on the two patte
 
 This is `LGT.PatternGap.IsLocallyBalanced.hasSplitting`. No configuration that is without energy
 everywhere is needed. The case of two global patterns is in `LGTLean/Reduction/PatternBalance.lean`.
-
-The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open ManyBody LGT.FluxTail LGT.ProductVacuum LGT.LocalCutoff LGT.UniformTrotter Filter

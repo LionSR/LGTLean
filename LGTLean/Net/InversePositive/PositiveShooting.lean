@@ -12,9 +12,6 @@ import LGTLean.Net.InversePositive.Shooting
 An initial inequality and a four-site exclusion must hold in each
 order of the factors. They can depend on the upper endpoint of
 the coupling interval.
-
-Move this matrix result to QICLean once the interface for products
-of nonsymmetric factors has settled.
 -/
 
 open Matrix Finset

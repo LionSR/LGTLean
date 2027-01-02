@@ -30,8 +30,6 @@ example a box around it.
   `f z = e^{-θ (R - d(x₀, z))}` this is an exponential bound for a chain of the length `R`.
   The clusters of the first kind that are connected with a set `r`, for example with a boundary, do
   not count in the chain, and the bounds `g₁` are needed only for the elements apart from `r`.
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open Finset

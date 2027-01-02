@@ -13,8 +13,6 @@ Suppose configurations carry a group-valued label. If the label tests and a full
 unitary label shifts commute with the Hamiltonian, every nonempty eigenspace contains an
 orthonormal orbit on which the common commutant has scalar compression. No formula for the
 eigenvectors, spectral gap, or count of all states in the eigenspace is needed.
-
-This belongs with correctability of matrix subspaces in QICLean once the interface settles.
 -/
 
 open Matrix LGT

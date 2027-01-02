@@ -10,8 +10,6 @@ import LGTLean.Net.SpectralFlow.LogScale
 
 A polynomial cost in the logarithm of the prefactor allows optimization with a single
 logarithmic index. Polynomial volume factors can then be absorbed at half the rate.
-
-This belongs with the spectral filters in QICLean once their interface settles.
 -/
 
 noncomputable section

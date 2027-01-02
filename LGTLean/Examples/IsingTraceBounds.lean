@@ -22,8 +22,6 @@ Always `tr e^{-T H_s} ≤ tr e^{-T H_1}` (`LGT.Ising.twistedTrace_le`).
 
 *Proof.* The limits of the bounds for the classical model (`LGT.Ising.circleSum_pow_le`,
 `LGT.Ising.exp_mul_le_torusSeam`) for infinitely many small time steps.
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open Finset Filter

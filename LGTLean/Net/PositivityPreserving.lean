@@ -29,8 +29,6 @@ everywhere. For a real eigenfunction `k` this holds for `|k| - k` and `|k| + k`,
 is nonnegative; if `k` is orthogonal to a strictly positive function, then `k = 0`.
 
 For matrices the corresponding statement is `LGT.FluxPotential.exists_isGapped_of_connected`.
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open MeasureTheory

@@ -28,8 +28,7 @@ and `(m + 1) η`. On the cell `m` the operator changes `E` by at most `(m + 1) �
 commutator is at most `(m + 1) η ‖T‖` there, by the bound for functions with bounded changes
 (`ManyBody.IsStep.isL2Bounded_lie`), and `T` connects only neighbouring cells.
 
-These statements mention no gauge theory and belong in QICLean. The bounds are not in the sources of
-this directory.
+The bounds are not in the sources of this directory.
 -/
 
 open LGT ProductFormula

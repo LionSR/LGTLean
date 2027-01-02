@@ -13,8 +13,6 @@ area law from a global spectral gap*, `03-quasilocal.tex`, lines 156–158 and 1
 That proof takes derivatives in blocks of `p`. Rounding only the auxiliary factorial index
 gives a rate bounded below by a constant times `1/p`. This matters when choosing the
 filter as a function of distance.
-
-This refinement belongs in QICLean with the spectral filter estimates.
 -/
 
 open Real

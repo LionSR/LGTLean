@@ -12,8 +12,6 @@ import LGTLean.Net.Crossing.PureBlock
 A pair of symmetries crossing inside each of several disjoint blocks
 makes the joint probability of pure local outcomes exponentially small.
 It suffices to find one well-separated block in each group of candidates.
-
-This belongs with the finite-dimensional subspace tools in QICLean.
 -/
 
 open Matrix Finset

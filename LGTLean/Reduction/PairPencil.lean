@@ -10,9 +10,8 @@ import LGTLean.Reduction.BlochMatrixLimit
 /-!
 # Comparison in each of the five pair sectors
 
-Apply the same characteristic polynomial to a pencil of invariant
-matrices. This proves the error estimate for each symmetry type
-without any separation hypothesis. This file belongs in QICLean.
+Apply the same characteristic polynomial to a pencil of invariant matrices. This proves the error
+estimate for each symmetry type without any separation hypothesis.
 -/
 
 open Matrix ManyBody ManyBody.PairMode

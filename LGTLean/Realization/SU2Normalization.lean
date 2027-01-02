@@ -34,9 +34,6 @@ coefficients times `√(dim J / dim K)`, the link variable of the source
 adjoint of the link variable for the inner product of the link space
 (`LGT.SU2Irreps.linkInnerHom_Urev`). See `docs/paper-gaps/su2_monomial_coupling.tex`.
 
-The lemmas on maps between spaces of homogeneous polynomials mention no gauge theory and belong
-in QICLean; they move there together with `LGT.SU2Irreps`.
-
 ## Main definitions
 
 * `LGT.SU2Irreps.weight` — the rescaling of the blocks.

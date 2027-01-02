@@ -29,8 +29,7 @@ So of the `q` largest eigenvalues, which lie within `e^{-c' M}` of each other
 share `1/q` of it (`LGT.SpaceTime.BadDecays.exists_trace_globalSum_le`). With two invariant levels
 near `E` they would have at least nearly `2/q`.
 
-**What is assumed.** Both `RejoinedAgree` and `BadDecays` are hypotheses here. This file mentions no
-gauge theory. It moves to QICLean together with `LGTLean/Net/RandomCluster.lean`.
+**What is assumed.** Both `RejoinedAgree` and `BadDecays` are hypotheses here.
 -/
 
 open Finset Filter Matrix LGT.PottsTrace

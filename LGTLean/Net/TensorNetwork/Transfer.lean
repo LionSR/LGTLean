@@ -36,8 +36,6 @@ Classical labels on the bonds, over which the contraction is summed, are sites o
 `ManyBody.SiteExpectations.withLabels`; matrix product operators inserted in the network are of
 this form.
 
-This file mentions no gauge theory; it belongs in QICLean.
-
 Source for the row-to-row case: Zohar, Wahl, Burrello and Cirac, arXiv:1607.08115, `SU2PEPS.tex`,
 `transfer`, `contract-transfer` and `corr` (lines 1227–1250).
 

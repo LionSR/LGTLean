@@ -29,8 +29,6 @@ pull-back `W f = f ∘ lift` intertwines `A` with `B ⊗ 1 + 1 ⊗ B̄ + Σ_j M_
 sum of matrices `P_k ⊗ P̄_k`. So
 `LGT.IsReflectionPositive.trace_exp_mul_nonneg` applies. There is no condition on the
 determinants or on the sign of `c`.
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open Matrix Finset Function ManyBody

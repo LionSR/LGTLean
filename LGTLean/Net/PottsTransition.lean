@@ -21,11 +21,11 @@ links.
   least `(1 - 4 ε) 𝒩`, and if `(b₀ / b)^𝒩 ≥ 16 / ε²`, it is at most `4 ε 𝒩`
   (`LGT.Potts.exists_jump`).
 
-So the mean of `k / 𝒩` jumps from nearly zero to nearly one if `log b` changes by a constant
-divided by the number of the links: the transition is of first order. The number `q₀` is not
-realistic, `b₀` may depend on `L`, and nothing is proved for a small number of colours. That the
-Potts model has a first-order transition for many colours is known, by the method of reflection
-positivity that is used here. This file mentions no gauge theory; it belongs in QICLean.
+So the mean of `k / 𝒩` jumps from nearly zero to nearly one if `log b` changes by a constant divided
+by the number of the links: the transition is of first order. The number `q₀` is not realistic, `b₀`
+may depend on `L`, and nothing is proved for a small number of colours. That the Potts model has a
+first-order transition for many colours is known, by the method of reflection positivity that is
+used here.
 -/
 
 open Finset Function MeasureTheory Filter

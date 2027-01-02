@@ -13,8 +13,6 @@ Let `H` act on a space with a basis as a real diagonal operator `ω` plus finite
 terms bounded in the `ℓ²` norm (`ManyBody.IsDiagonalAddTerms`), and let finitely many `ω k` lie
 below every level. Then the closure of `H` has a ground vector
 (`ManyBody.IsDiagonalAddTerms.exists_isGroundVector`), because its resolvent is compact.
-
-This file mentions no gauge theory and belongs in QICLean.
 -/
 
 open scoped InnerProductSpace lp

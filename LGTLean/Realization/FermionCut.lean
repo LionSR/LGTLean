@@ -30,8 +30,6 @@ An even operator of the modes `R` multiplying `Q` can be taken out of the transf
 operator of the other modes can be moved to the argument
 (`LGT.FermionFock.cutTransfer_mul_left`, `LGT.FermionFock.cutTransfer_mul_right`).
 
-This file mentions no gauge theory; it belongs in QICLean.
-
 Source for the use of the construction: Zohar, Wahl, Burrello and Cirac, arXiv:1607.08115,
 `SU2PEPS.tex`, `transfer`, lines 1229–1233.
 -/

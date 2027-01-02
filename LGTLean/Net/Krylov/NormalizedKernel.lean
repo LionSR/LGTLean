@@ -14,8 +14,6 @@ functional on the extended seeds. If that functional distinguishes
 kernel vectors, the normal matrix is invertible at *every* shift
 where the hypothesis holds, including eigenvalues. Only the
 `w × w` system is inverted.
-
-This can move to QICLean with the band solver once its interface settles.
 -/
 
 open Matrix Finset

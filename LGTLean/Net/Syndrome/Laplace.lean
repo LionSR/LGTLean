@@ -10,9 +10,6 @@ import LGTLean.Net.Syndrome.Moment
 
 An arbitrary nonnegative integer cost may be used, provided it
 counts at least the number of failed tests.
-
-These finite-system lemmas belong with measurement in QICLean once
-the subspace and weight interfaces settle.
 -/
 
 open Finset

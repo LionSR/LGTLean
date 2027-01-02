@@ -11,9 +11,6 @@ import LGTLean.Net.LogConcavity.Curvature
 Use two monotone ratios. The ordinary ratio gives a peak at
 the center. Dividing out the cubed binomial makes the ratio
 increasing and gives a converse bound on concentration.
-
-Move these finite-sequence estimates to QICLean once the
-application to vertex truncation has settled.
 -/
 
 open Finset

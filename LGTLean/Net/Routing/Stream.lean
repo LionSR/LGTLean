@@ -11,8 +11,6 @@ import LGTLean.Net.Routing.Near
 
 A stream of values passes from distinct sources to distinct targets.
 If a target is itself a source, it must be read before being replaced.
-
-This finite-register construction belongs with the unitary circuit model in QICLean.
 -/
 
 open Finset Matrix QuantumCircuit ManyBody.Reversible ManyBody.Routing

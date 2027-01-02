@@ -13,9 +13,6 @@ import Mathlib.Algebra.Polynomial.Roots
 The bound `d` may be strict, in which case the specified coefficient vanishes.
 For vector-valued curves test against all linear functionals. This lets the
 proof pass directly through differential operators without a choice of basis.
-
-This degree calculus can move to QICLean together with the parameter-dependent
-Krylov test once that interface has settled.
 -/
 
 open Polynomial Finset

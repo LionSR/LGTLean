@@ -29,8 +29,6 @@ of the *whole* system, and the total norm of the other terms does not enter. Wit
 label that `W` raises by at most one, `LGTLean/Net/HeightRecursion.lean` gives tails of the low
 eigenvectors in the label of the site whose constants depend only on `u`, `w` and the excitation
 energy (`ManyBody.IsSiteSplit.hasTailEnergy`).
-
-This file mentions no gauge theory and belongs in QICLean.
 -/
 
 open LGT

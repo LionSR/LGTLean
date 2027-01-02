@@ -15,8 +15,7 @@ the case of infinite index.
 
 See Regev and Stephens-Davidowitz, arXiv:1502.04796v3, lines 954–1002.
 
-This part of the constraint interface is unsettled. It moves to QICLean
-with `Parity` once the subgroup sums have a common interface.
+This part of the constraint interface is unsettled.
 -/
 
 open Matrix

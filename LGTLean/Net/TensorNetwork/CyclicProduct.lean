@@ -18,8 +18,6 @@ layer: the product over all pairs is the ordered product over `j = 0, …, N - 1
 `y` (`ManyBody.noncommProd_layers`). Every rearrangement of a product of pairwise commuting elements
 follows from the commutative case, since such a family is the image of a family in a commutative
 monoid (`ManyBody.exists_commMonoid_lift`).
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 namespace ManyBody

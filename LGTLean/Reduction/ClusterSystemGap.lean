@@ -21,8 +21,6 @@ configurations `l ≠ 0` in `Q`; in the form that is suitable for limits,
 
 (`LGT.ClusterAlgebra.IsClusterSystem.exists_gap`). The bound does not depend on the number of
 sites.
-
-The statement is the library's own and mentions no gauge theory; the file moves to QICLean.
 -/
 
 open scoped ComplexConjugate lp

@@ -20,9 +20,6 @@ others are (`LGT.SpaceTime.revealed`).
   increasing.
 * `LGT.SpaceTime.eq_on_columns`: **spins that fit the revealed open bonds are equal on the columns
   of the cells next to `S` that are joined to `x₀`**, if the box does not wrap around the torus.
-
-This file mentions no gauge theory. It moves to QICLean together with
-`LGTLean/Net/SpaceTimeTorus.lean`.
 -/
 
 open Finset LGT.BadChains Relation

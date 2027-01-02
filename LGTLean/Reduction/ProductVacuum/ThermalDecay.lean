@@ -24,9 +24,6 @@ where `ℓ` is the distance of the cells of the two regions and `C` depends on t
 `B` only.
 
 * `ManyBody.IsGaussSystem.norm_covariance_le`.
-
-The module contains no gauge theory and belongs in QICLean; it is stated here while its interface
-is unsettled.
 -/
 
 open Finset Matrix NormedSpace ClusterExpansion LGT.ProductVacuum

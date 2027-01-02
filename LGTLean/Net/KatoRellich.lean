@@ -18,8 +18,6 @@ the space, with `‖(T + i μ) x‖² = ‖T x‖² + μ² ‖x‖²` (`ManyBody
 `T + V + i μ = (1 + V (T + i μ)⁻¹) (T + i μ)` is onto. A symmetric operator with this property for
 `μ` and `-μ` is self-adjoint (`ManyBody.isSelfAdjoint_of_surjective`).
 
-The file states no gauge theory and belongs in QICLean.
-
 Source: T. Kato, *Perturbation Theory for Linear Operators*, Theorem V.4.3; M. Reed and B. Simon,
 *Methods of Modern Mathematical Physics II*, Theorem X.12.
 

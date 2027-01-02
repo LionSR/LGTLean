@@ -28,8 +28,6 @@ of open links of a box in three dimensions.
   **so the closed plaquettes have the law of the open bonds of the Potts model with `q` colours on
   the graph of the cubes and the exterior**, with the odds `q (1 - p) / p`. In the first form some
   plaquettes may be closed with certainty, for example all plaquettes outside of a sub-box.
-
-This file mentions no quantum model; it belongs in QICLean.
 -/
 
 open Finset

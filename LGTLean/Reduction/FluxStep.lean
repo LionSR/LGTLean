@@ -27,9 +27,8 @@ of the old ones by a factor of the order `a`, and the terms of second order are 
 A fixed number of such steps can be done. An infinite number is not possible in this form, since
 every step lowers the exponential weight and the gain is linear only.
 
-The file mentions no gauge theory and belongs in QICLean. The method is that of the local
-transformation of Bravyi, DiVincenzo and Loss, arXiv:1105.0675; the norms and the estimates of the
-series are those of `LGTLean/Reduction/EnergyFamily.lean`.
+The method is that of the local transformation of Bravyi, DiVincenzo and Loss, arXiv:1105.0675; the
+norms and the estimates of the series are those of `LGTLean/Reduction/EnergyFamily.lean`.
 -/
 
 open ManyBody LGT.FluxTail LGT.ProductVacuum Filter Topology NormedSpace

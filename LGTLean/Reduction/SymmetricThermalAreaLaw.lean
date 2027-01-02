@@ -29,8 +29,6 @@ through the links of `F`.
 
 It is assumed that every `U` conserves the energies `u_s` of the sites, and that a site has finitely
 many states below every energy.
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open ManyBody

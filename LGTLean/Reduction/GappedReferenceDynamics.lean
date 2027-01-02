@@ -17,8 +17,6 @@ Let `Ω` be a reference vector with a gap `g` for the changes on small sets
 unit vector `Φ`, close to `Ω` for local observables, in which the mean of a local observable changes
 in the time `s` by at most `J₁ s e^{-min(m, g / J₁) / 4800}`, up to a factor that is polynomial in
 `s`**. All sets with fewer than `m` sites are small. No constant depends on the number of the sites.
-
-The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open ManyBody ManyBody.Potential Finset LGT.FluxTail LGT.UniformTrotter LGT.PatternGap

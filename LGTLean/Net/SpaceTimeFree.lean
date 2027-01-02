@@ -27,9 +27,6 @@ difference is of this order as well. The number of the open bonds near a vertex 
 of a connection is an increasing function, so the difference of the probabilities, summed over the
 vertices in the shell, is bounded by the same number (`LGT.HomogeneousClusters.card_mul_le`), and
 there are more vertices by a factor `N`. No limit of the pressure is needed.
-
-This file mentions no gauge theory. It moves to QICLean together with
-`LGTLean/Net/RandomCluster.lean`.
 -/
 
 open Finset Filter LGT.HomogeneousClusters LGT.Clusters LGT.DecisionTree LGT.RandomCluster

@@ -25,8 +25,6 @@ otherwise; the terms need no bound.
 Source: arXiv:1509.05386, lines 1256–1284 (integer spectrum, `N` a sum of commuting terms on
 single sites of a spin system or of a system of fermions).
 
-This file mentions no gauge theory and belongs in QICLean.
-
 ## Main definitions
 
 * `ManyBody.IsLocallyGenerated` — the hypothesis on `N`.

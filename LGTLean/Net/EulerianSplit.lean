@@ -20,8 +20,6 @@ of the four edges to those of the two new ones, which commutes with rotations an
 the first two and in the last two spins. So it annihilates the states in which both singlets of a
 pair of joined edges meet at `v`, and it maps the other states to states of the split graph.
 
-The file mentions no gauge theory and is to be moved to QICLean.
-
 ## Main results
 
 * `ManyBody.EulerianState.exists_split_relation`.

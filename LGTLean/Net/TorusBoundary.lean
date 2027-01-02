@@ -25,8 +25,6 @@ links. If no line in one direction is of this kind, then `C` is invariant in thi
 there are `L` such lines in some other direction. Otherwise there is one in every direction; if
 there is exactly one line `ℓ_i` in the direction `i`, then outside of `ℓ_i` either all vertices
 belong to `C` or none.
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open Finset Function

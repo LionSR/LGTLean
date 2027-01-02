@@ -8,8 +8,6 @@ import LGTLean.Net.Wiring.Contraction
 
 /-!
 # Wire dimensions in the two-site model
-
-This finite-register construction belongs with the unitary circuit model in QICLean.
 -/
 
 open Finset Matrix QuantumCircuit ManyBody.Reversible QuantumCircuit.Wiring

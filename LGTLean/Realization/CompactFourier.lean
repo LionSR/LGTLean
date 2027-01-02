@@ -46,9 +46,6 @@ source's normalization `√(dim j / |G|)` refers to the counting measure; that c
 without measures in `LGTLean/Realization/FiniteFourier.lean`. For `SU(2)` with the Wigner matrices
 see `LGTLean/Realization/SU2RegularRep.lean`.
 
-Except for the statements about `LGT.RepBasis.Space` this file mentions no gauge theory; the
-Hilbert basis and the transform belong in QICLean and move there with the Peter–Weyl theorem.
-
 ## Main definitions
 
 * `LGT.CompactGroup.IrrepFamily.repState` — the function `√(dim j) D^j_{mn}` in `L²(G)`.

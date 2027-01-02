@@ -26,8 +26,7 @@ For prescribed symmetry sectors `sector_transfer` keeps the product of the
 signs. It gives a comparison of the cost of imposing a charge, even in a
 frustrated system.
 
-The comparison uses `LGT.FieldResponse.form` and `LGT.Ising.sgnR`. It belongs in
-QICLean when these finite spin interfaces move there.
+The comparison uses `LGT.FieldResponse.form` and `LGT.Ising.sgnR`.
 -/
 
 open Matrix Finset LGT.FieldResponse

@@ -12,8 +12,6 @@ import QICLean.Analysis.Projection.MatrixStarProjection
 Multiplication on the left is controlled by the operator norm even when
 the input is the matrix of a whole family of states. Projecting such a
 family splits its squared norm exactly.
-
-This belongs with the finite-dimensional subspace tools in QICLean.
 -/
 
 open Matrix Finset

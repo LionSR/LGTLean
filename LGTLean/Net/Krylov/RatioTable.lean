@@ -13,9 +13,6 @@ import LGTLean.Net.Krylov.BlockSize
 Allocate a compact interval of blocks around the center.
 Both passes read from these same arrays. The number of
 blocks and the individual table sizes are explicit.
-
-Move this ratio calculation to QICLean once the interface for the
-four-term equations has settled.
 -/
 
 open Finset

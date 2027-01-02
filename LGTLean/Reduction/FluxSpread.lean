@@ -28,8 +28,6 @@ dynamics `U(t) = e^{-i t H}` of `LGTLean/Reduction/Propagator.lean` this holds f
 state below the height `a`, whether or not it has a finite energy
 (`LGT.FluxTail.norm_cut_propagator_le`).
 
-The statements mention no gauge theory; the file moves to QICLean with `LGT.FluxTail`.
-
 ## Main definitions
 
 * `LGT.FluxTail.weight` — the multiplication by `e^f`.

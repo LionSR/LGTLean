@@ -24,9 +24,6 @@ If the terms `A_i` do not see the further label `y`, the least energy over all s
 states with a label `y₀` for which the energy `w(y₀)` of the label is least
 (`LGT.IsWeaklyCoupled.groundEnergyOn_fiber_eq`).
 
-The statements mention no gauge theory; the file moves to QICLean with
-`LGTLean/Reduction/ClusterEquation.lean`.
-
 ## Main definitions
 
 * `LGT.setLabel` — the operator that sets the further label to a given value.

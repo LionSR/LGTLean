@@ -17,10 +17,6 @@ same term QICLean and TNLean write inline. The irreducible representations `D_J`
 Fourier transform, of the representation basis of a link and of gauge-invariant matrix product
 states are all of this form.
 
-The statement mentions no gauge theory. It lives in this layer only until it moves to QICLean
-(`QICLean/Representation/`), together with the orthogonality and unitarization of the finite
-Fourier transform (`docs/plan.md`, section 5.3).
-
 ## Main definitions
 
 * `Matrix.mulVecRepresentation` — the representation `g ↦ (v ↦ D(g) v)` of `G` on `n → R`.

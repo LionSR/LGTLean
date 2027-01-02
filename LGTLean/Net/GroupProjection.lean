@@ -21,8 +21,6 @@ norm, so `Γ g P = P`. Every element of the hull is a limit of combinations `Σ 
 `Σ c_i = 1`, and is such a combination itself, since the dimension is finite. This is the argument
 of Alaoglu and Birkhoff. It takes the place of the average over the group, for which the matrix
 elements would have to be integrated.
-
-This file mentions no gauge theory and belongs in QICLean.
 -/
 
 open Matrix

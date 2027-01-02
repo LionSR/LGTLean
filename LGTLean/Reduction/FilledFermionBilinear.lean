@@ -41,9 +41,6 @@ The hypotheses (`LGT.FermionHopping.IsConfinedHopping`) are that the amplitudes 
 other, that no hop joins two preferred modes, and that no three hops lead from a preferred mode
 through two others back to a preferred one (as when the hops join two sublattices).
 
-The statements mention no gauge theory and belong in QICLean, with `LGT.EffectiveSeries`; they move
-there with it.
-
 ## Main definitions
 
 * `LGT.IsCAR` — the canonical anticommutation relations.

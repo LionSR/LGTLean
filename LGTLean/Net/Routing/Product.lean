@@ -12,8 +12,6 @@ import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 One designated site contains the logical control. All other
 factors are fixed indicators. Normalization can be absorbed at the
 designated site.
-
-This finite-register construction belongs with the unitary circuit model in QICLean.
 -/
 
 open Finset

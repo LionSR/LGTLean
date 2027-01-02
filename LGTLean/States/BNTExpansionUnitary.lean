@@ -49,9 +49,6 @@ form II, and its virtual action `V⁻¹ X_1 V` need not be unitary when `X_1` is
 `B = ½ (1, σˣ, σᶻ, σᶻσˣ)`, `V = diag(1, 2)` and `X_1 = σˣ`: no virtual action of the copy is
 unitary.
 
-`eq_smul_one_of_sum_conjTranspose_mul_mul_eq` mentions no gauge theory; it belongs in QICLean,
-next to `SchwarzMap.fixed_eq_scalar_of_irreducible_unital`.
-
 Source: Kull, Molnár, Zohar and Cirac, arXiv:1708.00362v2, `def:CF` (line 396), `def:CFII`
 (lines 404–406), `def:BNT` (line 424), `eq:BNTexpansion` (line 430), `eq:BsBlockStructure`
 (lines 840–845), Theorem `thm:OnlyFieldGaugeGroup` (line 848, `eq:XStruct1` at line 870) and

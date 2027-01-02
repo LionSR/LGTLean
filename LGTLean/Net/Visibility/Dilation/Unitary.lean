@@ -12,8 +12,6 @@ import LGTLean.Net.Visibility.Basis
 An internal layer may replace its wire alphabets. Its Kraus matrix
 need only be square up to relabeling. Applying the dual identity to
 the adjoint gives the other isometry identity and forward support.
-
-These finite-register lemmas belong with site placement and channels in QICLean.
 -/
 
 open Finset Matrix QuantumCircuit ManyBody.SpectralFlow

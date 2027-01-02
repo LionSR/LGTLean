@@ -27,9 +27,6 @@ e ∈ O}` (`LGT.RandomCluster.weight`), and let `J ⊆ E`, a *box*. The law of `
   closed bonds in a set `F` with the mean `Y`, the sum with the smaller subgroup at `t₁` is at most
   that with the larger one at `t₂` plus `k (C + Y) log Q / (t₂ - t₁)`. For a box in space and time
   the cost is of the order of its boundary, and the number of the places that of its volume.
-
-This file mentions no gauge theory. It moves to QICLean together with
-`LGTLean/Net/RandomCluster.lean`.
 -/
 
 open Finset LGT.DecisionTree

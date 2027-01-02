@@ -24,8 +24,6 @@ at a distance `m - 1` from the ends let `B` be the vertices with coordinates in 
 and `ν` at a distance of at most `m` from the link, and any other coordinates. In `B` the signs
 are the differences of the function that is `-1` on one side of the seam. All links that leave
 `B` are in the directions `μ` and `ν`.
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open Finset

@@ -23,9 +23,7 @@ by `ω(k)` and sum. With `p = max ω(k) X(k)` this gives
 frequency** bounds the coefficient of the **reciprocal frequency** in
 the estimate of the fluctuations away from the zero mode.
 
-This finite sum argument is used in Section 1 of
-`docs/conjectures/z2_phase_diagram.md`. It belongs with the infrared
-bounds when the moment estimates move to QICLean.
+This finite sum argument is used in Section 1 of `docs/conjectures/z2_phase_diagram.md`.
 -/
 
 open Finset

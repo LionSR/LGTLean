@@ -19,8 +19,6 @@ and is spanned by vectors `X Ω`, `X ∈ S`. If the finite systems have a gap `�
 `‖x_i - X Ω_i‖ → 0`, the restriction of `H` to `K` has `0` as a simple eigenvalue and the rest of
 its spectrum in `[Δ, ∞)` (`ManyBody.IsVacuumLimit.isGappedOperator_restrict`). The gap on `K` may
 be larger than that of `H`.
-
-This file mentions no gauge theory and belongs in QICLean.
 -/
 
 open Filter MeasureTheory Set Topology

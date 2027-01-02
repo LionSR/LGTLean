@@ -12,8 +12,6 @@ import LGTLean.Net.SpectralFlow.TimeScale
 For two Hamiltonians inducing almost the same evolution of a term, bound the difference
 of their contributions to spectral flow. The first absolute moment costs
 only an inverse bandwidth, independently of the filter index.
-
-This belongs with the spectral filters in QICLean once the local net interface is settled.
 -/
 
 open MeasureTheory SpectralFilter LGT.PeriodicAverage

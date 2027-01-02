@@ -9,10 +9,9 @@ import LGTLean.Net.PairPolynomial
 /-!
 # Dimension reduction for the permutation-invariant even block
 
-For `D` vertices, adding a constant matrix to the unsigned Gram matrix
-does not increase its factor width. Absorb the constant in one factor,
-use the rectangular determinant identity and take a rank-one determinant
-in dimension `D`. This file belongs in QICLean.
+For `D` vertices, adding a constant matrix to the unsigned Gram matrix does not increase its factor
+width. Absorb the constant in one factor, use the rectangular determinant identity and take a
+rank-one determinant in dimension `D`.
 -/
 
 open Matrix Finset Polynomial

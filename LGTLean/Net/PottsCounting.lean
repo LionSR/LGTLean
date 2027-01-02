@@ -30,7 +30,6 @@ cluster were one vertex, the cubes that do not contain it would not be mixed. Th
 is the number of the sets of ordered links.
 
 The idea is that of the proof of first-order transitions for many colours by reflection positivity.
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open Finset Function

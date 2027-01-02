@@ -20,8 +20,6 @@ Faithfulness is read off the state `|O⟩` itself: the one-body operator of `M` 
 from the odd site `o` to the even site `e` with amplitude `±M_{eo}`, and the resulting states are
 different.
 
-The file mentions no gauge theory and is to be moved to QICLean.
-
 ## Main results
 
 * `LGT.FermionFock.apply_eq_zero_of_oneBody_basis` — the entries of `M` between `O` and its

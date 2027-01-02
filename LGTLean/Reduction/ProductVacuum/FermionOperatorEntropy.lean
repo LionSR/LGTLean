@@ -25,8 +25,6 @@ by the sign of the exchange of `B` with the other sites (`LGT.ProductVacuum.sign
   `∑_r D_r χ` is at most a constant times that in `χ`, plus a constant.
 
 The moments of `D_r χ` are needed because the number of states of a site is not bounded.
-
-The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open ManyBody LGT.FluxTail LGT.BoxEntropy

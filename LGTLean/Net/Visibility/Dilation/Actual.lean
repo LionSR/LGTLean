@@ -11,8 +11,6 @@ import LGTLean.Net.SpectralFlow.Decoder
 
 The test expectation splits as a sum over actual decoder outcomes,
 provided the test's physical blocks commute with every decoder operator.
-
-These finite-register lemmas belong with site placement and channels in QICLean.
 -/
 
 open Finset Matrix QuantumCircuit ManyBody.SpectralFlow

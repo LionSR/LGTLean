@@ -39,8 +39,8 @@ The equation `D Z + Z D = V` has a solution that is bounded on the space
 (`ManyBody.exists_anticommutatorInverse`), and `[D, S] = Z - 𝒟 Z` is the equation of a bounded
 perturbation for an operator with a uniform gap (`ManyBody.IsProjectionFamily.exists_levelInverse`).
 
-The file states no gauge theory and belongs in QICLean. The sources of
-`LGTLean.Net.SchriefferWolff.Splitting` treat matrices; these statements are not in them.
+The sources of `LGTLean.Net.SchriefferWolff.Splitting` treat matrices; these statements are not in
+them.
 
 ## Main results
 

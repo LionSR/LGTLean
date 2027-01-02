@@ -14,8 +14,6 @@ A block cover of fixed depth suffices for almost exponential precision in the ra
 The total overhead in the error is linear in volume. At fixed coupling and gap, the
 comparison radius for precision ε is O(log(N/ε) log log(N/ε)) for N sites. All gates
 act on the original sites, with no auxiliary Hilbert space.
-
-This belongs with spectral flow in QICLean once the local net interface settles.
 -/
 
 open Finset Matrix SpectralFilter

@@ -19,8 +19,6 @@ commute with each other. For two positive operators this is a case of the inequa
 
 `LGT.exists_lowest`: a symmetric operator on an invariant subspace of finite dimension has a lowest
 energy, and it is the minimum of the quadratic form.
-
-The file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open Finset

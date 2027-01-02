@@ -12,9 +12,6 @@ The initial tests use a logarithmic margin to locate a peak.
 One final segment with the specified output radius and its own
 margin gives all retained coordinates. The reference vector and
 its true maximum are absent from the computation.
-
-Move this ratio calculation to QICLean once the interface for the
-four-term equations has settled.
 -/
 
 open Finset

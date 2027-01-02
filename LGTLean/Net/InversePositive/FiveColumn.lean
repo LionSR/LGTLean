@@ -11,9 +11,6 @@ import LGTLean.Net.InversePositive.FiveBand
 
 A boundary entry is allowed to vanish. Only a bound on the column is
 needed, so the same proof applies without any endpoint hypotheses.
-
-Move this matrix result to QICLean once the interface for products
-of nonsymmetric factors has settled.
 -/
 
 open Matrix Finset

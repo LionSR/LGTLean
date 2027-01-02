@@ -11,8 +11,6 @@ import QICLean.Analysis.TraceNorm.PureStateTraceDistance
 
 The reconstruction rule can be an arbitrary function. It may even
 be nonlinear or depend on the promised input subspace.
-
-These finite-register lemmas belong with site placement and channels in QICLean.
 -/
 
 open Finset Matrix

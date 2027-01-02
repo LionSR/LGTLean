@@ -12,9 +12,6 @@ import LGTLean.Net.Krylov.LocalVector
 For margin k, one solve of size at most 3k+2 supplies k+1
 consecutive ratios in both directions. Only one block has
 to be held at a time.
-
-Move this ratio calculation to QICLean once the interface for the
-four-term equations has settled.
 -/
 
 open Finset

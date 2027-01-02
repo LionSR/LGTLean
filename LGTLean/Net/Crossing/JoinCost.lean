@@ -11,8 +11,6 @@ import LGTLean.Net.Crossing.BranchCost
 Each cell is represented by pairs from an arbitrary base wire to the
 other wires in the cell. This costs one fewer pair than the cell size,
 even when the local dimensions change and controls are adaptive.
-
-This belongs with the circuit model in QICLean.
 -/
 
 open Finset Matrix ManyBody

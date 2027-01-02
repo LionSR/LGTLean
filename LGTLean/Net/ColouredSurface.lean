@@ -28,8 +28,6 @@ colour is a link of a lattice, and the variables of the colour belong to differe
 *Proof.* The induction of `LGTLean/Net/SurfaceExpansion.lean`. If no remaining factor depends on the
 variables in `T`, then `τ`, applied to the variables of the colour `e` in `T` only, multiplies the
 integrand by `ψ(c(e))`.
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open MeasureTheory Finset Function

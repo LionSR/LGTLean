@@ -11,8 +11,6 @@ import LGTLean.Net.CompactResolvent
 If a closed operator `A` has, for every `ε > 0`, a vector `x ≠ 0` in its domain with
 `‖A x - z x‖ ≤ ε ‖x‖`, then `z` is in its spectrum (`ManyBody.mem_spectrumSet_of_approx`), which is
 one half of Weyl's criterion.
-
-This file mentions no gauge theory and belongs in QICLean, with `ManyBody.spectrumSet`.
 -/
 
 noncomputable section

@@ -12,8 +12,6 @@ Appending a column with a zero final row preserves the band
 if the new column has the same support and outer coefficient.
 The new column of a product only depends on the second appended
 column. This makes it possible to keep both factors uniform.
-
-Move this to QICLean with the band solver once its interface settles.
 -/
 
 open Matrix Finset

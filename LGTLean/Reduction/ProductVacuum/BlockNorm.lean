@@ -26,8 +26,8 @@ with it, and it is a Banach algebra norm for the multiplication by creation oper
 `‖a†(T) f‖ ≤ ‖T‖ ‖f‖`, because the excitations of `T` and of `f` are at different sites. The
 operators have the norm of the operators on this normed space.
 
-This file mentions no gauge theory; it belongs in QICLean. It is stated here for the
-perturbation of product vacua (`LGTLean/Reduction/ProductVacuum/Gap.lean`).
+It is stated here for the perturbation of product vacua
+(`LGTLean/Reduction/ProductVacuum/Gap.lean`).
 
 ## Main definitions
 

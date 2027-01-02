@@ -40,8 +40,6 @@ the locality in this net.
 
 So the propagation bounds of `LGTLean/Reduction/LocalDynamics.lean` and the dynamics in infinite
 volume of `LGTLean/Reduction/InfiniteVolume.lean` hold for fermions with their strings.
-
-The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open ManyBody LGT.FluxTail

@@ -13,9 +13,6 @@ The only spectral input for the sign test is that every *real*
 eigenvalue is positive. Eigenvalues are taken in the given basis.
 The Perron input is supplied by QICLean, separately from this algebraic
 part so that the latter stays independent of the fixed point library.
-
-Move this matrix result to QICLean once the interface for products
-of nonsymmetric factors has settled.
 -/
 
 open Matrix Finset

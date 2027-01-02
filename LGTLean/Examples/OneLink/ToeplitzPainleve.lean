@@ -19,8 +19,6 @@ For `a_k = I_k(x)`, `c = x / 2`, this is the equation of Periwal and Shevitz.  T
 orthogonal polynomials `p_n` of the functional `L (z^k) = a_k` and their recursion
 `p_{n+1} = z p_n - γ_{n+1} z^n p_n(1/z)` (Szegő), with `γ_n = (-1)^{n-1} α_n`; the equation is the
 identity `L (z f') = -c L ((z - 1/z) f)` for `f = z^{-n} p_n²`.
-
-The module mentions no gauge theory; it moves to QICLean when its interface is settled.
 -/
 
 open Finset Matrix

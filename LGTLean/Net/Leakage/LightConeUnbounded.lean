@@ -32,8 +32,6 @@ simulation it vanishes: the truncated terms preserve every single condition `f_i
 (`ManyBody.ChargeTerms.preserves_truncated_height`), so that the heights in `X` do not exceed the
 cutoff, although other heights of the state may.
 
-These statements mention no gauge theory and belong in QICLean.
-
 *Sources.* As for `LGTLean.Net.Leakage.LightConeSimulation`. Tong, Albert, McClean, Preskill and Su,
 arXiv:2110.06942, `main_quantum.tex`, line 486, raise the question of the error of unbounded and of
 local observables. The bound of this file is not in the source.

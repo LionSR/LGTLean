@@ -22,8 +22,6 @@ at most `ε`, if `N` is sufficiently large (`ManyBody.exists_card_cutoff_le`).
 The second part expresses the distance of a vector to the states of a cutoff without a basis: for an
 operator `A` that is diagonal in the basis, the vectors with `A ≤ r` are the sums of eigenvectors
 with eigenvalues at most `r` (`ManyBody.energyCutoff`).
-
-This file mentions no gauge theory and belongs in QICLean.
 -/
 
 open Filter Topology LGT Real

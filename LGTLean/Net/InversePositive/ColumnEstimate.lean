@@ -10,9 +10,6 @@ import LGTLean.Net.InversePositive.Product
 
 Different scalar multiples of the one-norm may be appropriate
 for the two coordinate spaces. They cancel in the spectral bound.
-
-Move this matrix result to QICLean once the interface for products
-of nonsymmetric factors has settled.
 -/
 
 open Matrix Finset

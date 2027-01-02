@@ -24,8 +24,6 @@ is one.
 * `LGT.ArcWeight.IsNear.sum_shift_le`: the sum over all hops that replace a pair by two others.
 * `LGT.ArcWeight.IsNear.weight_last_le`: the weight at the full distance is at most
   `(7 θ / M)^(2 m + 1) / 2`, `L = 2 M`.
-
-The statements mention no gauge theory; the file moves to QICLean.
 -/
 
 open Finset

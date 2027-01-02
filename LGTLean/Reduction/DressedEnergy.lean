@@ -34,8 +34,6 @@ This is the statement needed to truncate a compact gauge group, the question rai
 arXiv:1804.02082, outlook. For `U(1)` the link variable is a permutation of the flux basis and the
 argument is `LGT.FluxTail.gap_mul_le_form`.
 
-The first part mentions no gauge theory and moves to QICLean once its interface is settled.
-
 ## Main definitions
 
 * `ManyBody.IsEnergyBound` — a lower bound of the energy of the states of finite support.

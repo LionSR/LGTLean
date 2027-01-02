@@ -12,9 +12,6 @@ import Mathlib.Data.Nat.Log
 At the two edges next to a mode either answer is allowed.
 Farther away the curvature dominates the error in a log ratio.
 The bracket shrinks to at most three consecutive sites.
-
-Move these finite-sequence estimates to QICLean once the
-application to vertex truncation has settled.
 -/
 
 open Finset

@@ -12,8 +12,6 @@ import QICLean.Circuit.Core.Cost
 A cell must meet both sides of a cut to spoil a tensor factorization.
 All operations at individual sites are unrestricted, including changes
 of dimension and postselection.
-
-This belongs with the circuit model in QICLean.
 -/
 
 open Matrix Finset ManyBody

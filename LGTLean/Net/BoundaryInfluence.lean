@@ -18,8 +18,6 @@ the mean with all spins in `P` equal to `+1` (`LGT.Ising.abs_weightedMean_sub_le
 Kasteleyn and Ginibre, in the form of the four functions theorem, the mean of an increasing
 function is between `m_-` and `m_+`. Both `f + S` and `-f + S` are increasing, `S = Σ_{a ∈ A} σ_a`.
 So the mean of `f` differs from `m_+(f)` by at most `m_+(S) - m_-(S) = 2 m_+(S)`.
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open Finset

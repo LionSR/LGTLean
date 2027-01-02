@@ -13,9 +13,6 @@ site if there is no such cut. Before it, the local bounds rule
 out zeros of the two solutions with positive left boundary values.
 At the cut the transmission estimate controls their difference
 from a hypothetical full solution with those values.
-
-Move this matrix result to QICLean once the interface for products
-of nonsymmetric factors has settled.
 -/
 
 open Matrix Finset

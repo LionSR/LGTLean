@@ -12,8 +12,6 @@ import Mathlib.Tactic
 The scalar inequalities behind the error of `LGTLean.Net.Feshbach.FourthOrder`. All quantities are
 in units of the gap: `w = ‖V‖ / Δ`, `δ = ‖D‖ / Δ`, `k` for the commutator of `D` and `V`, `t` for
 the third-order term, `e₃` and `e₅` for the two terms of fifth order, with `w + δ ≤ 1 / 4`.
-
-This file states no gauge theory, and belongs in QICLean.
 -/
 
 namespace LGT

@@ -26,7 +26,7 @@ conditions to `r e σ = φ e` and multiplies with a character `χ` of the config
   means, up to the probability that a shell does not cut off, and the influence of the outside of a
   larger set `B` on the elements of `K'`.**
 
-No monotonicity is used. This file belongs in QICLean.
+No monotonicity is used.
 -/
 
 open Finset

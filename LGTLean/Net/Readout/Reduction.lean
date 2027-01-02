@@ -10,8 +10,6 @@ import LGTLean.Net.Readout.Insert
 
 The partial trace is dual to placement. Reinserting any fixed pure
 state into the discarded subsystem is a channel and a right inverse.
-
-These finite-register lemmas belong with site placement and channels in QICLean.
 -/
 
 open Finset Matrix

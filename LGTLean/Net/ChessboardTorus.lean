@@ -18,8 +18,6 @@ on the other half, respectively. Then
 
 *Proof.* Apply the estimate on an even cycle (`ReflectionMaximum.chessboard`) in one direction after
 the other. The symbol at a place of the cycle is the slice of the configuration there.
-
-The statement mentions no gauge theory; it moves to QICLean with `LGTLean.Net.Chessboard`.
 -/
 
 namespace ReflectionMaximum

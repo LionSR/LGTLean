@@ -45,8 +45,6 @@ one set of weights for all energies and all terms with a given range `r` and con
 given size (`ManyBody.exists_chirped_charge_protection`,
 `ManyBody.exists_chirped_charge_protection_le`).
 
-This file mentions no gauge theory and belongs in QICLean.
-
 *Source.* See `LGTLean.Net.ProductFormula.ChirpedEvolution`; the bound is not taken from a source.
 -/
 

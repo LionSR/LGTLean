@@ -10,9 +10,6 @@ import LGTLean.Net.InversePositive.RightBand
 
 We use the first site at which one component touches zero.
 The earlier entries of both components are then positive.
-
-Move this matrix result to QICLean once the interface for products
-of nonsymmetric factors has settled.
 -/
 
 open Matrix Finset

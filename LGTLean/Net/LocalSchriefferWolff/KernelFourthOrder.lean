@@ -35,8 +35,6 @@ uniform in the size of the system.
 The products `b a` in the formula are over the whole system, but the operator is a sum of local
 terms: it is the compression of the operator of the potential `K`, whose terms are commutators.
 
-This file mentions no gauge theory and belongs in QICLean.
-
 Source of the transformation: arXiv:1509.05386, lines 777–813 and 950–1050. The statement on the
 fourth order is ours.
 

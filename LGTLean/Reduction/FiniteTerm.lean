@@ -14,8 +14,6 @@ can raise the height of a site by any amount, if a site has infinitely many stat
 hold if the operator acts between finitely many states of the sites of `S` only
 (`LGT.LocalCutoff.exists_isSiteTerm_of_finite`): it is a sum of at most `|K|^{2 |S|}` products of
 matrix units, `K` the set of these states, and it does not raise a height that vanishes on `K`.
-
-The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open ManyBody LGT.ProductVacuum

@@ -12,8 +12,6 @@ A target state is invariant under several permutations of basis
 states. If applying each permutation and replacing the second part
 by a fixed string can land in the support at most once, any product
 state pays the inverse of the number of permutations in fidelity.
-
-This belongs with the finite bipartite estimates in QICLean.
 -/
 
 open Matrix Finset

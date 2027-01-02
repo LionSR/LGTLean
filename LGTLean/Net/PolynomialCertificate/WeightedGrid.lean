@@ -11,9 +11,6 @@ import LGTLean.Net.PolynomialCertificate.Separation
 The slot map may now be any injection on a bounded simplex.
 In particular it need not be a mixed-radix representation on
 the much larger bounding box.
-
-Move the calculation to QICLean once the coefficient certificate
-interface has been tested on the vertex inequalities.
 -/
 
 open Finset MvPolynomial

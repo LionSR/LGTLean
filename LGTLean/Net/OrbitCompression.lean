@@ -18,7 +18,7 @@ A polynomial in the full matrix then vanishes exactly when it vanishes
 on cell functions. In particular the minimal polynomial is unchanged.
 A weighted diagonal formula also recovers every polynomial trace.
 
-The argument works over any field. It belongs in QICLean.
+The argument works over any field.
 -/
 
 open Matrix Finset Polynomial

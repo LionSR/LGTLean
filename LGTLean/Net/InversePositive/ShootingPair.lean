@@ -11,9 +11,6 @@ import LGTLean.Net.InversePositive.PositiveShooting
 
 The cut is tested only when the two forward ratios at the cut
 are small. All earlier ratios may be much larger.
-
-Move this matrix result to QICLean once the interface for products
-of nonsymmetric factors has settled.
 -/
 
 open Matrix Finset

@@ -10,9 +10,6 @@ import LGTLean.Net.InversePositive.Inverse
 
 The matrices may be positive in different inner products. In
 particular the proof does not assume a common diagonal symmetrizer.
-
-Move this matrix result to QICLean once the interface for products
-of nonsymmetric factors has settled.
 -/
 
 open Matrix Finset

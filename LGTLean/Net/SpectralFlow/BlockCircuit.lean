@@ -14,8 +14,6 @@ import LGTLean.Net.SpectralFlow.Circuit
 Correct the global phase using the conditional expectation and local polar estimate
 on the empty set. This last operation costs no layer or gate. The resulting estimate
 holds on the entire Hilbert space and is independent of the local dimensions.
-
-This belongs with spectral flow in QICLean once the local net interface settles.
 -/
 
 open Finset Matrix QuantumCircuit QuantumCircuit.UnitaryCircuit

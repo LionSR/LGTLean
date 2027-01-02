@@ -12,9 +12,6 @@ import Mathlib.Tactic.IntervalCases
 Probing uses O(log² d) sites, including repeated reads. For an
 explicit all-dimension bound we absorb this in the cost of a
 window of order √d.
-
-Move this ratio calculation to QICLean once the interface for the
-four-term equations has settled.
 -/
 
 open Finset

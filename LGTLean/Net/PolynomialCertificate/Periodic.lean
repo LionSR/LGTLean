@@ -12,9 +12,6 @@ import Mathlib.Data.Nat.ModEq
 The weights that separate the output can be very large. For
 the lower-degree inputs, work modulo a much smaller period.
 This file checks that the reduction still separates their slots.
-
-Move the calculation to QICLean once the coefficient certificate
-interface has been tested on the vertex inequalities.
 -/
 
 open Finset MvPolynomial

@@ -26,8 +26,6 @@ commutator `[f, B]` is unbounded, but only of first order in the fluxes. Then
   (`LGT.UniformTrotter.exists_conjugation_sub_le`). The bound uses the state and not the norm of an
   operator.
 
-The statements mention no gauge theory; the file moves to QICLean with `LGT.FluxTail`.
-
 ## Main results
 
 * `LGT.UniformTrotter.exists_conjugation` — the evolution of `ξ_e ψ` and `f ψ`.

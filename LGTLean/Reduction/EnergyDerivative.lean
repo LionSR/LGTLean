@@ -34,8 +34,6 @@ of the terms are the partial derivatives of `e`, where they exist
 (`LGT.tendsto_of_energyDensity_line`), and on every line of couplings all but countably many points
 are such (`LGT.concaveOn_energyDensity`, `LGT.countable_not_differentiableAt_line`).
 
-The statements mention no gauge theory; the file moves to QICLean.
-
 ## Main results
 
 * `LGT.countable_not_differentiableAt_of_convexOn`,

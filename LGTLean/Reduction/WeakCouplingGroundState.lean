@@ -31,8 +31,6 @@ of the boxes, with the dressings `T`.
 *Proof.* On finitely many states of a site this is
 `LGT.ProductVacuum.IsDressedVacuum.exists_unit_groundVector`. The ground states of the boxes
 converge (`LGT.FluxTail.exists_isGappedGroundState_of_directed`).
-
-The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open Filter ManyBody Matrix Topology LGT.FluxTail LGT.ProductVacuum

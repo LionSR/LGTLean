@@ -19,8 +19,6 @@ conditions is at least `σ L` above that of the periodic model
 torus that crosses the seam the reversed sign costs at least `2 c²` for the derivative of the energy
 in `a` (`LGT.Ising.two_mul_sq_le_sum_circuit`), and there are `L` such lines at each time. The
 integral over the coupling from `ρ a` to `a₂` gives the bound (`LGT.Ising.signed_mul_exp_le`).
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open Finset Filter

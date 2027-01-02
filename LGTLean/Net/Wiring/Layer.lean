@@ -12,8 +12,6 @@ import LGTLean.Net.Wiring.Gate
 Color a layer by assigning a single color to each gate. Since no gate
 crosses this bipartition, first let it act without increasing the
 rank. Then move to the cut given by the next layer.
-
-The circuit estimates belong in QICLean with the cut-rank interface.
 -/
 
 open Matrix Finset ManyBody

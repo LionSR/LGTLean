@@ -13,9 +13,6 @@ the unitary operator `(U ψ)(k) = ψ(k ∘ τ)` (`ManyBody.relabelL2`), on the f
 functions the linear equivalence `ManyBody.relabelEquiv`, and an operator on the site `s` goes to
 the same operator on the site `τ s` (`ManyBody.conj_relabelEquiv_siteAction`). For a bounded
 operator the two descriptions agree (`ManyBody.relabelL2_extendL2`).
-
-The statements mention no gauge theory and belong in QICLean, next to
-`LGTLean.Net.ConfigurationSpace`.
 -/
 
 open LGT

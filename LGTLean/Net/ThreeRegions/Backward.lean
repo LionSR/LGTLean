@@ -10,8 +10,6 @@ import LGTLean.Net.Visibility.Dilation.Trajectory
 
 Take the union over branches. This bound is geometric and only the
 operator support theorem will require lack of feedforward.
-
-These finite-register lemmas belong with site placement and channels in QICLean.
 -/
 
 open Finset Matrix QuantumCircuit ManyBody.Visibility

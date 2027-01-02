@@ -14,8 +14,6 @@ matrix with two entries per unordered pair, equal to the amplitudes
 at the opposite endpoints. The second entry can be taken with either
 sign. Its right Gram matrix is diagonal plus rank one, and in the
 antisymmetric case even the diagonal is scalar.
-
-This identity is independent of gauge theory and belongs in QICLean.
 -/
 
 open Matrix Finset

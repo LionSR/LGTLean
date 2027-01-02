@@ -8,10 +8,9 @@ import LGTLean.Net.HoppingWedge
 /-!
 # Paths and cycles on the full occupation space
 
-The closing edge introduces a parity sign. It cannot be dropped in a
-simultaneous calculation, even though it makes no difference to the generated
-algebra within one sector (compare arXiv:2610.07173v1, main.tex line 154).
-Move to QICLean with HoppingGraph.
+The closing edge introduces a parity sign. It cannot be dropped in a simultaneous calculation, even
+though it makes no difference to the generated algebra within one sector (compare
+arXiv:2610.07173v1, main.tex line 154).
 -/
 
 attribute [local instance 100] LieRing.ofAssociativeRing

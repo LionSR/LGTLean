@@ -12,9 +12,6 @@ For a chosen vector of weights, generate the set of sums attained
 using at most `d` weights with repetition. A single shift implements
 a translation of the whole set. At width one this tests collisions.
 At larger widths it allocates whole slots for the coefficients.
-
-Move the calculation to QICLean once the coefficient certificate
-interface has been tested on the vertex inequalities.
 -/
 
 open Finset

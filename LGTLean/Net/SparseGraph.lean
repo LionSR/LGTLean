@@ -27,8 +27,6 @@ these edges, is annihilated by the operator that lowers one spin, by induction, 
 is zero if `2 (|W| - 1)` is larger than the number of edges in `W`
 (`ManyBody.eq_zero_of_lowerSum`). If `d < |V| - 1`, every configuration has such a set `W`.
 
-The file mentions no gauge theory and is to be moved to QICLean.
-
 ## Main definitions
 
 * `ManyBody.SpinGraph`, `ManyBody.SpinGraph.star`, `ManyBody.SpinGraph.IsSparse`.

@@ -11,8 +11,6 @@ import LGTLean.Net.Crossing.JoinCost
 Deleting both endpoints of each equality constraint leaves at least
 the number of wires minus twice the join cost. Every subset of the
 remaining wires factors off the rest, on the actual selected branch.
-
-This belongs with the circuit model in QICLean.
 -/
 
 open Matrix Finset ManyBody

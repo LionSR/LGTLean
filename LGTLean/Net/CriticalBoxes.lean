@@ -35,8 +35,7 @@ numbers on tori give those in every box near `(α, β)`, and in a fixed box one 
 
 If both hold at one point, the boundary decides between two phases there, however large the box is.
 This file does not show it for any coupling; for the dual clusters of an abelian gauge theory see
-`LGT.AbelianPotts.exists_two_phases`. It mentions no gauge theory. It moves to QICLean together with
-`LGTLean/Net/SpaceTimeTorus.lean`.
+`LGT.AbelianPotts.exists_two_phases`.
 -/
 
 open Finset Filter LGT.Clusters LGT.HomogeneousClusters LGT.BadChains LGT.DecisionTree

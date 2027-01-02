@@ -11,9 +11,6 @@ import LGTLean.Net.PolynomialCertificate.Inputs
 Check a low-degree input once before treating it as a single
 nonnegative factor in a larger expression. Only additions and
 multiplications take place on the large grid.
-
-Move the calculation to QICLean once the coefficient certificate
-interface has been tested on the vertex inequalities.
 -/
 
 open Finset MvPolynomial

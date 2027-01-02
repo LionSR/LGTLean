@@ -17,10 +17,9 @@ with half the difference of the means equal to `d`, a contraction in
 the larger algebra distinguishes some states with half the difference
 at least `1 - ε²/d²`.
 
-The proof first finds the two extreme states of the compression. They
-are approximate eigenvectors of `F`, so the readout of `F` suffices.
-The conclusion applies to arbitrary finite-dimensional subspaces. This
-module can move to QICLean with the readout estimate.
+The proof first finds the two extreme states of the compression. They are approximate eigenvectors
+of `F`, so the readout of `F` suffices. The conclusion applies to arbitrary finite-dimensional
+subspaces.
 -/
 
 open Matrix LowEnergyBasis Metric

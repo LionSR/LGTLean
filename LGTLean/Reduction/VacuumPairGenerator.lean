@@ -30,8 +30,6 @@ configurations inside `Z`. The exponential weight is not lowered in the solution
   configuration that differs from `q` inside `X` has there an excess of at least `θ μ`
   (`LGT.PatternGap.IsVacuumPair.le_excess_of_ne`), so that `|d_X| ≤ μ r_X` is bounded by the
   excess.
-
-The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open ManyBody LGT.FluxTail LGT.ProductVacuum Filter Topology

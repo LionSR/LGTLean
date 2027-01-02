@@ -29,8 +29,6 @@ vanishes if a connected component of `F` has size at most `M`, since `g` does no
 element of this component is added to `F'`. For Gibbs operators such a truncation, with a Möbius
 transform, is in arXiv:1406.2973, `Intro_v4.tex`, lines 464–568.
 
-This file mentions no gauge theory; it belongs in QICLean.
-
 ## Main definitions
 
 * `ManyBody.components J F` — the connected components of a set of polymers.

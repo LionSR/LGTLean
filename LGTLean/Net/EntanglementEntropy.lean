@@ -25,8 +25,6 @@ sections.
 That this is `-tr ρ log ρ` for the reduced density operator `ρ`, for a vector with a given Schmidt
 decomposition, is proved in `LGTLean/Net/SchmidtEntropy.lean`.
 
-The statements mention no gauge theory and belong in QICLean.
-
 ## Main definitions
 
 * `LGT.SiteEntropy.entanglementEntropy` — the entropy, with values in `[0, ∞]`.

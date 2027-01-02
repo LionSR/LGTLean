@@ -14,8 +14,6 @@ be a unitary operator that preserves the subspace, commutes with `T` and does no
 changes the sign of a bounded function `g` of the configurations, the mean of `g` in `ρ` is zero
 (`LGT.IsThermalFamily.mean_eq_zero_of_exchange`). Only the images of the subspace under `C`, and not
 those under its adjoint, have to be in the subspace.
-
-The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open ManyBody LGT.FluxTail

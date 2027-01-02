@@ -13,8 +13,6 @@ The comparison ball of each site meets at most one block. Cancel the gate on tha
 block. The remaining unitary lives entirely outside the comparison ball. This gives
 one weighted tail estimate for the entire layer, irrespective of the number of gates.
 Depth, phases and gate count are those of QICLean's unitary circuits.
-
-This belongs with spectral flow in QICLean once the local net interface settles.
 -/
 
 open Finset Matrix QuantumCircuit QuantumCircuit.UnitaryCircuit

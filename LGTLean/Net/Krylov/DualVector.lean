@@ -12,8 +12,6 @@ Use reflection after transposition to retain the original
 pivot diagonal. A rank-one update gives uniqueness for the dual
 normalization. The inner product, if any, plays no role in the
 algorithm.
-
-Move this to QICLean with the band solver once its interface settles.
 -/
 
 open Matrix Finset

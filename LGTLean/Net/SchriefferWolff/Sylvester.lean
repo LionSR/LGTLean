@@ -21,8 +21,6 @@ inverse of each of its elements, namely their second commutant. A character that
 their difference takes the same value at both, which is a point of both spectra
 (`exists_mem_spectrum_of_not_isUnit_sub`).
 
-The file states no gauge theory and belongs in QICLean, or in Mathlib.
-
 ## Main results
 
 * `exists_mem_spectrum_of_not_isUnit_sub` — for commuting `x`, `y` with `x - y` not invertible, the

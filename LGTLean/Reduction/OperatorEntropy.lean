@@ -21,8 +21,6 @@ this is `‖y‖²` times the entropy of the normalized vector.
 * `LGT.BoxEntropy.configEntropy_le_of_energy`: the entropy of the sites of `B` is at most the mean
   energy of these sites and `‖y‖² |B| log z`, `z` a bound of the partition functions of a site.
 * `LGT.BoxEntropy.configEntropy_sum_le`: the entropy of a sum of vectors with weights.
-
-The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open ManyBody LGT.FluxTail Filter Topology Matrix

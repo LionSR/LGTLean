@@ -13,8 +13,6 @@ import Mathlib.Data.Matrix.Basis
 The lifted algebra acts on every label of the exposed register.
 Consequently an observable on disjoint sites compresses to a scalar
 even on the larger subspace where all labels are allowed.
-
-These finite-register lemmas belong with site placement and channels in QICLean.
 -/
 
 open Finset Matrix ManyBody.SpectralFlow

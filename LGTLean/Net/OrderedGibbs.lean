@@ -24,9 +24,6 @@ belongs to an invariant function `φ` (`LGTLean/Net/OrderedInvariantLevel.lean`)
 * `LGT.SpaceTime.BadDecays.exists_abs_gibbsMean_sub_le`: **the mean of a local operator in `φ` and
   in the state `e^{M X}` differ by a number that tends to zero as `M → ∞`**, uniformly in the
   operator, if it belongs to a box of a fixed size.
-
-This file mentions no gauge theory. It moves to QICLean together with
-`LGTLean/Net/RandomCluster.lean`.
 -/
 
 open Finset Filter Matrix LGT.DecisionTree LGT.RandomCluster LGT.HomogeneousClusters LGT.BadChains

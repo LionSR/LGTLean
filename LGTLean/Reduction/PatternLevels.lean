@@ -29,8 +29,6 @@ number `n₀` of sites below which a local operator is a number on the patterns.
 For energies of single sites and bounded terms of finite range, the relative bound for the spectrum
 as a set, uniformly in the volume, is Theorem 1 of D. A. Yarotsky, arXiv:math-ph/0411042v1; it is
 not used here.
-
-The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open ManyBody LGT.FluxTail LGT.ProductVacuum Filter Topology

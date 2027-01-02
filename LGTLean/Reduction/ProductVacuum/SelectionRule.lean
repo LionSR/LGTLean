@@ -27,8 +27,6 @@ product of central elements of the gauge group on a string of links from the cel
 `e^{-T} H e^T`. As the eigenvalue is simple, `W` fixes `e^T |o⟩` and `ℓ ∘ e^{-T}`. The second
 statement is the Schwarz lemma in one variable for every cell, by which its couplings are
 multiplied.
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open ManyBody Metric

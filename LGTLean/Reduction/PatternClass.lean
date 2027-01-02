@@ -20,8 +20,7 @@ import LGTLean.Reduction.TwoPatterns
   energies that are not inside `X` has no matrix element between two patterns, if one of these
   energies tells them apart.
 
-These are the conditions of `LGT.PatternGap.IsBalancedPair` on the small sets. The file mentions no
-gauge theory and belongs in QICLean.
+These are the conditions of `LGT.PatternGap.IsBalancedPair` on the small sets.
 -/
 
 open ManyBody LGT.FluxTail LGT.ProductVacuum

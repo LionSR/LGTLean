@@ -12,9 +12,6 @@ import LGTLean.Net.Krylov.SegmentCost
 Every tested edge is an interior edge of the original chain.
 The comparison uses two entries of a shared table. The search
 also returns the total size of the tables it built.
-
-Move this ratio calculation to QICLean once the interface for the
-four-term equations has settled.
 -/
 
 open Finset

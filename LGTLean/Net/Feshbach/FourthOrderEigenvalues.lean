@@ -20,8 +20,7 @@ parity commuting with `H₀` and anticommuting with `V` is `+1` on `K`; the erro
 `32 v⁶ / Δ⁵ + 16 d v⁴ / Δ⁴ + 4 c v / Δ²`, with `‖V‖ ≤ v`, `‖D‖ ≤ d` and `‖[D, V]‖ ≤ c`. Without
 them it is `14 v⁵ / Δ⁴ + 16 d v⁴ / Δ⁴ + 4 c v / Δ²`.
 
-This file states no gauge theory, and belongs in QICLean. For the sources see
-`LGTLean.Net.Feshbach.FourthOrder`.
+For the sources see `LGTLean.Net.Feshbach.FourthOrder`.
 
 ## Main results
 

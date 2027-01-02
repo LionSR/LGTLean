@@ -14,8 +14,6 @@ a test state has small absolute expectation of each unitary and its correlations
 any one region and the others are small. Appending a unitary doubles an orbit and reduces
 its average Gram row sum by a fixed factor, up to the correlation error. Iterating gives
 exponential decay in the number of regions, down to a multiple of that error.
-
-This belongs with the matrix subspace tools in QICLean once their interface settles.
 -/
 
 open Finset Matrix

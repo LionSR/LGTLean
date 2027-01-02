@@ -20,8 +20,7 @@ rows in `E` and the columns in `O`.
 * `LGT.sum_matchings_mul`: the sum of a function of the pairs of a matching.
 
 Mathlib has the permanent of a square matrix with one index type (`Matrix.permanent`). Here the two
-sets vary, and the matchings themselves are needed for the energies. The statements mention no gauge
-theory; the file moves to QICLean.
+sets vary, and the matchings themselves are needed for the energies.
 -/
 
 open Finset

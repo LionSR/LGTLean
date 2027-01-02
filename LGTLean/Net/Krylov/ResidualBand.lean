@@ -15,9 +15,6 @@ import Mathlib.Tactic.Ring
 Both the ordinary row sums and the transposed row sums after
 a positive change of scale are bounded by 2R. The direction
 of the shifts is important at the endpoints.
-
-Move these norm estimates to QICLean once the vertex application
-has settled.
 -/
 
 open Finset

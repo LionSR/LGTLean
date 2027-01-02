@@ -10,9 +10,6 @@ import LGTLean.Net.Syndrome.Simultaneous
 
 No requirement is made on the checks outside the selected set.
 The event is the disjointness of that set and the observed defects.
-
-These finite-system lemmas belong with measurement in QICLean once
-the subspace and weight interfaces settle.
 -/
 
 open Finset Matrix

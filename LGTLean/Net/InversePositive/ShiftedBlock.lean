@@ -12,9 +12,6 @@ Remove the last row and the first column of each factor. If both
 remaining square blocks have energy strictly below minus `r`, an
 eigenvector of the product at magnitude at most `r²` is determined
 by one boundary entry at each stage of the product.
-
-Move this matrix result to QICLean once the interface for products
-of nonsymmetric factors has settled.
 -/
 
 open Matrix Finset

@@ -31,8 +31,6 @@ constraints between links and vertices there can be a third one.
   variable of the disordered type.
 
 The sum over the histories is in `LGTLean/Net/CellHistorySum.lean`.
-
-The file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open Finset Function

@@ -45,8 +45,6 @@ that decays exponentially with the distance from `S₀` will do.
 regions, uniformly in `R`. For `R → ∞` the unitary groups converge strongly
 (`ManyBody.tendsto_onSiteFlow_clip`), and the bound is preserved
 (`ManyBody.norm_conj_onSiteFlow_sub_le`).
-
-This file mentions no gauge theory and belongs in QICLean.
 -/
 
 open Filter Topology LGT LGT.PeriodicAverage

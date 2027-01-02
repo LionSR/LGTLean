@@ -26,8 +26,6 @@ vertices, with their adjoints `T_v†` and the numbers `n_v` of the particles, s
   annihilate, with the same numbers, are unitarily equivalent on the spaces that the `T_v†` generate
   from `Ω`. The reason is that the inner products of the vectors `T_{v_1}† ⋯ T_{v_j}† Ω` follow from
   the relations.
-
-The statements mention no gauge theory; the file moves to QICLean.
 -/
 
 open ManyBody

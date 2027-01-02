@@ -40,8 +40,6 @@ is stronger than the second item.
 The theorem on local observables of the source (lines 838–842) is not used; see
 `docs/paper-gaps/adhh15_local_observables.tex`.
 
-This file mentions no gauge theory and belongs in QICLean.
-
 ## Main results
 
 * `ManyBody.norm_flow_dressed_sub_le`, `ManyBody.norm_flow_sub_le_of_conj` — the general bounds.

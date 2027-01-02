@@ -18,8 +18,6 @@ under `C` up to terms of the order `μ`.
 *Proof.* `O^q_X - C O^a_X C*` solves the linear equation above `q` with a source of the order `μ`.
 The source contains the change of the energy under `C`, which is `μ |X|`; the factor `|X|` costs a
 part `δ` of the exponential weight. The solution of the equation is unique.
-
-The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open ManyBody LGT.FluxTail LGT.ProductVacuum Filter Topology

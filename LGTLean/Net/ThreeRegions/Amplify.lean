@@ -11,8 +11,6 @@ import LGTLean.Net.ThreeRegions.Defect
 All subfamilies obey the same rate. This gives exponential suppression
 even for substantially imperfect support. The defect enters the base
 of the power, so small survival probabilities still give useful bounds.
-
-These finite-register lemmas belong with site placement and channels in QICLean.
 -/
 
 open Finset Matrix ManyBody.SpectralFlow ManyBody.Crossing

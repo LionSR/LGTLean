@@ -11,8 +11,6 @@ import LGTLean.Net.Visibility.Column
 Rotate the eigenbasis of the reduced density by one place. The
 purified state becomes orthogonal while the environment marginal
 stays exactly the same, even at full Schmidt rank.
-
-These finite-register lemmas belong with site placement and channels in QICLean.
 -/
 
 open Finset Matrix QuantumCircuit ManyBody.SpectralFlow InnerProductSpace

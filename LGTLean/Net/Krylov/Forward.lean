@@ -13,9 +13,6 @@ import Mathlib.LinearAlgebra.Matrix.SchurComplement
 Substitution with a fixed lower bandwidth only depends on the last few rows.
 The inverse diagonal entries are supplied separately. This also works over
 a polynomial ring, when the diagonal entries are nonzero constants.
-
-This solver belongs in QICLean once the interface for the Casimir recurrence
-has settled.
 -/
 
 open Matrix Finset

@@ -21,7 +21,7 @@ components (`ManyBody.IsDrivenSolution`) are then solutions in the interaction p
 `ManyBody.IsGappedPath.norm_sub_projection_le` applies to them. For energies `∑_i f_i(t) ω_i` with
 different factors the interaction picture is not that of one group, and the lemma says nothing.
 
-The file mentions no gauge theory and belongs in QICLean. It is not taken from a source.
+It is not taken from a source.
 -/
 
 open MeasureTheory Filter Topology Set

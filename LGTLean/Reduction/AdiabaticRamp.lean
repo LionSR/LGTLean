@@ -30,9 +30,6 @@ every `0 ≤ λ ≤ 1`. We follow the solution `ψ` of the Schrödinger equation
 Here `m` is a bound for the sum of all magnetic terms, which grows with the volume, and so does the
 time `τ` that the bounds require for a given error. The gap `δ` is assumed. All links have the same
 time-dependent factor `α(t)`.
-
-The statements mention no gauge theory and are not taken from a source; the files move to QICLean
-with `LGT.FluxTail`.
 -/
 
 open ManyBody Filter Topology Set

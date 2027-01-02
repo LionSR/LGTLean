@@ -11,9 +11,6 @@ import LGTLean.Net.LogConcavity.Curvature
 Shift the omitted terms inward by the window radius. The
 images of the left and right tails are disjoint. This avoids
 a union bound over the length of the chain.
-
-Move these finite-sequence estimates to QICLean once the
-application to vertex truncation has settled.
 -/
 
 open Finset

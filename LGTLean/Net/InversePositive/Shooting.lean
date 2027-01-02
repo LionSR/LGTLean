@@ -13,9 +13,6 @@ Nonsingularity is proved at every coupling by moving the cut to
 the last nonzero coordinate. The only remaining hypothesis for a
 positive solution is that a nonnegative solution has no zero before
 or at the cut.
-
-Move this matrix result to QICLean once the interface for products
-of nonsymmetric factors has settled.
 -/
 
 open Matrix Finset

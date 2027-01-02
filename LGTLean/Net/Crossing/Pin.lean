@@ -12,8 +12,6 @@ A test of a specified pure state on a region removes the region from
 the effective support of every compressed observable. Consequently two
 observables meeting only there commute after compression. This property
 is preserved under a unitary change of basis on the region.
-
-This belongs with the finite-dimensional subspace tools in QICLean.
 -/
 
 open Matrix Finset

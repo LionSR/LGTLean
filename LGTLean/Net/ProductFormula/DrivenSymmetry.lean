@@ -23,7 +23,7 @@ preserve every eigenspace of `A` (`ManyBody.WeightedSteps.extendL2_drivenSolutio
 `ManyBody.WeightedSteps.extendL2_drivenFormula_eq_smul`). There is no error in the steps: a
 symmetry of every term is a symmetry of the simulation, whatever the coefficients are.
 
-These statements mention no gauge theory and belong in QICLean. They are not taken from a source.
+They are not taken from a source.
 -/
 
 open LGT MeasureTheory ProductFormula

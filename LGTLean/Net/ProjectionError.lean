@@ -10,9 +10,6 @@ import LGTLean.Net.PositiveLower
 
 The omitted proportion controls infidelity even if every
 retained coefficient is reoptimized over the complex numbers.
-
-Move these norm estimates to QICLean once the vertex application
-has settled.
 -/
 
 open Finset

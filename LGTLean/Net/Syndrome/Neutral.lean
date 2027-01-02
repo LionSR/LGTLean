@@ -12,9 +12,6 @@ import LGTLean.Net.Syndrome.Moment
 The probability that every site in a subset is clean is that of
 independent trials on every proper subset. Only the full moment
 differs. This determines the entire joint distribution.
-
-These finite-system lemmas belong with measurement in QICLean once
-the subspace and weight interfaces settle.
 -/
 
 open Finset

@@ -19,8 +19,6 @@ probability of the sector `k` in the state of `X`. Then
 `S(ρ_X) + S(ρ_Y) ≤ S(ρ) + 2 β ‖C‖ + ∑_k (η(P_k) + 2 P_k log d_k)`, `η t = -t log t`
 
 (`LGT.IsThermalFamily.marginalEntropy_add_le_of_symmetry`).
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open ManyBody

@@ -24,8 +24,6 @@ for **every** unitary `θ` (`ManyBody.norm_sq_sum_quadraticPhase_le`). If `|β|`
 geometric sum with the ratio `e^{4πi β h}`, whatever `θ` is. This is the differencing argument for
 exponential sums, for elements of a C*-algebra in place of numbers of absolute value one.
 
-This file mentions no gauge theory and belongs in QICLean.
-
 ## Main results
 
 * `ManyBody.norm_sq_sum_smul_pow_le` — the differencing argument for any phases.

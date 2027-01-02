@@ -19,8 +19,6 @@ combination `x`. It is used for bounds from below of unbounded operators: it is 
 
 For `z A† L B` with `‖L‖ ≤ 1` it is at most `|z| (‖A x‖² + ‖B x‖²) / 2`
 (`ManyBody.abs_formValue_smul_mul_mul_le`).
-
-This file mentions no gauge theory and belongs in QICLean.
 -/
 
 open LGT

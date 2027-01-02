@@ -29,8 +29,6 @@ without energy (`LGT.PatternGap.patternPart_commFamily_diagonalPair`): a local o
 states without energy inside a set changes no other energy.
 
 All bounds are uniform in the number of sites.
-
-The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open ManyBody LGT.FluxTail LGT.ProductVacuum Filter Topology

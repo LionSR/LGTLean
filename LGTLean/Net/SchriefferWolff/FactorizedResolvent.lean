@@ -28,8 +28,6 @@ domains. Its input is a bounded inverse of the commutator from the bimodule to t
 smaller class of perturbations than the one for `F = 1` admits such an inverse under weaker
 conditions on the spectrum of `T`; see `LGTLean.Net.SchriefferWolff.SeparatedLevels`.
 
-The file states no gauge theory and belongs in QICLean.
-
 ## Main definitions
 
 * `ManyBody.factorDerivation` — the commutator with `T`.

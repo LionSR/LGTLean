@@ -17,9 +17,7 @@ opposite real exponential tilts have larger product for the first law,
 with equality at zero, then its variance is larger. The summability
 assumption here is verified for all tilts in the Gaussian application.
 
-The scalar interface is unsettled. In particular the fourth moment
-argument also uses joint tilts. Move the scalar calculus to QICLean
-once both arguments use a common interface for exponential moments.
+The scalar interface is unsettled. In particular the fourth moment argument also uses joint tilts.
 -/
 
 open Filter

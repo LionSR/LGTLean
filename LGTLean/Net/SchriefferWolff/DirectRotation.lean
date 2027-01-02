@@ -32,8 +32,6 @@ than `π` (`argSelfAdjoint_expUnitary` in Mathlib). The reflections `r₀ = 2 p�
 `u r u* = u² r = w r = r₀`. For the uniqueness, `r₀ S' r₀ = -S'` and `exp S' r exp (-S') = r₀`
 give `w = r₀ r = exp (2 S')`.
 
-The file states no gauge theory and belongs in QICLean.
-
 Source: Bravyi, DiVincenzo and Loss, Ann. Phys. 326 (2011) 2793, arXiv:1105.0675,
 `longSWpaper_v5.tex`, section `sec:crot`: the direct rotation `U` (line 531), `lemma:d>1` (line
 537), `cor:d>1` (line 574), `lemma:S` (line 597). There the space is finite-dimensional, and the

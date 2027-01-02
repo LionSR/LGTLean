@@ -34,7 +34,7 @@ their sets of sites meet, is a tensor network.
 
 The network that carries the clusters on the bonds is the construction of Hastings,
 arXiv:cond-mat/0508554v3, `proj3new.tex`, lines 1256–1279, there for bounded terms and in the form
-of `ManyBody.ProductForm`. The statements of this file belong in QICLean.
+of `ManyBody.ProductForm`.
 
 Sites with infinitely many states: `LGTLean/Reduction/ThermalNetworkCutoff.lean`.
 -/

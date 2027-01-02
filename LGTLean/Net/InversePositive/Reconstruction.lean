@@ -11,9 +11,6 @@ import LGTLean.Net.InversePositive.Complex
 
 Only a matrix of order three needs to be inverted. No hypothesis on
 the separation of the sampling sites beyond distinctness is needed.
-
-Move this matrix result to QICLean once the interface for products
-of nonsymmetric factors has settled.
 -/
 
 open Matrix Finset

@@ -31,8 +31,6 @@ The square lattice on a torus has `g = 1`; its state is the one of
 `LGTLean/Models/QuantumLink/Triplet.lean`. The surface enters only through the orthogonality of the
 two incidence matrices, and the genus only through `|E| - 2 (|V| - 1)`.
 
-The file mentions no gauge theory and is to be moved to QICLean.
-
 ## Main definitions
 
 * `ManyBody.DualPair` — a graph and its dual, with orthogonal incidence matrices.

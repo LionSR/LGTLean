@@ -13,8 +13,6 @@ Each readout specifies a set of output sites. A local test is
 correctable whenever its forward cone does not reach that set.
 Counting all readouts that miss a single input site gives a uniform
 bound for the overlap with the whole code.
-
-These finite-register lemmas belong with site placement and channels in QICLean.
 -/
 
 open Finset Matrix ManyBody.SpectralFlow

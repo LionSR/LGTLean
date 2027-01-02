@@ -22,8 +22,6 @@ in every finite set of configurations that the hopping terms preserve
 (`LGT.FluxTail.HopData.exists_isGappedGroundStateOn`): such a sector has a ground state with a gap
 in the sense of `LGT.FluxTail.HopData.IsGappedGroundStateOn`.
 
-The statements mention no gauge theory; the file moves to QICLean.
-
 ## Main results
 
 * `LGT.FluxPotential.exists_isGapped_of_connected` — unique ground states of matrices.

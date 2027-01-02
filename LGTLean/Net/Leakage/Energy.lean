@@ -52,8 +52,7 @@ matrix elements that grow faster than `F` the bound for the leakage still holds,
 no rate for the error of the truncation.
 
 For a Hamiltonian that is a multiplication plus finitely many bounded terms see
-`LGTLean/Net/Leakage/EnergyBound.lean`. This file mentions no gauge theory and belongs in QICLean.
-The statements are not taken from a source.
+`LGTLean/Net/Leakage/EnergyBound.lean`. The statements are not taken from a source.
 -/
 
 open Filter Topology LGT MeasureTheory

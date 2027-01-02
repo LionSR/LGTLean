@@ -16,8 +16,6 @@ real matrix with the elements `O_{ij} = ⟨f_i, O f_j⟩`.
   `Tr(O e^{uM} Oᵀ e^{uM}) - 2 c Tr(O e^{2uM}) + c² Tr(e^{2uM})`.
 * `Matrix.IsHermitian.sq_element_le`: so if the correlation of `O` and `Oᵀ` at two times nearly
   factorizes, **`O` is nearly a multiple of the identity on the levels at the top**.
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open Finset Matrix

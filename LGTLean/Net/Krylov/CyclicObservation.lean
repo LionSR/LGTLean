@@ -9,10 +9,9 @@ import Mathlib.LinearAlgebra.Vandermonde
 /-!
 # Cyclicity from one common observation
 
-A full list of distinct eigenvalues with eigenvectors normalized
-at one fixed position factors the transposed Krylov table through
-a Vandermonde matrix. The certificate descends along a change of
-rings. Move to QICLean with the general Krylov interface.
+A full list of distinct eigenvalues with eigenvectors normalized at one fixed position factors the
+transposed Krylov table through a Vandermonde matrix. The certificate descends along a change of
+rings.
 -/
 
 open Matrix Finset

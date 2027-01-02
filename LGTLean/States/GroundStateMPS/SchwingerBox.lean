@@ -57,8 +57,7 @@ open Schwinger (gaussSector divergence_chain)
 /-! ### Matrices with one entry in every row and column -/
 
 /-- **The norm of a weighted partial permutation**: a matrix with at most one nonzero entry in every
-row and in every column has norm at most the largest modulus of its entries. The statement moves to
-QICLean. -/
+row and in every column has norm at most the largest modulus of its entries. -/
 theorem norm_le_of_partialPerm {m n : Type*} [Fintype m] [Fintype n] [DecidableEq n]
     {M : Matrix m n ℂ} {J : ℝ} (hJ : 0 ≤ J) (hM : ∀ i j, ‖M i j‖ ≤ J)
     (hrow : ∀ i j j', M i j ≠ 0 → M i j' ≠ 0 → j = j')

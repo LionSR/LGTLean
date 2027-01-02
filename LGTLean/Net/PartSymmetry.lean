@@ -12,8 +12,6 @@ Let `U` and `V` be unitary operators on `ℓ²(X)` and `ℓ²(Y)`. A vector `Φ`
 invariant under `V ⊗ U` **if and only if its operator `C_Φ` on `ℓ²(X ⊕ Y)` (`LGT.kernelOp`)
 commutes with `U ⊕ V̄`** (`LGT.commute_partSymmetry_iff`), with `V̄ f = conj (V (conj f))`. So the
 vectors that are invariant under a set of such products are given by one symmetry of `ℓ²(X ⊕ Y)`.
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open ManyBody

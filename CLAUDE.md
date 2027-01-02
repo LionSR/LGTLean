@@ -81,8 +81,9 @@ Rules taken over from TNLean's `docs/many_body_circuit_architecture.md`:
 
 - **A declaration lives in the lowest layer whose objects suffice to state it.**
   A declaration that mentions no gauge theory belongs in QICLean; state it
-  here only while its interface is unsettled, and say so in the module
-  docstring together with the step that moves it.
+  here only while its interface is unsettled, and list the file in
+  `docs/qiclean.md` unless it is in `Net/`. Docstrings do not say that a file
+  is to move: they are about the mathematics.
 - **One definition for each object.** A finite-dimensional model is an instance
   of the general definition and unfolds to it; it does not get a second
   definition with lemmas translating between the two.

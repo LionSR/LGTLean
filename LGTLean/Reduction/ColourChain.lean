@@ -22,8 +22,6 @@ units, and they commute with each other when `p, q < m`. The squares of the two 
 
 So on a state that the hops to the left annihilate, the square of the charge is a function of the
 numbers (`LGT.ColourChain.sum_charge_mul_charge_apply`).
-
-The statements mention no gauge theory; the file moves to QICLean.
 -/
 
 open Finset ManyBody

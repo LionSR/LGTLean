@@ -42,8 +42,6 @@ For functions of integer charges, `ManyBody.ChargeTerms`, the bounds with these 
 `ManyBody.ChargeTerms.norm_inner_lieStep_iterate_sub_le` and
 `ManyBody.ChargeTerms.norm_inner_strangStep_iterate_sub_le`.
 
-This file mentions no gauge theory and belongs in QICLean.
-
 *Sources.* Childs, Su, Tran, Wiebe and Zhu, arXiv:1912.08854, `local-observable.tex`, for bounded
 Hamiltonians; the question for lattice gauge theories is in Tong, Albert, McClean, Preskill and Su,
 arXiv:2110.06942, `main_quantum.tex`, line 486. The bound without a cutoff is in neither.

@@ -26,7 +26,7 @@ and `q_{2k} = 0`. Both are square summable. As infinite sums of matrix elements,
 `T q = δ_0`. If the closure of `T` were self-adjoint, `u` and `q` would belong to its domain, with
 these images, and `0 = ⟨T u, q⟩ = ⟨u, T q⟩ = u_0 = 1`.
 
-This file mentions no gauge theory and belongs in QICLean. The example is not taken from a source.
+The example is not taken from a source.
 -/
 
 open Filter Topology LGT

@@ -19,8 +19,6 @@ import LGTLean.Net.MinMax
   there are two independent eigenvectors with energies within `ε` of each other and of the lowest
   energy, and at least `g` if there is one ground state with a gap `g`.
 * `LGT.HasFirstGap.map` — the first gap under an injective map that intertwines two operators.
-
-The file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open scoped InnerProductSpace NNReal

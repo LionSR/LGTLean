@@ -10,9 +10,6 @@ import LGTLean.Net.LogConcavity.Curvature
 
 Only ratios are needed internally. An arbitrary positive scale
 in either sequence cancels.
-
-Move these finite-sequence estimates to QICLean once the
-application to vertex truncation has settled.
 -/
 
 open Finset

@@ -18,8 +18,6 @@ point. The sum over boxes with `K` different sides in space and `K (m + 1)` side
 every link a bounded number of times. This is the argument for the divergence of the susceptibility
 at the critical point of H. Duminil-Copin and V. Tassion, as described in the module
 `LGTLean/Net/IsingSimonLieb.lean` for the classical model.
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open Finset Filter

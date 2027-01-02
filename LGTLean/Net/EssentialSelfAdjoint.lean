@@ -26,8 +26,7 @@ be bounded, or bounded from below, or bounded relative to another operator.
 
 For an operator given by a matrix see `LGTLean/Net/MatrixSelfAdjoint.lean`.
 
-This file mentions no gauge theory and belongs in QICLean. The statements are not taken from a
-source.
+The statements are not taken from a source.
 -/
 
 open Filter Topology

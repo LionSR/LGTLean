@@ -23,8 +23,7 @@ that act on these links: a string raises the energy above that of the vacuum by 
 electric energy up to the norms of these terms.
 
 The proof moves the sites in `S` to the state `o`, one after the other. The operator `A` does not
-change. The statements mention no gauge theory; the file moves to QICLean with
-`LGTLean/Net/SiteGeneration.lean`.
+change.
 -/
 
 open ManyBody Finset

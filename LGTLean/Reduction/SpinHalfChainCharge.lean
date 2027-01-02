@@ -12,8 +12,6 @@ The states `LGT.SpinHalfChain.state` of the paths of spins are eigenvectors of t
 fermions of all vertices (`LGT.SpinHalfChain.number_state`) and of the squares of the charges of all
 initial parts of the chain, with the eigenvalues `j (j + 1)` for the spin `j` of the path after this
 part (`LGT.SpinHalfChain.casimir_state`).
-
-The statements mention no gauge theory; the file moves to QICLean.
 -/
 
 namespace LGT

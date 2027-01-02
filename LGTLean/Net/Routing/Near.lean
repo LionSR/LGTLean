@@ -12,8 +12,6 @@ import LGTLean.Net.SpectralFlow.BlockGates
 An ordered relation specifies which pairs can interact. The label
 of each cell carries the proof of the restriction, so this works
 even when a source and a target have different roles.
-
-This finite-register construction belongs with the unitary circuit model in QICLean.
 -/
 
 open Finset Matrix QuantumCircuit ManyBody.Reversible ManyBody.SpectralFlow.Regional

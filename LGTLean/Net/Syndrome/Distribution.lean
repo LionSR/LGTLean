@@ -14,9 +14,6 @@ import Mathlib.Data.Fintype.BigOperators
 
 These estimates need no independence. They only use the upper bound
 for the probability that every member of a specified subset passes.
-
-These finite-system lemmas belong with measurement in QICLean once
-the subspace and weight interfaces settle.
 -/
 
 open Finset

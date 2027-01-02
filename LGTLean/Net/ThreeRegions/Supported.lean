@@ -10,8 +10,6 @@ import LGTLean.Net.ThreeRegions.Family
 
 These data can be checked at a solvable point and then transported.
 A common envelope suffices for all four commutators.
-
-These finite-register lemmas belong with site placement and channels in QICLean.
 -/
 
 open Finset Matrix QuantumCircuit ManyBody.Visibility ManyBody.Visibility.Dilation

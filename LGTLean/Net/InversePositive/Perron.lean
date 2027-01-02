@@ -10,9 +10,6 @@ import QICLean.Spectral.Radius.NonnegativeSpectralRadius
 # Perron input for products of inverse-positive matrices
 
 This is the only import of the fixed point theory in this argument.
-
-Move this matrix result to QICLean once the interface for products
-of nonsymmetric factors has settled.
 -/
 
 open Matrix Finset

@@ -28,8 +28,6 @@ and `∑_{b ∋ x} ‖h_b‖ ≤ M` for every site `x`, one may take `g = k M`: 
 The last section states the error for self-adjoint elements of a C*-algebra and for Suzuki's
 formulas.
 
-These statements mention no gauge theory and belong in QICLean.
-
 Source: Childs, Su, Tran, Wiebe and Zhu, "A Theory of Trotter Error", arXiv:1912.08854,
 `local.tex`, lines 1–57 (`k`-local Hamiltonians), and `theory.tex`, lines 269–290.
 

@@ -33,7 +33,7 @@ most `‖X‖`, change the labels as `X` does, and change `1 - P_v` by a number 
 the `4^{|Z_a|} / 2` blocks with `x` in exactly one of `ε` and `ε'` contribute to `[X, P_x]`. The
 bound is then `ManyBody.norm_conj_chirped_shift_sub_le`.
 
-This file mentions no gauge theory and belongs in QICLean. The bound is not taken from a source.
+The bound is not taken from a source.
 
 ## Main results
 

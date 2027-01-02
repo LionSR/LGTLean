@@ -11,9 +11,6 @@ import LGTLean.Net.InversePositive.PositiveSection
 A strictly positive column excess turns all earlier columns into
 nonnegative terms. The bound depends only on the next two columns,
 even for a long prefix.
-
-Move this matrix result to QICLean once the interface for products
-of nonsymmetric factors has settled.
 -/
 
 open Matrix Finset

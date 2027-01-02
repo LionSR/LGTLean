@@ -10,9 +10,6 @@ import LGTLean.Net.Syndrome.Neutral
 
 One chosen sign per defective site performs the inclusion-exclusion
 inside a single product. No subset enumeration appears in the answer.
-
-These finite-system lemmas belong with measurement in QICLean once
-the subspace and weight interfaces settle.
 -/
 
 open Finset

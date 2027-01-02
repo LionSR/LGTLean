@@ -16,8 +16,6 @@ For `g → 0` along a filter `l`, `LGT.OneLink.intExp hg M` is the ring of the f
 integer polynomial in `g` up to `O(g ^ M)`. It is closed under the inverse of functions tending to
 `1` (`LGT.OneLink.inv_mem_intExp`), and a function in `intExp hg M` for every `M` has one sequence
 of integer coefficients (`LGT.OneLink.exists_coeff`).
-
-The module mentions no gauge theory; it moves to QICLean when its interface is settled.
 -/
 
 open Filter Asymptotics Polynomial

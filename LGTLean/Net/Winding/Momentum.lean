@@ -20,11 +20,9 @@ the Fourier coefficients are mutually orthogonal. Their squared norms control
 the mean squared overlap with every test vector. A large Fourier coefficient
 must lie at small momentum if two successive translates differ little.
 
-The application to a winding string uses twice the period of the spatial
-torus. A translation around the torus once reverses all the spins. The modules
-here use the finite spin representation of the signed Ising dual. The
-abstract translation statements can move to QICLean when the interface
-with its finite-group Fourier transform is fixed.
+The application to a winding string uses twice the period of the spatial torus. A translation around
+the torus once reverses all the spins. The modules here use the finite spin representation of the
+signed Ising dual.
 -/
 
 open Finset AddChar

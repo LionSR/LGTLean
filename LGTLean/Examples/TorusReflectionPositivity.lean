@@ -51,9 +51,6 @@ half comes first and the right one is ordered in the same way
 `LGT.YangMills.hasReflectedSquares_torus`. The other theorems
 combine this with `LGT.YangMills.IsQuarkLinkBasis.exists_staggered_order_of_reflectionPositive` and
 `LGT.YangMills.IsQuarkLinkBasis.exists_thermal_firstOrderTransition_of_reflectionPositive`.
-
-The section on the distribution of a function of the configurations mentions no gauge theory and
-belongs in QICLean.
 -/
 
 open ManyBody MeasureTheory Matrix LGT.FluxTail LGT.RepFunctions LGT.FermionFock

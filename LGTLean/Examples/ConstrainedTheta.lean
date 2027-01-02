@@ -38,8 +38,7 @@ The two derivatives of the identity along `v_j` are the first and the second mom
 `⟨(v_j·N)²⟩ = 1/(2πγ_j) - γ_j⁻² ⟨y²⟩'`.
 
 Source: Bender, Emonts, Zohar and Cirac, arXiv:2006.10038v2, lines 261–290, where the identity is
-taken from the modular transformation of the Riemann theta function by a limit. The statement does
-not mention a gauge theory; it is kept here until its form is settled, and then belongs in QICLean.
+taken from the modular transformation of the Riemann theta function by a limit.
 
 ## Main definitions
 

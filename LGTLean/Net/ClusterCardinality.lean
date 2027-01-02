@@ -11,8 +11,6 @@ import LGTLean.Net.PottsMeans
 * `LGT.HomogeneousClusters.clusterWeight_congr`: the weight of the random clusters is the same for
   two groups with the same number of elements.
 * `LGT.SpaceTime.HasDecay.congr_card`: so is the exponential decay on the space-time torus.
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open Finset LGT.RandomCluster

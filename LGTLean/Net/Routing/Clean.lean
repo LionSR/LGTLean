@@ -12,8 +12,6 @@ import LGTLean.Net.Routing.Transfer
 A single gate product works for all local input amplitudes. The
 output has exactly the prescribed values on the image and vanishes
 outside it. The adjoint realizes the corresponding clean decoder.
-
-This finite-register construction belongs with the unitary circuit model in QICLean.
 -/
 
 open Finset Matrix QuantumCircuit ManyBody.Reversible

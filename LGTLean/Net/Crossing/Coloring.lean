@@ -15,8 +15,6 @@ A finite set of equality constraints costs at most one bit per pair.
 If some freedom remains, any connected family of tests contains one
 that can still be flipped. Repeating this gives a single coloring
 with many simultaneous disagreements.
-
-This belongs with the circuit model in QICLean.
 -/
 
 open Finset

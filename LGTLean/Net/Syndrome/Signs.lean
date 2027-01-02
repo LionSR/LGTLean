@@ -9,8 +9,6 @@ import Mathlib.Algebra.Ring.Parity
 
 /-!
 # The parity correction in the neutral pattern count
-
-This algebraic identity belongs with measurement statistics in QICLean.
 -/
 
 namespace ManyBody.Syndrome

@@ -16,8 +16,7 @@ import Mathlib.Data.ZMod.Basic
 * `LGT.TwoTimes.sum_circle_eq_trace`: a sum over the closed paths of `R` steps, with a function of
   the configuration at the time `0` and one at the time `m`, is a trace.
 
-The first statement gives a bound at all times from one at a single time. The file mentions no gauge
-theory; it belongs in QICLean.
+The first statement gives a bound at all times from one at a single time.
 -/
 
 open Finset Function Matrix

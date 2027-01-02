@@ -12,8 +12,6 @@ import LGTLean.Net.SpectralFlow.Localization
 The generator strength is independent of the filter index. The remaining cost of
 summing the tail over all sites is at most polynomial of degree `m + 1` in the index.
 All bounds are uniform in the number of sites, the local dimension and the band rank.
-
-This belongs with the spectral flow estimates in QICLean once the interface settles.
 -/
 
 open SpectralFilter

@@ -8,9 +8,8 @@ import LGTLean.Net.PairCompression
 /-!
 # Sizes of ordered pair cells from vertex counts
 
-An ordered pair of colours gives the product of the two counts, minus
-the coincident endpoints. This also computes the weights needed for
-polynomial traces. This file belongs in QICLean.
+An ordered pair of colours gives the product of the two counts, minus the coincident endpoints. This
+also computes the weights needed for polynomial traces.
 -/
 
 open Matrix Finset

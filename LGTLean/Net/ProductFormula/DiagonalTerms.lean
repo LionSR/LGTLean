@@ -29,8 +29,6 @@ The reason is that `[D_i, ·]` is a derivation: applied to a nested commutator o
 `h_a` it gives a sum of `m` nested commutators, in each of which one `h_a` is replaced by
 `[D_i, h_a]`. Such expressions are recorded by `ProductFormula.Bracket`.
 
-These statements mention no gauge theory and belong in QICLean.
-
 *Source.* The commutator bound is that of Childs, Su, Tran, Wiebe and Zhu, arXiv:1912.08854,
 `theory.tex`, lines 269–282. That the commutator with a diagonal term grows slower with the cutoff
 than the term itself is used for the bosonic energy `∑ ω_α (X_α² + P_α²) / 2` by Tong, Albert,

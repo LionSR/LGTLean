@@ -11,9 +11,6 @@ import LGTLean.Net.PolynomialCertificate.Folding
 The reconstruction uses repeated doubling. Its cost in bit
 operations is linear in the size of the output, without a loop
 over individual coefficients.
-
-Move the calculation to QICLean once the coefficient certificate
-interface has been tested on the vertex inequalities.
 -/
 
 open Finset

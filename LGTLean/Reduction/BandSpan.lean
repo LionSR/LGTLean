@@ -20,8 +20,6 @@ Let `H = d + T` on `ℓ²(X)`, where `d` is a real function and `T` is bounded a
   vectors orthogonal to them. If a subspace `W` of dimension `m` is invariant under `H` with
   `‖H v - ε v‖ ≤ r ‖v‖`, and `E_0 < ε - r`, `ε + r < γ`, then `W` is the span of `Ψ_1, …, Ψ_m`
   (`LGT.eq_span_of_gap`).
-
-The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open ManyBody LGT.FluxTail Filter Topology

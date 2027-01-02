@@ -11,8 +11,6 @@ import QICLean.ManyBody.Sites.RegionState
 
 No product assumption is made inside the spectator region.
 The insertion matrix is an isometry when the spectator is normalized.
-
-These finite-register lemmas belong with site placement and channels in QICLean.
 -/
 
 open Finset Matrix

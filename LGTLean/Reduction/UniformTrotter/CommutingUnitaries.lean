@@ -28,8 +28,6 @@ has a small derivative, `sin² θ ≤ 2 (1 - cos θ)`, and in the same way
 The norm of `J_e²` is of order `β²`; the bounds see one power of `β` and the energy of the state.
 They are what makes the splitting error of a product formula uniform in the coupling.
 
-The statements mention no gauge theory; the file moves to QICLean.
-
 ## Main definitions
 
 * `LGT.UniformTrotter.magnetic` — the operator `B`.

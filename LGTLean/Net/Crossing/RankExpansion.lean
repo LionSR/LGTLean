@@ -12,8 +12,6 @@ import QICLean.Channel.Schmidt.Rank
 Use an orthonormal basis of the column span. Parseval in each column
 preserves the total squared norm, without having to control any
 change of basis on the other side.
-
-This belongs with the finite bipartite estimates in QICLean.
 -/
 
 open Matrix Finset

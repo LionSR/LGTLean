@@ -24,9 +24,6 @@ the twists `γ`,
   for all twists, if `4 n + 3 ≤ M, k`.
 * `LGT.SpaceTime.HasDecay.mean_sub_le`: the means of `Σ_e 1{s_{src e} = s_{dst e}}` in the states
   `e^{k X_1}` and `e^{k' X_1}` differ by at most `2 d M^d e^{-c n}`, if `4 n + 3 ≤ M, k, k'`.
-
-This file mentions no gauge theory. It moves to QICLean together with
-`LGTLean/Net/RandomCluster.lean`.
 -/
 
 open Finset Filter Matrix LGT.Clusters LGT.DecisionTree LGT.RandomCluster LGT.HomogeneousClusters

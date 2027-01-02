@@ -11,8 +11,6 @@ import QICLean.ManyBody.Sites.Support
 
 The test rejects if it detects at least one changed input site.
 Only sites in the specified set are examined.
-
-These finite-register lemmas belong with site placement and channels in QICLean.
 -/
 
 open Finset Matrix ManyBody.SpectralFlow

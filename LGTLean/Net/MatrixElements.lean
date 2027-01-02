@@ -14,8 +14,6 @@ matrix element `⟨x| A |x'⟩` vanishes unless `r x x'`. Selection rules are st
 differ by a given amount. The property passes to linear combinations, and to products when the
 relations compose.
 
-This file mentions no gauge theory and belongs in QICLean.
-
 ## Main definitions
 
 * `ManyBody.ElementsIn`.

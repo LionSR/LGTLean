@@ -23,8 +23,6 @@ space of the gauge-invariant states.
 
 This is the minimax principle. The eigenvectors are found one after the other: a multiple of the
 projection on the eigenvectors that are already known is added to `H`.
-
-The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open Filter ManyBody Topology LGT.LocalCutoff LGT.UniformTrotter

@@ -27,8 +27,6 @@ element again.
   long straight pieces of a path, in contrast to a condition with `e = o` in the sum: the elements
   of a line can have probabilities close to one.
 * `LGT.Clusters.sum_subset_oddsWeight_le` — the hypothesis on `O` holds for independent elements.
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open Finset

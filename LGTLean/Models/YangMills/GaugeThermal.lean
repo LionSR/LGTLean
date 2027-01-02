@@ -42,7 +42,7 @@ noncomputable section
 namespace ManyBody
 
 /-- **The products of a unitary operator on the sites of `F` and one on the sites of `F'`**, for two
-disjoint sets of sites. The statement belongs in QICLean. -/
+disjoint sets of sites. -/
 def partProducts {𝔼 κ : Type*} {F F' : Finset 𝔼} (h : Disjoint F F') :
     Submonoid (ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) where
   carrier := {U | ∃ U₁ ∈ (configNet 𝔼 κ).region F, U₁ ∈ unitary (ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) ∧

@@ -8,10 +8,9 @@ import LGTLean.Net.PairRoles
 /-!
 # Assembling a condensed matrix with seven samples per entry
 
-For each row and target cell, collect the columns by the seven possible
-endpoint overlaps. One sample suffices in each nonempty class. Its
-coefficient is computed from the histogram of vertex labels. The choice
-of sample depends on the labels alone. This file belongs in QICLean.
+For each row and target cell, collect the columns by the seven possible endpoint overlaps. One
+sample suffices in each nonempty class. Its coefficient is computed from the histogram of vertex
+labels. The choice of sample depends on the labels alone.
 -/
 
 open Matrix Finset

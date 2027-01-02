@@ -11,9 +11,6 @@ import LGTLean.Net.PositiveExpansion
 A lower bound on the diagonal share of each row gives a
 lower bound on the physical norm of every complex linear
 combination.
-
-Move these norm estimates to QICLean once the vertex application
-has settled.
 -/
 
 open Finset

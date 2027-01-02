@@ -17,9 +17,6 @@ factor does not change which case occurs, so this is multilinear in the factors.
 separates the product states over an infinite set of sites from zero, for which the product over
 all sites of `PiTensorProduct.dualDistrib` is not defined.
 
-The file mentions no gauge theory and belongs in QICLean; it moves there together with
-`ManyBody.siteEnd`.
-
 ## Main definitions
 
 * `ManyBody.productFunctional` — the product functional of a family of functionals.

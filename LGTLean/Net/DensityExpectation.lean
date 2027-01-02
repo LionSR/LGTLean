@@ -14,8 +14,6 @@ eigenvectors of `ρ` and `p_i > 0` the eigenvalues. For a bounded operator `O`
 `∑_i p_i ⟨u_i, O u_i⟩ = ∑_y ⟨ψ_y, O ψ_y⟩`
 
 (`LGT.IsEigenfamily.hasSum_expectation`): both are the trace of `ρ O`.
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open scoped InnerProductSpace

@@ -12,9 +12,6 @@ In a five-diagonal equation the only omitted term at the cut
 is the one coming from the second neighbour. Repeating the
 transmission bound therefore controls the three terms needed
 for the tail test.
-
-Move this matrix result to QICLean once the interface for products
-of nonsymmetric factors has settled.
 -/
 
 open Matrix Finset

@@ -13,9 +13,6 @@ The column test controls the squared coupling by the product of
 two independent bounds. This makes the first jump test valid even
 with zero boundary value in the second equation. The sampling
 functional is now independent of the spectral parameter.
-
-Move this matrix result to QICLean once the interface for products
-of nonsymmetric factors has settled.
 -/
 
 open Matrix Finset

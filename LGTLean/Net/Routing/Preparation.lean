@@ -14,8 +14,6 @@ boundary a wire can store up to `b` output symbols. With postselection
 we only charge the selected paths, even for vanishingly small positive
 success probability. With no postselection we impose the full gate
 budget. Both models contain the clean unitary constructions.
-
-This finite-register construction belongs with the unitary circuit model in QICLean.
 -/
 
 open Finset Matrix QuantumCircuit ManyBody.Reversible

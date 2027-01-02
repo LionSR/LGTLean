@@ -31,8 +31,6 @@ Results, for every set of allowed links and uniformly in the box and in `m`:
   `24 s e^{2κ}`.
 * `LGT.CubicCells.sum_exp_blockDist_le` — the sum of `e^{-a d(x, y)}` over all blocks `y` is at most
   `(2 / (1 - e^{-a/3}))³`.
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open Finset LGT.Clusters

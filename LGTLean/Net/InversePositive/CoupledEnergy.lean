@@ -12,9 +12,6 @@ One component in the shifted energy estimate is missing its
 partner at the cut. Keeping the corresponding half square gives
 a bound on transmission across the cut even at the spectral
 endpoint.
-
-Move this matrix result to QICLean once the interface for products
-of nonsymmetric factors has settled.
 -/
 
 open Matrix Finset

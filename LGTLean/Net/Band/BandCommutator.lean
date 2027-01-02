@@ -14,10 +14,9 @@ rest of the spectrum, one pays `4 T δ` in the commutator estimate for
 an exactly degenerate ground space. The time `T` can be chosen below
 the time for a signal to cross the distance between the supports.
 
-The input for an exact ground space is Hastings, arXiv:cond-mat/0508554,
-Appendix B, (B2), in the form of `ManyBody.norm_groundCompression_commutator_le`.
-The argument for a finite band uses the norm estimate of `IsGappedVacua.exists_flat`.
-These results can move to QICLean with `IsGappedVacua`.
+The input for an exact ground space is Hastings, arXiv:cond-mat/0508554, Appendix B, (B2), in the
+form of `ManyBody.norm_groundCompression_commutator_le`. The argument for a finite band uses the
+norm estimate of `IsGappedVacua.exists_flat`.
 -/
 
 open Matrix ManyBody GaussianFilter MeasureTheory ProbabilityTheory

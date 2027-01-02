@@ -12,9 +12,6 @@ import LGTLean.Net.InversePositive.Complex
 A common positive change of coordinates on both factors suffices.
 The conclusion on the original coordinates applies also to complex
 eigenvectors at a real spectral value.
-
-Move this matrix result to QICLean once the interface for products
-of nonsymmetric factors has settled.
 -/
 
 open Matrix Finset

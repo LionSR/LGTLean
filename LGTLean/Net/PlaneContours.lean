@@ -31,8 +31,6 @@ contradiction. No property of the contours of a torus is used, winding or not.
 Hence the bound of Peierls (`LGT.sum_separated_le`): if all links of any set `Q` are walls with a
 probability of at most `s^{|Q|}`, `16 e s ≤ 1`, then `(a, b)` and `(a + m, b)` are separated with a
 probability of at most `128 e s`, for all `L`, `a`, `b` and `m`.
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open Finset ManyBody

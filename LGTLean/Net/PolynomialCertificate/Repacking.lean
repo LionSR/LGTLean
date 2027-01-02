@@ -12,9 +12,6 @@ A factor of small degree is evaluated at the weights reduced modulo
 a shorter period. Reconstruct the evaluation at the full weights by
 replicating the small word and masking. Only the final products
 need the large grid.
-
-Move the calculation to QICLean once the coefficient certificate
-interface has been tested on the vertex inequalities.
 -/
 
 open Finset MvPolynomial

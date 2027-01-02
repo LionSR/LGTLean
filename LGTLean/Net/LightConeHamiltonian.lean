@@ -37,8 +37,6 @@ that are left out and are not in `∂` commute with this evolution. For the term
 propagation bound with the weights `y^{h(a)}` and `y = 2 g |t| / k ≤ 1` gives `(e y)^k`, which is at
 most `(e y)^p` if `e y ≤ 1`; for `e y ≥ 1` the trivial bound suffices.
 
-These statements mention no gauge theory and belong in QICLean.
-
 *Source.* Childs, Su, Tran, Wiebe and Zhu, "A Theory of Trotter Error", arXiv:1912.08854,
 `app.tex`, `prop:pf-local-obs`, compares the two evolutions for power laws of exponent `α > 2d`, by
 way of a product formula. For terms of finite range the comparison is made here directly. It is

@@ -14,8 +14,6 @@ height `n` form one of height `n+1`, with a gap `D n` between them. If the corre
 error at this gap is at most `exp(-2^(n+1)/20)/25`, the absolute Gram row sum divided
 by the orbit size is at most `(19/20) exp(-2^n/20)` at height `n`. This trades the
 fixed additive error of an evenly spaced packing for a sum of gaps at different scales.
-
-This belongs with the matrix subspace tools in QICLean once their interface settles.
 -/
 
 open Finset Matrix

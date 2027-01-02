@@ -28,9 +28,6 @@ formula computes `det(D(χ) - G_in(χ))`.
 `LGT.FermionFock.covMomentum_gaussianState` says that the covariance matrix of a
 translation-invariant pairing state at a momentum is the one of the symbol.
 
-Nothing in this file mentions gauge theory. It belongs in QICLean, next to the fermionic Gaussian
-states, and is here until its interface is settled.
-
 Source: Zohar, Burrello, Wahl and Cirac, arXiv:1507.08837, `U1PEPS.tex`, lines 2293–2298 and
 2406–2449. The source has a constant `γ` that it does not compute. On the sign of `G_in` see
 `docs/paper-gaps/zc17_gaussian_map_sign.tex`.

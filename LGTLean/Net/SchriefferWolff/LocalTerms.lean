@@ -30,8 +30,6 @@ which is proportional to the number of sites, and the conditions contain only th
 the terms that overlap with a given one. The number of terms, the size of the supports, the shape
 of the graph and the dimension do not enter, and `H₀` need not be bounded.
 
-This file mentions no gauge theory and belongs in QICLean.
-
 Source: Bravyi, DiVincenzo and Loss, Ann. Phys. 326 (2011) 2793, arXiv:1105.0675,
 `longSWpaper_v5.tex`, section "Local Schrieffer-Wolff trasformation", lines 1799–2145: the
 generators, `DFFR-method` (line 1889); the bound of the remainder, `tr_error` (line 1968) and

@@ -18,8 +18,6 @@ import Mathlib.Tactic.Ring
 * `LGT.SpinClusters.sum_mul_sum_le`: the inequality of Holley without normalisation.
 * `LGT.SpinClusters.valuesOn`: the condition that the elements of a set have given values, and
   `LGT.SpinClusters.outerValues`: the probabilities if the values outside a set are given.
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open Finset

@@ -26,8 +26,6 @@ criterion of `LGTLean/Examples/AnisotropicIsing.lean`, with sides `M_i` of the f
 *Proof.* The box is a part of a large torus. The Ising model on the graph of the sub-box is that on
 the torus with the spins `+1` outside, and more fixed spins increase the mean, so
 `LGT.Ising.plusMean_box_le` applies to a box around the cube. For two cubes one spin is fixed.
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open Finset LGT.Ising LGT.SpinClusters

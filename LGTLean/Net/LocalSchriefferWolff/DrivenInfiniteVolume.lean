@@ -42,8 +42,6 @@ of finite regions with constants independent of `Λ`, which is
 `ManyBody.PeriodicDrive.exists_slow_heating`; in infinite volume the statement on local observables
 takes its place.
 
-This file mentions no gauge theory and belongs in QICLean.
-
 Source: arXiv:1509.05386, `thm: main`, lines 686–707, and `prop: local approx`, line 736, for finite
 systems; the infinite system is not treated there. The difference in the constants is explained in
 `LGTLean.Net.LocalSchriefferWolff.Driven`.

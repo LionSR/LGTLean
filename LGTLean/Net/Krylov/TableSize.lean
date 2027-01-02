@@ -13,9 +13,6 @@ The table has `m * w` entries. Every entry depends only on the last `2w`
 rows, and every residual depends only on the last `2w` rows of the finished
 table. These are arithmetic dependency bounds. They do not count bit operations
 or assert memoization by the Lean evaluator.
-
-This accounting can move to QICLean together with the band solver once the
-application interface has settled.
 -/
 
 open Matrix Finset

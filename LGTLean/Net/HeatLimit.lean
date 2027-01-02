@@ -8,9 +8,8 @@ import LGTLean.Net.HeatKernel
 /-!
 # Diffusive scaling of the band kernel
 
-The parabolically rescaled kernels converge uniformly in position to
-a Gaussian with the certified kinetic coefficient. The error is at most
-a constant divided by time. This file belongs in QICLean.
+The parabolically rescaled kernels converge uniformly in position to a Gaussian with the certified
+kinetic coefficient. The error is at most a constant divided by time.
 -/
 
 open Finset Real Filter

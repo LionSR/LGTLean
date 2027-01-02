@@ -11,9 +11,6 @@ import LGTLean.Net.PolynomialCertificate.Periodic
 Reduce a small polynomial modulo `q^l - 1`, where `q` is the slot
 radix and `l` the period. An unused high bit prevents carrying
 and rules out the noncanonical all-ones residue.
-
-Move the calculation to QICLean once the coefficient certificate
-interface has been tested on the vertex inequalities.
 -/
 
 open Finset MvPolynomial

@@ -11,8 +11,6 @@ import LGTLean.Net.Routing.Terminal
 
 Model each product component by free local rotations followed by
 the prescribed protocol, and charge the component by its trace.
-
-These finite-register lemmas belong with site placement and channels in QICLean.
 -/
 
 open Finset Matrix QuantumCircuit ManyBody.SpectralFlow

@@ -22,9 +22,6 @@ momenta `±𝐤`, and expands the exponentials. Here the two factors on the left
 pairing of the modes `(a, b)` with the modes `(a', b')`, as are the two on the right, and the
 overlap of two such states is `det(1 + S† T)` (`LGT.FermionFock.fockInner_exp_pairingOf`).
 
-Nothing in this file mentions gauge theory. It belongs in QICLean, next to the fermionic Gaussian
-states, and is here until its interface is settled.
-
 Source: Zohar, Burrello, Wahl and Cirac, arXiv:1507.08837, `U1PEPS.tex`, lines 2459–2570
 (Statement `lemma:expect`).
 -/

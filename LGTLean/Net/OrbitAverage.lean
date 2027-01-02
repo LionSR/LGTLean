@@ -28,8 +28,6 @@ The file also contains the inner product space of an orthonormal basis (`ManyBod
 the decomposition of a vector into eigenvectors of a symmetric operator
 (`ManyBody.exists_sum_eigenvectors`).
 
-The file mentions no gauge theory; it belongs in QICLean once `ManyBody.basisInner` is there.
-
 ## Main definitions
 
 * `ManyBody.HasContinuousOrbits`, `ManyBody.HasContinuousOrbits.average`.

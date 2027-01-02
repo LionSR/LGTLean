@@ -20,8 +20,7 @@ For any permutation `τ` of the configurations that preserves the on-site term a
 `F` to those of `F'`, `P_τ` maps the ground states of `H_F` to those of `H_{F'}`
 (`LGT.IsVolumeGroundState.permute`).
 
-The statements mention no gauge theory; the file moves to QICLean with `LGT.FluxTail.fluxNet`. They
-are elementary, and stated here for later use.
+They are elementary, and stated here for later use.
 
 ## Main definitions
 

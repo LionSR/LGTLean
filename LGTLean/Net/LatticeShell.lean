@@ -18,8 +18,6 @@ centre, is largest in absolute value, so that `d u_i^2 ≥ |u|^2`. There are `2 
 `i` and of the sign of `u_i`, and at most `(2 L + 1)^{d-1}` possible values of the other
 coordinates. When these are fixed, two values `a ≥ b ≥ 0` of `|u_i|` satisfy `a^2 - b^2 ≤ 2 L w`
 and, for `L ≥ 2 w`, `a + b ≥ L / √d`; hence `a - b ≤ 2 √d w`, which holds for `L ≤ 2 w` as well.
-
-The statement mentions no gauge theory and belongs in QICLean.
 -/
 
 open Finset

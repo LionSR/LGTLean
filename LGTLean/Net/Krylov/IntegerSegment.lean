@@ -12,9 +12,6 @@ import LGTLean.Net.Krylov.SegmentBounds
 Construct the clipped list of rows directly in the integer
 ring. Each array lookup in the physical range agrees with
 the real-valued ratio model.
-
-Move this ratio calculation to QICLean once the interface for the
-four-term equations has settled.
 -/
 
 open Finset

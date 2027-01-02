@@ -12,9 +12,6 @@ import LGTLean.Net.InversePositive.Transmission
 
 Only a first-zero exclusion on the closed orthant is needed.
 The family can be non-Hermitian.
-
-Move this matrix result to QICLean once the interface for products
-of nonsymmetric factors has settled.
 -/
 
 open Matrix Finset

@@ -12,9 +12,6 @@ If all pairings of the summands are real and nonnegative, the
 relative error in Hilbert space is bounded by the root mean square
 of the individual relative errors with the row sums as weights.
 No condition number enters this estimate.
-
-Move this estimate to QICLean after testing the interface on the
-vertex and its truncations.
 -/
 
 open Finset

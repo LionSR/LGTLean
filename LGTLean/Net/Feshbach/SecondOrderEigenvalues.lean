@@ -15,8 +15,7 @@ of `H₀ + D + V` is compared with the `j`-th eigenvalue of the effective Hamilt
 `m` lowest eigenvalues of `H₀ + D + V`, in order and with multiplicity. The case `D = 0`, where
 no term commutes past the penalty, is stated separately, with the error `2 v³ / Δ²`.
 
-This file states no gauge theory, and belongs in QICLean. For the sources see
-`LGTLean.Net.Feshbach.SecondOrder`.
+For the sources see `LGTLean.Net.Feshbach.SecondOrder`.
 
 ## Main results
 

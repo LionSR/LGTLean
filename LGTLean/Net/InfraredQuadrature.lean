@@ -19,9 +19,7 @@ the first quadrant, omitting the origin. On `0 ≤ y ≤ x ≤ π/2`, concavity
 gives `sin y ≥ (y/x) sin x`. We estimate the two factors separately by
 quartics, keeping the endpoints of the inner sum at half weight.
 
-These estimates give a finite-volume bound for Section 1 of
-`docs/conjectures/z2_phase_diagram.md`. They can move to QICLean with
-the infrared bound when its frequency estimates are gathered there.
+These estimates give a finite-volume bound for Section 1 of `docs/conjectures/z2_phase_diagram.md`.
 -/
 
 open Finset Real

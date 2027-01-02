@@ -17,8 +17,6 @@ For subspaces `W i` in finite volumes and a closed sector `M` in the limit,
   The size parameter `P` tending to infinity is used only for the diagonal selection.
 * Approximation by families with a limit in `M` gives a limit in `M` whenever the local
   norms converge. No rate, or bound on the dimension of the local spaces, is required.
-
-This file belongs in QICLean together with `TendstoLocally`.
 -/
 
 open Filter Topology

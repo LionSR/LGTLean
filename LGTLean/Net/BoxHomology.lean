@@ -14,8 +14,6 @@ Modulo-two specialization (`A = ZMod 2`) of `LGTLean/Net/OrientedBox.lean`. Ever
 unfolds directly to `LGT.OrientedBox` and the three box-homology theorems (`exists_boundary_eq`,
 `exists_volume_eq`, `exists_volume_interior`) are derived directly from `LGT.OrientedBox` via
 `a - b = a + b` in `ZMod 2`.
-
-The statements mention no gauge theory; the file moves to QICLean.
 -/
 
 open Finset

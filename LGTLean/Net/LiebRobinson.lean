@@ -39,8 +39,6 @@ for the terms `Φ_Z` together with one more term that vanishes and has the local
 Compare `ManyBody.heisenbergCommutatorNorm_le_graphDistance_of_disjoint` of QICLean, for matrices
 and in terms of a graph distance.
 
-This file mentions no gauge theory and belongs in QICLean.
-
 Source: Lieb and Robinson, Commun. Math. Phys. 28, 251 (1972); the form with weights follows
 Nachtergaele and Sims. It is `lem: lr` of arXiv:1509.05386, line 1192, without a
 condition on the dimension.

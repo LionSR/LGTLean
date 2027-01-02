@@ -12,9 +12,6 @@ import Mathlib.Analysis.SpecificLimits.Basic
 The output and its reciprocal satisfy the same error estimate.
 The proof uses the joint distance in those two coordinates, so
 inverting the argument costs no extra factor.
-
-Move this ratio calculation to QICLean once the interface for the
-four-term equations has settled.
 -/
 
 open Finset

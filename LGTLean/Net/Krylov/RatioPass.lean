@@ -11,9 +11,6 @@ import LGTLean.Net.Krylov.InitialRatio
 Each transition is one exact multiply-and-floor. Once a
 fraction has been consumed, all further carries on this side
 are natural numbers with denominator one.
-
-Move this ratio calculation to QICLean once the interface for the
-four-term equations has settled.
 -/
 
 open Finset

@@ -33,8 +33,7 @@ Let `p ≤ p'` be two sets of probabilities for the random clusters of
 * `LGT.SpinClusters.openProb_sub_le_exp` — **the two results together: the influence of the boundary
   decays exponentially in the distance, if it is small in the boxes `K 0` of one fixed size.**
 
-The good configurations are a hypothesis here. This file mentions no gauge theory; it belongs in
-QICLean.
+The good configurations are a hypothesis here.
 -/
 
 open Finset LGT.Ising Filter Topology

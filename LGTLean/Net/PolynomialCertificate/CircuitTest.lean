@@ -12,9 +12,6 @@ The three checks can reside in different declarations. Separation
 of weights need only be checked once for a family of polynomials.
 The final comparison uses two products of a common set of inputs
 without returning to the individual low-degree terms.
-
-Move the calculation to QICLean once the coefficient certificate
-interface has been tested on the vertex inequalities.
 -/
 
 open Finset MvPolynomial

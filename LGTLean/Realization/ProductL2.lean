@@ -33,9 +33,6 @@ The product carries the product `σ`-algebra, and no topology is used. For compa
 no countability is therefore needed; if `G` is second countable, as a compact Lie group is, the
 product `σ`-algebra is the Borel `σ`-algebra of `G^E`.
 
-This file mentions no gauge theory; it belongs in Mathlib or QICLean and moves there with the
-Peter–Weyl theorem of `LGTLean/Realization/CompactPeterWeyl.lean`.
-
 ## Main definitions
 
 * `MeasureTheory.L2.piProd` — the product of square-integrable functions of the factors.

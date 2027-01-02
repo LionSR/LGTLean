@@ -34,8 +34,6 @@ converges strongly to that of `H` (`LGT.tendsto_propagator_cut_mul_mul_cut`), be
 is an integral over the time of `(V - 1_S V 1_S) e^{-i s H} φ`, and the integral over `f` converges
 by dominated convergence.
 
-The statements mention no gauge theory; the file moves to QICLean with `LGT.FluxTail`.
-
 ## Main results
 
 * `LGT.propagator_apply_of_eigen` — the dynamics of an eigenvector.

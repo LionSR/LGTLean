@@ -16,8 +16,6 @@ import Mathlib.Data.Nat.Choose.Sum
 `LGT.OneLink.Wiener` is the commutative ring of the absolutely summable `a : ℤ → ℂ` under
 convolution, that is the ring of absolutely convergent Fourier series. The coefficients of
 `exp (u z)` and of `exp (u / z)` are `LGT.OneLink.Wiener.up u` and `LGT.OneLink.Wiener.dn u`.
-
-The module mentions no gauge theory; it moves to QICLean when its interface is settled.
 -/
 
 open Finset

@@ -20,8 +20,6 @@ the compression of a bounded operator `A` to `W` (`ManyBody.lowMatrix`).
 * `ManyBody.norm_det_lowMatrix_sub_exp_le`: let the self-adjoint operator `C` map `W` to `W`, and
   let `M x` be nearly `e^{-iφ r} x` for every unit vector `x` of `W` with `C x = r x`. Then
   `det ⟨Ψ_i, M Ψ_j⟩` is nearly `e^{-iφ tr_W C}`.
-
-The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open Matrix

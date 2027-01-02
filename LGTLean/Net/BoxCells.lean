@@ -27,8 +27,7 @@ exterior; a plaquette lies between `plaqSrc` and `plaqDst`.
 * `LGT.CubicCells.attached_cycles_le_unlinked`: clusters that are attached to the surface are not
   linked with dual cycles outside of their hulls.
 
-The sub-boxes are given by two corners. The statements mention no gauge theory; the file moves to
-QICLean.
+The sub-boxes are given by two corners.
 -/
 
 open Finset

@@ -49,7 +49,7 @@ link, `LGT.FluxTail.norm_cut_size_le_prod`, uniformly in the volume and in the t
 
 The statements and the constants are the library's own, and the constants are not optimal. Strong
 coupling is used only for the gap of the intermediate Hamiltonians, but it is a restriction of the
-theorem. The statements mention no gauge theory; the file moves to QICLean with `LGT.FluxTail`.
+theorem.
 
 ## Main definitions
 

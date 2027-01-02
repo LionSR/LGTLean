@@ -22,8 +22,6 @@ splitting `δ` goes to zero with the size of the system, and `Δ` does not.
   entropy of a set of sites, with the number `q` of the vectors.
 
 So an area law from a gap in one sector gives an area law for all states in the span of the `Ψ_j`.
-
-The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open ManyBody LGT.FluxTail

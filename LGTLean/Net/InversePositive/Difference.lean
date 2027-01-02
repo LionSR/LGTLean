@@ -11,9 +11,6 @@ import LGTLean.Net.InversePositive.LocalSigns
 A basis-free quotient would discard the order of the sites. Here the
 coordinates on the quotient are consecutive differences. This retains
 the bandwidth and permits another application of a maximum principle.
-
-Move this matrix result to QICLean once the interface for products
-of nonsymmetric factors has settled.
 -/
 
 open Matrix Finset

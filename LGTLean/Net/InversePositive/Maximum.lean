@@ -12,9 +12,6 @@ import Mathlib.Tactic.Linarith
 
 The matrix need not be Hermitian in the coordinate inner product.
 A single positive supersolution suffices for the comparison argument.
-
-Move this matrix result to QICLean once the interface for products
-of nonsymmetric factors has settled.
 -/
 
 open Matrix Finset

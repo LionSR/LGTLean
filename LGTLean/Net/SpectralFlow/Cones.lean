@@ -12,8 +12,6 @@ Near the crossing keep a whole ball. Further away the allowed width
 grows linearly with distance from the intersection. Summing the error
 now costs one fixed weight mass, irrespective of the lengths of the
 operators.
-
-This belongs with spectral flow in QICLean once the local net interface settles.
 -/
 
 open Finset Matrix SpectralFilter

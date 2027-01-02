@@ -41,8 +41,6 @@ for all `t`. The factor `√N` of the source is thus the one of the leakage at t
 error made inside the cutoff grows like `N`, as does the source's bound, where a factor of this
 kind is contained in `‖[H, H̃]‖`. For rates `χ (n + 1)^r`, `r < 1`, the corresponding explicit
 bound is `ManyBody.UnitaryFlow.IsEvolution.norm_sub_perturb_le_rpow`.
-
-This file mentions no gauge theory and belongs in QICLean.
 -/
 
 open MeasureTheory intervalIntegral Filter Topology

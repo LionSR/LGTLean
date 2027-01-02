@@ -29,8 +29,6 @@ after `A` has acted, and these were excited before, since `A` changes every site
 that is excited at a fixed site has `a†(a)² = 0`, so `e^{a†(a)} = 1 + a†(a)`. A weight that is a
 product over the sites of `s`, one number at the vacuum sites and `u` at the excited ones, is then
 followed through the exponential (`LGT.ProductVacuum.sum_exp_creation_le`).
-
-This file mentions no gauge theory; it belongs in QICLean, with the files on product vacua.
 -/
 
 open ManyBody

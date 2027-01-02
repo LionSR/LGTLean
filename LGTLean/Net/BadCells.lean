@@ -17,9 +17,8 @@ one of them is in `A` have a weight of at most `256 e D u`**, if `32 e u ≤ 1`
 (`LGT.BadCells.separated_le`). The exponent `4` is needed since one bad cell can be at four walls
 in a plane.
 
-The mixed cubes of the Potts model with many colours are the case of
-`LGTLean/Net/PottsOrder.lean` (`LGT.Potts.HasFewMixedCubes.separated_le`). The file mentions no
-gauge theory; it belongs in QICLean.
+The mixed cubes of the Potts model with many colours are the case of `LGTLean/Net/PottsOrder.lean`
+(`LGT.Potts.HasFewMixedCubes.separated_le`).
 -/
 
 open Finset Function

@@ -10,8 +10,6 @@ import LGTLean.Net.Visibility.Cone
 
 Zero-cost cells may occur arbitrarily often. Only layers containing
 a positive-cost gate can increase the bound.
-
-These finite-register lemmas belong with site placement and channels in QICLean.
 -/
 
 open Finset Matrix QuantumCircuit

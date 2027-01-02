@@ -12,8 +12,6 @@ import LGTLean.Net.ReversibleUpdate
 
 The physical geometry offers every pair of sites at cost one and
 all local permutations for free. No measurements are needed.
-
-This finite-register construction belongs with the unitary circuit model in QICLean.
 -/
 
 open Finset Matrix QuantumCircuit ManyBody.Reversible

@@ -11,9 +11,6 @@ import LGTLean.Net.InversePositive.Transmission
 Strictly positive column sums let us test against the set of positive
 coordinates. In particular, a solution with a fixed sign at one end
 must have that sign at the other end.
-
-Move this matrix result to QICLean once the interface for products
-of nonsymmetric factors has settled.
 -/
 
 open Matrix Finset

@@ -13,8 +13,7 @@ equations (4d) and (4e). The stronger comparison retains the square of
 the sine correlation. We use the Poisson formula in lattice coordinates
 to express each cosine mean as a ratio at the inverse precision.
 
-The choice of real or complex character means is unsettled. Move this
-to QICLean when the real probes are integrated with `IntegerGaussian.Fourier`.
+The choice of real or complex character means is unsettled.
 -/
 
 open Matrix

@@ -26,8 +26,7 @@ outside of `K'` are given, with any values.
   the time step, on the boxes, or on the values outside.
 
 The decay of the clusters is a hypothesis here. The combinatorial part is that for the group with
-two elements, `LGTLean/Net/BadShellBound.lean`. This file mentions no quantum model; it belongs in
-QICLean.
+two elements, `LGTLean/Net/BadShellBound.lean`.
 -/
 
 open Finset

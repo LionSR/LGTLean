@@ -10,8 +10,6 @@ import LGTLean.Net.Routing.Scan
 
 Check the result once per target and prove that every other wire is
 idle. This avoids building an explicit global inverse address map.
-
-This finite-register construction belongs with the unitary circuit model in QICLean.
 -/
 
 open Finset Matrix QuantumCircuit ManyBody.Reversible ManyBody.Routing

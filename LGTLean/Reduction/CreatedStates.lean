@@ -22,8 +22,6 @@ above one pattern `p`.
 * If the frame `Z` of a band is close to the projection `Q` with the weights, then the matrix
   elements `⟨Z φ, ξ⟩` decay with the value of `F` on the support of `φ`
   (`LGT.PatternGap.norm_inner_frame_sub_le`).
-
-The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open ManyBody LGT.FluxTail LGT.ProductVacuum

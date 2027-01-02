@@ -17,8 +17,6 @@ import Mathlib.GroupTheory.NoncommPiCoprod
 
 *Proof.* The maps `(p, g) ↦ (p + k, φ(p, k)⁻¹ g)` for the directions `k` commute, so they give an
 action of the group `ℤ^ι`, and `H` is the second component of the orbit of `(0, 1)`.
-
-This file mentions no gauge theory. It moves to QICLean.
 -/
 
 namespace LGT.FlatGradient

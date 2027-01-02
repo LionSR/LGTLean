@@ -12,9 +12,6 @@ import LGTLean.Net.InversePositive.FirstZero
 When both second diagonals have the same product form, a contact
 can be analysed without any growing products of scale factors. Only
 the two ratios immediately adjacent to the contact are required.
-
-Move this matrix result to QICLean once the interface for products
-of nonsymmetric factors has settled.
 -/
 
 open Matrix Finset

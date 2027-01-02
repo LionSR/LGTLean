@@ -29,8 +29,6 @@ ones that change it. Then
 energies of a lattice gauge theory these are statements about one link, with constants independent
 of the size of the lattice. They are proved for the functions `h` cut off at `±L` and hold for `h`
 in the limit.
-
-This file mentions no gauge theory and belongs in QICLean.
 -/
 
 open Filter Topology LGT

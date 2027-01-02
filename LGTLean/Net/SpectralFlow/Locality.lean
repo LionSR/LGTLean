@@ -17,9 +17,6 @@ generators form a telescoping sum. Its weighted strength is bounded independentl
 so the exact transport has a stretched-exponential commutator bound for arbitrary initial
 regions. The prefactor counts the sites of the *test*, with no dependence on the size of the
 initial region, the dimension of the Hilbert space, or the number of levels in the band.
-
-This belongs with the propagation estimates in QICLean once the interface with local nets
-is settled.
 -/
 
 open Finset SpectralFilter LGT.PeriodicAverage

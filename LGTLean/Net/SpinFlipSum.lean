@@ -35,9 +35,6 @@ reverses all spins.
   the sign at `h - 1` and dropping the part at `h` (`ManyBody.flipSum_triangle`,
   `ManyBody.flipSum_triangleInv`).
 
-Nothing here mentions a gauge theory: the file belongs in QICLean and is kept here while its only
-use is the quantum link model, in `LGTLean/Models/QuantumLink/`.
-
 ## Main definitions
 
 * `ManyBody.flipSum`, `ManyBody.flipAll`, `ManyBody.VanishesOnConstant`, `ManyBody.cellSum`.

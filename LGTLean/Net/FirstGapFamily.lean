@@ -11,8 +11,6 @@ import LGTLean.Net.FirstGap
 * `LGT.HasFirstGap.le_of_family`: if independent eigenvectors `ψ_i`, at least two, have energies
   within `ε` of `E₀`, and all eigenvectors outside of their span have an energy above `E₀`, then the
   distance of the two lowest energies (`LGT.HasFirstGap`) is at most `2 ε`.
-
-The statement mentions no gauge theory; the file belongs in QICLean.
 -/
 
 set_option linter.unusedFintypeInType false

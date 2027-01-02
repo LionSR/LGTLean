@@ -41,8 +41,6 @@ Preskill and Su (arXiv:2110.06942, `main_quantum.tex`, lemma `lem:short_time_bou
 698–784, and theorem `thm:long_time_bound`, lines 825–836) are proved there by cutting the time
 into pieces short enough for the series to be geometric; a single expansion makes this
 unnecessary.
-
-This file mentions no gauge theory and belongs in QICLean.
 -/
 
 open MeasureTheory intervalIntegral Filter Topology

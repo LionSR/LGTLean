@@ -8,10 +8,8 @@ import LGTLean.Net.AnalyticPairModes
 /-!
 # Extra degeneracies from reversal of just one edge
 
-Changing the direction of the second edge interchanges the two
-coincidence counts. A plus or minus sign for distinct underlying
-pairs forces one of the two parity blocks to be scalar.
-This file belongs in QICLean.
+Changing the direction of the second edge interchanges the two coincidence counts. A plus or minus
+sign for distinct underlying pairs forces one of the two parity blocks to be scalar.
 -/
 
 open Matrix Finset

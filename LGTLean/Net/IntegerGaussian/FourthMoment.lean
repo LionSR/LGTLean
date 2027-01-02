@@ -17,9 +17,7 @@ We prove the estimate of Regev and Stephens-Davidowitz,
 arXiv:1502.04796v3, lines 623–671. We vary the source of the second
 measurement in the variance comparison for the first.
 
-The interface for joint tilts is unsettled. Move this to QICLean
-alongside `SecondVariation` once the joint and scalar moment
-arguments have a common interface.
+The interface for joint tilts is unsettled.
 -/
 
 open Matrix

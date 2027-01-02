@@ -24,8 +24,6 @@ clusters of the quantum Potts model on the space-time torus decay exponentially.
   this decay, on `J`, `β` and the shape of the shells only.
 * `LGT.CubicCells.TorusDecay.mono`, `LGT.CubicCells.frequently_torusDecay`: the decay for one
   coupling in space gives the decay for all smaller ones with the same rate and the same time steps.
-
-This file mentions no quantum model; it belongs in QICLean.
 -/
 
 open Finset

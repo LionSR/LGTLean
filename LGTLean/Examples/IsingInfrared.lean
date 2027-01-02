@@ -30,8 +30,6 @@ and Schwarz gives the claim (`LGT.FieldResponse.sq_sum_sq_le`).
 Infrared bounds from reflection positivity are due to J. Fröhlich, B. Simon and T. Spencer; the
 combination with a double commutator for quantum systems to F. J. Dyson, E. H. Lieb and B. Simon.
 Neither paper was read for this file.
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open LGT.GroupElement (sgn)

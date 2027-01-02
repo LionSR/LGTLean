@@ -32,8 +32,7 @@ coefficients `a_j` and the maps `σ_j` only.
 * If the coefficients are bounded in `p`, then `p H p` is essentially self-adjoint for every `ω`
   (`ManyBody.isSelfAdjoint_closure_cutoff_of_adjointPairs`).
 
-This file mentions no gauge theory and belongs in QICLean. The statements are not taken from a
-source.
+The statements are not taken from a source.
 -/
 
 open LGT

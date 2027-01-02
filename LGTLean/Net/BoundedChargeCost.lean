@@ -19,9 +19,6 @@ of the bonds in space whose flux (`LGT.SpaceTime.squareFlux`) is trivial at all 
 *Proof.* `LGT.SpaceTime.exp_neg_le_mean_fitsTwist` with `ℓ p` the smallest of `|p - x| - 1`,
 `|p - y| - 1` and `M/8`. The costs of the conditions are of the order of `e^{-c |p - x|}`,
 `e^{-c |p - y|}` or `e^{-c M/8}`, and their sum over the sites `p` is bounded.
-
-This file mentions no gauge theory. It moves to QICLean together with
-`LGTLean/Net/RandomCluster.lean`.
 -/
 
 open Finset Filter LGT.Clusters LGT.DecisionTree LGT.RandomCluster LGT.HomogeneousClusters

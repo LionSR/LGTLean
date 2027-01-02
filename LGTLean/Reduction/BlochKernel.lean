@@ -8,11 +8,9 @@ import LGTLean.Reduction.AnalyticLattice
 /-!
 # One Fourier limit for the entire momentum torus
 
-Realize a band by a single kernel on the integer lattice. The choice
-of a limit is made on the hopping coefficients, before choosing a
-momentum. It controls even moving sequences of momenta and permits
-joint analytic continuation to the full strip of the hopping bound.
-This compactness argument belongs in QICLean.
+Realize a band by a single kernel on the integer lattice. The choice of a limit is made on the
+hopping coefficients, before choosing a momentum. It controls even moving sequences of momenta and
+permits joint analytic continuation to the full strip of the hopping bound.
 -/
 
 open Matrix Finset Filter

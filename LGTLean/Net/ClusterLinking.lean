@@ -28,8 +28,6 @@ For a set `ω` of closed plaquettes, a graph on `W`, and a set `E` of open links
 * `LGT.Linking.single_mem_openSpan_iff`: when a link is in their span.
 * `LGT.Linking.finrank_openSpan_union`: **the factorization**: for two parts without a common vertex
   and without links between them the rank is additive.
-
-The statements mention no gauge theory; the file moves to QICLean.
 -/
 
 open Finset

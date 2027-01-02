@@ -7,8 +7,6 @@ import LGTLean.Net.Visibility.Dilation.Unitary
 
 /-!
 # Moving a test across changing wire dimensions
-
-These finite-register lemmas belong with site placement and channels in QICLean.
 -/
 
 open Finset Matrix QuantumCircuit ManyBody.SpectralFlow

@@ -23,8 +23,6 @@ the configurations of a register `B ⊆ X` and those of its image `r(B) ⊆ X'`,
 terms differ there by at most `δ`, have ground state energies on the register that differ by at most
 `δ` (`LGT.FluxTail.abs_groundEnergy_sub_le_of_kernel`).
 
-The statements mention no gauge theory; the file moves to QICLean with `LGT.FluxTail`.
-
 ## Main definitions
 
 * `LGT.FluxTail.IsShiftSystem` — the shifts of the values of the indices.

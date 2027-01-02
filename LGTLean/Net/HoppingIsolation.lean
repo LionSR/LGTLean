@@ -8,9 +8,8 @@ import LGTLean.Net.HoppingComplement
 /-!
 # Isolating an exchange and its signed complement
 
-Projecting successively on tests of equality of two spectator bits implements
-Walsh inversion modulo complementation. This is the branching analogue of
-arXiv:2605.00979v2, lie_qc.tex lines 227–239. Move to QICLean with HoppingGraph.
+Projecting successively on tests of equality of two spectator bits implements Walsh inversion modulo
+complementation. This is the branching analogue of arXiv:2605.00979v2, lie_qc.tex lines 227–239.
 -/
 
 attribute [local instance 100] LieRing.ofAssociativeRing

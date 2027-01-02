@@ -28,8 +28,6 @@ The hypotheses are the influence `c i φ` of the outside of the smallest sub-box
 `C₀ k³ e^{-c₀ k}` for the probability that a shell of the width `k` is not good, and a bound `C₁`
 for the sum of `c` over the cells of a block. That a good shell decouples is proved in
 `LGTLean/Net/GoodShell.lean`.
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open Finset Filter Topology LGT.SpinClusters

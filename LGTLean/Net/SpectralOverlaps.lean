@@ -11,9 +11,6 @@ import Mathlib.Analysis.InnerProductSpace.Spectrum
 Positivity of the product of two overlaps at every eigenvector
 implies positivity of the inner product. Only a finite invariant
 subspace is required.
-
-Move this argument to QICLean once the interface for the
-Gram matrix estimates has settled.
 -/
 
 open scoped InnerProductSpace

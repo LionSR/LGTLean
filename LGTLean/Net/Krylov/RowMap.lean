@@ -10,9 +10,6 @@ import LGTLean.Net.Krylov.CutTable
 
 Only the rows actually read have to agree. In particular
 the formulas for the extra rows need never be specified.
-
-Move this ratio calculation to QICLean once the interface for the
-four-term equations has settled.
 -/
 
 open Finset

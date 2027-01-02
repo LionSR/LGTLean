@@ -10,11 +10,9 @@ import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
 /-!
 # A cyclic leading term and a test for simplicity
 
-A matrix with no entries below the first subdiagonal and no zeros on that
-subdiagonal has a cyclic first vector. Applied to a transposed matrix,
-cyclicity means that an eigenvector is determined by one coordinate. These
-two tests can move to QICLean with the polynomial family interface once it
-has settled.
+A matrix with no entries below the first subdiagonal and no zeros on that subdiagonal has a cyclic
+first vector. Applied to a transposed matrix, cyclicity means that an eigenvector is determined by
+one coordinate.
 -/
 
 open Matrix Finset

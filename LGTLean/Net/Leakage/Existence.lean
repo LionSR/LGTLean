@@ -26,8 +26,6 @@ Schrödinger equation of the interaction picture strongly
 the Schrödinger equation itself (`ManyBody.UnitaryFlow.hasDerivAt_perturb_apply`). Perturbing by
 `W₁ + W₂` is perturbing by `W₁` and then by `W₂` (`ManyBody.UnitaryFlow.perturb_add`), so the part
 of a Hamiltonian that changes a chosen quantum number may be split off in any way.
-
-This file mentions no gauge theory and belongs in QICLean.
 -/
 
 open MeasureTheory intervalIntegral Filter Topology

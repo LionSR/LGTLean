@@ -17,8 +17,6 @@ height `⌈(f - (Λ - m ν)) / ν⌉`, with negative values replaced by zero, is
 `f ≤ Λ` (`ManyBody.stepHeight_le_iff`, `ManyBody.stepHeight_le_natCast_iff`). Hence every theorem
 for a state of height at most `k` and the cutoff `k + m` applies, with `k = 0`, to a state with
 `f ≤ Λ - m ν` and the cutoff `f ≤ Λ`, that is with `m = ⌊(Λ - f_max) / ν⌋`, for every real `Λ`.
-
-These statements mention no gauge theory and belong in QICLean.
 -/
 
 noncomputable section

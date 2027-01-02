@@ -34,8 +34,6 @@ Without a small parameter there is Doeblin's bound: if the joint weight relative
 the common value of `r` is at least `m` times the product of its marginals, the norm is at most
 `1 - m` (`norm_condProj_mul_condProj_sub_le_of_minorization`).
 
-This file mentions no gauge theory and belongs in QICLean.
-
 ## Main statements
 
 * `LGT.ConditionalProjection.norm_sum_mul_le` — the correlation of two functions of zero average.

@@ -11,9 +11,6 @@ import LGTLean.Net.InversePositive.PositiveSection
 Test the retained equation with the constant function and the tail
 equations with absolute values. The outgoing jumps cancel. Only the
 part of the column norms at and beyond the cut is charged.
-
-Move this matrix result to QICLean once the interface for products
-of nonsymmetric factors has settled.
 -/
 
 open Matrix Finset

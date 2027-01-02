@@ -11,8 +11,6 @@ import LGTLean.Net.SpectralFlow.WindowBasis
 A change of coordinates and a scalar shift preserve the low-energy statement with
 the same splitting and exclusion estimates. We use a linear equivalence to do this
 without introducing a second inner product instance on the original space.
-
-This belongs with low-energy spectral theory in QICLean once its interface settles.
 -/
 
 open Matrix

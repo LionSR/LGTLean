@@ -9,10 +9,9 @@ import LGTLean.Net.OrbitCompression
 /-!
 # A bounded quotient for any coloured pair matrix
 
-Use all *realized* ordered pairs of refined colours. With two markers
-per colour the quotient has at most `9 m²` rows, independently of the
-number of vertices. Each row sum can be taken at any representative.
-This file belongs in QICLean.
+Use all *realized* ordered pairs of refined colours. With two markers per colour the quotient has at
+most `9 m²` rows, independently of the number of vertices. Each row sum can be taken at any
+representative.
 -/
 
 open Matrix Finset

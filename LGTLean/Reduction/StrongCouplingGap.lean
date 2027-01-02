@@ -21,8 +21,7 @@ of variables nor on a truncation of `G`.
 This is the case of constant coefficients of the theorem on systems of local shifts,
 `LGT.FluxTail.IsLocalShiftSystem.exists_isGappedGroundStateOn`.
 
-The bounds are the library's own. The statements mention no gauge theory; the file moves to QICLean
-with `LGT.FluxTail`.
+The bounds are the library's own.
 
 ## Main results
 

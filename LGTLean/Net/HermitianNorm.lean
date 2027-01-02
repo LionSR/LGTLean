@@ -12,8 +12,6 @@ import Mathlib.Analysis.CStarAlgebra.Spectrum
 The operator norm of a Hermitian matrix is at most the largest sum `Σ_x |A_xy|` of a column, since
 it is the spectral radius and the largest row sum is a norm of the algebra of matrices.
 
-This file mentions no gauge theory and belongs in QICLean.
-
 ## Main results
 
 * `Matrix.IsHermitian.l2_opNorm_le_of_sum_norm_le`.

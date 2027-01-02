@@ -24,8 +24,7 @@ additive subgroup of the integer fields.
 power of the scale in the derivative. The monotonicity is weak.
 See `docs/paper-gaps/rsd15_covariance_derivative.tex`.
 
-The interface for the quadratic probes is still unsettled. This
-moves to QICLean with `QuadraticProbe` when it is fixed.
+The interface for the quadratic probes is still unsettled.
 -/
 
 open Matrix

@@ -17,8 +17,6 @@ and `β_i` on `f_i, f_{i+1}`, the sum over all sequences of the product of two s
 a transfer recursion. It involves the products of determinants whose sizes differ by one, with the
 last label fixed (`ManyBody.pairSum_succ`, `ManyBody.leftSum_succ`), provided that the products
 `β_i β'_i` vanish.
-
-The file states no gauge theory and belongs in QICLean.
 -/
 
 open Finset Matrix

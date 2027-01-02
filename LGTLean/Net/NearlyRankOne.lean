@@ -17,8 +17,6 @@ Let `A` be a Hermitian matrix of the size `n` whose elements differ by at most `
 *Proof.* `A - (m - c J)` has the norm at most `n δ`, so every eigenvalue of `A` is close to one of
 the two values. The trace determines how many of them are close to `m - n c`, unless `c` is of the
 order `δ`, when the two values agree up to the error.
-
-This file mentions no gauge theory and belongs in QICLean.
 -/
 
 open Finset

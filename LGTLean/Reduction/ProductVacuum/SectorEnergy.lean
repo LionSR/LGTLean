@@ -32,8 +32,6 @@ covers charges that are carried by many light excitations and those carried by a
 states of every site, and on these the theorem on several scales
 (`LGT.ProductVacuum.IsRelativelyWeak.exists_isDressedVacuum`) applies. The lowest eigenvalue of the
 finite matrix is a trial energy, so at least `E₀`.
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open ManyBody

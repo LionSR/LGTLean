@@ -13,9 +13,6 @@ import Mathlib.Order.Interval.Finset.Nat
 Consecutive output edges use the same solve until the block
 number changes. The blocks can be traversed outwards in two
 passes, saving the central data for the beginning of each.
-
-Move this ratio calculation to QICLean once the interface for the
-four-term equations has settled.
 -/
 
 open Finset

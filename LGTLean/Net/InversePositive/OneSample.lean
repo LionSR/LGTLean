@@ -12,9 +12,6 @@ import Mathlib.LinearAlgebra.Eigenspace.Basic
 At a positive product eigenvalue, equality of the two boundary
 values in the system with negative coupling is a single linear
 condition. Its kernel vanishes on the eigenspace.
-
-Move this matrix result to QICLean once the interface for products
-of nonsymmetric factors has settled.
 -/
 
 open Matrix Finset

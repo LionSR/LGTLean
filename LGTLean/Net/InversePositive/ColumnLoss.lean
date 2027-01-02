@@ -11,9 +11,6 @@ import LGTLean.Net.InversePositive.TailBudget
 Strict column dominance makes every collection of off-diagonal
 costs smaller than half the absolute column sum. For a jump across
 two sites, only one entry of the column is used.
-
-Move this matrix result to QICLean once the interface for products
-of nonsymmetric factors has settled.
 -/
 
 open Matrix Finset

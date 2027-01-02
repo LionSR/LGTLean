@@ -12,8 +12,6 @@ Use the same translated grid in every direction. Each coordinate can rule out at
 one colour, even on tori whose side is not divisible by the grid spacing. The shift and
 the radius required for each colour can be chosen independently. The coordinate map
 need not be injective, so multiple links or spins at one site pose no problem.
-
-This belongs with spectral flow in QICLean once the local net interface settles.
 -/
 
 open Finset

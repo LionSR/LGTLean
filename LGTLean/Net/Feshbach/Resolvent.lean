@@ -17,8 +17,6 @@ degenerate perturbation theory `R = (1 - P) h⁻¹ (1 - P)`. This file proves th
 Hilbert space, is unique, symmetric and bounded by `1 / g`, and the elementary inequality behind
 the lower bounds of the Feshbach–Schur method (`LGT.Feshbach.sub_sq_div_le_re_inner_add`).
 
-This file states no gauge theory, and belongs in QICLean.
-
 Source: the reduced resolvent is `S₀ = (1 - P₀)(H₀ - E₀)⁻¹(1 - P₀)` of standard degenerate
 perturbation theory, as in the comparison of perturbative methods of S. Bravyi, D. P. DiVincenzo
 and D. Loss, Ann. Phys. 326 (2011) 2793, arXiv:1105.0675, `longSWpaper_v5.tex`, lines 232–305.

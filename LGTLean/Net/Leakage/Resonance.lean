@@ -19,8 +19,6 @@ and after the time `π / (2 δ)` the configuration `i` has become `j`, however s
 whatever the other energies are. It follows that a perturbation cannot be suppressed by an energy
 that vanishes in the difference of two configurations coupled by it.
 
-This file mentions no gauge theory and belongs in QICLean.
-
 ## Main results
 
 * `ManyBody.IsGeneratedBy.apply_of_eigenvector`.

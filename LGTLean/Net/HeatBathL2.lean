@@ -25,8 +25,6 @@ locate the least positive point of the spectrum, even when there is no eigenbasi
 
 The reference product laws can be arbitrary Borel probabilities. The element `1` is a
 placeholder for forgotten coordinates in `keep`. No algebraic operations on spins are used.
-
-This file belongs in QICLean together with the product forms and the general operator gap.
 -/
 
 noncomputable section

@@ -10,8 +10,6 @@ import LGTLean.Net.UniformMarginal.BellCorrection
 
 The pair in the amplitude formula is left unnormalized, so the formula
 is valid on a linear space without any square roots.
-
-The tensor product arguments belong in QICLean with the cut interface.
 -/
 
 open Matrix Finset

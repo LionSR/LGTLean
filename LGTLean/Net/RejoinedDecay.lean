@@ -24,9 +24,6 @@ time.
   and a gap above them (`LGT.SpaceTime.RejoinedAgree.exists_levels`).
 
 The proof is `LGT.SpaceTime.offProb_le`.
-
-This file mentions no gauge theory. It moves to QICLean together with
-`LGTLean/Net/SpaceTimeTorus.lean`.
 -/
 
 open Finset Filter LGT.Clusters LGT.DecisionTree LGT.RandomCluster LGT.HomogeneousClusters

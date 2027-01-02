@@ -10,8 +10,6 @@ import LGTLean.Net.Visibility.Dilation.Purification
 
 Support is preserved even between different environment configurations.
 Compression of these physical blocks is what controls a joint test.
-
-These finite-register lemmas belong with site placement and channels in QICLean.
 -/
 
 open Finset Matrix QuantumCircuit ManyBody.SpectralFlow

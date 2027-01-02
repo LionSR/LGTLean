@@ -24,9 +24,6 @@ components. The sum of the norms of the components with `J(a) ≠ 0` measures th
 the group element at the site `a` (`ManyBody.SiteResolution.siteNorm`); it vanishes exactly when `F`
 does not depend on it and obeys a Leibniz inequality.
 
-The file mentions no gauge theory and belongs in QICLean; it is stated here while its interface is
-unsettled, and moves there together with `LGTLean/Reduction/ProductGroundGap.lean`.
-
 ## Main definitions
 
 * `ManyBody.IsGappedKernel` — the hypotheses on `c`.

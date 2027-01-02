@@ -11,8 +11,6 @@ import LGTLean.Net.SpectralFlow.BandProduct
 A single relative estimate, `kernel_zero_le_bandMass`, lets us use the first filter
 as a uniform integrable majorant for the product. A second absolute estimate on the
 normalization, costing only a linear factor in the index, controls the far tail.
-
-This belongs with the spectral filter bounds in QICLean.
 -/
 
 open MeasureTheory Real

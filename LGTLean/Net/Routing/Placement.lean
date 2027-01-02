@@ -10,8 +10,6 @@ import LGTLean.Net.Routing.Path
 
 Site inclusion preserves the charge for a pair update. All other
 positions retain their data throughout the program.
-
-This finite-register construction belongs with the unitary circuit model in QICLean.
 -/
 
 open Finset

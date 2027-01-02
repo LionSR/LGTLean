@@ -28,8 +28,6 @@ There is no hypothesis on the finiteness of the energies or of the entropies.
 `w_{ik} = |⟨ψ_k, φ_i⟩|²` one has `η(q_i) ≤ ∑_k w_{ik} (p_k - q_i - q_i log p_k)`, and
 `∑_k w_{ik} λ_k ≤ ⟨φ_i, H φ_i⟩` in the sense of forms
 (`LGT.IsThermalFamily.sum_mul_sq_norm_inner_le`).
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open ManyBody

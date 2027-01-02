@@ -15,9 +15,6 @@ For a derivation `δ` of a commutative ring and an element `f`, the determinants
 `W n = det (δ^(i+j) f)`, `i, j < n`, satisfy the Toda equation
 `W (n+2) W n = W (n+1) δ²(W (n+1)) - (δ (W (n+1)))²` (`Matrix.hankelDet_toda`). It follows from the
 Desnanot–Jacobi identity `Matrix.det_mul_det_toBlocks₁₁`, proved here over any commutative ring.
-
-Nothing in this file mentions a gauge theory; it is stated here for the one-link integral of
-`LGTLean.Examples.OneLink` and belongs in QICLean once a second use fixes its interface.
 -/
 
 open Finset

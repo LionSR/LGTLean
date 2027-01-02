@@ -38,8 +38,6 @@ the third order has the additional term.
 In a star algebra with `𝒟 (X*) = 𝒟(X)*` and `L (X*) = -(L X)*`, a self-adjoint `V` and real `ε`,
 the generator is antihermitian, `e^S` is unitary and `K` is self-adjoint.
 
-The file states no gauge theory and belongs in QICLean.
-
 ## Main results
 
 * `ManyBody.BlockSplitting.coeff_two` to `ManyBody.BlockSplitting.coeff_four`,

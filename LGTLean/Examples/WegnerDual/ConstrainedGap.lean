@@ -15,9 +15,6 @@ entries in each row and column, and the constraint `C i` fails with small amplit
 of `Q j` whenever `Touch i j`, then `A = ∑ i, C i * Q i` satisfies `A² ≥ (3/7) A`
 (`sq_ge_of_touch`). The proof bounds the anticommutators of the projections `C i * Q i` from below
 and applies the finite-overlap martingale lemma of QICLean.
-
-Nothing here refers to gauge theory: the file belongs in QICLean and moves there with the next
-change of the pin.
 -/
 
 open Finset

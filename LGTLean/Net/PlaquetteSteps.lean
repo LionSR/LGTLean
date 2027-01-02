@@ -27,8 +27,6 @@ plaquette, so the dual Ising model has the couplings `1 - q p`.
 
 These are the hypotheses `hg₁` and `hδ₂` of `LGT.Clusters.sum_isBad_le`. The decay of the
 correlations is a hypothesis here.
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open Finset LGT.Ising LGT.Clusters LGT.SpinClusters

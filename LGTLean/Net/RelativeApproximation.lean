@@ -11,9 +11,6 @@ import LGTLean.Net.PositiveExpansion
 The two sources of error can be budgeted separately even if
 the summands are far from orthogonal. All statements are invariant
 under common rescaling of the target and its approximation.
-
-Move this estimate to QICLean after testing the interface on the
-vertex and its truncations.
 -/
 
 open Finset

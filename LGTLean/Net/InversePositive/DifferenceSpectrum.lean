@@ -12,9 +12,6 @@ A normalized connected Z-matrix cannot have a nonconstant
 subsolution at level one. The same holds for a product. This rules
 out a resonance when lifting from the quotient, even if the product
 has no known self-adjoint realization.
-
-Move this matrix result to QICLean once the interface for products
-of nonsymmetric factors has settled.
 -/
 
 open Matrix Finset

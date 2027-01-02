@@ -28,8 +28,6 @@ number of steps since the last end of a unit of time, is a bound for such a vert
 `g (r + 8 λ (u (g e^r)² - 1)) (1 + J / m) ≤ J (g - 1)` (`isBound_of`), where `u` is the weight of a
 link in space. A block that is met contains a vertex of the cluster that is in `S`, or at the end of
 a unit of time, or at an open link in space (`exists_reason`).
-
-The statements mention no gauge theory; the file moves to QICLean.
 -/
 
 open Finset LGT.SpinClusters LGT.ClusterGrowth

@@ -31,8 +31,6 @@ L(t) ≤ |S₀| c d! (1 - e^{-μ})^{-(d + 1)} (2 + v |t|)^d ,
 the volume of the light cone, independent of the finite set `Λ` in which the evolution takes place.
 The set of sites may be infinite.
 
-This file mentions no gauge theory and belongs in QICLean.
-
 Source: arXiv:1509.05386, `lem: lr`, line 1192, and `eq: integrals`, line 1210.
 
 ## Main definitions

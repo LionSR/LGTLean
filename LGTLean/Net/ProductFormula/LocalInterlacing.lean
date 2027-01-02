@@ -47,8 +47,6 @@ single terms enter.
 
 The norms are those of the whole evolution: `Σ_j ‖V_j‖` is of the order of the number of terms.
 
-This file mentions no gauge theory and belongs in QICLean.
-
 Source: the transformations of a digital simulation by products of local symmetries are those of
 Tran, Su, Carney and Taylor, arXiv:2006.16248, `main-arxiv.tex`, lines 722–852, where they are
 studied numerically for one-dimensional quantum electrodynamics. The statements are not in the

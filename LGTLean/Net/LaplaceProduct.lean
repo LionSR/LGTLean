@@ -11,9 +11,6 @@ import Mathlib.Analysis.Calculus.ContDiff.FiniteDimension
 
 If `V` grows quadratically away from its zero set `K` (`Laplace.Certificate`), then
 `x ↦ ∑ l, V (x l)` on a finite product grows quadratically away from the product of the zero sets.
-
-Like `LGTLean/Net/LaplaceZeroSet.lean`, this file mentions no gauge theory and belongs in Mathlib
-or QICLean.
 -/
 
 open Set

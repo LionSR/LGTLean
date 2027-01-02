@@ -12,8 +12,6 @@ A pair of band symmetries commute up to a nontrivial phase. Their local
 approximations commute after compression by a new test. If the symmetries
 move through the previous tests at small relative cost, the new test
 must reduce the Hilbert–Schmidt norm by a fixed factor.
-
-This belongs with the finite-dimensional subspace tools in QICLean.
 -/
 
 open Matrix Finset

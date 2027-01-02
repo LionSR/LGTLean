@@ -38,7 +38,7 @@ open FermionFock
 namespace FermionFock
 
 /-- An embedding of modes is injective on operators, because the operators of a Fock space are a
-simple ring. This statement belongs in QICLean. -/
+simple ring. -/
 theorem embedModes_injective {m n : Type*} [Fintype m] [DecidableEq m] [Fintype n] [DecidableEq n]
     (f : m ↪ n) : Function.Injective (embedModes f) := by
   let := LinearOrder.lift' _ (Fintype.equivFin m).injective

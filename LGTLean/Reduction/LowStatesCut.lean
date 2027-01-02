@@ -13,8 +13,6 @@ eigenvectors of `H = d + T`, with energies of at most `E₀ + δ`. For every `ε
 set `B` of the exhausting sequence such that the restriction to `B` is injective on the span of the
 `Ψ_i`, and the energy of every restricted vector `y` is at most `(E₀ + δ + ε) ‖y‖²`. So the
 Rayleigh bounds of `H` on finitely supported functions see the whole low space.
-
-The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open Filter ManyBody LGT.LocalCutoff

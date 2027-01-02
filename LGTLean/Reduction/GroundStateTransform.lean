@@ -20,8 +20,6 @@ all states and `W Ω` lies in `K`, then `W Ω` is a ground state of `d + T` with
 
 For a gauge theory `K` is the space of the gauge-invariant vectors, `T` the interaction with
 fermions and `T'` the one after their elimination.
-
-The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open ManyBody

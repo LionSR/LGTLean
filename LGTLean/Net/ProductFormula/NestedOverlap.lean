@@ -14,8 +14,6 @@ and with terms of norm at most `ω`, each related to at most `Δ` terms, the wei
 triples is at most `8 ω³ Δ²` for each term (`ProductFormula.nestedOverlapSum_le`). The nested
 commutators are those of arXiv:1804.02082, `Secondorder`, lines 549–555.
 
-This file mentions no gauge theory and belongs in QICLean.
-
 ## Main definitions
 
 * `ProductFormula.nestedOverlapSum` — the weighted count of overlapping triples.

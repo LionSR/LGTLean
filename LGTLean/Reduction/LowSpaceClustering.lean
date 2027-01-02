@@ -27,8 +27,6 @@ projection onto their span. For local operators `A`, `B` that are far apart and 
 
 The statement is that of arXiv:2001.06458v3, `prop:clustering` (lines 356–364), for spins with
 bounded terms. Here the energy may be unbounded, and the gap is needed on `K` only.
-
-The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open Filter ManyBody MeasureTheory SpectralFilter Topology LGT.LocalCutoff

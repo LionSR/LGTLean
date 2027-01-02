@@ -20,8 +20,6 @@ elements.
 * `LGT.SpinClusters.IsBox.outerChains_le`: the chains that the outside spans on a set `L` of
   spins of the inner system, if the elements outside of the inner system only touch spins in a set
   `B`: they are bounded by those in the inner system with all spins in `B` fixed.
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open Finset LGT.Ising LGT.Linking

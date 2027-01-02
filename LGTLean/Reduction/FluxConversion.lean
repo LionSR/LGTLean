@@ -25,8 +25,6 @@ these operators act on states with an energy `h¹ ≥ J₁`.
 The values of `h¹` and of `h²` inside `X` are supposed to determine each other together with a third
 quantity that has at most `M^|X|` values (`LGT.PatternGap.IsWallRefinement`); this costs `2 log M`
 of the exponential weight.
-
-The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open ManyBody LGT.FluxTail LGT.ProductVacuum

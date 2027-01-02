@@ -12,9 +12,6 @@ import LGTLean.Net.LogConcavity.RelativeRatios
 A segment with a margin of k sites gives multiplicative error
 at most exp(7^(-k-1)) on each adjacent ratio. Only the endpoints
 of the segment can affect the answer.
-
-Move this ratio calculation to QICLean once the interface for the
-four-term equations has settled.
 -/
 
 open Finset

@@ -44,8 +44,6 @@ dimension `d ≥ 2`, where `|Z|` is of the order `(diam Z)^d`; there one would h
 commutators differently, for example with conditional expectations onto regions, which a net of
 algebras need not have.
 
-This file mentions no gauge theory and belongs in QICLean.
-
 Source: arXiv:1509.05386, lines 656–673 and `thm: mainstatic`, lines 785–811, for the exponential in
 the number of sites; the other weights are not in the source.
 

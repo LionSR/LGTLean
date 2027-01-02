@@ -10,9 +10,6 @@ import LGTLean.Net.Krylov.RatioPass
 
 The left and right scans run only to the requested endpoints.
 No array indexed by the full length of the chain is created.
-
-Move this ratio calculation to QICLean once the interface for the
-four-term equations has settled.
 -/
 
 open Finset

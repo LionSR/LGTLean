@@ -57,7 +57,7 @@ coefficient would need moments of the energy.
 matter, so that terms defined there can be extended by any constants; negative times are treated by
 reversing the terms.
 
-These statements mention no gauge theory and belong in QICLean. They are not taken from a source.
+They are not taken from a source.
 -/
 
 open MeasureTheory NormedSpace Set Finset ManyBody AffineMap

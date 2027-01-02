@@ -11,8 +11,6 @@ import LGTLean.Net.EntanglementEntropy
 If the coefficients `M x y` of a vector on two index sets vanish unless `x` and `y` lie in the
 ranges of two injective maps `i` and `j`, the entanglement entropy of `M` is that of `M ∘ (i, j)`
 (`LGT.SiteEntropy.entanglementEntropy_comp`). In words: states that do not occur may be left out.
-
-The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open Matrix

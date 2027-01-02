@@ -11,9 +11,6 @@ import LGTLean.Net.SpectralSubspace
 
 To compute a subspace probability it suffices to classify each
 basis vector as either inside or orthogonal.
-
-These finite-system lemmas belong with measurement in QICLean once
-the subspace and weight interfaces settle.
 -/
 
 open Finset Matrix

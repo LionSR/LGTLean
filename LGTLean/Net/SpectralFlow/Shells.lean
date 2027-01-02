@@ -12,8 +12,6 @@ Use separate rates for the diameter of each support and the sum over all radii.
 The weight `exp(a d^α)` pays for propagation, while a fixed decay `exp(-2 b r^β)`
 pays for the polynomial number of centres and the volume of each support. The
 resulting bound is uniform in `a ≤ b`, `α ∈ (0,1]`, and the number of sites.
-
-This belongs with the weighted propagation estimate in QICLean once local nets move there.
 -/
 
 open Finset

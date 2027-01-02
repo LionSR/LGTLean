@@ -13,8 +13,6 @@ Use a distance function that vanishes on the entire initial support.
 The rapid tail gives high precision far away. A second tail, uniform
 in the filter index, lets us control the same observable near a crossing.
 The estimates do not depend on the size of the initial support.
-
-This belongs with spectral flow in QICLean once the local net interface settles.
 -/
 
 open Finset Matrix SpectralFilter

@@ -25,9 +25,6 @@ It is used for the Schur orthogonality relations of a compact group
 (`LGTLean/Realization/CompactSchur.lean`) and for complete reducibility
 (`LGTLean/States/CompactReducibility.lean`).
 
-This file mentions no gauge theory; it belongs in QICLean and moves there together with those
-files.
-
 Source: Kull, Molnár, Zohar and Cirac, arXiv:1708.00362v2, line 446 (`G` finite or compact Lie).
 
 ## Main results

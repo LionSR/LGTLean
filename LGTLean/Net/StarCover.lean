@@ -16,8 +16,6 @@ that lie in a common star, the union of the stars that meet `X` (`ManyBody.starH
 class (`ManyBody.starHull_mem_connectedUnions`). It contains `X`, has at most `s m |X|` sites if a
 star has at most `s` sites and a site is in at most `m` stars, and it is carried along by the
 permutations of the sites that permute the stars.
-
-The file mentions no gauge theory and belongs in QICLean.
 -/
 
 namespace ManyBody

@@ -23,7 +23,7 @@ A graph with the edges `i ∈ ι` from `a i` to `b i`, and an abelian group `A`.
   coefficients in any abelian group, except zero.**
 
 `LGTLean/Net/ClusterLinking.lean` has the first three over a field, where the chains are vector
-spaces; here they are groups. The statements mention no gauge theory; the file moves to QICLean.
+spaces; here they are groups.
 -/
 
 open Finset

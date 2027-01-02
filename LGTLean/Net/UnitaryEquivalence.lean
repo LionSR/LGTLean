@@ -20,8 +20,6 @@ then agrees:
   extends to a unitary map (`ManyBody.exists_unitary_of_inner`), and it carries the closure of the
   first operator into the closure of the second
   (`ManyBody.IsCompactResolvent.mem_graph_closure_map_iff`, `ManyBody.exists_unitary_closure`).
-
-No gauge theory is mentioned; the file moves to QICLean with `LGTLean/Net/MinMaxValue.lean`.
 -/
 
 open LGT

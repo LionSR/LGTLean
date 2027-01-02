@@ -40,8 +40,6 @@ For the Hilbert space of an invariant state `ω` and `v = X Ω - ω(X) Ω` the c
 `ω(X† τ_{-t}(X)) - |ω(X)|²` (`ManyBody.IsStateFlow.inner_excitationVector`).
 
 A lower bound for the gap does not follow from finitely many values of correlation functions.
-
-This file mentions no gauge theory and belongs in QICLean.
 -/
 
 open Filter MeasureTheory ProbabilityTheory Set Topology

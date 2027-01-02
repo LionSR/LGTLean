@@ -11,8 +11,6 @@ import LGTLean.Net.SpectralFlow.PeriodicCover
 The first two colours only need the original test radius. Choose windows of lengths
 4r, 4r and 8r so a period of 16r suffices. Each surviving coordinate interval has
 diameter strictly less than 22r, including the remainder of an uneven division.
-
-This belongs with spectral flow in QICLean once the local net interface settles.
 -/
 
 open Finset

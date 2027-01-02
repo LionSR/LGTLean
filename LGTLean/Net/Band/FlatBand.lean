@@ -14,7 +14,6 @@ Hamiltonian need not be local. Locality estimates must be applied to the
 original Hamiltonian, with the difference of the two evolutions accounted for.
 
 This is a finite-dimensional result for the `IsGappedVacua` interface of LGTLean.
-It can move to QICLean with that interface.
 -/
 
 open Matrix ManyBody SpectralFilter

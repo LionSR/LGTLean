@@ -32,8 +32,6 @@ The matrix `Y` is that of Hilbert's inequality, `Y_jk = 1 / (π (k - j))` for `j
 `‖Y‖ ≤ 1` follows from
 `x* (1 - H) x = (2 π²)⁻¹ ∫ t |∑ j, conj (x_j) e^{ijt}|² dt ≥ 0` over `[0, 2 π]` with `Y = i H`.
 
-The file states no gauge theory and belongs in QICLean.
-
 Hilbert's inequality and the unboundedness of the triangular truncation are classical; both are
 proved here and not taken from a source.
 

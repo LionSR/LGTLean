@@ -34,8 +34,6 @@ height at the cutoff is bounded by the leakage of this height, which depends on 
 of this height only. For the terms outside `R` one uses the distance of `O'` from the operators that
 commute with the influence of the term, which is bounded by the propagation with weights.
 
-These statements mention no gauge theory and belong in QICLean.
-
 *Sources.* Tong, Albert, McClean, Preskill and Su, arXiv:2110.06942, `main_quantum.tex`, line 486,
 raise the question of bounds for local observables that respect locality. The bound of this file is
 not in the source.

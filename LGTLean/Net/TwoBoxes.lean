@@ -13,8 +13,6 @@ common. `LGT.SpinClusters.coupledMean_union_le`: the mean of a product of spins 
 at most the product of the two means with fixed spins at the boundaries. With the second inequality
 of Griffiths, the correlation of the two products lies between the products of the means with free
 and with fixed boundaries.
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open Finset LGT.Ising

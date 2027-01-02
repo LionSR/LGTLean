@@ -32,9 +32,6 @@ law of compact QED with static charges, `div_n L = Q_n`) and lines 871–884 (th
 with static charges modulo `N`). The comparison of the two Gauss laws is ours here; it is the
 statement, in the case at hand, that the incidence matrix of a graph is totally unimodular.
 
-This file mentions only graphs and abelian groups; it belongs in QICLean or Mathlib with
-`LGT.Lattice` once the interface of lattices is settled there.
-
 ## Main results
 
 * `LGT.Lattice.sum_divergence_reachable` — the divergences of a flux sum to zero over the vertices

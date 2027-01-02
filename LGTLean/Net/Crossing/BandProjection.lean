@@ -13,8 +13,6 @@ import QICLean.Entropy.VonNeumann.MaximallyMixedSubspace
 If a matrix and its adjoint preserve a subspace, the matrix commutes
 with its projection. This lets us estimate the rejected weight summed
 over a basis, without choosing a preferred vector inside the band.
-
-This belongs with the finite-dimensional subspace tools in QICLean.
 -/
 
 open Matrix Finset

@@ -20,9 +20,6 @@ twist `c e ∈ K` of every bond `e` in space: `α Σ_e 1{s_{src e} c_e = s_{dst 
   largest one without them.
 * `LGT.SpaceTime.exists_eigenvalue_ge_of_prob`: **if for all large `k` it is at least `e^{-C k}` for
   `k` units of time, the largest eigenvalue with the twists is at least `λ - C`.**
-
-This file mentions no gauge theory. It moves to QICLean together with
-`LGTLean/Net/RandomCluster.lean`.
 -/
 
 open Finset Filter Matrix Topology LGT.DecisionTree LGT.RandomCluster LGT.HomogeneousClusters

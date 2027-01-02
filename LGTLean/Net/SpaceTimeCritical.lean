@@ -24,9 +24,6 @@ a wired boundary at the distance `2n`.
 
 *Proof of the first statement.* `θ_1` tends to zero for `t → -∞`, uniformly in `m`, and one small
 number is sufficient by `LGT.UniformSharpness.exists_decay`.
-
-This file mentions no gauge theory. It moves to QICLean together with
-`LGTLean/Net/RandomCluster.lean`.
 -/
 
 open Filter Set Topology LGT.HomogeneousClusters

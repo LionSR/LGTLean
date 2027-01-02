@@ -11,8 +11,6 @@ import LGTLean.Net.SpectralFlow.Amplification
 Combine two whole orbits by taking products. The normalized Gram bound for the product
 is at most the product of the bounds plus the correlation error between the groups.
 This permits large buffers only near the root of a balanced tree.
-
-This belongs with the matrix subspace tools in QICLean once their interface settles.
 -/
 
 open Finset Matrix

@@ -8,9 +8,8 @@ import LGTLean.Reduction.EigenvalueMatching
 /-!
 # Matching an exact spectrum to a Hermitian approximation
 
-An infinite-volume limit may identify only a characteristic polynomial.
-Matching its roots with multiplicities suffices, without a global choice of
-a basis of eigenvectors, even at a crossing. This file belongs in QICLean.
+An infinite-volume limit may identify only a characteristic polynomial. Matching its roots with
+multiplicities suffices, without a global choice of a basis of eigenvectors, even at a crossing.
 -/
 
 open Matrix Polynomial

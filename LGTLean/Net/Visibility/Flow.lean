@@ -8,8 +8,6 @@ import LGTLean.Net.SpectralFlow.Geometry
 
 /-!
 # Spatial extent of light cones with free singleton gates
-
-These finite-register lemmas belong with site placement and channels in QICLean.
 -/
 
 open Finset Matrix QuantumCircuit

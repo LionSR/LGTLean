@@ -21,8 +21,6 @@ have no negative spin. A hop moves one fermion between neighbouring vertices.
   and the same vertices outside an interval, are equal.
 * `LGT.SpinHalfChain.eq_of_closed`: **the hops in an interval connect all paths with the same
   number of fermions and the same vertices outside.**
-
-The statements mention no gauge theory; the file moves to QICLean.
 -/
 
 namespace LGT

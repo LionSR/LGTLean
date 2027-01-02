@@ -18,8 +18,6 @@ extends to a contraction of the Hilbert space of the site, and acts as a bounded
 `A_{ij}(t)` on `ℓ²(𝔼 → κ)` at the site `t` (`ManyBody.siteOperator`), with the matrix elements
 `⟨x|A_{ij}(t)|y⟩ = ⟨x_t|A_{ij}|y_t⟩` for `x = y` outside `t`, an operator on the site `t`
 (`ManyBody.siteOperator_mem`).
-
-This file mentions no gauge theory and belongs in QICLean.
 -/
 
 open LGT

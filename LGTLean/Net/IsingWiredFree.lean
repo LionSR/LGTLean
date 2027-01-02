@@ -29,8 +29,6 @@ partition of `x, b, c` by the other links only, and the combination
 the second one, the sum of `X` over the links is `2 (1 + s)` times the derivative of the difference
 of the logarithms of the two partition functions, which is bounded by the size of the boundary, and
 the mean value theorem applies.
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open Finset LGT.RandomCluster

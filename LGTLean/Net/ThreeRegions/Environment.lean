@@ -10,8 +10,6 @@ import LGTLean.Net.Visibility.Dilation.Blocks
 
 Observation on the physical system acts separately on each slice.
 The extension is a unital star algebra homomorphism, hence contractive.
-
-These finite-register lemmas belong with site placement and channels in QICLean.
 -/
 
 open Finset Matrix ManyBody.Visibility.Dilation

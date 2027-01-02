@@ -12,8 +12,6 @@ Keep a term precisely when its support is contained in the new region. Cutting t
 agrees with cutting to the intersection. Both propagation and the cost of further cuts
 then have the same bounds in every subsystem. The choice is independent of the weight,
 so a near and a far estimate can be used on successive cuts of the same operator.
-
-This belongs with spectral flow in QICLean once the local net interface settles.
 -/
 
 open Finset ProductFormula SpectralFilter

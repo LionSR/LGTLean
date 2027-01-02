@@ -12,9 +12,6 @@ import LGTLean.Net.LogConcavity.Window
 An upper bound on the output integers need only accommodate
 the desired rounding error. It need not depend on any ratio of
 the original sequence.
-
-Move these finite-sequence estimates to QICLean once the
-application to vertex truncation has settled.
 -/
 
 open Finset

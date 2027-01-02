@@ -18,7 +18,6 @@ the exit link from `F` leaves a connection to its other end. This gives
 `restrictedSusceptibility_le` with the *same* partition function throughout.
 
 This is a finite-graph estimate for Section 1 of `docs/conjectures/z2_phase_diagram.md`.
-It belongs with `IsingSimonLieb` when the high-temperature expansion moves to QICLean.
 -/
 
 open Finset

@@ -27,8 +27,6 @@ hypothesis of the chessboard estimate (`ReflectionMaximum.chessboard_torus`).
 *Proof.* Given the variables that are fixed, the sum is a product of a sum over the variables on
 the right and one over those on the left. The reflection exchanges the two. No factor has to be of
 positive type, since the planes of the reflection contain the variables that couple the two sides.
-
-The file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open Finset Function

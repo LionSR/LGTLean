@@ -11,9 +11,6 @@ import LGTLean.Net.LogConcavity.RelativeRatios
 For local ratios with log error at most e, multiplication by
 1−e prevents any overshoot. A small additive rounding error
 can then be propagated in the original units.
-
-Move these finite-sequence estimates to QICLean once the
-application to vertex truncation has settled.
 -/
 
 open Finset

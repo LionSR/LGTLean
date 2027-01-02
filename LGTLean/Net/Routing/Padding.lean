@@ -10,8 +10,6 @@ import LGTLean.Net.Routing.Product
 
 Keep the physical value in slot zero and all other symbols fixed to
 the identity. The same padding is used for every observable state.
-
-This finite-register construction belongs with the unitary circuit model in QICLean.
 -/
 
 open Finset

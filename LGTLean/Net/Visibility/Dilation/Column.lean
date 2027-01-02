@@ -11,8 +11,6 @@ import LGTLean.Net.Visibility.Dilation.Output
 Apply the QICLean unitary dilation theorem at the given depth.
 The only circuit-dependent quantity in the estimate is how many
 readouts can be missed by one forward cone.
-
-These finite-register lemmas belong with site placement and channels in QICLean.
 -/
 
 open Finset Matrix QuantumCircuit ManyBody.SpectralFlow

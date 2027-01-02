@@ -11,9 +11,6 @@ import LGTLean.Net.Krylov.ResidualBand
 Self-adjointness gives a discrete commutator identity. Sum it
 along one row after multiplying by positive weights. The bound
 uses the two shift estimates and costs no factor of the dimension.
-
-Move these norm estimates to QICLean once the vertex application
-has settled.
 -/
 
 open Finset

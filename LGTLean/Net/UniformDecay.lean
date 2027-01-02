@@ -29,8 +29,6 @@ we have `f k ≤ e^{-c'' u}`. This is repeated with steps of the lengths `2^{-j}
 that the shorter steps do not matter. The result is `Σ_{i<k} f i ≤ 4 √k` at `t₁ - (t₁ - t₀)/3`. By
 the inequality `f k ≤ e^{-c'' √k}` after the second third of the way, so the sum over all `k` is
 finite, and the inequality on the last third gives exponential decay.
-
-This file mentions no gauge theory and no clusters; it belongs in QICLean or Mathlib.
 -/
 
 open Finset Filter Set

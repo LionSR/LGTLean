@@ -17,9 +17,6 @@ import LGTLean.Net.SpaceTimeTiles
   time the mean changes at most by a constant times the change of a coupling, with a constant that
   depends on the box but not on the number of the time steps**, for every boundary. In a unit of
   time a finite box has in the mean only finitely many open bonds in space and closed bonds in time.
-
-This file mentions no gauge theory. It moves to QICLean together with
-`LGTLean/Net/SpaceTimeTorus.lean`.
 -/
 
 open Finset LGT.HomogeneousClusters LGT.BadChains LGT.DecisionTree LGT.RandomCluster

@@ -8,9 +8,6 @@ import LGTLean.Net.Visibility.Dilation.Protocol
 
 /-!
 # Energy fluctuation estimates for channel outputs
-
-These finite-system lemmas belong with measurement in QICLean once
-the subspace and weight interfaces settle.
 -/
 
 open Finset Matrix QuantumCircuit ManyBody.Crossing

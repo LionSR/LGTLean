@@ -25,8 +25,6 @@ The creators that remain after the two steps have the third order `u`. Between a
 without energy they contribute `2 u J ‖ψ‖ ‖(1 - P) χ‖ ≤ u (D / η + η J ‖ψ‖²)`
 (`LGT.PatternGap.abs_inner_creatorPair_le`), which with `η` of the second order is a small part of
 the energy and a term of the fifth order.
-
-The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open ManyBody LGT.FluxTail LGT.ProductVacuum Filter Topology

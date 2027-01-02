@@ -20,8 +20,6 @@ fermions has a positive overlap with the product of the pairs, which is a single
 So `Φ` is a singlet. An eigenvector with another number of fermions has a nonzero image with `N`
 fermions under a power of `P` or `P†`, with the same eigenvalue. The image is orthogonal to `Φ`, and
 therefore its eigenvalue is above the gap.
-
-The statements mention no gauge theory; the file moves to QICLean.
 -/
 
 open ManyBody

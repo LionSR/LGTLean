@@ -22,8 +22,6 @@ Let `u_s` be energies of the sites of a finite system, functions of the state of
 * `ManyBody.norm_trace_mul_localPart_mul_le`: **the trace bound.** For numbers `g_s(x) ≥ 0`,
   `|tr (O E_S ∏_{s ∉ T(S)} g_s)| ≤ ‖O‖ ∏_{k ∈ S} (e^{β ‖h_k‖} - 1) ∏_s ∑_x g_s(x)`, with
   `g_s = e^{-β u_s}` on `T(S)`. The energies `u_s` may have any size.
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open Finset Matrix NormedSpace ClusterExpansion

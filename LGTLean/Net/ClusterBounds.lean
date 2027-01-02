@@ -16,9 +16,6 @@ import LGTLean.Net.HomogeneousClusters
   `(1 - Π_{F₁} a_e/(1 + a_e)) (1 - Π_{F₂} a_e/(1 + a_e)) Π_{F₃} 1/(1 + a_e)`.
 * `LGT.HomogeneousClusters.radiusProb_map`: an automorphism of the graph that preserves the distance
   and the odds preserves the probabilities of long connections.
-
-This file mentions no gauge theory. It moves to QICLean together with
-`LGTLean/Net/RandomCluster.lean`.
 -/
 
 open Finset LGT.Clusters LGT.DecisionTree

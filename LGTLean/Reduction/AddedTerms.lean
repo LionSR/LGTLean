@@ -12,8 +12,6 @@ import LGTLean.Reduction.SiteTerms
 A Hamiltonian in the plane (`LGT.LocalCutoff.IsPlanarHamiltonian`) stays one if bounded local terms
 are added: the bounds of the norms, of the number of terms at a site and of the diameters are the
 only ones that change (`LGT.LocalCutoff.IsPlanarHamiltonian.sumElim`).
-
-The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open ManyBody LGT.FluxTail

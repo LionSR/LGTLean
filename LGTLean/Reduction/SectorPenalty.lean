@@ -17,8 +17,7 @@ vanishes for `σ = 0` and is large elsewhere. On a finite register the Hamiltoni
 ground state among all configurations; it satisfies the condition and has a gap
 (`LGT.FluxTail.IsLocalShiftSystem.exists_isGapped_add_penalty`).
 
-The statement mentions no gauge theory; the file moves to QICLean with `LGT.FluxTail`. The bounds
-are the library's own.
+The bounds are the library's own.
 -/
 
 open Finset Matrix ManyBody

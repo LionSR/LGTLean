@@ -14,9 +14,6 @@ The divergence of a vector field is the trace of its derivative. For a `C¹` vec
 compactly supported `C¹` function `F`, the integral of the derivative of `F` along `X` is minus the
 integral of `F` times the divergence (`Laplace.integral_fderiv_apply_eq`). A linear isomorphism that
 commutes with the vector field preserves the divergence.
-
-The file mentions no gauge theory and belongs in QICLean or Mathlib; it moves there together with
-`LGTLean.Net.LaplaceZeroSet`.
 -/
 
 open MeasureTheory Filter Topology

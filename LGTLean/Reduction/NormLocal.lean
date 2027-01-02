@@ -19,8 +19,6 @@ which maps a sum of local operators with exponentially weighted norms to another
   and let the local operators `W_X` have the weight `α`. Then the commutator of `U (∑_X W_X) U*`
   with an operator `B` on a set `Y` has at most the norm `2 (1 + r) α |Y| ‖B‖`. The bound is linear
   in the number of the sites of `Y`.
-
-The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open ManyBody LGT.FluxTail LGT.ProductVacuum NormedSpace

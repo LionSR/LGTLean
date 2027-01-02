@@ -16,8 +16,6 @@ sum and test the formula on the full one-dimensional lattice of spacing
 two. See `docs/paper-gaps/rsd15_covariance_derivative.tex`.
 
 The scale parameter for gauge couplings still has an unsettled interface.
-The derivative moves to QICLean with `Precision` once the conventions
-for covariance and precision are fixed there.
 -/
 
 open Matrix

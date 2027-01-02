@@ -12,9 +12,6 @@ A new variable splits the old set of exponents from a translated
 set of lower total degree. Testing disjointness at each such split
 certifies the proposed additive code. No enumeration of exponent
 vectors in the proof term is needed.
-
-Move the calculation to QICLean once the coefficient certificate
-interface has been tested on the vertex inequalities.
 -/
 
 open Finset

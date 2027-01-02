@@ -31,8 +31,6 @@ frustration free, its kernel is the range of `P_A`, and `c` bounds its other eig
 * **Every finite region has a gap** (`hasHeatBathGap_pow_card`): at least `m^{|A|}` if the weight
   changes by a bounded factor when the configuration is changed at one site.
 
-This file mentions no gauge theory and belongs in QICLean.
-
 Source: F. Martinelli, *Lectures on Glauber dynamics for discrete spin models*, Lecture Notes in
 Math. 1717 (1999), section 3; F. Cesi, *Quasi-factorization of the entropy and logarithmic Sobolev
 inequalities for Gibbs random fields*, Probab. Theory Relat. Fields 120 (2001) 569.

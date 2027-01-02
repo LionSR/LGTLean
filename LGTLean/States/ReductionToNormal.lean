@@ -47,10 +47,6 @@ radius `1`, is in `LGTLean.States.ReductionToNormalBlocking`, which runs this re
 the blocked pair with `Inv` a spectral condition on `E_{AB}` and `R` normality of `A_χB_χ` and
 `B_χA_χ`.
 
-The sections on block upper triangular families and on `LGT.MPS.exists_compression` mention no
-gauge theory; they belong in QICLean next to `Kraus.evalWord_compress_of_left_absorb`, and move
-with the next pin.
-
 Source: Kull, Molnár, Zohar and Cirac, arXiv:1708.00362v2, Proposition `prop:RedToNormal`
 (line 1161, proof at lines 2229–2269).
 

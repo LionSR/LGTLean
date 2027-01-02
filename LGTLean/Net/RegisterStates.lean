@@ -12,9 +12,6 @@ import QICLean.Probability.Haar.Projection
 Vary the state on a designated block, with a fixed product state on its
 complement. A single block unitary prepares any state in this family from
 a product input. The norm of the input is inherited from the target.
-
-This belongs with the unitary circuit model in QICLean once its block gate
-interface settles.
 -/
 
 open Finset Matrix QuantumCircuit QuantumCircuit.UnitaryCircuit

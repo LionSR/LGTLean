@@ -17,8 +17,6 @@ partition function of `W` is a sum over the crossing dimers `U` of `w(U) f(U, W)
 `f` is a partition function of one half. The Cauchy–Schwarz inequality bounds it by those of the
 two symmetric sets that agree with `W` on one half.
 
-The statements mention no gauge theory; they move to QICLean with its next pin.
-
 ## Main definitions
 
 * `Dimer.IsCover`, `Dimer.partition` — dimer coverings and their weighted number.

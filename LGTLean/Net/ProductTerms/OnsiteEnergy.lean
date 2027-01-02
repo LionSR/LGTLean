@@ -23,9 +23,6 @@ an abelian gauge theory in the flux basis, and for bosons with an on-site repuls
 an interaction by bounded operators, `Z` is a convergent series, so the bound is uniform in a cutoff
 of the site spaces.
 
-The statements mention no gauge theory. They belong in QICLean and are stated here while their form
-is unsettled.
-
 ## Main results
 
 * `LGT.SubvolumeLaw.exists_regionEntropy_le_rpow_of_onsite` — **the sub-volume law for an on-site

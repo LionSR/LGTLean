@@ -22,8 +22,6 @@ exchanges them.
   at a distance close to one, uniformly in the number of sites.
 * `LGT.FluxTail.IsGappedGroundSpaceOn.map_mem_span`: a symmetry of the Hamiltonian preserves the low
   space.
-
-The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open Filter ManyBody Topology LGT.FluxTail LGT.ProductVacuum LGT.LocalCutoff LGT.UniformTrotter

@@ -10,9 +10,6 @@ import LGTLean.Net.Krylov.FourTerms
 
 Store the successive fronts in order and zip the two lists
 at their common cuts. Each output entry uses one cut.
-
-Move this ratio calculation to QICLean once the interface for the
-four-term equations has settled.
 -/
 
 open Finset

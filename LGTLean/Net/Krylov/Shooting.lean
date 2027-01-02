@@ -13,9 +13,7 @@ For an order `n = m + w` matrix with bandwidth `w`, move the first `w` columns
 to the right. The first `m` equations become a triangular band of width `2w`.
 One forward table with `w` right-hand sides leaves a determinant of order `w`.
 
-The argument works over any commutative ring with unit outer pivots. It belongs
-in QICLean together with the forward substitution routine after the interface
-for the seventh Casimir has settled.
+The argument works over any commutative ring with unit outer pivots.
 -/
 
 open Matrix Finset

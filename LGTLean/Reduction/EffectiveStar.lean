@@ -19,8 +19,6 @@ two to four is
 `-∑ q / D + ⟨u, v⟩ + (∑ q)² / D³ - ⟨E⁻¹ v, v⟩`
 
 (`LGT.PatternGap.IsStar.expectation_eq`).
-
-The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open ManyBody LGT.FluxTail LGT.ProductVacuum

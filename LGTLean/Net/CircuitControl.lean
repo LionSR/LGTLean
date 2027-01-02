@@ -18,8 +18,6 @@ numbers.
 
 `ManyBody.mem_circuitLie_of_conj` transports a membership along an injective map that intertwines
 the generators of two circuits.
-
-The file mentions no gauge theory and is to be moved to QICLean.
 -/
 
 attribute [local instance 100] LieRing.ofAssociativeRing

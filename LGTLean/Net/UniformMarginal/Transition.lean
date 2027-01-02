@@ -11,8 +11,6 @@ import QICLean.ManyBody.Sites.CutMatrix
 We keep the scale factor, so that all statements make sense on a
 linear space of unnormalized states. For a unit vector the diagonal
 case is precisely the maximally mixed state.
-
-The finite tensor product arguments belong in QICLean.
 -/
 
 open Matrix Finset

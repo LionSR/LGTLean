@@ -34,8 +34,6 @@ A gap in one sector only, with no condition on the energy of the others, is
 `LGT.FluxTail.HopData.IsGappedGroundStateOn`; adding a constant to the diagonal term outside the
 sector gives a Hamiltonian with a gap on the whole space and the same ground state.
 
-The statements mention no gauge theory; the file moves to QICLean with `LGT.FluxTail`.
-
 ## Main definitions
 
 * `LGT.FluxTail.HopData.IsGappedGroundStateOn` — a gapped ground state among the functions supported

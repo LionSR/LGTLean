@@ -34,8 +34,6 @@ lattice, `Φ.hamiltonianOn F` is the Hamiltonian of a finite set `F` of terms, a
 `ManyBody.LocalNet.Interaction.IsUniform` collects the bounds that do not depend on `F`; the
 dynamics in the limit is the subject of `LGTLean/Reduction/InfiniteVolume.lean`.
 
-The statements mention no gauge theory; the file moves to QICLean with `ManyBody.LocalNet`.
-
 ## Main definitions
 
 * `ManyBody.IsLocallyFinite` — every site belongs to finitely many supports.

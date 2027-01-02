@@ -34,8 +34,6 @@ computed with the transformed matrices
 where `z ≠ 0` does not depend on `L`. A gauge field on the bonds enters through `L`, so that for
 gauge transformations of determinant one the two families of states are proportional.
 
-Nothing in this file refers to gauge theory; it belongs in QICLean.
-
 Source: Zohar, Wahl, Burrello and Cirac, arXiv:1607.08115, `SU2PEPS.tex`, lines 1103–1183, for the
 virtual modes of an `SU(2)` state without matter and a real matrix `T`, by a singular value
 decomposition. The proof here characterizes the states by their annihilators.

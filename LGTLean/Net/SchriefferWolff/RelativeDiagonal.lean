@@ -35,8 +35,8 @@ For a bounded `A` (`β = 0`) see `ManyBody.IsDiagonalAddTerms.exists_groundState
 constants. A bound relative to `√(ω - c)` is `ManyBody.IsSqrtL2Bounded`; it is what the splitting of
 all levels at once requires (`LGTLean.Net.SchriefferWolff.SeparatedLevels`).
 
-The file states no gauge theory and belongs in QICLean. The statements are not taken from a source,
-except for the second-order formula, see `LGTLean.Net.SchriefferWolff.RelativeLevel`.
+The statements are not taken from a source, except for the second-order formula, see
+`LGTLean.Net.SchriefferWolff.RelativeLevel`.
 
 ## Main definitions
 

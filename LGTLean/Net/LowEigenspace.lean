@@ -14,8 +14,6 @@ is in `[E₀ + Δ, ∞)`. For `n = 1` and `δ = 0` this is `ManyBody.IsGappedOpe
 
 `ManyBody.IsCompactResolvent.hasLowEigenspace` derives it from the Rayleigh bounds at the levels
 `0`, `n - 1` and `n`.
-
-The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open scoped InnerProductSpace

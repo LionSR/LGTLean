@@ -11,8 +11,6 @@ import LGTLean.Net.Krylov.TableSize
 The same short forward table that computes the determinant gives
 a linear bijection between the kernel of the final residual and
 the full kernel, over an arbitrary commutative ring.
-
-This can move to QICLean with the band solver once its interface settles.
 -/
 
 open Matrix Finset

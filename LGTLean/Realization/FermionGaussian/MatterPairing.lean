@@ -22,9 +22,6 @@ amplitude is one, and no inverse matrix, as there is in the general formula
 The exponential of a sum of pairs of modes is a product, since the pairs commute and have square
 zero (`LGT.FermionFock.pairProduct`, `LGT.FermionFock.exp_sum_pair`).
 
-Nothing in this file mentions gauge theory. It belongs in QICLean, next to the fermionic Gaussian
-states, and is here until its interface is settled.
-
 These are elementary consequences of the contraction of two pairing states. They are used for the
 matter theory of Zohar, Wahl, Burrello and Cirac, arXiv:1607.08115, `SU2PEPS.tex`, lines 569–633 and
 1654–1661.

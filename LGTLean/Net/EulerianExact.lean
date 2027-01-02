@@ -23,8 +23,6 @@ directions of the edges, up to signs.
   of the edges are affine. Such a function is constant
   (`ManyBody.EulerianState.eq_const_of_affine`).
 
-The file mentions no gauge theory and is to be moved to QICLean.
-
 ## Main definitions
 
 * `ManyBody.EulerianState.IsRelation`, `ManyBody.EulerianState.IsGauge`,

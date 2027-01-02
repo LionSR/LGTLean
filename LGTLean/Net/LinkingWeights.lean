@@ -16,8 +16,6 @@ plaquettes and for the single links, with the linking theorem of `LGTLean/Net/Cl
 * `LGT.Linking.weight_mul_eq`: **the weight is a product** of a factor for each of two parts, if the
   parts have no common vertex and are not linked. The factor of a part depends only on the
   probabilities and on the open elements in this part.
-
-The statements mention no gauge theory; the file moves to QICLean.
 -/
 
 open Finset LGT.Ising

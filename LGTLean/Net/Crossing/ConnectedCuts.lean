@@ -12,8 +12,6 @@ import LGTLean.Net.Crossing.JoinCost
 For the actual path through an adaptive circuit, separate sites
 according to a two-coloring which is constant on every gate that
 occurred. The pair tests can be chosen independently of the circuit.
-
-This belongs with the circuit model in QICLean.
 -/
 
 open Finset Matrix ManyBody

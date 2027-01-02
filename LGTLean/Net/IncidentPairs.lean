@@ -9,8 +9,6 @@ import Mathlib.Data.Fintype.Basic
 
 /-!
 # Summing over the pairs that contain one point
-
-This reindexing works for any finite linear order and belongs in QICLean.
 -/
 
 open Finset

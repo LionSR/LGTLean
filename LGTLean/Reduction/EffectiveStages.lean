@@ -14,8 +14,6 @@ energy still have the third order `a³ J`. For a second change of scale, to ener
 order, they have to be smaller. Two more steps of the same kind make them `O(a⁵ J)`. They change the
 terms between the states without energy by the square of the creators, `O(a⁵ J)` with room to spare
 (`LGT.PatternGap.exists_effective_stage`).
-
-The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open ManyBody LGT.FluxTail LGT.ProductVacuum

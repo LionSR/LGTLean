@@ -9,9 +9,8 @@ import Mathlib.Analysis.SpecialFunctions.Gaussian.FourierTransform
 /-!
 # Fourier comparison Gaussian in Cartesian coordinates
 
-Specialize Mathlib's complex Gaussian integral to a real momentum
-and a purely imaginary source. The Fourier phase is `exp(i x·k)`.
-This file belongs in QICLean.
+Specialize Mathlib's complex Gaussian integral to a real momentum and a purely imaginary source. The
+Fourier phase is `exp(i x·k)`.
 -/
 
 open Finset Real Filter MeasureTheory

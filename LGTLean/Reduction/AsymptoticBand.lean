@@ -20,8 +20,6 @@ subspace `W_i`, and no other part in `(-γ, γ)`, with `4 δ² ≤ ρ²` and `3 
 projection on `W_i` preserves the asymptotically local families
 (`LGT.IsAsymptoticallyLocal.of_band`), because it is a uniform limit of polynomials in
 `ρ² (A_i² + ρ²)⁻¹`.
-
-No gauge theory is mentioned; this file belongs in QICLean.
 -/
 
 open Filter Topology ManyBody

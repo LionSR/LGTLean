@@ -12,9 +12,6 @@ import LGTLean.Net.LogConcavity.Locate
 One padded comparison uses at most twice the padding plus two
 coefficients. The padding and number of rounds depend on the
 length alone. All comparisons are scale-free.
-
-Move this ratio calculation to QICLean once the interface for the
-four-term equations has settled.
 -/
 
 open Finset

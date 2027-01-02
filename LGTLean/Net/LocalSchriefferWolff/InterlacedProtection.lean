@@ -64,8 +64,6 @@ an element of the group algebra and not of the group.
 **Generality.** Any C*-algebra with a net of closed local algebras over any set of sites, and a
 finite system `Λ` in it; bounded terms with a finite norm `‖H‖_{κ₀}`, `κ₀ > 0`.
 
-This file mentions no gauge theory and belongs in QICLean.
-
 Source: Else, Bauer and Nayak, arXiv:1607.05277 (`prethermal.tex`), `mainthm`, lines 235–275, for
 the evolution over one period of a drive whose dominant part generates a transformation `X` with
 `X^M = 1`: a rotated evolution of the form `X e^{-iDT}` with `[D, X] = 0` up to exponentially small

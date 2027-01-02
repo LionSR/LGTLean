@@ -11,9 +11,6 @@ import LGTLean.Net.InversePositive.SecondReduction
 The two eigenvectors above the bottom give plane coordinates after
 division by the strictly positive bottom vector. In these coordinates
 the first coordinate increases and the slopes strictly increase.
-
-Move this matrix result to QICLean once the interface for products
-of nonsymmetric factors has settled.
 -/
 
 open Matrix Finset

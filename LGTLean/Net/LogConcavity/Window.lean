@@ -12,9 +12,6 @@ import LGTLean.Net.LogConcavity.RelativeRatios
 Normalize at any one reference site. Only the distance
 to that site enters the cumulative distortion, even if the
 chain and the reference index are much larger.
-
-Move these finite-sequence estimates to QICLean once the
-application to vertex truncation has settled.
 -/
 
 open Finset

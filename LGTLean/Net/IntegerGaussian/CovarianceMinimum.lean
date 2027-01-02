@@ -18,9 +18,7 @@ parity formula, a positive definite precision is the metric in lattice
 coordinates. Subtracting the displacement from the random vector
 leaves its variance unchanged.
 
-The interface for the tilt and displacement is unsettled. Move this
-to QICLean with `SecondVariation` and the Gaussian partition sums once
-the common exponential moment interface is fixed.
+The interface for the tilt and displacement is unsettled.
 -/
 
 open Matrix

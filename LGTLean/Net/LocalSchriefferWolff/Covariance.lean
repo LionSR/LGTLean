@@ -22,8 +22,6 @@ drive with `H(t + τ) = β(H(t))` one takes the translation by `τ` and `β` for
 
 The set of sites is arbitrary, the bounds of the splittings are not used, and the two nets may
 differ.
-
-This file mentions no gauge theory and belongs in QICLean.
 -/
 
 open Finset

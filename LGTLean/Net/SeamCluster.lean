@@ -34,8 +34,6 @@ joined inside `B_β` to an open link that leaves `B_β`.
 The ratio as a probability and the use of the inequality for the perimeter law are standard; for the
 gauge theory in three classical dimensions see the proof of Theorem `thm:LGM_sharp` in
 arXiv:2509.02850v3.
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open Finset

@@ -11,8 +11,6 @@ import Mathlib.Analysis.SpecialFunctions.Complex.CircleAddChar
 
 A cyclic ordering of the alphabet suffices, regardless of any other
 algebraic structure.
-
-These finite-register lemmas belong with site placement and channels in QICLean.
 -/
 
 open Finset Matrix

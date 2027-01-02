@@ -8,9 +8,8 @@ import QICLean.ManyBody.Sites.Placement.PlaceAlong
 /-!
 # Testing an algebra on the individual sites
 
-For finite local Hilbert spaces every operator supported in a region
-belongs to any subalgebra containing the individual one-site operators.
-This general fact belongs in QICLean.
+For finite local Hilbert spaces every operator supported in a region belongs to any subalgebra
+containing the individual one-site operators.
 -/
 
 open Matrix Finset

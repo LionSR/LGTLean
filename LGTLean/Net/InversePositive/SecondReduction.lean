@@ -13,9 +13,6 @@ import LGTLean.Net.InversePositive.Pair
 One new diagonal term cancels exactly against a nearest entry.
 This leaves a comparison on a path of four sites in the original
 coordinates. The resulting criterion again has fixed width.
-
-Move this matrix result to QICLean once the interface for products
-of nonsymmetric factors has settled.
 -/
 
 open Matrix Finset

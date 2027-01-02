@@ -14,8 +14,6 @@ domain, and `S` a bounded antihermitian operator. The predicate
 domains, that `K` is symmetric, and that both sums are self-adjoint on the domain of `T`. It is the
 conclusion of the Schrieffer–Wolff transformations for relatively bounded perturbations.
 
-The file states no gauge theory and belongs in QICLean.
-
 ## Main definitions
 
 * `ManyBody.IsDomainConjugation` — the predicate.

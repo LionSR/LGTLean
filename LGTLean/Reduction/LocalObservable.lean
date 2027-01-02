@@ -30,8 +30,6 @@ smaller one of
 over `j` is bounded independently of the volume, whereas the error of the state itself grows with
 the volume.
 
-The statements mention no gauge theory; the file moves to QICLean with `LGT.FluxTail`.
-
 ## Main results
 
 * `LGT.FluxTail.norm_inner_sub_flow_le` — the first-order formula, as a bound.

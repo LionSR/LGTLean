@@ -12,9 +12,6 @@ Divide by a strictly positive bottom eigenvector before differencing.
 Every other eigenvalue is divided by the bottom eigenvalue. Each
 such eigenspace is carried bijectively onto the corresponding one
 on the shorter chain.
-
-Move this matrix result to QICLean once the interface for products
-of nonsymmetric factors has settled.
 -/
 
 open Matrix Finset

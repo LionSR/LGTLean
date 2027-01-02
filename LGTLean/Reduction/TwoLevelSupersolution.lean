@@ -19,8 +19,6 @@ enter by the norms of their blocks.
 
 The trial state for the next level is the minimum of `f` and `φ / φ_S`, in each fibre a multiple of
 `φ`. It is compared with `φ` itself, which solves the equation. The operator is not inverted.
-
-The statements mention no gauge theory; the file moves to QICLean.
 -/
 
 open Finset Matrix

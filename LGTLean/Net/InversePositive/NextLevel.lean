@@ -11,9 +11,6 @@ import LGTLean.Net.InversePositive.Deflation
 The reconstructed second mode is characterized without a determinant
 or orthogonalization. Its ratios to the first mode are strictly
 increasing in the chain index.
-
-Move this matrix result to QICLean once the interface for products
-of nonsymmetric factors has settled.
 -/
 
 open Matrix Finset

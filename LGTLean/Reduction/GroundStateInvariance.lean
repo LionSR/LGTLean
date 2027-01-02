@@ -22,8 +22,6 @@ the restrictions of `Ω` to finite sets that exhaust the configurations lie in `
 *Proof of the second statement.* If `U` is a symmetry, the restrictions of `Ω` to large finite sets
 have energies near `E₀`, and so have their images under `U`. The gap gives
 `E₀ + Δ (1 - |⟨Ω, U Ω⟩|²) ≤ E₀`, so `U Ω` is parallel to `Ω`.
-
-The statements mention no gauge theory; the file moves to QICLean with `LGT.FluxTail`.
 -/
 
 open Filter ManyBody LGT.LocalCutoff

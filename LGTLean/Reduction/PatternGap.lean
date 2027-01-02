@@ -29,8 +29,6 @@ nor on `J`, nor on the number of the states of a site.
 finitely many steps `LGT.PatternGap.IsStage.exists_next`, whose errors decay faster than the losses
 of the exponential weight grow. What remains vanishes on the patterns, and its quadratic form is
 bounded by a small multiple of `H₀`.
-
-The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open ManyBody LGT.FluxTail LGT.ProductVacuum Filter Topology

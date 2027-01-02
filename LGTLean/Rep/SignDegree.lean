@@ -12,9 +12,6 @@ For a diagonal sign matrix corrected by its determinant, a vector component pick
 the product of the signs at all the *other* indices. A conjugated matrix entry only
 sees two signs. This gives the lower bound on the number of copies of a matrix needed
 for the odd orthogonal groups in the screening question of arXiv:1701.06941, §4.2.
-
-The sign bound belongs with `LGT.HasLoopVector` when the determinant tensor interface
-moves to QICLean.
 -/
 
 open Matrix Finset

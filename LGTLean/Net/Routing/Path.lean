@@ -11,8 +11,6 @@ import Mathlib.Data.Finset.Card
 A record is specified by the relation of indistinguishability on
 the possible inputs and a storage test. Each change preserves the
 joint information at two sites. Single-site changes are free.
-
-This finite-register construction belongs with the unitary circuit model in QICLean.
 -/
 
 open Finset

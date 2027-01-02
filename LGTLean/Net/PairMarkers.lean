@@ -8,10 +8,9 @@ import LGTLean.Net.ColoredPairs
 /-!
 # Two markers per colour suffice for directed pairs
 
-Select one or two vertices of each nonempty colour. Mark them separately
-and leave all other vertices of this colour in a common class. Every
-original type of edge now has a singleton representative in the refined
-partition. This file belongs in QICLean.
+Select one or two vertices of each nonempty colour. Mark them separately and leave all other
+vertices of this colour in a common class. Every original type of edge now has a singleton
+representative in the refined partition.
 -/
 
 open Matrix Finset

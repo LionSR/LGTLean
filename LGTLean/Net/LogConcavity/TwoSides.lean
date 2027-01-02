@@ -10,9 +10,6 @@ import LGTLean.Net.LogConcavity.Outward
 
 The scale is used only to certify accuracy, so the algorithm
 never evaluates a reference coefficient.
-
-Move these finite-sequence estimates to QICLean once the
-application to vertex truncation has settled.
 -/
 
 open Finset

@@ -14,9 +14,6 @@ import LGTLean.Net.LoopTraces
 * `LGT.SpaceTime.exists_eigenvalue_ge_of_card`: **twists of `n` bonds in space lower the largest
   eigenvalue of the quantum Potts model by at most `α n`**, since each of the bond terms
   `α 1{s_{src e} c_e = s_{dst e}}` is between `0` and `α`.
-
-This file mentions no gauge theory. It moves to QICLean together with
-`LGTLean/Net/RandomCluster.lean`.
 -/
 
 open Finset Matrix LGT.PottsTrace

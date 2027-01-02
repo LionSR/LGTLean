@@ -13,8 +13,6 @@ If each of several tests determines one variable from at most `s-1`
 others, with at most `t` tests per variable, one can eliminate at
 least a fraction `1/(s t)` of the number of tests in variables.
 Dependency sets can overlap.
-
-This belongs with local constraint systems in QICLean.
 -/
 
 open Finset

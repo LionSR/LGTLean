@@ -12,8 +12,6 @@ Constant-rate specialization `z = fun _ ↦ a` of `LGTLean/Net/VariableRates.lea
 `K = a Σ_e P_e + U`, `a > 0`, where `P_e` is the mean over the values of link `e` and `U` is a
 potential. Every definition unfolds directly to `LGT.VariableRates` and every theorem is derived
 from it without duplicating proofs.
-
-The file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open Finset Function

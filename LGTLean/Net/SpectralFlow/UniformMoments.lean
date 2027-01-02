@@ -12,8 +12,6 @@ import QICLean.Analysis.Real.StretchedExponentialSummability
 The natural time scale is at most a constant times `p`. Rescale by `p` before taking
 any sums or integrals. The `k`-th absolute moment then costs `O(p^(k+1))` uniformly.
 The same estimate controls the polynomial weights in the propagation argument.
-
-This belongs with the spectral filters in QICLean when their interface settles.
 -/
 
 open Finset MeasureTheory

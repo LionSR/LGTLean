@@ -10,9 +10,6 @@ import LGTLean.Net.LogConcavity.BinomialComparison
 
 In a chain of length N+1, all 2s middle sites have weight at
 least exp(−12s²/N) times the maximum, for 4s ≤ N.
-
-Move these finite-sequence estimates to QICLean once the
-application to vertex truncation has settled.
 -/
 
 open Finset

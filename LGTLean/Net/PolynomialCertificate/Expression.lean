@@ -11,9 +11,6 @@ import Mathlib.Tactic.Ring
 
 Subtraction exchanges the two parts of the subtrahend. The degree
 calculation follows the expression tree without expanding the products.
-
-Move the calculation to QICLean once the coefficient certificate
-interface has been tested on the vertex inequalities.
 -/
 
 open MvPolynomial

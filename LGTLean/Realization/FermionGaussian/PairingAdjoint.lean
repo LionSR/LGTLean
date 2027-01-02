@@ -26,8 +26,7 @@ matrix that is the identity off these modes, with block `N`. This file computes
 * the product of such projectors for disjoint sets of modes is the projector of the union
   (`LGT.FermionFock.noncommProd_bond`).
 
-The changes of modes are arbitrary matrices, not assumed unitary or invertible. This file mentions
-no gauge theory; it belongs in QICLean with the Fock space.
+The changes of modes are arbitrary matrices, not assumed unitary or invertible.
 
 Sources: Zohar and Cirac, arXiv:1710.11013, `MC.tex`, `transver` and `translink`, lines 118–140;
 Zohar, Burrello, Wahl and Cirac, arXiv:1507.08837, `U1PEPS.tex`, lines 122–178.

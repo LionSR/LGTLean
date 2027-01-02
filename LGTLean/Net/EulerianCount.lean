@@ -32,8 +32,6 @@ The bound is not sharp for every graph: two copies of `K₅` without an edge, jo
 have 46 relations by computer, and `|V| + 2 = 12`. For 4-edge-connected graphs there is equality,
 see `LGTLean/Net/EulerianRank.lean`.
 
-The file mentions no gauge theory and is to be moved to QICLean.
-
 ## Main results
 
 * `ManyBody.EulerianState.finrank_span_ket_add_le`.

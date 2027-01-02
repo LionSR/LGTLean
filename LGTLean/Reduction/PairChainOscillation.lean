@@ -28,8 +28,6 @@ energies of the pairs of any matching (`LGT.PairChain.energy_ge_matching`). A ho
 quarks either adds a pair of neighbours or replaces one pair by two, by the expansion of the
 permanent. So the inequality `(H - E) f ≥ 0` (`LGT.PairChain.amplitude_super`) reduces to one for a
 single pair, `LGT.ArcWeight.IsNear.sum_shift_le`. No order of perturbation theory is singled out.
-
-The statements mention no gauge theory; the file moves to QICLean.
 -/
 
 open Finset Matrix

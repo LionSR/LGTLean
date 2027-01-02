@@ -22,8 +22,6 @@ is largest at the empty set or at the whole cycle. Among the maximizers one with
 domain walls has none, since a reflection through a wall removes it. This is the argument of the
 chessboard estimate.
 
-The statements mention no gauge theory; they move to QICLean with its next pin.
-
 ## Main results
 
 * `ReflectionMaximum.le_max` — **the maximum is attained at the empty set or at the whole

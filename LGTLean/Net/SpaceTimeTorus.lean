@@ -33,9 +33,6 @@ clusters are those of the quantum Potts model with `q` colours,
 * `LGT.SpaceTime.exists_curveProb_ge`: **if at `t₀` the probability of a connection to a large
   distance `N` is at least a power of `1/N`, then at every `t₁ > t₀` the probability of a connection
   to a given distance is at least `c (t₁ - t₀) - ε`, uniformly in `τ` and the size of the torus.**
-
-This file mentions no gauge theory. It moves to QICLean together with
-`LGTLean/Net/RandomCluster.lean`.
 -/
 
 open Finset LGT.Clusters LGT.DecisionTree LGT.RandomCluster LGT.HomogeneousClusters

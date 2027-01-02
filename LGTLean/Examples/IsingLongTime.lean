@@ -22,8 +22,6 @@ The quantum Ising model on `(ℤ/L)²` in its ground state. If the finite criter
 time is at least `1/2`. The links in space are at the points `y` of the first case, at a time
 distance of at most `J`. Two spins at one site have a correlation of at least `e^{-2bt}` after the
 time `t`, and the inequality of Griffiths moves the second point to equal times.
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open LGT.GroupElement (sgn)

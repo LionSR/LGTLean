@@ -17,9 +17,6 @@ They give *lower* bounds on the spectral parameter `r`.
 The second bound uses the previous diagonal of the opposite
 factor, through its residual `b`. This matters when the two
 diagonals have different orders of growth.
-
-Move this matrix result to QICLean once the interface for products
-of nonsymmetric factors has settled.
 -/
 
 open Matrix Finset

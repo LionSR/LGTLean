@@ -10,10 +10,9 @@ import Mathlib.Combinatorics.SimpleGraph.Coloring.Constructions
 /-!
 # Classification of simultaneous particle-number-preserving real hopping
 
-For connected simple graphs on at least four sites, see `full_iff` for the
-criterion and `classification` for all four alternatives. The generators are
-exactly those of HoppingGraph. This addresses the graph-dependence question
-in arXiv:2309.15547v4 (Quantum.tex line 267). Move to QICLean with HoppingGraph.
+For connected simple graphs on at least four sites, see `full_iff` for the criterion and
+`classification` for all four alternatives. The generators are exactly those of HoppingGraph. This
+addresses the graph-dependence question in arXiv:2309.15547v4 (Quantum.tex line 267).
 -/
 
 attribute [local instance 100] LieRing.ofAssociativeRing

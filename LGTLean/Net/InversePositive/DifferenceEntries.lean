@@ -10,9 +10,6 @@ import LGTLean.Net.InversePositive.DifferenceSigns
 
 At a boundary there is no ghost entry. The same inequalities follow
 from the half-chain sums, including the last available edge.
-
-Move this matrix result to QICLean once the interface for products
-of nonsymmetric factors has settled.
 -/
 
 open Matrix Finset

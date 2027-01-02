@@ -9,8 +9,6 @@ import LGTLean.Net.Routing.Near
 
 /-!
 # Unit-depth pair layers in the two circuit geometries
-
-These finite-register lemmas belong with site placement and channels in QICLean.
 -/
 
 open Finset Matrix QuantumCircuit ManyBody.Routing

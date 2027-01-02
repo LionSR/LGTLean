@@ -12,9 +12,6 @@ import Mathlib.Algebra.Order.Ring.Abs
 If every entry has absolute value at most M, a sweep of j rows
 has all three entries at most (2M)^j in absolute value. At any
 cut the exponents of the two sweeps add to the number of rows.
-
-Move this ratio calculation to QICLean once the interface for the
-four-term equations has settled.
 -/
 
 open Finset

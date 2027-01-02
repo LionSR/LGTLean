@@ -12,9 +12,6 @@ Let X, Y denote the increasing and decreasing volume factors.
 For a positive kernel vector z the raw ratio is
 `r[i] = X[i+1] z[i+1] / (Y[i] z[i])`. The iteration works with
 `q[i] r[i] / p[i]`. Its coupling strengths are local products.
-
-Move this ratio calculation to QICLean once the interface for the
-four-term equations has settled.
 -/
 
 open Finset

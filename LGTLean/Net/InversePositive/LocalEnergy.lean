@@ -11,9 +11,6 @@ import LGTLean.Net.InversePositive.ShiftedBlock
 
 A constant outer diagonal cancels most of the main diagonal in the
 symmetric part. Two more bands on each side have to be budgeted.
-
-Move this matrix result to QICLean once the interface for products
-of nonsymmetric factors has settled.
 -/
 
 open Matrix Finset

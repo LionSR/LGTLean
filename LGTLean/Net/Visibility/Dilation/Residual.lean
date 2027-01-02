@@ -7,8 +7,6 @@ import LGTLean.Net.Visibility.Dilation.Actual
 
 /-!
 # The ideal decoded expectation depends only on the environment marginal
-
-These finite-register lemmas belong with site placement and channels in QICLean.
 -/
 
 open Finset Matrix QuantumCircuit ManyBody.SpectralFlow

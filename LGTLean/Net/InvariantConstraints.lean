@@ -25,9 +25,6 @@ of strictly local operators. The energy of the other states does not enter the c
 *Proof.* The filtered term is an integral over the evolution of `hᵢ` under `H`. As `1 - P` commutes
 with `H` and `hᵢ`, the evolution is the same for `H + λ (1 - P)`, which has the gap `Δ` on all
 states for large `λ`.
-
-The statements mention no gauge theory and belong in QICLean, where the first contains
-`SpectralFilter.positive_replacement` as the case `P = 1`.
 -/
 
 open Matrix MeasureTheory

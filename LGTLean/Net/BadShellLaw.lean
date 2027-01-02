@@ -24,8 +24,6 @@ system, for example of a torus.
   most `ε`.** *Proof:* to be not good implies the event (`LGTLean/Net/ShellChains.lean`), the event
   is increasing in the open links and closed plaquettes, and the conditional law is dominated by the
   product law (`LGT.SpinClusters.mean_le_product`).
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open Finset LGT.Ising LGT.Clusters

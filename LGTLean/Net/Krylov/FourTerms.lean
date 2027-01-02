@@ -15,9 +15,6 @@ For N equations on N+1 variables with rows of the form
 They carry three elements of the ground ring each. No pivot
 hypothesis or division is needed, even over rings with zero
 divisors. Strict positivity is a separate question.
-
-Move this recurrence to QICLean once the interface for the
-rectangular calculation has settled.
 -/
 
 open Finset

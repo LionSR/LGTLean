@@ -12,8 +12,6 @@ import Mathlib.MeasureTheory.Function.L2Space
 For a strongly measurable family of contractions `T_a` of a normed space and an integrable function
 `c`, the operator `∫ c(a) T_a dν(a)` (`ManyBody.smearedOp`) is bounded by `∫ |c| dν`. It commutes
 with what commutes with every `T_a`.
-
-This file mentions no gauge theory and belongs in QICLean.
 -/
 
 open MeasureTheory

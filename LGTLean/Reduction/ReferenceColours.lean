@@ -19,8 +19,6 @@ conjugate, and let the local operator `A` commute with them. The states in a sec
 `LGT.PatternGap.exists_vacCut_mul_apply`: **on such states `P A P` is a constant**, where `P`
 projects on the reference energies inside `X`. The states can be arbitrary outside `X`: the matrix
 elements of `A` do not depend on the configuration there, so they are computed for one of them.
-
-The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open Matrix ManyBody LGT.CompactGroup LGT.FluxTail LGT.ProductVacuum

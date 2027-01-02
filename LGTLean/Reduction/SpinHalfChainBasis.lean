@@ -15,8 +15,6 @@ the spin `d / 2` (`LGT.SpinHalfChain.mem_span_state`).
 
 The proof removes one vertex after the other. The operators that remove a vertex are the operators
 that add it, for particles and holes exchanged (`LGT.SpinHalfChain.Relations.swap`).
-
-The statements mention no gauge theory; the file moves to QICLean.
 -/
 
 namespace LGT

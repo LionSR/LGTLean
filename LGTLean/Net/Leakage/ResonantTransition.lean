@@ -15,9 +15,6 @@ the matrix element `⟨φ, E 𝒮(E) ψ⟩` of second order is not zero, then th
 `s V / 2` and `s V`. Here `z = (H₀ - e) y` is an arbitrary vector in the range of `H₀ - e`, so that
 the initial state does not have to be an eigenvector of `H₀`.
 
-This file mentions no gauge theory and belongs in QICLean, together with
-`LGTLean/Net/Leakage/SecondOrderResonance.lean`.
-
 ## Main results
 
 * `ManyBody.exists_le_norm_resonant_transition`.

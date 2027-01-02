@@ -22,8 +22,6 @@ The Ising model on the torus `Π_i ℤ/L_i` with couplings `t_i` that depend on 
   circle in time.
 
 The last statement is the step of section 4 of `docs/conjectures/toric_code_critical_point.md`.
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open Finset LGT.RandomCluster

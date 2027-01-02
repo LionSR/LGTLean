@@ -12,8 +12,6 @@ To split a region into two overlapping parts, run the regional operation on the 
 and a correction on the second. In a ball contained in either part the two clipped
 operations multiply to precisely the original one. The correction itself has the
 same locality property, so this principle can be iterated in further directions.
-
-This belongs with spectral flow in QICLean once the local net interface settles.
 -/
 
 open Finset Matrix

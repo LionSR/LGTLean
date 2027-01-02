@@ -8,9 +8,8 @@ import LGTLean.Net.PairOrbits
 /-!
 # Symmetries of directed pairs with coloured endpoints
 
-The colour is an arbitrary vertex label. Permutations preserving
-colours act transitively on the directed pairs of each ordered pair
-of colours. This file belongs in QICLean.
+The colour is an arbitrary vertex label. Permutations preserving colours act transitively on the
+directed pairs of each ordered pair of colours.
 -/
 
 open Matrix Finset

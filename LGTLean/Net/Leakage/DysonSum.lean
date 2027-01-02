@@ -21,8 +21,6 @@ terms be summable for every `t`. For `x ∈ F 0` the sum of the series
 `F n`, the curve has constant norm (`ManyBody.Leakage.IsStep.norm_dysonSum`): the terms of total
 order `N ≥ 1` of `⟪ψ, ψ⟫` have derivative zero. This is the existence part of the evolution with
 an unbounded generator constructed in `LGTLean.Net.Leakage.Existence`.
-
-This file mentions no gauge theory and belongs in QICLean.
 -/
 
 open MeasureTheory intervalIntegral Filter Topology Finset

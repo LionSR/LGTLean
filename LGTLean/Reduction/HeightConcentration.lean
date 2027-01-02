@@ -35,8 +35,6 @@ energy of `ψ` above `E₀` is `-½ Σ (g(i) - g(j))² Re ⟨P_i Ω, T_p P_j Ω�
 onto the height `i`, a sum over neighboring heights, and is at most `n τ s ‖ψ‖²` with `s = e^{t/2}
 + e^{-t/2} - 2`. By the gap `(1 - n τ s / Δ) ‖ψ‖² ≤ ⟨Ω, ψ⟩²`, and `⟨Ω, ψ⟩` is at most `e^{t m / 2}
 + ‖ψ‖ / 2`.
-
-The statements mention no gauge theory; the file moves to QICLean with `LGT.FluxTail`.
 -/
 
 open scoped ComplexConjugate lp InnerProductSpace

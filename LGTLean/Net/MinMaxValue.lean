@@ -26,9 +26,6 @@ For a diagonal operator with finitely many diagonal values below every level plu
 terms they are the eigenvalues of the self-adjoint closure (`LGTLean/Net/MinMaxEigenvalues.lean`);
 in general this is not formalized.
 
-This file mentions no gauge theory and moves to QICLean together with
-`LGTLean/Net/BasisInner.lean`.
-
 ## Main definitions
 
 * `ManyBody.minMaxBoundsOn`, `ManyBody.minMaxValueOn` — the Rayleigh bounds and the min–max values.

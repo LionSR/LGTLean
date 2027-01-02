@@ -24,8 +24,6 @@ operators `⨁_k 1 ⊗ T_k`. Its centre is the set of the functions of `k`.
   `𝒰`**, the entropy of the sites of `B` is `S_B(Ω) = S(𝒜_B, Ω) + ∑_k p_k log d_k`.
 * `ManyBody.exists_isSymmetrySectors_regionFactors`: the decomposition exists if the operators of
   `𝒰` conserve a function of the configuration of `B` that takes every value finitely often.
-
-The statements mention no gauge theory and belong in QICLean.
 -/
 
 open scoped InnerProductSpace lp ENNReal

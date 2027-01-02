@@ -15,9 +15,6 @@ In balanced coordinates the four-term equation has only two
 small coefficients at each site. The update uses the reciprocal
 at the preceding site and the value at the next one. We bound
 both the value and its reciprocal by 16/15.
-
-Move this ratio calculation to QICLean once the interface for the
-four-term equations has settled.
 -/
 
 open Finset

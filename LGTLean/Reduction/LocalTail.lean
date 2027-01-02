@@ -35,8 +35,6 @@ the height `N`.
 The argument is that of `LGTLean/Net/SiteTail.lean` and `LGTLean/Net/HeightRecursion.lean`, which
 treat operators on a core that they preserve; here the terms are arbitrary bounded operators of the
 local algebras, and need not preserve the finitely supported states.
-
-The statements mention no gauge theory; the file moves to QICLean with `LGT.FluxTail`.
 -/
 
 open scoped ENNReal ComplexConjugate lp InnerProductSpace

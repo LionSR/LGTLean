@@ -9,10 +9,9 @@ import LGTLean.Net.AffinePolynomial
 /-!
 # Closed spectral reduction for sums and differences on pairs
 
-The antisymmetric factor has only two squared singular values. The
-symmetric factor reduces to one secular polynomial of the size of the
-endpoint set. All statements retain multiplicities, including at zero.
-These linear algebra identities belong in QICLean.
+The antisymmetric factor has only two squared singular values. The symmetric factor reduces to one
+secular polynomial of the size of the endpoint set. All statements retain multiplicities, including
+at zero.
 -/
 
 open Matrix Finset Polynomial

@@ -33,8 +33,6 @@ the variables of the atoms (the signs of compact QED follow from the canonical t
 Hamiltonian with an approximate eigenvector supported near `N₀` lies within
 `r + O(|t|² δ / (λ N₀)) + 2 v³ / λ²` of an eigenvalue of the atomic Hamiltonian.
 
-`abs_sqrt_mul_sqrt_div_sub_one_le` states no gauge theory and belongs in QICLean.
-
 **Scope restriction (rotor limit on states supported near `N₀`, no electric term):** the rotor
 approximation is proved for vectors supported on occupations within `δ` of `N₀` at every link,
 a sharp version of the source's small expectation and uncertainty of `δ`; it is an estimate on

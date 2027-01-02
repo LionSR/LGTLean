@@ -19,9 +19,6 @@ reflection positivity with fermions passes to the system
 
 For the splitting of the links at the plane `W W*` is the projection onto the states that are
 gauge invariant at the midpoints, see `LGTLean/Realization/SplitLink.lean`.
-
-The file mentions no gauge theory in its statements and belongs in QICLean, with
-`LGTLean.Net.ReflectionPositivity`.
 -/
 
 open Matrix NormedSpace

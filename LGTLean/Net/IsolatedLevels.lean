@@ -14,8 +14,6 @@ that are orthogonal to all `Ψ_j`. Then `c ‖x‖ ≤ ‖A x‖` on `F` (`ManyB
 so the numbers of absolute value less than `c` are not in the spectrum of `A` on `F`.
 
 The spectrum of a self-adjoint operator is real (`ManyBody.im_eq_zero_of_mem_spectrumSet`).
-
-This file mentions no gauge theory and belongs in QICLean.
 -/
 
 open scoped InnerProductSpace

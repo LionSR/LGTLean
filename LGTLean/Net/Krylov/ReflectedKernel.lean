@@ -10,9 +10,6 @@ import LGTLean.Net.Krylov.FourTerms
 
 Interchanging the two sweeps reverses the coefficients with
 no change in normalization.
-
-Move this ratio calculation to QICLean once the interface for the
-four-term equations has settled.
 -/
 
 open Finset

@@ -12,8 +12,6 @@ import LGTLean.Net.Visibility.Dilation.Adjoint
 A nonadaptive circuit can discard arbitrary registers and change
 wire dimensions. The same average of input tests still controls
 the observable weight of the physical target.
-
-These finite-register lemmas belong with site placement and channels in QICLean.
 -/
 
 open Finset Matrix QuantumCircuit ManyBody.SpectralFlow

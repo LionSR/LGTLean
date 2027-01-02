@@ -20,9 +20,6 @@ by a chain in `S` (`LGT.SpaceTime.CellAdj`).
 
 It is `LGT.FlatGradient.eq_of_joined_outside` for the lattice that covers the torus. The outside of
 a box is connected in `ℤ^{d+1}` for `d ≥ 1`.
-
-This file mentions no gauge theory. It moves to QICLean together with
-`LGTLean/Net/SpaceTimeTorus.lean`.
 -/
 
 open Finset LGT.FlatGradient Relation

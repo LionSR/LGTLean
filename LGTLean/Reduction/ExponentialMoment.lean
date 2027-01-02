@@ -23,8 +23,6 @@ Agmon and of Combes and Thomas.
 is `u₀`. The conjugated local terms are still small relative to the energy, with a smaller
 exponential rate. So `(1 - a) j ⟨φ_s, N φ_s⟩ ≤ (λ + a J |𝔼|) ‖φ_s‖²`, and the left-hand side is a
 multiple of the derivative of `‖φ_s‖²`.
-
-The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open ManyBody LGT.FluxTail Filter Topology

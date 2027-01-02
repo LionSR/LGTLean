@@ -12,9 +12,6 @@ import LGTLean.Net.LogConcavity.Window
 Keep a radius w and solve on a segment of up to 2(w+k)+2
 coefficients. A margin of k rows protects every requested ratio
 simultaneously. The center may be the last ket.
-
-Move this ratio calculation to QICLean once the interface for the
-four-term equations has settled.
 -/
 
 open Finset

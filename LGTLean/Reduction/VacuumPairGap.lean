@@ -26,8 +26,6 @@ as one likes.
 
 In a large volume the false vacuum need not be close to an eigenvector, and nothing is claimed about
 it.
-
-The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open ManyBody LGT.FluxTail LGT.ProductVacuum Filter Topology

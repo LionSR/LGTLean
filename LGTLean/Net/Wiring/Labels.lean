@@ -11,8 +11,6 @@ import Mathlib.Algebra.Order.BigOperators.Group.Finset
 
 The number of terminals in any surviving set cannot increase if
 a terminal that reaches it was already in the original set.
-
-This graph argument belongs with the circuit estimates in QICLean.
 -/
 
 open Finset

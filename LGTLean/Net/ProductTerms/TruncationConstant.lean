@@ -14,8 +14,6 @@ other scales. Here the constant has a name, `LGT.ProductTerms.truncationConstant
 `LGT.ProductTerms.truncation_explicit` is the same statement with it. The existence statement is a
 consequence. The proof is that of `exists_truncation`.
 
-The statements mention no gauge theory and belong in QICLean, in the place of `exists_truncation`.
-
 ## Main results
 
 * `LGT.ProductTerms.truncationConstant`, `LGT.ProductTerms.truncationConstant_pos`.

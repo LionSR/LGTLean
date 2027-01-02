@@ -35,8 +35,6 @@ The proof solves `(H₀ - c) Y - Y (H₀ - c) = p₀ X (1 - p₀)` by the geomet
 are bounded also if `H₀` is not, provided that `p₀` belongs to the part of the spectrum in the
 ball; the other case follows by exchanging `p₀` and `1 - p₀`.
 
-The file states no gauge theory and belongs in QICLean.
-
 Source: Bravyi, DiVincenzo and Loss, Ann. Phys. 326 (2011) 2793, arXiv:1105.0675,
 `longSWpaper_v5.tex`, `L0inv` (line 928) and `L0inv'` (line 938), where `L` is given by the matrix
 elements `⟨i|𝒪(X)|j⟩ / (E_i - E_j)` in an eigenbasis of `H₀`. The source notes

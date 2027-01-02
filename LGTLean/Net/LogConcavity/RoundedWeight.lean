@@ -10,9 +10,6 @@ import LGTLean.Net.LogConcavity.TwoSides
 
 Some small entries may vanish. Weighting by the original
 sequence avoids any loss depending on its smallest entry.
-
-Move these finite-sequence estimates to QICLean once the
-application to vertex truncation has settled.
 -/
 
 open Finset

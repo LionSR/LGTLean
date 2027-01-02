@@ -31,8 +31,8 @@ of different fermions may share modes and need not commute.
 The fermions exchange nothing with `F` in the leading order; the terms in which `F` and the hops
 both occur are contained in the error, which is of the second order in `λ₁ / λ` times `J₀`.
 
-This file mentions no gauge theory and belongs in QICLean. The statements are ours; the unitary is
-the one of arXiv:1509.05386, `thm: mainstatic`, lines 785–811.
+The statements are ours; the unitary is the one of arXiv:1509.05386, `thm: mainstatic`, lines
+785–811.
 
 ## Main definitions
 

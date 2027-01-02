@@ -18,8 +18,6 @@ then
 
 (`ManyBody.abs_re_basisInner_multiplier_sub_le`). For operators with one matrix element in each row
 and each column this is `ManyBody.norm_basisInner_monomial_le`.
-
-This file mentions no gauge theory and belongs in QICLean.
 -/
 
 open LGT

@@ -43,9 +43,6 @@ Together with `LGT.SU2Irreps.inner_linkL2` this is the statement of the sources 
 normalized matrix coefficients `√(2j + 1) D^j_{mn}` form an orthonormal basis of
 `L²(SU(2))` in the sense of Hilbert spaces: orthonormal, with dense span.
 
-The statements on matrix coefficients mention no gauge theory and belong with `LGT.SU2Irreps`
-in QICLean, where they move with the rest of `LGT.SU2Irreps`.
-
 ## Main definitions
 
 * `LGT.SU2Irreps.coeffFun` — the matrix coefficient `g ↦ D^j_{ab}(g)` as a continuous function.

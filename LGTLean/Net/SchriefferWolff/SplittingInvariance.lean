@@ -14,8 +14,7 @@ terms of the perturbation belong to `J`, so do all terms of the generator and of
 perturbation; if `J` is closed, so do their sums. Examples are the commutant of a symmetry, the
 algebra of the operators on a region, and the generators of trace-preserving evolutions.
 
-The file states no gauge theory and belongs in QICLean. The statement is not in the sources of
-`LGTLean.Net.SchriefferWolff.Splitting`.
+The statement is not in the sources of `LGTLean.Net.SchriefferWolff.Splitting`.
 
 ## Main results
 

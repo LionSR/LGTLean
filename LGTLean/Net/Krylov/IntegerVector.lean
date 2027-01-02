@@ -12,9 +12,6 @@ import LGTLean.Net.LogConcavity.RoundedWeight
 Only a small integer is passed from one block to the next.
 Neither the maximum integer nor the margin depends on the
 size of the entries of the original system.
-
-Move this ratio calculation to QICLean once the interface for the
-four-term equations has settled.
 -/
 
 open Finset

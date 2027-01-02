@@ -11,8 +11,6 @@ import LGTLean.Net.ThreeRegions.Exclusion
 On the part of a ring missed by a route, the input pattern has
 approximately the same probability before and after the operation.
 Each part may use a different route.
-
-These finite-register lemmas belong with site placement and channels in QICLean.
 -/
 
 open Finset Matrix ManyBody.SpectralFlow ManyBody.Crossing

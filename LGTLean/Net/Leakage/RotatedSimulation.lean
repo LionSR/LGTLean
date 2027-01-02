@@ -38,8 +38,6 @@ operators, to which `ManyBody.norm_conjIsometry_rotated_productFormula_sub_le` a
 observable `P - 1/2`. The average of a term over the powers of `R` has the matrix elements that
 change `m` by multiples of `M₀`; these do not change `Q`.
 
-The statements mention no gauge theory and belong in QICLean.
-
 *Source.* Rotations between the steps of a product formula are used by Tran, Su, Carney and Taylor,
 arXiv:2006.16248, `main-arxiv.tex`, lines 247–315 and 722–852. The bounds are not in the source.
 -/

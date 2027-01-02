@@ -8,10 +8,9 @@ import LGTLean.Net.PairCounts
 /-!
 # Seven ways to meet a directed pair
 
-Relative to a fixed row, a column endpoint can be the row source, the
-row destination, or a different vertex. The two repeated singleton
-patterns are impossible. The refined counts require only the original
-vertex counts and the two row colours. This file belongs in QICLean.
+Relative to a fixed row, a column endpoint can be the row source, the row destination, or a
+different vertex. The two repeated singleton patterns are impossible. The refined counts require
+only the original vertex counts and the two row colours.
 -/
 
 open Matrix Finset

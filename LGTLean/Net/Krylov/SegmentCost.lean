@@ -13,9 +13,6 @@ Count the total number of unknowns in all the tridiagonal-width
 local problems, including repeated reads. Each site uses a bounded
 number of ring operations in the two continuant sweeps. Integer
 bit sizes and the cost of forming physical kets are separate.
-
-Move this ratio calculation to QICLean once the interface for the
-four-term equations has settled.
 -/
 
 open Finset

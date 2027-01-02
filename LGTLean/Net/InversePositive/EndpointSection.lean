@@ -11,9 +11,6 @@ import LGTLean.Net.InversePositive.ShootingPair
 A positive start in the first component and a zero in the second
 suffice under the stronger first-jump condition. Let the second
 boundary value tend to zero with the coupling held fixed.
-
-Move this matrix result to QICLean once the interface for products
-of nonsymmetric factors has settled.
 -/
 
 open Matrix Finset

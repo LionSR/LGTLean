@@ -30,8 +30,7 @@ that respects the adjoint relations multiplies all inner products by the same fa
 (`LGT.Boson.inner_eq_of_inner_cr`), and the same statement for the adjoint of the map shows that it
 is onto.
 
-This file mentions no gauge theory and belongs in QICLean. The statements are not taken from a
-source.
+The statements are not taken from a source.
 
 ## Main definitions
 

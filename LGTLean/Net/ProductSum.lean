@@ -13,8 +13,6 @@ import Mathlib.Topology.Algebra.InfiniteSum.Real
 
 For finitely many absolutely summable functions `f_e` on a type `κ`,
 `Σ_{x : E → κ} Π_e f_e(x_e) = Π_e Σ_k f_e(k)` (`LGT.hasSum_prod_pi`).
-
-This file mentions no gauge theory and belongs in QICLean.
 -/
 
 open Filter Topology

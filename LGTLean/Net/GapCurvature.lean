@@ -29,8 +29,6 @@ the limit of infinite volume: it has no corner.
 
 *Proof of the first bound.* Write a vector as `c Ω + g` with `g ⊥ Ω` and complete the square. No
 derivatives of eigenvalues or eigenvectors are used.
-
-These lemmas mention no gauge theory and belong in QICLean.
 -/
 
 open Finset Filter Topology

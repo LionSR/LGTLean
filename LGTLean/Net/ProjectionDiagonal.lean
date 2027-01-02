@@ -27,8 +27,6 @@ If `P^e_j` are finitely many resolutions of the identity that commute with one a
 For the projections onto the lines of a Hilbert basis, the operator is the multiplication of the
 coordinates by `f`, as in `ManyBody.diagonalOperator`.
 
-This file mentions no gauge theory and belongs in QICLean.
-
 ## Main definitions
 
 * `ManyBody.IsProjectionFamily.diagonal` — the operator `Σ_j f_j P_j`.

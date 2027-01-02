@@ -18,8 +18,7 @@ idempotents as the labels `λ`: `Block G` is their type. It is finite, and the s
 `1` (`sum_block`). For a group of permutations the sign representation corresponds to
 `antisymmetrizer`, which is a block (`antisymmetrizerBlock`).
 
-These statements mention no gauge theory and belong in QICLean. They are used in
-`LGTLean/Models/DualWeights/ResolvedWeight.lean`.
+They are used in `LGTLean/Models/DualWeights/ResolvedWeight.lean`.
 -/
 
 open Finset

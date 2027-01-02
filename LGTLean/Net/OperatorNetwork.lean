@@ -26,9 +26,6 @@ this is a projected entangled pair operator on the graph of the bonds, and with 
 * `ManyBody.HasOperatorNetwork.submatrix` — **a restriction of the states of the sites does not
   change the bond dimensions**;
 * `ManyBody.hasOperatorNetwork_product` — a product operator has bond dimension one.
-
-The definition mentions no gauge theory; it belongs in QICLean, next to `ManyBody.ProductForm`,
-where the coefficients may depend on all sites near a site and not only on bonds.
 -/
 
 open Finset

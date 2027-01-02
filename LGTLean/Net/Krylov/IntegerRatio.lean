@@ -14,9 +14,6 @@ Use cross products at the seed and one integer quotient per
 step. A vanishing denominator has the same interpretation as
 in Lean's division on the reals. The actual interior ratios
 have both entries positive.
-
-Move this ratio calculation to QICLean once the interface for the
-four-term equations has settled.
 -/
 
 open Finset

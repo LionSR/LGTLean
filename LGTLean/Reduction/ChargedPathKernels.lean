@@ -31,8 +31,6 @@ for a function `Φ`, `|Φ| ≤ M`, with a charge at the links that needs at leas
 compensated, if the magnetic factors are close to one
 (`LGT.IsChargedPathKernel.norm_integral_le`). The constants depend neither on `n` nor on the number
 of the links, and nothing is assumed on the size of the kernels `q_e`.
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open MeasureTheory Finset

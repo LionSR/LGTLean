@@ -17,8 +17,6 @@ state at the inverse temperature `β` (`LGT.IsThermalFamily`), let `B` be a set 
 `S(ρ_B) + S(ρ_{Bᶜ}) ≤ S(ρ) + 2 β ∑_{p ∈ C} ‖T_p‖`
 
 (`LGT.IsThermalFamily.siteEntropy_add_le`), at every temperature and for every size of the `T_p`.
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open ManyBody

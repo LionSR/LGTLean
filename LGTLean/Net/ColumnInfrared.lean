@@ -25,8 +25,6 @@ couplings in time in the weight `w`, and `φ` is the sum of the spins of the col
 *Proof.* As in `LGTLean/Net/PhaseReflection.lean` and `LGTLean/Net/PhaseInfraredBound.lean`, with a
 linear function in the place of a phase: for a reflection the square with
 `Σ_e δ_e (2 φ(g_{t_e}) - ζ(u_e))` on the cut links is positive before the sum over `u`.
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open Finset

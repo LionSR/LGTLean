@@ -12,9 +12,6 @@ import Mathlib.Algebra.Order.BigOperators.Group.Finset
 
 For s selected indices at least s of the middle 2s remain.
 This gives a Gaussian lower bound with no power of N in front.
-
-Move these finite-sequence estimates to QICLean once the
-application to vertex truncation has settled.
 -/
 
 open Finset

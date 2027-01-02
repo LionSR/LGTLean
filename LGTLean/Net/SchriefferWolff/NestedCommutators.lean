@@ -16,8 +16,6 @@ satisfy the bounds that hold for numbers: if `Σ_{n < M} ‖S_n‖ ρⁿ ≤ σ`
 (`ManyBody.sum_norm_nestedLie_le`). A power series with coefficients defined by recursion is
 estimated from such bounds of its partial sums by induction on `M`, without counting terms.
 
-The file states no gauge theory and belongs in QICLean.
-
 Source: Bravyi, DiVincenzo and Loss, Ann. Phys. 326 (2011) 2793, arXiv:1105.0675,
 `longSWpaper_v5.tex`, `Seq3` (line 974), for the notation and for a constant `X`. The bounds are not
 in the source.

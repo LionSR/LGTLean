@@ -23,8 +23,6 @@ moves away.
   the Hamiltonian of the infinite system.
 * `ManyBody.ConvergesLocally.eventually_commutator_eq`: the commutator of a local operator with the
   Hamiltonian of the finite system is that of the infinite system for all large `i`.
-
-This file mentions no gauge theory and belongs in QICLean.
 -/
 
 open Filter Topology LGT

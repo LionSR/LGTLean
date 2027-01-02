@@ -11,8 +11,6 @@ import QICLean.Circuit.Model.Unitary
 For a fixed list of layers we can bound the whole light cone by
 growing one cone per source. No assumption on the number of outcomes
 in a gate is needed for this geometric calculation.
-
-These finite-register lemmas belong with site placement and channels in QICLean.
 -/
 
 open Finset Matrix QuantumCircuit

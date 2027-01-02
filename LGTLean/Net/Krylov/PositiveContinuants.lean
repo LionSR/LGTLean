@@ -13,9 +13,6 @@ If the two inner entries dominate the outer entries in
 each adjacent pair of equations, both sets of continuants
 are positive. This gives a positive vector in the kernel
 without cofactors or a spectral theorem.
-
-Move this recurrence to QICLean once the interface for the
-rectangular calculation has settled.
 -/
 
 open Finset

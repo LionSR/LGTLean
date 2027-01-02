@@ -12,8 +12,6 @@ import QICLean.Analysis.Real.StretchedExponentialSummability
 Given a term of size `exp(A p^k - (a/p) x^(p/(p+1)))` for every positive integer `p`,
 take `p = 1 + floor(log(1+x))`. The bound becomes `C exp(-b x / (1+log(1+x)))`.
 All constants and the choice of index for each distance are explicit.
-
-This belongs with the spectral filters in QICLean once their interface settles.
 -/
 
 noncomputable section

@@ -12,8 +12,6 @@ import LGTLean.Reduction.TwistedPartition
 Let `ψ_k` be a complete family of eigenvectors of `H = u + T` on `ℓ²(X)`. On `ℓ²(Y × X)` with a
 finite set `Y`, the vectors `e_y ⊗ ψ_k` are a complete family of eigenvectors of `1 ⊗ H`
 (`LGT.IsThermalFamily.spectator`, `LGT.hasSum_inner_spectator`).
-
-The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open ManyBody

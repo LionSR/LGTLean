@@ -8,9 +8,8 @@ import LGTLean.Net.VectorForms
 /-!
 # Rayleigh bounds using a trial vector in the smaller space
 
-A right trial vector for a rectangular factor gives a left trial
-vector, including when the factor vanishes. This file belongs in
-QICLean.
+A right trial vector for a rectangular factor gives a left trial vector, including when the factor
+vanishes.
 -/
 
 open Matrix Finset ManyBody

@@ -19,8 +19,6 @@ infinitely many values below a level.
 *Proof.* For `i ≤ j` the vector `ω_i` lies in the box of `ω_j`, so
 `E_i ≥ E_j + δ (1 - |⟨ω_j, ω_i⟩|²)`. The energies decrease and are bounded below, so the projections
 onto `ω_i` are a Cauchy net.
-
-The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open Filter Topology ManyBody LGT.LocalCutoff

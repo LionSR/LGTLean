@@ -22,8 +22,6 @@ related by `C = [H, A]`, as an equality of matrix elements (`ManyBody.IsBoundedC
 
 The first step holds because `H` is essentially self-adjoint on the finite combinations of the basis
 (`ManyBody.IsDiagonalAddTerms.mem_closure_graph`).
-
-This file mentions no gauge theory and belongs in QICLean.
 -/
 
 open Filter Topology LGT

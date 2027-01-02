@@ -37,8 +37,6 @@ The bound is due to C. M. Newman, *Disordered Ising systems and random cluster r
 G. Grimmett (ed.), Probability and Phase Transition, Kluwer 1994, pp. 247–260, Theorem 2, (3.5) and
 (3.6), where it is obtained by a coupling of random clusters. The proof here is by induction over
 the couplings.
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open Finset

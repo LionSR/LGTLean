@@ -23,8 +23,6 @@ product of the vectors and of a number of modulus one that depends on the config
 only (`LGT.ProductVacuum.CreationAlgebra.vec_prod_of_pairwiseDisjoint`,
 `LGT.ProductVacuum.CreationAlgebra.familyFactor`). For `σ = 1` this number is one, for fermions it
 is the sign of the reordering.
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open ManyBody

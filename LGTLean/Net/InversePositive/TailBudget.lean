@@ -11,9 +11,6 @@ import LGTLean.Net.InversePositive.TailBalance
 If absolute column sums past a cut are small, the balance of
 a positive section forces a large discrepancy near that cut.
 A decay estimate for the discrepancy then rules out the eigenvector.
-
-Move this matrix result to QICLean once the interface for products
-of nonsymmetric factors has settled.
 -/
 
 open Matrix Finset

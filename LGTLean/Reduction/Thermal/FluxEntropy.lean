@@ -20,9 +20,6 @@ only those with `u` in a finite set `∂` vary.
   `H(p) ≤ ∑_{u ∈ ∂} (1 + log (3 + 2 ⟨|d_u|⟩))`, which grows with the logarithm of the mean absolute
   value of the label only.
 * `LGT.Thermal.labelEntropy_le_card_mul_log`: for labels in a finite group, `H(p) ≤ |∂| log |G|`.
-
-The file mentions no gauge theory and moves to QICLean with the other files on the entropy of
-sectors.
 -/
 
 open scoped Matrix ComplexOrder MatrixOrder

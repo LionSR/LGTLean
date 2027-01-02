@@ -8,11 +8,9 @@ import LGTLean.Net.PairGram
 /-!
 # Five orbits of two oriented pairs
 
-An ordered pair of distinct vertices is a directed edge. The orbits
-of two directed edges under relabelling vertices and reversing both
-edges are determined by two integers. Count equal ends and opposite
-ends. Their possible values are (2,0), (0,2), (1,0), (0,1) and (0,0).
-This combinatorial result belongs in QICLean.
+An ordered pair of distinct vertices is a directed edge. The orbits of two directed edges under
+relabelling vertices and reversing both edges are determined by two integers. Count equal ends and
+opposite ends. Their possible values are (2,0), (0,2), (1,0), (0,1) and (0,0).
 -/
 
 open Matrix Finset

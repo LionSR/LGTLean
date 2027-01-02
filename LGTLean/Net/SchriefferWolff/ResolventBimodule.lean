@@ -35,8 +35,7 @@ Hence a bounded linear map `L₀` into `𝓑` with this equation gives a splitti
 relative to `T` on one side only, `LGTLean.Net.SchriefferWolff.GraphNorm`, is larger, and for two
 unbounded blocks the commutator has no bounded inverse there.
 
-The file states no gauge theory and belongs in QICLean. The statement is not in the sources of
-`LGTLean.Net.SchriefferWolff.Splitting`.
+The statement is not in the sources of `LGTLean.Net.SchriefferWolff.Splitting`.
 
 ## Main definitions
 

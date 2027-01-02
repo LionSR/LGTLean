@@ -18,8 +18,6 @@ vertex. On the square every closed `ζ` is a combination of the boundaries of th
 and in it the class `g_e` of the link `e`. The sum of `g` around every plaquette vanishes, so `g` is
 the difference of a function `K` of the vertices (`LGT.PlanarLinks.exists_potential`), and
 `Σ_e ζ_e g_e = Σ_e ζ_e (K(dst e) - K(src e)) = 0` for a closed `ζ`.
-
-The file mentions no gauge theory and belongs in QICLean, with `LGT.PlanarLinks`.
 -/
 
 noncomputable section

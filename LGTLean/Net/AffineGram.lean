@@ -8,8 +8,7 @@ import LGTLean.Net.VectorForms
 /-!
 # A scalar plus a rectangular Gram matrix
 
-The rectangular factor determines both the quadratic form and the
-nonconstant part of the spectrum. This linear algebra belongs in QICLean.
+The rectangular factor determines both the quadratic form and the nonconstant part of the spectrum.
 -/
 
 open Matrix Finset

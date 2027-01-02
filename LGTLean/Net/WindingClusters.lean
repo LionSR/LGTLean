@@ -24,9 +24,6 @@ seam. For the second statement, one cannot sum over all vertices, since their nu
 proportional to `r`. But a column of the length one is open with at least the probability `e^{-β}`,
 and by positive association also if one of its vertices is joined to the distance `n`; then its
 lowest vertex is joined to the distance `n - 1`.
-
-This file mentions no gauge theory. It moves to QICLean together with
-`LGTLean/Net/RandomCluster.lean`.
 -/
 
 open Finset LGT.Clusters LGT.DecisionTree LGT.RandomCluster LGT.HomogeneousClusters

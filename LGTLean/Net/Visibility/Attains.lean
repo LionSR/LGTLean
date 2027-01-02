@@ -11,8 +11,6 @@ import LGTLean.Net.Visibility.Mixture
 Maximize over arbitrary separable mixtures of the physical inputs.
 Terminal discarding of additional degrees of freedom is a separate
 model.
-
-These finite-register lemmas belong with site placement and channels in QICLean.
 -/
 
 open Finset Matrix ManyBody.SpectralFlow

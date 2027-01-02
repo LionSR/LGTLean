@@ -21,8 +21,6 @@ and `f` an admissible function of Ginibre's inequality (`LGTLean/Net/Ginibre.lea
 is a mean over a new angle `u`. The factor `p_ε(u)` is admissible, so it increases the mean of `f`,
 and for `ε → 0` it concentrates `u` at one, where the time is `s`
 (`LGT.tendsto_integral_circleHeat`).
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open MeasureTheory Finset Filter

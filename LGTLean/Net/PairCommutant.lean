@@ -11,11 +11,9 @@ import LGTLean.Net.PairPoincare
 /-!
 # The algebra of permutation-invariant oriented pairs
 
-A simultaneous reversal symmetry splits the matrix into an even
-and an odd block. The even block uses the identity, the unsigned
-incidence Gram matrix and the matrix of ones. The odd block uses
-the identity and the signed incidence Gram matrix. All coefficients
-are real for a Hermitian matrix. This file belongs in QICLean.
+A simultaneous reversal symmetry splits the matrix into an even and an odd block. The even block
+uses the identity, the unsigned incidence Gram matrix and the matrix of ones. The odd block uses the
+identity and the signed incidence Gram matrix. All coefficients are real for a Hermitian matrix.
 -/
 
 open Matrix Finset

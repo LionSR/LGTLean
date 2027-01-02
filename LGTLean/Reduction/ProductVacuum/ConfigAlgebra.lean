@@ -32,8 +32,8 @@ see the excitations of `T` commutes with `creation σ T`. A function `ε` that i
 disjoint excitations, such as a sum of one-site energies, acts as a derivation:
 `[ε, creation σ T] = creation σ (ε T)`.
 
-This file mentions no gauge theory; it belongs in QICLean. It is stated here for the
-perturbation of product vacua (`LGTLean/Reduction/ProductVacuum/Gap.lean`).
+It is stated here for the perturbation of product vacua
+(`LGTLean/Reduction/ProductVacuum/Gap.lean`).
 
 ## Main definitions
 

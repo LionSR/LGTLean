@@ -13,8 +13,6 @@ A limit of real points of the spectrum of a self-adjoint operator is a point of 
 (`ManyBody.mem_spectrumSet_of_real_approx`). So if the spectrum has a point other than `0`, and all
 such points are at least `c > 0`, then there is a least one, the gap above `0`
 (`ManyBody.exists_least_mem_spectrumSet`).
-
-This file mentions no gauge theory and belongs in QICLean, with `ManyBody.spectrumSet`.
 -/
 
 noncomputable section

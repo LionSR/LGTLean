@@ -26,8 +26,6 @@ their norm. The proof is the weighted energy estimate of Agmon: for the weight `
 `LGT.FluxTail.expWeight`, a function of `m`, the double commutator of `G` with `A_k` is
 `(G(m) - G(m - l_k))² A_k`.
 
-The statements mention no gauge theory; the file moves to QICLean with `LGT.FluxTail`.
-
 ## Main definitions
 
 * `LGT.FluxTail.IsShift` — a bounded operator that shifts the coordinate `m` by `l`.

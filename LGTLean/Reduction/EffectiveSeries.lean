@@ -32,9 +32,6 @@ The orders are determined by the wave operator `W = P + W₁ + W₂ + W₃ + ⋯
 (`star_waveOp_normalization`), and its component `P W` is self-adjoint
 (`isSelfAdjoint_proj_mul_waveOp`), which fixes the freedom of a unitary on the kernel.
 
-The statements mention no gauge theory; they belong in QICLean, beside the bounds of
-`LGTLean/Net/Feshbach/`, and move there with them.
-
 ## Main definitions
 
 * `LGT.IsReducedResolvent` — `K` is the reduced resolvent of `H₀` and `P` the projection onto its

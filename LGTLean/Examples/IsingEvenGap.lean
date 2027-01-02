@@ -22,8 +22,6 @@ zero with `s_{p+y} s_{q+y}` at the time `J`. These functions are even, so this i
 `r < L/2` a point `y` with a coordinate `± r` whose spin is correlated with that at `0`. Reflections
 and the inequality of Griffiths give the correlation for the distance `2 r` along an axis, and if
 `L` is odd for all distances.
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open LGT.GroupElement (sgn)

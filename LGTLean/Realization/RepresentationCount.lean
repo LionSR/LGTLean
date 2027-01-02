@@ -18,8 +18,6 @@ with `∫ D^K_{xy} A_{ab} conj D^J_{ce} dμ ≠ 0`, whatever the dimension of `J
 The number `n_K = ∫ χ_K χ_A conj χ_J dμ` is the trace of the projection `∫ K ⊗ A ⊗ J^∨ dμ`, and so a
 natural number, which vanishes only if the projection does. By Bessel's inequality for the
 orthonormal characters `Σ_K n_K² ≤ ∫ |χ_A|² |χ_J|² dμ ≤ m²`.
-
-The statement mentions no gauge theory and belongs in QICLean.
 -/
 
 open Matrix MeasureTheory

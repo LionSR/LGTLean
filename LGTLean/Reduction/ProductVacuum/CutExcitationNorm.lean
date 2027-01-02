@@ -32,8 +32,6 @@ norm `Σ_I ‖P_I f‖_1` of the blocks.
   `Σ_i ‖b_i v‖² ≤ b² ‖v‖²`, then `V` has norm at most `2^{k/2} a b`
   (`LGT.ProductVacuum.excNorm_cut_mulVec_le`). The number of states of a site does not enter, and
   neither does the number of the products.
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open ManyBody Matrix

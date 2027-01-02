@@ -11,9 +11,6 @@ import LGTLean.Net.Krylov.RatioMonotonicity
 Pass to the limit only in the closed inequalities. Applying
 the update one more time gives strict inequalities for a solution
 even when there is no uniform separation in the input data.
-
-Move this ratio calculation to QICLean once the interface for the
-four-term equations has settled.
 -/
 
 open Finset

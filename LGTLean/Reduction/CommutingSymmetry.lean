@@ -15,8 +15,6 @@ all of them between configurations with `d(x) = d(y)`. Then `U Ω = c Ω` with `
 (`LGT.FluxTail.IsGappedGroundState.exists_map_eq_smul_of_commute`). So the expectation value of an
 operator `L` with `U L = φ L U`, `φ ≠ 1`, vanishes
 (`LGT.FluxTail.inner_apply_eq_zero_of_twisted`).
-
-The file mentions no gauge theory and moves to QICLean with `LGT.FluxTail`.
 -/
 
 open ManyBody

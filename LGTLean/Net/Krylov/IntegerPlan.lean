@@ -12,9 +12,6 @@ import LGTLean.Net.Krylov.IntegerVector
 Run the search once, allocate one table per occupied block,
 then form the window. The count is the sum of lengths of
 the tables, including the comparisons.
-
-Move this ratio calculation to QICLean once the interface for the
-four-term equations has settled.
 -/
 
 open Finset

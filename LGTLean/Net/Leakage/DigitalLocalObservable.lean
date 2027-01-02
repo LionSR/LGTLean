@@ -44,8 +44,6 @@ applies, with `P O P` in place of `O`, `P` the projection onto the states within
 operator `P O P` commutes with the terms with which `O` commutes. Diagonal terms that are unbounded
 within the cutoff are clipped, and the clipping is removed in the strong limit.
 
-These statements mention no gauge theory and belong in QICLean.
-
 *Source.* Tong, Albert, McClean, Preskill and Su, arXiv:2110.06942, `main_quantum.tex`, line 486,
 raise the question of bounds for local observables that respect locality, and combine truncation and
 product formulas for the state in lines 1187–1383. The theorems of this file are not in the source.

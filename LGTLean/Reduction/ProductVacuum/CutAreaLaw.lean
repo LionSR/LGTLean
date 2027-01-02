@@ -34,8 +34,6 @@ sites, if `σ` factorizes along the cut on the central configurations
 (`LGT.ProductVacuum.ExchangeFactor.FactorsAlong`). For fermions this holds in an order in which the
 sites of `A` come first.
 
-This file mentions no gauge theory; it belongs in QICLean.
-
 ## Main results
 
 * `LGT.ProductVacuum.IsWeakPerturbationIn.excSiteNorm_dressing_le` — the dressing is small in every

@@ -36,8 +36,7 @@ with such pairs are conserved by the terms and are a part of the charge
 (`LGT.IsWeaklyCoupledMatter.codeCharge`). All states of the links follow from
 `LGTLean/Reduction/GappedVacuum.lean`.
 
-The statements mention no gauge theory; the file moves to QICLean with
-`LGTLean/Reduction/ClusterEquation.lean`. The reduction to one species is the library's own.
+The reduction to one species is the library's own.
 
 ## Main definitions
 

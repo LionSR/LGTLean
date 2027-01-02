@@ -12,8 +12,6 @@ import LGTLean.Net.SpectralFlow.Distance
 A unitary supported outside the retained sites need only have two
 opposite eigenvalues on the code. Equal superpositions of the
 eigenvectors give orthogonal states with identical reductions.
-
-These finite-register lemmas belong with site placement and channels in QICLean.
 -/
 
 open Finset Matrix ManyBody.SpectralFlow

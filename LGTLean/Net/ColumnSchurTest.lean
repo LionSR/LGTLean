@@ -14,8 +14,7 @@ If the sums of the absolute values of the entries in the columns of a symmetric 
 `c` (`ManyBody.IsColumnBounded`), the operator is bounded by `c` in the inner product in which the
 basis is orthonormal (`ManyBody.IsColumnBounded.isL2Bounded`).
 
-This file mentions no gauge theory and belongs in QICLean. It moves there with
-`ManyBody.basisInner` (`LGTLean/Net/BasisInner.lean`).
+It moves there with `ManyBody.basisInner` (`LGTLean/Net/BasisInner.lean`).
 -/
 
 open LGT

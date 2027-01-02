@@ -28,8 +28,6 @@ for `t = e^{-(c β/2) q_k} / (Z p_k)` gives the claim.
 if each of them costs an energy `j` and almost commutes with `U`.
 `LGT.IsThermalFamily.exists_eigenvalue_le` finds an eigenvalue close to `E` from an approximate
 eigenvector.
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open Filter Topology ManyBody LGT.FluxTail

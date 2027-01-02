@@ -10,8 +10,6 @@ import LGTLean.Net.LinkPotential
 
 Constant-rate specialization `z = fun _ ↦ a` of the short-step evolution in
 `LGTLean/Net/VariableRates.lean`.
-
-The file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open Finset Function Filter Topology

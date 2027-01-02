@@ -9,9 +9,8 @@ import LGTLean.Net.AnalyticLevel
 /-!
 # Analytic labels for the branches of the pair algebra
 
-The sample chosen in each orbit can be fixed once and for all.
-Analytic entries give analytic energy branches even at degeneracies
-of arbitrarily high multiplicity. This file belongs in QICLean.
+The sample chosen in each orbit can be fixed once and for all. Analytic entries give analytic energy
+branches even at degeneracies of arbitrarily high multiplicity.
 -/
 
 open Matrix Finset

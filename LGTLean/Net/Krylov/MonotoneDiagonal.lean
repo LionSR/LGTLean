@@ -13,9 +13,6 @@ import Mathlib.Tactic.LinearCombination
 The off-diagonal entries have opposite signs. At any real spectral
 value the recurrence propagates a common phase from both ends.
 Strict decrease guarantees that at each edge one direction works.
-
-Move this three-term result to QICLean after testing the
-interface on the two vertex operators.
 -/
 
 open Finset

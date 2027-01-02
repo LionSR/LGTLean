@@ -11,9 +11,6 @@ import QICLean.Analysis.Norm.MatrixToEuclidean
 
 The outcomes are actual eigenvector equations. They can be used
 both for counting defects and imposing selected checks.
-
-These finite-system lemmas belong with measurement in QICLean once
-the subspace and weight interfaces settle.
 -/
 
 open Finset Matrix

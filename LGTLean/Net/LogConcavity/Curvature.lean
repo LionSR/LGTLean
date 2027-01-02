@@ -12,9 +12,6 @@ import Mathlib.Tactic.Positivity
 
 Use the ratio of successive terms. A curvature bound propagates
 a one-sided test at a mode to a Gaussian bound at any distance.
-
-Move these finite-sequence estimates to QICLean once the
-application to vertex truncation has settled.
 -/
 
 open Finset

@@ -28,8 +28,6 @@ a probability of at most `u^{4 |T|}` that all cubes of a set `T` are mixed. A cu
 is ordered or disordered. Neighbouring cubes have a common link, so between an ordered cube and one
 that is not there is a mixed cube, and Peierls' bound in the coordinate planes applies
 (`LGT.sum_separated_le`).
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open Finset Function MeasureTheory

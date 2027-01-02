@@ -10,7 +10,7 @@ import Mathlib.LinearAlgebra.UnitaryGroup
 /-!
 # The centre of the unitary group
 
-The matrix `-1` is central in `U(N)`. This file mentions no gauge theory and belongs in QICLean.
+The matrix `-1` is central in `U(N)`.
 -/
 
 namespace Matrix

@@ -13,8 +13,6 @@ If two unitaries commute up to a scalar phase, their two expectation values obey
 inequality depending only on the distance of that phase from one. We use the elementary
 covariance inequality twice. The application to crossed families does not require the
 test state to be in an invariant subspace.
-
-This belongs with the matrix subspace tools in QICLean once their interface settles.
 -/
 
 open Matrix

@@ -30,8 +30,6 @@ diagonalizable. If `φ T = 0` and `φ V = 0`, for the trace `φ` in the case of 
 trace-preserving evolutions, then `φ e^S = φ` and `φ K = 0`: the effective generator preserves the
 trace (`ManyBody.IsReducedResolvent.comp_effective`).
 
-The file states no gauge theory and belongs in QICLean.
-
 Source: Kessler, Phys. Rev. A 86 (2012) 012126, arXiv:1205.5440, `Lindblad_SW.tex`: the operator
 `R_0`, line 210; the orders of `S`, lines 257–263; the effective generator, lines 264–284. The
 source assumes a complete biorthogonal set of eigenvectors, line 120, which is not needed here. It

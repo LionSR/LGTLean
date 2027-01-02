@@ -15,9 +15,6 @@ site `s` goes to `P A P⁻¹` on the same site, with `P b_l = b_{π_s l}`
 (`ManyBody.conj_relabelStatesEquiv_siteAction`). For a bounded operator the two descriptions agree
 (`ManyBody.relabelStatesL2_extendL2`). A permutation of the sites is in
 `LGTLean/Net/SiteRelabelling.lean`.
-
-The statements mention no gauge theory and belong in QICLean, next to
-`LGTLean.Net.ConfigurationSpace`.
 -/
 
 open LGT

@@ -25,8 +25,6 @@ Let `R` be a reflection of the graph that exchanges `H` and its complement, such
 bounded function `F` of the variables in `H` (`LGT.IsLinkKernel.reflection_positive`). The function
 may also depend on the variables `u` of the links between `H` and its complement, before the
 integration over them (`LGT.IsLinkKernel.reflection_square`).
-
-The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open MeasureTheory Finset

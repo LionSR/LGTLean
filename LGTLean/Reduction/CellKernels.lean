@@ -33,8 +33,6 @@ link. The numbers of the variables and of the functions are not bounded.
 *Proof of the second item.* The area law for groups of variables
 (`LGTLean/Net/ColouredSurface.lean`). Cells of one plaquette at different times add up to one charge
 of the plaquette, so at least `A` cells are needed.
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open MeasureTheory Finset

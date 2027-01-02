@@ -28,9 +28,6 @@ The last statement is the step in the proof of Theorem `thm:RCM` of H. Duminil-C
 V. Tassion, arXiv:1705.03104v2, without the choice of a box. The constant contains `a_e'/a_e` only,
 so it does not change if the odds of some elements tend to zero and those of others to infinity, as
 in the limit of small time steps.
-
-This file mentions no gauge theory. It moves to QICLean together with
-`LGTLean/Net/RandomCluster.lean`.
 -/
 
 open Finset LGT.Clusters LGT.DecisionTree

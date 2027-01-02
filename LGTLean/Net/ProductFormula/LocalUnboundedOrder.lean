@@ -35,8 +35,6 @@ observable.
 (`ManyBody.WeightedSteps.norm_inner_drivenFormula_sub_le`). For negative times `-H` takes the place
 of `H`.
 
-These statements mention no gauge theory and belong in QICLean.
-
 *Sources.* Childs, Su, Tran, Wiebe and Zhu, arXiv:1912.08854, `theory.tex`,
 `thm:trotter_error_comm_scaling`, for the expansion in nested commutators, and `app.tex`,
 `prop:pf-local-obs`, for local observables, both for bounded operators. The bound for unbounded

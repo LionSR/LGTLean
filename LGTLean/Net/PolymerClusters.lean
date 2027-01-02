@@ -14,8 +14,6 @@ disjoint sites. So a sum over the sets `F` whose connected subsets have size at 
 product over the components of `F`, is a sum over the sets of pairwise disjoint sets of sites, of
 products of the sums over the clusters with given sites
 (`ManyBody.sum_hasSmallClusters_prod_components`).
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open Finset

@@ -26,8 +26,6 @@ No bound from below is assumed, and the eigenvalues may have any multiplicity an
 points. If finitely many of them lie below every level, the resolvent is compact, by
 `ManyBody.exists_isCompactResolvent_restrict`. For `L = M` and the space `ℓ²` see also
 `ManyBody.isSelfAdjoint_closure_diagonal_add`.
-
-This file mentions no gauge theory and belongs in QICLean.
 -/
 
 open scoped InnerProductSpace

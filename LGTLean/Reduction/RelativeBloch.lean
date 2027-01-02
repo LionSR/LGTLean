@@ -10,10 +10,9 @@ import LGTLean.Reduction.CubeGradient
 /-!
 # Cancellation at the bottom of a translation-invariant band
 
-Compare two real kernels after subtracting each constant-mode
-energy. The error now vanishes on a constant state at rest. Only
-off-diagonal hopping errors contribute, and the estimate is uniform
-in the torus period. This comparison belongs in QICLean.
+Compare two real kernels after subtracting each constant-mode energy. The error now vanishes on a
+constant state at rest. Only off-diagonal hopping errors contribute, and the estimate is uniform in
+the torus period.
 -/
 
 open Matrix ManyBody Finset

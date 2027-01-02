@@ -18,8 +18,8 @@ of `B`. Hence any bound of the propagation along the path gives a local bound of
 exponentially decreasing norms. The errors of several steps are added in
 `ProductFormula.norm_conj_sub_le_of_steps`.
 
-This statement mentions no gauge theory and belongs in QICLean. It is not taken from a source; the
-error representation is that of `LGTLean.Net.ProductFormula.CommutatorScaling`.
+It is not taken from a source; the error representation is that of
+`LGTLean.Net.ProductFormula.CommutatorScaling`.
 -/
 
 open NormedSpace Set Finset ManyBody

@@ -18,8 +18,6 @@ for each configuration.
 * `LGT.UniformTrotter.hasDerivAt_phase_apply`: the product rule for `e^{-i s f} y(s)`, for `y(s)`
   in the domain of `f`.
 
-The statements mention no gauge theory; the file moves to QICLean with `LGT.FluxTail`.
-
 ## Main definitions
 
 * `LGT.UniformTrotter.IsMul` — `φ = f ψ` in `ℓ²(X)`.

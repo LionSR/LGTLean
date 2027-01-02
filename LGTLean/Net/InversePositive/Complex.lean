@@ -12,9 +12,6 @@ import Mathlib.Analysis.Complex.Basic
 If the real coordinate matrix acts on a complex Hilbert space,
 its real positive spectrum and the simplicity of its bottom level
 can still be tested entirely over the reals.
-
-Move this matrix result to QICLean once the interface for products
-of nonsymmetric factors has settled.
 -/
 
 open Matrix Finset

@@ -37,8 +37,6 @@ irreducible invariant subspaces `W_i` of `𝒢` on which `ρ` is a number `r_i >
 the operators `P_i ⊗ 1` are minimal projections of `𝒜`. Their weights are `m_i r_i` with
 `m_i = dim W_i`, and `η(m r) ≤ m η(r)`. The sum of the `m_i η(r_i)` is the entropy of `Ω`, by the
 Schmidt decomposition.
-
-The statements mention no gauge theory and belong in QICLean.
 -/
 
 open scoped InnerProductSpace lp ENNReal

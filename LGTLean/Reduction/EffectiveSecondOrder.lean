@@ -21,8 +21,6 @@ the couplings. This file separates `F₂ + F₃` (`LGT.PatternGap.lowWords`) fro
 * The expectation of `F₂` in a state without energy is `-‖T y‖²/D`, if `T` excites it to the energy
   `D` (`LGT.PatternGap.expectation_wordTwo`), and that of `F₃` vanishes, if the effective terms do
   not depend on the sign of `T` (`LGT.PatternGap.wordThree_eq_zero`).
-
-The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open ManyBody LGT.FluxTail LGT.ProductVacuum

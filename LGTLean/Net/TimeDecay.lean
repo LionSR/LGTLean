@@ -27,9 +27,6 @@ and `j + 1` do not enter in this. Whatever the others are, the lines in time thr
 Then the cluster does not reach the times `±(j + 1)` in the larger box. So the probability `p_j` to
 reach the times `±j` satisfies `p_{j+1} ≤ p_j - δ (p_j - ε)`. The last term is for the paths that
 leave the box through the sides.
-
-This file mentions no gauge theory. It moves to QICLean together with
-`LGTLean/Net/RandomCluster.lean`.
 -/
 
 open Finset LGT.Clusters LGT.DecisionTree LGT.RandomCluster LGT.HomogeneousClusters

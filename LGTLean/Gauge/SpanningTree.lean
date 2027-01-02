@@ -23,9 +23,6 @@ The fundamental group does not depend on the spanning tree
 the path of `T` to `v` in the group of `T'`; the two homomorphisms in opposite directions compose
 to conjugations, the change of base point from one root to the other, so both are bijective.
 
-This file mentions only groups and graphs with faces; it belongs in QICLean or Mathlib, with
-`LGT.Lattice.FundamentalGroup`, once the interface of lattices with plaquettes is settled there.
-
 ## Main definitions
 
 * `LGT.Lattice.SpanningTree.depth` — the distance of a vertex to the root.

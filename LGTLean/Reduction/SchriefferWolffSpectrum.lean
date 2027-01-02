@@ -38,8 +38,6 @@ What does not follow: that the eigenvalues of `λ N + V` above the lowest are th
 spectrum of `T|_K` is extensive, and for many terms it overlaps the eigenvalues of `λ N + T` on
 violated vectors.
 
-This file states no gauge theory, and belongs in QICLean with `LGT.SchriefferWolff`.
-
 Source: the application is arXiv:1503.02312, `eq:HG`, lines 1749–1760. The comparison of
 ground-state energies is the second-order case of Theorem `thm:local` (line 1937) of Bravyi,
 DiVincenzo and Loss, arXiv:1105.0675, for a different class of Hamiltonians: `H₀` is there a sum of

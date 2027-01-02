@@ -10,9 +10,6 @@ import LGTLean.Net.Krylov.RatioTable
 
 The two initial ratios are read before any rounding. The
 largest of them and one supplies a safe common divisor.
-
-Move this ratio calculation to QICLean once the interface for the
-four-term equations has settled.
 -/
 
 open Finset

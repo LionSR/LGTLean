@@ -40,8 +40,6 @@ The kernel of the matrix contains the two-dimensional space of the vectors that 
 vertices, so the determinant is zero. It remains zero if in one row the sign is left out, since some
 constant vector is orthogonal to the spinor in that row.
 
-The file mentions no gauge theory and is to be moved to QICLean.
-
 ## Main results
 
 * `ManyBody.EulerianState.exists_sign_relation`: the relations.

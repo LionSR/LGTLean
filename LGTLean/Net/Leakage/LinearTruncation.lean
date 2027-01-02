@@ -44,9 +44,9 @@ the logarithm of the volume, multiplied by `e^{γ |t|}`. For the expectation val
 observable one expects a bound without the volume. It would need a bound for the propagation of
 the error in space, which these theorems do not contain.
 
-This file mentions no gauge theory and belongs in QICLean. The statements are not taken from a
-source. For rates `χ (n + 1)^r`, `r < 1`, see `LGTLean/Net/Leakage/Truncation.lean`; here the
-Hamiltonian needs no decomposition into a part with a known evolution and a perturbation.
+The statements are not taken from a source. For rates `χ (n + 1)^r`, `r < 1`, see
+`LGTLean/Net/Leakage/Truncation.lean`; here the Hamiltonian needs no decomposition into a part with
+a known evolution and a perturbation.
 -/
 
 open MeasureTheory intervalIntegral Filter Topology LGT

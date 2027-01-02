@@ -11,10 +11,8 @@ import Mathlib.Data.Fintype.Basic
 /-!
 # Linear work for a secular polynomial
 
-Evaluate a diagonal-plus-rank-one determinant using two running
-scalars. The identity holds over a commutative ring, with no division,
-including at poles of the rational secular equation.
-This algorithm belongs in QICLean.
+Evaluate a diagonal-plus-rank-one determinant using two running scalars. The identity holds over a
+commutative ring, with no division, including at poles of the rational secular equation.
 -/
 
 open Matrix Finset Polynomial

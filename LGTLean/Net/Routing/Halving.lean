@@ -12,8 +12,6 @@ Compute the short differences into odd slots. Now only the even
 slots are needed for the coarse pass. A final parallel cancellation
 gives every missing short difference. The argument works in either
 multiplication order, without commuting any factors.
-
-This finite-register construction belongs with the unitary circuit model in QICLean.
 -/
 
 open Finset Matrix QuantumCircuit ManyBody.Reversible ManyBody.Routing

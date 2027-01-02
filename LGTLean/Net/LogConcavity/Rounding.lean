@@ -12,9 +12,6 @@ import Mathlib.Algebra.Order.Floor.Semiring
 The first ratio can be arbitrarily large. Keep the seed rational
 for exactly one step, then carry only a bounded integer.
 No condition is needed on the smallest retained coefficient.
-
-Move these finite-sequence estimates to QICLean once the
-application to vertex truncation has settled.
 -/
 
 open Finset

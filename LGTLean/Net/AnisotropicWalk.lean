@@ -26,11 +26,9 @@ A step back is impossible throughout the interval of `n+1` vertices just used.
 Even if the walk returns to the first column outside this interval, a subsequent
 run in time towards the interval must stop before reaching it.
 
-`anisotropicWalk_le` proves a uniform estimate for `u ≤ (86/625) (1-w)`,
-`999/1000 ≤ w ≤ 1`. It applies to any function satisfying the one-step
-inequality, in particular the susceptibility in `IsingSelfAvoidance`.
-This estimate for Section 1 of `docs/conjectures/z2_phase_diagram.md` belongs
-with the walk expansion when that expansion moves to QICLean.
+`anisotropicWalk_le` proves a uniform estimate for `u ≤ (86/625) (1-w)`, `999/1000 ≤ w ≤ 1`. It
+applies to any function satisfying the one-step inequality, in particular the susceptibility in
+`IsingSelfAvoidance`.
 -/
 
 open Finset

@@ -38,7 +38,7 @@ If `𝒟 X` commutes with `H₀` for every `X`, the linearity over the range is 
 other hypotheses (`ManyBody.BlockSplitting.IsReduced.diag_diag_mul`,
 `ManyBody.BlockSplitting.IsReduced.prim_diag_mul`).
 
-The file states no gauge theory and belongs in QICLean. The statements are not taken from a source.
+The statements are not taken from a source.
 
 ## Main definitions
 

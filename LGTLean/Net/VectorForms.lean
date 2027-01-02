@@ -8,9 +8,8 @@ import LGTLean.Net.MatrixRayleigh
 /-!
 # Unnormalized forms on finite complex vectors
 
-These formulas use ordinary functions as vectors and the counting
-measure. In particular, the pairwise spread needs no division by the
-size of the set. They belong in QICLean.
+These formulas use ordinary functions as vectors and the counting measure. In particular, the
+pairwise spread needs no division by the size of the set.
 -/
 
 open Matrix Finset

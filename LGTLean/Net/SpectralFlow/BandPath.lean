@@ -8,9 +8,8 @@ import LGTLean.Net.SpectralFlow.Transport
 /-!
 # Transport to a prescribed band
 
-The gap on the open segment may be given by unrelated choices of bases and energy origins.
-The initial point only needs a lower bound, and the final basis is specified independently.
-This belongs with filtered transport in QICLean once the interface settles.
+The gap on the open segment may be given by unrelated choices of bases and energy origins. The
+initial point only needs a lower bound, and the final basis is specified independently.
 -/
 
 open Matrix LGT

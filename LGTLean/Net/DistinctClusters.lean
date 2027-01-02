@@ -22,8 +22,6 @@ constant along the open links agrees at them.
 
 The first statement can be used again for the second factor, so it gives the bound for chains of
 connections.
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open Finset LGT.RandomCluster

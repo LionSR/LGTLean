@@ -8,11 +8,9 @@ import LGTLean.Net.PairDual
 /-!
 # The five spectral factors of oriented pairs
 
-Every matrix in the five-parameter family has the same labelled
-multiplicities. A zero exponent omits a representation in small
-dimension. Coincident energies contribute with the sum of their
+Every matrix in the five-parameter family has the same labelled multiplicities. A zero exponent
+omits a representation in small dimension. Coincident energies contribute with the sum of their
 multiplicities. All formulas include dimension two.
-This file belongs in QICLean.
 -/
 
 open Matrix Finset Polynomial

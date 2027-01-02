@@ -13,9 +13,6 @@ The smallest and largest groups of configurations give the two
 comparisons. The first has a single term. The second is a cosine
 average by Poisson summation. See Regev and Stephens-Davidowitz,
 arXiv:1502.04796v3, lines 527–536 and 954–971.
-
-This moves to QICLean with `Parity` once the unsettled interface
-between constrained and unconstrained displacement sums is fixed.
 -/
 
 open Matrix

@@ -10,8 +10,6 @@ import LGTLean.Net.SpectralFlow.Correctability
 
 The operator norm form of local indistinguishability gives the same entrywise error
 in every orthonormal family, without a factor for the number of levels.
-
-This belongs with the matrix net in QICLean once its interface settles.
 -/
 
 open Matrix

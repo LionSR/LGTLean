@@ -33,8 +33,7 @@ is localized in a finite set `Y` of links and acts between finitely many fluxes 
 for a projection `P` of `LGT.FluxTail.fluxProj`. It is the commutator with the bounded local
 observable `P Σ_{e ∈ Y} φ(l_e) P` (`LGT.FluxTail.isDiagCommutator_of_compressed`).
 
-The statements mention no gauge theory; the file moves to QICLean with `ManyBody.LocalNet`. The
-theorems are the library's own.
+The theorems are the library's own.
 
 ## Main definitions
 

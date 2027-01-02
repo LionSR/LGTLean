@@ -24,8 +24,6 @@ above that of `ψ_i`, then `ω` has the gap `Δ` for the observables in `S`.
 If `S` consists of all local operators the subspace is the whole Hilbert space, and the gap is that
 of `ManyBody.IsGappedState`; for this case, with several levels, see
 `ManyBody.ConvergesLocally.exists_gapped_limitState`.
-
-This file mentions no gauge theory and belongs in QICLean.
 -/
 
 open Filter Set Topology LGT

@@ -23,8 +23,6 @@ bounded observables under `w(t)`:
 The generator `D` does not enter the bounds. The curves `s ↦ W(s)` are strongly continuous and in
 general nowhere continuous in the norm, so that the integrals are strong integrals
 (`ManyBody.UnitaryFlow.integral`).
-
-This file mentions no gauge theory and belongs in QICLean.
 -/
 
 open MeasureTheory intervalIntegral

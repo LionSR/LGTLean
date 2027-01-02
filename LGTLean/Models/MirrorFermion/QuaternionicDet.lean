@@ -17,8 +17,6 @@ eigenvalue `μ` and `Θ v`, with eigenvalue `conj μ`, span an invariant plane o
 is `|μ|²`, and one passes to the quotient. In matrix form, for square matrices `U` and `V`,
 
   `det [[U, V], [-conj V, conj U]] ≥ 0` (`LGT.MirrorFermion.exists_det_fromBlocks_eq_ofReal`).
-
-These statements mention no gauge theory and belong in QICLean.
 -/
 
 open Module Matrix

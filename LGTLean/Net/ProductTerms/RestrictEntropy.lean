@@ -22,8 +22,6 @@ entanglement on average, for one of the outcomes.
 
 The bound contains no error that grows with the dimension, and is used to remove a cutoff.
 
-The statements mention no gauge theory and belong in QICLean.
-
 ## Main results
 
 * `LGT.SiteEntropy.entropy_submatrix_le` — **a local restriction does not increase the entropy**.

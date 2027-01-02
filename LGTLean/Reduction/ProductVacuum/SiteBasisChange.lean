@@ -21,8 +21,6 @@ changes the basis at the sites of `B`, and relabels the basis vectors by `σ` at
 sites. But for an operator `X` on the sites of `A` the operator `W_B X W_B*` does not depend on
 `B ⊇ A` (`ManyBody.conj_siteBasisChange_eq`), and it is an operator on the sites of `A`
 (`ManyBody.conj_siteBasisChange_mem`).
-
-This file mentions no gauge theory and belongs in QICLean.
 -/
 
 open Filter LGT LGT.ProductVacuum Topology

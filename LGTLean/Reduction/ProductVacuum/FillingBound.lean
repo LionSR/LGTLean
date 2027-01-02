@@ -31,8 +31,6 @@ and that the part of `T` excited at any site of `s` has norm at most `u`. With `
 
 Both rest on a bound of the exponential of a creation operator
 (`LGT.ProductVacuum.blockNorm_weigh_exp_creation_le`).
-
-This file mentions no gauge theory; it belongs in QICLean, with the other files of this directory.
 -/
 
 open ManyBody

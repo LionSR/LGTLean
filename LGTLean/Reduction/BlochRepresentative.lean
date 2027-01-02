@@ -8,9 +8,8 @@ import LGTLean.Reduction.BlochKernel
 /-!
 # Periodic analytic representatives of momentum spectra
 
-The characteristic polynomial at each real momentum is the observable
-information. A representative uses a common basis for all momenta and
-can be evaluated also at complex momentum. This file belongs in QICLean.
+The characteristic polynomial at each real momentum is the observable information. A representative
+uses a common basis for all momenta and can be evaluated also at complex momentum.
 -/
 
 open Matrix Finset Filter

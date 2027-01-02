@@ -14,8 +14,6 @@ Given a diagonalizing unitary with known column labels, read an entire
 energy eigenspace, with multiplicity, off the labels. Equal energies need
 not be grouped or ordered. A single formula gives the trace of every
 complex-time exponential.
-
-These basis calculations are independent of gauge theory and belong in QICLean.
 -/
 
 open Finset Matrix LGT

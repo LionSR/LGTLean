@@ -17,8 +17,6 @@ The coefficients of the genus expansion of the Gross–Witten–Wadia model in t
 Laurent polynomials in `s = √(1 - ξ)`, `ξ = 1/g`. On these `d/dξ` is the derivation
 `LGT.OneLink.Genus.dxi`, `s^k ↦ -(k/2) s^{k-2}`. The shift `ξ ↦ ξ + c h` of a formal power series in
 `h` is the ring homomorphism `LGT.OneLink.Genus.shiftHom c`, given by Taylor's formula.
-
-The module mentions no gauge theory; it moves to QICLean when its interface is settled.
 -/
 
 open Finset

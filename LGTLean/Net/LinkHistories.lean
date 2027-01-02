@@ -41,8 +41,7 @@ Results:
 
 The use is a Peierls argument for a Hamiltonian with projections on flat plaquettes and on uniform
 links, when the number of the values is large; see section 3 of
-`docs/conjectures/large_group_quantum_transition.md`. The file mentions no gauge group; it belongs
-in QICLean.
+`docs/conjectures/large_group_quantum_transition.md`.
 -/
 
 open Finset

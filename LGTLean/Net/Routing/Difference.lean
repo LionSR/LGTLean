@@ -11,8 +11,6 @@ import LGTLean.Net.Routing.Stream
 Index `j` labels the edge from slot `j` to slot `j+1`. Its output replaces
 slot `j+1`. The first slot of each chain survives. The leftmost operand
 can be a fixed boundary value even if the register is in superposition.
-
-This finite-register construction belongs with the unitary circuit model in QICLean.
 -/
 
 open Finset Matrix QuantumCircuit ManyBody.Reversible ManyBody.Routing

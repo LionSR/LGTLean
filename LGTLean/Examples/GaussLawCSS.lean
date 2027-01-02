@@ -36,9 +36,7 @@ with `n = 8t` columns exists whenever `t < 2^m`, `r = m + 3`: the columns `(s, b
 `b_j ∈ 𝔽₂^m` distinct and nonzero, form `t` disjoint affine `3`-flats. This gives
 `[[n, dN, ≥ 3]]` with `n ≤ M + 2 ⌊log₂ M⌋ + 17` (`exists_cssCode_gauss`), for every `N` and `d`.
 
-The CSS codes here mention no gauge theory; they belong in QICLean and are stated here until
-QICLean has stabilizer codes, with the step that moves them being the introduction of CSS codes
-there. See `docs/paper-gaps/srw24_css_hamming_length.tex`.
+See `docs/paper-gaps/srw24_css_hamming_length.tex`.
 
 **Local fix (arXiv:2405.19293v3, lines 578–609):** the inner quantum Hamming code is replaced by
 the code of a self-orthogonal matrix with distinct nonzero columns; the conclusion is the

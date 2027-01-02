@@ -46,10 +46,6 @@ The spanning tree of the square torus is built here from the row and column holo
 `LGTLean/Models/PureGauge/QuantumDoubleTorus.lean`; it mentions no gauge theory and moves to
 `LGTLean/Gauge/Lattices/` together with those holonomies.
 
-The classification of flat configurations up to gauge mentions only groups and graphs with
-faces; it belongs in QICLean or Mathlib, together with `LGT.Lattice.FundamentalGroup`, once the
-interface of lattices with plaquettes is settled there.
-
 Sources: Zohar and Burrello, arXiv:1409.3085v2, `mag` (lines 387–390), `discmag` (lines
 586–601), and lines 603–605: the ground state of the magnetic Hamiltonian of a finite group in
 the gauge-invariant sector is that of Kitaev's quantum double model. The degeneracy is not stated

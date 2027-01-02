@@ -13,8 +13,6 @@ The product formula for a flow admits a partner using only terms inside `K`. Alo
 common subsequence the restricted walks converge to a unitary on `K`. The bound holds
 simultaneously for all distances and all observables. Consequently it respects products,
 adjoints and the unit exactly, including for a noncommuting family of tests.
-
-This belongs with spectral flow in QICLean once the net interface settles.
 -/
 
 open Finset Matrix SpectralFilter

@@ -24,9 +24,6 @@ every other link. The spanning tree of the subdivided lattice adds `e₂` to the
 well when `e₀` is a tree link; the new vertex is reached from `y` backwards along `e₂`. The
 isomorphism sends `e₁` to `e₀` and `e₂` to the identity, and conversely `e₀` to `e₁ e₂`.
 
-This file mentions only groups and graphs with faces; it belongs in QICLean or Mathlib, with
-`LGT.Lattice.FundamentalGroup`, once the interface of lattices with plaquettes is settled there.
-
 ## Main definitions
 
 * `LGT.Lattice.Path.subst` — the image of a path under a substitution of a path for every link.

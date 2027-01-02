@@ -9,10 +9,9 @@ import LGTLean.Net.Krylov.Shooting
 /-!
 # Moving an even number of columns preserves the sign
 
-The column permutation for even bandwidth is a square. For a shifted matrix
-the outer pivots are independent of the spectral parameter, so this gives
-a determinant formula without a sign or any division by the parameter.
-This specialization can move to QICLean with the band solver.
+The column permutation for even bandwidth is a square. For a shifted matrix the outer pivots are
+independent of the spectral parameter, so this gives a determinant formula without a sign or any
+division by the parameter.
 -/
 
 open Matrix Finset

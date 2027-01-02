@@ -23,7 +23,7 @@ has the eigenvalues
 * `0`, with the multiplicity `(D - 1) L^D`.
 
 For `D ≥ 2` the lowest `D - 1` of `D` bands are flat, for all phases of the `τ_e`. This is the
-well-known spectrum of a line graph. The file mentions no gauge theory and belongs in QICLean.
+well-known spectrum of a line graph.
 -/
 
 open Matrix Polynomial

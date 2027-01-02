@@ -21,8 +21,6 @@ right-hand side is `Z` times
 So **if `A` at the time `0` and `A*` at the time `t` are nearly uncorrelated, then `A` is nearly a
 multiple of the identity in the levels at the top** (`LGT.TraceSpectrum.weight_mul_norm_sub_le`).
 No sector or symmetry is used.
-
-These lemmas mention no gauge theory and belong in QICLean.
 -/
 
 open Finset Matrix

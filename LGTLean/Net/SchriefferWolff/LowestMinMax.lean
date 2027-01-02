@@ -16,8 +16,6 @@ bounded or not, and bounded symmetric terms. If `H` is bounded below, the infimu
 the finite combinations is the lowest energy of the self-adjoint operator `ω + Σ_a T_a` on the
 Hilbert space (`ManyBody.IsDiagonalAddTerms.lowestEnergy_eq`): a vector of the domain is the limit
 of its finite parts in the norm of the graph.
-
-This file mentions no gauge theory and belongs in QICLean.
 -/
 
 open Finset Filter

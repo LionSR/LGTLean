@@ -11,9 +11,6 @@ import LGTLean.Net.LogConcavity.Locate
 A probe yields a decision and a cost in arbitrary units.
 The accumulated cost is bounded by the number of rounds
 times the worst cost per comparison.
-
-Move these finite-sequence estimates to QICLean once the
-application to vertex truncation has settled.
 -/
 
 open Finset

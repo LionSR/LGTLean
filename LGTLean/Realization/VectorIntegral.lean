@@ -19,8 +19,6 @@ A function `F` has *bounded measurable coordinates* if `φ ∘ F` is bounded and
 linear functional `φ` (`ManyBody.CoordBounded`). This is preserved by linear and bilinear maps and
 by measurable changes of variables, it holds for continuous functions on a compact space, and it
 implies the integrability of the coordinates for a finite measure.
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open MeasureTheory

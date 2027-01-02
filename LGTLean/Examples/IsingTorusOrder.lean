@@ -21,8 +21,6 @@ averages over two squares differ by at most `O(n^{-1/2})` in the norm of the gro
 shift by at most `n`, and with doubling of the side for all shifts, uniformly in `L`
 (`LGT.Block.seminorm_sub_le`). For large `n` two spins in the two squares are therefore correlated,
 and with the inequality of Griffiths any two spins.
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open LGT.GroupElement (sgn)

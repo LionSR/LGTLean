@@ -17,8 +17,6 @@ The hop `T_v` moves one box from the strip `v + 1` to the strip `v` of a chain o
 (`LGT.StripPaths.hopMatrix_commutator`). For two different boxes the two orders of the hops have the
 same product of elements (`LGT.StripPaths.coef_mul_coef`); for the same box the squares of the
 elements add up by the sum of partial fractions `LGT.StripPaths.sum_mul_prod_div`.
-
-The statements mention no gauge theory; the file moves to QICLean.
 -/
 
 open Finset

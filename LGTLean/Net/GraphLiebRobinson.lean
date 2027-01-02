@@ -31,8 +31,6 @@ moves `A` as `D` does, and the difference of the two evolutions of `B` is
 of the on-site terms by the interaction picture is standard; the bound for finite systems without
 it is in QICLean, `QICLean/ManyBody/Dynamics/GraphPropagation.lean`.
 
-The statements mention no gauge theory; the file moves to QICLean with `LGT.FluxTail`.
-
 ## Main results
 
 * `ManyBody.flow_add_eq_of_commute` — terms that commute with the evolved element do not act on it.

@@ -39,9 +39,6 @@ dispersion relation of the Hamiltonian with the coefficients `R₀`, `Δ₀` of 
 identity between the two is proved in
 `LGTLean/Realization/FermionGaussian/GaussianMapDeterminant.lean`.
 
-Nothing in this file mentions gauge theory. It belongs in QICLean, next to the fermionic Gaussian
-states, and is here until its interface is settled.
-
 Source: Zohar, Burrello, Wahl and Cirac, arXiv:1507.08837 (`Papers/1507.08837/U1PEPS.tex`), lines
 709–747, 905–935, 991–996 and 1048–1073.
 -/

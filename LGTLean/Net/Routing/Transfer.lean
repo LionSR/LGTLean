@@ -11,8 +11,6 @@ import LGTLean.Net.Routing.Step
 Independent changes of local coordinates require no charged gates.
 The representation of an output may thus be chosen independently of
 the compact packing used in intermediate steps.
-
-This finite-register construction belongs with the unitary circuit model in QICLean.
 -/
 
 open Finset Matrix QuantumCircuit ManyBody.Reversible

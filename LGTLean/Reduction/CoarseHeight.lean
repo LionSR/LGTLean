@@ -31,8 +31,6 @@ functions and the bound of the heights with probability `3/4`.
 the gap on the invariant functions: a constant flux through the system can have a large energy.
 It holds if the mean height or the mean energy of every link is bounded
 (`LGT.LocalCutoff.norm_cut_height_sq_le_of_mean_energy`).
-
-The statements mention no gauge theory; the file moves to QICLean with `LGT.FluxTail`.
 -/
 
 open Filter Matrix ManyBody LGT.FluxTail

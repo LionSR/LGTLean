@@ -14,8 +14,6 @@ For a self-adjoint Hamiltonian `H` and its change `B`, integrate the Heisenberg 
 self-adjoint operator changes basis across a gap. Its linearity in the change lets one evolve
 each local term separately. We keep the time integral inside the average to compare directly
 with the filtered intertwiner, without differentiating spectral projections.
-
-This file belongs with the filters in QICLean once the interface with local nets is settled.
 -/
 
 open MeasureTheory SpectralFilter LGT.PeriodicAverage

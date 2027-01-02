@@ -15,8 +15,6 @@ It need not be unitary. The exponential of the generator is unitary and differs 
 intertwiner by at most `d² ‖B‖² (m₂ + m₁²)` for a step `H ↦ H + d B`, where `m₁, m₂` are
 absolute moments of the filter. Neither the norm of the Hamiltonian nor the number of levels
 enters. This gives a product construction of transport without a choice of eigenvector phases.
-
-This file belongs with the filters in QICLean once the interface with local nets is settled.
 -/
 
 open Matrix MeasureTheory SpectralFilter LGT LGT.PeriodicAverage

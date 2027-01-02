@@ -39,8 +39,6 @@ In a gauge theory resetting the flux of one link creates static charges at its e
 state energies compared here are the least energies over all static charges, those of the
 Hamiltonian on the space of all link states with no Gauss law imposed.
 
-The statements mention no gauge theory; the file moves to QICLean with `LGT.FluxTail`.
-
 ## Main definitions
 
 * `LGT.FluxTail.energy`, `LGT.FluxTail.trialStates`, `LGT.FluxTail.groundEnergy` — energies of

@@ -23,7 +23,7 @@ A monomial operator maps every vector of a basis to a multiple of a vector of th
   changes little under the maps `σ_j`, the bound is about the sum `S(k)` of the coefficients at the
   same configuration, while the triangle inequality adds the norms of `a_j x`.
 
-The file states no gauge theory and belongs in QICLean. The statements are not taken from a source.
+The statements are not taken from a source.
 -/
 
 open Finset LGT
