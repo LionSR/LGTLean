@@ -1851,6 +1851,7 @@ import LGTLean.Models.PureGauge.TreePacking
 import LGTLean.Models.PureGauge.TreeRegisters
 import LGTLean.Models.PureGauge.TreeSchedule
 import LGTLean.Models.PureGauge.TwoFieldHamiltonian
+import LGTLean.Models.PureGauge.TwoFieldHistory
 import LGTLean.Models.PureGauge.VisibleCharge
 import LGTLean.Models.PureGauge.WeakCouplingInformation
 import LGTLean.Models.QKogutSusskind.Defs
@@ -3076,6 +3077,8 @@ import LGTLean.Net.HeavyFermions
 import LGTLean.Net.HeightMoves
 import LGTLean.Net.HeightRecursion
 import LGTLean.Net.HermitianNorm
+import LGTLean.Net.HistoryLevels
+import LGTLean.Net.HistorySum
 import LGTLean.Net.HomogeneousClusters
 import LGTLean.Net.HopRepresentation
 import LGTLean.Net.HoppingBipartite
@@ -3342,6 +3345,7 @@ import LGTLean.Net.Leakage.UnboundedObservable
 import LGTLean.Net.Leakage.Window
 import LGTLean.Net.Leakage.WindowNet
 import LGTLean.Net.LevelBlocks
+import LGTLean.Net.LevelCount
 import LGTLean.Net.LevelVariance
 import LGTLean.Net.LevelWeights
 import LGTLean.Net.LiebRobinson

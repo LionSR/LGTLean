@@ -107,7 +107,7 @@ Not in Lean: the gap in the region `C max(b, J) < δ(a, h)`, the hypothesis of t
 
 ## 9. The low levels near the line: a check on paper
 
-**Status.** January 2027. Not a proof. An independent AI reader found a gap in the first version, which used two copies of the history and the sea of each one, and proposed the argument below. Its author checked the identity of part A, which is now in Lean, and that the separating surface is connected. Step 2 of part A is in Lean for abstract histories. The connection with the gauge theory, the estimate of step 3 and part B are not in Lean; the exchange was also tested by a program, and no human expert has read it. What the first version did wrong: the improbable phase is not controlled by the estimate of bad cells, which holds for the whole measure only.
+**Status.** January 2027. Not a proof. An independent AI reader found a gap in the first version, which used two copies of the history and the sea of each one, and proposed the argument below. Its author checked the identity of part A, which is now in Lean, and that the separating surface is connected. Step 2 of part A is in Lean for abstract histories. So is the connection with the gauge theory. The estimate of step 3 and part B are not in Lean; the exchange was also tested by a program, and no human expert has read it. What the first version did wrong: the improbable phase is not controlled by the estimate of bad cells, which holds for the whole measure only.
 
 Let `L` be even, `q ≥ q₀`, quotients at most `K`, and `2a - b ≥ min(a, b, J)/K`. Let `τ` be the length of a slab, `u = q^{-c}`. The history is the one of the ground state, as a limit of tori `L × L × m`, `m → ∞`.
 
@@ -142,14 +142,20 @@ One renewal in a slab is not enough: after the exchange a cell of `S` may have n
 
 That the new value in a clean cell is not one was added in the Lean proof: a mixture of lines of two clean cells could otherwise by accident be a Higgs cell. It costs a power of `1/q`. The renewal of the vertices is not needed.
 
-**In Lean**, for abstract histories of links with renewals, moves and marks, with cells over any connected graph, and more than two copies: `LGT.EventHistory.abs_sum_surface_le` (`Net/SurfaceRule.lean`). *The mean of `F₀ F₁`, `F₀` antisymmetric in the copies and a function of the values at the beginning, `F₁` a function of those at the end, is at most `sup |F₀ F₁|` times the weight of the families of histories in which a chain of cells that are not good joins the first slab with the last but one.* This is step 2 and the first sentence of step 3. The parts are
+**In Lean**, for abstract histories of links with renewals, moves and marks, with cells over any connected graph, and more than two copies: `LGT.EventHistory.abs_sum_surface_le` (`Net/SurfaceRule.lean`). *The mean of `F₀ F₁`, `F₀` antisymmetric in the copies and a function of the values at the beginning, `F₁` a function of those at the end, is at most `sup |F₀ F₁|` times the weight of the families of histories in which a chain of cells that are not good joins the first slab with one of the last two.* This is step 2 and the first sentence of step 3. The parts are
 
 * the surface is connected: `LGT.Surface.eq_of_locally_constant` (`Net/SeparatingSurface.lean`). The proof uses no topology: the indicator of a part of the surface is a closed cochain mod 2 that vanishes at the time `0`, and is summed along the lines in time;
 * the exchanged histories are valid: `LGT.EventHistory.fits_surface`, `LGT.EventHistory.Fits.valid_exchange` (`Net/SurfaceFlags.lean`, `Net/SurfaceExchange.lean`, `Net/EventHistory.lean`);
 * the good cells do not change: `LGT.EventHistory.isGoodCell_exchange`;
 * the cancellation: `LGT.EventHistory.sum_rule_eq_zero` (`Net/CopyExchange.lean`).
 
-Not in Lean: that the history of the gauge theory has this form, and that the weight of the chains is small.
+**The levels, in Lean.** Let `M` be the sum of the operators of the events with their rates, symmetric, with a positive eigenvector for the eigenvalue `l`.
+
+* The sum over the histories with short steps converges to `e^{tM}`: `LGT.EventHistory.tendsto_sum_weight` (`Net/HistorySum.lean`).
+* If the weight of three histories with a chain from the first slab to one of the last two is at most `C e^{3tl} e^{-gt}`, for arbitrarily large `t` and all short steps, then at most two eigenvalues of `M` are larger than `l - g/2`: `LGT.EventHistory.card_levels_le_two` (`Net/HistoryLevels.lean`).
+* The theory of section 1, for every finite group on every connected finite lattice with plaquettes, in any dimension, has this form with `M = C - H`: `LGT.GroupElement.twoFieldHamiltonian_ofReal`. So if the weight of the chains is small, then a space of states with energies below `E₀ + g/2` has dimension at most two: `LGT.GroupElement.finrank_le_two` (`Models/PureGauge/TwoFieldHistory.lean`). Here there is one cell for each plaquette and one for each link, and two cells are neighbours if each has a link at the same vertex.
+
+Not in Lean: **that the weight of the chains is small** (`LGT.EventHistory.ChainBound`). It is a hypothesis of the last two theorems.
 
 **Test.** `scripts/numerics/check_copy_exchange.py`, for `G = S₃` on the `4 × 4` torus with 7 slabs of 4 steps: 2000 exchanges of random histories with a band of good cells that is not flat, about half of them for each kind, with cells of both kinds elsewhere. In all of them the surface is connected, the histories after the exchange are valid, the events are kept, the good cells and the kinds on `S` are the same, and the map is an involution. With one renewal in a slab, or without the condition on neighbours, the script finds failures. This is a test of the map, not of the estimate in step 3.
 
@@ -190,7 +196,7 @@ With `μτ = 100`, `y = 1.6 · 10⁻⁴`: **`q ≈ 10^{97} K⁶`**, from the fir
 
 **What could fail.** The last count: the boundary of the chain on the torus has to be connected, and runs and slices M have to be counted together. The reader is least sure of this point.
 
-**What exists in Lean.** The identity of part A and the count of levels. The bad cells and the phases for two times: `LGT.MatterCells.total_true_le_pow`, `LGT.MatterCells.phase_eq`. The densities on both sides up to `h_c`: `LGT.GroupElement.exists_confinement_higgs_rpow`. The energy of a state at another coupling: `LGT.GroupElement.IsLowest.energy_le_add`. Missing: the history of the ground state as a probability measure, with renewals and marks, the exchange, and the separating surfaces.
+**What exists in Lean.** The identity of part A and the count of levels. The bad cells and the phases for two times: `LGT.MatterCells.total_true_le_pow`, `LGT.MatterCells.phase_eq`. The densities on both sides up to `h_c`: `LGT.GroupElement.exists_confinement_higgs_rpow`. The energy of a state at another coupling: `LGT.GroupElement.IsLowest.energy_le_add`. Missing: the estimate of the chains, and for this part the history with the seas of two copies.
 
 ## 10. Earlier work
 
