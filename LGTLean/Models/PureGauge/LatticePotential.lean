@@ -57,6 +57,76 @@ namespace CellSystem
 variable {𝕍 𝔼 ℙ : Type*} [DecidableEq 𝕍] [DecidableEq 𝔼] (𝒮 : CellSystem 𝕍 𝔼 ℙ)
   {G : Type*} [Group G] [Fintype G] [DecidableEq G]
 
+/-! ### Potentials of four families of operators -/
+
+section Family
+
+variable [DecidableEq ℙ] {κ : Type*}
+
+/-- **The potential `a Σ_e (1 - P_e) + b Σ_p (1 - Q_p) + J Σ_v (1 - R_v) + h Σ_e (1 - P'_e)`** of
+four families of operators on the links, the plaquettes and the stars of the vertices. -/
+def familyPotential (P : 𝔼 → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ)
+    (Q : ℙ → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) (R : 𝕍 → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ)
+    (P' : 𝔼 → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) (a b J h : ℝ) :
+    Finset 𝔼 → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ :=
+  Potential.ofCover (fun e ↦ {e}) (fun e ↦ {e}) (fun e ↦ (a : ℂ) • (1 - P e)) +
+    Potential.ofCover 𝒮.faces (fun p ↦ (𝒮.plaq p).2.links) (fun p ↦ (b : ℂ) • (1 - Q p)) +
+    (Potential.ofCover (fun e ↦ {𝒮.graph.src e, 𝒮.graph.dst e}) 𝒮.linksAt
+      (fun v ↦ (J : ℂ) • (1 - R v)) +
+    Potential.ofCover (fun e ↦ {e}) (fun e ↦ {e}) (fun e ↦ (h : ℂ) • (1 - P' e)))
+
+/-- **Self-adjoint local operators** on the sites `T i`, of norm at most one. -/
+structure IsLocalFamily {ι : Type*} (T : ι → Finset 𝔼)
+    (P : ι → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) : Prop where
+  star_eq : ∀ i, star (P i) = P i
+  mem_region : ∀ i, P i ∈ (configNet 𝔼 κ).region (T i)
+  norm_le : ∀ i, ‖P i‖ ≤ 1
+
+variable {P P' : 𝔼 → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ} {Q : ℙ → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ}
+  {R : 𝕍 → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ}
+
+/-- **The potential has a finite range**, with constants that depend on bounds for the couplings
+only. -/
+theorem isFiniteRange_familyPotential (hP : IsLocalFamily (fun e ↦ {e}) P)
+    (hQ : IsLocalFamily (fun p ↦ (𝒮.plaq p).2.links) Q) (hR : IsLocalFamily 𝒮.linksAt R)
+    (hP' : IsLocalFamily (fun e ↦ {e}) P') {ρ : 𝔼 → ℕ} {r q m : ℕ} {K a b J h A B C D : ℝ}
+    (hA : |a| ≤ A) (hB : |b| ≤ B) (hC : |J| ≤ C) (hD : |h| ≤ D) (hm : ∀ e, #(𝒮.faces e) ≤ m)
+    (hq : 1 ≤ q) (hp : ∀ p, #(𝒮.plaq p).2.links ≤ q) (hv : ∀ v, #(𝒮.linksAt v) ≤ q)
+    (hpr : ∀ p, ∀ e ∈ (𝒮.plaq p).2.links, ∀ e' ∈ (𝒮.plaq p).2.links, ρ e ≤ ρ e' + r)
+    (hvr : ∀ v, ∀ e ∈ 𝒮.linksAt v, ∀ e' ∈ 𝒮.linksAt v, ρ e ≤ ρ e' + r)
+    (hK : ∀ Λ : Finset 𝔼, ∑ x ∈ Λ, (1 / 2 : ℝ) ^ ρ x ≤ K) :
+    IsFiniteRange (𝒮.familyPotential P Q R P' a b J h) ρ r q
+      ((1 : ℕ) * (A * 2) + m * (B * 2) + ((2 : ℕ) * (C * 2) + (1 : ℕ) * (D * 2))) K := by
+  have hA0 := (abs_nonneg a).trans hA
+  have hB0 := (abs_nonneg b).trans hB
+  have hC0 := (abs_nonneg J).trans hC
+  have hD0 := (abs_nonneg h).trans hD
+  have t1 := fun e ↦ term_properties (hP.star_eq e) (hP.mem_region e) (hP.norm_le e) a
+  have t2 := fun p ↦ term_properties (hQ.star_eq p) (hQ.mem_region p) (hQ.norm_le p) b
+  have t3 := fun v ↦ term_properties (hR.star_eq v) (hR.mem_region v) (hR.norm_le v) J
+  have t4 := fun e ↦ term_properties (hP'.star_eq e) (hP'.mem_region e) (hP'.norm_le e) h
+  have hs1 : ∀ v : 𝔼, ∀ x ∈ ({v} : Finset 𝔼), v ∈ ({x} : Finset 𝔼) := fun v x hx ↦
+    mem_singleton.2 (mem_singleton.1 hx).symm
+  have hs2 : ∀ v : 𝔼, ∀ x ∈ ({v} : Finset 𝔼), ∀ y ∈ ({v} : Finset 𝔼), ρ x ≤ ρ y + r :=
+    fun v x hx y hy ↦ by
+      rw [mem_singleton.1 hx, mem_singleton.1 hy]
+      exact Nat.le_add_right _ _
+  refine ((IsFiniteRange.ofCover (fun e ↦ (t1 e).1) (fun e ↦ (t1 e).2.1) (by positivity)
+    (fun e ↦ (t1 e).2.2.trans (by linarith)) (fun e ↦ (card_singleton e).le) hs1
+    (fun e ↦ (card_singleton e).le.trans hq) hs2 hK).add
+    (IsFiniteRange.ofCover (fun p ↦ (t2 p).1) (fun p ↦ (t2 p).2.1) (by positivity)
+      (fun p ↦ (t2 p).2.2.trans (by linarith)) hm (fun p e he ↦ (𝒮.mem_faces e p).2 he) hp hpr
+      hK)).add
+    ((IsFiniteRange.ofCover (fun v ↦ (t3 v).1) (fun v ↦ (t3 v).2.1) (by positivity)
+      (fun v ↦ (t3 v).2.2.trans (by linarith)) (fun e ↦ card_le_two) (fun v e he ↦ ?_) hv hvr
+      hK).add
+    (IsFiniteRange.ofCover (fun e ↦ (t4 e).1) (fun e ↦ (t4 e).2.1) (by positivity)
+      (fun e ↦ (t4 e).2.2.trans (by linarith)) (fun e ↦ (card_singleton e).le) hs1
+      (fun e ↦ (card_singleton e).le.trans hq) hs2 hK))
+  rcases (𝒮.mem_linksAt v e).1 he with h1 | h1 <;> simp [h1]
+
+end Family
+
 /-! ### The operators -/
 
 omit [Fintype G] [DecidableEq G] in
@@ -128,12 +198,7 @@ variable [DecidableEq ℙ]
 variable (G) in
 /-- **The potential of the gauge theory in two fields.** -/
 def potential (a b J h : ℝ) : Finset 𝔼 → ConfigL2 𝔼 G →L[ℂ] ConfigL2 𝔼 G :=
-  Potential.ofCover (fun e ↦ {e}) (fun e ↦ {e}) (fun e ↦ (a : ℂ) • (1 - linkMean G e)) +
-    Potential.ofCover 𝒮.faces (fun p ↦ (𝒮.plaq p).2.links)
-      (fun p ↦ (b : ℂ) • (1 - 𝒮.flatOp G p)) +
-    (Potential.ofCover (fun e ↦ {𝒮.graph.src e, 𝒮.graph.dst e}) 𝒮.linksAt
-      (fun v ↦ (J : ℂ) • (1 - 𝒮.vertexMean G v)) +
-    Potential.ofCover (fun e ↦ {e}) (fun e ↦ {e}) (fun e ↦ (h : ℂ) • (1 - unitOp G e)))
+  𝒮.familyPotential (linkMean G) (𝒮.flatOp G) (𝒮.vertexMean G) (unitOp G) a b J h
 
 /-- **The potential has a finite range**, with constants that depend on bounds for the couplings
 only. -/
@@ -144,38 +209,21 @@ theorem isFiniteRange_potential {ρ : 𝔼 → ℕ} {r q m : ℕ} {K a b J h A B
     (hvr : ∀ v, ∀ e ∈ 𝒮.linksAt v, ∀ e' ∈ 𝒮.linksAt v, ρ e ≤ ρ e' + r)
     (hK : ∀ Λ : Finset 𝔼, ∑ x ∈ Λ, (1 / 2 : ℝ) ^ ρ x ≤ K) :
     IsFiniteRange (𝒮.potential G a b J h) ρ r q
-      ((1 : ℕ) * (A * 2) + m * (B * 2) + ((2 : ℕ) * (C * 2) + (1 : ℕ) * (D * 2))) K := by
-  have hA0 := (abs_nonneg a).trans hA
-  have hB0 := (abs_nonneg b).trans hB
-  have hC0 := (abs_nonneg J).trans hC
-  have hD0 := (abs_nonneg h).trans hD
-  have t1 := fun e : 𝔼 ↦ term_properties (star_meanOp (isActionOn_link (G := G) e))
-    meanOp_mem_region (norm_meanOp_le (isActionOn_link e)) a
-  have t2 := fun p ↦ term_properties (𝒮.star_flatOp (G := G) p) (𝒮.flatOp_mem_region p)
-    (norm_diagShift_le (norm_indicator_le _) 1) b
-  have t3 := fun v ↦ term_properties (star_meanOp (𝒮.isActionOn_vertex (G := G) v))
-    meanOp_mem_region (norm_meanOp_le (𝒮.isActionOn_vertex v)) J
-  have t4 := fun e : 𝔼 ↦ term_properties (star_unitOp (G := G) e) (unitOp_mem_region e)
-    (norm_diagShift_le (norm_indicator_le _) 1) h
-  have hs1 : ∀ v : 𝔼, ∀ x ∈ ({v} : Finset 𝔼), v ∈ ({x} : Finset 𝔼) := fun v x hx ↦
-    mem_singleton.2 (mem_singleton.1 hx).symm
-  have hs2 : ∀ v : 𝔼, ∀ x ∈ ({v} : Finset 𝔼), ∀ y ∈ ({v} : Finset 𝔼), ρ x ≤ ρ y + r :=
-    fun v x hx y hy ↦ by
-      rw [mem_singleton.1 hx, mem_singleton.1 hy]
-      exact Nat.le_add_right _ _
-  refine ((IsFiniteRange.ofCover (fun e ↦ (t1 e).1) (fun e ↦ (t1 e).2.1) (by positivity)
-    (fun e ↦ (t1 e).2.2.trans (by linarith)) (fun e ↦ (card_singleton e).le) hs1
-    (fun e ↦ (card_singleton e).le.trans hq) hs2 hK).add
-    (IsFiniteRange.ofCover (fun p ↦ (t2 p).1) (fun p ↦ (t2 p).2.1) (by positivity)
-      (fun p ↦ (t2 p).2.2.trans (by linarith)) hm (fun p e he ↦ (𝒮.mem_faces e p).2 he) hp hpr
-      hK)).add
-    ((IsFiniteRange.ofCover (fun v ↦ (t3 v).1) (fun v ↦ (t3 v).2.1) (by positivity)
-      (fun v ↦ (t3 v).2.2.trans (by linarith)) (fun e ↦ card_le_two) (fun v e he ↦ ?_) hv hvr
-      hK).add
-    (IsFiniteRange.ofCover (fun e ↦ (t4 e).1) (fun e ↦ (t4 e).2.1) (by positivity)
-      (fun e ↦ (t4 e).2.2.trans (by linarith)) (fun e ↦ (card_singleton e).le) hs1
-      (fun e ↦ (card_singleton e).le.trans hq) hs2 hK))
-  rcases (𝒮.mem_linksAt v e).1 he with h1 | h1 <;> simp [h1]
+      ((1 : ℕ) * (A * 2) + m * (B * 2) + ((2 : ℕ) * (C * 2) + (1 : ℕ) * (D * 2))) K :=
+  𝒮.isFiniteRange_familyPotential
+    { star_eq := fun e ↦ star_meanOp (isActionOn_link (G := G) e)
+      mem_region := fun _ ↦ meanOp_mem_region
+      norm_le := fun e ↦ norm_meanOp_le (isActionOn_link e) }
+    { star_eq := 𝒮.star_flatOp
+      mem_region := 𝒮.flatOp_mem_region
+      norm_le := fun _ ↦ norm_diagShift_le (norm_indicator_le _) 1 }
+    { star_eq := fun v ↦ star_meanOp (𝒮.isActionOn_vertex (G := G) v)
+      mem_region := fun _ ↦ meanOp_mem_region
+      norm_le := fun v ↦ norm_meanOp_le (𝒮.isActionOn_vertex v) }
+    { star_eq := star_unitOp
+      mem_region := unitOp_mem_region
+      norm_le := fun _ ↦ norm_diagShift_le (norm_indicator_le _) 1 } hA hB hC hD hm hq hp hv hpr
+    hvr hK
 
 end CellSystem
 
@@ -241,22 +289,34 @@ theorem vertexMean_placed (v : V) (f : (E → G) → ℂ) :
       simp only [gaugeAct, placeValues_apply, w.src_link, w.dst_link, Pi.mulSingle_apply,
         w.vertex.injective.eq_iff]) f
 
+omit [Fintype G] [DecidableEq G] [DecidableEq V] in
+/-- **The operator of a potential of four families** in the region of the finite lattice. -/
+theorem totalOn_familyPotential [DecidableEq ℙ] {κ : Type*}
+    (hv : ∀ v, (𝒮.linksAt v).Nonempty) (hp : ∀ p, (𝒮.plaq p).2.links.Nonempty)
+    (A D : 𝔼 → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) (B : ℙ → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ)
+    (C : 𝕍 → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) (a b J h : ℝ) :
+    Potential.totalOn (univ.map w.link) (𝒮.familyPotential A B C D a b J h) =
+      ∑ e, (a : ℂ) • (1 - A (w.link e)) + ∑ p, (b : ℂ) • (1 - B (w.square p)) +
+        (∑ v, (J : ℂ) • (1 - C (w.vertex v)) + ∑ e, (h : ℂ) • (1 - D (w.link e))) := by
+  have hs1 : ∀ v : 𝔼, ∀ x ∈ ({v} : Finset 𝔼), v ∈ ({x} : Finset 𝔼) := fun v x hx ↦
+    mem_singleton.2 (mem_singleton.1 hx).symm
+  have hs2 : ∀ e : 𝔼, e ∈ univ.map w.link ↔ ({e} : Finset 𝔼) ⊆ univ.map w.link := fun e ↦
+    singleton_subset_iff.symm
+  rw [CellSystem.familyPotential, Potential.totalOn_add, Potential.totalOn_add,
+    Potential.totalOn_add, Potential.totalOn_ofCover _ hs1 (fun e ↦ singleton_nonempty e) hs2,
+    Potential.totalOn_ofCover _ (fun p e he ↦ (𝒮.mem_faces e p).2 he) hp w.mem_square,
+    Potential.totalOn_ofCover _ (fun v e he ↦ by
+      rcases (𝒮.mem_linksAt v e).1 he with h1 | h1 <;> simp [h1]) hv w.mem_vertex,
+    Potential.totalOn_ofCover _ hs1 (fun e ↦ singleton_nonempty e) hs2]
+  simp only [sum_map]
+
 /-- **The operator of the potential on the states of the finite lattice** is its Hamiltonian. -/
 theorem totalOn_potential [DecidableEq ℙ] (hv : ∀ v, (𝒮.linksAt v).Nonempty)
     (hp : ∀ p, (𝒮.plaq p).2.links.Nonempty) (a b J h : ℝ) (f : EuclideanSpace ℂ (E → G)) :
     Potential.totalOn (univ.map w.link) (𝒮.potential G a b J h) (placed w.link fun g ↦ f g) =
       placed w.link fun g ↦ twoFieldHamiltonian Λ plaq a b J h f g := by
-  have hs1 : ∀ v : 𝔼, ∀ x ∈ ({v} : Finset 𝔼), v ∈ ({x} : Finset 𝔼) := fun v x hx ↦
-    mem_singleton.2 (mem_singleton.1 hx).symm
-  have hs2 : ∀ e : 𝔼, e ∈ univ.map w.link ↔ ({e} : Finset 𝔼) ⊆ univ.map w.link := fun e ↦
-    singleton_subset_iff.symm
-  rw [CellSystem.potential, Potential.totalOn_add, Potential.totalOn_add, Potential.totalOn_add,
-    Potential.totalOn_ofCover _ hs1 (fun e ↦ singleton_nonempty e) hs2,
-    Potential.totalOn_ofCover _ (fun p e he ↦ (𝒮.mem_faces e p).2 he) hp w.mem_square,
-    Potential.totalOn_ofCover _ (fun v e he ↦ by
-      rcases (𝒮.mem_linksAt v e).1 he with h1 | h1 <;> simp [h1]) hv w.mem_vertex,
-    Potential.totalOn_ofCover _ hs1 (fun e ↦ singleton_nonempty e) hs2]
-  simp only [sum_map, _root_.add_apply, _root_.sum_apply, _root_.sub_apply, _root_.smul_apply,
+  rw [CellSystem.potential, w.totalOn_familyPotential hv hp]
+  simp only [_root_.add_apply, _root_.sum_apply, _root_.sub_apply, _root_.smul_apply,
     one_apply_eq_self, linkMean_placed, flatOp_placed, vertexMean_placed, unitOp_placed]
   refine placed_ext (fun g ↦ ?_) fun x y hy hxy ↦ ?_
   · simp only [lp.coeFn_add, lp.coeFn_sum, lp.coeFn_smul, lp.coeFn_sub, Pi.add_apply,

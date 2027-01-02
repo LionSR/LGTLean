@@ -211,18 +211,6 @@ theorem links_congr {p : (Fin d → ℤ) × Plane d} (hp : size p.1 ≤ R + 1) :
     ((shiftSystem d s).plaq p).2.links = ((shiftSystem d s').plaq p).2.links := by
   rw [links_plaq, links_plaq, bump_congr h1 hp, bump_congr h1 hp]
 
-include h1 in
-theorem flatOp_congr {p : (Fin d → ℤ) × Plane d} (hp : size p.1 ≤ R + 1) :
-    (shiftSystem d s).flatOp G p = (shiftSystem d s').flatOp G p := by
-  have h5 : ∀ x : (Fin d → ℤ) × Fin d → G, ((shiftSystem d s).plaq p).2.holonomy x =
-      ((shiftSystem d s').plaq p).2.holonomy x := fun x ↦ by
-    have k1 := holonomy_shiftPlaquette (s := s) x p.1 p.2.property.ne
-    have k2 := holonomy_shiftPlaquette (s := s') x p.1 p.2.property.ne
-    rw [bump_congr h1 hp, bump_congr h1 hp] at k1
-    exact k1.trans k2.symm
-  unfold CellSystem.flatOp
-  simp only [h5]
-
 include hs hs' h1 in
 theorem faces_congr {e : (Fin d → ℤ) × Fin d} (he : size e.1 ≤ R) :
     (shiftSystem d s).faces e = (shiftSystem d s').faces e := by
@@ -233,42 +221,66 @@ theorem faces_congr {e : (Fin d → ℤ) × Fin d} (he : size e.1 ≤ R) :
   · rwa [links_congr h1 (by have := (size_of_mem_plaq hs' hp).2; omega)]
 
 include h2 in
-theorem vertexMean_congr {v : Fin d → ℤ} (hv : size v ≤ R + 1) :
-    shiftStar s v = shiftStar s' v ∧
-      (shiftSystem d s).vertexMean G v = (shiftSystem d s').vertexMean G v := by
-  have h3 : shiftStar s v = shiftStar s' v := by
-    unfold shiftStar
-    simp only [bump_congr h2 hv]
-  refine ⟨h3, ?_⟩
-  have h5 : ∀ e : (Fin d → ℤ) × Fin d, bump s e.2 e.1 = v ↔ bump s' e.2 e.1 = v := fun e ↦ by
-    rw [bump_eq_iff, bump_eq_iff, bump_congr h2 hv]
-  have h6 : (fun (k : G) (x : (Fin d → ℤ) × Fin d → G) ↦
+theorem shiftStar_congr {v : Fin d → ℤ} (hv : size v ≤ R + 1) : shiftStar s v = shiftStar s' v := by
+  unfold shiftStar
+  simp only [bump_congr h2 hv]
+
+include h2 in
+/-- The gauge transformations at a vertex. -/
+theorem gaugeAct_congr {G : Type*} [Group G] {v : Fin d → ℤ} (hv : size v ≤ R + 1) :
+    (fun (k : G) (x : (Fin d → ℤ) × Fin d → G) ↦
       gaugeAct (Λ := shiftGraph d s) (Pi.mulSingle v k) x) =
         fun k x ↦ gaugeAct (Λ := shiftGraph d s') (Pi.mulSingle v k) x := by
-    funext k x e
-    simp only [gaugeAct, shiftGraph, Pi.mulSingle_apply, h5]
-  exact congrArg₂ meanOp h3 h6
+  have h5 : ∀ e : (Fin d → ℤ) × Fin d, bump s e.2 e.1 = v ↔ bump s' e.2 e.1 = v := fun e ↦ by
+    rw [bump_eq_iff, bump_eq_iff, bump_congr h2 hv]
+  funext k x e
+  simp only [gaugeAct, shiftGraph, Pi.mulSingle_apply, h5]
+
+include h1 in
+/-- The holonomy of a plaquette near the origin. -/
+theorem holonomy_congr {G : Type*} [Group G] {p : (Fin d → ℤ) × Plane d} (hp : size p.1 ≤ R + 1)
+    (x : (Fin d → ℤ) × Fin d → G) : ((shiftSystem d s).plaq p).2.holonomy x =
+      ((shiftSystem d s').plaq p).2.holonomy x := by
+  have k1 := holonomy_shiftPlaquette (s := s) x p.1 p.2.property.ne
+  have k2 := holonomy_shiftPlaquette (s := s') x p.1 p.2.property.ne
+  rw [bump_congr h1 hp, bump_congr h1 hp] at k1
+  exact k1.trans k2.symm
+
+include h1 in
+theorem flatOp_congr {p : (Fin d → ℤ) × Plane d} (hp : size p.1 ≤ R + 1) :
+    (shiftSystem d s).flatOp G p = (shiftSystem d s').flatOp G p := by
+  unfold CellSystem.flatOp
+  simp only [holonomy_congr h1 hp]
+
+include h2 in
+theorem vertexMean_congr {v : Fin d → ℤ} (hv : size v ≤ R + 1) :
+    (shiftSystem d s).vertexMean G v = (shiftSystem d s').vertexMean G v :=
+  congrArg₂ meanOp (shiftStar_congr h2 hv) (gaugeAct_congr h2 hv)
 
 include hs hs' h1 h2 in
-/-- **The potential near the origin** depends on the successor map near the origin only. -/
-theorem potential_congr (a b J h : ℝ) {Z : Finset ((Fin d → ℤ) × Fin d)}
-    (hZ : ∀ e ∈ Z, size e.1 ≤ R) :
-    (shiftSystem d s).potential G a b J h Z = (shiftSystem d s').potential G a b J h Z := by
+/-- **A potential of four families near the origin** depends on the successor map near the origin
+only, if the operators of the plaquettes and the vertices do. -/
+theorem familyPotential_congr {κ : Type*}
+    {A D : (Fin d → ℤ) × Fin d → ConfigL2 ((Fin d → ℤ) × Fin d) κ →L[ℂ] ConfigL2 _ κ}
+    {B B' : (Fin d → ℤ) × Plane d → ConfigL2 ((Fin d → ℤ) × Fin d) κ →L[ℂ] ConfigL2 _ κ}
+    {C C' : (Fin d → ℤ) → ConfigL2 ((Fin d → ℤ) × Fin d) κ →L[ℂ] ConfigL2 _ κ}
+    (hB : ∀ p, size p.1 ≤ R + 1 → B p = B' p) (hC : ∀ v, size v ≤ R + 1 → C v = C' v)
+    (a b J h : ℝ) {Z : Finset ((Fin d → ℤ) × Fin d)} (hZ : ∀ e ∈ Z, size e.1 ≤ R) :
+    (shiftSystem d s).familyPotential A B C D a b J h Z =
+      (shiftSystem d s').familyPotential A B' C' D a b J h Z := by
   have k1 : Potential.ofCover (shiftSystem d s).faces (fun p ↦ ((shiftSystem d s).plaq p).2.links)
-      (fun p ↦ (b : ℂ) • (1 - (shiftSystem d s).flatOp G p)) Z =
-        Potential.ofCover (shiftSystem d s').faces
-          (fun p ↦ ((shiftSystem d s').plaq p).2.links)
-            (fun p ↦ (b : ℂ) • (1 - (shiftSystem d s').flatOp G p)) Z := by
+      (fun p ↦ (b : ℂ) • (1 - B p)) Z = Potential.ofCover (shiftSystem d s').faces
+        (fun p ↦ ((shiftSystem d s').plaq p).2.links) (fun p ↦ (b : ℂ) • (1 - B' p)) Z := by
     refine Potential.ofCover_congr fun e he ↦ ⟨faces_congr hs hs' h1 (hZ e he), fun p hp ↦ ?_⟩
     have h4 : size p.1 ≤ R + 1 := by
       have := (size_of_mem_plaq hs (((shiftSystem d s).mem_faces e p).1 hp)).2
       have := hZ e he
       omega
-    exact ⟨links_congr h1 h4, by rw [flatOp_congr h1 h4]⟩
+    exact ⟨links_congr h1 h4, by rw [hB p h4]⟩
   have k2 : Potential.ofCover (fun e ↦ {(shiftGraph d s).src e, (shiftGraph d s).dst e})
-      (shiftStar s) (fun v ↦ (J : ℂ) • (1 - (shiftSystem d s).vertexMean G v)) Z =
+      (shiftStar s) (fun v ↦ (J : ℂ) • (1 - C v)) Z =
         Potential.ofCover (fun e ↦ {(shiftGraph d s').src e, (shiftGraph d s').dst e})
-          (shiftStar s') (fun v ↦ (J : ℂ) • (1 - (shiftSystem d s').vertexMean G v)) Z := by
+          (shiftStar s') (fun v ↦ (J : ℂ) • (1 - C' v)) Z := by
     refine Potential.ofCover_congr fun e he ↦ ⟨?_, fun v hv ↦ ?_⟩
     · change ({e.1, bump s e.2 e.1} : Finset _) = {e.1, bump s' e.2 e.1}
       rw [bump_congr h1 ((hZ e he).trans (Nat.le_succ R))]
@@ -279,9 +291,16 @@ theorem potential_congr (a b J h : ℝ) {Z : Finset ((Fin d → ℤ) × Fin d)}
         · exact h5.trans (Nat.le_succ R)
         · rw [mem_singleton.1 h]
           exact h6.trans (by omega)
-      obtain ⟨h5, h6⟩ := vertexMean_congr (G := G) h2 h4
-      exact ⟨h5, by rw [h6]⟩
+      exact ⟨shiftStar_congr h2 h4, by rw [hC v h4]⟩
   exact congrArg₂ (· + ·) (congrArg₂ (· + ·) rfl k1) (congrArg₂ (· + ·) k2 rfl)
+
+include hs hs' h1 h2 in
+/-- **The potential near the origin** depends on the successor map near the origin only. -/
+theorem potential_congr (a b J h : ℝ) {Z : Finset ((Fin d → ℤ) × Fin d)}
+    (hZ : ∀ e ∈ Z, size e.1 ≤ R) :
+    (shiftSystem d s).potential G a b J h Z = (shiftSystem d s').potential G a b J h Z :=
+  familyPotential_congr hs hs' h1 h2 (fun _ hp ↦ flatOp_congr h1 hp)
+    (fun _ hv ↦ vertexMean_congr h2 hv) a b J h hZ
 
 end Congr
 

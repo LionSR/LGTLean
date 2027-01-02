@@ -102,7 +102,8 @@ theorem convergesTermwise (hd : 0 < d) (a b J : ℝ) {h : ℕ → ℝ} {h₀ B :
     exact mem_torusLinks hd (by omega)
   tendsto Z := by
     have hcont : Continuous fun h : ℝ ↦ latticePotential d G a b J h Z := by
-      simp only [latticePotential, CellSystem.potential, Pi.add_apply, Potential.ofCover]
+      simp only [latticePotential, CellSystem.potential, CellSystem.familyPotential, Pi.add_apply,
+        Potential.ofCover]
       exact continuous_const.add (continuous_const.add (continuous_finsetSum _ fun e _ ↦
         Complex.continuous_ofReal.smul continuous_const))
     refine ((hcont.tendsto h₀).comp hh).congr' ?_

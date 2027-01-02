@@ -1800,6 +1800,7 @@ import LGTLean.Models.PureGauge.ClassDensity
 import LGTLean.Models.PureGauge.CompactGain
 import LGTLean.Models.PureGauge.CompactGapBound
 import LGTLean.Models.PureGauge.CompactMatter
+import LGTLean.Models.PureGauge.CompactPotential
 import LGTLean.Models.PureGauge.CompactTwoField
 import LGTLean.Models.PureGauge.ConfigurationCausality
 import LGTLean.Models.PureGauge.ConfigurationMatrices

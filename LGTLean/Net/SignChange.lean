@@ -160,11 +160,11 @@ theorem excitedForm_reflection_le {M : Submodule ℂ H} [M.HasOrthogonalProjecti
   · rw [norm_sub_projection_reflection (h i hi), add_zero]
 
 /-- The operator of the energy of the excitations. -/
-def excitedOp (K : ι → Submodule ℂ H) [∀ i, (K i).HasOrthogonalProjection] : H →ₗ[ℂ] H :=
-  ∑ i, (LinearMap.id - (K i).starProjection.toLinearMap)
+def excitedOp (K : ι → Submodule ℂ H) [∀ i, (K i).HasOrthogonalProjection] : H →L[ℂ] H :=
+  ∑ i, (1 - (K i).starProjection)
 
 theorem re_inner_excitedOp (f : H) : (⟪f, excitedOp K f⟫_ℂ).re = excitedForm K f := by
-  rw [excitedOp, LinearMap.sum_apply, inner_sum, Complex.re_sum, excitedForm]
+  rw [excitedOp, _root_.sum_apply, inner_sum, Complex.re_sum, excitedForm]
   refine sum_congr rfl fun i _ ↦ ?_
   have h1 : ⟪f, (K i).starProjection f⟫_ℂ = ((‖(K i).starProjection f‖ ^ 2 : ℝ) : ℂ) := by
     conv_lhs => rw [← (K i).starProjection_eq_self_iff.2 ((K i).starProjection_apply_mem f)]

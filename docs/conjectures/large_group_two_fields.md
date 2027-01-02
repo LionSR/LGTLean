@@ -434,7 +434,9 @@ and `ε → 0` for `μ(B) → 0`. So *for `h > h_c` there is no lower bound of t
 
 *Proved*, for any dimension of the states at a site: `ManyBody.ConvergesTermwise.isApproximateGroundState` and `ManyBody.IsApproximateGroundState.exists_isGroundState` (`Net/NearlyLowestStates.lean`, `Net/ApproximateGroundStates.lean`). *Let finite systems converge term by term to an infinite one, and let `ψ_{n,k}` be unit vectors with `‖H_n ψ_{n,k} - e_n ψ_{n,k}‖ ≤ δ_n → 0`, `e_n` a lower bound of the energy. Then the means of their states over `k` have a limit along an ultrafilter, and every such limit is a ground state of the infinite system.* No finite system needs a ground state. Such vectors exist if `e_n` is the infimum of the energy, since `‖(H - e) ψ‖² ≤ ‖H - e‖ ⟨ψ, (H - e) ψ⟩`. The mean over `k` can be that over the translations of a torus.
 
-*Missing*: the operators of the theory on `L²(G)` at each link as operators of the net on `ℤ^d`, for a Hilbert basis of `L²(G)`; the densities of all vectors with nearly the lowest energy on large tori for `h ≠ h_c`; the assembly.
+*Also proved*: the energy of a compact group on an infinite lattice as a potential of finite range on the configurations `𝔼 → κ`, `κ` the index set of a Hilbert basis of `L²(G)`, `LGT.CompactGroup.compactPotential`. In the region of a finite lattice, for example a torus, its operator is the energy of this lattice: `LGT.CompactGroup.totalOn_compactPotential` (`Models/PureGauge/CompactPotential.lean`, `Reduction/PlacedL2.lean`, `Reduction/PlacedAmpliation.lean`).
+
+*Missing*: the tori as systems that converge to `ℤ^d`, and the translations; the densities of all vectors with nearly the lowest energy on large tori for `h ≠ h_c`; the assembly.
 
 *Two limits of the statement.* The algebra of the quasi-local operators is not separable, so the limit is along an ultrafilter and not along a subsequence. The limit states are states of this algebra; it is not shown that they are given by density matrices on finite sets of links.
 

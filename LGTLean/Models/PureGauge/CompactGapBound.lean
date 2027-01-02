@@ -56,14 +56,14 @@ local notation "𝓛²" => Lp ℂ 2 (Measure.pi fun _ : E ↦ μ)
 
 variable (μ Λ plaq B a b J h) in
 /-- The operator of the energy. -/
-def twoFieldOp : 𝓛² →ₗ[ℂ] 𝓛² :=
+def twoFieldOp : 𝓛² →L[ℂ] 𝓛² :=
   (a : ℂ) • excitedOp (fluxFree μ) + (b : ℂ) • excitedOp (nearlyFlat μ Λ plaq B) +
     ((J : ℂ) • excitedOp (chargeFree μ Λ) + (h : ℂ) • excitedOp (nearlyAligned μ B))
 
 omit [SecondCountableTopology G] in
 theorem re_inner_twoFieldOp (f : 𝓛²) :
     (⟪f, twoFieldOp μ Λ plaq B a b J h f⟫_ℂ).re = twoFieldForm μ Λ plaq B a b J h f := by
-  simp only [twoFieldOp, LinearMap.add_apply, LinearMap.smul_apply, inner_add_right,
+  simp only [twoFieldOp, _root_.add_apply, _root_.smul_apply, inner_add_right,
     inner_smul_right, Complex.add_re, Complex.re_ofReal_mul, re_inner_excitedOp, twoFieldForm]
 
 variable (μ Λ a J) in
@@ -187,15 +187,18 @@ theorem exists_low_plane [T2Space G] [Infinite G] [Nonempty E] (hB : MeasurableS
     ∃ W : Submodule ℂ 𝓛², Module.finrank ℂ W = 2 ∧ ∀ f ∈ W, twoFieldForm μ Λ plaq B a b J h f ≤
       (lowestEnergy μ Λ plaq B ⊤ a b J h + (a + 2 * J) * (√(μ.real B) + √ε) ^ 2 + δ) *
         ‖f‖ ^ 2 := by
-  obtain ⟨η, hη, h1⟩ := exists_plane_of_orthogonal (T := twoFieldOp μ Λ plaq B a b J h)
+  have h0 : ∀ f : 𝓛², (⟪f, (twoFieldOp μ Λ plaq B a b J h).toLinearMap f⟫_ℂ).re =
+      twoFieldForm μ Λ plaq B a b J h f := re_inner_twoFieldOp
+  obtain ⟨η, hη, h1⟩ := exists_plane_of_orthogonal
+    (T := (twoFieldOp μ Λ plaq B a b J h).toLinearMap)
     (E := lowestEnergy μ Λ plaq B ⊤ a b J h) (B := (a + 2 * J) * (√(μ.real B) + √ε) ^ 2)
     (fun f ↦ by
-      rw [re_inner_twoFieldOp]
+      rw [h0]
       exact lowestValue_mul_le (twoFieldForm_nonneg ha hb hJ hh) trivial) (by positivity) hδ
   obtain ⟨f, hf, h2, h3⟩ := H η hη
   obtain ⟨e, h4⟩ := exists_link_le hB hΛ ha hJ hf h3
   obtain ⟨f', h5, h6, h7⟩ := exists_orthogonal_le (Λ := Λ) (plaq := plaq) hB ha hb hJ hh e f
-  simp only [re_inner_twoFieldOp] at h1
+  simp only [h0] at h1
   exact h1 f f' hf (h5.trans hf) h6 h2 (by linarith)
 
 end LGT.CompactGroup
