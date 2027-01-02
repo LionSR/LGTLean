@@ -119,6 +119,58 @@ theorem densityTwoFieldForm_of_gaugeInvariant {a b J : ℝ} {f : Lp ℂ 2 (Measu
     gaugeInvariantL2_le_chargeFree v hf]
   ring
 
+omit [SecondCountableTopology G] [DecidableEq V] [DecidableEq E] in
+/-- The mean over the gauge transformations is a gauge-invariant wave function. -/
+theorem mem_gaugeInvariantL2_of_ae {u : Lp ℂ 2 (Measure.pi fun _ : E ↦ μ)}
+    (hu : ∀ᵐ U ∂Measure.pi fun _ ↦ μ, u U = ((gaugeMean μ Λ f U).toReal : ℂ)) :
+    u ∈ gaugeInvariantL2 μ Λ :=
+  (mem_gaugeInvariantL2_iff_ae μ Λ u).2 fun k ↦ by
+    filter_upwards [hu, (measurePreserving_gaugeAct μ Λ k).quasiMeasurePreserving.ae hu]
+      with U h2 h3
+    change u (gaugeAct (Λ := Λ) k U) = _
+    rw [h3, h2, gaugeMean_gaugeAct]
+
+/-- **The mean over the gauge transformations does not decrease the gain.** -/
+theorem densityLinksGain_le_gaugeMean (hν : IsClassDensity μ ν) (hB : MeasurableSet B)
+    (hconj : ∀ k, ∀ g ∈ B, k * g * k⁻¹ ∈ B) {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b)
+    (hf : Measurable f) (hNt : ∫⁻ U, f U ^ 2 ∂(Measure.pi fun _ ↦ μ) ≠ ∞) :
+    densityLinksGain μ ν Λ plaq B a b 0 0 f ≤
+      densityLinksGain μ ν Λ plaq B a b 0 0 (gaugeMean μ Λ f) := by
+  have hg := measurable_gaugeMean (μ := μ) (Λ := Λ) hf
+  have hNg := lintegral_sq_gaugeMean (μ := μ) (Λ := Λ) hf
+  have hl : ∀ e, linkDensityGain μ ν e (gaugeMean μ Λ f) ≠ ∞ := fun e ↦
+    ne_top_of_le_ne_top hNt ((linkDensityGain_le μ hν e hg).trans_eq hNg)
+  have hp : ∀ p, ∫⁻ U in {U | (plaq p).2.holonomy U ∈ B}, gaugeMean μ Λ f U ^ 2
+      ∂(Measure.pi fun _ ↦ μ) ≠ ∞ := fun p ↦ ne_top_of_le_ne_top hNt
+    ((setLIntegral_le_lintegral _ _).trans_eq hNg)
+  have h3 := sum_le_sum fun e (_ : e ∈ (univ : Finset E)) ↦
+    ENNReal.toReal_mono (hl e) (linkDensityGain_le_gaugeMean (Λ := Λ) hν hf e)
+  have h4 := sum_le_sum fun p (_ : p ∈ (univ : Finset P)) ↦ ENNReal.toReal_mono (hp p)
+    (setLIntegral_le_gaugeMean (Λ := Λ) hf (measurable_holonomy (plaq p).2 hB) fun φ W hW ↦ by
+      change (plaq p).2.holonomy (gaugeAct (Λ := Λ) φ W) ∈ B at hW
+      rw [GroupElement.holonomy_gaugeAct] at hW
+      have h5 := hconj (φ (plaq p).1)⁻¹ _ hW
+      change (plaq p).2.holonomy W ∈ B
+      convert h5 using 1
+      group)
+  unfold densityLinksGain totalGain
+  simp only [zero_mul, add_zero]
+  exact add_le_add (mul_le_mul_of_nonneg_left h3 ha) (mul_le_mul_of_nonneg_left h4 hb)
+
+/-- The gain of a vertex is at most the norm. -/
+theorem densityLinksGain_le_add {a b J : ℝ} (hJ : 0 ≤ J) (hf : Measurable f)
+    (hNt : ∫⁻ U, f U ^ 2 ∂(Measure.pi fun _ ↦ μ) ≠ ∞) :
+    densityLinksGain μ ν Λ plaq B a b J 0 f ≤ densityLinksGain μ ν Λ plaq B a b 0 0 f +
+      J * Fintype.card V * (∫⁻ U, f U ^ 2 ∂Measure.pi fun _ ↦ μ).toReal := by
+  set N := ∫⁻ U, f U ^ 2 ∂(Measure.pi fun _ ↦ μ) with hN
+  have h4 : ∑ v, (vertexGain μ Λ v f).toReal ≤ Fintype.card V * N.toReal :=
+    (sum_le_sum fun v _ ↦ ENNReal.toReal_mono hNt
+      ((isAveraging_vertex μ Λ v).averageGain_le hf)).trans_eq (by simp)
+  have h5 := mul_le_mul_of_nonneg_left h4 hJ
+  unfold densityLinksGain totalGain
+  simp only [zero_mul, add_zero]
+  linarith
+
 /-- **The lowest energy of the pure gauge theory**, over the gauge-invariant functions, is that of
 all functions with any energy `J` of a charge. -/
 theorem lowestDensityEnergy_invariant (hν : IsClassDensity μ ν) (hB : MeasurableSet B)
@@ -136,41 +188,13 @@ theorem lowestDensityEnergy_invariant (hν : IsClassDensity μ ν) (hB : Measura
     have hNg : ∫⁻ U, gaugeMean μ Λ f U ^ 2 ∂(Measure.pi fun _ ↦ μ) = N := lintegral_sq_gaugeMean hf
     have hNr : 0 < N.toReal := ENNReal.toReal_pos hN0 hNt
     have h1 := lowestValue_density_mul_le (Λ := Λ) (plaq := plaq) (h := 0) (J := 0)
-      (W := gaugeInvariantL2 μ Λ) (fun u hu ↦ (mem_gaugeInvariantL2_iff_ae μ Λ u).2 fun k ↦ by
-        filter_upwards [hu, (measurePreserving_gaugeAct μ Λ k).quasiMeasurePreserving.ae hu]
-          with U h2 h3
-        change u (gaugeAct (Λ := Λ) k U) = _
-        rw [h3, h2, gaugeMean_gaugeAct]) hν hB ha hb le_rfl le_rfl hg (hNg ▸ hNt)
+      (W := gaugeInvariantL2 μ Λ) (fun _ hu ↦ mem_gaugeInvariantL2_of_ae hu)
+      hν hB ha hb le_rfl le_rfl hg (hNg ▸ hNt)
     rw [hNg] at h1
-    have h2 : densityLinksGain μ ν Λ plaq B a b 0 0 f ≤
-        densityLinksGain μ ν Λ plaq B a b 0 0 (gaugeMean μ Λ f) := by
-      have hl : ∀ e, linkDensityGain μ ν e (gaugeMean μ Λ f) ≠ ∞ := fun e ↦
-        ne_top_of_le_ne_top hNt ((linkDensityGain_le μ hν e hg).trans_eq hNg)
-      have hp : ∀ p, ∫⁻ U in {U | (plaq p).2.holonomy U ∈ B}, gaugeMean μ Λ f U ^ 2
-          ∂(Measure.pi fun _ ↦ μ) ≠ ∞ := fun p ↦ ne_top_of_le_ne_top hNt
-        ((setLIntegral_le_lintegral _ _).trans_eq hNg)
-      have h3 := sum_le_sum fun e (_ : e ∈ (univ : Finset E)) ↦
-        ENNReal.toReal_mono (hl e) (linkDensityGain_le_gaugeMean (Λ := Λ) hν hf e)
-      have h4 := sum_le_sum fun p (_ : p ∈ (univ : Finset P)) ↦ ENNReal.toReal_mono (hp p)
-        (setLIntegral_le_gaugeMean (Λ := Λ) hf (measurable_holonomy (plaq p).2 hB) fun φ W hW ↦ by
-          change (plaq p).2.holonomy (gaugeAct (Λ := Λ) φ W) ∈ B at hW
-          rw [GroupElement.holonomy_gaugeAct] at hW
-          have h5 := hconj (φ (plaq p).1)⁻¹ _ hW
-          change (plaq p).2.holonomy W ∈ B
-          convert h5 using 1
-          group)
-      unfold densityLinksGain totalGain
-      simp only [zero_mul, add_zero]
-      exact add_le_add (mul_le_mul_of_nonneg_left h3 ha) (mul_le_mul_of_nonneg_left h4 hb)
-    have h3 : densityLinksGain μ ν Λ plaq B a b J 0 f ≤ densityLinksGain μ ν Λ plaq B a b 0 0 f +
-        J * Fintype.card V * N.toReal := by
-      have h4 : ∑ v, (vertexGain μ Λ v f).toReal ≤ Fintype.card V * N.toReal :=
-        (sum_le_sum fun v _ ↦ ENNReal.toReal_mono hNt
-          ((isAveraging_vertex μ Λ v).averageGain_le hf)).trans_eq (by simp)
-      have h5 := mul_le_mul_of_nonneg_left h4 hJ
-      unfold densityLinksGain totalGain
-      simp only [zero_mul, add_zero]
-      linarith
+    have h2 := densityLinksGain_le_gaugeMean (Λ := Λ) (plaq := plaq) hν hB hconj ha hb hf hNt
+    have h3 := densityLinksGain_le_add (ν := ν) (Λ := Λ) (plaq := plaq) (B := B) (a := a) (b := b)
+      hJ hf hNt
+    rw [← hN] at h3
     refine le_of_mul_le_mul_right ?_ hNr
     unfold totalWeight at h1 hge
     linarith

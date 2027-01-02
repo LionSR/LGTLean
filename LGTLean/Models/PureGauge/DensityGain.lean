@@ -229,6 +229,72 @@ theorem lowestDensityEnergy_one :
     lowestDensityEnergy μ (fun _ ↦ 1) Λ plaq B a b J h = lowestEnergy μ Λ plaq B ⊤ a b J h :=
   congrArg _ (funext densityTwoFieldForm_one)
 
+/-- **A function `f ≥ 0` is a wave function** whose energy is bounded by the gain of `f`, for all
+sets `B` and all couplings. -/
+theorem exists_densityTwoFieldForm_le_gain (hν : IsClassDensity μ ν) (hf : Measurable f)
+    (hN : ∫⁻ U, f U ^ 2 ∂(Measure.pi fun _ ↦ μ) ≠ ∞) :
+    ∃ u : Lp ℂ 2 (Measure.pi fun _ : E ↦ μ),
+      (∀ᵐ U ∂Measure.pi fun _ ↦ μ, u U = ((f U).toReal : ℂ)) ∧
+      ‖u‖ ^ 2 = (∫⁻ U, f U ^ 2 ∂Measure.pi fun _ ↦ μ).toReal ∧
+      ∀ (B : Set G) (a b J h : ℝ), MeasurableSet B → 0 ≤ a → 0 ≤ b → 0 ≤ J → 0 ≤ h →
+        densityTwoFieldForm μ ν Λ plaq B a b J h u ≤
+          totalWeight V E P a b J h * (∫⁻ U, f U ^ 2 ∂Measure.pi fun _ ↦ μ).toReal -
+            densityLinksGain μ ν Λ plaq B a b J h f := by
+  have hmem := memLp_toReal hf hN.lt_top
+  set u := hmem.toLp _ with hu
+  have hue : ∀ᵐ U ∂Measure.pi fun _ ↦ μ, u U = ((f U).toReal : ℂ) := hmem.coeFn_toLp
+  have hue' : ∀ᵐ U ∂Measure.pi fun _ ↦ μ, ‖u U‖ₑ = f U := by
+    filter_upwards [hue, ae_ne_top hf hN.lt_top] with U h1 h2
+    rw [h1, ← ofReal_norm, Complex.norm_real, Real.norm_of_nonneg ENNReal.toReal_nonneg,
+      ENNReal.ofReal_toReal h2]
+  have hun : ENNReal.ofReal (‖u‖ ^ 2) = ∫⁻ U, f U ^ 2 ∂(Measure.pi fun _ ↦ μ) := by
+    rw [ofReal_sq_norm_L2]
+    exact lintegral_congr_ae (hue'.mono fun U h1 ↦ congrArg (· ^ 2) h1)
+  refine ⟨u, hue, by rw [← hun, ENNReal.toReal_ofReal (sq_nonneg _)],
+    fun B a b J h hB ha hb hJ hh ↦ ?_⟩
+  have h1 := twoFieldForm_le_linksGain (Λ := Λ) (plaq := plaq) hB le_rfl hb hJ hh hf hN hue hue' hun
+  rw [← hun, ENNReal.toReal_ofReal (sq_nonneg _)]
+  have h3 : ∀ e : E, densityForm (act := fun (k : G) (U : E → G) ↦ Pi.mulSingle e k * U) μ ν
+      (fun _ ↦ measurePreserving_mul_left _ _) u = ‖u‖ ^ 2 - (linkDensityGain μ ν e f).toReal :=
+    fun e ↦ by
+      rw [linkDensityGain_eq μ hν.measurable e hf]
+      exact densityForm_eq _ (measurable_linkAct e) hν.lintegral hν.measurable hf hue hN
+  rw [densityTwoFieldForm_eq, densityLinksGain_eq]
+  simp only [h3, sum_sub_distrib, sum_const, card_univ, nsmul_eq_mul]
+  simp only [totalWeight] at h1 ⊢
+  linarith
+
+/-- **The absolute value of a wave function** has a gain for which its energy is at most that of the
+wave function, for all sets `B` and all couplings. -/
+theorem exists_densityGain_ge_form (hν : IsClassDensity μ ν)
+    (u : Lp ℂ 2 (Measure.pi fun _ : E ↦ μ)) :
+    ∃ f : (E → G) → ℝ≥0∞, Measurable f ∧
+      ∫⁻ U, f U ^ 2 ∂(Measure.pi fun _ ↦ μ) = ENNReal.ofReal (‖u‖ ^ 2) ∧
+      ∀ (B : Set G) (a b J h : ℝ), MeasurableSet B → 0 ≤ a → 0 ≤ b → 0 ≤ J → 0 ≤ h →
+        totalWeight V E P a b J h * ‖u‖ ^ 2 - densityTwoFieldForm μ ν Λ plaq B a b J h u ≤
+          densityLinksGain μ ν Λ plaq B a b J h f := by
+  have hfm : AEMeasurable (fun U ↦ ‖u U‖ₑ) (Measure.pi fun _ ↦ μ) :=
+    (Lp.aestronglyMeasurable u).eNorm
+  set f := hfm.mk _ with hfd
+  have hf : Measurable f := hfm.measurable_mk
+  have hfe : (fun U ↦ ‖u U‖ₑ) =ᵐ[Measure.pi fun _ ↦ μ] f := hfm.ae_eq_mk
+  have hun : ∫⁻ U, f U ^ 2 ∂(Measure.pi fun _ ↦ μ) = ENNReal.ofReal (‖u‖ ^ 2) := by
+    rw [ofReal_sq_norm_L2]
+    exact lintegral_congr_ae (hfe.mono fun U h1 ↦ congrArg (· ^ 2) h1.symm)
+  have hN : ∫⁻ U, f U ^ 2 ∂(Measure.pi fun _ ↦ μ) ≠ ∞ := hun ▸ ENNReal.ofReal_ne_top
+  refine ⟨f, hf, hun, fun B a b J h hB ha hb hJ hh ↦ ?_⟩
+  have h1 := le_twoFieldForm_linksGain (Λ := Λ) (plaq := plaq) hB le_rfl hb hJ hh hf hN hfe
+  have h3 : ∀ e : E, ‖u‖ ^ 2 - (linkDensityGain μ ν e f).toReal ≤
+      densityForm (act := fun (k : G) (U : E → G) ↦ Pi.mulSingle e k * U) μ ν
+        (fun _ ↦ measurePreserving_mul_left _ _) u := fun e ↦ by
+    rw [linkDensityGain_eq μ hν.measurable e hf]
+    exact le_densityForm _ (measurable_linkAct e) hν.lintegral hν.measurable u hf hfe hN
+  have h4 := mul_le_mul_of_nonneg_left (sum_le_sum fun e (_ : e ∈ univ) ↦ h3 e) ha
+  simp only [sum_sub_distrib, sum_const, card_univ, nsmul_eq_mul] at h4
+  rw [densityTwoFieldForm_eq, densityLinksGain_eq]
+  simp only [totalWeight] at h1 ⊢
+  linarith
+
 /-- **A function `f ≥ 0` bounds the lowest energy from above**, also that of the functions in a
 subspace that contains it. -/
 theorem lowestValue_density_mul_le {W : Submodule ℂ (Lp ℂ 2 (Measure.pi fun _ : E ↦ μ))}
@@ -241,31 +307,12 @@ theorem lowestValue_density_mul_le {W : Submodule ℂ (Lp ℂ 2 (Measure.pi fun 
       (∫⁻ U, f U ^ 2 ∂Measure.pi fun _ ↦ μ).toReal ≤
       totalWeight V E P a b J h * (∫⁻ U, f U ^ 2 ∂Measure.pi fun _ ↦ μ).toReal -
         densityLinksGain μ ν Λ plaq B a b J h f := by
-  have hmem := memLp_toReal hf hN.lt_top
-  set u := hmem.toLp _ with hu
-  have hue : ∀ᵐ U ∂Measure.pi fun _ ↦ μ, u U = ((f U).toReal : ℂ) := hmem.coeFn_toLp
-  have hue' : ∀ᵐ U ∂Measure.pi fun _ ↦ μ, ‖u U‖ₑ = f U := by
-    filter_upwards [hue, ae_ne_top hf hN.lt_top] with U h1 h2
-    rw [h1, ← ofReal_norm, Complex.norm_real, Real.norm_of_nonneg ENNReal.toReal_nonneg,
-      ENNReal.ofReal_toReal h2]
-  have hun : ENNReal.ofReal (‖u‖ ^ 2) = ∫⁻ U, f U ^ 2 ∂(Measure.pi fun _ ↦ μ) := by
-    rw [ofReal_sq_norm_L2]
-    exact lintegral_congr_ae (hue'.mono fun U h1 ↦ congrArg (· ^ 2) h1)
-  have h1 := twoFieldForm_le_linksGain (Λ := Λ) (plaq := plaq) hB le_rfl hb hJ hh hf hN hue hue' hun
-  have h2 : lowestValue W (densityTwoFieldForm μ ν Λ plaq B a b J h) * ‖u‖ ^ 2 ≤
+  obtain ⟨u, hue, hun, H⟩ := exists_densityTwoFieldForm_le_gain (Λ := Λ) (plaq := plaq) hν hf hN
+  have h3 : lowestValue W (densityTwoFieldForm μ ν Λ plaq B a b J h) * ‖u‖ ^ 2 ≤
       densityTwoFieldForm μ ν Λ plaq B a b J h u :=
     lowestValue_mul_le (densityTwoFieldForm_nonneg hν ha hb hJ hh) (hW u hue)
-  rw [← hun, ENNReal.toReal_ofReal (sq_nonneg _)]
-  refine h2.trans ?_
-  have h3 : ∀ e : E, densityForm (act := fun (k : G) (U : E → G) ↦ Pi.mulSingle e k * U) μ ν
-      (fun _ ↦ measurePreserving_mul_left _ _) u = ‖u‖ ^ 2 - (linkDensityGain μ ν e f).toReal :=
-    fun e ↦ by
-      rw [linkDensityGain_eq μ hν.measurable e hf]
-      exact densityForm_eq _ (measurable_linkAct e) hν.lintegral hν.measurable hf hue hN
-  rw [densityTwoFieldForm_eq, densityLinksGain_eq]
-  simp only [h3, sum_sub_distrib, sum_const, card_univ, nsmul_eq_mul]
-  simp only [totalWeight] at h1 ⊢
-  linarith
+  rw [hun] at h3
+  exact h3.trans (H B a b J h hB ha hb hJ hh)
 
 /-- A function `f ≥ 0` bounds the lowest energy of all functions from above. -/
 theorem lowestDensityEnergy_mul_le (hν : IsClassDensity μ ν) (hB : MeasurableSet B) (ha : 0 ≤ a)
@@ -288,29 +335,11 @@ theorem exists_densityLinksGain_ge (hν : IsClassDensity μ ν) (hB : Measurable
     ⟨_, trivial, indicator_ne_zero MeasurableSet.univ (measure_ne_top _ _) (by simp)⟩
   obtain ⟨u, -, hu, hlt⟩ := exists_lt_of_lowestValue_lt hne
     (lt_add_of_pos_right (lowestValue ⊤ (densityTwoFieldForm μ ν Λ plaq B a b J h)) hε)
-  have hfm : AEMeasurable (fun U ↦ ‖u U‖ₑ) (Measure.pi fun _ ↦ μ) :=
-    (Lp.aestronglyMeasurable u).eNorm
-  set f := hfm.mk _ with hfd
-  have hf : Measurable f := hfm.measurable_mk
-  have hfe : (fun U ↦ ‖u U‖ₑ) =ᵐ[Measure.pi fun _ ↦ μ] f := hfm.ae_eq_mk
-  have hun : ∫⁻ U, f U ^ 2 ∂(Measure.pi fun _ ↦ μ) = ENNReal.ofReal (‖u‖ ^ 2) := by
-    rw [ofReal_sq_norm_L2]
-    exact lintegral_congr_ae (hfe.mono fun U h1 ↦ congrArg (· ^ 2) h1.symm)
-  have hN : ∫⁻ U, f U ^ 2 ∂(Measure.pi fun _ ↦ μ) ≠ ∞ := hun ▸ ENNReal.ofReal_ne_top
+  obtain ⟨f, hf, hun, H⟩ := exists_densityGain_ge_form (Λ := Λ) (plaq := plaq) hν u
   have hpos : 0 < ‖u‖ ^ 2 := by positivity
-  refine ⟨f, hf, by rw [hun]; exact (ENNReal.ofReal_pos.2 hpos).ne', hN, ?_⟩
-  have h1 := le_twoFieldForm_linksGain (Λ := Λ) (plaq := plaq) hB le_rfl hb hJ hh hf hN hfe
-  have h3 : ∀ e : E, ‖u‖ ^ 2 - (linkDensityGain μ ν e f).toReal ≤
-      densityForm (act := fun (k : G) (U : E → G) ↦ Pi.mulSingle e k * U) μ ν
-        (fun _ ↦ measurePreserving_mul_left _ _) u := fun e ↦ by
-    rw [linkDensityGain_eq μ hν.measurable e hf]
-    exact le_densityForm _ (measurable_linkAct e) hν.lintegral hν.measurable u hf hfe hN
-  have h4 := mul_le_mul_of_nonneg_left (sum_le_sum fun e (_ : e ∈ univ) ↦ h3 e) ha
-  simp only [sum_sub_distrib, sum_const, card_univ, nsmul_eq_mul] at h4
-  rw [densityTwoFieldForm_eq, add_mul] at hlt
-  rw [hun, ENNReal.toReal_ofReal hpos.le, lowestDensityEnergy, sub_mul, sub_mul,
-    densityLinksGain_eq]
-  simp only [totalWeight] at h1 ⊢
+  refine ⟨f, hf, by rw [hun]; exact (ENNReal.ofReal_pos.2 hpos).ne', hun ▸ ENNReal.ofReal_ne_top,
+    le_trans ?_ (H B a b J h hB ha hb hJ hh)⟩
+  rw [hun, ENNReal.toReal_ofReal hpos.le, lowestDensityEnergy]
   linarith
 
 end LGT.CompactGroup
