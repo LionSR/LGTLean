@@ -6,12 +6,24 @@ Authors: LGTLean contributors
 import LGTLean.Net.IntervalPacket
 
 /-!
-# Dimension needed to approximate a time orbit
+# Lower bounds for the dimension necessary to approximate a time orbit
 
-A single linear subspace must approximate the states at every time
-from zero through the given horizon. The coefficients in that subspace
-can be chosen independently at different times. Orthogonal samples of
-a packet give a lower bound even with this freedom.
+Let `U t = e^{-itH}` be a strongly continuous unitary group on a complex inner product space and `x`
+a vector. A subspace `S` approximates the orbit up to the time `T` with the error `ε` if it
+contains, for every `t ∈ [0, T]`, a vector within `ε` of `U t x`
+(`ManyBody.UnitaryFlow.ApproximatesOrbit`). If `n` orthonormal vectors are within `ε` of `S`,
+Bessel's inequality gives `n (1 - ε²) ≤ dim S`. Let the energy distribution of `x` be uniform on an
+interval of width `w` (`ManyBody.UnitaryFlow.IsIntervalPacket`). Then the vectors `U (2π n / w) x`
+are orthonormal, so that
+
+`(⌊T w / (2π)⌋ + 1) (1 - ε²) ≤ dim S`.
+
+## Main results
+
+* `ManyBody.UnitaryFlow.dimension_of_bessel_samples`: the bound for vectors that satisfy a Bessel
+  inequality.
+* `ManyBody.UnitaryFlow.dimension_of_orthonormal_samples`: the bound for orthonormal vectors.
+* `ManyBody.UnitaryFlow.IsIntervalPacket.dimension_lower`: the bound for an orbit.
 -/
 
 open Filter MeasureTheory Set Topology
@@ -24,12 +36,13 @@ namespace ManyBody.UnitaryFlow
 variable {K : Type*} [NormedAddCommGroup K] [InnerProductSpace ℂ K]
   {U : UnitaryFlow K} {x : K} {a w : ℝ}
 
-/-- A fixed linear space suffices at Hilbert norm error at most `ε`, uniformly
-on the initial time interval of length `T`. -/
+/-- For every `t ∈ [0, T]` the subspace `S` contains a vector `z` with `‖U t x - z‖ ≤ ε`. -/
 def ApproximatesOrbit (U : UnitaryFlow K) (x : K) (T ε : ℝ) (S : Submodule ℂ K) : Prop :=
   ∀ t ∈ Icc 0 T, ∃ z ∈ S, ‖U t x - z‖ ≤ ε
 
-/-- Bessel's inequality summed over an orthonormal basis of the approximating space. -/
+/-- Let `n` vectors `y i` have the norm squared `A` and satisfy `∑ i, |⟨y i, z⟩|² ≤ B ‖z‖²` for all
+`z`. If each of them is within `ε` of the finite-dimensional subspace `S`, then
+`n (A - ε²) ≤ B dim S`. -/
 theorem dimension_of_bessel_samples {ι : Type*} {y : ι → K}
     (s : Finset ι) {A B : ℝ} (hd : ∀ i ∈ s, ‖y i‖ ^ 2 = A)
     (hb : ∀ z : K, ∑ i ∈ s, ‖⟪y i, z⟫_ℂ‖ ^ 2 ≤ B * ‖z‖ ^ 2)
@@ -58,7 +71,8 @@ theorem dimension_of_bessel_samples {ι : Type*} {y : ι → K}
       simpa [S.norm_coe] using hb (b j : K)
     _ = _ := by simp [mul_comm]
 
-/-- Each orthonormal sample contributes at least the fraction `1 - ε ^ 2`. -/
+/-- If `n` orthonormal vectors are within `ε` of the finite-dimensional subspace `S`, then
+`n (1 - ε²) ≤ dim S`. -/
 theorem dimension_of_orthonormal_samples {ι : Type*} {y : ι → K}
     (hy : Orthonormal ℂ y) (s : Finset ι) (S : Submodule ℂ K) [FiniteDimensional ℂ S]
     {ε : ℝ} (h : ∀ i ∈ s, ∃ z ∈ S, ‖y i - z‖ ≤ ε) :
@@ -67,8 +81,9 @@ theorem dimension_of_orthonormal_samples {ι : Type*} {y : ι → K}
     (fun i _ ↦ by rw [hy.1, one_pow])
     (fun z ↦ by simpa using hy.sum_inner_products_le (s := s) z) S h
 
-/-- A packet uniform on a width `w` needs at least the indicated fraction
-of the number of grid times in the observation interval. -/
+/-- **A lower bound for the dimension.** If the energy distribution of `x` is uniform on an interval
+of width `w` and the finite-dimensional subspace `S` approximates the orbit of `x` on `[0, T]` up to
+`ε`, then `(⌊T w / (2π)⌋ + 1) (1 - ε²) ≤ dim S`. -/
 theorem IsIntervalPacket.dimension_lower (hx : U.IsIntervalPacket x a w)
     {T ε : ℝ} (hT : 0 ≤ T) (S : Submodule ℂ K) [FiniteDimensional ℂ S]
     (h : U.ApproximatesOrbit x T ε S) :

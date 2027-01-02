@@ -68,7 +68,7 @@ statement for a general splitting, its constants and the uniqueness are not in t
 
 * `ManyBody.BlockSplitting.exp_generator_mem_graph`,
   `ManyBody.BlockSplitting.exp_generator_conj` — the block-diagonalization.
-* `ManyBody.BlockSplitting.norm_generator_le`, `ManyBody.BlockSplitting.norm_effective_le`,
+* `ManyBody.BlockSplitting.norm_generator_le`, `ManyBody.BlockSplitting.norm_effective_smul_le`,
   `ManyBody.BlockSplitting.norm_generator_sub_sum_le`,
   `ManyBody.BlockSplitting.norm_effective_sub_sum_le` — norms and truncation errors.
 * `ManyBody.BlockSplitting.existsUnique` — existence and uniqueness.

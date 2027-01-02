@@ -6,11 +6,27 @@ Authors: LGTLean contributors
 import LGTLean.Net.PositiveExpansion
 
 /-!
-# A converse norm bound for positive expansions
+# A lower bound for the norm of combinations of positively correlated vectors
 
-A lower bound on the diagonal share of each row gives a
-lower bound on the physical norm of every complex linear
-combination.
+Let `x = ∑ i, v i` be a finite sum of vectors in a complex inner product space such that all
+`⟪v i, v j⟫` are real and nonnegative and `⟪v i, x⟫ = c w i` with weights `w i > 0` and one constant
+`c` (`ManyBody.PositiveExpansion x v w`, from `LGTLean/Net/PositiveExpansion.lean`). Suppose in
+addition that the diagonal term has at least the share `ρ` of each row of the Gram matrix,
+`⟪v i, v i⟫ ≥ ρ ∑ j, ⟪v i, v j⟫`. Then for all complex coefficients `u`
+
+`‖∑ i, u i • v i‖² ≥ (2 ρ - 1) ∑ i, |u i|² ⟪v i, x⟫`.
+
+The proof is that of diagonal dominance: each off-diagonal term is at least
+`-⟪v i, v j⟫ (|u i|² + |u j|²) / 2`. The bound has content for `ρ > 1/2`.
+
+## Main definitions
+
+* `ManyBody.DiagonalShare`: the lower bound on the diagonal terms.
+
+## Main results
+
+* `ManyBody.PositiveExpansion.norm_sq_ge`: the displayed bound.
+* `ManyBody.PositiveExpansion.relative_lower`: the bound relative to `‖x‖²`.
 -/
 
 open Finset
@@ -23,7 +39,8 @@ namespace ManyBody
 variable {I V : Type*} [Fintype I] [NormedAddCommGroup V] [InnerProductSpace ℂ V]
   {x : V} {v : I → V} {w : I → ℝ} {ρ : ℝ}
 
-/-- The diagonal holds a proportion ρ of the mass in each row. -/
+/-- The diagonal of the Gram matrix of `v` has at least the share `ρ` of each row:
+`ρ Re ⟪v i, x⟫ ≤ Re ⟪v i, v i⟫` for all `i`, where in the applications `x = ∑ j, v j`. -/
 def DiagonalShare (x : V) (v : I → V) (ρ : ℝ) : Prop :=
   ∀ i, ρ * (⟪v i, x⟫_ℂ).re ≤ (⟪v i, v i⟫_ℂ).re
 
@@ -57,6 +74,8 @@ private theorem lower_pair [DecidableEq I] (u : I → ℂ) (i j : I) :
   rw [norm_neg, norm_mul, Complex.norm_conj, Complex.neg_re] at hu
   linarith only [mul_le_mul_of_nonneg_right hu ha, mul_nonneg (sq_nonneg (‖u i‖ - ‖u j‖)) ha]
 
+/-- If `x = ∑ i, v i` is a positive expansion with diagonal share `ρ`, then
+`(2 ρ - 1) ∑ i, |u i|² Re ⟪v i, x⟫ ≤ ‖∑ i, u i • v i‖²` for all `u : I → ℂ`. -/
 theorem norm_sq_ge (hd : DiagonalShare x v ρ) (u : I → ℂ) :
     (2 * ρ - 1) * ∑ i, ‖u i‖ ^ 2 * (⟪v i, x⟫_ℂ).re ≤ ‖∑ i, u i • v i‖ ^ 2 := by
   classical
@@ -71,6 +90,8 @@ theorem norm_sq_ge (hd : DiagonalShare x v ρ) (u : I → ℂ) :
     rw [mul_left_comm]
     exact mul_le_mul_of_nonneg_left (h.row_bound hd i) (sq_nonneg _)
 
+/-- If `x = ∑ i, v i` is a positive expansion with the weights `w` and diagonal share `ρ ≥ 1/2`, and
+if `∑ i, |u i|² w i ≥ δ ∑ i, w i`, then `‖∑ i, u i • v i‖² ≥ (2 ρ - 1) δ ‖x‖²`. -/
 theorem relative_lower [Nonempty I] (hd : DiagonalShare x v ρ) (hρ : 1 ≤ 2 * ρ)
     (u : I → ℂ) {δ : ℝ} (hu : δ * ∑ i, w i ≤ ∑ i, ‖u i‖ ^ 2 * w i) :
     (2 * ρ - 1) * δ * ‖x‖ ^ 2 ≤ ‖∑ i, u i • v i‖ ^ 2 := by

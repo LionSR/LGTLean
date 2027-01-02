@@ -9,13 +9,18 @@ import Mathlib.Data.Fintype.Basic
 
 /-!
 # Summing over the pairs that contain one point
+
+For a point `μ` of a finite linearly ordered set `I`, the pairs `q = (i, j)`, `i < j`, with `μ = i`
+or `μ = j` correspond to the points `ν ≠ μ`: the point `ν` is the other member of the pair. Hence a
+sum over these pairs is a sum over `I \ {μ}` (`ManyBody.sum_incident_pairs`).
 -/
 
 open Finset
 
 namespace ManyBody
 
-/-- Sum over incident pairs by selecting the other endpoint. -/
+/-- Let `f` be a function on `I` with values in a commutative monoid. The sum over the pairs `q`
+that contain `μ` of `f` at the other member of `q` is `∑ ν ≠ μ, f ν`. -/
 theorem sum_incident_pairs {I M : Type*} [Fintype I] [LinearOrder I] [AddCommMonoid M]
     (μ : I) (f : I → M) :
     ∑ q ∈ univ.filter (fun q : {p : I × I // p.1 < p.2} ↦ μ = q.val.1 ∨ μ = q.val.2),

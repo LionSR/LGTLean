@@ -8,13 +8,30 @@ import LGTLean.Net.CommutantPropagation
 import QICLean.ManyBody.Sites.Twirl
 
 /-!
-# Propagation along a sequence of band transfers
+# Propagation of observables under a product of unitaries with local generators
 
-The bound on the propagation of observables depends on the sum of
-the local strengths of the steps. In particular it allows arbitrarily
-many steps of size inversely proportional to their number. The
-commutator estimate is the matrix form of a Lieb–Robinson bound.
-Compare arXiv:1102.0842, Theorem 4.5.
+Consider a finite quantum system with sites `V` and matrix observables. For every site `i` let `S i`
+be a region, and let `dist_i(A)` be the distance of the observable `A` from the operators that
+commute with all operators supported on `S i` (`ManyBody.commutantDist`). Let `U` be a product of
+`N` unitaries `exp (i ∑ i, D i)`, where in each of them the `D i` are Hermitian, supported on `S i`,
+and of norm at most `b`. Let `ω i ≥ 0` be weights with `∑ b ω j ≤ J ω i`, the sum over the `j` for
+which `S j` meets `S i`. If `dist_i(A) ≤ ω i` for all `i`, then
+
+`dist_i(U A U*) ≤ e^{2 J N} ω i` for all `i`.
+
+Only the product `J N` enters, so that many steps with small generators are allowed. This is a
+matrix form of a Lieb–Robinson bound. Compare arXiv:1102.0842, Theorem 4.5.
+
+In the application every unitary maps a subspace `W j` into `W (j + 1)` up to a relative error `ε`
+(`LGT.Transfers`), and the product maps `W 0` into `W N` up to `N ε`.
+
+## Main results
+
+* `LGT.exists_transfer_product`: the product of the unitaries, with both bounds.
+* `LGT.norm_sub_regionExpectation_le_of_commutantDist`: if `i ∈ S i` for all `i`, and
+  `dist_i(A) ≤ ε` for all sites `i` outside of a region `Y`, then `A` is within `2 |V| ε` of an
+  observable on `Y`.
+* `LGT.initial_commutantDist_le`: the hypothesis for an observable on a region `X`.
 -/
 
 open Matrix ManyBody SpectralFilter Finset LGT.PeriodicAverage
@@ -59,8 +76,11 @@ private theorem commutantDist_transfer_le {D : V → Mat} (hD : ∀ i, (D i).IsH
   rw [Matrix.star_eq_conjTranspose, hermitianUnitaryPath_conjTranspose hself]
   exact h
 
-/-- Compose transfers, retaining the bound on the spread of *all* observables
-which initially satisfy the given commutant estimate. -/
+/-- For `j < N` let a unitary `exp (i ∑ i, D i)` map `W j` into `W (j + 1)` up to the relative error
+`ε`, with Hermitian `D i` supported on `S i` and `‖D i‖ ≤ b`. Let `∑ b ω j ≤ J ω i`, the sum over
+the `j` for which `S j` meets `S i`. Then there is a unitary `U` that maps `W 0` into `W N` up to
+the relative error `N ε`, and such that every observable `A` with `dist_i(A) ≤ ω i` for all `i`
+satisfies `dist_i(U A U*) ≤ e^{2 J N} ω i` for all `i`. -/
 theorem exists_transfer_product {N : ℕ} {W : ℕ → Submodule ℂ (EuclideanSpace ℂ (Config σ))}
     (hε : 0 ≤ ε) (hω : ∀ i, 0 ≤ ω i)
     (hJ : ∀ i, ∑ j ∈ near S i, b * ω j ≤ J * ω i)
@@ -93,8 +113,9 @@ theorem exists_transfer_product {N : ℕ} {W : ℕ → Submodule ℂ (EuclideanS
     exact hh
 
 
-/-- Convert commutant estimates into an approximation in a single algebra
-by the product of the on-site conditional expectations. -/
+/-- Let `i ∈ S i` for every site. If the distance of `A` from the commutant of the operators on
+`S i` is at most `ω i`, and `ω i ≤ ε` for the sites `i` outside of `Y`, then `A` is within `2 |V| ε`
+of its conditional expectation on the region `Y`. -/
 theorem norm_sub_regionExpectation_le_of_commutantDist
     (hS : ∀ i, i ∈ S i) {A : Mat} (hA : ∀ i, commutantDist (supportedOperators σ (S i)) A ≤ ω i)
     (hε : 0 ≤ ε) (hY : ∀ i ∉ Y, ω i ≤ ε) :
@@ -115,8 +136,9 @@ theorem norm_sub_regionExpectation_le_of_commutantDist
     gcongr
     exact card_le_univ _
 
-/-- An observable on the inner region has initial commutant distance
-zero at every disjoint support and at most one everywhere else. -/
+/-- Let `A` be an observable of norm at most one on the region `X`. Its distance from the commutant
+of the operators on `S i` is at most `ω i`, if `ω ≥ 0` and `ω i ≥ 1` for the `i` for which `S i`
+meets `X`. -/
 theorem initial_commutantDist_le
     (hω : ∀ i, 0 ≤ ω i) (hX : ∀ i, ¬Disjoint (S i) X → 1 ≤ ω i)
     {A : Mat} (hA : A ∈ supportedOperators σ X) (hn : ‖A‖ ≤ 1) (i : V) :

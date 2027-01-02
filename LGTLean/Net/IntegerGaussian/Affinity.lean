@@ -6,11 +6,27 @@ Authors: LGTLean contributors
 import LGTLean.Net.IntegerGaussian.Folded
 
 /-!
-# Affinity of a doubled observation
+# The overlap of a function with its translate after doubling
 
-Two square-integrable amplitudes have overlap at most the affinity of
-their squared moduli after a common observation. We use this principle
-for translation followed by doubling on the torus.
+On the torus `T = (ℝ/ℤ)^ι` with probability Haar measure, the affinity of a density `p` and its
+translate by `y` is `affinity p y = ∫ p(x)^{1/2} p(x + y)^{1/2} dx`. Let `v` be a continuous
+complex function on `T` such that the image of `|v(x)|² dx` under `x ↦ 2x` has the density `t p`
+(`ManyBody.IntegerGaussian.HasDoubledDensity`), with `p` continuous and positive. Then
+
+`|∫ v(x + y) conj v(x) dx| ≤ t · affinity p (2y)`.
+
+This is the statement that the overlap of two amplitudes is at most the affinity of the images of
+their squared moduli under a common map. The proof integrates the inequality
+`a b ≤ (r a² + r⁻¹ b²) / 2` with the weight `r = (p(2x + 2y) / p(2x))^{1/2}`, which depends on
+`2x` only.
+
+## Main definitions
+
+* `ManyBody.IntegerGaussian.affinity`: the affinity of a density and its translate.
+
+## Main results
+
+* `ManyBody.IntegerGaussian.HasDoubledDensity.le_affinity`: the bound on the overlap.
 -/
 
 open MeasureTheory UnitAddTorus Matrix ManyBody.GaussianSum
@@ -21,7 +37,8 @@ namespace ManyBody.IntegerGaussian
 
 variable {ι : Type*} [Fintype ι] {A : Matrix ι ι ℝ}
 
-/-- The affinity of a density and its translate on the torus. -/
+/-- The integral `∫ p(x)^{1/2} p(x + y)^{1/2} dx` over the torus, for a density `p` and a
+translation `y`. -/
 def affinity (p : UnitAddTorus ι → ℝ) (y : UnitAddTorus ι) : ℝ :=
   ∫ x, √(p x) * √(p (x + y)) ∂torusMeasure ι
 
@@ -33,6 +50,8 @@ private theorem young {u v : ℝ} (hu : 0 < u) (hv : 0 < v) (a b : ℝ) :
   field_simp
   nlinarith [sq_nonneg (v * a - u * b)]
 
+/-- If the image of `|v|²` under doubling has the density `t p` with `p` continuous and positive,
+then `|∫ v(x + y) conj v(x) dx| ≤ t · affinity p (2y)` for every `y`. -/
 theorem HasDoubledDensity.le_affinity {v : C(UnitAddTorus ι, ℂ)} {p : UnitAddTorus ι → ℝ}
     {t : ℝ} (h : HasDoubledDensity v p t) (hp : Continuous p) (h0 : ∀ x, 0 < p x)
     (y : UnitAddTorus ι) :

@@ -7,10 +7,21 @@ import LGTLean.Net.Winding.Multiples
 import Mathlib.Algebra.Module.Prod
 
 /-!
-# Multiples of vectors in the plane
+# The number of distinct multiples of vectors in the plane
 
-Two rays with a common nonzero vector have a well-defined reduced ratio.
-For one fixed ray the reduced ratios to the others are distinct.
+For `u ∈ ℝ²` and `K ∈ ℕ` let `ray u K = {u, 2u, …, Ku}`. For distinct nonzero vectors `u_i ∈ ℝ²`
+and natural numbers `K_i`, `i` in a finite set `I`, we prove
+
+`(∑_i K_i²)^{1/2} ≤ 14 |⋃_i ray u_i K_i|`.
+
+If `ray u K` and `ray v M` have a common point, then `r u = s v` for coprime positive integers
+`r`, `s`. The common points are multiples of `r u`, so that there are at most `min (K/r, M/s)` of
+them. For fixed `u` the vector `v` is determined by `(r, s)`. These are the hypotheses of
+`LGT.Winding.sqrt_sum_sq_le_biUnion`.
+
+## Main results
+
+* `LGT.Winding.sqrt_sum_sq_le_rays`: the inequality above.
 -/
 
 open Finset
@@ -25,7 +36,7 @@ private theorem nat_mul_injective (hu : u ≠ 0) : Function.Injective fun k : �
   have h : (k : ℝ) • u = (l : ℝ) • u := by simpa only [Nat.cast_smul_eq_nsmul] using he
   exact_mod_cast smul_left_injective ℝ hu h
 
-/-- The nonzero multiples up to a specified coefficient. -/
+/-- The set `{u, 2u, …, Ku}` of multiples of the vector `u`. -/
 def ray (u : ℝ × ℝ) (K : ℕ) : Finset (ℝ × ℝ) :=
   (Icc 1 K).image (fun k ↦ k • u)
 
@@ -65,8 +76,8 @@ private theorem exists_ray_ratio (h : 0 < #(ray u K ∩ ray v M)) :
   rw [← mul_smul, ← mul_smul, Nat.mul_div_cancel' (Nat.gcd_dvd_left k l),
     Nat.mul_div_cancel' (Nat.gcd_dvd_right k l), hx, hy]
 
-/-- At least the root sum square of the lengths, up to a factor 14,
-many distinct vectors occur among the initial multiples. -/
+/-- For distinct nonzero vectors `u_i ∈ ℝ²`, `i ∈ I`, the union of the sets
+`{u_i, 2u_i, …, K_i u_i}` has at least `(∑_i K_i²)^{1/2} / 14` elements. -/
 theorem sqrt_sum_sq_le_rays (I : Finset J) (K : J → ℕ) (u : J → ℝ × ℝ)
     (h : Set.InjOn u I) (hn : ∀ i ∈ I, u i ≠ 0) :
     Real.sqrt (∑ i ∈ I, (K i : ℝ) ^ 2) ≤ 14 * #(I.biUnion fun i ↦ ray (u i) (K i)) := by

@@ -6,10 +6,23 @@ Authors: LGTLean contributors
 import LGTLean.Net.BlochSpace
 
 /-!
-# Translation of a momentum by an angle
+# Translations of the momentum torus in angular units
 
-The coordinates of the Fourier torus have period one. A shift by `r` in
-angular units multiplies the character of `z` by `exp(i r zⱼ)`.
+Momenta are points `t` of the torus `(ℝ/ℤ)^D`, and the physical momentum is `k = 2π t` with
+coordinates in `[0, 2π)`. This file relates the two: a translation by `r` radians in the direction
+`j` (`momentumShift j r`) adds `r` to `k_j` modulo `2π` and multiplies the character `e^{2πi z·t}`,
+`z ∈ ℤ^D`, by `e^{i z_j r}`. As an application, the mean of `sin² k_j` over the torus is `1/2`,
+because the translation by a quarter of a period exchanges `sin²` and `cos²`.
+
+## Main definitions
+
+* `LGT.physicalMomentum`: the coordinates `k = 2π t` in `[0, 2π)^D`.
+* `LGT.momentumShift`: the element of the torus that translates by `r` radians.
+
+## Main results
+
+* `LGT.physicalMomentum_add_shift`, `LGT.mFourier_add_shift`: the effect of a translation.
+* `LGT.integral_sin_sq_momentum`: the mean of `sin² k_j`.
 -/
 
 open Filter ManyBody MeasureTheory Set Topology UnitAddTorus
@@ -20,7 +33,7 @@ namespace LGT
 
 variable {D : ℕ}
 
-/-- Angular momentum coordinates `k = 2π t` in the Brillouin zone `[0, 2π)^D`. -/
+/-- The coordinates `k = 2π t ∈ [0, 2π)^D` of a point `t` of the torus `(ℝ/ℤ)^D`. -/
 def physicalMomentum (t : UnitAddTorus (Fin D)) : Fin D → ℝ :=
   fun j ↦ 2 * Real.pi * (AddCircle.equivIco 1 0 (t j)).val
 
@@ -29,7 +42,8 @@ theorem measurable_physicalMomentum :
   Measurable.of_eval fun j ↦ measurable_const.mul (measurable_subtypeVal.comp
     ((AddCircle.measurableEquivIco 1 0).measurable.comp (measurable_pi_apply j)))
 
-/-- The element by which to translate momentum in direction `j` through `r` radians. -/
+/-- The element of the torus `(ℝ/ℤ)^D` with the coordinate `r / (2π)` in the direction `j` and `0`
+in the others; adding it translates the momentum `k_j` by `r`. -/
 def momentumShift (j : Fin D) (r : ℝ) : UnitAddTorus (Fin D) :=
   Pi.single j ((r / (2 * Real.pi) : ℝ) : UnitAddCircle)
 
@@ -45,10 +59,13 @@ theorem continuous_momentumShift (j : Fin D) : Continuous (momentumShift j) := b
 theorem momentumShift_zero (j : Fin D) : momentumShift j 0 = 0 := by
   simp [momentumShift]
 
+/-- Translations in the same direction add. -/
 theorem momentumShift_add (j : Fin D) (r s : ℝ) :
     momentumShift j (r + s) = momentumShift j r + momentumShift j s := by
   simp only [momentumShift, add_div, AddCircle.coe_add, Pi.single_add]
 
+/-- The translation by `momentumShift j r` changes the physical momentum by `r e_j`, up to an
+integer multiple of `2π` in each coordinate. -/
 theorem physicalMomentum_add_shift (t : UnitAddTorus (Fin D)) (j : Fin D) (r : ℝ) :
     ∃ n : Fin D → ℤ, ∀ l, physicalMomentum (t + momentumShift j r) l =
       (physicalMomentum t + (Pi.single j r : Fin D → ℝ)) l + 2 * Real.pi * n l := by
@@ -73,11 +90,14 @@ theorem physicalMomentum_add_shift (t : UnitAddTorus (Fin D)) (j : Fin D) (r : �
   choose n hn using h
   exact ⟨n, hn⟩
 
+/-- The characters of the torus have modulus one. -/
 theorem mFourier_norm_apply (z : Fin D → ℤ) (t : UnitAddTorus (Fin D)) :
     ‖mFourier z t‖ = 1 := by
   simp only [mFourier, ContinuousMap.coe_mk, AddCircle.fourier_apply, norm_prod,
     Circle.norm_coe, Finset.prod_const_one]
 
+/-- The translation by `momentumShift j r` multiplies the character `t ↦ e^{2πi z·t}` by
+`e^{i z_j r}`. -/
 theorem mFourier_add_shift (z : Fin D → ℤ) (t : UnitAddTorus (Fin D)) (j : Fin D) (r : ℝ) :
     mFourier z (t + momentumShift j r) =
       mFourier z t * Complex.exp (Complex.I * z j * r) := by
@@ -95,7 +115,7 @@ theorem mFourier_add_shift (z : Fin D → ℤ) (t : UnitAddTorus (Fin D)) (j : F
   · exact fun i _ hi ↦ by simp [momentumShift, Pi.single_eq_of_ne hi]
   · simp
 
-/-- A quarter-turn exchanges the two squares of the sine and cosine. -/
+/-- The mean of `sin² k_j` over the momentum torus is `1/2`. -/
 theorem integral_sin_sq_momentum (j : Fin D) :
     ∫ t, Real.sin (physicalMomentum t j) ^ 2 ∂momentumMeasure D = 1 / 2 := by
   let f := fun t : UnitAddTorus (Fin D) ↦ Real.sin (physicalMomentum t j) ^ 2

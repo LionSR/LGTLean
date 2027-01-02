@@ -6,12 +6,24 @@ Authors: LGTLean contributors
 import LGTLean.Net.ObservationLaw
 
 /-!
-# From a cubic correction to an exponential tail
+# Tail bounds for a position distribution from exponential moments
 
-For two-sided exponential moments bounded by `exp(2u(V s + C s³))` at tilt `2s`,
-a shift of order `√(d/(C u))` controls the probability beyond `V u + d`.
-The estimate is uniform in time and crosses over to exponential decay
-in distance for large deviations.
+Let `f` be a normalized wave function on a countable set `T`, `∑ t, |f t|² = 1`, and let `x : T → ℝ`
+be an observable. For `u > 0`, `ManyBody.observationLaw` with the function `t ↦ x t / u` is the
+distribution of `x / u`, that is, the image of the probabilities `|f t|²`. This file bounds the
+probability of `|x / u| ≥ a` by the moments `m(s) = ∑ t, e^{2 s x t} |f t|²`. In the applications
+`u` is the time and `x` the position.
+
+## Main results
+
+* `ManyBody.observationLaw_le_exp`: if `m(±s) ≤ e^b` with `s ≥ 0`, the probability is at most
+  `2 e^{b - 2 s u a}`.
+* `ManyBody.observationLaw_le_exp_of_cube`: if `m(r) ≤ exp (2 u (|r| V + C |r|³))` for
+  `|r| < R / 2`, then the probability of `|x| ≥ V u + d` is at most
+  `2 exp (-d min (R / 4, √(d / (2 C u))))`. So the distribution has a width of order `(C u)^{1/3}`
+  beyond `V u`, and an exponential tail for large `d`.
+* `ManyBody.observationLaw_exp_lower`: a lower bound `e^{-b}` for the probability, from a lower
+  bound for `m(r)` and an upper bound for `m(2 r)`.
 -/
 
 open Filter MeasureTheory Set Topology
@@ -32,7 +44,8 @@ private theorem one_le_exp_pair {x a s : ℝ} (hs : 0 ≤ s) (hx : a ≤ |x|) :
 
 variable {T : Type*} [MeasurableSpace T] [MeasurableSingletonClass T] [Countable T]
 
-/-- Two-sided Chernoff bound for an observed site coordinate. -/
+/-- **A two-sided Chernoff bound.** If `∑ t, e^{2 r x t} |f t|² ≤ e^b` for `r = s` and `r = -s`,
+`s ≥ 0`, then the probability of `|x / u| ≥ a` is at most `2 e^{b - 2 s u a}`. -/
 theorem observationLaw_le_exp {f : T → ℂ}
     (hf : ∫⁻ t, ENNReal.ofReal (‖f t‖ ^ 2) ∂Measure.count = 1)
     {x : T → ℝ} {u a s b : ℝ} (hu : 0 < u) (hs : 0 ≤ s)
@@ -67,8 +80,10 @@ theorem observationLaw_le_exp {f : T → ℂ}
     exact le_mul_of_one_le_left (sq_nonneg _) (one_le_exp_pair hs hxt)
   · exact bot_le
 
-/-- For a cubic exponent the natural width of the upper bound is `(C u)^(1/3)`.
-The tilt is capped strictly inside the disc of available exponential moments. -/
+/-- If `∑ t, e^{2 r x t} |f t|² ≤ exp (2 u (|r| V + C |r|³))` for all `|r| < R / 2`, then for
+`d > 0` the probability of `|x / u| ≥ V + d / u` is at most
+`2 exp (-d min (R / 4, √(d / (2 C u))))`. The Chernoff bound is used at
+`s = min (R / 4, √(d / (2 C u)))`, which lies in the interval where the moments are bounded. -/
 theorem observationLaw_le_exp_of_cube {f : T → ℂ}
     (hf : ∫⁻ t, ENNReal.ofReal (‖f t‖ ^ 2) ∂Measure.count = 1) {x : T → ℝ}
     {u V R C d : ℝ} (hu : 0 < u) (hR : 0 < R) (hC : 0 < C) (hd : 0 < d)
@@ -115,10 +130,10 @@ private theorem exp_le_indicator {x r a u b : ℝ} (hu : 0 < u) (w : ℝ) (hw : 
     exact (mul_le_mul_of_nonneg_right (Real.exp_le_exp.mpr (by linarith)) hw).trans
       (le_add_of_nonneg_right (by positivity))
 
-/-- **A lower tail estimate from two exponential moments.** If the first
-moment exceeds the contribution allowed inside the cone by a factor three,
-the second moment prevents all the excess from hiding arbitrarily far out.
-The parameter `r` is signed and the observed tail is two-sided. -/
+/-- **A lower tail estimate from two exponential moments.** Let `m` and `n` be the values of
+`∑ t, e^{2 s x t} |f t|²` at `s = r` and `s = 2 r`, for a real number `r` of any sign. If
+`m ≥ 3 e^{2 |r| u a}` and `n ≤ e^{4 |r| u a + b}`, then the probability of `|x / u| ≥ a` is at least
+`e^{-b}`. -/
 theorem observationLaw_exp_lower {f : T → ℂ}
     (hf : ∫⁻ t, ENNReal.ofReal (‖f t‖ ^ 2) ∂Measure.count = 1)
     (h₀ : HasSum (fun t ↦ ‖f t‖ ^ 2) 1) {x : T → ℝ} {u a r b m n : ℝ} (hu : 0 < u)

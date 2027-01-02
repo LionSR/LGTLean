@@ -20,7 +20,7 @@ More generally let `V` be an isometry onto a subspace. The Gibbs state of `K` on
 `ρ = V (e^{-V† K V} / Z) V†`; for `V = 1` it is the Gibbs state of `K`, and if the projection
 `P = V V†` commutes with `K` it is `P e^{-K} / tr (P e^{-K})`.
 
-**The variational principle** (`ManyBody.vonNeumannEntropy_sub_le_of_isSubspaceGibbs`). For every
+**The variational principle** (`ManyBody.IsSubspaceGibbs.vonNeumannEntropy_sub_le`). For every
 density matrix `σ` on the subspace
 
 `S(σ) - tr (σ K) ≤ S(ρ) - tr (ρ K)`.

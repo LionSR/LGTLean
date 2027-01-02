@@ -6,12 +6,20 @@ Authors: LGTLean contributors
 import LGTLean.Net.SymmetricThermal
 
 /-!
-# A symmetry of two parts as a symmetry of their sum
+# Invariant vectors of a tensor product and operators on a direct sum
 
-Let `U` and `V` be unitary operators on `ℓ²(X)` and `ℓ²(Y)`. A vector `Φ` of `ℓ²(Y × X)` is
-invariant under `V ⊗ U` **if and only if its operator `C_Φ` on `ℓ²(X ⊕ Y)` (`LGT.kernelOp`)
-commutes with `U ⊕ V̄`** (`LGT.commute_partSymmetry_iff`), with `V̄ f = conj (V (conj f))`. So the
-vectors that are invariant under a set of such products are given by one symmetry of `ℓ²(X ⊕ Y)`.
+Let `X` and `Y` be sets, `U` and `V` unitary operators on `ℓ²(X)` and `ℓ²(Y)`, and let an index set
+`Z` be identified with `Y × X`. A vector `Φ ∈ ℓ²(Z)` is the kernel of an operator from `ℓ²(Y)` to
+`ℓ²(X)`; let `C_Φ` be this operator as an operator on `ℓ²(X ⊕ Y) = ℓ²(X) ⊕ ℓ²(Y)` that vanishes on
+the first summand (`LGT.kernelOp`). Let `V̄ f = conj (V (conj f))` (`LGT.conjOp`). Then `Φ` is
+invariant under `V ⊗ U` **if and only if `C_Φ` commutes with `U ⊕ V̄`** (`LGT.partSymmetry U V`). So
+the vectors that are invariant under a set of such products are described by operators on
+`ℓ²(X ⊕ Y)` with a symmetry. In Lean, `ManyBody.ampliation e U` is the operator `1 ⊗ U` on `ℓ²(Z)`.
+
+## Main results
+
+* `LGT.kernelOp_ampliation`: `C_{(V ⊗ U) Φ} = (U ⊕ V̄) C_Φ (U ⊕ V̄)*`, for all bounded `U` and `V`.
+* `LGT.commute_partSymmetry_iff`: the equivalence above.
 -/
 
 open ManyBody
@@ -25,7 +33,7 @@ section Conj
 
 variable {X Y Z : Type*}
 
-/-- **The complex conjugate of an operator.** -/
+/-- **The complex conjugate `V̄ f = conj (V (conj f))` of a bounded operator `V` on `ℓ²(Y)`.** -/
 def conjOp (V : ℓ²(Y, ℂ) →L[ℂ] ℓ²(Y, ℂ)) : ℓ²(Y, ℂ) →L[ℂ] ℓ²(Y, ℂ) :=
   LinearMap.mkContinuous
     { toFun := fun f ↦ star (V (star f))
@@ -56,7 +64,7 @@ theorem star_conjOp (V : ℓ²(Y, ℂ) →L[ℂ] ℓ²(Y, ℂ)) : star (conjOp V
   conv_rhs => rw [← star_star g, inner_star_star, ContinuousLinearMap.star_eq_adjoint,
     ContinuousLinearMap.adjoint_inner_left]
 
-/-- **The operator `U ⊕ V̄` on `ℓ²(X ⊕ Y)`.** -/
+/-- **The operator `U ⊕ V̄` on `ℓ²(X ⊕ Y)`**, where `V̄` is the complex conjugate of `V`. -/
 def partSymmetry (U : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)) (V : ℓ²(Y, ℂ) →L[ℂ] ℓ²(Y, ℂ)) :
     ℓ²(X ⊕ Y, ℂ) →L[ℂ] ℓ²(X ⊕ Y, ℂ) :=
   inlL2.toContinuousLinearMap ∘L U ∘L fstL2 + inrL2.toContinuousLinearMap ∘L conjOp V ∘L sndL2
@@ -111,13 +119,14 @@ theorem star_partSymmetry : star (partSymmetry U V) = partSymmetry (star U) (sta
 
 variable (e : Z ≃ Y × X)
 
+/-- The vector `Φ` is determined by its operator `C_Φ`. -/
 theorem kernelOp_injective : Function.Injective (kernelOp e) := fun Φ Φ' h ↦ by
   refine ext_sliceL2 e fun y ↦ ?_
   have h1 := DFunLike.congr_fun h (ketL2 (.inr y))
   rw [kernelOp_ketL2, kernelOp_ketL2] at h1
   exact (inlL2 (X := X) (Y := Y)).injective h1
 
-/-- The operator of `(V ⊗ U) Φ`. -/
+/-- The operator of the vector `(V ⊗ U) Φ` is `(U ⊕ V̄) C_Φ (U* ⊕ conj V*)`. -/
 theorem kernelOp_ampliation (Φ : ℓ²(Z, ℂ)) :
     kernelOp e (ampliation e U (ampliation (e.trans (Equiv.prodComm Y X)) V Φ)) =
       partSymmetry U V * kernelOp e Φ * partSymmetry (star U) (star V) := by
@@ -156,7 +165,8 @@ theorem kernelOp_ampliation (Φ : ℓ²(Z, ℂ)) :
     rfl
 
 variable {U V} in
-/-- **`Φ` is invariant under `V ⊗ U` if and only if `C_Φ` commutes with `U ⊕ V̄`.** -/
+/-- **For unitary `U` and `V`, the vector `Φ` is invariant under `V ⊗ U` if and only if its operator
+`C_Φ` commutes with `U ⊕ V̄`.** -/
 theorem commute_partSymmetry_iff (hU : U ∈ unitary (ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)))
     (hV : V ∈ unitary (ℓ²(Y, ℂ) →L[ℂ] ℓ²(Y, ℂ))) (Φ : ℓ²(Z, ℂ)) :
     Commute (partSymmetry U V) (kernelOp e Φ) ↔

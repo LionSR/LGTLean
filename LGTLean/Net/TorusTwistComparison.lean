@@ -9,11 +9,34 @@ import LGTLean.Net.WindingClusters
 import LGTLean.Net.FreeBadChains
 
 /-!
-# Comparing simultaneous twists in space and time
+# Traces of the Potts model with two different twists
 
-On a torus of slabs, short open clusters allow every twist, whereas short chains
-of bad cells exclude every nontrivial twist. Thus any two nontrivial twists have
-the same compatibility indicator except where *both* kinds of chains are long.
+Let `K` be a finite abelian group. The quantum Potts model on the periodic `M^d` lattice has the
+matrix `H` (`LGT.SpaceTime.pottsMatrix`) with the coupling `a > 0` of the bonds and `b > 0` of the
+sites; for `γ : Fin d → K` the matrix `H_γ` has the spatial twists `γ` across the seams. With a
+temporal twist `k ∈ K`, which multiplies all spins by `k`, put `Z(γ, k) = tr (k · e^{M H_γ})`
+(`twistedTrace M γ k a b`). In the random cluster model on the space-time torus with `r` time steps
+per unit of time, `Z(γ, k) / Z(1, 1)` is the limit as `r → ∞` of the probability that the set of
+open bonds admits spins with these twists.
+
+For `d = 2` this event is, up to an exceptional event, the same for all nontrivial twists. If all
+open clusters are shorter than `n < M/2`, every twist is admitted. If a nontrivial twist is
+admitted, there is a chain of bad cells (a cell is a site with one unit of time; it is bad if one of
+its bonds in time is closed or all its bonds to one neighbouring site are closed) of length `M/2`.
+So two nontrivial twists can only differ if an open cluster reaches the distance `n` and a bad chain
+the distance `m ≤ M/2`. If this mixed event has probability at most `ε` for all large `r`, then
+
+`|Z(γ, k) - Z(γ', k')| ≤ ε Z(1, 1)`.
+
+## Main definitions
+
+* `LGT.SpaceTime.twistedTrace`: the trace `Z(γ, k)`.
+
+## Main results
+
+* `LGT.SpaceTime.slitSpins_iff_of_not_mixed`: the event outside the exceptional event.
+* `LGT.SpaceTime.tendsto_prob_twist`: the probability of the event in the limit `r → ∞`.
+* `LGT.SpaceTime.abs_twistedTrace_sub_le`: the comparison of two nontrivial twists.
 -/
 
 open Filter Finset LGT.HomogeneousClusters LGT.Clusters LGT.BadChains LGT.DecisionTree
@@ -25,7 +48,8 @@ namespace LGT.SpaceTime
 
 variable {d M r : ℕ} [NeZero M] [NeZero r] {K : Type*} [CommGroup K] [Fintype K]
 
-/-- Short clusters lift in time as well as in space. -/
+/-- If no open cluster reaches the distance `n` from one of its points, and `2 n < M`, then the set
+of open bonds admits spins with any spatial twists `γ` and temporal twist `k`. -/
 theorem slitSpins_nonempty_of_short (γ : Fin d → K) (k : K)
     {O : Finset (Bond d M (M * r))} {n : ℕ} (hM : 2 * n < M)
     (hx : ∀ x, ¬ Reach ends O (far (dist r) x n) x) :
@@ -71,7 +95,9 @@ theorem slitSpins_nonempty_of_short (γ : Fin d → K) (k : K)
     simp only [IsSlit, Option.some_ne_none, false_and, ite_false, h3]
     rw [mul_right_comm, h2]
 
-/-- A spatial twist forces a bad chain in a slab even in the presence of a time twist. -/
+/-- If the open bonds `O` admit spins with a nontrivial spatial twist `γ i ≠ 1`, in dimension at
+least two and with any temporal twist, there is a chain of bad cells between two cells of distance
+at least `M / 2`. -/
 theorem exists_bad_chain_of_spatial {γ : Fin d → K} {i j : Fin d} (hij : i ≠ j) (hγ : γ i ≠ 1)
     {O : Finset (Bond d M (M * r))} {t : (Fin d → ZMod M) → K}
     (hO : (slitSpins γ t O).Nonempty) :
@@ -95,7 +121,8 @@ theorem exists_bad_chain_of_spatial {γ : Fin d → K} {i j : Fin d} (hij : i �
   exact ⟨x, y, hdist, h.mono (fun _ hz ↦ hz.2)⟩
 
 
-/-- Every compatible nontrivial spacetime twist forces a long bad chain. -/
+/-- For `d = 2`, if the open bonds `O` admit spins with a nontrivial twist `(γ, k)`, then a chain of
+bad cells reaches the distance `m` from one of its cells, for every `m ≤ M / 2`. -/
 theorem exists_farBad_of_slitSpins {γ : Fin 2 → K} {k : K} (h : γ ≠ 1 ∨ k ≠ 1)
     {O : Finset (Bond 2 M (M * r))} {m : ℕ} (hm : m ≤ M / 2)
     (hs : (slitSpins γ (fun _ ↦ k) O).Nonempty) :
@@ -113,8 +140,9 @@ theorem exists_farBad_of_slitSpins {γ : Fin 2 → K} {k : K} (h : γ ≠ 1 ∨ 
   have H := isSystem_cells 2 M M r
   exact ⟨x, farBad_of_chain H.dist_self H.dist_triangle H.dist_adj hc (hm.trans hd)⟩
 
-/-- Nontrivial twists are compatible precisely in the short-open-cluster phase,
-outside the mixed event. -/
+/-- Let `(γ, k)` be a nontrivial twist, `2 n < M` and `m ≤ M / 2`. Unless an open cluster reaches
+the distance `n` and a chain of bad cells the distance `m`, the open bonds admit the twist if and
+only if no open cluster reaches the distance `n`. -/
 theorem slitSpins_iff_of_not_mixed {γ : Fin 2 → K} {k : K} (h : γ ≠ 1 ∨ k ≠ 1)
     {O : Finset (Bond 2 M (M * r))} {n m : ℕ} (hn : 2 * n < M) (hm : m ≤ M / 2)
     (hO : ¬((∃ y, Reach ends O (far (dist r) y n) y) ∧
@@ -128,12 +156,15 @@ open PottsTrace
 
 variable [DecidableEq K] {a b : ℝ}
 
-/-- The trace with a spatial twist `γ` and a temporal twist `k` at inverse temperature `M`. -/
+/-- The trace `tr (k · e^{M H_γ})` of the Potts matrix on the `M^d` lattice with the spatial twists
+`γ`, where `k` acts by multiplying all spins by `k`. -/
 def twistedTrace (M : ℕ) [NeZero M] (γ : Fin d → K) (k : K) (a b : ℝ) : ℝ :=
   (shiftOperator (fun _ ↦ 1) (fun _ ↦ k) * NormedSpace.exp
     ((M : ℝ) • pottsMatrix (M := M) γ a b)).trace
 
-/-- The probability of compatibility tends to the twisted-to-untwisted trace ratio. -/
+/-- Let `b > 0`. As the number of time steps per unit of time tends to infinity, the probability
+that the open bonds admit the twist `(γ, k)` tends to the ratio of the traces with and without
+twist. -/
 theorem tendsto_prob_twist (γ : Fin d → K) (k : K) (hb : 0 < b) (a : ℝ) :
     Tendsto (fun m : ℕ ↦ prob (M := M) (T := M * (m + 1)) K (Fintype.card K) a b
       ((m : ℝ) + 1) (fun O ↦ (slitSpins γ (fun _ ↦ k) O).Nonempty)) atTop
@@ -145,7 +176,10 @@ theorem tendsto_prob_twist (γ : Fin d → K) (k : K) (hb : 0 < b) (a : ℝ) :
   exact slitSum_one_div _ _ hb (by positivity)
 
 omit [DecidableEq K] in
-/-- The probability discrepancy at a fixed mesh. -/
+/-- For `d = 2`, `a, b > 0`, `2 n < M`, `m ≤ M / 2` and a fixed number `r` of time steps per unit of
+time, the probabilities that the open bonds admit two nontrivial twists differ by at most the
+probability that an open cluster reaches the distance `n` and a chain of bad cells the distance `m`.
+-/
 theorem abs_prob_twist_sub_le {γ γ' : Fin 2 → K} {k k' : K} (h : γ ≠ 1 ∨ k ≠ 1)
     (h' : γ' ≠ 1 ∨ k' ≠ 1) (ha : 0 < a) (hb : 0 < b)
     {n m : ℕ} (hn : 2 * n < M) (hm : m ≤ M / 2) (r : ℕ) [NeZero r] :
@@ -167,8 +201,10 @@ theorem abs_prob_twist_sub_le {γ γ' : Fin 2 → K} {k k' : K} (h : γ ≠ 1 �
   split_ifs with h1 h2 h2
   exacts [rfl, (h2 (hi.mp h1)).elim, (h1 (hi.mpr h2)).elim, rfl]
 
-/-- **Every two nontrivial twists agree up to the mixed-event probability times
-the untwisted trace.** The event need only be controlled at the coupling in question. -/
+/-- **Comparison of two nontrivial twists.** Let `d = 2`, `a, b > 0`, `2 n < M` and `m ≤ M / 2`. If
+for all large `r` the probability that an open cluster reaches the distance `n` and a chain of bad
+cells the distance `m` is at most `ε`, then the traces with two nontrivial twists differ by at most
+`ε` times the trace without twist. -/
 theorem abs_twistedTrace_sub_le {γ γ' : Fin 2 → K} {k k' : K} (h : γ ≠ 1 ∨ k ≠ 1)
     (h' : γ' ≠ 1 ∨ k' ≠ 1) (ha : 0 < a) (hb : 0 < b)
     {n m : ℕ} (hn : 2 * n < M) (hm : m ≤ M / 2) {ε : ℝ}

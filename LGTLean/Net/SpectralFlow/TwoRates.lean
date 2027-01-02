@@ -6,12 +6,28 @@ Authors: LGTLean contributors
 import LGTLean.Net.SpectralFlow.BalancedKernel
 
 /-!
-# Two simultaneous rates for the product filter
+# Two simultaneous decay rates for the normalized product filter
 
-The tunable and fixed decay laws hold multiplicatively. The proof uses two distinct
-lower bounds on the same normalizing integral. Below time `p`, the relative estimate
-suffices since the tunable exponential still costs only a constant. After time `p`,
-the absolute estimate costs a factor `p` which can be paid for by one power of time.
+The kernel `unitKernel p` is the normalized product of a fixed kernel of index one and a kernel of
+index `p`, with total bandwidth one. We prove for all `p ≥ 1` and real `t`
+
+    |unitKernel p t| ≤ C (1 + |t|) exp (-c |t| ^ (1 / 2)) exp (-(c / p) |t| ^ (p / (p + 1)))
+
+with `c = unitRate` and `C = unitCost` independent of `p`. The first exponential makes all moments
+finite uniformly in `p`. The second one is the faster decay used when `p` is adapted to a distance.
+
+The difficulty is the normalization constant `bandMass p 1`, which may be as small as a constant
+times `1 / p`. For `|t| ≤ p` the kernel of index `p` divided by this constant is at most `e`, and
+the second exponential is bounded below. For `|t| > p` the lower bound `massFloor 1 / p` costs a
+factor `p < 1 + |t|`.
+
+## Main definitions
+
+* `SpectralFilter.unitRate`, `SpectralFilter.unitCost`: the constants `c` and `C`.
+
+## Main results
+
+* `SpectralFilter.abs_unitKernel_le_tail`: the bound above.
 -/
 
 open Real
@@ -22,12 +38,13 @@ namespace SpectralFilter
 
 variable {p : ℕ}
 
-/-- The common unit-bandwidth rate available for both parts of the product. -/
+/-- The constant `decayScale (1 / 3)`, a common decay rate of the two factors of the product filter
+at unit bandwidth. -/
 def unitRate : ℝ := decayScale (1 / 3)
 
 theorem unitRate_pos : 0 < unitRate := decayScale_pos (by norm_num)
 
-/-- The cost of the tunable factor, after cancellation against the normalization. -/
+/-- The prefactor in the bound for the kernel of index `p` divided by the normalization constant. -/
 def ratioCost : ℝ := exp 1 * exp unitRate + kernelDecayConst (1 / 3) / massFloor 1
 
 theorem ratioCost_pos : 0 < ratioCost := by
@@ -36,6 +53,8 @@ theorem ratioCost_pos : 0 < ratioCost := by
   unfold ratioCost
   positivity
 
+/-- For `p ≥ 1`, the factor of index `p`, divided by the normalization constant `bandMass p 1`, is
+at most `ratioCost (1 + |t|) exp (-(unitRate / p) |t| ^ (p / (p + 1)))`. -/
 theorem abs_ratio_le_tail (hp : 1 ≤ p) (t : ℝ) :
     |spectralKernel p (1 / 3) t| / bandMass p 1 ≤
       ratioCost * (1 + |t|) * exp (-(unitRate / p * |t| ^ kernelExponent p)) := by
@@ -66,14 +85,15 @@ theorem abs_ratio_le_tail (hp : 1 ≤ p) (t : ℝ) :
     unfold unitRate
     field_simp
 
-/-- Cost of the simultaneous decay estimate. -/
+/-- The prefactor in the bound with two exponentials. -/
 def unitCost : ℝ := kernelDecayConst (2 / 3) * ratioCost
 
 theorem unitCost_pos : 0 < unitCost :=
   mul_pos (kernelDecayConst_pos (by norm_num)) ratioCost_pos
 
-/-- **Uniform double envelope.** The first exponent pays for all fixed moments. The
-second gives the faster decay when `p` is chosen for the largest relevant distance. -/
+/-- **Two exponentials at once.** For all `p ≥ 1` and real `t`, `|unitKernel p t|` is at most
+`C (1 + |t|) exp (-c |t| ^ (1 / 2)) exp (-(c / p) |t| ^ (p / (p + 1)))`, with `c = unitRate` and
+`C = unitCost` independent of `p`. -/
 theorem abs_unitKernel_le_tail (hp : 1 ≤ p) (t : ℝ) :
     |unitKernel p t| ≤ unitCost * (1 + |t|) *
       exp (-(unitRate * |t| ^ kernelExponent 1)) *

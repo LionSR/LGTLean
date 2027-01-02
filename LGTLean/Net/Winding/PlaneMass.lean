@@ -7,11 +7,29 @@ import LGTLean.Net.Winding.Arc
 import LGTLean.Net.Winding.PlaneMomentum
 
 /-!
-# Mass near the origin in both components of momentum
+# Concentration of a slowly varying family near zero momentum
 
-A first-difference estimate in each direction and Parseval's identity
-localize the mass to the product of two short arcs. This estimate does
-not need an action on the underlying configuration space.
+Let `Ω` be a finite set, `ψ ∈ ℓ²(Ω)` a unit vector and `B_{jk}`, `j, k ∈ ℤ/N`, functions on `Ω`.
+Let `planeMode B p` be the Fourier mode of `B` with the pair of momenta `p = (p₁, p₂)`, and write
+`f ψ` for `LGT.Winding.trial ψ f`. Suppose that `‖B_{jk} ψ‖² ≥ d` for all `j, k`, and that `B`
+changes by at most `s` in absolute value when `j` or `k` increases by one. If `2 (2Ms)² ≤ d/2`,
+then
+
+`∑_p ‖(planeMode B p) ψ‖² ≥ d/2`,
+
+where the sum runs over the pairs `p` of momenta in `shortArc N M × shortArc N M`, that is, with
+`2M |exp (2πi p_i / N) - 1| < 1` for `i = 1, 2`.
+
+By Parseval's identity the sum over all momenta is the mean of `‖B_{jk} ψ‖²`, and the sum weighted
+with `|exp (2πi p_i / N) - 1|²` is at most `s²`. No group action on `Ω` is needed.
+
+## Main definitions
+
+* `LGT.Winding.planeMode`: the Fourier modes in two variables.
+
+## Main results
+
+* `LGT.Winding.mass_shortArc`: the lower bound.
 -/
 
 open Finset AddChar
@@ -24,7 +42,8 @@ namespace LGT.Winding
 variable {N M : ℕ} [NeZero N] {Ω : Type*}
   {B : ZMod N → ZMod N → Ω → ℂ}
 
-/-- The diagonal observable with the indicated pair of momenta. -/
+/-- The Fourier mode with momenta `p = (p₁, p₂)` of a family of functions indexed by
+`(j, k) ∈ (ℤ/N)²`. -/
 def planeMode (B : ZMod N → ZMod N → Ω → ℂ) (p : ZMod N × ZMod N) : Ω → ℂ :=
   mode (fun j ↦ mode (B j) p.2) p.1
 
@@ -64,6 +83,8 @@ private theorem parseval_mode (ψ : EuclideanSpace ℂ Ω) (A : ZMod N → Ω �
   rw [← mul_sum, parseval]
   rfl
 
+/-- Parseval's identity: the sum over all pairs of momenta of `‖(planeMode B p) ψ‖²` is the mean
+over `(j, k)` of `‖B_{jk} ψ‖²`. -/
 theorem parseval_plane (ψ : EuclideanSpace ℂ Ω) (B : ZMod N → ZMod N → Ω → ℂ) :
     (∑ p, ‖trial ψ (planeMode B p)‖ ^ 2) =
       𝔼 j, 𝔼 k, ‖trial ψ (B j k)‖ ^ 2 := by
@@ -87,8 +108,9 @@ private theorem parseval_plane_diff {z : ZMod N × ZMod N → ℂ}
       (pow_le_pow_left₀ (norm_nonneg _) (hs j k x) 2) (sq_nonneg _)
     _ = _ := by rw [← sum_mul, ← EuclideanSpace.norm_sq_eq, hu, one_pow, one_mul]
 
-/-- At least half the lower bound on the second moment appears at
-momenta whose initial M even powers retain their ordinary arguments. -/
+/-- Let `‖ψ‖ = 1`, `‖B_{jk} ψ‖² ≥ d`, and let `B` change by at most `s` under a unit step in
+either index. If `2 (2Ms)² ≤ d/2`, then the sum of `‖(planeMode B p) ψ‖²` over the momenta
+`p ∈ shortArc N M × shortArc N M` is at least `d/2`. -/
 theorem mass_shortArc (hu : ‖ψ‖ = 1)
     (ho : ∀ j k, d ≤ ‖trial ψ (B j k)‖ ^ 2)
     (h₁ : ∀ j k x, ‖B (j + 1) k x - B j k x‖ ≤ s)

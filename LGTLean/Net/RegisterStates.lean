@@ -7,11 +7,24 @@ import LGTLean.Net.SpectralFlow.BlockGates
 import QICLean.Probability.Haar.Projection
 
 /-!
-# Pure register states with product spectators
+# Preparing a state on a block with product states elsewhere
 
-Vary the state on a designated block, with a fixed product state on its
-complement. A single block unitary prepares any state in this family from
-a product input. The norm of the input is inherited from the target.
+Consider a finite set `V` of sites with finite nonempty label sets `X v`, a nonempty set `S ⊆ V` and
+a vector `p v : X v → ℂ` at each site. For a wave function `f` of the labels in `S`, `attach S p f`
+is the wave function `f(x|_S) ∏_{i ∉ S} p_i(x_i)` on all sites. If a circuit geometry `Γ` has a gate
+of cost at most one on `S`, then every vector `attach S p f` is obtained by one gate from a product
+vector. The gate is a unitary that maps a multiple of a basis vector to `f`, and a basis vector is a
+product. No normalization of `f` or `p` is assumed, and the product vector depends on both.
+
+## Main definitions
+
+* `ManyBody.Registers.attach`: the linear map `f ↦ f ⊗ ⨂_{i ∉ S} p_i`.
+
+## Main results
+
+* `ManyBody.Registers.unitary_column`: every vector is a unitary image of a multiple of a given
+  basis vector.
+* `ManyBody.Registers.prepare`: the circuit with one gate.
 -/
 
 open Finset Matrix QuantumCircuit QuantumCircuit.UnitaryCircuit
@@ -26,7 +39,8 @@ variable {V : Type} [Fintype V] [DecidableEq V] {X : V → Type}
   {Γ : QuantumCircuit.Geometry V} {S : Finset V} {P : Finset V → Prop}
   {p : ∀ v, X v → ℂ} {w : Config X → ℂ}
 
-/-- Attach product factors on the complement of the input block. -/
+/-- The linear map that sends a wave function `f` of the labels in `S` to the wave function
+`x ↦ f(x|_S) ∏_{i ∉ S} p_i(x_i)` on all sites. -/
 def attach (S : Finset V) (p : ∀ v, X v → ℂ) :
     (RegionConfig X S → ℂ) →ₗ[ℂ] (Config X → ℂ) where
   toFun f x := f (fun i ↦ x i) * ∏ i ∈ Sᶜ, p i (x i)
@@ -37,6 +51,8 @@ omit [∀ v, Fintype (X v)] [∀ v, DecidableEq (X v)] in
 theorem attach_apply (f : RegionConfig X S → ℂ) (x : Config X) :
     attach S p f x = f (fun i ↦ x i) * ∏ i ∈ Sᶜ, p i (x i) := rfl
 
+/-- A matrix `A` acting on the sites of `S` acts on `attach S p f` through `f`:
+`(A ⊗ 1) (attach S p f) = attach S p (A f)`. -/
 theorem place_attach (A : Matrix (RegionConfig X S) (RegionConfig X S) ℂ)
     (f : RegionConfig X S → ℂ) : place S A *ᵥ attach S p f = attach S p (A *ᵥ f) := by
   funext x
@@ -53,7 +69,8 @@ theorem place_attach (A : Matrix (RegionConfig X S) (RegionConfig X S) ℂ)
   rw [cutEquiv_symm_apply_not_mem _ _ (mem_compl.1 hi)]
   rfl
 
-/-- Realize any prescribed column up to a scalar, including the zero vector. -/
+/-- For every vector `f` on a finite set and every index `a` there are a unitary matrix `U` and a
+number `z` with `U (z e_a) = f`. The vector `f` may be zero. -/
 theorem unitary_column {ι : Type} [Fintype ι] [DecidableEq ι] (a : ι) (f : ι → ℂ) :
     ∃ (U : Matrix ι ι ℂ) (_ : U ∈ unitaryGroup ι ℂ) (z : ℂ),
       U *ᵥ (z • Pi.single a 1) = f := by
@@ -90,8 +107,10 @@ private theorem product_column (hne : S.Nonempty) (a : RegionConfig X S) (z : �
 
 variable [∀ v, Nonempty (X v)]
 
-/-- **One gate suffices for the whole input block.** The input outside the block
-is unentangled. It may depend on the register layout and spectator state. -/
+/-- **Preparation with one gate.** Let `S` be nonempty with the property `P`, and suppose that every
+nonempty set with this property is a cell of `Γ` of cost at most one. Every vector `w` in the range
+of `attach S p` is the image of a product vector `x ↦ ∏ i, u_i(x_i)` under a unitary circuit that
+acts inside `S` and has depth at most one and at most one gate. -/
 theorem prepare (hΓ : HasBlocks Γ P) (hS : P S) (hne : S.Nonempty)
     (hw : w ∈ LinearMap.range (attach S p)) :
     ∃ c : UnitaryCircuit Γ X, c.IsIn S ∧ c.depth ≤ 1 ∧ c.gateCount ≤ 1 ∧

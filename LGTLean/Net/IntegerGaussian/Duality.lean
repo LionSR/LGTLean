@@ -6,14 +6,36 @@ Authors: LGTLean contributors
 import LGTLean.Net.PoissonMoments
 
 /-!
-# Real second moments of the integer Gaussian
+# The integer Gaussian and the duality of its second moments
 
-For a positive definite real precision matrix `A` we use the weight
-`exp (-π xᵀ A x)`. This normalization identifies the dual integer
-Gaussian with the one of precision `A⁻¹`. The real second moment
-identity below follows from the complex Poisson formula in LGTLean.
-On graph Laplacians it recovers the covariance subtraction in
-Garban and Sepúlveda, arXiv:2012.01400v3, Proposition 5.7, (5.11).
+Let `ι` be a finite set and `A` a positive definite real matrix on `ℝ^ι`, called the precision.
+The integer Gaussian is the probability law on `ℤ^ι` proportional to `wt A x = exp (-π x·Ax)`, and
+`mass A = ∑_x wt A x` is its normalizing constant. The function `embed` regards an integer vector
+as a real one. For `v : ℝ^ι` the second moment of the linear function `x ↦ x·v` is
+
+`moment A v = (∑_x (x·v)² wt A x) / mass A`.
+
+With the factor `π` in the exponent, Poisson summation exchanges the precisions `A` and `A⁻¹`, and
+the result of this file is
+
+`moment A v = v·A⁻¹v / (2π) - moment A⁻¹ (A⁻¹ v)`:
+
+the variance is that of the real Gaussian with the same precision, minus a variance of the integer
+Gaussian with the inverse precision. It is the real form of the complex formula
+`ManyBody.GaussianSum.IsGaussian.tsum_second_moment` at the source `z = 0`, where the series have
+the terms `wave A 0 x = exp (-π x·Ax)` and `dual A 0 x = exp (-π x·A⁻¹x)`.
+
+On graph Laplacians it recovers the covariance subtraction in Garban and Sepúlveda,
+arXiv:2012.01400v3, Proposition 5.7, (5.11).
+
+## Main definitions
+
+* `ManyBody.IntegerGaussian.wt`, `ManyBody.IntegerGaussian.mass`: the weight and its sum.
+* `ManyBody.IntegerGaussian.moment`: the second moment of a linear function.
+
+## Main results
+
+* `ManyBody.IntegerGaussian.dual_identity`: the duality of the second moments.
 -/
 
 open Matrix ManyBody.GaussianSum
@@ -25,17 +47,18 @@ namespace ManyBody.IntegerGaussian
 
 variable {ι : Type*} [Fintype ι] {A : Matrix ι ι ℝ}
 
-/-- The real vector of integer heights. -/
+/-- An integer vector `x : ι → ℤ`, regarded as a real vector. -/
 def embed (x : ι → ℤ) : ι → ℝ := fun i ↦ x i
 
-/-- The unnormalized zero-field weight. -/
+/-- The unnormalized weight `exp (-π x·Ax)` of the integer vector `x`. -/
 def wt (A : Matrix ι ι ℝ) (x : ι → ℤ) : ℝ :=
   Real.exp (-π * (embed x ⬝ᵥ A *ᵥ embed x))
 
-/-- The normalizing constant. -/
+/-- The normalizing constant `∑_x exp (-π x·Ax)`, summed over all integer vectors. -/
 def mass (A : Matrix ι ι ℝ) : ℝ := ∑' x, wt A x
 
-/-- The second moment of a linear combination of the heights. -/
+/-- The second moment `(∑_x (x·v)² wt A x) / mass A` of the linear function `x ↦ x·v` under the
+integer Gaussian of precision `A`. -/
 def moment (A : Matrix ι ι ℝ) (v : ι → ℝ) : ℝ :=
   (∑' x, (embed x ⬝ᵥ v) ^ 2 * wt A x) / mass A
 
@@ -46,17 +69,21 @@ theorem wave_zero (A : Matrix ι ι ℝ) (x : ι → ℤ) :
     wave (A.map ((↑) : ℝ → ℂ)) 0 x = ↑(wt A x) := by
   simp [wave, dotProduct, mulVec, intVec, wt, embed]
 
+/-- For positive definite `A` the series `∑_x wt A x exp (C ∑_i |x_i|)` converges for every real
+`C`. -/
 theorem summable_wt_exp (hA : A.PosDef) (C : ℝ) :
     Summable fun x ↦ wt A x * Real.exp (C * size x) := by
   have h := (IsGaussian.of_posDef hA).summable_wave_mul_exp 0 C
   simpa only [wave_zero, Complex.norm_real, Real.norm_eq_abs, abs_of_pos (wt_pos _ _)] using h
 
+/-- The weight of a positive definite precision is summable. -/
 theorem summable_wt (hA : A.PosDef) : Summable (wt A) := by
   simpa using summable_wt_exp hA 0
 
 theorem mass_pos (hA : A.PosDef) : 0 < mass A :=
   (summable_wt hA).tsum_pos (fun x ↦ (wt_pos A x).le) 0 (wt_pos _ _)
 
+/-- Linear functions are integrable under the integer Gaussian. -/
 theorem summable_linear_wt (hA : A.PosDef) (v : ι → ℝ) :
     Summable fun x ↦ (embed x ⬝ᵥ v) * wt A x := by
   apply Complex.summable_ofReal.mp
@@ -64,6 +91,7 @@ theorem summable_linear_wt (hA : A.PosDef) (v : ι → ℝ) :
     0 (fun i ↦ (v i : ℂ))
   simpa [wave_zero, embed, intVec, dotProduct] using h
 
+/-- Squares of linear functions are integrable under the integer Gaussian. -/
 theorem summable_square_wt (hA : A.PosDef) (v : ι → ℝ) :
     Summable fun x ↦ (embed x ⬝ᵥ v) ^ 2 * wt A x := by
   let C := ∑ i, |v i|
@@ -93,11 +121,10 @@ theorem dual_zero (hA : A.PosDef) (x : ι → ℤ) :
     dual (A.map ((↑) : ℝ → ℂ)) 0 x = ↑(wt A⁻¹ x) := by
   simp [dual, map_inv hA, dotProduct, mulVec, intVec, wt, embed]
 
-/-- The covariance matrix is the real Gaussian covariance minus the
-covariance carried by the dual charges. This is the normalized real
-form of the Poisson formula with two derivatives. Compare
-arXiv:2012.01400v3, (5.11), with `A = (-Δ)/(2πβ)` on the independent
-coordinates of the field. Here `A` may be any positive definite matrix. -/
+/-- **Duality of the second moments.** For a positive definite matrix `A` and a vector `v`,
+`moment A v = v·A⁻¹v / (2π) - moment A⁻¹ (A⁻¹ v)`. Compare arXiv:2012.01400v3, (5.11), with
+`A = (-Δ)/(2πβ)` on the independent coordinates of the field. Here `A` may be any positive
+definite matrix. -/
 theorem dual_identity (hA : A.PosDef) (v : ι → ℝ) :
     moment A v = v ⬝ᵥ A⁻¹ *ᵥ v / (2 * π) - moment A⁻¹ (A⁻¹ *ᵥ v) := by
   let w := fun i ↦ (v i : ℂ)

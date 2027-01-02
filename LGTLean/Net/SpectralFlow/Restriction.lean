@@ -7,12 +7,31 @@ import LGTLean.Net.SpectralFlow.CoherentFlow
 import LGTLean.Net.SpectralFlow.Localization
 
 /-!
-# A common local unitary for the whole observable algebra
+# A local unitary that approximates the spectral flow on a region
 
-The product formula for a flow admits a partner using only terms inside `K`. Along a
-common subsequence the restricted walks converge to a unitary on `K`. The bound holds
-simultaneously for all distances and all observables. Consequently it respects products,
-adjoints and the unit exactly, including for a noncommuting family of tests.
+Let `V` be a finite set of sites and `X v` the finite set of basis labels at `v`. The Hilbert space
+has the orthonormal basis `Config X = ∏ v, X v`, and `supportedOperators X S` is the algebra of the
+operators that act as the identity outside `S ⊆ V`. For Hermitian matrices `H t`, a direction `F`, a
+filter index `p` and a bandwidth `s`, `IsTransport p s H F U` says that the unitary `U` is a limit,
+along uniform subdivisions of `[0, 1]` with mesh tending to zero, of the ordered products of the
+exponentials `exp (i δ K_t)`. Here `K_t = generator p s (H t) F` is the filtered generator of the
+spectral flow. Assume that `H t` for `0 ≤ t < 1` and `F` are sums of terms of range one and norm at
+most `M`, one for each site (`HasTerms`), and let `p ≥ 1`, `s > 0`. Distances are those of a
+`Geometry V D m`: a ball of radius `r` has at most `D (1 + r) ^ m` points.
+
+For every region `K` there is a unitary `W` supported in `K` such that, for every region `S`, every
+distance coordinate `ρ` (a 1-Lipschitz function on the sites) vanishing on `S`, and every operator
+`O` supported in `S`,
+
+    ‖W O W* - U O U*‖ ≤ 2 J e^{2 J} ‖O‖ ∑ x ∉ K, exp (-(κ / p) (ρ x) ^ (p / (p + 1))),
+
+with `J = generatorStrength s D m M` and `κ = rateBase s D m M`. The unitary `W` does not depend on
+`S`, `ρ` and `O`. It is the member with index `K` of the family constructed in
+`ManyBody.SpectralFlow.IsTransport.exists_regionalFlow`.
+
+## Main results
+
+* `ManyBody.SpectralFlow.IsTransport.exists_restriction`: the statement above.
 -/
 
 open Finset Matrix SpectralFilter
@@ -27,8 +46,13 @@ variable {V : Type*} [Fintype V] [DecidableEq V] {X : V → Type*}
   {p m : ℕ} {D s M : ℝ} {g : Geometry V D m}
   {H : ℝ → Matrix (Config X) (Config X) ℂ} {F U : Matrix (Config X) (Config X) ℂ}
 
-/-- **Simultaneous local implementation.** A single unitary supported on `K` implements
-the forward transformation up to an error proportional to the omitted weight. -/
+/-- **One local unitary for all observables.** Let `U` be a transport along Hermitian `H t` in the
+direction `F`, where `F` and the `H t`, `0 ≤ t < 1`, are sums of terms of range one and norm at most
+`M`, and let `p ≥ 1`, `s > 0`. For every region `K` there is a unitary `W` supported in `K` such
+that for every distance coordinate `ρ` vanishing on `S` and every `O` supported in `S` the norm of
+`W O W* - U O U*` is at most `2 J e^{2 J} ‖O‖` times the sum over `x ∉ K` of
+`exp (-(κ / p) (ρ x) ^ (p / (p + 1)))`, with `J = generatorStrength s D m M` and
+`κ = rateBase s D m M`. -/
 theorem IsTransport.exists_restriction (hU : IsTransport p s H F U)
     (hp : 1 ≤ p) (hs : 0 < s) (hD : 0 ≤ D) (hM : 0 ≤ M)
     (hH : ∀ t, (H t).IsHermitian)

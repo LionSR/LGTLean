@@ -7,11 +7,23 @@ Authors: LGTLean contributors
 import LGTLean.Net.AssociatedSpins
 
 /-!
-# Spin products in a field of one sign
+# Covariances of spin products in fields of one sign
 
-Express a nonnegative site field as a ferromagnetic coupling to a
-singleton. The Griffiths inequality then supplies the opposite bound
-to the one obtained from positive association.
+Let `σ : V → {1, -1}` have the weight `∏_e (1 + t_e σ_{src e} σ_{dst e}) ∏_v φ_v(σ_v)` with
+`0 ≤ t_e < 1`, which is an Ising ferromagnet with couplings `t_e = tanh β_e`, and with positive site
+weights that favour the spin `1`: `φ_v(-1) ≤ φ_v(1)`. For `A ⊆ V` put `σ_A = ∏_{v ∈ A} σ_v`. Then
+
+`0 ≤ Cov(σ_A, σ_B) ≤ ∑_{x ∈ A, y ∈ B} Cov(σ_x, σ_y)`.
+
+For the lower bound the site weights are written as couplings of single spins, `φ_v(s) ∝ 1 + h_v s`
+with `h_v ≥ 0`, so that the second Griffiths inequality applies. The upper bound is the one of
+`LGTLean/Net/AssociatedSpins.lean`, which holds for fields of any sign. The covariance is
+`LGT.Ising.fieldCovariance`.
+
+## Main results
+
+* `LGT.Ising.fieldCovariance.spin_nonneg`: the lower bound.
+* `LGT.Ising.fieldCovariance.spin_bounds`: both bounds.
 -/
 
 open Finset
@@ -51,6 +63,8 @@ private theorem mean_eq_coupled (src dst : E → V) (t : E → ℝ)
   simp only [fieldMean, coupledMean, hw, ← mul_assoc, ← sum_mul]
   exact mul_div_mul_right _ _ hc.ne'
 
+/-- If `0 ≤ t_e ≤ 1` and `0 < φ_v(-1) ≤ φ_v(1)`, the covariance of two products of spins is
+nonnegative. -/
 theorem spin_nonneg (ht : ∀ i, 0 ≤ t i) (ht1 : ∀ i, t i ≤ 1) (hφ : ∀ i x, 0 < φ i x)
     (hp : ∀ i, φ i (-1) ≤ φ i 1) (A B : Finset V) :
     0 ≤ fieldCovariance src dst t φ (spin A) (spin B) := by
@@ -66,11 +80,10 @@ theorem spin_nonneg (ht : ∀ i, 0 ≤ t i) (ht1 : ∀ i, t i ≤ 1) (hφ : ∀ 
   simp only [fieldCovariance, sub_nonneg, mean_eq_coupled src dst t hφ]
   exact coupledMean_mul_coupledMean_le h₀ h₁ (isPositive_spin A) (isPositive_spin B)
 
-/-- **Corrected (false-source) coefficient** in Duminil-Copin, Goswami and
-Raoufi, arXiv:1808.00439v2, Lemma 1.2, (1.6). Finite plus boundary
-conditions act by positive fields favouring the positive spin, so
-`φ i (-1) ≤ φ i 1`. We allow all such fields, all finite ferromagnetic
-couplings and arbitrary supports. See `docs/paper-gaps/dgr18_singletons.tex`. -/
+/-- **Corrected (false-source) coefficient** in Duminil-Copin, Goswami and Raoufi,
+arXiv:1808.00439v2, Lemma 1.2, (1.6): if `0 ≤ t_e < 1` and `0 < φ_v(-1) ≤ φ_v(1)`, then
+`0 ≤ Cov(σ_A, σ_B) ≤ ∑_{x ∈ A, y ∈ B} Cov(σ_x, σ_y)` for all `A, B ⊆ V`. Finite plus boundary
+conditions give site weights of this kind. See `docs/paper-gaps/dgr18_singletons.tex`. -/
 theorem spin_bounds (ht : ∀ i, 0 ≤ t i) (ht1 : ∀ i, t i < 1) (hφ : ∀ i x, 0 < φ i x)
     (hp : ∀ i, φ i (-1) ≤ φ i 1) (A B : Finset V) :
     0 ≤ fieldCovariance src dst t φ (spin A) (spin B) ∧

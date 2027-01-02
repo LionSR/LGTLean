@@ -7,12 +7,19 @@ Authors: LGTLean contributors
 import Mathlib.MeasureTheory.Measure.FiniteMeasureProd
 
 /-!
-# Vanishing concentration in shrinking windows
+# The mass of shrinking intervals under weak convergence
 
-If probability laws converge weakly to an atomless law, no interval of
-vanishing width can retain positive mass, even if its centre is chosen
-after seeing the distribution. Compare two independent samples. Having
-both in the same window forces their difference to be close to zero.
+Let probability measures `μ_i` on `ℝ` converge weakly to `ν`, and let `r_i → 0`. If `ν {c} = 0`,
+then `μ_i [c - r_i, c + r_i] → 0`. If `ν` has no atoms, the convergence is uniform in the centre:
+`sup_c μ_i [c - r_i, c + r_i] → 0`. For the second statement consider the difference of two
+independent samples of `μ_i`: the square of the mass of an interval of half-width `r_i` is at most
+the probability that the difference is at most `2 r_i`, and this tends to the probability under
+`ν × ν` that the two samples are equal, which is zero.
+
+## Main results
+
+* `ManyBody.tendsto_measure_shrinking`: the statement for a fixed centre.
+* `ManyBody.tendsto_sup_measure_shrinking`: the uniform statement.
 -/
 
 open Filter MeasureTheory Metric Set Topology
@@ -24,7 +31,7 @@ namespace ManyBody
 
 variable {I : Type*} {l : Filter I} {μ : I → ProbabilityMeasure ℝ} {ν : ProbabilityMeasure ℝ}
 
-/-- A shrinking ball around a point of zero limiting mass. -/
+/-- If `μ_i → ν` weakly, `ν {c} = 0` and `r_i → 0`, then `μ_i [c - r_i, c + r_i] → 0`. -/
 theorem tendsto_measure_shrinking (h : Tendsto μ l (𝓝 ν))
     {c : ℝ} (hc : (ν : Measure ℝ) {c} = 0) {r : I → ℝ} (hr : Tendsto r l (𝓝 0)) :
     Tendsto (fun i ↦ (μ i : Measure ℝ) (closedBall c (r i))) l (𝓝 0) := by
@@ -36,8 +43,7 @@ theorem tendsto_measure_shrinking (h : Tendsto μ l (𝓝 ν))
   filter_upwards [hr.eventually (gt_mem_nhds hδ), eventually_lt_of_limsup_lt h₀] with i hi hi'
   exact (measure_mono (closedBall_subset_closedBall (le_of_lt hi))).trans hi'.le
 
-/-- For an atomless limiting law the mass of a shrinking ball tends to zero
-uniformly in its centre. -/
+/-- If `μ_i → ν` weakly, `ν` has no atoms and `r_i → 0`, then `sup_c μ_i [c - r_i, c + r_i] → 0`. -/
 theorem tendsto_sup_measure_shrinking (h : Tendsto μ l (𝓝 ν))
     (hc : ∀ c, (ν : Measure ℝ) {c} = 0) {r : I → ℝ} (hr : Tendsto r l (𝓝 0)) :
     Tendsto (fun i ↦ ⨆ c : ℝ, (μ i : Measure ℝ) (closedBall c (r i))) l (𝓝 0) := by

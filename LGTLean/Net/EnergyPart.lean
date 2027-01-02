@@ -6,11 +6,22 @@ Authors: LGTLean contributors
 import LGTLean.Net.OrbitLaw
 
 /-!
-# Cutting a spectral trajectory
+# Restricting a spectral wave to a set of energies
 
-Keep the same ambient Hilbert space when a trajectory in the cyclic
-representation is restricted to a set of energies. The squared error
-is exactly the omitted mass, uniformly in time.
+For a finite measure `μ` on `ℝ` the functions `e ↦ e^{-ite}` in `L²(μ)`
+(`ManyBody.UnitaryFlow.energyWave μ t`) represent the orbit `e^{-itH} x` of a vector with the
+spectral measure `μ`. This file multiplies them by the indicator function of a measurable set `A` of
+energies. The inner products of the restricted functions are those for the restriction of `μ` to
+`A`, and the squared norm of the difference to the full function is `μ(Aᶜ)` at all times.
+
+## Main definitions
+
+* `ManyBody.UnitaryFlow.energyPart`: the restricted function.
+
+## Main results
+
+* `ManyBody.UnitaryFlow.inner_energyPart`: the inner products at two times.
+* `ManyBody.UnitaryFlow.norm_sq_sub_energyPart`: the error of the restriction.
 -/
 
 open Filter MeasureTheory Set Topology
@@ -22,7 +33,7 @@ namespace ManyBody.UnitaryFlow
 
 variable {μ : Measure ℝ} [IsFiniteMeasure μ] {A B : Set ℝ}
 
-/-- The part of the spectral wave on a measurable set. -/
+/-- The function that is `e^{-ite}` for `e ∈ A` and zero otherwise, as an element of `L²(μ)`. -/
 def energyPart (μ : Measure ℝ) [IsFiniteMeasure μ] (hA : MeasurableSet A) (t : ℝ) :
     Lp ℂ 2 μ :=
   ((memLp_energyPhase μ t).indicator hA.nullMeasurableSet).toLp _
@@ -31,6 +42,8 @@ theorem coe_energyPart (μ : Measure ℝ) [IsFiniteMeasure μ] (hA : MeasurableS
     energyPart μ hA t =ᵐ[μ] A.indicator (energyPhase t) :=
   ((memLp_energyPhase μ t).indicator hA.nullMeasurableSet).coeFn_toLp
 
+/-- The inner product of the restrictions to `A` at the times `s` and `t` is
+`∫_A e^{i(s - t)e} dμ(e)`. -/
 theorem inner_energyPart (μ : Measure ℝ) [IsFiniteMeasure μ] (hA : MeasurableSet A) (s t : ℝ) :
     ⟪energyPart μ hA s, energyPart μ hA t⟫_ℂ = charFun (μ.restrict A) (s - t) := by
   rw [L2.inner_def, charFun_apply_real, ← integral_indicator hA]
@@ -44,12 +57,14 @@ theorem inner_energyPart (μ : Measure ℝ) [IsFiniteMeasure μ] (hA : Measurabl
     ring
   · simp only [hs, ht, indicator_of_notMem he, inner_zero_left]
 
+/-- The squared norm of the restriction to `A` is `μ(A)`. -/
 theorem norm_sq_energyPart (μ : Measure ℝ) [IsFiniteMeasure μ] (hA : MeasurableSet A) (t : ℝ) :
     ‖energyPart μ hA t‖ ^ 2 = μ.real A := by
   rw [norm_sq_eq_re_inner (𝕜 := ℂ), inner_energyPart, sub_self, charFun_zero,
     measureReal_restrict_apply_univ]
   rfl
 
+/-- The squared distance of `e ↦ e^{-ite}` to its restriction to `A` is `μ(Aᶜ)`, for every `t`. -/
 theorem norm_sq_sub_energyPart (μ : Measure ℝ) [IsFiniteMeasure μ] (hA : MeasurableSet A) (t : ℝ) :
     ‖energyWave μ t - energyPart μ hA t‖ ^ 2 = μ.real Aᶜ := by
   suffices energyWave μ t - energyPart μ hA t = energyPart μ hA.compl t by
@@ -60,6 +75,7 @@ theorem norm_sq_sub_energyPart (μ : Measure ℝ) [IsFiniteMeasure μ] (hA : Mea
     coe_energyPart μ hA.compl t] with e he ha hb
   by_cases h : e ∈ A <;> simp [he, ha, hb, h]
 
+/-- The restriction to a union of disjoint sets is the sum of the restrictions. -/
 theorem energyPart_union (μ : Measure ℝ) [IsFiniteMeasure μ] (hA : MeasurableSet A)
     (hB : MeasurableSet B) (h : Disjoint A B) (t : ℝ) :
     energyPart μ (hA.union hB) t = energyPart μ hA t + energyPart μ hB t := by

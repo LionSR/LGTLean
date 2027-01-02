@@ -6,10 +6,20 @@ Authors: LGTLean contributors
 import LGTLean.Net.SpectralFlow.Correctability
 
 /-!
-# Scalar compression in a prescribed basis
+# Scalar compression in an orthonormal family
 
-The operator norm form of local indistinguishability gives the same entrywise error
-in every orthonormal family, without a factor for the number of levels.
+`ScalarCompression W O ε` means that there is a number `z` with `|⟨x, O y⟩ - z ⟨x, y⟩| ≤ ε ‖x‖ ‖y‖`
+for all `x, y ∈ W`. If `v i` is an orthonormal family in `W`, it follows that
+
+    |⟨v i, O (v j)⟩ - z δ_{ij}| ≤ ε    for all `i`, `j`,
+
+with one number `z`. The error does not grow with the number of vectors. The second statement is the
+same for functions `ψ i : n → ℂ` on the finite set that indexes the matrix `O`.
+
+## Main results
+
+* `ManyBody.SpectralFlow.ScalarCompression.entries`: orthonormal vectors.
+* `ManyBody.SpectralFlow.ScalarCompression.coordinates`: orthonormal functions.
 -/
 
 open Matrix
@@ -22,7 +32,8 @@ namespace ManyBody.SpectralFlow
 variable {n ι : Type*} [Fintype n] [DecidableEq n] [DecidableEq ι]
   {W : Submodule ℂ (EuclideanSpace ℂ n)} {O : Matrix n n ℂ} {ε : ℝ}
 
-/-- From scalar compression to matrix elements in any orthonormal family. -/
+/-- If `O` is scalar on `W` up to the error `ε` and the vectors `v i ∈ W` are orthonormal, there is
+a number `z` with `|⟨v i, O (v j)⟩ - z δ_{ij}| ≤ ε` for all `i`, `j`. -/
 theorem ScalarCompression.entries (h : ScalarCompression W O ε)
     {v : ι → EuclideanSpace ℂ n} (ho : Orthonormal ℂ v) (hv : ∀ i, v i ∈ W) :
     ∃ z : ℂ, ∀ i j, ‖⟪v i, toEuclideanLin O (v j)⟫_ℂ - if i = j then z else 0‖ ≤ ε := by
@@ -33,7 +44,8 @@ theorem ScalarCompression.entries (h : ScalarCompression W O ε)
     mul_ite, mul_one, mul_zero] at h1
   exact h1
 
-/-- The same conclusion in configuration coordinates. -/
+/-- If the functions `ψ i` are orthonormal and `O` is scalar on their span up to the error `ε`,
+there is a number `z` with `|star (ψ i) ⬝ᵥ (O *ᵥ ψ j) - z δ_{ij}| ≤ ε` for all `i`, `j`. -/
 theorem ScalarCompression.coordinates {ψ : ι → n → ℂ}
     (h : ScalarCompression (Submodule.span ℂ (Set.range fun i ↦ WithLp.toLp 2 (ψ i))) O ε)
     (ho : ∀ i j, star (ψ i) ⬝ᵥ ψ j = if i = j then 1 else 0) :

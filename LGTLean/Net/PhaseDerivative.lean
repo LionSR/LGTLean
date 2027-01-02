@@ -7,12 +7,34 @@ import LGTLean.Net.PhaseMoments
 import LGTLean.Net.BoxTransport
 
 /-!
-# Derivatives of the two phase partition sums
+# The derivative of a restricted cluster sum in the spatial coupling
 
-The parameter `t` multiplies all spatial bond odds by `exp t` and leaves time
-odds unchanged. The derivative of either restricted partition sum, divided
-by the *unrestricted* partition sum, is a sum of local joint means. The error
-in the free and wired bounds is uniform in the time discretization.
+The setting is the random cluster representation of the quantum Potts model with spins in a finite
+commutative group `K` on the torus `(ℤ/M)²`, with `M r` time steps, `r` of them in a unit of time. A
+set `O` of open bonds has a weight (`LGT.HomogeneousClusters.clusterWeight`) with the odds `a / r`
+for a spatial bond and `q r / b` for a bond in time (`LGT.SpaceTime.odds`). For a property `P` of
+`O`, `LGT.SpaceTime.phaseSum K q a b P t` is the sum of the weights over the `O` with the property
+`P`, at the coupling `a e^t` in place of `a`.
+
+Its derivative at `t = 0`, divided by the sum of all weights, is the sum over the `M³` cells `x` (a
+site and a unit of time) of the mean of the number of open spatial bonds of `x`, restricted to `P`.
+Let `P` be the event that `O` admits a twist `(γ, k) ≠ 1`, or its complement. If the restricted
+local means are close to those in a box with a free, respectively wired, boundary
+(`LGT.SpaceTime.PhaseBounds`, a hypothesis here), then the derivative is close to the restricted sum
+times the free or the wired rate. The error does not grow with `r`, since the expected number of
+open spatial bonds of a cell is at most `6 a`.
+
+## Main definitions
+
+* `LGT.SpaceTime.freeRate`, `LGT.SpaceTime.wiredRate`: the sums over the cells of the means of these
+  numbers in a box of radius `R` with a free or wired boundary.
+* `LGT.SpaceTime.PhaseRates`: the two differential inequalities.
+
+## Main results
+
+* `LGT.SpaceTime.hasDerivAt_phaseSum`: the exact derivative.
+* `LGT.SpaceTime.PhaseBounds.rates`: local comparisons with error `ε` give the differential
+  inequalities with the error `M³ (T ε + 6 a (1 + 6 a) / T)`, for every `T > 0`.
 -/
 
 open Filter Finset LGT.Clusters LGT.HomogeneousClusters LGT.BadChains LGT.DecisionTree
@@ -28,10 +50,12 @@ variable {M r : ℕ} [NeZero M] [NeZero r] {K : Type*} [CommGroup K] [Fintype K]
 local notation "E" => Bond 2 M (M * r)
 local notation "Y" => Vertex 2 M M
 
-/-- All outgoing spatial bonds at a given site in one slab. -/
+/-- The spatial bonds that start at the site of the cell `x` at one of the `r` time steps of this
+cell. -/
 def spatialColumn (r : ℕ) [NeZero r] (x : Y) : Finset (Bond 2 M (M * r)) :=
   univ.filter fun e ↦ toCell r e.1 = x ∧ e.2 ≠ none
 
+/-- The spatial bonds of a cell are among the bonds of the cell. -/
 theorem spatialColumn_subset (x : Y) :
     spatialColumn r x ⊆ cellBox r x 0 := by
   intro e he
@@ -42,6 +66,8 @@ theorem spatialColumn_subset (x : Y) :
     (mem_cellBlock.mpr ⟨e.1.2.val % r, Nat.mod_lt _ (NeZero.pos _), ?_, .inl rfl⟩)
   exact congrArg Prod.snd (toVertex_toCell (r := r) e.1).symm
 
+/-- The sum of the odds of the spatial bonds of a cell is at most `6 a`, for every number `r` of
+time steps. -/
 theorem sum_spatialColumn_le {a : ℝ} (ha : 0 < a) (q b : ℝ) (x : Y) :
     ∑ e ∈ spatialColumn r x, odds q a b r e ≤ 6 * a := by
   have hr : (0 : ℝ) < r := Nat.cast_pos.mpr (NeZero.pos _)
@@ -53,6 +79,8 @@ theorem sum_spatialColumn_le {a : ℝ} (ha : 0 < a) (q b : ℝ) (x : Y) :
     ite_eq_right (mem_filter.mp he).2.2), sum_const, nsmul_eq_mul]
   exact (mul_le_mul_of_nonneg_right h (by positivity : 0 ≤ a / r)).trans_eq (by field_simp)
 
+/-- Every spatial bond belongs to exactly one cell, so the sum over the cells of the numbers of open
+spatial bonds is the number of all open spatial bonds. -/
 theorem sum_openCount_spatialColumn (O : Finset E) :
     ∑ x : Y, openCount (spatialColumn r x) O = ∑ e ∈ O, if e.2 = none then 0 else (1 : ℝ) := by
   have h (x : Y) : openCount (spatialColumn r x) O =
@@ -67,11 +95,13 @@ theorem sum_openCount_spatialColumn (O : Finset E) :
   simp
 
 open scoped Classical in
-/-- The restricted FK partition sum with an exponential change of the spatial odds. -/
+/-- The sum of the cluster weights over the sets `O` with the property `P`, with the spatial
+coupling `a e^t` and the coupling `b` in time. -/
 def phaseSum (K : Type*) [CommGroup K] [Fintype K] (q a b : ℝ) (P : Finset E → Prop)
     (t : ℝ) : ℝ :=
   ∑ O : Finset E, if P O then clusterWeight K ends (odds q (a * Real.exp t) b r) ∅ O else 0
 
+/-- Replacing `a` by `a e^t` multiplies the weight of `O` by `e^t` for every open spatial bond. -/
 theorem clusterWeight_exp_spatial (K : Type*) [CommGroup K] [Finite K]
     (q a b t : ℝ) (O : Finset E) :
     clusterWeight K ends (odds q (a * Real.exp t) b r) ∅ O =
@@ -85,7 +115,8 @@ theorem clusterWeight_exp_spatial (K : Type*) [CommGroup K] [Finite K]
   split_ifs <;> simp
   ring
 
-/-- The exact derivative before any estimates. -/
+/-- The derivative of `phaseSum` at `t = 0` is the sum over the cells `x` of the mean of the number
+of open spatial bonds of `x`, restricted to `P`, times the sum of all weights. -/
 theorem hasDerivAt_phaseSum (K : Type*) [CommGroup K] [Fintype K]
     {q a b : ℝ} (hq : 0 < q) (ha : 0 < a) (hb : 0 < b) (P : Finset E → Prop) :
     let μ : Finset E → ℝ := clusterWeight K ends (odds q a b r) ∅
@@ -113,19 +144,25 @@ theorem hasDerivAt_phaseSum (K : Type*) [CommGroup K] [Fintype K]
   exact sum_congr rfl fun O _ ↦ by by_cases h : P O <;> simp [h, S, sum_mul]
 
 
-/-- The sum of the free-box means of the local outgoing counts. -/
+/-- The sum over the cells `x` of the mean number of open spatial bonds of `x` in the box of radius
+`R` around `x` with a free boundary. -/
 def freeRate (K : Type*) [CommGroup K] [Fintype K] (M r : ℕ) [NeZero M] [NeZero r]
     (q a b : ℝ) (R : ℕ) : ℝ :=
   ∑ x : Vertex 2 M M, boxMean (fun e ↦ constOn K (ends e)) (constOn K ∅)
     (odds q a b r) (radialBox r x R) (openCount (spatialColumn r x))
 
-/-- The same sum with a wired boundary. -/
+/-- The sum over the cells `x` of the mean number of open spatial bonds of `x` in the box of radius
+`R` around `x` with a wired boundary, where all vertices that belong to a bond outside of the box
+are identified. -/
 def wiredRate (K : Type*) [CommGroup K] [Fintype K] (M r : ℕ) [NeZero M] [NeZero r]
     (q a b : ℝ) (R : ℕ) : ℝ :=
   ∑ x : Vertex 2 M M, boxMean (fun e ↦ constOn K (ends e)) (constOn K (outerEnds (radialBox r x R)))
     (odds q a b r) (radialBox r x R) (openCount (spatialColumn r x))
 
-/-- The two differential inequalities with unconditional error. -/
+/-- The differential inequalities with the error `η`, for every twist `(γ, k) ≠ 1`. Let `D` be the
+sum over the sets of open bonds that admit the twist, `W` the sum over those that do not, and `Z`
+the sum over all sets. Then `|D'(0) - freeRate · D(0)| ≤ η Z` and
+`|W'(0) - wiredRate · W(0)| ≤ η Z`. -/
 def PhaseRates (K : Type*) [CommGroup K] [Fintype K] (M r : ℕ) [NeZero M] [NeZero r]
     (q a b : ℝ) (R : ℕ) (η : ℝ) : Prop :=
   ∀ (γ : Fin 2 → K) (k : K), (γ ≠ 1 ∨ k ≠ 1) →
@@ -150,8 +187,10 @@ private theorem sum_bound {f g : Y → ℝ} {ε u v c Z : ℝ} (hZ : 0 < Z)
   rw [hu, hv, hc, ← add_mul]
   exact mul_le_mul_of_nonneg_right he hZ.le
 
-/-- **Local comparisons bound the phase derivatives at every mesh**. Spatial
-bond odds on a column sum to at most `6 a` for every `r`. -/
+/-- **Local comparisons bound the derivatives uniformly in the number `r` of time steps.** If the
+local means restricted to the two events agree with the free and the wired box means up to `ε`, in
+the sense of `LGT.SpaceTime.PhaseBounds`, then `LGT.SpaceTime.PhaseRates` holds for the radius
+`R + n` with the error `M³ (T ε + 6 a (1 + 6 a) / T)`, for every `T > 0` and `R > 3`. -/
 theorem PhaseBounds.rates {q a b ε T : ℝ} {R n : ℕ} (H : PhaseBounds K M r q a b R n ε)
     (hq : 0 < q) (ha : 0 < a) (hb : 0 < b) (hT : 0 < T) (hR : 3 < R) :
     PhaseRates K M r q a b (R + n) (M ^ 3 * (T * ε + (6 * a) * (1 + 6 * a) / T)) := by

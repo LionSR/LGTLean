@@ -7,12 +7,22 @@ import LGTLean.Net.OrbitLaw
 import Mathlib.MeasureTheory.Function.ContinuousMapDense
 
 /-!
-# Sampling an arbitrary spectral measure in a half-open interval
+# Sampling an orbit at discrete times
 
-The sampled exponentials span the cyclic space even when the measure
-has atoms. Push the energy law onto the circle, approximate there in
-the square norm of the resulting measure, and pull the approximation
-back. The half-open convention prevents identification of two atoms.
+Let `μ` be a finite measure on `ℝ` that is concentrated on the half-open interval `[a, a + w)`. In
+`L²(μ)` every function `e ↦ e^{-ite}`, `t ∈ ℝ`, is a limit of linear combinations of the functions
+with the discrete times `t = 2π n / w`, `n ∈ ℤ`. For a vector with the spectral measure `μ` this
+means that the orbit under `e^{-itH}` lies in the closed span of its values at these times. The
+measure may have atoms.
+
+For the proof, the interval is identified with a circle of length `w`, where the functions with
+discrete times are the characters. Their span is dense in the continuous functions and hence in `L²`
+of the image of `μ`. An atom at each end of a closed interval would be identified on the circle,
+which is why the interval is half-open.
+
+## Main results
+
+* `ManyBody.UnitaryFlow.energyWave_mem_sample_closure`: the statement above.
 -/
 
 open Filter MeasureTheory Set Topology
@@ -24,8 +34,9 @@ namespace ManyBody.UnitaryFlow
 
 variable {μ : Measure ℝ} [IsFiniteMeasure μ] {a w : ℝ}
 
-/-- The time samples at spacing `2π / w` span every time translate when
-the energy lies almost surely in one half-open interval of length `w`. -/
+/-- Let `w > 0` and let `μ` be concentrated on `[a, a + w)`. For every real `t`, the function
+`e ↦ e^{-ite}` belongs to the closed linear span in `L²(μ)` of the functions `e ↦ e^{-i(2πn/w)e}`,
+`n ∈ ℤ`. -/
 theorem energyWave_mem_sample_closure (hw : 0 < w)
     (hμ : ∀ᵐ e ∂μ, e ∈ Ico a (a + w)) (t : ℝ) :
     energyWave μ t ∈ (Submodule.span ℂ

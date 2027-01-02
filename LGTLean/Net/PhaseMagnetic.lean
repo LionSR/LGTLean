@@ -6,11 +6,30 @@ Authors: LGTLean contributors
 import LGTLean.Net.PhaseLimit
 
 /-!
-# Magnetic variation counts the closed time bonds
+# The derivative of a twisted Potts trace in the magnetic coupling
 
-The factor in the Trotter formula depends on the magnetic coefficient.
-After cancellation with the time odds, exactly the absent time bonds
-remain. This also applies to every fixed restriction of the sum.
+Let `K` be a finite commutative group and `q = |K|`. The quantum Potts model on the torus `(ℤ/M)²`
+with the spatial coupling `a` and the single-site coupling `b`, at inverse temperature `M` and with
+`m` time steps in a unit of time, is a sum over sets `O` of open bonds of the torus
+`(ℤ/M)² × ℤ/(M m)`. A spatial bond has the odds `a / m`, a bond in time the odds `q m / b`
+(`LGT.SpaceTime.odds`), and the trace is the limit `m → ∞` of the cluster sum times the scalar
+`LGT.SpaceTime.meshFactor M m q b = ((b / (m q)) ^ M²) ^ (M m)`.
+
+Replace `b` by `b e^t`. The scalar gains `e^t` for every bond in time, and the weight of `O` loses
+`e^t` for every open one. So the product gains `e^{t n(O)}`, `n(O)` the number of closed bonds in
+time. Every partial sum, over the `O` with a property `P`, is thus a positive combination of
+exponentials in `t`, its derivative at `t = 0` is the sum of `n(O)` with the same weights
+(`LGT.SpaceTime.timeMoment`), and the supporting lines at `t = 0` carry the derivative to the limit
+`m → ∞`.
+
+## Main results
+
+* `LGT.SpaceTime.mean_closedTimeColumn_sq_le`: the number of closed bonds among at most `m` bonds in
+  time has second moment at most `b (1 + b)`, uniformly in `m`.
+* `LGT.SpaceTime.meshWeight_exp_time`: the factor `e^{t n(O)}`.
+* `LGT.SpaceTime.tendsto_timeMoment`: for the sets `O` that admit a given twist, and for those that
+  do not, `timeMoment` tends to the derivative of the corresponding continuous-time trace
+  (`LGT.SpaceTime.phaseTrace`) with respect to `log b`.
 -/
 
 open Filter Topology Finset LGT.Clusters LGT.HomogeneousClusters LGT.DecisionTree
@@ -26,10 +45,11 @@ variable {K : Type*} [CommGroup K] [Fintype K] {M m : ℕ} [NeZero M] [NeZero m]
 
 local notation "E" => Bond 2 M (M * m)
 
-/-- The set of all bonds pointing in the time direction. -/
+/-- The bonds in the direction of time on the torus `(ℤ/M)² × ℤ/(M m)`. -/
 def temporalBonds (M m : ℕ) [NeZero M] [NeZero m] : Finset (Bond 2 M (M * m)) :=
   univ.filter fun e ↦ e.2 = none
 
+/-- One bond in time starts at every vertex, so there are `M² · (M m)` of them. -/
 theorem card_temporalBonds :
     #(temporalBonds M m) = Fintype.card (Fin 2 → ZMod M) * (M * m) := by
   have he : temporalBonds M m =
@@ -40,9 +60,9 @@ theorem card_temporalBonds :
   rw [he, card_image_of_injective _ (fun x y h ↦ congrArg Prod.fst h), card_univ]
   simp [Vertex, ZMod.card]
 
-/-- In a column of at most `m` time bonds the number closed has second
-moment at most `b(1+b)`, including identifications and suppressed edges.
-The estimate is uniform in the mesh. -/
+/-- Let every bond either identify its two ends or impose no constraint, and let `D` be any subgroup
+of boundary conditions. If `F` consists of at most `m` bonds in time, the number of closed bonds in
+`F` has second moment at most `b (1 + b)`, for the odds `q m / b` in time. -/
 theorem mean_closedTimeColumn_sq_le {G : Type*} [CommGroup G] [Finite G]
     (ha : 0 < a) (hb : 0 < b)
     (D : Subgroup (Vertex 2 M (M * m) → G)) {W : E → Subgroup (Vertex 2 M (M * m) → G)}
@@ -68,6 +88,8 @@ theorem mean_closedTimeColumn_sq_le {G : Type*} [CommGroup G] [Finite G]
       (mul_div_cancel₀ _ (by positivity))
   exact mul_le_mul h (add_le_add_right h _) (by positivity) hb.le
 
+/-- Replacing `b` by `b e^t` multiplies the scalar `meshFactor M m q b` by `e^t` for every bond in
+time. -/
 theorem meshFactor_exp (M m : ℕ) [NeZero M] [NeZero m] (q b t : ℝ) :
     meshFactor M m q (b * Real.exp t) =
       Real.exp (t * #(temporalBonds M m)) * meshFactor M m q b := by
@@ -75,7 +97,8 @@ theorem meshFactor_exp (M m : ℕ) [NeZero M] [NeZero m] (q b t : ℝ) :
   simp only [meshFactor, mul_div_assoc, mul_pow]
   ring
 
-/-- Exact tilt for any cluster configuration including the scalar. -/
+/-- Replacing `b` by `b e^t` multiplies the weight of `O`, including the scalar `meshFactor`, by
+`e^{t n(O)}`, where `n(O)` is the number of closed bonds in time. -/
 theorem meshWeight_exp_time (K : Type*) [CommGroup K] [Finite K] (q a b t : ℝ) (O : Finset E) :
     meshFactor M m q (b * Real.exp t) * clusterWeight K ends (odds q a (b * Real.exp t) m) ∅ O =
     Real.exp (t * openCount (temporalBonds M m) Oᶜ) *
@@ -103,12 +126,15 @@ theorem meshWeight_exp_time (K : Type*) [CommGroup K] [Finite K] (q a b t : ℝ)
       t * openCount J Oᶜ by ring]
 
 open scoped Classical in
-/-- Restricted derivative with respect to the logarithm of the magnetic
-coefficient, including the Trotter scalar. -/
+/-- The sum over the sets `O` with the property `P` of the number of closed bonds in time times the
+weight of `O`, including the scalar `meshFactor`. It is the derivative at `t = 0` of the
+corresponding sum of weights with `b e^t` in place of `b`. -/
 def timeMoment (K : Type*) [CommGroup K] [Finite K] (q a b : ℝ) (P : Finset E → Prop) : ℝ :=
   ∑ O : Finset E, if P O then openCount (temporalBonds M m) Oᶜ *
     (meshFactor M m q b * clusterWeight K ends (odds q a b m) ∅ O) else 0
 
+/-- For `a, b, q > 0`, the sum of the weights over the `O` with the property `P`, as a function of
+`t` at the coupling `b e^t`, lies above its tangent at `t = 0`, whose slope is `timeMoment`. -/
 theorem timeMoment_support (K : Type*) [CommGroup K] [Fintype K] (hq : 0 < q)
     (ha : 0 < a) (hb : 0 < b) (P : Finset E → Prop) (t : ℝ) :
     meshFactor M m q b * phaseSum K q a b P 0 + timeMoment K q a b P * t ≤
@@ -125,8 +151,9 @@ theorem timeMoment_support (K : Type*) [CommGroup K] [Fintype K] (hq : 0 < q)
       (mul_pos (meshFactor_pos M m hq hb) hpos).le]
   simp [h]
 
-/-- Convergence of the unnormalized closed time counts to the magnetic
-derivative for either phase. -/
+/-- Let `a, b > 0`. For the sets of open bonds that admit the twist `(γ, k)` (`u = true`) or do not
+admit it (`u = false`), `timeMoment` with `m + 1` time steps in a unit of time tends, for `m → ∞`,
+to the derivative at `t = 0` of the trace `phaseTrace M γ k u` at the couplings `(a, b e^t)`. -/
 theorem tendsto_timeMoment [DecidableEq K] (M : ℕ) [NeZero M] (γ : Fin 2 → K)
     (k : K) (u : Bool) (ha : 0 < a) (hb : 0 < b) :
     Tendsto (fun m : ℕ ↦ timeMoment K (Fintype.card K) a b

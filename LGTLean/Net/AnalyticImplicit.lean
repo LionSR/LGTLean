@@ -21,7 +21,10 @@ open scoped Topology ContDiff
 
 namespace LGT
 
-/-- The analytic implicit function theorem for one real unknown and a given continuous solution. -/
+/-- **The analytic implicit function theorem for one real unknown and a given continuous solution.**
+Let `G` be real analytic at `(p₀, f p₀)` with `∂G/∂x ≠ 0` there, where `p` lies in a real Banach
+space. If `f` is continuous at `p₀` and `G (p, f p) = 0` for all `p` near `p₀`, then `f` is real
+analytic at `p₀`. -/
 theorem analyticAt_of_implicit {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [CompleteSpace E] {G : E × ℝ → ℝ} {f : E → ℝ} {p₀ : E} (hG : AnalyticAt ℝ G (p₀, f p₀))
     {d : ℝ} (hd0 : d ≠ 0) (hd : HasDerivAt (fun x ↦ G (p₀, x)) d (f p₀))

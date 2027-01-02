@@ -6,10 +6,27 @@ Authors: LGTLean contributors
 import LGTLean.Net.MatrixRayleigh
 
 /-!
-# Unnormalized forms on finite complex vectors
+# Norms, differences and quadratic forms of finite complex vectors
 
-These formulas use ordinary functions as vectors and the counting measure. In particular, the
-pairwise spread needs no division by the size of the set.
+For a vector `v : I → ℂ` on a finite set and a square matrix `A`, this file defines the squared norm
+`‖v‖² = ∑ i, |v i|²`, the sum of the squared differences `∑ i, ∑ j, |v i - v j|²` and the real part
+`Re ⟪v, A v⟫` of the quadratic form, all with the counting measure and without normalization. It
+contains their algebra; in particular `∑ i, ∑ j, |v i - v j|² = 2 (|I| ‖v‖² - |∑ i, v i|²)`, and the
+decomposition of both quantities for a product `I × J` into the contributions of the sums over `J`
+and of the differences within `J`.
+
+If `A` is Hermitian with `A 1 = 0` for the constant vector `1`, a lower bound `Re ⟪v, A v⟫ ≥ c ‖v‖²`
+for the vectors with `∑ i, v i = 0` gives a bound of the sum of squared differences for all vectors.
+
+## Main definitions
+
+* `ManyBody.normSqSum`, `ManyBody.spreadSq`, `ManyBody.formRe`: the three quantities.
+
+## Main results
+
+* `ManyBody.spreadSq_eq`, `ManyBody.normSqSum_prod`, `ManyBody.spreadSq_prod`: the identities.
+* `ManyBody.normSqSum_adjoint_le`: a bound for `B` on the vector `Bᴴ v` gives one for `Bᴴ` on `v`.
+* `ManyBody.spreadSq_le_of_zero_mode`: the inequality for the squared differences.
 -/
 
 open Matrix Finset
@@ -20,13 +37,13 @@ namespace ManyBody
 
 variable {I J : Type*} [Fintype I] [Fintype J]
 
-/-- Squared Euclidean norm in coordinates. -/
+/-- The squared Euclidean norm `∑ i, |v i|²`. -/
 def normSqSum (v : I → ℂ) : ℝ := ∑ i, ‖v i‖ ^ 2
 
-/-- Sum of all squared pairwise differences. -/
+/-- The sum `∑ i, ∑ j, |v i - v j|²` of the squared differences over all ordered pairs. -/
 def spreadSq (v : I → ℂ) : ℝ := ∑ i, ∑ j, ‖v i - v j‖ ^ 2
 
-/-- Real part of the unnormalized quadratic form. -/
+/-- The real part of the quadratic form `⟪v, A v⟫ = ∑ i, ∑ j, conj (v i) * A i j * v j`. -/
 def formRe (A : Matrix I I ℂ) (v : I → ℂ) := (star v ⬝ᵥ A *ᵥ v).re
 
 theorem normSqSum_nonneg (v : I → ℂ) : 0 ≤ normSqSum v := sum_nonneg fun _ _ ↦ sq_nonneg _
@@ -38,6 +55,7 @@ theorem normSqSum_pos {v : I → ℂ} (h : v ≠ 0) : 0 < normSqSum v := by
   obtain ⟨i, hi⟩ := Function.ne_iff.1 h
   exact sum_pos' (fun _ _ ↦ sq_nonneg _) ⟨i, mem_univ _, pow_pos (norm_pos_iff.mpr hi) _⟩
 
+/-- The product `vᴴ v` is the real number `∑ i, |v i|²`. -/
 theorem normSqSum_eq (v : I → ℂ) : star v ⬝ᵥ v = (normSqSum v : ℂ) := by
   simp only [dotProduct, Pi.star_apply, Complex.star_def, Complex.conj_mul',
     normSqSum, Complex.ofReal_sum, Complex.ofReal_pow]
@@ -57,12 +75,13 @@ private theorem sum_norm_sub_sq (v w : I → ℂ) :
     nsmul_eq_mul, ← mul_sum, h, normSqSum]
   ring
 
+/-- `∑ i, ∑ j, |v i - v j|² = 2 (|I| ‖v‖² - |∑ i, v i|²)`. -/
 theorem spreadSq_eq (v : I → ℂ) :
     spreadSq v = 2 * (Fintype.card I * normSqSum v - ‖∑ i, v i‖ ^ 2) := by
   simpa [spreadSq, two_mul] using sum_norm_sub_sq v v
 
-/-- A complete set of couplings between two fibres only sees the sums
-and the total variation in each fibre. The phase need not be real. -/
+/-- For `|z| = 1`, `∑ i, ∑ j, |v i - z w j|²` is `|∑ i, v i - z ∑ j, w j|²` plus half the sums of
+the squared differences of `v` and of `w`. -/
 theorem sum_norm_sub_phase_sq (v w : I → ℂ) {z : ℂ} (hz : ‖z‖ = 1) :
     ∑ i, ∑ j, ‖v i - z * w j‖ ^ 2 = ‖(∑ i, v i) - z * ∑ j, w j‖ ^ 2 +
       spreadSq v / 2 + spreadSq w / 2 := by
@@ -70,7 +89,8 @@ theorem sum_norm_sub_phase_sq (v w : I → ℂ) {z : ℂ} (hz : ‖z‖ = 1) :
   simp only [normSqSum, ← mul_sum, norm_mul, hz, one_mul]
   ring
 
-/-- No division by the fibre cardinality is needed, even for an empty fibre. -/
+/-- For `v` on `I × J`, `|J| ‖v‖² = ∑ i, |∑ j, v (i, j)|² + (1/2) ∑ i, ∑ j, ∑ j', |v (i, j) - v (i,
+j')|²`. -/
 theorem normSqSum_prod (v : I × J → ℂ) :
     Fintype.card J * normSqSum v = normSqSum (fun i ↦ ∑ j, v (i, j)) +
       (∑ i, spreadSq fun j ↦ v (i, j)) / 2 := by
@@ -78,6 +98,8 @@ theorem normSqSum_prod (v : I × J → ℂ) :
     ← sum_add_distrib]
   exact sum_congr rfl fun i _ ↦ by rw [spreadSq_eq, normSqSum]; ring
 
+/-- For `v` on `I × J`, the sum of the squared differences of `v` is that of `i ↦ ∑ j, v (i, j)`
+plus `|I|` times the sum over `i` of that of `j ↦ v (i, j)`. -/
 theorem spreadSq_prod (v : I × J → ℂ) :
     spreadSq v = spreadSq (fun i ↦ ∑ j, v (i, j)) +
       Fintype.card I * ∑ i, spreadSq fun j ↦ v (i, j) := by
@@ -92,12 +114,14 @@ theorem normSqSum_add_le (v w : I → ℂ) :
   have h := pow_le_pow_left₀ (norm_nonneg _) (norm_add_le (v i) (w i)) 2
   nlinarith [sq_nonneg (‖v i‖ - ‖w i‖)]
 
+/-- The Cauchy–Schwarz inequality `|⟪v, w⟫|² ≤ ‖v‖² ‖w‖²`. -/
 theorem norm_dot_sq_le (v w : I → ℂ) :
     ‖star v ⬝ᵥ w‖ ^ 2 ≤ normSqSum v * normSqSum w := by
   refine le_trans (pow_le_pow_left₀ (norm_nonneg _) (norm_sum_le _ _) 2) ?_
   simp only [norm_mul, Pi.star_apply, norm_star]
   exact sum_mul_sq_le_sq_mul_sq univ (fun i ↦ ‖v i‖) fun i ↦ ‖w i‖
 
+/-- `Re ⟪v, B Bᴴ v⟫ = ‖Bᴴ v‖²`. -/
 theorem formRe_gram (B : Matrix I J ℂ) (v : I → ℂ) :
     formRe (B * Bᴴ) v = normSqSum (Bᴴ *ᵥ v) := by
   rw [formRe, ← mulVec_mulVec, dotProduct_mulVec]
@@ -105,6 +129,7 @@ theorem formRe_gram (B : Matrix I J ℂ) (v : I → ℂ) :
   rw [star_mulVec, conjTranspose_conjTranspose] at h
   rw [h, Complex.ofReal_re]
 
+/-- `Re ⟪v, (A - x) v⟫ = Re ⟪v, A v⟫ - x ‖v‖²` for real `x`. -/
 theorem formRe_shift [DecidableEq I] (A : Matrix I I ℂ) (v : I → ℂ) (x : ℝ) :
     formRe (A - (x : ℂ) • 1) v = formRe A v - x * normSqSum v := by
   rw [formRe, sub_mulVec, smul_mulVec, one_mulVec, dotProduct_sub, dotProduct_smul,
@@ -116,7 +141,7 @@ theorem formRe_add (A B : Matrix I I ℂ) (v : I → ℂ) :
   rw [formRe, add_mulVec, dotProduct_add, Complex.add_re]
   rfl
 
-/-- Dualize a bound on the right singular subspace containing `B†v`. -/
+/-- If `c ≥ 0` and `‖B (Bᴴ v)‖² ≤ c ‖Bᴴ v‖²`, then `‖Bᴴ v‖² ≤ c ‖v‖²`. -/
 theorem normSqSum_adjoint_le {B : Matrix I J ℂ} {c : ℝ} {v : I → ℂ}
     (hc : 0 ≤ c) (h : normSqSum (B *ᵥ Bᴴ *ᵥ v) ≤ c * normSqSum (Bᴴ *ᵥ v)) :
     normSqSum (Bᴴ *ᵥ v) ≤ c * normSqSum v := by
@@ -140,8 +165,9 @@ theorem formRe_scalar [DecidableEq I] (c : ℝ) (v : I → ℂ) :
   rw [formRe, smul_mulVec, one_mulVec, dotProduct_smul, smul_eq_mul,
     normSqSum_eq, ← Complex.ofReal_mul, Complex.ofReal_re]
 
-/-- Poincaré inequality in terms of pairwise differences. An estimate on
-zero-sum vectors suffices if the constants are in the kernel. -/
+/-- Let `A` be Hermitian with `A 1 = 0` for the constant vector `1`, and suppose
+`c ‖v‖² ≤ Re ⟪v, A v⟫` for all `v` with `∑ i, v i = 0`. Then
+`c ∑ i, ∑ j, |v i - v j|² ≤ 2 |I| Re ⟪v, A v⟫` for all `v`. -/
 theorem spreadSq_le_of_zero_mode {A : Matrix I I ℂ} (hA : A.IsHermitian)
     (hone : A *ᵥ (fun _ ↦ (1 : ℂ)) = 0) {c : ℝ}
     (h : ∀ v : I → ℂ, ∑ i, v i = 0 → c * normSqSum v ≤ formRe A v) (v : I → ℂ) :

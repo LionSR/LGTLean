@@ -8,12 +8,41 @@ import LGTLean.Net.SpectralFlow.MixedWeight
 import LGTLean.Net.SpectralFlow.AdaptiveBuffer
 
 /-!
-# Adaptive block circuit for spectral flow
+# A block circuit for the spectral flow
 
-A block cover of fixed depth suffices for almost exponential precision in the radius.
-The total overhead in the error is linear in volume. At fixed coupling and gap, the
-comparison radius for precision ε is O(log(N/ε) log log(N/ε)) for N sites. All gates
-act on the original sites, with no auxiliary Hilbert space.
+Let `V` be a finite set of sites and `X v` the finite set of basis labels at `v`. The Hilbert space
+has the orthonormal basis `Config X = ∏ v, X v`, and `supportedOperators X S` is the algebra of the
+operators that act as the identity outside `S ⊆ V`. For Hermitian matrices `H t`, a direction `F`, a
+filter index `p` and a bandwidth `s`, `IsTransport p s H F U` says that the unitary `U` is a limit,
+along uniform subdivisions of `[0, 1]` with mesh tending to zero, of the ordered products of the
+exponentials `exp (i δ K_t)`. Here `K_t = generator p s (H t) F` is the filtered generator of the
+spectral flow. Assume that `H t` for `0 ≤ t < 1` and `F` are sums of terms of range one and norm at
+most `M`, one for each site (`HasTerms`), and let `s > 0`. Distances are those of a
+`Geometry V D m`: a ball of radius `r` has at most `D (1 + r) ^ m` points.
+
+Fix a radius `r` and choose the filter index `p = adaptiveIndex r = ⌊log (1 + r)⌋ + 1`. Suppose that
+the set of all sites has an ordered cover by `d` batches with `n` blocks for the balls of radius `r`
+(`BlockCover`): the blocks of a batch are so far apart that no ball of radius `r` meets two, and
+each ball is contained in the region covered before or in the union of the new batch. Then `U` is
+approximated by a unitary circuit `c` on the same sites, with the blocks as gates, of depth at most
+`d` and with at most `n` gates, and
+
+    ‖U - c.op‖ ≤ C |V| exp (-κ' r / (1 + log (1 + r))).
+
+The constants `C = circuitAmplitude d s D m M` and `κ' = adaptiveRate (rateBase s D m M)` do not
+depend on the number of sites or on the local dimensions. Hence the error is at most `ε` for
+`r ≥ circuitRadius d s D m M |V| ε`, which is of order `log (|V| / ε) log log (|V| / ε)`. The
+transport `U` depends on `r` through the filter index.
+
+## Main definitions
+
+* `ManyBody.SpectralFlow.circuitAmplitude`: the constant `C`.
+* `ManyBody.SpectralFlow.circuitRadius`: the radius for a given error.
+
+## Main results
+
+* `ManyBody.SpectralFlow.IsTransport.block_circuit`: the circuit and its error.
+* `ManyBody.SpectralFlow.IsTransport.block_circuit_of_radius`: the circuit for a given error.
 -/
 
 open Finset Matrix SpectralFilter
@@ -27,8 +56,8 @@ open Regional
 
 variable {s D M ε : ℝ} {m d : ℕ}
 
-/-- Constant in the operator-norm estimate, independent of volume, site dimensions
-and filter index. `d` is the number of batches. -/
+/-- The constant in the error of the block circuit with `d` batches, independent of the number of
+sites, the local dimensions and the filter index. -/
 def circuitAmplitude (d : ℕ) (s D : ℝ) (m : ℕ) (M : ℝ) : ℝ :=
   let J := mixedStrength s D m M
   let E := Real.exp (2 * J)
@@ -42,19 +71,24 @@ theorem circuitAmplitude_nonneg (d : ℕ) (hs : 0 < s) (hD : 0 ≤ D) (m : ℕ) 
     (coverCost_nonneg (by positivity) (by positivity) d) (by positivity)))
       (mixedMass_nonneg s hD m M)
 
-/-- Radius at error `ε` for `N` sites. -/
+/-- A radius `r` at which the block circuit on `N` sites has an error at most `ε`. -/
 def circuitRadius (d : ℕ) (s D : ℝ) (m : ℕ) (M : ℝ) (N : ℕ) (ε : ℝ) : ℕ :=
   adaptiveBuffer (1 + circuitAmplitude d s D m M * N) (adaptiveRate (rateBase s D m M)) ε
 
 theorem circuitRadius_pos (d : ℕ) (s D : ℝ) (m : ℕ) (M : ℝ) (N : ℕ) (ε : ℝ) :
     1 ≤ circuitRadius d s D m M N ε := adaptiveBuffer_pos ..
 
+/-- The radius is at most `1 + 4 x (1 + log (1 + x))` with `x = max 0 (log ((1 + circuitAmplitude d
+s D m M * N) / ε)) / adaptiveRate (rateBase s D m M)`. -/
 theorem circuitRadius_le (d : ℕ) (hs : 0 < s) (D : ℝ) (m : ℕ) (hM : 0 ≤ M) (N : ℕ) (ε : ℝ) :
     let x := max 0 (Real.log ((1 + circuitAmplitude d s D m M * N) / ε)) /
       adaptiveRate (rateBase s D m M)
     (circuitRadius d s D m M N ε : ℝ) ≤ 1 + 4 * x * logScale x :=
   adaptiveBuffer_le _ _ (adaptiveRate_pos (rateBase_pos hs D m hM))
 
+/-- For `ε > 0` and `r ≥ circuitRadius d s D m M N ε`,
+`circuitAmplitude d s D m M * N * exp (-κ' r / (1 + log (1 + r))) ≤ ε`, where
+`κ' = adaptiveRate (rateBase s D m M)`. -/
 theorem circuitRadius_spec {N r : ℕ} (hs : 0 < s) (hD : 0 ≤ D) (hM : 0 ≤ M)
     (hε : 0 < ε) (hr : circuitRadius d s D m M N ε ≤ r) :
     circuitAmplitude d s D m M * N *
@@ -69,9 +103,13 @@ variable {V : Type} [Fintype V] [DecidableEq V] {X : V → Type}
   {g : Geometry V D m} {Γ : QuantumCircuit.Geometry V} {P : Finset V → Prop}
   {H : ℝ → Matrix (Config X) (Config X) ℂ} {F U : Matrix (Config X) (Config X) ℂ} {n r : ℕ}
 
-/-- **Volume-linear circuit error in operator norm.** Choose the exact filter at the
-comparison radius. All gates may depend on the interaction. The depth and count
-depend only on the geometric cover. -/
+/-- **A circuit for the spectral flow.** Let `U` be a transport with the filter index
+`adaptiveIndex r` and bandwidth `s > 0`, along Hermitian `H t` in the direction `F`, where `F` and
+the `H t`, `0 ≤ t < 1`, are sums of terms of range one and norm at most `M`. If the set of all sites
+has an ordered cover by `d` batches with `n` blocks for the balls of radius `r`, and the blocks are
+gates of `Γ`, then there is a unitary circuit `c` of depth at most `d` with at most `n` gates and
+`‖U - c.op‖ ≤ circuitAmplitude d s D m M * |V| * exp (-κ' r / (1 + log (1 + r)))`, where
+`κ' = adaptiveRate (rateBase s D m M)`. -/
 theorem IsTransport.block_circuit (hU : IsTransport (adaptiveIndex r) s H F U)
     (hs : 0 < s) (hD : 0 ≤ D) (hM : 0 ≤ M)
     (hH : ∀ t, (H t).IsHermitian)
@@ -103,8 +141,9 @@ theorem IsTransport.block_circuit (hU : IsTransport (adaptiveIndex r) s H F U)
   unfold circuitAmplitude J τ
   ring
 
-/-- **Target precision.** No reference state, band dimension, gate approximation or
-ancilla appears in the hypothesis. -/
+/-- Under the hypotheses of `IsTransport.block_circuit`, if `ε > 0` and `r` is at least
+`circuitRadius d s D m M |V| ε`, then there is a unitary circuit `c` of depth at most `d` with at
+most `n` gates and `‖U - c.op‖ ≤ ε`. -/
 theorem IsTransport.block_circuit_of_radius (hU : IsTransport (adaptiveIndex r) s H F U)
     (hs : 0 < s) (hD : 0 ≤ D) (hM : 0 ≤ M)
     (hH : ∀ t, (H t).IsHermitian)

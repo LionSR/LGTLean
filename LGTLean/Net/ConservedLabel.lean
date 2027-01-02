@@ -7,13 +7,27 @@ Authors: LGTLean contributors
 import LGTLean.Net.SimultaneousCutoff
 
 /-!
-# Lower bounds in the fibers of a conserved label
+# Lower bounds for the energy on the classes of a conserved label
 
-A finitely supported vector meets finitely many fibers. When a linear
-map preserves the label, its quadratic form splits into the sum over
-these fibers. Thus a common lower bound on their variational energies
-is a lower bound on the whole space. The labels can form an infinite
-set and the infimum need not be attained.
+Let `X` be a set with a function `f : X → C`, and let `T` be a linear map on the finitely supported
+functions `X →₀ ℂ` that preserves the label `f`: the value of `T x` at a point with the label `c`
+only depends on the part of `x` on the points with the label `c`. Let `⟨·, ·⟩` be the `ℓ²` inner
+product (`ManyBody.basisInner`) and `S ⊆ X`.
+
+A finitely supported function meets finitely many classes `{f = c}`, and `⟨x, T x⟩` is the sum of
+the contributions of the classes. So a lower bound of `Re ⟨x, T x⟩` by `a ⟨x, x⟩` on the functions
+supported on `S ∩ {f = c}`, for every `c`, holds for all functions supported on `S`. The set of
+labels may be infinite, and no minimum has to be attained.
+
+The second result concerns the min-max values. `ManyBody.minMaxBoundsOn` is the set of the `a` for
+which some `(k + 1)`-dimensional subspace of a given space, here of the functions supported on `S`,
+satisfies `Re ⟨x, T x⟩ ≤ a ⟨x, x⟩`. If `Re ⟨x, T x⟩ > a ⟨x, x⟩` on all classes except `c₀`, such a
+subspace can be chosen in the class `c₀`.
+
+## Main results
+
+* `ManyBody.rayleigh_bound_of_fibers`: the lower bound.
+* `ManyBody.mem_minMaxBoundsOn_of_fibers`: the restriction to one class.
 -/
 
 open Finset
@@ -43,8 +57,8 @@ private theorem inner_filter_sum
   have he := (mem_filter.mp hi).2
   rw [hT x c i he, Finsupp.filter_apply, ite_eq_left he]
 
-/-- It suffices to prove a form bound on each fiber of a conserved
-label, even when there are infinitely many fibers. -/
+/-- Let `T` preserve the label `f`. If `Re ⟨x, T x⟩ ≥ a ⟨x, x⟩` for the functions supported on
+`S ∩ {f = c}`, for every label `c`, then the same holds for all functions supported on `S`. -/
 theorem rayleigh_bound_of_fibers
     (hT : ∀ (x : X →₀ ℂ) c i, f i = c → T (x.filter (fun j ↦ f j = c)) i = T x i)
     {a : ℝ} (hb : ∀ c, ∀ x ∈ Finsupp.supported ℂ ℂ (S ∩ {i | f i = c}),
@@ -62,9 +76,10 @@ theorem rayleigh_bound_of_fibers
   rw [Finsupp.support_filter] at hi
   exact ⟨(Finsupp.mem_supported ℂ x).mp hx (mem_filter.mp hi).1, (mem_filter.mp hi).2⟩
 
-/-- If all other fibers lie strictly above a trial energy then every
-Rayleigh bound at that energy can be realized in the distinguished
-fiber, at the same dimension. No uniform margin is required. -/
+/-- Let `T` preserve the label `f`, and let `Re ⟨x, T x⟩ > a ⟨x, x⟩` for the nonzero functions
+supported on `S ∩ {f = c}`, for every label `c ≠ c₀`. If some `(k + 1)`-dimensional space of
+functions supported on `S` satisfies `Re ⟨x, T x⟩ ≤ a ⟨x, x⟩`, then there is such a space of
+functions supported on `S ∩ {f = c₀}`. -/
 theorem mem_minMaxBoundsOn_of_fibers
     (hT : ∀ (x : X →₀ ℂ) c i, f i = c → T (x.filter (fun j ↦ f j = c)) i = T x i)
     {a : ℝ} {c₀ : C}

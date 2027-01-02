@@ -6,11 +6,22 @@ Authors: LGTLean contributors
 import LGTLean.Net.SpectralFlow.Bands
 
 /-!
-# Spectral bands in the configuration representation
+# A gapped band described by eigenfunctions
 
-A list of orthonormal eigenfunctions, a splitting estimate and a bound on all other
-eigenvalues imply the quadratic-form gap used by spectral transport. The energy window
-may straddle the reference energy.
+Let `H` be a Hermitian matrix indexed by a finite set `n` of configurations. Here functions
+`ψ i : n → ℂ` with the scalar product `star (ψ i) ⬝ᵥ ψ j` are compared with vectors of the Euclidean
+space `EuclideanSpace ℂ n`.
+
+`LGT.IsGappedVacua H v E₀ s Δ` says that the vectors `v i` are orthonormal, that their span is
+invariant under `H`, that the energies on the span lie in `[E₀, E₀ + s]`, and that the energies on
+the orthogonal complement are at least `E₀ + Δ`. We derive it from a statement about eigenfunctions:
+the `ψ i` are orthonormal eigenfunctions with eigenvalues within `δ` of `e`, and every eigenfunction
+outside their span has an eigenvalue at least `e + g`. Then the property holds with `E₀ = e - δ`,
+whenever `2 δ ≤ s` and `Δ ≤ g + δ`.
+
+## Main results
+
+* `LGT.IsGappedVacua.of_eigenfunctions`: the statement above.
 -/
 
 open Matrix
@@ -23,7 +34,8 @@ namespace LGT.IsGappedVacua
 variable {n ι : Type*} [Fintype n] [DecidableEq n] {H : Matrix n n ℂ} {ψ : ι → n → ℂ}
 
 omit [Fintype n] [DecidableEq n] in
-/-- The linear span in the Euclidean norm agrees with the configuration-space span. -/
+/-- A vector of `EuclideanSpace ℂ n` lies in the span of the vectors with the coordinates `ψ i` if
+and only if its coordinate function lies in the span of the functions `ψ i`. -/
 theorem ofLp_mem_span_iff {x : EuclideanSpace ℂ n} :
     x.ofLp ∈ Submodule.span ℂ (Set.range ψ) ↔
       x ∈ Submodule.span ℂ (Set.range (fun i ↦ WithLp.toLp 2 (ψ i))) := by
@@ -32,9 +44,10 @@ theorem ofLp_mem_span_iff {x : EuclideanSpace ℂ n} :
   rw [Set.range_comp, ← Submodule.map_span, Submodule.mem_map]
   exact ⟨fun h ↦ ⟨x.ofLp, h, rfl⟩, fun ⟨u, hu, he⟩ ↦ he ▸ hu⟩
 
-/-- An interval of radius `δ` about `e`, with all other energies at least `e+g`,
-gives a band of width `s` above `e-δ` and a threshold of `Δ` whenever
-`2δ ≤ s` and `Δ ≤ g+δ`. -/
+/-- Let `H` be Hermitian, let the `ψ i` be orthonormal eigenfunctions with eigenvalues within `δ` of
+`e`, and let every eigenfunction outside their span have an eigenvalue at least `e + g`. If
+`2 δ ≤ s` and `Δ ≤ g + δ`, then the `ψ i` span a band with energies in `[e - δ, e - δ + s]`, and all
+energies on the orthogonal complement are at least `e - δ + Δ`. -/
 theorem of_eigenfunctions [Finite ι] [DecidableEq ι] {e δ s g Δ : ℝ} {E : ι → ℝ}
     (hH : H.IsHermitian)
     (ho : ∀ i j, star (ψ i) ⬝ᵥ ψ j = if i = j then 1 else 0)

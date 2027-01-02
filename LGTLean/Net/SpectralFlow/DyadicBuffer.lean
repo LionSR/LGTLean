@@ -6,11 +6,31 @@ Authors: LGTLean contributors
 import LGTLean.Net.SpectralFlow.DyadicWidth
 
 /-!
-# Choosing the buffer at each join of a dyadic array
+# The separations needed in a dyadic hierarchy
 
-The filter index is fixed once for the entire array, at the scale of the system `L`.
-For prefactor `exp(K) p^k` a buffer of order `log(L) (K + log(L) + 2^n)` suffices
-at level `n`. The term growing like `2^n` has a coefficient independent of `K`.
+Put `p = adaptiveIndex L = ⌊log (1 + L)⌋ + 1`. Suppose that correlations at distance `r` in a system
+of linear size `L` are bounded by
+
+    A L ^ 2 exp (-(a / p) r ^ (p / (p + 1))),    A ≤ e^K p ^ k,
+
+with `a > 0` and `K ≥ 0`. At level `n` of a dyadic hierarchy of symmetries the correlation error has
+to be at most `dyadicError n = exp (-2 ^ (n + 1) / 20) / 25`. We show that the distance
+
+    joinRadius K a k L n = ⌈ℓ (K + log 25 + (k + 2) (1 + log (1 + L)) + 2 ^ n / 10)⌉,
+    ℓ = (e / a) (1 + log (1 + L)),
+
+suffices, provided that it is at most `L`. The index `p` is the same for all levels, and the term
+growing like `2 ^ n` has a coefficient independent of `K`.
+
+## Main definitions
+
+* `ManyBody.SpectralFlow.joinScale`: the length `ℓ`.
+* `ManyBody.SpectralFlow.joinLog`: the part of the second factor that does not depend on `n`.
+* `ManyBody.SpectralFlow.joinRadius`: the distance at level `n`.
+
+## Main results
+
+* `ManyBody.SpectralFlow.joinRadius_spec`: the error bound at this distance.
 -/
 
 open SpectralFilter
@@ -21,13 +41,14 @@ namespace ManyBody.SpectralFlow
 
 variable {L k n r : ℕ} {A K a : ℝ}
 
-/-- Common factor from the adaptive filter. -/
+/-- The length `(e / a) (1 + log (1 + L))`, the inverse decay rate at the index adapted to `L`. -/
 def joinScale (a : ℝ) (L : ℕ) := Real.exp 1 / a * logScale L
 
 theorem joinScale_pos (ha : 0 < a) (L : ℕ) : 0 < joinScale a L :=
   mul_pos (div_pos (Real.exp_pos _) ha) (logScale_pos (Nat.cast_nonneg _))
 
-/-- Log cost of the prefactor, the accuracy at a join, and the two volume factors. -/
+/-- The number `K + log 25 + (k + 2) (1 + log (1 + L))`. It accounts for the prefactor `e^K p ^ k`,
+the factor `1 / 25` in the allowed error and the factor `L ^ 2`. -/
 def joinLog (K : ℝ) (k L : ℕ) := K + Real.log 25 + (k + 2 : ℝ) * logScale L
 
 theorem joinLog_nonneg (hK : 0 ≤ K) (k L : ℕ) : 0 ≤ joinLog K k L := by
@@ -36,10 +57,13 @@ theorem joinLog_nonneg (hK : 0 ≤ K) (k L : ℕ) : 0 ≤ joinLog K k L := by
   unfold joinLog
   positivity
 
-/-- Buffer at a join of two groups of `2^n` symmetries. -/
+/-- The separation of the two halves at level `n` of the hierarchy, as defined in the module
+docstring. -/
 def joinRadius (K a : ℝ) (k L n : ℕ) :=
   ⌈joinScale a L * (joinLog K k L + 2 ^ n / 10)⌉₊
 
+/-- The separation at level `n` is at most `R + S 2 ^ n` with
+`R = 1 + joinScale a L * joinLog K k L` and `S = joinScale a L / 10`. -/
 theorem joinRadius_le (hK : 0 ≤ K) (ha : 0 < a) (k L n : ℕ) :
     (joinRadius K a k L n : ℝ) ≤ 1 + joinScale a L * joinLog K k L +
       joinScale a L / 10 * 2 ^ n := by
@@ -79,7 +103,8 @@ private theorem join_log (hK : 0 ≤ K) (ha : 0 < a) (hL : 0 < L)
   rw [pow_succ]
   linarith
 
-/-- The correlation error fits the budget at every join that fits on the lattice. -/
+/-- Let `K ≥ 0`, `a > 0`, `L > 0`, `p = adaptiveIndex L`, `A ≤ e^K p ^ k` and
+`r = joinRadius K a k L n ≤ L`. Then `A L ^ 2 exp (-(a / p) r ^ (p / (p + 1))) ≤ dyadicError n`. -/
 theorem joinRadius_spec (hK : 0 ≤ K) (ha : 0 < a) (hL : 0 < L)
     (hA : A ≤ Real.exp K * (adaptiveIndex L : ℝ) ^ k) (hr : joinRadius K a k L n ≤ L) :
     A * L ^ 2 * Real.exp (-(a / adaptiveIndex L *

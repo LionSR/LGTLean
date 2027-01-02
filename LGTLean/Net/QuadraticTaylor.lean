@@ -7,10 +7,21 @@ import Mathlib.Analysis.Calculus.FDeriv.Analytic
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Sinc
 
 /-!
-# Quadratic approximation with a uniform fourth-order remainder
+# The quadratic expansion of an even analytic function
 
-For an even analytic energy the odd Taylor terms cancel before any coordinates are chosen. One
-continuous bilinear form then controls all directions simultaneously.
+Let `f` be a real function on a real normed space that is analytic at the origin and even. Then
+there is a continuous bilinear form `B` with `f x = f 0 + B(x, x) + O(‖x‖⁴)` at the origin, because
+the Taylor terms of odd order vanish. The form `B` is the second Taylor coefficient, and
+`B(v, v) = lim_{t → 0} (f (t v) - f 0) / t²` for every direction `v`.
+
+## Main definitions
+
+* `LGT.HasQuadraticExpansion`: the expansion with a fourth-order remainder.
+
+## Main results
+
+* `LGT.exists_quadratic_expansion`: existence for even analytic functions.
+* `LGT.HasQuadraticExpansion.tendsto`: the coefficient in a direction as a limit.
 -/
 
 open Filter Finset
@@ -23,14 +34,18 @@ open scoped Topology
 
 variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] {f : V → ℝ}
 
-/-- Taylor approximation by a quadratic form, with a quartic remainder. -/
+/-- The function `f` has the expansion `f x = f 0 + B(x, x) + O(‖x‖⁴)` at the origin, with the
+continuous bilinear form `B`. -/
 def HasQuadraticExpansion (f : V → ℝ) (B : V [×2] → L[ℝ] ℝ) : Prop :=
   ∃ C : ℝ, 0 < C ∧ ∀ᶠ x in 𝓝 (0 : V), |f x - f 0 - B (fun _ ↦ x)| ≤ C * ‖x‖ ^ 4
 
+/-- For an `n`-linear form, `A(a x, …, a x) = aⁿ A(x, …, x)`. -/
 theorem multilinear_smul_const {n : ℕ} (A : V [×n] → L[ℝ] ℝ) (a : ℝ) (x : V) :
     A (fun _ ↦ a • x) = a ^ n * A (fun _ ↦ x) := by
   simpa using A.map_smul_univ (fun _ ↦ a) (fun _ ↦ x)
 
+/-- An even function that is analytic at the origin has a quadratic expansion there with a
+fourth-order remainder. -/
 theorem exists_quadratic_expansion (ha : AnalyticAt ℝ f 0) (he : ∀ x, f (-x) = f x) :
     ∃ B, HasQuadraticExpansion f B := by
   obtain ⟨p, hp⟩ := ha
@@ -53,8 +68,8 @@ theorem exists_quadratic_expansion (ha : AnalyticAt ℝ f 0) (he : ∀ x, f (-x)
   rw [abs_le] at h1 h2 ⊢
   constructor <;> linarith
 
-/-- The same bilinear form gives the directional quadratic coefficient
-in every direction. -/
+/-- If `f` has the quadratic expansion `B` at the origin, then `(f (t v) - f 0) / t² → B(v, v)` as
+`t → 0`, `t ≠ 0`, for every `v`. -/
 theorem HasQuadraticExpansion.tendsto {B : V [×2] → L[ℝ] ℝ}
     (h : HasQuadraticExpansion f B) (v : V) :
     Tendsto (fun t : ℝ ↦ (f (t • v) - f 0) / t ^ 2) (𝓝[≠] 0) (𝓝 (B (fun _ ↦ v))) := by

@@ -8,11 +8,27 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 import Mathlib.Analysis.SpecialFunctions.Complex.Arg
 
 /-!
-# A short arc of translation eigenvalues
+# Characters of a cyclic group close to one
 
-If a unit complex number lies within 1/(2M) of one, the arguments of
-its first M even powers are literal multiples of twice its argument.
-On a cyclic group of order N there are at most 4N/M such characters.
+For `N ≥ 1` the characters of `ℤ/N` are determined by the numbers `z_p = exp (2πi p / N)`. For
+`M ∈ ℕ` let
+
+`shortArc N M = {p ∈ ℤ/N : 2 M |z_p - 1| < 1}`.
+
+We show two things. If `|z| = 1` and `2 M |z - 1| < 1`, then `arg (z^{2k}) = 2k arg z` for all
+`k ≤ M`; so the even powers of `z` up to `2M` can be treated as multiples of a real number. And,
+for `0 < M ≤ N`, the set `shortArc N M` has at most `4N/M` elements. For the second statement
+apply Parseval's identity to the indicator function of an interval of `M` points: for `p` in the
+arc its Fourier coefficient is at least `M/2` in modulus.
+
+## Main definitions
+
+* `LGT.Winding.shortArc`: the set of momenta near zero.
+
+## Main results
+
+* `LGT.Winding.arg_short_power`: arguments of powers.
+* `LGT.Winding.card_shortArc`: the number of elements.
 -/
 
 open Finset AddChar
@@ -24,7 +40,8 @@ namespace LGT.Winding
 
 variable {N M k : ℕ} [NeZero N] {z : ℂ}
 
-/-- For small momenta one can count the first M even powers on the line. -/
+/-- If `|z| = 1`, `2 M |z - 1| < 1` and `k ≤ M`, the principal argument of `z^{2k}` is `2k arg z`.
+-/
 theorem arg_short_power (hz : ‖z‖ = 1) (h : 2 * (M : ℝ) * ‖z - 1‖ < 1) (hk : k ≤ M) :
     (z ^ (2 * k)).arg = k • (2 * z.arg) := by
   have he : Complex.exp (z.arg * Complex.I) = z := by
@@ -57,7 +74,7 @@ theorem arg_short_power (hz : ‖z‖ = 1) (h : 2 * (M : ℝ) * ‖z - 1‖ < 1)
     ring
   exact ⟨(abs_lt.mp h₄).1, by linarith only [(abs_lt.mp h₄).2]⟩
 
-/-- The characters in the arc used in the preceding lemma. -/
+/-- The set of the `p ∈ ℤ/N` with `2 M |exp (2πi p / N) - 1| < 1`. -/
 def shortArc (N M : ℕ) [NeZero N] : Finset (ZMod N) :=
   univ.filter fun p ↦ 2 * (M : ℝ) * ‖ZMod.stdAddChar p - 1‖ < 1
 
@@ -88,7 +105,7 @@ private theorem short_packet {p : ZMod N} (hp : p ∈ shortArc N M) :
   change _ ≤ ‖S‖
   linarith
 
-/-- Parseval for an interval bounds the number of short characters. -/
+/-- For `0 < M ≤ N`, the set `shortArc N M` has at most `4N/M` elements. -/
 theorem card_shortArc (hm : 0 < M) (hN : M ≤ N) :
     (#(shortArc N M) : ℝ) * M ≤ 4 * N := by
   let S := (range M).image (fun j : ℕ ↦ (j : ZMod N))

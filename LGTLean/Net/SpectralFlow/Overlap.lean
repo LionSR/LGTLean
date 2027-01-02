@@ -6,12 +6,22 @@ Authors: LGTLean contributors
 import LGTLean.Net.SpectralFlow.Correctability
 
 /-!
-# Small overlap from a family of symmetries
+# Overlap of a vector with a subspace invariant under unitaries
 
-If a subspace is invariant under a finite family of unitaries, the squared overlap with
-it is at most its dimension times the maximum average absolute Gram entry of the orbit.
-The unitaries need not form a group. This form of Bessel's inequality lets one amplify
-an uncertainty bound on many parallel strips without diagonalizing the symmetry algebra.
+Let `W` be a subspace of `ℂⁿ` and let `U i`, for `i` in a finite nonempty type `ι`, be unitaries
+with `U i W ⊆ W`. They need not form a group. Let `x ∈ ℂⁿ` be a vector such that every absolute row
+sum of the Gram matrix of the vectors `U i x` satisfies `∑ j, |⟨U i x, U j x⟩| ≤ |ι| r`. Then
+
+    |⟨x, y⟩| ^ 2 ≤ dim W · r    for every unit vector `y ∈ W`.
+
+The proof averages `|⟨x, y⟩| ^ 2 = |⟨U i x, U i y⟩| ^ 2` over `i`, expands `U i y` in an orthonormal
+basis of `W` and applies the following form of Bessel's inequality: if the vectors `v i` satisfy
+`∑ j, |⟨v i, v j⟩| ≤ R` for all `i`, then `∑ i, |⟨v i, y⟩| ^ 2 ≤ R` for every unit vector `y`.
+
+## Main results
+
+* `ManyBody.SpectralFlow.sum_norm_inner_sq_le_of_row`: the inequality of Bessel type.
+* `ManyBody.SpectralFlow.overlap_le_of_gram`: the bound on the overlap.
 -/
 
 open Finset Matrix
@@ -51,7 +61,8 @@ private theorem norm_sum_smul_sq_le {v : ι → E} {R : ℝ}
   rw [norm_inner_symm (v j)]
   nlinarith [mul_nonneg (sq_nonneg (‖c i‖ - ‖c j‖)) (norm_nonneg ⟪v i, v j⟫_ℂ)]
 
-/-- Bessel's inequality with an absolute row-sum bound on the Gram matrix. -/
+/-- **Bessel's inequality with a Gram matrix of bounded row sums.** If `∑ j, |⟨v i, v j⟩| ≤ R` for
+every `i` in a finite nonempty type, then `∑ i, |⟨v i, y⟩| ^ 2 ≤ R` for every unit vector `y`. -/
 theorem sum_norm_inner_sq_le_of_row [Nonempty ι] {v : ι → E} {R : ℝ}
     (h : ∀ i, ∑ j, ‖⟪v i, v j⟫_ℂ‖ ≤ R) {y : E} (hy : ‖y‖ = 1) :
     ∑ i, ‖⟪v i, y⟫_ℂ‖ ^ 2 ≤ R := by
@@ -75,8 +86,9 @@ theorem sum_norm_inner_sq_le_of_row [Nonempty ι] {v : ι → E} {R : ℝ}
 variable {n : Type*} [Fintype n] [DecidableEq n]
   {W : Submodule ℂ (EuclideanSpace ℂ n)} {x y : EuclideanSpace ℂ n}
 
-/-- **Orbit bound.** Every member of the family carries the target subspace into itself.
-The test vector need not be normalized. -/
+/-- **Overlap with an invariant subspace.** Let the unitaries `U i` map the subspace `W` into
+itself, and let `∑ j, |⟨U i x, U j x⟩| ≤ |ι| r` for every `i`. Then `|⟨x, y⟩| ^ 2 ≤ dim W · r` for
+every unit vector `y ∈ W`. The vector `x` need not be normalized. -/
 theorem overlap_le_of_gram [Nonempty ι] {U : ι → Matrix n n ℂ} {r : ℝ}
     (hu : ∀ i, U i ∈ unitary (Matrix n n ℂ))
     (hw : ∀ i, W ≤ W.comap (toEuclideanLin (U i)))

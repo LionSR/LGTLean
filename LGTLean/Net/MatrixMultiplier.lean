@@ -8,10 +8,29 @@ import Mathlib.MeasureTheory.Function.AEEqOfIntegral
 import Mathlib.MeasureTheory.Function.L2Space
 
 /-!
-# Localizing estimates on a matrix multiplier
+# Operators that act as multiplication by a matrix-valued function
 
-Test against vectors supported in an arbitrary measurable set. This transfers symmetry
-and norm bounds to almost every fiber without assuming a pointwise bound in advance.
+Let `U : H → L²(T, μ; ℂ^Q)` be a unitary map, for a finite measure `μ` and a finite set `Q`. A map
+`A : H → H` is represented by the matrix-valued function `M` if `(U (A w))(t) = M(t) (U w)(t)` for
+almost every `t`, for every `w` (`ManyBody.IsMatrixMultiplier U A M`). No measurability or
+boundedness of `M` is assumed. Properties of `A` then hold for almost all matrices `M(t)`:
+
+* if `A` and `B` are adjoint, `B` is represented by the adjoint matrices, and `M(t)` is Hermitian
+  almost everywhere if `A` is symmetric;
+* if `A` is surjective, `M(t)` is invertible almost everywhere;
+* if `‖A x‖ ≤ δ ‖x‖` for all `x`, with `δ ≥ 0`, then `‖M(t)‖ ≤ δ` almost everywhere.
+
+The proofs test the assumption on vectors whose image under `U` is supported in an arbitrary
+measurable set, which turns an inequality of integrals into one that holds almost everywhere.
+
+## Main definitions
+
+* `ManyBody.IsMatrixMultiplier`: the representation of `A` by `M`.
+
+## Main results
+
+* `ManyBody.IsMatrixMultiplier.dual`, `unique`, `hermitian`, `isUnit_det`, `opNorm_le`, in the
+  namespace `ManyBody.IsMatrixMultiplier`.
 -/
 
 open Filter Matrix MeasureTheory TopologicalSpace
@@ -25,7 +44,8 @@ variable {H T : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
   [MeasurableSpace T] {μ : Measure T} [IsFiniteMeasure μ]
   {Q : Type*} [Fintype Q] [DecidableEq Q]
 
-/-- The action of an operator in a unitary matrix representation. -/
+/-- In the unitary representation `U` of `H` on `L²(μ; ℂ^Q)`, the map `A` is the multiplication by
+the matrices `M t`: for every `w`, `(U (A w)) t = M t (U w) t` for almost every `t`. -/
 def IsMatrixMultiplier (U : H ≃ₗᵢ[ℂ] Lp (EuclideanSpace ℂ Q) 2 μ) (A : H → H)
     (M : T → Matrix Q Q ℂ) : Prop :=
   ∀ w, ∀ᵐ t ∂μ, WithLp.ofLp (U (A w) t) = M t *ᵥ WithLp.ofLp (U w t)
@@ -68,7 +88,8 @@ private theorem inner_eq {B : H → H} (hsym : ∀ x y, ⟪A x, y⟫_ℂ = ⟪x,
     by_cases ht' : t ∈ s <;> simp [ht, ht']
 
 omit [DecidableEq Q] in
-/-- Adjoint operators act by adjoint matrices. -/
+/-- If `⟪A x, y⟫ = ⟪x, B y⟫` for all `x` and `y` and `A` is the multiplication by `M t`, then `B` is
+the multiplication by the adjoint matrices `(M t)ᴴ`. -/
 theorem dual {B : H → H} (hadj : ∀ x y, ⟪A x, y⟫_ℂ = ⟪x, B y⟫_ℂ) :
     IsMatrixMultiplier U B (fun t ↦ (M t)ᴴ) := by
   classical
@@ -88,7 +109,7 @@ theorem dual {B : H → H} (hadj : ∀ x y, ⟪A x, y⟫_ℂ = ⟪x, B y⟫_ℂ)
   exact hi.symm
 
 omit [DecidableEq Q] in
-/-- Uniqueness of the matrix, up to a null set. -/
+/-- The matrices `M t` are determined by `A` up to a null set of `t`. -/
 theorem unique {N : T → Matrix Q Q ℂ} (hN : IsMatrixMultiplier U A N) : M =ᵐ[μ] N := by
   classical
   suffices he : ∀ᵐ t ∂μ, ∀ j, (M t).col j = (N t).col j from
@@ -103,11 +124,11 @@ theorem unique {N : T → Matrix Q Q ℂ} (hN : IsMatrixMultiplier U A N) : M =�
   exact ha.symm.trans hn
 
 omit [DecidableEq Q] in
-/-- A globally symmetric operator has a Hermitian matrix at almost every point. -/
+/-- If `⟪A x, y⟫ = ⟪x, A y⟫` for all `x` and `y`, then `M t` is Hermitian for almost every `t`. -/
 theorem hermitian (hsym : ∀ x y, ⟪A x, y⟫_ℂ = ⟪x, A y⟫_ℂ) :
     ∀ᵐ t ∂μ, (M t).IsHermitian := (h.dual hsym).unique h
 
-/-- Surjectivity on the Hilbert space gives an invertible matrix almost everywhere. -/
+/-- If `A` is surjective, then `M t` is invertible for almost every `t`. -/
 theorem isUnit_det (hA : Function.Surjective A) : ∀ᵐ t ∂μ, IsUnit (M t).det := by
   have he (j : Q) : ∃ x, ∀ᵐ t ∂μ, M t *ᵥ (U x t).ofLp = Pi.single j 1 := by
     let e := EuclideanSpace.single j (1 : ℂ)
@@ -152,7 +173,8 @@ private theorem norm_le {δ : ℝ} (hδ : 0 ≤ δ) (hA : ∀ x, ‖A x‖ ≤ �
     U.norm_map, ← mul_pow]
   exact pow_le_pow_left₀ (norm_nonneg _) (hA y) 2
 
-/-- The uniform norm bound holds simultaneously for all vectors at almost every point. -/
+/-- If `‖A x‖ ≤ δ ‖x‖` for all `x`, with `δ ≥ 0`, then the operator norm of `M t` on the Euclidean
+space is at most `δ` for almost every `t`. -/
 theorem opNorm_le {δ : ℝ} (hδ : 0 ≤ δ) (hA : ∀ x, ‖A x‖ ≤ δ * ‖x‖) :
     ∀ᵐ t ∂μ, ‖toEuclideanCLM (n := Q) (𝕜 := ℂ) (M t)‖ ≤ δ := by
   let d := denseSeq (EuclideanSpace ℂ Q)

@@ -7,10 +7,25 @@ import LGTLean.Net.HoppingBlocks
 import Mathlib.Basic.Complex.BigOperators
 
 /-!
-# The independent middle sector
+# The hopping Lie algebra at half filling
 
-Representatives at half filling carry either two real skew matrices, or one traceless skew-Hermitian
-matrix. This file gives the coordinate tests, their inverses, and the number of representatives.
+The setting is that of `LGTLean/Net/HoppingBlocks.lean`: a connected bipartite graph `G` on a finite
+set `V` with a vertex with three neighbours, and the real Lie algebra `ManyBody.Hopping.algebra G`
+on the functions of the subsets of `V`. Its elements are the matrices `assemble t f X Y` with two
+real blocks `X` and `Y`, indexed by one set of every pair `{S, Sᶜ}`. This file describes the blocks
+`P` and `Q` of `X` and `Y` on the sets with `|V| / 2` elements (`ManyBody.Hopping.Middle t`); all
+other entries of `Y` vanish. Let `φ(V) = ±1` be the parity of the number of sites `x` with
+`f x = true`. The conditions are `Pᵀ = -P`, `Qᵀ = -φ(V) Q` and `tr Q = 0`
+(`ManyBody.Hopping.Shape`), and they are independent of the blocks with fewer particles.
+
+* If `φ(V) = 1`, then `P + Q` and `P - Q` are two arbitrary real skew matrices.
+* If `φ(V) = -1`, then `P + i Q` is an arbitrary skew-Hermitian matrix with trace zero.
+
+## Main results
+
+* `ManyBody.Hopping.card_middle`: for `|V| = 2 k` the blocks have the size `(2 k choose k) / 2`.
+* `ManyBody.Hopping.middle_iff_shape`: the conditions for a block at half filling.
+* `ManyBody.Hopping.middle_split`, `ManyBody.Hopping.middle_complex`: the two cases.
 -/
 
 attribute [local instance 100] LieRing.ofAssociativeRing
@@ -25,9 +40,10 @@ variable {V : Type*} [Fintype V] [DecidableEq V]
 
 variable (t : V)
 
-/-- Representatives at half filling. Empty for odd orders. -/
+/-- The chosen sets with as many elements as their complements. There are none if `|V|` is odd. -/
 abbrev Middle := {S : Rep t // S.val.card = S.valᶜ.card}
 
+/-- There are no sets with `|V| / 2` elements if `|V|` is odd. -/
 theorem middle_empty (hn : Odd (Fintype.card V)) : IsEmpty (Middle t) := by
   constructor
   intro S
@@ -35,6 +51,7 @@ theorem middle_empty (hn : Odd (Fintype.card V)) : IsEmpty (Middle t) := by
   rw [← S.property] at h
   exact Nat.not_even_iff_odd.mpr hn ⟨_, h.symm⟩
 
+/-- For `|V| = 2 k`, half of the sets with `k` elements are chosen. -/
 theorem card_middle {k : ℕ} (hn : Fintype.card V = k + k) :
     2 * Fintype.card (Middle t) = (Fintype.card V).choose k := by
   rw [← card_sector, Fintype.card_subtype, Fintype.card_subtype]
@@ -48,11 +65,12 @@ theorem card_middle {k : ℕ} (hn : Fintype.card V = k + k) :
 
 variable {t} {X Y : Matrix (Rep t) (Rep t) ℝ}
 
-/-- The middle submatrix. -/
+/-- The block of a matrix on the sets with `|V| / 2` elements. -/
 def mid (X : Matrix (Rep t) (Rep t) ℝ) : Matrix (Middle t) (Middle t) ℝ :=
   X.submatrix Subtype.val Subtype.val
 
-/-- Zero extension from the middle weight. -/
+/-- The matrix on all chosen sets that has the block `P` on the sets with `|V| / 2` elements and is
+zero elsewhere. -/
 def extendMid (P : Matrix (Middle t) (Middle t) ℝ) : Matrix (Rep t) (Rep t) ℝ :=
   fun S T ↦ if h : S.val.card = S.valᶜ.card ∧ T.val.card = T.valᶜ.card
     then P ⟨S, h.1⟩ ⟨T, h.2⟩ else 0
@@ -82,12 +100,14 @@ private theorem extend_symm {P : Matrix (Middle t) (Middle t) ℝ} {a : ℝ}
     exact congrFun (congrFun h ⟨S, e.1⟩) ⟨T, e.2⟩
   rw [dite_eq_right (mt And.symm e), dite_eq_right e, smul_zero, neg_zero]
 
-/-- Matrix shape in signed complement coordinates. -/
+/-- `Pᵀ = -P`, `Qᵀ = -d Q` and `tr Q = 0`. -/
 def Shape {I : Type*} [Fintype I] (d : ℝ) (P Q : Matrix I I ℝ) : Prop :=
   Pᵀ = -P ∧ Qᵀ = -(d • Q) ∧ Q.trace = 0
 
 variable {f : V → Bool}
 
+/-- If `X` and `Y` are the blocks of an element of the Lie algebra, their restrictions to the sets
+with `|V| / 2` elements satisfy `Shape` with `d = φ(V)`. -/
 theorem Blocks.shape (b : Blocks t f X Y) : Shape (phase f Finset.univ) (mid X) (mid Y) := by
   have e : extendMid (mid Y) = Y := by
     ext S T
@@ -103,7 +123,8 @@ theorem Blocks.shape (b : Blocks t f X Y) : Shape (phase f Finset.univ) (mid X) 
     rfl
   rw [← trace_extend, e, b.traceless]
 
-/-- Every admissible middle block is supported independently of the other weights. -/
+/-- If `P` and `Q` satisfy `Shape` with `d = φ(V)`, then their extensions by zero are the blocks of
+an element of the Lie algebra. -/
 theorem Shape.blocks {P Q : Matrix (Middle t) (Middle t) ℝ}
     (h : Shape (phase f Finset.univ) P Q) : Blocks t f (extendMid P) (extendMid Q) := by
   refine ⟨?_, extend_symm h.2.1, by rw [trace_extend, h.2.2], ?_, ?_⟩
@@ -123,7 +144,7 @@ private theorem skew_trace (h : Pᵀ = -P) : P.trace = 0 := by
   rw [Matrix.trace_transpose, Matrix.trace_neg] at this
   linarith
 
-/-- In the two eigenspaces of signed complement the actions are P+Q and P-Q. -/
+/-- For `d = 1`, `Shape 1 P Q` holds if and only if `P + Q` and `P - Q` are skew. -/
 theorem shape_split : Shape 1 P Q ↔ (P + Q)ᵀ = -(P + Q) ∧ (P - Q)ᵀ = -(P - Q) := by
   simp only [Shape, one_smul, Matrix.transpose_add, Matrix.transpose_sub]
   constructor
@@ -140,20 +161,22 @@ theorem shape_split : Shape 1 P Q ↔ (P + Q)ᵀ = -(P + Q) ∧ (P - Q)ᵀ = -(P
   exact ⟨by ext i j; exact (hs i j).1, hq, skew_trace hq⟩
 
 omit [Fintype I] in
+/-- Every pair of real matrices is of the form `(P + Q, P - Q)`. -/
 theorem split_surjective (U W : Matrix I I ℝ) : ∃ P Q, P + Q = U ∧ P - Q = W := by
   refine ⟨(2⁻¹ : ℝ) • (U + W), (2⁻¹ : ℝ) • (U - W), ?_, ?_⟩ <;>
     ext i j <;> simp only [Matrix.add_apply, Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul] <;>
       ring
 
-/-- The complex matrix whose realification is the pair of blocks. -/
+/-- The complex matrix `P + i Q`. -/
 def complexBlock (P Q : Matrix I I ℝ) : Matrix I I ℂ := fun i j ↦ ⟨P i j, Q i j⟩
 
 omit [Fintype I] in
+/-- Every complex matrix is of the form `P + i Q` with real `P` and `Q`. -/
 theorem complex_surjective (C : Matrix I I ℂ) : ∃ P Q, complexBlock P Q = C :=
   ⟨fun i j ↦ (C i j).re, fun i j ↦ (C i j).im, rfl⟩
 
-/-- The negative-square case is exactly the special unitary Lie algebra:
-the imaginary symmetric part must be traceless. -/
+/-- For `d = -1`, `Shape (-1) P Q` holds if and only if `P + i Q` is skew-Hermitian with trace
+zero. -/
 theorem shape_complex :
     Shape (-1) P Q ↔ (complexBlock P Q)ᴴ = -complexBlock P Q ∧
       (complexBlock P Q).trace = 0 := by
@@ -181,14 +204,17 @@ end Matrices
 
 variable {G : SimpleGraph V} {P Q : Matrix (Middle t) (Middle t) ℝ}
 
-/-- The exact test for an independently supported middle block. -/
+/-- The matrix with the blocks `P` and `Q` on the sets with `|V| / 2` elements and zero elsewhere
+belongs to the Lie algebra if and only if `Shape` holds with `d = φ(V)`. -/
 theorem middle_iff_shape (hG : G.Connected) (hB : Branching G)
     (hn : 3 ≤ Fintype.card V) (hf : ∀ ⦃i j⦄, G.Adj i j → f i ≠ f j) :
     assemble t f (extendMid P) (extendMid Q) ∈ algebra G ↔ Shape (phase f Finset.univ) P Q := by
   rw [assemble_mem_iff hG hB hn hf]
   exact ⟨fun b ↦ by simpa using b.shape, Shape.blocks⟩
 
-/-- Even colour class. Independent real skew matrices on the two eigenspaces. -/
+/-- If the number of sites `x` with `f x = true` is even, the matrix with the blocks `P` and `Q`
+at half filling belongs to the Lie algebra if and only if `P + Q` and `P - Q` are real skew
+matrices. -/
 theorem middle_split (hG : G.Connected) (hB : Branching G)
     (hn : 3 ≤ Fintype.card V) (hf : ∀ ⦃i j⦄, G.Adj i j → f i ≠ f j)
     (he : Even (Finset.univ.filter fun i ↦ f i).card) :
@@ -198,7 +224,9 @@ theorem middle_split (hG : G.Connected) (hB : Branching G)
   rw [middle_iff_shape hG hB hn hf, phase_univ, he.neg_one_pow, shape_split,
     LieAlgebra.Orthogonal.mem_so, LieAlgebra.Orthogonal.mem_so]
 
-/-- Odd colour class. Realification of exactly the traceless skew-Hermitian matrices. -/
+/-- If the number of sites `x` with `f x = true` is odd, the matrix with the blocks `P` and `Q` at
+half filling belongs to the Lie algebra if and only if `P + i Q` is skew-Hermitian with trace
+zero. -/
 theorem middle_complex (hG : G.Connected) (hB : Branching G)
     (hn : 3 ≤ Fintype.card V) (hf : ∀ ⦃i j⦄, G.Adj i j → f i ≠ f j)
     (ho : Odd (Finset.univ.filter fun i ↦ f i).card) :

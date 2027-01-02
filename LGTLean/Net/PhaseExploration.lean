@@ -7,12 +7,28 @@ import LGTLean.Net.PhaseResampling
 import LGTLean.Net.WiredExploration
 
 /-!
-# Local increasing observables under a decreasing phase restriction
+# Increasing local functions of clusters on a decreasing event
 
-Reveal the cluster of the exterior and every bond touching it. The unrevealed
-bonds have a free boundary. An additional decreasing event can only reduce an
-increasing observable there. This is the outer-box counterpart of the lower
-bound from resampling in the inner box.
+Consider random clusters with a finite set of bonds: a set `O` of open bonds has the weight of the
+cluster representation with spins in a finite commutative group and positive odds
+(`LGT.HomogeneousClusters.clusterWeight`). Let `J` be a set of bonds such that every bond outside of
+`J` has an end in the set `B` of vertices, let `f ≥ 0` be an increasing function of `O` that only
+depends on the bonds in `I ⊆ J`, and let `P` be a decreasing event. Then the mean of `f`, restricted
+to `P` and to the event that no bond of `I` has an end that is connected to `B`, is at most the mean
+of `f` in `J` with a free boundary times the probability of `P`.
+
+To see this, reveal the clusters of `B` and all bonds that touch them. The other bonds have a free
+boundary condition, and there a decreasing event can only lower the mean of an increasing function.
+
+In the second part this is applied to the torus `(ℤ/M)² × ℤ/(M r)` of
+`LGTLean/Net/SpaceTimeTorus.lean`, where `P` is the event that the open bonds admit a twist
+`(γ, k) ≠ 1` of the boundary conditions (`LGT.SpaceTime.slitSpins`). The exceptional event is that
+both a long connection by open bonds and a long chain of bad cells exist.
+
+## Main results
+
+* `LGT.HomogeneousClusters.restrictedMean_free_le`: the general bound.
+* `LGT.SpaceTime.restrictedMean_twist_le_free`: the bound for the event that a twist is admitted.
 -/
 
 open Filter Finset LGT.Clusters LGT.BadChains LGT.DecisionTree LGT.RandomCluster
@@ -114,9 +130,10 @@ private theorem sum_le_of_touching (ha : ∀ e, 0 < a e) (O : Finset E)
   exact mul_le_mul_of_nonneg_left key (prod_pos (s := O ∩ W) (fun i _ ↦ ha i)).le
 
 
-/-- If the exterior cluster misses the support of an increasing observable, the
-joint mean in a decreasing event costs at most its free-box mean times the mass
-of that event. -/
+/-- Let every bond outside of `J` have an end in `B`, let `P` be a decreasing event and `f ≥ 0` an
+increasing function that only depends on the bonds in `I ⊆ J`. The mean of `f`, restricted to `P`
+and to the event that no end of a bond of `I` is connected to `B`, is at most the mean of `f` in `J`
+with a free boundary times the probability of `P`. -/
 theorem restrictedMean_free_le (ha : ∀ e, 0 < a e) {P : Finset E → Prop} (hp : Antitone P)
     {f : Finset E → ℝ} (hf : Monotone f) (hf0 : ∀ O, 0 ≤ f O)
     {I J : Finset E} (hloc : ∀ O, f O = f (O ∩ I)) (hIJ : I ⊆ J)
@@ -184,6 +201,8 @@ end LGT.HomogeneousClusters
 
 namespace LGT.RandomCluster
 
+/-- Let `0 ≤ f ≤ 1`. If `P` implies `Q` outside of the event `B`, then the mean of `f` restricted to
+`P` is at most that restricted to `Q` plus the probability of `B`. -/
 theorem restrictedMean_le_of_exception {E : Type*} [Fintype E] {μ : Finset E → ℝ}
     (hμ : ∀ O, 0 < μ O) {f : Finset E → ℝ} (hf0 : ∀ O, 0 ≤ f O) (hf1 : ∀ O, f O ≤ 1)
     {P Q B : Finset E → Prop} (hp : ∀ O, P O → ¬ B O → Q O) :
@@ -208,6 +227,7 @@ variable {M r : ℕ} [NeZero M] [NeZero r] {K : Type*} [CommGroup K] [Fintype K]
 
 local notation "E" => Bond 2 M (M * r)
 
+/-- The event that the open bonds admit the twist `(γ, k)` is decreasing. -/
 theorem slitSpins_antitone (γ : Fin 2 → K) (k : K) :
     Antitone (fun O : Finset E ↦ (slitSpins γ (fun _ ↦ k) O).Nonempty) := by
   classical
@@ -215,8 +235,12 @@ theorem slitSpins_antitone (γ : Fin 2 → K) (k : K) :
   rw [slitSpins, mem_filter] at hg
   exact ⟨g, mem_filter.mpr ⟨hg.1, fun e he ↦ hg.2 e (h he)⟩⟩
 
-/-- Upper bound on the twist-restricted local mean by the free mean in a larger
-box, with the mixed-event error before division by the mass of the twist. -/
+/-- Let `(γ, k) ≠ 1`, and let `0 ≤ f ≤ 1` be an increasing function that only depends on the bonds
+in `I ⊆ J`, where the ends of the bonds of `I` have a distance of at least `n` from all vertices
+that belong to a bond outside of `J`. The mean of `f` restricted to the event `P` that the twist is
+admitted is at most the mean of `f` in `J` with a free boundary times the probability of `P`, plus
+the probability that there are both a connection by open bonds to the distance `n` and a chain of
+bad cells to the distance `m`. Here `2 n < M` and `m ≤ M / 2`. -/
 theorem restrictedMean_twist_le_free {γ : Fin 2 → K} {k : K} (h : γ ≠ 1 ∨ k ≠ 1)
     {n m : ℕ} (hn : 2 * n < M) (hm : m ≤ M / 2)
     {I J : Finset E} (hIJ : I ⊆ J)

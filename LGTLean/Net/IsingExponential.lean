@@ -8,12 +8,21 @@ import Mathlib.Analysis.Complex.Trigonometric
 import Mathlib.Topology.Algebra.InfiniteSum.Real
 
 /-!
-# Averaging over changes of sign
+# Exponentials of positive combinations of spin products
 
-An exponential with nonnegative coefficients in the spin products
-again has nonnegative coefficients. For a countable sum it thus
-suffices to check positivity on each finite family obtained by
-changing signs, with the choice of origin allowed to vary.
+For `σ : V → {1, -1}` on a finite set `V` and `A ⊆ V` put `σ_A = ∏_{v ∈ A} σ_v`. A function of `σ`
+is called positive here if it is a combination `∑_A c_A σ_A` with coefficients `c_A ≥ 0`
+(`LGT.Ising.IsPositive`). The exponential of such a function is again positive, because
+`e^{c σ_A} = cosh c + σ_A sinh c` and products of positive functions are positive.
+
+The file also contains a criterion for a sum over an infinite set `X`: if `f` is summable and
+finitely many permutations `e_v` of `X`, at least one, satisfy `∑_v f(e_v x) ≥ 0` for every `x`,
+then `∑_x f x ≥ 0`.
+
+## Main results
+
+* `LGT.Ising.IsPositive.exp`: the exponential of a positive combination.
+* `LGT.Ising.tsum_nonneg_of_sum_perm`: the criterion for infinite sums.
 -/
 
 open Finset
@@ -24,6 +33,8 @@ namespace LGT.Ising
 
 variable {V : Type*} [Fintype V]
 
+/-- For `c ≥ 0`, the function `σ ↦ e^{c σ_S}` is a combination of spin products with nonnegative
+coefficients. -/
 theorem IsPositive.exp_spin (S : Finset V) {c : ℝ} (hc : 0 ≤ c) :
     IsPositive fun σ ↦ Real.exp (c * spin S σ) := by
   classical
@@ -39,6 +50,7 @@ theorem IsPositive.exp_spin (S : Finset V) {c : ℝ} (hc : 0 ≤ c) :
   rw [he]
   exact (IsPositive.const (Real.cosh_pos c).le).add ((isPositive_spin S).smul hs)
 
+/-- If `f` is a combination of spin products with nonnegative coefficients, then so is `e^f`. -/
 theorem IsPositive.exp {f : (V → ℤˣ) → ℝ} (hf : IsPositive f) :
     IsPositive fun σ ↦ Real.exp (f σ) := by
   classical
@@ -46,8 +58,8 @@ theorem IsPositive.exp {f : (V → ℤˣ) → ℝ} (hf : IsPositive f) :
   simp only [he, Real.exp_sum]
   exact IsPositive.prod _ fun S _ ↦ IsPositive.exp_spin S (hc S)
 
-/-- Each permutation in the finite family preserves the total sum.
-It suffices that the sum over the parameter is nonnegative pointwise. -/
+/-- Let `f` be summable on `X` and let `e v`, for `v` in a finite nonempty set, be permutations of
+`X` with `∑ v, f (e v x) ≥ 0` for every `x`. Then `∑ x, f x ≥ 0`. -/
 theorem tsum_nonneg_of_sum_perm {X : Type*} {f : X → ℝ} (hf : Summable f)
     (e : V → Equiv.Perm X) [Nonempty V] (he : ∀ x, 0 ≤ ∑ v, f (e v x)) :
     0 ≤ ∑' x, f x := by

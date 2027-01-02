@@ -6,12 +6,32 @@ Authors: LGTLean contributors
 import LGTLean.Net.IntegerGaussian.SignChanges
 
 /-!
-# Comparing a field with a pinned copy
+# Positivity of the weight of a field and a pinned copy of it
 
-With nonpositive off-diagonal entries in the precision matrix the
-weight of two independent copies is a ferromagnetic Ising weight in
-the signs of their sums and differences. The same holds for the
-difference between the two pair observables, even at a pinned site.
+Let `A` be a real matrix on a finite set `ι` with `A i j ≤ 0` for `i ≠ j`, and let
+`wt A x = exp (-π x·Ax)` for an integer field `x`. Consider two independent fields `x, y` with
+this weight, the second one restricted to vanish on a set `D` of sites. We prove that for all
+sites `i, j`, and after summation over the sign changes `σ` of the sums `x + y` and differences
+`x - y` (`ManyBody.IntegerGaussian.signPerm`),
+
+`∑_σ (x_i x_j - y_i y_j) wt A x · wt A y · 1[y = 0 on D] ≥ 0`.
+
+Indeed `x_i x_j + y_i y_j` and `x_i x_j - y_i y_j` are polynomials with nonnegative coefficients
+in the sums and differences. As functions of the signs they are therefore combinations of products
+of Ising spins with nonnegative coefficients (`LGT.Ising.IsPositive`), and so is the product of
+the two weights, which is the exponential of such a combination, apart from a diagonal factor that
+does not depend on the signs. The sum over all signs of such a function is nonnegative. Summing
+over all pairs of fields, one obtains that pinning decreases correlations
+(`ManyBody.IntegerGaussian.pinned_covariance_le`).
+
+## Main definitions
+
+* `ManyBody.IntegerGaussian.pinnedWeight`: the weight restricted to fields that vanish on `D`.
+* `ManyBody.IntegerGaussian.pinTest`: the summand in the inequality above.
+
+## Main results
+
+* `ManyBody.IntegerGaussian.sum_pinTest_nonneg`: the inequality.
 -/
 
 open scoped Real
@@ -23,15 +43,17 @@ namespace ManyBody.IntegerGaussian
 
 variable {ι : Type*}
 
-/-- Product of two heights, possibly at the same site. -/
+/-- The product `x_i x_j` of two heights; `i = j` is allowed. -/
 def heightPair (i j : ι) (x : ι → ℤ) := embed x i * embed x j
 
+/-- `x_i x_j + y_i y_j` is half of the sum of `(x+y)_i (x+y)_j` and `(x-y)_i (x-y)_j`. -/
 theorem heightPair_add (i j : ι) (p : Copies ι) :
     heightPair i j p.1 + heightPair i j p.2 =
       1 / 2 * (sumDiff p i false * sumDiff p j false + sumDiff p i true * sumDiff p j true) := by
   simp only [heightPair, sumDiff, Bool.false_eq_true, ite_false, ite_true]
   ring
 
+/-- `x_i x_j - y_i y_j` is half of the sum of `(x+y)_i (x-y)_j` and `(x-y)_i (x+y)_j`. -/
 theorem heightPair_sub (i j : ι) (p : Copies ι) :
     heightPair i j p.1 - heightPair i j p.2 =
       1 / 2 * (sumDiff p i false * sumDiff p j true + sumDiff p i true * sumDiff p j false) := by
@@ -62,6 +84,8 @@ theorem isPositive_heightPair_sub (hp : Pinned D p.2) (i j : ι) :
   exact (((isPositive_sumDiff D hp i false).mul (isPositive_sumDiff D hp j true)).add
     ((isPositive_sumDiff D hp i true).mul (isPositive_sumDiff D hp j false))).smul (by norm_num)
 
+/-- The product of the weights of two fields is the product over `i, j` of
+`exp (-π A_{ij} (x_i x_j + y_i y_j))`. -/
 omit [DecidableEq ι] in
 theorem wt_mul_wt (A : Matrix ι ι ℝ) (p : Copies ι) :
     wt A p.1 * wt A p.2 =
@@ -72,6 +96,9 @@ theorem wt_mul_wt (A : Matrix ι ι ℝ) (p : Copies ι) :
   refine sum_congr rfl fun i _ ↦ sum_congr rfl fun j _ ↦ ?_
   ring
 
+/-- If the off-diagonal entries of `A` are nonpositive and the second field vanishes on `D`, the
+product of the weights of the two fields is, as a function of the signs, a combination of products
+of spins with nonnegative coefficients. -/
 theorem isPositive_copies (hA : ∀ i j, i ≠ j → A i j ≤ 0) (hp : Pinned D p.2) :
     IsPositive fun σ ↦ wt A ((X) σ).1 * wt A ((X) σ).2 := by
   simp only [wt_mul_wt]
@@ -83,14 +110,17 @@ theorem isPositive_copies (hA : ∀ i j, i ≠ j → A i j ≤ 0) (hp : Pinned D
   exact ((isPositive_heightPair_add D hp i j).smul (mul_nonneg_of_nonpos_of_nonpos
     (neg_nonpos.mpr Real.pi_pos.le) (hA i j h))).exp
 
-/-- Weight with the sites in `D` pinned to zero. -/
+/-- The weight `wt A x` if the field `x` vanishes on `D`, and zero otherwise. -/
 def pinnedWeight (D : Finset ι) (A : Matrix ι ι ℝ) (x : ι → ℤ) :=
   if ∀ i ∈ D, x i = 0 then wt A x else 0
 
-/-- Unnormalized difference of the two correlations on a pair of configurations. -/
+/-- The function `(x_i x_j - y_i y_j) · wt A x · pinnedWeight D A y` of a pair `p = (x, y)` of
+fields. -/
 def pinTest (D : Finset ι) (A : Matrix ι ι ℝ) (i j : ι) (p : Copies ι) :=
   (heightPair i j p.1 - heightPair i j p.2) * (wt A p.1 * pinnedWeight D A p.2)
 
+/-- If the off-diagonal entries of `A` are nonpositive, the sum of `pinTest D A i j` over all sign
+changes of any pair of fields is nonnegative. -/
 theorem sum_pinTest_nonneg (hA : ∀ i j, i ≠ j → A i j ≤ 0)
     (i j : ι) (p : Copies ι) :
     0 ≤ ∑ σ, pinTest D A i j (signPerm D σ p) := by

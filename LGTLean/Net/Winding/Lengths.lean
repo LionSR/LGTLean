@@ -6,12 +6,23 @@ Authors: LGTLean contributors
 import LGTLean.Net.Winding.PlaneMass
 
 /-!
-# Distributing powers among the modes
+# Choosing the numbers of powers of the Fourier modes
 
-For a mode of mass m choose the largest integer k with k² ≤ A m,
-subject to a common cap M. A lower bound on the total mass then gives
-a lower bound on the sum of k². The cardinality term is the cost of
-discarding the fractional parts.
+To every pair of momenta `p ∈ (ℤ/N)²` a mass `m_p ≥ 0` is given, for instance the squared norm of
+a Fourier mode. Let `Q = shortArc N R × shortArc N R` be the set of pairs of small momenta,
+`2R |exp (2πi p_i / N) - 1| < 1`, and suppose that `∑_{p ∈ Q} m_p ≥ d/2`. Given `A ≥ 0`,
+`M ∈ ℕ` and `0 < R ≤ N` with `4 (M² + (4N/R)²) ≤ A d`, we find a subset `I` of `Q` and natural
+numbers `K_p ≤ M` with
+
+`K_p² ≤ A m_p` and `m_p > 0` for `p ∈ I`, `∑_{p ∈ I} K_p² ≥ M²`.
+
+Here `K_p` is the largest integer with `K_p² ≤ A m_p`, cut off at `M`. The term `(4N/R)²` bounds
+the cardinality of `Q` (`LGT.Winding.card_shortArc`) and accounts for the fractional parts. In the
+applications `K_p` is the number of powers of the mode `p` whose energy lies in a given window.
+
+## Main results
+
+* `LGT.Winding.exists_lengths`: the choice of `I` and `K`.
 -/
 
 open Finset
@@ -22,8 +33,10 @@ namespace LGT.Winding
 
 variable {N M R : ℕ} [NeZero N] {d A : ℝ}
 
-/-- The total mass on the two arcs controls the number of powers that
-can be used, even if no single mode carries a fixed fraction. -/
+/-- Let `m_p ≥ 0` have sum at least `d/2` over the pairs `p` of small momenta,
+`p ∈ shortArc N R × shortArc N R`, and let `4 (M² + (4N/R)²) ≤ A d`. There are a finite set `I` of
+such pairs and numbers `K_p ≤ M` with `m_p > 0` and `K_p² ≤ A m_p` for `p ∈ I`, and
+`∑_{p ∈ I} K_p² ≥ M²`. -/
 theorem exists_lengths (m : ZMod N × ZMod N → ℝ)
     (hR : 0 < R) (hN : R ≤ N) (hm : ∀ p, 0 ≤ m p)
     (ha : d / 2 ≤ ∑ p ∈ shortArc N R ×ˢ shortArc N R, m p)

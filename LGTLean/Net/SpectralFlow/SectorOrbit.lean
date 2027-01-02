@@ -7,12 +7,29 @@ import LGTLean.Net.SpectralFlow.Correctability
 import QICLean.ManyBody.Hamiltonian.GaussianFilterLocality
 
 /-!
-# An exactly correctable subspace from sector symmetries
+# Eigenvectors related by shifts of a conserved label
 
-Suppose configurations carry a group-valued label. If the label tests and a full family of
-unitary label shifts commute with the Hamiltonian, every nonempty eigenspace contains an
-orthonormal orbit on which the common commutant has scalar compression. No formula for the
-eigenvectors, spectral gap, or count of all states in the eigenspace is needed.
+Let `n` be a finite set of configurations with a label `q : n → ι` in a group `ι`. Let
+`P_a = labelTest q a` be the diagonal projection onto the configurations with label `a`, and let
+`A i`, `i ∈ ι`, be unitary matrices with `P_{i a} A i = A i P_a`, that is, `A i` shifts the label by
+`i`. No relation between the `A i` is assumed. Let `H` be a matrix that commutes with all `P_a` and
+all `A i`.
+
+If the eigenspace of `H` at the real number `e` (`groundSpace H e`) is not zero, it contains a unit
+vector `y` with a definite label. The vectors `A i y`, `i ∈ ι`, are orthonormal eigenvectors at `e`,
+and every operator `O` commuting with all `P_a` and `A i` acts on their span `W` as a scalar:
+`⟨v, O w⟩ = z ⟨v, w⟩` for `v, w ∈ W`.
+
+The eigenspace may be larger than `W`, and `e` need not be the lowest eigenvalue.
+
+## Main definitions
+
+* `ManyBody.SpectralFlow.labelTest`: the projections `P_a`.
+
+## Main results
+
+* `ManyBody.SpectralFlow.exists_definite_label`: an eigenvector with a definite label.
+* `ManyBody.SpectralFlow.exists_sector_orbit`: the orthonormal family and scalar compression.
 -/
 
 open Matrix LGT
@@ -24,9 +41,10 @@ namespace ManyBody.SpectralFlow
 
 variable {n ι : Type*} [Fintype n] [DecidableEq n] [DecidableEq ι]
 
-/-- The diagonal test of a label in the configuration basis. -/
+/-- The diagonal projection onto the configurations `x` with `q x = a`. -/
 def labelTest (q : n → ι) (a : ι) : Matrix n n ℂ := diagonal fun x ↦ if q x = a then 1 else 0
 
+/-- The label test is an orthogonal projection. -/
 theorem labelTest_projection (q : n → ι) (a : ι) : IsStarProjection (labelTest q a) := by
   constructor
   · rw [IsIdempotentElem, labelTest, diagonal_mul_diagonal]
@@ -38,6 +56,7 @@ theorem labelTest_projection (q : n → ι) (a : ι) : IsStarProjection (labelTe
     funext i
     simp
 
+/-- The projections for two different labels have product zero. -/
 theorem labelTest_mul_eq_zero (q : n → ι) {a b : ι} (hab : a ≠ b) :
     labelTest q a * labelTest q b = 0 := by
   rw [labelTest, labelTest, diagonal_mul_diagonal]
@@ -49,7 +68,8 @@ theorem labelTest_mul_eq_zero (q : n → ι) {a b : ι} (hab : a ≠ b) :
 
 variable {H : Matrix n n ℂ} {e : ℝ} {q : n → ι}
 
-/-- Select a normalized eigenvector of definite label in any nonempty eigenspace. -/
+/-- If `H` commutes with all label projections and the eigenspace at `e` contains `x ≠ 0`, then it
+contains a unit vector in the range of one of these projections. -/
 theorem exists_definite_label (hQ : ∀ a, Commute H (labelTest q a))
     {x : EuclideanSpace ℂ n} (hx : x ∈ groundSpace H e) (hne : x ≠ 0) :
     ∃ (a : ι) (y : EuclideanSpace ℂ n), y ∈ groundSpace H e ∧ ‖y‖ = 1 ∧
@@ -74,7 +94,9 @@ theorem exists_definite_label (hQ : ∀ a, Commute H (labelTest q a))
 
 variable [Group ι] {W : ι → Matrix n n ℂ}
 
-/-- A nonidentity shift carries a unit vector to an orthogonal sector at the same energy. -/
+/-- Let `H` commute with all label projections and with a matrix `Y` that shifts the label by
+`i ≠ 1`. If the eigenspace at `e` is not zero, it contains a unit vector `y` such that `Y y` lies in
+the same eigenspace and is orthogonal to `y`. -/
 theorem exists_orthogonal_shift (hQ : ∀ a, Commute H (labelTest q a))
     {Y : Matrix n n ℂ} (hY : Commute H Y) {i : ι} (hi : i ≠ 1)
     (hshift : ∀ a, labelTest q (i * a) * Y = Y * labelTest q a)
@@ -113,7 +135,8 @@ private theorem orbit_orthogonal (hQ : ∀ i b, labelTest q (i * b) * W i = W i 
     (inner_toEuclideanLin_comm hp (toEuclideanLin (W i) y)
       (toEuclideanLin O (toEuclideanLin (W j) y))).symm
 
-/-- Shifts of a normalized vector with a definite label are orthonormal. -/
+/-- Let the unitaries `W i` shift the label by `i`, and let `y` be a unit vector with a definite
+label. Then the vectors `W i y` are orthonormal. -/
 theorem orthonormal_sector_orbit (hu : ∀ i, W i ∈ unitary (Matrix n n ℂ))
     (hshift : ∀ i a, labelTest q (i * a) * W i = W i * labelTest q a)
     {a : ι} {y : EuclideanSpace ℂ n} (hy : ‖y‖ = 1) (hya : toEuclideanLin (labelTest q a) y = y) :
@@ -124,8 +147,11 @@ theorem orthonormal_sector_orbit (hu : ∀ i, W i ∈ unitary (Matrix n n ℂ))
       toEuclideanLin (W j) y := WithLp.ofLp_injective 2 (one_mulVec _)
   rwa [h2] at h1
 
-/-- **A correctable orbit in any nonempty eigenspace.** Label shifts need only be unitary.
-There is no multiplication law assumed for the family of shifts. -/
+/-- **An orthonormal family on which symmetric operators are scalar.** Let `H` commute with the
+label projections and with unitaries `W i` that shift the label by `i`, for `i` in a finite group.
+If the eigenspace of `H` at `e` is not zero, it contains an orthonormal family `v i` such that every
+`O` commuting with the label projections and the `W i` satisfies `⟨x, O y⟩ = z ⟨x, y⟩` on the span
+of the family, for some number `z` depending on `O`. -/
 theorem exists_sector_orbit [Finite ι] (hQ : ∀ a, Commute H (labelTest q a))
     (hW : ∀ i, Commute H (W i)) (hu : ∀ i, W i ∈ unitary (Matrix n n ℂ))
     (hshift : ∀ i a, labelTest q (i * a) * W i = W i * labelTest q a)

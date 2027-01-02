@@ -11,11 +11,21 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 
 /-!
-# Choosing the side and the number of powers
+# The choice of the side of a square and of the number of powers
 
-Choose a dyadic multiple of a given initial side n at a fixed fraction
-of √(dL), and then a number of powers at a fixed fraction of d√L.
-All inequalities are uniform in the Hamiltonian.
+Let `0 < d ≤ 1`, `n ≥ 1` and `L ≥ 1` with `512 n² ≤ dL` and `512 ≤ d L^{1/2}`. We find a dyadic
+multiple `m = 2^k n` of `n` and a natural number `M ≥ 1` with
+
+`512 m² ≤ dL`, `M² ≤ (d/2) m² / 64`, `d L^{1/2} / 1024 ≤ M ≤ L^{1/2}`.
+
+These numbers serve in the counting of low energy states on a torus of length `L`: `m` is the side
+of the square over which an order parameter is averaged, and `M` the number of powers of its
+Fourier modes. Take `m` within a factor two of `(dL/512)^{1/2}`, and `M` the integral part of a
+fixed multiple of `d L^{1/2}`.
+
+## Main results
+
+* `LGT.Winding.dyadic_tower_sizes`: the choice of `m` and `M`.
 -/
 
 noncomputable section
@@ -37,7 +47,9 @@ private theorem choose_dyadic (hn : 0 < n) {x : ℝ} (hx : n ≤ x) :
   push_cast
   exact (le_div_iff₀ hn').mp hk
 
-/-- A common choice for all tori, without arithmetic assumptions. -/
+/-- Let `n, L ≥ 1`, `0 < d ≤ 1`, `512 n² ≤ dL` and `512 ≤ d L^{1/2}`. There are `k` and `M ≥ 1`
+such that `m = 2^k n` satisfies `0 < m ≤ L`, `512 m² ≤ dL` and `M² ≤ (d/2) m² / 64`, and `M`
+satisfies `d L^{1/2} / 1024 ≤ M`, `M² ≤ L` and `d L^{1/2} / 2¹⁴ ≤ M/14`. -/
 theorem dyadic_tower_sizes (hn : 0 < n) (hd : 0 < d) (hd' : d ≤ 1) (hL : 0 < L)
     (h₁ : 512 * (n : ℝ) ^ 2 ≤ d * L) (h₂ : 512 ≤ d * Real.sqrt L) :
     ∃ k M : ℕ,

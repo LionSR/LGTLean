@@ -7,11 +7,36 @@ import LGTLean.Net.Winding.Angular
 import LGTLean.Net.Winding.Spectrum
 
 /-!
-# Excitations at specified momenta
+# Eigenstates with prescribed momentum in a twisted spin system
 
-If the operator commutes with the translation, one can minimize the
-energy separately at each of the generated momenta. This gives bounds
-for individual translation sectors, including at the first power.
+Let `H` be a Hamiltonian on `ℓ²(Ω)`, `Ω` a finite set of spin configurations, with simple ground
+state `ψ` and energy `E` (`LGT.Winding.IsFlipHamiltonian`), and let `H` commute with a translation
+`T`, `ψ ∘ T = ψ`. Let `f` be a function with `f ∘ T = z f`, `z ≠ 1`, and
+`b flipForm ψ τ f ≤ u ‖f ψ‖²`. Minimizing the energy among the vectors `v` with `v ∘ T = z v`
+gives a normalized eigenvector of `H` in this space with energy in `(E, E + u]`; the energy is
+greater than `E` since the ground state is simple and has eigenvalue one under `T`.
+
+Now let `T^L` be the global spin flip `U`, `|z| = 1`, `z^L = -1` and `M |z - 1| < 2`, and let
+`‖f ψ‖² ≥ d` and `∑_{a,x} |ψ(x)|² |f(τ_a x) - f(x)|² ≤ e`. Applying the first statement to the
+functions `|f| (f/|f|)^{2i}`, `i = 1, …, M` (`LGT.Winding.angularPower`), we obtain orthonormal
+eigenvectors `v_i`, invariant under `U`, with the distinct translation eigenvalues `z^{2i} ≠ 1`
+and energies
+
+`E < l_i ≤ E + 4 b i² e / d`.
+
+If `H` also commutes with a second translation `S` and `f ∘ S = w f`, the `v_i` can be chosen with
+eigenvalues `w^{2i}` under `S`.
+
+## Main definitions
+
+* `LGT.Winding.translationSpace`: the eigenspaces of a translation.
+
+## Main results
+
+* `LGT.Winding.IsFlipHamiltonian.exists_momentum_state`: one eigenvector at a given momentum.
+* `LGT.Winding.IsFlipHamiltonian.exists_angular_tower`,
+  `LGT.Winding.IsFlipHamiltonian.exists_angular_pair`: the `M` eigenvectors, for one and for two
+  translations.
 -/
 
 open Matrix Finset
@@ -26,6 +51,8 @@ variable {Ω ι : Type*} [Fintype Ω] [Fintype ι]
   {H : Module.End ℂ (EuclideanSpace ℂ Ω)} {b E u : ℝ} {T : Equiv.Perm Ω}
   {f : Ω → ℂ} {z : ℂ}
 
+/-- Two vectors with different eigenvalues under the permutation `T`, one of them of modulus one,
+are orthogonal. -/
 theorem perm_orthogonal {v w : EuclideanSpace ℂ Ω} {t : ℂ}
     (hv : ∀ x, v (T x) = z * v x) (hw : ∀ x, w (T x) = t * w x)
     (hz : ‖z‖ = 1) (hne : z ≠ t) : ⟪v, w⟫_ℂ = 0 := by
@@ -36,7 +63,7 @@ theorem perm_orthogonal {v w : EuclideanSpace ℂ Ω} {t : ℂ}
   have h := inner_trial_eq_zero (ψ := c) (T := T) (fun _ ↦ rfl) hv hw hz hne
   rwa [he, he] at h
 
-/-- Translation eigenspace of the pullback by `T`. -/
+/-- The space of the vectors `y ∈ ℓ²(Ω)` with `y(T x) = z y(x)` for all `x`. -/
 def translationSpace (T : Equiv.Perm Ω) (z : ℂ) : Submodule ℂ (EuclideanSpace ℂ Ω) :=
     { carrier := {y | ∀ x, y (T x) = z * y x}
       add_mem' := fun {y w} hy hw x ↦ by
@@ -52,6 +79,9 @@ omit [Fintype Ω] in
 theorem translationSpace_mem {y : EuclideanSpace ℂ Ω} :
     y ∈ translationSpace T z ↔ ∀ x, y (T x) = z * y x := Iff.rfl
 
+/-- Let `V` be a subspace invariant under `H` on which `T` acts as `z ≠ 1`, and let `f ψ ∈ V` be
+nonzero with `b flipForm ψ τ f ≤ u ‖f ψ‖²`. Then `V` contains a normalized eigenvector of `H` with
+energy in `(E, E + u]`. -/
 theorem IsFlipHamiltonian.exists_state_in (A : IsFlipHamiltonian H ψ U τ b E)
     (hT : ∀ x, ψ (T x) = ψ x) (hz : z ≠ 1)
     (V : Submodule ℂ (EuclideanSpace ℂ Ω)) (hV : ∀ y ∈ V, H y ∈ V)
@@ -100,9 +130,9 @@ theorem IsFlipHamiltonian.exists_state_in (A : IsFlipHamiltonian H ψ U τ b E)
       (spectral_expectation hR w e (hR.apply_eigenvectorBasis rfl) x).symm
     _ ≤ _ := by linarith only [A.form f, he]
 
-/-- Minimize within a nontrivial translation sector. A diagonal trial
-vector gives an upper bound on the energy of a normalized eigenvector
-in the same sector. -/
+/-- Let `H` preserve the vectors with eigenvalue `z ≠ 1` under `T`, and let `f ∘ T = z f`,
+`f ψ ≠ 0` and `b flipForm ψ τ f ≤ u ‖f ψ‖²`. Then `H` has a normalized eigenvector with eigenvalue
+`z` under `T` and energy in `(E, E + u]`. -/
 theorem IsFlipHamiltonian.exists_momentum_state
     (A : IsFlipHamiltonian H ψ U τ b E)
     (hT : ∀ x, ψ (T x) = ψ x)
@@ -116,6 +146,7 @@ theorem IsFlipHamiltonian.exists_momentum_state
   exact A.exists_state_in hT hz (translationSpace T z) hH le_rfl
     (fun t ↦ by simp [hf, hT, mul_assoc]) hn he
 
+/-- If `v ∘ T = z v`, then `v ∘ T^m = z^m v`. -/
 omit [Fintype Ω] in
 theorem perm_iterate {v : Ω → ℂ} (hv : ∀ x, v (T x) = z * v x) (m : ℕ) (x : Ω) :
     v (T^[m] x) = z ^ m * v x := by
@@ -123,9 +154,11 @@ theorem perm_iterate {v : Ω → ℂ} (hv : ∀ x, v (T x) = z * v x) (m : ℕ) 
   | zero => simp
   | succ m ih => rw [Function.iterate_succ_apply', hv, ih, pow_succ', mul_assoc]
 
-/-- The angular powers of one slowly varying mode give a tower
-with one state at each generated pair of momenta. The first difference here
-uses the weights equal to the squared amplitudes of the ground state. -/
+/-- Let `T^L = U`, `|z| = |w| = 1`, `z^L = -1`, `M |z - 1| < 2`, and let `f` have the eigenvalues
+`z` under `T` and `w` under `S`, with `‖f ψ‖² ≥ d > 0` and
+`∑_{a,x} |ψ(x)|² |f(τ_a x) - f(x)|² ≤ e`. Then for `i = 1, …, M` there are orthonormal
+eigenvectors of `H`, invariant under `U`, with energies in `(E, E + 4 b i² e / d]`, with the
+distinct eigenvalues `z^{2i} ≠ 1` under `T` and the eigenvalues `w^{2i}` under `S`. -/
 theorem IsFlipHamiltonian.exists_angular_pair
     (A : IsFlipHamiltonian H ψ U τ b E)
     {L M : ℕ} {d e : ℝ} (hb : 0 ≤ b) (hd : 0 < d) (he : 0 ≤ e)
@@ -195,9 +228,10 @@ theorem IsFlipHamiltonian.exists_angular_pair
     simp [m, pow_mul]
   rw [← ht, perm_iterate (htv' i), hh, one_mul]
 
-/-- The angular powers of one slowly varying mode give a tower
-with one state at each generated momentum. The first difference here
-uses the weights equal to the squared amplitudes of the ground state. -/
+/-- Let `T^L = U`, `|z| = 1`, `z^L = -1`, `M |z - 1| < 2`, and let `f ∘ T = z f` with
+`‖f ψ‖² ≥ d > 0` and `∑_{a,x} |ψ(x)|² |f(τ_a x) - f(x)|² ≤ e`. Then for `i = 1, …, M` there are
+orthonormal eigenvectors of `H`, invariant under `U`, with energies in `(E, E + 4 b i² e / d]` and
+with the distinct eigenvalues `z^{2i} ≠ 1` under `T`. -/
 theorem IsFlipHamiltonian.exists_angular_tower
     (A : IsFlipHamiltonian H ψ U τ b E)
     {L M : ℕ} {d e : ℝ} (hb : 0 ≤ b) (hd : 0 < d) (he : 0 ≤ e)

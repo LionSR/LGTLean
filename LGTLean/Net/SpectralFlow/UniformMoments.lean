@@ -7,11 +7,24 @@ import LGTLean.Net.SpectralFlow.FilterRate
 import QICLean.Analysis.Real.StretchedExponentialSummability
 
 /-!
-# Polynomial control of moments in the filter index
+# Polynomial dependence of stretched exponential sums on the index
 
-The natural time scale is at most a constant times `p`. Rescale by `p` before taking
-any sums or integrals. The `k`-th absolute moment then costs `O(p^(k+1))` uniformly.
-The same estimate controls the polynomial weights in the propagation argument.
+Let `α = kernelExponent p = p / (p + 1)`. For `a > 0`, `p ≥ 1` and every natural `k`,
+
+    ∑ n, (1 + n) ^ k exp (-(a / p) n ^ α) ≤ 2 C p ^ (k + 1),
+
+where `C = scaleCost a k` does not depend on `p`. Thus the sum grows at most polynomially as the
+decay rate `a / p` tends to zero and the exponent tends to one. The proof rescales the variable by
+`p`, which bounds every term by `C p ^ k / (1 + n / p) ^ 2`.
+
+## Main definitions
+
+* `SpectralFilter.scaleCost`: the constant `C`.
+
+## Main results
+
+* `SpectralFilter.scale_le`: the bound of a single term, for real `x ≥ 0` in place of `n`.
+* `SpectralFilter.tsum_scale_le`: the bound of the sum.
 -/
 
 open Finset MeasureTheory
@@ -37,14 +50,16 @@ private theorem index_le (hp : 1 ≤ p) :
   rw [← Real.rpow_add hp', kernelExponent, ← add_div, add_comm (1 : ℝ),
     div_self (by positivity), Real.rpow_one]
 
-/-- Coefficient of the polynomial moment estimate. -/
+/-- The constant in the bounds of `(1 + x) ^ k exp (-(a / p) x ^ (p / (p + 1)))`, independent of
+`p`. -/
 def scaleCost (a : ℝ) (k : ℕ) : ℝ :=
   Real.exp (a / 2) * Real.stretchedPolynomialBound (a / 2) (1 / 2) (k + 2)
 
 theorem scaleCost_nonneg (a : ℝ) (k : ℕ) : 0 ≤ scaleCost a k :=
   mul_nonneg (Real.exp_pos _).le (Real.stretchedPolynomialBound_nonneg ..)
 
-/-- A common integrable envelope on the rescaled axis. -/
+/-- For `p ≥ 1`, `a > 0` and `x ≥ 0`, the number `(1 + x) ^ k exp (-(a / p) x ^ (p / (p + 1)))` is
+at most `scaleCost a k * p ^ k / (1 + x / p) ^ 2`. -/
 theorem scale_le (hp : 1 ≤ p) (ha : 0 < a) (hx : 0 ≤ x) (k : ℕ) :
     (1 + x) ^ k * Real.exp (-(a / p * x ^ kernelExponent p)) ≤
       scaleCost a k * p ^ k * (1 / (1 + x / p) ^ 2) := by
@@ -104,7 +119,8 @@ private theorem scaled_sum_le (hp : 1 ≤ p) (N : ℕ) :
   field_simp
   ring
 
-/-- Discrete moments in any polynomial degree, with explicit index dependence. -/
+/-- For `p ≥ 1` and `a > 0`, the sum over `n` of `(1 + n) ^ k exp (-(a / p) n ^ (p / (p + 1)))` is
+at most `2 scaleCost a k * p ^ (k + 1)`. -/
 theorem tsum_scale_le (hp : 1 ≤ p) (ha : 0 < a) (k : ℕ) :
     ∑' n : ℕ, (1 + (n : ℝ)) ^ k * Real.exp (-(a / p) * (n : ℝ) ^ kernelExponent p) ≤
       2 * scaleCost a k * p ^ (k + 1) := by

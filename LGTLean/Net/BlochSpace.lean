@@ -7,11 +7,29 @@ import Mathlib.Analysis.Fourier.AddCircleMulti
 import Mathlib.MeasureTheory.Function.ConvergenceInMeasure
 
 /-!
-# Fourier coordinates for several states per cell
+# The Fourier basis of `L²` functions on a torus with values in `ℂ^Q`
 
-The torus has periods one, so that the physical momentum is `2π t`. The character
-of the translate by `x` is `exp(-2π i t · x)`. For a finite set of internal labels
-`Q` we use ordinary vector-valued `L²` with values in the Euclidean space `ℂ^Q`.
+Let `Q` be a finite set of internal labels. The square-summable functions on `ℤ^D × Q` are
+identified with `L²` of the torus `(ℝ/ℤ)^D` with values in `ℂ^Q`, where a point `t` of the torus
+corresponds to the momentum `2π t`. The vector at the site `n` with the label `q` corresponds to the
+function `t ↦ e^{-2πi n·t} e_q`. This file proves that these functions form a Hilbert basis.
+
+It also contains a density argument: if two bounded linear maps `F, G` into `L²` satisfy
+`(G x)(t) = M(t) (F x)(t)` almost everywhere for `x` in a set with dense span, where each `M(t)` is
+a continuous linear map, then this holds for all `x`. No bound or measurability of `t ↦ M(t)` is
+assumed.
+
+## Main definitions
+
+* `ManyBody.BlochSpace D Q`: the space `L²((ℝ/ℤ)^D; ℂ^Q)` for the normalized Haar measure
+  `ManyBody.momentumMeasure D`.
+* `ManyBody.BlochSpace.wave`, `ManyBody.BlochSpace.basis`: the functions `e^{-2πi n·t} e_q`, and the
+  Hilbert basis that they form.
+
+## Main results
+
+* `ManyBody.BlochSpace.ae_eq_tsum`: pointwise convergence of an absolutely summable Fourier series.
+* `ManyBody.ae_mul_of_total`: the density argument.
 -/
 
 open Filter MeasureTheory Topology UnitAddTorus
@@ -21,11 +39,11 @@ noncomputable section
 
 namespace ManyBody
 
-/-- Probability Haar measure in momentum space, in the normalization of `mFourierLp`. -/
+/-- The Haar probability measure on the torus `(ℝ/ℤ)^D`. -/
 abbrev momentumMeasure (D : ℕ) : Measure (UnitAddTorus (Fin D)) :=
   Measure.pi (fun _ : Fin D ↦ AddCircle.haarAddCircle)
 
-/-- The Hilbert space of a band with one component for each index in `Q`. -/
+/-- The Hilbert space `L²((ℝ/ℤ)^D; ℂ^Q)` with the normalized Haar measure. -/
 abbrev BlochSpace (D : ℕ) (Q : Type*) [Fintype Q] :=
   Lp (EuclideanSpace ℂ Q) 2 (momentumMeasure D)
 
@@ -33,11 +51,14 @@ namespace BlochSpace
 
 variable {D : ℕ} {Q : Type*} [Fintype Q] [DecidableEq Q]
 
-/-- A single translate of one component, written in Fourier coordinates. -/
+/-- The function `t ↦ e^{-2πi n·t} e_q` for `p = (n, q)`, which represents the unit vector at the
+site `n` with the internal label `q`. -/
 def wave (p : (Fin D → ℤ) × Q) : BlochSpace D Q :=
   (ContinuousLinearMap.toSpanSingleton ℂ (EuclideanSpace.single p.2 (1 : ℂ))).compLp
     (mFourierLp 2 (-p.1))
 
+/-- The element `wave p` of `L²` is almost everywhere the function `t ↦ e^{-2πi n·t} e_q`,
+`p = (n, q)`. -/
 theorem wave_ae (p : (Fin D → ℤ) × Q) :
     ∀ᵐ t ∂momentumMeasure D, wave p t = mFourier (-p.1) t • EuclideanSpace.single p.2 (1 : ℂ) := by
   unfold wave
@@ -72,6 +93,7 @@ private theorem proj_wave (q : Q) (p : (Fin D → ℤ) × Q) :
   · rw [ite_eq_right h, h₀]
     simp [h, EuclideanSpace.single]
 
+/-- The functions `e^{-2πi n·t} e_q`, for `n ∈ ℤ^D` and `q ∈ Q`, are orthonormal. -/
 theorem orthonormal_wave : Orthonormal ℂ (wave (D := D) (Q := Q)) := by
   rw [orthonormal_iff_ite]
   intro p q
@@ -108,15 +130,16 @@ private theorem orthogonal_wave :
   ext q
   exact ht q
 
-/-- Fourier basis indexed by lattice sites and internal labels. -/
+/-- The Hilbert basis of `L²((ℝ/ℤ)^D; ℂ^Q)` of the functions `e^{-2πi n·t} e_q`, indexed by
+`(n, q)`. -/
 def basis : HilbertBasis ((Fin D → ℤ) × Q) ℂ (BlochSpace D Q) :=
   HilbertBasis.mkOfOrthogonalEqBot orthonormal_wave orthogonal_wave
 
 @[simp] theorem basis_apply (p : (Fin D → ℤ) × Q) : basis p = wave p := by
   simp [basis]
 
-/-- If the coefficients of one component are absolutely summable, its Fourier
-series gives a representative pointwise, up to a null set. -/
+/-- If the Fourier coefficients `s n` of the component `r` of `u` are absolutely summable, then
+`u t r = ∑ n, e^{2πi n·t} s n` for almost every `t`. -/
 theorem ae_eq_tsum (u : BlochSpace D Q) (r : Q) {s : (Fin D → ℤ) → ℂ}
     (hs : Summable s) (hc : ∀ n, ⟪wave (-n, r), u⟫_ℂ = s n) :
     ∀ᵐ t ∂momentumMeasure D, u t r = ∑' n, mFourier n t * s n := by
@@ -146,9 +169,10 @@ theorem ae_eq_tsum (u : BlochSpace D Q) (r : Q) {s : (Fin D → ℤ) → ℂ}
 
 end BlochSpace
 
-/-- An identity of two bounded maps into `L²` involving pointwise multiplication
-extends from a total set. The multiplier is only assumed linear and continuous at
-each point. This avoids any prior bound on its essential supremum. -/
+/-- Let `F` and `G` be bounded linear maps from `H` to `L²(μ; E)`, let `M t` be a continuous linear
+map of `E` for every `t`, and let the span of the vectors `g j` be dense. If
+`(G (g j)) t = M t ((F (g j)) t)` for almost every `t`, for every `j`, then
+`(G x) t = M t ((F x) t)` for almost every `t`, for every `x ∈ H`. -/
 theorem ae_mul_of_total {H J T E : Type*} [NormedAddCommGroup H] [NormedSpace ℂ H]
     [MeasurableSpace T] {μ : Measure T} [NormedAddCommGroup E] [NormedSpace ℂ E]
     {g : J → H} (hd : (Submodule.span ℂ (Set.range g)).topologicalClosure = ⊤)

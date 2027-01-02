@@ -7,12 +7,22 @@ import LGTLean.Net.IntervalPacket
 import Mathlib.MeasureTheory.Integral.RieszMarkovKakutani.Real
 
 /-!
-# Orthogonal samples and the energy distribution
+# Orthonormal time samples and the energy distribution modulo `w`
 
-All time translates at step `2π / w` are orthonormal precisely when
-the energy reduced modulo `w` is uniformly distributed. The argument
-uses uniqueness of Fourier coefficients for finite measures on the
-circle and works with no regularity assumption on the energy law.
+Let `U t = e^{-itH}` be a strongly continuous unitary group (`ManyBody.UnitaryFlow`) and let the
+vector `x` have the energy distribution `μ`, a finite measure on `ℝ` with
+`⟨x, U t x⟩ = ∫ e^{-ite} dμ(e)`. Let `w > 0`. The vectors `U (2π n / w) x`, `n ∈ ℤ`, are orthonormal
+if and only if the image of `μ` in the circle `ℝ / wℤ` is the normalized Haar measure. Nothing is
+assumed on the regularity or the support of `μ`. The proof uses that a finite measure on the circle
+is determined by its Fourier coefficients.
+
+## Main results
+
+* `ManyBody.UnitaryFlow.circleMeasure_ext`: uniqueness of finite measures on the circle with given
+  Fourier coefficients.
+* `ManyBody.UnitaryFlow.map_circle_eq_iff`: two finite measures on `ℝ` have the same image in
+  `ℝ / wℤ` if and only if their characteristic functions agree at the points `2π n / w`.
+* `ManyBody.UnitaryFlow.orthonormal_samples_iff`: the criterion above.
 -/
 
 open Filter MeasureTheory Set Topology
@@ -33,6 +43,7 @@ private theorem circleIntegral_apply (μ : Measure (AddCircle w)) [IsFiniteMeasu
   rw [circleIntegral, ContinuousLinearMap.comp_apply, ← L1.integral_eq', L1.integral_eq_integral]
   exact integral_congr_ae (ContinuousMap.coeFn_toLp μ f)
 
+/-- Two finite measures on the circle `ℝ / wℤ` with the same Fourier coefficients are equal. -/
 theorem circleMeasure_ext {μ ν : Measure (AddCircle w)} [IsFiniteMeasure μ] [IsFiniteMeasure ν]
     (h : ∀ n : ℤ, ∫ x, AddCircle.fourier n x ∂μ = ∫ x, AddCircle.fourier n x ∂ν) : μ = ν := by
   have he : circleIntegral μ = circleIntegral ν := by
@@ -48,8 +59,8 @@ theorem circleMeasure_ext {μ ν : Measure (AddCircle w)} [IsFiniteMeasure μ] [
   simpa only [circleIntegral_apply, g, ContinuousMap.coe_mk, integral_complex_ofReal,
     Complex.ofReal_inj] using hg
 
-/-- Two energy laws have the same characteristic function on the time
-lattice if and only if their reductions modulo `w` coincide. -/
+/-- Two finite measures on `ℝ` have the same image in `ℝ / wℤ` if and only if their characteristic
+functions agree at the points `2π n / w`, `n ∈ ℤ`. -/
 theorem map_circle_eq_iff {μ ν : Measure ℝ} [IsFiniteMeasure μ] [IsFiniteMeasure ν] :
     μ.map (fun x : ℝ ↦ (x : AddCircle w)) = ν.map (fun x : ℝ ↦ (x : AddCircle w)) ↔
       ∀ n : ℤ, charFun μ (n * (2 * π / w)) = charFun ν (n * (2 * π / w)) := by
@@ -72,6 +83,8 @@ theorem map_circle_eq_iff {μ ν : Measure ℝ} [IsFiniteMeasure μ] [IsFiniteMe
   intro n
   rw [hi, hi, ht]
 
+/-- The uniform distribution on an interval of length `w` is mapped to the normalized Haar measure
+of `ℝ / wℤ`. -/
 theorem map_intervalLaw (a : ℝ) :
     (intervalLaw a w).map (fun x : ℝ ↦ (x : AddCircle w)) = AddCircle.haarAddCircle := by
   rw [intervalLaw, Measure.map_smul _ AddCircle.measurable_mk'.aemeasurable,
@@ -79,8 +92,8 @@ theorem map_intervalLaw (a : ℝ) :
     ← mul_smul, ENNReal.inv_mul_cancel (ENNReal.ofReal_pos.mpr hw.out).ne'
       ENNReal.ofReal_ne_top, one_smul]
 
-/-- Orthogonal time translates see exactly the reduction of the energy
-law modulo the reciprocal time spacing. Haar measure here has mass one. -/
+/-- **The vectors `U (2π n / w) x`, `n ∈ ℤ`, are orthonormal if and only if the energy distribution
+of `x`, reduced modulo `w`, is the normalized Haar measure** of the circle `ℝ / wℤ`. -/
 theorem orthonormal_samples_iff {K : Type*} [NormedAddCommGroup K] [InnerProductSpace ℂ K]
     {U : UnitaryFlow K} {x : K} {μ : Measure ℝ} [IsFiniteMeasure μ]
     (hμ : ∀ t, ⟪x, U t x⟫_ℂ = charFun μ (-t)) :

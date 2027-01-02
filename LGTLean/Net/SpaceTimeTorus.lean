@@ -25,7 +25,7 @@ clusters are those of the quantum Potts model with `q` colours,
 * `LGT.SpaceTime.radiusProb_eq`: so the probability of a connection to the distance `n` is the same
   for all vertices.
 * `LGT.SpaceTime.one_sub_radiusProb_one_ge`: **the probability that a vertex is not joined to the
-  distance one is at least `(β/(q + β))² e^{-6dα}`, for all `τ`.**
+  distance one is at least `(β/(q + β))² e^{-6dα}`, for all `τ ≥ 1` and `T ≥ 2 τ + 1`.**
 
 * `LGT.SpaceTime.exists_deriv_curveProb_ge`: the differential inequality of
   `LGTLean/Net/HomogeneousClusters.lean` along `α e^t`, `β e^{-t}`, with a constant that does not
@@ -81,7 +81,7 @@ divided by `τ`. -/
 def len (τ : ℝ) (z : Vertex d M T) : ℝ :=
   max ((univ.sup fun i ↦ (z.1 i).valMinAbs.natAbs : ℕ) : ℝ) ((z.2.valMinAbs.natAbs : ℝ) / τ)
 
-/-- **The distance.** -/
+/-- **The distance** `len τ (x - y)`. -/
 def dist (τ : ℝ) (x y : Vertex d M T) : ℝ := len τ (x - y)
 
 theorem dist_self (τ : ℝ) (x : Vertex d M T) : dist τ x x = 0 := by
@@ -93,6 +93,7 @@ theorem dist_comm (τ : ℝ) (x y : Vertex d M T) : dist τ x y = dist τ y x :=
     simp only [len, Prod.fst_neg, Prod.snd_neg, Pi.neg_apply, ZMod.natAbs_valMinAbs_neg]
   rw [dist, dist, ← h, neg_sub]
 
+/-- The triangle inequality, for `τ > 0`. -/
 theorem dist_triangle {τ : ℝ} (hτ : 0 < τ) (x y z : Vertex d M T) :
     dist τ x z ≤ dist τ x y + dist τ y z := by
   have hadd : ∀ {n : ℕ} (a b : ZMod n), (a + b).valMinAbs.natAbs ≤
@@ -191,6 +192,8 @@ theorem later_eq_iff {x : Vertex d M T} {j k : ℤ} (h : |j - k| < T) :
   have h4 := Int.eq_zero_of_abs_lt_dvd h3 h
   omega
 
+/-- The vertices up to `h < τ` time steps before or after `x` have a distance less than one from
+`x`, if `2 h ≤ T`. -/
 theorem dist_later_lt {τ : ℝ} (hτ : 0 < τ) (x : Vertex d M T) {h : ℕ} (hh : (h : ℝ) < τ)
     (hT : 2 * h ≤ T) {k : ℤ} (hk : |k| ≤ h) : dist τ x (later x k) < 1 := by
   have h1 : ((-(k : ZMod T)).valMinAbs).natAbs ≤ h := by
@@ -211,7 +214,9 @@ theorem dist_later_lt {τ : ℝ} (hτ : 0 < τ) (x : Vertex d M T) {h : ℕ} (hh
   refine max_lt (by simp) ((div_lt_one hτ).2 (lt_of_le_of_lt ?_ hh))
   exact_mod_cast h1
 
-/-- The bonds in time after `x`, before `x`, and the bonds in space at the segment. -/
+/-- For the vertices up to `h` time steps before and after `x`: the `h + 1` bonds in time that
+follow `x` (`upper`), the `h + 1` bonds in time that precede `x` (`lower`), and the bonds in space
+at these vertices (`side`). -/
 def upper (x : Vertex d M T) (h : ℕ) : Finset (Bond d M T) :=
   (range (h + 1)).image fun j : ℕ ↦ (later x (j : ℤ), none)
 
@@ -224,8 +229,10 @@ def side (x : Vertex d M T) (h : ℕ) : Finset (Bond d M T) :=
   ((Icc (-h : ℤ) h) ×ˢ (univ : Finset (Fin d)) ×ˢ (univ : Finset Bool)).image fun p ↦
     (if p.2.2 then later x p.1 else later x p.1 - step (some p.2.1), some p.2.1)
 
-/-- **A closed bond above and one below, and no open bond in space at the segment between**, keep
-the cluster of `x` in the segment. -/
+/-- Consider the vertices up to `h` time steps before and after `x`. **If one of the `h + 1` bonds
+in time that follow `x` and one of the `h + 1` that precede it are closed, and no bond in space at
+these vertices is open**, then `x` is not connected to a set `b` that contains none of these
+vertices. -/
 theorem not_reach_of_cut {x : Vertex d M T} {h : ℕ} {O : Finset (Bond d M T)}
     (h1 : ¬upper x h ⊆ O) (h2 : ¬lower x h ⊆ O) (h3 : Disjoint (side x h) O)
     {b : Finset (Vertex d M T)} (hb : ∀ k : ℤ, |k| ≤ h → later x k ∉ b) : ¬Reach ends O b x := by
@@ -287,8 +294,9 @@ theorem not_reach_of_cut {x : Vertex d M T} {h : ℕ} {O : Finset (Bond d M T)}
           exact add_sub_cancel_right y _
   exact fun hx ↦ key x hx ⟨0, by omega, by omega, Prod.ext rfl (by simp [later])⟩
 
-/-- **The probability that a vertex is not joined to the distance one is bounded from below**,
-uniformly in the number `τ` of the time steps in a unit of time. -/
+/-- **The probability that a vertex is not joined to the distance one is at least
+`(β/(q + β))² e^{-6dα}`**, for `q, α, β > 0`, every number `τ ≥ 1` of time steps in a unit of time
+and `T ≥ 2 τ + 1`. -/
 theorem one_sub_radiusProb_one_ge {q α β τ : ℝ} (hq : 0 < q) (hα : 0 < α) (hβ : 0 < β) (hτ : 1 ≤ τ)
     (hT : 2 * τ + 1 ≤ T) (x : Vertex d M T) :
     (β / (q + β)) ^ 2 * Real.exp (-(6 * d * α)) ≤
@@ -435,7 +443,8 @@ def curveProb (G : Type*) [CommGroup G] [Finite G] (d M T : ℕ) [NeZero M] [NeZ
   radiusProb G ends (dist τ) (odds q (α * Real.exp t) (β * Real.exp (-t)) τ) n
     (0 : Vertex d M T)
 
-/-- The constant in the differential inequality for `t ≤ t₁`. -/
+/-- The constant `(β₁/(q + β₁))² e^{-6dα₁} / 18`, `α₁ = α e^{t₁}` and `β₁ = β e^{-t₁}`, in the
+differential inequality for `t ≤ t₁`. -/
 def curveConst (d : ℕ) (q α β t₁ : ℝ) : ℝ :=
   (β * Real.exp (-t₁) / (q + β * Real.exp (-t₁))) ^ 2 *
     Real.exp (-(6 * d * (α * Real.exp t₁))) / 18
@@ -462,7 +471,9 @@ theorem curveConst_anti {q α β t s : ℝ} (hq : 0 < q) (hα : 0 < α) (hβ : 0
   gcongr
 
 /-- **The differential inequality, uniformly in the number `τ` of the time steps in a unit of
-time.** -/
+time.** Let `θ_k(t)` be the probability `curveProb` of a connection to the distance `k`, and `c` the
+number `curveConst` for `t₁`. For `t ≤ t₁`, `n ≥ 1`, `τ ≥ 1` and `T ≥ 2 τ + 1`, the derivative
+satisfies `θ_n'(t) ≥ c n θ_n(t) / ∑_{k < n} θ_k(t)`. -/
 theorem exists_deriv_curveProb_ge {q α β τ t t₁ : ℝ} (hq : 0 < q) (hα : 0 < α) (hβ : 0 < β)
     (hτ : 1 ≤ τ) (hT : 2 * τ + 1 ≤ T) (ht : t ≤ t₁) {n : ℕ} (hn : 1 ≤ n) :
     ∃ θ' : ℝ, HasDerivAt (curveProb G d M T q α β τ n) θ' t ∧ curveConst d q α β t₁ *
@@ -530,10 +541,10 @@ theorem exists_deriv_curveProb_ge {q α β τ t t₁ : ℝ} (hq : 0 < q) (hα : 
 
 /-- **Long connections above a point where they decay at most with a power**, uniformly in the
 number of the time steps. For given `t₀ < t₁`, `C > 0`, `p`, `n₀` and `ε > 0` there is a number `N`
-such that for all `τ ≥ 1` and all tori: if at `t₀` the probability of a connection to the distance
-`N` is at least `C / N^p`, then at `t₁` that to the distance `n₀` is at least
-`c (t₁ - t₀) - ε`, `c` the number `LGT.SpaceTime.curveConst`. Neither `c` nor `N` depends on `τ`
-and the size of the torus. -/
+such that for all `τ ≥ 1` and all tori with `T ≥ 2 τ + 1`: if at `t₀` the probability of a
+connection to the distance `N` is at least `C / N^p`, then at `t₁` that to the distance `n₀` is at
+least `c (t₁ - t₀) - ε`, `c` the number `LGT.SpaceTime.curveConst`. Neither `c` nor `N` depends on
+`τ` and the size of the torus. -/
 theorem exists_curveProb_ge (d : ℕ) {q α β t₀ t₁ C ε : ℝ} (hq : 0 < q) (hα : 0 < α) (hβ : 0 < β)
     (ht : t₀ < t₁) (hC : 0 < C) (p n₀ : ℕ) (hε : 0 < ε) : ∃ N : ℕ, 1 ≤ N ∧ n₀ ≤ N ∧
       ∀ (M T : ℕ) [NeZero M] [NeZero T] (τ : ℝ), 1 ≤ τ → 2 * τ + 1 ≤ T →

@@ -6,17 +6,27 @@ Authors: LGTLean contributors
 import LGTLean.Net.ColumnInfrared
 
 /-!
-# Measuring many commuting observables with small disturbance
+# Simultaneous measurement of commuting observables with small disturbance
 
-For every number x in [-2,2], draw a sign with probabilities 1/2 ± x/8.
-Four times its mean is x. Repeating this test r times gives an unbiased
-estimate with variance at most 16/r. Its square root probabilities vary
-slowly with x, in squared Euclidean distance at most r times the squared
-change in x. Both statements tensorize.
+Let `A_i`, `i ∈ I`, be finitely many real functions on a set `Ω` with `|A_i| ≤ 2`, and let
+`r ≥ 1`. We construct a finite set of outcomes `z`, real amplitudes `w_z(x)` with
+`∑_z w_z(x)² = 1`, and estimates `q_i(z)` of the values `A_i(x)`, such that
 
-In the application the numbers are differences of magnetizations. The
-first estimate controls the reward for choosing a field from the outcomes
-of the tests. The second controls the transverse energy cost of the tests.
+`∑_z w_z(x)² ∑_i (q_i(z) A_i(x) - q_i(z)²/2) ≥ (1/2) ∑_i A_i(x)² - 8 |I| / r`,
+
+`∑_z (w_z(x) - w_z(y))² ≤ (r/32) ∑_i (A_i(x) - A_i(y))²`.
+
+The first inequality says that the estimates have small error, the second that the measurement
+disturbs a wave function little.
+
+For one number `a ∈ [-2, 2]` draw a sign with the probabilities `1/2 ± a/8`; four times the sign
+has mean `a`. The average of `r` independent repetitions has mean `a` and variance at most `16/r`.
+The square roots of the probabilities change by at most `r (a - a')²/32` in squared distance. For
+several observables take independent measurements.
+
+## Main results
+
+* `LGT.Winding.exists_probe`: the amplitudes and estimates.
 -/
 
 open Finset
@@ -143,10 +153,10 @@ private theorem meter_diff (r : ℕ) {x y : ℝ} (hx : |x| ≤ 2) (hy : |y| ≤ 
     (fun _ ↦ prob_root_sum hx) (fun _ ↦ prob_root_sum hy)).trans ?_
   exact (sum_le_sum (s := univ) (fun _ _ ↦ prob_diff hx hy)).trans_eq (by simp; ring)
 
-/-- A joint measurement of bounded diagonal observables. The error
-in the quadratic reward is at most 8/r per observable. For any two
-inputs, the sum of squared differences of the measurement amplitudes
-costs at most r/32 times the corresponding sum for the observables. -/
+/-- Let `|A_i| ≤ 2` for `i ∈ I` and `r ≥ 1`. There are amplitudes `w_z(x)`, for finitely many
+outcomes `z`, with `∑_z w_z(x)² = 1`, and estimates `q_i(z)`, such that the mean of
+`∑_i (q_i A_i - q_i²/2)` over the outcomes is at least `(1/2) ∑_i A_i² - 8 |I| / r`, and
+`∑_z (w_z(x) - w_z(y))² ≤ (r/32) ∑_i (A_i(x) - A_i(y))²`. -/
 theorem exists_probe {Ω : Type*} (A : I → Ω → ℝ) (hA : ∀ i x, |A i x| ≤ 2)
     {r : ℕ} (hr : 0 < r) :
     ∃ (w : (I → Fin r → Bool) → Ω → ℝ) (q : (I → Fin r → Bool) → I → ℝ),

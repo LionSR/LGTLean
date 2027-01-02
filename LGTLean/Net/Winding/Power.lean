@@ -6,14 +6,33 @@ Authors: LGTLean contributors
 import LGTLean.Net.Winding.Momentum
 
 /-!
-# Powers of a diagonal order parameter
+# The energy of powers of an order parameter
 
-The variational estimates use a reversible sum of squared
-differences over single spin flips. A bound on the ratio of neighbouring
-ground state amplitudes replaces the conductance by a multiple of the
-ground state probability. The resulting bound on the energy quotient of
-a power loses only the reciprocal of the second moment. There is no
-dependence on the smallest probability of a configuration.
+Let `Ω` be a finite set of spin configurations and `τ_a : Ω → Ω`, `a ∈ ι`, the flips of single
+spins. For a vector `ψ ∈ ℓ²(Ω)` and a function `f` on `Ω` put
+
+`flipForm ψ τ f = ∑_a ∑_x |ψ(x)| |ψ(τ_a x)| |f(τ_a x) - f(x)|²`.
+
+If `ψ` is the nonnegative ground state of a Hamiltonian with a transverse field of strength `b`,
+then `(b/2) flipForm ψ τ f` is the energy of `f ψ` above the ground state, multiplied by `‖f ψ‖²`.
+Assume `|ψ(τ_a x)| ≤ r |ψ(x)|` for all `a` and `x`, and `∑_a |f(τ_a x) - f(x)|² ≤ e` for all `x`.
+We prove for every `k`
+
+`flipForm ψ τ (f^{k+1}) ≤ 2 r e (k+1)² ‖f^k ψ‖²` and, if `‖ψ‖ = 1`,
+`‖f ψ‖² ‖f^k ψ‖² ≤ ‖f^{k+1} ψ‖²`.
+
+Together they bound the energy quotient of `f^{k+1} ψ` by `2 r e (k+1)² / ‖f ψ‖²`. The size of `Ω`
+and the smallest value of `|ψ|` do not enter.
+
+## Main definitions
+
+* `LGT.Winding.flipForm`: the quadratic form above.
+
+## Main results
+
+* `LGT.Winding.flipForm_pow_succ_le`, `LGT.Winding.moment_mul_le`: the two estimates.
+* `LGT.Winding.flipForm_le`, `LGT.Winding.flipForm_mul_le`: the form of one function and of a
+  product of two.
 -/
 
 open Finset
@@ -25,9 +44,8 @@ namespace LGT.Winding
 
 variable {Ω ι : Type*} [Fintype Ω] [Fintype ι]
 
-/-- Sum of squared differences weighted by the two endpoint amplitudes.
-For a transverse field of strength b the energy above the ground state
-is b/2 times this form. -/
+/-- The form `∑_a ∑_x |ψ(x)| |ψ(τ_a x)| |f(τ_a x) - f(x)|²` of a function `f` on the
+configurations, for the flips `τ_a`. -/
 def flipForm (ψ : EuclideanSpace ℂ Ω) (τ : ι → Ω → Ω) (f : Ω → ℂ) : ℝ :=
   ∑ a, ∑ x, ‖ψ x‖ * ‖ψ (τ a x)‖ * ‖f (τ a x) - f x‖ ^ 2
 
@@ -36,6 +54,8 @@ variable {ψ : EuclideanSpace ℂ Ω} {τ : ι → Ω → Ω} {f g : Ω → ℂ}
 theorem flipForm_nonneg (ψ : EuclideanSpace ℂ Ω) (τ : ι → Ω → Ω) (f : Ω → ℂ) :
     0 ≤ flipForm ψ τ f := by unfold flipForm; positivity
 
+/-- If `‖ψ‖ = 1`, `|ψ(τ_a x)| ≤ r |ψ(x)|` and `∑_a |f(τ_a x) - f(x)|² ≤ e` for all `a` and `x`,
+then `flipForm ψ τ f ≤ r e`. -/
 theorem flipForm_le (hn : ‖ψ‖ = 1) (hr : 0 ≤ r)
     (hratio : ∀ a x, ‖ψ (τ a x)‖ ≤ r * ‖ψ x‖)
     (he : ∀ x, ∑ a, ‖f (τ a x) - f x‖ ^ 2 ≤ e) : flipForm ψ τ f ≤ r * e := by
@@ -51,6 +71,8 @@ theorem flipForm_le (hn : ‖ψ‖ = 1) (hr : 0 ≤ r)
         _ = _ := by ring
     _ = _ := by rw [← sum_mul, ← mul_sum, ← EuclideanSpace.norm_sq_eq, hn]; ring
 
+/-- If in addition `|f| ≤ 1` and `|g| ≤ 1` and both satisfy the bound `e` on the squared changes,
+then `flipForm ψ τ (f g) ≤ 4 r e`. -/
 theorem flipForm_mul_le (hn : ‖ψ‖ = 1) (hr : 0 ≤ r)
     (hratio : ∀ a x, ‖ψ (τ a x)‖ ≤ r * ‖ψ x‖)
     (hf : ∀ x, ‖f x‖ ≤ 1) (hg : ∀ x, ‖g x‖ ≤ 1)
@@ -73,6 +95,7 @@ theorem flipForm_mul_le (hn : ‖ψ‖ = 1) (hr : 0 ≤ r)
         (by nlinarith [sq_nonneg (‖f y - f x‖ - ‖g y - g x‖)])
     _ ≤ _ := by rw [← mul_sum, ← mul_sum]; linarith [hf' x, hg' x]
 
+/-- For complex numbers, `|z^{k+1} - w^{k+1}| ≤ (k+1) |z - w| max(|z|, |w|)^k`. -/
 theorem norm_pow_sub_pow_le (z w : ℂ) (k : ℕ) :
     ‖z ^ (k + 1) - w ^ (k + 1)‖ ≤ (k + 1 : ℝ) * ‖z - w‖ * max ‖z‖ ‖w‖ ^ k := by
   induction k with
@@ -113,6 +136,8 @@ private theorem flip_sum_le (hr : 0 ≤ r) (hratio : ∀ a x, ‖ψ (τ a x)‖ 
       refine (mul_le_mul_of_nonneg_left (he x) (by positivity)).trans_eq ?_
       ring
 
+/-- Let the `τ_a` be involutions with `|ψ(τ_a x)| ≤ r |ψ(x)|`, and let
+`∑_a |f(τ_a x) - f(x)|² ≤ e` for all `x`. Then `flipForm ψ τ (f^{k+1}) ≤ 2 r e (k+1)² ‖f^k ψ‖²`. -/
 theorem flipForm_pow_succ_le (ht : ∀ a, Function.Involutive (τ a))
     (hr : 0 ≤ r) (hratio : ∀ a x, ‖ψ (τ a x)‖ ≤ r * ‖ψ x‖)
     (he : ∀ x, ∑ a, ‖f (τ a x) - f x‖ ^ 2 ≤ e) (k : ℕ) :
@@ -143,7 +168,8 @@ theorem flipForm_pow_succ_le (ht : ∀ a, Function.Involutive (τ a))
       exact (mul_le_mul_of_nonneg_left (add_le_add h h) (sq_nonneg (k + 1 : ℝ))).trans_eq (by ring)
 
 
-/-- Positive covariance of the squared modulus with any of its powers. -/
+/-- For a unit vector `ψ`, `‖f ψ‖² ‖f^k ψ‖² ≤ ‖f^{k+1} ψ‖²`: under the probability `|ψ|²`, the
+functions `|f|²` and `|f|^{2k}` are positively correlated. -/
 theorem moment_mul_le (hn : ‖ψ‖ = 1) (f : Ω → ℂ) (k : ℕ) :
     ‖trial ψ f‖ ^ 2 * ‖trial ψ (f ^ k)‖ ^ 2 ≤ ‖trial ψ (f ^ (k + 1))‖ ^ 2 := by
   let m := ‖trial ψ f‖ ^ 2
@@ -165,6 +191,7 @@ theorem moment_mul_le (hn : ‖ψ‖ = 1) (f : Ω → ℂ) (k : ℕ) :
   simp only [Pi.pow_apply, norm_pow]
   linear_combination mul_nonneg (sq_nonneg ‖ψ x‖) (h x)
 
+/-- If `‖ψ‖ = 1` and `f ψ ≠ 0`, then `f^k ψ ≠ 0` for every `k`. -/
 theorem trial_pow_pos (hn : ‖ψ‖ = 1) (hf : 0 < ‖trial ψ f‖ ^ 2) (k : ℕ) :
     0 < ‖trial ψ (f ^ k)‖ ^ 2 := by
   induction k with

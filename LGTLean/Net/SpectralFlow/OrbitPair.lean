@@ -6,11 +6,25 @@ Authors: LGTLean contributors
 import LGTLean.Net.SpectralFlow.Amplification
 
 /-!
-# Multiplicative amplification using separated groups of symmetries
+# Combining two families of symmetries in separated regions
 
-Combine two whole orbits by taking products. The normalized Gram bound for the product
-is at most the product of the bounds plus the correlation error between the groups.
-This permits large buffers only near the root of a balanced tree.
+Let `V` be a finite set of sites and `X v` the finite set of basis labels at `v`. The Hilbert space
+has the orthonormal basis `Config X = ∏ v, X v`, and `supportedOperators X S` is the algebra of the
+operators that act as the identity outside `S ⊆ V`. `HasOrbitBound x W S a` means that there is a
+finite family of `n` unitaries `U i`, supported in `S` and mapping the subspace `W` into itself,
+with `∑ j, |⟨U i x, U j x⟩| ≤ n a` for every `i`. It implies `|⟨x, y⟩| ^ 2 ≤ dim W · a` for every
+unit vector `y ∈ W`.
+
+If `x` has such families in the disjoint regions `R` and `S`, with the bounds `a` and `b`, and its
+connected correlations between `R` and `S` are at most `δ`, then the products of their members form
+a family in `R ∪ S` with the bound `a b + δ`. Repeated use with pairs of equal size squares the
+bound in every step, while the correlation error only has to be small at the scale of that step.
+
+## Main results
+
+* `ManyBody.SpectralFlow.HasOrbitBound.overlap`: the bound on the overlap.
+* `ManyBody.SpectralFlow.HasOrbitBound.of_unitary`: a single unitary gives a family of two.
+* `ManyBody.SpectralFlow.HasOrbitBound.pair`: the product of two families.
 -/
 
 open Finset Matrix
@@ -25,11 +39,15 @@ variable {V : Type*} [Fintype V] [DecidableEq V] {X : V → Type*}
   {x y : EuclideanSpace ℂ (Config X)} {W : Submodule ℂ (EuclideanSpace ℂ (Config X))}
   {R S : Finset V} {a b δ c : ℝ}
 
+/-- If `x` has a family of symmetries of `W` with the bound `a`, then `|⟨x, y⟩| ^ 2 ≤ dim W · a` for
+every unit vector `y ∈ W`. -/
 theorem overlap (h : HasOrbitBound x W S a) (hy : y ∈ W) (hy' : ‖y‖ = 1) :
     ‖⟪x, y⟫_ℂ‖ ^ 2 ≤ Module.finrank ℂ W * a := by
   obtain ⟨ι, f, n, U, hu, hw, _, hg⟩ := h
   exact overlap_le_of_gram hu hw hg hy hy'
 
+/-- Let `x` be a unit vector and `U` a unitary supported in `S` that maps `W` into itself, with
+`1 + |⟨x, U x⟩| ≤ 2 a`. Then the family `{1, U}` has the bound `a`. -/
 theorem of_unitary {U : Matrix (Config X) (Config X) ℂ} (hx : ‖x‖ = 1)
     (hU : U ∈ unitary _) (hw : W ≤ W.comap (toEuclideanLin U))
     (hs : U ∈ supportedOperators X S) (ha : 1 + ‖expect x U‖ ≤ 2 * a) :
@@ -75,7 +93,9 @@ private theorem inner_le {A B C D : Matrix (Config X) (Config X) ℂ}
   rw [← expect_star_mul, ← expect_star_mul, ← expect_star_mul, he, ← norm_mul]
   exact sub_le_iff_le_add'.1 ((norm_sub_norm_le ..).trans h)
 
-/-- **A pair of disjoint orbits gives multiplicative suppression.** -/
+/-- **The product of two families.** Let `x` have families with the bounds `a` and `b` in disjoint
+regions `R` and `S`, and connected correlations at most `δ` between `R` and `S`. Then it has a
+family in `R ∪ S` with every bound `c ≥ a b + δ`. -/
 theorem pair (hR : HasOrbitBound x W R a) (hS : HasOrbitBound x W S b)
     (hdis : Disjoint R S) (hc : CorrelationBound x R S δ) (hle : a * b + δ ≤ c) :
     HasOrbitBound x W (R ∪ S) c := by

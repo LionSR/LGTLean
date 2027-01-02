@@ -10,11 +10,33 @@ import QICLean.ManyBody.Hamiltonian.InteractionPicture
 /-!
 # One step of spectral flow
 
-The filtered intertwiner carries one low space exactly into the next for close Hamiltonians.
-It need not be unitary. The exponential of the generator is unitary and differs from the
-intertwiner by at most `d² ‖B‖² (m₂ + m₁²)` for a step `H ↦ H + d B`, where `m₁, m₂` are
-absolute moments of the filter. Neither the norm of the Hamiltonian nor the number of levels
-enters. This gives a product construction of transport without a choice of eigenvector phases.
+Let `H` and `B` be Hermitian matrices and let `w = balancedKernel p s` be the normalized filter of
+index `p ≥ 1` and bandwidth `s > 0`. We compare two matrices that describe the change of basis from
+`H` to `H + d B`:
+
+* the filtered intertwiner
+  `balancedIntertwiner p s (H + d B) H = ∫ w(t) exp (i t (H + d B)) exp (-i t H) dt`, which maps a
+  low-energy subspace of `H` exactly into the one of `H + d B` under a gap condition
+  (`LGT.IsGappedVacua.mapsTo_balancedIntertwiner`), but need not be unitary;
+* the unitary `exp (i d K)`, where `K = generator p s H B` is the generator of the spectral flow.
+
+With the absolute moments `m_j = ∫ |w(t)| |t| ^ j dt` of the filter, the distance of the two in
+operator norm is at most
+
+    (m₁ ^ 2 + m₂) ‖B‖ ^ 2 d ^ 2.
+
+Neither `‖H‖` nor the dimension enters. Both matrices have the same expansion to first order in `d`,
+and the remainders are estimated by Duhamel's formula.
+
+## Main definitions
+
+* `LGT.balancedIntertwiner`: the filtered intertwiner of two Hamiltonians.
+
+## Main results
+
+* `ManyBody.SpectralFlow.norm_relative_sub_le`: the first-order expansion of
+  `exp (i t (H + B)) exp (-i t H)`.
+* `ManyBody.SpectralFlow.norm_step_sub_intertwiner_le`: the estimate above.
 -/
 
 open Matrix MeasureTheory SpectralFilter LGT LGT.PeriodicAverage
@@ -22,7 +44,8 @@ open scoped Matrix.Norms.L2Operator
 
 noncomputable section
 
-/-- The filtered overlap with an index-uniform moment bound. -/
+/-- The matrix `∫ w(t) exp (i t H) exp (-i t H') dt` with the normalized filter
+`w = balancedKernel p s`. -/
 def LGT.balancedIntertwiner {n : Type*} [Fintype n] [DecidableEq n] (p : ℕ) (s : ℝ)
     (H H' : Matrix n n ℂ) : Matrix n n ℂ :=
   ∫ t : ℝ, (balancedKernel p s t : ℂ) • relativePropagator H H' t
@@ -40,7 +63,8 @@ theorem abs_le_of_uIoc {u t : ℝ} (hu : u ∈ Set.uIoc 0 t) : |u| ≤ |t| := by
     rw [abs_of_nonpos hu.2, abs_of_nonpos h]
     exact neg_le_neg hu.1.le
 
-/-- The first order of the relative evolution, with a uniform remainder. -/
+/-- For Hermitian `H`, `B` and real `t`, the matrix `exp (i t (H + B)) exp (-i t H)` differs from
+`1 + i ∫₀ᵗ exp (i u H) B exp (-i u H) du` by at most `t ^ 2 ‖B‖ ^ 2` in norm. -/
 theorem norm_relative_sub_le (hH : H.IsHermitian) (hB : B.IsHermitian) (t : ℝ) :
     ‖relativePropagator (H + B) H t - 1 - Complex.I • primitive H B t‖ ≤ |t| ^ 2 * ‖B‖ ^ 2 := by
   let U := interactionPropagator H B
@@ -85,6 +109,9 @@ private theorem norm_step_sub_le (hB : B.IsHermitian) (d : ℝ) :
   simpa only [zero_add, relativePropagator, h0, mul_one, primitive, h1,
     intervalIntegral.integral_const, sub_zero] using norm_relative_sub_le isHermitian_zero hB d
 
+/-- For Hermitian `H`, `B`, `p ≥ 1` and `s > 0`, the filtered intertwiner of `H + d B` and `H`
+differs from `1 + i d · generator p s H B` by at most `m₂ d ^ 2 ‖B‖ ^ 2`, where `m₂` is the second
+absolute moment of the filter. -/
 theorem norm_intertwiner_sub_le (hp : 1 ≤ p) (hs : 0 < s) (hH : H.IsHermitian)
     (hB : B.IsHermitian) (d : ℝ) :
     ‖balancedIntertwiner p s (H + d • B) H - 1 - Complex.I • (d • generator p s H B)‖ ≤
@@ -122,7 +149,9 @@ theorem norm_intertwiner_sub_le (hp : 1 ≤ p) (hs : 0 < s) (hH : H.IsHermitian)
   apply mul_le_mul_of_nonneg_left _ (abs_nonneg _)
   simpa only [norm_smul, Real.norm_eq_abs, mul_pow, U] using norm_relative_sub_le hH hd t
 
-/-- **Unitary approximation of one filtered step.** -/
+/-- **A unitary near the filtered intertwiner.** For Hermitian `H`, `B`, `p ≥ 1`, `s > 0` and real
+`d`, the unitary `exp (i d · generator p s H B)` differs from `balancedIntertwiner p s (H + d B) H`
+by at most `(m₁ ^ 2 + m₂) ‖B‖ ^ 2 d ^ 2` in norm. -/
 theorem norm_step_sub_intertwiner_le (hp : 1 ≤ p) (hs : 0 < s) (hH : H.IsHermitian)
     (hB : B.IsHermitian) (d : ℝ) :
     ‖hermitianUnitaryPath (generator p s H B) d - balancedIntertwiner p s (H + d • B) H‖ ≤

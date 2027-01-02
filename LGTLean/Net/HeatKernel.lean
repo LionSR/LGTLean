@@ -7,11 +7,31 @@ import LGTLean.Net.HeatGaussian
 import LGTLean.Net.HeatComparison
 
 /-!
-# A quantitative Gaussian limit for a single band
+# The heat kernel of a band and its Gaussian limit
 
-Subtract the exact rest energy. The heat multiplier of the lowest dispersion can be compared to a
-Gaussian at all positive times, with error uniform in the Fourier variable. This is the scalar
-propagation kernel of a band, without any matrix-valued form factor.
+Let `E` be a continuous function of the momentum `k ∈ [-π, π]^D`, the dispersion of a band, whose
+minimum in the estimates below is at `k = 0`. Its heat kernel, without the energy at rest, is
+
+`K_t(x) = (2π)^{-D} ∫_{[-π, π]^D} e^{-t (E k - E 0)} e^{i k·x} dk`.
+
+Suppose that on the cube `E k - E 0 ≥ 2 c b |k|²` and `|E k - E 0 - b |k|²| ≤ b (ε |k|² + A |k|⁴)`,
+with `b > 0`, `0 < c ≤ 1/2` and `ε, A ≥ 0`. Then for all `t > 0` and all `x ∈ ℝ^D`
+
+`|(4π b t)^{D/2} K_t(x) - e^{-|x|² / (4 b t)}| ≤ c^{-D/2} (ε / c + (4 A / c² + 1 / c) / (b t))`.
+
+For `ε = 0` the error is of order `1 / t`, uniformly in `x`. The constant in parentheses is
+`LGT.heatError c ε A (b t)`; the pointwise estimate of the integrand is that of
+`LGTLean/Net/HeatComparison.lean`, and its integral is a Gaussian one.
+
+## Main definitions
+
+* `LGT.HasHeatEstimate`: the hypotheses on `E`.
+* `LGT.heatIntegral`, `LGT.bandHeatKernel`, `LGT.heatScale`: the integral, `K_t(x)` and
+  `(4π r)^{D/2}`.
+
+## Main results
+
+* `LGT.HasHeatEstimate.kernel`: the displayed estimate.
 -/
 
 open Finset Real Filter MeasureTheory
@@ -24,30 +44,41 @@ open scoped Topology
 
 variable {D : ℕ}
 
-/-- The dispersion above the rest energy is bounded below by a quadratic
-and approximated by `b |k|²`, with an optional relative error `ε`. -/
+/-- The continuous dispersion `E` satisfies `E k - E 0 ≥ 2 c b |k|²` and
+`|E k - E 0 - b |k|²| ≤ b (ε |k|² + A |k|⁴)` for `k ∈ [-π, π]^D`, with `b > 0`, `0 < c ≤ 1/2`,
+`ε ≥ 0` and `A ≥ 0`. -/
 structure HasHeatEstimate (E : (Fin D → ℝ) → ℝ) (b c ε A : ℝ) : Prop where
+  /-- The dispersion is continuous. -/
   continuous : Continuous E
+  /-- The coefficient `b` of `|k|²` is positive. -/
   pos : 0 < b
+  /-- The constant `c` is positive. -/
   decay : 0 < c
+  /-- The constant `c` is at most `1/2`. -/
   small : 2 * c ≤ 1
+  /-- The relative error `ε` of the quadratic term is nonnegative. -/
   relative : 0 ≤ ε
+  /-- The constant `A` of the quartic error is nonnegative. -/
   fourth : 0 ≤ A
+  /-- The quadratic lower bound on the cube. -/
   lower : ∀ k ∈ brillouinZone D, 2 * c * b * momentumSq k ≤ E k - E 0
+  /-- The approximation by `b |k|²` on the cube. -/
   approx : ∀ k ∈ brillouinZone D, |E k - E 0 - b * momentumSq k| ≤
     b * (ε * momentumSq k + A * (momentumSq k) ^ 2)
 
-/-- Fourier integral in the principal chart with the rest energy removed. -/
+/-- The integral `∫ e^{-t (E k - E 0)} e^{i k·x} dk` over the cube `[-π, π]^D`. -/
 def heatIntegral (E : (Fin D → ℝ) → ℝ) (t : ℝ) (x : Fin D → ℝ) : ℂ :=
   ∫ k in brillouinZone D, (exp (-(t * (E k - E 0))) : ℂ) * heatPhase x k
 
-/-- Probability-Haar normalization of the integral. -/
+/-- The heat kernel `(2π)^{-D} ∫ e^{-t (E k - E 0)} e^{i k·x} dk` of the band, with the integral
+over `[-π, π]^D`. -/
 def bandHeatKernel (E : (Fin D → ℝ) → ℝ) (t : ℝ) (x : Fin D → ℝ) : ℂ :=
   heatIntegral E t x / ((2 * π) ^ D : ℝ)
 
-/-- Heat kernel scale `(4πbt)^(D/2)`, with `r = bt`. -/
+/-- The factor `(4π r)^{D/2}`, with `r = b t` in the applications. -/
 def heatScale (D : ℕ) (r : ℝ) := (4 * π * r) ^ ((D : ℝ) / 2)
 
+/-- For `r > 0`, `(4π r)^{D/2}` times the Gaussian integral `(π / r)^{D/2}` is `(2π)^D`. -/
 theorem heatScale_mul_volume {r : ℝ} (hr : 0 < r) :
     heatScale D r * gaussianVolume D r = (2 * π) ^ D := by
   rw [heatScale, gaussianVolume, ← Real.mul_rpow (by positivity) (by positivity),
@@ -63,6 +94,9 @@ variable {E : (Fin D → ℝ) → ℝ} {b c ε A t : ℝ} (h : HasHeatEstimate E
 
 include h
 
+/-- For `t > 0`, the integrand of the heat kernel, extended by zero outside the cube, differs from
+`e^{-b t |k|²} e^{i k·x}` by at most `heatError c ε A (b t) * e^{-c b t |k|²}`, for every `k ∈ ℝ^D`.
+-/
 theorem pointwise (ht : 0 < t) (x k : Fin D → ℝ) :
     ‖(brillouinZone D).indicator
         (fun u ↦ (exp (-(t * (E u - E 0))) : ℂ) * heatPhase x u) k -
@@ -81,6 +115,8 @@ theorem pointwise (ht : 0 < t) (x k : Fin D → ℝ) :
       Complex.norm_real, Real.norm_eq_abs, abs_of_pos (exp_pos _)]
     exact heat_error_outside h.decay h.small h.relative h.fourth hr (momentumSq_outside hk)
 
+/-- For `t > 0`, `heatIntegral E t x` differs from `(π / (b t))^{D/2} e^{-|x|² / (4 b t)}` by at
+most `heatError c ε A (b t) * (π / (c b t))^{D/2}`. -/
 theorem integral (ht : 0 < t) (x : Fin D → ℝ) :
     ‖heatIntegral E t x - (gaussianVolume D (b * t) : ℂ) *
       (exp (-momentumSq x / (4 * (b * t))) : ℂ)‖ ≤
@@ -100,7 +136,9 @@ theorem integral (ht : 0 < t) (x : Fin D → ℝ) :
   exact norm_integral_le_of_norm_le
     ((integrable_momentum_gaussian hc).const_mul _) (Eventually.of_forall (h.pointwise ht x))
 
-/-- **Uniform in position**, with separate quadratic and quartic errors. -/
+/-- **Gaussian limit of the heat kernel.** For all `t > 0` and `x ∈ ℝ^D`, `|(4π b t)^{D/2} K_t(x) -
+e^{-|x|² / (4 b t)}| ≤ heatError c ε A (b t) / c^{D/2}`, where `K_t` is the heat kernel of the band.
+-/
 theorem kernel (ht : 0 < t) (x : Fin D → ℝ) :
     ‖(heatScale D (b * t) : ℂ) * bandHeatKernel E t x -
       (exp (-momentumSq x / (4 * (b * t))) : ℂ)‖ ≤

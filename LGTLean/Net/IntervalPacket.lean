@@ -8,12 +8,28 @@ import Mathlib.Analysis.Fourier.AddCircle
 import Mathlib.MeasureTheory.Measure.CharacteristicFunction.Basic
 
 /-!
-# Sampling a packet with uniform energy on an interval
+# Time samples of a vector with a uniform energy distribution
 
-For an interval of width `w` the time step `2π / w` gives an orthonormal
-sequence of translates. Use the circle of circumference `w` to compare
-all inner products along the orbit, including at nonintegral times.
-The flow acts on the original Hilbert space.
+Let `U t = e^{-itH}` be a strongly continuous unitary group on a complex inner product space and `x`
+a vector whose energy distribution is the uniform distribution on an interval `(a, a + w]` of width
+`w > 0`, `⟨x, U t x⟩ = w⁻¹ ∫_a^{a+w} e^{-ite} de` (`ManyBody.UnitaryFlow.IsIntervalPacket U x a w`).
+Then the vectors `U (2π n / w) x`, `n ∈ ℤ`, are orthonormal.
+
+The orbit of `x` is unitarily equivalent to the functions `e ↦ e^{-ite}` on the interval, considered
+as functions on the circle `ℝ / wℤ` with the normalized Haar measure
+(`ManyBody.UnitaryFlow.intervalWave a w t`). At the times `2π n / w` they are, up to sign
+conventions, the Fourier basis of the circle. In particular, if the inner product space is complete,
+it contains a copy of the whole space `L²` of the circle.
+
+## Main definitions
+
+* `ManyBody.UnitaryFlow.intervalLaw a w`: the uniform distribution on `(a, a + w]`.
+
+## Main results
+
+* `ManyBody.UnitaryFlow.IsIntervalPacket.orthonormal`: the samples are orthonormal.
+* `ManyBody.UnitaryFlow.exists_interval_isometry`: an isometry from `L²` of the circle that maps
+  `intervalWave a w t` to the vector at the time `t`, for all real `t`.
 -/
 
 open Filter MeasureTheory Set Topology
@@ -23,7 +39,8 @@ noncomputable section
 
 namespace ManyBody.UnitaryFlow
 
-/-- Uniform energy in an interval with left endpoint `a` and positive width `w`. -/
+/-- The uniform distribution on the interval `(a, a + w]`, for `w > 0`: the density is `1 / w` with
+respect to the Lebesgue measure. -/
 def intervalLaw (a w : ℝ) : Measure ℝ :=
   (ENNReal.ofReal w)⁻¹ • volume.restrict (Ioc a (a + w))
 
@@ -36,6 +53,7 @@ theorem intervalLaw_probability (a : ℝ) {w : ℝ} (hw : 0 < w) :
   rw [intervalLaw, smul_apply, Measure.restrict_apply_univ, Real.volume_Ioc,
     add_sub_cancel_left, smul_eq_mul, ENNReal.inv_mul_cancel (by positivity) ENNReal.ofReal_ne_top]
 
+/-- The uniform distribution is also carried by `[a, a + w)`. -/
 theorem ae_intervalLaw (a w : ℝ) : ∀ᵐ z ∂intervalLaw a w, z ∈ Ico a (a + w) := by
   have hm : intervalLaw a w ≪ volume.restrict (Ioc a (a + w)) :=
     Measure.AbsolutelyContinuous.rfl.smul_left _
@@ -45,17 +63,20 @@ theorem ae_intervalLaw (a w : ℝ) : ∀ᵐ z ∂intervalLaw a w, z ∈ Ico a (a
     ae_restrict_of_ae hn] with z hz hn
   exact ⟨hz.1.le, lt_of_le_of_ne hz.2 hn⟩
 
-/-- A packet specified by its survival amplitude, with uniform law on an interval. -/
+/-- The energy distribution of `x` is the uniform distribution on an interval with the left end
+point `a` and the width `w > 0`. -/
 structure IsIntervalPacket {K : Type*} [NormedAddCommGroup K] [InnerProductSpace ℂ K]
     (U : UnitaryFlow K) (x : K) (a w : ℝ) : Prop where
+  /-- The width is positive. -/
   width_pos : 0 < w
+  /-- `⟨x, U t x⟩ = ∫ e^{-ite} dμ(e)` with the uniform distribution `μ`. -/
   amplitude (t : ℝ) : ⟪x, U t x⟫_ℂ = charFun (intervalLaw a w) (-t)
 
 section Phase
 
 variable (a w : ℝ) [hw : Fact (0 < w)]
 
-/-- The phase at time `t` in the energy representation on the circle. -/
+/-- The function `e ↦ e^{-ite}` for `a < e ≤ a + w`, as a function on the circle `ℝ / wℤ`. -/
 def intervalPhase (t : ℝ) : AddCircle w → ℂ :=
   AddCircle.liftIoc w a fun e ↦ Complex.exp (-(t : ℂ) * e * Complex.I)
 
@@ -69,7 +90,7 @@ theorem memLp_intervalPhase (t : ℝ) :
     exact (by fun_prop : Measurable _).aestronglyMeasurable
   · simp [intervalPhase, AddCircle.liftIoc, Complex.norm_exp]
 
-/-- A unit vector of phases indexed by energies modulo the width. -/
+/-- The function `e ↦ e^{-ite}`, `a < e ≤ a + w`, as an element of `L²` of the circle `ℝ / wℤ`. -/
 def intervalWave (t : ℝ) : Lp ℂ 2 (@AddCircle.haarAddCircle w hw) :=
   (memLp_intervalPhase a w t).toLp _
 
@@ -83,6 +104,8 @@ section Fourier
 
 variable (a w : ℝ) [hw : Fact (0 < w)]
 
+/-- `⟨intervalWave s, intervalWave t⟩ = ∫ e^{i (s - t) e} dμ(e)` with the uniform distribution `μ`
+on `(a, a + w]`. -/
 theorem inner_intervalWave (s t : ℝ) :
     ⟪intervalWave a w s, intervalWave a w t⟫_ℂ = charFun (intervalLaw a w) (s - t) := by
   rw [L2.inner_def]
@@ -102,6 +125,8 @@ theorem inner_intervalWave (s t : ℝ) :
   congr 1
   ring
 
+/-- At the time `-2π n / w` the function `intervalWave` is the `n`-th element of the Fourier basis
+of the circle. -/
 theorem intervalWave_sample (n : ℤ) :
     intervalWave a w (-n * (2 * π / w)) = AddCircle.fourierBasis n := by
   apply Lp.ext
@@ -121,12 +146,15 @@ end Fourier
 variable {K : Type*} [NormedAddCommGroup K] [InnerProductSpace ℂ K]
   {U : UnitaryFlow K} {x : K} {a w : ℝ}
 
+/-- `⟨U s x, U t x⟩ = ∫ e^{i (s - t) e} dμ(e)` with the uniform distribution `μ` on the interval. -/
 theorem IsIntervalPacket.inner (hx : U.IsIntervalPacket x a w) (s t : ℝ) :
     ⟪U s x, U t x⟫_ℂ = charFun (intervalLaw a w) (s - t) := by
   rw [U.inner_apply_left, ← U.map_add, hx.amplitude]
   congr 1
   ring
 
+/-- Let `⟨y s, y t⟩ = ∫ e^{i (s - t) e} dμ(e)` with the uniform distribution `μ` on an interval of
+width `w`. Then the vectors `y (-2π n / w)`, `n ∈ ℤ`, are orthonormal. -/
 theorem orthonormal_interval_samples {y : ℝ → K} [Fact (0 < w)]
     (hy : ∀ s t, ⟪y s, y t⟫_ℂ = charFun (intervalLaw a w) (s - t)) :
     Orthonormal ℂ (fun n : ℤ ↦ y (-n * (2 * π / w))) := by
@@ -135,15 +163,17 @@ theorem orthonormal_interval_samples {y : ℝ → K} [Fact (0 < w)]
   rw [hy, ← inner_intervalWave, intervalWave_sample, intervalWave_sample]
   exact orthonormal_iff_ite.mp AddCircle.fourierBasis.orthonormal _ _
 
-/-- All samples one period `2π / w` apart are mutually orthogonal and have norm one. -/
+/-- **The vectors `U (2π n / w) x`, `n ∈ ℤ`, are orthonormal**, if the energy distribution of `x` is
+uniform on an interval of width `w`. -/
 theorem IsIntervalPacket.orthonormal (hx : U.IsIntervalPacket x a w) :
     Orthonormal ℂ (fun n : ℤ ↦ U (n * (2 * π / w)) x) := by
   have : Fact (0 < w) := ⟨hx.width_pos⟩
   simpa only [Function.comp_def, Int.cast_neg, neg_neg] using
     (orthonormal_interval_samples (y := fun t ↦ U t x) hx.inner).comp Neg.neg neg_injective
 
-/-- To identify a vector in the image it suffices to check its norm and
-its inner products against the Fourier samples. -/
+/-- Let `V` be an isometry from `L²` of the circle and `v` a function in this space. A vector `z`
+with the norm of `v` and the same inner products with the images of the Fourier basis is equal to
+`V v`. -/
 theorem interval_isometry_eq [CompleteSpace K] [hw : Fact (0 < w)]
     (V : Lp ℂ 2 (@AddCircle.haarAddCircle w hw) →ₗᵢ[ℂ] K)
     {v : Lp ℂ 2 (@AddCircle.haarAddCircle w hw)} {z : K}
@@ -165,9 +195,9 @@ theorem interval_isometry_eq [CompleteSpace K] [hw : Fact (0 < w)]
     V.inner_map_map, ← inner_conj_symm z, ht, inner_conj_symm, hz]
   abel
 
-/-- The uniform energy law forces a full copy of the space of square integrable
-functions on the interval. Under this isometry a phase at any real time is the
-corresponding vector of the family. -/
+/-- Let `⟨y s, y t⟩ = ∫ e^{i (s - t) e} dμ(e)` in a complex Hilbert space, with the uniform
+distribution `μ` on an interval of width `w`. There is a linear isometry from `L²` of the circle
+`ℝ / wℤ` into the Hilbert space that maps `intervalWave a w t` to `y t` for every real `t`. -/
 theorem exists_interval_isometry [CompleteSpace K] [hw : Fact (0 < w)] {y : ℝ → K}
     (hy : ∀ s t, ⟪y s, y t⟫_ℂ = charFun (intervalLaw a w) (s - t)) :
     ∃ V : Lp ℂ 2 (@AddCircle.haarAddCircle w hw) →ₗᵢ[ℂ] K,

@@ -9,13 +9,18 @@ import Mathlib.Analysis.Calculus.Deriv.Polynomial
 import Mathlib.Analysis.Complex.RealDeriv
 
 /-!
-# Generic multiplicity of a root
+# The multiplicity of a root in an analytic family of polynomials
 
-Fix an energy `z` and an analytic family of nonzero polynomials.
-The multiplicity of `z` equals its minimum almost everywhere.
-Indeed, if the minimum is `m`, the `m`th derivative in the spectral
-variable does not vanish at a point of minimum multiplicity.
-Larger multiplicity forces it to vanish.
+Let `P q` be a family of nonzero complex polynomials, with a parameter `q` in a real vector space
+`X` of finite dimension, such that `(u, z) ↦ P (q + u k) (z)` is real analytic on `ℝ²` for all
+`q, k ∈ X`. Fix a real number `z` such that the multiplicity of `z` as a root of `P k` is measurable
+in `k`. Then the multiplicity of `z` as a root of `P k` is equal to its minimum over all parameters,
+for almost every `k` (`LGT.ae_rootMultiplicity_eq_sInf`). The minimum is often zero, and then `z` is
+not a root of `P k` for almost every `k`.
+
+Let the minimum `m` be attained at `q`. The `m`-th derivative of `P q` in the variable does not
+vanish at `z`, but that of `P k` does if the multiplicity at `k` is greater than `m`. An analytic
+function that is not zero on a line vanishes only on a set of measure zero on this line.
 -/
 
 open Filter MeasureTheory Polynomial Set Topology
@@ -52,9 +57,9 @@ variable {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
   [MeasurableSpace X] [BorelSpace X] [FiniteDimensional ℝ X]
   {μ : Measure X} [μ.IsAddHaarMeasure] {P : X → Polynomial ℂ}
 
-/-- For each fixed real energy the algebraic multiplicity in a
-family analytic on lines is almost everywhere its minimum.
-Zero multiplicity is allowed. -/
+/-- Let the polynomials `P q ≠ 0` be real analytic in the parameter along every line, jointly with
+the variable, and let `z` be a real number whose multiplicity as a root of `P k` is measurable in
+`k`. Then this multiplicity is equal to its minimum over all parameters for almost every `k`. -/
 theorem ae_rootMultiplicity_eq_sInf
     (ha : ∀ q k : X, ∀ p : ℝ × ℝ,
       AnalyticAt ℝ (fun u : ℝ × ℝ ↦ (P (q + u.1 • k)).eval (u.2 : ℂ)) p)

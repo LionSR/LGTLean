@@ -7,12 +7,37 @@ import LGTLean.Net.FlowComparison
 import LGTLean.Net.SpectralFlow.Geometry
 
 /-!
-# Changing the Hamiltonian by one shell
+# Cutting off a Hamiltonian outside a ball
 
-Cut off the Hamiltonian by retaining terms centred up to radius `r` about `x`. The change of the
-evolution of a term at `x` on increasing `r` by one is exponentially small outside the light cone.
-Comparing consecutive cutoffs suffices for a telescoping expansion of the generator. In particular,
-we only need volume control at a single radius in this estimate.
+`g : Geometry V D m` is a pseudodistance `g.dist` with natural values on the finite set `V` of
+sites, such that every closed ball of radius `r` has at most `D (1 + r) ^ m` points. Let `T x`, for
+`x ∈ V`, be self-adjoint elements of a C*-algebra with a net `𝔄` of local algebras, with `T x` in
+the algebra of the ball of radius one about `x` and `‖T x‖ ≤ M` (`IsLocal 𝔄 g M T`). The cut off
+Hamiltonian `H_r = cutoff g T x r` is the sum of the `T y` with `y` in the ball of radius `r` about
+`x`.
+
+For `B` in the algebra of the ball of radius one about `x`, the evolutions
+`τ_r(B) = exp (i t H_r) B exp (-i t H_r)` for consecutive radii satisfy
+
+    ‖τ_{r+1}(B) - τ_r(B)‖ ≤ ‖B‖ min 2 (C exp (v |t| - (r + 1) / 2)),
+
+with `C = shellConst D m M` and `v = speed D m M` independent of the number of sites. Hence the full
+evolution of `B` is a telescoping sum over the radii whose terms decay exponentially outside the
+light cone `r = 2 v |t|`.
+
+For the proof, Duhamel's formula bounds the difference by the integral of the commutators of
+`τ_r(B)` with the terms in the added shell. These are controlled by the propagation bound
+`ManyBody.SpectralFlow.HasTail.flow` for the weight `exp (-ρ)`.
+
+## Main definitions
+
+* `ManyBody.SpectralFlow.IsLocal`: a family of terms of range one.
+* `ManyBody.SpectralFlow.cutoff`: the sum of the terms with centre in a ball.
+* `ManyBody.SpectralFlow.speed`, `ManyBody.SpectralFlow.shellConst`: the constants.
+
+## Main results
+
+* `ManyBody.SpectralFlow.IsLocal.flow_cutoff_sub_le`: the estimate above.
 -/
 
 open Finset ProductFormula LGT.PeriodicAverage
@@ -21,7 +46,7 @@ noncomputable section
 
 namespace ManyBody.SpectralFlow
 
-/-- Speed in the estimate for the difference of consecutive cutoffs. -/
+/-- The speed `2 strength D m M 1 1 1 + 1` in the comparison of two consecutive cutoffs. -/
 def speed (D : ℝ) (m : ℕ) (M : ℝ) : ℝ := 2 * strength D m M 1 1 1 + 1
 
 theorem speed_pos (D : ℝ) (m : ℕ) {M : ℝ} (hM : 0 ≤ M) : 0 < speed D m M := by
@@ -29,7 +54,8 @@ theorem speed_pos (D : ℝ) (m : ℕ) {M : ℝ} (hM : 0 ≤ M) : 0 < speed D m M
   have := strength_nonneg D m hM 1 1 1
   positivity
 
-/-- The prefactor for a shell, independent of its radius and of the number of sites. -/
+/-- The prefactor in the comparison of two consecutive cutoffs. It depends only on the growth
+constants `D`, `m` and on the bound `M` on the terms. -/
 def shellConst (D : ℝ) (m : ℕ) (M : ℝ) : ℝ :=
   2 * M * volumeBound D m 1 * Real.exp 2 * D * Real.stretchedPolynomialBound (1 / 2) 1 m
 
@@ -67,13 +93,17 @@ private theorem combine_shell {D M b t : ℝ} (hD : 0 ≤ D) (hM : 0 ≤ M) (hb 
 variable {V A : Type*} [Fintype V] [CStarAlgebra A]
   {𝔄 : LocalNet ℂ V A} {D M : ℝ} {m : ℕ} {g : Geometry V D m} {T : V → A} {B : A}
 
-/-- One self-adjoint term at each centre, with range one in the chosen distance. -/
+/-- One term `T x` for each site `x`: self-adjoint, in the algebra of the ball of radius one about
+`x`, and of norm at most `M`. -/
 structure IsLocal (𝔄 : LocalNet ℂ V A) (g : Geometry V D m) (M : ℝ) (T : V → A) : Prop where
+  /-- Every term is self-adjoint. -/
   selfAdjoint : ∀ x, IsSelfAdjoint (T x)
+  /-- The term at `x` lies in the algebra of the ball of radius one about `x`. -/
   mem : ∀ x, T x ∈ 𝔄.region (g.ball x 1)
+  /-- Every term has norm at most `M`. -/
   norm_le : ∀ x, ‖T x‖ ≤ M
 
-/-- Retain all terms with centres in a ball. -/
+/-- The sum of the terms `T y` with `y` in the ball of radius `r` about `x`. -/
 def cutoff (g : Geometry V D m) (T : V → A) (x : V) (r : ℕ) : A := ∑ y ∈ g.ball x r, T y
 
 namespace IsLocal
@@ -85,10 +115,14 @@ theorem cutoff_selfAdjoint (h : IsLocal 𝔄 g M T) (x : V) (r : ℕ) :
     IsSelfAdjoint (cutoff g T x r) :=
   isSelfAdjoint_sum _ (fun y _ ↦ h.selfAdjoint y)
 
+/-- The Hamiltonian cut off at radius `r` lies in the algebra of the ball of radius `r + 1`. -/
 theorem cutoff_mem (h : IsLocal 𝔄 g M T) (x : V) (r : ℕ) :
     cutoff g T x r ∈ 𝔄.region (g.ball x (r + 1)) :=
   sum_mem fun y hy ↦ 𝔄.mem_region_of_subset (g.ball_subset hy 1) (h.mem y)
 
+/-- Let `B` lie in the algebra of the ball of radius one about `x`. Its evolution for the time `t`
+under a cut off Hamiltonian has the tail `2 ‖B‖ exp (2 strength D m M 1 1 1 |t|) ω`, where
+`ω y = exp (-(dist x y - 1))`, the distance being cut off at zero. -/
 theorem cutoff_hasTail (h : IsLocal 𝔄 g M T) (hD : 0 ≤ D) (hM : 0 ≤ M)
     {x : V} (hB : B ∈ 𝔄.region (g.ball x 1)) (r : ℕ) (t : ℝ) :
     HasTail 𝔄 (weight (fun y ↦ g.dist x y - 1) 1 1)
@@ -154,7 +188,10 @@ private theorem commutator_shell (h : IsLocal 𝔄 g M T) (hD : 0 ≤ D) (hM : 0
     (mul_le_mul (mul_le_mul_of_nonneg_right h3 (by positivity)) (h.norm_le y)
       (norm_nonneg _) (by positivity)) hω hn (by positivity))
 
-/-- **Exponential sensitivity to one shell.** The constant and speed are uniform in the system. -/
+/-- **Exponentially small effect of one shell.** For `B` in the algebra of the ball of radius one
+about `x` and every real `t`, the evolutions of `B` under the Hamiltonians cut off at the radii
+`r + 1` and `r` differ in norm by at most
+`‖B‖ min 2 (shellConst D m M * exp (speed D m M * |t| - (r + 1) / 2))`. -/
 theorem flow_cutoff_sub_le (h : IsLocal 𝔄 g M T) (hD : 0 ≤ D) (hM : 0 ≤ M)
     {x : V} (hB : B ∈ 𝔄.region (g.ball x 1)) (r : ℕ) (t : ℝ) :
     ‖flow (cutoff g T x (r + 1)) t B - flow (cutoff g T x r) t B‖ ≤

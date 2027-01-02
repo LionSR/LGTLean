@@ -52,7 +52,7 @@ For a bounded `A` the core is the whole space
 Childs, Su, Tran, Wiebe and Zhu, arXiv:1912.08854, `prefactor.tex`, for two terms. The
 bounds of any order and for any number of terms in a Banach algebra are in
 `LGTLean/Net/ProductFormula/CommutatorScaling.lean`. For a diagonal operator `A` on `ℓ²` the
-finitely supported vectors are a core (`ManyBody.UnitaryFlow.isInvariantCore_diagonalFlow`), and
+finitely supported vectors are a core (`ManyBody.isInvariantCore_diagonalFlow`), and
 `LGTLean/Net/ProductFormula/ChargeSteps.lean` gives the constants for an energy of charges.
 
 The source treats bounded operators only. Bounds of this kind for unbounded operators are due to

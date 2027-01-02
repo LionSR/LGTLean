@@ -8,11 +8,23 @@ import LGTLean.Net.OrderedGibbs
 import LGTLean.Net.PottsSiteMeans
 
 /-!
-# A spatial twist cannot change faster than the spacetime volume
+# The dependence of a twisted Potts trace on the coupling
 
-Each one-spin averaging term has thermal mean of absolute value at most one.
-The Peierls–Bogoliubov inequality then bounds the logarithmic change of the
-twisted and unrestricted partition sums between any two magnetic couplings.
+For the quantum Potts model on the `M × M` torus with the couplings `a` of the bonds and `b` of the
+sites and spatial twists `γ`, let `Z_γ(a, b) = tr e^{M H_γ}` with the Potts matrix `H_γ`, and let
+`R(b) = Z_γ(a, b) / Z_1(a, b)` be the ratio of the traces with and without twist
+(`LGT.SpaceTime.twistRatio M γ 1 a b`). Then for all `b` and `c`
+
+`|log Z_γ(a, c) - log Z_γ(a, b)| ≤ |c - b| M³` and `log R(c) - log R(b) ≤ 2 |c - b| M³`.
+
+The term with the coefficient `b` is a sum over the `M²` sites of averages over one spin, each with
+a thermal mean of modulus at most one, and the Peierls–Bogoliubov inequality compares the traces at
+two couplings. Hence `R` can only change from one given value to another over an interval of `b`
+with a length of at least order `M⁻³`.
+
+## Main results
+
+* `LGT.SpaceTime.log_twistRatio_sub_le`: the second inequality.
 -/
 
 open Matrix Finset
@@ -74,6 +86,7 @@ private theorem log_trace_le (M : ℕ) [NeZero M] (γ : Fin 2 → K) (a b c : �
   unfold pottsMatrix
   linarith only [ht, hp]
 
+/-- Without a temporal twist the ratio is `tr e^{M H_γ} / tr e^{M H_1}`. -/
 theorem spatial_twistRatio_eq (M : ℕ) [NeZero M] (γ : Fin 2 → K) (a b : ℝ) :
     twistRatio M γ 1 a b =
       (NormedSpace.exp ((M : ℝ) • pottsMatrix (M := M) γ a b)).trace /
@@ -83,7 +96,8 @@ theorem spatial_twistRatio_eq (M : ℕ) [NeZero M] (γ : Fin 2 → K) (a b : ℝ
     simp [shiftOperator, Matrix.one_apply, show (fun _ : Fin 2 → ZMod M ↦ (1 : K)) = 1 from rfl]
   rw [twistRatio, twistedTrace, h, one_mul]
 
-/-- **Lower bound on the width** between two fixed quantiles of a spatial twist. -/
+/-- For spatial twists `γ` and couplings `b`, `c` of the sites, the ratio `R` of the traces with and
+without twist satisfies `log R(c) - log R(b) ≤ 2 |c - b| M³`. -/
 theorem log_twistRatio_sub_le (M : ℕ) [NeZero M] (γ : Fin 2 → K) (a b c : ℝ) :
     Real.log (twistRatio M γ 1 a c) - Real.log (twistRatio M γ 1 a b) ≤
       2 * |c - b| * (M : ℝ) ^ 3 := by

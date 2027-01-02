@@ -37,7 +37,7 @@ bound `(T / 2) ‖V_n‖`, lines 924–984.
 * `ManyBody.PeriodicFunction T A` — the algebra; `ManyBody.PeriodicFunction.ofFun` its constructor.
 * `ManyBody.PeriodicFunction.eval`, `ManyBody.PeriodicFunction.const` — the value at a time, and the
   constant functions.
-* `ManyBody.PeriodicFunction.average`, `ManyBody.PeriodicFunction.primitive`.
+* `ManyBody.PeriodicFunction.mean`, `ManyBody.PeriodicFunction.primitive`.
 * `ManyBody.LocalNet.periodic` — the net of local functions.
 
 ## Main results

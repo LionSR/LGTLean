@@ -8,9 +8,15 @@ import LGTLean.Net.CompactResolvent
 /-!
 # Approximate eigenvectors belong to points of the spectrum
 
-If a closed operator `A` has, for every `ε > 0`, a vector `x ≠ 0` in its domain with
-`‖A x - z x‖ ≤ ε ‖x‖`, then `z` is in its spectrum (`ManyBody.mem_spectrumSet_of_approx`), which is
-one half of Weyl's criterion.
+Let `A` be a closed operator on a Hilbert space, possibly unbounded. If for every `ε > 0` there is a
+vector `x ≠ 0` in its domain with `‖A x - z x‖ ≤ ε ‖x‖`, then `z` is in its spectrum
+(`ManyBody.spectrumSet A`, the numbers `z` for which `A - z` is not a bijection from the domain onto
+the space). This is one half of Weyl's criterion. If `A - z` were bijective, its inverse would be
+bounded by the closed graph theorem, which contradicts the assumption for small `ε`.
+
+## Main results
+
+* `ManyBody.mem_spectrumSet_of_approx`: the statement above.
 -/
 
 noncomputable section
@@ -19,7 +25,9 @@ namespace ManyBody
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
 
-/-- **Approximate eigenvectors** of a closed operator belong to a point of its spectrum. -/
+/-- **Approximate eigenvectors.** Let `A` be a closed operator on a Hilbert space. If for every
+`ε > 0` there is a pair `(x, A x)` in the graph of `A` with `x ≠ 0` and `‖A x - z x‖ ≤ ε ‖x‖`, then
+`z` belongs to the spectrum of `A`. -/
 theorem mem_spectrumSet_of_approx [CompleteSpace E] {A : E →ₗ.[ℂ] E} (hA : A.IsClosed) {z : ℂ}
     (h : ∀ ε > 0, ∃ x y, (x, y) ∈ A.graph ∧ x ≠ 0 ∧ ‖y - z • x‖ ≤ ε * ‖x‖) :
     z ∈ spectrumSet A := by

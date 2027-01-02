@@ -6,11 +6,29 @@ Authors: LGTLean contributors
 import LGTLean.Net.SpectralFlow.CutGenerator
 
 /-!
-# Comparing two walks on observables
+# Comparing the ordered products of two generators
 
-Iterate a restricted generator and a full generator along a time mesh. The error bound
-only uses a tail on the full evolution. Summing the errors incurs the total elapsed time
-and the omitted weight, independently of the step size.
+`HasTail 𝔄 ω C O` means `‖[X, O]‖ ≤ C ‖X‖ ∑ x ∈ Z, ω x` for every finite region `Z` and every `X` in
+the algebra of `Z`, for a net `𝔄` of local algebras of matrices. Let `H t` and `Y t` be Hermitian
+matrices for `t ∈ ℝ` and let `U_j = unitaryWalk H d j`, `V_j = unitaryWalk Y d j` be the ordered
+products of `j` exponentials `exp (i d H(k d))` and `exp (i d Y(k d))`, `k < j`. Suppose that for
+`0 ≤ t < 1`
+
+* evolution by `H t` for the time `u` multiplies the constant of every tail for `ω` by at most
+  `exp (2 J |u|)` (`Propagates 𝔄 ω J H`);
+* for `O` with the tail `C ω`, `‖[Y t - H t, O]‖ ≤ C J ∑ x ∉ K, ω x` (`ControlsOmission`).
+
+Let `ω, J, C, d ≥ 0`. If `O` has the tail `C ω` and `j d ≤ 1`, then `U_j O U_j*` has the tail
+`exp (2 J j d) C ω`, and
+
+    ‖V_j O V_j* - U_j O U_j*‖ ≤ j d · e^{2 J} C J ∑ x ∉ K, ω x.
+
+The bound depends on the total time `j d` and not on the number of steps. Propagation is only
+assumed for `H`.
+
+## Main results
+
+* `ManyBody.SpectralFlow.unitaryWalk_comparison`: the two statements.
 -/
 
 open Finset Matrix SpectralFilter LGT.PeriodicAverage
@@ -40,8 +58,12 @@ private theorem flow_lipschitz {G : Matrix n n ℂ} (hG : IsSelfAdjoint G) (t : 
   rw [he]
   exact norm_flow_le _ _ hG
 
-/-- **An error bound proportional to the omitted weight.**
-The full evolution is the only one for which propagation needs to be checked. -/
+/-- **The error is proportional to the weight outside `K`.** Let the Hermitian matrices `H t`
+propagate tails for the weight `ω ≥ 0` with the constant `J ≥ 0`, and let `Y t` satisfy the
+commutator bound `ControlsOmission 𝔄 ω J K (Y t) (H t)` for `0 ≤ t < 1`. For `O` with the tail
+`C ω`, `C, d ≥ 0` and `j d ≤ 1`, the observable transported by the ordered product of `H` has the
+tail `exp (2 J j d) C ω`, and the one transported by the product of `Y` differs from it by at most
+`j d e^{2 J} C J ∑ x ∉ K, ω x`. -/
 theorem unitaryWalk_comparison (hH : ∀ t, (H t).IsHermitian) (hY : ∀ t, (Y t).IsHermitian)
     (hprop : Propagates 𝔄 ω J H)
     (hcut : ∀ t ∈ Set.Ico (0 : ℝ) 1, ControlsOmission 𝔄 ω J K (Y t) (H t))

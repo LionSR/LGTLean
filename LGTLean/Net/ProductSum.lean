@@ -11,8 +11,14 @@ import Mathlib.Topology.Algebra.InfiniteSum.Real
 /-!
 # Sums of products over finitely many sites
 
-For finitely many absolutely summable functions `f_e` on a type `κ`,
-`Σ_{x : E → κ} Π_e f_e(x_e) = Π_e Σ_k f_e(k)` (`LGT.hasSum_prod_pi`).
+For finitely many absolutely summable functions `f_e : κ → ℂ`, `e ∈ E`, the product
+`x ↦ ∏_e f_e(x_e)` is absolutely summable over the configurations `x : E → κ`, and
+`∑_{x : E → κ} ∏_e f_e(x_e) = ∏_e ∑_k f_e(k)`. The set `κ` may be infinite.
+
+## Main results
+
+* `LGT.summable_norm_prod_pi`: absolute summability.
+* `LGT.hasSum_prod_pi`: the value of the sum.
 -/
 
 open Filter Topology
@@ -21,7 +27,8 @@ namespace LGT
 
 variable {E κ : Type*} [Fintype E] {f : E → κ → ℂ}
 
-/-- The boxes are cofinal among the finite sets of configurations. -/
+/-- Every finite set of configurations `E → κ` is contained in `F^E` for all sufficiently large
+finite sets `F ⊆ κ`: the map `F ↦ F^E` tends to infinity along the finite sets. -/
 theorem tendsto_piFinset [DecidableEq E] : Tendsto
     (fun F : Finset κ ↦ Fintype.piFinset fun _ : E ↦ F) atTop atTop := by
   classical
@@ -43,7 +50,8 @@ theorem summable_norm_prod_pi (hf : ∀ e, Summable fun k ↦ ‖f e k‖) :
     _ ≤ _ := Finset.prod_le_prod₀ (fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ norm_nonneg _)
         fun e _ ↦ (hf e).sum_le_tsum _ fun _ _ ↦ norm_nonneg _
 
-/-- **The sum of a product over the sites is the product of the sums.** -/
+/-- **The sum of a product over the sites is the product of the sums**:
+`∑_{x : E → κ} ∏ e, f e (x e) = ∏ e, ∑ k, f e k` for absolutely summable functions `f e`. -/
 theorem hasSum_prod_pi (hf : ∀ e, Summable fun k ↦ ‖f e k‖) :
     HasSum (fun x : E → κ ↦ ∏ e, f e (x e)) (∏ e, ∑' k, f e k) := by
   classical

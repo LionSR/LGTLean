@@ -9,14 +9,21 @@ import Mathlib.LinearAlgebra.Matrix.Hermitian
 import Mathlib.Analysis.Complex.Basic
 
 /-!
-# Combining the two parity sectors of a matrix
+# The matrix with two given parity sectors
 
-On a pair exchanged by an involution the half-sum is the same-orientation
-entry and the half-difference is the opposite-orientation entry. The
-characteristic polynomial is the product of the two parity polynomials,
-including multiplicities and without assumptions on degeneracies.
+Let `A` and `B` be complex square matrices on a finite set `I`. The matrix `ManyBody.parityLift A B`
+on `I × Bool` has the entry
 
-This matrix identity is independent of gauge theory.
+`(A i j + B i j) / 2` at `((i, s), (j, t))` for `s = t`, and `(A i j - B i j) / 2` for `s ≠ t`.
+
+It commutes with the exchange of `(i, false)` and `(i, true)`, and it acts as `A` on the functions
+that are even and as `B` on those that are odd under this exchange.
+
+## Main results
+
+* `ManyBody.parityLift_hermitian`: it is Hermitian if `A` and `B` are.
+* `ManyBody.charpoly_parityLift`: its characteristic polynomial is the product of those of `A` and
+  `B`. So its eigenvalues are those of `A` and `B`, with multiplicities added.
 -/
 
 open Finset Matrix
@@ -27,13 +34,15 @@ namespace ManyBody
 
 variable {I : Type*}
 
-/-- Matrix entry in the original two orientations. -/
+/-- The number `(u + v) / 2` for `s = t` and `(u - v) / 2` for `s ≠ t`. -/
 def parityMix (s t : Bool) (u v : ℂ) : ℂ := (u + if s = t then v else -v) / 2
 
-/-- Assemble even and odd matrices in the two-orientation basis. -/
+/-- The matrix on `I × Bool` that acts as `A` on the functions with `v (i, false) = v (i, true)` and
+as `B` on those with `v (i, false) = -v (i, true)`. -/
 def parityLift (A B : Matrix I I ℂ) : Matrix (I × Bool) (I × Bool) ℂ :=
   .of fun i j ↦ parityMix i.2 j.2 (A i.1 j.1) (B i.1 j.1)
 
+/-- If `A` and `B` are Hermitian, so is `parityLift A B`. -/
 theorem parityLift_hermitian {A B : Matrix I I ℂ} (ha : A.IsHermitian) (hb : B.IsHermitian) :
     (parityLift A B).IsHermitian := by
   ext ⟨p, s⟩ ⟨q, t⟩
@@ -42,6 +51,7 @@ theorem parityLift_hermitian {A B : Matrix I I ℂ} (ha : A.IsHermitian) (hb : B
     apply_ite star, star_neg, ha.apply, hb.apply, star_ofNat]
   simp only [eq_comm (a := t)]
 
+/-- The characteristic polynomial of `parityLift A B` is the product of those of `A` and `B`. -/
 theorem charpoly_parityLift [Fintype I] [DecidableEq I] (A B : Matrix I I ℂ) :
     (parityLift A B).charpoly = A.charpoly * B.charpoly := by
   let U : Matrix (I × Bool) (I × Bool) ℂ := .of fun i j ↦

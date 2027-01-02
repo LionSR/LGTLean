@@ -6,12 +6,28 @@ Authors: LGTLean contributors
 import LGTLean.Net.Winding.Power
 
 /-!
-# The energy form of a spin Hamiltonian
+# The energy above the ground state as a form in flips
 
-The potential is arbitrary. The ground state equation removes the
-diagonal contribution. Pairing every flip with its inverse then gives
-a bound by a sum of squared differences, with equality for real
-nonnegative amplitudes.
+Let `Ω` be a finite set, `τ_a`, `a ∈ ι`, involutions of `Ω` (the flips of single spins), `b > 0`,
+and `V` a real function on `Ω`. Consider on `ℓ²(Ω)` the Hamiltonian
+
+`(H v)(x) = b ∑_a (v(x) - v(τ_a x)) + V(x) v(x)`
+
+and a real eigenvector `H ψ = E ψ`. Two statements are proved.
+
+* For every complex function `f` on `Ω`,
+  `Re ⟨f ψ, H f ψ⟩ - E ‖f ψ‖² ≤ (b/2) ∑_{a,x} |ψ(x)| |ψ(τ_a x)| |f(τ_a x) - f(x)|²`. The
+  eigenvalue equation removes the potential `V`. For `ψ ≥ 0` the proof gives an equality.
+* If `ψ > 0`, the flips commute with each other and `V(x) - V(τ_a x) ≤ D` for all `a` and `x`,
+  then `ψ(τ_a x) ≤ (1 + D/b) ψ(x)`. To see this, consider the configuration at which the quotient
+  `ψ(τ_a x) / ψ(x)` is maximal and compare the eigenvalue equations at `x` and `τ_a x`.
+
+Here `f ψ` is `LGT.Winding.trial ψ f` and the double sum is `LGT.Winding.flipForm ψ τ f`.
+
+## Main results
+
+* `LGT.Winding.form_le_of_flips`: the bound for the energy.
+* `LGT.Winding.amplitude_ratio_le`: the bound for neighbouring amplitudes.
 -/
 
 open Finset
@@ -33,9 +49,9 @@ private theorem pair_re (z w : ℂ) :
   congr 1
   ring
 
-/-- The diagonal potential cancels in the energy of a diagonal trial
-state. No condition on the signs of the real amplitudes is needed for
-the upper bound. -/
+/-- Let `(H v)(x) = b ∑_a (v(x) - v(τ_a x)) + V(x) v(x)` with involutions `τ_a`, `b ≥ 0` and a
+real potential `V`, and let `ψ` be a real eigenvector with eigenvalue `E`, of any sign. Then for
+every function `f`, `Re ⟨f ψ, H f ψ⟩ - E ‖f ψ‖² ≤ (b/2) flipForm ψ τ f`. -/
 theorem form_le_of_flips (ht : ∀ a, Function.Involutive (τ a)) (hb : 0 ≤ b)
     (V : Ω → ℝ) (hH : ∀ (v : EuclideanSpace ℂ Ω) x,
       H v x = b * (∑ a, (v x - v (τ a x))) + V x * v x)
@@ -88,9 +104,9 @@ theorem form_le_of_flips (ht : ∀ a, Function.Involutive (τ a)) (hb : 0 ≤ b)
 
 
 omit [Fintype Ω] in
-/-- A pointwise comparison of amplitudes across one flip. At a maximizer
-of the ratio, all the other flips contribute with a favourable sign. This
-uses only the oscillation of the diagonal potential across the chosen flip. -/
+/-- Let `w > 0` satisfy `b ∑_a (w(x) - w(τ_a x)) + V(x) w(x) = E w(x)` with commuting involutions
+`τ_a` and `b > 0`. If `V(x) - V(τ_a x) ≤ D` for all `a` and `x`, with `D ≥ 0`, then
+`w(τ_a x) ≤ (1 + D/b) w(x)`. -/
 theorem amplitude_ratio_le [Finite Ω] (ht : ∀ a, Function.Involutive (τ a))
     (hcomm : ∀ a c x, τ a (τ c x) = τ c (τ a x)) (hb : 0 < b)
     {D : ℝ} (hD : 0 ≤ D) {V : Ω → ℝ} (hV : ∀ a x, V x - V (τ a x) ≤ D)

@@ -6,17 +6,27 @@ Authors: LGTLean contributors
 import LGTLean.Net.SimpleTopEigenvalue
 
 /-!
-# Reflection of a wave function across a cut
+# Reflecting a wave function of two subsystems
 
-Write a real bipartite wave function as a matrix M. The positive square
-roots of M Mᵀ and Mᵀ M give two wave functions with the same reduced states
-on their respective halves. The sum of their costs for an unshifted
-quadratic bond is at most twice the cost of the original wave function,
-even if the original bond is shifted by an arbitrary real number.
+Let `X` be a finite set, the configurations of each of two subsystems, and regard a real function
+`M(x, y)` on `X × X` as a wave function. There are symmetric functions `P` and `Q` on `X × X` such
+that `P Pᵀ = M Mᵀ` and `Q Qᵀ = Mᵀ M`, which means that `P` has the same reduced state as `M` on
+the first subsystem and `Q` the same as `M` on the second; further, for every real function `s` on
+`X` and every real `t`,
 
-This is the real, diagonal form of the matrix Schwarz inequality. The
-argument below includes singular wave functions. A singular value zero
-simply contributes a zero row to both factors.
+`∑ P(x,y)² (s(x) - s(y))² + ∑ Q(x,y)² (s(x) - s(y))² ≤ 2 ∑ M(x,y)² (s(x) - s(y) - t)²`.
+
+One takes the positive square roots `P = (M Mᵀ)^{1/2}` and `Q = (Mᵀ M)^{1/2}`. Writing `M = Fᵀ G`
+with `F Fᵀ = G Gᵀ`, one has `P = Fᵀ F` and `Q = Gᵀ G`, and the inequality is an instance of the
+matrix Cauchy–Schwarz inequality. The matrix `M` may be singular.
+
+## Main definitions
+
+* `LGT.Winding.ReflectedPair`: the properties of `P` and `Q`.
+
+## Main results
+
+* `LGT.Winding.exists_reflectedPair`: existence of `P` and `Q`.
 -/
 
 open Matrix Finset
@@ -131,13 +141,21 @@ private theorem pairRows_cross (F G : X → X → ℝ) (a b : X → ℝ) :
   rw [sum_comm]
   exact sum_congr rfl fun j _ ↦ sum_congr rfl fun x _ ↦ sum_congr rfl fun y _ ↦ by ring
 
-/-- The two wave functions obtained by reflecting one half of M or
-the other. The last inequality concerns a variable on just one bond. -/
+/-- The functions `P` and `Q` are symmetric, `P` has the same reduced state as `M` on the first
+factor and `Q` the same as `M` on the second, and for every observable `s` and shift `t` the sum
+of the mean squares of `s(x) - s(y)` in `P` and `Q` is at most twice the mean square of
+`s(x) - s(y) - t` in `M`. -/
 structure ReflectedPair (M P Q : X → X → ℝ) : Prop where
+  /-- The function `P` is symmetric. -/
   left_symm (x y) : P x y = P y x
+  /-- The function `Q` is symmetric. -/
   right_symm (x y) : Q x y = Q y x
+  /-- `P Pᵀ = M Mᵀ`: the reduced states on the first factor agree. -/
   left (x x') : ∑ y, P x y * P x' y = ∑ y, M x y * M x' y
+  /-- `Q Qᵀ = Mᵀ M`: the reduced state of `Q` is that of `M` on the second factor. -/
   right (y y') : ∑ x, Q y x * Q y' x = ∑ x, M x y * M x y'
+  /-- The mean squares of `s(x) - s(y)` in `P` and `Q` add up to at most twice that of
+  `s(x) - s(y) - t` in `M`. -/
   bond (s : X → ℝ) (t : ℝ) :
     (∑ x, ∑ y, P x y ^ 2 * (s x - s y) ^ 2) +
       (∑ x, ∑ y, Q x y ^ 2 * (s x - s y) ^ 2) ≤
@@ -156,12 +174,11 @@ private theorem bond_expand (M : X → X → ℝ) (a b : X → ℝ) :
   simp only [sum_mul, mul_sum, ← sum_add_distrib, ← sum_sub_distrib]
   exact sum_congr rfl fun x _ ↦ sum_congr rfl fun y _ ↦ by ring
 
-/-- Existence of the two reflected wave functions, with no hypothesis
-of invertibility or positivity of M. The bond estimate is the real
-diagonal specialization of arXiv:1507.03079v1, Theorem 2.1, equation
-`KLSorig` (section2.tex, lines 16–30). Take c = M and the diagonal
-entries of B and A to be s − t/2 and s + t/2, respectively. Only the
-upper bound on the mixed trace is needed. -/
+/-- Every real function `M` on `X × X`, without any condition of positivity or invertibility, has
+a pair `P`, `Q` with the properties `ReflectedPair`. The inequality for a bond is the real
+diagonal specialization of arXiv:1507.03079v1, Theorem 2.1, equation `KLSorig` (section2.tex,
+lines 16–30). Take c = M and the diagonal entries of B and A to be s − t/2 and s + t/2,
+respectively. Only the upper bound on the mixed trace is needed. -/
 theorem exists_reflectedPair (M : X → X → ℝ) : ∃ P Q, ReflectedPair M P Q := by
   obtain ⟨F, G, rfl, h⟩ := factor M
   have swap (U V : X → X → ℝ) (x y) : pairRows U V x y = pairRows V U y x :=

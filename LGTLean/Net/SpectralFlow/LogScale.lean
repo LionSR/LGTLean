@@ -7,11 +7,31 @@ import LGTLean.Net.SpectralFlow.FilterRate
 import QICLean.Analysis.Real.StretchedExponentialSummability
 
 /-!
-# Almost exponential decay by choosing the filter locally
+# A logarithmic choice of the filter index
 
-Given a term of size `exp(A p^k - (a/p) x^(p/(p+1)))` for every positive integer `p`,
-take `p = 1 + floor(log(1+x))`. The bound becomes `C exp(-b x / (1+log(1+x)))`.
-All constants and the choice of index for each distance are explicit.
+The bounds of the spectral flow with filter index `p` decay like `exp (-(a / p) x ^ (p / (p + 1)))`
+in the distance `x`. This file collects the elementary inequalities for the choice
+`p = adaptiveIndex x = ⌊log (1 + x)⌋ + 1`, for which the decay becomes almost exponential. Put
+
+    logScale x = 1 + log (1 + x),    nearLinear x = x / logScale x.
+
+For `x ≥ 0` we have `1 ≤ adaptiveIndex x ≤ logScale x`, and `x ≤ e x ^ (p / (p + 1))` for
+`p = adaptiveIndex x`. Hence `(a / p) x ^ (p / (p + 1)) ≥ (a / e) nearLinear x` for `a ≥ 0`.
+
+Powers of the logarithm are absorbed by a small part of the exponent: for `A ≥ 0` and `b > 0`,
+
+    A (logScale x) ^ k ≤ logCost A b k + b x,
+    A (logScale x) ^ k ≤ logCost A b (k + 1) + b · nearLinear x.
+
+## Main definitions
+
+* `SpectralFilter.logScale`, `SpectralFilter.nearLinear`, `SpectralFilter.adaptiveIndex`.
+* `SpectralFilter.logCost`: the constant in the last two bounds.
+
+## Main results
+
+* `SpectralFilter.rpow_adaptiveIndex`: `x ≤ e x ^ (p / (p + 1))` for `p = adaptiveIndex x`.
+* `SpectralFilter.logScale_pow_le`, `SpectralFilter.logScale_pow_le_nearLinear`.
 -/
 
 noncomputable section
@@ -20,10 +40,10 @@ namespace SpectralFilter
 
 variable {x y a b A : ℝ}
 
-/-- A positive logarithmic scale on the nonnegative axis. -/
+/-- The function `1 + log (1 + x)`, which is at least one for `x ≥ 0`. -/
 def logScale (x : ℝ) : ℝ := 1 + Real.log (1 + x)
 
-/-- The almost linear exponent `x/(1+log(1+x))`. -/
+/-- The function `x / (1 + log (1 + x))`. -/
 def nearLinear (x : ℝ) : ℝ := x / logScale x
 
 theorem one_le_logScale (hx : 0 ≤ x) : 1 ≤ logScale x :=
@@ -38,6 +58,7 @@ theorem nearLinear_nonneg (hx : 0 ≤ x) : 0 ≤ nearLinear x := div_nonneg hx (
 
 theorem nearLinear_le (hx : 0 ≤ x) : nearLinear x ≤ x := div_le_self hx (one_le_logScale hx)
 
+/-- The function `x / (1 + log (1 + x))` is increasing on `x ≥ 0`. -/
 theorem nearLinear_mono (hx : 0 ≤ x) (h : x ≤ y) : nearLinear x ≤ nearLinear y := by
   rw [nearLinear, nearLinear, div_le_div_iff₀ (logScale_pos hx) (logScale_pos (hx.trans h))]
   have hy := hx.trans h
@@ -49,22 +70,24 @@ theorem nearLinear_mono (hx : 0 ≤ x) (h : x ≤ y) : nearLinear x ≤ nearLine
   unfold logScale
   linarith
 
+/-- For `x ≥ 0` and `0 ≤ a ≤ 1`, `a · nearLinear x ≤ nearLinear (a x)`. -/
 theorem mul_nearLinear_le (hx : 0 ≤ x) (ha : 0 ≤ a) (ha' : a ≤ 1) :
     a * nearLinear x ≤ nearLinear (a * x) := by
   rw [nearLinear, nearLinear, ← mul_div_assoc]
   exact div_le_div_of_nonneg_left (by positivity)
     (logScale_pos (by positivity)) (logScale_mono (by positivity) (mul_le_of_le_one_left hx ha'))
 
-/-- The logarithmic choice of filter index. -/
+/-- The index `⌊log (1 + x)⌋ + 1`. -/
 def adaptiveIndex (x : ℝ) : ℕ := ⌊Real.log (1 + x)⌋₊ + 1
 
 theorem adaptiveIndex_pos (x : ℝ) : 1 ≤ adaptiveIndex x := Nat.succ_pos _
 
+/-- For `x ≥ 0` the index `⌊log (1 + x)⌋ + 1` is at most `1 + log (1 + x)`. -/
 theorem adaptiveIndex_le (hx : 0 ≤ x) : (adaptiveIndex x : ℝ) ≤ logScale x := by
   rw [adaptiveIndex, Nat.cast_add, Nat.cast_one, add_comm, logScale]
   exact add_le_add le_rfl (Nat.floor_le (Real.log_nonneg (le_add_of_nonneg_right hx)))
 
-/-- Up to the prescribed distance the fractional power loses at most a factor of `e`. -/
+/-- For `0 ≤ x ≤ y` and `p = adaptiveIndex y`, `x ≤ e x ^ (p / (p + 1))`. -/
 theorem rpow_adaptiveIndex_of_le (hx : 0 ≤ x) (hxy : x ≤ y) :
     x ≤ Real.exp 1 * x ^ kernelExponent (adaptiveIndex y) := by
   let p := adaptiveIndex y
@@ -86,11 +109,12 @@ theorem rpow_adaptiveIndex_of_le (hx : 0 ≤ x) (hxy : x ≤ y) :
   rw [← Real.rpow_add h, kernelExponent, ← add_div, add_comm (1 : ℝ),
     div_self (by positivity), Real.rpow_one]
 
+/-- For `x ≥ 0` and `p = adaptiveIndex x`, `x ≤ e x ^ (p / (p + 1))`. -/
 theorem rpow_adaptiveIndex (hx : 0 ≤ x) :
     x ≤ Real.exp 1 * x ^ kernelExponent (adaptiveIndex x) :=
   rpow_adaptiveIndex_of_le hx le_rfl
 
-/-- Explicit intercept of a linear bound on a polynomial in `logScale`. -/
+/-- An explicit constant `c` with `A (logScale x) ^ k ≤ c + b x` for all `x ≥ 0`. -/
 def logCost (A b : ℝ) (k : ℕ) : ℝ :=
   (A * Real.stretchedPolynomialBound (1 / 2) 1 k) ^ 2 / (4 * b) + b
 
@@ -98,6 +122,7 @@ theorem logCost_nonneg (A : ℝ) (hb : 0 < b) (k : ℕ) : 0 ≤ logCost A b k :=
   unfold logCost
   positivity
 
+/-- For `A ≥ 0`, `b > 0` and `x ≥ 0`, `A (logScale x) ^ k ≤ logCost A b k + b x`. -/
 theorem logScale_pow_le (hA : 0 ≤ A) (hb : 0 < b) (k : ℕ) (hx : 0 ≤ x) :
     A * logScale x ^ k ≤ logCost A b k + b * x := by
   let t := Real.log (1 + x)
@@ -116,7 +141,8 @@ theorem logScale_pow_le (hA : 0 ≤ A) (hb : 0 < b) (k : ℕ) (hx : 0 ≤ x) :
   field_simp
   nlinarith only [sq_nonneg (A * K - 2 * b * u), congrArg (fun w ↦ 4 * b ^ 2 * w) hu]
 
-/-- Absorb a term polynomial in `log x` using a fraction of the almost linear exponent. -/
+/-- For `A ≥ 0`, `b > 0` and `x ≥ 0`,
+`A (logScale x) ^ k ≤ logCost A b (k + 1) + b · nearLinear x`. -/
 theorem logScale_pow_le_nearLinear (hA : 0 ≤ A) (hb : 0 < b) (k : ℕ) (hx : 0 ≤ x) :
     A * logScale x ^ k ≤ logCost A b (k + 1) + b * nearLinear x := by
   have h1 := logScale_pow_le hA hb (k + 1) hx

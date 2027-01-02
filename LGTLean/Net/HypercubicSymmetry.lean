@@ -6,11 +6,26 @@ Authors: LGTLean contributors
 import LGTLean.Net.QuadraticTaylor
 
 /-!
-# Isotropy of the quadratic term under discrete symmetries
+# Isotropy of the quadratic term of a function with hypercubic symmetry
 
-Invariance under individual sign changes eliminates all mixed terms. Permutations give one common
-value on coordinate vectors. The argument works in any finite dimension and uses no continuous
-rotation symmetry.
+Let `f : ℝ^D → ℝ` be invariant under the change of sign of each coordinate and under the
+permutations of the coordinates (`LGT.IsHypercubic f`), and suppose `f x = f 0 + B(x, x) + O(‖x‖⁴)`
+at the origin with a continuous bilinear form `B` (`LGT.HasQuadraticExpansion f B`). Then
+
+`B(x, x) = B(e_i, e_i) ∑ j, x_j²`
+
+for every coordinate vector `e_i`. By the symmetry `B(x, x)` is unchanged under sign changes, so by
+the parallelogram law it is the sum of its values on the coordinate axes, and by the permutations
+these are equal.
+
+## Main definitions
+
+* `LGT.reflectMomentum`, `LGT.axisMomentum`: the sign change and the permutation of coordinates.
+* `LGT.IsHypercubic`: the invariance of a function.
+
+## Main results
+
+* `LGT.HasQuadraticExpansion.isotropic`: the displayed identity.
 -/
 
 open Finset Filter
@@ -21,17 +36,20 @@ namespace LGT
 
 variable {D : ℕ}
 
-/-- Change the sign of a single coordinate. -/
+/-- The vector `x` with the sign of the coordinate `i` changed. -/
 def reflectMomentum (i : Fin D) (x : Fin D → ℝ) : Fin D → ℝ :=
   Function.update x i (-x i)
 
-/-- The action on Cartesian components. -/
+/-- The vector with the coordinates of `x` permuted by `σ`. -/
 def axisMomentum (σ : Equiv.Perm (Fin D)) (x : Fin D → ℝ) : Fin D → ℝ :=
   fun i ↦ x (σ.symm i)
 
-/-- Invariance under generators of the signed permutation group. -/
+/-- The function `f` is invariant under the sign change of each coordinate and under all
+permutations of the coordinates. -/
 structure IsHypercubic {X : Type*} (f : (Fin D → ℝ) → X) : Prop where
+  /-- Invariance under the sign change of one coordinate. -/
   reflect : ∀ i x, f (reflectMomentum i x) = f x
+  /-- Invariance under the permutations of the coordinates. -/
   permute : ∀ σ x, f (axisMomentum σ x) = f x
 
 theorem continuous_reflectMomentum (i : Fin D) : Continuous (reflectMomentum i) := by
@@ -45,6 +63,8 @@ theorem continuous_reflectMomentum (i : Fin D) : Continuous (reflectMomentum i) 
 theorem continuous_axisMomentum (σ : Equiv.Perm (Fin D)) : Continuous (axisMomentum σ) :=
   continuous_pi fun _ ↦ continuous_apply _
 
+/-- A function with hypercubic symmetry is invariant under the change of sign of any set of
+coordinates. -/
 theorem IsHypercubic.signs {X : Type*} {f : (Fin D → ℝ) → X} (h : IsHypercubic f)
     (x : Fin D → ℝ) (s : Finset (Fin D)) :
     f (fun i ↦ if i ∈ s then -x i else x i) = f x := by
@@ -56,10 +76,12 @@ theorem IsHypercubic.signs {X : Type*} {f : (Fin D → ℝ) → X} (h : IsHyperc
     funext j
     by_cases hj : j = i <;> simp [reflectMomentum, hj, hi]
 
+/-- A function with hypercubic symmetry is even. -/
 theorem IsHypercubic.even {X : Type*} {f : (Fin D → ℝ) → X} (h : IsHypercubic f)
     (x : Fin D → ℝ) : f (-x) = f x := by
   simpa using! h.signs x univ
 
+/-- A function with hypercubic symmetry has equal values at the points `a e_i` and `a e_j`. -/
 theorem IsHypercubic.single {X : Type*} {f : (Fin D → ℝ) → X} (h : IsHypercubic f)
     (i j : Fin D) (a : ℝ) : f (Pi.single i a) = f (Pi.single j a) := by
   rw [← h.permute (Equiv.swap i j) (Pi.single i a)]
@@ -69,12 +91,14 @@ theorem IsHypercubic.single {X : Type*} {f : (Fin D → ℝ) → X} (h : IsHyper
 
 variable {f : (Fin D → ℝ) → ℝ} {B : (Fin D → ℝ) [×2] → L[ℝ] ℝ}
 
+/-- If `f (t u) = f (t v)` for all real `t`, then the quadratic term of the expansion of `f` at the
+origin satisfies `B(u, u) = B(v, v)`. -/
 theorem HasQuadraticExpansion.congr (h : HasQuadraticExpansion f B) {u v : Fin D → ℝ}
     (he : ∀ t : ℝ, f (t • u) = f (t • v)) : B (fun _ ↦ u) = B (fun _ ↦ v) :=
   tendsto_nhds_unique ((h.tendsto u).congr fun t ↦ by rw [he]) (h.tendsto v)
 
-/-- The parallelogram law, even if the two inputs to the bilinear form
-are not interchangeable. -/
+/-- For a continuous bilinear form `A`, not necessarily symmetric,
+`A(x + y, x + y) + A(x - y, x - y) = 2 (A(x, x) + A(y, y))`. -/
 theorem diagonal_parallelogram {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
     (A : V [×2] → L[ℝ] ℝ) (x y : V) :
     A (fun _ ↦ x + y) + A (fun _ ↦ x - y) = 2 * (A (fun _ ↦ x) + A (fun _ ↦ y)) := by
@@ -88,7 +112,8 @@ theorem diagonal_parallelogram {V : Type*} [NormedAddCommGroup V] [NormedSpace �
   simp only [h, map_add, map_sub, _root_.add_apply, _root_.sub_apply]
   ring
 
-/-- **Exact isotropy** of the quadratic coefficient. -/
+/-- **Isotropy of the quadratic term.** If `f` has hypercubic symmetry and the quadratic expansion
+`B` at the origin, then `B(x, x) = B(e, e) ∑ i, x_i²` for every coordinate vector `e`. -/
 theorem HasQuadraticExpansion.isotropic (h : HasQuadraticExpansion f B) (hf : IsHypercubic f)
     (i₀ : Fin D) (x : Fin D → ℝ) :
     B (fun _ ↦ x) = B (fun _ ↦ Pi.single i₀ 1) * ∑ i, (x i) ^ 2 := by

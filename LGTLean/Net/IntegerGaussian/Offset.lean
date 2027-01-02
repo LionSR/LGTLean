@@ -7,10 +7,34 @@ import LGTLean.Net.IntegerGaussian.Fourier
 import LGTLean.Net.IntegerGaussian.Translations
 
 /-!
-# Integer Gaussian sums off the lattice
+# Poisson summation for a displaced Gaussian with a character
 
-We keep both a real displacement and a Fourier character in the
-Poisson formula. The precision convention is exp(−π xᵀ A x).
+Let `A` be a positive definite real matrix on `ℝ^ι`, `ι` finite. For real vectors `f` (the
+displacement) and `α` (the angle) put, for `k ∈ ℤ^ι`,
+
+`offset A f k = exp (-π (k-f)·A(k-f))`, `mode α k = exp (2πi k·α)`.
+
+The Poisson summation formula takes the form
+
+`∑_k offset A f k · mode α k = (det A)^{-1/2} exp (2πi α·f) ∑_k offset A⁻¹ (-α) k · mode f k`:
+
+the inverse matrix appears, and displacement and angle are exchanged. It is obtained from the
+formula for the complex weights `ManyBody.GaussianSum.wave` by completing the square with the
+complex source `α - i A f`. At `f = 0` the right side is a sum of positive terms. Consequently the
+function `wrapped A`, the Fourier series with coefficients `exp (-π k·Ak)`, is continuous and
+positive; it is the density of the real Gaussian with covariance `A/(2π)`, taken modulo `ℤ^ι`.
+
+## Main definitions
+
+* `ManyBody.IntegerGaussian.offset`, `ManyBody.IntegerGaussian.mode`: the displaced weight and the
+  character.
+* `ManyBody.IntegerGaussian.wrapped`: the real Gaussian modulo `ℤ^ι`.
+
+## Main results
+
+* `ManyBody.IntegerGaussian.poisson_mode`: the summation formula.
+* `ManyBody.IntegerGaussian.poisson_center`: the case of zero displacement.
+* `ManyBody.IntegerGaussian.wrapped_pos`: positivity of `wrapped A`.
 -/
 
 open MeasureTheory UnitAddTorus Matrix ManyBody.GaussianSum
@@ -21,7 +45,8 @@ namespace ManyBody.IntegerGaussian
 
 variable {ι : Type*} [Fintype ι] {A : Matrix ι ι ℝ}
 
-/-- Gaussian weight centered at a real vector. -/
+/-- The Gaussian weight `exp (-π (k-f)·A(k-f))` of the integer vector `k`, centred at the real
+vector `f`. -/
 def offset (A : Matrix ι ι ℝ) (f : ι → ℝ) (k : ι → ℤ) : ℝ :=
   Real.exp (-π * ((embed k - f) ⬝ᵥ A *ᵥ (embed k - f)))
 
@@ -32,10 +57,11 @@ theorem offset_pos (A : Matrix ι ι ℝ) (f : ι → ℝ) (k : ι → ℤ) :
   ext k
   simp [offset, wt]
 
-/-- Fourier multiplier on the integer lattice for a real angle vector. -/
+/-- The character `k ↦ exp (2πi k·α)` of `ℤ^ι` for a real vector `α`. -/
 def mode (α : ι → ℝ) (k : ι → ℤ) : ℂ := mFourier k (reduce α)
 
-/-- The complex linear source for displacement f and angle α. -/
+/-- The complex vector `α - i A f`. With it, `offset A f k · mode α k` is a multiple of
+`exp (-π k·Ak + 2πi k·(α - i A f))`. -/
 def source (A : Matrix ι ι ℝ) (f α : ι → ℝ) : ι → ℂ :=
   fun i ↦ ↑(α i) - Complex.I * ↑((A *ᵥ f) i)
 
@@ -46,6 +72,8 @@ theorem dot_source (A : Matrix ι ι ℝ) (f α : ι → ℝ) (k : ι → ℤ) :
     Complex.ofReal_intCast, Finset.mul_sum, ← Finset.sum_sub_distrib]
   exact Finset.sum_congr rfl fun i _ ↦ by ring
 
+/-- Completion of the square: `offset A f k · mode α k` is `exp (-π f·Af)` times the complex
+weight `wave A (α - i A f) k`. -/
 theorem offset_mode (hA : A.PosDef) (f α : ι → ℝ) (k : ι → ℤ) :
     (offset A f k : ℂ) * mode α k =
       ↑(Real.exp (-π * (f ⬝ᵥ A *ᵥ f))) *
@@ -62,6 +90,7 @@ theorem offset_mode (hA : A.PosDef) (f α : ι → ℝ) (k : ι → ℤ) :
   ring_nf
   simp [Complex.I_sq]
 
+/-- For positive definite `A` the displaced weight is summable. -/
 theorem summable_offset (hA : A.PosDef) (f : ι → ℝ) : Summable (offset A f) := by
   have h := ((IsGaussian.of_posDef hA).summable_wave (source A f 0)).mul_left
     (↑(Real.exp (-π * (f ⬝ᵥ A *ᵥ f))) : ℂ)
@@ -70,7 +99,7 @@ theorem summable_offset (hA : A.PosDef) (f : ι → ℝ) : Summable (offset A f)
   rw [summable_congr (fun k ↦ (offset_mode hA f 0 k).symm)] at h
   simpa only [he, mul_one, Complex.summable_ofReal] using h
 
-/-- Embedding real vectors in complex vectors. -/
+/-- A real vector, regarded as a complex vector. -/
 def complexVec (u : ι → ℝ) : ι → ℂ := fun i ↦ (u i : ℂ)
 
 theorem mixed_complex (A : Matrix ι ι ℝ) (u v : ι → ℝ) :
@@ -80,6 +109,8 @@ theorem mixed_complex (A : Matrix ι ι ℝ) (u v : ι → ℝ) :
 
 variable [DecidableEq ι]
 
+/-- The terms of the dual sum of the Poisson formula at the source `α - i A f`, multiplied by
+`exp (-π f·Af)`, are `exp (2πi α·f) · offset A⁻¹ (-α) k · mode f k`. -/
 theorem dual_mode (hA : A.PosDef) (f α : ι → ℝ) (k : ι → ℤ) :
     ↑(Real.exp (-π * (f ⬝ᵥ A *ᵥ f))) *
       dual (A.map ((↑) : ℝ → ℂ)) (source A f α) k =
@@ -103,7 +134,9 @@ theorem dual_mode (hA : A.PosDef) (f α : ι → ℝ) (k : ι → ℤ) :
   ring_nf
   simp [Complex.I_sq]
 
-/-- Poisson summation retaining the displacement and the character. -/
+/-- **Poisson summation with a displacement and a character.** For positive definite `A` and real
+vectors `f`, `α`, the sum `∑_k offset A f k · mode α k` equals
+`(det A)^{-1/2} exp (2πi α·f) ∑_k offset A⁻¹ (-α) k · mode f k`. -/
 theorem poisson_mode (hA : A.PosDef) (f α : ι → ℝ) :
     (∑' k, (offset A f k : ℂ) * mode α k) =
        (↑((√A.det)⁻¹) : ℂ) * (Complex.exp (2 * π * Complex.I * ↑(α ⬝ᵥ f)) *
@@ -117,7 +150,8 @@ omit [DecidableEq ι] in
 @[simp] theorem mode_zero (k : ι → ℤ) : mode (0 : ι → ℝ) k = 1 := by
   simp [mode, char_reduce]
 
-/-- At zero displacement the Poisson formula has a positive right side. -/
+/-- At zero displacement, `∑_k wt A k · mode α k = (det A)^{-1/2} ∑_k offset A⁻¹ (-α) k`, a sum of
+positive terms. -/
 theorem poisson_center (hA : A.PosDef) (α : ι → ℝ) :
     (∑' k, (wt A k : ℂ) * mode α k) =
         ↑((√A.det)⁻¹ * ∑' k, offset A⁻¹ (-α) k) := by
@@ -129,7 +163,8 @@ omit [DecidableEq ι] in
 theorem offset_mass_pos (hA : A.PosDef) (f : ι → ℝ) : 0 < ∑' k, offset A f k :=
   (summable_offset hA f).tsum_pos (fun _ ↦ (offset_pos _ _ _).le) 0 (offset_pos _ _ _)
 
-/-- The density of the real Gaussian of covariance A/(2π) modulo one. -/
+/-- The Fourier series `∑_k exp (-π k·Ak) exp (2πi k·x)` on the torus. For positive definite `A`
+it is the density of the real Gaussian of covariance `A/(2π)`, taken modulo `ℤ^ι`. -/
 def wrapped (A : Matrix ι ι ℝ) (x : UnitAddTorus ι) : ℝ :=
   (amplitude (fun k ↦ (wt A k : ℂ)) x).re
 
@@ -137,6 +172,8 @@ omit [DecidableEq ι] in
 theorem wrapped_continuous (A : Matrix ι ι ℝ) : Continuous (wrapped A) :=
   Complex.continuous_re.comp (amplitude _).continuous
 
+/-- At the class of a real vector `α` the Fourier series with coefficients `exp (-π k·Ak)` is
+`(det A)^{-1/2} ∑_k exp (-π (k+α)·A⁻¹(k+α))`. -/
 theorem amplitude_wrapped (hA : A.PosDef) (α : ι → ℝ) :
     amplitude (fun k ↦ (wt A k : ℂ)) (reduce α) =
         ↑((√A.det)⁻¹ * ∑' k, offset A⁻¹ (-α) k) := by
@@ -148,6 +185,7 @@ theorem reduce_surjective : Function.Surjective (reduce (ι := ι)) := by
   intro x
   exact ⟨fun i ↦ (AddCircle.equivIco 1 0 (x i)).val, funext fun _ ↦ AddCircle.coe_equivIco⟩
 
+/-- The Fourier series with coefficients `exp (-π k·Ak)` takes real values. -/
 omit [DecidableEq ι] in
 theorem wrapped_real (hA : A.PosDef) (x : UnitAddTorus ι) :
     amplitude (fun k ↦ (wt A k : ℂ)) x = (wrapped A x : ℂ) := by
@@ -155,6 +193,7 @@ theorem wrapped_real (hA : A.PosDef) (x : UnitAddTorus ι) :
   obtain ⟨α, rfl⟩ := reduce_surjective x
   simp only [wrapped, amplitude_wrapped hA, Complex.ofReal_re]
 
+/-- For positive definite `A` the function `wrapped A` is positive everywhere. -/
 omit [DecidableEq ι] in
 theorem wrapped_pos (hA : A.PosDef) (x : UnitAddTorus ι) : 0 < wrapped A x := by
   classical

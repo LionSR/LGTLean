@@ -7,15 +7,31 @@ import LGTLean.Net.IntegerGaussian.Precision
 import Mathlib.Analysis.Real.Pi.Bounds
 
 /-!
-# Differentiating with respect to a Gaussian scale
+# The derivative of the normalized displaced sum with respect to a scale
 
-**Local fix.** Regev and Stephens-Davidowitz, arXiv:1502.04796v3,
-lines 941–951. If the second moment is taken in scaled coordinates,
-the prefactor contains `1 / s`. We differentiate the actual normalized
-sum and test the formula on the full one-dimensional lattice of spacing
-two. See `docs/paper-gaps/rsd15_covariance_derivative.tex`.
+Let `B` and `C` be positive semidefinite real matrices on `ℝ^ι`, `ι` finite, with `B + C` positive
+definite, and let `M` be a subgroup of `ℤ^ι`. We scale the part `C` of the precision: for `r > 0`
+the precision is `B + (s/r)² C`, so that `C` is its value at `r = s`. Let `f(r)` be the quotient
+of `∑_{k ∈ M} exp (-π (k-x)·A(k-x))` by its value at `x = 0`, for this precision `A`. Then at
+`r = s`
 
-The scale parameter for gauge couplings still has an unsettled interface.
+`f'(s) = (2π f(s) / s) (E_x[(k-x)·C(k-x)] - E_0[k·Ck])`,
+
+where `E_x` is the mean under the Gaussian with precision `B + C` displaced by `x`.
+
+**Local fix.** Regev and Stephens-Davidowitz, arXiv:1502.04796v3, lines 941–951. If the second
+moment is taken in scaled coordinates, the prefactor contains `1 / s`. We also show that the
+printed formula, with `1 / s³`, fails for the full one-dimensional lattice of spacing two at the
+scale `s = 2`. See `docs/paper-gaps/rsd15_covariance_derivative.tex`.
+
+The statements mention no gauge field; they are kept here while the interface for the scale
+parameter of gauge couplings is unsettled.
+
+## Main results
+
+* `ManyBody.IntegerGaussian.hasDerivAt_subgroupRatio_scale`: the derivative.
+* `ManyBody.IntegerGaussian.not_hasDerivAt_printed_scale`: the counterexample to the printed
+  prefactor.
 -/
 
 open Matrix
@@ -56,9 +72,12 @@ private theorem hasDerivAt_scale_mass (hB : B.PosSemidef) (hC : C.PosSemidef)
   apply hm.congr_deriv
   ring
 
-/-- The derivative in arXiv:1502.04796v3, lines 941–951, in scaled coordinates.
-Here `C` is the contribution of the chosen coordinates at the scale `s`
-and `B` is the fixed part. See `docs/paper-gaps/rsd15_covariance_derivative.tex`. -/
+/-- Let `B`, `C` be positive semidefinite with `B + C` positive definite and `s > 0`. The
+derivative at `r = s` of `subgroupRatio M (B + (s/r)² C) x` is `2π/s` times its value times the
+difference of the means of `(k-x)·C(k-x)` at the displacement `x` and of `k·Ck` at zero
+displacement. This is the derivative in arXiv:1502.04796v3, lines 941–951, in scaled coordinates,
+where `C` is the contribution of the chosen coordinates at the scale `s`; see
+`docs/paper-gaps/rsd15_covariance_derivative.tex`. -/
 theorem hasDerivAt_subgroupRatio_scale (hB : B.PosSemidef) (hC : C.PosSemidef)
     (h : (B + C).PosDef) (x : ι → ℝ) {s : ℝ} (hs : 0 < s) :
     HasDerivAt (fun r : ℝ ↦ subgroupRatio M (B + (s / r) ^ 2 • C) x)
@@ -110,10 +129,10 @@ private theorem half_secondMoment :
   · nlinarith
   · nlinarith
 
-/-- On `2ℤ` at scale two with displacement one, the printed
-derivative in arXiv:1502.04796v3, lines 943–951, fails for the scaled
-second moments. The physical displacement has coordinate one half
-in the basis of `2ℤ`. See `docs/paper-gaps/rsd15_covariance_derivative.tex`. -/
+/-- On the lattice `2ℤ` at scale two with displacement one, the derivative printed in
+arXiv:1502.04796v3, lines 943–951, with the prefactor `2π/s³`, is not the derivative if the second
+moments are taken in scaled coordinates. In the basis of `2ℤ` the displacement has the coordinate
+one half. See `docs/paper-gaps/rsd15_covariance_derivative.tex`. -/
 theorem not_hasDerivAt_printed_scale :
     let x : Unit → ℝ := fun _ ↦ 1 / 2
     let A : Matrix Unit Unit ℝ := 1

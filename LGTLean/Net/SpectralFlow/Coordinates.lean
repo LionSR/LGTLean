@@ -6,11 +6,26 @@ Authors: LGTLean contributors
 import LGTLean.Net.SpectralFlow.WindowBasis
 
 /-!
-# Spectral windows in configuration coordinates
+# Low-energy families of an operator and of its matrix
 
-A change of coordinates and a scalar shift preserve the low-energy statement with
-the same splitting and exclusion estimates. We use a linear equivalence to do this
-without introducing a second inner product instance on the original space.
+Let `V` be a complex vector space with a linear isomorphism `F : V ≃ (n → ℂ)` onto the functions on
+a finite set. An endomorphism `O` of `V` has the matrix `coordinateMatrix F O` with
+`coordinateMatrix F O *ᵥ F x = F (O x)`. The scalar product of `x, y ∈ V` is taken to be
+`star (F x) ⬝ᵥ F y`, without an inner product structure on `V`.
+
+`LGT.IsLowFamily H ψ e δ g` says that the functions `ψ i` are orthonormal eigenfunctions of the
+matrix `H` with eigenvalues within `δ` of `e`, and that every eigenfunction outside their span has a
+real eigenvalue at least `e + g`. If `F (O x) = H *ᵥ F x - K F x` with a real constant `K`, then
+vectors `ψ i ∈ V` have this property for `O`, for some `e`, if and only if their coordinate
+functions have it for `H`, for some `e`. The constants `δ` and `g` are the same.
+
+## Main definitions
+
+* `LGT.coordinateMatrix`: the isomorphism of algebras `O ↦ coordinateMatrix F O`.
+
+## Main results
+
+* `LGT.exists_isLowFamily_iff`: low families under a change of coordinates and an energy shift.
 -/
 
 open Matrix
@@ -23,10 +38,12 @@ namespace LGT
 variable {n V : Type*} [Fintype n] [DecidableEq n] [AddCommGroup V] [Module ℂ V]
   (F : V ≃ₗ[ℂ] (n → ℂ))
 
-/-- Express every operator in the coordinates specified by `F`. -/
+/-- The isomorphism of algebras that sends an endomorphism of `V` to its matrix in the coordinates
+given by `F`. -/
 def coordinateMatrix : Module.End ℂ V ≃ₐ[ℂ] Matrix n n ℂ :=
   (F.conjAlgEquiv ℂ).trans LinearMap.toMatrixAlgEquiv'
 
+/-- The matrix of `O` acts on the coordinates of `x` by `coordinateMatrix F O *ᵥ F x = F (O x)`. -/
 theorem coordinateMatrix_mulVec (O : Module.End ℂ V) (x : V) :
     coordinateMatrix F O *ᵥ F x = F (O x) := by
   change LinearMap.toMatrix' (F.conj O) *ᵥ F x = _
@@ -34,6 +51,7 @@ theorem coordinateMatrix_mulVec (O : Module.End ℂ V) (x : V) :
   change F (O (F.symm (F x))) = _
   rw [F.symm_apply_apply]
 
+/-- If `F (O x) = H *ᵥ F x` for all `x`, then `H` is the matrix of `O`. -/
 theorem coordinateMatrix_ext {O : Module.End ℂ V} {H : Matrix n n ℂ}
     (h : ∀ x, F (O x) = H *ᵥ F x) : coordinateMatrix F O = H := by
   apply Matrix.ext_of_mulVec_single
@@ -41,6 +59,8 @@ theorem coordinateMatrix_ext {O : Module.End ℂ V} {H : Matrix n n ℂ}
   obtain ⟨x, hx⟩ := F.surjective (Pi.single i 1)
   rw [← hx, coordinateMatrix_mulVec, h]
 
+/-- If `∑ i, |F (O x) i| ^ 2 ≤ b ^ 2 ∑ i, |F x i| ^ 2` for all `x`, with `b ≥ 0`, then the matrix of
+`O` has operator norm at most `b`. -/
 theorem norm_coordinateMatrix_le {O : Module.End ℂ V} {b : ℝ} (hb : 0 ≤ b)
     (h : ∀ x, ∑ i, ‖F (O x) i‖ ^ 2 ≤ b ^ 2 * ∑ i, ‖F x i‖ ^ 2) :
     ‖coordinateMatrix F O‖ ≤ b := by
@@ -53,6 +73,7 @@ theorem norm_coordinateMatrix_le {O : Module.End ℂ V} {b : ℝ} (hb : 0 ≤ b)
   rw [← hx, coordinateMatrix_mulVec]
   exact h x
 
+/-- If `O` preserves the scalar product `star (F x) ⬝ᵥ F y`, then its matrix is unitary. -/
 theorem coordinateMatrix_unitary {O : Module.End ℂ V}
     (h : ∀ x y, star (F (O x)) ⬝ᵥ F (O y) = star (F x) ⬝ᵥ F y) :
     coordinateMatrix F O ∈ Matrix.unitaryGroup n ℂ := by
@@ -71,7 +92,12 @@ theorem coordinateMatrix_unitary {O : Module.End ℂ V}
 variable {O : Module.End ℂ V} {H : Matrix n n ℂ} {K δ g : ℝ} {d : ℕ}
 
 omit [DecidableEq n] in
-/-- **Identification of a low family under a shift of the energy origin.** -/
+/-- **Low families under a change of coordinates and a shift of the energy.** Let
+`F (O x) = H *ᵥ F x - K F x` for all `x`, with a real `K`. The coordinate functions of the `ψ i`
+form a low family of `H` with the parameters `δ`, `g` for some centre `e` if and only if the `ψ i`
+are orthonormal for `star (F x) ⬝ᵥ F y`, and for some centre `e` they are eigenvectors of `O` with
+real eigenvalues within `δ` of `e`, while every eigenvector of `O` outside their span has a real
+eigenvalue at least `e + g`. -/
 theorem exists_isLowFamily_iff (hF : ∀ x, F (O x) = H *ᵥ F x - (K : ℂ) • F x)
     (ψ : Fin d → V) :
     (∃ e, IsLowFamily H (fun i ↦ F (ψ i)) e δ g) ↔

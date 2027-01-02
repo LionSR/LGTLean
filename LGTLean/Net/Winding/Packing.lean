@@ -6,11 +6,19 @@ Authors: LGTLean contributors
 import LGTLean.Net.BlockShift
 
 /-!
-# Disjoint flows between adjacent squares
+# Flows with disjoint supports on a two-dimensional torus
 
-Every translate in a grid of spacing 2n fits a pair of neighbouring
-squares of side n. Their connecting flows have disjoint supports. A
-remainder strip can be ignored without any divisibility assumption.
+On the torus `(ℤ/L)²` let `flow n n x ν` be the function on the oriented links whose pairing with
+the gradient of a function `s` is the difference of the averages of `s` over the square of side
+`n` at `x` and over the adjacent square, translated by `n` steps in the direction `ν`
+(`LGT.Block.average_sub_eq`). Its links start in a square of side `2n` at `x`. For `2n ≤ L` we
+place such squares on a grid of spacing `2n`, leaving out the remaining strip if `2n` does not
+divide `L`. This gives points `x_i`, `i ∈ {1, …, m}²`, with `L ≤ 4nm`, such that the flows at
+different `x_i` have disjoint supports.
+
+## Main results
+
+* `LGT.Block.exists_packed_flows`: the points `x_i`.
 -/
 
 open Finset
@@ -56,9 +64,9 @@ private theorem flow_witness {x : 𝕍} {ν : Fin 2} {e : ℰ} (hp : flow n n x 
     exact ⟨j, by omega, by simp⟩
   exact absurd rfl hp
 
-/-- A family of dipoles on 2n-squares in the chosen coordinates of
-the torus. The lower bound on m is stated without division, to allow
-real as well as natural estimates. -/
+/-- Let `n ≥ 1` and `2n ≤ L`. There are `m ≥ 1` with `L ≤ 4nm` and points `x_i ∈ (ℤ/L)²`,
+`i ∈ {1, …, m}²`, with coordinates at most `L - 2n`, such that no link lies in the supports of
+`flow n n x_i ν` and `flow n n x_j ν` for `i ≠ j`. -/
 theorem exists_packed_flows (hn : 0 < n) (hL : 2 * n ≤ L) (ν : Fin 2) :
     ∃ (m : ℕ) (x : (Fin 2 → Fin m) → 𝕍),
       0 < m ∧ L ≤ 4 * n * m ∧

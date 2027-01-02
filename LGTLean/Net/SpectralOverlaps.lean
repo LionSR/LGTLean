@@ -6,11 +6,13 @@ Authors: LGTLean contributors
 import Mathlib.Analysis.InnerProductSpace.Spectrum
 
 /-!
-# Positivity through an orthonormal spectral resolution
+# Positivity of an inner product from the eigenvectors of a symmetric map
 
-Positivity of the product of two overlaps at every eigenvector
-implies positivity of the inner product. Only a finite invariant
-subspace is required.
+Let `T` be a linear map on a complex inner product space and `U ≠ 0` a finite-dimensional subspace
+that is invariant under `T` and on which `T` is symmetric. Let `x, y ∈ U`. If `⟨x, v⟩ ⟨v, y⟩` is a
+positive real number for every eigenvector `v ∈ U` of `T` with a real eigenvalue, then `⟨x, y⟩` is a
+positive real number (`ManyBody.inner_pos_of_spectral`): it is the sum of these products over an
+orthonormal basis of eigenvectors.
 -/
 
 open scoped InnerProductSpace
@@ -22,7 +24,9 @@ namespace ManyBody
 variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℂ V]
   {U : Submodule ℂ V} [FiniteDimensional ℂ U] {T : V →ₗ[ℂ] V} {x y : V}
 
-/-- A positive sum over the spectrum in a finite subspace. -/
+/-- Let `T` be symmetric on the nonzero finite-dimensional invariant subspace `U` and `x, y ∈ U`. If
+`⟨x, v⟩ ⟨v, y⟩ > 0` for every nonzero `v ∈ U` with `T v = μ v`, `μ ∈ ℝ`, then `⟨x, y⟩ > 0`. Here
+`z > 0` means that the complex number `z` is real and positive. -/
 theorem inner_pos_of_spectral (hU : ∀ v ∈ U, T v ∈ U)
     (hs : ∀ x ∈ U, ∀ y ∈ U, ⟪T x, y⟫_ℂ = ⟪x, T y⟫_ℂ) (hd : 0 < Module.finrank ℂ U)
     (hx : x ∈ U) (hy : y ∈ U)

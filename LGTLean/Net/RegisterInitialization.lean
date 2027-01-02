@@ -6,11 +6,19 @@ Authors: LGTLean contributors
 import LGTLean.Net.RegisterStates
 
 /-!
-# Initializing a register in a product of basis states
+# Initializing some sites of a register in basis states
 
-The input block can hold an arbitrary (possibly entangled) vector. Pinning
-the other sites preserves its norm. Applying parallel local basis changes
-on the spectators gives the product factors in `attach`.
+Let `V` be a finite set of sites and `X v` the finite set of basis labels at `v`; the Hilbert space
+has the basis `Config X = ∏ v, X v`. Let `S ⊆ V` be a region and `f` a vector on `S`, which may be
+entangled. For a configuration `a`, `ManyBody.Registers.pin S a f` is the vector
+`f ⊗ (⊗_{v ∉ S} e_{a v})`, in which the sites outside of `S` are in the basis states given by `a`.
+
+## Main results
+
+* `ManyBody.Registers.pin_norm`: `‖pin S a f‖ = ‖f‖`.
+* `ManyBody.Registers.pin_product`: a product `⊗_v B v` of matrices on single sites that are trivial
+  on `S` maps this vector to `f ⊗ (⊗_{v ∉ S} (column a v of B v))`. In Lean this vector is
+  `ManyBody.Registers.attach`.
 -/
 
 open Finset Matrix QuantumCircuit QuantumCircuit.UnitaryCircuit
@@ -23,7 +31,8 @@ namespace ManyBody.Registers
 variable {V : Type} [Fintype V] [DecidableEq V] {X : V → Type}
   [∀ v, Fintype (X v)] [∀ v, DecidableEq (X v)] {S : Finset V}
 
-/-- The initialized vector with all spectator sites set to the values in `a`. -/
+/-- The vector `f ⊗ (⊗_{v ∉ S} e_{a v})`: its value at `x` is `f (x|_S)` if `x` agrees with `a`
+outside of `S`, and zero otherwise. -/
 def pin (S : Finset V) (a : Config X) :
     EuclideanSpace ℂ (RegionConfig X S) →ₗ[ℂ] EuclideanSpace ℂ (Config X) where
   toFun f := WithLp.toLp 2 fun x ↦
@@ -37,6 +46,7 @@ theorem pin_apply (a : Config X) (f : EuclideanSpace ℂ (RegionConfig X S)) (x 
       if (cutEquiv X S x).2 = (cutEquiv X S a).2 then f (cutEquiv X S x).1 else 0 := rfl
 
 omit [∀ v, Fintype (X v)] in
+/-- The vector `pin S a f` is only nonzero at configurations that agree with `a` outside of `S`. -/
 theorem pin_support {a x : Config X} {f : EuclideanSpace ℂ (RegionConfig X S)}
     (h : pin S a f x ≠ 0) : ∀ v ∈ Sᶜ, x v = a v := by
   have he : (cutEquiv X S x).2 = (cutEquiv X S a).2 := by
@@ -44,6 +54,7 @@ theorem pin_support {a x : Config X} {f : EuclideanSpace ℂ (RegionConfig X S)}
     exact h (ite_eq_right hn)
   exact fun _ hv ↦ cutEquiv_snd_eq_iff.1 he _ (mem_compl.1 hv)
 
+/-- `‖pin S a f‖ = ‖f‖`. -/
 theorem pin_norm (a : Config X) (f : EuclideanSpace ℂ (RegionConfig X S)) :
     ‖pin S a f‖ = ‖f‖ := by
   apply (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).1
@@ -51,8 +62,8 @@ theorem pin_norm (a : Config X) (f : EuclideanSpace ℂ (RegionConfig X S)) :
     ← (cutEquiv X S).symm.sum_comp, Fintype.sum_prod_type]
   simp [pin_apply, apply_ite (‖·‖), ite_pow]
 
-/-- A product of local changes of basis, trivial on the input block, just
-replaces the pinned sites by the corresponding columns. -/
+/-- If `B v = 1` for `v ∈ S`, then the product `⊗_v B v` maps `pin S a f` to the tensor product of
+`f` with the columns `a v` of the matrices `B v`, `v ∉ S`. -/
 theorem pin_product (a : Config X) (f : EuclideanSpace ℂ (RegionConfig X S))
     (B : (v : V) → Matrix (X v) (X v) ℂ) (hB : ∀ v ∈ S, B v = 1) :
     piKronecker B *ᵥ (pin S a f).ofLp =

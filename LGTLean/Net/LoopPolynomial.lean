@@ -8,17 +8,36 @@ import Mathlib.Data.Fintype.BigOperators
 import Mathlib.Tactic.Ring
 
 /-!
-# Loop contraction by color identification
+# Contractions of Kronecker deltas as polynomials in the number of colours
 
-An edge equates two colors. Summing the product of edge deltas gives one factor
-of `N` per component including isolated vertices. We implement this by eliminating
-one color at a time. With as many edges as vertices the exponent is just the
-number of redundant equalities.
+Let `T` be a finite set of indices with values in `{1, …, N}`, `N ≥ 2`. A list `es` of pairs of
+indices stands for the product of the Kronecker deltas `δ_{c i, c j}`. Its sum over all values
+`c : T → Fin N` is `N` to the number of connected components of the graph with the edges `es`. This
+number is computed by eliminating one index after the other. If there are as many edges as vertices,
+it is the number `LGT.LoopPolynomial.nullity es` of redundant equalities.
 
-A local tensor can be a pair of deltas `A`, or the traceless combination `N B − A`. `contract`
-computes their contraction as an integer polynomial in `N - 2`, using only the lists of pairs.
-Nonnegative coefficients therefore certify a sign for *every* integer `N ≥ 2`. No evaluation at a
-sample of dimensions is needed.
+The tensors with four indices that are contracted are products `A` of two deltas
+(`LGT.LoopPolynomial.Matching`), and the combinations `N B - A` of two of them
+(`LGT.LoopPolynomial.Channel`). If the tensors contain as many pairs as there are indices, the
+contraction is a polynomial in `N` with integer coefficients. `LGT.LoopPolynomial.contract` computes
+its coefficients in powers of `N - 2` from the lists of pairs. If they are all nonnegative, the
+contraction is nonnegative for every integer `N ≥ 2`; no values of `N` have to be tested.
+
+## Main definitions
+
+* `LGT.LoopPolynomial.eval N p`: the value `∑ k, p k (N - 2) ^ k` of a list `p` of integers.
+* `LGT.LoopPolynomial.Choices`: a first product of deltas `A` and possibly a second one `B`; the bit
+  `false` selects `A` and the bit `true` selects `N B - A`.
+* `LGT.LoopPolynomial.allPolys`: the polynomials for all selections, stored in a binary tree.
+* `LGT.LoopPolynomial.check`: the test that all coefficients of all these polynomials are
+  nonnegative.
+
+## Main results
+
+* `LGT.LoopPolynomial.sum_constraints`: the sum of a product of deltas.
+* `LGT.LoopPolynomial.eval_contract`: `contract` computes the contraction.
+* `LGT.LoopPolynomial.sum_nonneg_of_check`: **if `check` succeeds, every contraction of the tensors
+  is nonnegative, for every `N ≥ 2`.**
 -/
 
 namespace LGT.LoopPolynomial
@@ -32,16 +51,19 @@ variable {T : Type} [DecidableEq T] {N : ℕ}
 /-- One equality between color indices. -/
 abbrev Edge (T : Type) := T × T
 
-/-- A single Kronecker delta. -/
+/-- The Kronecker delta of the values of the two indices of a pair: `1` if they are equal and `0` if
+not. -/
 noncomputable def delta (c : T → Fin N) (e : Edge T) : ℂ := if c e.1 = c e.2 then 1 else 0
 
-/-- The simultaneous equalities. -/
+/-- The product of the Kronecker deltas of a list of pairs of indices. -/
 noncomputable def constraints (c : T → Fin N) (es : List (Edge T)) : ℂ := (es.map (delta c)).prod
 
 private def identify (i j : T) (es : List (Edge T)) : List (Edge T) :=
   es.map (Prod.map (Function.update id i j) (Function.update id i j))
 
-/-- Redundant equalities after eliminating the dependent colors. -/
+/-- The number of redundant equalities in a list of pairs: the pairs are processed in order, each
+one identifies its two indices, and a pair of two indices that are already identified is counted.
+This is the number of independent cycles of the graph with these edges. -/
 def nullity : List (Edge T) → ℕ
   | [] => 0
   | (i, j) :: es => if i = j then nullity es + 1 else nullity (identify i j es)
@@ -73,7 +95,8 @@ private theorem sum_identify (i j : T) (h : i ≠ j) (es : List (Edge T)) :
     exact congrArg List.prod (congrArg (fun f ↦ es.map (delta f)) (hE u))
   simp [h₁, h₂]
 
-/-- Multiplying by `N` per edge avoids any subtraction of natural exponents. -/
+/-- `N ^ |es| · ∑_c ∏_{(i, j) ∈ es} δ_{c i, c j} = N ^ (|T| + nullity es)`. So for `N ≥
+1` the sum is `N` to the number `|T| + nullity es - |es|` of connected components. -/
 theorem sum_constraints (N : ℕ) (es : List (Edge T)) :
     (N : ℂ) ^ es.length * ∑ c : T → Fin N, constraints c es =
       (N : ℂ) ^ (Fintype.card T + nullity es) := by
@@ -92,19 +115,21 @@ open scoped ComplexOrder
 
 /-! Polynomials stored in increasing powers of `N - 2`. -/
 
-/-- Multiplication by a scalar and subtraction are the only coefficient operations needed. -/
+/-- The difference of two polynomials, as lists of coefficients of possibly different lengths. -/
 def diff : List ℤ → List ℤ → List ℤ
   | [], q => q.map (-·)
   | p, [] => p
   | x :: p, y :: q => (x - y) :: diff p q
 
+/-- The coefficients, in powers of `N - 2`, of `N` times a polynomial: `N = (N - 2) + 2`. -/
 def timesN (p : List ℤ) := diff (0 :: p) (p.map fun z ↦ -2 * z)
 
+/-- The coefficients of `N ^ k` in powers of `N - 2`. -/
 def monomial : ℕ → List ℤ
   | 0 => [1]
   | k + 1 => timesN (monomial k)
 
-/-- Evaluate a coefficient list at the specified color dimension. -/
+/-- The value `∑ k, p k (N - 2) ^ k` of the polynomial with the coefficients `p`. -/
 noncomputable def eval (N : ℕ) : List ℤ → ℂ
   | [] => 0
   | x :: p => x + ((N : ℂ) - 2) * eval N p
@@ -137,9 +162,11 @@ theorem eval_monomial (N k : ℕ) : eval N (monomial k) = (N : ℂ) ^ k := by
   | zero => simp [monomial, eval]
   | succ k ih => rw [monomial, eval_timesN, ih, pow_succ']
 
-/-- Coefficient test for all dimensions at least two. -/
+/-- All coefficients of the list are nonnegative. -/
 def positiveCoeffs (p : List ℤ) := p.all (fun z ↦ decide (0 ≤ z))
 
+/-- A polynomial with nonnegative coefficients in powers of `N - 2` is nonnegative for every
+`N ≥ 2`. -/
 theorem eval_nonneg {N : ℕ} (hN : 2 ≤ N) {p : List ℤ} (hp : positiveCoeffs p) :
     0 ≤ eval N p := by
   induction p with
@@ -150,28 +177,34 @@ theorem eval_nonneg {N : ℕ} (hN : 2 ≤ N) {p : List ℤ} (hp : positiveCoeffs
     exact add_nonneg (by exact_mod_cast hp.1)
       (mul_nonneg (sub_nonneg.mpr (by exact_mod_cast hN)) (ih hp.2))
 
-/-- A matching written as two equality constraints. Unused positions can be padded
-with self-equalities. -/
+/-- A pairing of four indices, written as the two pairs. It stands for the product of two deltas. A
+tensor with two indices can be written with a second pair `(i, i)`, whose delta is `1`. -/
 abbrev Matching (T : Type) := Edge T × Edge T
 
-/-- One of the two tensors at a four-valent node. -/
+/-- One of the two kinds of tensors with four indices: the product `A` of two deltas, or `N B - A`
+for two such products. -/
 inductive Channel (T : Type)
+  /-- The product of two deltas. -/
   | fixed (a : Matching T)
+  /-- The combination `N B - A` of two products of deltas. -/
   | traceless (a b : Matching T)
 
 variable {T : Type} {N : ℕ}
 
+/-- The product of the two deltas of a pairing, at the values `c` of the indices. -/
 noncomputable def matchingValue (c : T → Fin N) (a : Matching T) : ℂ :=
   delta c a.1 * delta c a.2
 
-/-- The matching, or its orthogonal complement in the two-dimensional invariant space. -/
+/-- The value of a tensor at the values `c` of the indices: `A` for `fixed a` and `N B - A` for
+`traceless a b`. -/
 noncomputable def value (c : T → Fin N) : Channel T → ℂ
   | .fixed a => matchingValue c a
   | .traceless a b => N * matchingValue c b - matchingValue c a
 
 variable [DecidableEq T]
 
-/-- Enumerate local smoothings and count the color loops of each resulting diagram. -/
+/-- The coefficients, in powers of `N - 2`, of the contraction of a list of tensors and a list of
+deltas. A product of two deltas is added to the list of deltas, and `N B - A` is expanded. -/
 def contract : List (Channel T) → List (Edge T) → List ℤ
   | [], es => monomial (nullity es)
   | .fixed a :: l, es => contract l (a.1 :: a.2 :: es)
@@ -180,7 +213,9 @@ def contract : List (Channel T) → List (Edge T) → List ℤ
 
 variable [Fintype T]
 
-/-- Correctness of the integer contraction, including both signs of a traceless tensor. -/
+/-- Let the tensors in `l` and the pairs in `es` have together as many pairs as there are indices.
+For `N ≥ 2` the polynomial `contract l es` has the value
+`∑_c (∏_{x ∈ l} value c x) ∏_{(i, j) ∈ es} δ_{c i, c j}` at `N`. -/
 theorem eval_contract (hN : 2 ≤ N) (l : List (Channel T)) (es : List (Edge T))
     (hlen : 2 * l.length + es.length = Fintype.card T) :
     eval N (contract l es) =
@@ -206,22 +241,26 @@ theorem eval_contract (hN : 2 ≤ N) (l : List (Channel T)) (es : List (Edge T))
         List.map_cons, List.prod_cons, value]
       exact sum_congr rfl fun c _ ↦ by ring
 
-/-- The preferred smoothing and, only at a four-strand link, the other smoothing. -/
+/-- A product `A` of two deltas and, possibly, a second one `B`. -/
 structure Choices (T : Type) where
+  /-- The first product `A`. -/
   first : Matching T
+  /-- The second product `B`, if there is one. -/
   other : Option (Matching T) := none
 
-/-- The unused second index at a two-strand link gives the first tensor again.
-In the sum over all indices it carries coefficient zero. -/
+/-- The tensor selected by a bit: `A` for `false`, and `N B - A` for `true`. Without a second
+product `B` it is `A` for both bits. -/
 def Choices.choose (x : Choices T) (s : Bool) : Channel T :=
   match x.other, s with
   | some b, true => .traceless x.first b
   | _, _ => .fixed x.first
 
-/-- The smoothing without traceless channels. -/
+/-- The list of all pairs of the first products `A`. -/
 def firstEdges (l : List (Choices T)) : List (Edge T) :=
   l.flatMap fun x ↦ [x.first.1, x.first.2]
 
+/-- If the products of deltas contain as many pairs as there are indices, the contraction of all the
+first products `A` is `N ^ nullity (firstEdges l)`. -/
 theorem sum_first (hN : 2 ≤ N) (l : List (Choices T)) (hlen : 2 * l.length = Fintype.card T) :
     (∑ c : T → Fin N, (l.map fun x ↦ value c (x.choose false)).prod) =
       (N : ℂ) ^ nullity (firstEdges l) := by
@@ -245,10 +284,12 @@ theorem sum_first (hN : 2 ≤ N) (l : List (Choices T)) (hlen : 2 * l.length = F
   simp_rw [hv]
   rw [sum_constraints, hl l, hlen, pow_add]
 
-/-- Binary decision tree of channel polynomials computed bottom-up, avoiding repeated `nullity`
-evaluations across traceless channels. -/
+/-- A binary tree with a list of coefficients at every leaf. A branching belongs to a position with
+two products of deltas. -/
 inductive PolyTree
+  /-- A single polynomial. -/
   | leaf (p : List ℤ)
+  /-- The trees for the bit `false` and for the bit `true`. -/
   | branch (first traceless : PolyTree)
 
 /-- Combine two trees of the same shape leafwise. -/
@@ -262,7 +303,8 @@ def PolyTree.all (P : List ℤ → Bool) : PolyTree → Bool
   | .leaf p => P p
   | .branch l r => all P l && all P r
 
-/-- Look up the polynomial selected by channel bits `bs` along `l`. -/
+/-- The polynomial at the leaf that is reached by the bits `bs` along the list `l`. A bit at a
+position without a second product is ignored. -/
 def PolyTree.get {T : Type} : List (Choices T) → List Bool → PolyTree → List ℤ
   | [], _, .leaf p => p
   | x :: l, b :: bs, t =>
@@ -272,7 +314,7 @@ def PolyTree.get {T : Type} : List (Choices T) → List Bool → PolyTree → Li
   | _, _, .leaf p => p
   | _, _, .branch _ _ => []
 
-/-- Shape invariant matching a `PolyTree` to a list of choices. -/
+/-- The tree branches exactly at the positions of `l` that have a second product. -/
 inductive PolyTree.HasShape {T : Type} : List (Choices T) → PolyTree → Prop
   | nil (p : List ℤ) : HasShape [] (.leaf p)
   | single {x : Choices T} {l : List (Choices T)} {t : PolyTree}
@@ -297,6 +339,7 @@ theorem PolyTree.zipWith_hasShape {T : Type} {f : List ℤ → List ℤ → List
     | single hx' => simp [hx] at hx'
     | split _ h₂₁ h₂₂ => exact .split hx (ih₁ h₂₁) (ih₂ h₂₂)
 
+/-- The polynomial of `zipWith f t₁ t₂` at a leaf is `f` of the two polynomials at this leaf. -/
 theorem PolyTree.get_zipWith {T : Type} {f : List ℤ → List ℤ → List ℤ}
     {l : List (Choices T)} {t₁ t₂ : PolyTree}
     (h₁ : t₁.HasShape l) (h₂ : t₂.HasShape l) {bs : List Bool} (hbs : bs.length = l.length) :
@@ -326,6 +369,8 @@ theorem PolyTree.get_zipWith {T : Type} {f : List ℤ → List ℤ → List ℤ}
         · exact ih₁ h₂₁ (by simpa using hbs)
         · exact ih₂ h₂₂ (by simpa using hbs)
 
+/-- If a predicate holds at all leaves of a tree, it holds for the polynomial selected by any
+bits. -/
 theorem PolyTree.all_get {T : Type} {P : List ℤ → Bool} {l : List (Choices T)} {t : PolyTree}
     (ht : t.HasShape l) {bs : List Bool} (hbs : bs.length = l.length) (ha : t.all P = true) :
     P (t.get l bs) = true := by
@@ -346,7 +391,9 @@ theorem PolyTree.all_get {T : Type} {P : List ℤ → Bool} {l : List (Choices T
       · exact ih₁ (by simpa using hbs) ha.1
       · exact ih₂ (by simpa using hbs) ha.2
 
-/-- Compute all channel polynomials bottom-up with at most `2^k` `nullity` evaluations. -/
+/-- The tree of the polynomials `contract l es` for all selections of `A` or `N B - A` along the
+list. The polynomials for `N B - A` are obtained from those for `A` and `B`, so that `nullity` is
+computed at most `2 ^ k` times for `k` positions with two products. -/
 def allPolys : List (Choices T) → List (Edge T) → PolyTree
   | [], es => .leaf (monomial (nullity es))
   | x :: l, es =>
@@ -368,6 +415,8 @@ theorem allPolys_hasShape (l : List (Choices T)) (es : List (Edge T)) :
     | none => exact .single hx (ih _)
     | some b => exact .split hx (ih _) (PolyTree.zipWith_hasShape (ih _) (ih _))
 
+/-- The polynomial in `allPolys l es` selected by the bits `bs` has the value of the corresponding
+contraction at every `N ≥ 2`, if there are as many pairs as indices. -/
 theorem eval_get_allPolys (hN : 2 ≤ N) (l : List (Choices T)) (bs : List Bool)
     (hbs : bs.length = l.length) (es : List (Edge T))
     (hlen : 2 * l.length + es.length = Fintype.card T) :
@@ -426,11 +475,14 @@ theorem eval_get_allPolys (hN : 2 ≤ N) (l : List (Choices T)) (bs : List Bool)
           refine sum_congr rfl fun c _ ↦ ?_
           ring
 
-/-- Branch bottom-up across all smoothings and verify nonnegative coefficients in `N - 2`. -/
+/-- All polynomials in `allPolys l []` have nonnegative coefficients in powers of `N - 2`. The
+second argument is not used. -/
 def check (l : List (Choices T)) (_acc : List (Channel T) := []) : Bool :=
   (allPolys l []).all positiveCoeffs
 
-/-- A certificate for one vertex covers every choice of channels and every `N ≥ 2`. -/
+/-- **Nonnegative contractions.** Let the products of deltas `f i`, `i ∈ l`, have as many pairs as
+there are indices, and let `check` succeed. Then for every `N ≥ 2` and every selection `s` of the
+tensors, the contraction `∑_c ∏_{i ∈ l} value c ((f i).choose (s i))` is nonnegative. -/
 theorem sum_nonneg_of_check (hN : 2 ≤ N) {ι : Type} (f : ι → Choices T) (s : ι → Bool)
     (l : List ι) (hlen : 2 * l.length = Fintype.card T) (hc : check (l.map f) []) :
     0 ≤ ∑ c : T → Fin N, (l.map (fun i ↦ value c ((f i).choose (s i)))).prod := by

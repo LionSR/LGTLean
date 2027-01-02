@@ -6,12 +6,21 @@ Authors: LGTLean contributors
 import LGTLean.Net.IntegerGaussian.Pinning
 
 /-!
-# Monotonicity under inclusion
+# The covariance of an integer field increases with the set of sites
 
-Pinning to zero outside the image of an injection replaces the precision
-by its principal submatrix. In a ferromagnetic field every two-point
-function on the smaller set is therefore bounded by its counterpart on
-the larger set.
+Let `A` be a positive definite real matrix on a finite set `ι` with `A i j ≤ 0` for `i ≠ j`, and
+let `f : κ → ι` be injective. The integer Gaussian with weight `exp (-π x·Ax)`, conditioned on
+`x = 0` outside the image of `f`, is the integer Gaussian on `κ` whose precision is the principal
+submatrix `A (f i) (f j)`. Pinning heights to zero decreases the covariance
+(`ManyBody.IntegerGaussian.pinned_covariance_le`). Hence, with `covariance A i j = E[x_i x_j]`,
+
+`covariance (A.submatrix f f) i j ≤ covariance A (f i) (f j)`.
+
+## Main results
+
+* `ManyBody.IntegerGaussian.tsum_pinned_submatrix`: sums over pinned fields as sums over the
+  fields on the smaller set.
+* `ManyBody.IntegerGaussian.covariance_submatrix_le`: the inequality.
 -/
 
 open Finset Matrix LGT.Ising
@@ -30,6 +39,8 @@ private theorem sum_on_image (hf : Function.Injective f) (g : ι → ℝ)
   rw [← sum_subset (subset_univ (univ.image f)) (fun i _ h ↦ hg i (by simpa using h)),
     sum_image hf.injOn]
 
+/-- The weight of a field on `κ` extended by zero along the injection `f` is its weight for the
+principal submatrix of `A`. -/
 theorem wt_extend_zero (hf : Function.Injective f) (A : Matrix ι ι ℝ) (x : κ → ℤ) :
     wt A (Function.extend f x 0) = wt (A.submatrix f f) x := by
   simp only [wt, dotProduct, mulVec]
@@ -43,6 +54,8 @@ theorem wt_extend_zero (hf : Function.Injective f) (A : Matrix ι ι ℝ) (x : �
     simp [embed, Function.extend_apply' (f := f) x 0 j hj])]
   simp only [submatrix_apply, embed, hf.extend_apply]
 
+/-- A sum over the fields on `ι` that vanish outside the image of the injection `f` is the sum
+over the fields on `κ`, weighted with the principal submatrix of `A`. -/
 theorem tsum_pinned_submatrix [DecidableEq ι] (hf : Function.Injective f)
     (A : Matrix ι ι ℝ) (g : (ι → ℤ) → ℝ) :
     ∑' x, g x * pinnedWeight (univ.image f)ᶜ A x =
@@ -70,8 +83,8 @@ theorem tsum_pinned_submatrix [DecidableEq ι] (hf : Function.Injective f)
   have hn : ¬ ∀ i ∈ (univ.image f)ᶜ, x i = 0 := fun h' ↦ h (h' i (by simpa using hi)).symm
   exact hx (by rw [pinnedWeight, ite_eq_right hn, mul_zero])
 
-/-- Entrywise comparison for principal restrictions of a positive definite
-precision with nonpositive off-diagonal entries. -/
+/-- If `A` is positive definite with nonpositive off-diagonal entries and `f` is injective, each
+covariance for the principal submatrix along `f` is at most the corresponding covariance for `A`. -/
 theorem covariance_submatrix_le (hA : A.PosDef) (hF : ∀ i j, i ≠ j → A i j ≤ 0)
     (hf : Function.Injective f) (i j : κ) :
     covariance (A.submatrix f f) i j ≤ covariance A (f i) (f j) := by

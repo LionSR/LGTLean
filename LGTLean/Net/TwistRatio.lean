@@ -7,11 +7,26 @@ import LGTLean.Net.PhaseExploration
 import Mathlib.Analysis.Analytic.Uniqueness
 
 /-!
-# Monotonicity and uniqueness of a twist crossing
+# Monotonicity of the twist ratio of the quantum Potts model
 
-The time odds are inverse to the magnetic coupling. Compatibility decreases under
-edge insertion, so the trace ratio increases with the coupling. Real analyticity
-rules out a plateau as soon as two values differ.
+Let `K` be a finite commutative group and let `H a b` be the matrix
+`a ∑_{⟨xy⟩} δ(s_x, s_y) + b ∑_x E_x` of the quantum Potts model on the torus `(ℤ/M)²` with spins in
+`K`, where `E_x` is the mean over the spin at `x` (`LGT.SpaceTime.pottsMatrix`). For a twist `γ` of
+the spatial boundary conditions and a twist `k` in time, let `Z_{γ,k}(a, b)` be the trace of
+`e^{M H}` with these twists (`LGT.SpaceTime.twistedTrace`). This file studies the ratio
+`Z_{γ,k} / Z_{1,1}` (`LGT.SpaceTime.twistRatio`) as a function of `b > 0`, for fixed `a > 0`.
+
+In the cluster representation the ratio is the limit of the probabilities that the set of open bonds
+admits the twist. This event is decreasing, and the odds of the bonds in time decrease with `b`; so
+the ratio is nondecreasing in `b`. It is real analytic in `b`, so that it is strictly increasing as
+soon as it takes two different values.
+
+## Main results
+
+* `LGT.SpaceTime.twistRatio_mono`: monotonicity in `b`.
+* `LGT.SpaceTime.analytic_twistRatio`: analyticity in `b ∈ ℝ`.
+* `LGT.SpaceTime.twistRatio_strictMono`: strict monotonicity on `(0, ∞)`, if the ratio is not
+  constant there.
 -/
 
 open Filter Topology Finset LGT.HomogeneousClusters LGT.Clusters LGT.DecisionTree
@@ -26,7 +41,8 @@ open PottsTrace RandomCluster
 variable {M : ℕ} [NeZero M] {K : Type*} [CommGroup K] [Fintype K] [DecidableEq K]
     {a b c : ℝ} {γ : Fin 2 → K} {k : K}
 
-/-- Trace with spacetime twist divided by the unrestricted trace. -/
+/-- The trace of `e^{M H}` with the twist `γ` in space and `k` in time, divided by the trace without
+twists, at the couplings `a` and `b`. -/
 def twistRatio (M : ℕ) [NeZero M] (γ : Fin 2 → K) (k : K) (a b : ℝ) :=
   twistedTrace M γ k a b /
     (NormedSpace.exp ((M : ℝ) • pottsMatrix (M := M) (1 : Fin 2 → K) a b)).trace
@@ -60,6 +76,7 @@ private theorem compat_mono (r : ℕ) [NeZero r] (t : ℝ) (ht : 0 < t)
   simp only [mean, neg_mul, sum_neg_distrib, neg_div, neg_le_neg_iff] at h
   exact h
 
+/-- For `a > 0` the twist ratio is nondecreasing in `b > 0`. -/
 theorem twistRatio_mono (ha : 0 < a) (hb : 0 < b) (hbc : b ≤ c) :
     twistRatio M γ k a b ≤ twistRatio M γ k a c := by
   classical
@@ -69,6 +86,8 @@ theorem twistRatio_mono (ha : 0 < a) (hb : 0 < b) (hbc : b ≤ c) :
   exact compat_mono (M := M) (K := K) (m + 1) _ (by positivity) _
     (slitSpins_antitone γ k) ha hb hbc
 
+/-- For real square matrices `X`, `Y`, `Z` and `t ∈ ℝ`, the function `b ↦ tr (X e^{t (Y + b Z)})` is
+real analytic. -/
 theorem analytic_trace_exp_affine {ι : Type*} [Fintype ι] [DecidableEq ι]
     (X Y Z : Matrix ι ι ℝ) (t b : ℝ) :
     AnalyticAt ℝ (fun b : ℝ ↦ (X * NormedSpace.exp (t • (Y + b • Z))).trace) b := by
@@ -79,6 +98,7 @@ theorem analytic_trace_exp_affine {ι : Type*} [Fintype ι] [DecidableEq ι]
   let T := (Matrix.traceLinearMap ι ℝ ℝ).toContinuousLinearMap
   exact (T.analyticAt _).comp ((analyticAt_const (v := X)).mul hg)
 
+/-- The twist ratio is a real analytic function of `b ∈ ℝ`. -/
 theorem analytic_twistRatio (M : ℕ) [NeZero M] (γ : Fin 2 → K) (k : K) (a : ℝ) :
     AnalyticOnNhd ℝ (twistRatio M γ k a) Set.univ := by
   intro b _
@@ -89,7 +109,8 @@ theorem analytic_twistRatio (M : ℕ) [NeZero M] (γ : Fin 2 → K) (k : K) (a :
       (a • bondMatrix (M := M) (1 : Fin 2 → K)) (siteSum (Fin 2 → ZMod M) K) M b
   exact hD.div hU (trace_exp_pottsMatrix_pos _ _ _ _).ne'
 
-/-- A nonconstant ratio is strictly increasing on the whole positive half-line. -/
+/-- If the twist ratio at `b` is less than at `c`, for some `b, c`, and `a > 0`, then it is strictly
+increasing in the second coupling on `(0, ∞)`. -/
 theorem twistRatio_strictMono (ha : 0 < a)
     (h : twistRatio M γ k a b < twistRatio M γ k a c) :
     StrictMonoOn (twistRatio M γ k a) (Set.Ioi 0) := by

@@ -6,11 +6,24 @@ Authors: LGTLean contributors
 import LGTLean.Net.SpectralFlow.LogScale
 
 /-!
-# Spacing for many simultaneous commutator estimates
+# A spacing that gives exponential decay in the number of tests
 
-Choose one index for a whole interval of test counts. It is enough to
-separate the tests by a constant times the index. Exponential decay in
-the number of tests then holds throughout the interval.
+Let `p = adaptiveIndex x = ⌊log (1 + x)⌋ + 1` and let `a > 0`, `C ≥ 0`. We give a number
+`N = testSpacing a C`, independent of `x`, such that for all `k ≥ 1` with `p k ≤ x`
+
+    C exp (-(a / p) (N p k) ^ (p / (p + 1))) ≤ 4 ^ (-k) / 64.
+
+Thus a stretched exponential with the rate `a / p`, evaluated at a distance proportional to `p k`,
+is exponentially small in `k`, with one index `p` for all `k ≤ x / p`. In the applications `k` is
+the number of regions in which an operator is tested, and the left-hand side bounds a commutator.
+
+## Main definitions
+
+* `SpectralFilter.testSpacing`: the number `N`.
+
+## Main results
+
+* `SpectralFilter.testSpacing_spec`: the inequality.
 -/
 
 open Real
@@ -21,7 +34,8 @@ namespace SpectralFilter
 
 variable {x a C u : ℝ} {k : ℕ}
 
-/-- Spacing coefficient before multiplication by the logarithmic index. -/
+/-- The coefficient `N` of the spacing `N p k` in `testSpacing_spec`, a perfect square depending
+only on the rate `a` and the prefactor `C`. -/
 def testSpacing (a C : ℝ) : ℕ :=
   (⌈Real.exp 1 * (Real.log (1 + 64 * C) + Real.log 4) / a⌉₊ + 1) ^ 2
 
@@ -57,7 +71,8 @@ private theorem test_decay (hC : 0 ≤ C) (hk : 1 ≤ k)
   field_simp
   linarith only [h2, show (0 : ℝ) ≤ 4 ^ k by positivity]
 
-/-- Uniform exponential estimate for every permissible number of tests. -/
+/-- Let `a > 0`, `C ≥ 0`, `k ≥ 1`, `p = adaptiveIndex x` and `p k ≤ x`. Then
+`C exp (-(a / p) (N p k) ^ (p / (p + 1))) ≤ 4 ^ (-k) / 64` with `N = testSpacing a C`. -/
 theorem testSpacing_spec (ha : 0 < a) (hC : 0 ≤ C) (hk : 1 ≤ k)
     (h : (adaptiveIndex x : ℝ) * k ≤ x) :
     C * Real.exp (-(a / adaptiveIndex x * ((testSpacing a C : ℝ) *

@@ -16,7 +16,7 @@ function `c` and `N = n + 1` time steps, let
 
 with a function `v` and an observable `Φ` of the configuration. It is a sum over the paths
 `u_0, …, u_n` of configurations of `Φ(u_0) Π_i e^{v(u_i)/N}` and a product over the links of weights
-`ν_e` of the paths of the links (`LGT.GroupFold.trace_trotter_eq_sum`), which are nonnegative if
+`ν_e` of the paths of the links (`LGT.GroupFold.trotterTrace_eq_sum`), which are nonnegative if
 `c(g) ≤ 0` for `g ≠ 1`, and invariant under the multiplication of the whole path by a central
 element. For `N → ∞` it tends to `tr (Φ e^{-s Σ_e h_e + v} S(g))`
 (`LGT.GroupFold.tendsto_trotter_trace`).
