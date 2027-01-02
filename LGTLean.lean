@@ -240,6 +240,7 @@ import LGTLean.Examples.CriticalThermalTraces
 import LGTLean.Examples.CriticalTwists
 import LGTLean.Examples.CubeChains
 import LGTLean.Examples.CubeCorner
+import LGTLean.Examples.CubeCornerLimit
 import LGTLean.Examples.CubeCornerPure
 import LGTLean.Examples.CubeGoodCells
 import LGTLean.Examples.CubeLayerPaths
@@ -1041,6 +1042,7 @@ import LGTLean.Examples.TorusTermBalls
 import LGTLean.Examples.TorusTopologicalDegeneracy
 import LGTLean.Examples.TorusUnitCell
 import LGTLean.Examples.TorusWindingLoops
+import LGTLean.Examples.TransitionLine
 import LGTLean.Examples.TwistedIsingTrace
 import LGTLean.Examples.TwoColourDensity
 import LGTLean.Examples.TwoFieldChains

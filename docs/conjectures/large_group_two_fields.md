@@ -109,7 +109,7 @@ The jumps in `Examples/MatterPressure.lean` are for the theory with matter varia
 
 That there is only one low level on each side of the line is proved in section 9, part B. Not proved: where the line ends.
 
-**Other dimensions.** The two-sided bound holds on `(ℤ/L)^d` for every `d ≥ 2` (`LGT.GroupElement.exists_groundEnergy_two_fields_dimensions`). The corners in `h` and in `b` for every `d ≥ 2` are `LGT.Hypercubic.exists_corner_field` and `LGT.Hypercubic.exists_corner_plaquette` (`Examples/CubeCorner.lean`), with the convergence of the energy per vertex as a hypothesis, and without it in `Examples/CubePhaseDiagram.lean`; see section 3.10 of `large_group_quantum_transition.md`.
+**Other dimensions.** The two-sided bound holds on `(ℤ/L)^d` for every `d ≥ 2` (`LGT.GroupElement.exists_groundEnergy_two_fields_dimensions`). The corners in `h` and in `b` for every `d ≥ 2` are `LGT.Hypercubic.exists_corner_field` and `LGT.Hypercubic.exists_corner_plaquette` (`Examples/CubeCorner.lean`), for the limit of the energy per vertex, which exists by `LGT.Hypercubic.exists_energyDensity` (`Examples/CubeCornerLimit.lean`); see section 3.10 of `large_group_quantum_transition.md`.
 
 ## 9. The low levels near the line
 
@@ -184,7 +184,7 @@ The steps are those of the list below, with these differences.
 * The length of a slab is `T/μ`, `μ = min(s/K, |h - h*|)`, with `T` depending on `d` only. The order of the group enters through `(max(a, J)/μ)^8 ≤ c₀ q` only, which gives the window.
 * B1 and B3 hold on every finite lattice: `LGT.MatterVariables.isKind_of_hasRegime` (`Examples/MatterRegimes.lean`), `LGT.MatterVariables.sum_weight_le_closed` (`Examples/MatterLift.lean`). B2 is `LGT.Hypercubic.exists_off` (`Examples/CubeGoodCells.lean`), and the chains are in `Examples/CubeChains.lean`.
 
-**The corner and the levels together** are `LGT.Hypercubic.exists_phase_diagram` (`Examples/CubePhaseDiagram.lean`): one corner `h_c` of the energy in `h`, one ground state with a uniform gap for every `h ≠ h_c` on large tori, the gap outside of the window on every torus, at most two low levels for every `h`, and in every neighbourhood of `h_c` couplings and arbitrarily large tori without one ground state with a given gap. **The line of these transitions ends** for strong fields, `LGT.Hypercubic.exists_line_ends`, as in section 7.
+**The corner and the levels together** are `LGT.Hypercubic.exists_phase_diagram` (`Examples/CubePhaseDiagram.lean`): one corner `h_c` of the energy in `h`, one ground state with a uniform gap for every `h ≠ h_c` on large tori, the gap outside of the window on every torus, at most two low levels for every `h`, and in every neighbourhood of `h_c` couplings and arbitrarily large tori without one ground state with a given gap. **The line of these transitions ends** for strong fields, `LGT.GroupElement.exists_line_ends_dimensions`, as in section 7.
 
 **One level for every `h ≠ h_c`** is `LGT.Hypercubic.exists_gap_of_jump` (`Examples/CubeOneLevel.lean`): *there is `c > 0`, which depends on `d` only, such that for `q ≥ q₀(d, K)` and every `h ≥ 0`, `h ≠ h_c`, all tori `(ℤ/2ℓ)^d` with `2ℓ ≥ L₀(h)` have one ground state with a gap of at least `c s/K`.* The proof is that of part B below, with these differences.
 

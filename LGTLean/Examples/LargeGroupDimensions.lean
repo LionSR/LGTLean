@@ -34,7 +34,7 @@ These are instances of `LGTLean/Models/PureGauge/LargeGroupEnergy.lean`. For `d 
 **Scope.** This is not a phase transition at a fixed group: the bounds allow continuous changes in a
 window of the relative width `1/√q`. For `d = 2` a corner of the energy at a fixed large group is
 `LGT.GroupElement.exists_corner_large_group`, and for every `d ≥ 2`,
-`LGT.Hypercubic.exists_energy_corner_pure`.
+`LGT.Hypercubic.exists_corner_pure`.
 -/
 
 open Finset

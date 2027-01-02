@@ -3,7 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Examples.LargeGroupEnergyDensity
+import LGTLean.Examples.CubeCornerLimit
 import LGTLean.Models.PureGauge.StrongRegion
 
 /-!
@@ -21,16 +21,14 @@ links of the torus `(ℤ/L)^d`, `d ≥ 2`, for a finite group with `q` elements,
   local operators converge, and the limits are Lipschitz continuous in `(a, h)`; so are the
   densities of the plaquettes with nontrivial holonomy and of the links with `g_e ≠ 1`, uniformly in
   `L`.
-* `LGT.GroupElement.line_ends_of_hasFieldJump`, **conditional**: if on the segment from `(a, a/2)`
-  to `(a, 2a)`, `a = K m`, `K > 2 C_d`, the density of the links with `g_e ≠ 1` jumps
-  (`LGT.GroupElement.HasFieldJump`), the two ends of the segment are joined by a path in `W`, on
-  which all of the above holds. So the transition can be avoided.
+* `LGT.GroupElement.exists_line_ends_dimensions`, **for groups of large order**: on the segment from
+  `(a, a/2)` to `(a, 2a)`, `a = K m`, `K > 2 C_d`, the density of the links with `g_e ≠ 1` jumps from
+  nearly one to nearly zero, and the two ends of the segment are joined by a path in `W`, on which
+  all of the above holds. So the transition can be avoided.
 
-**What is not proved.** The jump is a hypothesis here. For `d = 2` it is proved, for groups of large
-order, in `LGTLean/Examples/LargeGroupLineEnds.lean`, and for every `d ≥ 2` in
-`LGTLean/Examples/CubePhaseDiagram.lean`, with the theorem without this hypothesis.
-The constants are far from optimal. Loops that grow with the system and static charges are not
-covered. The limits are those of the ground states of the tori.
+**What is not proved.** The order of the group from which on there is a jump is not given, and it is
+enormous. The constants are far from optimal. Loops that grow with the system and static charges are
+not covered. The limits are those of the ground states of the tori.
 -/
 
 open Finset Filter Topology ManyBody
@@ -185,26 +183,18 @@ theorem strong_region_dimensions (G : Type) [Group G] [Fintype G] [DecidableEq G
 
 /-! ### Around a jump -/
 
-/-- **A jump of the density of the links with a value other than one** on the segments from
-`(a, a/2)` to `(a, 2a)`, `a = K max(b, J)`, in dimension `d`, for groups of large order: there is
-`q₀` such that for every finite group with at least `q₀` elements and all `b, J > 0` with
-`max(b, J) ≤ K min(b, J)` there is `h_c` between `a/2` and `2a` such that in all lowest states of
-large tori the density is at least `1 - ε` for `h < h_c` and at most `ε` for `h > h_c`. This is a
-property, used as a hypothesis below; it is not proved here. -/
-def HasFieldJump (d : ℕ) (K ε : ℝ) : Prop :=
-  ∃ q₀ : ℕ, ∀ (G : Type) [Group G] [Fintype G] [DecidableEq G], q₀ ≤ Fintype.card G →
-    ∀ b J : ℝ, 0 < b → 0 < J → max b J ≤ K * min b J →
-      ∃ h_c, K * max b J / 2 < h_c ∧ h_c < 2 * (K * max b J) ∧ ∀ h, 0 ≤ h → ∀ᶠ L : ℕ in atTop,
-        ∀ [NeZero L], ∀ (E₀ : ℝ) (f : EuclideanSpace ℂ ((Fin d → ZMod L) × Fin d → G)),
-          IsLowestTwoField (hypercubicTorus L d) (hypercubicSquares L d) (K * max b J) b J h E₀ f →
-            (h < h_c → 1 - ε ≤ fieldMean f) ∧ (h_c < h → fieldMean f ≤ ε)
+/-- **The line of first-order transitions ends, in every dimension `d ≥ 2`.** Let `K > 2 C_d` and
+`ε > 0`. There is `q₀` such that for every finite group with at least `q₀` elements, abelian or not,
+and all `b, J > 0` with `max(b, J) ≤ K min(b, J)` the following holds with `a = K max(b, J)`.
 
-/-- **The two sides of a jump are joined by a path without one**, in every dimension, under the
-hypothesis that there is a jump. In the region `W` all statements of
-`LGT.GroupElement.strong_region_dimensions` hold: a uniform gap, a differentiable energy, and local
-expectations that are Lipschitz continuous. -/
-theorem line_ends_of_hasFieldJump {K ε : ℝ} (hK : 2 * dimensionConstant d < K)
-    (H : HasFieldJump d K ε) : ∃ q₀ : ℕ,
+* There is `h_c` between `a/2` and `2a` such that in all lowest states at `(a, h)` of large tori the
+  density of the links with `g_e ≠ 1` is at least `1 - ε` for `h < h_c` (confinement), and at most
+  `ε` for `h > h_c` (the Higgs regime).
+* The points `(a, a/2)` and `(a, 2a)` are joined by a path in the region `W`, where all statements of
+  `LGT.GroupElement.strong_region_dimensions` hold: a uniform gap, a differentiable energy, and
+  local expectations that are Lipschitz continuous. -/
+theorem exists_line_ends_dimensions (hd : 2 ≤ d) {K ε : ℝ} (hK : 2 * dimensionConstant d < K)
+    (hε : 0 < ε) : ∃ q₀ : ℕ,
     ∀ (G : Type) [Group G] [Fintype G] [DecidableEq G], q₀ ≤ Fintype.card G →
     ∀ b J : ℝ, 0 < b → 0 < J → max b J ≤ K * min b J →
     let a := K * max b J
@@ -213,11 +203,25 @@ theorem line_ends_of_hasFieldJump {K ε : ℝ} (hK : 2 * dimensionConstant d < K
         IsLowestTwoField (hypercubicTorus L d) (hypercubicSquares L d) a b J h E₀ f →
           (h < h_c → 1 - ε ≤ fieldMean f) ∧ (h_c < h → fieldMean f ≤ ε)) ∧
     JoinedIn (dimensionRegion G d b J) (a, a / 2) (a, 2 * a) := by
-  obtain ⟨q₀, h⟩ := H
-  refine ⟨q₀, fun G _ _ _ hG b J hb hJ hbJ ↦ ⟨h G hG b J hb hJ hbJ, ?_⟩⟩
+  have h0 : 2 * d ≤ dimensionConstant d := by
+    have h1 := Real.one_le_exp zero_le_one
+    have h2 : (1 : ℝ) ≤ 2 ^ d := one_le_pow₀ one_le_two
+    have h3 : 1 ≤ Real.exp 1 * 2 ^ d := one_le_mul_of_one_le_of_one_le h1 h2
+    have h4 : (0 : ℝ) ≤ d := d.cast_nonneg
+    have h5 := mul_le_mul_of_nonneg_right h3
+      (by positivity : (0 : ℝ) ≤ 4 * ((2 * d + 1) * (2 * d + 2)))
+    rw [dimensionConstant_eq]
+    nlinarith
+  have hd0 : (0 : ℝ) ≤ d := d.cast_nonneg
+  obtain ⟨q₀, h⟩ := Hypercubic.exists_corner_field_large hd (K := K) (by linarith) hε
+  refine ⟨q₀, fun G _ _ _ hG b J hb hJ hbJ ↦ ?_⟩
   have hm : 0 < max b J := hb.trans_le (le_max_left _ _)
-  have h0 : 0 ≤ dimensionConstant d := by rw [dimensionConstant_eq]; positivity
-  refine joinedIn_strongRegion (Nat.cast_pos.2 Fintype.card_pos) (mul_nonneg h0 hm.le) ?_
+  have hK0 : 0 ≤ K := by linarith
+  obtain ⟨e, he⟩ := Hypercubic.exists_energyDensity G (d := d) (by omega)
+  refine ⟨h G hG _ b J hb hJ hbJ rfl _ fun h hh ↦
+    he _ b J h (mul_nonneg hK0 hm.le) hb.le hJ.le hh, ?_⟩
+  refine joinedIn_strongRegion (Nat.cast_pos.2 Fintype.card_pos)
+    (mul_nonneg (by linarith) hm.le) ?_
   rw [← mul_assoc]
   exact mul_lt_mul_of_pos_right hK hm
 

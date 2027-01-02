@@ -3430,9 +3430,9 @@ Stage 16, started:
   `LGT.Hypercubic.exists_corner_field` (`Examples/{CubeCorner,CubePhases,CircleJump}.lean`,
   `Gauge/Lattices/Hypercubic{Cells,Reflections,BadCubes,Costs}.lean`, `Models/PureGauge/{MatterVariables,PureInMatter}.lean`),
   and with the convergence of the energy per vertex `LGT.GroupElement.exists_energyDensity_dimensions`
-  (`Examples/LargeGroupEnergyDensity.lean`) without a hypothesis: `LGT.Hypercubic.exists_energy_corner_pure`,
-  `LGT.Hypercubic.exists_phase_diagram`; the line of transitions ends, `LGT.Hypercubic.exists_line_ends`
-  (`Examples/CubePhaseDiagram.lean`; section 3.10 of `docs/conjectures/large_group_quantum_transition.md`).
+  (`Examples/LargeGroupEnergyDensity.lean`) without a hypothesis: `LGT.Hypercubic.exists_pureEnergyDensity`,
+  `LGT.Hypercubic.exists_phase_diagram`; the line of transitions ends, `LGT.GroupElement.exists_line_ends_dimensions`
+  (`Examples/{CubePhaseDiagram,CubeCornerLimit,StrongFieldDimensions}.lean`; section 3.10 of `docs/conjectures/large_group_quantum_transition.md`).
   **One ground state with a uniform gap for every `h ≠ h_c`** on all large tori of even size, in every dimension `d ≥ 2`:
   `LGT.Hypercubic.exists_gap_of_jump` (`Examples/{CubeOneLevel,CubeStuck,CubeTilt,CubeLayerPaths}.lean`,
   `Net/LayerSums.lean`), part of `LGT.Hypercubic.exists_phase_diagram`.

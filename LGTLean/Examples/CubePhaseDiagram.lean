@@ -3,9 +3,8 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Examples.CubeCornerPure
+import LGTLean.Examples.CubeCornerLimit
 import LGTLean.Examples.CubeOneLevel
-import LGTLean.Examples.StrongFieldDimensions
 import LGTLean.Examples.TwoFieldLevels
 
 /-!
@@ -17,16 +16,14 @@ gauge theory with a matter field with values in `G`. The energy per vertex conve
 (`LGT.GroupElement.exists_energyDensity_dimensions`), so the theorems of
 `LGTLean/Examples/CubeCorner.lean` hold without this hypothesis.
 
-* `LGT.Hypercubic.exists_energy_corner_field`, `LGT.Hypercubic.exists_energy_corner_plaquette`,
-  `LGT.Hypercubic.exists_energy_corner_pure`: **one corner of the energy per vertex**, in `h`, in
-  `b`, and in `b` for the pure gauge theory, with an error that is a power of `1/|G|`.
 * `LGT.Hypercubic.exists_phase_diagram`: **for `d a > d (d - 1) / 2 b` there is one field `h_c` with
   a corner of the energy. For every `h ≠ h_c` there is one ground state with a uniform gap on all
   large tori of even size.** Outside of a window of the width `s |G| ^ (-1/10)` around `h*` this
   holds on every torus of even size. There are at most two low levels for every `h ≥ 0`, and in
   every neighbourhood of `h_c` there are large tori without one ground state with a given gap.
-* `LGT.Hypercubic.exists_line_ends`: **the line of these transitions ends**: for strong fields the
-  two sides of it are joined by a path of couplings with one ground state and a uniform gap.
+
+That the line of these transitions ends is `LGT.GroupElement.exists_line_ends_dimensions`, in
+`LGTLean/Examples/StrongFieldDimensions.lean`.
 
 **What is not proved.** There is no bound for the size `L₀(h)` from which on there is one level in
 the window; it comes from the convergence of the energy per vertex. Nothing is proved at `h = h_c`
@@ -46,105 +43,6 @@ namespace LGT.Hypercubic
 open GroupElement
 
 variable {G : Type} [Group G] [Fintype G] [DecidableEq G] {d : ℕ}
-
-/-! ### The corners without a hypothesis on the limit -/
-
-/-- **The energy per vertex converges.** -/
-theorem exists_isEnergyDensity (hd : 2 ≤ d) {a b J h : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hJ : 0 ≤ J)
-    (hh : 0 ≤ h) : ∃ x, IsEnergyDensity G d a b J h x :=
-  exists_energyDensity_dimensions ha hb hJ hh (by omega)
-
-/-- **The energy per vertex of the pure theory converges.** -/
-theorem exists_isPureEnergyDensity (hd : 2 ≤ d) {a b : ℝ} (ha : 0 < a) (hb : 0 ≤ b) :
-    ∃ x, IsPureEnergyDensity G d a b x := by
-  obtain ⟨x, hx⟩ := exists_isEnergyDensity (G := G) hd ha.le hb ha.le le_rfl
-  exact ⟨x, fun E₀ hE ↦ hx E₀ fun L _ hL ↦
-    let ⟨_, hφ⟩ := hE L hL
-    ⟨_, hφ.isLowestTwoField ha hb ha⟩⟩
-
-/-- A choice of limits for nonnegative values of a parameter. -/
-theorem exists_choice {P : ℝ → ℝ → Prop} (h : ∀ x, 0 ≤ x → ∃ y, P x y) :
-    ∃ e : ℝ → ℝ, ∀ x, 0 ≤ x → P x (e x) := by
-  have h1 : ∀ x, ∃ y, 0 ≤ x → P x y := fun x ↦ by
-    by_cases hx : 0 ≤ x
-    · obtain ⟨y, hy⟩ := h x hx
-      exact ⟨y, fun _ ↦ hy⟩
-    · exact ⟨0, fun h ↦ absurd h hx⟩
-  choose e he using h1
-  exact ⟨e, he⟩
-
-/-- **One corner of the energy in the field `h`**, in every dimension `d ≥ 2`: see
-`LGT.Hypercubic.exists_corner_field`. Here `ε` is any number from `C |G| ^ (-1 / (48 · 2 ^ d))` to
-`1/4`, and `e h` is the limit of the lowest energy per vertex. -/
-theorem exists_energy_corner_field (hd : 2 ≤ d) (K : ℝ) : ∃ C : ℝ, 0 < C ∧ ∃ q₀ : ℕ,
-    ∀ (G : Type) [Group G] [Fintype G] [DecidableEq G], q₀ ≤ Fintype.card G →
-    ∀ ε : ℝ, C * (Fintype.card G : ℝ) ^ (-densityExponent d) ≤ ε → ε ≤ 1 / 4 →
-    ∀ a b J : ℝ, 0 < a → 0 < b → 0 < J → max a J ≤ K * min (min a b) J →
-    ∃ (e : ℝ → ℝ) (h_c : ℝ), (∀ h, 0 ≤ h → IsEnergyDensity G d a b J h (e h)) ∧ 0 < h_c ∧
-      |h_c - (d * a + J - min (d * a) (squaresPerVertex d * b)) / d| ≤
-        2 * (1 / √(Fintype.card G)) * (d * a + J) / d ∧
-      (∀ x y, 0 ≤ x → x < y → y < h_c → d * (1 - ε) * (y - x) ≤ e y - e x) ∧
-      (∀ x y, h_c < x → x < y → e y - e x ≤ d * ε * (y - x)) ∧
-      ∀ h δ, 0 ≤ h → 0 < δ → ∀ᶠ L : ℕ in atTop, ∀ [NeZero L], ∀ (E₀ : ℝ)
-        (f : EuclideanSpace ℂ (Link L d → G)),
-        IsLowestTwoField (hypercubicTorus L d) (hypercubicSquares L d) a b J h E₀ f →
-          (h < h_c → 1 - ε - δ ≤ fieldMean f) ∧ (h_c < h → fieldMean f ≤ ε + δ) := by
-  obtain ⟨C, hC, q₀, H⟩ := exists_corner_field_rate hd K
-  refine ⟨C, hC, q₀, fun G _ _ _ hG ε hε hε4 a b J ha hb hJ hK ↦ ?_⟩
-  obtain ⟨e, he⟩ := exists_choice fun h hh ↦
-    exists_isEnergyDensity (G := G) (h := h) hd ha.le hb.le hJ.le hh
-  obtain ⟨h_c, h1⟩ := H G hG ε hε hε4 a b J ha hb hJ hK e he
-  exact ⟨e, h_c, he, h1⟩
-
-/-- **One corner of the energy in the coupling `b`** of the plaquettes, in every dimension `d ≥ 2`:
-see `LGT.Hypercubic.exists_corner_plaquette`. -/
-theorem exists_energy_corner_plaquette (hd : 2 ≤ d) (K : ℝ) : ∃ C : ℝ, 0 < C ∧ ∃ q₀ : ℕ,
-    ∀ (G : Type) [Group G] [Fintype G] [DecidableEq G], q₀ ≤ Fintype.card G →
-    ∀ ε : ℝ, C * (Fintype.card G : ℝ) ^ (-densityExponent d) ≤ ε → ε ≤ 1 / 4 →
-    ∀ a J h s : ℝ, 0 < a → 0 < J → 0 ≤ h → 0 < s →
-    s = (min (d * a + d * h) (d * a + J) - d * h) / squaresPerVertex d →
-    max a J ≤ K * min (min a J) s →
-    ∃ (e : ℝ → ℝ) (b_c : ℝ), (∀ b, 0 ≤ b → IsEnergyDensity G d a b J h (e b)) ∧ 0 < b_c ∧
-      |b_c - s| ≤ 2 * (1 / √(Fintype.card G)) * min (d * a + d * h) (d * a + J) /
-        squaresPerVertex d ∧
-      (∀ x y, 0 ≤ x → x < y → y < b_c →
-        squaresPerVertex d * (1 - ε) * (y - x) ≤ e y - e x) ∧
-      (∀ x y, b_c < x → x < y → e y - e x ≤ squaresPerVertex d * ε * (y - x)) ∧
-      ∀ b δ, 0 ≤ b → 0 < δ → ∀ᶠ L : ℕ in atTop, ∀ [NeZero L], ∀ (E₀ : ℝ)
-        (f : EuclideanSpace ℂ (Link L d → G)),
-        IsLowestTwoField (hypercubicTorus L d) (hypercubicSquares L d) a b J h E₀ f →
-          (b < b_c → 1 - ε - δ ≤ vortexMean (hypercubicTorus L d) (hypercubicSquares L d) f) ∧
-          (b_c < b → vortexMean (hypercubicTorus L d) (hypercubicSquares L d) f ≤ ε + δ) := by
-  obtain ⟨C, hC, q₀, H⟩ := exists_corner_plaquette_rate hd K
-  refine ⟨C, hC, q₀, fun G _ _ _ hG ε hε hε4 a J h s ha hJ hh hs hs' hK ↦ ?_⟩
-  obtain ⟨e, he⟩ := exists_choice fun b hb ↦
-    exists_isEnergyDensity (G := G) (b := b) hd ha.le hb hJ.le hh
-  obtain ⟨b_c, h1⟩ := H G hG ε hε hε4 a J h s ha hJ hh hs hs' hK e he
-  exact ⟨e, b_c, he, h1⟩
-
-/-- **One corner of the energy of the pure gauge theory**, in every dimension `d ≥ 2`, near
-`b = 2 a / (d - 1)`: see `LGT.Hypercubic.exists_corner_pure`. -/
-theorem exists_energy_corner_pure (hd : 2 ≤ d) : ∃ C : ℝ, 0 < C ∧ ∃ q₀ : ℕ,
-    ∀ (G : Type) [Group G] [Fintype G] [DecidableEq G], q₀ ≤ Fintype.card G →
-    ∀ ε : ℝ, C * (Fintype.card G : ℝ) ^ (-densityExponent d) ≤ ε → ε ≤ 1 / 4 →
-    ∀ a : ℝ, 0 < a →
-    ∃ (e : ℝ → ℝ) (b_c : ℝ), (∀ b, 0 ≤ b → IsPureEnergyDensity G d a b (e b)) ∧ 0 < b_c ∧
-      |b_c - 2 * a / (d - 1)| ≤ 4 * a / ((d - 1) * √(Fintype.card G)) ∧
-      (∀ x y, 0 ≤ x → x < y → y < b_c →
-        squaresPerVertex d * (1 - ε) * (y - x) ≤ e y - e x) ∧
-      (∀ x y, b_c < x → x < y → e y - e x ≤ squaresPerVertex d * ε * (y - x)) ∧
-      ∀ b δ, 0 ≤ b → 0 < δ → ∀ᶠ L : ℕ in atTop, ∀ [NeZero L], ∀ (E₀ : ℝ)
-        (φ : PureState ℂ G (Fin d → ZMod L) (Link L d)),
-        IsPhysicalGround (hypercubicTorus L d) (hypercubicSquares L d) a b E₀ φ →
-          (b < b_c → squaresPerVertex d * L ^ d * (1 - ε - δ) ≤
-            vortexNumber (hypercubicTorus L d) (hypercubicSquares L d) φ) ∧
-          (b_c < b → vortexNumber (hypercubicTorus L d) (hypercubicSquares L d) φ ≤
-            squaresPerVertex d * L ^ d * (ε + δ)) := by
-  obtain ⟨C, hC, q₀, H⟩ := exists_corner_pure_rate hd
-  refine ⟨C, hC, q₀, fun G _ _ _ hG ε hε hε4 a ha ↦ ?_⟩
-  obtain ⟨e, he⟩ := exists_choice fun b hb ↦ exists_isPureEnergyDensity (G := G) hd ha hb
-  obtain ⟨b_c, h1⟩ := H G hG ε hε hε4 a ha e he
-  exact ⟨e, b_c, he, h1⟩
 
 /-! ### No gap at the corner -/
 
@@ -290,8 +188,10 @@ theorem exists_phase_diagram (hd : 2 ≤ d) : ∃ c : ℝ, 0 < c ∧ ∀ K ε : 
   have hDb : squaresPerVertex d * b ≤ d * a := by
     have := (pos_iff_pos_of_mul_pos (hs.trans_le hab)).1 hK0
     linarith
-  obtain ⟨e, he⟩ := exists_choice fun h hh ↦
-    exists_isEnergyDensity (G := G) (h := h) hd ha.le hb.le hJ.le hh
+  obtain ⟨e₀, he₀⟩ := exists_energyDensity G (d := d) (by omega)
+  set e := e₀ a b J
+  have he : ∀ h, 0 ≤ h → IsEnergyDensity G d a b J h (e h) := fun h hh ↦
+    he₀ a b J h ha.le hb.le hJ.le hh
   obtain ⟨h_c, hc0, hhc, hj1, hj2, hden⟩ := hq₄ G hG4 a b J ha hb hJ
     ((max_le haK hJK).trans (mul_le_mul_of_nonneg_left (le_min (le_min hsa hsb) hsJ) hK0.le)) e he
   rw [min_eq_right hDb] at hhc
@@ -316,50 +216,6 @@ theorem exists_phase_diagram (hd : 2 ≤ d) : ∃ c : ℝ, 0 < c ∧ ∀ K ε : 
       (hW f hfW hf0).trans_le ?_
     have h3 := mul_le_mul_of_nonneg_right hcc₂ (by positivity : 0 ≤ s / K)
     gcongr
-
-/-! ### The line ends -/
-
-/-- **There is a jump** on the segment from `(a, a/2)` to `(a, 2a)`, `a = K max(b, J)`,
-`K ≥ 2 d`. -/
-theorem hasFieldJump (hd : 2 ≤ d) {K : ℝ} (hK : 2 * d ≤ K) {ε : ℝ} (hε : 0 < ε) :
-    HasFieldJump d K ε := by
-  obtain ⟨q₀, H⟩ := exists_corner_field_large hd hK hε
-  have hd0 : (0 : ℝ) < d := Nat.cast_pos.2 (by omega)
-  refine ⟨q₀, fun G _ _ _ hG b J hb hJ hbJ ↦ ?_⟩
-  have ha : 0 ≤ K * max b J :=
-    mul_nonneg (by linarith) (hb.le.trans (le_max_left _ _))
-  obtain ⟨e, he⟩ := exists_choice fun h hh ↦
-    exists_isEnergyDensity (G := G) (h := h) hd ha hb.le hJ.le hh
-  exact H G hG _ b J hb hJ hbJ rfl e he
-
-/-- **The line of transitions between confinement and the Higgs regime ends, in every dimension
-`d ≥ 2`**, for all finite groups of large order. Let `m = max(b, J) ≤ K min(b, J)` and `a = K m`,
-`K > 2 C_d`. On the segment from `(a, a/2)` to `(a, 2a)` the density of the links with `g_e ≠ 1`
-jumps at one field `h_c` from at least `1 - ε` to at most `ε`. The ends of the segment are joined by
-a path in the region `W`, where every torus has one ground state and a gap of at least `m`, the
-energy per vertex is differentiable and the local expectations are Lipschitz continuous
-(`LGT.GroupElement.strong_region_dimensions`). -/
-theorem exists_line_ends (hd : 2 ≤ d) {K ε : ℝ} (hK : 2 * dimensionConstant d < K) (hε : 0 < ε) :
-    ∃ q₀ : ℕ, ∀ (G : Type) [Group G] [Fintype G] [DecidableEq G], q₀ ≤ Fintype.card G →
-    ∀ b J : ℝ, 0 < b → 0 < J → max b J ≤ K * min b J →
-    let a := K * max b J
-    (∃ h_c, a / 2 < h_c ∧ h_c < 2 * a ∧ ∀ h, 0 ≤ h → ∀ᶠ L : ℕ in atTop, ∀ [NeZero L], ∀ (E₀ : ℝ)
-      (f : EuclideanSpace ℂ (Link L d → G)),
-        IsLowestTwoField (hypercubicTorus L d) (hypercubicSquares L d) a b J h E₀ f →
-          (h < h_c → 1 - ε ≤ fieldMean f) ∧ (h_c < h → fieldMean f ≤ ε)) ∧
-    JoinedIn (dimensionRegion G d b J) (a, a / 2) (a, 2 * a) := by
-  refine line_ends_of_hasFieldJump hK (hasFieldJump hd ?_ hε)
-  have h1 : (1 : ℝ) ≤ Real.exp 1 := Real.one_le_exp zero_le_one
-  have h2 : (1 : ℝ) ≤ 2 ^ d := one_le_pow₀ one_le_two
-  have hd0 : (0 : ℝ) ≤ d := Nat.cast_nonneg d
-  have h3 : (d : ℝ) ≤ dimensionConstant d := by
-    rw [dimensionConstant_eq]
-    have h4 : (1 : ℝ) ≤ Real.exp 1 * 2 ^ d := one_le_mul_of_one_le_of_one_le h1 h2
-    calc (d : ℝ) ≤ 1 * ((2 * d + 1) * (2 * d + 2)) := by nlinarith
-      _ ≤ 4 * (Real.exp 1 * 2 ^ d) * ((2 * d + 1) * (2 * d + 2)) :=
-          mul_le_mul_of_nonneg_right (by linarith) (by positivity)
-      _ = _ := by ring
-  linarith
 
 end LGT.Hypercubic
 
