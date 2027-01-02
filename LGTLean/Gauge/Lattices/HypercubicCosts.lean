@@ -20,6 +20,9 @@ that for `q ≥ q₀`, `0 < μ ≤ a, b, J` and `a, J ≤ K μ`, `h ≥ 0` and t
 hypotheses of the estimate hold and the cost of a bad cube is at most `v`**, for large tori and
 short steps. The length of the slab does not depend on `q`.
 
+`LGT.Hypercubic.exists_costs_rate`: **with slabs of the length `T / μ`, `T` a multiple of `log q`,
+the cost is at most `C q ^ (-1 / (6 · 2 ^ d))`**, `C` a number that depends on `d` only.
+
 *Proof.* A wrong type costs `e^{- c τ μ}` and a variable without an update too, with a number `c`
 that depends on `d`. This fixes `T`. Then `z = 1 / (2 τ (d a + J))`, so the choice of the places
 costs a factor `e`, and the cost `ε` of a cube next to a bound run is a number that depends on `v`
@@ -190,48 +193,37 @@ theorem costs_of (hd : 2 ≤ d) (hr : 0 < r) (hq : 0 < q) (hμ : 0 < μ) (ha : �
       · exact .inr (.inl (h1.trans h2))
       · exact .inr (.inr (h1.trans h2))
 
-/-- **The cost of a bad cube is small** for groups of large order. See the module docstring. -/
-theorem exists_costs (hd : 2 ≤ d) (K : ℝ) {v : ℝ} (hv : 0 < v) (T₀ : ℝ) :
-    ∃ T : ℝ, 0 < T ∧ T₀ ≤ T ∧ ∃ q₀ : ℕ,
-    ∀ q : ℕ, q₀ ≤ q → ∀ {μ a b J h : ℝ}, 0 < μ → μ ≤ a → μ ≤ b → μ ≤ J → a ≤ K * μ → J ≤ K * μ →
-      0 ≤ h → ∀ᶠ ℓ : ℕ in atTop, ∀ᶠ r : ℕ in atTop, ∃ A B Λ w ε z θ ξl ξv : ℝ,
-        Costs q d r (T / μ * a / (r * q)) (T / μ * J / (r * q)) (Real.exp (T / μ * b / r))
-          (Real.exp (T / μ * h / (r * linkDegree d))) A B Λ w ε z θ ξl ξv ∧
-        (Λ = Real.exp (T / μ * b / r) * B ^ 4 ∨ Λ = A ^ 4 * B ^ 4 ∨
-          Λ = Real.exp (T / μ * b / r) * Real.exp (T / μ * h / (r * linkDegree d)) ^ 4) ∧
-        badCost q d ℓ r (T / μ * a / (r * q)) (T / μ * J / (r * q)) w ε z θ ≤ v := by
-  have hE := expo_pos d
+/-- The factor that pays for the places of the bound runs, for slabs of the length `T`. -/
+def placeCost (d : ℕ) (K T : ℝ) : ℝ := min 1 (1 / (2 * (T * ((d + 1) * max K 1))))
+
+theorem placeCost_pos (d : ℕ) (K : ℝ) {T : ℝ} (hT : 0 < T) : 0 < placeCost d K T := by
+  have : 0 < max K 1 := one_pos.trans_le (le_max_right _ _)
+  exact lt_min one_pos (by positivity)
+
+/-- The least of the two numbers by which a satisfied constraint is paid. -/
+def payment (d : ℕ) (z ε : ℝ) : ℝ :=
+  min (((z * ε ^ 2 ^ (d - 1)) ^ 2 / 2 ^ (2 * d + 1)) ^ 4)
+    ((z * ε ^ 2 ^ (d - 1)) ^ 2 / 2 ^ (2 * d + 1) * ((z * ε ^ 2 ^ d) ^ 2 / 2 ^ (2 * d + 1)) ^ 2)
+
+/-- **The cost of a bad cube** for slabs of the length `T / μ`, if `1/q` is small enough for the
+cost `ε` of a cube next to a bound run. -/
+theorem costs_le (hd : 2 ≤ d) {K T ε : ℝ} (hT : 0 < T) (hε0 : 0 < ε) (hε1 : ε ≤ 1) {q : ℕ}
+    (hq : 0 < q) (hqc : 1 / (q : ℝ) ≤ payment d (placeCost d K T) ε) {μ a b J h : ℝ} (hμ : 0 < μ)
+    (ha : μ ≤ a) (hb : μ ≤ b) (hJ : μ ≤ J) (haK : a ≤ K * μ) (hJK : J ≤ K * μ) (hh : 0 ≤ h) :
+    ∀ᶠ ℓ : ℕ in atTop, ∀ᶠ r : ℕ in atTop, ∃ A B Λ w ε' z θ ξl ξv : ℝ,
+      Costs q d r (T / μ * a / (r * q)) (T / μ * J / (r * q)) (Real.exp (T / μ * b / r))
+        (Real.exp (T / μ * h / (r * linkDegree d))) A B Λ w ε' z θ ξl ξv ∧
+      (Λ = Real.exp (T / μ * b / r) * B ^ 4 ∨ Λ = A ^ 4 * B ^ 4 ∨
+        Λ = Real.exp (T / μ * b / r) * Real.exp (T / μ * h / (r * linkDegree d)) ^ 4) ∧
+      badCost q d ℓ r (T / μ * a / (r * q)) (T / μ * J / (r * q)) w ε' z θ ≤
+        2 * Real.exp 1 * (ε + (1 + cubeSize d) * Real.exp (-(T / expo d))) := by
   set e := Real.exp 1 with he
-  have he0 : 0 < e := Real.exp_pos 1
-  set s₀ : ℝ := v / (4 * e) with hs₀
-  have hs₀0 : 0 < s₀ := by positivity
-  -- the length of the slab
-  obtain ⟨T, hT1, hT₀, hT⟩ : ∃ T : ℝ, 0 < T ∧ T₀ ≤ T ∧
-      (1 + cubeSize d : ℝ) * Real.exp (-(T / expo d)) ≤ s₀ := by
-    have h1 : Tendsto (fun T : ℝ ↦ (1 + cubeSize d : ℝ) * Real.exp (-(T / expo d))) atTop
-        (𝓝 0) := by
-      have h2 := (Real.tendsto_exp_neg_atTop_nhds_zero.comp
-        (tendsto_id.atTop_div_const hE)).const_mul (1 + cubeSize d : ℝ)
-      simpa using h2
-    obtain ⟨T, h3, h4, h5⟩ := ((eventually_gt_atTop 0).and
-      ((eventually_ge_atTop T₀).and (h1.eventually (gt_mem_nhds hs₀0)))).exists
-    exact ⟨T, h3, h4, h5.le⟩
   set S := T * ((d + 1) * max K 1) with hS
   have hK1 : 1 ≤ max K 1 := le_max_right _ _
   have hS0 : 0 < S := by positivity
-  set z := min 1 (1 / (2 * S)) with hz
-  have hz0 : 0 < z := lt_min one_pos (by positivity)
-  set ε := min 1 s₀ with hε
-  have hε0 : 0 < ε := lt_min one_pos hs₀0
-  set c := min (((z * ε ^ 2 ^ (d - 1)) ^ 2 / 2 ^ (2 * d + 1)) ^ 4)
-    ((z * ε ^ 2 ^ (d - 1)) ^ 2 / 2 ^ (2 * d + 1) *
-      ((z * ε ^ 2 ^ d) ^ 2 / 2 ^ (2 * d + 1)) ^ 2) with hc
-  have hc0 : 0 < c := lt_min (by positivity) (by positivity)
-  refine ⟨T, hT1, hT₀, ⌈1 / c⌉₊ + 1, fun q hq μ a b J h hμ ha hb hJ haK hJK hh ↦ ?_⟩
-  have hq0 : (0 : ℝ) < q := Nat.cast_pos.2 (by omega)
-  have hqc : 1 / (q : ℝ) ≤ c := by
-    rw [one_div_le hq0 hc0]
-    exact (Nat.le_ceil _).trans (Nat.cast_le.2 (by omega))
+  set z := placeCost d K T with hz
+  have hz0 : 0 < z := placeCost_pos d K hT
+  have hq0 : (0 : ℝ) < q := Nat.cast_pos.2 hq
   have ha0 := hμ.trans_le ha
   have hJ0 := hμ.trans_le hJ
   -- the values at the beginning
@@ -246,8 +238,8 @@ theorem exists_costs (hd : 2 ≤ d) (K : ℝ) {v : ℝ} (hv : 0 < v) (T₀ : ℝ
     tendsto_natCast_atTop_atTop.eventually (eventually_ge_atTop (T / μ * a)),
     tendsto_natCast_atTop_atTop.eventually (eventually_ge_atTop (T / μ * J))] with r hr hra hrJ
   have hr0 : (0 : ℝ) < r := Nat.cast_pos.2 hr
-  obtain ⟨A, B, Λ, H, hΛ⟩ := costs_of (d := d) hd hr hq0 hμ ha hb hJ hh (div_pos hT1 hμ) hra hrJ
-    hε0.le (min_le_left _ _) hz0.le (min_le_left _ _) (hqc.trans (min_le_left _ _))
+  obtain ⟨A, B, Λ, H, hΛ⟩ := costs_of (d := d) hd hr hq0 hμ ha hb hJ hh (div_pos hT hμ) hra hrJ
+    hε0.le hε1 hz0.le (min_le_left _ _) (hqc.trans (min_le_left _ _))
       (hqc.trans (min_le_right _ _))
   refine ⟨A, B, Λ, _, ε, z, _, _, _, H, hΛ, ?_⟩
   have hTμ : T / μ * μ / expo d = T / expo d := by rw [div_mul_cancel₀ _ hμ.ne']
@@ -271,15 +263,180 @@ theorem exists_costs (hd : 2 ≤ d) (K : ℝ) {v : ℝ} (hv : 0 < v) (T₀ : ℝ
     rw [h3]
     calc _ ≤ 2 * (1 / (2 * S)) * S := mul_le_mul
           (mul_le_mul_of_nonneg_left (min_le_right _ _) two_pos.le)
-            (mul_le_mul_of_nonneg_left h4 hT1.le) (by positivity) (by positivity)
+            (mul_le_mul_of_nonneg_left h4 hT.le) (by positivity) (by positivity)
       _ = 1 := by field_simp
   rw [badCost, h1, hTμ]
-  calc _ ≤ 2 * e * (s₀ + s₀) := by
-        refine mul_le_mul (mul_le_mul hℓ.le h2 (Real.exp_pos _).le two_pos.le) ?_ (by positivity)
-          (by positivity)
-        have h3 : ε ≤ s₀ := min_le_right _ _
-        linarith
+  refine mul_le_mul (mul_le_mul hℓ.le h2 (Real.exp_pos _).le two_pos.le) (le_of_eq ?_)
+    (by positivity) (by positivity)
+  ring
+
+/-- **The cost of a bad cube is small** for groups of large order. See the module docstring. -/
+theorem exists_costs (hd : 2 ≤ d) (K : ℝ) {v : ℝ} (hv : 0 < v) (T₀ : ℝ) :
+    ∃ T : ℝ, 0 < T ∧ T₀ ≤ T ∧ ∃ q₀ : ℕ,
+    ∀ q : ℕ, q₀ ≤ q → ∀ {μ a b J h : ℝ}, 0 < μ → μ ≤ a → μ ≤ b → μ ≤ J → a ≤ K * μ → J ≤ K * μ →
+      0 ≤ h → ∀ᶠ ℓ : ℕ in atTop, ∀ᶠ r : ℕ in atTop, ∃ A B Λ w ε z θ ξl ξv : ℝ,
+        Costs q d r (T / μ * a / (r * q)) (T / μ * J / (r * q)) (Real.exp (T / μ * b / r))
+          (Real.exp (T / μ * h / (r * linkDegree d))) A B Λ w ε z θ ξl ξv ∧
+        (Λ = Real.exp (T / μ * b / r) * B ^ 4 ∨ Λ = A ^ 4 * B ^ 4 ∨
+          Λ = Real.exp (T / μ * b / r) * Real.exp (T / μ * h / (r * linkDegree d)) ^ 4) ∧
+        badCost q d ℓ r (T / μ * a / (r * q)) (T / μ * J / (r * q)) w ε z θ ≤ v := by
+  have hE := expo_pos d
+  have he0 : 0 < Real.exp 1 := Real.exp_pos 1
+  set s₀ : ℝ := v / (4 * Real.exp 1) with hs₀
+  have hs₀0 : 0 < s₀ := by positivity
+  -- the length of the slab
+  obtain ⟨T, hT1, hT₀, hT⟩ : ∃ T : ℝ, 0 < T ∧ T₀ ≤ T ∧
+      (1 + cubeSize d : ℝ) * Real.exp (-(T / expo d)) ≤ s₀ := by
+    have h1 : Tendsto (fun T : ℝ ↦ (1 + cubeSize d : ℝ) * Real.exp (-(T / expo d))) atTop
+        (𝓝 0) := by
+      have h2 := (Real.tendsto_exp_neg_atTop_nhds_zero.comp
+        (tendsto_id.atTop_div_const hE)).const_mul (1 + cubeSize d : ℝ)
+      simpa using h2
+    obtain ⟨T, h3, h4, h5⟩ := ((eventually_gt_atTop 0).and
+      ((eventually_ge_atTop T₀).and (h1.eventually (gt_mem_nhds hs₀0)))).exists
+    exact ⟨T, h3, h4, h5.le⟩
+  set ε := min 1 s₀ with hε
+  have hε0 : 0 < ε := lt_min one_pos hs₀0
+  have hz0 := placeCost_pos d K hT1
+  set c := payment d (placeCost d K T) ε with hc
+  have hc0 : 0 < c := lt_min (by positivity) (by positivity)
+  refine ⟨T, hT1, hT₀, ⌈1 / c⌉₊ + 1, fun q hq μ a b J h hμ ha hb hJ haK hJK hh ↦ ?_⟩
+  have hq0 : 0 < q := by omega
+  have hqc : 1 / (q : ℝ) ≤ c := by
+    rw [one_div_le (Nat.cast_pos.2 hq0) hc0]
+    exact (Nat.le_ceil _).trans (Nat.cast_le.2 (by omega))
+  filter_upwards [costs_le hd hT1 hε0 (min_le_left _ _) hq0 hqc hμ ha hb hJ haK hJK hh] with ℓ h1
+  filter_upwards [h1] with r ⟨A, B, Λ, w, ε', z, θ, ξl, ξv, H, hΛ, h2⟩
+  refine ⟨A, B, Λ, w, ε', z, θ, ξl, ξv, H, hΛ, h2.trans ?_⟩
+  calc _ ≤ 2 * Real.exp 1 * (s₀ + s₀) := mul_le_mul_of_nonneg_left
+        (add_le_add (min_le_right _ _) hT) (by positivity)
     _ = v := by rw [hs₀]; field_simp; ring
+
+/-- The condition on `q = X ^ 12`, with `z = 1 / y` and `ε ^ (2 ^ (d - 1)) = 1 / X`. -/
+theorem le_payment (hd : 2 ≤ d) {X y ε : ℝ} (hX : 1 ≤ X) (hy : 1 ≤ y)
+    (hε : ε ^ 2 ^ (d - 1) = 1 / X) (h : y ^ 8 * (2 ^ (2 * d + 1)) ^ 4 ≤ X ^ 2) :
+    1 / X ^ 12 ≤ payment d (1 / y) ε := by
+  have h1 : ε ^ 2 ^ d = 1 / X ^ 2 := by
+    obtain ⟨k, rfl⟩ : ∃ k, d = k + 1 := ⟨d - 1, by omega⟩
+    rw [pow_succ, pow_mul]
+    rw [Nat.add_sub_cancel] at hε
+    rw [hε, div_pow, one_pow]
+  have hP : (1 : ℝ) ≤ 2 ^ (2 * d + 1) := one_le_pow₀ one_le_two
+  have hX0 : 0 < X := by linarith
+  have hy0 : 0 < y := by linarith
+  unfold payment
+  rw [hε, h1]
+  set P : ℝ := 2 ^ (2 * d + 1) with hPd
+  have hP0 : 0 < P := by linarith
+  refine le_min ?_ ?_
+  · have h2 : ((1 / y * (1 / X)) ^ 2 / P) ^ 4 = 1 / (y ^ 8 * P ^ 4 * X ^ 8) := by field_simp
+    rw [h2]
+    refine one_div_le_one_div_of_le (by positivity) ?_
+    calc _ ≤ X ^ 2 * X ^ 8 := mul_le_mul_of_nonneg_right h (by positivity)
+      _ = X ^ 10 := by ring
+      _ ≤ _ := pow_le_pow_right₀ hX (by norm_num)
+  · have h2 : (1 / y * (1 / X)) ^ 2 / P * ((1 / y * (1 / X ^ 2)) ^ 2 / P) ^ 2 =
+        1 / (y ^ 6 * P ^ 3 * X ^ 10) := by field_simp
+    rw [h2]
+    refine one_div_le_one_div_of_le (by positivity) ?_
+    calc _ ≤ X ^ 2 * X ^ 10 := by
+          refine mul_le_mul_of_nonneg_right (le_trans ?_ h) (by positivity)
+          exact mul_le_mul (pow_le_pow_right₀ hy (by norm_num)) (pow_le_pow_right₀ hP (by norm_num))
+            (by positivity) (by positivity)
+      _ = _ := by ring
+
+/-- The exponent of the cost of a bad cube. -/
+def costExponent (d : ℕ) : ℝ := 1 / (6 * 2 ^ d)
+
+/-- **The cost of a bad cube is at most a power of `1/q`**, for slabs of a length proportional to
+`log q`. -/
+theorem exists_costs_rate (hd : 2 ≤ d) (K : ℝ) : ∃ C : ℝ, 0 < C ∧ ∃ q₀ : ℕ, ∀ q : ℕ, q₀ ≤ q →
+    ∃ T : ℝ, 0 < T ∧ ∀ {μ a b J h : ℝ}, 0 < μ → μ ≤ a → μ ≤ b → μ ≤ J → a ≤ K * μ → J ≤ K * μ →
+      0 ≤ h → ∀ᶠ ℓ : ℕ in atTop, ∀ᶠ r : ℕ in atTop, ∃ A B Λ w ε z θ ξl ξv : ℝ,
+        Costs q d r (T / μ * a / (r * q)) (T / μ * J / (r * q)) (Real.exp (T / μ * b / r))
+          (Real.exp (T / μ * h / (r * linkDegree d))) A B Λ w ε z θ ξl ξv ∧
+        (Λ = Real.exp (T / μ * b / r) * B ^ 4 ∨ Λ = A ^ 4 * B ^ 4 ∨
+          Λ = Real.exp (T / μ * b / r) * Real.exp (T / μ * h / (r * linkDegree d)) ^ 4) ∧
+        badCost q d ℓ r (T / μ * a / (r * q)) (T / μ * J / (r * q)) w ε z θ ≤
+          C * (q : ℝ) ^ (-costExponent d) := by
+  have hE := expo_pos d
+  have hK1 : 0 < max K 1 := one_pos.trans_le (le_max_right _ _)
+  set κ := costExponent d with hκ
+  have h2d : (1 : ℝ) ≤ 2 ^ d := one_le_pow₀ one_le_two
+  have hκ0 : 0 < κ := by rw [hκ]; unfold costExponent; positivity
+  have hκ1 : κ ≤ 1 := by
+    rw [hκ, costExponent, div_le_one (by positivity)]
+    linarith
+  refine ⟨2 * Real.exp 1 * (2 + cubeSize d), by positivity, ?_⟩
+  set c₁ := 2 * (expo d * ((d + 1) * max K 1)) with hc₁
+  have hc₁0 : 0 < c₁ := by positivity
+  -- the numbers
+  have hlog : ∀ᶠ q : ℕ in atTop, (1 : ℝ) < q ∧ 1 ≤ c₁ * Real.log q ∧
+      (c₁ * Real.log q) ^ 8 * (2 ^ (2 * d + 1)) ^ 4 ≤ (q : ℝ) ^ (1 / 6 : ℝ) := by
+    have hq := tendsto_natCast_atTop_atTop (R := ℝ)
+    have h1 : Tendsto (fun q : ℕ ↦ c₁ * Real.log q) atTop atTop :=
+      (Real.tendsto_log_atTop.comp hq).const_mul_atTop hc₁0
+    have h2 : Tendsto (fun x : ℝ ↦ Real.log x ^ 8 / x ^ (1 / 6 : ℝ)) atTop (𝓝 0) := by
+      have := isLittleO_log_rpow_rpow_atTop (8 : ℝ) (by norm_num : (0 : ℝ) < 1 / 6)
+      refine this.tendsto_div_nhds_zero.congr fun x ↦ ?_
+      norm_cast
+    have h3 := ((h2.comp hq).const_mul (c₁ ^ 8 * (2 ^ (2 * d + 1)) ^ 4))
+    rw [mul_zero] at h3
+    filter_upwards [hq.eventually (eventually_gt_atTop 1), h1.eventually (eventually_ge_atTop 1),
+      h3.eventually (gt_mem_nhds one_pos)] with q h4 h5 h6
+    refine ⟨h4, h5, ?_⟩
+    have h7 : (0 : ℝ) < (q : ℝ) ^ (1 / 6 : ℝ) := Real.rpow_pos_of_pos (by linarith) _
+    simp only [comp_apply] at h6
+    rw [← mul_div_assoc, div_lt_one h7] at h6
+    rw [mul_pow]
+    linarith
+  obtain ⟨q₀, hq₀⟩ := eventually_atTop.1 hlog
+  refine ⟨q₀, fun q hq ↦ ?_⟩
+  obtain ⟨hq1, hl1, hl2⟩ := hq₀ q hq
+  have hq0 : (0 : ℝ) < q := by linarith
+  have hlq : 0 < Real.log q := Real.log_pos hq1
+  set T := expo d * Real.log q with hT
+  have hT0 : 0 < T := by positivity
+  set ε := (q : ℝ) ^ (-κ) with hε
+  have hε0 : 0 < ε := Real.rpow_pos_of_pos hq0 _
+  have hε1 : ε ≤ 1 := Real.rpow_le_one_of_one_le_of_nonpos hq1.le (by linarith)
+  have hqn : 0 < q := Nat.cast_pos.1 hq0
+  have hz : placeCost d K T = 1 / (c₁ * Real.log q) := by
+    have h1 : 2 * (T * ((d + 1) * max K 1)) = c₁ * Real.log q := by rw [hT, hc₁]; ring
+    rw [placeCost, h1]
+    exact min_eq_right ((div_le_one (by positivity)).2 hl1)
+  have hpow : ∀ n : ℕ, ε ^ n = (q : ℝ) ^ (-(κ * n)) := fun n ↦ by
+    rw [hε, ← Real.rpow_natCast, ← Real.rpow_mul hq0.le, neg_mul]
+  have hn : (2 : ℝ) ^ d = 2 * 2 ^ (d - 1) := by
+    obtain ⟨k, rfl⟩ : ∃ k, d = k + 1 := ⟨d - 1, by omega⟩
+    rw [Nat.add_sub_cancel, pow_succ]; ring
+  have hκn : κ * 2 ^ (d - 1) = 1 / 12 := by
+    rw [hκ, costExponent, hn]
+    field_simp
+    norm_num
+  have hqc : 1 / (q : ℝ) ≤ payment d (placeCost d K T) ε := by
+    rw [hz]
+    have h1 : (q : ℝ) = ((q : ℝ) ^ (1 / 12 : ℝ)) ^ 12 := by
+      rw [← Real.rpow_natCast, ← Real.rpow_mul hq0.le]
+      norm_num
+    have h2 : ((q : ℝ) ^ (1 / 12 : ℝ)) ^ 2 = (q : ℝ) ^ (1 / 6 : ℝ) := by
+      rw [← Real.rpow_natCast, ← Real.rpow_mul hq0.le]
+      norm_num
+    refine (le_of_eq (congrArg (1 / ·) h1)).trans
+      (le_payment hd (Real.one_le_rpow hq1.le (by norm_num)) hl1 ?_ (hl2.trans_eq h2.symm))
+    have h3 : ((2 ^ (d - 1) : ℕ) : ℝ) = 2 ^ (d - 1) := by push_cast; rfl
+    rw [hpow, h3, hκn, Real.rpow_neg hq0.le]
+    exact (one_div _).symm
+  refine ⟨T, hT0, fun hμ ha hb hJ haK hJK hh ↦ ?_⟩
+  filter_upwards [costs_le hd hT0 hε0 hε1 hqn hqc hμ ha hb hJ haK hJK hh] with ℓ h1
+  filter_upwards [h1] with r ⟨A, B, Λ, w, ε', z, θ, ξl, ξv, H, hΛ, h2⟩
+  refine ⟨A, B, Λ, w, ε', z, θ, ξl, ξv, H, hΛ, h2.trans ?_⟩
+  have h3 : Real.exp (-(T / expo d)) ≤ ε := by
+    rw [hT, mul_div_cancel_left₀ _ hE.ne', ← Real.log_inv, Real.exp_log (inv_pos.2 hq0), hε,
+      ← Real.rpow_neg_one]
+    exact Real.rpow_le_rpow_of_exponent_le hq1.le (by linarith)
+  calc _ ≤ 2 * Real.exp 1 * (ε + (1 + cubeSize d) * ε) := by gcongr
+    _ = _ := by ring
 
 end Costs
 

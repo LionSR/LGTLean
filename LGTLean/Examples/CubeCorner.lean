@@ -26,6 +26,8 @@ the gauge theory with a matter field with values in `G` in the unitary gauge
   `h_c` and nearly zero after it, and so are `d` times the densities of the links with `g_e ≠ 1` in
   all lowest states of large tori.
 * `LGT.Hypercubic.exists_corner_plaquette`: the same for the coupling `b` of the plaquettes.
+* `LGT.Hypercubic.exists_corner_field_rate`, `LGT.Hypercubic.exists_corner_plaquette_rate`: **the
+  error is at most `C |G| ^ (-1 / (48 · 2 ^ d))`**, `C` a number that depends on `d` and `K`.
 * `LGT.Hypercubic.exists_corner_field_large`: the case that `a` is a large multiple of `b` and `J`,
   with `h_c` between `a/2` and `2a`.
 
@@ -112,30 +114,24 @@ theorem slabLaw_eq {m : ℕ} [NeZero m] (hd : 2 ≤ d) (τ a b J h : ℝ) (g : H
 
 theorem peierls_pos (d : ℕ) : 0 < peierls d := by unfold peierls; positivity
 
-/-- A number for which the density is close enough to zero or one. -/
-theorem exists_small (d : ℕ) {η : ℝ} (hη : 0 < η) : ∃ u : ℝ, 0 < u ∧ 32 * Real.exp 1 * u ≤ 1 ∧
-    2 * (peierls d * u) ≤ η ^ 2 / 2 := by
-  have hp := peierls_pos d
-  have he := Real.exp_pos 1
-  refine ⟨min (1 / (32 * Real.exp 1)) (η ^ 2 / (4 * peierls d)), lt_min (by positivity)
-    (by positivity), ?_, ?_⟩
-  · calc _ ≤ 32 * Real.exp 1 * (1 / (32 * Real.exp 1)) :=
-          mul_le_mul_of_nonneg_left (min_le_left _ _) (by positivity)
-      _ = 1 := by field_simp
-  · calc _ ≤ 2 * (peierls d * (η ^ 2 / (4 * peierls d))) := mul_le_mul_of_nonneg_left
-          (mul_le_mul_of_nonneg_left (min_le_right _ _) hp.le) two_pos.le
-      _ = _ := by field_simp; ring
-
 theorem rate_nonneg {V E : Type*} {a J : ℝ} (ha : 0 ≤ a) (hJ : 0 ≤ J) (u : E ⊕ V) :
     0 ≤ Squares.rate a J u := by
   rcases u with e | v
   exacts [ha, hJ]
 
-/-- **The densities in the slabs are nearly zero or nearly one**, for groups of large order. The
-length of a slab is `T / μ`. -/
-theorem exists_densities (hd : 2 ≤ d) (K : ℝ) {η : ℝ} (hη : 0 < η) : ∃ T : ℝ, 0 < T ∧ ∃ q₀ : ℕ,
-    ∀ (G : Type*) [Group G] [Fintype G] [DecidableEq G], q₀ ≤ Fintype.card G →
-    ∀ {μ a b J h : ℝ}, 0 < μ → μ ≤ a → μ ≤ b → μ ≤ J → a ≤ K * μ → J ≤ K * μ → 0 ≤ h →
+/-- The exponent of the corner. -/
+def densityExponent (d : ℕ) : ℝ := 1 / (48 * 2 ^ d)
+
+theorem densityExponent_pos (d : ℕ) : 0 < densityExponent d := by
+  unfold densityExponent
+  positivity
+
+/-- **The densities in the slabs are nearly zero or nearly one**, up to a power of `1/|G|`, for
+groups of large order. The length of a slab is `T / μ`. -/
+theorem exists_densities (hd : 2 ≤ d) (K : ℝ) : ∃ C : ℝ, 0 < C ∧ ∃ q₀ : ℕ,
+    ∀ (G : Type*) [Group G] [Fintype G] [DecidableEq G], q₀ ≤ Fintype.card G → ∃ T : ℝ, 0 < T ∧
+    ∀ {η μ a b J h : ℝ}, C * (Fintype.card G : ℝ) ^ (-densityExponent d) ≤ η → 0 < μ → μ ≤ a →
+    μ ≤ b → μ ≤ J → a ≤ K * μ → J ≤ K * μ → 0 ≤ h →
     ∀ᶠ m : ℕ in atTop, ∀ᶠ r : ℕ in atTop, ∀ [NeZero r],
       (∑ g : Hist G d (m + 1) (m + 1) r, CircleLaw.slabLaw (T / μ) (Squares.rate a J)
           (MatterVariables.pot (hypercubicSquares (2 * (m + 1)) d) b h) r g *
@@ -149,19 +145,60 @@ theorem exists_densities (hd : 2 ≤ d) (K : ℝ) {η : ℝ} (hη : 0 < η) : �
           (1 - CircleLaw.density (squares (2 * (m + 1)) d).Flat g)) ≤
         η ^ 2 / 2 * ∑ g : Hist G d (m + 1) (m + 1) r, CircleLaw.slabLaw (T / μ) (Squares.rate a J)
           (MatterVariables.pot (hypercubicSquares (2 * (m + 1)) d) b h) r g) := by
-  obtain ⟨u, hu0, hu1, hu2⟩ := exists_small d hη
-  obtain ⟨T, hT, -, q₀, hq₀⟩ := exists_costs hd K (pow_pos hu0 4) 0
-  refine ⟨T, hT, q₀, fun G _ _ _ hG μ a b J h hμ ha hb hJ haK hJK hh ↦ ?_⟩
-  filter_upwards [(tendsto_add_atTop_nat 1).eventually
-    (hq₀ _ hG hμ ha hb hJ haK hJK hh)] with m hm
+  obtain ⟨C, hC, q₁, hq₁⟩ := exists_costs_rate hd K
+  have hp := peierls_pos d
+  set κ := costExponent d with hκ
+  have hκ0 : 0 < κ := by rw [hκ]; unfold costExponent; positivity
+  have hκd : densityExponent d = κ / 8 := by
+    rw [hκ, costExponent, densityExponent]
+    field_simp
+    norm_num
+  -- the fourth root of the cost
+  have hlim : Tendsto (fun q : ℕ ↦ 32 * Real.exp 1 * (C ^ (1 / 4 : ℝ) * (q : ℝ) ^ (-(κ / 4))))
+      atTop (𝓝 0) := by
+    have h1 := ((tendsto_rpow_neg_atTop (by positivity : 0 < κ / 4)).comp
+      (tendsto_natCast_atTop_atTop (R := ℝ))).const_mul (32 * Real.exp 1 * C ^ (1 / 4 : ℝ))
+    rw [mul_zero] at h1
+    exact h1.congr fun q ↦ by simp only [comp_apply]; ring
+  obtain ⟨q₂, hq₂⟩ := eventually_atTop.1 (hlim.eventually (gt_mem_nhds one_pos))
+  refine ⟨2 * √(peierls d * C ^ (1 / 4 : ℝ)), by positivity, max q₁ q₂, fun G _ _ _ hG ↦ ?_⟩
+  obtain ⟨T, hT, h⟩ := hq₁ _ ((le_max_left _ _).trans hG)
+  refine ⟨T, hT, fun {η μ a b J h'} hη hμ ha hb hJ haK hJK hh ↦ ?_⟩
+  have hq0 : (0 : ℝ) < Fintype.card G := Nat.cast_pos.2 Fintype.card_pos
+  set u : ℝ := C ^ (1 / 4 : ℝ) * (Fintype.card G : ℝ) ^ (-(κ / 4)) with hu
+  have hu0 : 0 < u := by positivity
+  have hu1 : 32 * Real.exp 1 * u ≤ 1 := (hq₂ _ ((le_max_right _ _).trans hG)).le
+  have hu4 : C * (Fintype.card G : ℝ) ^ (-κ) = u ^ 4 := by
+    rw [hu, mul_pow, ← Real.rpow_natCast, ← Real.rpow_mul hC.le, ← Real.rpow_natCast,
+      ← Real.rpow_mul hq0.le]
+    congr 1
+    · norm_num
+    · congr 1
+      push_cast
+      ring
+  have hu2 : 2 * (peierls d * u) ≤ η ^ 2 / 2 := by
+    have h1 : (2 * √(peierls d * C ^ (1 / 4 : ℝ)) *
+        (Fintype.card G : ℝ) ^ (-densityExponent d)) ^ 2 = 4 * (peierls d * u) := by
+      have h2 : ((Fintype.card G : ℝ) ^ (-densityExponent d)) ^ 2 =
+          (Fintype.card G : ℝ) ^ (-(κ / 4)) := by
+        rw [← Real.rpow_natCast, ← Real.rpow_mul hq0.le, hκd]
+        congr 1
+        push_cast
+        ring
+      rw [mul_pow, mul_pow, Real.sq_sqrt (by positivity), h2, hu]
+      ring
+    have h3 := pow_le_pow_left₀ (by positivity) hη 2
+    rw [h1] at h3
+    linarith
+  filter_upwards [(tendsto_add_atTop_nat 1).eventually (h hμ ha hb hJ haK hJK hh)] with m hm
   filter_upwards [hm] with r hr _
   obtain ⟨A, B, Λ, w, ε, z, θ, ξl, ξv, H, hΛ, hcost⟩ := hr
   have hcost' : badCost (Fintype.card G) d (m + 1) r (T / μ * a / (r * Fintype.card G))
-      (T / μ * J / (r * Fintype.card G)) w ε z θ ≤ u ^ 4 := hcost
+      (T / μ * J / (r * Fintype.card G)) w ε z θ ≤ u ^ 4 := hcost.trans_eq hu4
   have hnn : 0 ≤ ∑ g : Hist G d (m + 1) (m + 1) r,
       CircleLaw.law (byType (T / μ * a / (r * Fintype.card G)) (T / μ * J / (r * Fintype.card G)))
         (conWeight (Real.exp (T / μ * b / r))
-          (Real.exp (T / μ * h / (r * linkDegree d)) ^ linkDegree d)) g :=
+          (Real.exp (T / μ * h' / (r * linkDegree d)) ^ linkDegree d)) g :=
     sum_nonneg fun g _ ↦ CircleLaw.law_nonneg (byType_nonneg H.x_nonneg H.y_nonneg)
       (conWeight_pos (Real.exp_pos _) (pow_pos (Real.exp_pos _) _)) g
   simp only [slabLaw_eq hd]
@@ -509,17 +546,20 @@ theorem leastOfThree_eq_plaquette (d : ℕ) (a b J h : ℝ) :
       min (d * h + squaresPerVertex d * b) (min (d * a + d * h) (d * a + J)) := by
   rw [leastOfThree, min_left_comm, add_comm (squaresPerVertex d * b)]
 
-/-- **A corner of the energy in the field `h`, in every dimension `d ≥ 2`**, for all finite groups
-of large order. Let `0 < ε ≤ 1/4` and let `K` bound `a` and `J` by the least of `a`, `b`, `J`.
-There is `q₀` such that for every finite group `G` with at least `q₀` elements, abelian or not,
-and the lowest energy `e h` per vertex in the limit of large tori, there is one `h_c > 0` with
-`|h_c - h*| ≤ 2 (d a + J) / (d √|G|)`, `d h* = d a + J - min (d a) (d(d-1)/2 b)`, such that
+/-- A power of `1/q` is small for large `q`. -/
+theorem exists_order_rpow (d : ℕ) (C : ℝ) {ε : ℝ} (hε : 0 < ε) : ∃ q₀ : ℕ, ∀ q : ℕ, q₀ ≤ q →
+    C * (q : ℝ) ^ (-densityExponent d) ≤ ε := by
+  have h1 := ((tendsto_rpow_neg_atTop (densityExponent_pos d)).comp
+    (tendsto_natCast_atTop_atTop (R := ℝ))).const_mul C
+  rw [mul_zero] at h1
+  exact eventually_atTop.1 (h1.eventually (ge_mem_nhds hε))
 
-* all slopes of `e` before `h_c` are at least `d (1 - ε)` and all slopes after it at most `d ε`;
-* for `h < h_c` in every lowest state of a large torus the density of the links with `g_e ≠ 1` is at
-  least `1 - ε - δ`, and for `h > h_c` at most `ε + δ`, for every `δ > 0`. -/
-theorem exists_corner_field (hd : 2 ≤ d) (K : ℝ) {ε : ℝ} (hε : 0 < ε) (hε4 : ε ≤ 1 / 4) :
-    ∃ q₀ : ℕ, ∀ (G : Type*) [Group G] [Fintype G] [DecidableEq G], q₀ ≤ Fintype.card G →
+/-- **The corner in `h` with a power of the order of the group**: as
+`LGT.Hypercubic.exists_corner_field`, with `ε = C |G| ^ (-1 / (48 · 2 ^ d))`, and for every larger
+`ε ≤ 1/4`. The number `C` depends on `d` and `K` only. -/
+theorem exists_corner_field_rate (hd : 2 ≤ d) (K : ℝ) : ∃ C : ℝ, 0 < C ∧ ∃ q₀ : ℕ,
+    ∀ (G : Type*) [Group G] [Fintype G] [DecidableEq G], q₀ ≤ Fintype.card G →
+    ∀ ε : ℝ, C * (Fintype.card G : ℝ) ^ (-densityExponent d) ≤ ε → ε ≤ 1 / 4 →
     ∀ a b J : ℝ, 0 < a → 0 < b → 0 < J → max a J ≤ K * min (min a b) J →
     ∀ e : ℝ → ℝ, (∀ h, 0 ≤ h → IsEnergyDensity G d a b J h (e h)) → ∃ h_c : ℝ, 0 < h_c ∧
       |h_c - (d * a + J - min (d * a) (squaresPerVertex d * b)) / d| ≤
@@ -531,13 +571,16 @@ theorem exists_corner_field (hd : 2 ≤ d) (K : ℝ) {ε : ℝ} (hε : 0 < ε) (
         IsLowestTwoField (hypercubicTorus L d) (hypercubicSquares L d) a b J h E₀ f →
           (h < h_c → 1 - ε - δ ≤ fieldMean f) ∧ (h_c < h → fieldMean f ≤ ε + δ) := by
   have hd0 : (0 : ℝ) < d := Nat.cast_pos.2 (by omega)
-  obtain ⟨T, hT, q₁, hq₁⟩ := exists_densities hd K hε
+  obtain ⟨C, hC, q₁, hq₁⟩ := exists_densities hd K
   obtain ⟨q₂, hq₂⟩ := exists_order_sqrt ((d + 1) * K)
-  refine ⟨max q₁ q₂, fun G _ _ _ hG a b J ha hb hJ hK e he ↦ ?_⟩
+  refine ⟨C, hC, max q₁ q₂, fun G _ _ _ hG ε hCε hε4 a b J ha hb hJ hK e he ↦ ?_⟩
+  obtain ⟨T, hT, hq₁⟩ := hq₁ G ((le_max_left _ _).trans hG)
+  have hε : 0 < ε :=
+    (mul_pos hC (Real.rpow_pos_of_pos (Nat.cast_pos.2 Fintype.card_pos) _)).trans_le hCε
   set μ := min (min a b) J with hμ
   have hμ0 : 0 < μ := lt_min (lt_min ha hb) hJ
   have hμJ : μ ≤ J := min_le_right _ _
-  have hdens := fun h (hh : 0 ≤ h) ↦ hq₁ G ((le_max_left _ _).trans hG) hμ0
+  have hdens := fun h (hh : 0 ≤ h) ↦ hq₁ hCε hμ0
     ((min_le_left _ _).trans (min_le_left _ _)) ((min_le_left _ _).trans (min_le_right _ _)) hμJ
     ((le_max_left _ _).trans hK) ((le_max_right _ _).trans hK) hh
   have hθ := hq₂ _ ((le_max_right _ _).trans hG)
@@ -583,16 +626,38 @@ theorem exists_corner_field (hd : 2 ≤ d) (K : ℝ) {ε : ℝ} (hε : 0 < ε) (
     rwa [sub_self, mul_zero, zero_mul, zero_add, ← hρ] at h2] with L h1 _ E₀ f hf
   exact h1 _ ⟨_, E₀, f, hf, rfl⟩
 
-/-- **A corner of the energy in the coupling `b` of the plaquettes, in every dimension `d ≥ 2`**,
-for all finite groups of large order, at fixed `a, J > 0` and `h ≥ 0`. Let
-`d(d-1)/2 b* = min (d a + d h) (d a + J) - d h > 0`, and let `K` bound `a` and `J` by the least of
-`a`, `J`, `b*`. There is one `b_c` with `|b_c - b*| ≤ 4 min (d a + d h) (d a + J) / (d(d-1) √|G|)`
-such that the slopes of the energy per vertex in `b` are at least `d(d-1)/2 (1 - ε)` before `b_c`
-and at most `d(d-1)/2 ε` after it, and the density of the plaquettes with nontrivial holonomy in
-every lowest state of a large torus is at least `1 - ε - δ` before `b_c` and at most `ε + δ` after
-it. -/
-theorem exists_corner_plaquette (hd : 2 ≤ d) (K : ℝ) {ε : ℝ} (hε : 0 < ε) (hε4 : ε ≤ 1 / 4) :
+/-- **A corner of the energy in the field `h`, in every dimension `d ≥ 2`**, for all finite groups
+of large order. Let `0 < ε ≤ 1/4` and let `K` bound `a` and `J` by the least of `a`, `b`, `J`.
+There is `q₀` such that for every finite group `G` with at least `q₀` elements, abelian or not,
+and the lowest energy `e h` per vertex in the limit of large tori, there is one `h_c > 0` with
+`|h_c - h*| ≤ 2 (d a + J) / (d √|G|)`, `d h* = d a + J - min (d a) (d(d-1)/2 b)`, such that
+
+* all slopes of `e` before `h_c` are at least `d (1 - ε)` and all slopes after it at most `d ε`;
+* for `h < h_c` in every lowest state of a large torus the density of the links with `g_e ≠ 1` is at
+  least `1 - ε - δ`, and for `h > h_c` at most `ε + δ`, for every `δ > 0`. -/
+theorem exists_corner_field (hd : 2 ≤ d) (K : ℝ) {ε : ℝ} (hε : 0 < ε) (hε4 : ε ≤ 1 / 4) :
     ∃ q₀ : ℕ, ∀ (G : Type*) [Group G] [Fintype G] [DecidableEq G], q₀ ≤ Fintype.card G →
+    ∀ a b J : ℝ, 0 < a → 0 < b → 0 < J → max a J ≤ K * min (min a b) J →
+    ∀ e : ℝ → ℝ, (∀ h, 0 ≤ h → IsEnergyDensity G d a b J h (e h)) → ∃ h_c : ℝ, 0 < h_c ∧
+      |h_c - (d * a + J - min (d * a) (squaresPerVertex d * b)) / d| ≤
+        2 * (1 / √(Fintype.card G)) * (d * a + J) / d ∧
+      (∀ x y, 0 ≤ x → x < y → y < h_c → d * (1 - ε) * (y - x) ≤ e y - e x) ∧
+      (∀ x y, h_c < x → x < y → e y - e x ≤ d * ε * (y - x)) ∧
+      ∀ h δ, 0 ≤ h → 0 < δ → ∀ᶠ L : ℕ in atTop, ∀ [NeZero L], ∀ (E₀ : ℝ)
+        (f : EuclideanSpace ℂ (Link L d → G)),
+        IsLowestTwoField (hypercubicTorus L d) (hypercubicSquares L d) a b J h E₀ f →
+          (h < h_c → 1 - ε - δ ≤ fieldMean f) ∧ (h_c < h → fieldMean f ≤ ε + δ) := by
+  obtain ⟨C, hC, q₁, hq₁⟩ := exists_corner_field_rate hd K
+  obtain ⟨q₂, hq₂⟩ := exists_order_rpow d C hε
+  exact ⟨max q₁ q₂, fun G _ _ _ hG ↦ hq₁ G ((le_max_left _ _).trans hG) ε
+    (hq₂ _ ((le_max_right _ _).trans hG)) hε4⟩
+
+/-- **The corner in `b` with a power of the order of the group**: as
+`LGT.Hypercubic.exists_corner_plaquette`, with `ε = C |G| ^ (-1 / (48 · 2 ^ d))`, and for every
+larger `ε ≤ 1/4`. The number `C` depends on `d` and `K` only. -/
+theorem exists_corner_plaquette_rate (hd : 2 ≤ d) (K : ℝ) : ∃ C : ℝ, 0 < C ∧ ∃ q₀ : ℕ,
+    ∀ (G : Type*) [Group G] [Fintype G] [DecidableEq G], q₀ ≤ Fintype.card G →
+    ∀ ε : ℝ, C * (Fintype.card G : ℝ) ^ (-densityExponent d) ≤ ε → ε ≤ 1 / 4 →
     ∀ a J h s : ℝ, 0 < a → 0 < J → 0 ≤ h → 0 < s →
     s = (min (d * a + d * h) (d * a + J) - d * h) / squaresPerVertex d →
     max a J ≤ K * min (min a J) s →
@@ -610,9 +675,12 @@ theorem exists_corner_plaquette (hd : 2 ≤ d) (K : ℝ) {ε : ℝ} (hε : 0 < �
   have hd0 : (0 : ℝ) < d := Nat.cast_pos.2 (by omega)
   have hD0 := squaresPerVertex_pos hd
   have hD1 := one_le_squaresPerVertex hd
-  obtain ⟨T, hT, q₁, hq₁⟩ := exists_densities hd (2 * K) hε
+  obtain ⟨C, hC, q₁, hq₁⟩ := exists_densities hd (2 * K)
   obtain ⟨q₂, hq₂⟩ := exists_order_sqrt ((d + 1) * K)
-  refine ⟨max q₁ q₂, fun G _ _ _ hG a J h s ha hJ hh hs0 hs hK e he ↦ ?_⟩
+  refine ⟨C, hC, max q₁ q₂, fun G _ _ _ hG ε hCε hε4 a J h s ha hJ hh hs0 hs hK e he ↦ ?_⟩
+  obtain ⟨T, hT, hq₁⟩ := hq₁ G ((le_max_left _ _).trans hG)
+  have hε : 0 < ε :=
+    (mul_pos hC (Real.rpow_pos_of_pos (Nat.cast_pos.2 Fintype.card_pos) _)).trans_le hCε
   set ν := min (min a J) s with hν
   have hν0 : 0 < ν := lt_min (lt_min ha hJ) hs0
   have hνs : ν ≤ s := min_le_right _ _
@@ -620,7 +688,7 @@ theorem exists_corner_plaquette (hd : 2 ≤ d) (K : ℝ) {ε : ℝ} (hε : 0 < �
   have hνJ : ν ≤ J := (min_le_left _ _).trans (min_le_right _ _)
   have haK := (le_max_left a J).trans hK
   have hJK := (le_max_right a J).trans hK
-  have hdens := fun b (hb : s / 2 < b) ↦ hq₁ G ((le_max_left _ _).trans hG) (half_pos hν0)
+  have hdens := fun b (hb : s / 2 < b) ↦ hq₁ hCε (half_pos hν0)
     (b := b) (by linarith : ν / 2 ≤ a) (by linarith) (by linarith : ν / 2 ≤ J) (by linarith)
     (by linarith) hh
   have hθ := hq₂ _ ((le_max_right _ _).trans hG)
@@ -665,6 +733,35 @@ theorem exists_corner_plaquette (hd : 2 ≤ d) (K : ℝ) {ε : ℝ} (hε : 0 < �
     have h2 := h1 E₀ f hf
     rwa [sub_self, mul_zero, zero_mul, add_zero, ← hρ] at h2] with L h1 _ E₀ f hf
   exact h1 _ ⟨_, E₀, f, hf, rfl⟩
+
+/-- **A corner of the energy in the coupling `b` of the plaquettes, in every dimension `d ≥ 2`**,
+for all finite groups of large order, at fixed `a, J > 0` and `h ≥ 0`. Let
+`d(d-1)/2 b* = min (d a + d h) (d a + J) - d h > 0`, and let `K` bound `a` and `J` by the least of
+`a`, `J`, `b*`. There is one `b_c` with `|b_c - b*| ≤ 4 min (d a + d h) (d a + J) / (d(d-1) √|G|)`
+such that the slopes of the energy per vertex in `b` are at least `d(d-1)/2 (1 - ε)` before `b_c`
+and at most `d(d-1)/2 ε` after it, and the density of the plaquettes with nontrivial holonomy in
+every lowest state of a large torus is at least `1 - ε - δ` before `b_c` and at most `ε + δ` after
+it. -/
+theorem exists_corner_plaquette (hd : 2 ≤ d) (K : ℝ) {ε : ℝ} (hε : 0 < ε) (hε4 : ε ≤ 1 / 4) :
+    ∃ q₀ : ℕ, ∀ (G : Type*) [Group G] [Fintype G] [DecidableEq G], q₀ ≤ Fintype.card G →
+    ∀ a J h s : ℝ, 0 < a → 0 < J → 0 ≤ h → 0 < s →
+    s = (min (d * a + d * h) (d * a + J) - d * h) / squaresPerVertex d →
+    max a J ≤ K * min (min a J) s →
+    ∀ e : ℝ → ℝ, (∀ b, 0 ≤ b → IsEnergyDensity G d a b J h (e b)) → ∃ b_c : ℝ, 0 < b_c ∧
+      |b_c - s| ≤ 2 * (1 / √(Fintype.card G)) * min (d * a + d * h) (d * a + J) /
+        squaresPerVertex d ∧
+      (∀ x y, 0 ≤ x → x < y → y < b_c →
+        squaresPerVertex d * (1 - ε) * (y - x) ≤ e y - e x) ∧
+      (∀ x y, b_c < x → x < y → e y - e x ≤ squaresPerVertex d * ε * (y - x)) ∧
+      ∀ b δ, 0 ≤ b → 0 < δ → ∀ᶠ L : ℕ in atTop, ∀ [NeZero L], ∀ (E₀ : ℝ)
+        (f : EuclideanSpace ℂ (Link L d → G)),
+        IsLowestTwoField (hypercubicTorus L d) (hypercubicSquares L d) a b J h E₀ f →
+          (b < b_c → 1 - ε - δ ≤ vortexMean (hypercubicTorus L d) (hypercubicSquares L d) f) ∧
+          (b_c < b → vortexMean (hypercubicTorus L d) (hypercubicSquares L d) f ≤ ε + δ) := by
+  obtain ⟨C, hC, q₁, hq₁⟩ := exists_corner_plaquette_rate hd K
+  obtain ⟨q₂, hq₂⟩ := exists_order_rpow d C hε
+  exact ⟨max q₁ q₂, fun G _ _ _ hG ↦ hq₁ G ((le_max_left _ _).trans hG) ε
+    (hq₂ _ ((le_max_right _ _).trans hG)) hε4⟩
 
 /-- **The corner in `h` for large `a`**: if `b` and `J` are comparable and `a = K max b J` with
 `K ≥ 2 d`, then the one corner `h_c` is between `a/2` and `2a`, and the density of the links with

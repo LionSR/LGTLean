@@ -240,7 +240,7 @@ Up to the bound of `⟨Y(1 - Y)⟩` the Lean proof is the one above, for the law
 
 ### 3.10 `d ≥ 3` space dimensions
 
-**Status: proved in Lean for every `d ≥ 2`, under one hypothesis: that the lowest energy per vertex converges for `L → ∞`.** The theorems are `LGT.Hypercubic.exists_corner_pure` (`Examples/CubeCornerPure.lean`) and, with the matter field, `LGT.Hypercubic.exists_corner_field` and `LGT.Hypercubic.exists_corner_plaquette` (`Examples/CubeCorner.lean`), for all finite groups of at least `q₀(d, ε)` elements, or `q₀(d, K, ε)` with matter. They have an arbitrary `ε > 0` and no power of `q`, unlike the claim below. The text is the older proof on paper; the Lean proof has the same cells and energies, another count of the histories (`Net/{ConstraintCount,RunConstraints,RunSum}.lean`), and obtains the pure theory from the one with matter for `h = 0` (`LGT.GroupElement.IsPhysicalGround.isLowestTwoField`).
+**Status: proved in Lean for every `d ≥ 2`, under one hypothesis: that the lowest energy per vertex converges for `L → ∞`.** The theorems are `LGT.Hypercubic.exists_corner_pure` (`Examples/CubeCornerPure.lean`) and, with the matter field, `LGT.Hypercubic.exists_corner_field` and `LGT.Hypercubic.exists_corner_plaquette` (`Examples/CubeCorner.lean`), for all finite groups of at least `q₀(d, ε)` elements, or `q₀(d, K, ε)` with matter. The error is `ε = C q^{-1/(48·2^d)}`, `C` a number that depends on `d`, and on `K` with matter: `LGT.Hypercubic.exists_corner_pure_rate`, `LGT.Hypercubic.exists_corner_field_rate`, `LGT.Hypercubic.exists_corner_plaquette_rate`. For `d = 2` this is `q^{-1/192}`, in place of `q^{-1/1792}` in Theorem 3.1. The text is the older proof on paper; the Lean proof has the same cells and energies, another count of the histories (`Net/{ConstraintCount,RunConstraints,RunSum}.lean`), and obtains the pure theory from the one with matter for `h = 0` (`LGT.GroupElement.IsPhysicalGround.isLowestTwoField`).
 
  On `(ℤ/L)^d` there are `d` links and `D = d(d-1)/2` plaquettes for each vertex, each link is in `k = 2(d - 1)` plaquettes, and `bk/4 = a` at `b* = 2a/(d - 1)`.
 
@@ -288,7 +288,7 @@ For `d = 3`: `K = 13`, `u = C q^{-1/1664}`.
 | matter variables in place of the Gauss law, and the pure theory as a case | `Models/PureGauge/{MatterVariables,PureInMatter}.lean` |
 | the place of the corner and the densities | `Examples/{CubeCorner,CubeCornerPure}.lean` |
 
-*Open in Lean:* that the energy per vertex converges for `d ≥ 3`, and a power of `q` in place of `ε`.
+*Open in Lean:* that the energy per vertex converges for `d ≥ 3`.
 
 *Expected and not new as a picture:* for classical pure Potts gauge models with a large finite group in dimension at least three Kotecký and Shlosman prove a first-order transition (Commun. Math. Phys. 83, 493 (1982); abstract read). The claim here is for the ground state of the Hamiltonian.
 
