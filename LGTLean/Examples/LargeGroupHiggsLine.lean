@@ -32,8 +32,11 @@ confinement and the Higgs regime.
   one. Nothing of the topological order is left right before the corner
   (`LGT.GroupElement.eventually_abs_vortex_sub_field_le`).
 
-`ε > 0` is arbitrary, and the group has to be larger than a number that depends on `ε` and on a
-bound `K` of the quotients of the couplings.
+`ε > 0` is arbitrary, and the group has to be larger than a number that depends on `ε` only. The
+quotients of the couplings may be as large as `q^(1/200)`: **the line of the corners between
+confinement and the Higgs regime is long for a large group.** With a fixed bound `K` of the
+quotients the statement is `LGT.GroupElement.exists_confinement_higgs`, with the larger range
+`LGT.GroupElement.exists_confinement_higgs_rpow`. The exponent is not the best one.
 
 *Proof.* The lowest energy is that of the theory with matter variables at the vertices without a
 Gauss law (`LGT.MatterCells.lowest_eq`), where every variable changes alone. In its histories in
@@ -43,8 +46,8 @@ to `b`, is nearly zero or nearly one, and `LGT.PressureJump.exists_jump` applies
 bound of the energy gives the place.
 
 **What is not proved.** Nothing on gaps, on the number of the low levels, or on what the corner
-means for a string tension. The quotients of the couplings are bounded by `K`: for `a` and `h` much
-larger than `b` and `J` nothing is said, and there the line of these corners has to end if the gap
+means for a string tension. The quotients of the couplings are bounded by `q^(1/200)`: for
+larger `a` and `h` nothing is said, and there the line of these corners has to end if the gap
 is uniform (`docs/conjectures/large_group_two_fields.md`, section 7; not in Lean). `q₀` is not
 computed.
 -/
@@ -295,8 +298,8 @@ end Energy
 /-! ### The numbers -/
 
 /-- The numbers for a group of large order: `t ^ 1024 = q`. -/
-theorem eventually_numbers {K ε : ℝ} (hε : 0 < ε) : ∀ᶠ t : ℝ in atTop, 1 < t ∧
-    100 * K ≤ t ∧ 51 * (8 * (1024 * Real.log t) * K) ≤ t ^ 8 ∧
+theorem eventually_numbers {ε : ℝ} (hε : 0 < ε) : ∀ᶠ t : ℝ in atTop, 1 < t ∧
+    400 * t ^ 6 ≤ t ^ 512 ∧ 51 * (8 * (1024 * Real.log t) * (4 * t ^ 6)) ≤ t ^ 8 ∧
       ∃ u : ℝ, 0 ≤ u ∧ 32 * Real.exp 1 * u ≤ 1 ∧ 18 / t ≤ u ^ 4 ∧
         4 * (768 * Real.exp 1 + 2) * u ≤ ε ^ 2 := by
   set u : ℝ → ℝ := fun t ↦ √√(18 / t) with hu
@@ -309,50 +312,80 @@ theorem eventually_numbers {K ε : ℝ} (hε : 0 < ε) : ∀ᶠ t : ℝ in atTop
   have h1 := hu0.const_mul (32 * Real.exp 1)
   have h2 := hu0.const_mul (4 * (768 * Real.exp 1 + 2))
   rw [mul_zero] at h1 h2
-  have hlog : Tendsto (fun t : ℝ ↦ 51 * (8 * 1024 * K) * (Real.log t / t)) atTop (𝓝 0) := by
-    have h3 : Tendsto (fun t : ℝ ↦ Real.log t / t) atTop (𝓝 0) :=
-      Real.isLittleO_log_id_atTop.tendsto_div_nhds_zero
-    simpa using h3.const_mul (51 * (8 * 1024 * K))
-  filter_upwards [eventually_gt_atTop 1, eventually_ge_atTop (100 * K),
-    hlog.eventually (gt_mem_nhds one_pos), h1.eventually (gt_mem_nhds one_pos),
-    h2.eventually (gt_mem_nhds (pow_pos hε 2))] with t ht hK h3 h4 h5
+  filter_upwards [eventually_ge_atTop (51 * 8 * 1024 * 4), h1.eventually (gt_mem_nhds one_pos),
+    h2.eventually (gt_mem_nhds (pow_pos hε 2))] with t ht h4 h5
   have ht0 : 0 < t := by linarith
-  refine ⟨ht, hK, ?_, u t, Real.sqrt_nonneg _, h4.le, ?_, h5.le⟩
-  · have h6 : 51 * (8 * (1024 * Real.log t) * K) =
-        51 * (8 * 1024 * K) * (Real.log t / t) * t := by field_simp
-    rw [h6]
-    calc _ ≤ 1 * t := mul_le_mul_of_nonneg_right h3.le ht0.le
-      _ ≤ t ^ 8 := by rw [one_mul]; exact le_self_pow₀ ht.le (by norm_num)
+  have ht1 : 1 ≤ t := by linarith
+  refine ⟨by linarith, ?_, ?_, u t, Real.sqrt_nonneg _, h4.le, ?_, h5.le⟩
+  · calc 400 * t ^ 6 ≤ t * t ^ 6 := mul_le_mul_of_nonneg_right (by linarith) (by positivity)
+      _ = t ^ 7 := by ring
+      _ ≤ t ^ 512 := pow_le_pow_right₀ ht1 (by norm_num)
+  · have h6 : Real.log t ≤ t := (Real.log_le_sub_one_of_pos ht0).trans (by linarith)
+    calc 51 * (8 * (1024 * Real.log t) * (4 * t ^ 6)) = 51 * 8 * 1024 * 4 * Real.log t * t ^ 6 := by
+          ring
+      _ ≤ t * t * t ^ 6 := by
+          refine mul_le_mul_of_nonneg_right ?_ (by positivity)
+          exact mul_le_mul ht h6 (Real.log_nonneg ht1) ht0.le
+      _ = t ^ 8 := by ring
   · simp only [hu]
     rw [show 4 = 2 * 2 by rfl, pow_mul, Real.sq_sqrt (Real.sqrt_nonneg _),
       Real.sq_sqrt (by positivity)]
 
-/-- The order of the group from which on the numbers are as needed. -/
-theorem exists_order (K : ℝ) {ε : ℝ} (hε : 0 < ε) : ∃ q₀ : ℕ, ∀ q : ℕ, q₀ ≤ q →
-    ∃ t u : ℝ, 1 < t ∧ t ^ 1024 = q ∧ 100 * K ≤ t ∧ 51 * (8 * Real.log q * K) ≤ t ^ 8 ∧ 0 ≤ u ∧
+/-- The order of the group from which on the numbers are as needed. The quotients of the couplings
+may be as large as `q ^ (1/200)`. -/
+theorem exists_order {ε : ℝ} (hε : 0 < ε) : ∃ q₀ : ℕ, ∀ q : ℕ, q₀ ≤ q →
+    ∃ t u : ℝ, 1 < t ∧ t ^ 1024 = q ∧ 1 ≤ (q : ℝ) ^ (1 / 200 : ℝ) ∧
+      1 / √q * (400 * (q : ℝ) ^ (1 / 200 : ℝ)) ≤ 1 ∧
+      51 * (8 * Real.log q * (4 * (q : ℝ) ^ (1 / 200 : ℝ))) ≤ t ^ 8 ∧ 0 ≤ u ∧
       32 * Real.exp 1 * u ≤ 1 ∧ 18 / t ≤ u ^ 4 ∧ 4 * (768 * Real.exp 1 + 2) * u ≤ ε ^ 2 := by
   have h1 : Tendsto (fun q : ℕ ↦ (q : ℝ) ^ ((1024 : ℕ) : ℝ)⁻¹) atTop atTop :=
     (tendsto_rpow_atTop (by positivity)).comp tendsto_natCast_atTop_atTop
-  obtain ⟨q₀, hq₀⟩ := eventually_atTop.1 (h1.eventually (eventually_numbers (K := K) hε))
+  obtain ⟨q₀, hq₀⟩ := eventually_atTop.1 (h1.eventually (eventually_numbers hε))
   refine ⟨q₀, fun q hq ↦ ?_⟩
   obtain ⟨h2, h3, h4, u, h5, h6, h7, h8⟩ := hq₀ q hq
   have h9 : ((q : ℝ) ^ ((1024 : ℕ) : ℝ)⁻¹) ^ 1024 = q :=
     Real.rpow_inv_natCast_pow (Nat.cast_nonneg q) (by norm_num)
-  refine ⟨_, u, h2, h9, h3, ?_, h5, h6, h7, h8⟩
-  have h10 : Real.log q = 1024 * Real.log ((q : ℝ) ^ ((1024 : ℕ) : ℝ)⁻¹) := by
-    conv_lhs => rw [← h9]
-    rw [Real.log_pow]
-    norm_num
-  rw [h10]
-  exact h4
-
-/-- The error of the two-sided bound of the energy. -/
-theorem inv_sqrt_le {t q : ℝ} (ht : 1 < t) (hq : t ^ 1024 = q) : 1 / √q ≤ 1 / t := by
+  set t := (q : ℝ) ^ ((1024 : ℕ) : ℝ)⁻¹ with ht
   have ht0 : 0 < t := by linarith
-  have h1 : √q = t ^ 512 := by
-    rw [← hq, show 1024 = 512 * 2 by norm_num, pow_mul, Real.sqrt_sq (by positivity)]
-  rw [h1]
-  exact one_div_le_one_div_of_le ht0 (le_self_pow₀ ht.le (by norm_num))
+  have hQ : (q : ℝ) ^ (1 / 200 : ℝ) = t ^ (1024 / 200 : ℝ) := by
+    rw [← h9, ← Real.rpow_natCast t 1024, ← Real.rpow_mul ht0.le]
+    norm_num
+  have hQ1 : 1 ≤ (q : ℝ) ^ (1 / 200 : ℝ) := by
+    rw [hQ]
+    exact Real.one_le_rpow h2.le (by norm_num)
+  have hQ6 : (q : ℝ) ^ (1 / 200 : ℝ) ≤ t ^ 6 := by
+    rw [hQ, ← Real.rpow_natCast t 6]
+    exact Real.rpow_le_rpow_of_exponent_le h2.le (by norm_num)
+  have h10 : Real.log q = 1024 * Real.log t := by
+    rw [← h9, Real.log_pow]
+    norm_num
+  have h11 : √(q : ℝ) = t ^ 512 := by
+    rw [← h9, show 1024 = 512 * 2 by norm_num, pow_mul, Real.sqrt_sq (by positivity)]
+  refine ⟨t, u, h2, h9, hQ1, ?_, ?_, h5, h6, h7, h8⟩
+  · rw [h11, one_div_mul_eq_div, div_le_one (by positivity)]
+    linarith
+  · rw [h10]
+    have : 0 ≤ Real.log t := Real.log_nonneg h2.le
+    exact le_trans (by gcongr) h4
+
+/-- A fixed bound of the quotients of the couplings is allowed for large `q`. -/
+theorem exists_le_rpow (K : ℝ) : ∃ q₀ : ℕ, ∀ q : ℕ, q₀ ≤ q → K ≤ (q : ℝ) ^ (1 / 200 : ℝ) :=
+  eventually_atTop.1 (((tendsto_rpow_atTop (by norm_num : (0 : ℝ) < 1 / 200)).comp
+    tendsto_natCast_atTop_atTop).eventually (eventually_ge_atTop K))
+
+/-- The error of the densities is small, also for such quotients. -/
+theorem exists_mul_rpow_le (C : ℝ) :
+    ∃ q₀ : ℕ, ∀ q : ℕ, q₀ ≤ q → C * (q : ℝ) ^ (1 / 200 : ℝ) ≤ √q := by
+  have h1 : Tendsto (fun q : ℕ ↦ (q : ℝ) ^ (99 / 200 : ℝ)) atTop atTop :=
+    (tendsto_rpow_atTop (by norm_num)).comp tendsto_natCast_atTop_atTop
+  obtain ⟨q₀, h2⟩ := eventually_atTop.1 (h1.eventually (eventually_ge_atTop C))
+  refine ⟨max q₀ 1, fun q hq ↦ ?_⟩
+  have hq0 : (0 : ℝ) < q := Nat.cast_pos.2 ((le_max_right _ _).trans hq)
+  calc _ ≤ (q : ℝ) ^ (99 / 200 : ℝ) * (q : ℝ) ^ (1 / 200 : ℝ) :=
+        mul_le_mul_of_nonneg_right (h2 q ((le_max_left _ _).trans hq)) (by positivity)
+    _ = √q := by
+        rw [← Real.rpow_add hq0, Real.sqrt_eq_rpow]
+        norm_num
 
 /-! ### The corners -/
 
@@ -364,10 +397,10 @@ theorem threeMin_eq_plaquette (a b J h : ℝ) :
     threeMin a b J h = min (2 * h + 1 * b) (min (2 * a + 2 * h) (2 * a + J)) := by
   rw [threeMin, min_left_comm, one_mul, add_comm b]
 
-/-- **A corner of the energy in the field `h`**, for all finite groups of large order. Let `ε > 0`
-and let `K` bound `a` and `J` by the least of `a`, `b`, `J`. There is `q₀` such that for every
-finite group `G` with `q ≥ q₀` elements, abelian or not, the lowest energy per vertex
-has a limit `e h` for all `h ≥ 0`, over all sizes `L`; it is concave in `h`; and there is one `h_c`
+/-- **A corner of the energy in the field `h`**, for all finite groups of large order. Let
+`0 < ε ≤ 1/4`. There is `q₀` such that for every finite group `G` with `q ≥ q₀` elements, abelian or
+not, and all couplings with `max a J ≤ q^(1/200) min a b J`, the lowest energy per vertex has a
+limit `e h` for all `h ≥ 0`, over all sizes `L`; it is concave in `h`; and there is one `h_c`
 with `|h_c - h*| ≤ (2a + J) / √q`, `h* = (2a + J - min (2a) b) / 2`, such that
 
 * all slopes of `e` before `h_c` are at least `2 (1 - ε)` and all slopes after it at most `2 ε`;
@@ -376,9 +409,10 @@ with `|h_c - h*| ≤ (2a + J) / √q`, `h* = (2a + J - min (2a) b) / 2`, such th
 
 For `2a < b` the corner separates topological order from the Higgs regime, and for `2a > b`
 confinement from the Higgs regime, see `LGT.GroupElement.exists_confinement_higgs`. -/
-theorem exists_corner_field (K : ℝ) {ε : ℝ} (hε : 0 < ε) (hε4 : ε ≤ 1 / 4) : ∃ q₀ : ℕ,
+theorem exists_corner_field {ε : ℝ} (hε : 0 < ε) (hε4 : ε ≤ 1 / 4) : ∃ q₀ : ℕ,
     ∀ (G : Type*) [Group G] [Fintype G] [DecidableEq G], q₀ ≤ Fintype.card G →
-    ∀ a b J : ℝ, 0 < a → 0 < b → 0 < J → max a J ≤ K * min (min a b) J →
+    ∀ a b J : ℝ, 0 < a → 0 < b → 0 < J →
+    max a J ≤ (Fintype.card G : ℝ) ^ (1 / 200 : ℝ) * min (min a b) J →
     ∃ (e : ℝ → ℝ) (h_c : ℝ),
       (∀ h, 0 ≤ h → ∀ E₀ : ℕ → ℝ, (∀ (L : ℕ) [NeZero L], 2 ≤ L →
         ∃ f : EuclideanSpace ℂ ((ZMod L × ZMod L) × Bool → G), IsLowest a b J h (E₀ L) f) →
@@ -390,14 +424,13 @@ theorem exists_corner_field (K : ℝ) {ε : ℝ} (hε : 0 < ε) (hε4 : ε ≤ 1
       ∀ h δ, 0 ≤ h → 0 < δ → ∀ᶠ L : ℕ in atTop, ∀ [NeZero L], ∀ (E₀ : ℝ)
         (f : EuclideanSpace ℂ ((ZMod L × ZMod L) × Bool → G)), IsLowest a b J h E₀ f →
           (h < h_c → 1 - ε - δ ≤ fieldDensity f) ∧ (h_c < h → fieldDensity f ≤ ε + δ) := by
-  obtain ⟨q₀, hq₀⟩ := exists_order (max K 1) hε
+  obtain ⟨q₀, hq₀⟩ := exists_order hε
   refine ⟨q₀, fun G _ _ _ hG a b J ha hb hJ hK ↦ ?_⟩
-  obtain ⟨t, u, ht, hq, htK, hM, hu0, hu, htu, huε⟩ := hq₀ _ hG
-  have hK1 : 1 ≤ max K 1 := le_max_right _ _
+  obtain ⟨t, u, ht, hq, hK1, hθQ, hM, hu0, hu, htu, huε⟩ := hq₀ _ hG
+  set Q := (Fintype.card G : ℝ) ^ (1 / 200 : ℝ) with hQ
   set μ := min (min a b) J with hμ
   have hμ0 : 0 < μ := lt_min (lt_min ha hb) hJ
-  have hK' : max a J ≤ max K 1 * μ :=
-    hK.trans (mul_le_mul_of_nonneg_right (le_max_left _ _) hμ0.le)
+  have hK' : max a J ≤ Q * μ := hK
   have ht0 : 0 < t := by linarith
   have hq1 : (1 : ℝ) < Fintype.card G := by rw [← hq]; exact one_lt_pow₀ ht (by norm_num)
   have hlq : 0 < Real.log (Fintype.card G) := Real.log_pos hq1
@@ -414,19 +447,19 @@ theorem exists_corner_field (K : ℝ) {ε : ℝ} (hε : 0 < ε) (hε4 : ε ≤ 1
   choose l hl' using hla
   set θ := 1 / √(Fintype.card G : ℝ) with hθ
   have hθ0 : 0 ≤ θ := by positivity
-  have hθK : θ * (100 * max K 1) ≤ 1 := by
-    have h1 := (inv_sqrt_le ht hq).trans (one_div_le_one_div_of_le (by positivity) htK)
-    rwa [le_div_iff₀ (by positivity)] at h1
+  have hθK : θ * (100 * Q) ≤ 1 := by
+    have : 0 ≤ θ * Q := by positivity
+    linarith
   set m₀ := min (2 * a) b with hm₀
   set m₁ := 2 * a + J with hm₁
   have hm₁0 : 0 < m₁ := by positivity
-  have hm₁K : m₁ ≤ 3 * (max K 1 * μ) := by
+  have hm₁K : m₁ ≤ 3 * (Q * μ) := by
     have h1 := (le_max_left a J).trans hK'
     have h2 := (le_max_right a J).trans hK'
     linarith
   have hθm : θ * m₁ ≤ 3 / 100 * μ := by
-    calc θ * m₁ ≤ θ * (3 * (max K 1 * μ)) := mul_le_mul_of_nonneg_left hm₁K hθ0
-      _ = θ * (100 * max K 1) * (3 / 100 * μ) := by ring
+    calc θ * m₁ ≤ θ * (3 * (Q * μ)) := mul_le_mul_of_nonneg_left hm₁K hθ0
+      _ = θ * (100 * Q) * (3 / 100 * μ) := by ring
       _ ≤ 1 * (3 / 100 * μ) := mul_le_mul_of_nonneg_right hθK (by positivity)
       _ = _ := one_mul _
   have hs0 : J / 2 ≤ (m₁ - m₀) / 2 := by
@@ -439,10 +472,11 @@ theorem exists_corner_field (K : ℝ) {ε : ℝ} (hε : 0 < ε) (hε4 : ε ≤ 1
     (hτle J hμJ) (le_trans (by linarith) (hτle b ((min_le_left _ _).trans (min_le_right _ _))))
     (by
       refine le_trans ?_ hM
-      have h1 : τ * max a J ≤ τ * (max K 1 * μ) := mul_le_mul_of_nonneg_left hK' hτ0.le
-      have h2 : τ * (max K 1 * μ) = 8 * Real.log (Fintype.card G) * max K 1 := by
+      have h1 : τ * max a J ≤ τ * (Q * μ) := mul_le_mul_of_nonneg_left hK' hτ0.le
+      have h2 : τ * (Q * μ) = 8 * Real.log (Fintype.card G) * Q := by
         rw [← hτμ]
         ring
+      have h3 : 0 ≤ Real.log (Fintype.card G) * Q := by positivity
       linarith) (A := 0) (B := B) le_rfl (by
         have : 0 ≤ θ * m₁ := by positivity
         rw [hB]
@@ -497,18 +531,19 @@ theorem exists_corner_field (K : ℝ) {ε : ℝ} (hε : 0 < ε) (hε4 : ε ≤ 1
 
 /-- **A corner of the energy in the coupling `b` of the plaquettes**, for all finite groups of large
 order, at fixed `a, J > 0` and `h ≥ 0`. Let `b* = min (2a + 2h) (2a + J) - 2h > 0`, that is `2a` for
-`2h ≤ J` and `2a + J - 2h` for `2h ≥ J`, and let `K` bound `a` and `J` by the least of `a`, `J`,
-`b*`. There is one `b_c` with `|b_c - b*| ≤ 2 min (2a + 2h) (2a + J) / √q` such that the slopes of
-the energy per vertex as a function of `b ≥ 0` are at least `1 - ε` before `b_c` and at most `ε`
-after it, and so is the density of the plaquettes with nontrivial holonomy in every lowest state of
-a large torus, up to every `δ > 0`.
+`2h ≤ J` and `2a + J - 2h` for `2h ≥ J`, and let `a` and `J` be at most `q^(1/200)` times
+the least of `a`, `J`, `b*`. There is one `b_c` with `|b_c - b*| ≤ 2 min (2a + 2h) (2a + J) / √q`
+such that the slopes of the energy per vertex as a function of `b ≥ 0` are at least `1 - ε` before
+`b_c` and at most `ε` after it, and so is the density of the plaquettes with nontrivial holonomy in
+every lowest state of a large torus, up to every `δ > 0`.
 
 For small `b` this is confinement, and for large `b` topological order if `2h < J` and the Higgs
 regime if `2h > J`. -/
-theorem exists_corner_plaquette (K : ℝ) {ε : ℝ} (hε : 0 < ε) (hε4 : ε ≤ 1 / 4) : ∃ q₀ : ℕ,
+theorem exists_corner_plaquette {ε : ℝ} (hε : 0 < ε) (hε4 : ε ≤ 1 / 4) : ∃ q₀ : ℕ,
     ∀ (G : Type*) [Group G] [Fintype G] [DecidableEq G], q₀ ≤ Fintype.card G →
     ∀ a J h : ℝ, 0 < a → 0 < J → 0 ≤ h → 0 < min (2 * a + 2 * h) (2 * a + J) - 2 * h →
-    max a J ≤ K * min (min a J) (min (2 * a + 2 * h) (2 * a + J) - 2 * h) →
+    max a J ≤ (Fintype.card G : ℝ) ^ (1 / 200 : ℝ) *
+      min (min a J) (min (2 * a + 2 * h) (2 * a + J) - 2 * h) →
     ∃ (e : ℝ → ℝ) (b_c : ℝ),
       (∀ b, 0 ≤ b → ∀ E₀ : ℕ → ℝ, (∀ (L : ℕ) [NeZero L], 2 ≤ L →
         ∃ f : EuclideanSpace ℂ ((ZMod L × ZMod L) × Bool → G), IsLowest a b J h (E₀ L) f) →
@@ -521,19 +556,18 @@ theorem exists_corner_plaquette (K : ℝ) {ε : ℝ} (hε : 0 < ε) (hε4 : ε �
       ∀ b δ, 0 ≤ b → 0 < δ → ∀ᶠ L : ℕ in atTop, ∀ [NeZero L], ∀ (E₀ : ℝ)
         (f : EuclideanSpace ℂ ((ZMod L × ZMod L) × Bool → G)), IsLowest a b J h E₀ f →
           (b < b_c → 1 - ε - δ ≤ vortexDensity f) ∧ (b_c < b → vortexDensity f ≤ ε + δ) := by
-  obtain ⟨q₀, hq₀⟩ := exists_order (4 * max K 1) hε
+  obtain ⟨q₀, hq₀⟩ := exists_order hε
   refine ⟨q₀, fun G _ _ _ hG a J h ha hJ hh hs0 hK ↦ ?_⟩
-  obtain ⟨t, u, ht, hq, htK, hM, hu0, hu, htu, huε⟩ := hq₀ _ hG
-  have hK1 : 1 ≤ max K 1 := le_max_right _ _
+  obtain ⟨t, u, ht, hq, hK1, hθQ, hM, hu0, hu, htu, huε⟩ := hq₀ _ hG
+  set Q := (Fintype.card G : ℝ) ^ (1 / 200 : ℝ) with hQ
   set m₁ := min (2 * a + 2 * h) (2 * a + J) with hm₁
   set s := m₁ - 2 * h with hs
   set ν := min (min a J) s with hν
   have hν0 : 0 < ν := lt_min (lt_min ha hJ) hs0
   set μ := ν / 4 with hμ
   have hμ0 : 0 < μ := by positivity
-  have hKν : max a J ≤ max K 1 * ν :=
-    hK.trans (mul_le_mul_of_nonneg_right (le_max_left _ _) hν0.le)
-  have hK' : max a J ≤ 4 * max K 1 * μ := hKν.trans (le_of_eq (by rw [hμ]; ring))
+  have hKν : max a J ≤ Q * ν := hK
+  have hK' : max a J ≤ 4 * Q * μ := hKν.trans (le_of_eq (by rw [hμ]; ring))
   have ht0 : 0 < t := by linarith
   have hq1 : (1 : ℝ) < Fintype.card G := by rw [← hq]; exact one_lt_pow₀ ht (by norm_num)
   have hlq : 0 < Real.log (Fintype.card G) := Real.log_pos hq1
@@ -553,18 +587,16 @@ theorem exists_corner_plaquette (K : ℝ) {ε : ℝ} (hε : 0 < ε) (hε4 : ε �
   choose l hl' using hla
   set θ := 1 / √(Fintype.card G : ℝ) with hθ
   have hθ0 : 0 ≤ θ := by positivity
-  have hθK : θ * (100 * (4 * max K 1)) ≤ 1 := by
-    have h1 := (inv_sqrt_le ht hq).trans (one_div_le_one_div_of_le (by positivity) htK)
-    rwa [le_div_iff₀ (by positivity)] at h1
+  have hθK : θ * (100 * (4 * Q)) ≤ 1 := by linarith
   have hm₁0 : 0 < m₁ := lt_min (by positivity) (by positivity)
-  have hm₁K : m₁ ≤ 3 * (max K 1 * ν) := by
+  have hm₁K : m₁ ≤ 3 * (Q * ν) := by
     have h1 := (le_max_left a J).trans hKν
     have h2 := (le_max_right a J).trans hKν
     have h3 : m₁ ≤ 2 * a + J := min_le_right _ _
     linarith
   have hθm : θ * m₁ ≤ 1 / 100 * s := by
-    calc θ * m₁ ≤ θ * (3 * (max K 1 * ν)) := mul_le_mul_of_nonneg_left hm₁K hθ0
-      _ = θ * (100 * (4 * max K 1)) * (3 / 400 * ν) := by ring
+    calc θ * m₁ ≤ θ * (3 * (Q * ν)) := mul_le_mul_of_nonneg_left hm₁K hθ0
+      _ = θ * (100 * (4 * Q)) * (3 / 400 * ν) := by ring
       _ ≤ 1 * (3 / 400 * ν) := mul_le_mul_of_nonneg_right hθK (by positivity)
       _ ≤ _ := by linarith
   have hs1 : (m₁ - 2 * h) / 1 = s := div_one _
@@ -572,9 +604,9 @@ theorem exists_corner_plaquette (K : ℝ) {ε : ℝ} (hε : 0 < ε) (hε4 : ε �
     (by linarith) huε ha hJ hh hτ0 (hτle a (by linarith)) (hτle J (by linarith)) (A := s / 4)
     (B := 2 * s) (le_trans (by linarith) (hτle (s / 4) (by linarith))) (by
       refine le_trans ?_ hM
-      have h1 : τ * max a J ≤ τ * (4 * max K 1 * μ) := mul_le_mul_of_nonneg_left hK' hτ0.le
-      have h2 : τ * (4 * max K 1 * μ) =
-          8 * Real.log (Fintype.card G) * (4 * max K 1) := by
+      have h1 : τ * max a J ≤ τ * (4 * Q * μ) := mul_le_mul_of_nonneg_left hK' hτ0.le
+      have h2 : τ * (4 * Q * μ) =
+          8 * Real.log (Fintype.card G) * (4 * Q) := by
         rw [← hτμ]
         ring
       linarith) (by linarith)
@@ -695,11 +727,11 @@ theorem eventually_abs_vortex_sub_field_le {G : Type*} [Group G] [Fintype G] [De
       linarith
 
 /-- **A first-order transition between confinement and the Higgs regime**, for all finite groups of
-large order, in the sense of a corner of the energy. Let `2a > b`, and let `K`, `ε` be as in
-`LGT.GroupElement.exists_corner_field`. Then the energy per vertex as a function of `h` has one
-corner `h_c`, with `|h_c - h*| ≤ (2a + J) / √q`, `h* = (2a + J - b) / 2`: all slopes before it are
-at least `2 (1 - ε)`, and all after it at most `2 ε`. And for `0 < s ≤ b, J, 2a - b` with
-`r = (2a + J) / (√q s)`,
+large order, in the sense of a corner of the energy. Let `2a > b`, and let `ε` and the couplings be
+as in `LGT.GroupElement.exists_corner_field`: `max a J ≤ q^(1/200) min a b J`. Then the energy per
+vertex as a function of `h` has one corner `h_c`, with `|h_c - h*| ≤ (2a + J) / √q`,
+`h* = (2a + J - b) / 2`: all slopes before it are at least `2 (1 - ε)`, and all after it at most
+`2 ε`. And for `0 < s ≤ b, J, 2a - b` with `r = (2a + J) / (√q s)`,
 
 * for **every** `h < h_c` in every lowest state of a large torus the densities of the plaquettes
   with nontrivial holonomy and of the links with `g_e ≠ 1` are at least `1 - ε - r - δ`, and for
@@ -715,9 +747,10 @@ and in every lowest state on **every** torus with `L ≥ 2`
 
 So no topological order lies between them. The name confinement refers to these densities; nothing
 is proved here on the energy of charges. -/
-theorem exists_confinement_higgs (K : ℝ) {ε : ℝ} (hε : 0 < ε) (hε4 : ε ≤ 1 / 4) : ∃ q₀ : ℕ,
+theorem exists_confinement_higgs_rpow {ε : ℝ} (hε : 0 < ε) (hε4 : ε ≤ 1 / 4) : ∃ q₀ : ℕ,
     ∀ (G : Type*) [Group G] [Fintype G] [DecidableEq G], q₀ ≤ Fintype.card G →
-    ∀ a b J : ℝ, 0 < a → 0 < b → 0 < J → b < 2 * a → max a J ≤ K * min (min a b) J →
+    ∀ a b J : ℝ, 0 < a → 0 < b → 0 < J → b < 2 * a →
+    max a J ≤ (Fintype.card G : ℝ) ^ (1 / 200 : ℝ) * min (min a b) J →
     ∃ (e : ℝ → ℝ) (h_c : ℝ),
       (∀ h, 0 ≤ h → ∀ E₀ : ℕ → ℝ, (∀ (L : ℕ) [NeZero L], 2 ≤ L →
         ∃ f : EuclideanSpace ℂ ((ZMod L × ZMod L) × Bool → G), IsLowest a b J h (E₀ L) f) →
@@ -737,7 +770,7 @@ theorem exists_confinement_higgs (K : ℝ) {ε : ℝ} (hε : 0 < ε) (hε4 : ε 
             1 - 2 * r ≤ fieldDensity f) ∧
           ((2 * a + J - b) / 2 + s ≤ h → vortexDensity f ≤ r ∧ fieldDensity f ≤ r ∧
             1 - 2 * r ≤ fluxDensity f) := by
-  obtain ⟨q₀, hq₀⟩ := exists_corner_field K hε hε4
+  obtain ⟨q₀, hq₀⟩ := exists_corner_field hε hε4
   refine ⟨q₀, fun G _ _ _ hG a b J ha hb hJ hab hK ↦ ?_⟩
   obtain ⟨e, c, h1, -, h3, h4, h5, h6, h7⟩ := hq₀ G hG a b J ha hb hJ hK
   rw [min_eq_right hab.le] at h3
@@ -773,6 +806,36 @@ theorem exists_confinement_higgs (K : ℝ) {ε : ℝ} (hε : 0 < ε) (hε4 : ε 
   · intro h7
     obtain ⟨l1, l2, l3⟩ := k2 (by linarith) (by linarith) hsb
     exact ⟨by linarith, by linarith, by linarith⟩
+
+/-- **The same for quotients of the couplings that are at most a fixed `K`.** -/
+theorem exists_confinement_higgs (K : ℝ) {ε : ℝ} (hε : 0 < ε) (hε4 : ε ≤ 1 / 4) : ∃ q₀ : ℕ,
+    ∀ (G : Type*) [Group G] [Fintype G] [DecidableEq G], q₀ ≤ Fintype.card G →
+    ∀ a b J : ℝ, 0 < a → 0 < b → 0 < J → b < 2 * a → max a J ≤ K * min (min a b) J →
+    ∃ (e : ℝ → ℝ) (h_c : ℝ),
+      (∀ h, 0 ≤ h → ∀ E₀ : ℕ → ℝ, (∀ (L : ℕ) [NeZero L], 2 ≤ L →
+        ∃ f : EuclideanSpace ℂ ((ZMod L × ZMod L) × Bool → G), IsLowest a b J h (E₀ L) f) →
+          Tendsto (fun L : ℕ ↦ E₀ L / (L : ℝ) ^ 2) atTop (𝓝 (e h))) ∧
+      |h_c - (2 * a + J - b) / 2| ≤ (2 * a + J) / √(Fintype.card G) ∧ 0 < h_c ∧
+      (∀ x y, 0 ≤ x → x < y → y < h_c → 2 * (1 - ε) * (y - x) ≤ e y - e x) ∧
+      (∀ x y, h_c < x → x < y → e y - e x ≤ 2 * ε * (y - x)) ∧
+      ∀ s, 0 < s → s ≤ b → s ≤ J → b + s ≤ 2 * a → ∀ h, 0 ≤ h →
+        let r := (2 * a + J) / (√(Fintype.card G) * s)
+        (∀ δ, 0 < δ → ∀ᶠ L : ℕ in atTop, ∀ [NeZero L], ∀ (E₀ : ℝ)
+          (f : EuclideanSpace ℂ ((ZMod L × ZMod L) × Bool → G)), IsLowest a b J h E₀ f →
+            (h < h_c → 1 - ε - r - δ ≤ vortexDensity f ∧ 1 - ε - r - δ ≤ fieldDensity f) ∧
+            (h_c < h → vortexDensity f ≤ ε + r + δ ∧ fieldDensity f ≤ ε + r + δ)) ∧
+        ∀ (L : ℕ) [NeZero L], 2 ≤ L → ∀ (E₀ : ℝ)
+          (f : EuclideanSpace ℂ ((ZMod L × ZMod L) × Bool → G)), IsLowest a b J h E₀ f →
+          (h + s ≤ (2 * a + J - b) / 2 → fluxDensity f ≤ r ∧ 1 - 2 * r ≤ vortexDensity f ∧
+            1 - 2 * r ≤ fieldDensity f) ∧
+          ((2 * a + J - b) / 2 + s ≤ h → vortexDensity f ≤ r ∧ fieldDensity f ≤ r ∧
+            1 - 2 * r ≤ fluxDensity f) := by
+  obtain ⟨q₁, hq₁⟩ := exists_confinement_higgs_rpow hε hε4
+  obtain ⟨q₂, hq₂⟩ := exists_le_rpow K
+  refine ⟨max q₁ q₂, fun G _ _ _ hG a b J ha hb hJ hab hK ↦ ?_⟩
+  refine hq₁ G ((le_max_left _ _).trans hG) a b J ha hb hJ hab (hK.trans ?_)
+  exact mul_le_mul_of_nonneg_right (hq₂ _ ((le_max_right _ _).trans hG))
+    (lt_min (lt_min ha hb) hJ).le
 
 end LGT.GroupElement
 

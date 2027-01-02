@@ -15,6 +15,8 @@ rate `y`; a flat plaquette has the weight `b²` and an aligned link the weight `
 * `LGT.MatterCells.total_eq`: the sum over the products of the factors of the cells is that of the
   weights of the histories (`LGT.MatterCells.circleWeight`), restricted to those with bad cells
   where they are prescribed.
+* `LGT.MatterCells.sum_badEverywhere_le`: a bound for closed histories with any even number of slabs
+  without good cells, for any set of kinds of good cells with an energy inequality.
 * `LGT.MatterCells.total_true_le`: the bound of `LGT.LinkHistory.sum_badCells_le` for bad cells
   everywhere, by the plaquettes with two even coordinates, which have no variable in common.
 * `LGT.MatterCells.le_total_false`: the total weight is at least that of each of the three phases:
@@ -32,16 +34,20 @@ namespace LGT.MatterCells
 
 open GroupElement HistoryCells CellChessboard
 
-variable {G : Type*} [Group G] [Fintype G] [DecidableEq G] {ℓ r : ℕ} [NeZero ℓ] [NeZero r]
+variable {G : Type*} [Group G] [Fintype G] [DecidableEq G] {ℓ m r : ℕ} [NeZero ℓ] [NeZero m]
+  [NeZero r]
 
-/-- The closed histories. -/
-abbrev Hist (G : Type*) (ℓ r : ℕ) : Type _ := Var (2 * ℓ) × ZMod (2 * ℓ * r) → G
+/-- The closed histories with `2 m` slabs. -/
+abbrev LongHist (G : Type*) (ℓ m r : ℕ) : Type _ := Var (2 * ℓ) × ZMod (2 * m * r) → G
+
+/-- The closed histories with as many slabs as plaquettes in a row. -/
+abbrev Hist (G : Type*) (ℓ r : ℕ) : Type _ := LongHist G ℓ ℓ r
 
 /-- The configuration at a time. -/
-def conf (g : Hist G ℓ r) (t : ZMod (2 * ℓ * r)) (e : Var (2 * ℓ)) : G := g (e, t)
+def conf (g : LongHist G ℓ m r) (t : ZMod (2 * m * r)) (e : Var (2 * ℓ)) : G := g (e, t)
 
 /-- **The weight of a closed history.** -/
-def circleWeight (x y b n : ℝ) (g : Hist G ℓ r) : ℝ :=
+def circleWeight (x y b n : ℝ) (g : LongHist G ℓ m r) : ℝ :=
   ∏ t, ((∏ e, (rate x y e + if conf g (t + 1) e = conf g t e then 1 else 0)) *
     weight (b ^ 2) (n ^ 4) (conf g t))
 
@@ -59,8 +65,8 @@ theorem stepProd_nonneg {L : ℕ} [NeZero L] {x y : ℝ} (hx : 0 ≤ x) (hy : 0 
   have := rate_nonneg hx hy e
   split_ifs <;> positivity
 
-theorem circleWeight_nonneg {x y : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) (b n : ℝ) (g : Hist G ℓ r) :
-    0 ≤ circleWeight x y b n g :=
+theorem circleWeight_nonneg {x y : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) (b n : ℝ)
+    (g : LongHist G ℓ m r) : 0 ≤ circleWeight x y b n g :=
   prod_nonneg fun t _ ↦ mul_nonneg (stepProd_nonneg hx hy _ _)
     (weight_nonneg (by positivity) (by positivity) _)
 
@@ -97,7 +103,7 @@ theorem prod_timeFactor {L : ℕ} [NeZero L] (hL : 2 ≤ L) (b n : ℝ) (U : Var
   · split_ifs <;> ring
 
 /-- The factors of the steps, over all plaquettes. -/
-theorem prod_stepFactor {x y : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) (b n : ℝ) (g : Hist G ℓ r) :
+theorem prod_stepFactor {x y : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) (b n : ℝ) (g : LongHist G ℓ m r) :
     ∏ t, ∏ p, stepFactor x y b n p (conf g t) (conf g (t + 1)) = circleWeight x y b n g := by
   have h1 : ∀ t, ∏ p, stepFactor x y b n p (conf g t) (conf g (t + 1)) =
       (∏ e, (rate x y e + if conf g (t + 1) e = conf g t e then 1 else 0)) *
@@ -117,7 +123,7 @@ theorem prod_stepFactor {x y : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) (b n : ℝ) (g
       rw [show 4 = 2 * 2 by rfl, pow_mul, Real.sq_sqrt (Real.sqrt_nonneg _), Real.sq_sqrt h2]
       rfl
   have h3 : ∏ t, ∏ p, timeFactor b n p (conf g (t + 1)) = ∏ t, ∏ p, timeFactor b n p (conf g t) :=
-    Equiv.prod_comp (Equiv.addRight (1 : ZMod (2 * ℓ * r))) fun t ↦
+    Equiv.prod_comp (Equiv.addRight (1 : ZMod (2 * m * r))) fun t ↦
       ∏ p, timeFactor b n p (conf g t)
   rw [prod_congr rfl fun t _ ↦ h1 t, circleWeight, prod_mul_distrib, prod_mul_distrib,
     prod_mul_distrib, h3, ← prod_mul_distrib]
@@ -242,35 +248,37 @@ theorem card_var : Fintype.card (Var (2 * ℓ)) = 3 * (2 * ℓ) ^ 2 := by
   rw [Fintype.card_sum, Fintype.card_prod, Fintype.card_prod, ZMod.card, Fintype.card_bool]
   ring
 
-/-- **The weight of the histories with bad cells everywhere.** -/
-theorem total_true_le {x y b n s w Λ μ κ A B : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) (hb : 1 ≤ b)
-    (hn : 1 ≤ n) (hs : 1 ≤ s) (hw : 1 ≤ w)
+open scoped Classical in
+/-- **The weight of the histories without good cells of the kinds `K`**, for closed histories with
+`2 m` slabs, if the energy inequality `hW` holds for these kinds. -/
+theorem sum_badEverywhere_le {K : ZMod (2 * ℓ) × ZMod (2 * ℓ) → Finset (Var (2 * ℓ)) → Prop}
+    {x y b n s w Λ μ κ A B : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) (hs : 1 ≤ s) (hw : 1 ≤ w)
     (hA : A = 1 + x * (Fintype.card G + 5 * s ^ 96))
-    (hB : B = 1 + y * (Fintype.card G + 5 * s ^ 96))
-    (h1 : b ^ 2 * B ≤ Λ) (h2 : A ^ 2 * B ≤ Λ) (h3 : b ^ 2 * (n ^ 4) ^ 2 ≤ Λ)
-    (hwb : w ^ 4 ≤ b ^ 2) (hwB : w ^ 4 ≤ B) (hμ1 : 1 ≤ μ) (hμA : 1 + 2 * (A - 1) * s⁻¹ ≤ μ)
+    (hB : B = 1 + y * (Fintype.card G + 5 * s ^ 96)) (hΛ : 0 ≤ Λ)
+    (hW : ∀ (S : Finset (Var (2 * ℓ))) (U : Var (2 * ℓ) → G), (∀ c, Sat c U → bd c ⊆ S) →
+      weight (b ^ 2) (n ^ 4) U * ∏ e, (if e ∈ S then 1 else rate A B e) ≤
+        Λ ^ Fintype.card (ZMod (2 * ℓ) × ZMod (2 * ℓ)) *
+          w⁻¹ ^ #(LinkHistory.costlyCells bd Sat var con K S U))
+    (hμ1 : 1 ≤ μ) (hμA : 1 + 2 * (A - 1) * s⁻¹ ≤ μ)
     (hμB : 1 + 2 * (B - 1) * s⁻¹ ≤ μ) (hκ1 : 1 ≤ κ) (hκA : κ ≤ A) (hκB : κ ≤ B) :
-    total r (cellFactor (G := G) r x y b n) (fun _ : Fin 3 → ZMod (2 * ℓ) ↦ true) ≤
-      (Fintype.card G * s ^ 2 * (2 * μ ^ (2 * ℓ * r))) ^ (3 * (2 * ℓ) ^ 2) *
-        (Λ ^ (2 * ℓ) ^ 2) ^ (2 * ℓ * r) *
-          (s⁻¹ + (w ^ r)⁻¹ + 8 * (κ ^ r)⁻¹ + 8 * (s ^ 32)⁻¹) ^ (#(evenCells ℓ) * (2 * ℓ)) := by
+    ∑ g : LongHist G ℓ m r, (if ∀ p n, ∀ O, K p O → O ⊆ var p →
+        ¬ LinkHistory.IsGoodCell bd Sat var con (slab g n) p O 0 r then
+          circleWeight x y b n g else 0) ≤
+      (Fintype.card G * s ^ 2 * (2 * μ ^ (2 * m * r))) ^ (3 * (2 * ℓ) ^ 2) *
+        (Λ ^ (2 * ℓ) ^ 2) ^ (2 * m * r) *
+          (s⁻¹ + (w ^ r)⁻¹ + 8 * (κ ^ r)⁻¹ + 8 * (s ^ 32)⁻¹) ^ (#(evenCells ℓ) * (2 * m)) := by
   classical
   have hr : 0 < r := NeZero.pos r
   have hs0 : 0 < s := one_pos.trans_le hs
-  set R := 2 * ℓ * r with hR
-  have hβ : 1 ≤ b ^ 2 := one_le_pow₀ hb
-  have hη : 1 ≤ n ^ 4 := one_le_pow₀ hn
-  have hA1 : 1 ≤ A := by rw [hA]; exact le_add_of_nonneg_right (by positivity)
-  have hB1 : 1 ≤ B := by rw [hB]; exact le_add_of_nonneg_right (by positivity)
-  have hΛ : 0 ≤ Λ := le_trans (by positivity) h1
+  set R := 2 * m * r with hR
   have hcardP : Fintype.card (ZMod (2 * ℓ) × ZMod (2 * ℓ)) = (2 * ℓ) ^ 2 := by
     rw [Fintype.card_prod, ZMod.card, sq]
-  set C : Finset ((ZMod (2 * ℓ) × ZMod (2 * ℓ)) × ℕ) := evenCells ℓ ×ˢ range (2 * ℓ) with hC
+  set C : Finset ((ZMod (2 * ℓ) × ZMod (2 * ℓ)) × ℕ) := evenCells ℓ ×ˢ range (2 * m) with hC
   have hCR : ∀ y ∈ C, r * (y.2 + 1) ≤ R := fun y hy ↦ by
     rw [hR, mul_comm]
     exact Nat.mul_le_mul_right r (mem_range.1 (mem_product.1 hy).2)
   have key := LinkHistory.sum_badCells_le (X := G) (bd := bd (L := 2 * ℓ)) (flat := Sat (G := G))
-    (var := var) (con := con) (kinds := Kind) (C := C) (r := r) (R := R) (D := rate A B)
+    (var := var) (con := con) (kinds := K) (C := C) (r := r) (R := R) (D := rate A B)
     (x := rate x y) (m := 4) (K := 16) (v := 8) (W := weight (b ^ 2) (n ^ 4))
     (Λ := Λ ^ (2 * ℓ) ^ 2) hs hw (rate_nonneg hx hy) hr
     (fun e ↦ by
@@ -289,15 +297,14 @@ theorem total_true_le {x y b n s w Λ μ κ A B : ℝ} (hx : 0 ≤ x) (hy : 0 �
     (by positivity) (weight_nonneg (by positivity) (by positivity))
     (fun S U hS ↦ by
       rw [← hcardP]
-      convert weight_mul_le (G := G) hβ hη hA1 hB1 h1 h2 h3 hw hwb hwB S U hS) hCR
+      convert hW S U hS) hCR
     fun c hc c' hc' h2 e he he' ↦ Prod.ext (eq_of_mem_var (mem_product.1 hc).1
       (mem_product.1 hc').1 he he') h2
-  have hCc : #C = #(evenCells ℓ) * (2 * ℓ) := by rw [hC, card_product, card_range]
+  have hCc : #C = #(evenCells ℓ) * (2 * m) := by rw [hC, card_product, card_range]
   rw [hCc, card_var] at key
-  refine le_trans ?_ (key.trans_eq (by norm_num))
-  rw [total_eq hx hy]
+  refine le_trans ?_ (key.trans_eq (by rw [hR]; norm_num))
   -- a closed history as a path
-  set Φ : Hist G ℓ r → Fin (R + 1) → Var (2 * ℓ) → G := fun g i e ↦ g (e, ((i : ℕ) : ZMod R))
+  set Φ : LongHist G ℓ m r → Fin (R + 1) → Var (2 * ℓ) → G := fun g i e ↦ g (e, ((i : ℕ) : ZMod R))
     with hΦ
   have hΦs : ∀ g t, t ≤ R → stopped (Φ g) t = conf g (t : ZMod R) := fun g t ht ↦ by
     rw [stopped_of_le _ ht]
@@ -307,7 +314,7 @@ theorem total_true_le {x y b n s w Λ μ κ A B : ℝ} (hx : 0 ≤ x) (hy : 0 �
     have h1 := congrFun (congrFun h ⟨t.val, (ZMod.val_lt t).trans (Nat.lt_succ_self R)⟩) e
     simp only [hΦ, ZMod.natCast_zmod_val] at h1
     exact h1
-  have hweight : ∀ g : Hist G ℓ r, ∏ t ∈ range R,
+  have hweight : ∀ g : LongHist G ℓ m r, ∏ t ∈ range R,
       ((∏ e, (rate x y e + if stopped (Φ g) (t + 1) e = stopped (Φ g) t e then 1 else 0)) *
         weight (b ^ 2) (n ^ 4) (stopped (Φ g) (t + 1))) = circleWeight x y b n g := fun g ↦ by
     have h1 : ∏ t ∈ range R,
@@ -329,7 +336,7 @@ theorem total_true_le {x y b n s w Λ μ κ A B : ℝ} (hx : 0 ≤ x) (hy : 0 �
     exact Equiv.prod_comp (Equiv.addRight (1 : ZMod R)) fun t ↦
       weight (b ^ 2) (n ^ 4) (conf g t)
   set T : (Fin (R + 1) → Var (2 * ℓ) → G) → ℝ := fun γ ↦
-    if ∀ c ∈ C, LinkHistory.IsBadCellAt bd Sat var con Kind r (stopped γ) c then
+    if ∀ c ∈ C, LinkHistory.IsBadCellAt bd Sat var con K r (stopped γ) c then
       ∏ t ∈ range R, ((∏ e, (rate x y e + if stopped γ (t + 1) e = stopped γ t e then 1 else 0)) *
         weight (b ^ 2) (n ^ 4) (stopped γ (t + 1))) else 0 with hT
   have hT0 : ∀ γ, 0 ≤ T γ := fun γ ↦ by
@@ -338,22 +345,21 @@ theorem total_true_le {x y b n s w Λ μ κ A B : ℝ} (hx : 0 ≤ x) (hy : 0 �
     · exact prod_nonneg fun t _ ↦ mul_nonneg (stepProd_nonneg hx hy _ _)
         (weight_nonneg (by positivity) (by positivity) _)
     · exact le_rfl
-  calc _ ≤ ∑ g : Hist G ℓ r, T (Φ g) := sum_le_sum fun g _ ↦ by
+  calc _ ≤ ∑ g : LongHist G ℓ m r, T (Φ g) := sum_le_sum fun g _ ↦ by
         split_ifs with h
         · refine le_of_eq ?_
           simp only [hT]
           rw [ite_eq_left, hweight]
-          intro c hc O hO _ hg
-          have h1 := h ![c.1.1, c.1.2, (c.2 : ZMod (2 * ℓ))] rfl O hO
-          refine h1 ?_
-          have h2 : ∀ j ≤ r, slab g ((c.2 : ℕ) : ZMod (2 * ℓ)) j =
+          intro c hc O hO hOs hg
+          refine h c.1 (c.2 : ZMod (2 * m)) O hO hOs ?_
+          have h2 : ∀ j ≤ r, slab g ((c.2 : ℕ) : ZMod (2 * m)) j =
               stopped (Φ g) (r * c.2 + j) := fun j hj ↦ by
             rw [hΦs g _ (le_trans (by rw [Nat.mul_succ]; omega) (hCR c hc))]
             funext e
             simp only [slab, conf, slabStart_natCast]
             push_cast
             exact congrArg (fun z ↦ g (e, z)) (by ring)
-          refine (isGoodCell_congr hO.subset fun j hj e _ ↦ congrFun (h2 j hj) e).2 ?_
+          refine (isGoodCell_congr hOs fun j hj e _ ↦ congrFun (h2 j hj) e).2 ?_
           refine ⟨fun t _ ht ↦ ?_, fun e he heO ↦ ?_⟩
           · exact hg.1 (r * c.2 + t) (Nat.le_add_right _ _) (by rw [Nat.mul_succ]; omega)
           · have h3 := hg.2 e he heO
@@ -366,6 +372,34 @@ theorem total_true_le {x y b n s w Λ μ κ A B : ℝ} (hx : 0 ≤ x) (hy : 0 �
         refine le_of_eq (sum_congr rfl fun γ _ ↦ ?_)
         simp only [hT]
 
+/-- **The weight of the histories with bad cells everywhere.** -/
+theorem total_true_le {x y b n s w Λ μ κ A B : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) (hb : 1 ≤ b)
+    (hn : 1 ≤ n) (hs : 1 ≤ s) (hw : 1 ≤ w)
+    (hA : A = 1 + x * (Fintype.card G + 5 * s ^ 96))
+    (hB : B = 1 + y * (Fintype.card G + 5 * s ^ 96))
+    (h1 : b ^ 2 * B ≤ Λ) (h2 : A ^ 2 * B ≤ Λ) (h3 : b ^ 2 * (n ^ 4) ^ 2 ≤ Λ)
+    (hwb : w ^ 4 ≤ b ^ 2) (hwB : w ^ 4 ≤ B) (hμ1 : 1 ≤ μ) (hμA : 1 + 2 * (A - 1) * s⁻¹ ≤ μ)
+    (hμB : 1 + 2 * (B - 1) * s⁻¹ ≤ μ) (hκ1 : 1 ≤ κ) (hκA : κ ≤ A) (hκB : κ ≤ B) :
+    total r (cellFactor (G := G) r x y b n) (fun _ : Fin 3 → ZMod (2 * ℓ) ↦ true) ≤
+      (Fintype.card G * s ^ 2 * (2 * μ ^ (2 * ℓ * r))) ^ (3 * (2 * ℓ) ^ 2) *
+        (Λ ^ (2 * ℓ) ^ 2) ^ (2 * ℓ * r) *
+          (s⁻¹ + (w ^ r)⁻¹ + 8 * (κ ^ r)⁻¹ + 8 * (s ^ 32)⁻¹) ^ (#(evenCells ℓ) * (2 * ℓ)) := by
+  classical
+  have hβ : 1 ≤ b ^ 2 := one_le_pow₀ hb
+  have hη : 1 ≤ n ^ 4 := one_le_pow₀ hn
+  have hA1 : 1 ≤ A := by rw [hA]; exact le_add_of_nonneg_right (by positivity)
+  have hB1 : 1 ≤ B := by rw [hB]; exact le_add_of_nonneg_right (by positivity)
+  refine le_trans ?_ (sum_badEverywhere_le (m := ℓ) (K := Kind) hx hy hs hw hA hB
+    (le_trans (by positivity) h1)
+    (fun S U hS ↦ weight_mul_le hβ hη hA1 hB1 h1 h2 h3 hw hwb hwB S U hS) hμ1 hμA hμB hκ1 hκA hκB)
+  rw [total_eq hx hy]
+  refine sum_le_sum fun g _ ↦ ?_
+  split_ifs with h h'
+  · exact le_rfl
+  · exact (h' fun p n O hO _ ↦ h ![p.1, p.2, n] rfl O hO).elim
+  · exact circleWeight_nonneg hx hy b n g
+  · exact le_rfl
+
 /-! ### The weight of all histories -/
 
 theorem one_le_weight {L : ℕ} [NeZero L] {β η : ℝ} (hβ : 1 ≤ β) (hη : 1 ≤ η) (U : Var L → G) :
@@ -374,7 +408,7 @@ theorem one_le_weight {L : ℕ} [NeZero L] {β η : ℝ} (hβ : 1 ≤ β) (hη :
     split_ifs <;> first | exact le_rfl | assumption
 
 theorem sum_circleWeight_pos {x y b n : ℝ} (hx : 0 < x) (hy : 0 < y) (hb : 0 < b) (hn : 0 < n) :
-    0 < ∑ g : Hist G ℓ r, circleWeight x y b n g := by
+    0 < ∑ g : LongHist G ℓ m r, circleWeight x y b n g := by
   refine sum_pos (fun g _ ↦ prod_pos fun t _ ↦ mul_pos (prod_pos fun e _ ↦ ?_) (mul_pos
     (prod_pos fun p _ ↦ ?_) (prod_pos fun e _ ↦ ?_))) univ_nonempty
   · have h1 : 0 < rate x y e := by
@@ -386,9 +420,9 @@ theorem sum_circleWeight_pos {x y b n : ℝ} (hx : 0 < x) (hy : 0 < y) (hb : 0 <
 
 /-- **Confinement**: all variables are independent. -/
 theorem le_total_confinement {x y b n : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) (hb : 1 ≤ b) (hn : 1 ≤ n) :
-    (((1 + Fintype.card G * x) ^ 2 * (1 + Fintype.card G * y)) ^ (2 * ℓ) ^ 2) ^ (2 * ℓ * r) ≤
-      ∑ g : Hist G ℓ r, circleWeight x y b n g := by
-  refine le_trans (le_of_eq ?_) ((le_sum_steps (G := G) (V := Var (2 * ℓ)) (2 * ℓ * r)
+    (((1 + Fintype.card G * x) ^ 2 * (1 + Fintype.card G * y)) ^ (2 * ℓ) ^ 2) ^ (2 * m * r) ≤
+      ∑ g : LongHist G ℓ m r, circleWeight x y b n g := by
+  refine le_trans (le_of_eq ?_) ((le_sum_steps (G := G) (V := Var (2 * ℓ)) (2 * m * r)
     (rate_nonneg hx hy)).trans (sum_le_sum fun g _ ↦ prod_le_prod₀
       (fun t _ ↦ stepProd_nonneg hx hy _ _) fun t _ ↦ le_mul_of_one_le_right
         (stepProd_nonneg hx hy _ _) (one_le_weight (one_le_pow₀ hb) (one_le_pow₀ hn) _)))
@@ -401,17 +435,17 @@ theorem le_total_confinement {x y b n : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) (hb :
 
 /-- **The Higgs phase**: all variables are trivial. -/
 theorem le_total_higgs {x y b n : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) (hb : 1 ≤ b) (hn : 1 ≤ n) :
-    ((b ^ 2 * (n ^ 4) ^ 2) ^ (2 * ℓ) ^ 2) ^ (2 * ℓ * r) ≤
-      ∑ g : Hist G ℓ r, circleWeight x y b n g := by
+    ((b ^ 2 * (n ^ 4) ^ 2) ^ (2 * ℓ) ^ 2) ^ (2 * m * r) ≤
+      ∑ g : LongHist G ℓ m r, circleWeight x y b n g := by
   classical
   refine le_trans ?_ (single_le_sum (fun g _ ↦ circleWeight_nonneg hx hy b n g)
-    (mem_univ (1 : Hist G ℓ r)))
-  have h1 : ∀ t, weight (b ^ 2) (n ^ 4) (conf (1 : Hist G ℓ r) t) =
+    (mem_univ (1 : LongHist G ℓ m r)))
+  have h1 : ∀ t, weight (b ^ 2) (n ^ 4) (conf (1 : LongHist G ℓ m r) t) =
       (b ^ 2 * (n ^ 4) ^ 2) ^ (2 * ℓ) ^ 2 := fun t ↦ by
-    have h2 : ∀ p, Flat p (fun e ↦ conf (1 : Hist G ℓ r) t (.inl e)) := fun p ↦ by
+    have h2 : ∀ p, Flat p (fun e ↦ conf (1 : LongHist G ℓ m r) t (.inl e)) := fun p ↦ by
       rw [flat_iff]
       simp [conf]
-    have h3 : ∀ e, Aligned e (conf (1 : Hist G ℓ r) t) := fun e ↦ by simp [Aligned, conf]
+    have h3 : ∀ e, Aligned e (conf (1 : LongHist G ℓ m r) t) := fun e ↦ by simp [Aligned, conf]
     simp only [weight, h2, h3, ite_true, prod_const, card_univ, Fintype.card_prod, ZMod.card,
       Fintype.card_bool]
     rw [mul_pow (b ^ 2), ← pow_mul (n ^ 4) 2]
@@ -424,29 +458,29 @@ theorem le_total_higgs {x y b n : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) (hb : 1 ≤
 
 /-- **Topological order**: trivial links and independent matter variables. -/
 theorem le_total_order {x y b n : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) (hb : 1 ≤ b) (hn : 1 ≤ n) :
-    ((b ^ 2 * (1 + Fintype.card G * y)) ^ (2 * ℓ) ^ 2) ^ (2 * ℓ * r) ≤
-      ∑ g : Hist G ℓ r, circleWeight x y b n g := by
+    ((b ^ 2 * (1 + Fintype.card G * y)) ^ (2 * ℓ) ^ 2) ^ (2 * m * r) ≤
+      ∑ g : LongHist G ℓ m r, circleWeight x y b n g := by
   classical
-  set Ψ : ((ZMod (2 * ℓ) × ZMod (2 * ℓ)) × ZMod (2 * ℓ * r) → G) → Hist G ℓ r := fun φ i ↦
+  set Ψ : ((ZMod (2 * ℓ) × ZMod (2 * ℓ)) × ZMod (2 * m * r) → G) → LongHist G ℓ m r := fun φ i ↦
     Sum.elim (fun _ ↦ 1) (fun v ↦ φ (v, i.2)) i.1 with hΨ
   have hinj : Injective Ψ := fun φ φ' h ↦ by
     funext ⟨v, t⟩
     exact congrFun h (.inr v, t)
-  have h1 := le_sum_steps (G := G) (V := ZMod (2 * ℓ) × ZMod (2 * ℓ)) (2 * ℓ * r)
+  have h1 := le_sum_steps (G := G) (V := ZMod (2 * ℓ) × ZMod (2 * ℓ)) (2 * m * r)
     (z := fun _ ↦ y) fun _ ↦ hy
-  calc _ = (b ^ 2) ^ ((2 * ℓ) ^ 2 * (2 * ℓ * r)) *
-        ∏ _v : ZMod (2 * ℓ) × ZMod (2 * ℓ), (1 + Fintype.card G * y) ^ (2 * ℓ * r) := by
+  calc _ = (b ^ 2) ^ ((2 * ℓ) ^ 2 * (2 * m * r)) *
+        ∏ _v : ZMod (2 * ℓ) × ZMod (2 * ℓ), (1 + Fintype.card G * y) ^ (2 * m * r) := by
         rw [prod_const, card_univ, Fintype.card_prod, ZMod.card, mul_pow, mul_pow, ← pow_mul,
-          ← pow_mul, ← pow_mul, ← sq, ← pow_mul, mul_comm (2 * ℓ * r) ((2 * ℓ) ^ 2)]
-    _ ≤ (b ^ 2) ^ ((2 * ℓ) ^ 2 * (2 * ℓ * r)) *
-        ∑ φ : (ZMod (2 * ℓ) × ZMod (2 * ℓ)) × ZMod (2 * ℓ * r) → G,
+          ← pow_mul, ← pow_mul, ← sq, ← pow_mul, mul_comm (2 * m * r) ((2 * ℓ) ^ 2)]
+    _ ≤ (b ^ 2) ^ ((2 * ℓ) ^ 2 * (2 * m * r)) *
+        ∑ φ : (ZMod (2 * ℓ) × ZMod (2 * ℓ)) × ZMod (2 * m * r) → G,
           ∏ t, ∏ v, (y + if φ (v, t + 1) = φ (v, t) then 1 else 0) :=
         mul_le_mul_of_nonneg_left h1 (by positivity)
     _ ≤ ∑ φ, circleWeight x y b n (Ψ φ) := by
         rw [mul_sum]
         refine sum_le_sum fun φ _ ↦ ?_
-        have h0 : (b ^ 2) ^ ((2 * ℓ) ^ 2 * (2 * ℓ * r)) =
-            ∏ _t : ZMod (2 * ℓ * r), (b ^ 2) ^ (2 * ℓ) ^ 2 := by
+        have h0 : (b ^ 2) ^ ((2 * ℓ) ^ 2 * (2 * m * r)) =
+            ∏ _t : ZMod (2 * m * r), (b ^ 2) ^ (2 * ℓ) ^ 2 := by
           rw [prod_const, card_univ, ZMod.card, pow_mul]
         rw [circleWeight, h0, ← prod_mul_distrib]
         refine prod_le_prod₀ (fun t _ ↦ mul_nonneg (by positivity) (prod_nonneg fun v _ ↦ by
