@@ -87,7 +87,7 @@ theorem casimir_eq_of_equiv {κ : Type*} [Fintype κ] {T : κ → lieAlgebra D} 
 /-- **The defining representation of `SU(N)` is irreducible.** -/
 theorem isIrreducible_specialUnitaryHom {N : ℕ} [NeZero N] :
     (mulVecRepresentation (specialUnitaryHom (Fin N))).IsIrreducible :=
-  isIrreducible_of_forall_commute _ specialUnitaryHom_mem_unitaryGroup
+  isIrreducible_of_forall_commute _ specialUnitaryHom_mem
     fun _ hX ↦ mem_range_scalar_of_commute_specialUnitary hX
 
 /-- **The fundamental representation** in a complete family of irreducible representations of
@@ -102,7 +102,7 @@ theorem exists_fundamental_irrep {N : ℕ} [NeZero N]
     {C : ι → ℝ} (hC : ∀ k, casimir T (b k) = (C k.1 : ℂ) • b k) :
     ∃ A, Nonempty ((mulVecRepresentation (specialUnitaryHom (Fin N))).Equiv
       (mulVecRepresentation (R.rep A))) ∧ C A = fundamentalCasimir (Fin N) := by
-  obtain ⟨A, ⟨φ⟩⟩ := R.complete N _ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup
+  obtain ⟨A, ⟨φ⟩⟩ := R.complete N _ continuous_specialUnitaryHom specialUnitaryHom_mem
     isIrreducible_specialUnitaryHom
   refine ⟨A, ⟨φ⟩, ?_⟩
   obtain ⟨a⟩ := nonempty_of_isIrreducible _ (R.irreducible A)

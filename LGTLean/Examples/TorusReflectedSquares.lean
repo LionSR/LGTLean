@@ -104,9 +104,6 @@ section Classification
 
 variable {d L : ℕ} [NeZero L] (i : Fin d) (c : ZMod L)
 
-/-- The directions of a square. -/
-abbrev Plane (d : ℕ) : Type := {μν : Fin d × Fin d // μν.1 < μν.2}
-
 /-- The square contains the direction `i`. -/
 def squareExt (q : Plane d) : Prop := q.val.1 = i ∨ q.val.2 = i
 
@@ -203,16 +200,6 @@ theorem CutSquare.side_flip (p : CutSquare (L := L) i c) (hL : 2 ∣ L) :
 end Classification
 
 /-! ### The squares in the two halves -/
-
-private theorem sum_kron {ι X Y : Type*} (s : Finset ι) (f : ι → Matrix X X ℂ)
-    (B : Matrix Y Y ℂ) : (∑ i ∈ s, f i) ⊗ₖ B = ∑ i ∈ s, f i ⊗ₖ B := by
-  ext x y
-  simp only [kroneckerMap_apply, Matrix.sum_apply, Finset.sum_mul]
-
-private theorem kron_sum {ι X Y : Type*} (s : Finset ι) (f : ι → Matrix X X ℂ)
-    (B : Matrix Y Y ℂ) : B ⊗ₖ (∑ i ∈ s, f i) = ∑ i ∈ s, B ⊗ₖ f i := by
-  ext x y
-  simp only [kroneckerMap_apply, Matrix.sum_apply, Finset.mul_sum]
 
 section Halves
 
@@ -440,7 +427,7 @@ theorem hasReflectedSquares_torus (hL4 : 2 < L) (rk : (Fin d → ZMod L) → ℕ
             τ :=
       fun p ↦ halves_square_cut hL hL4 p
     rw [Finset.sum_congr rfl fun p _ ↦ h1 p, Finset.sum_congr rfl fun p _ ↦ h2 p,
-      Finset.sum_congr rfl fun p _ ↦ h3 p, sum_kron, kron_sum, kron_sum, add_assoc,
+      Finset.sum_congr rfl fun p _ ↦ h3 p, sum_kronecker, kronecker_sum, kronecker_sum, add_assoc,
       add_comm (∑ p : CutSquare (L := L) i c, _)]
   · exact .sum _ fun p _ ↦ isReflected_mirrorSquare hL hT hTh hev (by omega) p
   · exact Commute.sum_right _ _ _ fun p _ ↦

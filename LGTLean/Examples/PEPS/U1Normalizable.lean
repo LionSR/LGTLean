@@ -126,7 +126,7 @@ configurations is finite.** -/
 theorem memℓp_integerState_iff :
     Memℓp (fun q : (V → ℤ) × (E → ℤ) ↦ integerState Λ α β q.1 q.2) 2 ↔
       Summable (fluxWeight Λ α β) := by
-  rw [memℓp_two_iff, ← (gaussConfig_injective Λ).summable_iff (norm_sq_eq_zero Λ)]
+  rw [LGT.FluxTail.memℓp_two_iff, ← (gaussConfig_injective Λ).summable_iff (norm_sq_eq_zero Λ)]
   exact summable_congr (norm_sq_gaussConfig Λ)
 
 /-- **A sufficient condition**: bounded weights `α` of the vertices, and `Σ_n |β_e(n)|² < ∞` for
@@ -155,7 +155,7 @@ squared weights. -/
 theorem norm_sq_integerL2
     (h : Memℓp (fun q : (V → ℤ) × (E → ℤ) ↦ integerState Λ α β q.1 q.2) 2) :
     ‖integerL2 Λ α β h‖ ^ 2 = ∑' τ, fluxWeight Λ α β τ := by
-  rw [norm_sq_eq_tsum]
+  rw [← LGT.FluxTail.tsum_norm_sq]
   refine ((gaussConfig_injective Λ).tsum_eq fun q hq ↦ ?_).symm.trans
     (tsum_congr (norm_sq_gaussConfig Λ))
   by_contra hq'

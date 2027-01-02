@@ -132,7 +132,7 @@ def complIndex {k : ℕ} (I : CompoundIndex N k) : CompoundIndex N (N - k) :=
 
 /-- **The conjugate of a minor is the complementary minor**, up to a sign. -/
 theorem conj_minor {k : ℕ} (I J : CompoundIndex N k) :
-    ∃ s : ℂ, conj specialUnitaryHom_mem_unitaryGroup (minor I J) =
+    ∃ s : ℂ, conj specialUnitaryHom_mem (minor I J) =
       s • minor (complIndex I) (complIndex J) := by
   let e := finSumEquivOfFinset J.property (complIndex J).property
   let f := finSumEquivOfFinset I.property (complIndex I).property
@@ -145,7 +145,7 @@ theorem conj_minor {k : ℕ} (I J : CompoundIndex N k) :
   exact h
 
 theorem conj_mem_minorSpace {f : Space (specialUnitaryHom (Fin N))} (hf : f ∈ minorSpace N) :
-    conj specialUnitaryHom_mem_unitaryGroup f ∈ minorSpace N := by
+    conj specialUnitaryHom_mem f ∈ minorSpace N := by
   induction hf using Submodule.span_induction with
   | mem f hf =>
     obtain ⟨⟨k, I, J⟩, rfl⟩ := hf
@@ -153,7 +153,7 @@ theorem conj_mem_minorSpace {f : Space (specialUnitaryHom (Fin N))} (hf : f ∈ 
     · have h1 : minor I J = 1 := by
         have : IsEmpty (Fin (k : ℕ)) := by rw [hk]; infer_instance
         exact det_isEmpty
-      have h2 : conj specialUnitaryHom_mem_unitaryGroup (minor I J) = minor I J := by
+      have h2 : conj specialUnitaryHom_mem (minor I J) = minor I J := by
         rw [h1]
         exact RepFunctions.ext fun g ↦ by simp
       change conj _ (minor I J) ∈ _
@@ -164,7 +164,7 @@ theorem conj_mem_minorSpace {f : Space (specialUnitaryHom (Fin N))} (hf : f ∈ 
       rw [hs]
       exact Submodule.smul_mem _ _ (minor_mem (by have := k.isLt; omega) _ _)
   | zero =>
-    rw [show conj specialUnitaryHom_mem_unitaryGroup (0 : Space (specialUnitaryHom (Fin N))) = 0
+    rw [show conj specialUnitaryHom_mem (0 : Space (specialUnitaryHom (Fin N))) = 0
       from RepFunctions.ext fun g ↦ by simp]
     exact Submodule.zero_mem _
   | add f h _ _ hf hh =>
@@ -213,7 +213,7 @@ variable [MeasurableSpace (specialUnitaryGroup (Fin N) ℂ)]
 /-- **For even `N` the embedding algebra of `Q = {1, N, ⋀²N, …, ⋀^{N-1}N}` preserves the symmetric
 form `∫ f(g) h(-g) dg`.** -/
 theorem embeddingAlgebra_le_skewAdjoint_minorSpace (hN : Even N) :
-    embeddingAlgebra μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup
+    embeddingAlgebra μ continuous_specialUnitaryHom specialUnitaryHom_mem
         (minorSpace N) ≤
       skewAdjointLieSubalgebra (form μ continuous_specialUnitaryHom (minorSpace N) (negOne hN)) :=
   embeddingAlgebra_le_skewAdjoint μ _ _ (specialUnitaryHom_negOne hN)
@@ -222,11 +222,11 @@ theorem embeddingAlgebra_le_skewAdjoint_minorSpace (hN : Even N) :
 /-- For even `N` the embedding algebra has dimension at most `D(D-1)/2` with
 `D = binom(2N,N) - 1`. At `N = 2` this is `10`, the dimension of `so(5)`. -/
 theorem finrank_embeddingAlgebra_minorSpace_le (hN : Even N) :
-    finrank ℂ (embeddingAlgebra μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup
+    finrank ℂ (embeddingAlgebra μ continuous_specialUnitaryHom specialUnitaryHom_mem
         (minorSpace N)) ≤
       ((2 * N).choose N - 1) * ((2 * N).choose N - 1 - 1) / 2 :=
   finrank_le_of_le_skewAdjoint (form_symm μ _ (specialUnitaryHom_negOne hN))
-    (form_nondegenerate μ _ specialUnitaryHom_mem_unitaryGroup (specialUnitaryHom_negOne hN)
+    (form_nondegenerate μ _ specialUnitaryHom_mem (specialUnitaryHom_negOne hN)
       (fun _ ↦ conj_mem_minorSpace) fun _ ↦ leftHom_mem_minorSpace hN)
     (embeddingAlgebra_le_skewAdjoint_minorSpace μ hN) finrank_minorSpace_le
 
@@ -236,12 +236,12 @@ even `N`**: the qubit embedding algebra of `Q = {1, N, ⋀²N, …, ⋀^{N-1}N}`
 algebras are complex. The source states the conjecture in `body.tex`, line 621; at `N = 2` it
 finds the algebra of `SO(5)` itself, so that the conjecture concerns `N ≥ 3`. -/
 theorem isEmpty_embeddingAlgebra_equiv_sl (hN : Even N) (h2 : 2 ≤ N) :
-    IsEmpty (embeddingAlgebra μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup
+    IsEmpty (embeddingAlgebra μ continuous_specialUnitaryHom specialUnitaryHom_mem
       (minorSpace N) ≃ₗ⁅ℂ⁆ LieAlgebra.SpecialLinear.sl (Fin ((2 * N).choose N - 1)) ℂ) := by
   have h := Nat.choose_le_centralBinom 1 N
   rw [Nat.choose_one_right, Nat.centralBinom_eq_two_mul_choose] at h
   exact isEmpty_equiv_sl (form_symm μ _ (specialUnitaryHom_negOne hN))
-    (form_nondegenerate μ _ specialUnitaryHom_mem_unitaryGroup (specialUnitaryHom_negOne hN)
+    (form_nondegenerate μ _ specialUnitaryHom_mem (specialUnitaryHom_negOne hN)
       (fun _ ↦ conj_mem_minorSpace) fun _ ↦ leftHom_mem_minorSpace hN)
     (embeddingAlgebra_le_skewAdjoint_minorSpace μ hN) (by omega) finrank_minorSpace_le
 

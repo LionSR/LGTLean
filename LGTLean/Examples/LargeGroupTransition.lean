@@ -59,19 +59,19 @@ variable {G : Type*} [Group G] [Fintype G] [DecidableEq G] {L : ℕ} [NeZero L]
 
 theorem waveHamiltonian_apply (a b : ℝ)
     (x : EuclideanSpace ℂ ((ZMod L × ZMod L) × Bool → G)) (g : (ZMod L × ZMod L) × Bool → G) :
-    waveHamiltonian (squareTorus L) (torusPlaquettes L) a b x g =
+    waveHamiltonian (squareTorus L) (squareTorusPlaquettes L) a b x g =
       ((2 * a * L ^ 2 + b * L ^ 2 : ℝ) : ℂ) * x g -
         a * ∑ e, (Fintype.card G : ℂ)⁻¹ * ∑ h, x (update g e h) -
           ((b * flatNumber L g : ℝ) : ℂ) * x g := by
   classical
-  have h1 : ∀ v, flatPart (squareTorus L) (torusPlaquettes L v).2 x g =
+  have h1 : ∀ v, flatPart (squareTorus L) (squareTorusPlaquettes L v).2 x g =
       (if Flat v g then 1 else 0 : ℂ) * x g := fun v ↦ by
     rw [flatPart_apply, ite_mul, one_mul, zero_mul]
     by_cases hF : Flat v g
     · rw [ite_eq_left hF, ite_eq_left (show _ = (1 : G) from hF)]
     · rw [ite_eq_right hF, ite_eq_right (show ¬ _ = (1 : G) from hF)]
   have h2 : (Fintype.card ((ZMod L × ZMod L) × Bool) : ℂ) = 2 * L ^ 2 := by
-    exact_mod_cast card_links (L := L)
+    exact_mod_cast card_squareTorus_links L
   have h3 : (Fintype.card (ZMod L × ZMod L) : ℂ) = L ^ 2 := by
     exact_mod_cast card_plaquettes (L := L)
   have h4 : ((flatNumber L g : ℝ) : ℂ) = ∑ v, (if Flat v g then 1 else 0 : ℂ) := by
@@ -110,7 +110,7 @@ theorem op_gaugeAct (a b : ℝ) (f : ((ZMod L × ZMod L) × Bool → G) → ℝ)
     · subst he
       simp [gaugeAct]
     · simp [gaugeAct, he]
-  simp only [op, h1, h2]
+  simp only [op, VariableRates.op, h1, h2]
 
 /-- **The lowest energy of the gauge-invariant states is that of all states**: the constant minus
 the eigenvalue with a positive eigenvector. -/
@@ -130,13 +130,13 @@ theorem IsGroundState.isTop {a b E₀ : ℝ}
     have hop : ∀ g, op a (fun h ↦ b * flatNumber L h) Φ g = l * Φ g := fun g ↦ by
       have h1 : op a (fun h ↦ b * flatNumber L h) Φ g = ∑ k, op a (fun h ↦ b * flatNumber L h)
           (fun h ↦ ψ (gaugeAct (Λ := squareTorus L) k h)) g := by
-        simp only [op, mean, hΦ, sum_add_distrib, mul_sum]
+        simp only [op, VariableRates.op, mean, hΦ, sum_add_distrib, mul_sum]
         congr 1
         symm
         rw [sum_comm]
         exact sum_congr rfl fun e _ ↦ sum_comm
       rw [h1, hΦ, mul_sum]
-      exact sum_congr rfl fun k _ ↦ by rw [op_gaugeAct, hψ.op_eq]
+      exact sum_congr rfl fun k _ ↦ by rw [op_gaugeAct]; exact hψ.op_eq _
     set x : EuclideanSpace ℂ ((ZMod L × ZMod L) × Bool → G) := WithLp.toLp 2 fun g ↦ (Φ g : ℂ)
       with hx
     have hxW : x ∈ wavePhysical G L := toLp_mem_wavePhysical fun k g ↦ by
@@ -147,12 +147,12 @@ theorem IsGroundState.isTop {a b E₀ : ℝ}
       rw [LinearEquiv.map_eq_zero_iff] at h0
       have h1 : (Φ 1 : ℂ) = 0 := congrFun (congrArg WithLp.ofLp h0) 1
       exact (sum_pos (fun k _ ↦ hψ.pos _) univ_nonempty : 0 < Φ 1).ne' (by exact_mod_cast h1)
-    have hxE : waveHamiltonian (squareTorus L) (torusPlaquettes L) a b x =
+    have hxE : waveHamiltonian (squareTorus L) (squareTorusPlaquettes L) a b x =
         ((2 * a * L ^ 2 + b * L ^ 2 - l : ℝ) : ℂ) • x := by
       ext g
       rw [waveHamiltonian_apply, PiLp.smul_apply, smul_eq_mul]
       have h1 := hop g
-      rw [op] at h1
+      rw [op, VariableRates.op, ← Finset.mul_sum] at h1
       simp only [mean] at h1
       have h2 := congrArg (fun y : ℝ ↦ (y : ℂ)) h1
       push_cast at h2 ⊢
@@ -166,7 +166,7 @@ theorem IsGroundState.isTop {a b E₀ : ℝ}
     linarith
   · -- the absolute value of the ground state
     set y := U φ with hy
-    have hyE : waveHamiltonian (squareTorus L) (torusPlaquettes L) a b y = (E₀ : ℂ) • y := by
+    have hyE : waveHamiltonian (squareTorus L) (squareTorusPlaquettes L) a b y = (E₀ : ℂ) • y := by
       rw [hy, hU, ← waveEquiv_projectionHamiltonian]
       have := h.energy
       rw [torusProjectionHamiltonian] at this
@@ -194,7 +194,7 @@ theorem IsGroundState.isTop {a b E₀ : ℝ}
     have h6 := mul_le_mul_of_nonneg_right
       (le_abs_self (2 * a * L ^ 2 + b * L ^ 2 - E₀ - b * flatNumber L g)) (norm_nonneg (y g))
     rw [← Real.norm_eq_abs, h3] at h6
-    rw [op]
+    rw [op, VariableRates.op, ← Finset.mul_sum]
     linarith
 
 /-- The energy of a ground state is unique. -/
@@ -207,31 +207,44 @@ theorem IsGroundState.energy_unique {a b E₀ E₁ : ℝ}
   have h4 : E₀ = y := by exact_mod_cast hy
   linarith
 
-/-- The wave function of a ground state is a multiple of the positive eigenvector. -/
-theorem IsGroundState.exists_eq_mul {a b E₀ : ℝ}
-    {φ : PureState ℂ G (ZMod L × ZMod L) ((ZMod L × ZMod L) × Bool)} (h : IsGroundState a b E₀ φ)
-    (ha : 0 < a) {ψ : ((ZMod L × ZMod L) × Bool → G) → ℝ}
-    (hψ : IsTop a (fun h ↦ b * flatNumber L h) (2 * a * L ^ 2 + b * L ^ 2 - E₀) ψ) :
-    ∃ z : ℂ, ∀ g, waveEquiv G _ _ φ g = z * ψ g := by
+/-- The real and imaginary parts of a wave eigenfunction are real eigenfunctions
+of the link operator. No Gauss law is needed. -/
+theorem waveEigen_re_im {a b E₀ : ℝ}
+    {φ : PureState ℂ G (ZMod L × ZMod L) ((ZMod L × ZMod L) × Bool)}
+    (h : torusProjectionHamiltonian G L a b φ = (E₀ : ℂ) • φ) :
+    let y := waveEquiv G _ _ φ
+    let U := fun g ↦ b * flatNumber L (G := G) g
+    let l := 2 * a * L ^ 2 + b * L ^ 2 - E₀
+    (∀ g, op a U (fun x ↦ (y x).re) g = l * (y g).re) ∧
+    (∀ g, op a U (fun x ↦ (y x).im) g = l * (y g).im) := by
   set y := waveEquiv G (ZMod L × ZMod L) ((ZMod L × ZMod L) × Bool) φ with hy
   have h2 : ∀ g, (a : ℂ) * ∑ e, ((Fintype.card G : ℝ)⁻¹ : ℝ) * ∑ h, y (update g e h) +
       ((b * flatNumber L g : ℝ) : ℂ) * y g =
         ((2 * a * L ^ 2 + b * L ^ 2 - E₀ : ℝ) : ℂ) * y g := fun g ↦ by
-    have hyE : waveHamiltonian (squareTorus L) (torusPlaquettes L) a b y = (E₀ : ℂ) • y := by
+    have hyE : waveHamiltonian (squareTorus L) (squareTorusPlaquettes L) a b y = (E₀ : ℂ) • y := by
       rw [hy, ← waveEquiv_projectionHamiltonian]
-      have := h.energy
+      have := h
       rw [torusProjectionHamiltonian] at this
       rw [this, map_smul]
     have h1 := congrFun (congrArg WithLp.ofLp hyE) g
     rw [waveHamiltonian_apply, PiLp.smul_apply, smul_eq_mul] at h1
     push_cast at h1 ⊢
     linear_combination -h1
-  obtain ⟨c, hc⟩ := hψ.eq_mul ha (f := fun g ↦ (y g).re) fun g ↦ by
-    have h3 := congrArg Complex.re (h2 g)
-    simpa only [Complex.add_re, Complex.re_ofReal_mul, Complex.re_sum, op, mean] using h3
-  obtain ⟨c', hc'⟩ := hψ.eq_mul ha (f := fun g ↦ (y g).im) fun g ↦ by
-    have h3 := congrArg Complex.im (h2 g)
-    simpa only [Complex.add_im, Complex.im_ofReal_mul, Complex.im_sum, op, mean] using h3
+  constructor <;> intro g
+  · simpa only [Complex.add_re, Complex.re_ofReal_mul, Complex.re_sum, op, VariableRates.op,
+        ← Finset.mul_sum, mean] using congrArg Complex.re (h2 g)
+  · simpa only [Complex.add_im, Complex.im_ofReal_mul, Complex.im_sum, op, VariableRates.op,
+        ← Finset.mul_sum, mean] using congrArg Complex.im (h2 g)
+
+/-- The wave function of a ground state is a multiple of the positive eigenvector. -/
+theorem IsGroundState.exists_eq_mul {a b E₀ : ℝ}
+    {φ : PureState ℂ G (ZMod L × ZMod L) ((ZMod L × ZMod L) × Bool)} (h : IsGroundState a b E₀ φ)
+    (ha : 0 < a) {ψ : ((ZMod L × ZMod L) × Bool → G) → ℝ}
+    (hψ : IsTop a (fun h ↦ b * flatNumber L h) (2 * a * L ^ 2 + b * L ^ 2 - E₀) ψ) :
+    ∃ z : ℂ, ∀ g, waveEquiv G _ _ φ g = z * ψ g := by
+  obtain ⟨hr, hi⟩ := waveEigen_re_im h.energy
+  obtain ⟨c, hc⟩ := hψ.eq_mul ha hr
+  obtain ⟨c', hc'⟩ := hψ.eq_mul ha hi
   refine ⟨⟨c, c'⟩, fun g ↦ Complex.ext ?_ ?_⟩
   · rw [Complex.re_mul_ofReal]
     exact hc g
@@ -345,12 +358,13 @@ theorem corner_slopes (ha : 0 < a) (he : ConcaveOn ℝ (Set.Ici 0) e) (hac : a <
       exact slope_right he (x := (c + (c + 4 * a) / 2) / 2) (by linarith) (by linarith)
         (by linarith) (h2 _ _ (by linarith) (by linarith) (by linarith))
 
-/-- A function with these slopes is not differentiable at the corner. -/
-theorem corner_not_differentiableAt (hc : 0 < c) (hη : η ≤ 1 / 4)
+/-- The two bounds on the slopes extend to the endpoint by continuity. -/
+theorem corner_slopes_at (hcont : ContinuousAt e c)
     (h1 : ∀ x y, 0 ≤ x → x < y → y < c → (1 - η) * (y - x) ≤ e y - e x)
-    (h2 : ∀ x y, c < x → x < y → e y - e x ≤ η * (y - x)) : ¬ DifferentiableAt ℝ e c := by
-  intro hd
-  have hcont : Tendsto e (𝓝 c) (𝓝 (e c)) := hd.continuousAt
+    (h2 : ∀ x y, c < x → x < y → e y - e x ≤ η * (y - x)) :
+    (∀ x, 0 ≤ x → x < c → (1 - η) * (c - x) ≤ e c - e x) ∧
+      ∀ y, c < y → e y - e c ≤ η * (y - c) := by
+  have hcont : Tendsto e (𝓝 c) (𝓝 (e c)) := hcont
   have hid : Tendsto (fun y : ℝ ↦ y) (𝓝 c) (𝓝 c) := tendsto_id
   have h3 : ∀ x, 0 ≤ x → x < c → (1 - η) * (c - x) ≤ e c - e x := fun x hx hxc ↦ by
     refine le_of_tendsto_of_tendsto (b := 𝓝[<] c)
@@ -364,6 +378,14 @@ theorem corner_not_differentiableAt (hc : 0 < c) (hη : η ≤ 1 / 4)
       (((hid.const_sub y).const_mul η).mono_left nhdsWithin_le_nhds) ?_
     filter_upwards [Ioo_mem_nhdsGT hy] with x hx
     exact h2 x y hx.1 hx.2
+  exact ⟨h3, h4⟩
+
+/-- A function with these slopes is not differentiable at the corner. -/
+theorem corner_not_differentiableAt (hc : 0 < c) (hη : η ≤ 1 / 4)
+    (h1 : ∀ x y, 0 ≤ x → x < y → y < c → (1 - η) * (y - x) ≤ e y - e x)
+    (h2 : ∀ x y, c < x → x < y → e y - e x ≤ η * (y - x)) : ¬ DifferentiableAt ℝ e c := by
+  intro hd
+  obtain ⟨h3, h4⟩ := corner_slopes_at hd.continuousAt h1 h2
   have h5 := hasDerivAt_iff_tendsto_slope.1 hd.hasDerivAt
   have h6 : 1 - η ≤ deriv e c := by
     refine ge_of_tendsto (h5.mono_left (nhdsWithin_mono c
@@ -430,6 +452,20 @@ theorem exists_large : ∃ (C : ℝ) (q₀ : ℕ), 0 < C ∧ 16 < q₀ ∧ ∀ q
 
 /-! ### The corner -/
 
+/-- Choose the ground energies simultaneously in the coupling and the side length. -/
+theorem exists_groundEnergies (G : Type*) [Group G] [Fintype G] [DecidableEq G] (a : ℝ) :
+    ∃ E : ℝ → ℕ → ℝ, ∀ b, ∀ (L : ℕ) [NeZero L], ∃ φ,
+      IsGroundState (G := G) (L := L) a b (E b L) φ := by
+  have h0 : ∀ (b : ℝ) (L : ℕ), ∃ E, ∀ [NeZero L], ∃ φ, IsGroundState (G := G) (L := L) a b E φ :=
+    fun b L ↦ by
+      by_cases hL : L = 0
+      · exact ⟨0, fun {h} ↦ absurd hL h.out⟩
+      · have : NeZero L := ⟨hL⟩
+        obtain ⟨E, φ, h, -⟩ := exists_isGroundState G L a b
+        exact ⟨E, ⟨φ, h⟩⟩
+  choose E hE using h0
+  exact ⟨E, hE⟩
+
 /-- **The energy per plaquette has a corner as a function of the coupling**, for every finite gauge
 group of large order `q`, abelian or not, in two space dimensions.
 
@@ -475,14 +511,7 @@ theorem exists_corner_large_group : ∃ (C : ℝ) (q₀ : ℕ), 0 < C ∧
     rw [hε]
     exact mul_pos hC0 (Real.rpow_pos_of_pos (by linarith) _)
   -- the energies
-  have h0 : ∀ (b : ℝ) (L : ℕ), ∃ E, ∀ [NeZero L], ∃ φ, IsGroundState (G := G) (L := L) a b E φ :=
-    fun b L ↦ by
-      by_cases hL : L = 0
-      · exact ⟨0, fun {h} ↦ absurd hL h.out⟩
-      · have : NeZero L := ⟨hL⟩
-        obtain ⟨E, φ, h, -⟩ := exists_isGroundState G L a b
-        exact ⟨E, ⟨φ, h⟩⟩
-  choose E hE using h0
+  obtain ⟨E, hE⟩ := exists_groundEnergies G a
   have hl : ∀ b, ∀ (L : ℕ) [NeZero L], ∃ φ : ((ZMod L × ZMod L) × Bool → G) → ℝ,
       IsTop a (fun h ↦ b * flatNumber L h) (2 * a * L ^ 2 + b * L ^ 2 - E b L) φ := fun b L _ ↦ by
     obtain ⟨φ, h⟩ := hE b L

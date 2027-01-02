@@ -6,6 +6,7 @@ Authors: LGTLean contributors
 import LGTLean.Examples.SpaceTimeOrder
 import LGTLean.Examples.Z2Square.ClassicalModel
 import LGTLean.Net.ShellScales
+import LGTLean.Net.OneScale
 
 /-!
 # The estimate in one box from one scale
@@ -169,19 +170,6 @@ def cellWeight (n : Fin 3 → ℕ) (tp tl : Fin 3 → ℝ) (i : BoxPlaq n ⊕ Bo
 
 variable (hp : ∀ k, 0 ≤ tp k) (hp1 : ∀ k, tp k ≤ 1) (hl : ∀ i, 0 ≤ tl i) (hl1 : ∀ i, tl i ≤ 1)
 
-include hp hl in
-theorem freeCoupling_nonneg (i : BoxPlaq n ⊕ BoxLink n) : 0 ≤ freeCoupling n tp tl i := by
-  rcases i with p | l
-  exacts [hp _, hl _]
-
-include hp1 hl1 in
-theorem fixedCoupling_le_one (i : BoxPlaq n ⊕ BoxLink n) : fixedCoupling n tp tl i ≤ 1 := by
-  rcases i with p | l
-  · exact hp1 _
-  · change (if IsBoundary l then 1 else tl l.val.2) ≤ 1
-    split_ifs
-    exacts [le_rfl, hl1 _]
-
 include hl1 in
 theorem freeCoupling_le_fixed (i : BoxPlaq n ⊕ BoxLink n) :
     freeCoupling n tp tl i ≤ fixedCoupling n tp tl i := by
@@ -326,7 +314,7 @@ theorem mul_one_sub_le {κ b J s : ℝ} (hκ : 0 ≤ κ) (hb : 0 ≤ b) (hJ : 0 
 
 open scoped Classical in
 /-- The number of the cells with their corner in a block. -/
-theorem card_blockCells_le {n : Fin 3 → ℕ} {m : ℕ} (hm : 0 < m) (B : Block n) :
+theorem card_blockCells_le {n : Fin 3 → ℕ} {m : ℕ} (hm : 0 < m) (B : BoxVertex n) :
     #{i : BoxPlaq n ⊕ BoxLink n | vertexBlock 2 m (cellCorner i) = B ∧ ¬IsBoundaryCell i} ≤
       6 * m := by
   let f : BoxPlaq n ⊕ BoxLink n → (Fin 2 × Fin 3) × ℕ := fun i ↦

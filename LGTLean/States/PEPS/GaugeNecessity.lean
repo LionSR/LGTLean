@@ -241,7 +241,54 @@ theorem isBoundary_of_isCut_parts {Rg Rs : Finset (V ⊕ E)} {e₀ : E} {bg : Bo
 
 variable [∀ e, Fintype (D e)]
 
-set_option linter.longDeclaration false in
+private theorem contraction_eq_of_gpeps_eq
+    {A A' : (v : V) → LocalConfig Λ.src Λ.dst D v → P v → ℂ}
+    {B B' : (e : E) → K e → Matrix (D e) (D e) ℂ} {e₀ : E} {bg : Bool}
+    {Rg Rs : Finset (V ⊕ E)} (hdisj : Disjoint Rg Rs) (hg : Sum.inr e₀ ∉ Rg)
+    (hs : Sum.inr e₀ ∉ Rs) (hgv : endSite Λ (e₀, bg) ∈ Rg) (hsv : endSite Λ (e₀, !bg) ∈ Rs)
+    (hA : ∀ v, Sum.inl v ∉ Rg → A' v = A v) (hB : ∀ e, e ≠ e₀ → Sum.inr e ∉ Rg → B' e = B e)
+    (heq : gpeps Λ D A' B' = gpeps Λ D A B)
+    (ρ2 : RegionPhys P K (parts Rg Rs e₀ 2)) (k : K e₀)
+    (φ₀ : RegionPhys P K Rg) (φ₁ : RegionPhys P K Rs)
+    [Fintype (∀ p : {p // IsCut Λ (parts Rg Rs e₀) p}, D p.val.1)] :
+    let hR := parts_partition hdisj hg hs
+    let pg : {p // IsCut Λ (parts Rg Rs e₀) p} :=
+      ⟨(e₀, bg), isCut_of_isBoundary hR (i := 0) ⟨Or.inr hgv, fun h ↦ hg h.1⟩⟩
+    let ps : {p // IsCut Λ (parts Rg Rs e₀) p} :=
+      ⟨(e₀, !bg), isCut_of_isBoundary hR (i := 1) ⟨Or.inr hsv, fun h ↦ hs h.1⟩⟩
+    ∑ γ : ∀ p : {p // IsCut Λ (parts Rg Rs e₀) p}, D p.val.1,
+        blocked Λ D A B Rs φ₁ (restrictCut hR γ 1) *
+        (blocked Λ D A' B' Rg φ₀ (restrictCut hR γ 0) *
+          blocked Λ D A B (parts Rg Rs e₀ 2) ρ2 (restrictCut hR γ 2) *
+          linkEntry bg (B' e₀ k) (γ pg) (γ ps)) =
+      ∑ γ : ∀ p : {p // IsCut Λ (parts Rg Rs e₀) p}, D p.val.1,
+        blocked Λ D A B Rs φ₁ (restrictCut hR γ 1) *
+        (blocked Λ D A B Rg φ₀ (restrictCut hR γ 0) *
+          blocked Λ D A B (parts Rg Rs e₀ 2) ρ2 (restrictCut hR γ 2) *
+          linkEntry bg (B e₀ k) (γ pg) (γ ps)) := by
+  intro hR pg ps
+  have hmem2 : ∀ x, x ∈ parts Rg Rs e₀ 2 ↔ x ∉ Rg ∧ x ∉ Rs ∧ x ≠ .inr e₀ := fun x ↦ by
+    simp [parts]
+  let φ : ∀ i, RegionPhys P K (parts Rg Rs e₀ i)
+    | 0 => φ₀ | 1 => φ₁ | 2 => ρ2 | 3 => linkPhys e₀ k
+  obtain ⟨σ, τ, hστ⟩ := exists_gpeps_eq_sum_prod_blocked (Λ := Λ) (D := D) hR φ
+  have hT1 : blocked Λ D A' B' (parts Rg Rs e₀ 1) = blocked Λ D A B (parts Rg Rs e₀ 1) :=
+    blocked_congr Λ D (fun v hv ↦ hA v (Finset.disjoint_right.mp hdisj hv))
+      fun e he ↦ hB e (fun h ↦ hs (h ▸ he)) (Finset.disjoint_right.mp hdisj he)
+  have hT2 : blocked Λ D A' B' (parts Rg Rs e₀ 2) = blocked Λ D A B (parts Rg Rs e₀ 2) :=
+    blocked_congr Λ D (fun v hv ↦ hA v ((hmem2 _).1 hv).1)
+      fun e he ↦ hB e (fun h ↦ ((hmem2 _).1 he).2.2 (by rw [h])) ((hmem2 _).1 he).1
+  have hT3 : ∀ (A : (v : V) → LocalConfig Λ.src Λ.dst D v → P v → ℂ)
+      (B : (e : E) → K e → Matrix (D e) (D e) ℂ) γ, blocked Λ D A B (parts Rg Rs e₀ 3) (φ 3)
+        (restrictCut hR γ 3) = linkEntry bg (B e₀ k) (γ pg) (γ ps) := fun A B γ ↦
+    (blocked_singleton_inr_linkEntry e₀ bg _ _).trans
+      (congrArg (fun t ↦ linkEntry bg (B e₀ t) _ _) (linkPhys_apply (P := P) e₀ k (by simp)))
+  have hcomm : ∀ a b c d : ℂ, b * (a * c * d) = a * b * c * d := fun a b c d ↦ by ring
+  have h := congrFun (congrFun heq σ) τ
+  simp only [hστ, Fin.prod_univ_four, hT1, hT2, hT3] at h
+  simp only [hcomm]
+  convert h using 1 <;> (congr 1; ext; simp)
+
 /-- **Core of `thm:1`.** Let `Rg` and `Rs` be disjoint regions containing the two ends of the link
 `e₀` but not the link, and let `A', B'` agree with `A, B` outside `Rg` and `e₀`. If `Rs` is
 injective for `A, B`, `Rg` is injective for `A', B'`, the state of `A, B` is nonzero, and the two
@@ -262,9 +309,6 @@ theorem exists_linkEntry_of_gpeps_eq
   have hR := parts_partition hdisj hg hs
   have hgRs : endSite Λ (e₀, bg) ∉ Rs := Finset.disjoint_left.mp hdisj hgv
   have hsRg : endSite Λ (e₀, !bg) ∉ Rg := Finset.disjoint_right.mp hdisj hsv
-  have hmem2 : ∀ x, x ∈ parts Rg Rs e₀ 2 ↔ x ∉ Rg ∧ x ∉ Rs ∧ x ≠ .inr e₀ := fun x ↦ by
-    simp [parts]
-  -- the labels of the link at its two ends
   let qg : {p // IsBoundary Λ (parts Rg Rs e₀ 0) p} := ⟨(e₀, bg), Or.inr hgv, fun h ↦ hg h.1⟩
   let qs : {p // IsBoundary Λ (parts Rg Rs e₀ 1) p} := ⟨(e₀, !bg), Or.inr hsv, fun h ↦ hs h.1⟩
   let pg : {p // IsCut Λ (parts Rg Rs e₀) p} := ⟨qg.val, isCut_of_isBoundary hR qg.property⟩
@@ -272,7 +316,6 @@ theorem exists_linkEntry_of_gpeps_eq
   have hb : ∀ (b : Bool) (i : Fin 4), Sum.inr e₀ ∉ parts Rg Rs e₀ i →
       endSite Λ (e₀, b) ∉ parts Rg Rs e₀ i → ¬ IsBoundary Λ (parts Rg Rs e₀ i) (e₀, b) :=
     fun b i h1 h2 h ↦ h.1.elim h1 h2
-  -- the state on independent configurations of the parts
   obtain ⟨ρ, γ₀, hγ₀⟩ := exists_blocked_ne_zero hR hΨ
   refine exists_matrix_of_contraction_eq (i := pg) (j := ps) (r₀ := (restrictCut hR · 0))
     (r₁ := (restrictCut hR · 1)) (R := fun γ ↦ blocked Λ D A B _ (ρ 2) (restrictCut hR γ 2))
@@ -291,25 +334,7 @@ theorem exists_linkEntry_of_gpeps_eq
       fun hp ↦ congrFun h1 ⟨p.val, hp⟩
   · exact (restrictCut_update hR γ 1 qs y).trans
       ((congrArg (Function.update · qs y) h).trans (restrictCut_update hR γ' 1 qs y).symm)
-  · let φ : ∀ i, RegionPhys P K (parts Rg Rs e₀ i)
-      | 0 => φ₀ | 1 => φ₁ | 2 => ρ 2 | 3 => linkPhys e₀ k
-    obtain ⟨σ, τ, hστ⟩ := exists_gpeps_eq_sum_prod_blocked (Λ := Λ) (D := D) hR φ
-    have hT1 : blocked Λ D A' B' (parts Rg Rs e₀ 1) = blocked Λ D A B (parts Rg Rs e₀ 1) :=
-      blocked_congr Λ D (fun v hv ↦ hA v (Finset.disjoint_right.mp hdisj hv))
-        fun e he ↦ hB e (fun h ↦ hs (h ▸ he)) (Finset.disjoint_right.mp hdisj he)
-    have hT2 : blocked Λ D A' B' (parts Rg Rs e₀ 2) = blocked Λ D A B (parts Rg Rs e₀ 2) :=
-      blocked_congr Λ D (fun v hv ↦ hA v ((hmem2 _).1 hv).1)
-        fun e he ↦ hB e (fun h ↦ ((hmem2 _).1 he).2.2 (by rw [h])) ((hmem2 _).1 he).1
-    have hT3 : ∀ (A : (v : V) → LocalConfig Λ.src Λ.dst D v → P v → ℂ)
-        (B : (e : E) → K e → Matrix (D e) (D e) ℂ) γ, blocked Λ D A B (parts Rg Rs e₀ 3) (φ 3)
-          (restrictCut hR γ 3) = linkEntry bg (B e₀ k) (γ pg) (γ ps) := fun A B γ ↦
-      (blocked_singleton_inr_linkEntry e₀ bg _ _).trans
-        (congrArg (fun t ↦ linkEntry bg (B e₀ t) _ _) (linkPhys_apply (P := P) e₀ k (by simp)))
-    have hcomm : ∀ a b c d : ℂ, b * (a * c * d) = a * b * c * d := fun a b c d ↦ by ring
-    have h := congrFun (congrFun heq σ) τ
-    simp only [hστ, Fin.prod_univ_four, hT1, hT2, hT3] at h
-    simp only [hcomm]
-    exact h
+  · exact contraction_eq_of_gpeps_eq hdisj hg hs hgv hsv hA hB heq (ρ 2) k φ₀ φ₁
 
 end Core
 

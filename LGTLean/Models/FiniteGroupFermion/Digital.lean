@@ -12,9 +12,9 @@ import LGTLean.Reduction.Digital.SquareSplittings
 The model of Zohar, Farace, Reznik and Cirac on a lattice with an even–odd splitting of its links
 and its plaquettes (`LGT.Digital.LinkSplitting`, `LGT.Digital.EvenOddSplitting`), in particular on
 the open `L × L` lattice of the source for every `L` (`LGT.Digital.rectangleLinks`,
-`LGT.Digital.rectanglePlaquettes`, `LGT.FiniteGroupFermion.openPlaquette`) and on the `L × L` torus
+`LGT.Digital.rectanglePlaquettes`, `LGT.squareRectanglePlaquettes`) and on the `L × L` torus
 for even `L` (`LGT.Digital.torusLinks`, `LGT.Digital.torusPlaquettes`,
-`LGT.FiniteGroupFermion.torusPlaquette`): a finite gauge group `G` with links in the group-element
+`LGT.squareTorusPlaquettes`): a finite gauge group `G` with links in the group-element
 basis, one staggered fermionic mode at every vertex, charged under a character `c` of `G`, and the
 Hamiltonian `H = H_E + H_B + H_M + H_GM` of lines 381–425,
 
@@ -64,7 +64,7 @@ every vertex, as in the `ℤ₃` example of the source (lines 861–1451). Docum
 ## Main definitions
 
 * `LGT.FiniteGroupFermion.orientedPlaquette` — the plaquettes of a lattice in both orientations.
-* `LGT.FiniteGroupFermion.openPlaquette`, `LGT.FiniteGroupFermion.torusPlaquette` — the plaquettes
+* `LGT.squareRectanglePlaquettes`, `LGT.squareTorusPlaquettes` — the plaquettes
   of the open lattice and of the torus.
 * `LGT.FiniteGroupFermion.model` — the couplings of the Hamiltonian of the source.
 
@@ -112,15 +112,6 @@ theorem isOrientationReversal_orientedPlaquette (G : Type*) [Group G]
   coupling p := by rcases p with ⟨v, _ | _⟩ <;> simp
   holonomy g p := by
     rcases p with ⟨v, _ | _⟩ <;> simp [orientedPlaquette, Lattice.Path.holonomy_reverse]
-
-variable (L : ℕ) in
-/-- The plaquettes of the torus as closed paths. -/
-def torusPlaquette (v : ZMod L × ZMod L) : Σ x, (squareTorus L).Path x x :=
-  ⟨v, squarePlaquette v⟩
-
-/-- The plaquettes of the open lattice as closed paths. -/
-def openPlaquette {m n : ℕ} (p : Fin m × Fin n) : Σ x, (squareRectangle m n).Path x x :=
-  ⟨_, rectanglePlaquette p⟩
 
 end Plaquettes
 

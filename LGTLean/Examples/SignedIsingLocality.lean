@@ -28,6 +28,7 @@ given there.
 This file mentions no gauge theory; it belongs in QICLean.
 -/
 
+open LGT.GroupElement (sgn)
 open Finset Matrix ManyBody
 open scoped Matrix.Norms.L2Operator InnerProductSpace ComplexOrder
 
@@ -56,7 +57,7 @@ def flipVertexMatrix (p : V) : Matrix (Config fun _ : V ↦ ℤ₂) (Config fun 
 
 /-- The matrix of the product of the spins at `u` and `v`. -/
 def pairMatrix (u v : V) : Matrix (Config fun _ : V ↦ ℤ₂) (Config fun _ : V ↦ ℤ₂) ℂ :=
-  diagonal fun U ↦ ((signR (U u) * signR (U v) : ℝ) : ℂ)
+  diagonal fun U ↦ ((sgn (U u) * sgn (U v) : ℝ) : ℂ)
 
 /-- **The Hamiltonian** `b Σ_p (1 - F_p) - Σ_e x_e σ_{src e} σ_{dst e}` with real couplings. -/
 def isingEnergy (src dst : E → V) (x : E → ℝ) (b : ℝ) :
@@ -127,30 +128,14 @@ theorem norm_pairMatrix_le (u v : V) : ‖pairMatrix u v‖ ≤ 1 := by
   rw [pairMatrix, l2_opNorm_diagonal]
   refine (pi_norm_le_iff_of_nonneg zero_le_one).2 fun U ↦ ?_
   rw [Complex.norm_real, Real.norm_eq_abs, abs_mul]
-  rcases signR_eq (U u) with h | h <;> rcases signR_eq (U v) with h' | h' <;> rw [h, h'] <;>
+  rcases GroupElement.sgn_eq (U u) with h | h <;> rcases GroupElement.sgn_eq (U v) with h' | h' <;>
+      rw [h, h'] <;>
     norm_num
 
 /-! ### The gap -/
 
 /-- The sign of a real coupling. -/
 def couplingSign (x : E → ℝ) (e : E) : ℤˣ := if 0 ≤ x e then 1 else -1
-
-theorem laplace_two (g : ℤ₂) :
-    ClassHeat.laplace (cyclicWeight 2) g = if g = 1 then 1 else -1 := by
-  have huniv : (univ : Finset ℤ₂) = {1, Multiplicative.ofAdd 1} := by decide
-  have hne : (1 : ℤ₂) ≠ Multiplicative.ofAdd 1 := by decide
-  have w0 : cyclicWeight 2 1 = 0 := by
-    unfold cyclicWeight
-    exact ite_eq_right (by decide)
-  have w1 : cyclicWeight 2 (Multiplicative.ofAdd 1) = 1 := by
-    unfold cyclicWeight
-    exact ite_eq_left (by decide)
-  have hg : g = 1 ∨ g = Multiplicative.ofAdd 1 := by revert g; decide
-  rw [ClassHeat.laplace, huniv, sum_pair hne, w0, w1]
-  rcases hg with rfl | rfl
-  · simp [w0]
-  · rw [ite_eq_right hne.symm, ite_eq_right hne.symm, w1]
-    norm_num
 
 /-- The two forms of the Hamiltonian. -/
 theorem isingEnergy_eq (x : E → ℝ) (b : ℝ) : isingEnergy src dst x b =
@@ -184,7 +169,7 @@ theorem isingEnergy_eq (x : E → ℝ) (b : ℝ) : isingEnergy src dst x b =
         by_cases hq : q = p
         · rw [hq, h3]
         · exact h2 q hq
-    rw [Matrix.sub_apply, Matrix.one_apply, flipVertexMatrix, of_apply, laplace_two,
+    rw [Matrix.sub_apply, Matrix.one_apply, flipVertexMatrix, of_apply, laplace_cyclicWeight_two,
       (if_congr heq rfl rfl : (if U = U' then (1 : ℂ) else 0) = _),
       (if_congr hflip rfl rfl : (if U' = flipVertex p U then (1 : ℂ) else 0) = _),
       if_congr (h0 (U p) (U' p)).1 rfl rfl]
@@ -201,8 +186,8 @@ theorem isingEnergy_eq (x : E → ℝ) (b : ℝ) : isingEnergy src dst x b =
   · subst h
     simp only [ite_true, mul_one]
     have h3 : ∑ e, |x e| * (1 - sgnR (couplingSign x e) *
-        (signR (U (src e)) * signR (U (dst e)))) =
-          ∑ e, |x e| - ∑ e, x e * (signR (U (src e)) * signR (U (dst e))) := by
+        (sgn (U (src e)) * sgn (U (dst e)))) =
+          ∑ e, |x e| - ∑ e, x e * (sgn (U (src e)) * sgn (U (dst e))) := by
       rw [← sum_sub_distrib]
       exact sum_congr rfl fun e _ ↦ by rw [mul_sub, mul_one, ← mul_assoc, h2]
     rw [h3]

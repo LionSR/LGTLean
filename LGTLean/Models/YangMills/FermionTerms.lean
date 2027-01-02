@@ -80,12 +80,6 @@ def fermionCoupling [Fintype E] (β : P → ℂ) (t : E → ℂ) (p : P ⊕ E) :
 variable {Λ}
 
 omit [Fintype V] in
-/-- The links and vertices of a term: the links of a plaquette, and a link and its two ends for a
-hopping term. -/
-def fermionSites (plaq : P → Σ x : V, Λ.Path x x) : P ⊕ E → Finset (E ⊕ V) :=
-  Sum.elim (fun p ↦ (plaq p).2.links.map Function.Embedding.inl) (hopSites Λ)
-
-omit [Fintype V] in
 theorem card_fermionSites_le {plaq : P → Σ x : V, Λ.Path x x}
     (h4 : ∀ p, (plaq p).2.links.card = 4) (p : P ⊕ E) : (fermionSites plaq p).card ≤ 4 := by
   rcases p with p | e

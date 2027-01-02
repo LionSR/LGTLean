@@ -34,6 +34,7 @@ So a theorem on the second Hamiltonian, without a Gauss law, is a theorem on the
 dynamical charges.
 -/
 
+open Matrix (signOn)
 open scoped TensorProduct
 open ManyBody Finset
 
@@ -251,11 +252,11 @@ theorem linkFun_linkFieldHamiltonian [DecidableEq P] (κ β J h : ℝ) (φ : Sta
         β * ∑ p, ((((plaq p).2.holonomy g : ℤˣ) : ℤ) : ℂ) * linkFun φ g -
           J * ∑ v, linkFun φ (gaugeAct (Λ := Λ) (Pi.mulSingle v (-1)) g) -
             h * ∑ e, ((g e : ℤ) : ℂ) * linkFun φ g := by
-  have h0 : ∀ e, (flipSign {e} : E → ℤˣ) = Pi.mulSingle e (-1) := fun e ↦ funext fun e' ↦ by
+  have h0 : ∀ e, (signOn {e} : E → ℤˣ) = Pi.mulSingle e (-1) := fun e ↦ funext fun e' ↦ by
     by_cases h : e' = e
     · subst h
-      simp [flipSign]
-    · simp [flipSign, h]
+      simp [signOn]
+    · simp [signOn, h]
   have h1 := linkFun_gaugeHam Λ plaq κ β φ g
   simp only [h0, plaqLinks, ← holonomy_eq_signs] at h1
   have h2 : ∀ e, ((g e : ℤ) : ℂ) * linkFun φ g =

@@ -407,10 +407,10 @@ theorem IsLinkBasis.exists_clustering_matter (hb : IsLinkBasis μ hD hU T b ev o
       {matter : V → Matter D (Module.End ℂ Mm)} {a : E → ℝ} {β : Pq → ℂ} {t : E → ℂ}
       {M : V → m → ℝ} {a₀ a₁ M₁ : ℝ} {Ω : ConfigL2 (E ⊕ V) (κ × m)} {E₀ : ℝ},
       MatterLattice.IsSquareLattice Λ pl → IsBoundedLatticeMatter bm matter a β t M a₀ a₁ β₀ M₁ →
-      (∀ s, (Finset.univ.filter fun p ↦ s ∈ loopSites Λ pl p).card ≤ q) →
+      (∀ s, (Finset.univ.filter fun p ↦ s ∈ fermionSites pl p).card ≤ q) →
       IsGappedGroundStateOn (physicalSubspace b bm Λ matter o μ₀) (latticeEnergy ev a M)
         (∑ p, latticeTerm b bm Λ pl matter β t p) Ω E₀ Δ →
-      ∀ {d : E ⊕ V → ℕ}, (∀ p, ∀ x ∈ loopSites Λ pl p, ∀ y ∈ loopSites Λ pl p, d x ≤ d y + 1) →
+      ∀ {d : E ⊕ V → ℕ}, (∀ p, ∀ x ∈ fermionSites pl p, ∀ y ∈ fermionSites pl p, d x ≤ d y + 1) →
       ∀ {Y Z : Finset (E ⊕ V)}, (∀ y ∈ Y, d y = 0) → ∀ {r : ℕ}, 1 ≤ r → (∀ z ∈ Z, r ≤ d z) →
       ∀ {B X : ConfigL2 (E ⊕ V) (κ × m) →L[ℂ] ConfigL2 (E ⊕ V) (κ × m)},
         B ∈ (configNet (E ⊕ V) (κ × m)).region Y → IsPhysicalOperator b bm Λ matter o μ₀ B →
@@ -434,7 +434,7 @@ theorem IsLinkBasis.exists_clustering_matter (hb : IsLinkBasis μ hD hU T b ev o
     refine ((hterm p).norm_le _).trans (mul_le_mul_of_nonneg_left ?_ (by positivity))
     rcases p with p | e
     exacts [h.plaquette_le p, h.hopping_le e]
-  refine H (S := loopSites Λ pl) h.unitary h.mass_invariant
+  refine H (S := fermionSites pl) h.unitary h.mass_invariant
     (fun p ↦ ((hterm p).hasSiteProducts _).mem_region) (fun p ↦ (hterm p).isSelfAdjoint _)
     (fun p ↦ ⟨fun g ↦ commute_gaugeL2_hermitianTerm hl hr h.unitary (hterm p) _ g
       (conj_gauge_loopEnd g p).1 (conj_gauge_loopEnd g p).2, fun s ↦
@@ -442,14 +442,14 @@ theorem IsLinkBasis.exists_clustering_matter (hb : IsLinkBasis μ hD hU T b ev o
         (commute_idleSign_loopEnd o μ₀ s p).1 (commute_idleSign_loopEnd o μ₀ s p).2 _⟩)
     (fun p ↦ ?_) hΩ hd hY hr1 hZ hB hBp hX
   refine (sum_near_le_sum_sites (fun p ↦ norm_nonneg _) p).trans ?_
-  have h1 (s : E ⊕ V) : ∑ k with s ∈ loopSites Λ pl k, ‖latticeTerm b bm Λ pl matter β t k‖ ≤
+  have h1 (s : E ⊕ V) : ∑ k with s ∈ fermionSites pl k, ‖latticeTerm b bm Λ pl matter β t k‖ ≤
       q * τ := by
     refine (Finset.sum_le_card_nsmul _ _ τ fun k _ ↦ hnorm k).trans ?_
     rw [nsmul_eq_mul]
     exact mul_le_mul_of_nonneg_right (by exact_mod_cast hq s) hτ0
   refine (Finset.sum_le_card_nsmul _ _ _ fun s _ ↦ h1 s).trans ?_
   rw [nsmul_eq_mul]
-  have h2 : ((loopSites Λ pl p).card : ℝ) ≤ 4 := by exact_mod_cast card_loopSites_le hΛ p
+  have h2 : ((fermionSites pl p).card : ℝ) ≤ 4 := by exact_mod_cast card_loopSites_le hΛ p
   have h3 := mul_le_mul_of_nonneg_right h2 (by positivity : 0 ≤ q * τ)
   linarith
 
@@ -467,10 +467,10 @@ theorem IsLinkBasis.exists_meson_correlation_le (hb : IsLinkBasis μ hD hU T b e
       {matter : V → Matter D (Module.End ℂ Mm)} {a : E → ℝ} {β : Pq → ℂ} {t : E → ℂ}
       {M : V → m → ℝ} {a₀ a₁ M₁ : ℝ} {Ω : ConfigL2 (E ⊕ V) (κ × m)} {E₀ : ℝ},
       MatterLattice.IsSquareLattice Λ pl → IsBoundedLatticeMatter bm matter a β t M a₀ a₁ β₀ M₁ →
-      (∀ s, (Finset.univ.filter fun p ↦ s ∈ loopSites Λ pl p).card ≤ q) →
+      (∀ s, (Finset.univ.filter fun p ↦ s ∈ fermionSites pl p).card ≤ q) →
       IsGappedGroundStateOn (physicalSubspace b bm Λ matter o μ₀) (latticeEnergy ev a M)
         (∑ p, latticeTerm b bm Λ pl matter β t p) Ω E₀ Δ →
-      ∀ {d : E ⊕ V → ℕ}, (∀ p, ∀ x ∈ loopSites Λ pl p, ∀ y ∈ loopSites Λ pl p, d x ≤ d y + 1) →
+      ∀ {d : E ⊕ V → ℕ}, (∀ p, ∀ x ∈ fermionSites pl p, ∀ y ∈ fermionSites pl p, d x ≤ d y + 1) →
       ∀ {x y x' y' : V} (p : Λ.Path x y) (p' : Λ.Path x' y'), (∀ s ∈ mesonSites p, d s = 0) →
       ∀ {r : ℕ}, 1 ≤ r → (∀ s ∈ mesonSites p', r ≤ d s) →
         ‖⟪meson b bm Λ matter p Ω, meson b bm Λ matter p' Ω⟫_ℂ -
@@ -486,7 +486,7 @@ theorem IsLinkBasis.exists_meson_correlation_le (hb : IsLinkBasis μ hD hU T b e
   intro V E Pq _ _ _ _ _ Λ pl matter a β t M a₀ a₁ M₁ Ω E₀ hΛ h hq hΩ d hd x y x' y' p p' hp r hr1
     hp'
   have h1 := H hΛ h hq hΩ hd hp hr1 hp' (B := star (meson b bm Λ matter p))
-    (star_mem_configNet (meson_mem hf h.unitary p))
+    (star_mem_configNet_region (meson_mem hf h.unitary p))
     ((isPhysicalOperator_meson hf h.unitary hl hr p).star hl hr h.unitary)
     (meson_mem hf h.unitary p')
   rw [mul_apply_eq_comp, ContinuousLinearMap.star_eq_adjoint,

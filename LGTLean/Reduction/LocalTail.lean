@@ -54,15 +54,6 @@ section Forms
 
 variable {X : Type*}
 
-/-- The cutoff is symmetric. -/
-theorem inner_cut_left (B : Set X) (u v : ℓ²(X, ℂ)) : ⟪cut B u, v⟫_ℂ = ⟪u, cut B v⟫_ℂ := by
-  rw [lp.inner_eq_tsum, lp.inner_eq_tsum]
-  refine tsum_congr fun x ↦ ?_
-  by_cases hx : x ∈ B
-  · rw [cut_apply_of_mem hx, cut_apply_of_mem hx]
-  · rw [cut_apply_of_notMem hx, cut_apply_of_notMem hx]
-    simp
-
 /-- The energy of a finitely supported state under `d + T`. -/
 def energyForm (d : X → ℝ) (T : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)) (y : ℓ²(X, ℂ)) : ℝ :=
   ∑' x, d x * ‖y x‖ ^ 2 + (⟪y, T y⟫_ℂ).re

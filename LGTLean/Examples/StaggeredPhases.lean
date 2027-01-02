@@ -422,9 +422,9 @@ theorem complexPhase_inv (hL : 2 ∣ L) (e : (Fin d → ZMod L) × Fin d) :
 theorem holonomy_complexPhase (hL : 2 ∣ L)
     (p : ((Fin d → ZMod L) × {μν : Fin d × Fin d // μν.1 < μν.2}) ⊕
       ((Fin d → ZMod L) × {μν : Fin d × Fin d // μν.1 < μν.2})) :
-    (PureFlux.withReverse (hypercubicTorus L d) (QuantumDouble.hypercubicPlaquettes L d)
+    (PureFlux.withReverse (hypercubicTorus L d) (hypercubicSquares L d)
       p).2.holonomy (complexPhase hL) = -1 := by
-  have h : ∀ p, (QuantumDouble.hypercubicPlaquettes L d p).2.holonomy (complexPhase hL) = -1 :=
+  have h : ∀ p, (hypercubicSquares L d p).2.holonomy (complexPhase hL) = -1 :=
     fun p ↦ by
       rw [show complexPhase hL = Units.map (Int.castRingHom ℂ : ℤ →* ℂ) ∘ phase hL from rfl,
         Lattice.Path.holonomy_map]
@@ -434,7 +434,7 @@ theorem holonomy_complexPhase (hL : 2 ∣ L)
       simp
   rcases p with p | p
   · exact h p
-  · change (QuantumDouble.hypercubicPlaquettes L d p).2.reverse.holonomy _ = _
+  · change (hypercubicSquares L d p).2.reverse.holonomy _ = _
     rw [Lattice.Path.holonomy_reverse, h, inv_neg, inv_one]
 
 variable [NeZero L] [LinearOrder (Fin d → ZMod L)]
@@ -453,9 +453,9 @@ theorem conj_fermionicHamiltonian (hL : 2 ∣ L) {z₀ : G} (hz₀ : c z₀ = -1
     conjAlgEquiv ℂ ((FluxMatter.system χ u hc (hypercubicTorus L d) s).linkTranslation
         fun e ↦ if phase hL e = 1 then 1 else z₀)
       (FluxMatter.fermionicHamiltonian χ u hc (hypercubicTorus L d) s
-        (PureFlux.withReverse _ (QuantumDouble.hypercubicPlaquettes L d)) β f m t t') =
+        (PureFlux.withReverse _ (hypercubicSquares L d)) β f m t t') =
     FluxMatter.fermionicHamiltonian χ u hc (hypercubicTorus L d) s
-      (PureFlux.withReverse _ (QuantumDouble.hypercubicPlaquettes L d)) (fun p ↦ -β p) f m
+      (PureFlux.withReverse _ (hypercubicSquares L d)) (fun p ↦ -β p) f m
       (fun e ↦ ((phase hL e : ℤ) : ℂ) * t e) (fun e ↦ ((phase hL e : ℤ) : ℂ) * t' e) := by
   have hz : ∀ e : (Fin d → ZMod L) × Fin d, charRep c (if phase hL e = 1 then 1 else z₀)⁻¹ =
       (complexPhase hL e : ℂ) • (1 : Matrix Unit Unit ℂ) := fun e ↦ by
@@ -485,12 +485,12 @@ theorem conj_compactQED (hL : 2 ∣ L) (g ε : ℝ) (m : (Fin d → ZMod L) → 
           fun e ↦ if phase hL e = 1 then 1 else Circle.exp Real.pi)
       (FluxMatter.fermionicHamiltonian (integerPairing Circle.toUnits) 1
         (integerPairing_one Circle.toUnits) (hypercubicTorus L d) s
-        (PureFlux.withReverse _ (QuantumDouble.hypercubicPlaquettes L d))
+        (PureFlux.withReverse _ (hypercubicSquares L d))
         (fun _ ↦ ((1 / (2 * g ^ 2) : ℝ) : ℂ)) (fun _ l ↦ ((g ^ 2 / 2 : ℝ) : ℂ) * (l : ℂ) ^ 2) m
         (fun _ ↦ (ε : ℂ)) fun _ ↦ (ε : ℂ)) =
     FluxMatter.fermionicHamiltonian (integerPairing Circle.toUnits) 1
       (integerPairing_one Circle.toUnits) (hypercubicTorus L d) s
-      (PureFlux.withReverse _ (QuantumDouble.hypercubicPlaquettes L d))
+      (PureFlux.withReverse _ (hypercubicSquares L d))
       (fun _ ↦ -((1 / (2 * g ^ 2) : ℝ) : ℂ)) (fun _ l ↦ ((g ^ 2 / 2 : ℝ) : ℂ) * (l : ℂ) ^ 2) m
       (fun e ↦ ((phase hL e : ℤ) : ℂ) * ε) fun e ↦ ((phase hL e : ℤ) : ℂ) * ε :=
   conj_fermionicHamiltonian _ _ _ s hL (Units.ext (by

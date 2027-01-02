@@ -22,6 +22,7 @@ next in time to a cell of it**. The chain begins at the cell of `v` or next to i
 path that enters it on one side does not reach the other one.
 -/
 
+open LGT.SquareTorus (plaquetteLinks)
 open Finset Function Relation LGT.Clusters
 
 noncomputable section
@@ -105,8 +106,9 @@ theorem cellAt_add_space (y : Fin 2 → ZMod (2 * ℓ)) (n : ZMod (2 * ℓ)) (i 
 
 /-- The link between two plaquettes belongs to both. -/
 theorem dualLink_mem (y : Fin 2 → ZMod (2 * ℓ)) (n : ZMod (2 * ℓ)) (i : Fin 2) :
-    dualLink y i ∈ sideSet (cellAt y n 0, cellAt y n 1) ∧
-      dualLink y i ∈ sideSet (cellAt (y + Pi.single i 1) n 0, cellAt (y + Pi.single i 1) n 1) := by
+    dualLink y i ∈ plaquetteLinks (cellAt y n 0, cellAt y n 1) ∧
+      dualLink y i ∈ plaquetteLinks (cellAt (y + Pi.single i 1) n 0, cellAt (y + Pi.single i 1) n 1)
+          := by
   fin_cases i <;> simp [dualLink, cellAt, mem_sideSet]
 
 /-- What a path from the cell `a` knows about its end `u`. -/
@@ -127,13 +129,13 @@ variable {g : Site ℓ r → G} {K : Finset (Site ℓ r)} {M : Finset (PlaqTime 
 /-- A step in space. -/
 theorem invariant_space {y y' : Fin 2 → ZMod (2 * ℓ)} {s : ZMod (2 * ℓ * r)}
     {e : (ZMod (2 * ℓ) × ZMod (2 * ℓ)) × Bool} (he : (e, s) ∈ K)
-    (hy : ∀ n, e ∈ sideSet (cellAt y n 0, cellAt y n 1))
-    (hy' : ∀ n, e ∈ sideSet (cellAt y' n 0, cellAt y' n 1))
+    (hy : ∀ n, e ∈ plaquetteLinks (cellAt y n 0, cellAt y n 1))
+    (hy' : ∀ n, e ∈ plaquetteLinks (cellAt y' n 0, cellAt y' n 1))
     (hnext : ∀ n, Next (cellAt y n) (cellAt y' n)) (h : Invariant g K M a (y, s)) :
     Invariant g K M a (y', s) := by
   intro n j hj hs
   dsimp only at hs ⊢
-  have hcut : ∀ z : Fin 2 → ZMod (2 * ℓ), (∀ n, e ∈ sideSet (cellAt z n 0, cellAt z n 1)) →
+  have hcut : ∀ z : Fin 2 → ZMod (2 * ℓ), (∀ n, e ∈ plaquetteLinks (cellAt z n 0, cellAt z n 1)) →
       ¬ IsCalm g K M (cellAt z n) := fun z hz hc ↦ by
     refine hc.2.1 ⟨e, hz n, j, hj, ?_⟩
     have h1 : cellAt z n 2 = n := rfl

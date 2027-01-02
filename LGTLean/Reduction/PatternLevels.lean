@@ -42,6 +42,32 @@ namespace LGT
 
 namespace PatternGap
 
+/-- **The weight of the terms with sets of at most `k` sites**, at most `d` of which contain a given
+site. -/
+theorem hasWeight_termFamily {𝔼 ι : Type*} [Fintype 𝔼] [DecidableEq 𝔼] [Fintype ι]
+    {s : ι → Finset 𝔼} {k d : ℕ} (hk : ∀ i, (s i).card ≤ k)
+    (hd : ∀ e, (Finset.univ.filter fun i ↦ e ∈ s i).card ≤ d) {c v : ℝ} (hc : 0 ≤ c) (hv : 0 ≤ v) :
+    HasWeight c (fun X ↦ ∑ i with s i = X, v) (d * Real.exp (c * k) * v) := fun e ↦ by
+  calc ∑ X with e ∈ X, Real.exp (c * X.card) * ∑ i with s i = X, v
+      = ∑ X, ∑ i with s i = X, if e ∈ s i then Real.exp (c * (s i).card) * v else 0 := by
+        rw [Finset.sum_filter]
+        refine Finset.sum_congr rfl fun X _ ↦ ?_
+        split_ifs with hX
+        · rw [Finset.mul_sum]
+          refine Finset.sum_congr rfl fun i hi ↦ ?_
+          rw [(Finset.mem_filter.1 hi).2, ite_eq_left hX]
+        · refine (Finset.sum_eq_zero fun i hi ↦ ?_).symm
+          rw [(Finset.mem_filter.1 hi).2, ite_eq_right hX]
+    _ = ∑ i with e ∈ s i, Real.exp (c * (s i).card) * v := by
+        rw [Finset.sum_fiberwise Finset.univ s, Finset.sum_filter]
+    _ ≤ ∑ i with e ∈ s i, Real.exp (c * k) * v := Finset.sum_le_sum fun i _ ↦
+        mul_le_mul_of_nonneg_right (Real.exp_le_exp.2 (mul_le_mul_of_nonneg_left
+          (by exact_mod_cast hk i) hc)) hv
+    _ ≤ d * (Real.exp (c * k) * v) := by
+        rw [Finset.sum_const, nsmul_eq_mul]
+        exact mul_le_mul_of_nonneg_right (by exact_mod_cast hd e) (by positivity)
+    _ = _ := by ring
+
 /-- **All energy levels above one pattern.** The hypotheses on `h`, `𝒞`, `V` are those of
 `LGT.PatternGap.exists_gap_observable`, for all sizes `n₀`. Let the energies vanish in the
 configuration `p`, and let `F` be a closed subspace that contains `1_p` and is preserved by the

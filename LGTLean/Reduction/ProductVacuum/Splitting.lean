@@ -56,7 +56,8 @@ variable {E : Type*} [Fintype E] [DecidableEq E] {X : E → Type*} [∀ e, Finty
 theorem conjExp_mul {R : Type*} [NormedRing R] [NormedAlgebra ℂ R] [CompleteSpace R] (a V W : R) :
     conjExp a (V * W) = conjExp a V * conjExp a W := by
   simp only [conjExp, mul_assoc]
-  rw [← mul_assoc (NormedSpace.exp a) (NormedSpace.exp (-a)), exp_mul_exp_neg, one_mul]
+  rw [← mul_assoc (NormedSpace.exp a) (NormedSpace.exp (-a)), ProductFormula.exp_mul_exp_neg,
+    one_mul]
 
 /-! ### Functions excited in a region only -/
 

@@ -32,6 +32,7 @@ the charges move and the argument does not apply. For weak fields along all axes
 theorem of arXiv:1001.0344. See `docs/conjectures/toric_code_critical_point.md`.
 -/
 
+open LGT.GroupElement (sgn)
 open Finset
 
 set_option linter.unusedDecidableInType false
@@ -241,17 +242,17 @@ theorem commute_chargePart (U : (Fin 2 → ZMod L) → Multiplicative (ZMod 2))
 
 theorem starOperator_chargePart (U : (Fin 2 → ZMod L) → Multiplicative (ZMod 2))
     (v : ZMod L × ZMod L) (φ : 𝓗) : starOperator L v (chargePart U φ) =
-      ((signR (U (vertexEquiv L v)) : ℝ) : ℂ) • chargePart U φ := by
+      ((sgn (U (vertexEquiv L v)) : ℝ) : ℂ) • chargePart U φ := by
   simp only [chargePart, LinearMap.sum_apply, LinearMap.smul_apply, map_sum, map_smul, smul_sum]
   rw [← Equiv.sum_comp (Equiv.mulLeft (Pi.mulSingle v (-1) : ZMod L × ZMod L → ℤˣ))
-    fun k ↦ ((signR (U (vertexEquiv L v)) : ℝ) : ℂ) • ((spinCharacter U k : ℤ) : ℂ) •
+    fun k ↦ ((sgn (U (vertexEquiv L v)) : ℝ) : ℂ) • ((spinCharacter U k : ℤ) : ℂ) •
       ((system (L := L)).gauge k : Module.End ℂ 𝓗) φ]
   refine sum_congr rfl fun k _ ↦ ?_
   rw [Equiv.coe_mulLeft, spinCharacter_mul, spinCharacter_mulSingle, map_mul, smul_smul]
-  have h1 : ((signR (U (vertexEquiv L v)) : ℝ) : ℂ) *
+  have h1 : ((sgn (U (vertexEquiv L v)) : ℝ) : ℂ) *
       (((signEquiv (U (vertexEquiv L v)) * spinCharacter U k : ℤˣ) : ℤ) : ℂ) =
         ((spinCharacter U k : ℤ) : ℂ) := by
-    rw [signR]
+    rw [sgn]
     push_cast
     rw [← mul_assoc]
     have h2 : (((signEquiv (U (vertexEquiv L v)) : ℤˣ) : ℤ) : ℂ) *
@@ -274,11 +275,11 @@ theorem chargePart_one_mem (φ : 𝓗) : chargePart 1 φ ∈ (system (L := L)).p
 
 /-- The sum of the signs of the charges. -/
 def chargeSum (U : (Fin 2 → ZMod L) → Multiplicative (ZMod 2)) : ℝ :=
-  ∑ v : ZMod L × ZMod L, signR (U (vertexEquiv L v))
+  ∑ v : ZMod L × ZMod L, sgn (U (vertexEquiv L v))
 
 theorem chargeSum_le (U : (Fin 2 → ZMod L) → Multiplicative (ZMod 2)) :
     chargeSum U ≤ L ^ 2 ∧ (U ≠ 1 → chargeSum U ≤ L ^ 2 - 2) := by
-  have hle : ∀ g, signR g ≤ 1 := fun g ↦ by rcases signR_eq g with h | h <;> linarith
+  have hle : ∀ g, sgn g ≤ 1 := fun g ↦ by rcases GroupElement.sgn_eq g with h | h <;> linarith
   have hcard : ∑ _v : ZMod L × ZMod L, (1 : ℝ) = L ^ 2 := by
     rw [sum_const, card_univ, Fintype.card_prod, ZMod.card, nsmul_eq_mul]
     push_cast
@@ -286,9 +287,9 @@ theorem chargeSum_le (U : (Fin 2 → ZMod L) → Multiplicative (ZMod 2)) :
   refine ⟨(sum_le_sum fun v _ ↦ hle _).trans_eq hcard, fun hU ↦ ?_⟩
   obtain ⟨q, hq⟩ := Function.ne_iff.1 hU
   obtain ⟨v, rfl⟩ := (vertexEquiv L).surjective q
-  have h1 : signR (U (vertexEquiv L v)) = -1 := by
+  have h1 : sgn (U (vertexEquiv L v)) = -1 := by
     have h2 : ∀ g : Multiplicative (ZMod 2), g ≠ 1 → signEquiv g = -1 := by decide
-    rw [signR, h2 _ hq]
+    rw [sgn, h2 _ hq]
     norm_num
   have h2 : chargeSum U + 2 ≤ ∑ _v : ZMod L × ZMod L, (1 : ℝ) := by
     rw [chargeSum, ← add_sum_erase _ _ (mem_univ v), ← add_sum_erase _ _ (mem_univ v), h1]
@@ -379,7 +380,7 @@ theorem hasToricCodeOrder_of {κ b J : ℝ} (hκ : 0 ≤ κ) (hJ : 0 < J)
       obtain ⟨x', hx', -, h3⟩ := hlow φ hφp hφ _ h2
       refine h3 ?_
       have h4 : chargeSum (1 : (Fin 2 → ZMod L) → Multiplicative (ZMod 2)) = L ^ 2 := by
-        have h5 : signR 1 = 1 := by simp [signR, signEquiv]
+        have h5 : sgn 1 = 1 := by simp [sgn, signEquiv]
         simp only [chargeSum, Pi.one_apply, h5, sum_const, card_univ, Fintype.card_prod, ZMod.card,
           nsmul_eq_mul]
         push_cast

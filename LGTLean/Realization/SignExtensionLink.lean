@@ -92,7 +92,7 @@ theorem sign_ite_mul (ε : Bool) (s : ℤˣ) :
     ((s : ℤ) : ℂ) * (if ε then ((s : ℤ) : ℂ) else 1) = if !ε then ((s : ℤ) : ℂ) else 1 := by
   cases ε
   · exact mul_one _
-  · exact sign_mul_self s
+  · exact unitSign_mul_self s
 
 /-- The link variable covers that of `G`, with the shift one. -/
 theorem isSignCover_linkU (i j : n) :
@@ -106,7 +106,8 @@ theorem isSignCover_linkUrev (i j : n) :
     IsSignCover h (linkUrev (z2Rep D) i j) (linkUrev D i j) true := fun ε f ↦ ext fun x ↦ by
   change (coeffInv (z2Rep D) i j * _).val x = (signEmb h _ (coeffInv D i j * f)).val x
   rw [mul_apply, signEmb_apply, signEmb_apply, mul_apply, coeffInv_apply, coeffInv_apply,
-    z2Rep_apply, Bool.xor_true, ← sign_ite_mul, Prod.snd_inv, Prod.fst_inv, sign_inv]
+    z2Rep_apply, Bool.xor_true, ← sign_ite_mul, Prod.snd_inv, Prod.fst_inv,
+    Int.units_inv_eq_self]
   ring
 
 /-- The multiplication by the sign is the shift by one. -/

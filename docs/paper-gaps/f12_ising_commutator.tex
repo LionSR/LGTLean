@@ -1,0 +1,45 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\input{./command}
+
+\title{The commutator at the end of the Ising chain}
+\author{}
+\date{2026-12-29}
+
+\begin{document}
+\maketitle
+\gapnote{local-correction}{resolved}
+
+\section{Source}
+In \emph{Parafermionic edge zero modes in $Z_n$-invariant spin chains}
+(\href{https://arxiv.org/abs/1209.0472v2}{\nolinkurl{arXiv:1209.0472v2}}),
+P.~Fendley constructs the left mode in \path{parav2.tex},
+lines 196--215. In the display following (10),
+the left commutator is given as $f(f/J)^{L-1}b_L$.
+For real couplings the commutator is skew-adjoint whereas $b_L$
+is self-adjoint.
+
+\section{The boundary term}
+Put $q=f/J$ and $\Psi=\sum_{j=1}^L q^{j-1} a_j$. By (8) and $b_0=0$,
+\[
+ [H_{\rm IM},\Psi]
+ =2i\sum_{j=1}^L q^{j-1}(Jb_{j-1}-fb_j)
+ =-2ifq^{L-1} b_L .
+\]
+Thus the displayed expression needs a factor $-2i$. This preserves
+the exponential rate for $|q|<1$.
+
+The formal calculation is for the left mode. Write $X_j,Z_j$ for
+the Pauli matrices. In the notation of (3)--(4),
+$b_L=i Z_L X_1\cdots X_L$. The Lean matrix $M$ is $-H_{\rm IM}$
+up to an additive scalar and a transverse field on any spectator spins.
+Thus
+\[
+ [M,\Psi]=-2fq^{L-1} Z_L X_1\cdots X_L .
+\]
+See \path{LGT.Ising.EdgeMode.commutator} in
+\path{LGTLean/Net/IsingEdgeMode.lean}, with $a=J$, $b=f$ and $n=L-1$.
+\end{document}

@@ -3,6 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import LGTLean.Net.Elementary
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Data.ZMod.Basic
 import Mathlib.GroupTheory.Perm.Fin
@@ -10,6 +11,7 @@ import Mathlib.InformationTheory.Hamming
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
+import QICLean.Algebra.Combinatorics.HypercubePhasePotential
 
 /-!
 # The classical Gauss's law code in `D` dimensions: a lower bound on its length
@@ -270,31 +272,21 @@ theorem hammingNorm_plaquetteString_le (n : Site L) (μ ν : Fin D) :
 
 /-! ### Lattice facts -/
 
-theorem one_ne_zero_of_two_le {k : ℕ} (hk : 2 ≤ k) : (1 : ZMod k) ≠ 0 := by
-  intro h
-  have := (ZMod.natCast_eq_zero_iff 1 k).1 (by simpa using h)
-  have := Nat.le_of_dvd one_pos this
-  omega
-
-theorem two_ne_zero_of_three_le {k : ℕ} (hk : 3 ≤ k) : (2 : ZMod k) ≠ 0 := by
-  intro h
-  have := (ZMod.natCast_eq_zero_iff 2 k).1 (by simpa using h)
-  have := Nat.le_of_dvd two_pos this
-  omega
-
 omit [∀ μ, NeZero (L μ)] in
 theorem add_unit_ne (hL : ∀ μ, 2 ≤ L μ) (n : Site L) (μ : Fin D) : n + unit L μ ≠ n := by
   intro h
   have := congrFun (add_eq_left.1 h) μ
-  simp [unit] at this
-  exact one_ne_zero_of_two_le (hL μ) this
+  have h1 : L μ = 1 := by simpa [unit, ZMod.one_eq_zero_iff] using this
+  have h2 := hL μ
+  omega
 
 omit [∀ μ, NeZero (L μ)] in
 theorem unit_injective (hL : ∀ μ, 2 ≤ L μ) {μ ν : Fin D} (h : unit L μ = unit L ν) : μ = ν := by
   by_contra hne
   have := congrFun h μ
-  simp [unit, hne] at this
-  exact one_ne_zero_of_two_le (hL μ) this
+  have h1 : L μ = 1 := by simpa [unit, hne, ZMod.one_eq_zero_iff] using this
+  have h2 := hL μ
+  omega
 
 omit [∀ μ, NeZero (L μ)] in
 theorem unit_add_unit_ne_zero (hL : ∀ μ, 3 ≤ L μ) (μ ν : Fin D) : unit L μ + unit L ν ≠ 0 := by
@@ -304,8 +296,9 @@ theorem unit_add_unit_ne_zero (hL : ∀ μ, 3 ≤ L μ) (μ ν : Fin D) : unit L
   · subst hμν
     simp only [unit, Pi.add_apply, Pi.single_eq_same, Pi.zero_apply] at this
     exact two_ne_zero_of_three_le (hL ν) (by rw [← this]; norm_num)
-  · simp [unit, Ne.symm hμν] at this
-    exact one_ne_zero_of_two_le (by have := hL μ; omega) this
+  · have h1 : L μ = 1 := by simpa [unit, Ne.symm hμν, ZMod.one_eq_zero_iff] using this
+    have h2 := hL μ
+    omega
 
 theorem exists_perm_ne (hD : 2 ≤ D) : ∃ σ : Equiv.Perm (Fin D), ∀ μ, σ μ ≠ μ := by
   refine ⟨finRotate D, fun μ ↦ ?_⟩
@@ -434,11 +427,6 @@ theorem gauss_of_mem {x : Bit (one₁ (L := L)) one₂ → ZMod 2} (hx : x ∈ c
   rw [← sum_add_distrib]
   exact hx m ⟨0, one_pos⟩ (fun _ ↦ ⟨0, one_pos⟩) (fun _ ↦ ⟨0, one_pos⟩)
 
-private theorem eq_one_of_ne_zero {a : ZMod 2} (h : a ≠ 0) : a = 1 := by
-  fin_cases a
-  · exact absurd rfl h
-  · rfl
-
 omit [∀ μ, NeZero (L μ)] in
 /-- At the tail of a nonzero link another bit at the same site is nonzero. -/
 theorem exists_at_tail (hL : ∀ μ, 2 ≤ L μ) {x : Bit (one₁ (L := L)) one₂ → ZMod 2}
@@ -461,7 +449,7 @@ theorem exists_at_tail (hL : ∀ μ, 2 ≤ L μ) {x : Bit (one₁ (L := L)) one�
     have e₁ := (linkBit_one_inj.1 e).1
     exact add_unit_ne hL (a - unit L κ) κ (by rw [sub_add_cancel]; exact e₁.symm)
   have := gauss_of_mem hx a
-  rw [hs, h₁, h₂, eq_one_of_ne_zero h] at this
+  rw [hs, h₁, h₂, (Hypercube.zmod_two_eq_zero_or_one _).resolve_left h] at this
   exact absurd this (by decide)
 
 omit [∀ μ, NeZero (L μ)] in
@@ -489,7 +477,7 @@ theorem exists_at_head (hL : ∀ μ, 2 ≤ L μ) {x : Bit (one₁ (L := L)) one�
       exact hne _ h' (fun e ↦ hκ (linkBit_one_inj.1 e).2) (Or.inr ⟨κ, Or.inr rfl⟩)
     · simp
   have := gauss_of_mem hx b
-  rw [hs, h₁, h₂, eq_one_of_ne_zero h] at this
+  rw [hs, h₁, h₂, (Hypercube.zmod_two_eq_zero_or_one _).resolve_left h] at this
   exact absurd this (by decide)
 
 omit [∀ μ, NeZero (L μ)] in

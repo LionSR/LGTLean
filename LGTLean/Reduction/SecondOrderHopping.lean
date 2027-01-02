@@ -16,7 +16,7 @@ projection of the link space with
 and the same with `U` and `U†` exchanged. For `SU(N)`, `N ≥ 3`, the projection onto the state of the
 link without flux has these properties: they are the integrals `∫ U_{ab} = 0`,
 `∫ U_{ab} U_{cd} = 0` and `∫ U_{ab} conj(U_{cd}) = δ_{ac} δ_{bd} / N`
-(`LGTLean/Examples/SpecialUnitarySecondOrder.lean`); for `N = 2` the second integral is not zero.
+(`LGTLean/Models/YangMills/SpecialUnitarySecondOrder.lean`); for `N = 2` the second integral is not zero.
 Then `P T_e P = 0` and
 
 `P T_e² P = (|t_e|² / N) (n_x (N - n_y) + n_y (N - n_x)) P`

@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Models.YangMills.LatticeSymmetry
+import LGTLean.Models.YangMills.PhysicalHamiltonian
 import LGTLean.Models.YangMills.PlaquettePairsSU2
 import LGTLean.Realization.SU2Characters
 import LGTLean.Reduction.BandCovariance
@@ -148,13 +149,12 @@ def reflectPlaquettes (L : ℕ) (i : Fin D) : Equiv.Perm (PlaquetteIndex L D) wh
   left_inv p := Prod.ext (reflectCorner_reflectCorner i p.2 p.1) rfl
   right_inv p := Prod.ext (reflectCorner_reflectCorner i p.2 p.1) rfl
 
-/-- A class function that does not distinguish `g` and `g⁻¹`, on a loop of four links. -/
+/-- A class function on a loop of four links. -/
 private theorem class_loop {X : Type*} {f : G → X} (hf : ∀ g h, f (g * h) = f (h * g))
-    (hf' : ∀ g, f g⁻¹ = f g) (a b c d : G) :
-    f (a⁻¹ * b * c⁻¹⁻¹ * d⁻¹) = f (a * d * c⁻¹ * b⁻¹) ∧
-      f (c * d⁻¹ * a⁻¹⁻¹⁻¹ * b⁻¹⁻¹) = f (a * d * c⁻¹ * b⁻¹) := by
-  have h1 : f (a * d * c⁻¹ * b⁻¹) = f (b * c * d⁻¹ * a⁻¹) := by
-    rw [← hf']
+    (a b c d : G) :
+    f (a⁻¹ * b * c⁻¹⁻¹ * d⁻¹) = f (a * d * c⁻¹ * b⁻¹)⁻¹ ∧
+      f (c * d⁻¹ * a⁻¹⁻¹⁻¹ * b⁻¹⁻¹) = f (a * d * c⁻¹ * b⁻¹)⁻¹ := by
+  have h1 : f (a * d * c⁻¹ * b⁻¹)⁻¹ = f (b * c * d⁻¹ * a⁻¹) := by
     congr 1
     group
   rw [h1]
@@ -166,19 +166,21 @@ private theorem class_loop {X : Type*} {f : G → X} (hf : ∀ g h, f (g * h) = 
     congr 1
     group
 
-/-- **The holonomy of a plaquette under a reflection.** A function on the group that is constant on
-conjugacy classes and takes the same value at `g` and `g⁻¹` has at the holonomy of `p` in the
-reflected configuration the value at the holonomy of the image of `p`. -/
-theorem holonomy_reflectPlaquettes {X : Type*} {f : G → X} (hf : ∀ g h, f (g * h) = f (h * g))
-    (hf' : ∀ g, f g⁻¹ = f g) (i : Fin D) (u : (Fin D → ZMod L) × Fin D → G)
-    (p : PlaquetteIndex L D) :
+/-- **The orientation of a reflected plaquette**. A reflection in a
+direction of the plaquette takes the inverse holonomy, up to conjugacy. -/
+theorem holonomy_reflect_oriented {X : Type*} {f : G → X} (hf : ∀ g h, f (g * h) = f (h * g))
+    (i : Fin D) (u : (Fin D → ZMod L) × Fin D → G) (p : PlaquetteIndex L D) :
     f ((hypercubicSquares L D p).2.holonomy (pullConfig (axisReflection L i) u)) =
-      f ((hypercubicSquares L D (reflectPlaquettes L i p)).2.holonomy u) := by
+      if i = p.2.val.1 ∨ i = p.2.val.2 then
+        f ((hypercubicSquares L D (reflectPlaquettes L i p)).2.holonomy u)⁻¹ else
+        f ((hypercubicSquares L D (reflectPlaquettes L i p)).2.holonomy u) := by
   obtain ⟨x, ⟨μ, ν⟩, h⟩ := p
   dsimp only at h
   change f ((hypercubicPlaquette x μ ν).holonomy _) =
-    f ((hypercubicPlaquette (reflectCorner L i ⟨(μ, ν), h⟩ x) μ ν).holonomy u)
-  rw [holonomy_hypercubicPlaquette, holonomy_hypercubicPlaquette]
+    if i = μ ∨ i = ν then
+      f ((hypercubicPlaquette (reflectCorner L i ⟨(μ, ν), h⟩ x) μ ν).holonomy u)⁻¹ else
+      f ((hypercubicPlaquette (reflectCorner L i ⟨(μ, ν), h⟩ x) μ ν).holonomy u)
+  simp only [holonomy_hypercubicPlaquette]
   set y := reflectSites L i x with hy
   by_cases h1 : μ = i
   · subst h1
@@ -187,22 +189,33 @@ theorem holonomy_reflectPlaquettes {X : Type*} {f : G → X} (hf : ∀ g h, f (g
       pullConfig_axisReflection_ne h2, pullConfig_axisReflection_ne h2,
       reflectSites_add_single_same, reflectSites_add_single_ne h2, ← hy]
     have h3 : reflectCorner L μ ⟨(μ, ν), h⟩ x = y - Pi.single μ 1 := by simp [reflectCorner, hy]
-    rw [h3, sub_add_cancel, sub_add_eq_add_sub]
-    exact (class_loop hf hf' _ _ _ _).1
+    rw [ite_eq_left (.inl rfl), h3, sub_add_cancel, sub_add_eq_add_sub]
+    exact (class_loop hf _ _ _ _).1
   · by_cases h2 : ν = i
     · subst h2
       rw [pullConfig_axisReflection_same, pullConfig_axisReflection_same,
         pullConfig_axisReflection_ne h1, pullConfig_axisReflection_ne h1,
         reflectSites_add_single_same, reflectSites_add_single_ne h1, ← hy]
       have h3 : reflectCorner L ν ⟨(μ, ν), h⟩ x = y - Pi.single ν 1 := by simp [reflectCorner, hy]
-      rw [h3, sub_add_cancel, sub_add_eq_add_sub]
-      simpa using (class_loop hf hf' (u (y - Pi.single ν 1, μ)) (u (y - Pi.single ν 1, ν))
+      rw [ite_eq_left (.inr rfl), h3, sub_add_cancel, sub_add_eq_add_sub]
+      simpa using (class_loop hf (u (y - Pi.single ν 1, μ)) (u (y - Pi.single ν 1, ν))
         (u (y, μ)) (u (y + Pi.single μ 1 - Pi.single ν 1, ν))).2
     · have h3 : reflectCorner L i ⟨(μ, ν), h⟩ x = y := by
         simp [reflectCorner, hy, Ne.symm h1, Ne.symm h2]
       rw [pullConfig_axisReflection_ne h1, pullConfig_axisReflection_ne h1,
         pullConfig_axisReflection_ne h2, pullConfig_axisReflection_ne h2,
-        reflectSites_add_single_ne h1, reflectSites_add_single_ne h2, h3]
+        reflectSites_add_single_ne h1, reflectSites_add_single_ne h2, h3, ite_eq_right
+          (not_or.mpr ⟨Ne.symm h1, Ne.symm h2⟩)]
+
+/-- **The holonomy of a plaquette under a reflection.** A function on the group that is constant on
+conjugacy classes and takes the same value at `g` and `g⁻¹` has at the holonomy of `p` in the
+reflected configuration the value at the holonomy of the image of `p`. -/
+theorem holonomy_reflectPlaquettes {X : Type*} {f : G → X} (hf : ∀ g h, f (g * h) = f (h * g))
+    (hf' : ∀ g, f g⁻¹ = f g) (i : Fin D) (u : (Fin D → ZMod L) × Fin D → G)
+    (p : PlaquetteIndex L D) :
+    f ((hypercubicSquares L D p).2.holonomy (pullConfig (axisReflection L i) u)) =
+      f ((hypercubicSquares L D (reflectPlaquettes L i p)).2.holonomy u) := by
+  rw [holonomy_reflect_oriented hf, hf', ite_self]
 
 section Operators
 
@@ -211,7 +224,7 @@ variable [NeZero L] [MeasurableSpace (specialUnitaryGroup (Fin 2) ℂ)]
   [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant] {ι' : Type*} [Fintype ι'] [DecidableEq ι']
   {T : ι' → lieAlgebra (specialUnitaryHom (Fin 2))} {κ : Type*}
   {b : Module.Basis κ ℂ (Space (specialUnitaryHom (Fin 2)))} {ev : κ → ℝ} {o : κ} {c : ℝ}
-  (hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b ev o c)
+  (hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem T b ev o c)
 
 /-- **The reflections of the axes on the states of the torus for `SU(2)`**: operators `S_i` with
 `S_i² = 1` that preserve scalar products and the gauge-invariant states, fix the state without flux,
@@ -237,7 +250,7 @@ structure IsLinkBasis.IsAxisReflection (S : Fin D → ConfigL2 ((Fin D → ZMod 
 omit [μ.IsMulLeftInvariant] [DecidableEq ι'] in
 /-- The reflections of the axes are symmetries of the Hamiltonian. -/
 theorem IsLinkBasis.IsAxisReflection.isEnergySymmetry {hb : IsLinkBasis μ
-      continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b ev o c}
+      continuous_specialUnitaryHom specialUnitaryHom_mem T b ev o c}
     {S : Fin D → ConfigL2 ((Fin D → ZMod L) × Fin D) κ →L[ℂ]
       ConfigL2 ((Fin D → ZMod L) × Fin D) κ} (hS : hb.IsAxisReflection S) (β : ℂ) (a : ℝ)
     (i : Fin D) : IsEnergySymmetry (fun x ↦ ∑ e, a * ev (x e)) (∑ p : PlaquetteIndex L D,

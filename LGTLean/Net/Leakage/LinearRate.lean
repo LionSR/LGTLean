@@ -3,6 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import LGTLean.Net.Elementary
 import LGTLean.Net.Leakage.ExponentialWeight
 
 /-!
@@ -72,13 +73,9 @@ section Exponent
 
 variable {s₀ : ℝ}
 
-theorem tanh_nonneg_of_nonneg {x : ℝ} (hx : 0 ≤ x) : 0 ≤ Real.tanh x := by
-  rw [Real.tanh_eq_sinh_div_cosh]
-  exact div_nonneg (Real.sinh_nonneg_iff.mpr hx) (Real.cosh_pos _).le
-
 private theorem exp_mul_tanh_mem (hγ : 0 ≤ γ) (hs₀ : 0 ≤ s₀) (t : ℝ) :
     Real.exp (-(γ * |t|)) * Real.tanh (s₀ / 2) ∈ Set.Ico (0 : ℝ) 1 := by
-  have h1 := tanh_nonneg_of_nonneg (x := s₀ / 2) (by positivity)
+  have h1 := LGT.tanh_nonneg (x := s₀ / 2) (by positivity)
   refine ⟨mul_nonneg (Real.exp_pos _).le h1, ?_⟩
   refine (mul_le_of_le_one_left h1 (Real.exp_le_one_iff.mpr ?_)).trans_lt (Real.tanh_lt_one _)
   have := mul_nonneg hγ (abs_nonneg t)
@@ -137,7 +134,7 @@ theorem weightExponent_le (t : ℝ) : weightExponent γ s₀ t ≤ s₀ := by
   have h3 : Real.exp (-(γ * |t|)) * Real.tanh (s₀ / 2) ≤
       Real.exp (-(γ * |(0 : ℝ)|)) * Real.tanh (s₀ / 2) := by
     refine mul_le_mul_of_nonneg_right (Real.exp_le_exp.mpr ?_)
-      (tanh_nonneg_of_nonneg (by positivity))
+      (LGT.tanh_nonneg (by positivity))
     have := mul_nonneg hγ (abs_nonneg t)
     simpa using this
   exact sub_le_sub (Real.log_le_log (by linarith [h1.1]) (by linarith))
@@ -208,7 +205,7 @@ theorem ofReal_norm_sq_sub_starProjection_le {κ : Type*} {s : ℝ} (hs : 0 ≤ 
     ENNReal.ofReal (‖x - (cutoffSpace P).starProjection x‖ ^ 2) ≤
       ENNReal.ofReal (Real.exp (-(2 * s * Λ))) * expWeight s F x := by
   classical
-  have h1 := hasSum_norm_sq (x - (cutoffSpace P).starProjection x)
+  have h1 := LGT.FluxTail.hasSum_norm_sq (x - (cutoffSpace P).starProjection x)
   rw [← h1.tsum_eq, ENNReal.ofReal_tsum_of_nonneg (fun _ ↦ sq_nonneg _) h1.summable, expWeight,
     ← ENNReal.tsum_mul_left]
   refine tsum_le_tsum fun k ↦ ?_
@@ -226,7 +223,7 @@ theorem ofReal_norm_sq_sub_starProjection_le {κ : Type*} {s : ℝ} (hs : 0 ≤ 
 theorem expWeight_le_of_mem_cutoffSpace {κ : Type*} {s : ℝ} (hs : 0 ≤ s) {F : κ → ℝ} {ℓ : ℝ}
     {x : ℓ²(κ, ℂ)} (hx : x ∈ cutoffSpace fun k ↦ F k ≤ ℓ) :
     expWeight s F x ≤ ENNReal.ofReal (Real.exp (2 * s * ℓ) * ‖x‖ ^ 2) := by
-  have h1 := hasSum_norm_sq x
+  have h1 := LGT.FluxTail.hasSum_norm_sq x
   rw [← h1.tsum_eq, ← tsum_mul_left, ENNReal.ofReal_tsum_of_nonneg
     (fun _ ↦ mul_nonneg (Real.exp_pos _).le (sq_nonneg _)) (h1.summable.mul_left _), expWeight]
   refine tsum_le_tsum fun k ↦ ENNReal.ofReal_le_ofReal ?_

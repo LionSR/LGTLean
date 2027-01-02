@@ -614,7 +614,7 @@ theorem spin_charge_cost (ha : ∀ e, 0 < a e) (v : V) {j : ℝ} (hj : 0 < j)
             (latticeInner bM μ y y).re) := by
   have hD : Continuous (specialUnitaryHom (Fin 2)) := continuous_specialUnitaryHom
   have hU : ∀ g, specialUnitaryHom (Fin 2) g ∈ unitaryGroup (Fin 2) ℂ :=
-    specialUnitaryHom_mem_unitaryGroup
+    specialUnitaryHom_mem
   have hT := isColourBasis_spinBasis
   obtain ⟨κ, b, hb, hE⟩ := exists_basis_leastEnergy_le bM μ hD hU matter a β plaq hT ha
   rw [latticeInner_eq_basisInner bM μ hD hU hb, latticeInner_eq_basisInner bM μ hD hU hb]
@@ -685,7 +685,7 @@ theorem spin_charge_cost_physical (ha : ∀ e, 0 < a e) (v : V) {α : ℝ} (hα 
           minMaxValue (noMatterBasis V) μ (couplingHamiltonian Λ (noMatter V _) spinBasis a β plaq)
             (system Λ (noMatter V _)).physical 0 * (latticeInner (noMatterBasis V) μ y y).re) := by
   rw [minMaxValue_physical_zero_eq_leastEnergy μ continuous_specialUnitaryHom
-    specialUnitaryHom_mem_unitaryGroup isColourBasis_spinBasis ha β plaq]
+    specialUnitaryHom_mem isColourBasis_spinBasis ha β plaq]
   exact spin_charge_cost_of_eq (noMatterBasis V) μ (noMatter V _) β plaq ha v hα hav hj hy
 
 end SpecialUnitary

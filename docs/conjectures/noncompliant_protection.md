@@ -71,7 +71,7 @@ the error of the source itself is a counterexample.
 
 ## Numerical only
 
-`python3 scripts/noncompliant_protection.py`, exact diagonalization, `J = a = 1`, `λ = 0.3`,
+`python3 scripts/numerics/noncompliant_protection.py`, exact diagonalization, `J = a = 1`, `λ = 0.3`,
 `V = 20, 40, 80`, times `t = s V / λ²`:
 
 - `L = 6`, `μ = 0, 0.1, 0.5`: the violation of the resonant state depends on `s` only: `0.11` at
@@ -81,7 +81,7 @@ the error of the source itself is a counterexample.
 - `L = 4`: the largest violation at fixed `s` falls as `V^{-2}`, which corresponds to a lifetime of
   order `V²`.
 
-`python3 scripts/noncompliant_resonances.py`, exact degeneracies with a nonzero matrix element of
+`python3 scripts/numerics/noncompliant_resonances.py`, exact degeneracies with a nonzero matrix element of
 second order; the cases `L = 12, 14, 16` were computed separately:
 
 - `S = 1/2`, `μ = 0.37`: only `L = 6` among `L = 4, 6, …, 16`. For `L = 8` the smallest detuning is

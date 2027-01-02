@@ -188,7 +188,7 @@ local notation "𝐄" => RepFunctions.integral μ (continuous_specialUnitaryHom 
 
 /-- The inner product `∫ conj f h dg`. -/
 local notation "𝐈" => haarInner μ (continuous_specialUnitaryHom (n := Fin N))
-  specialUnitaryHom_mem_unitaryGroup
+  specialUnitaryHom_mem
 
 theorem HasLevel.integral_eq_zero {f : Space 𝐃} {m : ℕ} (hf : HasLevel f m) (h0 : 0 < m)
     (hm : m < N) : 𝐄 f = 0 := by
@@ -202,7 +202,7 @@ theorem HasLevel.haarInner_eq_zero {f h : Space 𝐃} {l m : ℕ} (hf : HasLevel
     (hh : HasLevel h m) (hl : l < N) (hm : m ≤ N) (hlm : l ≠ m) (h0 : ¬ (l = 0 ∧ m = N)) :
     𝐈 f h = 0 := by
   obtain ⟨ω, h1, h2, h3⟩ := exists_centre (N := N) (by omega)
-  have h4 := haarInner_leftHom μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup
+  have h4 := haarInner_leftHom μ continuous_specialUnitaryHom specialUnitaryHom_mem
     (centre h1 h2) f h
   rw [hf ω h1 h2, hh ω h1 h2, haarInner, conj_smul, smul_mul_smul_comm, map_smul, smul_eq_mul]
     at h4
@@ -234,7 +234,7 @@ theorem haarInner_energy (f h : Space 𝐃) : 𝐈 (energy N f) h = 𝐈 f (ener
     rw [casimir_eq_units hT, smul_smul, energy_apply]
     norm_num
   have h2 := haarInner_casimir_comm μ continuous_specialUnitaryHom
-    specialUnitaryHom_mem_unitaryGroup hT' f h
+    specialUnitaryHom_mem hT' f h
   rw [haarInner, haarInner] at h2 ⊢
   rw [h1, h1, conj_smul, smul_mul_assoc, mul_smul_comm, map_smul, map_smul, h2]
   simp
@@ -259,7 +259,7 @@ variable [μ.IsOpenPosMeasure]
 
 /-- The projected operator `A_Q` on `H_Q`. -/
 local notation "𝐏" => compress μ (continuous_specialUnitaryHom (n := Fin N))
-  specialUnitaryHom_mem_unitaryGroup (minorSpace N)
+  specialUnitaryHom_mem (minorSpace N)
 
 /-- **The projected link variable adds one row and one column to a minor**:
 `P_Q (U_{ij} M(I; J)) = (k + 1)⁻¹ M(i,I; j,J)` for `k < N`. -/
@@ -284,7 +284,7 @@ theorem compress_linkU_tupleMinor (hk : k + 1 ≤ N) (i j : Fin N) (I J : Fin k 
   rw [hs]
   refine minorSpace_induction (p := fun h ↦ _ * 𝐈 h _ = 𝐈 h _) ?_ ?_ ?_ ?_ hh
   · have h0 : ∀ f, 𝐈 0 f = 0 := fun f ↦ by
-      rw [haarInner, show conj specialUnitaryHom_mem_unitaryGroup (0 : Space 𝐃) = 0 from
+      rw [haarInner, show conj specialUnitaryHom_mem (0 : Space 𝐃) = 0 from
         RepFunctions.ext fun g ↦ by simp, zero_mul, map_zero]
     rw [h0, h0, mul_zero]
   · intro f f' hf hf'

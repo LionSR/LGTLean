@@ -167,7 +167,7 @@ include hr hM
 theorem IsDressedLocal.star (hB : IsDressedLocal b bm Λ matter o μ₀ z r S N B) :
     IsDressedLocal b bm Λ matter o μ₀ z r S N (star B) := by
   obtain ⟨B₁, h1, h2, h3, h4⟩ := hB.exists_local
-  refine ⟨hB.physical.star hl hr hM, Star.star B₁, star_mem_configNet h1, h2.star hl hr hM,
+  refine ⟨hB.physical.star hl hr hM, Star.star B₁, star_mem_configNet_region h1, h2.star hl hr hM,
     by rwa [norm_star], fun ψ hψ ↦ ?_⟩
   have hW {φ} (hφ : φ ∈ physicalSubspace b bm Λ matter o μ₀) :=
     orderSignL2_mem_physicalSubspace h hs hl hr hM r hφ

@@ -5,6 +5,7 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Models.YangMills.BoxComparison
 import LGTLean.Net.QuasiLocal
+import LGTLean.Net.QuasiLocalStar
 
 /-!
 # The infinite-volume vacuum at strong coupling
@@ -564,17 +565,6 @@ theorem vacuumState_relabelOperator {V E 𝔼 𝔼' : Type*} (η : E ↪ 𝔼) (
       exact ht ⟨f, (e.symm_apply_apply _).symm⟩
   rw [vacuumState, vacuumState, h, ← embedL2_trans, relabelOperator_embedL2,
     LinearIsometry.inner_map_map]
-
-/-- The relabelling preserves the quasi-local algebras. -/
-theorem relabelOperator_mem_quasiLocal {E E' : Type*} (e : E ≃ E')
-    {X : ConfigL2 E κ →L[ℂ] ConfigL2 E κ} (hX : X ∈ (configNet E κ).quasiLocal) :
-    relabelOperator e X ∈ (configNet E' κ).quasiLocal := by
-  rw [← SetLike.mem_coe, LocalNet.coe_quasiLocal] at hX ⊢
-  have hcont : Continuous fun X : ConfigL2 E κ →L[ℂ] ConfigL2 E κ ↦ relabelOperator e X :=
-    continuous_const.clm_comp (continuous_id.clm_comp continuous_const)
-  refine map_mem_closure hcont hX fun O hO ↦ ?_
-  obtain ⟨A, hA⟩ := Set.mem_iUnion.1 hO
-  exact Set.mem_iUnion.2 ⟨_, relabelOperator_mem e hA⟩
 
 include hb hs in
 /-- **The vacuum in infinite volume is invariant under translations.** -/

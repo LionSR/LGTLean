@@ -313,7 +313,8 @@ private theorem sum_near_norm_le {J 𝔼 A : Type*} [Fintype J] [DecidableEq �
   have h3 := mul_le_mul_of_nonneg_right h2 (by positivity : 0 ≤ k * v)
   linarith
 
-private theorem baryon_bound {C e κ N N' u : ℝ} (hC : 0 ≤ C) (hN : 0 ≤ N) (hN' : 0 ≤ N')
+/-- The constant of the clustering bound for baryon operators. -/
+theorem baryon_bound {C e κ N N' u : ℝ} (hC : 0 ≤ C) (hN : 0 ≤ N) (hN' : 0 ≤ N')
     (h : N ≤ 1) (h' : N' ≤ 1) (hκ : κ ≤ 2) (he : 0 ≤ e) (hu : u ≤ C * (κ + 1) * N * N' * e) :
     u ≤ C * 3 * e := by
   have h1 : C * (κ + 1) ≤ C * 3 := mul_le_mul_of_nonneg_left (by linarith) hC

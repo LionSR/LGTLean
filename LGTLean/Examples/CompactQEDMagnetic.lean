@@ -15,14 +15,17 @@ an imaginary vector. Poisson summation then gives the second form of the average
 of plaquettes (`LGT.CompactQED.electricMean_signCosh`), and of the average with an additional factor
 `|N_k|²` (`LGT.CompactQED.electricMean_signCosh_mul_norm_mode_sq`).
 
-**Local fix (sign of the phase):** the modes of the half shift are `(1/2L) e^{+ip·k}`; the source
-has `e^{-ip·k}`. For real parameters the printed form at `p` is the average at `-p`
+**Local fix (sign of the phase):** the modes of the half shift (`LGT.CompactQED.halfMode`, used in
+`LGT.CompactQED.electricMean_signCosh` and `LGT.CompactQED.electricMean_signCosh_mul_norm_mode_sq`)
+are `(1/2L) e^{+ip·k}`; the source (arXiv:2006.10038v2, lines 315, 811 and 842) has `e^{-ip·k}`.
+For real parameters the printed form at `p` is the average at `-p`
 (`LGT.CompactQED.shiftedMean_printedHalfMode`), so that the magnetic energy is not affected
 (`LGT.CompactQED.sum_shiftedMean_printedHalfMode`). See
 `docs/paper-gaps/bezc20_half_shift_phase.tex`.
 
-**Local fix (missing term):** the source omits the term `1/(2πγ_k) ⟨Π (-1)^{N_p} cosh(…)⟩` of the
-second formula. The printed form holds only if this average vanishes
+**Local fix (missing term):** in `LGT.CompactQED.electricMean_signCosh_mul_norm_mode_sq`, the
+source (arXiv:2006.10038v2, lines 888–891) omits the term `1/(2πγ_k) ⟨Π (-1)^{N_p} cosh(…)⟩`.
+The printed form holds only if this average vanishes
 (`LGT.CompactQED.electricMean_signCosh_mul_eq_printed_iff`), and it is false for all real parameters
 (`LGT.CompactQED.electricMean_sign_mul_ne_printed`). See
 `docs/paper-gaps/bezc20_magnetic_second_moment.tex`.
@@ -50,9 +53,7 @@ def loopCoeff (r : ZMod L × ZMod L → ℝ) (C : Finset (ZMod L × ZMod L)) (k 
   (L : ℂ)⁻¹ * r k * ∑ p ∈ C, conj (wave k p)
 
 /-- The modes `½^C_k = (1/2L) Σ_{p ∈ C} e^{ik·p}` of the vector equal to `½` on `C`.
-
-**Local fix (sign of the phase):** arXiv:2006.10038v2, lines 315, 811 and 842, has `e^{-ik·p}`; see
-`docs/paper-gaps/bezc20_half_shift_phase.tex`. -/
+Source: arXiv:2006.10038v2, lines 315, 811 and 842. -/
 def halfMode (C : Finset (ZMod L × ZMod L)) (k : ZMod L × ZMod L) : ℂ :=
   1 / (2 * L) * ∑ p ∈ C, wave k p
 
@@ -61,8 +62,9 @@ def half (C : Finset (ZMod L × ZMod L)) (p : ZMod L × ZMod L) : ℝ :=
   if p ∈ C then 1 / 2 else 0
 
 theorem mode_half (C : Finset (ZMod L × ZMod L)) (k : ZMod L × ZMod L) :
-    mode (fun p ↦ (half C p : ℂ)) k = halfMode C k := by
-  simp only [mode, halfMode, half, apply_ite ofReal, ofReal_zero, mul_ite, mul_zero, sum_ite_mem,
+    SquareTorus.fourier (fun p ↦ (half C p : ℂ)) k = halfMode C k := by
+  simp only [SquareTorus.fourier, halfMode, half, apply_ite ofReal, ofReal_zero, mul_ite, mul_zero,
+      sum_ite_mem,
     univ_inter, mul_sum]
   refine sum_congr rfl fun p _ ↦ ?_
   push_cast
@@ -74,9 +76,9 @@ shift. Source: arXiv:2006.10038v2, `maginfinitesum`, line 312, where `h` is `½^
 def shiftedMean (γ ε : ZMod L × ZMod L → ℝ) (h b : ZMod L × ZMod L → ℂ)
     (f : (ZMod L × ZMod L → ℂ) → ℝ) : ℝ :=
   (∑' M : Based (0 : ZMod L × ZMod L), Real.exp (-π * ∑ k ∈ univ.erase 0,
-      (‖mode (fun p ↦ ((M : ZMod L × ZMod L → ℤ) p : ℂ) - ε p) k - h k‖ ^ 2 -
+      (‖SquareTorus.fourier (fun p ↦ ((M : ZMod L × ZMod L → ℤ) p : ℂ) - ε p) k - h k‖ ^ 2 -
         1 / 4 * ‖b k‖ ^ 2) / γ k) *
-      f fun k ↦ mode (fun p ↦ ((M : ZMod L × ZMod L → ℤ) p : ℂ) - ε p) k - h k) /
+      f fun k ↦ SquareTorus.fourier (fun p ↦ ((M : ZMod L × ZMod L → ℤ) p : ℂ) - ε p) k - h k) /
     ∑' M : Based (0 : ZMod L × ZMod L), dualWeight γ ε M
 
 /-- The angle `π Σ_k γ_k⁻¹ Re(A_k b_k)`. -/
@@ -88,7 +90,7 @@ arXiv:2006.10038v2, line 836. -/
 def signCosh (C : Finset (ZMod L × ZMod L)) (b : ZMod L × ZMod L → ℂ)
     (N : ZMod L × ZMod L → ℤ) : ℂ :=
   (∏ p ∈ C, (-1 : ℂ) ^ N p) *
-    Real.cosh (π * ∑ k ∈ univ.erase 0, (mode (fun p ↦ (N p : ℂ)) k * b k).re)
+    Real.cosh (π * ∑ k ∈ univ.erase 0, (SquareTorus.fourier (fun p ↦ (N p : ℂ)) k * b k).re)
 
 /-! ### The complex shift -/
 
@@ -99,11 +101,11 @@ def shift (r : ZMod L × ZMod L → ℝ) (C : Finset (ZMod L × ZMod L)) (q : ZM
 /-- The pairing of a real vector with the shift. -/
 theorem sum_mul_shift (C : Finset (ZMod L × ZMod L)) (x : ZMod L × ZMod L → ℝ) :
     ∑ q, x q * shift r C q =
-      ∑ k ∈ univ.erase 0, (mode (fun p ↦ (x p : ℂ)) k * loopCoeff r C k).re := by
+      ∑ k ∈ univ.erase 0, (SquareTorus.fourier (fun p ↦ (x p : ℂ)) k * loopCoeff r C k).re := by
   simp only [shift, mul_sum]
   rw [sum_comm]
   refine sum_congr rfl fun k _ ↦ ?_
-  rw [mode, mul_assoc, sum_mul, mul_sum, re_sum]
+  rw [SquareTorus.fourier, mul_assoc, sum_mul, mul_sum, re_sum]
   refine sum_congr rfl fun q _ ↦ ?_
   rw [show (L : ℂ)⁻¹ * (wave k q * x q * loopCoeff r C k) =
     (((L : ℝ)⁻¹ * x q : ℝ) : ℂ) * (wave k q * loopCoeff r C k) by push_cast; ring, re_ofReal_mul]
@@ -114,7 +116,7 @@ theorem loopCoeff_neg (hr : ∀ k, r (-k) = r k) (C : Finset (ZMod L × ZMod L))
   simp only [loopCoeff, hr, map_mul, map_inv₀, map_natCast, conj_ofReal, map_sum, wave_neg_left]
 
 theorem mode_shift (hr : ∀ k, r (-k) = r k) (C : Finset (ZMod L × ZMod L)) {k : ZMod L × ZMod L}
-    (hk : k ≠ 0) : mode (fun p ↦ (shift r C p : ℂ)) k = conj (loopCoeff r C k) := by
+    (hk : k ≠ 0) : SquareTorus.fourier (fun p ↦ (shift r C p : ℂ)) k = conj (loopCoeff r C k) := by
   have hL : (L : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne L)
   have h1 : ∀ q, wave k q * (shift r C q : ℂ) = (L : ℂ)⁻¹ * ∑ l ∈ univ.erase 0,
       (wave k q * conj (wave (-l) q) * loopCoeff r C l +
@@ -140,7 +142,7 @@ theorem mode_shift (hr : ∀ k, r (-k) = r k) (C : Finset (ZMod L × ZMod L)) {k
     · intro l _ hl
       rw [ite_eq_right fun h ↦ hl h.symm, zero_mul]
     · simp [hk]
-  simp only [mode, h1, ← mul_sum]
+  simp only [SquareTorus.fourier, h1, ← mul_sum]
   rw [sum_comm]
   simp only [← sum_div, sum_add_distrib, ← sum_mul, sum_wave_mul_conj, h2, h3]
   rw [loopCoeff_neg hr]
@@ -165,7 +167,7 @@ theorem high_complexShift (hγ : ∀ k, γ (-k) = γ k) (ε : ZMod L × ZMod L �
     (C : Finset (ZMod L × ZMod L)) (σ : ℂ) (N : ZMod L × ZMod L → ℤ) :
     high (frame L) (coeff γ) (complexShift r ε C σ) N = weight γ ε N * ((∏ p ∈ C, (-1 : ℂ) ^ N p) *
       cexp (-σ * ((π * ∑ k ∈ univ.erase 0,
-        (mode (fun p ↦ (N p : ℂ)) k * loopCoeff r C k).re : ℝ) : ℂ))) := by
+        (SquareTorus.fourier (fun p ↦ (N p : ℂ)) k * loopCoeff r C k).re : ℝ) : ℂ))) := by
   have h := sum_mul_shift (r := r) C fun p ↦ (N p : ℝ)
   simp only [ofReal_intCast] at h
   have h1 : ∏ p ∈ C, (-1 : ℂ) ^ N p = cexp (2 * π * I * ∑ p, (half C p : ℂ) * N p) := by
@@ -196,20 +198,21 @@ def shiftedForm (γ : ZMod L × ZMod L → ℝ) (b A : ZMod L × ZMod L → ℂ)
 theorem modes_complexShift (hr : ∀ k, r (-k) = r k) (ε : ZMod L × ZMod L → ℝ)
     (C : Finset (ZMod L × ZMod L)) {σ : ℂ} (hσ : σ ^ 2 = 1) (M : ZMod L × ZMod L → ℤ)
     {k : ZMod L × ZMod L} (hk : k ≠ 0) :
-    mode (fun p ↦ (M p : ℂ) - complexShift r ε C σ p) k *
-        mode (fun p ↦ (M p : ℂ) - complexShift r ε C σ p) (-k) =
-      ((‖mode (fun p ↦ (M p : ℂ) - ε p) k - halfMode C k‖ ^ 2 -
+    SquareTorus.fourier (fun p ↦ (M p : ℂ) - complexShift r ε C σ p) k *
+        SquareTorus.fourier (fun p ↦ (M p : ℂ) - complexShift r ε C σ p) (-k) =
+      ((‖SquareTorus.fourier (fun p ↦ (M p : ℂ) - ε p) k - halfMode C k‖ ^ 2 -
         1 / 4 * ‖loopCoeff r C k‖ ^ 2 : ℝ) : ℂ) -
-      σ * I * (((mode (fun p ↦ (M p : ℂ) - ε p) k - halfMode C k) * loopCoeff r C k).re : ℝ) := by
-  set A := mode (fun p ↦ (M p : ℂ) - ε p) k - halfMode C k with hA
-  have h1 : ∀ l, mode (fun p ↦ (M p : ℂ) - complexShift r ε C σ p) l =
-      mode (fun p ↦ (((M p : ℝ) - ε p - half C p : ℝ) : ℂ)) l -
-        σ * (I / 2) * mode (fun p ↦ (shift r C p : ℂ)) l := fun l ↦ by
-    simp only [mode, complexShift, mul_sum, ← sum_sub_distrib]
+      σ * I * (((SquareTorus.fourier (fun p ↦ (M p : ℂ) - ε p) k - halfMode C k) * loopCoeff r C
+          k).re : ℝ) := by
+  set A := SquareTorus.fourier (fun p ↦ (M p : ℂ) - ε p) k - halfMode C k with hA
+  have h1 : ∀ l, SquareTorus.fourier (fun p ↦ (M p : ℂ) - complexShift r ε C σ p) l =
+      SquareTorus.fourier (fun p ↦ (((M p : ℝ) - ε p - half C p : ℝ) : ℂ)) l -
+        σ * (I / 2) * SquareTorus.fourier (fun p ↦ (shift r C p : ℂ)) l := fun l ↦ by
+    simp only [SquareTorus.fourier, complexShift, mul_sum, ← sum_sub_distrib]
     refine sum_congr rfl fun p _ ↦ ?_
     push_cast
     ring
-  have h2 : mode (fun p ↦ (((M p : ℝ) - ε p - half C p : ℝ) : ℂ)) k = A := by
+  have h2 : SquareTorus.fourier (fun p ↦ (((M p : ℝ) - ε p - half C p : ℝ) : ℂ)) k = A := by
     rw [hA, ← mode_half, ← mode_sub]
     push_cast
     rfl
@@ -231,9 +234,9 @@ theorem low_complexShift (hγ : ∀ k, γ (-k) = γ k) (hr : ∀ k, r (-k) = r k
     (M : ZMod L × ZMod L → ℤ) :
     low (frame L) (coeff γ) (complexShift r ε C σ) M =
       Real.exp (shiftedForm γ (loopCoeff r C)
-        fun k ↦ mode (fun p ↦ (M p : ℂ) - ε p) k - halfMode C k) *
+        fun k ↦ SquareTorus.fourier (fun p ↦ (M p : ℂ) - ε p) k - halfMode C k) *
       cexp (σ * I * (angle γ (loopCoeff r C)
-        fun k ↦ mode (fun p ↦ (M p : ℂ) - ε p) k - halfMode C k)) := by
+        fun k ↦ SquareTorus.fourier (fun p ↦ (M p : ℂ) - ε p) k - halfMode C k)) := by
   rw [low_eq hγ, ofReal_exp, ← Complex.exp_add, shiftedForm, angle,
     sum_congr rfl fun k hk ↦ by rw [modes_complexShift hr ε C hσ M (ne_of_mem_erase hk)]]
   congr 1
@@ -247,8 +250,8 @@ theorem shiftedMean_eq (γ ε : ZMod L × ZMod L → ℝ) (h b : ZMod L × ZMod 
     (f : (ZMod L × ZMod L → ℂ) → ℝ) :
     shiftedMean γ ε h b f = (∑' M : Based (0 : ZMod L × ZMod L),
       Real.exp (shiftedForm γ b fun k ↦
-        mode (fun p ↦ ((M : ZMod L × ZMod L → ℤ) p : ℂ) - ε p) k - h k) *
-      f fun k ↦ mode (fun p ↦ ((M : ZMod L × ZMod L → ℤ) p : ℂ) - ε p) k - h k) /
+        SquareTorus.fourier (fun p ↦ ((M : ZMod L × ZMod L → ℤ) p : ℂ) - ε p) k - h k) *
+      f fun k ↦ SquareTorus.fourier (fun p ↦ ((M : ZMod L × ZMod L → ℤ) p : ℂ) - ε p) k - h k) /
     ∑' M : Based (0 : ZMod L × ZMod L), dualWeight γ ε M :=
   rfl
 
@@ -265,13 +268,14 @@ theorem half_add_low_complexShift (hγ : ∀ k, γ (-k) = γ k) (hr : ∀ k, r (
     (low (frame L) (coeff γ) (complexShift r ε C 1) M * (x - 1 * I * y) +
       low (frame L) (coeff γ) (complexShift r ε C (-1)) M * (x - (-1) * I * y)) / 2 =
       ((Real.exp (shiftedForm γ (loopCoeff r C)
-        fun k ↦ mode (fun p ↦ (M p : ℂ) - ε p) k - halfMode C k) *
+        fun k ↦ SquareTorus.fourier (fun p ↦ (M p : ℂ) - ε p) k - halfMode C k) *
       (Real.cos (angle γ (loopCoeff r C)
-        fun k ↦ mode (fun p ↦ (M p : ℂ) - ε p) k - halfMode C k) * x +
+        fun k ↦ SquareTorus.fourier (fun p ↦ (M p : ℂ) - ε p) k - halfMode C k) * x +
        Real.sin (angle γ (loopCoeff r C)
-        fun k ↦ mode (fun p ↦ (M p : ℂ) - ε p) k - halfMode C k) * y) : ℝ) : ℂ) := by
+        fun k ↦ SquareTorus.fourier (fun p ↦ (M p : ℂ) - ε p) k - halfMode C k) * y) : ℝ) : ℂ) := by
   rw [low_complexShift hγ hr ε C (one_pow 2), low_complexShift hγ hr ε C (by norm_num)]
-  set θ := angle γ (loopCoeff r C) fun k ↦ mode (fun p ↦ (M p : ℂ) - ε p) k - halfMode C k
+  set θ := angle γ (loopCoeff r C) fun k ↦ SquareTorus.fourier (fun p ↦ (M p : ℂ) - ε p) k -
+      halfMode C k
   have h1 : cexp (1 * I * θ) = Real.cos θ + Real.sin θ * I := by
     rw [one_mul, mul_comm, exp_mul_I, ofReal_cos, ofReal_sin]
   have h2 : cexp (-1 * I * θ) = Real.cos θ - Real.sin θ * I := by
@@ -282,7 +286,8 @@ theorem half_add_low_complexShift (hγ : ∀ k, γ (-k) = γ k) (hr : ∀ k, r (
   rw [h1, h2]
   simp only [ofReal_mul, ofReal_add]
   linear_combination (-(Real.exp (shiftedForm γ (loopCoeff r C)
-    fun k ↦ mode (fun p ↦ (M p : ℂ) - ε p) k - halfMode C k) : ℂ) * Real.sin θ * y) * I_sq
+    fun k ↦ SquareTorus.fourier (fun p ↦ (M p : ℂ) - ε p) k - halfMode C k) : ℂ) * Real.sin θ * y) *
+        I_sq
 
 /-- **The magnetic average in the dual form**, for a set `C` of plaquettes: with
 `A_k = M_k - ε_k - ½^C_k`,
@@ -315,14 +320,12 @@ weight,
 `⟨Π_{p ∈ C} (-1)^{N_p} |N_k|² cosh(π Σ Re(N b))⟩ =
   1/(2πγ_k) ⟨Π_{p ∈ C} (-1)^{N_p} cosh(π Σ Re(N b))⟩
   - γ_k⁻² ⟨cos θ (|A_k|² - ¼|b_k|²) + sin θ Re(A_k b_k)⟩'`, `θ = π Σ γ⁻¹ Re(A b)`.
-
-**Local fix (missing term):** arXiv:2006.10038v2, lines 888–891, omits the first term; see
-`docs/paper-gaps/bezc20_magnetic_second_moment.tex`. -/
+Source: arXiv:2006.10038v2, lines 888–891. -/
 theorem electricMean_signCosh_mul_norm_mode_sq (hγ : ∀ k, γ (-k) = γ k) (h0 : ∀ k ≠ 0, 0 < γ k)
     (hr : ∀ k, r (-k) = r k) (ε : ZMod L × ZMod L → ℝ) (C : Finset (ZMod L × ZMod L))
     {k : ZMod L × ZMod L} (hk : k ≠ 0) :
     electricMean γ ε (fun N ↦ signCosh C (loopCoeff r C) N *
-        ((‖mode (fun p ↦ (N p : ℂ)) k‖ ^ 2 : ℝ) : ℂ)) =
+        ((‖SquareTorus.fourier (fun p ↦ (N p : ℂ)) k‖ ^ 2 : ℝ) : ℂ)) =
       1 / (2 * π * γ k) * electricMean γ ε (signCosh C (loopCoeff r C)) +
       ((-(1 / γ k ^ 2) * shiftedMean γ ε (halfMode C) (loopCoeff r C) fun A ↦
         Real.cos (angle γ (loopCoeff r C) A) * (‖A k‖ ^ 2 - 1 / 4 * ‖loopCoeff r C k‖ ^ 2) +
@@ -334,18 +337,20 @@ theorem electricMean_signCosh_mul_norm_mode_sq (hγ : ∀ k, γ (-k) = γ k) (h0
   obtain ⟨a1, a2, a3⟩ := (h (complexShift r ε C 1)).2.1 k hk
   obtain ⟨b1, b2, b3⟩ := (h (complexShift r ε C (-1))).2.1 k hk
   have e1 : ∀ N : ZMod L × ZMod L → ℤ, weight γ ε N * (signCosh C (loopCoeff r C) N *
-      ((‖mode (fun p ↦ (N p : ℂ)) k‖ ^ 2 : ℝ) : ℂ)) =
+      ((‖SquareTorus.fourier (fun p ↦ (N p : ℂ)) k‖ ^ 2 : ℝ) : ℂ)) =
       (high (frame L) (coeff γ) (complexShift r ε C 1) N *
-        (mode (fun p ↦ (N p : ℂ)) k * mode (fun p ↦ (N p : ℂ)) (-k)) +
+        (SquareTorus.fourier (fun p ↦ (N p : ℂ)) k * SquareTorus.fourier (fun p ↦ (N p : ℂ)) (-k)) +
       high (frame L) (coeff γ) (complexShift r ε C (-1)) N *
-        (mode (fun p ↦ (N p : ℂ)) k * mode (fun p ↦ (N p : ℂ)) (-k))) / 2 := fun N ↦ by
+        (SquareTorus.fourier (fun p ↦ (N p : ℂ)) k * SquareTorus.fourier (fun p ↦ (N p : ℂ)) (-k)))
+            / 2 := fun N ↦ by
     have h2 := mode_mul_mode_neg_ofReal (fun p ↦ (N p : ℝ)) k
     simp only [ofReal_intCast] at h2
     rw [← mul_assoc, ← half_add_complexShift hγ, h2]
     ring
   have e2 := fun M : ZMod L × ZMod L → ℤ ↦ half_add_low_complexShift hγ hr ε C M
-    (‖mode (fun p ↦ (M p : ℂ) - ε p) k - halfMode C k‖ ^ 2 - 1 / 4 * ‖loopCoeff r C k‖ ^ 2)
-    ((mode (fun p ↦ (M p : ℂ) - ε p) k - halfMode C k) * loopCoeff r C k).re
+    (‖SquareTorus.fourier (fun p ↦ (M p : ℂ) - ε p) k - halfMode C k‖ ^ 2 - 1 / 4 * ‖loopCoeff r C
+        k‖ ^ 2)
+    ((SquareTorus.fourier (fun p ↦ (M p : ℂ) - ε p) k - halfMode C k) * loopCoeff r C k).re
   simp only [← modes_complexShift hr ε C (one_pow 2) _ hk,
     ← modes_complexShift hr ε C (show (-1 : ℂ) ^ 2 = 1 by norm_num) _ hk] at e2
   -- the two parts of the dual sum
@@ -377,10 +382,11 @@ theorem loopCoeff_zero (C : Finset (ZMod L × ZMod L)) :
 /-- For real parameters the shifted dual weight is the dual weight of `ε + ½ 1_C`. -/
 theorem exp_shiftedForm_zero (γ ε : ZMod L × ZMod L → ℝ) (C : Finset (ZMod L × ZMod L))
     (M : ZMod L × ZMod L → ℤ) :
-    Real.exp (shiftedForm γ 0 fun k ↦ mode (fun p ↦ (M p : ℂ) - ε p) k - halfMode C k) =
+    Real.exp (shiftedForm γ 0 fun k ↦ SquareTorus.fourier (fun p ↦ (M p : ℂ) - ε p) k - halfMode C
+        k) =
       dualWeight γ (ε + half C) M := by
-  have h : ∀ k, mode (fun p ↦ (M p : ℂ) - ε p) k - halfMode C k =
-      mode (fun p ↦ (M p : ℂ) - ((ε + half C) p : ℝ)) k := fun k ↦ by
+  have h : ∀ k, SquareTorus.fourier (fun p ↦ (M p : ℂ) - ε p) k - halfMode C k =
+      SquareTorus.fourier (fun p ↦ (M p : ℂ) - ((ε + half C) p : ℝ)) k := fun k ↦ by
     rw [← mode_half, ← mode_sub]
     congr 1
     funext p
@@ -412,7 +418,7 @@ theorem electricMean_signCosh_mul_eq_printed_iff (hγ : ∀ k, γ (-k) = γ k) (
     (hr : ∀ k, r (-k) = r k) (ε : ZMod L × ZMod L → ℝ) (C : Finset (ZMod L × ZMod L))
     {k : ZMod L × ZMod L} (hk : k ≠ 0) :
     electricMean γ ε (fun N ↦ signCosh C (loopCoeff r C) N *
-        ((‖mode (fun p ↦ (N p : ℂ)) k‖ ^ 2 : ℝ) : ℂ)) =
+        ((‖SquareTorus.fourier (fun p ↦ (N p : ℂ)) k‖ ^ 2 : ℝ) : ℂ)) =
       ((-(1 / γ k ^ 2) * shiftedMean γ ε (halfMode C) (loopCoeff r C) fun A ↦
         Real.cos (angle γ (loopCoeff r C) A) * (‖A k‖ ^ 2 - 1 / 4 * ‖loopCoeff r C k‖ ^ 2) +
           Real.sin (angle γ (loopCoeff r C) A) * (A k * loopCoeff r C k).re : ℝ) : ℂ) ↔
@@ -429,7 +435,8 @@ for every loop, every momentum `k ≠ 0` and every `ε`. At `C = {0}` the printe
 `½^C` agree, `printedHalfMode_zero`. -/
 theorem electricMean_sign_mul_ne_printed (hγ : ∀ k, γ (-k) = γ k) (h0 : ∀ k ≠ 0, 0 < γ k)
     (ε : ZMod L × ZMod L → ℝ) (C : Finset (ZMod L × ZMod L)) {k : ZMod L × ZMod L} (hk : k ≠ 0) :
-    electricMean γ ε (fun N ↦ signCosh C 0 N * ((‖mode (fun p ↦ (N p : ℂ)) k‖ ^ 2 : ℝ) : ℂ)) ≠
+    electricMean γ ε (fun N ↦ signCosh C 0 N * ((‖SquareTorus.fourier (fun p ↦ (N p : ℂ)) k‖ ^ 2 :
+        ℝ) : ℂ)) ≠
       ((-(1 / γ k ^ 2) * shiftedMean γ ε (halfMode C) 0 fun A ↦
         Real.cos (angle γ 0 A) * (‖A k‖ ^ 2 - 1 / 4 * ‖(0 : ZMod L × ZMod L → ℂ) k‖ ^ 2) +
           Real.sin (angle γ 0 A) * (A k * (0 : ZMod L × ZMod L → ℂ) k).re : ℝ) : ℂ) := by

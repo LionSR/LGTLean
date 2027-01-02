@@ -101,7 +101,7 @@ theorem summable_tail_and_tsum_le {v : κ → ℕ} {w : κ → ℝ} {G a : ℕ �
     set z := y - (cutoffSpace fun j ↦ v j < L + 1 + n).starProjection y with hz
     refine le_trans (Finset.sum_le_sum fun j hj ↦ le_of_eq ?_)
       (sum_le_hasSum (S.filter fun j ↦ v j = L + 1 + n) (fun _ _ ↦ sq_nonneg _)
-        (hasSum_norm_sq z))
+        (LGT.FluxTail.hasSum_norm_sq z))
     rw [hz, lp.coeFn_sub, Pi.sub_apply, starProjection_cutoffSpace_apply,
       ite_eq_right (by rw [(Finset.mem_filter.1 hj).2]; exact lt_irrefl _), sub_zero]
   have key : ∀ S : Finset κ, ∑ j ∈ S, (if v j ≤ L then 0 else |w j| * ‖y j‖ ^ 2) ≤
@@ -320,7 +320,8 @@ theorem IsGeneratedBy.abs_tsum_sub_tsum_le_of_bounded
       rw [show k + (m + l + 1) = k + m + 1 + l by ring, show m + l + 1 = m + 1 + l by ring] at h6
       exact h6) hs'
   have h7 : Summable fun j ↦ w' j * ‖U t x j‖ ^ 2 := by
-    refine Summable.of_norm_bounded ((hasSum_norm_sq (U t x)).summable.mul_left (G (k + m)))
+    refine Summable.of_norm_bounded ((LGT.FluxTail.hasSum_norm_sq (U t x)).summable.mul_left
+      (G (k + m)))
       fun j ↦ ?_
     rw [norm_mul, norm_pow, norm_norm, Real.norm_eq_abs]
     exact mul_le_mul_of_nonneg_right (hw'G j) (sq_nonneg _)

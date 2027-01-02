@@ -10,7 +10,7 @@ import LGTLean.Models.Z2Staircase.FourSitesCertificates
 
 The vectors with integer coefficients and the certificates of
 `LGTLean/Models/Z2Staircase/FourSitesCertificates.lean` for the eigenvalue `1` of the translation.
-They are written by the script `scripts/staircase_four_sites.py`. The
+They are written by the script `scripts/numerics/staircase_four_sites.py`. The
 partner of the initial state is a combination of two vectors, for `c₃` and for `c₄`.
 -/
 

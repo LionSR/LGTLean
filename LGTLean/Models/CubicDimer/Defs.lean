@@ -3,6 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import LGTLean.Net.Elementary
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Algebra.Group.Int.Even
 import Mathlib.Data.ZMod.Basic
@@ -31,10 +32,10 @@ proves it:
 * the states are the stacks of states of the layers, where the charges of the layer `z` have the
   additional sign `(-1)^z` (`sectorEquiv`).
 
-**Conventions.** All fluxes are multiplied by two, so that a link has the flux `±1` (`sign`). The
-total flux `flux e i` of a lattice in the direction `i` is the sum over all links in this direction.
-On a layer with `L × L` sites and winding `w` it is `2 L w`. The dimers are the links that are
-oriented against the charges.
+**Conventions.** All fluxes are multiplied by two, so that a link has the flux `±1` (`LGT.intSign`).
+The total flux `flux e i` of a lattice in the direction `i` is the sum over all links in this
+direction. On a layer with `L × L` sites and winding `w` it is `2 L w`. The dimers are
+the links that are oriented against the charges.
 -/
 
 open Finset
@@ -51,21 +52,14 @@ variable {V ι : Type*} [AddCommGroup V]
 in this direction if the value is `true`. -/
 abbrev Orientation (V ι : Type*) : Type _ := V → ι → Bool
 
-/-- Twice the flux of a link. -/
-def sign (b : Bool) : ℤ := if b then 1 else -1
-
-@[simp] theorem sign_not (b : Bool) : sign (!b) = -sign b := by cases b <;> rfl
-
-theorem sign_le_one (b : Bool) : sign b ≤ 1 := by cases b <;> decide
-
-theorem abs_sign (b : Bool) : |sign b| = 1 := by cases b <;> rfl
+theorem abs_intSign (b : Bool) : |intSign b| = 1 := by cases b <;> rfl
 
 /-- Twice the divergence of the flux at a site, where `u i` is the step in the direction `i`. -/
 def divergence [Fintype ι] (u : ι → V) (e : Orientation V ι) (r : V) : ℤ :=
-  ∑ i, (sign (e r i) - sign (e (r - u i) i))
+  ∑ i, (intSign (e r i) - intSign (e (r - u i) i))
 
 /-- Twice the total flux in the direction `i`. -/
-def flux [Fintype V] (e : Orientation V ι) (i : ι) : ℤ := ∑ r, sign (e r i)
+def flux [Fintype V] (e : Orientation V ι) (i : ι) : ℤ := ∑ r, intSign (e r i)
 
 /-- The four links of the plaquette at the site `r` in the directions `i` and `j`. -/
 def plaquette (u : ι → V) (r : V) (i j : ι) : Set (V × ι) :=
@@ -83,12 +77,12 @@ theorem IsFlip.flux_eq [Fintype V] {u : ι → V} {e e' : Orientation V ι} (h :
     (k : ι) : flux e' k = flux e k := by
   classical
   obtain ⟨r, i, j, t, hij, h1, h2, h3, h4, h'⟩ := h
-  have pair (a b : V) (hab : a ≠ b) (hs : sign (e a k) + sign (e b k) = 0)
+  have pair (a b : V) (hab : a ≠ b) (hs : intSign (e a k) + intSign (e b k) = 0)
       (hk : ∀ s, (s, k) ∈ plaquette u r i j ↔ s = a ∨ s = b) : flux e' k = flux e k := by
     rw [← sub_eq_zero, flux, flux, ← sum_sub_distrib,
       ← sum_subset (subset_univ {a, b}), sum_pair hab]
-    · rw [h', h', ite_eq_left ((hk a).2 (.inl rfl)), ite_eq_left ((hk b).2 (.inr rfl)), sign_not,
-        sign_not]
+    · rw [h', h', ite_eq_left ((hk a).2 (.inl rfl)), ite_eq_left ((hk b).2 (.inr rfl)), intSign_not,
+        intSign_not]
       linear_combination -2 * hs
     · intro s _ hs
       rw [h', ite_eq_right, sub_self]
@@ -120,7 +114,7 @@ theorem reverse_reverse (e : Orientation V ι) : reverse (reverse e) = e := by
 
 theorem divergence_reverse [Fintype ι] (u : ι → V) (e : Orientation V ι) (r : V) :
     divergence u (reverse e) r = -divergence u e r := by
-  simp only [divergence, reverse, sign_not, ← sum_neg_distrib]
+  simp only [divergence, reverse, intSign_not, ← sum_neg_distrib]
   exact sum_congr rfl fun i _ ↦ by ring
 
 omit [AddCommGroup V] in
@@ -205,7 +199,7 @@ theorem flux_castSucc [NeZero a] [NeZero b] [NeZero c] (e : Orientation (Site3 a
 theorem flux_eq_card_iff [NeZero a] [NeZero b] [NeZero c] (e : Orientation (Site3 a b c) (Fin 3)) :
     flux e 2 = Fintype.card (Site3 a b c) ↔ ∀ r, e r 2 = true := by
   have h1 : (Fintype.card (Site3 a b c) : ℤ) = ∑ _r : Site3 a b c, 1 := by simp
-  rw [flux, h1, sum_eq_sum_iff_of_le fun r _ ↦ sign_le_one _]
+  rw [flux, h1, sum_eq_sum_iff_of_le fun r _ ↦ intSign_le_one _]
   refine ⟨fun h r ↦ ?_, fun h r _ ↦ by rw [h]; rfl⟩
   have := h r (mem_univ _)
   cases h2 : e r 2

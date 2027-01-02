@@ -61,7 +61,9 @@ def up (x y : 𝒜) (p q : V → 𝒜) (v : V) : 𝒜 := x * p v + y * q v
 /-- The vertex `v` with one fermion and a lower spin. -/
 def down (dx dy : 𝒜) (p q : V → 𝒜) (v : V) : 𝒜 := dy * p v - dx * q v
 
-/-- The vertex `v` with two fermions. -/
+/-- The product of an operator of `p` and one of `q` at the vertex `v`. With the creation operators
+it is the vertex with two fermions; `pair p Q` and `pair q P` are the charges `S₊ = c†_↑ c_↓` and
+`S₋ = c†_↓ c_↑` of the vertex. -/
 def pair (p q : V → 𝒜) (v : V) : 𝒜 := p v * q v
 
 /-- The hop from `v` to `u`. -/
@@ -376,12 +378,6 @@ end Relations
 
 /-! ### The charges -/
 
-/-- The charge `S₊ = c†_↑ c_↓` of a vertex. -/
-def raise (p Q : V → 𝒜) (v : V) : 𝒜 := p v * Q v
-
-/-- The charge `S₋ = c†_↓ c_↑` of a vertex. -/
-def lower (q P : V → 𝒜) (v : V) : 𝒜 := q v * P v
-
 /-- The charge `2 S_z = c†_↑ c_↑ - c†_↓ c_↓` of a vertex. -/
 def weight (p q P Q : V → 𝒜) (v : V) : 𝒜 := p v * P v - q v * Q v
 
@@ -447,20 +443,20 @@ theorem add_mul_pair {r β : 𝒜} {v : V} {a₁ a₂ : 𝒜} (hrp : r * p v = p
 variable (h : Relations x y dx dy p q P Q)
 include h
 
-theorem raise_mul_p (v : V) : raise p Q v * p v = p v * raise p Q v := by
-  simp only [raise, mul_assoc, h.Q_p, mul_neg]
+theorem raise_mul_p (v : V) : pair p Q v * p v = p v * pair p Q v := by
+  simp only [pair, mul_assoc, h.Q_p, mul_neg]
   simp only [← mul_assoc, h.p_sq, zero_mul, neg_zero]
 
-theorem raise_mul_q (v : V) : raise p Q v * q v = q v * raise p Q v + p v := by
-  rw [raise, mul_assoc, h.Q_q, mul_sub, mul_one, ← mul_assoc, ← mul_assoc, h.q_p]
+theorem raise_mul_q (v : V) : pair p Q v * q v = q v * pair p Q v + p v := by
+  rw [pair, mul_assoc, h.Q_q, mul_sub, mul_one, ← mul_assoc, ← mul_assoc, h.q_p]
   noncomm_ring
 
-theorem lower_mul_q (v : V) : lower q P v * q v = q v * lower q P v := by
-  simp only [lower, mul_assoc, h.P_q, mul_neg]
+theorem lower_mul_q (v : V) : pair q P v * q v = q v * pair q P v := by
+  simp only [pair, mul_assoc, h.P_q, mul_neg]
   simp only [← mul_assoc, h.q_sq, zero_mul, neg_zero]
 
-theorem lower_mul_p (v : V) : lower q P v * p v = p v * lower q P v + q v := by
-  rw [lower, mul_assoc, h.P_p, mul_sub, mul_one, ← mul_assoc, ← mul_assoc, h.q_p]
+theorem lower_mul_p (v : V) : pair q P v * p v = p v * pair q P v + q v := by
+  rw [pair, mul_assoc, h.P_p, mul_sub, mul_one, ← mul_assoc, ← mul_assoc, h.q_p]
   noncomm_ring
 
 theorem occ_p_mul_p (v : V) : p v * P v * p v = p v * (p v * P v) + p v := by
@@ -497,10 +493,10 @@ theorem number_mul_q (v : V) : number p q P Q v * q v = q v * number p q P Q v +
 
 /-- The commutator of the first charge with the bosons. -/
 theorem raise_b {b : 𝒜} (hb : b ∈ ({x, y, dx, dy} : Set 𝒜)) (v : V) :
-    raise p Q v * b = b * raise p Q v := mul_b (h.p_b hb v) (h.Q_b hb v)
+    pair p Q v * b = b * pair p Q v := mul_b (h.p_b hb v) (h.Q_b hb v)
 
 theorem lower_b {b : 𝒜} (hb : b ∈ ({x, y, dx, dy} : Set 𝒜)) (v : V) :
-    lower q P v * b = b * lower q P v := mul_b (h.q_b hb v) (h.P_b hb v)
+    pair q P v * b = b * pair q P v := mul_b (h.q_b hb v) (h.P_b hb v)
 
 theorem weight_b {b : 𝒜} (hb : b ∈ ({x, y, dx, dy} : Set 𝒜)) (v : V) :
     weight p q P Q v * b = b * weight p q P Q v := by

@@ -92,7 +92,7 @@ the inverses of the right translations (arXiv:1409.3085v2, line 375). -/
 def leftHom : G →* Module.End 𝕜 (Λ →₀ 𝕜) where
   toFun g := diagEnd (fluxChar χ g⁻¹)
   map_one' := by rw [inv_one, fluxChar_one, diagEnd_one]
-  map_mul' g h := by rw [mul_inv_rev, fluxChar_mul, mul_comm, diagEnd_mul]
+  map_mul' g h := by rw [_root_.mul_inv_rev, fluxChar_mul, mul_comm, diagEnd_mul]
 
 /-- The right translations as units. -/
 def rightUnits : G →* (Module.End 𝕜 (Λ →₀ 𝕜))ˣ :=
@@ -136,6 +136,12 @@ theorem raise_single (l : Λ) (c : 𝕜) :
 theorem lower_single (l : Λ) (c : 𝕜) :
     lower (𝕜 := 𝕜) u (Finsupp.single l c) = Finsupp.single (l - u) c :=
   shiftEnd_single _ _ _
+
+/-- Raising by `-u` is lowering by `u`. -/
+theorem raise_neg {X : Type*} [AddCommGroup X] (u : X) : raise (𝕜 := 𝕜) (-u) = lower u :=
+  Finsupp.lhom_ext fun l c ↦ by
+    simp only [raise_single, lower_single, sub_eq_add_neg]
+
 
 theorem raise_mul_lower : raise (𝕜 := 𝕜) u * lower u = 1 :=
   Finsupp.lhom_ext fun l c ↦ by

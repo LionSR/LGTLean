@@ -105,4 +105,9 @@ end ChargeMatrix
 
 end Matter
 
+/-- The staggering sign `(-1)^n` of the site `n` of a chain. Source: arXiv:1305.3765v2,
+`eq:Hferm`. -/
+def chainStaggering (L : ℕ) (n : Fin (L + 1)) : ℤˣ :=
+  (-1) ^ (n : ℕ)
+
 end LGT

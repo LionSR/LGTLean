@@ -3,6 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import LGTLean.Net.Elementary
 import LGTLean.Net.GaussianForm
 import Mathlib.Analysis.SpecialFunctions.Gaussian.PoissonSummation
 import Mathlib.NumberTheory.ModularForms.JacobiTheta.TwoVariable
@@ -37,9 +38,6 @@ namespace ManyBody
 namespace GaussianSum
 
 variable {ι : Type*} [Fintype ι]
-
-/-- An integer vector as a complex vector. -/
-def intVec (n : ι → ℤ) : ι → ℂ := fun i ↦ n i
 
 /-- The size `Σ_i |n_i|` of an integer vector. -/
 def size (n : ι → ℤ) : ℝ := ∑ i, |(n i : ℝ)|

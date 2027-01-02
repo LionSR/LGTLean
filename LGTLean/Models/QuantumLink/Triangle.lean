@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Models.QuantumLink.SublatticeScars
+import LGTLean.Net.Elementary
 
 /-!
 # The triangle relation between the sublattice scars with `O_kin = ±2` and `O_kin = 0`
@@ -45,22 +46,16 @@ namespace LGT
 
 namespace QuantumLink
 
+open AbelianDuality (TorusLink)
+
 variable {M N : ℕ}
-
-/-- The sign of the electric field of a link, `2 E = ±1`. -/
-def fieldSign (b : Bool) : ℂ :=
-  if b then 1 else -1
-
-@[simp]
-theorem fieldSign_not (b : Bool) : fieldSign (!b) = -fieldSign b := by
-  cases b <;> simp [fieldSign]
 
 section Defs
 
 variable [NeZero M] [NeZero N]
 
 /-- The number of active plaquettes around which the electric field circulates clockwise. -/
-def numClockwise (c : ZMod 2) (s : Link M N → Bool) : ℕ :=
+def numClockwise (c : ZMod 2) (s : TorusLink M N → Bool) : ℕ :=
   #(univ.filter fun a : Active M N c ↦ IsClockwise a.val s)
 
 /-- **The chirality operator** `𝒞_x = Π 2 E_{r,x}`, the product over the horizontal links in every
@@ -68,12 +63,12 @@ other row; `p` is the parity of these rows. Every plaquette has exactly one of t
 source has `E = ±1/2` in place of `2 E`, and uses that `𝒞_x` has the eigenvalues `±1`. Source:
 arXiv:2311.06773v1, `eq:chirality`. -/
 def chiralityX (p : ZMod 2) : Module.End ℂ (State M N) :=
-  diagEnd fun s ↦ ∏ r with (ZMod.cast r.2 : ZMod 2) = p, fieldSign (s (r, false))
+  diagEnd fun s ↦ ∏ r with (ZMod.cast r.2 : ZMod 2) = p, complexSign (s (r, false))
 
 /-- **The chirality operator** `𝒞_y = Π 2 E_{r,y}`, the product over the vertical links in every
 other column; `p` is the parity of these columns. Source: arXiv:2311.06773v1, `eq:chirality`. -/
 def chiralityY (p : ZMod 2) : Module.End ℂ (State M N) :=
-  diagEnd fun s ↦ ∏ r with (ZMod.cast r.1 : ZMod 2) = p, fieldSign (s (r, true))
+  diagEnd fun s ↦ ∏ r with (ZMod.cast r.1 : ZMod 2) = p, complexSign (s (r, true))
 
 /-- **The operator `𝒪` of the triangle relation**, which changes the sign of the configurations
 with `Lx Ly / 4 + 1` clockwise active plaquettes. Source: arXiv:2311.06773v1, lines 733–737. -/
@@ -111,25 +106,22 @@ theorem numClockwise_linkConfig (σ : Finset (Active M N c)) :
 omit [Fact (2 ∣ M)] [Fact (2 ∣ N)] in
 /-- The product over all vertices, two vertices at a time. -/
 private theorem prod_eq_prod_active (f : ZMod M × ZMod N → ℂ) (w : ZMod M × ZMod N)
-    (hw : ∀ r, color (r + w) = color r + 1) :
+    (hw : ∀ r, checkerboard (r + w) = checkerboard r + 1) :
     ∏ r, f r = ∏ a : Active M N c, f a.val * f (a.val + w) := by
-  have h1 : ∏ r, f r = (∏ r with color r = c, f r) * ∏ r with color r = c, f (r + w) := by
-    rw [← prod_filter_mul_prod_filter_not univ (fun r ↦ color r = c)]
+  have h1 : ∏ r, f r = (∏ r with checkerboard r = c, f r) * ∏ r with checkerboard r = c,
+      f (r + w) := by
+    rw [← prod_filter_mul_prod_filter_not univ (fun r ↦ checkerboard r = c)]
     congr 1
     rw [prod_filter, prod_filter,
-      ← Equiv.prod_comp (Equiv.addRight w) fun r ↦ if ¬color r = c then f r else 1]
+      ← Equiv.prod_comp (Equiv.addRight w) fun r ↦ if ¬checkerboard r = c then f r else 1]
     refine prod_congr rfl fun r _ ↦ ?_
-    have h2 : color (r + w) = c ↔ ¬color r = c := by rw [hw, add_one_eq_iff_ne]
+    have h2 : checkerboard (r + w) = c ↔ ¬checkerboard r = c := by rw [hw, add_one_eq_iff_ne]
     simp [h2]
   rw [h1, ← prod_mul_distrib, prod_filter, ← Fintype.prod_subtype_mul_prod_subtype
-    (fun r ↦ color r = c), Fintype.prod_eq_one (α := {r : ZMod M × ZMod N // ¬color r = c}) _
+    (fun r ↦ checkerboard r = c), Fintype.prod_eq_one (α :=
+        {r : ZMod M × ZMod N // ¬checkerboard r = c}) _
       fun r ↦ ite_eq_right r.property, mul_one]
   exact Fintype.prod_congr _ _ fun a ↦ ite_eq_left a.property
-
-omit [NeZero M] [Fact (2 ∣ N)] in
-private theorem cast_add_one (x : ZMod M) :
-    (ZMod.cast (x + 1) : ZMod 2) = ZMod.cast x + 1 := by
-  rw [ZMod.cast_add (Fact.out : 2 ∣ M), ZMod.cast_one (Fact.out : 2 ∣ M)]
 
 /-- A sign that depends on the parity of the row or of the column: its product over the active
 plaquettes. -/
@@ -140,8 +132,9 @@ private theorem prod_sign_active (g : ZMod M × ZMod N → ZMod 2) (p : ZMod 2)
       #(univ.filter fun a : Active M N c ↦ ¬g a.val = p) := by
     refine card_equiv ((Equiv.addRight ((1, 1) : ZMod M × ZMod N)).subtypeEquiv fun r ↦ ?_) ?_
     · obtain ⟨x, y⟩ := r
-      change _ ↔ color (x + 1, y + 1) = c
-      rw [color_add_one_left, color_add_one_right, add_assoc, CharTwo.add_self_eq_zero, add_zero]
+      change _ ↔ checkerboard (x + 1, y + 1) = c
+      rw [checkerboard_add_one_left, checkerboard_add_one_right, add_assoc,
+          CharTwo.add_self_eq_zero, add_zero]
     · rintro ⟨⟨x, y⟩, h⟩
       have h2 : g (x + 1, y + 1) = p ↔ ¬g (x, y) = p := by rw [hg, add_one_eq_iff_ne]
       simp only [mem_filter, mem_univ, true_and]
@@ -161,7 +154,7 @@ theorem chiralityX_apply_linkConfig (p : ZMod 2) (ψ : State M N) (σ : Finset (
   rw [chiralityX, diagEnd_apply]
   congr 1
   rw [prod_filter, prod_eq_prod_active (c := c) _ (0, 1) (by
-    rintro ⟨x, y⟩; rw [Prod.mk_add_mk, add_zero]; exact color_add_one_right x y),
+    rintro ⟨x, y⟩; rw [Prod.mk_add_mk, add_zero]; exact checkerboard_add_one_right x y),
     pow_add, ← prod_sign_active (c := c) (fun r ↦ (ZMod.cast r.2 : ZMod 2)) p
       (fun x y ↦ cast_add_one y), numClockwise, ← prod_const, prod_filter, ← prod_mul_distrib]
   refine Fintype.prod_congr _ _ fun ⟨⟨x, y⟩, h⟩ ↦ ?_
@@ -174,7 +167,7 @@ theorem chiralityX_apply_linkConfig (p : ZMod 2) (ψ : State M N) (σ : Finset (
     rw [cast_add_one, add_one_eq_iff_ne]
   rw [linkConfig_top _ _ _ h, linkConfig_bottom _ _ _ h]
   by_cases h4 : (ZMod.cast y : ZMod 2) = p <;> by_cases h5 : IsUp σ (x, y) <;>
-    simp_all [fieldSign]
+    simp_all [complexSign]
 
 /-- **The chirality `𝒞_y`** agrees with `𝒞_x` on the configurations in which all active plaquettes
 are flippable. Source: arXiv:2311.06773v1, lines 312–314. -/
@@ -196,7 +189,7 @@ theorem chiralityY_apply_linkConfig (p : ZMod 2) (ψ : State M N) (σ : Finset (
   rw [chiralityY, diagEnd_apply, hpow]
   congr 1
   rw [prod_filter, prod_eq_prod_active (c := c) _ (1, 0) (by
-    rintro ⟨x, y⟩; rw [Prod.mk_add_mk, add_zero]; exact color_add_one_left x y),
+    rintro ⟨x, y⟩; rw [Prod.mk_add_mk, add_zero]; exact checkerboard_add_one_left x y),
     pow_add, ← prod_sign_active (c := c) (fun r ↦ (ZMod.cast r.1 : ZMod 2)) p
       (fun x y ↦ cast_add_one x), ← prod_const, ← univ_inter σ, ← filter_mem_eq_inter, prod_filter,
     ← prod_mul_distrib]
@@ -209,7 +202,7 @@ theorem chiralityY_apply_linkConfig (p : ZMod 2) (ψ : State M N) (σ : Finset (
     rw [cast_add_one, add_one_eq_iff_ne]
   rw [linkConfig_right _ _ _ h, linkConfig_left _ _ _ h]
   by_cases h4 : (ZMod.cast x : ZMod 2) = p <;> by_cases h5 : IsUp σ (x, y) <;>
-    simp_all [fieldSign]
+    simp_all [complexSign]
 
 /-- The two chirality operators agree on the states in which all active plaquettes are flippable,
 in particular on the sublattice scars. -/
@@ -251,7 +244,7 @@ theorem triangleSign_sub_apply_linkConfig (p : ZMod 2) (ψ : State M N) {σ : Fi
     ring
 
 omit [NeZero M] [NeZero N] [Fact (2 ∣ M)] [Fact (2 ∣ N)] in
-private theorem mem_supported {S : Set (Link M N → Bool)} {ψ : State M N} :
+private theorem mem_supported {S : Set (TorusLink M N → Bool)} {ψ : State M N} :
     ψ ∈ Finsupp.supported ℂ ℂ S ↔ ∀ s, ψ s ≠ 0 → s ∈ S := by
   rw [Finsupp.mem_supported]
   exact ⟨fun h s hs ↦ h (Finsupp.mem_support_iff.mpr hs),

@@ -60,12 +60,14 @@ theorem two_mul_casimir_sub (hT : IsColourBasis T) (hD : ∀ X, X ∈ lieAlgebra
   field_simp
   ring
 
-/-- **The electric energy of two antisymmetric flux lines.** -/
-theorem casimir_coeff_antisymm (hT : IsColourBasis T)
+/-- **Parallel fluxes in the defining representation.** The two colour contractions
+are interchanged by the part of the one-link Casimir left after subtracting
+`antisymmetricCasimir N + 1`. -/
+theorem casimir_coeff_pair (hT : IsColourBasis T)
     (hD : ∀ X, X ∈ lieAlgebra D ↔ X.trace = 0) (a b c d : n) :
-    casimir T (coeff D a b * coeff D c d - coeff D c b * coeff D a d) =
-      (antisymmetricCasimir (Fintype.card n) : ℂ) •
-        (coeff D a b * coeff D c d - coeff D c b * coeff D a d) := by
+    casimir T (coeff D a b * coeff D c d) =
+      ((antisymmetricCasimir (Fintype.card n) + 1 : ℝ) : ℂ) •
+        (coeff D a b * coeff D c d) + coeff D c b * coeff D a d := by
   have hC := two_mul_casimir_sub hT hD
   have key : ∀ (g : G) (a b c d : n), (2 : ℂ) * ∑ e, -((T e).val * D g) a b *
       -((T e).val * D g) c d = D g c b * D g a d - D g a b * D g c d / Fintype.card n :=
@@ -79,21 +81,31 @@ theorem casimir_coeff_antisymm (hT : IsColourBasis T)
         Finset.sum_congr rfl fun e _ ↦ ?_
       ring
   refine ext fun g ↦ ?_
-  have hsub : ∀ f f' : Space D, (f - f').val g = f.val g - f'.val g := fun f f' ↦ by
-    rw [sub_eq_add_neg, add_apply, neg_apply, sub_eq_add_neg]
-  rw [map_sub, casimir_mul, casimir_mul]
-  simp only [casimir_coeff_of_eq_smul hC, hsub, add_apply, mul_apply, smul_apply, sum_apply,
+  rw [casimir_mul]
+  simp only [casimir_coeff_of_eq_smul hC, add_apply, mul_apply, smul_apply, sum_apply,
     coeff_apply, leftGen_coeff_apply]
-  rw [key, key]
+  rw [key]
   push_cast
   ring
 
-/-- **The electric energy of two antisymmetric flux lines backwards.** -/
-theorem casimir_coeffInv_antisymm (hT : IsColourBasis T)
+/-- **The electric energy of two antisymmetric flux lines.** -/
+theorem casimir_coeff_antisymm (hT : IsColourBasis T)
     (hD : ∀ X, X ∈ lieAlgebra D ↔ X.trace = 0) (a b c d : n) :
-    casimir T (coeffInv D a b * coeffInv D c d - coeffInv D c b * coeffInv D a d) =
+    casimir T (coeff D a b * coeff D c d - coeff D c b * coeff D a d) =
       (antisymmetricCasimir (Fintype.card n) : ℂ) •
-        (coeffInv D a b * coeffInv D c d - coeffInv D c b * coeffInv D a d) := by
+        (coeff D a b * coeff D c d - coeff D c b * coeff D a d) := by
+  rw [map_sub, casimir_coeff_pair hT hD, casimir_coeff_pair hT hD, smul_sub,
+    Complex.ofReal_add, Complex.ofReal_one, add_smul, add_smul, one_smul, one_smul]
+  abel
+
+/-- **Parallel fluxes in the inverse matrix.** The two possible contractions of the colour indices
+are interchanged by the part of the one-link Casimir left after subtracting
+`antisymmetricCasimir N + 1`. -/
+theorem casimir_coeffInv_pair (hT : IsColourBasis T)
+    (hD : ∀ X, X ∈ lieAlgebra D ↔ X.trace = 0) (a b c d : n) :
+    casimir T (coeffInv D a b * coeffInv D c d) =
+      ((antisymmetricCasimir (Fintype.card n) + 1 : ℝ) : ℂ) •
+        (coeffInv D a b * coeffInv D c d) + coeffInv D c b * coeffInv D a d := by
   have hC := two_mul_casimir_sub hT hD
   have hsymm : ∀ i j k l, ∑ e, (T e).val i j * (T e).val k l =
       ∑ e, (T e).val j i * (T e).val l k := fun i j k l ↦ by
@@ -118,14 +130,22 @@ theorem casimir_coeffInv_antisymm (hT : IsColourBasis T)
         Finset.sum_congr rfl fun e _ ↦ ?_
       ring
   refine ext fun g ↦ ?_
-  have hsub : ∀ f f' : Space D, (f - f').val g = f.val g - f'.val g := fun f f' ↦ by
-    rw [sub_eq_add_neg, add_apply, neg_apply, sub_eq_add_neg]
-  rw [map_sub, casimir_mul, casimir_mul]
-  simp only [casimir_coeffInv_of_eq_smul hC, hsub, add_apply, mul_apply, smul_apply, sum_apply,
+  rw [casimir_mul]
+  simp only [casimir_coeffInv_of_eq_smul hC, add_apply, mul_apply, smul_apply, sum_apply,
     coeffInv_apply, leftGen_coeffInv_apply]
-  rw [key, key]
+  rw [key]
   push_cast
   ring
+
+/-- **The electric energy of two antisymmetric flux lines backwards.** -/
+theorem casimir_coeffInv_antisymm (hT : IsColourBasis T)
+    (hD : ∀ X, X ∈ lieAlgebra D ↔ X.trace = 0) (a b c d : n) :
+    casimir T (coeffInv D a b * coeffInv D c d - coeffInv D c b * coeffInv D a d) =
+      (antisymmetricCasimir (Fintype.card n) : ℂ) •
+        (coeffInv D a b * coeffInv D c d - coeffInv D c b * coeffInv D a d) := by
+  rw [map_sub, casimir_coeffInv_pair hT hD, casimir_coeffInv_pair hT hD, smul_sub,
+    Complex.ofReal_add, Complex.ofReal_one, add_smul, add_smul, one_smul, one_smul]
+  abel
 
 end RepFunctions
 

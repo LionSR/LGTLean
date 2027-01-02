@@ -273,7 +273,7 @@ theorem card_symmetrySites_le (s : E ⊕ V) :
 include h in
 /-- The sites of the plaquettes and of the hopping terms are within distance two. -/
 theorem IsPlacedLattice.edist_loopSites_le (p : Pq ⊕ E) :
-    ∀ s ∈ loopSites Λ pl p, ∀ s' ∈ loopSites Λ pl p,
+    ∀ s ∈ fermionSites pl p, ∀ s' ∈ fermionSites pl p,
       (planeDomainGraph Λ').edist (pos s) (pos s') ≤ (2 : ℕ) := by
   rcases p with p | e
   · obtain ⟨w, hw⟩ := h.exists_edist_le p
@@ -291,7 +291,7 @@ theorem IsPlacedLattice.edist_loopSites_le (p : Pq ⊕ E) :
 include h in
 /-- The number of plaquettes and hopping terms at a site. -/
 theorem IsPlacedLattice.card_filter_loopSites_le (s : E ⊕ V) :
-    (Finset.univ.filter fun p : Pq ⊕ E ↦ s ∈ loopSites Λ pl p).card ≤ d + 1 := by
+    (Finset.univ.filter fun p : Pq ⊕ E ↦ s ∈ fermionSites pl p).card ≤ d + 1 := by
   classical
   rcases s with e | x
   · refine (Finset.card_le_card (t := (Finset.univ.filter fun p : Pq ↦
@@ -337,7 +337,7 @@ variable [Fintype V] [Fintype E] [Fintype Pq] {b : Module.Basis κ ℂ (Space D)
 theorem IsPlacedLattice.isGaugeCloseTerms {Λ' : Finset (ℤ × ℤ)} {pos : E ⊕ V → ↥Λ'} {b₀ d : ℕ}
     (hΛ : IsPlacedLattice Λ pl pos b₀ d) (hM : ∀ v, IsUnitaryMatter bm (matter v)) {f : κ → ℕ}
     (hf : IsUnitaryLink b f (linkU D) (linkUrev D)) (o : κ) (μ₀ : m) :
-    IsGaugeCloseTerms b bm Λ matter o μ₀ pos f (loopSites Λ pl) (loopEnd b bm Λ pl matter)
+    IsGaugeCloseTerms b bm Λ matter o μ₀ pos f (fermionSites pl) (loopEnd b bm Λ pl matter)
       (loopEndAdjoint b bm Λ pl matter) (Fintype.card n) (loopProducts (Fintype.card n)) 4 (d + 1)
         2 where
   isSiteTerm := isSiteTerm_loopEnd hΛ.toIsSquareLattice hf hM

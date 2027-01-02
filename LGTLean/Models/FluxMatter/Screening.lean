@@ -146,9 +146,6 @@ private theorem swapOcc_flipSet_of_notMem {F : Finset V} {x y : V} (hx : x ∉ F
       simp [swapOcc, flipSet, hx, hy]
     · simp [swapOcc, flipSet, Equiv.swap_apply_of_ne_of_ne h1 h2]
 
-private theorem neg_one_zpow_congr {a b : ℤ} (h : Even (a - b)) : (-1 : ℂ) ^ a = (-1) ^ b := by
-  rw [← sub_add_cancel a b, zpow_add₀ (by norm_num), h.neg_one_zpow, one_mul]
-
 omit [Fintype V] in
 /-- The vertices of `F` above and below a vertex that is not in `F`. -/
 private theorem card_filter_lt_add {F : Finset V} {y : V} (hy : y ∉ F) :
@@ -201,7 +198,7 @@ private theorem hopSign_flipSet {F : Finset V} {x y : V} (hxy : x ≠ y) (hx : x
   obtain ⟨a', ha'⟩ := h4 y
   rw [hopSign_eq_zpow hxy h7 h8, hopSign_eq_zpow hxy h1 h2, flipSign, flipSign,
     ← zpow_add₀ (by norm_num), ← zpow_add₀ (by norm_num), h3, h3, h6, ha, ha']
-  refine neg_one_zpow_congr ⟨F.card - (F.filter (y < ·)).card - a - a', ?_⟩
+  refine Lattice.neg_one_zpow_congr ⟨F.card - (F.filter (y < ·)).card - a - a', ?_⟩
   linear_combination card_filter_lt_add hx + card_filter_lt_add hy
 
 variable [Fintype P]

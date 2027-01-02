@@ -27,8 +27,6 @@ The statements are proved for `SU(N)`, `N ≥ 2`.
 open Matrix MeasureTheory Set Filter Topology
 open scoped Matrix.Norms.Frobenius
 
-set_option backward.isDefEq.respectTransparency false
-
 noncomputable section
 
 namespace LGT.Digitization
@@ -111,6 +109,7 @@ theorem nullSingletonClass_haar [Nontrivial n] : NullSingletonClass ν := by
   rw [measure_univ] at h3
   exact ENNReal.one_ne_top h3
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **There is no operator on `L²(SU(N))` associated with a form of vertex values.** Let `P` be a
 finite set of vertices and `S` a matrix on `P`. If a map `A` sends smooth functions to integrable
 functions with `∫ (A f) g = ∑ S p q f(p) g(q)` for all smooth `f`, `g`, then `S = 0`. Smooth means

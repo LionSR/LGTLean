@@ -6,6 +6,7 @@ Authors: LGTLean contributors
 import LGTLean.Net.IsingCorrelations
 import Mathlib.Algebra.BigOperators.Pi
 import Mathlib.Data.ZMod.Basic
+import QICLean.Algebra.Combinatorics.HypercubePhasePotential
 
 /-!
 # The inequality of Simon and Lieb for the Ising model on a finite graph
@@ -52,14 +53,13 @@ variable {V E : Type*} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
 /-- The product of the spins with `α v = 1`. -/
 def chi (α : V → ZMod 2) (σ : V → ℤˣ) : ℝ := ∏ v, if α v = 0 then 1 else ((σ v : ℤ) : ℝ)
 
-theorem zmod_two (a : ZMod 2) : a = 0 ∨ a = 1 := by revert a; decide
-
 omit [DecidableEq V] in
 theorem chi_add (α β : V → ZMod 2) (σ : V → ℤˣ) : chi (α + β) σ = chi α σ * chi β σ := by
   rw [chi, chi, chi, ← prod_mul_distrib]
   refine prod_congr rfl fun v _ ↦ ?_
   rw [Pi.add_apply]
-  rcases zmod_two (α v) with h | h <;> rcases zmod_two (β v) with h' | h' <;> rw [h, h'] <;>
+  rcases Hypercube.zmod_two_eq_zero_or_one (α v) with h | h <;> rcases
+    Hypercube.zmod_two_eq_zero_or_one (β v) with h' | h' <;> rw [h, h'] <;>
     simp [show (1 : ZMod 2) + 1 = 0 by decide, unit_sq]
 
 omit [DecidableEq V] in
@@ -109,7 +109,8 @@ omit [Fintype V] [Fintype E] in
 theorem bdry_symmDiff (F F' : Finset E) :
     bdry src dst (F ∆ F') = bdry src dst F + bdry src dst F' := by
   have h0 : ∀ α : V → ZMod 2, α + α = 0 := fun α ↦ funext fun v ↦ by
-    rcases zmod_two (α v) with h | h <;> simp [h, show (1 : ZMod 2) + 1 = 0 by decide]
+    rcases Hypercube.zmod_two_eq_zero_or_one (α v) with h | h <;> simp
+      [h, show (1 : ZMod 2) + 1 = 0 by decide]
   have h1 : bdry src dst F = bdry src dst (F \ F') + bdry src dst (F ∩ F') := by
     rw [bdry, bdry, bdry, add_comm, sum_inter_add_sum_sdiff]
   have h2 : bdry src dst F' = bdry src dst (F' \ F) + bdry src dst (F ∩ F') := by
@@ -151,7 +152,8 @@ theorem sum_chi_mul_weight (t : E → ℝ) (α : V → ZMod 2) :
   simp only [← mul_sum, sum_chi]
   have h2 : ∀ F, α + bdry src dst F = 0 ↔ bdry src dst F = α := fun F ↦ by
     have h0 : ∀ β : V → ZMod 2, β + β = 0 := fun β ↦ funext fun v ↦ by
-      rcases zmod_two (β v) with h | h <;> simp [h, show (1 : ZMod 2) + 1 = 0 by decide]
+      rcases Hypercube.zmod_two_eq_zero_or_one (β v) with h | h <;> simp
+        [h, show (1 : ZMod 2) + 1 = 0 by decide]
     constructor
     · intro h
       calc _ = (α + α) + bdry src dst F := by rw [h0, zero_add]
@@ -207,7 +209,8 @@ theorem exists_exit {M : Finset E} {x z : V} (hx : x ∈ S) (hz : z ∉ S)
   classical
   by_contra! hno
   have h0 : ∀ α : V → ZMod 2, α + α = 0 := fun α ↦ funext fun v ↦ by
-    rcases zmod_two (α v) with h | h <;> simp [h, show (1 : ZMod 2) + 1 = 0 by decide]
+    rcases Hypercube.zmod_two_eq_zero_or_one (α v) with h | h <;> simp
+      [h, show (1 : ZMod 2) + 1 = 0 by decide]
   -- the vertices joined to `x` inside `S`
   set C : Finset V := univ.filter fun u ↦ u ∈ S ∧ ∃ T : Finset E, T ⊆ M ∧
     (∀ f ∈ T, Inside src dst S f) ∧ bdry src dst T = Pi.single x 1 + Pi.single u 1 with hC
@@ -320,7 +323,8 @@ theorem loopSum_mul_loopSum_le (ht : ∀ e, 0 ≤ t e) {x z : V} (hx : x ∈ S) 
           loopSum src dst t (Pi.single (outEnd src dst S e) 1 + Pi.single z 1)) := by
   classical
   have h0 : ∀ α : V → ZMod 2, α + α = 0 := fun α ↦ funext fun v ↦ by
-    rcases zmod_two (α v) with h | h <;> simp [h, show (1 : ZMod 2) + 1 = 0 by decide]
+    rcases Hypercube.zmod_two_eq_zero_or_one (α v) with h | h <;> simp
+      [h, show (1 : ZMod 2) + 1 = 0 by decide]
   have hxz : x ≠ z := fun h ↦ hz (h ▸ hx)
   rcases isEmpty_or_nonempty E with hE | hE
   · have h1 : loopSum src dst t (Pi.single x 1 + Pi.single z 1) = 0 := by

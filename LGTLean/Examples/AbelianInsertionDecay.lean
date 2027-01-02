@@ -21,6 +21,8 @@ at the times `0` and `L`.
   square, the operators, and infinitely many numbers of time steps.
 -/
 
+open LGT.AbelianPotts (linkPhase)
+open LGT.Z2 (boxOrigin)
 open Finset Filter LGT.CubicCells LGT.SpinClusters
 
 set_option linter.unusedDecidableInType false
@@ -225,10 +227,6 @@ local notation "𝓛" => CubicCells.TorusLink (timeSides L n)
 /-- **The square with the side `2 ρ` around the vertex `v`.** -/
 def IsNearLink (v : ZMod L × ZMod L) (ρ : ℕ) (e : TorusLink L L) : Prop :=
   ∃ x y : ℕ, x ≤ 2 * ρ ∧ y ≤ 2 * ρ ∧ e.1 = (v.1 - ρ + x, v.2 - ρ + y)
-
-/-- The corner of the box with its middle at the vertex `v` and the time `z`. -/
-def boxOrigin (R m : ℕ) (v : ZMod L × ZMod L) (z : Fin (n + 1)) : TorusVertex (timeSides L n) :=
-  fun j ↦ atTime v z j - ((boxCenter R m j : ℕ) : ZMod _)
 
 /-- The link `e` at the time `z`. -/
 def linkAt (e : TorusLink L L) (z : Fin (n + 1)) : 𝓛 := (atTime e.1 z, if e.2 then 1 else 0)

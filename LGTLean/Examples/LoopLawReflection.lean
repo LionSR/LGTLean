@@ -105,37 +105,6 @@ end Box
 
 section Gauge
 
-variable {G : Type*} [Group G] [TopologicalSpace G] [CompactSpace G] [MeasurableSpace G]
-  [BorelSpace G] [IsTopologicalGroup G] {μ : Measure G} [IsProbabilityMeasure μ]
-  [μ.IsMulLeftInvariant] [μ.IsOpenPosMeasure] {n : Type*} [Fintype n] [DecidableEq n]
-  {D : G →* Matrix n n ℂ} {hD : Continuous D} {hU : ∀ g, D g ∈ Matrix.unitaryGroup n ℂ}
-  {ι : Type*} [Fintype ι] {T : ι → lieAlgebra D} {κ : Type*}
-  {b : Module.Basis κ ℂ (Space D)} {ev : κ → ℝ} {o : κ} {c₀ : ℝ}
-  (hb : IsLinkBasis μ hD hU T b ev o c₀) {V E : Type*} [Fintype V] [DecidableEq V] [Fintype E]
-  [DecidableEq E] {Λ : Lattice V E}
-
-omit [μ.IsOpenPosMeasure] in
-include hb in
-/-- A gauge transformation is an isometry. -/
-theorem isL2Bounded_linksGauge (g : V → G) : IsL2Bounded (configBasis b V E)
-    ((system Λ (noMatter V D)).gauge g : Module.End ℂ _) 1 := fun x ↦ by
-  have hr := isMulRightInvariant_of_compactSpace μ
-  have h1 : ∀ x, ‖toL2 (configBasis b V E) x‖ = ‖toL2 (pureBasis b V E) x‖ := fun x ↦ by
-    rw [← sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _), norm_sq_toL2, norm_sq_toL2,
-      basisInner_configBasis]
-  rw [h1, h1, hb.norm_toL2_gauge, one_mul]
-
-omit [μ.IsOpenPosMeasure] in
-include hb in
-/-- The matrix elements of a gauge transformation. -/
-theorem linksGaugeL2_ketL2 (g : V → G) (x y : E → κ) : linksGaugeL2 b Λ g (ketL2 y) x =
-    ∏ e, b.repr ((leftHom D (g (Λ.src e)) * rightHom D (g (Λ.dst e))) (b (y e))) (x e) := by
-  classical
-  rw [← toL2_basis_eq_ketL2 (b := configBasis b V E), linksGaugeL2,
-    extendL2_toL2 (isL2Bounded_linksGauge hb g), toL2_apply, configBasis_apply, configBasis,
-    Module.Basis.repr_reindex_apply]
-  exact repr_gauge_pureBasis b g (default, y) (default, x)
-
 end Gauge
 
 section Operators
@@ -273,47 +242,6 @@ end Operators
 
 section Continuity
 
-private theorem isClosed_continuous {X H : Type*} [TopologicalSpace X] [NormedAddCommGroup H]
-    {F : H → X → ℂ} {C : ℝ} (hC : 0 ≤ C) (hF : ∀ u v x, ‖F u x - F v x‖ ≤ C * ‖u - v‖) :
-    IsClosed {u | Continuous (F u)} := by
-  refine isClosed_of_closure_subset fun u hu ↦ ?_
-  refine continuous_of_uniform_approx_of_continuous fun U hU ↦ ?_
-  obtain ⟨ε, hε, hεU⟩ := Metric.mem_uniformity_dist.1 hU
-  obtain ⟨v, hv, huv⟩ := Metric.mem_closure_iff.1 hu (ε / (C + 1)) (by positivity)
-  refine ⟨F v, hv, fun x ↦ hεU ?_⟩
-  rw [dist_eq_norm] at huv ⊢
-  refine (hF u v x).trans_lt ?_
-  rw [lt_div_iff₀ (by positivity)] at huv
-  nlinarith [norm_nonneg (u - v)]
-
-/-- **A bounded family of operators with continuous matrix elements is weakly continuous.** -/
-theorem continuous_inner_of_matrix {X Z : Type*} [TopologicalSpace X]
-    {A : X → ℓ²(Z, ℂ) →L[ℂ] ℓ²(Z, ℂ)} (hA : ∀ x f, ‖A x f‖ ≤ ‖f‖)
-    (h : ∀ i j, Continuous fun x ↦ A x (ketL2 j) i) (φ ψ : ℓ²(Z, ℂ)) :
-    Continuous fun x ↦ ⟪φ, A x ψ⟫_ℂ := by
-  classical
-  have h1 : ∀ i (ψ : ℓ²(Z, ℂ)), Continuous fun x ↦ ⟪ketL2 i, A x ψ⟫_ℂ := fun i ψ ↦ by
-    have hcl : IsClosed {ψ : ℓ²(Z, ℂ) | Continuous fun x ↦ ⟪ketL2 i, A x ψ⟫_ℂ} := by
-      refine isClosed_continuous (F := fun ψ x ↦ ⟪ketL2 i, A x ψ⟫_ℂ) (C := ‖ketL2 i‖)
-        (norm_nonneg _) fun u v x ↦ ?_
-      rw [← inner_sub_right, ← map_sub]
-      exact (norm_inner_le_norm _ _).trans
-        (mul_le_mul_of_nonneg_left (hA x _) (norm_nonneg _))
-    refine hcl.mem_of_tendsto (hasSum_smul_ketL2 ψ) (Filter.Eventually.of_forall fun F ↦ ?_)
-    change Continuous fun x ↦ ⟪ketL2 i, A x (∑ j ∈ F, ψ j • ketL2 j)⟫_ℂ
-    simp only [map_sum, map_smul, inner_sum, inner_smul_right, inner_ketL2]
-    exact continuous_finsetSum _ fun j _ ↦ continuous_const.mul (h i j)
-  have hcl : IsClosed {φ : ℓ²(Z, ℂ) | Continuous fun x ↦ ⟪φ, A x ψ⟫_ℂ} := by
-    refine isClosed_continuous (F := fun φ x ↦ ⟪φ, A x ψ⟫_ℂ) (C := ‖ψ‖)
-      (norm_nonneg _) fun u v x ↦ ?_
-    rw [← inner_sub_left, mul_comm]
-    exact (norm_inner_le_norm _ _).trans
-      (mul_le_mul_of_nonneg_left (hA x _) (norm_nonneg _))
-  refine hcl.mem_of_tendsto (hasSum_smul_ketL2 φ) (Filter.Eventually.of_forall fun F ↦ ?_)
-  change Continuous fun x ↦ ⟪∑ i ∈ F, φ i • ketL2 i, A x ψ⟫_ℂ
-  simp only [sum_inner, inner_smul_left]
-  exact continuous_finsetSum _ fun i _ ↦ continuous_const.mul (h1 i ψ)
-
 variable {G : Type*} [Group G] [TopologicalSpace G] [CompactSpace G] [MeasurableSpace G]
   [BorelSpace G] [IsTopologicalGroup G] {μ : Measure G} [IsProbabilityMeasure μ]
   [μ.IsMulLeftInvariant] [μ.IsOpenPosMeasure] {n : Type*} [Fintype n] [DecidableEq n]
@@ -323,35 +251,6 @@ variable {G : Type*} [Group G] [TopologicalSpace G] [CompactSpace G] [Measurable
   {hb : IsLinkBasis μ hD hU T b ev o c₀} {V E P η : Type*} [Fintype V] [DecidableEq V] [Fintype E]
   [DecidableEq E] [Fintype P] {Λ : Lattice V E} {plaq : P → Σ x : V, Λ.Path x x} {a : E → ℝ}
   {β : P → ℂ} {β₀ : ℝ} {ψ : η → ConfigL2 E κ} {lam p : η → ℝ} {z : ℝ}
-
-include hD in
-theorem continuous_repr_leftHom_mul_rightHom (v w : V) (f : Space D) (k : κ) :
-    Continuous fun g : V → G ↦ b.repr ((leftHom D (g v) * rightHom D (g w)) f) k := by
-  obtain ⟨K, _, u, x, h⟩ := hasContinuousOrbits_rightHom hD f
-  have h1 : ∀ g : V → G, b.repr ((leftHom D (g v) * rightHom D (g w)) f) k =
-      ∑ j, u j (g w) * b.repr (leftHom D (g v) (x j)) k := fun g ↦ by
-    rw [mul_apply_eq_comp, h]
-    simp only [map_sum, map_smul, Finsupp.finsetSum_apply, Finsupp.smul_apply, smul_eq_mul]
-  simp only [h1]
-  refine continuous_finsetSum _ fun j _ ↦ ((u j).continuous.comp (continuous_apply w)).mul ?_
-  obtain ⟨K', _, u', x', h'⟩ := hasContinuousOrbits_leftHom hD (x j)
-  have h2 : ∀ g : V → G, b.repr (leftHom D (g v) (x j)) k =
-      ∑ i, u' i (g v) * b.repr (x' i) k := fun g ↦ by
-    rw [h']
-    simp only [map_sum, map_smul, Finsupp.finsetSum_apply, Finsupp.smul_apply, smul_eq_mul]
-  simp only [h2]
-  exact continuous_finsetSum _ fun i _ ↦
-    ((u' i).continuous.comp (continuous_apply v)).mul continuous_const
-
-include hb in
-theorem norm_linksGaugeL2_apply_le (g : V → G) (f : ConfigL2 E κ) :
-    ‖linksGaugeL2 b Λ g f‖ ≤ ‖f‖ := by
-  refine (denseRange_toL2 (configBasis b V E)).induction_on
-    (p := fun f ↦ ‖linksGaugeL2 b Λ g f‖ ≤ ‖f‖) f
-    (isClosed_le (linksGaugeL2 b Λ g).continuous.norm continuous_norm) fun x ↦ ?_
-  have h1 := isL2Bounded_linksGauge (Λ := Λ) hb g
-  rw [linksGaugeL2, extendL2_toL2 h1]
-  simpa using h1 x
 
 /-- **The weight of the Polyakov loops is continuous.** -/
 theorem IsPureThermal.continuous_loopPartition (h : IsPureThermal hb Λ plaq a β β₀ ψ lam p z) :

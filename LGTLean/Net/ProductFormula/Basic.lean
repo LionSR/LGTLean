@@ -102,6 +102,14 @@ theorem exp_smul_mul_exp_neg_smul (X : 𝔸) (t : ℝ) : exp (t • X) * exp ((-
 theorem exp_neg_smul_mul_exp_smul (X : 𝔸) (t : ℝ) : exp ((-t) • X) * exp (t • X) = 1 := by
   simpa only [neg_neg] using exp_smul_mul_exp_neg_smul X (-t)
 
+/-- `e^X e^{-X} = 1` in a Banach algebra. -/
+theorem exp_mul_exp_neg (X : 𝔸) : exp X * exp (-X) = 1 := by
+  simpa using exp_smul_mul_exp_neg_smul X 1
+
+/-- `e^{-X} e^X = 1` in a Banach algebra. -/
+theorem exp_neg_mul_exp (X : 𝔸) : exp (-X) * exp X = 1 := by
+  simpa using exp_neg_smul_mul_exp_smul X 1
+
 /-- The product of the reversed list at `-t` is a right inverse of the product at `t`. -/
 theorem expProd_mul_reverse_neg (r : List 𝔸) (t : ℝ) :
     expProd r t * expProd r.reverse (-t) = 1 := by

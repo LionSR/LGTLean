@@ -3,7 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Examples.StaggeredQEDStrongCoupling
+import LGTLean.Models.FluxMatter.HypercubicOpen
 import LGTLean.Models.SU2Lattice.StrongCouplingGroundState
 import LGTLean.Reduction.ExternalCharge
 
@@ -447,10 +447,6 @@ private theorem ε_mul_conjTranspose : SU2Half.ε * SU2Half.εᴴ = 1 := by
   ext i j
   fin_cases i <;> fin_cases j <;> simp [SU2Half.ε, Matrix.mul_apply, Fin.sum_univ_two]
 
-private theorem ε_conjTranspose_mul : SU2Half.εᴴ * SU2Half.ε = 1 := by
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [SU2Half.ε, Matrix.mul_apply, Fin.sum_univ_two]
-
 omit [LinearOrder V] in
 /-- **The state with spin zero on all links** and with empty and doubly occupied vertices is gauge
 invariant. -/
@@ -501,7 +497,7 @@ theorem externalEnergy_pair_le (hg : 0 ≤ g2) (hloop : ∀ e, Λ.src e ≠ Λ.d
       (fun _ _ h1 ↦ h1.mem_spinCutoff) h)
     (fun x a _ h _ ↦ (elementsIn_jwAnnihilation x a).mem_of_repr_ne_zero
       (fun _ _ h1 ↦ h1.mem_spinCutoff) h)
-    ε_mul_conjTranspose ε_conjTranspose_mul (SU2Half.inv_transpose_mul_ε D hD)
+    ε_mul_conjTranspose SU2Half.ε_conjTranspose_mul (SU2Half.inv_transpose_mul_ε D hD)
     (hasStates_one (D := D) (hD := hD) (Λ := Λ) (fun e ↦ by simp)) x y
 
 /-! ### The charge of the centre of a state with external charges -/

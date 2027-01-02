@@ -537,18 +537,17 @@ theorem exists_isGappedGroundStateOn_of_isFluxSign (hg : g ≠ 0) (hΛ : ∀ e, 
 
 /-! ### The gap for the signs of the fermions -/
 
-/-- The links that have the vertex `v` as an end. -/
-def star [DecidableEq V] (Λ : Lattice V E) (v : V) : Finset E :=
-  univ.filter fun e ↦ Λ.src e = v ∨ Λ.dst e = v
+/-- The vertex `x` and its links. -/
+def starSupport (Λ : Lattice V E) (x : V) : Finset (V ⊕ E) := disjSum {x} (Λ.linksAt x)
 
 omit [DecidableEq E] [Fintype V] in
-private theorem card_touch_le {z : ℕ} (hz : ∀ v, (star Λ v).card ≤ z) (e : E) :
-    (univ.filter fun f ↦ Λ.Touch e f).card ≤ 2 * z := by
+private theorem card_touch_le {z : ℕ} (hz : ∀ v, (Λ.linksAt v).card ≤ z) (e : E) :
+    (univ.filter fun f ↦ Λ.Touches e f).card ≤ 2 * z := by
   classical
-  refine (card_le_card (t := star Λ (Λ.src e) ∪ star Λ (Λ.dst e)) fun f hf ↦ ?_).trans
+  refine (card_le_card (t := Λ.linksAt (Λ.src e) ∪ Λ.linksAt (Λ.dst e)) fun f hf ↦ ?_).trans
     ((card_union_le _ _).trans ((add_le_add (hz _) (hz _)).trans_eq (two_mul z).symm))
   have h1 := (mem_filter.1 hf).2
-  simp only [star, mem_union, mem_filter, mem_univ, true_and]
+  simp only [Lattice.linksAt, mem_union, mem_filter, mem_univ, true_and]
   rcases h1 with h | h | h | h
   · exact Or.inl (Or.inl h.symm)
   · exact Or.inl (Or.inr h.symm)
@@ -556,11 +555,11 @@ private theorem card_touch_le {z : ℕ} (hz : ∀ v, (star Λ v).card ≤ z) (e 
   · exact Or.inr (Or.inr h.symm)
 
 omit [Fintype V] [Fintype P] in
-private theorem card_touching_le {z b : ℕ} (hz : ∀ v, (star Λ v).card ≤ z) {k : P ⊕ E}
+private theorem card_touching_le {z b : ℕ} (hz : ∀ v, (Λ.linksAt v).card ≤ z) {k : P ⊕ E}
     (hb : (univ.filter fun e ↦ fluxChange Λ plaq k e ≠ 0).card ≤ b) :
     (touching Λ plaq k).card ≤ b * (2 * z) := by
   refine (card_le_card (t := (univ.filter fun e ↦ fluxChange Λ plaq k e ≠ 0).biUnion fun e ↦
-    univ.filter fun f ↦ Λ.Touch e f) fun f hf ↦ ?_).trans ((card_biUnion_le_card_mul _ _ (2 * z)
+    univ.filter fun f ↦ Λ.Touches e f) fun f hf ↦ ?_).trans ((card_biUnion_le_card_mul _ _ (2 * z)
       fun e _ ↦ card_touch_le hz e).trans (Nat.mul_le_mul_right _ hb))
   obtain ⟨e, he1, he2⟩ := (mem_filter.1 hf).2
   exact mem_biUnion.2 ⟨e, mem_filter.2 ⟨mem_univ e, he1⟩, mem_filter.2 ⟨mem_univ f, he2⟩⟩
@@ -581,13 +580,14 @@ theorem excitationSupport_touching (k : P ⊕ E) :
       disjSum (Sum.elim (fun _ ↦ ∅) (fun e ↦ {Λ.src e, Λ.dst e}) k : Finset V)
         (touching Λ plaq k) := by
   have h1 : (univ.filter fun e ↦ fluxChange Λ plaq k e ≠ 0) ⊆ touching Λ plaq k := fun e he ↦
-    mem_filter.2 ⟨mem_univ e, e, (mem_filter.1 he).2, Lattice.touch_self e⟩
+    mem_filter.2 ⟨mem_univ e, e, (mem_filter.1 he).2, Λ.touches_self e⟩
   rw [excitationSupport, union_eq_right.2 h1]
 
 omit [Fintype V] [Fintype P] in
 /-- **The number of variables of a term**: at most `2 (b z + 1)`, if every vertex is an end of at
 most `z` links and every plaquette has at most `b ≥ 1` links. -/
-theorem card_excitationSupport_touching_le {z b : ℕ} (hz : ∀ v, (star Λ v).card ≤ z) (hb0 : 0 < b)
+theorem card_excitationSupport_touching_le {z b : ℕ} (hz : ∀ v, (Λ.linksAt v).card ≤ z) (hb0 : 0 <
+    b)
     (hb : ∀ p, (univ.filter fun e ↦ (plaq p).2.flow e ≠ 0).card ≤ b) (k : P ⊕ E) :
     (excitationSupport Λ plaq (touching Λ plaq) k).card ≤ 2 * (b * z) + 2 := by
   rw [excitationSupport_touching, card_disjSum]
@@ -606,7 +606,7 @@ theorem card_excitationSupport_touching_le {z b : ℕ} (hz : ∀ v, (star Λ v).
 omit [Fintype V] in
 /-- **The number of terms at a variable**: at most `2 z (q + 1)`, if every vertex is an end of at
 most `z` links and every link lies in at most `q` plaquettes. -/
-theorem card_filter_mem_excitationSupport_le {z q : ℕ} (hz : ∀ v, (star Λ v).card ≤ z)
+theorem card_filter_mem_excitationSupport_le {z q : ℕ} (hz : ∀ v, (Λ.linksAt v).card ≤ z)
     (hq : ∀ e, (univ.filter fun p ↦ (plaq p).2.flow e ≠ 0).card ≤ q) (i : V ⊕ E) :
     (univ.filter fun k ↦ i ∈ excitationSupport Λ plaq (touching Λ plaq) k).card ≤
       2 * (z * (q + 1)) := by
@@ -614,7 +614,7 @@ theorem card_filter_mem_excitationSupport_le {z q : ℕ} (hz : ∀ v, (star Λ v
   simp only [excitationSupport_touching]
   cases i with
   | inl v =>
-    refine (card_le_card (t := (star Λ v).map .inr) fun k hk ↦ ?_).trans ?_
+    refine (card_le_card (t := (Λ.linksAt v).map .inr) fun k hk ↦ ?_).trans ?_
     · have h4 := inl_mem_disjSum.1 (mem_filter.1 hk).2
       cases k with
       | inl p => simp at h4
@@ -626,8 +626,8 @@ theorem card_filter_mem_excitationSupport_le {z q : ℕ} (hz : ∀ v, (star Λ v
       have := hz v
       nlinarith
   | inr f =>
-    set A := univ.filter fun e ↦ Λ.Touch f e with hA
-    have hsymm : ∀ e, Λ.Touch e f → e ∈ A := fun e he ↦ mem_filter.2 ⟨mem_univ e, by
+    set A := univ.filter fun e ↦ Λ.Touches f e with hA
+    have hsymm : ∀ e, Λ.Touches e f → e ∈ A := fun e he ↦ mem_filter.2 ⟨mem_univ e, by
       rcases he with h | h | h | h
       · exact Or.inl h.symm
       · exact Or.inr (Or.inr (Or.inl h.symm))
@@ -657,7 +657,7 @@ charges `s`, and the gap above it is at least `g²/2 - 12 z (q + 1) e v`. The ma
 and may vanish. -/
 theorem exists_isGappedGroundStateOn_vacuumSector [inst : DecidableEq V] (hg : g ≠ 0)
     (hΛ : ∀ e, Λ.src e ≠ Λ.dst e) {s : V → Bool} (hs : ∀ v, 0 ≤ excitationMass s m v) {z b q : ℕ}
-    (hz : ∀ v, (star Λ v).card ≤ z) (hb0 : 0 < b)
+    (hz : ∀ v, (Λ.linksAt v).card ≤ z) (hb0 : 0 < b)
     (hb : ∀ p, (univ.filter fun e ↦ (plaq p).2.flow e ≠ 0).card ≤ b)
     (hq : ∀ e, (univ.filter fun p ↦ (plaq p).2.flow e ≠ 0).card ≤ q) {v : ℝ} (hv : 0 ≤ v)
     (hvp : P → (g ^ 2)⁻¹ ≤ v) (hvt : ∀ e, ‖t e‖ ≤ v)

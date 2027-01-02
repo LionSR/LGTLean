@@ -37,6 +37,7 @@ the charges of `LGT.GroupElement.HasLinearEnergyLimit` is that of
 `LGTLean/Examples/Z2Square/TopologicalOrder.lean`.
 -/
 
+open LGT.GroupElement (sgn)
 open Finset Filter LGT.Ising LGT.FieldResponse
 
 set_option linter.unusedDecidableInType false
@@ -119,26 +120,15 @@ theorem exists_sectorEigenvalue_ge {κ b : ℝ} (hκ : 0 ≤ κ) (hb : 0 < b) (s
         (fun _ _ ↦ (Real.exp_pos _).le) (mem_univ i)).trans h1
   exact ⟨j, by rwa [sub_zero] at hj⟩
 
-/-- The largest eigenvalue of the periodic Ising model and the lowest energy. -/
-theorem isGreatest_of_isLowestEnergy {κ b E₀ : ℝ} (hκ : 0 ≤ κ) (hb : 0 < b)
-    (h : IsLowestEnergy L κ b E₀) :
-    IsGreatest (Set.range (isHermitian_twistedMatrix (l := L) (fun _ ↦ 1) κ b).eigenvalues)
-      (-E₀ - b * L ^ 2) := by
+/-- The largest eigenvalue with periodic boundary conditions gives a physical
+ground state, for every side length. -/
+theorem isLowestEnergy_of_max {κ b : ℝ} (hκ : 0 ≤ κ) (hb : 0 < b)
+    {i₀ : (Fin 2 → ZMod L) → ℤ₂} (hi₀ : ∀ i, sectorEigenvalue (L := L) κ b 1 i ≤
+      sectorEigenvalue (L := L) κ b 1 i₀) :
+    IsLowestEnergy L κ b (-sectorEigenvalue (L := L) κ b 1 i₀ - b * L ^ 2) := by
   have hone : (![(1 : ℤˣ × ℤˣ).2, (1 : ℤˣ × ℤˣ).1] : Fin 2 → ℤˣ) = 1 := by
     funext i
     fin_cases i <;> rfl
-  have key : ∀ J : (Fin 2 → ZMod L) × Fin 2 → ℤˣ, J = (fun _ ↦ 1) →
-      IsGreatest (Set.range (isHermitian_twistedMatrix (l := L) J κ b).eigenvalues)
-        (-E₀ - b * L ^ 2) →
-      IsGreatest (Set.range (isHermitian_twistedMatrix (l := L) (fun _ ↦ 1) κ b).eigenvalues)
-        (-E₀ - b * L ^ 2) := by
-    rintro J rfl h
-    exact h
-  refine key (torusSign 1) torusSign_one ?_
-  change IsGreatest (Set.range (sectorEigenvalue (L := L) κ b 1)) _
-  obtain ⟨⟨φ, hφ, hφ0, hev⟩, hmin⟩ := h
-  -- the top of the periodic model gives a gauge-invariant state
-  obtain ⟨i₀, hi₀⟩ := Finite.exists_max (sectorEigenvalue (L := L) κ b 1)
   have hlt := (twistedMatrix_top (l := L) (torusSign 1) κ hb hi₀).1
   have hc : sectorState (L := L) κ b 1 i₀ ∈ dualConstraint L := by
     refine sectorState_mem hb.le 1 fun i hi ↦ ?_
@@ -148,16 +138,41 @@ theorem isGreatest_of_isLowestEnergy {κ b E₀ : ℝ} (hκ : 0 ≤ κ) (hb : 0 
     (sectorState κ b 1 i₀)
   rw [LinearMap.comp_apply, LinearMap.comp_apply, twistedDualHamiltonian_sectorState, map_smul,
     hone] at hH
-  obtain ⟨x, hx, hEx⟩ := hmin _ (torusDualityMap_mem_physical 1 _)
-    (fun h0 ↦ sectorState_ne_zero κ b 1 i₀ (torusDualityMap_injective 1 hc h0)) _ hH
-  have h1 : -sectorEigenvalue (L := L) κ b 1 i₀ - b * L ^ 2 = x := by exact_mod_cast hx
-  -- the lowest energy is one of the periodic model or larger than its lowest
+  refine ⟨⟨_, torusDualityMap_mem_physical 1 _,
+    fun h0 ↦ sectorState_ne_zero κ b 1 i₀ (torusDualityMap_injective 1 hc h0), hH⟩, ?_⟩
+  intro φ hφ hφ0 μ hev
   obtain ⟨y, -, -, hy, s, hs⟩ := exists_components κ b hφ hφ0 hev
   obtain ⟨i, hi, -⟩ := eq_smul_sectorState s hs (hy s)
-  have h2 : E₀ = -sectorEigenvalue (L := L) κ b ![s.2, s.1] i - b * L ^ 2 := by exact_mod_cast hi
-  have h3 : sectorEigenvalue (L := L) κ b ![s.2, s.1] i ≤ sectorEigenvalue (L := L) κ b 1 i₀ := by
-    obtain ⟨j, hj⟩ := exists_sectorEigenvalue_ge hκ hb ![s.2, s.1] i
-    exact hj.trans (hi₀ j)
+  obtain ⟨j, hj⟩ := exists_sectorEigenvalue_ge hκ hb ![s.2, s.1] i
+  exact ⟨_, hi, by linarith only [hj, hi₀ j]⟩
+
+/-- A physical ground energy exists on each finite square torus. -/
+theorem exists_isLowestEnergy (L : ℕ) [NeZero L] {κ b : ℝ} (hκ : 0 ≤ κ) (hb : 0 < b) :
+    ∃ E₀, IsLowestEnergy L κ b E₀ := by
+  obtain ⟨i, hi⟩ := Finite.exists_max (sectorEigenvalue (L := L) κ b 1)
+  exact ⟨_, isLowestEnergy_of_max hκ hb hi⟩
+
+/-- The largest eigenvalue of the periodic Ising model and the lowest energy. -/
+theorem isGreatest_of_isLowestEnergy {κ b E₀ : ℝ} (hκ : 0 ≤ κ) (hb : 0 < b)
+    (h : IsLowestEnergy L κ b E₀) :
+    IsGreatest (Set.range (isHermitian_twistedMatrix (l := L) (fun _ ↦ 1) κ b).eigenvalues)
+      (-E₀ - b * L ^ 2) := by
+  have key : ∀ J : (Fin 2 → ZMod L) × Fin 2 → ℤˣ, J = (fun _ ↦ 1) →
+      IsGreatest (Set.range (isHermitian_twistedMatrix (l := L) J κ b).eigenvalues)
+        (-E₀ - b * L ^ 2) →
+      IsGreatest (Set.range (isHermitian_twistedMatrix (l := L) (fun _ ↦ 1) κ b).eigenvalues)
+        (-E₀ - b * L ^ 2) := by
+    rintro J rfl h
+    exact h
+  refine key (torusSign 1) torusSign_one ?_
+  change IsGreatest (Set.range (sectorEigenvalue (L := L) κ b 1)) _
+  obtain ⟨i₀, hi₀⟩ := Finite.exists_max (sectorEigenvalue (L := L) κ b 1)
+  obtain ⟨⟨φ, hφ, hφ0, hev⟩, hmin⟩ := h
+  obtain ⟨⟨ψ, hψ, hψ0, hw⟩, hl⟩ := isLowestEnergy_of_max hκ hb hi₀
+  obtain ⟨x, hx, hEx⟩ := hmin _ hψ hψ0 _ hw
+  obtain ⟨y, hy, hEy⟩ := hl _ hφ hφ0 _ hev
+  have h1 := Complex.ofReal_injective hx
+  have h2 := Complex.ofReal_injective hy
   have h4 : -E₀ - b * L ^ 2 = sectorEigenvalue (L := L) κ b 1 i₀ := by linarith
   rw [h4]
   exact ⟨⟨i₀, rfl⟩, fun _ ⟨j, hj⟩ ↦ hj ▸ hi₀ j⟩
@@ -242,19 +257,19 @@ theorem HasFluxTension.not_hasTopologicalOrder {κ b : ℝ} (h : HasFluxTension 
 turns the Hamiltonian into that without the reversed sign. -/
 theorem dualFourier_frustrated (s : ℤˣ × ℤˣ) (κ b : ℝ) (p : ZMod L × ZMod L)
     (x : DualSpace (ZMod L × ZMod L)) (U : (Fin 2 → ZMod L) → ℤ₂) :
-    (signR (U (vertexEquiv L p)) : ℂ) *
+    (sgn (U (vertexEquiv L p)) : ℂ) *
       dualFourier (twistedDualHamiltonian s κ b x + (2 * (b : ℂ)) • dualZ p x) U =
       -((twistedMatrix (torusSign (l := L) ![s.2, s.1]) κ b).map ((↑) : ℝ → ℂ)).mulVec
-        (fun U ↦ (signR (U (vertexEquiv L p)) : ℂ) * dualFourier x U) U -
-          ((b * L ^ 2 : ℝ) : ℂ) * ((signR (U (vertexEquiv L p)) : ℂ) * dualFourier x U) := by
+        (fun U ↦ (sgn (U (vertexEquiv L p)) : ℂ) * dualFourier x U) U -
+          ((b * L ^ 2 : ℝ) : ℂ) * ((sgn (U (vertexEquiv L p)) : ℂ) * dualFourier x U) := by
   set P := vertexEquiv L p with hP
   rw [map_add, map_smul, Pi.add_apply, Pi.smul_apply, dualFourier_dualZ,
     dualFourier_twistedDualHamiltonian, Pi.sub_apply, Pi.neg_apply, Pi.smul_apply,
     twistedMatrix_mulVec, twistedMatrix_mulVec, smul_eq_mul, smul_eq_mul, ← hP]
-  have h1 : ∑ q, ((signR (U P) : ℂ) * dualFourier x U -
-      (signR (flipSpin q U P) : ℂ) * dualFourier x (flipSpin q U)) =
-        (signR (U P) : ℂ) * ∑ q, (dualFourier x U - dualFourier x (flipSpin q U)) +
-          2 * (signR (U P) : ℂ) * dualFourier x (flipSpin P U) := by
+  have h1 : ∑ q, ((sgn (U P) : ℂ) * dualFourier x U -
+      (sgn (flipSpin q U P) : ℂ) * dualFourier x (flipSpin q U)) =
+        (sgn (U P) : ℂ) * ∑ q, (dualFourier x U - dualFourier x (flipSpin q U)) +
+          2 * (sgn (U P) : ℂ) * dualFourier x (flipSpin P U) := by
     rw [mul_sum, ← sub_eq_iff_eq_add', ← sum_sub_distrib, sum_eq_single P]
     · rw [flipSpin, Function.update_self, signR_ofAdd_mul]
       push_cast
@@ -277,8 +292,8 @@ theorem frustratedHamiltonian_torusDualityMap (s : ℤˣ × ℤˣ) (κ b : ℂ) 
   simp only [LinearMap.comp_apply] at h1 h2
   rw [frustratedHamiltonian, LinearMap.add_apply, LinearMap.smul_apply, h1, h2, map_add, map_smul]
 
-theorem signR_mul_self (g : ℤ₂) : (signR g : ℂ) * signR g = 1 := by
-  rcases signR_eq g with h | h <;> rw [h] <;> norm_num
+theorem signR_mul_self (g : ℤ₂) : (sgn g : ℂ) * sgn g = 1 := by
+  rcases GroupElement.sgn_eq g with h | h <;> rw [h] <;> norm_num
 
 theorem dualFourier_even {x : DualSpace (ZMod L × ZMod L)} (hx : x ∈ dualConstraint L)
     (U : (Fin 2 → ZMod L) → ℤ₂) : dualFourier x (flipAll U) = dualFourier x U := by
@@ -288,28 +303,23 @@ theorem dualFourier_even {x : DualSpace (ZMod L × ZMod L)} (hx : x ∈ dualCons
   · rw [h, mul_zero, mul_zero]
   · rw [spinCharacter_flipAll, (mem_dualConstraint_iff x).1 hx μ h, one_mul]
 
-/-- **The energy of a reversed plaquette in the deconfined phase.** -/
-theorem hasFrustrationGap_of_criterion {a β : ℝ} (ha : 0 ≤ a) (hβ : β < 0)
-    (h : HasFiniteCriterion a β) : HasFrustrationGap a (-(2 * β)) := by
-  obtain ⟨C, c, g, hc, hg, l₀, hl₀⟩ := exists_low_spectrum ha hβ h
-  obtain ⟨l₁, hl₁⟩ := eventually_decay_lt C hc hg
-  set b := -(2 * β) with hbdef
-  have hb : 0 < b := by rw [hbdef]; linarith
-  refine ⟨g, hg, max l₀ l₁, fun L _ hL E₀ hE₀ p φ hφ hφ0 μ hμ ↦ ?_⟩
-  have hΛ := isGreatest_of_isLowestEnergy ha hb hE₀
+/-- Every physical eigenvalue with one plaquette reversed comes from an
+odd vector in one of the four Ising sectors. -/
+theorem exists_frustrated_odd {a b : ℝ} {p : ZMod L × ZMod L}
+    {φ : StateSpace (ZMod L × ZMod L) ((ZMod L × ZMod L) × Bool)}
+    (hφ : φ ∈ (system (L := L)).physical) (hφ0 : φ ≠ 0) {μ : ℂ}
+    (hμ : frustratedHamiltonian L a b p φ = μ • φ) :
+    ∃ (s : ℤˣ × ℤˣ) (f : ((Fin 2 → ZMod L) → ℤ₂) → ℂ), f ≠ 0 ∧
+      (∀ U, f (flipAll U) = -f U) ∧
+      ((twistedMatrix (l := L) (torusSign ![s.2, s.1]) a b).map ((↑) : ℝ → ℂ)).mulVec f =
+        (-μ - ((b * L ^ 2 : ℝ) : ℂ)) • f := by
   -- the components
   obtain ⟨x, hx, rfl⟩ := exists_torusDualitySum_eq hφ
-  have hZ : ∀ {y : DualSpace (ZMod L × ZMod L)}, y ∈ dualConstraint L →
-      dualZ p y ∈ dualConstraint L := fun {y} hy ↦ by
-    rw [mem_dualConstraint_iff] at hy ⊢
-    intro ν hν
-    refine hy ν fun h0 ↦ hν ?_
-    rw [(dualBasis _).repr_apply_eq_mul_of_apply_eq_smul (dualZ p)
-      (fun μ ↦ ((μ p : ℤ) : ℂ)) (dualZ_dualBasis p) y ν, h0, mul_zero]
   have hzero := torusDualitySum_eq_zero (x := fun s ↦ twistedDualHamiltonian s a b (x s) +
       (2 * (b : ℂ)) • dualZ p (x s) - μ • x s) (fun s ↦ Submodule.sub_mem _
         (Submodule.add_mem _ (twistedDualHamiltonian_mem_dualConstraint s a b (hx s))
-          (Submodule.smul_mem _ _ (hZ (hx s)))) (Submodule.smul_mem _ μ (hx s))) (by
+          (Submodule.smul_mem _ _ (dualZ_mem_dualConstraint p (hx s))))
+        (Submodule.smul_mem _ μ (hx s))) (by
     rw [torusDualitySum_apply] at hμ ⊢
     simp only [map_sub, map_smul, sum_sub_distrib, ← frustratedHamiltonian_torusDualityMap]
     rw [map_sum] at hμ
@@ -321,28 +331,40 @@ theorem hasFrustrationGap_of_criterion {a β : ℝ} (ha : 0 ≤ a) (hβ : β < 0
     sub_eq_zero.1 (congrFun hzero s)
   -- an odd eigenvector of the Ising model
   set P := vertexEquiv L p with hP
-  set f : ((Fin 2 → ZMod L) → ℤ₂) → ℂ := fun U ↦ (signR (U P) : ℂ) * dualFourier (x s) U with hf
+  set f : ((Fin 2 → ZMod L) → ℤ₂) → ℂ := fun U ↦ (sgn (U P) : ℂ) * dualFourier (x s) U with hf
   have hodd : ∀ U, f (flipAll U) = -f U := fun U ↦ by
-    have h1 : signR (flipAll U P) = -signR (U P) := signR_ofAdd_mul _
+    have h1 : sgn (flipAll U P) = -sgn (U P) := signR_ofAdd_mul _
     rw [hf]
     dsimp only
     rw [dualFourier_even (hx s), h1]
     push_cast
     ring
   have hf0 : f ≠ 0 := fun h0 ↦ hs (dualFourier_injective (funext fun U ↦ by
-    have h1 := congrArg ((signR (U P) : ℂ) * ·) (congrFun h0 U)
+    have h1 := congrArg ((sgn (U P) : ℂ) * ·) (congrFun h0 U)
     simp only [hf, ← mul_assoc, signR_mul_self, one_mul, Pi.zero_apply, mul_zero] at h1
     rw [h1, map_zero, Pi.zero_apply]))
-  have hM := isHermitian_twistedMatrix (l := L) (torusSign ![s.2, s.1]) a b
   have hMf : ((twistedMatrix (torusSign (l := L) ![s.2, s.1]) a b).map
       ((↑) : ℝ → ℂ)).mulVec f = (-μ - ((b * L ^ 2 : ℝ) : ℂ)) • f := funext fun U ↦ by
     have h1 := dualFourier_frustrated s a b p (x s) U
     rw [hev, map_smul, Pi.smul_apply, smul_eq_mul, ← hP] at h1
     change _ = -_ - _ * f U at h1
     rw [Pi.smul_apply, smul_eq_mul]
-    have h2 : (signR (U P) : ℂ) * (μ * dualFourier (x s) U) = μ * f U := by rw [hf]; ring
+    have h2 : (sgn (U P) : ℂ) * (μ * dualFourier (x s) U) = μ * f U := by rw [hf]; ring
     rw [h2] at h1
     linear_combination h1
+  exact ⟨s, f, hf0, hodd, hMf⟩
+
+/-- **The energy of a reversed plaquette in the deconfined phase.** -/
+theorem hasFrustrationGap_of_criterion {a β : ℝ} (ha : 0 ≤ a) (hβ : β < 0)
+    (h : HasFiniteCriterion a β) : HasFrustrationGap a (-(2 * β)) := by
+  obtain ⟨C, c, g, hc, hg, l₀, hl₀⟩ := exists_low_spectrum ha hβ h
+  obtain ⟨l₁, hl₁⟩ := eventually_decay_lt C hc hg
+  set b := -(2 * β) with hbdef
+  have hb : 0 < b := by rw [hbdef]; linarith
+  refine ⟨g, hg, max l₀ l₁, fun L _ hL E₀ hE₀ p φ hφ hφ0 μ hμ ↦ ?_⟩
+  have hΛ := isGreatest_of_isLowestEnergy ha hb hE₀
+  obtain ⟨s, f, hf0, hodd, hMf⟩ := exists_frustrated_odd hφ hφ0 hμ
+  have hM := isHermitian_twistedMatrix (l := L) (torusSign ![s.2, s.1]) a b
   obtain ⟨i, hi, htop⟩ := hM.eq_eigenvalue_of_complex hf0 hMf
   refine ⟨-hM.eigenvalues i - b * L ^ 2, ?_, ?_⟩
   · push_cast at hi ⊢
@@ -367,12 +389,11 @@ theorem hasFrustrationGap_of_criterion {a β : ℝ} (ha : 0 ≤ a) (hβ : β < 0
     rw [Pi.zero_apply]
     linear_combination (-1 / 2 : ℂ) * h2
 
-/-- **The energy of a reversed plaquette closes**: if the odd states of the Ising model have no gap
-`m`, there is a gauge-invariant state of an energy of at most `E₀ + m` with the reversed sign at any
-one plaquette. -/
-theorem exists_frustrated_le {κ b E₀ m : ℝ} (hκ : 0 ≤ κ) (hb : 0 < b)
+/-- Failure of a lower bound on the odd gap gives a physical energy
+strictly below the corresponding threshold after a single reversal. -/
+theorem exists_frustrated_lt {κ b E₀ m : ℝ} (hκ : 0 ≤ κ) (hb : 0 < b)
     (hE₀ : IsLowestEnergy L κ b E₀) (h : ¬ HasOddGap L κ b m) (p : ZMod L × ZMod L) :
-    ∃ φ ∈ (system (L := L)).physical, φ ≠ 0 ∧ ∃ x : ℝ, x ≤ E₀ + m ∧
+    ∃ φ ∈ (system (L := L)).physical, φ ≠ 0 ∧ ∃ x : ℝ, x < E₀ + m ∧
       frustratedHamiltonian L κ b p φ = (x : ℂ) • φ := by
   have hM := isHermitian_twistedMatrix (l := L) (fun _ ↦ 1) κ b
   have hΛ := isGreatest_of_isLowestEnergy hκ hb hE₀
@@ -420,11 +441,11 @@ theorem exists_frustrated_le {κ b E₀ m : ℝ} (hκ : 0 ≤ κ) (hb : 0 < b)
   -- the state of the gauge theory
   set P := vertexEquiv L p with hP
   set y : DualSpace (ZMod L × ZMod L) :=
-    dualFourierEquiv.symm fun U ↦ (signR (U P) : ℂ) * (o U : ℂ) with hy
-  have hyf : dualFourier y = fun U ↦ (signR (U P) : ℂ) * (o U : ℂ) :=
+    dualFourierEquiv.symm fun U ↦ (sgn (U P) : ℂ) * (o U : ℂ) with hy
+  have hyf : dualFourier y = fun U ↦ (sgn (U P) : ℂ) * (o U : ℂ) :=
     dualFourierEquiv.apply_symm_apply _
   have hyc : y ∈ dualConstraint L := mem_dualConstraint_of_even fun U ↦ by
-    have h1 : signR (flipAll U P) = -signR (U P) := signR_ofAdd_mul _
+    have h1 : sgn (flipAll U P) = -sgn (U P) := signR_ofAdd_mul _
     rw [hyf]
     dsimp only
     rw [h1, hoodd]
@@ -433,7 +454,7 @@ theorem exists_frustrated_le {κ b E₀ m : ℝ} (hκ : 0 ≤ κ) (hb : 0 < b)
   have hy0 : y ≠ 0 := fun h0 ↦ hU₀ (by
     have h1 := congrFun hyf U₀
     rw [h0, map_zero, Pi.zero_apply] at h1
-    have h2 := congrArg ((signR (U₀ P) : ℂ) * ·) h1
+    have h2 := congrArg ((sgn (U₀ P) : ℂ) * ·) h1
     simp only [mul_zero, ← mul_assoc, signR_mul_self, one_mul] at h2
     exact Complex.ofReal_eq_zero.1 h2.symm)
   refine ⟨torusDualityMap 1 y, torusDualityMap_mem_physical 1 y,
@@ -446,7 +467,7 @@ theorem exists_frustrated_le {κ b E₀ m : ℝ} (hκ : 0 ≤ κ) (hb : 0 < b)
   have hone : (![(1 : ℤˣ × ℤˣ).2, (1 : ℤˣ × ℤˣ).1] : Fin 2 → ℤˣ) = 1 := by
     funext i
     fin_cases i <;> rfl
-  have h2 : (fun U ↦ (signR (U P) : ℂ) * dualFourier y U) = fun U ↦ (o U : ℂ) := funext fun U ↦ by
+  have h2 : (fun U ↦ (sgn (U P) : ℂ) * dualFourier y U) = fun U ↦ (o U : ℂ) := funext fun U ↦ by
     rw [hyf]
     dsimp only
     rw [← mul_assoc, signR_mul_self, one_mul]
@@ -458,11 +479,21 @@ theorem exists_frustrated_le {κ b E₀ m : ℝ} (hκ : 0 ≤ κ) (hb : 0 < b)
     push_cast
     rfl
   rw [← hP, hone, torusSign_one, h2, h3, congrFun h2 U] at h1
-  have h4 := congrArg ((signR (U P) : ℂ) * ·) h1
+  have h4 := congrArg ((sgn (U P) : ℂ) * ·) h1
   simp only [← mul_assoc, signR_mul_self, one_mul] at h4
   rw [h4, map_smul, Pi.smul_apply, smul_eq_mul, hyf]
   push_cast
   ring
+
+/-- **The energy of a reversed plaquette closes**: if the odd states of the Ising model have no gap
+`m`, there is a gauge-invariant state of an energy of at most `E₀ + m` with the reversed sign at any
+one plaquette. -/
+theorem exists_frustrated_le {κ b E₀ m : ℝ} (hκ : 0 ≤ κ) (hb : 0 < b)
+    (hE₀ : IsLowestEnergy L κ b E₀) (h : ¬ HasOddGap L κ b m) (p : ZMod L × ZMod L) :
+    ∃ φ ∈ (system (L := L)).physical, φ ≠ 0 ∧ ∃ x : ℝ, x ≤ E₀ + m ∧
+      frustratedHamiltonian L κ b p φ = (x : ℂ) • φ := by
+  obtain ⟨φ, hφ, hφ0, x, hx, he⟩ := exists_frustrated_lt hκ hb hE₀ h p
+  exact ⟨φ, hφ, hφ0, x, hx.le, he⟩
 
 /-! ### The phase diagram -/
 

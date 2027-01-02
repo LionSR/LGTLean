@@ -25,7 +25,6 @@ the Hamiltonian layers.
 open Matrix
 open scoped Matrix.Norms.Frobenius
 
-set_option backward.isDefEq.respectTransparency false
 set_option linter.unusedDecidableInType false
 
 noncomputable section

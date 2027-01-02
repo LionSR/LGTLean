@@ -123,11 +123,11 @@ theorem abs_expect_massSign_add_le {L K : ℕ} {n : Type*} [Fintype n] [Decidabl
     (hK : L + 1 = 2 * K) {x a : ℝ} (hx : 0 < x) (ha : 0 < a) {u : Fin L → Matrix n n ℂ}
     (hu : ∀ e, u e ∈ Matrix.unitaryGroup n ℂ) {v : FermionFock.Fock (n × Fin (L + 1))} (hv : v ≠ 0)
     (h : FermionFock.oneBody (StaggeredDirac.hamiltonian (Schwinger.chain L)
-        (fun e ↦ (x : ℂ) • u e) sign (2 * √x * a)) v =
+        (fun e ↦ (x : ℂ) • u e) (chainStaggering L) (2 * √x * a)) v =
       (FermionFock.freeEnergy (StaggeredDirac.isSelfAdjoint_hamiltonian (Schwinger.chain L)
-        (fun e ↦ (x : ℂ) • u e) sign (2 * √x * a)) : ℂ) • v) :
+        (fun e ↦ (x : ℂ) • u e) (chainStaggering L) (2 * √x * a)) : ℂ) • v) :
     ‖(√x / (2 * K) : ℝ) * FermionFock.expect v
-        (FermionFock.oneBody (StaggeredDirac.massSign n sign)) +
+        (FermionFock.oneBody (StaggeredDirac.massSign n (chainStaggering L))) +
       (Fintype.card n * bulkCondensate a x : ℝ)‖ ≤ Fintype.card n * (3 * √x / (4 * K)) := by
   have hs : 0 < √x := Real.sqrt_pos.mpr hx
   have hs2 : √x ^ 2 = x := Real.sq_sqrt hx.le

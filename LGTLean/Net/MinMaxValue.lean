@@ -181,6 +181,39 @@ theorem mem_minMaxBoundsOn_of_compression (hJ : Function.Injective J)
 
 end Compression
 
+/-- **The converse Rayleigh bound** in arbitrary dimension. The eigenvectors need only
+be independent. Inside a multiple eigenspace they need not be orthogonal. -/
+theorem mem_minMaxBoundsOn_of_eigenvectors (hT : IsAdjoint b T T)
+    {v : Fin (k + 1) → M} (hv : LinearIndependent ℂ v) (hL : ∀ i, v i ∈ L)
+    {t : Fin (k + 1) → ℝ} (ht : ∀ i, T (v i) = (t i : ℂ) • v i)
+    {e : ℝ} (he : ∀ i, t i ≤ e) : e ∈ minMaxBoundsOn b T L k := by
+  refine ⟨Submodule.span ℂ (Set.range v), Submodule.span_le.mpr (Set.range_subset_iff.mpr hL),
+    by rw [finrank_span_eq_card hv, Fintype.card_fin], fun x hx ↦ ?_⟩
+  obtain ⟨a, rfl⟩ := (Submodule.mem_span_range_iff_exists_fun ℂ).mp hx
+  -- Factor the difference of the forms on the span as a norm square.
+  let u := fun i ↦ a i • v i
+  let y := ∑ i, (√(e - t i) : ℂ) • u i
+  have hu (i) : T (u i) = (t i : ℂ) • u i := by
+    unfold u
+    rw [map_smul, ht, smul_comm]
+  have h : basisInner b y y = (e : ℂ) * basisInner b (∑ i, u i) (∑ i, u i) -
+      basisInner b (∑ i, u i) (T (∑ i, u i)) := by
+    simp only [y, map_sum, LinearMap.sum_apply, Finset.mul_sum, ← Finset.sum_sub_distrib]
+    refine Finset.sum_congr rfl fun j _ ↦ Finset.sum_congr rfl fun i _ ↦ ?_
+    simp only [hu, map_smul, map_smulₛₗ, LinearMap.smul_apply,
+      Complex.conj_ofReal, smul_eq_mul]
+    by_cases hij : t i = t j
+    · rw [hij, ← mul_assoc, ← Complex.ofReal_mul, Real.mul_self_sqrt (sub_nonneg.mpr (he j)),
+        Complex.ofReal_sub, sub_mul]
+    have h0 := hT (u i) (u j)
+    simp only [hu, map_smul, map_smulₛₗ, LinearMap.smul_apply,
+      Complex.conj_ofReal, smul_eq_mul] at h0
+    rw [(mul_eq_mul_right_iff.mp h0).resolve_left (Complex.ofReal_injective.ne hij)]
+    ring
+  have hn := (Complex.nonneg_iff.mp (basisInner_self_nonneg b y)).1
+  rw [h, Complex.sub_re, Complex.re_ofReal_mul] at hn
+  exact sub_nonneg.mp hn
+
 /-! ### Eigenvectors in finite dimension -/
 
 section Finite

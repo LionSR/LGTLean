@@ -1,0 +1,64 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\input{command}
+
+\title{The coefficient in a bound for truncated spin correlations}
+\author{}
+\date{2026-12-29}
+
+\begin{document}
+\maketitle
+\gapnote{false-source}{resolved}
+
+\section{Source}
+H.~Duminil-Copin, S.~Goswami and A.~Raoufi,
+\emph{Exponential decay of truncated correlations for the Ising model
+in any dimension for all but the critical temperature},
+\href{https://arxiv.org/abs/1808.00439v2}{arXiv:1808.00439v2},
+Lemma~1.2, (1.6), \path{Correlation_decay_revision.tex}, lines 180--185.
+
+\section{Singleton supports}
+The upper bound in (1.6) has the factor $2^{|A|+|B|-4}$. Take two
+neighbouring sites with a single bond and let $A,B$ be the two
+singletons. The bound would give $c\le c/4$ for the covariance $c$
+of the two spins. In fact, for the four unnormalized weights
+\[
+  w(s,t)=(1+u st)\,\phi_1(s)\phi_2(t),\qquad s,t\in\{-1,1\},
+\]
+write $Z=\sum_{s,t}w(s,t)$. A direct computation gives
+\[
+  c=\frac{4(w(+,+)w(-,-)-w(+,-)w(-,+))}{Z^2}
+   =\frac{16 u\prod_{i=1}^2\phi_i(+)\phi_i(-)}{Z^2}>0
+\]
+whenever $0<u<1$ and the site weights are positive. This includes
+$u=\tanh\beta$ at any finite $\beta>\beta_c$ with fixed plus exterior,
+since each fixed plus neighbour multiplies $\phi_i(s)$ by
+$\exp(\beta s)$. The factor $\cosh\beta$ in the bond weight cancels.
+See \path{LGT.Ising.fieldCovariance.one_bond} and
+\path{LGT.Ising.fieldCovariance.singleton_violation}.
+
+\section{A uniform coefficient}
+Let $f,g$ be real functions supported on $A,B$, respectively, with
+$|f|,|g|\le 1$. Put $F=\sum_{x\in A}\sigma_x$ and
+$G=\sum_{y\in B}\sigma_y$. When an ordered change of configuration
+alters $f$, it increases $F$ by at least two. Thus $F\pm f$ and
+$G\pm g$ are increasing. Applying positive association to the four
+pairs and adding in pairs gives
+\[
+  |\operatorname{Cov}(f,g)|\le \operatorname{Cov}(F,G)
+  =\sum_{x\in A,\, y\in B}\operatorname{Cov}(\sigma_x,\sigma_y).
+\]
+This holds with arbitrary finite fields. For spin products and fields
+favouring plus, the Griffiths inequality also gives the lower bound zero.
+Consequently coefficient one suffices throughout (1.6) and is optimal
+uniformly. This replacement preserves the consequence for exponential
+decay with fixed supports.
+
+The statements are \path{LGT.Ising.fieldCovariance.abs_le_sum} and
+\path{LGT.Ising.fieldCovariance.spin_bounds}. The proof of the latter
+uses singleton couplings $(\phi_i(+)-\phi_i(-))/(\phi_i(+)+\phi_i(-))$.
+The formal results are finite-volume inequalities.
+\end{document}

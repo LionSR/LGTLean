@@ -408,6 +408,10 @@ theorem diag_mul_creation {ε : Config X → ℂ}
   rw [mul_smul_comm, diag_mul_create σ hε, smul_mul_assoc]
   module
 
+/-- The configuration `z` with the excitations of `x` removed. -/
+def removeExc {E : Type*} {X : E → Type*} [∀ e, DecidableEq (X e)] (o x z : Config X) : Config X :=
+    fun e ↦ if x e = o e then z e else o e
+
 end ProductVacuum
 
 end LGT

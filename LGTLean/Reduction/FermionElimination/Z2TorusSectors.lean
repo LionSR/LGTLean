@@ -115,10 +115,10 @@ eigenvalues of the strings of `Z` around the row `y = 0` and the column `x = 0`,
 `LGT.Z2.windingConfig w`. Source: arXiv:1805.05347, lines 399–403 and 446. -/
 theorem tmul_zString_mul_of_torusSector (w : ℤˣ × ℤˣ) {Ψ : 𝒜 ⊗[ℂ] Q}
     (hplaq : ∀ v, (1 ⊗ₜ zString q (squarePlaquette v)) * Ψ = Ψ)
-    (hrow : (1 ⊗ₜ zString q (Z2.rowLoop (L := L) 0)) * Ψ = sgn w.1 • Ψ)
-    (hcol : (1 ⊗ₜ zString q (Z2.columnLoop (L := L) 0)) * Ψ = sgn w.2 • Ψ)
+    (hrow : (1 ⊗ₜ zString q (Z2.rowLoop (L := L) 0)) * Ψ = unitSign w.1 • Ψ)
+    (hcol : (1 ⊗ₜ zString q (Z2.columnLoop (L := L) 0)) * Ψ = unitSign w.2 • Ψ)
     {x : ZMod L × ZMod L} (p : (squareTorus L).Path x x) :
-    (1 ⊗ₜ zString q p) * Ψ = sgn (p.holonomy (Z2.windingConfig w)) • Ψ := by
+    (1 ⊗ₜ zString q p) * Ψ = unitSign (p.holonomy (Z2.windingConfig w)) • Ψ := by
   refine tmul_zString_mul_of_generates q hq (torusLoops L) (Z2.windingConfig w) ?_ ?_ p
   · intro z hz y r
     refine Z2.holonomy_eq_of_flat
@@ -127,7 +127,7 @@ theorem tmul_zString_mul_of_torusSector (w : ℤˣ × ℤˣ) {Ψ : 𝒜 ⊗[ℂ]
     rw [Z2.winding_eq_holonomy, Z2.winding_eq_holonomy]
     exact Prod.ext (hz (.inr false)) (hz (.inr true))
   · rintro (v | _ | _)
-    · simp only [torusLoops, Z2.holonomy_squarePlaquette_windingConfig, sgn, Units.val_one,
+    · simp only [torusLoops, Z2.holonomy_squarePlaquette_windingConfig, unitSign, Units.val_one,
         Int.cast_one, one_smul, hplaq]
     · simp only [torusLoops, holonomy_rowLoop_windingConfig, hrow]
     · simp only [torusLoops, holonomy_columnLoop_windingConfig, hcol]
@@ -148,8 +148,8 @@ theorem isometry_z2Average_torusSector (w : ℤˣ × ℤˣ) :
 theorem z2Average_mul_tmul_zConfigProj_mul_torus (w : ℤˣ × ℤˣ) {Ψ : 𝒜 ⊗[ℂ] Q}
     (hG : ∀ s, (GS.z2Gauge hJW q hq s : 𝒜 ⊗[ℂ] Q) * Ψ = Ψ)
     (hplaq : ∀ v, (1 ⊗ₜ zString q (squarePlaquette v)) * Ψ = Ψ)
-    (hrow : (1 ⊗ₜ zString q (Z2.rowLoop (L := L) 0)) * Ψ = sgn w.1 • Ψ)
-    (hcol : (1 ⊗ₜ zString q (Z2.columnLoop (L := L) 0)) * Ψ = sgn w.2 • Ψ) :
+    (hrow : (1 ⊗ₜ zString q (Z2.rowLoop (L := L) 0)) * Ψ = unitSign w.1 • Ψ)
+    (hcol : (1 ⊗ₜ zString q (Z2.columnLoop (L := L) 0)) * Ψ = unitSign w.2 • Ψ) :
     GS.z2Average hJW q hq ∅ * (1 ⊗ₜ zConfigProj q hq (Z2.windingConfig w)) * Ψ = (2 : ℂ) • Ψ :=
   GS.z2Average_mul_tmul_zConfigProj_mul hJW q hq Z2.squareTorus_connected _ hG
     fun _ p ↦ tmul_zString_mul_of_torusSector q hq w hplaq hrow hcol p
@@ -163,14 +163,14 @@ theorem tmul_zString_mul_z2Average_mul_tmul_torusSector (w : ℤˣ × ℤˣ) :
       GS.z2Average hJW q hq ∅ * (1 ⊗ₜ zConfigProj q hq (Z2.windingConfig w))) ∧
     (1 ⊗ₜ zString q (Z2.rowLoop (L := L) 0)) *
         (GS.z2Average hJW q hq ∅ * (1 ⊗ₜ zConfigProj q hq (Z2.windingConfig w))) =
-      sgn w.1 • (GS.z2Average hJW q hq ∅ * (1 ⊗ₜ zConfigProj q hq (Z2.windingConfig w))) ∧
+      unitSign w.1 • (GS.z2Average hJW q hq ∅ * (1 ⊗ₜ zConfigProj q hq (Z2.windingConfig w))) ∧
     (1 ⊗ₜ zString q (Z2.columnLoop (L := L) 0)) *
         (GS.z2Average hJW q hq ∅ * (1 ⊗ₜ zConfigProj q hq (Z2.windingConfig w))) =
-      sgn w.2 • (GS.z2Average hJW q hq ∅ * (1 ⊗ₜ zConfigProj q hq (Z2.windingConfig w))) := by
+      unitSign w.2 • (GS.z2Average hJW q hq ∅ * (1 ⊗ₜ zConfigProj q hq (Z2.windingConfig w))) := by
   refine ⟨fun v ↦ ?_, ?_, ?_⟩
   · rw [GS.tmul_zString_mul_z2Average_mul_tmul_zConfigProj hJW q hq,
       Z2.holonomy_squarePlaquette_windingConfig]
-    simp [sgn]
+    simp [unitSign]
   · rw [GS.tmul_zString_mul_z2Average_mul_tmul_zConfigProj hJW q hq,
       holonomy_rowLoop_windingConfig]
   · rw [GS.tmul_zString_mul_z2Average_mul_tmul_zConfigProj hJW q hq,
@@ -183,8 +183,8 @@ projection `(1 + w₁ R)/2 · (1 + w₂ C)/2` of the strings `R`, `C` of `Z` aro
 and the column `x = 0` (arXiv:1805.05347, line 446). -/
 def windingProj (w : ℤˣ × ℤˣ) : 𝒜 ⊗[ℂ] Q :=
   letI := zAlgebraCommRing q hq
-  zIncl q 𝒜 (halfProj (sgn w.1) (((Z2.rowLoop (L := L) 0).linkList.map (zOf q)).prod) *
-    halfProj (sgn w.2) (((Z2.columnLoop (L := L) 0).linkList.map (zOf q)).prod))
+  zIncl q 𝒜 (halfProj (unitSign w.1) (((Z2.rowLoop (L := L) 0).linkList.map (zOf q)).prod) *
+    halfProj (unitSign w.2) (((Z2.columnLoop (L := L) 0).linkList.map (zOf q)).prod))
 
 omit [NeZero L] in
 /-- The projections onto the four windings sum to `1`. -/
@@ -209,10 +209,10 @@ omit [NeZero L] in
 (arXiv:1805.05347, line 446). -/
 theorem tmul_zString_rowLoop_mul_windingProj (w : ℤˣ × ℤˣ) :
     (1 ⊗ₜ zString q (Z2.rowLoop (L := L) 0)) * windingProj (𝒜 := 𝒜) q hq w =
-      sgn w.1 • windingProj q hq w := by
+      unitSign w.1 • windingProj q hq w := by
   let _ := zAlgebraCommRing q hq
   rw [windingProj, zString_eq_prod, ← zIncl_apply, ← map_mul, ← mul_assoc,
-    mul_halfProj (list_prod_mul_self (zOf_mul_self q) _) (sgn_mul_self _), smul_mul_assoc,
+    mul_halfProj (list_prod_mul_self (zOf_mul_self q) _) (unitSign_mul_self _), smul_mul_assoc,
     map_smul]
 
 omit [NeZero L] in
@@ -220,10 +220,10 @@ omit [NeZero L] in
 (arXiv:1805.05347, line 446). -/
 theorem tmul_zString_columnLoop_mul_windingProj (w : ℤˣ × ℤˣ) :
     (1 ⊗ₜ zString q (Z2.columnLoop (L := L) 0)) * windingProj (𝒜 := 𝒜) q hq w =
-      sgn w.2 • windingProj q hq w := by
+      unitSign w.2 • windingProj q hq w := by
   let _ := zAlgebraCommRing q hq
   rw [windingProj, zString_eq_prod, ← zIncl_apply, ← map_mul, mul_left_comm,
-    mul_halfProj (list_prod_mul_self (zOf_mul_self q) _) (sgn_mul_self _), mul_smul_comm,
+    mul_halfProj (list_prod_mul_self (zOf_mul_self q) _) (unitSign_mul_self _), mul_smul_comm,
     map_smul]
 
 /-- The `ℤ₂` gauge transformations commute with the projections onto the windings. -/
@@ -281,8 +281,8 @@ the horizontal links of the column `x = 0`, `w.2` on the vertical links of the r
 theorem twist_hopCoupling_link (c : (ZMod L × ZMod L) × Bool → ℤˣ) {h : H}
     {e : (ZMod L × ZMod L) × Bool}
     (hh : K.hop h = ⟨(squareTorus L).src e, (squareTorus L).dst e, .forward e (.nil _)⟩) :
-    (K.twist c).hopCoupling h = sgn (c e) * K.hopCoupling h := by
-  change sgn ((K.hop h).2.2.holonomy c) * _ = _
+    (K.twist c).hopCoupling h = unitSign (c e) * K.hopCoupling h := by
+  change unitSign ((K.hop h).2.2.holonomy c) * _ = _
   rw [hh]
   simp [Lattice.Path.holonomy]
 

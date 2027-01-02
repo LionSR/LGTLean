@@ -227,7 +227,7 @@ theorem IsClosedDerivation.exp_mem_rotated {δ : A →ₗ.[ℂ] A} (hδ : IsClos
   have h1 := hδ.exp_mem_tsum h
   rw [← duhamel_eq_tsum] at h1
   convert h1 using 2
-  rw [rotated, sub_mul, mul_assoc _ (exp (-S)), DirectRotation.exp_neg_mul_exp, mul_one,
+  rw [rotated, sub_mul, mul_assoc _ (exp (-S)), ProductFormula.exp_neg_mul_exp, mul_one,
     sub_sub_cancel]
 
 /-- **The first-order bound** `‖W' - (W - R)‖ ≤ ‖[S, W]‖ + ‖[S, R]‖ / 2`. -/

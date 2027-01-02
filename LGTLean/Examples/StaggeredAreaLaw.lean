@@ -141,7 +141,7 @@ theorem IsLinkBasis.hasLowStatesAreaLaw
     {μ : Measure (specialUnitaryGroup (Fin N) ℂ)} [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant]
     [μ.IsOpenPosMeasure] {ι : Type*} [Fintype ι] [DecidableEq ι]
     {T : ι → lieAlgebra (specialUnitaryHom (Fin N))}
-    (hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b ev o
+    (hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem T b ev o
       (fundamentalCasimir (Fin N))) (hT : IsColourBasis T) {J : Type} [Fintype J] [Nonempty J]
     (hJ : Fintype.card J ≤ 2)
     {Ψ : J → ConfigL2 ((ZMod L × ZMod L) × Bool ⊕ ZMod L × ZMod L) (κ × Finset (Fin N))}
@@ -185,7 +185,7 @@ theorem exists_areaLaw_staggered_squareTorus {N : ℕ} (hN : 3 ≤ N)
     {T : ι → lieAlgebra (specialUnitaryHom (Fin N))} (hT : IsColourBasis T)
     (hTh : ∀ c, (T c).val.IsHermitian) :
     ∃ (κ : Type) (b : Module.Basis κ ℂ (Space (specialUnitaryHom (Fin N)))) (ev : κ → ℝ) (o : κ),
-      IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b ev o
+      IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem T b ev o
         (fundamentalCasimir (Fin N)) ∧
       ∀ {K : ℝ}, 1 ≤ K → ∃ x₀ : ℝ, 0 < x₀ ∧ ∀ {a θ : ℝ}, 0 < a → 0 < θ → θ ≤ x₀ * a →
         ∀ (m₁ : ℝ) (ℓ : ℕ), Even ℓ → ∃ (S Δ : ℝ) (L₀ : ℕ), 0 ≤ S ∧ 0 < Δ ∧

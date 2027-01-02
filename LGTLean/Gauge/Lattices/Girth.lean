@@ -48,7 +48,7 @@ theorem isTriangleFree_squareTorus (hL : 4 ≤ L) : (squareTorus L).IsTriangleFr
 theorem girth_squareTorus (hL : 4 ≤ L) : (squareTorus L).girth = 4 := by
   have : Fact (1 < L) := ⟨by omega⟩
   exact (isTriangleFree_squareTorus hL).girth_eq_four (p := squarePlaquette (0, 0)) rfl
-    (by simp [squarePlaquette, Lattice.Path.links])
+    (by simp [squarePlaquette, rectangularPlaquette, Lattice.Path.links])
 
 /-- The sum of the coordinates increases by one along every link of the hypercubic torus. -/
 theorem sum_hypercubicTorus_dst (e : (Fin d → ZMod L) × Fin d) :

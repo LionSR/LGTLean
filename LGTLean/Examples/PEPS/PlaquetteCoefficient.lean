@@ -173,7 +173,8 @@ private theorem trace_pow (η : ℂ) (g : (ZMod L × ZMod L) × Bool → SU2) (k
 
 /-! ### The plaquettes -/
 
-private theorem ε_mul_ε : ε * ε = -1 := by
+/-- The antisymmetric tensor squares to `-1`. -/
+theorem ε_mul_ε : ε * ε = -1 := by
   ext i j
   fin_cases i <;> fin_cases j <;> simp [ε, Matrix.mul_apply, Fin.sum_univ_two]
 
@@ -407,11 +408,6 @@ theorem coeff_amplitude_four :
     Finset.sum_congr rfl fun x _ ↦ trace_plaquette hbip g x, ← Finset.mul_sum]
   push_cast
   ring
-
-omit [NeZero L] in
-private theorem continuous_linkFactor (e : (ZMod L × ZMod L) × Bool) :
-    Continuous fun g : (ZMod L × ZMod L) × Bool → SU2 ↦ linkFactor even g e :=
-  ((continuous_stagger_doublet _).comp ((continuous_apply e).inv)).matrix_conjTranspose
 
 private theorem continuous_coeff_amplitude (j : ℕ) :
     Continuous fun g ↦ (amplitude even η g).coeff j := by

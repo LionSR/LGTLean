@@ -31,36 +31,6 @@ namespace LGT
 
 namespace FermionicPEPS
 
-/-- The union of the supports of a connected set of terms is connected by bonds, if every support
-is. -/
-theorem IsSiteConnected.biUnion {𝕊 𝔹 ι : Type*} [Fintype 𝔹] [DecidableEq 𝕊] [DecidableEq ι]
-    {Λ : Lattice 𝕊 𝔹} {S : ι → Finset 𝕊} (hS : ∀ i, IsSiteConnected Λ (S i)) {Q : Finset ι}
-    (hQ : IsConnectedFamily S Q) : IsSiteConnected Λ (Q.biUnion S) := by
-  classical
-  obtain ⟨i₀, hi₀⟩ := hQ.1
-  refine ⟨(hS i₀).1.mono (subset_biUnion_of_mem S hi₀), fun U hU hne hUQ ↦ ?_⟩
-  by_cases h1 : ∃ i ∈ Q, (U ∩ S i).Nonempty ∧ U ∩ S i ≠ S i
-  · -- a term with sites in `U` and outside
-    obtain ⟨i, hi, h2, h3⟩ := h1
-    have h4 : ∀ {s}, s ∈ S i \ (U ∩ S i) → s ∈ Q.biUnion S \ U := fun {s} hs ↦ by
-      obtain ⟨h5, h6⟩ := mem_sdiff.1 hs
-      exact mem_sdiff.2 ⟨mem_biUnion.2 ⟨i, hi, h5⟩, fun h7 ↦ h6 (mem_inter.2 ⟨h7, h5⟩)⟩
-    obtain ⟨b, h⟩ := (hS i).2 _ inter_subset_right h2 h3
-    exact ⟨b, h.imp (fun h ↦ ⟨(mem_inter.1 h.1).1, h4 h.2⟩) fun h ↦ ⟨(mem_inter.1 h.1).1, h4 h.2⟩⟩
-  -- otherwise `U` is a union of supports
-  have h2 : ∀ i ∈ Q, ∀ s ∈ S i, s ∈ U → S i ⊆ U := fun i hi s hs hsU ↦ by
-    by_contra h3
-    exact h1 ⟨i, hi, ⟨s, mem_inter.2 ⟨hsU, hs⟩⟩, fun h4 ↦ h3 (inter_eq_right.1 h4)⟩
-  obtain ⟨i, hi, h3⟩ := hQ.2 (Q.filter fun i ↦ S i ⊆ U) (filter_subset _ _) (by
-    obtain ⟨s, hs⟩ := hne
-    obtain ⟨i, hi, h3⟩ := mem_biUnion.1 (hU hs)
-    exact ⟨i, mem_filter.2 ⟨hi, h2 i hi s h3 hs⟩⟩) fun h3 ↦ hUQ (hU.antisymm
-      (biUnion_subset.2 fun i hi ↦ (filter_eq_self.1 h3) i hi))
-  obtain ⟨s, hs, h4⟩ := not_disjoint_iff.1 h3
-  obtain ⟨j, hj, h5⟩ := mem_biUnion.1 h4
-  obtain ⟨hjQ, h6⟩ := mem_sdiff.1 hj
-  exact (h6 (mem_filter.2 ⟨hjQ, h2 j hjQ s h5 ((mem_filter.1 hi).2 hs)⟩)).elim
-
 variable {𝕊 𝔹 : Type*} [Fintype 𝕊] [LinearOrder 𝕊] [Fintype 𝔹] [LinearOrder 𝔹] {α : Type*}
   [Fintype α] [DecidableEq α] {o : α} {p : 𝕊 → α → ZMod 2} (hp : ∀ s, p s o = 0) {ι : Type*}
   [Fintype ι] [DecidableEq ι] {S : ι → Finset 𝕊} {ε : 𝕊 → α → ℝ}

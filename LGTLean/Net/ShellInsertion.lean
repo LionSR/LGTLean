@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Net.GroupClusters
+import LGTLean.Net.LinkShielding
 
 /-!
 # Insertions in random clusters of a finite abelian group
@@ -236,14 +237,6 @@ theorem ins_mul (h : HasCutoff r K K' Λ Λ' O)
 
 /-! ### Complex means -/
 
-omit [AddCommGroup B] [Finite B] [Fintype V] [DecidableEq V] [Fintype B] in
-theorem mean_outerValues_eq_of_agree' {f : ClusterFactor E} {p : E → ℝ} {K η : Finset E}
-    {F G : Finset E → ℝ} (h : ∀ A ⊆ K, F (A ∪ η \ K) = G (A ∪ η \ K)) :
-    FactorClusters.mean f (outerValues K p η) F = FactorClusters.mean f (outerValues K p η) G := by
-  rw [FactorClusters.mean, FactorClusters.mean, sum_outerValues, sum_outerValues]
-  congr 1
-  exact sum_congr rfl fun A hA ↦ by rw [h A (mem_powerset.1 hA)]
-
 section Mean
 
 variable {f : ClusterFactor E} {p : E → ℝ}
@@ -379,10 +372,10 @@ theorem norm_cmean_mul_sub_le {B' : Finset E} {F G : Finset E → ℂ} (hG : ∀
         exacts [(h6 (hA h5)).elim, ⟨h5.1.1, h6⟩]
       · rintro ⟨h5, h6⟩
         exact ⟨.inr ⟨⟨h5, h6⟩, h6⟩, h6⟩
-    have h5 := mean_outerValues_eq_of_agree' (f := f) (p := p) (K := B') (η := O \ B')
+    have h5 := FactorClusters.mean_outerValues_eq_of_agree (f := f) (p := p) (K := B') (η := O \ B')
       (F := fun O' ↦ (F O' * G O).re) (G := fun O' ↦ (F O' * G O').re) fun A hA ↦ by
         rw [h4 A hA]
-    have h6 := mean_outerValues_eq_of_agree' (f := f) (p := p) (K := B') (η := O \ B')
+    have h6 := FactorClusters.mean_outerValues_eq_of_agree (f := f) (p := p) (K := B') (η := O \ B')
       (F := fun O' ↦ (F O' * G O).im) (G := fun O' ↦ (F O' * G O').im) fun A hA ↦ by
         rw [h4 A hA]
     rw [cmean_eq, cmean_eq, h5, h6]

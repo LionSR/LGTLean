@@ -103,15 +103,15 @@ theorem groundConfig_add_le (hg : 0 < g2) (hμ : 0 < μ) (hΔg : Δ ≤ g2 / 2) 
     Finset.sum_congr rfl fun e _ ↦ by simp [u1Electric]
   rw [h2] at h1
   have h3 : 0 ≤ electricEnergy g2 q.2 := Finset.sum_nonneg fun e _ ↦ by positivity
-  have h4 : ∀ v ∈ Finset.univ, 0 ≤ occ (q.1 v) := fun v _ ↦ occ_nonneg _
+  have h4 : ∀ v ∈ Finset.univ, 0 ≤ Boson.level (q.1 v) := fun v _ ↦ Boson.level_nonneg _
   by_cases h5 : q.2 = 0
   · have h6 : q.1 ≠ 0 := fun h ↦ hq (Prod.ext h h5)
     obtain ⟨v, hv⟩ := Function.ne_iff.mp h6
-    have h7 : (1 : ℝ) ≤ occ (q.1 v) := by
+    have h7 : (1 : ℝ) ≤ Boson.level (q.1 v) := by
       have h8 : 1 ≤ q.1 v true + q.1 v false := by
         by_contra! h9
         exact hv (funext fun b ↦ by cases b <;> simp <;> omega)
-      rw [occ]
+      rw [Boson.level]
       exact_mod_cast h8
     have h8 := mul_le_mul_of_nonneg_left (h7.trans (Finset.single_le_sum h4 (Finset.mem_univ v)))
       hμ.le

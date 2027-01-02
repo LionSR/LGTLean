@@ -3,6 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import LGTLean.Gauge.InterlacingCutSign
 import LGTLean.Models.YangMills.FermionSites
 import LGTLean.Net.ControlledEntropy
 import LGTLean.Reduction.BoxEntropy
@@ -76,10 +77,8 @@ variable {G : Type*} [Group G] {n : Type*} [Fintype n] [DecidableEq n] {D : G �
 
 local notation "𝐒" => siteSystem b bm Λ matter
 
-variable (Λ s) in
-/-- **The sign of a configuration** of the links with the parities `s`: `(-1)^{q(p)}`. -/
-def configSign (k : E ⊕ V → κ × m) : ℂ :=
-  pairSignValue Λ.interlacedPairs fun e ↦ s (k (.inl e)).1
+export InterlacingSign (configSign exists_configSign_eq_mul)
+export BoxEntropy (sum_norm_sq_splitMatrix_le)
 
 variable (b bm Λ matter z) in
 /-- **The sign that absorbs the strings**, on the square-summable functions. -/
@@ -203,127 +202,6 @@ theorem hermitianTerm_eq_signL2 {f : κ × m → ℕ} {S : Finset (E ⊕ V)}
   rfl
 
 /-! ### The entropy -/
-
-omit [LinearOrder V] [Fintype V] [DecidableEq E] [Fintype E] hz2 hs hl in
-/-- The finite sections of the coefficients of a unit vector have norm at most one. -/
-theorem sum_norm_sq_splitMatrix_le {𝔼 X : Type*} [DecidableEq 𝔼] {Ω : ConfigL2 𝔼 X}
-    (hΩ : ‖Ω‖ = 1) (S : Finset 𝔼)
-    (t : Finset ({e // e ∈ S} → X)) (t' : Finset ({e // e ∉ S} → X)) :
-    ∑ x ∈ t, ∑ y ∈ t', ‖splitMatrix Ω S x y‖ ^ 2 ≤ 1 := by
-  classical
-  let g : ({e // e ∈ S} → X) × ({e // e ∉ S} → X) → 𝔼 → X :=
-    fun q e ↦ if h : e ∈ S then q.1 ⟨e, h⟩ else q.2 ⟨e, h⟩
-  have hg : Function.Injective g := fun q q' h ↦ by
-    refine Prod.ext (funext fun e ↦ ?_) (funext fun e ↦ ?_)
-    · simpa only [g, dite_eq_left e.property] using congrFun h e
-    · simpa only [g, dite_eq_right e.property] using congrFun h e
-  have h1 : Summable fun k ↦ ‖Ω k‖ ^ 2 := memℓp_two_iff.1 (lp.memℓp Ω)
-  have h2 : ∑' k, ‖Ω k‖ ^ 2 = 1 := by
-    rw [tsum_norm_sq, hΩ, one_pow]
-  rw [← Finset.sum_product', ← h2]
-  calc ∑ q ∈ t ×ˢ t', ‖splitMatrix Ω S q.1 q.2‖ ^ 2 =
-        ∑ k ∈ (t ×ˢ t').map ⟨g, hg⟩, ‖Ω k‖ ^ 2 := by rw [Finset.sum_map]; rfl
-    _ ≤ _ := h1.sum_le_tsum _ fun _ _ ↦ sq_nonneg _
-
-omit [LinearOrder V] [Fintype V] [DecidableEq E] [Fintype E] hz2 hs hl in
-/-- Multiplication with contractions that depend on one side only does not increase the entropy. -/
-theorem _root_.LGT.BoxEntropy.configEntropy_le_of_sign {𝔼 X : Type*} [DecidableEq 𝔼]
-    {Ω Ω' : (𝔼 → X) → ℂ} {S : Finset 𝔼}
-    (hΩ : ∀ (s : Finset ({e // e ∈ S} → X)) (s' : Finset ({e // e ∉ S} → X)),
-      ∑ x ∈ s, ∑ y ∈ s', ‖splitMatrix Ω S x y‖ ^ 2 ≤ 1)
-    {u : ({e // e ∈ S} → X) → ℂ} {w : ({e // e ∉ S} → X) → ℂ} (hu : ∀ x, ‖u x‖ ≤ 1)
-    (hw : ∀ y, ‖w y‖ ≤ 1) (h : ∀ x y, splitMatrix Ω' S x y = u x * w y * splitMatrix Ω S x y) :
-    configEntropy Ω' S ≤ configEntropy Ω S := by
-  have h1 := SiteEntropy.entanglementEntropy_controlled_le hΩ (fun _ ↦ ()) (fun _ ↦ ())
-    (u := fun x _ ↦ u x) (v := fun y _ ↦ w y) (fun x _ ↦ hu x) fun y _ ↦ hw y
-  have h2 : splitMatrix Ω' S = fun x y ↦ u x * (w y * splitMatrix Ω S x y) :=
-    funext fun x ↦ funext fun y ↦ by rw [h, mul_assoc]
-  rw [Fintype.card_unit, Nat.cast_one, Real.log_one, add_zero, ENNReal.ofReal_zero, add_zero] at h1
-  rwa [configEntropy, h2]
-
-omit [AddCommGroup Mm] [Module ℂ Mm] hz2 hs hl in
-/-- **The sign factorizes across a cut** in which the vertices of `A` come first: it is a function
-of the configuration on one side and of the parities of the links between `A` and its complement
-that belong to the other side, times a function with the roles of the sides exchanged. -/
-theorem exists_configSign_eq_mul (hsq : ∀ k, s k * s k = 1) {A : Finset V}
-    (hA : ∀ x ∈ A, ∀ y ∉ A, x < y) {S : Finset (E ⊕ V)} (hS : ∀ e, .inl e ∈ S ↔ Λ.src e ∈ A) :
-    ∃ (J K : Finset E) (β : ({e // e ∉ S} → κ × m) → K → Bool)
-      (α : ({e // e ∈ S} → κ × m) → J → Bool) (u : ({e // e ∈ S} → κ × m) → (K → Bool) → ℂ)
-      (v : ({e // e ∉ S} → κ × m) → (J → Bool) → ℂ),
-      J.card + K.card = (Λ.crossing A).card ∧ (∀ x q, u x q * u x q = 1) ∧
-        (∀ y q, v y q * v y q = 1) ∧ ∀ x y,
-          configSign Λ s (fun e ↦ if h : e ∈ S then x ⟨e, h⟩ else y ⟨e, h⟩) =
-            u x (β y) * v y (α x) := by
-  classical
-  have hsign : ∀ k, s k = 1 ∨ s k = -1 := fun k ↦ mul_self_eq_one_iff.1 (hsq k)
-  -- the links from `A` to the complement, and from the complement to `A`
-  let J := (Λ.crossing A).filter fun e ↦ Λ.src e ∈ A
-  let K := (Λ.crossing A).filter fun e ↦ Λ.src e ∉ A
-  let bit : Bool → ℂ := fun q ↦ if q then 1 else -1
-  have hbit : ∀ q, bit q * bit q = 1 := fun q ↦ by cases q <;> simp [bit]
-  have hbit' : ∀ k, bit (decide (s k = 1)) = s k := fun k ↦ by
-    rcases hsign k with h | h
-    · simp [bit, h]
-    · have h1 : decide (s k = 1) = false := decide_eq_false (by rw [h]; norm_num)
-      rw [h1, h]
-      rfl
-  -- the parities as seen from the two sides
-  let σ : ({e // e ∈ S} → κ × m) → (K → Bool) → E → ℂ := fun x q e ↦
-    if h : .inl e ∈ S then s (x ⟨.inl e, h⟩).1 else if h' : e ∈ K then bit (q ⟨e, h'⟩) else 1
-  let σ' : ({e // e ∉ S} → κ × m) → (J → Bool) → E → ℂ := fun y q e ↦
-    if h : .inl e ∉ S then s (y ⟨.inl e, h⟩).1 else if h' : e ∈ J then bit (q ⟨e, h'⟩) else 1
-  have hσ : ∀ x q e, σ x q e * σ x q e = 1 := fun x q e ↦ by
-    simp only [σ]
-    split_ifs <;> first | exact hsq _ | exact hbit _ | exact one_mul 1
-  have hσ' : ∀ y q e, σ' y q e * σ' y q e = 1 := fun y q e ↦ by
-    simp only [σ']
-    split_ifs <;> first | exact hsq _ | exact hbit _ | exact one_mul 1
-  let β : ({e // e ∉ S} → κ × m) → K → Bool := fun y e ↦
-    decide (s (y ⟨.inl e, fun h ↦ (Finset.mem_filter.1 e.property).2 ((hS _).1 h)⟩).1 = 1)
-  let α : ({e // e ∈ S} → κ × m) → J → Bool := fun x e ↦
-    decide (s (x ⟨.inl e, (hS _).2 (Finset.mem_filter.1 e.property).2⟩).1 = 1)
-  let P : Sym2 E → Prop := fun p ↦ ∀ e ∈ p, Λ.src e ∈ A ∨ e ∈ K
-  let u : ({e // e ∈ S} → κ × m) → (K → Bool) → ℂ := fun x q ↦
-    pairSignValue (Λ.interlacedPairs.filter P) (σ x q)
-  let v : ({e // e ∉ S} → κ × m) → (J → Bool) → ℂ := fun y q ↦
-    pairSignValue (Λ.interlacedPairs.filter fun p ↦ ¬P p) (σ' y q)
-  refine ⟨J, K, β, α, u, v, Finset.card_filter_add_card_filter_not _,
-    fun x q ↦ pairSignValue_mul_self _ (hσ x q), fun y q ↦ pairSignValue_mul_self _ (hσ' y q),
-    fun x y ↦ ?_⟩
-  set k : E ⊕ V → κ × m := fun e ↦ if h : e ∈ S then x ⟨e, h⟩ else y ⟨e, h⟩ with hk
-  have hσk : ∀ e, Λ.src e ∈ A ∨ e ∈ K → s (k (.inl e)).1 = σ x (β y) e := fun e he ↦ by
-    by_cases h : .inl e ∈ S
-    · simp only [hk, σ, dite_eq_left h]
-    · have h' : e ∈ K := he.resolve_left fun h1 ↦ h ((hS e).2 h1)
-      simp only [hk, σ, dite_eq_right h, dite_eq_left h', β, hbit']
-  have hσk' : ∀ e, Λ.src e ∉ A ∨ e ∈ J → s (k (.inl e)).1 = σ' y (α x) e := fun e he ↦ by
-    by_cases h : .inl e ∉ S
-    · simp only [hk, σ', dite_eq_right h, dite_eq_left h]
-    · have h' : e ∈ J := he.resolve_left fun h1 ↦ h fun h2 ↦ h1 ((hS e).1 h2)
-      simp only [hk, σ', dite_eq_left (not_not.1 h), dite_eq_right h, dite_eq_left h', α, hbit']
-  rw [configSign, pairSignValue, ← Finset.prod_filter_mul_prod_filter_not _ P]
-  refine congrArg₂ (· * ·) (Finset.prod_congr rfl fun p hp ↦ ?_)
-    (Finset.prod_congr rfl fun p hp ↦ ?_)
-  · exact controlledValue_congr fun e he ↦ hσk e ((Finset.mem_filter.1 hp).2 e he)
-  · obtain ⟨hp1, hp2⟩ := Finset.mem_filter.1 hp
-    refine controlledValue_congr fun e he ↦ hσk' e ?_
-    by_contra hne
-    push Not at hne
-    -- `e` lies inside `A`, and some link of the pair outside
-    obtain ⟨e₂, he₂, h3⟩ : ∃ e₂ ∈ p, ¬(Λ.src e₂ ∈ A ∨ e₂ ∈ K) := by
-      by_contra hcon
-      exact hp2 fun e he ↦ by_contra fun h4 ↦ hcon ⟨e, he, h4⟩
-    rw [not_or] at h3
-    have h5 : Λ.dst e ∈ A := by
-      by_contra h6
-      exact hne.2 (Finset.mem_filter.2 ⟨Lattice.mem_crossing.2 (by tauto), hne.1⟩)
-    have h7 : Λ.dst e₂ ∉ A := fun h6 ↦
-      h3.2 (Finset.mem_filter.2 ⟨Lattice.mem_crossing.2 (by tauto), h3.1⟩)
-    have h8 : p = s(e, e₂) := by
-      have h9 : e ≠ e₂ := by rintro rfl; exact h3.1 hne.1
-      exact (Sym2.mem_and_mem_iff h9).1 ⟨he, he₂⟩
-    rw [h8, Lattice.mem_interlacedPairs] at hp1
-    exact Lattice.notMem_interlaced hA hne.1 h5 h3.1 h7 hp1
 
 /-- **The entropy after the sign.** Let the vertices in `A` come before all others in the order, and
 let the set `S` of sites contain the links that begin in `A` and no other link. Then the sign `W`

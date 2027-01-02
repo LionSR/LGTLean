@@ -39,7 +39,7 @@ diagonal in `G`: `F_O(G) = ∫dG'⟨G'|O|G⟩⟨ψ(G')|ψ(G)⟩/‖ψ(G)‖²` (
 `GaugeNecessityVertex.lean`), corollaries for normal tensors, and the gauging of a PEPS by a finite group (`LGT.PEPS.gaugingMap_peps`). The contraction is a sum over labels; there is no fermionic
 contraction. Also present: `GroupElement.gauge_invariant_iff` (pure gauge, any group), `GroupElement.gauge_tensorBasis`; the fermion site `Λ(ℂⁿ)` (`FermionFock.Fock`, `cdag`, `c`, `secondQ`, `secondQ_mul_cdag`),
 its occupation basis (`FermionFock.basis`) and Hilbert space (`FermionFock.hilbertCAR`, `CARFamily`); two colours in the basis of the sectors (`SU2Fermion.siteBasis`); fermions on several vertices through Jordan–Wigner
-strings (`Gauge/JordanWigner.lean`); links with cutoff (`Realization/CutoffFlux.lean`); the untruncated link on functions (`RepFunctions.gaugeLink`, `coeff`); clock and shift operators (`Examples/ZNClock.lean`).
+strings (`Gauge/JordanWigner.lean`); links with cutoff (`Realization/CutoffFlux.lean`); the untruncated link on functions (`RepFunctions.gaugeLink`, `coeff`); clock and shift operators (`Models/PureFlux/ZNClock.lean`).
 Missing: a version of `gauge_invariant_iff` with matter, the truncation statement, contractions in an exterior algebra, Gaussian states, Pfaffian and determinant formulas for overlaps.
 
 ## 1. arXiv:1607.08115 (S): content
@@ -80,23 +80,23 @@ Notation: `Λ(ℂⁿ)` is `FermionFock.Fock n`, `Λ(M)` is `FermionFock.secondQ 
 | | Proposition | Source | Library | Missing | Difficulty |
 |---|---|---|---|---|---|
 | P1 | For `D : G →* M_2(ℂ)` with `det D(g) = 1` and every linear `ℓ : End Λ(ℂ²) → ℂ`: `(g ↦ ℓ(Λ(D(g)))) ∈ span{1, D_{ab}}` | S 1034–1064 | `FermionFock.secondQ`, `RepFunctions.coeff` | nothing | low |
-| P1' | [not in paper] For `M ∈ M_n(ℂ)`: `Λ(M)e_S = Σ_{|T|=|S|} det(M_{T,S}) e_T`; so for any `D` into `GL_n` the span in P1 is that of the minors of `D(g)`: on a link only the representations `Λ^k`, `0 ≤ k ≤ n`, occur | suggested by S | `FermionFock.basis`, `secondQ` | compound matrices | low to medium |
+| P1' | [not in paper] For `M ∈ M_n(ℂ)`: `Λ(M)e_S = Σ_{\|T\|=\|S\|} det(M_{T,S}) e_T`; so for any `D` into `GL_n` the span in P1 is that of the minors of `D(g)`: on a link only the representations `Λ^k`, `0 ≤ k ≤ n`, occur | suggested by S | `FermionFock.basis`, `secondQ` | compound matrices | low to medium |
 | P2 | On every link the gauged state lies in the span of P1 (P1') | S 1093 | P1 | the state as a function of `Λ(D(g_e))` | low, once the contraction exists |
 | P3 | `P = P* = P²`, `PΨ = Ψ`, `O` a product of operators on distinct links ⇒ `⟨Ψ, ∏U_eΨ⟩ = ⟨Ψ, ∏(PU_eP)Ψ⟩` | S 1081–1091 | tensor-product operators | — | low |
-| P4 | The five-dimensional `U` of `Uop` is `PUP` in the orthonormal basis `1, √2 D_{mn}`, and `(U_{11}U_{22} − U_{12}U_{21})|000⟩ = |000⟩`, `(U_{m1}U_{m2} − U_{m2}U_{m1})|000⟩ = 0` | S 1053, 1071, 1076 | `Examples/SU2Half.lean` | comparison of bases | low |
+| P4 | The five-dimensional `U` of `Uop` is `PUP` in the orthonormal basis `1, √2 D_{mn}`, and `(U_{11}U_{22} − U_{12}U_{21})\|000⟩ = \|000⟩`, `(U_{m1}U_{m2} − U_{m2}U_{m1})\|000⟩ = 0` | S 1053, 1071, 1076 | `Realization/SU2Half.lean` | comparison of bases | low |
 | P5 | `D ε Dᵀ = (det D) ε` for `D ∈ M_2`; hence `ε_{mn}l†_mr†_n` is invariant (Statement 2) | S 362–395 | used in `FermionFock.secondQ_mul_cdag` | — | low |
-| P6 | **Matter-valued criterion.** For a family `ψ : (E → G) → 𝓜` and gauge action `θ` on the matter: `Σ_G|G⟩ ⊗ ψ(G)` is gauge invariant ⇔ `ψ(h·G) = θ_hψ(G)` for all `h, G` (⇐ in paper, ⇒ [not in paper]) | M 390–414 | `gauge_invariant_iff` (trivial matter), `gauge_tensorBasis` | the matter factor | low |
+| P6 | **Matter-valued criterion.** For a family `ψ : (E → G) → 𝓜` and gauge action `θ` on the matter: `Σ_G\|G⟩ ⊗ ψ(G)` is gauge invariant ⇔ `ψ(h·G) = θ_hψ(G)` for all `h, G` (⇐ in paper, ⇒ [not in paper]) | M 390–414 | `gauge_invariant_iff` (trivial matter), `gauge_tensorBasis` | the matter factor | low |
 | P7 | For finite `G`: `⟨Ψ, F(U)Ψ⟩ = Σ_GF(G)‖ψ(G)‖²`, and `‖ψ(h·G)‖ = ‖ψ(G)‖` if `θ` is unitary | M 186–205 | — | inner product on the state space | low |
 | P8 | `⟨Ψ, OΨ⟩ = Σ_G‖ψ(G)‖² F_O(G)` with `F_O(G) = 0` where `ψ(G) = 0` | M 567–584, Z 793 | — | as P7 | low |
 | P9 | **Fermionic Gauss law.** For even `A(x)` in `Λ(legs at x) ⊗ (matter)`, any group, any finite graph, with (a)–(e) of section 0: `ψ(h·G) = θ_hψ(G)` | S 944–974, U 1411, M 390, Z 398 | bosonic `gaugeOp_gpeps` | contraction in the exterior algebra | medium |
 | P10 | `lemma:local` (U 1411), conditions I–III ⇒ local Gauss law; `Σ_±` of `reps` satisfy II, III | U 1411–1467 | `CutoffFlux` | case of P9 | medium |
 | P11 | 't Hooft operator: `∏_{b∈∂𝒟}e^{iqs_bΣ(b)} = ∏_{x∈𝒟}e^{iqQ_x}` on gauge-invariant states | U 1595 | flux statements in `Gauge/FluxCut.lean`, `Gauge/Divergence.lean` | corollary | low |
-| P12 | `⟨Ω|e^{A a_k a_{-k}}e^{B b_kb_{-k}}e^{C a†_kb†_{-k}}e^{D a†_{-k}b†_k}|Ω⟩ = det(ADBCᵀ + 1)` for square complex matrices | U 2459–2570 | — | Cauchy–Binet with P1', or induction on modes | medium |
+| P12 | `⟨Ω\|e^{A a_k a_{-k}}e^{B b_kb_{-k}}e^{C a†_kb†_{-k}}e^{D a†_{-k}b†_k}\|Ω⟩ = det(ADBCᵀ + 1)` for square complex matrices | U 2459–2570 | — | Cauchy–Binet with P1', or induction on modes | medium |
 | P13 | `α(k)`, `β(k)` with the printed `A_i, B_i` (1002–1027); `α(0,0) = (1−(y+z)²)²(1−(y−z)²)²`, `α(π,0) = (1−y²+z²)⁴`; for `y = 1, z = 0` lines 1247–1248 | U | — | P12 and polynomial identities; the last three are identities in the `A_i` alone | low, little value |
 | P14 | For `t = 0`, `x² ≠ z²`, on the torus: `Ψ_{x,z}(G) = c·Ψ_{x',z'}(G)` for all `G`, `(x',z') = (x,z)/(x²−z²)`, `c ≠ 0` independent of `G` | S 1103–1201 | — | complement duality in the exterior algebra | medium |
 | P15 | `Tr(ρ_Γρ_M) = √det((1 − ΓM)/2)` for pure Gaussian states | M 520, Z 508 | — | Gaussian states, Pfaffians | high |
 | P16 | Pure gauge, several layers: if each `Ψ_i : (E → G) → ℂ` is constant on orbits, so is `∏_iΨ_i` | Z 447–453 | `gauge_invariant_iff` | nothing | trivial |
-| P17 | `∂_α⟨O⟩` formula (540) for finite sums; `∂|Ψ|²/|Ψ|²` (559); gradient (887) by `d Pf(X) = ½Pf(X)Tr(X⁻¹dX)` | Z | — | Pfaffians for the last | low / high |
+| P17 | `∂_α⟨O⟩` formula (540) for finite sums; `∂\|Ψ\|²/\|Ψ\|²` (559); gradient (887) by `d Pf(X) = ½Pf(X)Tr(X⁻¹dX)` | Z | — | Pfaffians for the last | low / high |
 
 ## 6. Suspected errors
 
@@ -151,7 +151,7 @@ With `ℛ_{mn}(x,y) = (i/2)⟨[ψ_m(x),ψ†_n(y)]⟩` (107). *Printed:* `⟨ψ�
 
 **E9. Z 229–234 with 264: the clock and shift relation.** Note `ebcz20_clock_shift.tex`, `local-correction`.
 *Printed:* `P†QP = e^{iδQ}`, `Q|q⟩ = e^{iδq}|q⟩`, `P|q⟩ = |q−1⟩`, `δ = 2π/N`. *Corrected:* `P†QP = e^{−iδ}Q` with these `P, Q` (or `e^{iδ}Q` with `P|q⟩ = |q+1⟩`). *Doubt:* the exponent contains the operator `Q`; and lowering `q` seems to give the opposite sign.
-*Lean:* on `ZMod N →₀ ℂ`, `N ≥ 3`: `P†QP = e^{−iδ}Q` and `P†QP ≠ e^{iδ}Q`. *Uses:* `Examples/ZNClock.lean` (`clock`, `shift`, `clock_single`, `shift_single`).
+*Lean:* on `ZMod N →₀ ℂ`, `N ≥ 3`: `P†QP = e^{−iδ}Q` and `P†QP ≠ e^{iδ}Q`. *Uses:* `Models/PureFlux/ZNClock.lean` (`clock`, `shift`, `clock_single`, `shift_single`).
 
 **E10. Z 818–836: the matrix `M(Φ)` of the electric estimator.** Note `ebcz20_electric_kernel.tex`, `local-correction`.
 Majorana operators `c_1 = c + c†`, `c_2 = i(c − c†)` (756), `p = 1 + e^{iΦ}`, `m = e^{iΦ} − 1`, `t = tan(Φ/2)`. *Printed:* the terms `+i(m/p)r_1r_2 + i(m/p)l_1l_2`, twice the monomial pattern `−i r_1l_1`, `−i r_2l_1`, and `M_{r_1r_2} = M_{l_1l_2} = it`. *Corrected:* `−i(m/p)(r_1r_2 + l_1l_2)`, `−i r_1l_2 − i r_2l_1`, `M_{r_1r_2} = M_{l_1l_2} = −it`.
@@ -201,12 +201,12 @@ One `local-correction` note for each paper, only if the passage is cited: `zwbc1
 | U 335 | see E16 | | | |
 | U 430 | `exp(iT̃_{ij}a†_ib†_j)` | without `i` | definition of `A` (309) | none |
 | U 764 | `P̂(x) − iÎ(x)` | argument `x'−x` | left side of the same line | none |
-| U 1305 | `Σ_±|m⟩ → |m+1⟩` | `|m±1⟩` | the two signs | `lim_{ℓ→∞}⟨m±1|L_±|m⟩/√(ℓ(ℓ+1)) = 1` for fixed `m` |
+| U 1305 | `Σ_±\|m⟩ → \|m+1⟩` | `\|m±1⟩` | the two signs | `lim_{ℓ→∞}⟨m±1\|L_±\|m⟩/√(ℓ(ℓ+1)) = 1` for fixed `m` |
 | U 1418 | `U_s = e^{iΣ^s}` | `e^{iφΣ^s}`, also `U_t` | `U_V = e^{iφE}` in the same line, 1462 | II of `lemma:local` |
 | U 1441 | extra `U_ψ†(x)` in the second line | omit it | condition I has absorbed it | P10 |
 | U 2516 | "cyclic/anti-cyclic" permutation | even/odd | the symbol is antisymmetric (2521) | `sign (finRotate 4) = −1` |
 | U 2626 | `(1/N)²` | `(1/N!)²` | expansion of the exponentials, cf. 2480 | coefficient of the exponential |
-| M 268 | `Θ̃_g|h⟩ = D_{mm'}|jm'n⟩` | `Θ̃_g|jmn⟩` | the right side | none |
+| M 268 | `Θ̃_g\|h⟩ = D_{mm'}\|jm'n⟩` | `Θ̃_g\|jmn⟩` | the right side | none |
 | M 697 | `e^{±…(−1)^{x_1+x_2}…}` | one of the two signs | staggering counted twice, or `±` undefined | as E6 |
 | Z 468 | `n_links(2 − ⟨P+P†⟩) + n_plaq(…)` | factors `g²/2`, `1/(2g²)` | `H` in 208 | linearity of `⟨·⟩` |
 | Z 504 | norm "larger than zero" | nonnegative | `ψ(G)` may vanish | P8 covers the case |

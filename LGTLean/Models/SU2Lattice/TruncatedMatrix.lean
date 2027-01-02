@@ -8,6 +8,7 @@ import LGTLean.Models.SU2Lattice.LinkBound
 import LGTLean.Models.SU2Lattice.StrongCouplingGap
 import LGTLean.Reduction.ProductVacuum.Symmetry
 import LGTLean.Rep.ConfigEmbedding
+import LGTLean.Models.SU2Lattice.FluxTruncation
 
 /-!
 # Truncated `SU(2)` lattice gauge theory as matrices on the configurations
@@ -346,17 +347,11 @@ theorem commute_gaugeMatrix_loopMatrix
 
 /-! ### Hermiticity -/
 
-/-- The reverse of the link variable is its adjoint: `U'_{mm'} = (U_{m'm})†`. -/
-theorem isAdjoint_normCoupling_U (m m' : Fin 2) :
-    IsAdjoint linkBasis ((normCoupling D hD).U m m') ((normCoupling D hD).Urev m' m) :=
-  IsAdjoint.symm fun Ψ Φ ↦ by
-    rw [← linkInnerHom_eq_basisInner, ← linkInnerHom_eq_basisInner, linkInnerHom_Urev]
-
 /-- The reverse of the truncated link variable is its adjoint: `U'_{mm'} = (U_{m'm})†`. -/
 theorem isAdjoint_truncatedCoupling_U (N : ℕ) (m m' : Fin 2) :
     IsAdjoint linkBasis ((truncatedCoupling D hD N).U m m')
       ((truncatedCoupling D hD N).Urev m' m) := by
-  have h := isAdjoint_normCoupling_U D hD m m'
+  have h := isAdjoint_U hD m m'
   rw [isAdjoint_iff] at h ⊢
   intro k r
   rw [repr_truncatedCoupling_U, repr_truncatedCoupling_Urev, apply_ite star, star_zero, h]

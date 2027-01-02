@@ -3,7 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Examples.StrongCouplingConfinement
+import LGTLean.Models.PureFlux.StrongCouplingConfinement
 import LGTLean.Examples.Z2Square.Duality
 import LGTLean.Gauge.WilsonAdjoint
 import LGTLean.Models.PureGauge.WeakCouplingInformation
@@ -39,22 +39,19 @@ namespace AbelianDuality
 
 variable {m n : ℕ}
 
-/-- The links of the rectangle. -/
-abbrev RectangleLink (m n : ℕ) : Type := (Fin m × Fin (n + 1)) ⊕ (Fin (m + 1) × Fin n)
-
 section Group
 
 variable {G : Type*} [CommGroup G]
 
 theorem flux_rectangle (g : RectangleLink m n → G) (p : Fin m × Fin n) :
-    flux (Z2.rectanglePlaquettes m n) g p =
+    flux (squareRectanglePlaquettes m n) g p =
       g (Sum.inl (p.1, p.2.castSucc)) * g (Sum.inr (p.1.succ, p.2)) *
         (g (Sum.inl (p.1, p.2.succ)))⁻¹ * (g (Sum.inr (p.1.castSucc, p.2)))⁻¹ :=
   holonomy_rectanglePlaquette g p
 
 /-- **Every configuration of fluxes occurs on the rectangle.** -/
 theorem flux_rectangle_surjective :
-    Function.Surjective (flux (G := G) (Z2.rectanglePlaquettes m n)) := by
+    Function.Surjective (flux (G := G) (squareRectanglePlaquettes m n)) := by
   intro μ
   refine ⟨Sum.elim 1 fun e ↦ Z2.prefixProd (fun i ↦ μ (i, e.2)) e.1, funext fun p ↦ ?_⟩
   simp only [flux_rectangle, Sum.elim_inl, Sum.elim_inr, Pi.one_apply, one_mul, inv_one, mul_one,
@@ -63,7 +60,7 @@ theorem flux_rectangle_surjective :
 
 /-- **Every configuration without flux on the rectangle is a pure gauge.** -/
 theorem exists_gaugeAct_of_flux_rectangle_eq_one (g : RectangleLink m n → G)
-    (hg : flux (Z2.rectanglePlaquettes m n) g = 1) :
+    (hg : flux (squareRectanglePlaquettes m n) g = 1) :
     ∃ k, g = GroupElement.gaugeAct (Λ := squareRectangle m n) k 1 := by
   let row : Fin (n + 1) → Fin m → G := fun b i ↦ g (Sum.inl (i, b))
   let col : Fin n → G := fun j ↦ g (Sum.inr (0, j))
@@ -97,7 +94,7 @@ end Group
 /-! ### The plaquettes at a link -/
 
 theorem mem_plaquettesAt_inl {i : Fin m} {b : Fin (n + 1)} {p : Fin m × Fin n} :
-    p ∈ plaquettesAt (Z2.rectanglePlaquettes m n) (Sum.inl (i, b)) ↔
+    p ∈ plaquettesAt (squareRectanglePlaquettes m n) (Sum.inl (i, b)) ↔
       p.1 = i ∧ (p.2.castSucc = b ∨ p.2.succ = b) := by
   simp only [plaquettesAt, rectanglePlaquette, Lattice.Path.links, Finset.mem_filter,
     Finset.mem_univ, true_and, Finset.mem_insert, Sum.inl.injEq, Prod.mk.injEq, reduceCtorEq,
@@ -107,7 +104,7 @@ theorem mem_plaquettesAt_inl {i : Fin m} {b : Fin (n + 1)} {p : Fin m × Fin n} 
   · rintro ⟨rfl, rfl | rfl⟩ <;> simp
 
 theorem mem_plaquettesAt_inr {a : Fin (m + 1)} {j : Fin n} {p : Fin m × Fin n} :
-    p ∈ plaquettesAt (Z2.rectanglePlaquettes m n) (Sum.inr (a, j)) ↔
+    p ∈ plaquettesAt (squareRectanglePlaquettes m n) (Sum.inr (a, j)) ↔
       p.2 = j ∧ (p.1.castSucc = a ∨ p.1.succ = a) := by
   simp only [plaquettesAt, rectanglePlaquette, Lattice.Path.links, Finset.mem_filter,
     Finset.mem_univ, true_and, Finset.mem_insert, Sum.inr.injEq, Prod.mk.injEq, reduceCtorEq,
@@ -120,8 +117,8 @@ theorem mem_plaquettesAt_inr {a : Fin (m + 1)} {j : Fin n} {p : Fin m × Fin n} 
 def plaquetteDist (p q : Fin m × Fin n) : ℕ := Nat.dist p.1 q.1 + Nat.dist p.2 q.2
 
 theorem plaquetteDist_le_add_one (p : Fin m × Fin n) (e : RectangleLink m n)
-    (p₁ : Fin m × Fin n) (h₁ : p₁ ∈ plaquettesAt (Z2.rectanglePlaquettes m n) e)
-    (p₂ : Fin m × Fin n) (h₂ : p₂ ∈ plaquettesAt (Z2.rectanglePlaquettes m n) e) :
+    (p₁ : Fin m × Fin n) (h₁ : p₁ ∈ plaquettesAt (squareRectanglePlaquettes m n) e)
+    (p₂ : Fin m × Fin n) (h₂ : p₂ ∈ plaquettesAt (squareRectanglePlaquettes m n) e) :
     plaquetteDist p p₁ ≤ plaquetteDist p p₂ + 1 := by
   rcases e with ⟨i, b⟩ | ⟨a, j⟩
   · rw [mem_plaquettesAt_inl] at h₁ h₂
@@ -134,7 +131,7 @@ theorem plaquetteDist_le_add_one (p : Fin m × Fin n) (e : RectangleLink m n)
     omega
 
 theorem card_plaquettesAt_le (e : RectangleLink m n) :
-    (plaquettesAt (Z2.rectanglePlaquettes m n) e).card ≤ 2 := by
+    (plaquettesAt (squareRectanglePlaquettes m n) e).card ≤ 2 := by
   by_contra! h
   obtain ⟨p₁, p₂, p₃, h₁, h₂, h₃, h12, h13, h23⟩ := Finset.two_lt_card_iff.1 h
   rcases e with ⟨i, b⟩ | ⟨a, j⟩
@@ -195,7 +192,7 @@ theorem sum_norm_znKernel_le (lam : ℝ) : ∑ h, ‖znKernel N lam h‖ ≤ 2 *
 /-- **Weak coupling of the `ℤ_N` theory on the rectangle**: `96 e |λ| ≤ 2 - 2 cos(2 π / N)`. -/
 theorem isWeaklyCoupled_rectangle (hN : 2 ≤ N) {lam : ℝ}
     (hlam : 96 * Real.exp 1 * |lam| ≤ znGap N) :
-    IsWeaklyCoupled (Z2.rectanglePlaquettes m n) (znKernel N lam) (fun _ ↦ znPotential N)
+    IsWeaklyCoupled (squareRectanglePlaquettes m n) (znKernel N lam) (fun _ ↦ znPotential N)
       (znGap N) 2 4 where
   inv g := by
     have h1 : (g⁻¹ = Multiplicative.ofAdd (1 : ZMod N)) ↔ g = .ofAdd (-1) := by
@@ -369,9 +366,9 @@ theorem disjoint_boxRight_boxLeft :
 
 private theorem disjoint_links_boxCaps {p : Fin m × Fin n}
     (hp : p ∉ capPlaquettes m n a₀ l b₀ h) :
-    Disjoint (Z2.rectanglePlaquettes m n p).2.links (boxCaps m n a₀ l b₀ h) := by
+    Disjoint (squareRectanglePlaquettes m n p).2.links (boxCaps m n a₀ l b₀ h) := by
   refine Finset.disjoint_left.2 fun e h1 h2 ↦ hp ?_
-  have h3 : p ∈ plaquettesAt (Z2.rectanglePlaquettes m n) e :=
+  have h3 : p ∈ plaquettesAt (squareRectanglePlaquettes m n) e :=
     Finset.mem_filter.2 ⟨Finset.mem_univ p, h1⟩
   rcases e with e | ⟨a, j⟩
   · exact (inl_notMem_boxCaps h2).elim
@@ -383,7 +380,7 @@ private theorem disjoint_links_boxCaps {p : Fin m × Fin n}
 
 private theorem holonomy_lineConfig_eq_one {G : Type*} [Group G] {p : Fin m × Fin n}
     (hp : p ∉ capPlaquettes m n a₀ l b₀ h) (z : Subgroup.center G) :
-    (Z2.rectanglePlaquettes m n p).2.holonomy (GroupElement.lineConfig (squareRectangle m n)
+    (squareRectanglePlaquettes m n p).2.holonomy (GroupElement.lineConfig (squareRectangle m n)
       (box m n a₀ l b₀ h) (boxLeft m n a₀ b₀ h) z) = 1 := by
   have h1 (e) : GroupElement.lineConfig (squareRectangle m n) (box m n a₀ l b₀ h)
       (boxLeft m n a₀ b₀ h) z (Sum.inr e) = 1 := ite_eq_right inr_notMem_boxLeft
@@ -414,7 +411,7 @@ private theorem holonomy_lineConfig_eq_one {G : Type*} [Group G] {p : Fin m × F
 
 /-- The ends of the 't Hooft line on the left side are at the height of the bottom and the top. -/
 theorem lineEnds_subset {G : Type*} [Group G] [DecidableEq G] {z : Subgroup.center G}
-    {p : Fin m × Fin n} (hp : p ∈ GroupElement.lineEnds (Z2.rectanglePlaquettes m n)
+    {p : Fin m × Fin n} (hp : p ∈ GroupElement.lineEnds (squareRectanglePlaquettes m n)
       (box m n a₀ l b₀ h) (boxLeft m n a₀ b₀ h) z) :
     (p.2 : ℕ) + 1 = b₀ ∨ (p.2 : ℕ) = b₀ + h := by
   by_contra h1
@@ -429,7 +426,7 @@ private theorem exists_loop {r : ℕ} (hr : 0 < r) (ha : r + 1 ≤ a₀) (hm : a
       Disjoint p.links (boxRight m n a₀ l b₀ h ∪ boxCaps m n a₀ l b₀ h) ∧
       Disjoint q.links (boxCaps m n a₀ l b₀ h ∪ boxLeft m n a₀ b₀ h) ∧
       (p.append q).length = 2 * (l + h + 2 * r + 3) ∧
-      ∀ e ∈ (p.append q).links, ∀ p₁ ∈ plaquettesAt (Z2.rectanglePlaquettes m n) e,
+      ∀ e ∈ (p.append q).links, ∀ p₁ ∈ plaquettesAt (squareRectanglePlaquettes m n) e,
         ∀ p₂ ∈ capPlaquettes m n a₀ l b₀ h, r ≤ plaquetteDist p₁ p₂ := by
   -- the coordinates
   let xl : Fin (m + 1) := ⟨a₀ - 1 - r, by omega⟩

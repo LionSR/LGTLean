@@ -7,7 +7,7 @@ Exact checks: `numerics/gauging_gap.py`. Nothing here is in Lean yet.
 | Printed claim | Status |
 |---|---|
 | (1) Lines 1427–1429, a numbered claim: the class of a flat connection on a genus-`n` surface "is labeled uniquely by the conjugacy class of n pairs of group elements that commute with their neighbors", `x_i y_i = y_i x_i`, `y_i x_{i+1} = x_{i+1} y_i` | **False** for `n ≥ 2` and nonabelian `G` in the examples computed: for genus 2 there are `116` classes for `S₃` and `736` for `D₄`, and the printed labels give `73` and `496`. True for the torus and for abelian `G` |
-| (2) Line 431: `G|λ₀⟩` is the ground state "since `H_m^𝒢 ≥ 0` for `H_m ≥ 0`", and the gap satisfies `Δ_full ≥ min(Δ_m, Δ_B, Δ_P)` | **False** without a sign condition on the single terms: frustrated triangle on the sphere, `G = ℤ₂` |
+| (2) Line 431: `G\|λ₀⟩` is the ground state "since `H_m^𝒢 ≥ 0` for `H_m ≥ 0`", and the gap satisfies `Δ_full ≥ min(Δ_m, Δ_B, Δ_P)` | **False** without a sign condition on the single terms: frustrated triangle on the sphere, `G = ℤ₂` |
 | (3) Line 1585: the same bound on every oriented surface | **False** also for frustration-free `H_m`: `3 × 3` torus, `G = ℤ₂` |
 
 **(1)** The correct condition is `∏ [x_i, y_i] = 1`, the relation of the fundamental group; this is classical. The argument in the source, lines 1430–1431, takes the group element to be constant along each of the `2n` dual loops. A loop that meets two others is cut into two segments, and flatness at the intersections allows different elements on them. The number of ground states of the gauged trivial model of genus `2` is the number of classes, so it is `116` for `S₃`, not `73`.

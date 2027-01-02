@@ -421,7 +421,7 @@ theorem exists_hasFermionAreaLaw_specialUnitary {n : Type*} [Fintype n] [LinearO
     (hM₁ : M₀ ≤ M₁) (hstrong : 43264 * Real.exp 1 * Fintype.card n * max (1 / (2 * g ^ 2)) t₀ <
       min M₀ (g ^ 2 / 2 * fundamentalCasimir n)) :
     ∃ (κ : Type) (b : Module.Basis κ ℂ (Space (specialUnitaryHom n))) (ev : κ → ℝ) (o : κ)
-      (_ : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b ev o
+      (_ : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem T b ev o
         (fundamentalCasimir n)) (C : ℝ), 0 ≤ C ∧
       ∀ {L : ℕ} {t : Link L → ℂ} {m : Vertex L → ℝ}, (∀ e, ‖t e‖ ≤ t₀) → (∀ v, M₀ ≤ |m v|) →
         (∀ v, |m v| ≤ M₁) → ∀ r : Vertex L ↪ ℕ,
@@ -431,7 +431,7 @@ theorem exists_hasFermionAreaLaw_specialUnitary {n : Type*} [Fintype n] [LinearO
   have hg2 : 0 < g ^ 2 / 2 := by positivity
   obtain ⟨z, hz, hz2, hDz⟩ := exists_parity_specialUnitary hn
   obtain ⟨κ, b, ev, o, hb, C, hC, H⟩ := exists_hasFermionAreaLaw μ continuous_specialUnitaryHom
-    specialUnitaryHom_mem_unitaryGroup hT hTh (hasLinkGap_specialUnitary hT) hz hz2 hDz hg2 le_rfl
+    specialUnitaryHom_mem hT hTh (hasLinkGap_specialUnitary hT) hz hz2 hDz hg2 le_rfl
     (le_max_of_le_left (by positivity)) hM₀ hM₁ hstrong
   exact ⟨κ, b, ev, o, hb, C, hC, fun {L t m} ht hm hm' r ↦ H (fun _ ↦ le_rfl) (fun _ ↦ le_rfl)
     (fun _ ↦ (norm_magnetic_coupling g).trans_le (le_max_left _ _))

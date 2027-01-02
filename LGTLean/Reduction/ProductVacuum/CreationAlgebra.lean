@@ -5,6 +5,7 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Net.PolymerClusters
 import LGTLean.Reduction.ProductVacuum.CutExcitationNorm
+import LGTLean.Reduction.ProductVacuum.ShiftBound
 
 /-!
 # The commutative algebra of the creation operators
@@ -566,19 +567,6 @@ theorem opSeminorm_of_le {T : Config X → ℂ} (hT : σ.IsCentralFun T) :
   exact (isExcitationNorm_lpSeminorm 2 σ).seminorm_creation_le hT
     (WithLp.toLp 1 (WithLp.ofLp f))
 
-omit [Fintype E] [DecidableEq E] [∀ e, Fintype (X e)] [∀ e, DecidableEq (X e)] in
-theorem _root_.LGT.ProductVacuum.exp_of_mul_self_eq_zero {A : Type*} [NormedRing A]
-    [NormedAlgebra ℂ A] [CompleteSpace A] {a : A} (h : a * a = 0) :
-    NormedSpace.exp a = 1 + a := by
-  have h1 := NormedSpace.exp_series_hasSum_exp' (𝕂 := ℂ) a
-  have h2 : HasSum (fun n : ℕ ↦ ((n.factorial : ℂ)⁻¹ • a ^ n))
-      (∑ n ∈ Finset.range 2, ((n.factorial : ℂ)⁻¹ • a ^ n)) := hasSum_sum_of_ne_finset_zero
-    fun n hn ↦ by
-      obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le (not_lt.1 (Finset.mem_range.not.1 hn))
-      rw [pow_add, sq, h, zero_mul, smul_zero]
-  rw [h1.unique h2]
-  simp [Finset.sum_range_succ]
-
 /-- The exponential of a sum of creation operators of vanishing square. -/
 theorem exp_sum_eq_prod {α : Type*} (s : Finset α) (T : α → Config X → ℂ)
     (hT : ∀ i ∈ s, σ.IsCentralFun (T i)) (h : ∀ i ∈ s, of σ (T i) ^ 2 = 0) :
@@ -592,7 +580,7 @@ theorem exp_sum_eq_prod {α : Type*} (s : Finset α) (T : α → Config X → �
     have h1 : creation σ (T i) * creation σ (T i) = 0 := by
       have h2 := congrArg (val σ) (h i (Finset.mem_insert_self i s))
       rwa [sq, map_mul, map_zero, val_of hTi] at h2
-    have h2 := exp_of_mul_self_eq_zero h1
+    have h2 := exp_eq_one_add_of_mul_self h1
     rw [Finset.sum_insert hi, creation_add, exp_add_of_commute (commute_creation hTi _),
       ih (fun j hj ↦ hT j (Finset.mem_insert_of_mem hj)) fun j hj ↦
         h j (Finset.mem_insert_of_mem hj), Finset.prod_insert hi, map_mul, h2, map_add, map_one,

@@ -8,6 +8,7 @@ import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Convex.Integral
 import Mathlib.LinearAlgebra.AffineSpace.AffineMap
+import LGTLean.Net.PeriodicAverage
 
 /-!
 # Two generators with the same time average
@@ -256,12 +257,6 @@ section Evolution
 
 variable {A : Type*} [CStarAlgebra A]
 
-private theorem star_intervalIntegral (f : ℝ → A) (a b : ℝ) :
-    star (∫ s in a..b, f s) = ∫ s in a..b, star (f s) := by
-  have h := fun μ : Measure ℝ ↦ (starL' ℝ : A ≃L[ℝ] A).integral_comp_comm (μ := μ) f
-  simp only [starL'_apply] at h
-  rw [intervalIntegral, star_sub, ← h, ← h, intervalIntegral]
-
 /-- The conjugation by an evolution, as an integral. -/
 private theorem aestronglyMeasurable_star_mul_mul {V W D : ℝ → A} (hV : Continuous V)
     (hW : Continuous W) (hD : AEStronglyMeasurable D volume) :
@@ -498,7 +493,7 @@ private theorem integral_star_mul_mul_eq {V : ℝ → A} {r : ℝ}
 omit h0 h1 hM0 hM1 in
 private theorem isSelfAdjoint_primitive (s : ℝ) :
     IsSelfAdjoint (∫ u in (0 : ℝ)..s, (K₁ u - K₀ u)) := by
-  rw [isSelfAdjoint_iff, star_intervalIntegral]
+  rw [isSelfAdjoint_iff, LGT.PeriodicAverage.star_integral]
   simp only [star_sub, (hs0 _).star_eq, (hs1 _).star_eq]
 
 variable {V₀ V₁ : ℝ → A} (hV₀ : IsEvolution K₀ V₀) (hV₁ : IsEvolution K₁ V₁) {t : ℝ} (ht : 0 ≤ t)
@@ -543,7 +538,7 @@ private theorem exists_family : ∃ V : ℝ → ℝ → A,
     linarith [norm_sub_le (lineMap (K₀ s) (K₁ s) r * G s) (G s * lineMap (K₀ s) (K₁ s) r),
       norm_mul_le (lineMap (K₀ s) (K₁ s) r) (G s), norm_mul_le (G s) (lineMap (K₀ s) (K₁ s) r),
       mul_comm ‖G s‖ ‖lineMap (K₀ s) (K₁ s) r‖]
-  · rw [star_intervalIntegral]
+  · rw [LGT.PeriodicAverage.star_integral]
     have h2 : ∀ v k g : A, star k = k → star g = g →
         star (star v * ⁅k, g⁆ * v) = -(star v * ⁅k, g⁆ * v) := fun v k g hk hg ↦ by
       rw [star_mul, star_mul, star_star, Ring.lie_def, star_sub, star_mul, star_mul, hk, hg]

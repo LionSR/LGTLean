@@ -285,14 +285,10 @@ theorem linkL2_injective : Function.Injective (linkL2 μ) := by
 
 /-! ### The translations -/
 
-/-- The defining representation of `SU(2)` on `ℂ²`. -/
-abbrev su2Hom : SU2 →* Matrix (Fin 2) (Fin 2) ℂ :=
-  (Matrix.specialUnitaryGroup (Fin 2) ℂ).subtype
-
 /-- The left translation of one block: `F(D(h⁻¹)ᵀ X)(g) = F(X)(h⁻¹ g)`. -/
 theorem blockFunction_transpose_rep_mul (J : ℕ) (X : Matrix (Fin (J + 1)) (Fin (J + 1)) ℂ)
     (h g : SU2) :
-    blockFunction J ((irrep su2Hom J h⁻¹)ᵀ * X) g = blockFunction J X (h⁻¹ * g) := by
+    blockFunction J ((irrep doublet J h⁻¹)ᵀ * X) g = blockFunction J X (h⁻¹ * g) := by
   rw [blockFunction_apply, blockFunction_apply, irrep_apply, toOrthonormal_mul,
     toOrthonormal_transpose_rep, transpose_mul, transpose_transpose, Matrix.mul_assoc,
     wigner_coe_mul]
@@ -301,7 +297,7 @@ theorem blockFunction_transpose_rep_mul (J : ℕ) (X : Matrix (Fin (J + 1)) (Fin
 /-- The right translation of one block: `F(X D(h)ᵀ)(g) = F(X)(g h)`. -/
 theorem blockFunction_mul_transpose_rep (J : ℕ) (X : Matrix (Fin (J + 1)) (Fin (J + 1)) ℂ)
     (h g : SU2) :
-    blockFunction J (X * (irrep su2Hom J h)ᵀ) g = blockFunction J X (g * h) := by
+    blockFunction J (X * (irrep doublet J h)ᵀ) g = blockFunction J X (g * h) := by
   rw [blockFunction_apply, blockFunction_apply, irrep_apply, toOrthonormal_mul,
     toOrthonormal_transpose_rep, transpose_mul, transpose_transpose, wigner_coe_mul,
     Matrix.mul_assoc, trace_mul_comm, Matrix.mul_assoc]
@@ -312,7 +308,7 @@ theorem blockFunction_mul_transpose_rep (J : ℕ) (X : Matrix (Fin (J + 1)) (Fin
 (`LGT.RepBasis.leftHom`). Source: arXiv:1708.00362v2, lines 913–919 (`L(g)` equivalent to the
 left translation); arXiv:1511.08426, lines 188–193. -/
 theorem linkFunction_leftHom (h : SU2) (Ψ : RepBasis.Space fun k : ℕ ↦ Fin (k + 1)) (g : SU2) :
-    linkFunction (RepBasis.leftHom (irrep su2Hom) h Ψ) g = linkFunction Ψ (h⁻¹ * g) := by
+    linkFunction (RepBasis.leftHom (irrep doublet) h Ψ) g = linkFunction Ψ (h⁻¹ * g) := by
   induction Ψ using DFinsupp.induction with
   | h0 => simp
   | ha J X Ψ _ _ ih =>
@@ -325,7 +321,7 @@ theorem linkFunction_leftHom (h : SU2) (Ψ : RepBasis.Space fun k : ℕ ↦ Fin 
 (`LGT.RepBasis.rightHom`). Source: arXiv:1708.00362v2, lines 913–919 (`R(g)` equivalent to the
 right translation); arXiv:1511.08426, lines 188–193. -/
 theorem linkFunction_rightHom (h : SU2) (Ψ : RepBasis.Space fun k : ℕ ↦ Fin (k + 1)) (g : SU2) :
-    linkFunction (RepBasis.rightHom (irrep su2Hom) h Ψ) g = linkFunction Ψ (g * h) := by
+    linkFunction (RepBasis.rightHom (irrep doublet) h Ψ) g = linkFunction Ψ (g * h) := by
   induction Ψ using DFinsupp.induction with
   | h0 => simp
   | ha J X Ψ _ _ ih =>

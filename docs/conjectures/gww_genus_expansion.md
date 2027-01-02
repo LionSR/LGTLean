@@ -72,7 +72,7 @@ The expansions of `α_N`, `α_{N±1}` and the exact formulas give Eqs. (3.47) an
 
 ## Numerical only
 
-`scripts/check_gww_genus_expansion.py`: the identities at two points; the coefficients of `W_1` for `p = 2, …, 5` and those of
+`scripts/numerics/check_gww_genus_expansion.py`: the identities at two points; the coefficients of `W_1` for `p = 2, …, 5` and those of
 `W_3` and the pair for `p = 0, …, 3` equal the ones printed in the source.
 
 ## Open

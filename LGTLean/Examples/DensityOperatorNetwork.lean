@@ -6,6 +6,7 @@ Authors: LGTLean contributors
 import LGTLean.Examples.GraphFermionNetwork
 import LGTLean.States.PEPS.Fermionic.DensityNetwork
 import LGTLean.States.PEPS.Fermionic.GraphNetwork
+import QICLean.Algebra.Combinatorics.HypercubePhasePotential
 
 /-!
 # Thermal states with fermions as contractions of fermionic operators
@@ -52,10 +53,6 @@ def bitParity (b : Bool) : ZMod 2 := if b then 1 else 0
 
 theorem paritySign_bitParity (b : Bool) : paritySign (bitParity b) = bitSign b := by
   cases b <;> simp [bitParity, bitSign]
-
-theorem paritySign_injective : Function.Injective paritySign := fun a b h ↦ by
-  rcases eq_zero_or_one a with rfl | rfl <;> rcases eq_zero_or_one b with rfl | rfl <;>
-    first | rfl | norm_num at h
 
 section Signs
 

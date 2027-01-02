@@ -229,7 +229,7 @@ for each end of `f` that comes before an end of `e`: this is odd if and only if 
 *The signs `c_v = -1`.* For `U(N)` with odd `N` and a negative mass `z` acts at the vertex as `-(-1)^{ψ†ψ}`. The number of **holes** then has the parity `Σ_{e ∋ v} p_e` (`holeParity_eq`). So the fermion modes of the network are the particles at the
 vertices with `m_v ≥ 0` and the holes at those with `m_v < 0`.
 
-**The operators of the Hamiltonian in these modes** (`Models/YangMills/FermionModes.lean`): let `J` send a configuration to the same configuration of the gauge field, tensored with
+**The operators of the Hamiltonian in these modes** (`States/PEPS/Fermionic/YangMillsModes.lean`): let `J` send a configuration to the same configuration of the gauge field, tensored with
 the state in which the modes are created in the order of the vertices. `J` is injective, it carries the operators of the gauge field to themselves (`modeMap_link`), and it carries `ψ_{v,a}` with its Jordan–Wigner string to the annihilation operator
 of the particle or the creation operator of the hole `(v, a)`, up to a constant sign for each mode (`modeMap_jwAnnihilation`, `modeMap_jwCreation`, `isModeSite_hole`). So the hopping terms are `Σ_{ij} W(p)_{ij} ⊗ Ψ†_{x,i} Ψ_{y,j}`, without strings
 (`modeMap_fermionHopping_hole`). For a hole the sign depends on the colour `a` as well as on the vertex: it is `(-1)^{#{b < a}}` times the product of `c_w` over the vertices `w` before `v`.

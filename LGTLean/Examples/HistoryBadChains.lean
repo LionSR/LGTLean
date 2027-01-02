@@ -17,9 +17,10 @@ Let `G` be a finite abelian group of large order.
   have a cut.
 * `LGT.HistoryCells.mean_cluster_le_history`: the random clusters have more open bonds than the
   histories at the same couplings: decreasing events are less probable.
-* `LGT.HistoryCells.smallOnTori_of_slope`: if the pressure has a slope of at most `1/4` after the
-  coupling, long bad chains are improbable on large tori, since the disordered cells are a sea
-  (`LGT.ContourField.IsTwoPhase.square_chain_le`).
+* `LGT.HistoryCells.eventually_torusBadProb_le`, `LGT.HistoryCells.smallOnTori_of_slope`: if the
+  pressure has a slope of at most `1/4` after the coupling, long bad chains are improbable on large
+  tori, since the disordered cells are a sea (`LGT.ContourField.IsTwoPhase.square_chain_le`). The
+  bound does not depend on the coupling.
 * `LGT.HistoryCells.badDecays_of_slope`: **then bad chains decay exponentially with a free
   boundary** at all couplings below, uniformly in the number of the time steps
   (`LGT.SpaceTime.BadDecays`). The unit of time is that of a slab, in which the electric coupling is
@@ -45,7 +46,7 @@ section Cells
 variable {G : Type*} [Group G] [Fintype G] [DecidableEq G] {ℓ r : ℕ} [NeZero ℓ] [NeZero r]
 
 /-- The cell in the coordinates of the contours. -/
-def toCube (y : SpaceTime.Vertex 2 (2 * ℓ) (2 * ℓ)) : Cell (2 * ℓ) := cellAt y.1 y.2
+def toCube (y : SpaceTime.Vertex 2 (2 * ℓ) (2 * ℓ)) : TorusSite 3 (2 * ℓ) := cellAt y.1 y.2
 
 theorem slabTime_eq (n : ZMod (2 * ℓ)) (j : ℕ) :
     slabTime r n j = slabStart ℓ r n + (j : ZMod (2 * ℓ * r)) := by
@@ -85,11 +86,11 @@ def cubeDir : Option (Fin 2) → Fin 3
   | some i => Fin.castSucc i
 
 theorem toCube_add_step (y : SpaceTime.Vertex 2 (2 * ℓ) (2 * ℓ)) (k : Option (Fin 2)) :
-    toCube (y + step k) = toCube y + dir (cubeDir k) := by
+    toCube (y + step k) = toCube y + torusUnit (cubeDir k) := by
   funext c
   cases k with
-  | none => fin_cases c <;> simp [toCube, cellAt, step, dir, cubeDir]
-  | some i => fin_cases i <;> fin_cases c <;> simp [toCube, cellAt, step, dir, cubeDir]
+  | none => fin_cases c <;> simp [toCube, cellAt, step, torusUnit, cubeDir]
+  | some i => fin_cases i <;> fin_cases c <;> simp [toCube, cellAt, step, torusUnit, cubeDir]
 
 theorem inSquare_toCube {z x : SpaceTime.Vertex 2 (2 * ℓ) (2 * ℓ)} {k l : Option (Fin 2)}
     (h : x = z ∨ x = z + step k ∨ x = z + step l ∨ x = z + step k + step l) :
@@ -189,8 +190,9 @@ theorem mean_cluster_le_history {α β : ℝ} (hα : 0 < α) (hβ : 0 < β) {τ 
 
 variable {α β t₀ b b' s : ℝ} {l l' : ℕ → ℝ}
 
-/-- **Below the corner long bad chains are improbable on large tori.** A slab is a unit of time. -/
-theorem smallOnTori_of_slope (hG : IsLargeOrder (Fintype.card G)) (hα : 0 < α) (hβ : 0 < β)
+/-- **Below the corner long bad chains are improbable on large tori**, with a bound that does not
+depend on the couplings. A slab is a unit of time. -/
+theorem eventually_torusBadProb_le (hG : IsLargeOrder (Fintype.card G)) (hα : 0 < α) (hβ : 0 < β)
     (hl : ∀ (L : ℕ) [NeZero L], ∃ φ : ((ZMod L × ZMod L) × Bool → G) → ℝ,
       LinkPotential.IsTop (4 * Real.log (Fintype.card G)) (fun h ↦ b * flatNumber L h) (l L) φ)
     (hl' : ∀ (L : ℕ) [NeZero L], ∃ φ : ((ZMod L × ZMod L) × Bool → G) → ℝ,
@@ -198,48 +200,35 @@ theorem smallOnTori_of_slope (hG : IsLargeOrder (Fintype.card G)) (hα : 0 < α)
     (hs : Tendsto (fun L : ℕ ↦ (l' L - l L) / (L : ℝ) ^ 2) atTop (𝓝 s)) (hb : b < b')
     (hsb : s ≤ 1 / 4 * (b' - b)) (hab : 4 * Real.log (Fintype.card G) ≤ b - (b' - b) / 2)
     (hunit : α * Real.exp t₀ = 4 * Real.log (Fintype.card G))
-    (hlo : b - (b' - b) / 2 < β * Real.exp (-t₀)) (hhi : β * Real.exp (-t₀) < b) :
-    SmallOnTori (Dual G) 2 (Fintype.card G) α β t₀ := by
+    (hlo : b - (b' - b) / 2 < β * Real.exp (-t₀)) (hhi : β * Real.exp (-t₀) < b) (m : ℕ)
+    {η : ℝ} (hη : 0 < η) : ∀ᶠ ℓ : ℕ in atTop, ∀ [NeZero ℓ], ∀ᶠ r : ℕ in atTop, ∀ [NeZero r],
+      ∀ y : SpaceTime.Vertex 2 (2 * ℓ) (2 * ℓ),
+        torusBadProb (Dual G) 2 (2 * ℓ) (2 * ℓ) r (Fintype.card G) α β t₀ (4 * (m + 1)) y ≤
+          750 * (1 / 24000) ^ (m + 1) + η := by
   classical
   have hlg := hG.log_pos
   set lg := Real.log (Fintype.card G) with hlgd
   have hA : 0 < 4 * lg := by linarith
   have hq0 : (0 : ℝ) < Fintype.card G := Nat.cast_pos.2 Fintype.card_pos
   obtain ⟨hv0, hw0, hw1⟩ := spoiled_bounds
-  intro ε hε
-  have hε3 : 0 < ε / 3 := by positivity
-  obtain ⟨m, hm⟩ : ∃ m : ℕ, 750 * (1 / 24000 : ℝ) ^ (m + 1) < ε / 3 := by
-    have h1 := ((tendsto_pow_atTop_nhds_zero_of_lt_one (r := (1 / 24000 : ℝ)) (by norm_num)
-      (by norm_num)).comp (tendsto_add_atTop_nat 1)).const_mul 750
-    rw [mul_zero] at h1
-    exact (h1.eventually (gt_mem_nhds hε3)).exists
-  refine ⟨4 * (m + 1), fun A R hA0 ↦ ?_⟩
+  have hη2 : 0 < η / 2 := by positivity
   -- the size of the torus
   have herr := (tendsto_error (w := 13122 * spoiled) (by positivity) (by linarith)).comp
     tendsto_two_mul
-  have hmul : Tendsto (fun p : ℕ ↦ A * p) atTop atTop :=
-    tendsto_id.const_mul_atTop' hA0
-  obtain ⟨p, ⟨hhigh, herr, hℓ⟩, hp⟩ := ((hmul.eventually ((eventually_high hA hl hl' hs hb hsb
-    hε3).and ((herr.eventually (gt_mem_nhds hε3)).and (eventually_ge_atTop (R + 232))))).and
-      (eventually_ge_atTop 1)).exists
-  set ℓ := A * p with hℓd
-  have : NeZero ℓ := ⟨by omega⟩
-  refine ⟨2 * ℓ, 2 * p, inferInstance, by rw [hℓd]; ring, by omega, ?_⟩
+  filter_upwards [eventually_high hA hl hl' hs hb hsb hη2, herr.eventually (gt_mem_nhds hη2),
+    eventually_ge_atTop 232] with ℓ hhigh herr hℓ _
   -- the number of the steps
-  have hhigh := hhigh
-  have h0 : Tendsto (fun k : ℕ ↦ ((k + 1 : ℕ) : ℝ)) atTop atTop :=
-    tendsto_natCast_atTop_atTop.comp (tendsto_add_atTop_nat 1)
-  have hblim : Tendsto (fun k : ℕ ↦ ((k + 1 : ℕ) : ℝ) *
-      Real.log (1 + β * Real.exp (-t₀) / ((k + 1 : ℕ) : ℝ))) atTop (𝓝 (β * Real.exp (-t₀))) := by
+  have h0 : Tendsto (fun k : ℕ ↦ (k : ℝ)) atTop atTop := tendsto_natCast_atTop_atTop
+  have hblim : Tendsto (fun k : ℕ ↦ (k : ℝ) * Real.log (1 + β * Real.exp (-t₀) / (k : ℝ))) atTop
+      (𝓝 (β * Real.exp (-t₀))) := by
     refine (Real.tendsto_mul_log_one_add_of_tendsto (g := fun z ↦ β * Real.exp (-t₀) / z)
       (tendsto_const_nhds.congr' ?_)).comp h0
     filter_upwards [eventually_gt_atTop 0] with z hz
     field_simp
-  filter_upwards [(tendsto_add_atTop_nat 1).eventually hhigh, hblim.eventually (lt_mem_nhds hlo),
+  filter_upwards [hhigh, hblim.eventually (lt_mem_nhds hlo),
     hblim.eventually (gt_mem_nhds hhi), h0.eventually (eventually_ge_atTop (4 * lg)),
-    eventually_ge_atTop 1] with k hp1 hb1 hb2 hp2 hp3 y
-  set r := k + 1 with hr
-  have hrr : (0 : ℝ) < (r : ℝ) := Nat.cast_pos.2 (Nat.succ_pos k)
+    eventually_ge_atTop 2] with r hp1 hb1 hb2 hp2 hp3 _ y
+  have hrr : (0 : ℝ) < (r : ℝ) := Nat.cast_pos.2 (NeZero.pos r)
   set b₁ := (r : ℝ) * Real.log (1 + β * Real.exp (-t₀) / (r : ℝ)) with hb₁
   set x := (r : ℝ)⁻¹ * (4 * lg / Fintype.card G) with hxd
   set w := Real.exp ((r : ℝ)⁻¹ * b₁ / 4) with hwd
@@ -257,13 +246,13 @@ theorem smallOnTori_of_slope (hG : IsLargeOrder (Fintype.card G)) (hα : 0 < α)
       push_cast
       field_simp
     rw [h2, Real.exp_log h1]
-  have hph := (isTwoPhase_of_large (ℓ := ℓ) (r := r) hG (by omega) hp2 (by omega)
+  have hph := (isTwoPhase_of_large (ℓ := ℓ) (r := r) hG (by omega) hp2 hp3
     (hab.trans hb1.le)).symm
   have hK1 : 2 ≤ (2 * ℓ).sqrt := Nat.le_sqrt.2 (by omega)
   have hK2 : 2 * (2 * ℓ).sqrt ≤ 2 * ℓ :=
     (Nat.mul_le_mul_right _ hK1).trans (Nat.sqrt_le _)
   have hcalm : eventWeight (law G ℓ r x w)
-      {ω | 3 * (2 * ℓ) ^ 3 ≤ 4 * Set.ncard (calmSet ω)} ≤ ε / 3 :=
+      {ω | 3 * (2 * ℓ) ^ 3 ≤ 4 * Set.ncard (calmSet ω)} ≤ η / 2 :=
     calm_le hx0 (hp1 b₁ hb2.le hb1.le) hw1'
   have hchain := hph.square_chain_le hv0 hw0 (by omega) hK2 (toCube y) (m + 1)
   rw [hw1] at hchain
@@ -278,7 +267,7 @@ theorem smallOnTori_of_slope (hG : IsLargeOrder (Fintype.card G)) (hα : 0 < α)
         FarBad.anti (isSystem_cells 2 (2 * ℓ) (2 * ℓ) r).bad_anti h h1)]
     · rw [ite_eq_right h1]
       split_ifs <;> norm_num
-  have h1 := mean_cluster_le_history (G := G) (ℓ := ℓ) (r := r) hα hβ (Nat.succ_pos k) hx hw hanti
+  have h1 := mean_cluster_le_history (G := G) (ℓ := ℓ) (r := r) hα hβ (NeZero.pos r) hx hw hanti
   rw [historyMean_event] at h1
   have h2 : eventWeight (law G ℓ r x w) {ω | P (openBonds ω.2.1 ω.2.2)} ≤
       eventWeight (law G ℓ r x w) {ω | toCube y ∉ wildSet ω ∧ ∃ b', Relation.ReflTransGen
@@ -300,6 +289,33 @@ theorem smallOnTori_of_slope (hG : IsLargeOrder (Fintype.card G)) (hα : 0 < α)
     rw [torusBadProb, clusterWeight, odds_eq_expOdds]
   rw [h3]
   linarith
+
+/-- **Below the corner long bad chains are improbable on large tori.** A slab is a unit of time. -/
+theorem smallOnTori_of_slope (hG : IsLargeOrder (Fintype.card G)) (hα : 0 < α) (hβ : 0 < β)
+    (hl : ∀ (L : ℕ) [NeZero L], ∃ φ : ((ZMod L × ZMod L) × Bool → G) → ℝ,
+      LinkPotential.IsTop (4 * Real.log (Fintype.card G)) (fun h ↦ b * flatNumber L h) (l L) φ)
+    (hl' : ∀ (L : ℕ) [NeZero L], ∃ φ : ((ZMod L × ZMod L) × Bool → G) → ℝ,
+      LinkPotential.IsTop (4 * Real.log (Fintype.card G)) (fun h ↦ b' * flatNumber L h) (l' L) φ)
+    (hs : Tendsto (fun L : ℕ ↦ (l' L - l L) / (L : ℝ) ^ 2) atTop (𝓝 s)) (hb : b < b')
+    (hsb : s ≤ 1 / 4 * (b' - b)) (hab : 4 * Real.log (Fintype.card G) ≤ b - (b' - b) / 2)
+    (hunit : α * Real.exp t₀ = 4 * Real.log (Fintype.card G))
+    (hlo : b - (b' - b) / 2 < β * Real.exp (-t₀)) (hhi : β * Real.exp (-t₀) < b) :
+    SmallOnTori (Dual G) 2 (Fintype.card G) α β t₀ := by
+  intro ε hε
+  obtain ⟨m, hm⟩ : ∃ m : ℕ, 750 * (1 / 24000 : ℝ) ^ (m + 1) < ε / 2 := by
+    have h1 := ((tendsto_pow_atTop_nhds_zero_of_lt_one (r := (1 / 24000 : ℝ)) (by norm_num)
+      (by norm_num)).comp (tendsto_add_atTop_nat 1)).const_mul 750
+    rw [mul_zero] at h1
+    exact (h1.eventually (gt_mem_nhds (half_pos hε))).exists
+  refine ⟨4 * (m + 1), fun A R hA0 ↦ ?_⟩
+  have hmul : Tendsto (fun p : ℕ ↦ A * p) atTop atTop :=
+    tendsto_id.const_mul_atTop' hA0
+  obtain ⟨p, ⟨h1, hℓ⟩, hp⟩ := ((hmul.eventually ((eventually_torusBadProb_le hG hα hβ hl hl' hs hb
+    hsb hab hunit hlo hhi m (half_pos hε)).and (eventually_ge_atTop (R + 1)))).and
+      (eventually_ge_atTop 1)).exists
+  have : NeZero (A * p) := ⟨by omega⟩
+  refine ⟨2 * (A * p), 2 * p, inferInstance, by ring, by omega, ?_⟩
+  exact ((tendsto_add_atTop_nat 1).eventually h1).mono fun k hk y ↦ by linarith [hk y]
 
 /-- **Below the corner bad chains decay exponentially with a free boundary.** -/
 theorem badDecays_of_slope (hG : IsLargeOrder (Fintype.card G)) (hα : 0 < α) (hβ : 0 < β)

@@ -96,7 +96,7 @@ theorem lmul_signFun_mul_self : Algebra.lmul ℂ (Space (z2Rep D)) (signFun h) *
     Algebra.lmul ℂ (Space (z2Rep D)) (signFun h) = 1 := by
   rw [← map_mul]
   have h1 : signFun h * signFun h = 1 := RepFunctions.ext fun x ↦ by
-    rw [RepFunctions.mul_apply, signFun_apply, sign_mul_self]
+    rw [RepFunctions.mul_apply, signFun_apply, unitSign_mul_self]
     rfl
   rw [h1, map_one]
 
@@ -145,12 +145,7 @@ theorem apply_addBits_of_mem_flatSubspace {φ : ConfigL2 (E ⊕ V) ((κ × Bool)
   rw [← inner_ketL2, ← h1, ← ContinuousLinearMap.adjoint_inner_right,
     adjoint_extendL2 zero_le_one hb ha, hφ p, inner_ketL2]
 
-variable (Λ) in
-/-- **Every closed set of links is a sum of plaquettes**: a function of the sets of links that does
-not change if a plaquette is added does not change if a closed set is added. -/
-def IsFilledBy (plaq : P → Σ x : V, Λ.Path x x) : Prop :=
-  ∀ φ : (E → Bool) → ℂ, (∀ p ε, φ (addBits ε (pathBits (plaq p).2)) = φ ε) →
-    ∀ ε ζ, (∀ v, vertexSign Λ ζ v = 1) → φ (addBits ε ζ) = φ ε
+export Z2Chains (IsFilledBy)
 
 /-! ### The Gauss law -/
 

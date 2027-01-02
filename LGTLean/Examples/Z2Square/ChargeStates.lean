@@ -314,10 +314,10 @@ theorem HasSignedMeans.exists_weights {κ b : ℝ} {s : ZMod L × ZMod L → ℤ
           (hφ : Function.Injective (boxLinkPoint L : BoxLink m → _))
           {G F : Finset 𝔼} {S₀ : Finset (ℤ × ℤ)}, (∀ e ∈ G, e.1 ∈ boxVertices r) →
           (∀ e ∈ F, e.1 ∈ boxVertices r) → S₀ ⊆ boxVertices r → (∀ x y : ℤ,
-            ManyBody.flipAt G ((x, y), true) =
-              ManyBody.flipAt S₀ (x - 1, y) * ManyBody.flipAt S₀ (x, y) ∧
-            ManyBody.flipAt G ((x, y), false) =
-              ManyBody.flipAt S₀ (x, y - 1) * ManyBody.flipAt S₀ (x, y)) →
+            Matrix.signOn G ((x, y), true) =
+              Matrix.signOn S₀ (x - 1, y) * Matrix.signOn S₀ (x, y) ∧
+            Matrix.signOn G ((x, y), false) =
+              Matrix.signOn S₀ (x, y - 1) * Matrix.signOn S₀ (x, y)) →
           ⟪torusState L ψ, signFlip G F (torusState L ψ)⟫_ℂ = ∑ w, (p w : ℂ) *
             signedLoopMean torusSrc torusDst (dualSigns (j w)) κ b
               ((boxDualVertices m S₀).map ⟨_, hι⟩) ((boxDualLinks m F).map ⟨_, hφ⟩) := by

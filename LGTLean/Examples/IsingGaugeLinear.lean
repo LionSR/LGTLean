@@ -6,6 +6,7 @@ Authors: LGTLean contributors
 import LGTLean.Examples.IsingGaugeZeroTemperature
 import LGTLean.Examples.SpaceTimeOrder
 import LGTLean.Net.SeamEnergy
+import Mathlib.Algebra.CharP.Two
 
 /-!
 # The sharp quantum phase transition of the `ℤ₂` gauge theory in two dimensions
@@ -152,7 +153,7 @@ theorem linkBoundary_apply (h : (Fin 2 → ZMod L) × Fin 2 → ZMod 2) (x : Fin
 theorem sum_telescope (f : ℕ → ZMod 2) (l : ℕ) :
     ∑ i ∈ range l, (f (i + 1) + f i) = f l + f 0 := by
   induction l with
-  | zero => rw [sum_range_zero, zmod_two_add_self]
+  | zero => rw [sum_range_zero, CharTwo.add_self_eq_zero]
   | succ l ih =>
     rw [sum_range_succ, ih]
     generalize f (l + 1) = a

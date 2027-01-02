@@ -337,7 +337,7 @@ theorem exists_unitary_no_deconfinement [Nonempty n] [MeasurableSpace (unitaryGr
     [ν.IsMulLeftInvariant] [ν.IsOpenPosMeasure] {T : ι → lieAlgebra (unitaryHom n)}
     (hT : IsColourBasis T) (hTh : ∀ i, (T i).val.IsHermitian) :
     ∃ (κ : Type) (b : Module.Basis κ ℂ (Space (unitaryHom n))) (ev : κ → ℝ) (o : κ)
-      (hb : IsLinkBasis ν continuous_unitaryHom unitaryHom_mem_unitaryGroup T b ev o
+      (hb : IsLinkBasis ν continuous_unitaryHom unitaryHom_mem T b ev o
         ((Fintype.card n : ℝ) / 2)),
       ∀ (L : ℕ) [NeZero L] {P : Type*} [Fintype P]
         (plaq : P → Σ x : Fin 2 → ZMod L, (hypercubicTorus L 2).Path x x) (β : P → ℂ) {a β₀ : ℝ},

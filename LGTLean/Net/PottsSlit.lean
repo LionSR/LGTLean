@@ -51,6 +51,14 @@ variable {X K : Type*} [Fintype X] [DecidableEq X] [CommGroup K] [Fintype K] [De
 def shiftOperator (F : (X → K) → ℝ) (t : X → K) : Matrix (X → K) (X → K) ℝ :=
   .of fun s s' ↦ if s = s' * t then F s' else 0
 
+theorem trace_shiftOperator_mul (F : (X → K) → ℝ) (t : X → K) (P : Matrix (X → K) (X → K) ℝ) :
+    (shiftOperator F t * P).trace = ∑ x, F x * P x (x * t) := by
+  rw [trace_mul_comm, trace]
+  simp only [diag_apply, Matrix.mul_apply, shiftOperator, of_apply]
+  refine sum_congr rfl fun x _ ↦ ?_
+  rw [sum_eq_single (x * t) (fun y _ hy ↦ by rw [ite_eq_right hy, mul_zero])
+    fun h ↦ (h (mem_univ _)).elim, mul_comm, ite_eq_left rfl]
+
 /-- The trace as a sum over paths. -/
 theorem trace_shiftOperator_mul_pow (F : (X → K) → ℝ) (t : X → K) (A : Matrix (X → K) (X → K) ℝ)
     {T : ℕ} [NeZero T] : (shiftOperator F t * A ^ T).trace =
@@ -59,13 +67,6 @@ theorem trace_shiftOperator_mul_pow (F : (X → K) → ℝ) (t : X → K) (A : M
   obtain ⟨n, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (NeZero.ne T)
   change _ = ∑ s : Fin (n + 1) → X → K, F (s 0) *
     ∏ i, A (s i) (if i + 1 = 0 then s (i + 1) * t else s (i + 1))
-  have h0 : ∀ P : Matrix (X → K) (X → K) ℝ, (shiftOperator F t * P).trace =
-      ∑ x, F x * P x (x * t) := fun P ↦ by
-    rw [trace_mul_comm, trace]
-    simp only [diag_apply, Matrix.mul_apply, shiftOperator, of_apply]
-    refine sum_congr rfl fun x _ ↦ ?_
-    rw [sum_eq_single (x * t) (fun y _ hy ↦ by rw [ite_eq_right hy, mul_zero])
-      fun h ↦ (h (mem_univ _)).elim, mul_comm, ite_eq_left rfl]
   have h1 : ∀ s : Fin (n + 1) → X → K, ∏ i, A (s i)
       (if i + 1 = 0 then s (i + 1) * t else s (i + 1)) =
         (∏ i : Fin n, A (s i.castSucc) (s i.succ)) * A (s (Fin.last n)) (s 0 * t) :=
@@ -75,7 +76,7 @@ theorem trace_shiftOperator_mul_pow (F : (X → K) → ℝ) (t : X → K) (A : M
       · refine prod_congr rfl fun i _ ↦ ?_
         rw [Fin.coeSucc_eq_succ, ite_eq_right (Fin.succ_ne_zero i)]
       · rw [Fin.last_add_one, ite_eq_left rfl]
-  rw [h0]
+  rw [trace_shiftOperator_mul]
   simp only [h1, pow_succ_apply_eq_sum, mul_sum]
   rw [sum_comm]
   refine sum_congr rfl fun s _ ↦ ?_
@@ -104,7 +105,7 @@ def slitSpins (γ : Fin d → K) (t : (Fin d → ZMod M) → K) (O : Finset (Bon
 /-- The sum over the spins in space and time. -/
 def slitSum (T : ℕ) [NeZero T] (γ : Fin d → K) (F : ((Fin d → ZMod M) → K) → ℝ)
     (t : (Fin d → ZMod M) → K) (α β τ : ℝ) : ℝ :=
-  (shiftOperator F t * stepMatrix (fun e : (Fin d → ZMod M) × Fin d ↦ e.1) spaceDst
+  (shiftOperator F t * stepMatrix (fun e : (Fin d → ZMod M) × Fin d ↦ e.1) torusDst
     (spaceTwist γ) (α / τ) (β / τ) ^ T).trace
 
 /-- **The sum as a sum over the open bonds.** -/
@@ -118,7 +119,7 @@ theorem slitSum_eq (γ : Fin d → K) (F : ((Fin d → ZMod M) → K) → ℝ) (
   set ind : Bond d M T → (Vertex d M T → K) → ℝ := fun e g ↦
     if IsSlit γ t g e then 1 else 0 with hind
   have h1 : ∀ g : Vertex d M T → K, (∏ i : ZMod T,
-      stepMatrix (fun e : (Fin d → ZMod M) × Fin d ↦ e.1) spaceDst (spaceTwist γ) (α / τ) (β / τ)
+      stepMatrix (fun e : (Fin d → ZMod M) × Fin d ↦ e.1) torusDst (spaceTwist γ) (α / τ) (β / τ)
         (fun y ↦ g (y, i)) (if i + 1 = 0 then (fun y ↦ g (y, i + 1)) * t else
           fun y ↦ g (y, i + 1))) =
       ((β / τ / Fintype.card K) ^ Fintype.card (Fin d → ZMod M)) ^ T *
@@ -144,13 +145,12 @@ theorem slitSum_eq (γ : Fin d → K) (F : ((Fin d → ZMod M) → K) → ℝ) (
         ring
       · simp
     have h4 : ∀ (i : ZMod T) (y : Fin d → ZMod M) (j : Fin d),
-        bondInd (fun e : (Fin d → ZMod M) × Fin d ↦ e.1) spaceDst (spaceTwist γ) (y, j)
+        bondInd (fun e : (Fin d → ZMod M) × Fin d ↦ e.1) torusDst (spaceTwist γ) (y, j)
           (fun y ↦ g (y, i)) = ind ((y, i), some j) g := fun i y j ↦ by
       have h3 : ((y, i) : Vertex d M T) + step (some j) = (y + Pi.single j 1, i) := by
         refine Prod.ext rfl ?_
         simp [step]
-      simp only [hind, bondInd, spaceDst, twist, IsSlit, reduceCtorEq, false_and, ite_false, h3]
-      congr 1
+      simp only [hind, bondInd, torusDst, twist, IsSlit, reduceCtorEq, false_and, ite_false, h3]
     simp only [stepMatrix, of_apply, h2, prod_mul_distrib, prod_const, card_univ, ZMod.card]
     rw [mul_left_comm]
     congr 1
@@ -267,7 +267,7 @@ theorem abs_slitSum_sub_le (γ : Fin d → K) {B : Finset (Fin d → ZMod M)}
     {α β τ : ℝ} (hα : 0 < α) (hβ : 0 < β) (hτ : 0 < τ) {n : ℕ}
     (hM : 2 * n < M) (hB : ∀ v ∈ B, ∀ i, n ≤ (v i).val ∧ (v i).val + n ≤ M) :
     |slitSum T γ F t α β τ - slitSum T 1 F t α β τ| ≤
-      pathSum (fun e : (Fin d → ZMod M) × Fin d ↦ e.1) spaceDst (spaceTwist (1 : Fin d → K)) T
+      pathSum (fun e : (Fin d → ZMod M) × Fin d ↦ e.1) torusDst (spaceTwist (1 : Fin d → K)) T
         (fun _ ↦ 1) (α / τ) (β / τ) *
       mean (clusterWeight K ends (odds (d := d) (M := M) (T := T) (Fintype.card K) α β τ) ∅)
         fun O ↦ if ∃ x, Reach ends O (far (dist τ) x n) x then 1 else 0 := by
@@ -320,7 +320,7 @@ theorem HasDecay.abs_trace_shiftOperator_sub_le (H : HasDecay K d α β c) (hα 
     fun γ ↦ by
       have h1 := tendsto_pow_exp (F := fun t ↦ stepMatrix
         (fun e : (Fin d → ZMod M) × Fin d ↦ e.1)
-        spaceDst (spaceTwist γ) (t * α) (t * β)) (by simp only [zero_mul, stepMatrix_zero])
+        torusDst (spaceTwist γ) (t * α) (t * β)) (by simp only [zero_mul, stepMatrix_zero])
           (hasDerivAt_stepMatrix _ _ _ α β) k
       have h2 : Continuous fun A : Matrix ((Fin d → ZMod M) → K) ((Fin d → ZMod M) → K) ℝ ↦
           (shiftOperator F t * A).trace :=
@@ -340,7 +340,7 @@ theorem HasDecay.abs_trace_shiftOperator_sub_le (H : HasDecay K d α β c) (hα 
   push_cast at h1
   have h2 := abs_slitSum_sub_le (T := k * (m + 1)) (t := t) γ hF0 hF1 hF hα hβ hτ (n := n + 1)
     (by omega) hB
-  have h3 : 0 ≤ pathSum (fun e : (Fin d → ZMod M) × Fin d ↦ e.1) spaceDst
+  have h3 : 0 ≤ pathSum (fun e : (Fin d → ZMod M) × Fin d ↦ e.1) torusDst
       (spaceTwist (1 : Fin d → K)) (k * (m + 1)) (fun _ ↦ 1) (α / ((m : ℝ) + 1))
         (β / ((m : ℝ) + 1)) := by
     rw [pathSum_twist 1 hβ hτ]

@@ -167,10 +167,6 @@ private theorem nonpos_of_deriv {f f' : ℝ → ℝ} {δ : ℝ} (hf : ∀ x ∈ 
   filter_upwards [Ioo_mem_nhdsGT hx.1] with y hy
   exact hanti ⟨hy.1, hy.2.trans hx.2⟩ hx hy.2.le
 
-private theorem tendsto_mul_log_zero' : Tendsto (fun x : ℝ ↦ x * Real.log x) (𝓝[>] 0) (𝓝 0) := by
-  have := (Real.continuous_mul_log.tendsto 0).mono_left (nhdsWithin_le_nhds (s := Ioi (0 : ℝ)))
-  simpa using this
-
 /-- Two-sided bounds for `-ψ'(x) - μ_c`, the distance from the critical line at which the charge
 density is `x`. -/
 private theorem slope_bounds (hh : 0 < h) (h1 : h < 1) : ∃ δ > 0, δ < 1 ∧ ∀ x, 0 < x → x < δ →
@@ -183,7 +179,7 @@ private theorem slope_bounds (hh : 0 < h) (h1 : h < 1) : ∃ δ > 0, δ < 1 ∧ 
     have hid : Tendsto (fun x : ℝ ↦ x) (𝓝[>] 0) (𝓝 0) := tendsto_id.mono_left nhdsWithin_le_nhds
     have hS := ((tendsto_slopeF hh).neg.sub_const (muC h))
     rw [neg_neg, sub_self] at hS
-    have hB := hid.sub tendsto_mul_log_zero'
+    have hB := hid.sub tendsto_mul_log_zero
     rw [sub_zero] at hB
     have dB (y : ℝ) (hy : 0 < y) : HasDerivAt (fun x ↦ x - x * Real.log x) (-Real.log y) y :=
       ((hasDerivAt_id y).sub (Real.hasDerivAt_mul_log hy.ne')).congr_deriv (by ring)
@@ -328,7 +324,7 @@ theorem tendsto_third_right (hh : 0 < h) (h1 : h < 1) :
       (𝓝[>] 0) (𝓝[>] 0) := by
     refine tendsto_nhdsWithin_iff.mpr ⟨?_, ?_⟩
     · have h2 := tendsto_log_mul_rpow_nhdsGT_zero (r := 1 / 2) one_half_pos
-      have h3 := ((tendsto_mul_log_zero'.const_mul (-4)).add ((h2.pow 2).const_mul 4))
+      have h3 := ((tendsto_mul_log_zero.const_mul (-4)).add ((h2.pow 2).const_mul 4))
       have e : (-4 * 0 + 4 * 0 ^ 2 : ℝ) = 0 := by norm_num
       rw [e] at h3
       refine h3.congr' ?_

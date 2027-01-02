@@ -3,8 +3,11 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Models.YangMills.FermionSign
-import LGTLean.Models.YangMills.SignStates
+import LGTLean.Gauge.InterlacingCutSign
+import LGTLean.Gauge.Z2Chains
+import LGTLean.Net.ProductFormula.MomentGrowth
+import LGTLean.Net.SiteAction
+import LGTLean.Reduction.BoxEntropy
 import LGTLean.Reduction.PositionSign
 
 /-!
@@ -23,7 +26,7 @@ dressed Hamiltonian** (`LGT.PositionParity.isGappedGroundStateOn_dress_lift`).
 (`LGT.PositionParity.configEntropy_dress_le`).
 -/
 
-open ManyBody LGT.FluxTail LGT.LocalCutoff LGT.BoxEntropy LGT.YangMills.MatterSites
+open ManyBody LGT.FluxTail LGT.LocalCutoff LGT.BoxEntropy LGT.Z2Chains LGT.InterlacingSign
 open scoped lp InnerProductSpace ENNReal
 
 noncomputable section

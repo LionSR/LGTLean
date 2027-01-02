@@ -334,7 +334,7 @@ theorem latticeInner_dressed (μ : Measure (specialUnitaryGroup (Fin 2) ℂ)) [I
     latticeInner (fun _ ↦ FermionFock.basis (Fin 2)) μ (dressed (k + 2) χ) (dressed (k + 2) χ') =
       basisInner (occupationBasis _) χ χ' :=
   latticeInner_removal_symm_constant (bM := fun _ : Fin (k + 2 + 1) ↦ FermionFock.basis (Fin 2))
-    (fun _ g ↦ FermionFock.isAdjoint_charge specialUnitaryHom_mem_unitaryGroup g)
+    (fun _ g ↦ FermionFock.isAdjoint_charge specialUnitaryHom_mem g)
     (chainTree (k + 2))
       (fun v ↦ (isCharge_fermions (D := specialUnitaryHom (Fin 2)) v).isRegularRep)
     continuous_specialUnitaryHom μ χ χ'

@@ -66,7 +66,7 @@ variable {n : Type*} [Fintype n] [DecidableEq n]
   {ι : Type*} [Fintype ι] [DecidableEq ι] {T : ι → lieAlgebra (specialUnitaryHom n)}
   {κ : Type*} {b : Module.Basis κ ℂ (Space (specialUnitaryHom n))} {ev : κ → ℝ} {o : κ} {c₀ : ℝ}
 
-variable (hb : IsLinkBasis ν continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b ev
+variable (hb : IsLinkBasis ν continuous_specialUnitaryHom specialUnitaryHom_mem T b ev
   o c₀) (hT : IsColourBasis T) (hTh : ∀ i, (T i).val.IsHermitian)
 
 include hT hTh in

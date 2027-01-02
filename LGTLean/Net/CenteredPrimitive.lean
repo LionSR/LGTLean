@@ -59,9 +59,11 @@ noncomputable def shift (τ : ℝ) : PeriodicFunction T A →⋆ₐ[ℂ] Periodi
 @[simp]
 theorem shift_apply (τ : ℝ) (f : PeriodicFunction T A) (t : ℝ) : shift τ f t = f (t + τ) := rfl
 
-private theorem continuous_starAlgHom (β : A →⋆ₐ[ℂ] B) : Continuous β :=
-  AddMonoidHomClass.continuous_of_bound β 1 fun X ↦
-    (NonUnitalStarAlgHom.norm_apply_le β X).trans_eq (one_mul _).symm
+/-- A star homomorphism between C⋆-algebras is continuous. -/
+theorem continuous_starAlgHom {B B' : Type*} [CStarAlgebra B] [CStarAlgebra B']
+    (φ : B →⋆ₐ[ℂ] B') : Continuous φ :=
+  AddMonoidHomClass.continuous_of_bound φ 1 fun X ↦
+    (NonUnitalStarAlgHom.norm_apply_le φ X).trans_eq (one_mul _).symm
 
 /-- **A homomorphism of C*-algebras applied to the values** of a periodic function. -/
 noncomputable def map (β : A →⋆ₐ[ℂ] B) : PeriodicFunction T A →⋆ₐ[ℂ] PeriodicFunction T B where

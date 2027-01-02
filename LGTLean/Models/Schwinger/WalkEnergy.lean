@@ -119,14 +119,6 @@ theorem pow_le_dotProduct_pow {A : Matrix ι ι ℝ} (hA : A.IsSymm) {x : ι →
     rw [show 2 ^ (i + 1) = 2 * 2 ^ i by ring, dotProduct_pow_two_mul hA, mul_comm, pow_mul]
     exact (pow_le_pow_left₀ (by positivity) ih 2).trans h1
 
-theorem pow_nonneg_entries {A : Matrix ι ι ℝ} (hA : ∀ p q, 0 ≤ A p q) (k : ℕ) (p q : ι) :
-    0 ≤ (A ^ k) p q := by
-  induction k generalizing p q with
-  | zero => rw [pow_zero, Matrix.one_apply]; positivity
-  | succ k ih =>
-    rw [pow_succ, Matrix.mul_apply]
-    exact sum_nonneg fun r _ ↦ mul_nonneg (ih p r) (hA r q)
-
 theorem dotProduct_pow_le_walkSum {A : Matrix ι ι ℝ} (hA : ∀ p q, 0 ≤ A p q) {x : ι → ℝ}
     (hx : x ⬝ᵥ x = 1) (k : ℕ) : x ⬝ᵥ (A ^ k *ᵥ x) ≤ walkSum A k := by
   have h1 : ∀ p, |x p| ≤ 1 := by
@@ -137,7 +129,7 @@ theorem dotProduct_pow_le_walkSum {A : Matrix ι ι ℝ} (hA : ∀ p q, 0 ≤ A 
   rw [walkSum_eq]
   simp only [dotProduct, mulVec, mul_sum, Pi.one_apply, one_mul, mul_one]
   refine sum_le_sum fun p _ ↦ sum_le_sum fun q _ ↦ ?_
-  have h3 := pow_nonneg_entries hA k p q
+  have h3 := Matrix.pow_apply_nonneg hA k p q
   have h4 : x p * x q ≤ 1 := by
     refine (le_abs_self _).trans ?_
     rw [abs_mul]

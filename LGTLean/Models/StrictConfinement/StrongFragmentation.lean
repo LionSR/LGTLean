@@ -222,11 +222,11 @@ theorem Fragment.dim_le (F : Fragment n) : F.dim ≤ Nat.fib (n + 3) := by
 
 /-! ### The largest sector -/
 
-theorem sum_sign (w : List Bool) : (w.map sign).sum = 2 * w.count true - w.length := by
+theorem sum_intSign (w : List Bool) : (w.map intSign).sum = 2 * w.count true - w.length := by
   induction w with
   | nil => rfl
   | cons b w ih =>
-    cases b <;> simp [sign, ih] <;> ring
+    cases b <;> simp [intSign, ih] <;> ring
 
 /-- There are at most `L²` symmetry sectors, so the largest one has at least `2^{L-2} / L²`
 configurations, with `L = n + 3`. -/
@@ -250,8 +250,8 @@ theorem two_pow_le_sectorDim {q : ℕ × ℤ} (hq : ∀ q', sectorDim n q' ≤ s
       · rw [mem_range, word_eq_cons, List.count_cons_of_ne (by simp)]
         refine lt_of_le_of_lt List.count_le_length ?_
         simp
-      · change _ = ((word s).map sign).sum
-        rw [sum_sign, length_word]
+      · change _ = ((word s).map intSign).sum
+        rw [sum_intSign, length_word]
         push_cast
         rfl
   have h := card_le_mul_card_image_of_maps_to hmem (sectorDim n q) fun q' _ ↦ by

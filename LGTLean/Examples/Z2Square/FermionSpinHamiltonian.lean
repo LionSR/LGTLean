@@ -30,8 +30,11 @@ holds on the whole gauge-invariant subspace: the product of the Gauss operators 
 the identity on the links, so there is no constraint on the qubits, and no choice of boundary
 conditions or of a sector is needed.
 
-**Local fix (sign of the magnetic term):** the source prints the coefficient `-2 λ_B` for
-`Y Y X X Z Z`; the correct one is `+2 λ_B` (`LGT.Z2Fermion.xi_mul_plaquette`). The source also
+**Local fix (sign of the magnetic term):** in `LGT.Z2Fermion.spinHamiltonian` and
+`LGT.Z2Fermion.exists_spin_equivalence`, the source prints `-2 λ_B` for `Y Y X X Z Z`; since
+`ξ_p X_{p₁} X_{p₂} X_{p₃} X_{p₄} = -Y_{p₁} Y_{p₂} X_{p₃} X_{p₄} Z_{p₅} Z_{p₆}`
+(`LGT.Z2Fermion.xi_mul_plaquette`, from `Z X = i Y` on two links), the correct coefficient is
+`+2 λ_B` (the printed sign gives a different spectrum on the `2 × 2` torus). The source also
 drops the additive constant `4 λ_E M N + 2 λ_B M N - m M N / 2`. See
 `docs/paper-gaps/ibc22_z2_spin_hamiltonian.tex`.
 
@@ -80,8 +83,9 @@ theorem background_cast [NeZero M] [NeZero N] (v : ZMod M × ZMod N) :
   rw [background, Int.cast_natCast, ZMod.natCast_mod, Nat.cast_add, ZMod.natCast_val,
     ZMod.natCast_val]
 
-theorem z2Sign_background (v : ZMod M × ZMod N) : z2Sign (background v) = stagger v := by
-  rw [background, Int.cast_natCast, ZMod.natCast_mod, z2Sign_natCast, stagger]
+theorem paritySign_background (v : ZMod M × ZMod N) : LGT.paritySign (background v) =
+    stagger v := by
+  rw [background, Int.cast_natCast, ZMod.natCast_mod, LGT.paritySign_natCast, stagger]
 
 variable [NeZero M] [NeZero N]
 
@@ -89,11 +93,13 @@ variable [NeZero M] [NeZero N]
 theorem stagger_dst (hM : Even M) (hN : Even N) (e : (ZMod M × ZMod N) × Bool) :
     stagger ((rectangularTorus M N).dst e) = -stagger ((rectangularTorus M N).src e) := by
   obtain ⟨⟨a, b⟩, _ | _⟩ := e
-  · rw [← z2Sign_background, ← z2Sign_background, background_cast, background_cast]
-    simp only [ZMod.cast_add hM.two_dvd, ZMod.cast_one hM.two_dvd, z2Sign_add, z2Sign_one]
+  · rw [← paritySign_background, ← paritySign_background, background_cast, background_cast]
+    simp only [ZMod.cast_add hM.two_dvd, ZMod.cast_one hM.two_dvd, LGT.paritySign_add,
+        LGT.paritySign_one]
     ring
-  · rw [← z2Sign_background, ← z2Sign_background, background_cast, background_cast]
-    simp only [ZMod.cast_add hN.two_dvd, ZMod.cast_one hN.two_dvd, z2Sign_add, z2Sign_one]
+  · rw [← paritySign_background, ← paritySign_background, background_cast, background_cast]
+    simp only [ZMod.cast_add hN.two_dvd, ZMod.cast_one hN.two_dvd, LGT.paritySign_add,
+        LGT.paritySign_one]
     ring
 
 /-- There are as many even as odd sites. -/
@@ -124,7 +130,7 @@ theorem gaussSign_rect (v : ZMod M × ZMod N) :
     gaussSign (rectangularTorus M N) v =
       linkZ (v, true) * linkZ (v, false) * linkZ (rectDown v) * linkZ (rectLeft v) := by
   refine Finsupp.lhom_ext fun l a ↦ ?_
-  simp only [gaussSign_single, mul_apply_eq_comp, linkZ_single, divergence_rect, z2Sign_add]
+  simp only [gaussSign_single, mul_apply_eq_comp, linkZ_single, divergence_rect, LGT.paritySign_add]
   congr 1
   ring
 
@@ -162,14 +168,7 @@ def verticalTerm (v : ZMod M × ZMod N) :
 /-- **The `ℤ₂` theory with staggered fermions as a spin system** of the `2 M N` links:
 `-2 λ_E Σ_l Z_l + 2 λ_B Σ_p Y_{p₁} Y_{p₂} X_{p₃} X_{p₄} Z_{p₅} Z_{p₆}
 + (m/2) Σ_x (1 - Z_u Z_r Z_d Z_l) - (ε/2) Σ_x (-1)^{s(x)} (H_h(x) + H_v(x))`. Source:
-arXiv:2206.08909, lines 223–251.
-
-**Local fix (sign of the magnetic term):** the source prints `-2 λ_B` in front of the plaquette
-terms. With its phase `ξ_p = Z_{p₁} Z_{p₂} Z_{p₅} Z_{p₆}` the term is
-`ξ_p X_{p₁} X_{p₂} X_{p₃} X_{p₄} = -Y_{p₁} Y_{p₂} X_{p₃} X_{p₄} Z_{p₅} Z_{p₆}`
-(`LGT.Z2Fermion.xi_mul_plaquette`), since `Z X = i Y` on two links, so the sign is `+2 λ_B`; the
-Hamiltonian with the printed sign has a different spectrum, computed on the `2 × 2` torus. See
-`docs/paper-gaps/ibc22_z2_spin_hamiltonian.tex`. -/
+arXiv:2206.08909, lines 223–251. -/
 def spinHamiltonian (M N : ℕ) [NeZero M] [NeZero N] (lE lB m ε : ℂ) :
     Module.End ℂ (((ZMod M × ZMod N) × Bool → ZMod 2) →₀ ℂ) :=
   (-2 * lE) • ∑ e, linkZ e + (2 * lB) • ∑ v, plaquetteTerm v +
@@ -187,15 +186,16 @@ variable [Fact (1 < M)] [Fact (1 < N)]
 omit [NeZero M] [NeZero N] in
 theorem linkSign_xiLinks_hor (v : ZMod M × ZMod N) (l : (ZMod M × ZMod N) × Bool → ZMod 2) :
     linkSign ((rectOrder M N).xiLinks (v, false)) l =
-      z2Sign (l (v, true)) * z2Sign (l (rectLeft v)) * z2Sign (l (rectDown v)) *
-        z2Sign (l (rectDown (v.1 + 1, v.2))) := by
+      LGT.paritySign (l (v, true)) * LGT.paritySign (l (rectLeft v)) * LGT.paritySign
+          (l (rectDown v)) *
+        LGT.paritySign (l (rectDown (v.1 + 1, v.2))) := by
   rw [rectOrder_xiLinks_hor]
   simp [linkSign, mul_assoc]
 
 omit [NeZero M] [NeZero N] in
 theorem linkSign_xiLinks_vert (v : ZMod M × ZMod N) (l : (ZMod M × ZMod N) × Bool → ZMod 2) :
     linkSign ((rectOrder M N).xiLinks (v, true)) l =
-      z2Sign (l (rectLeft v)) * z2Sign (l (rectDown v)) := by
+      LGT.paritySign (l (rectLeft v)) * LGT.paritySign (l (rectDown v)) := by
   rw [rectOrder_xiLinks_vert]
   simp [linkSign]
 
@@ -206,19 +206,19 @@ theorem z2Hop_hor (hM : Even M) (hN : Even N) (v : ZMod M × ZMod N) :
       (-(1 / 2 : ℂ)) • stagger v • horizontalTerm v := by
   refine Finsupp.lhom_ext fun l a ↦ ?_
   have hd := stagger_dst hM hN (v, false)
-  simp only [z2Hop_single, z2Sign_z2Charge, z2Sign_background, hd, linkSign_xiLinks_hor,
+  simp only [z2Hop_single, paritySign_z2Charge, paritySign_background, hd, linkSign_xiLinks_hor,
     horizontalTerm, LinearMap.smul_apply, mul_apply_eq_comp, LinearMap.add_apply,
     one_apply_eq_self, linkZ_single, linkY_single, ← Finsupp.single_add, Finsupp.smul_single,
-    smul_eq_mul, divergence_rect, z2Sign_add, rectLeft_add_one]
+    smul_eq_mul, divergence_rect, LGT.paritySign_add, rectLeft_add_one]
   congr 1
-  have h₁ := z2Sign_mul_self (l (v, true))
-  have h₂ := z2Sign_mul_self (l (rectLeft v))
-  have h₃ := z2Sign_mul_self (l (rectDown v))
-  generalize z2Sign (l (v, true)) = u at *
-  generalize z2Sign (l (rectLeft v)) = b at *
-  generalize z2Sign (l (rectDown v)) = d at *
-  generalize z2Sign (l (v, false)) = r
-  generalize z2Sign (l (rectDown (v.1 + 1, v.2))) = d'
+  have h₁ := LGT.paritySign_mul_self (l (v, true))
+  have h₂ := LGT.paritySign_mul_self (l (rectLeft v))
+  have h₃ := LGT.paritySign_mul_self (l (rectDown v))
+  generalize LGT.paritySign (l (v, true)) = u at *
+  generalize LGT.paritySign (l (rectLeft v)) = b at *
+  generalize LGT.paritySign (l (rectDown v)) = d at *
+  generalize LGT.paritySign (l (v, false)) = r
+  generalize LGT.paritySign (l (rectDown (v.1 + 1, v.2))) = d'
   linear_combination (-(Complex.I / 2) * stagger v * a * r * d') *
     (b * b * d * d * h₁ + d * d * h₂ + h₃)
 
@@ -229,21 +229,21 @@ theorem z2Hop_vert (hM : Even M) (hN : Even N) (v : ZMod M × ZMod N) :
       (-(1 / 2 : ℂ)) • stagger v • verticalTerm v := by
   refine Finsupp.lhom_ext fun l a ↦ ?_
   have hd := stagger_dst hM hN (v, true)
-  simp only [z2Hop_single, z2Sign_z2Charge, z2Sign_background, hd, linkSign_xiLinks_vert,
+  simp only [z2Hop_single, paritySign_z2Charge, paritySign_background, hd, linkSign_xiLinks_vert,
     verticalTerm, LinearMap.smul_apply, mul_apply_eq_comp, LinearMap.add_apply,
     one_apply_eq_self, linkZ_single, linkY_single, ← Finsupp.single_add, Finsupp.smul_single,
-    smul_eq_mul, divergence_rect, z2Sign_add, rectDown_add_one]
+    smul_eq_mul, divergence_rect, LGT.paritySign_add, rectDown_add_one]
   congr 1
-  have h₀ := z2Sign_mul_self (l (v, false))
-  have h₂ := z2Sign_mul_self (l (rectLeft v))
-  have h₃ := z2Sign_mul_self (l (rectDown v))
-  generalize z2Sign (l (v, false)) = r at *
-  generalize z2Sign (l (rectLeft v)) = b at *
-  generalize z2Sign (l (rectDown v)) = d at *
-  generalize z2Sign (l (v, true)) = u
-  generalize z2Sign (l ((v.1, v.2 + 1), false)) = r'
-  generalize z2Sign (l ((v.1, v.2 + 1), true)) = u'
-  generalize z2Sign (l (rectLeft (v.1, v.2 + 1))) = b'
+  have h₀ := LGT.paritySign_mul_self (l (v, false))
+  have h₂ := LGT.paritySign_mul_self (l (rectLeft v))
+  have h₃ := LGT.paritySign_mul_self (l (rectDown v))
+  generalize LGT.paritySign (l (v, false)) = r at *
+  generalize LGT.paritySign (l (rectLeft v)) = b at *
+  generalize LGT.paritySign (l (rectDown v)) = d at *
+  generalize LGT.paritySign (l (v, true)) = u
+  generalize LGT.paritySign (l ((v.1, v.2 + 1), false)) = r'
+  generalize LGT.paritySign (l ((v.1, v.2 + 1), true)) = u'
+  generalize LGT.paritySign (l (rectLeft (v.1, v.2 + 1))) = b'
   linear_combination (-(Complex.I / 2) * stagger v * a * r * u) * (d * d * h₂ + h₃) +
     (Complex.I / 2) * stagger v * a * u * b * d * b' * r' * u' * h₀
 
@@ -275,8 +275,8 @@ theorem z2Line_plaquette (v : ZMod M × ZMod N) :
     funext e
     simp only [Pi.add_apply, Lattice.Path.flow, Pi.zero_apply, zero_smul]
     ring
-  have hP : ∀ k : (ZMod M × ZMod N) × Bool → ZMod 2, IsParityFamily fun e ↦ z2Sign (k e) :=
-    fun k ↦ ⟨fun _ _ ↦ Commute.all _ _, fun _ ↦ z2Sign_mul_self _⟩
+  have hP : ∀ k : (ZMod M × ZMod N) × Bool → ZMod 2, IsParityFamily fun e ↦ LGT.paritySign (k e) :=
+    fun k ↦ ⟨fun _ _ ↦ Commute.all _ _, fun _ ↦ LGT.paritySign_mul_self _⟩
   rw [z2Line_single, hflow, rectOrder_pathCoeff_plaquette, one_mul, linkSign,
     rectOrder_prod_plaquette (hP _)]
   simp only [mul_apply_eq_comp, linkZ_single, linkX_single, ← add_assoc]
@@ -288,12 +288,12 @@ constant `4 λ_E M N - m M N / 2`: the electric energies `2 λ_E` of the `2 M N`
 mass of the `M N / 2` odd sites. -/
 theorem z2Hamiltonian_rect (hM : Even M) (hN : Even N) (lE lB m ε : ℂ) :
     z2Hamiltonian (rectOrder M N) background (fun v ↦ ⟨v, rectangularPlaquette v⟩)
-        (fun _ : ZMod M × ZMod N ↦ -2 * lB) (fun _ x ↦ lE * (2 - 2 * z2Sign x))
+        (fun _ : ZMod M × ZMod N ↦ -2 * lB) (fun _ x ↦ lE * (2 - 2 * LGT.paritySign x))
         (fun v ↦ stagger v * m) (fun _ ↦ ε) (fun _ ↦ ε) =
       spinHamiltonian M N lE lB m ε +
         (4 * lE * (M * N) - m * (M * N) / 2) • (1 : Module.End ℂ _) := by
   have hE : (diagEnd fun l : (ZMod M × ZMod N) × Bool → ZMod 2 ↦
-      ∑ e, lE * (2 - 2 * z2Sign (l e))) =
+      ∑ e, lE * (2 - 2 * LGT.paritySign (l e))) =
         (-2 * lE) • ∑ e, linkZ e + (4 * lE * (M * N)) • (1 : Module.End ℂ _) := by
     refine Finsupp.lhom_ext fun l a ↦ ?_
     simp only [LinearMap.add_apply, LinearMap.smul_apply, LinearMap.sum_apply,
@@ -306,7 +306,7 @@ theorem z2Hamiltonian_rect (hM : Even M) (hN : Even N) (lE lB m ε : ℂ) :
     push_cast
     ring
   have hMass := z2Mass_eq (Λ := rectangularTorus M N) background m
-  simp only [z2Sign_background, gaussSign_rect, Finset.sum_sub_distrib (g := fun _ ↦ (1 : ℂ)),
+  simp only [paritySign_background, gaussSign_rect, Finset.sum_sub_distrib (g := fun _ ↦ (1 : ℂ)),
     sum_stagger hM hN, Finset.sum_const, Finset.card_univ, Fintype.card_prod, ZMod.card,
     nsmul_eq_mul, mul_one] at hMass
   have hHop : ∑ e, ε • z2String (rectOrder M N) background
@@ -338,7 +338,7 @@ theorem z2Hop_rect_eq_projectors (hM : Even M) (hN : Even N) (e : (ZMod M × ZMo
             gaussProj (rectangularTorus M N) (-1) ((rectangularTorus M N).src e) *
           diagEnd (linkSign ((rectOrder M N).xiLinks e))) := by
   rw [z2Hop_eq_projectors _ _ _ (by
-    rw [z2Sign_background, z2Sign_background, stagger_dst hM hN]), z2Sign_background]
+    rw [paritySign_background, paritySign_background, stagger_dst hM hN]), paritySign_background]
 
 end Terms
 
@@ -366,7 +366,7 @@ def fermionHamiltonian (M N : ℕ) [NeZero M] [NeZero N] [LinearOrder (ZMod M ×
     Module.End ℂ (StateSpace ℂ (ZMod 2) (ZMod M × ZMod N) ((ZMod M × ZMod N) × Bool)) :=
   fermionicHamiltonian (zmodPairing 2 c hc) 1 (zmodPairing_one 2 c hc) (rectangularTorus M N)
       background (fun v ↦ ⟨v, rectangularPlaquette v⟩) (fun _ : ZMod M × ZMod N ↦ -2 * lB)
-      (fun _ x ↦ lE * (2 - 2 * z2Sign x)) (fun v ↦ stagger v * m) (fun _ ↦ ε) (fun _ ↦ ε) +
+      (fun _ x ↦ lE * (2 - 2 * LGT.paritySign x)) (fun v ↦ stagger v * m) (fun _ ↦ ε) (fun _ ↦ ε) +
     (2 * lB * (M * N)) • 1
 
 /-- **The gauge transformations of the theory**, with the charge `n - s` of the staggered

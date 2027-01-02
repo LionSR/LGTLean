@@ -53,6 +53,6 @@ real and `E_{n+1}` imaginary, so the right side is a sum of two squares. They do
 
 ## Check
 
-`scripts/check_gww_zeros.py`: the zeros found for `N = 4, 6, 10` have `κ ≥ 1.89, 1.54, 1.30`; `Z_N(i y) > 0` on a grid
+`scripts/numerics/check_gww_zeros.py`: the zeros found for `N = 4, 6, 10` have `κ ≥ 1.89, 1.54, 1.30`; `Z_N(i y) > 0` on a grid
 for `N = 2, 4, 6, 8`. In a separate computation the sum `Σ_{m>N} (m−N)|J_m|²` on the curve `κ = 1` was at most
 `0.030` for `N = 1, 2, 5, 20, 60`.

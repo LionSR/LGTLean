@@ -206,6 +206,12 @@ theorem electric_mem_invariants [Fintype G] (c : G → 𝕜) (hc : ∀ g k, c (k
     simp only [electric, Finset.mul_sum, Finset.sum_mul, mul_smul_comm, smul_mul_assoc,
       (leftHom_mul_rightHom _ k).symm]
 
+variable (G) in
+/-- The projection of a link on zero electric flux, `|G|⁻¹ Σ_g Θᴸ_g`: the constant function on the
+group. -/
+abbrev zeroFlux [Fintype G] : Module.End ℂ (G →₀ ℂ) :=
+  electric ℂ fun _ ↦ (Fintype.card G : ℂ)⁻¹
+
 end GroupElement
 
 end LGT

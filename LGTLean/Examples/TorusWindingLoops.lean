@@ -238,7 +238,7 @@ theorem IsLinkBasis.exists_windingLoop_correlation_le (hb : IsLinkBasis μ hD hU
     (fun e he ↦ by
       obtain ⟨x, -, rfl⟩ := Finset.mem_image.1 he
       exact le_rfl)
-    (star_mem_configNet (hmem y)) (hmem y')
+    (star_mem_configNet_region (hmem y)) (hmem y')
   rw [h2 y', mul_zero, sub_zero] at h3
   have h4 : ⟪hb.loopOperator (windingLoop M y).steps Ω,
       hb.loopOperator (windingLoop M y').steps Ω⟫_ℂ =

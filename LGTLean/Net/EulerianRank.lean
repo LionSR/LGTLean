@@ -60,6 +60,8 @@ noncomputable section
 
 namespace ManyBody.EulerianState
 
+open LGT (flipDir complexSign)
+
 open PolygonCell
 
 variable {V E : Type*} [Fintype V] [DecidableEq V] [Fintype E]
@@ -114,7 +116,7 @@ theorem isExact_of_subsingleton [LinearOrder E] [Subsingleton V] [Nonempty V]
     rw [h3, Fintype.sum_prod_type, Fintype.sum_bool, Fintype.sum_bool, Fintype.sum_bool] at h2
     exact h2
   have haff (α : ℂ) (β : E → ℂ) (S : E → Bool) :
-      affine α β S = α + β a * dir (S a) + β b * dir (S b) := by
+      affine α β S = α + β a * complexSign (S a) + β b * complexSign (S b) := by
     rw [affine, huniv, sum_pair hab]
     ring
   have ga (s t : Bool) : g s t a = s := by simp [hg]
@@ -124,7 +126,7 @@ theorem isExact_of_subsingleton [LinearOrder E] [Subsingleton V] [Nonempty V]
   have e2 := hsum _ (hε.2 0 (Pi.single b 1))
   have e3 := hsum c hc
   simp only [haff, ga, gb, Pi.zero_apply, zero_mul, add_zero, mul_one, zero_add,
-    Pi.single_eq_same, Pi.single_eq_of_ne hab, Pi.single_eq_of_ne hab.symm, one_mul, dir,
+    Pi.single_eq_same, Pi.single_eq_of_ne hab, Pi.single_eq_of_ne hab.symm, one_mul, complexSign,
     ite_true, Bool.false_eq_true, ite_false] at e0 e1 e2
   set u := ε (g true true) with hu
   have k1 : ε (g true false) = -u := by linear_combination (e0 + e1) / 2
@@ -139,7 +141,7 @@ theorem isExact_of_subsingleton [LinearOrder E] [Subsingleton V] [Nonempty V]
   rw [← hgS S, haff, ga, gb]
   simp only [ite_true, hab.symm, ite_false]
   cases S a <;> cases S b <;>
-    simp only [k1, k2, k3, ← hu, dir, ite_true, Bool.false_eq_true, ite_false]
+    simp only [k1, k2, k3, ← hu, complexSign, ite_true, Bool.false_eq_true, ite_false]
   · linear_combination (c (g true true) + c (g true false) + c (g false true) -
       3 * c (g false false)) / 4 * k4 + e3 / 4
   · linear_combination (c (g true true) + c (g true false) - 3 * c (g false true) +
@@ -187,7 +189,7 @@ theorem passes_or [DecidableEq E] (h : Star ends v x) {S : E → Bool} (hS : IsB
 
 /-- The sum of a flow at the edge ends `0` and `2`. -/
 def crossLinear (x : Fin 4 → E × Bool) [DecidableEq E] : E → ℂ :=
-  Pi.single (x 0).1 (dir (x 0).2) + Pi.single (x 2).1 (dir (x 2).2)
+  Pi.single (x 0).1 (complexSign (x 0).2) + Pi.single (x 2).1 (complexSign (x 2).2)
 
 omit [Fintype V] [DecidableEq V] in
 theorem sum_crossLinear [DecidableEq E] (z : E → ℂ) :
@@ -200,7 +202,7 @@ theorem sum_crossLinear [DecidableEq E] (z : E → ℂ) :
 
 omit [Fintype V] [DecidableEq V] in
 theorem affine_add (α : ℂ) (β β' : E → ℂ) (κ : ℂ) (S : E → Bool) :
-    affine α (fun e ↦ β e + κ * β' e) S = affine α β S + κ * ∑ e, β' e * dir (S e) := by
+    affine α (fun e ↦ β e + κ * β' e) S = affine α β S + κ * ∑ e, β' e * complexSign (S e) := by
   rw [affine, affine, mul_sum, add_assoc, ← sum_add_distrib]
   congr 1
   exact sum_congr rfl fun e _ ↦ by ring
@@ -215,11 +217,11 @@ theorem residual [LinearOrder E] (h : Star ends v x)
     (κ : ℂ) {S : E → Bool} (hS : IsBalanced ends S) :
     (Passes (x ∘ permB) S ∧ c S = ε S * affine α (fun e ↦ β e + κ / 2 * crossLinear x e) S) ∨
       (IsCross x S ∧ c S = ε S * (affine α (fun e ↦ β e + κ / 2 * crossLinear x e) S +
-        (∑ e, (γ e - β e) * dir (S e) - κ))) ∨
+        (∑ e, (γ e - β e) * complexSign (S e) - κ))) ∨
       (IsCross x (fun e ↦ !S e) ∧ c S = ε S *
         (affine α (fun e ↦ β e + κ / 2 * crossLinear x e) S -
-          (∑ e, (γ e - β e) * dir (!S e) - κ))) := by
-  have hd (S : E → Bool) : affine α γ S = affine α β S + ∑ e, (γ e - β e) * dir (S e) := by
+          (∑ e, (γ e - β e) * complexSign (!S e) - κ))) := by
+  have hd (S : E → Bool) : affine α γ S = affine α β S + ∑ e, (γ e - β e) * complexSign (S e) := by
     rw [affine, affine, add_assoc, ← sum_add_distrib]
     congr 1
     exact sum_congr rfl fun e _ ↦ by ring
@@ -236,9 +238,9 @@ theorem residual [LinearOrder E] (h : Star ends v x)
     rw [hC S hS h1, hd, ite_eq_left h2.1.1, ite_eq_left h2.1.2]
     ring
   · refine Or.inr (Or.inr ⟨h2, ?_⟩)
-    have h5 : ∑ e, (γ e - β e) * dir (S e) = -∑ e, (γ e - β e) * dir (!S e) := by
+    have h5 : ∑ e, (γ e - β e) * complexSign (S e) = -∑ e, (γ e - β e) * complexSign (!S e) := by
       rw [← sum_neg_distrib]
-      exact sum_congr rfl fun e _ ↦ by cases S e <;> simp [dir]
+      exact sum_congr rfl fun e _ ↦ by cases S e <;> simp [complexSign]
     have h6 (k : Fin 4) (hk : (!S (x k).1) = (x k).2) : ¬ S (x k).1 = (x k).2 := by
       revert hk
       cases S (x k).1 <;> cases (x k).2 <;> simp
@@ -254,10 +256,10 @@ theorem exists_affine_of_const [LinearOrder E] (h : Star ends v x) (h4 : IsFourR
     (hB : ∀ S, IsBalanced ends S → Passes (x ∘ permB) S → c S = ε S * affine α β S)
     (hC : ∀ S, IsBalanced ends S → Passes (x ∘ permC) S → c S = ε S * affine α γ S)
     (hκ : ∀ S S', IsBalanced ends S → IsBalanced ends S' → IsCross x S → IsCross x S' →
-      ∑ e, (γ e - β e) * dir (S e) = ∑ e, (γ e - β e) * dir (S' e)) :
+      ∑ e, (γ e - β e) * complexSign (S e) = ∑ e, (γ e - β e) * complexSign (S' e)) :
     ∃ α β, ∀ S, IsBalanced ends S → c S = ε S * affine α β S := by
   obtain ⟨κ, hκ⟩ : ∃ κ, ∀ S, IsBalanced ends S → IsCross x S →
-      ∑ e, (γ e - β e) * dir (S e) = κ := by
+      ∑ e, (γ e - β e) * complexSign (S e) = κ := by
     by_cases hex : ∃ S, IsBalanced ends S ∧ IsCross x S
     · obtain ⟨S₀, h1, h2⟩ := hex
       exact ⟨_, fun S hS hx ↦ hκ S S₀ hS h1 hx h2⟩
@@ -273,7 +275,7 @@ theorem exists_affine_of_const [LinearOrder E] (h : Star ends v x) (h4 : IsFourR
 omit [Fintype V] [DecidableEq V] [Fintype E] in
 /-- The edge ends at another vertex, in the split graph. -/
 theorem exists_star_split [Fintype (Away x ⊕ Bool)] (h : Star ends v x)
-    (hl : ∀ d, at' (splitEnds h) (flip d) ≠ at' (splitEnds h) d) {w : V} (hw : w ≠ v)
+    (hl : ∀ d, at' (splitEnds h) (flipDir d) ≠ at' (splitEnds h) d) {w : V} (hw : w ≠ v)
     {y : Fin 4 → E × Bool} (hy : Star ends w y) :
     ∃ y', Star (splitEnds h) ⟨w, hw⟩ y' ∧ ∀ k, oldEnd x (y' k) = y k := by
   classical
@@ -285,7 +287,7 @@ theorem exists_star_split [Fintype (Away x ⊕ Bool)] (h : Star ends v x)
   · by_cases h5 : y' j = y' k
     · exact hy.edge_injective (congrArg Prod.fst ((h2 j).symm.trans ((congrArg _ h5).trans (h2 k))))
     · exfalso
-      have h6 : y' k = flip (y' j) := by
+      have h6 : y' k = flipDir (y' j) := by
         have hjk : (y' j).1 = (y' k).1 := hjk
         rcases h7 : y' j with ⟨a, b⟩
         rcases h8 : y' k with ⟨a', b'⟩
@@ -385,10 +387,10 @@ theorem flow_eq_zero (hc : IsConnected ends) {z : E → ℂ}
     | refl => exact key _ (e₀, true) rfl (by simp [onEnds, h0])
     | tail _ h ih =>
       obtain ⟨d, h1, h2⟩ := h
-      exact key _ (flip d) h2 (by rw [onEnds_flip, ih d h1, neg_zero])
+      exact key _ (flipDir d) h2 (by rw [onEnds_flip, ih d h1, neg_zero])
   funext e
   have := hall _ (e, true) rfl
-  simpa [onEnds, dir] using this
+  simpa [onEnds, complexSign] using this
 
 /-- **For at least four vertices the linear parts for the two splittings differ by a constant** on
 the orientations for which the edge ends `0`, `2` point to the vertex. -/
@@ -400,7 +402,7 @@ theorem linear_const_of_four_le (h4 : IsFourRegular ends) (hc : IsConnected ends
       ∀ z, IsFlow ends z → IsPaired (x ∘ permB) z → IsPaired (x ∘ permC) z →
         IsPaired (y ∘ permC) z → ∑ e, γ e * z e = 0)
     {S S' : E → Bool} (hS : IsBalanced ends S) (hS' : IsBalanced ends S') (hx : IsCross x S)
-    (hx' : IsCross x S') : ∑ e, γ e * dir (S e) = ∑ e, γ e * dir (S' e) := by
+    (hx' : IsCross x S') : ∑ e, γ e * complexSign (S e) = ∑ e, γ e * complexSign (S' e) := by
   classical
   by_contra hne
   have e : permB (slot false true) = 0 ∧ permB (slot false false) = 2 ∧
@@ -428,12 +430,12 @@ theorem linear_const_of_four_le (h4 : IsFourRegular ends) (hc : IsConnected ends
     · simp only [Function.comp_apply, e7, e8]
       linear_combination hf - h1
   -- the difference of the two orientations
-  set z₀ : E → ℂ := fun e ↦ dir (S e) - dir (S' e) with hz₀
+  set z₀ : E → ℂ := fun e ↦ complexSign (S e) - complexSign (S' e) with hz₀
   have on_sub (a b : ℂ) (z z' : E → ℂ) (d : E × Bool) :
       onEnds (fun e ↦ a * z e - b * z' e) d = a * onEnds z d - b * onEnds z' d := by
     simp only [onEnds]
     ring
-  have hz₀' : z₀ = fun e ↦ 1 * dir (S e) - 1 * dir (S' e) := by simp [hz₀]
+  have hz₀' : z₀ = fun e ↦ 1 * complexSign (S e) - 1 * complexSign (S' e) := by simp [hz₀]
   have flow_sub (a b : ℂ) {z z' : E → ℂ} (hz : IsFlow ends z) (hz' : IsFlow ends z') :
       IsFlow ends fun e ↦ a * z e - b * z' e := fun w ↦ by
     simp only [on_sub, sum_sub_distrib, ← mul_sum, hz w, hz' w]
@@ -494,7 +496,7 @@ theorem linear_const_of_four_le (h4 : IsFourRegular ends) (hc : IsConnected ends
     · subst hw
       have h7 : ∑ d, onEnds z d = 0 := by
         rw [Fintype.sum_prod_type]
-        exact sum_eq_zero fun e _ ↦ by simp [onEnds, dir]
+        exact sum_eq_zero fun e _ ↦ by simp [onEnds, complexSign]
       rw [← sum_fiberwise univ (at' ends)] at h7
       rwa [sum_eq_single w (fun w' _ hw' ↦ h5 w' hw') (by simp)] at h7
     · exact h5 w hw
@@ -596,7 +598,7 @@ theorem subsingleton_ne (hV : Fintype.card V = 2) {w w' : V} (hw : w ≠ v) (hw'
 omit [Fintype E] in
 /-- For two vertices all edges end at both. -/
 theorem exists_star_edge (hV : Fintype.card V = 2) (h : Star ends v x)
-    (hl : ∀ d, at' ends (flip d) ≠ at' ends d) (e : E) : ∃ k, e = (x k).1 := by
+    (hl : ∀ d, at' ends (flipDir d) ≠ at' ends d) (e : E) : ∃ k, e = (x k).1 := by
   rcases cases_edge h e with ⟨e', rfl⟩ | hk
   · exfalso
     have h1 (b : Bool) : ends e'.1 b ≠ v := (splitEnds h (Sum.inl e') b).2
@@ -605,7 +607,7 @@ theorem exists_star_edge (hV : Fintype.card V = 2) (h : Star ends v x)
 
 /-- For two vertices there is an orientation that passes in both ways. -/
 theorem exists_passes_both [DecidableEq E] (hV : Fintype.card V = 2) (h : Star ends v x)
-    (hl : ∀ d, at' ends (flip d) ≠ at' ends d) :
+    (hl : ∀ d, at' ends (flipDir d) ≠ at' ends d) :
     ∃ S, IsBalanced ends S ∧ Passes (x ∘ permB) S ∧ Passes (x ∘ permC) S := by
   set S : E → Bool := glueStar h (fun _ ↦ true)
     fun k ↦ if k = 0 ∨ k = 1 then (x k).2 else !(x k).2 with hS
@@ -664,7 +666,7 @@ theorem IsCross.agree {S T : E → Bool} (hS : IsCross x S) (hT : IsCross x T) (
 
 /-- For three vertices there are at most two orientations for which `0`, `2` point to the vertex. -/
 theorem eq_or_eq_of_isCross (hV : Fintype.card V = 3) (h : Star ends v x)
-    (h4 : IsFourRegular ends) (hl : ∀ d, at' ends (flip d) ≠ at' ends d) {S S' T : E → Bool}
+    (h4 : IsFourRegular ends) (hl : ∀ d, at' ends (flipDir d) ≠ at' ends d) {S S' T : E → Bool}
     (bS : IsBalanced ends S) (bS' : IsBalanced ends S') (bT : IsBalanced ends T) (hS : IsCross x S)
     (hS' : IsCross x S') (hT : IsCross x T) (hne : S ≠ S') : T = S ∨ T = S' := by
   classical
@@ -706,18 +708,18 @@ theorem eq_or_eq_of_isCross (hV : Fintype.card V = 3) (h : Star ends v x)
 /-- **For three vertices the linear parts for the two splittings differ by a constant.** Otherwise
 there is a relation between the states of one orientation and of its reversal only. -/
 theorem linear_const_of_three [LinearOrder E] (hV : Fintype.card V = 3) (h : Star ends v x)
-    (h4 : IsFourRegular ends) (hl : ∀ d, at' ends (flip d) ≠ at' ends d)
-    (hfar : at' ends (flip (x 1)) ≠ at' ends (flip (x 3)))
+    (h4 : IsFourRegular ends) (hl : ∀ d, at' ends (flipDir d) ≠ at' ends d)
+    (hfar : at' ends (flipDir (x 1)) ≠ at' ends (flipDir (x 3)))
     {ε c : (E → Bool) → ℂ} (hε : IsGauge ends ε) (hc : IsRelation ends c) {α : ℂ} {β γ : E → ℂ}
     (hB : ∀ S, IsBalanced ends S → Passes (x ∘ permB) S → c S = ε S * affine α β S)
     (hC : ∀ S, IsBalanced ends S → Passes (x ∘ permC) S → c S = ε S * affine α γ S)
     {S S' : E → Bool} (bS : IsBalanced ends S) (bS' : IsBalanced ends S') (hS : IsCross x S)
     (hS' : IsCross x S') :
-    ∑ e, (γ e - β e) * dir (S e) = ∑ e, (γ e - β e) * dir (S' e) := by
+    ∑ e, (γ e - β e) * complexSign (S e) = ∑ e, (γ e - β e) * complexSign (S' e) := by
   classical
   by_contra hne
   have hSS' : S ≠ S' := fun h1 ↦ hne (by rw [h1])
-  set κ := ∑ e, (γ e - β e) * dir (S' e) with hκ
+  set κ := ∑ e, (γ e - β e) * complexSign (S' e) with hκ
   have hrel := hc.sub (hε.2 α fun e ↦ β e + κ / 2 * crossLinear x e)
   -- the edges `x 1` and `x 3` point away from the vertex
   have hout (k : Fin 4) (hk : ¬ S (x k).1 = (x k).2) : S (x k).1 = !(x k).2 := by
@@ -758,7 +760,7 @@ theorem linear_const_of_three [LinearOrder E] (hV : Fintype.card V = 3) (h : Sta
     · rw [h3] at h2
       have h8 := hε.mul_self S
       apply hne
-      linear_combination ε S * h2 - (∑ e, (γ e - β e) * dir (S e) - κ) * h8
+      linear_combination ε S * h2 - (∑ e, (γ e - β e) * complexSign (S e) - κ) * h8
     · have h7 : (!S (x 0).1) = (x 0).2 := h5.1.1
       rw [hS.1.1] at h7
       simp at h7
@@ -775,7 +777,7 @@ theorem linear_const_of_three [LinearOrder E] (hV : Fintype.card V = 3) (h : Sta
           rw [← h6]
           simp
         rw [h7, hzero, mul_zero]
-      · have h7 : ∑ e, (γ e - β e) * dir (!T e) = κ := by
+      · have h7 : ∑ e, (γ e - β e) * complexSign (!T e) = κ := by
           rw [hκ, ← h6]
         rw [h3, h7]
         ring
@@ -876,8 +878,8 @@ theorem isExact_of_split [LinearOrder E] [Nontrivial V] (h4 : IsFourRegular ends
     refine cB.far_ne (isFourRegular_split (h.comp permB) h4) (Sum.inr true, false) (Subtype.ext ?_)
     have e3 : permB (slot true true) = 1 := by decide
     have e4 : permB (slot true false) = 3 := by decide
-    change at' ends (flip (x (permB (slot true true)))) =
-      at' ends (flip (x (permB (slot true false))))
+    change at' ends (flipDir (x (permB (slot true true)))) =
+      at' ends (flipDir (x (permB (slot true false))))
     rw [e3, e4, h1]
   · exact linear_const_of_four_le h4 hc.isConnected hV3 h hγ bS bS' hS hS'
 
@@ -964,17 +966,17 @@ theorem finrank_span_ket_add_eq [LinearOrder E] [Nonempty V] (h4 : IsFourRegular
     rw [LinearMap.mem_ker]
     funext S
     have h5 := isFlow_dir h4 S.2
-    have h6 : ∑ e, (φ (ends e true) - φ (ends e false)) * dir (S.1 e) =
-        ∑ d : E × Bool, φ (at' ends d) * onEnds (fun e ↦ dir (S.1 e)) d := by
+    have h6 : ∑ e, (φ (ends e true) - φ (ends e false)) * complexSign (S.1 e) =
+        ∑ d : E × Bool, φ (at' ends d) * onEnds (fun e ↦ complexSign (S.1 e)) d := by
       rw [Fintype.sum_prod_type]
       refine sum_congr rfl fun e _ ↦ ?_
       rw [Fintype.sum_bool]
       cases hS : S.1 e
-      · simp [at', onEnds, dir, hS]
+      · simp [at', onEnds, complexSign, hS]
         ring
-      · simp [at', onEnds, dir, hS]
+      · simp [at', onEnds, complexSign, hS]
         ring
-    have h7 : ∑ d : E × Bool, φ (at' ends d) * onEnds (fun e ↦ dir (S.1 e)) d = 0 := by
+    have h7 : ∑ d : E × Bool, φ (at' ends d) * onEnds (fun e ↦ complexSign (S.1 e)) d = 0 := by
       rw [← sum_fiberwise univ (at' ends)]
       refine sum_eq_zero fun v _ ↦ ?_
       rw [← mul_zero (φ v), ← h5 v, mul_sum]
@@ -1045,21 +1047,23 @@ theorem isFourEdgeConnected_torus (a b : ℕ) [NeZero a] [NeZero b] (ha : 2 ≤ 
     cases t
     · obtain ⟨p, h3, h4⟩ := line (fun p ↦ (p, q) ∈ X) 1 (Or.inl rfl) h1 h2
       exact ⟨(((p, q), true), false), mem_cut.mpr ⟨h3, by
-           simpa [at', torusEnds, flip, unit] using h4⟩,
+           simpa [at', torusEnds, flipDir, unit] using h4⟩,
         rfl, rfl, rfl⟩
     · obtain ⟨p, h3, h4⟩ := line (fun p ↦ (p, q) ∈ X) (-1) (Or.inr rfl) h1 h2
       exact ⟨(((p + -1, q), true), true), mem_cut.mpr ⟨by simpa [at', torusEnds, unit] using h3,
-        by simpa [at', torusEnds, flip, unit] using h4⟩, rfl, rfl, by simp [at', torusEnds, unit]⟩
+        by simpa [at', torusEnds, flipDir, unit] using h4⟩, rfl, rfl, by
+             simp [at', torusEnds, unit]⟩
   have column (p : ZMod a) (h1 : ∃ q, (p, q) ∈ X) (h2 : ∃ q, (p, q) ∉ X) (t : Bool) :
       ∃ d ∈ cut (torusEnds a b) X, d.1.2 = false ∧ d.2 = t ∧ (at' (torusEnds a b) d).1 = p := by
     cases t
     · obtain ⟨q, h3, h4⟩ := line (fun q ↦ (p, q) ∈ X) 1 (Or.inl rfl) h1 h2
       exact ⟨(((p, q), false), false), mem_cut.mpr ⟨h3, by
-           simpa [at', torusEnds, flip, unit] using h4⟩,
+           simpa [at', torusEnds, flipDir, unit] using h4⟩,
         rfl, rfl, rfl⟩
     · obtain ⟨q, h3, h4⟩ := line (fun q ↦ (p, q) ∈ X) (-1) (Or.inr rfl) h1 h2
       exact ⟨(((p, q + -1), false), true), mem_cut.mpr ⟨by simpa [at', torusEnds, unit] using h3,
-        by simpa [at', torusEnds, flip, unit] using h4⟩, rfl, rfl, by simp [at', torusEnds, unit]⟩
+        by simpa [at', torusEnds, flipDir, unit] using h4⟩, rfl, rfl, by
+             simp [at', torusEnds, unit]⟩
   -- two different mixed lines give four edges
   have four (f : Bool → Bool → ((ZMod a × ZMod b) × Bool) × Bool)
       (h1 : ∀ i t, f i t ∈ cut (torusEnds a b) X) (h2 : ∀ i t, (f i t).2 = t)

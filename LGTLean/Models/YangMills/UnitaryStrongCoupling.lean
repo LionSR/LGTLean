@@ -86,7 +86,7 @@ theorem isLeast_electricGap_hypercubicTorus_unitary [NeZero L] (hL : 4 ≤ L) (h
           (system (hypercubicTorus L d) (noMatter _ (unitaryHom n))).electric
             (fun _ ↦ ((g2 : ℂ) / 2) • casimir T) Ψ = (t : ℂ) • Ψ}
       (g2 * Fintype.card n) := by
-  have h := isLeast_electricGap_hypercubicTorus continuous_unitaryHom unitaryHom_mem_unitaryGroup hT
+  have h := isLeast_electricGap_hypercubicTorus continuous_unitaryHom unitaryHom_mem hT
     (hasLinkGap_unitary hT) hT.sum_mul_self_eq_card_div_two hL hd hg
   rwa [show 4 * (g2 / 2 * ((Fintype.card n : ℝ) / 2)) = g2 * Fintype.card n by ring] at h
 
@@ -98,7 +98,7 @@ theorem isLeast_electricGap_hypercubicOpen_unitary (hL : 2 ≤ L) (hg : 0 < g2) 
           (system (hypercubicOpen L d) (noMatter _ (unitaryHom n))).electric
             (fun _ ↦ ((g2 : ℂ) / 2) • casimir T) Ψ = (t : ℂ) • Ψ}
       (g2 * Fintype.card n) := by
-  have h := isLeast_electricGap_hypercubicOpen continuous_unitaryHom unitaryHom_mem_unitaryGroup hT
+  have h := isLeast_electricGap_hypercubicOpen continuous_unitaryHom unitaryHom_mem hT
     (hasLinkGap_unitary hT) hT.sum_mul_self_eq_card_div_two hL hd hg
   rwa [show 4 * (g2 / 2 * ((Fintype.card n : ℝ) / 2)) = g2 * Fintype.card n by ring] at h
 
@@ -118,7 +118,7 @@ theorem isLeast_electric_quarkPair_unitary (hT : IsColourBasis T) {g2 : ℝ} (hg
         (system Λ (quarkPair (unitaryHom n) x y)).electric
           (fun _ ↦ ((g2 : ℂ) / 2) • casimir T) Ψ = (t : ℂ) • Ψ}
       (g2 / 2 * ((Fintype.card n : ℝ) / 2) * p.length) :=
-  isLeast_electric_quarkPair_of_hasLinkGap Λ continuous_unitaryHom unitaryHom_mem_unitaryGroup hT
+  isLeast_electric_quarkPair_of_hasLinkGap Λ continuous_unitaryHom unitaryHom_mem hT
     (hasLinkGap_unitary hT) hT.sum_mul_self_eq_card_div_two neg_one_mem_center_unitaryGroup
     (by norm_num) (neg_ne_zero.2 one_ne_zero) unitaryHom_neg_one hg hxy p hp
 
@@ -134,7 +134,7 @@ theorem groundEnergy_quarkPair_le_unitary [MeasurableSpace (unitaryGroup n ℂ)]
         (staticHamiltonian Λ (quarkPair (unitaryHom n) x y) T g2 plaq) ≤
       groundEnergy Λ (noMatter V (unitaryHom n)) (noMatterBasis V) μ (hamiltonian Λ hT g2 plaq) +
         g2 / 2 * ((Fintype.card n : ℝ) / 2) * p.length :=
-  groundEnergy_quarkPair_le_of_sum_mul_self Λ continuous_unitaryHom unitaryHom_mem_unitaryGroup μ hT
+  groundEnergy_quarkPair_le_of_sum_mul_self Λ continuous_unitaryHom unitaryHom_mem μ hT
     hT.sum_mul_self_eq_card_div_two hg plaq hxy p hp
 
 end Static

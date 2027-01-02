@@ -182,7 +182,7 @@ All of the following is proved in Lean for the Haar integrals.
 
 ## Numerical checks
 
-`scripts/check_sun_one_link.py`, exact rational arithmetic, under a second:
+`scripts/numerics/check_sun_one_link.py`, exact rational arithmetic, under a second:
 
 * the partition sum, `BNrs` and `Σ_λ (d(λ)²/r!) ∏_□ (N+c)/(N+q+c)` agree for `N ≤ 3`, `q ≤ 2`,
   `r ≤ 4`, also for `r > N`. The third form is used only by the script and is not proved in Lean;

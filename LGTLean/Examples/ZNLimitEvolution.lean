@@ -3,14 +3,14 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Examples.ZNLimit
+import LGTLean.Models.PureFlux.ZNLimit
 import LGTLean.Models.PureFlux.Leakage
 import Mathlib.Topology.Algebra.Order.Floor
 
 /-!
 # The time evolution of the `ℤ_N` gauge theory as `N → ∞`
 
-`LGTLean/Examples/ZNLimit.lean` compares the `ℤ_N` Hamiltonian `H_N` of Horn, with the scaling
+`LGTLean/Models/PureFlux/ZNLimit.lean` compares the `ℤ_N` Hamiltonian `H_N` of Horn, with the scaling
 `λ = g² / δ²`, `δ = 2π / N`, with the Kogut–Susskind Hamiltonian `H_KS` of compact QED on a flux
 window. This file compares the two evolutions on the whole flux space, without a window. Let `J_N`
 restrict a state of the `U(1)` theory to the fluxes in `(-N/2, N/2]` and let every link lie in at

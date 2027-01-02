@@ -104,7 +104,7 @@ theorem linkMatrix_mulVec (t : (ZMod L × ZMod L) × Bool → K) (a b : ℝ)
       (((2 * a + b) * L ^ 2 : ℝ) : ℂ) * φ (configEquiv K L s) -
         linkHamiltonian t a b φ (configEquiv K L s) := by
   have h0 : (linkMatrix (bondTwists t) a b).map ((↑) : ℝ → ℂ) =
-      (a : ℂ) • (bondSum (fun e : (Fin 2 → ZMod L) × Fin 2 ↦ e.1) spaceDst
+      (a : ℂ) • (bondSum (fun e : (Fin 2 → ZMod L) × Fin 2 ↦ e.1) torusDst
         (bondTwists t)).map ((↑) : ℝ → ℂ) +
         (b : ℂ) • (siteSum (Fin 2 → ZMod L) K).map ((↑) : ℝ → ℂ) := by
     ext s s'
@@ -126,12 +126,12 @@ theorem linkMatrix_mulVec (t : (ZMod L × ZMod L) × Bool → K) (a b : ℝ)
     · have h2 : ![p.1, p.2] ≠ v := fun h2 ↦ h (by rw [← h2]; rfl)
       rw [Function.update_of_ne h, Function.update_of_ne h2, configEquiv_apply]
   -- the bonds
-  have h2 : ((bondSum (fun e : (Fin 2 → ZMod L) × Fin 2 ↦ e.1) spaceDst
+  have h2 : ((bondSum (fun e : (Fin 2 → ZMod L) × Fin 2 ↦ e.1) torusDst
       (bondTwists t)).map ((↑) : ℝ → ℂ) *ᵥ
       fun s ↦ φ (configEquiv K L s)) s = ∑ e, linkProj t e φ (configEquiv K L s) := by
-    have h3 : (bondSum (fun e : (Fin 2 → ZMod L) × Fin 2 ↦ e.1) spaceDst
+    have h3 : (bondSum (fun e : (Fin 2 → ZMod L) × Fin 2 ↦ e.1) torusDst
         (bondTwists t)).map ((↑) : ℝ → ℂ) = diagonal fun s ↦
-        ((∑ e, bondInd (fun e : (Fin 2 → ZMod L) × Fin 2 ↦ e.1) spaceDst
+        ((∑ e, bondInd (fun e : (Fin 2 → ZMod L) × Fin 2 ↦ e.1) torusDst
           (bondTwists t) e s : ℝ) : ℂ) := by
       rw [bondSum, diagonal_map Complex.ofReal_zero]
     rw [h3, mulVec_diagonal]
@@ -210,8 +210,8 @@ theorem linkMatrix_mul {d : ℕ} (c : (Fin d → ZMod L) × Fin d → K) (a b : 
   have h1 : (fun v ↦ k * s v) = (fun v ↦ k * s' v) ↔ s = s' :=
     ⟨fun h ↦ funext fun v ↦ mul_left_cancel (congrFun h v), fun h ↦ h ▸ rfl⟩
   have h2 : ∀ e : (Fin d → ZMod L) × Fin d, bondInd (fun e : (Fin d → ZMod L) × Fin d ↦ e.1)
-      spaceDst c e (fun v ↦ k * s v) = bondInd (fun e : (Fin d → ZMod L) × Fin d ↦ e.1)
-        spaceDst c e s := fun e ↦ by
+      torusDst c e (fun v ↦ k * s v) = bondInd (fun e : (Fin d → ZMod L) × Fin d ↦ e.1)
+        torusDst c e s := fun e ↦ by
     simp only [bondInd, mul_assoc, mul_right_inj]
   simp only [linkMatrix, Matrix.add_apply, Matrix.smul_apply, bondSum, diagonal_apply,
     h1, h2, siteSum, of_apply, mul_right_inj]

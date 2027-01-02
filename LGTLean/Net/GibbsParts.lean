@@ -56,13 +56,10 @@ def siteEnergyMatrix (u : ∀ s, X s → ℝ) (A : Finset V) : Matrix (∀ s, X 
 def gibbsFactor (u : ∀ s, X s → ℝ) (β : ℝ) (A : Finset V) (s : V) (x : X s) : ℂ :=
   if s ∈ A then (Real.exp (-(β * u s x)) : ℂ) else 1
 
-/-- **The sites on which the terms of `S` act.** -/
-def termSites (T : K → Finset V) (S : Finset K) : Finset V := S.biUnion T
-
 /-- **The part of the Gibbs operator with exactly the terms of `S`**, on the sites of `S`. -/
 def localPart (u : ∀ s, X s → ℝ) (h : K → Matrix (∀ s, X s) (∀ s, X s) ℂ) (T : K → Finset V)
     (β : ℝ) (S : Finset K) : Matrix (∀ s, X s) (∀ s, X s) ℂ :=
-  gibbsPart (siteEnergyMatrix u (termSites T S)) h S β
+  gibbsPart (siteEnergyMatrix u (S.biUnion T)) h S β
 
 variable {u : ∀ s, X s → ℝ} {h : K → Matrix (∀ s, X s) (∀ s, X s) ℂ} {T : K → Finset V} {β : ℝ}
 
@@ -133,7 +130,7 @@ variable (hT : ∀ k, h k ∈ 𝔅.region (T k))
 include hT
 
 private theorem exponent_mem {S D : Finset K} (hD : D ⊆ S) :
-    siteEnergyMatrix u (termSites T S) + ∑ k ∈ D, h k ∈ 𝔅.region (termSites T S) :=
+    siteEnergyMatrix u (S.biUnion T) + ∑ k ∈ D, h k ∈ 𝔅.region (S.biUnion T) :=
   add_mem (siteEnergyMatrix_mem hdiag _) (sum_mem fun k hk ↦
     𝔅.mem_region_of_subset (subset_biUnion_of_mem T (hD hk)) (hT k))
 
@@ -150,13 +147,13 @@ theorem exp_mem_region {A : Finset V} {M : Matrix (∀ s, X s) (∀ s, X s) ℂ}
   refine hc.mem_of_tendsto (expSeries_summable' (𝕂 := ℂ) _).hasSum (.of_forall fun F ↦ ?_)
   exact sum_mem fun n _ ↦ (𝔅.region A).smul_mem (pow_mem h1 n) _
 
-theorem localPart_mem (S : Finset K) : localPart u h T β S ∈ 𝔅.region (termSites T S) :=
+theorem localPart_mem (S : Finset K) : localPart u h T β S ∈ 𝔅.region (S.biUnion T) :=
   sum_mem fun _ hD ↦ (𝔅.region _).smul_mem
     (exp_mem_region (exponent_mem hdiag hT (mem_powerset.1 hD)) β) _
 
 /-- **The parts of two sets of terms with disjoint sites multiply.** -/
 theorem localPart_union {S S' : Finset K} (hS : Disjoint S S')
-    (hSS : Disjoint (termSites T S) (termSites T S')) :
+    (hSS : Disjoint (S.biUnion T) (S'.biUnion T)) :
     localPart u h T β (S ∪ S') = localPart u h T β S * localPart u h T β S' := by
   rw [localPart, localPart, localPart, gibbsPart, gibbsPart, gibbsPart, sum_mul_sum,
     ← sum_product']
@@ -183,10 +180,10 @@ theorem localPart_union {S S' : Finset K} (hS : Disjoint S S')
       rw [union_sdiff_distrib, card_union_of_disjoint (disjoint_of_subset_left sdiff_subset
         (disjoint_of_subset_right sdiff_subset hS)), inter_comm, sdiff_inter_self_left,
         inter_comm D S', sdiff_inter_self_left]
-    have h3 : siteEnergyMatrix u (termSites T (S ∪ S')) + ∑ k ∈ D, h k =
-        (siteEnergyMatrix u (termSites T S) + ∑ k ∈ D ∩ S, h k) +
-          (siteEnergyMatrix u (termSites T S') + ∑ k ∈ D ∩ S', h k) := by
-      have h4 : termSites T (S ∪ S') = termSites T S ∪ termSites T S' := union_biUnion
+    have h3 : siteEnergyMatrix u ((S ∪ S').biUnion T) + ∑ k ∈ D, h k =
+        (siteEnergyMatrix u (S.biUnion T) + ∑ k ∈ D ∩ S, h k) +
+          (siteEnergyMatrix u (S'.biUnion T) + ∑ k ∈ D ∩ S', h k) := by
+      have h4 : (S ∪ S').biUnion T = S.biUnion T ∪ S'.biUnion T := union_biUnion
       rw [h4, siteEnergyMatrix_union hSS]
       conv_lhs => rw [h1, sum_union hd]
       abel
@@ -202,18 +199,18 @@ variable [Fintype K]
 /-- **The Gibbs operator as a sum over the sets of terms.** -/
 theorem exp_eq_sum_localPart_mul :
     exp (-(β • (siteEnergyMatrix u univ + ∑ k, h k))) =
-      ∑ S : Finset K, localPart u h T β S * siteDiagonal (gibbsFactor u β (termSites T S)ᶜ) := by
+      ∑ S : Finset K, localPart u h T β S * siteDiagonal (gibbsFactor u β (S.biUnion T)ᶜ) := by
   rw [← sum_gibbsPart, powerset_univ]
   refine sum_congr rfl fun S _ ↦ ?_
   rw [localPart, gibbsPart, gibbsPart, sum_mul]
   refine sum_congr rfl fun D hD ↦ ?_
-  have hd : Disjoint (termSites T S) (termSites T S)ᶜ := disjoint_compl_right
+  have hd : Disjoint (S.biUnion T) (S.biUnion T)ᶜ := disjoint_compl_right
   have hcomm := 𝔅.commute_of_disjoint hd (exponent_mem (u := u) hdiag hT (mem_powerset.1 hD))
-    (siteEnergyMatrix_mem (u := u) hdiag (termSites T S)ᶜ)
+    (siteEnergyMatrix_mem (u := u) hdiag (S.biUnion T)ᶜ)
   have h1 : siteEnergyMatrix u univ + ∑ k ∈ D, h k =
-      (siteEnergyMatrix u (termSites T S) + ∑ k ∈ D, h k) +
-        siteEnergyMatrix u (termSites T S)ᶜ := by
-    rw [← union_compl (termSites T S), siteEnergyMatrix_union hd]
+      (siteEnergyMatrix u (S.biUnion T) + ∑ k ∈ D, h k) +
+        siteEnergyMatrix u (S.biUnion T)ᶜ := by
+    rw [← union_compl (S.biUnion T), siteEnergyMatrix_union hd]
     abel
   rw [h1, smul_mul_assoc, ← exp_neg_siteEnergyMatrix, smul_add, neg_add,
     Matrix.exp_add_of_commute]
@@ -225,24 +222,24 @@ omit [Fintype K]
 of the other sites. -/
 theorem norm_trace_mul_localPart_mul_le (hβ : 0 ≤ β) (hh : ∀ k, (h k).IsHermitian)
     (S : Finset K) {g : ∀ s, X s → ℝ} (hg : ∀ s x, 0 ≤ g s x)
-    (hg1 : ∀ s ∈ termSites T S, ∀ x, g s x = 1) (O : Matrix (∀ s, X s) (∀ s, X s) ℂ) :
+    (hg1 : ∀ s ∈ S.biUnion T, ∀ x, g s x = 1) (O : Matrix (∀ s, X s) (∀ s, X s) ℂ) :
     ‖(O * (localPart u h T β S * siteDiagonal fun s x ↦ (g s x : ℂ))).trace‖ ≤
       ‖O‖ * (∏ k ∈ S, (Real.exp (β * ‖h k‖) - 1)) *
-        ∏ s, ∑ x, (if s ∈ termSites T S then Real.exp (-(β * u s x)) else g s x) := by
+        ∏ s, ∑ x, (if s ∈ S.biUnion T then Real.exp (-(β * u s x)) else g s x) := by
   -- for positive functions the product is a part of a Gibbs operator
-  have key : ∀ g : ∀ s, X s → ℝ, (∀ s x, 0 < g s x) → (∀ s ∈ termSites T S, ∀ x, g s x = 1) →
+  have key : ∀ g : ∀ s, X s → ℝ, (∀ s x, 0 < g s x) → (∀ s ∈ S.biUnion T, ∀ x, g s x = 1) →
       ‖(O * (localPart u h T β S * siteDiagonal fun s x ↦ (g s x : ℂ))).trace‖ ≤
         ‖O‖ * (∏ k ∈ S, (Real.exp (β * ‖h k‖) - 1)) *
-          ∏ s, ∑ x, (if s ∈ termSites T S then Real.exp (-(β * u s x)) else g s x) :=
+          ∏ s, ∑ x, (if s ∈ S.biUnion T then Real.exp (-(β * u s x)) else g s x) :=
     fun g hg hg1 ↦ by
       set u' : ∀ s, X s → ℝ := fun s x ↦ -Real.log (g s x) with hu'
       set Λ := siteEnergyMatrix u' univ with hΛ
-      have h0 : siteEnergyMatrix u' (termSites T S)ᶜ = Λ := by
-        have h1 : siteEnergyMatrix u' (termSites T S) = 0 := by
+      have h0 : siteEnergyMatrix u' (S.biUnion T)ᶜ = Λ := by
+        have h1 : siteEnergyMatrix u' (S.biUnion T) = 0 := by
           ext x y
           rw [siteEnergyMatrix, diagonal_apply, sum_eq_zero fun s hs ↦ by rw [hu']; simp [hg1 s hs]]
           simp
-        rw [hΛ, ← union_compl (termSites T S), siteEnergyMatrix_union disjoint_compl_right, h1,
+        rw [hΛ, ← union_compl (S.biUnion T), siteEnergyMatrix_union disjoint_compl_right, h1,
           zero_add]
       have hΛe : exp (-Λ) = siteDiagonal fun s x ↦ (g s x : ℂ) := by
         have h1 := exp_neg_siteEnergyMatrix (u := u') (β := 1) univ
@@ -250,7 +247,7 @@ theorem norm_trace_mul_localPart_mul_le (hβ : 0 ≤ β) (hh : ∀ k, (h k).IsHe
         rw [hΛ, h1]
         refine congrArg siteDiagonal (funext fun s ↦ funext fun x ↦ ?_)
         rw [gibbsFactor, ite_eq_left (mem_univ s), hu', one_mul, neg_neg, Real.exp_log (hg s x)]
-      set Y := β • siteEnergyMatrix u (termSites T S) + Λ with hY
+      set Y := β • siteEnergyMatrix u (S.biUnion T) + Λ with hY
       have hYh : Y.IsHermitian := ((isHermitian_siteEnergyMatrix _).smul
         (IsSelfAdjoint.all β)).add (isHermitian_siteEnergyMatrix _)
       have h1 : localPart u h T β S * siteDiagonal (fun s x ↦ (g s x : ℂ)) =
@@ -259,7 +256,7 @@ theorem norm_trace_mul_localPart_mul_le (hβ : 0 ≤ β) (hh : ∀ k, (h k).IsHe
         refine sum_congr rfl fun D hD ↦ ?_
         have hcomm := 𝔅.commute_of_disjoint disjoint_compl_right
           (exponent_mem (u := u) hdiag hT (mem_powerset.1 hD))
-          (siteEnergyMatrix_mem (u := u') hdiag (termSites T S)ᶜ)
+          (siteEnergyMatrix_mem (u := u') hdiag (S.biUnion T)ᶜ)
         rw [h0] at hcomm
         rw [card_sdiff_of_subset (mem_powerset.1 hD), smul_mul_assoc,
           ← Matrix.exp_add_of_commute _ _ ((hcomm.smul_left β).neg_left.neg_right)]
@@ -274,9 +271,9 @@ theorem norm_trace_mul_localPart_mul_le (hβ : 0 ≤ β) (hh : ∀ k, (h k).IsHe
       · refine congrArg _ (prod_congr rfl fun k _ ↦ ?_)
         rw [norm_smul, Real.norm_of_nonneg hβ]
       · have h3 : exp (-Y) = siteDiagonal fun s x ↦
-            ((if s ∈ termSites T S then Real.exp (-(β * u s x)) else g s x : ℝ) : ℂ) := by
-          have h4 : Commute (-(β • siteEnergyMatrix u (termSites T S))) (-Λ) := by
-            have h5 : Commute (siteEnergyMatrix u (termSites T S)) Λ := by
+            ((if s ∈ S.biUnion T then Real.exp (-(β * u s x)) else g s x : ℝ) : ℂ) := by
+          have h4 : Commute (-(β • siteEnergyMatrix u (S.biUnion T))) (-Λ) := by
+            have h5 : Commute (siteEnergyMatrix u (S.biUnion T)) Λ := by
               rw [siteEnergyMatrix, hΛ, siteEnergyMatrix]
               exact commute_diagonal _ _
             exact (h5.smul_left β).neg_left.neg_right
@@ -293,7 +290,7 @@ theorem norm_trace_mul_localPart_mul_le (hβ : 0 ≤ β) (hh : ∀ k, (h k).IsHe
         push_cast
         rfl
   -- the general case is a limit
-  set g' : ℝ → ∀ s, X s → ℝ := fun ε s x ↦ if s ∈ termSites T S then 1 else g s x + ε with hg'
+  set g' : ℝ → ∀ s, X s → ℝ := fun ε s x ↦ if s ∈ S.biUnion T then 1 else g s x + ε with hg'
   have hlim : ∀ s x, Filter.Tendsto (fun ε ↦ g' ε s x) (nhdsWithin 0 (Set.Ioi 0))
       (nhds (g s x)) := fun s x ↦ by
     rw [hg']
@@ -308,7 +305,7 @@ theorem norm_trace_mul_localPart_mul_le (hβ : 0 ≤ β) (hh : ∀ k, (h k).IsHe
   refine le_of_tendsto_of_tendsto (b := nhdsWithin (0 : ℝ) (Set.Ioi 0))
     (f := fun ε ↦ ‖(O * (localPart u h T β S * siteDiagonal fun s x ↦ (g' ε s x : ℂ))).trace‖)
     (g := fun ε ↦ ‖O‖ * (∏ k ∈ S, (Real.exp (β * ‖h k‖) - 1)) *
-      ∏ s, ∑ x, (if s ∈ termSites T S then Real.exp (-(β * u s x)) else g' ε s x)) ?_ ?_ ?_
+      ∏ s, ∑ x, (if s ∈ S.biUnion T then Real.exp (-(β * u s x)) else g' ε s x)) ?_ ?_ ?_
   · refine Filter.Tendsto.norm ?_
     have h1 : Filter.Tendsto (fun ε ↦ siteDiagonal fun s x ↦ (g' ε s x : ℂ))
         (nhdsWithin 0 (Set.Ioi 0)) (nhds (siteDiagonal fun s x ↦ (g s x : ℂ))) := by

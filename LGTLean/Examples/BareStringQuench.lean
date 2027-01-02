@@ -59,19 +59,16 @@ section Flux
 
 variable (G : Type*) [Group G] [Fintype G]
 
-/-- **The projection on the state of a link without electric flux**, `|G|⁻¹ Σ_g Θᴸ_g`: the constant
-function on the group. -/
-def noFlux : Module.End ℂ (G →₀ ℂ) :=
-  GroupElement.electric ℂ fun _ ↦ (Fintype.card G : ℂ)⁻¹
-
 theorem noFlux_apply (φ : G →₀ ℂ) (g : G) :
-    noFlux G φ g = (Fintype.card G : ℂ)⁻¹ * ∑ h, φ h := by
-  rw [noFlux, GroupElement.electric, LinearMap.sum_apply, Finsupp.finsetSum_apply, mul_sum]
+    GroupElement.zeroFlux G φ g = (Fintype.card G : ℂ)⁻¹ * ∑ h, φ h := by
+  rw [GroupElement.zeroFlux, GroupElement.electric, LinearMap.sum_apply,
+      Finsupp.finsetSum_apply, mul_sum]
   refine Fintype.sum_equiv ((Equiv.inv G).trans (Equiv.mulRight g)) _ _ fun h ↦ ?_
   rw [LinearMap.smul_apply, Finsupp.smul_apply, GroupElement.leftHom_apply, smul_eq_mul]
   rfl
 
-theorem noFlux_mul_self : noFlux G * noFlux G = noFlux G := by
+theorem noFlux_mul_self :
+    GroupElement.zeroFlux G * GroupElement.zeroFlux G = GroupElement.zeroFlux G := by
   refine LinearMap.ext fun φ ↦ Finsupp.ext fun g ↦ ?_
   have h1 : (Fintype.card G : ℂ) ≠ 0 := Nat.cast_ne_zero.2 Fintype.card_ne_zero
   rw [mul_apply_eq_comp, noFlux_apply, noFlux_apply]
@@ -79,7 +76,7 @@ theorem noFlux_mul_self : noFlux G * noFlux G = noFlux G := by
   field_simp
 
 theorem noFlux_mem_invariants {n : Type*} [Fintype n] [DecidableEq n] {D : G →* Matrix n n ℂ} :
-    noFlux G ∈ (GroupElement.gaugeLink D).invariants :=
+    GroupElement.zeroFlux G ∈ (GroupElement.gaugeLink D).invariants :=
   GroupElement.electric_mem_invariants D _ fun _ _ ↦ rfl
 
 variable [DecidableEq G] {V E : Type*} [Fintype V] [LinearOrder V] [Fintype E] [DecidableEq E]
@@ -87,7 +84,7 @@ variable [DecidableEq G] {V E : Type*} [Fintype V] [LinearOrder V] [Fintype E] [
   (χ : V → G →* ℂˣ)
 
 theorem isStarProjection_noFlux (e : E) :
-    IsStarProjection ((latticeColourSystem Λ D χ).linkEmb e (noFlux G)) where
+    IsStarProjection ((latticeColourSystem Λ D χ).linkEmb e (GroupElement.zeroFlux G)) where
   isIdempotentElem := by rw [IsIdempotentElem, ← map_mul, noFlux_mul_self]
   isSelfAdjoint := by
     refine GroupElement.conjTranspose_matrixSystem_linkEmb _ _ e fun g g' ↦ ?_
@@ -96,9 +93,10 @@ theorem isStarProjection_noFlux (e : E) :
 
 /-- The electric energy `a (1 - Π_e)` of a link is self-adjoint. -/
 theorem isSelfAdjoint_fluxEnergy (a : ℝ) (e : E) :
-    IsSelfAdjoint ((latticeColourSystem Λ D χ).linkEmb e ((a : ℂ) • (1 - noFlux G))) := by
-  have h1 : (latticeColourSystem Λ D χ).linkEmb e ((a : ℂ) • (1 - noFlux G)) =
-      a • (1 - (latticeColourSystem Λ D χ).linkEmb e (noFlux G)) := by
+    IsSelfAdjoint ((latticeColourSystem Λ D χ).linkEmb e ((a : ℂ) • (1 - GroupElement.zeroFlux G)))
+        := by
+  have h1 : (latticeColourSystem Λ D χ).linkEmb e ((a : ℂ) • (1 - GroupElement.zeroFlux G)) =
+      a • (1 - (latticeColourSystem Λ D χ).linkEmb e (GroupElement.zeroFlux G)) := by
     rw [map_smul, map_sub, map_one, Complex.coe_smul]
   rw [h1]
   exact (IsSelfAdjoint.all a).smul (isStarProjection_noFlux G χ e).one_sub.isSelfAdjoint
@@ -116,7 +114,7 @@ variable {G : Type*} [Group G] [Fintype G] [DecidableEq G] {V E : Type*} [Fintyp
 variable (D) in
 /-- The electric energy `a (1 - Π)` of a link: `a` for every state with flux. -/
 theorem fluxEnergy_mem_invariants (a : ℝ) :
-    (a : ℂ) • (1 - noFlux G) ∈ (GroupElement.gaugeLink D).invariants :=
+    (a : ℂ) • (1 - GroupElement.zeroFlux G) ∈ (GroupElement.gaugeLink D).invariants :=
   Subalgebra.smul_mem _ (Subalgebra.sub_mem _ (one_mem _) (noFlux_mem_invariants G)) _
 
 /-- **A bare state with flux on every link keeps its flux after a quench**, on any finite lattice
@@ -128,44 +126,49 @@ theorem IsQuenchCoupling.sum_noFlux_le [Invertible (Fintype.card G : ℂ)]
     (hD : ∀ g, D g ∈ Matrix.unitaryGroup n ℂ) {P : Type*} [Fintype P] [IsEmpty P]
     {plaq : P → Σ x : V, Λ.Path x x} {β : P → ℂ} {t : E → ℂ} {ρ : P → P} {g p s : ℕ}
     {ε β₀ t₀ : ℝ≥0} {κ₀ κ' M J a : ℝ} (ha : 0 < a)
-    (hQ : IsQuenchCoupling Λ D χ (fun _ ↦ (a : ℂ) • (1 - noFlux G)) plaq β t ρ g p s ε β₀ t₀
+    (hQ : IsQuenchCoupling Λ D χ (fun _ ↦ (a : ℂ) • (1 - GroupElement.zeroFlux G)) plaq β t ρ g p s
+        ε β₀ t₀
       κ₀ κ' M J) (hθ : 4 * Real.pi * hopStrength n g t₀ κ₀ ≤ M)
     {ψ : (E → G) × (V → Finset n) → ℂ} (hψ : star ψ ⬝ᵥ ψ = 1)
     (h0 : ∀ q, (∃ v, fillingDefect σ v (q.2 v) ≠ 0) → ψ q = 0)
-    (hflux : ∀ e, (latticeColourSystem Λ D χ).linkEmb e (noFlux G) *ᵥ ψ = 0) (x : ℝ) :
-    ∑ e, (star ψ ⬝ᵥ flow (quenchHamiltonian χ σ (fun _ ↦ (a : ℂ) • (1 - noFlux G))
+    (hflux : ∀ e, (latticeColourSystem Λ D χ).linkEmb e (GroupElement.zeroFlux G) *ᵥ ψ = 0) (x : ℝ)
+        :
+    ∑ e, (star ψ ⬝ᵥ flow (quenchHamiltonian χ σ (fun _ ↦ (a : ℂ) • (1 - GroupElement.zeroFlux G))
         (fun _ ↦ fluxEnergy_mem_invariants D a) plaq β t M) x
-          ((latticeColourSystem Λ D χ).linkEmb e (noFlux G)) *ᵥ ψ).re ≤
+          ((latticeColourSystem Λ D χ).linkEmb e (GroupElement.zeroFlux G)) *ᵥ ψ).re ≤
       Fintype.card V * ((4 * Real.pi + 192 * Real.pi ^ 2 * Fintype.card n) *
           (hopStrength n g t₀ κ₀ ^ 2 / M) +
         32 * J * (1 + 3 * J * |x|) * Real.exp (-(Real.log 2 * (M / energyScale J κ₀ κ')))) / a := by
   have h1 := hQ.norm_gaugeEnergy_sub_le χ σ hD (fun _ ↦ fluxEnergy_mem_invariants D a) hψ h0 hθ x
   obtain ⟨ω, hω, hωX⟩ := exists_isState_vector hψ
-  have hG : IsSelfAdjoint (quenchHamiltonian χ σ (fun _ ↦ (a : ℂ) • (1 - noFlux G))
+  have hG : IsSelfAdjoint (quenchHamiltonian χ σ (fun _ ↦ (a : ℂ) • (1 - GroupElement.zeroFlux G))
       (fun _ ↦ fluxEnergy_mem_invariants D a) plaq β t M) := by
     classical
     rw [quenchHamiltonian_eq]
     exact (hQ.isHeavySystem χ σ hD fun _ ↦ fluxEnergy_mem_invariants D a).isSelfAdjoint_hamiltonian
   obtain ⟨ρ', hρ, hρX⟩ := hω.flow hG x
-  have h2 : ∀ e, (latticeColourSystem Λ D χ).linkEmb e ((a : ℂ) • (1 - noFlux G)) =
-      (a : ℂ) • (1 - (latticeColourSystem Λ D χ).linkEmb e (noFlux G)) := fun e ↦ by
+  have h2 : ∀ e, (latticeColourSystem Λ D χ).linkEmb e ((a : ℂ) • (1 - GroupElement.zeroFlux G)) =
+      (a : ℂ) • (1 - (latticeColourSystem Λ D χ).linkEmb e (GroupElement.zeroFlux G)) := fun e ↦ by
     rw [map_smul, map_sub, map_one]
-  have h3 : ∀ e, ω ((latticeColourSystem Λ D χ).linkEmb e (noFlux G)) = 0 := fun e ↦ by
+  have h3 : ∀ e, ω ((latticeColourSystem Λ D χ).linkEmb e (GroupElement.zeroFlux G)) = 0 := fun e ↦
+      by
     rw [hωX, hflux e, dotProduct_zero]
   simp only [univ_eq_empty (α := P), sum_empty, add_zero, ← hωX, ← hρX, h2, map_sum, map_smul,
     map_sub, hω.map_one, hρ.map_one, h3, ← sum_sub_distrib] at h1 ⊢
   rw [le_div_iff₀ ha]
   refine le_trans (le_of_eq ?_) h1
-  have h4 : ∀ e, ρ' ((latticeColourSystem Λ D χ).linkEmb e (noFlux G)) =
-      ((ρ' ((latticeColourSystem Λ D χ).linkEmb e (noFlux G))).re : ℂ) ∧
-        0 ≤ (ρ' ((latticeColourSystem Λ D χ).linkEmb e (noFlux G))).re := fun e ↦ by
+  have h4 : ∀ e, ρ' ((latticeColourSystem Λ D χ).linkEmb e (GroupElement.zeroFlux G)) =
+      ((ρ' ((latticeColourSystem Λ D χ).linkEmb e (GroupElement.zeroFlux G))).re : ℂ) ∧
+        0 ≤ (ρ' ((latticeColourSystem Λ D χ).linkEmb e (GroupElement.zeroFlux G))).re := fun e ↦ by
     have hp := isStarProjection_noFlux G χ (Λ := Λ) (D := D) e
-    have h5 := hρ.nonneg ((latticeColourSystem Λ D χ).linkEmb e (noFlux G))
+    have h5 := hρ.nonneg ((latticeColourSystem Λ D χ).linkEmb e (GroupElement.zeroFlux G))
     rw [hp.isSelfAdjoint.star_eq, hp.isIdempotentElem.eq] at h5
     exact ⟨Complex.ext rfl (Complex.nonneg_iff.1 h5).2.symm, (Complex.nonneg_iff.1 h5).1⟩
-  have h6 : ∑ e, ((a : ℂ) • (1 - ρ' ((latticeColourSystem Λ D χ).linkEmb e (noFlux G))) -
+  have h6 : ∑ e, ((a : ℂ) • (1 - ρ' ((latticeColourSystem Λ D χ).linkEmb e (GroupElement.zeroFlux
+      G))) -
       (a : ℂ) • (1 - 0)) =
-        -(((∑ e, (ρ' ((latticeColourSystem Λ D χ).linkEmb e (noFlux G))).re) * a : ℝ) : ℂ) := by
+        -(((∑ e, (ρ' ((latticeColourSystem Λ D χ).linkEmb e (GroupElement.zeroFlux G))).re) * a : ℝ)
+            : ℂ) := by
     push_cast
     rw [sum_mul, ← sum_neg_distrib]
     refine sum_congr rfl fun e _ ↦ ?_
@@ -193,7 +196,7 @@ Kogut and Susskind. -/
 def chainQuenchHamiltonian (χ : Fin (L + 1) → G →* ℂˣ) (σ : Fin (L + 1) → ℤˣ) (a M : ℝ)
     (t : Fin L → ℂ) : Matrix ((Fin L → G) × (Fin (L + 1) → Finset n))
       ((Fin L → G) × (Fin (L + 1) → Finset n)) ℂ :=
-  quenchHamiltonian (Λ := chain L) (D := D) χ σ (fun _ ↦ (a : ℂ) • (1 - noFlux G))
+  quenchHamiltonian (Λ := chain L) (D := D) χ σ (fun _ ↦ (a : ℂ) • (1 - GroupElement.zeroFlux G))
     (fun _ ↦ fluxEnergy_mem_invariants D a) (P := Empty) (fun q ↦ q.elim) (fun q ↦ q.elim) t M
 
 /-- **A bare string of electric flux does not break after a quench.** Let `G` be a finite gauge
@@ -221,9 +224,10 @@ theorem sum_noFlux_chain_le (hD : ∀ g, D g ∈ Matrix.unitaryGroup n ℂ) (χ 
     (hθ : θ = 4 * Real.exp 2 * t₀ * Fintype.card n) (hM : 240 * J ≤ M)
     {ψ : (Fin L → G) × (Fin (L + 1) → Finset n) → ℂ} (hψ : star ψ ⬝ᵥ ψ = 1)
     (h0 : ∀ q, (∃ v, fillingDefect σ v (q.2 v) ≠ 0) → ψ q = 0)
-    (hflux : ∀ e, (latticeColourSystem (chain L) D χ).linkEmb e (noFlux G) *ᵥ ψ = 0) (x : ℝ) :
+    (hflux : ∀ e, (latticeColourSystem (chain L) D χ).linkEmb e (GroupElement.zeroFlux G) *ᵥ ψ = 0)
+        (x : ℝ) :
     ∑ e, (star ψ ⬝ᵥ flow (chainQuenchHamiltonian D χ σ a M t) x
-        ((latticeColourSystem (chain L) D χ).linkEmb e (noFlux G)) *ᵥ ψ).re ≤
+        ((latticeColourSystem (chain L) D χ).linkEmb e (GroupElement.zeroFlux G)) *ᵥ ψ).re ≤
       (L + 1) / a * ((4 * Real.pi + 192 * Real.pi ^ 2 * Fintype.card n) * (θ ^ 2 / M) +
         32 * J * (1 + 3 * J * |x|) * Real.exp (-(M / (400 * J)))) := by
   let _ : Invertible (Fintype.card G : ℂ) :=
@@ -255,7 +259,8 @@ theorem sum_noFlux_chain_le (hD : ∀ g, D g ∈ Matrix.unitaryGroup n ℂ) (χ 
     rw [hopStrength, hθ]
     norm_num
   let ε : ℝ≥0 := ⟨a, ha.le⟩
-  have hQ : IsQuenchCoupling (chain L) D χ (fun _ ↦ (a : ℂ) • (1 - noFlux G)) (P := Empty)
+  have hQ : IsQuenchCoupling (chain L) D χ (fun _ ↦ (a : ℂ) • (1 - GroupElement.zeroFlux G))
+      (P := Empty)
       (fun q ↦ q.elim) (fun q ↦ q.elim) t id 2 0 0 ε 0 t₀ 1 (1 / 2) M J :=
     { isSelfAdjoint_electric := isSelfAdjoint_fluxEnergy G χ a
       isOrientationReversal := ⟨fun q ↦ q.elim, fun q ↦ q.elim, fun _ q ↦ q.elim⟩

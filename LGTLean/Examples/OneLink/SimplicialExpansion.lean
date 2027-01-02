@@ -867,7 +867,7 @@ theorem integer_of_expansion {C D : ℕ → ℝ}
 criticality", gives `1, 2, 2, 0, -6, -20, -48, -92` as the first coefficients of `(a + b)/2` and
 `-694` as the coefficient of `d ^ {-7}` of `a b`. By the congruence modulo `16` of
 `exists_integer_expansion` these exclude each other. The value from the exact recursion is `-696`
-(`scripts/check_simplicial_expansion.py`). -/
+(`scripts/numerics/check_simplicial_expansion.py`). -/
 theorem coeff_seven_ne {C D : ℕ → ℤ}
     (h : ∀ n, (16 : ℤ) ∣ D n - ∑ x ∈ Finset.antidiagonal n, C x.1 * C x.2)
     (h0 : C 0 = 1) (h1 : C 1 = 2) (h2 : C 2 = 2) (h3 : C 3 = 0) (h4 : C 4 = -6) (h5 : C 5 = -20)

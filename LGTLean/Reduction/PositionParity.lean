@@ -3,7 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Models.YangMills.SignIsometry
+import LGTLean.Gauge.Z2Chains
 import LGTLean.Reduction.GroundStateIsometry
 
 /-!
@@ -29,7 +29,7 @@ square, on which all closed sets of edges are sums of plaquettes.
   `δ`, then `T' J = J T` (`LGT.PositionParity.lift_comm`).
 -/
 
-open ManyBody LGT.FluxTail LGT.YangMills.MatterSites
+open ManyBody LGT.FluxTail LGT.Z2Chains
 open scoped lp InnerProductSpace
 
 noncomputable section

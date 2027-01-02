@@ -104,7 +104,7 @@ theorem card_dressedTermSites_le (p : Pq ⊕ E) : (dressedTermSites Λ pl p).car
   · rw [dressedTermSites, Sum.elim_inl, Finset.card_map]
     have h1 : (pl p).2.links.card ≤ 4 := by
       have := card_loopSites_le h.toIsSquareLattice (.inl p)
-      rwa [loopSites, Sum.elim_inl, Finset.card_map] at this
+      rwa [fermionSites, Sum.elim_inl, Finset.card_map] at this
     refine (Finset.card_le_card (t := (pl p).2.links.biUnion fun e ↦ Λ.touching {e})
       fun e' he' ↦ ?_).trans ((Finset.card_biUnion_le_card_mul _ _ (2 * d)
         fun e _ ↦ h.card_touching_singleton_le e).trans ?_)

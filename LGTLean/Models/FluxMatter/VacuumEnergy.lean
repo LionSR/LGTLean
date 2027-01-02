@@ -68,16 +68,16 @@ theorem isFlipSign_one : IsFlipSign (fun (_ : V) (_ : V → Bool) ↦ (1 : ℂ))
   exchange _ _ := by simp
 
 /-- A flip changes the sign of a parity string that contains the vertex. -/
-theorem paritySign_flipOcc (S : Finset V) (w : V) (occ : V → Bool) :
-    paritySign ℂ S (flipOcc w occ) = (if w ∈ S then -1 else 1) * paritySign ℂ S occ := by
-  have h1 : ∀ T : Finset V, w ∉ T → paritySign ℂ T (flipOcc w occ) = paritySign ℂ T occ :=
+theorem paritySign_flipAt (S : Finset V) (w : V) (occ : V → Bool) :
+    paritySign ℂ S (flipAt w occ) = (if w ∈ S then -1 else 1) * paritySign ℂ S occ := by
+  have h1 : ∀ T : Finset V, w ∉ T → paritySign ℂ T (flipAt w occ) = paritySign ℂ T occ :=
     fun T hT ↦ prod_congr rfl fun v hv ↦ by
-      rw [flipOcc_apply_of_ne (ne_of_mem_of_not_mem hv hT)]
+      rw [flipAt_ne (ne_of_mem_of_not_mem hv hT)]
   split_ifs with h
   · have h2 := h1 _ (notMem_erase w S)
     rw [paritySign, paritySign] at h2 ⊢
     rw [← mul_prod_erase S _ h, ← mul_prod_erase S (fun v ↦ if occ v then (-1 : ℂ) else 1) h, h2]
-    cases h3 : occ w <;> simp [flipOcc, h3]
+    cases h3 : occ w <;> simp [flipAt, h3]
   · rw [h1 S h, one_mul]
 
 variable [Fintype V] [LinearOrder V]
@@ -90,11 +90,11 @@ def fermionSign (v : V) (occ : V → Bool) : ℂ := paritySign ℂ (univ.filter 
 theorem isFlipSign_fermionSign : IsFlipSign (fermionSign V) (-1) where
   norm_eq _ _ := norm_paritySign _ _
   flip_self v occ := by
-    rw [fermionSign, paritySign_flipOcc, ite_eq_right (by simp), one_mul]
+    rw [fermionSign, paritySign_flipAt, ite_eq_right (by simp), one_mul]
     exact (star_paritySign _ _).symm
   mul_self := by norm_num
   exchange {v w} h occ := by
-    simp only [fermionSign, paritySign_flipOcc, mem_filter, mem_univ, true_and]
+    simp only [fermionSign, paritySign_flipAt, mem_filter, mem_univ, true_and]
     rcases lt_or_gt_of_ne h with h1 | h1
     · rw [ite_eq_right (not_lt.mpr h1.le), ite_eq_left h1]
       ring
@@ -104,8 +104,8 @@ theorem isFlipSign_fermionSign : IsFlipSign (fermionSign V) (-1) where
 /-- The sign of a hop of a fermion is that of the two flips. -/
 theorem hopSign_eq_fermionSign {x y : V} (hxy : x ≠ y) {occ : V → Bool}
     (h : hopAmp ℂ x y occ ≠ 0) :
-    hopSign x y occ = fermionSign V x (flipOcc y occ) * fermionSign V y occ := by
-  rw [hopSign, ← flipOcc_flipOcc_eq_hopCfg hxy h, fermionSign, paritySign_flipOcc _ x,
+    hopSign x y occ = fermionSign V x (flipAt y occ) * fermionSign V y occ := by
+  rw [hopSign, ← flipAt_flipAt_eq_hopCfg hxy h, fermionSign, paritySign_flipAt _ x,
     ite_eq_right (by simp), one_mul]
   rfl
 
@@ -130,9 +130,9 @@ private theorem hops_eq {A B : E → Module.End ℂ (StateSpace ℂ F V E)}
       (fun q ↦ (hopCfg (Λ.src e) (Λ.dst e) q.1, Function.update q.2 e (q.2 e + u)))
       (fun q ↦ (hopCfg (Λ.dst e) (Λ.src e) q.1, Function.update q.2 e (q.2 e - u))))
     (hε : ∀ e occ, hopAmp ℂ (Λ.src e) (Λ.dst e) occ ≠ 0 →
-      ε e occ = η (Λ.src e) (flipOcc (Λ.dst e) occ) * η (Λ.dst e) occ)
+      ε e occ = η (Λ.src e) (flipAt (Λ.dst e) occ) * η (Λ.dst e) occ)
     (hε' : ∀ e occ, hopAmp ℂ (Λ.dst e) (Λ.src e) occ ≠ 0 →
-      ε' e occ = η (Λ.dst e) (flipOcc (Λ.src e) occ) * η (Λ.src e) occ) :
+      ε' e occ = η (Λ.dst e) (flipAt (Λ.src e) occ) * η (Λ.src e) occ) :
     A = (flipHops u Λ η).1 ∧ B = (flipHops u Λ η).2 := by
   refine ⟨funext fun e ↦ (configBasis F V E).ext fun q ↦ ?_,
     funext fun e ↦ (configBasis F V E).ext fun q ↦ ?_⟩

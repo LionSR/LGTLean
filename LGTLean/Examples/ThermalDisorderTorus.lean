@@ -365,7 +365,7 @@ theorem exists_torus_conjugation {N : ℕ} (hN : 2 ≤ N)
     [μ.IsOpenPosMeasure] {ι : Type*} [Fintype ι] [DecidableEq ι]
     {T : ι → lieAlgebra (specialUnitaryHom (Fin N))} (hT : IsColourBasis T) {κ : Type}
     {b : Module.Basis κ ℂ (Space (specialUnitaryHom (Fin N)))} {ev : κ → ℝ} {o : κ}
-    (hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b ev o
+    (hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem T b ev o
       (fundamentalCasimir (Fin N))) {f : κ → ℕ}
     (hf : IsUnitaryLink b f (linkU (specialUnitaryHom (Fin N)))
       (linkUrev (specialUnitaryHom (Fin N)))) {D L : ℕ} [NeZero L] (hL : Even L)
@@ -425,7 +425,7 @@ theorem IsLinkBasis.exists_staggered_correlation_le_torus {N : ℕ} (hN : 2 ≤ 
     [μ.IsOpenPosMeasure] {ι : Type*} [Fintype ι] [DecidableEq ι]
     {T : ι → lieAlgebra (specialUnitaryHom (Fin N))} (hT : IsColourBasis T) {κ : Type}
     {b : Module.Basis κ ℂ (Space (specialUnitaryHom (Fin N)))} {ev : κ → ℝ} {o : κ}
-    (hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b ev o
+    (hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem T b ev o
       (fundamentalCasimir (Fin N))) {f : κ → ℕ}
     (hf : IsUnitaryLink b f (linkU (specialUnitaryHom (Fin N)))
       (linkUrev (specialUnitaryHom (Fin N)))) :
@@ -465,7 +465,7 @@ theorem IsLinkBasis.exists_staggered_correlation_le_torus {N : ℕ} (hN : 2 ≤ 
   have hF : IsFermionMatter (FermionFock.basis (Fin N))
       (fun _ : Fin d → ZMod L ↦ FermionFock.matter (specialUnitaryHom (Fin N)))
       (fun _ ↦ FermionFock.parity) (fockSign (Fin d → ZMod L) (Fin N)) :=
-    isFermionMatter_fock_lattice specialUnitaryHom_mem_unitaryGroup
+    isFermionMatter_fock_lattice specialUnitaryHom_mem
   obtain ⟨C, hCi, hCjF, hCt, hCu, hCd⟩ := exists_torus_conjugation (D := d) hN hT hb hf hLeven r ht
     hβ a
   have hmean : ∀ v, configMean p ψ (torusStaggeredDensity N v) = 0 := fun v ↦ by
@@ -542,7 +542,7 @@ theorem exists_staggered_correlation_le_torus {N : ℕ} (hN : 2 ≤ N)
     [μ.IsOpenPosMeasure] {ι : Type*} [Fintype ι] [DecidableEq ι]
     {T : ι → lieAlgebra (specialUnitaryHom (Fin N))} (hT : IsColourBasis T) :
     ∃ (κ : Type) (b : Module.Basis κ ℂ (Space (specialUnitaryHom (Fin N)))) (ev : κ → ℝ) (o : κ),
-      IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b ev o
+      IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem T b ev o
         (fundamentalCasimir (Fin N)) ∧
       ∀ d : ℕ, ∃ ε₀ y₀ : ℝ, 0 < ε₀ ∧ 0 < y₀ ∧ ∀ (L : ℕ) [NeZero L], Even L →
         ∀ {a β₀ θ : ℝ} {t : (Fin d → ZMod L) × Fin d → ℂ}
@@ -561,7 +561,7 @@ theorem exists_staggered_correlation_le_torus {N : ℕ} (hN : 2 ≤ N)
             |configMean p ψ fun x ↦ torusStaggeredDensity N v x * torusStaggeredDensity N w x| ≤
               covarianceConst (2 * 2 ^ N) 1 1 1 1 * Real.exp (-latticeDist v w) := by
   obtain ⟨κ, b, ev, o, f, hb, hf⟩ := exists_isLinkBasis_degree μ
-    continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup hT (by
+    continuous_specialUnitaryHom specialUnitaryHom_mem hT (by
       have : Nontrivial (Fin N) := Fin.nontrivial_iff_two_le.2 hN
       exact hasLinkGap_specialUnitary hT)
   exact ⟨κ, b, ev, o, hb, hb.exists_staggered_correlation_le_torus hN hT hf.unitary⟩

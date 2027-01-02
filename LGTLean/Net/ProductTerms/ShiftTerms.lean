@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Net.ProductTerms.BufferDiscount
+import QICLean.Analysis.Norm.ContractionChain
 
 /-!
 # Products of partial permutations as product terms
@@ -258,11 +259,6 @@ private theorem norm_smul_mul_le {k k' : Type*} [Fintype k] [DecidableEq k] [Fin
   calc ‖z‖ * ‖X‖ * ‖Y‖ ≤ lam * 1 * 1 := by gcongr
     _ = lam := by ring
 
-private theorem norm_one_le (k : Type*) [Fintype k] [DecidableEq k] :
-    ‖(1 : Matrix k k ℂ)‖ ≤ 1 := by
-  rw [← diagonal_one, l2_opNorm_diagonal]
-  exact (pi_norm_le_iff_of_nonneg zero_le_one).2 fun _ ↦ by simp
-
 private theorem norm_half_le {lam : ℝ} (hlam : 0 ≤ lam) : ‖(-(lam / 2) : ℂ)‖ = lam / 2 := by
   rw [norm_neg, norm_div, Complex.norm_real, Real.norm_of_nonneg hlam, Complex.norm_ofNat]
 
@@ -275,7 +271,7 @@ theorem norm_phaseEnergy_le {lam : ℝ} (hlam : 0 ≤ lam) {φ : ∀ v, Fin (n v
   rw [diagonal_phaseEnergy]
   refine (norm_add_le _ _).trans ?_
   rw [norm_smul, norm_smul, norm_half_le hlam, Complex.norm_real, Real.norm_of_nonneg hlam]
-  have h4 := mul_le_mul_of_nonneg_left (norm_one_le (∀ v, Fin (n v))) hlam
+  have h4 := mul_le_mul_of_nonneg_left (Matrix.l2_opNorm_one_le (n := ∀ v, Fin (n v))) hlam
   have h5 := mul_le_mul_of_nonneg_left h3 (by linarith : 0 ≤ lam / 2)
   linarith
 
@@ -308,7 +304,7 @@ theorem hasProductDecomposition_phaseEnergy {lam : ℝ} (hlam : 0 ≤ lam)
     simp only [cons_val_zero, cons_val_one, cons_val, smul_kronecker, ← hP, ← hQ, smul_add]
     rw [add_assoc]
   · fin_cases a
-    · exact norm_smul_mul_le hlam hz1 (norm_one_le _) (norm_one_le _)
+    · exact norm_smul_mul_le hlam hz1 Matrix.l2_opNorm_one_le Matrix.l2_opNorm_one_le
     · exact norm_smul_mul_le hlam hz2 hP1 hQ1
     · exact norm_smul_mul_le (X := Pᴴ) (Y := Qᴴ) hlam hz2 (by rwa [l2_opNorm_conjTranspose])
         (by rwa [l2_opNorm_conjTranspose])

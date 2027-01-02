@@ -211,7 +211,7 @@ theorem boxLoop_mul_self (R : ℕ) : boxLoop R * boxLoop R = 1 := by
   refine Subtype.ext (ContinuousLinearMap.ext fun f ↦ lp.ext (funext fun x ↦ ?_))
   change signFlip ∅ (boxCut R) (signFlip ∅ (boxCut R) f) x = f x
   rw [signFlip_apply, signFlip_apply, signAt_empty, signAt_empty, one_mul, one_mul, mul_assoc,
-    flipAt_mul_self, mul_one]
+    Matrix.signOn_mul_self, mul_one]
 
 /-- **The loop commutes with the operators in the box.** -/
 theorem commute_boxLoop {S₀ : Finset 𝔼} {X : quasiLocalStarAlgebra 𝔼 ℤˣ}

@@ -5,6 +5,7 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Reduction.ProductVacuum.Analytic
 import Mathlib.Analysis.Calculus.FDeriv.Mul
+import LGTLean.Net.ProductFormula.Basic
 
 /-!
 # Expectation values in the dressed vacuum
@@ -326,7 +327,7 @@ theorem ofMatrix_mul_exp : ofMatrix (Matrix.diagonal (fun x ↦ (energy ε x : �
       NormedSpace.exp (creation (.trivial o) T) =
     NormedSpace.exp (creation (.trivial o) T) * undressed o ε Ψ T := by
   rw [ofMatrix_add, ofMatrix_diagonal, undressed, conjExp, ← mul_assoc, ← mul_assoc,
-    exp_mul_exp_neg, one_mul]
+    ProductFormula.exp_mul_exp_neg, one_mul]
 
 /-- The dressed vacuum `ψ = e^T |o⟩` is an eigenvector. -/
 theorem mulVec_dressedVacuum :
@@ -357,7 +358,7 @@ theorem expectation_eq_of_isHermitian
     have h0 : ψ ≠ 0 := fun h0 ↦ by
       have h2 : C (ket o) = 0 := WithLp.ofLp_injective 1 h0
       have h3 : NormedSpace.exp (-creation (.trivial o) T) (C (ket o)) = ket o := by
-        rw [← mul_apply_eq_comp, hC, exp_neg_mul_exp, one_apply_eq_self]
+        rw [← mul_apply_eq_comp, hC, ProductFormula.exp_neg_mul_exp, one_apply_eq_self]
       rw [h2, map_zero] at h3
       have h4 := congrArg (fun f : L1 (Config X) ↦ f o) h3
       simp [ket_apply] at h4
@@ -392,7 +393,8 @@ theorem expectation_eq_of_isHermitian
     change _ = star ψ ⬝ᵥ WithLp.ofLp (C (conjExp (creation (.trivial o) T) (ofMatrix O) (ket o)))
     congr 1
     funext x
-    rw [conjExp, ← hC, ← mul_apply_eq_comp, ← mul_assoc, ← mul_assoc, hC, exp_mul_exp_neg, one_mul,
+    rw [conjExp, ← hC, ← mul_apply_eq_comp, ← mul_assoc, ← mul_assoc, hC,
+      ProductFormula.exp_mul_exp_neg, one_mul,
       mul_apply_eq_comp, ofMatrix_apply]
   · rw [excitationOp_apply, map_add, map_sub, hlK, map_smul, map_smul, smul_eq_mul, smul_eq_mul,
       sub_self, zero_add, mul_comm]

@@ -319,11 +319,11 @@ theorem linkFun_twoFieldHamiltonian_apply (κ b J h : ℝ)
     (φ : StateSpace (ZMod L × ZMod L) ((ZMod L × ZMod L) × Bool))
     (g : (ZMod L × ZMod L) × Bool → ℤˣ) :
     linkFun (twoFieldHamiltonian L κ b J h φ) g =
-      ∑ e, ((κ : ℂ) * (linkFun φ g - linkFun φ (g * ManyBody.flipAt {e})) -
+      ∑ e, ((κ : ℂ) * (linkFun φ g - linkFun φ (g * Matrix.signOn {e})) -
         h * (signAt {e} g * linkFun φ g)) +
         ∑ v, (-b : ℂ) * (signAt (plaquetteSet L v) g * linkFun φ g) +
-          ∑ v, (-J : ℂ) * linkFun φ (g * ManyBody.flipAt (starSet L v)) := by
-  have h1 : ∀ e : (ZMod L × ZMod L) × Bool, ManyBody.flipAt {e} = Pi.mulSingle e (-1) := fun e ↦ by
+          ∑ v, (-J : ℂ) * linkFun φ (g * Matrix.signOn (starSet L v)) := by
+  have h1 : ∀ e : (ZMod L × ZMod L) × Bool, Matrix.signOn {e} = Pi.mulSingle e (-1) := fun e ↦ by
     have h2 := prod_mulSingle_eq_flipOn ({e} : Finset ((ZMod L × ZMod L) × Bool))
     rw [prod_singleton] at h2
     exact h2.symm
@@ -332,8 +332,8 @@ theorem linkFun_twoFieldHamiltonian_apply (κ b J h : ℝ)
     push_cast
     rfl
   have h3 : ∀ v, GroupElement.gaugeAct (Λ := squareTorus L) (Pi.mulSingle v (-1)) g =
-      g * ManyBody.flipAt (starSet L v) := fun v ↦ funext fun e ↦ by
-    rw [gaugeAct_mulSingle, Pi.mul_apply, ManyBody.flipAt]
+      g * Matrix.signOn (starSet L v) := fun v ↦ funext fun e ↦ by
+    rw [gaugeAct_mulSingle, Pi.mul_apply, Matrix.signOn]
     split_ifs <;> simp
   have h4 : ∀ v : ZMod L × ZMod L, (squarePlaquette v).holonomy g = plaquetteSign g v := fun v ↦ by
     exact holonomy_squarePlaquette_eq_plaquetteSign g v
@@ -372,7 +372,7 @@ theorem totalOn_torusPotential_placeState (hL : 2 ≤ L) (κ b J h : ℝ)
   funext g
   rw [linkFun_twoFieldHamiltonian_apply]
   simp only [Pi.add_apply, Finset.sum_apply, Pi.sub_apply, Pi.smul_apply, smul_eq_mul, signAt_empty,
-    one_mul, flipAt_empty, mul_one]
+    one_mul, signOn_empty, mul_one]
 
 /-! ### Larger and larger tori -/
 

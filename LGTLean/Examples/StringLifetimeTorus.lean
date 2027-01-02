@@ -712,7 +712,7 @@ theorem exists_metastable_string_specialUnitary {N dim : ℕ} (hN : 2 ≤ N) (hd
     {T : κ → lieAlgebra (specialUnitaryHom (Fin N))} (hT : IsColourBasis T) :
     ∃ (b : Module.Basis (Σ J, d J × d J) ℂ (Space (specialUnitaryHom (Fin N)))) (C : ι → ℝ)
       (o : Σ J, d J × d J) (A : ι), IsIrrepBasis R b ∧
-      IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b
+      IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem T b
         (fun k ↦ C k.1) o (fundamentalCasimir (Fin N)) ∧
       Nonempty ((mulVecRepresentation (specialUnitaryHom (Fin N))).Equiv
         (mulVecRepresentation (R.rep A))) ∧ C A = fundamentalCasimir (Fin N) ∧
@@ -733,7 +733,7 @@ theorem exists_metastable_string_specialUnitary {N dim : ℕ} (hN : 2 ≤ N) (hd
   have hgap := hasLinkGap_specialUnitary hT
   have hC := hT.sum_mul_self_eq_fundamentalCasimir
   obtain ⟨b, C, l, o, hb, hlb, hl⟩ := exists_isLinkBasis_irrep μ continuous_specialUnitaryHom
-    specialUnitaryHom_mem_unitaryGroup specialUnitaryHom_injective R hT hgap
+    specialUnitaryHom_mem specialUnitaryHom_injective R hT hgap
   obtain ⟨A, hA, hCA⟩ := exists_fundamental_irrep R hb hT hlb.casimir_eq
   obtain ⟨z₀, χ, hz, hχ⟩ := exists_centralNumbers hN R
   have hle : ∀ J, J ≠ o.1 → C A ≤ C J := fun J hJ ↦ by
@@ -755,9 +755,9 @@ theorem exists_metastable_string_specialUnitary {N dim : ℕ} (hN : 2 ≤ N) (hd
     (filterSpeed_pos (by positivity) _ _).le, by positivity,
     fun {L ℓ _ a M θ t β} hℓ hℓL ha hM hθ hθx ht hβ f rk x ν u u' hu hu' hHs ↦ ?_⟩
   have h1 := exists_isMetastableString (C := C) (A := A) (o := o)
-    specialUnitaryHom_mem_unitaryGroup
+    specialUnitaryHom_mem
     (fun g ↦ (hlb.isAdjoint_translations g).1) (fun g ↦ (hlb.isAdjoint_translations g).2)
-    (isUnitaryLink_linkU continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup μ hT
+    (isUnitaryLink_linkU continuous_specialUnitaryHom specialUnitaryHom_mem μ hT
       hlb.haarInner_eq hgap.pos hlb.casimir_eq
       fun i j ↦ ⟨coeff_mem_casimirCutoff hC i j, coeffInv_mem_casimirCutoff hC i j⟩)
     hb (fun g ↦ (mem_specialUnitaryGroup_iff.1 g.property).2)

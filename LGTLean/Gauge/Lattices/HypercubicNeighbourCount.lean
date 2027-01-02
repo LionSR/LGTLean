@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Gauge.Lattices.HypercubicPlaquettePairs
+import LGTLean.Net.IncidentPairs
 
 /-!
 # The number of plaquettes with a common link
@@ -103,29 +104,7 @@ theorem sum_links_directions (p : (Fin D → ZMod L) × {μν : Fin D × Fin D /
 /-- The number of the pairs of directions that contain a given one is `D - 1`. -/
 theorem card_directions_containing (μ : Fin D) :
     #{q : {μν : Fin D × Fin D // μν.1 < μν.2} | μ = q.val.1 ∨ μ = q.val.2} = D - 1 := by
-  have h1 : #(univ.erase μ) = D - 1 := by
-    rw [card_erase_of_mem (mem_univ μ), card_univ, Fintype.card_fin]
-  rw [← h1]
-  refine card_bij' (fun q _ ↦ if μ = q.val.1 then q.val.2 else q.val.1)
-    (fun ν hν ↦ if h : μ < ν then ⟨(μ, ν), h⟩ else ⟨(ν, μ), lt_of_le_of_ne (not_lt.1 h)
-      (ne_of_mem_erase hν)⟩) (fun q hq ↦ ?_) (fun ν hν ↦ ?_) (fun q hq ↦ ?_) fun ν hν ↦ ?_
-  · have h2 := q.property
-    split_ifs with h
-    · simpa [h] using h2.ne'
-    · simpa using Ne.symm h
-  · split_ifs <;> simp
-  · obtain ⟨⟨x, y⟩, hxy⟩ := q
-    simp only [mem_filter, mem_univ, true_and] at hq
-    dsimp only at hxy hq ⊢
-    by_cases h : μ = x
-    · subst h
-      simp [hxy]
-    · obtain rfl : μ = y := hq.resolve_left h
-      simp [h, hxy.not_gt]
-  · have h2 := ne_of_mem_erase hν
-    by_cases h : μ < ν
-    · simp [h]
-    · simp [h, h2.symm]
+  simpa using ManyBody.sum_incident_pairs μ (fun _ ↦ (1 : ℕ))
 
 /-- **The number of plaquettes with given directions that have a link in common with `p`.** -/
 theorem card_common_link (hL : 3 ≤ L) (q : {μν : Fin D × Fin D // μν.1 < μν.2})

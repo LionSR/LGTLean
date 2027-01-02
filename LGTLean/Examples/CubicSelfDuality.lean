@@ -3,7 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Examples.ZNLimit
+import LGTLean.Models.PureFlux.ZNLimit
 import LGTLean.Gauge.DivergenceFree
 import LGTLean.Realization.HypercubicWindings
 import LGTLean.Reduction.FluxDuality
@@ -245,9 +245,9 @@ theorem exists_eq_flat_sub_grad {A : Link L → ZMod N} (hA : (curl N L)ᵀ *ᵥ
   have hp : ∀ x k, A (x, k + 1) + A (x + Pi.single (k + 1) 1, k + 2) -
       A (x + Pi.single (k + 2) 1, k + 1) - A (x, k + 2) = 0 := fun x k ↦
     (curl_transpose_mulVec A (x, k)).symm.trans (congrFun hA (x, k))
-  have hflat : ∀ p, (hypercubicPlaquettes L 3 p).2.holonomy g = 1 := by
+  have hflat : ∀ p, (hypercubicSquares L 3 p).2.holonomy g = 1 := by
     rintro ⟨x, ⟨⟨μ, ν⟩, hμν⟩⟩
-    rw [hypercubicPlaquettes, holonomy_hypercubicPlaquette]
+    rw [hypercubicSquares, holonomy_hypercubicPlaquette]
     change A (x, μ) + A (x + Pi.single μ 1, ν) + -A (x + Pi.single ν 1, μ) + -A (x, ν) = 0
     have h₀ : A (x, 1) + A (x + Pi.single 1 1, 2) - A (x + Pi.single 2 1, 1) - A (x, 2) = 0 :=
       hp x 0
@@ -342,7 +342,7 @@ theorem twistedHamiltonian_eq (lam β : ℝ) (m : Fin 3 → ZMod N) :
     congr 2
     exact Finset.sum_congr rfl fun e _ ↦ by push_cast; ring
   · refine Finset.sum_congr rfl fun p _ ↦ ?_
-    simp only [PureFlux.withReverse, Sum.elim_inl, Sum.elim_inr, h, h', PureFlux.raise_neg,
+    simp only [PureFlux.withReverse, Sum.elim_inl, Sum.elim_inr, h, h', AbelianFlux.raise_neg,
       smul_add, smul_smul, neg_add, ← neg_smul]
     push_cast
     simp only [neg_mul]
@@ -351,7 +351,7 @@ theorem twistedHamiltonian_eq (lam β : ℝ) (m : Fin 3 → ZMod N) :
 `μ < ν`. -/
 theorem twistedHamiltonian_zero (lam β : ℝ) :
     twistedHamiltonian N L lam β 0 =
-      hamiltonianZN (hypercubicTorus L 3) (hypercubicPlaquettes L 3) N lam β := by
+      hamiltonianZN (hypercubicTorus L 3) (hypercubicSquares L 3) N lam β := by
   have hr : ∀ (x : Fin 3 → ZMod L) (μ ν : Fin 3),
       reduce (Link L) N (hypercubicPlaquette x ν μ).flow =
         -reduce (Link L) N (hypercubicPlaquette x μ ν).flow := fun x μ ν ↦ by
@@ -363,7 +363,7 @@ theorem twistedHamiltonian_zero (lam β : ℝ) :
           lower (reduce (Link L) N (hypercubicPlaquette x ν μ).flow) =
         raise (reduce (Link L) N (hypercubicPlaquette x μ ν).flow) +
           lower (reduce (Link L) N (hypercubicPlaquette x μ ν).flow) := fun x μ ν ↦ by
-    rw [hr x μ ν, PureFlux.raise_neg, ← PureFlux.raise_neg (-reduce _ _ _), neg_neg, add_comm]
+    rw [hr x μ ν, AbelianFlux.raise_neg, ← AbelianFlux.raise_neg (-reduce _ _ _), neg_neg, add_comm]
   have hs : ∀ f : {μν : Fin 3 × Fin 3 // μν.1 < μν.2} → Module.End ℂ ((Link L → ZMod N) →₀ ℂ),
       ∑ q, f q = f ⟨(0, 1), by decide⟩ + (f ⟨(0, 2), by decide⟩ + f ⟨(1, 2), by decide⟩) :=
     fun f ↦ by
@@ -452,8 +452,8 @@ Source: arXiv:1503.02312v2, lines 1046–1050; arXiv:1303.5040v3, lines 1622–1
 proof. -/
 theorem unitarilyEquivalent_hamiltonianZN (lam β : ℝ) :
     UnitarilyEquivalent
-      (hamiltonianZN (hypercubicTorus L 3) (hypercubicPlaquettes L 3) N β lam) (fluxSector 0)
-      (hamiltonianZN (hypercubicTorus L 3) (hypercubicPlaquettes L 3) N lam β) (fluxSector 0) := by
+      (hamiltonianZN (hypercubicTorus L 3) (hypercubicSquares L 3) N β lam) (fluxSector 0)
+      (hamiltonianZN (hypercubicTorus L 3) (hypercubicSquares L 3) N lam β) (fluxSector 0) := by
   rw [← twistedHamiltonian_zero, ← twistedHamiltonian_zero]
   exact unitarilyEquivalent_twistedHamiltonian lam β 0 0
 
@@ -463,19 +463,19 @@ theorem unitarilyEquivalent_hamiltonianZN (lam β : ℝ) :
 `λ = 1`. Source: arXiv:1503.02312v2, lines 864–866 and 1046–1050. -/
 theorem finrank_eigenspace_hamiltonianZN {lam : ℝ} (hlam : lam ≠ 0) (E : ℂ) :
     Module.finrank ℂ ↥(Module.End.eigenspace
-        (hamiltonianZN (hypercubicTorus L 3) (hypercubicPlaquettes L 3) N lam 1) (lam * E) ⊓
+        (hamiltonianZN (hypercubicTorus L 3) (hypercubicSquares L 3) N lam 1) (lam * E) ⊓
           fluxSector 0) =
       Module.finrank ℂ ↥(Module.End.eigenspace
-        (hamiltonianZN (hypercubicTorus L 3) (hypercubicPlaquettes L 3) N lam⁻¹ 1) E ⊓
+        (hamiltonianZN (hypercubicTorus L 3) (hypercubicSquares L 3) N lam⁻¹ 1) E ⊓
           fluxSector 0) := by
   rw [← (unitarilyEquivalent_hamiltonianZN lam 1).finrank_eigenspace_inf]
-  have h := smul_hamiltonianZN (hypercubicTorus L 3) (hypercubicPlaquettes L 3) N lam lam⁻¹ 1
+  have h := smul_hamiltonianZN (hypercubicTorus L 3) (hypercubicSquares L 3) N lam lam⁻¹ 1
   rw [mul_inv_cancel₀ hlam, mul_one] at h
   have hl : (lam : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hlam
   have he : Module.End.eigenspace
-      (hamiltonianZN (hypercubicTorus L 3) (hypercubicPlaquettes L 3) N 1 lam) (lam * E) =
+      (hamiltonianZN (hypercubicTorus L 3) (hypercubicSquares L 3) N 1 lam) (lam * E) =
         Module.End.eigenspace
-          (hamiltonianZN (hypercubicTorus L 3) (hypercubicPlaquettes L 3) N lam⁻¹ 1) E := by
+          (hamiltonianZN (hypercubicTorus L 3) (hypercubicSquares L 3) N lam⁻¹ 1) E := by
     ext ψ
     rw [Module.End.mem_eigenspace_iff, Module.End.mem_eigenspace_iff, ← h, LinearMap.smul_apply,
       mul_smul, (smul_right_injective _ hl).eq_iff]

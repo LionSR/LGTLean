@@ -313,11 +313,11 @@ theorem mem_fermionRegion_of_configNet {𝔼 κ : Type*} [Fintype 𝔼] [Decidab
     rw [cutExponent, pairExponent, pairExponent]
     simp only [h]
   have hs : ∀ x y : 𝔼 → κ,
-      sign (cutExponent p r S x + cutExponent p r S y) * O (ketL2 y) x = O (ketL2 y) x := by
+      paritySign (cutExponent p r S x + cutExponent p r S y) * O (ketL2 y) x = O (ketL2 y) x := by
     intro x y
     by_cases h0 : O (ketL2 y) x = 0
     · rw [h0, mul_zero]
-    · rw [hcut x y (h x y h0), CharTwo.add_self_eq_zero, sign_zero, one_mul]
+    · rw [hcut x y (h x y h0), CharTwo.add_self_eq_zero, paritySign_zero, one_mul]
   rw [mem_configNet_region_iff] at hO
   refine mem_fermionRegion_iff.2 ⟨⟨hO.1, fun x y x' y' h1 h2 h3 h4 ↦ ?_⟩, fun x y hxy ↦ ?_⟩
   · rw [hs, hs]

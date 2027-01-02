@@ -185,7 +185,7 @@ theorem IsMesonLink.isEnergySymmetry (hl : IsMesonLink μ T b ev o u₀ f)
     IsEnergySymmetry (MatterLattice.latticeEnergy ev (fun _ ↦ a) fun v S ↦ m v * S.card)
       (∑ i, quarkTerm b (hypercubicTorus L D) (hypercubicSquares L D) β t r i)
       (neutralSubspace b (hypercubicTorus L D) o s) (mesonTranslation b r v) := by
-  have hU := specialUnitaryHom_mem_unitaryGroup (n := Fin N)
+  have hU := specialUnitaryHom_mem (n := Fin N)
   have hF := MatterLattice.isFermionMatter_fock_lattice (V := Fin D → ZMod L) hU
   have hlt := fun g ↦ (hl.basis.isAdjoint_translations g).1
   have hrt := fun g ↦ (hl.basis.isAdjoint_translations g).2
@@ -221,7 +221,7 @@ theorem IsMesonLink.shift_unitHop (hl : IsMesonLink μ T b ev o u₀ f) (r : (Fi
       unitHop b r (torusLinkShift v e) (mesonTranslation b r v ψ) :=
   (isLatticeSymmetry_torusShift v).fermionSymmetry_fermionCoupling (b := b) (fun _ ↦ rfl)
     (fun _ ↦ rfl) r (MatterLattice.isFermionMatter_fock_lattice (V := Fin D → ZMod L)
-      (specialUnitaryHom_mem_unitaryGroup (n := Fin N))) hl.unitary (fun _ ↦ rfl) (fun _ ↦ rfl)
+      (specialUnitaryHom_mem (n := Fin N))) hl.unitary (fun _ ↦ rfl) (fun _ ↦ rfl)
       (.inr e) ψ
 
 /-- **The mesons under translations.** The setting is that of
@@ -243,7 +243,7 @@ theorem exists_covariant_meson_band {N : ℕ} (hN : 2 ≤ N)
     (hT : IsColourBasis T) {D : ℕ} (hD : 1 ≤ D) {ρ : ℝ} (hρ : (N + 1 : ℝ) / (4 * N) < ρ)
     (hρ' : ρ < 3 / 2 * fundamentalCasimir (Fin N)) {B : ℝ} (hB : 0 < B) :
     ∃ (κ : Type) (b : Module.Basis κ ℂ (Space (specialUnitaryHom (Fin N)))) (ev : κ → ℝ) (o : κ),
-      IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b ev o
+      IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem T b ev o
         (fundamentalCasimir (Fin N)) ∧
       ∃ x₀ K g : ℝ, 0 < x₀ ∧ 0 < K ∧ 0 < g ∧ ∀ {L : ℕ} [NeZero L], 3 ≤ L →
         ∀ (r : (Fin D → ZMod L) ↪ ℕ) {a θ : ℝ} {m : (Fin D → ZMod L) → ℝ}
@@ -305,7 +305,7 @@ theorem exists_covariant_meson_band {N : ℕ} (hN : 2 ≤ N)
   -- the energies
   have hTs := isSelfAdjoint_sum Finset.univ fun i _ ↦
     (MatterLattice.isFermionMatter_fock_lattice (V := Fin D → ZMod L)
-      (specialUnitaryHom_mem_unitaryGroup (n := Fin N))).isSelfAdjoint
+      (specialUnitaryHom_mem (n := Fin N))).isSelfAdjoint
         (plaq := hypercubicSquares L D) (β := β) (t := t) hl.unitary r i
   have hεt : ∀ e e', ‖(t₀ + (z : ℂ) • (1 : Matrix _ _ ℂ) : Matrix _ _ ℂ) e e' -
       if e = e' then ((E 0 + z + bareMesonMass N ρ a : ℝ) : ℂ) else 0‖ ≤ K * (θ ^ 2 / a) *

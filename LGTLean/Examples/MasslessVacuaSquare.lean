@@ -199,10 +199,10 @@ theorem four_le_sum_wallEnergy_squareTorus [NeZero L] (hL : 2 ≤ L) {N : ℕ} (
 /-- Different plaquettes of the square torus have different sets of links. -/
 theorem links_squareTorusPlaquettes_injective (hL : 2 ≤ L) {v w : ZMod L × ZMod L}
     (h : (squareTorusPlaquettes L v).2.links = (squareTorusPlaquettes L w).2.links) : v = w := by
-  have h0 := MatterLattice.one_ne_zero_zmod hL
+  have h0 := mt ZMod.one_eq_zero_iff.1 (by omega : L ≠ 1)
   have hs : ∀ v e, e ∈ (squareTorusPlaquettes L v).2.links ↔ e = (v, false) ∨
       e = ((v.1 + 1, v.2), true) ∨ e = ((v.1, v.2 + 1), false) ∨ e = (v, true) := fun v e ↦ by
-    simp [squarePlaquette, Lattice.Path.links]
+    simp [Lattice.Path.links]
   have h1 := (hs w _).1 (h ▸ (hs v (v, false)).2 (.inl rfl))
   have h2 := (hs w _).1 (h ▸ (hs v (v, true)).2 (.inr (.inr (.inr rfl))))
   obtain ⟨v₁, v₂⟩ := v

@@ -423,7 +423,7 @@ theorem matterAct_backgroundState (k : V → G) (g : E → G) :
   have hinv : modeAct (fun x ↦ Dm x (k x), fun e ↦ Dout e (k (Λ.src e)),
       fun e ↦ Din e (k (Λ.dst e))) (T.vertexProduct 1) = T.vertexProduct 1 := by
     rw [← mul_apply_eq_comp, (T.commute_vertexProduct k).eq, mul_apply_eq_comp, modeAct_apply,
-      secondQ_vacuum]
+      secondQ_apply_one]
   have h1 : matterAct (r := r) (s := s) Dm k * gaugingOps Dout g =
       (modeAct (1, fun e ↦ Dout e ((k (Λ.dst e))⁻¹), fun e ↦ Din e ((k (Λ.dst e))⁻¹)) *
         gaugingOps Dout (GroupElement.gaugeAct (Λ := Λ) k g)) *

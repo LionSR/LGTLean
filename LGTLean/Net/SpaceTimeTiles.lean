@@ -281,32 +281,6 @@ theorem card_innerCell_ge (hM : M = A * P) {n : ℕ} (hA : 4 * n + 4 ≤ A) :
     ← mul_pow]
   exact Nat.pow_le_pow_left (card_inner_ge hM hA) _
 
-/-- The cells near a given one. -/
-theorem card_cells_near_le (z : Vertex d M M) (n : ℕ) :
-    #(univ.filter fun y ↦ cellDist y z ≤ n) ≤ (2 * n + 1) ^ (d + 1) := by
-  classical
-  have h1 : ∀ c : ZMod M, #(univ.filter fun a : ZMod M ↦ (a - c).valMinAbs.natAbs ≤ n) ≤
-      2 * n + 1 := fun c ↦ by
-    have h2 := card_le_card_of_injOn (s := univ.filter fun a : ZMod M ↦
-      (a - c).valMinAbs.natAbs ≤ n) (t := Icc (-(n : ℤ)) n) (fun a ↦ (a - c).valMinAbs)
-      (fun a ha ↦ by
-        have h3 := (mem_filter.1 ha).2
-        refine mem_coe.2 (mem_Icc.2 ?_)
-        beta_reduce
-        omega) fun a _ b _ h ↦ sub_left_injective (ZMod.injective_valMinAbs h)
-    rw [Int.card_Icc] at h2
-    omega
-  have h2 : univ.filter (fun y ↦ cellDist y z ≤ n) ⊆
-      (Fintype.piFinset fun i ↦ univ.filter fun a : ZMod M ↦ (a - z.1 i).valMinAbs.natAbs ≤ n) ×ˢ
-        univ.filter fun a : ZMod M ↦ (a - z.2).valMinAbs.natAbs ≤ n := fun y hy ↦ by
-    obtain ⟨h3, h4⟩ := cellDist_le_iff.1 (mem_filter.1 hy).2
-    exact mem_product.2 ⟨Fintype.mem_piFinset.2 fun i ↦ mem_filter.2 ⟨mem_univ _, h3 i⟩,
-      mem_filter.2 ⟨mem_univ _, h4⟩⟩
-  refine (card_le_card h2).trans ?_
-  rw [card_product, Fintype.card_piFinset, pow_succ]
-  refine Nat.mul_le_mul ((prod_le_prod fun i _ ↦ h1 (z.1 i)).trans (le_of_eq ?_)) (h1 z.2)
-  rw [prod_const, card_univ, Fintype.card_fin]
-
 /-- The cells whose ball contains a given bond. -/
 theorem card_ball_mem_le (e : Bond d M (M * r)) (n : ℕ) :
     #(univ.filter fun y : Vertex d M M ↦ e ∈ ball (cellBlock r) cellDist y n) ≤

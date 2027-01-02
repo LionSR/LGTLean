@@ -31,6 +31,7 @@ total weight is at least that of the trivial history, and at least that without 
 plaquettes, which is a product over the links of traces.
 -/
 
+open LGT.SquareTorus (plaquetteLinks)
 open Finset Function
 
 noncomputable section
@@ -43,13 +44,13 @@ open GroupElement
 
 /-- Every link is in two plaquettes. -/
 theorem prod_prod_sideSet {L : ℕ} [NeZero L] (hL : 2 ≤ L)
-    (f : (ZMod L × ZMod L) × Bool → ℝ) : ∏ v, ∏ e ∈ sideSet v, f e = ∏ e, f e ^ 2 := by
+    (f : (ZMod L × ZMod L) × Bool → ℝ) : ∏ v, ∏ e ∈ plaquetteLinks v, f e = ∏ e, f e ^ 2 := by
   have : Fact (1 < L) := ⟨hL⟩
-  have h0 : ∀ v : ZMod L × ZMod L, ∏ e ∈ sideSet v, f e = f (v, false) *
+  have h0 : ∀ v : ZMod L × ZMod L, ∏ e ∈ plaquetteLinks v, f e = f (v, false) *
       (f ((v.1 + 1, v.2), true) * (f ((v.1, v.2 + 1), false) * f (v, true))) := fun v ↦ by
     have h1 : (v.1 + 1, v.2) ≠ v := fun h ↦ one_ne_zero (add_eq_left.1 (congrArg Prod.fst h))
     have h2 : (v.1, v.2 + 1) ≠ v := fun h ↦ one_ne_zero (add_eq_left.1 (congrArg Prod.snd h))
-    rw [sideSet, prod_insert, prod_insert, prod_insert, prod_singleton]
+    rw [plaquetteLinks, prod_insert, prod_insert, prod_insert, prod_singleton]
     · simp
     · simp [h1]
     · simp [h2.symm]
@@ -123,7 +124,8 @@ theorem prod_stepFactor {x : ℝ} (hx : 0 ≤ x) (w : ℝ) (g : Site ℓ r → G
   have h1 : ∀ t, ∏ p, (if Flat p (conf g t) then w ^ 2 else 1) =
       w ^ (2 * #(univ.filter fun p ↦ Flat p (conf g t))) := fun t ↦ by
     rw [prod_ite, prod_const_one, mul_one, prod_const, ← pow_mul]
-  have h2 : ∀ t, ∏ p, ∏ e ∈ sideSet p, √(x + if conf g (t + 1) e = conf g t e then 1 else 0) =
+  have h2 : ∀ t, ∏ p, ∏ e ∈ plaquetteLinks p, √(x + if conf g (t + 1) e = conf g t e then 1 else 0)
+      =
       ∏ e, (x + if conf g (t + 1) e = conf g t e then 1 else 0) := fun t ↦ by
     rw [prod_prod_sideSet hL fun e ↦ √(x + if conf g (t + 1) e = conf g t e then 1 else 0)]
     refine prod_congr rfl fun e _ ↦ Real.sq_sqrt ?_
@@ -240,8 +242,8 @@ theorem two_mul_card_evenPlaqs : 2 * #(evenPlaqs ℓ) = (2 * ℓ) ^ 2 := by
 
 /-- Two even plaquettes have no link in common. -/
 theorem eq_of_mem_sideSet {p p' : ZMod (2 * ℓ) × ZMod (2 * ℓ)} (hp : p ∈ evenPlaqs ℓ)
-    (hp' : p' ∈ evenPlaqs ℓ) {e : (ZMod (2 * ℓ) × ZMod (2 * ℓ)) × Bool} (he : e ∈ sideSet p)
-    (he' : e ∈ sideSet p') : p = p' := by
+    (hp' : p' ∈ evenPlaqs ℓ) {e : (ZMod (2 * ℓ) × ZMod (2 * ℓ)) × Bool} (he : e ∈ plaquetteLinks p)
+    (he' : e ∈ plaquetteLinks p') : p = p' := by
   have h1 := (mem_filter.1 hp).2
   have h2 := (mem_filter.1 hp').2
   have h01 : (0 : ZMod 2) + 1 ≠ 0 := by decide
@@ -274,39 +276,40 @@ theorem two_le : 2 ≤ 2 * ℓ := by
   have := NeZero.pos ℓ
   omega
 
-theorem card_sideSet_eq (p : ZMod (2 * ℓ) × ZMod (2 * ℓ)) : #(sideSet p) = 4 := by
+theorem card_sideSet_eq (p : ZMod (2 * ℓ) × ZMod (2 * ℓ)) : #(plaquetteLinks p) = 4 := by
   exact_mod_cast card_sideSet two_le p
 
 open scoped Classical in
 /-- The plaquettes at a link. -/
 theorem plaqs_at_subset (e : (ZMod (2 * ℓ) × ZMod (2 * ℓ)) × Bool) :
-    (univ.filter fun p ↦ e ∈ sideSet p) ⊆
+    (univ.filter fun p ↦ e ∈ plaquetteLinks p) ⊆
       {e.1, if e.2 then (e.1.1 - 1, e.1.2) else (e.1.1, e.1.2 - 1)} := fun p hp ↦ by
   rw [mem_insert, mem_singleton]
   rcases mem_sideSet.1 (mem_filter.1 hp).2 with rfl | rfl | rfl | rfl <;> simp
 
 theorem card_plaqs_at_le (e : (ZMod (2 * ℓ) × ZMod (2 * ℓ)) × Bool) :
-    #(univ.filter fun p ↦ e ∈ sideSet p) ≤ 2 := by
+    #(univ.filter fun p ↦ e ∈ plaquetteLinks p) ≤ 2 := by
   classical
   refine le_trans (le_of_eq ?_) ((card_le_card (plaqs_at_subset e)).trans card_le_two)
   congr
 
 theorem card_nearLinks_le (e : (ZMod (2 * ℓ) × ZMod (2 * ℓ)) × Bool) :
-    #(LinkHistory.nearLinks sideSet e) ≤ 7 := by
+    #(LinkHistory.nearLinks plaquetteLinks e) ≤ 7 := by
   classical
   set q : ZMod (2 * ℓ) × ZMod (2 * ℓ) := if e.2 then (e.1.1 - 1, e.1.2) else (e.1.1, e.1.2 - 1)
     with hq
-  have h1 : LinkHistory.nearLinks sideSet e ⊆ sideSet e.1 ∪ sideSet q := fun f hf ↦ by
+  have h1 : LinkHistory.nearLinks plaquetteLinks e ⊆ plaquetteLinks e.1 ∪ plaquetteLinks q := fun f
+      hf ↦ by
     obtain ⟨p, hp, hfp⟩ := (mem_filter.1 hf).2
     have h2 := plaqs_at_subset e (mem_filter.2 ⟨mem_univ p, hp⟩)
     rw [mem_insert, mem_singleton] at h2
     rcases h2 with rfl | h2
     · exact mem_union_left _ hfp
     · exact mem_union_right _ (by rw [hq, ← h2]; exact hfp)
-  have h2 : e ∈ sideSet e.1 ∩ sideSet q := by
+  have h2 : e ∈ plaquetteLinks e.1 ∩ plaquetteLinks q := by
     obtain ⟨⟨a, b⟩, _ | _⟩ := e <;> simp [hq, mem_sideSet]
-  have h3 := card_union_add_card_inter (sideSet e.1) (sideSet q)
-  have h4 : 0 < #(sideSet e.1 ∩ sideSet q) := card_pos.2 ⟨e, h2⟩
+  have h3 := card_union_add_card_inter (plaquetteLinks e.1) (plaquetteLinks q)
+  have h4 : 0 < #(plaquetteLinks e.1 ∩ plaquetteLinks q) := card_pos.2 ⟨e, h2⟩
   have h5 := card_le_card h1
   rw [card_sideSet_eq, card_sideSet_eq] at h3
   omega
@@ -331,7 +334,7 @@ theorem closedSum_true_le {x w s Λ : ℝ} (hx : 0 ≤ x) (hw : 1 ≤ w) (hs : 1
   have hCR : ∀ y ∈ C, r * (y.2 + 1) ≤ R := fun y hy ↦ by
     rw [hR, mul_comm]
     exact Nat.mul_le_mul_right r (mem_range.1 (mem_product.1 hy).2)
-  have key := LinkHistory.sum_bad_le (X := G) sideSet (Flat (G := G) (L := 2 * ℓ)) (C := C)
+  have key := LinkHistory.sum_bad_le (X := G) plaquetteLinks (Flat (G := G) (L := 2 * ℓ)) (C := C)
     (r := r) (R := R) hs hw hx hΛ hD hO hr
     (fun _ _ _ h ↦ (flat_congr h).1)
     (fun p e he g a a' h h' ↦ holonomy_update_unique two_le p he g a a' h h')
@@ -376,7 +379,7 @@ theorem closedSum_true_le {x w s Λ : ℝ} (hx : 0 ≤ x) (hw : 1 ≤ w) (hs : 1
       exact Equiv.prod_comp (Equiv.addRight (1 : ZMod R)) fun t ↦
         w ^ (4 * #(univ.filter fun p ↦ Flat p (conf g t)))
   set K : (Fin (R + 1) → E → G) → ℝ := fun γ ↦
-    if ∀ y ∈ C, LinkHistory.IsBadAt sideSet Flat r (stopped γ) y then
+    if ∀ y ∈ C, LinkHistory.IsBadAt plaquetteLinks Flat r (stopped γ) y then
       ∏ t ∈ range R, ((∏ e, (x + if stopped γ (t + 1) e = stopped γ t e then 1 else 0)) *
         w ^ (4 * #(univ.filter fun p ↦ Flat p (stopped γ (t + 1))))) else 0 with hK
   have hK0 : ∀ γ, 0 ≤ K γ := fun γ ↦ by

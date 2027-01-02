@@ -21,7 +21,8 @@ C*-algebra of the quasi-local operators (`LGT.GroupPlane.planeDynamics`).
   dynamics of the plane has two ground states `ω₁`, `ω₂` with `ω₁(1 - Q_p) ≥ 1 - ε` and
   `ω₂(1 - Q_p) ≤ ε` for every plaquette `p`**, `ε = C |G| ^ (-1/1792) ≤ 1/4`. In the first one
   nearly all plaquettes are excited, in the second one nearly none. Both are gauge invariant: the
-  gauge transformations at the vertices (`LGT.GroupPlane.gaugeOp`) have the mean one.
+  gauge transformations at the vertices (`LGT.GroupPlane.gaugeOp`) have the mean one. Both are
+  invariant under the translations of the plane (`LGT.GroupPlane.translate`).
 
 So the corner of `LGT.GroupElement.exists_corner_large_group` is the coexistence of two ground
 states that a local operator distinguishes.
@@ -73,7 +74,17 @@ def excited (v : ℤ × ℤ) : quasiLocalStarAlgebra 𝔼 G :=
 
 /-- The gauge transformation by `k` at the vertex `v`. -/
 def gaugeOp (v : ℤ × ℤ) (k : G) : quasiLocalStarAlgebra 𝔼 G :=
-  ⟨vertexOp v k, LocalNet.region_le_quasiLocal _ _ (vertexOp_mem_region v k)⟩
+  ⟨vertexOp (Equiv.addRight 1) v k,
+    LocalNet.region_le_quasiLocal _ _ (vertexOp_mem_region v k)⟩
+
+variable (G) in
+/-- **The translation by `z`** of the quasi-local operators. -/
+def translate (z : ℤ × ℤ) (X : quasiLocalStarAlgebra 𝔼 G) : quasiLocalStarAlgebra 𝔼 G :=
+  ⟨relabelOperator (planeShift z) X.val, relabelOperator_mem_quasiLocal _ X.property⟩
+
+theorem continuous_translate (z : ℤ × ℤ) : Continuous (translate G z) :=
+  Continuous.subtype_mk (continuous_const.clm_comp
+    (continuous_subtypeVal.clm_comp continuous_const)) _
 
 /-- The terms depend continuously on the magnetic coupling. -/
 theorem continuous_gaugePotential (s : Equiv.Perm ℤ) (a : ℝ) (Z : Finset 𝔼) :
@@ -142,11 +153,12 @@ theorem exists_planeState {a : ℝ} (ha : 0 < a) {b : ℕ → ℝ} {b₀ : ℝ} 
     (hφ : ∀ n, GroupElement.IsGroundState a (b n) (E₀ n) (φ n)) :
     ∃ (σ : ℕ → ℕ) (ω : quasiLocalStarAlgebra 𝔼 G →L[ℂ] ℂ), StrictMono σ ∧
       ManyBody.IsGroundState (planeDynamics G a b₀) ω ∧ (∀ v k, ω (gaugeOp v k) = 1) ∧
+      (∀ z X, ω (translate G z X) = ω X) ∧
       ∀ v, Tendsto (fun n ↦ ((excitedPlaquettes (φ (σ n)) / (L (σ n) : ℝ) ^ 2 : ℝ) : ℂ)) atTop
         (𝓝 (ω (excited G v))) := by
   obtain ⟨B, hB⟩ := hb.abs.bddAbove_range
   have hB' : ∀ n, |b n| ≤ B := fun n ↦ hB ⟨n, rfl⟩
-  choose f u hu hu1 hgauss hue hlow hplaq using fun n ↦ exists_torusState ha (hφ n)
+  choose f u hu hu1 hgauss hshift hue hlow hplaq using fun n ↦ exists_torusState ha (hφ n)
   have hconv := convergesTermwise_gaugePotential (G := G) a hb hB' hL
   obtain ⟨σ, ω, hσ, hω, hgs⟩ := hconv.exists_isGroundState (F := fun n ↦ planeSpace G (L n))
     (ψ := u) (e := E₀) hu1 hue (fun n x hx ↦ by
@@ -167,18 +179,37 @@ theorem exists_planeState {a : ℝ} (ha : 0 < a) {b : ℕ → ℝ} {b₀ : ℝ} 
     rw [← univ_map_planeLink] at h1
     obtain ⟨e, -, he⟩ := mem_map.1 h1
     exact ⟨hn, e.1, congrArg Prod.fst he⟩
-  refine ⟨σ, ω, hσ, hgs, fun v k ↦ ?_, fun v ↦ (hω (excited G v)).congr' ?_⟩
+  refine ⟨σ, ω, hσ, hgs, fun v k ↦ ?_, fun z ↦ ?_,
+    fun v ↦ (hω (excited G v)).congr' ?_⟩
   · -- the Gauss law
     refine tendsto_nhds_unique (hω (gaugeOp v k)) (tendsto_const_nhds.congr' ?_)
     filter_upwards [hv v] with n ⟨hn, w, hw⟩
     subst hw
-    change (1 : ℂ) = ⟪u (σ n), vertexOp (planeVertex (L (σ n)) w) k (u (σ n))⟫_ℂ
-    have h1 : vertexOp (planeVertex (L (σ n)) w) k (u (σ n)) = u (σ n) := by
-      rw [hu, vertexOp_onPlane k (Z2.torusShift_symm_eq (L (σ n)) (by omega))
-        (Z2.torusShift_symm_eq (L (σ n)) (by omega))]
+    change (1 : ℂ) = ⟪u (σ n),
+      vertexOp (Equiv.addRight 1) (planeVertex (L (σ n)) w) k (u (σ n))⟫_ℂ
+    have h1 : vertexOp (Equiv.addRight 1) (planeVertex (L (σ n)) w) k (u (σ n)) = u (σ n) := by
+      rw [vertexOp_congr (s' := torusShift (L (σ n)))
+        (Z2.torusShift_symm_eq (L (σ n)) (by omega)).symm
+        (Z2.torusShift_symm_eq (L (σ n)) (by omega)).symm, hu, vertexOp_onPlane]
       simp only [hgauss]
     rw [h1, inner_self_eq_norm_sq_to_K, hu1]
     simp
+  · -- the translations: first the local operators
+    have hloc : ∀ S₀, ∀ Y : quasiLocalStarAlgebra 𝔼 G, Y.val ∈ (configNet 𝔼 G).region S₀ →
+        ω (translate G z Y) = ω Y := fun S₀ Y hY ↦ by
+      refine tendsto_nhds_unique (hω (translate G z Y)) ((hω Y).congr' ?_)
+      filter_upwards [(hL.comp hσ.tendsto_atTop).eventually_gt_atTop
+        (2 * (S₀.sup Z2.linkDistance + z.1.natAbs + z.2.natAbs))] with n hn
+      simp only [Function.comp_apply] at hn
+      rw [hu]
+      refine (inner_relabel_onPlane hY (fun e he ↦ ?_) (hshift (σ n))).symm
+      have h1 := Finset.le_sup (f := Z2.linkDistance) he
+      omega
+    have hclosed : IsClosed {X | ω (translate G z X) = ω X} :=
+      isClosed_eq (ω.continuous.comp (continuous_translate z)) ω.continuous
+    refine fun X ↦ hclosed.closure_subset (Metric.mem_closure_iff.2 fun ε hε ↦ ?_)
+    obtain ⟨S₀, Y, hY, hXY⟩ := exists_local_near X hε
+    exact ⟨Y, hloc S₀ Y hY, by rwa [dist_eq_norm]⟩
   filter_upwards [hv v] with n ⟨hn, w, h2⟩
   rw [← hplaq (σ n) w, h2]
   have h3 : (flatPlane (Equiv.addRight 1) v : ConfigL2 𝔼 G →L[ℂ] ConfigL2 𝔼 G) =
@@ -222,7 +253,8 @@ are a function `e` and a coupling `b_c` with `|b_c - 2 a| ≤ 4 a / √|G|` such
   not differentiable at `b_c`;
 * the dynamics of the infinite plane with the couplings `a`, `b_c` has ground states `ω₁`, `ω₂`
   with `ω₁(1 - Q_p) ≥ 1 - ε ≥ 3/4` and `ω₂(1 - Q_p) ≤ ε ≤ 1/4` for every plaquette `p`, and in both
-  every gauge transformation at a vertex has the mean one, so there is no charge. -/
+  every gauge transformation at a vertex has the mean one, so there is no charge. Both are
+  invariant under the translations of the plane. -/
 theorem exists_two_groundStates : ∃ (C : ℝ) (q₀ : ℕ), 0 < C ∧
     (∀ q : ℕ, q₀ ≤ q → C * (q : ℝ) ^ (-(1 / 1792) : ℝ) ≤ 1 / 4) ∧
     ∀ (G : Type*) [Group G] [Fintype G] [DecidableEq G], q₀ ≤ Fintype.card G →
@@ -236,6 +268,7 @@ theorem exists_two_groundStates : ∃ (C : ℝ) (q₀ : ℕ), 0 < C ∧
         ManyBody.IsGroundState (planeDynamics G a b_c) ω₁ ∧
         ManyBody.IsGroundState (planeDynamics G a b_c) ω₂ ∧
         (∀ v k, ω₁ (gaugeOp v k) = 1 ∧ ω₂ (gaugeOp v k) = 1) ∧
+        (∀ z X, ω₁ (translate G z X) = ω₁ X ∧ ω₂ (translate G z X) = ω₂ X) ∧
         ∀ v, 1 - ε ≤ (ω₁ (excited G v)).re ∧ (ω₂ (excited G v)).re ≤ ε := by
   obtain ⟨C, q₀, hC, hq₀, H⟩ := exists_corner_large_group
   refine ⟨C, q₀, hC, hq₀, fun G _ _ _ hG ε hε a ha ↦ ?_⟩
@@ -259,9 +292,10 @@ theorem exists_two_groundStates : ∃ (C : ℝ) (q₀ : ℕ), 0 < C ∧
   obtain ⟨L₂, _, E₂, φ₂, hL₂, hφ₂, hP₂⟩ := exists_tori (G := G) (a := a)
     (P := fun n L _ φ ↦ excitedPlaquettes φ ≤ (L : ℝ) ^ 2 * (ε + 1 / ((n : ℝ) + 1)))
     fun n ↦ hhigh (b_c + 1 / ((n : ℝ) + 1)) (1 / ((n : ℝ) + 1)) (by linarith [hδ0 n]) (hδ0 n)
-  obtain ⟨σ₁, ω₁, hσ₁, hω₁, hg₁, hlim₁⟩ := exists_planeState ha hb₁ hL₁ hφ₁
-  obtain ⟨σ₂, ω₂, hσ₂, hω₂, hg₂, hlim₂⟩ := exists_planeState ha hb₂ hL₂ hφ₂
-  refine ⟨ω₁, ω₂, hω₁, hω₂, fun v k ↦ ⟨hg₁ v k, hg₂ v k⟩, fun v ↦ ⟨?_, ?_⟩⟩
+  obtain ⟨σ₁, ω₁, hσ₁, hω₁, hg₁, ht₁, hlim₁⟩ := exists_planeState ha hb₁ hL₁ hφ₁
+  obtain ⟨σ₂, ω₂, hσ₂, hω₂, hg₂, ht₂, hlim₂⟩ := exists_planeState ha hb₂ hL₂ hφ₂
+  refine ⟨ω₁, ω₂, hω₁, hω₂, fun v k ↦ ⟨hg₁ v k, hg₂ v k⟩,
+    fun z X ↦ ⟨ht₁ z X, ht₂ z X⟩, fun v ↦ ⟨?_, ?_⟩⟩
   · have h1 := ((Complex.continuous_re.tendsto _).comp (hlim₁ v))
     have h2 : Tendsto (fun n ↦ 1 - ε - 1 / (((σ₁ n : ℕ) : ℝ) + 1)) atTop (𝓝 (1 - ε)) := by
       simpa using (hδ.comp hσ₁.tendsto_atTop).const_sub (1 - ε)

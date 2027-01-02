@@ -22,7 +22,7 @@ lines 293–294 (fermions on even sites, antifermions as holes on odd sites).
 
 ## Main definitions
 
-* `LGT.Schwinger.staggering` — the sign `(-1)^n`.
+* `LGT.chainStaggering` — the sign `(-1)^n`.
 
 ## Main results
 
@@ -47,16 +47,12 @@ variable {𝕜 : Type*} [Field 𝕜] {G : Type*} [Group G] {Λ : Type*} [AddComm
   (χ : Multiplicative Λ →* G →* 𝕜ˣ) (u : Λ) {c : G →* 𝕜ˣ}
   (hc : χ (Multiplicative.ofAdd u) = c) {L : ℕ} (bg : Fin (L + 1) → ℤ)
 
-/-- The staggering sign `(-1)^n` of the site `n`. Source: arXiv:1305.3765v2, `eq:Hferm`. -/
-def staggering (L : ℕ) (n : Fin (L + 1)) : ℤˣ :=
-  (-1) ^ (n : ℕ)
-
-theorem staggering_eq_one_iff (n : Fin (L + 1)) : staggering L n = 1 ↔ Even (n : ℕ) := by
-  rw [staggering, neg_one_pow_eq_one_iff_even (by decide)]
+theorem staggering_eq_one_iff (n : Fin (L + 1)) : chainStaggering L n = 1 ↔ Even (n : ℕ) := by
+  rw [chainStaggering, neg_one_pow_eq_one_iff_even (by decide)]
 
 /-- **The Dirac sea occupies the odd sites.** -/
 theorem sea_staggering :
-    sea (staggering L) (fun _ ↦ false) (fun _ ↦ true) =
+    sea (chainStaggering L) (fun _ ↦ false) (fun _ ↦ true) =
       fun n : Fin (L + 1) ↦ decide (Odd (n : ℕ)) := by
   funext n
   by_cases h : Even (n : ℕ)
@@ -65,7 +61,7 @@ theorem sea_staggering :
 
 /-- The Dirac sea holds one fermion on every odd site. -/
 theorem seaNumber_staggering :
-    seaNumber (staggering L) (fun _ ↦ 1) = #{n : Fin (L + 1) | Odd (n : ℕ)} := by
+    seaNumber (chainStaggering L) (fun _ ↦ 1) = #{n : Fin (L + 1) | Odd (n : ℕ)} := by
   rw [seaNumber, Finset.card_filter]
   refine Finset.sum_congr rfl fun n _ ↦ ?_
   by_cases h : Even (n : ℕ)
@@ -76,9 +72,9 @@ theorem seaNumber_staggering :
 mass term. -/
 theorem sum_matterEmb_mass (μ : 𝕜) :
     ∑ n, (system χ u hc bg).matterEmb n ((μ * (-1) ^ (n : ℕ)) • number 𝕜) =
-      (system χ u hc bg).staggeredMass (staggering L) (fun _ ↦ number 𝕜) μ := by
+      (system χ u hc bg).staggeredMass (chainStaggering L) (fun _ ↦ number 𝕜) μ := by
   rw [← FluxMatter.sum_matterEmb_smul_number]
-  simp [staggering]
+  simp [chainStaggering]
 
 /-- **The ground space of the staggered mass of the Schwinger model**: for `μ ≠ 0` in
 characteristic zero, the states of energy `-μ #{n | n odd}` are exactly `|sea⟩ ⊗ φ`, with the
@@ -86,11 +82,11 @@ odd sites occupied and the even sites empty; for `μ > 0` every other eigenvalue
 (`LGT.FluxMatter.staggeredMass_eigenvalue`). Source: arXiv:1305.3765v2, `eq:Hferm`, lines
 243–248, and lines 293–294. -/
 theorem staggeredMass_eq_smul_iff [CharZero 𝕜] {μ : 𝕜} (hμ : μ ≠ 0) (ψ : StateSpace 𝕜 Λ L) :
-    (system χ u hc bg).staggeredMass (staggering L) (fun _ ↦ number 𝕜) μ ψ =
+    (system χ u hc bg).staggeredMass (chainStaggering L) (fun _ ↦ number 𝕜) μ ψ =
         (-(μ * (#{n : Fin (L + 1) | Odd (n : ℕ)} : 𝕜))) • ψ ↔
       ∃ φ, ψ = basisVec 𝕜 (fun n : Fin (L + 1) ↦ decide (Odd (n : ℕ))) ⊗ₜ φ := by
   rw [← seaNumber_staggering, ← sea_staggering]
-  exact FluxMatter.staggeredMass_eq_smul_iff χ u hc (chain L) bg (staggering L) hμ ψ
+  exact FluxMatter.staggeredMass_eq_smul_iff χ u hc (chain L) bg (chainStaggering L) hμ ψ
 
 end Schwinger
 

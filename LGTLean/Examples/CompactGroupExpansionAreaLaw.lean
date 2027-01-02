@@ -404,7 +404,7 @@ The orthonormal eigenbasis `b` of the electric energy of a link does not depend 
 nothing is said about smaller `g` or about a continuum limit. -/
 theorem exists_groundVector_expansion_specialUnitary (hT : IsColourBasis T) :
     ∃ (κ : Type) (b : Module.Basis κ ℂ (Space (specialUnitaryHom n))) (ev : κ → ℝ) (o : κ)
-      (hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b ev o
+      (hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem T b ev o
         (fundamentalCasimir n)),
       ∀ {V E P : Type*} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E] [Fintype P]
         {Λ : Lattice V E} {plaq : P → Σ x : V, Λ.Path x x} {d : ℕ} {g : ℝ},
@@ -416,7 +416,7 @@ theorem exists_groundVector_expansion_specialUnitary (hT : IsColourBasis T) :
   have hF : 0 < fundamentalCasimir n := fundamentalCasimir_pos
   have hn : (0 : ℝ) < Fintype.card n := by exact_mod_cast Fintype.card_pos
   obtain ⟨κ, b, ev, o, hb⟩ := exists_isLinkBasis μ continuous_specialUnitaryHom
-    specialUnitaryHom_mem_unitaryGroup hT (hasLinkGap_specialUnitary hT)
+    specialUnitaryHom_mem hT (hasLinkGap_specialUnitary hT)
   refine ⟨κ, b, ev, o, hb, fun {V E P} _ _ _ _ _ {Λ plaq d g} hp h4 hd1 hd hg ↦ ?_⟩
   have hd0 : (0 : ℝ) < d := by exact_mod_cast hd1
   have hg0 : g ≠ 0 := by
@@ -449,7 +449,7 @@ theorem exists_groundVector_hypercubic_specialUnitary (hT : IsColourBasis T) {D 
     {g : ℝ} (hg : 2560 * Real.exp 1 * ((D : ℝ) - 1) ^ 2 * (Fintype.card n : ℝ) ^ 2 ≤
       g ^ 4 * fundamentalCasimir n) :
     ∃ (κ : Type) (b : Module.Basis κ ℂ (Space (specialUnitaryHom n))) (ev : κ → ℝ) (o : κ)
-      (hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b ev o
+      (hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem T b ev o
         (fundamentalCasimir n)),
       (∀ L : ℕ, ∃ (Ω : ConfigL2 (HypercubicOpenLink L D) κ) (E₀ : ℝ),
         hb.IsAreaLawGroundVector (hypercubicOpen L D) (fun _ ↦ g ^ 2 / 2)

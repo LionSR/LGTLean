@@ -291,4 +291,17 @@ theorem eq_of_hypercubicParity_eq (hL : 2 ∣ L) {v : Fin d → ZMod L}
     exact absurd hpar.symm (hne _)
   · rw [add_right_cancel h']
 
+/-- The translation of the links of the hypercubic torus by `v`. -/
+def torusLinkShift {L d : ℕ} (v : Fin d → ZMod L) :
+    Equiv.Perm ((Fin d → ZMod L) × Fin d) :=
+  Equiv.prodCongr (Equiv.addRight v) (Equiv.refl _)
+
+/-- **A plane of the hypercubic lattice**, a pair of directions `μ < ν`: the `d(d-1)/2` types of
+plaquettes, three for `d = 3` (arXiv:1804.02082, lines 253–267). -/
+abbrev Plane (d : ℕ) : Type :=
+  {μν : Fin d × Fin d // μν.1 < μν.2}
+
+/-- A vector of integers, as a displacement on the torus of side `L`. -/
+def torusDisplacement {D : ℕ} (L : ℕ) (z : Fin D → ℤ) : Fin D → ZMod L := fun j ↦ z j
+
 end LGT

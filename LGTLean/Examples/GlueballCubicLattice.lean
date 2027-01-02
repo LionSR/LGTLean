@@ -44,9 +44,9 @@ namespace YangMills
 
 open MatterSites
 
-theorem card_cubicDirections : Fintype.card (Directions 3) = 3 := by decide
+theorem card_cubicDirections : Fintype.card (Plane 3) = 3 := by decide
 
-instance : Nonempty (Directions 3) := ⟨⟨(0, 1), by decide⟩⟩
+instance : Nonempty (Plane 3) := ⟨⟨(0, 1), by decide⟩⟩
 
 section Band
 
@@ -55,7 +55,7 @@ variable [MeasurableSpace (specialUnitaryGroup (Fin 2) ℂ)]
   [IsProbabilityMeasure μ] {ι' : Type*} [Fintype ι']
   {T : ι' → lieAlgebra (specialUnitaryHom (Fin 2))} {κ : Type*}
   {b : Module.Basis κ ℂ (Space (specialUnitaryHom (Fin 2)))} {ev : κ → ℝ} {o : κ} {c : ℝ}
-  {hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b ev o c}
+  {hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem T b ev o c}
   {β : ℂ} {a θ K g : ℝ} {L : ℕ} [NeZero L] {m : ℕ}
   {Ψ : Fin (m + 1) → ConfigL2 ((Fin 3 → ZMod L) × Fin 3) κ} {E : Fin (m + 1) → ℝ}
   {Φ : PlaquetteIndex L 3 → ConfigL2 ((Fin 3 → ZMod L) × Fin 3) κ}
@@ -63,7 +63,7 @@ variable [MeasurableSpace (specialUnitaryGroup (Fin 2) ℂ)]
 
 /-- The Hamiltonian of the band at the momentum zero. -/
 def restMatrix (t : Matrix (PlaquetteIndex L 3) (PlaquetteIndex L 3) ℂ) :
-    Matrix (Directions 3) (Directions 3) ℂ := .of fun q q' ↦ ∑ z, t (z, q) (0, q')
+    Matrix (Plane 3) (Plane 3) ℂ := .of fun q q' ↦ ∑ z, t (z, q) (0, q')
 
 omit [MeasurableSpace (specialUnitaryGroup (Fin 2) ℂ)]
   [BorelSpace (specialUnitaryGroup (Fin 2) ℂ)] in
@@ -76,7 +76,7 @@ theorem glueballSecondOrder_cubic (hL : 3 ≤ L) (β : ℂ) (a : ℝ) (p : Plaqu
       (hypercubicSquares L 3 r).2.links then (2 * β.re) ^ 2 / (21 * a) else 0) =
         12 * ((2 * β.re) ^ 2 / (21 * a)) := by
     rw [Fintype.sum_prod_type_right]
-    have h2 : ∀ q : Directions 3, (∑ z : Fin 3 → ZMod L, if ((z, q) : PlaquetteIndex L 3) ≠ p ∧
+    have h2 : ∀ q : Plane 3, (∑ z : Fin 3 → ZMod L, if ((z, q) : PlaquetteIndex L 3) ≠ p ∧
         ¬Disjoint (hypercubicSquares L 3 p).2.links (hypercubicSquares L 3 (z, q)).2.links
           then (2 * β.re) ^ 2 / (21 * a) else 0) = 4 * ((2 * β.re) ^ 2 / (21 * a)) := fun q ↦ by
       rw [← Finset.sum_filter, Finset.sum_const, nsmul_eq_mul]
@@ -95,7 +95,7 @@ theorem glueballSecondOrder_cubic (hL : 3 ≤ L) (β : ℂ) (a : ℝ) (p : Plaqu
 
 /-- **The Hamiltonian at the momentum zero** in three dimensions, up to the third order. -/
 theorem IsLinkBasis.IsGlueballBand.norm_restMatrix_sub_le (hL : 5 ≤ L) (hK : 0 ≤ K) (hθ : 0 ≤ θ)
-    (h : hb.IsGlueballBand (fun _ ↦ β) a θ K g Ψ E Φ t lam) (q q' : Directions 3) :
+    (h : hb.IsGlueballBand (fun _ ↦ β) a θ K g Ψ E Φ t lam) (q q' : Plane 3) :
     ‖restMatrix t q q' - ((if q = q' then
       ((E 0 + 3 * a - 11 / 105 * ((2 * β.re) ^ 2 / a) : ℝ) : ℂ) else 0) -
         ((4 / 21 * ((2 * β.re) ^ 2 / a) : ℝ) : ℂ))‖ ≤
@@ -179,8 +179,8 @@ theorem IsLinkBasis.IsGlueballBand.isHermitian_restMatrix
 /-- The three states of one glueball at rest, from the eigenvectors of the matrix. -/
 private theorem IsLinkBasis.IsGlueballBand.exists_rest_states_aux (hL : 5 ≤ L) (ha : 0 < a)
     (hK : 0 ≤ K) (hθ : 0 ≤ θ) (h : hb.IsGlueballBand (fun _ ↦ β) a θ K g Ψ E Φ t lam) :
-    ∃ (w : Directions 3 → ConfigL2 ((Fin 3 → ZMod L) × Fin 3) κ) (e : Directions 3 → ℝ)
-      (i₀ : Directions 3), Orthonormal ℂ w ∧
+    ∃ (w : Plane 3 → ConfigL2 ((Fin 3 → ZMod L) × Fin 3) κ) (e : Plane 3 → ℝ)
+      (i₀ : Plane 3), Orthonormal ℂ w ∧
       (∀ i, w i ∈ Submodule.span ℂ (Set.range Φ)) ∧
       (∀ v i, relabelL2 (torusLinkShift v) (w i) = lam v • w i) ∧
       (∀ i x, ((∑ e, a * ev (x e) : ℝ) : ℂ) * w i x + (∑ p : PlaquetteIndex L 3,
@@ -200,7 +200,7 @@ private theorem IsLinkBasis.IsGlueballBand.exists_rest_states_aux (hL : 5 ≤ L)
   -- the plane waves with the momentum zero
   set N : ℕ := Fintype.card (Fin 3 → ZMod L) with hN
   have hN0 : (0 : ℝ) < N := Nat.cast_pos.2 Fintype.card_pos
-  set W : Directions 3 → ConfigL2 ((Fin 3 → ZMod L) × Fin 3) κ := fun q ↦ ∑ y, Φ (y, q) with hW
+  set W : Plane 3 → ConfigL2 ((Fin 3 → ZMod L) × Fin 3) κ := fun q ↦ ∑ y, Φ (y, q) with hW
   have hWo : ∀ q q', ⟪W q, W q'⟫_ℂ = if q = q' then (N : ℂ) else 0 := fun q q' ↦ by
     have h4 := inner_planeWave h.basis_orthonormal (1 : AddChar (Fin 3 → ZMod L) ℂ) 1 q q'
     simpa only [_root_.one_apply, one_smul, true_and] using h4
@@ -216,7 +216,7 @@ private theorem IsLinkBasis.IsGlueballBand.exists_rest_states_aux (hL : 5 ≤ L)
     rw [hr, Complex.conj_ofReal, ← Complex.ofReal_mul, ← mul_inv, Real.mul_self_sqrt hN0.le]
     push_cast
     exact inv_mul_cancel₀ (by exact_mod_cast hN0.ne')
-  set v : Directions 3 → Directions 3 → ℂ := fun i ↦ (hA.eigenvectorBasis i).ofLp with hv
+  set v : Plane 3 → Plane 3 → ℂ := fun i ↦ (hA.eigenvectorBasis i).ofLp with hv
   have hvo : ∀ i j, ∑ q, starRingEnd ℂ (v i q) * v j q = if i = j then 1 else 0 := fun i j ↦ by
     have h4 := orthonormal_iff_ite.1 hA.eigenvectorBasis.orthonormal i j
     rw [← h4, PiLp.inner_apply]
@@ -251,7 +251,7 @@ private theorem IsLinkBasis.IsGlueballBand.exists_rest_states_aux (hL : 5 ≤ L)
     refine Finset.sum_congr rfl fun q _ ↦ ?_
     rw [map_smul, h4, smul_comm]
   · intro i x
-    have h4 : ∀ f : Directions 3 → ConfigL2 ((Fin 3 → ZMod L) × Fin 3) κ,
+    have h4 : ∀ f : Plane 3 → ConfigL2 ((Fin 3 → ZMod L) × Fin 3) κ,
         (r • ∑ q, v i q • f q) x = r * ∑ q, v i q * f q x := fun f ↦ by
       change r * (∑ q, v i q • f q) x = _
       rw [lp.coeFn_sum, Finset.sum_apply]
@@ -284,8 +284,8 @@ private theorem IsLinkBasis.IsGlueballBand.exists_rest_states_aux (hL : 5 ≤ L)
 second order. -/
 theorem IsLinkBasis.IsGlueballBand.exists_rest_states (hL : 5 ≤ L) (ha : 0 < a) (hK : 0 ≤ K)
     (hθ : 0 ≤ θ) (h : hb.IsGlueballBand (fun _ ↦ β) a θ K g Ψ E Φ t lam) :
-    ∃ (w : Directions 3 → ConfigL2 ((Fin 3 → ZMod L) × Fin 3) κ) (e : Directions 3 → ℝ)
-      (i₀ : Directions 3), Orthonormal ℂ w ∧
+    ∃ (w : Plane 3 → ConfigL2 ((Fin 3 → ZMod L) × Fin 3) κ) (e : Plane 3 → ℝ)
+      (i₀ : Plane 3), Orthonormal ℂ w ∧
       (∀ i, w i ∈ Submodule.span ℂ (Set.range Φ)) ∧
       (∀ v i, relabelL2 (torusLinkShift v) (w i) = lam v • w i) ∧
       (∀ i x, ((∑ e, a * ev (x e) : ℝ) : ℂ) * w i x + (∑ p : PlaquetteIndex L 3,
@@ -324,7 +324,7 @@ theorem exists_glueball_rest_cubic
     {T : κ → lieAlgebra (specialUnitaryHom (Fin 2))} (hT : IsColourBasis T) :
     ∃ (b : Module.Basis (Σ J, d J × d J) ℂ (Space (specialUnitaryHom (Fin 2)))) (C : ι → ℝ)
       (o : Σ J, d J × d J) (hb : IsLinkBasis μ continuous_specialUnitaryHom
-        specialUnitaryHom_mem_unitaryGroup T b (fun k ↦ C k.1) o (fundamentalCasimir (Fin 2))),
+        specialUnitaryHom_mem T b (fun k ↦ C k.1) o (fundamentalCasimir (Fin 2))),
       IsIrrepBasis R b ∧ ∃ x₀ K K' g : ℝ, 0 < x₀ ∧ 0 < K ∧ 0 ≤ K' ∧ 0 < g ∧
       ∀ {L : ℕ} [NeZero L] {β : ℂ} {a θ : ℝ} {m : ℕ},
         5 ≤ L → 0 < a → 0 < θ → θ ≤ x₀ * a → ‖β‖ ≤ θ →
@@ -333,8 +333,8 @@ theorem exists_glueball_rest_cubic
           (E : Fin (m + 1) → ℝ)
           (Φ : PlaquetteIndex L 3 → ConfigL2 ((Fin 3 → ZMod L) × Fin 3) (Σ J, d J × d J))
           (t : Matrix (PlaquetteIndex L 3) (PlaquetteIndex L 3) ℂ) (lam : (Fin 3 → ZMod L) → ℂ)
-          (w : Directions 3 → ConfigL2 ((Fin 3 → ZMod L) × Fin 3) (Σ J, d J × d J))
-          (e : Directions 3 → ℝ) (i₀ : Directions 3),
+          (w : Plane 3 → ConfigL2 ((Fin 3 → ZMod L) × Fin 3) (Σ J, d J × d J))
+          (e : Plane 3 → ℝ) (i₀ : Plane 3),
           hb.IsGlueballBand (fun _ ↦ β) a θ K g Ψ E Φ t lam ∧ Orthonormal ℂ w ∧
           (∀ i, w i ∈ Submodule.span ℂ (Set.range Φ)) ∧
           (∀ v i, relabelL2 (torusLinkShift v) (w i) = lam v • w i) ∧

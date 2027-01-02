@@ -26,6 +26,7 @@ time `t`, and the inequality of Griffiths moves the second point to equal times.
 This file mentions no gauge theory; it belongs in QICLean.
 -/
 
+open LGT.GroupElement (sgn)
 open Finset Matrix Filter LGT.FieldResponse
 open scoped Topology
 
@@ -331,7 +332,7 @@ theorem exitWeight_le_of_small (hw : 0 < w) (hw1 : w < 1) (hy : 0 ≤ y) {K r h 
 /-! ### The paths and the classical model -/
 
 /-- The spin at a vertex. -/
-def oneSign (p : Fin 2 → ZMod l) (U : (Fin 2 → ZMod l) → ℤ₂) : ℝ := signR (U p)
+def oneSign (p : Fin 2 → ZMod l) (U : (Fin 2 → ZMod l) → ℤ₂) : ℝ := sgn (U p)
 
 theorem pathTwo_eq_mean (n : ℕ) (w y : ℝ) (k : Fin (n + 1))
     (Φ Ψ : ((Fin 2 → ZMod l) → ℤ₂) → ℝ) (F : (Box (sides l (n + 1)) → ℤˣ) → ℝ)
@@ -346,7 +347,7 @@ theorem pathTwo_eq_mean (n : ℕ) (w y : ℝ) (k : Fin (n + 1))
   · exact Fintype.sum_equiv (pathSpins n) _ _ fun ω ↦ rfl
 
 theorem spin_pathSpins_pt (n : ℕ) (ω : (Fin 2 → ZMod l) → Fin (n + 1) → ℤ₂) (p : Fin 2 → ZMod l)
-    (z : ZMod (n + 1)) : spin {pt l (n + 1) p z} (pathSpins n ω) = signR (ω p z) := by
+    (z : ZMod (n + 1)) : spin {pt l (n + 1) p z} (pathSpins n ω) = sgn (ω p z) := by
   rw [spin, prod_singleton]
   rfl
 
@@ -381,8 +382,8 @@ theorem sq_pathTwo_le (hw : 0 ≤ w) (hw1 : w < 1) (hy : 0 ≤ y) {n k : ℕ} (h
     refine pathTwo_eq_mean n w y _ _ _ _ fun ω ↦ ?_
     rw [spin_pathSpins_pt, spin_pathSpins_pt, spin_pathSpins_pt, spin_pathSpins_pt,
       natCast_eq_mk hk, pairSign, pairSign]
-    change signR (ω p 0) * signR (ω (d + p) ⟨k, hk⟩) *
-      (signR (ω p' 0) * signR (ω (d + p') ⟨k, hk⟩)) = _
+    change sgn (ω p 0) * sgn (ω (d + p) ⟨k, hk⟩) *
+      (sgn (ω p' 0) * sgn (ω (d + p') ⟨k, hk⟩)) = _
     ring
   rw [sq, h2]
   nth_rw 1 [h1 p]

@@ -63,10 +63,10 @@ theorem away_subset_innerPlaqs {D C : Finset (BoxPlaq n)} (hD : D ⊆ plaqSet n 
 
 variable (τ m) in
 /-- The images of the cubes of a block. -/
-def subBlock (lo hi : Fin 3 → ℕ) (b : Block n) : Finset (Option (BoxCube n)) :=
+def subBlock (lo hi : Fin 3 → ℕ) (b : BoxVertex n) : Finset (Option (BoxCube n)) :=
   (blockCubes τ m b).image (collapse lo hi)
 
-theorem mem_subBlock {b : Block n} {q : Option (BoxCube n)} (h : q ∈ subBlock τ m lo hi b) :
+theorem mem_subBlock {b : BoxVertex n} {q : Option (BoxCube n)} (h : q ∈ subBlock τ m lo hi b) :
     q = none ∨ ∃ c, q = some c ∧ InBox lo hi c ∧ cubeBlock τ m c = b := by
   obtain ⟨q', h1, rfl⟩ := mem_image.1 h
   obtain ⟨-, c, rfl, hc⟩ := mem_filter.1 h1
@@ -79,11 +79,11 @@ theorem mem_subBlock {b : Block n} {q : Option (BoxCube n)} (h : q ∈ subBlock 
 open scoped Classical in
 variable (τ m) in
 /-- The plaquettes with the normal direction `τ` between two cubes of a block. -/
-def columnPlaqs (lo hi : Fin 3 → ℕ) (b : Block n) : Finset (BoxPlaq n) :=
+def columnPlaqs (lo hi : Fin 3 → ℕ) (b : BoxVertex n) : Finset (BoxPlaq n) :=
   (innerPlaqs n lo hi).filter fun p ↦ p.val.2 = τ ∧
     ∃ c, plaqDst p = some c ∧ cubeBlock τ m c = b
 
-theorem card_columnPlaqs_le (hm : 0 < m) (b : Block n) :
+theorem card_columnPlaqs_le (hm : 0 < m) (b : BoxVertex n) :
     (columnPlaqs τ m lo hi b).card ≤ m := by
   have h1 := card_le_card_of_injOn (s := columnPlaqs τ m lo hi b) (t := range m)
     (fun p ↦ (p.val.1 τ : ℕ) % m) (fun p _ ↦ mem_coe.2 (mem_range.2 (Nat.mod_lt _ hm)))
@@ -94,7 +94,7 @@ theorem card_columnPlaqs_le (hm : 0 < m) (b : Block n) :
       have h5' := side_eq_some.2.1 h3'
       refine Subtype.ext (Prod.ext (funext fun i ↦ Fin.ext ?_) (h2.trans h2'.symm))
       have h6 : (c i : ℕ) / blockSide τ m i = (c' i : ℕ) / blockSide τ m i :=
-        congrArg (fun b : Block n ↦ (b i : ℕ)) (h4.trans h4'.symm)
+        congrArg (fun b : BoxVertex n ↦ (b i : ℕ)) (h4.trans h4'.symm)
       rw [← h5 i, ← h5' i] at h6
       by_cases hi : i = τ
       · subst hi
@@ -136,7 +136,7 @@ private theorem reach_column_up {c c' : BoxCube n} (hc : InBox lo hi c) (hc' : I
       by_cases hi : i = τ
       · subst hi
         have h6 : (c i : ℕ) / blockSide i m i = (c' i : ℕ) / blockSide i m i :=
-          congrArg (fun b : Block n ↦ (b i : ℕ)) hbl
+          congrArg (fun b : BoxVertex n ↦ (b i : ℕ)) hbl
         change (c i : ℕ) / blockSide i m i = (c'' i : ℕ) / blockSide i m i
         refine le_antisymm (Nat.div_le_div_right (by omega)) ?_
         rw [h6]
@@ -159,7 +159,7 @@ theorem reach_column {c c' : BoxCube n} (hc : InBox lo hi c) (hc' : InBox lo hi 
     Reach (subEnds lo hi) (columnPlaqs τ m lo hi (cubeBlock τ m c)) {some c} (some c') := by
   have hside : ∀ i, i ≠ τ → (c i : ℕ) = c' i := fun i hi ↦ by
     have h6 : (c i : ℕ) / blockSide τ m i = (c' i : ℕ) / blockSide τ m i :=
-      congrArg (fun b : Block n ↦ (b i : ℕ)) hbl
+      congrArg (fun b : BoxVertex n ↦ (b i : ℕ)) hbl
     rwa [blockSide, ite_eq_right hi, Nat.div_one, Nat.div_one] at h6
   rcases le_total (c τ : ℕ) (c' τ) with h | h
   · exact reach_column_up hc hc' hbl hside (k := c' τ - c τ) (by omega)
@@ -268,7 +268,7 @@ private theorem sum_sets_le (hlo : ∀ j, lo j < hi j) (hn : ∀ j, hi j ≤ n j
 
 /-- The product of the couplings along a column. -/
 theorem le_prod_column (hm : 0 < m) {q : BoxPlaq n → ℝ} {β : ℝ} (hβ : 0 ≤ β)
-    (hqt : ∀ p : BoxPlaq n, p.val.2 = τ → Real.exp (-(β / m)) ≤ 1 - q p) (b : Block n) :
+    (hqt : ∀ p : BoxPlaq n, p.val.2 = τ → Real.exp (-(β / m)) ≤ 1 - q p) (b : BoxVertex n) :
     Real.exp (-β) ≤ ∏ p ∈ columnPlaqs τ m lo hi b, (1 - q p) := by
   have hm0 : (0 : ℝ) < m := Nat.cast_pos.2 hm
   have h0 := (Real.exp_pos (-(β / m))).le
@@ -297,7 +297,7 @@ def HasJoinBound (lo hi : Fin 3 → ℕ) (w : Finset (BoxPlaq n) → ℝ) (t : B
 
 /-- The product of the couplings along a column, for any numbers `t`. -/
 theorem le_prod_column' (hm : 0 < m) {t : BoxPlaq n → ℝ} {β : ℝ} (hβ : 0 ≤ β)
-    (hqt : ∀ p : BoxPlaq n, p.val.2 = τ → Real.exp (-(β / m)) ≤ t p) (b : Block n) :
+    (hqt : ∀ p : BoxPlaq n, p.val.2 = τ → Real.exp (-(β / m)) ≤ t p) (b : BoxVertex n) :
     Real.exp (-β) ≤ ∏ p ∈ columnPlaqs τ m lo hi b, t p := by
   have h := le_prod_column (lo := lo) (hi := hi) hm (q := fun p ↦ 1 - t p) hβ
     (fun p hp ↦ by rw [sub_sub_cancel]; exact hqt p hp) b
@@ -313,7 +313,7 @@ theorem sum_plaq_step_of_joinBound (hm : 0 < m) {w : Finset (BoxPlaq n) → ℝ}
     (hdec : ∀ c c' : BoxCube n, InBox lo hi c → InBox lo hi c' → c ≠ c' →
       T (innerPlaqs n lo hi) (some c) (some c') ≤
         C₀ * Real.exp (-(κ * blockDist (cubeBlock τ m c) (cubeBlock τ m c'))))
-    (x y : Block n) {D : Finset (BoxPlaq n)} (hD : D ⊆ innerPlaqs n lo hi) :
+    (x y : BoxVertex n) {D : Finset (BoxPlaq n)} (hD : D ⊆ innerPlaqs n lo hi) :
     ∑ O ∈ D.powerset with Meets (subEnds lo hi) (subBlock τ m lo hi x)
         (fun K ↦ y ∈ plaqBlocks τ m K) (cluster (subEnds lo hi) O (subBlock τ m lo hi x)),
       w O ≤
@@ -357,7 +357,7 @@ theorem sum_plaq_step_of_joinBound (hm : 0 < m) {w : Finset (BoxPlaq n) → ℝ}
       cubeBlock τ m c' = y
   · obtain ⟨c, c', hc, hcx, hc', hcy⟩ := hex
     have hne : c ≠ c' := fun h ↦ hxy (hcx.symm.trans ((congrArg _ h).trans hcy))
-    have hcol : ∀ b : Block n, columnPlaqs τ m lo hi b ⊆ innerPlaqs n lo hi := fun b ↦
+    have hcol : ∀ b : BoxVertex n, columnPlaqs τ m lo hi b ⊆ innerPlaqs n lo hi := fun b ↦
       filter_subset _ _
     set b₁ : Finset (Option (BoxCube n)) :=
       univ.filter fun v ↦ ∃ c, v = some c ∧ InBox lo hi c ∧ cubeBlock τ m c = x with hb₁
@@ -410,7 +410,7 @@ theorem sum_outside_of_joinBound (hm : 0 < m) {w : Finset (BoxPlaq n) → ℝ} (
     {t : BoxPlaq n → ℝ} {T : Finset (BoxPlaq n) → Option (BoxCube n) → Option (BoxCube n) → ℝ}
     (hsets : HasJoinBound lo hi w t T) {β : ℝ} (hβ : 0 ≤ β)
     (hqt : ∀ p : BoxPlaq n, p.val.2 = τ → Real.exp (-(β / m)) ≤ t p) {ε : ℝ} (hε : 0 ≤ ε)
-    {Y : Finset (Block n)} (hY : ∀ c : BoxCube n, cubeBlock τ m c ∈ Y → InBox lo hi c)
+    {Y : Finset (BoxVertex n)} (hY : ∀ c : BoxCube n, cubeBlock τ m c ∈ Y → InBox lo hi c)
     (hdec : ∀ c : BoxCube n, cubeBlock τ m c ∈ Y → T (plaqSet n lo hi) none (some c) ≤ ε) :
     ∑ O ∈ (plaqSet n lo hi).powerset with
         ∃ y ∈ Y, ∃ v ∈ subBlock τ m lo hi y, Reach (subEnds lo hi) O {none} v,
@@ -484,7 +484,7 @@ theorem sum_plaq_step_le (hm : 0 < m) (hlo : ∀ j, lo j < hi j) (hn : ∀ j, hi
     (hdec : ∀ c c' : BoxCube n, InBox lo hi c → InBox lo hi c' → c ≠ c' →
       coupledMean (subEnds lo hi) (dualCoupling q (innerPlaqs n lo hi)) (spin {some c, some c'}) ≤
         C₀ * Real.exp (-(κ * blockDist (cubeBlock τ m c) (cubeBlock τ m c'))))
-    (x y : Block n) {D : Finset (BoxPlaq n)} (hD : D ⊆ innerPlaqs n lo hi) :
+    (x y : BoxVertex n) {D : Finset (BoxPlaq n)} (hD : D ⊆ innerPlaqs n lo hi) :
     ∑ O ∈ D.powerset with Meets (subEnds lo hi) (subBlock τ m lo hi x)
         (fun K ↦ y ∈ plaqBlocks τ m K) (cluster (subEnds lo hi) O (subBlock τ m lo hi x)),
       clusterWeight (subEnds lo hi) (closedOdds q) O ≤
@@ -500,7 +500,7 @@ Ising model with all plaquettes of the sub-box, is at most `ε`. -/
 theorem sum_outside_le (hm : 0 < m) (hlo : ∀ j, lo j < hi j) (hn : ∀ j, hi j ≤ n j)
     {q : BoxPlaq n → ℝ} (hq0 : ∀ p, 0 < q p) (hq1 : ∀ p, q p ≤ 1) {β : ℝ} (hβ : 0 ≤ β)
     (hqt : ∀ p : BoxPlaq n, p.val.2 = τ → Real.exp (-(β / m)) ≤ 1 - q p) {ε : ℝ} (hε : 0 ≤ ε)
-    {Y : Finset (Block n)} (hY : ∀ c : BoxCube n, cubeBlock τ m c ∈ Y → InBox lo hi c)
+    {Y : Finset (BoxVertex n)} (hY : ∀ c : BoxCube n, cubeBlock τ m c ∈ Y → InBox lo hi c)
     (hdec : ∀ c : BoxCube n, cubeBlock τ m c ∈ Y → coupledMean (subEnds lo hi)
       (dualCoupling q (plaqSet n lo hi)) (spin {none, some c}) ≤ ε) :
     ∑ O ∈ (plaqSet n lo hi).powerset with

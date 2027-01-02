@@ -52,10 +52,6 @@ def Tiles (F : Finset (Config X)) (z : Config X) : Prop :=
   (∀ x ∈ F, ∀ e, x e = o e ∨ z e = x e) ∧ (∀ x ∈ F, ∀ x' ∈ F, x ≠ x' → Apart o x x') ∧
     ∀ e, z e ≠ o e → ∃ x ∈ F, x e ≠ o e
 
-variable (o) in
-/-- The configuration `z` with the sites that are excited in `x` put into the vacuum. -/
-def strip (x z : Config X) : Config X := fun e ↦ if x e = o e then z e else o e
-
 omit [Fintype E] [DecidableEq E] [∀ e, Fintype (X e)] [∀ e, DecidableEq (X e)] in
 theorem tiles_empty {z : Config X} : Tiles o ∅ z ↔ z = o := by
   refine ⟨fun h ↦ funext fun e ↦ ?_, ?_⟩
@@ -67,7 +63,7 @@ theorem tiles_empty {z : Config X} : Tiles o ∅ z ↔ z = o := by
 
 omit [DecidableEq E] [∀ e, Fintype (X e)] in
 theorem tiles_insert {F : Finset (Config X)} {x : Config X} (hx : x ∉ F) {z : Config X} :
-    Tiles o (insert x F) z ↔ (∀ e, x e = o e ∨ z e = x e) ∧ Tiles o F (strip o x z) := by
+    Tiles o (insert x F) z ↔ (∀ e, x e = o e ∨ z e = x e) ∧ Tiles o F (removeExc o x z) := by
   constructor
   · rintro ⟨h1, h2, h3⟩
     refine ⟨h1 x (Finset.mem_insert_self _ _), fun x' hx' e ↦ ?_, fun x' hx' x'' hx'' ↦
@@ -75,28 +71,28 @@ theorem tiles_insert {F : Finset (Config X)} {x : Config X} (hx : x ∉ F) {z : 
     · have h4 := h1 x' (Finset.mem_insert_of_mem hx') e
       have h5 := h2 x (Finset.mem_insert_self _ _) x' (Finset.mem_insert_of_mem hx')
         (fun h ↦ hx (h ▸ hx')) e
-      grind [strip]
-    · have h4 : x e = o e := by grind [strip]
-      obtain ⟨x', hx', h5⟩ := h3 e (by grind [strip])
+      grind [removeExc]
+    · have h4 : x e = o e := by grind [removeExc]
+      obtain ⟨x', hx', h5⟩ := h3 e (by grind [removeExc])
       rcases Finset.mem_insert.1 hx' with rfl | h6
       · exact (h5 h4).elim
       · exact ⟨x', h6, h5⟩
   · rintro ⟨h0, h1, h2, h3⟩
     have h4 : ∀ x' ∈ F, Apart o x x' := fun x' hx' e ↦ by
       have := h1 x' hx' e
-      grind [strip]
+      grind [removeExc]
     refine ⟨fun x' hx' e ↦ ?_, fun x' hx' x'' hx'' hne ↦ ?_, fun e he ↦ ?_⟩
     · rcases Finset.mem_insert.1 hx' with rfl | h6
       · exact h0 e
       · have := h1 x' h6 e
-        grind [strip]
+        grind [removeExc]
     · rcases Finset.mem_insert.1 hx' with h5 | h5 <;> rcases Finset.mem_insert.1 hx'' with h6 | h6
       · exact (hne (h5.trans h6.symm)).elim
       · exact h5 ▸ h4 x'' h6
       · exact fun e ↦ h6 ▸ (h4 x' h5 e).symm
       · exact h2 x' h5 x'' h6 hne
     · by_cases h5 : x e = o e
-      · obtain ⟨x', hx', h6⟩ := h3 e (by simpa [strip, h5] using he)
+      · obtain ⟨x', hx', h6⟩ := h3 e (by simpa [removeExc, h5] using he)
         exact ⟨x', Finset.mem_insert_of_mem hx', h6⟩
       · exact ⟨x, Finset.mem_insert_self _ _, h5⟩
 
@@ -118,22 +114,22 @@ theorem Tiles.eq {F : Finset (Config X)} {z z' : Config X} (h : Tiles o F z)
 /-! ### The expansion of the dressed vacuum -/
 
 theorem create_trivial_apply (x z : Config X) (f : L1 (Config X)) : create (.trivial o) x f z =
-    if ∀ e, x e = o e ∨ z e = x e then f (strip o x z) else 0 := by
+    if ∀ e, x e = o e ∨ z e = x e then f (removeExc o x z) else 0 := by
   rw [apply_eq_sum]
   simp only [create_trivial_ket, WithLp.ofLp_sum, Finset.sum_apply, PiLp.smul_apply, smul_eq_mul]
   have h1 : ∀ y, (Apart o x y ∧ z = join o x y) ↔
-      (∀ e, x e = o e ∨ z e = x e) ∧ y = strip o x z := fun y ↦ by
+      (∀ e, x e = o e ∨ z e = x e) ∧ y = removeExc o x z := fun y ↦ by
     constructor
     · rintro ⟨h2, rfl⟩
       refine ⟨fun e ↦ ?_, funext fun e ↦ ?_⟩ <;>
       · have := h2 e
-        grind [join, strip]
+        grind [join, removeExc]
     · rintro ⟨h2, rfl⟩
       refine ⟨fun e ↦ ?_, funext fun e ↦ ?_⟩ <;>
       · have := h2 e
-        grind [join, strip]
+        grind [join, removeExc]
   have h2 : ∀ y, f y * (if Apart o x y then ket (join o x y) else (0 : L1 (Config X))) z =
-      if (∀ e, x e = o e ∨ z e = x e) ∧ y = strip o x z then f y else 0 := fun y ↦ by
+      if (∀ e, x e = o e ∨ z e = x e) ∧ y = removeExc o x z then f y else 0 := fun y ↦ by
     rw [← if_congr (h1 y) rfl rfl]
     by_cases h3 : Apart o x y
     · rw [ite_eq_left h3, ket_apply, mul_ite, mul_one, mul_zero]
@@ -152,7 +148,7 @@ theorem create_mul_self {x : Config X} (hx : x ≠ o) :
   rw [mul_apply_eq_comp, create_trivial_apply, create_trivial_apply]
   split_ifs with h1 h2
   · have := h2 e
-    grind [strip]
+    grind [removeExc]
   · rfl
   · rfl
 

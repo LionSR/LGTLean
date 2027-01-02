@@ -66,7 +66,7 @@ maps `H`. Each `Re²` factor has the integral `1/8`, and the left side minus the
 ## Proved in Lean
 
 All declarations are in the namespace `LGT.Euclidean`, those marked `T.` in
-`LGT.Euclidean.OrientedTriangulation`. The files are in `LGTLean/Euclidean/`. They contain no `sorry`.
+`LGT.Euclidean.OrientedTriangulation`. The files are in `LGTLean/Models/Linearization/`. They contain no `sorry`.
 
 - `TriangulatedDisc.lean`: `OrientedTriangulation`, `T.IsDisc`; `T.IsDisc.exists_cobdry` (the first
   cohomology of a disc with coefficients in an elementary abelian 2-group vanishes, from the Euler

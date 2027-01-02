@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Net.Leakage.SecondOrderResonance
+import QICLean.Analysis.Norm.ContractionChain
 
 /-!
 # A sector with a separate spectrum is protected for all times
@@ -43,10 +44,6 @@ noncomputable section
 namespace ManyBody
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
-
-private theorem norm_one_le' : ‖(1 : Matrix ι ι ℂ)‖ ≤ 1 := by
-  rw [← diagonal_one, l2_opNorm_diagonal]
-  exact (pi_norm_le_iff_of_nonneg zero_le_one).mpr fun _ ↦ by simp
 
 /-! ### The resolvent of a Hermitian matrix at `i` -/
 
@@ -251,7 +248,7 @@ private theorem exists_lipschitz (l : List ℝ) : ∃ C, 0 ≤ C ∧ ∀ X Y : M
     refine ⟨(1 + 2 * k) * C, by positivity, fun X Y hX hY ↦ ?_⟩
     obtain ⟨h1, h2⟩ := h X Y hX hY
     have h3 : ∀ {X : Matrix ι ι ℂ}, ‖X‖ ≤ 1 → ‖1 + (Complex.I - c) • X‖ ≤ 1 + k := fun hX ↦ by
-      refine (norm_add_le _ _).trans (add_le_add norm_one_le' ?_)
+      refine (norm_add_le _ _).trans (add_le_add Matrix.l2_opNorm_one_le ?_)
       rw [norm_smul]
       exact mul_le_of_le_one_right (norm_nonneg _) hX
     constructor

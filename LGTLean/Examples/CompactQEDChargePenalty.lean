@@ -5,7 +5,7 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Examples.CompactQEDFluxTail
 import LGTLean.Examples.InvariantVacuumU1
-import LGTLean.Examples.StrongCouplingConfinement
+import LGTLean.Models.PureFlux.StrongCouplingConfinement
 import LGTLean.Reduction.GroundStateSector
 
 /-!

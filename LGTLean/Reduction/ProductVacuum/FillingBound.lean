@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Reduction.ProductVacuum.Gap
+import LGTLean.Net.ProductFormula.Basic
 
 /-!
 # Terms that fill the vacuum sites of their support
@@ -507,7 +508,7 @@ theorem weigh_exp_creation_ket (hT : σ.IsCentralFun T) (e : E) :
     conjExp_of_mul_eq (diag_mul_creation_excited σ e T) (commute_creation hT _).symm
   have h2 : N * NormedSpace.exp (creation σ T) =
       NormedSpace.exp (creation σ T) * (N + creation σ T') := by
-    rw [← h1, conjExp, ← mul_assoc, ← mul_assoc, exp_mul_exp_neg, one_mul]
+    rw [← h1, conjExp, ← mul_assoc, ← mul_assoc, ProductFormula.exp_mul_exp_neg, one_mul]
   have h3 := congrArg (fun B : L1 (Config X) →L[ℂ] L1 (Config X) ↦ B (ket o)) h2
   simp only [mul_apply_eq_comp, add_apply] at h3
   have h4 : N (ket o) = 0 := by rw [hN, diag_ket]; simp
@@ -731,7 +732,7 @@ theorem weigh_conjExp_creation_ket (hA : IsLocal σ s A) (hT : σ.IsCentralFun T
     calc _ = NormedSpace.exp (-C) * B * 1 * B' * NormedSpace.exp C := by
           rw [mul_one]
           simp only [mul_assoc]
-      _ = _ := by rw [← exp_mul_exp_neg C]; simp only [mul_assoc]
+      _ = _ := by rw [← ProductFormula.exp_mul_exp_neg C]; simp only [mul_assoc]
   have h3 : (N + creation σ T') * F = F * (N + creation σ T') := by
     rw [← h1, hF, ← hmul, ← hmul, h2]
   have h4 := congrArg (fun B : L1 (Config X) →L[ℂ] L1 (Config X) ↦ B (ket o)) h3

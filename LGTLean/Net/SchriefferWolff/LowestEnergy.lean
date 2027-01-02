@@ -3,6 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import LGTLean.Net.PositiveExpansion
 import LGTLean.Net.SchriefferWolff.UnboundedOperator
 
 /-!
@@ -33,8 +34,6 @@ open scoped InnerProductSpace
 namespace ManyBody
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
-
-theorem re_inner_self (x : E) : (⟪x, x⟫_ℂ).re = ‖x‖ ^ 2 := inner_self_eq_norm_sq (𝕜 := ℂ) x
 
 /-- **The lowest energy** `inf ⟨x, T x⟩` over the unit vectors `x` of the domain of `T`. -/
 noncomputable def lowestEnergy (T : E →ₗ.[ℂ] E) : ℝ :=

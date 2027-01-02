@@ -50,7 +50,7 @@ variable [MeasurableSpace (specialUnitaryGroup (Fin 2) ℂ)]
   [∀ J, DecidableEq (d J)] {R : IrrepFamily (specialUnitaryGroup (Fin 2) ℂ) d}
   {b : Module.Basis (Σ J, d J × d J) ℂ (Space (specialUnitaryHom (Fin 2)))} {C : ι → ℝ}
   {o : Σ J, d J × d J}
-  {hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b
+  {hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem T b
     (fun k ↦ C k.1) o c}
 
 variable (hb β a θ K g) in
@@ -107,13 +107,13 @@ private theorem abs_sub_zero_le_of_limit {I : Type*} {l : Filter I} [l.NeBot] {e
   exact le_of_tendsto_of_tendsto' (((hre hF).sub (hre h0)).sub (h2.const_mul A)).abs
     (h2.const_mul B) h
 
-instance : Unique (Directions 2) := ⟨⟨squareDirections⟩, eq_squareDirections⟩
+instance : Unique (Plane 2) := ⟨⟨squareDirections⟩, eq_squareDirections⟩
 
 omit [MeasurableSpace (specialUnitaryGroup (Fin 2) ℂ)]
   [BorelSpace (specialUnitaryGroup (Fin 2) ℂ)] in
 /-- A change of the basis does nothing to a matrix of the size one. -/
-theorem inv_mul_mul_apply_square {A : Matrix (Directions 2) (Directions 2) ℂ} (hA : IsUnit A.det)
-    (B : Matrix (Directions 2) (Directions 2) ℂ) : A⁻¹ * B * A = B := by
+theorem inv_mul_mul_apply_square {A : Matrix (Plane 2) (Plane 2) ℂ} (hA : IsUnit A.det)
+    (B : Matrix (Plane 2) (Plane 2) ℂ) : A⁻¹ * B * A = B := by
   have h1 : A⁻¹ * B = B * A⁻¹ := by
     ext q q'
     rw [Subsingleton.elim q' q, Matrix.mul_apply, Matrix.mul_apply, Fintype.sum_unique,
@@ -123,7 +123,7 @@ theorem inv_mul_mul_apply_square {A : Matrix (Directions 2) (Directions 2) ℂ} 
 omit [MeasurableSpace (specialUnitaryGroup (Fin 2) ℂ)]
   [BorelSpace (specialUnitaryGroup (Fin 2) ℂ)] in
 /-- The spectrum of a matrix of the size one. -/
-theorem mem_spectrum_square_iff {B : Matrix (Directions 2) (Directions 2) ℂ} {z : ℂ} :
+theorem mem_spectrum_square_iff {B : Matrix (Plane 2) (Plane 2) ℂ} {z : ℂ} :
     z ∈ spectrum ℂ B ↔ z = B squareDirections squareDirections := by
   rw [mem_spectrum_iff_det, Matrix.det_unique, Matrix.sub_apply, Matrix.smul_apply,
     Matrix.one_apply_eq, smul_eq_mul, mul_one, sub_eq_zero, eq_comm]
@@ -132,7 +132,7 @@ theorem mem_spectrum_square_iff {B : Matrix (Directions 2) (Directions 2) ℂ} {
 omit [μ.IsMulLeftInvariant] [DecidableEq ι'] [∀ J, Fintype (d J)] [∀ J, DecidableEq (d J)] in
 /-- **The dispersion relation in infinite volume** is the matrix `M(k)` of the size one. -/
 theorem IsLinkBasis.IsInfiniteBlochMatrix.isInfiniteDispersion
-    {M : (Fin 2 → ℂ) → Matrix (Directions 2) (Directions 2) ℂ}
+    {M : (Fin 2 → ℂ) → Matrix (Plane 2) (Plane 2) ℂ}
     (hM : hb.IsInfiniteBlochMatrix id (fun _ ↦ false) β a θ K g (blochConstant K 2) M)
     (ha : 0 < a) (hK : 0 ≤ K) (hθ : 0 ≤ θ)
     (hband : ∀ (L : ℕ) [NeZero L], 5 ≤ L → ∃ (m : ℕ)

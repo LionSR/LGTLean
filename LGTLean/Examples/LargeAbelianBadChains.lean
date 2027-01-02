@@ -15,8 +15,9 @@ chains of cells that are not open in the dual random clusters decay exponentiall
 boundary and uniformly in the number of the time steps** (`LGT.SpaceTime.BadDecays`). So on the
 side without topological order there is a sea of open cells at every coupling up to the end.
 
-This is a statement on the clusters. One ground state, a gap and a string tension at every `a > λ b`
-follow from it, see `LGT.AbelianPotts.exists_phase_diagram`.
+This is a statement on the clusters. One ground state, a gap, a string tension and a linear
+potential of two static charges at every `a > λ b` follow from it, see
+`LGT.AbelianPotts.exists_phase_diagram`.
 
 The unit of time in the clusters is chosen in the proof: the couplings `a`, `b` are multiplied by
 one positive number, which multiplies the Hamiltonian by it.

@@ -185,6 +185,27 @@ theorem natAbs_le_one {n : ℕ} {a : ZMod n} (h : a = 0 ∨ a = 1 ∨ a = -1) :
   · rw [ZMod.natAbs_valMinAbs_neg]
     exact natAbs_valMinAbs_one_le n
 
+/-- The number of the cells near a given one. -/
+theorem card_cells_near_le [NeZero M] [NeZero N] (x₀ : Vertex d M N) (m : ℕ) :
+    (univ.filter fun s ↦ cellDist s x₀ ≤ m).card ≤ (2 * m + 1) ^ (d + 1) := by
+  have h1 : ((Fintype.piFinset fun _ : Fin d ↦ Icc (-m : ℤ) m) ×ˢ Icc (-m : ℤ) m).card =
+      (2 * m + 1) ^ (d + 1) := by
+    have h2 : (Icc (-m : ℤ) m).card = 2 * m + 1 := by
+      rw [Int.card_Icc]
+      omega
+    rw [card_product, Fintype.card_piFinset, prod_const, card_univ, Fintype.card_fin, pow_succ, h2]
+  rw [← h1]
+  refine card_le_card_of_injOn (fun z ↦ (fun k ↦ (z.1 k - x₀.1 k).valMinAbs,
+    (z.2 - x₀.2).valMinAbs)) (fun z hz ↦ ?_) fun z hz w hw h ↦ ?_
+  · obtain ⟨h2, h3⟩ := cellDist_le_iff.1 (mem_filter.1 hz).2
+    refine mem_product.2 ⟨Fintype.mem_piFinset.2 fun k ↦ mem_Icc.2 ?_, mem_Icc.2 ?_⟩
+    · have := h2 k
+      constructor <;> dsimp only <;> omega
+    · constructor <;> dsimp only <;> omega
+  · refine Prod.ext (funext fun k ↦ ?_) ?_
+    · exact sub_left_injective (ZMod.injective_valMinAbs (congrFun (congrArg Prod.fst h) k))
+    · exact sub_left_injective (ZMod.injective_valMinAbs (congrArg Prod.snd h))
+
 /-- **The cells in space and time are a system of cells.** -/
 theorem isSystem_cells (d M N r : ℕ) [NeZero M] [NeZero N] [NeZero r] :
     IsSystem (cellBlock (d := d) (M := M) (N := N) r) (IsBadCell r) CellAdj cellDist

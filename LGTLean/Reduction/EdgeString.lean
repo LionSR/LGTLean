@@ -26,7 +26,7 @@ An even operator of the fermions near a position changes the parities at an even
 positions, and its Jordan–Wigner strings are such a product.
 -/
 
-open LGT.YangMills.MatterSites
+open LGT.Z2Chains
 
 noncomputable section
 

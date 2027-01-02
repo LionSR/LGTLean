@@ -331,7 +331,7 @@ theorem commute_secondQ_bond_iff (ha : Function.Injective a) {M : Matrix n n ℂ
   constructor
   · intro h
     have h1 := LinearMap.congr_fun h.eq 1
-    rw [mul_apply_eq_comp, bond_one, mul_apply_eq_comp, secondQ_vacuum, bond_one] at h1
+    rw [mul_apply_eq_comp, bond_one, mul_apply_eq_comp, secondQ_apply_one, bond_one] at h1
     refine ⟨h1, ?_⟩
     rw [← h.eq, (secondQ_mul_bond_iff_apply_one hM a a B).mpr h1]
   · rintro ⟨h1, h2⟩

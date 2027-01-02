@@ -7,6 +7,7 @@ import Mathlib.Algebra.BigOperators.Intervals
 import Mathlib.Data.ZMod.Basic
 import Mathlib.Logic.Relation
 import Mathlib.Tactic.LinearCombination
+import Mathlib.Algebra.CharP.Two
 
 /-!
 # Contours are connected
@@ -55,11 +56,6 @@ theorem eq_of_isConn {adj : V → V → Prop} {C : Set V} (hC : IsConn adj C) {T
   | refl => rfl
   | tail _ h2 ih => exact (ih h2.2.1).trans (h _ h2.2.1 _ h2.2.2 h2.1)
 
-theorem zmod_two_add_self (a : ZMod 2) : a + a = 0 := by revert a; decide
-
-theorem zmod_two_eq_of_add {a b : ZMod 2} (h : a + b = 0) : a = b := by
-  revert a b; decide
-
 /-! ### Lattices -/
 
 /-- **A path has no cycles.** -/
@@ -68,7 +64,7 @@ theorem hasGradients_path :
   intro f hf _
   have h1 : ∀ n, f n (n + 1) = ∑ i ∈ Finset.range n, f i (i + 1) +
       ∑ i ∈ Finset.range (n + 1), f i (i + 1) := fun n ↦ by
-    rw [Finset.sum_range_succ, ← add_assoc, zmod_two_add_self, zero_add]
+    rw [Finset.sum_range_succ, ← add_assoc, CharTwo.add_self_eq_zero, zero_add]
   refine ⟨fun n ↦ ∑ i ∈ Finset.range n, f i (i + 1), ?_⟩
   rintro x y (rfl | rfl)
   · exact h1 x
@@ -102,17 +98,17 @@ theorem HasGradients.prod [Nonempty V] {adj : V → V → Prop} {sq : V → V �
   rintro ⟨x, y⟩ ⟨x', y'⟩ (⟨h2, h3⟩ | ⟨h2, h3⟩)
   · obtain rfl : y = y' := h3
     rw [hg y x x' h2]
-    linear_combination -zmod_two_add_self (g y x₀) - zmod_two_add_self (k y)
+    linear_combination -CharTwo.add_self_eq_zero (g y x₀) - CharTwo.add_self_eq_zero (k y)
   · obtain rfl : x = x' := h2
     -- the difference does not depend on `x`
     have h4 := eq_of_isConn hconn (g := fun x ↦ f (x, y) (x, y') + g y x + g y' x)
       (fun a _ b _ hab ↦ by
         have h5 := hsq (a, y) (b, y) (b, y') (a, y') (.inr (.inr ⟨hab, rfl, rfl, h3, rfl, rfl⟩))
         rw [hg y a b hab, hf (b, y') (a, y'), hg y' a b hab, hf (a, y') (a, y)] at h5
-        refine zmod_two_eq_of_add ?_
+        refine CharTwo.add_eq_zero.1 ?_
         linear_combination h5) (Set.mem_univ x) (Set.mem_univ x₀)
     simp only [hk y y' h3] at h4
-    linear_combination h4 - zmod_two_add_self (g y x) - zmod_two_add_self (g y' x)
+    linear_combination h4 - CharTwo.add_self_eq_zero (g y x) - CharTwo.add_self_eq_zero (g y' x)
 
 /-! ### Contours -/
 
@@ -177,10 +173,10 @@ theorem boundary_connected {adj : V → V → Prop} {sq : V → V → V → V �
         h5 d a (by simp) (by simp)]
       simp)
   have hgC : ∀ x ∈ C, ∀ y ∈ C, adj x y → g x = g y := fun x hx y hy ha ↦ by
-    refine zmod_two_eq_of_add ((hg' x y ha).symm.trans ?_)
+    refine CharTwo.add_eq_zero.1 ((hg' x y ha).symm.trans ?_)
     simp [hf, hSC hx, hSC hy]
   have hgD : ∀ x ∈ D, ∀ y ∈ D, adj x y → g x = g y := fun x hx y hy ha ↦ by
-    refine zmod_two_eq_of_add ((hg' x y ha).symm.trans ?_)
+    refine CharTwo.add_eq_zero.1 ((hg' x y ha).symm.trans ?_)
     simp [hf, hSD hx, hSD hy]
   have h1 : f e.1 e.2 = 1 := by
     have : S e.1 e.2 := ⟨he.2.1, he.2.2, .refl⟩

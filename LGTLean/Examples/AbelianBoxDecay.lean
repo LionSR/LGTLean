@@ -95,13 +95,6 @@ open FactorClusters
 
 variable {E : Type*} [Fintype E] [DecidableEq E] {f : ClusterFactor E} {p : E → ℝ}
 
-theorem openProb_mono {p p' : E → ℝ} (hp : ∀ e, 0 ≤ p e) (hp1 : ∀ e, p' e ≤ 1)
-    (h : ∀ e, p e ≤ p' e) (i : E) :
-    FactorClusters.openProb f p i ≤ FactorClusters.openProb f p' i :=
-  FactorClusters.mean_le_mean hp hp1 h fun O O' hO ↦ by
-    split_ifs with h1 h2
-    exacts [le_rfl, (h2 (hO h1)).elim, zero_le_one, le_rfl]
-
 /-- **The influence of the outside of `K`** on `i`, by that of the outside of a smaller set `K'`. -/
 theorem openProb_outer_sub_le (hp : ∀ e, 0 ≤ p e) (hp1 : ∀ e, p e ≤ 1) {K K' : Finset E}
     (hK : K' ⊆ K) {i : E} (hi : i ∈ K') {κ φ : ℝ} (hκ : 0 < κ) (hκf : ∀ O, κ ≤ ratio f i O)
@@ -110,13 +103,14 @@ theorem openProb_outer_sub_le (hp : ∀ e, 0 ≤ p e) (hp1 : ∀ e, p e ≤ 1) {
     (η η' : Finset E) :
     FactorClusters.openProb f (outerValues K p η') i -
       FactorClusters.openProb f (outerValues K p η) i ≤ κ⁻¹ ^ 2 * (p i * (1 - p i)) * φ := by
-  have h1 := openProb_mono (f := f) (p := outerValues K p η') (p' := outerValues K' p univ)
+  have h1 := FactorClusters.openProb_le (f := f) (p := outerValues K p η')
+    (p' := outerValues K' p univ)
     (outerValues_nonneg K hp _) (outerValues_le_one K' hp1 _) (fun e ↦ by
       by_cases h : e ∈ K'
       · simp only [outerValues, h, hK h, ite_true]; exact le_rfl
       · simp only [outerValues, h, ite_false, mem_univ, ite_true]
         exact outerValues_le_one K hp1 _ e) i
-  have h2 := openProb_mono (f := f) (p := outerValues K' p ∅) (p' := outerValues K p η)
+  have h2 := FactorClusters.openProb_le (f := f) (p := outerValues K' p ∅) (p' := outerValues K p η)
     (outerValues_nonneg K' hp _) (outerValues_le_one K hp1 _) (fun e ↦ by
       by_cases h : e ∈ K'
       · simp only [outerValues, h, hK h, ite_true]; exact le_rfl

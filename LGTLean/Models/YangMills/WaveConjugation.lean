@@ -80,20 +80,18 @@ def waveConj : ConfigL2 E κ →ₗ⋆[ℂ] ConfigL2 E κ where
 
 variable {J}
 
-omit [Fintype V] [DecidableEq E] [μ.IsMulLeftInvariant] [TopologicalSpace G] [CompactSpace G]
-  [BorelSpace G] [IsTopologicalGroup G] [Group G] in
+omit [IsProbabilityMeasure μ] [DecidableEq E] [μ.IsMulLeftInvariant] [TopologicalSpace G]
+  [CompactSpace G] [BorelSpace G] [IsTopologicalGroup G] [Group G]
 theorem coeFn_waveConj (ψ : ConfigL2 E κ) :
     J (waveConj J ψ) =ᵐ[Measure.pi fun _ : E ↦ μ] fun u ↦ star (J ψ u) := by
   change J (J.symm (star (J ψ))) =ᵐ[_] _
   rw [J.apply_symm_apply]
   exact Lp.coeFn_star _
 
-omit [DecidableEq E] in
 theorem waveConj_waveConj (ψ : ConfigL2 E κ) : waveConj J (waveConj J ψ) = ψ := by
   change J.symm (star (J (J.symm (star (J ψ))))) = ψ
   rw [J.apply_symm_apply, star_star, J.symm_apply_apply]
 
-omit [DecidableEq E] in
 theorem inner_waveConj (ψ φ : ConfigL2 E κ) : ⟪waveConj J ψ, waveConj J φ⟫_ℂ = ⟪φ, ψ⟫_ℂ := by
   rw [← J.inner_map_map, ← J.inner_map_map φ, L2.inner_def, L2.inner_def]
   refine integral_congr_ae ?_
@@ -103,14 +101,14 @@ theorem inner_waveConj (ψ φ : ConfigL2 E κ) : ⟪waveConj J ψ, waveConj J φ
 
 end Conj
 
-/-- **Complex conjugation on the square-summable functions**, for a faithful representation: an
-antiunitary involution that preserves the gauge-invariant states and commutes with the electric
-energies and with the magnetic energy. -/
-theorem IsLinkBasis.exists_conjugation [DecidableEq ι] [μ.IsOpenPosMeasure]
-    (hb : IsLinkBasis μ hD hU T b ev o c) (hT : IsColourBasis T) (hinj : Function.Injective D)
-    (Λ : Lattice V E) :
-    ∃ C : ConfigL2 E κ →ₗ⋆[ℂ] ConfigL2 E κ, (∀ a b, ⟪C a, C b⟫_ℂ = ⟪b, a⟫_ℂ) ∧
-      (∀ a, C (C a) = a) ∧ (∀ ψ ∈ invariantLinks b Λ, C ψ ∈ invariantLinks b Λ) ∧
+/-- Complex conjugation in a specified wave representation preserves the physical
+subspace and commutes with the electric and magnetic energies. -/
+theorem IsLinkBasis.waveConj_symmetry [DecidableEq ι] [μ.IsOpenPosMeasure]
+    (hb : IsLinkBasis μ hD hU T b ev o c) (hT : IsColourBasis T) (Λ : Lattice V E)
+    {J : ConfigL2 E κ ≃ₗᵢ[ℂ] Lp ℂ 2 (Measure.pi fun _ : E ↦ μ)}
+    (hJ : ∀ ψ, J (toL2 (configBasis b V E) ψ) = waveLp V E μ hD ψ) :
+    let C := waveConj J
+    (∀ ψ ∈ invariantLinks b Λ, C ψ ∈ invariantLinks b Λ) ∧
       (∀ (a : E → ℝ) (ψ w : ConfigL2 E κ), (∀ x, w x = ((∑ e, a e * ev (x e) : ℝ) : ℂ) * ψ x) →
         ∀ x, C w x = ((∑ e, a e * ev (x e) : ℝ) : ℂ) * C ψ x) ∧
       ∀ {P : Type} [Fintype P] (β : P → ℂ) (plaq : P → Σ x : V, Λ.Path x x) (ψ : ConfigL2 E κ),
@@ -118,9 +116,7 @@ theorem IsLinkBasis.exists_conjugation [DecidableEq ι] [μ.IsOpenPosMeasure]
           (∑ p, hb.magneticOperator (β p) (plaq p).2.steps) (C ψ) := by
   classical
   have : μ.IsMulRightInvariant := isMulRightInvariant_of_compactSpace μ
-  obtain ⟨J, hJ⟩ := hb.exists_waveIso (V := V) (E := E) hinj Λ
-  refine ⟨waveConj J, inner_waveConj, waveConj_waveConj, fun ψ hψ ↦ ?_, fun a ψ w hw ↦ ?_,
-    fun β plaq ψ ↦ ?_⟩
+  refine ⟨fun ψ hψ ↦ ?_, fun a ψ w hw ↦ ?_, fun β plaq ψ ↦ ?_⟩
   · refine mem_invariantLinks.2 fun g ↦ J.injective (Lp.ext ?_)
     have h1 : J (linksGaugeL2 b Λ g (waveConj J ψ)) =
         CompactGroup.gaugeL2 μ Λ g (J (waveConj J ψ)) := hb.waveIso_gauge hJ g _
@@ -203,6 +199,22 @@ theorem IsLinkBasis.exists_conjugation [DecidableEq ι] [μ.IsOpenPosMeasure]
       have h3 := (Complex.le_def.1 h1.1).2
       simpa using h3.symm
     rw [k1, k2, k3, k4, star_mul', Complex.star_def, Complex.conj_eq_iff_im.2 h2]
+
+/-- **Complex conjugation on the square-summable functions**, for a faithful representation: an
+antiunitary involution that preserves the gauge-invariant states and commutes with the electric
+energies and with the magnetic energy. -/
+theorem IsLinkBasis.exists_conjugation [DecidableEq ι] [μ.IsOpenPosMeasure]
+    (hb : IsLinkBasis μ hD hU T b ev o c) (hT : IsColourBasis T) (hinj : Function.Injective D)
+    (Λ : Lattice V E) :
+    ∃ C : ConfigL2 E κ →ₗ⋆[ℂ] ConfigL2 E κ, (∀ a b, ⟪C a, C b⟫_ℂ = ⟪b, a⟫_ℂ) ∧
+      (∀ a, C (C a) = a) ∧ (∀ ψ ∈ invariantLinks b Λ, C ψ ∈ invariantLinks b Λ) ∧
+      (∀ (a : E → ℝ) (ψ w : ConfigL2 E κ), (∀ x, w x = ((∑ e, a e * ev (x e) : ℝ) : ℂ) * ψ x) →
+        ∀ x, C w x = ((∑ e, a e * ev (x e) : ℝ) : ℂ) * C ψ x) ∧
+      ∀ {P : Type} [Fintype P] (β : P → ℂ) (plaq : P → Σ x : V, Λ.Path x x) (ψ : ConfigL2 E κ),
+        C ((∑ p, hb.magneticOperator (β p) (plaq p).2.steps) ψ) =
+          (∑ p, hb.magneticOperator (β p) (plaq p).2.steps) (C ψ) := by
+  obtain ⟨J, hJ⟩ := hb.exists_waveIso (V := V) (E := E) hinj Λ
+  exact ⟨waveConj J, inner_waveConj, waveConj_waveConj, hb.waveConj_symmetry hT Λ hJ⟩
 
 end YangMills
 

@@ -37,6 +37,47 @@ theorem memℓp_two_of_finite {X : Type*} {f : X → ℂ} (h : (support f).Finit
     Memℓp f 2 :=
   (memℓp_zero h).of_exponent_ge (by simp)
 
+/-! ### Norms of square-summable functions -/
+
+namespace FluxTail
+
+variable {X : Type*}
+
+/-- The square of the norm of `ψ ∈ ℓ²(X)` is the sum of `‖ψ x‖²`. -/
+theorem hasSum_norm_sq (ψ : ℓ²(X, ℂ)) : HasSum (fun x ↦ ‖ψ x‖ ^ 2) (‖ψ‖ ^ 2) := by
+  have h := lp.hasSum_norm (p := 2) (by norm_num) ψ
+  simpa using h
+
+theorem summable_norm_sq (ψ : ℓ²(X, ℂ)) : Summable fun x ↦ ‖ψ x‖ ^ 2 :=
+  (hasSum_norm_sq ψ).summable
+
+theorem tsum_norm_sq (ψ : ℓ²(X, ℂ)) : ∑' x, ‖ψ x‖ ^ 2 = ‖ψ‖ ^ 2 :=
+  (hasSum_norm_sq ψ).tsum_eq
+
+/-- A function is square summable when the squares of its values are summable. -/
+theorem memℓp_two_iff {f : X → ℂ} : Memℓp f 2 ↔ Summable fun x ↦ ‖f x‖ ^ 2 := by
+  rw [memℓp_gen_iff (by norm_num)]
+  simp
+
+end FluxTail
+
+end LGT
+
+namespace ManyBody
+
+variable {κ : Type*}
+
+/-- The comparison of norms from a comparison of the values at every index. -/
+theorem norm_le_norm_of_apply_le {x y : ℓ²(κ, ℂ)} (h : ∀ k, ‖x k‖ ≤ ‖y k‖) : ‖x‖ ≤ ‖y‖ := by
+  refine lp.norm_le_of_forall_sum_le (by norm_num) (norm_nonneg _) fun s ↦ ?_
+  refine (Finset.sum_le_sum fun k _ ↦ ?_).trans (lp.sum_rpow_le_norm_rpow (by norm_num) y s)
+  have := h k
+  gcongr
+
+end ManyBody
+
+namespace LGT
+
 /-! ### Vectors given by finitely many coefficients -/
 
 section ToL2

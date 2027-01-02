@@ -33,23 +33,6 @@ section Elements
 
 variable {X : Type*}
 
-/-- The value of an operator as a sum over the matrix elements. -/
-theorem hasSum_apply_ketL2 (A : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)) (ψ : ℓ²(X, ℂ)) (x : X) :
-    HasSum (fun y ↦ ψ y * A (ketL2 y) x) (A ψ x) := by
-  classical
-  have h2 := lp.hasSum_single (p := 2) (by norm_num) ψ
-  have h3 := (h2.mapL A).mapL (lp.evalCLM ℂ (fun _ : X ↦ ℂ) 2 x)
-  refine h3.congr_fun fun z ↦ ?_
-  have h4 : lp.single 2 z (ψ z) = ψ z • ketL2 z := by
-    refine lp.ext (funext fun u ↦ ?_)
-    rw [lp.coeFn_smul, Pi.smul_apply, smul_eq_mul, ketL2_apply, lp.single_apply]
-    by_cases hu : u = z
-    · subst hu; simp
-    · simp [hu]
-  change _ = A (lp.single 2 z (ψ z)) x
-  rw [h4, map_smul]
-  rfl
-
 /-- **The commutator with the energy from the matrix elements.** -/
 theorem hasEnergyCommutator_of_apply {d : X → ℝ} {S G : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)}
     (h : ∀ x y, d x * S (ketL2 y) x = S (ketL2 y) x * d y - G (ketL2 y) x) :

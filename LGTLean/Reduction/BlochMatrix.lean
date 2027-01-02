@@ -81,6 +81,19 @@ def blochMatrix [NeZero L] (t : Matrix ((Fin D → ZMod L) × Q) ((Fin D → ZMo
     (k : Fin D → ℂ) : Matrix Q Q ℂ :=
   .of fun q q' ↦ ∑ z, blochPhase k z * t (z, q) (0, q')
 
+/-- A uniform shift and rescaling commute with the Bloch transform,
+also between the torus momenta. -/
+theorem blochMatrix_affine [NeZero L] [DecidableEq Q] (x y : ℂ)
+    (t : Matrix ((Fin D → ZMod L) × Q) ((Fin D → ZMod L) × Q) ℂ) (k : Fin D → ℂ) :
+    blochMatrix (x • 1 + y • t) k = x • 1 + y • blochMatrix t k := by
+  have hz : blochPhase k (0 : Fin D → ZMod L) = 1 := by
+    simp [blochPhase, momentumPairing]
+  ext q q'
+  simp only [blochMatrix, Matrix.of_apply, Matrix.add_apply, Matrix.smul_apply, smul_eq_mul,
+    Matrix.one_apply, mul_add, Finset.sum_add_distrib, mul_left_comm (blochPhase k _) y,
+    ← Finset.mul_sum]
+  by_cases h : q = q' <;> simp [h, hz]
+
 /-- The matrix at the momentum `k` is an entire function of `k`. -/
 theorem differentiable_blochMatrix [NeZero L]
     (t : Matrix ((Fin D → ZMod L) × Q) ((Fin D → ZMod L) × Q) ℂ) (q q' : Q) :
@@ -205,13 +218,14 @@ theorem norm_blochPhase_le [NeZero L] [Fact (1 < L)] (k : Fin D → ℂ) (z : Fi
     (Complex.exp (Complex.I * momentumPairing k (-z)))]
 
 open Classical in
-/-- **The matrix on a strip of complex momenta** whose width does not depend on the period. -/
-theorem norm_blochMatrix_sub_le [NeZero L] [Fact (1 < L)]
-    {t : Matrix ((Fin D → ZMod L) × Q) ((Fin D → ZMod L) × Q) ℂ} {e : ℂ} {M c : ℝ} (hc : 0 < c)
+/-- **The matrix on any strictly smaller strip of complex momenta**. For real momenta
+one can take `b = c` and keep the full decay rate. -/
+theorem norm_blochMatrix_sub_le_cubeMass [NeZero L] [Fact (1 < L)]
+    {t : Matrix ((Fin D → ZMod L) × Q) ((Fin D → ZMod L) × Q) ℂ} {e : ℂ} {M c b : ℝ} (hb : 0 < b)
     (ht : ∀ i j, ‖t i j - if i = j then e else 0‖ ≤
       M * Real.exp (-(c * (hypercubicNeighbours L D).dist i.1 j.1)))
-    {k : Fin D → ℂ} (hk : ∑ μ, |(k μ).im| ≤ c / 2) (q q' : Q) :
-    ‖blochMatrix t k q q' - if q = q' then e else 0‖ ≤ M * distanceSum D (c / 2) := by
+    {k : Fin D → ℂ} (hk : ∑ μ, |(k μ).im| ≤ c - b) (q q' : Q) :
+    ‖blochMatrix t k q q' - if q = q' then e else 0‖ ≤ M * cubeMass D b := by
   have hM : 0 ≤ M := by
     have h := (norm_nonneg _).trans (ht (0, q) (0, q))
     exact nonneg_of_mul_nonneg_left h (Real.exp_pos _)
@@ -228,7 +242,7 @@ theorem norm_blochMatrix_sub_le [NeZero L] [Fact (1 < L)]
     · simp
   rw [h1]
   calc _ ≤ ∑ z : Fin D → ZMod L,
-        M * Real.exp (-(c / 2 * (hypercubicNeighbours L D).dist 0 z)) := by
+        M * Real.exp (-(b * (hypercubicNeighbours L D).dist 0 z)) := by
         refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun z _ ↦ ?_)
         rw [norm_mul]
         refine (mul_le_mul (norm_blochPhase_le k z) (ht (z, q) (0, q')) (norm_nonneg _)
@@ -240,7 +254,20 @@ theorem norm_blochMatrix_sub_le [NeZero L] [Fact (1 < L)]
         linarith
     _ ≤ _ := by
         rw [← Finset.mul_sum]
-        exact mul_le_mul_of_nonneg_left (sum_exp_neg_dist_le (by positivity) 0) hM
+        exact mul_le_mul_of_nonneg_left (sum_exp_neg_dist_le_cubeMass hb 0) hM
+
+open Classical in
+/-- **The matrix on a strip of complex momenta** whose width does not depend on the period. -/
+theorem norm_blochMatrix_sub_le [NeZero L] [Fact (1 < L)]
+    {t : Matrix ((Fin D → ZMod L) × Q) ((Fin D → ZMod L) × Q) ℂ} {e : ℂ} {M c : ℝ} (hc : 0 < c)
+    (ht : ∀ i j, ‖t i j - if i = j then e else 0‖ ≤
+      M * Real.exp (-(c * (hypercubicNeighbours L D).dist i.1 j.1)))
+    {k : Fin D → ℂ} (hk : ∑ μ, |(k μ).im| ≤ c / 2) (q q' : Q) :
+    ‖blochMatrix t k q q' - if q = q' then e else 0‖ ≤ M * distanceSum D (c / 2) := by
+  have hM : 0 ≤ M :=
+    nonneg_of_mul_nonneg_left ((norm_nonneg _).trans (ht (0, q) (0, q))) (Real.exp_pos _)
+  exact (norm_blochMatrix_sub_le_cubeMass (half_pos hc) ht (hk.trans (by linarith)) q q').trans
+    (mul_le_mul_of_nonneg_left (cubeMass_le D (c / 2)) hM)
 
 end LGT
 

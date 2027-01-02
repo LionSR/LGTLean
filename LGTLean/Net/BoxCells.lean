@@ -322,17 +322,17 @@ theorem toLinks_injective : Function.Injective toLinks := fun F G h ↦ by
   funext ⟨x, i⟩
   rw [← vec_eta x]
   fin_cases i
-  · exact congrFun (congrFun (congrFun (congrArg Links.x h) _) _) _
-  · exact congrFun (congrFun (congrFun (congrArg Links.y h) _) _) _
-  · exact congrFun (congrFun (congrFun (congrArg Links.z h) _) _) _
+  · exact congrFun (congrFun (congrFun (congrArg OrientedBox.Links.x h) _) _) _
+  · exact congrFun (congrFun (congrFun (congrArg OrientedBox.Links.y h) _) _) _
+  · exact congrFun (congrFun (congrFun (congrArg OrientedBox.Links.z h) _) _) _
 
 theorem toPlaquettes_injective : Function.Injective toPlaquettes := fun F G h ↦ by
   funext ⟨x, i⟩
   rw [← vec_eta x]
   fin_cases i
-  · exact congrFun (congrFun (congrFun (congrArg Plaquettes.yz h) _) _) _
-  · exact congrFun (congrFun (congrFun (congrArg Plaquettes.xz h) _) _) _
-  · exact congrFun (congrFun (congrFun (congrArg Plaquettes.xy h) _) _) _
+  · exact congrFun (congrFun (congrFun (congrArg OrientedBox.Plaquettes.yz h) _) _) _
+  · exact congrFun (congrFun (congrFun (congrArg OrientedBox.Plaquettes.xz h) _) _) _
+  · exact congrFun (congrFun (congrFun (congrArg OrientedBox.Plaquettes.xy h) _) _) _
 
 theorem vec_sub_unit (i j l : ℤ) : ![i, j, l] - unit 0 = ![i - 1, j, l] ∧
     ![i, j, l] - unit 1 = ![i, j - 1, l] ∧ ![i, j, l] - unit 2 = ![i, j, l - 1] := by
@@ -341,7 +341,7 @@ theorem vec_sub_unit (i j l : ℤ) : ![i, j, l] - unit 0 = ![i - 1, j, l] ∧
 /-- **The boundary in the box is the boundary in the lattice.** -/
 theorem toLinks_boxBoundary (S : BoxPlaq n → 𝔽) :
     toLinks (coeff (boxBoundary n S)) = boundary (toPlaquettes (coeff S)) := by
-  refine Links.ext ?_ ?_ ?_ <;> funext i j l
+  refine OrientedBox.Links.ext ?_ ?_ ?_ <;> funext i j l
   · refine (coeff_boxBoundary S _ 0).trans ?_
     obtain ⟨-, e1, e2⟩ := vec_sub_unit i j l
     change coeff S (_, 2) + (coeff S (_ - unit 2, 1) + (coeff S (_ - unit 1, 2) +
@@ -532,7 +532,7 @@ theorem coeff_diff (g : Option (BoxCube n) → 𝔽) (x : Fin 3 → ℤ) (k : Fi
 theorem toPlaquettes_diff (g : Option (BoxCube n) → 𝔽) :
     toPlaquettes (coeff (diff plaqSrc plaqDst g : BoxPlaq n → 𝔽)) =
       surface fun i j l ↦ cubeCoeff g ![i, j, l] := by
-  refine Plaquettes.ext ?_ ?_ ?_ <;> funext i j l <;> refine (coeff_diff g _ _).trans ?_ <;>
+  refine OrientedBox.Plaquettes.ext ?_ ?_ ?_ <;> funext i j l <;> refine (coeff_diff g _ _).trans ?_ <;>
     obtain ⟨e0, e1, e2⟩ := vec_sub_unit i j l
   · rw [e0]; rfl
   · rw [e1]; rfl
@@ -568,7 +568,7 @@ theorem ker_boxBoundary : LinearMap.ker (boxBoundary n) =
     LinearMap.range (diff (k := 𝔽) (plaqSrc (n := n)) plaqDst) := by
   refine le_antisymm (fun S hS ↦ ?_) ?_
   · have h0 : toLinks (coeff (0 : BoxLink n → 𝔽)) = ⟨0, 0, 0⟩ := by
-      refine Links.ext ?_ ?_ ?_ <;> funext i j l <;> simp [toLinks, coeff]
+      refine OrientedBox.Links.ext ?_ ?_ ?_ <;> funext i j l <;> simp [toLinks, coeff]
     have h1 := toLinks_boxBoundary S
     rw [LinearMap.mem_ker.1 hS, h0] at h1
     have on : (toPlaquettes (coeff S)).On (region n 0 n) := by
@@ -596,7 +596,7 @@ theorem ker_boxBoundary : LinearMap.ker (boxBoundary n) =
   · rintro _ ⟨g, rfl⟩
     refine LinearMap.mem_ker.2 (coeff_injective (toLinks_injective ?_))
     rw [toLinks_boxBoundary, toPlaquettes_diff]
-    refine Links.ext ?_ ?_ ?_ <;> funext i j l
+    refine OrientedBox.Links.ext ?_ ?_ ?_ <;> funext i j l
     · rw [(boundary_surface _ i j l).1]; simp [toLinks, coeff]
     · rw [(boundary_surface _ i j l).2.1]; simp [toLinks, coeff]
     · rw [(boundary_surface _ i j l).2.2]; simp [toLinks, coeff]

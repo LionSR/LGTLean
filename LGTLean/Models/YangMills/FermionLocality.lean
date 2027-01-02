@@ -227,7 +227,7 @@ include hτ
 
 omit [DecidableEq κ] [DecidableEq m] [LinearOrder V] [DecidableEq E] [Fintype V] [Fintype E] in
 theorem stringValue_eq (v : V) (a : κ × m) :
-    t v a.2 = t v μ₀ * sign (vertexParity (E := E) t μ₀ (.inr v) a) := by
+    t v a.2 = t v μ₀ * paritySign (vertexParity (E := E) t μ₀ (.inr v) a) := by
   have h1 := string_value_mul_self ht hτ v a.2
   have h2 := string_value_mul_self ht hτ v μ₀
   by_cases h : t v a.2 = t v μ₀
@@ -235,14 +235,14 @@ theorem stringValue_eq (v : V) (a : κ × m) :
   · have h3 : (t v a.2 - t v μ₀) * (t v a.2 + t v μ₀) = 0 := by linear_combination h1 - h2
     have h4 := (mul_eq_zero.1 h3).resolve_left (sub_ne_zero.2 h)
     have h5 : vertexParity (E := E) t μ₀ (.inr v) a = 1 := ite_eq_right h
-    rw [h5, sign_one]
+    rw [h5, paritySign_one]
     linear_combination h4
 
 omit [DecidableEq κ] [DecidableEq m] [Fintype V] [Fintype E] in
 /-- The string of a set of vertices is diagonal: a constant times the sign of the parity. -/
 theorem jwStringOn_configBasis (s : Finset V) (k : E ⊕ V → κ × m) :
     (𝐒).jwStringOn τ s (𝐁 k) = ((∏ l ∈ s, t l μ₀) *
-      sign (∑ l ∈ s, vertexParity (E := E) t μ₀ (.inr l) (k (.inr l)))) • 𝐁 k := by
+      paritySign (∑ l ∈ s, vertexParity (E := E) t μ₀ (.inr l) (k (.inr l)))) • 𝐁 k := by
   induction s using Finset.induction_on with
   | empty => simp [jwStringOn_empty]
   | insert v s hv ih =>
@@ -250,7 +250,7 @@ theorem jwStringOn_configBasis (s : Finset V) (k : E ⊕ V → κ × m) :
       matterAlg_string_basis ht v k
     rw [Finset.insert_eq, (𝐒).jwStringOn_union _ (Finset.disjoint_singleton_left.2 hv),
       jwStringOn_singleton, mul_apply_eq_comp, ih, map_smul, ← Finset.insert_eq,
-      Finset.prod_insert hv, Finset.sum_insert hv, h0, smul_smul, sign_add,
+      Finset.prod_insert hv, Finset.sum_insert hv, h0, smul_smul, paritySign_add,
       stringValue_eq (E := E) (μ₀ := μ₀) ht hτ v (k (.inr v))]
     congr 1
     ring
@@ -301,7 +301,7 @@ theorem isOddLocal_jwString_mul {v : V} (hv : .inr v ∈ S) {A : Module.End ℂ 
         (one_smul _ _)
     rw [((𝐒).commute_jwString_matterEmb τ le_rfl A).eq, mul_apply_eq_comp, jwString,
       jwStringOn_configBasis (μ₀ := μ₀) ht hτ, map_smul, h2]
-    refine Eq.trans ?_ (congrArg₂ (· • ·) (congrArg sign h1.symm)
+    refine Eq.trans ?_ (congrArg₂ (· • ·) (congrArg paritySign h1.symm)
       (((Finsupp.linearCombination ℂ _).map_smul _ _).symm))
     rw [smul_smul, mul_comm]
 
@@ -337,7 +337,7 @@ theorem parity_eq_of_repr_ne_zero {A : Module.End ℂ ((E ⊕ V → κ × m) →
     rw [parity, Fintype.sum_sum_type]
     simp [vertexParity]
   rw [h3, h3]
-  exact sign_injective (mul_left_cancel₀ h2 h1)
+  exact paritySign_injective (mul_left_cancel₀ h2 h1)
 
 omit [DecidableEq κ] [DecidableEq m] [Fintype E] ht hτ in
 /-- A Wilson loop commutes with the total parity. -/

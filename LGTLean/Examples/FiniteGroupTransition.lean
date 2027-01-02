@@ -8,6 +8,7 @@ import LGTLean.Examples.FiniteGroupPartition
 import LGTLean.Net.ClassKernelOrder
 import LGTLean.Net.GroupLaplacian
 import LGTLean.Realization.FiniteFourier
+import LGTLean.Models.RepBasisLattice.FermionElimination
 
 /-!
 # Confinement and deconfinement for a finite gauge group
@@ -121,14 +122,6 @@ theorem norm_trace_le (hU : ∀ g, D g ∈ Matrix.unitaryGroup n ℂ) (g : G) :
   refine (norm_sum_le _ _).trans ((Finset.sum_le_sum fun i _ ↦
     entry_norm_bound_of_unitary (hU g) i i).trans ?_)
   simp
-
-omit [Fintype G] [DecidableEq G] in
-/-- **Schur's lemma**: a central element acts by a number in an irreducible representation. -/
-theorem exists_eq_smul_of_isIrreducible [(Matrix.mulVecRepresentation D).IsIrreducible]
-    (z : G) (hz : z ∈ Subgroup.center G) : ∃ ζ : ℂ, D z = ζ • 1 := by
-  obtain ⟨ζ, hζ⟩ := FiniteFourier.mem_range_scalar_of_isIrreducible D (X := D z) fun g ↦ by
-    rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.1 hz g]
-  exact ⟨ζ, by rw [← hζ, smul_one_eq_diagonal]; rfl⟩
 
 /-- If two spins are the same central element up to a probability `ε/2`, the mean of
 `tr D(g_x) tr D(g_y)‾` is at least `N² (1 - ε)`. -/
@@ -415,7 +408,8 @@ theorem exists_transition_of_isIrreducible {w : G → ℝ} (hw : ClassHeat.IsLap
     rw [not_nonempty_iff] at h
     obtain ⟨z, -, hz⟩ := hne
     exact hz (Subsingleton.elim _ _)
-  exact exists_transition hw hgen hU (exists_eq_smul_of_isIrreducible (D := D)) hne hd
+  exact exists_transition hw hgen hU (fun _ hz ↦ RepBasis.exists_eq_smul_one_of_mem_center D hz) hne
+    hd
 
 end GroupElement
 

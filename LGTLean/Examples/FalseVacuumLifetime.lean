@@ -128,7 +128,7 @@ private theorem norm_inner_heisenberg_torus_le
           (1 + 4 * (Y.card * (12 * D ^ 2 : ℕ)) * shellSum D)) + 2 * ‖W‖) * s * ‖A‖ := by
   classical
   have hF := MatterLattice.isFermionMatter_fock_lattice (V := Fin D → ZMod L)
-    (specialUnitaryHom_mem_unitaryGroup (n := Fin N))
+    (specialUnitaryHom_mem (n := Fin N))
   let 𝔄 := evenNet (E := (Fin D → ZMod L) × Fin D) κ (fockSign (Fin D → ZMod L) (Fin N)) ∅ r
   let Ψ : 𝔄.Interaction (fermionSites (hypercubicSquares L D)) :=
     ⟨quarkTerm b (hypercubicTorus L D) (hypercubicSquares L D) β t r,
@@ -310,7 +310,7 @@ theorem exists_falseVacuum_lifetime_torus {N : ℕ} (hN : 3 ≤ N)
     [μ.IsOpenPosMeasure] {ι : Type*} [Fintype ι] [DecidableEq ι]
     {T : ι → lieAlgebra (specialUnitaryHom (Fin N))} (hT : IsColourBasis T) :
     ∃ (κ : Type) (b : Module.Basis κ ℂ (Space (specialUnitaryHom (Fin N)))) (ev : κ → ℝ) (o : κ),
-      IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b ev o
+      IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem T b ev o
         (fundamentalCasimir (Fin N)) ∧
       ∀ (D : ℕ), 1 ≤ D → ∀ (K ε : ℝ), 1 ≤ K → 0 < ε → ε < 1 →
       ∃ x₀ C : ℝ, 0 < x₀ ∧ 0 ≤ C ∧ ∀ (L : ℕ) [NeZero L], Even L →

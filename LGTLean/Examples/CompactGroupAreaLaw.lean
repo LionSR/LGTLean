@@ -279,7 +279,7 @@ theorem exists_configEntropy_le_specialUnitary {n : Type*} [Fintype n] [Decidabl
     (hTh : ∀ c, (T c).val.IsHermitian) {g : ℝ}
     (hg : 20 * Fintype.card n ≤ g ^ 4 * fundamentalCasimir n) :
     ∃ (κ : Type) (b : Module.Basis κ ℂ (Space (specialUnitaryHom n))) (ev : κ → ℝ) (o : κ)
-      (hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b ev o
+      (hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem T b ev o
         (fundamentalCasimir n)) (C : ℝ), 0 ≤ C ∧
       ∀ L : ℕ, ∃ (Ω : ConfigL2 (Link L) κ) (E₀ : ℝ), ‖Ω‖ = 1 ∧
         (∀ v h, vertexGaugeL2 b (squareLinks L) v h Ω = Ω) ∧
@@ -309,7 +309,7 @@ theorem exists_configEntropy_le_specialUnitary {n : Type*} [Fintype n] [Decidabl
     linarith
   have hg2 : 0 < g ^ 2 := by positivity
   obtain ⟨κ, b, ev, o, hb⟩ := exists_isLinkBasis μ continuous_specialUnitaryHom
-    specialUnitaryHom_mem_unitaryGroup hT (hasLinkGap_specialUnitary hT)
+    specialUnitaryHom_mem hT (hasLinkGap_specialUnitary hT)
   obtain ⟨hstrong, h4⟩ := kogutSusskind_strong hg0 hg
   obtain ⟨C, hC, H⟩ := hb.exists_groundVector_configEntropy_le_of_scalar_commutant hT hTh hF
     (fun _ ↦ mem_range_scalar_of_commute_specialUnitary) (a₀ := g ^ 2 / 2)

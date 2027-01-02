@@ -255,19 +255,14 @@ end Symmetry
 
 /-! ### The balanced pair -/
 
-/-- The value `± 1`. -/
-def fillSign (a : Bool) : ℝ := if a = true then 1 else -1
-
-theorem abs_fillSign (a : Bool) : |fillSign a| = 1 := by cases a <;> simp [fillSign]
-
 variable (Λ s) in
 /-- The functions of the cells and of the stars: `± 1` for a vertex of `A` that is not empty or
 empty, and `n_z - 1`. -/
 def wallData (ν₀ : V → Bool) :
     BalanceData (E ⊕ V) (κ × Finset n) {v // s v = false} {z // s z = true} where
   cell v := {.inr v.val}
-  d v x := fillSign (isOff false x v.val)
-  sign v := fillSign (ν₀ v.val)
+  d v x := boolSign (isOff false x v.val)
+  sign v := boolSign (ν₀ v.val)
   star z := fullStar Λ s z.val
   g z x := (fullNeighbours Λ s (isOff false x) z.val : ℝ) - 1
 
@@ -291,7 +286,7 @@ theorem IsWallRing.fullNeighbours_le (ν : V → Bool) {z : V} (hz : s z = true)
 omit [Nonempty n] [LinearOrder n] in
 /-- **The sum of the functions of the cells is that of the stars**: `∑_v d_v = ∑_z (n_z - 1)`. -/
 theorem IsWallRing.sum_eq (hs : ∀ e, s (Λ.dst e) = !s (Λ.src e)) (x : E ⊕ V → κ × Finset n) :
-    ∑ v : {v // s v = false}, fillSign (isOff false x v.val) =
+    ∑ v : {v // s v = false}, boolSign (isOff false x v.val) =
       ∑ z : {z // s z = true}, ((fullNeighbours Λ s (isOff false x) z.val : ℝ) - 1) := by
   let φ : {v // s v = false} → {z // s z = true} := fun v ↦
     ⟨fullEnd Λ s (e₁ v.val), s_fullEnd hs _⟩
@@ -307,8 +302,8 @@ theorem IsWallRing.sum_eq (hs : ∀ e, s (Λ.dst e) = !s (Λ.src e)) (x : E ⊕ 
     rw [show (φ v).val = fullEnd Λ s (e₁ v.val) from rfl, hR.fullNeighbours_eq _ v.property]
     push_cast
     rfl
-  have h2 : ∀ v : {v // s v = false}, fillSign (isOff false x v.val) = 2 * k v.val - 1 := fun v ↦ by
-    simp only [fillSign, k]
+  have h2 : ∀ v : {v // s v = false}, boolSign (isOff false x v.val) = 2 * k v.val - 1 := fun v ↦ by
+    simp only [boolSign, k]
     split_ifs <;> norm_num
   have h3 : ∑ v : {v // s v = false}, k (σV v.val) = ∑ v : {v // s v = false}, k v.val :=
     Equiv.sum_comp (σV.subtypePerm fun v ↦ by rw [hR.sublattice]) fun v ↦ k v.val
@@ -360,8 +355,8 @@ theorem IsWallRing.isLocallyBalanced (hσ : MatterLattice.IsLatticeSymmetry Λ p
       subst h1
       refine Eq.trans (map_zero (patternCut _ _ X)) ?_
       simp
-  have hdmem : ∀ v x, |fillSign (isOff (n := n) (κ := κ) (E := E) (V := V) false x v)| ≤ 1 :=
-    fun v x ↦ (abs_fillSign _).le
+  have hdmem : ∀ v x, |boolSign (isOff (n := n) (κ := κ) (E := E) (V := V) false x v)| ≤ 1 :=
+    fun v x ↦ (abs_boolSign _).le
   exact
     { energy_zero := fun X hXc _ a i hi ↦ hR.energy_alternatingState hm (hν X hXc) a i hi
       eq_or_eq := fun X hXc hX x hx ↦
@@ -376,14 +371,14 @@ theorem IsWallRing.isLocallyBalanced (hσ : MatterLattice.IsLatticeSymmetry Λ p
         exact absurd (Finset.singleton_subset_iff.2 (hQ ▸ Finset.mem_biUnion.2 ⟨z, hz, hvz⟩))
           (hno ⟨v, hv⟩)
       d_mul_self := fun X _ _ v _ ↦ by
-        change fillSign (isOff false (alternatingState n E o s (ν X) false) v.val) *
-          fillSign (isOff false (alternatingState n E o s (ν X) false) v.val) = 1
-        cases isOff false (alternatingState (κ := κ) n E o s (ν X) false) v.val <;> simp [fillSign]
+        change boolSign (isOff false (alternatingState n E o s (ν X) false) v.val) *
+          boolSign (isOff false (alternatingState n E o s (ν X) false) v.val) = 1
+        cases isOff false (alternatingState (κ := κ) n E o s (ν X) false) v.val <;> simp [boolSign]
       d_true := fun X _ _ v _ ↦ by
-        change fillSign (isOff false (alternatingState n E o s (ν X) true) v.val) =
-          -fillSign (isOff false (alternatingState n E o s (ν X) false) v.val)
+        change boolSign (isOff false (alternatingState n E o s (ν X) true) v.val) =
+          -boolSign (isOff false (alternatingState n E o s (ν X) false) v.val)
         rw [isOff_alternatingState v.property, isOff_alternatingState v.property]
-        cases ν X v.val <;> simp [fillSign]
+        cases ν X v.val <;> simp [boolSign]
       map_pattern := fun X a ↦ by
         obtain ⟨z, hz, h1⟩ := fockSymmetry_ketL2 (b := b) (Λ := Λ) (σV := σV) (σE := σE) r hU
           (alternatingState (κ := κ) n E o s (ν X) a ∘ (MatterLattice.siteEquiv σV σE).symm)
@@ -393,18 +388,18 @@ theorem IsWallRing.isLocallyBalanced (hσ : MatterLattice.IsLatticeSymmetry Λ p
         (e := fun _ ↦ 1) (fun ψ x ↦ (one_mul _).symm) fun _ _ _ _ _ ↦ rfl
       cell_mem := fun X hX v hv ↦ diagonal_mem_wallSpace r hU hb htr
         (mem_of_classSpace_ne_bot hX) (unitDiagonal_apply (hdmem v.val)) fun x y _ h2 _ ↦ by
-          rw [show (wallData Λ s ν₁).d v x = fillSign (isOff false x v.val) from rfl,
-            show (wallData Λ s ν₁).d v y = fillSign (isOff false y v.val) from rfl,
+          rw [show (wallData Λ s ν₁).d v x = boolSign (isOff false x v.val) from rfl,
+            show (wallData Λ s ν₁).d v y = boolSign (isOff false y v.val) from rfl,
             isOff_congr (h2 v.val (Finset.singleton_subset_iff.1 hv))]
       cell_nonempty := fun v ↦ Finset.singleton_nonempty _
       abs_d_le := fun v x ↦ hdmem v.val x
-      d_local := fun v x y hxy ↦ congrArg fillSign
+      d_local := fun v x y hxy ↦ congrArg boolSign
         (isOff_congr (by rw [hxy _ (Finset.mem_singleton_self _)]))
       cell_map := fun v ↦ by
         change ({.inr (σV v.val)} : Finset (E ⊕ V)) = ({.inr v.val} : Finset (E ⊕ V)).map _
         rw [Finset.map_singleton]
         rfl
-      d_map := fun v x y hxy ↦ congrArg fillSign (isOff_of_eq
+      d_map := fun v x y hxy ↦ congrArg boolSign (isOff_of_eq
         (eq_of_fockSymmetry_ne_zero r hU hxy (.inr v.val)))
       transitive := fun v w ↦ by
         obtain ⟨k, hk⟩ := hR.transitive v.val w.val v.property w.property
@@ -510,21 +505,21 @@ theorem IsRing.isBalancedPair {ν₀ : V → Bool} (hR : IsRing Λ s σV e₁ e�
       map_zero := hR.map_alternatingState r hU false
       map_one := hR.map_alternatingState r hU true
       d_zero := fun v ↦ by
-        change fillSign (isOff false (alternatingState n E o s ν₀ false) v.val) = _
+        change boolSign (isOff false (alternatingState n E o s ν₀ false) v.val) = _
         rw [isOff_alternatingState v.property, Bool.xor_false]
         rfl
       d_one := fun v ↦ by
-        change fillSign (isOff false (alternatingState n E o s ν₀ true) v.val) =
-          -fillSign (ν₀ v.val)
+        change boolSign (isOff false (alternatingState n E o s ν₀ true) v.val) =
+          -boolSign (ν₀ v.val)
         rw [isOff_alternatingState v.property]
-        cases ν₀ v.val <;> simp [fillSign]
+        cases ν₀ v.val <;> simp [boolSign]
       sign_mul_self := fun v ↦ by
-        change fillSign _ * fillSign _ = 1
-        cases ν₀ v.val <;> simp [fillSign]
+        change boolSign _ * boolSign _ = 1
+        cases ν₀ v.val <;> simp [boolSign]
       sign_map := fun v ↦ by
-        change fillSign (ν₀ (σV v.val)) = -fillSign (ν₀ v.val)
+        change boolSign (ν₀ (σV v.val)) = -boolSign (ν₀ v.val)
         rw [hR.alternating _ v.property]
-        cases ν₀ v.val <;> simp [fillSign]
+        cases ν₀ v.val <;> simp [boolSign]
       one_mem := hL.one_mem
       cell_mem := hL.cell_mem
       cell_nonempty := hL.cell_nonempty

@@ -56,14 +56,6 @@ theorem HasDefect.of_involution {κ M : Type*} [AddCommGroup M] [Module ℂ M]
     HasDefect b A A :=
   ⟨h, 0, Fin.elim0, Fin.elim0, fun i ↦ i.elim0, by simpa using hc⟩
 
-/-- A multiple by a number of modulus at most one. -/
-theorem IsProductSum.smul {𝔼 κ : Type*} [Fintype 𝔼] {S : Finset 𝔼}
-    {A : Module.End ℂ ((𝔼 → κ) →₀ ℂ)} {N : ℕ} (h : IsProductSum S A N) {z : ℂ} (hz : ‖z‖ ≤ 1) :
-    IsProductSum S (z • A) N := by
-  refine ⟨?_, (h.hasSiteProducts_smul z).mono subset_rfl hz le_rfl⟩
-  obtain ⟨⟨C, hC, h1⟩, -⟩ := h
-  exact ⟨‖z‖ * C, by positivity, h1.smul z⟩
-
 /-- The sign of a set of pairs of commuting self-adjoint operators is self-adjoint. -/
 theorem isAdjoint_pairSign {κ M E : Type*} [AddCommGroup M] [Module ℂ M] {b : Module.Basis κ ℂ M}
     {P : E → Module.End ℂ M} (hc : ∀ e e', Commute (P e) (P e'))

@@ -380,21 +380,6 @@ theorem pull_comp_flow {W : ℓ²(X', ℂ) →L[ℂ] ℓ²(X, ℂ)} {T' Z' : ℓ
     ContinuousLinearMap.comp_assoc _ W, h1, ← ContinuousLinearMap.comp_assoc]
   rfl
 
-omit [DecidableEq X'] in
-theorem cut_single_of_mem {C : Set X} {z : X} (hz : z ∈ C) :
-    cut C (lp.single 2 z (1 : ℂ)) = lp.single 2 z 1 := by
-  refine lp.ext <| funext fun x ↦ ?_
-  by_cases hx : x ∈ C
-  · rw [cut_apply_of_mem hx]
-  · rw [cut_apply_of_notMem hx, lp.single_apply_ne _ _ _ fun h ↦ hx (by rwa [h])]
-
-omit [DecidableEq X'] in
-theorem kernel_conj_cut {C : Set X} (A : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)) {x z : X} (hx : x ∈ C)
-    (hz : z ∈ C) : kernel (cut C * A * cut C) x z = kernel A x z := by
-  change cut C (A (cut C (lp.single 2 z 1))) x = _
-  rw [cut_apply_of_mem hx, cut_single_of_mem hz]
-  rfl
-
 end Pull
 
 /-! ### The difference of two theories -/

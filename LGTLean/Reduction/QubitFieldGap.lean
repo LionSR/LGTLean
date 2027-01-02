@@ -3,7 +3,9 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import LGTLean.Net.RealRotation
 import LGTLean.Reduction.ClusterMatrixGap
+import QICLean.Algebra.Combinatorics.HypercubePhasePotential
 
 /-!
 # Qubits in a field of any direction
@@ -128,14 +130,13 @@ theorem sum_units (f : ℤˣ → ℝ) : ∑ x, f x = f 1 + f (-1) := by
 
 theorem sum_two (f : ZMod 2 → ℝ) : ∑ k, f k = f 0 + f 1 := Fin.sum_univ_two f
 
-theorem two_cases (k : ZMod 2) : k = 0 ∨ k = 1 := by revert k; decide
-
 theorem rot_transpose_mul {c s : ℝ} (h : c ^ 2 + s ^ 2 = 1) : (rot c s)ᵀ * rot c s = 1 := by
   have h01 : (1 : ZMod 2) ≠ 0 := by decide
   have h11 : (-1 : ℤˣ) ≠ 1 := by decide
   ext k k'
   rw [Matrix.mul_apply, sum_units]
-  rcases two_cases k with rfl | rfl <;> rcases two_cases k' with rfl | rfl <;>
+  rcases Hypercube.zmod_two_eq_zero_or_one k with rfl | rfl <;> rcases
+    Hypercube.zmod_two_eq_zero_or_one k' with rfl | rfl <;>
     simp [rot, h01, h01.symm, h11] <;> nlinarith
 
 theorem rot_mul_transpose {c s : ℝ} (h : c ^ 2 + s ^ 2 = 1) : rot c s * (rot c s)ᵀ = 1 := by
@@ -153,7 +154,8 @@ theorem rot_signZ (c s : ℝ) :
   ext k k'
   rw [Matrix.mul_apply, sum_units]
   simp only [signZ, Matrix.mul_diagonal]
-  rcases two_cases k with rfl | rfl <;> rcases two_cases k' with rfl | rfl <;>
+  rcases Hypercube.zmod_two_eq_zero_or_one k with rfl | rfl <;> rcases
+    Hypercube.zmod_two_eq_zero_or_one k' with rfl | rfl <;>
     simp [rot, refl, h01, h01.symm, h11] <;> ring
 
 theorem rot_flipX (c s : ℝ) :
@@ -162,7 +164,8 @@ theorem rot_flipX (c s : ℝ) :
   have h11 : (-1 : ℤˣ) ≠ 1 := by decide
   ext k k'
   rw [Matrix.mul_apply, sum_units, Matrix.mul_apply, Matrix.mul_apply, sum_units, sum_units]
-  rcases two_cases k with rfl | rfl <;> rcases two_cases k' with rfl | rfl <;>
+  rcases Hypercube.zmod_two_eq_zero_or_one k with rfl | rfl <;> rcases
+    Hypercube.zmod_two_eq_zero_or_one k' with rfl | rfl <;>
     simp [rot, refl, flipX, h01, h01.symm, h11, h11.symm] <;> ring
 
 theorem sum_refl_le {p q : ℝ} (h : p ^ 2 + q ^ 2 = 1) (k' : ZMod 2) :
@@ -172,21 +175,8 @@ theorem sum_refl_le {p q : ℝ} (h : p ^ 2 + q ^ 2 = 1) (k' : ZMod 2) :
     refine Real.le_sqrt_of_sq_le ?_
     nlinarith [sq_abs p, sq_abs q, sq_nonneg (|p| - |q|)]
   rw [sum_two]
-  rcases two_cases k' with rfl | rfl <;> simp [refl, h01, h01.symm] <;> linarith
-
-/-- The angle: half of the direction of the field. -/
-theorem exists_rotation (a h : ℝ) : ∃ c s : ℝ, c ^ 2 + s ^ 2 = 1 ∧
-    h = √(a ^ 2 + h ^ 2) * (c ^ 2 - s ^ 2) ∧ a = √(a ^ 2 + h ^ 2) * (2 * c * s) := by
-  set z : ℂ := ⟨h, a⟩ with hz
-  have hn : ‖z‖ = √(a ^ 2 + h ^ 2) := by
-    rw [Complex.norm_def, Complex.normSq_mk]
-    congr 1
-    ring
-  refine ⟨Real.cos (z.arg / 2), Real.sin (z.arg / 2), Real.cos_sq_add_sin_sq _, ?_, ?_⟩
-  · rw [← hn, ← Real.cos_two_mul', mul_div_cancel₀ _ two_ne_zero, Complex.norm_mul_cos_arg]
-  · have h1 : 2 * Real.cos (z.arg / 2) * Real.sin (z.arg / 2) = Real.sin z.arg := by
-      rw [mul_right_comm, ← Real.sin_two_mul, mul_div_cancel₀ _ two_ne_zero]
-    rw [← hn, h1, Complex.norm_mul_sin_arg]
+  rcases Hypercube.zmod_two_eq_zero_or_one k' with rfl | rfl <;> simp [refl, h01, h01.symm] <;>
+    linarith
 
 /-! ### The Hamiltonian -/
 
@@ -243,7 +233,7 @@ theorem sum_tens_refl (ρ : ℝ) (l l' : E → ZMod 2) :
         rw [tens_apply, prod_eq_single e (fun e' _ he ↦ by
           rw [onSites_apply_diag, ite_eq_right he]) fun h ↦ absurd (mem_univ e) h,
           onSites_apply_diag, ite_eq_left rfl]
-        rcases two_cases (l e) with h2 | h2 <;> rw [h2] <;> simp [refl, h01]
+        rcases Hypercube.zmod_two_eq_zero_or_one (l e) with h2 | h2 <;> rw [h2] <;> simp [refl, h01]
         norm_num
     simp only [h1]
     rw [sum_sub_distrib, ← mul_sum, sum_boole, ClusterAlgebra.size, excited, sum_const,

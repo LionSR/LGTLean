@@ -21,7 +21,7 @@ The argument given is the diagonalization of the static lines and examples of ma
 
 ## What is proved in Lean
 
-| Statement | Declaration in `LGTLean/StrongCoupling/` |
+| Statement | Declaration in `LGTLean/Models/StrongCouplingQCD/` |
 |---|---|
 | Fermion modes with the canonical anticommutation relations | `annihilate_mul_create`, `create_mul_create`, `annihilate_mul_annihilate` |
 | The hadron states of a site with `k` quarks of each color, as color singlets | `hadronStates` |
@@ -121,7 +121,7 @@ such rule, see the next section.
 The model of a site is carried over: six flavor labels `u, d, s, u', d', s'`, 18 modes, `B = k - 3`, dimensions
 `1, 56, 490, 980, 490, 56, 1`. The comparison with the path integral of a site was made for two flavors only.
 
-**Lean, sum over all hadron states** (`LGTLean/StrongCoupling/ThreeFlavorsPlaquette.lean`).
+**Lean, sum over all hadron states** (`LGTLean/Models/StrongCouplingQCD/ThreeFlavorsPlaquette.lean`).
 
 | Statement | Declaration |
 |---|---|
@@ -138,7 +138,7 @@ coefficient of a monomial in `det(x)³` with a `3 × 3` matrix `x` of variables.
 three negative terms of a `3 × 3` determinant are equal, so no signs of the variables make all terms positive. For
 `2 × 2` this is possible, in agreement with the rule for two flavors.
 
-**Lean, fixed strange content** (`LGTLean/StrongCoupling/ThreeFlavors.lean`). Two sites, both with baryon number zero, and
+**Lean, fixed strange content** (`LGTLean/Models/StrongCouplingQCD/ThreeFlavors.lean`). Two sites, both with baryon number zero, and
 four exchanges of light pions have the weight `-160/9` (`strangeWeight_exchanges`), if the numbers of quarks with the labels
 `s, s'` are `(0, 0)` at the first and `(3, 0)` at the second site. They are conserved, and the weight is not summed over them.
 The same product of four operators has the trace `36` or `-40` for the two contents (`trace_lightPionProduct_sign`): a

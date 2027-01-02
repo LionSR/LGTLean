@@ -234,33 +234,44 @@ theorem IsLinkBasis.exists_stepMatrix_pair (hT : IsColourBasis T)
       abel
 
 omit [Nonempty n] [DecidableEq ι'] in
-/-- The product of two loops that follow a link in opposite directions, by the entries on it. -/
-theorem IsLinkBasis.loopOperator_cons_mul_cons {e : 𝔼} {s : Bool} {l l' : List (𝔼 × Bool)}
+/-- Moving two steps on a link past the entries on the two remaining paths. -/
+theorem IsLinkBasis.two_steps_linkKet {e : 𝔼} {s t : Bool} {l l' : List (𝔼 × Bool)}
+    (y : 𝔼 → κ) (i j k u v m : n) :
+    (hb.linkOperator (e, s) i j * hb.lineOperator l j k *
+      (hb.linkOperator (e, t) u v * hb.lineOperator l' v m)) (ketL2 y) =
+      hb.lineOperator l j k (hb.lineOperator l' v m
+        (linkKet b y e (stepMatrix D s i j (stepMatrix D t u v (b (y e)))))) := by
+  have h1 : hb.linkOperator (e, s) i j * hb.lineOperator l j k *
+      (hb.linkOperator (e, t) u v * hb.lineOperator l' v m) =
+      hb.lineOperator l j k * hb.lineOperator l' v m *
+        (hb.linkOperator (e, s) i j * hb.linkOperator (e, t) u v) := by
+    have h2 := hb.commute_linkOperator_lineOperator (e, s) l i j j k
+    have h3 := hb.commute_linkOperator_lineOperator (e, t) l' u v v m
+    have h4 := hb.commute_linkOperator_lineOperator (e, s) l' i j v m
+    rw [h2.eq, h3.eq, mul_assoc, ← mul_assoc (hb.linkOperator (e, s) i j), h4.eq]
+    simp only [mul_assoc]
+  have h5 := congrArg (fun A : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ ↦ A (ketL2 y)) h1
+  refine h5.trans ?_
+  change hb.lineOperator l j k (hb.lineOperator l' v m
+    (hb.linkOperator (e, s) i j (hb.linkOperator (e, t) u v (ketL2 y)))) = _
+  have h6 := hb.linkOperator_linkKet (e, t) u v y (b (y e))
+  rw [linkKet_basis] at h6
+  rw [h6]
+  exact congrArg _ (congrArg _ (hb.linkOperator_linkKet (e, s) i j y _))
+
+omit [Nonempty n] [DecidableEq ι'] in
+/-- The product of two loops through a common link, by the entries on it. -/
+theorem IsLinkBasis.loopOperator_cons_mul_cons {e : 𝔼} {s t : Bool} {l l' : List (𝔼 × Bool)}
     (y : 𝔼 → κ) :
-    hb.loopOperator ((e, s) :: l) (hb.loopOperator ((e, !s) :: l') (ketL2 y)) =
+    hb.loopOperator ((e, s) :: l) (hb.loopOperator ((e, t) :: l') (ketL2 y)) =
       ∑ p : n × n, ∑ q : n × n, hb.lineOperator l p.2 p.1 (hb.lineOperator l' q.2 q.1
-        (linkKet b y e (stepMatrix D s p.1 p.2 (stepMatrix D (!s) q.1 q.2 (b (y e)))))) := by
+        (linkKet b y e (stepMatrix D s p.1 p.2 (stepMatrix D t q.1 q.2 (b (y e)))))) := by
   rw [hb.loopOperator_cons, hb.loopOperator_cons, _root_.sum_apply]
   refine Finset.sum_congr rfl fun p _ ↦ ?_
   rw [_root_.sum_apply, map_sum]
   refine Finset.sum_congr rfl fun q _ ↦ ?_
-  have h1 : hb.linkOperator (e, s) p.1 p.2 * hb.lineOperator l p.2 p.1 *
-      (hb.linkOperator (e, !s) q.1 q.2 * hb.lineOperator l' q.2 q.1) =
-      hb.lineOperator l p.2 p.1 * hb.lineOperator l' q.2 q.1 *
-        (hb.linkOperator (e, s) p.1 p.2 * hb.linkOperator (e, !s) q.1 q.2) := by
-    have h2 := hb.commute_linkOperator_lineOperator (e, s) l p.1 p.2 p.2 p.1
-    have h3 := hb.commute_linkOperator_lineOperator (e, !s) l' q.1 q.2 q.2 q.1
-    have h4 := hb.commute_linkOperator_lineOperator (e, s) l' p.1 p.2 q.2 q.1
-    rw [h2.eq, h3.eq, mul_assoc, ← mul_assoc (hb.linkOperator (e, s) p.1 p.2), h4.eq]
-    simp only [mul_assoc]
-  have h5 := congrArg (fun A : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ ↦ A (ketL2 y)) h1
-  refine h5.trans ?_
-  change hb.lineOperator l p.2 p.1 (hb.lineOperator l' q.2 q.1
-    (hb.linkOperator (e, s) p.1 p.2 (hb.linkOperator (e, !s) q.1 q.2 (ketL2 y)))) = _
-  have h6 := hb.linkOperator_linkKet (e, !s) q.1 q.2 y (b (y e))
-  rw [linkKet_basis] at h6
-  rw [h6]
-  exact congrArg _ (congrArg _ (hb.linkOperator_linkKet (e, s) p.1 p.2 y _))
+  exact hb.two_steps_linkKet (e := e) (s := s) (t := t) (l := l) (l' := l')
+    y p.1 p.2 p.1 q.1 q.2 q.1
 
 /-- **Two loops in opposite directions on a link**: without flux on this link, or with that of the
 adjoint representation. -/

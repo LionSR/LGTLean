@@ -26,6 +26,7 @@ and the inequality of Griffiths give the correlation for the distance `2 r` alon
 This file mentions no gauge theory; it belongs in QICLean.
 -/
 
+open LGT.GroupElement (sgn)
 open Finset Matrix Filter LGT.FieldResponse
 open scoped Topology
 
@@ -216,12 +217,13 @@ variable {a b : ℝ} {i₀ : (Fin 2 → ZMod l) → ℤ₂}
 theorem sq_pairSign (p q : Fin 2 → ZMod l) (U : (Fin 2 → ZMod l) → ℤ₂) :
     pairSign p q U ^ 2 = 1 := by
   rw [pairSign]
-  rcases signR_eq (U p) with h | h <;> rcases signR_eq (U q) with h' | h' <;> rw [h, h'] <;>
+  rcases GroupElement.sgn_eq (U p) with h | h <;> rcases GroupElement.sgn_eq (U q) with h' | h' <;>
+      rw [h, h'] <;>
     norm_num
 
 theorem pairSign_flipAll (p q : Fin 2 → ZMod l) (U : (Fin 2 → ZMod l) → ℤ₂) :
     pairSign p q (flipAll U) = pairSign p q U := by
-  have h : ∀ p, signR (flipAll U p) = -signR (U p) := fun p ↦ signR_ofAdd_mul _
+  have h : ∀ p, sgn (flipAll U p) = -sgn (U p) := fun p ↦ signR_ofAdd_mul _
   rw [pairSign, pairSign, h, h]
   ring
 
@@ -233,7 +235,7 @@ theorem groundPair_self (p : Fin 2 → ZMod l) : groundPair l a b i₀ p p = 1 :
   rw [groundPair, ← sum_eigenfunction_sq a b i₀]
   refine sum_congr rfl fun U _ ↦ ?_
   have h1 := sq_pairSign p p U
-  rcases signR_eq (U p) with h | h <;> simp [pairSign, h]
+  rcases GroupElement.sgn_eq (U p) with h | h <;> simp [pairSign, h]
 
 theorem groundPair_le_one (p q : Fin 2 → ZMod l) : groundPair l a b i₀ p q ≤ 1 := by
   rw [groundPair, ← sum_eigenfunction_sq a b i₀]
@@ -303,14 +305,14 @@ end Pair
 
 theorem isingPotential_eq (a : ℝ) (U : (Fin 2 → ZMod l) → ℤ₂) :
     isingPotential (fun _ ↦ 1) a U = -(a * ∑ ν : Fin 2, ∑ x : Fin 2 → ZMod l,
-      (1 - signR (U x) * signR (U (x + Pi.single ν 1)))) := by
+      (1 - sgn (U x) * sgn (U (x + Pi.single ν 1)))) := by
   rw [isingPotential, Fintype.sum_prod_type, sum_comm]
   simp [sgnR]
 
 theorem sum_links_comp (π : Equiv.Perm (Fin 2 → ZMod l)) (U : (Fin 2 → ZMod l) → ℤ₂) {ν μ : Fin 2}
     (h : ∀ x, π (x + Pi.single ν 1) = π x + Pi.single μ 1) :
-    ∑ x : Fin 2 → ZMod l, (1 - signR (U (π x)) * signR (U (π (x + Pi.single ν 1)))) =
-      ∑ x : Fin 2 → ZMod l, (1 - signR (U x) * signR (U (x + Pi.single μ 1))) := by
+    ∑ x : Fin 2 → ZMod l, (1 - sgn (U (π x)) * sgn (U (π (x + Pi.single ν 1)))) =
+      ∑ x : Fin 2 → ZMod l, (1 - sgn (U x) * sgn (U (x + Pi.single μ 1))) := by
   exact Fintype.sum_equiv π _ _ fun x ↦ by rw [h]
 
 theorem isingPotential_add (a : ℝ) (d : Fin 2 → ZMod l) (U : (Fin 2 → ZMod l) → ℤ₂) :
@@ -345,9 +347,9 @@ theorem isingPotential_reflectAxis (a : ℝ) (ν : Fin 2) (U : (Fin 2 → ZMod l
       · rw [Pi.add_apply, reflectAxis_apply, reflectAxis_apply, Function.update_of_ne hi,
           Function.update_of_ne hi, Pi.add_apply, Pi.single_eq_of_ne hi, add_zero, add_zero]
     refine Eq.trans ?_ (Equiv.sum_comp ((Equiv.addRight (Pi.single μ 1)).trans (reflectAxis μ))
-      fun x ↦ 1 - signR (U x) * signR (U (x + Pi.single μ 1)))
+      fun x ↦ 1 - sgn (U x) * sgn (U (x + Pi.single μ 1)))
     refine sum_congr rfl fun x _ ↦ ?_
-    rw [Equiv.trans_apply, Equiv.coe_addRight, h1, mul_comm (signR (U (reflectAxis μ x)))]
+    rw [Equiv.trans_apply, Equiv.coe_addRight, h1, mul_comm (sgn (U (reflectAxis μ x)))]
   · have h1 : ∀ x : Fin 2 → ZMod l, reflectAxis ν (x + Pi.single μ 1) =
         reflectAxis ν x + Pi.single μ 1 := fun x ↦ by
       funext i
@@ -370,7 +372,7 @@ theorem isingPotential_swapAxes (a : ℝ) (U : (Fin 2 → ZMod l) → ℤ₂) :
   rw [isingPotential_eq, isingPotential_eq]
   congr 2
   refine Eq.trans ?_ (Equiv.sum_comp (Equiv.addRight (1 : Fin 2)) fun ν ↦ ∑ x : Fin 2 → ZMod l,
-    (1 - signR (U x) * signR (U (x + Pi.single ν 1))))
+    (1 - sgn (U x) * sgn (U (x + Pi.single ν 1))))
   refine sum_congr rfl fun ν _ ↦ ?_
   have h1 : ∀ x : Fin 2 → ZMod l, swapAxes (x + Pi.single ν 1) =
       swapAxes x + Pi.single (ν + 1) 1 := fun x ↦ by

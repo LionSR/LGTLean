@@ -411,7 +411,7 @@ theorem basisMatrix_fermion (g : G) :
 theory**: with a site of two-colour fermions on every vertex and the untruncated link with all
 spins and the normalized Clebsch–Gordan link variable on every link, the state lies in the
 physical subspace of the gauge system of `LGT.SU2Lattice.Untruncated.hamiltonian`. For the gauge
-group `SU(2)` itself `ρ` is `LGT.fundamentalRep`. Source: arXiv:1511.08426, `Lsym` (lines 341–345)
+group `SU(2)` itself `ρ` is `LGT.doublet`. Source: arXiv:1511.08426, `Lsym` (lines 341–345)
 and `CGtensor` (lines 325–331). -/
 theorem fermionVector_mem_physical (α : V → ℕ → ℕ → ℕ → ℕ → Fin 3 → ℕ → ℕ → ℂ)
     (hβ : ∀ e, (support (β e)).Finite) :

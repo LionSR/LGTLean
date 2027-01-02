@@ -50,12 +50,6 @@ variable {G : Type*} [Group G] [TopologicalSpace G] [CompactSpace G] [Measurable
 def electricLinkWeight (hb : IsLinkBasis μ hD hU T b ev o c₀) (s : ℝ) (x y : G) : ℂ :=
   ∫ u, limitKernel b hb.finite (fun t ↦ Real.exp (-(s * t))) u (x⁻¹ * u * y) ∂μ
 
-include hb in
-theorem summable_exp_ev (hT : IsColourBasis T) {s : ℝ} (hs : 0 < s) :
-    Summable fun k ↦ Real.exp (-(s * ev k)) := by
-  obtain ⟨Z, hZ⟩ := exists_sum_exp_casimir_le μ hD hU hT hs
-  exact summable_of_sum_le (fun _ ↦ (Real.exp_pos _).le) (hZ hb.haarInner_eq hb.casimir_eq)
-
 omit [μ.IsOpenPosMeasure] in
 include hb in
 /-- The matrix elements of the translations are at most one. -/

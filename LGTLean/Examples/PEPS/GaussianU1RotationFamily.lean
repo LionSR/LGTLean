@@ -407,13 +407,6 @@ private theorem of_eq_smul (hL : 2 ∣ L) {T : Matrix (Fin 5) (Fin 4) ℂ} {t y 
   rw [alpha_translationForm hx hy, beta_translationForm hx hy] at h1 h2
   exact ⟨h1, h2⟩
 
-private theorem exp_quarter_sq' : Complex.exp (Real.pi / 4 * Complex.I) ^ 2 = Complex.I := by
-  rw [← Complex.exp_natCast_mul]
-  conv_rhs => rw [← Complex.exp_pi_div_two_mul_I]
-  congr 1
-  push_cast
-  ring
-
 private theorem ne_zero_of_real {T : Matrix (Fin 5) (Fin 4) ℂ} (hL : 2 ∣ L)
     (h : ∀ (χ : AddChar (ZMod L × ZMod L) ℂ) (kx ky : ℝ), χ (1, 0) = Complex.exp (kx * Complex.I) →
       χ (0, 1) = Complex.exp (ky * Complex.I) → alpha T χ = 0 → beta T χ ≠ 0) :
@@ -446,7 +439,7 @@ theorem projectedState_ne_smul_of_four_dvd (hL : 2 ∣ L) (h4 : 4 ∣ L) :
       χ (1, 0) = Complex.exp (kx * Complex.I) → χ (0, 1) = Complex.exp (ky * Complex.I) →
         beta T χ = 2 * (1 + Complex.sin kx * Complex.sin ky) * Complex.sin kx -
           2 * (1 - Complex.sin kx * Complex.sin ky) * Complex.sin ky * Complex.I := fun hx hy ↦ by
-    rw [hT, beta_rotForm_zero hx hy exp_quarter_sq', hw]
+    rw [hT, beta_rotForm_zero hx hy exp_quarter_sq, hw]
     ring
   have h0 : (state (stagger hL) T).projectedState 1 ≠ 0 := by
     refine ne_zero_of_real hL fun χ kx ky hx hy h1 h2 ↦ ?_
@@ -493,7 +486,7 @@ theorem projectedState_ne_smul_of_six_le (hL : 2 ∣ L) (h6 : 6 ≤ L) :
           (Complex.exp (Real.pi / 4 * Complex.I) / 2))).projectedState 1 ≠
         c • (state (stagger hL)
           (U1.translationForm (Complex.exp (Real.pi / 4 * Complex.I)) t y z)).projectedState 1 := by
-  have hp := exp_quarter_sq'
+  have hp := exp_quarter_sq
   set ηp := Complex.exp (Real.pi / 4 * Complex.I)
   set T := U1.rotForm ηp 1 1 1 0 0 (ηp ^ 3 / 2) (ηp / 2) with hT
   have hw : (ηp / 2) ^ 2 = Complex.I / 4 := by

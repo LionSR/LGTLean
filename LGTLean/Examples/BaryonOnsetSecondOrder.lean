@@ -120,7 +120,7 @@ theorem card_filter_incident_hypercubicTorus {L d : ℕ} [Fact (1 < L)] [NeZero 
 `Δ`. -/
 theorem abs_minMaxValue_torus_sub_le (hN : 3 ≤ N) [Nontrivial (Fin N)] {κ : Type}
     {b : Module.Basis κ ℂ (Space (specialUnitaryHom (Fin N)))} {ev : κ → ℝ} {o : κ}
-    (hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b ev o
+    (hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem T b ev o
       (fundamentalCasimir (Fin N))) (hd : 1 ≤ d) (hθ : 0 < θ) (hβ : ∀ p, ‖β p‖ ≤ θ)
     (ht : ∀ e, ‖t e‖ ≤ θ) {Δ : ℝ} (hΔ : 160 * Real.exp 1 * N * d * θ ≤ Δ)
     (hσ : Δ ≤ a₀ * fundamentalCasimir (Fin N)) (hm : ∀ x, Δ ≤ |m x|) :
@@ -164,7 +164,7 @@ theorem abs_minMaxValue_torus_sub_le (hN : 3 ≤ N) [Nontrivial (Fin N)] {κ : T
       minMaxValueOn (productBasis (fun _ ↦ basis (Fin N)) fun _ : (Fin d → ZMod L) × Fin d ↦ b)
         H ⊤ 0 := fun H ↦ by
     rw [minMaxValue, rayleighBounds_eq _ μ continuous_specialUnitaryHom
-      specialUnitaryHom_mem_unitaryGroup hb.haarInner_eq]
+      specialUnitaryHom_mem hb.haarInner_eq]
     rfl
   rw [hval]
   refine key.trans ?_
@@ -215,7 +215,7 @@ include hN hd hθ hm hβ ht hσ hM
 /-- The energy of the half filled lattice to second order. -/
 theorem abs_quarkEnergy_half_sub_le {κ : Type}
     {b : Module.Basis κ ℂ (Space (specialUnitaryHom (Fin N)))} {ev : κ → ℝ} {o : κ}
-    (hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b ev o
+    (hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem T b ev o
       (fundamentalCasimir (Fin N))) {N₀ : ℕ} (hN₀ : 2 * N₀ = N * Fintype.card (Fin d → ZMod L)) :
     |quarkEnergy hT μ a₀ m β t N₀ - (-(N * Fintype.card (Fin d → ZMod L) / 2 * M) -
         ∑ p, loopNormSq (specialUnitaryHom (Fin N)) (hypercubicTorus L d) b
@@ -234,7 +234,7 @@ theorem abs_quarkEnergy_half_sub_le {κ : Type}
   have h3 := (quarkEnergy_half hT μ (N₀ := N₀) hd hθ hm hβ ht (by rwa [Fintype.card_fin])
     (by rwa [Fintype.card_fin]) (by rwa [Fintype.card_fin])).2
   rw [(hK.minMaxValue_gap μ continuous_specialUnitaryHom
-    specialUnitaryHom_mem_unitaryGroup hT).1] at h3
+    specialUnitaryHom_mem hT).1] at h3
   change _ = minMaxValue _ _ (massiveHamiltonian (Λ := hypercubicTorus L d) hT β
     (hypercubicSquares L d) t (fun _ ↦ a₀) m) ⊤ 0 at h3
   have h8 : ∀ e, hopGain (Fin N) (hypercubicTorus L d) m t (a₀ * fundamentalCasimir (Fin N)) e =
@@ -386,7 +386,7 @@ theorem mul_sub_le_quarkEnergy_sub {τ : ℝ} (hτ : ∀ e, ‖t e‖ = τ) {N�
         (hypercubicSquares L d) t (fun _ ↦ a₀) fun x ↦ m x - M)
           (numberSector (specialUnitaryHom (Fin N)) (hypercubicTorus L d) m N₁) 0 + M * N₁ := by
     rw [quarkEnergy, minMaxValue, rayleighBounds_eq _ μ continuous_specialUnitaryHom
-      specialUnitaryHom_mem_unitaryGroup hb.haarInner_eq]
+      specialUnitaryHom_mem hb.haarInner_eq]
     exact minMaxValueOn_numberSector_sub M hne
       (bddBelow_minMaxBoundsOn_massiveHamiltonian hb hK (fun x ↦ m x - M) _ 0)
   obtain ⟨Φ₀, hΦ₀, hΦ₀0⟩ := (Submodule.ne_bot_iff _).1 hne

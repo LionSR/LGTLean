@@ -79,5 +79,5 @@ namespace `LGT.ClusterDuality`):
 | It is invariant under D_{R,1} and τ⁶ | `groundState_dual`, `groundState_shift` |
 
 **Not in Lean:** the gap and the uniqueness among Bratteli–Robinson ground states (argument above);
-the second example, which is checked only by `scripts/check_kw_nonpalindromic_lsm.py` (exact Pauli
+the second example, which is checked only by `scripts/numerics/check_kw_nonpalindromic_lsm.py` (exact Pauli
 arithmetic, independent of the search), as is the first.

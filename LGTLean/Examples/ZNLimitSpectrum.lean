@@ -3,7 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Examples.ZNLimitConfinement
+import LGTLean.Models.PureFlux.ZNLimitConfinement
 import LGTLean.Net.MinMaxValue
 
 /-!
@@ -11,9 +11,9 @@ import LGTLean.Net.MinMaxValue
 
 The review of Zohar, Cirac and Reznik states that the `ℤ_N` Hamiltonian
 `H_N = -(λ/2) Σ_e (P_e + P_e†) - (1/2) Σ_p (Q₁ Q₂ Q₃† Q₄† + h.c.)` "tend[s] to the Abelian
-Kogut–Susskind Hamiltonian `eq:abKS`" as `N → ∞`. `LGTLean.Examples.ZNLimit` fixes the scaling
+Kogut–Susskind Hamiltonian `eq:abKS`" as `N → ∞`. `LGTLean.Models.PureFlux.ZNLimit` fixes the scaling
 `λ = g² / δ²`, `δ = 2π / N`, with plaquette coupling `1 / g²`, and compares `H_N + λ |E|` with
-`H_KS` on a fixed flux window; `LGTLean.Examples.ZNLimitConfinement` confines the low-energy
+`H_KS` on a fixed flux window; `LGTLean.Models.PureFlux.ZNLimitConfinement` confines the low-energy
 states of the untruncated `ℤ_N` theory to a window, uniformly in `N`. This file combines the two
 into the convergence of the low spectrum on the whole flux space.
 
@@ -56,7 +56,7 @@ monotonicity of a nonnegative diagonal term under a coordinate projection are us
 
 The statement is, for every `k`, the convergence of the `k`-th eigenvalue of `H_N + λ |E|` to the
 `k`-th min–max value of `H_KS` over the finitely supported wave functions, with the scaling
-`λ = g² / δ²` and plaquette coupling `1 / g²` of `LGTLean.Examples.ZNLimit`. That these min–max
+`λ = g² / δ²` and plaquette coupling `1 / g²` of `LGTLean.Models.PureFlux.ZNLimit`. That these min–max
 values are the eigenvalues of the self-adjoint closure of `H_KS` (which has compact resolvent) is
 the analytic theory of the untruncated Hamiltonian, outside the library's scope. The convergence
 of the operators themselves is `LGTLean.Examples.ZNLimitOperator`. See

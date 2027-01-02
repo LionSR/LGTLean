@@ -50,7 +50,8 @@ variable {X Y Z : Type*} (e : Z ≃ Y × X)
 def tensorL2 (v : ℓ²(Y, ℂ)) (u : ℓ²(X, ℂ)) : ℓ²(Z, ℂ) :=
   ⟨fun z ↦ v (e z).1 * u (e z).2, memℓp_two_of_summable (by
     have h1 : Summable fun q : Y × X ↦ ‖v q.1‖ ^ 2 * ‖u q.2‖ ^ 2 :=
-      (summable_norm_sq v).mul_of_nonneg (summable_norm_sq u) (fun _ ↦ sq_nonneg _)
+      (LGT.FluxTail.summable_norm_sq v).mul_of_nonneg (LGT.FluxTail.summable_norm_sq u)
+        (fun _ ↦ sq_nonneg _)
         fun _ ↦ sq_nonneg _
     exact ((e.summable_iff).2 h1).congr fun z ↦ by simp [mul_pow])⟩
 
@@ -261,7 +262,8 @@ theorem potentialEnergy_tensorL2 {X Y Z : Type*} (e : Z ≃ Y × X) {w : X → �
       congr 1
       ring
   rw [tsum_congr h1, ENNReal.tsum_mul_right, ← ENNReal.ofReal_tsum_of_nonneg
-    (fun _ ↦ sq_nonneg _) (summable_norm_sq v), (hasSum_norm_sq _).tsum_eq, hv, one_pow,
+    (fun _ ↦ sq_nonneg _) (LGT.FluxTail.summable_norm_sq v),
+      (LGT.FluxTail.hasSum_norm_sq _).tsum_eq, hv, one_pow,
     ENNReal.ofReal_one, one_mul]
 
 theorem tensorL2_swap {X Y Z : Type*} (e : Z ≃ Y × X) (v : ℓ²(Y, ℂ)) (u : ℓ²(X, ℂ)) :

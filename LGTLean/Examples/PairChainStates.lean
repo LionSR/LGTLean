@@ -259,9 +259,6 @@ theorem hop_backward_mulVec (hD : ∀ g, D g ∈ Matrix.unitaryGroup n ℂ) (e :
 
 /-! ### The states of the pairs -/
 
-/-- The filling of the vacuum: the vertices with an even number are empty. -/
-def evenFilling (v : Fin (L + 1)) : ℤˣ := (-1) ^ v.1
-
 variable (n) in
 /-- **The fermions of a configuration of quarks**: a quark at a vertex exchanges empty and full. -/
 def occupation (d : Fin (L + 1) → Bool) (v : Fin (L + 1)) : Finset n :=
@@ -290,9 +287,9 @@ theorem occupation_injective : Function.Injective (occupation n (L := L)) := fun
 
 omit [LinearOrder n] in
 theorem fillingDefect_occupation (d : Fin (L + 1) → Bool) (v : Fin (L + 1)) :
-    fillingDefect evenFilling v (occupation n d v) = if d v = true then 1 else 0 := by
-  have h1 : evenFilling v = 1 ↔ v.1 % 2 = 0 := by
-    rw [evenFilling]
+    fillingDefect (chainStaggering _) v (occupation n d v) = if d v = true then 1 else 0 := by
+  have h1 : (chainStaggering _) v = 1 ↔ v.1 % 2 = 0 := by
+    rw [chainStaggering]
     rcases Nat.even_or_odd v.1 with h | h
     · simp [h.neg_one_pow, Nat.even_iff.1 h]
     · simp [h.neg_one_pow, Nat.odd_iff.1 h]
@@ -559,13 +556,13 @@ theorem isFluxEnergy_pairFluxEnergy {a : ℝ} (ha : 0 < a) (hc : ∃ g, colourCh
 
 omit [Unique n] in
 theorem noFlux_mulVec (e : Fin L) (f : ChainConf G n L → ℂ) (q : ChainConf G n L) :
-    ((𝕊).linkEmb e (noFlux G) *ᵥ f) q =
+    ((𝕊).linkEmb e (GroupElement.zeroFlux G) *ᵥ f) q =
       (Fintype.card G : ℂ)⁻¹ * ∑ h, f (Function.update q.1 e h, q.2) := by
-  have h1 : ∀ q' : ChainConf G n L, (𝕊).linkEmb e (noFlux G) q q' * f q' =
+  have h1 : ∀ q' : ChainConf G n L, (𝕊).linkEmb e (GroupElement.zeroFlux G) q q' * f q' =
       ∑ h, if q' = (Function.update q.1 e h, q.2) then (Fintype.card G : ℂ)⁻¹ * f q' else 0 :=
       fun q' ↦ by
     refine (congrArg (· * f q') (GroupElement.matrixSystem_linkEmb_apply (chain L)
-      (fun v ↦ basisMatter D (χ v)) e (noFlux G) q q')).trans ?_
+      (fun v ↦ basisMatter D (χ v)) e (GroupElement.zeroFlux G) q q')).trans ?_
     have h2 : ∀ h : G, q' = (Function.update q.1 e h, q.2) ↔
         (q.2 = q'.2 ∧ ∀ w, w ≠ e → q.1 w = q'.1 w) ∧ q'.1 e = h := fun h ↦ by
       constructor
@@ -587,7 +584,7 @@ theorem noFlux_mulVec (e : Fin L) (f : ChainConf G n L → ℂ) (q : ChainConf G
 
 /-- **The flux of the states of the pairs**: the projection on the state of a link without flux. -/
 theorem noFlux_mulVec_pairState (e : Fin L) (d : Fin (L + 1) → Bool) :
-    (𝕊).linkEmb e (noFlux G) *ᵥ pairState D z d = open Classical in
+    (𝕊).linkEmb e (GroupElement.zeroFlux G) *ᵥ pairState D z d = open Classical in
       if ∀ g, (colourChar D g : ℂ) ^ (charge d e - 1) = 1 then pairState D z d else 0 := by
   have hG : (Fintype.card G : ℂ) ≠ 0 := Nat.cast_ne_zero.2 Fintype.card_ne_zero
   funext q
@@ -625,10 +622,10 @@ theorem noFlux_mulVec_pairState (e : Fin L) (d : Fin (L + 1) → Bool) :
 
 /-- **The electric energy of the states of the pairs.** -/
 theorem fluxEnergy_mulVec_pairState (a : ℝ) (e : Fin L) (d : Fin (L + 1) → Bool) :
-    (𝕊).linkEmb e ((a : ℂ) • (1 - noFlux G)) *ᵥ pairState D z d =
+    (𝕊).linkEmb e ((a : ℂ) • (1 - GroupElement.zeroFlux G)) *ᵥ pairState D z d =
       (pairFluxEnergy D a (charge d e) : ℂ) • pairState D z d := by
-  have h2 : (𝕊).linkEmb e ((a : ℂ) • (1 - noFlux G)) =
-      (a : ℂ) • (1 - (𝕊).linkEmb e (noFlux G)) := by
+  have h2 : (𝕊).linkEmb e ((a : ℂ) • (1 - GroupElement.zeroFlux G)) =
+      (a : ℂ) • (1 - (𝕊).linkEmb e (GroupElement.zeroFlux G)) := by
     rw [map_smul, map_sub, map_one]
   rw [h2, smul_mulVec, sub_mulVec, one_mulVec,
     noFlux_mulVec_pairState, pairFluxEnergy]
@@ -636,10 +633,12 @@ theorem fluxEnergy_mulVec_pairState (a : ℝ) (e : Fin L) (d : Fin (L + 1) → B
 
 /-- **The number of quarks in the states of the pairs.** -/
 theorem number_mulVec_pairState (d : Fin (L + 1) → Bool) :
-    (∑ v, (𝕊).excitationNumber evenFilling (fun _ ↦ numberOp n) (fun _ ↦ Fintype.card n) v) *ᵥ
+    (∑ v, (𝕊).excitationNumber (chainStaggering _) (fun _ ↦ numberOp n) (fun _ ↦ Fintype.card n) v)
+        *ᵥ
       pairState D z d = (PairChain.number d : ℂ) • pairState D z d := by
   funext q
-  rw [sum_congr rfl fun v _ ↦ excitationNumber_eq χ evenFilling v, sum_mulVec, Finset.sum_apply]
+  rw [sum_congr rfl fun v _ ↦ excitationNumber_eq χ (chainStaggering _) v, sum_mulVec,
+      Finset.sum_apply]
   simp only [mulVec_diagonal]
   rw [← sum_mul, Pi.smul_apply, smul_eq_mul]
   by_cases hq : q.2 = occupation n d
@@ -654,7 +653,7 @@ theorem number_mulVec_pairState (d : Fin (L + 1) → Bool) :
 of pairs with the amplitudes `-|t_e|`. -/
 theorem hamiltonian_mulVec_pairState (hD : ∀ g, D g ∈ Matrix.unitaryGroup n ℂ) (a M : ℝ)
     {t : Fin L → ℂ} (ht : ∀ e, t e ≠ 0) (d : Fin (L + 1) → Bool) :
-    chainQuenchHamiltonian D χ evenFilling a M t *ᵥ pairState D (fun e ↦ -(t e / ‖t e‖)) d =
+    chainQuenchHamiltonian D χ (chainStaggering _) a M t *ᵥ pairState D (fun e ↦ -(t e / ‖t e‖)) d =
       (energy (pairFluxEnergy D a) M d : ℂ) • pairState D (fun e ↦ -(t e / ‖t e‖)) d -
         ∑ e : Fin L, if d e.castSucc = d e.succ then
           (‖t e‖ : ℂ) • pairState D (fun e ↦ -(t e / ‖t e‖)) (PairChain.flip e d) else 0 := by
@@ -691,17 +690,18 @@ theorem hamiltonian_mulVec_pairState (hD : ∀ g, D g ∈ Matrix.unitaryGroup n 
           smul_smul, h2, neg_smul]
     · rw [ite_eq_right fun h5 ↦ h h5.1, ite_eq_right fun h5 ↦ h h5.1, ite_eq_right h, smul_zero,
         smul_zero, add_zero, neg_zero]
-  have h3 : (quenchModel (Λ := chain L) (D := D) χ (fun _ ↦ (a : ℂ) • (1 - noFlux G))
+  have h3 : (quenchModel (Λ := chain L) (D := D) χ (fun _ ↦ (a : ℂ) • (1 - GroupElement.zeroFlux G))
       (fun _ ↦ fluxEnergy_mem_invariants D a) (P := Empty) (fun q ↦ q.elim) (fun q ↦ q.elim)
         t).fermionicHamiltonian (fun _ ↦ parityOp n) *ᵥ pairState D z d =
-      ∑ e, (𝕊).linkEmb e ((a : ℂ) • (1 - noFlux G)) *ᵥ pairState D z d +
+      ∑ e, (𝕊).linkEmb e ((a : ℂ) • (1 - GroupElement.zeroFlux G)) *ᵥ pairState D z d +
         ∑ e, (t e • ((𝕊).fermionHopping (fun _ ↦ parityOp n) (.forward e (.nil _)) *ᵥ
           pairState D z d) + star (t e) • ((𝕊).fermionHopping (fun _ ↦ parityOp n)
             (.backward e (.nil _)) *ᵥ pairState D z d)) := by
     rw [KogutSusskind.fermionicHamiltonian_eq, add_mulVec, sum_mulVec]
     congr 1
     have h4 : ∀ v, (𝕊).matterEmb v ((quenchModel (Λ := chain L) (D := D) χ
-        (fun _ ↦ (a : ℂ) • (1 - noFlux G)) (fun _ ↦ fluxEnergy_mem_invariants D a) (P := Empty)
+        (fun _ ↦ (a : ℂ) • (1 - GroupElement.zeroFlux G)) (fun _ ↦ fluxEnergy_mem_invariants D a) (P
+            := Empty)
           (fun q ↦ q.elim) (fun q ↦ q.elim) t).mass v) = 0 := fun v ↦
       map_zero ((𝕊).matterEmb v)
     rw [sum_eq_zero fun v _ ↦ h4 v, univ_eq_empty, sum_empty, zero_add, zero_add,
@@ -727,7 +727,8 @@ def pairMatrix (z : Fin L → ℂ) : Matrix (ChainConf G n L) (Conf L) ℂ :=
 theorem amplitude_pairState (hD : ∀ g, D g ∈ Matrix.unitaryGroup n ℂ) (a M : ℝ)
     {t : Fin L → ℂ} (ht : ∀ e, t e ≠ 0) (u : ℂ) (x y : Conf L) :
     star (pairState D (fun e ↦ -(t e / ‖t e‖)) y.1) ⬝ᵥ NormedSpace.exp (u •
-      chainQuenchHamiltonian D χ evenFilling a M t) *ᵥ pairState D (fun e ↦ -(t e / ‖t e‖)) x.1 =
+      chainQuenchHamiltonian D χ (chainStaggering _) a M t) *ᵥ pairState D (fun e ↦ -(t e / ‖t e‖))
+          x.1 =
         NormedSpace.exp (u • (ham (pairFluxEnergy D a) (fun e ↦ ‖t e‖) M).map Complex.ofReal)
           y x := by
   set z : Fin L → ℂ := fun e ↦ -(t e / ‖t e‖) with hz
@@ -736,7 +737,7 @@ theorem amplitude_pairState (hD : ∀ g, D g ∈ Matrix.unitaryGroup n ℂ) (a M
     rw [norm_neg, norm_div, Complex.norm_real, norm_norm, div_self (norm_ne_zero_iff.2 (ht e))]
   set V := pairMatrix D z with hV
   set h := (ham (pairFluxEnergy D a) (fun e ↦ ‖t e‖) M).map Complex.ofReal with hh
-  set H := chainQuenchHamiltonian D χ evenFilling a M t with hH
+  set H := chainQuenchHamiltonian D χ (chainStaggering _) a M t with hH
   have hcol : ∀ (A : Matrix (ChainConf G n L) (ChainConf G n L) ℂ) q x,
       (A * V) q x = (A *ᵥ pairState D z x.1) q := fun A q x ↦ rfl
   have hint : H * V = V * h := by

@@ -421,6 +421,14 @@ theorem monomial_isoModes [DecidableEq V] [DecidableEq E] [DecidableEq N] [Decid
 
 end IsoModes
 
+/-- A fourth root of `-1` has norm one. -/
+theorem star_mul_self_of_pow_four {η : ℂ} (hη : η ^ 4 = -1) : star η * η = 1 := by
+  have h : ‖η‖ = 1 := by
+    have h1 : ‖η‖ ^ 4 = 1 := by rw [← norm_pow, hη, norm_neg, norm_one]
+    exact (pow_eq_one_iff_of_nonneg (norm_nonneg _) (by norm_num)).mp h1
+  rw [mul_comm, RCLike.star_def, Complex.mul_conj, Complex.normSq_eq_norm_sq, h]
+  norm_num
+
 end FermionicPEPS
 
 end LGT

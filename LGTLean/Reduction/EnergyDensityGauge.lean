@@ -265,7 +265,7 @@ theorem groundEnergy_interactionOp_sub_le [Fintype E] [Fintype P]
   classical
   have hb := isL2Bounded_interactionOp (plaq := plaq) (β := β) (t := t) h
   simp only [groundEnergyOn_eq (IsL2Bounded.sum Finset.univ fun k _ ↦ hb k)]
-  rw [extend_sum _ fun k _ ↦ hb k]
+  rw [ManyBody.extendL2_sum _ fun k _ ↦ hb k]
   refine (isLocal_interactionOp h hunit hU h0 hp).groundEnergy_sub_le hd0 hv0 hd
     (fun e ↦ (Finset.sum_le_sum fun k _ ↦ norm_extendL2_le ?_ (hb k)).trans ?_) hG
     ⟨(Classical.arbitrary Y, fun _ ↦ z₀), fun e ↦ by simp [h0]⟩

@@ -3,7 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.States.PEPS.Fermionic.ClusterSign
+import LGTLean.Reduction.ProductVacuum.ClusterSign
 import LGTLean.States.PEPS.Fermionic.GraphNetwork
 
 /-!
@@ -43,6 +43,7 @@ of a sign for each cluster, divided out at one of its sites, and of `F(𝒥, x)`
 (`LGT.FermionicPEPS.pairSignValue_sum`).
 -/
 
+open LGT.PEPS (rootLink)
 open ManyBody LGT.Lattice LGT.ProductVacuum LGT.FermionFock
 
 noncomputable section
@@ -106,9 +107,6 @@ structure IsClusterCode (𝓛 : Finset (SiteLabel X)) (T : SiteLabel X → 𝔹 
   injective : ∀ b g g', (∀ l, g = some l → l ∈ 𝓛 ∧ BondIn Λ l.1 b) →
     (∀ l, g' = some l → l ∈ 𝓛 ∧ BondIn Λ l.1 b) → enc b g = enc b g' → g = g'
 
-/-- One site of a cluster. -/
-def rootSite (J : Finset 𝕊) (s : 𝕊) : Prop := ∃ h : J.Nonempty, h.choose = s
-
 variable (o) in
 /-- The label `g` is possible at the site `s` in the state `a`. -/
 def IsLabelAt (𝓛 : Finset (SiteLabel X)) (g : Option (SiteLabel X)) (s : 𝕊) (a : X s) : Prop :=
@@ -122,7 +120,7 @@ def bondSign (q : 𝔹 → ZMod 2) : ℂ :=
 open Classical in
 /-- The weight of a cluster, at one of its sites. -/
 def rootWeight (w : SiteLabel X → ℂ) (g : Option (SiteLabel X)) (s : 𝕊) : ℂ :=
-  g.elim 1 fun l ↦ if rootSite l.1 s then w l else 1
+  g.elim 1 fun l ↦ if rootLink l.1 s then w l else 1
 
 variable (Λ) in
 /-- The parities of the bonds for the label `g`. -/
@@ -308,11 +306,11 @@ theorem prod_rootWeight [Fintype 𝕊] (h𝒥 : (𝒥 : Set (Finset 𝕊)).Pairw
     (hne : ∀ J ∈ 𝒥, J.Nonempty) (w : SiteLabel X → ℂ) :
     ∏ s, rootWeight w (familyLabel o 𝒥 x s) s = ∏ J ∈ 𝒥, w (J, keep o J x) := by
   classical
-  have hroot : ∀ {J : Finset 𝕊} {s}, rootSite J s → s ∈ J := by
+  have hroot : ∀ {J : Finset 𝕊} {s}, rootLink J s → s ∈ J := by
     rintro J _ ⟨h, rfl⟩
     exact h.choose_spec
   have h1 : ∀ s, rootWeight w (familyLabel o 𝒥 x s) s =
-      ∏ J ∈ 𝒥, if rootSite J s then w (J, keep o J x) else 1 := fun s ↦ by
+      ∏ J ∈ 𝒥, if rootLink J s then w (J, keep o J x) else 1 := fun s ↦ by
     cases hg : familyLabel o 𝒥 x s with
     | none =>
       exact (Finset.prod_eq_one fun J hJ ↦ ite_eq_right fun h ↦

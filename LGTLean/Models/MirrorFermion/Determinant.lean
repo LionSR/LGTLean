@@ -226,10 +226,6 @@ private theorem symX_mul_symXbar : symX η * symXbar η = 1 := by
   rw [Matrix.mul_apply, Matrix.one_apply]
   exact sum_higgsStar_mul_higgs η k l
 
-private theorem map_symX : (symX η).map conj = symXbar η := by
-  ext k p
-  rw [map_apply, symX, symXbar, of_apply, of_apply, conj_higgsStar, neg_add']
-
 /-- The matrix whose determinant is that of the Schur complement. -/
 private def schur : Matrix (Site N) (Site N) ℂ :=
   of fun p k ↦ ((h : ℂ) ^ 2 - 1) * ((2 - lam p) / 2 * higgsStar η (k + p) * ((2 - lam k) / 2) /

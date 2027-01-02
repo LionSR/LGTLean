@@ -210,7 +210,7 @@ theorem IsLinkBasis.mem_span_of_low_eigen {N : ℕ}
     [μ.IsOpenPosMeasure] {ι : Type*} [Fintype ι] [DecidableEq ι]
     {T : ι → lieAlgebra (specialUnitaryHom (Fin N))} {κ : Type*}
     {b : Module.Basis κ ℂ (Space (specialUnitaryHom (Fin N)))} {ev : κ → ℝ} {o : κ}
-    (hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b ev o
+    (hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem T b ev o
       (fundamentalCasimir (Fin N))) (hT : IsColourBasis T) {L : ℕ} [NeZero L] {a : ℝ}
     {M : ZMod L × ZMod L → Finset (Fin N) → ℝ}
     {Hint : ConfigL2 ((ZMod L × ZMod L) × Bool ⊕ ZMod L × ZMod L) (κ × Finset (Fin N)) →L[ℂ]
@@ -236,7 +236,7 @@ theorem IsLinkBasis.mem_span_of_low_eigen {N : ℕ}
     (exists_mem_energyBox hev) (fun B ψ hψ ↦ cut_energyBox_mem_physicalSubspace
       (fun g ↦ (hb.isAdjoint_translations g).1)
       (fun g ↦ (hb.isAdjoint_translations g).2) (MatterLattice.isFermionMatter_fock_lattice
-        (V := ZMod L × ZMod L) (specialUnitaryHom_mem_unitaryGroup (n := Fin N))).unitary hT
+        (V := ZMod L × ZMod L) (specialUnitaryHom_mem (n := Fin N))).unitary hT
       hb.casimir_eq B hψ) hΩ
     ((hE j₀).trans_lt ((h.energy_le j₀).trans_lt (by linarith))) heig
 

@@ -22,20 +22,25 @@ local indistinguishability, `LGT.Z2.HasTwoFieldLocalOrder`.
 * `LGT.Z2.exists_lowStates_not_circuit`: this holds in a rectangle `|κ| ≤ κ₀`, `|h| ≤ h₀` for every
   `κ₀ < l b / 2`, `l` the critical value of the `ℤ₂` gauge theory.
 
-*Proof.* A product state is a circuit of depth one applied to the state `Ω₀` with `Z_e = 1` on all
-links. Let `T_e = U (1 - Z_e) / 2 U*`, an operator on a square of a fixed side. If `χ` is close to
-`U Ω₀`, the expectations of all `T_e` in `χ` are small. By local indistinguishability they are small
-in a unit vector `η` of the span orthogonal to `χ`, too. But `Σ_e T_e ≥ 1 - U |Ω₀⟩⟨Ω₀| U*`, and `η`
-is almost orthogonal to `U Ω₀`.
+* `LGT.Z2.square_fidelity_bound` gives a stronger estimate if squares of
+  side `r + 2R` have error `ε` in every matrix entry. For a unitary of
+  range `R`, the squared overlap with its output from the all-up state is
+  at most `1 - (r / L)² + 32 ε`. See `CircuitFidelity` for its application
+  when `r` is proportional to `L`.
 
-That a state with topological order is not made of one without by a short evolution, since the
-evolution carries local indistinguishability back, is the argument of S. Bravyi, M. B. Hastings and
-F. Verstraete, arXiv:quant-ph/0603121, lines 285–318. Here it is used for regions of a fixed size
-only, with the sum over all links in place of regions of the size of the system.
+*Proof.* Every product input is obtained from the all-up state by a layer
+of single-link gates. Absorb that layer into the circuit `U`. For each
+square of side `r`, conjugate its projection onto the event that at least
+one link is down by `U`. This test vanishes on the circuit output. Its
+expectation in `χ` is at most one minus the squared overlap. In a unit vector
+of the band orthogonal to the output, the expectation is at most `32 ε`
+larger. But every configuration other than the all-up one fails the test
+for at least `r²` translates. Averaging proves the estimate.
 
-**Limits.** The bound for the distance tends to zero like `1 / L`; a bound that does not depend on
-`L` is not proved. The circuit acts on the qubits of the links only, without further qubits. The
-gates are on squares of the torus, and nothing is said about a depth that grows with `L`.
+The pullback of local indistinguishability through a short evolution is the
+argument of S. Bravyi, M. B. Hastings and F. Verstraete,
+arXiv:quant-ph/0603121, lines 285–318. Here the range is an exact bound on
+the enlargement of supports, and the circuit acts on the links alone.
 -/
 
 open Finset ManyBody
@@ -481,23 +486,178 @@ theorem exists_orthogonal (c : Fin 4 → ℂ) :
     · simp only [Fin.sum_univ_four, Matrix.cons_val, mul_zero, add_zero]
       ring
 
-/-- **The estimate on one torus.** `χ` is a unit vector in the span of the four states, `δ` is the
-square of its distance from `U Ω₀`, and `ε` the error of the local indistinguishability. -/
-theorem one_sub_le_of_spreads {R : ℕ} {ψ : Fin 4 → 𝓗} {ε : ℝ}
-    (horth : ∀ i j, stateInner L (ψ i) (ψ j) = if i = j then 1 else 0)
-    (hloc : ∀ v : 𝒱, ∀ O ∈ squareAlgebra v (1 + 2 * R), HasNormLE O 1 → IsNearlyScalar ψ O ε)
-    {U : 𝓗 ≃ₗ[ℂ] 𝓗} (hU : Spreads U R) {χ : 𝓗} (hχ : χ ∈ Submodule.span ℂ (Set.range ψ))
-    (hχ1 : ∑ g : 𝒞, ‖linkFun χ g‖ ^ 2 = 1) {δ : ℝ}
-    (hδ : ∑ g : 𝒞, ‖linkFun χ g - linkFun (U (upState L)) g‖ ^ 2 = δ) :
-    1 - δ ≤ 2 * L ^ 2 * (δ + 32 * ε) := by
+/-- All the links of a square have `Z = 1`. -/
+def AllUp (v : 𝒱) (r : ℕ) (g : 𝒞) : Prop := ∀ e, InSquare v r e → g e = 1
+
+open scoped Classical in
+private theorem exists_failure_projection (v : 𝒱) (r : ℕ) :
+    ∃ P ∈ squareAlgebra v r, ∀ (φ : 𝓗) (g : 𝒞),
+      linkFun (P φ) g = if AllUp v r g then 0 else linkFun φ g := by
   classical
-  have hlin : ∀ φ φ' : 𝓗, linkFun (φ - φ') = linkFun φ - linkFun φ' :=
-    fun φ φ' ↦ map_sub (linkFunHom (L := L)) φ φ'
-  have hnorm : ∀ φ : 𝓗, ∑ g, ‖linkFun (U φ) g‖ ^ 2 = ∑ g, ‖linkFun φ g‖ ^ 2 := fun φ ↦ by
-    have h5 := hU.1 φ φ
-    rw [stateInner_self_eq, stateInner_self_eq] at h5
-    exact_mod_cast h5
-  -- the coefficients
+  have hsub (P Q : Module.End ℂ 𝓗) (φ : 𝓗) (g : 𝒞) :
+      linkFun ((P + (-1 : ℂ) • Q) φ) g = linkFun (P φ) g - linkFun (Q φ) g := by
+    rw [LinearMap.add_apply, LinearMap.smul_apply, linkFun_add', linkFun_smul']
+    ring
+  have closed (P Q : Module.End ℂ 𝓗) (hp : P ∈ squareAlgebra v r) (hq : Q ∈ squareAlgebra v r) :
+      P + (-1 : ℂ) • Q ∈ squareAlgebra v r :=
+    Subalgebra.add_mem _ hp (Subalgebra.smul_mem _ hq _)
+  have aux (S : Finset ℰ) (hS : ∀ e ∈ S, InSquare v r e) :
+      ∃ Q ∈ squareAlgebra v r, ∀ (φ : 𝓗) (g : 𝒞),
+        linkFun (Q φ) g = if ∀ e ∈ S, g e = 1 then linkFun φ g else 0 := by
+    induction S using Finset.induction_on with
+    | empty => exact ⟨1, Subalgebra.one_mem _, by simp⟩
+    | @insert e S _ ih =>
+      obtain ⟨Q, hQ, h⟩ := ih (fun f hf ↦ hS f (mem_insert_of_mem hf))
+      have hZ : linkZ L e ∈ squareAlgebra v r :=
+        Algebra.subset_adjoin ⟨e, hS e (mem_insert_self ..), .inl rfl⟩
+      have hP : downProjection e ∈ squareAlgebra v r :=
+        Subalgebra.add_mem _ (Subalgebra.smul_mem _ (Subalgebra.one_mem _) _)
+          (Subalgebra.smul_mem _ hZ _)
+      refine ⟨Q + (-1 : ℂ) • (downProjection e * Q), closed _ _ hQ
+        (Subalgebra.mul_mem _ hP hQ), fun φ g ↦ ?_⟩
+      rw [hsub, mul_apply_eq_comp, linkFun_downProjection, h]
+      by_cases hg : g e = 1 <;> simp only [forall_mem_insert, hg, true_and, false_and,
+        ite_true, ite_false, sub_zero, sub_self]
+  obtain ⟨Q, hQ, h⟩ := aux (univ.filter (InSquare v r)) (fun e he ↦ (mem_filter.mp he).2)
+  refine ⟨1 + (-1 : ℂ) • Q, closed _ _ (Subalgebra.one_mem _) hQ, fun φ g ↦ ?_⟩
+  rw [hsub, one_apply_eq_self, h]
+  by_cases hg : AllUp v r g
+  · rw [ite_eq_left hg, ite_eq_left (fun e he ↦ hg e (mem_filter.mp he).2), sub_self]
+  · rw [ite_eq_right hg, ite_eq_right (fun h' ↦ hg
+      (fun e he ↦ h' e (mem_filter.mpr ⟨mem_univ _, he⟩))), sub_zero]
+
+open scoped Classical in
+/-- Each configuration different from the all-up configuration is seen by at least `r²` of the
+`L²` translated squares. In fact one link with `Z = -1` suffices. -/
+theorem card_failure_squares {r : ℕ} (hr : r ≤ L) {g : 𝒞} (hg : g ≠ 1) :
+    r ^ 2 ≤ #{v : 𝒱 | ¬ AllUp v r g} := by
+  obtain ⟨e, he⟩ : ∃ e, g e ≠ 1 := by
+    by_contra! h
+    exact hg (funext h)
+  let f : Fin r × Fin r → 𝒱 := fun p ↦ (e.1.1 - p.1.val, e.1.2 - p.2.val)
+  have hi {i j : Fin r} (h : (i.val : ZMod L) = j.val) : i = j := by
+    have hv := congrArg ZMod.val h
+    rw [ZMod.val_natCast_of_lt (i.isLt.trans_le hr),
+      ZMod.val_natCast_of_lt (j.isLt.trans_le hr)] at hv
+    exact Fin.ext hv
+  rw [show r ^ 2 = #(univ : Finset (Fin r × Fin r)) by simp [sq]]
+  refine card_le_card_of_injOn f (fun p _ ↦ mem_filter.mpr ⟨mem_univ _, ?_⟩)
+    (fun p _ q _ h ↦ ?_)
+  · exact fun h ↦ he (h e ⟨p.1, p.2, p.1.isLt, p.2.isLt, by simp [f]⟩)
+  · exact Prod.ext (hi (sub_right_inj.mp (congrArg Prod.fst h)))
+      (hi (sub_right_inj.mp (congrArg Prod.snd h)))
+
+theorem linkFun_upState_eq (g : 𝒞) :
+    linkFun (upState L) g = if g = 1 then 1 else 0 := by
+  rw [linkFun_upState]
+  by_cases h : g = 1
+  · subst h
+    simp
+  · obtain ⟨e, he⟩ : ∃ e, g e ≠ 1 := by
+      by_contra! h1
+      exact h (funext h1)
+    rw [ite_eq_right h]
+    exact prod_eq_zero (mem_univ e) (ite_eq_right he)
+
+theorem stateInner_upState (φ : 𝓗) : stateInner L (upState L) φ = linkFun φ 1 := by
+  rw [stateInner_eq_sum]
+  simp [linkFun_upState_eq, ite_mul]
+
+theorem Spreads.norm_sq {U : 𝓗 ≃ₗ[ℂ] 𝓗} {R : ℕ} (hU : Spreads U R) (φ : 𝓗) :
+    ∑ g, ‖linkFun (U φ) g‖ ^ 2 = ∑ g, ‖linkFun φ g‖ ^ 2 := by
+  have h := hU.1 φ φ
+  rw [stateInner_self_eq, stateInner_self_eq] at h
+  exact_mod_cast h
+
+private def failureWeight (r : ℕ) (φ : 𝓗) (v : 𝒱) : ℝ :=
+  open scoped Classical in
+  ∑ g : 𝒞, if AllUp v r g then 0 else ‖linkFun φ g‖ ^ 2
+
+private theorem failureWeight_le_one_sub {r : ℕ} {φ : 𝓗} (hφ1 : ∑ g : 𝒞, ‖linkFun φ g‖ ^ 2 = 1)
+    (v : 𝒱) : failureWeight r φ v ≤ 1 - ‖linkFun φ 1‖ ^ 2 := by
+  classical
+  unfold failureWeight
+  rw [← hφ1, ← sum_erase_eq_sub (mem_univ _)]
+  conv_lhs => rw [← add_sum_erase _ _ (mem_univ (1 : 𝒞)), ite_eq_left
+    (show AllUp v r 1 from fun _ _ ↦ rfl), zero_add]
+  refine sum_le_sum fun g _ ↦ ?_
+  split <;> first | positivity | exact le_rfl
+
+private theorem sq_le_sum_failureWeight {r : ℕ} (hr : r ≤ L) {φ : 𝓗}
+    (hφ1 : ∑ g : 𝒞, ‖linkFun φ g‖ ^ 2 = 1) (hφ0 : linkFun φ 1 = 0) :
+    (r : ℝ) ^ 2 ≤ ∑ v : 𝒱, failureWeight r φ v := by
+  classical
+  unfold failureWeight
+  rw [sum_comm]
+  conv_lhs => rw [← mul_one ((r : ℝ) ^ 2), ← hφ1, mul_sum]
+  refine sum_le_sum fun g _ ↦ ?_
+  by_cases h : g = 1
+  · simp [h, hφ0]
+  · have hcount := card_failure_squares hr h
+    have ha : (∑ v : 𝒱, if AllUp v r g then (0 : ℝ) else ‖linkFun φ g‖ ^ 2) =
+        ∑ _v ∈ univ.filter (fun v ↦ ¬ AllUp v r g), ‖linkFun φ g‖ ^ 2 := by
+      rw [sum_filter]
+      exact sum_congr rfl fun v _ ↦ by by_cases hv : AllUp v r g <;> simp [hv]
+    rw [ha, sum_const, nsmul_eq_mul]
+    exact mul_le_mul_of_nonneg_right (by exact_mod_cast hcount) (sq_nonneg _)
+
+private theorem failureWeight_sub_le {r R : ℕ} {ψ : Fin 4 → 𝓗} {ε : ℝ}
+    (hloc : ∀ v : 𝒱, ∀ O ∈ squareAlgebra v (r + 2 * R), HasNormLE O 1 → IsNearlyScalar ψ O ε)
+    {U : 𝓗 ≃ₗ[ℂ] 𝓗} (hU : Spreads U R) {c d : Fin 4 → ℂ}
+    (hc1 : ∑ i, ‖c i‖ ^ 2 = 1) (hd1 : ∑ i, ‖d i‖ ^ 2 = 1) (v : 𝒱) :
+    failureWeight r (U.symm (∑ i, d i • ψ i)) v - failureWeight r (U.symm (∑ i, c i • ψ i)) v ≤
+      32 * ε := by
+  classical
+  have hnorm := hU.norm_sq
+  obtain ⟨P, h1, hP⟩ := exists_failure_projection v r
+  set O : Module.End ℂ 𝓗 := U.toLinearMap ∘ₗ P ∘ₗ U.symm.toLinearMap
+  have h2 : HasNormLE O 1 := fun φ ↦ by
+    have h3 : O φ = U (P (U.symm φ)) := rfl
+    have h4 := hnorm (U.symm φ)
+    rw [U.apply_symm_apply] at h4
+    rw [h3, hnorm, h4, one_pow, one_mul]
+    refine sum_le_sum fun g _ ↦ ?_
+    rw [hP]
+    split_ifs
+    · simp
+    · exact le_rfl
+  obtain ⟨z, hz⟩ := hloc _ O (hU.2 _ _ _ h1) h2
+  have h3 : ∀ φ, stateInner L φ (O φ) = (failureWeight r (U.symm φ) v : ℂ) := fun φ ↦ by
+    have h4 : O φ = U (P (U.symm φ)) := rfl
+    have h5 := hU.1 (U.symm φ) (P (U.symm φ))
+    rw [U.apply_symm_apply] at h5
+    rw [h4, h5, stateInner_eq_sum]
+    unfold failureWeight
+    push_cast
+    refine sum_congr rfl fun g _ ↦ ?_
+    rw [hP]
+    split <;> simp [Complex.conj_mul']
+  have h4 := norm_expectation_sub_le hz hc1
+  have h5 := norm_expectation_sub_le hz hd1
+  rw [h3] at h4 h5
+  have h6 : ‖((failureWeight r (U.symm (∑ i, d i • ψ i)) v -
+      failureWeight r (U.symm (∑ i, c i • ψ i)) v : ℝ) : ℂ)‖ ≤ 32 * ε := by
+    have h7 := norm_sub_le ((failureWeight r (U.symm (∑ i, d i • ψ i)) v : ℂ) - z)
+      ((failureWeight r (U.symm (∑ i, c i • ψ i)) v : ℂ) - z)
+    rw [sub_sub_sub_cancel_right] at h7
+    push_cast
+    linarith
+  rw [Complex.norm_real, Real.norm_eq_abs] at h6
+  exact (le_abs_self _).trans h6
+
+/-- A bound on the squared overlap with a circuit output. The square
+measurements have error `ε` in each matrix entry. Pull them back through
+the circuit and average over translations. This gives an area fraction
+in place of the inverse volume loss for a single link.
+Compare the light cone argument of arXiv:quant-ph/0603121, lines 285–318. -/
+theorem square_fidelity_bound {r R : ℕ} (hr : r ≤ L) {ψ : Fin 4 → 𝓗} {ε : ℝ}
+    (horth : ∀ i j, stateInner L (ψ i) (ψ j) = if i = j then 1 else 0)
+    (hloc : ∀ v : 𝒱, ∀ O ∈ squareAlgebra v (r + 2 * R), HasNormLE O 1 → IsNearlyScalar ψ O ε)
+    {U : 𝓗 ≃ₗ[ℂ] 𝓗} (hU : Spreads U R) {χ : 𝓗} (hχ : χ ∈ Submodule.span ℂ (Set.range ψ))
+    (hχ1 : ∑ g : 𝒞, ‖linkFun χ g‖ ^ 2 = 1) :
+    (r : ℝ) ^ 2 ≤ L ^ 2 * (1 - ‖stateInner L (U (upState L)) χ‖ ^ 2 + 32 * ε) := by
+  classical
+  have hnorm := hU.norm_sq
   have hinner : ∀ c d : Fin 4 → ℂ, stateInner L (∑ i, c i • ψ i) (∑ i, d i • ψ i) =
       ∑ i, star (c i) * d i := fun c d ↦ by
     rw [map_sum (stateInner L), LinearMap.sum_apply]
@@ -514,115 +674,61 @@ theorem one_sub_le_of_spreads {R : ℕ} {ψ : Fin 4 → 𝓗} {ε : ℝ}
       simp only [Complex.star_def, Complex.conj_mul'] at h1
       exact_mod_cast h1
   have hc1 : ∑ i, ‖c i‖ ^ 2 = 1 := by rw [← hunit, hc, hχ1]
-  obtain ⟨d, hd1, hd⟩ := exists_orthogonal c
+  obtain ⟨d, hd1, hd⟩ :=
+    exists_orthogonal (fun i ↦ star (stateInner L (U (upState L)) (ψ i)))
   set η := ∑ i, d i • ψ i with hη
   have hη1 : ∑ g : 𝒞, ‖linkFun η g‖ ^ 2 = 1 := (hunit d).trans hd1
-  have hχη : stateInner L χ η = 0 := by rw [← hc, hinner, hd]
-  -- pulled back by `U`
-  set χ' := U.symm χ with hχ'
-  set η' := U.symm η with hη'
+  have hη0 : stateInner L (U (upState L)) η = 0 := by
+    rw [hη, map_sum]
+    simp only [map_smul, smul_eq_mul]
+    simpa only [star_star, mul_comm] using hd
+  have hover (φ : 𝓗) : stateInner L (U (upState L)) φ = linkFun (U.symm φ) 1 := by
+    rw [← stateInner_upState, ← hU.1 (upState L) (U.symm φ), U.apply_symm_apply]
+  rw [hover] at hη0 ⊢
+  have hχ'1 : ∑ g, ‖linkFun (U.symm χ) g‖ ^ 2 = 1 := by
+    rw [← hnorm, U.apply_symm_apply, hχ1]
+  have hη'1 : ∑ g, ‖linkFun (U.symm η) g‖ ^ 2 = 1 := by
+    rw [← hnorm, U.apply_symm_apply, hη1]
+  have hlow := sq_le_sum_failureWeight hr hη'1 hη0
+  have hwη (v : 𝒱) : failureWeight r (U.symm η) v ≤ 1 - ‖linkFun (U.symm χ) 1‖ ^ 2 + 32 * ε := by
+    have hsub := failureWeight_sub_le hloc hU hc1 hd1 v
+    rw [hc, ← hη] at hsub
+    linarith [failureWeight_le_one_sub (r := r) hχ'1 v]
+  refine hlow.trans ((sum_le_sum fun v _ ↦ hwη v).trans (le_of_eq ?_))
+  rw [sum_const, card_univ, nsmul_eq_mul, Fintype.card_prod, ZMod.card]
+  push_cast
+  rw [sq (L : ℝ)]
+
+/-- **The estimate on one torus.** `χ` is a unit vector in the span of the four states, `δ` is the
+square of its distance from `U Ω₀`, and `ε` the error of the local indistinguishability. -/
+theorem one_sub_le_of_spreads {R : ℕ} {ψ : Fin 4 → 𝓗} {ε : ℝ}
+    (horth : ∀ i j, stateInner L (ψ i) (ψ j) = if i = j then 1 else 0)
+    (hloc : ∀ v : 𝒱, ∀ O ∈ squareAlgebra v (1 + 2 * R), HasNormLE O 1 → IsNearlyScalar ψ O ε)
+    {U : 𝓗 ≃ₗ[ℂ] 𝓗} (hU : Spreads U R) {χ : 𝓗} (hχ : χ ∈ Submodule.span ℂ (Set.range ψ))
+    (hχ1 : ∑ g : 𝒞, ‖linkFun χ g‖ ^ 2 = 1) {δ : ℝ}
+    (hδ : ∑ g : 𝒞, ‖linkFun χ g - linkFun (U (upState L)) g‖ ^ 2 = δ) :
+    1 - δ ≤ 2 * L ^ 2 * (δ + 32 * ε) := by
+  classical
+  have hnorm := hU.norm_sq
+  have hlin : ∀ φ φ' : 𝓗, linkFun (φ - φ') = linkFun φ - linkFun φ' :=
+    fun φ φ' ↦ map_sub (linkFunHom (L := L)) φ φ'
+  have hmain := square_fidelity_bound (r := 1) NeZero.one_le horth hloc hU hχ hχ1
+  set χ' := U.symm χ
   have hχU : U χ' = χ := U.apply_symm_apply χ
-  have hηU : U η' = η := U.apply_symm_apply η
   have hδ' : ∑ g : 𝒞, ‖linkFun χ' g - linkFun (upState L) g‖ ^ 2 = δ := by
     have h1 := hnorm (χ' - upState L)
     rw [map_sub, hχU, hlin, hlin] at h1
     exact h1.symm.trans hδ
-  have hup : ∀ g : 𝒞, linkFun (upState L) g = if g = 1 then 1 else 0 := fun g ↦ by
-    rw [linkFun_upState]
-    by_cases h : g = 1
-    · subst h
-      simp
-    · obtain ⟨e, he⟩ : ∃ e, g e ≠ 1 := by
-        by_contra h1
-        push Not at h1
-        exact h (funext h1)
-      rw [ite_eq_right h]
-      exact prod_eq_zero (mem_univ e) (ite_eq_right he)
-  -- the weights of the configurations with `g_e = -1`
-  set w : 𝓗 → ℰ → ℝ := fun φ e ↦ ∑ g : 𝒞, if g e = 1 then 0 else ‖linkFun φ g‖ ^ 2 with hw
-  have hwχ : ∀ e, w χ' e ≤ δ := fun e ↦ by
-    rw [← hδ']
-    refine sum_le_sum fun g _ ↦ ?_
-    split_ifs with h
-    · positivity
-    · have h1 : g ≠ 1 := fun h1 ↦ h (by rw [h1]; rfl)
-      rw [hup, ite_eq_right h1, sub_zero]
-  have hwη : ∀ e, w η' e ≤ δ + 32 * ε := fun e ↦ by
-    set O : Module.End ℂ 𝓗 := U.toLinearMap ∘ₗ downProjection e ∘ₗ U.symm.toLinearMap with hO
-    have h0 : linkZ L e ∈ squareAlgebra (L := L) e.1 1 :=
-      Algebra.subset_adjoin ⟨e, inSquare_self e one_pos, .inl rfl⟩
-    have h1 : downProjection e ∈ squareAlgebra (L := L) e.1 1 :=
-      Subalgebra.add_mem _ (Subalgebra.smul_mem _ (Subalgebra.one_mem _) _)
-        (Subalgebra.smul_mem _ h0 _)
-    have h2 : HasNormLE O 1 := fun φ ↦ by
-      have h3 : O φ = U (downProjection e (U.symm φ)) := rfl
-      have h4 := hnorm (U.symm φ)
-      rw [U.apply_symm_apply] at h4
-      rw [h3, hnorm, h4, one_pow, one_mul]
-      refine sum_le_sum fun g _ ↦ ?_
-      rw [linkFun_downProjection]
-      split_ifs
-      · simp
-      · exact le_rfl
-    obtain ⟨z, hz⟩ := hloc _ O (hU.2 _ _ _ h1) h2
-    have h3 : ∀ φ, stateInner L φ (O φ) = (w (U.symm φ) e : ℂ) := fun φ ↦ by
-      have h4 : O φ = U (downProjection e (U.symm φ)) := rfl
-      have h5 := hU.1 (U.symm φ) (downProjection e (U.symm φ))
-      rw [U.apply_symm_apply] at h5
-      rw [h4, h5, stateInner_downProjection]
-    have h4 := norm_expectation_sub_le hz hc1
-    have h5 := norm_expectation_sub_le hz hd1
-    rw [hc, h3] at h4
-    rw [← hη, h3] at h5
-    have h6 : ‖((w η' e - w χ' e : ℝ) : ℂ)‖ ≤ 32 * ε := by
-      have h7 := norm_sub_le ((w η' e : ℂ) - z) ((w χ' e : ℂ) - z)
-      rw [sub_sub_sub_cancel_right] at h7
-      push_cast
-      linarith
-    rw [Complex.norm_real, Real.norm_eq_abs] at h6
-    linarith [le_abs_self (w η' e - w χ' e), hwχ e]
-  -- the overlap of `η'` with the state `g = 1`
-  have h1 : ‖linkFun η' 1‖ ^ 2 ≤ δ := by
-    have h2 : stateInner L χ' η' = 0 := by rw [← hU.1, hχU, hηU, hχη]
-    have h3 : linkFun η' 1 = -∑ g, star (linkFun χ' g - linkFun (upState L) g) * linkFun η' g := by
-      have h4 : ∑ g : 𝒞, star (linkFun (upState L) g) * linkFun η' g = linkFun η' 1 := by
-        simp only [hup]
-        rw [sum_eq_single 1 (fun g _ hg ↦ by simp [hg]) fun h ↦ (h (mem_univ _)).elim]
-        simp
-      rw [stateInner_eq_sum] at h2
-      simp only [star_sub, sub_mul, sum_sub_distrib]
-      rw [h2, h4]
-      ring
-    have h4 : ‖linkFun η' 1‖ ≤
-        ∑ g, ‖linkFun χ' g - linkFun (upState L) g‖ * ‖linkFun η' g‖ := by
-      rw [h3, norm_neg]
-      refine (norm_sum_le _ _).trans (le_of_eq (sum_congr rfl fun g _ ↦ ?_))
-      rw [norm_mul, norm_star]
-    have h5 := sum_mul_sq_le_sq_mul_sq univ
-      (fun g ↦ ‖linkFun χ' g - linkFun (upState L) g‖) fun g ↦ ‖linkFun η' g‖
-    have h6 : ∑ g, ‖linkFun η' g‖ ^ 2 = 1 := by rw [← hnorm, hηU, hη1]
-    rw [hδ', h6, mul_one] at h5
-    exact (pow_le_pow_left₀ (norm_nonneg _) h4 2).trans h5
-  -- every other configuration has a link with `g_e = -1`
-  have h2 : 1 - ‖linkFun η' 1‖ ^ 2 ≤ ∑ e, w η' e := by
-    have h3 : ∑ g, ‖linkFun η' g‖ ^ 2 = 1 := by rw [← hnorm, hηU, hη1]
-    rw [← h3, ← sum_erase_eq_sub (mem_univ _), hw, sum_comm]
-    refine (sum_le_sum fun g hg ↦ ?_).trans (sum_le_univ_sum_of_nonneg fun g ↦
-      sum_nonneg fun e _ ↦ by split_ifs <;> positivity)
-    obtain ⟨e, he⟩ : ∃ e, g e ≠ 1 := by
-      by_contra h4
-      push Not at h4
-      exact ne_of_mem_erase hg (funext h4)
-    have h5 := single_le_sum (f := fun e ↦ if g e = 1 then 0 else ‖linkFun η' g‖ ^ 2)
-      (fun e _ ↦ by split_ifs <;> positivity) (mem_univ e)
-    simpa only [ite_eq_right he] using h5
-  have h3 : ∑ e, w η' e ≤ 2 * L ^ 2 * (δ + 32 * ε) := by
-    refine (sum_le_sum fun e _ ↦ hwη e).trans (le_of_eq ?_)
-    rw [sum_const, card_univ, nsmul_eq_mul, Fintype.card_prod, Fintype.card_prod, ZMod.card,
-      Fintype.card_bool]
-    push_cast
-    ring
-  linarith
+  have hs : stateInner L (U (upState L)) χ = linkFun χ' 1 := by
+    rw [← stateInner_upState, ← hU.1 (upState L) χ', hχU]
+  rw [hs, Nat.cast_one, one_pow] at hmain
+  have hχ' : ∑ g, ‖linkFun χ' g‖ ^ 2 = 1 := by rw [← hnorm, hχU, hχ1]
+  have hle : 1 - ‖linkFun χ' 1‖ ^ 2 ≤ δ := by
+    rw [← hχ', ← sum_erase_eq_sub (mem_univ _), ← hδ']
+    refine (sum_le_sum fun g hg ↦ ?_).trans (sum_le_univ_sum_of_nonneg fun _ ↦ sq_nonneg _)
+    rw [linkFun_upState_eq, ite_eq_right (ne_of_mem_erase hg), sub_zero]
+  have hc : 0 ≤ δ := hδ' ▸ sum_nonneg fun _ _ ↦ sq_nonneg _
+  linarith [mul_le_mul_of_nonneg_left hle (sq_nonneg (L : ℝ))]
 
 /-! ### The theorems -/
 

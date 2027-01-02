@@ -72,7 +72,7 @@ outcomes, and averaging does nothing. What acts is one fixed phase −1 on the l
 
 ## Exact example: the source's circuit
 
-`scripts/check_gauge_twirl_leakage.py` computes the power series in t over ℚ(i), without floating-point numbers, for the
+`scripts/numerics/check_gauge_twirl_leakage.py` computes the power series in t over ℚ(i), without floating-point numbers, for the
 8-qubit circuit V(t/2) e^{−iG·a} V(t/2). An independent floating-point simulation agrees.
 
 - *Read from Fig. 3:* the order H₁ odd, H₁ even, H₂ odd, H₂ even, H₃.

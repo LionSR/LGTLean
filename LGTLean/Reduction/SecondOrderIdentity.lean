@@ -349,7 +349,7 @@ theorem inner_secondPart_sub (hn₀ : Fintype.card 𝔼 < n₀) {p : 𝔼 → κ
     refine Finset.sum_eq_zero fun X _ ↦ ?_
     have h1 := congrArg (fun A : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ ↦ A (ketL2 p)) (hNP X)
     change N X (patternCut h I X (ketL2 p)) = 0 at h1
-    rwa [patternCut_ketL2_of_pattern hp] at h1
+    rwa [patternCut_ketL2_of_forall hp] at h1
   have h0 := key (ε := 0) (R := R₀) (fun ψ x ↦ by rw [hR₀, sub_zero]) hpx hpx
   have h00 : ⟪(ketL2 p : ConfigL2 𝔼 κ), (St * Nt - Nt * St) (ketL2 p)⟫_ℂ = 0 := by
     change ⟪(ketL2 p : ConfigL2 𝔼 κ), St (Nt (ketL2 p)) - Nt (St (ketL2 p))⟫_ℂ = 0

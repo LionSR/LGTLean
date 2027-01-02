@@ -79,7 +79,7 @@ open CompactGroup
 (`LGT.RepBasis.leftHom`). Source: arXiv:1409.3085v2, lines 103–110 and equation `Fourier`
 (lines 92–98); arXiv:1708.00362v2, lines 913–919. -/
 theorem linkL2_leftHom (h : SU2) (Ψ : RepBasis.Space fun k : ℕ ↦ Fin (k + 1)) :
-    linkL2 haarSU2 (RepBasis.leftHom (irrep su2Hom) h Ψ) =
+    linkL2 haarSU2 (RepBasis.leftHom (irrep doublet) h Ψ) =
       leftRegular haarSU2 h (linkL2 haarSU2 Ψ) := by
   rw [linkL2_apply, linkL2_apply, leftRegular_toLp]
   congr 1
@@ -91,7 +91,7 @@ theorem linkL2_leftHom (h : SU2) (Ψ : RepBasis.Space fun k : ℕ ↦ Fin (k + 1
 (`LGT.RepBasis.rightHom`). Source: arXiv:1409.3085v2, lines 103–110 and equation `Fourier`
 (lines 92–98); arXiv:1708.00362v2, lines 913–919. -/
 theorem linkL2_rightHom (h : SU2) (Ψ : RepBasis.Space fun k : ℕ ↦ Fin (k + 1)) :
-    linkL2 haarSU2 (RepBasis.rightHom (irrep su2Hom) h Ψ) =
+    linkL2 haarSU2 (RepBasis.rightHom (irrep doublet) h Ψ) =
       rightRegular haarSU2 h (linkL2 haarSU2 Ψ) := by
   rw [linkL2_apply, linkL2_apply, rightRegular_toLp]
   congr 1

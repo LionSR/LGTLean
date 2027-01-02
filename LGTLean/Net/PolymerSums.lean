@@ -250,3 +250,10 @@ theorem sum_connected_prod_le (hv : ∀ γ ∈ s, 0 ≤ v γ)
     exact mem_erase.2 ⟨hC1.1.ne_empty, mem_filter.2 ⟨hCs, hC1.isRootedFamily hC2⟩⟩
 
 end ManyBody
+
+namespace LGT.PEPS
+
+/-- The element `e` is the one of `J` that carries the weight. -/
+def rootLink {E : Type*} (J : Finset E) (e : E) : Prop := ∃ h : J.Nonempty, h.choose = e
+
+end LGT.PEPS

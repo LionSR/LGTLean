@@ -5,7 +5,7 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Examples.CompactGroupFermionPEPS
 import LGTLean.Examples.StaggeredFermionAreaLaw
-import LGTLean.Models.YangMills.FermionModes
+import LGTLean.States.PEPS.Fermionic.YangMillsModes
 import LGTLean.Realization.FermionFockSign
 
 /-!
@@ -74,7 +74,7 @@ theorem isModeSite_hole {G : Type*} [Group G] {n : Type*} [Fintype n] [LinearOrd
     IsModeSite (FermionFock.basis n) (holeMatter D m) (decide (m < 0)) (holeSign m) := by
   have hsign : ∀ {a : n} {t : Finset n}, a ∉ t →
       FermionFock.insertSign a t = paritySign (t.filter (· < a)).card := fun {a t} ha ↦ by
-    rw [FermionFock.insertSign_eq ha, FermionFock.paritySign_natCast]
+    rw [FermionFock.insertSign_eq ha, paritySign_natCast]
   have hfe : ∀ (a : n) (S : Finset n), (S.erase a).filter (· < a) = S.filter (· < a) :=
     fun a S ↦ by
       ext b
@@ -160,7 +160,7 @@ theorem modeMap_fermionHopping_hole {G : Type*} [Group G] {n : Type*} [Fintype n
           (modeMap E' M ψ) := by
   intro S c hole η
   exact modeMap_fermionHopping (c := c) (hole := hole) (η := η)
-    (fun v S ↦ by rw [FermionFock.paritySign_natCast]; exact holeParity_eq (m v) hz2 hD S)
+    (fun v S ↦ by rw [paritySign_natCast]; exact holeParity_eq (m v) hz2 hD S)
     (fun v ↦ isModeSite_hole D (m v)) p ψ
 
 /-- **A gapped ground state on the gauge-invariant states near a gauge-invariant fermionic projected
@@ -239,7 +239,7 @@ theorem exists_hasFermionicPEPS_specialUnitary {n : Type*} [Fintype n] [LinearOr
     (hM₁ : M₀ ≤ M₁) (hstrong : 43264 * Real.exp 1 * Fintype.card n * max (1 / (2 * g ^ 2)) t₀ <
       min M₀ (g ^ 2 / 2 * fundamentalCasimir n)) :
     ∃ (κ : Type) (b : Module.Basis κ ℂ (Space (specialUnitaryHom n))) (ev : κ → ℝ) (o : κ)
-      (_ : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b ev o
+      (_ : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem T b ev o
         (fundamentalCasimir n)) (C : ℝ) (h₀ : ℕ) (A w : ℝ), 0 < C ∧ 0 < A ∧ 0 < w ∧
       ∀ {L : ℕ} {t : Link L → ℂ} {m : Vertex L → ℝ}, 1 ≤ L → (∀ e, ‖t e‖ ≤ t₀) →
         (∀ v, M₀ ≤ |m v|) → (∀ v, |m v| ≤ M₁) → ∀ r : Vertex L ↪ ℕ,
@@ -251,7 +251,7 @@ theorem exists_hasFermionicPEPS_specialUnitary {n : Type*} [Fintype n] [LinearOr
   have hg2 : 0 < g ^ 2 / 2 := by positivity
   obtain ⟨z, hz, hz2, hDz⟩ := exists_parity_specialUnitary hn
   obtain ⟨κ, b, ev, o, hb, C, h₀, A, w, hC, hA, hw, H⟩ := exists_hasFermionicPEPS μ
-    continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup hT hTh
+    continuous_specialUnitaryHom specialUnitaryHom_mem hT hTh
     (hasLinkGap_specialUnitary hT) hz hz2 hDz hg2 le_rfl (le_max_of_le_left (by positivity)) hM₀ hM₁
     hstrong
   exact ⟨κ, b, ev, o, hb, C, h₀, A, w, hC, hA, hw, fun {L t m} hL ht hm hm' r ↦ H hL

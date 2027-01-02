@@ -4,8 +4,10 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Net.MinMaxValue
+import LGTLean.Net.ReorderingSign
 import LGTLean.Reduction.ProductVacuum.ConfigAlgebra
 import QICLean.Algebra.Combinatorics.BinaryCharacterSum
+import QICLean.Algebra.Combinatorics.HypercubePhasePotential
 
 /-!
 # Local operators over a product basis with infinitely many states per site
@@ -69,45 +71,11 @@ variable (p : ∀ e, X e → ZMod 2) (r : E → E → Prop) [DecidableRel r]
 def exchangeExponent (x y : Config X) : ZMod 2 :=
   ∑ e, ∑ e', if r e' e then p e (x e) * p e' (y e') else 0
 
-/-- The sign `(-1)^a` of `a : ℤ/2`. -/
-def sign (a : ZMod 2) : ℂ :=
-  (-1) ^ a.val
-
-theorem sign_add (a b : ZMod 2) : sign (a + b) = sign a * sign b :=
-  ZMod.neg_one_pow_val_add a b
-
-@[simp]
-theorem sign_zero : sign 0 = 1 := by simp [sign]
-
-theorem sign_mul_self (a : ZMod 2) : sign a * sign a = 1 := by
-  rw [← sign_add, CharTwo.add_self_eq_zero, sign_zero]
-
-theorem norm_sign (a : ZMod 2) : ‖sign a‖ = 1 := by
-  simp [sign]
-
-theorem sign_one : sign 1 = -1 := by
-  rw [sign, ZMod.val_one, pow_one]
-
-theorem sign_injective : Function.Injective sign := by
-  have h : ∀ a : ZMod 2, sign a = if a = 0 then 1 else -1 := fun a ↦ by
-    have : a = 0 ∨ a = 1 := by
-      revert a
-      decide
-    rcases this with rfl | rfl <;> simp [sign_one]
-  intro a b hab
-  rw [h, h] at hab
-  have h1 : (1 : ℂ) ≠ -1 := by norm_num
-  split_ifs at hab with ha hb hb
-  · rw [ha, hb]
-  · exact absurd hab h1
-  · exact absurd hab.symm h1
-  · revert a b
-    decide
-
 /-- States with opposite signs differ by one in parity. -/
-theorem eq_add_one_of_neg_sign {a a' : ZMod 2} (h : -sign a = sign a') : a' = a + 1 := by
-  refine sign_injective ?_
-  rw [sign_add, ← h, sign_one, mul_neg, mul_one]
+theorem eq_add_one_of_neg_sign {a a' : ZMod 2} (h : -paritySign a = paritySign a') :
+    a' = a + 1 := by
+  refine paritySign_injective ?_
+  rw [paritySign_add, ← h, paritySign_one, mul_neg, mul_one]
 
 variable {o : Config X}
 
@@ -143,11 +111,11 @@ and an order `r` of the sites: `σ(x, y)` is minus one to the number of pairs of
 at `e` and an odd state of `y` at a site before `e`. Sites without odd states, such as the links of
 a gauge theory, need not be ordered. -/
 def ExchangeFactor.fermionic (hp : ∀ e, p e (o e) = 0) : ExchangeFactor o where
-  factor x y := sign (exchangeExponent p r x y)
-  norm_factor _ _ := norm_sign _
+  factor x y := paritySign (exchangeExponent p r x y)
+  norm_factor _ _ := norm_paritySign _
   factor_vacuum x := by simp [exchangeExponent, hp]
   cocycle x y z hxy _ hyz := by
-    rw [← sign_add, ← sign_add, exchangeExponent_join_right p r hp hyz,
+    rw [← paritySign_add, ← paritySign_add, exchangeExponent_join_right p r hp hyz,
       exchangeExponent_join_left p r hp hxy]
     congr 1
     ring
@@ -159,17 +127,13 @@ def IsOddOrder : Prop :=
 
 variable {p r}
 
-private theorem zmod_two_cases (a : ZMod 2) : a = 0 ∨ a = 1 := by
-  revert a
-  decide
-
 omit [Fintype E] [∀ e, DecidableEq (X e)] in
 theorem IsOddOrder.ite_add_ite (hr : IsOddOrder p r) {e e' : E} (hne : e ≠ e') (a : X e)
     (a' : X e') : (if r e' e then p e a * p e' a' else 0) +
       (if r e e' then p e a * p e' a' else 0) = p e a * p e' a' := by
-  rcases zmod_two_cases (p e a) with h | h
+  rcases Hypercube.zmod_two_eq_zero_or_one (p e a) with h | h
   · simp [h]
-  rcases zmod_two_cases (p e' a') with h' | h'
+  rcases Hypercube.zmod_two_eq_zero_or_one (p e' a') with h' | h'
   · simp [h']
   have := hr e e' a a' hne h h'
   by_cases h1 : r e' e <;> simp [h1, this]
@@ -178,7 +142,7 @@ theorem IsOddOrder.ite_add_ite (hr : IsOddOrder p r) {e e' : E} (hne : e ≠ e')
 theorem isCentral_fermionic (hp : ∀ e, p e (o e) = 0) (hr : IsOddOrder p r) {x : Config X}
     (hx : parity p x = 0) : (ExchangeFactor.fermionic p r hp).IsCentral x := by
   intro y hxy
-  change sign _ = sign _
+  change paritySign _ = paritySign _
   have h : exchangeExponent p r x y + exchangeExponent p r y x = parity p x * parity p y := by
     have h1 : exchangeExponent p r y x =
         ∑ e, ∑ e', if r e e' then p e (x e) * p e' (y e') else 0 := by
@@ -300,10 +264,10 @@ creation of the excitations `x` elsewhere up to the sign `(-1)^{q |x|}`, `|x|` t
 theorem IsSiteOperator.mul_createEnd (hp : ∀ e, p e (o e) = 0) (hr : IsOddOrder p r) {e : E}
     {c : X e → X e →₀ ℂ} {q : ZMod 2} (hc : ∀ a a', c a a' ≠ 0 → p e a' = p e a + q)
     {A : Module.End ℂ M}
-    (hA : IsSiteOperator b e (fun y ↦ sign (q * ∑ l, if r l e then p l (y l) else 0)) c A)
+    (hA : IsSiteOperator b e (fun y ↦ paritySign (q * ∑ l, if r l e then p l (y l) else 0)) c A)
     {x : Config X} (hx : x e = o e) :
     A * createEnd b (.fermionic p r hp) x =
-      sign (q * parity p x) • (createEnd b (.fermionic p r hp) x * A) := by
+      paritySign (q * parity p x) • (createEnd b (.fermionic p r hp) x * A) := by
   refine b.ext fun y ↦ ?_
   rw [mul_apply_eq_comp, LinearMap.smul_apply, mul_apply_eq_comp, createEnd_basis, hA y,
     map_smul, Finsupp.linearCombination_apply, Finsupp.sum, map_sum]
@@ -329,8 +293,9 @@ theorem IsSiteOperator.mul_createEnd (hp : ∀ e, p e (o e) = 0) (hr : IsOddOrde
   refine Finset.sum_congr rfl fun a ha ↦ ?_
   have ha' := hc _ _ (Finsupp.mem_support_iff.1 ha)
   congr 1
-  change sign (exchangeExponent p r x y) * (sign _ * _) =
-    sign _ * (sign _ * (_ * sign (exchangeExponent p r x (Function.update y e a))))
+  change paritySign (exchangeExponent p r x y) * (paritySign _ * _) =
+    paritySign _ * (paritySign _ * (_ * paritySign (exchangeExponent p r x (Function.update y e
+        a))))
   -- The change of the exchange factor.
   have h1 : exchangeExponent p r x (Function.update y e a) =
       exchangeExponent p r x y + q * ∑ l, if r e l then p l (x l) else 0 := by
@@ -345,11 +310,11 @@ theorem IsSiteOperator.mul_createEnd (hp : ∀ e, p e (o e) = 0) (hr : IsOddOrde
   -- The string of `x`.
   have h2 : q * parity p x = q * (∑ l, if r l e then p l (x l) else 0) +
       q * ∑ l, if r e l then p l (x l) else 0 := by
-    rcases zmod_two_cases q with h | h
+    rcases Hypercube.zmod_two_eq_zero_or_one q with h | h
     · simp [h]
     subst h
     have hodd : ∃ a'', p e a'' = 1 := by
-      rcases zmod_two_cases (p e (y e)) with h0 | h0
+      rcases Hypercube.zmod_two_eq_zero_or_one (p e (y e)) with h0 | h0
       · exact ⟨a, by rw [ha', h0, zero_add]⟩
       · exact ⟨_, h0⟩
     obtain ⟨a'', h''⟩ := hodd
@@ -367,11 +332,11 @@ theorem IsSiteOperator.mul_createEnd (hp : ∀ e, p e (o e) = 0) (hr : IsOddOrde
     refine Finset.sum_congr rfl fun l _ ↦ ?_
     rw [parity_join_apply hp hxy]
     split_ifs <;> simp
-  rw [h1, h2, h3, mul_add, sign_add, sign_add, sign_add]
-  have h4 := sign_mul_self (q * ∑ l, if r e l then p l (x l) else 0)
-  linear_combination (-(sign (exchangeExponent p r x y) *
-    sign (q * ∑ l, if r l e then p l (x l) else 0) *
-    sign (q * ∑ l, if r l e then p l (y l) else 0) * c (y e) a)) * h4
+  rw [h1, h2, h3, mul_add, paritySign_add, paritySign_add, paritySign_add]
+  have h4 := paritySign_mul_self (q * ∑ l, if r e l then p l (x l) else 0)
+  linear_combination (-(paritySign (exchangeExponent p r x y) *
+    paritySign (q * ∑ l, if r l e then p l (x l) else 0) *
+    paritySign (q * ∑ l, if r l e then p l (y l) else 0) * c (y e) a)) * h4
 
 /-- **An even operator of a site is local.** -/
 theorem IsSiteOperator.mem_localAlgebra (hp : ∀ e, p e (o e) = 0) (hr : IsOddOrder p r) {e : E}
@@ -382,7 +347,7 @@ theorem IsSiteOperator.mem_localAlgebra (hp : ∀ e, p e (o e) = 0) (hr : IsOddO
     hA.commute_excitedProj fun h ↦ he' (h ▸ he)⟩
   have h := IsSiteOperator.mul_createEnd (q := 0) hp hr (fun a a' h ↦ by rw [hc a a' h, add_zero])
     (A := A) (by simpa using hA) (hx e he)
-  rw [zero_mul, sign_zero, one_smul] at h
+  rw [zero_mul, paritySign_zero, one_smul] at h
   exact h
 
 variable (b) in
@@ -392,13 +357,13 @@ variable (b) in
 structure IsOddLocal (p : ∀ e, X e → ZMod 2) (σ : ExchangeFactor o) (S : Finset E)
     (A : Module.End ℂ M) : Prop where
   mul_createEnd : ∀ x : Config X, (∀ e ∈ S, x e = o e) →
-    A * createEnd b σ x = sign (parity p x) • (createEnd b σ x * A)
+    A * createEnd b σ x = paritySign (parity p x) • (createEnd b σ x * A)
   commute_excitedProj : ∀ e ∉ S, Commute A (excitedProj b o e)
 
 /-- **An odd operator of a site with its string is odd and local.** -/
 theorem IsSiteOperator.isOddLocal (hp : ∀ e, p e (o e) = 0) (hr : IsOddOrder p r) {e : E}
     {c : X e → X e →₀ ℂ} (hc : ∀ a a', c a a' ≠ 0 → p e a' = p e a + 1) {A : Module.End ℂ M}
-    (hA : IsSiteOperator b e (fun y ↦ sign (∑ l, if r l e then p l (y l) else 0)) c A)
+    (hA : IsSiteOperator b e (fun y ↦ paritySign (∑ l, if r l e then p l (y l) else 0)) c A)
     {S : Finset E} (he : e ∈ S) : IsOddLocal b p (.fermionic p r hp) S A where
   mul_createEnd x hx := by
     have h := IsSiteOperator.mul_createEnd (q := 1) hp hr hc (A := A) (by simpa using hA) (hx e he)
@@ -415,7 +380,7 @@ theorem IsOddLocal.mul_mul_mem {S : Finset E} {A B C : Module.End ℂ M} (hA : I
   change A * C * B * createEnd b σ x = createEnd b σ x * (A * C * B)
   rw [mul_assoc, hB.mul_createEnd x hx, mul_smul_comm, ← mul_assoc, mul_assoc A C,
     (hC.1 x hx).eq, ← mul_assoc, hA.mul_createEnd x hx, smul_mul_assoc, smul_mul_assoc, smul_smul,
-    sign_mul_self, one_smul]
+    paritySign_mul_self, one_smul]
   simp only [mul_assoc]
 
 end Site

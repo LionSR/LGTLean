@@ -32,11 +32,10 @@ under the translation by two sites:
 So the number of the low states is the number of the positions of the wall, and grows with the
 length of the ring, while the gap above them does not depend on the length.
 
-**What is not shown.** The energies inside the interval of the length `ε D`: that a wall moves with
-a dispersion, and which momentum has the lowest energy, is not resolved. The region
-`|h - W| < ε' W`, where the two kinds of walls have nearly the same energy, is not covered. The
-theorem is at strong coupling and a fixed lattice spacing; nothing is claimed on the continuum
-limit.
+The basis of wall positions in the site representation is given in
+`LGTLean.Examples.QuarkWall.WallLaw`. The crossing near `h = W` is treated in
+`LGTLean.Examples.QuarkWall.WallSpectrum`. The dispersion inside either family of
+`L / 2` levels remains open. These statements concern strong coupling at fixed lattice spacing.
 -/
 
 open ManyBody MeasureTheory LGT.FluxTail LGT.LocalCutoff LGT.PatternGap

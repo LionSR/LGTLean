@@ -65,7 +65,7 @@ theorem exists_glueball_matrix_infinite [MeasurableSpace (specialUnitaryGroup (F
     {T : κ → lieAlgebra (specialUnitaryHom (Fin 2))} (hT : IsColourBasis T) (D : ℕ) :
     ∃ (b : Module.Basis (Σ J, d J × d J) ℂ (Space (specialUnitaryHom (Fin 2)))) (C : ι → ℝ)
       (o : Σ J, d J × d J) (hb : IsLinkBasis μ continuous_specialUnitaryHom
-        specialUnitaryHom_mem_unitaryGroup T b (fun k ↦ C k.1) o (fundamentalCasimir (Fin 2))),
+        specialUnitaryHom_mem T b (fun k ↦ C k.1) o (fundamentalCasimir (Fin 2))),
       IsIrrepBasis R b ∧ ∃ x₀ K K' g : ℝ, 0 < x₀ ∧ 0 < K ∧ 0 < K' ∧ 0 < g ∧
       ∀ {β : ℂ} {a θ : ℝ}, 0 < a → 0 < θ → θ ≤ x₀ * a → ‖β‖ ≤ θ →
         (∀ (L : ℕ) [NeZero L], 5 ≤ L →
@@ -75,9 +75,9 @@ theorem exists_glueball_matrix_infinite [MeasurableSpace (specialUnitaryGroup (F
             (Φ : PlaquetteIndex L D → ConfigL2 ((Fin D → ZMod L) × Fin D) (Σ J, d J × d J))
             (t : Matrix (PlaquetteIndex L D) (PlaquetteIndex L D) ℂ) (lam : (Fin D → ZMod L) → ℂ),
             hb.IsGlueballBand (fun _ ↦ β) a θ K g Ψ E Φ t lam) ∧
-        ∃ M : (Fin D → ℂ) → Matrix (Directions D) (Directions D) ℂ,
+        ∃ M : (Fin D → ℂ) → Matrix (Plane D) (Plane D) ℂ,
           hb.IsInfiniteBlochMatrix id (fun _ ↦ false) β a θ K g K' M ∧
-          (∀ k : Fin D → ℝ, (∃ N : Matrix (Directions D) (Directions D) ℂ, N.IsHermitian ∧
+          (∀ k : Fin D → ℝ, (∃ N : Matrix (Plane D) (Plane D) ℂ, N.IsHermitian ∧
               N.charpoly = (M fun μ ↦ k μ).charpoly ∧ ∀ q q', ‖(N - (((3 * a : ℝ) : ℂ) • 1 +
                 secondOrderMatrix ((2 * β.re) ^ 2 / a) fun μ ↦ k μ)) q q'‖ ≤
                   K' * (θ ^ 3 / a ^ 2)) ∧
@@ -105,7 +105,7 @@ theorem exists_glueball_matrix_infinite [MeasurableSpace (specialUnitaryGroup (F
   have hc : 4 * fundamentalCasimir (Fin 2) = 3 := by rw [fundamentalCasimir_two]; norm_num
   have hc' : ∀ a : ℝ, 4 * a * fundamentalCasimir (Fin 2) = 3 * a := fun a ↦ by
     rw [mul_right_comm, hc]
-  obtain ⟨x₁, hx₁, hx₁₀, Hx⟩ := exists_infinite_spectrum (hb := hb) (Q := Directions D) (dir := id)
+  obtain ⟨x₁, hx₁, hx₁₀, Hx⟩ := exists_infinite_spectrum (hb := hb) (Q := Plane D) (dir := id)
     (ori := fun _ ↦ false) hR hT (by linarith) hx₀ hK hg fun {β a θ} ha hθ hθx hβ L _ hL ↦ by
       obtain ⟨Ψ, E, Φ, t, lam, h⟩ := H (β := fun _ ↦ β) hL ha hθ hθx (fun _ ↦ hβ) rfl
       exact ⟨_, Ψ, E, Φ, t, lam, h.toIsCovariantBand⟩
@@ -157,7 +157,7 @@ theorem exists_glueball_dispersion_infinite [MeasurableSpace (specialUnitaryGrou
     {T : κ → lieAlgebra (specialUnitaryHom (Fin 2))} (hT : IsColourBasis T) :
     ∃ (b : Module.Basis (Σ J, d J × d J) ℂ (Space (specialUnitaryHom (Fin 2)))) (C : ι → ℝ)
       (o : Σ J, d J × d J) (hb : IsLinkBasis μ continuous_specialUnitaryHom
-        specialUnitaryHom_mem_unitaryGroup T b (fun k ↦ C k.1) o (fundamentalCasimir (Fin 2))),
+        specialUnitaryHom_mem T b (fun k ↦ C k.1) o (fundamentalCasimir (Fin 2))),
       IsIrrepBasis R b ∧ ∃ x₀ K K' g : ℝ, 0 < x₀ ∧ 0 < K ∧ 0 < K' ∧ 0 < g ∧
       ∀ {β : ℂ} {a θ : ℝ}, 0 < a → 0 < θ → θ ≤ x₀ * a → ‖β‖ ≤ θ →
         (∀ (L : ℕ) [NeZero L], 5 ≤ L →
@@ -186,7 +186,7 @@ theorem exists_glueball_dispersion_infinite [MeasurableSpace (specialUnitaryGrou
   have hK' : 0 < dispersionConstant K := by
     rw [dispersionConstant]
     positivity
-  obtain ⟨x₁, hx₁, hx₁₀, Hx⟩ := exists_infinite_spectrum (hb := hb) (Q := Directions 2) (dir := id)
+  obtain ⟨x₁, hx₁, hx₁₀, Hx⟩ := exists_infinite_spectrum (hb := hb) (Q := Plane 2) (dir := id)
     (ori := fun _ ↦ false) hR hT (by linarith) hx₀ hK hg fun {β a θ} ha hθ hθx hβ L _ hL ↦ by
       obtain ⟨Ψ, E, Φ, t, lam, h⟩ := H (β := fun _ ↦ β) hL ha hθ hθx (fun _ ↦ hβ) rfl
       exact ⟨_, Ψ, E, Φ, t, lam, h.toIsCovariantBand⟩

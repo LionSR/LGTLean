@@ -198,7 +198,7 @@ theorem card_maximalSector_le :
 theorem abs_flux_le {V ι : Type*} [Fintype V] (e : Orientation V ι) (i : ι) :
     |flux e i| ≤ Fintype.card V := by
   refine (abs_sum_le_sum_abs _ _).trans (le_of_eq ?_)
-  simp [abs_sign]
+  simp [abs_intSign]
 
 /-- The sector has at least `Z^{2m} / (2 m a b + 1)²` states. -/
 theorem layerCount_pow_le : layerCount a b ^ (2 * m) ≤

@@ -67,15 +67,12 @@ theorem mean_eq_mean_compl {E : Type*} [Fintype E] [DecidableEq E] {μ ν : Fins
 
 variable [Fintype G]
 
-/-- **The random clusters and all cycles.** -/
-theorem mean_clusterWeight_eq {a : TBond ℓ r → ℝ} (ha : ∀ e, 0 < a e)
-    (f : Finset (TBond ℓ r) → ℝ) :
-    mean (clusterWeight (Dual G) ends a ∅) f =
-      mean (weight (vanish G) (fun e ↦ Fintype.card G / a e) (cycles G ℓ r)) fun η ↦ f ηᶜ := by
-  have hq : (0 : ℝ) < Fintype.card G := Nat.cast_pos.2 Fintype.card_pos
-  set W := Fintype.card (SpaceTime.Vertex 2 (2 * ℓ) (2 * ℓ * r)) with hW
-  refine mean_eq_mean_compl (c := ∏ e, (Fintype.card G : ℝ) / a e) (c' := (Fintype.card G : ℝ) ^ W)
-    (prod_pos fun e _ ↦ div_pos hq (ha e)).ne' (pow_pos hq _).ne' (fun O ↦ ?_) f
+/-- Unnormalized weight identity, retaining the factors needed for partition functions. -/
+theorem clusterWeight_mul_eq {a : TBond ℓ r → ℝ} (ha : ∀ e, 0 < a e)
+    (O : Finset (TBond ℓ r)) :
+    clusterWeight (Dual G) ends a ∅ O * (∏ e, (Fintype.card G : ℝ) / a e) =
+      weight (vanish G) (fun e ↦ Fintype.card G / a e) (cycles G ℓ r) Oᶜ *
+        (Fintype.card G : ℝ) ^ Fintype.card (SpaceTime.Vertex 2 (2 * ℓ) (2 * ℓ * r)) := by
   have h1 := natCard_cycles (G := G) (Prod.fst : TBond ℓ r → _) bondEnd O
   have h2 : Nat.card (comp (vanish G) (cycles G ℓ r) Oᶜ) = Nat.card {m : TBond ℓ r → G //
       (∀ v, outflow Prod.fst bondEnd m v = 1) ∧ ∀ e ∉ O, m e = 1} :=
@@ -105,6 +102,16 @@ theorem mean_clusterWeight_eq {a : TBond ℓ r → ℝ} (ha : ∀ e, 0 < a e)
   rw [clusterWeight, weight, weight]
   linear_combination (Nat.card (comp (fun e : TBond ℓ r ↦ constOn (Dual G) (ends e))
     (constOn (Dual G) ∅) O) : ℝ) * h4 - (∏ e ∈ Oᶜ, (Fintype.card G : ℝ) / a e) * h5
+
+/-- **The random clusters and all cycles.** -/
+theorem mean_clusterWeight_eq {a : TBond ℓ r → ℝ} (ha : ∀ e, 0 < a e)
+    (f : Finset (TBond ℓ r) → ℝ) :
+    mean (clusterWeight (Dual G) ends a ∅) f =
+      mean (weight (vanish G) (fun e ↦ Fintype.card G / a e) (cycles G ℓ r)) fun η ↦ f ηᶜ := by
+  have hq : (0 : ℝ) < Fintype.card G := Nat.cast_pos.2 Fintype.card_pos
+  set W := Fintype.card (SpaceTime.Vertex 2 (2 * ℓ) (2 * ℓ * r)) with hW
+  exact mean_eq_mean_compl (c := ∏ e, (Fintype.card G : ℝ) / a e) (c' := (Fintype.card G : ℝ) ^ W)
+    (prod_pos fun e _ ↦ div_pos hq (ha e)).ne' (pow_pos hq _).ne' (clusterWeight_mul_eq ha) f
 
 /-! ### The law of the histories -/
 
@@ -273,6 +280,35 @@ def historyMean (G : Type*) [CommGroup G] [Fintype G] [DecidableEq G] (ℓ r : �
   (∑ g : Site ℓ r → G, ∑ K, ∑ M, f (openBonds K M) * jointWeight x w g K M) /
     ∑ g : Site ℓ r → G, circleWeight x w g
 
+/-- Unnormalized sum over the histories, including an observable of the open bonds. -/
+theorem sum_jointWeight_mul_eq {x : ℝ} (hx : 0 < x) (w : ℝ) (f : Finset (TBond ℓ r) → ℝ) :
+    ∑ g : Site ℓ r → G, ∑ K, ∑ M, f (openBonds K M) * jointWeight x w g K M =
+      x ^ (2 * Fintype.card (SpaceTime.Vertex 2 (2 * ℓ) (2 * ℓ * r))) *
+        Nat.card (historyCycle G ℓ r).ker *
+          ∑ η, f ηᶜ * weight (vanish G) (closedOdds x w) (historyCycle G ℓ r).range η := by
+  classical
+  set c : ℝ := x ^ (2 * Fintype.card (SpaceTime.Vertex 2 (2 * ℓ) (2 * ℓ * r))) *
+    Nat.card (historyCycle G ℓ r).ker with hc
+  have h2 : ∀ K M, ∑ g : Site ℓ r → G, f (openBonds K M) * jointWeight x w g K M =
+      c * (f (openBonds K M) * weight (vanish G) (closedOdds x w)
+        (historyCycle G ℓ r).range (openBonds K M)ᶜ) := fun K M ↦ by
+    rw [← mul_sum, sum_jointWeight_values hx, hc]
+    ring
+  calc _ = ∑ K, ∑ M, ∑ g : Site ℓ r → G, f (openBonds K M) * jointWeight x w g K M := by
+        rw [sum_comm]
+        exact sum_congr rfl fun K _ ↦ sum_comm
+    _ = ∑ z : Finset (Site ℓ r) × Finset (PlaqTime ℓ r), c * (f (openBonds z.1 z.2) *
+        weight (vanish G) (closedOdds x w) (historyCycle G ℓ r).range
+          (openBonds z.1 z.2)ᶜ) := by
+        rw [Fintype.sum_prod_type]
+        exact sum_congr rfl fun K _ ↦ sum_congr rfl fun M _ ↦ h2 K M
+    _ = ∑ O : Finset (TBond ℓ r), c * (f O *
+        weight (vanish G) (closedOdds x w) (historyCycle G ℓ r).range Oᶜ) :=
+        Fintype.sum_bijective _ bijective_openBonds _ _ fun _ ↦ rfl
+    _ = ∑ η : Finset (TBond ℓ r), c * (f ηᶜ *
+        weight (vanish G) (closedOdds x w) (historyCycle G ℓ r).range η) :=
+        Fintype.sum_bijective _ compl_bijective _ _ fun O ↦ by rw [compl_compl]
+    _ = _ := by rw [mul_sum]
 /-- **The histories and their cycles.** -/
 theorem historyMean_eq {x : ℝ} (hx : 0 < x) (w : ℝ) (f : Finset (TBond ℓ r) → ℝ) :
     historyMean G ℓ r x w f =
@@ -281,33 +317,9 @@ theorem historyMean_eq {x : ℝ} (hx : 0 < x) (w : ℝ) (f : Finset (TBond ℓ r
   set c : ℝ := x ^ (2 * Fintype.card (SpaceTime.Vertex 2 (2 * ℓ) (2 * ℓ * r))) *
     Nat.card (historyCycle G ℓ r).ker with hc
   have hc0 : c ≠ 0 := (mul_pos (pow_pos hx _) (Nat.cast_pos.2 Nat.card_pos)).ne'
-  have h1 : ∀ f : Finset (TBond ℓ r) → ℝ,
-      ∑ g : Site ℓ r → G, ∑ K, ∑ M, f (openBonds K M) * jointWeight x w g K M =
-        c * ∑ η, f ηᶜ * weight (vanish G) (closedOdds x w) (historyCycle G ℓ r).range η :=
-    fun f ↦ by
-      have h2 : ∀ K M, ∑ g : Site ℓ r → G, f (openBonds K M) * jointWeight x w g K M =
-          c * (f (openBonds K M) * weight (vanish G) (closedOdds x w)
-            (historyCycle G ℓ r).range (openBonds K M)ᶜ) := fun K M ↦ by
-        rw [← mul_sum, sum_jointWeight_values hx, hc]
-        ring
-      calc _ = ∑ K, ∑ M, ∑ g : Site ℓ r → G, f (openBonds K M) * jointWeight x w g K M := by
-            rw [sum_comm]
-            exact sum_congr rfl fun K _ ↦ sum_comm
-        _ = ∑ z : Finset (Site ℓ r) × Finset (PlaqTime ℓ r), c * (f (openBonds z.1 z.2) *
-            weight (vanish G) (closedOdds x w) (historyCycle G ℓ r).range
-              (openBonds z.1 z.2)ᶜ) := by
-            rw [Fintype.sum_prod_type]
-            exact sum_congr rfl fun K _ ↦ sum_congr rfl fun M _ ↦ h2 K M
-        _ = ∑ O : Finset (TBond ℓ r), c * (f O *
-            weight (vanish G) (closedOdds x w) (historyCycle G ℓ r).range Oᶜ) :=
-            Fintype.sum_bijective _ bijective_openBonds _ _ fun _ ↦ rfl
-        _ = ∑ η : Finset (TBond ℓ r), c * (f ηᶜ *
-            weight (vanish G) (closedOdds x w) (historyCycle G ℓ r).range η) :=
-            Fintype.sum_bijective _ compl_bijective _ _ fun O ↦ by rw [compl_compl]
-        _ = _ := by rw [mul_sum]
-  have h2 := h1 fun _ ↦ 1
+  have h2 := sum_jointWeight_mul_eq (G := G) (ℓ := ℓ) (r := r) hx w fun _ ↦ 1
   simp only [one_mul, sum_jointWeight] at h2
-  rw [historyMean, h1 f, h2, mul_div_mul_left _ _ hc0]
+  rw [historyMean, sum_jointWeight_mul_eq hx w f, h2, mul_div_mul_left _ _ hc0]
   rfl
 
 /-! ### The comparison -/

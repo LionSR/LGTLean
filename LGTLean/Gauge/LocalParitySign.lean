@@ -91,7 +91,7 @@ structure IsLocalSign [Fintype E] [DecidableEq E] (C : P → Finset E)
 variable {Λ}
 
 /-- Powers of `-1` depend on the parity of the exponent. -/
-private theorem neg_one_zpow_congr {a b : ℤ} (h : Even (a - b)) : (-1 : ℂ) ^ a = (-1) ^ b := by
+theorem neg_one_zpow_congr {a b : ℤ} (h : Even (a - b)) : (-1 : ℂ) ^ a = (-1) ^ b := by
   rw [← sub_add_cancel a b, zpow_add₀ (by norm_num), h.neg_one_zpow, one_mul]
 
 private theorem star_neg_one_zpow (a : ℤ) : star ((-1 : ℂ) ^ a) = (-1) ^ a := by

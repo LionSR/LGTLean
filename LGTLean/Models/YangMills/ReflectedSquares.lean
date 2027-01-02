@@ -79,16 +79,6 @@ private theorem isReflected_sum_four {n X : Type*} [Fintype n] [Fintype X] {M : 
     IsReflected M (∑ i, ∑ j, ∑ k, ∑ l, F i j k l) (∑ i, ∑ j, ∑ k, ∑ l, F' i j k l) :=
   .sum _ fun i _ ↦ .sum _ fun j _ ↦ .sum _ fun k _ ↦ .sum _ fun l _ ↦ h i j k l
 
-private theorem sum_kron {ι X Y : Type*} (s : Finset ι) (f : ι → Matrix X X ℂ)
-    (B : Matrix Y Y ℂ) : (∑ i ∈ s, f i) ⊗ₖ B = ∑ i ∈ s, f i ⊗ₖ B := by
-  ext x y
-  simp only [kroneckerMap_apply, Matrix.sum_apply, Finset.sum_mul]
-
-private theorem kron_sum {ι X Y : Type*} (s : Finset ι) (f : ι → Matrix X X ℂ)
-    (B : Matrix Y Y ℂ) : B ⊗ₖ (∑ i ∈ s, f i) = ∑ i ∈ s, B ⊗ₖ f i := by
-  ext x y
-  simp only [kroneckerMap_apply, Matrix.sum_apply, Finset.mul_sum]
-
 /-- The products of operators of the three parts in a square through the cut. -/
 private theorem four_products {X K : Type*} [Fintype X] [DecidableEq X] [Fintype K] [DecidableEq K]
     (a b : Matrix X X ℂ) (k k' : Matrix K K ℂ) :
@@ -337,7 +327,7 @@ theorem halves_loopBox_left (e₁ e₂ e₃ e₄ : E) :
     simp only [← mul_kronecker_mul, Matrix.one_mul]
     simp only [fourTerm, upBox, downBox, linkPart, ← mul_kronecker_mul, Matrix.one_mul]
     rfl
-  simp only [loopBox, map_sum, h, sum_kron]
+  simp only [loopBox, map_sum, h, sum_kronecker]
 
 /-- **A square of the right half.** -/
 theorem halves_loopBox_right (e₁ e₂ e₃ e₄ : E) :
@@ -356,7 +346,7 @@ theorem halves_loopBox_right (e₁ e₂ e₃ e₄ : E) :
     simp only [← mul_kronecker_mul, Matrix.one_mul]
     simp only [fourTerm, upBox, downBox, linkPart, ← mul_kronecker_mul, Matrix.one_mul]
     rfl
-  simp only [loopBox, map_sum, h, kron_sum]
+  simp only [loopBox, map_sum, h, kronecker_sum]
 
 omit [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E] in
 private theorem oneSite_mul_comm {S : Type*} [Fintype S] [DecidableEq S] {c c' : C} (h : c ≠ c')

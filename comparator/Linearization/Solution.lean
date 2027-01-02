@@ -3,8 +3,8 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Euclidean.ImaginaryUnits
-import LGTLean.Euclidean.OctonionCounterexample
+import LGTLean.Models.Linearization.ImaginaryUnits
+import LGTLean.Models.Linearization.OctonionCounterexample
 
 /-!
 # Linearization of lattice gauge theory on a polygon, for links in `S⁷` and in `S²`: proofs

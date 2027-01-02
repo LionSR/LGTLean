@@ -8,6 +8,7 @@ import QICLean.Analysis.TraceNorm.BlockDiagonal
 import QICLean.Analysis.TraceNorm.RectangularTraceNormContraction
 import QICLean.Entropy.Conditional.ControlledContinuity
 import QICLean.Entropy.StrongSubadditivity.UnnormalizedStrongSubadditivity
+import QICLean.Entropy.Surprisal.MarginalTails
 
 /-!
 # Conditional mutual information from a symmetry that is a product over three parts
@@ -362,15 +363,11 @@ theorem tracedState_eq_left {P : Matrix C C ℂ} {U : Matrix (A × B) (A × B) �
   ext b b'
   simp only [partialTraceLeft_apply, partialTraceRight_apply, Matrix.smul_apply, Finset.smul_sum]
 
-private theorem norm_le_one_of_isometry {m : Type*} [Fintype m] [DecidableEq m] {U : Matrix m m ℂ}
-    (hU : Uᴴ * U = 1) : ‖U‖ ≤ 1 :=
-  l2_opNorm_le_one_of_conjTranspose_mul_self_eq_one hU
-
 private theorem traceNorm_mul_le_of_isometry {m : Type*} [Fintype m] [DecidableEq m]
     {U : Matrix m m ℂ} (hU : Uᴴ * U = 1) (M : Matrix m m ℂ) :
     traceNorm (U * M) ≤ traceNorm M := by
-  have h := traceNorm_mul_conjTranspose_le M U 1 (norm_le_one_of_isometry hU)
-    (norm_le_one_of_isometry (by simp))
+  have h := traceNorm_mul_conjTranspose_le M U 1 (Entropy.norm_le_one_of_conjTranspose_mul_self hU)
+    (Entropy.norm_le_one_of_conjTranspose_mul_self (by simp))
   rwa [conjTranspose_one, Matrix.mul_one] at h
 
 /-- **A charge that cannot be seen on `A B` and `B C` makes the unitary on `C` independent of

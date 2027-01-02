@@ -34,6 +34,7 @@ without a mark. Given the values, a link has a hidden cut in a slab with at most
 the probability `w ^ (-4 (r - 1))`. So the chessboard estimate for the values alone is sufficient.
 -/
 
+open LGT.SquareTorus (plaquetteLinks)
 open Finset Function
 
 set_option linter.unusedSectionVars false
@@ -105,7 +106,7 @@ theorem sum_jointWeight (x w : ℝ) (g : Site ℓ r → G) :
 
 /-- A link of the cell has a cut in the slab. -/
 def HasCut (K : Finset (Site ℓ r)) (b : Fin 3 → ZMod (2 * ℓ)) : Prop :=
-  ∃ e ∈ sideSet (b 0, b 1), ∃ j < r, (e, slabStart ℓ r (b 2) + (j : ℕ)) ∈ K
+  ∃ e ∈ plaquetteLinks (b 0, b 1), ∃ j < r, (e, slabStart ℓ r (b 2) + (j : ℕ)) ∈ K
 
 /-- The plaquette of the cell has a mark strictly inside the slab. -/
 def HasMark (M : Finset (PlaqTime ℓ r)) (b : Fin 3 → ZMod (2 * ℓ)) : Prop :=
@@ -150,7 +151,8 @@ theorem disjoint_linkSlab {y y' : ((ZMod (2 * ℓ) × ZMod (2 * ℓ)) × Bool) �
 
 /-- In an ordered cell a link keeps its value at every step. -/
 theorem IsOrderedBox.conf_eq {g : Site ℓ r → G} {b : Fin 3 → ZMod (2 * ℓ)} (h : IsOrderedBox g b)
-    {e : (ZMod (2 * ℓ) × ZMod (2 * ℓ)) × Bool} (he : e ∈ sideSet (b 0, b 1)) {j : ℕ} (hj : j < r) :
+    {e : (ZMod (2 * ℓ) × ZMod (2 * ℓ)) × Bool} (he : e ∈ plaquetteLinks (b 0, b 1)) {j : ℕ} (hj : j
+        < r) :
     conf g (slabStart ℓ r (b 2) + (j : ℕ) + 1) e = conf g (slabStart ℓ r (b 2) + (j : ℕ)) e := by
   have h1 := (h (j + 1) hj).1 e he
   have h2 := (h j hj.le).1 e he
@@ -169,7 +171,7 @@ def chosen {U : Finset (Fin 3 → ZMod (2 * ℓ))} (φ : U → (ZMod (2 * ℓ) �
 /-- A link belongs to two cells. -/
 theorem card_le_chosen {U : Finset (Fin 3 → ZMod (2 * ℓ))}
     {φ : U → (ZMod (2 * ℓ) × ZMod (2 * ℓ)) × Bool}
-    (hφ : ∀ b : U, φ b ∈ sideSet (b.val 0, b.val 1)) : #U ≤ 2 * #(chosen φ) := by
+    (hφ : ∀ b : U, φ b ∈ plaquetteLinks (b.val 0, b.val 1)) : #U ≤ 2 * #(chosen φ) := by
   classical
   have h6 := card_le_mul_card_image (f := fun b : U ↦ (φ b, b.val 2)) (univ : Finset U) 2
     fun y _ ↦ by
@@ -196,7 +198,7 @@ open scoped Classical in
 theorem sum_meets_le {x : ℝ} (hx : 0 ≤ x) (hrx : r * x ≤ 1) (g : Site ℓ r → G)
     {U : Finset (Fin 3 → ZMod (2 * ℓ))} (hU : ∀ b ∈ U, IsOrderedBox g b)
     {φ : U → (ZMod (2 * ℓ) × ZMod (2 * ℓ)) × Bool}
-    (hφ : ∀ b : U, φ b ∈ sideSet (b.val 0, b.val 1)) :
+    (hφ : ∀ b : U, φ b ∈ plaquetteLinks (b.val 0, b.val 1)) :
     ∑ K, (if Meets φ K then cutWeight x g K else 0) ≤
       √(r * x) ^ #U * ∑ K, cutWeight x g K := by
   have hrx0 : 0 ≤ r * x := by positivity
@@ -226,7 +228,7 @@ theorem sum_hidden_le {x : ℝ} (hx : 0 ≤ x) (hrx : r * x ≤ 1) (g : Site ℓ
     (U : Finset (Fin 3 → ZMod (2 * ℓ))) (hU : ∀ b ∈ U, IsOrderedBox g b) :
     ∑ K, (if ∀ b ∈ U, HasCut K b then cutWeight x g K else 0) ≤
       (4 * √(r * x)) ^ #U * ∑ K, cutWeight x g K := by
-  set P := Fintype.piFinset fun b : U ↦ sideSet (b.val 0, b.val 1) with hP
+  set P := Fintype.piFinset fun b : U ↦ plaquetteLinks (b.val 0, b.val 1) with hP
   have hw := cutWeight_nonneg (G := G) (ℓ := ℓ) (r := r) hx g
   -- choose a link for each cell
   have h1 : ∀ K, (if ∀ b ∈ U, HasCut K b then cutWeight x g K else 0) ≤

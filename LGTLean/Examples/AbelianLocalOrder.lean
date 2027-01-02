@@ -43,6 +43,7 @@ lowest levels are of the order one. The general operator is a combination of `q^
 with coefficients of modulus at most one (`LGT.AbelianFields.localOperator_eq_sum`).
 -/
 
+open LGT.AbelianPotts (linkPhase)
 open Finset Matrix Filter Topology
 open scoped Matrix.Norms.Operator
 

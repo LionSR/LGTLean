@@ -3,13 +3,13 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Examples.GaugeInvariantPartition
-import LGTLean.Examples.PatternWalls
 import LGTLean.Models.YangMills.ChargeSector
 import LGTLean.Models.YangMills.FluxReach
 import LGTLean.Models.YangMills.IrrepLinkBasis
+import LGTLean.Models.YangMills.LoopLaw
 import LGTLean.Models.YangMills.PartialRotation
 import LGTLean.Realization.FundamentalUniqueness
+import LGTLean.Reduction.ColumnReach
 import LGTLean.Reduction.PatternLevels
 import LGTLean.Reduction.ReferenceSector
 import LGTLean.Reduction.StageEnlarge

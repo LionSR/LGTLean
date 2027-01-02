@@ -4,14 +4,14 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Examples.CompactQEDLocal
-import LGTLean.Examples.ZNLimit
+import LGTLean.Models.PureFlux.ZNLimit
 import LGTLean.Reduction.LocalComparison
 import Mathlib.Data.ZMod.ValMinAbs
 
 /-!
 # `ℤ_N` in place of `U(1)`: local observables, independently of the volume
 
-`LGTLean/Examples/ZNLimit.lean` fixes the scaling `λ = g² N² / (4π²)` with which the `ℤ_N` gauge
+`LGTLean/Models/PureFlux/ZNLimit.lean` fixes the scaling `λ = g² N² / (4π²)` with which the `ℤ_N` gauge
 theory of Horn tends to compact QED, and proves the convergence of the spectra on a finite lattice,
 with errors that grow with the lattice. This file compares the dynamics of local observables. Let
 `u` solve the Schrödinger equation of the untruncated Kogut–Susskind Hamiltonian on a finite

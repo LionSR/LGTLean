@@ -4,7 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Examples.AbelianStringTension
-import LGTLean.Net.ChargeScreening
+import LGTLean.Net.BoundedChargeCost
+import LGTLean.Net.FewLinkTwists
 
 /-!
 # Two static charges in the gauge theory of a finite abelian group
@@ -24,6 +25,9 @@ that change by the factor `ρ(k_x) ρ(k_y)⁻¹` under the gauge transformation 
   model bad chains of cells decay** (`LGT.SpaceTime.BadDecays`).
 * `LGT.AbelianPotts.hasBoundedPotential_of_hasDecay`: **it is bounded if the dual clusters decay**
   (`LGT.SpaceTime.HasDecay`).
+* `LGT.AbelianPotts.exists_charged_energy_le`: **on every torus, for all `a, b > 0`, there is a
+  state with these charges and an energy of at most `E₀ + 2 a |x - y|`**, so the potential is never
+  more than linear.
 
 The distance is the larger one of the numbers of steps in the two directions
 (`LGT.AbelianPotts.torusDist`).
@@ -80,37 +84,88 @@ theorem boundaryCharge_single (ρ : K) (x : ZMod L × ZMod L) (b : Bool) :
     rw [Prod.ext_iff, Prod.ext_iff, sub_eq_iff_eq_add]
   cases b <;> simp [boundaryCharge, pairCharge, h, h1, h2]
 
-/-- **Every pair of charges is the boundary of characters of the links.** -/
-theorem exists_boundaryCharge (ρ : K) (x y : ZMod L × ZMod L) :
-    ∃ η : TorusLink L L → K, boundaryCharge η = pairCharge ρ x y := by
-  have htrans : ∀ x y z, (∃ η : TorusLink L L → K, boundaryCharge η = pairCharge ρ x y) →
-      (∃ η : TorusLink L L → K, boundaryCharge η = pairCharge ρ y z) →
-        ∃ η : TorusLink L L → K, boundaryCharge η = pairCharge ρ x z := by
-    rintro x y z ⟨η, h⟩ ⟨η', h'⟩
-    refine ⟨η * η', funext fun v ↦ ?_⟩
-    rw [boundaryCharge_mul, h, h', pairCharge, pairCharge, pairCharge, div_mul_div_cancel]
-  have hrefl : ∀ x, ∃ η : TorusLink L L → K, boundaryCharge η = pairCharge ρ x x := fun x ↦
-    ⟨1, funext fun v ↦ by simp [boundaryCharge, pairCharge]⟩
-  have h1 : ∀ n : ℕ, ∃ η : TorusLink L L → K,
-      boundaryCharge η = pairCharge ρ x (x.1 + n, x.2) := fun n ↦ by
+/-- The distance of two vertices: the larger one of the numbers of steps in the two directions. -/
+def torusDist (x y : ZMod L × ZMod L) : ℕ :=
+  max (x.1 - y.1).valMinAbs.natAbs (x.2 - y.2).valMinAbs.natAbs
+
+open scoped Classical in
+/-- **A string**: every pair of charges is the boundary of characters of the links that are trivial
+except on the links of a path from `x` to `y`. -/
+theorem exists_boundaryCharge_card_le (ρ : K) (x y : ZMod L × ZMod L) :
+    ∃ η : TorusLink L L → K, boundaryCharge η = pairCharge ρ x y ∧
+      (univ.filter fun e ↦ η e ≠ 1).card ≤ 2 * torusDist x y := by
+  let P : ZMod L × ZMod L → ZMod L × ZMod L → ℕ → Prop := fun x y n ↦
+    ∃ η : TorusLink L L → K, boundaryCharge η = pairCharge ρ x y ∧
+      (univ.filter fun e ↦ η e ≠ 1).card ≤ n
+  have htrans : ∀ {x y z m n}, P x y m → P y z n → P x z (m + n) := by
+    rintro x y z m n ⟨η, h, h1⟩ ⟨η', h', h1'⟩
+    refine ⟨η * η', funext fun v ↦ ?_, (card_le_card fun e he ↦ ?_).trans
+      ((card_union_le _ _).trans (add_le_add h1 h1'))⟩
+    · rw [boundaryCharge_mul, h, h', pairCharge, pairCharge, pairCharge, div_mul_div_cancel]
+    · by_contra h2
+      simp only [mem_union, mem_filter, mem_univ, true_and, not_or, not_not] at h2
+      exact (mem_filter.1 he).2 (by rw [Pi.mul_apply, h2.1, h2.2, mul_one])
+  have hrefl : ∀ x, P x x 0 := fun x ↦
+    ⟨1, funext fun v ↦ by simp [boundaryCharge, pairCharge], by simp⟩
+  have hsymm : ∀ {x y n}, P x y n → P y x n := by
+    rintro x y n ⟨η, h, h1⟩
+    refine ⟨η⁻¹, funext fun v ↦ ?_, by simpa using h1⟩
+    have h2 : boundaryCharge η⁻¹ v = (boundaryCharge η v)⁻¹ := by
+      rw [eq_inv_iff_mul_eq_one, ← boundaryCharge_mul, inv_mul_cancel]
+      simp [boundaryCharge]
+    rw [h2, h, pairCharge, pairCharge, inv_div]
+  have hlink : ∀ (x : ZMod L × ZMod L) (b : Bool),
+      P x (if b then (x.1, x.2 + 1) else (x.1 + 1, x.2)) 1 := fun x b ↦ by
+    refine ⟨Pi.mulSingle (x, b) ρ, boundaryCharge_single ρ x b, card_le_one.2 fun e he e' he' ↦ ?_⟩
+    have key : ∀ e ∈ univ.filter fun e ↦ (Pi.mulSingle (x, b) ρ : TorusLink L L → K) e ≠ 1,
+        e = (x, b) := fun e he ↦ by
+      by_contra h
+      exact (mem_filter.1 he).2 (Pi.mulSingle_eq_of_ne h _)
+    rw [key e he, key e' he']
+  have h1 : ∀ (n : ℕ) (x : ZMod L × ZMod L), P x (x.1 + n, x.2) n := fun n x ↦ by
     induction n with
     | zero => simpa using hrefl x
-    | succ n ih =>
-      refine htrans _ _ _ ih ⟨Pi.mulSingle ((x.1 + n, x.2), false) ρ, ?_⟩
-      rw [boundaryCharge_single]
-      simp [add_assoc]
-  have h2 : ∀ n : ℕ, ∃ η : TorusLink L L → K,
-      boundaryCharge η = pairCharge ρ (y.1, x.2) (y.1, x.2 + n) := fun n ↦ by
+    | succ n ih => simpa [add_assoc] using htrans ih (hlink (x.1 + n, x.2) false)
+  have h2 : ∀ (n : ℕ) (x : ZMod L × ZMod L), P x (x.1, x.2 + n) n := fun n x ↦ by
     induction n with
-    | zero => simpa using hrefl (y.1, x.2)
-    | succ n ih =>
-      refine htrans _ _ _ ih ⟨Pi.mulSingle ((y.1, x.2 + n), true) ρ, ?_⟩
-      rw [boundaryCharge_single]
-      simp [add_assoc]
-  have h3 := h1 (y.1 - x.1).val
-  have h4 := h2 (y.2 - x.2).val
-  rw [ZMod.natCast_zmod_val, add_sub_cancel] at h3 h4
-  exact htrans _ _ _ h3 h4
+    | zero => simpa using hrefl x
+    | succ n ih => simpa [add_assoc] using htrans ih (hlink (x.1, x.2 + n) true)
+  -- the shorter way around the circle
+  have key : ∀ a b : ZMod L, b = a + (a - b).valMinAbs.natAbs ∨ a = b + (a - b).valMinAbs.natAbs :=
+    fun a b ↦ by
+      have h3 : ((a - b).valMinAbs : ZMod L) = a - b := ZMod.coe_valMinAbs _
+      rcases Int.natAbs_eq (a - b).valMinAbs with h | h
+      · right
+        rw [h, Int.cast_natCast] at h3
+        rw [h3, add_sub_cancel]
+      · left
+        rw [h, Int.cast_neg, Int.cast_natCast, neg_eq_iff_eq_neg, neg_sub] at h3
+        rw [h3, add_sub_cancel]
+  have h3 : P x (y.1, x.2) (x.1 - y.1).valMinAbs.natAbs := by
+    rcases key x.1 y.1 with h | h
+    · have h4 := h1 (x.1 - y.1).valMinAbs.natAbs x
+      rwa [← h] at h4
+    · have h4 := h1 (x.1 - y.1).valMinAbs.natAbs (y.1, x.2)
+      dsimp only at h4
+      rw [← h] at h4
+      exact hsymm h4
+  have h4 : P (y.1, x.2) y (x.2 - y.2).valMinAbs.natAbs := by
+    rcases key x.2 y.2 with h | h
+    · have h4 := h2 (x.2 - y.2).valMinAbs.natAbs (y.1, x.2)
+      dsimp only at h4
+      rwa [← h] at h4
+    · have h4 := h2 (x.2 - y.2).valMinAbs.natAbs y
+      rw [← h] at h4
+      exact hsymm h4
+  obtain ⟨η, h5, h6⟩ := htrans h3 h4
+  refine ⟨η, h5, h6.trans ?_⟩
+  rw [torusDist, two_mul]
+  exact add_le_add (le_max_left _ _) (le_max_right _ _)
+
+/-- **Every pair of charges is the boundary of characters of the links.** -/
+theorem exists_boundaryCharge (ρ : K) (x y : ZMod L × ZMod L) :
+    ∃ η : TorusLink L L → K, boundaryCharge η = pairCharge ρ x y :=
+  (exists_boundaryCharge_card_le ρ x y).imp fun _ h ↦ h.1
 
 /-- The square of the dual lattice around a vertex. -/
 def squareOf (v : ZMod L × ZMod L) : Fin 2 → ZMod L := ![v.1 - 1, v.2 - 1]
@@ -156,16 +211,13 @@ variable {G : Type*} [CommGroup G] {L : ℕ} [NeZero L]
 
 /-! ### The phase of the link characters -/
 
-/-- The product of the characters `η e` of the link variables. -/
-def chargePhase (η : TorusLink L L → Dual G) (g : TorusLink L L → G) : ℂ := ∏ e, chr (η e) (g e)
-
 theorem chargePhase_ne_zero (η : TorusLink L L → Dual G) (g : TorusLink L L → G) :
-    chargePhase η g ≠ 0 := prod_ne_zero_iff.2 fun _ _ ↦ chr_ne_zero _ _
+    linkPhase η g ≠ 0 := prod_ne_zero_iff.2 fun _ _ ↦ chr_ne_zero _ _
 
 /-- **The phase has the charges of `η`.** -/
 theorem chargePhase_gaugeAct (η : TorusLink L L → Dual G) (k : ZMod L × ZMod L → G)
-    (g : TorusLink L L → G) : chargePhase η (gaugeAct (Λ := rectangularTorus L L) k g) =
-      (∏ v, chr (boundaryCharge η v) (k v)) * chargePhase η g := by
+    (g : TorusLink L L → G) : linkPhase η (gaugeAct (Λ := rectangularTorus L L) k g) =
+      (∏ v, chr (boundaryCharge η v) (k v)) * linkPhase η g := by
   have h1 : ∀ e : TorusLink L L, chr (η e) (gaugeAct (Λ := rectangularTorus L L) k g e) =
       chr (η e) (k e.1) * chr (η e) (k ((rectangularTorus L L).dst e))⁻¹ * chr (η e) (g e) :=
     fun e ↦ by
@@ -190,7 +242,7 @@ theorem chargePhase_gaugeAct (η : TorusLink L L → Dual G) (k : ZMod L × ZMod
       chr (η (v, true)) (k v) * (chr (η ((v.1 - 1, v.2), false)) (k v)⁻¹ *
         chr (η ((v.1, v.2 - 1), true)) (k v)⁻¹) := fun v ↦ by
     rw [boundaryCharge, div_eq_mul_inv, mul_inv, mul_chr, mul_chr, mul_chr, inv_chr, inv_chr]
-  simp only [chargePhase, h1, prod_mul_distrib]
+  simp only [linkPhase, h1, prod_mul_distrib]
   congr 1
   rw [h2, h2 fun e ↦ chr (η e) (k ((rectangularTorus L L).dst e))⁻¹]
   change _ * _ * ((∏ v : ZMod L × ZMod L, chr (η (v, false)) (k (v.1 + 1, v.2))⁻¹) *
@@ -201,8 +253,8 @@ theorem chargePhase_gaugeAct (η : TorusLink L L → Dual G) (k : ZMod L × ZMod
 /-- The phases of the duality map with the characters of the links. -/
 theorem chargePhase_mul_phase (η : TorusLink L L → Dual G) (γ : Dual G × Dual G)
     (s : ZMod L × ZMod L → Dual G) (g : TorusLink L L → G) :
-    chargePhase η g * phase γ s g = ∏ e, chr (ratio s e * (seam γ e * η e)) (g e) := by
-  rw [phase_eq, chargePhase, ← prod_mul_distrib]
+    linkPhase η g * phase γ s g = ∏ e, chr (ratio s e * (seam γ e * η e)) (g e) := by
+  rw [phase_eq, linkPhase, ← prod_mul_distrib]
   refine prod_congr rfl fun e _ ↦ ?_
   rw [← mul_chr, mul_comm, mul_assoc]
 
@@ -229,12 +281,12 @@ theorem prod_chr_pairCharge (ρ : Dual G) (x y : ZMod L × ZMod L) (k : ZMod L �
 /-- Multiplication with the phase turns gauge-invariant functions into those with the charges. -/
 theorem mem_chargedStates_iff {η : TorusLink L L → Dual G} {ρ : Dual G} {x y : ZMod L × ZMod L}
     (hη : boundaryCharge η = pairCharge ρ x y) {f : (TorusLink L L → G) → ℂ} :
-    (fun g ↦ chargePhase η g * f g) ∈ chargedStates L ρ x y ↔ f ∈ gaugeInvariant G L L := by
+    (fun g ↦ linkPhase η g * f g) ∈ chargedStates L ρ x y ↔ f ∈ gaugeInvariant G L L := by
   refine forall₂_congr fun k g ↦ ?_
   have h1 := chargePhase_gaugeAct η k g
   rw [hη, prod_chr_pairCharge] at h1
   dsimp only
-  have h2 : chr ρ (k x) * chr ρ (k y)⁻¹ * chargePhase η g ≠ 0 := by
+  have h2 : chr ρ (k x) * chr ρ (k y)⁻¹ * linkPhase η g ≠ 0 := by
     rw [← h1]; exact chargePhase_ne_zero _ _
   rw [h1, ← mul_assoc]
   exact mul_right_inj' h2
@@ -244,7 +296,7 @@ variable [Fintype G] [DecidableEq G]
 /-- **The duality map with charges.** -/
 def chargedMap (η : TorusLink L L → Dual G) (γ : Dual G × Dual G) :
     ((ZMod L × ZMod L → Dual G) → ℂ) →ₗ[ℂ] ((TorusLink L L → G) → ℂ) where
-  toFun φ g := chargePhase η g * dualMap γ φ g
+  toFun φ g := linkPhase η g * dualMap γ φ g
   map_add' φ φ' := by
     funext g
     rw [map_add, Pi.add_apply, Pi.add_apply, mul_add]
@@ -255,7 +307,7 @@ def chargedMap (η : TorusLink L L → Dual G) (γ : Dual G × Dual G) :
 
 theorem chargedMap_apply (η : TorusLink L L → Dual G) (γ : Dual G × Dual G)
     (φ : (ZMod L × ZMod L → Dual G) → ℂ) (g : TorusLink L L → G) :
-    chargedMap η γ φ g = chargePhase η g * dualMap γ φ g := rfl
+    chargedMap η γ φ g = linkPhase η g * dualMap γ φ g := rfl
 
 /-- **The electric term.** -/
 theorem chargedMap_linkProj (η : TorusLink L L → Dual G) (γ : Dual G × Dual G) (e : TorusLink L L)
@@ -264,8 +316,8 @@ theorem chargedMap_linkProj (η : TorusLink L L → Dual G) (γ : Dual G × Dual
       (Fintype.card G : ℂ)⁻¹ * ∑ h, chargedMap η γ φ (update g e h) := by
   classical
   have hq : (Fintype.card G : ℂ) ≠ 0 := Nat.cast_ne_zero.2 Fintype.card_ne_zero
-  have h0 : ∀ s h, chargePhase η (update g e h) * phase γ s (update g e h) =
-      chargePhase η g * phase γ s g * chr (ratio s e * (seam γ e * η e)) (h * (g e)⁻¹) :=
+  have h0 : ∀ s h, linkPhase η (update g e h) * phase γ s (update g e h) =
+      linkPhase η g * phase γ s g * chr (ratio s e * (seam γ e * η e)) (h * (g e)⁻¹) :=
     fun s h ↦ by
       rw [chargePhase_mul_phase, chargePhase_mul_phase, ← mul_prod_erase univ _ (mem_univ e),
         ← mul_prod_erase univ (fun e ↦ chr (ratio s e * (seam γ e * η e)) (g e)) (mem_univ e),
@@ -274,9 +326,9 @@ theorem chargedMap_linkProj (η : TorusLink L L → Dual G) (γ : Dual G × Dual
       linear_combination -(chr (ratio s e * (seam γ e * η e)) h *
         ∏ e' ∈ univ.erase e, chr (ratio s e' * (seam γ e' * η e')) (g e')) *
           chr_mul_chr_inv (ratio s e * (seam γ e * η e)) (g e)
-  have h1 : ∀ s, ∑ h, chargePhase η (update g e h) * phase γ s (update g e h) =
+  have h1 : ∀ s, ∑ h, linkPhase η (update g e h) * phase γ s (update g e h) =
       if ratio s e * (seam γ * η : TorusLink L L → Dual G) e = 1 then
-        (Fintype.card G : ℂ) * (chargePhase η g * phase γ s g) else 0 := fun s ↦ by
+        (Fintype.card G : ℂ) * (linkPhase η g * phase γ s g) else 0 := fun s ↦ by
     simp only [h0, ← mul_sum]
     rw [show ∑ h, chr (ratio s e * (seam γ e * η e)) (h * (g e)⁻¹) =
       ∑ h, chr (ratio s e * (seam γ e * η e)) h from
@@ -288,8 +340,8 @@ theorem chargedMap_linkProj (η : TorusLink L L → Dual G) (γ : Dual G × Dual
   rw [sum_comm]
   refine sum_congr rfl fun s _ ↦ ?_
   rw [← mul_sum]
-  have h2 : ∑ h, chargePhase η (update g e h) * (φ s * phase γ s (update g e h)) =
-      φ s * ∑ h, chargePhase η (update g e h) * phase γ s (update g e h) := by
+  have h2 : ∑ h, linkPhase η (update g e h) * (φ s * phase γ s (update g e h)) =
+      φ s * ∑ h, linkPhase η (update g e h) * phase γ s (update g e h) := by
     rw [mul_sum]
     exact sum_congr rfl fun h _ ↦ by ring
   rw [h2, h1, linkProj_apply]
@@ -338,8 +390,8 @@ theorem exists_eigenvalue_of_charged {η : TorusLink L L → Dual G} {ρ : Dual 
     ∃ (γ : Dual G × Dual G) (i : (Fin 2 → ZMod L) → Dual G), z = (((2 * a + b) * L ^ 2 -
       (isHermitian_linkMatrix (bondTwists (seam γ * η)) a b).eigenvalues i : ℝ) : ℂ) := by
   -- a gauge-invariant function
-  set f₀ : (TorusLink L L → G) → ℂ := fun g ↦ (chargePhase η g)⁻¹ * f g with hf₀
-  have hff : f = fun g ↦ chargePhase η g * f₀ g := funext fun g ↦ by
+  set f₀ : (TorusLink L L → G) → ℂ := fun g ↦ (linkPhase η g)⁻¹ * f g with hf₀
+  have hff : f = fun g ↦ linkPhase η g * f₀ g := funext fun g ↦ by
     simp only [hf₀, mul_inv_cancel_left₀ (chargePhase_ne_zero η g)]
   have hinv : f₀ ∈ gaugeInvariant G L L := (mem_chargedStates_iff hη).1 (hff ▸ hf)
   choose φ hφ hφf using fun γ ↦ exists_dualMap_eq (sectorPart_mem γ hinv)
@@ -449,10 +501,6 @@ theorem exists_charged_eigenvector {η : TorusLink L L → Dual G} {ρ : Dual G}
   · rw [gaugeHamiltonian_chargedMap, ← ht, hH, map_smul]
 
 /-! ### The potential -/
-
-/-- The distance of two vertices: the larger one of the numbers of steps in the two directions. -/
-def torusDist (x y : ZMod L × ZMod L) : ℕ :=
-  max (x.1 - y.1).valMinAbs.natAbs (x.2 - y.2).valMinAbs.natAbs
 
 theorem siteDist_squareOf (x y : ZMod L × ZMod L) :
     siteDist (squareOf x) (squareOf y) = torusDist x y := by
@@ -622,17 +670,16 @@ theorem hasLinearPotential_of_badDecays {a b s : ℝ} (ha : 0 < a) (hb : 0 < b) 
     (mul_pos hs hb) ?_)
   rwa [mul_div_mul_left _ _ hs.ne']
 
-/-- **A bounded potential where the dual clusters decay.** See the module docstring. -/
-theorem hasBoundedPotential_of_hasDecay {a b c : ℝ} (H : HasDecay (Dual G) 2 a b c) (ha : 0 < a)
-    (hb : 0 < b) (hc : 0 < c) : HasBoundedPotential G a b := by
-  obtain ⟨C, L₀, h⟩ := H.exists_charge_bound hc ha hb
-  refine ⟨C, L₀, fun L _ hL ↦ ?_⟩
-  obtain ⟨i₁, hi₁, hE⟩ := exists_isLowestEnergy (G := G) L ha hb
-  refine ⟨_, hE, fun x y ρ ↦ ?_⟩
-  obtain ⟨η, hη⟩ := exists_boundaryCharge ρ x y
-  obtain ⟨i₂, hi₂, f, hf, hf0, hfH⟩ := exists_charged_eigenvector hη a hb.le
-  obtain ⟨j, hj⟩ := h L hL (bondTwists (seam 1 * η)) (squareOf x) (squareOf y)
-    (squareFlux_eq_one hη 1) i₁
+/-- **A state with charges from an eigenvalue with twists.** -/
+theorem exists_charged_energy_of_eigenvalue {η : TorusLink L L → Dual G} {ρ : Dual G}
+    {x y : ZMod L × ZMod L} (hη : boundaryCharge η = pairCharge ρ x y) (a : ℝ) {b E : ℝ}
+    (hb : 0 ≤ b) {j : (Fin 2 → ZMod L) → Dual G}
+    (hj : (2 * a + b) * L ^ 2 -
+      (isHermitian_linkMatrix (bondTwists (seam 1 * η)) a b).eigenvalues j ≤ E) :
+    ∃ (E' : ℝ) (φ : TorusState G L L), φ ≠ 0 ∧ groupFun G _ _ φ ∈ chargedStates L ρ x y ∧
+      projectionHamiltonian G (rectangularTorus L L) (torusPlaquettes L L) a b φ = (E' : ℂ) • φ ∧
+        E' ≤ E := by
+  obtain ⟨i₂, hi₂, f, hf, hf0, hfH⟩ := exists_charged_eigenvector hη a hb
   set F := groupFun G (ZMod L × ZMod L) (TorusLink L L) with hF
   refine ⟨(2 * a + b) * L ^ 2 -
     (isHermitian_linkMatrix (bondTwists (seam 1 * η)) a b).eigenvalues i₂, F.symm f,
@@ -641,6 +688,67 @@ theorem hasBoundedPotential_of_hasDecay {a b c : ℝ} (H : HasDecay (Dual G) 2 a
   · rwa [hF, LinearEquiv.apply_symm_apply]
   · rw [hF, groupFun_projectionHamiltonian, map_smul, LinearEquiv.apply_symm_apply, hfH]
   · linarith [hi₂ j]
+
+/-- **A bounded potential where the dual clusters decay.** See the module docstring. -/
+theorem hasBoundedPotential_of_hasDecay {a b c : ℝ} (H : HasDecay (Dual G) 2 a b c) (ha : 0 < a)
+    (hb : 0 < b) (hc : 0 < c) : HasBoundedPotential G a b := by
+  obtain ⟨C, L₀, h⟩ := H.exists_charge_bound hc ha hb
+  refine ⟨C, L₀, fun L _ hL ↦ ?_⟩
+  obtain ⟨i₁, hi₁, hE⟩ := exists_isLowestEnergy (G := G) L ha hb
+  refine ⟨_, hE, fun x y ρ ↦ ?_⟩
+  obtain ⟨η, hη⟩ := exists_boundaryCharge ρ x y
+  obtain ⟨j, hj⟩ := h L hL (bondTwists (seam 1 * η)) (squareOf x) (squareOf y)
+    (squareFlux_eq_one hη 1) i₁
+  exact exists_charged_energy_of_eigenvalue hη a hb.le (j := j) (by linarith)
+
+/-- The number of the twisted bonds of the dual lattice is that of the links. -/
+theorem card_bondTwists_ne_one {K : Type*} [CommGroup K] [DecidableEq K] (t : TorusLink L L → K) :
+    (univ.filter fun e ↦ bondTwists t e ≠ 1).card ≤ (univ.filter fun e ↦ t e ≠ 1).card := by
+  refine card_le_card_of_injOn (fun e ↦ if e.2 = 0 then ((e.1 0 + 1, e.1 1), true) else
+    ((e.1 0, e.1 1 + 1), false)) (fun e he ↦ ?_) fun e _ e' _ h ↦ ?_
+  · have h1 := (mem_filter.1 he).2
+    refine mem_filter.2 ⟨mem_univ _, ?_⟩
+    unfold bondTwists at h1
+    beta_reduce
+    split_ifs at h1 ⊢
+    · exact h1
+    · exact fun h ↦ h1 (by rw [h, inv_one])
+  · obtain ⟨v, k⟩ := e
+    obtain ⟨v', k'⟩ := e'
+    have h2 : ∀ {v v' : Fin 2 → ZMod L}, v 0 = v' 0 → v 1 = v' 1 → v = v' := fun h3 h4 ↦ by
+      funext i
+      fin_cases i
+      exacts [h3, h4]
+    fin_cases k <;> fin_cases k' <;> simp at h ⊢
+    · exact h2 h.1 h.2
+    · exact h2 h.1 h.2
+
+variable (G) in
+/-- **The potential grows at most linearly**, for all `a, b > 0`, on every torus and for every
+finite abelian group: two static charges at the distance `r` have a state with an energy of at most
+`E₀ + 2 a r`. The state of lowest energy with a string of flux along a path from `x` to `y` has a
+mean energy that is at most `a` higher for each link of the path. -/
+theorem exists_charged_energy_le (L : ℕ) [NeZero L] {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
+    ∃ E₀ : ℝ, IsLowestEnergy G L a b E₀ ∧ ∀ (x y : ZMod L × ZMod L) (ρ : Dual G),
+      ∃ (E : ℝ) (φ : TorusState G L L), φ ≠ 0 ∧ groupFun G _ _ φ ∈ chargedStates L ρ x y ∧
+        projectionHamiltonian G (rectangularTorus L L) (torusPlaquettes L L) a b φ = (E : ℂ) • φ ∧
+          E ≤ E₀ + 2 * a * torusDist x y := by
+  classical
+  obtain ⟨i₁, hi₁, hE⟩ := exists_isLowestEnergy (G := G) L ha hb
+  refine ⟨_, hE, fun x y ρ ↦ ?_⟩
+  obtain ⟨η, hη, hcard⟩ := exists_boundaryCharge_card_le ρ x y
+  obtain ⟨j, hj⟩ := exists_eigenvalue_ge_of_card (bondTwists (seam 1 * η)) ha.le b i₁
+  refine exists_charged_energy_of_eigenvalue hη a hb.le (j := j) ?_
+  have h1 : (seam (1 : Dual G × Dual G) : TorusLink L L → Dual G) * η = η := by
+    funext e
+    simp [seam]
+  have h2 : ((univ.filter fun e ↦ bondTwists (seam 1 * η) e ≠ 1).card : ℝ) ≤
+      2 * torusDist x y := by
+    rw [h1]
+    refine le_trans (Nat.cast_le.2 (card_bondTwists_ne_one η)) ?_
+    refine le_trans (Nat.cast_le.2 (le_trans (le_of_eq ?_) hcard)) (by push_cast; exact le_rfl)
+    congr!
+  nlinarith [mul_le_mul_of_nonneg_left h2 ha.le]
 
 /-- **The two kinds of potential exclude each other**, for a nontrivial group. -/
 theorem HasBoundedPotential.not_hasLinearPotential [Nontrivial G] {a b : ℝ}

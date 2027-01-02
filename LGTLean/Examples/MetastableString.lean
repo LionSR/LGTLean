@@ -297,7 +297,7 @@ theorem exists_metastable_string {N : ℕ} (hN : 2 ≤ N)
     {T : κ → lieAlgebra (specialUnitaryHom (Fin N))} (hT : IsColourBasis T) :
     ∃ (b : Module.Basis (Σ J, d J × d J) ℂ (Space (specialUnitaryHom (Fin N)))) (C : ι → ℝ)
       (o : Σ J, d J × d J) (A : ι), IsIrrepBasis R b ∧
-      IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b
+      IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem T b
         (fun k ↦ C k.1) o (fundamentalCasimir (Fin N)) ∧
       Nonempty ((mulVecRepresentation (specialUnitaryHom (Fin N))).Equiv
         (mulVecRepresentation (R.rep A))) ∧
@@ -336,7 +336,7 @@ theorem exists_metastable_string {N : ℕ} (hN : 2 ≤ N)
       rw [← h] at h1
       exact h1.ge
     · exact hc0.le.trans (hlb.le_ev _ h)
-  have hUl := isUnitaryLink_linkU continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup μ
+  have hUl := isUnitaryLink_linkU continuous_specialUnitaryHom specialUnitaryHom_mem μ
     hT hlb.haarInner_eq hgap.pos hlb.casimir_eq
       fun i j ↦ ⟨coeff_mem_casimirCutoff hCF i j, coeffInv_mem_casimirCutoff hCF i j⟩
   refine ⟨b, C, o, A, hb, hlb, ⟨φ⟩, min x₀ (1 / (640 * Real.exp 1 * N)), K, K + 21 * N,
@@ -413,7 +413,7 @@ theorem exists_metastable_string {N : ℕ} (hN : 2 ≤ N)
       ring
     rw [energyForm_add_const e₀ h1, add_mul]
     exact add_le_add_left (hE₀ y (hidle y hy) h1) _
-  have hlow := hΦ.le_energyForm specialUnitaryHom_mem_unitaryGroup hUl hC hlb.ev_vacuum h hbound
+  have hlow := hΦ.le_energyForm specialUnitaryHom_mem hUl hC hlb.ev_vacuum h hbound
   -- the energy of the screened state
   have hp : (p₁.length : ℝ) + p₂.length ≤ 2 := by
     have : p₁.length + p₂.length ≤ 2 := by omega
@@ -437,7 +437,7 @@ theorem exists_metastable_string {N : ℕ} (hN : 2 ≤ N)
   have hn : ‖Ψ k‖ ≠ 0 := norm_ne_zero_iff.2 hk0
   refine ⟨_, _, Φ, ((‖Ψ k‖⁻¹ : ℝ) : ℂ) • Ψ k, hsingle k.2, star_ne_zero.2 (hsingle k.1), hΦs, hΦ,
     ?_, ?_, ?_, ?_, ?_⟩
-  · have h1 := isStringState_of_covariant (R := R) (A := A) specialUnitaryHom_mem_unitaryGroup φ
+  · have h1 := isStringState_of_covariant (R := R) (A := A) specialUnitaryHom_mem φ
       h.lt (X := X) (Y := Y) rfl rfl hΨcov k
     exact (stringSector R b (FermionFock.basis (Fin N))
       (fun _ ↦ FermionFock.matter (specialUnitaryHom (Fin N))) x y _ _).smul_mem _ h1

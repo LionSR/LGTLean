@@ -113,7 +113,7 @@ variable [MeasurableSpace (specialUnitaryGroup (Fin N) ℂ)]
 
 /-- The inner product `∫ conj f h dg`. -/
 local notation "𝐈" => haarInner μ (continuous_specialUnitaryHom (n := Fin N))
-  specialUnitaryHom_mem_unitaryGroup
+  specialUnitaryHom_mem
 
 omit [μ.IsMulLeftInvariant] in
 private theorem eq_zero_of_eigen {A : Module.End ℂ (Space 𝐃)}
@@ -243,7 +243,7 @@ theorem linearIndependent_minor_aux [μ.IsMulRightInvariant] :
   exact tupleMinor_ne_zero_aux μ (N - p.1) (by have := p.1.isLt; omega)
     (compoundEmb p.2.1).injective (compoundEmb p.2.2).injective
     ((haarInner_self_eq_zero μ continuous_specialUnitaryHom
-      specialUnitaryHom_mem_unitaryGroup).1 h)
+      specialUnitaryHom_mem).1 h)
 
 end Measure
 

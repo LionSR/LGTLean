@@ -7,6 +7,7 @@ import LGTLean.States.BNTExpansion
 import QICLean.Algebra.Cohomology.ProjectiveRepresentation
 import QICLean.Algebra.Matrix.MatrixReindex
 import QICLean.Algebra.Matrix.MatrixSingleSpan
+import QICLean.Algebra.SpinCover.Basic
 
 /-!
 # Without canonical form II of the copies the virtual action need not be unitary
@@ -77,10 +78,6 @@ noncomputable def B : MPTensor (Fin 4) (Fin 2) :=
   ![!![1 / 2, 0; 0, 1 / 2], !![0, 1 / 2; 1 / 2, 0], !![1 / 2, 0; 0, -1 / 2],
     !![0, 1 / 2; -1 / 2, 0]]
 
-/-- **The virtual action of the basis tensor**, `X₁ = σˣ`: the matrix `X_j(g)` of
-`eq:XStruct1` (arXiv:1708.00362v2, line 870) for the nontrivial element of `ℤ₂`. -/
-def X₁ : Matrix (Fin 2) (Fin 2) ℂ := !![0, 1; 1, 0]
-
 /-- **The gauge of the copy**, `V = diag(1, 2)`, not a multiple of a unitary: the matrix
 `V_{j,q}` of `eq:BNTexpansion` (arXiv:1708.00362v2, lines 430–432). -/
 noncomputable def V : GL (Fin 2) ℂ :=
@@ -124,16 +121,16 @@ theorem B_isNormalTensor : IsNormalTensor B :=
   isNormalTensor_of_isNormal_leftCanonical B B_isInjective.isNormal B_isLeftCanonical
 
 /-- `𝓡 · B = B σˣ` (arXiv:1708.00362v2, `eq:BLRTransformation`, line 1675). -/
-theorem sum_R_smul_B (i : Fin 4) : ∑ j, R i j • B j = B i * X₁ := by
+theorem sum_R_smul_B (i : Fin 4) : ∑ j, R i j • B j = B i * SpinCover.pauli 0 := by
   ext a b
   fin_cases i <;> fin_cases a <;> fin_cases b <;>
-    simp [R, B, X₁, Fin.sum_univ_four, Matrix.mul_apply, Matrix.sum_apply]
+    simp [R, B, SpinCover.pauli_zero, Fin.sum_univ_four, Matrix.mul_apply, Matrix.sum_apply]
 
 /-- `𝓛 · B = (σˣ)⁻¹ B = σˣ B` (arXiv:1708.00362v2, `eq:BLRTransformation`, line 1675). -/
-theorem sum_L_smul_B (i : Fin 4) : ∑ j, L i j • B j = X₁ * B i := by
+theorem sum_L_smul_B (i : Fin 4) : ∑ j, L i j • B j = SpinCover.pauli 0 * B i := by
   ext a b
   fin_cases i <;> fin_cases a <;> fin_cases b <;>
-    norm_num [L, B, X₁, Fin.sum_univ_four, Matrix.mul_apply, Matrix.sum_apply]
+    norm_num [L, B, SpinCover.pauli_zero, Fin.sum_univ_four, Matrix.mul_apply, Matrix.sum_apply]
 
 /-! ### The canonical form with one gauged copy -/
 
@@ -184,19 +181,20 @@ theorem C_not_isLeftCanonical : ¬ IsLeftCanonical C := by
 `⊕_j ⊕_q V_{j,q}⁻¹ X_j V_{j,q}` (arXiv:1708.00362v2, `eq:XStruct1`, line 870, in the gauge of
 `eq:BNTexpansion`, lines 430–432). -/
 noncomputable def X : Matrix (Fin P.totalDim) (Fin P.totalDim) ℂ :=
-  copyDiagonal P fun _ ↦ (↑V⁻¹ : Matrix (Fin 2) (Fin 2) ℂ) * X₁ * (V : Matrix (Fin 2) (Fin 2) ℂ)
+  copyDiagonal P fun _ ↦ (↑V⁻¹ : Matrix (Fin 2) (Fin 2) ℂ) * SpinCover.pauli 0 *
+      (V : Matrix (Fin 2) (Fin 2) ℂ)
 
 /-- `𝓡 · A = A X` (arXiv:1708.00362v2, `eq:BLRTransformation`, line 1675). -/
 theorem sum_R_smul_copySum (i : Fin 4) : ∑ j, R i j • copySum P A j = copySum P A i * X :=
   sum_smul_copySum_eq_mul_copyDiagonal R _ (fun _ i ↦ by
-    have h := sum_smul_phase_conj_eq_mul R B X₁ V 1 sum_R_smul_B i
+    have h := sum_smul_phase_conj_eq_mul R B (SpinCover.pauli 0) V 1 sum_R_smul_B i
     simp only [one_smul] at h
     exact h) i
 
 /-- `𝓛 · A = X A = X⁻¹ A` (arXiv:1708.00362v2, `eq:BLRTransformation`, line 1675). -/
 theorem sum_L_smul_copySum (i : Fin 4) : ∑ j, L i j • copySum P A j = X * copySum P A i :=
   sum_smul_copySum_eq_copyDiagonal_mul L _ (fun _ i ↦ by
-    have h := sum_smul_phase_conj_eq_mul_left L B X₁ V 1 sum_L_smul_B i
+    have h := sum_smul_phase_conj_eq_mul_left L B (SpinCover.pauli 0) V 1 sum_L_smul_B i
     simp only [one_smul] at h
     exact h) i
 
@@ -204,9 +202,9 @@ theorem sum_L_smul_copySum (i : Fin 4) : ∑ j, L i j • copySum P A j = X * co
 theorem X_mul_X : X * X = 1 := by
   rw [X, copyDiagonal_mul]
   convert copyDiagonal_one (P := P) using 2 with p
-  have hx : X₁ * X₁ = 1 := by ext a b; fin_cases a <;> fin_cases b <;> simp [X₁]
+  have hx : SpinCover.pauli 0 * SpinCover.pauli 0 = 1 := SpinCover.pauli_mul_eq 0 0
   simp only [Matrix.mul_assoc, Units.mul_inv_cancel_left]
-  rw [← Matrix.mul_assoc X₁, hx, Matrix.one_mul, Units.inv_mul]
+  rw [← Matrix.mul_assoc (SpinCover.pauli 0), hx, Matrix.one_mul, Units.inv_mul]
 
 /-- **A transformation law gives two-site invariance.** If `Σ_{i'} 𝓡_{ii'} T^{i'} = T^i Z` and
 `Σ_{i'} 𝓛_{ii'} T^{i'} = Z' T^i` with `Z Z' = 1`, then `𝓡 ⊗ 𝓛` on the first two sites fixes the
@@ -279,12 +277,13 @@ theorem X_not_mem_unitaryGroup : X ∉ unitaryGroup (Fin P.totalDim) ℂ := by
     ← copyDiagonal_one] at h1
   have h2 := congrArg trace h1
   rw [trace_copyDiagonal, trace_copyDiagonal] at h2
-  have hM : ((↑V⁻¹ : Matrix (Fin 2) (Fin 2) ℂ) * X₁ * (V : Matrix (Fin 2) (Fin 2) ℂ))ᴴ *
-      ((↑V⁻¹ : Matrix (Fin 2) (Fin 2) ℂ) * X₁ * (V : Matrix (Fin 2) (Fin 2) ℂ)) =
+  have hM : ((↑V⁻¹ : Matrix (Fin 2) (Fin 2) ℂ) * SpinCover.pauli 0 * (V : Matrix (Fin 2) (Fin 2)
+      ℂ))ᴴ *
+      ((↑V⁻¹ : Matrix (Fin 2) (Fin 2) ℂ) * SpinCover.pauli 0 * (V : Matrix (Fin 2) (Fin 2) ℂ)) =
       !![1 / 4, 0; 0, 4] := by
     ext a b
     fin_cases a <;> fin_cases b <;>
-      norm_num [V, X₁, Matrix.mul_apply, Fin.sum_univ_two, map_ofNat]
+      norm_num [V, SpinCover.pauli_zero, Matrix.mul_apply, Fin.sum_univ_two, map_ofNat]
   have h3 : ∑ _s : Fin P.totalCopies, trace (!![1 / 4, 0; 0, 4] : Matrix (Fin 2) (Fin 2) ℂ) =
       ∑ _s : Fin P.totalCopies, trace (1 : Matrix (Fin 2) (Fin 2) ℂ) := by
     rw [← hM]

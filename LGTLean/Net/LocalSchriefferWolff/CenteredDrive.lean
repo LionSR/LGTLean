@@ -80,10 +80,6 @@ variable {V : Type*} {A : Type*} [CStarAlgebra A] {𝔄 : LocalNet ℂ V A} {T :
 
 namespace PeriodicDrive
 
-private theorem freq_pos' {T : ℝ} (hT : 0 < T) : 0 < 2 * Real.pi / T := by
-  have := Real.pi_pos
-  positivity
-
 section Splitting
 
 variable (𝔄) (hT : 0 < T) (hcl : ∀ Z, IsClosed (𝔄.region Z : Set A))
@@ -169,11 +165,6 @@ theorem centeredPot_mem {H : Finset V → PeriodicFunction T A}
   LocalNet.mean_mem (hcl Z) ((centeredSplitting 𝔄 hT hcl).isLocal_diagPot
     (fun Z ↦ LocalNet.isClosed_periodic (hcl Z)) (H := H) hH n Z)
 
-private theorem continuous_starAlgHom' {B B' : Type*} [CStarAlgebra B] [CStarAlgebra B']
-    (φ : B →⋆ₐ[ℂ] B') : Continuous φ :=
-  AddMonoidHomClass.continuous_of_bound φ 1 fun X ↦
-    (NonUnitalStarAlgHom.norm_apply_le φ X).trans_eq (one_mul _).symm
-
 /-- **Symmetries of a drive that act on time are symmetries of the effective Hamiltonian**: if
 `H_Z(t + τ) = β(H_Z(t))` for all `Z` and `t`, then `β(D̂_Z) = D̂_Z` for every term and at every
 order. Compare `[D, X] = 0` in arXiv:1607.05277, `mainthm`, line 254, where `β` is the conjugation
@@ -183,11 +174,11 @@ theorem map_centeredPot {H : Finset V → PeriodicFunction T A} {τ : ℝ} {β :
     β (centeredPot hT hcl H n Z) = centeredPot hT hcl H n Z := by
   have h := map_diagPot_eq_of_map_eq (φ := (PeriodicFunction.map β).toAlgHom)
     (ψ := (shift τ).toAlgHom) (C := centeredSplitting 𝔄 hT hcl) (C' := centeredSplitting 𝔄 hT hcl)
-    (continuous_starAlgHom' _)
+    (continuous_starAlgHom _)
     (fun Z X ↦ (congrArg const (mean_map β X)).symm)
     (fun Z X ↦ (map_smul (PeriodicFunction.map β) _ _).trans
       (congrArg _ (centeredPrimitive_map hT β X).symm))
-    (2 * Real.pi / T) n (continuous_starAlgHom' _)
+    (2 * Real.pi / T) n (continuous_starAlgHom _)
     (fun Z X ↦ (congrArg const (mean_shift τ X)).symm)
     (fun Z X ↦ (map_smul (shift τ) _ _).trans (congrArg _ (centeredPrimitive_shift hT τ X).symm))
     (H := H) (fun Z ↦ PeriodicFunction.ext fun t ↦ (hβ Z t).symm) Z
@@ -216,7 +207,7 @@ theorem norm_conj_mean_sub_le {U : ℝ → A}
         2 * |t| * (1 / 2) ^ n * (localNorm κ₀ (meanPot H) + localNorm κ₀ (oscillatingPot H)) *
           localNorm κ₀ (oscillatingPot H)) := by
   have h1 := (isTimePrimitive_centeredSplitting hT hcl).norm_conj_diag_sub_le
-    (isStar_centeredSplitting hT hcl) (freq_pos' hT) (fun X ↦ X.aestronglyMeasurable)
+    (isStar_centeredSplitting hT hcl) (div_pos Real.two_pi_pos hT) (fun X ↦ X.aestronglyMeasurable)
     (fun Z ↦ LocalNet.isClosed_periodic (hcl Z)) hH (star_eq_self_of_apply hHs) hκ' h hn
     (by rw [centeredSplitting_scale]; linarith) hHf (fun Z X t ↦ rfl) (Λ := Λ) (U := U)
     (by simpa only [eval_apply, totalOn_apply] using hU) t
@@ -243,7 +234,7 @@ theorem norm_conj_sub_le_of_commute {S₀ : Finset V} (hS : S₀.Nonempty) (hSΛ
         Real.exp (-(κ' * m)) *
           (localNorm κ₀ (meanPot H) + localNorm κ₀ (oscillatingPot H))) := by
   have h1 := (isTimePrimitive_centeredSplitting hT hcl).norm_conj_sub_le
-    (isStar_centeredSplitting hT hcl) (freq_pos' hT) (fun X ↦ X.aestronglyMeasurable)
+    (isStar_centeredSplitting hT hcl) (div_pos Real.two_pi_pos hT) (fun X ↦ X.aestronglyMeasurable)
     (fun Z ↦ LocalNet.isClosed_periodic (hcl Z)) hH (star_eq_self_of_apply hHs) hκ' h hn
     (by rw [centeredSplitting_scale]; linarith) hHf hS hSΛ (k := const K) (LocalNet.const_mem hK)
     (K := K) (fun _ ↦ rfl) (m := m) (fun Z hZ hZS hm ↦ by
@@ -324,7 +315,7 @@ theorem exists_slow_heating (hT : 0 < T) (hcl : ∀ Z, IsClosed (𝔄.region Z :
   set x := 2 * (2 * Real.pi / T) / scale H κ₀ κ' with hx
   have h6 : 1 ≤ x := by
     rw [hx, one_le_div h0]
-    linarith [freq_pos' hT]
+    linarith [div_pos Real.two_pi_pos hT]
   have h7 : (⌊x⌋₊ : ℝ) * scale H κ₀ κ' ≤ 2 * (2 * Real.pi / T) :=
     (le_div_iff₀ h0).mp (Nat.floor_le (zero_le_one.trans h6))
   have h8 : ((1 : ℝ) / 2) ^ ⌊x⌋₊ ≤

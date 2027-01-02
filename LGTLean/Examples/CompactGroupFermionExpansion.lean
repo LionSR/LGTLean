@@ -425,7 +425,7 @@ The orthonormal eigenbasis `b` of the electric energy of a link does not depend 
 the couplings. The condition is sufficient and not sharp. -/
 theorem exists_groundVector_fermions_specialUnitary (hT : IsColourBasis T) :
     ∃ (κ : Type) (b : Module.Basis κ ℂ (Space (specialUnitaryHom n))) (ev : κ → ℝ) (o : κ)
-      (_ : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b ev o
+      (_ : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem T b ev o
         (fundamentalCasimir n)),
       ∀ {V E P : Type*} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E] [Fintype P]
         {Λ : Lattice V E} {plaq : P → Σ x : V, Λ.Path x x} {d : ℕ} {g t₀ M₀ : ℝ} {t : E → ℂ}
@@ -441,13 +441,13 @@ theorem exists_groundVector_fermions_specialUnitary (hT : IsColourBasis T) :
             (g ^ 2 / 2) (min M₀ (g ^ 2 / 2 * fundamentalCasimir n)) d Ψ E₀ := by
   have hF : 0 < fundamentalCasimir n := fundamentalCasimir_pos
   obtain ⟨κ, b, ev, o, hb⟩ := exists_isLinkBasis μ continuous_specialUnitaryHom
-    specialUnitaryHom_mem_unitaryGroup hT (hasLinkGap_specialUnitary hT)
+    specialUnitaryHom_mem hT (hasLinkGap_specialUnitary hT)
   refine ⟨κ, b, ev, o, hb, fun {V E P} _ _ _ _ _ {Λ plaq d g t₀ M₀ t m} hp h4 hd1 hd hg hM₀ hm ht
     hstrong r ↦ ?_⟩
   have hg2 : 0 < g ^ 2 / 2 := by positivity
   have hmass := fun v ↦ commute_mass_hole (D := specialUnitaryHom n) (m v)
   refine hb.exists_groundVector_fermions (μ₀ := ∅) hT hF
-    (isFermionMatter_hole specialUnitaryHom_mem_unitaryGroup m) (fun v ↦ adjoin_holeMatter (m v))
+    (isFermionMatter_hole specialUnitaryHom_mem m) (fun v ↦ adjoin_holeMatter (m v))
     hp h4 hd1 hd (lt_min hM₀ (mul_pos hg2 hF)) (fun _ ↦ min_le_right _ _) (min_le_right _ _)
     (fun v ↦ by rw [Finset.card_empty, Nat.cast_zero, mul_zero]) (fun v s hs ↦ ?_)
     (fun v g ↦ hmass v g) (fun v g ↦ ?_)
@@ -582,7 +582,7 @@ theorem exists_groundVector_fermions_hypercubic_specialUnitary (hT : IsColourBas
     (hstrong : 2560 * Real.exp 1 * (D : ℝ) ^ 2 * (Fintype.card n : ℝ) ^ 2 *
       max (1 / (2 * g ^ 2)) t₀ ≤ min M₀ (g ^ 2 / 2 * fundamentalCasimir n)) :
     ∃ (κ : Type) (b : Module.Basis κ ℂ (Space (specialUnitaryHom n))) (ev : κ → ℝ) (o : κ)
-      (_ : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b ev o
+      (_ : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem T b ev o
         (fundamentalCasimir n)),
       (∀ (L : ℕ) {t : HypercubicOpenLink L D → ℂ} {m : (Fin D → Fin L) → ℝ},
         (∀ v, M₀ ≤ |m v|) → (∀ e, ‖t e‖ ≤ t₀) → ∀ r : (Fin D → Fin L) ↪ ℕ,

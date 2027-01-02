@@ -3,6 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import LGTLean.Net.Elementary
 import LGTLean.Net.HeightMoves
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Data.ZMod.Basic
@@ -142,14 +143,9 @@ variable {a b : ℕ}
 `(x, y, false)` joins it to `(x, y + 1)`. -/
 abbrev Link (a b : ℕ) : Type := ZMod a × ZMod b × Bool
 
-/-- The sublattice of a site: zero for even sites. The plaquette above and to the right of a site
-has the same name. -/
-def parity (a b : ℕ) (s : ZMod a × ZMod b) : ZMod 2 :=
-  (ZMod.cast s.1 : ZMod 2) + ZMod.cast s.2
-
 /-- The sign of a site. -/
 def sgn (a b : ℕ) (x : ZMod a) (y : ZMod b) : ℤ :=
-  if parity a b (x, y) = 0 then 1 else -1
+  if checkerboard (x, y) = 0 then 1 else -1
 
 /-- **Fully packed configurations**: nonnegative integers on the links with sum `M` at every site.
 For `M = 2` these are the coverings by dimers and loops. -/
@@ -167,13 +163,13 @@ def fluxY [NeZero b] (m : Link a b → ℤ) : ℤ :=
 
 /-- The plaquette next to a link in which the link is lowered by the move. -/
 def lowFace : Link a b → ZMod a × ZMod b
-  | (x, y, true) => if parity a b (x, y) = 0 then (x, y) else (x, y - 1)
-  | (x, y, false) => if parity a b (x, y) = 0 then (x - 1, y) else (x, y)
+  | (x, y, true) => if checkerboard (x, y) = 0 then (x, y) else (x, y - 1)
+  | (x, y, false) => if checkerboard (x, y) = 0 then (x - 1, y) else (x, y)
 
 /-- The other plaquette next to a link. -/
 def highFace : Link a b → ZMod a × ZMod b
-  | (x, y, true) => if parity a b (x, y) = 0 then (x, y - 1) else (x, y)
-  | (x, y, false) => if parity a b (x, y) = 0 then (x, y) else (x - 1, y)
+  | (x, y, true) => if checkerboard (x, y) = 0 then (x, y - 1) else (x, y)
+  | (x, y, false) => if checkerboard (x, y) = 0 then (x, y) else (x - 1, y)
 
 /-- **The local moves**: two opposite links of a plaquette are lowered by one, and the other two are
 raised by one. -/
@@ -184,34 +180,20 @@ section Parity
 
 variable (ha : 2 ∣ a) (hb : 2 ∣ b)
 
-include ha in
-theorem parity_sub_x (x : ZMod a) (y : ZMod b) :
-    parity a b (x - 1, y) = parity a b (x, y) + 1 := by
-  have h : ∀ p q : ZMod 2, p - 1 + q = p + q + 1 := by decide
-  simp only [parity]
-  rw [ZMod.cast_sub ha, ZMod.cast_one ha, h]
-
-include hb in
-theorem parity_sub_y (x : ZMod a) (y : ZMod b) :
-    parity a b (x, y - 1) = parity a b (x, y) + 1 := by
-  have h : ∀ p q : ZMod 2, p + (q - 1) = p + q + 1 := by decide
-  simp only [parity]
-  rw [ZMod.cast_sub hb, ZMod.cast_one hb, h]
-
-theorem parity_cases (s : ZMod a × ZMod b) : parity a b s = 0 ∨ parity a b s = 1 := by
-  generalize parity a b s = p
+theorem checkerboard_cases (s : ZMod a × ZMod b) : checkerboard s = 0 ∨ checkerboard s = 1 := by
+  generalize checkerboard s = p
   revert p
   decide
 
 include ha in
 theorem sgn_sub_x (x : ZMod a) (y : ZMod b) : sgn a b (x - 1) y = -sgn a b x y := by
-  rw [sgn, sgn, parity_sub_x ha]
-  rcases parity_cases (x, y) with h | h <;> rw [h] <;> decide
+  rw [sgn, sgn, checkerboard_sub_one_left (hM := ⟨ha⟩)]
+  rcases checkerboard_cases (x, y) with h | h <;> rw [h] <;> decide
 
 include hb in
 theorem sgn_sub_y (x : ZMod a) (y : ZMod b) : sgn a b x (y - 1) = -sgn a b x y := by
-  rw [sgn, sgn, parity_sub_y hb]
-  rcases parity_cases (x, y) with h | h <;> rw [h] <;> decide
+  rw [sgn, sgn, checkerboard_sub_one_right (hN := ⟨hb⟩)]
+  rcases checkerboard_cases (x, y) with h | h <;> rw [h] <;> decide
 
 include ha in
 theorem sum_sgn_x [NeZero a] (y : ZMod b) : ∑ x, sgn a b x y = 0 := by
@@ -252,9 +234,11 @@ theorem exists_height_sub {M : ℤ} {m m' : Link a b → ℤ} (hm : IsConfig M m
   have h3 := h1 x y
   have h4 := h2 x y
   cases t
-  · rcases parity_cases (x, y) with h | h <;> simp only [sgn, h, lowFace, highFace] at h3 ⊢ <;>
+  · rcases checkerboard_cases (x, y) with h | h <;> simp only [sgn, h, lowFace,
+      highFace] at h3 ⊢ <;>
       simp at h3 ⊢ <;> linarith
-  · rcases parity_cases (x, y) with h | h <;> simp only [sgn, h, lowFace, highFace] at h4 ⊢ <;>
+  · rcases checkerboard_cases (x, y) with h | h <;> simp only [sgn, h, lowFace,
+      highFace] at h4 ⊢ <;>
       simp at h4 ⊢ <;> linarith
 
 include ha hb in
@@ -304,7 +288,7 @@ theorem exists_potential {M : ℤ} {m : Link a b → ℤ} (hm : IsConfig M m)
       ring)
   -- the correction for the odd plaquettes
   set c : ℝ := (|q| - |p|) / 2 with hc
-  refine ⟨fun s ↦ H s.1 s.2 + if parity a b s = 0 then 0 else c, ?_⟩
+  refine ⟨fun s ↦ H s.1 s.2 + if checkerboard s = 0 then 0 else c, ?_⟩
   have hp1 := le_abs_self p
   have hp2 := neg_abs_le p
   have hq1 := le_abs_self q
@@ -316,19 +300,23 @@ theorem exists_potential {M : ℤ} {m : Link a b → ℤ} (hm : IsConfig M m)
   have n11 : (1 : ZMod 2) + 1 = 0 := by decide
   cases t
   · rw [h0] at h3
-    rcases parity_cases (x, y) with h | h
-    · simp only [sgn, lowFace, highFace, h, ite_true, parity_sub_x ha, zero_add, n01, ite_false,
+    rcases checkerboard_cases (x, y) with h | h
+    · simp only [sgn, lowFace, highFace, h, ite_true, checkerboard_sub_one_left (hM :=
+        ⟨ha⟩), zero_add, n01, ite_false,
         Int.cast_one, Int.cast_zero] at h3 ⊢
       linarith
-    · simp only [sgn, lowFace, highFace, h, ite_true, parity_sub_x ha, n11, n01, ite_false,
+    · simp only [sgn, lowFace, highFace, h, ite_true, checkerboard_sub_one_left (hM :=
+        ⟨ha⟩), n11, n01, ite_false,
         Int.cast_neg, Int.cast_one, Int.cast_zero] at h3 ⊢
       linarith
   · rw [h0] at h4
-    rcases parity_cases (x, y) with h | h
-    · simp only [sgn, lowFace, highFace, h, ite_true, parity_sub_y hb, zero_add, n01, ite_false,
+    rcases checkerboard_cases (x, y) with h | h
+    · simp only [sgn, lowFace, highFace, h, ite_true, checkerboard_sub_one_right (hN :=
+        ⟨hb⟩), zero_add, n01, ite_false,
         Int.cast_one, Int.cast_zero] at h4 ⊢
       linarith
-    · simp only [sgn, lowFace, highFace, h, ite_true, parity_sub_y hb, n11, n01, ite_false,
+    · simp only [sgn, lowFace, highFace, h, ite_true, checkerboard_sub_one_right (hN :=
+        ⟨hb⟩), n11, n01, ite_false,
         Int.cast_neg, Int.cast_one, Int.cast_zero] at h4 ⊢
       linarith
 
@@ -342,8 +330,9 @@ theorem isConfig_of_move {M : ℤ} {m m' : Link a b → ℤ} (hm : IsConfig M m)
   rw [h2, h2, h2, h2, ← hm.2 x y]
   have n01 : (1 : ZMod 2) ≠ 0 := by decide
   have n11 : (1 : ZMod 2) + 1 = 0 := by decide
-  rcases parity_cases (x, y) with h | h <;>
-    simp only [lowFace, highFace, h, parity_sub_x ha, parity_sub_y hb, zero_add, n01, n11, ite_true,
+  rcases checkerboard_cases (x, y) with h | h <;>
+    simp only [lowFace, highFace, h, checkerboard_sub_one_left (hM :=
+        ⟨ha⟩), checkerboard_sub_one_right (hN := ⟨hb⟩), zero_add, n01, n11, ite_true,
       ite_false] <;> ring
 
 include ha hb in

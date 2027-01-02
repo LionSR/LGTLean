@@ -282,23 +282,48 @@ theorem eq_of_step {X : Type*} {T : ℕ} [NeZero T] {f : ZMod T → X} (h : ∀ 
 
 variable [Fintype G]
 
-/-- Spins that are equal at the ends of all bonds in time. -/
-theorem card_constant_spins_le {X : Type*} [Finite X] :
+/-- Spins constant on all bonds are fixed by their value at a single point. -/
+theorem card_constant_spins_le_card {X : Type*} [Finite X] :
     Nat.card {s : SpaceTime.Vertex 2 (2 * ℓ) (2 * ℓ * r) → X //
-      ∀ e ∈ (univ : Finset (TBond ℓ r)), s e.1 = s (bondEnd e)} ≤ Nat.card X ^ (2 * ℓ) ^ 2 := by
-  have h4 : Nat.card ((Fin 2 → ZMod (2 * ℓ)) → X) = Nat.card X ^ (2 * ℓ) ^ 2 := by
-    rw [Nat.card_fun, Nat.card_fun, Nat.card_zmod, Nat.card_fin]
-  rw [← h4]
+      ∀ e ∈ (univ : Finset (TBond ℓ r)), s e.1 = s (bondEnd e)} ≤ Nat.card X := by
   have h5 : ∀ s : SpaceTime.Vertex 2 (2 * ℓ) (2 * ℓ * r) → X,
       (∀ e ∈ (univ : Finset (TBond ℓ r)), s e.1 = s (bondEnd e)) → ∀ y t, s (y, t) = s (y, 0) :=
     fun s hs y ↦ eq_of_step (f := fun t ↦ s (y, t)) fun t ↦ by
       have h6 := hs ((y, t), none) (mem_univ _)
       simp only [bondEnd, SpaceTime.step, Prod.mk_add_mk, add_zero] at h6
       exact h6.symm
-  refine Nat.card_le_card_of_injective (fun s y ↦ s.val (y, 0)) fun s s' h ↦ ?_
+  have h6 : ∀ s : SpaceTime.Vertex 2 (2 * ℓ) (2 * ℓ * r) → X,
+      (∀ e ∈ (univ : Finset (TBond ℓ r)), s e.1 = s (bondEnd e)) → ∀ y, s (y, 0) = s 0 := by
+    intro s hs y
+    have h : ∀ z i, s (z + Pi.single i 1, 0) = s (z, 0) := fun z i ↦ by
+      simpa [bondEnd, SpaceTime.step] using (hs ((z, 0), some i) (mem_univ _)).symm
+    have hx : ∀ x, s (![x, y 1], 0) = s (![0, y 1], 0) :=
+      eq_of_step (f := fun x ↦ s (![x, y 1], 0)) fun x ↦ by
+        rw [← h ![x, y 1] 0]
+        congr 2
+        funext i
+        fin_cases i <;> simp
+    have hy : ∀ z, s (![0, z], 0) = s (![0, 0], 0) :=
+      eq_of_step (f := fun z ↦ s (![0, z], 0)) fun z ↦ by
+        rw [← h ![0, z] 1]
+        congr 2
+        funext i
+        fin_cases i <;> simp
+    have h0 : (![0, 0] : Fin 2 → ZMod (2 * ℓ)) = 0 := by funext i; fin_cases i <;> rfl
+    have h1 : ![y 0, y 1] = y := by funext i; fin_cases i <;> rfl
+    exact (congrArg (fun z ↦ s (z, 0)) h1.symm).trans
+      ((hx _).trans ((hy _).trans (congrArg (fun z ↦ s (z, 0)) h0)))
+  refine Nat.card_le_card_of_injective (fun s ↦ s.val 0) fun s s' h ↦ ?_
   refine Subtype.ext (funext fun ⟨y, t⟩ ↦ ?_)
-  rw [h5 s.val s.property, h5 s'.val s'.property]
-  exact congrFun h y
+  rw [h5 s.val s.property, h5 s'.val s'.property, h6 s.val s.property, h6 s'.val s'.property]
+  exact h
+
+/-- Spins that are equal at the ends of all bonds in time. -/
+theorem card_constant_spins_le {X : Type*} [Finite X] :
+    Nat.card {s : SpaceTime.Vertex 2 (2 * ℓ) (2 * ℓ * r) → X //
+      ∀ e ∈ (univ : Finset (TBond ℓ r)), s e.1 = s (bondEnd e)} ≤ Nat.card X ^ (2 * ℓ) ^ 2 := by
+  exact card_constant_spins_le_card.trans
+    (Nat.le_self_pow (by have := NeZero.pos ℓ; positivity) _)
 
 /-- The histories without a change and without flux. -/
 theorem card_ker_historyCycle_le :
@@ -324,10 +349,10 @@ theorem card_ker_historyCycle_le :
   exact congrFun h e
 
 /-- The number of all cycles. -/
-theorem card_all_cycles_le : Nat.card (cycles G ℓ r) *
+theorem card_all_cycles_le_card_mul : Nat.card (cycles G ℓ r) *
     Fintype.card G ^ Fintype.card (SpaceTime.Vertex 2 (2 * ℓ) (2 * ℓ * r)) ≤
       Fintype.card G ^ (3 * Fintype.card (SpaceTime.Vertex 2 (2 * ℓ) (2 * ℓ * r))) *
-        Fintype.card G ^ (2 * ℓ) ^ 2 := by
+        Fintype.card G := by
   have h2 := natCard_cycles (G := G) (Prod.fst : TBond ℓ r → _) bondEnd univ
   have h3 : Nat.card (cycles G ℓ r) = Nat.card {m : TBond ℓ r → G //
       (∀ v, outflow Prod.fst bondEnd m v = 1) ∧ ∀ e ∉ (univ : Finset (TBond ℓ r)), m e = 1} :=
@@ -336,7 +361,7 @@ theorem card_all_cycles_le : Nat.card (cycles G ℓ r) *
   have h4 : #(univ : Finset (TBond ℓ r)) =
       3 * Fintype.card (SpaceTime.Vertex 2 (2 * ℓ) (2 * ℓ * r)) := by
     rw [card_univ, Fintype.card_prod, Fintype.card_option, Fintype.card_fin, mul_comm]
-  have h5 := card_constant_spins_le (ℓ := ℓ) (r := r) (X := Dual G)
+  have h5 := card_constant_spins_le_card (ℓ := ℓ) (r := r) (X := Dual G)
   rw [Nat.card_eq_fintype_card (α := Dual G), card_dual] at h5
   rw [h4] at h2
   rw [h3]
@@ -344,11 +369,19 @@ theorem card_all_cycles_le : Nat.card (cycles G ℓ r) *
     h.le.trans (Nat.mul_le_mul_left X h')
   exact key _ _ _ _ h2 h5
 
-/-- **The cycles of the histories have a small index in all cycles.** -/
-theorem card_cycles_le : Nat.card (cycles G ℓ r) ≤
-    Fintype.card G ^ (3 * (2 * ℓ) ^ 2) * Nat.card (historyCycle G ℓ r).range := by
-  have h1 := card_all_cycles_le (G := G) (ℓ := ℓ) (r := r)
-  have h6 := card_ker_historyCycle_le (G := G) (ℓ := ℓ) (r := r)
+/-- The number of all cycles. -/
+theorem card_all_cycles_le : Nat.card (cycles G ℓ r) *
+    Fintype.card G ^ Fintype.card (SpaceTime.Vertex 2 (2 * ℓ) (2 * ℓ * r)) ≤
+      Fintype.card G ^ (3 * Fintype.card (SpaceTime.Vertex 2 (2 * ℓ) (2 * ℓ * r))) *
+        Fintype.card G ^ (2 * ℓ) ^ 2 := by
+  exact card_all_cycles_le_card_mul.trans (Nat.mul_le_mul_left _
+    (Nat.le_self_pow (by have := NeZero.pos ℓ; positivity) _))
+
+/-- The factor left over after summing the kernel of the history map is at most `q`,
+independently of the spatial volume. -/
+theorem card_cycles_le_ker_mul_range : Nat.card (cycles G ℓ r) ≤
+    Fintype.card G * Nat.card (historyCycle G ℓ r).ker * Nat.card (historyCycle G ℓ r).range := by
+  have h1 := card_all_cycles_le_card_mul (G := G) (ℓ := ℓ) (r := r)
   have h3 : Nat.card (Site ℓ r → G) =
       Fintype.card G ^ (2 * Fintype.card (SpaceTime.Vertex 2 (2 * ℓ) (2 * ℓ * r))) := by
     rw [Nat.card_fun, Nat.card_eq_fintype_card, Nat.card_eq_fintype_card]
@@ -359,14 +392,18 @@ theorem card_cycles_le : Nat.card (cycles G ℓ r) ≤
   rw [Subgroup.index_ker, h3] at h4
   have hq0 : 0 < Fintype.card G := Fintype.card_pos
   generalize Fintype.card G = q at *
-  generalize (2 * ℓ) ^ 2 = N at *
   generalize Fintype.card (SpaceTime.Vertex 2 (2 * ℓ) (2 * ℓ * r)) = W at *
-  have h2 := h4.symm.le.trans (Nat.mul_le_mul_right (Nat.card (historyCycle G ℓ r).range) h6)
+  rw [mul_assoc, h4]
   refine Nat.le_of_mul_le_mul_right (h1.trans ?_) (pow_pos hq0 W)
-  calc q ^ (3 * W) * q ^ N = q ^ (2 * W) * (q ^ W * q ^ N) := by ring
-    _ ≤ q ^ (2 * N) * Nat.card (historyCycle G ℓ r).range * (q ^ W * q ^ N) :=
-      Nat.mul_le_mul_right _ h2
-    _ = _ := by ring
+  exact le_of_eq (by ring)
+
+/-- **The cycles of the histories have a small index in all cycles.** -/
+theorem card_cycles_le : Nat.card (cycles G ℓ r) ≤
+    Fintype.card G ^ (3 * (2 * ℓ) ^ 2) * Nat.card (historyCycle G ℓ r).range := by
+  refine card_cycles_le_ker_mul_range.trans (Nat.mul_le_mul_right _ ?_)
+  rw [show 3 * (2 * ℓ) ^ 2 = (2 * ℓ) ^ 2 + 2 * (2 * ℓ) ^ 2 by ring, pow_add]
+  exact Nat.mul_le_mul (Nat.le_self_pow (by have := NeZero.pos ℓ; positivity) _)
+    card_ker_historyCycle_le
 
 end History
 

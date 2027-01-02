@@ -3,6 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import LGTLean.Net.Elementary
 import LGTLean.Realization.FermionFockInner
 import LGTLean.Realization.GroupElementMatter
 import Mathlib.RingTheory.Nilpotent.Exp
@@ -79,20 +80,6 @@ def ring : Lattice (Fin 2) (Fin 2) where
 /-- The operators on the physical and virtual fermions. -/
 abbrev Op := Module.End ℂ (Fock (Fin 6))
 
-/-- The number `±1` of an element of `ℤ₂`. -/
-abbrev sgn (s : ℤˣ) : ℂ := ((s : ℤ) : ℂ)
-
-theorem sgn_one : sgn 1 = 1 := by simp [sgn]
-
-theorem sgn_neg_one : sgn (-1) = -1 := by simp [sgn]
-
-theorem sgn_mul (s s' : ℤˣ) : sgn (s * s') = sgn s * sgn s' := by simp [sgn]
-
-theorem sgn_mul_self (s : ℤˣ) : sgn s * sgn s = 1 := by
-  rw [← sgn_mul, Int.units_mul_self, sgn_one]
-
-theorem sgn_inv (s : ℤˣ) : sgn s⁻¹ = sgn s := by rw [Int.units_inv_eq_self]
-
 /-- The fiducial operator `A(x) = exp(t ψ†r† + t ψ†l† + u r†l†)`. Source:
 arXiv:1710.11013, line 122. -/
 def fiducial (t u : ℂ) (x : Fin 2) : Op :=
@@ -117,7 +104,7 @@ def bond (x : Fin 2) : Op :=
 
 /-- The gauging operator of a link: `r†(x) ↦ g r†(x)`. Source: arXiv:1710.11013, lines 162–165. -/
 def link (g : Fin 2 → ℤˣ) (x : Fin 2) : Op :=
-  secondQ (Matrix.diagonal fun a ↦ if a = out x then sgn (g x) else 1)
+  secondQ (Matrix.diagonal fun a ↦ if a = out x then unitSign (g x) else 1)
 
 /-- **The matter state `ψ(g) = ω₀ ω₁ 𝒰₀ 𝒰₁ A₀ A₁ |Ω⟩`** of the configuration `g`. Source:
 arXiv:1710.11013, `psiG`. -/
@@ -195,7 +182,8 @@ def filled (α β : ℂ) : Fock (Fin 6) :=
 -/
 theorem matterState_eq (t u : ℂ) (g : Fin 2 → ℤˣ) :
     matterState t u g =
-      filled (1 - u ^ 2 * sgn (g 0) * sgn (g 1)) (t ^ 2 * (sgn (g 1) - sgn (g 0))) := by
+      filled (1 - u ^ 2 * unitSign (g 0) * unitSign (g 1)) (t ^ 2 * (unitSign (g 1)
+          - unitSign (g 0))) := by
   simp only [matterState, filled, bond, pair_eq, pairAdj_eq, fiducial_eq, empty, link,
     mul_apply_eq_comp, LinearMap.add_apply, LinearMap.smul_apply, one_apply_eq_self, map_add,
     map_smul, secondQ_diagonal_cdag, secondQ_apply_one]
@@ -204,27 +192,31 @@ theorem matterState_eq (t u : ℂ) (g : Fin 2 → ℤˣ) :
 
 /-- The gauge transformation `k` of the physical fermions. -/
 def matterAct (k : Fin 2 → ℤˣ) : Op :=
-  secondQ (Matrix.diagonal fun a ↦ if a = site 0 then sgn (k 0) else
-    if a = site 1 then sgn (k 1) else 1)
+  secondQ (Matrix.diagonal fun a ↦ if a = site 0 then unitSign (k 0) else
+    if a = site 1 then unitSign (k 1) else 1)
 
 /-- `ψ(k · g) = θ_k ψ(g)`. Source: arXiv:1710.11013, lines 390–398. -/
 theorem matterState_gaugeAct (t u : ℂ) (k g : Fin 2 → ℤˣ) :
     matterState t u (GroupElement.gaugeAct (Λ := ring) k g) =
       matterAct k (matterState t u g) := by
-  have h0 : sgn (GroupElement.gaugeAct (Λ := ring) k g 0) = sgn (k 0) * sgn (g 0) * sgn (k 1) := by
-    simp only [GroupElement.gaugeAct, ring, sgn_mul, sgn_inv, zero_add]
-  have h1 : sgn (GroupElement.gaugeAct (Λ := ring) k g 1) = sgn (k 1) * sgn (g 1) * sgn (k 0) := by
-    simp only [GroupElement.gaugeAct, ring, sgn_mul, sgn_inv,
+  have h0 : unitSign (GroupElement.gaugeAct (Λ := ring) k g 0)
+      = unitSign (k 0) * unitSign (g 0) * unitSign (k 1) := by
+    simp only [GroupElement.gaugeAct, ring, unitSign_mul, unitSign_inv, zero_add]
+  have h1 : unitSign (GroupElement.gaugeAct (Λ := ring) k g 1)
+      = unitSign (k 1) * unitSign (g 1) * unitSign (k 0) := by
+    simp only [GroupElement.gaugeAct, ring, unitSign_mul, unitSign_inv,
       show (1 + 1 : Fin 2) = 0 from rfl]
-  have e : 1 - u ^ 2 * sgn (GroupElement.gaugeAct (Λ := ring) k g 0) *
-      sgn (GroupElement.gaugeAct (Λ := ring) k g 1) = 1 - u ^ 2 * sgn (g 0) * sgn (g 1) := by
+  have e : 1 - u ^ 2 * unitSign (GroupElement.gaugeAct (Λ := ring) k g 0) *
+      unitSign (GroupElement.gaugeAct (Λ := ring) k g 1) = 1
+          - u ^ 2 * unitSign (g 0) * unitSign (g 1) := by
     rw [h0, h1]
-    linear_combination (-(u ^ 2 * sgn (g 0) * sgn (g 1)) * sgn (k 1) * sgn (k 1)) * sgn_mul_self
+    linear_combination (-(u ^ 2 * unitSign (g 0) * unitSign (g 1)) * unitSign (k 1) * unitSign (k
+        1)) * unitSign_mul_self
       (k 0) -
-      (u ^ 2 * sgn (g 0) * sgn (g 1)) * sgn_mul_self (k 1)
-  have e' : t ^ 2 * (sgn (GroupElement.gaugeAct (Λ := ring) k g 1) -
-      sgn (GroupElement.gaugeAct (Λ := ring) k g 0)) =
-      sgn (k 0) * (sgn (k 1) * (t ^ 2 * (sgn (g 1) - sgn (g 0)))) := by
+      (u ^ 2 * unitSign (g 0) * unitSign (g 1)) * unitSign_mul_self (k 1)
+  have e' : t ^ 2 * (unitSign (GroupElement.gaugeAct (Λ := ring) k g 1) -
+      unitSign (GroupElement.gaugeAct (Λ := ring) k g 0)) =
+      unitSign (k 0) * (unitSign (k 1) * (t ^ 2 * (unitSign (g 1) - unitSign (g 0)))) := by
     rw [h0, h1]
     ring
   rw [matterState_eq, matterState_eq, e, e']
@@ -258,7 +250,7 @@ theorem expectation_number (g : Fin 2 → ℤˣ) :
   rw [Configuration.expectation, matterState_eq, number_filled, inner_filled, inner_filled]
   rcases Int.units_eq_one_or (g 0) with h0 | h0 <;>
     rcases Int.units_eq_one_or (g 1) with h1 | h1 <;>
-    rw [h0, h1] <;> norm_num [sgn_one, sgn_neg_one]
+    rw [h0, h1] <;> norm_num [unitSign_one, unitSign_neg_one]
 
 /-- **The mass term in the state `Σ_g |g⟩ ⊗ ψ(g)` is `4/3`.** -/
 theorem expectation_number_state :
@@ -271,7 +263,7 @@ theorem expectation_number_state :
   rw [← (finTwoArrowEquiv ℤˣ).symm.sum_comp, ← (finTwoArrowEquiv ℤˣ).symm.sum_comp]
   simp only [Fintype.sum_prod_type, show (Finset.univ : Finset ℤˣ) = {1, -1} from rfl,
     finTwoArrowEquiv_symm_apply]
-  norm_num [sgn_one, sgn_neg_one]
+  norm_num [unitSign_one, unitSign_neg_one]
 
 /-- **The mass term needs the average over the gauge field**: its expectation value in
 `Σ_g |g⟩ ⊗ ψ(g)` differs from that in `ψ(g)`, for every configuration `g`. Source, refuted:

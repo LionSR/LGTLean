@@ -1,0 +1,69 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\input{command}
+
+\title{The scale derivative of a displaced Gaussian sum}
+\author{}
+\date{2026-12-31}
+
+\begin{document}
+\maketitle
+\gapnote{local-correction}{resolved}
+
+\section{Which coordinate is squared?}
+
+Let $\Sigma=\operatorname{diag}(s_1^2,\ldots,s_n^2)$ and let
+\[
+ Z_x=\sum_{y\in\Lambda}\exp\left(-\pi\sum_j
+ \frac{(y_j+x_j)^2}{s_j^2}\right),\qquad f=Z_x/Z_0 .
+\]
+Consider the first expectation in the proof of Proposition 4.2
+of \cite{rsd} (\path{mergedriemann.tex}, lines 941--951).
+Here $w=\Sigma^{-1/2}(y+x)$ and $y$ is sampled with the weights
+of $Z_x$. Write $\mathbb E_x$ for this expectation.
+Differentiation of each summand gives
+\[
+ \frac{\partial f}{\partial s_i}
+  =\frac{2\pi f}{s_i^3}
+    \left(\mathbb E_x (y_i+x_i)^2-\mathbb E_0 y_i^2\right)
+  =\frac{2\pi f}{s_i}
+    \left(\mathbb E_x w_i^2-\mathbb E_0 w_i^2\right).
+\]
+The printed expression uses the coefficient of the first formula with
+the expectations of the second. Both coefficients are positive. The
+conclusion of the proposition holds, with nonnegative derivative.
+For instance $x=0$ gives equality at every scale.
+
+\section{A one-dimensional test}
+
+Take $\Lambda=2\mathbb Z$, $x=1$ and $s=2$.
+The scaled variable now lies in $\mathbb Z+1/2$, so that
+$\mathbb E_x w^2\ge 1/4$. For the centred law Poisson summation at
+the self-dual scale gives $m=\mathbb E_0 w^2=1/(2\pi)-m$.
+Thus $m=1/(4\pi)$ and the difference of the moments is positive.
+The two proposed values of the derivative differ by a factor of four.
+
+\section{Formal statement}
+
+In \leanid{ManyBody.IntegerGaussian.hasDerivAt_subgroupRatio_scale}
+the precision at scale $r$ is $B+(s/r)^2C$.
+The matrix $C$ contributes the squared scaled coordinate at $r=s$.
+Both $B$ and $C$ may be singular, provided that each is positive
+semidefinite and their sum is positive definite.
+The comparison for general covariance matrices is
+\leanid{ManyBody.IntegerGaussian.subgroupRatio_inv_mono}.
+The example above is
+\leanid{ManyBody.IntegerGaussian.not_hasDerivAt_printed_scale}.
+The lattice coordinate of the displacement is $1/2$.
+Reflection identifies the two sign conventions for the shift.
+
+\begin{thebibliography}{1}
+\bibitem{rsd}
+O. Regev and N. Stephens-Davidowitz,
+\emph{An Inequality for Gaussians on Lattices},
+\href{https://arxiv.org/abs/1502.04796v3}{arXiv:1502.04796v3}.
+\end{thebibliography}
+\end{document}

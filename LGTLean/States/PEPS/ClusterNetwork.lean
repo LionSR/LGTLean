@@ -3,6 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import LGTLean.Gauge.PathVertices
 import LGTLean.Net.PolymerSums
 import LGTLean.States.PEPS.GaugeInvariance
 
@@ -76,9 +77,6 @@ theorem ClusterBond.mem_of_label {𝓛 : Finset (ClusterLabel E κ)} {e : E} {d 
   obtain ⟨a, -, rfl⟩ := Option.map_eq_some_iff.1 h
   exact a.property
 
-/-- The link `e` is the one of `J` that carries the weight. -/
-def rootLink (J : Finset E) (e : E) : Prop := ∃ h : J.Nonempty, h.choose = e
-
 open Classical in
 /-- The tensor of a link: the two ends have the same label, the state of the link is that of the
 label, and one link of the cluster carries the weight. -/
@@ -96,9 +94,6 @@ vertex have it. -/
 def clusterVertex (Λ : Lattice V E) (𝓛 : Finset (ClusterLabel E κ)) (v : V)
     (η : LocalConfig Λ.src Λ.dst (ClusterBond 𝓛) v) (_ : Unit) : ℂ :=
   if ∀ p q l, (η p).label = some l → q.val.1 ∈ l.1 → (η q).label = some l then 1 else 0
-
-/-- The two vertices of a link. -/
-def linkEnds (Λ : Lattice V E) (e : E) : Finset V := {Λ.src e, Λ.dst e}
 
 section Proof
 
@@ -123,7 +118,7 @@ structure IsLabelling (o : κ) (𝓛 : Finset (ClusterLabel E κ)) (x : E → κ
   const : ∀ e l, g e = some l → ∀ e' ∈ l.1, g e' = some l
 
 /-- A configuration that contributes is a labelling. -/
-theorem isLabelling_of_clusterTerm_ne_zero (h𝓛 : ∀ l ∈ 𝓛, IsConnectedFamily (linkEnds Λ) l.1)
+theorem isLabelling_of_clusterTerm_ne_zero (h𝓛 : ∀ l ∈ 𝓛, IsConnectedFamily (Λ.linkEnds) l.1)
     {β : EndpointConfig (ClusterBond 𝓛)} (hβ : clusterTerm Λ o 𝓛 K x β ≠ 0) :
     (∀ e, β (e, true) = β (e, false)) ∧ IsLabelling o 𝓛 x fun e ↦ (β (e, true)).label := by
   have h1 := prod_ne_zero_iff.1 (left_ne_zero_of_mul hβ)
@@ -167,9 +162,9 @@ theorem isLabelling_of_clusterTerm_ne_zero (h𝓛 : ∀ l ∈ 𝓛, IsConnectedF
     obtain ⟨f', hf', hv3⟩ := mem_biUnion.1 hv2
     obtain ⟨h8, h9⟩ := mem_sdiff.1 hf'
     refine h9 (mem_filter.2 ⟨h8, ?_⟩)
-    have hend : ∀ e' : E, v ∈ linkEnds Λ e' →
+    have hend : ∀ e' : E, v ∈ Λ.linkEnds e' →
         ∃ b, endpointVertex Λ.src Λ.dst ((e', b) : Endpoint E) = v := fun e' he' ↦ by
-      rw [linkEnds, mem_insert, mem_singleton] at he'
+      rw [Lattice.linkEnds, mem_insert, mem_singleton] at he'
       obtain rfl | rfl := he'
       · exact ⟨false, by simp [endpointVertex]⟩
       · exact ⟨true, by simp [endpointVertex]⟩
@@ -293,7 +288,7 @@ only, and `𝓛` contains the pairs `(J, y)`, `y` the configuration on `J` and `
 `(J, y) ∈ 𝓛` with `e ∈ J`. -/
 theorem gpeps_eq_clusterSum (Λ : Lattice V E) (o : κ) {𝓙 : Finset (Finset E)}
     {𝓛 : Finset (ClusterLabel E κ)} {K : Finset E → (E → κ) → ℂ}
-    (h𝓛 : ∀ l ∈ 𝓛, IsConnectedFamily (linkEnds Λ) l.1) (h𝓙 : ∀ l ∈ 𝓛, l.1 ∈ 𝓙)
+    (h𝓛 : ∀ l ∈ 𝓛, IsConnectedFamily (Λ.linkEnds) l.1) (h𝓙 : ∀ l ∈ 𝓛, l.1 ∈ 𝓙)
     (hs : ∀ l ∈ 𝓛, ∀ e ∉ l.1, l.2 e = o) (hne : ∀ J ∈ 𝓙, J.Nonempty)
     (hK : ∀ J x, K J (restrictTo o J x) = K J x)
     (hK𝓛 : ∀ J ∈ 𝓙, ∀ x, K J x ≠ 0 → (J, restrictTo o J x) ∈ 𝓛) (x : E → κ) :

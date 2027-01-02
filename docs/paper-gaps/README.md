@@ -19,6 +19,26 @@ truncated link space.
 
 Notes:
 
+- `rsd15_covariance_derivative.tex` (local correction, resolved) distinguishes the
+  scaled and unscaled second moments in a derivative of a Gaussian sum.
+
+- `phase_routing.tex` (scope restriction, resolved) records the rooted
+  routing consequence of the cube-of-a-tree lemma and which incidence
+  counts are used to transfer conditional entropies.
+
+- `f12_ising_commutator.tex` (local correction, resolved) supplies the
+  factor `−2i` for the left mode in the display after (10) of
+  arXiv:1209.0472v2 by telescoping (8).
+- `dgr18_singletons.tex` (false source, resolved) corrects the prefactor in
+  arXiv:1808.00439v2, Lemma 1.2. Two adjacent singletons force coefficient
+  one, which suffices for arbitrary bounded local tests.
+- `dprv02_string_coefficient.tex` (local correction, resolved) expands the
+  exact fraction in arXiv:hep-th/0111090v3, (3.14). The first two terms of
+  the difference between the charge-two and charge-one coefficients are
+  `3/N - 1/N²`. The stated order in `1/N` is unchanged.
+- `lt01_antisymmetric_casimir.tex` (local correction, resolved) identifies the
+  `K` of the antisymmetric Casimir in arXiv:hep-lat/0107007v2, Appendix A.3,
+  with the number `k` of boxes in the column.
 - `clll24_local_kl_count.tex` (false source, resolved): in arXiv:2402.16780
   the code distance is `min(4, L)`, not 4, on the periodic lattice. The local
   KL error set used for the fidelity "lower bound" (line 401) contains two

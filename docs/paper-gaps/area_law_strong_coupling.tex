@@ -27,7 +27,7 @@ assumption of the work with tensor networks.
 \section{Restriction}
 
 The Lean theorems without a hypothesis on the gap
-(\texttt{Models/SU2Lattice/EntropyAreaLaw}, \texttt{Examples/StrongCouplingAreaLaw},
+(\texttt{Models/SU2Lattice/EntropyAreaLaw}, \texttt{Models/PureFlux/StrongCouplingAreaLaw},
 \texttt{Examples/StrongCouplingAreaLawUntruncated},
 \texttt{States/PEPS/StrongCouplingPEPS}) hold at strong coupling, on finite
 lattices at a fixed lattice spacing. For plaquettes of at most $k$ links, at most
@@ -50,7 +50,10 @@ depend on the number of states of a link.
 
 The conjecture for gapped gauge theories in two dimensions with
 infinite-dimensional links, at couplings where the expansion does not converge;
-$SU(N)$ with a constant independent of the cutoff; an approximation by projected
-entangled pair states with constants independent of the cutoff.
+an approximation by projected entangled pair states with constants independent
+of the cutoff. (For untruncated compact groups including $SU(N)$ at strong
+coupling on finite lattices, the cutoff-independent area law on $L^2(G^E)$ is
+now proved in \texttt{Models/YangMills/EntropyAreaLaw.lean} and
+\texttt{Examples/YangMillsAreaLaw.lean}.)
 
 \end{document}

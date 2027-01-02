@@ -117,7 +117,7 @@ theorem MatterSites.isBoundedMatter_kogutSusskind {n : Type*} [Fintype n] [Linea
       (fun _ : Vertex L ↦ FermionFock.matter (specialUnitaryHom n)) (fun _ : Link L ↦ g ^ 2 / 2)
       (fun _ : Corner L ↦ -(1 / (2 * (g : ℂ) ^ 2))) t (fun v s ↦ m v * s.card) (g ^ 2 / 2)
       (g ^ 2 / 2) (max (1 / (2 * g ^ 2)) t₀) (m₁ * Fintype.card n) :=
-  isBoundedMatter_fock specialUnitaryHom_mem_unitaryGroup (fun _ ↦ le_rfl) (fun _ ↦ le_rfl)
+  isBoundedMatter_fock specialUnitaryHom_mem (fun _ ↦ le_rfl) (fun _ ↦ le_rfl)
     (fun _ ↦ (norm_magnetic_coupling g).trans_le (le_max_left _ _))
     (fun e ↦ (ht e).trans (le_max_right _ _)) hm
 
@@ -153,7 +153,7 @@ theorem exists_lightFermions_specialUnitary {n : Type*} [Fintype n] [LinearOrder
     [DecidableEq ι] {T : ι → lieAlgebra (specialUnitaryHom n)} (hT : IsColourBasis T)
     (hTh : ∀ c, (T c).val.IsHermitian) {g Δ : ℝ} (t₀ m₁ ε : ℝ) (hg : g ≠ 0) (hΔ : 0 < Δ) :
     ∃ (κ : Type) (b : Module.Basis κ ℂ (Space (specialUnitaryHom n))) (ev : κ → ℝ) (o : κ)
-      (_ : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b ev o
+      (_ : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem T b ev o
         (fundamentalCasimir n)) (C C₁ : ℝ) (K h₀ : ℕ) (A w : ℝ),
       0 ≤ C ∧ 0 < C₁ ∧ 0 < A ∧ 0 < w ∧
       ∀ {L : ℕ} {t : Link L → ℂ} {m : Vertex L → ℝ}, (∀ e, ‖t e‖ ≤ t₀) → (∀ v, |m v| ≤ m₁) →
@@ -179,7 +179,7 @@ theorem exists_lightFermions_specialUnitary {n : Type*} [Fintype n] [LinearOrder
   have hg2 : 0 < g ^ 2 / 2 := by positivity
   have hB : 0 ≤ max (1 / (2 * g ^ 2)) t₀ := le_max_of_le_left (by positivity)
   obtain ⟨κ, b, ev, o, s, hb, hs⟩ := exists_isLinkBasis_parity μ continuous_specialUnitaryHom
-    specialUnitaryHom_mem_unitaryGroup hT hTh (hasLinkGap_specialUnitary hT) hz2
+    specialUnitaryHom_mem hT hTh (hasLinkGap_specialUnitary hT) hz2
   obtain ⟨C, hC, H⟩ := hb.exists_fermionEntropy_le_of_physical_gap hT hTh (FermionFock.basis n) ∅ hs
     (M₁ := m₁ * Fintype.card n) hg2 le_rfl hB hΔ ε
   obtain ⟨C₁, K, h₀, A, w, hC₁, hA, hw, H'⟩ := hb.exists_hasFermionicPEPS_of_physical_gap hT hTh
@@ -190,7 +190,7 @@ theorem exists_lightFermions_specialUnitary {n : Type*} [Fintype n] [LinearOrder
       (fun _ : Vertex L ↦ FermionFock.matter (specialUnitaryHom n)) (fun _ : Link L ↦ g ^ 2 / 2)
       (fun _ ↦ -(1 / (2 * (g : ℂ) ^ 2))) t (fun v s ↦ m v * s.card) (g ^ 2 / 2) (g ^ 2 / 2)
       (max (1 / (2 * g ^ 2)) t₀) (m₁ * Fintype.card n) :=
-    isBoundedMatter_fock specialUnitaryHom_mem_unitaryGroup (fun _ ↦ le_rfl) (fun _ ↦ le_rfl)
+    isBoundedMatter_fock specialUnitaryHom_mem (fun _ ↦ le_rfl) (fun _ ↦ le_rfl)
       (fun _ ↦ (norm_magnetic_coupling g).trans_le (le_max_left _ _))
       (fun e ↦ (ht e).trans (le_max_right _ _)) hm
   have h2 := isFermionic_fock (V := Vertex L) hz hz2 hDz

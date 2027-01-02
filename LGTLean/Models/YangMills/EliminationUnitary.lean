@@ -5,6 +5,7 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Models.YangMills.GaugeReduction
 import LGTLean.Models.YangMills.HaarValue
+import LGTLean.Realization.HaarPath
 import LGTLean.Realization.RepresentativeFunctionsCutoff
 import Mathlib.Dynamics.Ergodic.MeasurePreserving
 
@@ -70,13 +71,6 @@ section Loops
 variable {G : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
   [SecondCountableTopology G] [MeasurableSpace G] [BorelSpace G] {V E : Type*} [Fintype E]
   {Λ : Lattice V E} (T : Λ.SpanningTree)
-
-omit [SecondCountableTopology G] [MeasurableSpace G] [BorelSpace G] [Fintype E] in
-theorem continuous_holonomy : ∀ {x y : V} (p : Λ.Path x y),
-    Continuous fun u : E → G ↦ p.holonomy u
-  | _, _, .nil _ => continuous_const
-  | _, _, .forward e p => (continuous_apply e).mul (continuous_holonomy p)
-  | _, _, .backward e p => (continuous_apply e).inv.mul (continuous_holonomy p)
 
 /-- **The holonomies of the loops of a spanning tree are independent and uniformly distributed**:
 the map from the configurations of the links to the holonomies of the loops sends the product of

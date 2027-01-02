@@ -15,6 +15,8 @@ random clusters on the torus with `M` units of time and `m + 1` time steps in ea
 * `LGT.SpaceTime.exists_time_chain`: if there are spins that satisfy the conditions at the open
   bonds, where the spins are multiplied by `k ≠ 1` once around the torus in time, then a chain of
   bad cells (`LGT.SpaceTime.IsBadCell`) reaches at least the distance `⌊M/2⌋`.
+* `LGT.SpaceTime.exists_time_chain_of_local`: the same if in addition the spins are multiplied by
+  `t(v)` in the step to the time `0`, where `t` is trivial outside of a box.
 * `LGT.SpaceTime.BadDecays.exists_trace_globalSum_le`: **if the bad chains decay with a free
   boundary (`LGT.SpaceTime.BadDecays`), then `Σ_k tr (U_k e^{M X}) ≤ (1 + e^{-c' M}) tr e^{M X}`
   for all large `M`**, `U_k` the multiplication of all spins with `k`
@@ -129,35 +131,50 @@ theorem slabTime_add_eq_zero_iff (n : ZMod M) {j : ℕ} (hj : j < r) :
     omega
 
 /-- The condition of a bond with a twist in time only. -/
-theorem isSlit_iff {k : K} {g : Vertex d M (M * r) → K} {e : Bond d M (M * r)} :
-    IsSlit (1 : Fin d → K) (fun _ ↦ k) g e ↔
-      g e.1 = g (e.1 + step e.2) * if e.2 = none ∧ e.1.2 + 1 = 0 then k else 1 := by
+theorem isSlit_iff {t : (Fin d → ZMod M) → K} {g : Vertex d M (M * r) → K}
+    {e : Bond d M (M * r)} : IsSlit (1 : Fin d → K) t g e ↔
+      g e.1 = g (e.1 + step e.2) * if e.2 = none ∧ e.1.2 + 1 = 0 then t e.1.1 else 1 := by
   unfold IsSlit
   rw [twist_one, mul_one]
   split_ifs <;> simp
 
-/-- **Bad chains across the torus.** See the module docstring. -/
-theorem exists_time_chain (hd : 1 ≤ d) {k : K} (hk : k ≠ 1) {O : Finset (Bond d M (M * r))}
-    (hO : (slitSpins (1 : Fin d → K) (fun _ ↦ k) O).Nonempty) :
-    ∃ x y : Vertex d M M, M / 2 ≤ cellDist x y ∧ BadReach (IsBadCell r) CellAdj O {x} y := by
+/-- In a good cell, all spins in the column agree, also with twists in both
+space and time. Only steps strictly inside the slab are used here. -/
+theorem slit_column_eq {γ : Fin d → K} {t : (Fin d → ZMod M) → K} {O : Finset (Bond d M (M * r))}
+    {g : Vertex d M (M * r) → K} (hg : g ∈ slitSpins γ t O)
+    (x : Vertex d M M) (hx : IsOpenCell r x O) (j : ℕ) (hj : j < r) :
+    g (x.1, slabTime r x.2 j) = g (x.1, slabTime r x.2 0) := by
+  classical
+  induction j with
+  | zero => rfl
+  | succ j ih =>
+    rw [← ih (by omega)]
+    have h := (mem_filter.1 hg).2 _ (hx.1 j (by omega))
+    rw [IsSlit, ite_eq_right fun h' ↦ by
+      have := ((slabTime_add_eq_zero_iff x.2 (by omega : j < r)).1 h'.2).2
+      omega, twist, mul_one] at h
+    rw [h]
+    simp [step, slabTime, add_assoc]
+
+/-- The bad cells, and those before the time `0` where `t` is not trivial. -/
+def IsBadOrShifted (r : ℕ) [NeZero r] (t : (Fin d → ZMod M) → K) (O : Finset (Bond d M (M * r)))
+    (z : Vertex d M M) : Prop := IsBadCell r z O ∨ (z.2 = -1 ∧ t z.1 ≠ 1)
+
+/-- **A cluster across the torus.** If there are spins that are multiplied by `t(v) k`, `k ≠ 1`,
+once around the torus in time, the bad cells and the cells where `t` is not trivial contain a
+cluster across the torus in a direction of space. -/
+theorem exists_time_cluster (hd : 1 ≤ d) {t : (Fin d → ZMod M) → K} {k : K} (hk : k ≠ 1)
+    {O : Finset (Bond d M (M * r))}
+    (hO : (slitSpins (1 : Fin d → K) (fun v ↦ t v * k) O).Nonempty) :
+    ∃ C : (badGraph fun p ↦ IsBadOrShifted r t O (cellOf p)).ConnectedComponent, ∀ c : ZMod M,
+      ∃ p, p (⟨0, hd⟩ : Fin d).succ = c ∧ IsBadOrShifted r t O (cellOf p) ∧
+        (badGraph fun p ↦ IsBadOrShifted r t O (cellOf p)).connectedComponentMk p = C := by
   classical
   obtain ⟨g, hg⟩ := hO
-  have hg : ∀ e ∈ O, g e.1 = g (e.1 + step e.2) * if e.2 = none ∧ e.1.2 + 1 = 0 then k else 1 :=
-    fun e he ↦ isSlit_iff.1 ((mem_filter.1 hg).2 e he)
+  have hcol := slit_column_eq hg
+  have hg : ∀ e ∈ O, g e.1 = g (e.1 + step e.2) * if e.2 = none ∧ e.1.2 + 1 = 0 then
+      t e.1.1 * k else 1 := fun e he ↦ isSlit_iff.1 ((mem_filter.1 hg).2 e he)
   have hr : 0 < r := NeZero.pos r
-  -- the spins of a open cell
-  have hcol : ∀ x : Vertex d M M, IsOpenCell r x O → ∀ j < r,
-      g (x.1, slabTime r x.2 j) = g (x.1, slabTime r x.2 0) := fun x hx j hj ↦ by
-    induction j with
-    | zero => rfl
-    | succ j ih =>
-      rw [← ih (by omega)]
-      have h := hg _ (hx.1 j (by omega))
-      rw [ite_eq_right fun h' ↦ by
-        have := ((slabTime_add_eq_zero_iff x.2 (by omega : j < r)).1 h'.2).2
-        omega, mul_one] at h
-      rw [h]
-      simp [step, slabTime, add_assoc]
   have hnext : ∀ n : ZMod M, slabTime r n (r - 1) + 1 = slabTime r (n + 1) 0 := fun n ↦ by
     by_cases h : n = -1
     · subst h
@@ -176,12 +193,13 @@ theorem exists_time_chain (hd : 1 ≤ d) {k : K} (hk : k ≠ 1) {O : Finset (Bon
       congr 1
       rw [add_mul]
       omega
-  obtain ⟨C, hC⟩ := exists_bad_cluster (K := K) (γ := Pi.mulSingle 0 k⁻¹) (i := (0 : Fin (d + 1)))
+  exact exists_bad_cluster (K := K) (γ := Pi.mulSingle 0 k⁻¹) (i := (0 : Fin (d + 1)))
     (j := (⟨0, hd⟩ : Fin d).succ) (Fin.succ_ne_zero _).symm (by simpa using hk)
-    (Bad := fun p ↦ IsBadCell r (cellOf p) O) (f := fun p ↦ g (p |> Fin.tail, slabTime r (p 0) 0))
+    (Bad := fun p ↦ IsBadOrShifted r t O (cellOf p))
+    (f := fun p ↦ g (p |> Fin.tail, slabTime r (p 0) 0))
     fun p l h1 h2 ↦ by
-      have h1' : IsOpenCell r (cellOf p) O := not_not.1 h1
-      have h2' : IsOpenCell r (cellOf (p + Pi.single l 1)) O := not_not.1 h2
+      have h1' : IsOpenCell r (cellOf p) O := not_not.1 fun h ↦ h1 (.inl h)
+      have h2' : IsOpenCell r (cellOf (p + Pi.single l 1)) O := not_not.1 fun h ↦ h2 (.inl h)
       induction l using Fin.cases with
       | zero =>
         have h3 := hg _ (h1'.1 (r - 1) (by omega))
@@ -202,7 +220,10 @@ theorem exists_time_chain (hd : 1 ≤ d) {k : K} (hk : k ≠ 1) {O : Finset (Bon
           rw [slabTime_add_eq_zero_iff _ (by omega), eq_neg_iff_add_eq_zero]
           exact ⟨fun h ↦ h.2.1, fun h ↦ ⟨rfl, h, by omega⟩⟩
         by_cases h7 : p 0 + 1 = 0
-        · rw [spaceTwist, ite_eq_left (h6.2 h7), ite_eq_left h7, Pi.mulSingle_eq_same,
+        · have h8 : t (cellOf p).1 = 1 := by_contra fun h ↦
+            h1 (.inr ⟨eq_neg_of_add_eq_zero_left h7, h⟩)
+          dsimp only at h8 ⊢
+          rw [spaceTwist, ite_eq_left (h6.2 h7), ite_eq_left h7, Pi.mulSingle_eq_same, h8, one_mul,
             mul_inv_cancel_right]
         · rw [spaceTwist, ite_eq_right (mt h6.1 h7), ite_eq_right h7, mul_one, mul_one]
       | succ l =>
@@ -221,27 +242,105 @@ theorem exists_time_chain (hd : 1 ≤ d) {k : K} (hk : k ≠ 1) {O : Finset (Bon
           simp [spaceTwist]
         rw [h8, mul_one]
         exact h4
+
+/-- Along a walk of such cells the bad cells are joined up to the first cell where `t` is not
+trivial. -/
+theorem badReach_or_of_walk {t : (Fin d → ZMod M) → K} {O : Finset (Bond d M (M * r))}
+    {u v : Fin (d + 1) → ZMod M} (w : (badGraph fun p ↦ IsBadOrShifted r t O (cellOf p)).Walk u v)
+    (hu : IsBadCell r (cellOf u) O) : BadReach (IsBadCell r) CellAdj O {cellOf u} (cellOf v) ∨
+      ∃ y z : Vertex d M M, BadReach (IsBadCell r) CellAdj O {cellOf u} y ∧ CellAdj y z ∧
+        t z.1 ≠ 1 := by
+  induction w with
+  | nil => exact .inl (.start rfl hu)
+  | @cons u v z ha w ih =>
+    by_cases hv : IsBadCell r (cellOf v) O
+    · have h1 := BadReach.step (Bad := IsBadCell r) (b := {cellOf u})
+        (.start rfl hu) ha.2.2.cellAdj_cellOf hv
+      exact (ih hv).imp h1.trans fun ⟨y, z, h2, h3⟩ ↦ ⟨y, z, h1.trans h2, h3⟩
+    · exact .inr ⟨_, _, .start rfl hu, ha.2.2.cellAdj_cellOf, (ha.2.1.2.resolve_left hv).2⟩
+
+/-- **Bad chains across the torus**, if `t` is trivial outside of a box. -/
+theorem exists_time_chain_of_local (hd : 1 ≤ d) {t : (Fin d → ZMod M) → K} {k : K} (hk : k ≠ 1)
+    {x₀ : Fin d → ZMod M} {ℓ : ℕ} (hℓ : ℓ < M / 2)
+    (ht : ∀ v, t v ≠ 1 → ∀ i, (v i - x₀ i).valMinAbs.natAbs ≤ ℓ) {O : Finset (Bond d M (M * r))}
+    (hO : (slitSpins (1 : Fin d → K) (fun v ↦ t v * k) O).Nonempty) :
+    ∃ x y : Vertex d M M, M / 2 - (ℓ + 2) ≤ cellDist x y ∧
+      BadReach (IsBadCell r) CellAdj O {x} y := by
+  have H := isSystem_cells d M M r
+  obtain ⟨C, hC⟩ := exists_time_cluster hd hk hO
+  set i₀ : Fin d := ⟨0, hd⟩ with hi₀
+  obtain ⟨p, hp, hpB, hpC⟩ := hC (x₀ i₀ + ((M / 2 : ℕ) : ZMod M))
+  obtain ⟨q, hq, hqB, hqC⟩ := hC (x₀ i₀)
+  have hcoord : ∀ x y : Vertex d M M, (x.1 i₀ - y.1 i₀).valMinAbs.natAbs ≤ cellDist x y :=
+    fun x y ↦ (cellDist_le_iff.1 le_rfl).1 i₀
+  have hp' : ((cellOf p).1 i₀ - x₀ i₀).valMinAbs.natAbs = M / 2 := by
+    change (p i₀.succ - x₀ i₀).valMinAbs.natAbs = _
+    rw [hp, add_sub_cancel_left, natAbs_valMinAbs_natCast_le _ (by omega)]
+  have hpb : IsBadCell r (cellOf p) O := hpB.resolve_right fun h ↦ by
+    have := ht _ h.2 i₀
+    omega
+  obtain ⟨w⟩ := SimpleGraph.ConnectedComponent.eq.1 (hpC.trans hqC.symm)
+  rcases badReach_or_of_walk w hpb with h | ⟨y, z, h1, h2, h3⟩
+  · refine ⟨_, _, le_trans ?_ (hcoord (cellOf p) (cellOf q)), h⟩
+    have h4 : (cellOf q).1 i₀ = x₀ i₀ := hq
+    rw [h4, hp']
+    exact Nat.sub_le _ _
+  · refine ⟨_, _, ?_, h1⟩
+    -- the triangle inequality for the coordinate
+    have h4 := ht _ h3 i₀
+    have h5 := ZMod.natAbs_valMinAbs_add_le ((cellOf p).1 i₀ - z.1 i₀) (z.1 i₀ - x₀ i₀)
+    rw [sub_add_sub_cancel, hp'] at h5
+    have h6 := hcoord (cellOf p) z
+    have h7 := H.dist_triangle (cellOf p) y z
+    have h8 := H.dist_adj y z h2
+    omega
+
+/-- **Bad chains across the torus.** See the module docstring. -/
+theorem exists_time_chain (hd : 1 ≤ d) {k : K} (hk : k ≠ 1) {O : Finset (Bond d M (M * r))}
+    (hO : (slitSpins (1 : Fin d → K) (fun _ ↦ k) O).Nonempty) :
+    ∃ x y : Vertex d M M, M / 2 ≤ cellDist x y ∧ BadReach (IsBadCell r) CellAdj O {x} y := by
+  obtain ⟨C, hC⟩ := exists_time_cluster (t := 1) hd hk (by simpa using hO)
   obtain ⟨p, hp, hpB, hpC⟩ := hC 0
   obtain ⟨q, hq, hqB, hqC⟩ := hC ((M / 2 : ℕ) : ZMod M)
-  refine ⟨cellOf p, cellOf q, ?_, ?_⟩
-  · refine le_trans (le_of_eq ?_) ((le_sup (f := fun i ↦
-      ((cellOf p).1 i - (cellOf q).1 i).valMinAbs.natAbs) (mem_univ (⟨0, hd⟩ : Fin d))).trans
-        (le_max_left _ _))
-    change _ = (p (Fin.succ _) - q (Fin.succ _)).valMinAbs.natAbs
-    rw [hp, hq, zero_sub, ZMod.natAbs_valMinAbs_neg, natAbs_valMinAbs_natCast_le _ (by omega)]
-  · obtain ⟨w⟩ := SimpleGraph.ConnectedComponent.eq.1 (hpC.trans hqC.symm)
-    clear hpC hqC hq hqB hp
-    have key : ∀ {u v : Fin (d + 1) → ZMod M},
-        (badGraph fun p ↦ IsBadCell r (cellOf p) O).Walk u v → IsBadCell r (cellOf u) O →
-          BadReach (IsBadCell r) CellAdj O {cellOf u} (cellOf v) := fun w ↦ by
-      induction w with
-      | nil => exact fun h ↦ .start rfl h
-      | @cons u v z ha w ih =>
-        exact fun h ↦ (BadReach.step (.start rfl h) ha.2.2.cellAdj_cellOf ha.2.1.2).trans
-          (ih ha.2.1.2)
-    exact key w hpB
+  obtain ⟨w⟩ := SimpleGraph.ConnectedComponent.eq.1 (hpC.trans hqC.symm)
+  refine ⟨cellOf p, cellOf q, ?_, (badReach_or_of_walk w
+    (hpB.resolve_right fun h ↦ h.2 rfl)).resolve_right fun ⟨_, _, _, _, h⟩ ↦ h rfl⟩
+  refine le_trans (le_of_eq ?_) ((cellDist_le_iff.1 le_rfl).1 (⟨0, hd⟩ : Fin d))
+  change _ = (p (Fin.succ _) - q (Fin.succ _)).valMinAbs.natAbs
+  rw [hp, hq, zero_sub, ZMod.natAbs_valMinAbs_neg, natAbs_valMinAbs_natCast_le _ (by omega)]
 
 /-! ### The probability -/
+
+open scoped Classical in
+/-- **An event that needs a long bad chain somewhere is improbable.** -/
+theorem prob_le_of_chain {α β τ v : ℝ} (hα : 0 < α) (hβ : 0 < β) (hτ : 0 < τ) {n : ℕ}
+    (hv0 : 0 ≤ v) (hv : ∀ y : Vertex d M M, farProb (cellBlock r) (IsBadCell r) CellAdj cellDist
+      (fun e ↦ constOn K (ends e)) (constOn K ∅) (odds (Fintype.card K) α β τ) n y ≤ v)
+    {P : Finset (Bond d M (M * r)) → Prop} (hP : ∀ O, P O → ∃ x y : Vertex d M M,
+      n ≤ cellDist x y ∧ BadReach (IsBadCell r) CellAdj O {x} y) :
+    prob (M := M) (T := M * r) K (Fintype.card K) α β τ P ≤ M ^ (d + 1) * v := by
+  have ha := odds_pos (d := d) (M := M) (T := M * r)
+    (Nat.cast_pos.2 Fintype.card_pos : (0 : ℝ) < Fintype.card K) hα hβ hτ
+  have H := isSystem_cells d M M r
+  refine (mean_exists_le (clusterWeight_pos ha ∅) univ
+    (fun x O ↦ FarBad (IsBadCell r) CellAdj cellDist x n O) fun O hO ↦ ?_).trans
+      ((sum_le_card_nsmul _ _ v fun x _ ↦ ?_).trans (le_of_eq ?_))
+  · obtain ⟨x, y, h1, h2⟩ := hP O hO
+    exact ⟨x, mem_univ x, farBad_of_chain H.dist_self H.dist_triangle H.dist_adj h2 h1⟩
+  · have h1 := mean_all_farBad_le (K := fun e ↦ constOn K (ends e)) (D := constOn K ∅)
+      (a := odds (Fintype.card K) α β τ) (Bl := cellBlock r) (Bad := IsBadCell r) (Adj := CellAdj)
+      (ρ := cellDist) H.bad_iff H.bad_anti ha (N := n) hv0 (Y := {x}) (fun y _ ↦ hv y)
+        fun y hy z hz h ↦ (h ((mem_singleton.1 hy).trans (mem_singleton.1 hz).symm)).elim
+    rw [card_singleton, pow_one] at h1
+    refine le_trans (mean_mono (clusterWeight_pos ha ∅) fun O ↦ ?_) h1
+    by_cases h : FarBad (IsBadCell r) CellAdj cellDist x n O
+    · rw [ite_eq_left h, ite_eq_left fun y hy ↦ by rwa [mem_singleton.1 hy]]
+    · rw [ite_eq_right h]
+      split_ifs <;> norm_num
+  · rw [card_univ, Fintype.card_prod, Fintype.card_fun, ZMod.card, Fintype.card_fin, nsmul_eq_mul,
+      pow_succ]
+    push_cast
+    rfl
 
 open scoped Classical in
 /-- **The clusters that fit a twist in time.** -/
@@ -250,29 +349,8 @@ theorem prob_timeTwist_le (hd : 1 ≤ d) {α β τ v : ℝ} (hα : 0 < α) (hβ 
       (fun e ↦ constOn K (ends e)) (constOn K ∅) (odds (Fintype.card K) α β τ) (M / 2) y ≤ v)
     {k : K} (hk : k ≠ 1) :
     prob (M := M) (T := M * r) K (Fintype.card K) α β τ
-      (fun O ↦ (slitSpins (1 : Fin d → K) (fun _ ↦ k) O).Nonempty) ≤ M ^ (d + 1) * v := by
-  have ha := odds_pos (d := d) (M := M) (T := M * r)
-    (Nat.cast_pos.2 Fintype.card_pos : (0 : ℝ) < Fintype.card K) hα hβ hτ
-  have H := isSystem_cells d M M r
-  refine (mean_exists_le (clusterWeight_pos ha ∅) univ
-    (fun x O ↦ FarBad (IsBadCell r) CellAdj cellDist x (M / 2) O) fun O hO ↦ ?_).trans
-      ((sum_le_card_nsmul _ _ v fun x _ ↦ ?_).trans (le_of_eq ?_))
-  · obtain ⟨x, y, h1, h2⟩ := exists_time_chain hd hk hO
-    exact ⟨x, mem_univ x, farBad_of_chain H.dist_self H.dist_triangle H.dist_adj h2 h1⟩
-  · have h1 := mean_all_farBad_le (K := fun e ↦ constOn K (ends e)) (D := constOn K ∅)
-      (a := odds (Fintype.card K) α β τ) (Bl := cellBlock r) (Bad := IsBadCell r) (Adj := CellAdj)
-      (ρ := cellDist) H.bad_iff H.bad_anti ha (N := M / 2) hv0 (Y := {x}) (fun y _ ↦ hv y)
-        fun y hy z hz h ↦ (h ((mem_singleton.1 hy).trans (mem_singleton.1 hz).symm)).elim
-    rw [card_singleton, pow_one] at h1
-    refine le_trans (mean_mono (clusterWeight_pos ha ∅) fun O ↦ ?_) h1
-    by_cases h : FarBad (IsBadCell r) CellAdj cellDist x (M / 2) O
-    · rw [ite_eq_left h, ite_eq_left fun y hy ↦ by rwa [mem_singleton.1 hy]]
-    · rw [ite_eq_right h]
-      split_ifs <;> norm_num
-  · rw [card_univ, Fintype.card_prod, Fintype.card_fun, ZMod.card, Fintype.card_fin, nsmul_eq_mul,
-      pow_succ]
-    push_cast
-    rfl
+      (fun O ↦ (slitSpins (1 : Fin d → K) (fun _ ↦ k) O).Nonempty) ≤ M ^ (d + 1) * v :=
+  prob_le_of_chain hα hβ hτ hv0 hv fun _ hO ↦ exists_time_chain hd hk hO
 
 /-! ### The traces -/
 

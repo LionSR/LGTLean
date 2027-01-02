@@ -105,7 +105,7 @@ private theorem Near.src {u : SquareLatticeVertex L L} {r : ℕ} {e : Hypercubic
 /-- A link with an end near `u`. -/
 private theorem Near.of_touch {u : SquareLatticeVertex L L} {r : ℕ} {e f : HypercubicOpenLink L 2}
     (h : Near u r ((hypercubicOpen L 2).src e)) (h' : Near u r ((hypercubicOpen L 2).dst e))
-    (hf : (hypercubicOpen L 2).Touch e f) : Near u (r + 1) ((hypercubicOpen L 2).src f) := by
+    (hf : (hypercubicOpen L 2).Touches e f) : Near u (r + 1) ((hypercubicOpen L 2).src f) := by
   rcases hf with hf | hf | hf | hf
   · exact (hf ▸ h).mono (Nat.le_succ r)
   · exact (hf ▸ h : Near u r ((hypercubicOpen L 2).dst f)).src
@@ -149,7 +149,7 @@ theorem hasGridRange_excitationSupport [LinearOrder (Fin 2 → Fin L)]
   | inl p =>
     obtain ⟨e₀, he₀⟩ := (isAround_squareLinks p).1
     refine hasGridRange_of_near ⟨.inr e₀, inr_mem_excitationSupport_touching.2 ⟨e₀,
-      (mem_filter.1 he₀).2, Lattice.touch_self e₀⟩⟩ (u := vertexEquiv L p.1.1.1)
+      (mem_filter.1 he₀).2, Lattice.touches_self _ e₀⟩⟩ (u := vertexEquiv L p.1.1.1)
       (fun v hv ↦ ?_) fun f hf ↦ ?_
     · obtain ⟨e, he, -⟩ := inl_mem_excitationSupport_touching.1 hv
       cases he

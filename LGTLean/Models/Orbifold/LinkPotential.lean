@@ -25,7 +25,6 @@ open Matrix
 open scoped Matrix.Norms.Frobenius
 
 -- The topology of the Frobenius norm is the entrywise topology only after unfolding.
-set_option backward.isDefEq.respectTransparency false
 
 noncomputable section
 
@@ -254,6 +253,7 @@ theorem fderiv_det_mul (Z Y : Matrix n n ℂ) :
   convert! this using 1
   simp
 
+set_option backward.isDefEq.respectTransparency false in
 /-- Near the unitary group the derivative of the determinant is close to `Y ↦ Tr (Zᴴ Y)`. -/
 theorem norm_fderiv_det_sub_le (Z Y : Matrix n n ℂ) :
     ‖fderiv ℝ (det : Matrix n n ℂ → ℂ) Z Y - trace (Zᴴ * Y)‖ ≤
@@ -275,6 +275,7 @@ theorem norm_fderiv_det_sub_le (Z Y : Matrix n n ℂ) :
   calc _ ≤ ‖Z.det - 1‖ * (‖Z‖ * ‖Y‖) + _ := add_le_add (by gcongr) h4
     _ = _ := by ring
 
+set_option backward.isDefEq.respectTransparency false in
 /-- The derivative of `|det Z - 1|²`. -/
 theorem fderiv_norm_det_sub_one_sq (Z Y : Matrix n n ℂ) :
     fderiv ℝ (fun Z : Matrix n n ℂ ↦ ‖Z.det - 1‖ ^ 2) Z Y =

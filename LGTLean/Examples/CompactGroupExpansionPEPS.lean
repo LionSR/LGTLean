@@ -177,7 +177,7 @@ theorem IsLinkBasis.exists_cutoff_network [DecidableEq κ] [μ.IsMulLeftInvarian
   -- The network.
   obtain ⟨𝓛, K, hK, hcard, hheight⟩ :=
     exists_gpeps_eq_truncatedVacuum (o := (⟨o, ho⟩ : s)) Λ hw hc₁1
-    hρ0.le hρ hd1 (fun p ↦ (isConnectedFamily_links (plaq p).2 (by
+    hρ0.le hρ hd1 (fun p ↦ (Lattice.isConnectedFamily_links (plaq p).2 (by
       rw [← Finset.card_pos, h4 p]
       norm_num)).1) (f := fun k : s ↦ f k) (r := 4) hfo
     (fun j x hx ↦ hb.sum_height_le_of_dressingCoeff_ne_zero h hfo hp h4 hw hc₁1 hx) hz hz1
@@ -518,7 +518,7 @@ the states of the links in the network. -/
 theorem exists_groundVector_heightNetwork_specialUnitary (hT : IsColourBasis T) :
     ∃ (κ : Type) (b : Module.Basis κ ℂ (Space (specialUnitaryHom n))) (ev : κ → ℝ) (o : κ)
       (f : κ → ℕ)
-      (hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b ev o
+      (hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem T b ev o
         (fundamentalCasimir n)), IsLinkDegree b o f ∧
       ∀ {V E P : Type*} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E] [Fintype P]
         {Λ : Lattice V E} {plaq : P → Σ x : V, Λ.Path x x} {d : ℕ} {g lam : ℝ},
@@ -536,7 +536,7 @@ theorem exists_groundVector_heightNetwork_specialUnitary (hT : IsColourBasis T) 
   have hF : 0 < fundamentalCasimir n := fundamentalCasimir_pos
   have hn : (0 : ℝ) < Fintype.card n := by exact_mod_cast Fintype.card_pos
   obtain ⟨κ, b, ev, o, f, hb, hf⟩ := exists_isLinkBasis_degree μ
-    continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup hT
+    continuous_specialUnitaryHom specialUnitaryHom_mem hT
     (hasLinkGap_specialUnitary hT)
   have hz : (0 : ℝ) < 1 / ((2 * Fintype.card n ^ 2 : ℕ) + 2) := by positivity
   have hz1 : (1 : ℝ) / ((2 * Fintype.card n ^ 2 : ℕ) + 2) ≤ 1 := by
@@ -585,7 +585,7 @@ about strong coupling at a fixed lattice spacing; nothing is said about smaller 
 continuum limit. -/
 theorem exists_groundVector_network_specialUnitary (hT : IsColourBasis T) :
     ∃ (κ : Type) (b : Module.Basis κ ℂ (Space (specialUnitaryHom n))) (ev : κ → ℝ) (o : κ)
-      (hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b ev o
+      (hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem T b ev o
         (fundamentalCasimir n)),
       ∀ {V E P : Type*} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E] [Fintype P]
         {Λ : Lattice V E} {plaq : P → Σ x : V, Λ.Path x x} {d : ℕ} {g lam : ℝ},
@@ -609,7 +609,7 @@ dimension at most `1 + 2 (D L^D / ε)^w`, `w = log (128 e⁵ (D - 1) (N² + 1)�
 the volume over the accuracy. The case `D = 3` is included. -/
 theorem exists_groundVector_network_hypercubic (hT : IsColourBasis T) :
     ∃ (κ : Type) (b : Module.Basis κ ℂ (Space (specialUnitaryHom n))) (ev : κ → ℝ) (o : κ)
-      (hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b ev o
+      (hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem T b ev o
         (fundamentalCasimir n)),
       ∀ {D : ℕ} {g lam : ℝ}, 2 ≤ D → 1 < lam →
         800 * Real.exp 1 * ((D : ℝ) - 1) * (6 * D - 5) * Fintype.card n * lam ≤
@@ -712,7 +712,7 @@ theorem exists_groundVector_network_su2 (μ : Measure (specialUnitaryGroup (Fin 
     [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant] [μ.IsOpenPosMeasure]
     {T : ι → lieAlgebra (specialUnitaryHom (Fin 2))} (hT : IsColourBasis T) :
     ∃ (κ : Type) (b : Module.Basis κ ℂ (Space (specialUnitaryHom (Fin 2)))) (ev : κ → ℝ) (o : κ)
-      (hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b ev o
+      (hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem T b ev o
         (fundamentalCasimir (Fin 2))), ∀ {g : ℝ}, 1300000 ≤ g ^ 4 →
         (∀ L : ℕ, 1 ≤ L → ∃ (Ω : ConfigL2 (HypercubicOpenLink L 3) κ) (E₀ : ℝ),
           hb.IsNetworkGroundVector (hypercubicOpen L 3) (fun _ ↦ g ^ 2 / 2)

@@ -211,7 +211,7 @@ theorem memℓp_gpeps_linkTensor (hp : ∀ t, j (p t).1 = j (p t).2)
           ∏ v, A v (pairConfig Λ (fun e ↦ p (q.2 e)) v) (q.1 v) :=
       gpeps_linkTensor_apply Λ A β q.1 (τ := fun e ↦ p (q.2 e)) fun e ↦ hp (q.2 e)
     rw [h, norm_mul, norm_prod, norm_prod, mul_pow, Finset.prod_pow, Finset.prod_pow]
-  rw [memℓp_two_iff]
+  rw [LGT.FluxTail.memℓp_two_iff]
   simp_rw [hcoef]
   refine summable_of_sum_le (c := (∏ e, ∑' t : K, ‖β e (j (p t).1)‖ ^ 2) * ∏ v, max (C v) 0)
     (fun q ↦ by positivity) fun s ↦ ?_

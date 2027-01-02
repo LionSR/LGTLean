@@ -20,7 +20,8 @@ gives a second form, an average over the integer vectors modulo the constant one
 * the two printed forms of the transversal electric field on a link agree
   (`LGT.CompactQED.electricMean_field`).
 
-**Local fix (Laplacian factor):** in the first formula the source has the additional factor
+**Local fix (Laplacian factor):** in `LGT.CompactQED.electricMean_norm_mode_sq`, the source
+(arXiv:2006.10038v2, `elinfinitesum`, lines 306–312) has the additional factor
 `4 - 2 cos(2πk₁/L) - 2 cos(2πk₂/L)` in the term `1/(2πγ_k)`. The printed form at `k` holds only if
 this factor is one (`LGT.CompactQED.electricMean_eq_printed_iff`), and on every torus with `L ≥ 2`
 it fails for some `k` (`LGT.CompactQED.exists_electricMean_ne_printed`). See
@@ -31,7 +32,8 @@ Source: Bender, Emonts, Zohar and Cirac, arXiv:2006.10038v2, lines 280–312 and
 
 ## Main definitions
 
-* `LGT.CompactQED.mode`, `LGT.CompactQED.hartley` — the Fourier modes and a real orthonormal basis.
+* `LGT.SquareTorus.fourier`, `LGT.CompactQED.hartley` — the Fourier modes and a real
+  orthonormal basis.
 * `LGT.CompactQED.electricMean`, `LGT.CompactQED.dualMean` — the two averages.
 -/
 
@@ -39,6 +41,8 @@ open Complex Finset
 open scoped Real ComplexConjugate
 
 noncomputable section
+
+open ManyBody.GaussianSum (ZeroSum)
 
 namespace LGT
 
@@ -50,22 +54,11 @@ variable {L : ℕ} [NeZero L]
 
 /-! ### Fourier modes -/
 
-/-- The Fourier mode `x_k = L⁻¹ Σ_p e^{ip·k} x_p` of a vector on the plaquettes. Source:
-arXiv:2006.10038v2, line 194. -/
-def mode (x : ZMod L × ZMod L → ℂ) (k : ZMod L × ZMod L) : ℂ :=
-  (L : ℂ)⁻¹ * ∑ p, wave k p * x p
-
-theorem wave_comm (k x : ZMod L × ZMod L) : wave k x = wave x k := by
-  rw [wave, wave, mul_comm k.1, mul_comm k.2]
-
 theorem wave_add_left (k l x : ZMod L × ZMod L) : wave (k + l) x = wave k x * wave l x := by
   rw [wave, wave, wave, ← AddChar.map_add_eq_mul]
   congr 1
   simp only [Prod.fst_add, Prod.snd_add]
   ring
-
-theorem wave_add_right (k x y : ZMod L × ZMod L) : wave k (x + y) = wave k x * wave k y := by
-  rw [wave_comm, wave_add_left, wave_comm x, wave_comm y]
 
 @[simp]
 theorem wave_zero_left (x : ZMod L × ZMod L) : wave 0 x = 1 := by
@@ -84,23 +77,21 @@ theorem wave_neg_left (k x : ZMod L × ZMod L) : wave (-k) x = conj (wave k x) :
 theorem wave_neg_right (k x : ZMod L × ZMod L) : wave k (-x) = conj (wave k x) := by
   rw [wave_comm, wave_neg_left, wave_comm]
 
-theorem sum_wave_right (k : ZMod L × ZMod L) :
-    ∑ x, wave k x = if k = 0 then (L : ℂ) ^ 2 else 0 := by
-  simp only [wave_comm k]
-  exact sum_wave k
-
 theorem sum_wave_mul_conj (k l : ZMod L × ZMod L) :
     ∑ x, wave k x * conj (wave l x) = if k = l then (L : ℂ) ^ 2 else 0 := by
   simp only [← wave_neg_left, ← wave_add_left, sum_wave_right, ← sub_eq_add_neg, sub_eq_zero]
 
 theorem mode_sub (x y : ZMod L × ZMod L → ℂ) (k : ZMod L × ZMod L) :
-    mode (fun p ↦ x p - y p) k = mode x k - mode y k := by
-  simp only [mode, mul_sub, sum_sub_distrib]
+    SquareTorus.fourier (fun p ↦ x p - y p) k = SquareTorus.fourier x k - SquareTorus.fourier y k :=
+        by
+  simp only [SquareTorus.fourier, mul_sub, sum_sub_distrib]
 
 /-- The mode at `-k` of a real vector is the complex conjugate of the mode at `k`. -/
 theorem conj_mode (x : ZMod L × ZMod L → ℝ) (k : ZMod L × ZMod L) :
-    conj (mode (fun p ↦ (x p : ℂ)) k) = mode (fun p ↦ (x p : ℂ)) (-k) := by
-  simp only [mode, map_mul, map_inv₀, map_natCast, map_sum, wave_neg_left, conj_ofReal]
+    conj (SquareTorus.fourier (fun p ↦ (x p : ℂ)) k) = SquareTorus.fourier (fun p ↦ (x p : ℂ)) (-k)
+        := by
+  simp only [SquareTorus.fourier, map_mul, map_inv₀, map_natCast, map_sum, wave_neg_left,
+      conj_ofReal]
 
 /-- The real Fourier modes, `v_k(p) = L⁻¹ (cos p·k + sin p·k)`. -/
 def hartley (k p : ZMod L × ZMod L) : ℝ :=
@@ -162,19 +153,21 @@ theorem isFrame_hartley :
 
 /-- The real form of the pairing of two vectors at the momenta `±k`. -/
 theorem mode_mul_mode_neg (x y : ZMod L × ZMod L → ℂ) (k : ZMod L × ZMod L) :
-    (mode x k * mode y (-k) + mode x (-k) * mode y k) / 2 =
+    (SquareTorus.fourier x k * SquareTorus.fourier y (-k) + SquareTorus.fourier x (-k) *
+        SquareTorus.fourier y k) / 2 =
+            
       (dot (hartley k) x * dot (hartley k) y +
         dot (hartley (-k)) x * dot (hartley (-k)) y) / 2 := by
-  have h1 : ∀ z : ZMod L × ZMod L → ℂ, mode z k = (L : ℂ)⁻¹ *
+  have h1 : ∀ z : ZMod L × ZMod L → ℂ, SquareTorus.fourier z k = (L : ℂ)⁻¹ *
       (∑ p, ((wave k p).re : ℂ) * z p + I * ∑ p, ((wave k p).im : ℂ) * z p) := fun z ↦ by
-    rw [mode, mul_sum _ _ I, ← sum_add_distrib]
+    rw [SquareTorus.fourier, mul_sum _ _ I, ← sum_add_distrib]
     congr 1
     refine sum_congr rfl fun p _ ↦ ?_
     conv_lhs => rw [← re_add_im (wave k p)]
     ring
-  have h2 : ∀ z : ZMod L × ZMod L → ℂ, mode z (-k) = (L : ℂ)⁻¹ *
+  have h2 : ∀ z : ZMod L × ZMod L → ℂ, SquareTorus.fourier z (-k) = (L : ℂ)⁻¹ *
       (∑ p, ((wave k p).re : ℂ) * z p - I * ∑ p, ((wave k p).im : ℂ) * z p) := fun z ↦ by
-    rw [mode, mul_sum _ _ I, ← sum_sub_distrib]
+    rw [SquareTorus.fourier, mul_sum _ _ I, ← sum_sub_distrib]
     congr 1
     refine sum_congr rfl fun p _ ↦ ?_
     rw [wave_neg_left]
@@ -200,20 +193,22 @@ theorem mode_mul_mode_neg (x y : ZMod L × ZMod L → ℂ) (k : ZMod L × ZMod L
     (∑ p, ((wave k p).im : ℂ) * y p)) * I_sq
 
 theorem mode_mul_mode_neg_self (x : ZMod L × ZMod L → ℂ) (k : ZMod L × ZMod L) :
-    mode x k * mode x (-k) = (dot (hartley k) x ^ 2 + dot (hartley (-k)) x ^ 2) / 2 := by
+    SquareTorus.fourier x k * SquareTorus.fourier x (-k) = (dot (hartley k) x ^ 2 + dot (hartley
+        (-k)) x ^ 2) / 2 := by
   have h := mode_mul_mode_neg x x k
   linear_combination h
 
 /-- For a real vector the product of the modes at `±k` is `|x_k|²`. -/
 theorem mode_mul_mode_neg_ofReal (x : ZMod L × ZMod L → ℝ) (k : ZMod L × ZMod L) :
-    mode (fun p ↦ (x p : ℂ)) k * mode (fun p ↦ (x p : ℂ)) (-k) =
-      ((‖mode (fun p ↦ (x p : ℂ)) k‖ ^ 2 : ℝ) : ℂ) := by
+    SquareTorus.fourier (fun p ↦ (x p : ℂ)) k * SquareTorus.fourier (fun p ↦ (x p : ℂ)) (-k) =
+      ((‖SquareTorus.fourier (fun p ↦ (x p : ℂ)) k‖ ^ 2 : ℝ) : ℂ) := by
   rw [← conj_mode, mul_conj, normSq_eq_norm_sq]
 
 /-- A sum over the modes with an even coefficient may be computed with the real modes. -/
 theorem sum_mode_mul_mode_neg {c : ZMod L × ZMod L → ℂ} (hc : ∀ k, c (-k) = c k)
     (x y : ZMod L × ZMod L → ℂ) :
-    ∑ k ∈ univ.erase 0, c k * ((mode x k * mode y (-k) + mode x (-k) * mode y k) / 2) =
+    ∑ k ∈ univ.erase 0, c k * ((SquareTorus.fourier x k * SquareTorus.fourier y (-k) +
+        SquareTorus.fourier x (-k) * SquareTorus.fourier y k) / 2) =
       ∑ k ∈ univ.erase 0, c k * (dot (hartley k) x * dot (hartley k) y) := by
   have h : ∑ k ∈ univ.erase 0, c k * (dot (hartley (-k)) x * dot (hartley (-k)) y) =
       ∑ k ∈ univ.erase 0, c k * (dot (hartley k) x * dot (hartley k) y) :=
@@ -223,7 +218,7 @@ theorem sum_mode_mul_mode_neg {c : ZMod L × ZMod L → ℂ} (hc : ∀ k, c (-k)
 
 theorem sum_mode_mul_mode_neg_self {c : ZMod L × ZMod L → ℂ} (hc : ∀ k, c (-k) = c k)
     (x : ZMod L × ZMod L → ℂ) :
-    ∑ k ∈ univ.erase 0, c k * (mode x k * mode x (-k)) =
+    ∑ k ∈ univ.erase 0, c k * (SquareTorus.fourier x k * SquareTorus.fourier x (-k)) =
       ∑ k ∈ univ.erase 0, c k * dot (hartley k) x ^ 2 := by
   have h := sum_mode_mul_mode_neg hc x x
   simp only [← sq] at h
@@ -243,15 +238,16 @@ abbrev coeff (γ : ZMod L × ZMod L → ℝ) (k : {k : ZMod L × ZMod L // k ≠
 theorem high_eq {γ : ZMod L × ZMod L → ℝ} (hγ : ∀ k, γ (-k) = γ k) (ε : ZMod L × ZMod L → ℂ)
     (N : ZMod L × ZMod L → ℤ) :
     high (frame L) (coeff γ) ε N = cexp (2 * π * I * ∑ p, ε p * N p -
-      π * ∑ k ∈ univ.erase 0, γ k * (mode (fun p ↦ (N p : ℂ)) k *
-        mode (fun p ↦ (N p : ℂ)) (-k))) := by
+      π * ∑ k ∈ univ.erase 0, γ k * (SquareTorus.fourier (fun p ↦ (N p : ℂ)) k *
+        SquareTorus.fourier (fun p ↦ (N p : ℂ)) (-k))) := by
   rw [high, sum_mode_mul_mode_neg_self (c := fun k ↦ (γ k : ℂ)) (fun k ↦ by rw [hγ]),
     ← sum_modes]
 
 theorem low_eq {γ : ZMod L × ZMod L → ℝ} (hγ : ∀ k, γ (-k) = γ k) (ε : ZMod L × ZMod L → ℂ)
     (M : ZMod L × ZMod L → ℤ) :
     low (frame L) (coeff γ) ε M = cexp (-π * ∑ k ∈ univ.erase 0,
-      mode (fun p ↦ (M p : ℂ) - ε p) k * mode (fun p ↦ (M p : ℂ) - ε p) (-k) / γ k) := by
+      SquareTorus.fourier (fun p ↦ (M p : ℂ) - ε p) k * SquareTorus.fourier (fun p ↦ (M p : ℂ) - ε
+          p) (-k) / γ k) := by
   have h := sum_mode_mul_mode_neg_self (c := fun k ↦ (γ k : ℂ)⁻¹) (fun k ↦ by rw [hγ])
     fun p ↦ (M p : ℂ) - ε p
   rw [low, sum_modes fun k ↦ dot (hartley k) (fun p ↦ (M p : ℂ) - ε p) ^ 2 / (γ k : ℂ)]
@@ -277,25 +273,27 @@ theorem exists_sums {γ : ZMod L × ZMod L → ℝ} (hγ : ∀ k, γ (-k) = γ k
         C * ∑' M : Based (0 : ZMod L × ZMod L), low (frame L) (coeff γ) ε M ∧
       (∀ k ≠ 0,
         ∑' N : ZeroSum (ZMod L × ZMod L), high (frame L) (coeff γ) ε N *
-            (mode (fun p ↦ ((N : ZMod L × ZMod L → ℤ) p : ℂ)) k *
-              mode (fun p ↦ ((N : ZMod L × ZMod L → ℤ) p : ℂ)) (-k)) =
+            (SquareTorus.fourier (fun p ↦ ((N : ZMod L × ZMod L → ℤ) p : ℂ)) k *
+              SquareTorus.fourier (fun p ↦ ((N : ZMod L × ZMod L → ℤ) p : ℂ)) (-k)) =
           C * (1 / (2 * π * γ k) *
               ∑' M : Based (0 : ZMod L × ZMod L), low (frame L) (coeff γ) ε M -
             1 / (γ k : ℂ) ^ 2 * ∑' M : Based (0 : ZMod L × ZMod L),
               low (frame L) (coeff γ) ε M *
-                (mode (fun p ↦ ((M : ZMod L × ZMod L → ℤ) p : ℂ) - ε p) k *
-                  mode (fun p ↦ ((M : ZMod L × ZMod L → ℤ) p : ℂ) - ε p) (-k))) ∧
+                (SquareTorus.fourier (fun p ↦ ((M : ZMod L × ZMod L → ℤ) p : ℂ) - ε p) k *
+                  SquareTorus.fourier (fun p ↦ ((M : ZMod L × ZMod L → ℤ) p : ℂ) - ε p) (-k))) ∧
         Summable (fun N : ZeroSum (ZMod L × ZMod L) ↦ high (frame L) (coeff γ) ε N *
-            (mode (fun p ↦ ((N : ZMod L × ZMod L → ℤ) p : ℂ)) k *
-              mode (fun p ↦ ((N : ZMod L × ZMod L → ℤ) p : ℂ)) (-k))) ∧
+            (SquareTorus.fourier (fun p ↦ ((N : ZMod L × ZMod L → ℤ) p : ℂ)) k *
+              SquareTorus.fourier (fun p ↦ ((N : ZMod L × ZMod L → ℤ) p : ℂ)) (-k))) ∧
         Summable (fun M : Based (0 : ZMod L × ZMod L) ↦ low (frame L) (coeff γ) ε M *
-                (mode (fun p ↦ ((M : ZMod L × ZMod L → ℤ) p : ℂ) - ε p) k *
-                  mode (fun p ↦ ((M : ZMod L × ZMod L → ℤ) p : ℂ) - ε p) (-k)))) ∧
+                (SquareTorus.fourier (fun p ↦ ((M : ZMod L × ZMod L → ℤ) p : ℂ) - ε p) k *
+                  SquareTorus.fourier (fun p ↦ ((M : ZMod L × ZMod L → ℤ) p : ℂ) - ε p) (-k)))) ∧
       ∀ y : ZMod L × ZMod L → ℂ, ∑ p, y p = 0 →
         HasSum (fun N : ZeroSum (ZMod L × ZMod L) ↦ high (frame L) (coeff γ) ε N *
           ∑ k ∈ univ.erase 0, γ k *
-            ((mode (fun p ↦ ((N : ZMod L × ZMod L → ℤ) p : ℂ)) k * mode y (-k) +
-              mode (fun p ↦ ((N : ZMod L × ZMod L → ℤ) p : ℂ)) (-k) * mode y k) / 2))
+            ((SquareTorus.fourier (fun p ↦ ((N : ZMod L × ZMod L → ℤ) p : ℂ)) k *
+                SquareTorus.fourier y (-k) +
+              SquareTorus.fourier (fun p ↦ ((N : ZMod L × ZMod L → ℤ) p : ℂ)) (-k) *
+                  SquareTorus.fourier y k) / 2))
           (-I * (C * ∑' M : Based (0 : ZMod L × ZMod L), low (frame L) (coeff γ) ε M *
             ∑ p, (((M : ZMod L × ZMod L → ℤ) p : ℂ) - ε p) * y p)) ∧
         Summable (fun M : Based (0 : ZMod L × ZMod L) ↦ low (frame L) (coeff γ) ε M *
@@ -307,12 +305,13 @@ theorem exists_sums {γ : ZMod L × ZMod L → ℝ} (hγ : ∀ k, γ (-k) = γ k
     obtain ⟨-, m2, -, m4, -, m6⟩ := (h ε).2 ⟨-k, neg_ne_zero.mpr hk⟩
     simp only [coeff, hγ] at h2 m2
     have e1 : ∀ N : ZMod L × ZMod L → ℤ, high (frame L) (coeff γ) ε N *
-        (mode (fun p ↦ (N p : ℂ)) k * mode (fun p ↦ (N p : ℂ)) (-k)) =
+        (SquareTorus.fourier (fun p ↦ (N p : ℂ)) k * SquareTorus.fourier (fun p ↦ (N p : ℂ)) (-k)) =
         (high (frame L) (coeff γ) ε N * dot (hartley k) (fun p ↦ (N p : ℂ)) ^ 2 +
           high (frame L) (coeff γ) ε N * dot (hartley (-k)) (fun p ↦ (N p : ℂ)) ^ 2) / 2 :=
       fun N ↦ by rw [mode_mul_mode_neg_self]; ring
     have e2 : ∀ M : ZMod L × ZMod L → ℤ, low (frame L) (coeff γ) ε M *
-        (mode (fun p ↦ (M p : ℂ) - ε p) k * mode (fun p ↦ (M p : ℂ) - ε p) (-k)) =
+        (SquareTorus.fourier (fun p ↦ (M p : ℂ) - ε p) k * SquareTorus.fourier (fun p ↦ (M p : ℂ) -
+            ε p) (-k)) =
         (low (frame L) (coeff γ) ε M * dot (hartley k) (fun p ↦ (M p : ℂ) - ε p) ^ 2 +
           low (frame L) (coeff γ) ε M * dot (hartley (-k)) (fun p ↦ (M p : ℂ) - ε p) ^ 2) / 2 :=
       fun M ↦ by rw [mode_mul_mode_neg_self]; ring
@@ -321,8 +320,9 @@ theorem exists_sums {γ : ZMod L × ZMod L → ℝ} (hγ : ∀ k, γ (-k) = γ k
     rw [tsum_div_const, tsum_div_const, h4.tsum_add m4, h6.tsum_add m6, h2, m2]
     ring
   · have e1 : ∀ N : ZMod L × ZMod L → ℤ, high (frame L) (coeff γ) ε N *
-        ∑ k ∈ univ.erase 0, γ k * ((mode (fun p ↦ (N p : ℂ)) k * mode y (-k) +
-          mode (fun p ↦ (N p : ℂ)) (-k) * mode y k) / 2) =
+        ∑ k ∈ univ.erase 0, γ k * ((SquareTorus.fourier (fun p ↦ (N p : ℂ)) k * SquareTorus.fourier
+            y (-k) +
+          SquareTorus.fourier (fun p ↦ (N p : ℂ)) (-k) * SquareTorus.fourier y k) / 2) =
         ∑ k : {k : ZMod L × ZMod L // k ≠ 0}, γ k * dot (hartley k) y *
           (high (frame L) (coeff γ) ε N * dot (hartley k) (fun p ↦ (N p : ℂ))) := fun N ↦ by
       rw [sum_mode_mul_mode_neg (c := fun k ↦ (γ k : ℂ)) (fun k ↦ by rw [hγ]), mul_sum, ← sum_modes]
@@ -356,7 +356,7 @@ theorem exists_sums {γ : ZMod L × ZMod L → ℝ} (hγ : ∀ k, γ (-k) = γ k
 lines 226–231, without the prefactor. -/
 def weight (γ ε : ZMod L × ZMod L → ℝ) (N : ZMod L × ZMod L → ℤ) : ℂ :=
   cexp (2 * π * I * ∑ p, ε p * N p) *
-    Real.exp (-π * ∑ k ∈ univ.erase 0, ‖mode (fun p ↦ (N p : ℂ)) k‖ ^ 2 * γ k)
+    Real.exp (-π * ∑ k ∈ univ.erase 0, ‖SquareTorus.fourier (fun p ↦ (N p : ℂ)) k‖ ^ 2 * γ k)
 
 /-- The average `⟨f⟩` over the integer vectors of sum zero. Source: arXiv:2006.10038v2,
 `elinfinitesum`, lines 306–308. -/
@@ -366,7 +366,7 @@ def electricMean (γ ε : ZMod L × ZMod L → ℝ) (f : (ZMod L × ZMod L → �
 
 /-- The weight `e^{-π Σ_{k ≠ 0} |M_k - ε_k|² / γ_k}`. Source: arXiv:2006.10038v2, lines 275–278. -/
 def dualWeight (γ ε : ZMod L × ZMod L → ℝ) (M : ZMod L × ZMod L → ℤ) : ℝ :=
-  Real.exp (-π * ∑ k ∈ univ.erase 0, ‖mode (fun p ↦ (M p : ℂ) - ε p) k‖ ^ 2 / γ k)
+  Real.exp (-π * ∑ k ∈ univ.erase 0, ‖SquareTorus.fourier (fun p ↦ (M p : ℂ) - ε p) k‖ ^ 2 / γ k)
 
 /-- The average over the integer vectors modulo the constant ones, represented by the vectors that
 vanish at the origin. Source: arXiv:2006.10038v2, lines 280–291. -/
@@ -379,8 +379,9 @@ variable {γ : ZMod L × ZMod L → ℝ}
 theorem high_ofReal (hγ : ∀ k, γ (-k) = γ k) (ε : ZMod L × ZMod L → ℝ)
     (N : ZMod L × ZMod L → ℤ) :
     high (frame L) (coeff γ) (fun p ↦ (ε p : ℂ)) N = weight γ ε N := by
-  have h : ∀ k, mode (fun p ↦ (N p : ℂ)) k * mode (fun p ↦ (N p : ℂ)) (-k) =
-      ((‖mode (fun p ↦ (N p : ℂ)) k‖ ^ 2 : ℝ) : ℂ) := fun k ↦ by
+  have h : ∀ k, SquareTorus.fourier (fun p ↦ (N p : ℂ)) k * SquareTorus.fourier (fun p ↦ (N p : ℂ))
+      (-k) =
+      ((‖SquareTorus.fourier (fun p ↦ (N p : ℂ)) k‖ ^ 2 : ℝ) : ℂ) := fun k ↦ by
     simpa using mode_mul_mode_neg_ofReal (fun p ↦ (N p : ℝ)) k
   rw [high_eq hγ, weight, ofReal_exp, ← Complex.exp_add]
   simp only [h]
@@ -393,8 +394,9 @@ theorem high_ofReal (hγ : ∀ k, γ (-k) = γ k) (ε : ZMod L × ZMod L → ℝ
 theorem low_ofReal (hγ : ∀ k, γ (-k) = γ k) (ε : ZMod L × ZMod L → ℝ)
     (M : ZMod L × ZMod L → ℤ) :
     low (frame L) (coeff γ) (fun p ↦ (ε p : ℂ)) M = dualWeight γ ε M := by
-  have h : ∀ k, mode (fun p ↦ (M p : ℂ) - ε p) k * mode (fun p ↦ (M p : ℂ) - ε p) (-k) =
-      ((‖mode (fun p ↦ (M p : ℂ) - ε p) k‖ ^ 2 : ℝ) : ℂ) := fun k ↦ by
+  have h : ∀ k, SquareTorus.fourier (fun p ↦ (M p : ℂ) - ε p) k * SquareTorus.fourier (fun p ↦ (M p
+      : ℂ) - ε p) (-k) =
+      ((‖SquareTorus.fourier (fun p ↦ (M p : ℂ) - ε p) k‖ ^ 2 : ℝ) : ℂ) := fun k ↦ by
     simpa using mode_mul_mode_neg_ofReal (fun p ↦ (M p : ℝ) - ε p) k
   rw [low_eq hγ, dualWeight, ofReal_exp]
   simp only [h]
@@ -419,24 +421,22 @@ theorem tsum_dualWeight_pos (hγ : ∀ k, γ (-k) = γ k) (h0 : ∀ k ≠ 0, 0 <
 
 /-- **The electric average in the dual form**: for positive even `γ`, real `ε` and `k ≠ 0`,
 `⟨|N_k|²⟩ = 1/(2πγ_k) - γ_k⁻² ⟨|M_k - ε_k|²⟩'`.
-
-**Local fix (Laplacian factor):** arXiv:2006.10038v2, `elinfinitesum`, lines 306–312, has the
-additional factor `4 - 2 cos(2πk₁/L) - 2 cos(2πk₂/L)` in the first term; see
-`docs/paper-gaps/bezc20_poisson_summation_electric.tex`. -/
+Source: arXiv:2006.10038v2, `elinfinitesum`, lines 306–312. -/
 theorem electricMean_norm_mode_sq (hγ : ∀ k, γ (-k) = γ k) (h0 : ∀ k ≠ 0, 0 < γ k)
     (ε : ZMod L × ZMod L → ℝ) {k : ZMod L × ZMod L} (hk : k ≠ 0) :
-    electricMean γ ε (fun N ↦ ((‖mode (fun p ↦ (N p : ℂ)) k‖ ^ 2 : ℝ) : ℂ)) =
+    electricMean γ ε (fun N ↦ ((‖SquareTorus.fourier (fun p ↦ (N p : ℂ)) k‖ ^ 2 : ℝ) : ℂ)) =
       ((1 / (2 * π * γ k) - 1 / γ k ^ 2 *
-        dualMean γ ε fun M ↦ ‖mode (fun p ↦ (M p : ℂ) - ε p) k‖ ^ 2 : ℝ) : ℂ) := by
+        dualMean γ ε fun M ↦ ‖SquareTorus.fourier (fun p ↦ (M p : ℂ) - ε p) k‖ ^ 2 : ℝ) : ℂ) := by
   obtain ⟨C, hC, h⟩ := exists_sums hγ h0
   obtain ⟨h1, h2, -⟩ := h fun p ↦ (ε p : ℂ)
   obtain ⟨h2, -, -⟩ := h2 k hk
-  have e1 : ∀ N : ZMod L × ZMod L → ℤ, mode (fun p ↦ (N p : ℂ)) k * mode (fun p ↦ (N p : ℂ)) (-k) =
-      ((‖mode (fun p ↦ (N p : ℂ)) k‖ ^ 2 : ℝ) : ℂ) := fun N ↦ by
+  have e1 : ∀ N : ZMod L × ZMod L → ℤ, SquareTorus.fourier (fun p ↦ (N p : ℂ)) k *
+      SquareTorus.fourier (fun p ↦ (N p : ℂ)) (-k) =
+      ((‖SquareTorus.fourier (fun p ↦ (N p : ℂ)) k‖ ^ 2 : ℝ) : ℂ) := fun N ↦ by
     simpa using mode_mul_mode_neg_ofReal (fun p ↦ (N p : ℝ)) k
-  have e2 : ∀ M : ZMod L × ZMod L → ℤ, mode (fun p ↦ (M p : ℂ) - ε p) k *
-      mode (fun p ↦ (M p : ℂ) - ε p) (-k) =
-      ((‖mode (fun p ↦ (M p : ℂ) - ε p) k‖ ^ 2 : ℝ) : ℂ) := fun M ↦ by
+  have e2 : ∀ M : ZMod L × ZMod L → ℤ, SquareTorus.fourier (fun p ↦ (M p : ℂ) - ε p) k *
+      SquareTorus.fourier (fun p ↦ (M p : ℂ) - ε p) (-k) =
+      ((‖SquareTorus.fourier (fun p ↦ (M p : ℂ) - ε p) k‖ ^ 2 : ℝ) : ℂ) := fun M ↦ by
     simpa using mode_mul_mode_neg_ofReal (fun p ↦ (M p : ℝ) - ε p) k
   simp only [e1, e2, high_ofReal hγ, low_ofReal hγ, ← ofReal_mul, ← ofReal_tsum] at h1 h2
   have hZ := (tsum_dualWeight_pos hγ h0 ε).ne'
@@ -450,9 +450,10 @@ theorem electricMean_norm_mode_sq (hγ : ∀ k, γ (-k) = γ k) (h0 : ∀ k ≠ 
 holds at the momentum `k` if and only if `4 - 2 cos(2πk₁/L) - 2 cos(2πk₂/L) = 1`. -/
 theorem electricMean_eq_printed_iff (hγ : ∀ k, γ (-k) = γ k) (h0 : ∀ k ≠ 0, 0 < γ k)
     (ε : ZMod L × ZMod L → ℝ) {k : ZMod L × ZMod L} (hk : k ≠ 0) :
-    electricMean γ ε (fun N ↦ ((‖mode (fun p ↦ (N p : ℂ)) k‖ ^ 2 : ℝ) : ℂ)) =
+    electricMean γ ε (fun N ↦ ((‖SquareTorus.fourier (fun p ↦ (N p : ℂ)) k‖ ^ 2 : ℝ) : ℂ)) =
       ((1 / (2 * π * γ k) * symbol k - 1 / γ k ^ 2 *
-        dualMean γ ε fun M ↦ ‖mode (fun p ↦ (M p : ℂ) - ε p) k‖ ^ 2 : ℝ) : ℂ) ↔ symbol k = 1 := by
+        dualMean γ ε fun M ↦ ‖SquareTorus.fourier (fun p ↦ (M p : ℂ) - ε p) k‖ ^ 2 : ℝ) : ℂ) ↔
+            symbol k = 1 := by
   have h1 := h0 k hk
   have h2 := Real.pi_pos
   have h3 : 1 / (2 * π * γ k) ≠ 0 := by positivity
@@ -463,9 +464,10 @@ theorem electricMean_eq_printed_iff (hγ : ∀ k, γ (-k) = γ k) (h0 : ∀ k �
 positive even `γ` and all real `ε` it fails at some momentum. -/
 theorem exists_electricMean_ne_printed (hL : 2 ≤ L) (hγ : ∀ k, γ (-k) = γ k)
     (h0 : ∀ k ≠ 0, 0 < γ k) (ε : ZMod L × ZMod L → ℝ) :
-    ∃ k ≠ 0, electricMean γ ε (fun N ↦ ((‖mode (fun p ↦ (N p : ℂ)) k‖ ^ 2 : ℝ) : ℂ)) ≠
+    ∃ k ≠ 0, electricMean γ ε (fun N ↦ ((‖SquareTorus.fourier (fun p ↦ (N p : ℂ)) k‖ ^ 2 : ℝ) : ℂ))
+        ≠
       ((1 / (2 * π * γ k) * symbol k - 1 / γ k ^ 2 *
-        dualMean γ ε fun M ↦ ‖mode (fun p ↦ (M p : ℂ) - ε p) k‖ ^ 2 : ℝ) : ℂ) := by
+        dualMean γ ε fun M ↦ ‖SquareTorus.fourier (fun p ↦ (M p : ℂ) - ε p) k‖ ^ 2 : ℝ) : ℂ) := by
   have : Fact (1 < L) := ⟨hL⟩
   have h1 : ((1, 0) : ZMod L × ZMod L) ≠ 0 := by simp [Prod.ext_iff]
   have h2 : ((1, 1) : ZMod L × ZMod L) ≠ 0 := by simp [Prod.ext_iff]
@@ -487,9 +489,9 @@ theorem electricMean_field (hγ : ∀ k, γ (-k) = γ k) (h0 : ∀ k ≠ 0, 0 < 
     (ε : ZMod L × ZMod L → ℝ) (p q : ZMod L × ZMod L) :
     (∑' N : ZeroSum (ZMod L × ZMod L), Real.sin (2 * π * ∑ p, ε p * (N : ZMod L × ZMod L → ℤ) p) *
         Real.exp (-π * ∑ k ∈ univ.erase 0,
-          ‖mode (fun p ↦ ((N : ZMod L × ZMod L → ℤ) p : ℂ)) k‖ ^ 2 * γ k) *
+          ‖SquareTorus.fourier (fun p ↦ ((N : ZMod L × ZMod L → ℤ) p : ℂ)) k‖ ^ 2 * γ k) *
         ((L : ℝ)⁻¹ * ∑ k ∈ univ.erase 0, γ k *
-          (mode (fun p ↦ ((N : ZMod L × ZMod L → ℤ) p : ℂ)) k *
+          (SquareTorus.fourier (fun p ↦ ((N : ZMod L × ZMod L → ℤ) p : ℂ)) k *
             (conj (wave k p) - conj (wave k q))).re) : ℝ) /
       ∑' N : ZeroSum (ZMod L × ZMod L), weight γ ε N =
     ((ε p - ε q + dualMean γ ε fun M ↦ (M q : ℝ) - M p : ℝ) : ℂ) := by
@@ -499,18 +501,22 @@ theorem electricMean_field (hγ : ∀ k, γ (-k) = γ k) (h0 : ∀ k ≠ 0, 0 < 
   have hy : ∑ x, y x = 0 := by simp [y, sum_sub_distrib]
   have hy1 : ∀ x : ZMod L × ZMod L → ℂ, ∑ i, x i * y i = x p - x q := fun x ↦ by
     simp [y, mul_sub, sum_sub_distrib, Pi.single_apply]
-  have hy2 : ∀ k, mode y k = (L : ℂ)⁻¹ * (wave k p - wave k q) := fun k ↦ by rw [mode, hy1]
+  have hy2 : ∀ k, SquareTorus.fourier y k = (L : ℂ)⁻¹ * (wave k p - wave k q) := fun k ↦ by rw
+      [SquareTorus.fourier, hy1]
   obtain ⟨h3, h4⟩ := h2 y hy
   -- the terms of the first sum
   have e1 : ∀ N : ZMod L × ZMod L → ℤ, ∑ k ∈ univ.erase 0, (γ k : ℂ) *
-      ((mode (fun p ↦ (N p : ℂ)) k * mode y (-k) + mode (fun p ↦ (N p : ℂ)) (-k) * mode y k) / 2) =
+      ((SquareTorus.fourier (fun p ↦ (N p : ℂ)) k * SquareTorus.fourier y (-k) + SquareTorus.fourier
+          (fun p ↦ (N p : ℂ)) (-k) * SquareTorus.fourier y k) / 2) =
       (((L : ℝ)⁻¹ * ∑ k ∈ univ.erase 0, γ k *
-        (mode (fun p ↦ (N p : ℂ)) k * (conj (wave k p) - conj (wave k q))).re : ℝ) : ℂ) :=
+        (SquareTorus.fourier (fun p ↦ (N p : ℂ)) k * (conj (wave k p) - conj (wave k q))).re : ℝ) :
+            ℂ) :=
     fun N ↦ by
       push_cast
       rw [mul_sum]
       refine sum_congr rfl fun k _ ↦ ?_
-      have h5 : mode (fun p ↦ (N p : ℂ)) (-k) = conj (mode (fun p ↦ (N p : ℂ)) k) := by
+      have h5 : SquareTorus.fourier (fun p ↦ (N p : ℂ)) (-k) = conj (SquareTorus.fourier (fun p ↦ (N
+          p : ℂ)) k) := by
         simpa using (conj_mode (fun p ↦ (N p : ℝ)) k).symm
       rw [hy2, hy2, h5, wave_neg_left, wave_neg_left, re_eq_add_conj]
       simp only [map_mul, map_sub, conj_conj]
@@ -525,7 +531,8 @@ theorem electricMean_field (hγ : ∀ k, γ (-k) = γ k) (h0 : ∀ k ≠ 0, 0 < 
   have h5 := imCLM.hasSum h3
   have e3 : ∀ (N : ZMod L × ZMod L → ℤ) (x : ℝ), (weight γ ε N * x).im =
       Real.sin (2 * π * ∑ p, ε p * N p) *
-        Real.exp (-π * ∑ k ∈ univ.erase 0, ‖mode (fun p ↦ (N p : ℂ)) k‖ ^ 2 * γ k) * x :=
+        Real.exp (-π * ∑ k ∈ univ.erase 0, ‖SquareTorus.fourier (fun p ↦ (N p : ℂ)) k‖ ^ 2 * γ k) *
+            x :=
     fun N x ↦ by
       rw [im_mul_ofReal, weight, im_mul_ofReal, show (2 * π * I * ((∑ p, ε p * N p : ℝ) : ℂ)) =
         ((2 * π * ∑ p, ε p * N p : ℝ) : ℂ) * I by push_cast; ring, exp_ofReal_mul_I_im]
