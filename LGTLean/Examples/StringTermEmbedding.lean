@@ -14,8 +14,8 @@ a fundamental domain of `ℤ^D` and with links across its boundary that are adde
 configurations of `Λ'` are extended by a fixed configuration `y` in which the vertices of `Λ`
 outside `Λ'` that are in strings of vertices of `Λ'` are even. Let the string of every vertex of
 `Λ'` in `Λ` meet `Λ'` in its string in `Λ'`. It may pass through other vertices. Then the plaquettes
-and the hopping terms of `Λ'` in `Λ` map the extended states to the extensions of their images in `Λ'`
-(`LGT.YangMills.MatterSites.IsFermionMatter.stringCoupling_extend`).
+and the hopping terms of `Λ'` in `Λ` map the extended states to the extensions of their images in
+`Λ'` (`LGT.YangMills.MatterSites.IsFermionMatter.stringCoupling_extend`).
 
 So the ground state of a torus, extended to `ℤ^D`, is an eigenvector of the sum of its terms on
 `ℤ^D`, and it is the same operator on all tori that contain its strings.
