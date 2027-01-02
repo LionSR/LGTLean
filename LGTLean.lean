@@ -2305,6 +2305,7 @@ import LGTLean.Models.TruncatedU1.GaussRotation
 import LGTLean.Models.TruncatedU1.PowerProtection
 import LGTLean.Models.TruncatedU1.StrongCouplingEffective
 import LGTLean.Models.TruncatedU1.StrongCouplingSecondOrder
+import LGTLean.Models.YangMills.AdiabaticRamp
 import LGTLean.Models.YangMills.AxialHeight
 import LGTLean.Models.YangMills.AxisPermutation
 import LGTLean.Models.YangMills.AxisReflection
@@ -2713,6 +2714,9 @@ import LGTLean.Models.Z2Stark.ProductState
 import LGTLean.Models.Z2Stark.Resonance
 import LGTLean.Models.Z2Stark.TranslationLimit
 import LGTLean.Net.ActivationStability
+import LGTLean.Net.Adiabatic.DiagonalOperator
+import LGTLean.Net.Adiabatic.Evolution
+import LGTLean.Net.Adiabatic.SpectralProjection
 import LGTLean.Net.Adjoint
 import LGTLean.Net.AffineGram
 import LGTLean.Net.AffinePolynomial
@@ -4432,6 +4436,8 @@ import LGTLean.Realization.VertexComparison
 import LGTLean.Realization.WeightGap
 import LGTLean.Realization.WilsonLoopAlgebra
 import LGTLean.Reduction.AddedTerms
+import LGTLean.Reduction.AdiabaticGroundState
+import LGTLean.Reduction.AdiabaticRamp
 import LGTLean.Reduction.AffineBands
 import LGTLean.Reduction.AffineBloch
 import LGTLean.Reduction.AnalyticBand
