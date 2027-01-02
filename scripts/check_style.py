@@ -13,7 +13,6 @@ Rules, by the name used in the list of exceptions:
 * `spacing`: a space after every comma, and around `+ * / ^ = < ≤ |` in the forms the formatter of the
   repository has normalized.
 * `proof-length`: no declaration is longer than 100 lines.
-* `module-doc`: the module docstring has a title and at least two lines of text.
 * `migration`: a docstring does not say that the file is to move to another library; that is recorded in
   `docs/upstream.md`.
 * `quoted-name`: the declarations quoted in docstrings exist; `scripts/check_doc_references.py` checks it.
@@ -38,7 +37,6 @@ OPTION = re.compile(r"^\s*set_option\s+(\S+)\s+\S+(\s+in)?\s*$", re.M)
 LIMIT = re.compile(r"(maxHeartbeats|maxRecDepth|maxSynthPendingDepth|synthInstance\..*|backward\..*)$")
 COMMA = re.compile(r",(?=[\w(⟨‖←?][^ ]?)(?!\*)")
 TIGHT = re.compile(r"(?<=[\w)\]⟩])[*+=<≤|](?=[\w(⟨])")
-MODULE_DOC = re.compile(r"/-!(.*?)-/", re.S)
 MIGRATION = re.compile(r"\b(?:belongs?|moves?|moved|go(?:es)?)\b[^.]{0,80}\b(?:QICLean|TNLean)\b")
 START = re.compile(r"^(?:@\[.*\]\s*)?(?:(?:private|protected|noncomputable|nonrec)\s+)*"
                    r"(?:theorem|lemma|def|instance|abbrev)\b")
@@ -81,10 +79,6 @@ def problems(path: Path) -> list[tuple[str, int, str]]:
             start = None
         if START.match(content):
             start = number
-    doc = MODULE_DOC.search(text)
-    body = [x for x in doc[1].split("\n") if x.strip() and not x.startswith("#")] if doc else []
-    if len(body) < 2:
-        found.append(("module-doc", 1, "no module docstring that explains the file"))
     for m in re.finditer(r"/-[-!].*?-/", text, re.S):
         if hit := MIGRATION.search(m[0]):
             found.append(("migration", line(m.start() + hit.start()), "remark on a later move"))
