@@ -2989,6 +2989,7 @@ import LGTLean.Net.EmbeddedSites
 import LGTLean.Net.EnergyGrid
 import LGTLean.Net.EnergyPart
 import LGTLean.Net.EnergySamples
+import LGTLean.Net.EnergyTransfer
 import LGTLean.Net.EnergyWidth
 import LGTLean.Net.EntanglementEntropy
 import LGTLean.Net.EntropyMoments
@@ -3484,6 +3485,7 @@ import LGTLean.Net.ObservationLaw
 import LGTLean.Net.OnSiteDynamics
 import LGTLean.Net.OnSiteFlowComparison
 import LGTLean.Net.OnSitePropagation
+import LGTLean.Net.OneParticleOperators
 import LGTLean.Net.OneScale
 import LGTLean.Net.OperatorFlow
 import LGTLean.Net.OperatorNetwork
