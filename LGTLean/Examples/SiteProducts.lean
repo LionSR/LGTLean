@@ -58,6 +58,24 @@ theorem siteProduct_congr {T : Finset 𝔼} {A A' : 𝔼 → Module.End ℂ M} (
     siteProduct B T A = siteProduct B T A' :=
   Finset.noncommProd_congr rfl (fun c hc ↦ by rw [h c hc]) _
 
+theorem siteProduct_eq_one {T : Finset 𝔼} {A : 𝔼 → Module.End ℂ M} (h : ∀ c ∈ T, A c = 1) :
+    siteProduct B T A = 1 := by
+  induction T using Finset.induction_on with
+  | empty => exact siteProduct_empty A
+  | insert c T hc ih =>
+    rw [siteProduct_insert hc, h c (Finset.mem_insert_self c T), map_one, one_mul,
+      ih fun c hc ↦ h c (Finset.mem_insert_of_mem hc)]
+
+/-- A configuration that is fixed by every factor is fixed by the product. -/
+theorem siteProduct_basis_of_fixed {A : 𝔼 → Module.End ℂ M} {y : 𝔼 → σ}
+    (h : ∀ c, A c (B (y c)) = B (y c)) (T : Finset 𝔼) :
+    siteProduct B T A (configBasisL2 𝔼 σ y) = configBasisL2 𝔼 σ y := by
+  induction T using Finset.induction_on with
+  | empty => rw [siteProduct_empty]; rfl
+  | insert c T hc ih =>
+    rw [siteProduct_insert hc, mul_apply_eq_comp, ih, siteAction_basis, h, placeSite_basis,
+      Function.update_eq_self]
+
 /-- The product over a part of the sites. -/
 theorem siteProduct_extendFinsupp (φ : 𝔼' ↪ 𝔼) (y : 𝔼 → σ) (T : Finset 𝔼')
     {A : 𝔼 → Module.End ℂ M} {A' : 𝔼' → Module.End ℂ M} (hA : ∀ c ∈ T, A (φ c) = A' c)

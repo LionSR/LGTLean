@@ -21,7 +21,6 @@ the one sublattice empty and those of the other full.
   with as many quarks as holes if and only if the state of `Λ'` is.**
 * `LGT.YangMills.MatterSites.cut_mem_neutralSubspace`: the projection on the extended states
   preserves these states.
-* `LGT.YangMills.MatterSites.sum_quarkHoleEnergy_extend`: the energies are the same.
 -/
 
 open ManyBody MeasureTheory LGT.FluxTail LGT.LocalCutoff LGT.PatternGap LGT.ProductVacuum
@@ -118,7 +117,7 @@ theorem gaugeFactor_apply_staggeredVacuum (g : V → G) (c : E ⊕ V) :
       rw [fill]
       split_ifs
       · rw [secondQ_basis_univ, hdet, one_smul]
-      · rw [basis_empty, secondQ_vacuum]
+      · rw [basis_empty, secondQ_apply_one]
     rw [h1]
     rfl
 
@@ -279,71 +278,6 @@ theorem cut_mem_neutralSubspace {ψ : ConfigL2 (E ⊕ V) (κ × Finset n)}
   exact ⟨_, gaugeL2_extend hdet ho hl hr hU h g⁻¹ φ⟩
 
 end Gauge
-
-/-! ### The energies -/
-
-omit [DecidableEq V] [DecidableEq E] [DecidableEq V'] [DecidableEq E'] in
-/-- **The energies of quarks, holes and flux** of an extended configuration are those of the
-part. -/
-theorem sum_quarkHoleEnergy_extend {u : Bool → E → κ → ℝ} {u' : Bool → E' → κ → ℝ} {M Ji : ℝ}
-    (hs : ∀ v, s (iV v) = s' v) (hu : ∀ g e, u g (iE e) = u' g e) (hu0 : ∀ g e, u g e o = 0)
-    (z : E' ⊕ V' → κ × Finset n) :
-    ∑ i, quarkHoleEnergy o u s M Ji i (extendStaggered n o iV iE s z) =
-      ∑ i, quarkHoleEnergy o u' s' M Ji i z := by
-  classical
-  have hsub := isSubsystem_free (n := n) (o := o) (m₀ := M) (Ji := Ji) (iV := iV) (iE := iE)
-    (staggeredVacuum n E o s) hs hu
-  have h0 : ∀ c, c ∉ Set.range (siteEmb iV iE) →
-      extendStaggered n o iV iE s z c = staggeredVacuum n E o s c := fun c hc ↦
-    extendEmb_apply_of_notMem _ _ _ hc
-  have hv : ∀ v, v ∉ Set.range iV → (.inr v : E ⊕ V) ∉ Set.range (siteEmb iV iE) := by
-    rintro v hv ⟨e | v', h⟩
-    · cases h
-    · exact hv ⟨v', Sum.inr.inj h⟩
-  have he : ∀ e, e ∉ Set.range iE → (.inl e : E ⊕ V) ∉ Set.range (siteEmb iV iE) := by
-    rintro e he ⟨e' | v', h⟩
-    · exact he ⟨e', Sum.inl.inj h⟩
-    · cases h
-  refine (Fintype.sum_of_injective
-    (Sum.map (Sum.map (Prod.map iE id) (Sum.map iV (siteEmb iV iE))) iV)
-    (hsub.injective.sumMap iV.injective) _ _ (fun i hi ↦ ?_) fun i ↦ ?_).symm
-  · rcases i with (⟨e, g⟩ | v | c) | v
-    · change u g e (extendStaggered n o iV iE s z (.inl e)).1 = 0
-      rw [h0 _ (he e fun ⟨e', h⟩ ↦ hi ⟨.inl (.inl (e', g)), by rw [← h]; rfl⟩)]
-      exact hu0 g e
-    · change (if s v then M * (Fintype.card n -
-        ((extendStaggered n o iV iE s z (.inr v)).2.card : ℝ)) else 0) = 0
-      rw [h0 _ (hv v fun ⟨v', h⟩ ↦ hi ⟨.inl (.inr (.inl v')), by rw [← h]; rfl⟩)]
-      change (if s v then M * (Fintype.card n - ((fill n (s v || false)).card : ℝ)) else 0) = 0
-      split_ifs with h1
-      · rw [h1]
-        simp [fill]
-      · rfl
-    · have h1 := h0 c fun ⟨c', h⟩ ↦ hi ⟨.inl (.inr (.inr c')), by rw [← h]; rfl⟩
-      change (if idleValue o ∅ c (extendStaggered n o iV iE s z) = 1 then 0 else Ji) = 0
-      refine ite_eq_left ?_
-      rcases c with e | v
-      · change @ite ℂ ((extendStaggered n o iV iE s z (.inl e)).2 = ∅)
-          (Classical.propDecidable _) 1 (-1) = 1
-        rw [h1]
-        exact ite_eq_left rfl
-      · change @ite ℂ ((extendStaggered n o iV iE s z (.inr v)).1 = o)
-          (Classical.propDecidable _) 1 (-1) = 1
-        rw [h1]
-        exact ite_eq_left rfl
-    · change (if s v then (0 : ℝ) else M * (extendStaggered n o iV iE s z (.inr v)).2.card) = 0
-      rw [h0 _ (hv v fun ⟨v', h⟩ ↦ hi ⟨.inr v', by rw [← h]; rfl⟩)]
-      change (if s v then (0 : ℝ) else M * (fill n (s v || false)).card) = 0
-      split_ifs with h1
-      · rfl
-      · rw [Bool.eq_false_iff.2 h1]
-        simp [fill]
-  · rcases i with i | v
-    · exact (hsub.energy i z).symm
-    · have h1 := extendEmb_apply (siteEmb iV iE) (staggeredVacuum n E o s) z (.inr v)
-      change (if s' v then (0 : ℝ) else M * (z (.inr v)).2.card) = if s (iV v) then (0 : ℝ) else
-        M * (extendEmb (siteEmb iV iE) (staggeredVacuum n E o s) z (siteEmb iV iE (.inr v))).2.card
-      rw [hs, h1]
 
 end MatterSites
 

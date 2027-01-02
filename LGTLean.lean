@@ -234,6 +234,7 @@ import LGTLean.Examples.CriticalPhaseMeans
 import LGTLean.Examples.CriticalSpectrum
 import LGTLean.Examples.CriticalThermalTraces
 import LGTLean.Examples.CriticalTwists
+import LGTLean.Examples.CubeTerms
 import LGTLean.Examples.CubicSelfDuality
 import LGTLean.Examples.CutoffSpectrumU1
 import LGTLean.Examples.D3
@@ -657,6 +658,7 @@ import LGTLean.Examples.MinMaxRate
 import LGTLean.Examples.NaiveFermion
 import LGTLean.Examples.NearVacuumGauge
 import LGTLean.Examples.NeutralNet
+import LGTLean.Examples.NeutralNetPart
 import LGTLean.Examples.OddFermionClustering
 import LGTLean.Examples.OneLink.AnalyticImplicit
 import LGTLean.Examples.OneLink.ChargeConcavity
@@ -998,6 +1000,7 @@ import LGTLean.Examples.TorusReflectedLoops
 import LGTLean.Examples.TorusReflectedSquares
 import LGTLean.Examples.TorusReflectionPositivity
 import LGTLean.Examples.TorusSeam
+import LGTLean.Examples.TorusSector
 import LGTLean.Examples.TorusTermBalls
 import LGTLean.Examples.TorusTopologicalDegeneracy
 import LGTLean.Examples.TorusUnitCell
