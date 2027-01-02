@@ -21,19 +21,21 @@ ends at a distance of the order `√q max(b, J)`.
 * `LGT.GroupElement.joinedIn_strongRegion`: the points `(a, a/2)` and `(a, 2a)`, `a = K max(b, J)`,
   `K > 2C`, are joined by a path in `W`, around the end of the strip.
 * `LGT.GroupElement.exists_line_ends_of_gap`: for a group of large order the straight segment
-  between these two points crosses exactly one corner of the energy per vertex, from confinement to
-  the Higgs regime. If every point of `W` has one ground state and a gap of at least `g > 0`,
-  uniformly in the size, then the same two points are joined by a path on which there is such a gap
-  and the energy per vertex is differentiable in every direction.
+  between these two points crosses one point `h_c` at which the slope of the energy per vertex falls
+  from at least `2 (1 - ε)` to at most `2 ε`, from confinement to the Higgs regime. If every point
+  of `W` has one ground state and a gap of at least `g > 0`, uniformly in the size, then the same
+  two points are joined by a path on which there is such a gap and the energy per vertex is
+  differentiable in every direction.
 * `LGT.GroupElement.hasGap_of_mem_strongRegion`: for `C = 160 e` every point of `W` has one ground
   state and a gap of at least `128 e max(b, J)` on every torus.
 * `LGT.GroupElement.exists_line_ends`: **so the line of first-order transitions ends**: the theorem
   before without a hypothesis, for `C = 160 e` and `K > 320 e`.
 
 **What is not proved.** Where the line ends, and what happens at its end, is not determined, and the
-constants are far from optimal. "Differentiable in every direction" is a statement for each
-direction, not the existence of a total derivative. The order from which on the theorem holds is not
-given.
+constants are far from optimal. Corners with a jump of the slope of at most `2 ε` are not excluded
+outside of `W`. "Differentiable in every direction" is a statement for each direction, not the
+existence of a total derivative. The order from which on the theorem holds is not given; the numbers
+of the proof need more than `10^22000` elements.
 
 **Earlier work.** The picture is not new: a line of first-order transitions between the two regimes
 that does not end at `q = ∞` and ends for finite `q` in three dimensions was found by P. Ginsparg,
