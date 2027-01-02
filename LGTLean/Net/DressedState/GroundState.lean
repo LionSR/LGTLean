@@ -107,9 +107,11 @@ variable {ℋ : Type*} [NormedAddCommGroup ℋ] [InnerProductSpace ℂ ℋ] [Com
 def vectorState (Ω : ℋ) : (ℋ →L[ℂ] ℋ) →L[ℂ] ℂ :=
   (innerSL ℂ Ω).comp (ContinuousLinearMap.apply ℂ ℋ Ω)
 
+omit [CompleteSpace ℋ] in
 @[simp]
 theorem vectorState_apply (Ω : ℋ) (X : ℋ →L[ℂ] ℋ) : vectorState Ω X = ⟪Ω, X Ω⟫_ℂ := rfl
 
+omit [CompleteSpace ℋ] in
 theorem norm_vectorState_le (hΩ : ‖Ω‖ = 1) (X : ℋ →L[ℂ] ℋ) : ‖vectorState Ω X‖ ≤ ‖X‖ := by
   rw [vectorState_apply]
   refine (norm_inner_le_norm _ _).trans ?_

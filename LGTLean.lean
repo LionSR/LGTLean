@@ -247,6 +247,7 @@ import LGTLean.Examples.CubeExponential
 import LGTLean.Examples.CubeGoodCells
 import LGTLean.Examples.CubeLayerPaths
 import LGTLean.Examples.CubeLevels
+import LGTLean.Examples.CubeLifetime
 import LGTLean.Examples.CubeOneLevel
 import LGTLean.Examples.CubePersistence
 import LGTLean.Examples.CubePhaseDiagram
@@ -1281,6 +1282,7 @@ import LGTLean.Gauge.Lattices.HypercubicComparisonRate
 import LGTLean.Gauge.Lattices.HypercubicCosts
 import LGTLean.Gauge.Lattices.HypercubicCube
 import LGTLean.Gauge.Lattices.HypercubicCubes
+import LGTLean.Gauge.Lattices.HypercubicDistance
 import LGTLean.Gauge.Lattices.HypercubicDistanceSum
 import LGTLean.Gauge.Lattices.HypercubicFibreComparison
 import LGTLean.Gauge.Lattices.HypercubicFibreDegree
@@ -1934,6 +1936,7 @@ import LGTLean.Models.PureGauge.TwoFieldHamiltonian
 import LGTLean.Models.PureGauge.TwoFieldHistory
 import LGTLean.Models.PureGauge.TwoFieldPersistence
 import LGTLean.Models.PureGauge.VisibleCharge
+import LGTLean.Models.PureGauge.WaveNet
 import LGTLean.Models.PureGauge.WeakCouplingInformation
 import LGTLean.Models.QKogutSusskind.Defs
 import LGTLean.Models.QKogutSusskind.Lattices

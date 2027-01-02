@@ -172,12 +172,14 @@ theorem average_sum (hH : IsSelfAdjoint H) {ι : Type*} (s : Finset ι) (F : ι 
   refine integral_congr_ae (.of_forall fun ω ↦ ?_)
   simp only [flow, mul_sum, sum_mul, smul_sum]
 
+omit h in
 theorem average_selfAdjoint (hH : IsSelfAdjoint H) (hX : IsSelfAdjoint X) :
     IsSelfAdjoint (average μ w τ H X) := by
   unfold IsSelfAdjoint average
   rw [← starL'_apply (R := ℝ), ← ContinuousLinearEquiv.integral_comp_comm]
   simp only [starL'_apply, star_smul, star_trivial, star_flow _ _ hH, hX.star_eq]
 
+omit [Fintype V] in
 theorem average_mem [FiniteDimensional ℂ A] (hH : IsSelfAdjoint H) {S : Finset V}
     (h₁ : H ∈ 𝔄.region S) (h₂ : X ∈ 𝔄.region S) : average μ w τ H X ∈ 𝔄.region S := by
   have hS := (𝔄.region S).toSubmodule.isClosed_of_finiteDimensional
@@ -228,7 +230,7 @@ theorem IsPieces.average [FiniteDimensional ℂ A] {Y : ℕ → A} (hY : IsPiece
       ∀ N, n ≤ N → ∑ R ∈ range (N + 1), Z R =
         ∑ r ∈ range n, DressedState.average μ w τ (K N) (Y r) := by
   refine hY.map n (Ψ := fun R ↦ DressedState.average μ w τ (K R)) (h.nonneg 0)
-    (fun k ↦ mul_nonneg (hc k) (h.nonneg k)) (fun R X ↦ h.average_selfAdjoint (h1 R))
+    (fun k ↦ mul_nonneg (hc k) (h.nonneg k)) (fun R X ↦ IsAverage.average_selfAdjoint (h1 R))
     (fun R X ↦ h.average_mem (h1 R) (h2 R)) (fun R ↦ h.norm_average_le (h1 R))
     fun r R k X hr hX ↦ ?_
   have hck := hc k
