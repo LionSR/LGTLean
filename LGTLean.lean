@@ -2877,6 +2877,7 @@ import LGTLean.Net.ControlledEntropy
 import LGTLean.Net.ConvergentPotentials
 import LGTLean.Net.ConvexPhase
 import LGTLean.Net.ConvolutionPower
+import LGTLean.Net.CopyLevels
 import LGTLean.Net.CornerSu
 import LGTLean.Net.CorrelationFilter
 import LGTLean.Net.CosetLength
