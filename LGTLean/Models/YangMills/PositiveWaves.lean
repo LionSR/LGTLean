@@ -6,6 +6,7 @@ Authors: LGTLean contributors
 import LGTLean.Models.YangMills.Diamagnetic
 import LGTLean.Models.YangMills.GaugeInvariantVectors
 import LGTLean.Models.YangMills.LoopLaw
+import LGTLean.Models.YangMills.WaveGauge
 import LGTLean.Net.TracePositivity
 import LGTLean.Realization.CompactLatticeL2
 import LGTLean.Reduction.PositiveTrace
@@ -153,16 +154,6 @@ section Gauge
 
 variable {Λ : Lattice V E}
 
-omit [TopologicalSpace G] [CompactSpace G] [MeasurableSpace G] [BorelSpace G]
-  [IsTopologicalGroup G] in
-/-- **The gauge transformations translate the wave functions.** -/
-theorem wave_gauge (g : V → G) (ψ : (⨂[ℂ] _ : V, ℂ) ⊗[ℂ] (⨂[ℂ] _ : E, Space D)) (u : E → G) :
-    wave (((system Λ (noMatter V D)).gauge g : Module.End ℂ _) ψ) u =
-      wave ψ fun e ↦ (g (Λ.src e))⁻¹ * u e * g (Λ.dst e) := by
-  rw [wave_eq, wave_eq, value_gauge, coe_gauge_matterSystem]
-  congr 1
-  exact LinearMap.congr_fun (PiTensorProduct.map_id (R := ℂ) (s := fun _ : V ↦ ℂ)) _
-
 omit [μ.IsOpenPosMeasure] in
 theorem waveLp_gauge [μ.IsMulRightInvariant] (g : V → G)
     (ψ : (⨂[ℂ] _ : V, ℂ) ⊗[ℂ] (⨂[ℂ] _ : E, Space D)) :
@@ -174,12 +165,11 @@ theorem waveLp_gauge [μ.IsMulRightInvariant] (g : V → G)
   filter_upwards [CompactGroup.coeFn_gaugeL2 μ Λ g (waveLp V E μ hD ψ), h2,
     coeFn_waveLp (μ := μ) hD (((system Λ (noMatter V D)).gauge g : Module.End ℂ _) ψ)]
     with u h1 h2 h3
-  have h4 : GroupElement.gaugeAct (Λ := Λ) g⁻¹ u =
-      fun e ↦ (g (Λ.src e))⁻¹ * u e * g (Λ.dst e) := by
-    funext e
-    rw [GroupElement.gaugeAct, Pi.inv_apply, Pi.inv_apply, inv_inv]
-  rw [h4] at h2
-  rw [h1, h2, h3, wave_gauge]
+  rw [h3, wave_gauge, ← h2, h1]
+  congr 1
+  funext e
+  rw [GroupElement.gaugeAct, Pi.inv_apply, Pi.inv_apply, inv_inv]
+
 
 omit [Fintype V] [DecidableEq V] [DecidableEq E] [CompactSpace G] [μ.IsOpenPosMeasure] in
 /-- The gauge transformations of `L²(G^E)` preserve the functions that are not negative. -/

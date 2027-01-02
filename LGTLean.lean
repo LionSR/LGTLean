@@ -2656,6 +2656,7 @@ import LGTLean.Models.YangMills.VertexLegs
 import LGTLean.Models.YangMills.VertexRelabelling
 import LGTLean.Models.YangMills.VertexRotation
 import LGTLean.Models.YangMills.WaveConjugation
+import LGTLean.Models.YangMills.WaveGauge
 import LGTLean.Models.YangMills.WilsonCommutator
 import LGTLean.Models.YangMills.WilsonConjugation
 import LGTLean.Models.YangMills.WilsonElectric

@@ -100,18 +100,12 @@ theorem isPotential_magnetic (hU : ∀ g, D g ∈ unitaryGroup n ℂ) :
 omit [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E] in
 /-- The magnetic term is a gauge-invariant function. -/
 theorem magneticValue_gauge (h : V → G) (u : E → G) :
-    magneticValue D β plaq (fun e ↦ (h (Λ.src e))⁻¹ * u e * h (Λ.dst e)) =
-      magneticValue D β plaq u := by
-  have h1 : (fun e ↦ (h (Λ.src e))⁻¹ * u e * h (Λ.dst e)) =
-      GroupElement.gaugeAct (Λ := Λ) h⁻¹ u := by
-    funext e
-    rw [GroupElement.gaugeAct, Pi.inv_apply, Pi.inv_apply, inv_inv]
+    magneticValue D β plaq (GroupElement.gaugeAct (Λ := Λ) h u) = magneticValue D β plaq u := by
   have h2 : ∀ {x : V} (p : Λ.Path x x),
-      (D (p.holonomy (GroupElement.gaugeAct (Λ := Λ) h⁻¹ u))).trace = (D (p.holonomy u)).trace :=
+      (D (p.holonomy (GroupElement.gaugeAct (Λ := Λ) h u))).trace = (D (p.holonomy u)).trace :=
     fun p ↦ by
       rw [GroupElement.holonomy_gaugeAct, map_mul, trace_mul_comm, ← map_mul, ← mul_assoc,
         inv_mul_cancel, one_mul]
-  rw [h1]
   simp only [magneticValue, h2]
 
 end Magnetic
@@ -182,7 +176,7 @@ theorem IsPotential.exists_bound (hD : Continuous D) (hW : IsPotential W v) :
 /-- A gauge-invariant potential preserves the gauge-invariant states. -/
 theorem IsPotential.mem_physical [DecidableEq V] [DecidableEq E] {Λ : Lattice V E}
     (hD : Continuous D) (hU : ∀ g, D g ∈ unitaryGroup n ℂ) (hW : IsPotential W v)
-    (hv : ∀ (h : V → G) u, v (fun e ↦ (h (Λ.src e))⁻¹ * u e * h (Λ.dst e)) = v u)
+    (hv : ∀ (h : V → G) u, v (GroupElement.gaugeAct (Λ := Λ) h u) = v u)
     {ψ : (⨂[ℂ] _ : V, ℂ) ⊗[ℂ] (⨂[ℂ] _ : E, Space D)}
     (hψ : ψ ∈ (system Λ (noMatter V D)).physical) : W ψ ∈ (system Λ (noMatter V D)).physical := by
   rw [GaugeSystem.mem_physical_iff] at hψ ⊢
@@ -602,7 +596,7 @@ theorem apply_eq_self
 /-- **The vacuum is gauge invariant**, `Ω(h_{src e}⁻¹ u_e h_{dst e}) = Ω(u)` for almost every
 configuration `u`, if the potential is gauge invariant. -/
 theorem gauge [μ.IsMulRightInvariant]
-    (hv : ∀ (h : V → G) u, v (fun e ↦ (h (Λ.src e))⁻¹ * u e * h (Λ.dst e)) = v u) (g : V → G) :
+    (hv : ∀ (h : V → G) u, v (GroupElement.gaugeAct (Λ := Λ) h u) = v u) (g : V → G) :
     CompactGroup.gaugeL2 μ Λ g Ω = Ω :=
   hΩ.apply_eq_self hU hinj hT hc ha hW (U := (CompactGroup.gaugeL2 μ Λ g).toLinearIsometry)
     (fun ψ ↦ (waveLp_gauge g ψ).symm) (fun ψ ↦ by
