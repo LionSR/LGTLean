@@ -194,7 +194,8 @@ theorem sum_paths_le {Ω : Type*} [Fintype Ω] {W : Ω → ℝ} (hW : ∀ ω, 0 
     _ = #S' * (Z * v ^ (N - k)) := by rw [sum_const, nsmul_eq_mul]
     _ ≤ _ := by
         refine mul_le_mul_of_nonneg_right ?_ (mul_nonneg hZ (pow_nonneg hv _))
-        have h2 : #S ≤ #I₁ * (Δ * D) ^ N := by convert card_related_le (R := R') hR' I₁ N
+        have h2 : #S ≤ #I₁ * (Δ * D) ^ N := by
+          convert card_related_le (R := R') (Δ := Δ * D) (fun a ↦ by convert hR' a) I₁ N
         have h1 := (card_filter_le S fun γ ↦ N - k ≤ μ * #(sites γ)).trans
           (h2.trans (Nat.mul_le_mul_right _ hI₁))
         exact_mod_cast h1
