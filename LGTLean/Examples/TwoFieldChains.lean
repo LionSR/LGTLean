@@ -374,6 +374,27 @@ theorem isTop_dress {a b J h l : ℝ} {Ω : LinkConf G (2 * ℓ) → ℝ} (hΩ :
   rw [op_dress, show l * Ω (dress U) = (l • Ω) (dress U) from rfl, ← hl, eventMatrix_mulVec, linkOp]
   congr!
 
+/-- The weight of the closed histories in two notations. -/
+theorem law_eq_circleWeight {a b J h τ : ℝ} {m r : ℕ} [NeZero m] [NeZero r] (hr0 : (r : ℝ) ≠ 0)
+    (g : LongHist G ℓ m r) : CircleLaw.law
+      (fun e ↦ (r : ℝ)⁻¹ * (τ / 2 * rate a J e / Fintype.card G))
+        (fun U ↦ Real.exp ((r : ℝ)⁻¹ * (τ / 2 * pot b h U))) g =
+      circleWeight (τ * a / 2 / (r * Fintype.card G)) (τ * J / 2 / (r * Fintype.card G))
+        (Real.exp (τ * b / 2 / (2 * r))) (Real.exp (τ * h / 2 / (4 * r))) g := by
+  have e1 : (fun e : Var (2 * ℓ) ↦ (r : ℝ)⁻¹ * (τ / 2 * rate a J e / Fintype.card G)) =
+      rate (τ * a / 2 / (r * Fintype.card G)) (τ * J / 2 / (r * Fintype.card G)) := by
+    funext e
+    rcases e with e | v <;> simp only [rate, Sum.elim_inl, Sum.elim_inr] <;> field_simp
+  have e2 : (fun U : Var (2 * ℓ) → G ↦ Real.exp ((r : ℝ)⁻¹ * (τ / 2 * pot b h U))) =
+      weight (Real.exp (τ * b / 2 / (2 * r)) ^ 2) (Real.exp (τ * h / 2 / (4 * r)) ^ 4) := by
+    funext U
+    rw [weight_eq_exp hr0]
+    congr 1
+    simp only [pot]
+    ring
+  rw [e1, e2]
+  rfl
+
 /-- **The total weight of the closed histories**, for short steps. -/
 theorem eventually_total_le {a b J h l τ : ℝ} (ha : 0 < a) (hJ : 0 < J) (hτ : 0 < τ)
     {Ω : LinkConf G (2 * ℓ) → ℝ} (hΩ : ∀ g, 0 < Ω g)
@@ -393,20 +414,8 @@ theorem eventually_total_le {a b J h l τ : ℝ} (ha : 0 < a) (hJ : 0 < J) (hτ 
       (fun e ↦ (r : ℝ)⁻¹ * (τ / 2 * rate a J e / Fintype.card G))
         (fun U ↦ Real.exp ((r : ℝ)⁻¹ * (τ / 2 * pot b h U))) g =
       circleWeight (τ * a / 2 / (r * Fintype.card G)) (τ * J / 2 / (r * Fintype.card G))
-        (Real.exp (τ * b / 2 / (2 * r))) (Real.exp (τ * h / 2 / (4 * r))) g := fun g ↦ by
-    have e1 : (fun e : Var (2 * ℓ) ↦ (r : ℝ)⁻¹ * (τ / 2 * rate a J e / Fintype.card G)) =
-        rate (τ * a / 2 / (r * Fintype.card G)) (τ * J / 2 / (r * Fintype.card G)) := by
-      funext e
-      rcases e with e | v <;> simp only [rate, Sum.elim_inl, Sum.elim_inr] <;> field_simp
-    have e2 : (fun U : Var (2 * ℓ) → G ↦ Real.exp ((r : ℝ)⁻¹ * (τ / 2 * pot b h U))) =
-        weight (Real.exp (τ * b / 2 / (2 * r)) ^ 2) (Real.exp (τ * h / 2 / (4 * r)) ^ 4) := by
-      funext U
-      rw [weight_eq_exp hr0]
-      congr 1
-      simp only [pot]
-      ring
-    rw [e1, e2]
-    rfl
+        (Real.exp (τ * b / 2 / (2 * r))) (Real.exp (τ * h / 2 / (4 * r))) g :=
+    law_eq_circleWeight hr0
   rw [sum_congr rfl fun g _ ↦ h4 g] at h3
   set Z := ∑ g : LongHist G ℓ m r, circleWeight (τ * a / 2 / (r * Fintype.card G))
     (τ * J / 2 / (r * Fintype.card G)) (Real.exp (τ * b / 2 / (2 * r)))

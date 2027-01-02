@@ -113,7 +113,7 @@ That there is only one low level on each side of the line is proved in section 9
 
 ## 9. The low levels near the line
 
-**Status.** January 2027. **Part A is proved in Lean**, `LGT.GroupElement.exists_two_levels` (`Examples/TwoFieldLevels.lean`): *for every `K ≥ 1` there is `q₀` such that for every finite group with at least `q₀` elements, abelian or not, all couplings `a, b, J ≥ s > 0` with `a, J ≤ K s` and `2a - b ≥ s/K`, every `h ≥ 0` and every torus of even size `L ≥ 2`, a space of states with energies below `E₀ + s/(2¹⁸ K)` has dimension at most two.* **Part B-I is proved in Lean**, `LGT.GroupElement.exists_gap`: one ground state with a gap for all fields `h` outside of a window of the width `s q^{-1/200}` around `(2a + J - b)/2`. **Part B-II is proved in Lean**, `LGT.GroupElement.exists_gap_of_ne` (`Examples/TwoFieldOneLevel.lean`): for every `h ≠ h_c` there is `L₀(h)` such that on every torus of even size `L ≥ L₀(h)` there is one ground state with the gap `s/(2²² K)`. So for no `h ≠ h_c` does the gap close as `L` grows.
+**Status.** January 2027. **Part A is proved in Lean**, `LGT.GroupElement.exists_two_levels` (`Examples/TwoFieldLevels.lean`): *for every `K ≥ 1` there is `q₀` such that for every finite group with at least `q₀` elements, abelian or not, all couplings `a, b, J ≥ s > 0` with `a, J ≤ K s` and `2a - b ≥ s/K`, every `h ≥ 0` and every torus of even size `L ≥ 2`, a space of states with energies below `E₀ + s/(2¹⁸ K)` has dimension at most two.* **Part B-I is proved in Lean**, `LGT.GroupElement.exists_gap`: one ground state with a gap for all fields `h` outside of a window of the width `s q^{-1/200}` around `(2a + J - b)/2`. **Part B-II is proved in Lean**, `LGT.GroupElement.exists_gap_of_ne` (`Examples/TwoFieldOneLevel.lean`): for every `h ≠ h_c` there is `L₀(h)` such that on every torus of even size `L ≥ L₀(h)` there is one ground state with the gap `s/(2²² K)`. So for no `h ≠ h_c` does the gap close as `L` grows. **Part C is proved in Lean**, `LGT.GroupElement.exists_exponential_gap`: on every large torus of even size there is a field near `h_c` at which two levels are at most `C L⁴ e^{-L/16}` above the lowest energy.
 
 An independent AI reader found a gap in the first version, which used two copies of the history and the sea of each one, and proposed the argument of part A. What the first version did wrong: the improbable phase is not controlled by the estimate of bad cells, which holds for the whole measure only. The exchange was also tested by a program. No human expert has read the argument on paper; the proofs in Lean are complete.
 
@@ -284,7 +284,7 @@ An older argument used the seas of the two copies in windows of time. It had a g
 
 ### Part C: near `h_c` the gap is exponentially small
 
-*Claim.* For the groups and couplings of part B and every `δ > 0` there is `L₀` such that for every even `L ≥ L₀` there is a field `h_L` with `|h_L - h_c| < δ` and two orthogonal states with energies at most `E₀ + C L⁴ e^{-L/16}`. By part A a third level is at least `s/(2¹⁸ K)` above `E₀`. *Status: a paper argument, not yet in Lean.*
+**Proved in Lean**, `LGT.GroupElement.exists_exponential_gap` (`Examples/TwoFieldExponential.lean`). *For the groups and couplings of part B, with a `q₀` that may be larger, and for every `δ > 0` there is `L₀` such that for every even `L ≥ L₀` there is a field `h ≥ 0` with `|h - h_c| < δ` and a plane of states with energies at most `E₀ + 6 (2a + b + J + 2h) L⁴ e^{-L/16}`. A space of states with energies below `E₀ + s/(2¹⁸ K)` has dimension at most two. At every `h ≠ h_c` there is the gap of part B, with the same `h_c`.* `L₀` is not explicit. Not proved: that the field can be `h_c` itself, and a lower bound for the distance of the two levels.
 
 Let `V = L²`, so that there are `2V` links, and let `n(g)` be the number of the links with `g_e = 1`. Let `f > 0` be the ground state, normalized, and `w(h)` the weight in `f²` of the configurations with `V/2 ≤ n ≤ 3V/2`.
 
@@ -297,7 +297,37 @@ Let `V = L²`, so that there are `2V` links, and let `n(g)` be the number of the
 3. **If `E_A, E_B ≤ E₀ + ε`, then there are two levels below `E₀ + 2ε`.** The two lowest states are orthogonal. Let `m` be the matrix element of `H` between them. The lowest energy in their span is at least `E₀`, so `|m| ≤ ε`, and the highest one is at most `E₀ + 2ε`.
 4. **The crossing.** At `h_c + δ/2` the density of the links with `g_e ≠ 1` is small in the ground state (section 6), so `μ_B ≥ 1/2` and `E_B ≤ E₀ + R w`. If also `E_A ≤ E_B`, then step 3 contradicts the gap of part B for `L ≥ L₀`. So `E_B < E_A`. At `h_c - δ/2` it is the other way round. `E_A` and `E_B` are continuous in `h`, so they are equal at some `h_L` between. There one of the weights is at least `1/2`, both energies are at most `E₀ + R w`, and step 3 gives the claim. No continuity of the ground state is needed.
 
+| step | in Lean | file |
+|---|---|---|
+| 1, one kind up to `Σ #γ²` boxes | `LGT.PlanarClusters.part_flux`, `LGT.PlanarClusters.exists_potential_part`, `LGT.PlanarClusters.exists_sea` | `Net/PlanarClusters.lean` |
+| 1, the components | `LGT.RandomClusters.sum_large_cluster_le`, `LGT.RandomClusters.sum_sq_clusters_le` | `Net/ClusterMoments.lean` |
+| 1, closed histories and ground state | `LGT.MatterCells.sum_window_le`, `LGT.CircleLaw.weight_le_of_circle`, `LGT.MatterCells.window_le` | `Examples/TwoFieldDensity.lean`, `Examples/CircleState.lean` |
+| 2 | `LGT.CutLevels.form_cut_ge`, `LGT.CutLevels.le_cutTop`, `LGT.GroupElement.oneCard_le_of_ne_zero` | `Net/CutLevels.lean`, `Examples/TwoFieldClosing.lean` |
+| 3 | `LGT.CutLevels.exists_two_levels`, `LGT.GroupElement.exists_plane` | the same |
+| 4 | `LGT.CutLevels.exists_crossing`, `LGT.GroupElement.hasGap_contra`, `LGT.GroupElement.exists_crossing_field` | `Net/CutLevels.lean`, `Examples/TwoFieldExponential.lean` |
+
 In words, and not as a theorem: a slow passage through `h_c` on the `L × L` torus needs a time that grows exponentially with `L`.
+
+### Part D: at `h_c` itself (a paper argument, not in Lean)
+
+*Claim.* For the groups and couplings of part C there are `c > 0` and `L₀` such that at `h_c` itself, on every torus of even size `L ≥ L₀`, exactly two levels are within `e^{-cL}` of the lowest energy, and the others are at least a constant above it, which does not depend on `L`. *Status: a sketch on paper. Nobody but the author has checked it, and nothing of it is in Lean.*
+
+`LGT.AbelianPotts.exists_critical_spectrum` is such a statement for the pure theory of an abelian group. Its proof uses monotone random cluster measures, which are not available here. Comparing a torus with one of twice the size replaces them, and no absolute normalization of the weights is needed.
+
+Let `Λ` be a space-time torus with sides of the order `L`, also in time, and `Z(Λ) = Tr e^{-TH}` on the states of the links. Let `Z_A`, `Z_B` be the weights of the histories in which more than `3/4` of the boxes are confined, or Higgs.
+
+1. *One of the two kinds fills the torus.* `Z - Z_A - Z_B ≤ e^{-cL} Z`. This is the argument of part C in three dimensions; for the contours see `LGT.ContourField.IsTwoPhase.not_sea_le_sq`.
+2. *Doubling.* Let `2Λ` be the torus with one side doubled. Then `|Z_A(2Λ) - Z_A(Λ)²| ≤ e^{-cL} Z(Λ)²`, and the same for `B`. A history on `2Λ` is a pair of histories on half of it. Cut both along the same connected surface of good cells of one kind, transverse to the doubled side, and join them the other way: this gives two histories on `Λ`. The good cells do not change, so the map and its inverse use the same surface, and the weights agree. If there is no such surface, then bad cells, or cells of the other kind surrounded by them, form a chain of a length of the order `L`. For the time direction this is the exchange of part A.
+3. *The ratio at `h_c`.* Let `r(Λ) = log (Z_A/Z_B)` at `h_c`. If `|r(Λ)| ≤ cL/4`, then doubling all three sides gives `r(8Λ) = 8 r(Λ) + O(e^{-cL/2})`. Suppose that `|r(Λ)|` is larger than `C e^{-cL/2}`. Then it grows by nearly the factor eight in each step, until it is larger than ten, say with `A` in excess. By continuity this remains so at some field `h_c + η` on this torus, `η > 0`. By step 2 the ratio `Z_B/Z_A` is at most its square plus `e^{-cL}` after the next doubling, so it is small on all larger tori of this sequence. Then confinement fills the large tori at `h_c + η`, against the slopes of the energy after `h_c`. If `B` is in excess, take `h_c - η`. So `|r(Λ)| ≤ C e^{-cL/2}`.
+4. *The spectrum.* Let `y = Z_A(Λ)` at `h_c` for the length `T = L` in time. By the steps 1 to 3, and the same gluing of three pieces, `Tr e^{-kTH} = 2 y^k (1 + O(e^{-cL/2}))` for `k = 1, 2, 3`. So the numbers `x_i = e^{-T E_i}/y` have the sums of their first three powers equal to 2 up to small errors. This forces exactly two of them to be near one and the others near zero, since `Σ x_i (1 - x_i)²` is small. So two levels are within `e^{-c'L}`. The constant above them is part A.
+
+*The same argument away from `h_c`* gives a rate for the energy per vertex on tori of even size, and so the order of `L₀(h)` in part B: `L₀(h)² |h - h_c|` bounded, up to logarithms. This has not been written out.
+
+*What is missing in Lean.*
+
+* The estimate of the boxes that are off for tori with different sides, and for the trace on the states of the links. The closed histories of `Examples/MatterBadCells.lean` are closed in the links and the matter variables. In the Higgs regime they count every configuration `q^{L²}` times, by gauge transformations that do not depend on the time. For part C this does not matter, since there the time goes to infinity first. Here the histories have to be closed up to a gauge transformation, with a mean over it, and the reflection positivity has to be proved with these variables.
+* The cutting and joining of step 2 along a surface transverse to a direction of space. In Lean there is the exchange below a surface that separates two times.
+* The comparison of the tori in step 3, and the count of step 4, which is short.
 
 ## 10. Earlier work
 
