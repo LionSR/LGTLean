@@ -107,16 +107,16 @@ Not proved: gaps and the number of the low levels near the line (an outline is i
 
 ## 9. The low levels near the line: a check on paper
 
-**Status.** January 2027. Not a proof. An independent AI reader found a gap in the first version, which used two copies of the history and the sea of each one, and proposed the argument below. Its author checked the identity of part A, which is now in Lean, and that the separating surface is connected. The argument for the exchange is by the author. The exchange and part B are not in Lean, no step was tested by a program, and no human expert has read it. What the first version did wrong: the improbable phase is not controlled by the estimate of bad cells, which holds for the whole measure only.
+**Status.** January 2027. Not a proof. An independent AI reader found a gap in the first version, which used two copies of the history and the sea of each one, and proposed the argument below. Its author checked the identity of part A, which is now in Lean, and that the separating surface is connected. The exchange and part B are not in Lean; the exchange was tested by a program, and no human expert has read it. What the first version did wrong: the improbable phase is not controlled by the estimate of bad cells, which holds for the whole measure only.
 
 Let `L` be even, `q ≥ q₀`, quotients at most `K`, and `2a - b ≥ min(a, b, J)/K`. Let `τ` be the length of a slab, `u = q^{-c}`. The history is the one of the ground state, as a limit of tori `L × L × m`, `m → ∞`.
 
 **Cells.** The weight of "all cells are topologically ordered" is at most `q^{3N} e^{(b+J)NT}`, and `Z ≥ e^{(2a+J)NT}`. So by the chessboard estimate such a cell costs `e^{-τ(2a-b)}`, and is counted as bad. Two kinds are left.
 
 * *Higgs*: in the links `u_e = φ_x⁻¹ g_e φ_y` all values in the cell are one. The updates of `φ_v` move the four links at `v`. The variables `g`, `φ` themselves are not good enough: the `φ_v` on the two sides of a surface may differ.
-* *Clean*, for confinement: every variable is renewed in the first half of the slab and again in the second half, no constraint is used, and no neighbour across a face is a Higgs cell. "Used" refers to the marks of the expansion of `exp(b ∫ 1{flat})` and `exp(h ∫ 1{true})`; one takes the joint law of the values, the renewals and the marks.
+* *Clean*, for confinement: every variable is renewed in the first half of the slab and again in the second half, and no constraint at one of its links or at its plaquette is used. "Used" refers to the marks of the expansion of `exp(b ∫ 1{flat})` and `exp(h ∫ 1{true})`; one takes the joint law of the values, the renewals and the marks.
 
-All other cells are bad. Good cells of different kinds are not neighbours, and on a connected set of good cells there is one kind.
+A cell that satisfies one of these conditions is good, unless one of the neighbours satisfies the other condition; then both are bad. Neighbours share at least a corner in space and are at most one slab apart. All other cells are bad. So on a connected set of good cells there is one kind.
 
 ### Part A: at most two low levels, for every `h`, also at `h_c`
 
@@ -128,14 +128,19 @@ All other cells are bad. Good cells of different kinds are not neighbours, and o
 
 Nothing is conditioned on a phase, and no corner of the energy is used. In general, `n` kinds and `n + 1` copies give at most `n` levels below `E₀ + g/n` (`LGT.CopyLevels.card_levels_le_of_antisymmetric`).
 
-**Why the exchange preserves the law** (by hand; no small system was tested). Describe a history by its events: the renewal of a link `e` by `P_e`, with the new value; the event `(v, s, x)` of `R_v`, which moves the four links at `v` by `x ∈ G`; and the marks of plaquettes and of links. The density is a product over the events, times the condition that every link is constant between its events and that the constraint holds at each mark. Let a surface of good cells be given, and two copies that agree on it. On the side `A` of the time `0` exchange all events and values of the two copies; a line in time of a link crosses the surface in the middle of a slab of a good cell that contains the link.
+**The surface.** Let `𝒢` be the set of the cells that are good in all three copies, `B` the cells that are connected with the time `0` outside of `𝒢`, `T` the component of the time `t` in the complement of `B`, and `S ⊂ T` the cells with a neighbour in `B`. All cells of `S` are good, and the cells below `S`, that is outside of `T`, have no neighbour in `T` but in `S`. Exchange the first pair of copies, in a fixed order, that has the same kind on `S`.
 
-* *In a clean cell* the link has a renewal before and after the middle of the slab, and no mark between them. So its value there enters in no condition. After the exchange the two renewals may come from different copies, and the value between them is free as before. With one renewal in the slab this fails: the value at the middle can still be fixed by a mark outside of the slab.
-* *In a Higgs cell* both copies have the value one on all links, so the lines fit.
-* *An event of `R_v`* counts to the side of `v`. A link at `v` on the other side is in a good cell there. In a clean cell its value is free, and `x` maps the uniform value to a uniform one. In a Higgs cell `x = 1`, since a link with the value one is moved to the value one.
-* *A mark* is in no clean cell. In a Higgs cell its constraint holds in both copies.
+**The exchange** is made for each line in time, of a link or of a vertex, and not for each cell: where the surface steps in time, one cell of `S` contains lines of both sides. In a slab a line is *below* if it is in a cell below `S`, *above* if it is in a cell above `S`, and *on* `S` if all its cells in this slab are in `S`; the first two exclude each other, since cells with a common line are neighbours. Lines below are exchanged, lines above are not, and between them the change is in the middle of the first slab on `S`. The marks of a plaquette are exchanged if its cell is below `S`.
 
-**What could fail.** The surface has to be chosen by a rule that the exchange does not change: the first one from the side of the time `t`, in terms of the set of the cells that are good in all three copies. This set is the same before and after the exchange only if a cell next to the surface is good or not by what is on its own side, and "no neighbour is a Higgs cell" looks across it. On the surface itself all cells are good in all copies, so this condition holds there for both; the cells next to it have to be treated with care.
+**Why it preserves the law.** Describe a history by its events: the renewal of a link `e` by `P_e`, with the new value; the event `(v, s, x)` of `R_v`, which moves the four links at `v` by `x ∈ G`; and the marks. The density is a product over the events, times the condition that a link is constant between its events and that the constraint holds at each mark.
+
+* *Clean cells of `S`.* A line on `S` has a renewal before and after the middle of the slab, and its cells have no marks. So its value there enters in no condition, and the exchange only changes which value is forgotten.
+* *Higgs cells of `S`.* Both copies have the value one on all links, so the lines fit, and the events of `R_v` at the corners have `x = 1`.
+* *The good cells do not change.* In a cell of `S` the conditions are for each line alone, or say that there are no marks; so they hold after the exchange, with the same kind. A cell below `S` has the old data of the other copy, and its neighbours are below `S` or in `S`, where the two copies have the same kind. So also the condition on neighbours is exchanged with the copy. Hence `𝒢`, `S` and the pair are the same, and the map is an involution.
+
+One renewal in a slab is not enough: after the exchange a cell of `S` may have none in one of the copies. The argument for the surface is by the coordinator of this work, the one for the lines by the author.
+
+**Test.** `scripts/numerics/check_copy_exchange.py`, for `G = S₃` on the `4 × 4` torus with 7 slabs of 4 steps: 1998 exchanges of random histories with a band of good cells that is not flat, about half of them for each kind, with cells of both kinds elsewhere. In all of them the surface is connected, the histories after the exchange are valid, the events are kept, the good cells and the kinds on `S` are the same, and the map is an involution. With one renewal in a slab, or without the condition on neighbours, the script finds failures. This is a test of the map, not of the estimate in step 3.
 
 **Consequence.** With section 6 and `LGT.GroupElement.exists_hasDerivAt_energy`: at most two levels below `E₀ + g/2` for every `h`, and no uniform gap above one level in any neighbourhood of `h_c`, since the energy has a corner there. So near `h_c` there are, for some couplings and arbitrarily large `L`, exactly two low levels.
 
