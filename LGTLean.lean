@@ -241,10 +241,14 @@ import LGTLean.Examples.CubeChains
 import LGTLean.Examples.CubeCorner
 import LGTLean.Examples.CubeCornerPure
 import LGTLean.Examples.CubeGoodCells
+import LGTLean.Examples.CubeLayerPaths
 import LGTLean.Examples.CubeLevels
+import LGTLean.Examples.CubeOneLevel
 import LGTLean.Examples.CubePhaseDiagram
 import LGTLean.Examples.CubePhases
+import LGTLean.Examples.CubeStuck
 import LGTLean.Examples.CubeTerms
+import LGTLean.Examples.CubeTilt
 import LGTLean.Examples.CubeTwoKinds
 import LGTLean.Examples.CubicSelfDuality
 import LGTLean.Examples.CutoffSpectrumU1
@@ -3371,6 +3375,7 @@ import LGTLean.Net.LaplaceZeroSet
 import LGTLean.Net.LatticePowerSum
 import LGTLean.Net.LatticeShell
 import LGTLean.Net.LayerPaths
+import LGTLean.Net.LayerSums
 import LGTLean.Net.Leakage.Adjoint
 import LGTLean.Net.Leakage.BoundedFlow
 import LGTLean.Net.Leakage.CommutingProjections

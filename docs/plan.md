@@ -3432,8 +3432,10 @@ Stage 16, started:
   and with the convergence of the energy per vertex `LGT.GroupElement.exists_energyDensity_dimensions`
   (`Examples/LargeGroupEnergyDensity.lean`) without a hypothesis: `LGT.Hypercubic.exists_energy_corner_pure`,
   `LGT.Hypercubic.exists_phase_diagram`; the line of transitions ends, `LGT.Hypercubic.exists_line_ends`
-  (`Examples/CubePhaseDiagram.lean`; section 3.10 of `docs/conjectures/large_group_quantum_transition.md`). Next: one level
-  for every `h ≠ h_c` for `d ≥ 3`.
+  (`Examples/CubePhaseDiagram.lean`; section 3.10 of `docs/conjectures/large_group_quantum_transition.md`).
+  **One ground state with a uniform gap for every `h ≠ h_c`** on all large tori of even size, in every dimension `d ≥ 2`:
+  `LGT.Hypercubic.exists_gap_of_jump` (`Examples/{CubeOneLevel,CubeStuck,CubeTilt,CubeLayerPaths}.lean`,
+  `Net/LayerSums.lean`), part of `LGT.Hypercubic.exists_phase_diagram`.
   **One ground state with a gap on both sides of the line, in every dimension `d ≥ 2`**, for `d a > d (d - 1) / 2 b` and
   outside of a window `|h - h*| < s |G|^(-1/10)`, uniformly in the size of the torus: `LGT.Hypercubic.exists_gap`, and at
   most two low levels for every `h ≥ 0`, `LGT.Hypercubic.exists_two_levels` (`Examples/CubeLevels.lean`,

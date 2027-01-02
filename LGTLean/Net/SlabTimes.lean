@@ -176,18 +176,25 @@ theorem exists_slab (t : ZMod (2 * ℓ * r)) :
   rw [slabStart_natCast, ← Nat.cast_mul, ← Nat.cast_add]
   exact h1.symm
 
+/-- The times are the steps of the slabs. -/
+theorem bijective_slab : Bijective fun q : ZMod (2 * ℓ) × Fin r ↦
+    (slabStart ℓ r q.1 + ((q.2 : ℕ) : ZMod (2 * ℓ * r)) : ZMod (2 * ℓ * r)) := by
+  have hr : 0 < r := NeZero.pos r
+  refine (Fintype.bijective_iff_surjective_and_card _).2 ⟨fun t ↦ ?_, by simp [ZMod.card]⟩
+  obtain ⟨n, j, hj, h⟩ := exists_slab t
+  exact ⟨(n, ⟨j, hj⟩), h.symm⟩
+
 /-- The times as slabs and steps. -/
 theorem prod_slab (F : ZMod (2 * ℓ * r) → ℝ) :
     ∏ n : ZMod (2 * ℓ), ∏ j ∈ range r, F (slabStart ℓ r n + (j : ℕ)) = ∏ t, F t := by
-  have hr : 0 < r := NeZero.pos r
-  set ψ : ZMod (2 * ℓ) × Fin r → ZMod (2 * ℓ * r) := fun q ↦ slabStart ℓ r q.1 + (q.2 : ℕ) with hψ
-  have hsurj : Surjective ψ := fun t ↦ by
-    obtain ⟨n, j, hj, h⟩ := exists_slab t
-    exact ⟨(n, ⟨j, hj⟩), h.symm⟩
-  have hbij : Bijective ψ := (Fintype.bijective_iff_surjective_and_card ψ).2 ⟨hsurj, by
-    simp [ZMod.card]⟩
-  rw [← hbij.prod_comp F, Fintype.prod_prod_type]
+  rw [← bijective_slab.prod_comp F, Fintype.prod_prod_type]
   exact prod_congr rfl fun n _ ↦ Finset.prod_range _
+
+/-- A sum over all times as a sum over the slabs and steps. -/
+theorem sum_slab (F : ZMod (2 * ℓ * r) → ℝ) :
+    ∑ n : ZMod (2 * ℓ), ∑ j ∈ range r, F (slabStart ℓ r n + (j : ℕ)) = ∑ t, F t := by
+  rw [← bijective_slab.sum_comp F, Fintype.sum_prod_type]
+  exact sum_congr rfl fun n _ ↦ Finset.sum_range _
 
 theorem prod_range_eq (R : ℕ) [NeZero R] (F : ZMod R → ℝ) :
     ∏ t ∈ range R, F ((t : ℕ) : ZMod R) = ∏ t, F t :=

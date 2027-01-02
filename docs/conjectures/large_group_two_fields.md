@@ -184,9 +184,16 @@ The steps are those of the list below, with these differences.
 * The length of a slab is `T/μ`, `μ = min(s/K, |h - h*|)`, with `T` depending on `d` only. The order of the group enters through `(max(a, J)/μ)^8 ≤ c₀ q` only, which gives the window.
 * B1 and B3 hold on every finite lattice: `LGT.MatterVariables.isKind_of_hasRegime` (`Examples/MatterRegimes.lean`), `LGT.MatterVariables.sum_weight_le_closed` (`Examples/MatterLift.lean`). B2 is `LGT.Hypercubic.exists_off` (`Examples/CubeGoodCells.lean`), and the chains are in `Examples/CubeChains.lean`.
 
-**The corner and the levels together** are `LGT.Hypercubic.exists_phase_diagram` (`Examples/CubePhaseDiagram.lean`): one corner `h_c` of the energy in `h`, the gap outside of the window, at most two low levels for every `h`, and in every neighbourhood of `h_c` couplings and arbitrarily large tori without one ground state with a given gap. **The line of these transitions ends** for strong fields, `LGT.Hypercubic.exists_line_ends`, as in section 7.
+**The corner and the levels together** are `LGT.Hypercubic.exists_phase_diagram` (`Examples/CubePhaseDiagram.lean`): one corner `h_c` of the energy in `h`, one ground state with a uniform gap for every `h ≠ h_c` on large tori, the gap outside of the window on every torus, at most two low levels for every `h`, and in every neighbourhood of `h_c` couplings and arbitrarily large tori without one ground state with a given gap. **The line of these transitions ends** for strong fields, `LGT.Hypercubic.exists_line_ends`, as in section 7.
 
-Not proved for `d ≥ 3`: that there is one level for every `h ≠ h_c` in the window, on large tori.
+**One level for every `h ≠ h_c`** is `LGT.Hypercubic.exists_gap_of_jump` (`Examples/CubeOneLevel.lean`): *there is `c > 0`, which depends on `d` only, such that for `q ≥ q₀(d, K)` and every `h ≥ 0`, `h ≠ h_c`, all tori `(ℤ/2ℓ)^d` with `2ℓ ≥ L₀(h)` have one ground state with a gap of at least `c s/K`.* The proof is that of part B below, with these differences.
+
+* Each column of cubes meets each of the `M₀/4` layers, so the layers have `(2ℓ)^d M₀/4` places. At each of them a box is off, or one of the two copies is in the phase that is not that of the ground state (`LGT.Hypercubic.card_layers_le`, `Examples/CubeStuck.lean`).
+* For the cost of a cube in this phase only the `d` links at its lowest vertex are counted (`LGT.Hypercubic.sum_inPhase_le`, `Examples/CubeTilt.lean`). They are different for different cubes, so the number of the cubes that share a link does not enter.
+* The weight `u` of a box that is off is a number that depends on `d`, in place of a power of `1/q`. The length of a slab is `T K/s` with `T` depending on `d` only, so `log q` does not enter either.
+* The slope of the energy has to be known up to `d/256`. This is the corner with a small error, and the convergence of the energy per vertex gives the finite tori. So there is no bound for `L₀(h)`.
+
+Not proved: a bound for `L₀(h)`, and the gap near `h_c` as a function of the size of the torus (part C below is an argument on paper for `d = 2`).
 
 ### Step 3 as a list of inequalities
 
@@ -274,8 +281,6 @@ The rate in step 3 does not depend on `h` and `L`, and those in steps 4 and 5 gr
 In Lean there are `M₀ + 2` slabs with `M₀ = 16 j` and `k₀ = 4 j` layers. Of the `4 j L²` pairs of a plaquette and a layer at least `2 j L²` belong to boxes that are off, or at least `j L²` to cells of one copy in the other regime. This is enough if the difference of the lowest energies for `h` and `h'` agrees with the slope `0` or `2` of the ground state up to `λ L²/32`. The corner of section 6 gives this with `ε = 1/128`.
 
 An older argument used the seas of the two copies in windows of time. It had a gap: one surface with different kinds is not improbable enough, since there are too many of them near `h_c`. The disjoint layers avoid this, since no surface has to be counted.
-
-**Other dimensions.** The two-sided bound holds on `(ℤ/L)^d` for every `d ≥ 2` (`LGT.GroupElement.exists_groundEnergy_two_fields_dimensions`). The corners for `d ≥ 3` are an argument on paper: section 3.10 of `large_group_quantum_transition.md`.
 
 ### Part C: near `h_c` the gap is exponentially small
 

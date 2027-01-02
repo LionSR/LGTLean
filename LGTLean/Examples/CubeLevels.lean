@@ -41,8 +41,8 @@ the one with the lower energy in the first theorem, with two copies. Chains of c
 have a small weight (`LGT.Hypercubic.chainBound_cube`), and
 `LGT.GroupElement.finrank_le_of_chainBound` applies.
 
-**What is not proved.** In the window, that there is only one level for all `h` but one. The torus
-has an even size, and `c` and `q₀` are not computed.
+**Limits.** The torus has an even size, and `c` and `q₀` are not computed. In the window there is
+one level for every `h` but one on large tori: see `LGTLean/Examples/CubeOneLevel.lean`.
 -/
 
 open Finset Function Filter Topology

@@ -166,6 +166,11 @@ def HasGapTwoField (a b J h g : ℝ) : Prop :=
     ∀ f' : EuclideanSpace ℂ (E → G), ⟪f, f'⟫_ℂ = 0 →
       (E₀ + g) * ‖f'‖ ^ 2 ≤ RCLike.re ⟪f', twoFieldHamiltonian Λ plaq a b J h f'⟫_ℂ
 
+theorem HasGapTwoField.mono {g g' : ℝ} (H : HasGapTwoField G Λ plaq a b J h g') (hg : g ≤ g') :
+    HasGapTwoField G Λ plaq a b J h g := by
+  obtain ⟨E₀, f, hf, h1⟩ := H
+  exact ⟨E₀, f, hf, fun f' hort ↦ le_trans (by gcongr) (h1 f' hort)⟩
+
 /-- A gap gives a normalized lowest state. -/
 theorem HasGapTwoField.exists_unit {g : ℝ} (H : HasGapTwoField G Λ plaq a b J h g) :
     ∃ (E₀ : ℝ) (f : EuclideanSpace ℂ (E → G)),

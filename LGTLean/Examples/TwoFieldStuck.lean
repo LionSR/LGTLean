@@ -29,7 +29,7 @@ noncomputable section
 
 namespace LGT.MatterCells
 
-open GroupElement HistoryCells CellChessboard EventHistory Surface
+open GroupElement HistoryCells CellChessboard EventHistory Surface ChainCount
 
 variable {G : Type*} [Group G] [Fintype G] [DecidableEq G] {ℓ : ℕ} [NeZero ℓ]
 
@@ -108,46 +108,6 @@ theorem card_layers_le {M₀ r k₀ : ℕ} (hr : 0 < r)
   refine h2.trans ((card_union_le _ _).trans (add_le_add card_image_le (card_union_le _ _)))
 
 /-! ### Sums over the histories -/
-
-open scoped Classical in
-/-- **Many bad sites**, if each of them costs a factor. -/
-theorem sum_many_le {Ω J : Type*} [Fintype Ω] [Fintype J] {W : Ω → ℝ} (hW : ∀ ω, 0 ≤ W ω)
-    {bad : Ω → J → Prop} {Z u : ℝ}
-    (hbad : ∀ A : Finset J, (∑ ω, if ∀ j ∈ A, bad ω j then W ω else 0) ≤ Z * u ^ #A) (hZ : 0 ≤ Z)
-    (hu : 0 ≤ u) (N : ℕ) : (∑ ω, if N ≤ #{j | bad ω j} then W ω else 0) ≤
-      2 ^ Fintype.card J * (Z * u ^ N) := by
-  calc _ ≤ ∑ ω, ∑ A ∈ powersetCard N (univ : Finset J),
-        (if ∀ j ∈ A, bad ω j then W ω else 0) := sum_le_sum fun ω _ ↦ by
-        have h0 : ∀ A : Finset J, 0 ≤ if ∀ j ∈ A, bad ω j then W ω else 0 := fun A ↦ by
-          split_ifs
-          exacts [hW ω, le_rfl]
-        split_ifs with h
-        · obtain ⟨A, hA, hAN⟩ := exists_subset_card_eq h
-          refine le_trans (le_of_eq ?_) (single_le_sum (fun A _ ↦ h0 A)
-            (mem_powersetCard.2 ⟨subset_univ A, hAN⟩))
-          rw [ite_eq_left fun j hj ↦ (mem_filter.1 (hA hj)).2]
-        · exact sum_nonneg fun A _ ↦ h0 A
-    _ = ∑ A ∈ powersetCard N (univ : Finset J),
-        ∑ ω, (if ∀ j ∈ A, bad ω j then W ω else 0) := sum_comm
-    _ ≤ ∑ _A ∈ powersetCard N (univ : Finset J), Z * u ^ N := sum_le_sum fun A hA ↦ by
-        rw [← (mem_powersetCard.1 hA).2]
-        exact hbad A
-    _ ≤ _ := by
-        rw [sum_const, card_powersetCard, card_univ, nsmul_eq_mul]
-        refine mul_le_mul_of_nonneg_right ?_ (by positivity)
-        exact_mod_cast Nat.choose_le_two_pow _ _
-
-/-- Two independent copies. -/
-theorem sum_two {Ω : Type*} [Fintype Ω] (F₀ F₁ : Ω → ℝ) :
-    ∑ x : Fin 2 → Ω, F₀ (x 0) * F₁ (x 1) = (∑ ω, F₀ ω) * ∑ ω, F₁ ω := by
-  rw [sum_mul_sum, ← Fintype.sum_prod_type']
-  exact Fintype.sum_equiv (finTwoArrowEquiv Ω) _ _ fun x ↦ rfl
-
-theorem sum_two_le {Ω : Type*} [Fintype Ω] {F₀ F₁ : Ω → ℝ} (h₀ : ∀ ω, 0 ≤ F₀ ω)
-    (h₁ : ∀ ω, 0 ≤ F₁ ω) {A B : ℝ} (hA : ∑ ω, F₀ ω ≤ A) (hB : ∑ ω, F₁ ω ≤ B) :
-    ∑ x : Fin 2 → Ω, F₀ (x 0) * F₁ (x 1) ≤ A * B := by
-  rw [sum_two]
-  exact mul_le_mul hA hB (sum_nonneg fun ω _ ↦ h₁ ω) ((sum_nonneg fun ω _ ↦ h₀ ω).trans hA)
 
 open scoped Classical in
 /-- **The three cases** for a family without an exchange. -/
@@ -289,16 +249,6 @@ theorem stuckWeight_le {t a b J h τ M v lam : ℝ} (hτ : 0 < τ) (ha : 0 < a) 
   rw [stuckWeight, sum_filter]
   exact h1
 
-/-- The numbers in `LGT.MatterCells.stuckBound_torus`: the decay with `16 j` slabs. -/
-theorem decay_sixteen {y s : ℝ} (hy : 0 ≤ y) (h : y ≤ Real.exp (-(16 * s))) (j : ℕ) :
-    y ^ j ≤ Real.exp (2 * s) * Real.exp (-(s * ((16 * j : ℕ) + 2))) := by
-  calc y ^ j ≤ Real.exp (-(16 * s)) ^ j := pow_le_pow_left₀ hy h j
-    _ = _ := by
-      rw [← Real.exp_natCast_mul, ← Real.exp_add]
-      congr 1
-      push_cast
-      ring
-
 /-- The decay for the boxes that are off, with the number of the choices. -/
 theorem sites_decay_le {t s : ℝ} (ht : 0 < t) (hs : 0 ≤ s)
     (ht2 : 2 ^ 32 * (18 / t) ≤ Real.exp (-(16 * s))) (j : ℕ) :
@@ -341,16 +291,6 @@ theorem exponent_le {τ lam g l l' : ℝ} (hτ : 0 < τ) {κ : Bool}
   have h9 := mul_le_mul_of_nonneg_left hL (by positivity : 0 ≤ (j : ℝ) * τ)
   push_cast at h8 ⊢
   linarith
-
-/-- The sum of the three parts. -/
-theorem add_three_le {A D P R B F Y Y' a₁ b₁ a₂ b₂ : ℝ} (hA : 0 ≤ A) (hP : 0 ≤ P)
-    (hR : 0 ≤ R) (h₁ : 0 ≤ a₁ * b₁) (h₂ : 0 ≤ a₂ * b₂) (hF : 0 ≤ F) (hY : 0 ≤ Y) (hYD : Y ≤ D * P)
-    (k₁ : a₁ * b₁ ≤ R) (k₂ : a₂ * b₂ ≤ B * R) (k₃ : Y' ≤ F * P * R) :
-    A * a₁ * (Y ^ 2 * b₁) + a₂ * (Y ^ 2 * b₂) + 2 * (Y' * Y) ≤
-      A * (D * P) ^ 2 * R + (D * P) ^ 2 * (B * R) + 2 * (F * P * R * (D * P)) := by
-  have h3 : Y ^ 2 ≤ (D * P) ^ 2 := pow_le_pow_left₀ hY hYD 2
-  calc _ = A * Y ^ 2 * (a₁ * b₁) + Y ^ 2 * (a₂ * b₂) + 2 * (Y' * Y) := by ring
-    _ ≤ _ := by gcongr
 
 /-- **The estimate for the families without an exchange holds on the torus** for two copies. `l` and
 `l'` are the largest eigenvalues of `C - H` for the fields `h` and `h' = h + λ` (`κ = true`) or
