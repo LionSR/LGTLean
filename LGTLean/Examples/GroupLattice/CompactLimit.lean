@@ -9,12 +9,13 @@ import LGTLean.Models.PureGauge.CompactSymmetry
 /-!
 # The gauge theory of a compact group on `ℤ^d` as a limit of tori
 
-Let `G` be a compact group with a countable base, `μ` its Haar measure and `B ⊆ G` a measurable set.
-The theory in two fields of `LGTLean/Models/PureGauge/CompactTwoField.lean` on the links of `ℤ^d`
-has a dynamics on the C*-algebra of the quasi-local operators
-(`LGT.GroupLattice.compactDynamics`), in the coordinates of a Hilbert basis of `L²(G)`. The same
-theory on the tori `(ℤ/L)^d`, placed in `ℤ^d`, converges term by term to it
-(`LGT.GroupLattice.convergesTermwise_compact`).
+Let `G` be a compact group with a countable base, `μ` its Haar measure, `B ⊆ G` a measurable set and
+`w : G → [0, 1]` a weight. The theory in two fields of
+`LGTLean/Models/PureGauge/WeightedEnergy.lean` on the links of `ℤ^d` has a dynamics on the
+C*-algebra of the quasi-local operators (`LGT.GroupLattice.weightedDynamics`), in the coordinates of
+a Hilbert basis of `L²(G)`. If `w` is the indicator of `B` it is
+`LGT.GroupLattice.compactDynamics`. The same theory on the tori `(ℤ/L)^d`, placed in `ℤ^d`,
+converges term by term to it (`LGT.GroupLattice.convergesTermwise_weighted`).
 
 The translates of a state of a torus are `LGT.GroupLattice.translates`; the mean of a local operator
 over them does not change under a translation of the operator, if the torus is large
@@ -133,24 +134,24 @@ section Dynamics
 
 variable {G κ : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G]
   [SecondCountableTopology G] [MeasurableSpace G] [BorelSpace G] {μ : Measure G}
-  [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant] (b : HilbertBasis κ ℂ (Lp ℂ 2 μ)) (B : Set G)
+  [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant] (b : HilbertBasis κ ℂ (Lp ℂ 2 μ))
+  (w : G → ℝ) (B : Set G)
 
 variable (d) in
-/-- **The potential of the theory in two fields of a compact group on `ℤ^d`.** -/
-def compactLattice (a c J h : ℝ) : Finset ((Fin d → ℤ) × Fin d) →
+/-- **The potential of the theory in two fields of a compact group on `ℤ^d`**, with the weight `w`
+of the holonomy of the plaquettes. -/
+def weightedLattice (a c J h : ℝ) : Finset ((Fin d → ℤ) × Fin d) →
     ConfigL2 ((Fin d → ℤ) × Fin d) κ →L[ℂ] ConfigL2 ((Fin d → ℤ) × Fin d) κ :=
-  compactPotential b B (shiftSystem d (Equiv.addRight 1)) a c J h
+  weightedPotential b w B (shiftSystem d (Equiv.addRight 1)) a c J h
 
 omit [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G] [SecondCountableTopology G]
   [BorelSpace G] [μ.IsMulLeftInvariant] in
-/-- The condition at a plaquette near the origin. -/
-theorem latticeFlat_congr {s s' : Equiv.Perm ℤ} {R₀ : ℕ}
+/-- The weight of a plaquette near the origin. -/
+theorem latticeWeight_congr {s s' : Equiv.Perm ℤ} {R₀ : ℕ}
     (h1 : ∀ x : ℤ, x.natAbs ≤ R₀ + 1 → s x = s' x) {p : (Fin d → ℤ) × Plane d}
     (hp : size p.1 ≤ R₀ + 1) :
-    latticeFlat b B (shiftSystem d s) p = latticeFlat b B (shiftSystem d s') p := by
-  refine congrArg₂ (conditionOp b) (links_congr h1 hp) (Set.ext fun x ↦ ?_)
-  change ((shiftSystem d s).plaq p).2.holonomy x ∈ B ↔ ((shiftSystem d s').plaq p).2.holonomy x ∈ B
-  rw [holonomy_congr h1 hp]
+    latticeWeight b w (shiftSystem d s) p = latticeWeight b w (shiftSystem d s') p :=
+  congrArg₂ (weightOp b) (links_congr h1 hp) (funext fun x ↦ congrArg w (holonomy_congr h1 hp x))
 
 omit [SecondCountableTopology G] in
 /-- The gauge transformations at a vertex near the origin. -/
@@ -162,38 +163,46 @@ theorem latticeChargeFree_congr {s s' : Equiv.Perm ℤ} {R₀ : ℕ}
 
 omit [SecondCountableTopology G] in
 /-- **The potentials of the tori converge.** -/
-theorem convergesTermwise_compact (hd : 0 < d) (a J : ℝ) {c h : ℕ → ℝ} {c₀ h₀ M' M : ℝ}
+theorem convergesTermwise_weighted (hd : 0 < d) (a J : ℝ) {c h : ℕ → ℝ} {c₀ h₀ M' M : ℝ}
     (hc : Tendsto c atTop (𝓝 c₀)) (hM' : ∀ n, |c n| ≤ M') (hh : Tendsto h atTop (𝓝 h₀))
     (hM : ∀ n, |h n| ≤ M) {L : ℕ → ℕ} [∀ n, NeZero (L n)] (hL : Tendsto L atTop atTop) :
     ConvergesTermwise atTop
-      (fun n ↦ compactPotential b B (shiftSystem d (torusShift (L n))) a (c n) J (h n))
-      (fun n ↦ univ.map (torusPlacement G hd (L n)).link) (compactLattice d b B a c₀ J h₀)
+      (fun n ↦ weightedPotential b w B (shiftSystem d (torusShift (L n))) a (c n) J (h n))
+      (fun n ↦ univ.map (torusPlacement G hd (L n)).link) (weightedLattice d b w B a c₀ J h₀)
       (fun e ↦ size e.1) 2 (2 * d + 4) (strength d |a| M' |J| M) (d * 3 ^ d) :=
   convergesTermwise_family G hd a J hc hM' hh hM hL (P := latticeFluxFree b)
-    (P' := latticeAligned b B) (Q := fun s ↦ latticeFlat b B (shiftSystem d s))
+    (P' := latticeAligned b B) (Q := fun s ↦ latticeWeight b w (shiftSystem d s))
     (R := fun s ↦ latticeChargeFree b (shiftSystem d s)) (isLocalFamily_invariantOp _ _ _)
-    (fun _ ↦ isLocalFamily_conditionOp _ _) (fun _ ↦ isLocalFamily_invariantOp _ _ _)
-    (isLocalFamily_conditionOp _ _) (fun h1 _ hp ↦ latticeFlat_congr b B h1 hp) fun h2 _ hv ↦
+    (fun _ ↦ isLocalFamily_weightOp _ _) (fun _ ↦ isLocalFamily_invariantOp _ _ _)
+    (isLocalFamily_conditionOp _ _) (fun h1 _ hp ↦ latticeWeight_congr b w h1 hp) fun h2 _ hv ↦
       latticeChargeFree_congr b h2 hv
 
 omit [SecondCountableTopology G] in
-theorem isFiniteRange_compact (a c J h : ℝ) :
-    IsFiniteRange (compactLattice d b B a c J h) (fun e ↦ size e.1) 2 (2 * d + 4)
+theorem isFiniteRange_weighted (a c J h : ℝ) :
+    IsFiniteRange (weightedLattice d b w B a c J h) (fun e ↦ size e.1) 2 (2 * d + 4)
       (strength d |a| |c| |J| |h|) (d * 3 ^ d) :=
   isFiniteRange_shift_family isNearShift_addRight (isLocalFamily_invariantOp _ _ _)
-    (isLocalFamily_conditionOp _ _) (isLocalFamily_invariantOp _ _ _)
+    (isLocalFamily_weightOp _ _) (isLocalFamily_invariantOp _ _ _)
     (isLocalFamily_conditionOp _ _) le_rfl le_rfl le_rfl le_rfl
 
 omit [SecondCountableTopology G] in
-theorem isDecayingPotential_compact (a c J h : ℝ) :
-    IsDecayingPotential (compactLattice d b B a c J h) :=
-  (isFiniteRange_compact b B a c J h).isDecayingPotential
+theorem isDecayingPotential_weighted (a c J h : ℝ) :
+    IsDecayingPotential (weightedLattice d b w B a c J h) :=
+  (isFiniteRange_weighted b w B a c J h).isDecayingPotential
 
 variable (d) in
-/-- **The dynamics of the theory in two fields of a compact group on `ℤ^d`.** -/
+/-- **The dynamics of the theory in two fields of a compact group on `ℤ^d`**, with a weight of the
+holonomy of the plaquettes. -/
+def weightedDynamics (a c J h t : ℝ) (X : quasiLocalStarAlgebra ((Fin d → ℤ) × Fin d) κ) :
+    quasiLocalStarAlgebra ((Fin d → ℤ) × Fin d) κ :=
+  (isDecayingPotential_weighted b w B a c J h).starDynamics (fun _ _ ↦ 0) t X
+
+variable (d) in
+/-- **The dynamics of the theory in two fields of a compact group on `ℤ^d`**, with the condition
+that the holonomy of a plaquette is in `B`. -/
 def compactDynamics (a c J h t : ℝ) (X : quasiLocalStarAlgebra ((Fin d → ℤ) × Fin d) κ) :
     quasiLocalStarAlgebra ((Fin d → ℤ) × Fin d) κ :=
-  (isDecayingPotential_compact b B a c J h).starDynamics (fun _ _ ↦ 0) t X
+  weightedDynamics d b (B.indicator fun _ ↦ 1) B a c J h t X
 
 /-- The operator `1 - P'_e`: the link is outside of `B`. -/
 def outside (e : (Fin d → ℤ) × Fin d) : quasiLocalStarAlgebra ((Fin d → ℤ) × Fin d) κ :=
@@ -201,12 +210,16 @@ def outside (e : (Fin d → ℤ) × Fin d) : quasiLocalStarAlgebra ((Fin d → �
     ((isLocalFamily_conditionOp (b := b) (fun e : (Fin d → ℤ) × Fin d ↦ {e})
       fun e ↦ {x | x e ∈ B}).mem_region e))⟩
 
+/-- The magnetic energy `1 - w(g_p)` of a plaquette. -/
+def magnetic (p : (Fin d → ℤ) × Plane d) : quasiLocalStarAlgebra ((Fin d → ℤ) × Fin d) κ :=
+  ⟨1 - latticeWeight b w (shiftSystem d (Equiv.addRight 1)) p, LocalNet.region_le_quasiLocal _ _
+    (sub_mem (one_mem _) ((isLocalFamily_weightOp (b := b)
+      (fun p ↦ ((shiftSystem d (Equiv.addRight 1)).plaq p).2.links)
+        fun p x ↦ w (((shiftSystem d (Equiv.addRight 1)).plaq p).2.holonomy x)).mem_region p))⟩
+
 /-- The operator `1 - Q_p`: the holonomy of the plaquette is outside of `B`. -/
 def outsidePlaq (p : (Fin d → ℤ) × Plane d) : quasiLocalStarAlgebra ((Fin d → ℤ) × Fin d) κ :=
-  ⟨1 - latticeFlat b B (shiftSystem d (Equiv.addRight 1)) p, LocalNet.region_le_quasiLocal _ _
-    (sub_mem (one_mem _) ((isLocalFamily_conditionOp (b := b)
-      (fun p ↦ ((shiftSystem d (Equiv.addRight 1)).plaq p).2.links)
-        fun p ↦ {x | ((shiftSystem d (Equiv.addRight 1)).plaq p).2.holonomy x ∈ B}).mem_region p))⟩
+  magnetic b (B.indicator fun _ ↦ 1) p
 
 /-- The operator `1 - R_v`: the charge at the vertex. -/
 def charged (v : Fin d → ℤ) : quasiLocalStarAlgebra ((Fin d → ℤ) × Fin d) κ :=

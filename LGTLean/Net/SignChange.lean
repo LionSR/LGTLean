@@ -181,6 +181,20 @@ theorem isSymmetric_excitedOp : (excitedOp K : H →ₗ[ℂ] H).IsSymmetric := f
   change ⟪f - (K i).starProjection f, g⟫_ℂ = ⟪f, g - (K i).starProjection g⟫_ℂ
   rw [inner_sub_left, inner_sub_right, Submodule.inner_starProjection_left_eq_right]
 
+/-- **Unit vectors near the lowest value** of the quadratic form of an operator exist. -/
+theorem exists_unit_le_lowestValue_add {T : H →L[ℂ] H} {q : H → ℝ}
+    (hq : ∀ f, (⟪f, T f⟫_ℂ).re = q f) {W : Submodule ℂ H} (hW : ∃ f ∈ W, f ≠ 0) {η : ℝ}
+    (hη : 0 < η) : ∃ f ∈ W, ‖f‖ = 1 ∧ q f ≤ lowestValue W q + η := by
+  obtain ⟨f, hfW, hf, h1⟩ := exists_lt_of_lowestValue_lt hW
+    (lt_add_of_pos_right (lowestValue W q) hη)
+  have hn : 0 < ‖f‖ := norm_pos_iff.2 hf
+  refine ⟨((‖f‖⁻¹ : ℝ) : ℂ) • f, W.smul_mem _ hfW, ?_, ?_⟩
+  · rw [norm_smul, Complex.norm_real, norm_inv, norm_norm, inv_mul_cancel₀ hn.ne']
+  · rw [← hq, map_smul, inner_smul_left, inner_smul_right, Complex.conj_ofReal,
+      Complex.re_ofReal_mul, Complex.re_ofReal_mul, hq, ← mul_assoc, ← mul_inv,
+      inv_mul_le_iff₀ (by positivity), ← sq, mul_comm]
+    exact h1.le
+
 /-- **Nearly lowest vectors are nearly eigenvectors**: let the symmetric operator `T` have a
 quadratic form between `E` and `C`, with `E ≥ 0`. Then `‖T f - E f‖² ≤ C (⟨f, T f⟩ - E ‖f‖²)`. -/
 theorem norm_sub_smul_sq_le {T : H →L[ℂ] H} (hT : (T : H →ₗ[ℂ] H).IsSymmetric) {E C : ℝ}

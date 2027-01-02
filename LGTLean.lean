@@ -1969,6 +1969,7 @@ import LGTLean.Models.PureGauge.TwoFieldSymmetry
 import LGTLean.Models.PureGauge.VisibleCharge
 import LGTLean.Models.PureGauge.WaveNet
 import LGTLean.Models.PureGauge.WeakCouplingInformation
+import LGTLean.Models.PureGauge.WeightedEnergy
 import LGTLean.Models.QKogutSusskind.Defs
 import LGTLean.Models.QKogutSusskind.Lattices
 import LGTLean.Models.QuantumDimer.BoundaryProbability
@@ -4307,6 +4308,7 @@ import LGTLean.Net.Visibility.Product
 import LGTLean.Net.Visibility.Reject
 import LGTLean.Net.VonMises
 import LGTLean.Net.WeakLimit
+import LGTLean.Net.WeightL2
 import LGTLean.Net.WeightVectors
 import LGTLean.Net.Winding.Angular
 import LGTLean.Net.Winding.AngularSpectrum

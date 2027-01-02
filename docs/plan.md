@@ -3455,7 +3455,8 @@ Stage 16, started:
   vanishes with `μ(B)` and the density of the links outside of `B`, `LGT.CompactGroup.exists_low_plane` (`Models/PureGauge/CompactGapBound.lean`, `Net/SignChange.lean`). If the density of
   these links jumps in the vectors with nearly the lowest energy on large tori, the compact theory has two translation invariant ground states on `ℤ^d` at
   this field, and the pure theory has two gauge invariant ones: `LGT.GroupLattice.exists_two_compact_states`, `LGT.GroupLattice.exists_two_pure_states`
-  (`Examples/GroupLattice/{TorusLimit,CompactLimit,CompactStates}.lean`). That it jumps is an assumption of these two theorems. **The curve `a ↦ h_c(a)` of these transitions, with a way around its
+  (`Examples/GroupLattice/{TorusLimit,CompactLimit,CompactStates}.lean`). That it jumps is an assumption of these two theorems. The magnetic energy may also be `1 - w(g_p)` with any
+  measurable `w : G → [0, 1]`: `LGT.GroupLattice.exists_two_magnetic_states` (`Net/WeightL2.lean`, `Models/PureGauge/WeightedEnergy.lean`). **The curve `a ↦ h_c(a)` of these transitions, with a way around its
   end**: `LGT.Hypercubic.exists_transition_line` (`Examples/TransitionLineDimensions.lean`), and for `d = 2`
   `LGT.GroupElement.exists_transition_line` (`Examples/TransitionLine.lean`).
   **One ground state with a gap on both sides of the line, in every dimension `d ≥ 2`**, for `d a > d (d - 1) / 2 b` and
