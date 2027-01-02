@@ -63,7 +63,7 @@ theorem mem_graph_closure_operatorOn_of_injective (hJ : Function.Injective J) (x
 variable [CompleteSpace 𝓗]
 
 /-- An operator with a self-adjoint closure is symmetric, if `J` is injective. -/
-theorem inner_symm_of_isSelfAdjoint_closure (hJ : Function.Injective J)
+theorem inner_symm_operatorOn_of_isSelfAdjoint (hJ : Function.Injective J)
     (h : IsSelfAdjoint (operatorOn J T).closure) (x y : M) :
     ⟪J (T x), J y⟫_ℂ = ⟪J x, J (T y)⟫_ℂ :=
   h.mem_graph_iff_inner.1 (mem_graph_closure_operatorOn_of_injective hJ y) _ _

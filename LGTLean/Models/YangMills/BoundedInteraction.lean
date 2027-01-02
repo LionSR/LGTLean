@@ -170,7 +170,7 @@ theorem existsUnique_unitaryFlow_stateL2 :
     ∃! W : UnitaryFlow (L2State E κM μ), ∀ x,
       (stateL2 bM μ hD x, -Complex.I • stateL2 bM μ hD (H x)) ∈ W.generatorGraph :=
   existsUnique_unitaryFlow_operatorOn (denseRange_stateL2 bM μ hD hU hinj) h
-    (inner_symm_of_isSelfAdjoint_closure (stateL2_injective bM μ hU) h)
+    (inner_symm_operatorOn_of_isSelfAdjoint (stateL2_injective bM μ hU) h)
 
 variable {W : UnitaryFlow (L2State E κM μ)}
   (hW : ∀ x, (stateL2 bM μ hD x, -Complex.I • stateL2 bM μ hD (H x)) ∈ W.generatorGraph)

@@ -48,7 +48,7 @@ theorem isGeneratedBy_ofSelfAdjoint (h : IsSelfAdjoint (operatorOn (toL2 b) H).c
 theorem basisInner_symm_of_isSelfAdjoint (h : IsSelfAdjoint (operatorOn (toL2 b) H).closure)
     (x y : M) : basisInner b (H x) y = basisInner b x (H y) := by
   rw [← inner_toL2, ← inner_toL2]
-  exact inner_symm_of_isSelfAdjoint_closure (toL2_injective b) h x y
+  exact inner_symm_operatorOn_of_isSelfAdjoint (toL2_injective b) h x y
 
 /-- The time evolution of a Hamiltonian with self-adjoint closure is unique. -/
 theorem IsGeneratedBy.eq_ofSelfAdjoint (h : IsSelfAdjoint (operatorOn (toL2 b) H).closure)
