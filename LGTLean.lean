@@ -2571,6 +2571,7 @@ import LGTLean.Models.YangMills.GlueballVacuumPhase
 import LGTLean.Models.YangMills.GradedBasis
 import LGTLean.Models.YangMills.HaarInner
 import LGTLean.Models.YangMills.HaarValue
+import LGTLean.Models.YangMills.HeatCasimir
 import LGTLean.Models.YangMills.HeatClassDensity
 import LGTLean.Models.YangMills.HeatDensity
 import LGTLean.Models.YangMills.HeatPositivity
@@ -3056,6 +3057,7 @@ import LGTLean.Net.DecisionTree
 import LGTLean.Net.DegreePart
 import LGTLean.Net.DensityConvergence
 import LGTLean.Net.DensityCoupling
+import LGTLean.Net.DensityDiagonal
 import LGTLean.Net.DensityExpectation
 import LGTLean.Net.DensityForm
 import LGTLean.Net.DensityOperator

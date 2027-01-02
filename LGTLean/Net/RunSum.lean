@@ -27,8 +27,10 @@ Cells may have variables in common. The parameters are
   the variables in a cell; `m` one for the number of the constraints at a variable;
 * `η`, the cost of a cell in which a run begins or ends that is bound by a constraint, and `z`, the
   factor for the place of each end of such a run. They are paid for by the constraints: there are
-  numbers `ξ e` with `2 ^ (m + 1) k ξ e ≤ (z η ^ M e)²` and `κ/q ≤ ∏_{e ∈ bd p} ξ e` for every `p`,
-  where a constraint allows at most `κ` values of each of its variables;
+  numbers `ξ e` with `2 ^ (m + 1) ξ e ≤ (z η ^ M e)²` such that every family of conditions pays a
+  factor `ξ e` for each of its runs (`LGT.RunConstraints.Pays`). By
+  `LGT.RunConstraints.pays_of_count` and `LGT.RunConstraints.pays_of_time` this follows if each
+  constraint allows few values of each of its variables;
 * `w ^ r`, the cost of a wrong type of a cell during a slab, by the energy inequality for `W`;
 * `θ`, the cost of a variable without an update during a slab: `D e ^ (- r) ≤ θ ^ M e`.
 
@@ -314,14 +316,15 @@ theorem reasonSum_nonneg (hD : ∀ e, 1 ≤ D e) {Λ w : ℝ} (hΛ : 0 ≤ Λ) (
   split_ifs <;> positivity
 
 variable {X P : Type*} [Fintype P] {bd : P → Finset E} {flat : P → (E → X) → Prop}
-  {con : Y → Finset P} {kinds : Y → Finset E → Prop} {W : (E → X) → ℝ} {Λ w k : ℝ}
+  {con : Y → Finset P} {kinds : Y → Finset E → Prop} {W : (E → X) → ℝ} {Λ w : ℝ}
+  {K : E → X → X → ℝ}
 
 open scoped Classical in
 /-- **The hypotheses of the sum over the histories.** The parameters are explained in the module
 docstring. -/
 structure IsControlled [Fintype X] (bd : P → Finset E) (flat : P → (E → X) → Prop)
     (var : Y → Finset E) (con : Y → Finset P) (kinds : Y → Finset E → Prop) (W : (E → X) → ℝ)
-    (D ξ : E → ℝ) (M : E → ℕ) (κ m r : ℕ) (Λ w η z k : ℝ) : Prop where
+    (K : E → X → X → ℝ) (D ξ : E → ℝ) (M : E → ℕ) (m r : ℕ) (Λ w η z : ℝ) : Prop where
   steps_pos : 0 < r
   one_le_D : ∀ e, 1 ≤ D e
   Λ_nonneg : 0 ≤ Λ
@@ -330,21 +333,15 @@ structure IsControlled [Fintype X] (bd : P → Finset E) (flat : P → (E → X)
   η_le : η ≤ 1
   z_nonneg : 0 ≤ z
   z_le : z ≤ 1
-  one_le_k : 1 ≤ k
   card_cells : ∀ e, #(univ.filter fun y ↦ e ∈ var y) ≤ M e
   card_constraints : ∀ e, #(univ.filter fun p ↦ e ∈ bd p) ≤ m
   ξ_nonneg : ∀ e, 0 ≤ ξ e
-  ξ_le : ∀ e, ξ e ≤ 1
-  /-- A constraint pays for its runs. -/
-  pays : ∀ p, κ / (Fintype.card X : ℝ) ≤ ∏ e ∈ bd p, ξ e
-  pays_return : ∀ e, κ / (Fintype.card X : ℝ) ≤ ξ e ^ 2
+  /-- The conditions pay for their runs. -/
+  pays : Pays bd flat r K ξ
   /-- What the runs pay for. -/
-  cost : ∀ e, 2 ^ (m + 1) * (k * ξ e) ≤ (z * η ^ M e) ^ 2
+  cost : ∀ e, 2 ^ (m + 1) * ξ e ≤ (z * η ^ M e) ^ 2
   /-- A constraint depends on its variables only. -/
   congr : ∀ p g g', (∀ e ∈ bd p, g e = g' e) → flat p g → flat p g'
-  one_le_card : 1 ≤ κ
-  /-- A constraint allows few values of each of its variables. -/
-  card_values : ∀ p, ∀ e ∈ bd p, ∀ g, #(univ.filter fun x ↦ flat p (update g e x)) ≤ κ
   con_subset : ∀ y, ∀ p ∈ con y, bd p ⊆ var y
   weight_nonneg : ∀ g, 0 ≤ W g
   /-- **The energy inequality**, for one configuration and every set of variables that contains
@@ -356,7 +353,7 @@ variable [Fintype X]
 
 open scoped Classical in
 /-- **The weight of one history with bad cells.** -/
-theorem weight_le_reasonSum (H : IsControlled bd flat var con kinds W D ξ M κ m r Λ w η z k)
+theorem weight_le_reasonSum (H : IsControlled bd flat var con kinds W K D ξ M m r Λ w η z)
     (hCR : ∀ x ∈ C, r * (x.2 + 1) ≤ R) (u : Run c → X) :
     (if ∀ x ∈ C, IsBadCellAt bd flat var con kinds r (hist u) x then
       ∏ t ∈ range R, W (hist u (t + 1)) else 0) ≤
@@ -431,11 +428,11 @@ theorem reasonCost_nonneg (hη : 0 ≤ η) (hw : 1 ≤ w) (χ : C → Why E) :
 
 open scoped Classical in
 /-- **The sum over the sets of bound runs** for given cuts and reasons. -/
-theorem sum_bound_runs_le (H : IsControlled bd flat var con kinds W D ξ M κ m r Λ w η z k)
+theorem sum_bound_runs_le (H : IsControlled bd flat var con kinds W K D ξ M m r Λ w η z)
     (hcs : c ⊆ slots E R) (χ : C → Why E) :
     ∑ S : Finset (Run c), (if Fits var r S χ then
       (w ^ r)⁻¹ ^ #(univ.filter fun x ↦ χ x = .inr (.inl ())) * typeWeight D R S else 0) *
-        ∏ x ∈ S, (2 ^ (m + 1) * (k * ξ x.val.1)) ≤
+        ∏ x ∈ S, (2 ^ (m + 1) * ξ x.val.1) ≤
       if ∀ x e, χ x = .inr (.inr e) → e ∈ var x.val.1 then
         reasonCost η w r χ * pathSum D z R (openSlots χ R r) c else 0 := by
   have hw0 : 0 < w := one_pos.trans_le H.one_le_w
@@ -454,9 +451,7 @@ theorem sum_bound_runs_le (H : IsControlled bd flat var con kinds W D ξ M κ m 
   swap
   · rw [if_neg hS, zero_mul]
     exact mul_nonneg hcost (h0 _)
-  have h1 := prod_bound_le H.η_nonneg H.η_le H.z_nonneg H.z_le H.card_cells
-    (ξ := fun e ↦ k * ξ e) (fun e ↦ mul_nonneg (zero_le_one.trans H.one_le_k) (H.ξ_nonneg e))
-    H.cost S hS
+  have h1 := prod_bound_le H.η_nonneg H.η_le H.z_nonneg H.z_le H.card_cells H.ξ_nonneg H.cost S hS
   have h2 : pathProd D z R (openSlots χ R r) c (fun e i ↦ typeAt S (e, i)) =
       typeWeight D R S * z ^ #(marked S) := by
     rw [typeWeight_mul_eq hcs S hS]
@@ -470,8 +465,8 @@ theorem sum_bound_runs_le (H : IsControlled bd flat var con kinds W D ξ M κ m 
 
 open scoped Classical in
 /-- **The sum over the values of all runs** for given cuts. -/
-theorem sum_values_le [DecidableEq X] [Nonempty X] {K : E → X → X → ℝ} (hK : IsStepKernel K k)
-    (H : IsControlled bd flat var con kinds W D ξ M κ m r Λ w η z k)
+theorem sum_values_le (hK : ∀ e a b, 0 ≤ K e a b)
+    (H : IsControlled bd flat var con kinds W K D ξ M m r Λ w η z)
     (hCR : ∀ x ∈ C, r * (x.2 + 1) ≤ R) (hcs : c ⊆ slots E R) :
     ∑ u : Run c → X, runWeight K c u *
       (if ∀ x ∈ C, IsBadCellAt bd flat var con kinds r (hist u) x then
@@ -481,9 +476,8 @@ theorem sum_values_le [DecidableEq X] [Nonempty X] {K : E → X → X → ℝ} (
           reasonCost η w r χ * pathSum D z R (openSlots χ R r) c else 0) := by
   have hD := H.one_le_D
   refine (sum_le_sum fun u _ ↦ mul_le_mul_of_nonneg_left (weight_le_reasonSum H hCR u)
-    (runWeight_nonneg hK.nonneg u)).trans ?_
-  refine (sum_bound_le (r := r) hK H.congr H.one_le_card H.card_values H.card_constraints
-    H.ξ_nonneg H.ξ_le H.pays H.pays_return
+    (runWeight_nonneg hK u)).trans ?_
+  refine (sum_bound_le (r := r) hK H.pays H.card_constraints H.ξ_nonneg
     fun S ↦ reasonSum_nonneg hD H.Λ_nonneg H.one_le_w S).trans ?_
   refine mul_le_mul_of_nonneg_left ?_ (by positivity)
   simp only [reasonSum, mul_assoc, sum_mul]
@@ -509,7 +503,7 @@ theorem sum_reasons_le {v : ℕ} (hv : ∀ y, #(var y) ≤ v) {θ : ℝ} (hθ : 
 
 open scoped Classical in
 /-- The sum over the cuts and the types for given reasons. -/
-theorem sum_cuts_le (H : IsControlled bd flat var con kinds W D ξ M κ m r Λ w η z k) {θ : ℝ}
+theorem sum_cuts_le (H : IsControlled bd flat var con kinds W K D ξ M m r Λ w η z) {θ : ℝ}
     (hθ0 : 0 ≤ θ) (hθ1 : θ ≤ 1) (hθ : ∀ e, (D e ^ r)⁻¹ ≤ θ ^ M e)
     (hCR : ∀ x ∈ C, r * (x.2 + 1) ≤ R) (χ : C → Why E) :
     ∑ c ∈ (slots E R).powerset, (∏ y ∈ c, (D y.1 - 1)) *
@@ -545,7 +539,7 @@ theorem sum_cuts_le (H : IsControlled bd flat var con kinds W D ξ M κ m r Λ w
 
 open scoped Classical in
 /-- **The sum over the cuts, the types and the reasons.** -/
-theorem sum_reasons_cuts_le (H : IsControlled bd flat var con kinds W D ξ M κ m r Λ w η z k) {θ : ℝ}
+theorem sum_reasons_cuts_le (H : IsControlled bd flat var con kinds W K D ξ M m r Λ w η z) {θ : ℝ}
     (hθ0 : 0 ≤ θ) (hθ1 : θ ≤ 1) (hθ : ∀ e, (D e ^ r)⁻¹ ≤ θ ^ M e) {v : ℕ}
     (hv : ∀ y, #(var y) ≤ v) (hCR : ∀ x ∈ C, r * (x.2 + 1) ≤ R) :
     ∑ c ∈ (slots E R).powerset, (∏ y ∈ c, (D y.1 - 1)) * ∑ χ : C → Why E,
@@ -671,10 +665,10 @@ theorem growth_mul (q : ℝ) : ∏ e, (2 * q * (1 + 2 * (D e - 1) * z) ^ R) =
 
 open scoped Classical in
 /-- **The sum over the paths with many bad cells.** See the module docstring. -/
-theorem sum_bad_le [DecidableEq X] [Nonempty X] {K : E → X → X → ℝ} (hK : IsStepKernel K k)
+theorem sum_bad_le [DecidableEq X] (hK : ∀ e a b, 0 ≤ K e a b)
     {x : E → ℝ} (hx : ∀ e, 0 ≤ x e)
     (hDx : ∀ e, D e = 1 + x e * Fintype.card X)
-    (H : IsControlled bd flat var con kinds W D ξ M κ m r Λ w η z k) {θ : ℝ}
+    (H : IsControlled bd flat var con kinds W K D ξ M m r Λ w η z) {θ : ℝ}
     (hθ0 : 0 ≤ θ) (hθ1 : θ ≤ 1) (hθ : ∀ e, (D e ^ r)⁻¹ ≤ θ ^ M e) {v : ℕ}
     (hv : ∀ y, #(var y) ≤ v) (hCR : ∀ x ∈ C, r * (x.2 + 1) ≤ R) :
     ∑ g : Fin (R + 1) → E → X, (if ∀ y ∈ C, IsBadCellAt bd flat var con kinds r (stopped g) y then
@@ -685,7 +679,7 @@ theorem sum_bad_le [DecidableEq X] [Nonempty X] {K : E → X → X → ℝ} (hK 
   have hxc : ∀ c : Finset (E × ℕ), 0 ≤ ∏ y ∈ c, x y.1 := fun c ↦ prod_nonneg fun y _ ↦ hx _
   have h1 := sum_le_sum fun c (hc : c ∈ (slots E R).powerset) ↦ mul_le_mul_of_nonneg_left
     (sum_values_le hK H hCR (mem_powerset.1 hc)) (hxc c)
-  have h0 := sum_paths_le_sum_cuts (R := R) hK.nonneg hx H.weight_nonneg
+  have h0 := sum_paths_le_sum_cuts (R := R) hK hx H.weight_nonneg
     fun h ↦ ∀ y ∈ C, IsBadCellAt bd flat var con kinds r h y
   refine h0.trans (h1.trans ?_)
   rw [sum_cuts_mul hDx]

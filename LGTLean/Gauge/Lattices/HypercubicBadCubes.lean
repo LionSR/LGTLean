@@ -24,6 +24,12 @@ a run that is bound by a constraint, `w ^ r` of a cube with wrong types, `θ` of
 an update, and the factors `ξ_l`, `ξ_v` by which a constraint pays for the ends of runs of its links
 and vertices.
 
+The new value of a link may have a kernel `K`, a matrix with rows of mean one. What the estimate
+needs of it is `LGT.Hypercubic.CubePays`: a family of satisfied conditions pays the factors `ξ_l`,
+`ξ_v` for its runs. This holds for `K = 1` (`LGT.Hypercubic.cubePays_one`) and for a kernel with
+entries at most `n`, if `n κ / q` is small for the number `κ` of the values that a condition allows
+(`LGT.Hypercubic.cubePays_kernel`).
+
 `LGT.Hypercubic.sum_bad_le`: **if the largest of the three weights is a lower bound for the whole
 sum, then the histories for which all cubes of a set `S` of cubes in the slabs are bad have at most
 the part `u ^ #S` of the total weight**, with an explicit `u`.
@@ -160,53 +166,80 @@ theorem IsLinkKernel.isStepKernel {K : G → G → ℝ} {k : ℝ} (hK : IsLinkKe
   le u a b := by rcases u with e | v; exacts [hK.le a b, hK.one_le]
   sum_eq u a := by rcases u with e | v; exacts [hK.sum_eq a, by simp [linkKernel]]
 
-section Pays
+open scoped Classical in
+/-- **The plaquettes and links pay for the runs** of a history of the torus `(ℤ/2ℓ)^d` with the
+costs `ξl` of a link and `ξv` of a vertex, if the new values of the links have the kernel `K`. -/
+def CubePays (d ℓ r : ℕ) [NeZero ℓ] (K : G → G → ℝ) (ξl ξv : ℝ) : Prop :=
+  RunConstraints.Pays (squares (2 * ℓ) d).bd (squares (2 * ℓ) d).Sat r (linkKernel K)
+    (byType ξl ξv)
 
-variable {n : ℕ} {q : ℝ}
+open scoped Classical in
+theorem card_bd_le (k : Square (2 * ℓ) d ⊕ Link (2 * ℓ) d) : #((squares (2 * ℓ) d).bd k) ≤ 4 := by
+  rcases k with p | e
+  · exact card_image_le.trans_eq (by simp)
+  · refine (card_insert_le _ _).trans ?_
+    have := card_le_two (a := (.inr ((squares (2 * ℓ) d).src e) :
+      Link (2 * ℓ) d ⊕ (Fin d → ZMod (2 * ℓ)))) (b := .inr ((squares (2 * ℓ) d).dst e))
+    omega
 
-theorem pays_flat (hn : 1 ≤ n) (H : CostsFor (κ * n ^ 4) q d r x y β η A B Λ w ε z θ ξl ξv) :
-    κ / q ≤ (ξl / n) ^ 4 := by
-  have hn0 : (0 : ℝ) < n := by exact_mod_cast hn
-  have h1 := H.flat_pays
-  push_cast at h1
-  rw [div_pow, le_div_iff₀ (by positivity)]
-  exact (le_of_eq (by ring)).trans h1
+omit [NeZero r] in
+open scoped Classical in
+/-- The payment for a uniform choice of the new values. -/
+theorem cubePays_one (hG : SquareValues.IsBounded G κ)
+    (H : CostsFor κ (Fintype.card G) d r x y β η A B Λ w ε z θ ξl ξv) :
+    CubePays (G := G) d ℓ r (fun _ _ ↦ 1) ξl ξv := by
+  have h1 := RunConstraints.pays_of_count (r := r) (bd := (squares (2 * ℓ) d).bd)
+    (flat := (squares (2 * ℓ) d).Sat (G := G)) (ξ := byType ξl ξv)
+    (isLinkKernel_one (G := G)).isStepKernel (squares (2 * ℓ) d).sat_congr hG.one_le
+    (fun k u hu U ↦ by convert (squares (2 * ℓ) d).card_sat_le hG k u hu U)
+    (fun u ↦ by rcases u with e | v; exacts [H.ξl_nonneg, H.ξv_nonneg])
+    (fun u ↦ by rcases u with e | v; exacts [H.ξl_le, H.ξv_le]) (fun k ↦ by
+      rcases k with p | e
+      · refine H.flat_pays.trans_eq ?_
+        rw [Squares.bd, prod_image fun i _ j _ h ↦
+          (squares (2 * ℓ) d).link_injective p (Sum.inl_injective h)]
+        simp [byType]
+      · refine H.aligned_pays.trans_eq ?_
+        have h1 := (squares (2 * ℓ) d).src_ne_dst e
+        rw [Squares.bd, prod_insert (by simp), prod_pair (by simpa using h1), sq]
+        rfl) fun u ↦ by
+      rcases u with e | v
+      · refine H.flat_pays.trans ?_
+        exact pow_le_pow_of_le_one H.ξl_nonneg H.ξl_le (by norm_num)
+      · exact H.return_pays
+  simp only [one_mul] at h1
+  exact h1
 
-theorem pays_aligned (hn : 1 ≤ n) (H : CostsFor (κ * n ^ 4) q d r x y β η A B Λ w ε z θ ξl ξv)
-    (hq : 0 ≤ q) : κ / q ≤ ξl / n * (ξv / n) ^ 2 := by
-  have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast hn
-  have hn0 : (0 : ℝ) < n := one_pos.trans_le hn1
-  have h1 := H.aligned_pays
-  push_cast at h1
-  have h2 : ξl / n * (ξv / n) ^ 2 = ξl * ξv ^ 2 / n ^ 3 := by field_simp
-  rw [h2, le_div_iff₀ (by positivity)]
-  refine le_trans ?_ h1
-  rw [mul_div_right_comm]
-  exact mul_le_mul_of_nonneg_left (pow_le_pow_right₀ hn1 (by norm_num)) (by positivity)
+omit [NeZero r] in
+open scoped Classical in
+/-- **The payment for a kernel** with the bound `n`, if a condition allows at most `κ₀` values: the
+costs for `κ` values suffice if `n κ₀ / q ≤ (κ / q) ^ (8 d + 2)`. So only the product `n κ₀ / q`
+enters. -/
+theorem cubePays_kernel (hd : 2 ≤ d) {K : G → G → ℝ} {n : ℝ} (hK : IsLinkKernel K n) {κ₀ : ℕ}
+    (hG : SquareValues.IsBounded G κ₀)
+    (H : CostsFor κ (Fintype.card G) d r x y β η A B Λ w ε z θ ξl ξv)
+    (hκ : n * κ₀ / Fintype.card G ≤ ((κ : ℝ) / Fintype.card G) ^ (8 * d + 2)) :
+    CubePays d ℓ r K ξl ξv := by
+  have h1 : (κ : ℝ) / Fintype.card G ≤ ξl := H.flat_pays.trans
+    (pow_le_of_le_one H.ξl_nonneg H.ξl_le (by norm_num))
+  have h2 : (κ : ℝ) / Fintype.card G ≤ ξv := H.return_pays.trans
+    (pow_le_of_le_one H.ξv_nonneg H.ξv_le (by norm_num))
+  refine RunConstraints.pays_of_time hK.isStepKernel (squares (2 * ℓ) d).sat_congr hG.one_le
+    (fun k u hu U ↦ by convert (squares (2 * ℓ) d).card_sat_le hG k u hu U) (m := 2 * d) (v := 4)
+    (fun u ↦ by convert card_constraints_le hd u) card_bd_le
+    (div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _))
+    (fun u ↦ by rcases u with e | v; exacts [h1, h2])
+    (fun u ↦ by rcases u with e | v; exacts [H.ξl_le, H.ξv_le]) ?_
+  rwa [show 2 * d * 4 + 2 = 8 * d + 2 by ring]
 
-theorem pays_vertex (hn : 1 ≤ n) (H : CostsFor (κ * n ^ 4) q d r x y β η A B Λ w ε z θ ξl ξv)
-    (hq : 0 ≤ q) : κ / q ≤ (ξv / n) ^ 2 := by
-  have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast hn
-  have hn0 : (0 : ℝ) < n := one_pos.trans_le hn1
-  have h1 := H.return_pays
-  push_cast at h1
-  rw [div_pow, le_div_iff₀ (by positivity)]
-  refine le_trans ?_ h1
-  rw [mul_div_right_comm]
-  exact mul_le_mul_of_nonneg_left (pow_le_pow_right₀ hn1 (by norm_num)) (by positivity)
-
-end Pays
-
-/-- The parameters for a kernel with the bound `n` are those for `κ n ^ 4` allowed values, with the
-costs `ξ / n`. For the uniform choice `n = 1`. -/
-theorem isControlled {n : ℕ} (hn : 1 ≤ n) (hG : SquareValues.IsBounded G κ) (hd : 2 ≤ d)
-    (H : CostsFor (κ * n ^ 4) (Fintype.card G) d r x y β η A B Λ w ε z θ ξl ξv) :
+theorem isControlled {K : G → G → ℝ} (hpay : CubePays d ℓ r K ξl ξv) (hd : 2 ≤ d)
+    (H : CostsFor κ (Fintype.card G) d r x y β η A B Λ w ε z θ ξl ξv) :
     RunConstraints.IsControlled (squares (2 * ℓ) d).bd (squares (2 * ℓ) d).Sat
       (cubes (2 * ℓ) hd).var (cubes (2 * ℓ) hd).con (cubes (2 * ℓ) hd).kinds
       (fun U : Link (2 * ℓ) d ⊕ (Fin d → ZMod (2 * ℓ)) → G ↦
         ∏ k, conFactor (squares (2 * ℓ) d).Sat (byType β (η ^ linkDegree d)) U k)
-      (byType (1 + x * Fintype.card G) (1 + y * Fintype.card G)) (byType (ξl / n) (ξv / n))
-      (multiplicity (2 * ℓ) d) κ (2 * d) r (Λ ^ Fintype.card (Square (2 * ℓ) d)) w ε z n where
+      (linkKernel K) (byType (1 + x * Fintype.card G) (1 + y * Fintype.card G)) (byType ξl ξv)
+      (multiplicity (2 * ℓ) d) (2 * d) r (Λ ^ Fintype.card (Square (2 * ℓ) d)) w ε z where
   steps_pos := NeZero.pos r
   one_le_D u := by
     have hx := H.x_nonneg
@@ -223,44 +256,12 @@ theorem isControlled {n : ℕ} (hn : 1 ≤ n) (hG : SquareValues.IsBounded G κ)
   η_le := H.ε_le
   z_nonneg := H.z_nonneg
   z_le := H.z_le
-  one_le_k := by exact_mod_cast hn
   card_cells u := by convert card_cubes_le hd u
   card_constraints u := by convert card_constraints_le hd u
-  ξ_nonneg u := by
-    rcases u with e | v
-    exacts [div_nonneg H.ξl_nonneg (Nat.cast_nonneg n), div_nonneg H.ξv_nonneg (Nat.cast_nonneg n)]
-  ξ_le u := by
-    have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast hn
-    rcases u with e | v
-    exacts [(div_le_self H.ξl_nonneg hn1).trans H.ξl_le,
-      (div_le_self H.ξv_nonneg hn1).trans H.ξv_le]
-  pays k := by
-    rcases k with p | e
-    · refine (pays_flat hn H).trans_eq ?_
-      rw [Squares.bd, prod_image fun i _ j _ h ↦
-        (squares (2 * ℓ) d).link_injective p (Sum.inl_injective h)]
-      simp [byType, div_pow]
-    · refine (pays_aligned hn H (Nat.cast_nonneg _)).trans_eq ?_
-      have h1 := (squares (2 * ℓ) d).src_ne_dst e
-      rw [Squares.bd, prod_insert (by simp), prod_pair (by simpa using h1), sq]
-      rfl
-  pays_return u := by
-    have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast hn
-    rcases u with e | v
-    · refine (pays_flat hn H).trans ?_
-      exact pow_le_pow_of_le_one (div_nonneg H.ξl_nonneg (Nat.cast_nonneg n))
-        ((div_le_self H.ξl_nonneg hn1).trans H.ξl_le) (by norm_num)
-    · exact pays_vertex hn H (Nat.cast_nonneg _)
-  cost u := by
-    have hn0 : (n : ℝ) ≠ 0 := by exact_mod_cast (Nat.one_le_iff_ne_zero.1 hn)
-    rcases u with e | v
-    · refine le_trans (le_of_eq ?_) H.cost_link
-      exact congrArg (2 ^ (2 * d + 1) * ·) (mul_div_cancel₀ ξl hn0)
-    · refine le_trans (le_of_eq ?_) H.cost_vertex
-      exact congrArg (2 ^ (2 * d + 1) * ·) (mul_div_cancel₀ ξv hn0)
+  ξ_nonneg u := by rcases u with e | v; exacts [H.ξl_nonneg, H.ξv_nonneg]
+  pays := hpay
+  cost u := by rcases u with e | v; exacts [H.cost_link, H.cost_vertex]
   congr := (squares (2 * ℓ) d).sat_congr
-  one_le_card := hG.one_le
-  card_values k u hu U := by convert (squares (2 * ℓ) d).card_sat_le hG k u hu U
   con_subset := (cubes (2 * ℓ) hd).bd_subset
   weight_nonneg U := by
     have h1 := H.one_le_β
@@ -468,9 +469,9 @@ open scoped Classical in
 /-- **Bad cubes are improbable**: the part of the histories for which all cubes of a set `S` of
 cubes in the slabs are bad is at most `u ^ #S`, `u` the cost of a bad cube. The new values of a link
 have a kernel with the bound `n`. -/
-theorem sum_bad_kernel_le {n : ℕ} (hn : 1 ≤ n) {K : G → G → ℝ} (hK : IsLinkKernel K n)
-    (hG : SquareValues.IsBounded G κ) (hd : 2 ≤ d)
-    (H : CostsFor (κ * n ^ 4) (Fintype.card G) d r x y β η A B Λ w ε z θ ξl ξv)
+theorem sum_bad_kernel_le {n : ℝ} {K : G → G → ℝ} (hK : IsLinkKernel K n)
+    (hpay : CubePays d ℓ r K ξl ξv) (hd : 2 ≤ d)
+    (H : CostsFor κ (Fintype.card G) d r x y β η A B Λ w ε z θ ξl ξv)
     (hΛ : Λ = β * B ^ 4 ∨ Λ = A ^ 4 * B ^ 4 ∨ Λ = β * η ^ 4)
     (S : Finset (SpaceTime (Fin d) ℓ m)) :
     ∑ g : Hist G d ℓ m r, (if ∀ b ∈ S, IsBad (squares (2 * ℓ) d).bd (squares (2 * ℓ) d).Sat
@@ -495,11 +496,11 @@ theorem sum_bad_kernel_le {n : ℕ} (hn : 1 ≤ n) {K : G → G → ℝ} (hK : I
   refine (rateSystem hd hs (zero_le_one.trans hβ)
     (pow_nonneg (zero_le_one.trans hη) (linkDegree d))).sum_bad_le hcost ?_ S
   have h1 := sum_all_bad_le (m := m) (x := byType x y)
-    (fun u ↦ by rcases u with e | v; exacts [hx, hy]) hK.isStepKernel
+    (fun u ↦ by rcases u with e | v; exacts [hx, hy]) hK.isStepKernel.nonneg
     (rateSystem hd hs (zero_le_one.trans hβ)
     (pow_nonneg (zero_le_one.trans hη) (linkDegree d)))
     (D := byType (1 + x * Fintype.card G) (1 + y * Fintype.card G))
-    (fun u ↦ by rcases u with e | v <;> rfl) (isControlled hn hG hd H) H.θ_nonneg H.θ_le
+    (fun u ↦ by rcases u with e | v <;> rfl) (isControlled hpay hd H) H.θ_nonneg H.θ_le
     (fun u ↦ by rcases u with e | v; exacts [H.θ_link, H.θ_vertex]) (card_var_le hd)
   refine h1.trans ?_
   have hcard : Fintype.card (SpaceTime (Fin d) ℓ m) = (2 * ℓ) ^ d * (2 * m) := by
@@ -530,7 +531,7 @@ theorem sum_bad_le (hG : SquareValues.IsBounded G κ) (hd : 2 ≤ d)
       (∑ g : Hist G d ℓ m r, histWeight x y β (η ^ linkDegree d) g) *
         badCost (Fintype.card G) d m r x y w ε z θ ^ #S := by
   rw [← kernelWeight_one]
-  exact sum_bad_kernel_le le_rfl (by simpa using isLinkKernel_one) hG hd (by simpa using H) hΛ S
+  exact sum_bad_kernel_le isLinkKernel_one (cubePays_one hG H) hd H hΛ S
 
 end LGT.Hypercubic
 

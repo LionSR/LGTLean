@@ -73,13 +73,13 @@ theorem Labels.mixed_rev (hν : IsClassDensity μ ν) (x y : Y.X) :
     Y.mixed ν δ (Y.rev x) (Y.rev y) = Y.mixed ν δ x y := by
   rw [mixed, mixed, Y.kernel_rev hν]
 
-theorem Labels.mixed_le {n : ℕ} (hn : 1 ≤ n) (hC : ∀ g, ν g ≤ n) (hδ : 0 ≤ δ) (hδ1 : δ ≤ 1)
-    (x y : Y.X) : Y.mixed ν δ x y ≤ n / Fintype.card Y.X := by
-  have h1 := Y.kernel_le (ENNReal.natCast_ne_top n) hC x y
-  rw [ENNReal.toReal_natCast] at h1
+theorem Labels.mixed_le {n : ℝ} (hn : 1 ≤ n) (hC : ∀ g, ν g ≤ .ofReal n) (hδ : 0 ≤ δ)
+    (hδ1 : δ ≤ 1) (x y : Y.X) : Y.mixed ν δ x y ≤ n / Fintype.card Y.X := by
+  have h1 := Y.kernel_le ENNReal.ofReal_ne_top hC x y
+  rw [ENNReal.toReal_ofReal (zero_le_one.trans hn)] at h1
   have h2 : (Fintype.card Y.X : ℝ)⁻¹ ≤ n / Fintype.card Y.X := by
     rw [div_eq_mul_inv]
-    exact le_mul_of_one_le_left (by positivity) (by exact_mod_cast hn)
+    exact le_mul_of_one_le_left (by positivity) hn
   rw [mixed]
   nlinarith [mul_le_mul_of_nonneg_left h1 (sub_nonneg.2 hδ1), mul_le_mul_of_nonneg_left h2 hδ]
 
@@ -129,7 +129,7 @@ theorem abs_labelOp_sub_le {X : Type} [SquareValues X] [Fintype X] {L d : ℕ} [
   ring
 
 variable {μ : Measure G} [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant] {B : Set G}
-  {ν : G → ℝ≥0∞} {d n : ℕ} {a b J h : ℝ}
+  {ν : G → ℝ≥0∞} {d : ℕ} {n a b J h : ℝ}
 
 /-- `l` is the eigenvalue with a positive eigenvector, for labels with a mixed matrix. -/
 def IsMixedTop (Y : Labels μ) (hB : IsBall B) (hY : Y.IsNear B) (ν : G → ℝ≥0∞) (δ : ℝ) (L d : ℕ)
@@ -245,8 +245,15 @@ theorem IsClassEnergyDensity.tendsto {x : ℝ} (hx : IsClassEnergyDensity μ B �
     Tendsto (fun L : ℕ ↦ classTorusEnergy μ B ν d a b J h L / (L : ℝ) ^ d) atTop (𝓝 x) :=
   hx _ fun L _ ↦ classTorusEnergy_eq a b J h L
 
+omit [IsTopologicalGroup G] [CompactSpace G] [SecondCountableTopology G] [BorelSpace G]
+  [μ.IsMulLeftInvariant] in
+/-- A bound of a class density is at least `1`. -/
+theorem IsClassDensity.one_le_real (hν : IsClassDensity μ ν) (hC : ∀ g, ν g ≤ .ofReal n) :
+    1 ≤ n :=
+  ENNReal.one_le_ofReal.1 (hν.one_le hC)
+
 /-- **The bounds on a torus.** -/
-theorem classTorusEnergy_mem (hν : IsClassDensity μ ν) (hC : ∀ g, ν g ≤ n) (hB : IsBall B)
+theorem classTorusEnergy_mem (hν : IsClassDensity μ ν) (hC : ∀ g, ν g ≤ .ofReal n) (hB : IsBall B)
     (hd : 2 ≤ d) (ha : 0 ≤ a) (hb : 0 ≤ b) (hJ : 0 ≤ J) (hh : 0 ≤ h) {L : ℕ} (hL : 2 ≤ L) :
     (1 - 2 * √(n * μ.real B)) * leastOfThree d a b J h ≤
       classTorusEnergy μ B ν d a b J h L / (L : ℝ) ^ d ∧
@@ -257,7 +264,7 @@ theorem classTorusEnergy_mem (hν : IsClassDensity μ ν) (hC : ∀ g, ν g ≤ 
   have hL0 : (0 : ℝ) < (L : ℝ) ^ d := pow_pos (Nat.cast_pos.2 (by omega)) d
   obtain ⟨h0, h1, h2⟩ := cards_hypercubic (L := L) hd
   have h4 := lowestDensityEnergy_mem (plaq := hypercubicSquares L d) hν hC
-    (ENNReal.natCast_ne_top n) hB.isOpen.measurableSet (hB.isOpen.mem_nhds hB.one_mem) hB.conj
+    ENNReal.ofReal_ne_top hB.isOpen.measurableSet (hB.isOpen.mem_nhds hB.one_mem) hB.conj
     four_pos card_links_eq_length card_links_hypercubicSquares
     (fun e ↦ by convert card_filter_mem_links_hypercubicSquares e)
     (hasUniformLinks_hypercubic hL hd) ha hb hJ hh
@@ -275,13 +282,14 @@ theorem classTorusEnergy_mem (hν : IsClassDensity μ ν) (hC : ∀ g, ν g ≤ 
       · ring
       · ring
   simp only at h4
-  rw [h3, ← mul_assoc, ENNReal.toReal_natCast, ← classTorusEnergy_eq] at h4
+  rw [h3, ← mul_assoc, ENNReal.toReal_ofReal (zero_le_one.trans (hν.one_le_real hC)),
+    ← classTorusEnergy_eq] at h4
   rw [le_div_iff₀ hL0, div_le_iff₀ hL0]
   exact h4
 
 /-- The two-sided bound of the energy per vertex. -/
 theorem IsClassEnergyDensity.bounds {x : ℝ} (hx : IsClassEnergyDensity μ B ν d a b J h x)
-    (hν : IsClassDensity μ ν) (hC : ∀ g, ν g ≤ n) (hB : IsBall B) (hd : 2 ≤ d) (ha : 0 ≤ a)
+    (hν : IsClassDensity μ ν) (hC : ∀ g, ν g ≤ .ofReal n) (hB : IsBall B) (hd : 2 ≤ d) (ha : 0 ≤ a)
     (hb : 0 ≤ b) (hJ : 0 ≤ J) (hh : 0 ≤ h) :
     (1 - 2 * √(n * μ.real B)) * leastOfThree d a b J h ≤ x ∧ x ≤ leastOfThree d a b J h := by
   have h1 := (eventually_ge_atTop 2).mono fun L (hL : 2 ≤ L) ↦
@@ -309,7 +317,7 @@ theorem tendsto_boundaryWeight (d : ℕ) (b h : ℝ) :
   rw [boundaryWeight, mul_div_assoc, sub_div, div_self h6, div_pow]
 
 /-- **Copies of a small torus in a large one.** -/
-theorem tile_classTorusEnergy (hν : IsClassDensity μ ν) (hC : ∀ g, ν g ≤ n) (hB : IsBall B)
+theorem tile_classTorusEnergy (hν : IsClassDensity μ ν) (hC : ∀ g, ν g ≤ .ofReal n) (hB : IsBall B)
     (hd : 2 ≤ d) (ha : 0 < a) (hb : 0 ≤ b) (hJ : 0 < J) (hh : 0 ≤ h) {k L M : ℕ} (hk : 0 < k)
     (hL : 2 ≤ L) (hM : k * L ≤ M) :
     (k : ℝ) ^ d * (vertexWeight d a b J h * (L : ℝ) ^ d - classTorusEnergy μ B ν d a b J h L -
@@ -321,7 +329,7 @@ theorem tile_classTorusEnergy (hν : IsClassDensity μ ν) (hC : ∀ g, ν g ≤
   have : NeZero L := ⟨by omega⟩
   have : NeZero M := ⟨by omega⟩
   obtain ⟨Y, hY, hfine, hdfine⟩ := exists_density_fine_labels μ hB
-  have hdf : IsDensityFine Y ν := hdfine ν n hν.measurable (ENNReal.natCast_ne_top n) hC
+  have hdf : IsDensityFine Y ν := hdfine ν _ hν.measurable ENNReal.ofReal_ne_top hC
   choose l hl using fun k ↦ exists_isMixedTop hν hB (Y k) (hY k) ha hJ b h k L d
   choose l' hl' using fun k ↦ exists_isMixedTop hν hB (Y k) (hY k) ha hJ b h k M d
   have h1 := tendsto_mixed_top hν hB hY hfine hdf ha.le hb hJ.le hh hl
@@ -336,8 +344,8 @@ theorem tile_classTorusEnergy (hν : IsClassDensity μ ν) (hC : ∀ g, ν g ≤
     ((Y j).mixed_pos (mixPart_pos j) (mixPart_le j)) hd hk hM ha hb hJ hh hφ' hφ
 
 /-- **The lowest energy per vertex converges** for `L → ∞`. -/
-theorem exists_classEnergyDensity (hν : IsClassDensity μ ν) (hC : ∀ g, ν g ≤ n) (hB : IsBall B)
-    (hd : 2 ≤ d) (ha : 0 < a) (hb : 0 ≤ b) (hJ : 0 < J) (hh : 0 ≤ h) :
+theorem exists_classEnergyDensity (hν : IsClassDensity μ ν) (hC : ∀ g, ν g ≤ .ofReal n)
+    (hB : IsBall B) (hd : 2 ≤ d) (ha : 0 < a) (hb : 0 ≤ b) (hJ : 0 < J) (hh : 0 ≤ h) :
     ∃ x, IsClassEnergyDensity μ B ν d a b J h x := by
   set x : ℕ → ℝ := fun L ↦ vertexWeight d a b J h - classTorusEnergy μ B ν d a b J h L / (L : ℝ) ^ d
     with hx

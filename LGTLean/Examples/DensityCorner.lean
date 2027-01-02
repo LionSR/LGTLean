@@ -4,7 +4,9 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Examples.DensityLimits
+import LGTLean.Models.YangMills.HeatCasimir
 import LGTLean.Models.YangMills.HeatClassDensity
+import LGTLean.Realization.CasimirPartition
 
 /-!
 # A corner of the ground-state energy with the electric energy of a class density
@@ -23,27 +25,32 @@ over the multiplications of `U_e` with the weight `ν`, `R_v` that over the gaug
 `p`, or `U_e`, is in `B`. Let `e(h)` be the limit of the lowest energy per vertex
 (`LGT.CompactGroup.IsClassEnergyDensity`).
 
-* `LGT.CompactGroup.exists_class_corner`: **if `μ(B)` is at most a number that depends on `d`, on
-  the quotients of the couplings, on `ε` and on `n` only, then `e` has one corner `h_c`**: all
+* `LGT.CompactGroup.exists_class_corner`: **if `n μ(B)` is at most a number that depends on `d`, on
+  the quotients of the couplings and on `ε` only, then `e` has one corner `h_c`**: all
   slopes of `e` before `h_c` are at least `d (1 - ε)`, and all slopes after it at most `d ε`.
 * `LGT.CompactGroup.exists_class_corner_of_infinite`: for every infinite `G` and every bounded `ν`
   there are such sets `B`, and the limit `e` exists.
 * `LGT.YangMills.exists_heat_corner`: **so for the heat kernel `ν = p_s` of a compact group of
-  matrices, for every `s > 0`.** Here `p_s` is the kernel at the identity of `e^{-s C}`, `C` the
-  Casimir operator of the colour basis (`LGT.YangMills.heatDensity`). So `a (1 - ν*)` with
-  `a = λ / s` stands for `λ (1 - e^{-s C}) / s`.
+  matrices, for every `s > 0`** (`LGT.YangMills.heatDensity`). Here `1 - p_s*` is the operator
+  `1 - e^{-s C}`, `C` the Casimir operator of the colour basis: its form is
+  `Σ_x (1 - e^{-s c_x}) |⟨B_x, f⟩|²` in an orthonormal basis `B_x` of `L²` of products of matrix
+  elements, `c_x` the eigenvalue of `C` on the link (`LGT.YangMills.hasSum_heatForm`). So
+  `a (1 - ν*)` with `a = λ / s` is `λ (1 - e^{-s C}) / s`.
+* `LGT.YangMills.exists_heat_corner_of_le`: **the cutoff `s` may tend to zero with `B`**: the
+  condition `(1 + 1/s)^(2 N²) μ(B) ≤ θ` suffices, with `θ` independent of `s` and `B`.
 
 *Proof.* As in `LGTLean/Examples/CompactCorner.lean`, by systems with finitely many labels. The new
 value of a link has a stochastic matrix `K` with entries at most `n / |X|`. In the estimate of the
-histories with bad cubes only the values of the bound runs cost a factor `n`, since the others can
-be summed out (`LGT.RunConstraints.sum_runWeight_le`).
+histories with bad cubes the values of the runs are summed in the order of the times. The weight of
+a run then costs one factor `n` only (`LGT.RunConstraints.pays_of_time`), and so only the product
+`n μ(B)` enters.
 
-**What is not proved.** That `ν*` for `ν = p_s` is the function `e^{-s C}` of an operator `C` on
-`L²` is not a theorem of this library, where `p_s` is the limit of the kernels on finite spaces of
-representative functions. For the Casimir operator itself, the limit `s → 0`, nothing follows: the
-bound `n = p_s(1)` of the density grows without a bound for `s → 0` if `G` is infinite, and then
-`μ(B)` must tend to zero. The term of the plaquettes is not that of Wilson. The bound for `μ(B)` is
-not computed. Nothing is said on gaps, on states, or on a continuum limit.
+**What is not proved.** For the Casimir operator itself, the limit `s → 0` with a fixed `B`, nothing
+follows: `p_s(1)` grows without a bound for `s → 0` if `G` is infinite. For a Lie group of dimension
+`D` one expects `p_s(1)` to be of the order `s^(-D/2)`, and then `s ≥ M μ(B)^(2/D)` with a large `M`
+would suffice; the bound with the exponent `2 N²` of this library is weaker. The term of the
+plaquettes is not that of Wilson. The bound for `n μ(B)` is not computed. Nothing is said on gaps,
+on states, or on a continuum limit.
 -/
 
 open MeasureTheory Finset Function Filter
@@ -57,8 +64,8 @@ open Hypercubic GroupElement
 
 variable {G : Type} [Group G] [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G]
   [SecondCountableTopology G] [MeasurableSpace G] [BorelSpace G] {μ : Measure G}
-  [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant] {B : Set G} {ν : G → ℝ≥0∞} {d n : ℕ}
-  {a b J h : ℝ}
+  [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant] {B : Set G} {ν : G → ℝ≥0∞} {d : ℕ}
+  {n a b J h : ℝ}
 
 /-- The largest eigenvalues are not negative. -/
 theorem mixed_top_nonneg (Y : Labels μ) (hν : IsClassDensity μ ν) (hB : IsBall B)
@@ -77,7 +84,7 @@ theorem mixed_top_nonneg (Y : Labels μ) (hν : IsClassDensity μ ν) (hB : IsBa
 
 /-- **The jump of the slope between `0` and `A`**, if the densities of the labels are nearly zero or
 nearly one. -/
-theorem exists_class_jump (hν : IsClassDensity μ ν) (hn : 1 ≤ n) (hC : ∀ g, ν g ≤ n)
+theorem exists_class_jump (hν : IsClassDensity μ ν) (hC : ∀ g, ν g ≤ .ofReal n)
     (hd : 2 ≤ d) (hB : IsBall B) (ha : 0 < a) (hb : 0 ≤ b) (hJ : 0 < J)
     {η τ A : ℝ} (hη : 0 < η) (hη1 : η < 1 / 2) (hτ : 0 < τ) (hA : 0 < A) {e : ℝ → ℝ}
     (he : ∀ h, 0 ≤ h → IsClassEnergyDensity μ B ν d a b J h (e h))
@@ -96,7 +103,8 @@ theorem exists_class_jump (hν : IsClassDensity μ ν) (hn : 1 ≤ n) (hC : ∀ 
     ∃ c ∈ Set.Icc 0 A, (∀ x y, 0 < x → x < y → y < c → d * (1 - η) * (y - x) ≤ e y - e x) ∧
       ∀ x y, c < x → x < y → y < A → e y - e x ≤ d * η * (y - x) := by
   obtain ⟨Y, hY, hfine, hdfine⟩ := exists_density_fine_labels μ hB
-  have hdf : IsDensityFine Y ν := hdfine ν n hν.measurable (ENNReal.natCast_ne_top n) hC
+  have hdf : IsDensityFine Y ν := hdfine ν _ hν.measurable ENNReal.ofReal_ne_top hC
+  have hn := hν.one_le_real hC
   have hd0 : (0 : ℝ) ≤ d := Nat.cast_nonneg d
   have hBm := hB.isOpen.measurableSet
   have hF : (hyperfilter ℕ : Filter ℕ) ≤ atTop := Nat.hyperfilter_le_atTop
@@ -163,20 +171,20 @@ theorem exists_class_jump (hν : IsClassDensity μ ν) (hn : 1 ≤ n) (hC : ∀ 
     rw [hw] at h1
     linarith
 
-/-- **A corner of the energy with the electric energy `1 - ν*`.** Let `d ≥ 2`, `0 < ε ≤ 1/4`, let
-`K` bound `a` and `J` by the least of `a`, `b`, `J`, and let `n ≥ 1`. There is `θ > 0` such that for
-every compact group `G` with a countable base, every open set `B` with `1 ∈ B` and `μ(B) ≤ θ` that
-is invariant under conjugation and inversion, every class density `ν ≤ n`, and the lowest energy
+/-- **A corner of the energy with the electric energy `1 - ν*`.** Let `d ≥ 2`, `0 < ε ≤ 1/4`, and
+let `K` bound `a` and `J` by the least of `a`, `b`, `J`. There is `θ > 0` such that for every
+compact group `G` with a countable base, every open set `B` with `1 ∈ B` that is invariant under
+conjugation and inversion, every class density `ν ≤ n` with `n μ(B) ≤ θ`, and the lowest energy
 `e h` per vertex in the limit of large tori, there is one `h_c > 0` with
 `|h_c - h*| ≤ 4 √(n μ(B)) (d a + J) / d`, `d h* = d a + J - min (d a) (d(d-1)/2 b)`, such that all
 slopes of `e` before `h_c` are at least `d (1 - ε)` and all slopes after it at most `d ε`. See the
 module docstring. -/
-theorem exists_class_corner (hd : 2 ≤ d) (K : ℝ) {ε : ℝ} (hε : 0 < ε) (hε4 : ε ≤ 1 / 4) {n : ℕ}
-    (hn : 1 ≤ n) :
+theorem exists_class_corner (hd : 2 ≤ d) (K : ℝ) {ε : ℝ} (hε : 0 < ε) (hε4 : ε ≤ 1 / 4) :
     ∃ θ : ℝ, 0 < θ ∧ ∀ (G : Type) [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
       [CompactSpace G] [SecondCountableTopology G] [MeasurableSpace G] [BorelSpace G]
       (μ : Measure G) [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant] (B : Set G), IsBall B →
-      μ.real B ≤ θ → ∀ ν : G → ℝ≥0∞, IsClassDensity μ ν → (∀ g, ν g ≤ n) →
+      ∀ n : ℝ, n * μ.real B ≤ θ →
+      ∀ ν : G → ℝ≥0∞, IsClassDensity μ ν → (∀ g, ν g ≤ .ofReal n) →
       ∀ a b J : ℝ, 0 < a → 0 < b → 0 < J → max a J ≤ K * min (min a b) J →
       ∀ e : ℝ → ℝ, (∀ h, 0 ≤ h → IsClassEnergyDensity μ B ν d a b J h (e h)) → ∃ h_c : ℝ, 0 < h_c ∧
         |h_c - (d * a + J - min (d * a) (squaresPerVertex d * b)) / d| ≤
@@ -185,11 +193,11 @@ theorem exists_class_corner (hd : 2 ≤ d) (K : ℝ) {ε : ℝ} (hε : 0 < ε) (
         ∀ x y, h_c < x → x < y → e y - e x ≤ d * ε * (y - x) := by
   have hd0 : (0 : ℝ) < d := Nat.cast_pos.2 (by omega)
   have hK1 : 1 ≤ max K 1 := le_max_right _ _
-  obtain ⟨θ₁, hθ₁, T, hT, H⟩ := exists_densities_kernel hd hK1 hn hε
-  have hn0 : (0 : ℝ) < n := by exact_mod_cast hn
-  set θ₂ : ℝ := (1 / (16 * ((d + 1) * max K 1))) ^ 2 / n with hθ₂
-  refine ⟨min θ₁ θ₂, lt_min hθ₁ (by positivity), fun G _ _ _ _ _ _ _ μ _ _ B hB hμB ν hν hC a b
-    J ha hb hJ hK e he ↦ ?_⟩
+  obtain ⟨θ₁, hθ₁, T, hT, H⟩ := exists_densities_kernel hd hK1 hε
+  set θ₂ : ℝ := (1 / (16 * ((d + 1) * max K 1))) ^ 2 with hθ₂
+  refine ⟨min θ₁ θ₂, lt_min hθ₁ (by positivity), fun G _ _ _ _ _ _ _ μ _ _ B hB n hμB ν hν hC
+    a b J ha hb hJ hK e he ↦ ?_⟩
+  have hn := hν.one_le_real hC
   set m := min (min a b) J with hm
   have hm0 : 0 < m := lt_min (lt_min ha hb) hJ
   have hmJ : m ≤ J := min_le_right _ _
@@ -207,7 +215,7 @@ theorem exists_class_corner (hd : 2 ≤ d) (K : ℝ) {ε : ℝ} (hε : 0 < ε) (
       linarith
     have h2 : θ ≤ 1 / (8 * ((d + 1) * max K 1)) := by
       have h3 : √(n * μ.real B) ≤ 1 / (16 * ((d + 1) * max K 1)) :=
-        Real.sqrt_le_iff.2 ⟨by positivity, (le_div_iff₀' hn0).1 (hμB.trans (min_le_right _ _))⟩
+        Real.sqrt_le_iff.2 ⟨by positivity, hμB.trans (min_le_right _ _)⟩
       calc θ ≤ 2 * (1 / (16 * ((d + 1) * max K 1))) := mul_le_mul_of_nonneg_left h3 two_pos.le
         _ = _ := by field_simp; norm_num
     calc θ * m₁ ≤ 1 / (8 * ((d + 1) * max K 1)) * ((d + 1) * max K 1 * m) :=
@@ -218,10 +226,14 @@ theorem exists_class_corner (hd : 2 ≤ d) (K : ℝ) {ε : ℝ} (hε : 0 < ε) (
     (by linarith [min_le_left (d * a) (squaresPerVertex d * b)]) hd0.le
   have hp : 2 * θ * m₁ / d < J / d := div_lt_div_of_pos_right (by linarith) hd0
   have hp0 : 0 ≤ 2 * θ * m₁ / d := by positivity
-  obtain ⟨c, hc, hj1, hj2⟩ := exists_class_jump hν hn hC hd hB ha hb.le hJ hε (by linarith)
+  obtain ⟨c, hc, hj1, hj2⟩ := exists_class_jump hν hC hd hB ha hb.le hJ hε (by linarith)
     (div_pos hT hm0) (A := (m₁ - m₀) / d + 2 * θ * m₁ / d + 1) (by linarith) he
-    fun X _ _ _ S hS hSr hSn κ hX hκ h hh ↦ H X S hS hSr hSn κ hX
-      (hκ.trans (mul_le_mul_of_nonneg_right (hμB.trans (min_le_left _ _)) (Nat.cast_nonneg _))) hm0
+    fun X _ _ _ S hS hSr hSn κ hX hκ h hh ↦ H X S hS hSr n hn hSn κ hX
+      (by
+        have h1 := mul_le_mul_of_nonneg_left hκ (zero_le_one.trans hn)
+        have h2 := mul_le_mul_of_nonneg_right (hμB.trans (min_le_left _ _))
+          (Fintype.card X).cast_nonneg (α := ℝ)
+        linarith) hm0
       ((min_le_left _ _).trans (min_le_left _ _)) ((min_le_left _ _).trans (min_le_right _ _)) hmJ
       ((le_max_left _ _).trans hK') ((le_max_right _ _).trans hK') hh
   obtain ⟨p1, p2, p3⟩ := corner_of_jump (concaveOn_classDensity hν he ha.le hb.le hJ.le) hd0 hθ0
@@ -243,11 +255,10 @@ theorem exists_class_corner_of_infinite (hd : 2 ≤ d) (K : ℝ) {ε : ℝ} (hε
         ∃ h_c : ℝ, 0 < h_c ∧
           (∀ x y, 0 ≤ x → x < y → y < h_c → d * (1 - ε) * (y - x) ≤ e y - e x) ∧
           ∀ x y, h_c < x → x < y → e y - e x ≤ d * ε * (y - x) := by
-  obtain ⟨n, hn⟩ := ENNReal.exists_nat_gt hCt
-  have hCn : ∀ g, ν g ≤ n := fun g ↦ (hC g).trans hn.le
-  have hn1 : 1 ≤ n := by exact_mod_cast hν.one_le hCn
-  obtain ⟨θ, hθ, H⟩ := exists_class_corner hd K hε hε4 hn1
-  obtain ⟨B, hB, hμ⟩ := exists_small_ball μ hθ
+  have hCn : ∀ g, ν g ≤ .ofReal C.toReal := fun g ↦ by rw [ENNReal.ofReal_toReal hCt]; exact hC g
+  obtain ⟨θ, hθ, H⟩ := exists_class_corner hd K hε hε4
+  have hn0 : 0 < C.toReal := zero_lt_one.trans_le (hν.one_le_real hCn)
+  obtain ⟨B, hB, hμ⟩ := exists_small_ball μ (div_pos hθ hn0)
   refine ⟨B, hB, fun a b J ha hb hJ hK ↦ ?_⟩
   have h1 : ∀ h : ℝ, ∃ x, 0 ≤ h → IsClassEnergyDensity μ B ν d a b J h x := fun h ↦ by
     by_cases hh : 0 ≤ h
@@ -255,7 +266,8 @@ theorem exists_class_corner_of_infinite (hd : 2 ≤ d) (K : ℝ) {ε : ℝ} (hε
       exact ⟨x, fun _ ↦ hx⟩
     · exact ⟨0, fun h2 ↦ absurd h2 hh⟩
   choose e he using h1
-  obtain ⟨c, hc, -, h2, h3⟩ := H G μ B hB hμ ν hν hCn a b J ha hb hJ hK e he
+  obtain ⟨c, hc, -, h2, h3⟩ := H G μ B hB _ ((le_div_iff₀' hn0).1 hμ) ν hν hCn a b J
+    ha hb hJ hK e he
   exact ⟨e, he, c, hc, h2, h3⟩
 
 end LGT.CompactGroup
@@ -264,21 +276,25 @@ namespace LGT.YangMills
 
 open Matrix ManyBody LGT.RepFunctions CompactGroup
 
+variable {G : Type} [Group G] {n : Type*} [Fintype n] [DecidableEq n]
+  {D : G →* Matrix n n ℂ} {κ : Type*} {b : Module.Basis κ ℂ (Space D)} {ev : κ → ℝ}
+  [TopologicalSpace G] [CompactSpace G] [MeasurableSpace G] [BorelSpace G] [IsTopologicalGroup G]
+  [SecondCountableTopology G] {ι : Type*} [Fintype ι] [DecidableEq ι]
+  {μ : Measure G} [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant] [μ.IsOpenPosMeasure]
+  {hD : Continuous D} {hU : ∀ g, D g ∈ Matrix.unitaryGroup n ℂ} {T : ι → lieAlgebra D}
+  (hb : ∀ f f', haarInner μ hD hU f f' = basisInner b f f')
+  (hev : ∀ k, casimir T (b k) = (ev k : ℂ) • b k) (hT : IsColourBasis T)
+  (hfin : ∀ r, {k | ev k ≤ r}.Finite)
+  (hsum : ∀ s, 0 < s → Summable fun k ↦ Real.exp (-(s * ev k)))
+  (hTh : ∀ i, (T i).val.IsHermitian) (hinj : Function.Injective D) (hev0 : ∀ k, 0 ≤ ev k)
+  {d : ℕ} (hd : 2 ≤ d) (K : ℝ) {ε : ℝ} (hε : 0 < ε) (hε4 : ε ≤ 1 / 4)
+
+include hb hev hT hsum hTh hinj hev0 hd hε hε4
+
 /-- **A corner of the energy with the electric energy `1 - p_s*` of the heat kernel**, for every
 `s > 0` and every infinite compact group of matrices. The hypotheses on the basis and the colour
 basis are those of `LGTLean/Models/YangMills/HeatDensity.lean`. -/
-theorem exists_heat_corner {G : Type} [Group G] {n : Type*} [Fintype n] [DecidableEq n]
-    {D : G →* Matrix n n ℂ} {κ : Type*} {b : Module.Basis κ ℂ (Space D)} {ev : κ → ℝ}
-    [TopologicalSpace G] [CompactSpace G] [MeasurableSpace G] [BorelSpace G] [IsTopologicalGroup G]
-    [SecondCountableTopology G] [T1Space G] [Infinite G] {ι : Type*} [Fintype ι] [DecidableEq ι]
-    {μ : Measure G} [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant] [μ.IsOpenPosMeasure]
-    {hD : Continuous D} {hU : ∀ g, D g ∈ Matrix.unitaryGroup n ℂ} {T : ι → lieAlgebra D}
-    (hb : ∀ f f', haarInner μ hD hU f f' = basisInner b f f')
-    (hev : ∀ k, casimir T (b k) = (ev k : ℂ) • b k) (hT : IsColourBasis T)
-    (hfin : ∀ r, {k | ev k ≤ r}.Finite)
-    (hsum : ∀ s, 0 < s → Summable fun k ↦ Real.exp (-(s * ev k)))
-    (hTh : ∀ i, (T i).val.IsHermitian) (hinj : Function.Injective D) (hev0 : ∀ k, 0 ≤ ev k) {s : ℝ}
-    (hs : 0 < s) {d : ℕ} (hd : 2 ≤ d) (K : ℝ) {ε : ℝ} (hε : 0 < ε) (hε4 : ε ≤ 1 / 4) :
+theorem exists_heat_corner [T1Space G] [Infinite G] {s : ℝ} (hs : 0 < s) :
     ∃ B : Set G, IsBall B ∧
       ∀ a b' J : ℝ, 0 < a → 0 < b' → 0 < J → max a J ≤ K * min (min a b') J →
       ∃ e : ℝ → ℝ, (∀ h, 0 ≤ h → IsClassEnergyDensity μ B
@@ -289,6 +305,37 @@ theorem exists_heat_corner {G : Type} [Group G] {n : Type*} [Fintype n] [Decidab
   exists_class_corner_of_infinite hd K hε hε4
     (isClassDensity_heatDensity hb hev hT hfin hsum hTh hinj hev0 hs) ENNReal.ofReal_ne_top
     (ofReal_heatDensity_le hb hev hT hfin hsum hs)
+
+/-- **The corner with a cutoff `s` that tends to zero with the set `B`.** For a compact group of
+unitary `N × N` matrices there is `θ > 0`, independent of `s`, `B` and the couplings with
+`max a J ≤ K min a b J`, such that the energy with the electric energy `1 - p_s*` has one corner as
+soon as `(1 + 1/s)^(2 N²) μ(B) ≤ θ`. The exponent is that of
+`LGT.RepFunctions.exists_sum_exp_casimir_le_pow` and is not sharp; the corner needs only that
+`p_s(1) μ(B)` is small (`LGT.CompactGroup.exists_class_corner`). -/
+theorem exists_heat_corner_of_le :
+    ∃ θ : ℝ, 0 < θ ∧ ∀ s : ℝ, 0 < s → ∀ B : Set G, IsBall B →
+      (1 + 1 / s) ^ (2 * Fintype.card n ^ 2) * μ.real B ≤ θ →
+      ∀ a b' J : ℝ, 0 < a → 0 < b' → 0 < J → max a J ≤ K * min (min a b') J →
+      ∀ e : ℝ → ℝ, (∀ h, 0 ≤ h → IsClassEnergyDensity μ B
+          (fun u ↦ ENNReal.ofReal (heatDensity b hfin s u)) d a b' J h (e h)) →
+        ∃ h_c : ℝ, 0 < h_c ∧
+          (∀ x y, 0 ≤ x → x < y → y < h_c → d * (1 - ε) * (y - x) ≤ e y - e x) ∧
+          ∀ x y, h_c < x → x < y → e y - e x ≤ d * ε * (y - x) := by
+  obtain ⟨θ, hθ, H⟩ := exists_class_corner hd K hε hε4
+  obtain ⟨Z, hZ1, hZ⟩ := exists_sum_exp_casimir_le_pow μ hD hU hT
+  have hZ0 : 0 < Z := zero_lt_one.trans_le hZ1
+  refine ⟨θ / Z, div_pos hθ hZ0, fun s hs B hB h a b' J ha hb' hJ hK e he ↦ ?_⟩
+  have h1 : heatDensity b hfin s 1 ≤ Z * (1 + 1 / s) ^ (2 * Fintype.card n ^ 2) := by
+    rw [heatDensity_one hb hev hT hfin hsum hs]
+    exact (hsum s hs).tsum_le_of_sum_le fun t ↦ hZ hb hev hev0 hs t
+  have h2 : heatDensity b hfin s 1 * μ.real B ≤ θ := by
+    refine (mul_le_mul_of_nonneg_right h1 measureReal_nonneg).trans ?_
+    rw [mul_assoc]
+    exact (le_div_iff₀' hZ0).1 h
+  obtain ⟨c, hc, -, h3, h4⟩ := H G μ B hB _ h2 _
+    (isClassDensity_heatDensity hb hev hT hfin hsum hTh hinj hev0 hs)
+    (ofReal_heatDensity_le hb hev hT hfin hsum hs) a b' J ha hb' hJ hK e he
+  exact ⟨c, hc, h3, h4⟩
 
 end LGT.YangMills
 

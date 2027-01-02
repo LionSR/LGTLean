@@ -20,8 +20,8 @@ the new value of a link has the law `K` of its old value, and the new value of a
 (`LGT.Hypercubic.squareKernels`). For `K = 1/|X|` see `LGTLean/Examples/LabelCorner.lean`.
 
 * `LGT.Hypercubic.exists_densities_kernel`: **the density of the aligned links in the slabs is
-  nearly zero or nearly one** if `κ/|X|` is small, depending on `n`. The number `|X|` does not enter
-  in any other way.
+  nearly zero or nearly one** if `n κ/|X|` is small. The numbers `n` and `|X|` do not enter in any
+  other way.
 * `LGT.Hypercubic.exists_jump_kernel_label`: so the limit of the largest eigenvalue per vertex along
   any filter of sizes, as a function of the field `h`, has one jump of its slope.
 * `LGT.Hypercubic.mul_top_kernel_le`: the eigenvalues on tori of different sizes.
@@ -115,16 +115,37 @@ theorem slabKernelLaw_eq {m : ℕ} [NeZero m] (hd : 2 ≤ d) (τ a b J h : ℝ) 
 
 end Law
 
+/-- A number `κ'` of values with the payment for a smaller part `a / q`. -/
+theorem exists_allowed {N : ℕ} (hN : N ≠ 0) {q a ρ : ℝ} (hq : 0 < q) (hρ : 0 < ρ) (hρ1 : ρ ≤ 1)
+    (ha : 1 ≤ a) (h : a ≤ ρ ^ N * q) :
+    ∃ κ : ℕ, a / q ≤ ((κ : ℝ) / q) ^ N ∧ (κ : ℝ) ≤ 2 * ρ * q := by
+  have ha0 : 0 ≤ a / q := by positivity
+  have h1 : a / q ≤ ρ ^ N := (div_le_iff₀ hq).2 h
+  set t := (a / q) ^ ((N : ℝ)⁻¹) with ht
+  have ht0 : 0 ≤ t := Real.rpow_nonneg ha0 _
+  have htN : t ^ N = a / q := Real.rpow_inv_natCast_pow ha0 hN
+  have htρ : t ≤ ρ := le_of_pow_le_pow_left₀ hN hρ.le (htN ▸ h1)
+  have ht1 : 1 / q ≤ t := by
+    refine le_trans ?_ (pow_le_of_le_one ht0 (htρ.trans hρ1) hN)
+    rw [htN]
+    exact div_le_div_of_nonneg_right ha hq.le
+  refine ⟨⌈t * q⌉₊, ?_, ?_⟩
+  · rw [← htN]
+    exact pow_le_pow_left₀ ht0 ((le_div_iff₀ hq).2 (Nat.le_ceil _)) N
+  · have h2 := (Nat.ceil_lt_add_one (mul_nonneg ht0 hq.le)).le
+    have h3 := (div_le_iff₀ hq).1 ht1
+    have h4 := mul_le_mul_of_nonneg_right htρ hq.le
+    linarith
+
 /-- **The density of the aligned links in the slabs is nearly zero or nearly one** if the part
 `κ/|X|` of the values that a condition allows is small. The new values of the links have a
-stochastic matrix with entries at most `n/|X|`, and the bound depends on `n`. -/
-theorem exists_densities_kernel (hd : 2 ≤ d) {K : ℝ} (hK : 1 ≤ K) {n : ℕ} (hn : 1 ≤ n)
-    {η : ℝ} (hη : 0 < η) :
+stochastic matrix with entries at most `n/|X|`, and only the product `n κ/|X|` enters. -/
+theorem exists_densities_kernel (hd : 2 ≤ d) {K : ℝ} (hK : 1 ≤ K) {η : ℝ} (hη : 0 < η) :
     ∃ θ : ℝ, 0 < θ ∧ ∃ T : ℝ, 0 < T ∧ ∀ (X : Type) [SquareValues X] [Fintype X] [DecidableEq X]
       (S : X → X → ℝ), IsStochastic S →
       (∀ x y, S (SquareValues.rev x) (SquareValues.rev y) = S x y) →
-      (∀ x y, S x y ≤ n / Fintype.card X) → ∀ (κ : ℕ), SquareValues.IsBounded X κ →
-      (κ : ℝ) ≤ θ * Fintype.card X →
+      ∀ n : ℝ, 1 ≤ n → (∀ x y, S x y ≤ n / Fintype.card X) → ∀ (κ : ℕ),
+      SquareValues.IsBounded X κ → n * κ ≤ θ * Fintype.card X →
       ∀ {μ a b J h : ℝ}, 0 < μ → μ ≤ a → μ ≤ b → μ ≤ J → a ≤ K * μ → J ≤ K * μ → 0 ≤ h →
       ∀ᶠ m : ℕ in atTop, ∀ᶠ r : ℕ in atTop, ∀ [NeZero r],
         ∑ g : Hist X d (m + 1) (m + 1) r,
@@ -148,19 +169,22 @@ theorem exists_densities_kernel (hd : 2 ≤ d) {K : ℝ} (hK : 1 ≤ K) {n : ℕ
           exact min_le_right _ _
       _ = η ^ 2 / 2 := by field_simp; ring
   obtain ⟨T, hT, -, c₀, hc₀, H⟩ := exists_costsFor hd (pow_pos hu0 4) 0
-  have hn0 : (0 : ℝ) < n := by exact_mod_cast hn
-  refine ⟨c₀ / (n ^ 4 * K ^ 8), by positivity, T, hT,
-    fun X _ _ _ S hS hSr hSn κ hX hκ μ a b J h hμ ha hb hJ haK hJK hh ↦ ?_⟩
+  set ρ : ℝ := min 1 (c₀ / (2 * K ^ 8)) with hρ
+  have hρ0 : 0 < ρ := lt_min one_pos (by positivity)
+  refine ⟨ρ ^ (8 * d + 2), by positivity, T, hT,
+    fun X _ _ _ S hS hSr n hn hSn κ hX hκ μ a b J h hμ ha hb hJ haK hJK hh ↦ ?_⟩
   have hq : (0 : ℝ) < Fintype.card X := Nat.cast_pos.2 Fintype.card_pos
-  have hS' := hS.isLinkKernel hSr (by exact_mod_cast hn) hSn
-  have hκ' : ((κ * n ^ 4 : ℕ) : ℝ) * K ^ 8 ≤ c₀ * Fintype.card X := by
-    have h1 := mul_le_mul_of_nonneg_right hκ (by positivity : (0 : ℝ) ≤ n ^ 4 * K ^ 8)
-    push_cast
-    rw [mul_assoc]
-    refine h1.trans (le_of_eq ?_)
-    field_simp
+  have hS' := hS.isLinkKernel hSr hn hSn
+  obtain ⟨κ', hκp, hκ'⟩ := exists_allowed (N := 8 * d + 2) (by omega) hq hρ0 (min_le_left _ _)
+    (show 1 ≤ n * κ from one_le_mul_of_one_le_of_one_le hn (by exact_mod_cast hX.one_le)) hκ
+  have hκ' : (κ' : ℝ) * K ^ 8 ≤ c₀ * Fintype.card X := by
+    have h1 : 2 * ρ * K ^ 8 ≤ c₀ := by
+      have h2 := (le_div_iff₀ (by positivity)).1 (min_le_right 1 (c₀ / (2 * K ^ 8)))
+      linarith
+    nlinarith [mul_le_mul_of_nonneg_right hκ' (by positivity : (0 : ℝ) ≤ K ^ 8),
+      mul_le_mul_of_nonneg_right h1 hq.le]
   filter_upwards [(tendsto_add_atTop_nat 1).eventually
-    (H (κ * n ^ 4) (Fintype.card X) K Fintype.card_pos hK hκ' hμ ha hb hJ haK hJK hh)] with m hm
+    (H κ' (Fintype.card X) K Fintype.card_pos hK hκ' hμ ha hb hJ haK hJK hh)] with m hm
   filter_upwards [hm, eventually_ge_atTop ⌈T / μ * a⌉₊, eventually_ge_atTop ⌈T / μ * J⌉₊]
     with r hr hra hrJ _
   obtain ⟨A, B, Λ, w, ε, z, θ, ξl, ξv, H, hΛ, hcost⟩ := hr
@@ -182,7 +206,8 @@ theorem exists_densities_kernel (hd : 2 ≤ d) {K : ℝ} (hK : 1 ≤ K) {n : ℕ
     sum_nonneg fun g _ ↦ kernelWeight_nonneg hS'.nonneg H.x_nonneg H.y_nonneg
       (Real.exp_pos _).le (pow_pos (Real.exp_pos _) _).le g
   simp only [slabKernelLaw_eq hd]
-  refine (aligned_density_kernel_le hn hS' hX hd H hΛ hu0.le hu1 hcost hpos).trans ?_
+  refine (aligned_density_kernel_le hS' (cubePays_kernel hd hS' hX H hκp) hd H hΛ hu0.le hu1
+    hcost hpos).trans ?_
   calc _ = 2 * (peierls d * u) * _ := by ring
     _ ≤ _ := mul_le_mul_of_nonneg_right hu2 hnn
 

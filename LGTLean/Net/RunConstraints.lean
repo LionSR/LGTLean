@@ -25,28 +25,35 @@ steps in which the run begins. Call a run *bound* if it is in a condition that i
 
 * `LGT.RunConstraints.mem_bound_of_flat`, `LGT.RunConstraints.mem_bound_of_return`: the runs in
   satisfied conditions are bound.
+
 The value of a run may depend on that of the run before: a history has the additional weight
 `∏ K e (old value) (new value)` over the cuts (`LGT.RunConstraints.runWeight`), where the entries of
 `K e ≥ 0` have the mean one in every row and are at most `k` (`LGT.RunConstraints.IsStepKernel`).
 For independent values `K = 1` and `k = 1`.
 
-* `LGT.RunConstraints.sum_edges_le`, `LGT.RunConstraints.sum_runWeight_le`: **for a function
-  `F ≥ 0` of the values of the runs in `S`, the sum of `F` with the additional weight is at most
-  `k ^ #S` times that without.**
-* `LGT.RunConstraints.sum_bound_le`: **if `ξ e > 0` are numbers with `κ/q ≤ ∏_{e ∈ bd p} ξ e` for
-  every `p`, `κ/q ≤ (ξ e)²` and `ξ e ≤ 1`, then for every `F ≥ 0`**
+* `LGT.RunConstraints.Pays`: **a family of conditions pays for its runs** if the values that satisfy
+  it are at most the part `∏ ξ e` of all values, over the runs `(e, s)` in its conditions.
+* `LGT.RunConstraints.pays_of_count`: this holds for `k ξ` if `κ/q ≤ ∏_{e ∈ bd p} ξ e` for every
+  `p`, `κ/q ≤ (ξ e)²` and `ξ e ≤ 1`.
+* `LGT.RunConstraints.pays_of_time`: it holds for `ξ ≥ ζ` if `k κ / q ≤ ζ ^ (m v + 2)`, where a
+  constraint has at most `v` variables and a variable is in at most `m` constraints. **Here only the
+  product `k κ / q` enters.**
+* `LGT.RunConstraints.sum_bound_le`: **if the conditions pay, then for every `F ≥ 0`**
 
-  `Σ_u weight u · F (bound u) ≤ q ^ #runs · Σ_S F S · ∏_{(e, s) ∈ S} (2 ^ (m + 1) k ξ e)`,
+  `Σ_u weight u · F (bound u) ≤ q ^ #runs · Σ_S F S · ∏_{(e, s) ∈ S} (2 ^ (m + 1) ξ e)`,
 
-  over all sets `S` of runs, where `m` bounds the number of the constraints at a variable.
+  over all sets `S` of runs.
 
 So a set of bound runs costs the product of the `ξ`, whatever the conditions are that bind them. The
-factor `2 ^ (m + 1)` is for the choice of the conditions that begin with a run. The proof is the
-counting lemma `LGT.ConstraintCount.card_sat_le` for each family of conditions.
+factor `2 ^ (m + 1)` is for the choice of the conditions that begin with a run.
 
-*The kernel.* The factor for the cut before a run in `S` is at most `k`. After this no remaining
-factor depends on the value of the last run that is not in `S`, except that for the cut before it,
-whose mean is one; so the runs that are not in `S` can be summed out, beginning with the last one.
+*Proofs.* For independent values `LGT.RunConstraints.pays_of_count` is the counting lemma
+`LGT.ConstraintCount.card_sat_le`. With a kernel, the factor for the cut before a run in a condition
+is at most `k`. After this no remaining factor depends on the value of the last other run, except
+that for the cut before it, whose mean is one; so these runs can be summed out, beginning with the
+last one (`LGT.RunConstraints.sum_edges_le`). For `LGT.RunConstraints.pays_of_time` sum over all
+runs in this order. A run in conditions that have no later run has at most `κ` values, of a density
+of at most `k`, and pays for all these conditions at once.
 -/
 
 open Finset Function
@@ -120,6 +127,160 @@ theorem sum_edges_le [Nonempty X] {pred : ι → ι} {rank : ι → ℕ} {K : ι
         update_of_ne (fun h6 ↦ h i hiJ (by rwa [← h6])) _ _
       simp only [← mul_prod_erase J _ hiJ, h4, h5, update_self, update_of_ne h3, mul_assoc]
       rw [← sum_mul, hK]
+
+/-- The sum over the value of one variable. -/
+theorem sum_le_of_update [Nonempty X] (i : ι) {F P H I : (ι → X) → ℝ} {c : ℝ}
+    (hF : ∀ u y, F (update u i y) = P u * H (update u i y)) (hP : ∀ u, 0 ≤ P u)
+    (hc : ∀ u, ∑ y, H (update u i y) ≤ c * I u) :
+    ∑ u, F u ≤ c / Fintype.card X * ∑ u, P u * I u := by
+  have hq : (0 : ℝ) < Fintype.card X := Nat.cast_pos.2 Fintype.card_pos
+  rw [div_mul_eq_mul_div, le_div_iff₀' hq, card_mul_sum_eq i, mul_sum]
+  refine sum_le_sum fun u _ ↦ ?_
+  simp only [hF, ← mul_sum]
+  exact (mul_le_mul_of_nonneg_left (hc u) (hP u)).trans_eq (by ring)
+
+omit [Fintype ι] [DecidableEq ι] [Fintype X] in
+open scoped Classical in
+/-- All conditions of a family hold only if one of them and those of a part hold. -/
+theorem ite_forall_le {C : Type*} {𝒞 𝒞' : Finset C} (h : 𝒞' ⊆ 𝒞) {c₀ : C} (hc₀ : c₀ ∈ 𝒞)
+    (s : C → Prop) : (if ∀ c ∈ 𝒞, s c then (1 : ℝ) else 0) ≤
+      (if ∀ c ∈ 𝒞', s c then 1 else 0) * if s c₀ then 1 else 0 := by
+  by_cases h7 : ∀ c ∈ 𝒞, s c
+  · rw [ite_eq_left h7, ite_eq_left fun c hc ↦ h7 c (h hc), ite_eq_left (h7 c₀ hc₀), mul_one]
+  · rw [ite_eq_right h7]
+    split_ifs <;> norm_num
+
+omit [Fintype ι] in
+/-- The product over the variables of two parts of a family of conditions. -/
+theorem prod_biUnion_filter_le {C : Type*} {bd : C → Finset ι} {ξ : ι → ℝ} (h0 : ∀ i, 0 ≤ ξ i)
+    (h1 : ∀ i, ξ i ≤ 1) (𝒞 : Finset C) (p : C → Prop)
+    [DecidablePred p] :
+    (∏ x ∈ (𝒞.filter p).biUnion bd, ξ x) * ∏ x ∈ (𝒞.filter fun c ↦ ¬ p c).biUnion bd, ξ x ≤
+      ∏ x ∈ 𝒞.biUnion bd, ξ x := by
+  classical
+  have h8 : 𝒞.biUnion bd =
+      (𝒞.filter p).biUnion bd ∪ (𝒞.filter fun c ↦ ¬ p c).biUnion bd := by
+    rw [← union_biUnion, filter_union_filter_not_eq]
+  rw [h8, ← prod_union_inter]
+  exact mul_le_of_le_one_right (prod_nonneg fun x _ ↦ h0 x)
+    (prod_le_one₀ (fun x _ ↦ h0 x) fun x _ ↦ h1 x)
+
+omit [Fintype ι] [DecidableEq ι] in
+/-- The sum over the value of a variable in a condition that allows at most `κ` values. -/
+theorem sum_mul_le_of_card {A J : X → ℝ} {k w : ℝ} {κ : ℕ} {p : X → Prop} [DecidablePred p]
+    (hk : 0 ≤ k) (hw : 0 ≤ w) (hA : ∀ y, A y ≤ k) (hJ0 : ∀ y, 0 ≤ J y)
+    (hJ : ∀ y, J y ≤ w * if p y then 1 else 0) (hp : #(univ.filter p) ≤ κ) :
+    ∑ y, A y * J y ≤ k * κ * w := by
+  refine (sum_le_sum fun y _ ↦ mul_le_mul (hA y) (hJ y) (hJ0 y) hk).trans ?_
+  rw [← mul_sum, ← mul_sum, sum_boole]
+  have h1 := mul_le_mul_of_nonneg_left (Nat.cast_le (α := ℝ).2 hp) (mul_nonneg hk hw)
+  linarith
+
+open scoped Classical in
+/-- **Chains of values that satisfy conditions.** The sum goes over the values one after the other,
+beginning with the last one. If this value is in a condition of the family `𝒞`, it has at most `κ`
+values, each of the density at most `k`, and all conditions with it are paid for at once. So the
+product `k κ` enters, and not a power of `k`. -/
+theorem sum_edges_sat_le [Nonempty X] {C : Type*} {bd : C → Finset ι}
+    {sat : C → (ι → X) → Prop} {κ : ℕ} (H : ConstraintCount.Determines bd sat κ) {pred : ι → ι}
+    {rank : ι → ℕ} {K : ι → X → X → ℝ} {k : ℝ} (hk : 1 ≤ k) (hK0 : ∀ i a b, 0 ≤ K i a b)
+    (hKk : ∀ i a b, K i a b ≤ k) (hK : ∀ i a, ∑ b, K i a b = Fintype.card X) {ξ : ι → ℝ}
+    (h0 : ∀ i, 0 ≤ ξ i) (h1 : ∀ i, ξ i ≤ 1) {𝒞₀ : Finset C}
+    (hpay : ∀ i, ∀ 𝒟 ⊆ 𝒞₀, 𝒟.Nonempty → (∀ c ∈ 𝒟, i ∈ bd c ∧ ∀ x ∈ bd c, rank x ≤ rank i) →
+      k * κ / Fintype.card X ≤ ∏ x ∈ 𝒟.biUnion bd, ξ x) (n : ℕ) :
+    ∀ (R J : Finset ι) (𝒞 : Finset C), #R = n → J ⊆ R → 𝒞 ⊆ 𝒞₀ → 𝒞.biUnion bd ⊆ R →
+      (∀ i ∈ J, rank (pred i) < rank i) →
+      ∑ u : ι → X, (∏ i ∈ J, K i (u (pred i)) (u i)) * (if ∀ c ∈ 𝒞, sat c u then 1 else 0) ≤
+        (Fintype.card X : ℝ) ^ Fintype.card ι * ∏ x ∈ 𝒞.biUnion bd, ξ x := by
+  have hk0 : 0 ≤ k := zero_le_one.trans hk
+  have hq : (0 : ℝ) < Fintype.card X := Nat.cast_pos.2 Fintype.card_pos
+  induction n with
+  | zero =>
+    intro R J 𝒞 hR hJ _ h𝒞 _
+    rw [card_eq_zero.1 hR, subset_empty] at hJ h𝒞
+    rw [hJ, h𝒞]
+    simp only [prod_empty, one_mul, mul_one]
+    refine (sum_le_sum (g := fun _ ↦ (1 : ℝ)) fun u _ ↦ by split_ifs <;> norm_num).trans ?_
+    simp
+  | succ n ih =>
+    intro R J 𝒞 hR hJR h𝒞₀ h𝒞 hr
+    obtain ⟨i, hiR, hmax⟩ := exists_max_image R rank (card_pos.1 (by omega))
+    have hJ' : J.erase i ⊆ R.erase i := erase_subset_erase i hJR
+    have hr' : ∀ j ∈ J.erase i, rank (pred j) < rank j := fun j hj ↦ hr j (mem_of_mem_erase hj)
+    set 𝒟 := 𝒞.filter fun c ↦ i ∈ bd c with h𝒟
+    set 𝒞' := 𝒞.filter fun c ↦ i ∉ bd c with h𝒞'
+    have hsub : 𝒞'.biUnion bd ⊆ R.erase i := fun x hx ↦ by
+      obtain ⟨c, hc, hxc⟩ := mem_biUnion.1 hx
+      obtain ⟨hc1, hc2⟩ := mem_filter.1 hc
+      exact mem_erase.2 ⟨fun h ↦ hc2 (by rwa [h] at hxc), h𝒞 (mem_biUnion.2 ⟨c, hc1, hxc⟩)⟩
+    have key := ih (R.erase i) (J.erase i) 𝒞' (by rw [card_erase_of_mem hiR, hR]; rfl) hJ'
+      ((filter_subset _ _).trans h𝒞₀) hsub hr'
+    -- the factors that do not depend on the value of `i`
+    have h4 : ∀ (u : ι → X) y, ∏ j ∈ J.erase i, K j (update u i y (pred j)) (update u i y j) =
+        ∏ j ∈ J.erase i, K j (u (pred j)) (u j) := fun u y ↦ prod_congr rfl fun j hj ↦ by
+      obtain ⟨h5, h6⟩ := mem_erase.1 hj
+      have h7 : pred j ≠ i := fun h7 ↦ by
+        have h8 := hr j h6
+        rw [h7] at h8
+        exact (h8.trans_le (hmax j (hJR h6))).ne rfl
+      rw [update_of_ne h5, update_of_ne h7]
+    have h5 : ∀ (u : ι → X) y c, i ∉ bd c → (sat c (update u i y) ↔ sat c u) := fun u y c hc ↦ by
+      have h6 : ∀ x ∈ bd c, update u i y x = u x := fun x hx ↦
+        update_of_ne (fun h ↦ hc (by rwa [h] at hx)) _ _
+      exact ⟨H.congr c _ _ h6, H.congr c _ _ fun x hx ↦ (h6 x hx).symm⟩
+    set I : Finset C → (ι → X) → ℝ := fun 𝒜 u ↦ if ∀ c ∈ 𝒜, sat c u then 1 else 0 with hI
+    have hI0 : ∀ 𝒜 u, 0 ≤ I 𝒜 u := fun 𝒜 u ↦ by simp only [hI]; split_ifs <;> norm_num
+    have hI' : ∀ u y, I 𝒞' (update u i y) = I 𝒞' u := fun u y ↦ if_congr
+      (forall₂_congr fun c hc ↦ h5 u y c (mem_filter.1 hc).2) rfl rfl
+    set g : (ι → X) → ℝ := fun u ↦ if i ∈ J then K i (u (pred i)) (u i) else 1 with hg
+    have hsplit : ∀ u : ι → X, ∏ j ∈ J, K j (u (pred j)) (u j) =
+        g u * ∏ j ∈ J.erase i, K j (u (pred j)) (u j) := fun u ↦ by
+      by_cases hi : i ∈ J
+      · rw [hg, ← mul_prod_erase J _ hi]; simp only [hi, ite_true]
+      · rw [hg, erase_eq_of_notMem hi]; simp only [hi, ite_false, one_mul]
+    have hP : ∀ u : ι → X, 0 ≤ ∏ j ∈ J.erase i, K j (u (pred j)) (u j) := fun u ↦
+      prod_nonneg fun _ _ ↦ hK0 _ _ _
+    -- the sum over the value of `i`
+    have hone : ∀ (c : ℝ), (∀ u, ∑ y, g (update u i y) * I 𝒞 (update u i y) ≤ c * I 𝒞' u) →
+        ∑ u : ι → X, (∏ j ∈ J, K j (u (pred j)) (u j)) * I 𝒞 u ≤ c / Fintype.card X *
+          ∑ u : ι → X, (∏ j ∈ J.erase i, K j (u (pred j)) (u j)) * I 𝒞' u := fun c hc ↦
+      sum_le_of_update i (H := fun u ↦ g u * I 𝒞 u) (fun u y ↦ by rw [hsplit, h4]; ring) hP hc
+    have hpi : i ∈ J → pred i ≠ i := fun hi h ↦ by
+      have := hr i hi; rw [h] at this; exact this.ne rfl
+    rcases 𝒟.eq_empty_or_nonempty with hD | hD
+    · -- no condition
+      have hCC : 𝒞' = 𝒞 := filter_eq_self.2 fun c hc hi ↦
+        notMem_empty c (hD ▸ mem_filter.2 ⟨hc, hi⟩)
+      refine (hone (Fintype.card X) fun u ↦ ?_).trans ?_
+      · rw [← hCC]
+        simp only [hI', ← sum_mul]
+        refine mul_le_mul_of_nonneg_right (le_of_eq ?_) (hI0 _ _)
+        by_cases hi : i ∈ J
+        · simp only [hg, hi, ite_true, update_self, update_of_ne (hpi hi), hK]
+        · simp only [hg, hi, ite_false, sum_const, card_univ, nsmul_eq_mul, mul_one]
+      · rw [div_self hq.ne', one_mul]
+        rw [hCC] at key ⊢; exact key
+    · -- the conditions with the value of `i`
+      obtain ⟨c₀, hc₀⟩ := hD
+      obtain ⟨hc1, hc2⟩ := mem_filter.1 hc₀
+      refine (hone (k * κ) fun u ↦ ?_).trans ?_
+      · refine sum_mul_le_of_card hk0 (hI0 _ _) (fun y ↦ ?_) (fun y ↦ hI0 _ _) (fun y ↦ ?_)
+          (by convert H.card_le c₀ i hc2 u)
+        · simp only [hg]; split_ifs; exacts [hKk _ _ _, hk]
+        · rw [← hI' u y]
+          exact ite_forall_le (filter_subset _ _) hc1 fun c ↦ sat c (update u i y)
+      · have h6 := hpay i 𝒟 ((filter_subset _ _).trans h𝒞₀) ⟨c₀, hc₀⟩ fun c hc ↦
+          ⟨(mem_filter.1 hc).2, fun x hx ↦
+            hmax x (h𝒞 (mem_biUnion.2 ⟨c, (mem_filter.1 hc).1, hx⟩))⟩
+        have hnn : ∀ s : Finset ι, 0 ≤ ∏ x ∈ s, ξ x := fun s ↦ prod_nonneg fun x _ ↦ h0 x
+        have h7 : (∏ x ∈ 𝒟.biUnion bd, ξ x) * ∏ x ∈ 𝒞'.biUnion bd, ξ x ≤
+            ∏ x ∈ 𝒞.biUnion bd, ξ x := prod_biUnion_filter_le h0 h1 𝒞 (i ∈ bd ·)
+        calc _ ≤ (∏ x ∈ 𝒟.biUnion bd, ξ x) * ((Fintype.card X : ℝ) ^ Fintype.card ι *
+              ∏ x ∈ 𝒞'.biUnion bd, ξ x) := mul_le_mul h6 key (sum_nonneg fun u _ ↦
+                mul_nonneg (hP u) (hI0 _ _)) (hnn _)
+          _ = (Fintype.card X : ℝ) ^ Fintype.card ι * ((∏ x ∈ 𝒟.biUnion bd, ξ x) *
+              ∏ x ∈ 𝒞'.biUnion bd, ξ x) := by ring
+          _ ≤ _ := mul_le_mul_of_nonneg_left h7 (by positivity)
 
 end Edges
 
@@ -404,6 +565,21 @@ theorem isStepKernel_one [Fintype X] : IsStepKernel (fun (_ : E) (_ _ : X) ↦ 1
 theorem runWeight_one (u : Run c → X) : runWeight (fun _ _ _ ↦ 1) c u = 1 :=
   prod_const_one
 
+open scoped Classical in
+/-- The weight as a product over the runs that begin after a cut. -/
+theorem prod_cuts_eq_runWeight (u : Run c → X) : ∏ x ∈ c.image fun y ↦ run c y.1 (y.2 + 1),
+    K x.val.1 (u (run c x.val.1 (x.val.2 - 1))) (u x) = runWeight K c u := by
+  have hval : ∀ y ∈ c, (run c y.1 (y.2 + 1)).val = (y.1, y.2 + 1) := fun y hy ↦
+    Prod.ext rfl (first_succ_of_mem hy)
+  have hinj : Set.InjOn (fun y : E × ℕ ↦ run c y.1 (y.2 + 1)) c := fun y hy y' hy' h ↦ by
+    have h1 := congrArg Subtype.val h
+    simp only [hval y hy, hval y' hy', Prod.mk.injEq, Nat.succ_inj] at h1
+    exact Prod.ext h1.1 h1.2
+  rw [prod_image hinj]
+  refine prod_congr rfl fun y hy ↦ ?_
+  simp only [hval y hy, Nat.add_sub_cancel]
+  rfl
+
 variable [Fintype X] [Nonempty X]
 
 /-- **The runs outside of `S` can be summed out.** -/
@@ -413,10 +589,6 @@ theorem sum_runWeight_le (hK : IsStepKernel K k) {S : Finset (Run c)} {F : (Run 
   classical
   have hval : ∀ y ∈ c, (run c y.1 (y.2 + 1)).val = (y.1, y.2 + 1) := fun y hy ↦
     Prod.ext rfl (first_succ_of_mem hy)
-  have hinj : Set.InjOn (fun y : E × ℕ ↦ run c y.1 (y.2 + 1)) c := fun y hy y' hy' h ↦ by
-    have h1 := congrArg Subtype.val h
-    simp only [hval y hy, hval y' hy', Prod.mk.injEq, Nat.succ_inj] at h1
-    exact Prod.ext h1.1 h1.2
   have h1 := sum_edges_le (ι := Run c) (pred := fun x ↦ run c x.val.1 (x.val.2 - 1))
     (rank := fun x ↦ x.val.2) (K := fun x ↦ K x.val.1) hK.one_le (fun _ ↦ hK.nonneg _)
     (fun _ ↦ hK.le _) (fun _ ↦ hK.sum_eq _) hF hS _ (c.image fun y ↦ run c y.1 (y.2 + 1)) rfl
@@ -424,37 +596,46 @@ theorem sum_runWeight_le (hK : IsStepKernel K k) {S : Finset (Run c)} {F : (Run 
       obtain ⟨y, hy, rfl⟩ := mem_image.1 hx
       rw [hval y hy]
       exact Nat.lt_succ_of_le (first_le c y.1 y.2)
-  have h2 : ∀ u : Run c → X, ∏ x ∈ c.image fun y ↦ run c y.1 (y.2 + 1),
-      K x.val.1 (u (run c x.val.1 (x.val.2 - 1))) (u x) = runWeight K c u := fun u ↦ by
-    rw [prod_image hinj]
-    refine prod_congr rfl fun y hy ↦ ?_
-    simp only [hval y hy, Nat.add_sub_cancel]
-    rfl
-  simp only [h2] at h1
+  simp only [prod_cuts_eq_runWeight] at h1
   refine h1.trans (mul_le_mul_of_nonneg_right ?_ (sum_nonneg fun u _ ↦ hF u))
   exact pow_le_pow_right₀ hK.one_le (card_le_card inter_subset_right)
 
 end Weight
 
-variable [Fintype X] [DecidableEq X] [Nonempty X]
+/-! ### What a family of conditions pays -/
+
+section Pays
+
+variable [Fintype X]
+
+variable (K : E → X → X → ℝ) (bd flat r) (ξ : E → ℝ) in
+open scoped Classical in
+/-- **The conditions pay for their runs**: the values of the runs that satisfy the conditions of a
+family are at most the part `∏ ξ e` of all values, with a factor `ξ e` for every run in one of the
+conditions, and with the weight of the kernel. -/
+def Pays : Prop :=
+  ∀ c : Finset (E × ℕ), ∀ 𝒞 ⊆ conds (P := P) bd c,
+    ∑ u : Run c → X, runWeight K c u * (if ∀ j ∈ 𝒞, Holds flat r j u then 1 else 0) ≤
+      (Fintype.card X : ℝ) ^ (Fintype.card E + #c) *
+        ∏ x ∈ 𝒞.biUnion (condRuns bd r), ξ x.val.1
+
+variable [DecidableEq X] [Nonempty X] {K : E → X → X → ℝ} {k : ℝ} {ξ : E → ℝ} {κ : ℕ}
+
+theorem card_run (c : Finset (E × ℕ)) : Fintype.card (Run c) = Fintype.card E + #c := by
+  rw [Fintype.card_coe, card_starts]
 
 open scoped Classical in
-/-- **The sum over the values of the runs**, with the weight of a kernel, by the set of the bound
-ones. -/
-theorem sum_bound_le {K : E → X → X → ℝ} {k : ℝ} (hK : IsStepKernel K k)
-    (hflat : ∀ p g g', (∀ e ∈ bd p, g e = g' e) → flat p g → flat p g')
-    {κ : ℕ} (hκ : 1 ≤ κ)
+/-- **The payment by independent values**, with a factor `k` for every run. The conditions are
+counted in an order that is not that of the time. -/
+theorem pays_of_count (hK : IsStepKernel K k)
+    (hflat : ∀ p g g', (∀ e ∈ bd p, g e = g' e) → flat p g → flat p g') (hκ : 1 ≤ κ)
     (hval : ∀ p, ∀ e ∈ bd p, ∀ g, #(univ.filter fun x ↦ flat p (update g e x)) ≤ κ)
-    {m : ℕ} (hm : ∀ e, #(univ.filter fun p ↦ e ∈ bd p) ≤ m) {ξ : E → ℝ} (h0 : ∀ e, 0 ≤ ξ e)
-    (h1 : ∀ e, ξ e ≤ 1) (hξ : ∀ p, κ / (Fintype.card X : ℝ) ≤ ∏ e ∈ bd p, ξ e)
-    (hξ2 : ∀ e, κ / (Fintype.card X : ℝ) ≤ ξ e ^ 2) {F : Finset (Run c) → ℝ} (hF : ∀ S, 0 ≤ F S) :
-    ∑ u : Run c → X, runWeight K c u * F (bound bd flat r u) ≤
-      (Fintype.card X : ℝ) ^ (Fintype.card E + #c) *
-        ∑ S, F S * ∏ x ∈ S, (2 ^ (m + 1) * (k * ξ x.val.1)) := by
+    (h0 : ∀ e, 0 ≤ ξ e) (h1 : ∀ e, ξ e ≤ 1)
+    (hξ : ∀ p, κ / (Fintype.card X : ℝ) ≤ ∏ e ∈ bd p, ξ e)
+    (hξ2 : ∀ e, κ / (Fintype.card X : ℝ) ≤ ξ e ^ 2) : Pays bd flat r K fun e ↦ k * ξ e := by
+  intro c 𝒞 h𝒞
   have hk0 : 0 ≤ k := zero_le_one.trans hK.one_le
   set q : ℝ := (Fintype.card X : ℝ) with hq
-  have hcard : Fintype.card (Run c) = Fintype.card E + #c := by
-    rw [Fintype.card_coe, card_starts]
   have hpay : ∀ k ∈ conds bd c, κ / q ≤ ∏ x ∈ condRuns bd r k, ξ x.val.1 := fun k hk ↦ by
     have hk := (mem_filter.1 hk).2
     rcases k with ⟨x, p⟩ | x
@@ -469,13 +650,113 @@ theorem sum_bound_le {K : E → X → X → ℝ} {k : ℝ} (hK : IsStepKernel K 
       · rw [prod_pair h4, sq]
         rfl
   have hdet := determines (c := c) (r := r) (bd := bd) hflat hκ hval
+  set T := 𝒞.biUnion (condRuns bd r) with hT
+  set I : (Run c → X) → ℝ := fun u ↦ if ∀ j ∈ 𝒞, Holds flat r j u then 1 else 0 with hI
+  have hI0 : ∀ u, 0 ≤ I u := fun u ↦ by simp only [hI]; split_ifs <;> norm_num
+  have h4 : ∑ u, runWeight K c u * I u ≤ k ^ #T * ∑ u, I u := by
+    refine sum_runWeight_le hK hI0 fun u u' h ↦ ?_
+    refine if_congr (forall₂_congr fun j hj ↦ ?_) rfl rfl
+    have h6 : ∀ x ∈ condRuns bd r j, u x = u' x := fun x hx ↦ h x (mem_biUnion.2 ⟨j, hj, hx⟩)
+    exact ⟨hdet.congr j u u' h6, hdet.congr j u' u fun x hx ↦ (h6 x hx).symm⟩
+  have h5 : ∑ u, I u ≤ q ^ (Fintype.card E + #c) * ∏ x ∈ T, ξ x.val.1 := by
+    have h6 := ConstraintCount.card_sat_le hdet (ξ := fun x ↦ ξ x.val.1) (fun x ↦ h0 _)
+      (fun x ↦ h1 _) 𝒞 fun k hk ↦ hpay k (h𝒞 hk)
+    rw [card_run] at h6
+    refine le_trans (le_of_eq ?_) h6
+    rw [hI, sum_boole]
+    congr 2
+  refine h4.trans ((mul_le_mul_of_nonneg_left h5 (pow_nonneg hk0 _)).trans_eq ?_)
+  rw [prod_mul_distrib, prod_const]
+  ring
+
+open scoped Classical in
+/-- **The payment in the order of the time**, with one factor `k` for all conditions that are
+satisfied by the value of one run. So the bound depends on `k κ / q` only. Every constraint has at
+most `v` variables and every variable is in at most `m` constraints. -/
+theorem pays_of_time (hK : IsStepKernel K k)
+    (hflat : ∀ p g g', (∀ e ∈ bd p, g e = g' e) → flat p g → flat p g') (hκ : 1 ≤ κ)
+    (hval : ∀ p, ∀ e ∈ bd p, ∀ g, #(univ.filter fun x ↦ flat p (update g e x)) ≤ κ)
+    {m v : ℕ} (hm : ∀ e, #(univ.filter fun p ↦ e ∈ bd p) ≤ m) (hv : ∀ p, #(bd p) ≤ v) {ζ : ℝ}
+    (hζ : 0 ≤ ζ) (hξ : ∀ e, ζ ≤ ξ e) (h1 : ∀ e, ξ e ≤ 1)
+    (hpay : k * κ / (Fintype.card X : ℝ) ≤ ζ ^ (m * v + 2)) : Pays bd flat r K ξ := by
+  intro c 𝒞 h𝒞
+  have h0 : ∀ e, 0 ≤ ξ e := fun e ↦ hζ.trans (hξ e)
+  have hlast : ∀ i : Run c, ∀ 𝒟 ⊆ conds (P := P) bd c, 𝒟.Nonempty →
+      (∀ j ∈ 𝒟, i ∈ condRuns bd r j ∧ ∀ x ∈ condRuns bd r j, x.val.2 ≤ i.val.2) →
+        k * κ / Fintype.card X ≤ ∏ x ∈ 𝒟.biUnion (condRuns bd r), ξ x.val.1 := fun i 𝒟 h𝒟 hne h ↦ by
+    have hζ1 : ζ ≤ 1 := (hξ i.val.1).trans (h1 _)
+    set A := (univ.filter fun p ↦ i.val.1 ∈ bd p).biUnion (fun p ↦
+      (bd p).image fun e ↦ run c e i.val.2) ∪ {run c i.val.1 (slabOf r i.val.2), i} with hA
+    have hsub : 𝒟.biUnion (condRuns bd r) ⊆ A := fun y hy ↦ by
+      obtain ⟨j, hj, hyj⟩ := mem_biUnion.1 hy
+      obtain ⟨hij, hjm⟩ := h j hj
+      have hjc := (mem_filter.1 (h𝒟 hj)).2
+      rcases j with ⟨x, p⟩ | x
+      · have hx : x ∈ condRuns bd r (.inl (x, p)) := mem_image.2 ⟨x.val.1, hjc, run_self x⟩
+        obtain ⟨e, he, hei⟩ := mem_image.1 hij
+        have h2 : i.val.1 = e := by rw [← hei]; rfl
+        have h3 : i.val.2 ≤ x.val.2 := by rw [← hei]; exact first_le c e x.val.2
+        have h4 : x.val.2 = i.val.2 := le_antisymm (hjm x hx) h3
+        refine mem_union_left _ (mem_biUnion.2 ⟨p, mem_filter.2 ⟨mem_univ _, h2 ▸ he⟩, ?_⟩)
+        rw [← h4]
+        exact hyj
+      · have hx0 : x.val.2 ≠ 0 := hjc
+        have hx : x ∈ condRuns bd r (.inr x) := by simp [condRuns, hx0]
+        have h2 := hjm x hx
+        simp only [condRuns, hx0, ite_false, mem_insert, mem_singleton] at hij hyj
+        have h3 : i = x := by
+          rcases hij with h3 | h3
+          · exfalso
+            have h4 : i.val.2 ≤ slabOf r x.val.2 := by rw [h3]; exact first_le c _ _
+            exact absurd (h4.trans_lt (slabOf_lt r hx0)) (not_lt.2 h2)
+          · exact h3
+        refine mem_union_right _ ?_
+        rw [h3]
+        simpa using hyj
+    have hcard : #(𝒟.biUnion (condRuns bd r)) ≤ m * v + 2 := by
+      refine (card_le_card hsub).trans ((card_union_le _ _).trans (add_le_add ?_ card_le_two))
+      exact (card_biUnion_le_card_mul _ _ v fun p _ ↦ card_image_le.trans (hv p)).trans
+        (Nat.mul_le_mul_right v (hm _))
+    calc _ ≤ ζ ^ (m * v + 2) := hpay
+      _ ≤ ζ ^ #(𝒟.biUnion (condRuns bd r)) := pow_le_pow_of_le_one hζ hζ1 hcard
+      _ = ∏ _x ∈ 𝒟.biUnion (condRuns bd r), ζ := (prod_const ζ).symm
+      _ ≤ _ := prod_le_prod₀ (fun _ _ ↦ hζ) fun x _ ↦ hξ _
+  have hval' : ∀ y ∈ c, (run c y.1 (y.2 + 1)).val = (y.1, y.2 + 1) := fun y hy ↦
+    Prod.ext rfl (first_succ_of_mem hy)
+  have h2 := sum_edges_sat_le (determines (c := c) (r := r) (bd := bd) hflat hκ hval)
+    (pred := fun x ↦ run c x.val.1 (x.val.2 - 1)) (rank := fun x ↦ x.val.2)
+    (K := fun x ↦ K x.val.1) hK.one_le (fun _ ↦ hK.nonneg _) (fun _ ↦ hK.le _)
+    (fun _ ↦ hK.sum_eq _) (ξ := fun x ↦ ξ x.val.1) (fun _ ↦ h0 _) (fun _ ↦ h1 _) hlast _ univ
+    (c.image fun y ↦ run c y.1 (y.2 + 1)) 𝒞 rfl (subset_univ _) h𝒞 (subset_univ _) fun x hx ↦ by
+      obtain ⟨y, hy, rfl⟩ := mem_image.1 hx
+      rw [hval' y hy]
+      exact Nat.lt_succ_of_le (first_le c y.1 y.2)
+  simp only [prod_cuts_eq_runWeight, card_run] at h2
+  exact h2
+
+end Pays
+
+/-! ### The sum over the bound runs -/
+
+variable [Fintype X] {K : E → X → X → ℝ} {ξ : E → ℝ}
+
+open scoped Classical in
+/-- **The sum over the values of the runs**, with the weight of a kernel, by the set of the bound
+ones. -/
+theorem sum_bound_le (hK : ∀ e a b, 0 ≤ K e a b) (hpay : Pays bd flat r K ξ) {m : ℕ}
+    (hm : ∀ e, #(univ.filter fun p ↦ e ∈ bd p) ≤ m) (h0 : ∀ e, 0 ≤ ξ e)
+    {F : Finset (Run c) → ℝ} (hF : ∀ S, 0 ≤ F S) :
+    ∑ u : Run c → X, runWeight K c u * F (bound bd flat r u) ≤
+      (Fintype.card X : ℝ) ^ (Fintype.card E + #c) *
+        ∑ S, F S * ∏ x ∈ S, (2 ^ (m + 1) * ξ x.val.1) := by
+  set q : ℝ := (Fintype.card X : ℝ) with hq
   set sat : (Run c → X) → Finset (Cond P c) := fun u ↦
     (conds bd c).filter fun k ↦ Holds flat r k u with hsat
   have hsub : ∀ u, sat u ∈ (conds bd c).powerset := fun u ↦ mem_powerset.2 (filter_subset _ _)
   have h2 : ∀ 𝒞 ∈ (conds bd c).powerset,
       ∑ u with sat u = 𝒞, runWeight K c u * F (bound bd flat r u) ≤
         q ^ (Fintype.card E + #c) * (F (𝒞.biUnion (condRuns bd r)) *
-          ∏ x ∈ 𝒞.biUnion (condRuns bd r), (k * ξ x.val.1)) := fun 𝒞 h𝒞 ↦ by
+          ∏ x ∈ 𝒞.biUnion (condRuns bd r), ξ x.val.1) := fun 𝒞 h𝒞 ↦ by
     set T := 𝒞.biUnion (condRuns bd r) with hT
     set I : (Run c → X) → ℝ := fun u ↦ if ∀ j ∈ 𝒞, Holds flat r j u then 1 else 0 with hI
     have hI0 : ∀ u, 0 ≤ I u := fun u ↦ by simp only [hI]; split_ifs <;> norm_num
@@ -489,23 +770,9 @@ theorem sum_bound_le {K : E → X → X → ℝ} {k : ℝ} (hK : IsStepKernel K 
           exact (mem_filter.1 hj).2
         have h5 : bound bd flat r u = T := by rw [hT, ← hu, bound]
         rw [h4, h5, mul_one, mul_comm]
-      · exact mul_nonneg (hF _) (mul_nonneg (runWeight_nonneg hK.nonneg u) (hI0 u))
-    have h4 : ∑ u, runWeight K c u * I u ≤ k ^ #T * ∑ u, I u := by
-      refine sum_runWeight_le hK hI0 fun u u' h ↦ ?_
-      refine if_congr (forall₂_congr fun j hj ↦ ?_) rfl rfl
-      have h6 : ∀ x ∈ condRuns bd r j, u x = u' x := fun x hx ↦ h x (mem_biUnion.2 ⟨j, hj, hx⟩)
-      exact ⟨hdet.congr j u u' h6, hdet.congr j u' u fun x hx ↦ (h6 x hx).symm⟩
-    have h5 : ∑ u, I u ≤ q ^ (Fintype.card E + #c) * ∏ x ∈ T, ξ x.val.1 := by
-      have h6 := ConstraintCount.card_sat_le hdet (ξ := fun x ↦ ξ x.val.1) (fun x ↦ h0 _)
-        (fun x ↦ h1 _) 𝒞 fun k hk ↦ hpay k (mem_powerset.1 h𝒞 hk)
-      rw [hcard] at h6
-      refine le_trans (le_of_eq ?_) h6
-      rw [hI, sum_boole]
-      congr 2
-    refine h3.trans ((mul_le_mul_of_nonneg_left (h4.trans (mul_le_mul_of_nonneg_left h5
-      (pow_nonneg hk0 _))) (hF T)).trans_eq ?_)
-    rw [prod_mul_distrib, prod_const]
-    ring
+      · exact mul_nonneg (hF _) (mul_nonneg (runWeight_nonneg hK u) (hI0 u))
+    have h4 := hpay c 𝒞 (mem_powerset.1 h𝒞)
+    exact h3.trans ((mul_le_mul_of_nonneg_left h4 (hF T)).trans_eq (by ring))
   rw [← sum_fiberwise_of_maps_to (fun u _ ↦ hsub u)]
   refine (sum_le_sum h2).trans ?_
   rw [← mul_sum]
@@ -513,8 +780,8 @@ theorem sum_bound_le {K : E → X → X → ℝ} {k : ℝ} (hK : IsStepKernel K 
   rw [← sum_fiberwise_of_maps_to (g := fun 𝒞 ↦ 𝒞.biUnion (condRuns bd r)) (fun 𝒞 _ ↦ mem_univ _)]
   refine sum_le_sum fun S _ ↦ ?_
   have h6 : ∀ 𝒞 ∈ (conds bd c).powerset.filter (fun 𝒞 ↦ 𝒞.biUnion (condRuns bd r) = S),
-      F (𝒞.biUnion (condRuns bd r)) * ∏ x ∈ 𝒞.biUnion (condRuns bd r), (k * ξ x.val.1) =
-        F S * ∏ x ∈ S, (k * ξ x.val.1) := fun 𝒞 h ↦ by rw [(mem_filter.1 h).2]
+      F (𝒞.biUnion (condRuns bd r)) * ∏ x ∈ 𝒞.biUnion (condRuns bd r), ξ x.val.1 =
+        F S * ∏ x ∈ S, ξ x.val.1 := fun 𝒞 h ↦ by rw [(mem_filter.1 h).2]
   have h7 : #((conds bd c).powerset.filter fun 𝒞 ↦ 𝒞.biUnion (condRuns bd r) = S) ≤
       2 ^ ((m + 1) * #S) := by
     have h8 : (conds bd c).powerset.filter (fun 𝒞 ↦ 𝒞.biUnion (condRuns bd r) = S) ⊆
@@ -525,12 +792,12 @@ theorem sum_bound_le {K : E → X → X → ℝ} {k : ℝ} (hK : IsStepKernel K 
     refine (card_le_card h8).trans ?_
     rw [card_powerset]
     exact Nat.pow_le_pow_right two_pos (card_conds_le hm S)
-  have hP : 0 ≤ ∏ x ∈ S, (k * ξ x.val.1) := prod_nonneg fun x _ ↦ mul_nonneg hk0 (h0 _)
-  have h8 : ∏ x ∈ S, ((2 : ℝ) ^ (m + 1) * (k * ξ x.val.1)) =
-      2 ^ ((m + 1) * #S) * ∏ x ∈ S, (k * ξ x.val.1) := by
+  have hP : 0 ≤ ∏ x ∈ S, ξ x.val.1 := prod_nonneg fun x _ ↦ h0 _
+  have h8 : ∏ x ∈ S, ((2 : ℝ) ^ (m + 1) * ξ x.val.1) =
+      2 ^ ((m + 1) * #S) * ∏ x ∈ S, ξ x.val.1 := by
     rw [prod_mul_distrib, prod_const, ← pow_mul]
   rw [sum_congr rfl h6, sum_const, nsmul_eq_mul, h8]
-  calc _ ≤ (2 : ℝ) ^ ((m + 1) * #S) * (F S * ∏ x ∈ S, (k * ξ x.val.1)) :=
+  calc _ ≤ (2 : ℝ) ^ ((m + 1) * #S) * (F S * ∏ x ∈ S, ξ x.val.1) :=
         mul_le_mul_of_nonneg_right (by exact_mod_cast h7) (mul_nonneg (hF S) hP)
     _ = _ := by ring
 

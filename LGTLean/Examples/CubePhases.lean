@@ -337,12 +337,12 @@ theorem slab_zero (g : Hist G d ℓ ℓ r) (n : ZMod (2 * ℓ)) :
 
 variable {A B Λ w ε z θ ξl ξv u : ℝ}
 
-variable {n : ℕ} {K : G → G → ℝ}
+variable {n : ℝ} {K : G → G → ℝ}
 
 /-- **The estimate of bad cubes as it is used.** -/
-theorem bad_le (hn : 1 ≤ n) (hK : IsLinkKernel K n)
-    (hG : SquareValues.IsBounded G κ) (hd : 2 ≤ d)
-    (H : CostsFor (κ * n ^ 4) (Fintype.card G) d r x y β η A B Λ w ε z θ ξl ξv)
+theorem bad_le (hK : IsLinkKernel K n)
+    (hpay : CubePays d ℓ r K ξl ξv) (hd : 2 ≤ d)
+    (H : CostsFor κ (Fintype.card G) d r x y β η A B Λ w ε z θ ξl ξv)
     (hΛ : Λ = β * B ^ 4 ∨ Λ = A ^ 4 * B ^ 4 ∨ Λ = β * η ^ 4) (hu0 : 0 ≤ u)
     (hcost : badCost (Fintype.card G) d ℓ r x y w ε z θ ≤ u ^ 4)
     (S : Finset (Fin (d + 1) → ZMod (2 * ℓ))) :
@@ -359,7 +359,7 @@ theorem bad_le (hn : 1 ≤ n) (hK : IsLinkKernel K n)
     have := one_pos.trans_le H.one_le_w
     unfold badCost
     positivity
-  have h1 := sum_bad_kernel_le (G := G) (ℓ := ℓ) (m := ℓ) hn hK hG hd H hΛ
+  have h1 := sum_bad_kernel_le (G := G) (ℓ := ℓ) (m := ℓ) hK hpay hd H hΛ
     (S.map ⟨toCube, toCube_injective⟩)
   rw [card_map] at h1
   refine le_trans (le_of_eq ?_) (h1.trans (mul_le_mul_of_nonneg_left
@@ -373,10 +373,10 @@ theorem bad_le (hn : 1 ≤ n) (hK : IsLinkKernel K n)
 /-- **The density of events that show the phase is nearly zero or nearly one.** The event `Q i`
 depends on the cube `cube i`, and in a cube that is not bad it holds at the beginning of the slab
 exactly in the phase `τ`, or exactly in the two others. -/
-theorem density_kernel_le {ι : Type*} [Fintype ι] [Nonempty ι] (hn : 1 ≤ n) (hK : IsLinkKernel K n)
-    (hG : SquareValues.IsBounded G κ)
+theorem density_kernel_le {ι : Type*} [Fintype ι] [Nonempty ι] (hK : IsLinkKernel K n)
+    (hpay : CubePays d ℓ r K ξl ξv)
     (hd : 2 ≤ d)
-    (H : CostsFor (κ * n ^ 4) (Fintype.card G) d r x y β η A B Λ w ε z θ ξl ξv)
+    (H : CostsFor κ (Fintype.card G) d r x y β η A B Λ w ε z θ ξl ξv)
     (hΛ : Λ = β * B ^ 4 ∨ Λ = A ^ 4 * B ^ 4 ∨ Λ = β * η ^ 4) (hu0 : 0 ≤ u)
     (hu : 32 * Real.exp 1 * u ≤ 1)
     (hcost : badCost (Fintype.card G) d ℓ r x y w ε z θ ≤ u ^ 4)
@@ -412,7 +412,7 @@ theorem density_kernel_le {ι : Type*} [Fintype ι] [Nonempty ι] (hn : 1 ≤ n)
       InPhase hd r σ b (slab g n) := fun σ g b n ↦ by
     rw [PhaseAt, space_atSlab, time_atSlab]
   have key := separated_le (hd := hd) hK.nonneg hx hy hβ0.le hη0.le hu0 hu hz0
-    (bad_le hn hK hG hd H hΛ hu0 hcost) τ (atSlab (cube i) n) (atSlab (cube i') n')
+    (bad_le hK hpay hd H hΛ hu0 hcost) τ (atSlab (cube i) n) (atSlab (cube i') n')
     {g | Q i (CircleLaw.conf g (slabStart ℓ r n)) ∧ ¬ Q i' (CircleLaw.conf g (slabStart ℓ r n'))}
     fun g hg b1 b2 b3 ↦ ?_
   · simpa only [congrFun hlaw, hlaw] using key
@@ -439,9 +439,9 @@ theorem density_kernel_le {ι : Type*} [Fintype ι] [Nonempty ι] (hn : 1 ≤ n)
 
 /-- **The density of the aligned links is nearly zero or nearly one**, for new
 values of the links with a kernel. -/
-theorem aligned_density_kernel_le (hn : 1 ≤ n) (hK : IsLinkKernel K n)
-    (hG : SquareValues.IsBounded G κ) (hd : 2 ≤ d)
-    (H : CostsFor (κ * n ^ 4) (Fintype.card G) d r x y β η A B Λ w ε z θ ξl ξv)
+theorem aligned_density_kernel_le (hK : IsLinkKernel K n)
+    (hpay : CubePays d ℓ r K ξl ξv) (hd : 2 ≤ d)
+    (H : CostsFor κ (Fintype.card G) d r x y β η A B Λ w ε z θ ξl ξv)
     (hΛ : Λ = β * B ^ 4 ∨ Λ = A ^ 4 * B ^ 4 ∨ Λ = β * η ^ 4) (hu0 : 0 ≤ u)
     (hu : 32 * Real.exp 1 * u ≤ 1)
     (hcost : badCost (Fintype.card G) d ℓ r x y w ε z θ ≤ u ^ 4)
@@ -453,15 +453,15 @@ theorem aligned_density_kernel_le (hn : 1 ≤ n) (hK : IsLinkKernel K n)
       2 * (peierls d * u *
         ∑ g : Hist G d ℓ ℓ r, kernelWeight K x y β (η ^ linkDegree d) g) := by
   have : Nonempty (Link (2 * ℓ) d) := ⟨(0, ⟨0, by omega⟩)⟩
-  exact density_kernel_le hn hK hG hd H hΛ hu0 hu hcost hpos _ (fun e ↦ e.1) .higgs (· = .higgs)
+  exact density_kernel_le hK hpay hd H hΛ hu0 hu hcost hpos _ (fun e ↦ e.1) .higgs (· = .higgs)
     (.inl fun _ ↦ Iff.rfl) fun e σ s h ↦ aligned_iff_phase h ⟨rfl, fun _ _ ↦ near_self _⟩
       (Nat.zero_le r)
 
 /-- **The density of the flat plaquettes is nearly zero or nearly one**, for new
 values of the links with a kernel. -/
-theorem flat_density_kernel_le (hn : 1 ≤ n) (hK : IsLinkKernel K n)
-    (hG : SquareValues.IsBounded G κ) (hd : 2 ≤ d)
-    (H : CostsFor (κ * n ^ 4) (Fintype.card G) d r x y β η A B Λ w ε z θ ξl ξv)
+theorem flat_density_kernel_le (hK : IsLinkKernel K n)
+    (hpay : CubePays d ℓ r K ξl ξv) (hd : 2 ≤ d)
+    (H : CostsFor κ (Fintype.card G) d r x y β η A B Λ w ε z θ ξl ξv)
     (hΛ : Λ = β * B ^ 4 ∨ Λ = A ^ 4 * B ^ 4 ∨ Λ = β * η ^ 4) (hu0 : 0 ≤ u)
     (hu : 32 * Real.exp 1 * u ≤ 1)
     (hcost : badCost (Fintype.card G) d ℓ r x y w ε z θ ≤ u ^ 4)
@@ -474,7 +474,7 @@ theorem flat_density_kernel_le (hn : 1 ≤ n) (hK : IsLinkKernel K n)
         ∑ g : Hist G d ℓ ℓ r, kernelWeight K x y β (η ^ linkDegree d) g) := by
   have : Nonempty (Square (2 * ℓ) d) :=
     ⟨(0, ⟨(⟨0, by omega⟩, ⟨1, by omega⟩), Fin.mk_lt_mk.2 one_pos⟩)⟩
-  exact density_kernel_le hn hK hG hd H hΛ hu0 hu hcost hpos _ (fun p ↦ p.1) .confined
+  exact density_kernel_le hK hpay hd H hΛ hu0 hu hcost hpos _ (fun p ↦ p.1) .confined
     (· ≠ .confined)
     (.inr fun _ ↦ Iff.rfl)
     fun p σ s h ↦ flat_iff_phase h ⟨rfl, rfl, fun _ _ _ ↦ near_self _⟩ (Nat.zero_le r)
@@ -500,8 +500,8 @@ theorem aligned_density_le (hG : SquareValues.IsBounded G κ) (hd : 2 ≤ d)
         (1 - CircleLaw.density (squares (2 * ℓ) d).Aligned g)) ≤
       2 * (peierls d * u *
         ∑ g : Hist G d ℓ ℓ r, CircleLaw.law (byType x y) (conWeight β (η ^ linkDegree d)) g) := by
-  have h1 := aligned_density_kernel_le le_rfl (by simpa using isLinkKernel_one) hG hd
-    (by simpa using H) hΛ hu0 hu hcost (isPosRate_one H.x_nonneg H.y_nonneg)
+  have h1 := aligned_density_kernel_le isLinkKernel_one (cubePays_one hG H) hd H hΛ
+    hu0 hu hcost (isPosRate_one H.x_nonneg H.y_nonneg)
   simpa only [kernelWeight_one, histWeight_eq_law] using h1
 
 /-- **The density of the flat plaquettes is nearly zero or nearly one.** -/
@@ -515,8 +515,8 @@ theorem flat_density_le (hG : SquareValues.IsBounded G κ) (hd : 2 ≤ d)
         (1 - CircleLaw.density (squares (2 * ℓ) d).Flat g)) ≤
       2 * (peierls d * u *
         ∑ g : Hist G d ℓ ℓ r, CircleLaw.law (byType x y) (conWeight β (η ^ linkDegree d)) g) := by
-  have h1 := flat_density_kernel_le le_rfl (by simpa using isLinkKernel_one) hG hd
-    (by simpa using H) hΛ hu0 hu hcost (isPosRate_one H.x_nonneg H.y_nonneg)
+  have h1 := flat_density_kernel_le isLinkKernel_one (cubePays_one hG H) hd H hΛ
+    hu0 hu hcost (isPosRate_one H.x_nonneg H.y_nonneg)
   simpa only [kernelWeight_one, histWeight_eq_law] using h1
 
 end Two

@@ -23,8 +23,7 @@ value to each variable at each of the times `ℤ/(2 m r)`, in `2 m` slabs of `r`
 * `LGT.ReflectedCells.System.sum_bad_le`: **if this bound is at most the part `u ^ N` of a lower
   bound `Z₀` of the total weight, `N` the number of the cells, then for every set `A` of cells in
   the slabs the histories for which all cells in `A` are bad have at most the part `u ^ #A` of the
-  total
-  weight.** The number of the slabs is independent of the side of the torus.
+  total weight.** The number of the slabs is independent of the side of the torus.
 -/
 
 open Finset Function ReflectionMaximum
@@ -171,12 +170,12 @@ theorem isBadCellAt_toPath (𝒮 : System I ℓ bd flat var con kinds x γ) {g :
 
 open scoped Classical in
 /-- **The weight of the histories for which all cells are bad.** -/
-theorem sum_all_bad_le {x : E → ℝ} (hx : ∀ e, 0 ≤ x e) {K : E → X → X → ℝ} {k : ℝ}
-    (hK : RunConstraints.IsStepKernel K k)
+theorem sum_all_bad_le {x : E → ℝ} (hx : ∀ e, 0 ≤ x e) {K : E → X → X → ℝ}
+    (hK : ∀ e a b, 0 ≤ K e a b)
     (𝒮 : System I ℓ bd flat var con kinds (fun e a b ↦ x e * K e a b) γ) {D ξ : E → ℝ} {M : E → ℕ}
-    {κ k' v : ℕ} {Λ w η z θ : ℝ} (hD : ∀ e, D e = 1 + x e * Fintype.card X)
-    (H : RunConstraints.IsControlled bd flat var con kinds (fun U ↦ ∏ p, conFactor flat γ U p) D ξ
-      M κ k' r Λ w η z k) (hθ0 : 0 ≤ θ) (hθ1 : θ ≤ 1) (hθ : ∀ e, (D e ^ r)⁻¹ ≤ θ ^ M e)
+    {k v : ℕ} {Λ w η z θ : ℝ} (hD : ∀ e, D e = 1 + x e * Fintype.card X)
+    (H : RunConstraints.IsControlled bd flat var con kinds (fun U ↦ ∏ p, conFactor flat γ U p) K
+      D ξ M k r Λ w η z) (hθ0 : 0 ≤ θ) (hθ1 : θ ≤ 1) (hθ : ∀ e, (D e ^ r)⁻¹ ≤ θ ^ M e)
     (hv : ∀ y, #(var y) ≤ v) :
     ∑ g : History E X m r, (if ∀ b : SpaceTime I ℓ m,
         IsBad bd flat var con kinds r (space b) (slab g (b none)) then
