@@ -34,6 +34,10 @@ theorem exists_int_of_dist {x y : Fin d → ZMod L} (h : (hypercubicNeighbours L
   obtain ⟨k, hk, h1⟩ := exists_int_of_walk p i
   exact ⟨k, by rw [hp, Int.abs_eq_natAbs] at hk; exact_mod_cast hk, h1⟩
 
+omit [NeZero L] in
+theorem cubeNorm_neg (x : Fin d → ZMod L) : cubeNorm (-x) = cubeNorm x :=
+  Finset.sup_congr rfl fun i _ ↦ ZMod.natAbs_valMinAbs_neg (x i)
+
 /-- **The norm changes by at most the distance.** -/
 theorem cubeNorm_le_add_dist {x y : Fin d → ZMod L}
     (h : (hypercubicNeighbours L d).Reachable x y) :
@@ -135,5 +139,30 @@ theorem min_le_dist_of_cubeNorm_le {x y : Fin d → ZMod L}
       rcases abs_choice (k - ((y i).valMinAbs - (x i).valMinAbs)) with h | h <;> omega
     rw [h7, mul_zero] at hc
     omega
+
+/-- **The sum of `e^{-c |v - x|}` over the vertices of `ℤ^d`**, in the maximum norm. -/
+theorem sum_exp_neg_cubeNorm_le {c : ℝ} (hc : 0 < c) (x : Fin d → ZMod 0)
+    (S : Finset (Fin d → ZMod 0)) :
+    ∑ v ∈ S, Real.exp (-(c * cubeNorm (v - x))) ≤ cubeMass d c := by
+  rw [← Finset.sum_coe_sort]
+  refine le_trans (le_of_eq ?_) (sum_exp_mul_le_of_layers (X := S)
+    (ρ := fun v ↦ cubeNorm (v.val - x)) (f := fun _ ↦ 1) hc (fun r ↦ ?_) (cubeMass_hasSum d hc))
+  · simp
+  rw [Finset.sum_const, nsmul_eq_mul, mul_one]
+  have h1 : (Finset.univ.filter fun v : S ↦ cubeNorm (v.val - x) ≤ r).card ≤
+      (Fintype.piFinset fun _ : Fin d ↦ Finset.Icc (-(r : ℤ)) r).card := by
+    refine Finset.card_le_card_of_injOn (fun v i ↦ (v.val - x) i) (fun v hv ↦ ?_)
+      fun v _ v' _ hvv ↦ Subtype.ext (sub_left_injective (b := x) hvv)
+    refine Fintype.mem_piFinset.2 fun i ↦ Finset.mem_Icc.2 ?_
+    have h2 := cubeNorm_le_iff.1 (Finset.mem_filter.1 hv).2 i
+    have h3 : |((v.val - x) i).valMinAbs| ≤ (r : ℤ) := by
+      rw [Int.abs_eq_natAbs]
+      exact Nat.cast_le.2 h2
+    exact abs_le.1 h3
+  rw [Fintype.card_piFinset_const, Int.card_Icc] at h1
+  refine (Nat.cast_le.2 h1).trans_eq ?_
+  rw [show ((r : ℤ) + 1 - -(r : ℤ)).toNat = 2 * r + 1 by omega]
+  push_cast
+  rfl
 
 end LGT

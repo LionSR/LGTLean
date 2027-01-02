@@ -360,7 +360,7 @@ include H hr in
 /-- **The frames of the cubes.** -/
 theorem exists_isCubeFrame [Nonempty n] {C : ℕ → ℝ → ℝ → ℝ}
     (hF : HasHopFrame b d o e M J θ lam δ γ η C) (hC : ∀ q M' m₀, 0 ≤ C q M' m₀)
-    (hgδ : gap ≤ lam - δ) (hgγ : gap ≤ γ) (hδ : 0 ≤ δ) (hδγ : lam + δ < γ) (hη : 0 ≤ η)
+    (hgδ : gap ≤ lam - δ) (hδ : 0 ≤ δ) (hδγ : lam + δ < γ) (hη : 0 ≤ η)
     (hηs : η * linkMass d ≤ Real.sqrt (Fintype.card n) / 4) (hβ : ∀ p, ‖β p‖ ≤ θ)
     (ht : ∀ l, ‖t l‖ ≤ θ) (k : ℕ) :
     ∃ (φ : ConfigL2 (CubeSite k d) (κ × Finset n)) (E : ℝ)

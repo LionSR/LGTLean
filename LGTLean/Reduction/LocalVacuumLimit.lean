@@ -260,6 +260,24 @@ theorem one_zero_mem_boundedCommutators (h𝔄 : 𝔄.IsCommutantNet) :
   · rw [h, sub_self, Complex.ofReal_zero, zero_mul]
   · rw [lp.single_apply_ne _ _ _ h, mul_zero]
 
+omit [DecidableEq X] in
+/-- The matrix elements of an operator between two projections. -/
+theorem mem_of_cut_mul_mul_cut_apply_ne_zero {s : Set X} {B : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)} {x z : X}
+    (h : (cut s * B * cut s : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)) (ketL2 z) x ≠ 0) : x ∈ s ∧ z ∈ s := by
+  constructor
+  · by_contra hx
+    exact h (by rw [mul_assoc, mul_apply_eq_comp, cut_apply_of_notMem hx])
+  · by_contra hz
+    refine h ?_
+    have h6 : cut s (ketL2 z) = 0 := lp.ext (funext fun y ↦ by
+      by_cases hy : y ∈ s
+      · rw [cut_apply_of_mem hy, ketL2_apply, ite_eq_right fun h7 : y = z ↦ hz (h7 ▸ hy)]
+        rfl
+      · rw [cut_apply_of_notMem hy]
+        rfl)
+    rw [mul_apply_eq_comp, h6, map_zero]
+    rfl
+
 /-- **The commutator of a local operator between bounded local energies.** The projection `χ` on the
 local energies `|d₁| ≤ M` is localized in `Y`, and `χ A χ` has a bounded commutator with the
 Hamiltonian. -/
@@ -337,20 +355,7 @@ theorem exists_mem_boundedCommutators [IsLocallyFinite S] (h𝔄 : 𝔄.IsCommut
   rw [h3]
   by_cases hxz : O (ketL2 z) x = 0
   · rw [hxz, mul_zero, mul_zero, mul_zero, sub_zero]
-  have h4 : |d₁ x| ≤ M := by
-    by_contra h
-    exact hxz (by rw [hO, mul_assoc, mul_apply_eq_comp, hχ, cut_apply_of_notMem h])
-  have h5 : |d₁ z| ≤ M := by
-    by_contra h
-    refine hxz ?_
-    have h6 : χ (ketL2 z) = 0 := lp.ext (funext fun y ↦ by
-      by_cases hy : |d₁ y| ≤ M
-      · rw [hχ, cut_apply_of_mem hy, ketL2_apply, ite_eq_right fun h7 : y = z ↦ h (h7 ▸ hy)]
-        rfl
-      · rw [hχ, cut_apply_of_notMem hy]
-        rfl)
-    rw [hO, mul_apply_eq_comp, h6, map_zero]
-    rfl
+  obtain ⟨h4, h5⟩ : |d₁ x| ≤ M ∧ |d₁ z| ≤ M := mem_of_cut_mul_mul_cut_apply_ne_zero hxz
   have h6 := eq_of_commute_mulOp (fun θ hθ ↦ h₂ θ hθ O hOY) hxz
   have h7 : ∀ y, |d₁ y| ≤ M → (M + 1) * θ (d₁ y) = d₁ y := fun y hy ↦ by
     simp only [hθ]
@@ -568,6 +573,49 @@ theorem norm_gnsVector_sq_le {Y : Finset V} {ε : ℕ → ℝ} (hε : ∀ n n', 
   rw [Complex.sub_re, h2, ← h1] at h5
   linarith [le_abs_self (‖gnsVector ω A‖ ^ 2 - ‖B (u k)‖ ^ 2)]
 
+omit [DecidableEq X] in
+include hω in
+-- The linter takes too long on this theorem.
+set_option linter.unusedSectionVars false in
+/-- **The cutoff of a function approximates the vector of a local operator.** -/
+theorem exists_norm_gnsVector_sub_cut_lt {Y : Finset V} {A : starQuasiLocal h𝔄}
+    (hA : (A : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)) ∈ 𝔄.region Y) (f : X → ℝ) {η : ℝ} (hη : 0 < η) :
+    ∃ M : ℕ, ∀ p : starQuasiLocal h𝔄, (p : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)) ∈ 𝔄.region Y →
+      (p : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)) = cut {x | f x ≤ M} * A * cut {x | f x ≤ M} →
+        ‖gnsVector ω A - gnsVector ω p‖ < η := by
+  obtain ⟨ε, hε, hY⟩ := h.cauchy Y
+  -- the region
+  obtain ⟨c, hc⟩ : ∃ c : ℝ, c = (2 * ‖A‖) ^ 2 + 1 := ⟨_, rfl⟩
+  have hc0 : 0 < c := by rw [hc]; positivity
+  have hε' : Tendsto (fun k ↦ |ε k| * c) atTop (𝓝 0) := by simpa using hε.abs.mul_const c
+  obtain ⟨k, hk⟩ := (hε'.eventually_lt_const (by positivity : 0 < η ^ 2 / 2)).exists
+  -- the cutoff
+  have hlim3 := (tendsto_sub_cut_mul_mul_cut f (A : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)) (u k)).norm.pow 2
+  rw [norm_zero, zero_pow two_ne_zero] at hlim3
+  obtain ⟨M, hM⟩ := (hlim3.eventually_lt_const (by positivity : 0 < η ^ 2 / 2)).exists
+  refine ⟨M, fun p hpY hpA ↦ ?_⟩
+  rw [← map_sub]
+  have hε2 : ∀ n n', n ≤ n' → ∀ A ∈ 𝔄.region Y,
+      ‖vectorFunctional (u n') A - vectorFunctional (u n) A‖ ≤ |ε n| * ‖A‖ := fun n n' hn C hC ↦
+    (hY n n' hn C hC).trans (mul_le_mul_of_nonneg_right (le_abs_self _) (norm_nonneg _))
+  have h3 := norm_gnsVector_sq_le hω hε2 (A := A - p) (sub_mem hA hpY) k (abs_nonneg _)
+  have h4 : ‖A - p‖ ≤ 2 * ‖A‖ := by
+    have h5 : ‖(p : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ))‖ ≤ ‖(A : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ))‖ := by
+      rw [hpA]
+      exact norm_cut_mul_mul_cut_le _ _
+    have h6 := norm_sub_le A p
+    have h7 : ‖p‖ ≤ ‖A‖ := h5
+    linarith
+  have h5 : |ε k| * ‖A - p‖ ^ 2 ≤ |ε k| * c := by
+    refine mul_le_mul_of_nonneg_left ?_ (abs_nonneg _)
+    have := pow_le_pow_left₀ (norm_nonneg _) h4 2
+    linarith
+  have h6 : ‖((A - p : starQuasiLocal h𝔄) : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)) (u k)‖ ^ 2 < η ^ 2 / 2 := by
+    rw [← hpA] at hM
+    exact hM
+  refine lt_of_pow_lt_pow_left₀ 2 hη.le ?_
+  linarith
+
 include hΦ hd hω in
 -- The linter takes too long on this theorem.
 set_option linter.unusedSectionVars false in
@@ -580,41 +628,11 @@ theorem dense_boundedCommutators :
   refine dense_closure.1 ((dense_gnsVector_region ω).mono ?_)
   rintro _ ⟨A, ⟨Y, hA⟩, rfl⟩
   refine Metric.mem_closure_iff.2 fun η hη ↦ ?_
-  obtain ⟨ε, hε, hY⟩ := h.cauchy Y
   obtain ⟨d₁, d₂, hd0, hd1, hd2⟩ := hd Y
-  -- the region
-  obtain ⟨c, hc⟩ : ∃ c : ℝ, c = (2 * ‖A‖) ^ 2 + 1 := ⟨_, rfl⟩
-  have hc0 : 0 < c := by rw [hc]; positivity
-  have hε' : Tendsto (fun k ↦ |ε k| * c) atTop (𝓝 0) := by simpa using hε.abs.mul_const c
-  obtain ⟨k, hk⟩ := (hε'.eventually_lt_const (by positivity : 0 < η ^ 2 / 2)).exists
   -- the cutoff of the local energies
-  have hlim2 := tendsto_sub_cut_mul_mul_cut (fun x ↦ |d₁ x|) (A : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)) (u k)
-  have hlim3 := (hlim2.norm.pow 2)
-  rw [norm_zero, zero_pow two_ne_zero] at hlim3
-  obtain ⟨M, hM⟩ := (hlim3.eventually_lt_const (by positivity : 0 < η ^ 2 / 2)).exists
+  obtain ⟨M, hM⟩ := h.exists_norm_gnsVector_sub_cut_lt hω hA (fun x ↦ |d₁ x|) hη
   obtain ⟨p, hp, hpY, hpA⟩ := exists_mem_boundedCommutators (Φ := Φ) h𝔄 hd0 hd1 hd2 M hA
-  refine ⟨_, ⟨p, hp, rfl⟩, ?_⟩
-  rw [dist_eq_norm, ← map_sub]
-  have hε2 : ∀ n n', n ≤ n' → ∀ A ∈ 𝔄.region Y,
-      ‖vectorFunctional (u n') A - vectorFunctional (u n) A‖ ≤ |ε n| * ‖A‖ := fun n n' hn C hC ↦
-    (hY n n' hn C hC).trans (mul_le_mul_of_nonneg_right (le_abs_self _) (norm_nonneg _))
-  have h3 := norm_gnsVector_sq_le hω hε2 (A := A - p.1) (sub_mem hA hpY) k (abs_nonneg _)
-  have h4 : ‖A - p.1‖ ≤ 2 * ‖A‖ := by
-    have h5 : ‖(p.1 : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ))‖ ≤ ‖(A : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ))‖ := by
-      rw [hpA]
-      exact norm_cut_mul_mul_cut_le _ _
-    have h6 := norm_sub_le A p.1
-    have h7 : ‖p.1‖ ≤ ‖A‖ := h5
-    linarith
-  have h5 : |ε k| * ‖A - p.1‖ ^ 2 ≤ |ε k| * c := by
-    refine mul_le_mul_of_nonneg_left ?_ (abs_nonneg _)
-    have := pow_le_pow_left₀ (norm_nonneg _) h4 2
-    linarith
-  have h6 : ‖((A - p.1 : starQuasiLocal h𝔄) : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)) (u k)‖ ^ 2 < η ^ 2 / 2 := by
-    rw [← hpA] at hM
-    exact hM
-  refine lt_of_pow_lt_pow_left₀ 2 hη.le ?_
-  linarith
+  exact ⟨_, ⟨p, hp, rfl⟩, by rw [dist_eq_norm]; exact hM p.1 hpY hpA⟩
 
 include hΦ hd hω in
 /-- **The commutator with the formal Hamiltonian is symmetric in the limit**, with a dense

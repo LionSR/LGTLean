@@ -20,6 +20,8 @@ be cut off at finitely many labels with a large weight outside
 
 `LGT.mem_closure_span_of_tendsto_inner`: **such an approximation passes to a limit** in which only
 the scalar products of the vectors converge.
+
+`LGT.abs_norm_sum_sq_sub_le`: the bounds of a frame of almost orthogonal vectors.
 -/
 
 open Filter Topology
@@ -157,6 +159,87 @@ theorem exists_finite_combination [DecidableEq ι] {Φ : ι → 𝓗} (hΦ : Ort
 
 end Finite
 
+section Bessel
+
+variable {𝓗 : Type*} [NormedAddCommGroup 𝓗] [InnerProductSpace ℂ 𝓗]
+
+/-- **Almost orthogonal vectors.** If `⟨x_i, x_j⟩` is `z δ_{i j}` up to `κ w_{i j}`, with symmetric
+weights and column sums at most `W`, then `‖Σ c_i x_i‖²` is `z Σ |c_i|²` up to `κ W Σ |c_i|²`. -/
+theorem abs_norm_sum_sq_sub_le {J : Type*} [DecidableEq J] {x : J → 𝓗} {z κ W : ℝ} (hκ : 0 ≤ κ)
+    {w : J → J → ℝ} (hw : ∀ i j, 0 ≤ w i j) (hws : ∀ i j, w i j = w j i)
+    (hx : ∀ i j, ‖⟪x i, x j⟫_ℂ - if i = j then (z : ℂ) else 0‖ ≤ κ * w i j) (S : Finset J)
+    (hW : ∀ i, ∑ j ∈ S, w i j ≤ W) (c : J → ℂ) :
+    |‖∑ i ∈ S, c i • x i‖ ^ 2 - z * ∑ i ∈ S, ‖c i‖ ^ 2| ≤ κ * W * ∑ i ∈ S, ‖c i‖ ^ 2 := by
+  have h1 : ((‖∑ i ∈ S, c i • x i‖ ^ 2 - z * ∑ i ∈ S, ‖c i‖ ^ 2 : ℝ) : ℂ) =
+      ∑ i ∈ S, ∑ j ∈ S, starRingEnd ℂ (c i) * c j *
+        (⟪x i, x j⟫_ℂ - if i = j then (z : ℂ) else 0) := by
+    have h2 := inner_self_eq_norm_sq_to_K (𝕜 := ℂ) (∑ i ∈ S, c i • x i)
+    push_cast
+    refine (congrArg₂ (· - ·) h2.symm rfl).trans ?_
+    simp only [sum_inner, inner_sum, inner_smul_left, inner_smul_right, mul_sub,
+      Finset.sum_sub_distrib, mul_ite, mul_zero, Finset.sum_ite_eq]
+    congr 1
+    · rw [Finset.sum_comm]
+      refine Finset.sum_congr rfl fun i _ ↦ ?_
+      rw [Finset.mul_sum]
+      exact Finset.sum_congr rfl fun j _ ↦ by ring
+    · rw [Finset.mul_sum]
+      refine Finset.sum_congr rfl fun i hi ↦ ?_
+      rw [ite_eq_left hi, Complex.conj_mul']
+      ring
+  rw [← Real.norm_eq_abs, ← Complex.norm_real, h1]
+  have h3 : ∀ i j, ‖starRingEnd ℂ (c i) * c j * (⟪x i, x j⟫_ℂ - if i = j then (z : ℂ) else 0)‖ ≤
+      κ / 2 * (w i j * ‖c i‖ ^ 2) + κ / 2 * (w i j * ‖c j‖ ^ 2) := fun i j ↦ by
+    rw [norm_mul, norm_mul, RCLike.norm_conj]
+    calc _ ≤ ‖c i‖ * ‖c j‖ * (κ * w i j) := by gcongr; exact hx i j
+      _ = κ * w i j * (‖c i‖ * ‖c j‖) := by ring
+      _ ≤ κ * w i j * ((‖c i‖ ^ 2 + ‖c j‖ ^ 2) / 2) :=
+          mul_le_mul_of_nonneg_left (by nlinarith [sq_nonneg (‖c i‖ - ‖c j‖)])
+            (mul_nonneg hκ (hw i j))
+      _ = _ := by ring
+  have h4 : ∑ i ∈ S, ∑ j ∈ S, w i j * ‖c i‖ ^ 2 ≤ W * ∑ i ∈ S, ‖c i‖ ^ 2 := by
+    rw [Finset.mul_sum]
+    refine Finset.sum_le_sum fun i _ ↦ ?_
+    rw [← Finset.sum_mul]
+    exact mul_le_mul_of_nonneg_right (hW i) (sq_nonneg _)
+  have h5 : ∑ i ∈ S, ∑ j ∈ S, w i j * ‖c j‖ ^ 2 = ∑ i ∈ S, ∑ j ∈ S, w i j * ‖c i‖ ^ 2 := by
+    rw [Finset.sum_comm]
+    exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ by rw [hws]
+  calc _ ≤ ∑ i ∈ S, ∑ j ∈ S, (κ / 2 * (w i j * ‖c i‖ ^ 2) + κ / 2 * (w i j * ‖c j‖ ^ 2)) :=
+        (norm_sum_le _ _).trans (Finset.sum_le_sum fun i _ ↦ (norm_sum_le _ _).trans
+          (Finset.sum_le_sum fun j _ ↦ h3 i j))
+    _ = κ * ∑ i ∈ S, ∑ j ∈ S, w i j * ‖c i‖ ^ 2 := by
+        simp only [Finset.sum_add_distrib, ← Finset.mul_sum]
+        rw [h5]
+        ring
+    _ ≤ κ * (W * ∑ i ∈ S, ‖c i‖ ^ 2) := mul_le_mul_of_nonneg_left h4 hκ
+    _ = _ := by ring
+
+/-- Vectors with such bounds are linearly independent. -/
+theorem linearIndependent_of_norm_sum {J : Type*} {x : J → 𝓗} {z W : ℝ} (hW : W < z)
+    (h : ∀ (S : Finset J) (c : J → ℂ),
+      |‖∑ i ∈ S, c i • x i‖ ^ 2 - z * ∑ i ∈ S, ‖c i‖ ^ 2| ≤ W * ∑ i ∈ S, ‖c i‖ ^ 2) :
+    LinearIndependent ℂ x := by
+  refine linearIndependent_iff'.2 fun S c hc j hj ↦ ?_
+  have h7 := h S c
+  rw [hc, norm_zero, zero_pow two_ne_zero, zero_sub, abs_neg] at h7
+  have h8 : 0 ≤ ∑ j ∈ S, ‖c j‖ ^ 2 := Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
+  have h9 : ∑ j ∈ S, ‖c j‖ ^ 2 = 0 := by
+    have := (le_abs_self _).trans h7
+    nlinarith
+  have h10 := (Finset.sum_eq_zero_iff_of_nonneg fun _ _ ↦ sq_nonneg _).1 h9 j hj
+  exact norm_eq_zero.1 (pow_eq_zero_iff two_ne_zero |>.1 h10)
+
+/-- A subspace with infinitely many independent vectors. -/
+theorem not_finiteDimensional_of_linearIndependent {J : Type*} [Infinite J] {x : J → 𝓗}
+    (h : LinearIndependent ℂ x) {M : Submodule ℂ 𝓗} (hx : ∀ j, x j ∈ M) :
+    ¬FiniteDimensional ℂ M := fun hfin ↦ by
+  have h7 : LinearIndependent ℂ fun j ↦ (⟨x j, hx j⟩ : M) := LinearIndependent.of_comp M.subtype h
+  have h8 := h7.finite
+  exact not_finite J
+
+end Bessel
+
 section Limit
 
 variable {I J E K : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E] [NormedAddCommGroup K]
@@ -251,6 +334,25 @@ theorem mem_closure_span_of_tendsto_inner [l.NeBot] {a : I → E} {a' : K} {b : 
       rw [norm_smul]
       exact mul_le_mul_of_nonneg_left (k3 j hj) (norm_nonneg _))
   linarith [norm_add_le (a k - ∑ j ∈ S, c k j • b j k) (∑ j ∈ S, (c k j - c' j) • b j k), k1.2]
+
+/-- **Almost orthogonality passes to the limit.** Let the scalar products of the `b_{j k}` converge
+to those of the `b'_j`, and let them be `z_k δ_{i j}` up to `w_{i j}` for large `k`, with `z_k` in
+an interval. Then the scalar products of the `b'_j` are `z δ_{i j}` up to `w_{i j}` for some `z` of
+the interval. -/
+theorem exists_almost_orthogonal_of_tendsto [DecidableEq J] {b : J → ℕ → E} {b' : J → K}
+    (hbb : ∀ i j, Tendsto (fun k ↦ ⟪b i k, b j k⟫_ℂ) atTop (𝓝 ⟪b' i, b' j⟫_ℂ)) {α β : ℝ}
+    {z : ℕ → ℝ} (hz : ∀ k, z k ∈ Set.Icc α β) {w : J → J → ℝ}
+    (h : ∀ i j, ∀ᶠ k in atTop, ‖⟪b i k, b j k⟫_ℂ - if i = j then (z k : ℂ) else 0‖ ≤ w i j) :
+    ∃ z₀ ∈ Set.Icc α β, ∀ i j, ‖⟪b' i, b' j⟫_ℂ - if i = j then (z₀ : ℂ) else 0‖ ≤ w i j := by
+  obtain ⟨z₀, hz₀, ψ, hψ, hψz⟩ := isCompact_Icc.tendsto_subseq hz
+  refine ⟨z₀, hz₀, fun i j ↦ ?_⟩
+  have h3 : Tendsto (fun k ↦ if i = j then (z (ψ k) : ℂ) else 0) atTop
+      (𝓝 (if i = j then (z₀ : ℂ) else 0)) := by
+    split_ifs
+    · exact (Complex.continuous_ofReal.tendsto _).comp hψz
+    · exact tendsto_const_nhds
+  exact le_of_tendsto (((hbb i j).comp hψ.tendsto_atTop).sub h3).norm
+    (hψ.tendsto_atTop.eventually (h i j))
 
 end Limit
 

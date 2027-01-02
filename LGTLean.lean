@@ -858,6 +858,7 @@ import LGTLean.Examples.QuantumLinkFlip
 import LGTLean.Examples.QuarkBandSpectrum
 import LGTLean.Examples.QuarkEnergyBridge
 import LGTLean.Examples.QuarkFrameSequence
+import LGTLean.Examples.QuarkFrameSpectrum
 import LGTLean.Examples.QuarkHoleEnergies
 import LGTLean.Examples.QuarkHopFrame
 import LGTLean.Examples.QuarkLimitState
@@ -4819,6 +4820,7 @@ import LGTLean.Reduction.KineticMass
 import LGTLean.Reduction.LatticeEnergyLimit
 import LGTLean.Reduction.LeastSector
 import LGTLean.Reduction.LevelFrame
+import LGTLean.Reduction.LimitBand
 import LGTLean.Reduction.LimitDynamics
 import LGTLean.Reduction.LimitState
 import LGTLean.Reduction.LimitVectors
