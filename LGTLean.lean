@@ -856,6 +856,7 @@ import LGTLean.Examples.QKogutSusskindRate
 import LGTLean.Examples.QuantumLinkFlip
 import LGTLean.Examples.QuarkEnergyBridge
 import LGTLean.Examples.QuarkHoleEnergies
+import LGTLean.Examples.QuarkLimitState
 import LGTLean.Examples.QuarkMatterCrystal
 import LGTLean.Examples.QuarkMatterCrystalSpectrum
 import LGTLean.Examples.QuarkMatterDensity
@@ -986,6 +987,7 @@ import LGTLean.Examples.ThermalWilsonLoops
 import LGTLean.Examples.ThermalWilsonLoopsTorus
 import LGTLean.Examples.ThetaModular
 import LGTLean.Examples.TorusAddedInteraction
+import LGTLean.Examples.TorusComparison
 import LGTLean.Examples.TorusDeconfinedInformation
 import LGTLean.Examples.TorusEnergyDensity
 import LGTLean.Examples.TorusEveryGroup

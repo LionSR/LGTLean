@@ -18,6 +18,8 @@ operators `w_k` of the box, and let the ground state without couplings be an ext
   terms have norm at most `m / 4`.
 * `LGT.FluxTail.exists_eq_smul_of_same_box`: **two systems that contain the same box** have the same
   ground state in the box, up to a phase. The systems may be of different size.
+* `LGT.FluxTail.IsSectorGroundState.transfer`: the gap of a sector passes from a system to another
+  one, finite or infinite, for the extensions of the states of the same box.
 
 *Proof.* The projection on the extended states commutes with the Hamiltonian, and the ground state
 of the sector is unique. Two consecutive ground states have a scalar product of at least `1/2`, so
@@ -81,6 +83,13 @@ theorem IsSectorGroundState.eq_smul_of_eigen (h : IsSectorGroundState P d V ψ E
     have h7 : 0 < ‖w‖ ^ 2 := by positivity
     nlinarith
   exact sub_eq_zero.1 (norm_eq_zero.1 h5)
+
+/-- A phase does not change the mean values. -/
+theorem vectorFunctional_eq_of_smul {φ : ℓ²(X, ℂ)} {z : ℂ} (hz : ‖z‖ = 1) (h : φ = z • ψ)
+    (A : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)) : vectorFunctional φ A = vectorFunctional ψ A := by
+  rw [vectorFunctional_apply, vectorFunctional_apply, h, map_smul, inner_smul_left,
+    inner_smul_right, ← mul_assoc, Complex.conj_mul', hz]
+  simp
 
 /-! ### The states of a box -/
 
@@ -220,6 +229,158 @@ theorem exists_eq_smul_of_same_box {X₁ X₂ : Type*} {d₁ : X₁ → ℝ} {d�
       rwa [norm_smul, n₁, n₂, mul_one, eq_comm] at h4
     have h4 : c ≠ 0 := norm_ne_zero_iff.1 (by rw [h3]; exact one_ne_zero)
     exact ⟨c⁻¹, by rw [norm_inv, h3, inv_one], by rw [hc, smul_smul, inv_mul_cancel₀ h4, one_smul]⟩
+
+/-! ### The sector of a box in another system -/
+
+/-- The components of the adjoint of the extension. -/
+theorem adjoint_embedL2_apply (j : Z ↪ X) (ψ : ℓ²(X, ℂ)) (z : Z) :
+    ContinuousLinearMap.adjoint (embedL2 j).toContinuousLinearMap ψ z = ψ (j z) := by
+  have h1 := ContinuousLinearMap.adjoint_inner_right (embedL2 j).toContinuousLinearMap (ketL2 z) ψ
+  rw [inner_ketL2] at h1
+  rw [h1]
+  change inner ℂ (embedL2 j (ketL2 z)) ψ = _
+  rw [embedL2_ketL2, inner_ketL2]
+
+theorem adjoint_embedL2_embedL2 (j : Z ↪ X) (χ : ℓ²(Z, ℂ)) :
+    ContinuousLinearMap.adjoint (embedL2 j).toContinuousLinearMap (embedL2 j χ) = χ :=
+  lp.ext (funext fun z ↦ by rw [adjoint_embedL2_apply, embedL2_apply_map])
+
+/-- **The projection on the extensions of the range of a projection `R`** of the box. -/
+def extendProj (j : Z ↪ X) (R : ℓ²(Z, ℂ) →L[ℂ] ℓ²(Z, ℂ)) : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ) :=
+  (embedL2 j).toContinuousLinearMap ∘L R ∘L
+    ContinuousLinearMap.adjoint (embedL2 j).toContinuousLinearMap
+
+theorem extendProj_apply (j : Z ↪ X) (R : ℓ²(Z, ℂ) →L[ℂ] ℓ²(Z, ℂ)) (ψ : ℓ²(X, ℂ)) :
+    extendProj j R ψ = embedL2 j
+      (R (ContinuousLinearMap.adjoint (embedL2 j).toContinuousLinearMap ψ)) := rfl
+
+theorem extendProj_embedL2 (j : Z ↪ X) (R : ℓ²(Z, ℂ) →L[ℂ] ℓ²(Z, ℂ)) (χ : ℓ²(Z, ℂ)) :
+    extendProj j R (embedL2 j χ) = embedL2 j (R χ) := by
+  rw [extendProj_apply, adjoint_embedL2_embedL2]
+
+variable {R : ℓ²(Z, ℂ) →L[ℂ] ℓ²(Z, ℂ)}
+
+/-- The extended projection is a sector for energies that differ on the box by a constant. -/
+theorem IsSector.extendProj (hR : IsSector R dZ) {a : ℝ} (hd : ∀ z, d (j z) = dZ z + a) :
+    IsSector (extendProj j R) d where
+  isSelfAdjoint := by
+    rw [ContinuousLinearMap.isSelfAdjoint_iff_isSymmetric]
+    intro φ χ
+    have h1 : ∀ (x : ℓ²(Z, ℂ)) (y : ℓ²(X, ℂ)), inner ℂ (embedL2 j x) y =
+        (inner ℂ x (ContinuousLinearMap.adjoint (embedL2 j).toContinuousLinearMap y) : ℂ) :=
+      fun x y ↦ (ContinuousLinearMap.adjoint_inner_right
+        (embedL2 j).toContinuousLinearMap x y).symm
+    change inner ℂ (FluxTail.extendProj j R φ) χ =
+      (inner ℂ φ (FluxTail.extendProj j R χ) : ℂ)
+    rw [extendProj_apply, extendProj_apply, h1, hR.inner_apply_left, ← inner_conj_symm φ,
+      h1, inner_conj_symm]
+  mul_self := ContinuousLinearMap.ext fun ψ ↦ by
+    change FluxTail.extendProj j R (FluxTail.extendProj j R ψ) = FluxTail.extendProj j R ψ
+    rw [extendProj_apply j R ψ, extendProj_embedL2, hR.apply_apply]
+  commute_phase t := by
+    have h1 : ∀ ψ, ContinuousLinearMap.adjoint (embedL2 j).toContinuousLinearMap (phase d t ψ) =
+        Complex.exp (((-(t * a) : ℝ) : ℂ) * Complex.I) • phase dZ t
+          (ContinuousLinearMap.adjoint (embedL2 j).toContinuousLinearMap ψ) := fun ψ ↦
+      lp.ext (funext fun z ↦ by
+        rw [adjoint_embedL2_apply, phase_apply, lp.coeFn_smul, Pi.smul_apply, smul_eq_mul,
+          phase_apply, adjoint_embedL2_apply, ← mul_assoc, ← Complex.exp_add, hd]
+        congr 2
+        push_cast
+        ring)
+    have h2 : ∀ χ, phase d t (embedL2 j χ) =
+        embedL2 j (Complex.exp (((-(t * a) : ℝ) : ℂ) * Complex.I) • phase dZ t χ) := fun χ ↦ by
+      refine lp.ext (funext fun x ↦ ?_)
+      by_cases hx : x ∈ Set.range j
+      · obtain ⟨z, rfl⟩ := hx
+        rw [phase_apply, embedL2_apply_map, embedL2_apply_map, lp.coeFn_smul, Pi.smul_apply,
+          smul_eq_mul, phase_apply, ← mul_assoc, ← Complex.exp_add, hd]
+        congr 2
+        push_cast
+        ring
+      · rw [phase_apply, embedL2_apply_of_notMem_range _ hx, embedL2_apply_of_notMem_range _ hx,
+          mul_zero]
+    refine ContinuousLinearMap.ext fun ψ ↦ ?_
+    change FluxTail.extendProj j R (phase d t ψ) = phase d t (FluxTail.extendProj j R ψ)
+    rw [extendProj_apply, extendProj_apply, h1, h2, map_smul]
+    congr 2
+    exact DFunLike.congr_fun (hR.commute_phase t).eq _
+
+/-- The operator of the box is self-adjoint with the operator of the system. -/
+theorem isSelfAdjoint_of_embedL2 (hV : IsSelfAdjoint V)
+    (h : ∀ φ, V (embedL2 j φ) = embedL2 j (W φ)) : IsSelfAdjoint W := by
+  rw [ContinuousLinearMap.isSelfAdjoint_iff_isSymmetric]
+  intro φ χ
+  have h1 := ContinuousLinearMap.isSelfAdjoint_iff_isSymmetric.1 hV (embedL2 j φ) (embedL2 j χ)
+  change inner ℂ (V (embedL2 j φ)) (embedL2 j χ) = inner ℂ (embedL2 j φ) (V (embedL2 j χ)) at h1
+  rw [h, h, (embedL2 j).inner_map_map, (embedL2 j).inner_map_map] at h1
+  exact h1
+
+/-- It commutes with an operator that maps the extended states as an operator of the box that
+commutes with `R`. -/
+theorem commute_extendProj (hV : IsSelfAdjoint V) (hW : IsSelfAdjoint W) (hRW : Commute R W)
+    (h : ∀ φ, V (embedL2 j φ) = embedL2 j (W φ)) : Commute (extendProj j R) V := by
+  have h1 : ∀ ψ, ContinuousLinearMap.adjoint (embedL2 j).toContinuousLinearMap (V ψ) =
+      W (ContinuousLinearMap.adjoint (embedL2 j).toContinuousLinearMap ψ) := fun ψ ↦ by
+    refine ext_inner_left ℂ fun χ ↦ ?_
+    have hV' := ContinuousLinearMap.isSelfAdjoint_iff_isSymmetric.1 hV (embedL2 j χ) ψ
+    have hW' := ContinuousLinearMap.isSelfAdjoint_iff_isSymmetric.1 hW χ
+      (ContinuousLinearMap.adjoint (embedL2 j).toContinuousLinearMap ψ)
+    rw [ContinuousLinearMap.adjoint_inner_right]
+    refine Eq.trans hV'.symm (Eq.trans ?_ hW')
+    rw [ContinuousLinearMap.adjoint_inner_right]
+    exact congrArg (fun v ↦ (inner ℂ v ψ : ℂ)) (h χ)
+  refine ContinuousLinearMap.ext fun ψ ↦ ?_
+  change extendProj j R (V ψ) = V (extendProj j R ψ)
+  rw [extendProj_apply, extendProj_apply, h1, h]
+  exact congrArg _ (DFunLike.congr_fun hRW.eq _)
+
+/-- **The gap of a sector passes from one system to another** that contains the same box, for the
+extensions of the states of the box in the range of a projection `R`. The energies on the box may
+differ by a constant `a`. -/
+theorem IsSectorGroundState.transfer {X₁ X₂ : Type*} {d₁ : X₁ → ℝ} {d₂ : X₂ → ℝ}
+    {V₁ P₁ : ℓ²(X₁, ℂ) →L[ℂ] ℓ²(X₁, ℂ)} {V₂ : ℓ²(X₂, ℂ) →L[ℂ] ℓ²(X₂, ℂ)} {E₁ a : ℝ}
+    {j₁ : Z ↪ X₁} {j₂ : Z ↪ X₂} {φ : ℓ²(Z, ℂ)}
+    (h : IsSectorGroundState P₁ d₁ V₁ (embedL2 j₁ φ) E₁ m) (hb : ContainsBox j₁ d₁ dZ V₁ W)
+    (hd : ∀ z, d₂ (j₂ z) = dZ z + a) (hV : ∀ χ, V₂ (embedL2 j₂ χ) = embedL2 j₂ (W χ))
+    (hR : IsSector R dZ) (hRP : ∀ χ, R χ = χ ↔ P₁ (embedL2 j₁ χ) = embedL2 j₁ χ) :
+    IsSectorGroundState (FluxTail.extendProj j₂ R) d₂ V₂ (embedL2 j₂ φ) (E₁ + a) m where
+  apply_eq := by rw [extendProj_embedL2, (hRP φ).2 h.apply_eq]
+  norm_eq_one := by rw [(embedL2 j₂).norm_map, ← (embedL2 j₁).norm_map, h.norm_eq_one]
+  eigen x := by
+    by_cases hx : x ∈ Set.range j₂
+    · obtain ⟨z, rfl⟩ := hx
+      have h1 := (hb.eigen_iff φ E₁).1 h.eigen z
+      rw [hV, embedL2_apply_map, embedL2_apply_map, hd]
+      push_cast
+      linear_combination h1
+    · rw [hV, embedL2_apply_of_notMem_range _ hx, embedL2_apply_of_notMem_range _ hx]
+      ring
+  gap w z hw hw0 hz := by
+    obtain ⟨χ, rfl, hχ⟩ : ∃ χ, embedL2 j₂ χ = w ∧ R χ = χ := by
+      refine ⟨_, hw, ?_⟩
+      exact hR.apply_apply _
+    obtain ⟨ζ, rfl⟩ := exists_eq_embedL2 (j := j₂) (ψ := z) fun x hx ↦ by
+      rw [hz, hV, embedL2_apply_of_notMem_range _ hx, embedL2_apply_of_notMem_range _ hx, mul_zero,
+        add_zero]
+    have h1 : ∀ y, ζ y = (dZ y + a) * χ y + W χ y := fun y ↦ by
+      have h2 := hz (j₂ y)
+      rw [hV, embedL2_apply_map, embedL2_apply_map, embedL2_apply_map, hd] at h2
+      exact_mod_cast h2
+    have h2 := h.gap (embedL2 j₁ χ) (embedL2 j₁ (ζ - (a : ℂ) • χ)) ((hRP χ).1 hχ)
+      (by rwa [(embedL2 j₁).inner_map_map, ← (embedL2 j₂).inner_map_map]) fun x ↦ by
+        by_cases hx : x ∈ Set.range j₁
+        · obtain ⟨y, rfl⟩ := hx
+          rw [hb.apply, embedL2_apply_map, embedL2_apply_map, embedL2_apply_map, hb.energy]
+          change ζ y - a * χ y = _
+          rw [h1]
+          ring
+        · rw [hb.apply, embedL2_apply_of_notMem_range _ hx, embedL2_apply_of_notMem_range _ hx,
+            embedL2_apply_of_notMem_range _ hx, mul_zero, add_zero]
+    rw [(embedL2 j₁).inner_map_map, (embedL2 j₁).norm_map, inner_sub_right, inner_smul_right,
+      Complex.sub_re, Complex.re_ofReal_mul,
+      show (inner ℂ χ χ : ℂ).re = ‖χ‖ ^ 2 from inner_self_eq_norm_sq (𝕜 := ℂ) χ] at h2
+    rw [(embedL2 j₂).inner_map_map, (embedL2 j₂).norm_map]
+    linarith
 
 end FluxTail
 
