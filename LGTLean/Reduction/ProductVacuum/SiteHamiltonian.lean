@@ -16,7 +16,10 @@ in an eigenbasis. Every site `e` has a unit vector `Ω_e` and a matrix `h_e` wit
 `⊗_e Ω_e`; it changes neither the supports nor the operator norms of the terms, which is why the
 bound has to be one of operator norms and not of column sums.
 
-This file mentions no gauge theory; it belongs in QICLean.
+## Main definitions
+
+* `LGT.ProductVacuum.IsSiteBasis` — eigenbases of the one-site Hamiltonians.
+* `LGT.ProductVacuum.siteConj` — the terms in the product of these bases.
 
 ## Main results
 
@@ -122,6 +125,105 @@ theorem exists_unitary_diagonal {n : Type*} [Fintype n] [DecidableEq n] {h : Mat
 variable {E : Type*} [Fintype E] [DecidableEq E] {X : E → Type*} [∀ e, Fintype (X e)]
   [∀ e, DecidableEq (X e)] {ι : Type*} [Fintype ι] {S : ι → Finset E}
 
+/-- Conjugation by a product unitary does not change the supports. -/
+theorem conjTranspose_piKronecker_mul_mul_mem {U : ∀ e, Matrix (X e) (X e) ℂ}
+    (hU : ∀ e, U e ∈ Matrix.unitaryGroup (X e) ℂ) {D : Finset E}
+    {A : Matrix (Config X) (Config X) ℂ} (hA : A ∈ supportedOperators X D) :
+    (Matrix.piKronecker U)ᴴ * A * Matrix.piKronecker U ∈ supportedOperators X D := by
+  have h1 := piKronecker_mul_mul_conjTranspose_mem_supportedOperators (S := D)
+    (m := fun e ↦ (U e)ᴴ) (fun e _ ↦ by
+      rw [Matrix.conjTranspose_conjTranspose]
+      exact Matrix.mem_unitaryGroup_iff'.mp (hU e)) hA
+  rwa [← Matrix.conjTranspose_piKronecker, Matrix.conjTranspose_conjTranspose] at h1
+
+/-- Conjugation by a product unitary does not change the operator norm. -/
+theorem norm_conjTranspose_piKronecker_mul_mul {U : ∀ e, Matrix (X e) (X e) ℂ}
+    (hU : ∀ e, U e ∈ Matrix.unitaryGroup (X e) ℂ) (A : Matrix (Config X) (Config X) ℂ) :
+    ‖(Matrix.piKronecker U)ᴴ * A * Matrix.piKronecker U‖ = ‖A‖ := by
+  have hW : Matrix.piKronecker U ∈ Matrix.unitaryGroup (Config X) ℂ :=
+    Matrix.piKronecker_mem_unitaryGroup hU
+  rw [CStarRing.norm_mul_mem_unitary _ hW, ← Matrix.star_eq_conjTranspose,
+    CStarRing.norm_mem_unitary_mul _ (Unitary.star_mem hW)]
+
+/-- **An eigenbasis of every site**: unitary matrices `U_e` that diagonalize the one-site
+Hamiltonians `h_e`, with the eigenvalue zero at the basis state `o_e` and eigenvalues at least `Δ`
+at the others. -/
+structure IsSiteBasis (h U : ∀ e, Matrix (X e) (X e) ℂ) (Δ : ℝ) (o : Config X)
+    (ε : ∀ e, X e → ℝ) : Prop where
+  /-- The matrices are unitary. -/
+  unitary : ∀ e, U e ∈ Matrix.unitaryGroup (X e) ℂ
+  /-- They diagonalize the one-site Hamiltonians. -/
+  diag : ∀ e, (U e)ᴴ * h e * U e = Matrix.diagonal fun b ↦ (ε e b : ℂ)
+  /-- The lowest eigenvalue is zero. -/
+  vacuum : ∀ e, ε e (o e) = 0
+  /-- The other eigenvalues. -/
+  le : ∀ e, ∀ b ≠ o e, Δ ≤ ε e b
+
+/-- **The terms in a product of bases**, `W† Φ_i W` with `W = ⊗_e U_e`. -/
+def siteConj {U : ∀ e, Matrix (X e) (X e) ℂ} (hU : ∀ e, U e ∈ Matrix.unitaryGroup (X e) ℂ)
+    (Φ : Interaction X S) : Interaction X S where
+  term p := (Matrix.piKronecker U)ᴴ * Φ.term p * Matrix.piKronecker U
+  mem p := conjTranspose_piKronecker_mul_mul_mem hU (Φ.mem p)
+
+namespace IsSiteBasis
+
+variable {h U : ∀ e, Matrix (X e) (X e) ℂ} {Δ : ℝ} {o : Config X} {ε : ∀ e, X e → ℝ}
+  (hb : IsSiteBasis h U Δ o ε)
+include hb
+
+/-- **The Hamiltonian in the product of the eigenbases.** -/
+theorem conj_hamiltonian (Φ : Interaction X S) :
+    (Matrix.piKronecker U)ᴴ * (∑ e, Matrix.piKronecker (Pi.mulSingle e (h e)) + Φ.hamiltonian) *
+        Matrix.piKronecker U =
+      Matrix.diagonal (fun x ↦ (energy ε x : ℂ)) + (siteConj hb.unitary Φ).hamiltonian := by
+  have hUU : ∀ e, (U e)ᴴ * U e = 1 := fun e ↦ Matrix.mem_unitaryGroup_iff'.mp (hb.unitary e)
+  set W : Matrix (Config X) (Config X) ℂ := Matrix.piKronecker U with hW
+  have hsite : ∀ e, Wᴴ * Matrix.piKronecker (Pi.mulSingle e (h e)) * W =
+      Matrix.diagonal fun x : Config X ↦ (ε e (x e) : ℂ) := by
+    intro e
+    have h1 : ∀ e', (U e')ᴴ * (Pi.mulSingle e (h e) : ∀ e, Matrix (X e) (X e) ℂ) e' * U e' =
+        Matrix.diagonal fun b ↦ if e' = e then (ε e' b : ℂ) else 1 := by
+      intro e'
+      by_cases he : e' = e
+      · subst he
+        simp [hb.diag]
+      · simp [he, hUU]
+    rw [hW, Matrix.conjTranspose_piKronecker, Matrix.piKronecker_mul, Matrix.piKronecker_mul]
+    simp only [h1]
+    rw [Matrix.piKronecker_diagonal fun e' (b : X e') ↦ if e' = e then (ε e' b : ℂ) else 1]
+    congr 1
+    funext x
+    rw [Finset.prod_ite_eq' Finset.univ e fun e' ↦ (ε e' (x e') : ℂ), ite_eq_left]
+    exact Finset.mem_univ e
+  rw [Matrix.mul_add, Matrix.add_mul, Matrix.mul_sum, Matrix.sum_mul]
+  simp only [hsite]
+  congr 1
+  · ext x y
+    rw [Matrix.sum_apply]
+    by_cases hxy : x = y
+    · simp [hxy, energy]
+    · simp [hxy]
+  · rw [Interaction.hamiltonian, Interaction.hamiltonian, Matrix.mul_sum, Matrix.sum_mul]
+    rfl
+
+/-- Terms of bounded operator norm are a weak perturbation in the product of the eigenbases. -/
+theorem isWeakPerturbationL2 (hΔ : 0 < Δ) (Φ : Interaction X S) {k d : ℕ} {v : ℝ} (hk : 1 ≤ k)
+    (hS : ∀ p, (S p).card ≤ k) (hd : ∀ e, (Finset.univ.filter fun p ↦ e ∈ S p).card ≤ d)
+    (hv0 : 0 ≤ v) (hv : ∀ p, ‖Φ.term p‖ ≤ v)
+    (hweak : 2 * Real.exp 1 * (√2 ^ k * v) * d * (k + 1) ≤ Δ) :
+    IsWeakPerturbationL2 o ε (siteConj hb.unitary Φ) Δ v k d where
+  energy_vacuum := hb.vacuum
+  le_energy := hb.le
+  gap_pos := hΔ
+  card_support_le := hS
+  one_le := hk
+  card_terms_le := hd
+  nonneg := by positivity
+  weak := hweak
+  norm_le p := (norm_conjTranspose_piKronecker_mul_mul hb.unitary _).trans_le (hv p)
+
+end IsSiteBasis
+
 /-- **The ground state of a perturbed product of one-site Hamiltonians.** Let every site `e` have a
 unit vector `Ω_e` and a matrix `h_e` with `h_e Ω_e = 0` and `h_e ≥ Δ (1 - |Ω_e⟩⟨Ω_e|)`, `Δ > 0`, and
 let the terms `V_p` have operator norm at most `v`, supports of at most `k` sites, and at most `d`
@@ -145,7 +247,7 @@ theorem exists_dressed_product {Ω : ∀ e, X e → ℂ} (hΩ : ∀ e, star (Ω 
       ∀ (lam : ℂ) (φ : Config X → ℂ), φ ≠ 0 → H *ᵥ φ = lam • φ → lam ≠ E₀ →
         E₀.re + (Δ - 2 * Real.exp 1 * (√2 ^ k * v) * d) ≤ lam.re := by
   choose U hU o ε hdiag hεo hε hUo using fun e ↦ exists_unitary_diagonal (hΩ e) (h0 e) hΔ (hpos e)
-  have hUU : ∀ e, (U e)ᴴ * U e = 1 := fun e ↦ Matrix.mem_unitaryGroup_iff'.mp (hU e)
+  have hb : IsSiteBasis h U Δ o ε := ⟨hU, hdiag, hεo, hε⟩
   set W : Matrix (Config X) (Config X) ℂ := Matrix.piKronecker U with hW
   have hWmem : W ∈ Matrix.unitaryGroup (Config X) ℂ := Matrix.piKronecker_mem_unitaryGroup hU
   have hWW : Wᴴ * W = 1 := Matrix.mem_unitaryGroup_iff'.mp hWmem
@@ -162,56 +264,9 @@ theorem exists_dressed_product {Ω : ∀ e, X e → ℂ} (hΩ : ∀ e, star (Ω 
       (Wᴴ *ᵥ φ) o = star (fun x : Config X ↦ ∏ e, Ω e (x e)) ⬝ᵥ φ := fun φ ↦ by
     rw [← hWo, Matrix.star_mulVec, ← Matrix.dotProduct_mulVec, ← Pi.single_star, star_one,
       single_one_dotProduct]
-  -- The Hamiltonian in the product of the eigenbases.
-  let Ψ : Interaction X S :=
-    { term p := Wᴴ * Φ.term p * W
-      mem p := by
-        have h1 := piKronecker_mul_mul_conjTranspose_mem_supportedOperators (S := S p)
-          (m := fun e ↦ (U e)ᴴ) (fun e _ ↦ by rw [Matrix.conjTranspose_conjTranspose, hUU e])
-          (Φ.mem p)
-        rwa [← Matrix.conjTranspose_piKronecker, Matrix.conjTranspose_conjTranspose] at h1 }
-  have hsite : ∀ e, Wᴴ * Matrix.piKronecker (Pi.mulSingle e (h e)) * W =
-      Matrix.diagonal fun x : Config X ↦ (ε e (x e) : ℂ) := by
-    intro e
-    have h1 : ∀ e', (U e')ᴴ * (Pi.mulSingle e (h e) : ∀ e, Matrix (X e) (X e) ℂ) e' * U e' =
-        Matrix.diagonal fun b ↦ if e' = e then (ε e' b : ℂ) else 1 := by
-      intro e'
-      by_cases he : e' = e
-      · subst he
-        simp [hdiag]
-      · simp [he, hUU]
-    rw [hW, Matrix.conjTranspose_piKronecker, Matrix.piKronecker_mul, Matrix.piKronecker_mul]
-    simp only [h1]
-    rw [Matrix.piKronecker_diagonal fun e' (b : X e') ↦ if e' = e then (ε e' b : ℂ) else 1]
-    congr 1
-    funext x
-    rw [Finset.prod_ite_eq' Finset.univ e fun e' ↦ (ε e' (x e') : ℂ), ite_eq_left]
-    exact Finset.mem_univ e
-  have hconj : Wᴴ * H * W =
-      Matrix.diagonal (fun x ↦ (energy ε x : ℂ)) + Ψ.hamiltonian := by
-    rw [hH, Matrix.mul_add, Matrix.add_mul, Matrix.mul_sum, Matrix.sum_mul]
-    simp only [hsite]
-    congr 1
-    · ext x y
-      rw [Matrix.sum_apply]
-      by_cases hxy : x = y
-      · simp [hxy, energy]
-      · simp [hxy]
-    · rw [Interaction.hamiltonian, Interaction.hamiltonian, Matrix.mul_sum, Matrix.sum_mul]
-  have hL2 : IsWeakPerturbationL2 o ε Ψ Δ v k d :=
-    { energy_vacuum := hεo
-      le_energy := hε
-      gap_pos := hΔ
-      card_support_le := hS
-      one_le := hk
-      card_terms_le := hd
-      nonneg := by positivity
-      weak := hweak
-      norm_le p := by
-        have h1 : ‖Wᴴ * Φ.term p * W‖ = ‖Φ.term p‖ := by
-          rw [CStarRing.norm_mul_mem_unitary _ hWmem, ← Matrix.star_eq_conjTranspose,
-            CStarRing.norm_mem_unitary_mul _ (Unitary.star_mem hWmem)]
-        exact h1.trans_le (hv p) }
+  have hconj : Wᴴ * H * W = Matrix.diagonal (fun x ↦ (energy ε x : ℂ)) +
+      (siteConj hU Φ).hamiltonian := by rw [hH, hW, hb.conj_hamiltonian]
+  have hL2 := hb.isWeakPerturbationL2 hΔ Φ hk hS hd hv0 hv hweak
   obtain ⟨E₀, ψ, hψ⟩ := hL2.exists_isDressedVacuum (Q := ℤ) (q := fun _ ↦ 0)
     (fun _ _ _ ↦ rfl) fun _ _ _ _ ↦ rfl
   rw [← hconj] at hψ

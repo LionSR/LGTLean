@@ -2,7 +2,7 @@
 
 **Source.** arXiv:1412.5604v3 (Williamson, Bultinck, Mariën, Şahinoğlu, Haegeman, Verstraete), `SPT.tex`. Finite group `G`; `H_m = Σ_v h_v` symmetric with lowest eigenvalue `0`, a unique ground state and gap `Δ_m`; `H_full = H_m^𝒢 + Δ_B Σ_p (1 - B_p) + Δ_P Σ_v (1 - P_v)`.
 
-Exact checks: `numerics/gauging_gap.py`. Nothing here is in Lean yet.
+Exact checks: `numerics/gauging_gap.py`. Lean: (1) in `LGTLean/Examples/GenusTwoConnections.lean` (`natCard_flat_classes`, `natCard_printed_classes`, for `S₃`), and (3) in `LGTLean/Examples/GaugedGapTorus.lean` (`exists_eigenvalue_lt_bound`, the `3 × 1` torus). The corrected bound, with the gaps of the twisted Hamiltonians, is `LGT.GaugedGap.gap_full` in `LGTLean/Reduction/GaugedGap.lean`. The example for (2) and the `3 × 3` torus are numerical. Note: `docs/paper-gaps/wbmshv14_gauged_gap.tex`.
 
 | Printed claim | Status |
 |---|---|
@@ -16,6 +16,6 @@ Exact checks: `numerics/gauging_gap.py`. Nothing here is in Lean yet.
 
 **(3)** The flat gauge-invariant states on a torus are the invariant states of the *twisted* Hamiltonians, whose gap is not bounded by that of `H_m`. Example, in the basis of `X` with `|-⟩` a particle: on each horizontal link the term with `1` on `|+-⟩, |-+⟩`, hopping `0.8` between them and `0.4` on `|--⟩`; it is nonnegative and annihilates `|++⟩`. Then `Δ_m = 1.2`, and two particles in a row of length three have energy `0.8` when the row is twisted. `H_full` built from its definition on a `3 × 1` torus has four ground states and the gap `0.8`. On the `3 × 3` torus the same happens, also with weak terms on the vertical links: `Δ_m = 1.3000`, and the gap of the flat gauge-invariant states is `0.9832` (computed from the twisted Hamiltonians, not from `H_full`). The bound becomes true with the minimum of the gaps of the twisted Hamiltonians in place of `Δ_m`. So "gauging preserves the gap" on a torus, as a statement on phases, needs the twisted gaps to be bounded below along the path.
 
-**Scope of the correction.** The conclusion that the paper draws for simply connected surfaces and frustration-free models is not affected by (2), and its results on the torus do not use the wrong part of (1). The normalization of `𝒢` is the one with `𝒢_e[1] = 1`; the examples (2) and (3) have one link in every term, so another normalization rescales `H_m^𝒢` as a whole.
+**Scope of the correction.** The conclusion that the paper draws for simply connected surfaces and frustration-free models is not affected by (2), and its results on the torus do not use the wrong part of (1); the count of ground states for genus at least `2` (line 1555 onwards) does. Example (3) refutes the inequality, not the statement that gapped families are gauged to gapped families. The normalization of `𝒢` is the one with `𝒢_e[1] = 1`; the examples (2) and (3) have one link in every term, so another normalization rescales `H_m^𝒢` as a whole.
 
 **Novelty.** The labels by homomorphisms in (1) and the change of a finite-size gap by a twist in (3) are standard facts. One web search found no erratum and no later correction of these claims.

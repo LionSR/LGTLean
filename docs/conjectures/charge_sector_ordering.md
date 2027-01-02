@@ -1,8 +1,9 @@
 # The ordering of the charge sectors for `m ≥ 0`: a self-contained note
 
-Status: Theorems 1 and 2, and Theorem 3 for `m > 0`, are proved in Lean. The case `m = 0` of Theorem 3 is a paper proof,
-not formalized; it was checked by a second reader, as was section 5. Every inequality marked (N) below was compared with exact diagonalization for `N ≤ 8` and random `J`, `m`,
-without a violation. The conjecture is that of arXiv:2409.13510, `main.tex`, lines 375–379; for `m < 0` it is false
+Status: Theorems 1 and 2, Theorem 3 for `m > 0`, and Theorem 4 are proved in Lean. The case `m = 0` of Theorem 3 for
+general `J/w` is a paper proof, not formalized; it was checked by a second reader, as were section 5 and the printed
+certificate of section 7. Every inequality marked (N) below was compared with exact diagonalization for `N ≤ 8` and
+random `J`, `m`, without a violation. The conjecture is that of arXiv:2409.13510, `main.tex`, lines 375–379; for `m < 0` it is false
 (`one_dimensional_hamiltonian.md`).
 
 | Statement | Declaration (`LGTLean/Models/Schwinger/`) |
@@ -13,7 +14,10 @@ without a violation. The conjecture is that of arXiv:2409.13510, `main.tex`, lin
 | Theorem 3, `m > 0` | `chargeEnergy_zero_lt_neg_one` (`ChargeSectorsPositiveMass.lean`) |
 | both halves if `3 m g² a³ > 1` | `chargeEnergy_ordering` |
 | both halves for `m = g`, `a = 1/g` | `chargeEnergy_ordering_source` |
+| Theorem 4 (`a = 1/g`, `m ≥ 0`), both halves | `chargeEnergy_ordering_unit_spacing` (`ChargeSectorsUnitSpacing.lean`) |
+| `F_N(0,0) + w/50 ≤ F_N(0,-1)` for `J = w`, `0 ≤ m ≤ 7w/10`, `N ≥ 4` | `windowEnergy_add_le_neg_one` |
 | (e), (f) | `windowEnergy_add_le`, `windowEnergy_add_add_le` (`HeightWindows.lean`) |
+| the bound by a map on the last sites | `add_le_energy_glued` (`LocalMap.lean`) |
 | (d), the block bound | `windowEnergy_add_pairGain_le`, `windowEnergy_lt` (`HeightGap.lean`) |
 
 The Lean proof replaces the path integral by finite sums over walks of pairs of configurations, in which one of the two
@@ -31,8 +35,9 @@ hops or both stay in every step (`HeightExchange.lean`, `WalkEnergy.lean`, `Heig
 At `a = 1/g`, that is `J = w = g/2`, the condition of Theorem 3 is satisfied for `m ≥ 0.18 g`. So the conjecture holds
 at the parameters `m = g`, `a = 1/g` of the source for every even `N`.
 
-* **Theorem 4 (section 7).** For `J = w`, that is `a = 1/g`: `E(-1) > E(0)` for every even `N` and every `m ≥ 0`. This is a paper
-  proof with a certificate in rational arithmetic; it is not formalized and not independently checked.
+* **Theorem 4 (section 7).** For `J = w`, that is `a = 1/g`: `E(-1) > E(0)` for every even `N` and every `m ≥ 0`. Proved in
+  Lean. The Lean proof has the structure of section 7, with one simpler map, whose entries are `0`, `1/4` and `1/2`, in place of the
+  printed certificate.
 
 **Open:** `E(-1) > E(0)` for small `m > 0` and general `J/w`. Section 7 gives numerical evidence that the same method works for `J ≥ 0.3 w`.
 

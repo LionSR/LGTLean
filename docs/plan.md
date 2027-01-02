@@ -3325,7 +3325,7 @@ Stage 16, started:
   with the plane, `LGT.AbelianFields.exists_twoFieldPlaneState_axes` (`Examples/AbelianTwoFieldPlaneDual.lean`).
   Outside: one gapped ground state for strong fields, on a region that joins the confinement and the Higgs corner, and no
   uniform gap on any path from it to the ordered region, `LGT.AbelianFields.exists_two_phases`
-  (`Examples/{AbelianTrivialPhase,AbelianGapClosing}.lean`, `Net/{TwoProjections,FirstGapFamily}.lean`, both of `Net/`
+  (`Examples/{StrongFieldTorus,AbelianGapClosing}.lean`, `Net/{TwoProjections,FirstGapFamily}.lean`, both of `Net/`
   belong in QICLean).
   Above the critical points, for groups of large order: one ground state with a uniform gap near both axes, and on the
   axes only `(λ b, 0)` and `(0, λ J)` are not regular, `LGT.AbelianFields.exists_axes_diagram`
@@ -3472,10 +3472,16 @@ Stage 16, started:
   `Net/CellHistorySum.lean`), two coexisting translation-invariant confined and Higgs ground states of the infinite
   plane at `h_c` (`LGT.GroupPlane.exists_confinement_higgs_states`, `Examples/LargeGroupHiggsStates.lean`,
   `Examples/GroupPlane/TwoFieldPotential.lean`), differentiability of the energy per vertex wherever the gap is uniform
-  (`LGT.GroupElement.exists_hasDerivAt_energy`, `Examples/GapDifferentiable.lean`, `Net/GapCurvature.lean`), and a path
-  around the end of the first-order line given a uniform gap in the strong-field region
-  (`LGT.GroupElement.exists_line_ends_of_gap`, `Examples/LargeGroupLineEnds.lean`). Next: prove the uniform gap in the
-  strong-field region `C max(b, J) < δ(a, h)` (section 7 of `docs/conjectures/large_group_two_fields.md`)
+  (`LGT.GroupElement.exists_hasDerivAt_energy`, `Examples/GapDifferentiable.lean`, `Net/GapCurvature.lean`), and the end
+  of the first-order line: a uniform gap for strong fields, `160 e max(b, J) ≤ δ(a, h)`, for every finite group
+  (`Models/PureGauge/StrongFields.lean`, `Examples/StrongFieldTorus.lean`), and a path around the end
+  (`LGT.GroupElement.exists_line_ends`, `Examples/LargeGroupLineEnds.lean`); the line reaches at least to
+  `a = q^(1/200) b` and at most to `a = 160 e √q b` for `b = J` (`LGT.GroupElement.exists_line_length`,
+  `Examples/LargeGroupLineLength.lean`); on a path around the end all local expectations are Lipschitz continuous, while
+  the densities jump on the straight segment (`LGT.GroupElement.exists_smooth_path_around_jump`,
+  `Examples/{LargeGroupSmoothPath,StrongFieldPlane}.lean`, `Models/PureGauge/StrongFieldExpectation.lean`,
+  `Reduction/ProductVacuum/SiteExpectation.lean`). Next: a gap right up to the line (section 9 of
+  `docs/conjectures/large_group_two_fields.md`), and three space dimensions
 - [x] a first-order transition in finite volume for finite abelian groups of large order with the electric energy
   `a Σ_e (1 - P_e)`, without the magnetic term: `LGT.GroupElement.exists_first_order_transition`
   (`Examples/AbelianFirstOrder.lean`; the Potts model without gauge theory in
@@ -4228,6 +4234,34 @@ volume; the two are not unified:
   operators on at most `n` links are those of the untruncated ground state up to `ε ‖A‖`
   (`Examples/PEPS/UntruncatedGroundState.lean`, `States/GroundStatePEPS/SmallSquares.lean`). `M`, `C`
   and `κ` depend on `ε` and `n`; no bound of `C` and `κ` in terms of them is stated
+- [x] gapped ground states that are invariant under any group, abelian or not, finite or not, that acts
+  at every vertex of the square on finitely many states of the links and the matter: an invariant
+  projected entangled pair state of bond dimension at most `C L^c` is within `2/L`
+  (`Rep/{FiniteGroupAverage,LinkGaugeAction}.lean`, `States/GroundStatePEPS/{LabelSum,GaugeAverage,
+  GroupConstraint}.lean`, `LGT.GroundStatePEPS.exists_isGridPEPS_of_isGapped_of_group`). The gap is a
+  hypothesis and is one among all states; a gap among the invariant states gives it for the
+  Hamiltonian with an energy for the other states (`Reduction/ProjectionPenalty.lean`,
+  `LGT.isGapped_add_projection_penalty`)
+- [ ] the two statements of the last item combined for the Kogut–Susskind Hamiltonian of a finite
+  nonabelian group and of truncated `SU(2)`
+- [x] thermal states with Gauss' law are tensor networks of bond dimension at most
+  `(C (1 + β) L^d / ε)^(C (1 + β))`, polynomial in the volume at a fixed temperature, for `U(1)` with the
+  fluxes `|l_e| ≤ M`, for `ℤ_N`, and with fermions up to the signs that eliminate them, on the open
+  hypercubic lattice in `d` dimensions at every coupling, without a gap (`States/ThermalState/*.lean`,
+  `Examples/PEPS/{ThermalGaugeTheory,ThermalQED}.lean`, `LGT.StaggeredQED.exists_isMatterNetworkOperator_thermalState`).
+  `C` depends on the cutoff; without a cutoff the bond dimension is quasi-polynomial
+  (`Examples/CompactGroupThermalNetwork.lean`)
+- [ ] one definition of an operator given by a network and of a thermal state with a constraint:
+  `TNLean.Network.IsNetworkOperator` is to be expressed by `ManyBody.HasOperatorNetwork`, and
+  `LGT.Thermal.constrainedGibbs` is the case of `projectedGibbsState` for a projection
+  that is diagonal in the basis
+- [x] the quasi-adiabatic flow for Hamiltonians `Σ_v D_v + s Σ_k h_k` with on-site terms `D_v` of any norm
+  (`Reduction/QuasiAdiabatic/*.lean`): at strong coupling the ground state on a finite register of
+  fluxes is, up to `3 |K| e^{-ℓ}`, the image of the state without flux under a circuit of local gates
+  that commute with the gauge transformations, with a range and a depth that depend on `ℓ` and not on
+  the lattice (`LGT.FluxTail.exists_flow_and_gateCircuit_registerInteraction`). The flow of
+  `Net/SpectralFlow/` is for terms of bounded norm and has a filter of compact support in the energy.
+  The files mention no gauge theory except for the last one and go to QICLean
 - [ ] the same for the untruncated flux in the norm of the states, and at every coupling with a gap:
   the constants of the input grow with the dimension of a site and with the norm of the on-site terms;
   for nonabelian groups
@@ -4433,7 +4467,8 @@ volume (the library's own statements; the question is in the outlook of 2110.069
   holds for every even number of sites and every mass (with `HeightExchange`, `WalkEnergy`, `HeightSystem`,
   `HeightOrdering`); the half `q ≤ 0` is equivalent to one inequality, which fails for some negative masses, also on the
   lattice of the source. It is proved for `3 m g² a³ > 1` (`HeightWindows`, `HeightGap`, `ChargeSectorsPositiveMass`), which
-  includes the parameters of the source, and is open for small `m > 0`; record in
+  includes the parameters of the source, and for `a = 1/g` and every `m ≥ 0` (`LocalMap`, `HeightCut`,
+  `ChargeSectorsUnitSpacing`); it is open for small `m > 0` at other spacings; record in
   `docs/conjectures/one_dimensional_hamiltonian.md` and `docs/conjectures/charge_sector_ordering.md`
 - [x] the classical Gauss's law code of arXiv:2608.00165 in `D ≥ 2` dimensions: from distance
   `≥ d`, `8 n_out ≥ ((2D+3)d + d mod 2) N`; for `d = 3` the minimal length is `(D+1)N`

@@ -20,8 +20,8 @@ space-time torus (`LGT.SpaceTime.IsOpenCell`).
 * `LGT.CubicCells.CellDecay`: chains of bad cells decay exponentially on the torus with a free
   boundary, for a given number of steps in a unit of time.
 * `LGT.CubicCells.mean_farBad_le`: **then for every outside of a sub-box the probability of a chain
-  of `N` bad cells is at most `C e^{-c N}` plus twice the bound `LGT.CubicCells.columnBound`** for an
-  open link in space or an open column of links in time in the sub-box.
+  of `N` bad cells is at most `C e^{-c N}` plus twice the bound `LGT.CubicCells.columnBound`** for
+  an open link in space or an open column of links in time in the sub-box.
 
 *Proof of the last.* Being bad is increasing in the open elements, so the outside with all elements
 open is the worst one. Without open links in space and without open columns the links in time are
@@ -711,8 +711,8 @@ theorem mean_farBad_le [NeZero m] (hα : 0 < α) (hβ : 0 < β) {P : BoxPlaq n �
   have hSys := isSystem_cells 2 M M m
   have h4 : FactorClusters.mean (cubeFactor n B ∅) (SpinClusters.outerValues I
       (fun i ↦ dualProb (Nat.card B) (P (.inl i))) ∅) h =
-        RandomCluster.boxMean (fun e ↦ constOn (AddChar B ℂ) (ends e)) (constOn (AddChar B ℂ) ∅) o (I.map ι)
-          fun O ↦ if F O then 1 else 0 := by
+        RandomCluster.boxMean (fun e ↦ constOn (AddChar B ℂ) (ends e)) (constOn (AddChar B ℂ) ∅) o
+          (I.map ι) fun O ↦ if F O then 1 else 0 := by
     rw [boxMean_eq_outer ho, ← mean_embed_eq (G := AddChar B ℂ) hφ ι (hS lo hi hn')
       (p₀ := fun i ↦ dualProb (Nat.card B) (P (.inl i))) fun i _ ↦ by
         rw [hι]; exact oddsProb_plaqBond hq i]

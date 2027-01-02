@@ -520,8 +520,8 @@ theorem areLowLevels_of_matrix {L : ℕ} [NeZero L] {a b J h c x₀ : ℝ}
       rw [h6]
       linarith
 
-/-- **The `q²` levels and the gap survive a second field**, for decaying clusters of the dual Potts model. See the
-module docstring. -/
+/-- **The `q²` levels and the gap survive a second field**, for decaying clusters of the dual Potts
+model. See the module docstring. -/
 theorem exists_lowLevels {a' b J κ : ℝ}
     (H : SpaceTime.HasDecay (AbelianPotts.Dual G) 2 a' b κ) (ha' : 0 < a') (hb : 0 < b)
     (hJ : 0 < J) (hκ : 0 < κ) : ∃ h₀ c : ℝ, 0 < h₀ ∧ 0 < c ∧ ∃ L₀ : ℕ, ∀ (L : ℕ) [NeZero L],

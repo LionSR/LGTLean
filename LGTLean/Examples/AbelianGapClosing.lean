@@ -3,7 +3,8 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Examples.AbelianTrivialPhase
+import LGTLean.Examples.AbelianTwoFieldDuality
+import LGTLean.Examples.StrongFieldTorus
 import LGTLean.Net.FirstGapFamily
 
 /-!
@@ -18,15 +19,15 @@ multiplicity.
 
 * `LGT.AbelianFields.exists_firstGap_eq`: on every connected set `S` of parameters `(a, h)` with a
   point where there are `q²` low levels and a point `(a₁, h₁)` in the strong fields, `a₁, h₁ ≥ 0`,
-  `160 e max(b, J) ≤ √(2/q) √(a₁² + h₁²)`, **for every small `δ > 0` and all large `L` there is a
-  point of `S` where the two lowest energies have exactly the distance `δ`**.
+  `160 e max(b, J) ≤ √((a₁ - h₁)² + 4 a₁ h₁ / q) ≠ 0`, **for every small `δ > 0` and all large `L`
+  there is a point of `S` where the two lowest energies have exactly the distance `δ`**.
 * `LGT.AbelianFields.exists_not_uniform`: **if `S` is compact, there is a point `r` of `S` without
   a neighbourhood in `S` on which one of the two structures, `q²` levels within `C e^{-cL}` with a
   gap `g` above them, or one ground state with a gap `g`, holds with uniform constants.**
 * `LGT.AbelianFields.exists_two_phases`: **the phase diagram**: topological order near both axes up
   to the critical points, one ground state with a uniform gap in the strong fields, a region that
-  contains the arc from the strong electric field to the strong second field, and the two statements
-  above on the way between them.
+  is connected by paths and contains the strong electric field and the strong second field
+  (`LGT.GroupElement.IsStrong`), and the two statements above on the way between them.
 
 For `G = ℤ₂` these are the theorems of `LGTLean/Examples/Z2Square/GapClosing.lean`. That the
 confinement and the Higgs region are connected is due to E. Fradkin and S. H. Shenker, for the
@@ -117,11 +118,15 @@ theorem exists_continuous_firstGap [Nontrivial G] (b J : ℝ) : ∃ f : ℝ × �
 
 /-! ### The two structures -/
 
+variable (G) in
+/-- **One ground state with a gap of at least `g`** on the `L × L` torus. -/
+def HasOneLevel (L : ℕ) [NeZero L] (a b J h g : ℝ) : Prop :=
+  HasOneLevelGap (twoFieldEnd G L a b J h) g
+
 theorem HasOneLevel.le_firstGap {a b J h g δ : ℝ} (H : HasOneLevel G L a b J h g) (hg : 0 < g)
     (hδ : HasFirstGap ⊤ (twoFieldEnd G L a b J h) δ) : g ≤ δ := by
   obtain ⟨E₀, Ω, hΩ, hE, hgap⟩ := H
-  exact hδ.ge_of_unique hg trivial hΩ ((twoFieldEnd_apply _ _ _ _ _).trans hE) fun φ _ hφ μ hμ ↦
-    hgap φ hφ μ ((twoFieldEnd_apply _ _ _ _ _).symm.trans hμ)
+  exact hδ.ge_of_unique hg trivial hΩ hE fun φ _ hφ μ hμ ↦ hgap φ hφ μ hμ
 
 theorem HasLowLevels.firstGap_le [Nontrivial G] {a b J h C c g δ : ℝ}
     (H : HasLowLevels G L a b J h C c g) (hg : 0 < g)
@@ -137,22 +142,12 @@ variable (G) in
 def HasLevelOrder (a b J h : ℝ) : Prop := ∃ C c g : ℝ, 0 < c ∧ 0 < g ∧ ∃ L₀ : ℕ,
   ∀ (L : ℕ) [NeZero L], L₀ ≤ L → HasLowLevels G L a b J h C c g
 
-variable (G) in
-/-- **The strong fields.** -/
-def IsStrong (b J : ℝ) (p : ℝ × ℝ) : Prop := 0 ≤ p.1 ∧ 0 ≤ p.2 ∧ 0 < p.1 ^ 2 + p.2 ^ 2 ∧
-  160 * Real.exp 1 * max |b| |J| ≤ √(2 / Fintype.card G) * √(p.1 ^ 2 + p.2 ^ 2)
-
-variable (G) in
-/-- The gap in the strong fields. -/
-def strongGap (p : ℝ × ℝ) : ℝ := 4 / 5 * (√(2 / Fintype.card G) * √(p.1 ^ 2 + p.2 ^ 2))
-
-theorem IsStrong.gap_pos {b J : ℝ} {p : ℝ × ℝ} (h : IsStrong G b J p) : 0 < strongGap G p := by
-  have hq : (0 : ℝ) < Fintype.card G := Nat.cast_pos.2 Fintype.card_pos
-  exact mul_pos (by norm_num) (mul_pos (Real.sqrt_pos.2 (by positivity)) (Real.sqrt_pos.2 h.2.2.1))
-
-theorem IsStrong.hasOneLevel [Nontrivial G] {b J : ℝ} {p : ℝ × ℝ} (h : IsStrong G b J p) (L : ℕ)
+/-- **Strong fields: one ground state and a uniform gap**, the abelian case of
+`LGT.GroupElement.IsStrong.hasOneLevel`. -/
+theorem hasOneLevel_of_isStrong [Nontrivial G] {b J : ℝ} {p : ℝ × ℝ} (h : IsStrong G b J p) (L : ℕ)
     [NeZero L] : HasOneLevel G L p.1 b J p.2 (strongGap G p) :=
-  hasOneLevel_of_strong h.1 h.2.1 h.2.2.1 h.2.2.2 L
+  (h.hasOneLevel_square L).map (WithLp.linearEquiv 2 ℂ ((TorusLink L L → G) → ℂ)) fun f ↦
+    (twoFieldEnd_apply _ _ _ _ _).trans (ofLp_torusTwoFieldHamiltonian _ _ _ _ f).symm
 
 /-! ### The paths between the phases -/
 
@@ -171,7 +166,8 @@ theorem exists_firstGap_eq [Nontrivial G] {b J : ℝ} {S : Set (ℝ × ℝ)} (hS
   have h2 : f p ≤ δ := by
     have h3 := (hord L ((le_max_left _ _).trans hL)).firstGap_le hg (hgap p)
     linarith
-  have h3 : δ ≤ f q := hδq.trans ((hstrong.hasOneLevel L).le_firstGap hstrong.gap_pos (hgap q))
+  have h3 : δ ≤ f q := hδq.trans
+    ((hasOneLevel_of_isStrong hstrong L).le_firstGap hstrong.gap_pos (hgap q))
   obtain ⟨r, hr, hrδ⟩ := hS.intermediate_value hp hq hf.continuousOn ⟨h2, h3⟩
   exact ⟨r, hr, hrδ ▸ hgap r⟩
 
@@ -215,22 +211,6 @@ theorem exists_not_uniform [Nontrivial G] {b J : ℝ} {S : Set (ℝ × ℝ)} (hS
 
 /-! ### The phase diagram -/
 
-/-- **The confinement and the Higgs region are connected**: the quarter circle from the strong
-electric field to the strong second field is in the strong fields, with one constant for the gap. -/
-theorem isStrong_arc {b J r : ℝ} (hr : 0 < r)
-    (hstrong : 160 * Real.exp 1 * max |b| |J| ≤ √(2 / Fintype.card G) * r) {t : ℝ}
-    (ht : t ∈ Set.Icc 0 (Real.pi / 2)) : IsStrong G b J (r * Real.cos t, r * Real.sin t) ∧
-      strongGap G (r * Real.cos t, r * Real.sin t) = 4 / 5 * (√(2 / Fintype.card G) * r) := by
-  have h1 : (r * Real.cos t) ^ 2 + (r * Real.sin t) ^ 2 = r ^ 2 := by
-    linear_combination r ^ 2 * Real.sin_sq_add_cos_sq t
-  have h2 : √((r * Real.cos t) ^ 2 + (r * Real.sin t) ^ 2) = r := by rw [h1, Real.sqrt_sq hr.le]
-  refine ⟨⟨mul_nonneg hr.le (Real.cos_nonneg_of_mem_Icc ⟨by linarith [ht.1, Real.pi_pos], ht.2⟩),
-    mul_nonneg hr.le (Real.sin_nonneg_of_mem_Icc ⟨ht.1, by linarith [ht.2, Real.pi_pos]⟩),
-    by dsimp only; rw [h1]; positivity, by dsimp only; rwa [h2]⟩, ?_⟩
-  rw [strongGap]
-  dsimp only
-  rw [h2]
-
 variable (G) in
 /-- **The two phases of the gauge theory with matter in the unitary gauge, for every finite abelian
 gauge group.** There is a number `λ > 0`, the critical ratio of the topological order at `h = 0`,
@@ -239,9 +219,10 @@ such that for all `b, J > 0`:
 1. topological order near the axis `h = 0` up to `λ b`: for `a' < λ b` there are constants for all
    `0 < a ≤ a'`, `0 ≤ h ≤ h₀` (`LGT.AbelianFields.HasOrderedLevels`);
 2. the same near the axis `a = 0` up to `λ J`;
-3. in the strong fields one ground state with the gap `(4/5) √(2/q) √(a² + h²)` on every torus;
-4. the strong fields contain the quarter circles `a = r cos t`, `h = r sin t`, `0 ≤ t ≤ π/2`, from
-   the strong electric field to the strong second field, with one constant for the gap;
+3. in the strong fields one ground state with the gap `(4/5) √((a - h)² + 4 a h / q)` on every
+   torus;
+4. any two points of the strong fields are joined by a path of strong fields, on which the gap is
+   never less than the smaller one of the gaps at the ends;
 5. on every connected set that joins `q²` low levels with the strong fields, every small distance
    of the two lowest energies occurs, for every large `L`;
 6. on every compact connected set of this kind there is a point near which neither structure holds
@@ -258,9 +239,8 @@ theorem exists_two_phases [Nontrivial G] : ∃ lam : ℝ, 0 < lam ∧
           ∀ h ∈ Set.Ioc 0 h', ∀ a ∈ Set.Icc 0 a₀, HasOrderedLevels G L a b J h C c g) ∧
       (∀ p : ℝ × ℝ, IsStrong G b J p → ∀ (L : ℕ) [NeZero L],
         HasOneLevel G L p.1 b J p.2 (strongGap G p)) ∧
-      (∀ r : ℝ, 0 < r → 160 * Real.exp 1 * max |b| |J| ≤ √(2 / Fintype.card G) * r →
-        ∀ t ∈ Set.Icc 0 (Real.pi / 2), IsStrong G b J (r * Real.cos t, r * Real.sin t) ∧
-          strongGap G (r * Real.cos t, r * Real.sin t) = 4 / 5 * (√(2 / Fintype.card G) * r)) ∧
+      (∀ p p' : ℝ × ℝ, IsStrong G b J p → IsStrong G b J p' → ∃ γ : Path p p', ∀ t,
+        IsStrong G b J (γ t) ∧ min (strongGap G p) (strongGap G p') ≤ strongGap G (γ t)) ∧
       (∀ S : Set (ℝ × ℝ), IsPreconnected S → ∀ p ∈ S, ∀ q ∈ S, HasLevelOrder G p.1 b J p.2 →
         IsStrong G b J q → ∀ δ ∈ Set.Ioc 0 (strongGap G q), ∃ L₀ : ℕ, ∀ (L : ℕ) [NeZero L],
           L₀ ≤ L → ∃ r ∈ S, HasFirstGap ⊤ (twoFieldEnd G L r.1 b J r.2) δ) ∧
@@ -271,7 +251,7 @@ theorem exists_two_phases [Nontrivial G] : ∃ lam : ℝ, 0 < lam ∧
               ¬HasOneLevel G L r'.1 b J r'.2 g := by
   obtain ⟨lam, hlam, h1, h2⟩ := exists_twoFieldOrder_axes G
   refine ⟨lam, hlam, h1, fun b J hb hJ ↦ ⟨(h2 b J hb hJ).1, (h2 b J hb hJ).2,
-    fun p hp L _ ↦ hp.hasOneLevel L, fun r hr h t ht ↦ isStrong_arc hr h ht,
+    fun p hp L _ ↦ hasOneLevel_of_isStrong hp L, fun p p' hp hp' ↦ hp.exists_path hp',
     fun S hS p hp q hq hord hstrong δ hδ ↦
       exists_firstGap_eq hS hp hq hord hstrong hδ.1 hδ.2, fun S hS hSc p hp q hq hord hstrong ↦
         exists_not_uniform hS hSc hp hq hord hstrong⟩⟩

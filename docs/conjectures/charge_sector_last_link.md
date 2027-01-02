@@ -1,6 +1,6 @@
 # The ordering of the charge sectors without the energy of the last link
 
-Status: paper proof, partly with certificates in rational arithmetic; not formalized and not independently checked.
+Status: paper proof, partly with certificates in rational arithmetic; not formalized. It was checked independently by a second reader.
 Notation and the exchange inequalities are those of `charge_sector_ordering.md`.
 
 ## Why this model

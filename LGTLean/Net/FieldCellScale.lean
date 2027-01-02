@@ -58,8 +58,8 @@ theorem mean_all_le_pow (hp : ∀ e, 0 ≤ p e) (hp1 : ∀ e, p e ≤ 1) {ι : T
           v * if ∀ i ∈ Y, P i O then 1 else 0 := fun O ↦ by
       by_cases h : ∀ i ∈ Y, P i O
       · rw [ite_eq_left h, mul_one]
-        refine (mean_mono (outerValues_nonneg _ hp _) (outerValues_le_one _ hp1 _) fun O' ↦ ?_).trans
-          (hv y (mem_insert_self _ _) (O \ K y))
+        refine (mean_mono (outerValues_nonneg _ hp _) (outerValues_le_one _ hp1 _)
+          fun O' ↦ ?_).trans (hv y (mem_insert_self _ _) (O \ K y))
         by_cases h3 : ∀ i ∈ insert y Y, P i O'
         · rw [ite_eq_left h3, ite_eq_left (h3 y (mem_insert_self _ _))]
         · rw [ite_eq_right h3]; split_ifs <;> norm_num

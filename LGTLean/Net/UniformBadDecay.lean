@@ -54,7 +54,8 @@ theorem exists_trace_twist_le (hd : 2 ≤ d) {c : ℝ} (hc : 0 < c) (C : ℝ) (R
     exact (le_mul_of_one_le_left hv0.le h1).trans (hn.trans (Real.exp_le_one_iff.2 (by norm_num)))
   have hcc : 1 / (8 * R : ℝ) < 1 / (4 * R) := one_div_lt_one_div_of_lt (by positivity) (by linarith)
   obtain ⟨M₁, hM₁⟩ := eventually_atTop.1 (eventually_mul_pow_le hcc (Real.exp 2) d)
-  refine ⟨1 / (8 * R), by positivity, max (max M₁ R₀) (4 * R), fun α β hα hβ H M _ hM γ hγ k hk ↦ ?_⟩
+  refine ⟨1 / (8 * R), by positivity, max (max M₁ R₀) (4 * R),
+    fun α β hα hβ H M _ hM γ hγ k hk ↦ ?_⟩
   have hM1 : M₁ ≤ M := (le_max_left _ _).trans ((le_max_left _ _).trans hM)
   have hM2 : R₀ ≤ M := (le_max_right _ _).trans ((le_max_left _ _).trans hM)
   have hM3 : 4 * R ≤ M := (le_max_right _ _).trans hM

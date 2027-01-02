@@ -59,8 +59,9 @@ variable {G : Type} [CommGroup G] [Fintype G] [DecidableEq G]
 theorem HasOneLevel.of_mul {L : ℕ} [NeZero L] {a b J h g r : ℝ} (hr : 0 < r)
     (H : HasOneLevel G L (r * a) (r * b) (r * J) (r * h) g) : HasOneLevel G L a b J h (g / r) := by
   have hr' : (r : ℂ) ≠ 0 := Complex.ofReal_ne_zero.2 hr.ne'
-  have hop : ∀ f, twoFieldOperator G L (r * a) (r * b) (r * J) (r * h) f =
-      (r : ℂ) • twoFieldOperator G L a b J h f := fun f ↦ by
+  have hop : ∀ f, twoFieldEnd G L (r * a) (r * b) (r * J) (r * h) f =
+      (r : ℂ) • twoFieldEnd G L a b J h f := fun f ↦ by
+    rw [twoFieldEnd_apply, twoFieldEnd_apply]
     funext g
     simp only [twoFieldOperator, Pi.smul_apply, smul_eq_mul]
     push_cast
@@ -80,20 +81,9 @@ theorem HasOneLevel.of_mul {L : ℕ} [NeZero L] {a b J h g r : ℝ} (hr : 0 < r)
 /-- **One level for the exchanged fields.** -/
 theorem HasOneLevel.of_dual {L : ℕ} [NeZero L] {a b J h g : ℝ}
     (H : HasOneLevel (Dual G) L h J b a g) : HasOneLevel G L a b J h g := by
-  obtain ⟨E₀, Ω, h1, h2, h3⟩ := H
-  set F := fourierEquiv G L with hF
-  have hop : ∀ f, F (twoFieldOperator G L a b J h f) = twoFieldOperator (Dual G) L h J b a (F f) :=
-    fourier_twoFieldOperator a b J h
-  refine ⟨E₀, F.symm Ω, fun h ↦ h1 (by rwa [LinearEquiv.map_eq_zero_iff] at h), ?_,
-    fun φ hφ μ hμ ↦ ?_⟩
-  · refine F.injective ?_
-    rw [hop, map_smul, LinearEquiv.apply_symm_apply, h2]
-  · obtain ⟨x, h4, h5⟩ := h3 (F φ) (fun h ↦ hφ (by rwa [LinearEquiv.map_eq_zero_iff] at h)) μ
-      (by rw [← hop, hμ, map_smul])
-    refine ⟨x, h4, h5.imp_left fun h6 ↦ ?_⟩
-    obtain ⟨z, hz⟩ := Submodule.mem_span_singleton.1 h6
-    exact Submodule.mem_span_singleton.2 ⟨z, F.injective (by
-      rw [map_smul, LinearEquiv.apply_symm_apply, hz])⟩
+  refine HasOneLevelGap.map H (fourierEquiv G L).symm fun f ↦ (fourierEquiv G L).injective ?_
+  rw [twoFieldEnd_apply, twoFieldEnd_apply, fourierEquiv_apply, fourier_twoFieldOperator,
+    ← fourierEquiv_apply, LinearEquiv.apply_symm_apply, LinearEquiv.apply_symm_apply]
 
 /-! ### Above the critical coupling -/
 
@@ -175,28 +165,16 @@ theorem exists_not_isRegular [Nontrivial G] {b J : ℝ} {S : Set (ℝ × ℝ)} (
   exact (h4 L hL).elim h2 h3
 
 /-- Strong fields on the axes. -/
-theorem exists_strong [Nontrivial G] (b J x : ℝ) : ∃ y, x ≤ y ∧ 0 < y ∧ IsStrong G b J (y, 0) ∧
+theorem exists_strong (b J x : ℝ) : ∃ y, x ≤ y ∧ 0 < y ∧ IsStrong G b J (y, 0) ∧
     IsStrong G b J (0, y) := by
-  set m := √(2 / Fintype.card G) with hm
-  have hm0 : 0 < m := Real.sqrt_pos.2 (by
-    have : (0 : ℝ) < Fintype.card G := Nat.cast_pos.2 Fintype.card_pos
-    positivity)
-  set y := max (max x 1) (160 * Real.exp 1 * max |b| |J| / m) with hy
-  have hy1 : 1 ≤ y := (le_max_right _ _).trans (le_max_left _ _)
-  have hy0 : 0 < y := by linarith
-  have h1 : 160 * Real.exp 1 * max |b| |J| ≤ m * y := by
-    rw [mul_comm m, ← div_le_iff₀ hm0]
-    exact le_max_right _ _
-  have h2 : √(y ^ 2 + 0 ^ 2) = y := by
-    rw [zero_pow two_ne_zero, add_zero, Real.sqrt_sq hy0.le]
-  refine ⟨y, (le_max_left _ _).trans (le_max_left _ _), hy0, ⟨hy0.le, le_rfl, ?_, ?_⟩,
-    ⟨le_rfl, hy0.le, ?_, ?_⟩⟩
-  · simp only; positivity
-  · change _ ≤ m * √(y ^ 2 + 0 ^ 2)
-    rwa [h2]
-  · simp only; positivity
-  · change _ ≤ m * √(0 ^ 2 + y ^ 2)
-    rwa [add_comm, h2]
+  obtain ⟨y, hy⟩ : ∃ y, max (max x 1) (160 * Real.exp 1 * max |b| |J|) ≤ y := ⟨_, le_rfl⟩
+  have hx : x ≤ y := ((le_max_left _ _).trans (le_max_left _ _)).trans hy
+  have hy0 : 0 < y := one_pos.trans_le (((le_max_right _ _).trans (le_max_left _ _)).trans hy)
+  have h1 : 160 * Real.exp 1 * max |b| |J| ≤ y := (le_max_right _ _).trans hy
+  refine ⟨y, hx, hy0, isStrong_of_abs_sub hy0.le le_rfl hy0.ne' ?_,
+    isStrong_of_abs_sub le_rfl hy0.le hy0.ne ?_⟩
+  · simpa only [sub_zero, abs_of_pos hy0] using h1
+  · simpa only [zero_sub, abs_neg, abs_of_pos hy0] using h1
 
 /-! ### The diagram near the axes -/
 

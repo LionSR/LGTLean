@@ -754,6 +754,10 @@ Notes:
   conjectures `Δ_N^(1) > 0` for all `N ≥ 2`. Proved for the one-loop formula of
   its Lemma `lem:polmatch`; the lemma itself, which identifies the limit of the
   physical mass difference with the formula, is not formalized.
+- `wbmshv14_gauged_gap.tex` (local correction, resolved): the gap of a gauged Hamiltonian on a torus
+  is bounded by the gaps of the twisted Hamiltonians, not by that of the matter Hamiltonian, and the
+  flat connections at genus two are not labelled by pairs commuting with their neighbours
+  (arXiv:1412.5604v3, lines 431, 1427–1429 and 1585).
 - `winding_sums_eigenvalues.tex` (scope restriction, open): arXiv:1307.1416
   conjectures that three finite sums for the quark number density of
   one-dimensional `SU(3)` QCD are identical. Proved for every number of flavors
@@ -819,7 +823,8 @@ Notes:
   stated; the formalized statements are the correct bounds.
 - `schwinger_charge_sectors.tex` (scope restriction, open): arXiv:2409.13510 conjectures that the
   lowest energies of the charge sectors of the lattice Schwinger model increase with `|q|`, for every
-  mass. False for some `m < 0`. Proved for even `N` and `3 m g² a³ > 1`; open for small `m > 0`.
+  mass. False for some `m < 0`. Proved for even `N` if `3 m g² a³ > 1`, and
+  if `a = 1/g` and `m ≥ 0`; open for small `m > 0` at other spacings.
 - `mnhyb26_gauss_code_dimensions.tex` (clarification, resolved): the length
   bound of the classical Gauss's law code of arXiv:2608.00165 in `D ≥ 2`
   dimensions, left unwritten at line 340: `8 n_out ≥ ((2D+3)d + d mod 2) N`,
