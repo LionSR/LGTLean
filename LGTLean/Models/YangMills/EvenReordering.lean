@@ -122,6 +122,32 @@ instance (r : V ↪ ℕ) : DecidableRel (rankRel E r) :=
   letI := rankOrder r
   inferInstance
 
+omit [Fintype E] in
+/-- **The sign of the change of the order**, if the values of the strings are the signs of the
+numbers `P v` modulo two. -/
+theorem orderValue_eq_paritySign (r r' : V ↪ ℕ) {k : E ⊕ V → κ × m} {P : V → ZMod 2}
+    (hP : ∀ v, q v (k (.inr v)).2 = paritySign (P v)) : orderValue q r r' k =
+      paritySign (∑ v, ∑ w, if r v < r w ∧ r' w < r' v then P v * P w else 0) := by
+  have h1 : ∀ v w : V, controlledValue (fun v ↦ q v (k (.inr v)).2) s(v, w) =
+      paritySign (P v * P w) := fun v w ↦ by
+    rw [controlledValue_mk, hP, hP]
+    generalize P v = x
+    generalize P w = y
+    have hz : ∀ x : ZMod 2, x = 0 ∨ x = 1 := by decide
+    rcases hz x with rfl | rfl <;> rcases hz y with rfl | rfl <;>
+      norm_num [paritySign_one, paritySign_zero]
+  rw [orderValue, pairSignValue, invertedPairs, Finset.prod_image]
+  · simp only [h1]
+    rw [← paritySign_sum, Finset.sum_filter, ← Finset.univ_product_univ, Finset.sum_product]
+  · rintro ⟨v, w⟩ h2 ⟨v', w'⟩ h3 h4
+    have h2 := (Finset.mem_filter.1 h2).2
+    have h3 := (Finset.mem_filter.1 h3).2
+    rcases Sym2.eq_iff.1 h4 with ⟨h5, h6⟩ | ⟨h5, h6⟩
+    · exact Prod.ext h5 h6
+    · simp only at h2 h3 h5 h6
+      subst h5 h6
+      omega
+
 /-- **The sign of the change of the order is quadratic in the parities**, up to signs of single
 vertices. -/
 theorem exists_orderValue_eq_sign (hq : ∀ v ν, q v ν * q v ν = 1) (μ₀ : m) (r r' : V ↪ ℕ) :
@@ -143,27 +169,8 @@ theorem exists_orderValue_eq_sign (hq : ∀ v ν, q v ν * q v ν = 1) (μ₀ : 
   let I : V → V → ZMod 2 := fun v w ↦ if r v < r w ∧ r' w < r' v then 1 else 0
   have h0 : ∀ k : E ⊕ V → κ × m, orderValue q r r' k =
       paritySign (∑ v, ∑ w, I v w * ((α v + P v k) * (α w + P w k))) := fun k ↦ by
-    have h1 : ∀ v w : V, controlledValue (fun v ↦ q v (k (.inr v)).2) s(v, w) =
-        paritySign ((α v + P v k) * (α w + P w k)) := fun v w ↦ by
-      rw [controlledValue_mk, hval, hval]
-      generalize α v + P v k = x
-      generalize α w + P w k = y
-      have hz : ∀ x : ZMod 2, x = 0 ∨ x = 1 := by decide
-      rcases hz x with rfl | rfl <;> rcases hz y with rfl | rfl <;>
-        norm_num [paritySign_one, paritySign_zero]
-    rw [orderValue, pairSignValue, invertedPairs, Finset.prod_image]
-    · simp only [h1]
-      rw [← paritySign_sum, Finset.sum_filter, ← Finset.univ_product_univ,
-        Finset.sum_product]
-      simp only [I, ite_mul, one_mul, zero_mul]
-    · rintro ⟨v, w⟩ h2 ⟨v', w'⟩ h3 h4
-      have h2 := (Finset.mem_filter.1 h2).2
-      have h3 := (Finset.mem_filter.1 h3).2
-      rcases Sym2.eq_iff.1 h4 with ⟨h5, h6⟩ | ⟨h5, h6⟩
-      · exact Prod.ext h5 h6
-      · simp only at h2 h3 h5 h6
-        subst h5 h6
-        omega
+    rw [orderValue_eq_paritySign r r' fun v ↦ hval v k]
+    simp only [I, ite_mul, one_mul, zero_mul]
   refine ⟨paritySign (∑ v, ∑ w, I v w * (α v * α w)), Sum.elim (fun _ _ ↦ 0) fun v a ↦
     (∑ w, (I v w + I w v) * α w) * vertexParity (E := E) (κ := κ) q μ₀ (.inr v) a, ?_, fun k ↦ ?_⟩
   · rw [← paritySign_add, CharTwo.add_self_eq_zero, paritySign_zero]

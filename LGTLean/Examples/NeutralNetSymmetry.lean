@@ -294,6 +294,41 @@ theorem latticeSymmetry_conj_mem (ha : IsMovedExponent r σV a) {Y : Finset (E �
 
 end Gauge
 
+/-! ### Finite lattices -/
+
+/-- **On a finite lattice it is the symmetry of** `LGT.YangMills.MatterSites.fockSymmetry`, for the
+sum over all pairs of vertices. -/
+theorem fockSymmetry_eq_latticeSymmetry [Fintype V] [Fintype E] (r : V ↪ ℕ)
+    (hU : ∀ g, D g ∈ Matrix.unitaryGroup n ℂ) :
+    fockSymmetry b Λ r σV σE = latticeSymmetry (reorderSum
+      (vertexParity (E := E) (κ := κ) (fockSign V n) ∅)
+        (vertexStrings E (rankStrings (movedRank r σV))) (vertexStrings E (rankStrings r))
+          Finset.univ) σV σE := by
+  refine ContinuousLinearMap.ext fun φ ↦ lp.ext (funext fun x ↦ ?_)
+  rw [fockSymmetry_apply_eq r hU, latticeSymmetry_apply]
+  congr 1
+  have h1 : ∀ v, fockSign V n v (x (.inr v)).2 =
+      paritySign (vertexParity (E := E) (κ := κ) (fockSign V n) ∅ (.inr v) (x (.inr v))) :=
+    fun v ↦ by
+      change _ = paritySign (if (-1 : ℂ) ^ (x (.inr v)).2.card = (-1 : ℂ) ^ (∅ : Finset n).card
+        then 0 else 1)
+      rw [Finset.card_empty, pow_zero]
+      rcases neg_one_pow_eq_or ℂ (x (.inr v)).2.card with h | h
+      · rw [ite_eq_left h, paritySign_zero]
+        exact h
+      · rw [ite_eq_right (by rw [h]; norm_num), paritySign_one]
+        exact h
+  rw [orderValue_eq_paritySign _ _ h1, reorderSum, Fintype.sum_sum_type]
+  congr 1
+  simp only [Fintype.sum_sum_type]
+  have h3 : ∀ e : E, vertexParity (E := E) (κ := κ) (fockSign V n) ∅ (.inl e) (x (.inl e)) = 0 :=
+    fun _ ↦ rfl
+  simp only [h3, zero_mul, mul_zero, ite_self, Finset.sum_const_zero, zero_add]
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun v _ ↦ Finset.sum_congr rfl fun w _ ↦ ?_
+  simp only [vertexStrings, Sum.elim_inr, Finset.mem_map, mem_rankStrings,
+    Function.Embedding.inr_apply, Sum.inr.injEq, exists_eq_right, mul_comm]
+
 end MatterSites
 
 end YangMills
