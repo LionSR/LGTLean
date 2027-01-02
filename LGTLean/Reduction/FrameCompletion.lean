@@ -287,21 +287,29 @@ theorem mem_closure_span_of_tendsto_inner [l.NeBot] {a : I → E} {a' : K} {b : 
 /-- **Almost orthogonality passes to the limit.** Let the scalar products of the `b_{j k}` converge
 to those of the `b'_j`, and let them be `z_k δ_{i j}` up to `w_{i j}` for large `k`, with `z_k` in
 an interval. Then the scalar products of the `b'_j` are `z δ_{i j}` up to `w_{i j}` for some `z` of
-the interval. -/
+the interval. With the same `z` the limit `q'_{i j}` of numbers `q_{i j k}` that are `z_k W_{i j k}`
+up to `w'_{i j}` is `z V` up to `w'_{i j}`, if `V` is the limit of the `W_{i j k}`. -/
 theorem exists_almost_orthogonal_of_tendsto [DecidableEq J] {b : J → ℕ → E} {b' : J → K}
     (hbb : ∀ i j, Tendsto (fun k ↦ ⟪b i k, b j k⟫_ℂ) atTop (𝓝 ⟪b' i, b' j⟫_ℂ)) {α β : ℝ}
-    {z : ℕ → ℝ} (hz : ∀ k, z k ∈ Set.Icc α β) {w : J → J → ℝ}
-    (h : ∀ i j, ∀ᶠ k in atTop, ‖⟪b i k, b j k⟫_ℂ - if i = j then (z k : ℂ) else 0‖ ≤ w i j) :
-    ∃ z₀ ∈ Set.Icc α β, ∀ i j, ‖⟪b' i, b' j⟫_ℂ - if i = j then (z₀ : ℂ) else 0‖ ≤ w i j := by
+    {z : ℕ → ℝ} (hz : ∀ k, z k ∈ Set.Icc α β) {w w' : J → J → ℝ}
+    (h : ∀ i j, ∀ᶠ k in atTop, ‖⟪b i k, b j k⟫_ℂ - if i = j then (z k : ℂ) else 0‖ ≤ w i j)
+    {q W : J → J → ℕ → ℂ}
+    (h' : ∀ i j, ∀ᶠ k in atTop, ‖q i j k - (z k : ℂ) * W i j k‖ ≤ w' i j) :
+    ∃ z₀ ∈ Set.Icc α β, (∀ i j, ‖⟪b' i, b' j⟫_ℂ - if i = j then (z₀ : ℂ) else 0‖ ≤ w i j) ∧
+      ∀ i j q' V, Tendsto (q i j) atTop (𝓝 q') → Tendsto (W i j) atTop (𝓝 V) →
+        ‖q' - (z₀ : ℂ) * V‖ ≤ w' i j := by
   obtain ⟨z₀, hz₀, ψ, hψ, hψz⟩ := isCompact_Icc.tendsto_subseq hz
-  refine ⟨z₀, hz₀, fun i j ↦ ?_⟩
-  have h3 : Tendsto (fun k ↦ if i = j then (z (ψ k) : ℂ) else 0) atTop
-      (𝓝 (if i = j then (z₀ : ℂ) else 0)) := by
-    split_ifs
-    · exact (Complex.continuous_ofReal.tendsto _).comp hψz
-    · exact tendsto_const_nhds
-  exact le_of_tendsto (((hbb i j).comp hψ.tendsto_atTop).sub h3).norm
-    (hψ.tendsto_atTop.eventually (h i j))
+  have hψz' := (Complex.continuous_ofReal.tendsto _).comp hψz
+  refine ⟨z₀, hz₀, fun i j ↦ ?_, fun i j q' V hq hV ↦ ?_⟩
+  · have h3 : Tendsto (fun k ↦ if i = j then (z (ψ k) : ℂ) else 0) atTop
+        (𝓝 (if i = j then (z₀ : ℂ) else 0)) := by
+      split_ifs
+      · exact hψz'
+      · exact tendsto_const_nhds
+    exact le_of_tendsto (((hbb i j).comp hψ.tendsto_atTop).sub h3).norm
+      (hψ.tendsto_atTop.eventually (h i j))
+  · exact le_of_tendsto ((hq.comp hψ.tendsto_atTop).sub
+      (hψz'.mul (hV.comp hψ.tendsto_atTop))).norm (hψ.tendsto_atTop.eventually (h' i j))
 
 end Limit
 

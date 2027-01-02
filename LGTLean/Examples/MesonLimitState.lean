@@ -135,7 +135,8 @@ theorem IsMesonLink.exists_isQuarkSector (hN : 2 ≤ N) (hT : IsColourBasis T)
       ∃ C : ℕ → ℝ → ℝ → ℝ, (∀ q M' m₀, 0 ≤ C q M' m₀) ∧
         HasHopFrame b D o (fun k ↦ a * ev k) (ρ * a) (a * idleNumber N ρ) θ
           ((2 * ρ + fundamentalCasimir (Fin N)) * a) (K * (θ ^ 2 / a))
-          ((2 * ρ + fundamentalCasimir (Fin N)) * a + g * a) (K * (θ / a)) C := by
+          ((2 * ρ + fundamentalCasimir (Fin N)) * a + g * a) (K * (θ / a)) (K * (θ ^ 3 / a ^ 2))
+          (mesonLinkMatrix b ev o u₀ ρ a) C := by
   classical
   have : NeZero N := ⟨by omega⟩
   have : Nontrivial (Fin N) := Fin.nontrivial_iff_two_le.2 hN

@@ -119,6 +119,12 @@ structure IsLowOperator {L : ℕ} [NeZero L] (r : (Fin d → ZMod L) ↪ ℕ) (o
   low : ∀ x z, T (ketL2 z) x ≠ 0 →
     nearEnergy o e c M J L d hL q x ≤ M' ∧ nearEnergy o e c M J L d hL q z ≤ M'
 
+/-- A matrix on the links of every torus of even period, for the two sublattices, an order of the
+vertices and the couplings, such as the second order of perturbation theory. -/
+abbrev LinkMatrix (d : ℕ) : Type :=
+  ∀ (L : ℕ) [NeZero L], 2 ∣ L → ZMod 2 → ((Fin d → ZMod L) ↪ ℕ) → (PlaquetteIndex L d → ℂ) →
+    ((Fin d → ZMod L) × Fin d → ℂ) → Matrix ((Fin d → ZMod L) × Fin d) ((Fin d → ZMod L) × Fin d) ℂ
+
 variable (b) in
 /-- **A frame of the band by the states of one hop**, on all tori of even period and for all
 couplings of size at most `θ`. The energies of the band are within `δ` of `E_0 + λ` and the other
@@ -126,9 +132,12 @@ energies are at least `E_0 + γ`. For every bound `m₀` of the local operators 
 orthonormal basis `Φ_e`, labelled by the links, with
 
 * `|⟨Φ_e, h_l Ψ_0⟩ - z δ_{e l}| ≤ η e^{-dist(e, l) / 4}` for the hops `h_l`, `√n / 2 ≤ |z| ≤ √n`;
+* **the matrix `t'` of the Hamiltonian** in this basis is `E_0 + λ` up to `δ e^{-dist / 4}`, and
+  `E_0 + λ + W` up to `ν e^{-dist / 4}`, for the given matrix `W` of the torus and the couplings;
 * `|⟨Φ_e, T Ψ_0⟩| ≤ C(q, M', m₀) e^{-dist(0, e) / 4}` for the local operators `T` of bounded
   energy. -/
-def HasHopFrame (d : ℕ) (o : κ) (e : κ → ℝ) (M J θ lam δ γ η : ℝ) (C : ℕ → ℝ → ℝ → ℝ) : Prop :=
+def HasHopFrame (d : ℕ) (o : κ) (e : κ → ℝ) (M J θ lam δ γ η ν : ℝ) (W : LinkMatrix d)
+    (C : ℕ → ℝ → ℝ → ℝ) : Prop :=
   ∀ {L : ℕ} [NeZero L], 3 ≤ L → ∀ (hL : 2 ∣ L) (c : ZMod 2) (r : (Fin d → ZMod L) ↪ ℕ)
     (β : PlaquetteIndex L d → ℂ) (t : (Fin d → ZMod L) × Fin d → ℂ), (∀ p, ‖β p‖ ≤ θ) →
       (∀ l, ‖t l‖ ≤ θ) → ∃ (m : ℕ) (Ψ : Fin (m + 1) → ConfigL2 (TorusSite L d) (κ × Finset n))
@@ -145,6 +154,13 @@ def HasHopFrame (d : ℕ) (o : κ) (e : κ → ℝ) (M J θ lam δ γ η : ℝ) 
           Real.sqrt (Fintype.card n) / 2 ≤ ‖z‖ ∧ ‖z‖ ≤ Real.sqrt (Fintype.card n) ∧
           (∀ e' l, ‖⟪Φ' e', linkHop b L d r l (Ψ 0)⟫_ℂ - if e' = l then z else 0‖ ≤
             η * Real.exp (-((hypercubicNeighbours L d).dist e'.1 l.1 / 4))) ∧
+          (∃ T : Matrix ((Fin d → ZMod L) × Fin d) ((Fin d → ZMod L) × Fin d) ℂ,
+            (∀ j x, ((∑ c', siteEnergies o e (staggering hL c) M J c' (x c') : ℝ) : ℂ) * Φ' j x +
+              (∑ i, latticeTerm b L d r β t i) (Φ' j) x =
+                ∑ i, T i j * Φ' i x + ((E 0 + lam : ℝ) : ℂ) * Φ' j x) ∧
+            (∀ e' l, ‖T e' l‖ ≤ δ * Real.exp (-((hypercubicNeighbours L d).dist e'.1 l.1 / 4))) ∧
+            ∀ e' l, ‖T e' l - W L hL c r β t e' l‖ ≤
+              ν * Real.exp (-((hypercubicNeighbours L d).dist e'.1 l.1 / 4))) ∧
           ∀ q M' T, IsLowOperator b r o e hL c M J q M' m₀ T → ∀ e',
             ‖⟪Φ' e', T (Ψ 0)⟫_ℂ‖ ≤ C q M' m₀ *
               Real.exp (-((hypercubicNeighbours L d).dist 0 e'.1 / 4))

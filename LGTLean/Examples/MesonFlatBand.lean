@@ -180,15 +180,17 @@ theorem IsMesonLink.quarkTerm_ofReal_mul (hl : IsMesonLink μ T b ev o u₀ f)
   refine Finset.sum_congr rfl fun p _ ↦ ?_
   exact hermitianTerm_ofReal_mul x (β p) _ _ (hF.isL2Bounded_smul_add hl.unitary r (β p) (.inl p))
 
-/-- **The second order without plaquettes is the hopping on the line graph.** -/
+/-- **The second order without plaquettes is the hopping on the line graph.** For the row of the
+link `e` only the amplitudes of the links with a common vertex matter. -/
 theorem IsMesonLink.mesonSecondForm_zero (hN : 2 ≤ N) (hT : IsColourBasis T)
     (hl : IsMesonLink μ T b ev o u₀ f) (hL : 3 ≤ L) (r : (Fin D → ZMod L) ↪ ℕ) {ρ a θ : ℝ}
     {s : (Fin D → ZMod L) → Bool}
     (hm : IsFreeModel o (MatterSites.splitEnergy (fun _ ↦ a) ev u₀) (a * idleNumber N ρ) (ρ * a) s a
         (fundamentalCasimir (Fin N)) ev (Fin N) T (hypercubicTorus L D) (a * idleNumber N ρ))
     (hσ : 0 < doublePairEnergy N (ρ * a) a (fundamentalCasimir (Fin N)))
-    {t : (Fin D → ZMod L) × Fin D → ℂ} (ht : ∀ e, ‖t e‖ = θ) (β : PlaquetteIndex L D → ℂ)
-    (e e' : (Fin D → ZMod L) × Fin D) :
+    {t : (Fin D → ZMod L) × Fin D → ℂ} (β : PlaquetteIndex L D → ℂ)
+    (e e' : (Fin D → ZMod L) × Fin D)
+    (ht : ∀ g, commonEnds (hypercubicTorus L D) s e g ≠ 0 → ‖t g‖ = θ) :
     mesonSecondForm b ev o u₀ r s ρ a (fun p ↦ ((0 : ℝ) : ℂ) * β p) t e e' =
       ((bareMesonMass N ρ a : ℝ) : ℂ)⁻¹ * (starMatrix (hopAmplitude (hypercubicTorus L D) s t) *
         (starMatrix (hopAmplitude (hypercubicTorus L D) s t))ᴴ) e e' +
@@ -215,19 +217,23 @@ theorem IsMesonLink.mesonSecondForm_zero (hN : 2 ≤ N) (hT : IsColourBasis T)
   by_cases hee : e = e'
   · subst hee
     rw [ite_eq_left rfl, ite_eq_left rfl]
-    have h2 : hopAmplitude (hypercubicTorus L D) s t e *
-        star (hopAmplitude (hypercubicTorus L D) s t e) = ((θ ^ 2 : ℝ) : ℂ) := by
-      rw [Complex.star_def, Complex.mul_conj', norm_hopAmplitude, ht]
-      push_cast
-      rfl
     have h3 : commonEnds (hypercubicTorus L D) s e e = 2 := by
       rw [commonEnds, ite_eq_left rfl, ite_eq_left rfl]
       norm_num
+    have hte : ‖t e‖ = θ := ht e (by rw [h3]; norm_num)
+    have h2 : hopAmplitude (hypercubicTorus L D) s t e *
+        star (hopAmplitude (hypercubicTorus L D) s t e) = ((θ ^ 2 : ℝ) : ℂ) := by
+      rw [Complex.star_def, Complex.mul_conj', norm_hopAmplitude, hte]
+      push_cast
+      rfl
     have h4 : ∑ g with g ≠ e, ‖t g‖ ^ 2 * commonEnds (hypercubicTorus L D) s e g /
         bareMesonMass N ρ a = θ ^ 2 * (4 * D - 2) / bareMesonMass N ρ a := by
       rw [← sum_commonEnds_torus hm.bipartite e, Finset.mul_sum, Finset.sum_div]
-      exact Finset.sum_congr rfl fun g _ ↦ by rw [ht]
-    rw [h2, h3, h4, ht, ← Complex.ofReal_inv, ← Complex.ofReal_mul, ← Complex.ofReal_mul,
+      refine Finset.sum_congr rfl fun g _ ↦ ?_
+      by_cases hg : commonEnds (hypercubicTorus L D) s e g = 0
+      · rw [hg, mul_zero, mul_zero]
+      · rw [ht g hg]
+    rw [h2, h3, h4, hte, ← Complex.ofReal_inv, ← Complex.ofReal_mul, ← Complex.ofReal_mul,
       ← Complex.ofReal_add, mesonShift]
     congr 1
     ring
@@ -250,6 +256,59 @@ theorem doublePairEnergy_pos (hN : 2 ≤ N) {ρ a : ℝ} (ha : 0 < a)
     div_nonneg (mul_nonneg (by linarith) (by linarith)) (by linarith)
   rw [h1]
   exact mul_pos ha (by linarith)
+
+omit [μ.IsMulLeftInvariant] [DecidableEq ι] in
+/-- **The plaquettes in the second order.** If the second order is bounded by `R` for the couplings
+`x β` with `|x| ≤ S`, then the plaquettes with the couplings `β` change it by at most `3 R / S`. -/
+theorem IsMesonLink.norm_mesonSecondForm_sub_le (hl : IsMesonLink μ T b ev o u₀ f)
+    (r : (Fin D → ZMod L) ↪ ℕ) {ρ a g R S : ℝ} (ha : 0 < a) (hg : 0 < g)
+    {s : (Fin D → ZMod L) → Bool}
+    (hm : IsFreeModel o (MatterSites.splitEnergy (fun _ ↦ a) ev u₀) (a * idleNumber N ρ) (ρ * a) s a
+        (fundamentalCasimir (Fin N)) ev (Fin N) T (hypercubicTorus L D) (a * idleNumber N ρ))
+    (hgap : ∀ x : (Fin D → ZMod L) × Fin D ⊕ (Fin D → ZMod L) → κ × Finset (Fin N),
+      quarkHoleTotal N ev o u₀ s ρ a x = 2 * (ρ * a) + a * fundamentalCasimir (Fin N) ∨ a * g ≤
+        |quarkHoleTotal N ev o u₀ s ρ a x - (2 * (ρ * a) + a * fundamentalCasimir (Fin N))|)
+    (hS1 : 1 ≤ S) (β : PlaquetteIndex L D → ℂ) (t : (Fin D → ZMod L) × Fin D → ℂ)
+    (e e' : (Fin D → ZMod L) × Fin D)
+    (hbd : ∀ x : ℝ, |x| ≤ S →
+      ‖mesonSecondForm b ev o u₀ r s ρ a (fun p ↦ (x : ℂ) * β p) t e e'‖ ≤ R) :
+    ‖mesonSecondForm b ev o u₀ r s ρ a β t e e' -
+      mesonSecondForm b ev o u₀ r s ρ a (fun p ↦ ((0 : ℝ) : ℂ) * β p) t e e'‖ ≤ 3 * R / S := by
+  have hS0 : 0 < S := one_pos.trans_le hS1
+  have hform : ∀ x : ℝ, mesonSecondForm b ev o u₀ r s ρ a (fun p ↦ (x : ℂ) * β p) t e e' =
+      secondForm (quarkHoleTotal N ev o u₀ s ρ a) (2 * (ρ * a) + a * fundamentalCasimir (Fin N))
+        (∑ g, quarkTerm b (hypercubicTorus L D) (hypercubicSquares L D) β t r (.inr g) +
+          (x : ℂ) • ∑ p, quarkTerm b (hypercubicTorus L D) (hypercubicSquares L D) β t r (.inl p))
+        (staggeredVacuum (Fin N) _ o s) (mesonState b (hypercubicTorus L D) o s r e)
+        (mesonState b (hypercubicTorus L D) o s r e') := fun x ↦ by
+    rw [mesonSecondForm, hl.quarkTerm_ofReal_mul]
+  have h0 := hbd 0 (by rw [abs_zero]; positivity)
+  have h1 := hbd S (abs_of_pos hS0).le
+  have h2 := hbd (-S) (by rw [abs_neg]; exact (abs_of_pos hS0).le)
+  have h3 := hform 1
+  rw [hform] at h0 h1 h2
+  rw [Complex.ofReal_zero, zero_smul, add_zero] at h0
+  rw [Complex.ofReal_neg, neg_smul, ← sub_eq_add_neg] at h2
+  simp only [Complex.ofReal_one, one_mul, one_smul] at h3
+  have hpos : ∀ x, quarkHoleTotal N ev o u₀ s ρ a x = 0 ∨
+      a * idleNumber N ρ ≤ |quarkHoleTotal N ev o u₀ s ρ a x - 0| := fun x ↦ by
+    have k1 := fun i ↦ hm.quarkHoleEnergy_eq_zero_or_le i x
+    have k2 : ∀ i, 0 ≤ quarkHoleEnergy o (MatterSites.splitEnergy (fun _ ↦ a) ev u₀) s (ρ * a)
+        (a * idleNumber N ρ) i x := fun i ↦ (k1 i).elim (fun h ↦ h.ge) fun h ↦ hm.pos.le.trans h
+    by_cases h : ∀ i, quarkHoleEnergy o (MatterSites.splitEnergy (fun _ ↦ a) ev u₀) s (ρ * a)
+        (a * idleNumber N ρ) i x = 0
+    · exact .inl (Finset.sum_eq_zero fun i _ ↦ h i)
+    · right
+      obtain ⟨i, hi⟩ := not_forall.1 h
+      rw [sub_zero, abs_of_nonneg (Finset.sum_nonneg fun i _ ↦ k2 i)]
+      exact ((k1 i).resolve_left hi).trans (Finset.single_le_sum (fun i _ ↦ k2 i)
+        (Finset.mem_univ i))
+  have h4 := norm_secondForm_add_sub_le (mul_pos ha hg) hm.pos hgap hpos hS1 h0 h1 h2
+  rw [← h3] at h4
+  have h5 := hform 0
+  rw [Complex.ofReal_zero, zero_smul, add_zero] at h5
+  rw [Complex.ofReal_zero, h5]
+  exact h4
 
 /-- **The hopping matrix of the mesons** up to the third order. -/
 theorem IsMesonLink.exists_band_second_order (hN : 2 ≤ N) (hT : IsColourBasis T)
@@ -329,42 +388,9 @@ theorem IsMesonLink.exists_band_second_order (hN : 2 ≤ N) (hT : IsColourBasis 
               mul_le_mul hx (hβ p) (norm_nonneg _) (by positivity)
           _ = θ := by rw [hS]; field_simp) fun e ↦ (ht e).le
     exact (h2 e e').2.1
-  have hform : ∀ x : ℝ, mesonSecondForm b ev o u₀ r s ρ a (fun p ↦ (x : ℂ) * β p) t e e' =
-      secondForm (quarkHoleTotal N ev o u₀ s ρ a) (2 * (ρ * a) + a * fundamentalCasimir (Fin N))
-        (∑ g, quarkTerm b (hypercubicTorus L D) (hypercubicSquares L D) β t r (.inr g) +
-          (x : ℂ) • ∑ p, quarkTerm b (hypercubicTorus L D) (hypercubicSquares L D) β t r (.inl p))
-        (staggeredVacuum (Fin N) _ o s) (mesonState b (hypercubicTorus L D) o s r e)
-        (mesonState b (hypercubicTorus L D) o s r e') := fun x ↦ by
-    rw [mesonSecondForm, hl.quarkTerm_ofReal_mul]
-  have h0 := hbd 0 (by rw [abs_zero]; positivity)
-  have h1 := hbd S (abs_of_pos (by positivity)).le
-  have h2 := hbd (-S) (by rw [abs_neg]; exact (abs_of_pos (by positivity)).le)
-  have h3 := hform 1
-  rw [hform] at h0 h1 h2
-  rw [Complex.ofReal_zero, zero_smul, add_zero] at h0
-  rw [Complex.ofReal_neg, neg_smul, ← sub_eq_add_neg] at h2
-  simp only [Complex.ofReal_one, one_mul, one_smul] at h3
-  have hpos : ∀ x, quarkHoleTotal N ev o u₀ s ρ a x = 0 ∨
-      a * idleNumber N ρ ≤ |quarkHoleTotal N ev o u₀ s ρ a x - 0| := fun x ↦ by
-    have k1 := fun i ↦ hm.quarkHoleEnergy_eq_zero_or_le i x
-    have k2 : ∀ i, 0 ≤ quarkHoleEnergy o (MatterSites.splitEnergy (fun _ ↦ a) ev u₀) s (ρ * a)
-        (a * idleNumber N ρ) i x := fun i ↦ (k1 i).elim (fun h ↦ h.ge) fun h ↦ hm.pos.le.trans h
-    by_cases h : ∀ i, quarkHoleEnergy o (MatterSites.splitEnergy (fun _ ↦ a) ev u₀) s (ρ * a)
-        (a * idleNumber N ρ) i x = 0
-    · exact .inl (Finset.sum_eq_zero fun i _ ↦ h i)
-    · right
-      obtain ⟨i, hi⟩ := not_forall.1 h
-      rw [sub_zero, abs_of_nonneg (Finset.sum_nonneg fun i _ ↦ k2 i)]
-      exact ((k1 i).resolve_left hi).trans (Finset.single_le_sum (fun i _ ↦ k2 i)
-        (Finset.mem_univ i))
-  have h4 := norm_secondForm_add_sub_le (mul_pos ha hg) hm.pos hgap hpos hS1 h0 h1 h2
-  rw [← h3] at h4
-  -- the hopping terms
-  have h5 := hform 0
-  rw [Complex.ofReal_zero, zero_smul, add_zero] at h5
-  have h6 := hl.mesonSecondForm_zero hN hT hL r hm (doublePairEnergy_pos hN ha hρ) ht β e e'
-  rw [Complex.ofReal_zero] at h6
-  rw [← h5, h6] at h4
+  have h4 := hl.norm_mesonSecondForm_sub_le r ha hg hm hgap hS1 β t e e' hbd
+  rw [hl.mesonSecondForm_zero hN hT hL r hm (doublePairEnergy_pos hN ha hρ) β e e'
+    fun g _ ↦ ht g] at h4
   have h7 := (ht' e e').2.2
   rw [← hδ] at h7
   have h8 : t' e e' - (((bareMesonMass N ρ a : ℝ) : ℂ)⁻¹ *

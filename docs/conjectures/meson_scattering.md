@@ -68,10 +68,10 @@ For `D = 1` the two energies in the second order are `(θ²/ε)(2 ± 2 cos k)`, 
 
 Missing in Lean, in this order:
 
-1. the matrix `h` in infinite volume, with its exponential decay and its second order (step 3 of section 11 of particle_spectrum.md);
+1. the matrix `h` on `ℓ²(links)`. In Lean is the matrix of `H` in the frame of the `P h_l Ω`, which is almost orthogonal, up to the third order, with exponential decay (`LGT.YangMills.exists_meson_infinite_hopping`). Missing is the orthonormal basis made of it, by `G^{-1/2}` for the matrix `G` of the scalar products, and the momenta. The errors of `G` and of the energies are of the order `θ/a` and `θ³/a²` *with* the factor `e^{-|l - l'|/8}`. So the remainder of `h(k)` and all its derivatives in `k` are of the order `θ³/a²`, and the velocity of the remainder is small against that of the second order, `θ²/a`;
 2. the steps A to D and F, for abstract operators with the properties (L1) to (L4). Step B is the one without a counterpart in the library;
 3. the estimate of nonstationary phase for `e^{-ith} ψ`.
 
-**The weakest point** is no longer the unbounded electric energy. It is the combination of 1 and 3: without a proof that the energy depends on the momentum the claim could be empty, since all velocities could coincide.
+**The weakest point** is no longer the unbounded electric energy. It is the combination of 1 and 3: without a proof that the energy depends on the momentum beyond the matrix elements just mentioned the claim could be empty, since all velocities could coincide.
 
 Not claimed: that every state with the energy of two mesons is of this form, that the `S`-matrix differs from `1`, and any statement uniform in the lattice spacing. We have not searched the literature for scattering theory of lattice gauge theories with matter in the strong coupling expansion.

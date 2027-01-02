@@ -5,6 +5,7 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Examples.QuarkFrameSequence
 import LGTLean.Reduction.LimitBand
+import LGTLean.Reduction.LimitEnergy
 import LGTLean.Reduction.WavePacket
 
 /-!
@@ -46,7 +47,8 @@ namespace IsQuarkSector
 
 variable {d : ℕ} {G : Type*} [Group G] {n : Type*} [Fintype n] [LinearOrder n]
   {D : G →* Matrix n n ℂ} {κ : Type*} {b : Module.Basis κ ℂ (Space D)} {o : κ} {f : κ → ℕ}
-  {e : κ → ℝ} {M J θ gap lam δ γ η : ℝ} (H : IsQuarkSector b d f o e M J θ gap) (c : ZMod 2)
+  {e : κ → ℝ} {M J θ gap lam δ γ η ν : ℝ} {W : LinkMatrix d}
+  (H : IsQuarkSector b d f o e M J θ gap) (c : ZMod 2)
   {r : (Fin d → ZMod 0) ↪ ℕ}
 
 /-! ### The operators of bounded energy -/
@@ -149,32 +151,73 @@ theorem dense_span_lowOperators {K : Type*} {S' : K → Finset (TorusSite 0 d)}
 variable (hr : ∀ v w, cubeNorm v < cubeNorm w → r v < r w) {β : PlaquetteIndex 0 d → ℂ}
   {t : (Fin d → ZMod 0) × Fin d → ℂ}
 
-/-- **The band of the infinite lattice is spanned by the states of one hop.** The dynamics is
-implemented by a unitary group in the Hilbert space of `ω`, with the vacuum `Ω`. Its generator has a
-spectral subspace `M` for the interval `[λ - δ, λ + δ]`, and the rest of its spectrum is in
-`{0} ∪ [γ, ∞)`. Let `P` be the projection on `M` and `h_l` the hop along the link `l`. **The
-vectors `P h_l Ω`, one for each link of `ℤ^d`, have the closed span `M`**, and
-`⟨P h_l Ω, P h_{l'} Ω⟩ = z δ_{l l'}` up to `ε e^{-|l - l'| / 8}`, where `n / 4 ≤ z ≤ n`. -/
-def HasFrameSpectrum (hβ : ∀ p, ‖β p‖ ≤ θ) (ht : ∀ l, ‖t l‖ ≤ θ)
-    (ω : starQuasiLocal (H.isCommutantNet (r := r)) →ₚ[ℂ] ℂ) (lam δ γ ε : ℝ) : Prop :=
-  ∃ (hω : IsStateFlow ω fun s ↦ (StarAlgHom.ofClass (limitDynamics H.isCommutantNet
-      (H.isUniform_infiniteInteraction hr β t hβ ht) (H.hasLocalParts c).isOnSite s) :
-        starQuasiLocal (H.isCommutantNet (r := r)) →⋆ₐ[ℂ] _).toAlgHom.toLinearMap)
-    (M : Submodule ℂ ω.GNS) (_ : M.HasOrthogonalProjection) (z : ℝ),
-    IsBandSubspace hω.unitaryFlow M lam δ γ ∧
+/-- **A band that is spanned by the states of one hop.** The generator `H` of the unitary group `U`
+on the Hilbert space of `ω`, with the vacuum `Ω`, has a spectral subspace `S` for the interval
+`[λ - δ, λ + δ]`, and the rest of its spectrum is in `{0} ∪ [γ, ∞)`. It is bounded on `S`, with
+`‖(H - λ) x‖ ≤ δ ‖x‖`. Let `P` be the projection on `S` and `h_l` the hop along the link `l`. **The
+vectors `P h_l Ω`, one for each link of `ℤ^d`, have the closed span `S`.** With one number `z`,
+`n / 4 ≤ z ≤ n`,
+
+* `⟨P h_l Ω, P h_{l'} Ω⟩ = z δ_{l l'}` up to `ε e^{-|l - l'| / 8}`;
+* **`⟨P h_l Ω, (H - λ) P h_{l'} Ω⟩ = z V` up to `ε₂ e^{-|l - l'| / 8}`** for every number `V` with
+  the property `F l l' V`. -/
+def HasBandFrame (F : (Fin d → ZMod 0) × Fin d → (Fin d → ZMod 0) × Fin d → ℂ → Prop)
+    (ω : starQuasiLocal (H.isCommutantNet (r := r)) →ₚ[ℂ] ℂ) (U : UnitaryFlow ω.GNS)
+    (lam δ γ ε ε₂ : ℝ) : Prop :=
+  ∃ (S : Submodule ℂ ω.GNS) (_ : S.HasOrthogonalProjection) (z : ℝ), IsBandSubspace U S lam δ γ ∧
+    (∀ x ∈ S, ∃ y ∈ S, (x, y) ∈ U.generator.graph ∧ ‖y - (lam : ℂ) • x‖ ≤ δ * ‖x‖) ∧
     (Submodule.span ℂ (Set.range fun l ↦
-      M.starProjection (gnsVector ω (H.hopElement hr l)))).topologicalClosure = M ∧
+      S.starProjection (gnsVector ω (H.hopElement hr l)))).topologicalClosure = S ∧
     (Fintype.card n : ℝ) / 4 ≤ z ∧ z ≤ Fintype.card n ∧
-    ∀ l l', ‖⟪M.starProjection (gnsVector ω (H.hopElement hr l)),
-      M.starProjection (gnsVector ω (H.hopElement hr l'))⟫_ℂ - if l = l' then (z : ℂ) else 0‖ ≤
-        ε * Real.exp (-(cubeNorm (l'.1 - l.1) / 8 : ℝ))
+    (∀ l l', ‖⟪S.starProjection (gnsVector ω (H.hopElement hr l)),
+      S.starProjection (gnsVector ω (H.hopElement hr l'))⟫_ℂ - if l = l' then (z : ℂ) else 0‖ ≤
+        ε * Real.exp (-(cubeNorm (l'.1 - l.1) / 8 : ℝ))) ∧
+    ∀ l l' y V, (S.starProjection (gnsVector ω (H.hopElement hr l')), y) ∈ U.generator.graph →
+      F l l' V → ‖⟪S.starProjection (gnsVector ω (H.hopElement hr l)),
+        y - (lam : ℂ) • S.starProjection (gnsVector ω (H.hopElement hr l'))⟫_ℂ - (z : ℂ) * V‖ ≤
+          ε₂ * Real.exp (-(cubeNorm (l'.1 - l.1) / 8 : ℝ))
+
+variable {H hr} in
+/-- Larger errors, and the energies for fewer numbers. -/
+theorem HasBandFrame.mono
+    {F F' : (Fin d → ZMod 0) × Fin d → (Fin d → ZMod 0) × Fin d → ℂ → Prop}
+    {ω : starQuasiLocal (H.isCommutantNet (r := r)) →ₚ[ℂ] ℂ} {U : UnitaryFlow ω.GNS}
+    {δ' ε ε' ε₂ ε₂' : ℝ} (h : H.HasBandFrame hr F ω U lam δ γ ε ε₂)
+    (hF : ∀ l l' V, F' l l' V → F l l' V) (hδ : δ ≤ δ') (hε : ε ≤ ε') (hε₂ : ε₂ ≤ ε₂') :
+    H.HasBandFrame hr F' ω U lam δ' γ ε' ε₂' := by
+  obtain ⟨S, hS, z, h1, h2, h3, h4, h5, h6, h7⟩ := h
+  refine ⟨S, hS, z, h1.mono hδ, fun x hx ↦ ?_, h3, h4, h5, fun l l' ↦ ?_, fun l l' y V hy hV ↦ ?_⟩
+  · obtain ⟨y, hy, hxy, hn⟩ := h2 x hx
+    exact ⟨y, hy, hxy, hn.trans (mul_le_mul_of_nonneg_right hδ (norm_nonneg x))⟩
+  · exact (h6 l l').trans (mul_le_mul_of_nonneg_right hε (Real.exp_pos _).le)
+  · exact (h7 l l' y V hy (hF _ _ _ hV)).trans
+      (mul_le_mul_of_nonneg_right hε₂ (Real.exp_pos _).le)
+
+variable (W) in
+/-- The limits of the elements of the matrices `W` of the tori with the couplings of growing
+cubes. -/
+def IsCubeLimit (β : PlaquetteIndex 0 d → ℂ) (t : (Fin d → ZMod 0) × Fin d → ℂ)
+    (r : (Fin d → ZMod 0) ↪ ℕ) (l l' : (Fin d → ZMod 0) × Fin d) (V : ℂ) : Prop :=
+  Tendsto (fun k ↦ cubeMatrix W c r β t k l l') atTop (𝓝 V)
+
+/-- **The band of the infinite lattice is spanned by the states of one hop.** The dynamics is
+implemented by a unitary group in the Hilbert space of `ω`, and this group has a band with the
+properties of `LGT.YangMills.MatterSites.IsQuarkSector.HasBandFrame`, with the limits of the
+elements of the matrices `W` of the tori. -/
+def HasFrameSpectrum (hβ : ∀ p, ‖β p‖ ≤ θ) (ht : ∀ l, ‖t l‖ ≤ θ)
+    (ω : starQuasiLocal (H.isCommutantNet (r := r)) →ₚ[ℂ] ℂ) (lam δ γ ε ε₂ : ℝ)
+    (W : LinkMatrix d) : Prop :=
+  ∃ hω : IsStateFlow ω fun s ↦ (StarAlgHom.ofClass (limitDynamics H.isCommutantNet
+      (H.isUniform_infiniteInteraction hr β t hβ ht) (H.hasLocalParts c).isOnSite s) :
+        starQuasiLocal (H.isCommutantNet (r := r)) →⋆ₐ[ℂ] _).toAlgHom.toLinearMap,
+    H.HasBandFrame hr (IsCubeLimit W c β t r) ω hω.unitaryFlow lam δ γ ε ε₂
 
 section Main
 
 variable {H} {C : ℕ → ℝ → ℝ → ℝ} {hβ : ∀ p, ‖β p‖ ≤ θ} {ht : ∀ l, ‖t l‖ ≤ θ}
   {φ : ∀ k, ConfigL2 (CubeSite k d) (κ × Finset n)} {E : ℕ → ℝ}
   {B : ℕ → Submodule ℂ (ConfigL2 (TorusSite 0 d) (κ × Finset n))} [∀ k, FiniteDimensional ℂ (B k)]
-  (hφ : ∀ k, H.IsCubeFrame c hr hβ ht lam δ γ η C k (φ k) (E k) (B k))
+  (hφ : ∀ k, H.IsCubeFrame c hr hβ ht lam δ γ η ν W C k (φ k) (E k) (B k))
 include hφ
 
 /-- The parts in the bands of the states created by a local operator of bounded energy. -/
@@ -223,18 +266,20 @@ theorem subtype_hopElement (l : (Fin d → ZMod 0) × Fin d) :
       linkHop b 0 d r l := rfl
 
 omit hφ in
-variable (H φ B) in
-/-- **The bands of the cubes converge to the subspace `M`**: the scalar products of the parts in the
-bands of the states created by local operators converge to those of the parts in `M`. -/
+variable (H hβ ht φ E B) in
+/-- **The bands of the cubes converge to the subspace `S`** with the group `V`: the scalar products
+of the parts in the bands of the states created by local operators, at all times, converge to those
+of the parts in `S`. -/
 def BandsConverge (ω : starQuasiLocal (H.isCommutantNet (r := r)) →ₚ[ℂ] ℂ)
-    (M : Submodule ℂ ω.GNS) [M.HasOrthogonalProjection] : Prop :=
-  ∀ X Y : H.localOperators r, Tendsto (fun k ↦
+    (V : UnitaryFlow ω.GNS) (S : Submodule ℂ ω.GNS) [S.HasOrthogonalProjection] : Prop :=
+  ∀ s (X Y : H.localOperators r), Tendsto (fun k ↦
     ⟪(B k).starProjection ((starQuasiLocal (H.isCommutantNet (r := r))).subtype X
         (cubeVector o c k (φ k))),
-      (B k).starProjection ((starQuasiLocal (H.isCommutantNet (r := r))).subtype Y
-        (cubeVector o c k (φ k)))⟫_ℂ) atTop
-    (𝓝 ⟪M.starProjection (gnsVector ω (X : starQuasiLocal (H.isCommutantNet (r := r)))),
-      M.starProjection (gnsVector ω (Y : starQuasiLocal (H.isCommutantNet (r := r))))⟫_ℂ)
+      (H.cubeFlow c hr k hβ ht).rotate (E k + vacuumShift d n o e M J c) s
+        ((B k).starProjection ((starQuasiLocal (H.isCommutantNet (r := r))).subtype Y
+          (cubeVector o c k (φ k))))⟫_ℂ) atTop
+    (𝓝 ⟪S.starProjection (gnsVector ω (X : starQuasiLocal (H.isCommutantNet (r := r)))),
+      V s (S.starProjection (gnsVector ω (Y : starQuasiLocal (H.isCommutantNet (r := r)))))⟫_ℂ)
 
 variable {ω : starQuasiLocal (H.isCommutantNet (r := r)) →ₚ[ℂ] ℂ}
 
@@ -248,7 +293,8 @@ theorem exists_bandsConverge [Countable κ] (hd : 0 < d) (hδ : 0 ≤ δ)
       (H.isUniform_infiniteInteraction hr β t hβ ht) (H.hasLocalParts c).isOnSite s) :
         starQuasiLocal (H.isCommutantNet (r := r)) →⋆ₐ[ℂ] _).toAlgHom.toLinearMap) :
     ∃ (M : Submodule ℂ ω.GNS) (_ : M.HasOrthogonalProjection),
-      IsBandSubspace hω.unitaryFlow M lam δ γ ∧ H.BandsConverge c φ B ω M := by
+      IsBandSubspace hω.unitaryFlow M lam δ γ ∧
+        H.BandsConverge c hr hβ ht φ E B ω hω.unitaryFlow M := by
   have hcube := fun k ↦ (hφ k).cube
   have hs := H.isLocalVacuumSequence c hr hd hβ ht hcube
   have hvac := hs.isVacuumLimit (H.isUniform_infiniteInteraction hr β t hβ ht)
@@ -267,7 +313,8 @@ theorem exists_bandsConverge [Countable κ] (hd : 0 < d) (hδ : 0 ≤ δ)
         filter_upwards [eventually_ge_atTop (m + 1)] with k hk
         exact sub_eq_zero.2 ((hcube k).cubeProj_apply c hr hX hm hk)) hδ hδ4 hmin
 
-variable {M : Submodule ℂ ω.GNS} [M.HasOrthogonalProjection] (hlim : H.BandsConverge c φ B ω M)
+variable {U : UnitaryFlow ω.GNS} {P : Submodule ℂ ω.GNS} [P.HasOrthogonalProjection]
+  (hlim : H.BandsConverge c hr hβ ht φ E B ω U P)
 include hlim
 
 -- The linter takes too long on this theorem.
@@ -278,39 +325,116 @@ theorem closure_span_hops_eq [Countable κ] (hd : 0 < d)
       (cubeVector o c k (φ k)) (A : ConfigL2 (TorusSite 0 d) (κ × Finset n) →L[ℂ] _)) atTop
         (𝓝 (ω A))) :
     (Submodule.span ℂ (Set.range fun l ↦
-      M.starProjection (gnsVector ω (H.hopElement hr l)))).topologicalClosure = M := by
+      P.starProjection (gnsVector ω (H.hopElement hr l)))).topologicalClosure = P := by
   have hs := H.isLocalVacuumSequence c hr hd hβ ht fun k ↦ (hφ k).cube
   refine eq_closure_span_of_tendsto (u := fun X : H.localOperators r ↦
-    gnsVector ω (X : starQuasiLocal (H.isCommutantNet (r := r)))) hlim (w := H.hopLocal hr)
+    gnsVector ω (X : starQuasiLocal (H.isCommutantNet (r := r))))
+    (fun X Y ↦ by simpa only [UnitaryFlow.map_zero] using hlim 0 X Y) (w := H.hopLocal hr)
     (𝒟 := {X | (X : starQuasiLocal (H.isCommutantNet (r := r))) ∈ H.lowOperators c}) ?_
       fun X hX ε hε ↦ exists_combination_of_isCubeFrame c hr hφ hX hε
   refine (H.dense_span_lowOperators c hs hω₀).mono (Submodule.span_mono ?_)
   rintro _ ⟨A, hA, rfl⟩
   exact ⟨⟨A, hA.elim fun q h2 ↦ h2.elim fun _ h3 ↦ ⟨_, h3.1⟩⟩, hA, rfl⟩
 
+omit hφ hlim in
+/-- The parts of the states created by local operators are dense in the subspace. -/
+theorem mem_closure_range_starProjection {w : ω.GNS} (hw : w ∈ P) :
+    w ∈ closure (Set.range fun X : H.localOperators r ↦
+      P.starProjection (gnsVector ω (X : starQuasiLocal (H.isCommutantNet (r := r))))) := by
+  have h2 := dense_gnsVector_region ω
+  rw [Set.image_eq_range] at h2
+  rw [← Submodule.starProjection_eq_self_iff.2 hw]
+  refine map_mem_closure P.starProjection.continuous (h2 w) ?_
+  rintro _ ⟨X, rfl⟩
+  exact ⟨X, rfl⟩
+
+variable (hδ : 0 ≤ δ) (hPc : IsClosed (P : Set ω.GNS)) (hPU : U.Preserves P)
+include hδ hPc hPU
+
 -- The linter takes too long on this theorem.
 set_option linter.unusedSectionVars false in
-/-- The states of one hop are almost orthogonal. -/
-theorem exists_overlap_hops : ∃ z : ℝ, (Fintype.card n : ℝ) / 4 ≤ z ∧ z ≤ Fintype.card n ∧
-    ∀ l l', ‖⟪M.starProjection (gnsVector ω (H.hopElement hr l)),
-      M.starProjection (gnsVector ω (H.hopElement hr l'))⟫_ℂ - if l = l' then (z : ℂ) else 0‖ ≤
-        hopOverlap (Fintype.card n) d η * Real.exp (-(cubeNorm (l'.1 - l.1) / 8 : ℝ)) := by
-  choose z hz hz' hover using fun k ↦ (hφ k).overlap
-  have hlim' := fun l l' ↦ hlim (H.hopLocal hr l) (H.hopLocal hr l')
-  simp only [coe_hopLocal, subtype_hopElement] at hlim'
-  obtain ⟨z₀, hz₀, h1⟩ := exists_almost_orthogonal_of_tendsto
+/-- The generator on the subspace is `λ` up to `δ`. -/
+theorem exists_apply_band {w : ω.GNS} (hw : w ∈ P) :
+    ∃ y ∈ P, (w, y) ∈ U.generator.graph ∧ ‖y - (lam : ℂ) • w‖ ≤ δ * ‖w‖ :=
+  exists_apply_of_tendsto (N := fun k ↦ (H.cubeFlow c hr k hβ ht).rotate
+    (E k + vacuumShift d n o e M J c)) (B := B)
+    (x := fun k (X : H.localOperators r) ↦ (B k).starProjection ((starQuasiLocal
+      (H.isCommutantNet (r := r))).subtype X (cubeVector o c k (φ k))))
+    (y := fun X : H.localOperators r ↦
+      P.starProjection (gnsVector ω (X : starQuasiLocal (H.isCommutantNet (r := r)))))
+    hδ (.of_forall fun k ↦ (hφ k).band.apply)
+    (fun _ ↦ .of_forall fun k ↦ (B k).starProjection_apply_mem _) hlim hPc hPU
+      (fun _ ↦ mem_closure_range_starProjection) hw
+
+-- The linter takes too long on this theorem.
+set_option linter.unusedSectionVars false in
+/-- The states of one hop are almost orthogonal, with their energies. -/
+theorem exists_overlap_hops : ∃ z : ℝ, ((Fintype.card n : ℝ) / 4 ≤ z ∧ z ≤ Fintype.card n) ∧
+    (∀ l l', ‖⟪P.starProjection (gnsVector ω (H.hopElement hr l)),
+      P.starProjection (gnsVector ω (H.hopElement hr l'))⟫_ℂ - if l = l' then (z : ℂ) else 0‖ ≤
+        hopOverlap (Fintype.card n) d η * Real.exp (-(cubeNorm (l'.1 - l.1) / 8 : ℝ))) ∧
+    ∀ l l' y V, (P.starProjection (gnsVector ω (H.hopElement hr l')), y) ∈ U.generator.graph →
+      Tendsto (fun k ↦ cubeMatrix W c r β t k l l') atTop (𝓝 V) →
+      ‖⟪P.starProjection (gnsVector ω (H.hopElement hr l)),
+        y - (lam : ℂ) • P.starProjection (gnsVector ω (H.hopElement hr l'))⟫_ℂ - (z : ℂ) * V‖ ≤
+          hopEnergyError (Fintype.card n) d η δ ν *
+            Real.exp (-(cubeNorm (l'.1 - l.1) / 8 : ℝ)) := by
+  choose z hz hover using fun k ↦ (hφ k).overlap
+  choose! y hy using fun k l l' hl hl' ↦ (hover k l l' hl hl').2
+  have hnear : ∀ l l' : (Fin d → ZMod 0) × Fin d, ∀ᶠ k : ℕ in atTop,
+      2 * cubeNorm l.1 + 1 ≤ k ∧ 2 * cubeNorm l'.1 + 1 ≤ k := fun l l' ↦
+    (eventually_ge_atTop _).and (eventually_ge_atTop _)
+  have hlim' := fun l l' ↦ hlim 0 (H.hopLocal hr l) (H.hopLocal hr l')
+  simp only [coe_hopLocal, subtype_hopElement, UnitaryFlow.map_zero] at hlim'
+  obtain ⟨z₀, hz₀, h1, h2⟩ := exists_almost_orthogonal_of_tendsto
     (J := (Fin d → ZMod 0) × Fin d) (E := ConfigL2 (TorusSite 0 d) (κ × Finset n)) (K := ω.GNS)
     (b := fun l k ↦ (B k).starProjection (linkHop b 0 d r l (cubeVector o c k (φ k))))
-    (b' := fun l ↦ M.starProjection (gnsVector ω (H.hopElement hr l))) hlim' (fun k ↦ ⟨hz k, hz' k⟩)
+    (b' := fun l ↦ P.starProjection (gnsVector ω (H.hopElement hr l))) hlim' hz
     (w := fun l l' ↦ hopOverlap (Fintype.card n) d η *
-      Real.exp (-(cubeNorm (l'.1 - l.1) / 8 : ℝ))) fun l l' ↦ by
-        filter_upwards [eventually_ge_atTop (2 * cubeNorm l.1 + 1),
-          eventually_ge_atTop (2 * cubeNorm l'.1 + 1)] with k hk hk'
-        exact hover k l l' hk hk'
-  exact ⟨z₀, hz₀.1, hz₀.2, h1⟩
+      Real.exp (-(cubeNorm (l'.1 - l.1) / 8 : ℝ)))
+    (w' := fun l l' ↦ hopEnergyError (Fintype.card n) d η δ ν *
+      Real.exp (-(cubeNorm (l'.1 - l.1) / 8 : ℝ)))
+    (fun l l' ↦ (hnear l l').mono fun k hk ↦ (hover k l l' hk.1 hk.2).1)
+    (q := fun l l' k ↦ ⟪(B k).starProjection (linkHop b 0 d r l (cubeVector o c k (φ k))),
+      y k l l' - (lam : ℂ) • (B k).starProjection (linkHop b 0 d r l'
+        (cubeVector o c k (φ k)))⟫_ℂ)
+    (W := fun l l' k ↦ cubeMatrix W c r β t k l l')
+    (fun l l' ↦ (hnear l l').mono fun k hk ↦ (hy k l l' hk.1 hk.2).2.2)
+  refine ⟨z₀, hz₀, h1, fun l l' w V hw hV ↦ h2 l l' _ V ?_ hV⟩
+  have h3 := tendsto_inner_generator (N := fun k ↦ (H.cubeFlow c hr k hβ ht).rotate
+    (E k + vacuumShift d n o e M J c)) (B := B)
+    (x := fun k (X : H.localOperators r) ↦ (B k).starProjection ((starQuasiLocal
+      (H.isCommutantNet (r := r))).subtype X (cubeVector o c k (φ k))))
+    (y := fun X : H.localOperators r ↦
+      P.starProjection (gnsVector ω (X : starQuasiLocal (H.isCommutantNet (r := r)))))
+    hδ (.of_forall fun k ↦ (hφ k).band.apply)
+    (fun _ ↦ .of_forall fun k ↦ (B k).starProjection_apply_mem _) hlim hPc hPU
+      (fun _ ↦ P.starProjection_apply_mem _) (fun _ ↦ mem_closure_range_starProjection)
+      (H.hopLocal hr l) (H.hopLocal hr l') (z := fun k ↦ y k l l')
+      ((hnear l l').mono fun k hk ↦ ⟨(hy k l l' hk.1 hk.2).1, (hy k l l' hk.1 hk.2).2.1⟩) hw
+  simp only [coe_hopLocal, subtype_hopElement] at h3
+  simpa only [inner_sub_right, inner_smul_right] using
+    h3.sub ((hlim' l l').const_mul (lam : ℂ))
+
+-- The linter takes too long on this theorem.
+set_option linter.unusedSectionVars false in
+/-- The frame in the limit from the convergence of the bands. -/
+theorem hasBandFrame_of_bandsConverge [Countable κ] (hd : 0 < d)
+    (hω₀ : ∀ A : starQuasiLocal (H.isCommutantNet (r := r)), Tendsto (fun k ↦ vectorFunctional
+      (cubeVector o c k (φ k)) (A : ConfigL2 (TorusSite 0 d) (κ × Finset n) →L[ℂ] _)) atTop
+        (𝓝 (ω A))) (hU : IsBandSubspace U P lam δ γ)
+    (happ : ∀ x ∈ P, ∃ y ∈ P, (x, y) ∈ U.generator.graph ∧ ‖y - (lam : ℂ) • x‖ ≤ δ * ‖x‖) :
+    H.HasBandFrame hr (IsCubeLimit W c β t r) ω U lam δ γ (hopOverlap (Fintype.card n) d η)
+      (hopEnergyError (Fintype.card n) d η δ ν) := by
+  obtain ⟨z, hz, hover, henergy⟩ := exists_overlap_hops c hr hφ hlim hδ hPc hPU
+  refine ⟨P, ‹P.HasOrthogonalProjection›, z, hU, ?_, ?_, hz.1, hz.2, hover, henergy⟩
+  · exact happ
+  · exact closure_span_hops_eq c hr hφ hlim hd hω₀
 
 end Main
 
+-- The linter takes too long on this theorem.
+set_option linter.unusedSectionVars false in
 /-- **The states of one hop span the band in infinite volume.** Let the bands of all tori of even
 period have a frame by the states of one hop (`LGT.YangMills.MatterSites.HasHopFrame`). Then the
 limit state of the infinite lattice has the spectral subspace of
@@ -320,21 +444,23 @@ theorem IsLimitState.hasFrameSpectrum [Countable κ] [Nonempty n]
     {H : IsQuarkSector b d f o e M J θ gap}
     {ω : starQuasiLocal (H.isCommutantNet (r := r)) →ₚ[ℂ] ℂ} {hβ : ∀ p, ‖β p‖ ≤ θ}
     {ht : ∀ l, ‖t l‖ ≤ θ} (h : H.IsLimitState c hr ω hβ ht) (hd : 0 < d) {C : ℕ → ℝ → ℝ → ℝ}
-    (hF : HasHopFrame b d o e M J θ lam δ γ η C) (hC : ∀ q M' m₀, 0 ≤ C q M' m₀)
+    (hF : HasHopFrame b d o e M J θ lam δ γ η ν W C) (hC : ∀ q M' m₀, 0 ≤ C q M' m₀)
     (hgδ : gap ≤ lam - δ) (hδ : 0 ≤ δ) (hδ4 : 4 * δ ≤ min lam (γ - lam)) (hlγ : lam < γ)
-    (hη : 0 ≤ η) (hηs : η * linkMass d ≤ Real.sqrt (Fintype.card n) / 4) :
-    H.HasFrameSpectrum c hr hβ ht ω lam δ γ (hopOverlap (Fintype.card n) d η) := by
+    (hη : 0 ≤ η) (hν : 0 ≤ ν) (hηs : η * linkMass d ≤ Real.sqrt (Fintype.card n) / 4) :
+    H.HasFrameSpectrum c hr hβ ht ω lam δ γ (hopOverlap (Fintype.card n) d η)
+      (hopEnergyError (Fintype.card n) d η δ ν) W := by
   have hmin : 0 < min lam (γ - lam) := lt_min (by linarith [H.gap_pos]) (by linarith)
   have hδγ : lam + δ < γ := by linarith [min_le_right lam (γ - lam)]
   obtain ⟨hω, -⟩ := h.isGappedOperator
-  choose φ E B hfin hφ using H.exists_isCubeFrame c hr hF hC hgδ hδ hδγ hη hηs hβ ht
+  choose φ E B hfin hφ using H.exists_isCubeFrame c hr hF hC hgδ hδ hδγ hη hν hηs hβ ht
   have hcube := fun k ↦ (hφ k).cube
   have hs := H.isLocalVacuumSequence c hr hd hβ ht hcube
   obtain ⟨ω₀, h1, hω₀⟩ := hs.exists_state (H.isCommutantNet (r := r))
   obtain rfl := h.unique c hr (H.isLimitState_of_isCubeState c hr hd hβ ht hcube h1 hω₀)
   obtain ⟨M, hMp, hM, hlim⟩ := exists_bandsConverge c hr hφ hd hδ hδ4 hmin hω₀ hω
-  obtain ⟨z, hz, hz', hover⟩ := exists_overlap_hops c hr hφ hlim
-  exact ⟨hω, M, hMp, z, hM, closure_span_hops_eq c hr hφ hlim hd hω₀, hz, hz', hover⟩
+  have happ := fun (x : ω.GNS) (hx : x ∈ M) ↦
+    exists_apply_band c hr hφ hlim hδ hM.isClosed hM.preserves hx
+  exact ⟨hω, hasBandFrame_of_bandsConverge c hr hφ hlim hδ hM.isClosed hM.preserves hd hω₀ hM happ⟩
 
 /-! ### The bounds of the frame -/
 
@@ -385,10 +511,11 @@ def HasFrame (hβ : ∀ p, ‖β p‖ ≤ θ) (ht : ∀ l, ‖t l‖ ≤ θ)
 /-- **The bounds of the frame.** Almost orthogonality up to `ε e^{-|l - l'| / 8}` gives a frame, if
 `ε S ≤ ε' < n / 4`, where `S` is the sum of `e^{-|l| / 8}` over the links
 (`LGT.YangMills.MatterSites.IsQuarkSector.linkMass`). -/
-theorem HasFrameSpectrum.hasFrame (h : H.HasFrameSpectrum c hr hβ ht ω lam δ γ ε) (hε : 0 ≤ ε)
+theorem HasFrameSpectrum.hasFrame {ε₂ : ℝ}
+    (h : H.HasFrameSpectrum c hr hβ ht ω lam δ γ ε ε₂ W) (hε : 0 ≤ ε)
     (hd : 0 < d) {ε' : ℝ} (hε' : ε * linkMass d ≤ ε') (hs : ε' < (Fintype.card n : ℝ) / 4) :
     H.HasFrame c hr hβ ht ω lam δ γ ε' := by
-  obtain ⟨hω, M, hM, z, h1, h2, h3, h4, h5⟩ := h
+  obtain ⟨hω, M, hM, z, h1, -, h2, h3, h4, h5, -⟩ := h
   have h6 : ∀ (S : Finset ((Fin d → ZMod 0) × Fin d)) (a : (Fin d → ZMod 0) × Fin d → ℂ),
       |‖∑ l ∈ S, a l • M.starProjection (gnsVector ω (H.hopElement hr l))‖ ^ 2 -
         z * ∑ l ∈ S, ‖a l‖ ^ 2| ≤ ε' * ∑ l ∈ S, ‖a l‖ ^ 2 := fun S a ↦ by

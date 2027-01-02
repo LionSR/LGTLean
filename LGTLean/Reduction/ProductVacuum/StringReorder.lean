@@ -297,7 +297,8 @@ theorem tailEnergy_comp_sub {u u' : 𝔼 → κ → ℝ} (hu : ∀ e a, u (π e)
     {x y : 𝔼 → κ} (hxy : ∀ e ∉ S, x (π e) = y (π e)) :
     tailEnergy u x - tailEnergy u y = tailEnergy u' (x ∘ π) - tailEnergy u' (y ∘ π) := by
   classical
-  rw [tailEnergy_sub u' (x := x ∘ π) (y := y ∘ π) (Y := S) hxy, tailEnergy_sub u (Y := S.map π.toEmbedding) fun e he ↦ by
+  rw [tailEnergy_sub u' (x := x ∘ π) (y := y ∘ π) (Y := S) hxy,
+    tailEnergy_sub u (Y := S.map π.toEmbedding) fun e he ↦ by
     obtain ⟨e, rfl⟩ := π.surjective e
     exact hxy e fun h ↦ he (Finset.mem_map_of_mem _ h), Finset.sum_map]
   exact Finset.sum_congr rfl fun e _ ↦ by

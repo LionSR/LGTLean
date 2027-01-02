@@ -155,6 +155,11 @@ theorem IsMesonLink.norm_inner_low_le (hN : 2 ≤ N)
   rw [mul_right_comm]
   gcongr
 
+variable (b ev o u₀) in
+/-- **The second order of the energy of the mesons** on all tori of even period. -/
+abbrev mesonLinkMatrix {D : ℕ} (ρ a : ℝ) : LinkMatrix D :=
+  fun _ _ hL c r β t ↦ mesonSecondForm b ev o u₀ r (staggering hL c) ρ a β t
+
 /-- **The bands of the mesons on all tori, with their frames.** The energies of the band are within
 `K θ² / a` of `m = (2 ρ + C_F) a` above the ground state and the other energies are at least
 `m + g a`. The frames are those of `LGT.YangMills.MatterSites.HasHopFrame`, with the error
@@ -169,7 +174,8 @@ theorem IsMesonLink.exists_hopFrame (hN : 2 ≤ N) (hT : IsColourBasis T)
       ∃ C : ℕ → ℝ → ℝ → ℝ, (∀ q M' m₀, 0 ≤ C q M' m₀) ∧
         HasHopFrame b D o (fun k ↦ a * ev k) (ρ * a) (a * idleNumber N ρ) θ
           ((2 * ρ + fundamentalCasimir (Fin N)) * a) (K * (θ ^ 2 / a))
-          ((2 * ρ + fundamentalCasimir (Fin N)) * a + g * a) (K * (θ / a)) C := by
+          ((2 * ρ + fundamentalCasimir (Fin N)) * a + g * a) (K * (θ / a)) (K * (θ ^ 3 / a ^ 2))
+          (mesonLinkMatrix b ev o u₀ ρ a) C := by
   classical
   have : NeZero N := ⟨by omega⟩
   have : Nontrivial (Fin N) := Fin.nontrivial_iff_two_le.2 hN
@@ -181,9 +187,8 @@ theorem IsMesonLink.exists_hopFrame (hN : 2 ≤ N) (hT : IsColourBasis T)
     hl.exists_band_created hN hT hD hρ hρ'
   refine ⟨x₀, K, g, hx₀, hK, hg, fun {a θ} ha hθ hle ↦ ?_⟩
   have hx : 0 ≤ Q * (θ / a) := by positivity
-  have hQK' : Q * (θ / a) * hopConstant N K' ≤ K * (θ / a) := by
-    rw [mul_right_comm]
-    exact mul_le_mul_of_nonneg_right hQK (by positivity)
+  have hQK' : Q * (θ / a) * hopConstant N K' ≤ K * (θ / a) :=
+    (mul_right_comm _ _ _).trans_le (mul_le_mul_of_nonneg_right hQK (by positivity))
   have hsum : ∀ {L : ℕ} [NeZero L] (hL : 2 ∣ L) (c : ZMod 2),
       (fun x : MatterSites.TorusSite L D → κ × Finset (Fin N) ↦ ∑ c', siteEnergies o
         (fun k ↦ a * ev k) (staggering hL c) (ρ * a) (a * idleNumber N ρ) c' (x c')) =
@@ -232,17 +237,29 @@ theorem IsMesonLink.exists_hopFrame (hN : 2 ≤ N) (hT : IsColourBasis T)
     exact hI
   · have h5 := hE k.succ (Fin.succ_ne_zero k)
     rwa [← sub_sub] at h5
-  obtain ⟨Φ', t'', hI', hcr, -⟩ := H₁ (max m₀ (2 * N * 1)) (le_max_of_le_left hm₀)
+  obtain ⟨Φ', t'', hI', hcr, ht''⟩ := H₁ (max m₀ (2 * N * 1)) (le_max_of_le_left hm₀)
   obtain ⟨ζ, hζ, hζ', hhop⟩ := hl.exists_created_hop hN hL3 r hfree hx hK'.le
     (hcr.mono_norm (le_max_right _ _))
   refine ⟨Φ', ζ * ((Real.sqrt N : ℝ) : ℂ), hI'.frame_orthonormal, hI'.span_eq.trans hI.span_eq.symm,
-    ?_, ?_, fun e' l ↦ ?_, fun q M' A hA e' ↦ ?_⟩
+    ?_, ?_, fun e' l ↦ ?_, ⟨t'' - ((E 0 + (2 * ρ + fundamentalCasimir (Fin N)) * a : ℝ) : ℂ) • 1,
+      fun j x ↦ ?_, fun e' l ↦ ?_, fun e' l ↦ ?_⟩, fun q M' A hA e' ↦ ?_⟩
   · rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg (Real.sqrt_nonneg _), Fintype.card_fin]
     nlinarith
   · rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg (Real.sqrt_nonneg _), Fintype.card_fin]
     nlinarith
   · rw [linkHop, latticeTerm_eq_quarkTerm]
     exact (hhop e' l).trans (mul_le_mul_of_nonneg_right hQK' (Real.exp_pos _).le)
+  · simp only [latticeTerm_eq_quarkTerm]
+    have h1 := hI'.hopping j x
+    rw [← congrFun (hsum hL c) x] at h1
+    rw [h1]
+    simp only [Matrix.sub_apply, Matrix.smul_apply, Matrix.one_apply, smul_eq_mul, mul_ite, mul_one,
+      mul_zero, sub_mul, ite_mul, zero_mul, Finset.sum_sub_distrib, Finset.sum_ite_eq',
+      Finset.mem_univ, ite_true, sub_add_cancel]
+  · simpa only [Matrix.sub_apply, Matrix.smul_apply, Matrix.one_apply, smul_eq_mul, mul_ite,
+      mul_one, mul_zero] using (ht'' e' l).1
+  · simpa only [Matrix.sub_apply, Matrix.smul_apply, Matrix.one_apply, smul_eq_mul, mul_ite,
+      mul_one, mul_zero] using (ht'' e' l).2.2
   · dsimp only
     rw [dite_eq_left hm₀]
     exact hl.norm_inner_low_le hN hL3 hfree hx hK'.le (hv q M' ⟨m₀, hm₀⟩)

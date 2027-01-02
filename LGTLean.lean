@@ -234,6 +234,7 @@ import LGTLean.Examples.CriticalPhaseMeans
 import LGTLean.Examples.CriticalSpectrum
 import LGTLean.Examples.CriticalThermalTraces
 import LGTLean.Examples.CriticalTwists
+import LGTLean.Examples.CubeHopping
 import LGTLean.Examples.CubeTerms
 import LGTLean.Examples.CubicSelfDuality
 import LGTLean.Examples.CutoffSpectrumU1
@@ -648,6 +649,7 @@ import LGTLean.Examples.MesonFrame
 import LGTLean.Examples.MesonFrameSpectrum
 import LGTLean.Examples.MesonGap
 import LGTLean.Examples.MesonHopping
+import LGTLean.Examples.MesonInfiniteHopping
 import LGTLean.Examples.MesonLabels
 import LGTLean.Examples.MesonLimitState
 import LGTLean.Examples.MesonReference
@@ -4765,6 +4767,7 @@ import LGTLean.Reduction.FluxTruncation
 import LGTLean.Reduction.FluxTwoSteps
 import LGTLean.Reduction.FluxWalls
 import LGTLean.Reduction.FrameCompletion
+import LGTLean.Reduction.FrameEnergy
 import LGTLean.Reduction.FrontDeviation
 import LGTLean.Reduction.GapDynamics
 import LGTLean.Reduction.GappedReference
@@ -4833,6 +4836,7 @@ import LGTLean.Reduction.LeastSector
 import LGTLean.Reduction.LevelFrame
 import LGTLean.Reduction.LimitBand
 import LGTLean.Reduction.LimitDynamics
+import LGTLean.Reduction.LimitEnergy
 import LGTLean.Reduction.LimitState
 import LGTLean.Reduction.LimitVectors
 import LGTLean.Reduction.LineGraphBand

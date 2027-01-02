@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Examples.QuarkHopFrame
+import LGTLean.Reduction.FrameEnergy
 
 /-!
 # The bands of cubes on `ℤ^d` and the states of one hop
@@ -20,7 +21,7 @@ parts of the states of the hops are almost orthogonal.
 
 open Filter ManyBody MeasureTheory LGT.FluxTail LGT.LocalCutoff LGT.PatternGap LGT.ProductVacuum
   Topology
-open scoped ComplexOrder lp TensorProduct InnerProductSpace
+open scoped ComplexOrder lp TensorProduct InnerProductSpace Matrix
 
 noncomputable section
 
@@ -103,11 +104,27 @@ theorem sum_filter_links [NeZero L] {A : Type*} [AddCommMonoid A] (h : CubeFits 
     have h4 : centredVertex h a.val.1 = j.1 := congrArg Prod.fst ha
     rwa [h4]
 
+/-- **The distance of two links near the origin** on the torus is at least the one on `ℤ^d`. -/
+theorem exp_dist_castLink_le [NeZero L] [Fact (1 < L)] (h : CubeFits k L)
+    {l l' : (Fin d → ZMod 0) × Fin d} {q : ℕ} (hl : cubeNorm l.1 ≤ q) (hl' : cubeNorm l'.1 ≤ q)
+    (hq : q + 1 ≤ k) (hqL : 4 * q < L) :
+    Real.exp (-((hypercubicNeighbours L d).dist (castLink L l).1 (castLink L l').1 / 8 : ℝ)) ≤
+      Real.exp (-(cubeNorm (l'.1 - l.1) / 8 : ℝ)) := by
+  refine Real.exp_le_exp.2 ?_
+  have h4 := min_le_dist_of_cubeNorm_le (reachable_hypercubicNeighbours (castLink L l).1
+    (castLink L l').1) ((cubeNorm_castLink h (by omega)).trans_le hl)
+      ((cubeNorm_castLink h (by omega)).trans_le hl') hqL
+  simp only [valMinAbs_castLink h (l := l) (by omega),
+    valMinAbs_castLink h (l := l') (by omega)] at h4
+  have h5 : (cubeNorm (l'.1 - l.1) : ℝ) ≤
+      (hypercubicNeighbours L d).dist (castLink L l).1 (castLink L l').1 := by exact_mod_cast h4
+  linarith
+
 end Links
 
 variable {d k : ℕ} {G : Type*} [Group G] {n : Type*} [Fintype n] [LinearOrder n]
   {D : G →* Matrix n n ℂ} {κ : Type*} {b : Module.Basis κ ℂ (Space D)} {o : κ} {f : κ → ℕ}
-  {e : κ → ℝ} {M J θ gap lam δ γ η : ℝ}
+  {e : κ → ℝ} {M J θ gap lam δ γ η ν : ℝ} {W : LinkMatrix d}
 
 namespace IsQuarkSector
 
@@ -220,6 +237,29 @@ end Cube
 /-- The constant in the almost orthogonality of the states of the hops. -/
 def hopOverlap (N d : ℕ) (η : ℝ) : ℝ := (2 * Real.sqrt N + η * linkMass d) * η
 
+/-- The constant in the energies of the states of the hops. -/
+def hopEnergyError (N d : ℕ) (η δ ν : ℝ) : ℝ :=
+  (2 * Real.sqrt N + η * linkMass d) * (η * linkMass d) * δ + N * ν
+
+/-- The couplings of the plaquettes in a cube, on a torus that contains it. -/
+def cubePlaquettes (k : ℕ) (β : PlaquetteIndex 0 d → ℂ) (p : PlaquetteIndex (2 * k + 4) d) : ℂ :=
+  if .inl p ∈ Finset.univ.map (cubeTerm (d := d) (cubeFits_two_mul_add k)) then
+    liftPlaquettes (2 * k + 4) β p else 0
+
+/-- The amplitudes of the hops in a cube, on a torus that contains it. -/
+def cubeHops (k : ℕ) (t : (Fin d → ZMod 0) × Fin d → ℂ)
+    (l : (Fin d → ZMod (2 * k + 4)) × Fin d) : ℂ :=
+  if .inr l ∈ Finset.univ.map (cubeTerm (d := d) (cubeFits_two_mul_add k)) then
+    liftHops (2 * k + 4) t l else 0
+
+/-- The matrix of a torus that contains a cube, with the couplings of the cube, on the links of
+`ℤ^d`. -/
+def cubeMatrix (W : LinkMatrix d) (c : ZMod 2) (r : (Fin d → ZMod 0) ↪ ℕ)
+    (β : PlaquetteIndex 0 d → ℂ) (t : (Fin d → ZMod 0) × Fin d → ℂ) (k : ℕ)
+    (l l' : (Fin d → ZMod 0) × Fin d) : ℂ :=
+  W (2 * k + 4) (two_dvd_two_mul_add k) c ((cubeLift d (2 * k + 4)).trans r) (cubePlaquettes k β)
+    (cubeHops k t) (castLink _ l) (castLink _ l')
+
 section Sequence
 
 variable (H : IsQuarkSector b d f o e M J θ gap) (c : ZMod 2) {r : (Fin d → ZMod 0) ↪ ℕ}
@@ -233,8 +273,9 @@ abbrev cubeVector (o : κ) (c : ZMod 2) (k : ℕ) (φ : ConfigL2 (CubeSite k d) 
 
 /-- **The ground state `φ` of a cube with its band `B` on `ℤ^d`.** Let `P` be the projection on
 `B`. -/
-structure IsCubeFrame (hβ : ∀ p, ‖β p‖ ≤ θ) (ht : ∀ l, ‖t l‖ ≤ θ) (lam δ γ η : ℝ)
-    (C : ℕ → ℝ → ℝ → ℝ) (k : ℕ) (φ : ConfigL2 (CubeSite k d) (κ × Finset n)) (E : ℝ)
+structure IsCubeFrame (hβ : ∀ p, ‖β p‖ ≤ θ) (ht : ∀ l, ‖t l‖ ≤ θ) (lam δ γ η ν : ℝ)
+    (W : LinkMatrix d) (C : ℕ → ℝ → ℝ → ℝ) (k : ℕ)
+    (φ : ConfigL2 (CubeSite k d) (κ × Finset n)) (E : ℝ)
     (B : Submodule ℂ (ConfigL2 (TorusSite 0 d) (κ × Finset n))) [FiniteDimensional ℂ B] :
     Prop where
   /-- The ground state. -/
@@ -254,13 +295,20 @@ structure IsCubeFrame (hβ : ∀ p, ‖β p‖ ≤ θ) (ht : ∀ l, ‖t l‖ �
       ‖B.starProjection (A (cubeVector o c k φ)) - ∑ l ∈ nearLinks d R,
         a l • B.starProjection (linkHop b 0 d r l (cubeVector o c k φ))‖ ≤
           2 * Fintype.card n * (4 * (C q M' m₀ * linkMass d)) / Real.exp (R / 8)
-  /-- **The parts of the states of the hops are almost orthogonal.** -/
-  overlap : ∃ z : ℝ, (Fintype.card n : ℝ) / 4 ≤ z ∧ z ≤ Fintype.card n ∧
+  /-- **The parts of the states of the hops are almost orthogonal**, with the energies `λ` plus the
+  elements of the given matrix. -/
+  overlap : ∃ z : ℝ, ((Fintype.card n : ℝ) / 4 ≤ z ∧ z ≤ Fintype.card n) ∧
     ∀ l l' : (Fin d → ZMod 0) × Fin d, 2 * cubeNorm l.1 + 1 ≤ k → 2 * cubeNorm l'.1 + 1 ≤ k →
       ‖⟪B.starProjection (linkHop b 0 d r l (cubeVector o c k φ)),
         B.starProjection (linkHop b 0 d r l' (cubeVector o c k φ))⟫_ℂ -
           if l = l' then (z : ℂ) else 0‖ ≤
-        hopOverlap (Fintype.card n) d η * Real.exp (-(cubeNorm (l'.1 - l.1) / 8 : ℝ))
+        hopOverlap (Fintype.card n) d η * Real.exp (-(cubeNorm (l'.1 - l.1) / 8 : ℝ)) ∧
+      ∃ y ∈ B, (B.starProjection (linkHop b 0 d r l' (cubeVector o c k φ)), y) ∈
+          ((H.cubeFlow c hr k hβ ht).rotate (E + vacuumShift d n o e M J c)).generator.graph ∧
+        ‖⟪B.starProjection (linkHop b 0 d r l (cubeVector o c k φ)),
+          y - (lam : ℂ) • B.starProjection (linkHop b 0 d r l' (cubeVector o c k φ))⟫_ℂ -
+            (z : ℂ) * cubeMatrix W c r β t k l l'‖ ≤
+          hopEnergyError (Fintype.card n) d η δ ν * Real.exp (-(cubeNorm (l'.1 - l.1) / 8 : ℝ))
 
 section Torus
 
@@ -342,30 +390,123 @@ theorem norm_overlap_cube_le (hη : 0 ≤ η) {l l' : (Fin d → ZMod 0) × Fin 
     rw [(centredLink h).injective hll]
   rw [← hφ, k2, k2', ← h1, ← k1, ← k1'] at h2
   simp only [h3] at h2
-  refine h2.trans (mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 ?_) ?_)
-  · have h4 := min_le_dist_of_cubeNorm_le (reachable_hypercubicNeighbours (castLink L l).1
-      (castLink L l').1) ((cubeNorm_castLink h (by omega)).trans_le hl)
-        ((cubeNorm_castLink h (by omega)).trans_le hl') hqL
-    simp only [valMinAbs_castLink h (l := l) (by omega),
-      valMinAbs_castLink h (l := l') (by omega)] at h4
-    have h5 : (cubeNorm (l'.1 - l.1) : ℝ) ≤
-        (hypercubicNeighbours L d).dist (castLink L l).1 (castLink L l').1 := by exact_mod_cast h4
+  refine h2.trans (mul_le_mul_of_nonneg_left (exp_dist_castLink_le h hl hl' hq hqL) ?_)
+  have hS : 0 ≤ linkMass d := linkMass_nonneg d
+  positivity
+
+include hr hG hφ ho hB hz' hhop H in
+/-- **The energies of the states of the hops** in the band of a cube, moved to `ℤ^d`. -/
+theorem exists_energy_cube {E : Fin (m + 1) → ℝ} {β' : PlaquetteIndex L d → ℂ}
+    {t' : (Fin d → ZMod L) × Fin d → ℂ} (hag : AgreesOnCube h β t β' t') (hβ : ∀ p, ‖β p‖ ≤ θ)
+    (ht : ∀ l, ‖t l‖ ≤ θ) (hη : 0 ≤ η) (hδ : 0 ≤ δ) (hν : 0 ≤ ν)
+    {T W : Matrix ((Fin d → ZMod L) × Fin d) ((Fin d → ZMod L) × Fin d) ℂ}
+    (hT₁ : ∀ j x, ((∑ c', siteEnergies o e (staggering hL c) M J c' (x c') : ℝ) : ℂ) * Φ j x +
+      (torusInteraction (d := d) H.unitary H.link ((cubeLift d L).trans r) β' t').hamiltonianOn
+        (Finset.univ.map (cubeTerm h)) (Φ j) x =
+          ∑ i, T i j * Φ i x + ((E 0 + lam : ℝ) : ℂ) * Φ j x)
+    (hT₂ : ∀ e' l, ‖T e' l‖ ≤ δ * Real.exp (-((hypercubicNeighbours L d).dist e'.1 l.1 / 4)))
+    (hT₃ : ∀ e' l, ‖T e' l - W e' l‖ ≤
+      ν * Real.exp (-((hypercubicNeighbours L d).dist e'.1 l.1 / 4)))
+    {l l' : (Fin d → ZMod 0) × Fin d} {q : ℕ} (hl : cubeNorm l.1 ≤ q) (hl' : cubeNorm l'.1 ≤ q)
+    (hq : q + 1 ≤ k) (hqL : 4 * q < L) :
+    ∃ y ∈ movedBand (cubeConfig n h hL o c) (cubeConfig n cubeFits_zero (dvd_zero 2) o c) Ψ,
+      ((movedBand (cubeConfig n h hL o c) (cubeConfig n cubeFits_zero (dvd_zero 2) o c)
+          Ψ).starProjection (linkHop b 0 d r l' (cubeVector o c k φ)), y) ∈
+        ((H.cubeFlow c hr k hβ ht).rotate (E 0 + vacuumShift d n o e M J c)).generator.graph ∧
+      ‖⟪(movedBand (cubeConfig n h hL o c) (cubeConfig n cubeFits_zero (dvd_zero 2) o c)
+          Ψ).starProjection (linkHop b 0 d r l (cubeVector o c k φ)),
+        y - (lam : ℂ) • (movedBand (cubeConfig n h hL o c) (cubeConfig n cubeFits_zero (dvd_zero 2)
+          o c) Ψ).starProjection (linkHop b 0 d r l' (cubeVector o c k φ))⟫_ℂ -
+          ((‖z‖ ^ 2 : ℝ) : ℂ) * W (castLink L l) (castLink L l')‖ ≤
+        hopEnergyError (Fintype.card n) d η δ ν *
+          Real.exp (-(cubeNorm (l'.1 - l.1) / 8 : ℝ)) := by
+  classical
+  have : FiniteDimensional ℂ (Submodule.span ℂ (Set.range fun j : Fin m ↦ Ψ j.succ)) :=
+    FiniteDimensional.span_of_finite ℂ (Set.finite_range _)
+  have hb := H.containsBox_lift (k := k) c h hL hr hag
+  have hT := Interaction.isSelfAdjoint_hamiltonianOn
+    (Φ := torusInteraction (d := d) H.unitary H.link ((cubeLift d L).trans r) β' t')
+    (isSelfAdjoint_latticeTerm H.unitary H.link) (Finset.univ.map (cubeTerm h))
+  have hV := Interaction.isSelfAdjoint_hamiltonianOn
+    (H.isUniform_infiniteInteraction hr β t hβ ht).isSelfAdjoint_term
+      (Finset.univ.map (cubeTerm (k := k) cubeFits_zero))
+  obtain ⟨ξ, k1, k2⟩ := H.exists_hop_state c h hL hr (φ := φ) (l := l) (by omega)
+  obtain ⟨ξ', k1', k2'⟩ := H.exists_hop_state c h hL hr (φ := φ) (l := l') (by omega)
+  set A : Matrix ((Fin d → ZMod L) × Fin d) ((Fin d → ZMod L) × Fin d) ℂ :=
+    fun e' l ↦ ⟪Φ e', linkHop b L d ((cubeLift d L).trans r) l (Ψ 0)⟫_ℂ with hA
+  obtain ⟨y, hy, hyg, hyi⟩ := exists_energy_part
+    (V := (propagatorFlow (fun x ↦ ∑ c', siteEnergies o e (staggering hL c) M J c' (x c'))
+      hT).rotate (E 0)) ho hB
+    (T := T) (lam := lam) (fun j ↦ by
+      rw [mem_generator_rotate_propagatorFlow]
+      intro x
+      have h1 := hT₁ j x
+      have h2 : ((∑ i, T i j • Φ i : ConfigL2 (TorusSite L d) (κ × Finset n)) +
+          (lam : ℂ) • Φ j) x = ∑ i, T i j * Φ i x + (lam : ℂ) * Φ j x := by
+        rw [lp.coeFn_add, Pi.add_apply, lp.coeFn_smul, Pi.smul_apply, smul_eq_mul, lp.coeFn_sum,
+          Finset.sum_apply]
+        rfl
+      rw [h2]
+      push_cast at h1 ⊢
+      linear_combination -h1)
+    (embedL2 (cubeConfig n h hL o c) ξ) (embedL2 (cubeConfig n h hL o c) ξ')
+  obtain ⟨y', hy', hyg', hyi'⟩ := exists_energy_movedBand (lam := lam) hT hV hb.apply
+    (H.infiniteInteraction_cube c hr k) (fun z ↦ (hb.energy z).trans (add_zero _).symm)
+    (H.tailEnergy_cubeConfig c k) (e₂ := E 0 + vacuumShift d n o e M J c) (by ring) hG ξ ξ' hy hyg
+  refine ⟨y', hy', by rw [k1']; exact hyg', ?_⟩
+  rw [k1, k1']
+  refine (congrArg (fun w ↦ ‖w - _‖) (hyi'.trans hyi)).trans_le ?_
+  rw [← k2, ← k2', hφ]
+  have h3 : ∑ e, ∑ e', star ⟪Φ e, linkHop b L d ((cubeLift d L).trans r) (castLink L l) (Ψ 0)⟫_ℂ *
+      T e e' * ⟪Φ e', linkHop b L d ((cubeLift d L).trans r) (castLink L l') (Ψ 0)⟫_ℂ =
+        (Aᴴ * T * A) (castLink L l) (castLink L l') := by
+    rw [Matrix.mul_assoc, Matrix.mul_apply]
+    refine Finset.sum_congr rfl fun e _ ↦ ?_
+    rw [Matrix.mul_apply, Finset.mul_sum]
+    exact Finset.sum_congr rfl fun e' _ ↦ mul_assoc _ _ _
+  rw [h3]
+  have h4 := norm_sandwich_sub_le (ds := fun x y : (Fin d → ZMod L) × Fin d ↦
+      ((hypercubicNeighbours L d).dist x.1 y.1 : ℝ)) (S := linkMass d)
+    (fun x y z ↦ by exact_mod_cast (reachable_hypercubicNeighbours x.1 y.1).dist_triangle_left z.1)
+    (fun x ↦ sum_links_exp_le x.1) (fun _ _ ↦ Nat.cast_nonneg _)
+    (fun x y ↦ by rw [SimpleGraph.dist_comm]) hη hδ hhop hT₂ (castLink L l) (castLink L l')
+  have hdist := exp_dist_castLink_le h hl hl' hq hqL
+  have hS : 0 ≤ linkMass d := linkMass_nonneg d
+  have hn := Real.sq_sqrt (Nat.cast_nonneg (α := ℝ) (Fintype.card n))
+  have hz2 : ‖z‖ ^ 2 ≤ Fintype.card n := by
+    rw [← hn]
+    exact pow_le_pow_left₀ (norm_nonneg _) hz' 2
+  have h5 : ‖((‖z‖ ^ 2 : ℝ) : ℂ) * (T (castLink L l) (castLink L l') -
+      W (castLink L l) (castLink L l'))‖ ≤ Fintype.card n * ν *
+        Real.exp (-((hypercubicNeighbours L d).dist (castLink L l).1 (castLink L l').1 / 8)) := by
+    rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg (by positivity), mul_assoc]
+    refine mul_le_mul hz2 ((hT₃ _ _).trans (mul_le_mul_of_nonneg_left
+      (Real.exp_le_exp.2 ?_) hν)) (norm_nonneg _) (Nat.cast_nonneg _)
+    have := Nat.cast_nonneg (α := ℝ)
+      ((hypercubicNeighbours L d).dist (castLink L l).1 (castLink L l').1)
     linarith
-  · have hS : 0 ≤ linkMass d := linkMass_nonneg d
-    positivity
+  have h6 := norm_add_le ((Aᴴ * T * A) (castLink L l) (castLink L l') - ((‖z‖ ^ 2 : ℝ) : ℂ) *
+    T (castLink L l) (castLink L l')) (((‖z‖ ^ 2 : ℝ) : ℂ) * (T (castLink L l) (castLink L l') -
+      W (castLink L l) (castLink L l')))
+  rw [mul_sub, sub_add_sub_cancel, ← mul_sub] at h6
+  refine (h6.trans (add_le_add h4 h5)).trans ?_
+  rw [← add_mul, hopEnergyError]
+  refine (mul_le_mul_of_nonneg_left hdist (by positivity)).trans
+    (mul_le_mul_of_nonneg_right ?_ (Real.exp_pos _).le)
+  gcongr
 
 end Torus
 
 include H hr in
 /-- **The frames of the cubes.** -/
 theorem exists_isCubeFrame [Nonempty n] {C : ℕ → ℝ → ℝ → ℝ}
-    (hF : HasHopFrame b d o e M J θ lam δ γ η C) (hC : ∀ q M' m₀, 0 ≤ C q M' m₀)
-    (hgδ : gap ≤ lam - δ) (hδ : 0 ≤ δ) (hδγ : lam + δ < γ) (hη : 0 ≤ η)
+    (hF : HasHopFrame b d o e M J θ lam δ γ η ν W C) (hC : ∀ q M' m₀, 0 ≤ C q M' m₀)
+    (hgδ : gap ≤ lam - δ) (hδ : 0 ≤ δ) (hδγ : lam + δ < γ) (hη : 0 ≤ η) (hν : 0 ≤ ν)
     (hηs : η * linkMass d ≤ Real.sqrt (Fintype.card n) / 4) (hβ : ∀ p, ‖β p‖ ≤ θ)
     (ht : ∀ l, ‖t l‖ ≤ θ) (k : ℕ) :
     ∃ (φ : ConfigL2 (CubeSite k d) (κ × Finset n)) (E : ℝ)
       (B : Submodule ℂ (ConfigL2 (TorusSite 0 d) (κ × Finset n)))
-      (_ : FiniteDimensional ℂ B), H.IsCubeFrame c hr hβ ht lam δ γ η C k φ E B := by
+      (_ : FiniteDimensional ℂ B), H.IsCubeFrame c hr hβ ht lam δ γ η ν W C k φ E B := by
   classical
   have h := cubeFits_two_mul_add k
   have hL := two_dvd_two_mul_add k
@@ -374,15 +515,19 @@ theorem exists_isCubeFrame [Nonempty n] {C : ℕ → ℝ → ℝ → ℝ}
   have ht' : ∀ l, ‖liftHops (2 * k + 4) t l‖ ≤ θ := fun l ↦ ht _
   set F : Finset (TorusTerm (2 * k + 4) d) := Finset.univ.map (cubeTerm h) with hFdef
   obtain ⟨m, Ψ, E, Φ, τ, h1, h2, h3⟩ := hF (by omega) hL c ((cubeLift d (2 * k + 4)).trans r)
-    (fun p ↦ if .inl p ∈ F then liftPlaquettes (2 * k + 4) β p else 0)
-    (fun l ↦ if .inr l ∈ F then liftHops (2 * k + 4) t l else 0)
-    (fun p ↦ by
+    (cubePlaquettes k β) (cubeHops k t) (fun p ↦ by
+      rw [cubePlaquettes]
       split_ifs
       exacts [hβ' p, by rw [norm_zero]; exact H.coupling_nonneg])
     (fun l ↦ by
+      rw [cubeHops]
       split_ifs
       exacts [ht' l, by rw [norm_zero]; exact H.coupling_nonneg])
-  rw [sum_latticeTerm_restrict H.unitary H.link] at h1
+  have hsum : ∑ i, latticeTerm b (2 * k + 4) d ((cubeLift d (2 * k + 4)).trans r)
+      (cubePlaquettes k β) (cubeHops k t) i = (torusInteraction (d := d) H.unitary H.link
+        ((cubeLift d (2 * k + 4)).trans r) (liftPlaquettes _ β) (liftHops _ t)).hamiltonianOn F :=
+    sum_latticeTerm_restrict H.unitary H.link _ _ _ F
+  rw [hsum] at h1
   have hT := Interaction.isSelfAdjoint_hamiltonianOn
     (Φ := torusInteraction (d := d) H.unitary H.link ((cubeLift d (2 * k + 4)).trans r)
       (liftPlaquettes _ β) (liftHops _ t)) (isSelfAdjoint_latticeTerm H.unitary H.link) F
@@ -400,13 +545,14 @@ theorem exists_isCubeFrame [Nonempty n] {C : ℕ → ℝ → ℝ → ℝ}
     hβ ht hδ (by linarith [H.gap_pos]) hδγ, fun q M' m₀ A hA hAs hAm hlow hq R hR ↦ ?_, ?_⟩
   · rw [IsCubeState, hφ]
     exact h4
-  · obtain ⟨Φ', z, k1, k2, k3, k4, k5, k6⟩ := h3 m₀ ((norm_nonneg _).trans hAm)
+  · obtain ⟨Φ', z, k1, k2, k3, k4, k5, -, k6⟩ := h3 m₀ ((norm_nonneg _).trans hAm)
     exact exists_combination_cube (H := H) c hr h hL hG hφ (h1.orthonormal.1 0) k1
       (h1.span_eq.symm.trans k2.symm) k3 k5 hη hηs hA hq (hC _ _ _)
       (k6 q M' _ (H.isLowOperator_toTorus c h hL hr hq hA hAs hAm hlow)) hR
-  · obtain ⟨Φ', z, k1, k2, k3, k4, k5, -⟩ := h3 0 le_rfl
+  · obtain ⟨Φ', z, k1, k2, k3, k4, k5, ⟨T, k6, k7, k8⟩, -⟩ := h3 0 le_rfl
+    rw [hsum] at k6
     have hn := Real.sq_sqrt (Nat.cast_nonneg (α := ℝ) (Fintype.card n))
-    refine ⟨‖z‖ ^ 2, ?_, ?_, fun l l' hl hl' ↦ ?_⟩
+    refine ⟨‖z‖ ^ 2, ⟨?_, ?_⟩, fun l l' hl hl' ↦ ⟨?_, ?_⟩⟩
     · have := pow_le_pow_left₀ (by positivity) k3 2
       rw [div_pow, hn] at this
       linarith
@@ -415,6 +561,10 @@ theorem exists_isCubeFrame [Nonempty n] {C : ℕ → ℝ → ℝ → ℝ}
     · exact norm_overlap_cube_le (H := H) c hr h hL hG hφ k1 (h1.span_eq.symm.trans k2.symm) k4 k5
         hη (q := max (cubeNorm l.1) (cubeNorm l'.1)) (le_max_left _ _) (le_max_right _ _)
           (by omega) (by omega)
+    · exact exists_energy_cube (H := H) c hr h hL hG hφ k1 (h1.span_eq.symm.trans k2.symm) k4 k5
+        (agreesOnCube_lift h β t) hβ ht hη hδ hν k6 k7 k8
+          (q := max (cubeNorm l.1) (cubeNorm l'.1)) (le_max_left _ _) (le_max_right _ _)
+            (by omega) (by omega)
 
 end Sequence
 

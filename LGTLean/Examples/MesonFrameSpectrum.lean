@@ -91,7 +91,7 @@ theorem exists_meson_frame {N : ℕ} (hN : 2 ≤ N)
   refine ⟨h7, h3, fun c _ hr _ _ hβ ht ↦ ⟨h3.existsUnique_limitState c hr hD hβ ht, fun ω hω ↦ ?_⟩⟩
   have h8 := hω.hasFrameSpectrum c hr hD hF hC le_rfl hδ.le
     (by rw [add_sub_cancel_left]; linarith) (by linarith) hη.le
-      (by rw [Fintype.card_fin]; linarith)
+      (by positivity) (by rw [Fintype.card_fin]; linarith)
   rw [Fintype.card_fin] at h8
   refine h8.hasFrame c hr (by rw [IsQuarkSector.hopOverlap]; positivity) hD ?_
     (by rw [Fintype.card_fin]; linarith)

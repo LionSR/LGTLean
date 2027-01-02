@@ -20,7 +20,8 @@ the vectors `u X` are dense.
   generator has its spectrum in `[λ - δ, λ + δ]` on `M` and in `{0} ∪ [γ, ∞)` on the orthogonal
   complement.
 * `LGT.exists_isBandSubspace`: **the limit has such a subspace**, and the scalar products of the
-  parts of the `v_i X` in the `B_i` converge to those of the parts of the `u X` in `M`.
+  parts of the `v_i X` in the `B_i`, at all times, converge to those of the parts of the `u X` in
+  `M`.
 * `LGT.eq_closure_span_of_tendsto`: **the parts in `M` of a family of vectors span `M`**, if the
   parts in the `B_i` of all `v_i X` are combinations of finitely many of those of the family, with
   an error that is small uniformly in `i`.
@@ -66,6 +67,16 @@ theorem IsBandSubspace.starProjection_comm {V : UnitaryFlow K} {M : Submodule �
   rw [← map_sub, ← U.apply_symm_apply w, LinearIsometryEquiv.inner_map_map]
   exact M.starProjection_inner_eq_zero x _ (h2 w hw)
 
+omit [CompleteSpace K] in
+/-- A larger interval. -/
+theorem IsBandSubspace.mono {V : UnitaryFlow K} {M : Submodule ℂ K} {lam δ δ' γ : ℝ}
+    (h : IsBandSubspace V M lam δ γ) (hδ : δ ≤ δ') : IsBandSubspace V M lam δ' γ where
+  isClosed := h.isClosed
+  preserves := h.preserves
+  symmetry := h.symmetry
+  spectrum μ hμ := (h.spectrum μ hμ).trans hδ
+  spectrum_orthogonal := h.spectrum_orthogonal
+
 /-- A distance to the spectrum on a closed subspace. -/
 theorem notMem_spectrumSet_restrict_of_le {V : UnitaryFlow K} {M : Submodule ℂ K}
     (hM : IsClosed (M : Set K)) (hV : V.Preserves M) {μ s : ℝ} (hs : 0 < s)
@@ -105,8 +116,9 @@ include h hu hB hv
 theorem exists_isBandSubspace (hδ : 0 ≤ δ) (hδ4 : 4 * δ ≤ min lam (γ - lam))
     (hlam : 0 < min lam (γ - lam)) :
     ∃ (M : Submodule ℂ K) (_ : M.HasOrthogonalProjection), IsBandSubspace V M lam δ γ ∧
-      ∀ X Y, Tendsto (fun i ↦ ⟪(B i).starProjection (v i X), (B i).starProjection (v i Y)⟫_ℂ) l
-        (𝓝 ⟪M.starProjection (u X), M.starProjection (u Y)⟫_ℂ) := by
+      ∀ t X Y, Tendsto (fun i ↦ ⟪(B i).starProjection (v i X),
+        N i t ((B i).starProjection (v i Y))⟫_ℂ) l
+          (𝓝 ⟪M.starProjection (u X), V t (M.starProjection (u Y))⟫_ℂ) := by
   set g := min lam (γ - lam) with hg
   have hglam : g ≤ lam := min_le_left _ _
   have hgγ : g ≤ γ - lam := min_le_right _ _
@@ -150,7 +162,7 @@ theorem exists_isBandSubspace (hδ : 0 ≤ δ) (hδ4 : 4 * δ ≤ min lam (γ - 
     Submodule.eq_starProjection_of_mem_of_inner_eq_zero (hM.2 (h2 x)) fun w hw ↦ by
       rw [inner_sub_left, h1, hM.1 hw, sub_self]
   refine ⟨M, inferInstance, ⟨hMc, hMV, fun T hT x hx ↦ hM.2 (by rw [h3 T hT, hM.1 hx]),
-    fun μ hμ ↦ ?_, fun μ hμ ↦ ?_⟩, fun X Y ↦ ?_⟩
+    fun μ hμ ↦ ?_, fun μ hμ ↦ ?_⟩, fun t X Y ↦ ?_⟩
   · by_contra hcon
     rw [not_le] at hcon
     refine notMem_spectrumSet_restrict_of_le hMc hMV (sub_pos.2 hcon) (fun x y hxy hx hy ↦ ?_) hμ
@@ -187,9 +199,14 @@ theorem exists_isBandSubspace (hδ : 0 ≤ δ) (hδ4 : 4 * δ ≤ min lam (γ - 
     rintro _ ⟨X, rfl⟩
     exact ⟨X, rfl⟩
   · rw [hP, hP]
-    exact (h4 X).tendsto_inner h (h4 Y) (G := fun _ x ↦ x) (G' := fun x ↦ x) zero_le_one
-      (fun _ _ _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ by rw [one_mul]) (fun _ ↦ by rw [one_mul])
-        fun _ _ hx ↦ hx
+    refine (h4 X).tendsto_inner h (h4 Y) (G := fun i ↦ N i t) (G' := V t) zero_le_one
+      (fun _ _ _ ↦ map_sub _ _ _) (fun _ _ ↦ map_sub _ _ _)
+      (fun _ _ ↦ by rw [one_mul, LinearIsometry.norm_map])
+      (fun _ ↦ by rw [one_mul, LinearIsometry.norm_map])
+      fun x x' hx ↦ ⟨?_, fun X s ↦ ?_⟩
+    · obtain ⟨C, hC⟩ := hx.1
+      exact ⟨C, hC.mono fun i hi ↦ by rwa [LinearIsometry.norm_map]⟩
+    · simpa only [UnitaryFlow.map_add] using hx.2 X (s + t)
 
 omit [CompleteSpace K] [l.IsCountablyGenerated] h hu hB hv in
 /-- **The parts of a family of vectors span the band.** Let the scalar products of the parts of the
