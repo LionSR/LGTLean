@@ -36,7 +36,7 @@ noncomputable section
 
 namespace LGT.Hypercubic
 
-open GroupElement
+open GroupElement CutLevels
 
 variable {d : ℕ}
 
@@ -58,6 +58,10 @@ theorem exists_rounding (hd : 2 ≤ d) : ∃ c : ℝ, 0 < c ∧ ∀ K : ℝ, 1 �
       ∃ h_L : ℝ, 0 ≤ h_L ∧ |h_L - h_c| < δ ∧
       (∀ h, 0 ≤ h → 128 * g / (d * (2 * ℓ) ^ d) ≤ |h - h_L| →
         HasGapTwoField G (hypercubicTorus (2 * ℓ) d) (hypercubicSquares (2 * ℓ) d) a b J h g) ∧
+      cutTop (eventMatrix (hypercubicTorus (2 * ℓ) d) (hypercubicSquares (2 * ℓ) d) a b J h_L)
+          (TwoFieldCut.low G (Link (2 * ℓ) d)) =
+        cutTop (eventMatrix (hypercubicTorus (2 * ℓ) d) (hypercubicSquares (2 * ℓ) d) a b J h_L)
+          (TwoFieldCut.high G (Link (2 * ℓ) d)) ∧
       ∃ (E₀ : ℝ) (f : EuclideanSpace ℂ (Link (2 * ℓ) d → G)),
         IsLowestTwoField (hypercubicTorus (2 * ℓ) d) (hypercubicSquares (2 * ℓ) d) a b J h_L E₀ f ∧
         ∃ W : Submodule ℂ (EuclideanSpace ℂ (Link (2 * ℓ) d → G)), Module.finrank ℂ W = 2 ∧
@@ -92,7 +96,7 @@ theorem exists_rounding (hd : 2 ≤ d) : ∃ c : ℝ, 0 < c ∧ ∀ K : ℝ, 1 �
   simp only [max_le_iff] at hℓ
   obtain ⟨hℓ1, hℓ2, hℓ3⟩ := hℓ
   obtain ⟨h_L, hL0, hLc, hcut, hlev⟩ := hL₁ ℓ hℓ1
-  refine ⟨h_L, hL0, hLc.trans_le (min_le_left _ _), fun h hh hfar ↦ ?_, hlev⟩
+  refine ⟨h_L, hL0, hLc.trans_le (min_le_left _ _), fun h hh hfar ↦ ?_, hcut, hlev⟩
   rcases le_or_gt (h_c + s) h with h1 | h1
   · exact hbig h h1 ℓ
   have hLs := abs_lt.1 (hLc.trans_le (min_le_right _ _))

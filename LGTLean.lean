@@ -248,6 +248,7 @@ import LGTLean.Examples.CubeGoodCells
 import LGTLean.Examples.CubeLayerPaths
 import LGTLean.Examples.CubeLevels
 import LGTLean.Examples.CubeOneLevel
+import LGTLean.Examples.CubePersistence
 import LGTLean.Examples.CubePhaseDiagram
 import LGTLean.Examples.CubePhases
 import LGTLean.Examples.CubeRounding
@@ -1060,7 +1061,6 @@ import LGTLean.Examples.TwoFieldLayerPaths
 import LGTLean.Examples.TwoFieldLevels
 import LGTLean.Examples.TwoFieldLift
 import LGTLean.Examples.TwoFieldOneLevel
-import LGTLean.Examples.TwoFieldPersistence
 import LGTLean.Examples.TwoFieldRegimes
 import LGTLean.Examples.TwoFieldRounding
 import LGTLean.Examples.TwoFieldStuck
@@ -1932,6 +1932,7 @@ import LGTLean.Models.PureGauge.TwoFieldCurvature
 import LGTLean.Models.PureGauge.TwoFieldCut
 import LGTLean.Models.PureGauge.TwoFieldHamiltonian
 import LGTLean.Models.PureGauge.TwoFieldHistory
+import LGTLean.Models.PureGauge.TwoFieldPersistence
 import LGTLean.Models.PureGauge.VisibleCharge
 import LGTLean.Models.PureGauge.WeakCouplingInformation
 import LGTLean.Models.QKogutSusskind.Defs
@@ -3962,9 +3963,9 @@ import LGTLean.Net.SiteResolution
 import LGTLean.Net.SiteTail
 import LGTLean.Net.SlabChessboard
 import LGTLean.Net.SlabTimes
-import LGTLean.Net.SlopeJump
 import LGTLean.Net.SlitLocal
 import LGTLean.Net.SlitPattern
+import LGTLean.Net.SlopeJump
 import LGTLean.Net.SmallClusters
 import LGTLean.Net.SmearedOperator
 import LGTLean.Net.SpaceTimeBadDecay
