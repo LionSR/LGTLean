@@ -329,6 +329,12 @@ theorem fockSymmetry_eq_latticeSymmetry [Fintype V] [Fintype E] (r : V ↪ ℕ)
   simp only [vertexStrings, Sum.elim_inr, Finset.mem_map, mem_rankStrings,
     Function.Embedding.inr_apply, Sum.inr.injEq, exists_eq_right, mul_comm]
 
+theorem exists_fockSymmetry_eq [Fintype V] [Fintype E] (r : V ↪ ℕ)
+    (hU : ∀ g, D g ∈ Matrix.unitaryGroup n ℂ) :
+    ∃ a : (E ⊕ V → κ × Finset n) → ZMod 2, IsMovedExponent r σV a ∧
+      fockSymmetry b Λ r σV σE = latticeSymmetry a σV σE :=
+  ⟨_, isReorderExponent_univ, fockSymmetry_eq_latticeSymmetry r hU⟩
+
 end MatterSites
 
 end YangMills

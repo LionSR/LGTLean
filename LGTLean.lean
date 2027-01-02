@@ -663,6 +663,7 @@ import LGTLean.Examples.NaiveFermion
 import LGTLean.Examples.NearVacuumGauge
 import LGTLean.Examples.NeutralNet
 import LGTLean.Examples.NeutralNetPart
+import LGTLean.Examples.NeutralNetSymmetry
 import LGTLean.Examples.OddFermionClustering
 import LGTLean.Examples.OneLink.AnalyticImplicit
 import LGTLean.Examples.OneLink.ChargeConcavity
@@ -876,6 +877,7 @@ import LGTLean.Examples.QuarkMatterStaircase
 import LGTLean.Examples.QuarkMatterVacuum
 import LGTLean.Examples.QuarkMatterWallBand
 import LGTLean.Examples.QuarkStringBreaking
+import LGTLean.Examples.QuarkTranslation
 import LGTLean.Examples.QuarkWall.MassiveBridge
 import LGTLean.Examples.QuarkWall.NumberProfile
 import LGTLean.Examples.QuarkWall.QuarkNumbers
@@ -1013,6 +1015,7 @@ import LGTLean.Examples.TorusSeam
 import LGTLean.Examples.TorusSector
 import LGTLean.Examples.TorusTermBalls
 import LGTLean.Examples.TorusTopologicalDegeneracy
+import LGTLean.Examples.TorusTranslation
 import LGTLean.Examples.TorusUnitCell
 import LGTLean.Examples.TorusWindingLoops
 import LGTLean.Examples.TwistedIsingTrace
@@ -2863,6 +2866,7 @@ import LGTLean.Net.ColumnSchurTest
 import LGTLean.Net.ColumnSum
 import LGTLean.Net.CombinedWidth
 import LGTLean.Net.CommutantNet
+import LGTLean.Net.CommutantNetSymmetry
 import LGTLean.Net.CommutantPropagation
 import LGTLean.Net.CommutingCharges
 import LGTLean.Net.CommutingLayers
@@ -4988,6 +4992,7 @@ import LGTLean.Reduction.ProductVacuum.SiteHamiltonian
 import LGTLean.Reduction.ProductVacuum.SiteOperator
 import LGTLean.Reduction.ProductVacuum.Splitting
 import LGTLean.Reduction.ProductVacuum.StringNetPart
+import LGTLean.Reduction.ProductVacuum.StringReorder
 import LGTLean.Reduction.ProductVacuum.Subsystem
 import LGTLean.Reduction.ProductVacuum.Symmetry
 import LGTLean.Reduction.ProductVacuum.ThermalDecay
@@ -5031,6 +5036,7 @@ import LGTLean.Reduction.SectorBox
 import LGTLean.Reduction.SectorLevels
 import LGTLean.Reduction.SectorPenalty
 import LGTLean.Reduction.SectorPerturbation
+import LGTLean.Reduction.SectorSymmetry
 import LGTLean.Reduction.SelectedHeights
 import LGTLean.Reduction.ShiftRegister
 import LGTLean.Reduction.SignedRayleigh
