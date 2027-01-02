@@ -432,8 +432,8 @@ theorem exists_state_of_mem_closure (hd : 0 < d) (o : κ) (hB : MeasurableSet B)
 /-- **Coexistence at a jump of the density of the links outside of `B`.** Let vectors with nearly
 the lowest energy on large tori have a density of at least `1 - ε` for the fields below `h₀` and of
 at most `ε` for the fields above `h₀`. Then the theory on `ℤ^d` has at `h₀` two different
-translation invariant ground states: in the one every link is outside of `B` with a probability of at least
-`1 - d ε`, in the other one with at most `d ε`. -/
+translation invariant ground states: in the one every link is outside of `B` with a probability
+of at least `1 - d ε`, in the other one with at most `d ε`. -/
 theorem exists_two_compact_states (hd : 0 < d) (o : κ) (hB : MeasurableSet B) {a c J h₀ ε : ℝ}
     (ha : 0 ≤ a) (hc : 0 ≤ c) (hJ : 0 ≤ J) (hh₀ : 0 < h₀) (hε : 2 * d * ε < 1)
     (Hlow : ∀ h, 0 ≤ h → h < h₀ → HasNearlyLowest (d := d) μ B a c J h
