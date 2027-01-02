@@ -151,6 +151,7 @@ their publishers. The top-level `LICENSE` does not apply to them.
 | [arXiv:1904.03507v4](https://arxiv.org/abs/1904.03507v4) | Low-Rank Approximability and Entropy Area Laws for Ground States of Unbounded Hamiltonians | M. Ali | `ms.tex` | non-exclusive-distrib 1.0 |
 | [arXiv:2401.15184v4](https://arxiv.org/abs/2401.15184v4) | Entanglement Entropy of (2+1)-Dimensional SU(2) Lattice Gauge Theory on Plaquette Chains | L. Ebner, A. Schäfer, C. Seidl, B. Müller, X. Yao | `main.tex` | non-exclusive-distrib 1.0 |
 | [arXiv:2411.02157v2](https://arxiv.org/abs/2411.02157v2) | Entanglement area law in interacting bosons from the Bose-Hubbard model to φ⁴ theory and beyond | D. Kim, T. Kuwahara | `Boson_area_law_merge.tex` | CC BY 4.0 |
+| [arXiv:2604.14143v2](https://arxiv.org/abs/2604.14143v2) | Quantum matter is weakly entangled at low energies | S. J. Garratt, D. A. Abanin | `LowT_arXiv2.tex` | non-exclusive-distrib 1.0 |
 | [arXiv:2510.22788v1](https://arxiv.org/abs/2510.22788v1) | U(N) lattice Yang-Mills in the 't Hooft regime | R. Nissim | `main.tex` | CC BY-NC-ND 4.0 |
 | [arXiv:2101.05139v2](https://arxiv.org/abs/2101.05139v2) | Delocalisation and absolute-value-FKG in the solid-on-solid model | P. Lammers, S. Ott | `ms.tex` | non-exclusive-distrib 1.0 |
 | [arXiv:1411.2995v2](https://arxiv.org/abs/1411.2995v2) | Area laws and efficient descriptions of quantum many-body states | Y. Ge, J. Eisert | `AreaLaws2.tex` | non-exclusive-distrib 1.0 |

@@ -23,7 +23,8 @@ A result is included if
 
 First formalizations of known theorems, classical results, routine generalizations, explicit
 constants and errata are not included. "New" means no more than criterion 1: the search was by
-keywords and by the citations of the sources, last on 2026-12-25, and it can have missed a proof.
+keywords and by the citations of the sources, on 2026-12-25 and for `PlanarAreaLaw` on 2027-01-02, and
+it can have missed a proof.
 
 | Directory | Statement | Source of the question | What it does not say |
 |---|---|---|---|
@@ -36,6 +37,7 @@ keywords and by the citations of the sources, last on 2026-12-25, and it can hav
 | `OneLinkLargeN` | The large-`N` form of the one-link integral of `SU(N)` | A conjecture of arXiv:2008.00773 | Every coefficient in powers of `h` converges. Convergence at a fixed `h ≠ 0` is open |
 | `Linearization` | The linearization of lattice gauge theory on a polygon fails for links in `S⁷`. For links in `S²` it holds with all four vertex units and fails with the three imaginary ones | A conjecture of arXiv:2012.02591 | For `S²` the answer depends on the reading; both are stated |
 | `CompactQEDAreaLaw` | A gap implies the area law for compact QED in 2+1 dimensions, with a constant that depends neither on the volume nor on a cutoff, since there is none | The area law from a gap is known for spins with finitely many states | **The gap is a hypothesis**, proved in this comparator file for `g⁴ ≥ 40 e` (tightened in the library to `g⁴ ≥ 21` and generalized to compact matrix groups and canonical fermions; see [`docs/new-results/README.md`](../docs/new-results/README.md)). Nothing about the continuum limit |
+| `PlanarAreaLaw` | A gap implies the area law in the plane for sites with any number of states, finite or infinite: an unbounded energy of every site and bounded terms of finite range. The constant does not depend on the number of states | The area law from a gap is known for spins with finitely many states, with a constant that depends on their number; for sites with infinitely many states it is known in one dimension (arXiv:2203.16012, arXiv:2411.02157) | **The gap is a hypothesis, and it is a gap on all states.** The region is connected, every term is a sum of boundedly many products and changes the height of a site by at most one. Bosons with the usual hopping are not covered, since their terms are unbounded. `CompactQEDAreaLaw` is the main instance, with a gap among the states that obey Gauss's law only |
 
 None of these is a statement about the mass gap of the four-dimensional continuum theory. The
 quotations from the sources and further remarks are in

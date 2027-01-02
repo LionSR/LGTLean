@@ -1,0 +1,13 @@
+{
+  "challenge_module": "PlanarAreaLaw.Challenge",
+  "solution_module": "PlanarAreaLaw.Solution",
+  "theorem_names": [
+    "LGTComparator.PlanarAreaLaw.entropy_le_of_gap"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

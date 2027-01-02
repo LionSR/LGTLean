@@ -2,7 +2,9 @@
 
 **Status, 2026-12-25: proved in Lean**, `LGT.LocalCutoff.exists_configEntropy_le` in `LGTLean/States/PlanarAreaLaw.lean`, with the axioms
 `propext`, `Classical.choice`, `Quot.sound` only. **The gap is a hypothesis.** Arguments marked *paper remark* are not checked in
-Lean. No search of the literature was made for the general statement; for compact QED see `area_law_result.md`.
+Lean. A search of 2027-01-02 found no earlier proof, see [Relation to the literature](#relation-to-the-literature); for compact QED see
+`area_law_result.md`. The statement with Mathlib as its only import is
+[`comparator/PlanarAreaLaw/Challenge.lean`](../../comparator/PlanarAreaLaw/Challenge.lean).
 
 ## The theorem
 
@@ -90,7 +92,27 @@ sites is a sum of at most `q^(2m)` products. This is no new proof of it, see abo
 - We do not claim that the hypotheses are necessary. (H2) might be replaced: after the cutoff a term has at most as many products as the square of the
   dimension of its sites, whose logarithm is a power of `log n`; the recursion of the sub-volume law would have to be done with such factors. This was not
   tried. The upper bound in (H5) might be removed by a cap of `u_e` at large height; not tried either.
-- We do not claim that the theorem is new; no search was made for the general statement.
+- "No earlier proof was found" is a statement about the search below, which was not exhaustive.
+
+## Relation to the literature
+
+Searches of 2027-01-02: the web; all arXiv entries since 2026-09-20 with "area law" in the abstract, and those since 2020 that also mention
+bosons, rotors, unbounded operators or infinite dimension (titles, and the abstracts that looked close); the papers that cite arXiv:2203.16012,
+arXiv:2411.02157, arXiv:1409.5946, arXiv:2103.02492 and arXiv:2207.07760 according to INSPIRE (titles, and the abstracts that looked close).
+**No proof of a strict area law in two dimensions from a gap alone was found for sites with infinitely many states.** Every work below lacks at least one
+of: two dimensions, infinitely many states, a hypothesis on the gap only, the bound without a logarithm.
+
+- **Two dimensions, from a gap, finitely many states.** OpenAI, *A two-dimensional area law from a global spectral gap*, September 24, 2026,
+  Theorem 1.1 (introduction read). The sites are `ℂ^q`, and the constant is `C(q, R, J, Δ)`. The paper names the harmonic lattices of
+  arXiv:quant-ph/0505092 as the comparison with infinite-dimensional sites; these are Gaussian. D. Goel, Zenodo record 25522791, December 22, 2026
+  (setting read), extends the theorem to ground spaces of bounded dimension; the sites are `ℂ^q` again.
+- **Infinitely many states, from a gap, one dimension.** arXiv:2203.16012v2 and arXiv:2411.02157v2. The second, in the version of Nature Communications
+  of May 20, 2026 (discussion read), calls the area law in higher dimensions "still intractable" and expects it under the further assumption of an adiabatic path to a
+  model without interaction. Its bounds of the boson numbers hold in every dimension.
+- **Infinitely many states, any dimension, from the specific heat.** arXiv:1409.5946v3, with a logarithm. Garratt and Abanin,
+  arXiv:2604.14143v2 (read in part): bounds for subsystems of about half of the system from thermal entropies, in part "applicable to systems with both bounded and unbounded local Hilbert
+  space dimensions"; for gapped systems, with a model of the specific heat, "the area law up to a multiplicative logarithmic correction".
+- **Infinitely many states, any dimension, thermal states.** arXiv:2207.07760v3.
 
 ## Instances
 

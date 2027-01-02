@@ -127,11 +127,12 @@ includes a graph theorem with background phases and local perturbations.
 
 Over 70 literature conjectures and open claims have been proved, refuted, or sharply corrected in
 Lean across the merged branches (all now on `main`; 14 additional rows in the conjecture register
-live in QICLean). Standalone Mathlib-only `lake comparator` statements exist for nine flagship
+live in QICLean). Standalone Mathlib-only `lake comparator` statements exist for ten flagship
 results in [`comparator/`](../../comparator/README.md). The full claim-by-claim register with exact
 source quotations, declarations, and caveats is in
 [`docs/conjectures/README.md`](../conjectures/README.md). Highlights include:
 
+- **Area law from a gap in the plane, for sites with infinitely many states** ([`PlanarAreaLaw`](../../comparator/PlanarAreaLaw/Challenge.lean), [`area_law_general.md`](../conjectures/area_law_general.md)): `S(A) ≤ C |∂A|` for an unbounded energy of every site and bounded terms of finite range, `LGT.LocalCutoff.exists_configEntropy_le`. The gap is a hypothesis.
 - **Physical Hilbert-space dimensions & non-Clifford stabilizers** ([`PhysicalDimension`](../../comparator/PhysicalDimension/Challenge.lean), [`TruncatedU1Chain`](../../comparator/TruncatedU1Chain/Challenge.lean)): proved that staggered `ℤ_{2^η}` (`η ≥ 2`) physical dimensions are never powers of 2 for `V > 2` and require non-Clifford stabilizers for `d ≥ 2, η > 2` (arXiv:2607.14861); proved non-power-of-2/3 for `d = 3` truncated `U(1)` chains and refuted the general perfect-power conjecture at `d = 5, n = 2` (`25 = 5²`, arXiv:2602.22121).
 - **Quantum link scars & cell complexes** ([`QuantumLinkScars`](../../comparator/QuantumLinkScars/Challenge.lean), [`scar_triangle.md`](../conjectures/scar_triangle.md), [`cell_complex_scars.md`](../conjectures/cell_complex_scars.md)): charge conjugation `(-1)^{L_x L_y / 4}`, triangle relation, and `≥ 2^{L_x/2}` anomalous zero modes for all even tori (arXiv:2311.06773, arXiv:2202.03451), plus generalizations to two-coloured cell complexes.
 - **Gauge protection & prethermalization** ([`NoncompliantProtection`](../../comparator/NoncompliantProtection/Challenge.lean), [`pseudogenerator_sequence.md`](../conjectures/pseudogenerator_sequence.md), [`staircase_prethermalization.md`](../conjectures/staircase_prethermalization.md), [`stark_protection.md`](../conjectures/stark_protection.md)): settled worst-case timescale `Θ(V)` vs `O(V/λ²)` for noncompliant linear protection (arXiv:2104.07040) and refuted broad initial-state protection claims for pseudogenerators (arXiv:2108.02203), staircase prethermalization (arXiv:2004.07254), and Stark protection (arXiv:2203.01338), while proving bounded periodic weights `1, -2, 3` protect every state.
@@ -420,5 +421,5 @@ the library was expanded across 186 branches (21 `claude/*`, 6 `astra/*`, 158 `c
    [its basis of localized walls](../../LGTLean/Examples/QuarkWall/WallLaw.lean) and
    [the crossing of the two charges](../../LGTLean/Examples/QuarkWall/WallSpectrum.lean).
 7. **Literature conjecture sweep and `lake comparator` verification:** over 70 conjectures settled
-   or refuted in Lean, with nine Mathlib-only comparator challenges and solutions verified against
+   or refuted in Lean, with ten Mathlib-only comparator challenges and solutions verified against
    the standard axioms.
