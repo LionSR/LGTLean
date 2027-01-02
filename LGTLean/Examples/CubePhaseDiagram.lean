@@ -35,10 +35,10 @@ That the line of these transitions ends is `LGT.GroupElement.exists_line_ends_di
 
 **What is not proved.** The sizes from which on the statements on large tori hold are not computed;
 they come from the convergence of the energy per vertex. Nothing is proved at `h = h_c` or `h = h_L`
-beyond the bound of two levels, and the theorems on levels are for tori of even size. There is no
-lower bound for the distance of the two close levels; the exponent of the upper bound is
-proportional to the area of a wall between the two phases, and its constant is not the tension of a
-wall. The analogous statement in the coupling `b` is not expected, since the topologically ordered
+beyond the bound of two levels, and the theorems on levels are for tori of even size. The distance
+of the two close levels is exponentially small in the volume of space, and a lower bound of this
+form is in `LGTLean/Examples/CubeSplitting.lean`, but the constants in the exponents are different.
+The analogous statement in the coupling `b` is not expected, since the topologically ordered
 side has more than one level. There is nothing on string tensions or on the energy of static
 charges. The constants are not computed. In `LGT.Hypercubic.exists_phase_diagram` the group is a
 type in the lowest universe, as in the theorem on the convergence.
@@ -171,7 +171,7 @@ structure IsTransition (G : Type*) [Group G] [Fintype G] [DecidableEq G] (d : �
         HasGapTwoField G (hypercubicTorus (2 * ℓ) d) (hypercubicSquares (2 * ℓ) d) a b J h g) ∧
       TwoFieldCut.IsCrossing G (hypercubicTorus (2 * ℓ) d) (hypercubicSquares (2 * ℓ) d) a b J h_L
         (3 * (d * a + squaresPerVertex d * b + J + d * h_L) *
-          (2 * ℓ) ^ (2 * d) * Real.exp (-((2 * ℓ) ^ (d - 1) / 16)))
+          (2 * ℓ) ^ (2 * d + 1) * Real.exp (-((2 * ℓ) ^ d / 16)))
   /-- No uniform gap around the corner. -/
   not_hasGap : ∀ g' r : ℝ, 0 < g' → 0 < r → ∀ L₀ : ℕ, ∃ h : ℝ, |h - c| < r ∧ ∃ L : ℕ, L₀ ≤ L ∧
     L ≠ 0 ∧ ∀ [NeZero L],
@@ -437,7 +437,7 @@ every dimension `d ≥ 2`. Let `D = d (d - 1) / 2`, `a, b, J ≥ s > 0`, `a, J �
   `2 ℓ ≥ L₀(h)`, with a gap of at least `c s / K`**;
 * for every `h ≥ 0` at most two levels are below `E₀ + c s / K`;
 * **for every `δ > 0` and every even `L ≥ L₀(δ)` there is a field `h_L` with `|h_L - h_c| < δ` at
-  which two levels are at most `E₀ + 6 (d a + D b + J + d h_L) L ^ (2 d) e^{- L ^ (d - 1) / 16}`,
+  which two levels are at most `E₀ + 6 (d a + D b + J + d h_L) L ^ (2 d + 1) e^{- L ^ d / 16}`,
   and at every field `h ≥ 0` with `|h - h_L| ≥ s / (d L ^ d)` there is one ground state on `(ℤ/L)^d`
   with a gap of at least `c s / K`**;
 * for all `g, r > 0` there are `h` with `|h - h_c| < r` and arbitrarily large tori on which there is
