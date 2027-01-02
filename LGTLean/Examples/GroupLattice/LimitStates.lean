@@ -24,8 +24,10 @@ operators (`LGT.GroupLattice.latticeDynamics`).
   for the probability of the value one; for the holonomies of the plaquettes the factor is the
   number of the planes.
 
-**What is not proved.** That the limit does not depend on the subsequence, and that it is pure. The
-links carry the matter field in the unitary gauge, so for `h > 0` there is no gauge symmetry.
+**What is not proved.** That the limit does not depend on the subsequence. If the tori have a
+uniform gap, it is pure: `LGT.Hypercubic.IsGappedLimit.hasGap_and_pure`.
+
+The links carry the matter field in the unitary gauge, so for `h > 0` there is no gauge symmetry.
 -/
 
 open Finset Filter Topology Function ManyBody

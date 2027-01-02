@@ -307,6 +307,27 @@ variable (h : ConvergesTermwise l Φ' Λ Φ ρ s q χ K) {ψ : I → ConfigL2 �
   {F : I → Submodule ℂ (ConfigL2 𝔼 κ)} [∀ i, FiniteDimensional ℂ (F i)]
 include h
 
+omit [∀ i, FiniteDimensional ℂ (F i)] in
+/-- A limit of eigenvectors of the finite systems is a limit of fixed vectors of the evolutions. -/
+theorem isVacuumLimit (hψ1 : ∀ i, ‖ψ i‖ = 1)
+    (hψe : ∀ i, Potential.totalOn (Λ i) (Φ' i) (ψ i) = (e i : ℂ) • ψ i)
+    {ω : quasiLocalStarAlgebra 𝔼 κ →ₚ[ℂ] ℂ}
+    (hω : ∀ X, Tendsto (fun i ↦ ⟪ψ i, X.val (ψ i)⟫_ℂ) l (𝓝 (ω X))) :
+    IsVacuumLimit l (quasiLocalStarAlgebra 𝔼 κ).subtype ω
+      (fun t ↦ h.limit.isDecayingPotential.starDynamics (fun _ _ ↦ 0) t) ψ
+      fun i ↦ (onSiteFlow (fun _ _ ↦ 0) (h.finite i).star_eq (Λ i)).rotate (e i) where
+  norm_eq_one := hψ1
+  fixed := fun i ↦ UnitaryFlow.mem_generator_graph_zero_iff.1
+    ((mem_generator_graph_rotate_onSiteFlow_zero_iff _ _ _).2 (by rw [hψe, sub_self]))
+  tendsto_state := hω
+  tendsto_flow := fun t X ↦ by
+    simp only [UnitaryFlow.conj_rotate]
+    exact h.tendsto_conj t X
+  zero := fun X ↦ Subtype.ext (congrArg (fun Y ↦ Y.val)
+    (h.limit.isDecayingPotential.dynamics_zero _ ⟨X.val, X.property⟩))
+  add := fun s t X ↦ Subtype.ext (congrArg (fun Y ↦ Y.val)
+    (h.limit.isDecayingPotential.dynamics_add _ s t ⟨X.val, X.property⟩))
+
 /-- **A limit of ground states is a ground state.** See the module docstring. -/
 theorem isGroundState [l.NeBot] [l.IsCountablyGenerated] (hψ1 : ∀ i, ‖ψ i‖ = 1)
     (hψe : ∀ i, Potential.totalOn (Λ i) (Φ' i) (ψ i) = (e i : ℂ) • ψ i)
@@ -318,19 +339,7 @@ theorem isGroundState [l.NeBot] [l.IsCountablyGenerated] (hψ1 : ∀ i, ‖ψ i�
     IsGroundState (fun t X ↦ h.limit.isDecayingPotential.starDynamics (fun _ _ ↦ 0) t X)
       (limitFunctional ω h1) := by
   set τ := fun t ↦ h.limit.isDecayingPotential.starDynamics (fun _ _ ↦ 0) t with hτ
-  have hv : IsVacuumLimit l (quasiLocalStarAlgebra 𝔼 κ).subtype ω τ ψ
-      fun i ↦ (onSiteFlow (fun _ _ ↦ 0) (h.finite i).star_eq (Λ i)).rotate (e i) :=
-    { norm_eq_one := hψ1
-      fixed := fun i ↦ UnitaryFlow.mem_generator_graph_zero_iff.1
-        ((mem_generator_graph_rotate_onSiteFlow_zero_iff _ _ _).2 (by rw [hψe, sub_self]))
-      tendsto_state := hω
-      tendsto_flow := fun t X ↦ by
-        simp only [UnitaryFlow.conj_rotate]
-        exact h.tendsto_conj t X
-      zero := fun X ↦ Subtype.ext (congrArg (fun Y ↦ Y.val)
-        (h.limit.isDecayingPotential.dynamics_zero _ ⟨X.val, X.property⟩))
-      add := fun s t X ↦ Subtype.ext (congrArg (fun Y ↦ Y.val)
-        (h.limit.isDecayingPotential.dynamics_add _ s t ⟨X.val, X.property⟩)) }
+  have hv := h.isVacuumLimit hψ1 hψe hω
   have hcont : ∀ A B, Continuous fun t ↦ ω (A * τ t B) := fun A B ↦
     (limitFunctional ω h1).continuous.comp
       (continuous_const.mul (h.limit.continuous_starDynamics B))

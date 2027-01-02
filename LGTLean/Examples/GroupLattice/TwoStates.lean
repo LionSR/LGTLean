@@ -26,9 +26,9 @@ can grow with the order of the group.
 * `LGT.Hypercubic.IsTransition.exists_two_limits`: the same, with the fact that the tori have the
   gap `g` of the transition (`LGT.Hypercubic.IsGappedLimit`).
 
-**What is not proved.** That these are the only ground states at `c`, and that they are pure. They
-are extremal among the translation invariant states: see
-`LGT.Hypercubic.IsTransition.exists_two_extremal_states`.
+Both states are pure and have the gap `g`: see `LGT.Hypercubic.IsTransition.exists_pure_phases`.
+
+**What is not proved.** That these are the only ground states at `c`.
 -/
 
 open Finset Filter Topology ManyBody
@@ -42,12 +42,13 @@ open GroupElement GroupLattice
 
 variable {G : Type*} [Group G] [Fintype G] [DecidableEq G] {d : ℕ}
 
-/-- **A limit of ground states of tori with the gap `g`**, with fields that can depend on the
-torus. -/
-def IsGappedLimit (d : ℕ) (a b J g : ℝ)
+/-- **A limit of ground states of tori with the gap `g`**, with fields `h_n → h₀` that can depend on
+the torus. -/
+def IsGappedLimit (d : ℕ) (a b J h₀ g : ℝ)
     (ω : quasiLocalStarAlgebra ((Fin d → ℤ) × Fin d) G →L[ℂ] ℂ) : Prop :=
   ∃ (hd : 0 < d) (h : ℕ → ℝ) (L : ℕ → ℕ) (_ : ∀ n, NeZero (L n)) (E₀ : ℕ → ℝ)
-    (f : ∀ n, EuclideanSpace ℂ (Link (L n) d → G)), Tendsto L atTop atTop ∧ (∀ n, ‖f n‖ = 1) ∧
+    (f : ∀ n, EuclideanSpace ℂ (Link (L n) d → G)),
+    Tendsto h atTop (𝓝 h₀) ∧ Tendsto L atTop atTop ∧ (∀ n, ‖f n‖ = 1) ∧
     (∀ n, IsLowestTwoField (hypercubicTorus (L n) d) (hypercubicSquares (L n) d) a b J (h n)
       (E₀ n) (f n)) ∧
     (∀ n, HasGapTwoField G (hypercubicTorus (L n) d) (hypercubicSquares (L n) d) a b J (h n) g) ∧
@@ -107,7 +108,8 @@ theorem IsTransition.exists_two_limits (hd : 2 ≤ d) {e : ℝ → ℝ} {a b J �
       (∀ l, 1 - d * ε ≤ (ω₁ (nonunit G l)).re ∧ (ω₂ (nonunit G l)).re ≤ d * ε) ∧
       (∀ p, 1 - Fintype.card (Plane d) * ε ≤ (ω₁ (GroupLattice.excited G p)).re ∧
         (ω₂ (GroupLattice.excited G p)).re ≤ Fintype.card (Plane d) * ε) ∧
-      (2 * (d * ε) < 1 → ω₁ ≠ ω₂) ∧ IsGappedLimit d a b J g ω₁ ∧ IsGappedLimit d a b J g ω₂ := by
+      (2 * (d * ε) < 1 → ω₁ ≠ ω₂) ∧ IsGappedLimit d a b J c g ω₁ ∧
+      IsGappedLimit d a b J c g ω₂ := by
   have hd0 : 0 < d := by omega
   have hc := H.pos
   have hδ : Tendsto (fun n : ℕ ↦ 1 / ((n : ℝ) + 1)) atTop (𝓝 0) :=
@@ -143,10 +145,10 @@ theorem IsTransition.exists_two_limits (hd : 2 ≤ d) {e : ℝ → ℝ} {a b J �
   refine ⟨ω₁, ω₂, hg₁, hg₂, fun z X ↦ ⟨ht₁ z X, ht₂ z X⟩, hlink,
     fun p ↦ ⟨b2 (fun n ↦ (hP₁ n).1) p, b4 (fun n ↦ (hP₂ n).1) p⟩, fun hε h12 ↦ ?_,
     ⟨hd0, _, fun n ↦ L₁ (σ₁ n), fun _ ↦ inferInstance, _, fun n ↦ f₁ (σ₁ n),
-      hL₁.comp hσ₁.tendsto_atTop, fun n ↦ hn₁ _, fun n ↦ hf₁ _,
+      hh₁.comp hσ₁.tendsto_atTop, hL₁.comp hσ₁.tendsto_atTop, fun n ↦ hn₁ _, fun n ↦ hf₁ _,
       fun n ↦ hasGap_of_even (hN₁ _) (he₁ _), hω₁⟩,
     ⟨hd0, _, fun n ↦ L₂ (σ₂ n), fun _ ↦ inferInstance, _, fun n ↦ f₂ (σ₂ n),
-      hL₂.comp hσ₂.tendsto_atTop, fun n ↦ hn₂ _, fun n ↦ hf₂ _,
+      hh₂.comp hσ₂.tendsto_atTop, hL₂.comp hσ₂.tendsto_atTop, fun n ↦ hn₂ _, fun n ↦ hf₂ _,
       fun n ↦ hasGap_of_even (hN₂ _) (he₂ _), hω₂⟩⟩
   obtain ⟨h1, h2⟩ := hlink (0, ⟨0, hd0⟩)
   rw [h12] at h1
