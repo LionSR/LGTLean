@@ -19,7 +19,7 @@ most `1/Δ`. Nothing is assumed of the rank of `P`.
 
 * `ManyBody.HasGapAbove.norm_gapProjection_sub_add_le` — first-order perturbation theory of `P`,
   with the explicit remainder `16 ‖D‖² / Δ²`.
-* `ManyBody.HasGapAbove.hasDerivWithinAt_gapProjection` — the derivative of the projection of a
+* `ManyBody.hasDerivWithinAt_gapProjection` — the derivative of the projection of a
   differentiable family with a gap. The point `E(s)` need not be assumed to be continuous.
 
 The statements mention no gauge theory; the file moves to QICLean with `ManyBody.LocalNet`.

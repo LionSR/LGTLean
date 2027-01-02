@@ -33,7 +33,7 @@ matrix product operator for `d = 1`, a projected entangled pair operator for `d 
 The weak coupling and low temperature regimes are included, and no gap is assumed; the constant
 depends on `g`, on `d` and on `N` or `M`. The theorems are the library's own, see
 `LGTLean/States/ThermalState/PureGauge.lean`. Sources of the Hamiltonians: arXiv:1503.02312,
-`eq:abKS` (line 726), and the `ℤ_N` theory of `LGTLean/Examples/ZNLimit.lean`.
+`eq:abKS` (line 726), and the `ℤ_N` theory of `LGTLean/Models/PureFlux/ZNLimit.lean`.
 -/
 
 open Finset ManyBody Matrix Real TNLean.Network

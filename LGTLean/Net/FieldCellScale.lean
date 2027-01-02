@@ -16,8 +16,9 @@ elements outside are open.
   `LGT.CubicCells.columnBound`** for an open link in space or an open column in the interior.
 * `LGT.CubicCells.mean_hasOpenColumn_le`: the probability of such links has the same bound, for all
   outsides.
-* `LGT.CubicCells.mean_all_le_pow`: **events in disjoint sets of elements**, each with probability
-  at most `v` for every outside of its set, hold together with probability at most `v ^ k`.
+* `LGT.FactorClusters.mean_all_le_pow`: **events in disjoint sets of elements**, each with
+  probability at most `v` for every outside of its set, hold together with probability at most `v ^
+  k`.
 -/
 
 open Finset

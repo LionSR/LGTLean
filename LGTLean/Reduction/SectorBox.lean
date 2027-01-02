@@ -13,7 +13,7 @@ Let a system with the configurations `X` contain a box with the configurations `
 set of couplings in the box map the extended states to the extensions of their images under the
 operators `w_k` of the box, and let the ground state without couplings be an extended state.
 
-* `LGT.FluxTail.eq_zero_of_couplings_in_box`: **the ground state of the sector with the couplings in
+* `LGT.eq_zero_of_couplings_in_box`: **the ground state of the sector with the couplings in
   the box is an extended state**, if every intermediate set of couplings has the gap `m` and the
   terms have norm at most `m / 4`.
 * `LGT.FluxTail.exists_eq_smul_of_same_box`: **two systems that contain the same box** have the same

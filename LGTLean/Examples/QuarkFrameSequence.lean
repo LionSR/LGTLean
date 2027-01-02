@@ -10,8 +10,8 @@ import LGTLean.Examples.QuarkHopFrame
 
 Quarks at half filling with a frame of the band by the states of one hop on all tori
 (`LGT.YangMills.MatterSites.HasHopFrame`). With the couplings of a cube the bands are moved to
-`ℤ^d` (`LGT.YangMills.MatterSites.IsQuarkSector.IsFrameSequence`,
-`LGT.YangMills.MatterSites.IsQuarkSector.exists_isFrameSequence`): they are preserved by the time
+`ℤ^d` (`LGT.YangMills.MatterSites.IsQuarkSector.IsCubeFrame`,
+`LGT.YangMills.MatterSites.IsQuarkSector.exists_isCubeFrame`): they are preserved by the time
 evolution, all other neutral gauge-invariant states of the cube have a distance in energy from them,
 **the part in the band of a state created by a local operator is a combination of the parts of the
 states of finitely many hops**, up to an arbitrarily small error, uniformly in the cube, and the

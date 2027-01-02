@@ -72,6 +72,8 @@ That a file is to move is recorded here and not in its docstring. Delete the lin
 * `SignedIsingGauge.lean`
 * `SignedIsingLocality.lean`
 * `SignedIsingTorus.lean`
+* `SiteProducts.lean`: The statements hold for any product of operators on sites; only the imports are
+  about gauge theory.
 * `SpaceTimeExcess.lean`
 * `TorusReflectionPositivity.lean`: The section on the distribution of a function of the
   configurations mentions no gauge theory and belongs in QICLean.
@@ -328,7 +330,10 @@ That a file is to move is recorded here and not in its docstring. Delete the lin
 * `ShiftBound.lean`
 * `ShiftGap.lean`
 * `SiteBasisChange.lean`
+* `SiteExpectation.lean`
+* `SiteHamiltonian.lean`
 * `SiteOperator.lean`
+* `StringNetPart.lean`
 * `Symmetry.lean`
 * `ThermalDecay.lean`: The module contains no gauge theory and belongs in QICLean; it is stated here
   while its interface is unsettled.
@@ -373,7 +378,9 @@ That a file is to move is recorded here and not in its docstring. Delete the lin
 * `BandLimit.lean`
 * `BandLocality.lean`
 * `BandResolvent.lean`
+* `BandSectorGap.lean`
 * `BandSpan.lean`
+* `BandTransfer.lean`
 * `BlochFrame.lean`
 * `BlochKernel.lean`
 * `BlochMinimum.lean`
@@ -470,6 +477,7 @@ That a file is to move is recorded here and not in its docstring. Delete the lin
 * `FiniteSectors.lean`
 * `FiniteStatesLimit.lean`
 * `FiniteTerm.lean`
+* `FlowBandLimit.lean`
 * `FluxConversion.lean`
 * `FluxPotential.lean`
 * `FluxSecondOrder.lean`
@@ -483,6 +491,7 @@ That a file is to move is recorded here and not in its docstring. Delete the lin
 * `FluxTruncation.lean`
 * `FluxTwoSteps.lean`
 * `FluxWalls.lean`
+* `FrameCompletion.lean`
 * `GapDynamics.lean`
 * `GappedReferenceDynamics.lean`
 * `GappedReferenceState.lean`
@@ -532,6 +541,7 @@ That a file is to move is recorded here and not in its docstring. Delete the lin
 * `LocalStability.lean`
 * `LocalTail.lean`
 * `LocalTruncation.lean`
+* `LocalVacuumLimit.lean`
 * `LowEigenvectors.lean`
 * `LowSpaceClustering.lean`
 * `LowStateHeights.lean`
@@ -586,6 +596,7 @@ That a file is to move is recorded here and not in its docstring. Delete the lin
 * `SecondOrderBand.lean`
 * `SecondOrderTransform.lean`
 * `SectorBounds.lean`
+* `SectorBox.lean`
 * `SectorLevels.lean`
 * `SectorPenalty.lean`
 * `SelectedHeights.lean`
