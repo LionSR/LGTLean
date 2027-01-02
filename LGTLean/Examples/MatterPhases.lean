@@ -125,25 +125,166 @@ private theorem bad_cells_sum_le {t q κ : ℝ} {r : ℕ} (ht : 1 ≤ t) (hq : t
   have : 0 < s⁻¹ := by positivity
   linarith
 
+/-- **The weights of one step** in a slab with the couplings `α` of the links, `γ` of the vertices,
+`β` of the plaquettes and `η` of the aligned links: `A` and `B` of a link and a vertex that are not
+fixed, `w` the gain from a costly plaquette, and `Λ` the largest weight of a plaquette. It is larger
+than the weights of the three phases by a common factor `e`. -/
+structure StepWeights (lq α β γ η r A B Λ w : ℝ) : Prop where
+  links : 1 + α / r ≤ A
+  vertices : 1 ≤ B
+  vertices_ge : 1 + γ / r ≤ B
+  order_le : Real.exp (β / (2 * r)) ^ 2 * B ≤ Λ
+  confinement_le : A ^ 2 * B ≤ Λ
+  higgs_le : Real.exp (β / (2 * r)) ^ 2 * (Real.exp (η / (4 * r)) ^ 4) ^ 2 ≤ Λ
+  gain : w = Real.exp (lq / r)
+  gain_le : w ^ 4 ≤ Real.exp (β / (2 * r)) ^ 2
+  gain_le_vertex : w ^ 4 ≤ B
+  factor : ∃ e, 0 ≤ e ∧ A ^ 2 * B ≤ (1 + α / r) ^ 2 * (1 + γ / r) * e ∧
+    Real.exp (β / (2 * r)) ^ 2 * B ≤ Real.exp (β / (2 * r)) ^ 2 * (1 + γ / r) * e ∧
+    (1 + α / r) ^ 2 * (1 + γ / r) * e ≤ Λ ∧
+    Real.exp (β / (2 * r)) ^ 2 * (Real.exp (η / (4 * r)) ^ 4) ^ 2 * e ≤ Λ
+
+private theorem exp_sq (β : ℝ) {r : ℝ} (hr0 : 0 < r) :
+    Real.exp (β / (2 * r)) ^ 2 = Real.exp (β / r) := by
+  rw [← Real.exp_natCast_mul]
+  congr 1
+  push_cast
+  field_simp
+
+private theorem exp_four (x : ℝ) : Real.exp x ^ 4 = Real.exp (4 * x) := by
+  rw [← Real.exp_natCast_mul]
+  norm_num
+
+/-- The weight of a variable with the coupling `c` that is not fixed. -/
+private theorem rate_bounds {q s M c r : ℝ} (hs1 : 1 ≤ s) (hsq : s ^ 128 = q) (hr0 : 0 < r)
+    (hc : 8 * Real.log q ≤ c) (hcM : c ≤ M) (hr : M ≤ r) :
+    1 + c / r ≤ 1 + c / (r * q) * (q + 5 * s ^ 96) ∧
+    1 + c / (r * q) * (q + 5 * s ^ 96) ≤ (1 + c / r) * (1 + 5 * M / (r * s)) ∧
+    1 + 8 * Real.log q / r ≤ 1 + c / (r * q) * (q + 5 * s ^ 96) ∧
+    Real.exp (4 * Real.log q / r) ≤ 1 + 8 * Real.log q / r ∧
+    2 * (c / (r * q) * (q + 5 * s ^ 96)) * s⁻¹ ≤ 12 * M / (r * s) := by
+  have hs0 : 0 < s := one_pos.trans_le hs1
+  have hq1 : 1 ≤ q := by rw [← hsq]; exact one_le_pow₀ hs1
+  have hq0 : 0 < q := one_pos.trans_le hq1
+  have hlq0 : 0 ≤ Real.log q := Real.log_nonneg hq1
+  have hc0 : 0 ≤ c := le_trans (by positivity) hc
+  have hM0 : 0 ≤ M := hc0.trans hcM
+  have hs96 : s ^ 96 ≤ q := by rw [← hsq]; exact pow_le_pow_right₀ hs1 (by norm_num)
+  have hs97 : s ^ 96 * s ≤ q := by
+    rw [← pow_succ, ← hsq]
+    exact pow_le_pow_right₀ hs1 (by norm_num)
+  have h1 : c / (r * q) * (q + 5 * s ^ 96) = c / r + 5 * (c / (r * q)) * s ^ 96 := by
+    field_simp
+  have h2 : 5 * (c / (r * q)) * s ^ 96 ≤ 5 * M / (r * s) := by
+    rw [le_div_iff₀ (by positivity)]
+    have h1 : 5 * (c / (r * q)) * s ^ 96 * (r * s) = 5 * c * (s ^ 96 * s / q) := by field_simp
+    rw [h1]
+    have h2 : s ^ 96 * s / q ≤ 1 := (div_le_one hq0).2 hs97
+    have h3 : 0 ≤ s ^ 96 * s / q := by positivity
+    nlinarith
+  have h3 : 0 ≤ 5 * (c / (r * q)) * s ^ 96 := by positivity
+  have h4 : 1 + c / r ≤ 1 + c / (r * q) * (q + 5 * s ^ 96) := by rw [h1]; linarith
+  refine ⟨h4, ?_, le_trans ((add_le_add_iff_left 1).2 (div_le_div_of_nonneg_right hc hr0.le)) h4,
+    ?_, ?_⟩
+  · have h5 : 0 ≤ c / r * (5 * M / (r * s)) := by positivity
+    rw [h1]
+    linarith
+  · have h5 := exp_half_le (y := 8 * Real.log q / r) (by positivity) (by
+      rw [div_le_one hr0]
+      exact (hc.trans hcM).trans hr)
+    rwa [show 8 * Real.log q / r / 2 = 4 * Real.log q / r by ring] at h5
+  · have h5 : c / (r * q) * (q + 5 * s ^ 96) ≤ 6 * c / r := by
+      calc _ ≤ c / (r * q) * (q + 5 * q) := by gcongr
+        _ = _ := by field_simp; ring
+    calc _ ≤ 2 * (6 * c / r) * s⁻¹ := by gcongr
+      _ = 12 * c / (r * s) := by field_simp; ring
+      _ ≤ _ := by gcongr
+
+/-- The largest of the weights of the three phases, for a plaquette and a step. -/
+def phaseMax (α β γ η r : ℝ) : ℝ :=
+  max (max (Real.exp (β / (2 * r)) ^ 2 * (1 + γ / r)) ((1 + α / r) ^ 2 * (1 + γ / r)))
+    (Real.exp (β / (2 * r)) ^ 2 * (Real.exp (η / (4 * r)) ^ 4) ^ 2)
+
+private theorem stepWeights_of {q s α β γ η M r : ℝ} (hs1 : 1 ≤ s) (hsq : s ^ 128 = q)
+    (hr0 : 0 < r) (hα : 8 * Real.log q ≤ α) (hαM : α ≤ M) (hγ : 8 * Real.log q ≤ γ) (hγM : γ ≤ M)
+    (hβ : 4 * Real.log q ≤ β) (hr : M ≤ r) :
+    StepWeights (Real.log q) α β γ η r (1 + α / (r * q) * (q + 5 * s ^ 96))
+      (1 + γ / (r * q) * (q + 5 * s ^ 96)) (phaseMax α β γ η r * (1 + 5 * M / (r * s)) ^ 3)
+        (Real.exp (Real.log q / r)) := by
+  obtain ⟨a1, a2, a3, a4, -⟩ := rate_bounds hs1 hsq hr0 hα hαM hr
+  obtain ⟨b1, b2, b3, -, -⟩ := rate_bounds hs1 hsq hr0 hγ hγM hr
+  have hs0 : 0 < s := one_pos.trans_le hs1
+  have hlq0 : 0 ≤ Real.log q := Real.log_nonneg (by rw [← hsq]; exact one_le_pow₀ hs1)
+  have hα0 : 0 ≤ α / r := div_nonneg (le_trans (by positivity) hα) hr0.le
+  have hγ0 : 0 ≤ γ / r := div_nonneg (le_trans (by positivity) hγ) hr0.le
+  have hM0 : 0 ≤ M := le_trans (le_trans (by positivity) hα) hαM
+  have hξ0 : 0 ≤ 5 * M / (r * s) := by positivity
+  set ξ := 5 * M / (r * s) with hξ
+  set A := 1 + α / (r * q) * (q + 5 * s ^ 96) with hA
+  set B := 1 + γ / (r * q) * (q + 5 * s ^ 96) with hB
+  set b := Real.exp (β / (2 * r)) with hb
+  set n := Real.exp (η / (4 * r)) with hn
+  have hb0 : 0 < b := Real.exp_pos _
+  have hn0 : 0 < n := Real.exp_pos _
+  have hA0 : 0 < A := by linarith
+  have hB0 : 0 < B := by linarith
+  have hξ1 : 1 ≤ 1 + ξ := by linarith
+  have e1 : b ^ 2 * (1 + γ / r) ≤ phaseMax α β γ η r := (le_max_left _ _).trans (le_max_left _ _)
+  have e2 : (1 + α / r) ^ 2 * (1 + γ / r) ≤ phaseMax α β γ η r :=
+    (le_max_right _ _).trans (le_max_left _ _)
+  have e3 : b ^ 2 * (n ^ 4) ^ 2 ≤ phaseMax α β γ η r := le_max_right _ _
+  have hΛ0 : 0 ≤ phaseMax α β γ η r := le_trans (by positivity) e3
+  have f1 : b ^ 2 * B ≤ b ^ 2 * (1 + γ / r) * (1 + ξ) ^ 3 := by
+    calc _ ≤ b ^ 2 * ((1 + γ / r) * (1 + ξ)) := by gcongr
+      _ = b ^ 2 * (1 + γ / r) * (1 + ξ) := by ring
+      _ ≤ _ := mul_le_mul_of_nonneg_left (le_self_pow₀ hξ1 (by norm_num)) (by positivity)
+  have f2 : A ^ 2 * B ≤ (1 + α / r) ^ 2 * (1 + γ / r) * (1 + ξ) ^ 3 := by
+    calc _ ≤ ((1 + α / r) * (1 + ξ)) ^ 2 * ((1 + γ / r) * (1 + ξ)) := by gcongr
+      _ = _ := by ring
+  have hw4 : Real.exp (Real.log q / r) ^ 4 = Real.exp (4 * Real.log q / r) := by
+    rw [exp_four]
+    congr 1
+    ring
+  have he : 0 ≤ (1 + ξ) ^ 3 := by positivity
+  exact
+    { links := a1
+      vertices := by linarith
+      vertices_ge := b1
+      order_le := f1.trans (mul_le_mul_of_nonneg_right e1 he)
+      confinement_le := f2.trans (mul_le_mul_of_nonneg_right e2 he)
+      higgs_le := e3.trans (le_mul_of_one_le_right hΛ0 (one_le_pow₀ hξ1))
+      gain := rfl
+      gain_le := by
+        rw [hw4, exp_sq β hr0]
+        exact Real.exp_le_exp.2 (div_le_div_of_nonneg_right hβ hr0.le)
+      gain_le_vertex := by rw [hw4]; exact a4.trans b3
+      factor := ⟨_, he, f2, f1, mul_le_mul_of_nonneg_right e2 he,
+        mul_le_mul_of_nonneg_right e3 he⟩ }
+
+private theorem rate_le {t : ℝ} (ht : 0 < t) : 2 * t * Real.exp 1 * (3 / t ^ 2) ≤ 18 / t := by
+  have h5 : 2 * t * Real.exp 1 * (3 / t ^ 2) = 6 * Real.exp 1 / t := by
+    field_simp
+    ring
+  rw [h5]
+  gcongr
+  linarith [Real.exp_one_lt_three]
+
+/-- **The energy inequality** for a set `K` of kinds of good cells, with all weights of a step. -/
+def HasEnergy (G : Type*) [Group G] [Fintype G] (ℓ : ℕ) [NeZero ℓ]
+    (K : ZMod (2 * ℓ) × ZMod (2 * ℓ) → Finset (Var (2 * ℓ)) → Prop) (α β γ η r : ℝ) : Prop :=
+  ∀ A B Λ w : ℝ, StepWeights (Real.log (Fintype.card G)) α β γ η r A B Λ w →
+    ∀ (S : Finset (Var (2 * ℓ))) (U : Var (2 * ℓ) → G), (∀ c, Sat c U → bd c ⊆ S) → ∀ p,
+      share K (Real.exp (β / (2 * r)) ^ 2) (Real.exp (η / (4 * r)) ^ 4) A B w S U p ≤ Λ ^ 4
+
 open scoped Classical in
 /-- **Closed histories without good cells are improbable** for a group of large order, for any even
-number `2 m ≥ 3120` of slabs and any set `K` of kinds of good cells for which the energy inequality
-`hK` holds, `w = exp(log q / r)`. -/
+number `2 m ≥ 3120` of slabs and any set `K` of kinds of good cells with the energy inequality. -/
 theorem sum_badEverywhere_le_pow {K : ZMod (2 * ℓ) × ZMod (2 * ℓ) → Finset (Var (2 * ℓ)) → Prop}
     {t α β γ η M : ℝ} (ht : 1 ≤ t) (hq : t ^ 1024 = Fintype.card G)
     (hα : 8 * Real.log (Fintype.card G) ≤ α) (hαM : α ≤ M)
     (hγ : 8 * Real.log (Fintype.card G) ≤ γ) (hγM : γ ≤ M)
     (hβ : 4 * Real.log (Fintype.card G) ≤ β) (hη : 0 ≤ η) (hM : 51 * M ≤ t ^ 8)
-    (hm : 3120 ≤ 2 * m) (hr : M ≤ r)
-    (hK : ∀ A B Λ w : ℝ, 1 + α / r ≤ A → 1 ≤ B → Real.exp (β / (2 * r)) ^ 2 * B ≤ Λ →
-      A ^ 2 * B ≤ Λ → Real.exp (β / (2 * r)) ^ 2 * (Real.exp (η / (4 * r)) ^ 4) ^ 2 ≤ Λ →
-      w = Real.exp (Real.log (Fintype.card G) / r) → w ^ 4 ≤ Real.exp (β / (2 * r)) ^ 2 →
-      w ^ 4 ≤ B → ∀ (S : Finset (Var (2 * ℓ))) (U : Var (2 * ℓ) → G),
-        (∀ c, Sat c U → bd c ⊆ S) →
-          weight (Real.exp (β / (2 * r)) ^ 2) (Real.exp (η / (4 * r)) ^ 4) U *
-              ∏ e, (if e ∈ S then 1 else rate A B e) ≤
-            Λ ^ Fintype.card (ZMod (2 * ℓ) × ZMod (2 * ℓ)) *
-              w⁻¹ ^ #(LinkHistory.costlyCells bd Sat var con K S U)) :
+    (hm : 3120 ≤ 2 * m) (hr : M ≤ r) (hK : HasEnergy G ℓ K α β γ η r) :
     ∑ g : LongHist G ℓ m r, (if ∀ p n, ∀ O, K p O → O ⊆ var p →
         ¬ LinkHistory.IsGoodCell bd Sat var con (slab g n) p O 0 r then
           circleWeight (α / (r * Fintype.card G)) (γ / (r * Fintype.card G))
@@ -152,24 +293,21 @@ theorem sum_badEverywhere_le_pow {K : ZMod (2 * ℓ) × ZMod (2 * ℓ) → Finse
         (Real.exp (β / (2 * r))) (Real.exp (η / (4 * r))) g) *
           (18 / t) ^ ((2 * ℓ) ^ 2 * (2 * m)) := by
   have ht0 : 0 < t := one_pos.trans_le ht
-  set q : ℝ := (Fintype.card G : ℝ) with hqd
   have hr0 : (0 : ℝ) < r := Nat.cast_pos.2 (NeZero.pos r)
+  have hs1 : 1 ≤ t ^ 8 := one_le_pow₀ ht
+  have hsq : (t ^ 8) ^ 128 = Fintype.card G := by rw [← pow_mul, hq]
+  have H := stepWeights_of (η := η) hs1 hsq hr0 hα hαM hγ hγM hβ hr
+  obtain ⟨a1, -, a3, hexp, a5⟩ := rate_bounds hs1 hsq hr0 hα hαM hr
+  obtain ⟨b1, -, b3, -, b5⟩ := rate_bounds hs1 hsq hr0 hγ hγM hr
+  set q : ℝ := (Fintype.card G : ℝ) with hqd
   set s := t ^ 8 with hs
-  have hs1 : 1 ≤ s := one_le_pow₀ ht
   have hs0 : 0 < s := one_pos.trans_le hs1
-  have hsq : s ^ 128 = q := by rw [hs, ← pow_mul, hq]
-  have hq1 : 1 ≤ q := by rw [← hsq]; exact one_le_pow₀ hs1
-  have hq0 : 0 < q := one_pos.trans_le hq1
-  have hlq0 : 0 ≤ Real.log q := Real.log_nonneg hq1
-  have hsq' : s ≤ q := by rw [← hsq]; exact le_self_pow₀ hs1 (by norm_num)
-  have hs96 : s ^ 96 ≤ q := by rw [← hsq]; exact pow_le_pow_right₀ hs1 (by norm_num)
-  have hs97 : s ^ 96 * s ≤ q := by
-    rw [← pow_succ, ← hsq]
-    exact pow_le_pow_right₀ hs1 (by norm_num)
-  set lq := Real.log q with hlq
+  have hlq0 : 0 ≤ Real.log q := Real.log_natCast_nonneg _
   have hα0 : 0 ≤ α := le_trans (by positivity) hα
   have hγ0 : 0 ≤ γ := le_trans (by positivity) hγ
+  have hβ0 : 0 ≤ β := le_trans (by positivity) hβ
   have hM0 : 0 ≤ M := hα0.trans hαM
+  have hq0 : 0 < q := Nat.cast_pos.2 Fintype.card_pos
   set x := α / (r * q) with hx
   set y := γ / (r * q) with hy
   have hx0 : 0 ≤ x := by positivity
@@ -178,128 +316,41 @@ theorem sum_badEverywhere_le_pow {K : ZMod (2 * ℓ) × ZMod (2 * ℓ) → Finse
   have hqy : q * y = γ / r := by rw [hy]; field_simp
   set b := Real.exp (β / (2 * r)) with hb
   set n := Real.exp (η / (4 * r)) with hn
-  have hβ0 : 0 ≤ β := le_trans (by positivity) hβ
   have hb1 : 1 ≤ b := Real.one_le_exp (by positivity)
   have hn1 : 1 ≤ n := Real.one_le_exp (by positivity)
-  have hb2 : b ^ 2 = Real.exp (β / r) := by
-    rw [hb, ← Real.exp_natCast_mul]
-    congr 1
-    push_cast
-    field_simp
-  -- the small errors
   set ξ := 5 * M / (r * s) with hξ
-  have hξ0 : 0 ≤ ξ := by positivity
-  have herr : ∀ c, 0 ≤ c → c ≤ M → 5 * (c / (r * q)) * s ^ 96 ≤ ξ := fun c hc0 hc ↦ by
-    rw [hξ, le_div_iff₀ (by positivity)]
-    have h1 : 5 * (c / (r * q)) * s ^ 96 * (r * s) = 5 * c * (s ^ 96 * s / q) := by field_simp
-    rw [h1]
-    have h2 : s ^ 96 * s / q ≤ 1 := (div_le_one hq0).2 hs97
-    have h3 : 0 ≤ s ^ 96 * s / q := by positivity
-    nlinarith
-  set A := 1 + x * (q + 5 * s ^ 96) with hA
-  set B := 1 + y * (q + 5 * s ^ 96) with hB
-  have hA' : A ≤ (1 + q * x) * (1 + ξ) := by
-    have h1 := herr α hα0 hαM
-    have h2 : 0 ≤ q * x * ξ := by positivity
-    rw [hA]
-    linarith
-  have hB' : B ≤ (1 + q * y) * (1 + ξ) := by
-    have h1 := herr γ hγ0 hγM
-    have h2 : 0 ≤ q * y * ξ := by positivity
-    rw [hB]
-    linarith
-  have hAq : 1 + q * x ≤ A := by
-    have h2 : 0 ≤ 5 * x * s ^ 96 := by positivity
-    rw [hA]
-    linarith
-  have hBq : 1 + q * y ≤ B := by
-    have h2 : 0 ≤ 5 * y * s ^ 96 := by positivity
-    rw [hB]
-    linarith
-  have hA0 : 0 < A := by have : 0 ≤ q * x := by positivity
-                         linarith
-  have hB0 : 0 < B := by have : 0 ≤ q * y := by positivity
-                         linarith
-  -- the weights of the phases
-  set Λ₀ := max (max (b ^ 2 * (1 + q * y)) ((1 + q * x) ^ 2 * (1 + q * y))) (b ^ 2 * (n ^ 4) ^ 2)
-    with hΛ₀
-  have e1 : b ^ 2 * (1 + q * y) ≤ Λ₀ := (le_max_left _ _).trans (le_max_left _ _)
-  have e2 : (1 + q * x) ^ 2 * (1 + q * y) ≤ Λ₀ := (le_max_right _ _).trans (le_max_left _ _)
-  have e3 : b ^ 2 * (n ^ 4) ^ 2 ≤ Λ₀ := le_max_right _ _
-  have hΛ₀0 : 0 < Λ₀ := lt_of_lt_of_le (by positivity) e3
-  set Λ := Λ₀ * (1 + ξ) ^ 3 with hΛ
-  have hξ1 : 1 ≤ 1 + ξ := by linarith
-  have f1 : b ^ 2 * B ≤ Λ := by
-    calc _ ≤ b ^ 2 * ((1 + q * y) * (1 + ξ)) := by gcongr
-      _ = b ^ 2 * (1 + q * y) * (1 + ξ) := by ring
-      _ ≤ Λ₀ * (1 + ξ) ^ 3 := mul_le_mul e1 (le_self_pow₀ hξ1 (by norm_num)) (by positivity)
-          hΛ₀0.le
-  have f2 : A ^ 2 * B ≤ Λ := by
-    calc _ ≤ ((1 + q * x) * (1 + ξ)) ^ 2 * ((1 + q * y) * (1 + ξ)) := by gcongr
-      _ = (1 + q * x) ^ 2 * (1 + q * y) * (1 + ξ) ^ 3 := by ring
-      _ ≤ _ := mul_le_mul_of_nonneg_right e2 (by positivity)
-  have f3 : b ^ 2 * (n ^ 4) ^ 2 ≤ Λ := e3.trans (le_mul_of_one_le_right hΛ₀0.le (one_le_pow₀ hξ1))
-  -- the weight of a costly cell and of a variable without a cut
-  set w := Real.exp (lq / r) with hw
-  have hw1 : 1 ≤ w := Real.one_le_exp (by positivity)
-  have hw4 : w ^ 4 = Real.exp (4 * lq / r) := by
-    rw [hw, ← Real.exp_natCast_mul]
-    congr 1
-    push_cast
-    ring
-  have hwb : w ^ 4 ≤ b ^ 2 := by
-    rw [hw4, hb2]
-    exact Real.exp_le_exp.2 (div_le_div_of_nonneg_right hβ hr0.le)
-  set κ := 1 + 8 * lq / r with hκ
-  have hκ1 : 1 ≤ κ := le_add_of_nonneg_right (by positivity)
-  have hexp : Real.exp (4 * lq / r) ≤ κ := by
-    have h1 := exp_half_le (y := 8 * lq / r) (by positivity) (by
-      rw [div_le_one hr0]
-      exact (hα.trans hαM).trans hr)
-    rwa [show 8 * lq / r / 2 = 4 * lq / r by ring] at h1
-  have hκA : κ ≤ A := le_trans (by
-    rw [hqx]
-    exact (add_le_add_iff_left 1).2 (div_le_div_of_nonneg_right hα hr0.le)) hAq
-  have hκB : κ ≤ B := le_trans (by
-    rw [hqy]
-    exact (add_le_add_iff_left 1).2 (div_le_div_of_nonneg_right hγ hr0.le)) hBq
-  have hwB : w ^ 4 ≤ B := by rw [hw4]; exact hexp.trans hκB
-  -- the marked cuts
   set ζ := 12 * M / (r * s) with hζ
   have hζ0 : 0 ≤ ζ := by positivity
-  have hrate : ∀ c, 0 ≤ c → c ≤ M → 2 * (c / (r * q) * (q + 5 * s ^ 96)) * s⁻¹ ≤ ζ :=
-    fun c hc0 hc ↦ by
-      have h1 : c / (r * q) * (q + 5 * s ^ 96) ≤ 6 * c / r := by
-        calc _ ≤ c / (r * q) * (q + 5 * q) := by gcongr
-          _ = _ := by field_simp; ring
-      calc _ ≤ 2 * (6 * c / r) * s⁻¹ := by gcongr
-        _ = 12 * c / (r * s) := by field_simp; ring
-        _ ≤ _ := by rw [hζ]; gcongr
-  have hΛp : 0 ≤ Λ := le_trans (by positivity) f3
+  set w := Real.exp (Real.log q / r) with hw
+  have hw1 : 1 ≤ w := Real.one_le_exp (by positivity)
+  set κ := 1 + 8 * Real.log q / r with hκ
+  have hκ1 : 1 ≤ κ := le_add_of_nonneg_right (by positivity)
+  have hΛ₀0 : 0 ≤ phaseMax α β γ η r := le_max_of_le_right (by positivity)
+  set Λ₀ := phaseMax α β γ η r with hΛ₀
+  set Λ := Λ₀ * (1 + ξ) ^ 3 with hΛ
+  have hΛ0 : 0 ≤ Λ := le_trans (by positivity) H.higgs_le
+  have hA0 : 0 ≤ α / r := by positivity
   have key := sum_badEverywhere_le (G := G) (ℓ := ℓ) (m := m) (r := r) (K := K) (μ := 1 + ζ)
-    hx0 hy0 hs1 hw1 hA hB hΛp
-    (hK A B Λ w (by rw [← hqx]; exact hAq) (by have : 0 ≤ q * y := by positivity
-                                               linarith) f1 f2 f3 hw hwb hwB) (by linarith) (by
-      have := hrate α hα0 hαM
-      rw [hA, add_sub_cancel_left]
-      linarith) (by
-      have := hrate γ hγ0 hγM
-      rw [hB, add_sub_cancel_left]
-      linarith) hκ1 hκA hκB
+    hx0 hy0 hs1 hw1 rfl rfl hΛ0 (fun S U hS ↦ weight_mul_le_of_share
+      (pow_pos (one_pos.trans_le hb1) 2) (pow_pos (one_pos.trans_le hn1) 4)
+        (by linarith [H.links]) (one_pos.trans_le H.vertices) hΛ0
+        (one_pos.trans_le hw1) S U (hK _ _ _ _ H S U hS)) (by linarith)
+    (by rw [add_sub_cancel_left]; linarith) (by rw [add_sub_cancel_left]; linarith) hκ1 a3 b3
   refine key.trans ?_
   -- the total weight from below
   set Z := ∑ g : LongHist G ℓ m r, circleWeight x y b n g with hZ
   set L := 2 * ℓ with hL
   set T := 2 * m with hT
   have hlow : (Λ₀ ^ L ^ 2) ^ (T * r) ≤ Z := by
+    rw [hΛ₀, phaseMax, ← hqx, ← hqy]
     rcases max_choice (max (b ^ 2 * (1 + q * y)) ((1 + q * x) ^ 2 * (1 + q * y)))
       (b ^ 2 * (n ^ 4) ^ 2) with h | h
     · rcases max_choice (b ^ 2 * (1 + q * y)) ((1 + q * x) ^ 2 * (1 + q * y)) with h' | h'
-      · rw [hΛ₀, h, h']
+      · rw [h, h']
         exact le_total_order hx0 hy0 hb1 hn1
-      · rw [hΛ₀, h, h']
+      · rw [h, h']
         exact le_total_confinement hx0 hy0 hb1 hn1
-    · rw [hΛ₀, h]
+    · rw [h]
       exact le_total_higgs hx0 hy0 hb1 hn1
   have hL0 : (0 : ℝ) ≤ L := Nat.cast_nonneg _
   have hZ0 : 0 ≤ Z := le_trans (by positivity) hlow
@@ -325,13 +376,7 @@ theorem sum_badEverywhere_le_pow {K : ZMod (2 * ℓ) × ZMod (2 * ℓ) → Finse
     _ = Z * (2 * t * Real.exp 1 * (3 / t ^ 2)) ^ (L ^ 2 * T) := by
         rw [← pow_mul, h4, ← mul_pow, ← mul_pow]
     _ ≤ _ := by
-        refine mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity) ?_ _) hZ0
-        have h5 : 2 * t * Real.exp 1 * (3 / t ^ 2) = 6 * Real.exp 1 / t := by
-          field_simp
-          ring
-        rw [h5]
-        gcongr
-        linarith [Real.exp_one_lt_three]
+        exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity) (rate_le ht0) _) hZ0
 
 /-- **Bad cells everywhere are improbable** for a group of large order. -/
 theorem total_true_le_pow {t α β γ η M : ℝ} (ht : 1 ≤ t) (hq : t ^ 1024 = Fintype.card G)
@@ -350,13 +395,14 @@ theorem total_true_le_pow {t α β γ η M : ℝ} (ht : 1 ≤ t) (hq : t ^ 1024 
     have h2 : 0 ≤ c := le_trans (by positivity) hc
     positivity
   have h1 := sum_badEverywhere_le_pow (ℓ := ℓ) (m := ℓ) (r := r) (K := Kind) ht hq hα hαM hγ hγM hβ
-    hη hM hℓ hr fun A B Λ w hA hB f1 f2 f3 hw hwb hwB S U hS ↦ by
+    hη hM hℓ hr fun A B Λ w H S U hS p ↦ by
       have h2 : 0 ≤ Real.log (Fintype.card G) := Real.log_natCast_nonneg _
       have h3 : 0 ≤ α / r := div_nonneg (le_trans (by positivity) hα) (Nat.cast_nonneg _)
       have h4 : 0 ≤ β := le_trans (by positivity) hβ
-      exact weight_mul_le (one_le_pow₀ (Real.one_le_exp (by positivity)))
-        (one_le_pow₀ (Real.one_le_exp (by positivity))) (by linarith) hB f1 f2 f3
-          (by rw [hw]; exact Real.one_le_exp (by positivity)) hwb hwB S U hS
+      exact share_le (one_le_pow₀ (Real.one_le_exp (by positivity)))
+        (one_le_pow₀ (Real.one_le_exp (by positivity))) (by linarith [H.links]) H.vertices
+          H.order_le H.confinement_le H.higgs_le
+            (by rw [H.gain]; exact Real.one_le_exp (by positivity)) H.gain_le H.gain_le_vertex hS p
   rw [total_false (h0 α hα) (h0 γ hγ), total_eq (h0 α hα) (h0 γ hγ)]
   have hcard : Fintype.card (Fin 3 → ZMod (2 * ℓ)) = (2 * ℓ) ^ 2 * (2 * ℓ) := by
     simp [ZMod.card, pow_succ]

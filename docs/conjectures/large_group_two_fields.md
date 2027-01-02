@@ -1,6 +1,6 @@
 # First-order transitions of the theory with two fields, for gauge groups of large order: a check on paper
 
-**Status.** December 2026. Sections 1 to 6 are proved in Lean, with the declarations named in section 8; of section 7, the end of the line is in Lean under the hypothesis of a uniform gap for strong fields; of section 9, part A is in Lean (at most two low levels for every `h ≥ 0`), part B is discussed there. The argument on paper has been read by one independent AI reader, whose corrections to section 6 are included, and by no human expert. The two points marked *(numbers)* were tested on small examples by a program. The background is `large_group_quantum_transition.md`, section 3, which is in Lean; the notation is the one there.
+**Status.** December 2026. Sections 1 to 6 are proved in Lean, with the declarations named in section 8; of section 7, the end of the line is in Lean under the hypothesis of a uniform gap for strong fields; of section 9, part A is in Lean (at most two low levels for every `h ≥ 0`), and the gap for `h` outside of a small window around `h_c` is. The argument on paper has been read by one independent AI reader, whose corrections to section 6 are included, and by no human expert. The two points marked *(numbers)* were tested on small examples by a program. The background is `large_group_quantum_transition.md`, section 3, which is in Lean; the notation is the one there.
 
 **Question.** On the links of the `L × L` torus, `N = L²`, with **all** states of the links and a finite group `G` with `q` elements, let
 
@@ -101,14 +101,15 @@ Between these bounds, where the line ends is not determined, and nothing is said
 | 6, two states | `Examples/GroupPlane/TwoFieldPotential.lean`, `Examples/LargeGroupHiggsStates.lean` | `LGT.GroupPlane.twoFieldPotential`, `LGT.GroupElement.exists_invariant_lowest`, `LGT.GroupPlane.exists_twoFieldState`, `LGT.GroupPlane.exists_confinement_higgs_states` |
 | 7 | `Net/GapCurvature.lean`, `Examples/GapDifferentiable.lean`, `Examples/LargeGroupLineEnds.lean` | `LGT.GapCurvature.le_inner_of_gap`, `LGT.GroupElement.curvature_le`, `LGT.GroupElement.exists_hasDerivAt_energy`, `LGT.GroupElement.joinedIn_strongRegion`, `LGT.GroupElement.exists_line_ends_of_gap`, and in `Examples/LargeGroupLineLength.lean` `LGT.GroupElement.exists_line_length_of_gap` |
 | 9, part A | `Examples/TwoFieldLevels.lean`, with the files named in section 9 | `LGT.GroupElement.exists_two_levels`, `LGT.GroupElement.exists_two_levels_and_no_gap` |
+| 9, part B-I | `Examples/TwoFieldRegimes.lean`, `Examples/TwoFieldGap.lean` | `LGT.GroupElement.exists_gap` |
 
 The jumps in `Examples/MatterPressure.lean` are for the theory with matter variables in `G` on the vertices, with no Gauss law; the theorems of `Examples/LargeGroupHiggsLine.lean` are for the links alone.
 
-Not in Lean: the gap in the region `C max(b, J) < δ(a, h)`, the hypothesis of the last theorem. Not proved: that there is only one low level on each side of the line (section 9, part B).
+Not in Lean: the gap in the region `C max(b, J) < δ(a, h)`, the hypothesis of the last theorem. Not proved: that there is only one low level on each side of the line inside the small window of section 9, part B.
 
 ## 9. The low levels near the line
 
-**Status.** January 2027. **Part A is proved in Lean**, `LGT.GroupElement.exists_two_levels` (`Examples/TwoFieldLevels.lean`): *for every `K ≥ 1` there is `q₀` such that for every finite group with at least `q₀` elements, abelian or not, all couplings `a, b, J ≥ s > 0` with `a, J ≤ K s` and `2a - b ≥ s/K`, every `h ≥ 0` and every torus of even size `L ≥ 2`, a space of states with energies below `E₀ + s/(2¹⁸ K)` has dimension at most two.* **Part B** is the question whether there is only one level for `h ≠ h_c`; see there.
+**Status.** January 2027. **Part A is proved in Lean**, `LGT.GroupElement.exists_two_levels` (`Examples/TwoFieldLevels.lean`): *for every `K ≥ 1` there is `q₀` such that for every finite group with at least `q₀` elements, abelian or not, all couplings `a, b, J ≥ s > 0` with `a, J ≤ K s` and `2a - b ≥ s/K`, every `h ≥ 0` and every torus of even size `L ≥ 2`, a space of states with energies below `E₀ + s/(2¹⁸ K)` has dimension at most two.* **Part B-I is proved in Lean**, `LGT.GroupElement.exists_gap`: one ground state with a gap for all fields `h` outside of a window of the width `s q^{-1/200}` around `(2a + J - b)/2`. **Inside the window**, for `h ≠ h_c`, one level is not proved, and the older paper argument for it has a gap; see part B.
 
 An independent AI reader found a gap in the first version, which used two copies of the history and the sea of each one, and proposed the argument of part A. What the first version did wrong: the improbable phase is not controlled by the estimate of bad cells, which holds for the whole measure only. The exchange was also tested by a program. No human expert has read the argument.
 
@@ -155,8 +156,8 @@ That the new value in a clean cell is not one was added in the Lean proof: a mix
 **The levels, in Lean.** Let `M` be the sum of the operators of the events with their rates, symmetric, with a positive eigenvector for the eigenvalue `l`.
 
 * The sum over the histories with short steps converges to `e^{tM}`: `LGT.EventHistory.tendsto_sum_weight` (`Net/HistorySum.lean`).
-* If the weight of three histories with a chain from the first slab to one of the last two is at most `C e^{3tl} e^{-gt}`, for arbitrarily large `t` and all short steps, then at most two eigenvalues of `M` are larger than `l - g/2`: `LGT.EventHistory.card_levels_le_two` (`Net/HistoryLevels.lean`).
-* The theory of section 1, for every finite group on every connected finite lattice with plaquettes, in any dimension, has this form with `M = C - H`: `LGT.GroupElement.twoFieldHamiltonian_ofReal`. So if the weight of the chains is small, then a space of states with energies below `E₀ + g/2` has dimension at most two: `LGT.GroupElement.finrank_le_two` (`Models/PureGauge/TwoFieldHistory.lean`). Here there is one cell for each plaquette and one for each link, and two cells are neighbours if each has a link at the same vertex.
+* If the weight of three histories with a chain from the first slab to one of the last two is at most `C e^{3tl} e^{-gt}`, for arbitrarily large `t` and all short steps, then at most two eigenvalues of `M` are larger than `l - g/2`: `LGT.EventHistory.card_levels_le_of_chainBound` (`Net/HistoryLevels.lean`), with `n + 1` copies and `n` levels in general.
+* The theory of section 1, for every finite group on every connected finite lattice with plaquettes, in any dimension, has this form with `M = C - H`: `LGT.GroupElement.twoFieldHamiltonian_ofReal`. So if the weight of the chains is small, then a space of states with energies below `E₀ + g/2` has dimension at most two: `LGT.GroupElement.finrank_le_of_chainBound` (`Models/PureGauge/TwoFieldHistory.lean`). Here there is one cell for each plaquette and one for each link, and two cells are neighbours if each has a link at the same vertex.
 
 That the weight of the chains is small (`LGT.EventHistory.ChainBound`) is a hypothesis of the last two theorems. **On the square torus it is proved**: `LGT.MatterCells.chainBound_torus` (`Examples/TwoFieldChains.lean`), see the list below. On other lattices, and in three dimensions, it is not.
 
@@ -214,17 +215,17 @@ With `μτ = 100`, `y = 1.6 · 10⁻⁴`: **`q ≈ 10^{97} K⁶`**, from the fir
 
 Write `h* = (2a + J - b)/2` for the field where the two simple states have the same energy; `|h_c - h*| ≤ (2a + J)/√q` (section 6). There are two regions.
 
-**B-I. Outside of a small window.** *Claim.* For `q ≥ q₀(K)`, every even `L` and every `h ≥ 0` with `|h - h*| ≥ s q^{-1/200}` there is one ground state with a gap of at least `g(h) = c min(s/K, |h - h*|)`. There is no `L₀`.
+**B-I. Outside of a small window: proved in Lean**, `LGT.GroupElement.exists_gap` (`Examples/TwoFieldGap.lean`). *For the groups and couplings of part A with `q ≥ q₀(K)`, every even `L ≥ 2` and every `h ≥ 0` with `|h - h*| ≥ s q^{-1/200}` there is one ground state with a gap of at least `g(h) = min(s/K, |h - h*|)/2¹⁷`.* There is no `L₀`.
 
 Take **two** copies and count as good only the cells of the kind `κ` that has the lower energy: Higgs for `h > h*`, confinement for `h < h*`. Two good copies always agree, so they may be exchanged. The other kind is now a bad cell like any other: it costs energy. Nothing is needed on free energies, their convergence, or `h_c`.
 
-| | statement | quantifiers |
-|---|---|---|
-| E1 | The energy inequality of one plaquette with `κ` as the only good type. For Higgs: `β B w⁴ ≤ Λ`, `A² B w⁴ ≤ Λ`. For confinement: `β w⁴ ≤ A²`, `β η² w⁴ ≤ Λ`. `w` is the gain for one step, `w^r = q`. | for short steps, if `τ |h - h*| ≥ 4 log q`, and for confinement also `τ (2a - b) > 4 log q` |
-| E2 | `P(all boxes in S are not of the kind κ) ≤ u^{#S}`, `u = 18 q^{-1/1024}`, by the chessboard estimate as in A4. | `408 τ K s ≤ 8 q^{1/128}` |
-| E3 | The exchange of part A with a set of allowed kinds that is smaller than the number of copies. | every lattice |
-| E4 | The chains, the closing and the total weight as in C1 to D2, for two copies. | every even `L` |
-| E5 | `τ` is a multiple of `log q · max(K/s, 1/|h - h*|)`. So `g(h)` is a multiple of `min(s/K, |h - h*|)`, and E2 allows `|h - h*| ≥ s q^{-1/200}`. | |
+| | statement | conditions | in Lean |
+|---|---|---|---|
+| E1 | The energy inequality of one plaquette with `κ` as the only good type. For Higgs: `β B w⁴ ≤ Λ`, `A² B w⁴ ≤ Λ`. For confinement: `β w⁴ ≤ A²`, `β η² w⁴ ≤ Λ`. `w` is the gain for one step, `w^r = q`. | for short steps, if `τ \|h - h*\| ≥ 4 log q`, and for confinement also `τ (2a - b) > 8 log q` | `LGT.MatterCells.share_higgs_le`, `LGT.MatterCells.share_confinement_le`, `LGT.MatterCells.hasEnergy_higgs`, `LGT.MatterCells.eventually_hasEnergy_confinement` |
+| E2 | `P(all boxes in S are not of the kind κ) ≤ u^{#S}`, `u = 18 q^{-1/1024}`, by the chessboard estimate as in A4. | `51 M ≤ q^{1/128}`, `M` a bound for `τa/2` and `τJ/2` | `LGT.MatterCells.sum_off_le` |
+| E3 | The exchange of part A with a set of allowed kinds that is smaller than the number of copies. | every connected lattice | `LGT.EventHistory.abs_sum_surface_le`, `LGT.EventHistory.card_levels_le_of_chainBound` |
+| E4 | The chains, the closing and the total weight as in C1 to D2, for two copies. | every even `L` | `LGT.MatterCells.chainBound_torus` |
+| E5 | `τ` is a multiple of `log q · max(K/s, 1/\|h - h*\|)`. So `g(h)` is a multiple of `min(s/K, \|h - h*\|)`, and E2 allows `\|h - h*\| ≥ s q^{-1/200}`. | `q ≥ q₀(K)` | `LGT.GroupElement.exists_order_gap` |
 
 **B-II. Inside the window**, `0 < |h - h_c|` and `|h - h*| < s q^{-1/200}`. *Claim, open:* for every such `h` there is `L₀(h)` such that for even `L ≥ L₀(h)` only one level lies below `E₀ + g`. Part A gives at most two.
 

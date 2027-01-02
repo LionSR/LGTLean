@@ -11,15 +11,16 @@ import LGTLean.Net.ChainCount
 # The weight of the chains of bad cells on the torus
 
 The theory in two fields of a finite group `G` with `q = t ^ 1024` elements on the `L × L` torus,
-`L = 2 ℓ`. Consider three copies of the histories of events with slabs of the length `τ`. For half a
-slab let `α = τ a / 2`, `γ = τ J / 2`, `β = τ b / 2` be the couplings.
+`L = 2 ℓ`. Consider `n + 1 ≤ 3` copies of the histories of events with slabs of the length `τ`. For
+half a slab let `α = τ a / 2`, `γ = τ J / 2`, `β = τ b / 2`, `η = τ h / 2` be the couplings. `ok`
+are the regimes that are allowed for good cells.
 
 * `LGT.MatterCells.sum_boxes_le`: the weight of the histories in which given boxes are off.
-* `LGT.MatterCells.sum_family_boxes_le`: the same for three copies.
+* `LGT.MatterCells.sum_family_boxes_le`: the same for several copies.
 * `LGT.MatterCells.chainBound_torus`: **the estimate `LGT.EventHistory.ChainBound` holds** with the
-  rate `g`, if `39690 · e^{7 g τ / 2} ≤ t` and the couplings satisfy the conditions of
-  `LGT.MatterCells.sum_off_le`. Here `39690 = 18 · 2205`, and each box has at most 2205 neighbours
-  in a chain, in all copies. There is no condition on `L`.
+  rate `g`, if `39690 · e^{7 g τ / 2} ≤ t`, the couplings satisfy `LGT.MatterCells.IsLarge`, and the
+  energy inequality `LGT.MatterCells.HasEnergy` holds for short steps. Here `39690 = 18 · 2205`, and
+  each box has at most 2205 neighbours in a chain, in all copies. There is no condition on `L`.
 -/
 
 open Finset Function Filter Topology
@@ -32,6 +33,7 @@ namespace LGT.MatterCells
 open GroupElement HistoryCells CellChessboard EventHistory Surface
 
 variable {G : Type*} [Group G] [Fintype G] [DecidableEq G] {ℓ : ℕ} [NeZero ℓ]
+  {ok : Bool → Prop} {n : ℕ}
 
 /-- The histories of events on the torus. -/
 abbrev TorusHistory (G : Type*) (L n : ℕ) : Type _ :=
@@ -56,27 +58,6 @@ structure IsLarge (G : Type*) [Fintype G] (t α β γ M : ℝ) : Prop where
   vertices_le : γ ≤ M
   plaquettes : 4 * Real.log (Fintype.card G) ≤ β
   size : 51 * M ≤ t ^ 8
-  order : β + Real.log (Fintype.card G) < 2 * α
-
-/-- For short steps confinement has a larger weight than topological order. -/
-theorem IsLarge.eventually_order {t α β γ M : ℝ} (H : IsLarge G t α β γ M) :
-    ∀ᶠ r : ℕ in atTop, Real.exp ((β + Real.log (Fintype.card G)) / r) ≤ (1 + α / r) ^ 2 := by
-  set u := β + Real.log (Fintype.card G) with hu
-  have h1 : HasDerivAt (fun s : ℝ ↦ (1 + α * s) ^ 2 - Real.exp (u * s)) (2 * α - u) 0 := by
-    have h2 : HasDerivAt (fun s : ℝ ↦ (1 + α * s) ^ 2) (2 * α) 0 := by
-      have := (((hasDerivAt_id (0 : ℝ)).const_mul α).const_add 1).fun_pow 2
-      simpa using this
-    have h3 : HasDerivAt (fun s : ℝ ↦ Real.exp (u * s)) u 0 := by
-      have := ((hasDerivAt_id (0 : ℝ)).const_mul u).exp
-      simpa using this
-    exact h2.sub h3
-  have h4 := VariableRates.eventually_pos h1 (by simp) (by linarith [H.order])
-  have h5 := (tendsto_inv_atTop_nhdsGT_zero.comp
-    (tendsto_natCast_atTop_atTop (R := ℝ))).eventually h4
-  filter_upwards [h5] with r h6
-  simp only [comp_apply] at h6
-  rw [div_eq_mul_inv, div_eq_mul_inv]
-  linarith
 
 /-! ### One copy -/
 
@@ -94,11 +75,11 @@ open scoped Classical in
 theorem sum_boxes_le {t a b J h τ M : ℝ} (hτ : 0 ≤ τ) (ha : 0 ≤ a) (hb : 0 ≤ b) (hJ : 0 ≤ J)
     (hh : 0 ≤ h) (H : IsLarge G t (τ * a / 2) (τ * b / 2) (τ * J / 2) M) {M₀ r : ℕ} [NeZero r]
     (hM₀ : 1557 ≤ M₀) (hr : M ≤ r)
-    (horder : Real.exp ((τ * b / 2 + Real.log (Fintype.card G)) / r) ≤ (1 + τ * a / 2 / r) ^ 2)
+    (hE : HasEnergy G ℓ (RegimeKind ok) (τ * a / 2) (τ * b / 2) (τ * J / 2) (τ * h / 2) r)
     (A : Finset ((ZMod (2 * ℓ) × ZMod (2 * ℓ)) × Fin (2 * (M₀ + 2)))) :
     (∏ e : Var (2 * ℓ), rate (τ * a / Fintype.card G) (τ * J / Fintype.card G) e) *
       ∑ x : TorusHistory G (2 * ℓ) (steps (M₀ + 1) r),
-        (if ∀ c ∈ A, IsOff r c.1 (fun j ↦ eventPath x (r * c.2 + j)) then
+        (if ∀ c ∈ A, IsOff ok r c.1 (fun j ↦ eventPath x (r * c.2 + j)) then
           eventWeight ((r : ℝ)⁻¹ * (τ / 2)) a b J h x else 0) ≤
       (∑ g : LongHist G ℓ (M₀ + 3) r, circleWeight (τ * a / 2 / (r * Fintype.card G))
         (τ * J / 2 / (r * Fintype.card G)) (Real.exp (τ * b / 2 / (2 * r)))
@@ -107,21 +88,21 @@ theorem sum_boxes_le {t a b J h τ M : ℝ} (hτ : 0 ≤ τ) (ha : 0 ≤ a) (hb 
   have hr1 : (0 : ℝ) < r := Nat.cast_pos.2 hr0
   set δ := (r : ℝ)⁻¹ * (τ / 2) with hδ
   have hδ0 : 0 ≤ δ := by positivity
-  set n := steps (M₀ + 1) r with hn
-  have hR : 2 * (M₀ + 3) * r = n + (2 * r - 1) + 1 := by
+  set N := steps (M₀ + 1) r with hN
+  have hR : 2 * (M₀ + 3) * r = N + (2 * r - 1) + 1 := by
     have := closed_length M₀ r
     rw [ite_eq_right hr0.ne'] at this
     exact this
   -- the event as a function of the path
-  let Φ : (Fin (n + 1) → Var (2 * ℓ) → G) → ℝ := fun γ ↦
-    if ∀ c ∈ A, IsOff r c.1 (fun j ↦ γ ⟨min (r * c.2 + j) n, by omega⟩) then 1 else 0
+  let Φ : (Fin (N + 1) → Var (2 * ℓ) → G) → ℝ := fun γ ↦
+    if ∀ c ∈ A, IsOff ok r c.1 (fun j ↦ γ ⟨min (r * c.2 + j) N, by omega⟩) then 1 else 0
   have hΦ : ∀ γ, 0 ≤ Φ γ := fun γ ↦ by
     simp only [Φ]
     split_ifs <;> norm_num
   have hbox : ∀ c : (ZMod (2 * ℓ) × ZMod (2 * ℓ)) × Fin (2 * (M₀ + 2)), ∀ j ≤ r,
-      r * (c.2 : ℕ) + j ≤ n := fun c j hj ↦ by
+      r * (c.2 : ℕ) + j ≤ N := fun c j hj ↦ by
     have h1 : r * ((c.2 : ℕ) + 1) ≤ r * (2 * (M₀ + 2)) := Nat.mul_le_mul_left _ c.2.isLt
-    have h2 : n = r * (2 * (M₀ + 2)) := by rw [hn, steps]; ring
+    have h2 : N = r * (2 * (M₀ + 2)) := by rw [hN, steps]; ring
     rw [mul_add] at h1
     omega
   have h1 := sum_weight_le_closed (G := G) (ℓ := ℓ) (m := M₀ + 3) (r := r) (k := 2 * r - 1) hδ0 ha
@@ -137,11 +118,11 @@ theorem sum_boxes_le {t a b J h τ M : ℝ} (hτ : 0 ≤ τ) (ha : 0 ≤ a) (hb 
     field_simp
   rw [e1, e1, e2, e3] at h1
   simp only [rate_smul, e4] at h1
-  have h2 : ∀ x : TorusHistory G (2 * ℓ) n, (if ∀ c ∈ A, IsOff r c.1
+  have h2 : ∀ x : TorusHistory G (2 * ℓ) N, (if ∀ c ∈ A, IsOff ok r c.1
       (fun j ↦ eventPath x (r * c.2 + j)) then eventWeight δ a b J h x else 0) =
         eventWeight δ a b J h x * Φ fun T ↦ eventPath x T := fun x ↦ by
-    have h3 : (∀ c ∈ A, IsOff r c.1 (fun j ↦ eventPath x (r * c.2 + j))) ↔
-        ∀ c ∈ A, IsOff r c.1 (fun j ↦ eventPath x (min (r * c.2 + j) n)) :=
+    have h3 : (∀ c ∈ A, IsOff ok r c.1 (fun j ↦ eventPath x (r * c.2 + j))) ↔
+        ∀ c ∈ A, IsOff ok r c.1 (fun j ↦ eventPath x (min (r * c.2 + j) N)) :=
       forall₂_congr fun c _ ↦ isOff_congr fun j hj e _ ↦ by rw [min_eq_left (hbox c j hj)]
     simp only [Φ, h3]
     split_ifs <;> simp
@@ -159,11 +140,11 @@ theorem sum_boxes_le {t a b J h τ M : ℝ} (hτ : 0 ≤ τ) (ha : 0 ≤ a) (hb 
       exact Prod.ext h4 (Fin.ext h3)⟩
   have h3 := sum_off_le (G := G) (ℓ := ℓ) (m := M₀ + 3) (r := r) (η := τ * h / 2) H.one_le H.card
     H.links H.links_le H.vertices H.vertices_le H.plaquettes (by positivity) H.size (by omega) hr
-      horder (A.map f)
+      hE (A.map f)
   rw [card_map] at h3
   refine le_trans (le_of_eq (sum_congr rfl fun g _ ↦ ?_)) h3
-  have h4 : (∀ c ∈ A.map f, IsOff r c.1 (slab g c.2)) ↔ ∀ c ∈ A, IsOff r c.1
-      (fun j ↦ conf g ((min (r * (c.2 : ℕ) + j) n : ℕ) : ZMod (2 * (M₀ + 3) * r))) := by
+  have h4 : (∀ c ∈ A.map f, IsOff ok r c.1 (slab g c.2)) ↔ ∀ c ∈ A, IsOff ok r c.1
+      (fun j ↦ conf g ((min (r * (c.2 : ℕ) + j) N : ℕ) : ZMod (2 * (M₀ + 3) * r))) := by
     simp only [Finset.mem_map, forall_exists_index, and_imp, forall_apply_eq_imp_iff₂]
     refine forall₂_congr fun c _ ↦ isOff_congr fun j hj e _ ↦ ?_
     rw [min_eq_left (hbox c j hj)]
@@ -175,35 +156,36 @@ theorem sum_boxes_le {t a b J h τ M : ℝ} (hτ : 0 ≤ τ) (ha : 0 ≤ a) (hb 
   simp only [Φ, h4]
   split_ifs <;> simp
 
-/-! ### Three copies -/
+/-! ### Several copies -/
 
 theorem eventWeight_nonneg {δ a b J h : ℝ} (hδ : 0 ≤ δ) (ha : 0 ≤ a) (hb : 0 ≤ b) (hJ : 0 ≤ J)
-    (hh : 0 ≤ h) {n : ℕ} (x : TorusHistory G (2 * ℓ) n) : 0 ≤ eventWeight δ a b J h x :=
+    (hh : 0 ≤ h) {N : ℕ} (x : TorusHistory G (2 * ℓ) N) : 0 ≤ eventWeight δ a b J h x :=
   weight_factors_nonneg (fun _ _ ↦ by simp only [twoFieldRates]; positivity)
     (fun _ _ ↦ by simp only [twoFieldRates]; positivity)
       (by rintro (_ | _); exacts [hb, hh]) hδ x
 
 /-- A box of a copy. -/
-abbrev Site (ℓ M₀ : ℕ) : Type :=
-  Fin 3 × ((ZMod (2 * ℓ) × ZMod (2 * ℓ)) × Fin (2 * (M₀ + 2)))
+abbrev Site (n ℓ M₀ : ℕ) : Type :=
+  Fin (n + 1) × ((ZMod (2 * ℓ) × ZMod (2 * ℓ)) × Fin (2 * (M₀ + 2)))
 
 /-- The box is off in the copy. -/
-def IsOffAt {M₀ r : ℕ} (x : Fin 3 → TorusHistory G (2 * ℓ) (steps (M₀ + 1) r)) (i : Site ℓ M₀) :
-    Prop := IsOff r i.2.1 fun j ↦ eventPath (x i.1) (r * i.2.2 + j)
+def IsOffAt (ok : Bool → Prop) {M₀ r : ℕ}
+    (x : Fin (n + 1) → TorusHistory G (2 * ℓ) (steps (M₀ + 1) r)) (i : Site n ℓ M₀) : Prop :=
+  IsOff ok r i.2.1 fun j ↦ eventPath (x i.1) (r * i.2.2 + j)
 
 open scoped Classical in
-/-- **The weight of the families of three histories in which given boxes are off.** -/
+/-- **The weight of the families of `n + 1` histories in which given boxes are off.** -/
 theorem sum_family_boxes_le {t a b J h τ M : ℝ} (hτ : 0 < τ) (ha : 0 < a) (hb : 0 ≤ b) (hJ : 0 < J)
     (hh : 0 ≤ h) (H : IsLarge G t (τ * a / 2) (τ * b / 2) (τ * J / 2) M) {M₀ r : ℕ} [NeZero r]
     (hM₀ : 1557 ≤ M₀) (hr : M ≤ r)
-    (horder : Real.exp ((τ * b / 2 + Real.log (Fintype.card G)) / r) ≤ (1 + τ * a / 2 / r) ^ 2)
-    (A : Finset (Site ℓ M₀)) :
-    (∑ x : Fin 3 → TorusHistory G (2 * ℓ) (steps (M₀ + 1) r), if ∀ i ∈ A, IsOffAt x i then
+    (hE : HasEnergy G ℓ (RegimeKind ok) (τ * a / 2) (τ * b / 2) (τ * J / 2) (τ * h / 2) r)
+    (A : Finset (Site n ℓ M₀)) :
+    (∑ x : Fin (n + 1) → TorusHistory G (2 * ℓ) (steps (M₀ + 1) r), if ∀ i ∈ A, IsOffAt ok x i then
       ∏ k, eventWeight ((r : ℝ)⁻¹ * (τ / 2)) a b J h (x k) else 0) ≤
       ((∏ e : Var (2 * ℓ), rate (τ * a / Fintype.card G) (τ * J / Fintype.card G) e)⁻¹ *
         ∑ g : LongHist G ℓ (M₀ + 3) r, circleWeight (τ * a / 2 / (r * Fintype.card G))
           (τ * J / 2 / (r * Fintype.card G)) (Real.exp (τ * b / 2 / (2 * r)))
-            (Real.exp (τ * h / 2 / (4 * r))) g) ^ 3 * (18 / t) ^ #A := by
+            (Real.exp (τ * h / 2 / (4 * r))) g) ^ (n + 1) * (18 / t) ^ #A := by
   set c := ∏ e : Var (2 * ℓ), rate (τ * a / Fintype.card G) (τ * J / Fintype.card G) e with hc
   set Z := ∑ g : LongHist G ℓ (M₀ + 3) r, circleWeight (τ * a / 2 / (r * Fintype.card G))
     (τ * J / 2 / (r * Fintype.card G)) (Real.exp (τ * b / 2 / (2 * r)))
@@ -214,7 +196,7 @@ theorem sum_family_boxes_le {t a b J h τ M : ℝ} (hτ : 0 < τ) (ha : 0 < a) (
     eventWeight ((r : ℝ)⁻¹ * (τ / 2)) a b J h with hW
   have hW0 : ∀ x, 0 ≤ W x := eventWeight_nonneg (by positivity) ha.le hb hJ.le hh
   -- the boxes of one copy
-  let B : Fin 3 → Finset ((ZMod (2 * ℓ) × ZMod (2 * ℓ)) × Fin (2 * (M₀ + 2))) := fun k ↦
+  let B : Fin (n + 1) → Finset ((ZMod (2 * ℓ) × ZMod (2 * ℓ)) × Fin (2 * (M₀ + 2))) := fun k ↦
     univ.filter fun c ↦ (k, c) ∈ A
   have hB : ∑ k, #(B k) = #A := by
     have h1 : #A = ∑ k, #(A.filter fun i ↦ i.1 = k) :=
@@ -226,16 +208,16 @@ theorem sum_family_boxes_le {t a b J h τ M : ℝ} (hτ : 0 < τ) (ha : 0 < a) (
     · exact mem_filter.2 ⟨(mem_filter.1 hc).2, rfl⟩
     · obtain ⟨h2, h3⟩ := mem_filter.1 hi
       exact ⟨i.2, mem_filter.2 ⟨mem_univ _, by rw [← h3]; exact h2⟩, by rw [← h3]⟩
-  let P : Fin 3 → TorusHistory G (2 * ℓ) (steps (M₀ + 1) r) → Prop := fun k x ↦
-    ∀ c ∈ B k, IsOff r c.1 fun j ↦ eventPath x (r * c.2 + j)
+  let P : Fin (n + 1) → TorusHistory G (2 * ℓ) (steps (M₀ + 1) r) → Prop := fun k x ↦
+    ∀ c ∈ B k, IsOff ok r c.1 fun j ↦ eventPath x (r * c.2 + j)
   have h1 : ∀ k, (∑ x, if P k x then W x else 0) ≤ c⁻¹ * Z * (18 / t) ^ #(B k) := fun k ↦ by
-    have h2 := sum_boxes_le hτ.le ha.le hb hJ.le hh H hM₀ hr horder (B k)
+    have h2 := sum_boxes_le hτ.le ha.le hb hJ.le hh H hM₀ hr hE (B k)
     rw [mul_assoc, ← div_eq_inv_mul, le_div_iff₀' hc0]
     convert h2
-  have h2 : ∀ x : Fin 3 → TorusHistory G (2 * ℓ) (steps (M₀ + 1) r),
-      (if ∀ i ∈ A, IsOffAt x i then ∏ k, W (x k) else 0) =
+  have h2 : ∀ x : Fin (n + 1) → TorusHistory G (2 * ℓ) (steps (M₀ + 1) r),
+      (if ∀ i ∈ A, IsOffAt ok x i then ∏ k, W (x k) else 0) =
         ∏ k, if P k (x k) then W (x k) else 0 := fun x ↦ by
-    have h3 : (∀ i ∈ A, IsOffAt x i) ↔ ∀ k, P k (x k) := by
+    have h3 : (∀ i ∈ A, IsOffAt ok x i) ↔ ∀ k, P k (x k) := by
       refine ⟨fun h k c hc ↦ h (k, c) (mem_filter.1 hc).2, fun h i hi ↦ ?_⟩
       exact h i.1 i.2 (mem_filter.2 ⟨mem_univ _, hi⟩)
     by_cases h4 : ∀ k, P k (x k)
@@ -245,7 +227,7 @@ theorem sum_family_boxes_le {t a b J h τ M : ℝ} (hτ : 0 < τ) (ha : 0 < a) (
       push Not at h4
       obtain ⟨k, hk⟩ := h4
       exact (prod_eq_zero (mem_univ k) (ite_eq_right hk)).symm
-  have h3 := prod_univ_sum (fun _ : Fin 3 ↦ (univ : Finset (TorusHistory G (2 * ℓ)
+  have h3 := prod_univ_sum (fun _ : Fin (n + 1) ↦ (univ : Finset (TorusHistory G (2 * ℓ)
     (steps (M₀ + 1) r)))) fun k x ↦ if P k x then W x else 0
   rw [Fintype.piFinset_univ] at h3
   rw [sum_congr rfl fun x _ ↦ h2 x, ← h3]
@@ -258,13 +240,13 @@ theorem sum_family_boxes_le {t a b J h τ M : ℝ} (hτ : 0 < τ) (ha : 0 < a) (
 
 /-- Two boxes are related if plaquettes near them have a common vertex, up to three steps of the
 lattice in each direction, and their times differ by at most seven half slabs. -/
-def SiteNear {M₀ : ℕ} (i j : Site ℓ M₀) : Prop :=
+def SiteNear {M₀ : ℕ} (i j : Site n ℓ M₀) : Prop :=
   (∃ d : Fin 7 × Fin 7, (j.2.1.1 + 3 = i.2.1.1 + ((d.1 : ℕ) : ZMod (2 * ℓ))) ∧
     j.2.1.2 + 3 = i.2.1.2 + ((d.2 : ℕ) : ZMod (2 * ℓ))) ∧
       (i.2.2 : ℕ) ≤ j.2.2 + 7 ∧ (j.2.2 : ℕ) ≤ i.2.2 + 7
 
 omit [NeZero ℓ] in
-theorem SiteNear.symm {M₀ : ℕ} {i j : Site ℓ M₀} (h : SiteNear i j) : SiteNear j i := by
+theorem SiteNear.symm {M₀ : ℕ} {i j : Site n ℓ M₀} (h : SiteNear i j) : SiteNear j i := by
   obtain ⟨⟨d, h1, h2⟩, h3, h4⟩ := h
   have h5 : ∀ d : Fin 7, ((d.rev : ℕ) : ZMod (2 * ℓ)) = 6 - ((d : ℕ) : ZMod (2 * ℓ)) := fun d ↦ by
     rw [Fin.val_rev, Nat.cast_sub (by omega)]
@@ -277,14 +259,14 @@ theorem SiteNear.symm {M₀ : ℕ} {i j : Site ℓ M₀} (h : SiteNear i j) : Si
     linear_combination -h2
 
 open scoped Classical in
-/-- **A box has at most 2205 related ones**, in all copies. -/
-theorem card_siteNear_le {M₀ : ℕ} (i : Site ℓ M₀) : #{j | SiteNear i j} ≤ 2205 := by
-  have h1 : #{j | SiteNear i j} ≤ #(univ : Finset (Fin 3 × (Fin 7 × Fin 7) × Fin 15)) := by
-    let f : Fin 3 × (Fin 7 × Fin 7) × Fin 15 →
-        Fin 3 × (ZMod (2 * ℓ) × ZMod (2 * ℓ)) × ℤ := fun z ↦
+/-- **A box has at most 2205 related ones**, in all of at most three copies. -/
+theorem card_siteNear_le (hn : n ≤ 2) {M₀ : ℕ} (i : Site n ℓ M₀) : #{j | SiteNear i j} ≤ 2205 := by
+  have h1 : #{j | SiteNear i j} ≤ #(univ : Finset (Fin (n + 1) × (Fin 7 × Fin 7) × Fin 15)) := by
+    let f : Fin (n + 1) × (Fin 7 × Fin 7) × Fin 15 →
+        Fin (n + 1) × (ZMod (2 * ℓ) × ZMod (2 * ℓ)) × ℤ := fun z ↦
       (z.1, (i.2.1.1 + ((z.2.1.1 : ℕ) : ZMod (2 * ℓ)) - 3,
         i.2.1.2 + ((z.2.1.2 : ℕ) : ZMod (2 * ℓ)) - 3), (i.2.2 : ℕ) + ((z.2.2 : ℕ) : ℤ) - 7)
-    let e : Site ℓ M₀ → Fin 3 × (ZMod (2 * ℓ) × ZMod (2 * ℓ)) × ℤ := fun j ↦
+    let e : Site n ℓ M₀ → Fin (n + 1) × (ZMod (2 * ℓ) × ZMod (2 * ℓ)) × ℤ := fun j ↦
       (j.1, j.2.1, ((j.2.2 : ℕ) : ℤ))
     have he : Injective e := fun j j' h ↦ by
       simp only [e, Prod.mk.injEq] at h
@@ -306,9 +288,10 @@ theorem card_siteNear_le {M₀ : ℕ} (i : Site ℓ M₀) : #{j | SiteNear i j} 
     dsimp only at h
     rw [dite_eq_left h1, dite_eq_left h2] at h
     rw [← (key j h1).choose_spec, h, (key j' h2).choose_spec]
-  refine h1.trans (le_of_eq ?_)
+  refine h1.trans ?_
   rw [card_univ, Fintype.card_prod, Fintype.card_prod, Fintype.card_prod]
   simp only [Fintype.card_fin]
+  omega
 
 /-! ### The boxes near cells that are not good -/
 
@@ -330,31 +313,31 @@ theorem exists_offset {L : ℕ} {x y z w : ZMod L} {i₁ i₂ i₃ i₄ i₅ i�
 /-- **The chain of boxes that are off**, for valid histories with a chain of cells that are not
 good from the first slab to one of the last two. -/
 theorem exists_chain_off {M₀ r : ℕ} (hr : 0 < r) (hM₀ : 1 ≤ M₀)
-    {x : Fin 3 → TorusHistory G (2 * ℓ) (steps (M₀ + 1) r)}
+    {x : Fin (n + 1) → TorusHistory G (2 * ℓ) (steps (M₀ + 1) r)}
     (hv : ∀ k, Valid (gaugeLines G (squareTorus (2 * ℓ)))
       (twoFieldSat (squareTorus (2 * ℓ)) (squareTorusPlaquettes (2 * ℓ))) (x k))
     {c : Con (2 * ℓ) × Fin (M₀ + 1 + 1)} (hc : M₀ ≤ c.2)
     (hbelow : Below (CellNear (squareTorus (2 * ℓ)) (squareTorusPlaquettes (2 * ℓ)))
-      (EventHistory.IsGoodCell (torusGeometry G (2 * ℓ)) 1 IsNeutral x) c) :
-    ∃ γ : Fin ((2 * M₀ - 1) / 7 + 1) → Site ℓ M₀, ((γ 0).2.2 : ℕ) ≤ 5 ∧
-      ChainCount.IsChain SiteNear γ ∧ ∀ k, IsOffAt x (γ k) := by
+      (EventHistory.IsGoodCell (torusGeometry G (2 * ℓ)) 1 IsNeutral ok x) c) :
+    ∃ γ : Fin ((2 * M₀ - 1) / 7 + 1) → Site n ℓ M₀, ((γ 0).2.2 : ℕ) ≤ 5 ∧
+      ChainCount.IsChain SiteNear γ ∧ ∀ k, IsOffAt ok x (γ k) := by
   classical
-  have h1 : ∀ c : Con (2 * ℓ) × Fin (M₀ + 1 + 1), ∃ i : Site ℓ M₀,
-      ¬ EventHistory.IsGoodCell (torusGeometry G (2 * ℓ)) 1 IsNeutral x c →
+  have h1 : ∀ c : Con (2 * ℓ) × Fin (M₀ + 1 + 1), ∃ i : Site n ℓ M₀,
+      ¬ EventHistory.IsGoodCell (torusGeometry G (2 * ℓ)) 1 IsNeutral ok x c →
         (∃ v ∈ corners i.2.1, v ∈ corners (base c.1)) ∧ 2 * (c.2 : ℕ) ≤ i.2.2 + 2 ∧
-          (i.2.2 : ℕ) ≤ 2 * c.2 + 3 ∧ IsOffAt x i := fun c ↦ by
-    by_cases h : EventHistory.IsGoodCell (torusGeometry G (2 * ℓ)) 1 IsNeutral x c
+          (i.2.2 : ℕ) ≤ 2 * c.2 + 3 ∧ IsOffAt ok x i := fun c ↦ by
+    by_cases h : EventHistory.IsGoodCell (torusGeometry G (2 * ℓ)) 1 IsNeutral ok x c
     · exact ⟨(0, (0, 0), ⟨0, by omega⟩), fun h' ↦ (h' h).elim⟩
     · obtain ⟨k, p, n, h2, h3, h4, h5, h6⟩ := exists_off hr hv h
       exact ⟨(k, p, ⟨n, by omega⟩), fun _ ↦ ⟨h2, h3, h4, h6⟩⟩
   choose f hf using h1
-  have hnot : ¬ EventHistory.IsGoodCell (torusGeometry G (2 * ℓ)) 1 IsNeutral x c := by
+  have hnot : ¬ EventHistory.IsGoodCell (torusGeometry G (2 * ℓ)) 1 IsNeutral ok x c := by
     cases hbelow with
     | start p => exact absurd hc (by simp; omega)
     | step _ _ h => exact h
   have h2 := hf c hnot
-  have hnear : ∀ b b', ¬ EventHistory.IsGoodCell (torusGeometry G (2 * ℓ)) 1 IsNeutral x b →
-      ¬ EventHistory.IsGoodCell (torusGeometry G (2 * ℓ)) 1 IsNeutral x b' →
+  have hnear : ∀ b b', ¬ EventHistory.IsGoodCell (torusGeometry G (2 * ℓ)) 1 IsNeutral ok x b →
+      ¬ EventHistory.IsGoodCell (torusGeometry G (2 * ℓ)) 1 IsNeutral ok x b' →
         Adj (CellNear (squareTorus (2 * ℓ)) (squareTorusPlaquettes (2 * ℓ))) b b' →
           SiteNear (f b) (f b') := fun b b' hb hb' hadj ↦ by
     obtain ⟨⟨v, v1, v2⟩, t1, t2, -⟩ := hf b hb
@@ -372,7 +355,7 @@ theorem exists_chain_off {M₀ r : ℕ} (hr : 0 < r) (hM₀ : 1 ≤ M₀)
       (c2'.symm.trans d2') (e2'.symm.trans f2')
     exact ⟨⟨(d, d'), hd, hd'⟩, by omega, by omega⟩
   obtain ⟨b, hb, hb1, γ, h3, h4, h5⟩ := ChainCount.exists_isChain_of_below (R := SiteNear)
-    (bad := IsOffAt x) (f := f) (ht := fun i : Site ℓ M₀ ↦ (i.2.2 : ℕ)) (κ := 7) (h₀ := 5)
+    (bad := IsOffAt ok x) (f := f) (ht := fun i : Site n ℓ M₀ ↦ (i.2.2 : ℕ)) (κ := 7) (h₀ := 5)
     (N := (2 * M₀ - 1) / 7) hbelow (by omega) (fun _ _ ↦ SiteNear.symm) (fun b hb ↦ (hf b hb).2.2.2)
     (fun b b' hb hb' hadj ↦ .inr (hnear b b' hb hb' hadj)) (by norm_num) (fun i j h ↦ h.2.2)
     (fun b hb h ↦ by have := (hf b hb).2.2.1; omega) (by
@@ -441,8 +424,8 @@ theorem eventually_total_le {a b J h l τ : ℝ} (ha : 0 < a) (hJ : 0 < J) (hτ 
 
 open scoped Classical in
 /-- The number of the boxes at the beginning does not depend on the length. -/
-theorem card_first_le (M₀ : ℕ) : #{i : Site ℓ M₀ | (i.2.2 : ℕ) ≤ 5} ≤
-    Fintype.card (Fin 3 × (ZMod (2 * ℓ) × ZMod (2 * ℓ)) × Fin 6) := by
+theorem card_first_le (M₀ : ℕ) : #{i : Site n ℓ M₀ | (i.2.2 : ℕ) ≤ 5} ≤
+    Fintype.card (Fin (n + 1) × (ZMod (2 * ℓ) × ZMod (2 * ℓ)) × Fin 6) := by
   rw [← card_univ]
   refine card_le_card_of_injOn (fun i ↦ (i.1, i.2.1, Fin.ofNat 6 i.2.2))
     (fun _ _ ↦ mem_coe.2 (mem_univ _)) fun i hi j hj h ↦ ?_
@@ -456,19 +439,20 @@ theorem card_first_le (M₀ : ℕ) : #{i : Site ℓ M₀ | (i.2.2 : ℕ) ≤ 5} 
 
 open scoped Classical in
 /-- **The weight of the bad families** for a fixed length and number of steps. -/
-theorem badWeight_le {t a b J h τ M : ℝ} (hτ : 0 < τ) (ha : 0 < a) (hb : 0 ≤ b) (hJ : 0 < J)
+theorem badWeight_le (hn : n ≤ 2) {t a b J h τ M : ℝ} (hτ : 0 < τ) (ha : 0 < a) (hb : 0 ≤ b)
+    (hJ : 0 < J)
     (hh : 0 ≤ h) (H : IsLarge G t (τ * a / 2) (τ * b / 2) (τ * J / 2) M) {M₀ r : ℕ} [NeZero r]
     (hM₀ : 1557 ≤ M₀) (hr : M ≤ r)
-    (horder : Real.exp ((τ * b / 2 + Real.log (Fintype.card G)) / r) ≤ (1 + τ * a / 2 / r) ^ 2) :
-    badWeight (torusGeometry G (2 * ℓ)) 1 IsNeutral
+    (hE : HasEnergy G ℓ (RegimeKind ok) (τ * a / 2) (τ * b / 2) (τ * J / 2) (τ * h / 2) r) :
+    badWeight (torusGeometry G (2 * ℓ)) 1 IsNeutral ok n
         (twoFieldSat (squareTorus (2 * ℓ)) (squareTorusPlaquettes (2 * ℓ)))
         ((twoFieldRates G (ZMod (2 * ℓ) × ZMod (2 * ℓ)) ((ZMod (2 * ℓ) × ZMod (2 * ℓ)) × Bool)
           (ZMod (2 * ℓ) × ZMod (2 * ℓ)) a b J h).factors ((r : ℝ)⁻¹ * (τ / 2))) M₀ r ≤
-      Fintype.card (Fin 3 × (ZMod (2 * ℓ) × ZMod (2 * ℓ)) × Fin 6) *
+      Fintype.card (Fin (n + 1) × (ZMod (2 * ℓ) × ZMod (2 * ℓ)) × Fin 6) *
         ((∏ e : Var (2 * ℓ), rate (τ * a / Fintype.card G) (τ * J / Fintype.card G) e)⁻¹ *
           ∑ g : LongHist G ℓ (M₀ + 3) r, circleWeight (τ * a / 2 / (r * Fintype.card G))
             (τ * J / 2 / (r * Fintype.card G)) (Real.exp (τ * b / 2 / (2 * r)))
-              (Real.exp (τ * h / 2 / (4 * r))) g) ^ 3 *
+              (Real.exp (τ * h / 2 / (4 * r))) g) ^ (n + 1) *
           (18 / t * 2205 ^ ((2 * M₀ - 1) / 7) * (18 / t) ^ ((2 * M₀ - 1) / 7)) := by
   have ht : 0 < t := one_pos.trans_le H.one_le
   set Y := (∏ e : Var (2 * ℓ), rate (τ * a / Fintype.card G) (τ * J / Fintype.card G) e)⁻¹ *
@@ -483,10 +467,10 @@ theorem badWeight_le {t a b J h τ M : ℝ} (hτ : 0 < τ) (ha : 0 < a) (hb : 0 
     eventWeight ((r : ℝ)⁻¹ * (τ / 2)) a b J h with hW
   have hW0 : ∀ x, 0 ≤ W x := eventWeight_nonneg (by positivity) ha.le hb hJ.le hh
   have h1 := ChainCount.sum_chains_le (R := SiteNear)
-    (Ω := Fin 3 → TorusHistory G (2 * ℓ) (steps (M₀ + 1) r)) (W := fun x ↦ ∏ k, W (x k))
-    (bad := IsOffAt) (Z := Y ^ 3) (u := 18 / t) (fun x ↦ prod_nonneg fun k _ ↦ hW0 _)
-    (by positivity) (by positivity) (sum_family_boxes_le hτ ha hb hJ hh H hM₀ hr horder)
-    card_siteNear_le {i : Site ℓ M₀ | (i.2.2 : ℕ) ≤ 5} ((2 * M₀ - 1) / 7)
+    (Ω := Fin (n + 1) → TorusHistory G (2 * ℓ) (steps (M₀ + 1) r)) (W := fun x ↦ ∏ k, W (x k))
+    (bad := IsOffAt ok) (Z := Y ^ (n + 1)) (u := 18 / t) (fun x ↦ prod_nonneg fun k _ ↦ hW0 _)
+    (by positivity) (by positivity) (sum_family_boxes_le hτ ha hb hJ hh H hM₀ hr hE)
+    (card_siteNear_le hn) {i : Site n ℓ M₀ | (i.2.2 : ℕ) ≤ 5} ((2 * M₀ - 1) / 7)
   refine le_trans ?_ (h1.trans ?_)
   · rw [badWeight, sum_filter]
     refine sum_le_sum fun x _ ↦ ?_
@@ -504,10 +488,10 @@ theorem badWeight_le {t a b J h τ M : ℝ} (hτ : 0 < τ) (ha : 0 < a) (hb : 0 
       exact ⟨γ, by simpa using h4, h5, h6⟩
     · exact h2
     · exact le_rfl
-  · have h2 : (#{i : Site ℓ M₀ | (i.2.2 : ℕ) ≤ 5} : ℝ) ≤
-        Fintype.card (Fin 3 × (ZMod (2 * ℓ) × ZMod (2 * ℓ)) × Fin 6) := by
+  · have h2 : (#{i : Site n ℓ M₀ | (i.2.2 : ℕ) ≤ 5} : ℝ) ≤
+        Fintype.card (Fin (n + 1) × (ZMod (2 * ℓ) × ZMod (2 * ℓ)) × Fin 6) := by
       exact_mod_cast card_first_le M₀
-    calc _ = (#{i : Site ℓ M₀ | (i.2.2 : ℕ) ≤ 5} : ℝ) * (Y ^ 3 *
+    calc _ = (#{i : Site n ℓ M₀ | (i.2.2 : ℕ) ≤ 5} : ℝ) * (Y ^ (n + 1) *
           (18 / t * 2205 ^ ((2 * M₀ - 1) / 7) * (18 / t) ^ ((2 * M₀ - 1) / 7))) := by
           rw [pow_succ]
           push_cast
@@ -540,28 +524,31 @@ theorem decay_le {t s : ℝ} (ht : 1 ≤ t) (hs : 0 ≤ s)
     _ = _ := Real.exp_add _ _
 
 /-- **The estimate of the chains of bad cells holds on the torus.** -/
-theorem chainBound_torus {t a b J h τ M g l : ℝ} (hτ : 0 < τ) (ha : 0 < a) (hb : 0 ≤ b)
-    (hJ : 0 < J) (hh : 0 ≤ h) (H : IsLarge G t (τ * a / 2) (τ * b / 2) (τ * J / 2) M) (hg : 0 ≤ g)
-    (hsmall : 39690 * Real.exp (7 / 2 * (g * τ)) ≤ t) {Ω : LinkConf G (2 * ℓ) → ℝ}
+theorem chainBound_torus (hn : n ≤ 2) {t a b J h τ M g l : ℝ} (hτ : 0 < τ) (ha : 0 < a) (hb : 0 ≤ b)
+    (hJ : 0 < J) (hh : 0 ≤ h) (H : IsLarge G t (τ * a / 2) (τ * b / 2) (τ * J / 2) M)
+    (hE : ∀ᶠ r : ℕ in atTop, HasEnergy G ℓ (RegimeKind ok) (τ * a / 2) (τ * b / 2) (τ * J / 2)
+      (τ * h / 2) r) (hg : 0 ≤ g) (hsmall : 39690 * Real.exp (7 / 2 * (g * τ)) ≤ t)
+    {Ω : LinkConf G (2 * ℓ) → ℝ}
     (hΩ : ∀ g, 0 < Ω g)
     (hl : eventMatrix (squareTorus (2 * ℓ)) (squareTorusPlaquettes (2 * ℓ)) a b J h *ᵥ Ω = l • Ω) :
-    ChainBound (torusGeometry G (2 * ℓ)) 1 IsNeutral
+    ChainBound (torusGeometry G (2 * ℓ)) 1 IsNeutral ok n
       (twoFieldSat (squareTorus (2 * ℓ)) (squareTorusPlaquettes (2 * ℓ)))
         (twoFieldRates G (ZMod (2 * ℓ) × ZMod (2 * ℓ)) ((ZMod (2 * ℓ) × ZMod (2 * ℓ)) × Bool)
           (ZMod (2 * ℓ) × ZMod (2 * ℓ)) a b J h) τ l g := by
-  set I : ℝ := ((Fintype.card (Fin 3 × (ZMod (2 * ℓ) × ZMod (2 * ℓ)) × Fin 6) : ℕ) : ℝ) with hI
+  set I : ℝ := ((Fintype.card (Fin (n + 1) × (ZMod (2 * ℓ) × ZMod (2 * ℓ)) × Fin 6) : ℕ) : ℝ)
+    with hI
   set c := ∏ e : Var (2 * ℓ), rate (τ * a / Fintype.card G) (τ * J / Fintype.card G) e with hc
   have hc0 : 0 < c := prod_pos fun e _ ↦ by
     rcases e with e | v <;> simp only [rate, Sum.elim_inl, Sum.elim_inr] <;> positivity
   set X : ℝ := Real.exp 1 * Fintype.card (Var (2 * ℓ) → G) with hX
-  refine ⟨I * (c⁻¹ * X * Real.exp (τ * l)) ^ 3 * Real.exp (6 * (g * τ)),
+  refine ⟨I * (c⁻¹ * X * Real.exp (τ * l)) ^ (n + 1) * Real.exp (6 * (g * τ)),
     (eventually_ge_atTop 1557).frequently.mono fun M₀ hM₀ ↦ ?_⟩
   have h1 : ∀ᶠ r : ℕ in atTop, M ≤ r :=
     (tendsto_natCast_atTop_atTop (R := ℝ)).eventually (eventually_ge_atTop M)
   filter_upwards [(tendsto_add_atTop_nat 1).eventually
-    (h1.and (H.eventually_order.and (eventually_total_le ha hJ hτ hΩ hl (M₀ + 3))))] with m hm
+    (h1.and (hE.and (eventually_total_le ha hJ hτ hΩ hl (M₀ + 3))))] with m hm
   obtain ⟨hm1, hm2, hm3⟩ := hm
-  have h2 := badWeight_le (G := G) (ℓ := ℓ) (r := m + 1) hτ ha hb hJ hh H hM₀ hm1 hm2
+  have h2 := badWeight_le (G := G) (ℓ := ℓ) (r := m + 1) hn hτ ha hb hJ hh H hM₀ hm1 hm2
   have h3 : (((m + 1 : ℕ) : ℝ))⁻¹ = ((m : ℝ) + 1)⁻¹ := by push_cast; rfl
   rw [h3] at h2
   refine h2.trans ?_
@@ -580,7 +567,7 @@ theorem chainBound_torus {t a b J h τ M g l : ℝ} (hτ : 0 < τ) (ha : 0 < a) 
     ring
   have h7 := hm3
   rw [h6] at h7
-  calc _ ≤ I * (c⁻¹ * (X * (Real.exp (τ * l) * Real.exp ((M₀ + 2) * τ * l)))) ^ 3 *
+  calc _ ≤ I * (c⁻¹ * (X * (Real.exp (τ * l) * Real.exp ((M₀ + 2) * τ * l)))) ^ (n + 1) *
         (Real.exp (6 * (g * τ)) * Real.exp (-(g * τ * (M₀ + 2)))) := by gcongr
     _ = _ := by
         rw [show g * τ * (M₀ + 2) = g * ((M₀ + 2) * τ) by ring]

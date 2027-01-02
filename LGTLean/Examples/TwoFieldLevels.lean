@@ -5,7 +5,7 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Examples.GapDifferentiable
 import LGTLean.Examples.LargeGroupHiggsLine
-import LGTLean.Examples.TwoFieldChains
+import LGTLean.Examples.TwoFieldRegimes
 
 /-!
 # At most two low levels for a gauge theory with matter, for finite groups of large order
@@ -30,7 +30,8 @@ by a corner of the energy at one field `h_c`.
   addition, for every `g > 0` there are couplings `h` arbitrarily near `h_c` and arbitrarily large
   tori on which there is not one ground state with a gap `g`.
 
-Not proved: that there is only one level for `h ≠ h_c` on large tori. In the second statement the
+Away from `h_c` there is only one level, see `LGTLean/Examples/TwoFieldGap.lean`. Not proved: that
+this is so for every `h ≠ h_c` on large tori. In the second statement the
 tori may have an odd size.
 -/
 
@@ -49,7 +50,8 @@ variable {G : Type*} [Group G] [Fintype G] [DecidableEq G] {ℓ : ℕ} [NeZero �
 
 /-- **At most two levels** on a torus of even size. -/
 theorem finrank_le_two_torus {t a b J h τ M g E₀ : ℝ} (hτ : 0 < τ) (ha : 0 < a) (hb : 0 ≤ b)
-    (hJ : 0 < J) (hh : 0 ≤ h) (H : IsLarge G t (τ * a / 2) (τ * b / 2) (τ * J / 2) M) (hg : 0 < g)
+    (hJ : 0 < J) (hh : 0 ≤ h) (H : IsLarge G t (τ * a / 2) (τ * b / 2) (τ * J / 2) M)
+    (horder : τ * b / 2 + Real.log (Fintype.card G) < 2 * (τ * a / 2)) (hg : 0 < g)
     (hsmall : 39690 * Real.exp (7 / 2 * (g * τ)) ≤ t)
     {f : EuclideanSpace ℂ ((ZMod (2 * ℓ) × ZMod (2 * ℓ)) × Bool → G)}
     (hf : IsLowest a b J h E₀ f)
@@ -59,10 +61,13 @@ theorem finrank_le_two_torus {t a b J h τ M g E₀ : ℝ} (hτ : 0 < τ) (ha : 
   obtain ⟨l, Ω, hΩ, hl⟩ := exists_pos_eigenvector (G := G) (Λ := squareTorus (2 * ℓ))
     (plaq := squareTorusPlaquettes (2 * ℓ)) ha hb hJ.le hh
   have h1 := lowest_eq_sub ha.le hb hJ.le hh hΩ hl hf.ne_zero hf.energy hf.lowest
-  have h2 := chainBound_torus hτ ha hb hJ hh H hg.le hsmall hΩ hl
+  have h2 := chainBound_torus (n := 2) le_rfl hτ ha hb hJ hh H
+    (eventually_hasEnergy_two (by positivity) (by positivity) (by positivity) horder) hg.le hsmall
+      hΩ hl
   rw [h1] at h2
-  exact finrank_le_two ha hb hJ.le hh linkList_ne_nil Z2.squareTorus_connected hf.ne_zero hf.energy
-    hf.lowest hg hτ h2 W hW
+  exact finrank_le_of_chainBound two_pos EventHistory.fewKinds_two ha hb hJ.le hh
+    linkList_ne_nil Z2.squareTorus_connected hf.ne_zero hf.energy
+    hf.lowest hg hτ h2 W (by exact_mod_cast hW)
 
 end Torus
 
@@ -130,8 +135,8 @@ theorem exists_two_levels {K : ℝ} (hK : 1 ≤ K) : ∃ q₀ : ℕ,
       vertices := e1 J hsJ
       vertices_le := e2 J hJK
       plaquettes := by have := e1 b hsb; linarith
-      size := h3
-      order := by
+      size := h3 }
+  have horder : τ * b / 2 + lq < 2 * (τ * a / 2) := by
         have h4 : τ * s ≤ τ * (K * (2 * a - b)) := mul_le_mul_of_nonneg_left hab hτ0.le
         rw [hτs] at h4
         have h5 : 16 * lq ≤ τ * (2 * a - b) := by
@@ -140,10 +145,9 @@ theorem exists_two_levels {K : ℝ} (hK : 1 ≤ K) : ∃ q₀ : ℕ,
             _ ≤ _ := h4
             _ = _ := by ring
         have h6 : τ * (2 * a - b) = 2 * (τ * a) - τ * b := by ring
-        change τ * b / 2 + lq < _
-        linarith }
+        linarith
   refine finrank_le_two_torus (g := s / (2 ^ 17 * K)) hτ0 (hs.trans_le hsa) (hs.le.trans hsb)
-    (hs.trans_le hsJ) hh H (by positivity) ?_ hf W fun f hfW hf0 ↦ (hW f hfW hf0).trans_eq ?_
+    (hs.trans_le hsJ) hh H horder (by positivity) ?_ hf W fun f hfW hf0 ↦ (hW f hfW hf0).trans_eq ?_
   · refine le_trans ?_ h2
     refine mul_le_mul_of_nonneg_left ?_ (by norm_num)
     rw [Real.rpow_def_of_pos hq0]
