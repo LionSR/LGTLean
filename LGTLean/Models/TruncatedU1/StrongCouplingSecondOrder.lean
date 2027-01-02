@@ -3,6 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import LGTLean.Gauge.FermionExchange
 import LGTLean.Models.TruncatedU1.StrongCouplingEffective
 
 /-!
@@ -30,8 +31,10 @@ flows: a charge that hops to the next vertex and back lowers the energy of a lin
 2^{-n} · 2 J + (5 / 8) n (λ₁ / λ)² J
 ```
 per vertex (`LGT.TruncatedU1.exists_norm_conj_mul_vacuumProj_sub_le`). Neither the volume nor the
-cutoff of the flux enters. It is assumed that the link variable is unitary at zero flux
-(`LGT.FluxLink.IsUnitaryAtZero`), as it is for the truncation to the fluxes `-f, …, f`, `f ≥ 1`.
+cutoff of the flux enters. For several components of the fermions `(n_x - n_y)²` is replaced by
+`N_x + N_y - 2 Π_{xy}` with the exchange `Π_{xy}` of the components. It is assumed that the link
+variable is unitary at zero flux (`LGT.FluxLink.IsUnitaryAtZero`), as it is for the truncation to
+the fluxes `-f, …, f`, `f ≥ 1`.
 
 **Scope restriction (truncation):** the flux takes finitely many values on every link. The constants
 do not depend on the cutoff. See `docs/paper-gaps/truncated_u1_protection.tex`.
@@ -51,8 +54,11 @@ application of `LGTLean/Net/LocalSchriefferWolff/KernelSecondOrder.lean` and is 
 * `LGT.TruncatedU1.isReducedResolvent_vacuumProj`.
 * `LGT.TruncatedU1.ShiftsFlux.vacuumProj_mul_inv_mul`, `LGT.TruncatedU1.ShiftsFlux.vacuumProj_mul`
   — the reduced resolvent between two matrices that shift the flux.
-* `LGT.TruncatedU1.hop_mul_hop_mul_vacuumProj` — a hop and its return.
-* `LGT.TruncatedU1.vacuumProj_mul_inv_mul_vacuumProj` — the second order.
+* `LGT.TruncatedU1.IsFluxFermionSystem.hop_mul_hop_mul_vacuumProj` — a hop and its return.
+* `LGT.TruncatedU1.IsFluxFermionSystem.vacuumProj_mul_inv_mul_vacuumProj` — the second order.
+* `LGT.TruncatedU1.IsFluxFermionSystem.exists_norm_conj_mul_vacuumProj_sub_le`,
+  `LGT.TruncatedU1.IsFluxFermionSystem.exists_norm_conj_sub_exchange_mul_le` — any number of
+  components, and the states with one fermion at every vertex.
 * `LGT.TruncatedU1.exists_norm_conj_mul_vacuumProj_sub_le`,
   `LGT.TruncatedU1.exists_norm_conj_mul_vacuumProj_sub_le_hypercubic`.
 -/
@@ -95,16 +101,16 @@ open ManyBody ManyBody.Potential PeriodicAverage GaugeSystem HardCoreBoson
 
 section Vacuum
 
-variable {V E : Type*} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E] {X : E → Type*}
+variable {M E : Type*} [Fintype M] [DecidableEq M] [Fintype E] [DecidableEq E] {X : E → Type*}
   [∀ e, Fintype (X e)] [∀ e, DecidableEq (X e)] (F : ∀ e, FluxLink ℂ (X e))
 
-variable (V) in
+variable (M) in
 /-- **The projection onto the configurations without electric flux.** -/
-def vacuumProj : Matrix ((∀ e, X e) × (V → Bool)) ((∀ e, X e) × (V → Bool)) ℂ :=
+def vacuumProj : Matrix ((∀ e, X e) × M) ((∀ e, X e) × M) ℂ :=
   Matrix.diagonal fun q ↦ if electricSquare F q = 0 then 1 else 0
 
-omit [Fintype V] [DecidableEq V] [DecidableEq E] [∀ e, Fintype (X e)] [∀ e, DecidableEq (X e)] in
-theorem electricSquare_eq_zero_iff {q : (∀ e, X e) × (V → Bool)} :
+omit [Fintype M] [DecidableEq M] [DecidableEq E] [∀ e, Fintype (X e)] [∀ e, DecidableEq (X e)] in
+theorem electricSquare_eq_zero_iff {q : (∀ e, X e) × M} :
     electricSquare F q = 0 ↔ ∀ e, (F e).flux (q.1 e) = 0 := by
   rw [electricSquare, sum_eq_zero_iff_of_nonneg fun _ _ ↦ sq_nonneg _]
   simp
@@ -112,11 +118,11 @@ theorem electricSquare_eq_zero_iff {q : (∀ e, X e) × (V → Bool)} :
 /-- **The reduced resolvent of the electric energy at the vacuum** is the diagonal matrix
 `1 / Σ_e E_e²` off the vacuum. -/
 theorem isReducedResolvent_vacuumProj :
-    IsReducedResolvent (vacuumProj V F) (intDiagonal (electricSquare (V := V) F)) 0
+    IsReducedResolvent (vacuumProj M F) (intDiagonal (electricSquare (M := M) F)) 0
       (Matrix.diagonal fun q ↦ ((electricSquare F q : ℤ) : ℂ)⁻¹) := by
   refine .of_zero ?_ ?_ ?_ ?_ ?_ ?_ <;>
   · simp only [intDiagonal, vacuumProj, diagonal_mul_diagonal, ← Matrix.diagonal_one,
-      Matrix.diagonal_sub, ← Matrix.diagonal_zero (n := (∀ e, X e) × (V → Bool)) (α := ℂ)]
+      Matrix.diagonal_sub, ← Matrix.diagonal_zero (n := (∀ e, X e) × M) (α := ℂ)]
     congr 1
     funext q
     by_cases h : electricSquare F q = 0
@@ -125,11 +131,11 @@ theorem isReducedResolvent_vacuumProj :
 
 namespace ShiftsFlux
 
-variable {F} {a b : E → ℤ} {K K' : Matrix ((∀ e, X e) × (V → Bool)) ((∀ e, X e) × (V → Bool)) ℂ}
+variable {F} {a b : E → ℤ} {K K' : Matrix ((∀ e, X e) × M) ((∀ e, X e) × M) ℂ}
 
 /-- A matrix that changes the flux of some link has no matrix elements in the vacuum. -/
 theorem vacuumProj_mul_mul_vacuumProj (h : ShiftsFlux F a K) (ha : a ≠ 0) :
-    vacuumProj V F * K * vacuumProj V F = 0 := by
+    vacuumProj M F * K * vacuumProj M F = 0 := by
   ext q q'
   rw [vacuumProj, mul_diagonal, diagonal_mul, Matrix.zero_apply]
   by_contra hne
@@ -157,8 +163,8 @@ theorem commute_vacuumProj (h : ShiftsFlux F 0 K) :
 /-- **The energy of an excitation of the vacuum**: a matrix that shifts the fluxes by `a` takes the
 vacuum to the eigenspace `Σ_e a_e²` of the electric energy. -/
 theorem mul_vacuumProj (h : ShiftsFlux F a K) :
-    intDiagonal (electricSquare F) * (K * vacuumProj V F) =
-      ((∑ e, a e ^ 2 : ℤ) : ℂ) • (K * vacuumProj V F) := by
+    intDiagonal (electricSquare F) * (K * vacuumProj M F) =
+      ((∑ e, a e ^ 2 : ℤ) : ℂ) • (K * vacuumProj M F) := by
   ext q q'
   rw [Matrix.smul_apply, intDiagonal, diagonal_mul, vacuumProj, mul_diagonal, smul_eq_mul]
   by_cases h0 : K q q' = 0
@@ -170,15 +176,15 @@ theorem mul_vacuumProj (h : ShiftsFlux F a K) :
     rw [h3]
   · simp [h1]
 
-variable {R : Matrix ((∀ e, X e) × (V → Bool)) ((∀ e, X e) × (V → Bool)) ℂ}
-  (hR : IsReducedResolvent (vacuumProj V F) (intDiagonal (electricSquare F)) 0 R)
+variable {R : Matrix ((∀ e, X e) × M) ((∀ e, X e) × M) ℂ}
+  (hR : IsReducedResolvent (vacuumProj M F) (intDiagonal (electricSquare F)) 0 R)
 include hR
 
 /-- **The reduced resolvent between two matrices that shift the fluxes** by `a` and `b ≠ 0`:
 `P K R K' P = (Σ_e b_e²)⁻¹ P K K' P`. -/
 theorem vacuumProj_mul_inv_mul (h' : ShiftsFlux F b K') (hb : ∑ e, b e ^ 2 ≠ 0) :
-    vacuumProj V F * K * R * K' * vacuumProj V F =
-      ((∑ e, b e ^ 2 : ℤ) : ℂ)⁻¹ • (vacuumProj V F * (K * K') * vacuumProj V F) := by
+    vacuumProj M F * K * R * K' * vacuumProj M F =
+      ((∑ e, b e ^ 2 : ℤ) : ℂ)⁻¹ • (vacuumProj M F * (K * K') * vacuumProj M F) := by
   rw [mul_assoc _ K', mul_assoc _ R, hR.res_mul_eq (Int.cast_ne_zero.mpr hb) h'.mul_vacuumProj,
     sub_zero, mul_smul_comm]
   simp only [mul_assoc]
@@ -187,7 +193,7 @@ theorem vacuumProj_mul_inv_mul (h' : ShiftsFlux F b K') (hb : ∑ e, b e ^ 2 ≠
 only if `a + b = 0`. -/
 theorem vacuumProj_mul_inv_mul_eq_zero (h : ShiftsFlux F a K) (h' : ShiftsFlux F b K')
     (hb : ∑ e, b e ^ 2 ≠ 0) (hab : a + b ≠ 0) :
-    vacuumProj V F * K * R * K' * vacuumProj V F = 0 := by
+    vacuumProj M F * K * R * K' * vacuumProj M F = 0 := by
   rw [vacuumProj_mul_inv_mul hR h' hb, (h.mul h').vacuumProj_mul_mul_vacuumProj hab, smul_zero]
 
 end ShiftsFlux
@@ -198,19 +204,25 @@ end Vacuum
 
 section Hop
 
-variable {G : Type*} [Group G] {c : G →* ℂˣ} {V E : Type*} [Fintype V] [LinearOrder V] [Fintype E]
-  [DecidableEq E] {Λ : Lattice V E} {X : E → Type*} [∀ e, Fintype (X e)] [∀ e, DecidableEq (X e)]
-  {F : ∀ e, FluxLink ℂ (X e)} {s : V → ℤ}
+variable {G : Type*} [Group G] {n : Type*} [Fintype n] [DecidableEq n] {D : G →* Matrix n n ℂ}
+  {V E : Type*} [Fintype V] [LinearOrder V] [Fintype E] [DecidableEq E] {Λ : Lattice V E}
+  {X : E → Type*} [∀ e, Fintype (X e)] [∀ e, DecidableEq (X e)] {XM : V → Type*}
+  [∀ v, Fintype (XM v)] [∀ v, DecidableEq (XM v)] {F : ∀ e, FluxLink ℂ (X e)}
+  {link : ∀ e, GaugeLink D (Module.End ℂ (X e →₀ ℂ))}
+  {matter : ∀ v, Matter D (Module.End ℂ (XM v →₀ ℂ))} {τ : ∀ v, Module.End ℂ (XM v →₀ ℂ)}
 
-variable (c Λ F s) in
-/-- The number of fermions at `v`, as an operator of the system. -/
-abbrev numberAt (v : V) : Matrix ((∀ e, X e) × (V → Bool)) ((∀ e, X e) × (V → Bool)) ℂ :=
-  (system c Λ F s).matterEmb v (number ℂ)
+set_option hygiene false in
+/-- The gauge system on the matrices of the configurations. -/
+local notation "𝕊" => configurationSystem Λ link matter
+
+set_option quotPrecheck false in
+/-- The projection onto the configurations without flux. -/
+local notation "𝒫" => vacuumProj (∀ v, XM v) F
 
 /-- An operator of a link that fixes the states of flux zero acts trivially on the vacuum. -/
 theorem linkEmb_mul_vacuumProj {e : E} {K : Module.End ℂ (X e →₀ ℂ)}
     (hK : ∀ x, (F e).flux x = 0 → K (Finsupp.single x 1) = Finsupp.single x 1) :
-    (system c Λ F s).linkEmb e K * vacuumProj V F = vacuumProj V F := by
+    (𝕊).linkEmb e K * 𝒫 = 𝒫 := by
   ext q q'
   rw [vacuumProj, mul_diagonal, configurationSystem_linkEmb_apply, diagonal_apply]
   by_cases h : electricSquare F q' = 0
@@ -233,62 +245,6 @@ theorem linkEmb_mul_vacuumProj {e : E} {K : Module.End ℂ (X e →₀ ℂ)}
       simp [h]
     · simp [h, hq]
 
-private theorem create_mul_annihilate : create ℂ * annihilate ℂ = number ℂ :=
-  ext_site fun o ↦ by cases o <;> simp
-
-private theorem annihilate_mul_create : annihilate ℂ * create ℂ = 1 - number ℂ :=
-  ext_site fun o ↦ by cases o <;> simp
-
-private theorem number_mul_number : number ℂ * number ℂ = number ℂ :=
-  ext_site fun o ↦ by cases o <;> simp
-
-/-- **A hop from `y` to `x ≠ y` and back**: `ψ†_x K ψ_y · ψ†_y K' ψ_x = K K' n_x (1 - n_y)` for
-operators `K`, `K'` of a link. -/
-theorem hop_mul_hop {x y : V} (hxy : x ≠ y) (e : E) (K K' : Module.End ℂ (X e →₀ ℂ)) :
-    (system c Λ F s).jwCreation (fun _ ↦ parity ℂ) x () * ((system c Λ F s).linkEmb e K *
-          (system c Λ F s).jwAnnihilation (fun _ ↦ parity ℂ) y ()) *
-        ((system c Λ F s).jwCreation (fun _ ↦ parity ℂ) y () * ((system c Λ F s).linkEmb e K' *
-          (system c Λ F s).jwAnnihilation (fun _ ↦ parity ℂ) x ())) =
-      numberAt c Λ F s x * (1 - numberAt c Λ F s y) * (system c Λ F s).linkEmb e (K * K') := by
-  set S' := system c Λ F s
-  have hl (v : V) (L : Module.End ℂ (X e →₀ ℂ)) (M : Module.End ℂ (Bool →₀ ℂ)) :
-      Commute (S'.linkEmb e L) (S'.jwString (fun _ ↦ parity ℂ) v * S'.matterEmb v M) :=
-    (S'.commute_linkEmb_jwStringOn (τ := fun _ ↦ parity ℂ) e L _).mul_right
-      (S'.link_matter_commute e v L M)
-  have hy : S'.jwAnnihilation (fun _ ↦ parity ℂ) y () * S'.jwCreation (fun _ ↦ parity ℂ) y () =
-      1 - numberAt c Λ F s y := by
-    refine (S'.jw_same (fun _ ↦ parity ℂ) (fun _ ↦ parity_mul_self) y _ _).trans ?_
-    change S'.matterEmb y (annihilate ℂ * create ℂ) = _
-    rw [annihilate_mul_create, map_sub, map_one]
-  have hx : S'.jwCreation (fun _ ↦ parity ℂ) x () * S'.jwAnnihilation (fun _ ↦ parity ℂ) x () =
-      numberAt c Λ F s x := by
-    refine (S'.jw_same (fun _ ↦ parity ℂ) (fun _ ↦ parity_mul_self) x _ _).trans ?_
-    change S'.matterEmb x (create ℂ * annihilate ℂ) = _
-    rw [create_mul_annihilate]
-  have hn : Commute (1 - numberAt c Λ F s y) (S'.jwAnnihilation (fun _ ↦ parity ℂ) x ()) := by
-    refine (Commute.one_left _).sub_left (Commute.mul_right ?_ (S'.matter_commute hxy.symm _ _))
-    exact (S'.commute_jwStringOn_matterEmb_of_commute (fun _ ↦ parity ℂ)
-      commute_parity_number).symm
-  have h1 : Commute (S'.linkEmb e K) (S'.jwAnnihilation (fun _ ↦ parity ℂ) y ()) := hl y K _
-  have h2 : Commute (S'.linkEmb e K) (S'.jwCreation (fun _ ↦ parity ℂ) y ()) := hl y K _
-  have h3 : Commute (S'.linkEmb e K') (S'.jwAnnihilation (fun _ ↦ parity ℂ) x ()) := hl x K' _
-  have h4 : Commute (S'.linkEmb e K) (S'.jwAnnihilation (fun _ ↦ parity ℂ) x ()) := hl x K _
-  set A := S'.jwCreation (fun _ ↦ parity ℂ) x ()
-  set B := S'.jwAnnihilation (fun _ ↦ parity ℂ) y ()
-  set C := S'.jwCreation (fun _ ↦ parity ℂ) y ()
-  set D := S'.jwAnnihilation (fun _ ↦ parity ℂ) x ()
-  calc A * (S'.linkEmb e K * B) * (C * (S'.linkEmb e K' * D))
-      = A * (B * (S'.linkEmb e K * C)) * (S'.linkEmb e K' * D) := by
-        rw [h1.eq]; simp only [mul_assoc]
-    _ = A * (B * C) * (S'.linkEmb e K * (S'.linkEmb e K' * D)) := by
-        rw [h2.eq]; simp only [mul_assoc]
-    _ = A * ((B * C) * D) * (S'.linkEmb e K * S'.linkEmb e K') := by
-        rw [h3.eq, ← mul_assoc (S'.linkEmb e K), h4.eq]; simp only [mul_assoc]
-    _ = _ := by rw [hy, hn.eq, ← mul_assoc A, hx, map_mul]
-
-variable {P : Type*} {h : ∀ e, X e → ℝ} {m : V → ℝ} {plaq : P → Σ x : V, Λ.Path x x} {β : P → ℂ}
-  {t : E → ℂ}
-
 /-- The shift of the flux by a hop along a link. -/
 private def hopShift : E × Bool → E → ℤ
   | (e, false) => Pi.single e 1
@@ -310,91 +266,106 @@ private theorem hopShift_add_ne_zero {i j : E × Bool} (hij : j ≠ (i.1, !i.2))
     cases x <;> cases y <;> simp_all [hopShift]
   · cases x <;> cases y <;> simp [hopShift, hf] at h1
 
+namespace IsFluxFermionSystem
+
+variable (hS : IsFluxFermionSystem F link matter τ) {P : Type*} {h : ∀ e, X e → ℝ}
+  {M : ∀ v, Module.End ℂ (XM v →₀ ℂ)} {hM : ∀ v, M v ∈ (matter v).invariants}
+  {plaq : P → Σ x : V, Λ.Path x x} {β : P → ℂ} {t : E → ℂ}
+
+/-- The Kogut–Susskind structure of the Hamiltonian. -/
+local notation "𝕂" => hS.hamiltonian Λ h M hM plaq β t
+
 private theorem shiftsFlux_hop (i : E × Bool) :
-    ShiftsFlux F (hopShift i)
-      ((model c Λ F s h m plaq β t).fermionicTerm (fun _ ↦ parity ℂ) (.inr (.inr (.inr i)))) := by
+    ShiftsFlux F (hopShift i) ((𝕂).fermionicTerm τ (.inr (.inr (.inr i)))) := by
   obtain ⟨e, _ | _⟩ := i
-  · have h1 := (ShiftsFlux.fermionHopping (c := c) (Λ := Λ) (F := F) (s := s)
+  · have h1 := (ShiftsFlux.fermionHopping (Λ := Λ) (matter := matter) hS.isLinkVariable τ
       (.forward e (.nil _))).smul (t e)
     rwa [Lattice.Path.flow, Lattice.Path.flow, add_zero] at h1
-  · have h1 := (ShiftsFlux.fermionHopping (c := c) (Λ := Λ) (F := F) (s := s)
+  · have h1 := (ShiftsFlux.fermionHopping (Λ := Λ) (matter := matter) hS.isLinkVariable τ
       (.backward e (.nil _))).smul (star (t e))
     rwa [Lattice.Path.flow, Lattice.Path.flow, add_zero] at h1
 
 private theorem fermionicTerm_hop_false (e : E) :
-    (model c Λ F s h m plaq β t).fermionicTerm (fun _ ↦ parity ℂ) (.inr (.inr (.inr (e, false)))) =
-      t e • ((system c Λ F s).jwCreation (fun _ ↦ parity ℂ) (Λ.src e) () *
-        ((system c Λ F s).linkEmb e (F e).raise *
-          (system c Λ F s).jwAnnihilation (fun _ ↦ parity ℂ) (Λ.dst e) ())) := by
+    (𝕂).fermionicTerm τ (.inr (.inr (.inr (e, false)))) =
+      t e • ∑ a, (𝕊).jwCreation τ (Λ.src e) a *
+        ((𝕊).linkEmb e (F e).raise * (𝕊).jwAnnihilation τ (Λ.dst e) a) := by
   change t e • GaugeSystem.fermionHopping _ _ (.forward e (.nil _)) = _
-  rw [GaugeSystem.fermionHopping, dotProduct, univ_unique, sum_singleton, Matrix.mulVec,
-    dotProduct, univ_unique, sum_singleton, wilsonLine_forward, wilsonLine_nil, Matrix.mul_one]
-  rfl
+  rw [GaugeSystem.fermionHopping, wilsonLine_forward, wilsonLine_nil, Matrix.mul_one]
+  refine congrArg _ (sum_congr rfl fun a _ ↦ congrArg _ ?_)
+  refine (sum_eq_single a (fun b _ hb ↦ ?_) fun h ↦ absurd (mem_univ a) h).trans ?_
+  · change (𝕊).linkEmb e ((link e).U a b) * _ = 0
+    rw [(hS.isLinkVariable e).U, ite_eq_right hb.symm, map_zero, zero_mul]
+  · change (𝕊).linkEmb e ((link e).U a a) * _ = _
+    rw [(hS.isLinkVariable e).U, ite_eq_left rfl]
 
 private theorem fermionicTerm_hop_true (e : E) :
-    (model c Λ F s h m plaq β t).fermionicTerm (fun _ ↦ parity ℂ) (.inr (.inr (.inr (e, true)))) =
-      star (t e) • ((system c Λ F s).jwCreation (fun _ ↦ parity ℂ) (Λ.dst e) () *
-        ((system c Λ F s).linkEmb e (F e).lower *
-          (system c Λ F s).jwAnnihilation (fun _ ↦ parity ℂ) (Λ.src e) ())) := by
+    (𝕂).fermionicTerm τ (.inr (.inr (.inr (e, true)))) =
+      star (t e) • ∑ a, (𝕊).jwCreation τ (Λ.dst e) a *
+        ((𝕊).linkEmb e (F e).lower * (𝕊).jwAnnihilation τ (Λ.src e) a) := by
   change star (t e) • GaugeSystem.fermionHopping _ _ (.backward e (.nil _)) = _
-  rw [GaugeSystem.fermionHopping, dotProduct, univ_unique, sum_singleton, Matrix.mulVec,
-    dotProduct, univ_unique, sum_singleton, wilsonLine_backward, wilsonLine_nil, Matrix.mul_one]
-  rfl
+  rw [GaugeSystem.fermionHopping, wilsonLine_backward, wilsonLine_nil, Matrix.mul_one]
+  refine congrArg _ (sum_congr rfl fun a _ ↦ congrArg _ ?_)
+  refine (sum_eq_single a (fun b _ hb ↦ ?_) fun h ↦ absurd (mem_univ a) h).trans ?_
+  · change (𝕊).linkEmb e ((link e).Urev a b) * _ = 0
+    rw [(hS.isLinkVariable e).Urev, ite_eq_right hb.symm, map_zero, zero_mul]
+  · change (𝕊).linkEmb e ((link e).Urev a a) * _ = _
+    rw [(hS.isLinkVariable e).Urev, ite_eq_left rfl]
 
 /-- **The two hops along a link, one after the other in both orders, on the vacuum**: with
-`x ≠ y` the ends of the link they add up to `|t_e|² (n_x - n_y)²`. -/
+`x ≠ y` the ends of the link they add up to `|t_e|² (N_x + N_y - 2 Π_{xy})`. -/
 theorem hop_mul_hop_mul_vacuumProj {e : E} (hloop : Λ.src e ≠ Λ.dst e)
     (hU : (F e).IsUnitaryAtZero) :
-    ∑ x : Bool, (model c Λ F s h m plaq β t).fermionicTerm (fun _ ↦ parity ℂ)
-          (.inr (.inr (.inr (e, x)))) *
-        (model c Λ F s h m plaq β t).fermionicTerm (fun _ ↦ parity ℂ)
-          (.inr (.inr (.inr (e, !x)))) * vacuumProj V F =
-      ((‖t e‖ ^ 2 : ℝ) : ℂ) •
-        ((numberAt c Λ F s (Λ.src e) - numberAt c Λ F s (Λ.dst e)) ^ 2 * vacuumProj V F) := by
+    ∑ x : Bool, (𝕂).fermionicTerm τ (.inr (.inr (.inr (e, x)))) *
+        (𝕂).fermionicTerm τ (.inr (.inr (.inr (e, !x)))) * 𝒫 =
+      ((‖t e‖ ^ 2 : ℝ) : ℂ) • (((𝕊).fermionNumber τ (Λ.src e) + (𝕊).fermionNumber τ (Λ.dst e) -
+        2 • (𝕊).fermionExchange τ (Λ.src e) (Λ.dst e)) * 𝒫) := by
   have ht : t e * star (t e) = ((‖t e‖ ^ 2 : ℝ) : ℂ) := by
     rw [Complex.star_def, Complex.mul_conj, Complex.normSq_eq_norm_sq]
-  have hc : Commute (numberAt c Λ F s (Λ.src e)) (numberAt c Λ F s (Λ.dst e)) :=
-    (system c Λ F s).matter_commute hloop _ _
-  have hn (v : V) : numberAt c Λ F s v * numberAt c Λ F s v = numberAt c Λ F s v := by
-    rw [← map_mul, number_mul_number]
-  rw [Fintype.sum_bool, Bool.not_true, Bool.not_false, fermionicTerm_hop_false,
-    fermionicTerm_hop_true, smul_mul_smul_comm, smul_mul_smul_comm, hop_mul_hop hloop,
-    hop_mul_hop hloop.symm, mul_comm (star _), ht, smul_mul_assoc, smul_mul_assoc,
-    mul_assoc _ _ (vacuumProj V F), mul_assoc _ _ (vacuumProj V F),
-    linkEmb_mul_vacuumProj fun x hx ↦ (hU x hx).1,
-    linkEmb_mul_vacuumProj fun x hx ↦ (hU x hx).2, ← smul_add, ← add_mul]
+  have hJ := hS.isJWString
+  have hc := hS.isCAR
+  have h1 : (𝕂).fermionicTerm τ (.inr (.inr (.inr (e, false)))) *
+      (𝕂).fermionicTerm τ (.inr (.inr (.inr (e, true)))) * 𝒫 =
+      ((‖t e‖ ^ 2 : ℝ) : ℂ) • (((𝕊).fermionNumber τ (Λ.src e) -
+        (𝕊).fermionExchange τ (Λ.src e) (Λ.dst e)) * 𝒫) := by
+    rw [fermionicTerm_hop_false, fermionicTerm_hop_true, smul_mul_smul_comm, ht,
+      hop_mul_hop hJ hc hloop, smul_mul_assoc, mul_assoc,
+      linkEmb_mul_vacuumProj fun x hx ↦ (hU x hx).2]
+  have h2 : (𝕂).fermionicTerm τ (.inr (.inr (.inr (e, true)))) *
+      (𝕂).fermionicTerm τ (.inr (.inr (.inr (e, false)))) * 𝒫 =
+      ((‖t e‖ ^ 2 : ℝ) : ℂ) • (((𝕊).fermionNumber τ (Λ.dst e) -
+        (𝕊).fermionExchange τ (Λ.src e) (Λ.dst e)) * 𝒫) := by
+    rw [fermionicTerm_hop_false, fermionicTerm_hop_true, smul_mul_smul_comm, mul_comm (star _), ht,
+      hop_mul_hop hJ hc hloop.symm, smul_mul_assoc, mul_assoc,
+      linkEmb_mul_vacuumProj fun x hx ↦ (hU x hx).1, fermionExchange_comm hJ hc hloop.symm]
+  rw [Fintype.sum_bool]
+  refine (congrArg₂ (· + ·) h2 h1).trans ?_
+  rw [← smul_add, ← add_mul, two_nsmul]
   congr 2
-  rw [sq, mul_sub, mul_sub, mul_one, mul_one, sub_mul, mul_sub, mul_sub, hn, hn, hc.eq]
   abel
 
 variable [Fintype P]
 
 /-- **The second order on the vacuum.** For plaquettes that follow no link twice and have at least
-two links, on a lattice without loops,
-`P H R H P = Σ_e |t_e|² (n_x - n_y)² P + Σ_{p, p'} (β_p β_{p'} / |p'|) W(p) W(p') P`,
+two links, on a lattice without loops, `P H R H P` is
+`Σ_e |t_e|² (N_x + N_y - 2 Π_{xy}) P + Σ_{p, p'} (β_p β_{p'} / |p'|) W(p) W(p') P`,
 where `H` is the sum of the plaquettes and the hops and the last sum is over the pairs of
 plaquettes with opposite flows. -/
 theorem vacuumProj_mul_inv_mul_vacuumProj (hloop : ∀ e, Λ.src e ≠ Λ.dst e)
     (hU : ∀ e, (F e).IsUnitaryAtZero) (hcard : ∀ p, #(plaq p).2.links = (plaq p).2.length)
     (hlen : ∀ p, 2 ≤ (plaq p).2.length)
-    {R : Matrix ((∀ e, X e) × (V → Bool)) ((∀ e, X e) × (V → Bool)) ℂ}
-    (hR : IsReducedResolvent (vacuumProj V F) (intDiagonal (electricSquare F)) 0 R) :
-    vacuumProj V F * (∑ i : P ⊕ (E × Bool), (model c Λ F s h m plaq β t).fermionicTerm
-          (fun _ ↦ parity ℂ) (.inr (.inr i))) * R *
-        (∑ i : P ⊕ (E × Bool), (model c Λ F s h m plaq β t).fermionicTerm
-          (fun _ ↦ parity ℂ) (.inr (.inr i))) * vacuumProj V F =
-      (∑ e, ((‖t e‖ ^ 2 : ℝ) : ℂ) •
-          (numberAt c Λ F s (Λ.src e) - numberAt c Λ F s (Λ.dst e)) ^ 2 +
+    {R : Matrix ((∀ e, X e) × (∀ v, XM v)) ((∀ e, X e) × (∀ v, XM v)) ℂ}
+    (hR : IsReducedResolvent 𝒫 (intDiagonal (electricSquare F)) 0 R) :
+    𝒫 * (∑ i : P ⊕ (E × Bool), (𝕂).fermionicTerm τ (.inr (.inr i))) * R *
+        (∑ i : P ⊕ (E × Bool), (𝕂).fermionicTerm τ (.inr (.inr i))) * 𝒫 =
+      (∑ e, ((‖t e‖ ^ 2 : ℝ) : ℂ) • ((𝕊).fermionNumber τ (Λ.src e) +
+            (𝕊).fermionNumber τ (Λ.dst e) - 2 • (𝕊).fermionExchange τ (Λ.src e) (Λ.dst e)) +
         ∑ q : P × P with (plaq q.1).2.flow + (plaq q.2).2.flow = 0,
           (β q.1 * β q.2 / (plaq q.2).2.length) •
-            ((system c Λ F s).wilsonLoop (plaq q.1).2 *
-              (system c Λ F s).wilsonLoop (plaq q.2).2)) * vacuumProj V F := by
-  set M := model c Λ F s h m plaq β t
-  set τ : V → Module.End ℂ (Bool →₀ ℂ) := fun _ ↦ parity ℂ
-  have hpl (p : P) : ShiftsFlux F (plaq p).2.flow (M.fermionicTerm τ (.inr (.inr (.inl p)))) :=
-    (ShiftsFlux.wilsonLoop (plaq p).2).smul (β p)
-  have hh (i : E × Bool) : ShiftsFlux F (hopShift i) (M.fermionicTerm τ (.inr (.inr (.inr i)))) :=
-    shiftsFlux_hop i
+            ((𝕊).wilsonLoop (plaq q.1).2 * (𝕊).wilsonLoop (plaq q.2).2)) * 𝒫 := by
+  have hpl (p : P) : ShiftsFlux F (plaq p).2.flow ((𝕂).fermionicTerm τ (.inr (.inr (.inl p)))) :=
+    (ShiftsFlux.wilsonLoop hS.isLinkVariable (plaq p).2).smul (β p)
+  have hh (i : E × Bool) : ShiftsFlux F (hopShift i) ((𝕂).fermionicTerm τ (.inr (.inr (.inr i)))) :=
+    hS.shiftsFlux_hop i
   have h2 (p : P) : ∑ e, (plaq p).2.flow e ^ 2 = (plaq p).2.length :=
     Lattice.Path.sum_flow_sq_eq_length _ (hcard p)
   have h20 (p : P) : ∑ e, (plaq p).2.flow e ^ 2 ≠ 0 := by rw [h2]; have := hlen p; lia
@@ -408,22 +379,22 @@ theorem vacuumProj_mul_inv_mul_vacuumProj (hloop : ∀ e, Λ.src e ≠ Λ.dst e)
   simp only [mul_sum, sum_mul]
   rw [sum_comm, ← Fintype.sum_prod_type', Fintype.sum_prod_type]
   simp only [Fintype.sum_sum_type]
-  have hph (p : P) (i : E × Bool) : vacuumProj V F * M.fermionicTerm τ (.inr (.inr (.inl p))) * R *
-      M.fermionicTerm τ (.inr (.inr (.inr i))) * vacuumProj V F = 0 :=
+  have hph (p : P) (i : E × Bool) : 𝒫 * (𝕂).fermionicTerm τ (.inr (.inr (.inl p))) * R *
+      (𝕂).fermionicTerm τ (.inr (.inr (.inr i))) * 𝒫 = 0 :=
     (hpl p).vacuumProj_mul_inv_mul_eq_zero hR (hh i) (h10 i) fun h0 ↦
       hne p i (eq_neg_of_add_eq_zero_left h0)
-  have hhp (p : P) (i : E × Bool) : vacuumProj V F * M.fermionicTerm τ (.inr (.inr (.inr i))) * R *
-      M.fermionicTerm τ (.inr (.inr (.inl p))) * vacuumProj V F = 0 :=
+  have hhp (p : P) (i : E × Bool) : 𝒫 * (𝕂).fermionicTerm τ (.inr (.inr (.inr i))) * R *
+      (𝕂).fermionicTerm τ (.inr (.inr (.inl p))) * 𝒫 = 0 :=
     (hh i).vacuumProj_mul_inv_mul_eq_zero hR (hpl p) (h20 p) fun h0 ↦
       hne p i (eq_neg_of_add_eq_zero_right h0)
-  have hred {K : Matrix ((∀ e, X e) × (V → Bool)) ((∀ e, X e) × (V → Bool)) ℂ}
-      (hK : ShiftsFlux F 0 K) : vacuumProj V F * K * vacuumProj V F = K * vacuumProj V F := by
+  have hred {K : Matrix ((∀ e, X e) × (∀ v, XM v)) ((∀ e, X e) × (∀ v, XM v)) ℂ}
+      (hK : ShiftsFlux F 0 K) : 𝒫 * K * 𝒫 = K * 𝒫 := by
     rw [(hR.commute_proj hK.commute_vacuumProj).eq, mul_assoc, hR.isIdempotentElem.eq]
-  have hpp (p p' : P) : vacuumProj V F * M.fermionicTerm τ (.inr (.inr (.inl p))) * R *
-      M.fermionicTerm τ (.inr (.inr (.inl p'))) * vacuumProj V F =
+  have hpp (p p' : P) : 𝒫 * (𝕂).fermionicTerm τ (.inr (.inr (.inl p))) * R *
+      (𝕂).fermionicTerm τ (.inr (.inr (.inl p'))) * 𝒫 =
       if (plaq p).2.flow + (plaq p').2.flow = 0 then
-        (β p * β p' / (plaq p').2.length) • ((system c Λ F s).wilsonLoop (plaq p).2 *
-          (system c Λ F s).wilsonLoop (plaq p').2) * vacuumProj V F else 0 := by
+        (β p * β p' / (plaq p').2.length) • ((𝕊).wilsonLoop (plaq p).2 *
+          (𝕊).wilsonLoop (plaq p').2) * 𝒫 else 0 := by
     split_ifs with h0
     · rw [ShiftsFlux.vacuumProj_mul_inv_mul hR (hpl p') (h20 p'), hred (h0 ▸ (hpl p).mul (hpl p')),
         h2]
@@ -432,10 +403,10 @@ theorem vacuumProj_mul_inv_mul_vacuumProj (hloop : ∀ e, Λ.src e ≠ Λ.dst e)
       congr 1
       ring
     · exact (hpl p).vacuumProj_mul_inv_mul_eq_zero hR (hpl p') (h20 p') h0
-  have hhh (i j : E × Bool) : vacuumProj V F * M.fermionicTerm τ (.inr (.inr (.inr i))) * R *
-      M.fermionicTerm τ (.inr (.inr (.inr j))) * vacuumProj V F =
-      if j = (i.1, !i.2) then M.fermionicTerm τ (.inr (.inr (.inr i))) *
-        M.fermionicTerm τ (.inr (.inr (.inr j))) * vacuumProj V F else 0 := by
+  have hhh (i j : E × Bool) : 𝒫 * (𝕂).fermionicTerm τ (.inr (.inr (.inr i))) * R *
+      (𝕂).fermionicTerm τ (.inr (.inr (.inr j))) * 𝒫 =
+      if j = (i.1, !i.2) then (𝕂).fermionicTerm τ (.inr (.inr (.inr i))) *
+        (𝕂).fermionicTerm τ (.inr (.inr (.inr j))) * 𝒫 else 0 := by
     split_ifs with h0
     · have h3 : hopShift i + hopShift j = 0 := by
         obtain ⟨e, _ | _⟩ := i <;> simp [h0, hopShift]
@@ -448,18 +419,189 @@ theorem vacuumProj_mul_inv_mul_vacuumProj (hloop : ∀ e, Λ.src e ≠ Λ.dst e)
     ← Fintype.sum_prod_type', Fintype.sum_prod_type]
   refine congrArg₂ (· + ·) (sum_congr rfl fun e _ ↦ ?_) rfl
   rw [smul_mul_assoc]
-  exact hop_mul_hop_mul_vacuumProj (hloop e) (hU e)
-
-end Hop
+  exact hS.hop_mul_hop_mul_vacuumProj (hloop e) (hU e)
 
 /-! ### The effective Hamiltonian -/
 
-section Effective
+omit h
+
+variable {ρ : P → P} (hρ : (𝕊).IsOrientationReversal plaq β ρ)
+  (hMτ : ∀ v, Commute (τ v) (M v)) (hMs : ∀ v, IsSelfAdjoint ((𝕊).matterEmb v (M v)))
+  (hU : ∀ e, (F e).IsUnitaryAtZero) (hloop : ∀ e, Λ.src e ≠ Λ.dst e)
+  (hcard : ∀ p, #(plaq p).2.links = (plaq p).2.length) (hlen : ∀ p, 2 ≤ (plaq p).2.length)
+  {g p l : ℕ} {μ β₀ t₀ : ℝ≥0} (hg : ∀ x, #{e | x ∈ Λ.linkEnds e} ≤ g)
+  (hp : ∀ x, #{q | x ∈ (plaq q).2.vertices} ≤ p) (hsz : ∀ q, #(plaq q).2.vertices ≤ l)
+  (hμ : ∀ v, ‖(𝕊).matterEmb v (M v)‖ ≤ μ) (hβ : ∀ q, ‖β q‖ ≤ β₀) (ht : ∀ e, ‖t e‖ ≤ t₀)
+  {κ₀ κ' lam J : ℝ} {m : ℕ}
+  (hJ : J = couplingStrength g p l 0 0 (Fintype.card n) 0 μ β₀ t₀ 0 κ₀)
+  (hl : 0 < lam) (hκ' : 0 ≤ κ') (hκ : κ' < κ₀) (hm : 0 < m)
+  (hlam : m * energyScale J κ₀ κ' ≤ lam)
+include hρ hMτ hMs hU hloop hcard hlen hg hp hsz hμ hβ ht hJ hl hκ' hκ hm hlam
+
+/-- **The effective Hamiltonian of fermions with integer electric flux at strong coupling on the
+electric vacuum, to second order**, on any finite lattice without loops whose plaquettes follow no
+link twice and have at least two links. For `0 ≤ κ' < κ₀`, `m ≥ 1` and `λ ≥ m λ₁`,
+`λ₁ = 60 π e^{-κ'} J / (κ₀ - κ')`, with `N_c` components of the fermions and
+`J = 2 g e^{2 κ₀} N_c t + e^{κ₀} μ + p e^{l κ₀} N_c β`, there is a unitary `Y` such that on the
+configurations without flux `Y H Y*` is
+```
+Σ_v M_v - λ⁻¹ (Σ_e |t_e|² (N_x + N_y - 2 Π_{xy}) + Σ_{p, p'} (β_p β_{p'} / |p'|) W(p) W(p'))
+```
+with the last sum over the pairs of plaquettes with opposite flows, up to
+`|V| (2^{-m} · 2 J + (5 / 8) m (λ₁ / λ)² J)`. `Y` commutes with every operator that commutes with
+the electric energy and with the terms of the Hamiltonian. The operators `M_v` are arbitrary even
+invariant ones: masses, chemical potentials of the components, a repulsion. -/
+theorem exists_norm_conj_mul_vacuumProj_sub_le :
+    ∃ Y ∈ unitary (Matrix ((∀ e, X e) × (∀ v, XM v)) ((∀ e, X e) × (∀ v, XM v)) ℂ),
+      (∀ A, Commute A (intDiagonal (electricSquare F)) →
+        (∀ i, Commute A ((hS.hamiltonian Λ (fun _ _ ↦ 0) M hM plaq β t).fermionicTerm τ i)) →
+          Commute A Y) ∧
+      ‖Y * (hS.hamiltonian Λ (fun e x ↦ lam * ((F e).flux x : ℝ) ^ 2) M hM plaq β
+            t).fermionicHamiltonian τ * star Y * vacuumProj _ F -
+          (∑ v, (𝕊).matterEmb v (M v) -
+            lam⁻¹ • (∑ e, ((‖t e‖ ^ 2 : ℝ) : ℂ) • ((𝕊).fermionNumber τ (Λ.src e) +
+                (𝕊).fermionNumber τ (Λ.dst e) - 2 • (𝕊).fermionExchange τ (Λ.src e) (Λ.dst e)) +
+              ∑ q : P × P with (plaq q.1).2.flow + (plaq q.2).2.flow = 0,
+                (β q.1 * β q.2 / (plaq q.2).2.length) •
+                  ((𝕊).wilsonLoop (plaq q.1).2 * (𝕊).wilsonLoop (plaq q.2).2))) *
+              vacuumProj _ F‖ ≤
+        Fintype.card V * ((1 / 2) ^ m * (2 * J) +
+          5 / 8 * m * (energyScale J κ₀ κ' / lam) ^ 2 * J) := by
+  subst hJ
+  obtain ⟨Y, D', V', K₂, H⟩ := hS.exists_isEffectiveHamiltonian_electric (J := Empty) (b := 0)
+    (r := 0) (δ := 0) (T := Empty.elim) (W := Empty.elim) (m := m) (Q := 0) hM hρ hMτ hMs
+    ⟨fun _ _ ↦ .zero_left _, fun _ _ _ _ _ ↦ .zero_right _, fun _ _ _ _ ↦ .zero_right _,
+      fun _ ↦ .zero_right _⟩ (fun _ _ _ ↦ .zero_right _) (fun j ↦ j.elim) hg hp
+    hsz (fun x ↦ by simp) (fun j ↦ j.elim) hμ hβ ht (fun j ↦ j.elim) (fun j ↦ j.elim)
+    (fun j ↦ j.elim) hl hκ' hκ hm (by simpa using hlam)
+  refine ⟨Y, H.mem_unitary, fun A hA hAi ↦ (H.commute A hA fun i ↦ ?_).1, ?_⟩
+  · obtain i | j := i
+    exacts [hAi i, j.elim]
+  have hR := isReducedResolvent_vacuumProj (M := ∀ v, XM v) F
+  have h1 := H.norm_conj_mul_proj_sub_le (q := 0) (P := 𝒫)
+    (by rwa [Complex.ofReal_zero])
+  set K := hS.hamiltonian Λ (fun _ _ ↦ 0) M hM plaq β t with hK
+  set B := ∑ i : P ⊕ (E × Bool), K.fermionicTerm τ (.inr (.inr i)) with hB
+  set M₀ := ∑ v, (𝕊).matterEmb v (M v) with hM₀
+  have h2 : K.fermionicHamiltonian τ = M₀ + B := by
+    rw [KogutSusskind.fermionicHamiltonian, Fintype.sum_sum_type, Fintype.sum_sum_type, ← hB]
+    have h3 (e : E) : K.fermionicTerm τ (.inl e) = 0 := by
+      change (𝕊).linkEmb e (diagEnd fun _ ↦ ((0 : ℝ) : ℂ)) = 0
+      rw [configurationSystem_linkEmb_diagEnd, Complex.ofReal_zero]
+      exact Matrix.diagonal_zero
+    rw [sum_eq_zero fun e _ ↦ h3 e, zero_add]
+    rfl
+  have hc : Commute (intDiagonal (electricSquare F)) M₀ :=
+    Commute.sum_right _ _ _ fun v _ ↦ (ShiftsFlux.matterEmb v (M v)).commute_vacuumProj
+  have hB0 : 𝒫 * B * 𝒫 = 0 := by
+    rw [hB, mul_sum, sum_mul]
+    refine sum_eq_zero fun i _ ↦ ?_
+    have hne {a : E → ℤ} (ha : ∑ e, a e ^ 2 ≠ 0) : a ≠ 0 := by
+      rintro rfl
+      simp at ha
+    rcases i with p | i
+    · refine ((ShiftsFlux.wilsonLoop hS.isLinkVariable (plaq p).2).smul
+        (β p)).vacuumProj_mul_mul_vacuumProj (hne ?_)
+      rw [Lattice.Path.sum_flow_sq_eq_length _ (hcard p)]
+      have := hlen p
+      lia
+    · refine (hS.shiftsFlux_hop i).vacuumProj_mul_mul_vacuumProj (hne ?_)
+      rw [sum_hopShift_sq]
+      exact one_ne_zero
+  have h3 := hS.vacuumProj_mul_inv_mul_vacuumProj (Λ := Λ) (h := fun _ _ ↦ 0)
+    (M := M) (hM := hM) (plaq := plaq) (β := β) (t := t) hloop hU hcard hlen hR
+  rw [← hK, ← hB] at h3
+  have h4 : ∑ i, Sum.elim (K.fermionicTerm τ) (Empty.elim : Empty → _) i =
+      M₀ + B := by
+    rw [Fintype.sum_sum_type, ← h2]
+    simp [KogutSusskind.fermionicHamiltonian]
+  rw [h4, hR.second_order_of_commute hc, h3, mul_add _ M₀, add_mul _ _ (𝒫), hB0,
+    add_zero, (hR.commute_proj hc).eq, mul_assoc M₀, hR.isIdempotentElem.eq, mul_zero, zero_smul,
+    zero_add, ← smul_mul_assoc, ← sub_mul] at h1
+  rw [hS.fermionicHamiltonian_eq_smul_add, ← hK, h2]
+  simpa only [NNReal.coe_zero] using h1
+
+/-- **The exchange of the flavours at strong coupling**: in the setting of the theorem above, and on
+every operator `B` with values in the states without flux and with one fermion at every vertex,
+`Y H Y*` is
+```
+Σ_v M_v + Σ_e (2 |t_e|² / λ) (Π_{xy} - 1) - λ⁻¹ Σ_{p, p'} (β_p β_{p'} / |p'|) W(p) W(p')
+```
+up to `|V| (2^{-m} · 2 J + (5 / 8) m (λ₁ / λ)² J) ‖B‖`. The background charge of these states is one
+per vertex. -/
+theorem exists_norm_conj_sub_exchange_mul_le :
+    ∃ Y ∈ unitary (Matrix ((∀ e, X e) × (∀ v, XM v)) ((∀ e, X e) × (∀ v, XM v)) ℂ), ∀ B,
+      vacuumProj _ F * B = B → (∀ v, (𝕊).fermionNumber τ v * B = B) →
+      ‖(Y * (hS.hamiltonian Λ (fun e x ↦ lam * ((F e).flux x : ℝ) ^ 2) M hM plaq β
+            t).fermionicHamiltonian τ * star Y -
+          (∑ v, (𝕊).matterEmb v (M v) + ∑ e, (2 * ‖t e‖ ^ 2 / lam) •
+              ((𝕊).fermionExchange τ (Λ.src e) (Λ.dst e) - 1) -
+            lam⁻¹ • ∑ q : P × P with (plaq q.1).2.flow + (plaq q.2).2.flow = 0,
+              (β q.1 * β q.2 / (plaq q.2).2.length) •
+                ((𝕊).wilsonLoop (plaq q.1).2 * (𝕊).wilsonLoop (plaq q.2).2))) * B‖ ≤
+        Fintype.card V * ((1 / 2) ^ m * (2 * J) +
+          5 / 8 * m * (energyScale J κ₀ κ' / lam) ^ 2 * J) * ‖B‖ := by
+  obtain ⟨Y, hY, -, h1⟩ := hS.exists_norm_conj_mul_vacuumProj_sub_le (hM := hM) hρ hMτ hMs hU hloop
+    hcard hlen hg hp hsz hμ hβ ht hJ hl hκ' hκ hm hlam
+  refine ⟨Y, hY, fun B hB hN ↦ ?_⟩
+  refine Eq.trans_le (congrArg _ ?_) ((norm_mul_le _ B).trans
+    (mul_le_mul_of_nonneg_right h1 (norm_nonneg B)))
+  have h2 (e : E) : (((‖t e‖ ^ 2 : ℝ) : ℂ) • ((𝕊).fermionNumber τ (Λ.src e) +
+        (𝕊).fermionNumber τ (Λ.dst e) - 2 • (𝕊).fermionExchange τ (Λ.src e) (Λ.dst e))) * B =
+      -(lam • ((2 * ‖t e‖ ^ 2 / lam) • (((𝕊).fermionExchange τ (Λ.src e) (Λ.dst e) - 1) * B))) := by
+    rw [smul_mul_assoc, sub_mul, add_mul, hN, hN, sub_mul, one_mul, smul_mul_assoc, smul_smul,
+      mul_div_cancel₀ _ hl.ne', Complex.coe_smul]
+    module
+  have h3 : (∑ e, ((‖t e‖ ^ 2 : ℝ) : ℂ) • ((𝕊).fermionNumber τ (Λ.src e) +
+        (𝕊).fermionNumber τ (Λ.dst e) - 2 • (𝕊).fermionExchange τ (Λ.src e) (Λ.dst e))) * B =
+      -(lam • ((∑ e, (2 * ‖t e‖ ^ 2 / lam) •
+        ((𝕊).fermionExchange τ (Λ.src e) (Λ.dst e) - 1)) * B)) := by
+    rw [sum_mul, sum_congr rfl fun e _ ↦ h2 e, sum_neg_distrib, ← smul_sum, sum_mul]
+    simp only [smul_mul_assoc]
+  rw [← sub_mul, mul_assoc _ (vacuumProj _ F) B, hB, ← sub_eq_zero, ← sub_mul,
+    sub_sub_sub_cancel_left, sub_mul, sub_eq_zero, sub_mul, smul_mul_assoc, add_mul, h3, smul_add,
+    smul_neg, inv_smul_smul₀ hl.ne', sub_mul, add_mul, smul_mul_assoc]
+  abel
+
+end IsFluxFermionSystem
+
+end Hop
+
+/-! ### One mode of matter at every vertex -/
+
+section OneMode
 
 variable {G : Type*} [Group G] {c : G →* ℂˣ} {V E : Type*} [Fintype V] [LinearOrder V] [Fintype E]
   [DecidableEq E] {Λ : Lattice V E} {X : E → Type*} [∀ e, Fintype (X e)] [∀ e, DecidableEq (X e)]
   {F : ∀ e, FluxLink ℂ (X e)} {s : V → ℤ} {P : Type*} [Fintype P] {m : V → ℝ}
   {plaq : P → Σ x : V, Λ.Path x x} {β : P → ℂ} {t : E → ℂ} {ρ : P → P}
+
+variable (c Λ F s) in
+/-- The number of fermions at `v`, as an operator of the system. -/
+abbrev numberAt (v : V) : Matrix ((∀ e, X e) × (V → Bool)) ((∀ e, X e) × (V → Bool)) ℂ :=
+  (system c Λ F s).matterEmb v (number ℂ)
+
+/-- For one mode at every vertex `N_x + N_y - 2 Π_{xy} = (n_x - n_y)²`. -/
+theorem fermionNumber_add_sub_exchange {x y : V} (hxy : x ≠ y) :
+    (system c Λ F s).fermionNumber (fun _ ↦ parity ℂ) x +
+        (system c Λ F s).fermionNumber (fun _ ↦ parity ℂ) y -
+        2 • (system c Λ F s).fermionExchange (fun _ ↦ parity ℂ) x y =
+      (numberAt c Λ F s x - numberAt c Λ F s y) ^ 2 := by
+  have h1 (v : V) : (system c Λ F s).fermionNumber (fun _ ↦ parity ℂ) v = numberAt c Λ F s v := by
+    rw [fermionNumber_eq fun _ ↦ parity_mul_self, univ_unique, sum_singleton]
+    refine congrArg _ (?_ : create ℂ * annihilate ℂ = number ℂ)
+    exact ext_site fun o ↦ by cases o <;> simp
+  have h2 : (system c Λ F s).fermionExchange (fun _ ↦ parity ℂ) x y =
+      numberAt c Λ F s x * numberAt c Λ F s y := by
+    rw [← h1, ← h1]
+    exact flavourExchange_of_unique _ _ x y
+  have hn (v : V) : numberAt c Λ F s v * numberAt c Λ F s v = numberAt c Λ F s v := by
+    rw [← map_mul]
+    exact congrArg _ (ext_site fun o ↦ by cases o <;> simp)
+  have hc : Commute (numberAt c Λ F s x) (numberAt c Λ F s y) :=
+    (system c Λ F s).matter_commute hxy _ _
+  rw [h1, h1, h2, sq, sub_mul, mul_sub, mul_sub, hn, hn, hc.eq]
+  abel
 
 /-- **The effective Hamiltonian of a truncated `U(1)` theory at strong coupling on the electric
 vacuum, to second order**, on any finite lattice without loops whose plaquettes follow no link twice
@@ -483,68 +625,25 @@ theorem exists_norm_conj_mul_vacuumProj_sub_le
     (hlam : n * energyScale J κ₀ κ' ≤ lam) :
     ∃ Y ∈ unitary (Matrix ((∀ e, X e) × (V → Bool)) ((∀ e, X e) × (V → Bool)) ℂ),
       ‖Y * (model c Λ F s (fun e x ↦ lam * ((F e).flux x : ℝ) ^ 2) m plaq β t).fermionicHamiltonian
-            (fun _ ↦ parity ℂ) * star Y * vacuumProj V F -
+            (fun _ ↦ parity ℂ) * star Y * vacuumProj (V → Bool) F -
           (∑ v, (m v : ℂ) • numberAt c Λ F s v -
             lam⁻¹ • (∑ e, ((‖t e‖ ^ 2 : ℝ) : ℂ) •
                 (numberAt c Λ F s (Λ.src e) - numberAt c Λ F s (Λ.dst e)) ^ 2 +
               ∑ q : P × P with (plaq q.1).2.flow + (plaq q.2).2.flow = 0,
                 (β q.1 * β q.2 / (plaq q.2).2.length) •
                   ((system c Λ F s).wilsonLoop (plaq q.1).2 *
-                    (system c Λ F s).wilsonLoop (plaq q.2).2))) * vacuumProj V F‖ ≤
+                    (system c Λ F s).wilsonLoop (plaq q.2).2))) * vacuumProj (V → Bool) F‖ ≤
         Fintype.card V * ((1 / 2) ^ n * (2 * J) +
           5 / 8 * n * (energyScale J κ₀ κ' / lam) ^ 2 * J) := by
-  subst hJ
-  obtain ⟨Y, D', V', K₂, H⟩ := exists_isEffectiveHamiltonian_electric (J := Empty) (b := 0)
-    (r := 0) (δ := 0) (T := Empty.elim) (W := Empty.elim) (n := n) hρ hF (fun j ↦ j.elim) hg hp
-    hsz (fun x ↦ by simp) (fun j ↦ j.elim) hμ hβ ht (fun j ↦ j.elim) (fun j ↦ j.elim)
-    (fun j ↦ j.elim) hl hκ' hκ hn (by simpa using hlam)
-  refine ⟨Y, H.mem_unitary, ?_⟩
-  have hR := isReducedResolvent_vacuumProj (V := V) F
-  have h1 := H.norm_conj_mul_proj_sub_le (q := 0) (P := vacuumProj V F)
-    (by rwa [Complex.ofReal_zero])
-  set M := model c Λ F s (fun _ _ ↦ 0) m plaq β t with hM
-  set B := ∑ i : P ⊕ (E × Bool), M.fermionicTerm (fun _ ↦ parity ℂ) (.inr (.inr i)) with hB
-  set M₀ := ∑ v, (m v : ℂ) • numberAt c Λ F s v with hM₀
-  have h2 : M.fermionicHamiltonian (fun _ ↦ parity ℂ) = M₀ + B := by
-    rw [KogutSusskind.fermionicHamiltonian, Fintype.sum_sum_type, Fintype.sum_sum_type, ← hB]
-    have h3 (e : E) : M.fermionicTerm (fun _ ↦ parity ℂ) (.inl e) = 0 := by
-      change (system c Λ F s).linkEmb e (diagEnd fun _ ↦ ((0 : ℝ) : ℂ)) = 0
-      rw [configurationSystem_linkEmb_diagEnd, Complex.ofReal_zero]
-      exact Matrix.diagonal_zero
-    rw [sum_eq_zero fun e _ ↦ h3 e, zero_add]
-    refine congrArg (· + B) (sum_congr rfl fun v _ ↦ ?_)
-    exact map_smul ((system c Λ F s).matterEmb v) _ _
-  have hc : Commute (intDiagonal (electricSquare F)) M₀ :=
-    Commute.sum_right _ _ _ fun v _ ↦
-      ((ShiftsFlux.matterEmb c Λ F s v (number ℂ)).commute_vacuumProj).smul_right _
-  have hB0 : vacuumProj V F * B * vacuumProj V F = 0 := by
-    rw [hB, mul_sum, sum_mul]
-    refine sum_eq_zero fun i _ ↦ ?_
-    have hne {a : E → ℤ} (ha : ∑ e, a e ^ 2 ≠ 0) : a ≠ 0 := by
-      rintro rfl
-      simp at ha
-    rcases i with p | i
-    · refine ((ShiftsFlux.wilsonLoop (plaq p).2).smul (β p)).vacuumProj_mul_mul_vacuumProj (hne ?_)
-      rw [Lattice.Path.sum_flow_sq_eq_length _ (hcard p)]
-      have := hlen p
-      lia
-    · refine (shiftsFlux_hop i).vacuumProj_mul_mul_vacuumProj (hne ?_)
-      rw [sum_hopShift_sq]
-      exact one_ne_zero
-  have h3 := vacuumProj_mul_inv_mul_vacuumProj (c := c) (Λ := Λ) (s := s) (h := fun _ _ ↦ 0)
-    (m := m) (plaq := plaq) (β := β) (t := t) hloop hU hcard hlen hR
-  rw [← hM, ← hB] at h3
-  have h4 : ∑ i, Sum.elim (M.fermionicTerm fun _ ↦ parity ℂ) (Empty.elim : Empty → _) i =
-      M₀ + B := by
-    rw [Fintype.sum_sum_type, ← h2]
-    simp [KogutSusskind.fermionicHamiltonian]
-  rw [h4, hR.second_order_of_commute hc, h3, mul_add _ M₀, add_mul _ _ (vacuumProj V F), hB0,
-    add_zero, (hR.commute_proj hc).eq, mul_assoc M₀, hR.isIdempotentElem.eq, mul_zero, zero_smul,
-    zero_add, ← smul_mul_assoc, ← sub_mul] at h1
-  rw [fermionicHamiltonian_eq_smul_add, ← hM, h2]
-  simpa only [NNReal.coe_zero] using h1
+  obtain ⟨Y, hY, -, h1⟩ := (isFluxFermionSystem_one hF).exists_norm_conj_mul_vacuumProj_sub_le
+    (hM := fun v ↦ Subalgebra.smul_mem _ (number_mem_invariants c (s v)) _) hρ
+    (fun v ↦ (commute_parity_number (𝕜 := ℂ)).smul_right _) (isSelfAdjoint_mass c Λ F s m) hU hloop
+    hcard hlen hg hp hsz (norm_mass_le c Λ F s hμ) hβ ht hJ hl hκ' hκ hn hlam
+  refine ⟨Y, hY, ?_⟩
+  simp only [fermionNumber_add_sub_exchange (hloop _), map_smul] at h1
+  exact h1
 
-end Effective
+end OneMode
 
 /-! ### The hypercubic torus -/
 

@@ -3,6 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import LGTLean.Net.FermionModes
 import LGTLean.Net.MatrixContraction
 import LGTLean.Reduction.OneComponentNorms
 
@@ -21,13 +22,36 @@ group in the group-element basis those of `LGTLean/Reduction/Digital/TermNorms.l
 
 ## Main results
 
+* `Matrix.IsContraction.diagonal`, `LGT.norm_le_one_of_car` — diagonal matrices and fermionic modes.
+  They mention no gauge theory and belong in QICLean.
 * `LGT.GaugeSystem.isContraction_wilsonLine`.
 * `LGT.GaugeSystem.norm_wilsonLoop_le_card`, `LGT.GaugeSystem.norm_fermionHopping_le_card`.
 -/
 
 open Matrix
 
+/-- A diagonal matrix of elements of norm at most one is a contraction. -/
+theorem Matrix.IsContraction.diagonal {n A : Type*} [Fintype n] [CStarAlgebra A] [DecidableEq n]
+    {d : n → A} (hd : ∀ a, ‖d a‖ ≤ 1) : (Matrix.diagonal d).IsContraction := by
+  let φ : (n → A) →⋆ₙₐ[ℂ] CStarMatrix n n A :=
+    { toFun d := CStarMatrix.ofMatrix (Matrix.diagonal d)
+      map_smul' c d := congrArg CStarMatrix.ofMatrix (Matrix.diagonal_smul c d)
+      map_zero' := congrArg CStarMatrix.ofMatrix Matrix.diagonal_zero
+      map_add' d d' := congrArg CStarMatrix.ofMatrix (Matrix.diagonal_add d d').symm
+      map_mul' d d' := congrArg CStarMatrix.ofMatrix (Matrix.diagonal_mul_diagonal d d').symm
+      map_star' d := congrArg CStarMatrix.ofMatrix (Matrix.diagonal_conjTranspose d).symm }
+  exact isContraction_of_starAlgHom φ ((pi_norm_le_iff_of_nonneg zero_le_one).mpr hd) rfl
+
 namespace LGT
+
+/-- In a C⋆-algebra an operator with `T² = 0` and `T T† + T† T = 1` has norm at most one. -/
+theorem norm_le_one_of_car {𝒜 : Type*} [NormedRing 𝒜] [StarRing 𝒜] [CStarRing 𝒜] {T : 𝒜}
+    (h0 : T * T = 0) (h1 : T * star T + star T * T = 1) : ‖T‖ ≤ 1 := by
+  refine norm_le_one_of_star_mul_self rfl ?_
+  calc star T * T * (star T * T) = star T * (T * star T) * T := by simp only [mul_assoc]
+    _ = _ := by
+      rw [eq_sub_of_add_eq h1, mul_sub, sub_mul, mul_one, mul_assoc _ _ T, mul_assoc _ _ T, h0,
+        mul_zero, mul_zero, sub_zero]
 
 namespace GaugeSystem
 

@@ -423,7 +423,9 @@ diagrams from simulations and experimental proposals are not. In order of priori
    Gauss law for given static charges, the flavour symmetry, and the electric energy of the states `g(θ) Λ(U(θ)) Φ`
    (`Models/FluxMatter/{ChargeTransport,ClosedFluxElimination,CompactQEDFlavours}.lean`,
    `Realization/{FermionVariation,FermionExchange}.lean`, `Examples/{CompactQEDPairRotation,VillainApproximation}.lean`); five
-   printed formulas are corrected (`bec23_*.tex`). Open: the strong-coupling limit at second order.
+   printed formulas are corrected (`bec23_*.tex`). The strong-coupling limit at second order, the
+   Heisenberg model for two flavours, has an explicit error for finitely many fluxes
+   (`Models/TruncatedU1/FlavourExchange.lean`).
 4. **Fermionic projected entangled pair states with a gauge symmetry.** arXiv:1507.08837v2 (`U(1)`),
    arXiv:1607.08115v1 (`SU(2)`). First target: arXiv:1607.08115, "Truncation of the Hilbert space",
    where the links stay in `j ≤ 1/2` exactly because two virtual fermions are antisymmetric. Then the
@@ -536,7 +538,7 @@ or replaces that declaration, and does not put a second one beside it.
 | 13 | `Net/SchriefferWolff/`: `Blocks`, `Coefficients`, `AdjointSeries`, `DirectRotation`, `SpectralProjection`, `DirectRotationProduct`, `EffectiveHamiltonian`, `ClosedDerivation`, `NestedCommutators`, `ConjugationStep`, `LocalTerms`, `GapInverse`, `GeneralGapInverse`, `Series`, `Perturbation`, `SecondOrder`, `Splitting`, `SplittingOrders`, `SplittingUniqueness`, `SplittingInvariance`, `SplittingComparison`, `SplittingBlocks`, `SplittingSpectral`, `EffectiveGenerator`, `Sylvester`, `SplittingSylvester`, `Bimodule`, `ResolventBimodule`, `PositiveSylvester`, `TriangularTruncation`, `LevelInverse`; `Net/`: `PeriodicKernel` | a new directory `Spectral/SchriefferWolff/` | 7, 12 | `sylvesterEquivOfQuadraticGap` (ordered spectra), `Spectral/Gap/InterlacedSylvester.lean` (constant one fails for interlaced spectra): matrices, to be derived from or placed beside `Sylvester` and `GeneralGapInverse` |
 | 14 | `Net/SchriefferWolff/`: `UnboundedOperator`, `LowestEnergy`, `VacuumEnergy`, `LocalBlocks`, `FoldyWouthuysen`; `Net/`: `KatoRellich`; `Net/SchriefferWolff/`: `DomainConjugation`, `GraphNorm`, `RelativelyBounded`, `ResolventOperator`, `HalfLines`, `Clusters`, `UnboundedFoldyWouthuysen`, `FactorizedResolvent`, `RelativeLevel`, `SeparatedLevels` | `Spectral/SchriefferWolff/`, `KatoRellich` `Analysis/UnboundedOperator/` | 7, 11, 13 | none |
 | 15 | `Net/Leakage/`: `Dyson`, `DysonSum`, `Evolution`, `Existence`, `Sublinear`, `ExponentialWeight`, `LinearRate`, `LinearTruncation`, `PairCreation`; `Net/ProductFormula/`: `GeneratorGraph` | `Analysis/Exponential/` | – | `dyson_series_eq` for semigroups of bounded maps on matrices, with no filtration |
-| 16 | `Net/Leakage/`: `Generator`, `DiagonalEnd`, `Resonance`, `Truncation`, `Configurations`, `Monomial`, `StepHeight`, `Adjoint`, `Comparison`, `Eigenstate`, `BoundedFlow`, `StrongLimit`, `Isometry`; `Net/ProductFormula/`: `Unbounded`, `ChargeCommutators`, `DiagonalCommutator`, `MomentGrowth`, `ChargeSteps`, `QuadraticCharges`; `Net/Leakage/`: `DigitalSimulation`; `Net/ProductFormula/`: `ChargeTerms`; `Net/Leakage/`: `LocalObservable`, `UnboundedObservable`; `Net/`: `ResolventFlow`, `GeneratorClosure`, `CutoffFlow`, `FixedProjection`, `EssentialSelfAdjoint`, `StoneTheorem`, `FlowConvergence`, `DynamicsSymmetry`, `MatrixSelfAdjoint`, `SemiboundedSelfAdjoint`, `JacobiCounterexample`, `QuadraticForm`, `FormCompactness`, `CosetLength`, `UnitaryTransport`, `MinMaxEigenvalues`; `Net/SchriefferWolff/`: `DiagonalOperator`, `ClusterGrowth`, `VacuumConfigurations`, `RelativeDiagonal`, `QuadraticLevels`, `MonomialFamily`, `SimpleLevels`; `Net/`: `BasisCompression` | a new directory `ManyBody/Configurations/` | 3, 6, 8, 11, 14, 15 | none; `Circuit/Simulation/TruncatedProductFormula.lean` truncates the region, not the configurations |
+| 16 | `Net/Leakage/`: `Generator`, `DiagonalEnd`, `Resonance`, `Truncation`, `Configurations`, `Monomial`, `StepHeight`, `Adjoint`, `Comparison`, `Eigenstate`, `BoundedFlow`, `StrongLimit`, `Isometry`; `Net/ProductFormula/`: `Unbounded`, `ChargeCommutators`, `DiagonalCommutator`, `MomentGrowth`, `ChargeSteps`, `QuadraticCharges`; `Net/Leakage/`: `DigitalSimulation`; `Net/ProductFormula/`: `ChargeTerms`; `Net/Leakage/`: `LocalObservable`, `UnboundedObservable`; `Net/`: `ResolventFlow`, `GeneratorClosure`, `CutoffFlow`, `FixedProjection`, `EssentialSelfAdjoint`, `StoneTheorem`, `FlowConvergence`, `DynamicsSymmetry`, `MatrixSelfAdjoint`, `SemiboundedSelfAdjoint`, `SelfAdjointPerturbation`, `JacobiCounterexample`, `QuadraticForm`, `FormCompactness`, `CosetLength`, `UnitaryTransport`, `MinMaxEigenvalues`; `Net/SchriefferWolff/`: `DiagonalOperator`, `ClusterGrowth`, `VacuumConfigurations`, `RelativeDiagonal`, `QuadraticLevels`, `MonomialFamily`, `SimpleLevels`; `Net/`: `BasisCompression`; `Net/Leakage/`: `LatticeWeight`, `LinearMonomial`, `Energy`, `SublinearRate` | a new directory `ManyBody/Configurations/` | 3, 6, 8, 11, 14, 15 | none; `Circuit/Simulation/TruncatedProductFormula.lean` truncates the region, not the configurations |
 | 17 | `Net/`: `LocalNet`, `SiteAlgebras`, `GeneratedNet`, `TensorSites`, `MatrixNet`, `OperatorFlow` | `ManyBody/Sites/`, the interactions `ManyBody/Dynamics/`, `OperatorFlow` `Analysis/Calculus/` | – | `ManyBody.Interaction`, which becomes the interactions on `matrixNet X`; `Interaction.netEquiv` is deleted. The only row that changes a definition of QICLean |
 | 18 | `Net/`: `PeriodicFunctions` | `Analysis/Norm/`, with `LocalNet.periodic` in `ManyBody/Sites/` | 17 | none |
 | 19 | `Net/`: `ConnectedColouring`, `CommutingCharges` | `ManyBody/Dynamics/` | 12, 17 | the counts of connected sets it imports (`ConnectedSetCount`, `GraphGrowth`) |
@@ -551,7 +553,7 @@ or replaces that declaration, and does not put a second one beside it.
 | 28 | `Realization/`: `CompactRegularRep`, `CompactConvolution` | `Representation/` | – | `Representation/Character/Delta.lean` has the regular representation of a finite group only |
 | 29 | `Rep/`: `MatrixRepresentation`; `Realization/`: `SU2Irreps` | `Representation/` | – | `Algebra/Unitary/SingletMatrix.lean`, imported; `Representation/SchurWeyl/` has the tensor powers, not these representations |
 | 30 | `Realization/`: `FinsuppOperator`, `Boson`, `Compression` | `Algebra/Module/`, the last `Analysis/Isometry/` | – | `Analysis/Isometry/IsometricCompression.lean` for matrices |
-| 31 | `Net/`: `FermionModes`, `FermionOccupation`, `FermionOneBody`, `CovariantShift`, `AncillaFermions`, `AncillaLoops`; `Realization/`: `FermionFock`, `FermionFockBasis`, `FermionBilinear`, `FermionFockModes`, `FermionNumber`, `FermionPairing`, `FermionNeutral`, `FermionPairingGauged`, `FermionFockMinors`, `FermionFockSign` | a new directory `Algebra/Fermion/` | 19, 22, 30 | none; QICLean has no exterior algebra |
+| 31 | `Net/`: `FermionModes`, `FermionOccupation`, `FermionOneBody`, `CovariantShift`, `AncillaFermions`, `AncillaLoops`, `HeavyFermions`; `Realization/`: `FermionFock`, `FermionFockBasis`, `FermionBilinear`, `FermionFockModes`, `FermionNumber`, `FermionPairing`, `FermionNeutral`, `FermionPairingGauged`, `FermionFockMinors`, `FermionFockSign` | a new directory `Algebra/Fermion/` | 19, 22, 30 | none; QICLean has no exterior algebra |
 | 32 | `Realization/`: `FermionFockInner`, `FermionFockProduct`, `FermionFockHilbert`, `FermionExpectation`, `FermionEmbedding`, `FermionCut`, `FermionRing`, `FreeFermion`; `Realization/FermionGaussian/`, every file | a new directory `Analysis/Fermion/`, `BlockCirculant` in `Algebra/Matrix/` | 3, 26, 31 | none |
 | 33 | `Net/`: `PartialFlip` | `ManyBody/Configurations/`, the directory of row 16 | – | `Algebra/Matrix/MonomialFixedSubspace.lean`: the dimension of the common fixed subspace of monomial involutions of the whole hypercube, not of partial ones |
 | 34 | `Net/`: `GaussianForm`, `PoissonSummation`, `PoissonMoments`, `ZeroSumLattice` | a new directory `Analysis/GaussianSum/` | – | none; `Probability/PoissonWord/` concerns Poisson processes |
@@ -1356,8 +1358,18 @@ Stage 9:
   (`Net/ProductFormula/DrivenChargeOrder.lean`, `DrivenSymmetry.lean`, move to QICLean;
   `Reduction/Digital/DrivenGauge.lean`, `CouplingRamp.lean`, `Models/FluxMatter/Driven.lean`,
   `Models/SU2Lattice/Driven.lean`)
-- [ ] the adiabatic theorem with explicit constants for a ramp of the coupling from the
-  strong-coupling vacuum
+- [x] the adiabatic theorem with explicit constants for `H(t) = a(t) (T + B(t))`, `T` unbounded and
+  self-adjoint, in the norm of the state (`ManyBody.IsGappedPath.norm_sub_projection_le`,
+  `exists_isGappedPath`, `exists_isInteractionSolution`), for a ground state with a gap
+  (`LGT.FluxTail.norm_sub_groundState_le`), and for ramps of the pure gauge theory without a cutoff
+  of the links, inside the region of strong coupling: the magnetic energy switched on from the state
+  without flux, and a linear ramp of `g` (`LGT.YangMills.IsLinkBasis.exists_adiabatic_switch`,
+  `….exists_adiabatic_couplingRamp`), with gauge-invariant solutions. The bounds grow with the
+  volume: the time for a given error is of the order `|P|²`
+  (`Net/Adiabatic/SpectralProjection.lean`, `Evolution.lean`, `DiagonalOperator.lean`, move to
+  QICLean; `Reduction/AdiabaticGroundState.lean`, `AdiabaticRamp.lean`,
+  `Models/YangMills/AdiabaticRamp.lean`)
+- [ ] the adiabatic theorem for local observables with an error independent of the volume
 
 Examples (`docs/examples.md` is the index; every worked example of the sources gets a file):
 
@@ -2223,9 +2235,27 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   evolution of the vacuum under the creation of pairs shows that this growth is necessary, and the
   error of the truncated evolution has local constants and contains the number of cutoffs through a
   logarithm in the cutoff (`Net/Leakage/ExponentialWeight.lean`, `LinearRate.lean`,
-  `PairCreation.lean`, `LinearTruncation.lean`)
-- [ ] the same for the models with one boson or a charged scalar field at every vertex, a polynomial
-  cutoff for hopping only, and couplings linear in the fields (`r = 1/2`)
+  `PairCreation.lean`, `LinearTruncation.lean`); the conditions in terms of the coefficients of the
+  monomial terms, and weights with exponential decay on `ℤ^D` and on the torus
+  (`LinearMonomial.lean`, `LatticeWeight.lean`)
+- [x] the same for one boson at every vertex and any abelian flux group, for all electric and on-site
+  energies: the cutoffs grow like `|τ|^D` for the bosons and `|τ|^{D+1}` for the fluxes on a
+  `D`-dimensional lattice, and like the logarithm of the volume
+  (`Models/BoseMatter/Leakage.lean`); no lower bound that shows that the power `D` is needed
+- [x] the same for a charged scalar field at every vertex, where pairs are created, with the mass term
+  and for all electric and on-site energies: the leakage at one vertex without the volume, and
+  cutoffs that grow exponentially with the time and like the logarithm of the volume
+  (`Models/ChargedScalar/Leakage.lean`)
+- [x] leakage and truncation from the conservation of the energy: for `H ≥ F - C` the weight of the
+  configurations with `F ≥ Λ` is at most `(⟨x, H x⟩ + C ‖x‖²) / Λ` at all times, for matrix elements
+  of any growth, and for off-diagonal sums of at most `c F` there is a good cutoff in every interval
+  of length `4 d (c B t)² / ε⁴` (`Net/Leakage/Energy.lean`); the occupations and electric energies of
+  a charged scalar field with a quartic or Higgs potential at all times, and a good cutoff without
+  the quartic term (`Models/ChargedScalar/EnergyLeakage.lean`)
+- [x] rates `χ (F + 1)^r`, `r < 1`, without a decomposition of the Hamiltonian: cutoffs of the order
+  `(χ |t|)^(1/(1-r))` with explicit constants and an additive logarithm of `1/ε`, also for the error
+  of the truncated evolution (`Net/Leakage/SublinearRate.lean`)
+- [ ] a model with couplings linear in the fields (`r = 1/2`)
 - [ ] a truncation error for local observables that does not depend on the volume when pairs are
   created; this needs a bound on the propagation
 - [x] the cutoff links of `Realization/CutoffFlux.lean` as an instance of the truncated link
@@ -2663,6 +2693,19 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   gauge-invariant space for the Gauss-law penalty (`Reduction/GaussPenaltyEffective.lean`); for
   `U(1)` at strong coupling on the states without flux, explicitly
   (`Models/TruncatedU1/StrongCouplingSecondOrder.lean`)
+- [x] the same for fermions with any number of components of integer flux, with the exchange
+  `Π_{xy}` of the components in place of `(n_x - n_y)²`; with one fermion at every vertex
+  `Σ_e (2 |t_e|²/λ) (Π_{xy} - 1)`, for two flavours the Heisenberg model
+  (`Net/FlavourExchange.lean`, `Gauge/FermionExchange.lean`, `Models/TruncatedU1/FlavourExchange.lean`);
+  open: the same without a cutoff of the flux
+- [x] hopping along the links mediated at second order by heavy fermions on their middles, with an
+  error per site, for any matrices of bounded operators on the two halves of a link and any finite
+  lattice (`Net/HeavyFermions.lean`, `Reduction/LinkAncillas.lean`), with the counterterm; the
+  `SU(2)` coupling of arXiv:1211.2241 with prepotential bosons below a cutoff
+  (`Models/SU2Prepotential/Cutoff.lean`, `Models/SU2Prepotential/Ancillas.lean`,
+  `zcr12c_ancilla_cutoff.tex`)
+- [ ] the same for the untruncated bosons and states with a bounded number of them, and the gauge
+  invariance of the model with the heavy fermions
 - [x] the effective Hamiltonian on an eigenspace of `N` to fourth order with an error per site, for
   a perturbation `F + D + a + b` whose parts `a`, `b` change `N` by `±1`: the orders three and four
   of the general theorem (`Net/LocalSchriefferWolff/FourthOrder.lean`), their closed form
@@ -3534,6 +3577,12 @@ Stage 16, started:
   `Models/YangMills/PhysicalSpace.lean`); there the Hamiltonian is essentially self-adjoint, generates a unique strongly
   continuous unitary group, and has the gap and the static potential above
   (`Models/YangMills/PhysicalHamiltonian.lean`, `LGT.YangMills.HasMassGap`, `HasLinearPotential`)
+- [x] the same self-adjointness for all real `a_e`, also zero or negative ones, where the resolvent need not be compact, and for any
+  bounded symmetric interaction that preserves the gauge-invariant states, with arbitrary matter
+  (`Net/SelfAdjointPerturbation.lean`, `Models/YangMills/BoundedInteraction.lean`). With fermions, masses, loops and hopping
+  terms of any size, the evolution is unique, commutes with the gauge transformations and preserves the physical Hilbert space,
+  where its generator is the closure of the Hamiltonian on the gauge-invariant algebraic states; cases `SU(N)` and `U(1)` with
+  fermions of any masses (`Models/YangMills/FermionDynamics.lean`, `LGT.YangMills.IsPhysicalEvolution`)
 - [x] Stone's theorem: the strongly continuous unitary groups on a complex Hilbert space correspond to the self-adjoint operators,
   bounded or not, through the generator (`Net/StoneTheorem.lean`, `ManyBody.UnitaryFlow.equivSelfAdjoint`). A Hamiltonian
   whose closure is self-adjoint therefore has exactly one time evolution, and an operator that preserves its domain and
@@ -3567,6 +3616,12 @@ Stage 16, started:
   `LGT.YangMills.minMaxValue_cutoff_mem_card`, `LGT.YangMills.exists_quadratic_cutoff`, `ManyBody.exists_quadratic_cutoff`)
 - [x] the least energy of the pure theory is attained on the gauge-invariant states at every coupling
   (`Models/YangMills/{Diamagnetic,InvariantVacuum}.lean`)
+- [x] on a finite lattice the ground state of `Σ_e a_e E_e² + V` on `L²(G^E)` is unique, strictly positive and gauge invariant
+  at every coupling, for a compact group with a faithful representation and a link gap, for example a connected one, and a
+  gauge-invariant real potential `V` given by an algebraic operator; the same least energy on the gauge-invariant states
+  (`Net/{PositivityPreserving,PositiveGroundState}.lean`, `Models/YangMills/UniqueVacuum.lean`,
+  `LGT.YangMills.exists_isPositiveVacuum`). The gap above it is not quantitative and not uniform in the volume: this is not
+  the mass gap. Not covered: charges, fermions, continuous potentials that are not algebraic, groups without a link gap
 - [x] the energy of a large colour charge, without a cutoff and for every compact gauge group, with constants that depend on the
   links at the vertex only (`Net/ChargeCost.lean`, `Models/YangMills/ChargeCost.lean`, `LGT.YangMills.charge_cost`; for `SU(2)`
   `spin_charge_cost_physical`)
