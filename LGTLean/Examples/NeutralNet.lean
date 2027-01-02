@@ -181,17 +181,16 @@ theorem mem_configNet_of_mem_neutralNet {Y : Finset (E ⊕ V)} {A : ConfigL2 (E 
     A ∈ (configNet (E ⊕ V) (κ × Finset n)).region (actionSites N Y) :=
   stringRegion_le_configNet Y ((mem_neutralNet hN).1 hA).1
 
-/-- **The energies of the sites are on-site** for the net, if the gauge transformations conserve
-them. -/
-theorem hasLocalParts_neutralNet {u : E ⊕ V → κ × Finset n → ℝ}
+/-- **The bounded functions of the energies of the sites of a region** are in the net, if the gauge
+transformations conserve these energies. -/
+theorem mulOp_sum_mem_neutralNet {u : E ⊕ V → κ × Finset n → ℝ}
     (hl : ∀ g, IsAdjoint b (leftHom D g) (leftHom D g⁻¹))
     (hr : ∀ g, IsAdjoint b (rightHom D g) (rightHom D g⁻¹))
     (hU : ∀ g, D g ∈ Matrix.unitaryGroup n ℂ)
-    (hu : ∀ g c a a', (𝐁).repr (𝐅 g c ((𝐁) a)) a' ≠ 0 → u c a' = u c a) :
-    HasLocalParts (neutralNet b Λ hN o) (tailEnergy u) := fun Y ↦ by
-  refine ⟨fun k ↦ ∑ c ∈ Y, u c (k c), fun k ↦ tailEnergy u k - ∑ c ∈ Y, u c (k c),
-    fun _ ↦ (add_sub_cancel _ _).symm, fun θ hθ ↦ ?_, fun θ hθ A hA ↦
-      commute_mulOp_tailEnergy_sub u Y θ hθ ((mem_neutralNet hN).1 hA).1⟩
+    (hu : ∀ g c a a', (𝐁).repr (𝐅 g c ((𝐁) a)) a' ≠ 0 → u c a' = u c a) (Y : Finset (E ⊕ V))
+    (θ : ℝ → ℝ) (hθ : ∀ a, |θ a| ≤ 1) :
+    mulOp (fun k : E ⊕ V → κ × Finset n ↦ θ (∑ c ∈ Y, u c (k c))) 1 (fun _ ↦ hθ _) ∈
+      (neutralNet b Λ hN o).region Y := by
   refine (mem_neutralNet hN).2 ⟨mulOp_sum_mem_stringRegion u Y θ hθ, fun Z g _ ↦ ?_,
     fun f _ x y hxy ↦ ?_⟩
   · refine (commute_mulOp_of_eq (f := fun k : E ⊕ V → κ × Finset n ↦ ∑ c ∈ Y, u c (k c))
@@ -206,6 +205,18 @@ theorem hasLocalParts_neutralNet {u : E ⊕ V → κ × Finset n → ℝ}
       rw [mulOp_apply, ketL2_apply] at hxy
       exact by_contra fun hne ↦ hxy (by rw [ite_eq_right hne, mul_zero])
     rw [h1]
+
+/-- **The energies of the sites are on-site** for the net, if the gauge transformations conserve
+them. -/
+theorem hasLocalParts_neutralNet {u : E ⊕ V → κ × Finset n → ℝ}
+    (hl : ∀ g, IsAdjoint b (leftHom D g) (leftHom D g⁻¹))
+    (hr : ∀ g, IsAdjoint b (rightHom D g) (rightHom D g⁻¹))
+    (hU : ∀ g, D g ∈ Matrix.unitaryGroup n ℂ)
+    (hu : ∀ g c a a', (𝐁).repr (𝐅 g c ((𝐁) a)) a' ≠ 0 → u c a' = u c a) :
+    HasLocalParts (neutralNet b Λ hN o) (tailEnergy u) := fun Y ↦
+  ⟨fun k ↦ ∑ c ∈ Y, u c (k c), fun k ↦ tailEnergy u k - ∑ c ∈ Y, u c (k c),
+    fun _ ↦ (add_sub_cancel _ _).symm, mulOp_sum_mem_neutralNet hN hl hr hU hu Y,
+    fun θ hθ _ hA ↦ commute_mulOp_tailEnergy_sub u Y θ hθ ((mem_neutralNet hN).1 hA).1⟩
 
 end MatterSites
 

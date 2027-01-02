@@ -244,7 +244,7 @@ theorem exists_band_part_cube (hβ : ∀ p, ‖β p‖ ≤ θ) (ht : ∀ l, ‖t
       H.right H.unitary (isSublattice_cube h) hψ) (fun j ↦ by
         have h3 := abs_le.1 (hE j)
         exact ⟨by linarith, by linarith⟩) hψ)
-    (fun v hv ↦ hI.exists_apply hT hδ hE hv) χ (u := Φ (centredLink h l))
+    (fun v hv ↦ (hI.exists_apply hT hδ hE hv).imp fun _ h ↦ h.2) χ (u := Φ (centredLink h l))
     (by rw [← hI.span_eq]; exact Submodule.subset_span ⟨_, rfl⟩) (hI.frame_orthonormal.1 _)
   refine ⟨B, v, w, k1, k2, k3, k4, ?_, k6, ?_⟩
   · rw [h1]

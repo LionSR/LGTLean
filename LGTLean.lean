@@ -868,7 +868,9 @@ import LGTLean.Examples.QKogutSusskindRate
 import LGTLean.Examples.QuantumLinkFlip
 import LGTLean.Examples.QuarkBandSpectrum
 import LGTLean.Examples.QuarkEnergyBridge
+import LGTLean.Examples.QuarkFrameSequence
 import LGTLean.Examples.QuarkHoleEnergies
+import LGTLean.Examples.QuarkHopFrame
 import LGTLean.Examples.QuarkLimitState
 import LGTLean.Examples.QuarkMatterCrystal
 import LGTLean.Examples.QuarkMatterCrystalSpectrum
@@ -1234,6 +1236,7 @@ import LGTLean.Gauge.LatticeIso
 import LGTLean.Gauge.LatticeIsoConfig
 import LGTLean.Gauge.LatticeSum
 import LGTLean.Gauge.Lattices.CentredCube
+import LGTLean.Gauge.Lattices.CubeDistance
 import LGTLean.Gauge.Lattices.FourLinks
 import LGTLean.Gauge.Lattices.Girth
 import LGTLean.Gauge.Lattices.HypercubicBlocks

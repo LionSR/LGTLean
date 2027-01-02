@@ -22,6 +22,8 @@ as a subspace that the time evolution preserves.
   in terms of finitely many eigenvalues and of a lower bound on the rest.
 * `LGT.PatternGap.IsIsolatedBand.cut_mem`: the projection on the extended states of the box
   preserves the band.
+* `LGT.PatternGap.IsIsolatedBand.isMovedBand`: **the band in the second system**
+  (`LGT.movedBand`, `LGT.IsMovedBand`), with the rest of the spectrum.
 * `LGT.exists_band_part`: **the part in the band of a state of the box, in the second system**.
 -/
 
@@ -62,6 +64,21 @@ theorem norm_boxTransfer_le (ψ : ℓ²(X₁, ℂ)) : ‖boxTransfer j₁ j₂ �
   refine (ContinuousLinearMap.le_opNorm _ _).trans ?_
   rw [LinearIsometryEquiv.norm_map]
   exact mul_le_of_le_one_left (norm_nonneg _) (embedL2 j₁).norm_toContinuousLinearMap_le
+
+/-- The transfers in the two directions are adjoint. -/
+theorem inner_boxTransfer_right (ψ : ℓ²(X₁, ℂ)) (φ : ℓ²(X₂, ℂ)) :
+    ⟪boxTransfer j₁ j₂ ψ, φ⟫_ℂ = ⟪ψ, boxTransfer j₂ j₁ φ⟫_ℂ := by
+  rw [boxTransfer_apply, boxTransfer_apply]
+  exact (ContinuousLinearMap.adjoint_inner_right (embedL2 j₂).toContinuousLinearMap _ φ).symm.trans
+    (ContinuousLinearMap.adjoint_inner_left (embedL2 j₁).toContinuousLinearMap _ ψ)
+
+/-- The states outside the box are not transferred. -/
+theorem boxTransfer_cut (ψ : ℓ²(X₁, ℂ)) :
+    boxTransfer j₁ j₂ (cut (Set.range j₁) ψ) = boxTransfer j₁ j₂ ψ := by
+  rw [boxTransfer_apply, boxTransfer_apply]
+  congr 1
+  refine lp.ext (funext fun z ↦ ?_)
+  rw [adjoint_embedL2_component, adjoint_embedL2_component, cut_apply_of_mem (Set.mem_range_self z)]
 
 variable {j₁ j₂} (hV₁ : IsSelfAdjoint V₁) (hV₂ : IsSelfAdjoint V₂)
   (h₁ : ∀ φ, V₁ (embedL2 j₁ φ) = embedL2 j₁ (W φ))
@@ -310,8 +327,9 @@ theorem cut_mem {j : Z ↪ X} {W : ℓ²(Z, ℂ) →L[ℂ] ℓ²(Z, ℂ)}
 /-- **The Hamiltonian is close to a number on the band.** -/
 theorem exists_apply {lam δ : ℝ} (hδ : 0 ≤ δ) (hE : ∀ k : Fin m, |E k.succ - E 0 - lam| ≤ δ)
     {v : ℓ²(X, ℂ)} (hv : v ∈ Submodule.span ℂ (Set.range fun k : Fin m ↦ Ψ k.succ)) :
-    ∃ w, (v, w) ∈ ((propagatorFlow d hT).rotate (E 0)).generator.graph ∧
-      ‖w - (lam : ℂ) • v‖ ≤ δ * ‖v‖ := by
+    ∃ w ∈ Submodule.span ℂ (Set.range fun k : Fin m ↦ Ψ k.succ),
+      (v, w) ∈ ((propagatorFlow d hT).rotate (E 0)).generator.graph ∧
+        ‖w - (lam : ℂ) • v‖ ≤ δ * ‖v‖ := by
   obtain ⟨c, rfl⟩ := (Submodule.mem_span_range_iff_exists_fun ℂ).1 hv
   have ho : Orthonormal ℂ fun k : Fin m ↦ Ψ k.succ := h.orthonormal.comp _ (Fin.succ_injective m)
   have hn : ∀ c : Fin m → ℂ, ‖∑ k, c k • Ψ k.succ‖ ^ 2 = ∑ k, ‖c k‖ ^ 2 := fun c ↦ by
@@ -321,7 +339,8 @@ theorem exists_apply {lam δ : ℝ} (hδ : 0 ≤ δ) (hE : ∀ k : Fin m, |E k.s
     refine Complex.ofReal_injective ?_
     push_cast
     exact h1
-  refine ⟨∑ k, c k • ((E k.succ - E 0 : ℝ) : ℂ) • Ψ k.succ, ?_, ?_⟩
+  refine ⟨∑ k, c k • ((E k.succ - E 0 : ℝ) : ℂ) • Ψ k.succ, Submodule.sum_mem _ fun k _ ↦
+    Submodule.smul_mem _ _ (Submodule.smul_mem _ _ (Submodule.subset_span ⟨k, rfl⟩)), ?_, ?_⟩
   · have h1 := Submodule.sum_mem _ (t := Finset.univ)
       (f := fun k : Fin m ↦ c k • (Ψ k.succ, ((E k.succ - E 0 : ℝ) : ℂ) • Ψ k.succ))
       fun k _ ↦ Submodule.smul_mem _ _ (h.mem_graph hT k.succ)
@@ -432,6 +451,170 @@ theorem exists_band_part (hV₁ : IsSelfAdjoint V₁) (hV₂ : IsSelfAdjoint V�
     exact (norm_inner_le_norm _ _).trans_eq (by rw [hu₁, one_mul])
 
 end Part
+
+/-! ### The whole band in the second system -/
+
+section Band
+
+variable {X₁ X₂ Z I : Type*} [Fintype I] {d₁ : X₁ → ℝ} {d₂ : X₂ → ℝ} {dZ : Z → ℝ} {a₁ a₂ : ℝ}
+  {V₁ : ℓ²(X₁, ℂ) →L[ℂ] ℓ²(X₁, ℂ)} {V₂ : ℓ²(X₂, ℂ) →L[ℂ] ℓ²(X₂, ℂ)} {W : ℓ²(Z, ℂ) →L[ℂ] ℓ²(Z, ℂ)}
+  {j₁ : Z ↪ X₁} {j₂ : Z ↪ X₂} {m : ℕ} {F : Submodule ℂ ℓ²(X₁, ℂ)} {F' : Submodule ℂ ℓ²(X₂, ℂ)}
+  {Ψ : Fin (m + 1) → ℓ²(X₁, ℂ)} {E : Fin (m + 1) → ℝ} {Φ : I → ℓ²(X₁, ℂ)} {t : Matrix I I ℂ}
+  {γ lam δ : ℝ}
+
+variable (j₁ j₂ Ψ) in
+/-- **The space of a band, moved to another system that contains the box.** -/
+def movedBand : Submodule ℂ ℓ²(X₂, ℂ) :=
+  (Submodule.span ℂ (Set.range fun j : Fin m ↦ Ψ j.succ)).map
+    (boxTransfer j₁ j₂ : ℓ²(X₁, ℂ) →ₗ[ℂ] ℓ²(X₂, ℂ))
+
+instance : FiniteDimensional ℂ (movedBand j₁ j₂ Ψ) := by
+  have : FiniteDimensional ℂ (Submodule.span ℂ (Set.range fun j : Fin m ↦ Ψ j.succ)) :=
+    FiniteDimensional.span_of_finite ℂ (Set.finite_range _)
+  unfold movedBand
+  infer_instance
+
+/-- **The moved band** has in the second system, on the subspace `F'` of the states of the box, the
+properties of the band in the first one. -/
+structure IsMovedBand (N : UnitaryFlow ℓ²(X₂, ℂ)) (F' B : Submodule ℂ ℓ²(X₂, ℂ))
+    (lam δ γ : ℝ) : Prop where
+  /-- The group preserves the band. -/
+  preserves : N.Preserves B
+  /-- The generator on the band is `λ` up to `δ`. -/
+  apply : ∀ w ∈ B, ∃ y ∈ B, (w, y) ∈ N.generator.graph ∧ ‖y - (lam : ℂ) • w‖ ≤ δ * ‖w‖
+  /-- The band is in the subspace. -/
+  le : B ≤ F'
+  /-- The rest of the subspace has the energies `0` and those in `[γ, ∞)`. -/
+  rest : ∀ {μ s : ℝ}, 0 ≤ s → s ≤ |μ| → μ + s ≤ γ → ∀ {u w : ℓ²(X₂, ℂ)},
+    (u, w) ∈ N.generator.graph → u ∈ F' → u ∈ Bᗮ → s * ‖u‖ ≤ ‖w - (μ : ℂ) • u‖
+
+/-- The states of the box orthogonal to the moved band. -/
+theorem PatternGap.IsIsolatedBand.mul_norm_le_of_orthogonal
+    (hI : PatternGap.IsIsolatedBand F d₁ V₁ Ψ E Φ t (E 0 + γ)) (hV₁ : IsSelfAdjoint V₁)
+    (hV₂ : IsSelfAdjoint V₂) (h₁ : ∀ φ, V₁ (embedL2 j₁ φ) = embedL2 j₁ (W φ))
+    (h₂ : ∀ φ, V₂ (embedL2 j₂ φ) = embedL2 j₂ (W φ)) (hd₁ : ∀ z, d₁ (j₁ z) = dZ z + a₁)
+    (hd₂ : ∀ z, d₂ (j₂ z) = dZ z + a₂) {e₂ : ℝ} (he : E 0 - a₁ = e₂ - a₂)
+    (hF' : ∀ u ∈ F', ∃ χ, embedL2 j₂ χ = u ∧ embedL2 j₁ χ ∈ F) {μ s : ℝ} (hs : 0 ≤ s)
+    (h0 : s ≤ |μ|) (hγ : μ + s ≤ γ) {u w : ℓ²(X₂, ℂ)}
+    (huw : (u, w) ∈ ((propagatorFlow d₂ hV₂).rotate e₂).generator.graph) (hu : u ∈ F')
+    (huB : u ∈ (movedBand j₁ j₂ Ψ)ᗮ) : s * ‖u‖ ≤ ‖w - (μ : ℂ) • u‖ := by
+  obtain ⟨χ, hχu, hχ⟩ := hF' u hu
+  have h6 : boxTransfer j₂ j₁ u = embedL2 j₁ χ := by rw [← hχu, boxTransfer_embedL2]
+  have h3 : (embedL2 j₁ χ, boxTransfer j₂ j₁ w) ∈
+      ((propagatorFlow d₁ hV₁).rotate (E 0)).generator.graph := by
+    rw [← h6]
+    exact mem_generator_boxTransfer hV₂ hV₁ h₂ h₁ hd₂ hd₁ he.symm huw
+  have h4 : ∀ j : Fin m, ⟪Ψ j.succ, embedL2 j₁ χ⟫_ℂ = 0 := fun j ↦ by
+    rw [← h6, ← inner_boxTransfer_right]
+    exact (Submodule.mem_orthogonal _ _).1 huB _ ⟨_, Submodule.subset_span ⟨j, rfl⟩, rfl⟩
+  have h7 : ∀ k, ⟪Ψ k, embedL2 j₁ χ⟫_ℂ ≠ 0 → s ≤ |E k - E 0 - μ| := by
+    refine Fin.cases (fun _ ↦ ?_) fun j hj ↦ absurd (h4 j) hj
+    rwa [sub_self, zero_sub, abs_neg]
+  have h5 := hI.mul_norm_le hV₁ hs (by linarith) h3 hχ h7
+  have h8 : ‖u‖ = ‖embedL2 j₁ χ‖ := by
+    rw [← hχu, LinearIsometry.norm_map, LinearIsometry.norm_map]
+  rw [h8]
+  refine h5.trans ?_
+  rw [← h6, ← map_smul, ← map_sub]
+  exact norm_boxTransfer_le _ _ _
+
+/-- The transfer of a state is that of its part in the box. -/
+theorem exists_box_part (j₁ : Z ↪ X₁) (j₂ : Z ↪ X₂) (w : ℓ²(X₁, ℂ)) :
+    ∃ χ, embedL2 j₁ χ = cut (Set.range j₁) w ∧ boxTransfer j₁ j₂ w = embedL2 j₂ χ := by
+  obtain ⟨χ, hχ⟩ := exists_eq_embedL2 (j := j₁) (ψ := cut (Set.range j₁) w) fun x hx ↦
+    cut_apply_of_notMem hx _
+  exact ⟨χ, hχ, by rw [← boxTransfer_cut, ← hχ, boxTransfer_embedL2]⟩
+
+/-- The generator on the moved band. -/
+theorem exists_apply_movedBand {N₁ : UnitaryFlow ℓ²(X₁, ℂ)} {N₂ : UnitaryFlow ℓ²(X₂, ℂ)}
+    (hT : ∀ x y, (x, y) ∈ N₁.generator.graph →
+      (boxTransfer j₁ j₂ x, boxTransfer j₁ j₂ y) ∈ N₂.generator.graph)
+    (hcut : ∀ ψ ∈ Submodule.span ℂ (Set.range fun j : Fin m ↦ Ψ j.succ),
+      cut (Set.range j₁) ψ ∈ Submodule.span ℂ (Set.range fun j : Fin m ↦ Ψ j.succ))
+    (happly : ∀ w ∈ Submodule.span ℂ (Set.range fun j : Fin m ↦ Ψ j.succ),
+      ∃ y ∈ Submodule.span ℂ (Set.range fun j : Fin m ↦ Ψ j.succ), (w, y) ∈ N₁.generator.graph ∧
+        ‖y - (lam : ℂ) • w‖ ≤ δ * ‖w‖) {w : ℓ²(X₂, ℂ)} (hw : w ∈ movedBand j₁ j₂ Ψ) :
+    ∃ y ∈ movedBand j₁ j₂ Ψ, (w, y) ∈ N₂.generator.graph ∧ ‖y - (lam : ℂ) • w‖ ≤ δ * ‖w‖ := by
+  obtain ⟨v, hv, hvw⟩ := hw
+  obtain ⟨χ, hχ, hw'⟩ := exists_box_part j₁ j₂ v
+  have h0 : w = embedL2 j₂ χ := hvw.symm.trans hw'
+  have h1 := hcut v hv
+  rw [← hχ] at h1
+  obtain ⟨y, hy, hwy, hn⟩ := happly _ h1
+  have h3 := hT _ _ hwy
+  rw [boxTransfer_embedL2, ← h0] at h3
+  refine ⟨boxTransfer j₁ j₂ y, ⟨y, hy, rfl⟩, h3, ?_⟩
+  have h4 : boxTransfer j₁ j₂ y - (lam : ℂ) • w =
+      boxTransfer j₁ j₂ (y - (lam : ℂ) • embedL2 j₁ χ) := by
+    rw [map_sub, map_smul, boxTransfer_embedL2, h0]
+  have h5 : ‖w‖ = ‖embedL2 j₁ χ‖ := by rw [h0, LinearIsometry.norm_map, LinearIsometry.norm_map]
+  rw [h4, h5]
+  exact (norm_boxTransfer_le _ _ _).trans hn
+
+/-- **The band of the first system moves to the second one.** -/
+theorem PatternGap.IsIsolatedBand.isMovedBand
+    (hI : PatternGap.IsIsolatedBand F d₁ V₁ Ψ E Φ t (E 0 + γ)) (hV₁ : IsSelfAdjoint V₁)
+    (hV₂ : IsSelfAdjoint V₂) (h₁ : ∀ φ, V₁ (embedL2 j₁ φ) = embedL2 j₁ (W φ))
+    (h₂ : ∀ φ, V₂ (embedL2 j₂ φ) = embedL2 j₂ (W φ)) (hd₁ : ∀ z, d₁ (j₁ z) = dZ z + a₁)
+    (hd₂ : ∀ z, d₂ (j₂ z) = dZ z + a₂) {e₂ : ℝ} (he : E 0 - a₁ = e₂ - a₂)
+    (hcut : ∀ ψ ∈ F, cut (Set.range j₁) ψ ∈ F) (hE : ∀ k : Fin m, |E k.succ - E 0 - lam| ≤ δ)
+    (hδ : 0 ≤ δ) (hδ₀ : δ < lam) (hδγ : lam + δ < γ)
+    (hF : ∀ χ, embedL2 j₁ χ ∈ F → embedL2 j₂ χ ∈ F')
+    (hF' : ∀ u ∈ F', ∃ χ, embedL2 j₂ χ = u ∧ embedL2 j₁ χ ∈ F) :
+    IsMovedBand ((propagatorFlow d₂ hV₂).rotate e₂) F' (movedBand j₁ j₂ Ψ) lam δ γ := by
+  have hT : ∀ x y, (x, y) ∈ ((propagatorFlow d₁ hV₁).rotate (E 0)).generator.graph →
+      (boxTransfer j₁ j₂ x, boxTransfer j₁ j₂ y) ∈
+        ((propagatorFlow d₂ hV₂).rotate e₂).generator.graph := fun x y hxy ↦
+    mem_generator_boxTransfer hV₁ hV₂ h₁ h₂ hd₁ hd₂ he hxy
+  have hcutB : ∀ ψ ∈ Submodule.span ℂ (Set.range fun j : Fin m ↦ Ψ j.succ),
+      cut (Set.range j₁) ψ ∈ Submodule.span ℂ (Set.range fun j : Fin m ↦ Ψ j.succ) := fun ψ hψ ↦
+    hI.cut_mem hV₁ h₁ hcut (fun j ↦ by
+      have h3 := abs_le.1 (hE j)
+      exact ⟨by linarith, by linarith⟩) hψ
+  refine ⟨?_, fun w hw ↦ ?_, ?_, fun {_ _} hs h0 hγ {_ _} huw hu huB ↦
+    hI.mul_norm_le_of_orthogonal hV₁ hV₂ h₁ h₂ hd₁ hd₂ he hF' hs h0 hγ huw hu huB⟩
+  · rintro s _ ⟨w, hw, rfl⟩
+    exact ⟨_, preserves_span_of_eigenvectors (fun j : Fin m ↦ hI.mem_graph hV₁ j.succ) s w hw,
+      UnitaryFlow.map_flow_of_mem_graph hT s w⟩
+  · exact exists_apply_movedBand hT hcutB (fun w hw ↦ hI.exists_apply hV₁ hδ hE hw) hw
+  · rintro _ ⟨w, hw, rfl⟩
+    obtain ⟨χ, hχ, hw'⟩ := exists_box_part j₁ j₂ w
+    have hle : Submodule.span ℂ (Set.range fun j : Fin m ↦ Ψ j.succ) ≤ F :=
+      Submodule.span_le.2 (by rintro _ ⟨j, rfl⟩; exact hI.mem j.succ)
+    have h9 := hle (hcutB w hw)
+    rw [← hχ] at h9
+    have h10 := hF χ h9
+    rw [← hw'] at h10
+    exact h10
+
+/-- **Combinations of the parts of states of the box in the band** have in the second system at most
+the norm that they have in the first one, and the same scalar products. -/
+theorem norm_combination_movedBand_le
+    (hG : ∀ ψ ∈ Submodule.span ℂ (Set.range fun j : Fin m ↦ Ψ j.succ),
+      cut (Set.range j₁) ψ ∈ Submodule.span ℂ (Set.range fun j : Fin m ↦ Ψ j.succ))
+    [FiniteDimensional ℂ (Submodule.span ℂ (Set.range fun j : Fin m ↦ Ψ j.succ))]
+    (χ χ' : ℓ²(Z, ℂ)) {ι : Type*} (S : Finset ι) (c : ι → ℂ) (ξ : ι → ℓ²(Z, ℂ)) :
+    ‖(movedBand j₁ j₂ Ψ).starProjection (embedL2 j₂ χ) -
+      ∑ i ∈ S, c i • (movedBand j₁ j₂ Ψ).starProjection (embedL2 j₂ (ξ i))‖ ≤
+    ‖(Submodule.span ℂ (Set.range fun j : Fin m ↦ Ψ j.succ)).starProjection (embedL2 j₁ χ) -
+      ∑ i ∈ S, c i • (Submodule.span ℂ (Set.range fun j : Fin m ↦ Ψ j.succ)).starProjection
+        (embedL2 j₁ (ξ i))‖ ∧
+    ⟪(movedBand j₁ j₂ Ψ).starProjection (embedL2 j₂ χ),
+      (movedBand j₁ j₂ Ψ).starProjection (embedL2 j₂ χ')⟫_ℂ =
+    ⟪(Submodule.span ℂ (Set.range fun j : Fin m ↦ Ψ j.succ)).starProjection (embedL2 j₁ χ),
+      (Submodule.span ℂ (Set.range fun j : Fin m ↦ Ψ j.succ)).starProjection
+        (embedL2 j₁ χ')⟫_ℂ := by
+  have h1 := fun χ ↦ (starProjection_map_boxTransfer (j₂ := j₂) hG χ).1
+  constructor
+  · simp only [movedBand, h1, ← map_smul, ← map_sum, ← map_sub]
+    exact norm_boxTransfer_le _ _ _
+  · simp only [movedBand, h1]
+    obtain ⟨-, χ₁, h2⟩ := starProjection_map_boxTransfer (j₂ := j₂) hG χ
+    obtain ⟨-, χ₂, h3⟩ := starProjection_map_boxTransfer (j₂ := j₂) hG χ'
+    rw [← h2, ← h3, boxTransfer_embedL2, boxTransfer_embedL2, LinearIsometry.inner_map_map,
+      LinearIsometry.inner_map_map]
+
+end Band
 
 end LGT
 
