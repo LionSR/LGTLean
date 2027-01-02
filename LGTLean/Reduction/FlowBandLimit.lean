@@ -225,6 +225,27 @@ theorem inner_flowBump (x y : F) : ⟪flowBump U lam hρ x, y⟫_ℂ = ⟪x, flo
     ← mul_apply_eq_comp (hA.resolventI hρ.ne'), (hA.commute_resolventI _ _).eq,
     mul_apply_eq_comp]
 
+/-- **The bump functions commute with every bounded operator that commutes with the group.** -/
+theorem flowBump_comm {T : F →L[ℂ] F} (hT : ∀ t x, T (U t x) = U t (T x)) (x : F) :
+    flowBump U lam hρ (T x) = T (flowBump U lam hρ x) := by
+  have h1 : ∀ x y, (x, y) ∈ (U.rotate lam).generator.graph →
+      (T x, T y) ∈ (U.rotate lam).generator.graph := fun x y hxy ↦ by
+    have h2 := U.mem_graph_generator.1 (UnitaryFlow.mem_generator_graph_of_rotate lam hxy)
+    have h3 := ((T.restrictScalars ℝ).hasFDerivAt.comp_hasDerivAt (0 : ℝ) h2).congr_deriv
+      (map_smul T _ _)
+    have h4 : (T x, T (y + (lam : ℂ) • x)) ∈ U.generator.graph :=
+      U.mem_graph_generator.2 (h3.congr_of_eventuallyEq (.of_forall fun t ↦ (hT t x).symm))
+    have h5 := UnitaryFlow.mem_generator_graph_rotate lam h4
+    rwa [map_add, map_smul, add_sub_cancel_right] at h5
+  have hA := (U.rotate lam).isSelfAdjoint_generator
+  have h2 : ∀ {μ : ℝ} (hμ : μ ≠ 0) x, hA.resolventI hμ (T x) = T (hA.resolventI hμ x) :=
+    fun hμ x ↦ by
+      have h3 := hA.resolventI_apply_add hμ (h1 _ _ (hA.resolventI_mem_graph hμ x))
+      rwa [map_sub, map_smul, sub_add_cancel] at h3
+  change ((ρ ^ 2 : ℝ) : ℂ) • hA.resolventI hρ.ne' (hA.resolventI (neg_ne_zero.2 hρ.ne') (T x)) =
+    T (((ρ ^ 2 : ℝ) : ℂ) • hA.resolventI hρ.ne' (hA.resolventI (neg_ne_zero.2 hρ.ne') x))
+  rw [h2, h2, map_smul]
+
 omit hρ in
 /-- The resolvents preserve a closed subspace that the group preserves. -/
 theorem resolventI_mem_of_preserves {W : Submodule ℂ F} (hW : U.Preserves W)
@@ -519,12 +540,14 @@ theorem norm_smoothStep_sub_smoothStep_le (n m : ℕ) :
   linarith
 
 include h hu hW hv in
-/-- **The projection on the band in the limit.** It commutes with the group. The parts in the band
+/-- **The projection on the band in the limit.** It commutes with every bounded operator that
+commutes with the group, such as the group itself and its symmetries. The parts in the band
 of the vectors `v_i X`, and the other parts, are approximated by words applied to these vectors, so
 their scalar products converge to those of `P u X`, and of `u X - P u X`
 (`LGT.TendstoWords.tendsto_inner`). -/
 theorem FlowConverges.exists_projection : ∃ P : K →L[ℂ] K,
-    (∀ x y, ⟪P x, y⟫_ℂ = ⟪x, P y⟫_ℂ) ∧ (∀ x, P (P x) = P x) ∧ (∀ t x, P (V t x) = V t (P x)) ∧
+    (∀ x y, ⟪P x, y⟫_ℂ = ⟪x, P y⟫_ℂ) ∧ (∀ x, P (P x) = P x) ∧
+    (∀ T : K →L[ℂ] K, (∀ t x, T (V t x) = V t (T x)) → ∀ x, P (T x) = T (P x)) ∧
     (∀ X, TendstoWords l v u N V (fun i ↦ (W i).starProjection (v i X)) (P (u X))) ∧
     ∀ X, TendstoWords l v u N V (fun i ↦ v i X - (W i).starProjection (v i X)) (u X - P (u X)) := by
   have h0 : Tendsto (fun n : ℕ ↦ (7 / 8 : ℝ) ^ n) atTop (𝓝 0) :=
@@ -583,7 +606,7 @@ theorem FlowConverges.exists_projection : ∃ P : K →L[ℂ] K,
       refine (hPn n _).trans (le_trans ?_ hn)
       gcongr
       linarith
-  refine ⟨P, hsym, ?_, fun t x ↦ ?_, hpart, hrest⟩
+  refine ⟨P, hsym, ?_, fun T hT x ↦ ?_, hpart, hrest⟩
   · -- the projection is orthogonal to the other part
     have h1 : ∀ X Y, ⟪P (u X), u Y - P (u Y)⟫_ℂ = 0 := fun X Y ↦ by
       have h2 := (hpart X).tendsto_inner h (hrest Y) (G := fun _ x ↦ x) (G' := fun x ↦ x)
@@ -601,24 +624,9 @@ theorem FlowConverges.exists_projection : ∃ P : K →L[ℂ] K,
     have h3 := h2 (P (x - P x)) x
     rw [inner_self_eq_zero, map_sub, sub_eq_zero] at h3
     exact h3.symm
-  · refine tendsto_nhds_unique (hPx (V t x)) ?_
-    have h1 : ∀ y, flowBump V lam hρ (V t y) = V t (flowBump V lam hρ y) := fun y ↦ by
-      refine UnitaryFlow.apply_comm_of_mem_graph (A := flowBump V lam hρ) (fun a b hab ↦ ?_) t y
-      have h2 := UnitaryFlow.mem_generator_graph_rotate lam hab
-      have hA := (V.rotate lam).isSelfAdjoint_generator
-      have h3 := hA.resolventI_mapsTo hρ.ne' (hA.resolventI_mapsTo (neg_ne_zero.2 hρ.ne') h2)
-      have h4 := UnitaryFlow.mem_generator_graph_of_rotate lam
-        ((V.rotate lam).generator.graph.smul_mem ((ρ ^ 2 : ℝ) : ℂ) h3)
-      convert h4 using 1
-      refine Prod.ext rfl ?_
-      change ((ρ ^ 2 : ℝ) : ℂ) • hA.resolventI hρ.ne' (hA.resolventI (neg_ne_zero.2 hρ.ne') b) =
-        ((ρ ^ 2 : ℝ) : ℂ) • hA.resolventI hρ.ne' (hA.resolventI (neg_ne_zero.2 hρ.ne')
-          (b - (lam : ℂ) • a)) + (lam : ℂ) • ((ρ ^ 2 : ℝ) : ℂ) • hA.resolventI hρ.ne'
-            (hA.resolventI (neg_ne_zero.2 hρ.ne') a)
-      simp only [map_sub, map_smul]
-      module
-    exact (((V t).continuous.tendsto _).comp (hPx x)).congr fun n ↦
-      (commute_smoothStep (t := (V t).toContinuousLinearMap) h1 n x).symm
+  · refine tendsto_nhds_unique (hPx (T x)) ?_
+    exact ((T.continuous.tendsto _).comp (hPx x)).congr fun n ↦
+      (commute_smoothStep (t := T) (flowBump_comm V lam hρ hT) n x).symm
 
 end Projection
 

@@ -170,6 +170,7 @@ variable {G : Type*} [Group G] {n : Type*} [Fintype n] [LinearOrder n] {D : G �
   (ha' : IsMovedExponent ((cubeLift d L).trans r) (Equiv.addRight (castVertex L v)) a')
 include hr ha ha'
 
+omit [LinearOrder n] in
 /-- **The signs of the translations of `ℤ^d` and of a large torus** agree for configurations that
 differ near the origin only. -/
 theorem movedExponent_lift (h : CubeFits k L) (c : ZMod 2) {q : ℕ}

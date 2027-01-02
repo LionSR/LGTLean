@@ -16,8 +16,9 @@ no other spectrum on subspaces `F_i` except `0` and `[γ, ∞)` (`LGT.IsMovedBan
 products `⟨v_i X, N_i(t) v_i Y⟩` of vectors `v_i X` of `F_i` converge to `⟨u X, V(t) u Y⟩`, where
 the vectors `u X` are dense.
 
-* `LGT.IsBandSubspace`: a closed subspace `M` that `V(t)` preserves, such that the generator has
-  its spectrum in `[λ - δ, λ + δ]` on `M` and in `{0} ∪ [γ, ∞)` on the orthogonal complement.
+* `LGT.IsBandSubspace`: a closed subspace `M` that `V(t)` and its symmetries preserve, such that the
+  generator has its spectrum in `[λ - δ, λ + δ]` on `M` and in `{0} ∪ [γ, ∞)` on the orthogonal
+  complement.
 * `LGT.exists_isBandSubspace`: **the limit has such a subspace**, and the scalar products of the
   parts of the `v_i X` in the `B_i` converge to those of the parts of the `u X` in `M`.
 * `LGT.eq_closure_span_of_tendsto`: **the parts in `M` of a family of vectors span `M`**, if the
@@ -42,11 +43,28 @@ structure IsBandSubspace (V : UnitaryFlow K) (M : Submodule ℂ K) (lam δ γ : 
   isClosed : IsClosed (M : Set K)
   /-- The group preserves it. -/
   preserves : V.Preserves M
+  /-- Every bounded operator that commutes with the group preserves it. -/
+  symmetry : ∀ T : K →L[ℂ] K, (∀ t x, T (V t x) = V t (T x)) → ∀ x ∈ M, T x ∈ M
   /-- The spectrum on the subspace. -/
   spectrum : ∀ μ : ℝ, (μ : ℂ) ∈ spectrumSet (V.restrict preserves).generator → |μ - lam| ≤ δ
   /-- The spectrum on the orthogonal complement. -/
   spectrum_orthogonal : ∀ μ : ℝ,
     (μ : ℂ) ∈ spectrumSet (V.restrict preserves.orthogonal).generator → μ = 0 ∨ γ ≤ μ
+
+omit [CompleteSpace K] in
+/-- **A unitary operator that commutes with the group commutes with the projection on the band.** -/
+theorem IsBandSubspace.starProjection_comm {V : UnitaryFlow K} {M : Submodule ℂ K}
+    [M.HasOrthogonalProjection] {lam δ γ : ℝ} (h : IsBandSubspace V M lam δ γ) (U : K ≃ₗᵢ[ℂ] K)
+    (hU : ∀ t x, U (V t x) = V t (U x)) (x : K) :
+    U (M.starProjection x) = M.starProjection (U x) := by
+  have h1 : ∀ x ∈ M, U x ∈ M := h.symmetry (U : K →L[ℂ] K) hU
+  have h2 : ∀ x ∈ M, U.symm x ∈ M := h.symmetry (U.symm : K →L[ℂ] K) fun t x ↦ by
+    change U.symm (V t x) = V t (U.symm x)
+    rw [LinearIsometryEquiv.symm_apply_eq, hU, LinearIsometryEquiv.apply_symm_apply]
+  refine (Submodule.eq_starProjection_of_mem_of_inner_eq_zero
+    (h1 _ (M.starProjection_apply_mem x)) fun w hw ↦ ?_).symm
+  rw [← map_sub, ← U.apply_symm_apply w, LinearIsometryEquiv.inner_map_map]
+  exact M.starProjection_inner_eq_zero x _ (h2 w hw)
 
 /-- A distance to the spectrum on a closed subspace. -/
 theorem notMem_spectrumSet_restrict_of_le {V : UnitaryFlow K} {M : Submodule ℂ K}
@@ -111,7 +129,12 @@ theorem exists_isBandSubspace (hδ : 0 ≤ δ) (hδ4 : 4 * δ ≤ min lam (γ - 
   set M : Submodule ℂ K := LinearMap.ker ((P - 1 : K →L[ℂ] K) : K →ₗ[ℂ] K) with hMdef
   have hM : ∀ {x}, x ∈ M ↔ P x = x := sub_eq_zero
   have hMc : IsClosed (M : Set K) := (P - 1).isClosed_ker
-  have hMV : V.Preserves M := fun t x hx ↦ hM.2 (by rw [h3, hM.1 hx])
+  have hMV : V.Preserves M := fun t x hx ↦ hM.2 (by
+    change P ((V t).toContinuousLinearMap x) = _
+    rw [h3 _ fun s y ↦ by
+      change V t (V s y) = V s (V t y)
+      rw [← UnitaryFlow.map_add, ← UnitaryFlow.map_add, add_comm], hM.1 hx]
+    rfl)
   have : CompleteSpace M := hMc.completeSpace_coe
   have hMo : ∀ {x}, x ∈ Mᗮ ↔ P x = 0 := fun {x} ↦ by
     rw [Submodule.mem_orthogonal]
@@ -126,7 +149,8 @@ theorem exists_isBandSubspace (hδ : 0 ≤ δ) (hδ4 : 4 * δ ≤ min lam (γ - 
   have hP : ∀ x, M.starProjection x = P x := fun x ↦
     Submodule.eq_starProjection_of_mem_of_inner_eq_zero (hM.2 (h2 x)) fun w hw ↦ by
       rw [inner_sub_left, h1, hM.1 hw, sub_self]
-  refine ⟨M, inferInstance, ⟨hMc, hMV, fun μ hμ ↦ ?_, fun μ hμ ↦ ?_⟩, fun X Y ↦ ?_⟩
+  refine ⟨M, inferInstance, ⟨hMc, hMV, fun T hT x hx ↦ hM.2 (by rw [h3 T hT, hM.1 hx]),
+    fun μ hμ ↦ ?_, fun μ hμ ↦ ?_⟩, fun X Y ↦ ?_⟩
   · by_contra hcon
     rw [not_le] at hcon
     refine notMem_spectrumSet_restrict_of_le hMc hMV (sub_pos.2 hcon) (fun x y hxy hx hy ↦ ?_) hμ

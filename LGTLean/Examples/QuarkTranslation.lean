@@ -172,6 +172,7 @@ namespace IsQuarkSector
 variable (H : IsQuarkSector b d f o e M J θ gap) (c : ZMod 2) {r : (Fin d → ZMod 0) ↪ ℕ}
   (hr : ∀ v w, cubeNorm v < cubeNorm w → r v < r w) {v : Fin d → ZMod 0}
 
+omit [LinearOrder n] in
 /-- There is a sign for the translation by `v`. -/
 theorem exists_translation (v : Fin d → ZMod 0) :
     ∃ a, IsMovedExponent (κ := κ) (n := n) (E := (Fin d → ZMod 0) × Fin d) r (Equiv.addRight v) a :=
@@ -187,10 +188,12 @@ def translation (r : (Fin d → ZMod 0) ↪ ℕ) (v : Fin d → ZMod 0) :
     ConfigL2 (TorusSite 0 d) (κ × Finset n) →L[ℂ] ConfigL2 (TorusSite 0 d) (κ × Finset n) :=
   latticeSymmetry (translationSign r v) (Equiv.addRight v) (torusLinkShift v)
 
+omit [LinearOrder n] in
 theorem isMovedExponent_translationSign (v : Fin d → ZMod 0) :
     IsMovedExponent r (Equiv.addRight v) (translationSign (κ := κ) (n := n) r v) :=
   (exists_translation (κ := κ) (n := n) (r := r) v).choose_spec
 
+omit [LinearOrder n] in
 theorem translation_mem_unitary : translation (κ := κ) (n := n) r v ∈ _root_.unitary
     (ConfigL2 (TorusSite 0 d) (κ × Finset n) →L[ℂ] ConfigL2 (TorusSite 0 d) (κ × Finset n)) :=
   latticeSymmetry_mem_unitary

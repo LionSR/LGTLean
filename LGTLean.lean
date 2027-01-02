@@ -1018,6 +1018,8 @@ import LGTLean.Examples.TorusTopologicalDegeneracy
 import LGTLean.Examples.TorusTranslation
 import LGTLean.Examples.TorusUnitCell
 import LGTLean.Examples.TorusWindingLoops
+import LGTLean.Examples.TranslationDynamics
+import LGTLean.Examples.TranslationGroup
 import LGTLean.Examples.TwistedIsingTrace
 import LGTLean.Examples.TwoColourDensity
 import LGTLean.Examples.U1Square
@@ -3034,6 +3036,7 @@ import LGTLean.Net.FreeBadDecay
 import LGTLean.Net.FreeBox
 import LGTLean.Net.GNSFlow
 import LGTLean.Net.GNSHamiltonian
+import LGTLean.Net.GNSSymmetry
 import LGTLean.Net.GapAverage
 import LGTLean.Net.GapCurvature
 import LGTLean.Net.GapKernel
@@ -4642,6 +4645,7 @@ import LGTLean.Reduction.DispersionMeasure
 import LGTLean.Reduction.DominatedSemigroup
 import LGTLean.Reduction.DominatedSlices
 import LGTLean.Reduction.DressedEnergy
+import LGTLean.Reduction.DynamicsSymmetry
 import LGTLean.Reduction.EdgeDressing
 import LGTLean.Reduction.EdgeLift
 import LGTLean.Reduction.EdgeString
@@ -4992,6 +4996,7 @@ import LGTLean.Reduction.ProductVacuum.SiteHamiltonian
 import LGTLean.Reduction.ProductVacuum.SiteOperator
 import LGTLean.Reduction.ProductVacuum.Splitting
 import LGTLean.Reduction.ProductVacuum.StringNetPart
+import LGTLean.Reduction.ProductVacuum.StringNetUnique
 import LGTLean.Reduction.ProductVacuum.StringReorder
 import LGTLean.Reduction.ProductVacuum.Subsystem
 import LGTLean.Reduction.ProductVacuum.Symmetry
