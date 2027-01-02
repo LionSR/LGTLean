@@ -6,6 +6,7 @@ Authors: LGTLean contributors
 import LGTLean.Examples.LargeGroupCrossover
 import LGTLean.Net.ChessboardTorus
 import LGTLean.Net.ReflectedProducts
+import LGTLean.Net.SlabTimes
 
 /-!
 # The chessboard estimate for the histories of a lattice gauge theory in two dimensions
@@ -42,137 +43,6 @@ noncomputable section
 namespace LGT.HistoryCells
 
 open GroupElement
-
-/-! ### Planes of a reflection -/
-
-section Planes
-
-variable {ℓ : ℕ} [NeZero ℓ]
-
-/-- If the bond `(c, c + 1)`, or the opposite one, is between `m - 1` and `m`, then `m` is fixed by
-the reflection `m ↦ 2 (c + 1) - m`. -/
-theorem two_mul_eq_of_straddle {c m : ZMod (2 * ℓ)} (h : ¬ (IsRight c m ↔ IsRight c (m - 1))) :
-    2 * (c + 1) - m = m := by
-  set z := m - c - 1 with hz
-  have h1 : m - 1 - c - 1 = z - 1 := by rw [hz]; ring
-  have h2 : 2 * z = 0 → 2 * (c + 1) - m = m := fun h3 ↦ by
-    have : m = z + (c + 1) := by rw [hz]; ring
-    rw [this]
-    linear_combination -h3
-  apply h2
-  by_cases h0 : z = 0
-  · rw [h0, mul_zero]
-  have h3 : (z - 1).val = z.val - 1 := by
-    have hv : z.val ≠ 0 := fun h ↦ h0 ((ZMod.val_eq_zero z).1 h)
-    have h4 : z - 1 = ((z.val - 1 : ℕ) : ZMod (2 * ℓ)) := by
-      rw [Nat.cast_sub (Nat.one_le_iff_ne_zero.2 hv), ZMod.natCast_zmod_val, Nat.cast_one]
-    rw [h4, ZMod.val_cast_of_lt ((Nat.sub_le _ _).trans_lt (ZMod.val_lt z))]
-  rw [IsRight, IsRight, h1, h3, ← hz] at h
-  have h5 : z.val = ℓ := by omega
-  rw [← ZMod.natCast_zmod_val z, h5]
-  have h6 := ZMod.natCast_self (2 * ℓ)
-  push_cast at h6
-  exact h6
-
-end Planes
-
-/-! ### The times -/
-
-section Times
-
-variable {ℓ r : ℕ} [NeZero ℓ] [NeZero r]
-
-variable (ℓ r) in
-/-- The beginning of a slab of `r` steps. -/
-def slabStart : ZMod (2 * ℓ) →+ ZMod (2 * ℓ * r) :=
-  ZMod.lift (2 * ℓ) ⟨(AddMonoidHom.mulRight (r : ZMod (2 * ℓ * r))).comp
-    (Int.castAddHom (ZMod (2 * ℓ * r))), by
-      have h := ZMod.natCast_self (2 * ℓ * r)
-      push_cast at h
-      simpa using h⟩
-
-theorem slabStart_intCast (k : ℤ) : slabStart ℓ r k = k * r := by
-  simp [slabStart]
-
-theorem slabStart_one : slabStart ℓ r 1 = r := by
-  have := slabStart_intCast (ℓ := ℓ) (r := r) 1
-  simpa using this
-
-theorem slabStart_natCast (k : ℕ) : slabStart ℓ r k = k * r := by
-  have := slabStart_intCast (ℓ := ℓ) (r := r) k
-  simpa using this
-
-/-- **Two different slabs meet only at their ends.** -/
-theorem eq_of_mem_slabs {n n' : ZMod (2 * ℓ)} {j j' : ℕ} (hj : j ≤ r) (hj' : j' ≤ r)
-    (h : slabStart ℓ r n + j = slabStart ℓ r n' + j') (hn : n ≠ n') :
-    (n' = n - 1 ∧ slabStart ℓ r n + j = slabStart ℓ r n) ∨
-      (n = n' - 1 ∧ slabStart ℓ r n + j = slabStart ℓ r n') := by
-  have hr : 0 < r := NeZero.pos r
-  have hℓ : 0 < ℓ := NeZero.pos ℓ
-  set a := (n - n').val with ha
-  have ha1 : a < 2 * ℓ := ZMod.val_lt _
-  have hna : n - n' = (a : ZMod (2 * ℓ)) := (ZMod.natCast_zmod_val _).symm
-  have ha0 : a ≠ 0 := fun h0 ↦ hn (sub_eq_zero.1 ((ZMod.val_eq_zero _).1 h0))
-  have h1 : (((a * r + j : ℤ) - j' : ℤ) : ZMod (2 * ℓ * r)) = 0 := by
-    push_cast
-    rw [← slabStart_natCast, ← hna, map_sub]
-    linear_combination h
-  rw [ZMod.intCast_zmod_eq_zero_iff_dvd] at h1
-  obtain ⟨k, hk⟩ := h1
-  push_cast at hk
-  have h2 : (a : ℤ) * r + j - j' ≤ 2 * ℓ * r := by
-    have : ((a : ℤ) + 1) * r ≤ 2 * ℓ * r := by
-      have : (a : ℤ) + 1 ≤ 2 * ℓ := by exact_mod_cast ha1
-      gcongr
-    have : (j : ℤ) ≤ r := by exact_mod_cast hj
-    linarith
-  have h3 : 0 ≤ (a : ℤ) * r + j - j' := by
-    have : (1 : ℤ) * r ≤ a * r := by
-      have : (1 : ℤ) ≤ a := by exact_mod_cast Nat.one_le_iff_ne_zero.2 ha0
-      gcongr
-    have : (j' : ℤ) ≤ r := by exact_mod_cast hj'
-    linarith [Int.natCast_nonneg j]
-  have hR : (0 : ℤ) < 2 * ℓ * r := by positivity
-  have hk0 : 0 ≤ k := by
-    by_contra! h4
-    nlinarith
-  have hk1 : k ≤ 1 := by
-    by_contra! h4
-    nlinarith
-  have hjr : (j : ℤ) ≤ r := by exact_mod_cast hj
-  have hjr' : (j' : ℤ) ≤ r := by exact_mod_cast hj'
-  have hr' : (0 : ℤ) < r := by exact_mod_cast hr
-  obtain rfl | rfl : k = 0 ∨ k = 1 := by omega
-  · -- `n = n' + 1`
-    left
-    have h4 : a = 1 := by
-      by_contra h5
-      have h6 : (2 : ℤ) ≤ a := by exact_mod_cast (by omega : 2 ≤ a)
-      nlinarith [Int.natCast_nonneg j]
-    rw [h4] at hna hk
-    have h5 : j = 0 := by push_cast at hk; omega
-    refine ⟨?_, by rw [h5, Nat.cast_zero, add_zero]⟩
-    rw [Nat.cast_one] at hna
-    linear_combination -hna
-  · -- `n = n' - 1`
-    right
-    have h4 : a = 2 * ℓ - 1 := by
-      by_contra h5
-      have h6 : (a : ℤ) + 2 ≤ 2 * ℓ := by exact_mod_cast (by omega : a + 2 ≤ 2 * ℓ)
-      nlinarith [Int.natCast_nonneg j']
-    have h7 : (a : ℤ) = 2 * ℓ - 1 := by omega
-    have h5 : j' = 0 := by
-      rw [h7] at hk
-      have : (2 * (ℓ : ℤ) - 1) * r = 2 * ℓ * r - r := by ring
-      omega
-    refine ⟨?_, by rw [h, h5, Nat.cast_zero, add_zero]⟩
-    have h8 : (a : ZMod (2 * ℓ)) = -1 := by
-      have h9 := ZMod.natCast_self (2 * ℓ)
-      rw [h4, Nat.cast_sub (by omega), h9, Nat.cast_one, zero_sub]
-    rw [h8] at hna
-    linear_combination hna
-
-end Times
 
 /-! ### The factor of a cell -/
 

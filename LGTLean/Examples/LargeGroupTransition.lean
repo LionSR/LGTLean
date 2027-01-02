@@ -39,7 +39,8 @@ extends the bounds of the slopes to all `b ≥ 0`.
 **What is not proved.** The theorem is about the energy per plaquette and the mean number of the
 excited plaquettes. It says nothing on gaps, on the number of the low levels or on the string
 tension. The ground states of the infinite plane at `b_c` are in
-`LGTLean/Examples/LargeGroupPlaneStates.lean`. How large `L` has to be depends on `G`, `a`, `b` and `δ`.
+`LGTLean/Examples/LargeGroupPlaneStates.lean`. How large `L` has to be depends on `G`, `a`, `b` and
+`δ`.
 The order `q₀` from which it holds is not computed here; the constant of this proof gives about
 `10 ^ 4900`. The electric term is the projection on zero flux, and not the Casimir operator of a
 compact group.
@@ -168,9 +169,7 @@ theorem IsGroundState.isTop {a b E₀ : ℝ}
     set y := U φ with hy
     have hyE : waveHamiltonian (squareTorus L) (squareTorusPlaquettes L) a b y = (E₀ : ℂ) • y := by
       rw [hy, hU, ← waveEquiv_projectionHamiltonian]
-      have := h.energy
-      rw [torusProjectionHamiltonian] at this
-      rw [this, map_smul]
+      rw [h.energy, map_smul]
     have hy0 : ∃ g, ‖y g‖ ≠ 0 := by
       by_contra! h0
       refine h.ne_zero (U.map_eq_zero_iff.1 ?_)
@@ -223,9 +222,7 @@ theorem waveEigen_re_im {a b E₀ : ℝ}
         ((2 * a * L ^ 2 + b * L ^ 2 - E₀ : ℝ) : ℂ) * y g := fun g ↦ by
     have hyE : waveHamiltonian (squareTorus L) (squareTorusPlaquettes L) a b y = (E₀ : ℂ) • y := by
       rw [hy, ← waveEquiv_projectionHamiltonian]
-      have := h
-      rw [torusProjectionHamiltonian] at this
-      rw [this, map_smul]
+      rw [h, map_smul]
     have h1 := congrFun (congrArg WithLp.ofLp hyE) g
     rw [waveHamiltonian_apply, PiLp.smul_apply, smul_eq_mul] at h1
     push_cast at h1 ⊢

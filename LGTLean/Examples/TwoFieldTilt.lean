@@ -63,13 +63,6 @@ theorem circleWeight_tilt [DecidableEq G] (x y b u u' : ℝ) (g : LongHist G ℓ
   rw [mul_sum, Real.exp_sum, ← prod_mul_distrib]
   exact prod_congr rfl fun t _ ↦ by ring
 
-/-- The times as slabs and steps. -/
-theorem sum_slab (F : ZMod (2 * m * r) → ℝ) :
-    ∑ n : ZMod (2 * m), ∑ j ∈ range r, F (slabStart m r n + (j : ℕ)) = ∑ t, F t := by
-  refine Real.exp_injective ?_
-  rw [Real.exp_sum, Real.exp_sum, ← prod_slab]
-  exact prod_congr rfl fun n _ ↦ Real.exp_sum _ _
-
 /-- **Pairs of a link and a step in given cells**: a link is in two plaquettes. -/
 theorem card_mul_le_sum {F : (ZMod (2 * ℓ) × ZMod (2 * ℓ)) × Bool → ZMod (2 * m * r) → ℝ}
     (hF : ∀ e t, 0 ≤ F e t) (B : Finset (LongCell ℓ m))

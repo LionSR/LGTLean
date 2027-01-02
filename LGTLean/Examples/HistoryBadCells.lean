@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Examples.HistoryChessboard
+import LGTLean.Net.ClosedSums
 import LGTLean.Models.PhysicalDimension.TruncatedU1Chain
 import LGTLean.Net.LinkHistorySum
 
@@ -65,35 +66,6 @@ theorem prod_prod_sideSet {L : ℕ} [NeZero L] (hL : 2 ≤ L)
     simp only [Fintype.prod_bool, prod_mul_distrib]
   simp only [h0, prod_mul_distrib, h1, h2, h3, prod_pow]
   ring
-
-section Times
-
-variable {ℓ r : ℕ} [NeZero ℓ] [NeZero r]
-
-/-- The times as slabs and steps. -/
-theorem prod_slab (F : ZMod (2 * ℓ * r) → ℝ) :
-    ∏ n : ZMod (2 * ℓ), ∏ j ∈ range r, F (slabStart ℓ r n + (j : ℕ)) = ∏ t, F t := by
-  have hr : 0 < r := NeZero.pos r
-  set ψ : ZMod (2 * ℓ) × Fin r → ZMod (2 * ℓ * r) := fun q ↦ slabStart ℓ r q.1 + (q.2 : ℕ) with hψ
-  have hsurj : Surjective ψ := fun t ↦ by
-    refine ⟨((t.val / r : ℕ), ⟨t.val % r, Nat.mod_lt _ hr⟩), ?_⟩
-    simp only [hψ]
-    have h1 := congrArg (Nat.cast : ℕ → ZMod (2 * ℓ * r)) (Nat.div_add_mod' t.val r)
-    rw [ZMod.natCast_zmod_val] at h1
-    rw [slabStart_natCast, ← Nat.cast_mul, ← Nat.cast_add]
-    exact h1
-  have hbij : Bijective ψ := (Fintype.bijective_iff_surjective_and_card ψ).2 ⟨hsurj, by
-    simp [ZMod.card]⟩
-  rw [← hbij.prod_comp F, Fintype.prod_prod_type]
-  exact prod_congr rfl fun n _ ↦ prod_range _
-
-theorem prod_range_eq (R : ℕ) [NeZero R] (F : ZMod R → ℝ) :
-    ∏ t ∈ range R, F ((t : ℕ) : ZMod R) = ∏ t, F t :=
-  prod_bij' (fun t _ ↦ ((t : ℕ) : ZMod R)) (fun t _ ↦ t.val) (fun _ _ ↦ mem_univ _)
-    (fun _ _ ↦ mem_range.2 (ZMod.val_lt _)) (fun _ ht ↦ ZMod.val_cast_of_lt (mem_range.1 ht))
-      (fun _ _ ↦ ZMod.natCast_zmod_val _) fun _ _ ↦ rfl
-
-end Times
 
 /-! ### The weight of a history -/
 
@@ -427,37 +399,6 @@ end Bound
 section Total
 
 variable {G : Type*} [Group G] [Fintype G] [DecidableEq G] {ℓ r : ℕ} [NeZero ℓ] [NeZero r]
-
-/-- The closed histories of one link. -/
-theorem le_sum_link (R : ℕ) [NeZero R] (x : ℝ) : (1 + Fintype.card G * x) ^ R ≤
-    ∑ h : ZMod R → G, ∏ t, (x + if h (t + 1) = h t then 1 else 0) := by
-  obtain ⟨n, rfl⟩ : ∃ n, R = n + 1 := Nat.exists_eq_succ_of_ne_zero (NeZero.ne R)
-  set q : ℝ := (Fintype.card G : ℝ) with hq
-  have hq0 : 0 < q := Nat.cast_pos.2 Fintype.card_pos
-  set A : Matrix G G ℝ := Matrix.of fun a b ↦ x + if b = a then 1 else 0 with hA
-  have hpow : ∀ k a b, (A ^ k) a b = (if b = a then 1 else 0) + ((1 + q * x) ^ k - 1) / q :=
-    fun k ↦ by
-      induction k with
-      | zero => intro a b; simp [Matrix.one_apply, eq_comm]
-      | succ k ih =>
-        intro a b
-        have hA' : ∀ c, A c b = x + if b = c then 1 else 0 := fun _ ↦ rfl
-        rw [pow_succ, Matrix.mul_apply]
-        simp only [ih, hA', add_mul, mul_add, sum_add_distrib, ite_mul, one_mul, zero_mul, mul_ite,
-          mul_one, mul_zero, sum_ite_eq', sum_ite_eq, sum_const, card_univ, nsmul_eq_mul, mem_univ,
-          ite_true, ← hq]
-        split_ifs <;> field_simp <;> ring
-  have h1 : ∑ h : ZMod (n + 1) → G, ∏ t, (x + if h (t + 1) = h t then 1 else 0) =
-      (A ^ (n + 1)).trace := sum_prod_cyclic_eq_trace_pow A n
-  rw [h1, Matrix.trace]
-  simp only [Matrix.diag_apply, hpow, ite_true, sum_const, card_univ, nsmul_eq_mul, ← hq]
-  have h2 : (1 : ℝ) ≤ q := by
-    rw [hq]
-    exact_mod_cast Nat.one_le_iff_ne_zero.2 (Fintype.card_ne_zero (α := G))
-  have h3 : q * (1 + ((1 + q * x) ^ (n + 1) - 1) / q) = q + ((1 + q * x) ^ (n + 1) - 1) := by
-    field_simp
-  rw [h3]
-  linarith
 
 /-- **The weight of all histories from below.** -/
 theorem le_closedSum_false {x w : ℝ} (hx : 0 ≤ x) (hw : 1 ≤ w) :

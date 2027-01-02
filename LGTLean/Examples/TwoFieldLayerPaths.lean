@@ -5,6 +5,7 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Examples.TwoFieldChains
 import LGTLean.Net.LayerPaths
+import LGTLean.Net.LayerSums
 
 /-!
 # Paths with few good cells on the torus
@@ -25,7 +26,7 @@ noncomputable section
 
 namespace LGT.MatterCells
 
-open GroupElement HistoryCells CellChessboard EventHistory Surface
+open GroupElement HistoryCells CellChessboard EventHistory Surface ChainCount
 
 variable {G : Type*} [Group G] [Fintype G] [DecidableEq G] {ℓ : ℕ} [NeZero ℓ]
 
@@ -57,17 +58,6 @@ theorem exists_offset_of_corner {p p' v : ZMod L × ZMod L} (h : v ∈ corners p
     rw [Nat.cast_sub (by omega)]
     push_cast
     linear_combination h2 - h2'
-
-/-- A bound for the number of elements of a set, if they are determined by a parameter. -/
-theorem card_le_of_param {I Y : Type*} [Fintype I] [Fintype Y] {S : Finset I}
-    (F : I → Y → Prop) (h : ∀ i ∈ S, ∃ y, F i y) (hF : ∀ i i' y, F i y → F i' y → i = i') :
-    #S ≤ Fintype.card Y := by
-  classical
-  have h1 : ∀ i : S, ∃ y, F i.val y := fun i ↦ h _ i.property
-  choose f hf using h1
-  have h2 : Injective f := fun i i' hii ↦ Subtype.ext (hF _ _ _ (hf i) (hii ▸ hf i'))
-  have h3 := Fintype.card_le_of_injective f h2
-  rwa [Fintype.card_coe] at h3
 
 end Count
 

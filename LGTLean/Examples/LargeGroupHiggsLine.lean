@@ -21,9 +21,9 @@ vertex is nearly `min (2a + 2h) (min (b + 2h) (2a + J))` for large `q`: topologi
 confinement and the Higgs regime.
 
 * `LGT.GroupElement.exists_corner_field`: **for all finite groups of large order the energy per
-  vertex, as a function of `h`, has exactly one corner `h_c`**, near
-  `h* = (2a + J - min (2a) b) / 2`. The mean density of the links with `g_e ≠ 1` is at least `1 - ε`
-  before `h_c` and at most `ε` after it.
+  vertex, as a function of `h`, has exactly one corner `h_c` with a jump of the slope of more than
+  `2 ε`**, near `h* = (2a + J - min (2a) b) / 2`. The mean density of the links with `g_e ≠ 1` is at
+  least `1 - ε` before `h_c` and at most `ε` after it.
 * `LGT.GroupElement.exists_corner_plaquette`: the same for `b`, near
   `b* = min (2a + 2h) (2a + J) - 2h`, with the density of the plaquettes with nontrivial holonomy.
 * `LGT.GroupElement.exists_confinement_higgs`: **for `2a > b` the corner in `h` is between
@@ -47,9 +47,9 @@ bound of the energy gives the place.
 
 **What is not proved.** Nothing on gaps, on the number of the low levels, or on what the corner
 means for a string tension. The quotients of the couplings are bounded by `q^(1/200)`: for
-larger `a` and `h` nothing is said, and there the line of these corners has to end if the gap
-is uniform (`docs/conjectures/large_group_two_fields.md`, section 7; not in Lean). `q₀` is not
-computed.
+larger `a` and `h` nothing is said here. There the line of these corners ends, see
+`LGT.GroupElement.exists_line_ends`. `q₀` is not computed; for `ε ≤ 1/4` the numbers of the proof
+(`LGT.GroupElement.exists_order`) need more than `10^22000` elements.
 -/
 
 open Finset Function Filter Topology
@@ -127,17 +127,6 @@ section Energy
 variable {G : Type*} [Group G] [Fintype G] [DecidableEq G]
 
 open MatterCells (rate pot Var)
-
-theorem IsLowest.energy_unique {L : ℕ} [NeZero L] {a b J h E₀ E₁ : ℝ}
-    {f f' : EuclideanSpace ℂ ((ZMod L × ZMod L) × Bool → G)} (hf : IsLowest a b J h E₀ f)
-    (hf' : IsLowest a b J h E₁ f') : E₀ = E₁ := by
-  have key : ∀ {E₀ E₁ : ℝ} {f f' : EuclideanSpace ℂ ((ZMod L × ZMod L) × Bool → G)},
-      IsLowest a b J h E₀ f → IsLowest a b J h E₁ f' → E₀ ≤ E₁ := fun {E₀ E₁ f f'} hf hf' ↦ by
-    have hn : 0 < ‖f'‖ ^ 2 := by have := hf'.ne_zero; positivity
-    have h1 := hf.lowest f'
-    rw [re_inner_eq a b J h hf'.ne_zero, ← hf'.energy_eq] at h1
-    exact le_of_mul_le_mul_right h1 hn
-  exact le_antisymm (key hf hf') (key hf' hf)
 
 /-- **The energy at other couplings**, from any ground state: the densities are slopes. -/
 theorem IsLowest.energy_le_add {L : ℕ} [NeZero L] {a b b' J h h' E₀ E₁ : ℝ}

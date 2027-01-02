@@ -21,10 +21,13 @@ vertex. Let `h_c` be the field at which the slope of the energy per vertex jumps
   lowest energies for `h` and for a field at the distance `λ` is that of one regime, up to
   `λ L² / 32`.
 * `LGT.GroupElement.exists_gap_of_corner`: the same on both sides of a corner of the energy.
-* `LGT.GroupElement.exists_gap_of_ne`: **for a group of large order and every `h ≠ h_c` there is
+* `LGT.GroupElement.exists_corner_gap`, and without the energy
+  `LGT.GroupElement.exists_gap_of_ne`: **for a group of large order and every `h ≠ h_c` there is
   one ground state with the gap `s / (2 ^ 22 K)` on all tori of even size `L ≥ L₀(h)`**, which does
-  not depend on `L`, `q` or `h`; and for every `g > 0` there are fields arbitrarily near `h_c` and
-  arbitrarily large tori without a gap `g`.
+  not depend on `L`, `q` or `h`, if the quotients of the couplings are at most `K` and
+  `s ≤ K (2a - b)`, `s` the least coupling, so that the small fields are in the confined regime; and
+  for every `g > 0` there are fields arbitrarily near `h_c` and arbitrarily large tori without a gap
+  `g`.
 
 Two copies of a history of events cannot be exchanged only if they are in different regimes on each
 of `M₀ / 4` layers, for a time `M₀`. Then one of them is in the regime that is not that of the
@@ -205,12 +208,20 @@ theorem exists_gap_of_corner {G : Type*} [Group G] [Fintype G] [DecidableEq G] {
     have h12 := mul_le_mul_of_nonneg_right hsl hV.le
     linarith
 
-/-- **One ground state with a gap at every field `h ≠ h_c`**, on all tori of large even size. For
-every `g > 0` there are fields near `h_c` and large tori without a gap `g`. -/
-theorem exists_gap_of_ne {K : ℝ} (hK : 1 ≤ K) : ∃ q₀ : ℕ,
+/-- **The corner of the energy and the gap.** The lowest energy per vertex has a limit `e h` with
+one corner `h_c`: its slopes are at least `2 (1 - 1/128)` before `h_c` and at most `2/128` after it.
+At every field `h ≠ h_c` there is one ground state with the gap `s / (2 ^ 22 K)` on all tori of
+large even size. For every `g > 0` there are fields near `h_c` and large tori without a gap `g`. -/
+theorem exists_corner_gap {K : ℝ} (hK : 1 ≤ K) : ∃ q₀ : ℕ,
     ∀ (G : Type*) [Group G] [Fintype G] [DecidableEq G], q₀ ≤ Fintype.card G →
     ∀ s a b J : ℝ, 0 < s → s ≤ a → s ≤ b → s ≤ J → a ≤ K * s → J ≤ K * s → s ≤ K * (2 * a - b) →
-    ∃ h_c : ℝ, 0 < h_c ∧ |h_c - (2 * a + J - b) / 2| ≤ (2 * a + J) / √(Fintype.card G) ∧
+    ∃ (e : ℝ → ℝ) (h_c : ℝ),
+      (∀ h, 0 ≤ h → ∀ E₀ : ℕ → ℝ, (∀ (L : ℕ) [NeZero L], 2 ≤ L →
+        ∃ f : EuclideanSpace ℂ ((ZMod L × ZMod L) × Bool → G), IsLowest a b J h (E₀ L) f) →
+          Tendsto (fun L : ℕ ↦ E₀ L / (L : ℝ) ^ 2) atTop (𝓝 (e h))) ∧
+      (∀ x y, 0 ≤ x → x < y → y < h_c → 2 * (1 - 1 / 128) * (y - x) ≤ e y - e x) ∧
+      (∀ x y, h_c < x → x < y → e y - e x ≤ 2 * (1 / 128) * (y - x)) ∧
+      0 < h_c ∧ |h_c - (2 * a + J - b) / 2| ≤ (2 * a + J) / √(Fintype.card G) ∧
       (∀ h : ℝ, 0 ≤ h → h ≠ h_c → ∃ L₀ : ℕ, ∀ (ℓ : ℕ) [NeZero ℓ], L₀ ≤ 2 * ℓ →
         HasGap G (2 * ℓ) a b J h (s / (2 ^ 22 * K))) ∧
       ∀ g r : ℝ, 0 < g → 0 < r → ∀ L₀ : ℕ, ∃ h : ℝ, |h - h_c| < r ∧ ∃ L : ℕ, L₀ ≤ L ∧ L ≠ 0 ∧
@@ -229,9 +240,24 @@ theorem exists_gap_of_ne {K : ℝ} (hK : 1 ≤ K) : ∃ q₀ : ℕ,
   obtain ⟨e, h_c, he, -, hc1, hc0, hj1, hj2, -⟩ := hq₂ G ((le_max_right _ _).trans hG) a b J ha hb
     hJ ((max_le haK hJK).trans (mul_le_mul h3 (le_min (le_min hsa hsb) hsJ) hs.le (by positivity)))
   rw [min_eq_right hba] at hc1
-  exact ⟨h_c, hc0, hc1, fun h hh hne ↦ exists_gap_of_corner hK h1 h2 h4 h5 h6 hs hsa hsb hsJ haK hJK
-    hab he hc0 hj1 hj2 hh hne, fun g r hg hr L₀ ↦
+  exact ⟨e, h_c, he, hj1, hj2, hc0, hc1, fun h hh hne ↦ exists_gap_of_corner hK h1 h2 h4 h5 h6 hs
+    hsa hsb hsJ haK hJK hab he hc0 hj1 hj2 hh hne, fun g r hg hr L₀ ↦
       exists_not_hasGap_of_corner ha hb hJ (by norm_num) he hc0 hj1 hj2 hg hr L₀⟩
+
+/-- **One ground state with a gap at every field `h ≠ h_c`**, on all tori of large even size. For
+every `g > 0` there are fields near `h_c` and large tori without a gap `g`. -/
+theorem exists_gap_of_ne {K : ℝ} (hK : 1 ≤ K) : ∃ q₀ : ℕ,
+    ∀ (G : Type*) [Group G] [Fintype G] [DecidableEq G], q₀ ≤ Fintype.card G →
+    ∀ s a b J : ℝ, 0 < s → s ≤ a → s ≤ b → s ≤ J → a ≤ K * s → J ≤ K * s → s ≤ K * (2 * a - b) →
+    ∃ h_c : ℝ, 0 < h_c ∧ |h_c - (2 * a + J - b) / 2| ≤ (2 * a + J) / √(Fintype.card G) ∧
+      (∀ h : ℝ, 0 ≤ h → h ≠ h_c → ∃ L₀ : ℕ, ∀ (ℓ : ℕ) [NeZero ℓ], L₀ ≤ 2 * ℓ →
+        HasGap G (2 * ℓ) a b J h (s / (2 ^ 22 * K))) ∧
+      ∀ g r : ℝ, 0 < g → 0 < r → ∀ L₀ : ℕ, ∃ h : ℝ, |h - h_c| < r ∧ ∃ L : ℕ, L₀ ≤ L ∧ L ≠ 0 ∧
+        ∀ [NeZero L], ¬ HasGap G L a b J h g := by
+  obtain ⟨q₀, hq₀⟩ := exists_corner_gap hK
+  refine ⟨q₀, fun G _ _ _ hG s a b J hs hsa hsb hsJ haK hJK hab ↦ ?_⟩
+  obtain ⟨-, h_c, -, -, -, h⟩ := hq₀ G hG s a b J hs hsa hsb hsJ haK hJK hab
+  exact ⟨h_c, h⟩
 
 end LGT.GroupElement
 

@@ -132,13 +132,6 @@ theorem isTwoPhase_law {x w δ v : ℝ} (hx : 0 ≤ x) (hrx : r * x ≤ 1) (hw :
 
 /-! ### The density of the flat plaquettes -/
 
-/-- The sum over the slabs. -/
-theorem sum_slab (F : ZMod (2 * ℓ * r) → ℝ) :
-    ∑ n : ZMod (2 * ℓ), ∑ j ∈ range r, F (slabStart ℓ r n + (j : ℕ)) = ∑ t, F t := by
-  have h := prod_slab (ℓ := ℓ) (r := r) fun t ↦ Real.exp (F t)
-  simp only [← Real.exp_sum] at h
-  exact Real.exp_injective h
-
 open scoped Classical in
 /-- **The density of the flat plaquettes, by the cells.** -/
 theorem flatDensity_mul (g : Site ℓ r → G) :

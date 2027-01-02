@@ -14,6 +14,8 @@ The hypotheses `LGT.CubicCells.HasColourFreeDecay` and `LGT.CubicCells.HasColour
 `LGTLean/Net/GroupBadShell.lean` for the clusters with `q` colours on the cubes of a sub-box, if the
 clusters of the quantum Potts model on the space-time torus decay exponentially.
 
+* `LGT.HomogeneousClusters.mean_embed_eq`: the clusters on a part of a graph are those on the graph
+  with closed edges outside of the part.
 * `LGT.HomogeneousClusters.mean_embed_reach_le`: the clusters on a part of a graph are at most those
   on the graph.
 * `LGT.CubicCells.hasColourWiredDecay_of_torus`: a cube and the outside.
@@ -107,6 +109,45 @@ theorem clusterFactor_map {φ : V₀ → V} (hφ : Function.Injective φ) (ι : 
     · exact dite_eq_right h
   · exact dite_eq_right v.property
 
+/-- **The clusters on a part of a graph** are those on the graph with closed edges outside. -/
+theorem mean_embed_eq {φ : V₀ → V} (hφ : Function.Injective φ) (ι : E₀ ↪ E) {I : Finset E₀}
+    (hS : ∀ e ∈ I, ∀ v, v ∈ S (ι e) ↔ ∃ u ∈ S₀ e, φ u = v) {p₀ : E₀ → ℝ} {p : E → ℝ}
+    (hp : ∀ e ∈ I, p (ι e) = p₀ e) (F : Finset E → ℝ) :
+    FactorClusters.mean (clusterFactor G S₀ ∅) (SpinClusters.outerValues I p₀ ∅)
+        (fun O ↦ F (O.map ι)) =
+      FactorClusters.mean (clusterFactor G S ∅) (SpinClusters.outerValues (I.map ι) p ∅) F := by
+  set c : ℝ := (Nat.card ({v // v ∉ Set.range φ} → G) : ℝ) with hc
+  have hc0 : 0 < c := Nat.cast_pos.2 Nat.card_pos
+  -- both means as sums over the subsets of `I`
+  let P : Finset E₀ → ℝ := fun O ↦ (∏ e ∈ I, if e ∈ O then p₀ e else 1 - p₀ e) *
+    clusterFactor G S₀ ∅ O
+  have e1 : ∀ F : Finset E₀ → ℝ, ∑ O, F O * FactorClusters.weight (clusterFactor G S₀ ∅)
+      (SpinClusters.outerValues I p₀ ∅) O = ∑ O ∈ I.powerset, F O * P O := fun F ↦ by
+    rw [FactorClusters.sum_outerValues]
+    simp only [empty_sdiff, union_empty, P]
+  have e2 : ∀ F : Finset E → ℝ, ∑ O, F O * FactorClusters.weight (clusterFactor G S ∅)
+      (SpinClusters.outerValues (I.map ι) p ∅) O =
+        c * ∑ O ∈ I.powerset, F (O.map ι) * P O := fun F ↦ by
+    rw [FactorClusters.sum_outerValues, mul_sum]
+    symm
+    refine sum_bij (fun O _ ↦ O.map ι) (fun O hO ↦ mem_powerset.2 (map_subset_map.2
+      (mem_powerset.1 hO))) (fun O _ O' _ h ↦ map_injective ι h) (fun A hA ↦ ?_) fun O hO ↦ ?_
+    · obtain ⟨O, hO, rfl⟩ := subset_map_iff.1 (mem_powerset.1 hA)
+      exact ⟨O, mem_powerset.2 hO, rfl⟩
+    · have hO := mem_powerset.1 hO
+      have h2 := clusterFactor_map (G := G) hφ ι (S := S) (S₀ := S₀) (O := O) fun e he ↦
+        hS e (hO he)
+      have h3 : (∏ e ∈ I.map ι, if e ∈ O.map ι then p e else 1 - p e) =
+          ∏ e ∈ I, if e ∈ O then p₀ e else 1 - p₀ e := by
+        rw [prod_map]
+        exact prod_congr rfl fun e he ↦ by simp only [mem_map', hp e he]
+      simp only [empty_sdiff, union_empty, h2, h3, P, ← hc]
+      ring
+  have e1' := e1 fun _ ↦ 1
+  have e2' := e2 fun _ ↦ 1
+  simp only [one_mul] at e1' e2'
+  rw [FactorClusters.mean, FactorClusters.mean, e1, e2, e1', e2', mul_div_mul_left _ _ hc0.ne']
+
 open scoped Classical in
 /-- **A part of a graph**: a connection has at most the probability in the whole graph. -/
 theorem mean_embed_reach_le {φ : V₀ → V} (hφ : Function.Injective φ) (ι : E₀ ↪ E) {I : Finset E₀}
@@ -116,61 +157,34 @@ theorem mean_embed_reach_le {φ : V₀ → V} (hφ : Function.Injective φ) (ι 
         (fun O ↦ if Reach S₀ O {x} y then 1 else 0) ≤
       FactorClusters.mean (clusterFactor G S ∅) p
         fun O ↦ if Reach S O {φ x} (φ y) then 1 else 0 := by
-  set c : ℝ := (Nat.card ({v // v ∉ Set.range φ} → G) : ℝ) with hc
-  have hc0 : 0 < c := Nat.cast_pos.2 Nat.card_pos
   have hr : ∀ O ⊆ I, Reach S₀ O {x} y → Reach S (O.map ι) {φ x} (φ y) := fun O hO h ↦ by
     induction h with
     | start h => rw [mem_singleton.1 h]; exact .start (mem_singleton_self _)
     | step _ he hu hv ih =>
       exact ih.step (mem_map_of_mem ι he) ((hS _ (hO he) _).2 ⟨_, hu, rfl⟩)
         ((hS _ (hO he) _).2 ⟨_, hv, rfl⟩)
-  set μ := SpinClusters.outerValues (I.map ι) p ∅ with hμ
+  have hr' : ∀ O, Reach S₀ (O ∩ I) {x} y → Reach S (O.map ι) {φ x} (φ y) := fun O h ↦
+    (hr _ inter_subset_right h).mono (map_subset_map.2 inter_subset_left)
+  have hq := SpinClusters.outerValues_nonneg (I.map ι) hp0 ∅
+  have hq0 : ∀ e, 0 ≤ SpinClusters.outerValues I p₀ ∅ e ∧
+      SpinClusters.outerValues I p₀ ∅ e ≤ 1 := fun e ↦ by
+    by_cases he : e ∈ I
+    · rw [SpinClusters.outerValues, ite_eq_left he, ← hp e he]
+      exact ⟨hp0 _, hp1 _⟩
+    · simp [SpinClusters.outerValues, he]
   have h1 : FactorClusters.mean (clusterFactor G S₀ ∅) (SpinClusters.outerValues I p₀ ∅)
-      (fun O ↦ if Reach S₀ O {x} y then 1 else 0) ≤ FactorClusters.mean (clusterFactor G S ∅) μ
-        fun O ↦ if Reach S O {φ x} (φ y) then 1 else 0 := by
-    -- both means as sums over the subsets of `I`
-    let P : Finset E₀ → ℝ := fun O ↦ (∏ e ∈ I, if e ∈ O then p₀ e else 1 - p₀ e) *
-      clusterFactor G S₀ ∅ O
-    have e1 : ∀ F : Finset E₀ → ℝ, ∑ O, F O * FactorClusters.weight (clusterFactor G S₀ ∅)
-        (SpinClusters.outerValues I p₀ ∅) O = ∑ O ∈ I.powerset, F O * P O := fun F ↦ by
-      rw [FactorClusters.sum_outerValues]
-      simp only [empty_sdiff, union_empty, P]
-    have e2 : ∀ F : Finset E → ℝ, ∑ O, F O * FactorClusters.weight (clusterFactor G S ∅) μ O =
-        c * ∑ O ∈ I.powerset, F (O.map ι) * P O := fun F ↦ by
-      rw [hμ, FactorClusters.sum_outerValues, mul_sum]
-      symm
-      refine sum_bij (fun O _ ↦ O.map ι) (fun O hO ↦ mem_powerset.2 (map_subset_map.2
-        (mem_powerset.1 hO))) (fun O _ O' _ h ↦ map_injective ι h) (fun A hA ↦ ?_) fun O hO ↦ ?_
-      · obtain ⟨O, hO, rfl⟩ := subset_map_iff.1 (mem_powerset.1 hA)
-        exact ⟨O, mem_powerset.2 hO, rfl⟩
-      · have hO := mem_powerset.1 hO
-        have h2 := clusterFactor_map (G := G) hφ ι (S := S) (S₀ := S₀) (O := O) fun e he ↦
-          hS e (hO he)
-        have h3 : (∏ e ∈ I.map ι, if e ∈ O.map ι then p e else 1 - p e) =
-            ∏ e ∈ I, if e ∈ O then p₀ e else 1 - p₀ e := by
-          rw [prod_map]
-          exact prod_congr rfl fun e he ↦ by simp only [mem_map', hp e he]
-        simp only [empty_sdiff, union_empty, h2, h3, P, ← hc]
-        ring
-    have hP : 0 ≤ ∑ O ∈ I.powerset, P O ∧ ∀ O ∈ I.powerset, 0 ≤ P O := by
-      have h2 : ∀ O ∈ I.powerset, 0 ≤ P O := fun O _ ↦ mul_nonneg (prod_nonneg fun e he ↦ by
-        have h3 := hp0 (ι e)
-        have h4 := hp1 (ι e)
-        rw [hp e he] at h3 h4
-        split_ifs
-        exacts [h3, sub_nonneg.2 h4]) ((clusterFactor G S₀ ∅).nonneg _)
-      exact ⟨sum_nonneg h2, h2⟩
-    have e1' := e1 fun _ ↦ 1
-    have e2' := e2 fun _ ↦ 1
-    simp only [one_mul] at e1' e2'
-    rw [FactorClusters.mean, FactorClusters.mean, e1, e2, e1', e2', mul_div_mul_left _ _ hc0.ne']
-    refine div_le_div_of_nonneg_right (sum_le_sum fun O hO ↦ ?_) hP.1
-    refine mul_le_mul_of_nonneg_right ?_ (hP.2 O hO)
-    by_cases h : Reach S₀ O {x} y
-    · rw [ite_eq_left h, ite_eq_left (hr O (mem_powerset.1 hO) h)]
+      (fun O ↦ if Reach S₀ O {x} y then 1 else 0) ≤ FactorClusters.mean (clusterFactor G S ∅)
+        (SpinClusters.outerValues (I.map ι) p ∅)
+          fun O ↦ if Reach S O {φ x} (φ y) then 1 else 0 := by
+    rw [← mean_embed_eq (G := G) hφ ι hS hp,
+      FactorClusters.mean_outerValues_eq_of_agree (F := fun O ↦ if Reach S₀ O {x} y then (1 : ℝ)
+        else 0) (G := fun O ↦ if Reach S₀ (O ∩ I) {x} y then (1 : ℝ) else 0) fun A hA ↦ by
+          simp only [empty_sdiff, union_empty, inter_eq_left.2 hA]]
+    refine FactorClusters.mean_mono (fun e ↦ (hq0 e).1) (fun e ↦ (hq0 e).2) fun O ↦ ?_
+    by_cases h : Reach S₀ (O ∩ I) {x} y
+    · rw [ite_eq_left h, ite_eq_left (hr' O h)]
     · rw [ite_eq_right h]; split_ifs <;> norm_num
-  refine h1.trans (FactorClusters.mean_le_mean (SpinClusters.outerValues_nonneg _ hp0 _) hp1
-    (fun e ↦ ?_) (monotone_reach _ _))
+  refine h1.trans (FactorClusters.mean_le_mean hq hp1 (fun e ↦ ?_) (monotone_reach _ _))
   rw [SpinClusters.outerValues]
   split_ifs with h2 h3
   exacts [le_rfl, (notMem_empty e h3).elim, hp0 e]

@@ -402,20 +402,6 @@ theorem total_true_le {x y b n s w Λ μ κ A B : ℝ} (hx : 0 ≤ x) (hy : 0 �
 
 /-! ### The weight of all histories -/
 
-/-- The histories of independent variables. -/
-theorem le_sum_steps {V : Type*} [Fintype V] [DecidableEq V] (R : ℕ) [NeZero R] {z : V → ℝ}
-    (hz : ∀ e, 0 ≤ z e) : ∏ e, (1 + Fintype.card G * z e) ^ R ≤
-      ∑ g : V × ZMod R → G, ∏ t, ∏ e, (z e + if g (e, t + 1) = g (e, t) then 1 else 0) := by
-  have h1 : ∑ g : V × ZMod R → G, ∏ t, ∏ e, (z e + if g (e, t + 1) = g (e, t) then 1 else 0) =
-      ∑ γ : V → ZMod R → G, ∏ e, ∏ t, (z e + if γ e (t + 1) = γ e t then 1 else 0) :=
-    Fintype.sum_equiv (Equiv.curry _ _ _) _ _ fun g ↦ prod_comm
-  have h3 := (prod_univ_sum (fun _ : V ↦ (univ : Finset (ZMod R → G))) fun e γ ↦
-    ∏ t, (z e + if γ (t + 1) = γ t then 1 else 0)).symm
-  rw [Fintype.piFinset_univ] at h3
-  rw [h1, h3]
-  exact prod_le_prod₀ (fun e _ ↦ pow_nonneg (by have := hz e; positivity) _)
-    fun e _ ↦ le_sum_link R (z e)
-
 theorem one_le_weight {L : ℕ} [NeZero L] {β η : ℝ} (hβ : 1 ≤ β) (hη : 1 ≤ η) (U : Var L → G) :
     1 ≤ weight β η U := by
   refine one_le_mul_of_one_le_of_one_le (one_le_prod₀ fun p _ ↦ ?_) (one_le_prod₀ fun e _ ↦ ?_) <;>

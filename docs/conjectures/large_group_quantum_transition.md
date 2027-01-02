@@ -33,6 +33,8 @@ and the lower bound holds for every eigenvector, gauge invariant or not.
 
 Where the energy is differentiable, `x` is its slope in `a` per plaquette (Hellmann–Feynman; not in Lean, where the statement is on `x` itself). So for a given accuracy `ε` the slope goes from above `2 - ε` to below `ε` in a window of the width `O(b/(ε√q))` about `a = b/2`. **This is a crossover that becomes sharp for `q → ∞`, for abelian and nonabelian groups. It is not a transition at finite `q`**: these bounds do not exclude that the slope is continuous. That it jumps is section 3.
 
+*A sharper form, in every dimension.* With `x`, `y` the densities of the links with flux and of the plaquettes with nontrivial holonomy, near orthogonality gives `x + y ≥ 1 - 1/√q` for every state, so `E₀/L² ≥ (1 - 1/√q) min(2a, b)`, which implies the bound above. In this form the statement is proved for finite graphs on which all links are in equally many plaquettes (`LGT.GroupElement.exists_lowest_pure`, `Models/PureGauge/LargeGroupEnergy.lean`); `d = 2` and every other dimension (3.10) are instances.
+
 ### 2.1 Two fields: three regimes that meet
 
 Now all wave functions of the links, and
@@ -236,22 +238,57 @@ Up to the bound of `⟨Y(1 - Y)⟩` the Lean proof is the one above, for the law
 3. *The limit `L → ∞`, over all `L`.* Products of the positive eigenvectors of blocks, and `1` on the links that remain, are positive functions `Φ` with `cΦ ≤ MΦ ≤ c'Φ`, so `c ≤ λ ≤ c'` (`LGT.LinkPotential.IsTop.tile`, `LGT.TorusDensity.exists_tendsto`). No boundary terms have to be estimated in a quadratic form.
 4. *The jump.* Lemma 3.2 holds along every filter. It is used along the iterated one, first `r → ∞` and then `L → ∞` (`LGT.HistoryCells.iterated`), so pointwise limits in `b` are enough (`LGT.HistoryCells.exists_jump_eigenvalue`).
 
-### 3.10 `d ≥ 3` space dimensions (outline on paper)
+### 3.10 `d ≥ 3` space dimensions
 
-**Status: an outline, not in Lean and not checked by a second reader.** On `(ℤ/L)^d` each link is in `k = 2(d - 1)` plaquettes, and there are `d` links and `d(d-1)/2` plaquettes at each vertex. The two trial states have the energies `a d (1 - 1/q)` and `b d(d-1)/2 (1 - 1/q)` for each vertex. They are equal at `b = 2a/(d - 1)`.
+**Status: proved in Lean for every `d ≥ 2`**: `LGT.Hypercubic.exists_corner_pure` (`Examples/CubeCornerPure.lean`) and, with the matter field, `LGT.Hypercubic.exists_corner_field` and `LGT.Hypercubic.exists_corner_plaquette` (`Examples/CubeCorner.lean`), for all finite groups of at least `q₀(d, ε)` elements, or `q₀(d, K, ε)` with matter. They are about every function whose values are the limits of the energy per vertex. These limits exist, `LGT.Hypercubic.exists_energyDensity` and `LGT.Hypercubic.exists_pureEnergyDensity` (`Examples/CubeCornerLimit.lean`), by `LGT.GroupElement.exists_energyDensity_dimensions` (`Examples/LargeGroupEnergyDensity.lean`). The error is `ε = C q^{-1/(48·2^d)}`, `C` a number that depends on `d`, and on `K` with matter: `LGT.Hypercubic.exists_corner_pure_rate`, `LGT.Hypercubic.exists_corner_field_rate`, `LGT.Hypercubic.exists_corner_plaquette_rate`. For `d = 2` this is `q^{-1/192}`, in place of `q^{-1/1792}` in Theorem 3.1. The text is the older proof on paper; the Lean proof has the same cells and energies, another count of the histories (`Net/{ConstraintCount,RunConstraints,RunSum}.lean`), and obtains the pure theory from the one with matter for `h = 0` (`LGT.GroupElement.IsPhysicalGround.isLowestTwoField`).
 
-*The two-sided bound.* Give each plaquette the part `a/k` of the electric term of its four links. The proof of section 2 gives, for each plaquette,
+On `(ℤ/L)^d` there are `d` links and `D = d(d-1)/2` plaquettes for each vertex, each link is in `k = 2(d - 1)` plaquettes, and `bk/4 = a` at `b* = 2a/(d - 1)`.
 
-`min(2a/(d-1), b) - √(2ab/((d-1)q)) ≤ E₀/|P| ≤ min(2a/(d-1), b)`.
+*The two-sided bound (Lean: `LGT.GroupElement.exists_groundEnergy_dimensions`, `Examples/LargeGroupDimensions.lean`).* `(1 - 1/√q) m ≤ E₀/L^d ≤ m`, `m = min(da, Db)`, for every finite group and all `d, L ≥ 2`, `a, b ≥ 0`. The densities cross over in a window of the relative width `1/√q` (`LGT.GroupElement.crossover_dimensions`). With the matter field `m = min(da + dh, Db + dh, da + J)` (`LGT.GroupElement.exists_groundEnergy_two_fields_dimensions`).
 
-*The corner.* The same proof should work with these changes.
+*Claim.* For every `d ≥ 2` there are `q₀(d)`, `C_d` and `κ_d > 0`, such that Theorem 3.1 holds on `(ℤ/L)^d` for `q ≥ q₀(d)` with the energy per plaquette, `ε = C_d q^{-κ_d}` and `|b_c - b*| ≤ 2b*/√q`.
 
-* A cell is a unit cube of `(ℤ/L)^d` and a slab, in place of a plaquette and a slab. A single plaquette is not enough for `d ≥ 3`: the reflections in planes through vertices do not carry it to all planes parallel to it. A cube is *ordered* if all its links are the same at the two times and all its plaquettes are flat at both, *disordered* if all its links differ and none of its plaquettes is flat, and bad otherwise. Neighbouring cubes have a link in common, so there is still a bad cell between the two kinds. The plaquettes in a cube are connected through common links, and of two with a common link not one can be ordered and the other disordered. So a bad cube has a bad plaquette in the sense of 3.2.
-* The planes of the reflections contain plaquettes. Given the histories of the links in the planes, the two halves are still independent.
-* The cubes at even vertices have no links in common: `(L/2)^d` of them in each slab in place of the even plaquettes. The choice of a bad plaquette in each is a constant factor for each cube.
-* Lemma 3.3 holds with `1 + 3k` in place of 7, with at most `k + 1` special values, and Lemma 3.4 with `max(bk/4, a) |E|` on the right. Lemma 3.5 does not change. The number of the slabs that is needed depends on `d`.
+**Cells.** A cell is a unit cube of the lattice in space, of dimension `d`, times a slab of time. The cells form the torus `(ℤ/L)^{d+1}`. A plaquette in a slab is ordered, disordered or bad as in 3.2. A cube is *ordered* if all its plaquettes are, *disordered* if all its plaquettes are, and *bad* otherwise. A plaquette as a cell is not enough: the reflections do not carry it to the parallel planes.
 
-That in `d ≥ 3` the flat plaquettes are not independent (five flat faces of a cube make the sixth one flat) does not matter: only an upper bound of the sum over the histories is used, and in it only that a flat plaquette fixes the value of its last link. The result would be a corner at `b_c ≈ 2a/(d - 1)`, for all finite groups with `q ≥ q₀(d)`, with `ε = C_d q^{-κ_d}`, `κ_d > 0`.
+1. *A bad cube has a bad plaquette.* Two plaquettes with a common link are not one ordered and the other disordered, and the plaquettes of a cube are connected through common links.
+2. *Between an ordered and a disordered cube there is a bad one.* Neighbours in space have a face in common, neighbours in time a cube at a time.
+
+**Reflections.** The planes are lattice hyperplanes, or two times. They contain vertices, links and, for `d ≥ 3`, plaquettes. Give each link the share `2^{-(d-1)}` of its factor for each cube that contains it, and each plaquette `2^{-(d-2)}`. Then the weight is a product over closed cells. Given the histories of the links in the planes the two halves are independent, with the same law up to the reflection; a link that is reversed gets the inverse value, which preserves the conjugacy class of a holonomy up to inversion and so "flat". The Schwarz inequality and the chessboard estimate in `d + 1` directions follow as in 3.2.
+
+**The energy of a mixed cube.** This was the step that could fail: a cube with some flat plaquettes, some that are not flat, and no cut on the links of the flat ones. *It does not fail.* At a fixed time and for given types, a flat plaquette has four links of the type `O`, so `1{p flat} ≤ ¼ #(O-links of p) - ¼ 1{p mixed} - 1{p excited}`, and the sum over `p` is
+
+`b · #flat + a n_D ≤ max(bk/4, a) |E| - (b/4) n_mix - b n_ex`, for every `d`. (3.8)
+
+In words: a link without a cut has lost its electric energy `a`, and gets it back only if **all** `k` plaquettes at it are flat. So a mixed plaquette costs at least `b/4` and an excited one, with four constant links, costs `b`. Nothing is gained elsewhere in the cube or outside of it. A cube that is bad without a marked cut, and whose links of the type `D` are all updated, has a mixed or an excited plaquette during the whole slab, and each plaquette is in `2^{d-2}` cubes. The cube therefore costs at least `2^{-(d-2)} b/4` at all couplings, not only near `b*`. For `d = 3`, `a = b = 1` the share of a good cube is `3`, and the exact least costs of a bad one are `1/4` with links of both types (one link of the type `O`), and `1` if all links are of the type `O` (two faces not flat; by the Bianchi identity one alone is impossible). These two numbers are from an enumeration of the `2^{12}` types.
+
+**The entropy.** That for `d ≥ 3` the flat plaquettes are not independent does not matter. Only an upper bound of the sum over the histories is used, and in it only that a flat plaquette fixes the value of its last link. The lower bound `Z ≥ e^{max(Db, da) L^d T}` is that of the two trial states.
+
+**The sum.** A link and its neighbours are `K = 1 + 3k` links, and an update has at most `k + 1` special values. So `J ≤ 2K S + |E|` in place of Lemma 3.3. Lemma 3.5 is about one plaquette and does not change. The cubes at the vertices with even coordinates have no link in common; there are `m = 2^{-d} L^{d+1}` of them in all slabs (`L` even), and if all cells are bad, each of them is. Choosing the bad plaquette in each is a factor of at most `2^{d-2} D` for each cube. With `τ = C log q / min(a, b)` each reason has a weight of at most `q^{-1/(8K)}`, as in 3.5 (there `K = 7`), the link factor is `exp(C_d m q^{-1/(8K)} log q)`, and the values at the time `0` cost `q^{|E|(1 + 1/(4K))}`, `|E| = d 2^d m/L`, which is at most `q^{m/(16K)}` for `L ≥ L₀(d)`, about `17 K d 2^d`. So
+
+`ρ(all cells bad) ≤ (C_d q^{-1/(16K)})^m`, and sets `X` of cells are bad with a probability of at most `u^{|X|}`, `u = (C_d q^{-1/(16K)})^{2^{-d}}`.
+
+For `d = 3`: `K = 13`, `u = C q^{-1/1664}`.
+
+**The rest.** Peierls' argument is made in coordinate planes and holds in `d + 1` directions (`LGT.BadCells.separated_le`, for every dimension). So two plaquettes of any directions, at any two times, are both flat or both not, up to a probability `C_d u^{1/4}`. From there 3.7 and 3.9 apply: the limit `L → ∞` of the energy by blocks with `1` on the links between them, in `d` directions, and Lemma 3.2. *The place of `b_c`:* the energy per plaquette is concave and between `(1 - 1/√q) min(b*, b)` and `min(b*, b)`, so its slopes after `b > b*` are at most `b*/(√q (b - b*))`, and those before `b < b*` at least `1 - b*/(√q (b* - b))`. At the distance `2b*/√q` both bounds are `1/2`. ∎
+
+**With matter.** The inequality of section 4 of `large_group_two_fields.md` is a statement on one plaquette. In `d` dimensions a link gives `1/k` of its terms to each of its plaquettes, and a vertex `1/(4D)` to each of the `4D` pairs of it and a plaquette at it. So the share of a plaquette is that of `d = 2` with `a/(d-1)`, `h/(d-1)`, `J/D` in place of `a`, `h`, `J`, **and the lemma applies word for word**: a plaquette with the wrong types costs at least `min(b, J/D)/4`. The cells are cubes with their vertices. The kinds of good cubes are the three there, and cubes with a common face still have a link with its vertices in common. So the same changes give the corners of section 6 there, for couplings with bounded quotients. Every pair of a mixed cube and a neighbour is covered by the same count; no new case appears.
+
+**What the numerical check covers.** `scripts/numerics/large_group_cubes.py`, `d = 3`: the enumeration above, and for 360 random histories with values in `ℤ₂`, `ℤ₃`, `S₃` and `L = 2, 3` the bound of the marked cuts, (3.8), the five reasons, and points 1 and 2 within a cube. It does not test the sum, and nothing was computed for the case with matter.
+
+**In Lean.**
+
+| step | file |
+|---|---|
+| counting the histories, and the sum over them | `Net/{ConstraintCount,RunConstraints,RunReasons,RunSum}.lean` |
+| reflection positivity and the chessboard for a property of the cells, with a length for each direction | `Net/{SlabTimes,SlabChessboard,ReflectedCells,ClosedSums,ClosedHistories,ChessboardTorus}.lean` |
+| the energy of a mixed plaquette, with matter | `Gauge/SquareMatter.lean` |
+| cubes, their reflections, and bad cubes | `Gauge/Lattices/{HypercubicCells,HypercubicReflections,HypercubicBadCubes,HypercubicCosts}.lean` |
+| two places are in the same phase | `Net/ThreePhaseShare.lean`, `Examples/CubePhases.lean` |
+| the jump of the slope | `Examples/CircleJump.lean` |
+| matter variables in place of the Gauss law, and the pure theory as a case | `Models/PureGauge/{MatterVariables,PureInMatter}.lean` |
+| the place of the corner and the densities | `Examples/{CubeCorner,CubeCornerPure}.lean` |
+
+*Expected and not new as a picture:* for classical pure Potts gauge models with a large finite group in dimension at least three Kotecký and Shlosman prove a first-order transition (Commun. Math. Phys. 83, 493 (1982); abstract read). The claim here is for the ground state of the Hamiltonian.
 
 ## 4. What this does not give
 
