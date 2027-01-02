@@ -12,7 +12,8 @@ import LGTLean.Models.PureGauge.ClassDensity
 For a compact group of matrices and `s > 0` the heat density `p_s`, the kernel of `e^{-s E²}` at the
 identity, is a bounded probability density that is invariant under conjugation and inversion
 (`LGT.YangMills.isClassDensity_heatDensity`). Its upper bound is `p_s(1)`
-(`LGT.YangMills.ofReal_heatDensity_le`). So `1 - e^{-s E²}` is an electric energy in the sense of
+(`LGT.YangMills.ofReal_heatDensity_le`). So `1 - p_s*`, `p_s*` the average of the multiplications
+with the weight `p_s`, is an electric energy in the sense of
 `LGTLean/Models/PureGauge/ClassDensity.lean`.
 -/
 

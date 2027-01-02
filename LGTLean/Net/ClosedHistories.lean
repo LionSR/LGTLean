@@ -48,12 +48,12 @@ section Weight
 variable [Fintype E] [DecidableEq E] [Fintype P] {m r : ℕ} [NeZero m] [NeZero r]
 
 /-- **The weight of a closed history.** -/
-def weight (flat : P → (E → X) → Prop) (x : E → ℝ) (γ : P → ℝ) (g : History E X m r) : ℝ :=
+def weight (flat : P → (E → X) → Prop) (x : E → X → X → ℝ) (γ : P → ℝ) (g : History E X m r) : ℝ :=
   ∏ t, ((∏ e, stepFactor x (conf g t) (conf g (t + 1)) e) * ∏ p, conFactor flat γ (conf g t) p)
 
-variable {flat : P → (E → X) → Prop} {x : E → ℝ} {γ : P → ℝ}
+variable {flat : P → (E → X) → Prop} {x : E → X → X → ℝ} {γ : P → ℝ}
 
-theorem weight_nonneg (hx : ∀ e, 0 ≤ x e) (hγ : ∀ p, 0 ≤ γ p) (g : History E X m r) :
+theorem weight_nonneg (hx : ∀ e a b, 0 ≤ x e a b) (hγ : ∀ p, 0 ≤ γ p) (g : History E X m r) :
     0 ≤ weight flat x γ g :=
   prod_nonneg fun _ _ ↦ mul_nonneg (prod_nonneg fun e _ ↦ stepFactor_nonneg hx _ _ e)
     (prod_nonneg fun p _ ↦ conFactor_nonneg hγ _ p)
@@ -64,7 +64,7 @@ variable {I : Type*} [Fintype I] [DecidableEq I] {ℓ m r : ℕ} [NeZero ℓ] [N
   [Fintype E] [DecidableEq E] [Fintype P] [DecidableEq P]
   {bd : P → Finset E} {flat : P → (E → X) → Prop} {var : (I → ZMod (2 * ℓ)) → Finset E}
   {con : (I → ZMod (2 * ℓ)) → Finset P} {kinds : (I → ZMod (2 * ℓ)) → Finset E → Prop}
-  {x : E → ℝ} {γ : P → ℝ}
+  {x : E → X → X → ℝ} {γ : P → ℝ}
 
 /-- What a history does in a slab. -/
 def slab (g : History E X m r) (n : ZMod (2 * m)) (j : ℕ) (e : E) : X :=
@@ -126,11 +126,13 @@ theorem toPath_injective : Injective (toPath : History E X m r → _) := fun g g
 
 open scoped Classical in
 theorem weight_eq_path (g : History E X m r) : weight flat x γ g = ∏ t ∈ range (2 * m * r),
-    ((∏ e, (x e + if stopped (toPath g) (t + 1) e = stopped (toPath g) t e then 1 else 0)) *
-      ∏ p, conFactor flat γ (stopped (toPath g) (t + 1)) p) := by
+    ((∏ e, (x e (stopped (toPath g) t e) (stopped (toPath g) (t + 1) e) +
+      if stopped (toPath g) (t + 1) e = stopped (toPath g) t e then 1 else 0)) *
+        ∏ p, conFactor flat γ (stopped (toPath g) (t + 1)) p) := by
   have h1 : ∏ t ∈ range (2 * m * r),
-      ((∏ e, (x e + if stopped (toPath g) (t + 1) e = stopped (toPath g) t e then 1 else 0)) *
-        ∏ p, conFactor flat γ (stopped (toPath g) (t + 1)) p) =
+      ((∏ e, (x e (stopped (toPath g) t e) (stopped (toPath g) (t + 1) e) +
+        if stopped (toPath g) (t + 1) e = stopped (toPath g) t e then 1 else 0)) *
+          ∏ p, conFactor flat γ (stopped (toPath g) (t + 1)) p) =
       ∏ t ∈ range (2 * m * r), (fun t : ZMod (2 * m * r) ↦
         (∏ e, stepFactor x (conf g t) (conf g (t + 1)) e) *
           ∏ p, conFactor flat γ (conf g (t + 1)) p) (t : ℕ) := prod_congr rfl fun t ht ↦ by
@@ -169,13 +171,16 @@ theorem isBadCellAt_toPath (𝒮 : System I ℓ bd flat var con kinds x γ) {g :
 
 open scoped Classical in
 /-- **The weight of the histories for which all cells are bad.** -/
-theorem sum_all_bad_le (𝒮 : System I ℓ bd flat var con kinds x γ) {D ξ : E → ℝ} {M : E → ℕ}
-    {κ k v : ℕ} {Λ w η z θ : ℝ} (hD : ∀ e, D e = 1 + x e * Fintype.card X)
+theorem sum_all_bad_le {x : E → ℝ} (hx : ∀ e, 0 ≤ x e) {K : E → X → X → ℝ} {k : ℝ}
+    (hK : RunConstraints.IsStepKernel K k)
+    (𝒮 : System I ℓ bd flat var con kinds (fun e a b ↦ x e * K e a b) γ) {D ξ : E → ℝ} {M : E → ℕ}
+    {κ k' v : ℕ} {Λ w η z θ : ℝ} (hD : ∀ e, D e = 1 + x e * Fintype.card X)
     (H : RunConstraints.IsControlled bd flat var con kinds (fun U ↦ ∏ p, conFactor flat γ U p) D ξ
-      M κ k r Λ w η z) (hθ0 : 0 ≤ θ) (hθ1 : θ ≤ 1) (hθ : ∀ e, (D e ^ r)⁻¹ ≤ θ ^ M e)
+      M κ k' r Λ w η z k) (hθ0 : 0 ≤ θ) (hθ1 : θ ≤ 1) (hθ : ∀ e, (D e ^ r)⁻¹ ≤ θ ^ M e)
     (hv : ∀ y, #(var y) ≤ v) :
     ∑ g : History E X m r, (if ∀ b : SpaceTime I ℓ m,
-        IsBad bd flat var con kinds r (space b) (slab g (b none)) then weight flat x γ g else 0) ≤
+        IsBad bd flat var con kinds r (space b) (slab g (b none)) then
+          weight flat (fun e a b ↦ x e * K e a b) γ g else 0) ≤
       (∏ e, (2 * Fintype.card X * (1 + 2 * (D e - 1) * z) ^ (2 * m * r))) * Λ ^ (2 * m * r) *
         (η + (w ^ r)⁻¹ + v * θ) ^ Fintype.card (SpaceTime I ℓ m) := by
   set C : Finset ((I → ZMod (2 * ℓ)) × ℕ) := univ ×ˢ range (2 * m) with hC
@@ -188,21 +193,21 @@ theorem sum_all_bad_le (𝒮 : System I ℓ bd flat var con kinds x γ) {D ξ : 
     have h2 := Nat.pow_right_injective (le_refl 2) (by exact_mod_cast h1 :
       2 ^ Fintype.card (SpaceTime I ℓ m) = 2 ^ _)
     rw [h2, hC, card_product, card_range, card_univ, ZMod.card]
-  have key := RunConstraints.sum_bad_le (R := 2 * m * r) (C := C) 𝒮.rate_nonneg hD H hθ0 hθ1 hθ hv
-    hCR
+  have key := RunConstraints.sum_bad_le (R := 2 * m * r) (C := C) hK hx hD H hθ0 hθ1 hθ hv hCR
   rw [hcard]
   refine le_trans ?_ key
   set T : (Fin (2 * m * r + 1) → E → X) → ℝ := fun h ↦
     if ∀ y ∈ C, IsBadCellAt bd flat var con kinds r (stopped h) y then
       ∏ t ∈ range (2 * m * r),
-        ((∏ e, (x e + if stopped h (t + 1) e = stopped h t e then 1 else 0)) *
-          ∏ p, conFactor flat γ (stopped h (t + 1)) p) else 0 with hT
+        ((∏ e, (x e * K e (stopped h t e) (stopped h (t + 1) e) +
+          if stopped h (t + 1) e = stopped h t e then 1 else 0)) *
+            ∏ p, conFactor flat γ (stopped h (t + 1)) p) else 0 with hT
   have hT0 : ∀ h, 0 ≤ T h := fun h ↦ by
     simp only [hT]
     split_ifs
     · refine prod_nonneg fun t _ ↦ mul_nonneg (prod_nonneg fun e _ ↦ ?_)
         (prod_nonneg fun p _ ↦ conFactor_nonneg 𝒮.weight_nonneg _ p)
-      have := 𝒮.rate_nonneg e
+      have := 𝒮.rate_nonneg e (stopped h t e) (stopped h (t + 1) e)
       split_ifs <;> positivity
     · exact le_rfl
   calc _ ≤ ∑ g : History E X m r, T (toPath g) := sum_le_sum fun g _ ↦ by
@@ -267,36 +272,51 @@ omit [Fintype I] [DecidableEq I] [NeZero ℓ] [DecidableEq P] in
 /-- **The histories for which the variables in `T` are constant.** If the constraints have a weight
 of at least `w₀` for these values, whatever the other variables are, then the total weight is at
 least that of independent free variables. -/
-theorem le_sum_weight (hx : ∀ e, 0 ≤ x e) (hγ : ∀ p, 0 ≤ γ p) (T : Finset E) (a : E → X) {w₀ : ℝ}
+theorem le_sum_weight {x : E → ℝ} (hx : ∀ e, 0 ≤ x e) {K : E → X → X → ℝ} {k : ℝ}
+    (hK : RunConstraints.IsStepKernel K k) (hγ : ∀ p, 0 ≤ γ p) (T : Finset E) (a : E → X) {w₀ : ℝ}
     (hw₀ : 0 ≤ w₀) (h : ∀ U : E → X, (∀ e ∈ T, U e = a e) → w₀ ≤ ∏ p, conFactor flat γ U p) :
     (w₀ * ∏ e ∈ Tᶜ, (1 + Fintype.card X * x e)) ^ (2 * m * r) ≤
-      ∑ g : History E X m r, weight flat x γ g := by
+      ∑ g : History E X m r, weight flat (fun e a b ↦ x e * K e a b) γ g := by
   classical
+  have hxK : ∀ e a b, 0 ≤ x e * K e a b := fun e a b ↦ mul_nonneg (hx e) (hK.nonneg e a b)
   set V := {e // e ∈ Tᶜ} with hV
   set φ : (V × ZMod (2 * m * r) → X) → History E X m r := fun g y ↦
     if h : y.1 ∈ Tᶜ then g (⟨y.1, h⟩, y.2) else a y.1 with hφ
   have hinj : Injective φ := fun g g' h ↦ funext fun ⟨v, t⟩ ↦ by
     have h1 := congrFun h (v.val, t)
     simpa only [hφ, dif_pos v.property] using h1
-  have h1 := MatterCells.le_sum_steps (G := X) (V := V) (2 * m * r) (z := fun v ↦ x v.val)
-    fun v ↦ hx _
+  have h1 : ∏ v : V, (1 + Fintype.card X * x v.val) ^ (2 * m * r) ≤
+      ∑ g : V × ZMod (2 * m * r) → X, ∏ t, ∏ v : V, (x v.val * K v.val (g (v, t)) (g (v, t + 1)) +
+        if g (v, t + 1) = g (v, t) then 1 else 0) := by
+    have h0 : ∀ N, N = 2 * (m * r) → ∀ [NeZero N],
+        ∏ v : V, (1 + Fintype.card X * x v.val) ^ N ≤ ∑ g : V × ZMod N → X, ∏ t, ∏ v : V,
+          (x v.val * K v.val (g (v, t)) (g (v, t + 1)) +
+            if g (v, t + 1) = g (v, t) then 1 else 0) := by
+      rintro _ rfl _
+      exact MatterCells.le_sum_kernel_steps (G := X) (V := V) (m * r)
+        (K := fun v ↦ K v.val) (fun v ↦ hK.symm _) (fun v ↦ hK.sum_eq _) fun v ↦ hx _
+    exact h0 _ (mul_assoc _ _ _)
   have h2 : ∀ g, w₀ ^ (2 * m * r) *
-      ∏ t, ∏ v : V, (x v.val + if g (v, t + 1) = g (v, t) then 1 else 0) ≤
-        weight flat x γ (φ g) := fun g ↦ by
+      ∏ t, ∏ v : V, (x v.val * K v.val (g (v, t)) (g (v, t + 1)) +
+        if g (v, t + 1) = g (v, t) then 1 else 0) ≤
+          weight flat (fun e a b ↦ x e * K e a b) γ (φ g) := fun g ↦ by
     have h3 : w₀ ^ (2 * m * r) = ∏ _t : ZMod (2 * m * r), w₀ := by
       rw [prod_const, card_univ, ZMod.card]
     rw [h3, ← prod_mul_distrib, weight]
-    have hstep : ∀ t, 0 ≤ ∏ v : V, (x v.val + if g (v, t + 1) = g (v, t) then (1 : ℝ) else 0) :=
+    have hstep : ∀ t, 0 ≤ ∏ v : V, (x v.val * K v.val (g (v, t)) (g (v, t + 1)) +
+        if g (v, t + 1) = g (v, t) then (1 : ℝ) else 0) :=
       fun t ↦ prod_nonneg fun v _ ↦ by
-        have := hx v.val
+        have := hxK v.val (g (v, t)) (g (v, t + 1))
         split_ifs <;> positivity
     refine prod_le_prod₀ (fun t _ ↦ mul_nonneg hw₀ (hstep t)) fun t _ ↦ ?_
     rw [mul_comm]
     refine mul_le_mul ?_ (h _ fun e he ↦ ?_) hw₀
-      (prod_nonneg fun e _ ↦ stepFactor_nonneg hx _ _ e)
+      (prod_nonneg fun e _ ↦ stepFactor_nonneg hxK _ _ e)
     · rw [← prod_mul_prod_compl T]
-      have h4 : ∏ e ∈ Tᶜ, stepFactor x (conf (φ g) t) (conf (φ g) (t + 1)) e =
-          ∏ v : V, (x v.val + if g (v, t + 1) = g (v, t) then 1 else 0) := by
+      have h4 : ∏ e ∈ Tᶜ, stepFactor (fun e a b ↦ x e * K e a b) (conf (φ g) t)
+          (conf (φ g) (t + 1)) e =
+          ∏ v : V, (x v.val * K v.val (g (v, t)) (g (v, t + 1)) +
+            if g (v, t + 1) = g (v, t) then 1 else 0) := by
         rw [← prod_coe_sort Tᶜ]
         refine prod_congr rfl fun v _ ↦ ?_
         have h5 : ∀ t, conf (φ g) t v.val = g (v, t) := fun t ↦ dif_pos v.property
@@ -305,30 +325,32 @@ theorem le_sum_weight (hx : ∀ e, 0 ≤ x e) (hγ : ∀ p, 0 ≤ γ p) (T : Fin
       refine le_mul_of_one_le_left (hstep t) (one_le_prod₀ fun e he ↦ ?_)
       have h5 : ∀ t, conf (φ g) t e = a e := fun t ↦ dif_neg fun h ↦ (mem_compl.1 h) he
       rw [stepFactor, h5, h5, if_pos rfl]
-      exact le_add_of_nonneg_left (hx e)
+      exact le_add_of_nonneg_left (hxK e _ _)
     · exact dif_neg fun h ↦ (mem_compl.1 h) he
   calc _ = w₀ ^ (2 * m * r) * ∏ v : V, (1 + Fintype.card X * x v.val) ^ (2 * m * r) := by
         rw [mul_pow, ← prod_pow, ← prod_coe_sort Tᶜ]
     _ ≤ w₀ ^ (2 * m * r) * ∑ g : V × ZMod (2 * m * r) → X,
-          ∏ t, ∏ v : V, (x v.val + if g (v, t + 1) = g (v, t) then 1 else 0) :=
+          ∏ t, ∏ v : V, (x v.val * K v.val (g (v, t)) (g (v, t + 1)) +
+            if g (v, t + 1) = g (v, t) then 1 else 0) :=
         mul_le_mul_of_nonneg_left h1 (pow_nonneg hw₀ _)
-    _ ≤ ∑ g, weight flat x γ (φ g) := by
+    _ ≤ ∑ g, weight flat (fun e a b ↦ x e * K e a b) γ (φ g) := by
         rw [mul_sum]
         exact sum_le_sum fun g _ ↦ h2 g
-    _ = ∑ g ∈ univ.image φ, weight flat x γ g := (sum_image fun g _ g' _ h ↦ hinj h).symm
-    _ ≤ _ := sum_le_sum_of_subset_of_nonneg (subset_univ _) fun g _ _ ↦ weight_nonneg hx hγ g
+    _ = ∑ g ∈ univ.image φ, weight flat (fun e a b ↦ x e * K e a b) γ g :=
+        (sum_image fun g _ g' _ h ↦ hinj h).symm
+    _ ≤ _ := sum_le_sum_of_subset_of_nonneg (subset_univ _) fun g _ _ ↦ weight_nonneg hxK hγ g
 
 /-! ### Constant variables, from above -/
 
 omit [Fintype I] [DecidableEq I] [NeZero ℓ] [DecidableEq P] in
 open scoped Classical in
 /-- **The weight of the histories for which the variables in `T` never change**, if the product of
-the constraints is at most `w₀` at all times. -/
-theorem sum_const_le (hx : ∀ e, 0 ≤ x e) (hγ : ∀ p, 0 ≤ γ p) (T : Finset E) {w₀ : ℝ}
+the constraints is at most `w₀` at all times, for a uniform choice of the new values. -/
+theorem sum_const_le {x : E → ℝ} (hx : ∀ e, 0 ≤ x e) (hγ : ∀ p, 0 ≤ γ p) (T : Finset E) {w₀ : ℝ}
     (hw₀ : 0 ≤ w₀) {Q : History E X m r → Prop}
     (hQ : ∀ g, Q g → (∀ e ∈ T, ∀ t, g (e, t + 1) = g (e, t)) ∧
       ∀ t, ∏ p, conFactor flat γ (conf g t) p ≤ w₀) :
-    ∑ g : History E X m r, (if Q g then weight flat x γ g else 0) ≤
+    ∑ g : History E X m r, (if Q g then weight flat (fun e _ _ ↦ x e) γ g else 0) ≤
       (Fintype.card X : ℝ) ^ Fintype.card E *
         (w₀ * ((∏ e ∈ T, (1 + x e)) * ∏ e ∈ Tᶜ, (1 + Fintype.card X * x e))) ^ (2 * m * r) := by
   set R := 2 * m * r with hR
@@ -340,12 +362,12 @@ theorem sum_const_le (hx : ∀ e, 0 ≤ x e) (hγ : ∀ p, 0 ≤ γ p) (T : Fins
     simp only [f]
     split_ifs
     exacts [hprod e h, le_rfl]
-  have h1 : ∀ g : History E X m r, (if Q g then weight flat x γ g else 0) ≤
+  have h1 : ∀ g : History E X m r, (if Q g then weight flat (fun e _ _ ↦ x e) γ g else 0) ≤
       w₀ ^ R * ∏ e, f e fun t ↦ g (e, t) := fun g ↦ by
     split_ifs with hg
     · obtain ⟨h2, h3⟩ := hQ g hg
       have h4 : ∏ e, f e (fun t ↦ g (e, t)) =
-          ∏ t, ∏ e, stepFactor x (conf g t) (conf g (t + 1)) e := by
+          ∏ t, ∏ e, stepFactor (fun e _ _ ↦ x e) (conf g t) (conf g (t + 1)) e := by
         rw [prod_comm]
         refine prod_congr rfl fun e _ ↦ ?_
         simp only [f]
@@ -355,10 +377,12 @@ theorem sum_const_le (hx : ∀ e, 0 ≤ x e) (hγ : ∀ p, 0 ≤ γ p) (T : Fins
         congr!
       have h5 : w₀ ^ R = ∏ _t : ZMod R, w₀ := by rw [prod_const, card_univ, ZMod.card]
       rw [h4, h5, ← prod_mul_distrib, weight]
-      refine prod_le_prod₀ (fun t _ ↦ mul_nonneg (prod_nonneg fun e _ ↦ stepFactor_nonneg hx _ _ e)
-        (prod_nonneg fun p _ ↦ conFactor_nonneg hγ _ p)) fun t _ ↦ ?_
+      refine prod_le_prod₀ (fun t _ ↦ mul_nonneg (prod_nonneg fun e _ ↦
+          stepFactor_nonneg (fun e _ _ ↦ hx e) _ _ e)
+          (prod_nonneg fun p _ ↦ conFactor_nonneg hγ _ p)) fun t _ ↦ ?_
       rw [mul_comm]
-      exact mul_le_mul_of_nonneg_right (h3 t) (prod_nonneg fun e _ ↦ stepFactor_nonneg hx _ _ e)
+      exact mul_le_mul_of_nonneg_right (h3 t)
+        (prod_nonneg fun e _ ↦ stepFactor_nonneg (fun e _ _ ↦ hx e) _ _ e)
     · exact mul_nonneg (pow_nonneg hw₀ _) (prod_nonneg fun e _ ↦ hf e fun t ↦ g (e, t))
   have h2 : ∑ g : History E X m r, ∏ e, f e (fun t ↦ g (e, t)) = ∏ e, ∑ h, f e h := by
     have h3 := (prod_univ_sum (fun _ : E ↦ (univ : Finset (ZMod R → X))) f).symm

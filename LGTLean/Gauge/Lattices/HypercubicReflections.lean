@@ -18,7 +18,9 @@ and vertices in the hyperplanes are fixed.
 `LGT.Hypercubic.system`: with these reflections the cubes, with their links and vertices as
 variables and with flat plaquettes and aligned links as constraints, are a system of cells in the
 sense of `LGT.ReflectedCells.System`, for rates and weights that depend on the type of the variable
-or constraint only.
+or constraint only. In `LGT.Hypercubic.rateSystem` the rates may depend on the old and the new value
+(`LGT.Hypercubic.IsCubeRate`), for instance by a kernel for the links
+(`LGT.Hypercubic.isCubeRate_kernel`).
 -/
 
 open Finset Function ReflectionMaximum
@@ -438,12 +440,43 @@ def reflection (hd : 2 ≤ d) (μ : Fin d) (c : ZMod (2 * ℓ)) :
 /-- The values of a function of the type of a variable or a constraint. -/
 def byType {α β : Type*} (s t : ℝ) : α ⊕ β → ℝ := Sum.elim (fun _ ↦ s) fun _ ↦ t
 
-variable (G) in
-/-- **The cubes of `(ℤ/2ℓ)^d` with their reflections**, for the rates `x` of a link and `y` of a
-vertex, and the weights `β` of a flat plaquette and `η` of an aligned link. -/
-def system (ℓ : ℕ) [NeZero ℓ] (hd : 2 ≤ d) {x y β η : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) (hβ : 0 ≤ β)
-    (hη : 0 ≤ η) : System (X := G) (Fin d) ℓ (squares (2 * ℓ) d).bd (squares (2 * ℓ) d).Sat
-      (cubes (2 * ℓ) hd).var (cubes (2 * ℓ) hd).con (cubes (2 * ℓ) hd).kinds (byType x y)
+/-- **Rates for the old and the new value** that are the same for all links and for all vertices,
+and do not change if the values are exchanged, or if the links are reversed. -/
+structure IsCubeRate (s : Link (2 * ℓ) d ⊕ (Fin d → ZMod (2 * ℓ)) → G → G → ℝ) : Prop where
+  nonneg : ∀ u a b, 0 ≤ s u a b
+  symm : ∀ u a b, s u a b = s u b a
+  link : ∀ e e' a b, s (.inl e) a b = s (.inl e') a b
+  vertex : ∀ v v' a b, s (.inr v) a b = s (.inr v') a b
+  rev : ∀ e a b, s (.inl e) (SquareValues.rev a) (SquareValues.rev b) = s (.inl e) a b
+
+/-- The uniform choice of the new values. -/
+theorem isCubeRate_byType {x y : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) :
+    IsCubeRate (G := G) (ℓ := ℓ) (d := d) fun u _ _ ↦ byType x y u :=
+  ⟨fun u _ _ ↦ by rcases u with e | z <;> assumption, fun _ _ _ ↦ rfl, fun _ _ _ _ ↦ rfl,
+    fun _ _ _ _ ↦ rfl, fun _ _ _ ↦ rfl⟩
+
+/-- The matrices for the new values: `K` for a link, and a uniform choice for a vertex. -/
+def linkKernel {α β X : Type*} (K : X → X → ℝ) : α ⊕ β → X → X → ℝ :=
+  Sum.elim (fun _ ↦ K) fun _ _ _ ↦ 1
+
+/-- A kernel for the new values of the links. -/
+theorem isCubeRate_kernel {x y : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) {K : G → G → ℝ}
+    (h0 : ∀ a b, 0 ≤ K a b) (h1 : ∀ a b, K a b = K b a)
+    (h2 : ∀ a b, K (SquareValues.rev a) (SquareValues.rev b) = K a b) :
+    IsCubeRate (G := G) (ℓ := ℓ) (d := d) fun u a b ↦ byType x y u * linkKernel K u a b := by
+  refine ⟨fun u a b ↦ ?_, fun u a b ↦ ?_, fun _ _ _ _ ↦ rfl, fun _ _ _ _ ↦ rfl, fun e a b ↦ ?_⟩
+  · rcases u with e | z
+    exacts [mul_nonneg hx (h0 a b), mul_nonneg hy zero_le_one]
+  · rcases u with e | z
+    exacts [congrArg (x * ·) (h1 a b), rfl]
+  · exact congrArg (x * ·) (h2 a b)
+
+/-- **The cubes of `(ℤ/2ℓ)^d` with their reflections**, for rates `s` that depend on the old and the
+new value, and the weights `β` of a flat plaquette and `η` of an aligned link. -/
+def rateSystem (hd : 2 ≤ d) {s : Link (2 * ℓ) d ⊕ (Fin d → ZMod (2 * ℓ)) → G → G → ℝ}
+    (hs : IsCubeRate s) {β η : ℝ} (hβ : 0 ≤ β) (hη : 0 ≤ η) :
+    System (X := G) (Fin d) ℓ (squares (2 * ℓ) d).bd (squares (2 * ℓ) d).Sat
+      (cubes (2 * ℓ) hd).var (cubes (2 * ℓ) hd).con (cubes (2 * ℓ) hd).kinds s
         (byType β η) where
   refl := reflection G hd
   cell_eq _ _ _ := rfl
@@ -464,9 +497,19 @@ def system (ℓ : ℕ) [NeZero ℓ] (hd : 2 ≤ d) {x y β η : ℝ} (hx : 0 ≤
         rw [if_neg h3]
     · exact ⟨congrArg Sum.inr (flip_eq_self (inr_mem_var.1 h μ) (inr_mem_var.1 h' μ) hb hb'),
         fun _ ↦ rfl⟩
-  rate_move _ _ u := by rcases u with e | z <;> rfl
+  rate_move μ c u a b := by
+    rcases u with e | z
+    · change s (.inl (flipLink μ c e))
+        (if (flipLink μ c e).2 = μ then SquareValues.rev a else a)
+          (if (flipLink μ c e).2 = μ then SquareValues.rev b else b) = _
+      split_ifs
+      · rw [hs.rev]
+        exact hs.link _ _ a b
+      · exact hs.link _ _ a b
+    · exact hs.vertex _ _ a b
+  rate_symm := hs.symm
   weight_cons _ _ k := by rcases k with p | e <;> rfl
-  rate_nonneg u := by rcases u with e | z <;> assumption
+  rate_nonneg := hs.nonneg
   weight_nonneg k := by rcases k with p | e <;> assumption
   bd_subset := (cubes (2 * ℓ) hd).bd_subset
   flat_congr := (squares (2 * ℓ) d).sat_congr
@@ -478,6 +521,15 @@ def system (ℓ : ℕ) [NeZero ℓ] (hd : 2 ≤ d) {x y β η : ℝ} (hx : 0 ≤
     rcases k with p | e
     · exact ⟨p.1, inl_mem_con.2 ⟨rfl, rfl, fun _ _ _ ↦ near_self _⟩⟩
     · exact ⟨e.1, inr_mem_con.2 ⟨rfl, fun _ _ ↦ near_self _⟩⟩
+
+variable (G) in
+/-- **The cubes of `(ℤ/2ℓ)^d` with their reflections**, for the rates `x` of a link and `y` of a
+vertex. -/
+def system (ℓ : ℕ) [NeZero ℓ] (hd : 2 ≤ d) {x y β η : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) (hβ : 0 ≤ β)
+    (hη : 0 ≤ η) : System (X := G) (Fin d) ℓ (squares (2 * ℓ) d).bd (squares (2 * ℓ) d).Sat
+      (cubes (2 * ℓ) hd).var (cubes (2 * ℓ) hd).con (cubes (2 * ℓ) hd).kinds
+        (fun u _ _ ↦ byType x y u) (byType β η) :=
+  rateSystem hd (isCubeRate_byType hx hy) hβ hη
 
 end System
 

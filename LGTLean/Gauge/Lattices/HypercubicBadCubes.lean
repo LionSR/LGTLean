@@ -136,14 +136,77 @@ theorem prod_conFactor (β η : ℝ) (U : Link (2 * ℓ) d ⊕ (Fin d → ZMod (
 
 variable {x y β η A B Λ w ε z θ ξl ξv : ℝ}
 
-theorem isControlled (hG : SquareValues.IsBounded G κ) (hd : 2 ≤ d)
-    (H : CostsFor κ (Fintype.card G) d r x y β η A B Λ w ε z θ ξl ξv) :
+/-- **A kernel for the new values of a link**: it is symmetric, does not change if both links are
+reversed, every row has the mean one, and the entries are at most `k`. -/
+structure IsLinkKernel (K : G → G → ℝ) (k : ℝ) : Prop where
+  one_le : 1 ≤ k
+  nonneg : ∀ a b, 0 ≤ K a b
+  symm : ∀ a b, K a b = K b a
+  rev : ∀ a b, K (SquareValues.rev a) (SquareValues.rev b) = K a b
+  le : ∀ a b, K a b ≤ k
+  sum_eq : ∀ a, ∑ b, K a b = Fintype.card G
+
+omit [DecidableEq G] in
+/-- The uniform choice of the new values. -/
+theorem isLinkKernel_one : IsLinkKernel (fun _ _ : G ↦ 1) 1 :=
+  ⟨le_rfl, fun _ _ ↦ zero_le_one, fun _ _ ↦ rfl, fun _ _ ↦ rfl, fun _ _ ↦ le_rfl, fun _ ↦ by simp⟩
+
+omit [DecidableEq G] in
+theorem IsLinkKernel.isStepKernel {K : G → G → ℝ} {k : ℝ} (hK : IsLinkKernel K k) {α γ : Type*} :
+    RunConstraints.IsStepKernel (linkKernel K : α ⊕ γ → G → G → ℝ) k where
+  one_le := hK.one_le
+  nonneg u a b := by rcases u with e | v; exacts [hK.nonneg a b, zero_le_one]
+  symm u a b := by rcases u with e | v; exacts [hK.symm a b, rfl]
+  le u a b := by rcases u with e | v; exacts [hK.le a b, hK.one_le]
+  sum_eq u a := by rcases u with e | v; exacts [hK.sum_eq a, by simp [linkKernel]]
+
+section Pays
+
+variable {n : ℕ} {q : ℝ}
+
+theorem pays_flat (hn : 1 ≤ n) (H : CostsFor (κ * n ^ 4) q d r x y β η A B Λ w ε z θ ξl ξv) :
+    κ / q ≤ (ξl / n) ^ 4 := by
+  have hn0 : (0 : ℝ) < n := by exact_mod_cast hn
+  have h1 := H.flat_pays
+  push_cast at h1
+  rw [div_pow, le_div_iff₀ (by positivity)]
+  exact (le_of_eq (by ring)).trans h1
+
+theorem pays_aligned (hn : 1 ≤ n) (H : CostsFor (κ * n ^ 4) q d r x y β η A B Λ w ε z θ ξl ξv)
+    (hq : 0 ≤ q) : κ / q ≤ ξl / n * (ξv / n) ^ 2 := by
+  have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast hn
+  have hn0 : (0 : ℝ) < n := one_pos.trans_le hn1
+  have h1 := H.aligned_pays
+  push_cast at h1
+  have h2 : ξl / n * (ξv / n) ^ 2 = ξl * ξv ^ 2 / n ^ 3 := by field_simp
+  rw [h2, le_div_iff₀ (by positivity)]
+  refine le_trans ?_ h1
+  rw [mul_div_right_comm]
+  exact mul_le_mul_of_nonneg_left (pow_le_pow_right₀ hn1 (by norm_num)) (by positivity)
+
+theorem pays_vertex (hn : 1 ≤ n) (H : CostsFor (κ * n ^ 4) q d r x y β η A B Λ w ε z θ ξl ξv)
+    (hq : 0 ≤ q) : κ / q ≤ (ξv / n) ^ 2 := by
+  have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast hn
+  have hn0 : (0 : ℝ) < n := one_pos.trans_le hn1
+  have h1 := H.return_pays
+  push_cast at h1
+  rw [div_pow, le_div_iff₀ (by positivity)]
+  refine le_trans ?_ h1
+  rw [mul_div_right_comm]
+  exact mul_le_mul_of_nonneg_left (pow_le_pow_right₀ hn1 (by norm_num)) (by positivity)
+
+end Pays
+
+/-- The parameters for a kernel with the bound `n` are those for `κ n ^ 4` allowed values, with the
+costs `ξ / n`. For the uniform choice `n = 1`. -/
+theorem isControlled {n : ℕ} (hn : 1 ≤ n) (hG : SquareValues.IsBounded G κ) (hd : 2 ≤ d)
+    (H : CostsFor (κ * n ^ 4) (Fintype.card G) d r x y β η A B Λ w ε z θ ξl ξv) :
     RunConstraints.IsControlled (squares (2 * ℓ) d).bd (squares (2 * ℓ) d).Sat
       (cubes (2 * ℓ) hd).var (cubes (2 * ℓ) hd).con (cubes (2 * ℓ) hd).kinds
       (fun U : Link (2 * ℓ) d ⊕ (Fin d → ZMod (2 * ℓ)) → G ↦
         ∏ k, conFactor (squares (2 * ℓ) d).Sat (byType β (η ^ linkDegree d)) U k)
-      (byType (1 + x * Fintype.card G) (1 + y * Fintype.card G)) (byType ξl ξv)
-      (multiplicity (2 * ℓ) d) κ (2 * d) r (Λ ^ Fintype.card (Square (2 * ℓ) d)) w ε z where
+      (byType (1 + x * Fintype.card G) (1 + y * Fintype.card G)) (byType (ξl / n) (ξv / n))
+      (multiplicity (2 * ℓ) d) κ (2 * d) r (Λ ^ Fintype.card (Square (2 * ℓ) d)) w ε z n where
   steps_pos := NeZero.pos r
   one_le_D u := by
     have hx := H.x_nonneg
@@ -160,26 +223,41 @@ theorem isControlled (hG : SquareValues.IsBounded G κ) (hd : 2 ≤ d)
   η_le := H.ε_le
   z_nonneg := H.z_nonneg
   z_le := H.z_le
+  one_le_k := by exact_mod_cast hn
   card_cells u := by convert card_cubes_le hd u
   card_constraints u := by convert card_constraints_le hd u
-  ξ_nonneg u := by rcases u with e | v; exacts [H.ξl_nonneg, H.ξv_nonneg]
-  ξ_le u := by rcases u with e | v; exacts [H.ξl_le, H.ξv_le]
+  ξ_nonneg u := by
+    rcases u with e | v
+    exacts [div_nonneg H.ξl_nonneg (Nat.cast_nonneg n), div_nonneg H.ξv_nonneg (Nat.cast_nonneg n)]
+  ξ_le u := by
+    have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast hn
+    rcases u with e | v
+    exacts [(div_le_self H.ξl_nonneg hn1).trans H.ξl_le,
+      (div_le_self H.ξv_nonneg hn1).trans H.ξv_le]
   pays k := by
     rcases k with p | e
-    · refine H.flat_pays.trans_eq ?_
+    · refine (pays_flat hn H).trans_eq ?_
       rw [Squares.bd, prod_image fun i _ j _ h ↦
         (squares (2 * ℓ) d).link_injective p (Sum.inl_injective h)]
-      simp [byType]
-    · refine H.aligned_pays.trans_eq ?_
+      simp [byType, div_pow]
+    · refine (pays_aligned hn H (Nat.cast_nonneg _)).trans_eq ?_
       have h1 := (squares (2 * ℓ) d).src_ne_dst e
       rw [Squares.bd, prod_insert (by simp), prod_pair (by simpa using h1), sq]
       rfl
   pays_return u := by
+    have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast hn
     rcases u with e | v
-    · refine H.flat_pays.trans ?_
-      exact pow_le_pow_of_le_one H.ξl_nonneg H.ξl_le (by norm_num)
-    · exact H.return_pays
-  cost u := by rcases u with e | v; exacts [H.cost_link, H.cost_vertex]
+    · refine (pays_flat hn H).trans ?_
+      exact pow_le_pow_of_le_one (div_nonneg H.ξl_nonneg (Nat.cast_nonneg n))
+        ((div_le_self H.ξl_nonneg hn1).trans H.ξl_le) (by norm_num)
+    · exact pays_vertex hn H (Nat.cast_nonneg _)
+  cost u := by
+    have hn0 : (n : ℝ) ≠ 0 := by exact_mod_cast (Nat.one_le_iff_ne_zero.1 hn)
+    rcases u with e | v
+    · refine le_trans (le_of_eq ?_) H.cost_link
+      exact congrArg (2 ^ (2 * d + 1) * ·) (mul_div_cancel₀ ξl hn0)
+    · refine le_trans (le_of_eq ?_) H.cost_vertex
+      exact congrArg (2 ^ (2 * d + 1) * ·) (mul_div_cancel₀ ξv hn0)
   congr := (squares (2 * ℓ) d).sat_congr
   one_le_card := hG.one_le
   card_values k u hu U := by convert (squares (2 * ℓ) d).card_sat_le hG k u hu U
@@ -211,14 +289,36 @@ abbrev Hist (G : Type*) (d ℓ m r : ℕ) : Type _ :=
 
 /-- **The weight of a history.** -/
 def histWeight (x y β η : ℝ) (g : Hist G d ℓ m r) : ℝ :=
-  weight (squares (2 * ℓ) d).Sat (byType x y) (byType β η) g
+  weight (squares (2 * ℓ) d).Sat (fun u _ _ ↦ byType x y u) (byType β η) g
+
+/-- **The weight of a history with a kernel** for the new values of the links. -/
+def kernelWeight (K : G → G → ℝ) (x y β η : ℝ) (g : Hist G d ℓ m r) : ℝ :=
+  weight (squares (2 * ℓ) d).Sat (fun u a b ↦ byType x y u * linkKernel K u a b) (byType β η) g
+
+omit [Fintype G] [DecidableEq G] in
+theorem kernelWeight_one : kernelWeight (G := G) (d := d) (ℓ := ℓ) (m := m) (r := r)
+    (fun _ _ ↦ 1) = histWeight := by
+  funext x y β η g
+  rw [kernelWeight, histWeight]
+  congr 1
+  funext u a b
+  rcases u with e | v <;> exact mul_one _
+
+omit [Fintype G] [DecidableEq G] in
+theorem kernelWeight_nonneg {K : G → G → ℝ} (hK : ∀ a b, 0 ≤ K a b) (hx : 0 ≤ x) (hy : 0 ≤ y)
+    (hβ : 0 ≤ β) (hη : 0 ≤ η) (g : Hist G d ℓ m r) : 0 ≤ kernelWeight K x y β η g :=
+  weight_nonneg (fun u a b ↦ by
+    rcases u with e | v
+    exacts [mul_nonneg hx (hK a b), mul_nonneg hy zero_le_one])
+    (fun k ↦ by rcases k with p | e; exacts [hβ, hη]) g
 
 open scoped Classical in
 /-- **The best of the three phases is a lower bound** for the total weight. -/
-theorem le_sum_histWeight (H : CostsFor κ (Fintype.card G) d r x y β η A B Λ w ε z θ ξl ξv)
+theorem le_sum_kernelWeight {K : G → G → ℝ} {k : ℝ} (hK : IsLinkKernel K k)
+    (H : CostsFor κ (Fintype.card G) d r x y β η A B Λ w ε z θ ξl ξv)
     (hΛ : Λ = β * B ^ 4 ∨ Λ = A ^ 4 * B ^ 4 ∨ Λ = β * η ^ 4) :
     (Λ ^ Fintype.card (Square (2 * ℓ) d)) ^ (2 * m * r) ≤
-      ∑ g : Hist G d ℓ m r, histWeight x y β (η ^ linkDegree d) g := by
+      ∑ g : Hist G d ℓ m r, kernelWeight K x y β (η ^ linkDegree d) g := by
   have hβ := H.one_le_β
   have hη := H.one_le_η
   have hx : ∀ u : Link (2 * ℓ) d ⊕ (Fin d → ZMod (2 * ℓ)), 0 ≤ byType x y u := fun u ↦ by
@@ -238,7 +338,7 @@ theorem le_sum_histWeight (H : CostsFor κ (Fintype.card G) d r x y β η A B Λ
     rfl
   rcases hΛ with rfl | rfl | rfl
   · -- the links are constant
-    refine le_trans (le_of_eq ?_) (le_sum_weight hx hγ (univ.map Embedding.inl)
+    refine le_trans (le_of_eq ?_) (le_sum_weight hx hK.isStepKernel hγ (univ.map Embedding.inl)
       (fun _ ↦ SquareValues.one)
       (w₀ := β ^ Fintype.card (Square (2 * ℓ) d)) (by positivity) fun U hU ↦ ?_)
     · have h1 : ((univ : Finset (Link (2 * ℓ) d)).map
@@ -258,7 +358,7 @@ theorem le_sum_histWeight (H : CostsFor κ (Fintype.card G) d r x y β η A B Λ
       · rw [prod_congr rfl fun p _ ↦ if_pos (h1 p), prod_const, card_univ]
       · exact zero_le_one.trans (hone hβ)
   · -- all variables are free
-    refine le_trans (le_of_eq ?_) (le_sum_weight hx hγ ∅
+    refine le_trans (le_of_eq ?_) (le_sum_weight hx hK.isStepKernel hγ ∅
       (fun _ ↦ SquareValues.one) (w₀ := 1) zero_le_one
       fun U _ ↦ ?_)
     · rw [compl_empty, Fintype.prod_sum_type]
@@ -268,8 +368,9 @@ theorem le_sum_histWeight (H : CostsFor κ (Fintype.card G) d r x y β η A B Λ
       exact one_le_mul_of_one_le_of_one_le (one_le_prod₀ fun p _ ↦ hone hβ)
         (one_le_prod₀ fun e _ ↦ hone (one_le_pow₀ hη))
   · -- all variables are constant
-    refine le_trans (le_of_eq ?_) (le_sum_weight hx hγ univ (fun _ ↦ SquareValues.one)
-      (w₀ := (β * η ^ 4) ^ Fintype.card (Square (2 * ℓ) d)) (by positivity) fun U hU ↦ ?_)
+    refine le_trans (le_of_eq ?_) (le_sum_weight hx hK.isStepKernel hγ univ
+      (fun _ ↦ SquareValues.one) (w₀ := (β * η ^ 4) ^ Fintype.card (Square (2 * ℓ) d))
+        (by positivity) fun U hU ↦ ?_)
     · rw [compl_univ, prod_empty, mul_one]
     · have h2 : ∀ u, U u = SquareValues.one := fun u ↦ hU u (mem_univ u)
       rw [prod_conFactor, Squares.weight,
@@ -281,6 +382,15 @@ theorem le_sum_histWeight (H : CostsFor κ (Fintype.card G) d r x y β η A B Λ
           exact SquareValues.aligned_one)]
       rw [prod_const, prod_const, card_univ, card_univ, mul_pow, ← pow_mul, ← pow_mul, hQ.card_link]
       rfl
+
+open scoped Classical in
+/-- The lower bound for a uniform choice of the new values. -/
+theorem le_sum_histWeight (H : CostsFor κ (Fintype.card G) d r x y β η A B Λ w ε z θ ξl ξv)
+    (hΛ : Λ = β * B ^ 4 ∨ Λ = A ^ 4 * B ^ 4 ∨ Λ = β * η ^ 4) :
+    (Λ ^ Fintype.card (Square (2 * ℓ) d)) ^ (2 * m * r) ≤
+      ∑ g : Hist G d ℓ m r, histWeight x y β (η ^ linkDegree d) g := by
+  rw [← kernelWeight_one]
+  exact le_sum_kernelWeight isLinkKernel_one H hΛ
 
 /-! ### The estimate -/
 
@@ -356,15 +466,17 @@ theorem prod_growth_le (H : CostsFor κ (Fintype.card G) d r x y β η A B Λ w 
 
 open scoped Classical in
 /-- **Bad cubes are improbable**: the part of the histories for which all cubes of a set `S` of
-cubes in the slabs are bad is at most `u ^ #S`, `u` the cost of a bad cube. -/
-theorem sum_bad_le (hG : SquareValues.IsBounded G κ) (hd : 2 ≤ d)
-    (H : CostsFor κ (Fintype.card G) d r x y β η A B Λ w ε z θ ξl ξv)
+cubes in the slabs are bad is at most `u ^ #S`, `u` the cost of a bad cube. The new values of a link
+have a kernel with the bound `n`. -/
+theorem sum_bad_kernel_le {n : ℕ} (hn : 1 ≤ n) {K : G → G → ℝ} (hK : IsLinkKernel K n)
+    (hG : SquareValues.IsBounded G κ) (hd : 2 ≤ d)
+    (H : CostsFor (κ * n ^ 4) (Fintype.card G) d r x y β η A B Λ w ε z θ ξl ξv)
     (hΛ : Λ = β * B ^ 4 ∨ Λ = A ^ 4 * B ^ 4 ∨ Λ = β * η ^ 4)
     (S : Finset (SpaceTime (Fin d) ℓ m)) :
     ∑ g : Hist G d ℓ m r, (if ∀ b ∈ S, IsBad (squares (2 * ℓ) d).bd (squares (2 * ℓ) d).Sat
         (cubes (2 * ℓ) hd).var (cubes (2 * ℓ) hd).con (cubes (2 * ℓ) hd).kinds r (space b)
-          (slab g (b none)) then histWeight x y β (η ^ linkDegree d) g else 0) ≤
-      (∑ g : Hist G d ℓ m r, histWeight x y β (η ^ linkDegree d) g) *
+          (slab g (b none)) then kernelWeight K x y β (η ^ linkDegree d) g else 0) ≤
+      (∑ g : Hist G d ℓ m r, kernelWeight K x y β (η ^ linkDegree d) g) *
         badCost (Fintype.card G) d m r x y w ε z θ ^ #S := by
   have hx := H.x_nonneg
   have hy := H.y_nonneg
@@ -379,12 +491,15 @@ theorem sum_bad_le (hG : SquareValues.IsBounded G κ) (hd : 2 ≤ d)
   have hη := H.one_le_η
   have hβ := H.one_le_β
   have hc : 0 ≤ ε + (w ^ r)⁻¹ + (cubeSize d : ℝ) * θ := by positivity
-  refine (system G ℓ hd hx hy (zero_le_one.trans hβ)
+  have hs := isCubeRate_kernel (ℓ := ℓ) (d := d) hx hy hK.nonneg hK.symm hK.rev
+  refine (rateSystem hd hs (zero_le_one.trans hβ)
     (pow_nonneg (zero_le_one.trans hη) (linkDegree d))).sum_bad_le hcost ?_ S
-  have h1 := sum_all_bad_le (m := m) (system G ℓ hd hx hy (zero_le_one.trans hβ)
+  have h1 := sum_all_bad_le (m := m) (x := byType x y)
+    (fun u ↦ by rcases u with e | v; exacts [hx, hy]) hK.isStepKernel
+    (rateSystem hd hs (zero_le_one.trans hβ)
     (pow_nonneg (zero_le_one.trans hη) (linkDegree d)))
     (D := byType (1 + x * Fintype.card G) (1 + y * Fintype.card G))
-    (fun u ↦ by rcases u with e | v <;> rfl) (isControlled hG hd H) H.θ_nonneg H.θ_le
+    (fun u ↦ by rcases u with e | v <;> rfl) (isControlled hn hG hd H) H.θ_nonneg H.θ_le
     (fun u ↦ by rcases u with e | v; exacts [H.θ_link, H.θ_vertex]) (card_var_le hd)
   refine h1.trans ?_
   have hcard : Fintype.card (SpaceTime (Fin d) ℓ m) = (2 * ℓ) ^ d * (2 * m) := by
@@ -393,7 +508,7 @@ theorem sum_bad_le (hG : SquareValues.IsBounded G κ) (hd : 2 ≤ d)
     have h3 := Nat.pow_right_injective (le_refl 2) (by exact_mod_cast h2 :
       2 ^ Fintype.card (SpaceTime (Fin d) ℓ m) = 2 ^ _)
     rw [h3, Fintype.card_fun, ZMod.card, ZMod.card, Fintype.card_fin]
-  have h2 := le_sum_histWeight (G := G) (ℓ := ℓ) (m := m) H hΛ
+  have h2 := le_sum_kernelWeight (ℓ := ℓ) (m := m) hK H hΛ
   have h3 := prod_growth_le (G := G) (ℓ := ℓ) (m := m) H
   have hΛ0 : 0 ≤ Λ := le_trans (mul_nonneg (zero_le_one.trans hβ)
     (pow_nonneg (zero_le_one.trans H.one_le_B) _)) H.order
@@ -402,6 +517,20 @@ theorem sum_bad_le (hG : SquareValues.IsBounded G κ) (hd : 2 ≤ d)
     (by positivity)) (pow_nonneg hc _)).trans_eq ?_
   rw [mul_comm (_ ^ _ : ℝ) (∑ g, _), mul_assoc]
   rfl
+
+open scoped Classical in
+/-- **Bad cubes are improbable**, for a uniform choice of the new values. -/
+theorem sum_bad_le (hG : SquareValues.IsBounded G κ) (hd : 2 ≤ d)
+    (H : CostsFor κ (Fintype.card G) d r x y β η A B Λ w ε z θ ξl ξv)
+    (hΛ : Λ = β * B ^ 4 ∨ Λ = A ^ 4 * B ^ 4 ∨ Λ = β * η ^ 4)
+    (S : Finset (SpaceTime (Fin d) ℓ m)) :
+    ∑ g : Hist G d ℓ m r, (if ∀ b ∈ S, IsBad (squares (2 * ℓ) d).bd (squares (2 * ℓ) d).Sat
+        (cubes (2 * ℓ) hd).var (cubes (2 * ℓ) hd).con (cubes (2 * ℓ) hd).kinds r (space b)
+          (slab g (b none)) then histWeight x y β (η ^ linkDegree d) g else 0) ≤
+      (∑ g : Hist G d ℓ m r, histWeight x y β (η ^ linkDegree d) g) *
+        badCost (Fintype.card G) d m r x y w ε z θ ^ #S := by
+  rw [← kernelWeight_one]
+  exact sum_bad_kernel_le le_rfl (by simpa using isLinkKernel_one) hG hd (by simpa using H) hΛ S
 
 end LGT.Hypercubic
 

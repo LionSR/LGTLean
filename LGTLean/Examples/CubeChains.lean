@@ -61,7 +61,7 @@ def slabWeight (σ a b J h : ℝ) {m r : ℕ} [NeZero m] [NeZero r] (g : Hist G 
 
 theorem slabWeight_nonneg {σ a b J h : ℝ} (hσ : 0 ≤ σ) (ha : 0 ≤ a) (hJ : 0 ≤ J) {m r : ℕ}
     [NeZero m] [NeZero r] (g : Hist G d ℓ m r) : 0 ≤ slabWeight σ a b J h g :=
-  weight_nonneg (byType_nonneg (by positivity) (by positivity))
+  weight_nonneg (fun u _ _ ↦ byType_nonneg (by positivity) (by positivity) u)
     (byType_nonneg (Real.exp_pos _).le (Real.exp_pos _).le) g
 
 open scoped Classical in
@@ -93,7 +93,7 @@ theorem prod_expKernel {m r : ℕ} [NeZero m] [NeZero r] (x y β η : ℝ)
     Equiv.prod_comp (Equiv.addRight (1 : ZMod (2 * m * r))) fun t ↦ W (s t)
   have h2 : ∀ U U' : Link (2 * ℓ) d ⊕ (Fin d → ZMod (2 * ℓ)) → G,
       expKernel (hypercubicSquares (2 * ℓ) d) x y (Sum.elim (fun _ ↦ β) fun _ ↦ η) U U' =
-        (∏ u, stepFactor (byType x y) U U' u) * W U' := fun U U' ↦ by
+        (∏ u, stepFactor (fun u _ _ ↦ byType x y u) U U' u) * W U' := fun U U' ↦ by
     refine congrArg₂ (fun x y : ℝ ↦ x * y) (prod_congr rfl fun u _ ↦ ?_) (prod_congr rfl fun c _ ↦
       if_congr (holds_iff c U') rfl rfl)
     unfold stepFactor

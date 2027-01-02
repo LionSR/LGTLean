@@ -268,7 +268,9 @@ import LGTLean.Examples.D3
 import LGTLean.Examples.D3QuantumDouble
 import LGTLean.Examples.D3QuantumDoubleCubic
 import LGTLean.Examples.D4WilsonLoops
+import LGTLean.Examples.DensityCorner
 import LGTLean.Examples.DensityLabelEnergy
+import LGTLean.Examples.DensityLimits
 import LGTLean.Examples.DensityOperatorNetwork
 import LGTLean.Examples.DihedralDigital
 import LGTLean.Examples.DoubleCircuit
@@ -608,6 +610,8 @@ import LGTLean.Examples.IsingTorusOrder
 import LGTLean.Examples.IsingTraceBounds
 import LGTLean.Examples.IsingTwoTimes
 import LGTLean.Examples.IsingWalkCriterion
+import LGTLean.Examples.KernelCorner
+import LGTLean.Examples.KernelLaw
 import LGTLean.Examples.LabelCorner
 import LGTLean.Examples.LabelEnergy
 import LGTLean.Examples.LabelTiles
@@ -1799,6 +1803,7 @@ import LGTLean.Models.PureGauge.ConfigurationCausality
 import LGTLean.Models.PureGauge.ConfigurationMatrices
 import LGTLean.Models.PureGauge.ConfigurationSupport
 import LGTLean.Models.PureGauge.DeconfinedInformation
+import LGTLean.Models.PureGauge.DensityBounds
 import LGTLean.Models.PureGauge.DensityGain
 import LGTLean.Models.PureGauge.DensityLabels
 import LGTLean.Models.PureGauge.Double.Annulus.Area
@@ -2848,6 +2853,7 @@ import LGTLean.Net.ApproximateEigenvector
 import LGTLean.Net.AssociatedSpins
 import LGTLean.Net.AtomicOrbit
 import LGTLean.Net.AverageGain
+import LGTLean.Net.AverageOverlap
 import LGTLean.Net.AveragedEvolution
 import LGTLean.Net.AveragedGenerator
 import LGTLean.Net.AxisComparison
@@ -4183,6 +4189,7 @@ import LGTLean.Net.ThreeRegions.Remote
 import LGTLean.Net.ThreeRegions.Supported
 import LGTLean.Net.ThreeRegions.Triangle
 import LGTLean.Net.ThreeRegions.Witness
+import LGTLean.Net.TileLimit
 import LGTLean.Net.TimeCorrelation
 import LGTLean.Net.TimeDecay
 import LGTLean.Net.TimeTwist

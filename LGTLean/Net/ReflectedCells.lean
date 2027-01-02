@@ -18,14 +18,17 @@ reflection for every direction `i` and every place `c` on the torus.
 
 The weight of a closed history, with `2 m` slabs of `r` steps, is a product over the steps
 
-`∏_e (x e + 1{the value of e does not change}) · ∏_p (γ p if p is satisfied)`.
+`∏_e (x e a a' + 1{a' = a}) · ∏_p (γ p if p is satisfied)`, `a` and `a'` the old and the new value.
+
+The rate `x e` of a uniform choice of the new value does not depend on the values. It is symmetric
+in them, and invariant under the reflections.
 
 * `LGT.ReflectedCells.System.geometry`: the cells in the slabs, as a geometry in the sense of
   `LGTLean/Net/SlabChessboard.lean`. The number of the slabs is independent of the side of the
   torus.
 * `LGT.ReflectedCells.prod_cellWeight`: **the weight is a product over the cells in the slabs.**
-  Each variable gives an equal part of its factor, in the sense of roots, to each cell that it is in, and
-  each constraint half of it at the beginning and half of it at the end of a step.
+  Each variable gives an equal part of its factor, in the sense of roots, to each cell that it is
+  in, and each constraint half of it at the beginning and half of it at the end of a step.
 * `LGT.ReflectedCells.System.isInvariant_bad`, `LGT.ReflectedCells.System.isInvariant_weight`:
   the property to be bad and the weight of a cell are invariant.
 -/
@@ -169,7 +172,8 @@ def varCount [Fintype Y] (var : Y → Finset E) (e : E) : ℕ := #(univ.filter f
 
 open scoped Classical in
 /-- The factor of a variable in a step. -/
-def stepFactor (x : E → ℝ) (U U' : E → X) (e : E) : ℝ := x e + if U' e = U e then 1 else 0
+def stepFactor (x : E → X → X → ℝ) (U U' : E → X) (e : E) : ℝ :=
+  x e (U e) (U' e) + if U' e = U e then 1 else 0
 
 open scoped Classical in
 /-- The factor of a constraint. -/
@@ -178,14 +182,15 @@ def conFactor (flat : P → (E → X) → Prop) (γ : P → ℝ) (U : E → X) (
 
 /-- **The weight of a cell** in the slab with the configurations `s 0, …, s r`. -/
 def cellWeight [Fintype Y] [DecidableEq P] (flat : P → (E → X) → Prop) (var : Y → Finset E)
-    (con : Y → Finset P) (x : E → ℝ) (γ : P → ℝ) (r : ℕ) (y : Y) (s : ℕ → E → X) : ℝ :=
+    (con : Y → Finset P) (x : E → X → X → ℝ) (γ : P → ℝ) (r : ℕ) (y : Y) (s : ℕ → E → X) : ℝ :=
   ∏ j ∈ range r, ((∏ e ∈ var y, stepFactor x (s j) (s (j + 1)) e ^ (varCount var e : ℝ)⁻¹) *
     ∏ p ∈ con y, (conFactor flat γ (s j) p * conFactor flat γ (s (j + 1)) p) ^
       (2 * varCount con p : ℝ)⁻¹)
 
 open scoped Classical in
 omit [DecidableEq E] in
-theorem stepFactor_congr {x : E → ℝ} {U U' V V' : E → X} {e f : E} (h0 : x e = x f)
+theorem stepFactor_congr {x : E → X → X → ℝ} {U U' V V' : E → X} {e f : E}
+    (h0 : x e (U e) (U' e) = x f (V f) (V' f))
     (h : U' e = U e ↔ V' f = V f) : stepFactor x U U' e = stepFactor x V V' f :=
   congrArg₂ (· + ·) h0 (if_congr h rfl rfl)
 
@@ -195,9 +200,9 @@ theorem conFactor_congr {γ : P → ℝ} {U V : E → X} {p p' : P} (h0 : γ p =
     (h : flat p U ↔ flat p' V) : conFactor flat γ U p = conFactor flat γ V p' :=
   if_congr h h0 rfl
 
-theorem stepFactor_nonneg {x : E → ℝ} (hx : ∀ e, 0 ≤ x e) (U U' : E → X) (e : E) :
+theorem stepFactor_nonneg {x : E → X → X → ℝ} (hx : ∀ e a b, 0 ≤ x e a b) (U U' : E → X) (e : E) :
     0 ≤ stepFactor x U U' e := by
-  have := hx e
+  have := hx e (U e) (U' e)
   unfold stepFactor
   split_ifs <;> positivity
 
@@ -225,8 +230,8 @@ theorem prod_cells_rpow {ι : Type*} [Fintype Y] [Fintype ι] [DecidableEq ι] (
 
 /-- The product of the weights of all cells in one slab. -/
 theorem prod_cellWeight_space [Fintype Y] [DecidableEq P] [Fintype E] [Fintype P]
-    (hvar : ∀ e, ∃ y, e ∈ var y) (hcon : ∀ p, ∃ y, p ∈ con y) {x : E → ℝ} (hx : ∀ e, 0 ≤ x e)
-    {γ : P → ℝ} (hγ : ∀ p, 0 ≤ γ p) (r : ℕ) (s : ℕ → E → X) :
+    (hvar : ∀ e, ∃ y, e ∈ var y) (hcon : ∀ p, ∃ y, p ∈ con y) {x : E → X → X → ℝ}
+    (hx : ∀ e a b, 0 ≤ x e a b) {γ : P → ℝ} (hγ : ∀ p, 0 ≤ γ p) (r : ℕ) (s : ℕ → E → X) :
     ∏ y, cellWeight flat var con x γ r y s = ∏ j ∈ range r,
       ((∏ e, stepFactor x (s j) (s (j + 1)) e) *
         (√(∏ p, conFactor flat γ (s j) p) * √(∏ p, conFactor flat γ (s (j + 1)) p))) := by
@@ -248,7 +253,8 @@ theorem prod_cellWeight_space [Fintype Y] [DecidableEq P] [Fintype E] [Fintype P
 
 /-- **The weight of a cell is invariant under a reflection.** -/
 theorem Reflection.cellWeight_act [Fintype Y] [DecidableEq P]
-    (ρ : Reflection bd flat var con kinds) {x : E → ℝ} (hx : ∀ e, x (ρ.move e) = x e) {γ : P → ℝ}
+    (ρ : Reflection bd flat var con kinds) {x : E → X → X → ℝ}
+    (hx : ∀ e a b, x (ρ.move e) (ρ.value (ρ.move e) a) (ρ.value (ρ.move e) b) = x e a b) {γ : P → ℝ}
     (hγ : ∀ p, γ (ρ.cons p) = γ p) (r : ℕ) (y : Y) (s : ℕ → E → X) :
     cellWeight flat var con x γ r (ρ.cell y) (fun j ↦ act ρ.move ρ.value (s j)) =
       cellWeight flat var con x γ r y s := by
@@ -276,7 +282,8 @@ theorem Reflection.cellWeight_act [Fintype Y] [DecidableEq P]
       (ρ.move e) = stepFactor x U U' e := fun U U' e ↦ by
     have h4 : act ρ.move ρ.value U' (ρ.move e) = act ρ.move ρ.value U (ρ.move e) ↔ U' e = U e := by
       simp only [act, ρ.move_move, (ρ.value_injective _).eq_iff]
-    exact stepFactor_congr (hx e) h4
+    refine stepFactor_congr ?_ h4
+    simp only [act, ρ.move_move, hx]
   have h4 : ∀ (U : E → X) p, conFactor flat γ (act ρ.move ρ.value U) (ρ.cons p) =
       conFactor flat γ U p := fun U p ↦ conFactor_congr (hγ p) (ρ.flat_act p U)
   refine prod_congr rfl fun j _ ↦ congrArg₂ (· * ·) ?_ ?_
@@ -291,11 +298,12 @@ theorem Reflection.cellWeight_act [Fintype Y] [DecidableEq P]
       exact hp
     · rw [h2, h4, h4]
 
-theorem cellWeight_reverse [Fintype Y] [DecidableEq P] (x : E → ℝ) (γ : P → ℝ) (r : ℕ) (y : Y)
-    (s : ℕ → E → X) : cellWeight flat var con x γ r y (fun j ↦ s (r - j)) =
+theorem cellWeight_reverse [Fintype Y] [DecidableEq P] {x : E → X → X → ℝ}
+    (hx : ∀ e a b, x e a b = x e b a) (γ : P → ℝ) (r : ℕ) (y : Y) (s : ℕ → E → X) :
+    cellWeight flat var con x γ r y (fun j ↦ s (r - j)) =
       cellWeight flat var con x γ r y s := by
   have h1 : ∀ U U' : E → X, ∀ e, stepFactor x U U' e = stepFactor x U' U e := fun U U' e ↦ by
-    exact stepFactor_congr rfl eq_comm
+    exact stepFactor_congr (hx _ _ _) eq_comm
   unfold cellWeight
   rw [← prod_range_reflect]
   refine prod_congr rfl fun j hj ↦ ?_
@@ -306,8 +314,8 @@ theorem cellWeight_reverse [Fintype Y] [DecidableEq P] (x : E → ℝ) (γ : P �
 
 /-- The weight of a cell depends on its variables only. -/
 theorem cellWeight_congr [Fintype Y] [DecidableEq P] (hcon : ∀ y, ∀ p ∈ con y, bd p ⊆ var y)
-    (hflat : ∀ p g g', (∀ e ∈ bd p, g e = g' e) → flat p g → flat p g') (x : E → ℝ) (γ : P → ℝ)
-    {r : ℕ} {y : Y} {s s' : ℕ → E → X} (h : ∀ e ∈ var y, ∀ j ≤ r, s j e = s' j e) :
+    (hflat : ∀ p g g', (∀ e ∈ bd p, g e = g' e) → flat p g → flat p g') (x : E → X → X → ℝ)
+    (γ : P → ℝ) {r : ℕ} {y : Y} {s s' : ℕ → E → X} (h : ∀ e ∈ var y, ∀ j ≤ r, s j e = s' j e) :
     cellWeight flat var con x γ r y s = cellWeight flat var con x γ r y s' := by
   refine prod_congr rfl fun j hj ↦ ?_
   have hj := mem_range.1 hj
@@ -318,12 +326,12 @@ theorem cellWeight_congr [Fintype Y] [DecidableEq P] (hcon : ∀ y, ∀ p ∈ co
           hflat p _ _ fun e he ↦ (h e (hcon y p hp he) i hi).symm⟩
       exact conFactor_congr rfl h2
   refine congrArg₂ (· * ·) (prod_congr rfl fun e he ↦ ?_) (prod_congr rfl fun p hp ↦ ?_)
-  · rw [stepFactor_congr (V := s' j) (V' := s' (j + 1)) rfl
-      (by rw [h e he j hj.le, h e he (j + 1) hj])]
+  · rw [stepFactor_congr (V := s' j) (V' := s' (j + 1))
+      (by rw [h e he j hj.le, h e he (j + 1) hj]) (by rw [h e he j hj.le, h e he (j + 1) hj])]
   · rw [h1 j hj.le p hp, h1 (j + 1) hj p hp]
 
-theorem cellWeight_nonneg [Fintype Y] [DecidableEq P] {x : E → ℝ} (hx : ∀ e, 0 ≤ x e) {γ : P → ℝ}
-    (hγ : ∀ p, 0 ≤ γ p) (r : ℕ) (y : Y) (s : ℕ → E → X) :
+theorem cellWeight_nonneg [Fintype Y] [DecidableEq P] {x : E → X → X → ℝ}
+    (hx : ∀ e a b, 0 ≤ x e a b) {γ : P → ℝ} (hγ : ∀ p, 0 ≤ γ p) (r : ℕ) (y : Y) (s : ℕ → E → X) :
     0 ≤ cellWeight flat var con x γ r y s :=
   prod_nonneg fun _ _ ↦ mul_nonneg
     (prod_nonneg fun e _ ↦ Real.rpow_nonneg (stepFactor_nonneg hx _ _ e) _)
@@ -375,16 +383,19 @@ variable [DecidableEq E]
 structure System (I : Type*) [DecidableEq I] (ℓ : ℕ) [NeZero ℓ] (bd : P → Finset E)
     (flat : P → (E → X) → Prop) (var : (I → ZMod (2 * ℓ)) → Finset E)
     (con : (I → ZMod (2 * ℓ)) → Finset P) (kinds : (I → ZMod (2 * ℓ)) → Finset E → Prop)
-    (x : E → ℝ) (γ : P → ℝ) where
+    (x : E → X → X → ℝ) (γ : P → ℝ) where
   /-- The reflections. -/
   refl : I → ZMod (2 * ℓ) → Reflection bd flat var con kinds
   cell_eq : ∀ i c b, (refl i c).cell b = reflectAt (ℓ := fun _ ↦ ℓ) i c b
   /-- A variable that is seen from both sides of a plane is fixed, with its values. -/
   plane : ∀ i c b b' e, e ∈ var b → e ∈ var b' → IsRight c (b i) → ¬ IsRight c (b' i) →
     (refl i c).move e = e ∧ ∀ a, (refl i c).value e a = a
-  rate_move : ∀ i c e, x ((refl i c).move e) = x e
+  rate_move : ∀ i c e a b, x ((refl i c).move e) ((refl i c).value ((refl i c).move e) a)
+    ((refl i c).value ((refl i c).move e) b) = x e a b
+  /-- The direction of time. -/
+  rate_symm : ∀ e a b, x e a b = x e b a
   weight_cons : ∀ i c p, γ ((refl i c).cons p) = γ p
-  rate_nonneg : ∀ e, 0 ≤ x e
+  rate_nonneg : ∀ e a b, 0 ≤ x e a b
   weight_nonneg : ∀ p, 0 ≤ γ p
   bd_subset : ∀ y, ∀ p ∈ con y, bd p ⊆ var y
   flat_congr : ∀ p g g', (∀ e ∈ bd p, g e = g' e) → flat p g → flat p g'
@@ -395,7 +406,7 @@ namespace System
 
 variable {bd : P → Finset E} {flat : P → (E → X) → Prop} {var : (I → ZMod (2 * ℓ)) → Finset E}
   {con : (I → ZMod (2 * ℓ)) → Finset P} {kinds : (I → ZMod (2 * ℓ)) → Finset E → Prop}
-  {x : E → ℝ} {γ : P → ℝ} (𝒮 : System I ℓ bd flat var con kinds x γ)
+  {x : E → X → X → ℝ} {γ : P → ℝ} (𝒮 : System I ℓ bd flat var con kinds x γ)
 
 theorem cell_space (i : I) (c : ZMod (2 * lengths ℓ m (some i))) (b : SpaceTime I ℓ m) :
     (𝒮.refl i c).cell (space b) = space (reflectAt (ℓ := lengths ℓ m) (some i) c b) :=
@@ -459,7 +470,7 @@ theorem isInvariant_weight [Fintype I] [DecidableEq P] (r : ℕ) : (𝒮.geometr
   time c b s := by
     have h1 : space (reflectAt (𝒮.geometry m).t c b) = space b := space_reflectAt_none c b
     rw [h1]
-    exact cellWeight_reverse x γ r (space b) s
+    exact cellWeight_reverse 𝒮.rate_symm γ r (space b) s
   space i c b s hi := by
     cases i with
     | none => exact absurd rfl hi

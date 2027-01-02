@@ -3,7 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Examples.LabelEnergy
+import LGTLean.Examples.KernelCorner
 import LGTLean.Models.PureGauge.DensityGain
 import LGTLean.Models.PureGauge.DensityLabels
 import LGTLean.Net.KernelRates
@@ -49,10 +49,6 @@ open Hypercubic
 section Finite
 
 variable {X : Type} [SquareValues X] [Fintype X] {L d : ℕ} [Fact (1 < L)] [NeZero L] {a b J h : ℝ}
-
-/-- The matrices of the variables: `K` for a link and the mean for a vertex. -/
-def squareKernels (L d : ℕ) (K : X → X → ℝ) : Link L d ⊕ (Fin d → ZMod L) → X → X → ℝ :=
-  Sum.elim (fun _ ↦ K) fun _ _ _ ↦ (Fintype.card X : ℝ)⁻¹
 
 /-- **The operator for finitely many values** with a matrix for the new value of a link. -/
 def labelOp (K : X → X → ℝ) (a b J h : ℝ) :

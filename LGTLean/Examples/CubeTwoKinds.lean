@@ -104,7 +104,7 @@ variable (G ℓ) in
 def phaseSystem (hd : 2 ≤ d) (τ : Phase) (hx : 0 ≤ x) (hy : 0 ≤ y) (hβ : 0 ≤ β) (hη : 0 ≤ η) :
     System (X := G) (Fin d) ℓ (squares (2 * ℓ) d).bd (squares (2 * ℓ) d).Sat
       (cubes (2 * ℓ) hd).var (cubes (2 * ℓ) hd).con (fun b O ↦ O = fixedVars hd b τ)
-        (byType x y) (byType β η) :=
+        (fun u _ _ ↦ byType x y u) (byType β η) :=
   let 𝒮 := system G ℓ hd hx hy hβ hη
   { 𝒮 with
     refl := fun i c ↦ { 𝒮.refl i c with
@@ -272,7 +272,9 @@ theorem lower_le_sum (τ : Phase) (hx : 0 ≤ x) (hy : 0 ≤ y) (hβ : 1 ≤ β)
     unfold conFactor
     rcases k with p | e <;> simp only [byType, Sum.elim_inl, Sum.elim_inr] <;> split_ifs <;>
       first | assumption | exact le_rfl
-  refine le_trans (le_of_eq ?_) (le_sum_weight hxt hγt (constantVars (2 * ℓ) d τ) (fun _ ↦ 1)
+  rw [← kernelWeight_one]
+  refine le_trans (le_of_eq ?_) (le_sum_weight hxt isLinkKernel_one.isStepKernel hγt
+    (constantVars (2 * ℓ) d τ) (fun _ ↦ 1)
     (w₀ := conPart d β η τ ^ (2 * ℓ) ^ d) (pow_nonneg (conPart_nonneg hβ0 hη0 τ) _) fun U hU ↦ ?_)
   · congr 1
     cases τ with
@@ -382,7 +384,7 @@ theorem sum_off_le (hd : 2 ≤ d) (hx : 0 ≤ x) (hy : 0 ≤ y) (hβ : 0 ≤ β)
       (∑ g : Hist G d ℓ m r, histWeight x y β η g) * (8 * s) ^ #S := by
   set Z := ∑ g : Hist G d ℓ m r, histWeight x y β η g with hZ
   have hw : ∀ g : Hist G d ℓ m r, 0 ≤ histWeight x y β η g :=
-    weight_nonneg (byType_nonneg hx hy) (byType_nonneg hβ hη)
+    weight_nonneg (fun u _ _ ↦ byType_nonneg hx hy u) (byType_nonneg hβ hη)
   have hZ0 : 0 ≤ Z := sum_nonneg fun g _ ↦ hw g
   rcases S.eq_empty_or_nonempty with rfl | hS
   · simp [hZ]
