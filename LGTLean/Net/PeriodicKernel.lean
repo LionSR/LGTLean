@@ -188,7 +188,7 @@ private theorem exp_mul_of_mul_eq_zero {X : A} (h : N * X = 0) (t : ℝ) :
   have h1 := is_const_of_deriv_eq_zero (fun s ↦ (hd s).differentiableAt) (fun s ↦ (hd s).deriv) t 0
   simpa using h1
 
-private theorem integral_sub_pi_eq_zero : ∫ t in (0 : ℝ)..2 * π, (t - π) = 0 := by
+theorem integral_sub_pi_eq_zero : ∫ t in (0 : ℝ)..2 * π, (t - π) = 0 := by
   rw [intervalIntegral.integral_sub (by simp) (by simp)]
   simp only [intervalIntegral.integral_const, integral_id, smul_eq_mul]
   ring

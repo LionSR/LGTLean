@@ -291,6 +291,31 @@ theorem norm_conj_rotation_sub_le {S₀ : Finset V} (hS : S₀.Nonempty) (hSΛ :
         congr 4
         ring
 
+omit hC hcl hH hHs in
+/-- `‖D̂_Λ‖ ≤ |Λ| (‖D‖_{κ₀} + ‖V‖_{κ₀})` and `‖V̂_Λ‖ ≤ |Λ| 2^{-n} ‖V‖_{κ₀}`, if `H` has no term on
+the empty region. -/
+theorem norm_totalOn_pairPot_le (hH0 : H ∅ = 0) :
+    ‖totalOn Λ (C.diagPot lam H n)‖ ≤ #Λ * (localNorm κ₀ (fun Z ↦ C.diag Z (H Z)) +
+        localNorm κ₀ (fun Z ↦ H Z - C.diag Z (H Z))) ∧
+      ‖totalOn Λ (C.offDiagPot lam H n)‖ ≤
+        #Λ * ((1 / 2) ^ n * localNorm κ₀ (fun Z ↦ H Z - C.diag Z (H Z))) := by
+  have hf := C.hasFiniteNorm_pairPot hl hκ' h hn hlam .one hHf
+  have h1 : C.diagPot lam H n ∅ = 0 := by rw [C.diagPot_empty, hH0, map_zero]
+  have h2 : C.offDiagPot lam H n ∅ = 0 := by
+    obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hn.ne'
+    have h3 : C.newTerms lam (C.diagPot lam H m) (C.offDiagPot lam H m) ∅ = 0 := by
+      rw [newTerms, Pi.add_apply, Pi.sub_apply, conjPot_empty, sub_self,
+        adSeries_empty abs_gapCoeff_le, gapCoeff_zero, zero_smul, add_zero]
+    simp only [Nat.succ_eq_add_one, offDiagPot_succ, h3, map_zero, sub_zero]
+  constructor
+  · refine ((hf.1.mono_rate hκ').normLE.norm_totalOn_le h1 Λ).trans ?_
+    gcongr
+    exact (localNorm_mono hκ' _ .one hf.1).trans (C.localNorm_diagPot_le_add hl hκ' h hn hlam)
+  · refine ((hf.2.mono_rate hκ').normLE.norm_totalOn_le h2 Λ).trans ?_
+    gcongr
+    exact (localNorm_mono hκ' _ .one hf.2).trans
+      (C.localNorm_offDiagPot_le_half_pow hl hκ' h hn hlam)
+
 end LocalSplitting
 
 namespace LocalBlockSplitting
@@ -566,31 +591,6 @@ theorem norm_flow_dressed_effective_sub_le (t : ℝ) :
 variable (hH0 : H ∅ = 0)
 include hH0
 
-omit hC hN hcl hH hHs in
-/-- `‖D̂_Λ‖ ≤ |Λ| (‖D‖_{κ₀} + ‖V‖_{κ₀})` and `‖V̂_Λ‖ ≤ |Λ| 2^{-n} ‖V‖_{κ₀}`, if `H` has no term on
-the empty region. -/
-theorem norm_totalOn_pairPot_le :
-    ‖totalOn Λ (C.diagPot lam H n)‖ ≤ #Λ * (localNorm κ₀ (fun Z ↦ C.diag Z (H Z)) +
-        localNorm κ₀ (fun Z ↦ H Z - C.diag Z (H Z))) ∧
-      ‖totalOn Λ (C.offDiagPot lam H n)‖ ≤
-        #Λ * ((1 / 2) ^ n * localNorm κ₀ (fun Z ↦ H Z - C.diag Z (H Z))) := by
-  have hf := C.hasFiniteNorm_pairPot hl hκ' h hn hlam .one hHf
-  have h1 : C.diagPot lam H n ∅ = 0 := by rw [C.diagPot_empty, hH0, map_zero]
-  have h2 : C.offDiagPot lam H n ∅ = 0 := by
-    obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hn.ne'
-    have h3 : C.newTerms lam (C.diagPot lam H m) (C.offDiagPot lam H m) ∅ = 0 := by
-      rw [newTerms, Pi.add_apply, Pi.sub_apply, conjPot_empty, sub_self,
-        adSeries_empty abs_gapCoeff_le, gapCoeff_zero, zero_smul, add_zero]
-    simp only [Nat.succ_eq_add_one, offDiagPot_succ, h3, map_zero, sub_zero]
-  constructor
-  · refine ((hf.1.mono_rate hκ').normLE.norm_totalOn_le h1 Λ).trans ?_
-    gcongr
-    exact (localNorm_mono hκ' _ .one hf.1).trans (C.localNorm_diagPot_le_add hl hκ' h hn hlam)
-  · refine ((hf.2.mono_rate hκ').normLE.norm_totalOn_le h2 Λ).trans ?_
-    gcongr
-    exact (localNorm_mono hκ' _ .one hf.2).trans
-      (C.localNorm_offDiagPot_le_half_pow hl hκ' h hn hlam)
-
 omit hN in
 /-- **The dressed charge is close to the charge, with a bound that does not contain `N`**:
 `‖Y* N Y - N‖ ≤ |Λ| (‖H‖_{κ₀} + ‖D‖_{κ₀} + 2 ‖V‖_{κ₀}) / λ`, since `λ (N - Y* N Y)` is
@@ -615,7 +615,8 @@ theorem norm_dressed_charge_sub_le :
         lam • (star Y * N Λ * Y) + star Y * (D' + V') * Y := by
       rw [add_assoc, mul_add, add_mul, mul_smul_comm, smul_mul_assoc]
     rw [smul_sub, sub_eq_sub_iff_add_eq_add, ← h4, h3, add_comm]
-  obtain ⟨h5, h6⟩ := norm_totalOn_pairPot_le (C := C) (Λ := Λ) hl hκ' h hn hlam hHf hH0
+  obtain ⟨h5, h6⟩ := norm_totalOn_pairPot_le (C := C.toLocalSplitting) (Λ := Λ) hl hκ' h hn
+    hlam hHf hH0
   have h7 : ‖totalOn Λ H‖ ≤ #Λ * localNorm κ₀ H := by
     refine ((hHf.mono_rate (hκ'.trans h.le)).normLE.norm_totalOn_le hH0 Λ).trans ?_
     gcongr
@@ -652,7 +653,8 @@ theorem norm_flow_dressed_charge_sub_le_of_effective (t : ℝ) :
   have h1 := conj_eq hC hcl hH hHs hl n (Λ := Λ)
   have h2 := norm_flow_dressed_effective_sub_le hC hN hcl hH hHs hl hκ' h hn hlam hHf t
   have hG := isSelfAdjoint_hamiltonian (Λ := Λ) hN hHs lam
-  obtain ⟨-, h6⟩ := norm_totalOn_pairPot_le (C := C) (Λ := Λ) hl hκ' h hn hlam hHf hH0
+  obtain ⟨-, h6⟩ := norm_totalOn_pairPot_le (C := C.toLocalSplitting) (Λ := Λ) hl hκ' h hn
+    hlam hHf hH0
   set Y := C.rotationOn lam H Λ n with hYdef
   set D' := totalOn Λ (C.diagPot lam H n) with hD'
   set V' := totalOn Λ (C.offDiagPot lam H n) with hV'

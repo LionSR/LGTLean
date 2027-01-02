@@ -7,7 +7,7 @@ import Mathlib.Analysis.InnerProductSpace.l2Space
 import Mathlib.Analysis.Normed.Group.Tannery
 import Mathlib.Analysis.SpecialFunctions.Arsinh
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
-import LGTLean.Net.SquareSummable
+import LGTLean.Net.WeightedPermutation
 
 /-!
 # Exponential flux tails of low-energy states
@@ -84,16 +84,6 @@ namespace FluxTail
 variable {X K : Type*} [Fintype K]
 
 /-! ### Square-summable functions -/
-
-/-- A bounded function times a square-summable function read along a permutation is
-square-summable. -/
-theorem memℓp_mul_comp {ψ : X → ℂ} (hψ : Memℓp ψ 2) {c : X → ℂ} {C : ℝ}
-    (hc : ∀ x, ‖c x‖ ≤ C) (σ : Equiv.Perm X) : Memℓp (fun x ↦ c x * ψ (σ x)) 2 := by
-  rw [memℓp_two_iff] at hψ ⊢
-  refine Summable.of_nonneg_of_le (fun _ ↦ by positivity) (fun x ↦ ?_)
-    (((σ.summable_iff (f := fun x ↦ ‖ψ x‖ ^ 2)).2 hψ).mul_left (C ^ 2))
-  rw [norm_mul, mul_pow]
-  exact mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (norm_nonneg _) (hc x) 2) (by positivity)
 
 /-- The product of two square-summable functions is summable. -/
 theorem summable_mul_of_memℓp {f g : X → ℂ} (hf : Memℓp f 2) (hg : Memℓp g 2) :

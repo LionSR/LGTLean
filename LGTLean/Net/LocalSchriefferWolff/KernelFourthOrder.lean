@@ -660,7 +660,7 @@ theorem exists_isFourthOrderEffectiveHamiltonian :
       gcongr
       exact (localNorm_mono hκ' Φ .one (.of_finite _ _ _)).trans (hΦ.localNorm_le (by positivity))
     have hVn : ‖total (C.offDiagPot lam H n)‖ ≤ Fintype.card V * ((1 / 2) ^ n * (2 * J)) := by
-      have h1 := (norm_totalOn_pairPot_le (Λ := univ) hl hκ' hκ hn0 hlam' hHf hH0).2
+      have h1 := (LocalSplitting.norm_totalOn_pairPot_le (Λ := univ) hl hκ' hκ hn0 hlam' hHf hH0).2
       rw [totalOn_univ, card_univ] at h1
       refine h1.trans ?_
       gcongr

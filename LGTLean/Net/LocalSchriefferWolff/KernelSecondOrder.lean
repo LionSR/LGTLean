@@ -18,7 +18,7 @@ terms of first and second order of `D̂` are those of the perturbation theory of
 P 𝒟(H) P = P H P,    P K₂ P = - λ⁻¹ P H R H P,
 ```
 where `K₂` is the local potential of second order of `D̂`
-(`ManyBody.CommutatorSolution.proj_mul_totalOn_secondPot_mul_proj`). So
+(`ManyBody.LocalSplitting.IsLevel.proj_mul_totalOn_secondPot_mul_proj`). So
 ```
 ‖Y (λ N + H) Y* P - (λ q P + P H P - λ⁻¹ P H R H P)‖
   ≤ |V| (2^{-n} · 2 J + (5 / 8) n (λ₁ / λ)² J),
@@ -28,7 +28,9 @@ the number of sites, although the norm of `H` does and the perturbation series o
 need not converge. With `n` a multiple of `log (λ / λ₁)` the first term is of the third order also.
 
 The identity for `K₂` is algebraic. It holds for every solution of `[𝒮(X), N] = 𝒟(X) - X` with
-`𝒟 𝒮 = 0`, in every finite region of a finite or infinite system.
+`𝒟 𝒮 = 0`, in every finite region of a finite or infinite system. Of `N` it uses only the
+properties of the level in `ManyBody.LocalSplitting.IsLevel`, so that it holds for an unbounded `N`
+as well.
 
 This file mentions no gauge theory and belongs in QICLean.
 
@@ -37,13 +39,14 @@ the terms of second order is ours.
 
 ## Main definitions
 
+* `ManyBody.LocalSplitting.IsLevel` — a level of the leading term.
 * `ManyBody.IsSecondOrderEffectiveHamiltonian` — an effective Hamiltonian with the local potential
   `K` of the second order of `D̂`, which equals `- λ⁻¹ P H R H P` on an eigenspace of `N`.
 
 ## Main results
 
-* `ManyBody.LocalBlockSplitting.proj_mul_diag_mul_proj` — `P 𝒟(X) P = P X P`.
-* `ManyBody.CommutatorSolution.proj_mul_totalOn_secondPot_mul_proj`.
+* `ManyBody.CommutatorSolution.isLevel` — among others `P 𝒟(X) P = P X P`.
+* `ManyBody.LocalSplitting.IsLevel.proj_mul_totalOn_secondPot_mul_proj`.
 * `ManyBody.proj_mul_sum_mul_inv_mul_sum_mul_proj` — only pairs of terms whose supports meet
   contribute to the second order.
 * `ManyBody.exists_isSecondOrderEffectiveHamiltonian`.
@@ -52,6 +55,15 @@ the terms of second order is ours.
 open Finset NormedSpace LGT LGT.PeriodicAverage
 
 namespace ManyBody
+
+/-- `P (X + Y) R (X + Y) P = P Y R Y P` if `X` commutes with `P` and `P R = R P = 0`. -/
+theorem mul_add_mul_mul_add_mul_of_commute {A : Type*} [Ring A] {P R X Y : A} (h : P * R = 0)
+    (h' : R * P = 0) (h1 : Commute P X) :
+    P * (X + Y) * R * (X + Y) * P = P * Y * R * Y * P := by
+  have h2 : P * (X + Y) * R = P * Y * R := by
+    rw [mul_add, add_mul, h1.eq, mul_assoc X, h, mul_zero, zero_add]
+  rw [h2, mul_add, add_mul, mul_assoc _ X P, ← h1.eq, ← mul_assoc, mul_assoc _ R P, h', mul_zero,
+    zero_mul, zero_add]
 
 namespace IsReducedResolvent
 
@@ -86,12 +98,8 @@ omit hS in
 /-- **The part of the perturbation that commutes with the leading term does not contribute to the
 second order**: `P (X + Y) R (X + Y) P = P Y R Y P` if `X` commutes with `G`. -/
 theorem second_order_of_commute (hX : Commute G X) :
-    P * (X + Y) * R * (X + Y) * P = P * Y * R * Y * P := by
-  have h1 := h.commute_proj hX
-  have h2 : P * (X + Y) * R = P * Y * R := by
-    rw [mul_add, add_mul, h1.eq, mul_assoc X, h.proj_mul_res, mul_zero, zero_add]
-  rw [h2, mul_add, add_mul, mul_assoc _ X P, ← h1.eq, ← mul_assoc, mul_assoc _ R P, h.res_mul_proj,
-    mul_zero, zero_mul, zero_add]
+    P * (X + Y) * R * (X + Y) * P = P * Y * R * Y * P :=
+  mul_add_mul_mul_add_mul_of_commute h.proj_mul_res h.res_mul_proj (h.commute_proj hX)
 
 end IsReducedResolvent
 
@@ -102,41 +110,57 @@ section Algebra
 variable {V : Type*} [DecidableEq V] {A : Type*} [NormedRing A] [NormedAlgebra ℂ A]
   {𝔄 : LocalNet ℂ V A} {N : Finset V → A} {c M lam : ℝ} {q : ℂ} {Z Λ : Finset V} {P R : A}
 
-namespace LocalBlockSplitting
+/-- **A level of the leading term**, for a local splitting `𝒟`, `𝒮` and the regions in `Λ`: a
+projection `P` and an operator `R` with `P R = R P = 0`, such that `P` commutes with every `𝒟(X)`
+and
+```
+P 𝒟(X) P = P X P,   P 𝒮(X) (1 - P) = P (𝒟(X) - X) R,   (1 - P) 𝒮(X) P = R (X - 𝒟(X)) P.
+```
+These are the properties of the projection onto an eigenspace `N = q` of the leading term and of
+the inverse of `N - q` on its complement (`ManyBody.CommutatorSolution.isLevel`). They do not
+mention `N`, which may be unbounded. -/
+structure LocalSplitting.IsLevel (C : LocalSplitting 𝔄 c M) (Λ : Finset V) (P R : A) : Prop where
+  /-- `P` is a projection. -/
+  isIdempotentElem : IsIdempotentElem P
+  /-- `P R = 0`. -/
+  proj_mul_res : P * R = 0
+  /-- `R P = 0`. -/
+  res_mul_proj : R * P = 0
+  /-- `𝒟(X)` preserves the level. -/
+  commute_diag : ∀ ⦃Z⦄, Z ⊆ Λ → ∀ ⦃X⦄, X ∈ 𝔄.region Z → Commute P (C.diag Z X)
+  /-- **On a level the diagonal part is the compression**. -/
+  proj_mul_diag_mul_proj : ∀ ⦃Z⦄, Z ⊆ Λ → ∀ ⦃X⦄, X ∈ 𝔄.region Z →
+    P * C.diag Z X * P = P * X * P
+  /-- `𝒮(X)` from the other levels. -/
+  proj_mul_prim_mul : ∀ ⦃Z⦄, Z ⊆ Λ → ∀ ⦃X⦄, X ∈ 𝔄.region Z →
+    P * C.prim Z X * (1 - P) = P * (C.diag Z X - X) * R
+  /-- `𝒮(X)` to the other levels. -/
+  prim_mul_proj_mul : ∀ ⦃Z⦄, Z ⊆ Λ → ∀ ⦃X⦄, X ∈ 𝔄.region Z →
+    (1 - P) * C.prim Z X * P = R * (X - C.diag Z X) * P
 
-variable (C : LocalBlockSplitting 𝔄 N c M)
-  (hP : IsReducedResolvent P (N Λ) q R)
+omit [DecidableEq V] in
+/-- An eigenspace of a bounded leading term is a level. -/
+theorem CommutatorSolution.isLevel (C : CommutatorSolution 𝔄 N c M)
+    (hP : IsReducedResolvent P (N Λ) q R) : C.IsLevel Λ P R where
+  isIdempotentElem := hP.isIdempotentElem
+  proj_mul_res := hP.proj_mul_res
+  res_mul_proj := hP.res_mul_proj
+  commute_diag _ hZ _ hX := hP.commute_proj (C.commute_diag hZ hX)
+  proj_mul_diag_mul_proj _ hZ _ hX := hP.proj_mul_mul_proj_of_lie (C.lie_prim hZ hX)
+  proj_mul_prim_mul _ hZ _ hX := hP.proj_mul_mul_compl_of_lie (C.lie_prim hZ hX)
+  prim_mul_proj_mul _ hZ _ hX := hP.compl_mul_mul_proj_of_lie (C.lie_prim hZ hX)
+
+namespace LocalSplitting.IsLevel
+
+variable {C : LocalSplitting 𝔄 c M} (hP : C.IsLevel Λ P R) {H : Finset V → A}
 include hP
 
-omit [DecidableEq V]
-
-/-- **On an eigenspace of `N` the diagonal part is the compression**: `P 𝒟(X) P = P X P`. -/
-theorem proj_mul_diag_mul_proj (hZ : Z ⊆ Λ) {X : A} (hX : X ∈ 𝔄.region Z) :
-    P * C.diag Z X * P = P * X * P :=
-  hP.proj_mul_mul_proj_of_lie (C.lie_prim hZ hX)
-
-/-- `P 𝒮(X) (1 - P) = P (𝒟(X) - X) R`. -/
-theorem proj_mul_prim_mul (hZ : Z ⊆ Λ) {X : A} (hX : X ∈ 𝔄.region Z) :
-    P * C.prim Z X * (1 - P) = P * (C.diag Z X - X) * R :=
-  hP.proj_mul_mul_compl_of_lie (C.lie_prim hZ hX)
-
-/-- `(1 - P) 𝒮(X) P = R (X - 𝒟(X)) P`. -/
-theorem prim_mul_proj_mul (hZ : Z ⊆ Λ) {X : A} (hX : X ∈ 𝔄.region Z) :
-    (1 - P) * C.prim Z X * P = R * (X - C.diag Z X) * P :=
-  hP.compl_mul_mul_proj_of_lie (C.lie_prim hZ hX)
-
-end LocalBlockSplitting
-
-namespace CommutatorSolution
-
-variable (C : CommutatorSolution 𝔄 N c M) {H : Finset V → A}
-
-/-- **The second order of the effective Hamiltonian on an eigenspace of `N`**:
-`P (K₂)_Λ P = - λ⁻¹ P H_Λ R H_Λ P`, with `P` the projection onto the eigenspace and `R` the inverse
-of `N_Λ - q` on its complement. -/
+/-- **The second order of the effective Hamiltonian on a level**:
+`P (K₂)_Λ P = - λ⁻¹ P H_Λ R H_Λ P`, for an eigenspace `N = q` with `P` the projection onto the
+eigenspace and `R` the inverse of `N_Λ - q` on its complement. -/
 theorem proj_mul_totalOn_secondPot_mul_proj
     (hC : ∀ ⦃Z X⦄, X ∈ 𝔄.region Z → C.diag Z (C.prim Z X) = 0)
-    (hP : IsReducedResolvent P (N Λ) q R) (hH : IsLocal 𝔄 H) :
+    (hH : IsLocal 𝔄 H) :
     P * totalOn Λ (C.secondPot lam H) * P =
       -(lam⁻¹ • (P * totalOn Λ H * R * totalOn Λ H * P)) := by
   set D := totalOn Λ (C.diagPot lam H 0) with hD
@@ -152,9 +176,8 @@ theorem proj_mul_totalOn_secondPot_mul_proj
     rw [hD, hW, totalOn, totalOn, totalOn, ← sum_add_distrib]
     exact sum_congr rfl fun Z _ ↦ (add_sub_cancel _ _).symm
   -- The operators of the generator and of the off-diagonal part.
-  have hDP : Commute P D := hP.commute_proj <| by
-    refine Commute.sum_right _ _ _ fun Z hZ ↦ ?_
-    exact (C.commute_diag (mem_powerset.mp hZ) (hH Z))
+  have hDP : Commute P D :=
+    Commute.sum_right _ _ _ fun Z hZ ↦ hP.commute_diag (mem_powerset.mp hZ) (hH Z)
   have hsum : ∀ (Φ : Finset V → A) (X Y : A), X * totalOn Λ Φ * Y =
       ∑ Z ∈ Λ.powerset, X * Φ Z * Y := fun Φ X Y ↦ by rw [totalOn, mul_sum, sum_mul]
   have hdW : ∀ Z, C.diag Z (C.offDiagPot lam H 0 Z) = 0 := fun Z ↦ by
@@ -164,18 +187,18 @@ theorem proj_mul_totalOn_secondPot_mul_proj
     rw [hS, hsum]
     refine sum_eq_zero fun Z hZ ↦ ?_
     change P * (lam⁻¹ • C.prim Z (C.offDiagPot lam H 0 Z)) * P = 0
-    rw [mul_smul_comm, smul_mul_assoc, ← C.proj_mul_diag_mul_proj hP (mem_powerset.mp hZ)
+    rw [mul_smul_comm, smul_mul_assoc, ← hP.proj_mul_diag_mul_proj (mem_powerset.mp hZ)
       (C.prim_mem (hWl Z)), hC (hWl Z), mul_zero, zero_mul, smul_zero]
   have hPWP : P * W * P = 0 := by
     rw [hW, hsum]
     refine sum_eq_zero fun Z hZ ↦ ?_
-    rw [← C.proj_mul_diag_mul_proj hP (mem_powerset.mp hZ) (hWl Z), hdW, mul_zero, zero_mul]
+    rw [← hP.proj_mul_diag_mul_proj (mem_powerset.mp hZ) (hWl Z), hdW, mul_zero, zero_mul]
   have hPS : P * S = -(lam⁻¹ • (P * W * R)) := by
     have h1 : P * S * (1 - P) = -(lam⁻¹ • (P * W * R)) := by
       rw [hS, hW, hsum, hsum, smul_sum, ← sum_neg_distrib]
       refine sum_congr rfl fun Z hZ ↦ ?_
       change P * (lam⁻¹ • C.prim Z (C.offDiagPot lam H 0 Z)) * (1 - P) = _
-      rw [mul_smul_comm, smul_mul_assoc, C.proj_mul_prim_mul hP (mem_powerset.mp hZ) (hWl Z), hdW,
+      rw [mul_smul_comm, smul_mul_assoc, hP.proj_mul_prim_mul (mem_powerset.mp hZ) (hWl Z), hdW,
         zero_sub, mul_neg, neg_mul, smul_neg]
     rwa [mul_sub, mul_one, hPSP, sub_zero] at h1
   have hSP : S * P = lam⁻¹ • (R * W * P) := by
@@ -183,7 +206,7 @@ theorem proj_mul_totalOn_secondPot_mul_proj
       rw [hS, hW, hsum, hsum, smul_sum]
       refine sum_congr rfl fun Z hZ ↦ ?_
       change (1 - P) * (lam⁻¹ • C.prim Z (C.offDiagPot lam H 0 Z)) * P = _
-      rw [mul_smul_comm, smul_mul_assoc, C.prim_mul_proj_mul hP (mem_powerset.mp hZ) (hWl Z), hdW,
+      rw [mul_smul_comm, smul_mul_assoc, hP.prim_mul_proj_mul (mem_powerset.mp hZ) (hWl Z), hdW,
         sub_zero]
     rwa [sub_mul, one_mul, sub_mul, hPSP, sub_zero] at h1
   -- The operator of the second order.
@@ -200,7 +223,7 @@ theorem proj_mul_totalOn_secondPot_mul_proj
       rfl
     rw [h2, hsum, hsum]
     refine sum_congr rfl fun Z hZ ↦ ?_
-    refine C.proj_mul_diag_mul_proj hP (mem_powerset.mp hZ) ?_
+    refine hP.proj_mul_diag_mul_proj (mem_powerset.mp hZ) ?_
     exact hSl.adPot h3 Z
   have hR : R * D * P = 0 := by rw [mul_assoc, ← hDP.eq, ← mul_assoc, hP.res_mul_proj, zero_mul]
   have hR' : P * D * R = 0 := by rw [hDP.eq, mul_assoc, hP.proj_mul_res, mul_zero]
@@ -238,20 +261,19 @@ omit [DecidableEq V] in
 `P X R X' P = - P X' R X P`. -/
 theorem proj_mul_inv_mul_proj_of_disjoint
     (hC : ∀ ⦃Z X⦄, X ∈ 𝔄.region Z → C.diag Z (C.prim Z X) = 0)
-    (hP : IsReducedResolvent P (N Λ) q R) {Z' : Finset V} (hZ' : Z' ⊆ Λ)
+    {Z' : Finset V} (hZ' : Z' ⊆ Λ)
     (hd : Disjoint Z Z') {X X' : A} (hX : X ∈ 𝔄.region Z) (hX' : X' ∈ 𝔄.region Z') :
     P * X * R * X' * P = -(P * X' * R * X * P) := by
-  have hDP : Commute P (C.diag Z' X') := hP.commute_proj
-    (C.commute_diag hZ' hX')
+  have hDP : Commute P (C.diag Z' X') := hP.commute_diag hZ' hX'
   have h0 : P * C.prim Z' X' * P = 0 := by
-    rw [← C.proj_mul_diag_mul_proj hP hZ' (C.prim_mem hX'), hC hX', mul_zero, zero_mul]
+    rw [← hP.proj_mul_diag_mul_proj hZ' (C.prim_mem hX'), hC hX', mul_zero, zero_mul]
   have h1 : C.prim Z' X' * P = R * X' * P := by
-    have h := C.prim_mul_proj_mul hP hZ' hX'
+    have h := hP.prim_mul_proj_mul hZ' hX'
     rw [sub_mul, one_mul, sub_mul, h0, sub_zero, mul_sub, sub_mul, mul_assoc R (C.diag Z' X'),
       ← hDP.eq, ← mul_assoc, hP.res_mul_proj, zero_mul, sub_zero] at h
     exact h
   have h2 : P * C.prim Z' X' = -(P * X' * R) := by
-    have h := C.proj_mul_prim_mul hP hZ' hX'
+    have h := hP.proj_mul_prim_mul hZ' hX'
     rw [mul_sub, mul_one, h0, sub_zero, mul_sub, sub_mul, hDP.eq, mul_assoc _ P R, hP.proj_mul_res,
       mul_zero, zero_sub] at h
     exact h
@@ -262,7 +284,7 @@ theorem proj_mul_inv_mul_proj_of_disjoint
       simp only [mul_assoc]
     _ = _ := by rw [h2, neg_mul, neg_mul]
 
-end CommutatorSolution
+end LocalSplitting.IsLevel
 
 end Algebra
 
@@ -272,6 +294,142 @@ section Terms
 
 variable {V : Type*} [Fintype V] [DecidableEq V] {A : Type*} [CStarAlgebra A] {𝔄 : LocalNet ℂ V A}
   {N : A} {ι : Type*} [Fintype ι] {T : ι → Finset V} {h : ι → A} {κ₀ κ' lam J : ℝ} {n : ℕ}
+
+omit [Fintype V] in
+/-- The energy scale of a splitting, from the strength of the terms: `n λ₀ ≤ λ` if `n λ₁ ≤ λ`. -/
+theorem LocalSplitting.mul_scale_le_of_terms [Finite V] (C : LocalSplitting 𝔄 (Real.pi / 2))
+    (hκ : κ' < κ₀) (hJ0 : 0 ≤ J) (hJ : ∀ x, ∑ i with x ∈ T i, Real.exp (κ₀ * #(T i)) * ‖h i‖ ≤ J)
+    (hlam : n * energyScale J κ₀ κ' ≤ lam) : n * C.scale (gather T h) κ₀ κ' ≤ lam :=
+  mul_scale_le_of_protectionScale one_pos (by ring) C _ hκ
+    (by rw [one_mul]; exact (mul_le_mul_of_nonneg_left
+      (energyScale_mono (localNorm_gather_le hJ0 hJ) hκ) (Nat.cast_nonneg _)).trans hlam)
+    (.of_finite _ _ _)
+
+omit [Fintype V] in
+/-- **The effective Hamiltonian to second order, per site**, for local terms of strength `J`:
+`‖D̂ - 𝒟(H) - K₂‖_{κ'} ≤ (5 / 8) n (λ₁ / λ)² J`. -/
+theorem LocalSplitting.localNorm_diagPot_sub_secondPot_le_of_terms [Finite V]
+    (C : LocalSplitting 𝔄 (Real.pi / 2)) (hl : 0 < lam) (hκ' : 0 ≤ κ') (hκ : κ' < κ₀) (hn : 0 < n)
+    (hJ0 : 0 ≤ J) (hJ : ∀ x, ∑ i with x ∈ T i, Real.exp (κ₀ * #(T i)) * ‖h i‖ ≤ J)
+    (hlam : n * energyScale J κ₀ κ' ≤ lam) :
+    localNorm κ' (C.diagPot lam (gather T h) n - (fun Z ↦ C.diag Z (gather T h Z)) -
+      C.secondPot lam (gather T h)) ≤ 5 / 8 * n * (energyScale J κ₀ κ' / lam) ^ 2 * J := by
+  set H := gather T h with hHdef
+  have hHn : localNorm κ₀ H ≤ J := localNorm_gather_le hJ0 hJ
+  have hHf : HasFiniteNorm κ₀ H := .of_finite _ _ _
+  have hsl := scale_div_le_protectionScale one_pos (by ring) C H hκ hl hHf
+  rw [one_mul] at hsl
+  have hsl' : C.scale H κ₀ κ' / lam ≤ energyScale J κ₀ κ' / lam :=
+    hsl.trans (div_le_div_of_nonneg_right (energyScale_mono hHn hκ) hl.le)
+  have hV : localNorm κ₀ (fun Z ↦ H Z - C.diag Z (H Z)) ≤ 2 * J := by
+    linarith [(localNorm_parts_le C κ₀ H hHf).2]
+  have hes : 0 ≤ C.scale H κ₀ κ' := C.scale_nonneg hκ
+  have h0 := localNorm_nonneg κ₀ (fun Z ↦ H Z - C.diag Z (H Z))
+  refine ((C.normLE_diagPot_sub_secondPot_scale hl hκ' hκ hn
+    (C.mul_scale_le_of_terms hκ hJ0 hJ hlam) (by region_weight) hHf).localNorm_le
+      (mul_nonneg (by positivity) h0)).trans ?_
+  calc _ ≤ 5 / 16 * n * (energyScale J κ₀ κ' / lam) ^ 2 * (2 * J) := by gcongr
+    _ = _ := by ring
+
+/-- The remainder after `n` steps for local terms of strength `J`: `‖V̂‖ ≤ |V| 2^{-n} · 2 J`. -/
+theorem LocalSplitting.norm_total_offDiagPot_le_of_terms (C : LocalSplitting 𝔄 (Real.pi / 2))
+    (hl : 0 < lam) (hT : ∀ i, (T i).Nonempty) (hκ' : 0 ≤ κ') (hκ : κ' < κ₀) (hn : 0 < n)
+    (hJ0 : 0 ≤ J) (hJ : ∀ x, ∑ i with x ∈ T i, Real.exp (κ₀ * #(T i)) * ‖h i‖ ≤ J)
+    (hlam : n * energyScale J κ₀ κ' ≤ lam) :
+    ‖total (C.offDiagPot lam (gather T h) n)‖ ≤ Fintype.card V * ((1 / 2) ^ n * (2 * J)) := by
+  have h0 := C.mul_scale_le_of_terms hκ hJ0 hJ hlam
+  have h1 := (norm_totalOn_pairPot_le (C := C) (Λ := univ) hl hκ' hκ hn h0
+    (.of_finite _ _ _) (gather_empty hT h)).2
+  rw [totalOn_univ, card_univ] at h1
+  have h3 : localNorm κ₀ (fun Z ↦ gather T h Z - C.diag Z (gather T h Z)) ≤ 2 * J :=
+    (localNorm_parts_le C κ₀ (gather T h) (.of_finite _ _ _)).2.trans
+      (mul_le_mul_of_nonneg_left (localNorm_gather_le hJ0 hJ) zero_le_two)
+  exact h1.trans (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left h3 (by positivity))
+    (Nat.cast_nonneg _))
+
+/-- The part `D̂` of the effective Hamiltonian on a level, to second order. -/
+theorem LocalSplitting.IsLevel.norm_total_diagPot_mul_proj_sub_le
+    {C : LocalSplitting 𝔄 (Real.pi / 2)} (hcl : ∀ Z, IsClosed (𝔄.region Z : Set A))
+    (hC0 : ∀ Z X, C.diag Z (C.prim Z X) = 0) (hl : 0 < lam)
+    (hh : ∀ i, h i ∈ 𝔄.region (T i)) (hT : ∀ i, (T i).Nonempty) (hκ' : 0 ≤ κ') (hκ : κ' < κ₀)
+    (hn : 0 < n) (hJ0 : 0 ≤ J)
+    (hJ : ∀ x, ∑ i with x ∈ T i, Real.exp (κ₀ * #(T i)) * ‖h i‖ ≤ J)
+    (hlam : n * energyScale J κ₀ κ' ≤ lam) {P R : A} (hP : C.IsLevel univ P R)
+    (hPs : IsSelfAdjoint P) :
+    ‖total (C.diagPot lam (gather T h) n) * P -
+      (P * (∑ i, h i) * P - lam⁻¹ • (P * (∑ i, h i) * R * (∑ i, h i) * P))‖ ≤
+      Fintype.card V * (5 / 8 * n * (energyScale J κ₀ κ' / lam) ^ 2 * J) := by
+  have hH0 := gather_empty hT h
+  have hH : IsLocal 𝔄 (gather T h) := isLocal_gather hh
+  have hΦ := C.localNorm_diagPot_sub_secondPot_le_of_terms hl hκ' hκ hn hJ0 hJ hlam
+  rw [← total_gather T h]
+  generalize gather T h = H at *
+  set D := fun Z ↦ C.diag Z (H Z) with hD
+  generalize hΦe : C.diagPot lam H n - D - C.secondPot lam H = Φ at hΦ
+  have hDP : total (C.diagPot lam H n) * P = P * total (C.diagPot lam H n) * P := by
+    have h1 : Commute P (total (C.diagPot lam H n)) := Commute.sum_right _ _ _ fun Z _ ↦ by
+      have h2 := hP.commute_diag (subset_univ Z) (C.isLocal_diagPot (lam := lam) hcl hH n Z)
+      rwa [C.diag_diagPot] at h2
+    rw [h1.eq, mul_assoc, hP.isIdempotentElem.eq]
+  have hDt : total (C.diagPot lam H n) = total D + total (C.secondPot lam H) + total Φ := by
+    rw [total, total, total, total, ← sum_add_distrib, ← sum_add_distrib]
+    refine sum_congr rfl fun Z _ ↦ ?_
+    rw [← hΦe, Pi.sub_apply, Pi.sub_apply]
+    abel
+  have hPH : P * total D * P = P * total H * P := by
+    rw [total, total]
+    simp only [mul_sum, sum_mul]
+    exact sum_congr rfl fun Z _ ↦ hP.proj_mul_diag_mul_proj (subset_univ Z) (hH Z)
+  have hK2 := hP.proj_mul_totalOn_secondPot_mul_proj (lam := lam) (fun Z X _ ↦ hC0 Z X) hH
+  rw [totalOn_univ, totalOn_univ] at hK2
+  have hΦ0 : Φ ∅ = 0 := by
+    have h1 : C.secondPot lam H ∅ = 0 := by
+      change C.diag ∅ (adPot _ _ ∅) = 0
+      rw [adPot_empty, map_zero]
+    have h2 : D ∅ = 0 := by rw [hD]; simp only [hH0, map_zero]
+    rw [← hΦe, Pi.sub_apply, Pi.sub_apply, C.diagPot_empty, hH0, map_zero, h1, h2, sub_zero,
+      sub_zero]
+  have hΦn : ‖total Φ‖ ≤ Fintype.card V * (5 / 8 * n * (energyScale J κ₀ κ' / lam) ^ 2 * J) :=
+    (norm_total_le hΦ0).trans <| mul_le_mul_of_nonneg_left
+      ((localNorm_mono hκ' Φ .one (.of_finite _ _ _)).trans hΦ) (Nat.cast_nonneg _)
+  have hdiff : total (C.diagPot lam H n) * P -
+      (P * total H * P - lam⁻¹ • (P * total H * R * total H * P)) = P * total Φ * P := by
+    rw [hDP, hDt, mul_add, mul_add, add_mul, add_mul, hPH, hK2]
+    abel
+  have hP1 : ‖P‖ ≤ 1 := (⟨hP.isIdempotentElem, hPs⟩ : IsStarProjection P).norm_le
+  rw [hdiff]
+  refine (norm_mul₃_le.trans ?_).trans hΦn
+  calc _ ≤ 1 * ‖total Φ‖ * 1 := by gcongr
+    _ = _ := by rw [one_mul, mul_one]
+
+/-- **The effective Hamiltonian on a level, for any local splitting.** Let `𝒟`, `𝒮` be a local
+splitting with the constants of an average over a period, `𝒟 𝒮 = 0`, and let `P`, `R` be a level.
+With the potentials `D̂`, `V̂` of the iterated transformation for the local terms `h_i`,
+`H = Σ_i h_i`, and `λ₁ = 60 π e^{-κ'} J / (κ₀ - κ')`, `n ≥ 1`, `λ ≥ n λ₁`,
+```
+‖(D̂ + V̂) P - (P H P - λ⁻¹ P H R H P)‖ ≤ |V| (2^{-n} · 2 J + (5 / 8) n (λ₁ / λ)² J).
+```
+The leading term does not occur: it may be bounded or unbounded. -/
+theorem LocalSplitting.IsLevel.norm_effective_mul_proj_sub_le
+    {C : LocalSplitting 𝔄 (Real.pi / 2)} (hcl : ∀ Z, IsClosed (𝔄.region Z : Set A))
+    (hC0 : ∀ Z X, C.diag Z (C.prim Z X) = 0) (hl : 0 < lam)
+    (hh : ∀ i, h i ∈ 𝔄.region (T i)) (hT : ∀ i, (T i).Nonempty) (hκ' : 0 ≤ κ') (hκ : κ' < κ₀)
+    (hn : 0 < n) (hJ0 : 0 ≤ J)
+    (hJ : ∀ x, ∑ i with x ∈ T i, Real.exp (κ₀ * #(T i)) * ‖h i‖ ≤ J)
+    (hlam : n * energyScale J κ₀ κ' ≤ lam) {P R : A} (hP : C.IsLevel univ P R)
+    (hPs : IsSelfAdjoint P) :
+    ‖(total (C.diagPot lam (gather T h) n) + total (C.offDiagPot lam (gather T h) n)) * P -
+      (P * (∑ i, h i) * P - lam⁻¹ • (P * (∑ i, h i) * R * (∑ i, h i) * P))‖ ≤
+      Fintype.card V * ((1 / 2) ^ n * (2 * J) +
+        5 / 8 * n * (energyScale J κ₀ κ' / lam) ^ 2 * J) := by
+  have h1 := hP.norm_total_diagPot_mul_proj_sub_le hcl hC0 hl hh hT hκ' hκ hn hJ0 hJ hlam hPs
+  have hP1 : ‖P‖ ≤ 1 := (⟨hP.isIdempotentElem, hPs⟩ : IsStarProjection P).norm_le
+  have h2 : ‖total (C.offDiagPot lam (gather T h) n) * P‖ ≤
+      Fintype.card V * ((1 / 2) ^ n * (2 * J)) :=
+    ((norm_mul_le _ _).trans (mul_le_of_le_one_right (norm_nonneg _) hP1)).trans
+      (C.norm_total_offDiagPot_le_of_terms hl hT hκ' hκ hn hJ0 hJ hlam)
+  rw [add_mul, add_sub_right_comm, mul_add, add_comm (_ * ((1 / 2) ^ n * _))]
+  exact (norm_add_le _ _).trans (add_le_add h1 h2)
 
 /-- **An effective Hamiltonian with its second order**: an effective Hamiltonian
 `Y (λ N + H) Y* = λ N + D̂ + V̂`, `H = Σ_i h_i`, and a local potential `K` with the properties
@@ -322,8 +480,9 @@ theorem proj_mul_sum_mul_inv_mul_sum_mul_proj (hN : IsSelfAdjoint N)
       (fun _ _ ↦ rfl) fun p hp ↦ ?_
     · simpa [disjoint_comm] using hp
     · simpa [disjoint_comm] using hp
-    · exact (periodic hN hper hloc 𝔄.isClosed_closure).proj_mul_inv_mul_proj_of_disjoint
-        (Λ := T p.1 ∪ T p.2) (fun Z X _ ↦ average_primitive hN hper X) hP subset_union_right
+    · exact ((periodic hN hper hloc 𝔄.isClosed_closure).isLevel
+        (Λ := T p.1 ∪ T p.2) hP).proj_mul_inv_mul_proj_of_disjoint
+        (fun Z X _ ↦ average_primitive hN hper X) subset_union_right
         (mem_filter.mp hp).2 (𝔄.region_le_closure _ (hh p.1)) (𝔄.region_le_closure _ (hh p.2))
   have h3 : X = 0 := by
     have h4 : (2 : ℂ) • X = 0 := by rw [two_smul]; nth_rw 1 [h2]; exact neg_add_cancel X
@@ -350,20 +509,6 @@ theorem exists_isSecondOrderEffectiveHamiltonian :
   have hcl := 𝔄.isClosed_closure
   set C := CommutatorSolution.periodic hN hper hloc hcl with hCdef
   have hE := isEffectiveHamiltonian_periodic hN hs hl hper hloc hh hT hκ' hκ hn hJ0 hJ hlam
-  have hHn : localNorm κ₀ H ≤ J := localNorm_gather_le hJ0 hJ
-  have hHf : HasFiniteNorm κ₀ H := .of_finite _ _ _
-  have hH0 : H ∅ = 0 := gather_empty hT h
-  have hsl := scale_div_le_protectionScale one_pos (by ring) C.toLocalSplitting H hκ hl hHf
-  rw [one_mul] at hsl
-  have hP : protectionScale H κ₀ κ' ≤ energyScale J κ₀ κ' := energyScale_mono hHn hκ
-  have hsl' : C.scale H κ₀ κ' / lam ≤ energyScale J κ₀ κ' / lam :=
-    hsl.trans (div_le_div_of_nonneg_right hP hl.le)
-  have hlam' : n * C.scale H κ₀ κ' ≤ lam :=
-    mul_scale_le_of_protectionScale one_pos (by ring) C.toLocalSplitting H hκ
-      (by rw [one_mul]; exact (mul_le_mul_of_nonneg_left hP (Nat.cast_nonneg _)).trans hlam) hHf
-  have hV : localNorm κ₀ (fun Z ↦ H Z - C.diag Z (H Z)) ≤ 2 * J := by
-    linarith [(localNorm_parts_le C.toLocalSplitting κ₀ H hHf).2]
-  have hes : 0 ≤ C.scale H κ₀ κ' := C.scale_nonneg hκ
   have ht : ∑ i, h i = totalOn univ H := by rw [totalOn_univ, total_gather]
   have hav : (gather T fun i ↦ average N (h i)) = fun Z ↦ C.diag Z (H Z) := funext fun Z ↦
     (map_sum (average N) _ _).symm
@@ -380,68 +525,22 @@ theorem exists_isSecondOrderEffectiveHamiltonian :
   have hK1 : localNorm κ' (C.diagPot lam H n - (gather T fun i ↦ average N (h i)) -
       C.secondPot lam H) ≤ 5 / 8 * n * (energyScale J κ₀ κ' / lam) ^ 2 * J := by
     rw [hav]
-    have h0 := localNorm_nonneg κ₀ (fun Z ↦ H Z - C.diag Z (H Z))
-    refine ((C.normLE_diagPot_sub_secondPot_scale hl hκ' hκ hn hlam' (by region_weight)
-      hHf).localNorm_le (mul_nonneg (by positivity) h0)).trans ?_
-    calc _ ≤ 5 / 16 * n * (energyScale J κ₀ κ' / lam) ^ 2 * (2 * J) := by gcongr
-      _ = _ := by ring
+    exact C.localNorm_diagPot_sub_secondPot_le_of_terms hl hκ' hκ hn hJ0 hJ hlam
   have hK2 : ∀ {q : ℂ} {P R : A}, IsReducedResolvent P N q R →
       P * total (C.secondPot lam H) * P =
         -(lam⁻¹ • (P * (∑ i, h i) * R * (∑ i, h i) * P)) := fun hP ↦ by
     rw [ht, ← totalOn_univ]
-    exact C.proj_mul_totalOn_secondPot_mul_proj (Λ := univ)
-      (fun Z X _ ↦ average_primitive hN hper X) hP hH
+    exact (C.isLevel (Λ := univ) hP).proj_mul_totalOn_secondPot_mul_proj
+      (fun Z X _ ↦ average_primitive hN hper X) hH
   refine ⟨_, _, _, C.secondPot lam H, ⟨hE, hKl, fun Z ↦ ?_, hK1, hK2, fun {q P R} hP ↦ ?_⟩⟩
   · exact commute_average_self _ hper
-  · set Y := C.rotationOn lam H univ n with hY
-    set Φ := C.diagPot lam H n - (gather T fun i ↦ average N (h i)) - C.secondPot lam H with hΦ
-    have hPs : IsStarProjection P := ⟨hP.isIdempotentElem, hP.isSelfAdjoint_proj hN <|
-      by rw [IsSelfAdjoint, Complex.star_def, Complex.conj_ofReal]⟩
-    have hDP : total (C.diagPot lam H n) * P = P * total (C.diagPot lam H n) * P := by
-      have h1 : Commute P (total (C.diagPot lam H n)) := hP.commute_proj <|
-        Commute.sum_right _ _ _ fun Z _ ↦ hE.commute_diag Z
-      rw [h1.eq, mul_assoc, hP.isIdempotentElem.eq]
-    have hDt : total (C.diagPot lam H n) = (∑ i, average N (h i)) + total (C.secondPot lam H) +
-        total Φ := by
-      rw [← total_gather T fun i ↦ average N (h i), total, total, total, total, ← sum_add_distrib,
-        ← sum_add_distrib]
-      refine sum_congr rfl fun Z _ ↦ ?_
-      rw [hΦ, Pi.sub_apply, Pi.sub_apply]
-      abel
-    have hPH : P * (∑ i, average N (h i)) * P = P * (∑ i, h i) * P := by
-      simp only [mul_sum, sum_mul]
-      exact sum_congr rfl fun i _ ↦ C.proj_mul_diag_mul_proj (Λ := univ) hP (subset_univ (T i))
-        (𝔄.region_le_closure _ (hh i))
-    have hΦ0 : Φ ∅ = 0 := by
-      have h1 : C.secondPot lam H ∅ = 0 := by
-        change C.diag ∅ (adPot _ _ ∅) = 0
-        rw [adPot_empty, map_zero]
-      rw [hΦ, Pi.sub_apply, Pi.sub_apply, C.diagPot_empty, hH0, map_zero, gather_empty hT, h1,
-        sub_zero, sub_zero]
-    have hΦn : ‖total Φ‖ ≤ Fintype.card V * (5 / 8 * n * (energyScale J κ₀ κ' / lam) ^ 2 * J) := by
-      refine (norm_total_le hΦ0).trans ?_
-      gcongr
-      exact (localNorm_mono hκ' Φ .one (.of_finite _ _ _)).trans hK1
-    have hVn : ‖total (C.offDiagPot lam H n)‖ ≤ Fintype.card V * ((1 / 2) ^ n * (2 * J)) := by
-      have h1 := (norm_totalOn_pairPot_le (Λ := univ) hl hκ' hκ hn hlam' hHf hH0).2
-      rw [totalOn_univ, card_univ] at h1
-      refine h1.trans ?_
-      gcongr
-    have hdiff : Y * (lam • N + ∑ i, h i) * star Y * P - ((lam * q) • P + P * (∑ i, h i) * P -
-        lam⁻¹ • (P * (∑ i, h i) * R * (∑ i, h i) * P)) =
-        P * total Φ * P + total (C.offDiagPot lam H n) * P := by
-      rw [hE.conj_eq, add_mul, add_mul, hDP, hDt, mul_add, mul_add, add_mul, add_mul, hPH, hK2 hP,
-        smul_mul_assoc, hP.mul_proj, Complex.coe_smul, smul_smul]
-      abel
-    rw [hdiff, mul_add, add_comm (_ * _ : ℝ)]
-    refine (norm_add_le _ _).trans (add_le_add ?_ ?_)
-    · refine le_trans ?_ hΦn
-      calc _ ≤ ‖P‖ * ‖total Φ‖ * ‖P‖ := (norm_mul_le _ _).trans (by gcongr; exact norm_mul_le _ _)
-        _ ≤ 1 * ‖total Φ‖ * 1 := by gcongr <;> exact hPs.norm_le
-        _ = _ := by rw [one_mul, mul_one]
-    · refine le_trans ?_ hVn
-      calc _ ≤ ‖total (C.offDiagPot lam H n)‖ * ‖P‖ := norm_mul_le _ _
-        _ ≤ _ := mul_le_of_le_one_right (norm_nonneg _) hPs.norm_le
+  · have hPs : IsSelfAdjoint P := hP.isSelfAdjoint_proj hN <|
+      by rw [IsSelfAdjoint, Complex.star_def, Complex.conj_ofReal]
+    refine Eq.trans_le (congrArg _ ?_) ((C.isLevel (Λ := univ) hP).norm_effective_mul_proj_sub_le
+      hcl (fun Z X ↦ average_primitive hN hper X) hl (fun i ↦ 𝔄.region_le_closure _ (hh i)) hT hκ'
+      hκ hn hJ0 hJ hlam hPs)
+    rw [hE.conj_eq, add_assoc, add_mul, smul_mul_assoc, hP.mul_proj, Complex.coe_smul, smul_smul]
+    abel
 
 omit hs hT hκ' hκ hn hJ0 hJ hlam hl hh in
 /-- **The effective Hamiltonian on an eigenspace of `N` for a Hamiltonian `H₀ + Σ_j W_j` with

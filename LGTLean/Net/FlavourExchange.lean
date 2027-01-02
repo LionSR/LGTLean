@@ -41,6 +41,8 @@ belongs in QICLean. The statements are not taken from a source.
 * `ManyBody.IsFermionModes.commute_flavourExchange_sum` — `Π_{xy}` commutes with the global
   rotations of the flavours.
 * `ManyBody.flavourExchange_two` — the spin form for two flavours.
+* `ManyBody.smul_flavourExchange_sub_one_mul` — the exchange on the states with one fermion at every
+  site as a product of spins.
 -/
 
 open Finset
@@ -95,6 +97,23 @@ theorem flavourExchange_two (cd c : V × Fin 2 → 𝒜) (x y : V) :
     mul_neg, neg_neg, hI]
   simp only [smul_mul_assoc, mul_smul_comm]
   module
+
+/-- **The Heisenberg exchange**: for two flavours and the electric energy `(g² / 2) Σ_e E_e²`, that
+is `λ = g² / 2`, the exchange term `(2 |t|² / λ) (Π_{xy} - 1)` is
+`(8 |t|² / g²) (S⃗_x · S⃗_y - 1/4)` on the states with one fermion at every vertex. -/
+theorem smul_flavourExchange_sub_one_mul {cd c : V × Fin 2 → 𝒜} {B : 𝒜}
+    (hN : ∀ v, siteNumber cd c v * B = B) (r g : ℝ)
+    (x y : V) :
+    (2 * r ^ 2 / (g ^ 2 / 2)) • ((flavourExchange cd c x y - 1) * B) =
+      (8 * r ^ 2 / g ^ 2) • ((spinDot cd c x y - algebraMap ℂ 𝒜 (1 / 4)) * B) := by
+  have h1 : (flavourExchange cd c x y - 1) * B =
+      (2 : ℝ) • ((spinDot cd c x y - algebraMap ℂ 𝒜 (1 / 4)) * B) := by
+    rw [flavourExchange_two, sub_mul, add_mul, smul_mul_assoc, smul_mul_assoc, mul_assoc _ _ B, hN,
+      hN, one_mul, sub_mul, ← Algebra.smul_def, ← Complex.coe_smul, Complex.ofReal_ofNat]
+    module
+  rw [h1, smul_smul]
+  congr 1
+  ring
 
 namespace IsFermionModes
 

@@ -32,7 +32,7 @@ The statements mention no gauge theory; the file moves to QICLean with `LGT.Flux
 
 ## Main definitions
 
-* `LGT.FluxTail.hopOp`, `LGT.FluxTail.hoppingPart` — the bounded part of `H`.
+* `LGT.FluxTail.hoppingPart` — the bounded part of `H`.
 * `LGT.FluxTail.cut` — the projection `1_B`.
 * `LGT.FluxTail.truncatedOp`, `LGT.FluxTail.truncated` — the truncated Hamiltonian `1_B H 1_B`.
 * `LGT.FluxTail.evolution` — the evolution of a combination of eigenvectors.
@@ -145,48 +145,6 @@ theorem isSelfAdjoint_add_conj {D P T : 𝓔 →L[ℂ] 𝓔} (hD : IsSelfAdjoint
 end Duhamel
 
 /-! ### The bounded part of the Hamiltonian -/
-
-/-- The weighted permutation `(A ψ)(x) = c(x) ψ(σ x)` on `ℓ²(X)`, `|c| ≤ C`. -/
-def hopOp (c : X → ℂ) {C : ℝ} (hc : ∀ x, ‖c x‖ ≤ C) (σ : Equiv.Perm X) :
-    ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ) :=
-  LinearMap.mkContinuous
-    { toFun := fun ψ ↦ ⟨fun x ↦ c x * ψ (σ x), memℓp_mul_comp (lp.memℓp ψ) hc σ⟩
-      map_add' := fun ψ χ ↦ lp.ext <| funext fun x ↦ mul_add (c x) (ψ (σ x)) (χ (σ x))
-      map_smul' := fun a ψ ↦ lp.ext <| funext fun x ↦ mul_left_comm (c x) a (ψ (σ x)) }
-    |C| fun ψ ↦ by
-      refine abs_le_of_sq_le_sq' ?_ (by positivity) |>.2
-      rw [← tsum_norm_sq, mul_pow, ← tsum_norm_sq, ← σ.tsum_eq (fun x ↦ ‖ψ x‖ ^ 2),
-        ← tsum_mul_left]
-      refine Summable.tsum_le_tsum (fun x ↦ ?_) (summable_norm_sq _)
-        (((σ.summable_iff (f := fun x ↦ ‖ψ x‖ ^ 2)).2 (summable_norm_sq ψ)).mul_left _)
-      simp only [LinearMap.coe_mk, AddHom.coe_mk, norm_mul, mul_pow]
-      exact mul_le_mul_of_nonneg_right
-        (pow_le_pow_left₀ (norm_nonneg _) ((hc x).trans (le_abs_self C)) 2) (by positivity)
-
-@[simp]
-theorem hopOp_apply (c : X → ℂ) {C : ℝ} (hc : ∀ x, ‖c x‖ ≤ C) (σ : Equiv.Perm X) (ψ : ℓ²(X, ℂ))
-    (x : X) : hopOp c hc σ ψ x = c x * ψ (σ x) :=
-  rfl
-
-theorem norm_hopOp_le (c : X → ℂ) {C : ℝ} (hc : ∀ x, ‖c x‖ ≤ C) (σ : Equiv.Perm X) :
-    ‖hopOp c hc σ‖ ≤ |C| :=
-  LinearMap.mkContinuous_norm_le _ (abs_nonneg C) _
-
-/-- The adjoint of a weighted permutation. -/
-theorem adjoint_hopOp (c : X → ℂ) {C : ℝ} (hc : ∀ x, ‖c x‖ ≤ C) (σ : Equiv.Perm X) :
-    ContinuousLinearMap.adjoint (hopOp c hc σ) =
-      hopOp (fun x ↦ conj (c (σ.symm x))) (C := C) (fun x ↦ by simpa using hc _) σ.symm := by
-  symm
-  refine (ContinuousLinearMap.eq_adjoint_iff _ _).2 fun ψ χ ↦ ?_
-  have h1 : inner ℂ (hopOp (fun x ↦ conj (c (σ.symm x))) (C := C) (fun x ↦ by simpa using hc _)
-      σ.symm ψ) χ = ∑' x, χ x * conj (conj (c (σ.symm x)) * ψ (σ.symm x)) :=
-    lp.inner_eq_tsum _ _
-  have h2 : inner ℂ ψ (hopOp c hc σ χ) = ∑' x, c x * χ (σ x) * conj (ψ x) :=
-    lp.inner_eq_tsum _ _
-  rw [h1, h2, ← σ.tsum_eq]
-  refine tsum_congr fun x ↦ ?_
-  simp only [Equiv.symm_apply_apply, map_mul, Complex.conj_conj]
-  ring
 
 theorem isSelfAdjoint_mulOp (G : X → ℝ) (C : ℝ) (hG : ∀ x, |G x| ≤ C) :
     IsSelfAdjoint (mulOp G C hG) := by

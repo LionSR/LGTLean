@@ -106,6 +106,18 @@ strength only through the electric energy of a link, $g^2N(N+2)/8$ for $SU(2)$,
 which grows without bound with $N$. The protection of $SU(2)$ without a cutoff,
 for states of bounded spin, is not formalized.
 
+\section{Strong coupling without a cutoff}
+
+At strong coupling the electric energy is the leading term and not a part of the
+perturbation. Its spectrum is integral, and the average over its period maps the
+operators of a link to operators of this link, so the flux needs no cutoff: the
+effective Hamiltonian of second order on the states without flux, and the
+Heisenberg exchange for two flavours, hold for unbounded flux with the constants
+of the truncated theory (\texttt{Models/FluxMatter/FlavourExchange.lean}). The
+restriction to finitely many fluxes in
+\texttt{Models/TruncatedU1/StrongCouplingSecondOrder.lean} and
+\texttt{Models/TruncatedU1/FlavourExchange.lean} concerns these files only.
+
 \section{What a further iteration could improve}
 
 The electric energy commutes with every $Q_v$. If the iteration treats it as a

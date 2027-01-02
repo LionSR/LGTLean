@@ -32,13 +32,13 @@ orientations of a plaquette, since a Wilson loop is here the trace over two flav
 constant.
 
 **Scope restriction (truncation):** the flux takes finitely many values on every link. The constants
-do not depend on the cutoff. See `docs/paper-gaps/truncated_u1_protection.tex`.
+do not depend on the cutoff. See `docs/paper-gaps/truncated_u1_protection.tex`. The theory without a
+cutoff is in `LGTLean/Models/FluxMatter/FlavourExchange.lean`.
 
 ## Main results
 
 * `LGT.TruncatedU1.isFluxFermionSystem_flavour` — fermions with several flavours.
 * `LGT.TruncatedU1.fermionNumber_mul_singleOccupancy` — the states with one fermion at a vertex.
-* `LGT.TruncatedU1.smul_flavourExchange_sub_one_mul` — the exchange as a product of spins.
 * `LGT.TruncatedU1.IsFluxFermionSystem.exists_norm_conj_sub_heisenberg_mul_le` — **the Heisenberg
   Hamiltonian**.
 -/
@@ -104,23 +104,6 @@ theorem fermionNumber_mul_singleOccupancy [Fintype V] [LinearOrder V] [Fintype E
   · rw [hf q h, Nat.cast_one, one_mul]
 
 end Flavours
-
-/-- **The Heisenberg exchange**: for two flavours and the electric energy `(g² / 2) Σ_e E_e²`, that
-is `λ = g² / 2`, the exchange term `(2 |t|² / λ) (Π_{xy} - 1)` is
-`(8 |t|² / g²) (S⃗_x · S⃗_y - 1/4)` on the states with one fermion at every vertex. -/
-theorem smul_flavourExchange_sub_one_mul {𝒜 : Type*} [Ring 𝒜] [Algebra ℂ 𝒜]
-    {ι : Type*} {cd c : ι × Fin 2 → 𝒜} {B : 𝒜} (hN : ∀ v, siteNumber cd c v * B = B) (r g : ℝ)
-    (x y : ι) :
-    (2 * r ^ 2 / (g ^ 2 / 2)) • ((flavourExchange cd c x y - 1) * B) =
-      (8 * r ^ 2 / g ^ 2) • ((spinDot cd c x y - algebraMap ℂ 𝒜 (1 / 4)) * B) := by
-  have h1 : (flavourExchange cd c x y - 1) * B =
-      (2 : ℝ) • ((spinDot cd c x y - algebraMap ℂ 𝒜 (1 / 4)) * B) := by
-    rw [flavourExchange_two, sub_mul, add_mul, smul_mul_assoc, smul_mul_assoc, mul_assoc _ _ B, hN,
-      hN, one_mul, sub_mul, ← Algebra.smul_def, ← Complex.coe_smul, Complex.ofReal_ofNat]
-    module
-  rw [h1, smul_smul]
-  congr 1
-  ring
 
 namespace IsFluxFermionSystem
 

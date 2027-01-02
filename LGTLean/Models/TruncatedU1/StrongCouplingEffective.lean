@@ -115,6 +115,12 @@ theorem smul (h : ShiftsFlux F a K) (c : ℂ) : ShiftsFlux F a (c • K) := fun 
 theorem zero : ShiftsFlux F a (0 : Matrix ((∀ e, X e) × M) ((∀ e, X e) × M) ℂ) :=
   fun _ _ h ↦ absurd rfl h
 
+theorem add (h : ShiftsFlux F a K) (h' : ShiftsFlux F a K') : ShiftsFlux F a (K + K') :=
+  fun q q' hq ↦ by
+    by_cases h0 : K q q' = 0
+    · exact h' q q' (by rwa [Matrix.add_apply, h0, zero_add] at hq)
+    · exact h q q' h0
+
 theorem sum {ι : Type*} {t : Finset ι} {K : ι → Matrix ((∀ e, X e) × M) ((∀ e, X e) × M) ℂ}
     (h : ∀ i ∈ t, ShiftsFlux F a (K i)) : ShiftsFlux F a (∑ i ∈ t, K i) := fun q q' hq ↦ by
   rw [Matrix.sum_apply] at hq
