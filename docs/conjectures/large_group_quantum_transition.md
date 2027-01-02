@@ -240,7 +240,9 @@ Up to the bound of `⟨Y(1 - Y)⟩` the Lean proof is the one above, for the law
 
 ### 3.10 `d ≥ 3` space dimensions
 
-**Status: a proof on paper in the form of changes to 3.1–3.9; not in Lean except for the two-sided bound, and not read by a second person or program.** On `(ℤ/L)^d` there are `d` links and `D = d(d-1)/2` plaquettes for each vertex, each link is in `k = 2(d - 1)` plaquettes, and `bk/4 = a` at `b* = 2a/(d - 1)`.
+**Status: proved in Lean for every `d ≥ 2`, under one hypothesis: that the lowest energy per vertex converges for `L → ∞`.** The theorems are `LGT.Hypercubic.exists_corner_pure` (`Examples/CubeCornerPure.lean`) and, with the matter field, `LGT.Hypercubic.exists_corner_field` and `LGT.Hypercubic.exists_corner_plaquette` (`Examples/CubeCorner.lean`), for all finite groups of at least `q₀(d, ε)` elements, or `q₀(d, K, ε)` with matter. They have an arbitrary `ε > 0` and no power of `q`, unlike the claim below. The text is the older proof on paper; the Lean proof has the same cells and energies, another count of the histories (`Net/{ConstraintCount,RunConstraints,RunSum}.lean`), and obtains the pure theory from the one with matter for `h = 0` (`LGT.GroupElement.IsPhysicalGround.isLowestTwoField`).
+
+ On `(ℤ/L)^d` there are `d` links and `D = d(d-1)/2` plaquettes for each vertex, each link is in `k = 2(d - 1)` plaquettes, and `bk/4 = a` at `b* = 2a/(d - 1)`.
 
 *The two-sided bound (Lean: `LGT.GroupElement.exists_groundEnergy_dimensions`, `Examples/LargeGroupDimensions.lean`).* `(1 - 1/√q) m ≤ E₀/L^d ≤ m`, `m = min(da, Db)`, for every finite group and all `d, L ≥ 2`, `a, b ≥ 0`. The densities cross over in a window of the relative width `1/√q` (`LGT.GroupElement.crossover_dimensions`). With the matter field `m = min(da + dh, Db + dh, da + J)` (`LGT.GroupElement.exists_groundEnergy_two_fields_dimensions`).
 
@@ -273,16 +275,20 @@ For `d = 3`: `K = 13`, `u = C q^{-1/1664}`.
 
 **What the numerical check covers.** `scripts/numerics/large_group_cubes.py`, `d = 3`: the enumeration above, and for 360 random histories with values in `ℤ₂`, `ℤ₃`, `S₃` and `L = 2, 3` the bound of the marked cuts, (3.8), the five reasons, and points 1 and 2 within a cube. It does not test the sum, and nothing was computed for the case with matter.
 
-**What is needed in Lean.**
+**In Lean.**
 
-| step | state |
+| step | file |
 |---|---|
-| histories, reasons, the sum over them: `Net/{LinkHistories,CellHistories,CellHistorySum}.lean` | for any variables, constraints and cells; used as they are, with cubes as cells, with or without matter |
-| chessboard on a torus, Peierls, the jump: `Net/{ChessboardTorus,BadCells,PressureJump}.lean`; positive eigenvectors, blocks: `Net/{LinkPotential,TwoTimes}.lean` | for every dimension or without a lattice; used as they are |
-| reflection positivity of the cells: `Examples/CellChessboard.lean` | any variables, but the cells are `(ℤ/L)² × ` slabs; to be restated for `(ℤ/L)^d` |
-| the geometry and the energy: `Examples/{MatterCells,MatterReflections,MatterBadCells}.lean` | only `(ℤ/L)²`; the inequality for one plaquette is reusable after it is separated from the lattice |
-| `Examples/{MatterPhases,MatterPressure,MatterEnergyDensity,TorusEnergyDensity,HistoryTwoTimes}.lean` | only `(ℤ/L)²`, with few uses of the geometry |
-| the older chain for links alone, `Examples/{HistoryChessboard,HistoryBadCells,HistoryCoexistence}.lean` | only `(ℤ/L)²`, not a case of the theory with matter; it would become the case `d = 2` |
+| counting the histories, and the sum over them | `Net/{ConstraintCount,RunConstraints,RunReasons,RunSum}.lean` |
+| reflection positivity and the chessboard for a property of the cells, with a length for each direction | `Net/{SlabTimes,SlabChessboard,ReflectedCells,ClosedSums,ClosedHistories,ChessboardTorus}.lean` |
+| the energy of a mixed plaquette, with matter | `Gauge/SquareMatter.lean` |
+| cubes, their reflections, and bad cubes | `Gauge/Lattices/{HypercubicCells,HypercubicReflections,HypercubicBadCubes,HypercubicCosts}.lean` |
+| two places are in the same phase | `Net/ThreePhaseShare.lean`, `Examples/CubePhases.lean` |
+| the jump of the slope | `Examples/CircleJump.lean` |
+| matter variables in place of the Gauss law, and the pure theory as a case | `Models/PureGauge/{MatterVariables,PureInMatter}.lean` |
+| the place of the corner and the densities | `Examples/{CubeCorner,CubeCornerPure}.lean` |
+
+*Open in Lean:* that the energy per vertex converges for `d ≥ 3`, and a power of `q` in place of `ε`.
 
 *Expected and not new as a picture:* for classical pure Potts gauge models with a large finite group in dimension at least three Kotecký and Shlosman prove a first-order transition (Commun. Math. Phys. 83, 493 (1982); abstract read). The claim here is for the ground state of the Hamiltonian.
 

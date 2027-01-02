@@ -120,6 +120,21 @@ def slabLaw {V : Type*} [Fintype V] [DecidableEq V] {ℓ : ℕ} [NeZero ℓ] (τ
     (U : (V → X) → ℝ) (r : ℕ) [NeZero r] (g : V × ZMod (2 * ℓ * r) → X) : ℝ :=
   law (fun e ↦ (r : ℝ)⁻¹ * (τ * a e / Fintype.card X)) (fun h ↦ Real.exp ((r : ℝ)⁻¹ * (τ * U h))) g
 
+/-- The logarithm of the partition function for the volume `N = τ (2 M ι)`, up to an error that is
+small for a long time `M`. -/
+theorem abs_log_sub_le {τ M ι κ lg Z l : ℝ} (hτ : 0 < τ) (hM : 0 < M) (hι : 1 ≤ ι)
+    (h : |Z - 2 * M * (τ * l)| ≤ 1 + κ * ι * lg) :
+    |(τ * (2 * M * ι))⁻¹ * Z - l / ι| ≤ (1 + κ * lg) / (τ * (2 * M)) := by
+  have hι0 : 0 < ι := by linarith
+  have hN : 0 < τ * (2 * M * ι) := by positivity
+  have h1 : (τ * (2 * M * ι))⁻¹ * Z - l / ι = (τ * (2 * M * ι))⁻¹ * (Z - 2 * M * (τ * l)) := by
+    field_simp
+  rw [h1, abs_mul, abs_of_pos (inv_pos.2 hN)]
+  refine (mul_le_mul_of_nonneg_left h (inv_pos.2 hN).le).trans ?_
+  rw [inv_mul_eq_div, div_le_div_iff₀ hN (by positivity)]
+  have h2 : 0 ≤ τ * (2 * M) * (ι - 1) := mul_nonneg (by positivity) (by linarith)
+  linarith
+
 /-- **The jump of the slope.** `V m` are the variables and `Q m` the events of the system `m`, which
 has `2 (m + 1)` slabs, and `c` is the coupling of the events. -/
 theorem exists_jump (Q : ∀ m, ι m → (V m → X) → Prop) {a : ∀ m, V m → ℝ} (ha : ∀ m e, 0 ≤ a m e)
@@ -194,7 +209,6 @@ theorem exists_jump (Q : ∀ m, ι m → (V m → X) → Prop) {a : ∀ m, V m �
       (fun e ↦ mul_nonneg hτ.le (ha m e)) (hφ.scale τ) one_pos)
     filter_upwards [h8] with i h9
     rw [hpart (m, i) c]
-    have hNp : 0 < N (m, i) := lt_of_lt_of_le (by positivity) (hNle (m, i))
     have hcv : Real.log (Fintype.card (V m → X)) ≤ κ * Fintype.card (ι m) * lg := by
       rw [Fintype.card_fun, Nat.cast_pow, Real.log_pow]
       exact mul_le_mul_of_nonneg_right (hV m) hlg0
@@ -202,22 +216,8 @@ theorem exists_jump (Q : ∀ m, ι m → (V m → X) → Prop) {a : ∀ m, V m �
       (i + 1) g) with hZ
     have h10 : |Z - 2 * ((m + 1 : ℕ) : ℝ) * (τ * l c m)| ≤ 1 + κ * Fintype.card (ι m) * lg :=
       h9.trans (add_le_add_right hcv 1)
-    have hιm := hιr m
-    have h12 : (N (m, i))⁻¹ * Z - l c m / Fintype.card (ι m) =
-        (N (m, i))⁻¹ * (Z - 2 * ((m + 1 : ℕ) : ℝ) * (τ * l c m)) := by
-      have : (Fintype.card (ι m) : ℝ) ≠ 0 := by positivity
-      simp only [hN]
-      field_simp
-    have h13 : (N (m, i))⁻¹ * (1 + κ * Fintype.card (ι m) * lg) ≤
-        (1 + κ * lg) / (τ * (2 * ((m + 1 : ℕ) : ℝ))) := by
-      rw [inv_mul_eq_div, div_le_div_iff₀ hNp (by positivity)]
-      simp only [hN]
-      have h15 : 0 ≤ τ * (2 * ((m + 1 : ℕ) : ℝ)) * (Fintype.card (ι m) - 1) :=
-        mul_nonneg (by positivity) (by linarith)
-      linarith
-    have h14 : |(N (m, i))⁻¹ * Z - l c m / Fintype.card (ι m)| < ε / 2 := by
-      rw [h12, abs_mul, abs_of_pos (inv_pos.2 hNp)]
-      exact (mul_le_mul_of_nonneg_left h10 (inv_pos.2 hNp).le).trans_lt (h13.trans_lt h6)
+    have h14 : |(N (m, i))⁻¹ * Z - l c m / Fintype.card (ι m)| < ε / 2 :=
+      (abs_log_sub_le hτ (by positivity) (hιr m) h10).trans_lt h6
     rw [Real.dist_eq] at h7 ⊢
     calc _ = |((N (m, i))⁻¹ * Z - l c m / Fintype.card (ι m)) +
           (l c m / Fintype.card (ι m) - g c)| := by congr 1; ring

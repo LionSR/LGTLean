@@ -35,7 +35,7 @@ Gauss law (`LGT.MatterVariables.lowest_eq`). In its histories in time bad cubes 
 (`LGTLean/Examples/CubePhases.lean`), and the slope of the energy jumps once
 (`LGT.CircleLaw.exists_jump`). The two-sided bound of the energy gives the place.
 
-The limit `e b h` of the lowest energy per vertex is a hypothesis
+The limit of the lowest energy per vertex is a hypothesis
 (`LGT.Hypercubic.IsEnergyDensity`): that it exists is not proved in this file.
 
 **What is not proved.** Nothing on gaps, on the number of the low levels, or on a string tension.
@@ -221,10 +221,10 @@ def AreLowest (d : ℕ) (a b J h : ℝ) (E₀ : ℕ → ℝ) : Prop :=
     IsLowestTwoField (hypercubicTorus L d) (hypercubicSquares L d) a b J h (E₀ L) f
 
 variable (G) in
-/-- **`e b h` is the lowest energy per vertex** in the limit of large tori. -/
-def IsEnergyDensity (d : ℕ) (a J : ℝ) (e : ℝ → ℝ → ℝ) : Prop :=
-  ∀ b h, 0 ≤ b → 0 ≤ h → ∀ E₀ : ℕ → ℝ, AreLowest G d a b J h E₀ →
-    Tendsto (fun L : ℕ ↦ E₀ L / (L : ℝ) ^ d) atTop (𝓝 (e b h))
+/-- **`x` is the lowest energy per vertex** in the limit of large tori. -/
+def IsEnergyDensity (d : ℕ) (a b J h x : ℝ) : Prop :=
+  ∀ E₀ : ℕ → ℝ, AreLowest G d a b J h E₀ →
+    Tendsto (fun L : ℕ ↦ E₀ L / (L : ℝ) ^ d) atTop (𝓝 x)
 
 /-- The least of the energies per vertex of the three simple states. -/
 def leastOfThree (d : ℕ) (a b J h : ℝ) : ℝ :=
@@ -249,14 +249,14 @@ theorem exists_lowest (hd : 2 ≤ d) {a b J h : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ 
 
 namespace IsEnergyDensity
 
-variable {a J : ℝ} {e : ℝ → ℝ → ℝ} (he : IsEnergyDensity G d a J e)
+variable {a b J h x : ℝ} (he : IsEnergyDensity G d a b J h x)
 include he
 
-theorem bounds (hd : 2 ≤ d) (ha : 0 ≤ a) (hJ : 0 ≤ J) {b h : ℝ} (hb : 0 ≤ b) (hh : 0 ≤ h) :
-    (1 - 1 / √(Fintype.card G)) * leastOfThree d a b J h ≤ e b h ∧
-      e b h ≤ leastOfThree d a b J h := by
+theorem bounds (hd : 2 ≤ d) (ha : 0 ≤ a) (hb : 0 ≤ b) (hJ : 0 ≤ J) (hh : 0 ≤ h) :
+    (1 - 1 / √(Fintype.card G)) * leastOfThree d a b J h ≤ x ∧
+      x ≤ leastOfThree d a b J h := by
   obtain ⟨E₀, h1, h2⟩ := exists_lowest (G := G) hd ha hb hJ hh
-  have h3 := he b h hb hh E₀ h1
+  have h3 := he E₀ h1
   have h4 : ∀ᶠ L : ℕ in atTop, (1 - 1 / √(Fintype.card G)) * leastOfThree d a b J h ≤
       E₀ L / (L : ℝ) ^ d ∧ E₀ L / (L : ℝ) ^ d ≤ leastOfThree d a b J h := by
     filter_upwards [eventually_ge_atTop 2] with L hL
@@ -266,16 +266,18 @@ theorem bounds (hd : 2 ≤ d) (ha : 0 ≤ a) (hJ : 0 ≤ J) {b h : ℝ} (hb : 0 
   exact ⟨ge_of_tendsto h3 (h4.mono fun _ h ↦ h.1), le_of_tendsto h3 (h4.mono fun _ h ↦ h.2)⟩
 
 /-- **The energy is concave in the couplings `b` and `h`.** -/
-theorem concave (hd : 2 ≤ d) (ha : 0 ≤ a) (hJ : 0 ≤ J) {b h b' h' s s' : ℝ} (hb : 0 ≤ b)
-    (hh : 0 ≤ h) (hb' : 0 ≤ b') (hh' : 0 ≤ h') (hs : 0 ≤ s) (hs' : 0 ≤ s') (hss : s + s' = 1) :
-    s * e b h + s' * e b' h' ≤ e (s * b + s' * b') (s * h + s' * h') := by
+theorem concave (hd : 2 ≤ d) (ha : 0 ≤ a) (hb : 0 ≤ b) (hJ : 0 ≤ J) (hh : 0 ≤ h)
+    {b' h' x' s s' y : ℝ} (he' : IsEnergyDensity G d a b' J h' x') (hb' : 0 ≤ b') (hh' : 0 ≤ h')
+    (hs : 0 ≤ s) (hs' : 0 ≤ s') (hss : s + s' = 1)
+    (hy : IsEnergyDensity G d a (s * b + s' * b') J (s * h + s' * h') y) :
+    s * x + s' * x' ≤ y := by
   have hb₀ : 0 ≤ s * b + s' * b' := by positivity
   have hh₀ : 0 ≤ s * h + s' * h' := by positivity
   obtain ⟨E, hE, -⟩ := exists_lowest (G := G) hd ha hb hJ hh
   obtain ⟨E', hE', -⟩ := exists_lowest (G := G) hd ha hb' hJ hh'
   obtain ⟨F, hF, -⟩ := exists_lowest (G := G) hd ha hb₀ hJ hh₀
-  refine le_of_tendsto_of_tendsto (((he b h hb hh E hE).const_mul s).add
-    ((he b' h' hb' hh' E' hE').const_mul s')) (he _ _ hb₀ hh₀ F hF) ?_
+  refine le_of_tendsto_of_tendsto (((he E hE).const_mul s).add ((he' E' hE').const_mul s'))
+    (hy F hF) ?_
   filter_upwards [eventually_ge_atTop 2] with L hL
   have : NeZero L := ⟨by omega⟩
   have hL2 : (0 : ℝ) < (L : ℝ) ^ d := pow_pos (Nat.cast_pos.2 (by omega)) d
@@ -291,16 +293,17 @@ theorem concave (hd : 2 ≤ d) (ha : 0 ≤ a) (hJ : 0 ≤ J) {b h b' h' s s' : �
   ring
 
 /-- The slope of the energy bounds the densities of all lowest states of large tori. -/
-theorem eventually_densities (hd : 2 ≤ d) (ha : 0 ≤ a) (hJ : 0 ≤ J) {b h b' h' : ℝ} (hb : 0 ≤ b)
-    (hh : 0 ≤ h) (hb' : 0 ≤ b') (hh' : 0 ≤ h') {δ : ℝ} (hδ : 0 < δ) :
+theorem eventually_densities (hd : 2 ≤ d) (ha : 0 ≤ a) (hb : 0 ≤ b) (hJ : 0 ≤ J) (hh : 0 ≤ h)
+    {b' h' x' δ : ℝ} (he' : IsEnergyDensity G d a b' J h' x') (hb' : 0 ≤ b') (hh' : 0 ≤ h')
+    (hδ : 0 < δ) :
     ∀ᶠ L : ℕ in atTop, ∀ [NeZero L], ∀ (E₀ : ℝ) (f : EuclideanSpace ℂ (Link L d → G)),
       IsLowestTwoField (hypercubicTorus L d) (hypercubicSquares L d) a b J h E₀ f →
-        e b' h' - e b h - δ ≤ squaresPerVertex d * (b' - b) *
+        x' - x - δ ≤ squaresPerVertex d * (b' - b) *
           vortexMean (hypercubicTorus L d) (hypercubicSquares L d) f +
             d * (h' - h) * fieldMean f := by
   obtain ⟨E, hE, -⟩ := exists_lowest (G := G) hd ha hb hJ hh
   obtain ⟨E', hE', -⟩ := exists_lowest (G := G) hd ha hb' hJ hh'
-  have h1 := (he b' h' hb' hh' E' hE').sub (he b h hb hh E hE)
+  have h1 := (he' E' hE').sub (he E hE)
   filter_upwards [h1.eventually (lt_mem_nhds (sub_lt_self _ hδ)), eventually_ge_atTop 2]
     with L h2 hL _ E₀ f hf
   have hL2 : (0 : ℝ) < (L : ℝ) ^ d := pow_pos (Nat.cast_pos.2 (by omega)) d
@@ -316,16 +319,16 @@ theorem eventually_densities (hd : 2 ≤ d) (ha : 0 ≤ a) (hJ : 0 ≤ J) {b h b
   linarith
 
 /-- **The limit of the eigenvalue** of the theory with matter variables. -/
-theorem tendsto_top (hd : 2 ≤ d) (ha : 0 ≤ a) (hJ : 0 ≤ J) {b h : ℝ} (hb : 0 ≤ b) (hh : 0 ≤ h)
+theorem tendsto_top (hd : 2 ≤ d) (ha : 0 ≤ a) (hb : 0 ≤ b) (hJ : 0 ≤ J) (hh : 0 ≤ h)
     {l : ℕ → ℝ} (hl : ∀ m : ℕ, ∃ φ : (Link (2 * (m + 1)) d ⊕ (Fin d → ZMod (2 * (m + 1))) → G) → ℝ,
       VariableRates.IsTop (Squares.rate a J)
         (MatterVariables.pot (hypercubicSquares (2 * (m + 1)) d) b h) (l m) φ) :
     Tendsto (fun m : ℕ ↦ l m / ((2 * (m + 1) : ℕ) : ℝ) ^ d) atTop
-      (𝓝 (d * a + squaresPerVertex d * b + (J + d * h) - e b h)) := by
+      (𝓝 (d * a + squaresPerVertex d * b + (J + d * h) - x)) := by
   obtain ⟨E, hE, -⟩ := exists_lowest (G := G) hd ha hb hJ hh
   have h1 : Tendsto (fun m : ℕ ↦ 2 * (m + 1)) atTop atTop :=
     tendsto_atTop_mono (fun m ↦ by simp only [id]; omega) tendsto_id
-  have h2 := ((he b h hb hh E hE).comp h1).const_sub (d * a + squaresPerVertex d * b + (J + d * h))
+  have h2 := ((he E hE).comp h1).const_sub (d * a + squaresPerVertex d * b + (J + d * h))
   refine h2.congr fun m ↦ ?_
   have hL2 : (0 : ℝ) < ((2 * (m + 1) : ℕ) : ℝ) ^ d := pow_pos (Nat.cast_pos.2 (by omega)) d
   obtain ⟨f, hf⟩ := hE (2 * (m + 1)) (by omega)
@@ -397,9 +400,9 @@ theorem exists_order_sqrt (M : ℝ) : ∃ q₀ : ℕ, ∀ q : ℕ, q₀ ≤ q �
 
 /-- **The jump of the energy in the field `h`**: between `A` and `B` all slopes of the energy per
 vertex are nearly `d` before one point and nearly zero after it. -/
-theorem IsEnergyDensity.exists_jump_field (hd : 2 ≤ d) {a J η T μ b A B : ℝ} {e : ℝ → ℝ → ℝ}
-    (he : IsEnergyDensity G d a J e) (ha : 0 < a) (hb : 0 ≤ b) (hJ : 0 < J) (hη : 0 < η)
-    (hη1 : η < 1 / 2) (hT : 0 < T) (hμ : 0 < μ) (hA : 0 ≤ A) (hAB : A < B)
+theorem exists_jump_field (hd : 2 ≤ d) {a J η T μ b A B : ℝ} {e : ℝ → ℝ}
+    (he : ∀ h, 0 ≤ h → IsEnergyDensity G d a b J h (e h)) (ha : 0 < a) (hb : 0 ≤ b)
+    (hJ : 0 < J) (hη : 0 < η) (hη1 : η < 1 / 2) (hT : 0 < T) (hμ : 0 < μ) (hA : 0 ≤ A) (hAB : A < B)
     (hdens : ∀ h, 0 ≤ h → ∀ᶠ m : ℕ in atTop, ∀ᶠ r : ℕ in atTop, ∀ [NeZero r],
       ∑ g : Hist G d (m + 1) (m + 1) r, CircleLaw.slabLaw (T / μ) (Squares.rate a J)
           (MatterVariables.pot (hypercubicSquares (2 * (m + 1)) d) b h) r g *
@@ -408,8 +411,8 @@ theorem IsEnergyDensity.exists_jump_field (hd : 2 ≤ d) {a J η T μ b A B : �
         η ^ 2 / 2 * ∑ g : Hist G d (m + 1) (m + 1) r, CircleLaw.slabLaw (T / μ) (Squares.rate a J)
           (MatterVariables.pot (hypercubicSquares (2 * (m + 1)) d) b h) r g) :
     ∃ c ∈ Set.Icc A B,
-      (∀ x y, A < x → x < y → y < c → d * (1 - η) * (y - x) ≤ e b y - e b x) ∧
-        ∀ x y, c < x → x < y → y < B → e b y - e b x ≤ d * η * (y - x) := by
+      (∀ x y, A < x → x < y → y < c → d * (1 - η) * (y - x) ≤ e y - e x) ∧
+        ∀ x y, c < x → x < y → y < B → e y - e x ≤ d * η * (y - x) := by
   have hd0 : (0 : ℝ) < d := Nat.cast_pos.2 (by omega)
   have hd1 : (1 : ℝ) ≤ d := by exact_mod_cast (by omega : 1 ≤ d)
   choose l hl using exists_tops (G := G) d ha hJ b
@@ -428,15 +431,15 @@ theorem IsEnergyDensity.exists_jump_field (hd : 2 ≤ d) {a J η T μ b A B : �
       exact_mod_cast h1)
     (fun m ↦ card_variables_le hd hd1 m (hcard m)) hAB (div_pos hT hμ) hη hη1
     (fun h hh ↦ by simp only [hpot]; exact hdens h (hA.trans hh.1.le))
-    (g := fun h ↦ (d * a + squaresPerVertex d * b + (J + d * h) - e b h) / d) (l := l)
+    (g := fun h ↦ (d * a + squaresPerVertex d * b + (J + d * h) - e h) / d) (l := l)
     (fun h m ↦ by rw [hpot]; exact hl h m)
     (fun h hh ↦ by
-      refine ((he.tendsto_top hd ha.le hJ.le hb (hA.trans hh.1.le) (hl h)).div_const _).congr
-        fun m ↦ ?_
+      have hh0 := hA.trans hh.1.le
+      refine (((he h hh0).tendsto_top hd ha.le hb hJ.le hh0 (hl h)).div_const _).congr fun m ↦ ?_
       rw [hcard, div_div, mul_comm])
-  have h3 : ∀ x y, ((d * a + squaresPerVertex d * b + (J + d * y) - e b y) / d -
-      (d * a + squaresPerVertex d * b + (J + d * x) - e b x) / d) * d =
-        d * (y - x) - (e b y - e b x) := fun x y ↦ by field_simp; ring
+  have h3 : ∀ x y, ((d * a + squaresPerVertex d * b + (J + d * y) - e y) / d -
+      (d * a + squaresPerVertex d * b + (J + d * x) - e x) / d) * d =
+        d * (y - x) - (e y - e x) := fun x y ↦ by field_simp; ring
   refine ⟨c, hc, fun x y hx hxy hy ↦ ?_, fun x y hx hxy hy ↦ ?_⟩
   · have h4 := mul_le_mul_of_nonneg_right (h1 x y hx hxy hy) hd0.le
     rw [h3] at h4
@@ -446,10 +449,10 @@ theorem IsEnergyDensity.exists_jump_field (hd : 2 ≤ d) {a J η T μ b A B : �
     linarith
 
 /-- **The jump of the energy in the coupling `b`** of the plaquettes, as
-`LGT.Hypercubic.IsEnergyDensity.exists_jump_field`. -/
-theorem IsEnergyDensity.exists_jump_plaquette (hd : 2 ≤ d) {a J η T μ h A B : ℝ} {e : ℝ → ℝ → ℝ}
-    (he : IsEnergyDensity G d a J e) (ha : 0 < a) (hh : 0 ≤ h) (hJ : 0 < J) (hη : 0 < η)
-    (hη1 : η < 1 / 2) (hT : 0 < T) (hμ : 0 < μ) (hA : 0 ≤ A) (hAB : A < B)
+`LGT.Hypercubic.exists_jump_field`. -/
+theorem exists_jump_plaquette (hd : 2 ≤ d) {a J η T μ h A B : ℝ} {e : ℝ → ℝ}
+    (he : ∀ b, 0 ≤ b → IsEnergyDensity G d a b J h (e b)) (ha : 0 < a) (hh : 0 ≤ h)
+    (hJ : 0 < J) (hη : 0 < η) (hη1 : η < 1 / 2) (hT : 0 < T) (hμ : 0 < μ) (hA : 0 ≤ A) (hAB : A < B)
     (hdens : ∀ b, A < b → ∀ᶠ m : ℕ in atTop, ∀ᶠ r : ℕ in atTop, ∀ [NeZero r],
       ∑ g : Hist G d (m + 1) (m + 1) r, CircleLaw.slabLaw (T / μ) (Squares.rate a J)
           (MatterVariables.pot (hypercubicSquares (2 * (m + 1)) d) b h) r g *
@@ -458,8 +461,8 @@ theorem IsEnergyDensity.exists_jump_plaquette (hd : 2 ≤ d) {a J η T μ h A B 
         η ^ 2 / 2 * ∑ g : Hist G d (m + 1) (m + 1) r, CircleLaw.slabLaw (T / μ) (Squares.rate a J)
           (MatterVariables.pot (hypercubicSquares (2 * (m + 1)) d) b h) r g) :
     ∃ c ∈ Set.Icc A B, (∀ x y, A < x → x < y → y < c →
-      squaresPerVertex d * (1 - η) * (y - x) ≤ e y h - e x h) ∧
-        ∀ x y, c < x → x < y → y < B → e y h - e x h ≤ squaresPerVertex d * η * (y - x) := by
+      squaresPerVertex d * (1 - η) * (y - x) ≤ e y - e x) ∧
+        ∀ x y, c < x → x < y → y < B → e y - e x ≤ squaresPerVertex d * η * (y - x) := by
   have hD0 := squaresPerVertex_pos hd
   choose l hl using fun b ↦ exists_tops (G := G) d ha hJ b h
   have hcard : ∀ m : ℕ, (Fintype.card (Square (2 * (m + 1)) d) : ℝ) =
@@ -479,15 +482,15 @@ theorem IsEnergyDensity.exists_jump_plaquette (hd : 2 ≤ d) {a J η T μ h A B 
       exact_mod_cast h1)
     (fun m ↦ card_variables_le hd (one_le_squaresPerVertex hd) m (hcard m)) hAB (div_pos hT hμ)
     hη hη1 (fun b hb ↦ by simp only [hpot]; exact hdens b hb.1)
-    (g := fun b ↦ (d * a + squaresPerVertex d * b + (J + d * h) - e b h) / squaresPerVertex d)
+    (g := fun b ↦ (d * a + squaresPerVertex d * b + (J + d * h) - e b) / squaresPerVertex d)
     (l := l) (fun b m ↦ by rw [hpot]; exact hl b m)
     (fun b hb ↦ by
-      refine ((he.tendsto_top hd ha.le hJ.le (hA.trans hb.1.le) hh (hl b)).div_const _).congr
-        fun m ↦ ?_
+      have hb0 := hA.trans hb.1.le
+      refine (((he b hb0).tendsto_top hd ha.le hb0 hJ.le hh (hl b)).div_const _).congr fun m ↦ ?_
       rw [hcard, div_div, mul_comm])
-  have h3 : ∀ x y, ((d * a + squaresPerVertex d * y + (J + d * h) - e y h) / squaresPerVertex d -
-      (d * a + squaresPerVertex d * x + (J + d * h) - e x h) / squaresPerVertex d) *
-        squaresPerVertex d = squaresPerVertex d * (y - x) - (e y h - e x h) := fun x y ↦ by
+  have h3 : ∀ x y, ((d * a + squaresPerVertex d * y + (J + d * h) - e y) / squaresPerVertex d -
+      (d * a + squaresPerVertex d * x + (J + d * h) - e x) / squaresPerVertex d) *
+        squaresPerVertex d = squaresPerVertex d * (y - x) - (e y - e x) := fun x y ↦ by
     rw [← sub_div, div_mul_cancel₀ _ hD0.ne']; ring
   refine ⟨c, hc, fun x y hx hxy hy ↦ ?_, fun x y hx hxy hy ↦ ?_⟩
   · have h4 := mul_le_mul_of_nonneg_right (h1 x y hx hxy hy) hD0.le
@@ -509,20 +512,20 @@ theorem leastOfThree_eq_plaquette (d : ℕ) (a b J h : ℝ) :
 /-- **A corner of the energy in the field `h`, in every dimension `d ≥ 2`**, for all finite groups
 of large order. Let `0 < ε ≤ 1/4` and let `K` bound `a` and `J` by the least of `a`, `b`, `J`.
 There is `q₀` such that for every finite group `G` with at least `q₀` elements, abelian or not,
-and the lowest energy `e b h` per vertex in the limit of large tori, there is one `h_c > 0` with
+and the lowest energy `e h` per vertex in the limit of large tori, there is one `h_c > 0` with
 `|h_c - h*| ≤ 2 (d a + J) / (d √|G|)`, `d h* = d a + J - min (d a) (d(d-1)/2 b)`, such that
 
-* all slopes of `e b` before `h_c` are at least `d (1 - ε)` and all slopes after it at most `d ε`;
+* all slopes of `e` before `h_c` are at least `d (1 - ε)` and all slopes after it at most `d ε`;
 * for `h < h_c` in every lowest state of a large torus the density of the links with `g_e ≠ 1` is at
   least `1 - ε - δ`, and for `h > h_c` at most `ε + δ`, for every `δ > 0`. -/
 theorem exists_corner_field (hd : 2 ≤ d) (K : ℝ) {ε : ℝ} (hε : 0 < ε) (hε4 : ε ≤ 1 / 4) :
     ∃ q₀ : ℕ, ∀ (G : Type*) [Group G] [Fintype G] [DecidableEq G], q₀ ≤ Fintype.card G →
     ∀ a b J : ℝ, 0 < a → 0 < b → 0 < J → max a J ≤ K * min (min a b) J →
-    ∀ e : ℝ → ℝ → ℝ, IsEnergyDensity G d a J e → ∃ h_c : ℝ, 0 < h_c ∧
+    ∀ e : ℝ → ℝ, (∀ h, 0 ≤ h → IsEnergyDensity G d a b J h (e h)) → ∃ h_c : ℝ, 0 < h_c ∧
       |h_c - (d * a + J - min (d * a) (squaresPerVertex d * b)) / d| ≤
         2 * (1 / √(Fintype.card G)) * (d * a + J) / d ∧
-      (∀ x y, 0 ≤ x → x < y → y < h_c → d * (1 - ε) * (y - x) ≤ e b y - e b x) ∧
-      (∀ x y, h_c < x → x < y → e b y - e b x ≤ d * ε * (y - x)) ∧
+      (∀ x y, 0 ≤ x → x < y → y < h_c → d * (1 - ε) * (y - x) ≤ e y - e x) ∧
+      (∀ x y, h_c < x → x < y → e y - e x ≤ d * ε * (y - x)) ∧
       ∀ h δ, 0 ≤ h → 0 < δ → ∀ᶠ L : ℕ in atTop, ∀ [NeZero L], ∀ (E₀ : ℝ)
         (f : EuclideanSpace ℂ (Link L d → G)),
         IsLowestTwoField (hypercubicTorus L d) (hypercubicSquares L d) a b J h E₀ f →
@@ -556,25 +559,25 @@ theorem exists_corner_field (hd : 2 ≤ d) (K : ℝ) {ε : ℝ} (hε : 0 < ε) (
     (by linarith [min_le_left (d * a) (squaresPerVertex d * b)]) hd0.le
   have hp : 2 * θ * m₁ / d < J / d := div_lt_div_of_pos_right (by linarith) hd0
   have hp0 : 0 ≤ 2 * θ * m₁ / d := by positivity
-  obtain ⟨c, hc, hj1, hj2⟩ := he.exists_jump_field hd ha hb.le hJ hε (by linarith) hT hμ0 le_rfl
+  obtain ⟨c, hc, hj1, hj2⟩ := exists_jump_field hd he ha hb.le hJ hε (by linarith) hT hμ0 le_rfl
     (B := (m₁ - m₀) / d + 2 * θ * m₁ / d + 1) (by linarith) fun h hh ↦ by
       filter_upwards [hdens h hh] with m hm
       filter_upwards [hm] with r hr _ using hr.1
-  have hconc : ConcaveOn ℝ (Set.Ici 0) (e b) := by
+  have hconc : ConcaveOn ℝ (Set.Ici 0) e := by
     refine ⟨convex_Ici 0, fun x hx y hy s s' hs hs' hss ↦ ?_⟩
-    have h1 := he.concave hd ha.le hJ.le hb.le hx hb.le hy hs hs' hss
-    simp only [smul_eq_mul]
-    rwa [← add_mul, hss, one_mul] at h1
+    refine (he x hx).concave hd ha.le hb.le hJ.le hx (he y hy) hb.le hy hs hs' hss ?_
+    rw [← add_mul, hss, one_mul]
+    exact he _ (add_nonneg (mul_nonneg hs hx) (mul_nonneg hs' hy))
   obtain ⟨p1, p2, p3⟩ := corner_of_jump hconc hd0 hθ0 hm₁0.le hε4 (m₀ := m₀) (m₁ := m₁)
     (fun x hx ↦ by
-      have h1 := he.bounds hd ha.le hJ.le hb.le hx
+      have h1 := (he x hx).bounds hd ha.le hb.le hJ.le hx
       rwa [leastOfThree_eq_field] at h1) le_rfl (by linarith) (by linarith) hc hj1 hj2
   have hc0 : 0 < c := by linarith [(abs_le.1 p1).1]
   refine ⟨c, hc0, p1, p2, p3, fun h δ hh hδ ↦ ?_⟩
   filter_upwards [densities_of_slopes hd0 hc0 p2 p3 hh hδ (S := fun L ↦ {ρ | ∃ (_ : NeZero L)
       (E₀ : ℝ) (f : EuclideanSpace ℂ (Link L d → G)), IsLowestTwoField (hypercubicTorus L d)
         (hypercubicSquares L d) a b J h E₀ f ∧ ρ = fieldMean f}) fun y δ' hy hδ' ↦ by
-    filter_upwards [he.eventually_densities hd ha.le hJ.le hb.le hh hb.le hy hδ']
+    filter_upwards [(he h hh).eventually_densities hd ha.le hb.le hJ.le hh (he y hy) hb.le hy hδ']
       with L h1 ρ ⟨_, E₀, f, hf, hρ⟩
     have h2 := h1 E₀ f hf
     rwa [sub_self, mul_zero, zero_mul, zero_add, ← hρ] at h2] with L h1 _ E₀ f hf
@@ -593,12 +596,12 @@ theorem exists_corner_plaquette (hd : 2 ≤ d) (K : ℝ) {ε : ℝ} (hε : 0 < �
     ∀ a J h s : ℝ, 0 < a → 0 < J → 0 ≤ h → 0 < s →
     s = (min (d * a + d * h) (d * a + J) - d * h) / squaresPerVertex d →
     max a J ≤ K * min (min a J) s →
-    ∀ e : ℝ → ℝ → ℝ, IsEnergyDensity G d a J e → ∃ b_c : ℝ, 0 < b_c ∧
+    ∀ e : ℝ → ℝ, (∀ b, 0 ≤ b → IsEnergyDensity G d a b J h (e b)) → ∃ b_c : ℝ, 0 < b_c ∧
       |b_c - s| ≤ 2 * (1 / √(Fintype.card G)) * min (d * a + d * h) (d * a + J) /
         squaresPerVertex d ∧
       (∀ x y, 0 ≤ x → x < y → y < b_c →
-        squaresPerVertex d * (1 - ε) * (y - x) ≤ e y h - e x h) ∧
-      (∀ x y, b_c < x → x < y → e y h - e x h ≤ squaresPerVertex d * ε * (y - x)) ∧
+        squaresPerVertex d * (1 - ε) * (y - x) ≤ e y - e x) ∧
+      (∀ x y, b_c < x → x < y → e y - e x ≤ squaresPerVertex d * ε * (y - x)) ∧
       ∀ b δ, 0 ≤ b → 0 < δ → ∀ᶠ L : ℕ in atTop, ∀ [NeZero L], ∀ (E₀ : ℝ)
         (f : EuclideanSpace ℂ (Link L d → G)),
         IsLowestTwoField (hypercubicTorus L d) (hypercubicSquares L d) a b J h E₀ f →
@@ -636,18 +639,18 @@ theorem exists_corner_plaquette (hd : 2 ≤ d) (K : ℝ) {ε : ℝ} (hε : 0 < �
       _ ≤ _ := by linarith
   have hp : 2 * θ * m₁ / squaresPerVertex d ≤ s / 4 :=
     (div_le_self (by positivity) hD1).trans (by linarith)
-  obtain ⟨c, hc, hj1, hj2⟩ := he.exists_jump_plaquette hd ha hh hJ hε (by linarith) hT
+  obtain ⟨c, hc, hj1, hj2⟩ := exists_jump_plaquette hd he ha hh hJ hε (by linarith) hT
     (half_pos hν0) (half_pos hs0).le (B := 2 * s) (by linarith) fun b hb ↦ by
       filter_upwards [hdens b hb] with m hm
       filter_upwards [hm] with r hr _ using hr.2
-  have hconc : ConcaveOn ℝ (Set.Ici 0) fun b ↦ e b h := by
+  have hconc : ConcaveOn ℝ (Set.Ici 0) e := by
     refine ⟨convex_Ici 0, fun x hx y hy s s' hs hs' hss ↦ ?_⟩
-    have h1 := he.concave hd ha.le hJ.le hx hh hy hh hs hs' hss
-    simp only [smul_eq_mul]
-    rwa [← add_mul s s' h, hss, one_mul] at h1
+    refine (he x hx).concave hd ha.le hx hJ.le hh (he y hy) hy hh hs hs' hss ?_
+    rw [← add_mul s s' h, hss, one_mul]
+    exact he _ (add_nonneg (mul_nonneg hs hx) (mul_nonneg hs' hy))
   obtain ⟨p1, p2, p3⟩ := corner_of_jump hconc hD0 hθ0 hm₁0.le hε4 (m₀ := d * h) (m₁ := m₁)
     (fun x hx ↦ by
-      have h1 := he.bounds hd ha.le hJ.le hx hh
+      have h1 := (he x hx).bounds hd ha.le hx hJ.le hh
       rwa [leastOfThree_eq_plaquette] at h1) (half_pos hs0).le (by rw [← hs]; linarith)
     (by rw [← hs]; linarith) hc hj1 hj2
   rw [← hs] at p1
@@ -657,7 +660,7 @@ theorem exists_corner_plaquette (hd : 2 ≤ d) (K : ℝ) {ε : ℝ} (hε : 0 < �
       (E₀ : ℝ) (f : EuclideanSpace ℂ (Link L d → G)), IsLowestTwoField (hypercubicTorus L d)
         (hypercubicSquares L d) a b J h E₀ f ∧
           ρ = vortexMean (hypercubicTorus L d) (hypercubicSquares L d) f}) fun y δ' hy hδ' ↦ by
-    filter_upwards [he.eventually_densities hd ha.le hJ.le hb hh hy hh hδ']
+    filter_upwards [(he b hb).eventually_densities hd ha.le hb hJ.le hh (he y hy) hy hh hδ']
       with L h1 ρ ⟨_, E₀, f, hf, hρ⟩
     have h2 := h1 E₀ f hf
     rwa [sub_self, mul_zero, zero_mul, add_zero, ← hρ] at h2] with L h1 _ E₀ f hf
@@ -670,7 +673,8 @@ it. -/
 theorem exists_corner_field_large (hd : 2 ≤ d) {K : ℝ} (hK : 2 * d ≤ K) {ε : ℝ} (hε : 0 < ε) :
     ∃ q₀ : ℕ, ∀ (G : Type*) [Group G] [Fintype G] [DecidableEq G], q₀ ≤ Fintype.card G →
     ∀ a b J : ℝ, 0 < b → 0 < J → max b J ≤ K * min b J → a = K * max b J →
-    ∀ e : ℝ → ℝ → ℝ, IsEnergyDensity G d a J e → ∃ h_c : ℝ, a / 2 < h_c ∧ h_c < 2 * a ∧
+    ∀ e : ℝ → ℝ, (∀ h, 0 ≤ h → IsEnergyDensity G d a b J h (e h)) →
+    ∃ h_c : ℝ, a / 2 < h_c ∧ h_c < 2 * a ∧
       ∀ h, 0 ≤ h → ∀ᶠ L : ℕ in atTop, ∀ [NeZero L], ∀ (E₀ : ℝ)
         (f : EuclideanSpace ℂ (Link L d → G)),
         IsLowestTwoField (hypercubicTorus L d) (hypercubicSquares L d) a b J h E₀ f →

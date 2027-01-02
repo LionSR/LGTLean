@@ -48,13 +48,45 @@ theorem exp_half_pow_le {s : ℝ} {r : ℕ} (hr : 0 < r) (h0 : 0 ≤ s) (h1 : s 
   have hr0 : (0 : ℝ) < r := Nat.cast_pos.2 hr
   have h2 := exp_half_le (s := s / r) (by positivity) ((div_le_one hr0).2 h1)
   refine le_trans (le_of_eq ?_) (pow_le_pow_left₀ (Real.exp_pos _).le h2 r)
-  rw [← Real.exp_nat_mul]
+  rw [← Real.exp_natCast_mul]
   congr 1
   field_simp
 
 section Costs
 
 variable {d : ℕ} {q a b J h τ μ ε z : ℝ} {r : ℕ}
+
+/-- Small multiples of the exponent. -/
+theorem mul_expo_le {c s τ μ : ℝ} (hc : c ≤ expo d) (hs : μ ≤ s) (hμ : 0 ≤ μ) (hτ : 0 ≤ τ) :
+    c * (τ * μ / expo d) ≤ τ * s := by
+  have h1 : c * (τ * μ / expo d) = c / expo d * (τ * μ) := by ring
+  rw [h1]
+  calc _ ≤ 1 * (τ * μ) :=
+        mul_le_mul_of_nonneg_right ((div_le_one (expo_pos d)).2 hc) (by positivity)
+    _ ≤ _ := by rw [one_mul]; exact mul_le_mul_of_nonneg_left hs hτ
+
+theorem share_mem (d : ℕ) {ε z : ℝ} (hε0 : 0 ≤ ε) (hε1 : ε ≤ 1) (hz0 : 0 ≤ z) (hz1 : z ≤ 1)
+    (k : ℕ) : 0 ≤ (z * ε ^ k) ^ 2 / 2 ^ (2 * d + 1) ∧ (z * ε ^ k) ^ 2 / 2 ^ (2 * d + 1) ≤ 1 :=
+  ⟨by positivity, div_le_one_of_le₀ ((pow_le_one₀ (by positivity)
+    ((mul_le_of_le_one_left (pow_nonneg hε0 k) hz1).trans (pow_le_one₀ hε0 hε1))).trans
+      (one_le_pow₀ one_le_two)) (by positivity)⟩
+
+theorem two_pow_eq (hd : 2 ≤ d) : (2 : ℝ) ^ d = 4 * 2 ^ (d - 2) := by
+  obtain ⟨k, rfl⟩ : ∃ k, d = k + 2 := ⟨d - 2, by omega⟩
+  rw [Nat.add_sub_cancel, pow_add]; norm_num; ring
+
+theorem le_expo (hd : 2 ≤ d) :
+    4 * 2 ^ d ≤ expo d ∧ 16 * (2 ^ (d - 2) * vertexDegree d) ≤ expo d := by
+  have hp : (2 : ℝ) ^ (d + 2) = 4 * 2 ^ d := by rw [pow_add]; norm_num; ring
+  have hV : (0 : ℝ) ≤ vertexDegree d := Nat.cast_nonneg _
+  have h2d : (0 : ℝ) < 2 ^ d := by positivity
+  have h2e : (0 : ℝ) < 2 ^ (d - 2) := by positivity
+  unfold expo
+  constructor
+  · rw [hp]
+    nlinarith
+  · rw [hp, two_pow_eq hd]
+    nlinarith
 
 /-- **The hypotheses for given couplings.** -/
 theorem costs_of (hd : 2 ≤ d) (hr : 0 < r) (hq : 0 < q) (hμ : 0 < μ) (ha : μ ≤ a) (hb : μ ≤ b)
@@ -90,43 +122,24 @@ theorem costs_of (hd : 2 ≤ d) (hr : 0 < r) (hq : 0 < q) (hμ : 0 < μ) (ha : �
   have hA1 : 1 ≤ A := Real.one_le_rpow hA (by positivity)
   have hB1 : 1 ≤ B := Real.one_le_rpow hB (by positivity)
   have hE := expo_pos d
-  -- small multiples of the exponent
   have hsmall : ∀ {c s : ℝ}, 0 ≤ c → c ≤ expo d → μ ≤ s → c * (τ * μ / expo d) ≤ τ * s :=
-    fun {c s} hc0 hc hs ↦ by
-      have h1 : c * (τ * μ / expo d) = c / expo d * (τ * μ) := by ring
-      rw [h1]
-      calc _ ≤ 1 * (τ * μ) :=
-            mul_le_mul_of_nonneg_right ((div_le_one hE).2 hc) (by positivity)
-        _ ≤ _ := by rw [one_mul]; exact mul_le_mul_of_nonneg_left hs hτ.le
-  have hp : (2 : ℝ) ^ (d + 2) = 4 * 2 ^ d := by rw [pow_add]; norm_num; ring
-  have hp1 : (2 : ℝ) ^ d = 4 * 2 ^ (d - 2) := by
-    obtain ⟨k, rfl⟩ : ∃ k, d = k + 2 := ⟨d - 2, by omega⟩
-    rw [Nat.add_sub_cancel, pow_add]; norm_num; ring
+    fun {c s} _ hc hs ↦ mul_expo_le hc hs hμ.le hτ.le
+  have hp1 := two_pow_eq hd
   have hp2 : (2 : ℝ) ^ d = 2 * 2 ^ (d - 1) := by
     obtain ⟨k, rfl⟩ : ∃ k, d = k + 1 := ⟨d - 1, by omega⟩
     rw [Nat.add_sub_cancel, pow_succ]; ring
   have hV : (0 : ℝ) ≤ vertexDegree d := Nat.cast_nonneg _
   have h2d : (0 : ℝ) < 2 ^ d := by positivity
   have h2e : (0 : ℝ) < 2 ^ (d - 2) := by positivity
-  have hEd : 4 * 2 ^ d ≤ expo d := by
-    unfold expo
-    rw [hp]
-    nlinarith
-  have hEv : 16 * (2 ^ (d - 2) * vertexDegree d) ≤ expo d := by
-    unfold expo
-    rw [hp, hp1]
-    nlinarith
+  obtain ⟨hEd, hEv⟩ := le_expo hd
   set ξl := (z * ε ^ 2 ^ (d - 1)) ^ 2 / 2 ^ (2 * d + 1) with hξl
   set ξv := (z * ε ^ 2 ^ d) ^ 2 / 2 ^ (2 * d + 1) with hξv
-  have hξ : ∀ k : ℕ, 0 ≤ (z * ε ^ k) ^ 2 / 2 ^ (2 * d + 1) ∧
-      (z * ε ^ k) ^ 2 / 2 ^ (2 * d + 1) ≤ 1 := fun k ↦
-    ⟨by positivity, div_le_one_of_le₀ ((pow_le_one₀ (by positivity) (mul_le_one₀ hz1
-      (by positivity) (pow_le_one₀ hε0 hε1))).trans (one_le_pow₀ one_le_two)) (by positivity)⟩
+  have hξ := share_mem d hε0 hε1 hz0 hz1
   have hθ : ∀ {s : ℝ} {k : ℕ}, 0 < s → μ ≤ s → τ * s ≤ r → 2 * 2 ^ k ≤ expo d →
       ((1 + τ * s / r) ^ r)⁻¹ ≤ Real.exp (-(τ * μ / expo d)) ^ 2 ^ k := fun {s k} hs0 hs hrs hk ↦ by
     have h1 := exp_half_pow_le hr (by positivity : 0 ≤ τ * s) hrs
     refine (inv_anti₀ (Real.exp_pos _) h1).trans ?_
-    rw [← Real.exp_neg, ← Real.exp_nat_mul]
+    rw [← Real.exp_neg, ← Real.exp_natCast_mul]
     refine Real.exp_le_exp.2 ?_
     have h2 := hsmall (c := 2 * 2 ^ k) (by positivity) hk hs
     push_cast
@@ -140,7 +153,7 @@ theorem costs_of (hd : 2 ≤ d) (hr : 0 < r) (hq : 0 < q) (hμ : 0 < μ) (ha : �
     hz0, hz1, (hξ _).1, (hξ _).2, (hξ _).1, (hξ _).2, hflat, haligned, ?_, ?_, ?_,
     (Real.exp_pos _).le, Real.exp_le_one_iff.2 (by simp only [Left.neg_nonpos_iff]; positivity),
     ?_, ?_⟩, ?_⟩
-  · rw [← pow_mul, ← Real.exp_nat_mul]
+  · rw [← pow_mul, ← Real.exp_natCast_mul]
     refine Real.exp_le_exp.2 ?_
     have h1 := hsmall (c := 2 ^ d) (by positivity) (by linarith) hb
     have h2 : ((2 ^ (d - 2) * 4 : ℕ) : ℝ) * (τ * μ / (expo d * r)) =
@@ -151,7 +164,7 @@ theorem costs_of (hd : 2 ≤ d) (hr : 0 < r) (hq : 0 < q) (hμ : 0 < μ) (ha : �
     rw [h2]
     exact div_le_div_of_nonneg_right h1 hr0.le
   · refine le_of_pow_le_pow_left₀ hD2 (zero_le_one.trans hB1) ?_
-    rw [hBp, ← pow_mul, ← Real.exp_nat_mul]
+    rw [hBp, ← pow_mul, ← Real.exp_natCast_mul]
     have h3 := exp_half_le (s := τ * J / r) (by positivity) ((div_le_one hr0).2 hrJ)
     refine (Real.exp_le_exp.2 ?_).trans h3
     have h1 := hsmall (c := 2 * (2 ^ (d - 2) * vertexDegree d)) (by positivity)
@@ -237,7 +250,7 @@ theorem exists_costs (hd : 2 ≤ d) (K : ℝ) {v : ℝ} (hv : 0 < v) : ∃ T : �
   refine ⟨A, B, Λ, _, ε, z, _, _, _, H, hΛ, ?_⟩
   have hTμ : T / μ * μ / expo d = T / expo d := by rw [div_mul_cancel₀ _ hμ.ne']
   have h1 : (Real.exp (T / μ * μ / (expo d * r)) ^ r)⁻¹ = Real.exp (-(T / expo d)) := by
-    rw [← Real.exp_nat_mul, ← Real.exp_neg]
+    rw [← Real.exp_natCast_mul, ← Real.exp_neg]
     congr 1
     field_simp
   have h2 : Real.exp (2 * z * (r * (q * (d * (T / μ * a / (r * q)) + T / μ * J / (r * q))))) ≤

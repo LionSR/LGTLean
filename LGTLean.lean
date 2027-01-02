@@ -238,6 +238,7 @@ import LGTLean.Examples.CriticalSpectrum
 import LGTLean.Examples.CriticalThermalTraces
 import LGTLean.Examples.CriticalTwists
 import LGTLean.Examples.CubeCorner
+import LGTLean.Examples.CubeCornerPure
 import LGTLean.Examples.CubePhases
 import LGTLean.Examples.CubicSelfDuality
 import LGTLean.Examples.CutoffSpectrumU1
@@ -1846,6 +1847,7 @@ import LGTLean.Models.PureGauge.MatterVariables
 import LGTLean.Models.PureGauge.Orbits
 import LGTLean.Models.PureGauge.ProductStates
 import LGTLean.Models.PureGauge.ProjectionHamiltonian
+import LGTLean.Models.PureGauge.PureInMatter
 import LGTLean.Models.PureGauge.QuantumDouble
 import LGTLean.Models.PureGauge.QuantumDoubleGeneral
 import LGTLean.Models.PureGauge.QuantumDoubleHypercubic

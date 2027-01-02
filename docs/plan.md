@@ -3424,8 +3424,13 @@ Stage 16, started:
   In every dimension `d ≥ 2` the two-sided bound of the energy, with and without the matter field, and the crossover of the
   densities: `LGT.GroupElement.exists_groundEnergy_dimensions`, `LGT.GroupElement.crossover_dimensions`,
   `LGT.GroupElement.exists_groundEnergy_two_fields_dimensions` (`Examples/LargeGroupDimensions.lean`,
-  `Models/PureGauge/LargeGroupEnergy.lean`). The corner for `d ≥ 3` is on paper only (section 3.10 of
-  `docs/conjectures/large_group_quantum_transition.md`). Next: reflection positivity for cubes as cells.
+  `Models/PureGauge/LargeGroupEnergy.lean`). **The corner on `(ℤ/L)^d` for every `d ≥ 2`**, with the density of the
+  plaquettes in all ground states of large tori, `LGT.Hypercubic.exists_corner_pure` (`Examples/CubeCornerPure.lean`),
+  and with the matter field in `b` and in `h`, `LGT.Hypercubic.exists_corner_plaquette`,
+  `LGT.Hypercubic.exists_corner_field` (`Examples/{CubeCorner,CubePhases,CircleJump}.lean`,
+  `Gauge/Lattices/Hypercubic{Cells,Reflections,BadCubes,Costs}.lean`, `Models/PureGauge/{MatterVariables,PureInMatter}.lean`),
+  under the hypothesis that the lowest energy per vertex converges for `L → ∞` (section 3.10 of
+  `docs/conjectures/large_group_quantum_transition.md`). Next: that this limit exists for `d ≥ 3`.
   For abelian groups the corner is the end of topological order, with order at every `b > b_c` and at no
   `b < b_c`: `LGT.AbelianPotts.exists_corner_eq_end`, `LGT.AbelianPotts.exists_corner_eq_critical`
   (`Examples/{LargeAbelianOrder,LargeAbelianPhases}.lean`), and at every `b < b_c` there are one ground state, a gap,

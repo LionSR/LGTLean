@@ -184,7 +184,8 @@ theorem sum_ite_const {ι : Type*} [Fintype ι] (Q : ι → Prop) [DecidablePred
 
 /-- **The operator on functions of the dressed links.** -/
 theorem op_dress (a b J h : ℝ) (f : (E → G) → ℝ) (U : E ⊕ V → G) :
-    op (Squares.rate a J) (pot plaq b h) (fun U ↦ f (dress Λ U)) U = linkOp plaq a b J h f (dress Λ U) := by
+    op (Squares.rate a J) (pot plaq b h) (fun U ↦ f (dress Λ U)) U =
+      linkOp plaq a b J h f (dress Λ U) := by
   classical
   have h1 : ∀ e, mean (.inl e) (fun U : E ⊕ V → G ↦ f (dress Λ U)) U =
       (Fintype.card G : ℝ)⁻¹ * ∑ x, f (update (dress Λ U) e x) := fun e ↦ by
@@ -296,7 +297,8 @@ theorem exists_positive {a b J h l : ℝ} {φ : (E ⊕ V → G) → ℝ}
     rw [dress_bare] at h3
     rw [← h3]
     have h4 : (fun U ↦ F (dress Λ U)) = fun U : E ⊕ V → G ↦ ∑ θ, φ (gauge Λ θ U) := funext h1
-    have h5 : op (Squares.rate a J) (pot plaq b h) (fun U : E ⊕ V → G ↦ ∑ θ, φ (gauge Λ θ U)) (bare g) =
+    have h5 : op (Squares.rate a J) (pot plaq b h)
+        (fun U : E ⊕ V → G ↦ ∑ θ, φ (gauge Λ θ U)) (bare g) =
         ∑ θ, op (Squares.rate a J) (pot plaq b h) (fun U ↦ φ (gauge Λ θ U)) (bare g) := by
       simp only [op, LinkPotential.mean, sum_add_distrib, mul_sum]
       congr 1

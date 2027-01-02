@@ -103,7 +103,7 @@ The jumps in `Examples/MatterPressure.lean` are for the theory with matter varia
 
 Not in Lean: the gap in the region `C max(b, J) < δ(a, h)`, the hypothesis of the last theorem. Not proved at all: gaps and the number of the low levels near the line, and where the line ends.
 
-**Other dimensions.** The two-sided bound holds on `(ℤ/L)^d` for every `d ≥ 2` (`LGT.GroupElement.exists_groundEnergy_two_fields_dimensions`). The corners for `d ≥ 3` are an argument on paper: section 3.10 of `large_group_quantum_transition.md`.
+**Other dimensions.** The two-sided bound holds on `(ℤ/L)^d` for every `d ≥ 2` (`LGT.GroupElement.exists_groundEnergy_two_fields_dimensions`). The corners in `h` and in `b` for every `d ≥ 2` are `LGT.Hypercubic.exists_corner_field` and `LGT.Hypercubic.exists_corner_plaquette` (`Examples/CubeCorner.lean`), under the hypothesis that the lowest energy per vertex converges for `L → ∞`; see section 3.10 of `large_group_quantum_transition.md`.
 
 ## 9. Earlier work
 
