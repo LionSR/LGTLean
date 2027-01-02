@@ -3039,6 +3039,13 @@ import LGTLean.Net.DominantEigenvalue
 import LGTLean.Net.DominatedFunctions
 import LGTLean.Net.DoubledSpectrum
 import LGTLean.Net.DoubletContraction
+import LGTLean.Net.DressedState.Average
+import LGTLean.Net.DressedState.GroundState
+import LGTLean.Net.DressedState.Iteration
+import LGTLean.Net.DressedState.Lifetime
+import LGTLean.Net.DressedState.Pieces
+import LGTLean.Net.DressedState.Shells
+import LGTLean.Net.DressedState.Step
 import LGTLean.Net.DrivenEvolution
 import LGTLean.Net.DualClusters
 import LGTLean.Net.DualSum
