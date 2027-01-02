@@ -167,10 +167,10 @@ For the square torus with `L = 2ℓ`. The list is a plan; the last column says w
 
 | | statement | in Lean |
 |---|---|---|
-| A1 | **Energy.** A configuration with the types of the variables has at most the weight `Λ^{L²} w^{-k}`, `k` the number of the plaquettes of the wrong type. | yes, with topological order as a good type: `LGT.MatterCells.weight_mul_le`. To do: as a wrong type, if `β B w ≤ Λ`; this is where `2a > b` enters |
+| A1 | **Energy.** A configuration with the types of the variables has at most the weight `Λ^{L²} w^{-k}`, `k` the number of the plaquettes of the wrong type. | yes, also with topological order as a wrong type: `LGT.MatterCells.share_twoKind_le`, if `β w ≤ A²` for the weights of a step. This is where `2a > b` enters |
 | A2 | **Counting, open in time.** The weight of the histories that are value-bad in a family of boxes without common variables. | yes, for any kinds of good cells: `LGT.LinkHistory.sum_badCells_le` |
-| A3 | **Reflections.** The factors of the boxes are reflection positive in space and time. | yes: `LGT.MatterCells.isReflective`. To do: for two kinds |
-| A4 | **Chessboard, closed in time.** `P(all boxes in S are value-bad) ≤ u^{#S}`. | on cubes `L × L × L`: `LGT.CellChessboard.total_le_pow_mul`, `LGT.MatterCells.total_true_le_pow`. To do: on `L × L × 2m`, for all `m ≥ m₀` and every even `L` |
+| A3 | **Reflections.** The factors of the boxes are reflection positive in space and time. | yes: `LGT.MatterCells.isReflective_off` |
+| A4 | **Chessboard, closed in time.** `P(all boxes in S are value-bad) ≤ u^{#S}`. | yes, on `L × L × 2m` for every even `L` and `2m ≥ 3120`, `u = 18 q^{-1/1024}`: `LGT.CellChessboard.longTotal_le_pow_mul`, `LGT.MatterCells.sum_off_le` (`Examples/LongChessboard.lean`, `Examples/MatterTwoKinds.lean`) |
 | B1 | **Events and values.** If a plaquette is in the confinement regime in both halves of a slab, the cell of each of its constraints is clean; if it is in the Higgs regime in both halves, the cell is fixed. | no |
 | B2 | **Not good means value-bad nearby.** If a cell is not good for three copies, then in one copy there is a value-bad box at a bounded distance. | no; neighbours of two value-good boxes: `LGT.MatterCells.phase_eq` |
 | B3 | **Lift.** The links `u` with moves at the vertices, as links `g` and matter `φ` that are renewed alone. The weight is the same, and the sum over the events for given values is the weight of the closed histories. | for the operators: `LGT.MatterCells.op_dress` |

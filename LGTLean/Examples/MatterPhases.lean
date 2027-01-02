@@ -13,6 +13,8 @@ The closed histories of `LGTLean/Examples/MatterBadCells.lean` for a finite grou
 `q = t ^ 1024` elements, abelian or not. For one slab let `α` and `γ` be the couplings of the links
 and vertices, `β` that of the flat plaquettes and `η` that of the aligned links.
 
+* `LGT.MatterCells.sum_badEverywhere_le_pow`: the next bound for closed histories of any length and
+  for any set of kinds of good cells with an energy inequality.
 * `LGT.MatterCells.total_true_le_pow`: **bad cells everywhere have at most the part `(18/t) ^ L³` of
   the total weight**, if `α, γ ∈ [8 log q, M]`, `β ≥ 4 log q`, `η ≥ 0`, `51 M ≤ t ^ 8`,
   `L ≥ 3120` and `r ≥ M`. No upper bound of `β` and `η` is needed.
@@ -35,7 +37,8 @@ namespace LGT.MatterCells
 
 open GroupElement HistoryCells CellChessboard
 
-variable {G : Type*} [Group G] [Fintype G] [DecidableEq G] {ℓ r : ℕ} [NeZero ℓ] [NeZero r]
+variable {G : Type*} [Group G] [Fintype G] [DecidableEq G] {ℓ m r : ℕ} [NeZero ℓ] [NeZero m]
+  [NeZero r]
 
 theorem circleWeight_eq_law (x y b n : ℝ) (g : Hist G ℓ r) :
     circleWeight x y b n g = CircleLaw.law (rate x y) (weight (b ^ 2) (n ^ 4)) g := rfl
@@ -49,45 +52,45 @@ theorem one_add_pow_le {z c : ℝ} (hz : 0 ≤ z) (m : ℕ) (h : z * m ≤ c) :
     _ = Real.exp (z * m) := by rw [← Real.exp_natCast_mul, mul_comm]
     _ ≤ _ := Real.exp_le_exp.2 h
 
-private theorem step_errors_le {M s : ℝ} {L r : ℕ} (hM0 : 0 ≤ M) (hs0 : 0 < s)
+private theorem step_errors_le {M s : ℝ} {L T r : ℕ} (hM0 : 0 ≤ M) (hs0 : 0 < s)
     (hr0 : (0 : ℝ) < r) (hM : 51 * M ≤ s) :
-    ((1 + 12 * M / (r * s)) ^ (L * r)) ^ (3 * L ^ 2) *
-        ((((1 + 5 * M / (r * s)) ^ 3) ^ L ^ 2) ^ (L * r)) ≤
-      Real.exp 1 ^ L ^ 3 := by
+    ((1 + 12 * M / (r * s)) ^ (T * r)) ^ (3 * L ^ 2) *
+        ((((1 + 5 * M / (r * s)) ^ 3) ^ L ^ 2) ^ (T * r)) ≤
+      Real.exp 1 ^ (L ^ 2 * T) := by
   have hζ0 : 0 ≤ 12 * M / (r * s) := by positivity
   have hξ0 : 0 ≤ 5 * M / (r * s) := by positivity
-  have h1 : ((1 + 12 * M / (r * s)) ^ (L * r)) ^ (3 * L ^ 2) ≤
-      Real.exp (36 * M / s * L ^ 3) := by
+  have h1 : ((1 + 12 * M / (r * s)) ^ (T * r)) ^ (3 * L ^ 2) ≤
+      Real.exp (36 * M / s * (L ^ 2 * T)) := by
     rw [← pow_mul]
     refine one_add_pow_le hζ0 _ (le_of_eq ?_)
     push_cast
     field_simp
     ring
-  have h2 : ((((1 + 5 * M / (r * s)) ^ 3) ^ L ^ 2) ^ (L * r)) ≤
-      Real.exp (15 * M / s * L ^ 3) := by
+  have h2 : ((((1 + 5 * M / (r * s)) ^ 3) ^ L ^ 2) ^ (T * r)) ≤
+      Real.exp (15 * M / s * (L ^ 2 * T)) := by
     rw [← pow_mul, ← pow_mul]
     refine one_add_pow_le hξ0 _ (le_of_eq ?_)
     push_cast
     field_simp
     ring
-  calc _ ≤ Real.exp (36 * M / s * L ^ 3) * Real.exp (15 * M / s * L ^ 3) := by gcongr
-    _ = Real.exp (51 * M / s * L ^ 3) := by rw [← Real.exp_add]; congr 1; ring
-    _ ≤ Real.exp (1 * L ^ 3) := by
+  calc _ ≤ Real.exp (36 * M / s * (L ^ 2 * T)) * Real.exp (15 * M / s * (L ^ 2 * T)) := by gcongr
+    _ = Real.exp (51 * M / s * (L ^ 2 * T)) := by rw [← Real.exp_add]; congr 1; ring
+    _ ≤ Real.exp (1 * (L ^ 2 * T)) := by
         refine Real.exp_le_exp.2 (mul_le_mul_of_nonneg_right ?_ (by positivity))
         exact (div_le_one hs0).2 hM
     _ = _ := by rw [← Real.exp_natCast_mul]; push_cast; rw [mul_one, one_mul]
 
-private theorem initial_factor_le {t q : ℝ} {L : ℕ} (ht : 1 ≤ t) (hq : t ^ 1024 = q)
-    (hL : 3120 ≤ L) : (q * (t ^ 8) ^ 2 * 2) ^ (3 * L ^ 2) ≤ (2 * t) ^ L ^ 3 := by
-  have h3 : 3120 * L ^ 2 ≤ L ^ 3 := by
-    rw [pow_succ' L 2]
-    exact Nat.mul_le_mul_right _ hL
-  have h4 : 3 * L ^ 2 ≤ L ^ 3 := (Nat.mul_le_mul_right _ (by norm_num)).trans h3
+private theorem initial_factor_le {t q : ℝ} {L T : ℕ} (ht : 1 ≤ t) (hq : t ^ 1024 = q)
+    (hT : 3120 ≤ T) : (q * (t ^ 8) ^ 2 * 2) ^ (3 * L ^ 2) ≤ (2 * t) ^ (L ^ 2 * T) := by
+  have h3 : 3120 * L ^ 2 ≤ L ^ 2 * T := by
+    rw [mul_comm]
+    exact Nat.mul_le_mul_left _ hT
+  have h4 : 3 * L ^ 2 ≤ L ^ 2 * T := (Nat.mul_le_mul_right _ (by norm_num)).trans h3
   calc _ = 2 ^ (3 * L ^ 2) * t ^ (3120 * L ^ 2) := by
         rw [← hq, ← pow_mul, ← pow_add, mul_pow, ← pow_mul, mul_comm]
         congr 2
         ring
-    _ ≤ 2 ^ L ^ 3 * t ^ L ^ 3 := by gcongr; exact one_le_two
+    _ ≤ 2 ^ (L ^ 2 * T) * t ^ (L ^ 2 * T) := by gcongr; exact one_le_two
     _ = _ := (mul_pow _ _ _).symm
 
 private theorem bad_cells_sum_le {t q κ : ℝ} {r : ℕ} (ht : 1 ≤ t) (hq : t ^ 1024 = q)
@@ -122,17 +125,32 @@ private theorem bad_cells_sum_le {t q κ : ℝ} {r : ℕ} (ht : 1 ≤ t) (hq : t
   have : 0 < s⁻¹ := by positivity
   linarith
 
-/-- **Bad cells everywhere are improbable** for a group of large order. -/
-theorem total_true_le_pow {t α β γ η M : ℝ} (ht : 1 ≤ t) (hq : t ^ 1024 = Fintype.card G)
+open scoped Classical in
+/-- **Closed histories without good cells are improbable** for a group of large order, for any even
+number `2 m ≥ 3120` of slabs and any set `K` of kinds of good cells for which the energy inequality
+`hK` holds, `w = exp(log q / r)`. -/
+theorem sum_badEverywhere_le_pow {K : ZMod (2 * ℓ) × ZMod (2 * ℓ) → Finset (Var (2 * ℓ)) → Prop}
+    {t α β γ η M : ℝ} (ht : 1 ≤ t) (hq : t ^ 1024 = Fintype.card G)
     (hα : 8 * Real.log (Fintype.card G) ≤ α) (hαM : α ≤ M)
     (hγ : 8 * Real.log (Fintype.card G) ≤ γ) (hγM : γ ≤ M)
     (hβ : 4 * Real.log (Fintype.card G) ≤ β) (hη : 0 ≤ η) (hM : 51 * M ≤ t ^ 8)
-    (hℓ : 3120 ≤ 2 * ℓ) (hr : M ≤ r) :
-    total r (cellFactor (G := G) r (α / (r * Fintype.card G)) (γ / (r * Fintype.card G))
-        (Real.exp (β / (2 * r))) (Real.exp (η / (4 * r)))) (fun _ : Fin 3 → ZMod (2 * ℓ) ↦ true) ≤
-      total r (cellFactor (G := G) r (α / (r * Fintype.card G)) (γ / (r * Fintype.card G))
-        (Real.exp (β / (2 * r))) (Real.exp (η / (4 * r)))) (fun _ : Fin 3 → ZMod (2 * ℓ) ↦ false) *
-          (18 / t) ^ Fintype.card (Fin 3 → ZMod (2 * ℓ)) := by
+    (hm : 3120 ≤ 2 * m) (hr : M ≤ r)
+    (hK : ∀ A B Λ w : ℝ, 1 + α / r ≤ A → 1 ≤ B → Real.exp (β / (2 * r)) ^ 2 * B ≤ Λ →
+      A ^ 2 * B ≤ Λ → Real.exp (β / (2 * r)) ^ 2 * (Real.exp (η / (4 * r)) ^ 4) ^ 2 ≤ Λ →
+      w = Real.exp (Real.log (Fintype.card G) / r) → w ^ 4 ≤ Real.exp (β / (2 * r)) ^ 2 →
+      w ^ 4 ≤ B → ∀ (S : Finset (Var (2 * ℓ))) (U : Var (2 * ℓ) → G),
+        (∀ c, Sat c U → bd c ⊆ S) →
+          weight (Real.exp (β / (2 * r)) ^ 2) (Real.exp (η / (4 * r)) ^ 4) U *
+              ∏ e, (if e ∈ S then 1 else rate A B e) ≤
+            Λ ^ Fintype.card (ZMod (2 * ℓ) × ZMod (2 * ℓ)) *
+              w⁻¹ ^ #(LinkHistory.costlyCells bd Sat var con K S U)) :
+    ∑ g : LongHist G ℓ m r, (if ∀ p n, ∀ O, K p O → O ⊆ var p →
+        ¬ LinkHistory.IsGoodCell bd Sat var con (slab g n) p O 0 r then
+          circleWeight (α / (r * Fintype.card G)) (γ / (r * Fintype.card G))
+            (Real.exp (β / (2 * r))) (Real.exp (η / (4 * r))) g else 0) ≤
+      (∑ g : LongHist G ℓ m r, circleWeight (α / (r * Fintype.card G)) (γ / (r * Fintype.card G))
+        (Real.exp (β / (2 * r))) (Real.exp (η / (4 * r))) g) *
+          (18 / t) ^ ((2 * ℓ) ^ 2 * (2 * m)) := by
   have ht0 : 0 < t := one_pos.trans_le ht
   set q : ℝ := (Fintype.card G : ℝ) with hqd
   have hr0 : (0 : ℝ) < r := Nat.cast_pos.2 (NeZero.pos r)
@@ -257,8 +275,11 @@ theorem total_true_le_pow {t α β γ η M : ℝ} (ht : 1 ≤ t) (hq : t ^ 1024 
       calc _ ≤ 2 * (6 * c / r) * s⁻¹ := by gcongr
         _ = 12 * c / (r * s) := by field_simp; ring
         _ ≤ _ := by rw [hζ]; gcongr
-  have key := total_true_le (G := G) (ℓ := ℓ) (r := r) (μ := 1 + ζ) hx0 hy0 hb1 hn1 hs1 hw1 hA hB
-    f1 f2 f3 hwb hwB (by linarith) (by
+  have hΛp : 0 ≤ Λ := le_trans (by positivity) f3
+  have key := sum_badEverywhere_le (G := G) (ℓ := ℓ) (m := m) (r := r) (K := K) (μ := 1 + ζ)
+    hx0 hy0 hs1 hw1 hA hB hΛp
+    (hK A B Λ w (by rw [← hqx]; exact hAq) (by have : 0 ≤ q * y := by positivity
+                                               linarith) f1 f2 f3 hw hwb hwB) (by linarith) (by
       have := hrate α hα0 hαM
       rw [hA, add_sub_cancel_left]
       linarith) (by
@@ -267,10 +288,10 @@ theorem total_true_le_pow {t α β γ η M : ℝ} (ht : 1 ≤ t) (hq : t ^ 1024 
       linarith) hκ1 hκA hκB
   refine key.trans ?_
   -- the total weight from below
-  rw [total_false hx0 hy0]
-  set Z := ∑ g : Hist G ℓ r, circleWeight x y b n g with hZ
+  set Z := ∑ g : LongHist G ℓ m r, circleWeight x y b n g with hZ
   set L := 2 * ℓ with hL
-  have hlow : (Λ₀ ^ L ^ 2) ^ (L * r) ≤ Z := by
+  set T := 2 * m with hT
+  have hlow : (Λ₀ ^ L ^ 2) ^ (T * r) ≤ Z := by
     rcases max_choice (max (b ^ 2 * (1 + q * y)) ((1 + q * x) ^ 2 * (1 + q * y)))
       (b ^ 2 * (n ^ 4) ^ 2) with h | h
     · rcases max_choice (b ^ 2 * (1 + q * y)) ((1 + q * x) ^ 2 * (1 + q * y)) with h' | h'
@@ -280,31 +301,28 @@ theorem total_true_le_pow {t α β γ η M : ℝ} (ht : 1 ≤ t) (hq : t ^ 1024 
         exact le_total_confinement hx0 hy0 hb1 hn1
     · rw [hΛ₀, h]
       exact le_total_higgs hx0 hy0 hb1 hn1
-  have hcard : Fintype.card (Fin 3 → ZMod L) = L ^ 3 := by simp [ZMod.card]
   have hL0 : (0 : ℝ) ≤ L := Nat.cast_nonneg _
   have hZ0 : 0 ≤ Z := le_trans (by positivity) hlow
   -- the errors of the steps, values at the beginning, and bad cells
-  have g1 : ((1 + ζ) ^ (L * r)) ^ (3 * L ^ 2) * ((((1 + ξ) ^ 3) ^ L ^ 2) ^ (L * r)) ≤
-      Real.exp 1 ^ L ^ 3 := step_errors_le hM0 hs0 hr0 hM
-  have g2 : (q * s ^ 2 * 2) ^ (3 * L ^ 2) ≤ (2 * t) ^ L ^ 3 := initial_factor_le ht hq hℓ
+  have g1 : ((1 + ζ) ^ (T * r)) ^ (3 * L ^ 2) * ((((1 + ξ) ^ 3) ^ L ^ 2) ^ (T * r)) ≤
+      Real.exp 1 ^ (L ^ 2 * T) := step_errors_le hM0 hs0 hr0 hM
+  have g2 : (q * s ^ 2 * 2) ^ (3 * L ^ 2) ≤ (2 * t) ^ (L ^ 2 * T) := initial_factor_le ht hq hm
   have g3 : s⁻¹ + (w ^ r)⁻¹ + 8 * (κ ^ r)⁻¹ + 8 * (s ^ 32)⁻¹ ≤ (3 / t ^ 2) ^ 4 :=
     bad_cells_sum_le ht hq hr0 hexp
-  have h4 : 4 * (#(evenCells ℓ) * L) = L ^ 3 := by
+  have h4 : 4 * (#(evenCells ℓ) * T) = (L ^ 2 * T) := by
     rw [← mul_assoc, four_mul_card_evenCells]
-    ring
-  rw [hcard]
   have hbr : 0 ≤ s⁻¹ + (w ^ r)⁻¹ + 8 * (κ ^ r)⁻¹ + 8 * (s ^ 32)⁻¹ := by
     have : 0 < w := one_pos.trans_le hw1
     have : 0 < κ := one_pos.trans_le hκ1
     positivity
-  calc _ = (Λ₀ ^ L ^ 2) ^ (L * r) * ((q * s ^ 2 * 2) ^ (3 * L ^ 2) *
-        (((1 + ζ) ^ (L * r)) ^ (3 * L ^ 2) * ((((1 + ξ) ^ 3) ^ L ^ 2) ^ (L * r))) *
-          (s⁻¹ + (w ^ r)⁻¹ + 8 * (κ ^ r)⁻¹ + 8 * (s ^ 32)⁻¹) ^ (#(evenCells ℓ) * L)) := by
+  calc _ = (Λ₀ ^ L ^ 2) ^ (T * r) * ((q * s ^ 2 * 2) ^ (3 * L ^ 2) *
+        (((1 + ζ) ^ (T * r)) ^ (3 * L ^ 2) * ((((1 + ξ) ^ 3) ^ L ^ 2) ^ (T * r))) *
+          (s⁻¹ + (w ^ r)⁻¹ + 8 * (κ ^ r)⁻¹ + 8 * (s ^ 32)⁻¹) ^ (#(evenCells ℓ) * T)) := by
         rw [hΛ, ← mul_assoc (q * s ^ 2), mul_pow (q * s ^ 2 * 2), mul_pow Λ₀, mul_pow (Λ₀ ^ L ^ 2)]
         ring
-    _ ≤ Z * ((2 * t) ^ L ^ 3 * Real.exp 1 ^ L ^ 3 *
-          ((3 / t ^ 2) ^ 4) ^ (#(evenCells ℓ) * L)) := by gcongr
-    _ = Z * (2 * t * Real.exp 1 * (3 / t ^ 2)) ^ (L ^ 3) := by
+    _ ≤ Z * ((2 * t) ^ (L ^ 2 * T) * Real.exp 1 ^ (L ^ 2 * T) *
+          ((3 / t ^ 2) ^ 4) ^ (#(evenCells ℓ) * T)) := by gcongr
+    _ = Z * (2 * t * Real.exp 1 * (3 / t ^ 2)) ^ (L ^ 2 * T) := by
         rw [← pow_mul, h4, ← mul_pow, ← mul_pow]
     _ ≤ _ := by
         refine mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity) ?_ _) hZ0
@@ -314,6 +332,41 @@ theorem total_true_le_pow {t α β γ η M : ℝ} (ht : 1 ≤ t) (hq : t ^ 1024 
         rw [h5]
         gcongr
         linarith [Real.exp_one_lt_three]
+
+/-- **Bad cells everywhere are improbable** for a group of large order. -/
+theorem total_true_le_pow {t α β γ η M : ℝ} (ht : 1 ≤ t) (hq : t ^ 1024 = Fintype.card G)
+    (hα : 8 * Real.log (Fintype.card G) ≤ α) (hαM : α ≤ M)
+    (hγ : 8 * Real.log (Fintype.card G) ≤ γ) (hγM : γ ≤ M)
+    (hβ : 4 * Real.log (Fintype.card G) ≤ β) (hη : 0 ≤ η) (hM : 51 * M ≤ t ^ 8)
+    (hℓ : 3120 ≤ 2 * ℓ) (hr : M ≤ r) :
+    total r (cellFactor (G := G) r (α / (r * Fintype.card G)) (γ / (r * Fintype.card G))
+        (Real.exp (β / (2 * r))) (Real.exp (η / (4 * r)))) (fun _ : Fin 3 → ZMod (2 * ℓ) ↦ true) ≤
+      total r (cellFactor (G := G) r (α / (r * Fintype.card G)) (γ / (r * Fintype.card G))
+        (Real.exp (β / (2 * r))) (Real.exp (η / (4 * r)))) (fun _ : Fin 3 → ZMod (2 * ℓ) ↦ false) *
+          (18 / t) ^ Fintype.card (Fin 3 → ZMod (2 * ℓ)) := by
+  classical
+  have h0 : ∀ c, 8 * Real.log (Fintype.card G) ≤ c → 0 ≤ c / (r * Fintype.card G) := fun c hc ↦ by
+    have h1 : 0 ≤ Real.log (Fintype.card G) := Real.log_natCast_nonneg _
+    have h2 : 0 ≤ c := le_trans (by positivity) hc
+    positivity
+  have h1 := sum_badEverywhere_le_pow (ℓ := ℓ) (m := ℓ) (r := r) (K := Kind) ht hq hα hαM hγ hγM hβ
+    hη hM hℓ hr fun A B Λ w hA hB f1 f2 f3 hw hwb hwB S U hS ↦ by
+      have h2 : 0 ≤ Real.log (Fintype.card G) := Real.log_natCast_nonneg _
+      have h3 : 0 ≤ α / r := div_nonneg (le_trans (by positivity) hα) (Nat.cast_nonneg _)
+      have h4 : 0 ≤ β := le_trans (by positivity) hβ
+      exact weight_mul_le (one_le_pow₀ (Real.one_le_exp (by positivity)))
+        (one_le_pow₀ (Real.one_le_exp (by positivity))) (by linarith) hB f1 f2 f3
+          (by rw [hw]; exact Real.one_le_exp (by positivity)) hwb hwB S U hS
+  rw [total_false (h0 α hα) (h0 γ hγ), total_eq (h0 α hα) (h0 γ hγ)]
+  have hcard : Fintype.card (Fin 3 → ZMod (2 * ℓ)) = (2 * ℓ) ^ 2 * (2 * ℓ) := by
+    simp [ZMod.card, pow_succ]
+  rw [hcard]
+  refine le_trans (sum_le_sum fun g _ ↦ ?_) h1
+  split_ifs with h h'
+  · exact le_rfl
+  · exact (h' fun p n O hO _ ↦ h ![p.1, p.2, n] rfl O hO).elim
+  · exact circleWeight_nonneg (h0 α hα) (h0 γ hγ) _ _ g
+  · exact le_rfl
 
 /-! ### The three phases -/
 

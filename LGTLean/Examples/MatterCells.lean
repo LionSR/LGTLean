@@ -335,26 +335,33 @@ def weight [NeZero L] (β η : ℝ) (U : Var L → G) : ℝ :=
   (∏ p, if Flat p (fun e ↦ U (.inl e)) then β else 1) * ∏ e, if Aligned e U then η else 1
 
 open scoped Classical in
+/-- **The share of one plaquette**, to the fourth power: the weights of its constraints, the factors
+`A` and `B` of its links and vertices outside of `S`, and `w` if it is costly for the kinds `K`. -/
+def share [NeZero L] (K : ZMod L × ZMod L → Finset (Var L) → Prop) (β η A B w : ℝ)
+    (S : Finset (Var L)) (U : Var L → G) (p : ZMod L × ZMod L) : ℝ :=
+  (if Flat p (fun e ↦ U (.inl e)) then β else 1) ^ 4 *
+    ((if Aligned (p, false) U then η ^ 2 else 1) *
+      (if Aligned ((p.1 + 1, p.2), true) U then η ^ 2 else 1) *
+      (if Aligned ((p.1, p.2 + 1), false) U then η ^ 2 else 1) *
+      (if Aligned (p, true) U then η ^ 2 else 1)) *
+    ((if (.inl (p, false) : Var L) ∈ S then 1 else A ^ 2) *
+      (if (.inl ((p.1 + 1, p.2), true) : Var L) ∈ S then 1 else A ^ 2) *
+      (if (.inl ((p.1, p.2 + 1), false) : Var L) ∈ S then 1 else A ^ 2) *
+      (if (.inl (p, true) : Var L) ∈ S then 1 else A ^ 2)) *
+    ((if (.inr p : Var L) ∈ S then 1 else B) *
+      (if (.inr (p.1 + 1, p.2) : Var L) ∈ S then 1 else B) *
+      (if (.inr (p.1 + 1, p.2 + 1) : Var L) ∈ S then 1 else B) *
+      (if (.inr (p.1, p.2 + 1) : Var L) ∈ S then 1 else B)) *
+    (if LinkHistory.IsCostly bd Sat var con K p S U then w ^ 4 else 1)
+
+open scoped Classical in
 /-- **The energy inequality of one plaquette.** `S` contains the variables of all satisfied
 constraints. -/
 theorem share_le [NeZero L] {β η A B Λ w : ℝ} (hβ : 1 ≤ β) (hη : 1 ≤ η) (hA : 1 ≤ A) (hB : 1 ≤ B)
     (h1 : β * B ≤ Λ) (h2 : A ^ 2 * B ≤ Λ) (h3 : β * η ^ 2 ≤ Λ) (hw : 1 ≤ w) (hwβ : w ^ 4 ≤ β)
     (hwB : w ^ 4 ≤ B) {S : Finset (Var L)} {U : Var L → G} (hS : ∀ c, Sat c U → bd c ⊆ S)
-    (p : ZMod L × ZMod L) :
-    (if Flat p (fun e ↦ U (.inl e)) then β else 1) ^ 4 *
-      ((if Aligned (p, false) U then η ^ 2 else 1) *
-        (if Aligned ((p.1 + 1, p.2), true) U then η ^ 2 else 1) *
-        (if Aligned ((p.1, p.2 + 1), false) U then η ^ 2 else 1) *
-        (if Aligned (p, true) U then η ^ 2 else 1)) *
-      ((if (.inl (p, false) : Var L) ∈ S then 1 else A ^ 2) *
-        (if (.inl ((p.1 + 1, p.2), true) : Var L) ∈ S then 1 else A ^ 2) *
-        (if (.inl ((p.1, p.2 + 1), false) : Var L) ∈ S then 1 else A ^ 2) *
-        (if (.inl (p, true) : Var L) ∈ S then 1 else A ^ 2)) *
-      ((if (.inr p : Var L) ∈ S then 1 else B) *
-        (if (.inr (p.1 + 1, p.2) : Var L) ∈ S then 1 else B) *
-        (if (.inr (p.1 + 1, p.2 + 1) : Var L) ∈ S then 1 else B) *
-        (if (.inr (p.1, p.2 + 1) : Var L) ∈ S then 1 else B)) *
-      (if LinkHistory.IsCostly bd Sat var con Kind p S U then w ^ 4 else 1) ≤ Λ ^ 4 := by
+    (p : ZMod L × ZMod L) : share Kind β η A B w S U p ≤ Λ ^ 4 := by
+  unfold share
   -- the ends of aligned links and the links of flat plaquettes
   have ha : ∀ e, Aligned e U →
       (.inl e : Var L) ∈ S ∧ (.inr e.1 : Var L) ∈ S ∧ (.inr (target e) : Var L) ∈ S :=
@@ -534,21 +541,14 @@ theorem share_le [NeZero L] {β η A B Λ w : ℝ} (hβ : 1 ≤ β) (hη : 1 ≤
 def rate (A B : ℝ) : Var L → ℝ := Sum.elim (fun _ ↦ A) fun _ ↦ B
 
 open scoped Classical in
-/-- **The energy inequality.** See the module docstring. -/
-theorem weight_mul_le [NeZero L] {β η A B Λ w : ℝ} (hβ : 1 ≤ β) (hη : 1 ≤ η) (hA : 1 ≤ A)
-    (hB : 1 ≤ B) (h1 : β * B ≤ Λ) (h2 : A ^ 2 * B ≤ Λ) (h3 : β * η ^ 2 ≤ Λ) (hw : 1 ≤ w)
-    (hwβ : w ^ 4 ≤ β) (hwB : w ^ 4 ≤ B) (S : Finset (Var L)) (U : Var L → G)
-    (hS : ∀ c, Sat c U → bd c ⊆ S) :
+/-- **The energy inequality from the shares of the plaquettes**, for any kinds `K`. -/
+theorem weight_mul_le_of_share [NeZero L] {K : ZMod L × ZMod L → Finset (Var L) → Prop}
+    {β η A B Λ w : ℝ} (hβ : 0 < β) (hη : 0 < η) (hA : 0 < A) (hB : 0 < B) (hΛ : 0 ≤ Λ) (hw : 0 < w)
+    (S : Finset (Var L)) (U : Var L → G) (hS : ∀ p, share K β η A B w S U p ≤ Λ ^ 4) :
     weight β η U * ∏ x, (if x ∈ S then 1 else rate A B x) ≤
       Λ ^ Fintype.card (ZMod L × ZMod L) *
-        w⁻¹ ^ #(LinkHistory.costlyCells bd Sat var con Kind S U) := by
-  have hw0 : 0 < w := by linarith
-  have hβ0 : 0 < β := by linarith
-  have hη0 : 0 < η := by linarith
-  have hB0 : 0 < B := by linarith
-  have hA0 : 0 < A := by linarith
-  have hΛ : 0 ≤ Λ := le_trans (by positivity) h1
-  set n := #(LinkHistory.costlyCells bd Sat var con Kind S U) with hn
+        w⁻¹ ^ #(LinkHistory.costlyCells bd Sat var con K S U) := by
+  set n := #(LinkHistory.costlyCells bd Sat var con K S U) with hn
   rw [inv_pow, ← div_eq_mul_inv, le_div_iff₀ (by positivity)]
   have hX : 0 ≤ weight β η U * ∏ x, (if x ∈ S then 1 else rate A B x) := by
     refine mul_nonneg (mul_nonneg (prod_nonneg fun p _ ↦ ?_) (prod_nonneg fun e _ ↦ ?_))
@@ -559,15 +559,16 @@ theorem weight_mul_le [NeZero L] {β η A B Λ w : ℝ} (hβ : 1 ≤ β) (hη : 
         split_ifs <;> positivity
   refine le_of_pow_le_pow_left₀ (n := 4) (by norm_num) (by positivity) ?_
   have h4 := prod_le_prod₀ (s := (univ : Finset (ZMod L × ZMod L))) (fun p _ ↦ ?_)
-    fun p _ ↦ share_le (G := G) hβ hη hA hB h1 h2 h3 hw hwβ hwB hS p
+    fun p _ ↦ hS p
   · rw [prod_const, card_univ] at h4
+    unfold share at h4
     refine le_trans (le_of_eq ?_) (h4.trans_eq (by rw [← pow_mul, ← pow_mul, mul_comm]))
     rw [prod_mul_distrib, prod_mul_distrib, prod_mul_distrib, prod_mul_distrib,
       prod_four_links fun e ↦ if Aligned e U then η ^ 2 else 1,
       prod_four_links fun e ↦ if (.inl e : Var L) ∈ S then 1 else A ^ 2,
       prod_four_corners fun v ↦ if (.inr v : Var L) ∈ S then 1 else B]
     have h5 : ∏ p : ZMod L × ZMod L,
-        (if LinkHistory.IsCostly bd Sat var con Kind p S U then w ^ 4 else 1) = (w ^ 4) ^ n := by
+        (if LinkHistory.IsCostly bd Sat var con K p S U then w ^ 4 else 1) = (w ^ 4) ^ n := by
       rw [prod_ite, prod_const_one, mul_one, prod_const]
       rfl
     rw [h5, weight, Fintype.prod_sum_type, mul_pow, mul_pow, mul_pow, mul_pow]
@@ -579,8 +580,22 @@ theorem weight_mul_le [NeZero L] {β η A B Λ w : ℝ} (hβ : 1 ≤ β) (hη : 
     simp only [h6, h7]
     rw [← pow_mul, ← pow_mul, mul_comm n 4]
     ring
-  · refine mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg ?_ ?_) ?_) ?_) ?_ <;>
+  · unfold share
+    refine mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg ?_ ?_) ?_) ?_) ?_ <;>
       split_ifs <;> positivity
+
+open scoped Classical in
+/-- **The energy inequality.** See the module docstring. -/
+theorem weight_mul_le [NeZero L] {β η A B Λ w : ℝ} (hβ : 1 ≤ β) (hη : 1 ≤ η) (hA : 1 ≤ A)
+    (hB : 1 ≤ B) (h1 : β * B ≤ Λ) (h2 : A ^ 2 * B ≤ Λ) (h3 : β * η ^ 2 ≤ Λ) (hw : 1 ≤ w)
+    (hwβ : w ^ 4 ≤ β) (hwB : w ^ 4 ≤ B) (S : Finset (Var L)) (U : Var L → G)
+    (hS : ∀ c, Sat c U → bd c ⊆ S) :
+    weight β η U * ∏ x, (if x ∈ S then 1 else rate A B x) ≤
+      Λ ^ Fintype.card (ZMod L × ZMod L) *
+        w⁻¹ ^ #(LinkHistory.costlyCells bd Sat var con Kind S U) := by
+  exact weight_mul_le_of_share (by linarith) (by linarith) (by linarith) (by linarith)
+    (le_trans (by positivity) h1) (by linarith) S U
+    fun p ↦ share_le hβ hη hA hB h1 h2 h3 hw hwβ hwB hS p
 
 end LGT.MatterCells
 

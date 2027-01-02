@@ -594,6 +594,7 @@ import LGTLean.Examples.LargeGroupTransition
 import LGTLean.Examples.LargeGroupTwoFields
 import LGTLean.Examples.LightQuarks
 import LGTLean.Examples.LinkEnergyBound
+import LGTLean.Examples.LongChessboard
 import LGTLean.Examples.LoopLawElectric
 import LGTLean.Examples.LoopLawReflection
 import LGTLean.Examples.LoopMethod
@@ -639,6 +640,7 @@ import LGTLean.Examples.MatterLatticePlanar
 import LGTLean.Examples.MatterPhases
 import LGTLean.Examples.MatterPressure
 import LGTLean.Examples.MatterReflections
+import LGTLean.Examples.MatterTwoKinds
 import LGTLean.Examples.MesonBand
 import LGTLean.Examples.MesonEnergies
 import LGTLean.Examples.MesonFlatBand
