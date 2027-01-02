@@ -20,7 +20,8 @@ gives a second form, an average over the integer vectors modulo the constant one
 * the two printed forms of the transversal electric field on a link agree
   (`LGT.CompactQED.electricMean_field`).
 
-**Local fix (Laplacian factor):** in the first formula the source has the additional factor
+**Local fix (Laplacian factor):** in `LGT.CompactQED.electricMean_norm_mode_sq`, the source
+(arXiv:2006.10038v2, `elinfinitesum`, lines 306–312) has the additional factor
 `4 - 2 cos(2πk₁/L) - 2 cos(2πk₂/L)` in the term `1/(2πγ_k)`. The printed form at `k` holds only if
 this factor is one (`LGT.CompactQED.electricMean_eq_printed_iff`), and on every torus with `L ≥ 2`
 it fails for some `k` (`LGT.CompactQED.exists_electricMean_ne_printed`). See
@@ -420,10 +421,7 @@ theorem tsum_dualWeight_pos (hγ : ∀ k, γ (-k) = γ k) (h0 : ∀ k ≠ 0, 0 <
 
 /-- **The electric average in the dual form**: for positive even `γ`, real `ε` and `k ≠ 0`,
 `⟨|N_k|²⟩ = 1/(2πγ_k) - γ_k⁻² ⟨|M_k - ε_k|²⟩'`.
-
-**Local fix (Laplacian factor):** arXiv:2006.10038v2, `elinfinitesum`, lines 306–312, has the
-additional factor `4 - 2 cos(2πk₁/L) - 2 cos(2πk₂/L)` in the first term; see
-`docs/paper-gaps/bezc20_poisson_summation_electric.tex`. -/
+Source: arXiv:2006.10038v2, `elinfinitesum`, lines 306–312. -/
 theorem electricMean_norm_mode_sq (hγ : ∀ k, γ (-k) = γ k) (h0 : ∀ k ≠ 0, 0 < γ k)
     (ε : ZMod L × ZMod L → ℝ) {k : ZMod L × ZMod L} (hk : k ≠ 0) :
     electricMean γ ε (fun N ↦ ((‖SquareTorus.fourier (fun p ↦ (N p : ℂ)) k‖ ^ 2 : ℝ) : ℂ)) =

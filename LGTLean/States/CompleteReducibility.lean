@@ -35,9 +35,11 @@ The representations of the source are unitary (lines 459–463), and
 **Scope restriction (continuous representations):**
 `LGT.MPS.hasClebschGordanForm_of_continuous` takes `X` and `Y` continuous for a compact
 group, in place of unitary; the source allows finite or compact Lie groups (line 446) and
-requires the multipliers of a compact Lie group to be continuous (line 456). The multiplier of
-`Y` is that of `X`, the **Local fix** of `LGTLean.States.MatterTensorBlocks` for the misprint at
-line 1203. See `docs/paper-gaps/kmzc17_gauge_tensor_blocks.tex`.
+requires the multipliers of a compact Lie group to be continuous (line 456).
+**Local fix (multiplier of `Y`):** in `LGT.MPS.hasClebschGordanForm_of_hasInvariantComplements`,
+`LGT.MPS.hasClebschGordanForm_of_unitary`, and `LGT.MPS.hasClebschGordanForm_of_continuous`, `Y`
+carries the multiplier `γ` of `X` so that `X^∨ ⊗ Y` is a linear representation; line 1203
+misprints `Y(g) = D^l_{γ⁻¹}(g)`. See `docs/paper-gaps/kmzc17_gauge_tensor_blocks.tex`.
 
 The sections on complete reducibility and on `ProjectiveRepresentation.contragredientKronecker`
 mention no gauge theory; they belong in QICLean next to `Matrix.IsIrreducibleAction` and

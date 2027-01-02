@@ -16,13 +16,16 @@ are applied together. This file contains the product-formula arithmetic, for any
 commuting with `H_B` and `H_E` and `H_B` with every `H_{GM,i}`: the totals `firstordertrott` and
 `secondordertrott` obtained by substituting the commutator bounds of the appendix, with `q = 2d`.
 
-**Local fix (firstordertrott and secondordertrott):** the formalized totals differ from the
-printed ones of arXiv:1804.02082 in the constant `(2d - 1)/2` in place of `(2d - 1)/4`
-(line 571), in the sums over the gauge–matter groups of `‖[H_E, H_{GM,i}]‖` and
-`‖[H_M, H_{GM,i}]‖` in place of the commutators with the whole `H_{GM}` (lines 570, 1136 and
-1143), and in the nested commutators `[[H_B, H_E], H_{GM}]` and `[[H_E, H_{GM}], H_M]`, which the
-second-order formula contains and the source omits (lines 579–586 and 1159–1164). Documented in
-`docs/paper-gaps/bzfc18_trotter_constants.tex`.
+**Local fix (firstordertrott and secondordertrott):** the formalized totals
+(`ProductFormula.norm_exp_sub_trotter_lgt_le_of_appendix` and
+`ProductFormula.norm_exp_sub_symmetricTrotter_lgt_le_of_appendix`) differ from the printed ones of
+arXiv:1804.02082 in the constant `(2d - 1)/2` in place of `(2d - 1)/4` (line 571, from `d(2d - 1)`
+pairs of gauge–matter groups with the bound of line 1120), in the sums over the gauge–matter
+groups of `‖[H_E, H_{GM,i}]‖` and `‖[H_M, H_{GM,i}]‖` in place of the commutators with the whole
+`H_{GM}` (lines 570, 1136 and 1143, where line 1136 holds per group with `𝒩_links/(2d)` in place
+of `𝒩_links`), and in the nested commutators `[[H_B, H_E], H_{GM}]` and `[[H_E, H_{GM}], H_M]`,
+which the second-order formula contains and the source omits (lines 579–586 and 1159–1164).
+Documented in `docs/paper-gaps/bzfc18_trotter_constants.tex`.
 
 Source: Bender, Zohar, Farace and Cirac, arXiv:1804.02082, `main.tex`: the splitting `Trott`
 (line 560) with the classes of line 401, the formulas `Firstorder`, `ZweiteOrdnung` and
@@ -167,14 +170,7 @@ in `d` dimensions with `2d` gauge–matter groups, the bounds of arXiv:1804.0208
 `App:error` (lines 1120, 1136, 1143 and 1150), with `lB, lE, lGM` for `λ_B, λ_E, λ_{GM}`, `m`
 for `M`, `F` for `max_j |f(j)|`, `dU` for `d_U` and `Nl` for `𝒩_links`, give
 `‖𝒰(t) - 𝒰_N(t)‖ ≤ t² d_U 𝒩_links/N (λ_B λ_E 4(d - 1) F + λ_{GM} λ_E F + M λ_{GM} +
-λ_{GM}² (2d - 1)/2)`.
-
-**Local fix (firstordertrott constant):** the source prints `λ_{GM}² (2d - 1)/4` (line 571);
-the `d(2d - 1)` pairs of gauge–matter groups with the bound `λ_{GM}² (𝒩_links/d) d_U` of
-line 1120 give `(2d - 1)/2`. The bounds on `[H_E, H_{GM}]` and `[H_M, H_{GM}]` are hypotheses on
-the sums over the groups, which the first-order formula needs; the bound of line 1136 holds for
-each group with `𝒩_links/(2d)` in place of `𝒩_links`. Documented in
-`docs/paper-gaps/bzfc18_trotter_constants.tex`. -/
+λ_{GM}² (2d - 1)/2)`. -/
 theorem norm_exp_sub_trotter_lgt_le_of_appendix {d : ℕ} (hd : 0 < d) (HB HE HM : 𝔸)
     (HG : Fin (2 * d) → 𝔸)
     (hH : ∀ k (u : ℝ), ‖exp ((-Complex.I * u) • splitParts HB HE HM HG k)‖ ≤ 1)

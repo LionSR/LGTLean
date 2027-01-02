@@ -30,8 +30,11 @@ holds on the whole gauge-invariant subspace: the product of the Gauss operators 
 the identity on the links, so there is no constraint on the qubits, and no choice of boundary
 conditions or of a sector is needed.
 
-**Local fix (sign of the magnetic term):** the source prints the coefficient `-2 λ_B` for
-`Y Y X X Z Z`; the correct one is `+2 λ_B` (`LGT.Z2Fermion.xi_mul_plaquette`). The source also
+**Local fix (sign of the magnetic term):** in `LGT.Z2Fermion.spinHamiltonian` and
+`LGT.Z2Fermion.exists_spin_equivalence`, the source prints `-2 λ_B` for `Y Y X X Z Z`; since
+`ξ_p X_{p₁} X_{p₂} X_{p₃} X_{p₄} = -Y_{p₁} Y_{p₂} X_{p₃} X_{p₄} Z_{p₅} Z_{p₆}`
+(`LGT.Z2Fermion.xi_mul_plaquette`, from `Z X = i Y` on two links), the correct coefficient is
+`+2 λ_B` (the printed sign gives a different spectrum on the `2 × 2` torus). The source also
 drops the additive constant `4 λ_E M N + 2 λ_B M N - m M N / 2`. See
 `docs/paper-gaps/ibc22_z2_spin_hamiltonian.tex`.
 
@@ -165,14 +168,7 @@ def verticalTerm (v : ZMod M × ZMod N) :
 /-- **The `ℤ₂` theory with staggered fermions as a spin system** of the `2 M N` links:
 `-2 λ_E Σ_l Z_l + 2 λ_B Σ_p Y_{p₁} Y_{p₂} X_{p₃} X_{p₄} Z_{p₅} Z_{p₆}
 + (m/2) Σ_x (1 - Z_u Z_r Z_d Z_l) - (ε/2) Σ_x (-1)^{s(x)} (H_h(x) + H_v(x))`. Source:
-arXiv:2206.08909, lines 223–251.
-
-**Local fix (sign of the magnetic term):** the source prints `-2 λ_B` in front of the plaquette
-terms. With its phase `ξ_p = Z_{p₁} Z_{p₂} Z_{p₅} Z_{p₆}` the term is
-`ξ_p X_{p₁} X_{p₂} X_{p₃} X_{p₄} = -Y_{p₁} Y_{p₂} X_{p₃} X_{p₄} Z_{p₅} Z_{p₆}`
-(`LGT.Z2Fermion.xi_mul_plaquette`), since `Z X = i Y` on two links, so the sign is `+2 λ_B`; the
-Hamiltonian with the printed sign has a different spectrum, computed on the `2 × 2` torus. See
-`docs/paper-gaps/ibc22_z2_spin_hamiltonian.tex`. -/
+arXiv:2206.08909, lines 223–251. -/
 def spinHamiltonian (M N : ℕ) [NeZero M] [NeZero N] (lE lB m ε : ℂ) :
     Module.End ℂ (((ZMod M × ZMod N) × Bool → ZMod 2) →₀ ℂ) :=
   (-2 * lE) • ∑ e, linkZ e + (2 * lB) • ∑ v, plaquetteTerm v +
