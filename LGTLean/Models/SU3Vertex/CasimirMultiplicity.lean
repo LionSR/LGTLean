@@ -8,17 +8,32 @@ import LGTLean.Models.SU3Vertex.CasimirDegree
 import LGTLean.Models.SU3Vertex.CubicSpectrum
 
 /-!
-# A uniform bound on every multiplicity of the seventh Casimir
+# Every eigenvalue of the seventh Casimir operator has multiplicity at most four
 
-Kadam, Naskar, Raychowdhury and Stryker, arXiv:2407.19181v2, Eq. (67) and
-the conjecture immediately before Eq. (76), ask whether the multiplicity
-is always one. Here we prove a bound of **four in every sector**, with no
-cutoff on the six irrep labels. Simplicity of the positive eigenvalues is
-a stronger question.
+The naive ket `ket k s t` is the harmonic polynomial that agrees modulo `traceIdeal` with
+`∏_{I ≠ J} N_IJ ^ k_IJ * T_s ^ t`. It has `k_IJ` directed links `I → J` and `t` unpaired
+determinants of species `s`. The sector `sector w` is the span of the kets with `w (false, I)`
+bosons `a` and `w (true, I)` bosons `b` on each leg `I`. The seventh Casimir operator of a trivalent
+`SU(3)` vertex is `C_T = (T_A T_B)† T_A T_B` (`seventhCasimir`).
 
-The first `dim - 4` ket images under `C_T - μ` have strictly decreasing orders
-in the reverse-link filtration. Hence they are independent at *every* shift
-`μ`. The calculation needs only the extreme term, even for large sectors.
+Kadam, Naskar, Raychowdhury and Stryker, arXiv:2407.19181v2, Eq. (67) and the conjecture immediately
+before Eq. (76), ask whether the multiplicity is always one. This file proves the bound of four in
+every sector, with no restriction on the six labels, by a short argument. Multiplicity one is proved
+in `SeventhSpectrum.lean` by other means.
+
+The kets of a sector of dimension `n` form a chain (`chainKet`), in which the numbers of the links
+`N_10`, `N_21`, `N_02` decrease by one in each step. For each of the first `n - 4` kets, `C_T`
+lowers these three numbers by four in the lowest term, with a nonzero coefficient, where the order
+is given by the filtration `reverseDegree` by the total number of these links (`HasReverseTerm`). So
+for every `μ` the images of the first `n - 4` kets under `C_T - μ` have lowest terms of distinct
+orders, and are linearly independent. Hence `C_T - μ` has rank at least `n - 4` on the sector.
+
+## Main results
+
+* `LGT.SU3Vertex.linearIndependent_seventhCasimir_sub`: the images of the first `n - 4` kets are
+  independent.
+* `LGT.SU3Vertex.finrank_sector_inf_eigenspace_le_four`: every eigenspace in a sector has dimension
+  at most four.
 -/
 
 open MvPolynomial
@@ -35,8 +50,9 @@ variable {ι : Type*} [Fintype ι] {d e f : ι → ℕ} {x : ι → Fock}
   (hdeg : Function.Injective fun i ↦ d i + e i + f i)
 include hx hdeg
 
-/-- In a sum of terms of distinct degrees, every nonzero coefficient has
-degree at least that of the sum. -/
+/-- If a combination of polynomials with lowest terms of distinct total exponents lies in
+`reverseDegree k`, then each polynomial with a nonzero coefficient has total exponent at least `k`.
+-/
 theorem HasReverseTerm.degree_le {g : ι → ℂ} {k : ℕ}
     (hs : ∑ i, g i • x i ∈ reverseDegree k) (i : ι) (hi : g i ≠ 0) :
     k ≤ d i + e i + f i := by
@@ -59,7 +75,8 @@ theorem HasReverseTerm.degree_le {g : ι → ℂ} {k : ℕ}
   rw [← Finset.add_sum_erase _ _ (Finset.mem_univ j)] at hs
   simpa only [add_sub_cancel_right] using sub_mem (reverseDegree_anti hlt hs) he
 
-/-- The coefficient at the degree of the sum cannot vanish. -/
+/-- If a combination of polynomials with lowest terms of distinct total exponents has the same
+lowest exponents as its `i`-th member, then the coefficient of this member is not zero. -/
 theorem HasReverseTerm.coeff_ne_zero {g : ι → ℂ} (i : ι)
     (hs : HasReverseTerm (d i) (e i) (f i) (∑ l, g l • x l)) : g i ≠ 0 := by
   intro hi
@@ -74,6 +91,8 @@ theorem HasReverseTerm.coeff_ne_zero {g : ι → ℂ} (i : ι)
 
 end Coordinates
 
+/-- Polynomials whose lowest terms have strictly decreasing total exponents are linearly
+independent. -/
 theorem HasReverseTerm.independent {n : ℕ} {d e f : Fin n → ℕ} {x : Fin n → Fock}
     (hx : ∀ i, HasReverseTerm (d i) (e i) (f i) (x i))
     (hdeg : StrictAnti fun i ↦ d i + e i + f i) : LinearIndependent ℂ x := by
@@ -85,6 +104,7 @@ theorem HasReverseTerm.independent {n : ℕ} {d e f : Fin n → ℕ} {x : Fin n 
     exact zero_mem _
   exact Nat.not_succ_le_self _ (HasReverseTerm.degree_le hx hdeg.injective hs i hi)
 
+/-- Subtracting an element of higher order does not change the lowest term. -/
 theorem HasReverseTerm.sub_smul {d e f : ℕ} {x y : Fock}
     (h : HasReverseTerm d e f x) (hy : y ∈ reverseDegree (d + e + f + 1)) (μ : ℂ) :
     HasReverseTerm d e f (x - μ • y) := by
@@ -93,7 +113,8 @@ theorem HasReverseTerm.sub_smul {d e f : ℕ} {x y : Fock}
   rw [sub_right_comm]
   exact sub_mem he (Submodule.smul_of_tower_mem _ _ hy)
 
-/-- The outer coefficient survives subtracting any multiple of the identity. -/
+/-- For every `μ`, the operator `C_T - μ` lowers the three exponents of the lowest term by four, if
+they are at least four. -/
 theorem HasReverseTerm.casimir_sub {d e f : ℕ} {x : Fock}
     (h : HasReverseTerm (d + 4) (e + 4) (f + 4) x) (μ : ℂ) :
     HasReverseTerm d e f (seventhCasimir x - μ • x) := by
@@ -102,7 +123,8 @@ theorem HasReverseTerm.casimir_sub {d e f : ℕ} {x : Fock}
     exact (((h.lower true).lower false).create false).create true
   exact ht.sub_smul (reverseDegree_anti (by omega) h.mem) μ
 
-/-- The first `dim - 4` columns are independent for every spectral parameter. -/
+/-- The images under `C_T - μ` of all kets of a chain except the last four are linearly independent,
+for every `μ`. -/
 theorem linearIndependent_seventhCasimir_sub (s : Bool) (t a b c d e f : ℕ) (μ : ℂ) :
     LinearIndependent ℂ (fun i : Fin (chainLength d e f + 1 - 4) ↦
       seventhCasimir (chainKet s t a b c d e f i) - μ • chainKet s t a b c d e f i) := by
@@ -121,8 +143,8 @@ theorem linearIndependent_seventhCasimir_sub (s : Bool) (t a b c d e f : ℕ) (�
     dsimp only
     omega
 
-/-- **Multiplicity at most four for `C_T` in every irrep sector** of a trivalent
-SU(3) vertex. There is no bound on the dimension of the sector. -/
+/-- **Every eigenspace of the seventh Casimir operator in a sector has dimension at most four**,
+without a restriction on the labels of the sector. -/
 theorem finrank_sector_inf_eigenspace_le_four (w : Bool × Fin 3 → ℕ) (μ : ℂ) :
     Module.finrank ℂ ↥(sector w ⊓ Module.End.eigenspace seventhCasimir μ) ≤ 4 := by
   by_cases hw : sector w = ⊥

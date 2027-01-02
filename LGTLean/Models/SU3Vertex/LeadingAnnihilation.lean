@@ -7,11 +7,36 @@ Authors: LGTLean contributors
 import LGTLean.Models.SU3Vertex.TraceDegree
 
 /-!
-# The extreme coefficient of an irreducible annihilation
+# The lowest term of an irreducible annihilation operator
 
-For the seventh Casimir of arXiv:2407.19181v2, Eq. (67), the term of least reverse
-degree comes entirely from the trace correction of each annihilation operator.
-The coefficients computed here do not depend on the permutation of the colours.
+The Fock space `Fock` of a trivalent `SU(3)` vertex is the ring of complex polynomials in the
+creation operators `X (s, I, c)` of species `s` (`false` for the triplet bosons `a`, `true` for the
+antitriplet bosons `b`), leg `I : Fin 3` and colour `c : Fin 3`. The annihilation operators are the
+partial derivatives. The pairings are `N_IJ = ∑_c a_c(I) b_c(J)` (`pair false I J`), and `T_s`
+denotes the determinant of the matrix of the variables of species `s` (`triple s`). The reverse
+links are `N_10`, `N_21`, `N_02` (`reverseLink`), and `reverseDegree k` is the ideal
+`traceIdeal + (N_10, N_21, N_02) ^ k`.
+
+The irreducible annihilation operator `annihilate s I c` is the derivative in `X (s, I, c)` minus a
+term with the trace operator `∑_c ∂_{a_c(I)} ∂_{b_c(I)}` and an inverse number operator. On a
+product `N_10 ^ d * N_21 ^ e * N_02 ^ f * p` (`revProduct d e f p`) the derivative removes one
+reverse link and the trace operator two. So the term with the fewest reverse links comes from the
+trace operator. For the leg `2`, for example,
+
+  `annihilate s 2 c (revProduct d (e + 1) (f + 1) p)`
+  `  ≡ w • revProduct d e f (X (!s, 2, c) * N_01 * p)`
+
+modulo `reverseDegree (d + e + f + 1)`, with `w ≠ 0`. The file proves this for the three legs and
+for families `p i` on which each operator `(P + Q + n)⁻¹`, `n > 0`, of a leg acts as one nonzero
+scalar (`CommonScale p`), as it does if all `p i` have the same number of bosons on each leg. The
+theorem holds with the same scalar `w` for all members. In a determinant of annihilation operators
+the members are indexed by the permutations of the colours. The result is used for the seventh
+Casimir operator of arXiv:2407.19181v2, Eq. (67).
+
+## Main results
+
+* `LGT.SU3Vertex.CommonScale.annihilate_zero`, `LGT.SU3Vertex.CommonScale.annihilate_one`,
+  `LGT.SU3Vertex.CommonScale.annihilate_two`: the lowest terms for the three legs.
 -/
 
 open MvPolynomial
@@ -23,6 +48,10 @@ namespace LGT.SU3Vertex
 
 variable {α : Type*} {p q : α → Fock} {z : ℂ} {k : ℕ}
 
+/-- Let `p i` be a family with a common scale in the power `k + 2` of the ideal of the reverse
+links, and `trace I (p i) ≡ z q i` modulo the power `k + 1`, with `z ≠ 0`. Then there is `w ≠ 0`
+with `annihilate s I (χ i) (p i) ≡ w X (!s, I, χ i) q i` modulo `reverseDegree (k + 1)` for all `i`.
+-/
 theorem CommonScale.annihilate_lead (hp : CommonScale p) (s : Bool) (I : Fin 3)
     (χ : α → Fin 3) (hz : z ≠ 0) (hdeg : ∀ i, p i ∈ reverseIdeal ^ (k + 2))
     (htr : ∀ i, trace I (p i) - z • q i ∈ reverseIdeal ^ (k + 1)) :
@@ -61,6 +90,8 @@ private theorem rev_zero (d e f : ℕ) (p : Fock) :
   change pair false 1 0 ^ d * (pair false 2 1 ^ e * (pair false 0 2 ^ f * p)) = _
   ac_rfl
 
+/-- On the leg `2` an annihilation operator joins the links `N_21` and `N_02` to `N_01`, to lowest
+order in the reverse links. -/
 theorem CommonScale.annihilate_two (hp : CommonScale p) (s : Bool) (χ : α → Fin 3)
     (d e f : ℕ) :
     ∃ w : ℂ, w ≠ 0 ∧ ∀ i, annihilate s 2 (χ i) (revProduct d (e + 1) (f + 1) (p i)) -
@@ -80,6 +111,8 @@ theorem CommonScale.annihilate_two (hp : CommonScale p) (s : Bool) (χ : α → 
   rw [rev_mul] at hi
   exact hi
 
+/-- On the leg `1` an annihilation operator joins the links `N_21` and `N_10` to `N_20`, to lowest
+order in the reverse links. -/
 theorem CommonScale.annihilate_one (hp : CommonScale p) (s : Bool) (χ : α → Fin 3)
     (d e f : ℕ) :
     ∃ w : ℂ, w ≠ 0 ∧ ∀ i, annihilate s 1 (χ i) (revProduct (d + 1) (e + 1) f (p i)) -
@@ -96,6 +129,8 @@ theorem CommonScale.annihilate_one (hp : CommonScale p) (s : Bool) (χ : α → 
   rw [rev_mul] at hi
   exact hi
 
+/-- On the leg `0` an annihilation operator joins the links `N_10` and `N_02` to `N_12`, to lowest
+order in the reverse links. -/
 theorem CommonScale.annihilate_zero (hp : CommonScale p) (s : Bool) (χ : α → Fin 3)
     (d e f : ℕ) :
     ∃ w : ℂ, w ≠ 0 ∧ ∀ i, annihilate s 0 (χ i) (revProduct (d + 1) e (f + 1) (p i)) -

@@ -7,11 +7,37 @@ Authors: LGTLean contributors
 import LGTLean.Models.SU3Vertex.LeadingAnnihilation
 
 /-!
-# The extreme coefficient of a determinant of annihilations
+# The lowest term of a determinant of annihilation operators
 
-The three contractions close up to a forward cycle, and the alternating sum
-gives the determinant of the opposite species. We keep just this term modulo
-the next power of the reverse-link ideal. See arXiv:2407.19181v2, Eq. (67).
+The Fock space `Fock` of a trivalent `SU(3)` vertex is the ring of complex polynomials in the
+creation operators `X (s, I, c)` of species `s` (`false` for the triplet bosons `a`, `true` for the
+antitriplet bosons `b`), leg `I : Fin 3` and colour `c : Fin 3`. The annihilation operators are the
+partial derivatives. The pairings are `N_IJ = ∑_c a_c(I) b_c(J)` (`pair false I J`), and `T_s`
+denotes the determinant of the matrix of the variables of species `s` (`triple s`). The reverse
+links are `N_10`, `N_21`, `N_02` (`reverseLink`), and `reverseDegree k` is the ideal
+`traceIdeal + (N_10, N_21, N_02) ^ k`.
+
+The operator `tripleAnnihilate s` (`T_A` or `T_B`) is the determinant over the colours of three
+irreducible annihilation operators of species `s`, one for each leg. Each of them removes at most
+two reverse links, hence the determinant at most six. On a product
+`N_10 ^ (d + 2) * N_21 ^ (e + 2) * N_02 ^ (f + 2) * p` (`revProduct`), where `p` has a definite
+number of bosons on each leg, the term with exactly six links fewer is a nonzero multiple of
+
+  `N_10 ^ d * N_21 ^ e * N_02 ^ f * T_{!s} * N_01 N_12 N_20 * p`:
+
+two reverse circuits are replaced by one circuit `0 → 1 → 2 → 0` and the determinant of the other
+species. The congruence holds modulo `reverseDegree (d + e + f + 1)`. It is used for the seventh
+Casimir operator of arXiv:2407.19181v2, Eq. (67).
+
+## Main definitions
+
+* `LGT.SU3Vertex.forwardCycle`: the product `N_01 N_12 N_20`.
+
+## Main results
+
+* `LGT.SU3Vertex.tripleAnnihilate_mem_reverseDegree`: a determinant removes at most six reverse
+  links.
+* `LGT.SU3Vertex.tripleAnnihilate_lead`: the lowest term.
 -/
 
 open MvPolynomial
@@ -21,7 +47,7 @@ noncomputable section
 
 namespace LGT.SU3Vertex
 
-/-- The three oriented links in the forward cycle. -/
+/-- The product `N_01 N_12 N_20` of the links of the circuit `0 → 1 → 2 → 0`. -/
 def forwardCycle : Fock := pair false 0 1 * (pair false 1 2 * pair false 2 0)
 
 theorem CommonScale.cycle_mul {α : Type*} {p : α → Fock} (h : CommonScale p) :
@@ -30,6 +56,9 @@ theorem CommonScale.cycle_mul {α : Type*} {p : α → Fock} (h : CommonScale p)
 
 variable {x y z : Fock} {a b : ℂ} {k : ℕ}
 
+/-- The lowest terms of two successive operations compose: if `x ≡ a y` modulo
+`reverseDegree (k + 2)` and `annihilate s I c y ≡ b z` modulo `reverseDegree k`, then
+`annihilate s I c x ≡ a b z` modulo `reverseDegree k`. -/
 theorem annihilate_sub_smul (s : Bool) (I c : Fin 3)
     (hx : x - a • y ∈ reverseDegree (k + 2))
     (hy : annihilate s I c y - b • z ∈ reverseDegree k) :
@@ -39,6 +68,8 @@ theorem annihilate_sub_smul (s : Bool) (I c : Fin 3)
   have hm := add_mem ht (Submodule.smul_of_tower_mem _ a hy)
   rwa [smul_sub, sub_add_sub_cancel, smul_smul] at hm
 
+/-- The determinants `T_A`, `T_B` remove at most six reverse links: they map `reverseDegree (k + 6)`
+to `reverseDegree k`. -/
 theorem tripleAnnihilate_mem_reverseDegree (s : Bool) (h : x ∈ reverseDegree (k + 6)) :
     tripleAnnihilate s x ∈ reverseDegree k := by
   simp only [tripleAnnihilate, LinearMap.sum_apply, LinearMap.smul_apply, LinearMap.comp_apply]
@@ -46,8 +77,11 @@ theorem tripleAnnihilate_mem_reverseDegree (s : Bool) (h : x ∈ reverseDegree (
     (annihilate_mem_reverseDegree _ _ _ (annihilate_mem_reverseDegree _ _ _
       (annihilate_mem_reverseDegree _ _ _ h)))
 
-/-- Six lost reverse factors force all three traces to act on pairs.
-The replacement is a forward cycle times the opposite determinant. -/
+/-- **The lowest term of a determinant of annihilation operators** of species `s`: on
+`N_10 ^ (d + 2) * N_21 ^ (e + 2) * N_02 ^ (f + 2) * p`, with `p` an eigenvector of the inverse
+number operators of the legs, it is a nonzero multiple of
+`N_10 ^ d * N_21 ^ e * N_02 ^ f * T_{!s} * N_01 N_12 N_20 * p`, modulo
+`reverseDegree (d + e + f + 1)`. -/
 theorem tripleAnnihilate_lead (s : Bool) (d e f : ℕ) (p : Fock)
     (hp : CommonScale (fun _ : Equiv.Perm (Fin 3) ↦ p)) :
     ∃ w : ℂ, w ≠ 0 ∧ tripleAnnihilate s (revProduct (d + 2) (e + 2) (f + 2) p) -

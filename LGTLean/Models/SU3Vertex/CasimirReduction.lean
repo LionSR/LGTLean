@@ -8,12 +8,33 @@ import LGTLean.Models.SU3Vertex.CasimirRational
 import LGTLean.Net.Krylov.Pencil
 
 /-!
-# Reduction of the seventh Casimir to a rational four by four polynomial matrix
+# The seventh Casimir operator as a block shift
 
-For the operator in arXiv:2407.19181v2, Eq. (67), we give an exact test for
-all eigenvalues in every sector. The `n`-dimensional eigenproblem requires
-only four terminal columns in a block Krylov basis. Once these columns are
-known the same matrix applies at every spectral parameter.
+The naive ket `ket k s t` is the harmonic polynomial that agrees modulo `traceIdeal` with
+`∏_{I ≠ J} N_IJ ^ k_IJ * T_s ^ t`. It has `k_IJ` directed links `I → J` and `t` unpaired
+determinants of species `s`. The sector `sector w` is the span of the kets with `w (false, I)`
+bosons `a` and `w (true, I)` bosons `b` on each leg `I`. Let `C_T = (T_A T_B)† T_A T_B` be the
+seventh Casimir operator of arXiv:2407.19181v2, Eq. (67), and `ψ_0, …, ψ_{n-1}` the chain of the
+kets of a sector of dimension `n` (`chainKet`).
+
+The vectors `C_T ^ (i / 4) ψ_{i % 4}`, `0 ≤ i < n` (`casimirKrylov`), form a basis of the sector.
+They are divided into the four sequences of iterates of the starting vectors `ψ_0, …, ψ_3`. The
+sequence `r` has `(n + 3 - r) / 4` members, and `C_T` maps each member to the next one, except the
+last. So `C_T` is determined by the coordinates `A r i` of the images of the four last members,
+which are rational numbers.
+
+This file puts these facts into the form `IsShiftBasis` of a general theory of such bases, which
+includes the symmetry of `C_T`. If `n < 4`, the missing starting vectors are zero and their
+sequences are empty.
+
+## Main definitions
+
+* `LGT.SU3Vertex.casimirChain`, `LGT.SU3Vertex.casimirSteps`, `LGT.SU3Vertex.casimirSeed`: the
+  sequence of a basis vector, the lengths of the sequences, and the starting vectors.
+
+## Main results
+
+* `LGT.SU3Vertex.exists_casimirShiftBasis`: the basis, with rational coordinates of the last images.
 -/
 
 open MvPolynomial
@@ -25,23 +46,28 @@ namespace LGT.SU3Vertex
 
 open ManyBody.Krylov
 
-/-- Chain of powers to which ket number `i` belongs. -/
+/-- The index `i % 4` of the sequence of iterates to which the basis vector `i` belongs. -/
 def casimirChain {n : ℕ} (i : Fin n) : Fin 4 := ⟨i.val % 4, Nat.mod_lt _ (by decide)⟩
 
-/-- Number of iterates needed from a given seed in dimension `n`. -/
+/-- The number `(n + 3 - r) / 4` of basis vectors in the sequence with starting vector `r`, in
+dimension `n`. -/
 def casimirSteps (n : ℕ) (r : Fin 4) : ℕ := (n + 3 - r.val) / 4
 
-/-- Starting kets for the Krylov construction, padded with zeros if necessary. -/
+/-- The starting vector `r < 4`: the `r`-th ket of the chain, or zero if the chain is too short. -/
 def casimirSeed (s : Bool) (t a b c d e f : ℕ) (r : Fin 4) : Fock :=
   if r.val ≤ chainLength d e f then chainKet s t a b c d e f r else 0
 
+/-- The seventh Casimir operator is symmetric on every sector. -/
 theorem symmetric_seventhCasimir {w : Bool × Fin 3 → ℕ} {p q : Fock}
     (hp : p ∈ sector w) (hq : q ∈ sector w) :
     ⟪seventhCasimir p, q⟫_ℂ = ⟪p, seventhCasimir q⟫_ℂ := by
   rw [← inner_conj_symm p, inner_seventhCasimir q (sector_le_harmonic _ hp), inner_conj_symm,
     inner_seventhCasimir p (sector_le_harmonic _ hq)]
 
-/-- The seventh Casimir as shifts with four rational terminal columns. -/
+/-- **The basis of iterates.** In the basis `C_T ^ (i / 4) ψ_{i % 4}` of a sector the seventh
+Casimir operator is a shift in each of the four sequences, and the coordinates `A r i` of the image
+of the last member of the sequence `r` are rational. The condition `a * b * c = 0` says that the
+chain starts at its first ket. -/
 theorem exists_casimirShiftBasis (s : Bool) (t : ℕ) {a b c : ℕ} (d e f : ℕ)
     (h0 : a * b * c = 0) : ∃ A : Fin 4 → Fin (chainLength d e f + 1) → ℚ,
       IsShiftBasis (sector (label (quanta a b c d e f) s t)) seventhCasimir

@@ -6,11 +6,27 @@ Authors: LGTLean contributors
 import LGTLean.Models.SU3Vertex.Minimax
 
 /-!
-# Uniform support within a constant factor of optimal
+# The support of the ground state approximation is optimal up to a factor 19
 
-For ε ≤ 1/8 the prescribed support budget never exceeds
-nineteen times *any* budget that works uniformly. This includes
-the rounded binary choice, in every finite dimension.
+Let `Suffices n ε r` be the statement that in every sector of a trivalent `SU(3)` vertex of
+dimension `n + 2` some nonzero complex combination of at most `r` naive kets has squared fidelity
+at least `1 - ε` with the ground state of the seventh Casimir operator `C_T = (T_A T_B)† T_A T_B`
+(`Minimax.lean`).
+
+Two explicit numbers of kets suffice: `min (n + 2) (2 ⌈√((n + 3) log(2/ε))⌉ + 3)` for `0 < ε < 1`,
+and the integer `binarySupport n b = min (n + 2) (2 w + 3)`, `w = ⌈√(7 (n + 3) (b + 1) / 10)⌉`,
+for `ε = 2⁻ᵇ`, `b ≥ 1`. This file shows that both are at most `19 r` for every `r` that suffices,
+for all `n`, if `ε ≤ 1/8`, respectively `b ≥ 3`. So they are within a constant factor of the
+smallest number that works in all sectors of the given dimension.
+
+The proof uses the lower bound `exp(-12 r² / (n + 1)) / 4 ≤ ε` of `Suffices.exponential` when
+`4 r ≤ n + 1` and `n + 1 ≥ 16`. Otherwise `n + 2 ≤ 19 r`.
+
+## Main results
+
+* `LGT.SU3Vertex.LoopChart.LoopChain.Suffices.radius_le` — the comparison for real `0 < ε ≤ 1/8`.
+* `LGT.SU3Vertex.LoopChart.LoopChain.Suffices.binarySupport_le` — the comparison for `ε = 2⁻ᵇ`,
+  `b ≥ 3`.
 -/
 
 open MvPolynomial
@@ -38,6 +54,8 @@ private theorem cost (h : Suffices n ε r) (he : 0 < ε) (hr : 4 * r ≤ n + 1)
   linarith only [mul_le_mul_of_nonneg_right hh ha, hs,
     mul_le_mul_of_nonneg_left hl (show 0 ≤ (n + 1 : ℝ) by positivity), sq_nonneg (r : ℝ)]
 
+/-- If `r` kets suffice in all sectors of dimension `n + 2` at infidelity `0 < ε ≤ 1/8`, then
+`min (n + 2) (2 ⌈√((n + 3) log(2/ε))⌉ + 3) ≤ 19 r`. -/
 theorem radius_le (h : Suffices n ε r) (he : 0 < ε) (he' : ε ≤ 1 / 8) :
     min (n + 2) (2 * radius n (ε / 2) + 3) ≤ 19 * r := by
   have hp := h.positive
@@ -59,6 +77,8 @@ theorem radius_le (h : Suffices n ε r) (he : 0 < ε) (he' : ε ≤ 1 / 8) :
     omega
   · omega
 
+/-- If `r` kets suffice in all sectors of dimension `n + 2` at infidelity `2⁻ᵇ`, `b ≥ 3`, then
+`binarySupport n b ≤ 19 r`. -/
 theorem binarySupport_le (h : Suffices n (2 ^ b : ℝ)⁻¹ r) (hb : 3 ≤ b) :
     binarySupport n b ≤ 19 * r := by
   unfold binarySupport

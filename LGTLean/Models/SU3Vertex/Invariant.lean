@@ -6,13 +6,33 @@ Authors: LGTLean contributors
 import LGTLean.Models.SU3Vertex.Harmonic
 
 /-!
-# Functions of the pairings at a trivalent `SU(3)` vertex
+# Polynomials in the pairings at a trivalent `SU(3)` vertex
 
-For a species `s` and `k : ℕ` the space `pairFunctions s k` consists of the polynomials
-`T_s^k F(N)`, where `T_s` is the determinant of the species `s` and `F(N)` is a polynomial in the
-nine pairings `N_{IJ}` of the leg `I` of species `s` with the leg `J` of the other species. The
-trace operators preserve it, and the triple derivative of the other species maps it to
-`pairFunctions s (k + 1)`.
+The Fock space `Fock` of a trivalent `SU(3)` vertex is the ring of complex polynomials in the
+creation operators `X (s, I, c)` of species `s` (`false` for the triplet bosons `a`, `true` for the
+antitriplet bosons `b`), leg `I : Fin 3` and colour `c : Fin 3`. The annihilation operators are the
+partial derivatives. For a species `s` let `N_IJ = ∑_c X (s, I, c) X (!s, J, c)` be the pairings of
+the legs of species `s` with the legs of the other species (`pair s I J`), and let `T_s` be the
+determinant of the nine variables of species `s` (`triple s`).
+
+For `k : ℕ` the space `pairFunctions s k` consists of the polynomials `T_s ^ k * F(N)` with `F` a
+polynomial in nine variables. These are the `SU(3)`-invariant polynomials that occur in the naive
+kets with `k` unpaired determinants. This file proves that the following operators act on them:
+
+* the trace operators `a(I)·b(I)` map `pairFunctions s k` to itself;
+* the operators `∑_c X (s, J, c) ∂_{(s, I, c)}` (`replaceLeg s J I`), which replace the leg `I` by
+  the leg `J`, do so as well;
+* the determinant of the derivatives of the other species (`tripleDeriv (!s)`) maps
+  `pairFunctions s k` to `pairFunctions s (k + 1)`.
+
+For the last point, three derivatives in the variables of the other species give a sum of products
+of three variables of species `s`, and the antisymmetric sum over the colours turns each product
+into a multiple of `T_s`.
+
+## Main definitions
+
+* `LGT.SU3Vertex.replaceLeg`: the derivation that replaces one leg by another.
+* `LGT.SU3Vertex.pairFunctions`: the polynomials `T_s ^ k * F(N)`.
 
 ## Main results
 
@@ -30,6 +50,7 @@ namespace SU3Vertex
 
 /-! ### Determinants -/
 
+/-- The determinant `T_s` written out as a sum of six monomials. -/
 theorem triple_eq (s : Bool) :
     triple s = X (s, 0, 0) * X (s, 1, 1) * X (s, 2, 2) - X (s, 0, 0) * X (s, 1, 2) * X (s, 2, 1)
       - X (s, 0, 1) * X (s, 1, 0) * X (s, 2, 2) + X (s, 0, 1) * X (s, 1, 2) * X (s, 2, 0)
@@ -41,7 +62,8 @@ theorem triple_eq (s : Bool) :
   refine Finset.sum_congr rfl fun τ _ ↦ ?_
   rw [smul_eq_C_mul, map_intCast, mul_assoc (X (s, 0, τ 0))]
 
-/-- An antisymmetrised product of three rows is a multiple of the determinant. -/
+/-- The antisymmetrised product `∑_τ sgn τ x_{I τ0} x_{J τ1} x_{K τ2}` of any three rows `I, J, K`
+of the matrix of variables of species `s` is a scalar multiple of the determinant `T_s`. -/
 theorem exists_sum_sign_eq (s : Bool) (I J K : Fin 3) : ∃ a : ℂ,
     ∑ τ : Equiv.Perm (Fin 3), ((Equiv.Perm.sign τ : ℤ) : ℂ) •
       (X (s, I, τ 0) * (X (s, J, τ 1) * X (s, K, τ 2)) : Fock) = a • triple s := by
@@ -88,11 +110,13 @@ theorem pderiv_pair (s : Bool) (I J K c : Fin 3) :
     cases s <;> simp [-pderiv_X, pderiv_X_eq, Prod.ext_iff]
   · cases s <;> simp [Prod.ext_iff, h]
 
+/-- The determinant `T_s` does not depend on the variables of the other species. -/
 theorem pderiv_not_triple (s : Bool) (K c : Fin 3) : pderiv (!s, K, c) (triple s) = 0 := by
   rw [triple_eq]
   cases s <;> simp [Prod.ext_iff]
 
-/-- The derivation `Σ_c x_{Jc} ∂_{Ic}` that replaces the leg `I` by the leg `J`. -/
+/-- The derivation `∑_c x_{Jc} ∂_{Ic}` in the variables `x_{Ic} = X (s, I, c)` of species `s`, which
+replaces the leg `I` by the leg `J`. -/
 def replaceLeg (s : Bool) (J I : Fin 3) : Derivation ℂ Fock Fock :=
   ∑ c, (X (s, J, c) : Fock) • pderiv (s, I, c)
 
@@ -101,6 +125,8 @@ theorem replaceLeg_apply (s : Bool) (J I : Fin 3) (p : Fock) :
   rw [replaceLeg, Fin.sum_univ_three, Fin.sum_univ_three]
   rfl
 
+/-- Replacing a row of the determinant `T_s` by another row gives zero, and replacing it by itself
+gives `T_s`. -/
 theorem replaceLeg_triple (s : Bool) (J I : Fin 3) :
     replaceLeg s J I (triple s) = if I = J then triple s else 0 := by
   rw [replaceLeg_apply, triple_eq, Fin.sum_univ_three]
@@ -117,11 +143,12 @@ theorem replaceLeg_pair (s : Bool) (J I K L : Fin 3) :
 
 /-! ### Functions of the pairings -/
 
-/-- The value of a polynomial at the nine pairings. -/
+/-- The value `F(N)` of a polynomial `F` in nine variables at the pairings `N_IJ = pair s I J`. -/
 def pairEval (s : Bool) : MvPolynomial (Fin 3 × Fin 3) ℂ →ₐ[ℂ] Fock :=
   aeval fun IJ ↦ pair s IJ.1 IJ.2
 
-/-- The chain rule. -/
+/-- The chain rule `D (F(N)) = ∑_{I,J} (∂_{IJ} F)(N) * D N_IJ` for a derivation `D` of the Fock
+space. -/
 theorem derivation_pairEval (s : Bool) (D : Derivation ℂ Fock Fock)
     (F : MvPolynomial (Fin 3 × Fin 3) ℂ) :
     D (pairEval s F) = ∑ I, ∑ J, pairEval s (pderiv (I, J) F) * D (pair s I J) := by
@@ -142,7 +169,7 @@ theorem derivation_pairEval (s : Bool) (D : Derivation ℂ Fock Fock)
     simp only [hd, add_mul, Finset.sum_add_distrib, mul_assoc, ← Finset.mul_sum, smul_eq_mul]
     simp
 
-/-- **The functions `T_s^k F(N)`** of the pairings. -/
+/-- **The polynomials `T_s ^ k * F(N)`**, with `F` a polynomial in the nine pairings `N_IJ`. -/
 def pairFunctions (s : Bool) (k : ℕ) : Submodule ℂ Fock :=
   LinearMap.range (LinearMap.mulLeft ℂ (triple s ^ k) ∘ₗ (pairEval s).toLinearMap)
 
@@ -150,6 +177,8 @@ theorem mem_pairFunctions {s : Bool} {k : ℕ} {p : Fock} :
     p ∈ pairFunctions s k ↔ ∃ F, triple s ^ k * pairEval s F = p := by
   simp [pairFunctions]
 
+/-- A derivative of `T_s ^ k * F(N)` in a variable `(J, c)` of the other species is
+`∑_I x_{Ic} T_s ^ k * (∂_{IJ} F)(N)`. -/
 theorem pderiv_not_pairFunction (s : Bool) (k : ℕ) (J c : Fin 3)
     (F : MvPolynomial (Fin 3 × Fin 3) ℂ) :
     pderiv (!s, J, c) (triple s ^ k * pairEval s F) =
@@ -176,7 +205,8 @@ theorem pderiv_three_pairFunction (s : Bool) (k : ℕ) (c₀ c₁ c₂ : Fin 3)
   generalize triple s ^ k * pairEval s (pderiv (I, 0) (pderiv (J, 1) (pderiv (K, 2) F))) = Y
   ring
 
-/-- The triple derivative of the other species adds a factor `T_s`. -/
+/-- The determinant of the derivatives of the other species maps `T_s ^ k * F(N)` to a polynomial of
+the form `T_s ^ (k + 1) * G(N)`. -/
 theorem tripleDeriv_mem_pairFunctions {s : Bool} {k : ℕ} {p : Fock} (hp : p ∈ pairFunctions s k) :
     tripleDeriv (!s) p ∈ pairFunctions s (k + 1) := by
   obtain ⟨F, rfl⟩ := mem_pairFunctions.mp hp
@@ -207,6 +237,8 @@ theorem trace_eq_sum (s : Bool) (I : Fin 3) (p : Fock) :
   · rfl
   · exact Finset.sum_congr rfl fun c _ ↦ pderiv_comm _ _ _
 
+/-- The operators that replace one leg of species `s` by another preserve the space of the
+polynomials `T_s ^ k * F(N)`. -/
 theorem replaceLeg_mem_pairFunctions {s : Bool} {k : ℕ} (J I : Fin 3) {p : Fock}
     (hp : p ∈ pairFunctions s k) : replaceLeg s J I p ∈ pairFunctions s k := by
   obtain ⟨F, rfl⟩ := mem_pairFunctions.mp hp
@@ -230,7 +262,7 @@ theorem replaceLeg_mem_pairFunctions {s : Bool} {k : ℕ} (J I : Fin 3) {p : Foc
     · rw [ite_eq_right h, smul_zero, smul_zero, smul_zero]
       exact zero_mem _
 
-/-- The trace operators preserve the functions of the pairings. -/
+/-- The trace operators `a(I)·b(I)` preserve the space of the polynomials `T_s ^ k * F(N)`. -/
 theorem trace_mem_pairFunctions {s : Bool} {k : ℕ} (I : Fin 3) {p : Fock}
     (hp : p ∈ pairFunctions s k) : trace I p ∈ pairFunctions s k := by
   obtain ⟨F, rfl⟩ := mem_pairFunctions.mp hp

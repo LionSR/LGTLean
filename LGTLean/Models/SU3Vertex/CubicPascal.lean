@@ -6,19 +6,45 @@ Authors: LGTLean contributors
 import LGTLean.Net.Krylov.SignedPascal
 
 /-!
-# Signed Pascal coordinates for the cubic at a trivalent vertex
+# The cubic operator of an `SU(3)` vertex in signed Pascal coordinates
 
-Consider the three-term matrix in the stronger question in
-`docs/conjectures/seventh_casimir.md` (motivation, arXiv:2407.19181v2,
-lines 687–691 and 883–885). In column `j`, the two triples of powers are
-`(j,j+a,j+b)` and `(n-j,n-j+c,n-j+d)`. We allow all four excesses to be
-nonnegative reals. The factor `ζ` permits a deformation from a diagonal
-matrix. The diagonal also includes the term `-ρ j`.
+For real numbers `a, b, c, d ≥ 0` (a term `s : Excess`) put `A(x) = x (x + a) (x + b)` and
+`B(x) = (n - x) (n - x + c) (n - x + d)`. Let `C = s.cubic n ζ ρ` be the tridiagonal matrix of
+order `n + 1` with the entries `C_{jj} = ζ (B(j) - A(j)) - ρ j`, `C_{j+1,j} = ζ B(j)` and
+`C_{j-1,j} = -ζ A(j)`.
 
-In the original matrix the two entries across an edge have opposite signs.
-In signed Pascal coordinates both are negative when `ζ, ρ > 0`. Indeed one
-band remains cubic, while the other factors into a linear term and a quadratic
-term which is positive even at `ζ = 0`.
+For suitable `ρ` and `ζ = 1` this is, up to a factor and an additive constant, the matrix of the
+cubic missing-label operator of a trivalent `SU(3)` vertex in the naive kets of a sector (see
+`CubicExcess.lean`). The factor `ζ` deforms it to the diagonal matrix with entries `-ρ j`.
+
+For `ζ > 0` the two entries `C_{j+1,j}` and `C_{j,j+1}` have opposite signs, so `C` is not similar
+to a real symmetric matrix by a diagonal change of basis. Let `P` be the signed Pascal matrix
+`P_{ij} = (-1)^j (j choose i)` (`ManyBody.ThreeTerm.pascal`). The main result is the identity
+`P C = C' P`, where `C'` is tridiagonal with
+
+  `C'_{i+1,i} = -ζ B(i)`,   `C'_{i,i+1} = -(i + 1) (ρ + ζ i (w + 1 - i))`,
+
+and `w = 3 n + a + b + c + d`.
+
+For `ζ, ρ > 0` both are negative, so `C'` is diagonally similar to a real symmetric tridiagonal
+matrix. This gives real distinct eigenvalues for `C`. The upper entries remain negative at
+`ζ = 0`.
+
+Motivation: the stronger question in `docs/conjectures/seventh_casimir.md` (arXiv:2407.19181v2,
+lines 687–691 and 883–885).
+
+## Main definitions
+
+* `LGT.SU3Vertex.Excess` — the four numbers `a, b, c, d`.
+* `LGT.SU3Vertex.Excess.cubic` — the matrix `C`.
+* `LGT.SU3Vertex.Excess.lower`, `LGT.SU3Vertex.Excess.middle`, `LGT.SU3Vertex.Excess.upper` — the
+  entries of `C'`.
+
+## Main results
+
+* `LGT.SU3Vertex.Excess.pascal_cubic` — `P C = C' P` for all real `ζ, ρ`.
+* `LGT.SU3Vertex.Excess.lower_neg`, `LGT.SU3Vertex.Excess.upper_neg` — the off-diagonal entries of
+  `C'` are negative.
 -/
 
 open Matrix ManyBody.ThreeTerm
@@ -27,11 +53,17 @@ noncomputable section
 
 namespace LGT.SU3Vertex
 
-/-- The two pairs of excesses within the two oriented triples at a vertex. -/
+/-- Four nonnegative real numbers `a, b, c, d`. They describe the kets of a sector: in ket `j` of
+a chain of `n + 1` kets the powers of the three links of one cyclic orientation are
+`j, j + a, j + b`, and those of the other orientation are `n - j, n - j + c, n - j + d`. -/
 structure Excess where
+  /-- The first excess of the increasing triple. -/
   a : ℝ
+  /-- The second excess of the increasing triple. -/
   b : ℝ
+  /-- The first excess of the decreasing triple. -/
   c : ℝ
+  /-- The second excess of the decreasing triple. -/
   d : ℝ
   ha : 0 ≤ a
   hb : 0 ≤ b
@@ -42,11 +74,14 @@ namespace Excess
 
 variable (s : Excess) (n : ℕ)
 
-/-- Sum of the six powers in every column. -/
+/-- The sum `w = 3 n + a + b + c + d` of the six link powers. It is the same for all kets of the
+chain. -/
 def w : ℝ := 3 * n + s.a + s.b + s.c + s.d
 
+/-- The product `A(x) = x (x + a) (x + b)` of the three powers that increase along the chain. -/
 def A (x : ℝ) : ℝ := x * (x + s.a) * (x + s.b)
 
+/-- The product `B(x) = (n - x) (n - x + c) (n - x + d)` of the three powers that decrease. -/
 def B (x : ℝ) : ℝ := (n - x) * (n - x + s.c) * (n - x + s.d)
 
 theorem w_bound : 3 * (n : ℝ) ≤ s.w n := by
@@ -66,27 +101,33 @@ theorem B_pos {x : ℝ} (hx : x < n) : 0 < s.B n x :=
 
 variable (ζ ρ : ℝ)
 
+/-- The function `ζ (B(x) - A(x)) - ρ x`, whose values at `0, …, n` are the diagonal entries of
+`C`. -/
 def diagonalAt (x : ℝ) : ℝ := ζ * (s.B n x - s.A x) - ρ * x
 
-/-- The matrix in the monomial basis, with a choice of scale and scalar term. -/
+/-- The tridiagonal matrix `C` of order `n + 1` with diagonal entries `ζ (B(j) - A(j)) - ρ j`,
+`C_{j+1,j} = ζ B(j)` and `C_{j-1,j} = -ζ A(j)`. -/
 def cubic : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ :=
   tri n (fun i ↦ ζ * s.B n i) (fun i ↦ s.diagonalAt n ζ ρ i)
     (fun i ↦ -ζ * s.A (i + 1))
 
-/-- Lower band in the new coordinates. -/
+/-- The entry `-ζ B(i)` in row `i + 1` and column `i` of `C' = P C P⁻¹`, with `P` the signed
+Pascal matrix. -/
 def lower (i : ℕ) : ℝ := -ζ * s.B n i
 
-/-- Diagonal in the new coordinates. -/
+/-- The diagonal entry `-i (ρ + ζ ((i + a) (i + b) + B(i) - B(i - 1)))` of `C' = P C P⁻¹`. -/
 def middle (i : ℕ) : ℝ :=
   -(i : ℝ) * (ρ + ζ * (((i : ℝ) + s.a) * (i + s.b) + s.B n i - s.B n (i - 1)))
 
-/-- Upper band in the new coordinates. -/
+/-- The entry `-(i + 1) (ρ + ζ i (w + 1 - i))` in row `i` and column `i + 1` of `C' = P C P⁻¹`. -/
 def upper (i : ℕ) : ℝ :=
   -((i : ℝ) + 1) * (ρ + ζ * i * (s.w n + 1 - i))
 
+/-- For `ζ > 0` the entries of `C'` below the diagonal are negative. -/
 theorem lower_neg (hζ : 0 < ζ) (i : ℕ) (hi : i < n) : s.lower n ζ i < 0 :=
   mul_neg_of_neg_of_pos (neg_neg_of_pos hζ) (s.B_pos n (by exact_mod_cast hi))
 
+/-- For `ζ ≥ 0` and `ρ > 0` the entries of `C'` above the diagonal are negative. -/
 theorem upper_neg (hζ : 0 ≤ ζ) (hρ : 0 < ρ) (i : ℕ) (hi : i < n) :
     s.upper n ζ ρ i < 0 := by
   have hw : 0 ≤ s.w n + 1 - i := by
@@ -128,7 +169,9 @@ private theorem pascal_entry (i j : ℕ) :
     ζ * i * (j.choose i : ℝ) * hf -
     (ρ + ζ * i * (s.w n + 1 - i)) * choose_raise j i
 
-/-- Signed Pascal conjugation, also valid at the diagonal endpoint. -/
+/-- **Signed Pascal coordinates.** For all real `ζ, ρ` one has `P C = C' P`, where
+`P_{ij} = (-1)^j (j choose i)` and `C'` is the tridiagonal matrix with entries `lower`, `middle`,
+`upper`. -/
 theorem pascal_cubic :
     pascal n * s.cubic n ζ ρ =
       tri n (s.lower n ζ) (s.middle n ζ ρ) (s.upper n ζ ρ) * pascal n := by

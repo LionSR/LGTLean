@@ -7,11 +7,40 @@ import LGTLean.Models.SU3Vertex.GroundAlgorithm
 import LGTLean.Models.SU3Vertex.SupportComparison
 
 /-!
-# Certification of the executable compression
+# Correctness of the integer algorithms for the ground state
 
-Read the actual array as coefficients of the signed kets.
-The theorem bounds work, output length, output magnitudes
-and normalized physical infidelity simultaneously.
+The naive kets of a sector of a trivalent `SU(3)` vertex form a chain. A term `Q : LoopChain`
+consists of two triples `Q.x`, `Q.y` of natural numbers, each with a zero. Ket `j` of its chain of
+`n + 1` kets has the powers `Q.x i + j` of the three links `L†_{IJ}` of one cyclic orientation,
+the powers `Q.y i + n - j` of the three opposite links, and `t` unpaired determinants, `T_A†` for
+`s = false` and `T_B†` for `s = true`. The span of the chain is `sector (Q.weight n t s)`. Every
+nonzero sector is of this form.
+
+Let `e_i = (-1)^i ket_i` (`Q.signedKet s (n + 1) t i`) be the signed kets, and
+`g = Q.ground s (n + 1) t` the zero mode of the seventh Casimir operator
+`C_T = (T_A T_B)† T_A T_B` in the sector with `n + 2` kets.
+
+Two functions compute arrays of integers. `Q.compress n t b` returns an array on an interval of
+sites, and the number `work` of entries of all tables computed. `Q.fullArray N t` returns `N + 1`
+integers. An array stands for the vector with these coefficients in the signed kets, with zero
+outside the interval. The results are:
+
+* For `b ≥ 1` the array of `Q.compress n t b` has at most `binarySupport n b` entries, each at
+  most `binaryLimit n b`, the work is at most `10 √(n + 1) + 6 (w + 1 + k)` with
+  `w = binaryWidth n b`, `k = binaryMargin n b`, and its vector `y` lies in the sector, is not
+  zero, and satisfies `|⟨y, g⟩|² / (‖g‖² ‖y‖²) ≥ 1 - 2⁻ᵇ`.
+* The vector of `Q.fullArray N t` is the zero mode `Q.ground s N t`.
+
+The inner product is that of the Fock space; no overlaps of kets are computed.
+
+## Main definitions
+
+* `LGT.SU3Vertex.LoopChart.LoopChain.interpret` — the vector given by an array.
+
+## Main results
+
+* `LGT.SU3Vertex.LoopChart.LoopChain.compress_spec` — the approximate ground state.
+* `LGT.SU3Vertex.LoopChart.LoopChain.fullArray_state` — the exact ground state.
 -/
 
 open MvPolynomial
@@ -25,11 +54,13 @@ open ManyBody ManyBody.FourTerm ManyBody.FourTerm.RatioData
 
 variable (Q : LoopChain) (s : Bool) (n t b : ℕ)
 
-/-- Physical meaning of a zero-extended array. No evaluation of
-this sum is needed to compute the compressed coefficients. -/
+/-- The vector `∑ i, A_i e_i` given by an array `A` of natural numbers, extended by zero, where
+`e_i = (-1)^i ket_i`. -/
 def interpret (A : DigitArray) :=
   ∑ i : Fin (n + 2), (A.atSite i : ℂ) • Q.signedKet s (n + 1) t i
 
+/-- The vector of the array returned by `Q.compress n t b` is the integer approximation
+`Q.integerState` of the zero mode. -/
 theorem interpret_compress :
     Q.interpret s n t (Q.compress n t b).array =
       Q.integerState s n t (binaryWidth n b) (binaryMargin n b) (binaryLimit n b) := by
@@ -39,10 +70,11 @@ theorem interpret_compress :
   rw [Finset.filter_mem_eq_inter, Finset.univ_inter]
   rfl
 
-/-- **Verified executable compression.** For any positive bit target b,
-the resulting array gives a nonzero state of squared fidelity at least
-1−2⁻ᵇ. `Suffices.binarySupport_le` compares the length budget directly
-with any uniform method on the same naive kets, for b ≥ 3. -/
+/-- **Correctness of the compression.** For `b ≥ 1` the array returned by `Q.compress n t b` has
+at most `binarySupport n b` entries, each at most `binaryLimit n b`. The number of table entries
+computed is at most `10 √(n + 1) + 6 (w + 1 + k)`, where `w = binaryWidth n b` and
+`k = binaryMargin n b`. The vector it represents lies in the sector, is not zero, and has squared
+fidelity at least `1 - 2⁻ᵇ` with the zero mode of the seventh Casimir operator. -/
 theorem compress_spec (hb : 0 < b) :
     let r := Q.compress n t b
     let x := Q.ground s (n + 1) t
@@ -65,7 +97,8 @@ theorem compress_spec (hb : 0 < b) :
   · rw [compress, (Q.integerChain_models n t).work]
     exact hw
 
-/-- The full-array alternative returns the exact ground state. -/
+/-- The integers in `Q.fullArray N t` are the coefficients of the zero mode `Q.ground s N t` in
+the signed kets. -/
 theorem fullArray_state (N : ℕ) :
     (∑ i : Fin (N + 1), ((lookup (Q.fullArray N t) i : ℤ) : ℂ) • Q.signedKet s N t i) =
       Q.ground s N t := by
