@@ -38,9 +38,6 @@ window of the relative width `1/√q`. For `d = 2` a corner of the energy at a f
 
 open Finset
 
-set_option linter.unusedSectionVars false
-set_option linter.unusedDecidableInType false
-set_option linter.unusedFintypeInType false
 
 noncomputable section
 

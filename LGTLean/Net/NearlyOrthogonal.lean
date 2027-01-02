@@ -25,7 +25,7 @@ pair, `LGT.le_chain` for the least energy of a chain of four kinds of projection
 are nearly orthogonal, and `LGT.chain_regimes`, `LGT.pair_regimes` for the densities in a state of
 low energy.
 
-The file mentions no gauge theory; it belongs in QICLean.
+The file mentions no gauge theory.
 -/
 
 open Finset
@@ -176,8 +176,9 @@ theorem exists_lowest [FiniteDimensional ℂ H] {T : H →ₗ[ℂ] H} (hT : T.Is
 /-! ### Densities -/
 
 /-- **Two nearly orthogonal projections**: `‖Q x‖² + ‖P x‖² ≤ (1 + 1/√q) ‖x‖²`. -/
-theorem norm_sq_add_norm_sq_le {Q P : H →ₗ[ℂ] H} (hQ : Q.IsSymmetric) (hQ2 : ∀ x, Q (Q x) = Q x) (hP : P.IsSymmetric)
-    (hP2 : ∀ x, P (P x) = P x) {q : ℝ} (hq : 0 < q) (hPQ : ∀ x, ‖P (Q x)‖ ^ 2 ≤ ‖x‖ ^ 2 / q)
+theorem norm_sq_add_norm_sq_le {Q P : H →ₗ[ℂ] H} (hQ : Q.IsSymmetric) (hQ2 : ∀ x, Q (Q x) = Q x)
+    (hP : P.IsSymmetric) (hP2 : ∀ x, P (P x) = P x) {q : ℝ} (hq : 0 < q)
+    (hPQ : ∀ x, ‖P (Q x)‖ ^ 2 ≤ ‖x‖ ^ 2 / q)
     (x : H) : ‖Q x‖ ^ 2 + ‖P x‖ ^ 2 ≤ (1 + 1 / √q) * ‖x‖ ^ 2 := by
   have h1 := sum_projection_le (P := fun _ : Unit ↦ P) (s := univ) hQ hQ2 (fun _ _ ↦ hP)
     (fun _ _ ↦ hP2) zero_le_one zero_le_one hq (fun _ _ ↦ hPQ) x
@@ -212,9 +213,9 @@ theorem le_chain {A B C D x y z w t : ℝ} (hA : 0 ≤ A) (hB : 0 ≤ B) (hC : 0
     mul_nonneg hy (by linarith : 0 ≤ B - l), mul_nonneg hz (by linarith : 0 ≤ C - r),
     mul_nonneg hw (by linarith : 0 ≤ D - r - c)]
 
-/-- **Three regimes of a chain**: if the energy is at most the least value `m` for `t = 1`, then away
-from the boundaries of the regimes two of the four densities are at most `ε = c m / s`, and the two
-others at least `1 - c - ε`. -/
+/-- **Three regimes of a chain**: if the energy is at most the least value `m` for `t = 1`, then
+away from the boundaries of the regimes two of the four densities are at most `ε = c m / s`, and the
+two others at least `1 - c - ε`. -/
 theorem chain_regimes {A B C D x y z w c s : ℝ} (hA : 0 ≤ A) (hB : 0 ≤ B) (hC : 0 ≤ C) (hD : 0 ≤ D)
     (x0 : 0 ≤ x) (y0 : 0 ≤ y) (z0 : 0 ≤ z) (w0 : 0 ≤ w) (h1 : 1 - c ≤ x + y) (h2 : 1 - c ≤ x + w)
     (h3 : 1 - c ≤ z + w) (hs : 0 < s)

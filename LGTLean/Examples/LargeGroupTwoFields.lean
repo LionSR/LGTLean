@@ -62,8 +62,6 @@ open LGT.SquareTorus (plaquetteLinks)
 open Finset
 open scoped InnerProductSpace
 
-set_option linter.unusedSectionVars false
-
 noncomputable section
 
 namespace LGT
