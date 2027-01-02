@@ -116,7 +116,8 @@ theorem exists_line_length {ε : ℝ} (hε : 0 < ε) (hε4 : ε ≤ 1 / 4) :
       (x := 0) (y := 1) (e := fun t ↦ e a (h + t)) (g := 128 * Real.exp 1 * max b J)
       (by positivity) hh (L₀ := 2) (fun t ht L _ hL ↦ by
         rw [mul_zero, add_zero, mul_one]
-        exact hasGap_of_mem_strongRegion hb hJ (mem_strongRegion_of_lt hq1 hM ha' (hpos t ht)) L) fun t ht ↦ by
+        exact hasGap_of_mem_strongRegion hb hJ (mem_strongRegion_of_lt hq1 hM ha' (hpos t ht)) L)
+      fun t ht ↦ by
         rw [mul_zero, add_zero, mul_one]
         exact he a (h + t) ha0 (hpos t ht).le
     have h2 : HasDerivAt (fun x ↦ e a (h + (x - h))) e' h := by
