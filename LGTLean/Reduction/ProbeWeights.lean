@@ -7,12 +7,29 @@ import LGTLean.Reduction.ProbeCoordinates
 import LGTLean.Reduction.PacketWeights
 
 /-!
-# Every energy level is visible to the original cell of probes
+# The weight of each energy level in the projected vectors of one cell
 
-At almost every momentum sum the spectral weights of the projected
-local states in a single cell. At every level the result lies between
-the two Riesz bounds. This includes crossings, where the definition
-shares the weight of an eigenspace equally among its repeated indices.
+Let `H t = e^{-ith}` be a unitary group on a Hilbert space `K`, and
+`R : LGT.OneParticleBand H M s e δ γ c C F` an isolated spectral subspace `R.space` of `h` in the
+sector `M ⊆ K` (`LGTLean/Reduction/OneParticleBand.lean`). The unitary `R.fourier` maps `R.space`
+onto `L²(𝕋^D; ℂ^Q)`, where `h` is multiplication by a Hermitian matrix `R.matrix t`, similar to
+`F t` for almost every `t`. A packet is a vector of `R.space`. Here `F = A ∘ physicalMomentum`, with
+`t ∈ 𝕋^D` read as a momentum in `[0, 2π)^D`, and `IsOrderedBlochSpectrum A E` says that the
+continuous functions `E k 0 ≥ E k 1 ≥ …` list the eigenvalues of `A k` with their multiplicities.
+
+The projections `R.probePacket (n, q)` of the vectors `s (n, q)` onto the band are a Riesz basis
+with the constants `c ≤ C`. For a packet `x`, `R.packetWeight E x t i` is the squared norm of the
+component of `R.fourier x t` in the eigenspace of the `i`-th eigenvalue of `R.matrix t`, divided by
+the multiplicity of this eigenvalue. This file proves, for every level `i` and almost every `t`,
+
+    c ≤ ∑_q R.packetWeight E (R.probePacket (0, q)) t i ≤ C.
+
+The sum over `q` of the weights of one eigenvector `v` is `‖(R.change t)ᴴ v‖²`, and averaging over
+an eigenspace preserves the bounds.
+
+## Main results
+
+* `LGT.OneParticleBand.sum_probePacket_weight`.
 -/
 
 open Filter ManyBody Matrix MeasureTheory Set Topology UnitAddTorus
@@ -28,8 +45,9 @@ variable {D : ℕ} {Q K : Type*} [NormedAddCommGroup K] [InnerProductSpace ℂ K
   (R : OneParticleBand H M s e δ γ c C (A ∘ physicalMomentum))
   {E : (Fin D → ℝ) → Fin (Fintype.card Q) → ℝ}
 
-/-- The packet weight written in the Hermitian eigenbasis at the given
-momentum. Only the sum within each eigenspace will be used. -/
+/-- The weight of a packet at the level `i`, computed in the orthonormal eigenbasis that Mathlib
+chooses for the Hermitian matrix `R.matrix t`: the squared components in the basis, averaged over
+the indices with the same eigenvalue. -/
 theorem packetWeight_eq_of_isHermitian {t : UnitAddTorus (Fin D)}
     (ht : (R.matrix t).IsHermitian) (x : R.space) (i : Fin (Fintype.card Q)) :
     R.packetWeight E x t i = levelWeight (E (physicalMomentum t))
@@ -41,6 +59,8 @@ theorem packetWeight_eq_of_isHermitian {t : UnitAddTorus (Fin D)}
     else 0) _ = _
   simp only [dite_eq_left ht]
 
+/-- At almost every `t` the Fourier transform of the projected vector `R.probePacket (0, q)` is the
+column `q` of `R.change t`. -/
 theorem fourier_probePacket :
     ∀ᵐ t ∂momentumMeasure D, ∀ q,
       (R.fourier (R.probePacket (0, q)) t).ofLp = (R.change t).col q := by
@@ -93,8 +113,8 @@ private theorem sum_levelWeight_bounds {ι : Type*} [Fintype ι] (L : ι → ℝ
     · simpa only [h, ↓reduceIte, mul_one] using (hw j).2
     simp [h]
 
-/-- Every energy level has weight between `c` and `C` when all the
-projected local excitations of one cell are used. -/
+/-- At almost every momentum the weights of each energy level in the projections of the vectors
+`s (0, q)` of one cell add up to a number between `c` and `C`. -/
 theorem sum_probePacket_weight (i : Fin (Fintype.card Q)) :
     ∀ᵐ t ∂momentumMeasure D, ∑ q, R.packetWeight E (R.probePacket (0, q)) t i ∈ Icc c C := by
   filter_upwards [R.hermitian, R.fourier_probePacket, R.adjoint_change_bounds] with t ht he hb

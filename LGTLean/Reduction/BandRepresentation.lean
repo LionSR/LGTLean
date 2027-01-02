@@ -8,12 +8,26 @@ import LGTLean.Net.MatrixMultiplier
 import LGTLean.Reduction.LocalBandBasis
 
 /-!
-# Unitary representation of a band in momentum space
+# A spectral subspace with a translated basis as an `L²` space over the momenta
 
-The full Hamiltonian may be unbounded. An isolated band has a bounded restriction.
-When projections of the local excitations form a covariant Riesz basis, its restriction
-is unitarily equivalent to multiplication by a Hermitian matrix. The unitary also
-diagonalizes the given translations.
+Let `A'` be a self-adjoint operator on `K` and `B` an isolated spectral subspace of `A'`, on which
+its norm is at most `δ`, with a Riesz basis `g (n, q)`, `n ∈ ℤ^D`, `q ∈ Q` (`IsLocalBandBasis`,
+`LGTLean/Reduction/LocalBandBasis.lean`). Let unitaries `V z` translate the basis,
+`V z g (x, q) = g (x + z, q)`, and also its image under `A'`. Then there is a unitary `U` from `B`
+onto `L²(𝕋^D; ℂ^Q)` (`BlochSpace D Q`) in which `V z` is the multiplication by the character `-z`
+and `A'` is the multiplication by a measurable family `S t` of Hermitian matrices of norm at most
+`δ`.
+
+One orthonormalizes the basis in a translation invariant way and takes the Fourier transform of the
+coefficients.
+
+## Main definitions
+
+* `LGT.IsBandRepresentation`.
+
+## Main results
+
+* `LGT.IsIsolatedSubspace.exists_restriction`, `LGT.IsLocalBandBasis.exists_representation`.
 -/
 
 open Filter ManyBody Matrix MeasureTheory UnitAddTorus
@@ -26,7 +40,8 @@ namespace LGT
 variable {K : Type*} [NormedAddCommGroup K] [InnerProductSpace ℂ K]
   {A' : K →ₗ.[ℂ] K} {M B : Submodule ℂ K} {δ γ c C : ℝ}
 
-/-- The bounded restriction of the possibly unbounded Hamiltonian to the whole band. -/
+/-- On an isolated spectral subspace `B` the operator `A'`, possibly unbounded, restricts to a
+bounded operator of norm at most `δ`. -/
 theorem IsIsolatedSubspace.exists_restriction (h : IsIsolatedSubspace A' M B δ γ) :
     ∃ A : B →L[ℂ] B, (∀ x : B, ((x : K), (A x : K)) ∈ A'.graph) ∧
       ∀ x, ‖A x‖ ≤ δ * ‖x‖ := by
@@ -44,26 +59,33 @@ theorem IsIsolatedSubspace.exists_restriction (h : IsIsolatedSubspace A' M B δ 
 
 variable {D : ℕ} {Q : Type*} [Fintype Q] [DecidableEq Q]
 
-/-- **The whole band, with its multiplicity.** In a single unitary representation
-`U` onto vector-valued `L²`, translations `V` act by characters and the restriction
-`A` of the shifted Hamiltonian `A'` acts by the measurable matrix `S`. -/
+/-- **A spectral subspace in momentum space.** The unitary `U` maps `B` onto `L²(𝕋^D; ℂ^Q)`, turns
+the translations `V z` into the multiplication by characters and the restriction `A` of `A'` into
+the multiplication by the Hermitian matrices `S t`. -/
 structure IsBandRepresentation (A' : K →ₗ.[ℂ] K) (B : Submodule ℂ K) (δ : ℝ)
     (V : (Fin D → ℤ) → K ≃ₗᵢ[ℂ] K) (A : B →L[ℂ] B) (U : B ≃ₗᵢ[ℂ] BlochSpace D Q)
     (S : UnitAddTorus (Fin D) → Matrix Q Q ℂ) : Prop where
+  /-- `A` is the restriction of `A'` to `B`. -/
   graph : ∀ x : B, ((x : K), (A x : K)) ∈ A'.graph
+  /-- The translations preserve `B`. -/
   shift_mem : ∀ z (x : B), V z x ∈ B
+  /-- The translation by `z` is the multiplication by the character `-z`. -/
   shift : ∀ z (x : B), ∀ᵐ t ∂momentumMeasure D,
     U ⟨V z x, shift_mem z x⟩ t = mFourier (-z) t • U x t
+  /-- `A` is the multiplication by the matrices `S t`. -/
   multiply : IsMatrixMultiplier U A S
+  /-- The entries of `S` are measurable. -/
   measurable : ∀ i j, AEMeasurable (fun t ↦ S t i j) (momentumMeasure D)
+  /-- Almost all matrices `S t` are Hermitian. -/
   hermitian : ∀ᵐ t ∂momentumMeasure D, (S t).IsHermitian
+  /-- Almost all matrices `S t` have norm at most `δ`. -/
   bound : ∀ᵐ t ∂momentumMeasure D, ‖toEuclideanCLM (n := Q) (𝕜 := ℂ) (S t)‖ ≤ δ
 
 variable [CompleteSpace K] {s g y : (Fin D → ℤ) × Q → K}
 
-/-- **Unitary matrix multiplication on an isolated band.** The covariance assumptions
-are on the projections and their energies. No diagonalization or simplicity assumption
-at a fixed momentum is needed. -/
+/-- **The representation by matrices.** Let `A'` be self-adjoint, and let the unitaries `V z`
+translate the Riesz basis `g` of `B` and its image `y` under `A'`. Then `B` has a representation
+with the properties `IsBandRepresentation`. The eigenvalues of the matrices may be degenerate. -/
 theorem IsLocalBandBasis.exists_representation
     (h : IsLocalBandBasis A' M B s g y δ γ c C) (ha : IsSelfAdjoint A') (hδ : 0 ≤ δ)
     (V : (Fin D → ℤ) → K ≃ₗᵢ[ℂ] K)

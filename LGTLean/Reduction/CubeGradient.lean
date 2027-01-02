@@ -7,11 +7,27 @@ import LGTLean.Reduction.CubePhase
 import LGTLean.Gauge.Lattices.PairWaves
 
 /-!
-# Sharp mass and momentum bounds on a hopping error
+# Exponentially weighted sums of squared differences on the torus
 
-The weight is exponential in the graph distance. Its contribution involves two separate quantities.
-Internal variations cost only the mass, while oscillations of the mean cost a one-coordinate second
-moment. Both use the original exponential rate. The estimates are uniform over all torus periods.
+Let `χ` be a character of `(ℤ/L)^D` with the momentum `k`, `|z|` the distance from `0` in the graph
+`hypercubicNeighbours L D` (coordinates differing by at most one), and
+`Δ(k) = laplaceWave k = ∑_μ (2 - 2 cos k_μ)`. For `L ≥ 2`, `c > 0` and `v ∈ ℂ^Q` this file proves
+
+    ∑_z ∑_{i,j} e^{-c |z|} |v_i - χ(-z) v_j|²
+      ≤ cubeMass D c · ∑_{i,j} |v_i - v_j|² + cubeMoment D c · Δ(k) |∑_i v_i|².
+
+The constants are the sum and the second moment in one direction of the weight `e^{-c |z|}` on
+`ℤ^D`, with `|z| = max_μ |z_μ|`; they do not depend on `L`. The estimate bounds the effect of an
+error of a hopping matrix that decays exponentially.
+
+## Main definitions
+
+* `LGT.blochVariation`: the right side for `c = 1/4`.
+* `LGT.waveCost`: the constant that bounds it by an energy.
+
+## Main results
+
+* `LGT.sum_exp_one_sub_re_le`, `LGT.sum_exp_gradient_le`, `LGT.blochVariation_le`.
 -/
 
 open Finset ManyBody
@@ -23,7 +39,8 @@ namespace LGT
 variable {L D : ℕ} [NeZero L] [Fact (1 < L)] {Q : Type*} [Fintype Q]
   {χ : AddChar (Fin D → ZMod L) ℂ} {k : Fin D → ℝ} {c : ℝ}
 
-/-- Uniform second moment in the direction of a plane wave. -/
+/-- For a character `χ` of momentum `k`, `∑_z e^{-c |z|} (1 - Re χ(-z))` is at most
+`cubeMoment D c · ∑_μ (1 - cos k_μ)`, for `c > 0` and every period `L ≥ 2` of the torus. -/
 theorem sum_exp_one_sub_re_le
     (hk : ∀ μ, χ (Pi.single μ 1) = Complex.exp (Complex.I * k μ)) (hc : 0 < c) :
     ∑ z, Real.exp (-(c * (hypercubicNeighbours L D).dist 0 z)) * (1 - (χ (-z)).re) ≤
@@ -55,6 +72,7 @@ theorem sum_exp_one_sub_re_le
   · refine ((cubeMoment_hasSum D hc).mul_right _).congr_fun fun r ↦ ?_
     simp only [mul_assoc]
 
+/-- `∑_μ (2 - 2 cos k_μ) = 2 ∑_μ (1 - cos k_μ)`. -/
 theorem laplaceWave_eq (k : Fin D → ℝ) : laplaceWave k = 2 * ∑ μ, (1 - Real.cos (k μ)) := by
   rw [laplaceWave, mul_sum]
   exact sum_congr rfl fun _ _ ↦ by ring
@@ -74,9 +92,9 @@ private theorem phase_spread (v : Q → ℂ) (z : ℂ) (hz : ‖z‖ = 1) :
     nsmul_eq_mul, ← mul_sum, h, normSqSum]
   ring
 
-/-- **Exponential gradient estimate with no loss of decay rate**.
-At zero momentum only the internal spread contributes. For a mean-zero
-vector this same bound works at every momentum. -/
+/-- **The weighted sum of squared differences.** For a character `χ` of momentum `k` and `v ∈ ℂ^Q`,
+the sum of `e^{-c |z|} |v_i - χ(-z) v_j|²` over `z`, `i`, `j` is at most `cubeMass D c · ∑_{i,j}
+|v_i - v_j|² + cubeMoment D c · Δ(k) |∑_i v_i|²`. -/
 theorem sum_exp_gradient_le
     (hk : ∀ μ, χ (Pi.single μ 1) = Complex.exp (Complex.I * k μ)) (hc : 0 < c) (v : Q → ℂ) :
     ∑ z, ∑ i, ∑ j, Real.exp (-(c * (hypercubicNeighbours L D).dist 0 z)) *
@@ -91,12 +109,13 @@ theorem sum_exp_gradient_le
     (sum_exp_one_sub_re_le hk hc) zero_le_two) (sq_nonneg _)).trans_eq ?_
   ring
 
-/-- The two coordinate weights in the gradient estimate. -/
+/-- The right side of `LGT.sum_exp_gradient_le` for the rate `1/4`. -/
 def blochVariation (k : Fin D → ℝ) (v : Q → ℂ) :=
   cubeMass D (1 / 4) * spreadSq v + cubeMoment D (1 / 4) * laplaceWave k * ‖∑ i, v i‖ ^ 2
 
-/-- Comparison constant for a wave with internal Poincaré constant
-`b` and momentum slope `2 − 2/D`. -/
+/-- The constant `b · cubeMass D (1/4) + n / (2 - 2/D) · cubeMoment D (1/4)`. By
+`LGT.blochVariation_le` it bounds `blochVariation` by an energy `u`, where `b` is the constant in a
+bound of the squared differences by `u`. -/
 def waveCost (D n : ℕ) (b : ℝ) := b * cubeMass D (1 / 4) +
   n / waveSlope D * cubeMoment D (1 / 4)
 
@@ -107,7 +126,8 @@ theorem waveCost_pos (hD : 2 ≤ D) (n : ℕ) {b : ℝ} (hb : 0 < b) : 0 < waveC
   unfold waveCost
   positivity
 
-/-- Combine separate bounds on the spread and momentum energy. -/
+/-- Let `D ≥ 2` and `w ≥ 0`. If `w ∑_{i,j} |v_i - v_j|² ≤ b u` and `w (2 - 2/D) Δ(k) ‖v‖² ≤ u`, then
+`w · blochVariation k v ≤ waveCost D |Q| b · u`. -/
 theorem blochVariation_le {v : Q → ℂ} {w b u : ℝ} (hD : 2 ≤ D) (hw : 0 ≤ w)
     (h : w * spreadSq v ≤ b * u) (h' : w * (waveSlope D * laplaceWave k) * normSqSum v ≤ u) :
     w * blochVariation k v ≤ waveCost D (Fintype.card Q) b * u := by

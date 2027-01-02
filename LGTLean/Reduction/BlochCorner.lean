@@ -6,17 +6,18 @@ Authors: LGTLean contributors
 import LGTLean.Reduction.BlochNearest
 
 /-!
-# A torus momentum near the corner of the Brillouin zone
+# A torus momentum with nonpositive cosines
 
-Take the same frequency in each direction and round half the period
-down to the nearest integer. This also covers odd periods.
+For every `L ≥ 2` the torus `(ℤ/L)^D` has a momentum `(k, …, k)` with `cos k ≤ 0`. One takes
+`k = 2π ⌊L/2⌋ / L`, which is `π` for even `L`.
 -/
 
 noncomputable section
 
 namespace LGT
 
-/-- A momentum with nonpositive cosine in every direction. -/
+/-- For `L ≥ 2` there are a real number `k` with `cos k ≤ 0` and a character `χ` of `(ℤ/L)^D` with
+the value `e^{ik}` at the unit vector of every direction. -/
 theorem exists_addChar_cos_nonpos {L : ℕ} (hL : 2 ≤ L) (D : ℕ) :
     ∃ k : ℝ, Real.cos k ≤ 0 ∧ ∃ χ : AddChar (Fin D → ZMod L) ℂ,
       ∀ μ, χ (Pi.single μ 1) = Complex.exp (Complex.I * (k : ℂ)) := by

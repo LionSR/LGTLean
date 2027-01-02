@@ -9,8 +9,10 @@ import LGTLean.Reduction.ConfigLimitState
 /-!
 # Limits of vectors for sites with finitely many states
 
-For countably many sites with finitely many states each, every sequence of unit vectors has a
-subsequence along which the expectations of all quasi-local operators converge to those of a state
+Let `𝔼` be a countable set of sites, each with the finite set `κ` of states, and let
+`quasiLocalStarAlgebra 𝔼 κ` be the norm closure of the operators on `ℓ²(𝔼 → κ)` that act on finitely
+many sites. For every sequence of unit vectors `ψ n` there are a subsequence and a state `ω` of this
+algebra such that `⟪ψ (φ n), X ψ (φ n)⟫ → ω X` for every quasi-local `X`
 (`ManyBody.exists_subseq_limitState`).
 -/
 
@@ -21,7 +23,9 @@ noncomputable section
 
 namespace ManyBody
 
-/-- **Compactness of the states**, for countably many sites with finitely many states. -/
+/-- **Compactness of the states**, for countably many sites with finitely many states: every
+sequence of unit vectors has a subsequence along which the expectation values of all quasi-local
+operators converge to those of a state `ω`. -/
 theorem exists_subseq_limitState {𝔼 κ : Type*} [Countable 𝔼] [Finite κ] {ψ : ℕ → ConfigL2 𝔼 κ}
     (hψ : ∀ n, ‖ψ n‖ = 1) : ∃ φ : ℕ → ℕ, StrictMono φ ∧
       ∃ ω : quasiLocalStarAlgebra 𝔼 κ →ₚ[ℂ] ℂ, ω 1 = 1 ∧

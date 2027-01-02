@@ -22,7 +22,8 @@ bounded self-adjoint operator. The symmetric product formula replaces `e^{-iτ(A
 through its translation by `e^{-i s B}`, and the terms of first order in `s` cancel. For an
 operator `B = b + Σ_k c_k(x) ψ(σ_k x)` the first two terms and the part `-i s [A, B] χ` of `z`
 add up to at most `(s²/8) ‖Σ_k |c_k| (f - f ∘ σ_k)² |u ∘ σ_k|‖`
-(`LGT.UniformTrotter.norm_bracket_le`). The bound uses the state `u`, not the norm of an operator.
+(`LGT.UniformTrotter.IsShiftSum.norm_bracket_le`). The bound uses the state `u`, not the norm of an
+operator.
 
 ## Main definitions
 

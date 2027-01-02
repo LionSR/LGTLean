@@ -8,11 +8,23 @@ import Mathlib.Analysis.Fourier.RiemannLebesgueLemma
 import Mathlib.MeasureTheory.Measure.Decomposition.RadonNikodym
 
 /-!
-# Decay of one-particle matrix elements
+# Decay of the matrix elements of the evolution in a band with one level
 
-Absolute continuity of the distribution of energies implies that the return
-amplitude tends to zero. By polarization this holds against every fixed wave
-packet and hence against every fixed vector of the ambient Hilbert space.
+Let `H t = e^{-ith}` be a unitary group on a Hilbert space `K`, and
+`R : LGT.OneParticleBand H M s e δ γ c C F` an isolated spectral subspace `R.space` of `h` in the
+sector `M ⊆ K` (`LGTLean/Reduction/OneParticleBand.lean`). The unitary `R.fourier` maps `R.space`
+onto `L²(𝕋^D; ℂ^Q)`, where `h` is multiplication by a Hermitian matrix `R.matrix t`, similar to
+`F t` for almost every `t`. A packet is a vector of `R.space`.
+
+Let `Q` have one element, so that the energy is a real function of the momentum, and suppose that it
+pulls back Lebesgue null sets to null sets. Then the energy distribution of every packet is
+absolutely continuous, and by the Riemann–Lebesgue lemma `⟪x, H t x⟫ → 0` as `t → ∞`. By
+polarization `⟪y, H t x⟫ → 0` for every `x` in the band and every `y ∈ K`.
+
+## Main results
+
+* `LGT.tendsto_phase_integral`, `LGT.OneParticleBand.tendsto_return`,
+  `LGT.OneParticleBand.tendsto_inner_apply`.
 -/
 
 open Filter ManyBody Matrix MeasureTheory Topology UnitAddTorus
@@ -22,8 +34,8 @@ noncomputable section
 
 namespace LGT
 
-/-- The Riemann–Lebesgue lemma for a finite, absolutely continuous distribution
-of energies with the phase convention `exp(-i t E)`. -/
+/-- The Riemann–Lebesgue lemma: for a finite measure `μ` on `ℝ` that is absolutely continuous with
+respect to the Lebesgue measure, `∫ e^{-itv} dμ(v) → 0` as `t → ∞`. -/
 theorem tendsto_phase_integral {μ : Measure ℝ} [IsFiniteMeasure μ] (hμ : μ ≪ volume) :
     Tendsto (fun t : ℝ ↦ ∫ v : ℝ, Complex.exp (-Complex.I * t * v) ∂μ) atTop (𝓝 0) := by
   let g := fun v ↦ ((μ.rnDeriv volume v).toReal : ℂ)
@@ -52,13 +64,13 @@ variable {D : ℕ} {Q K : Type*} [NormedAddCommGroup K] [InnerProductSpace ℂ K
 
 include hf
 
-/-- Every wave packet has a vanishing return amplitude. -/
+/-- For every vector `x` of the band, `⟪x, H t x⟫ → 0` as `t → ∞`. -/
 theorem tendsto_return (x : R.space) :
     Tendsto (fun t ↦ ⟪(x : K), H t x⟫_ℂ) atTop (𝓝 0) :=
   (tendsto_phase_integral (R.energyMeasure_absolutelyContinuous hf x)).congr
     fun t ↦ (R.inner_evolve t x).symm
 
-/-- **Weak decay of every wave packet against every fixed test vector.** -/
+/-- **Weak decay.** For every `x` in the band and every `y ∈ K`, `⟪y, H t x⟫ → 0` as `t → ∞`. -/
 theorem tendsto_inner_apply (x : R.space) (y : K) :
     Tendsto (fun t ↦ ⟪y, H t x⟫_ℂ) atTop (𝓝 0) := by
   have : CompleteSpace R.space := R.frame.isolated.closed.completeSpace_coe

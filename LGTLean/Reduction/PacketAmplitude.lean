@@ -8,11 +8,24 @@ import LGTLean.Reduction.BandEvolution
 import LGTLean.Net.ReturnAmplitude
 
 /-!
-# Survival amplitude of a packet in a band of finite multiplicity
+# The return amplitude of a packet as a Fourier transform
 
-The Fourier transform of the packet measure at `-u` is the matrix
-element of the original flow at time `u`. We exponentiate only
-on the bounded invariant subspace of the Hamiltonian.
+Let `H t = e^{-ith}` be a unitary group on a Hilbert space `K`, and
+`R : LGT.OneParticleBand H M s e δ γ c C F` an isolated spectral subspace `R.space` of `h` in the
+sector `M ⊆ K` (`LGTLean/Reduction/OneParticleBand.lean`). The unitary `R.fourier` maps `R.space`
+onto `L²(𝕋^D; ℂ^Q)`, where `h` is multiplication by a Hermitian matrix `R.matrix t`, similar to
+`F t` for almost every `t`. A packet is a vector of `R.space`. Here `F = A ∘ physicalMomentum`, with
+`t ∈ 𝕋^D` read as a momentum in `[0, 2π)^D`, and `IsOrderedBlochSpectrum A E` says that the
+continuous functions `E k 0 ≥ E k 1 ≥ …` list the eigenvalues of `A k` with their multiplicities.
+
+Let `μ = R.packetMeasure E x` be the energy distribution of a packet `x`
+(`LGTLean/Reduction/PacketMeasure.lean`). This file proves `⟪x, H u x⟫ = ∫ e^{-iuz} dμ(z)` for every
+real `u`. At almost every momentum the scalar product of the Fourier transforms of `x` and `H u x`
+is `∑_i w_i e^{-iu E_i}`, where `w_i` is the weight of `x` at the level `i`.
+
+## Main results
+
+* `LGT.OneParticleBand.packetWeight_evolve`, `LGT.OneParticleBand.charFun_packetMeasure`.
 -/
 
 open Filter ManyBody Matrix MeasureTheory UnitAddTorus
@@ -40,8 +53,9 @@ variable {D : ℕ} {Q K : Type*} [NormedAddCommGroup K] [InnerProductSpace ℂ K
   (R : OneParticleBand H M s e δ γ c C (A ∘ physicalMomentum))
   {E : (Fin D → ℝ) → Fin (Fintype.card Q) → ℝ} [CompleteSpace K]
 
-/-- For each fixed time, at almost every momentum the survival amplitude
-is a sum of phases weighted by the spectral projections of the initial packet. -/
+/-- For fixed `u` and almost every momentum `t`, the scalar product of the Fourier transforms of `x`
+and of its evolution is `∑_i w_i(t) e^{-iu E_i}`, with the weights
+`w_i(t) = R.packetWeight E x t i`. -/
 theorem packetWeight_evolve (hE : IsOrderedBlochSpectrum A E) (x : R.space) (u : ℝ) :
     ∀ᵐ t ∂momentumMeasure D, ⟪R.fourier x t, R.fourier (R.evolve u x) t⟫_ℂ =
       ∑ i, (R.packetWeight E x t i : ℂ) *
@@ -69,8 +83,8 @@ theorem packetWeight_evolve (hE : IsOrderedBlochSpectrum A E) (x : R.space) (u :
   rw [← hp, Finset.mul_sum]
   exact Finset.sum_congr rfl fun i _ ↦ by rw [mul_pow]; ring
 
-/-- The characteristic function of the packet measure at `-u` is the
-survival amplitude under the original unitary flow at time `u`. -/
+/-- **The return amplitude.** `⟪x, H u x⟫ = ∫ e^{-iuz} dμ(z)` for the energy distribution `μ` of
+`x`. -/
 theorem charFun_packetMeasure (hE : IsOrderedBlochSpectrum A E) (x : R.space) (u : ℝ) :
     charFun (R.packetMeasure E x) (-u) = ⟪(x : K), H u x⟫_ℂ := by
   rw [← R.evolve_eq, charFun_apply_real]

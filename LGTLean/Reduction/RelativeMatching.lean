@@ -7,11 +7,25 @@ import LGTLean.Net.VectorForms
 import LGTLean.Reduction.SpectralMatching
 
 /-!
-# Joint absolute and relative comparison of spectra
+# Matching eigenvalues with an absolute and a relative error
 
-The relative estimate concerns differences from two reference energies. It survives small level
-spacings. Both estimates use the same ordering of the eigenvalues and hence the same matching, even
-at crossings.
+Let `A` and `S` be Hermitian matrices and `m`, `r` real numbers. Suppose that the entries of `A - S`
+are at most `ε`, `|I| ε ≤ δ`, and that for all vectors `v`
+
+    |(⟪v, A v⟫ - m ‖v‖²) - (⟪v, S v⟫ - r ‖v‖²)| ≤ η (⟪v, S v⟫ - r ‖v‖²),    0 ≤ η < 1.
+
+This is `IsFormComparison A S m r δ η`. By the min-max principle the ordered eigenvalues `x_i` of
+`A` and `y_i` of `S` satisfy `|x_i - y_i| ≤ δ` and `|(x_i - m) - (y_i - r)| ≤ η (y_i - r)` for the
+same index `i`, also where eigenvalues coincide.
+
+## Main definitions
+
+* `LGT.IsFormComparison`.
+
+## Main results
+
+* `LGT.IsFormComparison.spectral`: the matching of the eigenvalues.
+* `LGT.Perturbation.relative_eigenvalues`: the relative bound.
 -/
 
 open Matrix Submodule ManyBody
@@ -24,6 +38,8 @@ open scoped InnerProductSpace
 
 namespace Perturbation
 
+/-- If `b ⟪x, T x⟫ ≤ a ⟪x, S x⟫ + c ‖x‖²` for symmetric operators `S`, `T` with `a ≥ 0`, `b > 0`,
+then the ordered eigenvalues satisfy the same inequality for every index. -/
 theorem eigenvalues_affine {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
     [FiniteDimensional ℂ E] {S T : E →ₗ[ℂ] E} (hS : S.IsSymmetric) (hT : T.IsSymmetric)
     {n : ℕ} (hn : Module.finrank ℂ E = n) {a b c : ℝ} (ha : 0 ≤ a) (hb : 0 < b)
@@ -41,6 +57,8 @@ theorem eigenvalues_affine {E : Type*} [NormedAddCommGroup E] [InnerProductSpace
 
 variable {I : Type*} [Fintype I] [DecidableEq I] {S A : Matrix I I ℂ}
 
+/-- If `b ⟪v, A v⟫ ≤ a ⟪v, S v⟫ + c ‖v‖²` for Hermitian matrices `S`, `A` with `a ≥ 0`, `b > 0`,
+then the ordered eigenvalues satisfy the same inequality for every index. -/
 theorem matrix_eigenvalues_affine (hS : S.IsHermitian) (hA : A.IsHermitian)
     {a b c : ℝ} (ha : 0 ≤ a) (hb : 0 < b)
     (h : ∀ v, b * formRe A v ≤ a * formRe S v + c * normSqSum v) (i : I) :
@@ -52,7 +70,8 @@ theorem matrix_eigenvalues_affine (hS : S.IsHermitian) (hA : A.IsHermitian)
     dotProduct_comm _ (star x.ofLp)]
   exact h x.ofLp
 
-/-- Relative comparison after subtracting the two spectral origins. -/
+/-- A relative bound `η < 1` between the forms of `A - m` and `S - r` is a relative bound between
+their ordered eigenvalues. -/
 theorem relative_eigenvalues (hA : A.IsHermitian) (hS : S.IsHermitian)
     {m r η : ℝ} (hη : 0 ≤ η) (hη' : η < 1)
     (h : ∀ v, |(formRe A v - m * normSqSum v) - (formRe S v - r * normSqSum v)| ≤
@@ -70,14 +89,18 @@ end Perturbation
 
 variable {I : Type*} [Fintype I] {A M S : Matrix I I ℂ} {m r δ η : ℝ}
 
-/-- **One comparison for all trial vectors**, combining absolute
-entrywise control and relative control above a reference energy. -/
+/-- The forms of `A` and `S` are close in two ways: the entries of `A - S` are at most `ε` with
+`|I| ε ≤ δ`, and the form of `A - m` differs from that of `S - r` by at most `η` times the latter.
+-/
 structure IsFormComparison (A S : Matrix I I ℂ) (m r δ η : ℝ) : Prop where
+  /-- The absolute bound of the entries. -/
   close : ∃ ε : ℝ, 0 ≤ ε ∧ Fintype.card I * ε ≤ δ ∧ ∀ i j, ‖(A - S) i j‖ ≤ ε
+  /-- The relative bound of the forms. -/
   relative : ∀ v, |(formRe A v - m * normSqSum v) - (formRe S v - r * normSqSum v)| ≤
     η * (formRe S v - r * normSqSum v)
 
 open Finset in
+/-- The forms of `A` and `S` differ by at most `δ ‖v‖²`. -/
 theorem IsFormComparison.absolute (h : IsFormComparison A S m r δ η) (v : I → ℂ) :
     |formRe A v - formRe S v| ≤ δ * normSqSum v := by
   obtain ⟨ε, hε, hδ, h1⟩ := h.close
@@ -99,8 +122,8 @@ theorem IsFormComparison.absolute (h : IsFormComparison A S m r δ η) (v : I �
       ring
     _ ≤ _ := mul_le_mul_of_nonneg_right hδ (normSqSum_nonneg v)
 
-/-- Pair every eigenvalue by two bounds at once. The same statement
-holds for any matrix with the characteristic polynomial of `A`. -/
+/-- The eigenvalues `x` of `M`, a matrix with the characteristic polynomial of `A`, can be matched
+with the eigenvalues `y` of `S` such that `|x - y| ≤ δ` and `|(x - m) - (y - r)| ≤ η (y - r)`. -/
 theorem IsFormComparison.spectral [DecidableEq I] (hcomp : IsFormComparison A S m r δ η)
     (hM : A.charpoly = M.charpoly) (hA : A.IsHermitian) (hS : S.IsHermitian)
     (hη : 0 ≤ η) (hη' : η < 1) :

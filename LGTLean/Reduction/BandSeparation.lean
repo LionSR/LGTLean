@@ -6,12 +6,33 @@ Authors: LGTLean contributors
 import LGTLean.Reduction.BandComparison
 
 /-!
-# Variational bounds from symmetry in an isolated band
+# Energy bounds above a band on subspaces with a symmetry
 
-The bound on the orthogonal complement of the band and the vacuum is already
-an estimate on the operator domain. To improve the bound on a subspace orthogonal to the vacuum
-it suffices to exclude the low eigenvectors from that subspace by orthogonality.
-We give criteria using a single normalised vector and an isometric involution.
+Let `H = d + T` on `ℓ²(X)`, with `d` the multiplication by a real function, possibly unbounded, and
+`T` bounded and self-adjoint. `IsIsolatedBand F d T Ψ E Φ t γ` (`LGTLean/Reduction/SilentBand.lean`)
+says that `Ψ 0, …, Ψ m` are orthonormal eigenvectors of `H` in the subspace `F` with the eigenvalues
+`E k`, that `H ≥ γ` on the vectors of `F` orthogonal to all of them, and that `Φ` is another
+orthonormal basis of the span of `Ψ 1, …, Ψ m` (the band), in which `H` has the matrix `t`.
+
+This file bounds `⟪w, H w⟫` below for vectors `w ∈ F` in the domain of `H` that are orthogonal to
+`Ψ 0` and to the eigenvectors of the band with energy below a number `b`: the bound is
+`min γ b · ‖w‖²`. Two conditions give the orthogonality:
+
+* `w ⟂ φ`, where `φ` is an eigenvector in the band such that every eigenvector of the band
+  orthogonal to `φ` has energy at least `b`;
+* `U w = -a w`, `a = ±1`, for a symmetry `U` of `H` that permutes the vectors `Φ` by an involution,
+  where every eigenvector of the band with this sign has energy at least `b`.
+
+## Main definitions
+
+* `LGT.PatternGap.HasExcitationSeparation`: both bounds together.
+
+## Main results
+
+* `LGT.PatternGap.IsIsolatedBand.le_inner_of_band`,
+  `LGT.PatternGap.IsIsolatedBand.le_inner_of_orthogonal_pair`,
+  `LGT.PatternGap.IsIsolatedBand.le_inner_of_opposite`: the bounds.
+* `LGT.PatternGap.HasExcitationSeparation.eq_smul`: uniqueness of the lowest excitation.
 -/
 
 open Matrix
@@ -25,8 +46,8 @@ variable {X I : Type*} [Fintype I] {m : ℕ} {F : Submodule ℂ ℓ²(X, ℂ)} {
   {T : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)} {Ψ : Fin (m + 1) → ℓ²(X, ℂ)} {E : Fin (m + 1) → ℝ}
   {Φ : I → ℓ²(X, ℂ)} {t : Matrix I I ℂ} {γ : ℝ}
 
-/-- Eigenvectors which overlap a test vector suffice for a lower bound
-on its energy, up to the threshold of the complementary space. -/
+/-- Let `w ∈ F` be in the domain of `H`, orthogonal to `Ψ 0` and to every eigenvector of the band
+with energy below `b`. Then `⟪w, H w⟫ ≥ min γ b · ‖w‖²`. -/
 theorem IsIsolatedBand.le_inner_of_band (h : IsIsolatedBand F d T Ψ E Φ t γ)
     (hT : IsSelfAdjoint T) {b : ℝ} {w y : ℓ²(X, ℂ)} (hw : w ∈ F) (hw₀ : ⟪Ψ 0, w⟫_ℂ = 0)
     (hy : ∀ x, y x = (d x : ℂ) * w x + T w x)
@@ -41,8 +62,9 @@ theorem IsIsolatedBand.le_inner_of_band (h : IsIsolatedBand F d T Ψ E Φ t γ)
   rw [h.span_eq]
   exact Submodule.subset_span (Set.mem_range_self j)
 
-/-- Suppose that in `F` every nonzero eigenvector orthogonal to `φ` has energy
-at least `b`. Every eigenvector in `F` below `b` is then a multiple of `φ`. -/
+/-- Let `φ` be a normalized eigenvector in `F`, and suppose that every nonzero eigenvector in `F`
+orthogonal to `φ` has energy at least `b`. Every eigenvector in `F` below `b` is then a multiple of
+`φ`. -/
 theorem eq_smul_of_orthogonal_bound (hT : IsSelfAdjoint T) {φ : ℓ²(X, ℂ)}
     {r b : ℝ} (hφ : φ ∈ F) (hn : ‖φ‖ = 1)
     (he : ∀ x, (d x : ℂ) * φ x + T φ x = r * φ x)
@@ -70,6 +92,9 @@ theorem eq_smul_of_orthogonal_bound (hT : IsSelfAdjoint T) {φ : ℓ²(X, ℂ)}
   by_contra hne
   exact hb.not_ge (hbound w hw hne e hw' ho)
 
+/-- Let `φ` be a normalized eigenvector in the band such that every eigenvector of the band
+orthogonal to `φ` has energy at least `b`. Then `⟪w, H w⟫ ≥ min γ b · ‖w‖²` for all `w ∈ F` in the
+domain of `H` orthogonal to `Ψ 0` and `φ`. -/
 theorem IsIsolatedBand.le_inner_of_orthogonal_pair (h : IsIsolatedBand F d T Ψ E Φ t γ)
     (hT : IsSelfAdjoint T) {φ : ℓ²(X, ℂ)} {r b : ℝ}
     (hφ : φ ∈ Submodule.span ℂ (Set.range Φ)) (hn : ‖φ‖ = 1)
@@ -82,9 +107,10 @@ theorem IsIsolatedBand.le_inner_of_orthogonal_pair (h : IsIsolatedBand F d T Ψ 
   refine h.le_inner_of_band hT hw hw₀ hy fun v hv e he' hv' ↦ ?_
   rw [eq_smul_of_orthogonal_bound hT hφ hn he hbound hv hv' he', inner_smul_left, hwφ, mul_zero]
 
-/-- An opposite symmetry on a physical test vector excludes all the low levels
-if the involution can have that sign in the band only above the threshold.
-Involutivity is needed only in the band. -/
+/-- Let `U` be a symmetry of `H` that permutes the basis `Φ` of the band by an involution, and
+`a = ±1`. If every eigenvector of the band with `U v = -a v` has energy at least `b`, then
+`⟪w, H w⟫ ≥ min γ b · ‖w‖²` for all `w ∈ F` in the domain of `H` orthogonal to `Ψ 0` with
+`U w = -a w`. Outside the band `U` need not be an involution. -/
 theorem IsIsolatedBand.le_inner_of_opposite (h : IsIsolatedBand F d T Ψ E Φ t γ)
     (hT : IsSelfAdjoint T) {U : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)} (hU : IsEnergySymmetry d T F U)
     (ρ : I → I) (hρ : Function.Involutive ρ) (hΦ : ∀ i, U (Φ i) = Φ (ρ i))
@@ -118,18 +144,21 @@ theorem IsIsolatedBand.le_inner_of_opposite (h : IsIsolatedBand F d T Ψ E Φ t 
     rw [two_mul, ← neg_eq_iff_add_eq_zero, h₁])).resolve_left
   exact two_ne_zero
 
-/-- Lower bounds on the energy in the complement of the vacuum and a distinguished
-excitation, and in the sector of opposite sign orthogonal to the vacuum. Both are
-absolute energies. The vector `φ` and sign `s` refer to the distinguished excitation. -/
+/-- Two lower bounds of `H = d + T` on vectors `w ∈ F` in its domain and orthogonal to `Ω`:
+`⟪w, H w⟫ ≥ b₁ ‖w‖²` if `w` is also orthogonal to `φ`, and `⟪w, H w⟫ ≥ b₂ ‖w‖²` if `U w = -s w`. In
+the application `Ω` is the ground state and `φ` the lowest excitation, with `U φ = s φ`. -/
 structure HasExcitationSeparation (F : Submodule ℂ ℓ²(X, ℂ)) (d : X → ℝ)
     (T U : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)) (Ω φ : ℓ²(X, ℂ)) (s b₁ b₂ : ℝ) : Prop where
+  /-- The bound on the vectors orthogonal to `Ω` and `φ`. -/
   orthogonal : ∀ w ∈ F, ⟪Ω, w⟫_ℂ = 0 → ⟪φ, w⟫_ℂ = 0 → ∀ y : ℓ²(X, ℂ),
     (∀ x, y x = (d x : ℂ) * w x + T w x) → b₁ * ‖w‖ ^ 2 ≤ (⟪w, y⟫_ℂ).re
+  /-- The bound on the vectors orthogonal to `Ω` with the sign `-s`. -/
   opposite : ∀ w ∈ F, ⟪Ω, w⟫_ℂ = 0 → U w = -(s : ℂ) • w → ∀ y : ℓ²(X, ℂ),
     (∀ x, y x = (d x : ℂ) * w x + T w x) → b₂ * ‖w‖ ^ 2 ≤ (⟪w, y⟫_ℂ).re
 
 variable {U : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)} {Ω φ : ℓ²(X, ℂ)} {s b₁ b₂ : ℝ}
 
+/-- The two bounds may be lowered. -/
 theorem HasExcitationSeparation.mono (h : HasExcitationSeparation F d T U Ω φ s b₁ b₂)
     {c₁ c₂ : ℝ} (h₁ : c₁ ≤ b₁) (h₂ : c₂ ≤ b₂) :
     HasExcitationSeparation F d T U Ω φ s c₁ c₂ where
@@ -138,9 +167,9 @@ theorem HasExcitationSeparation.mono (h : HasExcitationSeparation F d T U Ω φ 
   opposite w hw h₀ hU y hy := (mul_le_mul_of_nonneg_right h₂ (sq_nonneg _)).trans
     (h.opposite w hw h₀ hU y hy)
 
-/-- Let `φ` be a normalised eigenvector orthogonal to `Ω` with energy strictly
-below the first bound. Every vector in the operator domain in `F`, orthogonal
-to `Ω` and of no higher mean energy, is a multiple of `φ`. -/
+/-- Let `φ` be a normalized eigenvector in `F` orthogonal to `Ω` with energy strictly below the
+first bound. Every vector in the operator domain in `F`, orthogonal to `Ω` and of no higher mean
+energy, is a multiple of `φ`. -/
 theorem HasExcitationSeparation.eq_smul (h : HasExcitationSeparation F d T U Ω φ s b₁ b₂)
     (hT : IsSelfAdjoint T) {r : ℝ} (hr : r < b₁) (hφ : φ ∈ F) (hn : ‖φ‖ = 1)
     (h₀ : ⟪Ω, φ⟫_ℂ = 0) (he : ∀ x, (d x : ℂ) * φ x + T φ x = r * φ x)

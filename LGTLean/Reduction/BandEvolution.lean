@@ -7,11 +7,28 @@ import LGTLean.Reduction.ScalarMeasure
 import Mathlib.Analysis.SpecialFunctions.Exponential
 
 /-!
-# Wave-packet evolution on an isolated band
+# Time evolution in an isolated band
 
-The ambient Hamiltonian can be unbounded. Along a band the restricted
-operator is bounded and has an exponential series. For a scalar band the
-same expansion in momentum space gives the phase `exp(-i t F(k))`.
+Let `H t = e^{-ith}` be a unitary group on a Hilbert space `K`, and
+`R : LGT.OneParticleBand H M s e δ γ c C F` an isolated spectral subspace `R.space` of `h` in the
+sector `M ⊆ K` (`LGTLean/Reduction/OneParticleBand.lean`). The unitary `R.fourier` maps `R.space`
+onto `L²(𝕋^D; ℂ^Q)`, where `h` is multiplication by a Hermitian matrix `R.matrix t`, similar to
+`F t` for almost every `t`. A packet is a vector of `R.space`.
+
+The generator `h` may be unbounded, but its restriction `R.energy` to the band is bounded, and the
+evolution in the band is the exponential series `R.evolve t = exp(-i t R.energy)`. This file proves
+that it is the restriction of `H t`. If `Q` has one element, the Fourier transform turns
+`R.evolve u` into the multiplication by `e^{-iu F(t)}`, and `⟪x, H u x⟫ = ∫ e^{-iuz} dμ(z)` with the
+energy distribution `μ = R.energyMeasure x`.
+
+## Main definitions
+
+* `LGT.boundedPropagator`, `LGT.OneParticleBand.evolve`.
+
+## Main results
+
+* `LGT.boundedPropagator_eq`, `LGT.OneParticleBand.evolve_eq`.
+* `LGT.OneParticleBand.scalar_evolve`, `LGT.OneParticleBand.inner_evolve`.
 -/
 
 open Filter ManyBody Matrix MeasureTheory Topology UnitAddTorus
@@ -21,9 +38,8 @@ noncomputable section
 
 namespace LGT
 
-/-- Identify an `L²` sum when the series also converges pointwise. Only a
-subsequence of the partial sums needs to converge almost everywhere by
-the `L²` argument. -/
+/-- If a series of functions converges to `F` in `L²` and pointwise to `G`, then `F = G` almost
+everywhere. -/
 theorem ae_eq_of_hasSum_L2 {T : Type*} [MeasurableSpace T] {μ : Measure T}
     {f : ℕ → Lp ℂ 2 μ} {F : Lp ℂ 2 μ} {g : T → ℕ → ℂ} {G : T → ℂ}
     (hf : HasSum f F) (hg : ∀ t, HasSum (g t) (G t))
@@ -39,14 +55,14 @@ section Bounded
 variable {E K : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
   [NormedAddCommGroup K] [InnerProductSpace ℂ K]
 
-/-- The propagator of a bounded Hamiltonian. -/
+/-- The exponential `e^{-itA}` of a bounded operator `A`. -/
 def boundedPropagator (A : E →L[ℂ] E) (t : ℝ) : E →L[ℂ] E :=
   NormedSpace.exp ((-Complex.I * t) • A)
 
 variable [CompleteSpace E]
 
-/-- Solve the Schrödinger equation on an invariant subspace by differentiation
-of the bounded exponential. The ambient generator may be unbounded. -/
+/-- Let `J` be a bounded map into the space of a unitary group `H` with `(J x, J (A x))` in the
+graph of its generator for every `x`, where `A` is bounded. Then `J e^{-itA} = H t J`. -/
 theorem boundedPropagator_eq {H : UnitaryFlow K} (J : E →L[ℂ] K) (A : E →L[ℂ] E)
     (h : ∀ x, (J x, J (A x)) ∈ H.generator.graph) (t : ℝ) (x : E) :
     J (boundedPropagator A t x) = H t (J x) := by
@@ -67,7 +83,8 @@ theorem boundedPropagator_eq {H : UnitaryFlow K} (J : E →L[ℂ] K) (A : E →L
   rw [he', show f 0 = x by simp [f], neg_zero, H.map_zero] at he
   rw [← he, H.apply_neg_apply]
 
-/-- Exponentiation of a scalar multiplier through the power series. -/
+/-- If a bounded map `V` into `L²` turns every power of `A` into the multiplication by that power of
+a function `m`, it turns `e^{-iuA}` into the multiplication by `e^{-iu m}`. -/
 theorem ae_boundedPropagator {T : Type*} [MeasurableSpace T] {μ : Measure T}
     (V : E →L[ℂ] Lp ℂ 2 μ) (A : E →L[ℂ] E) (m : T → ℂ) (u : ℝ) (x : E)
     (hpow : ∀ n : ℕ, ∀ᵐ t ∂μ, V ((A ^ n) x) t = m t ^ n * V x t) :
@@ -95,19 +112,19 @@ variable {D : ℕ} {Q K : Type*} [NormedAddCommGroup K] [InnerProductSpace ℂ K
   {s : (Fin D → ℤ) × Q → K} {e δ γ c C : ℝ} {F : UnitAddTorus (Fin D) → Matrix Q Q ℂ}
   (R : OneParticleBand H M s e δ γ c C F)
 
-/-- The bounded evolution within the band. -/
+/-- The time evolution `e^{-it R.energy}` in the band. -/
 def evolve (t : ℝ) : R.space →L[ℂ] R.space := boundedPropagator R.energy t
 
 variable [CompleteSpace K]
 
-/-- This is the restriction of the physical time evolution. -/
+/-- The evolution in the band is the restriction of the unitary group `H`. -/
 theorem evolve_eq (t : ℝ) (x : R.space) : (R.evolve t x : K) = H t x := by
   have : CompleteSpace R.space := R.frame.isolated.closed.completeSpace_coe
   exact boundedPropagator_eq R.space.subtypeL R.energy R.graph t x
 
 variable [Unique Q]
 
-/-- The phase evolution of a scalar wave packet at almost every momentum. -/
+/-- For a band with one level, the evolution multiplies the Fourier transform by `e^{-iu F(t)}`. -/
 theorem scalar_evolve (u : ℝ) (x : R.space) : ∀ᵐ t ∂momentumMeasure D,
     R.scalarFourier (R.evolve u x) t =
       Complex.exp (-Complex.I * u * (F t default default).re) * R.scalarFourier x t := by
@@ -115,7 +132,8 @@ theorem scalar_evolve (u : ℝ) (x : R.space) : ∀ᵐ t ∂momentumMeasure D,
   exact ae_boundedPropagator R.scalarFourier.toLinearIsometry.toContinuousLinearMap R.energy
     (fun t ↦ (F t default default).re) u x (R.scalar_energy_pow x)
 
-/-- The survival amplitude is the Fourier transform of the energy distribution. -/
+/-- For a band with one level, `⟪x, H u x⟫` is the Fourier transform of the energy distribution of
+`x`. -/
 theorem inner_evolve (u : ℝ) (x : R.space) :
     ⟪(x : K), H u x⟫_ℂ =
       ∫ v : ℝ, Complex.exp (-Complex.I * u * v) ∂R.energyMeasure x := by

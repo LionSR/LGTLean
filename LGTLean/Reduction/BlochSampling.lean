@@ -7,13 +7,28 @@ import LGTLean.Net.QuadraticSampling
 import LGTLean.Reduction.BlochMatrixLimit
 
 /-!
-# Sampling a band on a sequence of tori
+# The quadratic rise of a level at the scale of the momentum spacing
 
-A real symmetric hopping matrix has a Bloch matrix which is
-transposed under reflection of the momentum, even for complex
-momenta. Thus one may apply the quadratic sampling theorem to
-its characteristic determinant on each line through the origin.
-The line may vary with the period.
+Let `t` be a matrix indexed by `(ℤ/L)^D × Q` that is invariant under the translations of `(ℤ/L)^D`.
+Its Bloch matrix is the `Q × Q` matrix `blochMatrix t k`, with the entries
+`∑_z e^{-ik·z} t (z, q) (0, q')` at the momenta of the torus, those with `e^{i L k_μ} = 1`
+(`IsTorusMomentum L k`).
+
+Let `t i` be symmetric translation invariant matrices on tori of period `P i`, whose Bloch matrices,
+minus numbers `e i`, are bounded in a complex strip uniformly in `i` and Hermitian at real momenta.
+Let their ordered eigenvalues `G i k` at the torus momenta converge to continuous functions `F k`,
+and let the level `F · j` be simple at zero. If `(F (s v) j - F 0 j) / s² → a` as `s → 0⁺`, and
+`r i → 0⁺`, `u i → v` with torus momenta `r i • u i`, then
+
+    (G i (r i • u i) j - G i 0 j) / r i² → a.
+
+No rate for the convergence `G i 0 → F 0` is assumed. By symmetry the Bloch matrix at `-k` is the
+transpose of that at `k`, so the characteristic determinants are even on lines through zero, and
+their quadratic coefficients are controlled by the uniform bound in a disc.
+
+## Main results
+
+* `LGT.tendsto_blochLevel_div_sq`, `LGT.blochMatrix_neg`.
 -/
 
 open Filter Matrix Metric Set Topology
@@ -24,6 +39,7 @@ namespace LGT
 
 variable {D L : ℕ} {Q : Type*}
 
+/-- A natural multiple of a momentum of the torus is a momentum of the torus. -/
 theorem IsTorusMomentum.nat_mul {k : Fin D → ℝ}
     (hk : IsTorusMomentum L (fun μ ↦ k μ)) (n : ℕ) :
     IsTorusMomentum L (fun μ ↦ (((n : ℝ) • k) μ : ℂ)) := by
@@ -35,8 +51,8 @@ theorem IsTorusMomentum.nat_mul {k : Fin D → ℝ}
   push_cast
   ring
 
-/-- Reflection of momentum transposes the Bloch matrix of
-symmetric translation-invariant hopping. -/
+/-- For a symmetric translation invariant matrix, the Bloch matrix at `-k` is the transpose of the
+Bloch matrix at `k`, for every complex `k`. -/
 theorem blochMatrix_neg [NeZero L]
     {t : Matrix ((Fin D → ZMod L) × Q) ((Fin D → ZMod L) × Q) ℂ}
     (ht : t.IsSymm) (hinv : ∀ v x q y q', t (x + v, q) (y + v, q') = t (x, q) (y, q'))
@@ -110,13 +126,11 @@ private theorem exists_bound_bloch_line (hρ : 0 < ρ)
   · simp only [mul_zero, norm_zero]
     positivity
 
-/-- **Quadratic dispersion at the scale of the momentum lattice.**
-All entries have a common bound in a strip after subtracting
-the energy origin and a fixed scalar. Suppose the ordered
-energies converge on torus momenta. At a simple limiting energy
-one recovers its quadratic rise at every scale `r` tending to
-zero, provided `r i • u i` is an allowed momentum and `u i`
-converges. No rate of convergence at rest is required. -/
+/-- **The quadratic rise of a simple level on growing tori.** Let the Bloch matrices of symmetric
+hopping matrices be uniformly bounded in a strip after subtraction of scalars, and let their ordered
+eigenvalues converge at torus momenta to continuous levels `F`, of which `F · j` is simple at zero.
+If `F (s v) j = F 0 j + a s² + o(s²)` as `s → 0⁺`, then `(G i (r i • u i) j - G i 0 j) / r i² → a`
+for every `r i → 0⁺` and `u i → v` such that `r i • u i` are torus momenta. -/
 theorem tendsto_blochLevel_div_sq
     (ht : ∀ i, (t i).IsSymm)
     (hinv : ∀ i v x q y q', t i (x + v, q) (y + v, q') = t i (x, q) (y, q'))

@@ -7,11 +7,27 @@ import LGTLean.Reduction.BlochMatrixLimit
 import LGTLean.Net.RayleighSeparation
 
 /-!
-# A quadratic minimum of a band with several internal states
+# A quadratic minimum of the lowest level of a family of matrices
 
-An estimate for the variance of the internal components separates the lowest
-energy from the other energies in a neighbourhood of the origin. Its size in
-momentum space depends only on the ratio of the two comparison constants.
+Let `M k` be a family of `Q × Q` matrices, `Q` nonempty, let `c₁, c₂ > 0`, and suppose that for
+every real `k` there is a Hermitian matrix `N` with the characteristic polynomial of `M k`, whose
+form is at least `(r + c₁ w(k)) ‖v‖² + c₁ ∑_{i,j} |v_i - v_j|²`, and whose mean value in the
+constant vector is at most `r + c₂ w(k)`. Here `w(k) = momentumWeight k = ∑_μ (1 - cos k_μ)`. Then
+the least eigenvalue `E k` of `M k` satisfies `E 0 = r` and
+
+    c₁ w(k) ≤ E k - E 0 ≤ c₂ w(k),
+
+and for `2 c₂ w(k) ≤ |Q| c₁` it is simple and at a distance of at least `|Q| c₁` from the other
+eigenvalues. The separation comes from the sum of the squared differences, which is `2 |Q| ‖v‖²` on
+the vectors with the sum zero.
+
+## Main definitions
+
+* `LGT.momentumWeight`, `LGT.HasQuadraticMinimum`.
+
+## Main results
+
+* `LGT.exists_quadraticMinimum`.
 -/
 
 open Filter Matrix Topology
@@ -22,7 +38,8 @@ namespace LGT
 
 variable {D : ℕ} {Q : Type*} [Fintype Q] [DecidableEq Q]
 
-/-- Half the symbol of the positive nearest-neighbour Laplacian. -/
+/-- The function `∑_μ (1 - cos k_μ)`, half the symbol of the nearest-neighbour Laplacian on `ℤ^D`.
+-/
 def momentumWeight (k : Fin D → ℝ) : ℝ := ∑ μ, (1 - Real.cos (k μ))
 
 @[simp]
@@ -36,6 +53,8 @@ theorem continuous_momentumWeight : Continuous (momentumWeight (D := D)) := by
   unfold momentumWeight
   fun_prop
 
+/-- The function `∑_μ (1 - cos k_μ)` vanishes exactly if every component of `k` is a multiple of
+`2π`. -/
 theorem momentumWeight_eq_zero_iff (k : Fin D → ℝ) :
     momentumWeight k = 0 ↔ ∀ μ, ∃ n : ℤ, (n : ℝ) * (2 * Real.pi) = k μ := by
   rw [momentumWeight, Finset.sum_eq_zero_iff_of_nonneg
@@ -43,17 +62,26 @@ theorem momentumWeight_eq_zero_iff (k : Fin D → ℝ) :
   simp only [Finset.mem_univ, forall_const, sub_eq_zero]
   exact forall_congr' fun μ ↦ eq_comm.trans (Real.cos_eq_one_iff (k μ))
 
-/-- The least energy of a Bloch matrix with a quadratic minimum at rest.
-Near the origin the least root of the characteristic polynomial is simple
-and separated from the other roots by at least `card Q * c₁`. -/
+/-- The number `E k` is the least eigenvalue of `M k`, all eigenvalues of `M k` are real for real
+`k`, and `c₁ w(k) ≤ E k - E 0 ≤ c₂ w(k)` with `w(k) = ∑_μ (1 - cos k_μ)`. Where
+`2 c₂ w(k) ≤ |Q| c₁`, the level `E k` is simple and the other eigenvalues are at least
+`E k + |Q| c₁`. -/
 structure HasQuadraticMinimum (M : (Fin D → ℂ) → Matrix Q Q ℂ)
     (E : (Fin D → ℝ) → ℝ) (c₁ c₂ : ℝ) : Prop where
+  /-- The lower constant is positive. -/
   lower_pos : 0 < c₁
+  /-- The upper constant is positive. -/
   upper_pos : 0 < c₂
+  /-- `E k` is an eigenvalue. -/
   mem (k : Fin D → ℝ) : (E k : ℂ) ∈ spectrum ℂ (M fun μ ↦ k μ)
+  /-- All eigenvalues are real and at least `E k`. -/
   least (k : Fin D → ℝ) : ∀ z ∈ spectrum ℂ (M fun μ ↦ k μ), z.im = 0 ∧ E k ≤ z.re
+  /-- The quadratic lower bound. -/
   lower (k : Fin D → ℝ) : c₁ * momentumWeight k ≤ E k - E 0
+  /-- The quadratic upper bound. -/
   upper (k : Fin D → ℝ) : E k - E 0 ≤ c₂ * momentumWeight k
+  /-- Near zero momentum the least eigenvalue is simple and separated from the others by `|Q| c₁`.
+  -/
   isolated (k : Fin D → ℝ) : 2 * c₂ * momentumWeight k ≤ Fintype.card Q * c₁ →
     Polynomial.rootMultiplicity (E k : ℂ) (M fun μ ↦ k μ).charpoly = 1 ∧
       ∀ z ∈ spectrum ℂ (M fun μ ↦ k μ), z ≠ E k → E k + Fintype.card Q * c₁ ≤ z.re
@@ -64,6 +92,7 @@ theorem HasQuadraticMinimum.min (h : HasQuadraticMinimum M E c₁ c₂) (k : Fin
     E 0 ≤ E k :=
   sub_nonneg.1 ((mul_nonneg h.lower_pos.le (momentumWeight_nonneg k)).trans (h.lower k))
 
+/-- The level takes its minimum only at the momenta in `2π ℤ^D`. -/
 theorem HasQuadraticMinimum.eq_iff (h : HasQuadraticMinimum M E c₁ c₂) (k : Fin D → ℝ) :
     E k = E 0 ↔ ∀ μ, ∃ n : ℤ, (n : ℝ) * (2 * Real.pi) = k μ := by
   rw [← momentumWeight_eq_zero_iff]
@@ -77,13 +106,14 @@ theorem HasQuadraticMinimum.eq_iff (h : HasQuadraticMinimum M E c₁ c₂) (k : 
     rw [hk, mul_zero] at hu
     exact le_antisymm (sub_nonpos.1 hu) (h.min k)
 
+/-- In dimension at least one the level is higher at the momentum `(π, …, π)` than at zero. -/
 theorem HasQuadraticMinimum.nonconstant [Nonempty (Fin D)] (h : HasQuadraticMinimum M E c₁ c₂) :
     E 0 < E (fun _ ↦ Real.pi) := by
   have he : 0 < momentumWeight (fun _ : Fin D ↦ Real.pi) := by
     exact Finset.sum_pos (fun _ _ ↦ by norm_num) Finset.univ_nonempty
   exact sub_pos.1 ((mul_pos h.lower_pos he).trans_le (h.lower _))
 
-/-- The least eigenvalue is continuous at the origin by the comparison alone. -/
+/-- The bounds imply that the level is continuous at zero momentum. -/
 theorem HasQuadraticMinimum.continuousAt_zero (h : HasQuadraticMinimum M E c₁ c₂) :
     ContinuousAt E 0 := by
   have hu : Continuous fun k : Fin D → ℝ ↦ E 0 + c₂ * momentumWeight k :=
@@ -93,9 +123,10 @@ theorem HasQuadraticMinimum.continuousAt_zero (h : HasQuadraticMinimum M E c₁ 
   exact tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds ht h.min
     fun k ↦ by linarith only [h.upper k]
 
-/-- **Quadratic dispersion from finite-dimensional comparison.** Each matrix at a real
-momentum has the characteristic polynomial of a Hermitian matrix with the given bounds.
-No assumption on the dependence of these Hermitian matrices on the momentum is needed. -/
+/-- **A quadratic minimum from bounds of the forms.** Suppose that for every real `k` some Hermitian
+matrix `N` has the characteristic polynomial of `M k` and satisfies `HasRayleighBounds N (r + c₁
+w(k)) (r + c₂ w(k)) c₁`. Then the least eigenvalue of `M k` has a quadratic minimum with the value
+`r` at zero. The matrices `N` may depend on `k` in any way. -/
 theorem exists_quadraticMinimum [Nonempty Q] (hc₁ : 0 < c₁) (hc₂ : 0 < c₂)
     (h : ∀ k : Fin D → ℝ, ∃ N : Matrix Q Q ℂ, N.IsHermitian ∧
       N.charpoly = (M fun μ ↦ k μ).charpoly ∧ HasRayleighBounds N

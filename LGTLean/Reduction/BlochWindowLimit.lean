@@ -8,14 +8,34 @@ import LGTLean.Reduction.LatticeEnergyLimit
 import LGTLean.Reduction.BlochEdgeMeasure
 
 /-!
-# Shrinking energy windows on growing tori
+# Energy levels near a quadratic minimum on growing tori
 
-Rescale a momentum by `1/r` and an energy above the finite-volume
-mass by `1/r²`. Convergence of the lowest rescaled energy and
-a uniform quadratic lower bound give the limiting sum of any
-bounded test function vanishing above a fixed threshold and
-continuous at almost every limiting energy. The higher levels
-are allowed to cross each other.
+For each `i` let `P i → ∞` be the period of a torus, `centeredMomentum p` its momenta in
+`[-π, π]^D`, and `A i p k` the energy of the level `k` at the momentum `p`. Let one level `j` have
+the lowest energy `m i` at zero, separated from the other levels at zero in the limit, and let
+`c |k|² ≤ A - m i`. Choose `r i → 0` with `P i · r i → ∞`, and suppose that
+`(A i p j - m i) / r i² → Q(v)` if the momenta divided by `r i` converge to `v`. Then for bounded
+`f` that vanish above a threshold and are continuous at `Q(v)` for almost every `v`,
+
+    (2π / (P i r i))^D ∑_{p,k} f((A i p k - m i) / r i²) → ∫ f(Q(v)) dv.
+
+With `r i = 2π / P i` the momenta stay discrete in the limit, and the limit is the sum of `f(Q(z))`
+over `z ∈ ℤ^D`. Both are applied to the levels of a family `M` of matrices with a quadratic minimum
+(`HasQuadraticMinimum M E c₁ c₂`, `LGTLean/Reduction/BlochQuadraticMinimum.lean`), where `Q(v)` is
+half the second derivative of `E` in the direction `v`. Levels above the lowest may cross.
+
+## Main definitions
+
+* `LGT.IsLocalEnergyLimit`: convergence of weighted lists of energies to the image of the Lebesgue
+  measure on `ℝ^D` under `Q`.
+
+## Main results
+
+* `LGT.tendsto_sum_blochWindow`: the displayed limit.
+* `LGT.HasQuadraticMinimum.isLocalEnergyLimit`, `LGT.HasQuadraticMinimum.isLatticeEnergyLimit`: the
+  two limits at a quadratic minimum.
+* `LGT.HasQuadraticMinimum.tendsto_count_of_local`: the weighted number of energies up to
+  `m i + r i²`.
 -/
 
 open Filter MeasureTheory Real Set Topology
@@ -28,10 +48,10 @@ variable {D n : ℕ} {P : ℕ → ℕ} [∀ i, NeZero (P i)] {r m : ℕ → ℝ}
     {A : ∀ i, (Fin D → Fin (P i)) → Fin n → ℝ} {a : Fin n → ℝ}
     {j : Fin n} {c : ℝ} {Q : (Fin D → ℝ) → ℝ}
 
-/-- **Local density of levels at a quadratic minimum.** The
-rescaled momentum mesh tends to zero. A test function may
-have discontinuities on a set with null inverse image under
-the limiting quadratic energy `Q`. -/
+/-- **The density of levels at a quadratic minimum.** For `r i → 0` with `P i · r i → ∞`, the sums
+of `f((A i p k - m i) / r i²)` over momenta and levels, times the volume `(2π / (P i r i))^D` of a
+rescaled momentum cell, converge to `∫ f(Q(v)) dv`. Here `f` is bounded, vanishes above a threshold
+and is continuous at `Q(v)` for almost every `v`, and the integral is absolutely convergent. -/
 theorem tendsto_sum_blochWindow (hP : Tendsto P atTop atTop)
     (hr : Tendsto r atTop (𝓝[>] 0)) (hrP : Tendsto (fun i ↦ P i * r i) atTop atTop)
     (hm : Tendsto m atTop (𝓝 (a j))) (hj : ∀ k, k ≠ j → a j < a k)
@@ -74,10 +94,10 @@ theorem tendsto_sum_blochWindow (hP : Tendsto P atTop atTop)
       (hA p he) (hQ v p hp) (tendsto_const_nhds.congr'
         ((eventually_gt_atTop B).mono fun x hx ↦ (hf x hx).symm)) hv
 
-/-- Local convergence of weighted energy lists near the lower
-edge. The limiting momentum space is all of `ℝ^D` and may
-have infinite total weight. Each allowed test is required to
-be integrable against the limiting measure. -/
+/-- The lists `T i` with the weights `w i` converge to the image of the Lebesgue measure under
+`Q : ℝ^D → ℝ`: for every bounded `f` that vanishes above a threshold and is continuous at `Q(v)` for
+almost every `v`, `f ∘ Q` is integrable and `w i ∑_k f(T i k) → ∫ f(Q(v)) dv`. The limiting measure
+may be infinite. -/
 def IsLocalEnergyLimit {m : ℕ → ℕ} (w : ℕ → ℝ) (T : ∀ i, Fin (m i) → ℝ)
     (Q : (Fin D → ℝ) → ℝ) : Prop :=
   ∀ ⦃f : ℝ → ℝ⦄ ⦃B C : ℝ⦄, (∀ x, B < x → f x = 0) → (∀ x, ‖f x‖ ≤ C) →
@@ -85,8 +105,8 @@ def IsLocalEnergyLimit {m : ℕ → ℕ} (w : ℕ → ℝ) (T : ∀ i, Fin (m i)
     Integrable (fun v ↦ f (Q v)) volume ∧
     Tendsto (fun i ↦ w i * ∑ k, f (T i k)) atTop (𝓝 (∫ v, f (Q v)))
 
-/-- A sharp sublevel count follows whenever the limiting level
-set has zero volume. -/
+/-- If the level set `{Q = z}` is null, the weighted number of entries `≤ z` converges to the volume
+of `{v | Q v ≤ z}`. -/
 theorem IsLocalEnergyLimit.count {d : ℕ → ℕ} {w : ℕ → ℝ} {T : ∀ i, Fin (d i) → ℝ}
     (h : IsLocalEnergyLimit w T Q) (hQ : Measurable Q) {z : ℝ} (hz : ∀ᵐ v ∂volume, Q v ≠ z) :
     Tendsto (fun i ↦ w i * {k | T i k ≤ z}.ncard) atTop (𝓝 (volume.real {v | Q v ≤ z})) := by
@@ -130,9 +150,14 @@ private theorem HasQuadraticMinimum.lt_at_rest (h : HasQuadraticMinimum M E c₁
       (le_add_of_nonneg_right hε.le)))
   exact hj
 
-/-- **Local limit of the complete lists at a quadratic minimum.**
-The weight is the volume of one rescaled momentum cell. The
-centering uses the finite-volume energy at rest. -/
+/-- **Limit of the energies at a quadratic minimum.** Let `Y i` list the levels `G i` at all momenta
+of the torus of period `P i`, and let `r i → 0⁺` with `P i · r i → ∞`. Suppose that
+`G i z k ≥ G i 0 q + c₁ ∑_μ (1 - cos z_μ)` at the torus momenta `z`, that the levels `G i` converge
+to those of `M` at momenta that tend to zero, and that
+`(G i (r i • u i) q - G i 0 q) / r i² → ∂_v² E(0) / 2` if `u i → v`. Then the numbers
+`(Y i j - G i 0 q) / r i²`, with the weight `(2π / (P i r i))^D`, converge to the image of the
+Lebesgue measure under `v ↦ ∂_v² E(0) / 2`. The energies are measured from the lowest level at rest
+in finite volume. -/
 theorem HasQuadraticMinimum.isLocalEnergyLimit (h : HasQuadraticMinimum M E c₁ c₂)
     (hF : IsOrderedBlochSpectrum (fun k : Fin D → ℝ ↦ M fun i ↦ k i) F)
     (hq : ∀ k, F k q = E k)
@@ -178,9 +203,11 @@ theorem HasQuadraticMinimum.isLocalEnergyLimit (h : HasQuadraticMinimum M E c₁
     filter_upwards [(tendsto_nhdsWithin_iff.mp hr).2] with i hi
     rw [smul_inv_smul₀ (ne_of_gt hi)]
 
-/-- **Resolution of the discrete shells at a quadratic minimum.**
-The unit of energy is now the square of the spacing between successive
-momenta. Each integer wave number gives one limiting level. -/
+/-- **Limit at the scale of the momentum spacing.** Under the hypotheses of
+`HasQuadraticMinimum.isLocalEnergyLimit`, with `r i = 2π / P i` and without the condition
+`P i · r i → ∞`, the energies above the lowest level at rest, in units of `(2π / P i)²`, converge to
+the numbers `∂_z² E(0) / 2`, `z ∈ ℤ^D`, in the sense of `IsLatticeEnergyLimit`: one limiting level
+for each integer wave number. -/
 theorem HasQuadraticMinimum.isLatticeEnergyLimit (h : HasQuadraticMinimum M E c₁ c₂)
     (hF : IsOrderedBlochSpectrum (fun k : Fin D → ℝ ↦ M fun i ↦ k i) F)
     (hq : ∀ k, F k q = E k)
@@ -234,9 +261,10 @@ theorem HasQuadraticMinimum.isLatticeEnergyLimit (h : HasQuadraticMinimum M E c�
     filter_upwards [hu] with i hi
     rw [hi]
 
-/-- **Count up to one rescaled energy unit.** The limiting
-threshold has null preimage by homogeneity, so inclusion of
-the endpoint causes no difficulty. -/
+/-- Let `M` be holomorphic in the strip `momentumStrip (1/16)`. If the rescaled energies
+`(Y i j - m i) / r i²` converge to the image of the Lebesgue measure under `v ↦ ∂_v² E(0) / 2`, the
+weighted number of energies up to `m i + r i²` converges to `blochEdgeVolume E`, the volume of
+`{v | ∂_v² E(0) / 2 ≤ 1}`. -/
 theorem HasQuadraticMinimum.tendsto_count_of_local (h : HasQuadraticMinimum M E c₁ c₂)
     (hM : ∀ i j, DifferentiableOn ℂ (fun k ↦ M k i j) (momentumStrip (1 / 16)))
     (hE : Measurable E)

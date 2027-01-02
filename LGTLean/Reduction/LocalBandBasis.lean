@@ -8,12 +8,29 @@ import LGTLean.Reduction.BandDetection
 import LGTLean.Reduction.BandLimit
 
 /-!
-# A local basis of an entire spectral band
+# A Riesz basis of a spectral subspace from local vectors
 
-The hypotheses concern finite volumes. They allow the dimension of the excited band
-to tend to infinity. The conclusion includes the orthogonal projection of each local
-excitation, its energy, and completeness with quantitative Riesz bounds. In particular
-the orthonormalization can be made covariantly for *all* symmetries of the family.
+Let `A'` be an operator on `K`, possibly unbounded, and `B` a subspace of the sector `M` with
+`‖A' x‖ ≤ δ ‖x‖` on `B` and `‖A' x‖ ≥ γ ‖x‖` on its orthogonal complement in `M`
+(`IsIsolatedSubspace`, `LGTLean/Reduction/BandLimit.lean`). `IsLocalBandBasis` says that the
+orthogonal projections `g k` of given vectors `s k`, `k ∈ Λ`, onto `B` form a Riesz basis of `B`
+with the constants `0 < c ≤ C`, and `y k = A' g k`. Orthonormalizing it by the inverse square root
+of the Gram matrix gives an orthonormal basis on which every unitary that permutes the `g k` acts by
+the same permutation.
+
+The main theorem obtains such a basis in infinite volume from bands in finite volumes whose
+dimensions may tend to infinity (`IsBandApproximation`): the projected vectors in finite volume
+satisfy the Riesz bounds uniformly, and the scalar products with local vectors are dominated by a
+summable function of the index, which gives completeness in the limit.
+
+## Main definitions
+
+* `LGT.IsLocalBandBasis`.
+
+## Main results
+
+* `LGT.IsBandApproximation.exists_localBandBasis`: the basis in infinite volume.
+* `LGT.IsLocalBandBasis.exists_synthesis`, `LGT.IsLocalBandBasis.exists_basis`.
 -/
 
 open Filter ManyBody Topology
@@ -26,18 +43,29 @@ namespace LGT
 variable {Λ K : Type*} [NormedAddCommGroup K] [InnerProductSpace ℂ K]
   {A' : K →ₗ.[ℂ] K} {M B : Submodule ℂ K} {s g y : Λ → K} {δ γ c C : ℝ}
 
-/-- **A Riesz basis of an isolated band.** The vectors `s k` are the local excitations,
-`g k` their projections and `y k` the result of applying the shifted Hamiltonian. -/
+/-- **A Riesz basis of an isolated spectral subspace `B`.** The vectors `g k` are the orthogonal
+projections of the vectors `s k` onto `B`, `y k` is the image of `g k` under `A'`, and the `g k` are
+a Riesz basis of `B` with the constants `c` and `C`. -/
 structure IsLocalBandBasis (A' : K →ₗ.[ℂ] K) (M B : Submodule ℂ K) (s g y : Λ → K)
     (δ γ c C : ℝ) : Prop where
+  /-- The subspace is isolated: `‖A' x‖ ≤ δ ‖x‖` on `B`, and `‖A' x‖ ≥ γ ‖x‖` on its complement in
+  `M`. -/
   isolated : IsIsolatedSubspace A' M B δ γ
+  /-- The vectors `g k` lie in `B`. -/
   mem : ∀ k, g k ∈ B
+  /-- `g k` is the orthogonal projection of `s k` onto `B`. -/
   orthogonal : ∀ k, s k - g k ∈ Bᗮ
+  /-- `g k` is in the domain of `A'` and `A' (g k) = y k`. -/
   graph : ∀ k, (g k, y k) ∈ A'.graph
+  /-- The images lie in `B`. -/
   energy_mem : ∀ k, y k ∈ B
+  /-- The span of the vectors `g k` is dense in `B`. -/
   total : (Submodule.span ℂ (Set.range g)).topologicalClosure = B
+  /-- The lower constant is positive. -/
   lower_pos : 0 < c
+  /-- The upper constant is nonnegative. -/
   upper_nonneg : 0 ≤ C
+  /-- The Riesz bounds for finite linear combinations. -/
   bounds : ∀ (t : Finset Λ) (a : Λ → ℂ),
     c * ∑ k ∈ t, ‖a k‖ ^ 2 ≤ ‖∑ k ∈ t, a k • g k‖ ^ 2 ∧
       ‖∑ k ∈ t, a k • g k‖ ^ 2 ≤ C * ∑ k ∈ t, ‖a k‖ ^ 2
@@ -56,7 +84,7 @@ private theorem subtype_bounds (t : Finset Λ) (a : Λ → ℂ) :
 
 variable [CompleteSpace K]
 
-/-- The coefficient space of the band is all of `ℓ²(Λ, ℂ)`. -/
+/-- The map `a ↦ ∑_k a_k g k` is an isomorphism of `ℓ²(Λ)` onto `B`. -/
 theorem exists_synthesis :
     ∃ S : ℓ²(Λ, ℂ) ≃L[ℂ] B, ∀ a, HasSum (fun k ↦ a k • g k) (S a : K) := by
   have : CompleteSpace B := h.isolated.closed.completeSpace_coe
@@ -64,7 +92,8 @@ theorem exists_synthesis :
     (dense_span_subtype h.mem h.total)
   exact ⟨S, fun a ↦ (hS a).mapL B.subtypeL⟩
 
-/-- Orthonormalization preserves the action of every symmetry permuting the projections. -/
+/-- There is an orthonormal basis `b` of `B` such that every unitary `V` of `K` that permutes the
+vectors `g` by `σ` also permutes the vectors `b` by `σ`. -/
 theorem exists_basis :
     ∃ b : HilbertBasis Λ ℂ B, ∀ (V : K ≃ₗᵢ[ℂ] K) (σ : Equiv.Perm Λ),
       (∀ j, V (g j) = g (σ j)) → ∀ j, V (b j) = b (σ j) := by
@@ -86,10 +115,14 @@ variable {I : Type*} {l : Filter I} [l.NeBot] {H : I → Type*} [∀ i, NormedAd
   {J : I → Type*} [∀ i, Fintype (J i)] {label : ∀ i, J i → Λ} {pos : ∀ i, Λ → J i}
   {raw f p z : ∀ i, J i → H i} {P : I → ℕ}
 
-/-- **The projected probes are a Riesz basis of the isolated band in infinite volume.**
-The finite projected vectors `p` and their energies `z` converge. For completeness it is
-enough to control the overlaps of any probes `f` that have the same band projections.
-In the application they are `raw` with their vacuum components subtracted. -/
+/-- **The projections of local vectors are a Riesz basis of the band in infinite volume.** Let the
+band of each finite volume contain the projections `p i j` of the vectors `raw i j`, with uniform
+Riesz bounds `c`, `C`, and let `raw i` converge locally to `s`. For completeness let `f i j` be
+vectors with the same projections onto the band as `raw i j`, with a uniform upper bound of
+`∑_j |⟪f i j, w⟫|²`, whose scalar products with each local vector are dominated by a summable
+function of the index. Then the projections of the vectors `s k` are a Riesz basis of the limit of
+the bands with the same constants, and `p i` and their images converge locally to them and to their
+images. -/
 theorem IsBandApproximation.exists_localBandBasis
     (h : IsBandApproximation l v u A A' F M Ψ lam δ γ) (hP : Tendsto P l atTop)
     (hpos : ∀ i j, pos i (label i j) = j) (hlabel : ∀ k, ∀ᶠ i in l, label i (pos i k) = k)

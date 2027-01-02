@@ -6,11 +6,22 @@ Authors: LGTLean contributors
 import LGTLean.Reduction.AnalyticLattice
 
 /-!
-# One Fourier limit for the entire momentum torus
+# The limit of hopping matrices on growing tori
 
-Realize a band by a single kernel on the integer lattice. The choice of a limit is made on the
-hopping coefficients, before choosing a momentum. It controls even moving sequences of momenta and
-permits joint analytic continuation to the full strip of the hopping bound.
+Let `t i` be matrix-valued functions on the tori `(ℤ/P i)^D`, `P i → ∞`, with
+`|t i q q' z| ≤ C e^{-|z|/4}`, where `|z|` is the distance from `0` in the graph
+`hypercubicNeighbours`. By Tychonoff's theorem there are an ultrafilter and a function `s` on `ℤ^D`
+with the same bound such that `t i q q' z → s q q' z` for every fixed `z`. Its Fourier series
+`kernelSymbol s k = ∑_z e^{ik·z} s · · z` is analytic for `∑_μ |Im k_μ| < 1/4`, and the Fourier sums
+of `t i` at momenta `k' i → k` converge to it. The ultrafilter does not depend on the momentum.
+
+## Main definitions
+
+* `LGT.IsBlochKernel`, `LGT.kernelSymbol`, `LGT.periodLift`.
+
+## Main results
+
+* `LGT.exists_kernel_limit`, `LGT.tendsto_kernelSymbol`.
 -/
 
 open Matrix Finset Filter
@@ -24,14 +35,16 @@ open scoped Topology
 variable {D : ℕ} {Q : Type*} {I : Type*} {P : I → ℕ} {C : ℝ}
   {s : Q → Q → (Fin D → ℤ) → ℂ}
 
-/-- An exponentially localized hopping in the infinite lattice. -/
+/-- The matrix-valued function `s` on `ℤ^D` satisfies `‖s i j z‖ ≤ C e^{-|z|/4}` in the maximum
+norm, with `C ≥ 0`. -/
 def IsBlochKernel (s : Q → Q → (Fin D → ℤ) → ℂ) (C : ℝ) : Prop :=
   0 ≤ C ∧ ∀ i j z, ‖s i j z‖ ≤ C * Real.exp (-(1 / 4 * intNorm z))
 
-/-- The matrix Fourier transform. -/
+/-- The matrix of the Fourier series `∑_z e^{ik·z} s i j z`. -/
 def kernelSymbol (s : Q → Q → (Fin D → ℤ) → ℂ) (k : Fin D → ℂ) : Matrix Q Q ℂ :=
   .of fun i j ↦ latticeSum (s i j) k
 
+/-- The entries of the Fourier series are analytic for `∑_μ |Im k_μ| < 1/4`. -/
 theorem IsBlochKernel.analytic (h : IsBlochKernel s C) (i j : Q) :
     AnalyticOnNhd ℂ (fun k ↦ kernelSymbol s k i j) (momentumStrip (1 / 4)) :=
   analyticOnNhd_latticeSum h.1 (h.2 i j)
@@ -40,7 +53,7 @@ theorem kernelSymbol_periodic (s : Q → Q → (Fin D → ℤ) → ℂ) (k : Fin
     kernelSymbol s (fun μ ↦ k μ + 2 * Real.pi * n μ) = kernelSymbol s k :=
   Matrix.ext fun i j ↦ latticeSum_add_two_pi (s i j) k n
 
-/-- Periodic evaluation of a finite-volume kernel on the integer lattice. -/
+/-- The periodic function on `ℤ^D` given by a function on the torus `(ℤ/L)^D`. -/
 def periodLift {L : ℕ} (t : Q → Q → (Fin D → ZMod L) → ℂ)
     (i j : Q) (z : Fin D → ℤ) := t i j fun μ ↦ z μ
 
@@ -51,8 +64,9 @@ theorem periodLift_minRep {L : ℕ} (t : Q → Q → (Fin D → ZMod L) → ℂ)
 variable {l : Filter I} [∀ i, NeZero (P i)] [∀ i, Fact (1 < P i)]
   {t : ∀ i, Q → Q → (Fin D → ZMod (P i)) → ℂ}
 
-/-- **Simultaneous compactness**. The limiting hopping has exactly
-the input decay rate. No choice of momentum enters its construction. -/
+/-- **Convergence at every displacement.** From uniformly bounded functions `t i` with
+`‖t i q q' z‖ ≤ C e^{-|z|/4}` one can choose an ultrafilter along which they converge at every
+`z ∈ ℤ^D`, and the limit satisfies the same bound. -/
 theorem exists_kernel_limit [l.NeBot] (hP : Tendsto P l atTop) (hC : 0 ≤ C)
     (h : ∀ i q q' z, ‖t i q q' z‖ ≤
       C * Real.exp (-(1 / 4 * (hypercubicNeighbours (P i) D).dist z 0))) :
@@ -78,7 +92,9 @@ theorem exists_kernel_limit [l.NeBot] (hP : Tendsto P l atTop) (hC : 0 ≤ C)
   exact (h i q q' w).trans (mul_le_mul_of_nonneg_left
     (Real.exp_le_exp.mpr (by linarith [intNorm_minRep_le w])) hC)
 
-/-- **All momentum limits come from the same matrix**. -/
+/-- **Convergence of the Fourier sums.** If the functions `t i` converge to `s` at every
+displacement, their Fourier sums on the tori at real momenta `k' i → k` converge to
+`kernelSymbol s k`. -/
 theorem tendsto_kernelSymbol [l.NeBot] (hP : Tendsto P l atTop)
     (h : ∀ i q q' z, ‖t i q q' z‖ ≤
       C * Real.exp (-(1 / 4 * (hypercubicNeighbours (P i) D).dist z 0)))

@@ -8,12 +8,21 @@ import Mathlib.LinearAlgebra.Matrix.Charpoly.Basic
 import Mathlib.Topology.Instances.Matrix
 
 /-!
-# Changes of sign in a Bloch matrix
+# Bloch matrices and changes of sign of the internal indices
 
-One can take the same sign on every translate of an internal state.
-The change of basis then commutes with the Bloch sum and with
-subtraction of the vacuum energy. These facts allow estimates on a
-constant trial vector to be applied to a polarization of mixed signs.
+For a real function `s` on `Q` and a matrix `A` on `Q`, `signedMatrix s A` has the entries
+`s i s j A i j`. If `s i = ±1`, this is the conjugation by the diagonal matrix of `s`: it preserves
+the characteristic polynomial and Hermiticity and commutes with the subtraction of a scalar. Applied
+to a hopping matrix on `(ℤ/L)^D × Q`, with the same sign on all translates, it commutes with the
+formation of the Bloch matrices.
+
+## Main definitions
+
+* `LGT.signedMatrix`.
+
+## Main results
+
+* `LGT.blochMatrix_signedMatrix`, `LGT.charpoly_signedMatrix`.
 -/
 
 open Matrix
@@ -24,7 +33,7 @@ namespace LGT
 
 variable {Q : Type*}
 
-/-- Multiply row and column `i` by the same real factor `s i`. -/
+/-- The matrix with the entries `s i s j A i j`. -/
 def signedMatrix (s : Q → ℝ) (A : Matrix Q Q ℂ) : Matrix Q Q ℂ :=
   .of fun i j ↦ ((s i * s j : ℝ) : ℂ) * A i j
 
@@ -41,6 +50,8 @@ theorem isHermitian_signedMatrix (s : Q → ℝ) {A : Matrix Q Q ℂ} (h : A.IsH
   rw [conjTranspose_apply, signedMatrix_apply, signedMatrix_apply, star_mul', h.apply,
     Complex.star_def, Complex.conj_ofReal, mul_comm (s j)]
 
+/-- For signs `s i = ±1`, the change of signs commutes with the subtraction of a multiple of the
+identity. -/
 theorem signedMatrix_sub_smul [DecidableEq Q] {s : Q → ℝ} (hs : ∀ i, s i * s i = 1)
     (A : Matrix Q Q ℂ) (z : ℂ) :
     signedMatrix s (A - z • 1) = signedMatrix s A - z • 1 := by
@@ -50,6 +61,8 @@ theorem signedMatrix_sub_smul [DecidableEq Q] {s : Q → ℝ} (hs : ∀ i, s i *
     simp [signedMatrix_apply, hs]
   simp [signedMatrix_apply, h]
 
+/-- The Bloch matrix of the hopping matrix with the signs `s` is the Bloch matrix with the signs
+`s`. -/
 theorem blochMatrix_signedMatrix {D L : ℕ} [NeZero L] (s : Q → ℝ)
     (t : Matrix ((Fin D → ZMod L) × Q) ((Fin D → ZMod L) × Q) ℂ) (k : Fin D → ℂ) :
     blochMatrix (signedMatrix (fun i ↦ s i.2) t) k = signedMatrix s (blochMatrix t k) := by
@@ -59,6 +72,7 @@ theorem blochMatrix_signedMatrix {D L : ℕ} [NeZero L] (s : Q → ℝ)
 
 variable [Fintype Q] [DecidableEq Q]
 
+/-- The matrix `signedMatrix s A` is the product `diag(s) A diag(s)`. -/
 theorem signedMatrix_eq (s : Q → ℝ) (A : Matrix Q Q ℂ) :
     signedMatrix s A =
       diagonal (fun i ↦ (s i : ℂ)) * A * diagonal (fun i ↦ (s i : ℂ)) := by
@@ -66,6 +80,7 @@ theorem signedMatrix_eq (s : Q → ℝ) (A : Matrix Q Q ℂ) :
   rw [signedMatrix_apply, Matrix.mul_diagonal, Matrix.diagonal_mul, Complex.ofReal_mul]
   ring
 
+/-- For signs `s i = ±1`, the change of signs preserves the characteristic polynomial. -/
 theorem charpoly_signedMatrix {s : Q → ℝ} (hs : ∀ i, s i * s i = 1) (A : Matrix Q Q ℂ) :
     (signedMatrix s A).charpoly = A.charpoly := by
   rw [signedMatrix_eq, Matrix.charpoly_mul_comm, ← Matrix.mul_assoc,

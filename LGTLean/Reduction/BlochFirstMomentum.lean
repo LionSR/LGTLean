@@ -6,11 +6,21 @@ Authors: LGTLean contributors
 import LGTLean.Reduction.BlochQuadraticMinimum
 
 /-!
-# The first nonzero momentum on the cubic torus
+# The least nonzero momentum of the torus
 
-The least positive value of half the symbol of the nearest-neighbour
-Laplacian is attained by putting one unit of momentum on a single axis.
-We give both the exact value and bounds with the inverse square of the period.
+Let `w(k) = momentumWeight k = ∑_μ (1 - cos k_μ)`, half the symbol of the nearest-neighbour
+Laplacian. For the momenta `k` of the nontrivial characters of `(ℤ/L)^D`, `L ≥ 2`, the least value
+of `w` is `1 - cos (2π/L)`, attained by one unit of momentum in one direction, and
+`8 / L² ≤ 1 - cos (2π/L) ≤ 2π² / L²`.
+
+## Main definitions
+
+* `LGT.firstMomentumWeight`: the number `1 - cos (2π/L)`.
+
+## Main results
+
+* `LGT.firstMomentumWeight_bounds`, `LGT.firstMomentumWeight_le_of_ne_one`,
+  `LGT.exists_firstMomentumWeight`.
 -/
 
 open Matrix
@@ -21,13 +31,15 @@ namespace LGT
 
 variable {L D : ℕ}
 
-/-- Half the first positive Laplacian energy at period `L ≥ 2`. -/
+/-- The number `1 - cos (2π/L)`, for `L ≥ 2` the least positive value of `∑_μ (1 - cos k_μ)` at the
+momenta of the torus of period `L`. -/
 def firstMomentumWeight (L : ℕ) : ℝ := 1 - Real.cos (2 * Real.pi / L)
 
 theorem firstMomentumWeight_le_two (L : ℕ) : firstMomentumWeight L ≤ 2 := by
   unfold firstMomentumWeight
   linarith only [Real.neg_one_le_cos (2 * Real.pi / L)]
 
+/-- For `L ≥ 2`, `8 / L² ≤ 1 - cos (2π/L) ≤ 2π² / L²`. -/
 theorem firstMomentumWeight_bounds (hL : 2 ≤ L) :
     8 / (L : ℝ) ^ 2 ≤ firstMomentumWeight L ∧
       firstMomentumWeight L ≤ 2 * Real.pi ^ 2 / L ^ 2 := by
@@ -92,6 +104,8 @@ private theorem cos_le_of_pow_eq_one (hL : 0 < L) {x : ℝ}
 
 variable [NeZero L]
 
+/-- If `k` is the momentum of a nontrivial character of the torus,
+`1 - cos (2π/L) ≤ ∑_μ (1 - cos k_μ)`. -/
 theorem firstMomentumWeight_le_of_ne_one {χ : AddChar (Fin D → ZMod L) ℂ} {k : Fin D → ℝ}
     (hk : ∀ μ, χ (Pi.single μ 1) = Complex.exp (Complex.I * k μ)) (hχ : χ ≠ 1) :
     firstMomentumWeight L ≤ momentumWeight k := by
@@ -111,7 +125,8 @@ theorem firstMomentumWeight_le_of_ne_one {χ : AddChar (Fin D → ZMod L) ℂ} {
   exact (sub_le_sub_left hc 1).trans (Finset.single_le_sum (f := fun μ ↦ 1 - Real.cos (k μ))
     (fun μ _ ↦ sub_nonneg.2 (Real.cos_le_one _)) (Finset.mem_univ i))
 
-/-- A character attaining the least positive momentum weight when `2 ≤ L`. -/
+/-- For every direction `μ` there is a character of the torus with a momentum `k` such that
+`∑_i (1 - cos k_i) = 1 - cos (2π/L)`. -/
 theorem exists_firstMomentumWeight (μ : Fin D) :
     ∃ (χ : AddChar (Fin D → ZMod L) ℂ) (k : Fin D → ℝ),
       (∀ i, χ (Pi.single i 1) = Complex.exp (Complex.I * k i)) ∧

@@ -8,12 +8,29 @@ import LGTLean.Reduction.PacketAmplitude
 import LGTLean.Reduction.BlochReturn
 
 /-!
-# Long-time return of an individual packet
+# The long-time limit of the return amplitude of a packet
 
-The energy distribution of any normalizable packet is absolutely
-continuous with respect to the density of states. For an analytic
-dispersion matrix the only persistent frequencies are flat energies.
-Their weights depend on the packet.
+Let `H t = e^{-ith}` be a unitary group on a Hilbert space `K`, and
+`R : LGT.OneParticleBand H M s e δ γ c C F` an isolated spectral subspace `R.space` of `h` in the
+sector `M ⊆ K` (`LGTLean/Reduction/OneParticleBand.lean`). The unitary `R.fourier` maps `R.space`
+onto `L²(𝕋^D; ℂ^Q)`, where `h` is multiplication by a Hermitian matrix `R.matrix t`, similar to
+`F t` for almost every `t`. A packet is a vector of `R.space`. Here `F = A ∘ physicalMomentum`, with
+`t ∈ 𝕋^D` read as a momentum in `[0, 2π)^D`, and `IsOrderedBlochSpectrum A E` says that the
+continuous functions `E k 0 ≥ E k 1 ≥ …` list the eigenvalues of `A k` with their multiplicities.
+
+Let `μ_x = R.packetMeasure E x` be the energy distribution of a packet `x`. It is absolutely
+continuous with respect to the density of states `blochEnergyMeasure E`. Suppose now that `F` is the
+restriction to real momenta of a matrix holomorphic in the strip `momentumStrip (1/16)`, and let
+`flatEnergies` be the set of numbers that are eigenvalues at every real momentum. Then `μ_x` is
+absolutely continuous with respect to the Lebesgue measure outside this finite set, and
+
+    limsup_{t → ∞} |⟪x, H t x⟫| = μ_x (flatEnergies).
+
+## Main results
+
+* `LGT.OneParticleBand.packetMeasure_absolutelyContinuous`.
+* `LGT.OneParticleBand.packetMeasure_restrict_absolutelyContinuous`.
+* `LGT.OneParticleBand.limsup_norm_survival`, `LGT.OneParticleBand.tendsto_survival_iff`.
 -/
 
 open Filter ManyBody Matrix MeasureTheory Topology UnitAddTorus
@@ -29,7 +46,8 @@ variable {D : ℕ} {Q K : Type*} [NormedAddCommGroup K] [InnerProductSpace ℂ K
   (R : OneParticleBand H M s e δ γ c C (A ∘ physicalMomentum))
   {E : (Fin D → ℝ) → Fin (Fintype.card Q) → ℝ}
 
-/-- A packet assigns zero probability to every set of zero density of states. -/
+/-- The energy distribution of every packet is absolutely continuous with respect to the density of
+states `blochEnergyMeasure E`. -/
 theorem packetMeasure_absolutelyContinuous (hE : IsOrderedBlochSpectrum A E) (x : R.space) :
     R.packetMeasure E x ≪ blochEnergyMeasure E := by
   intro s hs
@@ -55,7 +73,9 @@ variable {B : (Fin D → ℂ) → Matrix Q Q ℂ}
 
 include hE hB
 
-/-- There is no singular continuous part in the energy distribution. -/
+/-- For a holomorphic matrix, the energy distribution of a packet is absolutely continuous with
+respect to the Lebesgue measure outside the flat energies. In particular it has no singular
+continuous part. -/
 theorem packetMeasure_restrict_absolutelyContinuous (x : S.space) :
     (S.packetMeasure E x).restrict
       (flatEnergies (fun k : Fin D → ℝ ↦ B fun j ↦ k j))ᶜ ≪ volume :=
@@ -64,8 +84,8 @@ theorem packetMeasure_restrict_absolutelyContinuous (x : S.space) :
 
 variable [CompleteSpace K]
 
-/-- The limit superior of the survival amplitude in absolute value
-is exactly the mass of the flat energies in the packet. -/
+/-- For a holomorphic matrix, `limsup_t |⟪x, H t x⟫|` is the mass that the energy distribution of
+`x` gives to the flat energies. -/
 theorem limsup_norm_survival (x : S.space) :
     limsup (fun u : ℝ ↦ ‖⟪(x : K), H u x⟫_ℂ‖) atTop =
       (S.packetMeasure E x).real (flatEnergies (fun k : Fin D → ℝ ↦ B fun j ↦ k j)) := by
@@ -73,7 +93,8 @@ theorem limsup_norm_survival (x : S.space) :
   simp_rw [← S.charFun_packetMeasure hE x, charFun_neg, Complex.norm_conj]
   exact hE.limsup_norm_charFun hB (S.packetMeasure_absolutelyContinuous hE x)
 
-/-- Return decays exactly for packets with zero weight on the flat energies. -/
+/-- For a holomorphic matrix, `⟪x, H t x⟫ → 0` as `t → ∞` if and only if the energy distribution of
+`x` gives no mass to the flat energies. -/
 theorem tendsto_survival_iff (x : S.space) :
     Tendsto (fun u : ℝ ↦ ⟪(x : K), H u x⟫_ℂ) atTop (𝓝 0) ↔
       S.packetMeasure E x (flatEnergies (fun k : Fin D → ℝ ↦ B fun j ↦ k j)) = 0 := by

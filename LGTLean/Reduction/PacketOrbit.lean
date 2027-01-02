@@ -7,12 +7,34 @@ import LGTLean.Net.AtomicOrbit
 import LGTLean.Reduction.PacketCell
 
 /-!
-# Time, recurrence and the cost of representing a packet
+# The dimension needed to approximate the orbit of a packet
 
-In an analytic band there are only two possibilities at a fixed positive
-accuracy. Either one space of bounded dimension suffices for all times,
-or the minimum dimension grows linearly with an explicit positive rate.
-The threshold can be read from the long-time return of the packet alone.
+Let `H t = e^{-ith}` be a unitary group on a Hilbert space `K`, and
+`R : LGT.OneParticleBand H M s e δ γ c C F` an isolated spectral subspace `R.space` of `h` in the
+sector `M ⊆ K` (`LGTLean/Reduction/OneParticleBand.lean`). The unitary `R.fourier` maps `R.space`
+onto `L²(𝕋^D; ℂ^Q)`, where `h` is multiplication by a Hermitian matrix `R.matrix t`, similar to
+`F t` for almost every `t`. A packet is a vector of `R.space`. Here `F = A ∘ physicalMomentum`, with
+`t ∈ 𝕋^D` read as a momentum in `[0, 2π)^D`, and `IsOrderedBlochSpectrum A E` says that the
+continuous functions `E k 0 ≥ E k 1 ≥ …` list the eigenvalues of `A k` with their multiplicities.
+
+`H.orbitDimension x T ε` is the least dimension of a fixed subspace that contains, up to an error
+`ε`, every vector `H t x` with `0 ≤ t ≤ T`. For a packet `x` with the energy distribution
+`μ = R.packetMeasure E x` and every `ε > 0`, this file proves
+
+    lim_{T → ∞} H.orbitDimension x T ε / T = energyWidth μ ε² / (2π),
+
+where `energyWidth μ η` is the infimum of the lengths of the sets that leave less than the mass `η`
+outside. If the matrix is holomorphic in the momenta, the limit is zero exactly if
+`‖x‖² - limsup_t |⟪x, H t x⟫| ≤ ε²`, and then one space of finite dimension suffices for all times.
+Its dimension is at most the number of flat energies, the energies that are eigenvalues at every
+momentum.
+
+## Main results
+
+* `LGT.OneParticleBand.tendsto_orbitDimension`: the limit.
+* `LGT.OneParticleBand.tendsto_orbitDimension_zero_iff`: the criterion for the limit zero.
+* `LGT.OneParticleBand.exists_fixed_span`: one space for all times.
+* `LGT.OneParticleBand.exists_cellPackets_positive_rate`: packets with a positive limit.
 -/
 
 open Filter ManyBody ManyBody.UnitaryFlow Matrix MeasureTheory Set Topology UnitAddTorus
@@ -28,8 +50,9 @@ variable {D : ℕ} {Q K : Type*} [NormedAddCommGroup K] [InnerProductSpace ℂ K
   (R : OneParticleBand H M s e δ γ c C (A ∘ physicalMomentum))
   {E : (Fin D → ℝ) → Fin (Fintype.card Q) → ℝ} [CompleteSpace K]
 
-/-- Every packet, including at a crossing, has an exact rate computed from
-the distribution of its energy. The spaces may lie in all of `K`. -/
+/-- **The growth rate of the orbit dimension.** For every packet `x` and every `ε > 0`,
+`H.orbitDimension x T ε / T` tends to `energyWidth μ ε² / (2π)`, with `μ` the energy distribution of
+`x`. The approximating spaces may be any subspaces of `K`, and levels may cross. -/
 theorem tendsto_orbitDimension (hE : IsOrderedBlochSpectrum A E) (x : R.space)
     {ε : ℝ} (hε : 0 < ε) :
     Tendsto (fun T : ℝ ↦ (H.orbitDimension (x : K) T ε : ℝ) / T) atTop
@@ -45,8 +68,8 @@ variable {B : (Fin D → ℂ) → Matrix Q Q ℂ}
 
 include hB hE
 
-/-- Sublinear growth occurs exactly when the return accounts for all the
-squared norm beyond the permitted loss. -/
+/-- For a holomorphic dispersion matrix the rate of growth of the orbit dimension is zero if and
+only if `‖x‖² - limsup_t |⟪x, H t x⟫| ≤ ε²`. -/
 theorem tendsto_orbitDimension_zero_iff (x : S.space) {ε : ℝ} (hε : 0 < ε) :
     Tendsto (fun T : ℝ ↦ (H.orbitDimension (x : K) T ε : ℝ) / T) atTop (𝓝 0) ↔
       ‖x‖ ^ 2 - limsup (fun t : ℝ ↦ ‖⟪(x : K), H t x⟫_ℂ‖) atTop ≤ ε ^ 2 := by
@@ -57,8 +80,9 @@ theorem tendsto_orbitDimension_zero_iff (x : S.space) {ε : ℝ} (hε : 0 < ε) 
     measureReal_compl hE.finite_flatEnergies.measurableSet, S.limsup_norm_survival hE hB,
     Measure.real_def, S.packetMeasure_univ hE, ENNReal.toReal_ofReal (sq_nonneg _)]
 
-/-- A single subspace, with at most one dimension per distinct flat energy,
-works on the whole real time axis whenever the asymptotic rate vanishes. -/
+/-- If the rate of growth of the orbit dimension at the error `ε` is zero, there is a subspace `V`,
+of dimension at most the number of distinct flat energies, whose distance from `H t x` is at most
+`ε` for every real `t`. -/
 theorem exists_fixed_span (x : S.space) {ε : ℝ} (hε : 0 < ε)
     (h : Tendsto (fun T : ℝ ↦ (H.orbitDimension (x : K) T ε : ℝ) / T) atTop (𝓝 0)) :
     ∃ V : Submodule ℂ K, FiniteDimensional ℂ V ∧
@@ -68,10 +92,9 @@ theorem exists_fixed_span (x : S.space) {ε : ℝ} (hε : 0 < ε)
   exact fixed_span_of_tendsto_orbitDimension_zero (fun t ↦ (S.charFun_packetMeasure hE x t).symm)
     hε hE.finite_flatEnergies (S.packetMeasure_restrict_absolutelyContinuous hE hB x) h
 
-/-- Let `k` be the number of flat levels counted with their common
-multiplicities. At least `card Q - k` members of the orthonormal cell have
-strictly positive rates for every positive squared error below `1 / (k + 1)`.
-The same members work at all these accuracies. -/
+/-- Let `k = hE.flatCount` be the number of flat levels counted with their common multiplicities. At
+least `card Q - k` of the orthonormal packets `S.cellPacket q` of one cell have a positive rate of
+growth for every `ε > 0` with `ε² (k + 1) < 1`; the set of these packets does not depend on `ε`. -/
 theorem exists_cellPackets_positive_rate :
     ∃ J : Finset Q, Fintype.card Q - hE.flatCount ≤ J.card ∧
       ∀ q ∈ J, ∀ ε : ℝ, 0 < ε → ε ^ 2 * (hE.flatCount + 1 : ℝ) < 1 →

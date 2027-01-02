@@ -9,13 +9,25 @@ import LGTLean.Reduction.BlochCurvature
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 
 /-!
-# The integrated density of states at a quadratic minimum
+# The density of states at a quadratic minimum of the lowest level
 
-Divide the excess energy by `r²` and momentum by `r`. On each
-fixed ray the limit is half the second derivative of the lowest
-energy. The volume cut out by this expression at height one is
-the leading coefficient of the integrated density of states.
-The measure convention is Lebesgue measure on one period cube.
+Let `E` be the lowest level of a family `M` of matrices on `ℝ^D`, holomorphic in the strip
+`momentumStrip (1/16)`, with a quadratic minimum at zero (`HasQuadraticMinimum M E c₁ c₂`,
+`LGTLean/Reduction/BlochQuadraticMinimum.lean`), measurable and `2π`-periodic. Then
+
+    r^{-D} |{k ∈ [0, 2π]^D : E k ≤ E 0 + r²}| → |{v ∈ ℝ^D : ∂_v² E(0) / 2 ≤ 1}|    (r → 0⁺).
+
+One substitutes `k = r v` in the centred cube; for each `v` the quotient `(E (r v) - E 0) / r²`
+converges, and the bound `c₁ ∑_μ (1 - cos k_μ)` confines `v` to a bounded set.
+
+## Main definitions
+
+* `LGT.blochEdgeVolume`: the volume on the right.
+
+## Main results
+
+* `LGT.HasQuadraticMinimum.tendsto_blochLevelMeasure_edge`,
+  `LGT.HasQuadraticMinimum.blochEdgeVolume_pos`.
 -/
 
 open Filter MeasureTheory Set Topology Real
@@ -27,9 +39,8 @@ namespace LGT
 variable {D : ℕ} {Q : Type*} [Fintype Q] [DecidableEq Q]
   {M : (Fin D → ℂ) → Matrix Q Q ℂ} {E : (Fin D → ℝ) → ℝ} {c₁ c₂ : ℝ}
 
-/-- The volume in momentum space determined by the directional
-second derivatives at rest. The sublevel height for the second
-derivative is two because the Taylor coefficient includes a half. -/
+/-- The volume of the set of the `v ∈ ℝ^D` with `∂_v² E(0) / 2 ≤ 1`, where `∂_v²` is the second
+derivative in the direction `v`. -/
 def blochEdgeVolume (E : (Fin D → ℝ) → ℝ) : ℝ :=
   volume.real {v : Fin D → ℝ | deriv (deriv (fun t : ℝ ↦ E (t • v))) 0 / 2 ≤ 1}
 
@@ -41,6 +52,7 @@ private theorem norm_sq_le_sum_sq (k : Fin D → ℝ) : ‖k‖ ^ 2 ≤ ∑ i, k
   rw [Real.norm_eq_abs, sq_abs]
   exact Finset.single_le_sum (f := fun i ↦ k i ^ 2) (fun _ _ ↦ sq_nonneg _) (Finset.mem_univ _)
 
+/-- At a quadratic minimum of a holomorphic family this volume is positive. -/
 theorem HasQuadraticMinimum.blochEdgeVolume_pos (h : HasQuadraticMinimum M E c₁ c₂)
     (hM : ∀ i j, DifferentiableOn ℂ (fun k ↦ M k i j) (momentumStrip (1 / 16))) :
     0 < blochEdgeVolume E := by
@@ -64,7 +76,7 @@ theorem HasQuadraticMinimum.blochEdgeVolume_pos (h : HasQuadraticMinimum M E c�
       _ = D * ‖v‖ ^ 2 := by simp
       _ ≤ _ := mul_le_mul_of_nonneg_right (by simp) (sq_nonneg _)
 
-/-- A quadratic lower bound on the kinetic term for centred momenta. -/
+/-- In the cube `[-π, π]^D`, `∑_μ (1 - cos k_μ) ≥ (2/π²) ‖k‖²` in the maximum norm. -/
 theorem norm_sq_le_momentumWeight {k : Fin D → ℝ}
     (hk : k ∈ Icc (fun _ ↦ -π) (fun _ ↦ π)) :
     2 / π ^ 2 * ‖k‖ ^ 2 ≤ momentumWeight k := by
@@ -73,8 +85,9 @@ theorem norm_sq_le_momentumWeight {k : Fin D → ℝ}
   exact Finset.sum_le_sum fun i _ ↦ le_sub_comm.2
     (cos_le_one_sub_mul_cos_sq (abs_le.mpr ⟨hk.1 i, hk.2 i⟩))
 
-/-- The sublevel weight of the lowest energy, with no sum over
-other levels. The asymptotic coefficient is exact. -/
+/-- **The density of states of the lowest level at its minimum.** The volume of the momenta in a
+period cube with `E k ≤ E 0 + r²`, divided by `r^D`, converges to `blochEdgeVolume E` as `r → 0⁺`.
+-/
 theorem HasQuadraticMinimum.tendsto_blochLevelMeasure_edge
     (h : HasQuadraticMinimum M E c₁ c₂)
     (hM : ∀ i j, DifferentiableOn ℂ (fun k ↦ M k i j) (momentumStrip (1 / 16)))

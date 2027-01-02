@@ -7,11 +7,22 @@ import LGTLean.Reduction.AnalyticBand
 import LGTLean.Net.QuadraticTaylor
 
 /-!
-# The kinetic form of a quadratic band
+# The quadratic form of a band edge at zero momentum
 
-The lattice Laplacian has unit quadratic coefficient in Cartesian
-coordinates. The trial-state error is quadratic in this Laplacian,
-so it does not contribute to the mass tensor.
+Let `E` be the lowest level of a family `M` of matrices with a quadratic band edge
+(`IsQuadraticBand M E w η`, `LGTLean/Reduction/QuadraticBand.lean`), and let
+`E(k) = E(0) + B(k, k) + O(|k|⁴)` with a bilinear form `B` (`HasQuadraticExpansion E B`). With
+`waveSlope D = 2 - 2/D`, this file proves
+
+    |B(v, v) - w (2 - 2/D) |v|²| ≤ η w (2 - 2/D) |v|².
+
+The bounds in `IsQuadraticBand` contain `Δ(k) = ∑_μ (2 - 2 cos k_μ)` and a term of fourth order; one
+divides them at `k = t v` by `t²` and lets `t → 0`.
+
+## Main results
+
+* `LGT.laplaceWave_scaled_limit`: `Δ(t v) / t² → |v|²`.
+* `LGT.IsQuadraticBand.kinetic_bound`: the bound on `B`.
 -/
 
 open Matrix Finset Filter
@@ -35,6 +46,8 @@ private theorem sinc_laplace (x : ℝ) :
       rw [← Real.cos_two_mul, mul_div_cancel₀ _ (by norm_num : (2 : ℝ) ≠ 0)]]
   linarith [Real.sin_sq_add_cos_sq (x / 2)]
 
+/-- The symbol `Δ(k) = ∑_μ (2 - 2 cos k_μ)` of the lattice Laplacian satisfies
+`Δ(t v) / t² → ∑_i v_i²` as `t → 0`. -/
 theorem laplaceWave_scaled_limit (v : Fin D → ℝ) :
     Tendsto (fun t : ℝ ↦ laplaceWave (t • v) / t ^ 2) (𝓝[≠] 0) (𝓝 (∑ i, (v i) ^ 2)) := by
   let f (t : ℝ) := ∑ i, (v i * Real.sinc (t * v i / 2)) ^ 2
@@ -55,6 +68,8 @@ theorem laplaceWave_scaled_limit (v : Fin D → ℝ) :
 
 namespace IsQuadraticBand
 
+/-- The lowest level takes the same value at two momenta at which the matrices have the same
+characteristic polynomial. -/
 theorem congr_energy (h : IsQuadraticBand M E w η) {x y : Fin D → ℝ}
     (hxy : (M fun i ↦ x i).charpoly = (M fun i ↦ y i).charpoly) : E x = E y := by
   have h1 := spectrum_eq_of_charpoly_eq hxy
@@ -62,7 +77,8 @@ theorem congr_energy (h : IsQuadraticBand M E w η) {x y : Fin D → ℝ}
   · exact h.least x _ (h1.symm ▸ h.mem y)
   · exact h.least y _ (h1 ▸ h.mem x)
 
-/-- **Relative control of the full kinetic tensor**. -/
+/-- **Relative bound on the kinetic form.** The quadratic form `B` of the expansion of `E` at zero
+differs from `w (2 - 2/D) |v|²` by at most the relative error `η`, for every direction `v`. -/
 theorem kinetic_bound (h : IsQuadraticBand M E w η)
     {B : (Fin D → ℝ) [×2] → L[ℝ] ℝ} (hB : HasQuadraticExpansion E B) (v : Fin D → ℝ) :
     |B (fun _ ↦ v) - w * waveSlope D * ∑ i, (v i) ^ 2| ≤

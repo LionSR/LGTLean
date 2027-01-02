@@ -7,13 +7,25 @@ import LGTLean.Reduction.PrescribedWeights
 import LGTLean.Reduction.PacketReturn
 
 /-!
-# Which energy distributions can a single packet have?
+# The possible energy distributions of a packet
 
-A finite positive measure occurs if and only if it is absolutely
-continuous with respect to the Bloch density of states. Take the
-density with respect to the state count per cell. At each momentum
-assign this density to each occurrence of its energy. The square-root
-construction then gives a single packet with that energy law.
+Let `H t = e^{-ith}` be a unitary group on a Hilbert space `K`, and
+`R : LGT.OneParticleBand H M s e δ γ c C F` an isolated spectral subspace `R.space` of `h` in the
+sector `M ⊆ K` (`LGTLean/Reduction/OneParticleBand.lean`). The unitary `R.fourier` maps `R.space`
+onto `L²(𝕋^D; ℂ^Q)`, where `h` is multiplication by a Hermitian matrix `R.matrix t`, similar to
+`F t` for almost every `t`. A packet is a vector of `R.space`. Here `F = A ∘ physicalMomentum`, with
+`t ∈ 𝕋^D` read as a momentum in `[0, 2π)^D`, and `IsOrderedBlochSpectrum A E` says that the
+continuous functions `E k 0 ≥ E k 1 ≥ …` list the eigenvalues of `A k` with their multiplicities.
+
+The energy distribution of a packet `x` is the measure `R.packetMeasure E x` on `ℝ`, of the mass
+`‖x‖²`. This file proves that a finite measure `ν` is the energy distribution of some packet if and
+only if it is absolutely continuous with respect to the density of states `blochEnergyMeasure E`.
+For the existence let `f` be the density of `ν` with respect to `(2π)^{-D} blochEnergyMeasure E`;
+there is a packet whose weight at the level `i` and momentum `k` is `f (E k i)`.
+
+## Main results
+
+* `LGT.OneParticleBand.exists_packetMeasure_iff`, `LGT.OneParticleBand.exists_unit_packet_iff`.
 -/
 
 open Filter ManyBody Matrix MeasureTheory UnitAddTorus
@@ -29,8 +41,9 @@ variable {D : ℕ} {Q K : Type*} [NormedAddCommGroup K] [InnerProductSpace ℂ K
   (R : OneParticleBand H M s e δ γ c C (A ∘ physicalMomentum))
   {E : (Fin D → ℝ) → Fin (Fintype.card Q) → ℝ}
 
-/-- The exact set of distributions in the band, including the possible
-atomic part. The mass of a distribution is the squared norm of the packet. -/
+/-- **The energy distributions of packets.** A finite measure is the energy distribution of a vector
+of the band if and only if it is absolutely continuous with respect to the density of states, which
+may have atoms. -/
 theorem exists_packetMeasure_iff (hE : IsOrderedBlochSpectrum A E)
     (ν : Measure ℝ) [IsFiniteMeasure ν] :
     (∃ x : R.space, R.packetMeasure E x = ν) ↔ ν ≪ blochEnergyMeasure E := by
@@ -77,7 +90,8 @@ theorem exists_packetMeasure_iff (hE : IsOrderedBlochSpectrum A E)
   apply lintegral_congr_ae
   filter_upwards [ae_restrict_of_ae hx] with t ht using congrArg ENNReal.ofReal (congrFun ht i)
 
-/-- The probability laws are precisely the laws of unit vectors in this class. -/
+/-- The energy distributions of the unit vectors of the band are the probability measures that are
+absolutely continuous with respect to the density of states. -/
 theorem exists_unit_packet_iff (hE : IsOrderedBlochSpectrum A E)
     (ν : Measure ℝ) [IsProbabilityMeasure ν] :
     (∃ x : R.space, ‖x‖ = 1 ∧ R.packetMeasure E x = ν) ↔ ν ≪ blochEnergyMeasure E := by

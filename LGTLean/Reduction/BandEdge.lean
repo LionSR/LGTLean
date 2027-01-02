@@ -7,11 +7,23 @@ import LGTLean.Reduction.RelativeMatching
 import LGTLean.Net.GramTrial
 
 /-!
-# Isolation of a band edge by a single linear observable
+# A simple least eigenvalue from a bound on the vectors with the sum zero
 
-A form bound on the kernel of one functional keeps all but one eigenvalue above a threshold.
-Relative spectral comparison transports this isolation with algebraic multiplicity, without a
-continuous choice of eigenvectors.
+Let `S` be a Hermitian matrix with `⟪v, S v⟫ ≥ b ‖v‖²` for all `v` with `∑_i v_i = 0`. By the
+min-max principle at most one eigenvalue of `S`, counted with multiplicity, is below `b`. This file
+transfers the statement to a matrix `M` whose eigenvalues match those of `S` in the sense
+`MatchesRelative M S m r δ η`: with a suitable enumeration, `|x - y| ≤ δ` and
+`|(x - m) - (y - r)| ≤ η (y - r)` for matched eigenvalues `x` of `M` and `y` of `S`. If `η ≤ 1`, the
+bound holds for `S` with `r + b`, and `M` has an eigenvalue `x < m + (1 - η) b`, then `x` is a
+simple eigenvalue and the other eigenvalues of `M` have real part at least `m + (1 - η) b`.
+
+## Main definitions
+
+* `LGT.IsSimpleBottom`, `LGT.MatchesRelative`.
+
+## Main results
+
+* `LGT.eigenvalue_unique_below`, `LGT.MatchesRelative.simple`.
 -/
 
 open Matrix Submodule ManyBody Polynomial Finset
@@ -53,7 +65,8 @@ private theorem finrank_tail_le_one (hS : S.IsHermitian)
   rw [Module.finrank_self] at h1
   exact (Feshbach.finrank_span_eigenvectorBasis_Ici hT finrank_euclideanSpace i).symm.le.trans h1
 
-/-- Two eigenvalues below the mean-zero bound have the same index. -/
+/-- If the form of `S` is at least `b ‖v‖²` on the vectors with the sum zero, at most one of the
+indices of the eigenvalues of `S` belongs to an eigenvalue below `b`. -/
 theorem eigenvalue_unique_below (hS : S.IsHermitian)
     (h : ∀ v : I → ℂ, ∑ i, v i = 0 → b * normSqSum v ≤ formRe S v)
     {i j : I} (hi : hS.eigenvalues i < b) (hj : hS.eigenvalues j < b) : i = j := by
@@ -62,14 +75,20 @@ theorem eigenvalue_unique_below (hS : S.IsHermitian)
   have hj' := finrank_tail_le_one hS h (σ j) hj
   exact σ.injective (Fin.ext (by omega))
 
-/-- An algebraically simple eigenvalue, with an explicit lower edge
-for all the other spectral values. -/
+/-- The number `x < b` is an eigenvalue of `M`, a simple root of the characteristic polynomial, and
+all other eigenvalues of `M` have real part at least `b`. -/
 structure IsSimpleBottom (M : Matrix I I ℂ) (x b : ℝ) : Prop where
+  /-- `x` is an eigenvalue. -/
   mem : (x : ℂ) ∈ spectrum ℂ M
+  /-- `x` is below the bound. -/
   lt : x < b
+  /-- `x` is a simple root of the characteristic polynomial. -/
   simple : M.charpoly.rootMultiplicity (x : ℂ) = 1
+  /-- The other eigenvalues have real part at least `b`. -/
   gap : ∀ z ∈ spectrum ℂ M, z = x ∨ b ≤ z.re
 
+/-- If the roots `E i` of the characteristic polynomial of `M` are real and at most one index has
+`E i < b`, then an eigenvalue `x < b` is simple and the others are at least `b`. -/
 theorem IsSimpleBottom.of_label {E : I → ℝ}
     (hE : M.charpoly = ∏ i, (X - C (E i : ℂ)))
     (h : ∀ i j, E i < b → E j < b → i = j)
@@ -94,12 +113,14 @@ theorem IsSimpleBottom.of_label {E : I → ℝ}
     rw [h j i hj (hi' ▸ hl)]
     exact .inl hi.symm
 
-/-- Match both absolute energies and their displacements from rest. -/
+/-- The eigenvalues `x` of `M` and `y` of `S` can be matched, with multiplicity, such that
+`|x - y| ≤ δ` and `|(x - m) - (y - r)| ≤ η (y - r)`. -/
 abbrev MatchesRelative (M S : Matrix I I ℂ) (m r δ η : ℝ) :=
   SpectralMatching M S (fun x y ↦ |x - y| ≤ δ ∧ |(x - m) - (y - r)| ≤ η * (y - r))
 
 namespace MatchesRelative
 
+/-- If `r` is an eigenvalue of `S`, then `m` is an eigenvalue of `M` and `|m - r| ≤ δ`. -/
 theorem at_reference (h : MatchesRelative M S m r δ η) (hr : (r : ℂ) ∈ spectrum ℂ S) :
     (m : ℂ) ∈ spectrum ℂ M ∧ |m - r| ≤ δ := by
   obtain ⟨e, he, he', hrel⟩ := h.exact_near hr
@@ -107,6 +128,8 @@ theorem at_reference (h : MatchesRelative M S m r δ η) (hr : (r : ℂ) ∈ spe
   subst e
   exact ⟨he, he'⟩
 
+/-- If `η ≤ 1` and all eigenvalues of `S` are at least `r + b`, all eigenvalues of `M` have real
+part at least `m + (1 - η) b`. -/
 theorem lower (h : MatchesRelative M S m r δ η) (hη : η ≤ 1)
     (hS : ∀ z ∈ spectrum ℂ S, b ≤ z.re - r) {z : ℂ} (hz : z ∈ spectrum ℂ M) :
     (1 - η) * b ≤ z.re - m := by
@@ -115,6 +138,8 @@ theorem lower (h : MatchesRelative M S m r δ η) (hη : η ≤ 1)
   rw [Complex.ofReal_re] at h1
   linarith [(abs_le.mp hrel).1]
 
+/-- If `η ≥ 0` and `S` has an eigenvalue `y ≤ r + b`, then `M` has an eigenvalue
+`e ≤ m + (1 + η) b`. -/
 theorem upper (h : MatchesRelative M S m r δ η) (hη : 0 ≤ η)
     (hS : ∃ y : ℝ, (y : ℂ) ∈ spectrum ℂ S ∧ y - r ≤ b) :
     ∃ e : ℝ, (e : ℂ) ∈ spectrum ℂ M ∧ e - m ≤ (1 + η) * b := by
@@ -123,8 +148,9 @@ theorem upper (h : MatchesRelative M S m r δ η) (hη : 0 ≤ η)
   rw [Complex.ofReal_re] at hrel
   exact ⟨e, he, by linarith [(abs_le.mp hrel).2, mul_le_mul_of_nonneg_left hy' hη]⟩
 
-/-- **A single low level with multiplicity one**, whenever a low trial
-state exists below the transported codimension-one bound. -/
+/-- **A simple least eigenvalue.** If `η ≤ 1` and the form of `S` is at least `(r + b) ‖v‖²` on the
+vectors with the sum zero, every eigenvalue `x < m + (1 - η) b` of `M` is simple, and the other
+eigenvalues have real part at least `m + (1 - η) b`. -/
 theorem simple (h : MatchesRelative M S m r δ η) (hη : η ≤ 1)
     (hS : ∀ v : I → ℂ, ∑ i, v i = 0 → (r + b) * normSqSum v ≤ formRe S v)
     (hx : (x : ℂ) ∈ spectrum ℂ M) (hl : x < m + (1 - η) * b) :

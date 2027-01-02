@@ -7,13 +7,22 @@ import LGTLean.Reduction.BlochLevels
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.AbsolutelyContinuousFun
 
 /-!
-# Positive speeds of ordered levels
+# A lower bound on the derivative of one of the ordered eigenvalues
 
-A rise of the sum of the energies between two momenta gives an
-individual level with a positive mean slope. If the levels have a
-common Lipschitz bound, this slope persists on a family of parallel
-segments. On each segment we bound the length of the set where the
-derivative is large. We allow all crossings.
+Let `M k`, `k ∈ ℝ^D`, be a family of `Q × Q` matrices with the ordered eigenvalues `E k i`,
+Lipschitz with the constant `C r` in the maximum norm, with `C, r, δ > 0`. Suppose that along a
+vector `v` of maximum norm one the trace rises by `Re tr M (π v) - Re tr M 0 ≥ 4 |Q| δ r`. Then
+there is one index `i` such that for all `k` with `‖k‖ ≤ δ / C`
+
+    |{s ∈ (0, π] : ∂_s E (k + s v) i > δ r / π}| ≥ δ / C.
+
+Some level rises by at least `4 δ r` between `0` and `π v`, hence by `2 δ r` along the nearby
+parallel segments, and a Lipschitz function cannot rise on a set of small measure only. The
+eigenvalues may cross.
+
+## Main results
+
+* `LGT.IsOrderedBlochSpectrum.exists_measure_deriv_ge`, `LGT.sub_le_mul_add_measure_deriv`.
 -/
 
 open Matrix MeasureTheory
@@ -22,8 +31,8 @@ noncomputable section
 
 namespace LGT
 
-/-- A Lipschitz function cannot obtain its entire rise from a set
-of arbitrarily small measure. -/
+/-- If `f` is Lipschitz with the constant `C` and `v ≥ 0`, then `f b - f a ≤ (b - a) v + C |{s ∈ (a,
+b] : f' s > v}|`. -/
 theorem sub_le_mul_add_measure_deriv {f : ℝ → ℝ} {a b C v : ℝ}
     (hab : a ≤ b) (hC : 0 ≤ C) (hv : 0 ≤ v)
     (hf : ∀ x y, |f x - f y| ≤ C * dist x y) :
@@ -58,11 +67,11 @@ theorem sub_le_mul_add_measure_deriv {f : ℝ → ℝ} {a b C v : ℝ}
       measureReal_restrict_apply hs, Real.volume_real_Ioc, max_eq_left (sub_nonneg.mpr hab),
       smul_eq_mul, S]
 
-/-- **Positive directional speeds on parallel segments.** A trace rise
-by `4 δ r` per level along a unit direction guarantees one ordered level
-with speed above `δ r / π` on a set of length at least `δ / C`. It is
-the same level for all nearby starting points. Since the threshold is
-positive, every point counted has a derivative along the line. -/
+/-- **A level with a large derivative on parallel segments.** If the ordered eigenvalues are
+Lipschitz with the constant `C r` and the real part of the trace rises by at least `4 |Q| δ r` from
+`0` to `π v`, `‖v‖ = 1`, then for some `i` and all `k` with `‖k‖ ≤ δ / C`, the set of the
+`s ∈ (0, π]` where the derivative of `s ↦ E (k + s v) i` exceeds `δ r / π` has measure at least
+`δ / C`. -/
 theorem IsOrderedBlochSpectrum.exists_measure_deriv_ge {D : ℕ} {Q : Type*}
     [Fintype Q] [DecidableEq Q] [Nonempty Q]
     {M : (Fin D → ℝ) → Matrix Q Q ℂ}
