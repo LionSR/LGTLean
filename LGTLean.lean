@@ -644,6 +644,7 @@ import LGTLean.Examples.MatterPressure
 import LGTLean.Examples.MatterReflections
 import LGTLean.Examples.MesonBand
 import LGTLean.Examples.MesonEnergies
+import LGTLean.Examples.MesonEnergySums
 import LGTLean.Examples.MesonFlatBand
 import LGTLean.Examples.MesonFrame
 import LGTLean.Examples.MesonFrameSpectrum
@@ -3967,6 +3968,7 @@ import LGTLean.Net.SpectralLabels
 import LGTLean.Net.SpectralOrbitRate
 import LGTLean.Net.SpectralOverlaps
 import LGTLean.Net.SpectralSubspace
+import LGTLean.Net.SpectrumAddition
 import LGTLean.Net.SpectrumDistance
 import LGTLean.Net.SpinChains
 import LGTLean.Net.SpinClusters
@@ -4079,6 +4081,7 @@ import LGTLean.Net.TwistedPottsLevels
 import LGTLean.Net.TwoBoxes
 import LGTLean.Net.TwoPhaseShift
 import LGTLean.Net.TwoProjections
+import LGTLean.Net.TwoSidedFlow
 import LGTLean.Net.TwoSpinCorrelation
 import LGTLean.Net.TwoTimes
 import LGTLean.Net.UniformCutoff
