@@ -88,7 +88,8 @@ C. Borgs, Commun. Math. Phys. 116, 309 (1988) (abstract only), as in the previou
 ### Confinement at low temperature for a compact matrix group with a nontrivial centre
 
 Let `G` be a compact group of unitary `N × N` matrices that contains `ω 1` for some `ω ≠ 1`, with a
-gap of `E²`. On every finite lattice of bounded degree, with plaquettes of at most four steps, let
+gap of `E²`. On every finite lattice with a bounded number of links and of plaquettes at a vertex,
+and with plaquettes of at most four steps, let
 `H = Σ_e a_e E_e² + Σ_p (β_p tr U_p + h.c.)` with couplings `β_p` of any phases. There are constants
 `C, ε₀, y₀` such that if some time `t > 0` satisfies `t a_e ≥ y₀` and `t |β_p| ≤ ε₀` for all links
 and plaquettes, then `|Z_{xy}| ≤ (C e^{-|x-y|})^{m+1} Z` at every temperature `T ≤ 1/((m+1) t)`.
@@ -120,7 +121,8 @@ The general inequality behind this holds on every finite lattice for gauge group
 phases: `|Z_{xy}|/Z` is bounded by `N²` times the exponential of `θ_x - θ_y` plus a Dirichlet form
 of `θ`, for every real function `θ` of the vertices. In one dimension it gives
 `|Z_{xy}| ≤ N² e^{-3ar/(32NT)} Z`. By the previous entry the free energy for `SU(N)` is bounded at
-high temperature on the same lattices, so the phases in the centre make the difference.
+high temperature on these tori if `L` is large and `4 ∣ L`, so the phases in the centre make the
+difference.
 
 Not proved: linear growth at low temperature in two dimensions; anything for `d ≥ 3`. There is no
 dynamical matter; quarks in the defining representation would screen the charges.
@@ -276,14 +278,17 @@ Shlosman, Commun. Math. Phys. 83, 493 (1982) (abstract only). See
 Let the gauge group be a compact group of unitary `N × N` matrices that contains `ζ 1` with `ζ` a
 primitive root of unity of order `m`, `ζ ≠ 1` (for example `SU(N)`, `N ≥ 2`), untruncated, or a
 finite group with a central element that acts by `ζ`. For every `0 < q ≤ 1` there is `ε₀ > 0` such
-that on every finite lattice of bounded degree, for every `a/T > 0` and `|β|/T ≤ ε₀`,
+that on every finite lattice with a bounded number of plaquettes at a link and of links in a
+plaquette, for every `a/T > 0` and `|β|/T ≤ ε₀`,
 
     |⟨W_C⟩_T| ≤ N 2^{|C|} q^{A(C)} ,
 
 where `A(C)` is the least number of plaquettes with boundary `C` modulo `m`; for an `R × S`
-rectangle on the torus with `R, S ≤ L` and `2RS ≤ L²` it is at least `RS`. For `d ≥ 2`, `β ≤ 0` and
-high temperature this holds together with `Z_{xy} ≥ N² (1 - ε) Z` at all distances. The area law of
-the spatial loops is therefore no criterion for confinement at positive temperature.
+rectangle on the torus with `R, S ≤ L` and `2RS ≤ L²` it is at least `RS`. For `SU(N)`, `N ≥ 2`, and
+for a finite group with an irreducible representation that is not trivial on the centre, this holds
+for `d ≥ 2`, `β ≤ 0`, high temperature and large `L` with `4 ∣ L` together with
+`Z_{xy} ≥ N² (1 - ε) Z` at all distances. The area law of the spatial loops is therefore no
+criterion for confinement at positive temperature.
 
 Lean: `LGT.YangMills.exists_norm_thermal_wilsonLoop_le` (`Examples/SpatialAreaLaw.lean`);
 `LGT.YangMills.exists_spatial_areaLaw`, `LGT.YangMills.exists_deconfinement_and_areaLaw`
@@ -383,7 +388,7 @@ For `H(a, b)`, `a, b > 0`, on the physical states of the `L × L` torus:
 
 * `a < l b/2`: topological order (four exponentially close levels with a uniform gap above them),
   the energy of two static charges is bounded, and one plaquette with reversed sign costs at least
-  `g > 0`, uniformly in `L`.
+  `g > 0`, with the same `g` for all large `L`.
 * `a > l b/2`: no topological order; every state with an electric flux around the torus has an
   energy of at least `E₀ + σL`, `σ > 0`, for all large even `L`; static charges are linearly
   confined in the sense of the previous entry.
@@ -468,10 +473,11 @@ For every finite group, abelian or not, every `L ≥ 2` and `a, b ≥ 0`,
 
     L² (min(2a, b) - √(2ab/q)) ≤ E₀ ≤ L² min(2a, b) .
 
-In every physical ground state the density of excited links is at least `2 - 2b/(√q (b - 2a))` for
-`2a < b` and at most `2b/(√q (2a - b))` for `2a > b`, and that of the excited plaquettes is at most
-`2a/(√q (b - 2a))`, respectively at least `1 - 2a/(√q (2a - b))`, uniformly in `L`. These bounds
-alone do not exclude a continuous slope at finite `q`, and they are empty for small `q`.
+In every physical ground state the number of excited links per vertex is at least
+`2 - 2b/(√q (b - 2a))` for `2a < b` and at most `2b/(√q (2a - b))` for `2a > b`, and that of the
+excited plaquettes is at most `2a/(√q (b - 2a))`, respectively at least `1 - 2a/(√q (2a - b))`,
+uniformly in `L`. These bounds alone do not exclude a continuous slope at finite `q`, and they are
+empty for small `q`.
 
 Lean: `LGT.GroupElement.exists_groundEnergy_large_group`, `LGT.GroupElement.excited_of_lt`,
 `LGT.GroupElement.excited_of_gt` (`Examples/LargeGroupCrossover.lean`).
@@ -588,9 +594,9 @@ In the setting of the previous entry consider the random clusters of the dual Po
 `a > λb` the chains of cells that are not open decay exponentially with a free boundary. At `a = λb`
 the open clusters decay exponentially in every box with a free boundary, and the chains of cells
 that are not open decay exponentially in every box with a wired boundary, for small time steps. For
-every finite abelian group and in every dimension `d ≥ 2` of the dual model, the decay of the chains
-of cells that are not open implies an energy of a twist proportional to the length of the torus, and
-exactly `q` nearly equal lowest levels of the Potts model with a gap above them.
+every nontrivial finite abelian group and in every dimension `d ≥ 2` of the dual model, the decay of
+the chains of cells that are not open implies an energy of a twist proportional to the length of the
+torus, and exactly `q` nearly equal lowest levels of the Potts model with a gap above them.
 
 Not proved: that the two cluster phases at `a = λb` correspond to the two ground states of the
 plane.
@@ -621,12 +627,14 @@ See [critical_spectrum.md](../notes/critical_spectrum.md).
 
 If, at the three inverse temperatures `L, 2L, 3L`, the traces with nontrivial twists agree up to a
 small error and have the value of two phases, then each flux sector has the levels of the previous
-entry. The agreement of the twists holds at the transition on all large even tori. The values of the
+entry. For groups of large order, and with `H` rescaled to `a = 8 log q`, both conditions hold at
+the transition on all large even tori. The values of the
 traces follow from two values at couplings away from the transition, the convergence of the
 pressure, and local estimates inside each phase.
 
 Lean: `LGT.AbelianPotts.exists_critical_levels_of_two_traces`,
 `LGT.AbelianPotts.eventually_twistsAgree_three` (`Examples/CriticalLevels.lean`);
+`LGT.AbelianPotts.eventually_threeTraces` (`Examples/CriticalThermalTraces.lean`);
 `LGT.AbelianPotts.eventually_twoTraces_of_boundaries`, `LGT.AbelianPotts.BoundaryData`
 (`Examples/CriticalBoundaries.lean`).
 
@@ -636,11 +644,11 @@ See [finite_group_critical_window.md](../notes/finite_group_critical_window.md) 
 ### Thermal crossover of spatial twists
 
 For abelian groups of large order, at inverse temperature `L`, the side of the torus, and
-`a = 4k log q` with `k = 1, 2, 3`, consider on even tori the ratio of the trace with a fixed nontrivial spatial twist to that without
-it, as a function of `b`. The distance between two fixed quantiles of this ratio is of order `1/L³`,
-and the quantiles lie within `O(1/L)` of `b_c`. One number for each phase describes the phase
-derivatives for all nontrivial twists on all even tori of side between `2ℓ` and `4ℓ`, up to an
-exponentially small error.
+`a = 4k log q` with `k = 1, 2, 3`, consider on even tori the ratio of the trace with a fixed
+nontrivial spatial twist to that without it, as a function of `b`. The distance between two fixed
+quantiles of this ratio is of order `1/L³`, and the quantiles lie within `O(1/L)` of `b_c`. One
+number for each phase describes the phase derivatives for all nontrivial twists on all even tori of
+side between `2ℓ` and `4ℓ`, up to an exponentially small error.
 
 Not proved: odd `L`; the leading shift of the quantiles.
 
@@ -661,7 +669,7 @@ nonnegative couplings,
 
     (1 - 1/√q) m L² ≤ E₀ ≤ m L² ,      m = min(2a + 2h, b + 2h, 2a + J) .
 
-The three terms correspond to confinement, topological order and the Higgs regime, which meet at
+The three terms correspond to topological order, confinement and the Higgs regime, which meet at
 `a = b/2`, `h = J/2`. In each regime, away from its borders, the lowest states have nearly no
 excitations of two of the four kinds. The names of the regimes refer to these densities. Between
 confinement and the Higgs regime the bounds are empty if `a` and `h` are of the order `√q b` or
@@ -678,12 +686,14 @@ For every `0 < ε ≤ 1/4` there is `q₀` such that for every finite group with
 not, and all `a, b, J > 0` with `b < 2a` and `max(a, J) ≤ q^{1/200} min(a, b, J)`, the energy per
 vertex converges to a function `e(h)`, `h ≥ 0`, with one corner `h_c`,
 `|h_c - (2a + J - b)/2| ≤ (2a + J)/√q`: all slopes before it are at least `2(1 - ε)`, all after it
-at most `2ε`. Let `0 < s ≤ b, J, 2a - b` and `r = (2a + J)/(√q s)`. In every ground state of a large
-torus the densities of the plaquettes with nontrivial holonomy and of the links with `g_e ≠ 1` are
-at least `1 - ε - r - δ` for `h < h_c`, and at most `ε + r + δ` for `h > h_c`.
+at most `2ε`. Let `0 < s ≤ b, J, 2a - b` and `r = (2a + J)/(√q s)`. For every `δ > 0`, in every
+ground state of a large torus the densities of the plaquettes with nontrivial holonomy and of the
+links with `g_e ≠ 1` are at least `1 - ε - r - δ` for `h < h_c`, and at most `ε + r + δ` for
+`h > h_c`.
 
 There is also one corner in `h` for either order of `2a` and `b`, near `(2a + J - min(2a, b))/2`,
-and one corner in `b` near `min(2a, 2a + J - 2h)` if this number is positive.
+and one corner in `b` near `b* = min(2a, 2a + J - 2h)` if `b* > 0` and
+`max(a, J) ≤ q^{1/200} min(a, J, b*)`.
 
 Not proved: anything on gaps, on the number of low levels or on the energy of charges. `q₀` depends
 on `ε` and is not computed.
@@ -717,7 +727,7 @@ confinement and the Higgs regime are not separated for large fields, as a liquid
 not beyond the critical point.
 
 The gap in this region holds for every finite group, and so does the general statement: where the
-gap is at least `g > 0` on all large tori along a segment of couplings, the limit of the lowest
+gap is at least `g > 0` on all large tori along an open segment of couplings, the limit of the lowest
 energy per vertex is differentiable along it.
 
 Not proved: where the line ends, or the kind of the transition at its end. Smaller corners at other
@@ -762,7 +772,9 @@ Here `⟨·⟩` is the mean of a ferromagnetic Ising model on a finite graph wit
 * The Simon–Lieb inequality: for `x ∈ S`, `z ∉ S`, `⟨σ_x σ_z⟩ ≤ Σ t_e ⟨σ_x σ_u⟩_S ⟨σ_v σ_z⟩`, the
   sum over the links `e` from `u ∈ S` to `v ∉ S`.
 * The differential inequality `s θ' ≥ p (1 - θ)` of Duminil-Copin and Tassion for the random-cluster
-  model with couplings proportional to `s`.
+  model with couplings proportional to `s`, where `θ` is the probability that a vertex is joined to
+  a set `B`, if for every set of vertices that contains the vertex and does not meet `B` the sum of
+  the weighted correlations to the links that leave it is at least `p`.
 * On the torus: if the correlations at `t₀` do not decay exponentially, uniformly in the size, then
   at every `t > t₀` they are bounded below at every fixed displacement on all large tori.
 
@@ -790,7 +802,8 @@ Source: J. Ding, J. Song and R. Sun, arXiv:2107.09243, Theorem `T:inf`, Corollar
 Let the couplings of the quantum Ising model in two dimensions satisfy the finite criterion
 (`LGT.GroupElement.HasFiniteCriterion`): for infinitely many time steps the correlations from a
 point to the boundary of a finite set in a fixed box have sum at most `1/2`. Then there is `κ > 0`
-such that, for infinitely many of the space-time approximations, with every set of couplings below
+such that, for infinitely many of the space-time approximations, on every space-time torus above a
+fixed size, with every set of couplings below
 those of the model (so for every subdomain) and every field, the influence of one spin on another is
 at most `4 e^{-κ (distance + time)}` and their truncated correlation at most
 `2 e^{-κ (distance + time)}`.
@@ -847,7 +860,7 @@ Source: the bound on the influence of the boundary for couplings of any signs is
 
 In every space dimension `d ≥ 1` the random clusters of the quantum Potts model with any number of
 colours decay exponentially below one coupling `t_c`. Above it they have long-range order with a
-wired boundary, with a probability of at least a constant times `t - t_c`. Both statements are
+wired boundary, with a probability of at least `c(t) (t - t_c)`, `c(t) > 0`. Both statements are
 uniform in the number of time steps, for infinitely many numbers below and for all large ones above.
 The proof uses the inequality that bounds the variance of an increasing function with values in
 `[0, 1]`, for a monotone weight, by the sum over all elements of the probability that a decision
@@ -874,7 +887,7 @@ there is `c > 0` with a gap of at least `c` for all large `L` and all signs.
 
 Not covered: a longitudinal field, or a transverse field that varies with the vertex.
 
-Lean: `LGT.Ising.graphMatrix_gap`, `LGT.Ising.graphMatrix_gap_of_gap`,
+Lean: `LGT.Ising.graphMatrix_top`, `LGT.Ising.graphMatrix_gap`, `LGT.Ising.graphMatrix_gap_of_gap`,
 `LGT.Ising.exists_uniform_signed_gap` (`Examples/SignedIsingGap.lean`).
 
 Source: the comparison of the gaps is stated, also with longitudinal fields, in the abstract of X.

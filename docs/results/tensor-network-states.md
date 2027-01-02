@@ -250,9 +250,9 @@ Source: arXiv:1511.08426, lines 325–345, 434–444 (the summability condition 
 ### `G`-injectivity of a gauged PEPS at corners
 
 Let `G` be finite. Let `Γ` be a region that is connected through its own links, and let `A_Γ`, the
-blocked matter tensor of `Γ`, be injective with boundary space `W`. Let `∂Γ` be the set of boundary
-legs, `ΔΓ` the set of vertices with a boundary leg, and `B_Γ` the map from boundary vectors to bulk
-states of the gauged PEPS.
+blocked matter tensor of `Γ`, be injective with boundary space `W`, and carry the global symmetry to
+a representation of `G` on `W`. Let `∂Γ` be the set of boundary legs, `ΔΓ` the set of vertices with
+a boundary leg, and `B_Γ` the map from boundary vectors to bulk states of the gauged PEPS.
 
 - If `G` and `W` are nontrivial, `B_Γ` is `G`-injective if and only if no vertex has two boundary
   legs.
@@ -303,9 +303,9 @@ Correction: [`zc17_gaussian_map_sign.tex`](../paper-gaps/zc17_gaussian_map_sign.
 
 Let `F` be a Gaussian vector of negative and positive modes that is an eigenvector of the charge.
 After a unitary rotation of the modes of each charge, `F` is a multiple of a product of pairs
-`u_s + v_s ã†_s b̃†_s` (`u_s, v_s ≥ 0`, `u_s² + v_s² = 1`) and of filled unpaired modes, and all
-filled modes have the same sign of the charge. For a pairing state this is the singular value
-decomposition of its matrix `T`, with `v_s / u_s` the singular values.
+`u_s + v_s ã†_s b̃†_s` (`u_s, v_s ≥ 0`, `u_s² + v_s² = 1`) and of filled unpaired modes, which all
+have the same sign of the charge. For a pairing state this is the singular value decomposition of
+its matrix `T`, with `v_s / u_s` the singular values.
 
 Lean: `LGT.FermionFock.IsGaussian.exists_bcsForm`, `LGT.FermionFock.exists_pairingState_bcsForm`
 (`Realization/FermionGaussian/ChargeBCS.lean`).
@@ -326,10 +326,10 @@ Source: arXiv:1507.08837, `BCSnormd`, `BCSnnormd` (lines 946–968).
 
 ### The parent Hamiltonian of a state of BCS type
 
-Let `H = Σ_k A†_k A_k` with `A_k = α(k) ψ_k - β(k) ψ†_{-k}`. Its eigenvalues are the numbers
-`Σ_{k ∈ F} (|α(k)|² + |β(k)|²)` for sets `F` of momenta. If `α` and `β` are trigonometric
-polynomials with coefficients `a_y`, `b_y`, then `H` is a sum over the sites `x` of nonnegative
-terms that act on the sites `x - y` with `a_y` or `b_y` nonzero.
+Let `H = Σ_k A†_k A_k` with `A_k = α(k) ψ_k - β(k) ψ†_{-k}`, `α` even and `β` odd in `k`. Its
+eigenvalues are the numbers `Σ_{k ∈ F} (|α(k)|² + |β(k)|²)` for sets `F` of momenta. If `α` and `β`
+are trigonometric polynomials with coefficients `a_y`, `b_y`, then `H` is a sum over the sites `x`
+of nonnegative terms that act on the sites `x - y` with `a_y` or `b_y` nonzero.
 
 Lean: `LGT.FermionFock.hasEigenvalue_bcsHamiltonian_iff`,
 `LGT.FermionFock.bcsHamiltonian_eq_sum_site` (`Realization/FermionGaussian/ParentHamiltonian.lean`).
@@ -428,7 +428,7 @@ Source: arXiv:1710.11013, `appd`.
   couples opposite charges. The state then depends on a unique `5 × 4` matrix `T`, that is, on 20
   complex parameters. It is invariant under the rotation of the legs if and only if `T` belongs to
   an explicit family `T_η(t, x, y, z, w)`, with `t = 0` unless `η_p⁴ = -1`, `η_p` the phase of the
-  matter mode.
+  matter mode; the phases of the legs satisfy `η_u η_d = 1` and `η_r η_l = -1`.
 - `SU(2)`: a pairing state is multiplied by a function `χ` of the group under the virtual Gauss
   transformations if and only if `χ = 1` and its matrix has the form `T = [[λ^R, ρ], [-ρᵀ, λ^L]]`
   with `λ^R`, `λ^L` symmetric.
@@ -478,14 +478,15 @@ as a torus of any width. Let `Φ̄` be the operator of a layer integrated over t
 the parity, and `𝕋` the same operator with two vertical Wilson lines along links `e₁`, `e₂` of the
 cut.
 
-- For equal layers `⟨ψ|ψ⟩ = dim · Tr(Π Φ̄^N)`, with `dim` the dimension of the Fock space of a
+- For equal layers `⟨ψ|ψ⟩ = dim^N · Tr(Π Φ̄^N)`, with `dim` the dimension of the Fock space of a
   layer.
 - The expectation value of a rectangular Wilson loop is the quotient of a trace that contains a
   power of `𝕋`, a power of `Φ̄` and two operators for the horizontal sides, by `Tr(Π Φ̄^N)`. The
   layers may also differ.
-- The values of `Φ̄` are invariant under the gauge transformations at each link of the cut. Those of
-  `𝕋` are invariant under these transformations combined with the action on the two lines: they lie
-  in the sector with static charges at `e₁` and `e₂`.
+- For unitary representations of the virtual modes the values of `Φ̄` are invariant under the gauge
+  transformations at each link of the cut. Those of `𝕋` are invariant under these transformations
+  combined with the action on the two lines: they lie in the sector with static charges at `e₁` and
+  `e₂`.
 
 Lean: `LGT.FermionicPEPS.expect_rectangle`, `LGT.FermionicPEPS.integral_fockInner_unroll`
 (`States/PEPS/Fermionic/RowTransfer.lean`), `LGT.FermionicPEPS.cutGauge_mul_averagedRow`,
@@ -495,8 +496,8 @@ Source: arXiv:1607.08115, lines 1227–1271, 1389–1439.
 ### Decay of long rectangular Wilson loops at fixed width
 
 In the setting of the previous entry, with equal layers, suppose that `Φ̄` has a simple dominant
-eigenvalue `λ₀`. The expectation value of a rectangle of height `t + 1` has a limit `w(t)` for an
-infinite number of layers.
+eigenvalue `λ₀ ≠ 0`. The expectation value of a rectangle of height `t + 1` has a limit `w(t)` for
+an infinite number of layers.
 
 - If `r > 0` exceeds the moduli of all eigenvalues of `𝕋`, then `|w(t)| ≤ C (r/|λ₀|)^t`.
 - If `𝕋` has a semisimple dominant eigenvalue `λ_R` and its overlap with the two horizontal sides
@@ -584,11 +585,12 @@ Source: arXiv:1607.08115; corrections in
 
 ### The static potential at fixed circumference
 
-Consider the state as a ring of blocks of `k` rows. Suppose that the operator of `k` rows has a
-simple dominant eigenvalue `λ₀`, that the operator with two vertical lines at distance `w` has a
-semisimple dominant eigenvalue `κ`, and that the overlap with the horizontal sides of the rectangle
-does not vanish. Then the rectangles of width `w` and height `h = k(t+1)` have limits `W(t)` for an
-infinite number of rows, and `-log |W(t)|/h → -log(|κ|/|λ₀|)/k ≥ 0`.
+Consider the state on a torus of even width as a ring of blocks of `k` rows, `k` even. Suppose that
+the operator of `k` rows has a simple dominant eigenvalue `λ₀`, that the operator with two vertical
+lines at distance `w` has a semisimple dominant eigenvalue `κ`, and that the overlap with the
+horizontal sides of the rectangle does not vanish. Then the rectangles of width `w` and height
+`h = k(t+1)` have limits `W(t)` for an infinite number of rows, and
+`-log |W(t)|/h → -log(|κ|/|λ₀|)/k ≥ 0`.
 
 Not proved: the spectral hypotheses, and the dependence of the potential on `w`.
 

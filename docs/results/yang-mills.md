@@ -431,7 +431,9 @@ Take staggered fermions with masses `|m_x| ≥ m₀ > 0` of either sign and hopp
 `N`-dimensional unitary representation. Put `Δ = min((g²/2) c, m₀)` and `w = max(1/(2g²), t)`. If
 `160 e N d w ≤ Δ`, the self-adjoint Hamiltonian has one ground state, which is gauge invariant, and
 the gap is at least `Δ − 32 e N d w ≥ (4/5)Δ`, uniformly in the volume. For `SU(N)`, `N ≥ 2`, one
-has `c = C_F`. A general theorem holds on every finite lattice of bounded degree.
+has `c = C_F`. A general theorem holds on every finite lattice of bounded degree for matter with a
+gauge-invariant state at every vertex, a gap `Δ` above it, and loops and hopping terms that are
+small against `Δ` in the same sense.
 
 Lean: `LGT.YangMills.massGap_staggered_specialUnitary`,
 `LGT.YangMills.massGap_staggered_hypercubicTorus`, `LGT.YangMills.massGap_massiveFermions`
@@ -450,7 +452,8 @@ element distinguishes from the matter is not screened in this sense.
 
 Lean: `LGT.YangMills.staticEnergy_specialUnitary_pair_le`, `LGT.YangMills.staticEnergy_le`,
 `LGT.YangMills.minMaxValue_withStatic_le` (`Models/YangMills/Screening.lean`),
-`LGT.Matter.Screening` (`Rep/ChargeScreening.lean`), `LGT.StaggeredSU.staticEnergy_le`
+`LGT.Matter.Screening`, `LGT.Matter.Screening.isEmpty_of_charge_eq_smul`
+(`Rep/ChargeScreening.lean`), `LGT.StaggeredSU.staticEnergy_le`
 (`Examples/StaggeredStrongCoupling.lean`).
 Source: numerics for truncated `SU(2)`, `d = 1`: 1505.04441, lines 120–125; the bound is not in the
 sources.
@@ -586,7 +589,9 @@ configuration and have a common gap, and the `V_X` are local, of relative size `
 decaying. For small `s` the levels on a closed invariant subspace that contains this configuration
 satisfy `|E_k(H) − E₀(H) − e_k| ≤ C s e_k` for all `k`, where `e_k` are the levels of `Σ_b h_b`.
 `C` depends only on the decay rate. It does not depend on the volume, `k`, the energies or the
-dimension of a site. The levels are eigenvalues. The theorem is restricted to a single pattern.
+dimension of a site. The levels are variational. They are eigenvalues if only finitely many of the
+configurations that occur in the subspace have energies below each bound. The theorem is restricted
+to a single pattern.
 
 Lean: `LGT.PatternGap.exists_levels` (`Reduction/PatternLevels.lean`),
 `LGT.FluxTail.abs_level_sub_le`, `LGT.FluxTail.exists_eigenvectors_level`
@@ -599,7 +604,7 @@ a link. For `|β_p| ≤ θ ≤ x₀ a` the eigenvalues on the gauge-invariant st
 `|E_k − E₀ − e_k| ≤ K (θ/a) e_k` for all `k`, where `e_k` are the eigenvalues of `a Σ_e E_e²`. The
 constants `x₀`, `K` depend on `N` and `q` only and are not computed. The error is relative, so
 single levels are resolved only at the bottom of the spectrum. The `e_k` are not computed. A version
-holds for compact groups.
+holds for compact groups with `c > 0`.
 
 Lean: `LGT.YangMills.exists_spectrum_specialUnitary` (`Examples/PureGaugeSpectrum.lean`),
 `LGT.YangMills.exists_levels_pureGauge` (`Models/YangMills/PureGaugeLevels.lean`).
@@ -638,9 +643,9 @@ no gauge theory), `LGT.YangMills.electric_levels_torus` (`Models/YangMills/Glueb
 
 Let the coupling of a plaquette depend on its directions only. Then the basis `Φ_i` can be chosen
 such that the translations permute it up to a phase. In its plane waves `H` is a Hermitian matrix
-`ε(k)` of size `n/L^d`, which is entire in `k` and bounded uniformly in `L` on the strip
-`Σ_μ |Im k_μ| ≤ 1/8`. The band has an orthonormal basis of joint eigenvectors of `H` and the
-translations.
+`ε(k)` of size `n/L^d` for real `k`, which is entire in `k`. On the strip `Σ_μ |Im k_μ| ≤ 1/8` the
+entries of `ε(k) − (E₀ + 4aC_F)` are at most `K θ`, uniformly in `L`. The band has an orthonormal
+basis of joint eigenvectors of `H` and the translations.
 
 Lean: `LGT.YangMills.exists_glueball_dispersion` (`Examples/GlueballDispersion.lean`),
 `LGT.YangMills.IsLinkBasis.IsCovariantBand.exists_momentum_basis`
@@ -648,9 +653,12 @@ Lean: `LGT.YangMills.exists_glueball_dispersion` (`Examples/GlueballDispersion.l
 
 ### `SU(2)`: hopping and dispersion
 
+The coupling of a plaquette depends on its directions only, and for `d = 2` and `d = 3` below it is
+one complex number `β`.
+
 * **Hopping.** The matrix elements between different plaquettes are `−(2 Re β_p)(2 Re β_q)/(21a)` if
   they have a common link and `0` otherwise, up to `K (θ³/a²) e^{−dist/4}`.
-* **`d = 2`.** With a constant `m₀`, `ε(k) = m₀ − 2h (cos k₁ + cos k₂) + O(θ³/a²)`,
+* **`d = 2`.** With `m₀` independent of `k`, `ε(k) = m₀ − 2h (cos k₁ + cos k₂) + O(θ³/a²)`,
   `h = (2 Re β)²/(21a)`. If `21 K' θ³ < 8a (Re β)²`, the minimum over the real momenta is at `k = 0`
   and only there, and the energies of the band are not all equal.
 * **`d = 3`, at rest.** The three states of momentum zero have the energies
@@ -792,7 +800,8 @@ Lean: `LGT.YangMills.exists_glueball_charge_spectrum` (`Examples/GlueballChargeM
 
 The conventions are those of the previous section. The spectrum is that of the Hamiltonian of `ℤ^d`
 on the closed span of the vectors `XΩ`, `X` gauge invariant, in the Hilbert space of the vacuum. The
-*mass gap* `m` is the least point of this spectrum above `0`.
+*mass gap* `m` is the least point of this spectrum above `0`. All plaquettes have the same coupling
+`β`, which is complex unless it is said to be real.
 
 ### The lowest part of the spectrum and the mass gap for `SU(N)`
 
@@ -940,9 +949,9 @@ Lean: `LGT.YangMills.exists_glueball_motion`,
 * The spectrum strictly between `0` and `a(4C_F + κ/2)` is a union of `d(d−1)` compact intervals,
   which may overlap. At least one has length at least `4 o_N β²/a = β²/(a C_F (2N²−1))`.
 * The ordered eigenvalues of `M(k)` are Lipschitz in `k` with a constant of order `β²/a`, also
-  across crossings. In every unit direction at least one of them has a derivative larger than
-  `(o_N/d)(β²/a)/π` on a subset of a line of momenta in this direction, whose length is bounded
-  below.
+  across crossings. For every direction `v` with `max_μ |v_μ| = 1` at least one of them has a
+  derivative along `v` larger than `(o_N/d)(β²/a)/π` on a subset of a line of momenta in this
+  direction, whose length is bounded below.
 * On every torus there is an energy `e₀` of the band at rest such that, with constants `V, v > 0`,
   every window of width `w ≥ 4πV(β²/a)/L` inside `[e₀ + o_N β²/a, e₀ + 3 o_N β²/a]` contains at
   least `v L^d w a/β²` eigenstates with distinct momenta.
@@ -1084,9 +1093,9 @@ Let `β ≠ 0` be real and uniform. The energy law of every packet is absolutely
 is no eigenvalue in the energy window of the band. The position divided by the time converges in law
 to the group velocity, and every strip of sublinear width, moving or not, loses all probability. For
 a Wannier state the root mean square speed along an axis is `4√2 β²/(21a) + O(|β|³/a²)`. The speed
-of its front is `8β²/(21a) + O(|β|³/a²)`, and beyond the front the probability decays exponentially,
-with upper and lower bounds of the same order `3/2` in the excess speed. Positions refer to a
-covariant orthonormal basis of the band.
+of its front is `8β²/(21a) + O(|β|³/a²)`, and beyond the front the probability decays exponentially
+in time, for small excess speeds with upper and lower bounds on the rate of the same order `3/2` in
+the excess speed. Positions refer to a covariant orthonormal basis of the band.
 
 Lean: `LGT.YangMills.exists_propagating_glueball_band` (`Examples/GlueballPropagation.lean`).
 
@@ -1105,8 +1114,14 @@ proved: light quarks, and the order that lifts the degeneracy of the flat bands.
 
 Above a simple ground state there are exactly `d L^d` eigenvalues with `|E − E₀ − η| ≤ K θ²/a`, and
 every other energy is at least `E₀ + η + κa`. The band has an orthonormal basis labelled by the
-links, in which the matrix of `H` decays exponentially off the diagonal. The general statement
-behind it concerns a band above one pattern in which the interaction has no first order.
+links, in which the matrix of `H` decays exponentially off the diagonal.
+
+The general statement behind it is for `H = Σ_b h_b + Σ_X V_X` as in "All levels above one pattern".
+Let `Σ_b h_b` have on a closed invariant subspace, above the pattern, a finite band of states of one
+energy `e`, no other energy below `e + gJ` and none of its values near `e`, `J` the common gap of
+the `h_b`. Let the `V_X` have no mean in the pattern and no matrix elements between the states of
+the band, which are attached to sets of sites whose decay factors are summable. Then the band stays
+isolated and moves by `O(s²)`, `s` the relative size of the `V_X`.
 
 Lean: `LGT.YangMills.exists_meson_band` (`Examples/MesonBand.lean`),
 `LGT.PatternGap.exists_band_of_first_order_eq_zero` (`Reduction/SilentBand.lean`, no gauge theory).
@@ -1117,8 +1132,9 @@ Let `|t_e| = θ` with any phases and `|β_p| ≤ B θ²/a`, which contains the K
 Up to `K θ³/a²` the energies above `E₀` are
 
 * `μ`, for `d − 1` states at each momentum `k`;
-* `μ + (θ²/η) Σ_ν (2 + 2 cos k_ν)`, for one state at each momentum,
+* `μ + (θ²/η) Σ_ν (2 + 2 cos k_ν)`, for one state at each momentum
 
+(the momenta of the torus label the energies, also if the couplings are not translation invariant),
 with `μ = η + θ²((2N + 4d − 4)/η − 2(N−1)/σ)`, `σ = 2m_q + a(N+1)(N−3)/(2N)`. For `d ≥ 2` the
 lightest meson therefore has no definite momentum in this order. All energies of the band lie in
 `[E₀ + μ, E₀ + μ + 4dθ²/η]` up to `K θ³/a²`, and they fill this interval up to

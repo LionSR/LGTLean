@@ -15,11 +15,14 @@ notation is as follows.
   the least nonzero value of `E_e²`. For a general group `c` is a lower bound of `E_e²` on
   the functions orthogonal to the constants; `c > 0` is a hypothesis wherever `c` occurs.
 - **Bounded couplings** means `0 < a₀ ≤ a_e ≤ a₁`, `|b_p| ≤ B`, `|t_e| ≤ B` and `|M_v| ≤ M₁`.
-- **Matter.** *Commuting matter* has finitely many states at a vertex and operators that commute at
-  different vertices, such as hard-core bosons and spins. *Fermions* are canonical, with the
+- **Matter.** The matter space of a vertex is finite dimensional, the gauge group acts on it by
+  unitary operators, and `M_v` is a gauge-invariant function of its basis states; for fermions these
+  basis states have a definite parity. *Commuting matter* has operators that commute at different
+  vertices, such as hard-core bosons and spins, with `‖ψ_a‖ ≤ 1`. *Fermions* are canonical, with the
   Jordan–Wigner strings of an arbitrary order of the vertices. A *parity element* is a central
-  element of the group that acts as the fermion parity, such as `-1` in `U(N)` or in `SU(N)` with
-  `N` even; `SU(3)` has none.
+  element of the group with square one that is `-1` in the representation of `U_e` and acts on the
+  matter of a vertex as `±1` times the fermion parity, such as `-1` in `U(N)` or in `SU(N)` with `N`
+  even; `SU(3)` has none.
 - **Untruncated** (without a cutoff) means that a link has the full space `L²(G)`, infinite
   dimensional if `G` is infinite. All statements are untruncated unless the entry says otherwise.
 - **Gap.** A gap `Δ` *on the gauge-invariant states* concerns only the states that satisfy the Gauss
@@ -43,10 +46,19 @@ what is claimed for the area laws is in
 
 ### Planar Hamiltonians whose sites have infinitely many states
 
-Let a Hamiltonian on links placed in a finite connected region of the plane be a sum of unbounded
-functions of the single links and bounded local terms, with fixed bounds on its local data. If its
-ground state has a gap `Δ` on all states, then `S(A) ≤ C |∂A|` for every set `A` of sites, with `C`
-independent of the region. The gap is a hypothesis.
+Let finitely many links have positions in a finite connected region of `ℤ²`, at most `b` at a
+position, and let a link have any set of states `l`, each with a height `f(l) ∈ ℕ`. A *planar
+Hamiltonian* is `H = Σ_e u_e + Σ_p T_p`, where
+
+- `u_e(l)` is an energy of the link `e` with `u_e ≥ 0`, `u_e(o) = 0` for one state `o`,
+  `γ(f(l)) ≤ u_e(l) ≤ c (1 + f(l))^a` for a function `γ → ∞`, and `Σ_l e^{-β u_e(l)} ≤ Z`;
+- `T_p` is self-adjoint with `‖T_p‖ ≤ τ`, acts on links within distance `R`, and raises the height
+  of a link by at most one; at most `n` of the `T_p` act on a link.
+
+Let moreover every `T_p` be a sum of at most `N` products of contractions of its links, with
+coefficients of at most `J`. If a ground state has a gap `Δ` on all states, then `S(A) ≤ C |∂A|` for
+every set `A` of sites, with `C` a function of `Δ` and of the bounds
+`b, γ, c, a, β, Z, τ, R, n, N, J` only. The gap is a hypothesis.
 
 Lean: `LGT.LocalCutoff.exists_configEntropy_le` (`States/PlanarAreaLaw.lean`). Source: the proof for
 spins is that formalized in TNLean. Notes:
@@ -54,12 +66,15 @@ spins is that formalized in TNLean. Notes:
 
 ### The same from a gap on the functions invariant under a local symmetry
 
-Let `Ω` be an eigenvector of a planar Hamiltonian as above, invariant under a local symmetry, with a
-gap `Δ` on the invariant functions only. If in addition the height of every link (an integer that
-measures its energy) is at most a constant `m₀` with probability `3/4`, then `S(A) ≤ C |∂A|`.
-Exponential decay of the probabilities of large heights follows from these two hypotheses; in a
-second form of the theorem such tails are assumed directly. Nothing is assumed about the energy of
-functions that are not invariant.
+Let `Ω` be an eigenvector of a planar Hamiltonian that satisfies all conditions of the last entry,
+and let it be invariant under a local symmetry, with a gap `Δ` on the invariant functions only. A
+local symmetry is a finite family of sets of products of unitaries on links within distance `R`, at
+most `n` of them at a link, that preserve heights and energies and commute with the `T_p` and, for
+different members of the family, with each other; gauge transformations at the vertices are an
+example. If in addition the height of every link is at most a constant `m₀` with probability at
+least `3/4`, then `S(A) ≤ C |∂A|`. Exponential decay of the probabilities of large heights follows
+from these two hypotheses; in a second form of the theorem such tails are assumed directly. Nothing
+is assumed about the energy of functions that are not invariant.
 
 Lean: `LGT.LocalCutoff.exists_configEntropy_le_of_height_le`,
 `LGT.LocalCutoff.exists_configEntropy_le_of_groundState` (`States/PlanarAreaLaw.lean`). Notes:
@@ -157,9 +172,10 @@ Lean: `LGT.YangMills.IsLinkBasis.exists_configEntropy_le_torus`,
 
 ### Heavy commuting matter at strong coupling: the gap is proved
 
-On the square lattice, let the energy of every matter state other than a gauge-invariant idle one be
-at least `Δ₀`, with `Δ₀ ≤ a₀ c` and `320 e N B < Δ₀`. Then there is a gauge-invariant ground state
-with a gap of at least `(4/5) Δ₀` on all states, and `S(A) ≤ C |∂A|` for every set `A` of vertices.
+On the square lattice with bounded couplings, let a gauge-invariant idle state of the matter of a
+vertex have the energy zero and all other states an energy of at least `Δ₀`, with `Δ₀ ≤ a₀ c` and
+`320 e N B < Δ₀`. Then there is a gauge-invariant ground state with a gap of at least `(4/5) Δ₀` on
+all states, and `S(A) ≤ C |∂A|` for every set `A` of vertices.
 
 Lean: `LGT.YangMills.IsLinkBasis.exists_groundState_matter` (`Examples/CompactGroupMatter.lean`).
 
@@ -184,10 +200,18 @@ Notes: [physical_gap.md](../conjectures/physical_gap.md).
 
 ### Every compact matrix group, on lattices placed in the plane
 
-Let a finite lattice be placed in a connected region of the plane without holes, and let the
-fermions be coupled to any compact matrix group, `SU(3)` included. If `E_e² ≤ ε` with probability
-`3/4` for every link, and the ground state has a gap `Δ` on the gauge-invariant states, or only on
-those with its parity of the number of the fermions, then the entropy is at most `C |∂A|`. For
+Let a finite lattice be *placed in the plane*: its links and vertices have positions in a finite
+connected region of `ℤ²` without holes, at most `b₀` at a position, such that
+
+- a link has the position of the vertex where it begins, and its other end, a different vertex, is
+  at a distance of at most one;
+- a plaquette has four different links, all within distance one of a common position;
+- at most `d` plaquettes contain a link, and at most `d` links meet at a vertex.
+
+Let the couplings be bounded, and let the fermions be coupled to any compact matrix group, `SU(3)`
+included. If `E_e² ≤ ε` with probability `3/4` for every link, and the ground state has a gap `Δ` on
+the gauge-invariant states, or only on those with its parity of the number of the fermions, then the
+entropy is at most `C |∂A|` for every set `A` of positions; `C` depends also on `b₀` and `d`. For
 `SU(N)`, every `N ≥ 2` and `g ≠ 0`, this is written out on the open `L × L` square with all links
 between neighbours, `L ≥ 2`; all masses may be zero. For even `N` every gauge-invariant state has an
 even number of fermions, and the two hypotheses on the gap agree.
@@ -214,7 +238,7 @@ only hypothesis on the ground state. The theorem is proved
 - for every compact matrix group, and separately for groups with a parity element;
 - for `SU(N)`, every `N ≥ 2` and `g ≠ 0`, with `|m_v| ≤ m₁` and `|t_e| ≤ t₀`;
 - for `SU(N)` with several flavours, staggered masses `(-1)^v M_f` and chemical potentials `μ_f`,
-  `L` even.
+  `L` even and `ℓ = 2`.
 
 The mean of `E_e²` in such a ground state is at most `2 ℓ² (M₁ + 6 N B)/a₀`. Not proved: tensor
 networks on the torus.
@@ -294,12 +318,17 @@ Lean: `LGT.YangMills.IsLinkBasis.exists_fermionEntropy_le_vacua_torus`,
 
 ### Selecting one vacuum by a local penalty
 
-Under hypotheses of the same kind (a gap `Δ` above the low states, a bound of the electric energies
-in their span, a local order parameter), for each vacuum `v_j` and each `θ > 0` there is a local,
-even, gauge-invariant operator `h` of bounded norm such that `H + h` has a ground state `χ` on the
-gauge-invariant states with the gap `Δ/2` and `1 - |⟨v_j, χ⟩|² ≤ θ`. In the plane and on the torus
-`χ` satisfies the area law. Not proved by this argument: the area law for `v_j` itself, which does
-not follow from the closeness to `χ`; on the torus it is the preceding entry.
+With fermions coupled to a compact matrix group, let there be at most `q` low gauge-invariant states
+within `δ ≤ δ₀` of each other and a gap `Δ` above them; let `E_e² ≤ ε` with probability `3/4` for
+every link in every normalized state of their span; and let a local, even, gauge-invariant
+observable be diagonal in an orthonormal basis `v_j` of the span with values at least `ε'` apart.
+These are hypotheses. Then for each `v_j` and each `θ > 0` there is a local, even, gauge-invariant
+operator `h` of bounded norm such that `H + h` has a ground state `χ` on the gauge-invariant states
+with the gap `Δ/2` and `1 - |⟨v_j, χ⟩|² ≤ θ`. The lattice is any finite one with a bounded number of
+sites of a term and of terms at a site, and no link twice in a plaquette. On a lattice placed in the
+plane, and on the torus if the mean of `E_e²` is bounded in the span, `χ` satisfies the area law.
+Not proved by this argument: the area law for `v_j` itself, which does not follow from the closeness
+to `χ`; on the torus it is the preceding entry.
 
 Lean: `LGT.YangMills.IsLinkBasis.exists_selected_vacuum` (`Examples/SelectedVacuum.lean`),
 `LGT.YangMills.IsLinkBasis.exists_fermionEntropy_le_selected`
@@ -331,9 +360,11 @@ Lean: `LGT.YangMills.IsLinkBasis.exists_groundVector_expansion`,
 ### Heavy fermions in every dimension, for every compact matrix group
 
 Let every plaquette of a finite lattice have four different links, let at most `d` plaquettes and
-hopping terms involve a given link or vertex, let every matter state other than a gauge-invariant
-one cost at least `Δ ≤ a_e c`, and let `640 e d² N² B ≤ Δ`. Then there is a gauge-invariant ground
-state, unique up to a factor, with a gap of `(4/5) Δ` on all states, and `S(A) ≤ |∂A|/(8d)`.
+hopping terms involve a given link or vertex, let a gauge-invariant matter state have the energy
+zero and every other one at least `Δ ≤ a_e c`, let the operators `ψ_v`, `ψ†_v` generate all
+operators of the matter at `v`, and let `|b_p|, |t_e| ≤ B` with `640 e d² N² B ≤ Δ`. Then there is a
+gauge-invariant ground state, unique up to a factor, with a gap of `(4/5) Δ` on all states, and
+`S(A) ≤ |∂A|/(8d)`.
 
 For `SU(N)`, every `N ≥ 2`, on the open and the periodic hypercubic lattice of dimension `D ≥ 2`,
 with `|m_v| ≥ M₀` of either sign and `|t_e| ≤ t₀`, the condition is
@@ -386,11 +417,12 @@ For `SU(N)`, every `N ≥ 2`, on the `L × L` torus, let the masses, of either s
 
 Then there is a gauge-invariant ground state with the gap `(3/4) M₀` on all states, and its entropy
 on every `a × b` rectangle is at most `C (a + b)`; `C` depends on `g`, `t₀`, `M₀`, `m₁`, `ℓ`, `N`.
-In particular, for every `t₀` and `δ > 0` there is `g₀` such that `M₀ = δ t₀` is allowed for all
+In particular, for all `t₀, δ > 0` there is `g₀` such that `M₀ = δ t₀` is allowed for all
 `g ≥ g₀`; at fixed `t₀` and large `g` the smallest allowed mass is of the order
-`max(t₀²/g², t₀/g)`. The gap holds on every finite lattice in any dimension and for every compact
-matrix group whose representation has no invariant vectors. Not covered here: smaller masses. The
-constants are not sharp.
+`max(t₀²/g², t₀/g)`. On finite lattices in any dimension whose plaquettes have four different links
+there is such a gap for every compact matrix group with `c > 0` whose representation has no
+invariant vectors, under conditions that contain the number of terms at a site. Not covered here:
+smaller masses. The constants are not sharp.
 
 Lean: `LGT.YangMills.exists_fermionEntropy_le_torus_lightQuarks`,
 `LGT.YangMills.exists_forall_hasTorusAreaLaw`,
@@ -477,8 +509,9 @@ Lean: `LGT.YangMills.IsLinkBasis.exists_windingLoop_correlation_le`
 ### Static charges and open 't Hooft lines
 
 Let `Ω` be gauge invariant and let `ψ` have a static charge, on which a central element acts by `ω`,
-inside an annulus made of the sets `A`, `B`, `C` of links. If `Ω` and `ψ` differ by at most `δ₁` on
-the operators of norm one on `A ∪ B` and by at most `δ₂` on those on `B ∪ C`, then the open 't Hooft
+inside an annulus and no other charge there. The annulus is made of the sets `A`, `B`, `C` of links,
+which contain all links that leave the inside. If `Ω` and `ψ` differ by at most `δ₁` on the
+operators of norm one on `A ∪ B` and by at most `δ₂` on those on `B ∪ C`, then the open 't Hooft
 line `T_A` through `A` satisfies `|1 − ω| |⟨Ω, O T_A Ω⟩| ≤ δ₁ + δ₂` for every operator `O` on `B`
 with `‖O‖ ≤ 1`. So if the charge is invisible on both halves of the annulus, every open 't Hooft
 line through one side, with any such dressing, has expectation value zero. This needs no gap.
@@ -488,11 +521,11 @@ Notes: [gap_and_confinement.md](../conjectures/gap_and_confinement.md).
 
 ### Commuting matter and meson correlations
 
-With commuting matter, on finite lattices whose plaquettes have four different links and with a
-bounded number of plaquettes and hopping terms at a link or vertex, a gap on the gauge-invariant
-states implies the clustering bound for two bounded local operators of which one is gauge invariant.
-In particular the connected correlations of the mesons `ψ†_x U(p) ψ_y` decay exponentially. The
-constants do not depend on the masses or the electric couplings.
+With commuting matter and `|b_p|, |t_e| ≤ B`, on finite lattices whose plaquettes have four
+different links and with a bounded number of plaquettes and hopping terms at a link or vertex, a gap
+on the gauge-invariant states implies the clustering bound for two bounded local operators of which
+one is gauge invariant. In particular the connected correlations of the mesons `ψ†_x U(p) ψ_y` decay
+exponentially. The constants do not depend on the masses or the electric couplings.
 
 Lean: `LGT.YangMills.IsLinkBasis.exists_clustering_matter`,
 `LGT.YangMills.IsLinkBasis.exists_meson_correlation_le` (`Examples/MatterClustering.lean`). Notes:
@@ -500,8 +533,9 @@ Lean: `LGT.YangMills.IsLinkBasis.exists_clustering_matter`,
 
 ### Fermions: even operators and mesons, for every compact matrix group
 
-With fermions on any finite lattice with a bounded number of terms at a site, in any dimension, a
-gap on the gauge-invariant states implies
+With fermions and `|b_p|, |t_e| ≤ B`, on any finite lattice with a bounded number of links and
+vertices in a term and of terms at a link or vertex, in any dimension, a gap on the gauge-invariant
+states implies
 
 `|⟨O X⟩ − ⟨O⟩⟨X⟩| ≤ C (|Z| + 1) ‖O‖ ‖X‖ e^{−κ₀ r}`
 
@@ -519,10 +553,10 @@ Lean: `LGT.YangMills.IsLinkBasis.exists_clustering_evenFermions`,
 
 ### Fermions for groups with a parity element
 
-For a group with a parity element there is a second form of the theorem, for two gauge-invariant
-operators that become local after conjugation by a sign that is a function of the gauge field: sums
-and products of mesons, Wilson loops and local gauge-invariant operators. In the meson bound `S(p')`
-then consists of the ends of `p'` and the links that touch it.
+For a group with a parity element, and plaquettes of four different links, there is a second form of
+the theorem, for two gauge-invariant operators that become local after conjugation by a sign that is
+a function of the gauge field: sums and products of mesons, Wilson loops and local gauge-invariant
+operators. In the meson bound `S(p')` then consists of the ends of `p'` and the links that touch it.
 
 Lean: `LGT.YangMills.IsLinkBasis.exists_clustering_fermions`,
 `LGT.YangMills.IsLinkBasis.exists_fermionMeson_correlation_le` (`Examples/FermionClustering.lean`).
@@ -601,7 +635,7 @@ orthonormal gauge-invariant eigenvectors whose energies differ by at most
 `M M' (4|λ| + 2) · 8 (M + M')(1 + 5r) e^{−r/2}`, `1 ≤ r ≤ min(⌊M/2⌋, ⌊M'/2⌋) − 2`.
 
 Every gauge-invariant eigenvector outside their span lies at least `4Δ_N/3` above one of them; if
-the splitting is less than `4Δ_N/3`, as on large tori, the number of the low levels is exactly `N²`.
+this bound is less than `4Δ_N/3`, as on large tori, the number of the low levels is exactly `N²`.
 An operator on a region at a distance greater than `r` from one row and one column has zero matrix
 elements between two of them, and its expectation values in them agree up to a term of order
 `e^{−r/2}`. For every finite abelian group `G` there are `|G|²` states, one for each pair of values
@@ -622,7 +656,8 @@ For the pure theory of a compact matrix group on the `L × L` square lattice, `L
 couplings and a gap `Δ` on the gauge-invariant states, a gauge-invariant unit vector within `3/(2L)`
 of the ground state is a multiple of a PEPS with bond dimensions at most `A L^w`, on the states of
 the links with `E_e² ≤ C ⌈log(L + h₀)⌉²`. The gap is a hypothesis; for `SU(N)` with
-`20 N ≤ g⁴ C_F` it is proved. The exponent is a very large number, `w ≥ 6.8 · 10¹⁷`, so that an
+`20 N ≤ g⁴ C_F` it is proved. The theorem states only that `A` and `w` exist. The exponent of
+the proof is a very large number, `w ≥ 6.8 · 10¹⁷`, so that by an estimate that is not in Lean an
 exact network is smaller until `L` is of the order `10⁸`: the statement is asymptotic.
 
 Lean: `LGT.YangMills.IsLinkBasis.exists_hasInvariantPEPS_of_physical_gap`,
@@ -637,8 +672,9 @@ ground state have a gap `Δ` on the gauge-invariant states and `E_e² ≤ ε` wi
 every link. Then a gauge-invariant unit vector within `3/(2(L + 1))` of it is a multiple of a PEPS
 with bond dimensions at most `A (L + 1)^w`. Both properties are hypotheses; they are not needed for
 heavy matter at strong coupling, under the condition `320 e N B < Δ₀` of the area law above. The
-general statement is for planar Hamiltonians with a local symmetry. The exponent `w` is very large,
-and the single tensors are not shown to be symmetric.
+general statement is for the planar Hamiltonians with a local symmetry of the first section, with
+heights as bounded there and at most `C e^{aM}` states of a link with height at most `M`, on the
+square. The exponent `w` is very large, and the single tensors are not shown to be symmetric.
 
 Lean: `LGT.YangMills.IsLinkBasis.exists_hasGaussPEPS_of_physical_gap`
 (`Examples/CompactGroupMatterPhysicalGapPEPS.lean`),
@@ -762,7 +798,9 @@ a contraction of even tensors on the links and vertices with a bond space of dim
 `4 (1 + 2 (K/ε)^w)`, `w = log(128 e⁹ d 256^N (N²+1)⁴)/log λ`, `K` the number of links and vertices.
 On the open and the periodic hypercubic lattice of dimension `D ≥ 2` the condition is
 `92160 e D⁴ N² max(1/(2g²), t₀) λ ≤ min(M₀, (g²/2) C_F)`. There is a version for compact matrix
-groups. Not proved: covariance of the single tensors.
+groups with `c > 0` if the number of states of a link grows at most exponentially with a height that
+a link variable raises by at most one; `w` contains this growth. Not proved: covariance of the
+single tensors.
 
 The proof is the cluster expansion for a general exchange factor; the interlaced bonds of disjoint
 clusters give the sign of the order of their fermions.
@@ -817,9 +855,9 @@ Gibbs state on all states of the links and vertices has finite entropy, and
 
 `I(A : Aᶜ) ≤ 4 β N max(1/(2g²), t₀) |∂A|`,
 
-`∂A` the plaquettes and hopping terms across the cut. For a compact matrix group with `a_e > 0` the
-bound is `4 β N B |∂A|`. In Lean every site carries an idle factor on its side of the cut, which
-adds to the entropies but not to the mutual information.
+`∂A` the plaquettes and hopping terms across the cut. For a compact matrix group with `c > 0`,
+`a_e > 0` and `|b_p|, |t_e| ≤ B` the bound is `4 β N B |∂A|`. In Lean every site carries an idle
+factor on its side of the cut, which adds to the entropies but not to the mutual information.
 
 The general statements are that the Gibbs state exists for a bounded perturbation of an energy `u`
 with `Σ e^{−βu} < ∞`, and that `S(ρ_X) + S(ρ_Y) ≤ S(ρ) + 2β ‖Φ‖` if `Φ` is the bounded interaction
@@ -843,9 +881,16 @@ Gibbs state of `H` on the gauge-invariant states exists, has finite entropy, and
 for every set `A` of vertices, taken with all links that touch it; `∂A` are the plaquettes and
 hopping terms and `F_A` the links across the cut. `C` depends on `N, d, ℓ, g, β, m₀, t₀` only, and
 there is no hypothesis on the state. The same holds for several flavours with staggered masses and
-chemical potentials, `L` even, and for compact matrix groups with `c > 0` on finite lattices with
-enough symmetries. The translations enter through the mean electric energy of a link; without them
-the bound contains the entropy of the cut links: `I(A : Aᶜ) ≤ 4 β N B |∂A| + 2 S(ρ_{F_A})`.
+chemical potentials, `L` even and `ℓ = 2`, and for compact matrix groups with `c > 0` and bounded
+couplings on finite lattices with
+
+- a family `W` of symmetries of the lattice and the Hamiltonian, `|V| ≤ q |W|` for the set `V` of
+  the vertices, that map every link to different links;
+- at most `c' |V|` plaquettes and links, and a nonzero gauge-invariant vector at every vertex;
+
+`C` then depends on `q` and `c'`. The translations enter through the mean electric energy of a link;
+without them the bound contains the entropy of the cut links:
+`I(A : Aᶜ) ≤ 4 β N B |∂A| + 2 S(ρ_{F_A})`.
 
 Lean: `LGT.YangMills.exists_physicalThermalState_specialUnitary`
 (`Examples/SpecialUnitaryPhysicalThermal.lean`),
@@ -867,10 +912,11 @@ vertices and bond dimensions at most
 
 `exp(C (1 + β) log²(K (1 + β + 1/β)/ε))`,
 
-`K` the number of vertices, links and plaquettes; `C` does not depend on the size of the lattice, on
-`β` or on `ε`. An instance is the pure `SU(N)` theory on `(ℤ_L)^d`. Underlying it are a theorem for
-bounded local terms on sites with infinitely many states, and a comparison of the Gibbs state with
-that of a truncated Hamiltonian.
+`K` the number of vertices, links and plaquettes; `C` depends on the lower bound `a₀` of the `a_e`
+and on the bounds of the other couplings, but not on the size of the lattice, on `β` or on `ε`. An
+instance is the pure `SU(N)` theory on `(ℤ_L)^d`. Underlying it are a theorem for bounded local
+terms on sites with infinitely many states, and a comparison of the Gibbs state with that of a
+truncated Hamiltonian.
 
 Lean: `LGT.YangMills.IsLinkBasis.exists_thermal_network`,
 `LGT.YangMills.exists_thermal_network_specialUnitary` (`Examples/CompactGroupThermalNetwork.lean`),
@@ -892,8 +938,9 @@ potentials, `L` even. Two further forms:
 - if the networks have bond dimensions at most `χ`, there is a density matrix within `ε` whose
   vector is a contraction of even fermionic operators with a bond space of dimension at most
   `16 χ⁴`;
-- in two dimensions there is a network without signs for the state in an encoding with an auxiliary
-  `ℤ₂` field.
+- on lattices placed in the plane, as defined for the area law above, if the order of the vertices
+  in the strings is that of their positions in some order of the positions, there is a network
+  without signs for the state in an encoding with an auxiliary `ℤ₂` field.
 
 Lean: `LGT.YangMills.IsLinkBasis.exists_fermionic_thermal_network`
 (`Examples/GraphFermionNetwork.lean`), `LGT.YangMills.exists_fermionic_thermal_network_flavours`,

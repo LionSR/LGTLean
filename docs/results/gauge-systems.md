@@ -139,9 +139,9 @@ Source: arXiv:1409.3085, `Fourier`, lines 93–110
 
 For every compact group and finite lattice, the spin networks form a Hilbert basis of the closed
 subspace of gauge-invariant functions in `L²(G^E)`. The basis is indexed by the labellings of the
-links by irreducible representations together with a basis of intertwiners at every vertex. The
-gauge-invariant functions in `L²(G^E)` are the closure of the gauge-invariant finitely supported
-wave functions of the representation basis.
+links by irreducible representations together with an orthonormal basis of intertwiners at every
+vertex. The gauge-invariant functions in `L²(G^E)` are the closure of the gauge-invariant finitely
+supported wave functions of the representation basis.
 
 Lean: `LGT.CompactGroup.IrrepFamily.spinNetworkHilbertBasis`,
 `LGT.CompactGroup.IrrepFamily.exists_hilbertBasis_spinNetwork`
@@ -271,8 +271,9 @@ mass term are exactly `|sea⟩ ⊗ φ` with `φ` any state of the links; for `m 
 space of the mass term. The strong-coupling vacuum of the `SU(2)` chain is the Dirac sea without
 flux.
 
-Lean: `LGT.GaugeSystem.tensor_staggeredMass_eq_smul_iff` (`Gauge/DiracSea.lean`),
-`LGT.SU2Chain.vacuum_eq` (`Models/SU2Chain/DiracSea.lean`)
+Lean: `LGT.GaugeSystem.tensor_staggeredMass_eq_smul_iff`,
+`LGT.GaugeSystem.tensor_staggeredMass_eigenvalue` (`Gauge/DiracSea.lean`), `LGT.SU2Chain.vacuum_eq`
+(`Models/SU2Chain/DiracSea.lean`)
 
 Source: Kogut–Susskind 1975 (not in the sources)
 
@@ -312,9 +313,10 @@ Source: arXiv:1305.3765, `eq:H`, `eq:Gaussferm`
 
 ### Exactness of the `ℤ_M` truncation on a chain
 
-If `M` is larger than twice the bound on the flux that the Gauss law imposes on the chain, the
-Schwinger model with flux modulo `M` has on its Gauss-law states the same effective Hamiltonian as
-the untruncated `U(1)` model.
+Let `q_k` be the background charges. If `M > 2 Σ_k (|q_k| + 1)`, which is twice a bound on the flux
+that the Gauss law determines, the Schwinger model with flux modulo `M` has on its Gauss-law states
+the same effective Hamiltonian as the untruncated `U(1)` model. The electric energy of a flux modulo
+`M` is a constant times the square of its representative of least absolute value.
 
 Lean: `LGT.Schwinger.zmodHamiltonian_comp_embed` (`Models/Schwinger/Truncation.lean`)
 
@@ -390,9 +392,10 @@ Source: arXiv:2006.10038, appendix `appformulation`, corrected
 
 On any finite lattice, for given static charges:
 
-- The Gauss law is eliminated exactly, `H ∘ W = W ∘ H_eff`, where `H_eff` acts on the fermion
-  configurations and the divergence-free fluxes. The states that satisfy the Gauss law are the
-  images of the states of total charge zero.
+- If every charge distribution of total charge zero is the divergence of an integer flux, as on a
+  connected lattice, the Gauss law is eliminated exactly, `H ∘ W = W ∘ H_eff`, where `H_eff` acts on
+  the fermion configurations and the divergence-free fluxes. The states that satisfy the Gauss law
+  are the images of the states of total charge zero.
 - `Σ_x ψ†_x Y ψ_x` commutes with `H` whenever the flavour matrix `Y` commutes with the chemical
   potentials.
 - The electric energy of a variational state `g(θ) Λ(U(θ)) Φ`, with `g` real, `U` unitary and `Φ` a
@@ -402,6 +405,7 @@ On any finite lattice, for given static charges:
 
 Lean: `LGT.CompactQED.fermionHamiltonian_comp_closedEmbed`,
 `LGT.CompactQED.commute_flavourGenerator` (`Models/FluxMatter/CompactQEDFlavours.lean`),
+`LGT.SpeciesMatter.mem_range_closedEmbed_iff` (`Models/FluxMatter/ClosedFluxElimination.lean`),
 `LGT.FermionFock.integral_electric` (`Realization/FermionVariation.lean`)
 
 Source: arXiv:2304.05916
@@ -503,8 +507,10 @@ The `ℤ₂` gauge Hamiltonian is `κ Σ_e (1 − X_e) − β Σ_p W_p`, with `X
 
 On any finite graph the circuit of CNOT gates from every vertex to its incident links turns the
 Gauss law into `σˣ_v = 1`. It sends the gauged product state to `|+⟩^{⊗V}` times the toric code
-state, up to the factor `2^{−|V|}`. The filtered states of the source are sent to `|+⟩^{⊗V}` times
-the toric code state with filters acting on the links.
+state, up to the factor `2^{−|V|}`, with the states `|+⟩ = |0⟩ + |1⟩` not normalized and the toric
+code state the sum over all `s ∈ ℤ₂^V` of the link configuration with the differences of `s`. The
+filtered states of the source are sent to `|+⟩^{⊗V}` times the toric code state with filters acting
+on the links.
 
 Lean: `LGT.Z2GaugeHiggs.gaussLaw_iff`, `LGT.Z2GaugeHiggs.cnot_gaugeAverage_vacuum`,
 `LGT.Z2GaugeHiggs.cnot_filtered` (`Examples/Z2GaugeHiggs.lean`)
@@ -614,7 +620,8 @@ those with given static charges. As `ℓ → ∞`:
   onto the corresponding eigenvectors converge in norm with error `O(1/ℓ)`.
 
 The gap statement applies to the hypercubic torus `(ℤ/L)^D` with `L ≥ 4`, without charges. The
-constants may depend on the lattice.
+constants may depend on the lattice, on `g`, on the set of fluxes and on the number of the
+eigenvalue.
 
 Lean: `LGT.SpinGauge.isBigO_eigenvalue_sub`, `LGT.SpinGauge.isBigO_gap_sub`,
 `LGT.SpinGauge.isBigO_spanProjection_sub`, `LGT.SpinGauge.hypercubic_gap`

@@ -85,8 +85,8 @@ of arXiv:1001.0344.
 ### Local indistinguishability of the four ground states
 
 Let `0 < a < l b/2`. For every `n`, products `O` of at most `n` operators `X_e` and at most `n`
-operators `W_p` in a ball of radius `L/8` satisfy, for the lowest states `ψ_s` of the four 't Hooft
-sectors, normalized,
+operators `W_p` in a ball of radius `L/8` satisfy, for all `L ≥ L₀(n)` and the lowest states `ψ_s`
+of the four 't Hooft sectors, normalized,
 
     ⟨ψ_s, O ψ_{s'}⟩ = 0 for s ≠ s' ,      |⟨ψ_s, O ψ_s⟩ - ⟨ψ_1, O ψ_1⟩| ≤ C_n e^{-cL} ,
 
@@ -164,15 +164,17 @@ Lean: `LGT.Z2.exists_macroscopicLocalOrder_axes` (`Examples/Z2Square/Macroscopic
 
 ### Squares up to the full side, readout and detection
 
-In the same rectangle, for `0 < η ≤ 1`, `ηL ≥ 8` and every operator `O` of norm at most one on a
-square of side `r` with `r + ηL ≤ L`, the compression of `O` to the span of the four states is
-scalar up to `A_η exp(-a_η L/(1 + log(1 + L)))`, with one four-state family for all `η`. At a fixed
-small error the least number of links of a coherent readout, and the detection distance, are between
-order `L` and order `L log L log log L`.
+In the same rectangle and for all large `L`, for `0 < η ≤ 1`, `ηL ≥ 8` and every operator `O` of
+norm at most one on a square of side `r` with `r + ηL ≤ L`, the compression of `O` to the span of
+the four states is scalar up to `A_η exp(-a_η L/(1 + log(1 + L)))`, with one four-state family for
+all `η`. At a fixed small error the least number of links of a coherent readout, and the detection
+distance, are between order `L` and order `L log L log log L`.
 
 Not proved: a value of `h₀`. The bound on the readout counts links, not gates.
 
-Lean: `LGT.Z2.exists_uniformMacroscopicOrder` (`Examples/Z2Square/CodeSquares.lean`).
+Lean: `LGT.Z2.exists_uniformMacroscopicOrder` (`Examples/Z2Square/CodeSquares.lean`);
+`LGT.AbelianFields.HasUniformCodeBounds.distance`,
+`LGT.AbelianFields.HasUniformCodeBounds.readout` (`Examples/AbelianFlow/AdaptiveReadout.lean`).
 
 See [macroscopic_order.md](../notes/macroscopic_order.md).
 
@@ -232,12 +234,12 @@ Lean: `LGT.Z2.exists_hasBoxDecay_of_criterion` (`Examples/Z2Square/TwoFieldOrder
 
 ### Preparing the low states of the toric code in two fields
 
-Let `a` lie in a fixed interval `|a| ≤ a₀` below the critical point and let the second field be at most
-a constant `h₀`, or the same with the two fields exchanged. For a squared fidelity `0 < F < 1` and all
-`L ≥ L₀(F)`, every normalized superposition of the four low states can be prepared with square gates of
-side `s`, for every `s` between an explicit threshold (at most `L/2`) and `L`, in depth at most
-`68 L/s` with at most `848 (L/s)²` gates. Every circuit from a product state with this fidelity has
-depth at least a constant times `L/s` and more than `L²/(72 s²)` gates.
+Let `a` lie in a fixed interval `|a| ≤ a₀` below the critical point and let the second field be at
+most a constant `h₀`, or the same with the two fields exchanged. For a squared fidelity `0 < F < 1`
+and all `L ≥ L₀(F)`, every normalized superposition of the four low states can be prepared with
+square gates of side `s`, for every `s` between an explicit threshold (at most `L/2`) and `L`, in
+depth at most `68 L/s` with at most `848 (L/s)²` gates. Every circuit from a product state with this
+fidelity has depth at least a constant times `L/s` and more than `L²/(72 s²)` gates.
 
 Lean: `LGT.Z2.exists_optimalCircuits` (`Examples/Z2Square/Preparation.lean`)
 
@@ -593,8 +595,10 @@ See [abelian_spectrum.md](../notes/abelian_spectrum.md).
 
 ### Distance and overlap with product states
 
-Let `q > 1`. The least number of links that carry an operator of norm at most one that the double
-code detects is exactly `L`, for every tolerance in `[0, 1)`. The largest squared overlap of a unit
+Let `q > 1`. Say that the double code detects an operator `O` up to `ε` if the compression of `O` to
+the code is within `ε` of a multiple of the identity in the operator norm. For every `0 ≤ ε < 1` the
+distance, that is, the least number of links that carry an operator of norm at most one that the
+code does not detect up to `ε`, is exactly `L`. The largest squared overlap of a unit
 vector of the code with a product state is exactly `q^{1-L²}`.
 
 Lean: `LGT.QuantumDouble.Cross.distance` (`Models/PureGauge/Double/Cross/Distance.lean`);
@@ -619,10 +623,10 @@ Let `q > 1`, and take as target any nonzero subspace of the double code.
   depth `d` of a nonadaptive channel from a separable input and the least depth `u` of a unitary
   circuit on the links satisfy `S ≤ 9d`, `d ≤ u ≤ 6S + 2` with `S = ⌊log₂ min(L, t)⌋ + ⌈L/t⌉`.
 * Number of gates. Let `L > 1`, pair gates of any range, at most `k ≥ 1` group symbols per wire
-  after each layer, and `1/q < F ≤ 1`. The least number `w` of operations, with adaptive choices and
-  also with postselection, satisfies `w ≥ 2L² - 1`, with equality for `k ≥ 2L`; in general the
-  excess over this minimum is of order `(L/min(k, 2L))²`, after rounding up to at least one
-  operation.
+  after each layer, a separable input, and `1/q < F ≤ 1`. The least number `w` of operations, with
+  adaptive choices and also with postselection, satisfies `w ≥ 2L² - 1`, with equality for `k ≥ 2L`;
+  in general the excess over this minimum is of order `(L/min(k, 2L))²`, after rounding up to at
+  least one operation.
 
 The bound on the depth concerns nonadaptive channels only.
 
@@ -659,8 +663,13 @@ summand of `G`. It is enough that for each elementary divisor of `H` a nonzero m
 tests; the matrices need not agree. `n` copies of `G` store `m` copies of `H` if and only if `m`
 times the multiplicity of each elementary divisor in `H` is at most `n` times that in `G`. Cyclic
 layers of order `p^k` store layers of order `p'^{k'}` only if the orders agree; for example, no
-number of layers of order `4` replaces one of order `2`, or conversely. A dual formula expresses the
-total shortfall as a maximum over admissible prices.
+number of layers of order `4` replaces one of order `2`, or conversely.
+
+At one prime `p` let `b_i`, `0 ≤ i < n`, be the multiplicity of `p^{i+1}` in `H` minus that in `G`.
+Count a positive `b_i` twice, add for each `m` the largest of `0` and the sums of the initial
+segments of `b_m, b_{m+1}, …`. This total shortfall is the maximum of `Σ_i x_i b_i` over the `x` for
+which there are `z_i ≥ 0` with `z_0 = 0`, `z_{i+1} ≤ z_i + 1` and `z_{i+1} ≤ x_i ≤ 2 z_{i+1}`. Only
+its vanishing is related to storage here; a positive value is an arithmetic quantity.
 
 Not proved: statements with extra memory or with a nonzero error. The realization by strips on a
 lattice requires a separate argument.
@@ -726,15 +735,18 @@ Lean: `LGT.Z2.hasSectorTower_of_products` (`Examples/IsingBoundary/PhysicalProdu
 
 ### Excitations at distinct momenta from a twist
 
-Let a finite spin system have a simple ground state and two commuting translations, of which the
-first equals the flip of all spins after one period, and let a family of local observables be odd
-under the flip. If each Fourier mode `p` of the family admits `K(p)` powers of its phase (short
-arcs, and bounds on the mean squared change under single flips), then there are at least `‖K‖₂/14`
-eigenstates, even under the flip, at distinct pairs of momenta, with energies strictly above the
-minimum and at most `u` above it. A single bound on the order in one window gives at least `M/14` of
-them. The combinatorial input is that the first `K(p)` multiples of distinct frequencies contain at
-least `‖K‖₂/14` distinct vectors. Without the resolution of both momenta there are counts of
-orthonormal even excitations, at least `M/4 - 1` or `M/28 - 1`.
+Let a finite spin system have a symmetric Hamiltonian that commutes with the flip of all spins, with
+a simple ground state `ψ`, invariant under the flip, such that for every function `f` of the spins
+the energy form of `fψ` above the minimum is at most `b Σ |ψ(x) ψ(x')| |f(x') − f(x)|²`, `b ≥ 0`,
+the sum over the configurations `x` and their single flips `x'`. Let `H` and `ψ` be invariant under
+two translations, of which the first equals the flip of all spins after one period, and let a family
+of local observables be odd under the flip. If each Fourier mode `p` of the family admits `K(p)`
+powers of its phase (short arcs, and bounds on the mean squared change under single flips), then
+there are at least `‖K‖₂/14` eigenstates, even under the flip, at distinct pairs of momenta, with
+energies strictly above the minimum and at most `u` above it. A single bound on the order in one
+window gives at least `M/14` of them. The combinatorial input is that the first `K(p)` multiples of
+distinct frequencies contain at least `‖K‖₂/14` distinct vectors. Without the resolution of both
+momenta there are counts of orthonormal even excitations, at least `M/4 - 1` or `M/28 - 1`.
 
 The theorems assume the indicated twist, symmetries, flip estimates and order. Energies at distinct
 momenta may coincide.

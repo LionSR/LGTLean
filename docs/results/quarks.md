@@ -82,11 +82,11 @@ condition on the electric couplings and on the on-site energies. `Q` is the numb
 
 ### A bound on the gap on a ring
 
-Let the lattice have a periodic direction of length `L`, with `A` links along it in each step,
-`|t_e| ≤ t₀` on these links, and let `NL` not divide `Q`. Then a ground state with `Q` fermions and
-the gap `γ` has `γ ≤ 4π² t₀ A/(NL)`. For massless quarks with a real amplitude `t` on a ring of even
-length, every ground state with a gap `γ` above it among all gauge-invariant states has
-`γ ≤ 4π² |t|/(NL)`, without a condition on `Q`.
+Let the lattice have a periodic direction of length `L`, with `A` links along it in each step and no
+plaquette that winds around it, `|t_e| ≤ t₀` on these links, and let `NL` not divide `Q`. Then a
+ground state with `Q` fermions and the gap `γ` has `γ ≤ 4π² t₀ A/(NL)`. For massless quarks with a
+real amplitude `t` on a ring of even length, every ground state with a gap `γ` above it among all
+gauge-invariant states has `γ ≤ 4π² |t|/(NL)`, without a condition on `Q`.
 
 The next level may be a second vacuum, as at strong coupling for `N ≥ 3`.
 
@@ -101,8 +101,9 @@ The method is the argument of Lieb, Schultz and Mattis with the center of `SU(N)
 
 On `(ℤ/L)^d`, `d ≥ 1`, let `|β_p|, |t_e| ≤ β₀`. For every `γ > 0` there is `L₀(N, d, β₀, γ)` such
 that for `L ≥ L₀` a ground state with the gap `γ` has `NL ∣ Q`. More precisely
-`|exp(2πi Q/(NL)) − 1| ≤ C L^d exp(−c L^{1/2})`, and a bound of this kind holds on every lattice
-with a periodic direction.
+`|exp(2πi Q/(NL)) − 1| ≤ C L^d exp(−c L^{1/2})`. A bound of this kind holds on every lattice with a
+periodic direction if each plaquette lies in two neighbouring layers and the number of sites of a
+term and of terms at a site is bounded; the constants depend on this bound.
 
 The gap is a hypothesis. The theorem does not decide between no gap and several vacua. At half
 filling with even `L` and `d ≥ 2` the number per layer is an integer and the theorem says nothing.
@@ -152,7 +153,18 @@ basis `φ_A`, `φ_B` that works for all vertices: the mean of `n_v/N` in `φ_A` 
 the even vertices and at most `ε` at the odd ones, conversely in `φ_B`, and the matrix elements
 between the two are at most `ε`.
 
-Lean: `LGT.YangMills.exists_hasTwoVacua_torus`; for every large connected lattice with two colours
+The same holds, with the gap `(1−ε) wN j` and the splitting `6(|E| + |V|) exp(−|V|/2) j`, on every
+connected lattice with at least `n₀` vertices that is *two-coloured* in the following sense, `x₀`
+and `n₀` dependent on `N, K, ε` and on the numbers `k, k', q, w`:
+
+- each link joins two vertices of different colours, and `|E| + |V| = q|V|`;
+- a plaquette has four different links, and no two plaquettes have the same links;
+- a plaquette or hopping term acts on at most `k` links and vertices, and at most `k'` of these
+  terms act on a given one;
+- in every filling of the vertices with `0` or `N` fermions other than the two alternating ones, at
+  least `w ≥ 1` links have two empty or two full ends. On the torus `w = 2d`.
+
+Lean: `LGT.YangMills.exists_hasTwoVacua_torus`; on two-coloured lattices
 `LGT.YangMills.IsQuarkLinkBasis.exists_hasTwoVacua_specialUnitary`
 (`Examples/MasslessVacuaTorus.lean`). That the hypotheses of the general theorems hold for `SU(N)`:
 `LGT.YangMills.exists_quarkModel_specialUnitary` (`Examples/MasslessVacuaTorus.lean`).
@@ -196,10 +208,13 @@ Add the staggered mass `m n_v` on one sublattice and `m(N − n_v)` on the other
   `(1+ε) m N L^d + 6(d+1) L^d exp(−L^d/2) j`, and all other energies are at least `(1−ε) 2dN j`
   above the lowest.
 
-At least one of the two conditions holds. For fixed `m` and a large torus the gap is `(1−ε) 2dN j`,
-so it does not close with `m`.
+At least one of the two conditions holds. For fixed `m` and a large torus the gap is at least
+`(1−ε) 2dN j`, so it does not close with `m`.
 
-Lean: `LGT.YangMills.exists_lowStates_torus_mass`; on large connected lattices with two colours
+On the two-coloured lattices of the first entry the two statements hold with `w` in place of `2d`,
+`|V|` in place of `L^d` and `q` in place of `d + 1`.
+
+Lean: `LGT.YangMills.exists_lowStates_torus_mass`; on two-coloured lattices
 `LGT.YangMills.IsQuarkLinkBasis.exists_lowStates_specialUnitary_mass`
 (`Examples/MassiveVacuumTorus.lean`).
 
@@ -208,9 +223,10 @@ Note: [two patterns with a mass](../conjectures/two_pattern_gap_with_mass.md).
 ### A first-order transition at zero mass
 
 Let the mass term be `m Σ_v χ_v (n_v − N/2)`, `χ_v = ±1`, `0 < |m| ≤ x₀θ`, `0 < ε < 1`. For fixed
-couplings and every large even `L` there is one ground state, with the gap `(1−ε) 2dN j`. Its
-staggered density is at least `1−ε` at every vertex for `m > 0` and at most `−(1−ε)` for `m < 0`.
-The ground energy satisfies `E(m) ≤ E(0) − (1−ε)|m| N L^d/2 + δ` for every `δ > 0` and large `L`.
+couplings and every large even `L` there is one ground state, with a gap of at least
+`(1−ε) 2dN j`. Its staggered density is at least `1−ε` at every vertex for `m > 0` and at most
+`−(1−ε)` for `m < 0`. The ground energy satisfies `E(m) ≤ E(0) − (1−ε)|m| N L^d/2 + δ` for every
+`δ > 0` and large `L`.
 
 As `ε` does not depend on `m`, limit points of the density for `L → ∞` jump by at least `2(1−ε)` at
 `m = 0`. Not proved: the existence of the limit `L → ∞`. The size from which the bounds hold grows
@@ -231,8 +247,23 @@ equivalent to an operator that is a constant `E` up to `η` on the functions on 
 least `E + (1 − C a₁)γ₀ − η` on the complement. If `2η < (1 − C a₁)γ₀` and the energies tend to
 infinity, there are exactly as many low eigenvectors as patterns, with energies within `2η`.
 
-A second version treats a vacuum and a false vacuum whose energies per site differ by a small `μ`,
-with constants that do not depend on `μ`.
+A second version treats a vacuum `a` and a false vacuum `q`, with constants that do not depend on
+the small difference `μ > 0` of their energies per site. It assumes, for a class of sets such as the
+connected ones and for a smaller class of *small* sets `X`, and with a fixed `0 < ϑ ≤ 1`:
+
+- the energy of `q` in a set `X` of the class is at least `ϑμ|X|`, and without weights of the `h_b`
+  at most `J` if `X` is small; if the energies of a configuration in `X` are not those of `a`, nor,
+  for small `X`, those of `q`, they add up to at least `ϑJ`, and differ from those of `q` by at
+  least `J` if `X` is small;
+- the local operators are constant on `a` and on `q`, do not connect them on small sets with fewer
+  than `n₀` sites, and from `q` reach only configurations with a comparable change of the energy;
+- a unitary symmetry exchanges `a` and `q` on small sets, changes the energy there by at most `μ|X|`
+  and the `V_X` by a fraction `μ/J` of their bounds;
+- finitely many configurations have energies of at most `m`, and the functions that vanish on them
+  have energies of at least `Δ₀`, with `(1 + C a₁) m + 2η < (1 − C a₁) Δ₀`.
+
+Then there are as many low levels as these configurations, in an interval of the length
+`(1 + C a₁) m + 2η`, and all other energies are at least `(1 − C a₁) Δ₀` above its lower end.
 
 Lean: `LGT.PatternGap.exists_gap` (`Reduction/PatternGap.lean`),
 `LGT.PatternGap.exists_isGappedGroundSpaceOn` (`Reduction/PatternVacua.lean`),
@@ -257,7 +288,10 @@ Lean: `LGT.YangMills.IsQuarkLinkBasis.exists_exp_badLink_le_torus`,
 `LGT.YangMills.IsLinkBasis.exists_tsum_exp_badLink_le` (`Examples/MasslessWalls.lean`),
 `LGT.YangMills.IsQuarkLinkBasis.exists_sum_mean_badLink_le_torus`,
 `LGT.YangMills.IsLinkBasis.exists_sum_mean_badLink_le` (`Examples/MasslessThermal.lean`). The second
-theorem in each module is for every large connected lattice with two colours.
+theorem in each module is for the two-coloured lattices of the first entry on massless quarks,
+without the condition on `w`, and for compact groups of matrices of determinant one with `c > 0`
+whose link variable has the same first and second moments as for `SU(N)`, `N ≥ 3`, if a charge
+conjugation commutes with all terms.
 
 ### Long-range order from reflection positivity
 
@@ -316,13 +350,14 @@ Lean: `LGT.YangMills.IsQuarkLinkBasis.exists_thermal_firstOrderTransition_of_non
 
 ### Exponential decay of correlations at higher temperature
 
-For every compact matrix group and every `d` there are `ε₀, y₀ > 0` such that for hopping amplitudes
-and plaquette coefficients of absolute value at most `θ` and `θ/ε₀ ≤ T ≤ a/y₀` the correlations of
-even operators decay exponentially with the distance, uniformly in the volume, for arbitrary masses.
-(If the matrices do not have determinant one, a vertex with a negative mass carries the inverse
-determinant as a background charge.) For massless quarks and `SU(N)`, `N ≥ 2`, real couplings of any
-sign and even `L`, the staggered density has the mean zero, and `|⟨ρ_v ρ_w⟩| ≤ C exp(−|v − w|)` for
-`v ≠ w`, with `C` dependent on `N` only.
+For every compact matrix group for which `E_e²` has a least nonzero eigenvalue `c > 0` on a link,
+and every `d`, there are `ε₀, y₀ > 0` such that for hopping amplitudes and plaquette coefficients of
+absolute value at most `θ` and `θ/ε₀ ≤ T ≤ a/y₀` the correlations of even operators decay
+exponentially with the distance, uniformly in the volume, for arbitrary masses. (If the matrices do
+not have determinant one, a vertex with a negative mass carries the inverse determinant as a
+background charge.) For massless quarks and `SU(N)`, `N ≥ 2`, real couplings of any sign and even
+`L`, the staggered density has the mean zero, and `|⟨ρ_v ρ_w⟩| ≤ C exp(−|v − w|)` for `v ≠ w`, with
+`C` dependent on `N` only.
 
 The window is not empty if `θ` is small against `a`. Nothing is said for `T` below `θ/ε₀` or above
 `a/y₀`.
@@ -330,8 +365,9 @@ The window is not empty if `θ` is small against `a`. Nothing is said for `T` be
 Lean: `LGT.YangMills.exists_staggered_correlation_le_torus`,
 `LGT.YangMills.IsLinkBasis.exists_covariance_le_torus`,
 `LGT.YangMills.IsLinkBasis.exists_covariance_le_torus_mass` (`Examples/ThermalDisorderTorus.lean`);
-on a general lattice `LGT.YangMills.IsLinkBasis.norm_covariance_le`
-(`Examples/ThermalDisorder.lean`).
+on a lattice with at most four links in a plaquette, with a bounded number of terms at a vertex and
+masses `M_v ≥ 0` that vanish in a gauge-invariant state,
+`LGT.YangMills.IsLinkBasis.norm_covariance_le` (`Examples/ThermalDisorder.lean`).
 
 Source: the method is standard for finite-dimensional sites without a Gauss law (arXiv:1309.0816).
 Note: [disorder at positive temperature](../conjectures/thermal_disorder.md).
@@ -424,8 +460,9 @@ Let `N ≥ 3`, `d ≥ 1`, `4d ∣ L`, `|t_e| = τ ≤ θ`, `|β_p| ≤ θ` equal
 
 the repulsion of two baryons with a common neighbour. There is `μ_c` with `|μ_c − μ₂| ≤ C₀θ⁴/Δ³`
 and, with `x_k = μ_c + (2dW/N)k`, the following holds. For `x_{k−1} < μ < x_k`, `k = 0, …, 2d`,
-where the lower end is absent for `k = 0` and the upper one for `k = 2d`, the number of quarks is
-`n₀(1 + k/(2d))` up to `C₀θ⁵|V|/Δ⁴` divided by the distance of `μ` to the nearer end.
+where the lower end is `−(M − δ)` for `k = 0`, with `δ` as in the first entry of this section, and
+the upper end is absent for `k = 2d`, the number of quarks is `n₀(1 + k/(2d))` up to `C₀θ⁵|V|/Δ⁴`
+divided by the distance of `μ` to the nearer end.
 
 The steps are visible if `θ⁵/Δ⁴` is small compared with `W`. Not proved: uniqueness, a gap or a
 crystal at the intermediate densities for `d ≥ 2`, and any staircase for `N = 2`.
@@ -463,8 +500,9 @@ The function `μ_c(a, M, τ)` is defined from the energy of one full vertex in t
 of the hopping, which is the same in all lattices that contain the neighbourhood of the vertex. It
 satisfies `|μ_c − (M + 2τ²/(2M + σ))| ≤ C₀τ⁴/Δ³`.
 
-Lean: `LGT.YangMills.quarkOnset`, `LGT.YangMills.IsQuarkLinkBasis.exists_onset`
-(`Examples/QuarkMatterOnsetRing.lean`), `LGT.YangMills.MatterSites.fillingEnergy_oneFilled_sub_map`
+Lean: `LGT.YangMills.quarkOnset`, `LGT.YangMills.abs_quarkOnset_sub_le`,
+`LGT.YangMills.IsQuarkLinkBasis.exists_onset` (`Examples/QuarkMatterOnsetRing.lean`),
+`LGT.YangMills.MatterSites.fillingEnergy_oneFilled_sub_map`
 (`Examples/FreeVertexEmbedding.lean`).
 
 ### A crystal of baryons for `4 ∣ L`
@@ -486,8 +524,8 @@ Lean: `LGT.YangMills.exists_crystal_spectrum` (`Examples/QuarkMatterCrystalSpect
 
 ### Half a baryon for `L ≡ 2` modulo 4
 
-Let `ε, ε' > 0`, `L > 4` and `8L exp(−L/4) ≤ εε'`. The number of quarks in the ground state of
-`H − μ𝒩` is
+Let `0 < ε < 1`, `ε' > 0`, `L > 4` and `8L exp(−L/4) ≤ εε'`. The number of quarks in the ground
+state of `H − μ𝒩` is
 
 - `3NL/4` if `4 ∣ L` and `ε'W ≤ h ≤ (2−ε')W`; other numbers cost at least `(1−ε) min(h, 2W − h)`;
 - `3NL/4 − N/2` if `L ≡ 2` and `ε'W ≤ h ≤ (1−ε')W`; other numbers cost at least
@@ -505,10 +543,10 @@ without gauge theory `LGT.PatternGap.IsLocallyBalanced.hasSplitting`
 
 ### A band of `L/2` states, one for each position of the wall
 
-For `L ≡ 2` modulo 4, `ε < 1/2` and `h` in one of the last two windows, let `D` be `min(h, W − h)`
-or `min(h − W, 2W − h)`. Then `H − μ𝒩` has exactly `L/2` eigenvalues, with multiplicity, below
-`E₀ + (1−ε)D`, and all of them lie in `[E₀, E₀ + εD]`. The gap above the band does not depend on
-`L`. The motion of a wall inside the band is open.
+Under the conditions of the previous entry, for `L ≡ 2` modulo 4, `ε < 1/2` and `h` in one of the
+last two windows, let `D` be `min(h, W − h)` or `min(h − W, 2W − h)`. Then `H − μ𝒩` has exactly
+`L/2` eigenvalues, with multiplicity, below `E₀ + (1−ε)D`, and all of them lie in `[E₀, E₀ + εD]`.
+The gap above the band does not depend on `L`. The motion of a wall inside the band is open.
 
 Lean: `LGT.YangMills.exists_wall_spectrum` (`Examples/QuarkMatterWallBand.lean`).
 
@@ -541,9 +579,9 @@ least number of fixed sites that suffices to test each position separately, with
 numbers at two of the sites and an error below one half.
 
 Lean: `LGT.YangMills.MatterSites.IsWallShape.arc_le_ring` (`Examples/QuarkWall/RingArc.lean`),
-`LGT.YangMills.MatterSites.IsWallShape.readout_cost_ring` (`Examples/QuarkWall/RingReadout.lean`).
-,
-`LGT.YangMills.MatterSites.IsWallShape.readout_iff` (`Examples/QuarkWall/WallReadout.lean`)
+`LGT.YangMills.MatterSites.IsWallShape.readout_cost_ring` (`Examples/QuarkWall/RingReadout.lean`),
+`LGT.YangMills.MatterSites.IsWallShape.readout_iff` (`Examples/QuarkWall/WallReadout.lean`).
+
 ### Crossing of the two wall sectors
 
 Let `L ≡ 2` modulo 4, `L > 4`, `0 < ε < 1/32`, `8L exp(−L/4) ≤ ε/2`, and write `h = (1/2 + u)W`,
@@ -623,8 +661,8 @@ Note: [`SU(N)` string breaking](../conjectures/sun_string_breaking.md).
   `|2M − ka| ≥ ω` and `2M ≥ (k − 1/4)a`, the amplitude of the bare string is at least
   `1 − 72θ²/(aω)` for all times.
 - In the second case the breaking also takes a long time: for `M ≥ 240J`, `J = 2 exp(2)(a + 2θ)`,
-  the probability of the broken string stays small for times exponentially long in `M/J`. This needs
-  strings of some thousand links to apply at the resonance.
+  the probability of the broken string is at most a constant times `θ²/(aM)` for times exponentially
+  long in `M/J`. This needs strings of some thousand links to apply at the resonance.
 
 Lean: `LGT.SU2OpenChain.exists_string_breaking`, `LGT.SU2OpenChain.string_survival_ge`,
 `LGT.SU2OpenChain.exists_isSchroedingerCurve` (`Examples/SU2StringBreaking.lean`),
@@ -698,8 +736,8 @@ energy together change per vertex by at most `(4π + 192π²N)h²/M + 32J(1 + 3J
 
 On an open chain where every nonzero flux has the energy `a`, start from a state without quarks and
 with flux on every link, such as the bare string for `ℤ₂`. With `|t_e| ≤ t₀` and `M ≥ 240J`,
-`J = 2 exp(2)(a + 2t₀N)`, the mean fraction of the links without flux is of the order `t₀²/(aM)` for
-times exponentially long in `M/J`, uniformly in the length, with explicit constants.
+`J = 2 exp(2)(a + 2t₀N)`, the mean fraction of the links without flux is at most of the order
+`t₀²/(aM)` for times exponentially long in `M/J`, uniformly in the length, with explicit constants.
 
 These are averages over the lattice, not bounds for a single link. For groups with several electric
 energies a loss of flux could be balanced by links with a higher flux.
@@ -737,7 +775,8 @@ lowest state.
 
 Lean: `LGT.YangMills.exists_metastable_string` (`Examples/MetastableString.lean`),
 `LGT.YangMills.exists_isLongLivedString_specialUnitary` (`Examples/StringLifetime.lean`). For
-compact groups of matrices of determinant one and any nontrivial irreducible charge
+compact groups of matrices of determinant one in which every link with flux has an energy of at
+least `σ = ac`, `c > 0`, and any nontrivial irreducible charge
 `LGT.YangMills.MatterSites.exists_isLongLivedString` (`Examples/StringLifetime.lean`),
 `LGT.YangMills.MatterSites.exists_dressed_string` (`Examples/StringDressing.lean`),
 `LGT.YangMills.MatterSites.IsLongLivedString.le_energyForm` (`Examples/StringMetastable.lean`). On
@@ -762,9 +801,10 @@ parallel to an axis are not covered.
 
 Lean: `LGT.YangMills.exists_metastable_string_torus` (`Examples/MetastableStringTorus.lean`),
 `LGT.YangMills.exists_metastable_string_specialUnitary` (`Examples/StringLifetimeTorus.lean`); for
-compact groups with a central element that acts nontrivially in the representation of least energy
-`LGT.YangMills.exists_isMetastableString` (`Examples/StringLifetimeTorus.lean`); without gauge
-theory `LGT.IsGappedReference.exists_metastable` (`Reduction/GappedReferenceDynamics.lean`).
+compact groups of matrices of determinant one with a central element that acts nontrivially in the
+representation of least positive energy `LGT.YangMills.exists_isMetastableString`
+(`Examples/StringLifetimeTorus.lean`); without gauge theory
+`LGT.IsGappedReference.exists_metastable` (`Reduction/GappedReferenceDynamics.lean`).
 
 Note: [lifetime of a string](../conjectures/string_lifetime.md).
 
@@ -776,12 +816,14 @@ a gauge-invariant unit vector `Φ`, close to the bare meson, such that for all t
 probability that a vertex has another number of quarks, or a link another representation, than in
 the bare meson is at most `K(θ/σ + θs(1 + vθs)X)`. Gauge-invariant local observables that conserve
 the fermion number change by at most a constant times `θs(1 + vθs)X`. The constants do not depend on
-`ℓ` and `L`. The energy of the meson is not a local minimum.
+`ℓ` and `L`. That the energy of the meson is not a local minimum is a remark that is not in
+Lean.
 
 For `d ≥ 2` the statement is false for a straight meson, by an argument on paper that is not in
 Lean.
 
-Lean: `LGT.YangMills.exists_frozen_meson_specialUnitary`; for compact groups
+Lean: `LGT.YangMills.exists_frozen_meson_specialUnitary`; for compact groups with irreducible
+matrices of determinant one and a nonzero energy of a link in this representation
 `LGT.YangMills.MatterSites.exists_isFrozenMeson` (`Examples/FrozenMeson.lean`),
 `LGT.YangMills.MatterSites.meson_gap` (`Examples/MesonGap.lean`).
 
@@ -800,7 +842,7 @@ a set `Y` of links and vertices and all `s ≥ 0`
 
 So for `L ≥ j/m` the wrong density stays for a time that is exponentially long in `(j/m)^d`, up to a
 constant in the exponent, although the energy of `Φ` grows with the volume. `C` depends on
-`N, d, K, ε` only.
+`N, d, K, ε` only, `v` on `N, d, K, θ` only.
 
 Lean: `LGT.YangMills.exists_falseVacuum_lifetime_torus` (`Examples/FalseVacuumLifetime.lean`);
 without gauge theory `LGT.PatternGap.exists_falseVacuum` (`Reduction/FalseVacuumTerms.lean`),
