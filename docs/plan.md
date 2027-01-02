@@ -3442,7 +3442,9 @@ Stage 16, started:
   At that field the lowest state of each regime persists for a time that is exponentially large in `L^d`,
   `LGT.Hypercubic.IsTransition.persistence` (`Examples/CubePersistence.lean`, `Models/PureGauge/TwoFieldPersistence.lean`).
   The distance of the two levels is also at least `e^{-C L^d}`: `LGT.Hypercubic.IsTransition.splitting`
-  (`Examples/CubeSplitting.lean`, `Models/PureGauge/TwoFieldSplitting.lean`, `Net/SplittingLowerBound.lean`). **The curve `a ↦ h_c(a)` of these transitions, with a way around its
+  (`Examples/CubeSplitting.lean`, `Models/PureGauge/TwoFieldSplitting.lean`, `Net/SplittingLowerBound.lean`).
+  **On the infinite lattice `ℤ^d` two translation invariant ground states coexist at `h_c`**:
+  `LGT.Hypercubic.IsTransition.exists_two_states` (`Examples/GroupLattice/{ShiftLattice,LimitStates,TwoStates}.lean`). **The curve `a ↦ h_c(a)` of these transitions, with a way around its
   end**: `LGT.Hypercubic.exists_transition_line` (`Examples/TransitionLineDimensions.lean`), and for `d = 2`
   `LGT.GroupElement.exists_transition_line` (`Examples/TransitionLine.lean`).
   **One ground state with a gap on both sides of the line, in every dimension `d ≥ 2`**, for `d a > d (d - 1) / 2 b` and

@@ -429,6 +429,9 @@ import LGTLean.Examples.GlueballWindows
 import LGTLean.Examples.GraphFermionNetwork
 import LGTLean.Examples.GroupChargeEnergy
 import LGTLean.Examples.GroupChargeGap
+import LGTLean.Examples.GroupLattice.LimitStates
+import LGTLean.Examples.GroupLattice.ShiftLattice
+import LGTLean.Examples.GroupLattice.TwoStates
 import LGTLean.Examples.GroupPlane.Potential
 import LGTLean.Examples.GroupPlane.TorusStates
 import LGTLean.Examples.GroupPlane.TwoFieldPotential
@@ -1899,6 +1902,7 @@ import LGTLean.Models.PureGauge.DoubleLogic
 import LGTLean.Models.PureGauge.DoublePreparation
 import LGTLean.Models.PureGauge.ElectricEnergies
 import LGTLean.Models.PureGauge.LargeGroupEnergy
+import LGTLean.Models.PureGauge.LatticePotential
 import LGTLean.Models.PureGauge.LoopNorm
 import LGTLean.Models.PureGauge.MagneticGroundSpace
 import LGTLean.Models.PureGauge.MagneticSpectrum
@@ -1936,6 +1940,7 @@ import LGTLean.Models.PureGauge.TwoFieldHamiltonian
 import LGTLean.Models.PureGauge.TwoFieldHistory
 import LGTLean.Models.PureGauge.TwoFieldPersistence
 import LGTLean.Models.PureGauge.TwoFieldSplitting
+import LGTLean.Models.PureGauge.TwoFieldSymmetry
 import LGTLean.Models.PureGauge.VisibleCharge
 import LGTLean.Models.PureGauge.WeakCouplingInformation
 import LGTLean.Models.QKogutSusskind.Defs
@@ -2979,6 +2984,7 @@ import LGTLean.Net.CosineSlope
 import LGTLean.Net.CovariantBasis
 import LGTLean.Net.CovariantShift
 import LGTLean.Net.CoverPaths
+import LGTLean.Net.CoverPotential
 import LGTLean.Net.CriticalBoxes
 import LGTLean.Net.Crossing.BandProjection
 import LGTLean.Net.Crossing.BandWeight
@@ -3659,6 +3665,7 @@ import LGTLean.Net.PhaseTraceRates
 import LGTLean.Net.PhaseTransport
 import LGTLean.Net.PhaseWired
 import LGTLean.Net.PingPongCount
+import LGTLean.Net.PlacedStates
 import LGTLean.Net.PlanarClusters
 import LGTLean.Net.PlaneContours
 import LGTLean.Net.PlaquetteInfluence
