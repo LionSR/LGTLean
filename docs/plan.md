@@ -3446,7 +3446,9 @@ Stage 16, started:
   **On the infinite lattice `ℤ^d` two translation invariant ground states coexist at `h_c`**:
   `LGT.Hypercubic.IsTransition.exists_two_states` (`Examples/GroupLattice/{ShiftLattice,LimitStates,TwoStates}.lean`).
   At every other field there is one with exponentially decaying correlations:
-  `LGT.Hypercubic.IsTransition.exists_clustering_state` (`Examples/GroupLattice/Clustering.lean`). **The curve `a ↦ h_c(a)` of these transitions, with a way around its
+  `LGT.Hypercubic.IsTransition.exists_clustering_state` (`Examples/GroupLattice/Clustering.lean`).
+  The two states at `h_c` have such correlations as well, and each is extremal among the translation invariant states:
+  `LGT.Hypercubic.IsTransition.exists_two_extremal_states` (`Examples/GroupLattice/ExtremalStates.lean`, `Net/ExtremalStates.lean`). **The curve `a ↦ h_c(a)` of these transitions, with a way around its
   end**: `LGT.Hypercubic.exists_transition_line` (`Examples/TransitionLineDimensions.lean`), and for `d = 2`
   `LGT.GroupElement.exists_transition_line` (`Examples/TransitionLine.lean`).
   **One ground state with a gap on both sides of the line, in every dimension `d ≥ 2`**, for `d a > d (d - 1) / 2 b` and

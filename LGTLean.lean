@@ -430,6 +430,7 @@ import LGTLean.Examples.GraphFermionNetwork
 import LGTLean.Examples.GroupChargeEnergy
 import LGTLean.Examples.GroupChargeGap
 import LGTLean.Examples.GroupLattice.Clustering
+import LGTLean.Examples.GroupLattice.ExtremalStates
 import LGTLean.Examples.GroupLattice.LimitStates
 import LGTLean.Examples.GroupLattice.ShiftLattice
 import LGTLean.Examples.GroupLattice.TwoStates
@@ -3079,6 +3080,7 @@ import LGTLean.Net.ExponentialFamily
 import LGTLean.Net.ExponentialMoment
 import LGTLean.Net.ExponentialSeries
 import LGTLean.Net.ExponentialTails
+import LGTLean.Net.ExtremalStates
 import LGTLean.Net.FactorClusters
 import LGTLean.Net.FactorExploration
 import LGTLean.Net.FermionModes

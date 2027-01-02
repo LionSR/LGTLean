@@ -142,6 +142,17 @@ theorem level_le {L : ℕ} [NeZero L] (hL : 2 * ((Y.sup fun y ↦ size y.1) + R)
 
 /-! ### Clustering -/
 
+/-- **Exponential clustering** of a functional `ω` with the constant `C` and the rate `κ`: for
+operators `B` and `X` on sets of links at the distance `2 r`,
+`|ω(B X) - ω(B) ω(X)| ≤ C (|Z| + 1) ‖B‖ ‖X‖ e^{- κ r}`, `|Z|` the number of the links of `X`. -/
+def Clusters {G : Type*} (C κ : ℝ) (ω : quasiLocalStarAlgebra ((Fin d → ℤ) × Fin d) G →L[ℂ] ℂ) :
+    Prop :=
+  ∀ {Y Z : Finset ((Fin d → ℤ) × Fin d)} {r : ℕ}, 1 ≤ r →
+    (∀ y ∈ Y, ∀ z ∈ Z, 2 * r ≤ size (z.1 - y.1)) →
+    ∀ {B X : quasiLocalStarAlgebra ((Fin d → ℤ) × Fin d) G}, B.val ∈ (configNet _ G).region Y →
+      X.val ∈ (configNet _ G).region Z →
+      ‖ω (B * X) - ω B * ω X‖ ≤ C * (#Z + 1) * ‖B‖ * ‖X‖ * Real.exp (-κ * r)
+
 /-- **A uniform gap on the tori gives exponential clustering in the limit.** -/
 theorem exists_clustering_limit (hd : 0 < d) {g v : ℝ} (hg : 0 < g) (hv : 0 < v) :
     ∃ C κ : ℝ, 0 < C ∧ 0 < κ ∧ ∀ {G : Type} [Group G] [Fintype G] [DecidableEq G] {a b J : ℝ}
@@ -154,11 +165,7 @@ theorem exists_clustering_limit (hd : 0 < d) {g v : ℝ} (hg : 0 < g) (hv : 0 < 
       ∀ {ω : quasiLocalStarAlgebra ((Fin d → ℤ) × Fin d) G →L[ℂ] ℂ},
       (∀ X, Tendsto (fun n ↦ ⟪placed (torusPlacement G hd (L n)).link fun g ↦ f n g,
         X.val (placed (torusPlacement G hd (L n)).link fun g ↦ f n g)⟫_ℂ) atTop (𝓝 (ω X))) →
-      ∀ {Y Z : Finset ((Fin d → ℤ) × Fin d)} {r : ℕ}, 1 ≤ r →
-      (∀ y ∈ Y, ∀ z ∈ Z, 2 * r ≤ size (z.1 - y.1)) →
-      ∀ {B X : quasiLocalStarAlgebra ((Fin d → ℤ) × Fin d) G}, B.val ∈ (configNet _ G).region Y →
-        X.val ∈ (configNet _ G).region Z →
-        ‖ω (B * X) - ω B * ω X‖ ≤ C * (#Z + 1) * ‖B‖ * ‖X‖ * Real.exp (-κ * r) := by
+      Clusters C κ ω := by
   obtain ⟨C, κ, hC, hκ, H⟩ := exists_clustering_twoField (k := 2 * d + 4) (D := 2 * d + 2) hg hv
     (by omega) (by omega)
   refine ⟨C, κ, hC, hκ, fun {G} _ _ _ {a b J h} hb hJ {L} _ hL {E₀ f} hn hf hgap {ω} hω {Y Z r} hr
@@ -220,11 +227,7 @@ theorem IsTransition.exists_clustering_state (hd : 2 ≤ d) {e : ℝ → ℝ} {a
       ∃ ω : quasiLocalStarAlgebra ((Fin d → ℤ) × Fin d) G →L[ℂ] ℂ,
         ManyBody.IsGroundState (latticeDynamics d G a b J h) ω ∧
         (∀ z X, ω (translate G z X) = ω X) ∧
-        ∀ {Y Z : Finset ((Fin d → ℤ) × Fin d)} {n : ℕ}, 1 ≤ n →
-          (∀ y ∈ Y, ∀ z ∈ Z, 2 * n ≤ size (z.1 - y.1)) →
-          ∀ {B X : quasiLocalStarAlgebra ((Fin d → ℤ) × Fin d) G},
-            B.val ∈ (configNet _ G).region Y → X.val ∈ (configNet _ G).region Z →
-            ‖ω (B * X) - ω B * ω X‖ ≤ C * (#Z + 1) * ‖B‖ * ‖X‖ * Real.exp (-κ * n) := by
+        Clusters C κ ω := by
   have hd0 : 0 < d := by omega
   obtain ⟨C, κ, hC, hκ, hcl⟩ := exists_clustering_limit (d := d) hd0 hg
     (by positivity : 0 < |b| + |J| + 1)
