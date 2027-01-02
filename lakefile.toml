@@ -35,6 +35,6 @@ srcDir = "comparator"
 roots = []
 globs = [
   "CompactQEDAreaLaw.+", "Linearization.+", "NoncompliantProtection.+", "OneLinkLargeN.+",
-  "OrbifoldLimit.+", "PhysicalDimension.+", "QuantumLinkScars.+", "TruncatedU1Chain.+",
-  "UniformControl.+"
+  "OrbifoldLimit.+", "PhysicalDimension.+", "PlanarAreaLaw.+", "QuantumLinkScars.+",
+  "TruncatedU1Chain.+", "UniformControl.+"
 ]
