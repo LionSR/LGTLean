@@ -6,11 +6,29 @@ Authors: LGTLean contributors
 import LGTLean.Examples.IsingBoundary.Routing
 
 /-!
-# Routing on the square torus
+# Routing pair moves on the square torus
 
-For a fixed displacement we sum over all starting vertices before
-estimating the cost. At every step of an axial route, translation
-therefore gives exactly the sum of the energies on parallel bonds.
+Let `V = (ℤ/L)²`, written `Fin 2 → ZMod L`. Subsets of a finite set `V` are written as indicator
+functions `u : V → ZMod 2`, so that symmetric difference is addition, and
+`pairCharge x y = δ_x + δ_y` is the pair `{x, y}` (empty if `x = y`). For a function `h` of subsets
+and a map `f` to a metric space, `directedEnergy h f x y = ∑_u h(u)² dist(f u, f(u + δ_x + δ_y))²`
+is the energy of the moves by `{x, y}`, and `pairEnergy univ h f` is the sum over all pairs `x, y`
+of the energies with the smaller weight `min (h(u)², h(u + δ_x + δ_y)²)`.
+
+Assume `AxisBound h m`: `m² h(u)² ≤ h(u + δ_x + δ_y)²` for all `u` and all `x, y` in the same row or
+column. Then `m² pairEnergy ≤ 2 L⁴ (A₀ + A₁)`, where `A_μ` is the sum of the energies of the moves
+by nearest neighbours in direction `μ`. A pair is joined through the corner that shares one
+coordinate with each of its ends, and each half is a path along an axis. Since one sums over all
+translates of a path, each of its steps contributes exactly the sum over the parallel bonds.
+
+## Main definitions
+
+* `LGT.Ising.Boundary.axisEnergy`: the energy `A_μ` of the nearest-neighbour moves in direction `μ`.
+* `LGT.Ising.Boundary.AxisBound`: the lower bound on ratios along the axes.
+
+## Main results
+
+* `LGT.Ising.Boundary.AxisBound.pairEnergy`: the bound `m² pairEnergy ≤ 2 L⁴ (A₀ + A₁)`.
 -/
 
 open Finset
@@ -26,11 +44,13 @@ variable {L : ℕ} [NeZero L] {X : Type*} [PseudoMetricSpace X]
 local notation "𝕍" => Fin 2 → ZMod L
 local notation "𝕊" => (Fin 2 → ZMod L) → ZMod 2
 
+/-- The sum over all `x` of the energies of the moves by the nearest-neighbour pair `{x, x + e_μ}`.
+-/
 def axisEnergy (h : 𝕊 → ℝ) (f : 𝕊 → X) (μ : Fin 2) :=
   ∑ x : 𝕍, directedEnergy h f x (x + Pi.single μ 1)
 
-/-- The squared moment ratio along a row or column. The formulation
-without division allows source sets with vanishing weight. -/
+/-- For all sets `u` and all pairs `{x, x + j e_μ}` in a row or column,
+`m² h(u)² ≤ h(u + δ_x + δ_{x + j e_μ})²`. Written without a quotient, this allows zeros of `h`. -/
 def AxisBound (h : 𝕊 → ℝ) (m : ℝ) : Prop :=
   ∀ (x : 𝕍) (μ : Fin 2) (j : ZMod L) (u : 𝕊),
     m ^ 2 * h u ^ 2 ≤ h (u + pairCharge x (x + Pi.single μ j)) ^ 2
@@ -41,6 +61,8 @@ theorem axisEnergy_nonneg (h : 𝕊 → ℝ) (f : 𝕊 → X) (μ : Fin 2) :
     0 ≤ axisEnergy h f μ :=
   sum_nonneg fun _ _ ↦ directedEnergy_nonneg _ _ _ _
 
+/-- Summed over all starting points `x`, the energies of the moves by `{x, x + j e_μ}` are at most
+`L² / m²` times the nearest-neighbour energy in direction `μ`. -/
 theorem AxisBound.axis (hm : AxisBound h m) (f : 𝕊 → X) (μ : Fin 2) (j : ZMod L) :
     m ^ 2 * (∑ x : 𝕍, directedEnergy h f x (x + Pi.single μ j)) ≤
       (L : ℝ) ^ 2 * axisEnergy h f μ := by
@@ -71,6 +93,8 @@ private theorem split_offset (r : 𝕍) :
   ext i
   fin_cases i <;> simp
 
+/-- Summed over all `x`, the energies of the moves by `{x, x + r}` are at most `2 L² / m²` times the
+sum of the nearest-neighbour energies in the two directions. -/
 theorem AxisBound.displacement (hm : AxisBound h m) (f : 𝕊 → X) (r : 𝕍) :
     m ^ 2 * (∑ x : 𝕍, edgeEnergy h f x (x + r)) ≤ 2 * (L : ℝ) ^ 2 *
       (axisEnergy h f 0 + axisEnergy h f 1) := by
@@ -84,6 +108,8 @@ theorem AxisBound.displacement (hm : AxisBound h m) (f : 𝕊 → X) (r : 𝕍) 
   rw [he] at hc
   linarith only [mul_le_mul_of_nonneg_left hc (sq_nonneg m), hm.axis f 0 (r 0), hm.axis f 1 (-r 1)]
 
+/-- The energy of all pair moves satisfies `m² pairEnergy univ h f ≤ 2 L⁴ (A₀ + A₁)`, where `A_μ` is
+the nearest-neighbour energy in direction `μ`. -/
 theorem AxisBound.pairEnergy (hm : AxisBound h m) (f : 𝕊 → X) :
     m ^ 2 * Boundary.pairEnergy univ h f ≤
       2 * (L : ℝ) ^ 4 * (axisEnergy h f 0 + axisEnergy h f 1) := by

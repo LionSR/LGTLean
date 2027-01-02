@@ -6,12 +6,27 @@ Authors: LGTLean contributors
 import LGTLean.Examples.IsingBoundary.FieldSize
 
 /-!
-# Translating the spin tested in an external field
+# Translation invariance of the magnetization in a longitudinal field
 
-On every periodic square the magnetization per site in the top
-eigenvector is the expectation at the origin. This identifies the
-density obtained from the energy argument with the local observable
-in the definition of the residual magnetization.
+Let `V = (ℤ/L)²` be the periodic square (`Fin 2 → ZMod L`), with `2L²` bonds joining each `x` to
+`x + e₁` and `x + e₂`. A spin configuration is `U : V → ℤ₂`, with signs `Z_x(U) = sgn (U x) = ±1`.
+The transverse-field Ising Hamiltonian is `H = a ∑_{⟨x,y⟩} (1 − Z_x Z_y) + b ∑_x (1 − X_x)`, where
+`X_x` flips the spin at `x`, `a` is the bond coupling and `b` the transverse field. The library
+works with the real symmetric matrix `M = −H`, `LGT.Ising.periodicMatrix L a b` (by definition
+`twistedMatrix (fun _ ↦ 1) a b`), so the ground states of `H` are the eigenvectors of `M` for its
+largest eigenvalue. In a longitudinal field `u` the matrix is `M_u = M + u S`, where `S = ∑_x Z_x`
+(`addField M spinTotal u`). `fieldDensity L a b u j = L⁻² ⟨v_j, S v_j⟩` is the magnetization per
+site in the normalized eigenvector `v_j` of `M_u`.
+
+For `b > 0` the largest eigenvalue of `M_u` is simple, and hence its eigenvector is invariant under
+translations up to a factor. The magnetization per site is therefore the expectation of a single
+spin, `⟨v, Z_0 v⟩`. This relates the density, which occurs in energy estimates, to the local
+observable that defines the residual magnetization.
+
+## Main results
+
+* `LGT.Ising.Boundary.field_simple`: the largest eigenvalue in a field is simple.
+* `LGT.Ising.Boundary.field_site`: the density is the expectation of the spin at the origin.
 -/
 
 open LGT.GroupElement (sgn)
@@ -30,6 +45,7 @@ local notation "𝕌" => (Fin 2 → ZMod L) → Multiplicative (ZMod 2)
 local notation "𝕄" => isHermitian_twistedMatrix (l := L) (fun _ ↦ 1) a b
 local notation "ℍ" => isHermitian_addField (𝕄) spinTotal
 
+/-- For `b > 0` and every real field `u`, the largest eigenvalue of `M + u S` is simple. -/
 theorem field_simple (hb : 0 < b) {i : 𝕌}
     (hi : ∀ k, (ℍ u).eigenvalues k ≤ (ℍ u).eigenvalues i) :
     ∀ k, k ≠ i → (ℍ u).eigenvalues k < (ℍ u).eigenvalues i := by
@@ -55,6 +71,8 @@ private theorem translated_action (p : 𝕍) (a b u : ℝ) (v : 𝕌 → ℝ) (U
   exact congrArg (fun z ↦ -(b * z) + (isingPotential (fun _ ↦ 1) a U +
     u * spinTotal U) * v (U ∘ Equiv.addRight p)) (flip_sum (Equiv.addRight p).toEmbedding v U)
 
+/-- For `b > 0`, the magnetization per site in the normalized ground state `v` in the field `u` is
+the expectation `⟨v, Z_0 v⟩` of the spin at the origin. -/
 theorem field_site (hb : 0 < b) {i : 𝕌}
     (hi : ∀ k, (ℍ u).eigenvalues k ≤ (ℍ u).eigenvalues i) :
     fieldDensity L a b u i = ∑ U, oneSign 0 U * ((ℍ u).eigenfunction i U) ^ 2 := by

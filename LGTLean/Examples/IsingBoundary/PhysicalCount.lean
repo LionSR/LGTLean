@@ -8,11 +8,33 @@ import LGTLean.Examples.IsingBoundary.PhysicalGap
 import LGTLean.Examples.Z2Square.Winding.GaugeTower
 
 /-!
-# An observable lower bound on the number of physical excitations
+# A lower bound on the number of low energy states of the ℤ₂ gauge theory
 
-The counting inequality of EvenCount is stated here in terms of
-orthonormal link states with trivial winding. The right boundary
-of the energy interval is included, the ground energy is excluded.
+The ℤ₂ lattice gauge theory on the `L × L` torus has the Hamiltonian `a ∑_ℓ (1 − X_ℓ) − b ∑_p W_p`,
+the sums being over links and plaquettes (`(couplings a b).interaction.hamiltonian`). The space
+`chargeClass L 1 1` consists of the states without static charges on which the 't Hooft loops along
+both noncontractible cycles act as `1`; it is called the untwisted sector.
+`HasSectorTower L a b 1 k g` says that the gauge theory has, in the untwisted sector, at least `k`
+orthonormal eigenstates with energies above the lowest energy `E₀` of this sector and at most
+`E₀ + g`. The levels are counted with multiplicity, and `k` may be a real number.
+
+On the untwisted sector the gauge Hamiltonian is unitarily equivalent, up to an additive constant,
+to the transverse-field Ising Hamiltonian `H = a ∑_{⟨x,y⟩} (1 − Z_x Z_y) + b ∑_x (1 − X_x)` of the
+periodic square `(ℤ/L)²` on functions that are even under the flip of all spins.
+`periodicMatrix L a b` is the matrix `M = −H`. For a normalized ground state `v` with energy `E₀`,
+`groundPair L a b i x y = ⟨v, Z_x Z_y v⟩` is the equal-time correlation and
+`groundTwo L a b i J Φ Ψ = ⟨Φ v, e^{−J (H − E₀)} Ψ v⟩` is the correlation at imaginary time
+separation `J`, where `i` is the index of `v` in the eigenbasis of `M`.
+
+Let `S = ∑_y ⟨v, Z_0 Z_y v⟩` and let `K = ⟨Z_p v, e^{−J (H − E₀)} Z_q v⟩` be any correlation at an
+integer separation `J ≥ 1`. The number of states of the untwisted sector with energy in
+`(E₀, E₀ + g]` is at least `L² (K² − e^{−gJ})/S − 1`. This is the counting inequality for the even
+functions of the dual spins; the ground state itself accounts for the `−1`.
+
+## Main results
+
+* `LGT.Z2.tower_of_real`: from states of the Ising model to states of the gauge theory.
+* `LGT.Z2.hasSectorTower_of_pair`: the lower bound on the number of states.
 -/
 
 open Matrix Finset
@@ -30,6 +52,10 @@ local notation "𝕍" => Fin 2 → ZMod L
 local notation "𝕌" => (Fin 2 → ZMod L) → Multiplicative (ZMod 2)
 local notation "𝕄" => isHermitian_twistedMatrix (l := L) (fun _ ↦ 1) a b
 
+/-- Let `b > 0` and let `v_1, …, v_m` be an orthonormal eigenbasis of the even functions of the dual
+spins. If at least `k + 1` of these states have an energy at most `g` above the ground state energy,
+then the gauge theory has at least `k` orthonormal states in the untwisted sector with energies in
+`(E₀, E₀ + g]`. -/
 theorem tower_of_real (hb : 0 < b) {i : 𝕌}
     (hi : ∀ j, (𝕄).eigenvalues j ≤ (𝕄).eigenvalues i)
     {v : Fin m → 𝕌 → ℝ} {e : Fin m → ℝ}
@@ -82,10 +108,9 @@ theorem tower_of_real (hb : 0 < b) {i : 𝕌}
   push_cast at hh
   exact hh
 
-/-- A non-asymptotic lower bound using an arbitrary two-time spin
-correlation K. If S is the row sum of the equal-time two-point
-function, the number of physical levels in (E,E+g] is at least
-L² (K² − exp(−gJ))/S − 1. -/
+/-- Let `a ≥ 0`, `b > 0`, `J ≥ 1`, and let `K` be the correlation of `Z_p` and `Z_q` in the dual
+ground state `v` at time separation `J`. If `(k + 1) ∑_y ⟨v, Z_0 Z_y v⟩ ≤ L² (K² − e^{−gJ})`, then
+the gauge theory has at least `k` states in the untwisted sector with energies in `(E₀, E₀ + g]`. -/
 theorem hasSectorTower_of_pair (ha : 0 ≤ a) (hb : 0 < b) {i : 𝕌}
     (hi : ∀ j, (𝕄).eigenvalues j ≤ (𝕄).eigenvalues i)
     (hJ : 0 < J) (p q : 𝕍)

@@ -7,10 +7,27 @@ import LGTLean.Examples.IsingBoundary.Slab
 import LGTLean.Examples.IsingBoundary.LayerStatistics
 
 /-!
-# Viewing a slab as a cycle of layers
+# The slab as a cycle of layers
 
-Here the first spatial coordinate indexes the layers. The second
-spatial coordinate and time label the spins of a single layer.
+The slab is the classical Ising model on `(ℤ/L)² × {0, …, N−1}`, periodic in space and free at the
+two ends of the time direction, with bond parameter `τ` on spatial bonds and `w` on temporal bonds
+(`slabCoupling L N w τ`). `pt L N p s` is the vertex at position `p` and time `s`.
+
+Number the layers by the first spatial coordinate, `x₁ ∈ ℤ/L`. The spins of a layer are then
+numbered by the second spatial coordinate and the time, `(x₂, s) ∈ ℤ/L × ℤ/N`, and the weight of the
+slab is `∏_j d(u_j) ∏_i (1 + τ u_j(i) u_{j+1}(i))`, where `d(u_j)` is the weight of the bonds inside
+the layer `j`. So the layers form a cycle, although the time direction is open, and infrared bounds
+for cycles apply.
+
+## Main definitions
+
+* `LGT.Ising.Boundary.layerSite`, `LGT.Ising.Boundary.layerSpins`: vertices and configurations in
+  terms of layers.
+* `LGT.Ising.Boundary.layerWeight`: the weight of the bonds inside a layer.
+
+## Main results
+
+* `LGT.Ising.Boundary.weight_layers`: the factorization of the weight of the slab.
 -/
 
 open LGT.GroupElement (sgn)
@@ -28,7 +45,8 @@ local notation "𝕍" => Fin 2 → ZMod L
 local notation "𝔹" => Box (sides L N)
 local notation "𝕀" => ZMod L × ZMod N
 
-/-- Two spatial coordinates and a time. -/
+/-- The vertex of the slab with the coordinates `(x₁, (x₂, s))`, where `x₁` numbers the layers, as a
+bijection. -/
 def layerSite (L N : ℕ) : ZMod L × (ZMod L × ZMod N) ≃ Box (sides L N) where
   toFun p := pt L N ![p.1, p.2.1] p.2.2
   invFun v := (v (some 0), v (some 1), v none)
@@ -39,7 +57,7 @@ def layerSite (L N : ℕ) : ZMod L × (ZMod L × ZMod N) ≃ Box (sides L N) whe
     · rfl
     fin_cases i <;> rfl
 
-/-- The configurations in the same coordinates. -/
+/-- The spin configurations of the slab as families of configurations of the layers. -/
 def layerSpins (L N : ℕ) :
     (ZMod L → ZMod L × ZMod N → ℤˣ) ≃ (Box (sides L N) → ℤˣ) where
   toFun u v := u ((layerSite L N).symm v).1 ((layerSite L N).symm v).2
@@ -50,12 +68,15 @@ def layerSpins (L N : ℕ) :
     exact congrArg σ ((layerSite L N).apply_symm_apply v)
 
 omit [NeZero L] [NeZero N] in
+/-- A step in the first spatial direction leads to the next layer, a step in the second one stays in
+the layer. -/
 theorem layer_adjacent (x y : ZMod L) :
     (![x, y] : 𝕍) + Pi.single 0 1 = ![x + 1, y] ∧
     (![x, y] : 𝕍) + Pi.single 1 1 = ![x, y + 1] := by
   constructor <;> funext i <;> fin_cases i <;> simp
 
-/-- The interactions internal to one layer. -/
+/-- The weight of the bonds inside one layer: the temporal bonds, with parameter `openTime w`, and
+the spatial bonds in the second direction, with parameter `τ`. -/
 def layerWeight (w τ : ℝ) (u : 𝕀 → ℤˣ) :=
   ∏ i : 𝕀, (1 + openTime w i.2 * (((u i : ℤ) : ℝ) * ((u (i.1, i.2 + 1) : ℤ) : ℝ))) *
     (1 + τ * (((u i : ℤ) : ℝ) * ((u (i.1 + 1, i.2) : ℤ) : ℝ)))
@@ -73,6 +94,8 @@ theorem layerWeight_nonneg (hw : 0 ≤ w) (hw' : w < 1) (ht : 0 ≤ τ) (ht' : �
     (factor_nonneg (openTime_bounds hw hw' i.2).1 (openTime_bounds hw hw' i.2).2 _ _)
     (factor_nonneg ht ht' _ _)
 
+/-- The weight of the slab is the product of the weights of the layers and of the factors
+`1 + τ u_j(i) u_{j+1}(i)` for the bonds between neighbouring layers. -/
 theorem weight_layers (u : ZMod L → 𝕀 → ℤˣ) :
     weight (bsrc _) (bdst _) (slabCoupling L N w τ) (layerSpins L N u) =
     ∏ j, layerWeight w τ (u j) *

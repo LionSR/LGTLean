@@ -6,11 +6,25 @@ Authors: LGTLean contributors
 import LGTLean.Examples.IsingLongTime
 
 /-!
-# Block correlations in a periodic time direction
+# Correlations of block spins at two times
 
-A pair of equal block sums at two times has expectation at most the
-equal-time second moment. Only positivity of the Gibbs weights and
-translation in time enter this step.
+Consider the classical ferromagnetic Ising model on the space-time torus `(ℤ/L)² × ℤ/N`, with bond
+parameter `tanh y` on spatial bonds and `w` on temporal bonds, for `0 ≤ w < 1` and `y ≥ 0`.
+`timePair L N w y` is its two-point function and `pt L N p u` is the vertex at position `p` and time
+`u`. For a finite set `D` of positions let
+`B_D(u, v) = ⟨(∑_{p ∈ D} σ_{(p,u)}) (∑_{q ∈ D} σ_{(q,v)})⟩` (`timeBlock w y D u v`).
+
+This function depends on `v − u` only and satisfies `0 ≤ B_D(u, v) ≤ B_D(0, 0)`. The upper bound is
+`2xy ≤ x² + y²` under the expectation, together with translation invariance in time.
+
+## Main definitions
+
+* `LGT.Ising.Boundary.timeBlock`: the correlation of the block spins at two times.
+
+## Main results
+
+* `LGT.Ising.Boundary.timeBlock_shift`: invariance under translations in time.
+* `LGT.Ising.Boundary.timeBlock_le`: the bound by the value at equal times.
 -/
 
 open Matrix Finset
@@ -26,7 +40,8 @@ variable {L N : ℕ} [NeZero L] [NeZero N] {w y : ℝ}
 local notation "𝕍" => Fin 2 → ZMod L
 local notation "𝔹" => Box (sides L N)
 
-/-- Correlation of the spin sum on D at times u and v. -/
+/-- The correlation `∑_{p,q ∈ D} ⟨σ_{(p,u)} σ_{(q,v)}⟩` of the sums of the spins over `D` at the
+times `u` and `v`. -/
 def timeBlock (w y : ℝ) (D : Finset (𝕍)) (u v : ZMod N) :=
   ∑ p ∈ D, ∑ q ∈ D, timePair L N w y (pt L N p u) (pt L N q v)
 
@@ -36,6 +51,7 @@ theorem timeBlock_comm (w y : ℝ) (D : Finset (𝕍)) (u v : ZMod N) :
   rw [sum_comm]
   exact sum_congr rfl fun _ _ ↦ sum_congr rfl fun _ _ ↦ timePair_comm _ _ _ _
 
+/-- Translation invariance in time: `B_D(u, v) = B_D(0, v − u)`. -/
 theorem timeBlock_shift (w y : ℝ) (D : Finset (𝕍)) (u v : ZMod N) :
     timeBlock w y D u v = timeBlock w y D 0 (v - u) := by
   refine sum_congr rfl fun p _ ↦ sum_congr rfl fun q _ ↦ ?_
@@ -58,6 +74,8 @@ include hw hw₁ hy
 theorem timeBlock_nonneg (D : Finset (𝕍)) (u v : ZMod N) : 0 ≤ timeBlock w y D u v :=
   sum_nonneg fun _ _ ↦ sum_nonneg fun _ _ ↦ timePair_nonneg hw hw₁ hy _ _
 
+/-- For `0 ≤ w < 1` and `y ≥ 0`, the correlation of a block spin at two times is at most its second
+moment at one time. -/
 theorem timeBlock_le (D : Finset (𝕍)) (u v : ZMod N) :
     timeBlock w y D u v ≤ timeBlock w y D (0 : ZMod N) 0 := by
   have hh : 2 * timeBlock w y D u v ≤ timeBlock w y D u u + timeBlock w y D v v := by

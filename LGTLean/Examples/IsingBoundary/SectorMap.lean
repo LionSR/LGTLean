@@ -9,13 +9,34 @@ import LGTLean.Examples.Z2Square.PhaseDiagram
 import LGTLean.Net.FirstGap
 
 /-!
-# Transport of a parity gap to the untwisted gauge sector
+# Transport of a gap from the dual Ising model to the gauge theory
 
-The physical space used here is the simultaneous trivial charge
-and trivial winding class. Multiplication by a dual spin changes
-the parity and accounts for one reversed plaquette. We treat both
-duality maps at the same time and keep the additive energy shift
-of the Hamiltonian convention in LGTLean.
+The ℤ₂ lattice gauge theory on the `L × L` torus has the Hamiltonian `a ∑_ℓ (1 − X_ℓ) − b ∑_p W_p`,
+the sums being over links and plaquettes (`(couplings a b).interaction.hamiltonian`). The space
+`chargeClass L 1 1` consists of the states without static charges on which the 't Hooft loops along
+both noncontractible cycles act as `1`; it is called the untwisted sector. `HasUntwistedGap L H d`
+says that `H` has in this space an eigenvector `ψ` with a real eigenvalue `E`, and that every
+eigenvector there is a multiple of `ψ` or has a real eigenvalue at least `E + d`. For `d > 0` this
+means that `E` is the lowest energy of the sector and simple, with a gap at least `d` above it.
+
+States of the gauge theory in this sector correspond, under the duality map `torusDualityMap 1` and
+after the transform `dualFourier`, to functions of dual spins `U : (ℤ/L)² → ℤ₂` that are even under
+the flip of all spins. Let `M = periodicMatrix L a b` be minus the Hamiltonian of the
+transverse-field Ising model of the dual spins. The theorem of this file assumes that `H`
+corresponds to `−M − b L²` after multiplication of the functions by a fixed function `η` with
+`η² = 1` and parity `ε = ±1` under the flip of all spins. It then transfers a gap of the matrix on
+functions of parity `ε` to `HasUntwistedGap`. The case `η = 1` is that of the gauge Hamiltonian.
+With `η` a single dual spin one obtains the Hamiltonian with the sign of one plaquette term
+reversed.
+
+## Main definitions
+
+* `LGT.Z2.HasUntwistedGap`: for `d > 0`, a simple lowest energy with a gap in the untwisted sector.
+
+## Main results
+
+* `LGT.Z2.hasUntwistedGap_of_parity`: the transfer of a gap.
+* `LGT.Z2.HasUntwistedGap.le_firstGap`: comparison with the distance of the two lowest levels.
 -/
 
 open Matrix Finset
@@ -33,8 +54,10 @@ local notation "𝓓" => DualSpace (ZMod L × ZMod L)
 local notation "𝕌" => (Fin 2 → ZMod L) → Multiplicative (ZMod 2)
 
 variable (L) in
-/-- A simple lowest energy separated by at least d from every other
-level in the class with no charges or winding electric flux. -/
+/-- The operator `H` has an eigenvector in the sector without static charges and with trivial 't
+Hooft loops, with a real eigenvalue `E`, such that every eigenvalue at a nonzero state of this
+sector is real and is either `E`, with the state a multiple of this eigenvector, or at least
+`E + d`. -/
 def HasUntwistedGap (H : Module.End ℂ 𝓗) (d : ℝ) : Prop :=
   ∃ (E : ℝ) (ψ : 𝓗), ψ ∈ chargeClass L 1 1 ∧ ψ ≠ 0 ∧ H ψ = (E : ℂ) • ψ ∧
     ∀ φ ∈ chargeClass L 1 1, φ ≠ 0 → ∀ μ : ℂ, H φ = μ • φ →
@@ -42,6 +65,8 @@ def HasUntwistedGap (H : Module.End ℂ 𝓗) (d : ℝ) : Prop :=
 
 variable {a b d s ε : ℝ}
 
+/-- If `H` has a gap `d > 0` above a simple lowest energy of the untwisted sector, and `δ` is the
+distance of its two lowest levels there, counted with multiplicity, then `d ≤ δ`. -/
 theorem HasUntwistedGap.le_firstGap {H : Module.End ℂ 𝓗}
     (h : HasUntwistedGap L H d) (hd : 0 < d)
     {δ : ℝ} (hδ : HasFirstGap (chargeClass L 1 1) H δ) : d ≤ δ := by
@@ -57,6 +82,11 @@ private theorem eq_of_dualImage {x y : 𝓓} (hx : x ∈ dualConstraint L)
 
 local notation "𝕄" => Matrix.map (periodicMatrix L a b) ((↑) : ℝ → ℂ)
 
+/-- Let `q ≠ 0` be a function of parity `ε = ±1` under the flip of all spins with `M q = s q`, and
+let `⟨f, M f⟩ ≤ (s − d) ‖f‖²` for the real functions `f` of parity `ε` orthogonal to `q`, where
+`M = periodicMatrix L a b`. Suppose that under the duality map and the multiplication by a function
+`η` with `η² = 1` and parity `ε`, the operator `H` on the untwisted sector corresponds to
+`−M − b L²`. Then `HasUntwistedGap L H d` holds. -/
 theorem hasUntwistedGap_of_parity {H : Module.End ℂ 𝓗} {q : 𝕌 → ℝ} (hq : q ≠ 0)
     (hp : ∀ x, q (flipAll x) = ε * q x) (hs : periodicMatrix L a b *ᵥ q = s • q)
     (hg : ∀ f : 𝕌 → ℝ, (∀ x, f (flipAll x) = ε * f x) → q ⬝ᵥ f = 0 →

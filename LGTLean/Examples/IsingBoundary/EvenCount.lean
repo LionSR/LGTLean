@@ -7,19 +7,35 @@ import LGTLean.Examples.IsingBoundary.PairFrame
 import LGTLean.Examples.IsingBoundary.EvenResolution
 
 /-!
-# Counting even excitations from a two-time correlation
+# Counting even states of low energy from a two-time correlation
 
-Write n for the number of sites and S for the equal-time row sum
-of the spin correlations. Let K be any two-spin correlation at
-time separation J, and N the dimension of the even spectral subspace
-up to energy g above the minimum, including the minimum. We prove
+Let `V = (ℤ/L)²` be the periodic square (`Fin 2 → ZMod L`), with `2L²` bonds joining each `x` to
+`x + e₁` and `x + e₂`. A spin configuration is `U : V → ℤ₂`, with signs `Z_x(U) = sgn (U x) = ±1`.
+The transverse-field Ising Hamiltonian is `H = a ∑_{⟨x,y⟩} (1 − Z_x Z_y) + b ∑_x (1 − X_x)`, where
+`X_x` flips the spin at `x`, `a` is the bond coupling and `b` the transverse field. The library
+works with the real symmetric matrix `M = −H`, `LGT.Ising.periodicMatrix L a b` (by definition
+`twistedMatrix (fun _ ↦ 1) a b`), so the ground states of `H` are the eigenvectors of `M` for its
+largest eigenvalue. For a normalized ground state `v` with energy `E₀`,
+`groundPair L a b i x y = ⟨v, Z_x Z_y v⟩` is the equal-time correlation and
+`groundTwo L a b i J Φ Ψ = ⟨Φ v, e^{−J (H − E₀)} Ψ v⟩` is the correlation at imaginary time
+separation `J`, where `i` is the index of `v` in the eigenbasis of `M`. `IsEvenResolution a b v e`
+says that `v_1, …, v_m` is an orthonormal basis of the functions that are even under the flip of all
+spins, with `M v_j = e_j v_j`.
 
-    n (K² − exp(−gJ)) ≤ N S.
+Let `n = L²`, let `S = ∑_y ⟨v, Z_0 Z_y v⟩` be the row sum of the equal-time correlations,
+`K = ⟨Z_p v, e^{−J (H − E₀)} Z_q v⟩` a two-time correlation at a separation `J ≥ 1`, and `N` the
+number of even eigenstates `v_j` with energy at most `E₀ + g`, including the ground state. Then
 
-Indeed, the second Griffiths inequality bounds K² by a correlation
-of two spin pairs. After summing over one endpoint, the low energies
-contribute at most NS by the row-sum bound. The high energies
-contribute at most n exp(−gJ) by the spectral theorem.
+    n (K² − exp (−gJ)) ≤ N S.
+
+By Griffiths' second inequality `K²` is at most the two-time autocorrelation of `Z_x Z_y` for
+suitable pairs. For a fixed `x`, summed over `y`, the states of energy at most `E₀ + g` contribute
+at most `N S` to these autocorrelations by Schur's test, and the others at most `n exp (−gJ)`.
+
+## Main results
+
+* `LGT.Ising.Boundary.IsEvenResolution.sum_auto_le`: the bound on the sum of autocorrelations.
+* `LGT.Ising.Boundary.IsEvenResolution.count_pair`: the counting inequality.
 -/
 
 open Matrix Finset
@@ -35,6 +51,8 @@ variable {L : ℕ} [NeZero L] {a b g : ℝ} {m J : ℕ}
 local notation "𝕍" => Fin 2 → ZMod L
 local notation "𝕄" => isHermitian_twistedMatrix (l := L) (fun _ ↦ 1) a b
 
+/-- Let `∑_j c_j² = 1`, `e_j ≤ Λ` and `t ≥ 0`. Then `∑_j e^{t (e_j − Λ)} c_j²` is at most the sum of
+`c_j²` over the `j` with `e_j ≥ Λ − g`, plus `e^{−g t}`. -/
 theorem spectral_upper {Λ t : ℝ} (e c : Fin m → ℝ)
     (ht : 0 ≤ t) (he : ∀ j, e j ≤ Λ) (hc : ∑ j, c j ^ 2 = 1) :
     ∑ j, Real.exp (t * (e j - Λ)) * c j ^ 2 ≤
@@ -60,6 +78,7 @@ variable {v : Fin m → ((Fin 2 → ZMod L) → Multiplicative (ZMod 2)) → ℝ
   {i : (Fin 2 → ZMod L) → Multiplicative (ZMod 2)}
 
 include h in
+/-- The eigenvalues of `M` on even functions are at most its largest eigenvalue. -/
 theorem level_le (hi : ∀ j, (𝕄).eigenvalues j ≤ (𝕄).eigenvalues i) (j : Fin m) :
     e j ≤ (𝕄).eigenvalues i := by
   obtain ⟨k, hk⟩ : ∃ k, (𝕄).realCoefficient (v j) k ≠ 0 := by
@@ -71,6 +90,8 @@ theorem level_le (hi : ∀ j, (𝕄).eigenvalues j ≤ (𝕄).eigenvalues i) (j 
   exact hi _
 
 include h in
+/-- For `b > 0`, at most one vector of the even eigenbasis belongs to the largest eigenvalue of `M`.
+-/
 theorem top_card_le (hb : 0 < b) (hi : ∀ j, (𝕄).eigenvalues j ≤ (𝕄).eigenvalues i) :
     (univ.filter fun j ↦ (𝕄).eigenvalues i ≤ e j).card ≤ 1 := by
   let c j := (𝕄).realCoefficient (v j) i
@@ -100,6 +121,9 @@ theorem top_card_le (hb : 0 < b) (hi : ∀ j, (𝕄).eigenvalues j ≤ (𝕄).ei
   exact mul_ne_zero (hc' j hj) (hc' k hk) he
 
 include h in
+/-- For `b > 0` and `t ≥ 0`, the autocorrelation of `Z_x Z_y` in the ground state `v` at time
+separation `t` is at most the sum of `⟨Z_x Z_y v, v_j⟩²` over the even states `v_j` with energy at
+most `E₀ + g`, plus `e^{−g t}`. -/
 theorem auto_le (hb : 0 < b) (hi : ∀ j, (𝕄).eigenvalues j ≤ (𝕄).eigenvalues i)
     (t : ℝ) (ht : 0 ≤ t) (g : ℝ) (x y : 𝕍) :
     groundTwo L a b i t (pairSign x y) (pairSign x y) ≤
@@ -122,6 +146,9 @@ theorem auto_le (hb : 0 < b) (hi : ∀ j, (𝕄).eigenvalues j ≤ (𝕄).eigenv
   exact sum_eigenfunction_sq a b i
 
 include h in
+/-- For `a ≥ 0`, `b > 0`, `t ≥ 0` and a site `x`, the sum over `y` of the autocorrelations of
+`Z_x Z_y` at time separation `t` is at most `N S + L² e^{−g t}`, where `N` is the number of even
+states with energy at most `E₀ + g` and `S = ∑_y ⟨v, Z_0 Z_y v⟩`. -/
 theorem sum_auto_le (ha : 0 ≤ a) (hb : 0 < b)
     (hi : ∀ j, (𝕄).eigenvalues j ≤ (𝕄).eigenvalues i)
     (t : ℝ) (ht : 0 ≤ t) (g : ℝ) (x : 𝕍) :
@@ -150,7 +177,9 @@ private theorem mixed_le (t : ℝ)
     (𝕄).realCoefficient (fun U ↦ Ψ U * (𝕄).eigenfunction i U) j)]
 
 include h in
-/-- The counting inequality for a single two-time pair. -/
+/-- **Counting inequality.** Let `a ≥ 0`, `b > 0` and `J ≥ 1`. For the correlation `K` of `Z_p` and
+`Z_q` in the ground state at time separation `J`, `L² (K² − e^{−gJ}) ≤ N S`, where `N` is the number
+of even states with energy at most `E₀ + g`, and `S = ∑_y ⟨v, Z_0 Z_y v⟩`. -/
 theorem count_pair (ha : 0 ≤ a) (hb : 0 < b)
     (hi : ∀ j, (𝕄).eigenvalues j ≤ (𝕄).eigenvalues i)
     (hJ : 0 < J) (g : ℝ) (p q : 𝕍) :

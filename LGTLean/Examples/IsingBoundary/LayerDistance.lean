@@ -6,11 +6,15 @@ Authors: LGTLean contributors
 import LGTLean.Examples.IsingBoundary.LayerStatistics
 
 /-!
-# From one adjacent pair of layers to any two layers
+# From neighbouring layers to layers at arbitrary distance
 
-Apply Cauchy–Schwarz on the oriented segment between them. The slope
-estimate is uniform over the initial layer, so no sum over that layer
-is required here.
+Let `g_j(i)` be real numbers for `j ∈ ℤ/L` and `i` in a finite set, with
+`∑_i (g_j(i) − g_{j+1}(i))² ≤ Λ` for every `j`. Then `∑_i (g_x(i) − g_y(i))² ≤ L² Λ` for all `x, y`,
+by Cauchy's inequality along the path of at most `L` steps from `x` to `y`.
+
+## Main results
+
+* `LGT.Ising.Boundary.layer_distance`: the bound above.
 -/
 
 open Finset
@@ -19,6 +23,8 @@ namespace LGT.Ising.Boundary
 
 variable {L : ℕ} [NeZero L] {I : Type*} [Fintype I]
 
+/-- If neighbouring rows of `g`, indexed cyclically by `ℤ/L`, have a squared distance at most
+`Λ ≥ 0`, then any two rows have a squared distance at most `L² Λ`. -/
 theorem layer_distance {g : ZMod L → I → ℝ} {Λ : ℝ} (hΛ : 0 ≤ Λ)
     (hg : ∀ j, ∑ i, (g j i - g (j + 1) i) ^ 2 ≤ Λ) (x y : ZMod L) :
     ∑ i, (g x i - g y i) ^ 2 ≤ (L : ℝ) ^ 2 * Λ := by

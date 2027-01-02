@@ -6,18 +6,23 @@ Authors: LGTLean contributors
 import LGTLean.Examples.IsingBoundary.Moments
 
 /-!
-# Simultaneously stationary rays
+# Eigenvectors from pairs of vectors stable under small steps
 
-Let M be a symmetric nonnegative linear combination of operators Gᵢ.
-Suppose S is a family of pairs of rays. Assume that simultaneously
-multiplying both representatives by 1+sGᵢ, for 0 < s < 1, preserves
-the family. A maximizer of the sum of the two Rayleigh quotients on
-the compact closure must then be a pair of eigenvectors, possibly
-with different eigenvalues.
+Let `M = ∑_i w_i G_i`, with `w_i ≥ 0`, be a symmetric operator on real functions on a finite set.
+Let `S` be a nonempty set of pairs `(x, y)` of vectors whose closure is compact and contains no pair
+with a zero component. Suppose that for every `i`, every `0 < s < 1` and every `(x, y) ∈ S` the
+vectors `x + s G_i x` and `y + s G_i y` are multiples of the two components of an element of `S`.
+Then the closure of `S` contains a pair of eigenvectors of `M`, in general with different
+eigenvalues.
 
-Indeed each directional derivative is nonpositive. Taking their sum
-with the coefficients in M, one obtains the sum of the two energy
-variances, so both vanish.
+To see this, maximize the sum of the Rayleigh quotients of `x` and `y` over the closure of `S`. At a
+maximizer the derivatives in the directions `(G_i x, G_i y)` are nonpositive. Their sum with the
+coefficients `w_i` is the sum of the two energy variances, up to positive factors, so both variances
+vanish.
+
+## Main results
+
+* `LGT.Ising.Boundary.exists_joint_stationary`: the existence of a pair of eigenvectors.
 -/
 
 open Filter Finset Topology
@@ -120,7 +125,11 @@ private theorem pos_dot {x : 𝕏} (hx : x ≠ 0) : 0 < x ⬝ᵥ x := by
   refine lt_of_le_of_ne (sum_nonneg fun _ _ ↦ mul_self_nonneg _) ?_
   exact Ne.symm (mt dotProduct_self_eq_zero.mp hx)
 
-/-- Both columns of the family can be made stationary at the same time. -/
+/-- Let `M = ∑_i w_i G_i` be symmetric with `w_i ≥ 0`, and let `S` be a nonempty set of pairs of
+vectors with compact closure, no component of a pair in the closure being zero. Suppose that for
+`(x, y) ∈ S` and `0 < s < 1` there is `(x', y') ∈ S` such that `x + s G_i x` is a multiple of `x'`
+and `y + s G_i y` is a multiple of `y'`, for every `i`. Then the closure of `S` contains a pair
+`(x, y)` with `M x = r x` and `M y = t y` for some real `r` and `t`. -/
 theorem exists_joint_stationary (S : Set ((𝕏) × (𝕏))) (hS : IsCompact (closure S))
     (hne : S.Nonempty) (h₀ : ∀ z ∈ closure S, z.1 ≠ 0 ∧ z.2 ≠ 0)
     (M : Module.End ℝ (𝕏)) (hs : ∀ x y, x ⬝ᵥ M y = M x ⬝ᵥ y)

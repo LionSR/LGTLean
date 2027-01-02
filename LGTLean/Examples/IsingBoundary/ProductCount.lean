@@ -6,19 +6,24 @@ Authors: LGTLean contributors
 import LGTLean.Examples.IsingBoundary.EvenCount
 
 /-!
-# Multiplying local tests for the number of low levels
+# Counting eigenvalues in an interval by families of product form
 
-Suppose a test vector is specified by one choice of position in
-each of p cells. The absolute value of each Gram entry is bounded
-by a product of local comparison kernels. If the mean row sum of
-each kernel is at most θ, and all test vectors have spectral weight
-at least c in a given window, the dimension of that window is at
-least c / θᵖ. In particular a lower bound of order αᵖ on the two-time
-autocorrelations gives an exponential count whenever α > θ and
-the high-energy tail is negligible.
+Let `D` be a finite set of cells and `Y` a finite set of positions, and let `z_x`, for `x : D → Y`,
+be vectors whose Gram matrix satisfies `|⟨z_x, z_y⟩| ≤ ∏_{i ∈ D} B_i(x_i, y_i)` with kernels
+`B_i ≥ 0`, `∑_{y'} B_i(y, y') ≤ |Y| θ` for every `y`. Let `W` be a finite family of normalized
+vectors `v_j`. If each `z_x` satisfies `∑_{j ∈ W} ⟨z_x, v_j⟩² ≥ c`, then `c ≤ |W| θ^|D|`. This
+follows from Schur's test for each `v_j`, by summing over all `|Y|^|D|` choices `x`.
 
-No tensor-product decomposition of the physical Hilbert space, and
-no independence of tests in disjoint cells, is assumed.
+Let `θ > 0`, `t ≥ 0`, and let the `v_j` have numbers `e_j ≤ Λ`, in the application the eigenvalues
+of eigenvectors, and satisfy `∑_j ⟨z_x, v_j⟩² = 1` for every `x`. Then autocorrelations
+`∑_j e^{t (e_j − Λ)} ⟨z_x, v_j⟩² ≥ α^|D|` give at least `(α^|D| − e^{−ut})/θ^|D|` eigenvalues in
+`[Λ − u, Λ]`. This is exponentially large in the number of cells if `α > θ` and the last term is
+negligible. Neither a tensor product structure nor independence of the cells is assumed.
+
+## Main results
+
+* `LGT.Ising.Boundary.count_products`: the bound on the number of vectors.
+* `LGT.Ising.Boundary.count_product_spectrum`: the bound on the number of eigenvalues.
 -/
 
 open Matrix Finset
@@ -30,6 +35,9 @@ namespace LGT.Ising.Boundary
 variable {X Y D : Type*} [Fintype X] [Fintype Y] [Nonempty Y]
     [Fintype D] {m : ℕ} {u t c α θ Λ : ℝ}
 
+/-- Let `|⟨z_x, z_y⟩| ≤ ∏_i B_i(x_i, y_i)` for `x, y : D → Y`, where `B_i ≥ 0` and each row sum of
+`B_i` is at most `|Y| θ`. If the vectors `v_j`, `j ∈ W`, have norm one and
+`∑_{j ∈ W} ⟨z_x, v_j⟩² ≥ c` for every `x`, then `c ≤ |W| θ^|D|`. -/
 theorem count_products (z : (D → Y) → X → ℝ)
     (B : D → Y → Y → ℝ) (v : Fin m → X → ℝ) (W : Finset (Fin m))
     (hB : ∀ i x y, 0 ≤ B i x y)
@@ -53,9 +61,10 @@ theorem count_products (z : (D → Y) → X → ℝ)
   rw [sum_const, card_univ, nsmul_eq_mul, mul_left_comm (W.card : ℝ)] at hl
   exact (mul_le_mul_iff_right₀ hn).mp hl
 
-/-- Two-time correlations imply a lower bound on the dimension of
-an energy window. Energies have the sign convention of twistedMatrix,
-so the window begins at the top eigenvalue Λ and extends down by u. -/
+/-- Let `z_x` be as above, let the vectors `v_j` have norm one with `∑_j ⟨z_x, v_j⟩² = 1` for every
+`x`, and let `e_j ≤ Λ`. If `∑_j e^{t (e_j − Λ)} ⟨z_x, v_j⟩² ≥ α^|D|` for some `t ≥ 0` and every `x`,
+then for every real `u` one has `α^|D| − e^{−ut} ≤ N θ^|D|`, where `N` is the number of `j` with
+`e_j ≥ Λ − u`. -/
 theorem count_product_spectrum (z : (D → Y) → X → ℝ)
     (B : D → Y → Y → ℝ) (v : Fin m → X → ℝ) (e : Fin m → ℝ)
     (hB : ∀ i x y, 0 ≤ B i x y)

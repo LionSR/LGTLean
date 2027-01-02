@@ -7,11 +7,35 @@ import LGTLean.Examples.IsingBoundary.SlabBound
 import LGTLean.Examples.IsingBoundary.Criterion
 
 /-!
-# Choosing a time length before taking the mesh limit
+# Free face correlations for small time steps when the finite criterion fails
 
-The length is independent of the mesh. Its multiple by the spatial
-coupling is at most 8(1024+a)L⁵. This gives constants uniform over
-positive a in bounded intervals, including at the transition.
+Discretize imaginary time with step `1/(m+1)`. This gives a classical Ising model on a box
+`(ℤ/L)² × ℤ/N`, with bond parameter `τ = tanh (a/(m+1))` on spatial bonds and `w = exp (−2b/(m+1))`
+(`stepTime b m`) on temporal bonds, where `b = −2β` and `β < 0` is the magnetic coupling of the dual
+gauge theory. For a set `S` of vertices and `x ∈ S`, the exit weight `exitWeight _ _ S x` is the
+sum, over the bonds `e` leaving `S`, of the parameter of `e` times the correlation of the spins at
+`x` and at the end of `e` in `S`, in the model restricted to `S`. The finite criterion
+`HasFiniteCriterion a β` says that for some fixed box sizes and infinitely many `m` there are a set
+`S`, disjoint from the coordinate planes through the origin (`walls`), and `x ∈ S` with exit weight
+at most `1/2`. `CriterionAt L R a β` is this condition for a box of spatial width `L` and temporal
+length `R`.
+
+The slab is the classical Ising model on `(ℤ/L)² × {0, …, N−1}`, periodic in space and free at the
+two ends of the time direction, with bond parameter `τ` on spatial bonds and `w` on temporal bonds
+(`slabCoupling L N w τ`). `pt L N p s` is the vertex at position `p` and time `s`. The correlation
+with the spin at the origin of the free face is `faceResponse L N w τ s p = ⟨σ_{(0,0)} σ_{(p,s)}⟩`.
+
+For `a > 0` and `b > 0` let `T` be an integer with `1024 L⁵ ≤ T a ≤ 1024 L⁵ + a`. If the criterion
+fails for the width `L` and the length `8T`, then for all sufficiently large `m` the correlation on
+the free face of the spins at `0` and `2r e_i`, for one of the two directions `i`, is at least
+`1/(65536 (8 (1024 + A))² L¹⁶)`, in the slab with `8T (m+1)` slices and for all `r ≥ 1` with
+`4r + 1 ≤ L`. Here `A` is any number with `a ≤ A L⁵`. The length `T` is fixed before the limit
+`m → ∞`, and the constant is uniform for `a` in bounded intervals.
+
+## Main results
+
+* `LGT.Ising.Boundary.mesh_face_at`: the bound when the criterion fails at given dimensions.
+* `LGT.Ising.Boundary.mesh_face`: the bound when the finite criterion fails.
 -/
 
 open Filter Finset
@@ -24,6 +48,7 @@ open GroupElement
 
 variable {L : ℕ} [NeZero L] {a b β A : ℝ}
 
+/-- For `a > 0` there is an integer `T ≥ 1` with `1024 L⁵ ≤ T a ≤ 1024 L⁵ + a`. -/
 theorem choose_length (L : ℕ) [NeZero L] (ha : 0 < a) :
     ∃ T : ℕ, 0 < T ∧ 1024 * (L : ℝ) ^ 5 ≤ T * a ∧
       T * a ≤ 1024 * (L : ℝ) ^ 5 + a := by
@@ -68,6 +93,11 @@ private theorem mesh_constants (ha : 0 < a) (hb : 0 < b) :
   have hw : (1 + τ) ^ 2 ≤ 4 := by nlinarith
   linarith only [mul_le_mul_of_nonneg_right hw ha.le, (div_le_iff₀ hn).mp hy]
 
+/-- Let `a > 0`, `b = −2β > 0`, `a ≤ A L⁵`, and let the integer `T ≥ 1` satisfy
+`1024 L⁵ ≤ T a ≤ 1024 L⁵ + a`. Suppose that the criterion fails for the box of width `L` and
+temporal length `8T`, and let `r ≥ 1` and `4r + 1 ≤ L`. Then for all sufficiently large `m` there is
+a direction `i` such that the correlation of the spins at `0` and `2r e_i` on the free face of the
+slab of length `8T` with time step `1/(m+1)` is at least `1/(65536 (8 (1024 + A))² L¹⁶)`. -/
 theorem mesh_face_at (ha : 0 < a) (hβ : β < 0) (hA : a ≤ A * (L : ℝ) ^ 5)
     {T : ℕ} [NeZero T]
     (hT₁ : 1024 * (L : ℝ) ^ 5 ≤ T * a) (hT₂ : T * a ≤ 1024 * (L : ℝ) ^ 5 + a)
@@ -106,6 +136,11 @@ theorem mesh_face_at (ha : 0 < a) (hβ : β < 0) (hA : a ≤ A * (L : ℝ) ^ 5)
   exact slab_bound hm.1 (stepTime_lt_one hb m) (tanh_pos (by positivity)) (Real.tanh_lt_one _)
     (K := L / 2) (r := r) (by omega) (by omega) hn hs (by linarith) hc he
 
+/-- Let `a > 0`, `b = −2β > 0`, `a ≤ A`, and suppose that the finite criterion
+`HasFiniteCriterion a β` fails. For `r ≥ 1` with `4r + 1 ≤ L` there is an integer `T ≥ 1` such that
+for all sufficiently large `m` there is a direction `i` for which the correlation of the spins at
+`0` and `2r e_i` on the free face of the slab of length `T` with time step `1/(m+1)` is at least
+`1/(65536 (8 (1024 + A))² L¹⁶)`. -/
 theorem mesh_face (ha : 0 < a) (hβ : β < 0) (hA : a ≤ A)
     (hno : ¬ HasFiniteCriterion a β) {r : ℕ} (hr : 1 ≤ r) (hr' : 4 * r + 1 ≤ L) :
     ∃ T : ℕ, ∃ hT : 0 < T, letI : NeZero T := ⟨hT.ne'⟩

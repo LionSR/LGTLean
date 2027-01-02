@@ -7,12 +7,27 @@ import LGTLean.Examples.IsingBoundary.BlockBox
 import LGTLean.Examples.IsingEvenGap
 
 /-!
-# Comparing the diagonal energies of consecutive periodic squares
+# The diagonal energies of periodic squares of consecutive widths
 
-Include the smaller square using standard representatives. At each
-site of its lower-left square of side L−1 both forward bonds agree.
-Only 6L sites in the two sums together can therefore contribute to
-their difference. The argument includes the case of equal widths.
+For a spin configuration `U` on the periodic square `(ℤ/L)²`, with signs `Z_p = sgn (U p) = ±1`, the
+diagonal part of the Ising energy in a longitudinal field `u` (with its sign reversed) is
+`W_L(U) = −a ∑_{⟨p,q⟩} (1 − Z_p Z_q) + u ∑_p Z_p`, in the code
+`isingPotential (fun _ ↦ 1) a U + u * spinTotal U`.
+
+Let `L ≤ N ≤ L + 1` and embed `(ℤ/L)²` in `(ℤ/N)²` by the representatives in `[0, L)`. The
+restriction of a configuration `U` on the larger square then satisfies
+`|W_N(U) − W_L(U|)| ≤ 6L (4a + u)` for `a, u ≥ 0`. Indeed at the sites of the square `[0, L − 1)²`
+the contributions agree, the two squares together have at most `6L` other sites, and each site
+contributes at most `4a + u`.
+
+## Main definitions
+
+* `LGT.Ising.Boundary.squareInclusion`: the embedding of the smaller square.
+* `LGT.Ising.Boundary.siteValue`: the contribution of a site and its two forward bonds.
+
+## Main results
+
+* `LGT.Ising.Boundary.square_energy_bound`: the bound above.
 -/
 
 open LGT.GroupElement (sgn)
@@ -31,7 +46,7 @@ local notation "𝕎" => Fin 2 → ZMod N
 local notation "ℤ₂" => Multiplicative (ZMod 2)
 local notation "D" => boxSites L 0 (L - 1)
 
-/-- Include the smaller square by the standard representatives. -/
+/-- For `L ≤ N`, the embedding of `(ℤ/L)²` in `(ℤ/N)²` by the representatives in `[0, L)`. -/
 def squareInclusion (h : L ≤ N) : (𝕍) ↪ (𝕎) where
   toFun p i := (p i).val
   inj' p q he := by
@@ -42,6 +57,7 @@ def squareInclusion (h : L ≤ N) : (𝕍) ↪ (𝕎) where
         congrArg ZMod.val (congrFun he i)
 
 omit [NeZero N] in
+/-- At the sites of `[0, L − 1)²` the embedding commutes with a step in either direction. -/
 theorem squareInclusion_step (h : L ≤ N) {p : 𝕍} (hp : p ∈ D) (i : Fin 2) :
     squareInclusion h (p + Pi.single i 1) = squareInclusion h p + Pi.single i 1 := by
   rw [mem_boxSites (Nat.sub_le L 1)] at hp
@@ -58,10 +74,13 @@ theorem squareInclusion_step (h : L ≤ N) {p : 𝕍} (hp : p ∈ D) (i : Fin 2)
     rw [he, ZMod.val_natCast_of_lt hh, Nat.cast_add, Nat.cast_one]
   rw [Pi.single_eq_of_ne he, Pi.single_eq_of_ne he, add_zero, add_zero]
 
-/-- The diagonal contribution of one site and its two forward bonds. -/
+/-- The contribution `u Z_p − a ∑_i (1 − Z_p Z_{p + e_i})` of the site `p` and its two forward
+bonds. -/
 def siteValue (a u : ℝ) (U : (𝕍) → ℤ₂) (p : 𝕍) :=
   u * sgn (U p) - a * ∑ i : Fin 2, (1 - sgn (U p) * sgn (U (p + Pi.single i 1)))
 
+/-- The contributions of the sites add up to the diagonal energy
+`isingPotential (fun _ ↦ 1) a U + u * spinTotal U`. -/
 theorem sum_siteValue (a u : ℝ) (U : (𝕍) → ℤ₂) :
     ∑ p, siteValue a u U p = isingPotential (fun _ ↦ 1) a U + u * spinTotal U := by
   unfold siteValue
@@ -70,6 +89,7 @@ theorem sum_siteValue (a u : ℝ) (U : (𝕍) → ℤ₂) :
   ring
 
 omit [NeZero L] in
+/-- For `a, u ≥ 0` the contribution of a site has absolute value at most `4a + u`. -/
 theorem siteValue_bound (ha : 0 ≤ a) (hu : 0 ≤ u) (U : (𝕍) → ℤ₂) (p : 𝕍) :
     |siteValue a u U p| ≤ 4 * a + u := by
   rw [siteValue, Fin.sum_univ_two]
@@ -87,6 +107,8 @@ private theorem abs_tail {X : Type*} [Fintype X] (s : Finset X)
   rw [sum_const, card_sdiff_of_subset (subset_univ s), card_univ, nsmul_eq_mul,
     Nat.cast_sub (card_le_univ s)]
 
+/-- For `L ≤ N ≤ L + 1` and `a, u ≥ 0`, the diagonal energy of a configuration on `(ℤ/N)²` and that
+of its restriction to `(ℤ/L)²` differ by at most `6L (4a + u)`. -/
 theorem square_energy_bound (h : L ≤ N) (hn : N ≤ L + 1)
     (ha : 0 ≤ a) (hu : 0 ≤ u) (U : (𝕎) → ℤ₂) :
     |(isingPotential (fun _ ↦ 1) a U + u * spinTotal U) -

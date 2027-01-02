@@ -6,11 +6,23 @@ Authors: LGTLean contributors
 import LGTLean.Examples.IsingBoundary.SlabLayer
 
 /-!
-# Counting the exit bonds of a rectangle by planes
+# The exit weight of a box as a sum over its faces
 
-The weights retained below can vary over either temporal plane. At a
-spatial face only the elementary count of the possible endpoints is
-needed.
+On the torus `Box M = ∏_i ℤ/M_i` consider the Ising model whose bonds in direction `i` have the
+parameter `a_i`. The exit weight `exitWeight M a S x` of a set `S` of vertices and `x ∈ S` is the
+sum, over the bonds `e` leaving `S`, of the parameter of `e` times the correlation of the spins at
+`x` and at the end of `e` in `S`, in the model restricted to `S`.
+
+Let `S` be the box with centre `c` and radii `r_i < c_i`, where `2 c_i ≤ M_i`. The bonds leaving it
+in direction `i` start at points with `v_i = c_i ± r_i`. If `b(v, i) ≥ 0` bounds `a_i` times the
+correlation in `S` for these points, then the exit weight is at most the sum of `b(v, i)` over all
+directions `i` and all points `v` of the two hyperplanes. In the sum over `v` the other coordinates
+run over the whole torus. The last two lemmas evaluate such sums on `(ℤ/L)² × ℤ/N`.
+
+## Main results
+
+* `LGT.Ising.Boundary.exit_faces`: the bound on the exit weight.
+* `LGT.Ising.Boundary.time_face`, `LGT.Ising.Boundary.space_face`: sums over a hyperplane.
 -/
 
 open Finset
@@ -23,6 +35,10 @@ section Box
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι] {M : ι → ℕ} [∀ i, NeZero (M i)]
 
+/-- Let `S` be the box with centre `c` and radii `r_i < c_i`, `2 c_i ≤ M_i`, and let `b ≥ 0` satisfy
+`a_i ⟨σ_x σ_v⟩_S ≤ b(v, i)` for all `v` with `v_i = c_i ± r_i`. Then the exit weight of `S` at `x`
+is at most the sum of `b(v, i)` over all `i` and over all `v` in each of the two hyperplanes
+`v_i = c_i ± r_i`. -/
 theorem exit_faces {c r : ι → ℕ} {a : ι → ℝ} (hr : ∀ i, r i < c i)
     (hM : ∀ i, 2 * c i ≤ M i) (x : Box M)
     {b : Box M → ι → ℝ} (hb : ∀ v i, 0 ≤ b v i)
@@ -71,6 +87,8 @@ variable {L N : ℕ} [NeZero L] [NeZero N]
 local notation "𝕍" => Fin 2 → ZMod L
 local notation "𝔹" => Box (sides L N)
 
+/-- On `(ℤ/L)² × ℤ/N`, the sum over the points at a given time `s` of a function of the position is
+the sum over all positions. -/
 theorem time_face (s : ZMod N) (f : 𝕍 → ℝ) :
     (∑ v : 𝔹, if ((columnEquiv L N).symm v).2 = s then f (fun i ↦ v (some i)) else 0) =
       ∑ p, f p := by
@@ -78,6 +96,7 @@ theorem time_face (s : ZMod N) (f : 𝕍 → ℝ) :
   change ∑ p, ∑ z : ZMod N, (if z = s then f p else 0) = _
   simp
 
+/-- On `(ℤ/L)² × ℤ/N`, a hyperplane on which one spatial coordinate is fixed has `L N` points. -/
 theorem space_face (i : Fin 2) (s : ZMod L) (c : ℝ) :
     (∑ v : 𝔹, if ((columnEquiv L N).symm v).1 i = s then c else 0) = (L : ℝ) * N * c := by
   rw [← Equiv.sum_comp (layerSite L N), Fintype.sum_prod_type]

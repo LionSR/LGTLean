@@ -6,13 +6,26 @@ Authors: LGTLean contributors
 import LGTLean.Examples.IsingBoundary.FreeLimit
 
 /-!
-# Projection in imaginary time within one symmetry sector
+# The evolution in imaginary time projects to the top eigenvector
 
-A lower bound d for the even spacing and positivity of the ground
-state control the result of applying exp(T M) to the constant vector.
-The square of the norm outside the lowest line, divided by the square
-of its component on that line, is at most 2^(L²) exp(−2Td). The
-operator M here is minus the periodic dual Hamiltonian.
+Let `M` be a real symmetric matrix on functions on a finite set, with an orthonormal eigenbasis
+`ψ_j` and eigenvalues `E_j`; `hM.realCoefficient f j = ⟨ψ_j, f⟩`. Let `Λ = E_i` be the largest
+eigenvalue.
+
+If `⟨ψ_i, f⟩² ≥ 1` and every other `ψ_j` with `⟨ψ_j, f⟩ ≠ 0` has `E_j ≤ Λ − d`, then for `T ≥ 0` the
+vector `v = e^{T M} f` satisfies `‖v‖² ≤ (1 + ‖f‖² e^{−2Td}) ⟨ψ_i, v⟩²`, with a nonzero scalar
+product. So the part of `v` orthogonal to `ψ_i` is relatively small for large `T`. The gap is needed
+only for the eigenvectors that occur in `f`, for instance those of one symmetry sector.
+
+For matrices with nonnegative entries off the diagonal and a simple largest eigenvalue, the constant
+function `f = 1` satisfies the hypothesis: the eigenvector has entries of one sign, so the sum of
+their absolute values is at least its norm.
+
+## Main results
+
+* `LGT.Ising.Boundary.uniform_overlap`: the overlap of the constant function with the top
+  eigenvector.
+* `LGT.Ising.Boundary.exp_norm_bound`: the bound on the norm of `e^{T M} f`.
 -/
 
 open Matrix Finset
@@ -26,9 +39,9 @@ section Spectral
 
 variable {X : Type*} [Fintype X] [DecidableEq X] {M : Matrix X X ℝ}
 
-/-- The overlap with the unnormalized constant vector has magnitude
-at least one at a simple top eigenvalue of a real symmetric matrix
-with nonnegative off-diagonal entries. -/
+/-- Let `M` be a real symmetric matrix with nonnegative entries off the diagonal and with a simple
+largest eigenvalue. The scalar product of the constant function `1` with the normalized top
+eigenvector has absolute value at least one. -/
 theorem uniform_overlap (hM : M.IsHermitian) (hpos : ∀ i j, i ≠ j → 0 ≤ M i j)
     {i : X} (hi : ∀ j, j ≠ i → hM.eigenvalues j < hM.eigenvalues i) :
     1 ≤ hM.realCoefficient (fun _ ↦ 1) i ^ 2 := by
@@ -47,6 +60,7 @@ theorem uniform_overlap (hM : M.IsHermitian) (hpos : ∀ i j, i ≠ j → 0 ≤ 
   simp only [hn, hx, ← mul_sum, mul_pow, hc, one_mul] at h
   simpa only [Matrix.IsHermitian.realCoefficient, mul_one] using h
 
+/-- The coefficient of `e^{T M} f` at the eigenvector `ψ_i` is `e^{T E_i} ⟨ψ_i, f⟩`. -/
 theorem exp_coefficient (hM : M.IsHermitian) (T : ℝ) (f : X → ℝ) (i : X) :
     hM.realCoefficient (NormedSpace.exp (T • M) *ᵥ f) i =
       Real.exp (T * hM.eigenvalues i) * hM.realCoefficient f i := by
@@ -58,6 +72,9 @@ theorem exp_coefficient (hM : M.IsHermitian) (T : ℝ) (f : X → ℝ) (i : X) :
   rw [dotProduct_mulVec, ← mulVec_transpose, he, exp_action hM, smul_dotProduct]
   rfl
 
+/-- Let `⟨ψ_i, f⟩² ≥ 1`, `T ≥ 0`, and for each `j ≠ i` let `⟨ψ_j, f⟩ = 0` or `E_j ≤ E_i − d`. Then
+`v = e^{T M} f` has a nonzero scalar product with `ψ_i`, and `‖v‖² ≤ (1 + ‖f‖² e^{−2Td}) ⟨ψ_i, v⟩²`.
+-/
 theorem exp_norm_bound (hM : M.IsHermitian) (f : X → ℝ) {i : X} {d T : ℝ}
     (hi : 1 ≤ hM.realCoefficient f i ^ 2) (ht : 0 ≤ T)
     (hg : ∀ j, j ≠ i → hM.realCoefficient f j = 0 ∨

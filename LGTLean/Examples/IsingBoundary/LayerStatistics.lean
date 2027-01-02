@@ -6,11 +6,21 @@ Authors: LGTLean contributors
 import LGTLean.Examples.IsingBoundary.LayerCycle
 
 /-!
-# An estimate on the spatial gradient of all correlations with a fixed spin
+# The change of Ising correlations between neighbouring layers
 
-Test the single-bond estimate with weights equal to the difference of the
-two correlation profiles. The resulting bound is independent of the number
-of spins in a layer and of all the interactions internal to a layer.
+Consider Ising spins `u_j(i) = ±1` with `j ∈ ℤ/L` numbering layers and `i` in a finite set `I`
+numbering the spins of a layer. Neighbouring layers are coupled by the factors
+`1 + τ u_j(i) u_{j+1}(i)`, `0 < τ < 1`, and each layer has an arbitrary nonnegative weight `d(u_j)`,
+such that the total weight is positive. Let `P` be a function with `P² = 1`, for instance a spin,
+and let `g_j(i) = ⟨P u_j(i)⟩`. Then `∑_i (g_j(i) − g_{j+1}(i))² ≤ (1 + τ)²/τ` for every `j`.
+
+The bound does not depend on the number of spins of a layer or on the interactions in a layer. It
+follows from the infrared bound for the statistic `∑_i β_i u_j(i)` with the coefficients
+`β_i = g_j(i) − g_{j+1}(i)` and Cauchy's inequality.
+
+## Main results
+
+* `LGT.Ising.Boundary.gradient_correlation`: the bound above.
 -/
 
 open LGT.GroupElement (sgn)
@@ -45,7 +55,9 @@ variable {I : Type*} [Fintype I] [DecidableEq I] {L : ℕ} [NeZero L]
 
 local notation "𝕊" => I → ℤˣ
 
-/-- A layer can have an arbitrary nonnegative weight d. -/
+/-- Let `0 < τ < 1` and let `W(u) = ∏_j d(u_j) ∏_i (1 + τ u_j(i) u_{j+1}(i))` with `d ≥ 0` and a
+positive total weight. For a function `P` with `P² = 1` let `g_j(i)` be the expectation of
+`P(u) u_j(i)`. Then `∑_i (g_j(i) − g_{j+1}(i))² ≤ (1 + τ)²/τ` for every `j`. -/
 theorem gradient_correlation {τ : ℝ} (hτ : 0 < τ) (hτ' : τ < 1)
     {d : 𝕊 → ℝ} (hd : ∀ x, 0 ≤ d x)
     {W P : (ZMod L → 𝕊) → ℝ} (hw : ∀ u, W u = ∏ j, d (u j) *

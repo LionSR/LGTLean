@@ -6,11 +6,29 @@ Authors: LGTLean contributors
 import LGTLean.Examples.IsingBoundary.FieldMagnetization
 
 /-!
-# Comparing top eigenvalues with positive trial vectors
+# Comparing largest eigenvalues by positive approximate eigenvectors
 
-Restriction of spin configurations embeds an eigenfunction into the
-next square. A uniform error on its componentwise eigenequation gives
-a bound for the change in energy, without sums over the remaining spins.
+Let `A` be a real symmetric matrix with a strictly positive eigenvector `g`, `A g = μ g`. If a
+strictly positive function `f` is an approximate eigenvector with a pointwise relative error,
+`|A f − Λ f| ≤ C f`, then `|μ − Λ| ≤ C`; this follows by pairing with `g`. The error is measured
+relative to `f`, so nothing is lost when `f` is a function on a smaller system regarded as a
+function on a larger one.
+
+The Ising matrix in a longitudinal field has such an eigenvector. Let `V = (ℤ/L)²` be the periodic
+square (`Fin 2 → ZMod L`), with `2L²` bonds joining each `x` to `x + e₁` and `x + e₂`. A spin
+configuration is `U : V → ℤ₂`, with signs `Z_x(U) = sgn (U x) = ±1`. The transverse-field Ising
+Hamiltonian is `H = a ∑_{⟨x,y⟩} (1 − Z_x Z_y) + b ∑_x (1 − X_x)`, where `X_x` flips the spin at `x`,
+`a` is the bond coupling and `b` the transverse field. The library works with the real symmetric
+matrix `M = −H`, `LGT.Ising.periodicMatrix L a b` (by definition `twistedMatrix (fun _ ↦ 1) a b`),
+so the ground states of `H` are the eigenvectors of `M` for its largest eigenvalue. In a
+longitudinal field `u` the matrix is `M_u = M + u S`, where `S = ∑_x Z_x`
+(`addField M spinTotal u`).
+
+## Main results
+
+* `LGT.Ising.Boundary.positive_comparison`: the comparison of `μ` and `Λ`.
+* `LGT.Ising.Boundary.field_positive`: a strictly positive eigenvector for the largest eigenvalue of
+  `M_u`.
 -/
 
 open Filter Matrix Finset
@@ -21,6 +39,8 @@ namespace LGT.Ising.Boundary
 
 open GroupElement Z2 FieldResponse
 
+/-- Let `A` be a real symmetric matrix, `f` and `g` strictly positive functions with `A g = μ g` and
+`|A f − Λ f| ≤ C f` pointwise. Then `|μ − Λ| ≤ C`. -/
 theorem positive_comparison {X : Type*} [Fintype X] [Nonempty X]
     {A : Matrix X X ℝ} (hA : A.IsHermitian) {f g : X → ℝ} {Λ μ C : ℝ}
     (hf : ∀ x, 0 < f x) (hg : ∀ x, 0 < g x) (he : A *ᵥ g = μ • g)
@@ -44,7 +64,8 @@ local notation "𝕌" => (Fin 2 → ZMod L) → Multiplicative (ZMod 2)
 local notation "𝕄" => isHermitian_twistedMatrix (l := L) (fun _ ↦ 1) a b
 local notation "ℍ" => isHermitian_addField (𝕄) spinTotal
 
-/-- A strictly positive real eigenvector, including in external field. -/
+/-- For `b > 0` and every real field `u` the matrix `M + u S` has a strictly positive eigenvector
+for its largest eigenvalue. -/
 theorem field_positive (hb : 0 < b) {i : 𝕌}
     (hi : ∀ k, (ℍ u).eigenvalues k ≤ (ℍ u).eigenvalues i) :
     ∃ f : 𝕌 → ℝ, (∀ U, 0 < f U) ∧

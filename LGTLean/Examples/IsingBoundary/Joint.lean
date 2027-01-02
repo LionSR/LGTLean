@@ -6,11 +6,34 @@ Authors: LGTLean contributors
 import LGTLean.Examples.IsingBoundary.Bonds
 
 /-!
-# An auxiliary terminal for the odd sector
+# Ising correlations with and without an auxiliary spin
 
-Observe one further spin. The moments without it give h, those
-including it give g up to normalization. It is essential that the
-two columns come from the same graph.
+Let `J` be a finite set and add to it one auxiliary vertex `∗`. In a finite zero-field ferromagnetic
+Ising model that contains `J` and `∗`, let `h(u) = ⟨∏_{x ∈ u} σ_x⟩` and let `g(u)` be the multiple
+of `⟨σ_∗ ∏_{x ∈ u} σ_x⟩` with `∑_u g(u) = 1`, for subsets `u` of `J`, written as functions
+`J → ZMod 2`. Then `h` vanishes at sets with an odd number of elements and `g` at sets with an even
+number; they are called the even and the odd column. `Joint h g` says that `h` and `g` arise in this
+way, which requires the unnormalized `g` to be nonzero.
+
+The purpose is to treat the states of the transverse-field Ising model that are odd under the flip
+of all spins. The even column gives the ground state and the odd column the lowest odd state, and
+the two are linked because they come from the same graph. `HasComparison h f` is the inequality
+`∑_{u,v} h(u)² h(v)² dist(f u, f v)² ≤ 4 ∑_{x,y} ℓ_{xy} E_{xy}` with
+`E_{xy} = ∑_u min (h(u)², h(u + δ_x + δ_y)²) dist(f u, f(u + δ_x + δ_y))²`,
+`ℓ_{xy} = ∑_p (c_{xp} + c_{yp} + max (c_{xp}, c_{yp}))` and `c_{xy} = ∑_u h(u) h(u + δ_x + δ_y)`. In
+the code the vertices are `Option J`, with `none` for `∗`, and `mark z u` is the set `u` together
+with `∗` if `z = 1`.
+
+## Main definitions
+
+* `LGT.Ising.Boundary.mark`: a subset of `J` with or without the auxiliary vertex.
+* `LGT.Ising.Boundary.Joint`: pairs of an even and an odd column of one graph.
+
+## Main results
+
+* `LGT.Ising.Boundary.Realized.singleton`: the expectation of a single spin vanishes.
+* `LGT.Ising.Boundary.HasComparison.unscale`: the comparison inequality does not depend on the
+  normalization.
 -/
 
 open Filter Finset
@@ -26,7 +49,8 @@ variable {J : Type} [Fintype J] [DecidableEq J]
 
 local notation "𝕁" => J → ZMod 2
 
-/-- Add one source at the auxiliary terminal if z = 1. -/
+/-- The subset of `Option J` that consists of `u` and, if `z = 1`, of the auxiliary vertex `none`.
+-/
 def mark (z : ZMod 2) (u : 𝕁) (i : Option J) := i.elim z u
 
 omit [Fintype J] [DecidableEq J] in
@@ -57,12 +81,15 @@ theorem mark_source (x : J) :
   ext i
   cases i <;> simp [mark, pairCharge, Pi.single_apply, Option.elim]
 
-/-- Joint finite representation with the two columns normalized independently. -/
+/-- There is a finite zero-field ferromagnetic Ising model with observed spins at `J` and at an
+auxiliary vertex whose correlations without the auxiliary spin are `h` and whose correlations with
+it are a positive multiple of `g`, where `∑_u g u = 1`. -/
 def Joint (h g : 𝕁 → ℝ) : Prop :=
   (∑ u, g u) = 1 ∧ ∃ (H : (Option J → ZMod 2) → ℝ) (c : ℝ), Realized H ∧ 0 < c ∧
     (∀ u, H (mark 0 u) = h u) ∧ (∀ u, H (mark 1 u) = c * g u)
 
 omit [DecidableEq J] in
+/-- In a zero-field Ising model the expectation of a single spin is zero. -/
 theorem Realized.singleton (hr : Realized h) [DecidableEq J] (x : J) :
     h (Pi.single x 1) = 0 := by
   obtain ⟨_, V, E, fV, dV, fE, e, src, dst, t, c, hc, _, _, he⟩ := hr
@@ -77,6 +104,8 @@ theorem Realized.singleton (hr : Realized h) [DecidableEq J] (x : J) :
   exact (mul_eq_zero.mp (show c * h (Pi.single x 1) = 0 by linarith only [he', hs])).resolve_left
     hc.ne'
 
+/-- If the comparison inequality `HasComparison` between the variance of `f` and the energies of
+pair moves holds for `c h` with `c > 0`, then it holds for `h`. -/
 theorem HasComparison.unscale {X : Type} [PseudoMetricSpace X] {f : 𝕁 → X}
     {c : ℝ} (hc : 0 < c) (hs : HasComparison (fun u ↦ c * h u) f) : HasComparison h f := by
   let k := c ^ 2

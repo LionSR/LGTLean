@@ -7,11 +7,26 @@ import LGTLean.Examples.IsingBoundary.SlabLayer
 import LGTLean.Examples.IsingBoundary.LayerDistance
 
 /-!
-# Comparing the profiles from a free face on a slab of arbitrary width
+# Correlations with a boundary spin at two spatial positions
 
-Subtract the correlations from the same boundary spin at two spatial
-positions. The sum of their squared differences over the second spatial
-coordinate and all times is controlled independently of the time length.
+The slab is the classical Ising model on `(ℤ/L)² × {0, …, N−1}`, periodic in space and free at the
+two ends of the time direction, with bond parameter `τ` on spatial bonds and `w` on temporal bonds
+(`slabCoupling L N w τ`). `pt L N p s` is the vertex at position `p` and time `s`, and
+`slabPair L N w τ x y = ⟨σ_x σ_y⟩` is the two-point function. The correlation with the spin at the
+origin of the free face is `faceResponse L N w τ s p = ⟨σ_{(0,0)} σ_{(p,s)}⟩`.
+
+For `0 ≤ w < 1` and `0 < τ < 1`, and for two values `x`, `y` of the first spatial coordinate,
+`∑_{x₂, s} (faceResponse s (x, x₂) − faceResponse s (y, x₂))² ≤ L² (1 + τ)²/τ`. The bound does not
+depend on the length `N` of the slab. It is the infrared bound for the cycle of layers formed by the
+first spatial coordinate.
+
+## Main definitions
+
+* `LGT.Ising.Boundary.faceResponse`: the correlation with the spin at the origin of the free face.
+
+## Main results
+
+* `LGT.Ising.Boundary.slab_infrared`: the bound above.
 -/
 
 open Finset
@@ -28,10 +43,14 @@ local notation "𝕍" => Fin 2 → ZMod L
 local notation "𝔹" => Box (sides L N)
 local notation "𝕀" => ZMod L × ZMod N
 
-/-- The spatial profile at time s from one spin on the first face. -/
+/-- The correlation `⟨σ_{(0,0)} σ_{(p,s)}⟩` of the spin at the origin of the free face, at time `0`,
+with the spin at position `p` and time `s`. -/
 def faceResponse (L N : ℕ) [NeZero L] [NeZero N] (w τ : ℝ) (s : ZMod N) (p : Fin 2 → ZMod L) :=
   slabPair L N w τ (pt L N 0 0) (pt L N p s)
 
+/-- For `0 ≤ w < 1` and `0 < τ < 1`, the squared distance, over all values of the second spatial
+coordinate and of the time, between the correlations `faceResponse` at the first coordinates `x` and
+`y` is at most `L² (1 + τ)²/τ`. -/
 theorem slab_infrared (hw : 0 ≤ w) (hw' : w < 1) (ht : 0 < τ) (ht' : τ < 1)
     (x y : ZMod L) :
     ∑ i : 𝕀, (faceResponse L N w τ i.2 ![x, i.1] - faceResponse L N w τ i.2 ![y, i.1]) ^ 2 ≤

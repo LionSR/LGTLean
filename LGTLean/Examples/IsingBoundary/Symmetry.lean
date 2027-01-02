@@ -6,12 +6,32 @@ Authors: LGTLean contributors
 import LGTLean.Examples.IsingBoundary.EvenGap
 
 /-!
-# Lattice symmetries of the boundary amplitudes
+# Lattice symmetries of the ground state amplitudes
 
-The real top eigenvector is defined up to a sign. After a lattice
-permutation, simplicity determines it up to a scalar. Its nonzero sum
-fixes the scalar, so the two-point boundary amplitudes have exactly the
-same symmetries as the potential.
+Let `V = (ℤ/L)²` be the periodic square (`Fin 2 → ZMod L`), with `2L²` bonds joining each `x` to
+`x + e₁` and `x + e₂`. A spin configuration is `U : V → ℤ₂`, with signs `Z_x(U) = sgn (U x) = ±1`.
+The transverse-field Ising Hamiltonian is `H = a ∑_{⟨x,y⟩} (1 − Z_x Z_y) + b ∑_x (1 − X_x)`, where
+`X_x` flips the spin at `x`, `a` is the bond coupling and `b` the transverse field. The library
+works with the real symmetric matrix `M = −H`, `LGT.Ising.periodicMatrix L a b` (by definition
+`twistedMatrix (fun _ ↦ 1) a b`), so the ground states of `H` are the eigenvectors of `M` for its
+largest eigenvalue.
+
+The Fourier transform of a real function `f` of the spins is `amplitude f u = ∑_U chi u U * f U`,
+for subsets `u` of `V` (functions `V → ZMod 2`), where `chi u U = ∏_{u x = 1} Z_x(U)`. Under it
+multiplication by `Z_x Z_y` becomes translation by the pair `pairCharge x y = δ_x + δ_y`, and `X_x`
+becomes multiplication by `(−1)^{u x}`. `boundaryAmplitude f u = amplitude f u / amplitude f 0` is
+the transform normalized to `1` at the empty set. If `f` is a ground state this is the correlation
+of the spins in `u` at a free end of the imaginary-time evolution, with `f` at the other end.
+
+For `b > 0` the largest eigenvalue of `M` is simple. A permutation of the sites that preserves the
+bond energy maps the ground state to a multiple of itself, and since the normalization divides by
+the sum `amplitude f 0` of the components, the normalized amplitudes are invariant. In particular
+the amplitude at a pair of sites on a common row or column depends on their distance only.
+
+## Main results
+
+* `LGT.Ising.Boundary.boundary_pair_symm`: invariance of the amplitudes at pairs.
+* `LGT.Ising.Boundary.boundary_pair_axis`: reduction of axial pairs to the pairs `{0, j e₁}`.
 -/
 
 open Matrix Finset
@@ -46,6 +66,9 @@ private theorem periodic_comp (π : Equiv.Perm (𝕍))
   rw [← Equiv.sum_comp π (fun x ↦ f (U ∘ π) - f (flipSpin x U ∘ π))]
   simp only [flip_comp]
 
+/-- Let `a, b > 0` and let `π` be a permutation of the sites that preserves the bond energy of every
+configuration. Then the normalized amplitudes of the ground state at the pairs `{π x, π y}` and
+`{x, y}` are equal. -/
 theorem boundary_pair_symm (ha : 0 < a) (hb : 0 < b)
     {i : 𝕌} (hi : ∀ j, (𝕄).eigenvalues j ≤ (𝕄).eigenvalues i)
     (π : Equiv.Perm (𝕍))
@@ -82,6 +105,8 @@ theorem boundary_pair_symm (ha : 0 < a) (hb : 0 < b)
   exact congrArg (fun z ↦ ((signEquiv (U (π x)) : ℤ) : ℝ) *
     ((signEquiv (U (π y)) : ℤ) : ℝ) * z) (congrFun hf.symm U)
 
+/-- For `a, b > 0`, the normalized amplitude of the ground state at the pair `{x, x + j e_μ}` is the
+one at `{0, j e₁}`, for every site `x`, each direction `μ` and every `j`. -/
 theorem boundary_pair_axis (ha : 0 < a) (hb : 0 < b)
     {i : 𝕌} (hi : ∀ j, (𝕄).eigenvalues j ≤ (𝕄).eigenvalues i)
     (x : 𝕍) (μ : Fin 2) (j : ZMod L) :

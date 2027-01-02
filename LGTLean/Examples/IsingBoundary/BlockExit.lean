@@ -6,12 +6,27 @@ Authors: LGTLean contributors
 import LGTLean.Examples.IsingBoundary.BlockBox
 
 /-!
-# Averaging exit tests over spatial radii and centres
+# Failure of the exit test bounds block correlations from below
 
-For a fixed spatial radius one may pay for a thin face by the sum of
-correlations over a whole square. Averaging over R possible radii gives
-a gain of R. Averaging also over the centres produces a second moment
-of one block, which has a useful first spectral moment.
+Consider the classical ferromagnetic Ising model on the torus `(ℤ/L)² × ℤ/N`, with bond parameter
+`tanh y` on spatial bonds and `w` on temporal bonds, `0 ≤ w < 1`, `y ≥ 0`. The exit weight
+`exitWeight _ _ S x` of a set `S` of vertices and `x ∈ S` is the sum, over the bonds `e` leaving
+`S`, of the parameter of `e` times the correlation of the spins at `x` and at the end of `e` in `S`,
+in the model restricted to `S`.
+
+Assume that every set `S` which avoids the coordinate planes through the origin has all its exit
+weights larger than `1/2`. Let `D = [0, 3R)²` with `4R ≤ L`, and let `B(t)` be the correlation of
+the sums of the spins over `D` at two times with separation `t` (`timeBlock w y D 0 t`). Then, for
+`h < k` and `2k ≤ N`, `R³/2 ≤ 4 (2h + 1) tanh y · B(0) + 2R · B(h)`.
+
+For the proof one applies the assumption to the boxes of spatial radius `r < R` and temporal radius
+`h` with centres `(u, k)`, `u ∈ [R, 2R)²`, and sums over `r` and `u`. Each point lies on a spatial
+face for at most two radii in each of the two directions, which bounds the contribution of the
+spatial faces by that of the whole square without a factor `R`.
+
+## Main results
+
+* `LGT.Ising.Boundary.block_exit`: the inequality above.
 -/
 
 open Matrix Finset
@@ -115,8 +130,11 @@ private theorem face_time_eq (z : ZMod N) :
     rw [timeBlock_comm _ _ _ (k : ZMod N), timeBlock_shift _ _ _ z, hz]
   simp only [faceCount, ite_eq_right h₁, ite_eq_right h₂, add_zero, zero_mul]
 
-/-- At every mesh where the finite criterion fails, block correlations
-must account for the exits through either the sides or the two lids. -/
+/-- Let `4R ≤ L`, `h < k` and `2k ≤ N`, and suppose that no set avoiding the coordinate planes
+through the origin has an exit weight at most `1/2`. Then
+`R³/2 ≤ 4 (2h + 1) tanh y · B(0) + 2R · B(h)`, where `B(t)` is the correlation of the sums of the
+spins over `[0, 3R)²` at time separation `t`. The first term comes from the spatial faces of the
+boxes, the second from the two temporal faces. -/
 theorem block_exit :
     R ^ 3 / 2 ≤ 4 * (2 * h + 1) * Real.tanh y * timeBlock w y D (0 : ZMod N) 0 +
       2 * R * timeBlock w y D (0 : ZMod N) h := by

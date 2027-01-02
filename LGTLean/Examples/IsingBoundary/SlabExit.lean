@@ -8,12 +8,27 @@ import LGTLean.Examples.IsingBoundary.SlabBox
 import LGTLean.Examples.IsingBoundary.SlabMass
 
 /-!
-# Comparing a slab with the finite criterion
+# The exit weight of a box bounded by correlations in a slab
 
-At temporal radius t the two time faces contribute at most twice
-the total response at depth t. Thus, if the response is at most 1/8
-and the criterion fails, at least one of the four spatial faces carries
-a contribution greater than 1/16.
+The slab is the classical Ising model on `(ℤ/L)² × {0, …, N−1}`, periodic in space and free at the
+two ends of the time direction, with bond parameter `τ` on spatial bonds and `w` on temporal bonds
+(`slabCoupling L N w τ`). `pt L N p s` is the vertex at position `p` and time `s`, and
+`slabPair L N w τ x y = ⟨σ_x σ_y⟩` is the two-point function. The correlation with the spin at the
+origin of the free face is `faceResponse L N w τ s p = ⟨σ_{(0,0)} σ_{(p,s)}⟩`.
+
+On the space-time torus `(ℤ/L)² × ℤ/N` with the same bond parameters, the exit weight
+`exitWeight _ _ B x` of a box `B` with centre `x` is the sum, over the bonds `e` leaving `B`, of the
+parameter of `e` times the correlation of the spins at `x` and at the end of `e` in `B`, in the
+model restricted to `B`. Let `B` have the spatial radius `r`, the temporal radius `t` and the centre
+at position `(K, K)` and time `t + 1`, where `r < K`, `2K ≤ L` and `2t + 2 < N`, and let
+`0 ≤ w, τ < 1`. Suppose that in the slab the correlation of the spin at `(0, t)` with each spin
+whose position has a coordinate `±r` is at most `α`. Then the exit weight of `B` is at most
+`2 m(t) + 4 L N τ α`, where `m(t) = ∑_p faceResponse t p` (`faceMass`). The first term comes from
+the two temporal faces, the second from the four spatial faces.
+
+## Main results
+
+* `LGT.Ising.Boundary.exit_slab`: the bound on the exit weight.
 -/
 
 open Finset
@@ -69,6 +84,11 @@ private theorem spatial (ha : ∀ (s : ZMod N) (p : 𝕍) (i : Fin 2), p i = r �
   rw [h]
   abel
 
+/-- Let `0 ≤ w, τ < 1`, `r < K`, `2K ≤ L` and `2t + 2 < N`, and let `B` be the box with centre
+`((K, K), t + 1)`, spatial radius `r` and temporal radius `t`. If `α ≥ 0` bounds the correlation in
+the slab of the spin at `(0, t)` with every spin at a position that has a coordinate `±r`, then the
+exit weight of `B` at its centre is at most `2 m(t) + 4 L N τ α`, where `m(t)` is the sum of the
+correlations of a spin on the free face with the slice at time `t`. -/
 theorem exit_slab (hk : r < K) (hl : 2 * K ≤ L) (hn : 2 * t + 2 < N)
     (hα : 0 ≤ α)
     (ha : ∀ (s : ZMod N) (p : 𝕍) (i : Fin 2), p i = r ∨ p i = -r →

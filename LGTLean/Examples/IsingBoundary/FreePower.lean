@@ -6,11 +6,30 @@ Authors: LGTLean contributors
 import LGTLean.Examples.IsingBoundary.FreeStep
 
 /-!
-# Comparing a free-end pair with transfer-matrix amplitudes
+# Correlations on the free face and powers of the transfer matrix
 
-The comparison is at fixed temporal mesh. The terminal wave function
-needs only nonnegative spin amplitudes. In particular we may choose
-the quantum ground vector itself.
+Discretize the imaginary-time evolution of the transverse-field Ising model on `(ℤ/L)²` with step
+`1/(m+1)`; one step is the matrix `A = stepMatrix L a b m`. The Fourier transform of a real function
+`f` of the spins is `amplitude f u = ∑_U chi u U * f U`, for subsets `u` of `V` (functions
+`V → ZMod 2`), where `chi u U = ∏_{u x = 1} Z_x(U)`. Under it multiplication by `Z_x Z_y` becomes
+translation by the pair `pairCharge x y = δ_x + δ_y`, and `X_x` becomes multiplication by
+`(−1)^{u x}`.
+
+The slab is the classical Ising model on `(ℤ/L)² × {0, …, N−1}`, periodic in space and free at the
+two ends of the time direction, with bond parameter `τ` on spatial bonds and `w` on temporal bonds
+(`slabCoupling L N w τ`). `pt L N p s` is the vertex at position `p` and time `s`. The correlation
+with the spin at the origin of the free face is `faceResponse L N w τ s p = ⟨σ_{(0,0)} σ_{(p,s)}⟩`.
+
+With `w = exp (−2b/(m+1))` and `τ = tanh (a/(m+1))`, the amplitude of `A^N f` at a set `u` is, up to
+a constant, the unnormalized correlation of the spins in `u` on the free face of a slab with `N`
+slices, with `f` attached at the other end. If all amplitudes of `f` are nonnegative, Griffiths'
+inequality gives `faceResponse 0 p * amplitude (A^N f) 0 ≤ amplitude (A^N f) {0, p}`. In the
+application `f` is a ground state.
+
+## Main results
+
+* `LGT.Ising.Boundary.amplitude_steps`: amplitudes of `A^N f` as sums over the slab.
+* `LGT.Ising.Boundary.free_end_le`: the inequality above.
 -/
 
 open Matrix Finset
@@ -49,6 +68,9 @@ local notation "𝕍" => Fin 2 → ZMod L
 local notation "𝕌" => (Fin 2 → ZMod L) → Multiplicative (ZMod 2)
 local notation "𝕁" => (Fin 2 → ZMod L) → ZMod 2
 
+/-- For `N = n + 1`, the amplitude of `A^N f` at `z` is `stepFactor^N` times the sum, over the
+configurations of a slab with `N` slices, of the product of the spins in `z` at time `0`, the factor
+due to `f` at the last slice, and the weight of the slab. -/
 theorem amplitude_steps (a b : ℝ) (m n : ℕ) (f : 𝕌 → ℝ) (z : 𝕁) :
     amplitude (stepMatrix L a b m ^ (n + 1) *ᵥ f) z =
     stepFactor L (a / (m + 1)) ^ (n + 1) *
@@ -67,6 +89,9 @@ theorem amplitude_steps (a b : ℝ) (m n : ℕ) (f : 𝕌 → ℝ) (z : 𝕁) :
   rw [tailWeight, mul_sum, sum_mul, mul_sum]
   exact sum_congr rfl fun U _ ↦ by rw [open_steps]; ring
 
+/-- Let `a ≥ 0`, `b > 0`, `N ≥ 1`, and let `f` have nonnegative amplitudes. The correlation of the
+spins at `0` and `p` on the free face of the slab with `N` slices, times the amplitude of `A^N f` at
+the empty set, is at most the amplitude of `A^N f` at the pair `{0, p}`. -/
 theorem free_end_le {a b : ℝ} (ha : 0 ≤ a) (hb : 0 < b) (m : ℕ) {N : ℕ} [NeZero N]
     {f : 𝕌 → ℝ} (hf : ∀ u, 0 ≤ amplitude f u) (p : 𝕍) :
     faceResponse L N (stepTime b m) (Real.tanh (a / (m + 1))) 0 p *

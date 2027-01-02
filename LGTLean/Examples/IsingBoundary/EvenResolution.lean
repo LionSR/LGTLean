@@ -6,12 +6,33 @@ Authors: LGTLean contributors
 import LGTLean.Examples.IsingEvenGap
 
 /-!
-# Resolving the even part of the spectral measure
+# An eigenbasis of the even functions and spectral sums
 
-The eigenbasis used to define groundTwo need not respect the global
-spin flip. We compare its weighted quadratic sums with those in an
-orthonormal eigenbasis of the even subspace. This permits counting
-only states of the physical parity, also at degenerate levels.
+Let `V = (ℤ/L)²` be the periodic square (`Fin 2 → ZMod L`), with `2L²` bonds joining each `x` to
+`x + e₁` and `x + e₂`. A spin configuration is `U : V → ℤ₂`, with signs `Z_x(U) = sgn (U x) = ±1`.
+The transverse-field Ising Hamiltonian is `H = a ∑_{⟨x,y⟩} (1 − Z_x Z_y) + b ∑_x (1 − X_x)`, where
+`X_x` flips the spin at `x`, `a` is the bond coupling and `b` the transverse field. The library
+works with the real symmetric matrix `M = −H`, `LGT.Ising.periodicMatrix L a b` (by definition
+`twistedMatrix (fun _ ↦ 1) a b`), so the ground states of `H` are the eigenvectors of `M` for its
+largest eigenvalue. In the library `hM.realCoefficient f i` is the scalar product of `f` with the
+`i`-th vector of a fixed orthonormal eigenbasis of a symmetric matrix `M`.
+
+Ground state correlations at two times are defined by sums over this eigenbasis of `M` on all
+functions of the spins, whose vectors need not have a definite parity under the flip of all spins.
+To count even states only, one needs these sums in terms of an orthonormal eigenbasis of the even
+functions. For a symmetric matrix `M`, a function `F` of its eigenvalues and eigenvectors `v_j` with
+eigenvalues `e_j` such that `f = ∑_j ⟨f, v_j⟩ v_j`, one has
+`∑_i F(E_i) ⟨f, ψ_i⟩² = ∑_j F(e_j) ⟨f, v_j⟩²`, where `ψ_i` is the eigenbasis and `E_i` its
+eigenvalues. Eigenvalues may be degenerate.
+
+## Main definitions
+
+* `LGT.Ising.Boundary.IsEvenResolution`: an orthonormal eigenbasis of the even functions.
+
+## Main results
+
+* `LGT.Ising.Boundary.weighted_coeff`: the identity for spectral sums.
+* `LGT.Ising.Boundary.exists_even_resolution`: existence of the basis.
 -/
 
 open Matrix Finset
@@ -27,6 +48,8 @@ section RealSums
 
 variable {X J : Type*} [Fintype X] [DecidableEq X] [Fintype J] {M : Matrix X X ℝ}
 
+/-- If an eigenvector `v` of a symmetric matrix with eigenvalue `e` has a nonzero coefficient at the
+`i`-th vector of the eigenbasis, then the `i`-th eigenvalue is `e`. -/
 theorem coeff_eigenvalue (hM : M.IsHermitian) {v : X → ℝ} {e : ℝ} (hv : M *ᵥ v = e • v)
     (i : X) (hi : hM.realCoefficient v i ≠ 0) : hM.eigenvalues i = e := by
   have he : hM.eigenfunction i ᵥ* M = hM.eigenvalues i • hM.eigenfunction i := by
@@ -36,8 +59,10 @@ theorem coeff_eigenvalue (hM : M.IsHermitian) {v : X → ℝ} {e : ℝ} (hv : M 
   rw [hv, he, dotProduct_smul, smul_dotProduct, smul_eq_mul, smul_eq_mul] at h
   exact mul_right_cancel₀ hi h.symm
 
-/-- Resolving a real spectral sum in any family of eigenvectors in
-which the chosen vector admits the orthogonal expansion. -/
+/-- Let `M` be a real symmetric matrix, `F` a function of its eigenvalues and `v_j` eigenvectors
+with eigenvalues `e_j`. If `f = ∑_j ⟨f, v_j⟩ v_j`, then
+`∑_i F(E_i) ⟨f, ψ_i⟩² = ∑_j F(e_j) ⟨f, v_j⟩²` for the orthonormal eigenbasis `ψ_i` with eigenvalues
+`E_i`. -/
 theorem weighted_coeff (hM : M.IsHermitian) (F : ℝ → ℝ)
     (v : J → X → ℝ) (e : J → ℝ) (he : ∀ j, M *ᵥ v j = e j • v j)
     (f : X → ℝ) (hf : ∀ U, ∑ j, (∑ W, f W * v j W) * v j U = f U) :
@@ -80,14 +105,21 @@ variable {L : ℕ} [NeZero L] {a b : ℝ} {m : ℕ}
 
 local notation "𝕌" => (Fin 2 → ZMod L) → Multiplicative (ZMod 2)
 
-/-- An orthonormal eigenbasis on the flip-even subspace. -/
+/-- The functions `v_1, …, v_m` are an orthonormal basis of the functions that are even under the
+flip of all spins, and `M v_j = e_j v_j`. -/
 structure IsEvenResolution (a b : ℝ) (v : Fin m → 𝕌 → ℝ) (e : Fin m → ℝ) : Prop where
+  /-- The functions are orthonormal. -/
   orthogonal : ∀ j k, ∑ U, v j U * v k U = if j = k then 1 else 0
+  /-- Each function is invariant under the flip of all spins. -/
   even : ∀ j U, v j (flipAll U) = v j U
+  /-- Each function is an eigenvector of `M` with the eigenvalue `e j`. -/
   eigen : ∀ j, periodicMatrix L a b *ᵥ v j = e j • v j
+  /-- Every even function is the sum of its projections to the `v j`. -/
   expand : ∀ f : 𝕌 → ℝ, (∀ U, f (flipAll U) = f U) →
     ∀ U, ∑ j, (∑ W, f W * v j W) * v j U = f U
 
+/-- For all real `a` and `b` there is an orthonormal eigenbasis of `M` on the functions that are
+even under the flip of all spins. -/
 theorem exists_even_resolution (a b : ℝ) :
     ∃ (m : ℕ) (v : Fin m → 𝕌 → ℝ) (e : Fin m → ℝ), IsEvenResolution a b v e := by
   let V : Submodule ℝ (EuclideanSpace ℝ (𝕌)) :=

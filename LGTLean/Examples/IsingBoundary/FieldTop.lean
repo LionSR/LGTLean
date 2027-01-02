@@ -6,12 +6,22 @@ Authors: LGTLean contributors
 import LGTLean.Examples.IsingEvenGap
 
 /-!
-# Variational inequalities for the field response
+# Variational bounds for the largest eigenvalue in a field
 
-The traces control the energy at the top of the Ising matrix as
-the period tends to infinity. The secant slopes from 0 to u and
-from u to 2u bound the moment in every eigenvector at the top.
-The matrix has the sign convention of the exponential in the trace.
+Let `A` be a real symmetric matrix on functions on a finite set `X`, let `S : X → ℝ`, and let
+`A_u = A + u S` (`addField A S u`), where `S` acts by multiplication. Write `Λ(u)` for the largest
+eigenvalue of `A_u`, and `form A f = ⟨f, A f⟩`. The matrices are minus a Hamiltonian, so the largest
+eigenvalue is the lowest energy with its sign reversed.
+
+The variational principle gives `Λ(v) ≥ μ + (v − u) ⟨f, S f⟩` for every normalized eigenvector `f`
+of `A_u` with eigenvalue `μ`. With `v = 0` this is an upper bound on `μ − Λ(0)`. Moreover a bound
+`tr e^{T B} ≤ e^{T d} tr e^{T A}` for all large integers `T` implies that the largest eigenvalue of
+`B` exceeds that of `A` by at most `d`.
+
+## Main results
+
+* `LGT.Ising.Boundary.top_le_of_traces`: the largest eigenvalue from traces of exponentials.
+* `LGT.Ising.Boundary.field_secant`, `LGT.Ising.Boundary.field_excess`: the two variational bounds.
 -/
 
 open Filter Matrix Finset
@@ -24,6 +34,9 @@ open FieldResponse
 
 variable {X : Type*} [Fintype X] [DecidableEq X] {A B : Matrix X X ℝ} {Λ d : ℝ}
 
+/-- Let `A` and `B` be real symmetric matrices and let `Λ` bound all eigenvalues of `A`. If
+`tr e^{T B} ≤ e^{T d} tr e^{T A}` for all sufficiently large integers `T`, then every eigenvalue of
+`B` is at most `Λ + d`. -/
 theorem top_le_of_traces (hA : A.IsHermitian) (hB : B.IsHermitian)
     (hΛ : ∀ i, hA.eigenvalues i ≤ Λ)
     (htrace : ∀ᶠ T : ℕ in atTop, (NormedSpace.exp ((T : ℝ) • B)).trace ≤
@@ -44,6 +57,7 @@ theorem top_le_of_traces (hA : A.IsHermitian) (hB : B.IsHermitian)
     mul_add, Real.exp_add] at he
   linarith only [h₁, he, ht, mul_le_mul_of_nonneg_left h₂ (Real.exp_pos (T * d)).le]
 
+/-- The quadratic form of `A` at a normalized eigenvector is the eigenvalue. -/
 theorem top_form (hA : A.IsHermitian) (i : X) :
     form A (hA.eigenfunction i) = hA.eigenvalues i := by
   rw [form, hA.mulVec_eigenfunction]
@@ -52,6 +66,7 @@ theorem top_form (hA : A.IsHermitian) (i : X) :
     simpa only [sq, ite_true] using hA.sum_eigenfunction_mul i i
   rw [h, mul_one]
 
+/-- The variational principle: `⟨v, A v⟩ ≤ Λ ‖v‖²`, where `Λ` is the largest eigenvalue of `A`. -/
 theorem form_le_max (hA : A.IsHermitian) {i : X}
     (hi : ∀ j, hA.eigenvalues j ≤ hA.eigenvalues i) (v : X → ℝ) :
     form A v ≤ hA.eigenvalues i * ∑ x, v x ^ 2 := by
@@ -59,8 +74,9 @@ theorem form_le_max (hA : A.IsHermitian) {i : X}
     (fun j _ ↦ by rw [sub_zero]; exact hi j) v
   rwa [zero_mul, sub_zero] at h
 
-/-- A secant of the top eigenvalue lies below the tangent taken at
-its right endpoint. No simplicity assumption is needed. -/
+/-- Let `f` be a normalized eigenvector of `A + u S` with eigenvalue `μ`, and let `Λ(v)` be the
+largest eigenvalue of `A + v S`. Then `μ + (v − u) ⟨f, S f⟩ ≤ Λ(v)`. The eigenvalues need not be
+simple. -/
 theorem field_secant (hA : A.IsHermitian) (S : X → ℝ) (u v : ℝ)
     {i : X} (hi : ∀ j, (isHermitian_addField hA S v).eigenvalues j ≤
       (isHermitian_addField hA S v).eigenvalues i) (j : X) :
@@ -76,8 +92,8 @@ theorem field_secant (hA : A.IsHermitian) (S : X → ℝ) (u v : ℝ)
   rw [form_addField] at he
   linarith only [h, he]
 
-/-- At the zero-field starting point the same estimate bounds the
-top eigenvalue of any reference matrix. -/
+/-- Let `f` be a normalized eigenvector of `A + u S` with eigenvalue `μ`, and let `Λ` be the largest
+eigenvalue of `A`. Then `μ − Λ ≤ u ⟨f, S f⟩`. -/
 theorem field_excess (hA : A.IsHermitian) (S : X → ℝ) (u : ℝ)
     {i : X} (hi : ∀ j, hA.eigenvalues j ≤ hA.eigenvalues i) (j : X) :
     (isHermitian_addField hA S u).eigenvalues j - hA.eigenvalues i ≤

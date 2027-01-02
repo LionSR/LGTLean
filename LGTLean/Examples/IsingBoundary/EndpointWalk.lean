@@ -6,12 +6,38 @@ Authors: LGTLean contributors
 import LGTLean.Examples.IsingBoundary.FourPoint
 
 /-!
-# Averaging over the first vertex of a minimal switch
+# The cost of a minimal common switch
 
-For fixed edge differences, one first terminal per half step is removed
-from the active copy. We account for the unused terminals by induction.
-Averaging over the possible starting vertices p cancels
-the length of the walk.
+Subsets of a finite set `V` are written as indicator functions `u : V → ZMod 2`, so that symmetric
+difference is addition, and `pairCharge x y = δ_x + δ_y` is the pair `{x, y}` (empty if `x = y`).
+For a graph with edges `e` from `src e` to `dst e`, the boundary `bdry D` of an edge set `D` is its
+set of vertices of odd degree, and `CanSwitch src dst D a` means that some subset of `D` has
+boundary `a`. Let `P ⊆ V` be a set of terminals. Nonnegative weights `w D u`, for edge sets `D` and
+vertex sets `u`, are switchable (`IsSwitchable`) if `w D (u + a) = w D u` for all `a ⊆ P` with
+`CanSwitch src dst D a`. In the application `w D u` is the total weight of the pairs of edge sets
+with symmetric difference `D` whose first member has boundary `u`.
+
+Let `D` and `F` be two edge sets. A set `a ⊆ P` that is the boundary of a subset of `D` and of a
+subset of `F` is called a common switch (`Common`). Its jump has the cost
+`remaining w h f D F a a = ∑_u w D u * w F u * cost f u (u + a)`, and `fromVertex P w h f D F x` is
+the total cost of the pair moves `{x, y}`, for `y ∈ P`, made in the first copy while the second one
+differs from it by a pair `{x, p}`, `p ∈ P`.
+
+If no common switch is a nonempty proper subset of `a`, then the cost of the jump by `a` is at most
+`2 ∑_{x ∈ a} (fromVertex D F x + fromVertex F D x)`, without a factor for the number of elements of
+`a`. An alternating walk that starts at a vertex `p ∈ a` passes through all of `a`, because it could
+close only at a smaller common switch, and it moves each vertex at most once in each copy. Cauchy's
+inequality loses a factor of the order of the length of the walk, and this factor is cancelled by
+averaging over the `#a` starting vertices `p`.
+
+## Main definitions
+
+* `LGT.Ising.Boundary.fromPivot`: the cost of the steps that move `x`, for a fixed start `p`.
+* `LGT.Ising.Boundary.MinimalSwitch`: no smaller nonempty common switch inside a given set.
+
+## Main results
+
+* `LGT.Ising.Boundary.MinimalSwitch.average`: the bound above.
 -/
 
 open Finset
@@ -29,6 +55,8 @@ variable {src dst : E → V} {P : Finset V} {w : Finset E → (V → ZMod 2) →
   {h : (V → ZMod 2) → ℝ} {f : (V → ZMod 2) → X}
   {D F : Finset E}
 
+/-- The cost of the pair moves `{x, y}`, summed over `y ∈ P`, in a walk that started at the vertex
+`p`. -/
 def fromPivot (P : Finset V) (w : Finset E → 𝕊 → ℝ) (h : 𝕊 → ℝ)
     (f : 𝕊 → X) (D F : Finset E) (p x : V) : ℝ :=
   ∑ y ∈ P, charge w h f D F x p y
@@ -70,7 +98,8 @@ private theorem update_cost {n x y z u v : ℝ} (hn : 0 < n)
     _ = n * ((n + 1) * (y + u)) := by ring
     _ ≤ _ := by gcongr
 
-/-- No nonempty proper subset of C occurs as a simultaneous switch. -/
+/-- Every set of terminals that is contained in `C`, has fewer elements than `C` and is the boundary
+of a subset of `D` and of a subset of `F` is empty. -/
 def MinimalSwitch (src dst : E → V) (P : Finset V) (D F : Finset E) (C : Finset V) : Prop :=
   ∀ a, Common src dst P D F a → live P a ⊆ C → #(live P a) < #C → a = 0
 
@@ -124,10 +153,15 @@ private theorem sum_pivots (hw : ∀ D u, 0 ≤ w D u) (D F : Finset E) (a : �
     (fun p _ _ ↦ fromPivot_nonneg hw _ _ _ _)
 
 omit [Fintype V] [DecidableEq V] in
+/-- A nonzero indicator function supported on `P` has a nonempty set of vertices in `P`. -/
 theorem live_positive {a : 𝕊} (ha : Supported P a) (hn : a ≠ 0) : 0 < #(live P a) := by
   obtain ⟨x, hx⟩ := Function.ne_iff.mp hn
   exact card_pos.mpr ⟨x, mem_live.mpr ⟨ha x hx, hx⟩⟩
 
+/-- **The cost of a minimal common switch.** Let `a ⊆ P` be a nonempty boundary both in `D` and in
+`F` that contains no smaller nonempty one. Then the weighted cost of the jump by `a` is at most
+twice the sum, over the vertices of `a`, of the costs of the pair moves from this vertex in either
+copy. -/
 theorem MinimalSwitch.average {a : 𝕊} (hC : MinimalSwitch src dst P D F (live P a))
     (hw : ∀ D u, 0 ≤ w D u) (hs : IsSwitchable src dst P w)
     (ha : Common src dst P D F a) (hne : a ≠ 0) :

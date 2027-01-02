@@ -6,14 +6,20 @@ Authors: LGTLean contributors
 import LGTLean.Examples.IsingBoundary.JointStationary
 
 /-!
-# An eigenvector in a set preserved up to scale
+# An eigenvector in a set that is stable under small steps
 
-Let M be symmetric and a nonnegative linear combination of operators Gᵢ.
-Suppose S has compact closure away from zero and every (1+s Gᵢ)x,
-for x in S and 0 < s < 1, is a scalar multiple of a point in S.
-Then the Rayleigh quotient on the closure of S has a maximizer h.
-Each directional derivative along Gᵢ h is nonpositive. Taking their
-sum with the given weights shows that the energy variance vanishes.
+Let `M = ∑_i w_i G_i`, with `w_i ≥ 0`, be a symmetric operator on real functions on a finite set.
+Let `S` be a nonempty set of vectors whose closure is compact and does not contain zero. Suppose
+that for every `i`, every `0 < s < 1` and every `x ∈ S` the vector `x + s G_i x` is a multiple of an
+element of `S`. Then the closure of `S` contains an eigenvector of `M`.
+
+The Rayleigh quotient has a maximizer `h` in the closure. Its derivatives in the directions `G_i h`
+are nonpositive, and their sum with the coefficients `w_i` is a positive multiple of the energy
+variance, which therefore vanishes.
+
+## Main results
+
+* `LGT.Ising.Boundary.exists_stationary`: the existence of an eigenvector.
 -/
 
 open Filter Finset Topology
@@ -24,8 +30,10 @@ namespace LGT.Ising.Boundary
 
 variable {α I : Type*} [Fintype α] [Fintype I]
 
-/-- Joint one-sided stability of an arbitrary family of rays suffices
-for an eigenvector of M to belong to the closure of the family. -/
+/-- Let `M = ∑_i w_i G_i` be symmetric with `w_i ≥ 0`, and let `S` be a nonempty set of vectors with
+a compact closure that does not contain zero. If for `x ∈ S`, `0 < s < 1` and every `i` the vector
+`x + s G_i x` is a multiple of an element of `S`, then the closure of `S` contains an eigenvector of
+`M`. -/
 theorem exists_stationary (S : Set (α → ℝ)) (hS : IsCompact (closure S))
     (hne : S.Nonempty) (h₀ : ∀ x ∈ closure S, x ≠ 0)
     (M : Module.End ℝ (α → ℝ)) (hs : ∀ x y, x ⬝ᵥ M y = M x ⬝ᵥ y)
