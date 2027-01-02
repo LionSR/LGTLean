@@ -1170,6 +1170,7 @@ import LGTLean.Gauge.DiracSea
 import LGTLean.Gauge.Divergence
 import LGTLean.Gauge.DivergenceFree
 import LGTLean.Gauge.DoubledSign
+import LGTLean.Gauge.FermionExchange
 import LGTLean.Gauge.FermionicKogutSusskind
 import LGTLean.Gauge.FiniteFlow
 import LGTLean.Gauge.FlowDecomposition
@@ -2288,6 +2289,7 @@ import LGTLean.Models.TransferMatrix.TransferQuadratic
 import LGTLean.Models.TransferMatrix.TranslateMean
 import LGTLean.Models.TransferMatrix.TranslationModulus
 import LGTLean.Models.TruncatedU1.Defs
+import LGTLean.Models.TruncatedU1.FlavourExchange
 import LGTLean.Models.TruncatedU1.GaussProtection
 import LGTLean.Models.TruncatedU1.GaussProtectionHypercubic
 import LGTLean.Models.TruncatedU1.GaussRotation
@@ -2985,6 +2987,7 @@ import LGTLean.Net.FirstGap
 import LGTLean.Net.FirstGapFamily
 import LGTLean.Net.FixedProjection
 import LGTLean.Net.FlatGradient
+import LGTLean.Net.FlavourExchange
 import LGTLean.Net.FlipCost
 import LGTLean.Net.FlowComparison
 import LGTLean.Net.FlowConvergence
@@ -4525,6 +4528,7 @@ import LGTLean.Reduction.ConfigLimitState
 import LGTLean.Reduction.ConjugationBound
 import LGTLean.Reduction.ConnectedLinks
 import LGTLean.Reduction.ConstrainedGap
+import LGTLean.Reduction.ContractiveFermionSystem
 import LGTLean.Reduction.ContractiveLinkNorms
 import LGTLean.Reduction.ControlledPermutation
 import LGTLean.Reduction.CosineFront

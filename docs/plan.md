@@ -423,7 +423,9 @@ diagrams from simulations and experimental proposals are not. In order of priori
    Gauss law for given static charges, the flavour symmetry, and the electric energy of the states `g(θ) Λ(U(θ)) Φ`
    (`Models/FluxMatter/{ChargeTransport,ClosedFluxElimination,CompactQEDFlavours}.lean`,
    `Realization/{FermionVariation,FermionExchange}.lean`, `Examples/{CompactQEDPairRotation,VillainApproximation}.lean`); five
-   printed formulas are corrected (`bec23_*.tex`). Open: the strong-coupling limit at second order.
+   printed formulas are corrected (`bec23_*.tex`). The strong-coupling limit at second order, the
+   Heisenberg model for two flavours, has an explicit error for finitely many fluxes
+   (`Models/TruncatedU1/FlavourExchange.lean`).
 4. **Fermionic projected entangled pair states with a gauge symmetry.** arXiv:1507.08837v2 (`U(1)`),
    arXiv:1607.08115v1 (`SU(2)`). First target: arXiv:1607.08115, "Truncation of the Hilbert space",
    where the links stay in `j ≤ 1/2` exactly because two virtual fermions are antisymmetric. Then the
@@ -2663,6 +2665,11 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   gauge-invariant space for the Gauss-law penalty (`Reduction/GaussPenaltyEffective.lean`); for
   `U(1)` at strong coupling on the states without flux, explicitly
   (`Models/TruncatedU1/StrongCouplingSecondOrder.lean`)
+- [x] the same for fermions with any number of components of integer flux, with the exchange
+  `Π_{xy}` of the components in place of `(n_x - n_y)²`; with one fermion at every vertex
+  `Σ_e (2 |t_e|²/λ) (Π_{xy} - 1)`, for two flavours the Heisenberg model
+  (`Net/FlavourExchange.lean`, `Gauge/FermionExchange.lean`, `Models/TruncatedU1/FlavourExchange.lean`);
+  open: the same without a cutoff of the flux
 - [x] the effective Hamiltonian on an eigenspace of `N` to fourth order with an error per site, for
   a perturbation `F + D + a + b` whose parts `a`, `b` change `N` by `±1`: the orders three and four
   of the general theorem (`Net/LocalSchriefferWolff/FourthOrder.lean`), their closed form
