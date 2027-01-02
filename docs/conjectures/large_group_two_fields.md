@@ -195,7 +195,9 @@ The steps are those of the list below, with these differences.
 * The weight `u` of a box that is off is a number that depends on `d`, in place of a power of `1/q`. The length of a slab is `T K/s` with `T` depending on `d` only, so `log q` does not enter either.
 * The slope of the energy has to be known up to `d/256`. This is the corner with a small error, and the convergence of the energy per vertex gives the finite tori. So there is no bound for `L₀(h)`.
 
-Not proved: a bound for `L₀(h)`, and the gap near `h_c` as a function of the size of the torus (part C below is an argument on paper for `d = 2`).
+**Two levels near `h_c` are exponentially close**, as in part C below: `LGT.Hypercubic.exists_close_levels` (`Examples/CubeExponential.lean`). *For every `δ > 0` and every even `L ≥ L₀(δ)` there is a field `h` with `|h - h_c| < δ` at which two levels are at most `E₀ + 6 (da + Db + J + dh) L^{2d+2} e^{-L/8}`.* The steps are those of part C. The intermediate densities are treated plane by plane (`Examples/CubeWindow.lean`): in each two-dimensional plane of cubes in a half slab the planar argument gives one phase up to a small part, except with at most the probability `3 L² e^{-L/8}`. Two planes next to each other are in the same phase, since a confined cube and a cube in the Higgs phase cannot have a common vertex. So one phase fills the torus. The steps after this hold on every finite lattice (`Models/PureGauge/TwoFieldCut.lean`).
+
+Not proved: a bound for `L₀(h)`, a lower bound for the distance of the two levels, and the exponent `L^{d-1}` that is expected for `d ≥ 3` from the area of a wall. For the latter the sizes of the components of the cubes that are off have to be compared with the volume that they enclose, without the restriction to planes.
 
 ### Step 3 as a list of inequalities
 

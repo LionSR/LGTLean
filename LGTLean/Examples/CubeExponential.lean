@@ -1,0 +1,173 @@
+/-
+Copyright (c) 2026 LGTLean contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: LGTLean contributors
+-/
+import LGTLean.Examples.CubeLevels
+import LGTLean.Examples.CubeWindow
+import LGTLean.Models.PureGauge.TwoFieldCut
+
+/-!
+# Two levels are exponentially close near the transition, in every dimension
+
+The theory in two fields of a finite group of large order on the torus `(ℤ/L)^d`, `L = 2 ℓ`,
+`d ≥ 2`, as in `LGTLean/Examples/CubeLevels.lean`.
+
+* `LGT.Hypercubic.exists_close_levels`: **if the density of the links with `g_e ≠ 1` in the lowest
+  states of large tori is at least `3/4` below the field `h_c` and at most `1/4` above it, and if at
+  every other field there is one ground state with a gap `g > 0` on large tori, then for every
+  `δ > 0` and every large even `L` there is a field `h` with `|h - h_c| < δ` at which two levels are
+  at most `E₀ + 6 (d a + D b + J + d h) L ^ (2 d + 2) e^{-L/8}`**, `D = d (d - 1) / 2`.
+
+The hypotheses hold for groups of large order: see `LGTLean/Examples/CubePhaseDiagram.lean`.
+
+**What is not proved.** A lower bound for the distance of the two levels, and that `h_c` itself is
+such a field. For `d ≥ 3` a distance of the order `e^{-c L ^ (d - 1)}` is expected, since a wall
+between the two phases has the area `L ^ (d - 1)`.
+-/
+
+open Finset Function Filter Topology
+open scoped InnerProductSpace
+
+noncomputable section
+
+namespace LGT.Hypercubic
+
+open GroupElement MatterVariables
+
+variable {d : ℕ}
+
+/-- The part of the intermediate densities in the ground state. -/
+def windowPart (d ℓ : ℕ) : ℝ :=
+  (2 * ℓ) ^ d * (3 * (2 * ℓ) ^ 2 * Real.exp (-(ℓ / (2 * (2 : ℕ)))))
+
+/-- The number of the couplings. -/
+theorem totalCoupling_torus (hd : 2 ≤ d) (ℓ : ℕ) [NeZero ℓ] (a b J h : ℝ) :
+    totalCoupling (Fin d → ZMod (2 * ℓ)) (Link (2 * ℓ) d) (Square (2 * ℓ) d) a b J h =
+      (d * a + squaresPerVertex d * b + J + d * h) * (2 * ℓ) ^ d := by
+  obtain ⟨c0, c1, c2⟩ := cards_hypercubic (L := 2 * ℓ) hd
+  rw [totalCoupling, c0, c1, c2, squaresPerVertex]
+  push_cast
+  ring
+
+/-- The cost of the cut. -/
+theorem two_mul_cost (hd : 2 ≤ d) (ℓ : ℕ) [NeZero ℓ] (a b J h : ℝ) :
+    2 * (totalCoupling (Fin d → ZMod (2 * ℓ)) (Link (2 * ℓ) d) (Square (2 * ℓ) d) a b J h *
+      windowPart d ℓ) = 6 * (d * a + squaresPerVertex d * b + J + d * h) *
+        (2 * ℓ) ^ (2 * d + 2) * Real.exp (-(2 * ℓ / 8)) := by
+  rw [totalCoupling_torus hd, windowPart,
+    show -((ℓ : ℝ) / (2 * (2 : ℕ))) = -(2 * ℓ / 8) by push_cast; ring]
+  ring
+
+/-- The cost of the cut vanishes for a large torus. -/
+theorem tendsto_cost (d : ℕ) (C : ℝ) :
+    Tendsto (fun ℓ : ℕ ↦ C * (2 * (ℓ : ℝ)) ^ (2 * d + 2) * Real.exp (-(2 * ℓ / 8))) atTop
+      (𝓝 0) := by
+  have h1 := (Real.tendsto_pow_mul_exp_neg_atTop_nhds_zero (2 * d + 2)).comp
+    ((tendsto_natCast_atTop_atTop (R := ℝ)).atTop_div_const (by norm_num : (0 : ℝ) < 4))
+  have h2 := h1.const_mul (C * 8 ^ (2 * d + 2))
+  rw [mul_zero] at h2
+  refine h2.congr fun ℓ ↦ ?_
+  simp only [Function.comp_apply]
+  rw [show (2 * (ℓ : ℝ)) ^ (2 * d + 2) = 8 ^ (2 * d + 2) * (ℓ / 4) ^ (2 * d + 2) by
+    rw [← mul_pow]; congr 1; ring, show -(2 * (ℓ : ℝ) / 8) = -(ℓ / 4) by ring]
+  ring
+
+open scoped Classical in
+/-- **Two levels near a transition are exponentially close.** -/
+theorem exists_close_levels (hd : 2 ≤ d) {K : ℝ} (hK : 1 ≤ K) : ∃ q₀ : ℕ,
+    ∀ (G : Type*) [Group G] [Fintype G] [DecidableEq G], q₀ ≤ Fintype.card G →
+    ∀ s a b J : ℝ, 0 < s → s ≤ a → s ≤ b → s ≤ J → a ≤ K * s → J ≤ K * s →
+    s ≤ K * (d * a - squaresPerVertex d * b) → ∀ h_c g : ℝ, 0 < h_c → 0 < g →
+    (∀ h, 0 ≤ h → ∀ᶠ L : ℕ in atTop, ∀ [NeZero L], ∀ (E₀ : ℝ)
+      (f : EuclideanSpace ℂ (Link L d → G)),
+      IsLowestTwoField (hypercubicTorus L d) (hypercubicSquares L d) a b J h E₀ f →
+        (h < h_c → 3 / 4 ≤ fieldMean f) ∧ (h_c < h → fieldMean f ≤ 1 / 4)) →
+    (∀ h, 0 ≤ h → h ≠ h_c → ∃ L₀ : ℕ, ∀ (ℓ : ℕ) [NeZero ℓ], L₀ ≤ 2 * ℓ →
+      HasGapTwoField G (hypercubicTorus (2 * ℓ) d) (hypercubicSquares (2 * ℓ) d) a b J h g) →
+    ∀ δ : ℝ, 0 < δ → ∃ L₀ : ℕ, ∀ (ℓ : ℕ) [NeZero ℓ], L₀ ≤ 2 * ℓ →
+      ∃ h : ℝ, 0 ≤ h ∧ |h - h_c| < δ ∧
+      ∃ (E₀ : ℝ) (f : EuclideanSpace ℂ (Link (2 * ℓ) d → G)),
+        IsLowestTwoField (hypercubicTorus (2 * ℓ) d) (hypercubicSquares (2 * ℓ) d) a b J h E₀ f ∧
+        ∃ W : Submodule ℂ (EuclideanSpace ℂ (Link (2 * ℓ) d → G)), Module.finrank ℂ W = 2 ∧
+          ∀ f ∈ W, RCLike.re ⟪f, twoFieldHamiltonian (hypercubicTorus (2 * ℓ) d)
+            (hypercubicSquares (2 * ℓ) d) a b J h f⟫_ℂ ≤
+              (E₀ + 6 * (d * a + squaresPerVertex d * b + J + d * h) * (2 * ℓ) ^ (2 * d + 2) *
+                Real.exp (-(2 * ℓ / 8))) * ‖f‖ ^ 2 := by
+  obtain ⟨T, hT, c₀, hc₀, H⟩ := exists_offBound hd (by norm_num : (0 : ℝ) < 1 / 2 ^ 18)
+    (by norm_num)
+  refine ⟨max 2 ⌈(K * K) ^ 8 / c₀⌉₊, fun G _ _ _ hG s a b J hs hsa hsb hsJ haK hJK hab h_c g hc0
+    hg0 hden hgap δ hδ ↦ ?_⟩
+  have hK0 : 0 < K := by linarith
+  have hμ : 0 < s / K := div_pos hs hK0
+  have hμs : s / K ≤ s := div_le_self hs.le hK
+  have hKs : K * K * (s / K) = K * s := by field_simp
+  have hKq : (K * K) ^ 8 ≤ c₀ * Fintype.card G := by
+    rw [← div_le_iff₀' hc₀]
+    exact (Nat.le_ceil _).trans (Nat.cast_le.2 ((le_max_right _ _).trans hG))
+  have ha := hs.trans_le hsa
+  have hb := hs.le.trans hsb
+  have hJ := hs.trans_le hsJ
+  have : Nontrivial G := Fintype.one_lt_card_iff_nontrivial.1 (by omega)
+  have hoff := fun {h : ℝ} (hh : 0 ≤ h) (ℓ : ℕ) [NeZero ℓ] ↦ H G (K * K)
+    (one_le_mul_of_one_le_of_one_le hK hK) hKq (h := h) hμ (hμs.trans hsa) (hμs.trans hsb)
+      (hμs.trans hsJ) (hKs ▸ haK) (hKs ▸ hJK) hh (fun _ ↦ True) (fun τ hτ ↦ by
+        cases τ with
+        | order =>
+          refine ⟨false, trivial, ?_⟩
+          rw [div_le_iff₀' hK0]
+          change s ≤ K * (d * a + J - (squaresPerVertex d * b + J))
+          linarith
+        | confined => exact absurd rfl (hτ false trivial)
+        | higgs => exact absurd rfl (hτ true trivial)) ℓ
+  -- two fields near `h_c`
+  set δ' := min δ h_c / 2 with hδ'
+  have hδ0 : 0 < δ' := half_pos (lt_min hδ hc0)
+  have hδ1 : δ' < δ := lt_of_lt_of_le (half_lt_self (lt_min hδ hc0)) (min_le_left _ _)
+  have hδ2 : δ' ≤ h_c := (half_lt_self (lt_min hδ hc0)).le.trans (min_le_right _ _)
+  have hh₁ : 0 ≤ h_c - δ' := by linarith
+  have hh₂ : 0 ≤ h_c + δ' := by linarith
+  obtain ⟨L₁, hL₁⟩ := hgap _ hh₁ (by linarith)
+  obtain ⟨L₂, hL₂⟩ := hgap _ hh₂ (by linarith)
+  obtain ⟨L₃, hL₃⟩ := eventually_atTop.1 ((hden _ hh₁).and (hden _ hh₂))
+  obtain ⟨ℓ₀, hℓ₀⟩ := eventually_atTop.1 ((tendsto_cost d
+    (6 * (d * a + squaresPerVertex d * b + J + d * (h_c + δ')))).eventually (gt_mem_nhds hg0))
+  refine ⟨max (max L₁ L₂) (max L₃ (max (2 * ℓ₀) 4)), fun ℓ _ hℓ ↦ ?_⟩
+  simp only [max_le_iff] at hℓ
+  obtain ⟨⟨hℓ1, hℓ2⟩, hℓ3, hℓ4, hℓ5⟩ := hℓ
+  obtain ⟨d₁, d₂⟩ := hL₃ _ hℓ3
+  have hcard : Fintype.card (Link (2 * ℓ) d) = d * (2 * ℓ) ^ d := by
+    rw [Fintype.card_prod, Fintype.card_fun, ZMod.card, Fintype.card_fin, mul_comm]
+  have hpow : 8 ≤ (2 * ℓ) ^ d := calc
+    8 ≤ 4 ^ 2 := by norm_num
+    _ ≤ 4 ^ d := Nat.pow_le_pow_right (by norm_num) hd
+    _ ≤ _ := Nat.pow_le_pow_left hℓ5 d
+  obtain ⟨h, hmem, -, E₀, f, hf, W, hW, hlow⟩ := TwoFieldCut.exists_crossing_field (G := G)
+    (Λ := hypercubicTorus (2 * ℓ) d) (plaq := hypercubicSquares (2 * ℓ) d) (D := 2 * d)
+    (ε := windowPart d ℓ) (g := g) ha hb hJ.le hh₁ (by linarith : h_c - δ' ≤ h_c + δ') (by omega)
+    (fun v ↦ by convert (card_filter_hypercubic_ends (L := 2 * ℓ) v).le) (by
+      rw [hcard]
+      calc 4 * (2 * d) = d * 8 := by ring
+        _ ≤ _ := Nat.mul_le_mul_left _ hpow) (by unfold windowPart; positivity)
+    (fun h hh l Ω hΩ hl ↦ by
+      refine le_trans (le_of_eq ?_) (window_le (hd := hd) (N := 2) (div_pos hT hμ) ha hJ
+        (by positivity) ((hoff hh ℓ).mono fun m hm _ ↦ hm.mono fun r hr _ ↦ hr) (by norm_num)
+          (by norm_num) hΩ hl)
+      refine sum_congr (filter_congr fun g _ ↦ ?_) fun _ _ ↦ rfl
+      have key : ∀ n M : ℕ, (M ≤ 4 * n ∧ 4 * n ≤ 3 * M) ↔
+          (M ≤ 2 * 2 * n ∧ 2 * 2 * n + M ≤ 2 * 2 * M) := fun n M ↦ by omega
+      have h1 := key (TwoFieldCut.oneCount g) (d * (2 * ℓ) ^ d)
+      rw [← hcard] at h1
+      simp only [IsIntermediate, ← hcard]
+      convert h1 using 1 <;> exact Iff.rfl)
+    (fun E₀ f hf ↦ (d₁ E₀ f hf).1 (by linarith)) (fun E₀ f hf ↦ (d₂ E₀ f hf).2 (by linarith))
+    (hL₁ ℓ hℓ1) (hL₂ ℓ hℓ2) (by rw [two_mul_cost hd]; exact hℓ₀ ℓ (by omega))
+  refine ⟨h, hh₁.trans hmem.1, ?_, E₀, f, hf, W, hW, fun f hf ↦ ?_⟩
+  · rw [abs_lt]
+    constructor <;> linarith [hmem.1, hmem.2]
+  · rw [← two_mul_cost hd]
+    exact hlow f hf
+
+end LGT.Hypercubic
+
+end

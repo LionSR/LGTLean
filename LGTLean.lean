@@ -243,6 +243,7 @@ import LGTLean.Examples.CubeCorner
 import LGTLean.Examples.CubeCornerLimit
 import LGTLean.Examples.CubeCornerPure
 import LGTLean.Examples.CubeDensities
+import LGTLean.Examples.CubeExponential
 import LGTLean.Examples.CubeGoodCells
 import LGTLean.Examples.CubeLayerPaths
 import LGTLean.Examples.CubeLevels
@@ -253,6 +254,7 @@ import LGTLean.Examples.CubeStuck
 import LGTLean.Examples.CubeTerms
 import LGTLean.Examples.CubeTilt
 import LGTLean.Examples.CubeTwoKinds
+import LGTLean.Examples.CubeWindow
 import LGTLean.Examples.CubicSelfDuality
 import LGTLean.Examples.CutoffSpectrumU1
 import LGTLean.Examples.D3
@@ -1925,6 +1927,7 @@ import LGTLean.Models.PureGauge.TreePacking
 import LGTLean.Models.PureGauge.TreeRegisters
 import LGTLean.Models.PureGauge.TreeSchedule
 import LGTLean.Models.PureGauge.TwoFieldCurvature
+import LGTLean.Models.PureGauge.TwoFieldCut
 import LGTLean.Models.PureGauge.TwoFieldHamiltonian
 import LGTLean.Models.PureGauge.TwoFieldHistory
 import LGTLean.Models.PureGauge.VisibleCharge

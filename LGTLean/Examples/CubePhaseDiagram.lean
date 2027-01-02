@@ -5,6 +5,7 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Examples.CubeCornerLimit
 import LGTLean.Examples.CubeDensities
+import LGTLean.Examples.CubeExponential
 import LGTLean.Examples.CubeOneLevel
 import LGTLean.Examples.TwoFieldLevels
 
@@ -18,7 +19,8 @@ gauge theory with a matter field with values in `G`. The energy per vertex conve
 `LGTLean/Examples/CubeCorner.lean` hold without this hypothesis.
 
 * `LGT.Hypercubic.IsTransition`: the properties of the field `h_c`: the corner of the energy, the
-  jump of the densities, the gap at every other field, and the number of the low levels.
+  jump of the densities, the gap at every other field, the number of the low levels, and two levels
+  that are exponentially close at a field near `h_c`.
 * `LGT.Hypercubic.exists_isTransition`: there is such a field, for a given limit `e h` of the energy
   per vertex.
 * `LGT.Hypercubic.exists_phase_diagram`: **for `d a > d (d - 1) / 2 b` there is one field `h_c` with
@@ -33,7 +35,9 @@ That the line of these transitions ends is `LGT.GroupElement.exists_line_ends_di
 
 **What is not proved.** There is no bound for the size `L₀(h)` from which on there is one level in
 the window; it comes from the convergence of the energy per vertex. Nothing is proved at `h = h_c`
-beyond the bound of two levels, and the one-level theorem is for tori of even size. The analogous
+beyond the bound of two levels, and the theorems on levels are for tori of even size. There is no
+lower bound for the distance of the two close levels; for `d ≥ 3` it is expected to be of the order
+`e^{-c L ^ (d - 1)}`, which is smaller than the bound here. The analogous
 statement in the coupling `b` is not expected, since the topologically ordered side has more than
 one level. There is nothing on string tensions or on the energy of static charges. The constants are
 not computed. The group is a type in the lowest universe, as in the theorem on the convergence.
@@ -155,6 +159,16 @@ structure IsTransition (G : Type*) [Group G] [Fintype G] [DecidableEq G] (d : �
       (∀ f ∈ W, f ≠ 0 → RCLike.re ⟪f, twoFieldHamiltonian (hypercubicTorus (2 * ℓ) d)
         (hypercubicSquares (2 * ℓ) d) a b J h f⟫_ℂ < (E₀ + g) * ‖f‖ ^ 2) →
       Module.finrank ℂ W ≤ 2
+  /-- **On every large torus of even size two levels are exponentially close** at a field near the
+  corner. -/
+  close_levels : ∀ δ : ℝ, 0 < δ → ∃ L₀ : ℕ, ∀ (ℓ : ℕ) [NeZero ℓ], L₀ ≤ 2 * ℓ →
+    ∃ h : ℝ, 0 ≤ h ∧ |h - c| < δ ∧ ∃ (E₀ : ℝ) (f : EuclideanSpace ℂ (Link (2 * ℓ) d → G)),
+      IsLowestTwoField (hypercubicTorus (2 * ℓ) d) (hypercubicSquares (2 * ℓ) d) a b J h E₀ f ∧
+      ∃ W : Submodule ℂ (EuclideanSpace ℂ (Link (2 * ℓ) d → G)), Module.finrank ℂ W = 2 ∧
+        ∀ f ∈ W, RCLike.re ⟪f, twoFieldHamiltonian (hypercubicTorus (2 * ℓ) d)
+          (hypercubicSquares (2 * ℓ) d) a b J h f⟫_ℂ ≤
+            (E₀ + 6 * (d * a + squaresPerVertex d * b + J + d * h) * (2 * ℓ) ^ (2 * d + 2) *
+              Real.exp (-(2 * ℓ / 8))) * ‖f‖ ^ 2
   /-- No uniform gap around the corner. -/
   not_hasGap : ∀ g' r : ℝ, 0 < g' → 0 < r → ∀ L₀ : ℕ, ∃ h : ℝ, |h - c| < r ∧ ∃ L : ℕ, L₀ ≤ L ∧
     L ≠ 0 ∧ ∀ [NeZero L],
@@ -256,6 +270,7 @@ theorem exists_isTransition (hd : 2 ≤ d) : ∃ c : ℝ, 0 < c ∧ ∀ K ε : �
     nlinarith
   obtain ⟨q₂, hq₂⟩ := H₂ K hK
   obtain ⟨q₃, hq₃⟩ := H₃ K hK
+  obtain ⟨q₅, hq₅⟩ := exists_close_levels hd hK
   set η := min ε (1 / 256) / (13 * d * K ^ 2) with hη
   have hm0 : 0 < min ε (1 / 256) := lt_min hε (by norm_num)
   have hη0 : 0 < η := by positivity
@@ -269,8 +284,10 @@ theorem exists_isTransition (hd : 2 ≤ d) : ∃ c : ℝ, 0 < c ∧ ∀ K ε : �
   have hη1 : 2 * η ≤ 1 / 256 := hη2.trans (min_le_right _ _)
   obtain ⟨q₄, hq₄⟩ := exists_corner_field hd K hη0 (by linarith)
   obtain ⟨n, hn⟩ := exists_nat_gt ((1 / η) ^ 2)
-  refine ⟨max (max q₂ n) (max q₃ q₄), fun G _ _ _ hG s a b J hs hsa hsb hsJ haK hJK hab e he ↦ ?_⟩
-  obtain ⟨⟨hG2, hGn⟩, hG3, hG4⟩ := And.imp max_le_iff.1 max_le_iff.1 (max_le_iff.1 hG)
+  refine ⟨max (max q₂ n) (max q₃ (max q₄ q₅)), fun G _ _ _ hG s a b J hs hsa hsb hsJ haK hJK
+    hab e he ↦ ?_⟩
+  simp only [max_le_iff] at hG
+  obtain ⟨⟨hG2, hGn⟩, hG3, hG4, hG5⟩ := hG
   have hq : 1 / √(Fintype.card G : ℝ) ≤ η := by
     have h1 : 1 / η ≤ √(Fintype.card G : ℝ) :=
       Real.le_sqrt_of_sq_le (hn.le.trans (Nat.cast_le.2 hGn))
@@ -291,23 +308,30 @@ theorem exists_isTransition (hd : 2 ≤ d) : ∃ c : ℝ, 0 < c ∧ ∀ K ε : �
     le_trans (by have := sub_pos.2 hxy; gcongr) (hj1 x y hx hxy hy)
   have hj2' : ∀ δ, η ≤ δ → ∀ x y, h_c < x → x < y → e y - e x ≤ d * δ * (y - x) :=
     fun δ hδ x y hx hxy ↦ (hj2 x y hx hxy).trans (by have := sub_pos.2 hxy; gcongr)
-  refine ⟨h_c, hc0, hhc, hj1' ε (by linarith), hj2' ε (by linarith), fun h hh ↦ ?_,
-    fun h hh hne ↦ ?_, fun h hh ℓ _ E₀ f hf W hW ↦ ?_, fun g r hg hr L₀ ↦
-      exists_not_hasGap_of_jump hd he hc0 (by linarith) hj1 hj2 hg hr L₀⟩
+  have hgap : ∀ h, 0 ≤ h → h ≠ h_c → ∃ L₀ : ℕ, ∀ (ℓ : ℕ) [NeZero ℓ], L₀ ≤ 2 * ℓ →
+      HasGapTwoField G (hypercubicTorus (2 * ℓ) d) (hypercubicSquares (2 * ℓ) d) a b J h
+        (min c₂ c₃ * (s / K)) := fun h hh hne ↦ by
+    obtain ⟨L₀, h1⟩ := hq₃ G hG3 s a b J hs hsa hsb hsJ haK hJK hab e h_c he hc0
+      (hj1' _ (by linarith)) (hj2' _ (by linarith)) h hh hne
+    exact ⟨L₀, fun ℓ _ hℓ ↦ (h1 ℓ hℓ).mono
+      (mul_le_mul_of_nonneg_right (min_le_right _ _) (by positivity))⟩
+  refine ⟨h_c, hc0, hhc, hj1' ε (by linarith), hj2' ε (by linarith), fun h hh ↦ ?_, hgap,
+    fun h hh ℓ _ E₀ f hf W hW ↦ ?_, hq₅ G hG5 s a b J hs hsa hsb hsJ haK hJK hab h_c _ hc0
+      (by have := lt_min hc₂ hc₃; positivity) (fun h hh ↦ ?_) hgap, fun g r hg hr L₀ ↦
+        exists_not_hasGap_of_jump hd he hc0 (by linarith) hj1 hj2 hg hr L₀⟩
   · filter_upwards [hden h η hh hη0, eventually_ge_atTop 2] with L h1 hL _ E₀ f hf
     obtain ⟨h2, h3⟩ := h1 E₀ f hf
     obtain ⟨h4, h5⟩ := density_of_fieldMean hd hK hs hsa hsb hsJ haK hJK hab
       (hηm.le.trans (min_le_left _ _)) hq (by linarith) hhc hh hL hf
     exact ⟨fun h6 ↦ ⟨h4 h6 (by linarith [h2 h6]), by linarith [h2 h6]⟩,
       fun h6 ↦ ⟨h5 (by linarith [h3 h6]), by linarith [h3 h6]⟩⟩
-  · obtain ⟨L₀, h1⟩ := hq₃ G hG3 s a b J hs hsa hsb hsJ haK hJK hab e h_c he hc0
-      (hj1' _ (by linarith)) (hj2' _ (by linarith)) h hh hne
-    exact ⟨L₀, fun ℓ _ hℓ ↦ (h1 ℓ hℓ).mono
-      (mul_le_mul_of_nonneg_right (min_le_right _ _) (by positivity))⟩
   · refine hq₂ G hG2 s a b J hs hsa hsb hsJ haK hJK hab h hh ℓ E₀ f hf W fun f hfW hf0 ↦
       (hW f hfW hf0).trans_le ?_
     have h3 := mul_le_mul_of_nonneg_right (min_le_left c₂ c₃) (by positivity : 0 ≤ s / K)
     gcongr
+  · filter_upwards [hden h η hh hη0] with L h1 _ E₀ f hf
+    obtain ⟨h2, h3⟩ := h1 E₀ f hf
+    exact ⟨fun h6 ↦ by linarith [h2 h6], fun h6 ↦ by linarith [h3 h6]⟩
 
 /-- **The phase diagram in the field `h`**, for a finite group of large order, abelian or not, in
 every dimension `d ≥ 2`. Let `D = d (d - 1) / 2`, `a, b, J ≥ s > 0`, `a, J ≤ K s` and
@@ -320,6 +344,8 @@ every dimension `d ≥ 2`. Let `D = d (d - 1) / 2`, `a, b, J ≥ s > 0`, `a, J �
 * **for every `h ≥ 0` other than `h_c` there is one ground state on all tori `(ℤ/2ℓ)^d` with
   `2 ℓ ≥ L₀(h)`, with a gap of at least `c s / K`**;
 * for every `h ≥ 0` at most two levels are below `E₀ + c s / K`;
+* for every `δ > 0` and every large even `L` there is a field `h` with `|h - h_c| < δ` at which two
+  levels are at most `E₀ + 6 (d a + D b + J + d h) L ^ (2 d + 2) e^{-L/8}`;
 * for all `g, r > 0` there are `h` with `|h - h_c| < r` and arbitrarily large tori on which there is
   not one ground state with a gap of at least `g`.
 
