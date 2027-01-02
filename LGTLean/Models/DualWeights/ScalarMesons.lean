@@ -8,10 +8,10 @@ import LGTLean.Models.DualWeights.ScalarBaryons
 /-!
 # Scalar QCD at strong coupling: a negative weight for four or more flavors
 
-This file continues `LGTLean/Models/DualWeights/ScalarBaryons.lean`, on the conjecture of F. Bruckmann and
-J. Wellnhofer, arXiv:1710.08243, that all weights are positive for `N_f > 3` when the exponents
-depend on the flavors (abstract, and TeX line 243). It includes the mesons `X = tr (J† J)` and all
-factors of the weight (`resolvedWeight`, TeX lines 87–125).
+This file continues `LGTLean/Models/DualWeights/ScalarBaryons.lean`, on the conjecture of F.
+Bruckmann and J. Wellnhofer, arXiv:1710.08243, that all weights are positive for `N_f > 3` when the
+exponents depend on the flavors (abstract, and TeX line 243). It includes the mesons `X = tr (J† J)`
+and all factors of the weight (`resolvedWeight`, TeX lines 87–125).
 
 * `resolvedWeight_ring_neg`: for `N_f ≥ 4`, every mass and every chemical potential the following
   configuration on a `3 × 3` block of sites has a negative weight. A baryon runs around the eight

@@ -11,11 +11,11 @@ import LGTLean.Net.MinMaxValue
 
 The review of Zohar, Cirac and Reznik states that the `ℤ_N` Hamiltonian
 `H_N = -(λ/2) Σ_e (P_e + P_e†) - (1/2) Σ_p (Q₁ Q₂ Q₃† Q₄† + h.c.)` "tend[s] to the Abelian
-Kogut–Susskind Hamiltonian `eq:abKS`" as `N → ∞`. `LGTLean.Models.PureFlux.ZNLimit` fixes the scaling
-`λ = g² / δ²`, `δ = 2π / N`, with plaquette coupling `1 / g²`, and compares `H_N + λ |E|` with
-`H_KS` on a fixed flux window; `LGTLean.Models.PureFlux.ZNLimitConfinement` confines the low-energy
-states of the untruncated `ℤ_N` theory to a window, uniformly in `N`. This file combines the two
-into the convergence of the low spectrum on the whole flux space.
+Kogut–Susskind Hamiltonian `eq:abKS`" as `N → ∞`. `LGTLean.Models.PureFlux.ZNLimit` fixes the
+scaling `λ = g² / δ²`, `δ = 2π / N`, with plaquette coupling `1 / g²`, and compares `H_N + λ |E|`
+with `H_KS` on a fixed flux window; `LGTLean.Models.PureFlux.ZNLimitConfinement` confines the
+low-energy states of the untruncated `ℤ_N` theory to a window, uniformly in `N`. This file combines
+the two into the convergence of the low spectrum on the whole flux space.
 
 *The low spectrum of `H_KS`.* `H_KS` acts on the finitely supported wave functions of the
 integer fluxes and is unbounded. Its low spectrum is described variationally: the `k`-th
@@ -56,10 +56,10 @@ monotonicity of a nonnegative diagonal term under a coordinate projection are us
 
 The statement is, for every `k`, the convergence of the `k`-th eigenvalue of `H_N + λ |E|` to the
 `k`-th min–max value of `H_KS` over the finitely supported wave functions, with the scaling
-`λ = g² / δ²` and plaquette coupling `1 / g²` of `LGTLean.Models.PureFlux.ZNLimit`. That these min–max
-values are the eigenvalues of the self-adjoint closure of `H_KS` (which has compact resolvent) is
-the analytic theory of the untruncated Hamiltonian, outside the library's scope. The convergence
-of the operators themselves is `LGTLean.Examples.ZNLimitOperator`. See
+`λ = g² / δ²` and plaquette coupling `1 / g²` of `LGTLean.Models.PureFlux.ZNLimit`. That these
+min–max values are the eigenvalues of the self-adjoint closure of `H_KS` (which has compact
+resolvent) is the analytic theory of the untruncated Hamiltonian, outside the library's scope. The
+convergence of the operators themselves is `LGTLean.Examples.ZNLimitOperator`. See
 `docs/paper-gaps/zcr16_zn_large_n_limit.tex`.
 
 Source: Zohar, Cirac and Reznik, arXiv:1503.02312v2, file `progrep.tex`, lines 856–868 (`H_N`

@@ -11,13 +11,13 @@ import Mathlib.Data.ZMod.ValMinAbs
 /-!
 # `ℤ_N` in place of `U(1)`: local observables, independently of the volume
 
-`LGTLean/Models/PureFlux/ZNLimit.lean` fixes the scaling `λ = g² N² / (4π²)` with which the `ℤ_N` gauge
-theory of Horn tends to compact QED, and proves the convergence of the spectra on a finite lattice,
-with errors that grow with the lattice. This file compares the dynamics of local observables. Let
-`u` solve the Schrödinger equation of the untruncated Kogut–Susskind Hamiltonian on a finite
-lattice, with `u(0)` supported on the fluxes `|l_e| < a`, and let `v` solve that of the `ℤ_N`
-theory, with the same initial state, the fluxes read modulo `N`. For observables `O`, `O_N` on the
-links of `Y` with the same matrix elements between small fluxes,
+`LGTLean/Models/PureFlux/ZNLimit.lean` fixes the scaling `λ = g² N² / (4π²)` with which the `ℤ_N`
+gauge theory of Horn tends to compact QED, and proves the convergence of the spectra on a finite
+lattice, with errors that grow with the lattice. This file compares the dynamics of local
+observables. Let `u` solve the Schrödinger equation of the untruncated Kogut–Susskind Hamiltonian on
+a finite lattice, with `u(0)` supported on the fluxes `|l_e| < a`, and let `v` solve that of the
+`ℤ_N` theory, with the same initial state, the fluxes read modulo `N`. For observables `O`, `O_N` on
+the links of `Y` with the same matrix elements between small fluxes,
 
 `|⟨u(t), O u(t)⟩ - ⟨v(t), O_N v(t)⟩| ≤ ε (2 ‖O‖ + ‖O_N‖) ‖u(0)‖²` as soon as `N ≥ 2 M` and
 

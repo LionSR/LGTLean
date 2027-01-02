@@ -16,12 +16,12 @@ import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 `EuclideanSpace ℝ ι`, the normalized surface measure of Mathlib. Its second moments follow from
 its invariance under permutations of the coordinates (`integral_sq_sphereMeasure`).
 
-`IsDisc.integral_linearization` integrates the sign average of `LGTLean/Models/Linearization/SignAverage.lean`
-against an integrable function `g` of the links that is invariant under the reflection in every
-coordinate hyperplane. The links are points of a unit sphere whose coordinates are labelled by a
-subset of `A`; this covers `SU(2)` and `S⁷`, where all of `A` occurs, and `S²`, where the real
-part is missing (M. Skopenkov, arXiv:2012.02591, Propositions `prop-linearization` and
-`th-split-S2`).
+`IsDisc.integral_linearization` integrates the sign average of
+`LGTLean/Models/Linearization/SignAverage.lean` against an integrable function `g` of the links that
+is invariant under the reflection in every coordinate hyperplane. The links are points of a unit
+sphere whose coordinates are labelled by a subset of `A`; this covers `SU(2)` and `S⁷`, where all of
+`A` occurs, and `S²`, where the real part is missing (M. Skopenkov, arXiv:2012.02591, Propositions
+`prop-linearization` and `th-split-S2`).
 -/
 
 open Finset MeasureTheory

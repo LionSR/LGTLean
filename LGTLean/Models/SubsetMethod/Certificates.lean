@@ -10,9 +10,9 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 The sum of the `N`-th powers of the Dirac determinants over the center of `SU(3)`, for `N = 1, …,
 5`, is a polynomial `sumN A C T τ` in `A = 2 cosh(μ_c/T)`, `C = cosh(3 μ/T)`, `T = |tr P|²` and `τ
-= Re (tr P)³`; see `LGTLean/Models/SubsetMethod/Positivity.lean`. This file shows that these polynomials
-are positive for `A ≥ 2`, `C ≥ 1`, `0 ≤ T`, `-T (1 + T) / 2 ≤ τ` and `T² + 18 T - 27 ≤ 8 τ`
-(`sum1_pos`, …, `sum5_pos`).
+= Re (tr P)³`; see `LGTLean/Models/SubsetMethod/Positivity.lean`. This file shows that these
+polynomials are positive for `A ≥ 2`, `C ≥ 1`, `0 ≤ T`, `-T (1 + T) / 2 ≤ τ` and `T² + 18 T - 27 ≤ 8
+τ` (`sum1_pos`, …, `sum5_pos`).
 
 **Method.** Put `A = 2 + a` and `C = 1 + κ` and expand in `a`; every coefficient is nonnegative.
 For `T ≥ 1` put `T = 1 + r` and let `v` be the excess of `τ` over the second bound. For `T ≤ 1`

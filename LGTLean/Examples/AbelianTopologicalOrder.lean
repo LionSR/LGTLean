@@ -35,9 +35,10 @@ In the last item the links lie between plaquettes with coordinates between about
   `n`**, with one `κ > 0` for all `a` in a bounded interval, all `n` and all large numbers of time
   steps.
 
-**What `a_c` is.** The statement determines it by the decay of the clusters below and not above. That
-there is no topological order for `a > a_c` is proved in `LGTLean/Examples/AbelianOrderEnds.lean`,
-and for `ℤ₂` the number is compared with that of `LGTLean/Examples/Z2Square/CriticalPoint.lean` in
+**What `a_c` is.** The statement determines it by the decay of the clusters below and not above.
+That there is no topological order for `a > a_c` is proved in
+`LGTLean/Examples/AbelianOrderEnds.lean`, and for `ℤ₂` the number is compared with that of
+`LGTLean/Examples/Z2Square/CriticalPoint.lean` in
 `LGTLean/Examples/Z2Square/AbelianComparison.lean`. Nothing is said at `a = a_c`.
 
 **Scope of the local statement.** Since the constant is `q^{3|R|}`, the set `R` may have up to a

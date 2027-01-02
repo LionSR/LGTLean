@@ -26,8 +26,8 @@ the coboundary of exactly one labelling of the vertices that extends `h`
 (`IsDisc.exists_cobdry_eq`, `IsDisc.cobdry_extend_injective`). The vanishing of the first
 cohomology is derived from the Euler characteristic by counting dimensions over `ZMod 2`.
 
-The modules under `LGTLean/Models/Linearization/` treat the Euclidean formulation, which is outside the scope
-of `docs/plan.md`; no other module of the library imports them.
+The modules under `LGTLean/Models/Linearization/` treat the Euclidean formulation, which is outside
+the scope of `docs/plan.md`; no other module of the library imports them.
 -/
 
 open Finset

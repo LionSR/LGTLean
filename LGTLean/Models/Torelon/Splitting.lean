@@ -23,9 +23,10 @@ seven values of `N` by interval arithmetic. `splitting_pos` proves it for all `N
 * `selfEnergy N l`: the coefficient `Σ_{ll}(p)` by the integrals of Appendix `app:polintegrals`:
   the gluon tadpole and bubble (equation `oneloopgluonterms`), the ghost bubble and tadpole, and
   the constant `1/6` of the Haar measure. The numerators are the Laurent polynomials of
-  `LGTLean/Models/Torelon/WilsonVertices.lean`, computed from the Wilson vertices. The compact momenta of
-  the colors `1, 2, 3` have the shifts `(0, 1/2), (1/2, 1/2), (1/2, 0)`, and in the terms with two
-  propagators the temporal momentum runs over the contour `Im q₁ = - ω_0 / 2`, as in the source.
+  `LGTLean/Models/Torelon/WilsonVertices.lean`, computed from the Wilson vertices. The compact
+  momenta of the colors `1, 2, 3` have the shifts `(0, 1/2), (1/2, 1/2), (1/2, 0)`, and in the terms
+  with two propagators the temporal momentum runs over the contour `Im q₁ = - ω_0 / 2`, as in the
+  source.
 * `splitting N`: `Δ_N^{(1)}`, by the formula of the lemma.
 
 *Proof.* On shell `cos p₁ + cos p₄ = cosh ω_0 + cos (π / N) = 2`. With `u = cos q₂ - cos q₃` the

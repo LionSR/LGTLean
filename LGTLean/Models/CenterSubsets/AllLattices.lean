@@ -10,10 +10,10 @@ import LGTLean.Models.CenterSubsets.TimeSlices
 /-!
 # Negative subset weights on all lattices with spatial extents two
 
-The counterexample of `LGTLean/Models/CenterSubsets/Counterexample.lean` extends to every even time extent
-`Nt ≥ 4` and every number `2 + e ≥ 2` of spatial directions of extent two: the spatial links of the
-`4 × 2 × 2` lattice are placed on the first four time slices of one plane, and all other links are
-`1`. The weight at mass zero is (`subsetWeight_planeLink`)
+The counterexample of `LGTLean/Models/CenterSubsets/Counterexample.lean` extends to every even time
+extent `Nt ≥ 4` and every number `2 + e ≥ 2` of spatial directions of extent two: the spatial links
+of the `4 × 2 × 2` lattice are placed on the first four time slices of one plane, and all other
+links are `1`. The weight at mass zero is (`subsetWeight_planeLink`)
 
 `w(ν) ((20 + e^{12 ν} + e^{-12 ν})⁴)^{2^e - 1}`,  `ν = Nt μ / 4`,
 

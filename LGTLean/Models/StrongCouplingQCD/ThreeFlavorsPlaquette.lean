@@ -8,9 +8,10 @@ import LGTLean.Models.StrongCouplingQCD.ForcedTrace
 /-!
 # Three flavors: negative weights without baryons after the sum over all hadron states
 
-The model of a site with three flavors is that of `LGTLean/Models/StrongCouplingQCD/ThreeFlavors.lean`: the
-labels `u, d, u', d', s, s'` are `0, …, 5`, and a site with `k` quarks of each color has baryon
-number `k - 3`. Here the weight of a configuration is summed over all hadron states of all sites.
+The model of a site with three flavors is that of
+`LGTLean/Models/StrongCouplingQCD/ThreeFlavors.lean`: the labels `u, d, u', d', s, s'` are `0, …,
+5`, and a site with `k` quarks of each color has baryon number `k - 3`. Here the weight of a
+configuration is summed over all hadron states of all sites.
 
 * `weight₃_plaquette`: four sites on a square, all with baryon number zero, and 36 pion exchanges
   between neighbors have the weight `-2²⁴ / 3¹⁷`. A weight is a product of traces, so it does not

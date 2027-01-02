@@ -9,9 +9,9 @@ import LGTLean.Models.Linearization.QuaternionLinearization
 /-!
 # `S²` with the vertex units restricted to `i, j, k`
 
-`LGTLean/Models/Linearization/QuaternionLinearization.lean` proves that the linearization identity of
-M. Skopenkov, arXiv:2012.02591, Proposition `prop-linearization-intro`, holds for links in `S²` when
-`H` runs over all maps from the nonboundary vertices to `{1, i, j, k}`, as written there. In
+`LGTLean/Models/Linearization/QuaternionLinearization.lean` proves that the linearization identity
+of M. Skopenkov, arXiv:2012.02591, Proposition `prop-linearization-intro`, holds for links in `S²`
+when `H` runs over all maps from the nonboundary vertices to `{1, i, j, k}`, as written there. In
 Definition `def-linearized-gauge-general` of the source the vertex units are the units contained in
 the group; for `S²` these are `i, j, k` only. With the sum restricted to them the identity is false:
 `s2_linearization_imaginary_fails` shows it for the hexagon `polygon24` with side two, the

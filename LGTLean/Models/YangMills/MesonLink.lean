@@ -59,7 +59,8 @@ theorem secondQMatrix_singleton (M : Matrix n n ℂ) (i k : n) : secondQMatrix M
     Finset.singleton_inj, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
 
 theorem secondQMatrix_hole {M N : Matrix n n ℂ} (h : N * M = 1) (hM : M.det = 1) (j l : n) :
-    secondQMatrix M (Finset.univ.erase j) (Finset.univ.erase l) = holeSign j * holeSign l * N l j := by
+    secondQMatrix M (Finset.univ.erase j) (Finset.univ.erase l) =
+      holeSign j * holeSign l * N l j := by
   have h1 : ∀ a, c a (basis n Finset.univ) = holeSign a • basis n (Finset.univ.erase a) := fun a ↦
     c_basis_of_mem (Finset.mem_univ a)
   have h2 := DFunLike.congr_fun (secondQ_mul_c h l) (basis n Finset.univ)
@@ -129,7 +130,8 @@ theorem exists_eq_smul_holePair {G : Type*} [Group G] {D : G →* Matrix n n ℂ
         simp only [Matrix.mul_apply, Matrix.transpose_apply, Finset.sum_mul]
         rw [Finset.sum_comm]
         exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by ring
-      rw [h4, hsum fun S S' ↦ secondQMatrix (D g) {i} S * secondQMatrix (D g) (Finset.univ.erase j) S']
+      rw [h4, hsum fun S S' ↦
+        secondQMatrix (D g) {i} S * secondQMatrix (D g) (Finset.univ.erase j) S']
         at h3
       simp only [secondQMatrix_singleton, secondQMatrix_hole h1 (hdet g)] at h3
       rw [hY, Matrix.of_apply, h3]
@@ -264,11 +266,12 @@ theorem exists_sliceMatrix_eq (hdet : ∀ g, (D g).det = 1)
     exact ⟨z, fun U ↦ by rw [h1, hz, Matrix.mul_smul]; rfl⟩
 
 include hl hr hM ho in
-/-- **The state of a meson on a link is unique**, up to a factor. Let `ψ` and `φ` be gauge invariant,
-let the other links at the ends of the link `e` have no flux in `ζ`, and let both functions vanish
-on the configurations that agree with `ζ` elsewhere unless there is one quark at one given end of
-`e` and one hole at the other. If `φ` does not vanish there, then `ψ` is a multiple of `φ` on these
-configurations. The determinants are one and the commutant of the group is the scalars. -/
+/-- **The state of a meson on a link is unique**, up to a factor. Let `ψ` and `φ` be gauge
+invariant, let the other links at the ends of the link `e` have no flux in `ζ`, and let both
+functions vanish on the configurations that agree with `ζ` elsewhere unless there is one quark at
+one given end of `e` and one hole at the other. If `φ` does not vanish there, then `ψ` is a multiple
+of `φ` on these configurations. The determinants are one and the commutant of the group is the
+scalars. -/
 theorem exists_smul_eq_of_meson (hdet : ∀ g, (D g).det = 1)
     (hD : ∀ Y : Matrix n n ℂ, (∀ g, D g * Y = Y * D g) → Y ∈ Set.range (Matrix.scalar n))
     {ψ φ : ConfigL2 (E ⊕ V) (κ × Finset n)}

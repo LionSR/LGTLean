@@ -10,13 +10,13 @@ import LGTLean.Gauge.Lattices.HypercubicTorusConnected
 /-!
 # Mass gap and linear confinement of untruncated compact QED at strong coupling
 
-The bounds of `LGTLean/Models/PureFlux/StrongCouplingConfinement.lean` for compact QED with the flux cutoff
-`|l_e| ≤ M` do not depend on `M`. Here the cutoff is removed. The Kogut–Susskind Hamiltonian acts on
-the finitely supported wave functions of the integer fluxes, and its low spectrum on a sector is
-given by the min–max values `LGT.Compression.minMaxValue`, infima over trial spaces of finitely
-supported wave functions. Such a trial space lies in some flux window. The magnetic term preserves
-the divergence, so the eigenvectors of the compression to the fluxes of the window with given
-divergence are eigenvectors on the window, to which the bounds with a cutoff apply.
+The bounds of `LGTLean/Models/PureFlux/StrongCouplingConfinement.lean` for compact QED with the flux
+cutoff `|l_e| ≤ M` do not depend on `M`. Here the cutoff is removed. The Kogut–Susskind Hamiltonian
+acts on the finitely supported wave functions of the integer fluxes, and its low spectrum on a
+sector is given by the min–max values `LGT.Compression.minMaxValue`, infima over trial spaces of
+finitely supported wave functions. Such a trial space lies in some flux window. The magnetic term
+preserves the divergence, so the eigenvectors of the compression to the fluxes of the window with
+given divergence are eigenvectors on the window, to which the bounds with a cutoff apply.
 
 With `δ = g²/2 - 2 e d / g²` and `4 e d (k + 1) ≤ g⁴` (plaquettes of at most `k` links, at most `d`
 of them through a link) the conclusions are:

@@ -78,7 +78,8 @@ theorem IsLinkBasis.IsInfiniteBlochMatrix.exists_rest_bounds_of_sign
       funext μ
       simp
     simp only [Function.comp_apply, signedMatrix_sub_smul hs, sub_mulVec, smul_mulVec, one_mulVec,
-      h2, he i, Pi.sub_apply, Pi.smul_apply, smul_eq_mul, mul_one, Complex.sub_re, Complex.ofReal_re]
+      h2, he i, Pi.sub_apply, Pi.smul_apply, smul_eq_mul, mul_one, Complex.sub_re,
+      Complex.ofReal_re]
   refine ⟨r, fun k ↦ ?_⟩
   obtain ⟨k', hk', hk''⟩ := exists_tendsto_isTorusMomentum (hP.mono_left hU) k
   obtain ⟨V, N, hV, hN, hNH, hNc, -⟩ := hM.exists_tendsto_isHermitian_of_approx

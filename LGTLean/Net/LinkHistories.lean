@@ -35,9 +35,9 @@ Results:
   links of both types, and excited if all its links are of the ordered type and it is not flat.
 * `LGT.LinkHistory.cell_cases`: **the reasons for a bad cell.** A plaquette between two times is a
   good cell if its links do not change and it is flat all the time, or if all links have different
-  values at the two times and it is never flat between them. If it is neither, there is a marked cut, or a
-  mixed or an excited plaquette during the whole time, or a link of the disordered type without a
-  cut, or one that returns to its value at a cut.
+  values at the two times and it is never flat between them. If it is neither, there is a marked
+  cut, or a mixed or an excited plaquette during the whole time, or a link of the disordered type
+  without a cut, or one that returns to its value at a cut.
 
 The use is a Peierls argument for a Hamiltonian with projections on flat plaquettes and on uniform
 links, when the number of the values is large; see section 3 of

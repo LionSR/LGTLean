@@ -44,8 +44,8 @@ namespace FluxTail
 
 variable {X : Type*} {d : X → ℝ} {T : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)} {Ω : ℓ²(X, ℂ)} {E₀ Δ : ℝ}
 
-/-- **The overlap of a gapped ground state with its image under a unitary that nearly commutes with the
-Hamiltonian.** Let `U` be an isometry whose matrix elements connect only configurations with the
+/-- **The overlap of a gapped ground state with its image under a unitary that nearly commutes with
+the Hamiltonian.** Let `U` be an isometry whose matrix elements connect only configurations with the
 same value of `d`, and let `‖T U Ω - U T Ω‖ ≤ η`. Then `Δ² (1 - |⟨Ω, U Ω⟩|²) ≤ η²`. -/
 theorem IsGappedGroundState.sq_mul_one_sub_norm_inner_le (h : IsGappedGroundState d T Ω E₀ Δ)
     (hΔ : 0 ≤ Δ) {U : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)} (hU : ∀ ψ, ‖U ψ‖ = ‖ψ‖)

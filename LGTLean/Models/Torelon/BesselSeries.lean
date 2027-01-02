@@ -17,8 +17,8 @@ import Mathlib.Topology.Algebra.InfiniteSum.Real
 `(2 α + k) I_{k+1} ≤ 2 α I_k`  (`two_mul_add_mul_bessel_succ_le`),
 
 and from this `I_{k+n} (1 + n k / (2 α)) ≤ I_k` (`bessel_add_mul_le`). These bounds are used for the
-sign of the one-loop splitting in arXiv:2612.00849 (`LGTLean/Models/Torelon/GridAverage.lean`). The file
-mentions no gauge theory.
+sign of the one-loop splitting in arXiv:2612.00849 (`LGTLean/Models/Torelon/GridAverage.lean`). The
+file mentions no gauge theory.
 -/
 
 open Finset

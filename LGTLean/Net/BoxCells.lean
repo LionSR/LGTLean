@@ -531,7 +531,8 @@ theorem coeff_diff (g : Option (BoxCube n) → 𝔽) (x : Fin 3 → ℤ) (k : Fi
 theorem toPlaquettes_diff (g : Option (BoxCube n) → 𝔽) :
     toPlaquettes (coeff (diff plaqSrc plaqDst g : BoxPlaq n → 𝔽)) =
       surface fun i j l ↦ cubeCoeff g ![i, j, l] := by
-  refine OrientedBox.Plaquettes.ext ?_ ?_ ?_ <;> funext i j l <;> refine (coeff_diff g _ _).trans ?_ <;>
+  refine OrientedBox.Plaquettes.ext ?_ ?_ ?_ <;> funext i j l <;>
+    refine (coeff_diff g _ _).trans ?_ <;>
     obtain ⟨e0, e1, e2⟩ := vec_sub_unit i j l
   · rw [e0]; rfl
   · rw [e1]; rfl

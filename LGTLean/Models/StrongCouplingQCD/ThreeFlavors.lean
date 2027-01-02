@@ -14,9 +14,10 @@ exchange of pions made of `u` and `d` conserves the numbers of quarks with the l
 at every site.
 
 For two flavors all weights are nonnegative if every site has baryon number zero
-(`LGTLean/Models/StrongCouplingQCD/SignRule.lean`). For three flavors this fails: `strangeWeight_exchanges`
-gives two sites, both with baryon number zero, and four exchanges with the weight `-160/9`. At the
-first site the labels `s, s'` are empty, at the second site `s` is filled and `s'` is empty.
+(`LGTLean/Models/StrongCouplingQCD/SignRule.lean`). For three flavors this fails:
+`strangeWeight_exchanges` gives two sites, both with baryon number zero, and four exchanges with the
+weight `-160/9`. At the first site the labels `s, s'` are empty, at the second site `s` is filled
+and `s'` is empty.
 
 The reason is that a label which is empty or filled is a color singlet by itself. The states of a
 site with such strange labels are the two-flavor states with `3` or `2` quarks of each color

@@ -12,10 +12,10 @@ import QICLean.Analysis.TraceNorm.SubmatrixTraceNorm
 /-!
 # The entanglement area law of compact QED without a flux cutoff
 
-The bound of `LGTLean/Models/PureFlux/StrongCouplingAreaLaw.lean` for compact QED with the fluxes cut off
-at `|l_e| ≤ M` does not depend on `M`. Here the cutoff is removed. The Kogut–Susskind Hamiltonian
-acts on the finitely supported wave functions of the integer fluxes, and its ground vector `Ω` is a
-unit vector of `ℓ²(ℤ^E)`, an eigenvector of the closure of the Hamiltonian
+The bound of `LGTLean/Models/PureFlux/StrongCouplingAreaLaw.lean` for compact QED with the fluxes
+cut off at `|l_e| ≤ M` does not depend on `M`. Here the cutoff is removed. The Kogut–Susskind
+Hamiltonian acts on the finitely supported wave functions of the integer fluxes, and its ground
+vector `Ω` is a unit vector of `ℓ²(ℤ^E)`, an eigenvector of the closure of the Hamiltonian
 (`ManyBody.IsGroundVector`). For a set `A` of links `Ω` is an operator between the square-summable
 functions of the fluxes of `A` and those of the fluxes outside, with infinitely many singular values
 in general. The theorem bounds their sum, by a bound for all finite sections of this operator:

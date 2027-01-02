@@ -28,8 +28,8 @@ lattice and of the set `K`.
 
 This file states the result for an arbitrary shift Hamiltonian, also with matrix elements that
 depend on the fluxes; the `ℤ_N` theory and compact QED with a flux cutoff are
-`LGTLean/Models/PureFlux/StrongCouplingConfinement.lean`, theories with link operators of norm at most one
-`LGTLean/Examples/StrongCouplingWeighted.lean`.
+`LGTLean/Models/PureFlux/StrongCouplingConfinement.lean`, theories with link operators of norm at
+most one `LGTLean/Examples/StrongCouplingWeighted.lean`.
 
 Source: Zohar, Cirac and Reznik, arXiv:1503.02312v2, lines 1075–1157, treat the electric
 Hamiltonian, that is the order zero in the magnetic term. The statements here are at nonzero

@@ -268,8 +268,8 @@ theorem card_solutions_fixed (hn : ∀ j, n j + 1 ≤ N j) (o : TorusVertex N)
       left_inv := fun σ ↦ Subtype.ext (hleft σ.val σ.property)
       right_inv := fun s ↦ Subtype.ext (funext fun u ↦ hψ s.val u) }
 
-/-- **Free links**: with all elements outside of the box closed, the factor is that of the box, up to
-a constant. -/
+/-- **Free links**: with all elements outside of the box closed, the factor is that of the box, up
+to a constant. -/
 theorem card_solutions_free (hn : ∀ j, n j + 1 ≤ N j) (o : TorusVertex N)
     (O : Finset (BoxPlaq n ⊕ BoxLink n)) : Nat.card (solutions (torusConstraint B)
       (O.map (cellPlace hn o))) = Nat.card ({v // v ∉ Set.range (linkPlace hn o)} → B) *

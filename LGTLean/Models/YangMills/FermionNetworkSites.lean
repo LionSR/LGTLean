@@ -227,9 +227,11 @@ theorem card_networkSites_le {plaq : P → Σ x : V, Λ.Path x x}
       obtain ⟨e, he, h2⟩ := mem_biUnion.1 hs
       simp only [hopSites, mem_insert, mem_singleton] at h2
       rcases h2 with rfl | rfl | rfl
-      · exact mem_union_right _ (mem_map_of_mem _ (mem_biUnion.2 ⟨e, he, by simp [Lattice.linkEnds]⟩))
+      · exact mem_union_right _ (mem_map_of_mem _
+          (mem_biUnion.2 ⟨e, he, by simp [Lattice.linkEnds]⟩))
       · exact mem_union_left _ (mem_map_of_mem _ he)
-      · exact mem_union_right _ (mem_map_of_mem _ (mem_biUnion.2 ⟨e, he, by simp [Lattice.linkEnds]⟩))
+      · exact mem_union_right _ (mem_map_of_mem _
+          (mem_biUnion.2 ⟨e, he, by simp [Lattice.linkEnds]⟩))
     refine (card_le_card h1).trans ((card_union_le _ _).trans ?_)
     rw [card_map, card_map, h4]
     have h2 := card_ends_closed_le (plaq p).2

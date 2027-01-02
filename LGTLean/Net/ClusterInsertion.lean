@@ -205,8 +205,8 @@ theorem sum_factor_le {p : E → ℝ} (hp : ∀ e, 0 ≤ p e) (hp1 : ∀ e, p e 
     obtain ⟨h1, h2⟩ := weight_pair_le (S := S) hp hp1 ht hpt he <;>
     have ha := weight_nonneg (S := S) hp hp1 O <;>
     have hb := weight_nonneg (S := S) hp hp1 (insert e O) <;> rw [hFe]
-  · rw [openFactor, openFactor, ite_eq_right he, ite_eq_left (mem_insert_self e O), abs_neg, abs_one,
-      abs_of_pos (one_div_pos.2 h)]
+  · rw [openFactor, openFactor, ite_eq_right he, ite_eq_left (mem_insert_self e O), abs_neg,
+      abs_one, abs_of_pos (one_div_pos.2 h)]
     have h3 : 1 / t e * weight S p (insert e O) ≤
         2 * (weight S p O + weight S p (insert e O)) := by
       rw [one_div, inv_mul_le_iff₀ h]

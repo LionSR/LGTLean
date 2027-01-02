@@ -10,11 +10,11 @@ import Mathlib.Topology.Algebra.Order.Floor
 /-!
 # The time evolution of the `ℤ_N` gauge theory as `N → ∞`
 
-`LGTLean/Models/PureFlux/ZNLimit.lean` compares the `ℤ_N` Hamiltonian `H_N` of Horn, with the scaling
-`λ = g² / δ²`, `δ = 2π / N`, with the Kogut–Susskind Hamiltonian `H_KS` of compact QED on a flux
-window. This file compares the two evolutions on the whole flux space, without a window. Let `J_N`
-restrict a state of the `U(1)` theory to the fluxes in `(-N/2, N/2]` and let every link lie in at
-most `ν` plaquettes. For a state `x` of flux at most `k` on every link and every `n` with
+`LGTLean/Models/PureFlux/ZNLimit.lean` compares the `ℤ_N` Hamiltonian `H_N` of Horn, with the
+scaling `λ = g² / δ²`, `δ = 2π / N`, with the Kogut–Susskind Hamiltonian `H_KS` of compact QED on a
+flux window. This file compares the two evolutions on the whole flux space, without a window. Let
+`J_N` restrict a state of the `U(1)` theory to the fluxes in `(-N/2, N/2]` and let every link lie in
+at most `ν` plaquettes. For a state `x` of flux at most `k` on every link and every `n` with
 `2 (k + n) + 1 < N` (`LGT.ZNLimit.norm_evolution_hamiltonianZN_sub_le`)
 
 `‖J_N e^{-iTH_KS} x - e^{-iT(H_N + λ|E|)} J_N x‖ ≤
