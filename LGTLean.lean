@@ -4087,6 +4087,7 @@ import LGTLean.Net.TwistedComparison
 import LGTLean.Net.TwistedPotts
 import LGTLean.Net.TwistedPottsLevels
 import LGTLean.Net.TwoBoxes
+import LGTLean.Net.TwoParticleStates
 import LGTLean.Net.TwoPhaseShift
 import LGTLean.Net.TwoProjections
 import LGTLean.Net.TwoSidedFlow
