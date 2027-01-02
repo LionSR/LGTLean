@@ -268,6 +268,7 @@ import LGTLean.Examples.D3
 import LGTLean.Examples.D3QuantumDouble
 import LGTLean.Examples.D3QuantumDoubleCubic
 import LGTLean.Examples.D4WilsonLoops
+import LGTLean.Examples.DensityLabelEnergy
 import LGTLean.Examples.DensityOperatorNetwork
 import LGTLean.Examples.DihedralDigital
 import LGTLean.Examples.DoubleCircuit
@@ -1798,6 +1799,8 @@ import LGTLean.Models.PureGauge.ConfigurationCausality
 import LGTLean.Models.PureGauge.ConfigurationMatrices
 import LGTLean.Models.PureGauge.ConfigurationSupport
 import LGTLean.Models.PureGauge.DeconfinedInformation
+import LGTLean.Models.PureGauge.DensityGain
+import LGTLean.Models.PureGauge.DensityLabels
 import LGTLean.Models.PureGauge.Double.Annulus.Area
 import LGTLean.Models.PureGauge.Double.Annulus.Energy
 import LGTLean.Models.PureGauge.Double.Annulus.Flat
@@ -3048,6 +3051,7 @@ import LGTLean.Net.DegreePart
 import LGTLean.Net.DensityConvergence
 import LGTLean.Net.DensityCoupling
 import LGTLean.Net.DensityExpectation
+import LGTLean.Net.DensityForm
 import LGTLean.Net.DensityOperator
 import LGTLean.Net.DeterminantState
 import LGTLean.Net.DimerReflection
@@ -3349,6 +3353,7 @@ import LGTLean.Net.KernelDecay
 import LGTLean.Net.KernelDomination
 import LGTLean.Net.KernelForest
 import LGTLean.Net.KernelOperator
+import LGTLean.Net.KernelRates
 import LGTLean.Net.KernelReflection
 import LGTLean.Net.KernelSampling
 import LGTLean.Net.KernelTorusOrder

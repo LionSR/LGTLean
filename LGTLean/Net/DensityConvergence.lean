@@ -74,6 +74,7 @@ section Root
 variable {Ω Ω' : Type*} [MeasurableSpace Ω] [MeasurableSpace Ω'] {κ : Ω → Measure Ω'}
   [∀ x, IsProbabilityMeasure (κ x)]
 
+omit [MeasurableSpace Ω] [∀ (x : Ω), IsProbabilityMeasure (κ x)] in
 /-- The inequality of Minkowski. -/
 theorem condRoot_le_add {F G D : (I → Ω') → ℝ≥0∞} (hF : Measurable F) (hD : Measurable D)
     (h : ∀ U, G U ≤ F U + D U) (x : I → Ω) : condRoot κ G x ≤ condRoot κ F x + condRoot κ D x := by
@@ -85,6 +86,7 @@ theorem condRoot_le_add {F G D : (I → Ω') → ℝ≥0∞} (hF : Measurable F)
   gcongr with U
   exact h U
 
+omit [MeasurableSpace Ω] in
 /-- A lower bound of the function is one of the root. -/
 theorem le_condRoot {F : (I → Ω') → ℝ≥0∞} {c : ℝ≥0∞} {x : I → Ω}
     (h : ∀ᵐ U ∂piKernel κ x, c ≤ F U) : c ≤ condRoot κ F x := by
@@ -167,6 +169,21 @@ theorem exists_continuous_near {F : (I → Y) → ℝ≥0∞} (hF : Measurable F
     calc _ ≤ 4 * (ε / 4) := by gcongr
       _ = ε := ENNReal.mul_div_cancel (by norm_num) (by norm_num)
 
+omit [PseudoMetricSpace Y] [CompactSpace Y] [MeasurableSpace Y] [BorelSpace Y] in
+/-- The configurations with a value in a given small set. -/
+theorem measure_pi_exists_le {X : Type*} [MeasurableSpace X] [DiscreteMeasurableSpace X]
+    {m : Measure X} [IsProbabilityMeasure m] {p : X → Prop} {r : ℝ≥0∞} (hp : m {x | p x} ≤ r) :
+    (Measure.pi fun _ : I ↦ m) {x | ∃ i, p (x i)} ≤ Fintype.card I * r := by
+  have h4 : {x : I → X | ∃ i, p (x i)} = ⋃ i : I, (fun x : I → X ↦ x i) ⁻¹' {x | p x} := by
+    ext x; simp
+  rw [h4]
+  refine (measure_iUnion_le _).trans ?_
+  rw [tsum_fintype]
+  refine (sum_le_card_nsmul _ _ r fun i _ ↦ ?_).trans (by simp)
+  rw [(measurePreserving_eval (fun _ : I ↦ m) i).measure_preimage
+    (MeasurableSet.of_discrete).nullMeasurableSet]
+  exact hp
+
 /-- **The function of the labels is near to the function.** -/
 theorem exists_condRoot_close {F : (I → Y) → ℝ≥0∞} (hF : Measurable F)
     (hN : ∫⁻ U, F U ^ 2 ∂(Measure.pi fun _ ↦ μ) ≠ ∞) {ε : ℝ≥0∞} (hε : ε ≠ 0) :
@@ -197,16 +214,8 @@ theorem exists_condRoot_close {F : (I → Y) → ℝ≥0∞} (hF : Measurable F)
   have hκm : Measurable κ := .of_discrete
   have hφm : Measurable fun U ↦ ENNReal.ofReal (φ U) := hφ.measurable.ennreal_ofReal
   set R : Set (I → X) := {x | ∃ i, ¬ ∃ y, s (x i) ⊆ Metric.ball y δ} with hR
-  have hRm : (Measure.pi fun _ : I ↦ m) R ≤ Fintype.card I * ENNReal.ofReal δ := by
-    have h4 : R = ⋃ i : I, (fun x : I → X ↦ x i) ⁻¹' {x | ¬ ∃ y, s x ⊆ Metric.ball y δ} := by
-      ext x; simp [hR]
-    rw [h4]
-    refine (measure_iUnion_le _).trans ?_
-    rw [tsum_fintype]
-    refine (sum_le_card_nsmul _ _ (ENNReal.ofReal δ) fun i _ ↦ ?_).trans (by simp)
-    rw [(measurePreserving_eval (fun _ : I ↦ m) i).measure_preimage
-      (MeasurableSet.of_discrete).nullMeasurableSet]
-    exact hsmall
+  have hRm : (Measure.pi fun _ : I ↦ m) R ≤ Fintype.card I * ENNReal.ofReal δ :=
+    measure_pi_exists_le hsmall
   -- the continuous function
   have h4 : ∀ x : I → X, ∀ᵐ U ∂piKernel κ x, (ENNReal.ofReal (φ U) -
       condRoot κ (fun U ↦ ENNReal.ofReal (φ U)) x) ^ 2 ≤
