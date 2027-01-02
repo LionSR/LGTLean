@@ -227,7 +227,7 @@ Take **two** copies and count as good only the cells of the kind `κ` that has t
 | E4 | The chains, the closing and the total weight as in C1 to D2, for two copies. | every even `L` | `LGT.MatterCells.chainBound_torus` |
 | E5 | `τ` is a multiple of `log q · max(K/s, 1/\|h - h*\|)`. So `g(h)` is a multiple of `min(s/K, \|h - h*\|)`, and E2 allows `\|h - h*\| ≥ s q^{-1/200}`. | `q ≥ q₀(K)` | `LGT.GroupElement.exists_order_gap` |
 
-**B-II. Every `h ≠ h_c`: proved in Lean**, `LGT.GroupElement.exists_gap_of_ne` (`Examples/TwoFieldOneLevel.lean`). *For the groups and couplings of part A with `q ≥ q₀(K)` there is `h_c > 0` with `|h_c - h*| ≤ (2a + J)/√q` such that for every `h ≥ 0`, `h ≠ h_c`, there is `L₀(h)` with: for even `L ≥ L₀(h)` there is one ground state with a gap of at least `s/(2²² K)`. For every `g > 0` there are fields arbitrarily near `h_c` and arbitrarily large tori without a gap `g`.* `q₀` is not that of part A. `L₀(h)` is not explicit, since the convergence of the energy per vertex has no rate. It depends also on the group and the couplings. In the last statement the tori may have an odd size. The argument is by the coordinator of this work.
+**B-II. Every `h ≠ h_c`: proved in Lean**, `LGT.GroupElement.exists_gap_of_ne` (`Examples/TwoFieldOneLevel.lean`). *For the groups and couplings of part A with `q ≥ q₀(K)` there is `h_c > 0` with `|h_c - h*| ≤ (2a + J)/√q` such that for every `h ≥ 0`, `h ≠ h_c`, there is `L₀(h)` with: for even `L ≥ L₀(h)` there is one ground state with a gap of at least `s/(2²² K)`. For every `g > 0` there are fields arbitrarily near `h_c` and arbitrarily large tori without a gap `g`.* `q₀` is not that of part A. `L₀(h)` is not explicit, since the convergence of the energy per vertex has no rate. It depends also on the group and the couplings. In the last statement the tori may have an odd size.
 
 Two copies, and both kinds are allowed; a cell is good if it is good in both copies, in the sense of part A. There are `T` slabs, and `k₀ = T/4`.
 
@@ -251,6 +251,23 @@ The rate in step 3 does not depend on `h` and `L`, and those in steps 4 and 5 gr
 In Lean there are `M₀ + 2` slabs with `M₀ = 16 j` and `k₀ = 4 j` layers. Of the `4 j L²` pairs of a plaquette and a layer at least `2 j L²` belong to boxes that are off, or at least `j L²` to cells of one copy in the other regime. This is enough if the difference of the lowest energies for `h` and `h'` agrees with the slope `0` or `2` of the ground state up to `λ L²/32`. The corner of section 6 gives this with `ε = 1/128`.
 
 An older argument used the seas of the two copies in windows of time. It had a gap: one surface with different kinds is not improbable enough, since there are too many of them near `h_c`. The disjoint layers avoid this, since no surface has to be counted.
+
+### Part C: near `h_c` the gap is exponentially small
+
+*Claim.* For the groups and couplings of part B and every `δ > 0` there is `L₀` such that for every even `L ≥ L₀` there is a field `h_L` with `|h_L - h_c| < δ` and two orthogonal states with energies at most `E₀ + C L⁴ e^{-L/16}`. By part A a third level is at least `s/(2¹⁸ K)` above `E₀`. *Status: a paper argument, not yet in Lean.*
+
+Let `V = L²`, so that there are `2V` links, and let `n(g)` be the number of the links with `g_e = 1`. Let `f > 0` be the ground state, normalized, and `w(h)` the weight in `f²` of the configurations with `V/2 ≤ n ≤ 3V/2`.
+
+1. **The intermediate densities are improbable**: `w(h) ≤ 3 V e^{-L/16}` for `q ≥ q₀(K)`, every `h ≥ 0` and every even `L`. Take a half slab of the closed histories. Each box is off, confined or Higgs, and two boxes that share a corner and are not off are of the same kind. Let `K` be the set of the boxes that are off, with the connected components `γ`.
+   * *If `2 #γ < L` for all `γ`, then the boxes outside of `K` are of one kind, up to at most `Σ #γ²` boxes.* The change of the kind between neighbours is a field with values in `ℤ/2`. Each component has its own part of it, the changes at its boxes, without flux, since in a `2 × 2` square there are boxes of at most one component. The component misses two adjacent columns and a row, so its part is the gradient of a potential, which vanishes outside of (the columns of `γ`) × (the rows of `γ`).
+   * If `V/2 ≤ n ≤ 3V/2`, then at most `3V/4` boxes are confined and at most `3V/4` are Higgs. So `Σ #γ² ≥ V/8`, or some component has `2 #γ ≥ L`.
+   * Given boxes `A` are all off with at most the probability `u^{#A}`, `u = 18 q^{-1/1024}`. There are at most `V 81^k` connected sets of `k` boxes. So a component with `2 #γ ≥ L` has at most the probability `2 V (81 u)^{L/2}`. For the other case use the mean of `Π_γ e^{2 #γ²/L}`. Since `2 #γ²/L ≤ #γ`, it is at most `exp(C u L)`, and the probability at most `e^{-L/4 + C u L}`. There is no factor `log L` in the exponent.
+   * The time of the closed histories goes to infinity. This gives `w(h)`, since the largest eigenvalue is simple.
+2. **Two parts of the configurations.** Let `A` be the configurations with `n ≤ V`, `B` the others, and `E_A(h)`, `E_B(h)` the lowest energies of the states supported in `A` and in `B`. Cutting `f` costs little: `E_A ≤ E₀ + R w/(2 μ_A)`, `μ_A` the weight of `A` in `f²`, `R` a bound for the sums of the rows of the matrix of `-H` without the constant. A term of `H` changes `n` by at most four, so only configurations with `V - 4 ≤ n ≤ V + 4` are cut. The same holds for `B`. One of the weights is at least `1/2`.
+3. **If `E_A, E_B ≤ E₀ + ε`, then there are two levels below `E₀ + 2ε`.** The two lowest states are orthogonal. Let `m` be the matrix element of `H` between them. The lowest energy in their span is at least `E₀`, so `|m| ≤ ε`, and the highest one is at most `E₀ + 2ε`.
+4. **The crossing.** At `h_c + δ/2` the density of the links with `g_e ≠ 1` is small in the ground state (section 6), so `μ_B ≥ 1/2` and `E_B ≤ E₀ + R w`. If also `E_A ≤ E_B`, then step 3 contradicts the gap of part B for `L ≥ L₀`. So `E_B < E_A`. At `h_c - δ/2` it is the other way round. `E_A` and `E_B` are continuous in `h`, so they are equal at some `h_L` between. There one of the weights is at least `1/2`, both energies are at most `E₀ + R w`, and step 3 gives the claim. No continuity of the ground state is needed.
+
+In words, and not as a theorem: a slow passage through `h_c` on the `L × L` torus needs a time that grows exponentially with `L`.
 
 ## 10. Earlier work
 
