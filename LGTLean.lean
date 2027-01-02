@@ -602,6 +602,7 @@ import LGTLean.Examples.LargeGroupTransition
 import LGTLean.Examples.LargeGroupTwoFields
 import LGTLean.Examples.LightQuarks
 import LGTLean.Examples.LinkEnergyBound
+import LGTLean.Examples.LongChessboard
 import LGTLean.Examples.LoopLawElectric
 import LGTLean.Examples.LoopLawReflection
 import LGTLean.Examples.LoopMethod
@@ -647,6 +648,7 @@ import LGTLean.Examples.MatterLatticePlanar
 import LGTLean.Examples.MatterPhases
 import LGTLean.Examples.MatterPressure
 import LGTLean.Examples.MatterReflections
+import LGTLean.Examples.MatterTwoKinds
 import LGTLean.Examples.MesonBand
 import LGTLean.Examples.MesonEnergies
 import LGTLean.Examples.MesonFlatBand
@@ -1022,6 +1024,8 @@ import LGTLean.Examples.TorusUnitCell
 import LGTLean.Examples.TorusWindingLoops
 import LGTLean.Examples.TwistedIsingTrace
 import LGTLean.Examples.TwoColourDensity
+import LGTLean.Examples.TwoFieldGoodCells
+import LGTLean.Examples.TwoFieldLift
 import LGTLean.Examples.U1Square
 import LGTLean.Examples.UnitaryGauge
 import LGTLean.Examples.UnitaryLogarithm
@@ -2834,6 +2838,7 @@ import LGTLean.Net.CellHistories
 import LGTLean.Net.CellHistorySum
 import LGTLean.Net.CellLadder
 import LGTLean.Net.CenteredPrimitive
+import LGTLean.Net.ChainCount
 import LGTLean.Net.ChainDecay
 import LGTLean.Net.ChainEntropy
 import LGTLean.Net.ChainHeatBath
@@ -3111,6 +3116,7 @@ import LGTLean.Net.HeightMoves
 import LGTLean.Net.HeightRecursion
 import LGTLean.Net.HermitianNorm
 import LGTLean.Net.HistoryLevels
+import LGTLean.Net.HistoryPaths
 import LGTLean.Net.HistorySum
 import LGTLean.Net.HomogeneousClusters
 import LGTLean.Net.HopRepresentation

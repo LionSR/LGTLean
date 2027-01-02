@@ -446,13 +446,18 @@ theorem fixed_of_sides {c a a' : ZMod (2 * ℓ)} (ha : IsRight c a) (ha' : ¬ Is
     exact ha' (h2 ▸ h.2 ha)
   · exact ha' (add_right_cancel h2 ▸ ha)
 
-/-- **The factors of the cells are reflection positive.** -/
-theorem isReflective (r : ℕ) (x y : ℝ) {b n : ℝ} (hb : 0 ≤ b) (hn : 0 ≤ n) :
-    IsReflective (ℓ := ℓ) (X := G) r var (cellFactor (G := G) r x y b n) where
-  nonneg p v s := mul_nonneg (by split_ifs <;> norm_num)
-    (prod_nonneg fun j _ ↦ stepFactor_nonneg hb hn x y _ _ _)
-  congr := cellFactor_congr r x y b n
-  reverse := cellFactor_reverse r x y b n
+/-- **Factors that are invariant under the reflections of the lattice are reflection positive.** -/
+theorem isReflective_of {r : ℕ}
+    {F : ZMod (2 * ℓ) × ZMod (2 * ℓ) → Bool → (ℕ → Var (2 * ℓ) → G) → ℝ}
+    (h0 : ∀ p v s, 0 ≤ F p v s)
+    (hcongr : ∀ p v s s', (∀ j ≤ r, ∀ e ∈ var p, s j e = s' j e) → F p v s = F p v s')
+    (hrev : ∀ p v s, F p v (fun j ↦ s (r - j)) = F p v s)
+    (hF : ∀ {θ κ ρ τ}, IsLatticeReflection (G := G) θ κ ρ τ → (∀ e a, τ e (τ e a) = a) →
+      ∀ p v s, F (ρ p) v (fun j ↦ refl θ κ τ (s j)) = F p v s) :
+    IsReflective (ℓ := ℓ) (X := G) r var F where
+  nonneg := h0
+  congr := hcongr
+  reverse := hrev
   first c := by
     have hτ : ∀ (e : (ZMod (2 * ℓ) × ZMod (2 * ℓ)) × Bool) (a : G),
         (fun a : G ↦ if e.2 then a else a⁻¹) ((fun a : G ↦ if e.2 then a else a⁻¹) a) = a :=
@@ -460,7 +465,7 @@ theorem isReflective (r : ℕ) (x y : ℝ) {b n : ℝ} (hb : 0 ≤ b) (hn : 0 �
     have H := isLatticeReflection_x (G := G) c
     refine ⟨varMap (linkX c) (vertexX c), valMap fun e a ↦ if e.2 then a else a⁻¹,
       varMap_varMap H, valMap_valMap H hτ, fun p x hx ↦ varMap_mem_var H hx,
-      fun p v s ↦ cellFactor_refl H hτ r x y b n p v s, ?_⟩
+      fun p v s ↦ hF H hτ p v s, ?_⟩
     rintro x ⟨p₁, p₂⟩ ⟨p₁', p₂'⟩ hx hx' hp hp'
     rcases x with ⟨⟨m, k⟩, _ | _⟩ | ⟨m, k⟩
     · rw [inl_mem_var, mem_sideSet] at hx hx'
@@ -491,7 +496,7 @@ theorem isReflective (r : ℕ) (x y : ℝ) {b n : ℝ} (hb : 0 ≤ b) (hn : 0 �
     have H := isLatticeReflection_y (G := G) c
     refine ⟨varMap (linkY c) (vertexY c), valMap fun e a ↦ if e.2 then a⁻¹ else a,
       varMap_varMap H, valMap_valMap H hτ, fun p x hx ↦ varMap_mem_var H hx,
-      fun p v s ↦ cellFactor_refl H hτ r x y b n p v s, ?_⟩
+      fun p v s ↦ hF H hτ p v s, ?_⟩
     rintro x ⟨p₁, p₂⟩ ⟨p₁', p₂'⟩ hx hx' hp hp'
     rcases x with ⟨⟨m, k⟩, _ | _⟩ | ⟨m, k⟩
     · rw [inl_mem_var, mem_sideSet] at hx hx'
@@ -516,6 +521,13 @@ theorem isReflective (r : ℕ) (x y : ℝ) {b n : ℝ} (hb : 0 ≤ b) (hn : 0 �
           .inr (congrArg Prod.snd h), .inr (congrArg Prod.snd h)]
       have h1 := fixed_of_sides hp hp' k (h0 _ hx) (h0 _ hx')
       exact ⟨by simp only [varMap, Sum.map_inr, vertexY, h1], fun a ↦ rfl⟩
+
+/-- **The factors of the cells are reflection positive.** -/
+theorem isReflective (r : ℕ) (x y : ℝ) {b n : ℝ} (hb : 0 ≤ b) (hn : 0 ≤ n) :
+    IsReflective (ℓ := ℓ) (X := G) r var (cellFactor (G := G) r x y b n) :=
+  isReflective_of (fun p v s ↦ mul_nonneg (by split_ifs <;> norm_num)
+    (prod_nonneg fun j _ ↦ stepFactor_nonneg hb hn x y _ _ _)) (cellFactor_congr r x y b n)
+      (cellFactor_reverse r x y b n) fun H hτ ↦ cellFactor_refl H hτ r x y b n
 
 end Positivity
 
