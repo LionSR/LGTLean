@@ -22,7 +22,8 @@ value to each variable at each of the times `ℤ/(2 m r)`, in `2 m` slabs of `r`
   variables are constant.
 * `LGT.ReflectedCells.System.sum_bad_le`: **if this bound is at most the part `u ^ N` of a lower
   bound `Z₀` of the total weight, `N` the number of the cells, then for every set `A` of cells in
-  the slabs the histories for which all cells in `A` are bad have at most the part `u ^ #A` of the total
+  the slabs the histories for which all cells in `A` are bad have at most the part `u ^ #A` of the
+  total
   weight.** The number of the slabs is independent of the side of the torus.
 -/
 

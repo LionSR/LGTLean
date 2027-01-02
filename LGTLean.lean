@@ -236,6 +236,7 @@ import LGTLean.Examples.CriticalPhaseMeans
 import LGTLean.Examples.CriticalSpectrum
 import LGTLean.Examples.CriticalThermalTraces
 import LGTLean.Examples.CriticalTwists
+import LGTLean.Examples.CubePhases
 import LGTLean.Examples.CubicSelfDuality
 import LGTLean.Examples.CutoffSpectrumU1
 import LGTLean.Examples.D3
