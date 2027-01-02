@@ -6,11 +6,21 @@ Authors: LGTLean contributors
 import LGTLean.Gauge.ForestWalk
 
 /-!
-# Solving nonabelian gauge constraints on forests
+# Gauge transformations between configurations on a forest
 
-On a forest one can transform any link values into any others, even
-for an infinite group. For every nontrivial finite group it is enough
-to check that the orbit of the identity fills the selected coordinates.
+Let `S` be a forest of links of a lattice (`ForestOn`, `LGTLean/Gauge/ForestLeaf.lean`) and `G` any
+group. For any two configurations `x, y : E → G` there is a function `k` on the vertices, equal to
+`1` at a prescribed vertex, with
+
+    k (src e) · x e · (k (dst e))⁻¹ = y e    for all e ∈ S.
+
+One removes a leaf, solves the equations for the other links, and then chooses `k` at the vertex of
+the leaf. Conversely, if for one nontrivial finite group every `y` has this form with `x = 1`, then
+`S` is a forest.
+
+## Main results
+
+* `LGT.Lattice.ForestOn.transport_fixed`, `LGT.Lattice.forestOn_iff_gradient`.
 -/
 
 open Finset
@@ -22,13 +32,15 @@ namespace LGT.Lattice
 variable {V E G : Type*} [DecidableEq E] [Finite V] [Group G]
   {Λ : Lattice V E} {S : Finset E}
 
-/-- Adjust the gauge at a leaf after solving the smaller problem. -/
+/-- On a forest any configuration `x` can be transformed into any other `y` by a gauge
+transformation `k` with `k o = 1` at a prescribed vertex `o`. -/
 theorem ForestOn.transport_fixed (h : Λ.ForestOn S) (o : V) (x y : E → G) :
     ∃ k : V → G, k o = 1 ∧ ∀ e ∈ S, k (Λ.src e) * x e * (k (Λ.dst e))⁻¹ = y e := by
   classical
   obtain ⟨S, w, hw, ho⟩ := h.schedule o
   exact ⟨Λ.walk x y w, hw.walk_outside x y ho, hw.walk_solves x y⟩
 
+/-- On a forest any configuration can be transformed into any other by a gauge transformation. -/
 theorem ForestOn.transport (h : Λ.ForestOn S) (x y : E → G) :
     ∃ k : V → G, ∀ e ∈ S, k (Λ.src e) * x e * (k (Λ.dst e))⁻¹ = y e := by
   by_cases hn : S.Nonempty
@@ -37,8 +49,8 @@ theorem ForestOn.transport (h : Λ.ForestOn S) (x y : E → G) :
     exact ⟨k, hk⟩
   exact ⟨1, fun a ha ↦ (hn ⟨a, ha⟩).elim⟩
 
-/-- Trivial holonomy on a subgraph puts no constraint on its individual
-edge labels precisely when it is a forest. -/
+/-- For a nontrivial finite group `G`, a set `S` of links is a forest if and only if every function
+`y : E → G` has the form `y e = k (src e) (k (dst e))⁻¹` on `S`. -/
 theorem forestOn_iff_gradient (G : Type*) [Group G] [Finite G] [Nontrivial G] :
     Λ.ForestOn S ↔
       ∀ y : E → G, ∃ k : V → G, ∀ e ∈ S, k (Λ.src e) * (k (Λ.dst e))⁻¹ = y e := by

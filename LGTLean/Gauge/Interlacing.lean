@@ -30,7 +30,7 @@ interval of the first.
   vertex in common with the links of the path, the number of links of the path that interlace with
   `e'` is odd if and only if exactly one of `x` and `y` lies in the interval of `e'`. For a closed
   path it is even: `LGT.Lattice.Path.exists_touches_of_mem_interlaced`.
-* `LGT.Lattice.interlaced_eq_empty`: if the vertices in `A` come before all others in the order, a
+* `LGT.Lattice.notMem_interlaced`: if the vertices in `A` come before all others in the order, a
   link inside `A` does not interlace with a link outside `A`.
 
 These are the signs that a transformation of the gauge field has to absorb when fermions are

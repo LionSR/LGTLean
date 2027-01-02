@@ -7,12 +7,37 @@ import LGTLean.Gauge.Lattices.HypercubicFibreDegree
 import LGTLean.Gauge.Lattices.HypercubicParallelPlanes
 
 /-!
-# A comparison for two or more labels, including the period-two torus
+# A Poincaré inequality for plaquettes with two or more labels
 
-The fibre sums carry at most half the phase cost of a scalar comparison.
-This saving absorbs the loss from counting parallel plaquettes just once
-on a short torus. For `L ≥ 3`, `sum_le_internalNeighbourForm_character`
-gives `D/4` even for a single label.
+On the torus `(ℤ_L)^D`, `L ≥ 2`, a plaquette is a pair `(z, q)` of a vertex `z` and a pair of
+directions `q = (μ, ν)`, `μ < ν`, in Lean `q : ManyBody.PairIndex (Fin D)`. Two different
+plaquettes are neighbours if they have a common link (`LGT.IsNeighbour`). Let `k` be a vector of
+`D` real numbers and `χ` the character of `(ℤ_L)^D` with `χ (e_μ) = exp (i k_μ)` for the unit
+vectors `e_μ`.
+
+Let `R` be a finite set of labels, and let `v` be a vector with an entry `v_{(q, i)}` for each pair
+of directions `q` and each label `i : R`. Let `Q(v)` be the sum of
+`|v_{(q, i)} - χ(-z) v_{(q', j)}|²` over all `z`, `q`, `q'`, `i`, `j` such that the plaquettes
+`(z, q)` and `(0, q')` are equal or neighbours (`LGT.internalNeighbourForm`).
+
+The main result `LGT.sum_le_internalNeighbourForm_nontrivial`: if `R` has at least two elements,
+then for each `L ≥ 2`
+
+  `∑_μ (1 - cos k_μ) ∑ |v_a|² + ∑_{a, b} |v_a - v_b|² ≤ max 1 (D / 4) Q(v)`,
+
+where `a`, `b` run over the pairs `(q, i)`. For `L ≥ 3` the constant `D / 4` holds for any number
+of labels (`LGT.sum_le_internalNeighbourForm_character`). The case `L = 2` needs an argument
+because two parallel plaquettes can then have two common links.
+
+*Proof.* Let `w_q = ∑_i v_{(q, i)}`, and let `b` be the sum over `q` of
+`∑_{i, j} |v_{(q, i)} - v_{(q, j)}|²`. Then `Q(v) ≥ P(w) + (4 D - 5) b`, where `P` is the
+corresponding form without labels, and `∑ |v_a|² ≤ ‖w‖² / 2 + b / 4` since there are at least two
+labels. So only half of the term `∑_μ (1 - cos k_μ) ‖w‖²` has to be bounded by `P(w)`, which leaves
+room for the loss caused for `L = 2` by pairs of plaquettes with two common links.
+
+## Main results
+
+* `LGT.sum_le_internalNeighbourForm_nontrivial` — the inequality for at least two labels.
 -/
 
 open Finset ManyBody
@@ -76,8 +101,10 @@ private theorem phase_size_bound (hD : 2 ≤ D) (k : Fin D → ℝ) :
     (by linarith : 0 ≤ 4 * (D : ℝ) - 5))
   nlinarith
 
-/-- The same bound holds for all periods `L ≥ 2` with
-complete coupling of two or more internal labels. -/
+/-- **Poincaré inequality with at least two labels.** For every `L ≥ 2`, every dimension `D` and
+every character `χ` of the torus with `χ (e_μ) = exp (i k_μ)`, the sum of
+`∑_μ (1 - cos k_μ) ∑_a |v_a|²` and `∑_{a, b} |v_a - v_b|²` is at most `max 1 (D / 4)` times the
+form of the equal and neighbouring plaquettes. -/
 theorem sum_le_internalNeighbourForm_nontrivial [Nontrivial R]
     {χ : AddChar (Fin D → ZMod L) ℂ} {k : Fin D → ℝ}
     (hk : ∀ μ, χ (Pi.single μ 1) = Complex.exp (Complex.I * k μ))

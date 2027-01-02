@@ -8,12 +8,24 @@ import LGTLean.Gauge.Lattices.HypercubicTorus
 import LGTLean.Gauge.ShortLoops
 
 /-!
-# A square at every vertex, including the boundary
+# Every vertex of a hypercubic lattice lies on a square
 
-On a box with at least two vertices per side in at least two dimensions
-every vertex is a corner of a square. We allow both open and periodic
-boundary conditions, in the conventions of arXiv:1804.02082, lines 150–188.
-The base point matters when the holonomy carries a charge.
+Two lattices are considered, in the conventions of arXiv:1804.02082, lines 150–188: the box
+`{0, …, L - 1}^d` with open boundary conditions (`LGT.hypercubicOpen L d`) and the torus `(ℤ_L)^d`
+(`LGT.hypercubicTorus L d`). If `L ≥ 2` and `d ≥ 2`, then through every vertex there is a closed
+path of four different links, starting at this vertex. This is the property
+`LGT.Lattice.HasShortLoops 4`: each vertex is the base point of a nonempty closed path of at most
+four links without repetition.
+
+In the box a vertex on the boundary is not always the lower corner of a square. It is the lower or
+upper end of a link in any given direction, this link belongs to a square, and the path around the
+square can be started at any of its vertices.
+
+## Main results
+
+* `LGT.exists_hypercubicOpenPlaquette_of_link` — every link of the box lies in a square.
+* `LGT.hasShortLoops_hypercubicOpen` — the box.
+* `LGT.hasShortLoops_hypercubicTorus` — the torus.
 -/
 
 namespace LGT
@@ -37,7 +49,8 @@ private theorem exists_lower_corner (hL : 1 < L) (x : Fin d → Fin L) (i : Fin 
   · rw [hypercubicOpenStep_of_ne _ _ hj]
     simp [y, hj]
 
-/-- Every link in an open box belongs to a square in any transverse direction. -/
+/-- For `L ≥ 2`, a link of the box `{0, …, L - 1}^d` lies in a plaquette whose other direction is
+`j`, for each direction `j` different from that of the link. -/
 theorem exists_hypercubicOpenPlaquette_of_link (hL : 1 < L)
     (e : HypercubicOpenLink L d) (j : Fin d) (hij : e.val.2 ≠ j) :
     ∃ p : HypercubicOpenPlaquetteIndex L d, e ∈ (hypercubicOpenPlaquette p).links := by
@@ -55,7 +68,8 @@ theorem exists_hypercubicOpenPlaquette_of_link (hL : 1 < L)
     rw [links_hypercubicOpenPlaquette]
     exact Finset.mem_insert_of_mem (Finset.mem_insert_of_mem (Finset.mem_insert_self _ _))
 
-/-- The box includes corners and faces. -/
+/-- For `L ≥ 2` and `d ≥ 2`, each vertex of the box `{0, …, L - 1}^d`, also on its boundary, is the
+base point of a closed path of four different links. -/
 theorem hasShortLoops_hypercubicOpen (hL : 1 < L) (hd : 2 ≤ d) :
     (hypercubicOpen L d).HasShortLoops 4 := by
   intro x
@@ -68,7 +82,8 @@ theorem hasShortLoops_hypercubicOpen (hL : 1 < L) (hd : 2 ≤ d) :
   have h4 : q.length = 4 := by simp [hl, hypercubicOpenPlaquette, Lattice.Path.length]
   exact ⟨q, by omega, h4.le, by rw [hq, card_links_hypercubicOpenPlaquette, h4]⟩
 
-/-- On the torus the square based at the vertex itself suffices. -/
+/-- For `L ≥ 2` and `d ≥ 2`, each vertex of the torus `(ℤ_L)^d` is the base point of a closed path
+of four different links. -/
 theorem hasShortLoops_hypercubicTorus [NeZero L] [Fact (1 < L)] (hd : 2 ≤ d) :
     (hypercubicTorus L d).HasShortLoops 4 := by
   intro x

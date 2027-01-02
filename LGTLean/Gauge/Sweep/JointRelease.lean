@@ -6,12 +6,41 @@ Authors: LGTLean contributors
 import LGTLean.Gauge.Sweep.TreeEdges
 
 /-!
-# Bundle delivery and gauge removal in one contact
+# Computing links and removing gauges in the same step
 
-Read the schedule in reverse. From the parent gauges and an anchor
-link, recover the gauge at one vertex of the child. The internal
-links then determine all its other gauges. In the same contact
-remove every link from the parent to that child.
+The setting is a layout `l : LGT.GaugeSweep.Layout V E I M`: a directed graph with vertices `V`,
+links `E` and a root vertex, in which a link may carry a mark `m : M`; a division of the vertices
+into blocks `i : I`; a finite set `l.core` of vertices, called boundary vertices here; and one
+chosen link for every block, its pivot. For a group `G`, an input `x = (k, c)` consists of a gauge
+transformation `k : V → G` with `k root = 1` and of a control value `c m : G` for every mark. The
+value of the link `e` is
+
+  `u e = k (src e) * c (mark e) * (k (dst e))⁻¹`   (`LGT.GaugeSweep.Layout.result`),
+
+without the middle factor if `e` has no mark. A link with both ends at boundary vertices is a
+boundary link, every other link an interior link. The home block is the block of the root.
+
+A record (`LGT.GaugeSweep.Bag`) is a list of vertices, marks and links; a site with this record
+knows the values `k v`, `c m` and `u e` of its entries. A reversible program
+(`ManyBody.Routing.Path`) changes the records of one site at no cost, or of two sites at cost one,
+such that the sites involved together determine the same data before and after; the costs in the
+statements are upper bounds. At all times the record of each site is determined by at most `b` group
+elements (`LGT.GaugeSweep.Layout.Small`). In this file the sites are the blocks.
+
+A tree `p : l.Tree` gives each block other than the home block a parent, joined to it by unmarked
+boundary links. Suppose that the links of all pairs of blocks have been computed, except those from
+a parent to its child, and that each block has its boundary gauges. Then `|I| - 1` steps, one for
+each child, compute the remaining links and remove all gauges. In the step for the child `j` its
+parent still has its gauges and computes the links to `j`, while `j` drops its gauges. Nothing is
+lost: the gauges of the parent and the value of one link to `j` determine the gauge at one boundary
+vertex of `j`, and the links inside `j` determine the others, if the boundary of `j` is connected.
+Children are treated before their parents.
+
+## Main results
+
+* `LGT.GaugeSweep.Layout.Tree.child_gauges` — the gauges at a child are determined.
+* `LGT.GaugeSweep.Layout.Tree.activate` — the step for one child, read backwards.
+* `LGT.GaugeSweep.Layout.Tree.finish` — all steps, at cost `|I| - 1`.
 -/
 
 open Finset ManyBody.Routing
@@ -28,6 +57,9 @@ variable [DecidableEq I] [Fintype E] [Fintype M]
 variable {p : l.Tree} {S : Finset I} {x y : l.Input G}
 
 omit [Fintype M] in
+/-- Let the parent of `j` be the home block or in `S`, and let `j ∉ S` be different from the home
+block. If the boundary of each block is connected, the records `p.state S` of the parent and of `j`
+determine the gauges at the boundary vertices of `j`. -/
 theorem child_gauges (hc : l.Connected) (hs : l.home ∉ S)
     (hj : j ≠ l.home) (hn : j ∉ S) (hp : p.parent j ∈ insert l.home S)
     (hi : l.agrees (p.state S (p.parent j)) x y) (ht : l.agrees (p.state S j) x y) :
@@ -41,6 +73,8 @@ theorem child_gauges (hc : l.Connected) (hs : l.home ∉ S)
 
 variable (G)
 
+/-- Read backwards in time: one step on the block `j` and its parent, which has its gauges,
+restores the gauges of `j` and removes the values of the links from the parent to `j`. -/
 theorem activate (h : l.Room b) (hc : l.Connected) (hs : l.home ∉ S)
     (hj : j ≠ l.home) (hn : j ∉ S) (hp : p.parent j ∈ insert l.home S) :
     Path (l.Small b) (l.agrees (G := G)) 1 (p.state S) (p.state (insert j S)) := by
@@ -56,6 +90,9 @@ theorem activate (h : l.Room b) (hc : l.Connected) (hs : l.home ∉ S)
 variable [Fintype I]
 
 omit [Fintype M] in
+/-- When all blocks have their gauges back, the stored links are those of all pairs of blocks
+except the pairs of a parent and its child; here `D` is any set of pairs that contains all pairs of
+different blocks joined by a link. -/
 theorem final_state (p : l.Tree) {D : Finset (I × I)} (hd : l.bridges ⊆ D) :
     p.state (univ.erase l.home) = l.buffers (fun _ ↦ ∅) (l.ready (D \ p.reserved)) := by
   funext a
@@ -73,7 +110,11 @@ theorem final_state (p : l.Tree) {D : Finset (I × I)} (hd : l.bridges ⊆ D) :
     simp [hb, ha]
   simp [state, insert_erase (mem_univ _), buffers, hh]
 
-/-- All reserved directed pairs, one contact each. -/
+/-- **Removal of the boundary gauges.** Let `D` contain all ordered pairs of different blocks
+joined by a boundary link, and let the links of the pairs in `D`, except those from a parent to its
+child, be known. If `l.Room b`, the boundary of each block is connected and the root is a boundary
+vertex, then one step for each pair of a parent and its child computes the remaining links and
+removes the gauges of all blocks. -/
 theorem finish (p : l.Tree) (h : l.Room b) (hc : l.Connected) (hr : l.root ∈ l.core)
     {D : Finset (I × I)} (hd : l.bridges ⊆ D) :
     Path (l.Small b) (l.agrees (G := G)) p.reserved.card

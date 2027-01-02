@@ -6,12 +6,22 @@ Authors: LGTLean contributors
 import LGTLean.Gauge.Lattices.HypercubicNeighbourSpectrum
 
 /-!
-# Counting repeated links on short tori
+# The number of common links of two plaquettes
 
-At period two, two parallel plaquettes can share both links of one
-direction. We bound the overcount by the diagonal part of the incidence
-deficit. The two weights may differ only on parallel planes. A row of
-the incidence operator involves just `D-1` planes.
+On the torus `(ℤ_L)^D` a plaquette is a pair `(z, q)` of a vertex `z` and a pair of directions
+`q = (μ, ν)`, `μ < ν`. This file counts the common links of `(z, q)` and `(0, p)`
+(`LGT.plaquetteOverlap z q p`) for all `L ≥ 2`. Two plaquettes in different planes, `q ≠ p`, have
+at most one common link. Two different plaquettes in the same plane have at most two, and two occur
+only for `L = 2`, where the plaquettes `(0, q)` and `(e_μ, q)` are joined on both sides. A
+plaquette has four links in common with itself. The number of common links of a given plaquette
+with all plaquettes together is `8 (D - 1)`, since each of its four links lies in `2 (D - 1)`
+plaquettes, counted with multiplicity for `L = 2`.
+
+## Main results
+
+* `LGT.plaquetteOverlap_parallel` — at most two common links in the same plane.
+* `LGT.plaquetteOverlap_ne` — at most one common link in different planes.
+* `LGT.sum_plaquetteOverlap`, `LGT.sum_plaquetteOverlap_rev` — the total number `8 (D - 1)`.
 -/
 
 open Matrix Finset ManyBody
@@ -30,8 +40,8 @@ private theorem no_shift {x z : Fin D → ZMod L} {μ ρ : Fin D}
   have b : x ρ = z ρ := by rcases hz with h | h <;> simp [h, hne]
   exact h (b.symm.trans a)
 
-/-- At most two links can coincide, even when a forward and backward
-step have the same endpoint. -/
+/-- For `L ≥ 2` and `z ≠ 0`, the parallel plaquettes `(z, q)` and `(0, q)` have at most two common
+links. -/
 theorem plaquetteOverlap_parallel {z : Fin D → ZMod L} (hz : z ≠ 0)
     (q : PairIndex (Fin D)) : plaquetteOverlap z q q ≤ 2 := by
   obtain ⟨ρ, hρ⟩ : ∃ i, z i ≠ 0 := Function.ne_iff.mp hz
@@ -61,17 +71,20 @@ theorem plaquetteOverlap_parallel {z : Fin D → ZMod L} (hz : z ≠ 0)
       exact (hμν.ne h').elim
     rcases a with rfl | rfl <;> simp
 
+/-- For `L ≥ 2`, two plaquettes in different planes have at most one common link. -/
 theorem plaquetteOverlap_ne {z : Fin D → ZMod L} {q p : PairIndex (Fin D)} (h : q ≠ p) :
     plaquetteOverlap z q p ≤ 1 := by
   unfold plaquetteOverlap
   exact_mod_cast card_inter_links_of_ne_planes (p := ((0 : Fin D → ZMod L), p))
     (q := (z, q)) (Ne.symm h)
 
+/-- For `L ≥ 2`, a plaquette has four links. -/
 theorem plaquetteOverlap_zero (p : PairIndex (Fin D)) :
     plaquetteOverlap (0 : Fin D → ZMod L) p p = 4 := by
   simp [plaquetteOverlap, card_links_hypercubicSquares]
 
 omit [Fact (1 < L)] in
+/-- Plaquettes with disjoint sets of links have no common link. -/
 theorem plaquetteOverlap_of_disjoint {z : Fin D → ZMod L} {q p : PairIndex (Fin D)}
     (hd : Disjoint (hypercubicSquares L D (z, q)).2.links
       (hypercubicSquares L D (0, p)).2.links) :
@@ -87,7 +100,8 @@ private theorem sum_overlap_zero (p q : PairIndex (Fin D)) :
   rw [pair_wave_entry (L := L) (χ := 1) (k := 0) (by simp)]
   simp
 
-/-- Total overlap with all shifted planes. -/
+/-- For `L ≥ 2` and `D ≥ 2`, the numbers of common links of `(z, p)` and `(0, q)`, summed over all
+`z` and `q`, give `8 (D - 1)`. -/
 theorem sum_plaquetteOverlap (hD : 2 ≤ D) (p : PairIndex (Fin D)) :
     ∑ z : Fin D → ZMod L, ∑ q, plaquetteOverlap z p q = 8 * (D - 1 : ℝ) := by
   rw [sum_comm]
@@ -97,6 +111,8 @@ theorem sum_plaquetteOverlap (hD : 2 ≤ D) (p : PairIndex (Fin D)) :
   simp only [Matrix.mulVec, dotProduct, mul_one, Pi.smul_apply, smul_eq_mul] at h
   rw [h, Complex.ofReal_re]
 
+/-- For `L ≥ 2` and `D ≥ 2`, the numbers of common links of `(z, q)` and `(0, p)`, summed over all
+`z` and `q`, give `8 (D - 1)`. -/
 theorem sum_plaquetteOverlap_rev (hD : 2 ≤ D) (p : PairIndex (Fin D)) :
     ∑ z : Fin D → ZMod L, ∑ q, plaquetteOverlap z q p = 8 * (D - 1 : ℝ) := by
   rw [← sum_plaquetteOverlap (L := L) hD p, sum_comm, sum_comm (s := univ (α := Fin D → ZMod L))]

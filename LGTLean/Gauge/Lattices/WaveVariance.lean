@@ -6,12 +6,28 @@ Authors: LGTLean contributors
 import LGTLean.Gauge.Lattices.PairWaves
 
 /-!
-# Directional variation of the lattice Laplacian
+# The variation of the lattice Laplacian between the directions
 
-Write `r = ∑ dᵢ`, with `dᵢ = 2 − 2 cos kᵢ`. The loss of a trial
-wave is bounded by twice the sum of squared deviations of the
-`dᵢ` from their mean, divided by `4D − r`. Remarkably this costs
-at most both `r²/(2D)` and `2r/D`, including at the zone corners.
+For `k : Fin D → ℝ` let `d_μ = 2 - 2 cos k_μ ∈ [0, 4]` (`LGT.wavePart k`) and
+`Δ = ∑_μ d_μ ∈ [0, 4 D]` (`LGT.laplaceWave k`). Let `V = ∑_μ (d_μ - Δ / D)²` be the sum of the
+squared deviations from the mean (`LGT.waveVariance k`), and
+
+  `ε = 2 V / (4 D - Δ)` for `D ≠ 2`, `ε = 0` for `D = 2` (`LGT.wavePenalty k`).
+
+This is the error term in the upper bound `LGT.exists_waveDeficit_le` for the lowest energy of a
+plaquette wave. For `D ≥ 1` it satisfies `0 ≤ ε ≤ 2 Δ / D` and `ε ≤ Δ² / (2 D)`, for all `k`, and
+it vanishes if all `cos k_μ` are equal. If `Δ = 4 D`, then `V = 0` and `ε = 0`; the division by
+zero in the definition gives this value.
+
+## Main definitions
+
+* `LGT.waveVariance` — the sum `V` of the squared deviations.
+* `LGT.wavePenalty` — the error term `ε`.
+
+## Main results
+
+* `LGT.normSqSum_plusWave_sq` — the sum `∑_μ |1 + exp (i k_μ)|⁴` in terms of `Δ` and `V`.
+* `LGT.wavePenalty_linear`, `LGT.wavePenalty_quadratic` — the two bounds for `ε`.
 -/
 
 open Finset ManyBody
@@ -22,23 +38,28 @@ namespace LGT
 
 variable {D : ℕ}
 
-/-- Contributions of the individual directions to the lattice Laplacian. -/
+/-- The contribution `2 - 2 cos k_i` of the direction `i` to the symbol of the lattice Laplacian. -/
 def wavePart (k : Fin D → ℝ) (i : Fin D) := 2 - 2 * Real.cos (k i)
 
+/-- Each direction contributes at least `0`. -/
 theorem wavePart_nonneg (k : Fin D → ℝ) (i : Fin D) : 0 ≤ wavePart k i := by
   unfold wavePart
   linarith [Real.cos_le_one (k i)]
 
+/-- Each direction contributes at most `4`. -/
 theorem wavePart_le (k : Fin D → ℝ) (i : Fin D) : wavePart k i ≤ 4 := by
   unfold wavePart
   linarith [Real.neg_one_le_cos (k i)]
 
+/-- The contributions of the directions sum up to the symbol of the lattice Laplacian. -/
 theorem sum_wavePart (k : Fin D → ℝ) : ∑ i, wavePart k i = laplaceWave k := rfl
 
-/-- Unnormalized variance in the directions. -/
+/-- The sum over the directions of the squared deviations of `2 - 2 cos k_i` from their mean. -/
 def waveVariance (k : Fin D → ℝ) :=
   ∑ i, (wavePart k i - laplaceWave k / D) ^ 2
 
+/-- For `D ≥ 1`, the sum of the squared deviations is `∑_i d_i² - Δ² / D`, where
+`d_i = 2 - 2 cos k_i` and `Δ = ∑_i d_i`. -/
 theorem waveVariance_eq (hD : 0 < D) (k : Fin D → ℝ) :
     waveVariance k = ∑ i, (wavePart k i) ^ 2 - (laplaceWave k) ^ 2 / D := by
   have hd : 0 < (D : ℝ) := by exact_mod_cast hD
@@ -48,7 +69,8 @@ theorem waveVariance_eq (hD : 0 < D) (k : Fin D → ℝ) :
   field_simp
   ring
 
-/-- Excess of the fourth moment above the uniform-amplitude value. -/
+/-- For `D ≥ 1` and `u_i = 1 + exp (i k_i)`, `∑_i |u_i|⁴ = (4 D - Δ)² / D + waveVariance k`, with
+`Δ = laplaceWave k`. -/
 theorem normSqSum_plusWave_sq (hD : 0 < D) (k : Fin D → ℝ) :
     normSqSum (plusWave k * plusWave k) =
       (4 * D - laplaceWave k) ^ 2 / D + waveVariance k := by
@@ -62,11 +84,13 @@ theorem normSqSum_plusWave_sq (hD : 0 < D) (k : Fin D → ℝ) :
   field_simp
   ring
 
-/-- Direction-dependent loss. In dimension two the sole plane has no loss.
-Total division assigns zero at the corner `r = 4D`, where all waves vanish. -/
+/-- The number `2 V / (4 D - Δ)`, `V = waveVariance k`, `Δ = laplaceWave k`, and `0` in dimension
+two, where there is only one plane. At `Δ = 4 D`, where `V = 0`, it is `0`, as the quotient by zero
+in Lean. -/
 def wavePenalty (k : Fin D → ℝ) : ℝ :=
   if D = 2 then 0 else 2 * waveVariance k / (4 * D - laplaceWave k)
 
+/-- The error term is nonnegative. -/
 theorem wavePenalty_nonneg (k : Fin D → ℝ) : 0 ≤ wavePenalty k := by
   have hx := sub_nonneg.mpr (laplaceWave_le k)
   unfold wavePenalty waveVariance
@@ -74,6 +98,7 @@ theorem wavePenalty_nonneg (k : Fin D → ℝ) : 0 ≤ wavePenalty k := by
 
 theorem wavePenalty_two (k : Fin 2 → ℝ) : wavePenalty k = 0 := by simp [wavePenalty]
 
+/-- The error term vanishes if all `cos k_i` are equal. -/
 theorem wavePenalty_eq_zero (hD : 0 < D) {k : Fin D → ℝ} {c : ℝ}
     (hk : ∀ i, Real.cos (k i) = c) : wavePenalty k = 0 := by
   have hd : (D : ℝ) ≠ 0 := by exact_mod_cast hD.ne'
@@ -91,8 +116,7 @@ private theorem wavePenalty_le_of_mul (k : Fin D → ℝ) {b : ℝ} (hb : 0 ≤ 
   · simpa [he]
   exact (div_le_iff₀ (sub_pos.mpr he)).mpr h
 
-/-- **Uniform bound**. Adding this term to the sharp slope times
-the Laplacian gives at most twice the Laplacian, independently of D. -/
+/-- **First bound.** For `D ≥ 1`, `wavePenalty k ≤ 2 Δ / D` with `Δ = laplaceWave k`. -/
 theorem wavePenalty_linear (hD : 0 < D) (k : Fin D → ℝ) :
     wavePenalty k ≤ 2 * laplaceWave k / D := by
   have hd : 0 < (D : ℝ) := by exact_mod_cast hD
@@ -107,8 +131,8 @@ theorem wavePenalty_linear (hD : 0 < D) (k : Fin D → ℝ) :
   field_simp
   linarith [mul_le_mul_of_nonneg_left h hd.le]
 
-/-- **Quartic in the momentum**, including a gain of one power of D.
-The estimate remains valid on the entire Brillouin zone. -/
+/-- **Second bound.** For `D ≥ 1`, `wavePenalty k ≤ Δ² / (2 D)` with `Δ = laplaceWave k`, which is
+of fourth order in `k` at `k = 0`. It holds for all `k`. -/
 theorem wavePenalty_quadratic (hD : 0 < D) (k : Fin D → ℝ) :
     wavePenalty k ≤ (laplaceWave k) ^ 2 / (2 * D) := by
   have hd : 0 < (D : ℝ) := by exact_mod_cast hD

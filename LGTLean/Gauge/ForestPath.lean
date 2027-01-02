@@ -9,13 +9,20 @@ import LGTLean.Gauge.ConcaveTransport
 import LGTLean.Gauge.ShortestPath
 
 /-!
-# Two charges on a forest of occupied links
+# The flux of two opposite charges on a forest is carried by one path
 
-Take a flux with values in an abelian group and with opposite nonzero
-charges at two vertices. If its support forms a forest then the flux
-is the flow of a single path carrying the given charge. The statement
-allows additional unoccupied links and cycles in the ambient graph.
-The sign of the divergence agrees with arXiv:1503.02312v2, lines 749–752.
+Let `l : E → X` be a flux on the links of a lattice `Λ` with values in an abelian group, and
+`Λ.divergence l v` the flux that leaves the vertex `v` minus the flux that enters it. Suppose that
+the divergence is `a ≠ 0` at `x`, `-a` at `y` and zero elsewhere (`pairCharge x y a`). Then there is
+a path from `x` to `y`. If the support of `l` lies in a set of links without cycles, `l` is the flow
+of one path without repeated links: `l e = a` on the links that it follows forwards, `-a` on those
+that it follows backwards, and zero elsewhere. The ambient lattice may have cycles. The sign of the
+divergence is that of arXiv:1503.02312v2, lines 749–752.
+
+## Main results
+
+* `LGT.Lattice.exists_path_of_isForest`.
+* `LGT.Lattice.nonempty_path_of_pairCharge`, `LGT.Lattice.eq_of_pairCharge_of_card_le`.
 -/
 
 open Finset
@@ -25,6 +32,7 @@ namespace LGT.Lattice
 variable {V E X : Type*} [DecidableEq V] [Fintype E] {Λ : Lattice V E}
   [AddCommGroup X] {x y : V} {a : X}
 
+/-- The flow of a path from `x` to `y` times `a` has the divergence `a` at `x` and `-a` at `y`. -/
 theorem Path.divergence_smul_eq_pairCharge [DecidableEq E] (p : Λ.Path x y) (a : X) :
     Λ.divergence (fun e ↦ p.flow e • a) = pairCharge x y a := by
   ext v
@@ -33,8 +41,8 @@ theorem Path.divergence_smul_eq_pairCharge [DecidableEq E] (p : Λ.Path x y) (a 
 
 variable [Finite V]
 
-/-- Every realization of two opposite nonzero charges contains a
-path between their positions. -/
+/-- If a flux has the divergence `a ≠ 0` at `x`, `-a` at `y` and zero elsewhere, there is a path
+from `x` to `y`. -/
 theorem nonempty_path_of_pairCharge {l : E → X} (ha : a ≠ 0)
     (hl : Λ.divergence l = pairCharge x y a) : Nonempty (Λ.Path x y) := by
   classical
@@ -45,8 +53,9 @@ theorem nonempty_path_of_pairCharge {l : E → X} (ha : a ≠ 0)
 
 variable [DecidableEq E]
 
-/-- A realization of opposite charges on any forest of links is a
-single path, with orientation accounted for by its integer flow. -/
+/-- **A flux on a forest with two opposite charges.** If the support of the flux lies in a set `Y`
+of links without cycles, and its divergence is `a ≠ 0` at `x`, `-a` at `y` and zero elsewhere, then
+it is `a` times the flow of a path from `x` to `y` in `Y` without repeated links. -/
 theorem exists_path_of_isForest {l : E → X} (ha : a ≠ 0)
     (hl : Λ.divergence l = pairCharge x y a) {Y : Finset E}
     (hY : ∀ e ∉ Y, l e = 0) (hF : (Λ.sublattice Y id).IsForest) :
@@ -74,9 +83,9 @@ theorem exists_path_of_isForest {l : E → X} (ha : a ≠ 0)
   exact (hY e hh).trans (hz e hh).symm
 
 omit [DecidableEq E] in
-/-- At distance `d`, prescribing at most `d` available links leaves
-at most one realization of an opposite pair. A differing flux would
-supply a circulation removing one of the available links. -/
+/-- Let `Y` have at most as many links as the shortest path from `x` to `y`. Then at most one flux
+supported in `Y` has the divergence `a ≠ 0` at `x`, `-a` at `y` and zero elsewhere: from two
+different ones one could construct one supported in a proper subset of `Y`. -/
 theorem eq_of_pairCharge_of_card_le (ha : a ≠ 0) {l k : E → X}
     (hl : Λ.divergence l = pairCharge x y a) (hk : Λ.divergence k = pairCharge x y a)
     {Y : Finset E} (hY : ∀ p : Λ.Path x y, Y.card ≤ p.length)

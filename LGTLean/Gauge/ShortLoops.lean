@@ -7,13 +7,24 @@ import LGTLean.Gauge.ShortestPath
 import LGTLean.Gauge.WilsonAdjoint
 
 /-!
-# Short loops at the vertices
+# Short closed paths through every vertex
 
-A closed path can be based at either end of any one of its links. If two
-such paths share a link there is a path between their base points no
-longer than their combined length. This separates the short string and
-the two-loop cases of the screening question in arXiv:1701.06941, §4.2,
-lines 1757–1768.
+Let every vertex of a lattice lie on a closed path of length between `1` and `k` without repeated
+links (`HasShortLoops k`). If the closed paths through two vertices `x` and `y` have a common link,
+then `x` and `y` are connected by a path without repeated links whose length is at most the sum of
+the lengths of the two closed paths: one follows the first closed path to an end of the common link
+and the second from there to `y`. So for two vertices either there is a short path between them, or
+there are short closed paths through them without a common link. These are the two cases in the
+question on screening in arXiv:1701.06941, §4.2, lines 1757–1768.
+
+## Main definitions
+
+* `LGT.Lattice.HasShortLoops`.
+
+## Main results
+
+* `LGT.Lattice.Path.exists_short_path_of_shared_link`,
+  `LGT.Lattice.Path.exists_rebase_of_mem_links`.
 -/
 
 namespace LGT.Lattice
@@ -51,7 +62,8 @@ private theorem split_at_link {e : E} (hz : z = Λ.src e ∨ z = Λ.dst e) :
     · obtain ⟨a, b, rfl⟩ := split_at_link hz p h
       exact ⟨.backward f a, b, rfl⟩
 
-/-- Move the base point of a closed path to either end of any link. -/
+/-- A closed path can be started at either end of any of its links, with the same set of links and
+the same length. -/
 theorem exists_rebase_of_mem_links (p : Λ.Path x x) {e : E} (he : e ∈ p.links)
     (hz : z = Λ.src e ∨ z = Λ.dst e) :
     ∃ q : Λ.Path z z, q.links = p.links ∧ q.length = p.length := by
@@ -59,7 +71,8 @@ theorem exists_rebase_of_mem_links (p : Λ.Path x x) {e : E} (he : e ∈ p.links
   exact ⟨b.append a, by rw [links_append, links_append, Finset.union_comm],
     by rw [length_append, length_append, Nat.add_comm]⟩
 
-/-- Overlap of the two loops gives a short connecting string. -/
+/-- If a closed path at `x` and a closed path at `y` have a common link, there is a path from `x` to
+`y` without repeated links whose length is at most the sum of their lengths. -/
 theorem exists_short_path_of_shared_link (p : Λ.Path x x) (q : Λ.Path y y)
     (h : ¬ Disjoint p.links q.links) :
     ∃ t : Λ.Path x y, t.links.card = t.length ∧ t.length ≤ p.length + q.length := by

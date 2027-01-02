@@ -7,10 +7,29 @@ import LGTLean.Gauge.Lattices.Tile.Pass
 import LGTLean.Gauge.Sweep.Closure
 
 /-!
-# A two-row memory bound for the connectivity-optimal encoder
+# All link values with `2 L² - 1` gates and `2 L` group elements per site
 
-One permanent row carries the closing cycle. No two vertices of the
-same column outside that row ever have to coexist.
+The `L × L` torus `LGT.squareTorus L` has the vertices `(x, y)`, `x, y : ZMod L`, and at each
+vertex the horizontal link `((x, y), false)` to `(x + 1, y)` and the vertical link `((x, y), true)`
+to `(x, y + 1)`. The layout `LGT.SquareTorus.Tile.Rim.loop L` has a single block. Its boundary
+vertices are those of the row `y = -1`, the root is `(0, -1)`, and the pivot is the horizontal link
+at the root. The horizontal links from the column `x = -1` have the mark `false`, the vertical
+links from the row `y = -1` the mark `true`.
+
+The values to compute are `k (src e) * c (mark e) * (k (dst e))⁻¹` for all links `e`, from a gauge
+transformation `k`, equal to `1` at the root, and two group elements `c false`, `c true`. The links
+are computed row by row (`LGT.SquareTorus.Tile.Rim.pass`). The gauges of the boundary row stay in
+memory. Of the other vertices, at most one in each column is in use at any time. As long as
+`c true` is needed, some vertical link across the seam has not been computed, and then no vertex in
+the column of this link is in use. Hence at most `2 L` group elements are stored at any time, the
+root not counted. The torus has `2 L²` links, and the program needs `2 L² - 1` two-site gates.
+
+## Main results
+
+* `LGT.SquareTorus.Tile.Rim.space` — at most `L` vertices outside the boundary row are in use.
+* `LGT.SquareTorus.Tile.Rim.before_release` — fewer than `L` while `c true` is stored.
+* `LGT.SquareTorus.Tile.Rim.width` — the memory bound.
+* `LGT.SquareTorus.Tile.Rim.route` — the program.
 -/
 
 open Finset LGT.GaugeSweep ManyBody.Routing
@@ -48,6 +67,7 @@ private theorem order (h : Earlier (ℓ).inner (pass L).score S)
   simp only [tick, inLink, sub_add_cancel, ↓reduceIte, step hu']
   omega
 
+/-- At every stage of the sweep, at most `L` vertices outside the boundary row are in use. -/
 theorem space (h : Earlier (ℓ).inner (pass L).score S) :
     ((pass L).frontier S).card ≤ L := by
   refine le_trans ?_ (ZMod.card L).le
@@ -56,8 +76,8 @@ theorem space (h : Earlier (ℓ).inner (pass L).score S) :
   exact Prod.ext he (ZMod.val_injective _ (le_antisymm
     (order h hv hu he.symm) (order h hu hv he)))
 
-/-- Whenever the vertical control is still present, at least one
-column of the moving row is empty. -/
+/-- At every stage of the sweep at which the value `c true` is still stored, fewer than `L`
+vertices outside the boundary row are in use. -/
 theorem before_release (h : Earlier (ℓ).inner (pass L).score S)
     (hl : true ∈ (ℓ).live S) : ((pass L).frontier S).card < L := by
   obtain ⟨e, he, hm⟩ : ∃ e ∉ S, (ℓ).mark e = some true := by
@@ -97,6 +117,8 @@ theorem before_release (h : Earlier (ℓ).inner (pass L).score S)
   have := NeZero.pos L
   omega
 
+/-- At every stage of the sweep, at most `2 L` group elements are stored in the buffer, the gauge
+at the root not counted. -/
 theorem width : (pass L).Width (2 * L) := by
   rintro S hs ⟨⟩
   have hk : ((pass L).kept S ()).card ≤ L + ((pass L).frontier S).card :=
@@ -119,6 +141,8 @@ theorem width : (pass L).Width (2 * L) := by
   omega
 
 variable (G : Type) [Group G] in
+/-- A program of `2 L² - 1` two-site gates, with at most `2 L` group elements at each site,
+computes the value of each link at its site. -/
 theorem route :
     (ℓ).Route G (2 * L) (2 * L ^ 2 - 1) ((pass L).running ∅) Layout.output := by
   have hh := Layout.Timing.route_one G valid width (by have := NeZero.pos L; omega)

@@ -7,11 +7,22 @@ import LGTLean.Gauge.ForestSize
 import Mathlib.Combinatorics.Pigeonhole
 
 /-!
-# Peeling a forest in an oriented multigraph
+# Leaves of a forest in an oriented multigraph
 
-The predicate refers directly to the existing closed-path definition
-on the chosen sublattice. Each nonempty subfamily has a link with
-exactly one incident end at some vertex.
+A set `S` of links of a lattice `Λ` is a forest, `Λ.ForestOn S`, if every closed path in `S` that
+uses no link twice has length zero (`Lattice.IsForest` for the lattice with the links `S`); in
+particular `S` contains no loops and no two parallel links. Let `Λ.endpoints D` be the set of the
+ends of the links of `D`. This file proves that `S` is a forest if and only if every nonempty
+`D ⊆ S` has more endpoints than links. Counting the ends of links then gives a leaf: a link of `S`
+with an end that belongs to no other link of `S` and is different from a prescribed vertex.
+
+## Main definitions
+
+* `LGT.Lattice.ForestOn`.
+
+## Main results
+
+* `LGT.Lattice.forestOn_iff_card`, `LGT.Lattice.ForestOn.exists_leaf_avoiding`.
 -/
 
 open Finset
@@ -22,7 +33,8 @@ namespace LGT.Lattice
 
 variable {V E : Type*} [DecidableEq E] {S D : Finset E}
 
-/-- The selected edges form a forest, keeping all the vertices. -/
+/-- The links of `S` form a forest: no closed path in `S` of positive length is free of repeated
+links. All vertices of `Λ` are kept. -/
 def ForestOn (Λ : Lattice V E) (S : Finset E) := (Λ.sublattice S id).IsForest
 
 variable {Λ : Lattice V E} [DecidableEq V] [Finite V]
@@ -35,6 +47,8 @@ private theorem endpoints_map (Λ : Lattice V E) (s : Finset S) :
   rw [endpoints, map_eq_image, image_image, image_image]
   rfl
 
+/-- A set of links is a forest if and only if each of its nonempty subsets has fewer links than
+endpoints. -/
 theorem forestOn_iff_card :
     Λ.ForestOn S ↔ ∀ D ⊆ S, D.Nonempty → D.card < (Λ.endpoints D).card := by
   constructor
@@ -54,16 +68,18 @@ theorem forestOn_iff_card :
     simpa only [endpoints_map, card_map] using h _ hsub (map_nonempty.2 hs)
 
 omit [DecidableEq V] in
+/-- A subset of a forest is a forest. -/
 theorem ForestOn.mono (h : Λ.ForestOn S) (hD : D ⊆ S) : Λ.ForestOn D := by
   classical
   rw [forestOn_iff_card] at h ⊢
   exact fun s hs ↦ h _ (hs.trans hD)
 
+/-- A nonempty forest has fewer links than endpoints. -/
 theorem ForestOn.card_lt (h : Λ.ForestOn S) (hn : S.Nonempty) :
     S.card < (Λ.endpoints S).card := forestOn_iff_card.1 h _ Subset.rfl hn
 
-/-- Even after forbidding one vertex there is a leaf. Count the two
-ends of each edge separately to include loops in the argument. -/
+/-- For every vertex `o`, a nonempty forest contains a link with two different ends, one of which is
+not `o` and is not an end of any other link of the forest. -/
 theorem ForestOn.exists_leaf_avoiding (h : Λ.ForestOn S) (hn : S.Nonempty) (o : V) :
     ∃ e ∈ S, Λ.src e ≠ Λ.dst e ∧
       ((Λ.src e ≠ o ∧ Λ.src e ∉ Λ.endpoints (S.erase e)) ∨

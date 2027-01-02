@@ -6,14 +6,22 @@ Authors: LGTLean contributors
 import LGTLean.Gauge.Lattices.HypercubicBlocks
 
 /-!
-# The squares at a link of the open hypercubic lattice
+# The number of squares at a link of the open hypercubic lattice
 
-A link of the open hypercubic lattice `{0, …, L - 1}^d` lies in at most `2 (d - 1)` squares
-(`LGT.card_filter_mem_links_hypercubicOpenSquare_le`), each a closed path with four links.
+The open hypercubic lattice `LGT.hypercubicOpen L d` has the vertices `{0, …, L - 1}^d` and the
+links `(x, μ)` from `x` to `x + e_μ`, for `x_μ < L - 1`. Its squares
+`p : LGT.HypercubicOpenSquare L d` are the closed paths `LGT.hypercubicOpenSquare p` around the
+unit squares at `x` in the plane of two directions `μ < ν`, one for each unit square. Each square
+has four links, and each link lies in at most `2 (d - 1)` squares: for each of the `d - 1`
+directions different from that of the link there are at most two.
+
+*Proof of the second statement.* Each square counted with both orientations gives two plaquettes at
+the link, and a link lies in at most `4 (d - 1)` oriented plaquettes.
 
 ## Main results
 
 * `LGT.card_filter_mem_links_hypercubicOpenSquare_le` — the number of squares at a link.
+* `LGT.length_hypercubicOpenSquare` — a square has four links.
 -/
 
 open Finset
@@ -22,7 +30,7 @@ namespace LGT
 
 variable {L d : ℕ}
 
-/-- **Every link lies in at most `2 (d - 1)` squares.** -/
+/-- **Every link of the open hypercubic lattice lies in at most `2 (d - 1)` squares.** -/
 theorem card_filter_mem_links_hypercubicOpenSquare_le (e : HypercubicOpenLink L d) :
     (univ.filter fun p : HypercubicOpenSquare L d ↦ e ∈ (hypercubicOpenSquare p).2.links).card ≤
       2 * (d - 1) := by

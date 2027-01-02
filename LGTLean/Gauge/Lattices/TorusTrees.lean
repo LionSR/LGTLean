@@ -6,12 +6,33 @@ Authors: LGTLean contributors
 import LGTLean.Gauge.Lattices.TorusConnectivity
 
 /-!
-# Two disjoint simultaneous spanning trees with a prescribed hole
+# Pairs of disjoint sets of links that are spanning trees on the torus and its dual
 
-Given any permutation of the rows into columns and one distinguished
-row, choose one outgoing link per vertex except at the distinguished
-matching point. The complementary choices give a second tree. All
-statements include the tori of side lengths one and two.
+On the torus `LGT.squareTorus L` with the vertices `(x, y)`, `x, y : ZMod L`, the link
+`((x, y), false)` leads to `(x + 1, y)` and the link `((x, y), true)` to `(x, y + 1)`. The dual
+lattice `LGT.squareDual L` has the faces as its vertices and the same links, each crossing the link
+of the torus.
+
+Let `σ` be a permutation of `ZMod L` and `t` a residue. For a direction `b`, choose at each vertex
+`(x, y) ≠ (σ t, t)` one of the two links that start there: the one in the direction `b` if
+`x ≠ σ y`, and the one in the other direction if `x = σ y`. The chosen set
+`LGT.SquareTorus.weave σ t b` has `L² - 1` links and is a spanning tree both of the torus and of
+its dual (`LGT.SquareTorus.TreeCut`). The sets for `b = false` and `b = true` are disjoint and
+contain together all links except the two that start at `(σ t, t)`. All statements hold for
+`L ≥ 1`.
+
+*Proof.* A set of links with one element less than the number of vertices is a spanning tree if it
+is connected. For connectedness, each row minus one step is connected, and so on, by
+`LGT.SquareTorus.primal_grid` and `LGT.SquareTorus.dual_grid`.
+
+## Main definitions
+
+* `LGT.SquareTorus.weave` — the chosen set of links.
+
+## Main results
+
+* `LGT.SquareTorus.tree_weave` — it is a spanning tree of the torus and of its dual.
+* `LGT.SquareTorus.weave_disjoint`, `LGT.SquareTorus.weave_cover` — the two sets.
 -/
 
 open Finset
@@ -29,22 +50,26 @@ variable [NeZero L] {D : Finset ((ZMod L × ZMod L) × Bool)}
 
 variable (σ : Equiv.Perm (ZMod L)) (t : ZMod L)
 
-/-- Pick one outgoing link at every site other than `(σ t, t)`.
-At the matching points switch direction. -/
+/-- One link for each vertex `(x, y) ≠ (σ t, t)`, starting there: in the direction `b` if
+`x ≠ σ y`, and in the other direction if `x = σ y`. -/
 def weave (b : Bool) : Finset ℰ :=
   (univ.erase (σ t, t)).image fun v ↦ (v, if v.1 = σ v.2 then !b else b)
 
+/-- The link `((x, y), d)` is chosen if and only if `(x, y) ≠ (σ t, t)` and `d` is the direction
+assigned to `(x, y)`. -/
 theorem mem_weave (x y : ZMod L) (d b : Bool) :
     ((x, y), d) ∈ weave σ t b ↔
       (x, y) ≠ (σ t, t) ∧ (if x = σ y then !b else b) = d := by
   simp [weave, Prod.ext_iff]
 
+/-- The chosen set has `L² - 1` links. -/
 theorem weave_size (b : Bool) : (weave σ t b).card + 1 = L ^ 2 := by
   have hi : Function.Injective (fun v : 𝒱 ↦ (v, if v.1 = σ v.2 then !b else b)) :=
     fun _ _ h ↦ congrArg Prod.fst h
   rw [weave, card_image_of_injective _ hi, card_erase_add_one (mem_univ _),
     card_univ, Fintype.card_prod, ZMod.card, sq]
 
+/-- The sets for the two directions are disjoint. -/
 theorem weave_disjoint : Disjoint (weave σ t false) (weave σ t true) := by
   rw [disjoint_left]
   rintro ⟨⟨x, y⟩, d⟩ h k
@@ -53,6 +78,7 @@ theorem weave_disjoint : Disjoint (weave σ t false) (weave σ t true) := by
   split_ifs at he
   contradiction
 
+/-- Each link that does not start at `(σ t, t)` is in one of the two sets. -/
 theorem weave_cover {x y : ZMod L} (h : (x, y) ≠ (σ t, t)) (d : Bool) :
     ((x, y), d) ∈ weave σ t false ∪ weave σ t true := by
   rw [mem_union, mem_weave, mem_weave]
@@ -68,7 +94,8 @@ private theorem turn (b : Bool) (y : ZMod L) (h : y ≠ t) :
   rw [mem_weave]
   exact ⟨fun he ↦ h (Prod.mk.inj he).2, ite_eq_left rfl⟩
 
-/-- Both choices are spanning trees simultaneously in the primal and dual graphs. -/
+/-- **Simultaneous spanning trees.** The chosen set of links is a spanning tree of the torus and,
+with the same links, of its dual lattice. -/
 theorem tree_weave (b : Bool) : TreeCut (weave σ t b) := by
   have hc : (weave σ t b).card + 1 = Fintype.card 𝒱 := by
     rw [weave_size, Fintype.card_prod, ZMod.card, sq]

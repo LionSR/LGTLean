@@ -8,10 +8,37 @@ import LGTLean.Gauge.Lattices.Tile.Route
 import Mathlib.Data.Fintype.Prod
 
 /-!
-# Partitioning all the directed nearest-neighbor pairs
+# The program and the tree use each pair of neighbouring blocks once
 
-The unmarked tree and the earlier contacts are disjoint, even
-when the two orientations connect the same unordered pair.
+The blocks of an `L × L` torus cut into squares form a periodic grid `{0, …, m} × {0, …, m}`, here
+`LGT.SquareTorus.Tile.Grid.Cell m`, with the home block `(0, 0)`. Each block has to compute the
+values of the links to its right and its upper neighbour. The links from the last column to column
+`0` involve a group element `c false`, the links from the last row to row `0` a group element
+`c true`. These two winding values are stored in the home block at the start and have to be moved. A
+step is an ordered pair of neighbouring blocks: in it the links from the first block to the second
+are computed, and winding values stored in the two blocks may be moved, copied, or dropped. A
+winding value that the links of the step involve has to be stored in one of the two blocks before
+the step, and may be dropped in both; any other one is stored in one of them after the step if and
+only if it was before (`LGT.GaugeSweep.Layout.Contact`). The steps are named `right m a b`, from
+`(a, b)` to `(a + 1, b)` for `a < m`; `up m a b`, from `(a, b)` to `(a, b + 1)` for `b < m`;
+`east m b`, from `(m, b)` to `(0, b)`; and `north m a`, from `(a, m)` to `(a, 0)`.
+
+The hypotheses on the layout are `LGT.SquareTorus.Tile.Grid.Seams`: `m ≥ 1`, the links of the steps
+`east` involve `c false` and not `c true`, those of the steps `north` involve `c true` and not
+`c false`, and no others involve a winding value.
+
+The steps are divided into two sets. The steps in `LGT.SquareTorus.Tile.Grid.early m` carry the
+winding values, remove them, or are vertical steps in the interior. The steps from a parent to its
+child, for the tree `LGT.SquareTorus.Tile.Grid.parent`, are the steps to the right `right m a c`
+with `c < m` or `a + 1 = m`, and the steps upwards `up m a c` with `a = 0`, or with `a < m` and
+`c + 1 = m`. This file shows that the two sets are disjoint and contain all steps together. The
+pairs are ordered: for `m = 1` two blocks are joined both by a step inside the grid and, in the
+other order, by a step across the seam, and these count separately.
+
+## Main results
+
+* `LGT.SquareTorus.Tile.Grid.disjoint` — no step is in both sets.
+* `LGT.SquareTorus.Tile.Grid.covered` — every step is in one of them.
 -/
 
 open Finset LGT.GaugeSweep LGT.GaugeSweep.Layout ManyBody.Routing
@@ -28,6 +55,8 @@ variable (h : GridTree l) {a c : ℕ}
 
 include h
 
+/-- For `a < m` and `c ≤ m`, the step from `(a, c)` to `(a + 1, c)` leads from a parent to its
+child if and only if `c < m` or `a + 1 = m`. -/
 theorem reserved_right (ha : a < m) (hc : c ≤ m) :
     right m a c ∈ h.tree.reserved ↔ c < m ∨ a + 1 = m := by
   rw [right, Tree.mem_reserved]
@@ -46,6 +75,8 @@ theorem reserved_right (ha : a < m) (hc : c ≤ m) :
   simp only [Prod.ext_iff, Fin.ext_iff]
   omega
 
+/-- For `a ≤ m` and `c < m`, the step from `(a, c)` to `(a, c + 1)` leads from a parent to its
+child if and only if `a = 0`, or `a < m` and `c + 1 = m`. -/
 theorem reserved_up (ha : a ≤ m) (hc : c < m) :
     up m a c ∈ h.tree.reserved ↔ a = 0 ∨ (a < m ∧ c + 1 = m) := by
   rw [up, Tree.mem_reserved]
@@ -64,6 +95,7 @@ theorem reserved_up (ha : a ≤ m) (hc : c < m) :
   simp
   omega
 
+/-- No step in `early m` leads from a parent to its child. -/
 theorem disjoint : Disjoint (early m) h.tree.reserved := by
   refine disjoint_left.2 fun z hz ht ↦ ?_
   have no (d : Bool) : ¬l.Uses z d := by
@@ -83,6 +115,8 @@ theorem disjoint : Disjoint (early m) h.tree.reserved := by
   have := (reserved_up h hi'.le (by omega : j < m)).1 ht
   omega
 
+/-- Each step of the grid, with or without wrapping, is in `early m` or leads from a parent to its
+child. -/
 theorem covered {z : Cell m × Cell m}
     (hz : Steps m z ∨ (∃ j ≤ m, z = east m j) ∨ ∃ i ≤ m, z = north m i) :
     z ∈ early m ∪ h.tree.reserved := by

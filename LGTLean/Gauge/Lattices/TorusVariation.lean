@@ -7,11 +7,33 @@ import LGTLean.Gauge.Lattices.TorusBoundary
 import LGTLean.Net.Wiring.Diagram
 
 /-!
-# From classes of links to the variation of their corner labels
+# The number of corners at which a labelling of the links changes
 
-Following two consecutive comparisons via a vertical link detects
-a change of horizontal label. The labels can take any finite set of
-values.
+On the torus `LGT.squareTorus L` with the vertices `(x, y)`, `x, y : ZMod L`, the link
+`((x, y), false)` leads to `(x + 1, y)` and the link `((x, y), true)` to `(x, y + 1)`. Let `p`
+assign a label from a finite set to each link, and suppose that each label occurs at most `r²`
+times, where `2 r ≤ L`. At each vertex three kinds of pairs of links are compared, those that meet
+at the lower left, the lower right and the upper left corner of a face (`LGT.SquareTorus.Bend`). If
+`a`, `b`, `c` are the numbers of the pairs of these three kinds with different labels, then
+
+  `2 L² ≤ r (2 a + b + c)`
+
+(`LGT.SquareTorus.corner_variation`).
+
+*Proof.* First let a labelling `f` of the vertices be given in which each label occurs at most `r²`
+times. The isoperimetric inequality for the set of each label, summed over the labels, gives
+`2 L² ≤ r n`, where `n` is the number of the pairs of neighbouring vertices with different labels
+(`LGT.SquareTorus.class_variation`). Apply this to the labels of the horizontal links. Two
+neighbouring horizontal links are compared through a vertical link, which meets both at corners of
+a face.
+
+The number of pairs with different labels is `QuantumCircuit.Wiring.splits`, and the number of
+elements with a given label is `QuantumCircuit.Wiring.load`.
+
+## Main results
+
+* `LGT.SquareTorus.class_variation` — labellings of the vertices.
+* `LGT.SquareTorus.corner_variation` — labellings of the links.
 -/
 
 open Finset QuantumCircuit.Wiring
@@ -45,8 +67,10 @@ private theorem exits_total (d : 𝒱 → 𝒱) (f : 𝒱 → A) :
 
 omit [Fintype A] in
 variable [Finite A] in
-/-- A partition into classes of size at most `r²` forces at least
-`2 L² / r` neighbor disagreements. -/
+/-- Let `2 r ≤ L`, and let `f` be a labelling of the vertices, with finitely many labels, in which
+each label occurs at most `r²` times. Then the number of the vertices whose label differs from that
+of their left neighbour, plus the number of those whose label differs from that of their lower
+neighbour, is at least `2 L² / r`. -/
 theorem class_variation (f : 𝒱 → A) {r : ℕ}
     (hL : 2 * r ≤ L) (hm : ∀ a, load f a ≤ r ^ 2) :
     2 * L ^ 2 ≤ r * (splits (fun v ↦ (v, prevX v)) f + splits (fun v ↦ (v, prevY v)) f) := by
@@ -90,7 +114,10 @@ private theorem crossY :
 
 omit [Fintype A] in
 variable [Finite A] in
-/-- Every part contains at most `r²` output terminals. -/
+/-- Let `2 r ≤ L`, and let `p` be a labelling of the links, with finitely many labels, in which
+each label occurs at most `r²` times. Let `a`, `b`, `c` be the numbers of the vertices at which the
+two links that meet in a lower left, lower right, upper left corner of a face have different
+labels. Then `2 L² ≤ r ((a + b) + (c + a))`. -/
 theorem corner_variation {r : ℕ} (hL : 2 * r ≤ L) (hm : ∀ a, load p a ≤ r ^ 2) :
     2 * L ^ 2 ≤ r * ((splits Bend.start.links p + splits Bend.right.links p) +
       (splits Bend.top.links p + splits Bend.start.links p)) := by
