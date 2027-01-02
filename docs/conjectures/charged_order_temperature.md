@@ -58,7 +58,7 @@ Signs of the real `t_e` do not matter, so the staggered phases of the fermions a
 
 ### 4.1 Two colours against three or more, `D = 2`
 
-For `SU(N)`, `N ≥ 3`, on the torus `(ℤ/L)²` with `4 ∣ L`, the staggered hopping amplitudes of modulus `θ` with antiperiodic boundary conditions in both directions, one coefficient `β ≤ 0` of all plaquettes, `|β| ≤ K θ`, and `θ ≤ x₀ a`, the staggered density is ordered at low temperature: `⟨s_v s_w⟩ ≥ 1 - δ` for all `v`, `w` and `L ≥ L₀`, if `T ≤ j/y₀`, `j = θ²/(a C_F)` (`LGT.YangMills.exists_staggered_order_of_nonpos`, by reflection positivity, `chiral_order_temperature.md`). For `SU(2)` with the same couplings section 3 excludes order at every `T > 0`. So for these couplings the difference between `N = 2` and `N ≥ 3` in two dimensions is a pair of theorems. For other couplings the order for `N ≥ 3` is not proved.
+For `SU(N)`, `N ≥ 3`, on the torus `(ℤ/L)²` with `4 ∣ L`, the staggered hopping amplitudes of modulus `θ` with antiperiodic boundary conditions in both directions, one coefficient `β ≤ 0` of all plaquettes, `|β| ≤ K θ`, and `θ ≤ x₀ a`, the staggered density is ordered at low temperature: `⟨s_v s_w⟩ ≥ 1 - δ` for all `v`, `w` and `L ≥ L₀`, if `T ≤ j/y₀`, `j = θ²/(a C_F)` (`LGT.YangMills.IsQuarkLinkBasis.exists_staggered_order_of_nonpos`, by reflection positivity, `chiral_order_temperature.md`). For `SU(2)` with the same couplings section 3 excludes order at every `T > 0`. So for these couplings the difference between `N = 2` and `N ≥ 3` in two dimensions is a pair of theorems. For other couplings the order for `N ≥ 3` is not proved.
 
 ## 5. The proof
 

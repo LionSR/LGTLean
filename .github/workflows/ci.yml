@@ -34,7 +34,7 @@ jobs:
         run: lake build LGTComparator
       - name: Names quoted in the documentation
         run: |
-          lake env lean --run scripts/declarations.lean LGTLean > declarations.tsv
+          lake env lean --run scripts/declarations.lean LGTLean QICLean TNLean > declarations.tsv
           python3 scripts/check_doc_references.py declarations.tsv
       - name: No sorry, admit, axiom, native_decide or unsafeCast
         run: |

@@ -1684,7 +1684,7 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   hypothesis is the centre acting on the charge (`eq_one_of_matterEmb_charge`); static charges
   moved to the matter layer (`Gauge/StaticCharge.lean`, `LGT.Matter.static`), the rectangle
   plaquettes to `Gauge/Lattices/SquareRectangle.lean`, and the Wilson-line product lemma
-  `LGT.tensorFunctional_wilsonLine_mul_prod` to `Gauge/TensorFunctional.lean`
+  `LGT.GaugeSystem.tensorFunctional_wilsonLine_mul_prod` to `Gauge/TensorFunctional.lean`
 - [ ] move `gaugeAverage`, `entryFunctional`, `tensorFunctional_gaugeAverage` of
   `Examples/S3Screening.lean` to the representation-basis layer once a second use appears
 - [x] the Clebsch–Gordan coefficients of `SU(2)` copied from Tau Ceti (`LGTLean/TauCeti/`,
@@ -1850,9 +1850,7 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   (`LGT.FiniteFourier.fourierAdjoint_U_fourier_single_eq_sum`), and as printed when `K` occurs
   once in `J ⊗ j` (`fourierAdjoint_U_fourier_single_eq_mul`)
 - [x] one definition of the representation `v ↦ D(g) v` of a matrix representation:
-  `Matrix.mulVecRepresentation` (`Rep/MatrixRepresentation.lean`), replacing
-  `LGT.RepBasis.matrixRepresentation` and the local notation of
-  `Realization/FiniteFourier.lean`
+  `Matrix.mulVecRepresentation` (`Rep/MatrixRepresentation.lean`)
 - [x] `LGT.RepBasis.exists_eq_smul_one_of_mem_center` derived from
   `LGT.FiniteFourier.mem_range_scalar_of_isIrreducible`, deleting the repeated Schur argument
 - [ ] for the finite Fourier transform: move the orthogonality and unitarization to QICLean,

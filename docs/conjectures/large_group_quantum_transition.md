@@ -195,7 +195,7 @@ The values at the time `0` cost `q^{2N}`; this is a term of the order `L²` agai
 
 ### 3.6 Two plaquettes at any two times
 
-By 3.2 and (3.6), sets of bad cells have a probability of at most `u^{|X|}`, `u = C q^{-1/224}`. Between ordered and other cells there is a bad one, so Peierls' argument in the coordinate planes applies as in `LGT.Potts.ordered_disordered_le`. If `p` is flat at the time `n` and `p'` is not flat at `n'`, then one of the cells `(p, n)`, `(p', n')` is bad, or the first is ordered and the second is not. So
+By 3.2 and (3.6), sets of bad cells have a probability of at most `u^{|X|}`, `u = C q^{-1/224}`. Between ordered and other cells there is a bad one, so Peierls' argument in the coordinate planes applies as in `LGT.Potts.HasFewMixedCubes.ordered_disordered_le`. If `p` is flat at the time `n` and `p'` is not flat at `n'`, then one of the cells `(p, n)`, `(p', n')` is bad, or the first is ordered and the second is not. So
 
 `ρ(p flat at n, p' not flat at n') ≤ κ`, `κ = (768 e + 2) u^{1/4} = C q^{-1/896}`. (3.7)
 
