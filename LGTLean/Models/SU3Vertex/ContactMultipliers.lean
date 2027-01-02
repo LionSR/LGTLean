@@ -23,6 +23,9 @@ together with `L < r`, `U ≤ r` and `r ≤ W` implies `5 F² < r`. This file fi
     a = 10n + t,    b = 0,    c = S,  d = 0    if the zero occurs for the species `A`,
     a = 22n + 32t,  b = 30t,  c = S,  d = S    if it occurs for the species `B`.
 
+The species is the orientation of the chain whose determinant creators are in excess; in the code it
+is the Boolean `s`, with `s = true` for `B`.
+
 They were found by a search; only the inequality, which is checked in the kernel, matters.
 
 ## Main definitions

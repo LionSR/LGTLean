@@ -9,14 +9,16 @@ import LGTLean.Examples.Z2Square.ChargeTranslation
 /-!
 # Translations under the duality of the `ℤ₂` gauge theory on the torus
 
-Consider the gauge-invariant states of the links of the `L × L` torus with the values
-`s = (s₁, s₂)` of the two 't Hooft loops. The duality map `LGT.Z2.torusDualityMap s` sends states
-of the dual Ising model, whose couplings have the sign `-1` across a line for every component
-`s_μ = -1`, to these states. We prove that it carries the translations of the spins to the
-translations of the links: if the spin function of `x` satisfies `f ∘ T_μ = z f`, where `T_μ` is
-the translation by one step in the direction `μ`, combined with the reversal of the spins that
-cross the line if `s_μ = -1`, then the dual state is an eigenvector of the translation of the
-links by one step in the direction `μ` with the same eigenvalue `z`.
+Consider the gauge-invariant states of the links of the `L × L` torus with the values `s = (s₁, s₂)`
+of the two 't Hooft loops. The duality map `LGT.Z2.torusDualityMap s` sends states of the dual Ising
+model, whose couplings have the sign `-1` across a line for every component of `s` that is `-1`, to
+these states. Write `s'₁ = s₂`, `s'₂ = s₁`: the spins change sign across the line orthogonal to the
+direction `μ` if `s'_μ = -1`. We prove that the map carries the translations of the spins to the
+translations of the links. Let `f = dualFourier x` be the function of the spins that belongs to the
+state `x`, and suppose `f ∘ T_μ = z f`, where `T_μ` is the translation by one step in the direction
+`μ`, combined with the reversal of the spins that cross the line if `s'_μ = -1`. Then the dual state
+is an eigenvector of the translation of the links by one step in the direction `μ` with the same
+eigenvalue `z`.
 
 *Proof.* If a loop around the torus is moved by one row, its holonomy changes by the product of
 the holonomies of the plaquettes of this row. The character of the dual spins changes by the same
@@ -28,7 +30,7 @@ the direction `μ` is `translate (-axisStep L μ)`.
 ## Main definitions
 
 * `LGT.Z2.axisStep`: the unit vector in a direction.
-* `LGT.Z2.rowSign`: the product of the plaquette signs of one row, if `s_μ = -1`.
+* `LGT.Z2.rowSign`: the product of the plaquette signs of one row, if `s'_μ = -1`.
 
 ## Main results
 
@@ -64,12 +66,12 @@ theorem vertexEquiv_axisStep :
   (vertexEquiv L).apply_symm_apply _
 
 /-- The product of the signs `ν_p` of the plaquettes in the row with coordinate zero in the
-direction `μ` if `s_μ = -1`, and `1` if `s_μ = 1`. -/
+direction `μ` if the component of `s` for the other direction is `-1`, and `1` otherwise. -/
 def rowSign (ν : 𝕍 → ℤˣ) : ℤˣ :=
   ∏ p, if (![s.2, s.1] : Fin 2 → ℤˣ) μ = -1 ∧ vertexEquiv L p μ = 0 then ν p else 1
 
 /-- Translating the spins and the plaquette signs by one step changes the character of the spins
-by the product of the signs of one row. -/
+by the factor `rowSign s μ ν`. -/
 theorem spinCharacter_shift (X : 𝒮) (ν : 𝕍 → ℤˣ) :
     spinCharacter (spinTranslation L ![s.2, s.1] μ X) (fun p ↦ ν (p + axisStep L μ)) =
       rowSign s μ ν * spinCharacter X ν := by
@@ -120,7 +122,7 @@ private theorem columnShift (g : 𝒞) :
   rw [hc]
 
 /-- Translating a configuration of the links by one step changes the sign given by its holonomies
-around the torus by the product of the holonomies of the plaquettes of one row. -/
+around the torus by the factor `rowSign` of the holonomies of the plaquettes. -/
 theorem sectorSign_shift (g : 𝒞) :
     sectorSign s (winding (g ∘ linkTranslation (axisStep L μ))) =
       sectorSign s (winding g) * rowSign s μ (plaquetteSign g) := by
@@ -146,7 +148,7 @@ theorem sectorSign_shift (g : 𝒞) :
 
 /-- If the spin function of `x` is an eigenfunction of the translation with eigenvalue `z`, the
 coefficients of `x` in the basis of the plaquette signs satisfy the same relation up to the
-product of the signs of one row. -/
+factor `rowSign s μ ν`. -/
 theorem dual_shift_coeff (x : DualSpace 𝕍) {z : ℂ}
     (hx : ∀ X, dualFourier x (spinTranslation L ![s.2, s.1] μ X) = z * dualFourier x X)
     (ν : 𝕍 → ℤˣ) :

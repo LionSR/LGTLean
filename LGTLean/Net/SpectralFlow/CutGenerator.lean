@@ -12,7 +12,7 @@ import LGTLean.Net.SpectralFlow.Locality
 sites, such that every closed ball of radius `r` has at most `D (1 + r) ^ m` points.
 `HasTerms 𝔄 g M H` means `H = ∑ x, T x`, where each `T x` is self-adjoint, lies in the algebra of
 the ball of radius one about `x`, and has norm at most `M`, for a net `𝔄` of local algebras in a
-finite-dimensional C*-algebra. If `H` and `F` are of this form, the generator
+finite-dimensional C*-algebra. If `H` and `F` are of this form, `s > 0` and `p ≥ 1`, the generator
 `G = generator p s H F` of the spectral flow is a sum of self-adjoint terms on balls of all radii
 (`shell`). For a region `R` let `Y R` be the sum of the terms whose ball is contained in `R`. Then
 `Y R` is self-adjoint, lies in the algebra of `R`, and `Y univ = G`.

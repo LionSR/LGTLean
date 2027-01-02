@@ -17,7 +17,7 @@ outcomes of the previous ones. A branch `p : c.Index` fixes all outcomes. The fo
 which they act; each layer adds its cells that meet the set reached so far. The depth counts the
 layers with a gate of positive cost, along the deepest branch.
 
-* If every cell has at most `a` sites and the cells of cost zero have at most one (`Fan Γ a`),
+* If `a ≥ 1`, every cell has at most `a` sites and the cells of cost zero at most one (`Fan Γ a`),
   then the cone of `S` has at most `a ^ c.depth * |S|` sites.
 * If every cell has diameter at most `t` and the cells of cost zero have diameter zero
   (`RangeBound Γ g t`), then the cone of a site `y` lies in the ball of radius `t * c.depth` about
@@ -78,7 +78,7 @@ private theorem depth_le [∀ i, Fintype (Y i)] [∀ i, DecidableEq (Y i)] (l : 
     l.depth + (k i).depth ≤ (step l k).depth :=
   Nat.add_le_add_left (le_sup (f := fun j ↦ (k j).depth) (mem_univ i)) _
 
-/-- If all cells have at most `a` sites and the cells of cost zero at most one, then the forward
+/-- If `a ≥ 1`, all cells have at most `a` sites and the cells of cost zero at most one, the forward
 light cone of `S` has at most `a ^ c.depth * |S|` sites. -/
 theorem forward_size (h : Fan Γ a) : {X Z : V → Type} → (c : Circuit Γ KrausGate X Z) →
     (p : c.Index) → ∀ S : Finset V, (forward c p S).card ≤ a ^ c.depth * S.card

@@ -23,12 +23,13 @@ to a real symmetric matrix by a diagonal change of basis. Let `P` be the signed 
 `P C = C' P`, where `C'` is tridiagonal with
 
   `C'_{i+1,i} = -ζ B(i)`,   `C'_{i,i+1} = -(i + 1) (ρ + ζ i (w + 1 - i))`,
+  `C'_{i,i} = -i (ρ + ζ ((i + a) (i + b) + B(i) - B(i - 1)))`,
 
 and `w = 3 n + a + b + c + d`.
 
-For `ζ, ρ > 0` both are negative, so `C'` is diagonally similar to a real symmetric tridiagonal
-matrix. This gives real distinct eigenvalues for `C`. The upper entries remain negative at
-`ζ = 0`.
+For `ζ, ρ > 0` both entries beside the diagonal are negative, so `C'` is diagonally similar to a
+real symmetric tridiagonal matrix. This gives real distinct eigenvalues for `C`. The upper entries
+remain negative at `ζ = 0`.
 
 Motivation: the stronger question in `docs/conjectures/seventh_casimir.md` (arXiv:2407.19181v2,
 lines 687–691 and 883–885).

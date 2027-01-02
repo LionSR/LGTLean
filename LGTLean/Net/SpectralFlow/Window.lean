@@ -14,7 +14,8 @@ has a low window with the parameters `d`, `δ`, `g` (`LGT.HasLowWindow`) if for 
 exactly `d` of the indices `i` belong to a set `S` with `|λ_i - e| ≤ δ` on `S` and `λ_i ≥ e + g`
 outside `S`. The centre `e` is not part of the data.
 
-* A matrix `B` with `‖B - H‖ ≤ r` then has a window with the parameters `d`, `δ + r`, `g - r`.
+* A Hermitian matrix `B` with `‖B - H‖ ≤ r` then has a window with the parameters `d`, `δ + r`,
+  `g - r`.
 * If Hermitian matrices `M_t` converge to `H` and infinitely often have a window with the parameters
   `d > 0`, `δ`, `g`, then `H` has one with the same parameters.
 

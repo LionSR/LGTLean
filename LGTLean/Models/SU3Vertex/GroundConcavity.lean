@@ -17,9 +17,7 @@ entry. Together with the length `n` and the excess `t` it describes a sector of 
 `n + 1`. A basis consists of the naive kets `k_j = Q.state n t j`, `0 ≤ j ≤ n`: the links
 `12, 20, 01` between the legs `0, 1, 2` carry `x_i + j` quanta, the links `21, 02, 10` carry
 `y_i + n - j` quanta (`i = 0, 1, 2`), and the determinant creator `T_A†` occurs `t` times. So `j`
-counts the closed circuits in one orientation and `n - j` those in the other. The signed kets are
-`e_j = (-1)^j k_j`. The Boolean `s` selects the species with the excess: for `s = true` the map
-`exchange s` interchanges the bosons `A` and `B`, and the sector has the excess in `T_B†`.
+counts the closed circuits in one orientation and `n - j` those in the other.
 
 The zero eigenvector of the seventh Casimir operator `C_T` on the sector with `n + 2` kets is
 `ψ = Σ_i (-1)^i z_i k_i` with positive integers `z_i`. Here they are regarded as real numbers

@@ -25,7 +25,8 @@ For the labels with `d_j > 0`, and all `s`, `t`:
 * `F_oddStandard(t) - F_oddResidual(t) ≥ (D / 5) w (1 - cos t)`, with equality at `t = 0`;
 * `F_evenResidual(t) - F_evenStandard(t) ≥ (D / 2) w (1 + cos t)`, with equality at `t = π`.
 
-So two branches can coincide only at `t = 0` or `t = π`.
+So two branches with the same parity, standard and residual, coincide only at `t = 0` or `t = π`.
+The remaining pairs are compared by `even_gap`, for any two branches that agree at `t = π`.
 
 ## Main results
 

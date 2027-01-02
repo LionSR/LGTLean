@@ -18,9 +18,11 @@ spins in the dual group; its trace with a spatial twist `γ` and a twist `k` in 
 `r` steps per unit, the Potts model is a sum over random sets `O` of open bonds of the space-time
 torus (`SpaceTime.prob`).
 
-Consider a path of couplings `(a e^t, b)`, `l ≤ t ≤ r`, which crosses the transition at `t = 0`,
-and a nontrivial twist. Write `T(t)` for the twisted trace and `W(t)` for the untwisted one minus
-`T(t)`. With the limiting pressure `p(t)` and the side `M = 2 ℓ`, suppose that
+Let `M = 2 ℓ`. `twistedTrace M γ k a b` is the trace of `exp (M H_γ)` times the shift by `k`, so
+that the extent in time is the side of the torus. Consider a path of couplings `(a e^t, b)`,
+`l ≤ t ≤ r`, with `l < 0 < r` and `0 < a e^t < b`, which crosses the transition at `t = 0`, and a
+nontrivial twist. Write `T(t)` for the twisted trace and `W(t)` for the untwisted one minus `T(t)`.
+Let `p(t)` be the limit of the logarithm of the untwisted trace divided by `M³`, and suppose that
 
 * `e^{-M³ p(l)} T(l) = 1` and `e^{-M³ p(r)} W(r) = q` up to `ε`;
 * away from `t = 0` the density of open spatial bonds on large tori agrees with that in boxes of a
@@ -28,9 +30,9 @@ and a nontrivial twist. Write `T(t)` for the twisted trace and `W(t)` for the un
   (`StableBoxes`).
 
 Then `e^{-M³ p(0)} T(0) = 1` and `e^{-M³ p(0)} W(0) = q`, up to an error linear in `ε` and `M³ η`.
-The logarithmic derivative of `T` in `t` is the box density with a free boundary on the whole
-path, and for `t < 0` this is also the derivative of `M³ p`; similarly for `W` with a wired
-boundary. The hypotheses are not proved in this file; see
+The idea: on the whole path the logarithmic derivative of `T` in `t` agrees with the box density
+with a free boundary up to small errors, and for `t < 0` so do the difference quotients of `M³ p`;
+similarly for `W` with a wired boundary. The hypotheses are not proved in this file; see
 `LGTLean/Examples/CriticalEndpoints.lean`.
 
 ## Main definitions
@@ -91,11 +93,12 @@ structure BoundaryData (G : Type*) [CommGroup G] [Fintype G] [DecidableEq G]
   `q`. -/
   right : |bulkPhase M γ k false a b p r - (Fintype.card G : ℝ)| ≤ ε
 
-/-- **The traces at the transition from two boundary values.** Let the twist be nontrivial,
+/-- **The traces at the transition from two boundary values.** Let the twist be nontrivial, `0 < a`,
 `l < 0 < r`, `ℓ ≥ 128`, and let `BoundaryData` hold on the torus of side `M = 2 ℓ` with errors `η`
-and `ε < 1`. Suppose that the local estimates `PhaseMeansAt` hold on the path, that `η` is at least
-`(1 + 6 b (1 + 6 b)) e^{-M / 128}`, and that `2 M³ η (r - l) ≤ 1/2`. Then `TwoTraces` holds at `a`,
-`b` with the factor `e^{-M³ p(0)}` and the error `2 ε + 8 M³ η (q + 1) (r - l)`. -/
+and `ε < 1`. Suppose that `a e^t < b` and the local estimates `PhaseMeansAt` hold on the path, that
+`η` is at least `(1 + 6 b (1 + 6 b)) e^{-M / 128}`, and that `2 M³ η (r - l) ≤ 1/2`. Then
+`TwoTraces` holds at `a`, `b` with the factor `e^{-M³ p(0)}` and the error
+`2 ε + 8 M³ η (q + 1) (r - l)`. -/
 theorem twoTraces_of_boundaries {p : ℝ → ℝ}
     (h : γ ≠ 1 ∨ k ≠ 1) (ha : 0 < a) (hl : l < 0) (hr : 0 < r)
     (hsize : 128 ≤ ℓ)
@@ -145,10 +148,12 @@ theorem twoTraces_of_boundaries {p : ℝ → ℝ}
     constructor <;> linarith only [(abs_le.mp hs).1, (abs_le.mp hs).2]
   · linarith only [hε0, mul_nonneg hC hr.le]
 
-/-- For a group whose order satisfies `IsLargeOrderFor q x`, and a path with `4 log q ≤ a e^l` and
-`a e^r ≤ 4 x log q`, `a e^r < b`, the local estimates hold on all large tori. So on the torus of
-side `M = 2 j`, `j` large, `BoundaryData` with small errors `η` and `ε` implies `TwoTraces` at `a`,
-`b` with the factor `e^{-M³ p(0)}` and the error `2 ε + 8 M³ η (q + 1) (r - l)`. -/
+/-- Let `x ≥ 1`, let the order `q` of the group satisfy `IsLargeOrderFor q x`, and let `0 < a`,
+`l < 0 < r`, `4 log q ≤ a e^l`, `a e^r ≤ 4 x log q` and `a e^r < b`. Then the local estimates hold
+on all large tori. So on the torus of side `M = 2 j`, `j` large, for every nontrivial twist, every
+`ε < 1` and every `η ≥ (1 + 6 b (1 + 6 b)) e^{-M / 128}` with `2 M³ η (r - l) ≤ 1/2`, the condition
+`BoundaryData` implies `TwoTraces` at `a`, `b` with the factor `e^{-M³ p(0)}` and the error
+`2 ε + 8 M³ η (q + 1) (r - l)`. -/
 theorem eventually_twoTraces_of_boundaries {x : ℝ} (hx : 1 ≤ x)
     (hG : IsLargeOrderFor (Fintype.card G) x)
     (ha : 0 < a) (hl : l < 0) (hr : 0 < r)

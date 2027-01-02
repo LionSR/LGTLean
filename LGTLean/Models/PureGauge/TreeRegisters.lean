@@ -24,7 +24,8 @@ many tree links as vertices `v ≠ 0`, the pair `(k, h)` can be stored in one fa
 The file shows that the output `g_e` depends on at most three coordinates of `y`, and that
 `unpack` is triangular: for a suitable order of the links, `y_e` is determined by `g_e` and by the
 coordinates of smaller order among those on which `g_e` depends. The group may be nonabelian. The
-triangular form implies that any set of outputs can be updated in place by a reversible operation
+triangular form implies, for a finite group, that any set of outputs can be updated in place by a
+reversible operation
 (`LGTLean/Net/ReversibleUpdate.lean`).
 
 ## Main definitions

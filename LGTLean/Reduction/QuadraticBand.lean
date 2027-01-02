@@ -12,12 +12,12 @@ import LGTLean.Gauge.Lattices.PairWaveTrial
 Let `M k`, `k ∈ ℝ^D`, be a family of matrices, `D ≥ 2`, and `E k` its lowest eigenvalue. With
 `Δ(k) = laplaceWave k = ∑_μ (2 - 2 cos k_μ)`, `waveSlope D = 2 - 2/D`, and `p(k) = wavePenalty k`, a
 nonnegative function of fourth order at zero that vanishes if all `cos k_μ` are equal,
-`IsQuadraticBand M E w η` says
+`IsQuadraticBand M E w η` says that `0 < w`, `0 ≤ η < 1`,
 
     (1 - η) w (2 - 2/D) Δ(k) ≤ E k - E 0 ≤ (1 + η) w ((2 - 2/D) Δ(k) + p(k)),
 
-and that `E k` is simple and the other eigenvalues are at least `E 0 + (1 - η) 2Dw`, wherever `E k`
-is below this number.
+that `E k` is the least eigenvalue, and that it is simple and the other eigenvalues are at least
+`E 0 + (1 - η) 2Dw`, wherever `E k` is below this number.
 
 This is proved for a family `M` whose eigenvalues match those of Hermitian matrices `S k` with the
 relative error `η` (`MatchesRelative`, `LGTLean/Reduction/BandEdge.lean`), from bounds on `S k`: a
@@ -32,7 +32,7 @@ the sum zero.
 
 * `LGT.exists_quadratic_band`: the criterion.
 * `LGT.IsQuadraticBand.rest`, `LGT.IsQuadraticBand.simple_of_small`: simplicity near zero.
-* `LGT.IsQuadraticBand.upper_quadratic`: `p` bounded by `Δ² / (2D)`.
+* `LGT.IsQuadraticBand.upper_quadratic`: the upper bound with `Δ² / (2D)` in place of `p`.
 -/
 
 open Matrix Finset ManyBody
@@ -132,11 +132,12 @@ private theorem exists_lowest_of_match {A S : Matrix I I ℂ} {R : ℝ → ℝ �
   obtain ⟨l, rfl⟩ := (mem_spectrum_of_product_iff hE).mp hz
   exact hi l (mem_univ _)
 
-/-- **A quadratic band edge from a model.** Let the eigenvalues of `M k` match those of `S k` with
-the reference energies `m`, `r` and the relative error `η < 1`. Suppose that the form of `S k - r`
-is at least `w (2 - 2/D) Δ(k) ‖v‖²`, and at least `2Dw ‖v‖²` if `∑_i v_i = 0`, and that `S k` has an
-eigenvalue of at most `r + w ((2 - 2/D) Δ(k) + p(k))`. Then `M` has a lowest level `E` with
-`E 0 = m` and a quadratic band edge with the constants `w` and `η`. -/
+/-- **A quadratic band edge from a model.** Let `D ≥ 2` and `w > 0`, and let the eigenvalues of
+`M k` match those of `S k` with the reference energies `m`, `r` and the relative error `η`,
+`0 ≤ η < 1`. Suppose that the form of `S k - r` is at least `w (2 - 2/D) Δ(k) ‖v‖²`, and at least
+`2Dw ‖v‖²` if `∑_i v_i = 0`, and that `S k` has an eigenvalue of at most
+`r + w ((2 - 2/D) Δ(k) + p(k))`. Then `M` has a lowest level `E` with `E 0 = m` and a quadratic band
+edge with the constants `w` and `η`. -/
 theorem exists_quadratic_band (hD : 2 ≤ D) (hw : 0 < w) (hη : 0 ≤ η) (hη' : η < 1)
     {S : (Fin D → ℝ) → Matrix I I ℂ} {m r δ : ℝ}
     (h : ∀ k : Fin D → ℝ, MatchesRelative (M fun μ ↦ k μ) (S k) m r δ η)

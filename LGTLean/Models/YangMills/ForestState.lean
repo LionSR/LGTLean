@@ -10,11 +10,10 @@ import LGTLean.Models.YangMills.GaugeRemoval
 /-!
 # Gauge-invariant wave functions that depend on a forest of links
 
-*Setting.* For a compact group `G` with the defining representation `D` the states are the vectors
+*Setting.* For a group `G` with a matrix representation `D` the states are the vectors
 of `(⨂_v MM v) ⊗ (⨂_e Space D)`: static matter at the vertices and representative functions on the
 links. Such a vector `ψ` has at a configuration `u : E → G` the value `value u ψ` in the matter
-space. The gauge-invariant vectors are `(system Λ matter).physical`, and `casimir T` is the electric
-energy `E²` of a link (`Models/YangMills/Defs.lean`).
+space. The gauge-invariant vectors are `(system Λ matter).physical` (`Models/YangMills/Defs.lean`).
 
 Let `ψ` be fixed by the gauge action of arXiv:1409.3085v2, lines 356–362, and depend only on the
 links of a set `s` without cycles, a forest. Every configuration on `s` can be transformed to

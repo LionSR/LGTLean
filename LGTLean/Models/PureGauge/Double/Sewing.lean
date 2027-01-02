@@ -66,7 +66,8 @@ theorem sew_flat (w : List (ℰ × Bool)) (z : 𝒜 × G × G) :
     FlatAway (-1, -1) (sew D w z) :=
   (winding_puncture z.2).gauge _
 
-/-- The configuration `sew D w z` has the values `z.1` on `D`. -/
+/-- If `w` removes the links of `D` one after another and reaches every vertex other than the base
+point (`Peels`), then the configuration `sew D w z` has the values `z.1` on `D`. -/
 theorem sew_fst (hw : (squareTorus L).Peels D (univ.erase (0, 0)) w) (z : 𝒜 × G × G) :
     (cutEquiv 𝕏 D (sew D w z)).1 = z.1 := by
   funext e
@@ -75,7 +76,7 @@ theorem sew_fst (hw : (squareTorus L).Peels D (univ.erase (0, 0)) w) (z : 𝒜 �
   dsimp only
   rw [hw.walk_solves _ _ _ e.property, cutEquiv_symm_apply_mem _ _ e.property]
 
-/-- The configuration `sew D w z` has the windings `z.2`. -/
+/-- If `w` is such an order for `D` (`Peels`), then `sew D w z` has the windings `z.2`. -/
 theorem winding_sew (hw : (squareTorus L).Peels D (univ.erase (0, 0)) w) (z : 𝒜 × G × G) :
     winding (sew D w z) = z.2 := by
   unfold sew

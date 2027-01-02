@@ -12,7 +12,7 @@ import LGTLean.Examples.Z2Square.LightCone
 Consider the toric code in two fields on the `L × L` torus, and four low states whose span
 satisfies the estimates `LGT.AbelianFields.HasUniformCodeBounds` with constants `g`, `M`. Let `U`
 be a circuit of depth `D` with layers of commuting gates on squares of side `s`, `Ω` a product
-state of the links, and `χ` a unit vector in the span. We prove
+state of the links, and `χ` a unit vector in the span. For `L ≥ 2` we prove
 
 `|⟨U Ω, χ⟩|² ≤ 4 exp (-L / (80 (4 D s + q(L))))`,
 
@@ -21,8 +21,8 @@ therefore almost exponentially small in `L`. If the squared overlap is at least 
 `L ≤ 80 log (4/ε) (4 D s + q(L))`, so that `D s` is at least a fixed fraction of `L` for large
 `L`. The fraction `depthFraction ε = 1 / (16 (1 + |80 log (4/ε)|))` depends on `ε` only.
 
-Both statements hold uniformly in a rectangle of fields below the critical value of the `ℤ₂` gauge
-theory, for both signs of the fields.
+The bound of the depth holds uniformly in a rectangle of fields below the critical value of the `ℤ₂`
+gauge theory, for both signs of the fields.
 
 ## Main definitions
 
@@ -74,8 +74,8 @@ theorem output_norm {U : 𝓗 ≃ₗ[ℂ] 𝓗} (hU : Spreads U R) {Ω : 𝓗}
   simp only [stateInner_eq_inner, inner_self_eq_norm_sq_to_K, hΩ.norm] at he
   exact (sq_eq_sq₀ (norm_nonneg _) zero_le_one).1 (by exact_mod_cast he)
 
-/-- Let the span of four states satisfy the estimates `HasUniformCodeBounds` with `g`, `M`, and
-let the unitary `U` enlarge squares by at most `R`. Then for every product state `Ω` and every
+/-- Let the span of four states satisfy the estimates `HasUniformCodeBounds` with `g`, `M`, and let
+the unitary `U` enlarge squares by at most `R`. Then for `L ≥ 2`, every product state `Ω` and every
 unit vector `χ` of the span, `|⟨U Ω, χ⟩|² ≤ 4 exp (-L / (80 (4R + depthOffset (g/4) M L)))`. -/
 theorem Spreads.fidelity {ψ : Fin 4 → 𝓗} (hc : HasUniformCodeBounds (linkCode ψ) g M)
     (hL : 2 ≤ L) {U : 𝓗 ≃ₗ[ℂ] 𝓗} (hU : Spreads U R) {Ω : 𝓗} (hΩ : IsProductState Ω)
@@ -88,8 +88,9 @@ theorem Spreads.fidelity {ψ : Fin 4 → 𝓗} (hc : HasUniformCodeBounds (linkC
   norm_num [show Fintype.card ℤˣ = 2 from rfl] at h1
   exact h1
 
-/-- If a circuit of depth `D` with gates of side `s` maps a product state to a state whose squared
-overlap with some unit vector of the span is at least `ε > 0`, then
+/-- Let the span of four states satisfy the estimates `HasUniformCodeBounds` with `g`, `M`, and let
+`L ≥ 2`. If a circuit of depth `D` with gates of side `s` maps a product state to a state whose
+squared overlap with some unit vector of the span is at least `ε > 0`, then
 `L ≤ 80 log (4/ε) (4 D s + depthOffset (g/4) M L)`. -/
 theorem IsCircuit.depth_bound {ψ : Fin 4 → 𝓗} (hc : HasUniformCodeBounds (linkCode ψ) g M)
     (hL : 2 ≤ L) {U : 𝓗 ≃ₗ[ℂ] 𝓗} (hU : IsCircuit s D U) {Ω : 𝓗} (hΩ : IsProductState Ω)
