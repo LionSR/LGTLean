@@ -13,12 +13,12 @@ The flow of `LGTLean/Reduction/QuasiAdiabatic/Flow.lean` for a path of Hermitian
 with a gap `Δ`, in terms of ground vectors. Let `U` be the propagator of the generators with a
 filter of width `σ`, and `‖H'(s)‖ ≤ v`.
 
-* `ManyBody.IsGappedPath.exists_mem_groundSpace_norm_sub_le` — a unit ground vector of `H(0)` goes
+* `ManyBody.IsUniformlyGappedPath.exists_mem_groundSpace_norm_sub_le` — a unit ground vector of `H(0)` goes
   to within `s (v/Δ) e^{-Δ² σ² / 2}` of a unit ground vector of `H(s)`, also for degenerate ground
   spaces.
-* `ManyBody.IsGappedPath.exists_phase_norm_sub_le` — for a unique ground vector `Ω` of `H(s)` the
+* `ManyBody.IsUniformlyGappedPath.exists_phase_norm_sub_le` — for a unique ground vector `Ω` of `H(s)` the
   image is close to `z Ω` with a phase `z`.
-* `ManyBody.IsGappedPath.norm_expectation_sub_le` — the expectation values in `Ω` are those of
+* `ManyBody.IsUniformlyGappedPath.norm_expectation_sub_le` — the expectation values in `Ω` are those of
   `U* A U` in the ground vector of `H(0)`, up to `2 ‖A‖` times this error.
 
 The statements mention no gauge theory; the file moves to QICLean with `ManyBody.LocalNet`.
@@ -174,14 +174,14 @@ theorem HasGapAbove.eq {E' Δ' : ℝ} (h : HasGapAbove H E Δ) (h' : HasGapAbove
     · exact h4
     · linarith
 
-namespace IsGappedPath
+namespace IsUniformlyGappedPath
 
 variable {H V U : ℝ → Matrix n n ℂ} {E : ℝ → ℝ} {Δ v : ℝ} {σ : ℝ≥0}
 
 /-- **The flow of a ground vector.** The propagator `U` of the quasi-adiabatic generators carries
 every unit ground vector `Ω₀` of `H(0)` to within `s (v/Δ) e^{-Δ² σ² / 2}` of a unit ground vector
 of `H(s)`. The ground spaces may be degenerate. -/
-theorem exists_mem_groundSpace_norm_sub_le (h : IsGappedPath H V E Δ)
+theorem exists_mem_groundSpace_norm_sub_le (h : IsUniformlyGappedPath H V E Δ)
     (hU : IsPropagator (fun s ↦ quasiAdiabaticGenerator σ (H s) (V s)) U)
     (hv : ∀ s ∈ Icc (0 : ℝ) 1, ‖V s‖ ≤ v) {Ω₀ : EuclideanSpace ℂ n}
     (hΩ₀ : Ω₀ ∈ groundSpace (H 0) (E 0)) (h1 : ‖Ω₀‖ = 1) {s : ℝ} (hs : s ∈ Icc (0 : ℝ) 1) :
@@ -192,7 +192,7 @@ theorem exists_mem_groundSpace_norm_sub_le (h : IsGappedPath H V E Δ)
 
 /-- **The flow of a unique ground vector**: if the ground space of `H(s)` is spanned by the unit
 vector `Ω`, then `‖U(s) Ω₀ - z Ω‖ ≤ s (v/Δ) e^{-Δ² σ² / 2}` with a phase `z`. -/
-theorem exists_phase_norm_sub_le (h : IsGappedPath H V E Δ)
+theorem exists_phase_norm_sub_le (h : IsUniformlyGappedPath H V E Δ)
     (hU : IsPropagator (fun s ↦ quasiAdiabaticGenerator σ (H s) (V s)) U)
     (hv : ∀ s ∈ Icc (0 : ℝ) 1, ‖V s‖ ≤ v) {Ω₀ : EuclideanSpace ℂ n}
     (hΩ₀ : Ω₀ ∈ groundSpace (H 0) (E 0)) (h1 : ‖Ω₀‖ = 1) {s : ℝ} (hs : s ∈ Icc (0 : ℝ) 1)
@@ -205,7 +205,7 @@ theorem exists_phase_norm_sub_le (h : IsGappedPath H V E Δ)
 
 /-- **The expectation values along the flow**:
 `|⟨Ω, A Ω⟩ - ⟨Ω₀, U* A U Ω₀⟩| ≤ 2 s (v/Δ) e^{-Δ² σ² / 2} ‖A‖` for every observable `A`. -/
-theorem norm_expectation_sub_le (h : IsGappedPath H V E Δ)
+theorem norm_expectation_sub_le (h : IsUniformlyGappedPath H V E Δ)
     (hU : IsPropagator (fun s ↦ quasiAdiabaticGenerator σ (H s) (V s)) U)
     (hv : ∀ s ∈ Icc (0 : ℝ) 1, ‖V s‖ ≤ v) {Ω₀ : EuclideanSpace ℂ n}
     (hΩ₀ : Ω₀ ∈ groundSpace (H 0) (E 0)) (h1 : ‖Ω₀‖ = 1) {s : ℝ} (hs : s ∈ Icc (0 : ℝ) 1)
@@ -217,6 +217,6 @@ theorem norm_expectation_sub_le (h : IsGappedPath H V E Δ)
   exact norm_expectation_sub_le_of_phase
     (hU.mem_unitary (h.continuousOn_generator σ) (h.isSelfAdjoint_generator σ) hs) h1 hΩ hz h2 A
 
-end IsGappedPath
+end IsUniformlyGappedPath
 
 end ManyBody

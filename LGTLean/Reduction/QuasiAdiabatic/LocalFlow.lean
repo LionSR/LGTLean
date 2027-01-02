@@ -51,7 +51,7 @@ omit [DecidableEq V] [DecidableEq K] in
 /-- The path `W + Σ_v D_v + s Σ_k h_k` with a gap for all `0 ≤ s ≤ 1`. -/
 theorem isGappedPath
     (hgap : ∀ s ∈ Set.Icc (0 : ℝ) 1, HasGapAbove (W + Φ.pathHamiltonian D s) (E s) Δ) :
-    IsGappedPath (fun s ↦ W + Φ.pathHamiltonian D s) (fun _ ↦ Φ.hamiltonian) E Δ where
+    IsUniformlyGappedPath (fun s ↦ W + Φ.pathHamiltonian D s) (fun _ ↦ Φ.hamiltonian) E Δ where
   hasGapAbove := hgap
   hasDerivWithinAt s _ := ((hasDerivAt_pathHamiltonian D Φ s).const_add W).hasDerivWithinAt
   continuousOn := continuousOn_const

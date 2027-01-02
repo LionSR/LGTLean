@@ -15,11 +15,11 @@ import Mathlib.MeasureTheory.Measure.CharacteristicFunction.Basic
 
 Let `H(s)`, `0 ≤ s ≤ 1`, be a path of self-adjoint elements of a C⋆-algebra with the continuous
 derivative `V(s)` and a gap `Δ` above the least point `E(s)` of the spectrum
-(`ManyBody.IsGappedPath`), with spectral projections `P(s)` of any rank. The propagator `U(s)` of
+(`ManyBody.IsUniformlyGappedPath`), with spectral projections `P(s)` of any rank. The propagator `U(s)` of
 the generators `K(s)` of `LGTLean/Reduction/QuasiAdiabatic/Filter.lean` is close to a unitary that
 carries `P(0)` into `P(s)`:
 
-* `ManyBody.IsGappedPath.exists_unitary_intertwining` — there are unitaries `Y` with
+* `ManyBody.IsUniformlyGappedPath.exists_unitary_intertwining` — there are unitaries `Y` with
   `Y P(0) = P(s) Y` and an error of at most `s (v/Δ) e^{-Δ² σ² / 2}` between `U(s)` and `Y` on the
   range of `P(0)`, for `‖V(s)‖ ≤ v`.
 
@@ -237,7 +237,7 @@ theorem continuousOn_quasiAdiabaticGenerator (σ : ℝ≥0) {S : Set ℝ}
 /-- **A path of Hamiltonians with a uniform gap**: `H` is differentiable on `[0, 1]` with the
 continuous derivative `V`, and every `H(s)` has the gap `Δ` above the least point `E(s)` of its
 spectrum. Nothing is assumed of `E`, and the spectral subspace of `E(s)` may have any dimension. -/
-structure IsGappedPath (H V : ℝ → 𝒜) (E : ℝ → ℝ) (Δ : ℝ) : Prop where
+structure IsUniformlyGappedPath (H V : ℝ → 𝒜) (E : ℝ → ℝ) (Δ : ℝ) : Prop where
   /-- the gap -/
   hasGapAbove : ∀ s ∈ Icc (0 : ℝ) 1, HasGapAbove (H s) (E s) Δ
   /-- the derivative -/
@@ -245,9 +245,9 @@ structure IsGappedPath (H V : ℝ → 𝒜) (E : ℝ → ℝ) (Δ : ℝ) : Prop 
   /-- the derivative is continuous -/
   continuousOn : ContinuousOn V (Icc 0 1)
 
-namespace IsGappedPath
+namespace IsUniformlyGappedPath
 
-variable (h : IsGappedPath H V E Δ)
+variable (h : IsUniformlyGappedPath H V E Δ)
 
 include h
 
@@ -373,6 +373,6 @@ theorem exists_unitary_intertwining
     ← norm_neg, ← neg_mul, neg_sub] at hKG
   exact hKG
 
-end IsGappedPath
+end IsUniformlyGappedPath
 
 end ManyBody
