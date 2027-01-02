@@ -424,7 +424,7 @@ and `ε → 0` for `μ(B) → 0`. So *for `h > h_c` there is no lower bound of t
 
 **What may be true.**
 
-1. *Confinement*, `h` below the corner by a fixed part of `s`: only confined cells are allowed, no value is fixed in them, and the exchange works. So the gap `c s/K` should hold uniformly in `q`, and then for the compact group. For `h < h_c` near `h_c` the proof exchanges also at Higgs cells. Whether a rule that uses confined cells only is enough is not checked.
+1. *Confinement*, `h` below the corner by a fixed part of `s`: **part I gives a proof on paper, by another way.** In the proof with copies only confined cells are allowed, no value is fixed in them, and the exchange works. So the gap `c s/K` should hold uniformly in `q`, and then for the compact group. For `h < h_c` near `h_c` the proof exchanges also at Higgs cells. Whether a rule that uses confined cells only is enough is not checked.
 2. *Higgs regime*: a gap of the order of `μ(B)` times the couplings is possible, and the numbers above are of this kind. The estimates here do not give it, since they see times of the order `1/s` only.
 3. *A term for the links with one state.* Replace the multiplication with the indicator of `B` in the field term by the projection on one normalized function `1_B/√μ(B)` of each link. Then a change within `B` costs the energy `h`, and the bound above does not apply. The kernel is still positive. It is another model, and the cells would need a new definition.
 
@@ -441,6 +441,40 @@ and `ε → 0` for `μ(B) → 0`. So *for `h > h_c` there is no lower bound of t
 *Missing*: the densities of the vectors with nearly the lowest energy on large tori for `h ≠ h_c`, which are the hypotheses of the criterion, and the assembly.
 
 *Two limits of the statement.* The algebra of the quasi-local operators is not separable, so the limit is along an ultrafilter and not along a subsequence. The limit states are states of this algebra; it is not shown that they are given by density matrices on finite sets of links.
+
+### Part I: the gap on the confinement side for a compact group (a paper proof; the Lean proof is in progress)
+
+**Claim.** Let `a, b, J, h ≥ 0`, `d ≥ 2`, and let
+
+`δ = a - (d - 1) b/2 - max(0, h - J/d) > 0`.
+
+There is `μ₀ > 0`, which depends on `d`, `δ`, `a`, `b`, `J`, `h` only, such that for every compact group `G` with a countable base, every measurable `B ⊆ G` with `μ(B) ≤ μ₀` and every torus `(ℤ/L)^d`, `L ≥ 3`, the theory in two fields has one ground state, with a gap of at least `δ/2`.
+
+The simple states of confinement and of the Higgs regime have equal energies at `h_c = a + J/d - (d - 1) b/2`, for `μ(B) → 0`. So the condition says: `h` is below this corner by `δ`, and `b` is below the coupling `2a/(d - 1)` of the pure theory by the corresponding amount. For `h = 0` it is the confinement side of the pure theory. A finite group of order `q` with `B = {1}` is a special case, with `μ(B) = 1/q`. There is no window that depends on the group, and the size of the torus need not be even.
+
+*Step 1: a large part that keeps the set of excited links.* `P_e` projects on the functions that do not depend on the link `e`; the link is *excited* where `1 - P_e` is one. Every function is a sum of parts `f_A`, for which the links in `A` and no others are excited. Let `Π_p` be the product of `1 - P_e` over the four links of `p`, and
+
+`D = a Σ_e (1 - P_e) + J Σ_v (1 - R_v) - b Σ_p Π_p Q_p Π_p - h Σ_e (1 - P_e) P'_e (1 - P_e)`.
+
+All terms commute with every `P_e` (`R_v` does, since left and right translations of a link preserve the constant functions of this link). So `D` maps functions with the excited links `A` to such functions, and it vanishes on the constant function. The rest `V = H - b|P| - h|E| - D` is a sum of the terms `-b (Q_p - Π_p Q_p Π_p)` and `-h (P'_e - (1 - P_e) P'_e (1 - P_e))`. The norms of `P_e Q_p`, `e` a link of `p`, and of `P_e P'_e` are at most `√μ(B)`. So these terms have norms of at most `8 b √μ(B)` and `2 h √μ(B)`.
+
+*Step 2: `D ≥ (δ - 3 h √μ(B)) |A|` on functions with the excited links `A`.* First, `Π_p Q_p Π_p ≤ Π_p ≤ (1/4) Σ_{e ∈ p} (1 - P_e)`, and each link is in `2(d - 1)` plaquettes. So these terms cost at most `(d - 1) b/2 · |A|`. Next, let `n_v = 1 - R_v`, and let `v` be an end of `e`. The norm of `P'_e R_v` is `√μ(B)`, so `‖P'_e f‖ ≤ ‖n_v f‖ + √μ(B) ‖f‖`, and `⟨P'_e⟩ ≤ ⟨n_v⟩ + 3 √μ(B)` in every state. Take the mean over the two ends. Each vertex has `2d` links, so with `t = min(h, J/d)`
+
+`h Σ_{e ∈ A} ⟨P'_e⟩ ≤ (h - t) |A| + t d Σ_v ⟨n_v⟩ + 3 t √μ(B) |A| ≤ (h - J/d)₊ |A| + J Σ_v ⟨n_v⟩ + 3 h √μ(B) |A|`.
+
+*Step 3: the small part does not close the gap.* This is a general statement on finitely many sites, each with a vacuum state and any number of other states. *Let `D = Σ_i D_i` and `V = Σ_i V_i` with terms on at most `k` sites, at most `m` terms at a site, `‖D_i‖ ≤ M`, `‖V_i‖ ≤ v`; let each `D_i` keep the set of excited sites and vanish on the vacuum; and let `D ≥ δ |A|` on functions with the excited sites `A`. If `v` is at most a number that depends on `δ, M, k, m` only, then `D + V` has one ground state, with a gap of at least `δ/2`.* For `D_i` that act on one site each this is the theorem on weak perturbations of a product state, `LGT.ProductVacuum.IsWeakPerturbationIn.exists_isDressedVacuum`. The proof is the same. Look for an eigenvector `e^T |o⟩`, `T` a combination of creation operators. Since `D` keeps the excited sites and is at least `δ |A|`, it has an inverse of norm `1/(δ |A|)` on the functions with the excited sites `A ≠ ∅`, and the equation for `T` is
+
+`T = - D⁻¹ (e^{-T} (D + V) e^T |o⟩ - D T)` outside of the vacuum.
+
+The terms from `V` are of the order `v`, and those from `D` are at least quadratic in `T`, because the linear one is subtracted. In the term `i` only the part of `T` near its support occurs. So a ball of a radius `r` of the order `δ/(m k² M)` is mapped into itself if `v` is at most of the order `δ r/m`, and Brouwer's theorem gives a solution. Then `K = e^{-T} (D + V) e^T` satisfies, with `R_i = e^{-T} (D_i + V_i) e^T - D_i`,
+
+`K f = E₀ f + D f + Σ_i [R_i, a†(f)] |o⟩`,
+
+and `‖R_i‖` is of the order `k r M + v`. Only the part of `f` near the support of the term contributes to the commutator, so the last sum is at most `2 m max‖R_i‖` times the norm of `|A| f`. Hence every other eigenvalue is at least `E₀ + δ - 2 m max‖R_i‖`.
+
+*For infinite groups* a link has infinitely many states. The theorem is used for finitely many states per link; the bounds do not depend on their number.
+
+*Limits.* `μ₀` is not computed. The condition does not include couplings with `a < (d - 1) b/2`, and nothing is said about a neighbourhood of `h_c`. In the Higgs regime the statement is false for small balls in an infinite group (part G). `B` is fixed here: these are not the couplings of the Kogut–Susskind Hamiltonian, and the continuum limit is not touched.
 
 ## 10. Earlier work
 
