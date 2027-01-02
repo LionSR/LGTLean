@@ -1,6 +1,6 @@
 # First-order transitions of the theory with two fields, for gauge groups of large order: a check on paper
 
-**Status.** December 2026. Sections 1 to 6 are proved in Lean, with the declarations named in section 8; of section 7, the end of the line is in Lean under the hypothesis of a uniform gap for strong fields; of section 9, part A is in Lean (at most two low levels for every `h ≥ 0`), and part B is a paper argument. The argument on paper has been read by one independent AI reader, whose corrections to section 6 are included, and by no human expert. The two points marked *(numbers)* were tested on small examples by a program. The background is `large_group_quantum_transition.md`, section 3, which is in Lean; the notation is the one there.
+**Status.** December 2026. Sections 1 to 6 are proved in Lean, with the declarations named in section 8; of section 7, the end of the line is in Lean under the hypothesis of a uniform gap for strong fields; of section 9, part A is in Lean (at most two low levels for every `h ≥ 0`), part B is discussed there. The argument on paper has been read by one independent AI reader, whose corrections to section 6 are included, and by no human expert. The two points marked *(numbers)* were tested on small examples by a program. The background is `large_group_quantum_transition.md`, section 3, which is in Lean; the notation is the one there.
 
 **Question.** On the links of the `L × L` torus, `N = L²`, with **all** states of the links and a finite group `G` with `q` elements, let
 
@@ -108,7 +108,7 @@ Not in Lean: the gap in the region `C max(b, J) < δ(a, h)`, the hypothesis of t
 
 ## 9. The low levels near the line
 
-**Status.** January 2027. **Part A is proved in Lean**, `LGT.GroupElement.exists_two_levels` (`Examples/TwoFieldLevels.lean`): *for every `K ≥ 1` there is `q₀` such that for every finite group with at least `q₀` elements, abelian or not, all couplings `a, b, J ≥ s > 0` with `a, J ≤ K s` and `2a - b ≥ s/K`, every `h ≥ 0` and every torus of even size `L ≥ 2`, a space of states with energies below `E₀ + s/(2¹⁸ K)` has dimension at most two.* **Part B is a paper argument**, not a proof.
+**Status.** January 2027. **Part A is proved in Lean**, `LGT.GroupElement.exists_two_levels` (`Examples/TwoFieldLevels.lean`): *for every `K ≥ 1` there is `q₀` such that for every finite group with at least `q₀` elements, abelian or not, all couplings `a, b, J ≥ s > 0` with `a, J ≤ K s` and `2a - b ≥ s/K`, every `h ≥ 0` and every torus of even size `L ≥ 2`, a space of states with energies below `E₀ + s/(2¹⁸ K)` has dimension at most two.* **Part B** is the question whether there is only one level for `h ≠ h_c`; see there.
 
 An independent AI reader found a gap in the first version, which used two copies of the history and the sea of each one, and proposed the argument of part A. What the first version did wrong: the improbable phase is not controlled by the estimate of bad cells, which holds for the whole measure only. The exchange was also tested by a program. No human expert has read the argument.
 
@@ -212,17 +212,33 @@ With `μτ = 100`, `y = 1.6 · 10⁻⁴`: **`q ≈ 10^{97} K⁶`**, from the fir
 
 ### Part B: one level for `h ≠ h_c`
 
-**Claim.** For every `h ≠ h_c` there is `L₀(h)` such that for `L ≥ L₀(h)` only one level lies below `E₀ + g`, with the same `g`. Let `h > h_c` and choose `h'` between them.
+Write `h* = (2a + J - b)/2` for the field where the two simple states have the same energy; `|h_c - h*| ≤ (2a + J)/√q` (section 6). There are two regions.
 
-1. **Every low state is in the Higgs regime.** Let `w` be the density of the links with `g_e ≠ 1` in a unit vector `ψ` with an energy of at most `E₀(h) + g`. Then `E₀(h') ≤ ⟨ψ, H(h') ψ⟩ ≤ E₀(h) + g - 2(h - h') L² w`. Since `E₀(h) - E₀(h') ≤ 2(ε + o(1)) (h - h') L²`, we have `w ≤ ε + o(1)`.
-2. **Two copies** and `F = f(x₁) - f(x₂)`. A time slice is of the type M if it meets a large cluster of bad cells, S if the seas of the two copies agree, and D if they differ. S and D are never adjacent.
-   * At least `t/(10τ)` slices M: a probability of at most `(2 u^{cL})^{t/10τ}`.
-   * At least 8/10 of the slices D: then `∫ (W₁ + W₂) ≥ 0.6 · 2L² t`, where `W` is the number of the links with `g_e ≠ 1`. From `E exp((h - h') ∫ (W₁ + W₂)) ≤ C exp(2t (E₀(h) - E₀(h')))` the probability is at most `C exp(-2(h - h') L² t (0.6 - 2ε - o(1)))`. Only here `h ≠ h_c` enters.
-   * Otherwise at least 1/10 of the slices is S. In each run of `r` slices S a chain of cells that are not good and equal has to cross, or an exchange is possible; this costs `(L² r)³ (C u)^r`.
+**B-I. Outside of a small window.** *Claim.* For `q ≥ q₀(K)`, every even `L` and every `h ≥ 0` with `|h - h*| ≥ s q^{-1/200}` there is one ground state with a gap of at least `g(h) = c min(s/K, |h - h*|)`. There is no `L₀`.
 
-**What could fail.** The last count: the boundary of the chain on the torus has to be connected, and runs and slices M have to be counted together. The reader is least sure of this point.
+Take **two** copies and count as good only the cells of the kind `κ` that has the lower energy: Higgs for `h > h*`, confinement for `h < h*`. Two good copies always agree, so they may be exchanged. The other kind is now a bad cell like any other: it costs energy. Nothing is needed on free energies, their convergence, or `h_c`.
 
-**What exists in Lean.** The identity of part A and the count of levels. The bad cells and the phases for two times: `LGT.MatterCells.total_true_le_pow`, `LGT.MatterCells.phase_eq`. The densities on both sides up to `h_c`: `LGT.GroupElement.exists_confinement_higgs_rpow`. The energy of a state at another coupling: `LGT.GroupElement.IsLowest.energy_le_add`. The chains of bad cells for a long time: `LGT.MatterCells.chainBound_torus`. Missing: the rest of this argument, that is the seas of two copies and the three cases for the time slices.
+| | statement | quantifiers |
+|---|---|---|
+| E1 | The energy inequality of one plaquette with `κ` as the only good type. For Higgs: `β B w⁴ ≤ Λ`, `A² B w⁴ ≤ Λ`. For confinement: `β w⁴ ≤ A²`, `β η² w⁴ ≤ Λ`. `w` is the gain for one step, `w^r = q`. | for short steps, if `τ |h - h*| ≥ 4 log q`, and for confinement also `τ (2a - b) > 4 log q` |
+| E2 | `P(all boxes in S are not of the kind κ) ≤ u^{#S}`, `u = 18 q^{-1/1024}`, by the chessboard estimate as in A4. | `408 τ K s ≤ 8 q^{1/128}` |
+| E3 | The exchange of part A with a set of allowed kinds that is smaller than the number of copies. | every lattice |
+| E4 | The chains, the closing and the total weight as in C1 to D2, for two copies. | every even `L` |
+| E5 | `τ` is a multiple of `log q · max(K/s, 1/|h - h*|)`. So `g(h)` is a multiple of `min(s/K, |h - h*|)`, and E2 allows `|h - h*| ≥ s q^{-1/200}`. | |
+
+**B-II. Inside the window**, `0 < |h - h_c|` and `|h - h*| < s q^{-1/200}`. *Claim, open:* for every such `h` there is `L₀(h)` such that for even `L ≥ L₀(h)` only one level lies below `E₀ + g`. Part A gives at most two.
+
+Here slabs so long that the other kind costs enough contain too many bad cells, so B-I fails; one has to look at many scales. The older argument has two steps. Let `h > h_c` and choose `h'` between them.
+
+1. **Every low state is in the Higgs regime.** Let `w` be the density of the links with `g_e ≠ 1` in a unit vector `ψ` with an energy of at most `E₀(h) + g`. Then `E₀(h') ≤ ⟨ψ, H(h') ψ⟩ ≤ E₀(h) + g - 2(h - h') L² w`. Since `E₀(h) - E₀(h') ≤ 2(ε + o(1)) (h - h') L²`, we have `w ≤ ε + o(1)`. The term `o(1)` is the convergence of the energy per vertex, without a rate; so `L₀(h)` is not explicit.
+2. **Two copies.** If in a tenth of the time slices at least a quarter of the cells of one copy is confined, then `∫ (W₁ + W₂) ≥ c L² t`, with `W` the number of the links with `g_e ≠ 1`, and `E exp((h - h') ∫ (W₁ + W₂)) ≤ C exp(2t (E₀(h) - E₀(h')))` makes this improbable. In the other slices the confined cells are a minority.
+
+**The gap in the argument.** It remains to show that in the other slices an exchange is possible, unless there are bad chains at a cost `u` per unit of time. A surface of good cells on which one copy is confined and the other one is not has to be excluded there. Two ways that do not work:
+
+* A sum over all such surfaces: they have at least `L²` cells, and each confined cell costs only `e^{-c|h - h_c|τ}`, which does not beat the number of the surfaces near `h_c`.
+* A count of the bad cells in the vertical lines between the surface and the minority: the distance of two surfaces grows like `log L`, so for very large `L` every vertical line has bad cells.
+
+What is needed: the bad cells that separate a confined region from the rest form a connected set, so that each region is paid for by its boundary. On the torus such a boundary may be disconnected. Without this lemma B-II is not proved on paper either.
 
 ## 10. Earlier work
 
