@@ -136,6 +136,42 @@ theorem alignedCount_le (g : LongHist G ℓ m r) (B : Finset (LongCell ℓ m))
     ring
   linarith
 
+/-- **The weight of a closed history with many cells in one regime**, by that for another value of
+the field: smaller for confinement, and larger for the Higgs regime. -/
+theorem circleWeight_le_of_phase [Fintype G] [DecidableEq G] {τ h lam x y : ℝ} (hτ : 0 ≤ τ)
+    (hlam : 0 ≤ lam) (κ : Bool) (hx : 0 ≤ x) (hy : 0 ≤ y) (b : ℝ) {g : LongHist G ℓ m r}
+    {B : Finset (LongCell ℓ m)}
+    (hB : ∀ c ∈ B, HasPhase r (slab g c.2) c.1 0 κ) {N : ℕ} (hN : (N : ℝ) ≤ #B) :
+    circleWeight x y b (Real.exp (τ * h / 2 / (4 * r))) g ≤
+      circleWeight x y b (Real.exp (τ * (h + bif κ then lam else -lam) / 2 / (4 * r))) g *
+        Real.exp (τ * lam * ((bif κ then 0 else 2 * (2 * ℓ) ^ 2 * (m : ℝ)) - N)) := by
+  have hr1 : (0 : ℝ) < r := Nat.cast_pos.2 (NeZero.pos r)
+  rw [circleWeight_tilt _ _ _ _ (τ * (h + bif κ then lam else -lam) / 2 / (4 * r))]
+  refine mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 ?_) (circleWeight_nonneg hx hy _ _ g)
+  have hτl : 0 ≤ τ * lam := mul_nonneg hτ hlam
+  cases κ with
+  | false =>
+    have h4 := alignedCount_le g B hB
+    have h5 : 4 * (τ * h / 2 / (4 * r) - τ * (h + -lam) / 2 / (4 * r)) = τ * lam / (2 * r) := by
+      field_simp
+      ring
+    simp only [Bool.cond_false]
+    rw [h5]
+    calc _ ≤ τ * lam / (2 * r) * (2 * r * (2 * (2 * ℓ) ^ 2 * (m : ℝ) - #B)) :=
+          mul_le_mul_of_nonneg_left h4 (by positivity)
+      _ = τ * lam * (2 * (2 * ℓ) ^ 2 * (m : ℝ) - #B) := by field_simp
+      _ ≤ _ := mul_le_mul_of_nonneg_left (by linarith) hτl
+  | true =>
+    have h4 := le_alignedCount g B hB
+    have h5 : 4 * (τ * h / 2 / (4 * r) - τ * (h + lam) / 2 / (4 * r)) = -(τ * lam / (2 * r)) := by
+      field_simp
+      ring
+    simp only [Bool.cond_true]
+    rw [h5, zero_sub, neg_mul, mul_neg, neg_le_neg_iff]
+    calc _ ≤ τ * lam * #B := mul_le_mul_of_nonneg_left hN hτl
+      _ = τ * lam / (2 * r) * (2 * r * #B) := by field_simp
+      _ ≤ _ := mul_le_mul_of_nonneg_left h4 (by positivity)
+
 /-! ### Histories of events -/
 
 variable [Fintype G] [DecidableEq G]
@@ -217,8 +253,7 @@ theorem sum_phase_le {a b J h lam τ : ℝ} (hτ : 0 ≤ τ) (ha : 0 ≤ a) (hb 
   swap
   · rw [mul_zero]
     exact mul_nonneg hw (Real.exp_pos _).le
-  rw [mul_one, circleWeight_tilt _ _ _ _ (τ * (h + bif κ then lam else -lam) / 2 / (4 * r))]
-  refine mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 ?_) hw
+  rw [mul_one]
   -- the cells of the closed history
   let f : (ZMod (2 * ℓ) × ZMod (2 * ℓ)) × Fin (M₀ + 1 + 1) ↪ LongCell ℓ (M₀ + 3) :=
     ⟨fun c ↦ (c.1, ((2 * (c.2 : ℕ) : ℕ) : ZMod (2 * (M₀ + 3)))), fun c c' hc ↦ by
@@ -245,29 +280,7 @@ theorem sum_phase_le {a b J h lam τ : ℝ} (hτ : 0 ≤ τ) (ha : 0 ≤ a) (hb 
     rw [slabStart_natCast]
     push_cast
     rw [mul_comm (r : ZMod (2 * (M₀ + 3) * r))]
-  have hτl : 0 ≤ τ * lam := mul_nonneg hτ hlam
-  cases κ with
-  | false =>
-    have h4 := alignedCount_le g B hB
-    have h5 : 4 * (τ * h / 2 / (4 * r) - τ * (h + -lam) / 2 / (4 * r)) = τ * lam / (2 * r) := by
-      field_simp
-      ring
-    simp only [Bool.cond_false]
-    rw [h5]
-    calc _ ≤ τ * lam / (2 * r) * (2 * r * (2 * (2 * ℓ) ^ 2 * ((M₀ + 3 : ℕ) : ℝ) - #B)) :=
-          mul_le_mul_of_nonneg_left h4 (by positivity)
-      _ = τ * lam * (2 * (2 * ℓ) ^ 2 * ((M₀ + 3 : ℕ) : ℝ) - #B) := by field_simp
-      _ ≤ _ := mul_le_mul_of_nonneg_left (by linarith) hτl
-  | true =>
-    have h4 := le_alignedCount g B hB
-    have h5 : 4 * (τ * h / 2 / (4 * r) - τ * (h + lam) / 2 / (4 * r)) = -(τ * lam / (2 * r)) := by
-      field_simp
-      ring
-    simp only [Bool.cond_true]
-    rw [h5, zero_sub, neg_mul, mul_neg, neg_le_neg_iff]
-    calc _ ≤ τ * lam * #B := mul_le_mul_of_nonneg_left hN hτl
-      _ = τ * lam / (2 * r) * (2 * r * #B) := by field_simp
-      _ ≤ _ := mul_le_mul_of_nonneg_left h4 (by positivity)
+  exact circleWeight_le_of_phase hτ hlam κ hx hy _ hB hN
 
 end LGT.MatterCells
 
