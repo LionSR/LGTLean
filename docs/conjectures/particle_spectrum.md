@@ -411,7 +411,15 @@ with `ε = 2M + a C_F` and `m = ε + θ² [(2N + 4D - 4)/ε - 2(N-1)/σ]`, `σ =
 
 *Proof.* The vertices of `ℤ^D` are numbered by growing cubes, so the string of a vertex of a cube stays in the cube, and the couplings of a cube act on `ℤ^D` and on every torus in the same way. With couplings in a cube only, the ground state on the torus is the extension of one state of the cube by the state without energy. The couplings outside are added one at a time, and the change of the mean value of `A` by one of them decays exponentially with its distance. *Not claimed:* that the dynamics on `ℤ^D` has no other ground state; states with a static charge or another number of quarks are not described by this algebra.
 
-Missing for the mesons of the infinite lattice are the wave packets of hops: the theorem excludes spectrum between `0` and the band, it does not show that the band is in the spectrum.
+**The meson in the spectrum of the infinite lattice** (the second part of `LGT.YangMills.exists_meson_limitState`). There is a number `g > 0`, which depends on `N`, `D` and `ρ` only, such that the spectrum of the generator in the Hilbert space of `ω` is contained in
+
+`{0} ∪ [(2ρ + C_F) a - K θ²/a, (2ρ + C_F) a + K θ²/a] ∪ [(2ρ + C_F) a + g a, ∞)`,
+
+and **the middle interval contains a point of the spectrum**, with `16 K θ²/a < min((2ρ + C_F) a, g a)`. So the lowest excitation that gauge-invariant operators without quark number create from `ω` has the energy `2M + a C_F` of a quark, a hole and one flux quantum, up to `K θ²/a`. The general theorem is `LGT.YangMills.MatterSites.IsQuarkSector.IsLimitState.spectrum` (`Examples/QuarkBandSpectrum.lean`).
+
+*Proof.* Let the couplings of a torus vanish outside a cube. The projection on the states without energy outside the cube commutes with the Hamiltonian, so it preserves the band of the mesons, and the part in the band of the state that one hop creates from the ground state is a state of the cube (`Reduction/BandTransfer.lean`). Its norm is at least `1/4`, by the estimate for the hops in the theorem on the band. It is moved to `ℤ^D` with the time evolution, and the spectrum passes to the limit of large cubes.
+
+Missing is the second order in the infinite volume, where the middle interval is resolved up to `O(θ³/a²)`: for couplings in a cube the mesons at its boundary have other energies, so the last argument does not give it. One would need the ground states of the tori with all couplings as approximations of the dynamics of the infinite lattice.
 
 **Theorem** (`LGT.YangMills.exists_covariant_meson_band`, `Examples/MesonTranslation.lean`). In the same setting the band has an orthonormal basis `Φ_e`, labelled by the links, that the translations permute: for every vector `v` that leaves the masses and the couplings invariant there is a phase `λ_v` with `S_v Ψ_0 = λ_v Ψ_0`, `S_v Φ_e = λ_v Φ_{e+v}` and `t'_{e+v,e'+v} = t'_{ee'}` for the matrix `t'` of `H` in this basis, and `t'` is the matrix of the second order up to `K (θ³/a²) e^{-dist(e,e')/8}`. `S_v` is the permutation of the sites times the sign of the reordering of the fermions. The staggered mass allows only vectors `v` with an even sum of the components, and hopping amplitudes with staggered phases allow fewer.
 

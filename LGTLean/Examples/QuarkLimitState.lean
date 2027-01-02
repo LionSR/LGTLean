@@ -408,7 +408,7 @@ theorem commute_cubeProj (hβ : ∀ p, ‖β p‖ ≤ θ) (ht : ∀ l, ‖t l‖
     (H.isUniform_infiniteInteraction hr β t hβ ht).isSelfAdjoint_term
       (Finset.univ.map (cubeTerm (k := k) cubeFits_zero))
   have hW := isSelfAdjoint_of_embedL2 hV (H.infiniteInteraction_cube c hr k)
-  refine commute_extendProj hV hW ?_ (H.infiniteInteraction_cube c hr k)
+  refine commute_extendProj hV ?_ (H.infiniteInteraction_cube c hr k)
   have h1 : ∀ ψ ∈ neutralSubspace b (hypercubicOpen (2 * k + 1) d) o
       (fun x ↦ staggering (dvd_zero 2) c (centredVertex cubeFits_zero x)),
       (∑ i, boxTerm b k d ((centredVertex cubeFits_zero).trans r)
@@ -633,21 +633,21 @@ theorem IsLimitState.unique {H : IsQuarkSector b d f o e M J θ gap} {hβ : ∀ 
   rw [norm_sub_rev] at h4
   linarith [h2 h']
 
-/-- **One limit state.** Let quarks at half filling have the gap `gap` on the neutral
-gauge-invariant states of all tori of even period, for all plaquettes and hops of size at most `θ`.
-For such couplings on `ℤ^d`, `d ≥ 1`, which may depend on the place, the ground states of the tori
-have one limit `ω` on the C*-algebra of the neutral gauge-invariant local operators, and `ω` is a
-ground state with the gap `gap` of the infinite lattice. -/
-theorem existsUnique_limitState [Countable κ] (hd : 0 < d) (hβ : ∀ p, ‖β p‖ ≤ θ)
-    (ht : ∀ l, ‖t l‖ ≤ θ) :
-    ∃! ω : starQuasiLocal (H.isCommutantNet (r := r)) →ₚ[ℂ] ℂ, H.IsLimitState c hr ω hβ ht := by
-  choose φ E hφ using H.exists_isCubeState c hr β t hβ ht
+include hr in
+/-- **The limit of the states with couplings in growing cubes is the limit state.** -/
+theorem isLimitState_of_isCubeState [Countable κ] (hd : 0 < d) (hβ : ∀ p, ‖β p‖ ≤ θ)
+    (ht : ∀ l, ‖t l‖ ≤ θ) {φ : ∀ k, ConfigL2 (CubeSite k d) (κ × Finset n)} {E : ℕ → ℝ}
+    (hφ : ∀ k, H.IsCubeState c (r := r) β t k (φ k) (E k))
+    {ω : starQuasiLocal (H.isCommutantNet (r := r)) →ₚ[ℂ] ℂ} (h1 : ω 1 = 1)
+    (hω : ∀ A : starQuasiLocal (H.isCommutantNet (r := r)), Tendsto (fun k ↦ vectorFunctional
+      (embedL2 (cubeConfig n cubeFits_zero (dvd_zero 2) o c) (φ k))
+        (A : ConfigL2 (TorusSite 0 d) (κ × Finset n) →L[ℂ] _)) atTop (𝓝 (ω A))) :
+    H.IsLimitState c hr ω hβ ht := by
   have hs := H.isLocalVacuumSequence c hr hd hβ ht hφ
-  obtain ⟨ω, h1, hω⟩ := hs.exists_state (H.isCommutantNet (r := r))
-  refine existsUnique_of_exists_of_unique ⟨ω, h1, ?_,
+  refine ⟨h1, ?_,
     hs.isStateFlow (H.isUniform_infiniteInteraction hr β t hβ ht) (H.hasLocalParts c) hω,
     hs.isGappedOperator (H.isUniform_infiniteInteraction hr β t hβ ht) (H.hasLocalParts c) hω
-      H.gap_pos⟩ fun _ _ h h' ↦ h.unique c hr h'
+      H.gap_pos⟩
   intro L _ hL3 hL k h β' t' hβ' ht' hag Ω E' hΩ A Y m hA hY hk
   have h2 := (hφ k).norm_sub_le c hr hd hL3 h hL hβ' ht' hag (Finset.subset_univ _) hΩ hA hY hk
   have h3 := IsLocalVacuumSequence.norm_state_sub_le hω (A := A) (k := k) fun k' hk' ↦
@@ -661,6 +661,20 @@ theorem existsUnique_limitState [Countable κ] (hd : 0 < d) (hβ : ∀ p, ‖β 
     ConfigL2 (TorusSite 0 d) (κ × Finset n))‖ = ‖A‖ := rfl
   rw [h5] at h2 h3
   linarith
+
+/-- **One limit state.** Let quarks at half filling have the gap `gap` on the neutral
+gauge-invariant states of all tori of even period, for all plaquettes and hops of size at most `θ`.
+For such couplings on `ℤ^d`, `d ≥ 1`, which may depend on the place, the ground states of the tori
+have one limit `ω` on the C*-algebra of the neutral gauge-invariant local operators, and `ω` is a
+ground state with the gap `gap` of the infinite lattice. -/
+theorem existsUnique_limitState [Countable κ] (hd : 0 < d) (hβ : ∀ p, ‖β p‖ ≤ θ)
+    (ht : ∀ l, ‖t l‖ ≤ θ) :
+    ∃! ω : starQuasiLocal (H.isCommutantNet (r := r)) →ₚ[ℂ] ℂ, H.IsLimitState c hr ω hβ ht := by
+  choose φ E hφ using H.exists_isCubeState c hr β t hβ ht
+  have hs := H.isLocalVacuumSequence c hr hd hβ ht hφ
+  obtain ⟨ω, h1, hω⟩ := hs.exists_state (H.isCommutantNet (r := r))
+  exact existsUnique_of_exists_of_unique ⟨ω, H.isLimitState_of_isCubeState c hr hd hβ ht hφ h1 hω⟩
+    fun _ _ h h' ↦ h.unique c hr h'
 
 end IsQuarkSector
 

@@ -318,6 +318,16 @@ theorem torusInteraction_term (r : (Fin d → ZMod L) ↪ ℕ) (β : PlaquetteIn
     (t : (Fin d → ZMod L) × Fin d → ℂ) (i : TorusTerm L d) :
     (torusInteraction (d := d) hU hUl r β t).term i = latticeTerm b L d r β t i := rfl
 
+/-- With the couplings of a set of terms only the sum is the interaction of these terms. -/
+theorem sum_latticeTerm_restrict [NeZero L] (r : (Fin d → ZMod L) ↪ ℕ)
+    (β : PlaquetteIndex L d → ℂ) (t : (Fin d → ZMod L) × Fin d → ℂ) (F : Finset (TorusTerm L d)) :
+    ∑ i, latticeTerm b L d r (fun p ↦ if .inl p ∈ F then β p else 0)
+      (fun l ↦ if .inr l ∈ F then t l else 0) i =
+        (torusInteraction (d := d) hU hUl r β t).hamiltonianOn F := by
+  rw [Interaction.hamiltonianOn, Finset.sum_congr rfl fun i _ ↦ latticeTerm_restrict r β t F i,
+    Finset.sum_ite_mem, Finset.univ_inter]
+  rfl
+
 /-- The couplings are uniformly bounded, with constants that do not depend on the torus. -/
 theorem isUniform_torusInteraction (hθ : 0 ≤ θ) (r : (Fin d → ZMod L) ↪ ℕ)
     {β : PlaquetteIndex L d → ℂ} {t : (Fin d → ZMod L) × Fin d → ℂ} (hβ : ∀ p, ‖β p‖ ≤ θ)
@@ -437,13 +447,7 @@ theorem exists_groundState (hL3 : 3 ≤ L) (hL : 2 ∣ L) (c : ZMod 2) (r : (Fin
     (fun l ↦ by
       split_ifs
       exacts [ht l, by rw [norm_zero]; exact H.coupling_nonneg])
-  have h2 : ∑ i, latticeTerm b L d r (fun p ↦ if .inl p ∈ F then β p else 0)
-      (fun l ↦ if .inr l ∈ F then t l else 0) i =
-        (torusInteraction (d := d) H.unitary H.link r β t).hamiltonianOn F := by
-    rw [Interaction.hamiltonianOn, Finset.sum_congr rfl fun i _ ↦ latticeTerm_restrict r β t F i,
-      Finset.sum_ite_mem, Finset.univ_inter]
-    rfl
-  rwa [h2] at h1
+  rwa [sum_latticeTerm_restrict H.unitary H.link] at h1
 
 theorem sum_siteEnergies_nonneg (s : (Fin d → ZMod L) → Bool)
     (x : TorusSite L d → κ × Finset n) : 0 ≤ ∑ c, siteEnergies o e s M J c (x c) :=
