@@ -95,6 +95,23 @@ theorem exists_coefficients [DecidableEq ι] {M : ι → ι → ℂ} {z : ℂ} {
 
 variable {𝓗 : Type*} [NormedAddCommGroup 𝓗] [InnerProductSpace ℂ 𝓗]
 
+/-- The projection on the span of an orthonormal family. -/
+theorem starProjection_eq_sum {Φ : ι → 𝓗} (hΦ : Orthonormal ℂ Φ) {B : Submodule ℂ 𝓗}
+    [B.HasOrthogonalProjection] (hB : B = Submodule.span ℂ (Set.range Φ)) (y : 𝓗) :
+    B.starProjection y = ∑ e, ⟪Φ e, y⟫_ℂ • Φ e := by
+  classical
+  subst hB
+  refine Submodule.eq_starProjection_of_mem_of_inner_eq_zero
+    (Submodule.sum_mem _ fun e _ ↦ Submodule.smul_mem _ _ (Submodule.subset_span ⟨e, rfl⟩))
+    fun v hv ↦ ?_
+  induction hv using Submodule.span_induction with
+  | mem v hv =>
+    obtain ⟨e, rfl⟩ := hv
+    rw [← inner_conj_symm, inner_sub_right, hΦ.inner_right_fintype, sub_self, map_zero]
+  | zero => rw [inner_zero_right]
+  | add v v' _ _ h h' => rw [inner_add_right, h, h', add_zero]
+  | smul a v _ h => rw [inner_smul_right, h, mul_zero]
+
 /-- **The part of a vector in a band as a combination of finitely many given vectors**, up to
 `2 H A / (m R)`. The labels outside `S` have a weight of at least `R`. -/
 theorem exists_finite_combination [DecidableEq ι] {Φ : ι → 𝓗} (hΦ : Orthonormal ℂ Φ)
@@ -107,18 +124,7 @@ theorem exists_finite_combination [DecidableEq ι] {Φ : ι → 𝓗} (hΦ : Ort
     ∃ c : ι → ℂ, (∀ j, w j * ‖c j‖ ≤ 2 * A / m) ∧
       ‖B.starProjection y - ∑ j ∈ S, c j • B.starProjection (x j)‖ ≤ H * (2 * A / m) / R := by
   obtain ⟨c, hc, hcA⟩ := exists_coefficients hm hz hw hx hy
-  have hP : ∀ y, B.starProjection y = ∑ e, ⟪Φ e, y⟫_ℂ • Φ e := fun y ↦ by
-    subst hB
-    refine Submodule.eq_starProjection_of_mem_of_inner_eq_zero
-      (Submodule.sum_mem _ fun e _ ↦ Submodule.smul_mem _ _ (Submodule.subset_span ⟨e, rfl⟩))
-      fun v hv ↦ ?_
-    induction hv using Submodule.span_induction with
-    | mem v hv =>
-      obtain ⟨e, rfl⟩ := hv
-      rw [← inner_conj_symm, inner_sub_right, hΦ.inner_right_fintype, sub_self, map_zero]
-    | zero => rw [inner_zero_right]
-    | add v v' _ _ h h' => rw [inner_add_right, h, h', add_zero]
-    | smul a v _ h => rw [inner_smul_right, h, mul_zero]
+  have hP := fun y ↦ starProjection_eq_sum hΦ hB y
   have hterm : ∀ j ∈ Finset.univ, 0 ≤ w j * ‖c j‖ := fun j _ ↦
     mul_nonneg (hw j).le (norm_nonneg _)
   refine ⟨c, fun j ↦ (Finset.single_le_sum hterm (Finset.mem_univ j)).trans hcA, ?_⟩

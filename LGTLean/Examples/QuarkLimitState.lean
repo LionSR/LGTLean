@@ -185,7 +185,12 @@ theorem exists_toTorus [NeZero L] (h : CubeFits k L) (c : ZMod 2) (s : (Fin d �
       toTorus L o c A ∈ stringRegion
         (vertexParity (E := (Fin d → ZMod L) × Fin d) (κ := κ) (fockSign _ n) ∅)
           (vertexStrings _ (rankStrings ((cubeLift d L).trans r))) Y' ∧
-        Commute (neutralProj b (hypercubicTorus L d) o s) (toTorus L o c A) := by
+        Commute (neutralProj b (hypercubicTorus L d) o s) (toTorus L o c A) ∧
+        (∀ g, Commute (gaugeL2 b (FermionFock.basis n) (hypercubicTorus L d)
+          (fun _ ↦ FermionFock.matter D) g) (toTorus L o c A)) ∧
+        ∀ x z, toTorus L o c A (ketL2 z) x ≠ 0 →
+          totalNumber Finset.card x = totalNumber Finset.card z ∧
+            ∀ c', idleValue o ∅ c' x = idleValue o ∅ c' z := by
   obtain ⟨Z, rfl⟩ := exists_cubeRegion Y hY hk
   have hmap : Z.map (cubeSite cubeFits_zero) = (Z.map (cubeSite h)).map (liftSite d L) := by
     rw [Finset.map_map]
@@ -218,7 +223,10 @@ theorem exists_toTorus [NeZero L] (h : CubeFits k L) (c : ZMod 2) (s : (Fin d �
     · cases ha
   refine ⟨_, hnorm, compressTo_mem_stringRegion_neutral (mem_rankStrings_iff_notMem r) hstr hA _,
     commute_neutralProj (fun ψ hψ ↦ compressTo_mem_neutralSubspace hl hr' hU
-      (mem_rankStrings_iff_notMem r) finite_links_hypercubicTorus hstr hends hA _ hψ) ?_⟩
+      (mem_rankStrings_iff_notMem r) finite_links_hypercubicTorus hstr hends hA _ hψ) ?_,
+    commute_gaugeL2_compressTo hl hr' hU (mem_rankStrings_iff_notMem r)
+      finite_links_hypercubicTorus hstr hends hA _,
+    fun _ _ hxz ↦ label_eq_of_compressTo_ne_zero (mem_rankStrings_iff_notMem r) hA _ hxz⟩
   intro ψ hψ
   rw [star_compressTo]
   exact compressTo_mem_neutralSubspace hl hr' hU (mem_rankStrings_iff_notMem r)
@@ -343,7 +351,7 @@ theorem IsCubeState.norm_sub_le {H : IsQuarkSector b d f o e M J θ gap} [Counta
       cubeError d (cubeRate d gap (2 * θ * Fintype.card n)) m k * ‖A‖ := by
   obtain ⟨Ω₀, E₀, hΩ₀⟩ := H.exists_groundState hL3 hL c ((cubeLift d L).trans r) hβ' ht'
     (Finset.univ.map (cubeTerm h))
-  obtain ⟨Y', hY', hA', hPA⟩ := exists_toTorus hr H.left H.right H.unitary hA hY hk h c
+  obtain ⟨Y', hY', hA', hPA, -⟩ := exists_toTorus hr H.left H.right H.unitary hA hY hk h c
     (staggering hL c)
   have h1 := H.norm_sub_cube_le hd hL3 h hL c ((cubeLift d L).trans r) hβ' ht' hF hΩ₀ hΩ hY' hA' hPA
   rw [← hφ.mean_eq c hr hL3 h hL hβ' ht' hag hΩ₀, vectorFunctional_liftConfig,
