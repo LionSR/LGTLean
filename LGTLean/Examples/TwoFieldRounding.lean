@@ -23,7 +23,7 @@ most half of the links equal to one and with more than half, have the same lowes
 
 The couplings satisfy `s ≤ a, b, J`, `a, J ≤ K s` and `s ≤ K (2 a - b)`, and the order of the group
 is at least a number that depends on `K` only. For `b > 2 a` the regime at small `h` is another one.
-The field `h_c` is given here by its place only.
+The field `h_c` is the corner of the energy per vertex, which is a part of the statement.
 
 *Proof of the gap.* Take the field `h'` in the middle between `h_L` and `h`. If the ground state at
 `h'` had half of its weight in the wrong part, then the energies of the two parts at `h_L` could not
@@ -412,19 +412,37 @@ theorem hasGap_far_field {G : Type*} [Group G] [Fintype G] [DecidableEq G] {K : 
       _ ≤ s / K / 2 ^ 17 := by gcongr <;> norm_num
       _ ≤ _ := by gcongr
 
-/-- **The transition on a finite torus.** For every large even `L` there is one field `h_L`, near
-`h_c`, such that the gap is bounded below for all fields at a distance of at least a constant times
-`1 / L²` from `h_L`, and two levels at `h_L` are exponentially close. -/
-theorem exists_rounded_transition {K : ℝ} (hK : 1 ≤ K) : ∃ q₀ : ℕ,
+/-- The rate of the gap for slabs of the length `16 K log q / s`. -/
+theorem rpow_eq_exp {K s q : ℝ} (hK0 : 0 < K) (hs : 0 < s) (hq : 1 < q) :
+    q ^ (-(1 / 16384) : ℝ) =
+      Real.exp (-(16 * (s / (2 ^ 22 * K) * (16 * K * Real.log q / s)))) := by
+  rw [Real.rpow_def_of_pos (one_pos.trans hq)]
+  congr 1
+  field_simp
+  ring
+
+/-- **The crossing on a finite torus**, with the energies of the two parts. -/
+theorem exists_rounded_levels {K : ℝ} (hK : 1 ≤ K) : ∃ q₀ : ℕ,
     ∀ (G : Type*) [Group G] [Fintype G] [DecidableEq G], q₀ ≤ Fintype.card G →
     ∀ s a b J : ℝ, 0 < s → s ≤ a → s ≤ b → s ≤ J → a ≤ K * s → J ≤ K * s → s ≤ K * (2 * a - b) →
-    ∃ h_c : ℝ, 0 < h_c ∧ |h_c - (2 * a + J - b) / 2| ≤ (2 * a + J) / √(Fintype.card G) ∧
+    ∃ (e : ℝ → ℝ) (h_c : ℝ),
+      (∀ h, 0 ≤ h → ∀ E₀ : ℕ → ℝ, (∀ (L : ℕ) [NeZero L], 2 ≤ L →
+        ∃ f : EuclideanSpace ℂ ((ZMod L × ZMod L) × Bool → G), IsLowest a b J h (E₀ L) f) →
+          Tendsto (fun L : ℕ ↦ E₀ L / (L : ℝ) ^ 2) atTop (𝓝 (e h))) ∧
+      (∀ x y, 0 ≤ x → x < y → y < h_c → 2 * (1 - 1 / 128) * (y - x) ≤ e y - e x) ∧
+      (∀ x y, h_c < x → x < y → e y - e x ≤ 2 * (1 / 128) * (y - x)) ∧
+      0 < h_c ∧ |h_c - (2 * a + J - b) / 2| ≤ (2 * a + J) / √(Fintype.card G) ∧
       ∀ δ : ℝ, 0 < δ → ∃ L₀ : ℕ, ∀ (ℓ : ℕ) [NeZero ℓ], L₀ ≤ 2 * ℓ →
         ∃ h_L : ℝ, 0 ≤ h_L ∧ |h_L - h_c| < δ ∧
         (∀ h : ℝ, 0 ≤ h → s / (2 ^ 16 * K * (2 * ℓ) ^ 2) ≤ |h - h_L| →
           HasGap G (2 * ℓ) a b J h (s / (2 ^ 22 * K))) ∧
+        cutTop (linkMatrix G (2 * ℓ) a b J h_L) {g | oneCard g ≤ (2 * ℓ) ^ 2} =
+          cutTop (linkMatrix G (2 * ℓ) a b J h_L) {g | ¬ oneCard g ≤ (2 * ℓ) ^ 2} ∧
         ∃ (E₀ : ℝ) (f : EuclideanSpace ℂ ((ZMod (2 * ℓ) × ZMod (2 * ℓ)) × Bool → G)),
           IsLowest a b J h_L E₀ f ∧
+          linkConstant (2 * ℓ) a b J h_L -
+            cutTop (linkMatrix G (2 * ℓ) a b J h_L) {g | oneCard g ≤ (2 * ℓ) ^ 2} ≤
+              E₀ + cutCost ℓ a b J h_L ∧
           (∃ W : Submodule ℂ (EuclideanSpace ℂ ((ZMod (2 * ℓ) × ZMod (2 * ℓ)) × Bool → G)),
             Module.finrank ℂ W = 2 ∧
             ∀ f ∈ W, RCLike.re ⟪f, torusTwoFieldHamiltonian G (2 * ℓ) a b J h_L f⟫_ℂ ≤
@@ -448,13 +466,13 @@ theorem exists_rounded_transition {K : ℝ} (hK : 1 ≤ K) : ∃ q₀ : ℕ,
   obtain ⟨⟨hG1, hG2⟩, hG3, hG4⟩ := hG
   obtain ⟨h1, h2, -, h4, h5, h6⟩ := hq₁ _ hG1
   obtain ⟨h7, h8⟩ := hq₄ _ hG4
-  obtain ⟨h_c, hc0, hc1, -, hc2⟩ := hq₂ G hG2 s a b J hs hsa hsb hsJ haK hJK hab
+  obtain ⟨e, h_c, he, hj1, hj2, hc0, hc1, -, hc2⟩ := hq₂ G hG2 s a b J hs hsa hsb hsJ haK hJK hab
   have hK0 : 0 < K := by linarith
   have ha := hs.trans_le hsa
   have hb := hs.trans_le hsb
   have hJ := hs.trans_le hsJ
   have : Nontrivial G := Fintype.one_lt_card_iff_nontrivial.1 (by exact_mod_cast h1)
-  refine ⟨h_c, hc0, hc1, fun δ hδ ↦ ?_⟩
+  refine ⟨e, h_c, he, hj1, hj2, hc0, hc1, fun δ hδ ↦ ?_⟩
   obtain ⟨L₁, hL₁⟩ := hc2 (min δ s) (lt_min hδ hs)
   set g := s / (2 ^ 22 * K) with hg
   have hg0 : 0 < g := by positivity
@@ -467,7 +485,7 @@ theorem exists_rounded_transition {K : ℝ} (hK : 1 ≤ K) : ∃ q₀ : ℕ,
   simp only [max_le_iff] at hℓ
   obtain ⟨hℓ1, hℓ2, hℓ3⟩ := hℓ
   obtain ⟨h_L, hL0, hLc, hcut, hlev⟩ := hL₁ ℓ hℓ1
-  refine ⟨h_L, hL0, hLc.trans_le (min_le_left _ _), fun h hh hfar ↦ ?_, hlev⟩
+  refine ⟨h_L, hL0, hLc.trans_le (min_le_left _ _), fun h hh hfar ↦ ?_, hcut, hlev⟩
   have hLs := abs_lt.1 (hLc.trans_le (min_le_right _ _))
   have hw := lt_min_iff.1 (hℓ₀ ℓ (by omega))
   have hℓr : (2 : ℝ) ≤ ℓ := by exact_mod_cast (by omega : 2 ≤ ℓ)
@@ -481,17 +499,8 @@ theorem exists_rounded_transition {K : ℝ} (hK : 1 ≤ K) : ∃ q₀ : ℕ,
     have := Real.log_pos h1
     positivity
   obtain ⟨H, horder⟩ := isLarge_scale hK h1 h2 hs hsa hsb hsJ haK hJK hab rfl
-  have hq0 : (0 : ℝ) < Fintype.card G := by linarith
-  have hexp : (Fintype.card G : ℝ) ^ (-(1 / 16384) : ℝ) =
-      Real.exp (-(16 * (g * (16 * K * Real.log (Fintype.card G) / s)))) := by
-    have h12 : g * (16 * K * Real.log (Fintype.card G) / s) =
-        Real.log (Fintype.card G) / 2 ^ 18 := by
-      rw [hg]
-      field_simp
-      norm_num
-    rw [Real.rpow_def_of_pos hq0, h12]
-    congr 1
-    ring
+  have hexp := rpow_eq_exp hK0 hs h1
+  rw [← hg] at hexp
   rw [hexp] at h5 h6
   refine hasGap_of_far (by omega) hτ ha hb.le hJ hh hL0 H horder hg0 (by positivity)
     (Real.rpow_le_one_of_one_le_of_nonpos h1.le (by norm_num)) h4 h5 h6 hwd ?_ ?_ hcut ?_
@@ -510,6 +519,43 @@ theorem exists_rounded_transition {K : ℝ} (hK : 1 ≤ K) : ∃ q₀ : ℕ,
       norm_num
     rw [h9, div_le_iff₀ (by positivity)]
     linarith
+
+/-- **The transition on a finite torus.** `h_c` is the corner of the energy per vertex `e`. For
+every large even `L` there is a field `h_L`, near `h_c`, such that the gap is bounded below for all
+fields at a distance of at least a constant times `1 / L²` from `h_L`, and two levels at `h_L` are
+exponentially close. -/
+theorem exists_rounded_transition {K : ℝ} (hK : 1 ≤ K) : ∃ q₀ : ℕ,
+    ∀ (G : Type*) [Group G] [Fintype G] [DecidableEq G], q₀ ≤ Fintype.card G →
+    ∀ s a b J : ℝ, 0 < s → s ≤ a → s ≤ b → s ≤ J → a ≤ K * s → J ≤ K * s → s ≤ K * (2 * a - b) →
+    ∃ (e : ℝ → ℝ) (h_c : ℝ),
+      (∀ h, 0 ≤ h → ∀ E₀ : ℕ → ℝ, (∀ (L : ℕ) [NeZero L], 2 ≤ L →
+        ∃ f : EuclideanSpace ℂ ((ZMod L × ZMod L) × Bool → G), IsLowest a b J h (E₀ L) f) →
+          Tendsto (fun L : ℕ ↦ E₀ L / (L : ℝ) ^ 2) atTop (𝓝 (e h))) ∧
+      (∀ x y, 0 ≤ x → x < y → y < h_c → 2 * (1 - 1 / 128) * (y - x) ≤ e y - e x) ∧
+      (∀ x y, h_c < x → x < y → e y - e x ≤ 2 * (1 / 128) * (y - x)) ∧
+      0 < h_c ∧ |h_c - (2 * a + J - b) / 2| ≤ (2 * a + J) / √(Fintype.card G) ∧
+      ∀ δ : ℝ, 0 < δ → ∃ L₀ : ℕ, ∀ (ℓ : ℕ) [NeZero ℓ], L₀ ≤ 2 * ℓ →
+        ∃ h_L : ℝ, 0 ≤ h_L ∧ |h_L - h_c| < δ ∧
+        (∀ h : ℝ, 0 ≤ h → s / (2 ^ 16 * K * (2 * ℓ) ^ 2) ≤ |h - h_L| →
+          HasGap G (2 * ℓ) a b J h (s / (2 ^ 22 * K))) ∧
+        ∃ (E₀ : ℝ) (f : EuclideanSpace ℂ ((ZMod (2 * ℓ) × ZMod (2 * ℓ)) × Bool → G)),
+          IsLowest a b J h_L E₀ f ∧
+          (∃ W : Submodule ℂ (EuclideanSpace ℂ ((ZMod (2 * ℓ) × ZMod (2 * ℓ)) × Bool → G)),
+            Module.finrank ℂ W = 2 ∧
+            ∀ f ∈ W, RCLike.re ⟪f, torusTwoFieldHamiltonian G (2 * ℓ) a b J h_L f⟫_ℂ ≤
+              (E₀ + 6 * (2 * a + b + J + 2 * h_L) * (2 * ℓ) ^ 4 * Real.exp (-(2 * ℓ / 16))) *
+                ‖f‖ ^ 2) ∧
+          ∀ W : Submodule ℂ (EuclideanSpace ℂ ((ZMod (2 * ℓ) × ZMod (2 * ℓ)) × Bool → G)),
+            (∀ f ∈ W, f ≠ 0 → RCLike.re ⟪f, torusTwoFieldHamiltonian G (2 * ℓ) a b J h_L f⟫_ℂ <
+              (E₀ + s / (2 ^ 18 * K)) * ‖f‖ ^ 2) → Module.finrank ℂ W ≤ 2 := by
+  obtain ⟨q₀, hq₀⟩ := exists_rounded_levels hK
+  refine ⟨q₀, fun G _ _ _ hG s a b J hs hsa hsb hsJ haK hJK hab ↦ ?_⟩
+  obtain ⟨e, h_c, he, hj1, hj2, h1, h2, h3⟩ := hq₀ G hG s a b J hs hsa hsb hsJ haK hJK hab
+  refine ⟨e, h_c, he, hj1, hj2, h1, h2, fun δ hδ ↦ ?_⟩
+  obtain ⟨L₀, hL₀⟩ := h3 δ hδ
+  refine ⟨L₀, fun ℓ _ hℓ ↦ ?_⟩
+  obtain ⟨h_L, h4, h5, h6, -, E₀, f, h7, -, h8⟩ := hL₀ ℓ hℓ
+  exact ⟨h_L, h4, h5, h6, E₀, f, h7, h8⟩
 
 end LGT.GroupElement
 

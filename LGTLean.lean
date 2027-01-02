@@ -1060,6 +1060,7 @@ import LGTLean.Examples.TwoFieldLayerPaths
 import LGTLean.Examples.TwoFieldLevels
 import LGTLean.Examples.TwoFieldLift
 import LGTLean.Examples.TwoFieldOneLevel
+import LGTLean.Examples.TwoFieldPersistence
 import LGTLean.Examples.TwoFieldRegimes
 import LGTLean.Examples.TwoFieldRounding
 import LGTLean.Examples.TwoFieldStuck
@@ -3443,6 +3444,7 @@ import LGTLean.Net.Leakage.Window
 import LGTLean.Net.Leakage.WindowNet
 import LGTLean.Net.LevelBlocks
 import LGTLean.Net.LevelCount
+import LGTLean.Net.LevelPersistence
 import LGTLean.Net.LevelVariance
 import LGTLean.Net.LevelWeights
 import LGTLean.Net.LiebRobinson
