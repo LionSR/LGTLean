@@ -62,8 +62,9 @@ The comparator compares the elaborated statements. If it reports a mismatch alth
 agree, an instance was found by another path under the imports of the solution; the remedy is to
 import the Mathlib module of that instance in `Challenge.lean` as well.
 
-**Validation, 2026-12-25**, with Lean `v4.37.0-rc2` on Linux: the command above completed for each of
-the nine directories with `Lean default kernel accepts the solution` and `Your solution is okay!`.
+**Validation, 2027-01-02**, with Lean `v4.37.0-rc2` on Linux, at the commit that added `PlanarAreaLaw`
+(on top of `d87d5727` of `main`): the command above completed for each of the ten directories with
+`Lean default kernel accepts the solution` and `Your solution is okay!`.
 These runs were made as root and with an existing build directory. The comparator asks for an
 unprivileged user and a clean build when the author of a solution is not trusted, so a check by
 someone else should be made that way.
