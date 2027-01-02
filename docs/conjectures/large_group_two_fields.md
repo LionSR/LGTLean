@@ -194,6 +194,8 @@ With `μτ = 100`, `y = 1.6 · 10⁻⁴`: **`q ≈ 10^{97} K⁶`**, from the fir
 
 **What exists in Lean.** The identity of part A and the count of levels. The bad cells and the phases for two times: `LGT.MatterCells.total_true_le_pow`, `LGT.MatterCells.phase_eq`. The densities on both sides up to `h_c`: `LGT.GroupElement.exists_confinement_higgs_rpow`. The energy of a state at another coupling: `LGT.GroupElement.IsLowest.energy_le_add`. Missing: the history of the ground state as a probability measure, with renewals and marks, the exchange, and the separating surfaces.
 
+**Other dimensions.** The two-sided bound holds on `(ℤ/L)^d` for every `d ≥ 2` (`LGT.GroupElement.exists_groundEnergy_two_fields_dimensions`). The corners for `d ≥ 3` are an argument on paper: section 3.10 of `large_group_quantum_transition.md`.
+
 ## 10. Earlier work
 
 The picture is not new; what is added is a proof, for every finite group of large order and in the Hamiltonian formulation.

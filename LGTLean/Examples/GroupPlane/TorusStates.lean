@@ -312,7 +312,7 @@ theorem exists_torusState {a b E₀ : ℝ} (ha : 0 < a)
         exact pos_of_mul_pos_left hn hN0.le
       have hz1 : ‖z‖ ≠ 0 := fun h0 ↦ by simp [h0] at hz0
       have hL1 : (L : ℝ) ≠ 0 := Nat.cast_ne_zero.2 (NeZero.ne L)
-      rw [excitedPlaquettes, vortexForm]
+      rw [excitedPlaquettes, vortexNumber, vortexForm]
       simp only [h2, h1, hρ0]
       rw [sum_const, card_univ, nsmul_eq_mul, card_plaquettes]
       field_simp

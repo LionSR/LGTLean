@@ -588,6 +588,7 @@ import LGTLean.Examples.LargeAbelianPhaseDiagram
 import LGTLean.Examples.LargeAbelianPhases
 import LGTLean.Examples.LargeAbelianTwoPhases
 import LGTLean.Examples.LargeGroupCrossover
+import LGTLean.Examples.LargeGroupDimensions
 import LGTLean.Examples.LargeGroupGap
 import LGTLean.Examples.LargeGroupHiggsLine
 import LGTLean.Examples.LargeGroupHiggsStates
@@ -1242,6 +1243,7 @@ import LGTLean.Gauge.Lattices.HypercubicOverlapBound
 import LGTLean.Gauge.Lattices.HypercubicParallelPlanes
 import LGTLean.Gauge.Lattices.HypercubicPlaquettePairs
 import LGTLean.Gauge.Lattices.HypercubicShortLoops
+import LGTLean.Gauge.Lattices.HypercubicSquareCount
 import LGTLean.Gauge.Lattices.HypercubicTermBalls
 import LGTLean.Gauge.Lattices.HypercubicTorus
 import LGTLean.Gauge.Lattices.HypercubicTorusBridgeless
@@ -1835,6 +1837,7 @@ import LGTLean.Models.PureGauge.DoubleEncoder
 import LGTLean.Models.PureGauge.DoubleLogic
 import LGTLean.Models.PureGauge.DoublePreparation
 import LGTLean.Models.PureGauge.ElectricEnergies
+import LGTLean.Models.PureGauge.LargeGroupEnergy
 import LGTLean.Models.PureGauge.LoopNorm
 import LGTLean.Models.PureGauge.MagneticGroundSpace
 import LGTLean.Models.PureGauge.MagneticSpectrum
