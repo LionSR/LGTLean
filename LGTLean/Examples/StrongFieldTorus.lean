@@ -39,10 +39,6 @@ Higgs region are connected is due to E. Fradkin and S. H. Shenker for the Euclid
 
 open Finset
 
-set_option linter.unusedDecidableInType false
-set_option linter.unusedFintypeInType false
-set_option linter.unusedSectionVars false
-
 noncomputable section
 
 namespace LGT.GroupElement
@@ -102,6 +98,7 @@ variable (G) in
 /-- The gap in the strong fields. -/
 def strongGap (p : ℝ × ℝ) : ℝ := 4 / 5 * linkGap (Fintype.card G) p.1 p.2
 
+omit [Group G] [DecidableEq G] in
 theorem IsStrong.gap_pos {b J : ℝ} {p : ℝ × ℝ} (h : IsStrong G b J p) : 0 < strongGap G p :=
   mul_pos (by norm_num) h.2.1
 
@@ -129,14 +126,17 @@ theorem IsStrong.hasOneLevel_square {b J : ℝ} {p : ℝ × ℝ} (h : IsStrong G
     [NeZero L] : HasOneLevelGap (torusTwoFieldHamiltonian G L p.1 b J p.2) (strongGap G p) :=
   h.hasOneLevel L L
 
+omit [DecidableEq G] in
 theorem one_le_card : (1 : ℝ) ≤ Fintype.card G := Nat.one_le_cast.2 Fintype.card_pos
 
+omit [DecidableEq G] in
 /-- **Far from the diagonal**, with a constant that does not depend on the group. -/
 theorem isStrong_of_abs_sub {b J : ℝ} {p : ℝ × ℝ} (h1 : 0 ≤ p.1) (h2 : 0 ≤ p.2) (h3 : p.1 ≠ p.2)
     (h4 : 160 * Real.exp 1 * max |b| |J| ≤ |p.1 - p.2|) : IsStrong G b J p := by
   have h5 := abs_sub_le_linkGap (zero_le_one.trans (one_le_card (G := G))) h1 h2
   exact ⟨⟨h1, h2⟩, (abs_pos.2 (sub_ne_zero.2 h3)).trans_le h5, h4.trans h5⟩
 
+omit [Group G] [DecidableEq G] in
 /-- **Far from the origin.** -/
 theorem isStrong_of_radius [Nontrivial G] {b J : ℝ} {p : ℝ × ℝ} (h1 : 0 ≤ p.1) (h2 : 0 ≤ p.2)
     (h3 : 0 < p.1 ^ 2 + p.2 ^ 2)
@@ -149,6 +149,7 @@ theorem isStrong_of_radius [Nontrivial G] {b J : ℝ} {p : ℝ × ℝ} (h1 : 0 �
     mul_pos (Real.sqrt_pos.2 (by positivity)) (Real.sqrt_pos.2 h3)
   exact ⟨⟨⟨h1, h2⟩, h6.trans_le h5, h4.trans h5⟩, mul_le_mul_of_nonneg_left h5 (by norm_num)⟩
 
+omit [DecidableEq G] in
 /-- **The strong fields are connected**, for every finite group: two points are joined by a path of
 strong fields on which the gap is never less than the smaller one of the gaps at the ends. -/
 theorem IsStrong.exists_path {b J : ℝ} {p p' : ℝ × ℝ} (h : IsStrong G b J p)

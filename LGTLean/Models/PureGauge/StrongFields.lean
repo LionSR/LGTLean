@@ -47,10 +47,6 @@ link: a gauge transformation permutes the values of each link.
 open Finset Matrix ManyBody
 open scoped Matrix.Norms.L2Operator ComplexOrder
 
-set_option linter.unusedDecidableInType false
-set_option linter.unusedFintypeInType false
-set_option linter.unusedSectionVars false
-
 noncomputable section
 
 namespace LGT
@@ -280,6 +276,7 @@ theorem exists_link_gap {a h : ℝ} (ha : 0 ≤ a) (hh : 0 ≤ h)
 
 variable {V E P : Type} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E] [Fintype P]
 
+omit [Group G] in
 /-- An operator at one link. -/
 theorem piKronecker_single_mulVec (e : E) (M : Matrix G G ℂ)
     (f : (E → G) → ℂ) (g : E → G) :
@@ -321,10 +318,12 @@ theorem piKronecker_single_mulVec (e : E) (M : Matrix G G ℂ)
 def permMatrix (π : E → Equiv.Perm G) : Matrix (E → G) (E → G) ℂ :=
   .of fun g g' ↦ if g' = fun e ↦ π e (g e) then 1 else 0
 
+omit [Group G] in
 theorem permMatrix_mulVec (π : E → Equiv.Perm G) (f : (E → G) → ℂ) (g : E → G) :
     (permMatrix π *ᵥ f) g = f fun e ↦ π e (g e) := by
   simp [permMatrix, mulVec, dotProduct]
 
+omit [Group G] [Fintype G] [DecidableEq E] in
 theorem conjTranspose_permMatrix (π : E → Equiv.Perm G) :
     (permMatrix π)ᴴ = permMatrix fun e ↦ (π e)⁻¹ := by
   ext g g'
@@ -351,6 +350,7 @@ theorem norm_permMatrix_le (π : E → Equiv.Perm G) : ‖permMatrix π‖ ≤ 1
   rw [star_eq_conjTranspose, h1, show ‖(1 : Matrix (E → G) (E → G) ℂ)‖ = 1 from norm_one] at h2
   nlinarith [norm_nonneg (permMatrix π)]
 
+omit [Group G] in
 theorem permMatrix_mem_supported {D : Finset E} {π : E → Equiv.Perm G} (hπ : ∀ e ∉ D, π e = 1) :
     permMatrix π ∈ supportedOperators (fun _ : E ↦ G) D := by
   refine ⟨fun σ τ ⟨e, he, hne⟩ ↦ ?_, fun σ τ σ' τ' h1 h2 h3 h4 ↦ ?_⟩
@@ -405,6 +405,7 @@ def linkPerm (v : V) (k : G) (e : E) : Equiv.Perm G :=
   (Equiv.mulLeft ((Pi.mulSingle v k : V → G) (Λ.src e))).trans
     (Equiv.mulRight ((Pi.mulSingle v k : V → G) (Λ.dst e))⁻¹)
 
+omit [Fintype G] [DecidableEq G] [Fintype V] [Fintype E] [DecidableEq E] in
 theorem linkPerm_apply (v : V) (k : G) (g : E → G) :
     (fun e ↦ linkPerm Λ v k e (g e)) = gaugeAct (Λ := Λ) (Pi.mulSingle v k) g := rfl
 
@@ -412,6 +413,7 @@ theorem linkPerm_apply (v : V) (k : G) (g : E → G) :
 def vertexMatrix (v : V) : Matrix (E → G) (E → G) ℂ :=
   (Fintype.card G : ℂ)⁻¹ • ∑ k : G, permMatrix (linkPerm Λ v k)
 
+omit [Fintype V] [Fintype P] in
 theorem flatMatrix_mem (p : P) : flatMatrix (G := G) Λ plaq p ∈
     supportedOperators (fun _ : E ↦ G) (termLinks Λ plaq (.inl p)) := by
   refine ManyBody.diagonal_mem_supportedOperators (X := fun _ : E ↦ G)
@@ -421,6 +423,7 @@ theorem flatMatrix_mem (p : P) : flatMatrix (G := G) Λ plaq p ∈
     rw [Lattice.Path.links_eq_toFinset_linkList]
     exact List.mem_toFinset.2 he)]
 
+omit [Fintype V] [Fintype P] in
 theorem vertexMatrix_mem (v : V) : vertexMatrix (G := G) Λ v ∈
     supportedOperators (fun _ : E ↦ G) (termLinks Λ plaq (.inr v)) := by
   refine StarSubalgebra.smul_mem _ (sum_mem fun k _ ↦ permMatrix_mem_supported fun e he ↦ ?_) _
@@ -429,11 +432,13 @@ theorem vertexMatrix_mem (v : V) : vertexMatrix (G := G) Λ v ∈
   ext x
   simp [linkPerm, Pi.mulSingle_eq_of_ne h1.1, Pi.mulSingle_eq_of_ne h1.2]
 
+omit [Fintype V] [DecidableEq V] [Fintype P] in
 theorem norm_flatMatrix_le (p : P) : ‖flatMatrix (G := G) Λ plaq p‖ ≤ 1 := by
   rw [flatMatrix, l2_opNorm_diagonal]
   refine (pi_norm_le_iff_of_nonneg zero_le_one).2 fun g ↦ ?_
   split_ifs <;> simp
 
+omit [Fintype V] in
 theorem norm_vertexMatrix_le (v : V) : ‖vertexMatrix (G := G) Λ v‖ ≤ 1 := by
   have hq : (0 : ℝ) < Fintype.card G := Nat.cast_pos.2 Fintype.card_pos
   rw [vertexMatrix, norm_smul, norm_inv, Complex.norm_natCast, inv_mul_le_iff₀ hq, mul_one]
@@ -450,6 +455,7 @@ def strongTerms (b J : ℝ) : Interaction (fun _ : E ↦ G) (termLinks Λ plaq) 
     exacts [StarSubalgebra.smul_mem _ (flatMatrix_mem Λ plaq p) _,
       StarSubalgebra.smul_mem _ (vertexMatrix_mem Λ plaq v) _]
 
+omit [Fintype V] [Fintype P] in
 theorem norm_strongTerms_le (b J : ℝ) (i : P ⊕ V) :
     ‖(strongTerms G Λ plaq b J).term i‖ ≤ max |b| |J| := by
   rcases i with p | v
