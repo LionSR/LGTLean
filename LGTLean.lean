@@ -1004,6 +1004,7 @@ import LGTLean.Examples.TorusUnitCell
 import LGTLean.Examples.TorusWindingLoops
 import LGTLean.Examples.TwistedIsingTrace
 import LGTLean.Examples.TwoColourDensity
+import LGTLean.Examples.TwoFieldLift
 import LGTLean.Examples.U1Square
 import LGTLean.Examples.UnitaryGauge
 import LGTLean.Examples.UnitaryLogarithm
