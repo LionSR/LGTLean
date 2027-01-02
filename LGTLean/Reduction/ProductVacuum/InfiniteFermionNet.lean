@@ -382,38 +382,49 @@ theorem tailEnergy_sub (u : 𝔼 → κ → ℝ) {x y : 𝔼 → κ} {Y : Finset
   rw [Finset.sum_subset (Finset.subset_union_right : Y ⊆ T) fun e _ he ↦ by rw [h e he, sub_self]]
   exact Finset.sum_congr rfl fun e _ ↦ by rw [h1]; ring
 
+/-- The bounded functions of the energies of the sites of `Y` are operators on `Y`. -/
+theorem mulOp_sum_mem_stringRegion (u : 𝔼 → κ → ℝ) (Y : Finset 𝔼) (θ : ℝ → ℝ)
+    (hθ : ∀ a, |θ a| ≤ 1) :
+    mulOp (fun x : 𝔼 → κ ↦ θ (∑ e ∈ Y, u e (x e))) 1 (fun _ ↦ hθ _) ∈ stringRegion p N Y :=
+  mulOp_mem_stringRegion _ fun x x' h ↦
+    congrArg θ (Finset.sum_congr rfl fun e he ↦ by rw [h e he])
+
+/-- The functions of the energies of the other sites commute with the operators on `Y`. -/
+theorem commute_mulOp_tailEnergy_sub (u : 𝔼 → κ → ℝ) (Y : Finset 𝔼) (θ : ℝ → ℝ)
+    (hθ : ∀ a, |θ a| ≤ 1) {A : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ} (hA : A ∈ stringRegion p N Y) :
+    Commute (mulOp (fun x : 𝔼 → κ ↦ θ (tailEnergy u x - ∑ e ∈ Y, u e (x e))) 1 fun _ ↦ hθ _)
+      A := by
+  refine ext_ketL2_apply fun x y ↦ ?_
+  classical
+  have h1 : (A * mulOp (fun k ↦ θ (tailEnergy u k - ∑ e ∈ Y, u e (k e))) 1 fun _ ↦ hθ _)
+      (ketL2 y) x = θ (tailEnergy u y - ∑ e ∈ Y, u e (y e)) * A (ketL2 y) x := by
+    have h2 : mulOp (fun k ↦ θ (tailEnergy u k - ∑ e ∈ Y, u e (k e))) 1 (fun _ ↦ hθ _)
+        (ketL2 y) = (θ (tailEnergy u y - ∑ e ∈ Y, u e (y e)) : ℂ) • ketL2 y := by
+      refine lp.ext (funext fun z ↦ ?_)
+      rw [mulOp_apply, lp.coeFn_smul, Pi.smul_apply, smul_eq_mul, ketL2_apply]
+      split_ifs with hz
+      · rw [hz]
+      · rw [mul_zero, mul_zero]
+    change A (mulOp _ _ _ (ketL2 y)) x = _
+    rw [h2, map_smul, lp.coeFn_smul, Pi.smul_apply, smul_eq_mul]
+  rw [h1]
+  change mulOp (fun k ↦ θ (tailEnergy u k - ∑ e ∈ Y, u e (k e))) 1 (fun _ ↦ hθ _)
+    (A (ketL2 y)) x = _
+  rw [mulOp_apply]
+  by_cases h3 : ∃ e ∉ Y, x e ≠ y e
+  · rw [apply_eq_zero_of_mem_stringRegion hA h3, mul_zero, mul_zero]
+  · push Not at h3
+    have h4 := tailEnergy_sub u h3
+    rw [Finset.sum_sub_distrib] at h4
+    rw [show tailEnergy u x - ∑ e ∈ Y, u e (x e) = tailEnergy u y - ∑ e ∈ Y, u e (y e) by
+      linarith]
+
 /-- **The energies of the sites are on-site** for the net of the even operators, bounded or not. -/
 theorem isOnSite_tailEnergy (hN : IsOddOrder (X := fun _ : 𝔼 ↦ κ) p (inString N))
     (u : 𝔼 → κ → ℝ) : IsOnSite (stringNet hN) (tailEnergy u) :=
-  .of_add fun Y ↦ by
-    refine ⟨fun k ↦ ∑ e ∈ Y, u e (k e), fun k ↦ tailEnergy u k - ∑ e ∈ Y, u e (k e),
-      fun k ↦ (add_sub_cancel _ _).symm, fun θ hθ ↦ ?_, fun θ hθ A hA ↦ ?_⟩
-    · exact mulOp_mem_stringRegion _ fun x x' h ↦
-        congrArg θ (Finset.sum_congr rfl fun e he ↦ by rw [h e he])
-    · refine ext_ketL2_apply fun x y ↦ ?_
-      classical
-      have h1 : (A * mulOp (fun k ↦ θ (tailEnergy u k - ∑ e ∈ Y, u e (k e))) 1 fun _ ↦ hθ _)
-          (ketL2 y) x = θ (tailEnergy u y - ∑ e ∈ Y, u e (y e)) * A (ketL2 y) x := by
-        have h2 : mulOp (fun k ↦ θ (tailEnergy u k - ∑ e ∈ Y, u e (k e))) 1 (fun _ ↦ hθ _)
-            (ketL2 y) = (θ (tailEnergy u y - ∑ e ∈ Y, u e (y e)) : ℂ) • ketL2 y := by
-          refine lp.ext (funext fun z ↦ ?_)
-          rw [mulOp_apply, lp.coeFn_smul, Pi.smul_apply, smul_eq_mul, ketL2_apply]
-          split_ifs with hz
-          · rw [hz]
-          · rw [mul_zero, mul_zero]
-        change A (mulOp _ _ _ (ketL2 y)) x = _
-        rw [h2, map_smul, lp.coeFn_smul, Pi.smul_apply, smul_eq_mul]
-      rw [h1]
-      change mulOp (fun k ↦ θ (tailEnergy u k - ∑ e ∈ Y, u e (k e))) 1 (fun _ ↦ hθ _)
-        (A (ketL2 y)) x = _
-      rw [mulOp_apply]
-      by_cases h3 : ∃ e ∉ Y, x e ≠ y e
-      · rw [apply_eq_zero_of_mem_stringRegion hA h3, mul_zero, mul_zero]
-      · push Not at h3
-        have h4 := tailEnergy_sub u h3
-        rw [Finset.sum_sub_distrib] at h4
-        rw [show tailEnergy u x - ∑ e ∈ Y, u e (x e) = tailEnergy u y - ∑ e ∈ Y, u e (y e) by
-          linarith]
+  .of_add fun Y ↦ ⟨fun k ↦ ∑ e ∈ Y, u e (k e), fun k ↦ tailEnergy u k - ∑ e ∈ Y, u e (k e),
+    fun _ ↦ (add_sub_cancel _ _).symm, mulOp_sum_mem_stringRegion u Y,
+      fun θ hθ _ hA ↦ commute_mulOp_tailEnergy_sub u Y θ hθ hA⟩
 
 end FluxTail
 

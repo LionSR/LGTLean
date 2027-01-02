@@ -12,8 +12,8 @@ import LGTLean.Models.YangMills.StringTerms
 Let `Λ'` be a part of the lattice `Λ`, finite or infinite, for example a torus with its vertices in
 a fundamental domain of `ℤ^D` and with links across its boundary that are added to `Λ`. The
 configurations of `Λ'` are extended by a fixed configuration `y` in which the vertices of `Λ`
-outside `Λ'` are even. Let the string of every vertex of `Λ'` in `Λ` meet `Λ'` in its string in
-`Λ'`. It may pass through other vertices. Then the plaquettes and the hopping terms of `Λ'` in `Λ`
+outside `Λ'` that are in strings of vertices of `Λ'` are even. Let the string of every vertex of
+`Λ'` in `Λ` meet `Λ'` in its string in `Λ'`. It may pass through other vertices. Then the plaquettes and the hopping terms of `Λ'` in `Λ`
 map the extended states to the extensions of their images in `Λ'`
 (`LGT.YangMills.MatterSites.IsFermionMatter.stringCoupling_extend`).
 
@@ -84,7 +84,7 @@ theorem jwStringOn_basis_eq_prod (h : IsFermionMatter bm matter τ q) (T : Finse
 
 /-- **The string of a vertex of the part.** -/
 theorem jwStringOn_extend (h : IsFermionMatter bm matter τ q)
-    (hy : ∀ w ∉ Set.range iV, q w (y (.inr w)).2 = 1) {T : Finset V} {T' : Finset V'}
+    {T : Finset V} (hy : ∀ w ∈ T, w ∉ Set.range iV → q w (y (.inr w)).2 = 1) {T' : Finset V'}
     (hT : ∀ v, iV v ∈ T ↔ v ∈ T') (x : (E' ⊕ V' → κ × m) →₀ ℂ) :
     (𝐒).jwStringOn τ T (𝐉 x) = 𝐉 ((𝐒').jwStringOn (fun v ↦ τ (iV v)) T' x) := by
   classical
@@ -103,7 +103,7 @@ theorem jwStringOn_extend (h : IsFermionMatter bm matter τ q)
           · cases h
           · exact (Finset.mem_filter.1 hw).2 ⟨v', Sum.inr.inj h⟩
         rw [extendEmb_apply_of_notMem _ _ _ h1]
-        exact hy w (Finset.mem_filter.1 hw).2
+        exact hy w (Finset.mem_filter.1 hw).1 (Finset.mem_filter.1 hw).2
     have h5 : T.filter (fun w ↦ w ∈ Set.range iV) = T'.map iV := by
       ext w
       simp only [Finset.mem_filter, Finset.mem_map]
@@ -132,7 +132,7 @@ theorem matterAlg_extendFinsupp (v : V') (A : Module.End ℂ Mm) (x : (E' ⊕ V'
 
 /-- **A hop along a link of the part.** -/
 theorem hopThrough_extend (h : IsFermionMatter bm matter τ q)
-    (hy : ∀ w ∉ Set.range iV, q w (y (.inr w)).2 = 1)
+    (hy : ∀ v, ∀ w ∈ N (iV v), w ∉ Set.range iV → q w (y (.inr w)).2 = 1)
     (hN : ∀ v w, iV w ∈ N (iV v) ↔ w ∈ N' v) (e : E') (v w : V')
     (U : Matrix n n (Module.End ℂ (Space D))) (x : (E' ⊕ V' → κ × m) →₀ ℂ) :
     hopThrough b bm Λ matter τ N (iE e) (iV v) (iV w) U (𝐉 x) =
@@ -144,10 +144,10 @@ theorem hopThrough_extend (h : IsFermionMatter bm matter τ q)
         𝐉 ((linkAlg V' b bm e (U i j) * ((𝐒').jwStringOn (fun v ↦ τ (iV v)) (N' w) *
           matterAlg E' b bm w ((matter (iV w)).ψ j))) x) := fun j ↦ by
     rw [mul_apply_eq_comp, mul_apply_eq_comp, matterAlg_extendFinsupp,
-      h.jwStringOn_extend (Λ' := Λ') hy (hN w), linkAlg_extendFinsupp]
+      h.jwStringOn_extend (Λ' := Λ') (hy w) (hN w), linkAlg_extendFinsupp]
     rfl
   rw [mul_apply_eq_comp, LinearMap.sum_apply, Finset.sum_congr rfl fun j _ ↦ h1 j, ← map_sum,
-    mul_apply_eq_comp, matterAlg_extendFinsupp, h.jwStringOn_extend (Λ' := Λ') hy (hN v),
+    mul_apply_eq_comp, matterAlg_extendFinsupp, h.jwStringOn_extend (Λ' := Λ') (hy v) (hN v),
     mul_apply_eq_comp, mul_apply_eq_comp, LinearMap.sum_apply]
 
 /-- **A Wilson line of the part.** -/
@@ -185,13 +185,13 @@ theorem wilsonLoop_extend {v : V} {v' : V'} (p : Λ.Path v v) (p' : Λ'.Path v' 
 
 /-- **The plaquettes and the hopping terms of a part of the lattice** map the extension of a state
 of the part to the extension of its image: the part `Λ'` of `Λ` has the plaquettes `iP p`, the
-string of a vertex of `Λ'` in `Λ` meets `Λ'` in its string in `Λ'`, and the vertices outside `Λ'`
-are even in the configuration `y`. -/
+string of a vertex of `Λ'` in `Λ` meets `Λ'` in its string in `Λ'`, and the other vertices of the
+string are even in the configuration `y`. -/
 theorem stringCoupling_extend (h : IsFermionMatter bm matter τ q)
     (hU : IsUnitaryLink b f (linkU D) (linkUrev D)) (hΛ : IsSublattice Λ Λ' iV iE) {iP : P' → P}
     (hP : ∀ p, (plaq (iP p)).2.steps = (plaq' p).2.steps.map (Prod.map iE id))
     (hβ : ∀ p, β (iP p) = β' p) (ht : ∀ e, t (iE e) = t' e)
-    (hy : ∀ w ∉ Set.range iV, q w (y (.inr w)).2 = 1)
+    (hy : ∀ v, ∀ w ∈ N (iV v), w ∉ Set.range iV → q w (y (.inr w)).2 = 1)
     (hN : ∀ v w, iV w ∈ N (iV v) ↔ w ∈ N' v) (hN0 : ∀ v, v ∉ N v) (i : P' ⊕ E') :
     Extends (siteEmb iV iE) y (stringCoupling b bm Λ matter τ N plaq β t (Sum.map iP iE i))
       (stringCoupling b bm Λ' (fun v ↦ matter (iV v)) (fun v ↦ τ (iV v)) N' plaq' β' t' i) := by
