@@ -433,9 +433,9 @@ theorem exists_twoField_tori {a b J : ℝ} (ha : 0 < a) (hb : 0 ≤ b) (hJ : 0 <
     tendsto_id, hf, fun n E f hf ↦ hLP n E f hf⟩
 
 /-- **Coexistence of confinement and the Higgs regime on the infinite plane, for every finite group
-of large order.** For `K` and `0 < ε ≤ 1/2` there is `q₀` such that for every finite group `G` with
-`q ≥ q₀` elements, abelian or not, and all `a, b, J > 0` with `b < 2a` and `max(a, J)` at most
-`K` times the least of `a`, `b`, `J`, `2a - b` there are a function `e` and a coupling `h_c > 0`
+of large order.** For `0 < ε ≤ 1/2` there is `q₀` such that for every finite group `G` with `q ≥ q₀`
+elements, abelian or not, and all `a, b, J > 0` with `b < 2a` and `max(a, J)` at most `q^(1/200)`
+times the least of `a`, `b`, `J`, `2a - b` there are a function `e` and a coupling `h_c > 0`
 with `|h_c - (2a + J - b)/2| ≤ (2a + J)/√q` such that
 
 * `e h` is the limit of the lowest energy per vertex of the tori, for all `h ≥ 0`; all its slopes
@@ -444,10 +444,10 @@ with `|h_c - (2a + J - b)/2| ≤ (2a + J)/√q` such that
   `ω₂`, both invariant under the translations, with `ω₁(1 - Q_p) ≥ 1 - ε` and
   `ω₁(1 - P'_e) ≥ 1 - ε` for every plaquette `p` and every link `e`, and `ω₂(1 - Q_p) ≤ ε` and
   `ω₂(1 - P'_e) ≤ ε`. -/
-theorem exists_confinement_higgs_states (K : ℝ) {ε : ℝ} (hε : 0 < ε) (hε2 : ε ≤ 1 / 2) : ∃ q₀ : ℕ,
+theorem exists_confinement_higgs_states {ε : ℝ} (hε : 0 < ε) (hε2 : ε ≤ 1 / 2) : ∃ q₀ : ℕ,
     ∀ (G : Type*) [Group G] [Fintype G] [DecidableEq G], q₀ ≤ Fintype.card G →
     ∀ a b J : ℝ, 0 < a → 0 < b → 0 < J → b < 2 * a →
-    max a J ≤ K * min (min (min a b) J) (2 * a - b) →
+    max a J ≤ (Fintype.card G : ℝ) ^ (1 / 200 : ℝ) * min (min (min a b) J) (2 * a - b) →
     ∃ (e : ℝ → ℝ) (h_c : ℝ),
       (∀ h, 0 ≤ h → ∀ E₀ : ℕ → ℝ, (∀ (L : ℕ) [NeZero L], 2 ≤ L →
         ∃ f : EuclideanSpace ℂ ((ZMod L × ZMod L) × Bool → G), IsLowest a b J h (E₀ L) f) →
@@ -461,27 +461,25 @@ theorem exists_confinement_higgs_states (K : ℝ) {ε : ℝ} (hε : 0 < ε) (hε
         (∀ z X, ω₁ (translate G z X) = ω₁ X ∧ ω₂ (translate G z X) = ω₂ X) ∧
         (∀ v, 1 - ε ≤ (ω₁ (excited G v)).re ∧ (ω₂ (excited G v)).re ≤ ε) ∧
         ∀ l, 1 - ε ≤ (ω₁ (nonunit G l)).re ∧ (ω₂ (nonunit G l)).re ≤ ε := by
-  obtain ⟨q₁, hq₁⟩ := exists_confinement_higgs (max K 0) (ε := ε / 4) (by positivity)
+  obtain ⟨q₁, hq₁⟩ := exists_confinement_higgs_rpow (ε := ε / 4) (by positivity)
     (by linarith)
-  obtain ⟨n, hn⟩ := exists_nat_gt ((24 * max K 0 / ε + 1) ^ 2)
+  obtain ⟨n, hn⟩ := exists_mul_rpow_le (24 / ε)
   refine ⟨max q₁ n, fun G _ _ _ hG a b J ha hb hJ hab hK ↦ ?_⟩
   set s := min (min (min a b) J) (2 * a - b) with hs
   have hs0 : 0 < s := lt_min (lt_min (lt_min ha hb) hJ) (by linarith)
   have hs1 : s ≤ min (min a b) J := min_le_left _ _
-  have hK' : max a J ≤ max K 0 * s :=
-    hK.trans (mul_le_mul_of_nonneg_right (le_max_left _ _) hs0.le)
-  have hK0 : 0 ≤ max K 0 := le_max_right _ _
+  set Q := (Fintype.card G : ℝ) ^ (1 / 200 : ℝ) with hQ
+  have hK' : max a J ≤ Q * s := hK
+  have hK0 : 0 ≤ Q := by positivity
   obtain ⟨e, c, h1, h2, h3, h4, h5, h6⟩ := hq₁ G ((le_max_left _ _).trans hG) a b J ha hb hJ hab
     (hK'.trans (mul_le_mul_of_nonneg_left hs1 hK0))
   have hq : (0 : ℝ) < Fintype.card G := Nat.cast_pos.2 Fintype.card_pos
   have hsq : 0 < √(Fintype.card G : ℝ) := Real.sqrt_pos.2 hq
-  have hqn : 24 * max K 0 / ε + 1 ≤ √(Fintype.card G : ℝ) := by
-    refine Real.le_sqrt_of_sq_le (hn.le.trans ?_)
-    exact Nat.cast_le.2 ((le_max_right _ _).trans hG)
+  have hqn : 24 / ε * Q ≤ √(Fintype.card G : ℝ) := hn _ ((le_max_right _ _).trans hG)
   -- the error of the densities
   have h8 : (2 * a + J) / (√(Fintype.card G) * s) ≤ ε / 8 := by
     rw [div_le_iff₀ (by positivity)]
-    have k1 : 24 * max K 0 / ε ≤ √(Fintype.card G : ℝ) := by linarith
+    have k1 : 24 * Q / ε ≤ √(Fintype.card G : ℝ) := by rwa [mul_div_right_comm]
     rw [div_le_iff₀ hε] at k1
     have k2 := mul_le_mul_of_nonneg_right k1 hs0.le
     have k3 := (le_max_left a J).trans hK'

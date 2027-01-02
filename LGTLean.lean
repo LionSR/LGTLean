@@ -592,6 +592,7 @@ import LGTLean.Examples.LargeGroupGap
 import LGTLean.Examples.LargeGroupHiggsLine
 import LGTLean.Examples.LargeGroupHiggsStates
 import LGTLean.Examples.LargeGroupLineEnds
+import LGTLean.Examples.LargeGroupLineLength
 import LGTLean.Examples.LargeGroupPlaneStates
 import LGTLean.Examples.LargeGroupTransition
 import LGTLean.Examples.LargeGroupTwoFields
