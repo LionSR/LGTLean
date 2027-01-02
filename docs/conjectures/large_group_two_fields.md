@@ -146,26 +146,28 @@ One renewal in a slab is not enough: after the exchange a cell of `S` may have n
 
 **Consequence.** With section 6 and `LGT.GroupElement.exists_hasDerivAt_energy`: at most two levels below `E₀ + g/2` for every `h`, and no uniform gap above one level in any neighbourhood of `h_c`, since the energy has a corner there. So near `h_c` there are, for some couplings and arbitrarily large `L`, exactly two low levels.
 
-### The constants of part A: an estimate by hand
+### The constants of part A
 
-None of this is proved, and the numbers marked *guess* are not computed. The purpose is to see which step costs which power of `q`. Let `μ` be the least of `a`, `b`, `J`, `2a - b`.
+**The counting lemma (in Lean).** Let runs be the time intervals in which a line keeps its value, and let the constraints that are satisfied at some time be conditions on the values of the runs. Each constraint determines the value of any one of its runs from the others. *If `ξ_x ≤ 1` are numbers for the runs with `1/q ≤ Π_{x in c} ξ_x` for each constraint `c` of a family, then the part of the values that satisfy the family is at most `Π_x ξ_x`, over all runs that occur in it* (`LGT.ConstraintCount.card_sat_le`). So a cluster of constraints is never worse than one constraint. *Proof.* Add the constraints one after the other; one with a new run costs a factor `1/q`, and its new runs are paid for by this. ∎ The order is not the order in time: one value may satisfy three constraints at once, and the count in section 5, with up to 9 new runs for one special value, allows this. This is why it has the exponent `1/72`.
 
-| step | cost for one bad cell | remark |
-|---|---|---|
-| wrong types or an unsatisfied constraint during half a slab | `e^{-μτ/8}` | the constant 1/4 of section 4 |
-| a line of no constraint without a renewal in half a slab | `e^{-μτ/8}` | `e^{-μτ/2}`, and a vertex is in 4 cells |
-| beginning or end of a constrained run, with the count of section 5 | `A σ^{1/72}` | at most 18 ends for one special renewal, and an end is in at most 4 cells |
-| the same with a better count | `A σ^{1/20}` | one true `T_e` has 3 lines with 6 ends; these are in `2·2 + 4·4 = 20` cells. A flat plaquette: `4·2·2 = 16`. That clusters of constraints are not worse is *not proved* |
-| two good neighbours of different kinds | no new power | one of them, or a cell next to both, contains an end of a run |
+**What one constraint spoils.** An end of a run of a link is in 2 cells, and one of a vertex in 4. A true `T_e` has a link and two vertices with 6 ends, in at most `2·2 + 4·4 = 20` cells; a flat plaquette has 4 links with 8 ends, in at most 16 cells.
 
-Here `σ ≈ 10 K μτ/q` is the weight of one special renewal: at most 5 special values, at a rate of at most `Kμ`. `A` is for the number of the patterns; `A = 20` is a *guess*.
+**The estimate that follows** is by hand and not proved. Let `μ` be the least of `a`, `b`, `J`, `2a - b`, `τ` the length of a slab, `r = Kμτ` a bound for the rate of the ends of runs for a line and a slab, and
 
-* **The length of the slab** need not grow with `q`. `μτ = 100` makes the first two rows about `4 · 10⁻⁶`. The choice `τ ~ log q/μ` in section 5 was made to have powers of `1/q` everywhere.
-* **Chains.** A cell that is bad only because of a neighbour has an end of a run at a distance of at most one. So one counts chains of the other bad cells with steps of at most 3, and there are `7³ - 1 = 342` of these; a chain over a distance `n` has at least `n/3` such cells. With three copies one needs `3 · 342 · (cost) < 1`, say `1/2`.
-* **The result.** With `σ^{1/20}` and `A = 20`: `q ≈ 10^{95} K`; with `A = 10` or `50`: `10^{89} K`, `10^{103} K`. With `σ^{1/72}` and `A = 20`: about `10^{335} K`. For comparison, the present proof of the corner needs more than `10^{22000}`.
-* **The corner** uses the same bad cells. It needs in addition that two cells are in different phases with a probability of at most about `ε²`; for `ε = 1/4` this is a condition of the same size.
+* `z` the cost of a bad cell that is needed: `3 · 342 · z ≤ 1/2`. The 3 is for the copies. A cell that is bad only by a neighbour of the other kind has an end of a run at a distance of at most one, so one counts chains of the other bad cells with steps of at most 3, which are `7³ - 1 = 342`;
+* `y` the factor for a cell with an end of a run, and `η` that for a cell with a line without renewal or with wrong types for half a slab, `η ≈ 16 e^{-μτ/8}`. Then `z ≤ e^s (y + η)`, where `s` is the next sum;
+* `ξ_l`, `ξ_v` the factors that pay for the place of an end of a run, and for the choice of the constraints that begin there, at most `2³` and `2⁴` subsets: `s = 2 · 8 r ξ_l + 16 r ξ_v`, for two links and one vertex for each cell in a slab.
 
-So the cost is a fixed power of `q` for each cell, and the exponent is decided by one lemma: how many cells can contain an end of a run for one special renewal. This lemma should be done first. The bound `q ~ 10^{100}` is at the limit of the method with these cells; much smaller `q` would need larger cells or a computer.
+By the lemma it is enough that `1/q ≤ y^{20} ξ_l² ξ_v⁴` and `1/q ≤ y^{16} ξ_l⁸`. With `s = 1` and `ξ_l = 1/(48r)`, `ξ_v = 1/(24r)`:
+
+> `q ≥ max( y^{-20} (48r)² (24r)⁴, y^{-16} (48r)⁸ )`.
+
+With `μτ = 100`, `y = 1.6 · 10⁻⁴`: **`q ≈ 10^{97} K⁶`**, from the first term; the second one is `10^{90} K⁸`, which is larger only for `K > 10^{3.5}`. The present proof of the corner needs more than `10^{22000}`.
+
+* The length of the slab need not grow with `q`; the choice `τ ~ log q/μ` of section 5 was made to have powers of `1/q` everywhere.
+* **The step that costs it**: 76 of the 97 digits are `y^{-20}`, one power of `q` for 20 cells, each of which has to cost `10^{-3.8}`. The other 21 are for the places of the ends.
+* What would change the numbers: fewer spoiled cells for one `T_e`, as its two vertices have 16 of the 20; a better count than 342 for the chains; fewer copies. The corner uses the same bad cells and needs a cost of the same size.
+* A first version of this estimate, without the places of the ends, gave `10^{95} K`.
 
 ### Part B: one level for `h ≠ h_c`
 

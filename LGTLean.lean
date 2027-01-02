@@ -2879,6 +2879,7 @@ import LGTLean.Net.ConditionalProjection
 import LGTLean.Net.ConfigurationSpace
 import LGTLean.Net.ConnectedColouring
 import LGTLean.Net.ConservedLabel
+import LGTLean.Net.ConstraintCount
 import LGTLean.Net.ContinuousDepth
 import LGTLean.Net.ContourConnected
 import LGTLean.Net.ContourFields
