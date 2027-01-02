@@ -5121,6 +5121,7 @@ import LGTLean.Reduction.ProductVacuum.EnergySplitting
 import LGTLean.Reduction.ProductVacuum.EntropyBound
 import LGTLean.Reduction.ProductVacuum.ExchangeDressing
 import LGTLean.Reduction.ProductVacuum.ExcitationNorm
+import LGTLean.Reduction.ProductVacuum.ExcitedSets
 import LGTLean.Reduction.ProductVacuum.Expectation
 import LGTLean.Reduction.ProductVacuum.FermionMatrixNet
 import LGTLean.Reduction.ProductVacuum.FermionNet
@@ -5152,6 +5153,7 @@ import LGTLean.Reduction.ProductVacuum.PolymerSources
 import LGTLean.Reduction.ProductVacuum.ProductIsometry
 import LGTLean.Reduction.ProductVacuum.ProductIsometryCommutator
 import LGTLean.Reduction.ProductVacuum.RelativeGap
+import LGTLean.Reduction.ProductVacuum.SecondOrder
 import LGTLean.Reduction.ProductVacuum.SecondOrderEnergy
 import LGTLean.Reduction.ProductVacuum.SectorEnergy
 import LGTLean.Reduction.ProductVacuum.SelectionRule

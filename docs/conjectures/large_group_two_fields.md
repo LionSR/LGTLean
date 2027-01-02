@@ -442,7 +442,7 @@ and `ε → 0` for `μ(B) → 0`. So *for `h > h_c` there is no lower bound of t
 
 *Two limits of the statement.* The algebra of the quasi-local operators is not separable, so the limit is along an ultrafilter and not along a subsequence. The limit states are states of this algebra; it is not shown that they are given by density matrices on finite sets of links.
 
-### Part I: the gap on the confinement side for a compact group (a paper proof; the Lean proof is in progress)
+### Part I: the gap on the confinement side for a compact group (a paper proof; in Lean only step 3)
 
 **Claim.** Let `a, b, J, h ≥ 0`, `d ≥ 2`, and let
 
@@ -462,7 +462,7 @@ All terms commute with every `P_e` (`R_v` does, since left and right translation
 
 `h Σ_{e ∈ A} ⟨P'_e⟩ ≤ (h - t) |A| + t d Σ_v ⟨n_v⟩ + 3 t √μ(B) |A| ≤ (h - J/d)₊ |A| + J Σ_v ⟨n_v⟩ + 3 h √μ(B) |A|`.
 
-*Step 3: the small part does not close the gap.* This is a general statement on finitely many sites, each with a vacuum state and any number of other states. *Let `D = Σ_i D_i` and `V = Σ_i V_i` with terms on at most `k` sites, at most `m` terms at a site, `‖D_i‖ ≤ M`, `‖V_i‖ ≤ v`; let each `D_i` keep the set of excited sites and vanish on the vacuum; and let `D ≥ δ |A|` on functions with the excited sites `A`. If `v` is at most a number that depends on `δ, M, k, m` only, then `D + V` has one ground state, with a gap of at least `δ/2`.* For `D_i` that act on one site each this is the theorem on weak perturbations of a product state, `LGT.ProductVacuum.IsWeakPerturbationIn.exists_isDressedVacuum`. The proof is the same. Look for an eigenvector `e^T |o⟩`, `T` a combination of creation operators. Since `D` keeps the excited sites and is at least `δ |A|`, it has an inverse of norm `1/(δ |A|)` on the functions with the excited sites `A ≠ ∅`, and the equation for `T` is
+*Step 3: the small part does not close the gap.* **Proved in Lean**, `LGT.ProductVacuum.IsNearDiagonal.exists_isDressedVacuum` (`Reduction/ProductVacuum/ExcitedSets.lean`), for finitely many states per site. This is a general statement on finitely many sites, each with a vacuum state and any number of other states. *Let `D = Σ_i D_i` and `V = Σ_i V_i` with terms on at most `k` sites, at most `m` terms at a site, `‖D_i‖ ≤ M`, `‖V_i‖ ≤ v`; let each `D_i` keep the set of excited sites and vanish on the vacuum; and let `D ≥ δ |A|` on functions with the excited sites `A`. If `v` is at most a number that depends on `δ, M, k, m` only, then `D + V` has one ground state, with a gap of at least `δ/2`.* For `D_i` that act on one site each this is the theorem on weak perturbations of a product state, `LGT.ProductVacuum.IsWeakPerturbationIn.exists_isDressedVacuum`. The proof is the same. Look for an eigenvector `e^T |o⟩`, `T` a combination of creation operators. Since `D` keeps the excited sites and is at least `δ |A|`, it has an inverse of norm `1/(δ |A|)` on the functions with the excited sites `A ≠ ∅`, and the equation for `T` is
 
 `T = - D⁻¹ (e^{-T} (D + V) e^T |o⟩ - D T)` outside of the vacuum.
 
