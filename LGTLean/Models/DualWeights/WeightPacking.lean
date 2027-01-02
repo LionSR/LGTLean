@@ -111,7 +111,7 @@ theorem exists_packing (E : Finset (Link d L)) {K : ℕ} (hK : 0 < K) (hE : #E �
         intro hx
         obtain ⟨e, he⟩ := he
         exact h (mem_biUnion.mpr ⟨x, hx, mem_image.mpr
-          ⟨(e,e), mem_product.mpr ⟨he, he⟩, add_sub_cancel_right _ _⟩⟩)
+          ⟨(e, e), mem_product.mpr ⟨he, he⟩, add_sub_cancel_right _ _⟩⟩)
       have hnew : insert x s ∈ packs := by
         rw [hp, coe_insert, Set.pairwiseDisjoint_insert]
         refine ⟨hd, fun y hy _ ↦ disjoint_left.mpr ?_⟩
@@ -120,7 +120,7 @@ theorem exists_packing (E : Finset (Link d L)) {K : ℕ} (hK : 0 < K) (hE : #E �
         obtain ⟨g, hg, hgf⟩ := mem_map.mp hy'
         have heq : y + g.1 = x + f.1 := congrArg Prod.fst hgf
         exact h (mem_biUnion.mpr ⟨y, hy, mem_image.mpr
-          ⟨(g,f), mem_product.mpr ⟨hg, hf⟩, (sub_eq_iff_eq_add.mpr heq)⟩⟩)
+          ⟨(g, f), mem_product.mpr ⟨hg, hf⟩, (sub_eq_iff_eq_add.mpr heq)⟩⟩)
       have hle := hmax _ hnew
       rw [card_insert_of_notMem hxs] at hle
       omega

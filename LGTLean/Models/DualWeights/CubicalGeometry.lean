@@ -25,7 +25,7 @@ abbrev Region (L : ℕ) := TorusSite 3 L → Bool
 
 /-- The three planes, indexed by the omitted axis. -/
 def axes : Fin 3 ≃ {p : Fin 3 × Fin 3 // p.1 < p.2} where
-  toFun := ![⟨(1,2), by decide⟩, ⟨(0,2), by decide⟩, ⟨(0,1), by decide⟩]
+  toFun := ![⟨(1, 2), by decide⟩, ⟨(0, 2), by decide⟩, ⟨(0, 1), by decide⟩]
   invFun := fun p ↦ Fin.ofNat 3 (3 - p.val.1.val - p.val.2.val)
   left_inv := by decide +kernel
   right_inv := by decide +kernel

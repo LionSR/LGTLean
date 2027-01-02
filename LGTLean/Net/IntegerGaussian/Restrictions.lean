@@ -62,7 +62,7 @@ theorem tsum_pinned_submatrix [DecidableEq ι] (hf : Function.Injective f)
   refine ⟨x ∘ f, ?_⟩
   funext i
   by_cases hi : ∃ j, f j = i
-  · obtain ⟨j,rfl⟩ := hi
+  · obtain ⟨j, rfl⟩ := hi
     exact hf.extend_apply (x ∘ f) 0 j
   change Function.extend f (x ∘ f) 0 i = x i
   rw [Function.extend_apply' (f := f) (x ∘ f) 0 i hi, Pi.zero_apply]

@@ -46,30 +46,30 @@ theorem exists_transverse_shift (μ : Fin 2) (hb : 0 < b) {i : 𝒮}
       (∀ x, twistedEigenstate (torusSign s) a b i (S x) =
         twistedEigenstate (torusSign s) a b i x) ∧
       (∀ x y, twistedMatrix (torusSign s) a b (S x) (S y) = twistedMatrix (torusSign s) a b x y) ∧
-      Function.Commute S (signedTranslation L μ) ∧ (∀ x, S^[2*L] x = x) ∧
+      Function.Commute S (signedTranslation L μ) ∧ (∀ x, S^[2 * L] x = x) ∧
       (∀ (x : 𝒮) (p : 𝕍) (k : ℕ),
         S^[k] (flipSpin (p + Pi.single (μ + 1) (k : ZMod L)) x) = flipSpin p (S^[k] x)) ∧
-      ∀ (z : 𝒮) (p : 𝕍), p (μ+1) = 0 → ∀ {k : ℕ}, k < L →
-        S^[k] z p = z (p + Pi.single (μ+1) (k : ZMod L)) := by
+      ∀ (z : 𝒮) (p : 𝕍), p (μ + 1) = 0 → ∀ {k : ℕ}, k < L →
+        S^[k] z p = z (p + Pi.single (μ + 1) (k : ZMod L)) := by
   let ν := μ + 1
   have hn : μ ≠ ν := transverse_ne μ
   by_cases h : s ν = -1
-  · refine ⟨signedTranslation L ν,by rw [spinTranslation, ite_eq_left h],
+  · refine ⟨signedTranslation L ν, by rw [spinTranslation, ite_eq_left h],
       twistedEigenstate_signedTranslation ν h hb hi,
-      twistedMatrix_signedTranslation ν h a b,?_,
-      signedTranslation_double_period ν,signedTranslation_flip ν,signedTranslation_axis ν⟩
+      twistedMatrix_signedTranslation ν h a b, ?_,
+      signedTranslation_double_period ν, signedTranslation_flip ν, signedTranslation_axis ν⟩
     intro x
     funext p
-    simp only [signedTranslation,Equiv.coe_fn_mk,Pi.add_apply,Pi.single_eq_of_ne hn,
-      Pi.single_eq_of_ne (Ne.symm hn),add_zero]
-    rw [add_right_comm p,mul_left_comm]
-  obtain ⟨S,hs,hM⟩ := plain_translate (a := a) (b := b) ν h (1 : ZMod L)
+    simp only [signedTranslation, Equiv.coe_fn_mk, Pi.add_apply, Pi.single_eq_of_ne hn,
+      Pi.single_eq_of_ne (Ne.symm hn), add_zero]
+    rw [add_right_comm p, mul_left_comm]
+  obtain ⟨S, hs, hM⟩ := plain_translate (a := a) (b := b) ν h (1 : ZMod L)
   have he (k : ℕ) (x p) : S^[k] x p = x (p + Pi.single ν (k : ZMod L)) := by
     induction k generalizing x with
     | zero => simp
     | succ k ih =>
-      rw [Function.iterate_succ_apply,ih,hs,Nat.cast_succ,Pi.single_add,add_assoc]
-  refine ⟨S,?_,?_,hM,?_,?_,?_,fun z p _ {k} _ ↦ he k z p⟩
+      rw [Function.iterate_succ_apply, ih, hs, Nat.cast_succ, Pi.single_add, add_assoc]
+  refine ⟨S, ?_, ?_, hM, ?_, ?_, ?_, fun z p _ {k} _ ↦ he k z p⟩
   · rw [spinTranslation, ite_eq_right h]
     exact Equiv.ext fun x ↦ funext (hs x)
   · intro x
@@ -78,8 +78,8 @@ theorem exists_transverse_shift (μ : Fin 2) (hb : 0 < b) {i : 𝒮}
   · intro x
     funext p
     rw [hs]
-    simp only [signedTranslation,Equiv.coe_fn_mk,hs,Pi.add_apply,
-      Pi.single_eq_of_ne hn,add_zero]
+    simp only [signedTranslation, Equiv.coe_fn_mk, hs, Pi.add_apply,
+      Pi.single_eq_of_ne hn, add_zero]
     rw [add_right_comm p]
   · intro x
     funext p
@@ -87,11 +87,11 @@ theorem exists_transverse_shift (μ : Fin 2) (hb : 0 < b) {i : 𝒮}
     simp
   intro x p k
   funext q
-  rw [he,flipSpin,flipSpin]
+  rw [he, flipSpin, flipSpin]
   by_cases h : q = p
   · subst q
-    rw [Function.update_self,Function.update_self,he]
+    rw [Function.update_self, Function.update_self, he]
   rw [Function.update_of_ne (show q + Pi.single ν (k : ZMod L) ≠ p + Pi.single ν (k : ZMod L)
-    from fun h' ↦ h (add_right_cancel h')), Function.update_of_ne h,he]
+    from fun h' ↦ h (add_right_cancel h')), Function.update_of_ne h, he]
 
 end LGT.Ising

@@ -62,36 +62,36 @@ theorem score_le_zero_field
   have hz : (0 : ℝ) ∈ B := mem_insert_self _ _
   have hn {t : ℝ} (ht : t ∈ B) : -t ∈ B := by
     simp only [B, mem_insert, mem_union, mem_image, mem_univ, true_and] at ht ⊢
-    rcases ht with rfl | ⟨i,rfl⟩ | ⟨i,rfl⟩
+    rcases ht with rfl | ⟨i, rfl⟩ | ⟨i, rfl⟩
     · exact .inl neg_zero
-    · exact .inr (.inr ⟨i,rfl⟩)
+    · exact .inr (.inr ⟨i, rfl⟩)
     exact .inr (.inl ⟨i, (neg_neg _).symm⟩)
   let A := Fintype.piFinset (fun _ : E ↦ B)
   have hf : f ∈ A := Fintype.mem_piFinset.mpr fun i ↦ mem_insert_of_mem
     (mem_union_left _ (mem_image_of_mem f (mem_univ i)))
   choose φ hnorm hmax using score_max (src := src) (dst := dst) s k a b ψ
   let U (g : E → ℝ) := score src dst s k a b (φ g) g
-  obtain ⟨g, hg, hu⟩ := exists_max_image A U ⟨f,hf⟩
+  obtain ⟨g, hg, hu⟩ := exists_max_image A U ⟨f, hf⟩
   let D := A.filter (fun j ↦ U g ≤ U j)
-  have hd : g ∈ D := mem_filter.mpr ⟨hg,le_rfl⟩
-  obtain ⟨j,hj,hminimal⟩ := exists_min_image D (fun j ↦ ∑ e, j e ^ 2) ⟨g,hd⟩
-  obtain ⟨hj',huj⟩ := mem_filter.mp hj
+  have hd : g ∈ D := mem_filter.mpr ⟨hg, le_rfl⟩
+  obtain ⟨j, hj, hminimal⟩ := exists_min_image D (fun j ↦ ∑ e, j e ^ 2) ⟨g, hd⟩
+  obtain ⟨hj', huj⟩ := mem_filter.mp hj
   have hj₀ : j = 0 := by
     by_contra hj₀
-    obtain ⟨e,he⟩ := Function.ne_iff.mp hj₀
-    obtain ⟨R,ρ,H,hR,hcut⟩ := href e
-    obtain ⟨χ,l,hχ,hl,hor⟩ := reflect_score hR s k ha b (φ j) j ⟨e,hcut,he⟩
+    obtain ⟨e, he⟩ := Function.ne_iff.mp hj₀
+    obtain ⟨R, ρ, H, hR, hcut⟩ := href e
+    obtain ⟨χ, l, hχ, hl, hor⟩ := reflect_score hR s k ha b (φ j) j ⟨e, hcut, he⟩
     have hl' : l ∈ A := by
       refine Fintype.mem_piFinset.mpr fun i ↦ ?_
-      rcases hl i with h | ⟨u,h | h⟩
+      rcases hl i with h | ⟨u, h | h⟩
       · rw [h]; exact hz
       · rw [h]; exact Fintype.mem_piFinset.mp hj' u
       rw [h]
       exact hn (Fintype.mem_piFinset.mp hj' u)
     have h₁ : score src dst s k a b χ l ≤ U l := hmax _ _ (hχ.trans (hnorm _))
-    rcases hor with h | ⟨h,h'⟩
+    rcases hor with h | ⟨h, h'⟩
     · exact h.not_ge (h₁.trans ((hu l hl').trans huj))
-    exact h'.not_ge (hminimal _ (mem_filter.mpr ⟨hl',huj.trans (h.trans h₁)⟩))
+    exact h'.not_ge (hminimal _ (mem_filter.mpr ⟨hl', huj.trans (h.trans h₁)⟩))
   refine ⟨φ j, hnorm j, ?_⟩
   have hstart : score src dst s k a b ψ f ≤ U j :=
     (hmax _ _ rfl).trans ((hu _ hf).trans huj)

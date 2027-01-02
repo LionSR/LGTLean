@@ -40,7 +40,7 @@ theorem rotationSign_empty (h : n = 0 + w) : rotationSign h = 1 := by
     cases i with
     | inl i => exact Fin.elim0 i
     | inr j => rw [columns_inr, rows_inr, Nat.zero_add]
-  simp [rotationSign,hcol]
+  simp [rotationSign, hcol]
 
 namespace ConstantBand
 
@@ -108,7 +108,7 @@ theorem det (h : n = m + w) (hw : 0 < w) (he : Even w ∨ m = 0) (ha : a * a = 1
     · exact rotationSign_even h hw he
     · exact rotationSign_empty h
   have hd := (hA.band ha).det_shoot h
-  rw [hsign,Units.val_one, Int.cast_one, one_mul] at hd
+  rw [hsign, Units.val_one, Int.cast_one, one_mul] at hd
   rw [hd]
   congr 1
   rw [← show ∏ _ : Fin m, a = a ^ m by simp]

@@ -40,13 +40,13 @@ def probe (i : ℕ) : Bool × ℕ :=
 def solve (w : ℕ) (δ : ℝ) : ℕ × (ℕ → ℝ) × ℕ :=
   let a := scan D.probe (Nat.clog 2 (n + 1)) 0 (n + 1)
   let k := padding (w + 1) δ
-  (a.1,D.localVector a.1 (w + 1) k,a.2 + (spanRows n a.1 (w + 1) k + 2))
+  (a.1, D.localVector a.1 (w + 1) k, a.2 + (spanRows n a.1 (w + 1) k + 2))
 
 theorem solve_spec (w : ℕ) (δ : ℝ) :
     (D.solve w δ).1 = D.seek ∧ (D.solve w δ).2.1 = D.compactVector w δ ∧
     (D.solve w δ).2.2 ≤ workBound n w δ := by
-  obtain ⟨he,hc⟩ := scan_spec D.probe (comparisonSize_le n) (Nat.clog 2 (n + 1)) 0 (n + 1)
-  refine ⟨he,?_,add_le_add hc (spanRows_le _ _ _ _)⟩
+  obtain ⟨he, hc⟩ := scan_spec D.probe (comparisonSize_le n) (Nat.clog 2 (n + 1)) 0 (n + 1)
+  refine ⟨he, ?_, add_le_add hc (spanRows_le _ _ _ _)⟩
   dsimp only [solve]
   rw [he]
   rfl

@@ -25,12 +25,12 @@ open ManyBody.InversePositive
 theorem short_first {R : Type*} [CommRing R] (s : Bool) (t : ℕ)
     {x : Fin 3 → ℕ} (hx : ∃ i, x i = 0) (y : Fin 3 → ℕ) {j : ℕ} (hj : j < 1) :
     (firstEntry s (rise x j) y t : R) = 0 := by
-  obtain ⟨i,hi⟩ := hx
+  obtain ⟨i, hi⟩ := hx
   rw [show j = 0 by omega, rise_zero, firstEntry, volume_zero x hi, mul_zero]
 
 theorem short_second {R : Type*} [CommRing R] {x : Fin 3 → ℕ} (hx : ∃ i, x i = 0)
     {j : ℕ} (hj : j < 2) : (secondSize (rise x j) : R) = 0 := by
-  obtain ⟨i,hi⟩ := hx
+  obtain ⟨i, hi⟩ := hx
   have he : (rise x j - 1) i = 0 := by
     change x i + j - 1 = 0
     omega

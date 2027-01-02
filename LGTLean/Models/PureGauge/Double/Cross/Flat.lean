@@ -31,13 +31,13 @@ local notation "𝕏" => (fun _ : ℰ ↦ G)
 local notation "𝕐" => (ℰ → G)
 
 /-- Translate a field so that the chosen seams are the standard ones. -/
-def shift (r : 𝒱) (x : 𝕐) (e : ℰ) : G := x ((r + (1,1)) + e.1, e.2)
+def shift (r : 𝒱) (x : 𝕐) (e : ℰ) : G := x ((r + (1, 1)) + e.1, e.2)
 
 omit [NeZero L] [Group G] in
 theorem shift_inj (r : 𝒱) : Function.Injective (shift (G := G) r) := by
   intro x y he
   funext e
-  have h := congrFun he (e.1 - (r + (1,1)), e.2)
+  have h := congrFun he (e.1 - (r + (1, 1)), e.2)
   rwa [shift, shift, add_sub_cancel] at h
 
 omit [NeZero L] in
@@ -61,7 +61,7 @@ theorem shift_seed (i : Bool → G) :
 
 omit [NeZero L] in
 theorem shift_field (u : 𝒱 → G) (i : Bool → G) :
-    shift r (field r u i) = gaugeAct (Λ := squareTorus L) (fun v ↦ u (r + (1,1) + v))
+    shift r (field r u i) = gaugeAct (Λ := squareTorus L) (fun v ↦ u (r + (1, 1) + v))
       (windingConfig (i false) (i true)) := by
   rw [← shift_seed (r := r) i]
   funext e
@@ -82,12 +82,12 @@ theorem reroot (u : 𝒱 → G) (i : Bool → G) :
 theorem flat_field (r : 𝒱) {x : 𝕐} (h : IsFlat (squareTorusPlaquettes L) x) :
     ∃ u : 𝒱 → G, u r = 1 ∧ ∃ i, x = field r u i := by
   let g := shift r x
-  let u (v : 𝒱) := (treeGauge g (v - (r + (1,1))))⁻¹
+  let u (v : 𝒱) := (treeGauge g (v - (r + (1, 1))))⁻¹
   let i (b : Bool) := if b then (winding g).2 else (winding g).1
   have he : x = field r u i := by
     apply shift_inj r
     rw [shift_field]
-    have hu : (fun v ↦ u (r + (1,1) + v)) = (treeGauge g)⁻¹ := by
+    have hu : (fun v ↦ u (r + (1, 1) + v)) = (treeGauge g)⁻¹ := by
       funext v
       simp [u]
     rw [hu]

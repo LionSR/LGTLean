@@ -62,7 +62,7 @@ theorem Moves.step (i j : S) (hc : i = j ∨ 1 ≤ k)
     (show e.permMatrix ℂ ∈ unitary (Matrix (S → R) (S → R) ℂ)
       from e.permMatrix_mem_unitaryGroup)
   refine ⟨(e.permMatrix ℂ)ᴴ, e, ?_, fun f ↦ ?_, hf⟩
-  · apply (IsGateProduct.of_mem_supportedOperators (Γ := pairs S) (b := (i,j))
+  · apply (IsGateProduct.of_mem_supportedOperators (Γ := pairs S) (b := (i, j))
       (X := fun _ ↦ R) hu (star_mem ht)).mono
     change (if i = j then 0 else 1) ≤ _
     split

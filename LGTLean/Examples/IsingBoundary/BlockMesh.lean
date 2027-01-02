@@ -34,7 +34,7 @@ private theorem mesh_cost (ha : 0 ≤ a) (J m : ℕ) :
     4 * (2 * ((J * (m + 1) : ℕ) : ℝ) + 1) * Real.tanh (a / (m + 1)) ≤
       4 * (2 * J + 1) * a := by
   refine (mul_le_mul_of_nonneg_left (tanh_le_self (by positivity)) (by positivity)).trans ?_
-  rw [← mul_div_assoc,div_le_iff₀ (by positivity)]
+  rw [← mul_div_assoc, div_le_iff₀ (by positivity)]
   push_cast
   linarith only [mul_nonneg ha (Nat.cast_nonneg m)]
 
@@ -107,8 +107,8 @@ theorem groundTwo_shift (hb : 0 < b) {i : 𝕌}
   refine tendsto_nhds_unique_of_eventuallyEq (tendsto_pathTwo a b hJ ht _ _)
     (tendsto_pathTwo a b hJ ht _ _) ?_
   filter_upwards with m
-  rw [pathTwo_one,pathTwo_one]
-  simpa only [zero_add,sub_add_cancel,add_zero] using timePair_add
+  rw [pathTwo_one, pathTwo_one]
+  simpa only [zero_add, sub_add_cancel, add_zero] using timePair_add
     (N := T * (m + 1) - 1 + 1) (stepTime b m) (a / (m + 1)) 0 (q - p) p 0 (J * (m + 1) : ℕ) 0
 
 end LGT.Ising.Boundary

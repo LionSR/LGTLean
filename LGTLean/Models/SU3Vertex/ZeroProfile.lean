@@ -33,14 +33,15 @@ theorem negative_edge : 0 ≤ -(Q.edgeColumn n t : Fin (n + 1) → ℝ) ∧
   have h := mul_pos hp (edgeNear_pos (rise Q.x n) Q.y t)
   constructor
   · intro i
-    simp only [edgeColumn,terminal,Pi.zero_apply,Pi.neg_apply]
-    split_ifs <;> simp only [neg_neg,neg_zero]
+    simp only [edgeColumn, terminal, Pi.zero_apply, Pi.neg_apply]
+    split_ifs <;> simp only [neg_neg, neg_zero]
     · exact h.le
     · exact mul_nonneg hp.le (volume_nonneg _)
     · exact le_rfl
   · intro he
     have ht := congrFun he (Fin.last n)
-    simp only [edgeColumn,terminal,Fin.val_last,ite_true,Pi.zero_apply,Pi.neg_apply,neg_neg] at ht
+    simp only [edgeColumn, terminal, Fin.val_last, ite_true, Pi.zero_apply, Pi.neg_apply,
+      neg_neg] at ht
     exact h.ne' ht
 
 /-- Cumulative signed coefficients of the zero mode. -/
@@ -72,17 +73,17 @@ theorem zeroProfile_unique (v : Fin (n + 2) → ℂ) (h : Q.longMat n t *ᵥ v =
   rw [h] at hh
   have hz := Q.complex_mat_injective false n t (hh.symm.trans (Matrix.mulVec_zero _).symm)
   apply Q.complex_mat_injective true n t
-  rw [mulVec_smul,zeroProfile_eq,smul_neg]
+  rw [mulVec_smul, zeroProfile_eq, smul_neg]
   exact eq_neg_of_add_eq_zero_left hz
 
 theorem zeroProfile_detect (v : Fin (n + 2) → ℂ) (h : Q.longMat n t *ᵥ v = 0)
     (j : Fin (n + 1)) (hj : v j.castSucc = 0) : v = 0 := by
   have he := Q.zeroProfile_unique n t v h
   have hz := congrFun he j
-  rw [Function.comp_apply,hj,Pi.smul_apply,smul_eq_mul,Function.comp_apply] at hz
+  rw [Function.comp_apply, hj, Pi.smul_apply, smul_eq_mul, Function.comp_apply] at hz
   have hl := (mul_eq_zero.mp hz.symm).resolve_right
     (Complex.ofReal_ne_zero.mpr (Q.zeroProfile_pos n t j).ne')
-  rw [hl,zero_smul] at he
+  rw [hl, zero_smul] at he
   funext i
   cases i using Fin.lastCases with
   | last => exact hl

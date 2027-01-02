@@ -42,7 +42,7 @@ theorem weights_pos (s : Bool) {N t S : ℝ} (hn : 0 < N) (ht : 0 ≤ t) (hs : 0
     0 < weightA natReal s N t ∧ 0 ≤ weightB natReal s t ∧
     0 ≤ S ∧ 0 ≤ weightD natReal s S := by
   cases s <;> dsimp only [weightA, weightB, weightD, natReal, Bool.false_eq_true,
-    ite_true, ite_false] <;> refine ⟨?_,?_,?_,?_⟩ <;> positivity
+    ite_true, ite_false] <;> refine ⟨?_, ?_, ?_, ?_⟩ <;> positivity
 
 end LGT.SU3Vertex.LoopChart.Shooting
 

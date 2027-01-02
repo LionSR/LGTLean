@@ -53,28 +53,28 @@ def atGrid (p : Plan n) := point p.large.w (2 ^ (p.large.height + 1))
 variable {p : Plan n} {e : Expr n}
 
 theorem grids (h : p.good = true) : p.small.good = true ∧ p.large.good = true := by
-  simp only [good,Bool.and_eq_true] at h
+  simp only [good, Bool.and_eq_true] at h
   exact h.1.1.1.1
 
 theorem sound (h : p.good = true) (he : p.small.input e = true) :
     ∃ T : MvPolynomial (Fin n) ℕ, T.totalDegree ≤ e.degree ∧
       eval (fun _ ↦ 1) T = read (fun _ ↦ 1) e ∧ eval p.atGrid T = p.encode e ∧
       ∀ z : Fin n → ℝ, eval₂ (Nat.castRingHom ℝ) z T = e.value z := by
-  obtain ⟨T,hT,hb,hv⟩ := Grid.difference (grids h).1 he
+  obtain ⟨T, hT, hb, hv⟩ := Grid.difference (grids h).1 he
   have hr (v : Fin n → ℕ) : eval v T = read v e := by
-    rw [read,← Expr.parts_eq]
+    rw [read, ← Expr.parts_eq]
     dsimp only
-    rw [hv,map_add,Nat.add_sub_cancel]
-  refine ⟨T,hT,hr _,?_,?_⟩
-  · simp only [good,Bool.and_eq_true,decide_eq_true_eq] at h
-    simp only [Grid.input,Bool.and_eq_true,decide_eq_true_eq] at he
-    obtain ⟨⟨⟨⟨⟨_,hw⟩,hh⟩,hl⟩,hk⟩,hc⟩ := h
-    rw [encode,← hr,atGrid]
+    rw [hv, map_add, Nat.add_sub_cancel]
+  refine ⟨T, hT, hr _, ?_, ?_⟩
+  · simp only [good, Bool.and_eq_true, decide_eq_true_eq] at h
+    simp only [Grid.input, Bool.and_eq_true, decide_eq_true_eq] at he
+    obtain ⟨⟨⟨⟨⟨_, hw⟩, hh⟩, hl⟩, hk⟩, hc⟩ := h
+    rw [encode, ← hr, atGrid]
     exact (repack_eval hl hc (fun _ hx ↦
       (Nat.le_of_lt_succ (loc_bound (Grid.bound hw) _ hx)).trans_lt hk)
       (hT.trans he.1.1.1) (hb.trans_le (Nat.pow_le_pow_right (by decide) hh))).symm
   · intro z
-    rw [Expr.value_eq,hv,eval₂_add,add_sub_cancel_right]
+    rw [Expr.value_eq, hv, eval₂_add, add_sub_cancel_right]
 
 end Plan
 
@@ -125,21 +125,21 @@ theorem realizes (h : p.good = true) (hc : a.prepare p.small = true) :
   induction a with
   | of e => exact Plan.sound h hc
   | lit x =>
-    exact ⟨C x,(totalDegree_C _).le,eval_C _,eval_C _,fun z ↦ by simp [value]⟩
+    exact ⟨C x, (totalDegree_C _).le, eval_C _, eval_C _, fun z ↦ by simp [value]⟩
   | add a b ha hb =>
-    rw [prepare,Bool.and_eq_true] at hc
-    obtain ⟨A,hd,he,hf,hA⟩ := ha hc.1
-    obtain ⟨B,hd',he',hf',hB⟩ := hb hc.2
-    exact ⟨A+B,(totalDegree_add _ _).trans (max_le_max hd hd'),
-      by rw [map_add,he,he']; rfl,by rw [map_add,hf,hf']; rfl,
-      fun z ↦ by rw [eval₂_add,hA,hB]; rfl⟩
+    rw [prepare, Bool.and_eq_true] at hc
+    obtain ⟨A, hd, he, hf, hA⟩ := ha hc.1
+    obtain ⟨B, hd', he', hf', hB⟩ := hb hc.2
+    exact ⟨A + B, (totalDegree_add _ _).trans (max_le_max hd hd'),
+      by rw [map_add, he, he']; rfl, by rw [map_add, hf, hf']; rfl,
+      fun z ↦ by rw [eval₂_add, hA, hB]; rfl⟩
   | mul a b ha hb =>
-    rw [prepare,Bool.and_eq_true] at hc
-    obtain ⟨A,hd,he,hf,hA⟩ := ha hc.1
-    obtain ⟨B,hd',he',hf',hB⟩ := hb hc.2
-    exact ⟨A*B,(totalDegree_mul _ _).trans (Nat.add_le_add hd hd'),
-      by rw [map_mul,he,he']; rfl,by rw [map_mul,hf,hf']; rfl,
-      fun z ↦ by rw [eval₂_mul,hA,hB]; rfl⟩
+    rw [prepare, Bool.and_eq_true] at hc
+    obtain ⟨A, hd, he, hf, hA⟩ := ha hc.1
+    obtain ⟨B, hd', he', hf', hB⟩ := hb hc.2
+    exact ⟨A * B, (totalDegree_mul _ _).trans (Nat.add_le_add hd hd'),
+      by rw [map_mul, he, he']; rfl, by rw [map_mul, hf, hf']; rfl,
+      fun z ↦ by rw [eval₂_mul, hA, hB]; rfl⟩
 
 end Circuit
 

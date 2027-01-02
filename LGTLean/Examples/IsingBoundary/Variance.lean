@@ -30,21 +30,21 @@ theorem variance_eq_half (p : J → ℝ) (hp : ∑ i, p i = 1) (f : J → X) :
   let c := ∑ j, p j • f j
   let g (i : J) := f i - c
   have hc : ∑ i, p i • g i = 0 := by
-    simp only [g,smul_sub,sum_sub_distrib,← sum_smul,hp,one_smul,c,sub_self]
+    simp only [g, smul_sub, sum_sub_distrib, ← sum_smul, hp, one_smul, c, sub_self]
   have he (i : J) : (∑ j, p i * p j * dist (f i) (f j) ^ 2) =
       p i * ‖g i‖ ^ 2 + p i * ∑ j, p j * ‖g j‖ ^ 2 := by
-    have hz : ∑ j, p j * ⟪g i,g j⟫_ℝ = 0 := by
-      simp only [← real_inner_smul_right,← inner_sum,hc,inner_zero_right]
+    have hz : ∑ j, p j * ⟪g i, g j⟫_ℝ = 0 := by
+      simp only [← real_inner_smul_right, ← inner_sum, hc, inner_zero_right]
     calc
-      _ = ∑ j, (p i * ‖g i‖ ^ 2 * p j - 2 * p i * (p j * ⟪g i,g j⟫_ℝ)
+      _ = ∑ j, (p i * ‖g i‖ ^ 2 * p j - 2 * p i * (p j * ⟪g i, g j⟫_ℝ)
           + p i * (p j * ‖g j‖ ^ 2)) := by
         refine sum_congr rfl fun j _ ↦ ?_
-        rw [dist_eq_norm,show f i - f j = g i - g j by unfold g; abel,norm_sub_sq_real]
+        rw [dist_eq_norm, show f i - f j = g i - g j by unfold g; abel, norm_sub_sq_real]
         ring
-      _ = _ := by simp only [sum_add_distrib,sum_sub_distrib,← mul_sum,hp,hz,mul_one,
-          mul_zero,sub_zero]
+      _ = _ := by simp only [sum_add_distrib, sum_sub_distrib, ← mul_sum, hp, hz, mul_one,
+          mul_zero, sub_zero]
   change ∑ i, p i * ‖g i‖ ^ 2 = _
-  simp only [he,sum_add_distrib,← sum_mul,hp,one_mul]
+  simp only [he, sum_add_distrib, ← sum_mul, hp, one_mul]
   ring
 
 variable [DecidableEq J] {h : (J → ZMod 2) → ℝ} {f : (J → ZMod 2) → X}

@@ -36,22 +36,22 @@ theorem ground_expansion :
     PositiveExpansion (Q.ground s (n + 1) t) (Q.groundTerm s n t)
       (fun i ↦ Q.amplitude n t i) where
   sum_eq := by
-    simp only [groundTerm,amplitude,Complex.ofReal_intCast]
+    simp only [groundTerm, amplitude, Complex.ofReal_intCast]
     exact (Q.ground_sum _ _ _).symm
   pos _ := Q.amplitude_pos _ _ (by omega)
   gram i j := by
-    obtain ⟨r,hr,he⟩ := Q.signedKet_pos s (n + 1) t
+    obtain ⟨r, hr, he⟩ := Q.signedKet_pos s (n + 1) t
       (i := i) (j := j) (by omega) (by omega)
     refine ⟨Q.amplitude n t i * (Q.amplitude n t j * r),
       (mul_pos (Q.amplitude_pos _ _ (by omega))
-        (mul_pos (Q.amplitude_pos _ _ (by omega)) hr)).le,?_⟩
-    rw [groundTerm,groundTerm,inner_smul_left,inner_smul_right,he,Complex.conj_ofReal]
+        (mul_pos (Q.amplitude_pos _ _ (by omega)) hr)).le, ?_⟩
+    rw [groundTerm, groundTerm, inner_smul_left, inner_smul_right, he, Complex.conj_ofReal]
     push_cast
     rfl
   row := by
-    refine ⟨(⟪Q.signedKet s (n + 1) t 0,Q.ground s (n + 1) t⟫_ℂ).re,fun i ↦ ?_⟩
-    rw [groundTerm,inner_smul_left,Complex.conj_ofReal,Complex.re_ofReal_mul,
-      Q.ground_inner s _ _ (by omega),mul_comm]
+    refine ⟨(⟪Q.signedKet s (n + 1) t 0, Q.ground s (n + 1) t⟫_ℂ).re, fun i ↦ ?_⟩
+    rw [groundTerm, inner_smul_left, Complex.conj_ofReal, Complex.re_ofReal_mul,
+      Q.ground_inner s _ _ (by omega), mul_comm]
 
 /-- Keep an arbitrary subset of kets, allowing complex relative errors
 on those retained. The error bound holds in the physical Fock norm. -/

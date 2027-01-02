@@ -34,18 +34,18 @@ theorem Alternating.step [Finite V] {a b : 𝕊} {p : V} (h : Alternating p a b)
     ∃ x y, a x ≠ 0 ∧ a + b = pairCharge x p ∧
       x ≠ y ∧ a y ≠ 0 ∧ CanSwitch src dst D (pairCharge x y) ∧
       (b = a + pairCharge x y ∨ Alternating p b (a + pairCharge x y)) := by
-  obtain ⟨x,hx,h⟩ := h
-  obtain ⟨y,hxy,hy,h₁⟩ := ha.partner hx
-  refine ⟨x,y,hx,h,hxy,hy,h₁,?_⟩
+  obtain ⟨x, hx, h⟩ := h
+  obtain ⟨y, hxy, hy, h₁⟩ := ha.partner hx
+  refine ⟨x, y, hx, h, hxy, hy, h₁, ?_⟩
   have hnew : b + (a + pairCharge x y) = pairCharge y p := by
-    rw [add_left_comm,← add_assoc,h,pair_comm x p,pair_add,pair_comm]
+    rw [add_left_comm, ← add_assoc, h, pair_comm x p, pair_add, pair_comm]
   by_cases hyp : y = p
-  · exact Or.inl ((add_eq_zero_iff _ _).mp (by rw [hnew,hyp,pair_self]))
+  · exact Or.inl ((add_eq_zero_iff _ _).mp (by rw [hnew, hyp, pair_self]))
   have hby : b y ≠ 0 := by
     intro hy'
     have H := congrFun h y
-    rw [Pi.add_apply,hy',add_zero,pair_other hxy.symm hyp] at H
+    rw [Pi.add_apply, hy', add_zero, pair_other hxy.symm hyp] at H
     exact hy H
-  exact Or.inr ⟨y,hby,hnew⟩
+  exact Or.inr ⟨y, hby, hnew⟩
 
 end LGT.Ising.Boundary

@@ -42,7 +42,7 @@ variable {u : Row R} {x y : Front R} {M A B : R}
 
 omit [IsStrictOrderedRing R] in
 theorem Row.Bound.flip (hu : u.Bound M) : u.flip.Bound M :=
-  ⟨hu.d,hu.c,hu.b,hu.a⟩
+  ⟨hu.d, hu.c, hu.b, hu.a⟩
 
 private theorem product {a b : R} (ha : |a| ≤ A) (hb : |b| ≤ B) :
     |a * b| ≤ A * B := by
@@ -66,21 +66,21 @@ variable {w : ℕ → Row R} {N i : ℕ} (h : ∀ j, j < N → (w j).Bound M)
 
 include h
 
-theorem bound_left (hi : i ≤ N) : (left w i).Bound ((2*M)^i) := by
+theorem bound_left (hi : i ≤ N) : (left w i).Bound ((2 * M) ^ i) := by
   induction i with
   | zero => constructor <;> simp [left]
   | succ i ih =>
-    rw [left,pow_succ]
+    rw [left, pow_succ]
     exact (h i hi).step (ih (by omega))
 
-theorem bound_right (i : ℕ) : (right w N i).Bound ((2*M)^(N-i)) :=
+theorem bound_right (i : ℕ) : (right w N i).Bound ((2 * M) ^ (N - i)) :=
   bound_left (w := reverse w N) (N := N)
     (fun j hj ↦ (h (N - 1 - j) (by omega)).flip) (Nat.sub_le N i)
 
 theorem bound_coefficient (hi : i ≤ N) :
-    |coefficient w N i| ≤ 2 * (2*M)^N := by
+    |coefficient w N i| ≤ 2 * (2 * M) ^ N := by
   have hh := (bound_left h hi).cut (bound_right h i)
-  rwa [← pow_add,Nat.add_sub_of_le hi] at hh
+  rwa [← pow_add, Nat.add_sub_of_le hi] at hh
 
 end ManyBody.FourTerm
 

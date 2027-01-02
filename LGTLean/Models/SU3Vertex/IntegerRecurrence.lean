@@ -60,7 +60,7 @@ theorem eval_seventh (z : ℂ) :
     Polynomial.eval z
         ((Q.totalScale n t : ℂ) • sectorCasimir (Q.weight (n + 1) t s)).charpoly =
       Q.localDet n t (Int.castRingHom ℂ) z := by
-  rw [levelPolynomial_spec,Polynomial.eval_map,eval_localDet]
+  rw [levelPolynomial_spec, Polynomial.eval_map, eval_localDet]
 
 /-- Number of products with prior table values. The input bands,
 fixed-size determinant and final scalar multiplications are separate. -/
@@ -71,7 +71,7 @@ theorem linear_cost (d : ℕ) :
   have hw : min d 4 ≤ 4 := min_le_right _ _
   have h := dependencyCount_le (d - 4) (min d 4)
   rw [← splitLength] at h
-  refine ⟨h.trans (Nat.mul_le_mul_right d ?_),fun i ↦ ?_,?_⟩
+  refine ⟨h.trans (Nat.mul_le_mul_right d ?_), fun i ↦ ?_, ?_⟩
   · exact Nat.mul_le_mul_left 2 (Nat.pow_le_pow_left hw 2)
   · exact Nat.mul_le_mul ((card_previous_le _ i).trans (Nat.mul_le_mul_left _ hw)) hw
   · exact Nat.mul_le_mul ((card_suffix_le _ _).trans (Nat.mul_le_mul_left _ hw)) hw

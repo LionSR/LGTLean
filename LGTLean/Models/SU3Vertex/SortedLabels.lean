@@ -35,10 +35,10 @@ theorem sorted_counts (x : Fin 3 → ℕ) :
   suffices P (counts x) from this x rfl
   refine order_counts (P := P) ?_ ?_ (counts_nonneg x)
   · rintro _ _ hv u rfl
-    exact ⟨u,.refl _,hv⟩
+    exact ⟨u, .refl _, hv⟩
   · rintro _ _ b _ h u rfl
-    obtain ⟨y,hy,ho⟩ := h _ (counts_interchange b u)
-    exact ⟨y,.step b hy,ho⟩
+    obtain ⟨y, hy, ho⟩ := h _ (counts_interchange b u)
+    exact ⟨y, .step b hy, ho⟩
 
 namespace Sorts
 
@@ -49,8 +49,8 @@ theorem hasZero (h : Sorts x y) (hx : ∃ i, x i = 0) : ∃ i, y i = 0 := by
   | refl => exact hx
   | @step b x y _ ih =>
     apply ih
-    obtain ⟨i,hi⟩ := hx
-    refine ⟨interchange b id i,?_⟩
+    obtain ⟨i, hi⟩ := hx
+    refine ⟨interchange b id i, ?_⟩
     cases b <;> fin_cases i <;> exact hi
 
 theorem sum_eq (h : Sorts x y) : ∑ i, y i = ∑ i, x i := by
@@ -58,7 +58,7 @@ theorem sum_eq (h : Sorts x y) : ∑ i, y i = ∑ i, x i := by
   | refl => rfl
   | step b _ ih =>
     rw [ih]
-    cases b <;> simp [interchange,Fin.sum_univ_three] <;> omega
+    cases b <;> simp [interchange, Fin.sum_univ_three] <;> omega
 
 theorem rise_both (h : Sorts x y) (j : ℕ) : Sorts (rise x j) (rise y j) := by
   induction h with
@@ -79,11 +79,11 @@ theorem entries (h : Sorts x y) (z : Fin 3 → ℕ) (s : Bool) (t : ℕ) :
     (firstEntry s y z t : ℝ) = firstEntry s x z t ∧
     (firstEntry s z y t : ℝ) = firstEntry s z x t := by
   induction h with
-  | refl => exact ⟨rfl,rfl,rfl⟩
+  | refl => exact ⟨rfl, rfl, rfl⟩
   | @step b x y _ ih =>
     have hh := first_interchange s b x z t
     exact ⟨ih.1.trans (center_interchange s b x z t),
-      ih.2.1.trans hh.1,ih.2.2.trans hh.2⟩
+      ih.2.1.trans hh.1, ih.2.2.trans hh.2⟩
 
 end Sorts
 
@@ -98,17 +98,17 @@ theorem sorted_mat (hx : Sorts Q.x R.x) (hy : Sorts Q.y R.y) (s : Bool) (n t : �
   have hb := hy.rise_both (n - j.val)
   have h := ha.entries (rise R.y (n - j.val)) s t
   have h' := hb.entries (rise Q.x j.val) s t
-  simp only [mat,Matrix.of_apply]
-  rw [h.1,h.2.1,h.2.2,ha.second,hb.second,center_symm s (rise Q.x j.val),
-    h'.1,h'.2.1,h'.2.2,center_symm]
+  simp only [mat, Matrix.of_apply]
+  rw [h.1, h.2.1, h.2.2, ha.second, hb.second, center_symm s (rise Q.x j.val),
+    h'.1, h'.2.1, h'.2.2, center_symm]
 
 theorem sorted_version (Q : LoopChain) :
     ∃ R : LoopChain, InOrder (counts R.x) ∧ InOrder (counts R.y) ∧
     (∑ i, R.x i) = ∑ i, Q.x i ∧ (∑ i, R.y i) = ∑ i, Q.y i ∧
     ∀ s n t, (R.mat s n t : Matrix _ _ ℝ) = Q.mat s n t := by
-  obtain ⟨x,hx,ho⟩ := sorted_counts Q.x
-  obtain ⟨y,hy,hp⟩ := sorted_counts Q.y
-  exact ⟨⟨x,y,hx.hasZero Q.hx,hy.hasZero Q.hy⟩,ho,hp,hx.sum_eq,hy.sum_eq,sorted_mat hx hy⟩
+  obtain ⟨x, hx, ho⟩ := sorted_counts Q.x
+  obtain ⟨y, hy, hp⟩ := sorted_counts Q.y
+  exact ⟨⟨x, y, hx.hasZero Q.hx, hy.hasZero Q.hy⟩, ho, hp, hx.sum_eq, hy.sum_eq, sorted_mat hx hy⟩
 
 end LoopChain
 

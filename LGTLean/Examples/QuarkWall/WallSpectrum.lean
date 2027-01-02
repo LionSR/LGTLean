@@ -51,17 +51,17 @@ def HasWallSpectrum [μ.IsOpenPosMeasure] {L : ℕ} [NeZero L] [Fact (1 < L)]
     ∀ u, 0 ≤ u → u ≤ 1 →
       let μ' := wallPotential N μ₀ W u
       let g := min (F Q u) (F (Q + N) u)
-      F Q u - F (Q + N) u = (u-c)*W ∧
+      F Q u - F (Q + N) u = (u - c) * W ∧
         HasLowEigenspace (closedOperator (fun _ : Fin 1 → ZMod L ↦ basis (Fin N)) μ
             continuous_specialUnitaryHom
             (massiveHamiltonian (Λ := hypercubicTorus L 1) hT β (hypercubicSquares L 1) t
               (fun _ ↦ a₀) fun x ↦ m x - μ')
             (massiveHamiltonian_mem_physical (Λ := hypercubicTorus L 1) hT β
               (hypercubicSquares L 1) t (fun _ ↦ a₀) fun x ↦ m x - μ')) L g
-          (ε * (W / 2) + |(u-c)*W|) ((1/4-ε)*W) ∧
+          (ε * (W / 2) + |(u - c) * W|) ((1 / 4 - ε) * W) ∧
         ∀ n : ℕ, n ≠ Q → n ≠ Q + N →
           numberSector (specialUnitaryHom (Fin N)) (hypercubicTorus L 1) m n ≠ ⊥ →
-          g + (1/4-ε)*W ≤ F n u
+          g + (1 / 4 - ε) * W ≤ F n u
 
 /-- At every chemical potential in the interval the sector minima cross with
 exact slope difference `W`. All other quark numbers cost at least `(1/4-ε)W`
@@ -101,20 +101,20 @@ theorem HasWallPair.spectrum
   have hs := fun u (hu : 0 ≤ u) (hu' : u ≤ 1) ↦ hq.mixed_band hT μ r ha₀
     (NeZero.pos L) hn (Q := q) (μ' := wallPotential N μ₀ W u)
     (mul_nonneg (sub_nonneg.mpr hε.le) hW.le) (Sum.rec hp hq') (hspec u hu hu')
-  have he : A i + c*l = B j + (c-1)*r' := by
+  have he : A i + c * l = B j + (c - 1) * r' := by
     exact sub_eq_zero.mp ((hab c).trans (by ring))
-  have hl : ∀ u, F Q u = A i + u*l := by
+  have hl : ∀ u, F Q u = A i + u * l := by
     have H := ((hs c hc.1 hc.2).2.1 (.inl i)).2
-    change min (A i + c*l) (B j + (c-1)*r') ≤ F Q c ∧ F Q c ≤ A i + c*l at H
+    change min (A i + c * l) (B j + (c - 1) * r') ≤ F Q c ∧ F Q c ≤ A i + c * l at H
     rw [← he, min_self] at H
     intro u
     simpa [F, l] using wall_line (t := 0) (a := quarkEnergy hT μ a₀ m β t Q)
       (N := N) (Q := Q) (μ₀ := μ₀) (c := c) (W := W) (b := A i)
       (by rw [sub_zero]; exact le_antisymm H.2 H.1) u
-  have hr : ∀ u, F (Q + N) u = B j + (u-1)*r' := by
+  have hr : ∀ u, F (Q + N) u = B j + (u - 1) * r' := by
     have H := ((hs c hc.1 hc.2).2.1 (.inr j)).2
-    change min (A i + c*l) (B j + (c-1)*r') ≤ F (Q + N) c ∧
-        F (Q + N) c ≤ B j + (c-1)*r' at H
+    change min (A i + c * l) (B j + (c - 1) * r') ≤ F (Q + N) c ∧
+        F (Q + N) c ≤ B j + (c - 1) * r' at H
     rw [he, min_self] at H
     intro u
     exact wall_line (t := 1) (b := B j) (N := N) (Q := Q + N) (c := c) (W := W)
@@ -123,7 +123,7 @@ theorem HasWallPair.spectrum
   refine ⟨((hs c hc.1 hc.2).2.1 (.inl i)).1, ((hs c hc.1 hc.2).2.1 (.inr j)).1, ?_⟩
   intro u hu hu' _ _
   have H := hs u hu hu'
-  have hg : min (A i + u*l) (B j + (u-1)*r') = min (F Q u) (F (Q + N) u) := by
+  have hg : min (A i + u * l) (B j + (u - 1) * r') = min (F Q u) (F (Q + N) u) := by
     rw [hl, hr]
   refine ⟨?_, ?_, fun n hne hne' hn ↦ ?_⟩
   · change F Q u - F (Q + N) u = _

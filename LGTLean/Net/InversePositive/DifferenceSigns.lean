@@ -93,23 +93,23 @@ theorem Cross.derivative (h : Cross A B) (hA : FiveZ A) (hB : FiveZ B)
     · exact le_rfl
   constructor
   · intro i j he
-    rcases lt_or_gt_of_ne he with hij|hij
+    rcases lt_or_gt_of_ne he with hij | hij
     · rw [derivative_right]
       exact sum_nonpos (right i j hij)
     · rw [derivative_left h₂]
       exact sum_nonpos (left i j hij)
   · intro i j he
-    rcases he with hij|hij
+    rcases he with hij | hij
     · rw [derivative_right]
-      refine sum_neg' (right i j (by omega)) ⟨j.succ,mem_univ _,?_⟩
+      refine sum_neg' (right i j (by omega)) ⟨j.succ, mem_univ _, ?_⟩
       rw [ite_eq_left (by simp)]
       exact sub_neg.mpr (h.strict hA hB h₁ _ _ _ (Or.inl ⟨rfl, by simp [hij]⟩))
     · rw [derivative_left h₂]
-      refine sum_neg' (left i j (by omega)) ⟨j.castSucc,mem_univ _,?_⟩
+      refine sum_neg' (left i j (by omega)) ⟨j.castSucc, mem_univ _, ?_⟩
       rw [ite_eq_left (by simp)]
       exact sub_neg.mpr (h.strict hA hB h₁ _ _ _ (Or.inr ⟨hij, rfl⟩))
   · intro i j he
-    rcases he with hij|hij
+    rcases he with hij | hij
     · rw [derivative_right]
       refine sum_eq_zero fun k _ ↦ ?_
       split

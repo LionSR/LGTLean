@@ -39,19 +39,19 @@ theorem three_samples [Nonempty (Fin n)]
       ∀ i j k, i < j → j < k → 0 < (samples v x y i j k).det ∧
         ∀ p ∈ Q.level s (n + 1) t a ⊔ Q.level s (n + 1) t b ⊔ Q.level s (n + 1) t c,
           ∃ u, Q.lift s (n + 1) t u = p ∧
-            combine v x y (reconstruction v x y i j k ![u i,u j,u k]) = u := by
-  obtain ⟨a,b,c,v,x,y,hv,hx,hy,h₁,h₂,h₃⟩ := Q.three_levels s n t pf
-  refine ⟨a,b,c,v,x,y,hv,hx,hy,fun i j k hij hjk ↦
-    ⟨det_samples_pos h₁ h₂ h₃ i j k hij hjk,?_⟩⟩
+            combine v x y (reconstruction v x y i j k ![u i, u j, u k]) = u := by
+  obtain ⟨a, b, c, v, x, y, hv, hx, hy, h₁, h₂, h₃⟩ := Q.three_levels s n t pf
+  refine ⟨a, b, c, v, x, y, hv, hx, hy, fun i j k hij hjk ↦
+    ⟨det_samples_pos h₁ h₂ h₃ i j k hij hjk, ?_⟩⟩
   intro p hp
-  rw [level,level,level,hv.2,hx.2,hy.2] at hp
-  obtain ⟨z,hz,r,hr,rfl⟩ := Submodule.mem_sup.mp hp
-  obtain ⟨d,hd,e,he,rfl⟩ := Submodule.mem_sup.mp hz
-  obtain ⟨u,rfl⟩ := Submodule.mem_span_singleton.mp hd
-  obtain ⟨w,rfl⟩ := Submodule.mem_span_singleton.mp he
-  obtain ⟨q,rfl⟩ := Submodule.mem_span_singleton.mp hr
-  let α := ![u,w,q]
-  exact ⟨combine v x y α, by simp [combine,α],
+  rw [level, level, level, hv.2, hx.2, hy.2] at hp
+  obtain ⟨z, hz, r, hr, rfl⟩ := Submodule.mem_sup.mp hp
+  obtain ⟨d, hd, e, he, rfl⟩ := Submodule.mem_sup.mp hz
+  obtain ⟨u, rfl⟩ := Submodule.mem_span_singleton.mp hd
+  obtain ⟨w, rfl⟩ := Submodule.mem_span_singleton.mp he
+  obtain ⟨q, rfl⟩ := Submodule.mem_span_singleton.mp hr
+  let α := ![u, w, q]
+  exact ⟨combine v x y α, by simp [combine, α],
     congrArg (combine v x y) (reconstruction_eq h₁ h₂ h₃ i j k hij hjk α)⟩
 
 end LGT.SU3Vertex.LoopChart.LoopChain

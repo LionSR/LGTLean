@@ -34,16 +34,16 @@ theorem off_reroute (hij : i ≠ j) (hik : i ≠ k) (hjk : j ≠ k) (F : PairPol
 
 theorem normal_contract (r j k : Fin 3) (F : PairPoly) :
     normal r (contract j k F) = contract j k (normal r F) := by
-  rw [normal, contract, pderiv_comm, pderiv_comm (r,r) (k,j), contract]
+  rw [normal, contract, pderiv_comm, pderiv_comm (r, r) (k, j), contract]
 
 theorem normal_reroute (i : Fin 3) (hjk : j ≠ k) (r : Fin 3) (F : PairPoly) :
     normal r (reroute i j k F) = reroute i j k (normal r F) := by
-  have h₁ : (j,k) ≠ (r,r) := by grind
-  have h₂ : (k,j) ≠ (r,r) := by grind
+  have h₁ : (j, k) ≠ (r, r) := by grind
+  have h₂ : (k, j) ≠ (r, r) := by grind
   simp only [normal, reroute, map_add, Derivation.leibniz, pderiv_X, Pi.single_apply, h₁, h₂,
     ite_false, smul_eq_mul, mul_zero, add_zero]
-  rw [pderiv_comm (r,r) (i,k), pderiv_comm (r,r) (i,j), pderiv_comm (r,r) (j,i),
-    pderiv_comm (r,r) (k,i)]
+  rw [pderiv_comm (r, r) (i, k), pderiv_comm (r, r) (i, j), pderiv_comm (r, r) (j, i),
+    pderiv_comm (r, r) (k, i)]
 
 theorem normal_comm (i j : Fin 3) (F : PairPoly) :
     normal i (normal j F) = normal j (normal i F) := pderiv_comm _ _ _
@@ -53,7 +53,7 @@ theorem normal_mul_C (i : Fin 3) (c : ℂ) (F : PairPoly) :
   simp [normal, Derivation.leibniz]
 
 theorem normal_mul_X (i j : Fin 3) (F : PairPoly) :
-    normal i (X (j,j) * F) = X (j,j) * normal i F + if j = i then F else 0 := by
+    normal i (X (j, j) * F) = X (j, j) * normal i F + if j = i then F else 0 := by
   simp [normal, Derivation.leibniz, Pi.single_apply]
 
 @[simp] theorem off_C (z : ℂ) : off (C z) = C z := by simp [off]

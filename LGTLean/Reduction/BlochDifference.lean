@@ -51,8 +51,8 @@ theorem IsTransitiveHopping.controls_difference [DecidableEq Q] (h : IsTransitiv
     {k l : Fin D → ℝ} (hk : IsTorusMomentum L (fun μ ↦ k μ))
     (hl : IsTorusMomentum L (fun μ ↦ l μ)) :
     ControlsDifference (fun x ↦ blochMatrix t (fun μ ↦ x μ) - (u : ℂ) • 1 - S x) B k l := by
-  obtain ⟨χ,hk⟩ := hk
-  obtain ⟨ψ,hl⟩ := hl
+  obtain ⟨χ, hk⟩ := hk
+  obtain ⟨ψ, hl⟩ := hl
   intro i j
   have hh (x : Fin D → ℝ) (ρ : AddChar (Fin D → ZMod L) ℂ)
       (hx : ∀ μ, ρ (Pi.single μ 1) = Complex.exp (Complex.I * x μ)) :
@@ -72,7 +72,7 @@ theorem IsTransitiveHopping.controls_difference [DecidableEq Q] (h : IsTransitiv
   rw [mul_sum]
   refine (abs_sum_le_sum_abs _ _).trans (sum_le_sum fun z _ ↦ ?_)
   rw [← sub_mul, abs_mul, ← mul_assoc, mul_comm]
-  by_cases he : (z,i) = (0,j)
+  by_cases he : (z, i) = (0, j)
   · have hz := (Prod.mk.inj he).1
     simp [hz]
   exact mul_le_mul_of_nonneg_right (ht z i j he) (abs_nonneg _)

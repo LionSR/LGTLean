@@ -36,7 +36,7 @@ theorem pencil_zero {r : ℝ} (hr : 0 < r) (v : Fin (n + 1) → ℂ)
     (he : Q.pencil n t r *ᵥ v = 0) (hv : Q.observation n v = 0) : v = 0 := by
   rw [Q.pencil_restore] at he
   have h := Q.sample_zero n t (perronFor _) hr (v := Q.restore n v)
-    (by rwa [Q.map_product]) (by rw [restore,show v (Q.sampleEnd n) = 0 from hv,zero_div])
+    (by rwa [Q.map_product]) (by rw [restore, show v (Q.sampleEnd n) = 0 from hv, zero_div])
   rw [← Q.encode_restore n v, h, map_zero]
 
 /-- Signed short-chain coefficients in the integer gauge.
@@ -62,17 +62,17 @@ theorem localKet_spec {r : ℝ} (hr : 0 < r)
       sector (Q.weight (n + 1) t s) ⊓
         Module.End.eigenspace seventhCasimir ((r / Q.totalScale n t : ℝ) : ℂ) =
       Submodule.span ℂ {Q.localKet s n t r} := by
-  obtain ⟨he,hh⟩ := Q.boundaryVector_spec n t hr hr'
+  obtain ⟨he, hh⟩ := Q.boundaryVector_spec n t hr hr'
   have hn : Q.localKet s n t r ≠ 0 := by
     intro hz
     have ha := Q.lift_injective s n t (hz.trans (map_zero _).symm)
-    rw [← Q.encode_restore n (Q.boundaryVector n t r),ha,map_zero] at hh
+    rw [← Q.encode_restore n (Q.boundaryVector n t r), ha, map_zero] at hh
     exact zero_ne_one hh
-  refine ⟨hn,?_⟩
+  refine ⟨hn, ?_⟩
   symm
   apply Submodule.eq_of_le_of_finrank_le
   · refine (Submodule.span_singleton_le_iff_mem _ _).mpr
-      ⟨Q.lift_mem _ _ _ _,Module.End.mem_eigenspace_iff.mpr ?_⟩
+      ⟨Q.lift_mem _ _ _ _, Module.End.mem_eigenspace_iff.mpr ?_⟩
     rw [localKet, Q.scaled_eigen_iff, mul_div_cancel₀ _ (Q.totalScale_pos n t).ne', Q.map_product]
     exact (Q.pencil_restore n t _ _).mp he
   · rw [finrank_span_singleton hn]

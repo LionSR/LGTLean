@@ -76,7 +76,7 @@ theorem fiveZ : FiveZ (Q.mat s n t) := by
   · intro i j hij
     rw [mat, Matrix.of_apply]
     dsimp only [fiveBand]
-    rcases hij with h|h
+    rcases hij with h | h
     · rw [ite_eq_right (by omega), ite_eq_left h, ite_eq_right (by omega),
         ite_eq_right (by omega), ite_eq_right (by omega)]
       simpa using firstEntry_pos s (rise Q.x j.val) (rise Q.y (n - j.val)) t

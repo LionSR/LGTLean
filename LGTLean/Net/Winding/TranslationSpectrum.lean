@@ -32,9 +32,9 @@ theorem perm_orthogonal {v w : EuclideanSpace ℂ Ω} {t : ℂ}
   let c : EuclideanSpace ℂ Ω := WithLp.toLp 2 fun _ ↦ 1
   have he (y : EuclideanSpace ℂ Ω) : trial c y.ofLp = y := by
     ext x
-    simp [trial,c]
+    simp [trial, c]
   have h := inner_trial_eq_zero (ψ := c) (T := T) (fun _ ↦ rfl) hv hw hz hne
-  rwa [he,he] at h
+  rwa [he, he] at h
 
 /-- Translation eigenspace of the pullback by `T`. -/
 def translationSpace (T : Equiv.Perm Ω) (z : ℂ) : Submodule ℂ (EuclideanSpace ℂ Ω) :=
@@ -42,11 +42,11 @@ def translationSpace (T : Equiv.Perm Ω) (z : ℂ) : Submodule ℂ (EuclideanSpa
       add_mem' := fun {y w} hy hw x ↦ by
         change ∀ x, y (T x) = z * y x at hy
         change ∀ x, w (T x) = z * w x at hw
-        simp [hy,hw,mul_add]
+        simp [hy, hw, mul_add]
       zero_mem' := by simp
       smul_mem' := fun c y hy x ↦ by
         change ∀ x, y (T x) = z * y x at hy
-        simp [hy,mul_left_comm c] }
+        simp [hy, mul_left_comm c] }
 
 omit [Fintype Ω] in
 theorem translationSpace_mem {y : EuclideanSpace ℂ Ω} :
@@ -66,39 +66,39 @@ theorem IsFlipHamiltonian.exists_state_in (A : IsFlipHamiltonian H ψ U τ b E)
   let e : Fin n → ℝ := hR.eigenvalues rfl
   have heig (i) : H (w i) = (e i : ℂ) • (w i : EuclideanSpace ℂ Ω) :=
     congrArg (fun y : V ↦ (y : EuclideanSpace ℂ Ω)) (hR.apply_eigenvectorBasis rfl i)
-  let x : V := ⟨trial ψ f,hf⟩
-  have hx : 0 < ‖x‖^2 := hn
+  let x : V := ⟨trial ψ f, hf⟩
+  have hx : 0 < ‖x‖ ^ 2 := hn
   have hne : ∃ i, ⟪w i, x⟫_ℂ ≠ 0 := by
     by_contra! h
     rw [← w.sum_sq_norm_inner_right x] at hx
     simp [h] at hx
   let _ : Nonempty (Fin n) := ⟨hne.choose⟩
-  obtain ⟨j,hj⟩ := Finite.exists_min e
+  obtain ⟨j, hj⟩ := Finite.exists_min e
   have hy : (w j : EuclideanSpace ℂ Ω) ≠ 0 :=
     norm_ne_zero_iff.mp (by rw [show ‖(w j : EuclideanSpace ℂ Ω)‖ = 1 from w.norm_eq_one j]; simp)
   have he' : e j ≠ E := by
     intro h
     have hh := heig j
     rw [h] at hh
-    obtain ⟨c,hc⟩ := A.simple _ hh
+    obtain ⟨c, hc⟩ := A.simple _ hh
     have hw : ∀ t, (w j : EuclideanSpace ℂ Ω) (T t) = z * (w j : EuclideanSpace ℂ Ω) t :=
       hzV (w j).property
     apply hy
     ext t
     have h₁ : (w j : EuclideanSpace ℂ Ω) (T t) = (w j : EuclideanSpace ℂ Ω) t := by
-      rw [hc,PiLp.smul_apply,PiLp.smul_apply,hT]
+      rw [hc, PiLp.smul_apply, PiLp.smul_apply, hT]
     exact (mul_eq_zero.mp (show (z - 1) * (w j : EuclideanSpace ℂ Ω) t = 0 by
-      rw [sub_mul,one_mul,← hw,h₁,sub_self])).resolve_left (sub_ne_zero.mpr hz)
-  refine ⟨w j,e j,w.norm_eq_one j,(w j).property,
-    lt_of_le_of_ne (A.minimum _ _ hy (heig j)) he'.symm,?_,heig j⟩
+      rw [sub_mul, one_mul, ← hw, h₁, sub_self])).resolve_left (sub_ne_zero.mpr hz)
+  refine ⟨w j, e j, w.norm_eq_one j, (w j).property,
+    lt_of_le_of_ne (A.minimum _ _ hy (heig j)) he'.symm, ?_, heig j⟩
   apply (mul_le_mul_iff_left₀ hn).mp
   calc
-    _ = ∑ i, e j * ‖⟪w i, x⟫_ℂ‖^2 := by rw [← mul_sum,w.sum_sq_norm_inner_right]; rfl
-    _ ≤ ∑ i, e i * ‖⟪w i, x⟫_ℂ‖^2 :=
+    _ = ∑ i, e j * ‖⟪w i, x⟫_ℂ‖ ^ 2 := by rw [← mul_sum, w.sum_sq_norm_inner_right]; rfl
+    _ ≤ ∑ i, e i * ‖⟪w i, x⟫_ℂ‖ ^ 2 :=
       sum_le_sum fun i _ ↦ mul_le_mul_of_nonneg_right (hj i) (sq_nonneg _)
     _ = (⟪trial ψ f, H (trial ψ f)⟫_ℂ).re :=
       (spectral_expectation hR w e (hR.apply_eigenvectorBasis rfl) x).symm
-    _ ≤ _ := by linarith only [A.form f,he]
+    _ ≤ _ := by linarith only [A.form f, he]
 
 /-- Minimize within a nontrivial translation sector. A diagonal trial
 vector gives an upper bound on the energy of a normalized eigenvector
@@ -114,14 +114,14 @@ theorem IsFlipHamiltonian.exists_momentum_state
     ∃ (y : EuclideanSpace ℂ Ω) (e : ℝ),
       ‖y‖ = 1 ∧ (∀ x, y (T x) = z * y x) ∧ E < e ∧ e ≤ E + u ∧ H y = (e : ℂ) • y := by
   exact A.exists_state_in hT hz (translationSpace T z) hH le_rfl
-    (fun t ↦ by simp [hf,hT,mul_assoc]) hn he
+    (fun t ↦ by simp [hf, hT, mul_assoc]) hn he
 
 omit [Fintype Ω] in
 theorem perm_iterate {v : Ω → ℂ} (hv : ∀ x, v (T x) = z * v x) (m : ℕ) (x : Ω) :
     v (T^[m] x) = z ^ m * v x := by
   induction m with
   | zero => simp
-  | succ m ih => rw [Function.iterate_succ_apply',hv,ih,pow_succ',mul_assoc]
+  | succ m ih => rw [Function.iterate_succ_apply', hv, ih, pow_succ', mul_assoc]
 
 /-- The angular powers of one slowly varying mode give a tower
 with one state at each generated pair of momenta. The first difference here
@@ -149,7 +149,7 @@ theorem IsFlipHamiltonian.exists_angular_pair
         H (v i) = (l i : ℂ) • v i ∧ z ^ (2 * (i.val + 1)) ≠ 1 ∧
         (∀ x, v i (T x) = z ^ (2 * (i.val + 1)) * v i x) ∧
         ∀ x, v i (S x) = w ^ (2 * (i.val + 1)) * v i x := by
-  obtain ⟨k,_,_,hk,hroot⟩ := exists_period hL hz hzL
+  obtain ⟨k, _, _, hk, hroot⟩ := exists_period hL hz hzL
     (by positivity : 0 ≤ (M : ℝ) / 2) (by linarith only [hM])
   have hk' : M < k := by exact_mod_cast (show (M : ℝ) < k by linarith only [hk])
   let m (i : Fin M) := 2 * (i.val + 1)
@@ -158,26 +158,26 @@ theorem IsFlipHamiltonian.exists_angular_pair
     exact hroot.pow_ne_one_of_pos_of_lt (by omega) (by omega)
   have hinj : Function.Injective (fun i : Fin M ↦ z ^ m i) := by
     intro i j hij
-    simp only [m,pow_mul] at hij
+    simp only [m, pow_mul] at hij
     exact Fin.ext (Nat.succ.inj (hroot.pow_inj (by omega) (by omega) hij))
   let V (i : Fin M) := translationSpace T (z ^ m i) ⊓ translationSpace S (w ^ m i)
   have hv (i : Fin M) :
       ∃ (v : EuclideanSpace ℂ Ω) (l : ℝ),
         ‖v‖ = 1 ∧ v ∈ V i ∧ E < l ∧
         l ≤ E + 4 * b * (i.val + 1 : ℝ) ^ 2 * e / d ∧ H v = (l : ℂ) • v := by
-    have hV : ∀ y ∈ V i, H y ∈ V i := fun y hy ↦ ⟨hH _ y hy.1,hHS _ y hy.2⟩
+    have hV : ∀ y ∈ V i, H y ∈ V i := fun y hy ↦ ⟨hH _ y hy.1, hHS _ y hy.2⟩
     refine A.exists_state_in hT (heig i) (V i) hV inf_le_left
-      (f := angularPower (m i) ∘ f) ⟨?_,?_⟩ ?_ ?_
+      (f := angularPower (m i) ∘ f) ⟨?_, ?_⟩ ?_ ?_
     · intro x
-      simp [hf,hT,angularPower_rotate hz,mul_assoc]
+      simp [hf, hT, angularPower_rotate hz, mul_assoc]
     · intro x
-      simp [hg,hS,angularPower_rotate hw,mul_assoc]
+      simp [hg, hS, angularPower_rotate hw, mul_assoc]
     · rw [norm_trial_angularPower]
       exact hd.trans_le hm
     rw [norm_trial_angularPower]
     have hi : 0 < m i := by unfold m; positivity
     calc
-      _ ≤ b * ((m i : ℝ)^2 * e) := mul_le_mul_of_nonneg_left (flipForm_angularPower hτ hvar hi) hb
+      _ ≤ b * ((m i : ℝ) ^ 2 * e) := mul_le_mul_of_nonneg_left (flipForm_angularPower hτ hvar hi) hb
       _ = 4 * b * (i.val + 1 : ℝ) ^ 2 * e / d * d := by
         unfold m
         push_cast
@@ -186,14 +186,14 @@ theorem IsFlipHamiltonian.exists_angular_pair
       _ ≤ _ := by gcongr
   choose v l hv htv hl hl' hE using hv
   have htv' (i) := translationSpace_mem.mp (htv i).1
-  refine ⟨v,l,⟨hv,fun i j hij ↦ perm_orthogonal (htv' i) (htv' j)
-    (by rw [norm_pow,hz,one_pow]) (hinj.ne hij)⟩,hinj,fun i ↦
-    ⟨?_,hl i,hl' i,hE i,heig i,htv' i,(htv i).2⟩⟩
+  refine ⟨v, l, ⟨hv, fun i j hij ↦ perm_orthogonal (htv' i) (htv' j)
+    (by rw [norm_pow, hz, one_pow]) (hinj.ne hij)⟩, hinj, fun i ↦
+    ⟨?_, hl i, hl' i, hE i, heig i, htv' i, (htv i).2⟩⟩
   intro x
   have hh : (z ^ m i) ^ L = 1 := by
-    rw [← pow_mul,mul_comm,pow_mul,hzL]
-    simp [m,pow_mul]
-  rw [← ht,perm_iterate (htv' i),hh,one_mul]
+    rw [← pow_mul, mul_comm, pow_mul, hzL]
+    simp [m, pow_mul]
+  rw [← ht, perm_iterate (htv' i), hh, one_mul]
 
 /-- The angular powers of one slowly varying mode give a tower
 with one state at each generated momentum. The first difference here
@@ -216,10 +216,10 @@ theorem IsFlipHamiltonian.exists_angular_tower
         l i ≤ E + 4 * b * (i.val + 1 : ℝ) ^ 2 * e / d ∧
         H (v i) = (l i : ℂ) • v i ∧ z ^ (2 * (i.val + 1)) ≠ 1 ∧
         ∀ x, v i (T x) = z ^ (2 * (i.val + 1)) * v i x := by
-  obtain ⟨v,l,ho,hinj,hv⟩ := A.exists_angular_pair hb hd he hL hT ht hH hT hH hτ
+  obtain ⟨v, l, ho, hinj, hv⟩ := A.exists_angular_pair hb hd he hL hT ht hH hT hH hτ
     hz hzL hM hf hz hf hm hvar
-  refine ⟨v,l,ho,hinj,fun i ↦ ?_⟩
-  obtain ⟨h₁,h₂,h₃,h₄,h₅,h₆,_⟩ := hv i
-  exact ⟨h₁,h₂,h₃,h₄,h₅,h₆⟩
+  refine ⟨v, l, ho, hinj, fun i ↦ ?_⟩
+  obtain ⟨h₁, h₂, h₃, h₄, h₅, h₆, _⟩ := hv i
+  exact ⟨h₁, h₂, h₃, h₄, h₅, h₆⟩
 
 end LGT.Winding

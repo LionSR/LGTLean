@@ -50,13 +50,13 @@ theorem squareInclusion_step (h : L ≤ N) {p : 𝕍} (hp : p ∈ D) (i : Fin 2)
     ((p j).val : ZMod N) + (Pi.single i 1 : 𝕎) j
   by_cases he : j = i
   · subst j
-    rw [Pi.single_eq_same,Pi.single_eq_same]
+    rw [Pi.single_eq_same, Pi.single_eq_same]
     have hi := hp i
     have hh : (p i).val + 1 < L := by omega
     have he : p i + 1 = ((p i).val + 1 : ℕ) := by
-      rw [Nat.cast_add,Nat.cast_one,ZMod.natCast_zmod_val]
-    rw [he,ZMod.val_natCast_of_lt hh,Nat.cast_add,Nat.cast_one]
-  rw [Pi.single_eq_of_ne he,Pi.single_eq_of_ne he,add_zero,add_zero]
+      rw [Nat.cast_add, Nat.cast_one, ZMod.natCast_zmod_val]
+    rw [he, ZMod.val_natCast_of_lt hh, Nat.cast_add, Nat.cast_one]
+  rw [Pi.single_eq_of_ne he, Pi.single_eq_of_ne he, add_zero, add_zero]
 
 /-- The diagonal contribution of one site and its two forward bonds. -/
 def siteValue (a u : ℝ) (U : (𝕍) → ℤ₂) (p : 𝕍) :=
@@ -65,18 +65,18 @@ def siteValue (a u : ℝ) (U : (𝕍) → ℤ₂) (p : 𝕍) :=
 theorem sum_siteValue (a u : ℝ) (U : (𝕍) → ℤ₂) :
     ∑ p, siteValue a u U p = isingPotential (fun _ ↦ 1) a U + u * spinTotal U := by
   unfold siteValue
-  rw [sum_sub_distrib,← mul_sum,← mul_sum,isingPotential_eq,spinTotal]
+  rw [sum_sub_distrib, ← mul_sum, ← mul_sum, isingPotential_eq, spinTotal]
   rw [sum_comm (s := univ) (t := (univ : Finset (Fin 2)))]
   ring
 
 omit [NeZero L] in
 theorem siteValue_bound (ha : 0 ≤ a) (hu : 0 ≤ u) (U : (𝕍) → ℤ₂) (p : 𝕍) :
     |siteValue a u U p| ≤ 4 * a + u := by
-  rw [siteValue,Fin.sum_univ_two]
-  rcases GroupElement.sgn_eq (U p) with he|he <;>
-    rcases GroupElement.sgn_eq (U (p + Pi.single 0 1)) with h₁|h₁ <;>
-    rcases GroupElement.sgn_eq (U (p + Pi.single 1 1)) with h₂|h₂ <;>
-    rw [he,h₁,h₂,abs_le] <;> constructor <;> linarith
+  rw [siteValue, Fin.sum_univ_two]
+  rcases GroupElement.sgn_eq (U p) with he | he <;>
+    rcases GroupElement.sgn_eq (U (p + Pi.single 0 1)) with h₁ | h₁ <;>
+    rcases GroupElement.sgn_eq (U (p + Pi.single 1 1)) with h₂ | h₂ <;>
+    rw [he, h₁, h₂, abs_le] <;> constructor <;> linarith
 
 private theorem abs_tail {X : Type*} [Fintype X] (s : Finset X)
     {f : X → ℝ} {C : ℝ} (hf : ∀ x, |f x| ≤ C) :
@@ -84,7 +84,7 @@ private theorem abs_tail {X : Type*} [Fintype X] (s : Finset X)
   classical
   rw [← sum_sdiff_eq_sub (subset_univ s)]
   refine (abs_sum_le_sum_abs _ _).trans ((sum_le_sum fun x _ ↦ hf x).trans (le_of_eq ?_))
-  rw [sum_const,card_sdiff_of_subset (subset_univ s),card_univ,nsmul_eq_mul,
+  rw [sum_const, card_sdiff_of_subset (subset_univ s), card_univ, nsmul_eq_mul,
     Nat.cast_sub (card_le_univ s)]
 
 theorem square_energy_bound (h : L ≤ N) (hn : N ≤ L + 1)
@@ -97,19 +97,19 @@ theorem square_energy_bound (h : L ≤ N) (hn : N ≤ L + 1)
   have he : ∑ p ∈ (D).image e, siteValue a u U p = ∑ p ∈ D, siteValue a u (U ∘ e) p := by
     rw [sum_image e.injective.injOn]
     refine sum_congr rfl fun p hp ↦ ?_
-    simp only [siteValue,Function.comp_apply,e,squareInclusion_step h hp]
-  rw [← sum_siteValue,← sum_siteValue]
+    simp only [siteValue, Function.comp_apply, e, squareInclusion_step h hp]
+  rw [← sum_siteValue, ← sum_siteValue]
   have h₁ := abs_tail ((D).image e) (siteValue_bound ha hu U)
   have h₂ := abs_tail (D) (siteValue_bound ha hu (U ∘ e))
-  rw [he,card_image_of_injective _ e.injective] at h₁
+  rw [he, card_image_of_injective _ e.injective] at h₁
   refine (abs_sub_le _ (∑ p ∈ D, siteValue a u (U ∘ e) p) _).trans ?_
   rw [abs_sub_comm (∑ p ∈ D, siteValue a u (U ∘ e) p) (∑ p, siteValue a u (U ∘ e) p)]
   refine (add_le_add h₁ h₂).trans ?_
   rw [← add_mul]
   refine mul_le_mul_of_nonneg_right ?_ (by positivity)
   have hl := NeZero.one_le (n := L)
-  simp only [Fintype.card_fun,ZMod.card,Fintype.card_fin,
-    card_boxSites 0 (Nat.sub_le L 1),Nat.sub_zero,Nat.cast_pow,Nat.cast_sub hl,Nat.cast_one]
+  simp only [Fintype.card_fun, ZMod.card, Fintype.card_fin,
+    card_boxSites 0 (Nat.sub_le L 1), Nat.sub_zero, Nat.cast_pow, Nat.cast_sub hl, Nat.cast_one]
   have hn' : (N : ℝ) ≤ L + 1 := by exact_mod_cast hn
   linarith only [pow_le_pow_left₀ (Nat.cast_nonneg N) hn' 2]
 

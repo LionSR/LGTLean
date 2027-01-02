@@ -39,7 +39,7 @@ private theorem energy_rescale {M : ℕ} (hb : 0 < b) (hd : 0 < d) (hd' : d ≤ 
   have hd₂ : d ^ 2 ≤ 1 := by nlinarith
   have hM : d ^ 2 * L / 1024 ^ 2 ≤ (M : ℝ) ^ 2 := by
     have := pow_le_pow_left₀ (by positivity) h₁ 2
-    rwa [div_pow,mul_pow,Real.sq_sqrt (Nat.cast_nonneg _)] at this
+    rwa [div_pow, mul_pow, Real.sq_sqrt (Nat.cast_nonneg _)] at this
   calc
     _ ≤ 32 * b / (d / 2) * ((L : ℝ) / (L : ℝ) ^ 2 +
         64 / (d ^ 2 * L / 1024 ^ 2)) := by gcongr
@@ -61,11 +61,11 @@ theorem hasSectorMomenta_of_fixed_square (hn : 0 < n) (hd : 0 < d)
       ((isHermitian_twistedMatrix (torusSign ![s.2, s.1]) a b).eigenfunction i) n) :
     HasSectorMomenta L a b s (d * Real.sqrt L / 2 ^ 14)
       (2 ^ 33 * b / (d ^ 3 * L)) := by
-  have ht := (isHermitian_twistedMatrix (torusSign ![s.2,s.1]) a b).sum_eigenfunction_mul i i
+  have ht := (isHermitian_twistedMatrix (torusSign ![s.2, s.1]) a b).sum_eigenfunction_mul i i
   have hd' : d ≤ 1 := (le_add_of_nonneg_right (by positivity)).trans
     (hbase.trans (blockSecondMoment_le_one _ (by simpa [sq] using ht) hn))
-  obtain ⟨k,M,h⟩ := dyadic_tower_sizes hn hd hd' (NeZero.pos L) h₁ h₂
-  obtain ⟨hm,hL,hsize,hM,hsep,hl,hu,hk⟩ := h
+  obtain ⟨k, M, h⟩ := dyadic_tower_sizes hn hd hd' (NeZero.pos L) h₁ h₂
+  obtain ⟨hm, hL, hsize, hM, hsep, hl, hu, hk⟩ := h
   have ho := signed_block_order ha hb hi hn hD hbase k hsize
   exact hasSectorMomenta_of_square ha.le hb (half_pos hd) hne hm hL le_rfl hM
     hsep hk (energy_rescale hb hd hd' hl hu) hi ho
@@ -89,7 +89,7 @@ theorem eventually_hasSectorMomenta_of_fixed_square (hn : 0 < n) (hd : 0 < d) :
   intro _ a b s ha hb hne D hD i hi hbase
   exact hasSectorMomenta_of_fixed_square hn hd
     (by linarith only [(div_le_iff₀ hd).mp h₁])
-    (by simpa only [mul_comm,Function.comp_apply] using (div_le_iff₀ hd).mp h₂)
+    (by simpa only [mul_comm, Function.comp_apply] using (div_le_iff₀ hd).mp h₂)
     ha hb hne hD hi hbase
 
 /-- **Physical winding excitations at fixed strong coupling.**
@@ -99,16 +99,16 @@ The constants are uniform in the winding and in both couplings. -/
 theorem hasSectorMomenta_strong (hd : 0 < d) (hb : 0 < b) (ha : 0 < a)
     (h : d + 16 * b / a ≤ 1 / 2) (hL : 512 ≤ d * Real.sqrt L) (hne : s ≠ 1) :
     HasSectorMomenta L a b s (d * Real.sqrt L / 2 ^ 14) (2 ^ 33 * b / (d ^ 3 * L)) := by
-  obtain ⟨i,_,hi⟩ := exists_max_image univ
+  obtain ⟨i, _, hi⟩ := exists_max_image univ
     (sectorEigenvalue (L := L) a b ![s.2, s.1]) univ_nonempty
   have h₁ : 512 * ((1 : ℕ) : ℝ) ^ 2 ≤ d * L := by
-    rw [Nat.cast_one,one_pow,mul_one]
+    rw [Nat.cast_one, one_pow, mul_one]
     refine hL.trans (mul_le_mul_of_nonneg_left ?_ hd.le)
     have hl : 1 ≤ (L : ℝ) := by exact_mod_cast NeZero.pos L
-    exact Real.sqrt_le_iff.mpr ⟨by positivity,by nlinarith⟩
+    exact Real.sqrt_le_iff.mpr ⟨by positivity, by nlinarith⟩
   refine hasSectorMomenta_of_fixed_square (n := 1) one_pos hd h₁ hL ha hb hne
     (D := 32) (by decide) (i := i) (fun j ↦ hi j (mem_univ _)) ?_
-  have hu := (isHermitian_twistedMatrix (torusSign ![s.2,s.1]) a b).sum_eigenfunction_mul i i
+  have hu := (isHermitian_twistedMatrix (torusSign ![s.2, s.1]) a b).sum_eigenfunction_mul i i
   rw [blockSecondMoment_one _ (by simpa [sq] using hu)]
   push_cast
   field_simp at h ⊢
@@ -124,12 +124,12 @@ theorem eventually_hasSectorMomenta_inverse_linear (hb : 0 < b) (ha : 32 * b < a
   let d := 1 / 2 - 16 * b / a
   have ha' : 0 < a := by linarith
   have hd : 0 < d := by unfold d; field_simp; linarith
-  refine ⟨hd,?_⟩
+  refine ⟨hd, ?_⟩
   have ht : Tendsto (fun L : ℕ ↦ (L : ℝ)) atTop atTop := tendsto_natCast_atTop_atTop
   filter_upwards [(Real.tendsto_sqrt_atTop.comp ht).eventually (eventually_ge_atTop (512 / d))]
     with L h
   intro _ s hs
   exact hasSectorMomenta_strong (d := d) hd hb ha' (by unfold d; linarith)
-    (by simpa only [mul_comm,Function.comp_apply] using (div_le_iff₀ hd).mp h) hs
+    (by simpa only [mul_comm, Function.comp_apply] using (div_le_iff₀ hd).mp h) hs
 
 end LGT.Z2

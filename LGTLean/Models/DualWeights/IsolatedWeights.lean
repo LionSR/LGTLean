@@ -65,7 +65,7 @@ private theorem card_side_le (e : Link d L) (k : Fin 4) :
   let other (p : Plaquette d L) := if k = 0 ∨ k = 2 then p.2.val.2 else p.2.val.1
   refine le_trans ?_ (show #(univ : Finset (Fin d)) ≤ d by simp)
   refine card_le_card_of_injOn other (fun _ _ ↦ mem_univ _) ?_
-  rintro ⟨x, ⟨⟨i,j⟩, h⟩⟩ hp ⟨y, ⟨⟨u,v⟩, h'⟩⟩ hp' he
+  rintro ⟨x, ⟨⟨i, j⟩, h⟩⟩ hp ⟨y, ⟨⟨u, v⟩, h'⟩⟩ hp' he
   have hh := (mem_filter.mp hp).2.trans (mem_filter.mp hp').2.symm
   fin_cases k <;> simp [other, side] at he hh <;> grind
 

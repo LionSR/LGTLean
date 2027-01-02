@@ -41,16 +41,16 @@ theorem hasSectorTower_of_soft_mode (hb : 0 < b) (hd : 0 < d) (he : 0 ≤ e)
       ‖f (flipSpin p x) - f x‖ ^ 2 ≤ e) :
     HasSectorTower L a b s M (2 * b * (M : ℝ) ^ 2 * e / d) := by
   let T := signedTranslation L μ
-  let H := -((twistedMatrix (l := L) (torusSign ![s.2,s.1]) a b).map ((↑) : ℝ → ℂ))
+  let H := -((twistedMatrix (l := L) (torusSign ![s.2, s.1]) a b).map ((↑) : ℝ → ℂ))
   have hH (x y : 𝒮) : H (T x) (T y) = H x y := by
-    simp only [H,T,Matrix.neg_apply,Matrix.map_apply,twistedMatrix_signedTranslation μ hs]
+    simp only [H, T, Matrix.neg_apply, Matrix.map_apply, twistedMatrix_signedTranslation μ hs]
   have A := isFlipHamiltonian_twistedMatrix hb hi
-  obtain ⟨v,l,ho,_,hv⟩ := A.exists_angular_tower (half_pos hb).le hd he (NeZero.pos L)
+  obtain ⟨v, l, ho, _, hv⟩ := A.exists_angular_tower (half_pos hb).le hd he (NeZero.pos L)
     (twistedEigenstate_signedTranslation μ hs hb hi) (signedTranslation_period μ)
     (matrix_translation_sector hH) flipSpin_flipSpin hz hzL hM hf hm hvar
   refine hasSectorTower_of_even hb hi (v := v) (e := l) le_rfl ho fun j ↦ ?_
-  obtain ⟨h₁,h₂,h₃,h₄,_⟩ := hv j
-  refine ⟨h₁,h₂,h₃.trans (add_le_add_right ?_ _),h₄⟩
+  obtain ⟨h₁, h₂, h₃, h₄, _⟩ := hv j
+  refine ⟨h₁, h₂, h₃.trans (add_le_add_right ?_ _), h₄⟩
   have hj : (j.val : ℝ) + 1 ≤ M := by exact_mod_cast j.isLt
   rw [show 4 * (b / 2) = 2 * b by ring]
   gcongr
@@ -72,25 +72,25 @@ theorem isSectorProgression_of_joint_mode (hb : 0 < b) (hd : 0 < d) (he : 0 ≤ 
   let T := signedTranslation L μ
   let S := spinTranslation L ![s.2, s.1] (μ + 1)
   let H := -((twistedMatrix (l := L) (torusSign ![s.2, s.1]) a b).map ((↑) : ℝ → ℂ))
-  obtain ⟨_,rfl,hS,hMS,_⟩ := exists_transverse_shift μ hb hi
+  obtain ⟨_, rfl, hS, hMS, _⟩ := exists_transverse_shift μ hb hi
   have hH (x y : 𝒮) : H (T x) (T y) = H x y := by
-    simp only [H,T,Matrix.neg_apply,Matrix.map_apply,twistedMatrix_signedTranslation μ hs]
+    simp only [H, T, Matrix.neg_apply, Matrix.map_apply, twistedMatrix_signedTranslation μ hs]
   have hH' (x y : 𝒮) : H (S x) (S y) = H x y := by
-    simp only [H,S,Matrix.neg_apply,Matrix.map_apply,hMS]
+    simp only [H, S, Matrix.neg_apply, Matrix.map_apply, hMS]
   have A := isFlipHamiltonian_twistedMatrix hb hi
-  obtain ⟨v,l,ho,hinj,hv⟩ := A.exists_angular_pair (half_pos hb).le hd he (NeZero.pos L)
+  obtain ⟨v, l, ho, hinj, hv⟩ := A.exists_angular_pair (half_pos hb).le hd he (NeZero.pos L)
     (twistedEigenstate_signedTranslation μ hs hb hi) (signedTranslation_period μ)
     (matrix_translation_sector hH) hS (matrix_translation_sector hH')
     flipSpin_flipSpin hz hzL hM hf hw hg hm hvar
-  refine ⟨hs,hz,hw,hzL,hM,hinj,fun j ↦ (hv j).2.2.2.2.1,
+  refine ⟨hs, hz, hw, hzL, hM, hinj, fun j ↦ (hv j).2.2.2.2.1,
     realizesMomenta_of_even hb hi (e := l) ho ?_ ?_ (fun j ↦ (hv j).2.2.2.2.2.2)⟩
   · intro j
-    obtain ⟨h₁,h₂,h₃,h₄,_⟩ := hv j
-    refine ⟨h₁,h₂,h₃.trans_eq ?_,h₄⟩
+    obtain ⟨h₁, h₂, h₃, h₄, _⟩ := hv j
+    refine ⟨h₁, h₂, h₃.trans_eq ?_, h₄⟩
     unfold sectorEigenvalue
     ring
   intro j
-  rw [spinTranslation,ite_eq_left hs]
+  rw [spinTranslation, ite_eq_left hs]
   exact (hv j).2.2.2.2.2.1
 
 end LGT.Z2

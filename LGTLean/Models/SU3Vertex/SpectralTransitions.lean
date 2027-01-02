@@ -52,7 +52,7 @@ theorem transition (hz : Q.localDet n t (Int.castRingHom ℂ) z = 0)
     (Q.dualState n t z ⬝ᵥ x) * (R.dualState m u w ⬝ᵥ y) =
       (‖⟪Q.spectralState s n t z, Q.decode s n t x⟫_ℂ‖ : ℂ) ^ 2 /
         ((‖Q.spectralState s n t z‖ : ℂ) ^ 2 * (‖R.spectralState b m u w‖ : ℂ) ^ 2) := by
-  rw [Q.dualState_spec s _ _ hz,R.dualState_spec b _ _ hw,div_mul_div_comm,
+  rw [Q.dualState_spec s _ _ hz, R.dualState_spec b _ _ hw, div_mul_div_comm,
     inner_self_eq_norm_sq_to_K, inner_self_eq_norm_sq_to_K,
     ← inner_conj_symm (R.spectralState b m u w) (R.decode b m u y), ← hadj, Complex.mul_conj']
   rfl
@@ -79,14 +79,14 @@ include h
 
 theorem spectralSum_one (v : Fin (n + 2) → ℂ) :
     Q.spectralSum n t r (fun _ ↦ 1) v = v := by
-  simpa only [spectralSum,one_mul] using h.expansion v
+  simpa only [spectralSum, one_mul] using h.expansion v
 
 theorem spectralSum_mul (f g : ℂ → ℂ) (v : Fin (n + 2) → ℂ) :
     Q.spectralSum n t r f (Q.spectralSum n t r g v) =
       Q.spectralSum n t r (f * g) v := by
-  rw [spectralSum_apply,spectralSum_apply,spectralSum_apply,
-    mulVec_mulVec _ (Q.analysis n t r) (Q.synthesis n t r),h.left,one_mulVec,
-    mulVec_mulVec _ (Matrix.diagonal _) (Matrix.diagonal _),Matrix.diagonal_mul_diagonal]
+  rw [spectralSum_apply, spectralSum_apply, spectralSum_apply,
+    mulVec_mulVec _ (Q.analysis n t r) (Q.synthesis n t r), h.left, one_mulVec,
+    mulVec_mulVec _ (Matrix.diagonal _) (Matrix.diagonal _), Matrix.diagonal_mul_diagonal]
   rfl
 
 end IsListing

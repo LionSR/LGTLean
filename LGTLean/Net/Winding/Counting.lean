@@ -220,20 +220,20 @@ theorem projected_power (W : WindowTest ψ U τ b u v)
     (hu : 0 < u) (hb : 0 ≤ b) (hr : 0 ≤ r) (he : 0 ≤ e')
     (hpow : b * (2 * r * e' * (2 * (M : ℝ)) ^ 2) ≤ u * q / 2)
     (p : ZMod N) (hm : q ≤ ‖trial ψ (mode B p)‖ ^ 2) {t : ℕ} (ht : 0 < t) (ht' : t ≤ M) :
-    ‖trial ψ (mode B p ^ (2*t))‖ ^ 2 ≤
-      2 * ∑ j, ‖⟪v j, trial ψ (mode B p ^ (2*t))⟫_ℂ‖ ^ 2 := by
+    ‖trial ψ (mode B p ^ (2 * t))‖ ^ 2 ≤
+      2 * ∑ j, ‖⟪v j, trial ψ (mode B p ^ (2 * t))⟫_ℂ‖ ^ 2 := by
   let f := mode B p
   have hf (x) : ∑ a, ‖f (τ a x) - f x‖ ^ 2 ≤ e' :=
     (sum_le_sum (fun a _ ↦ pow_le_pow_left₀ (norm_nonneg _)
       (norm_mode_sub_le (B := B) p (τ a x) x) 2)).trans (P.average_variation x)
-  have hU (x) : (f ^ (2*t)) (U x) = (f ^ (2*t)) x := by
+  have hU (x) : (f ^ (2 * t)) (U x) = (f ^ (2 * t)) x := by
     simp only [Pi.pow_apply, f, mode_odd P.odd, pow_mul, neg_sq]
-  have hl := W.lower (f ^ (2*t)) hU
-  let k := 2*t-1
-  have hk : 2*t = k + 1 := by unfold k; omega
+  have hl := W.lower (f ^ (2 * t)) hU
+  let k := 2 * t - 1
+  have hk : 2 * t = k + 1 := by unfold k; omega
   have hk' : (k : ℝ) + 1 ≤ 2 * M := by
     exact_mod_cast show k + 1 ≤ 2 * M by unfold k; omega
-  have hu' : b * flipForm ψ τ (f ^ (2*t)) ≤ u * ‖trial ψ (f ^ (2*t))‖ ^ 2 / 2 := by
+  have hu' : b * flipForm ψ τ (f ^ (2 * t)) ≤ u * ‖trial ψ (f ^ (2 * t))‖ ^ 2 / 2 := by
     rw [hk]
     calc
       _ ≤ b * (2 * r * e' * (k + 1 : ℝ) ^ 2 * ‖trial ψ (f ^ k)‖ ^ 2) :=

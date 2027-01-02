@@ -54,8 +54,8 @@ def value {R : Type*} [CommRing R] (x : Fin k → R) : Expr k → R
   | .times a b => value x a * value x b
 
 def parts {R : Type*} [CommSemiring R] (x : Fin k → R) : Expr k → R × R
-  | .lit n => (n,0)
-  | .var i => (x i,0)
+  | .lit n => (n, 0)
+  | .var i => (x i, 0)
   | .plus a b => ((parts x a).1 + (parts x b).1, (parts x a).2 + (parts x b).2)
   | .minus a b => ((parts x a).1 + (parts x b).2, (parts x a).2 + (parts x b).1)
   | .times a b =>

@@ -51,13 +51,13 @@ private theorem flip_sum (ψ : (V → S) → ℝ) {w : Z → (V → S) → ℝ}
   let D (x : V → S) := ∑ z, (w z x - w z (T x)) ^ 2
   have hd (x) : 0 ≤ D x := sum_nonneg fun _ _ ↦ sq_nonneg _
   have hs (x) : D (T x) = D x := by
-    simp only [D,ht x]
+    simp only [D, ht x]
     exact sum_congr rfl fun _ _ ↦ by rw [sub_sq_comm]
   have h₁ : ∑ x, ψ x ^ 2 * D x = ∑ x, ψ (T x) ^ 2 * D x := by
     refine Fintype.sum_bijective T ht.bijective _ _ (fun x ↦ ?_)
-    rw [ht,hs]
+    rw [ht, hs]
   have h₂ (x) : D x = 2 - 2 * ∑ z, w z x * w z (T x) := by
-    simp only [D,sub_sq,sum_sub_distrib,sum_add_distrib,hw,mul_assoc (2 : ℝ), ← mul_sum]
+    simp only [D, sub_sq, sum_sub_distrib, sum_add_distrib, hw, mul_assoc (2 : ℝ), ← mul_sum]
     ring
   unfold flipScore
   change (∑ x, ψ x * ψ (T x)) - 1 / 2 * (∑ x, ψ x ^ 2 * D x) ≤
@@ -125,7 +125,7 @@ theorem sum_moment_le {B G : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b)
     a * ((∑ i, ∑ x, ψ x ^ 2 * A i x ^ 2) / 2 - Fintype.card I * (8 / (r : ℝ))) ≤
       B - score src dst s k a b ψ 0 + b / 2 * ((r : ℝ) / 32 * G) := by
   classical
-  obtain ⟨w,q,hw,hq,hw'⟩ := exists_probe A hA hr
+  obtain ⟨w, q, hw, hq, hw'⟩ := exists_probe A hA hr
   let W z x := ψ x * w z x
   have hd (x) : ∑ v, ∑ z, (w z x - w z (Function.update x v (k (x v)))) ^ 2 ≤
       (r : ℝ) / 32 * G := by

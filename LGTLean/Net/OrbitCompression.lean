@@ -116,11 +116,11 @@ theorem spectrum_eq [Nonempty I] [Nonempty J] : spectrum K A = spectrum K B := b
   ext z
   constructor
   · intro hz
-    have he := spectrum.subset_polynomial_aeval A B.charpoly ⟨z,hz,rfl⟩
+    have he := spectrum.subset_polynomial_aeval A B.charpoly ⟨z, hz, rfl⟩
     rw [(h.aeval_eq_zero_iff _).mpr (Matrix.aeval_self_charpoly B), spectrum.zero_eq] at he
     exact Matrix.mem_spectrum_iff_isRoot_charpoly.mpr he
   · intro hz
-    have he := spectrum.subset_polynomial_aeval B A.charpoly ⟨z,hz,rfl⟩
+    have he := spectrum.subset_polynomial_aeval B A.charpoly ⟨z, hz, rfl⟩
     rw [(h.aeval_eq_zero_iff _).mp (Matrix.aeval_self_charpoly A), spectrum.zero_eq] at he
     exact Matrix.mem_spectrum_iff_isRoot_charpoly.mpr he
 

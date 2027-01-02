@@ -51,12 +51,12 @@ private theorem start_positive {t a b : ℝ}
     (hj : 1 = j.val) (hl : j.val + 1 = l.val) :
     t * (B 0 0 * b + t * a) < p l * q j * (A 0 0 * a + t * b) := by
   have hc := hAB.start j l hj hl
-  have hp : 0 < j := Fin.pos_of_ne_zero (by intro hh; rw [hh,Fin.val_zero] at hj; omega)
+  have hp : 0 < j := Fin.pos_of_ne_zero (by intro hh; rw [hh, Fin.val_zero] at hj; omega)
   have hq := mul_pos (ha.rate l (hp.trans (by omega))) (hb.rate j hp)
   have hd := ha.remainder 0
   rw [backwardMass, show Iio (0 : Fin (n + 1)) = ∅ from Iio_bot, sum_empty, neg_zero,
     sub_zero] at hd
-  rcases hs with h|h
+  rcases hs with h | h
   · linarith only [mul_lt_mul_of_pos_right hc (mul_pos ht h₂),
       mul_pos hq (mul_pos hd h₁), mul_le_mul_of_nonneg_left
         (mul_le_mul ht' h h₁.le (ht.le.trans ht')) ht.le]
@@ -71,14 +71,14 @@ private theorem next_positive {a b : ℝ} (ha : RightBand A v p) (hb : RightBand
     (h : Section A k t a x y) (h' : Section B k t b y x)
     (hj : j ≤ k) (hm : ∀ r, r < j → 0 < x r ∧ 0 < y r) : 0 < x j := by
   by_cases hz : j = 0
-  · rw [hz,h.initial]
+  · rw [hz, h.initial]
     exact h₁
-  rcases hj.eq_or_lt with he|he
+  rcases hj.eq_or_lt with he | he
   · rw [he]
     exact h.positive_end ha.toColumnZ h₁ ht.le hy
   have hj' : 0 < j.val := Fin.pos_of_ne_zero hz
-  let i : Fin (n + 1) := ⟨j.val - 1,by omega⟩
-  let l : Fin (n + 1) := ⟨j.val + 1,by omega⟩
+  let i : Fin (n + 1) := ⟨j.val - 1, by omega⟩
+  let l : Fin (n + 1) := ⟨j.val + 1, by omega⟩
   have hx₀ := h₁
   have hy₀ := h₂
   have h₁ : i.val + 1 = j.val := Nat.sub_add_cancel hj'
@@ -86,10 +86,10 @@ private theorem next_positive {a b : ℝ} (ha : RightBand A v p) (hb : RightBand
   refine lt_of_le_of_ne (hx j) fun e ↦ ?_
   by_cases hi : i = 0
   · have hl := ha.first_contact hb hx hy h h' h₁ h₂ he e.symm ht hi
-    rw [hi,Fin.val_zero,zero_add] at h₁
+    rw [hi, Fin.val_zero, zero_add] at h₁
     rw [hi] at hl
     exact (start_positive ha hb hAB ht ht' hx₀ hy₀ hs h₁ h₂).not_ge hl
-  let o : Fin (n + 1) := ⟨i.val - 1,by omega⟩
+  let o : Fin (n + 1) := ⟨i.val - 1, by omega⟩
   have h₀ : o.val + 1 = i.val := Nat.sub_add_cancel (Fin.pos_of_ne_zero hi)
   exact hAB.inner o i j l h₀ h₁ h₂ (by omega) _
     (pow_le_pow_left₀ ht.le ht' 2) _ _ _ _ _ (ha.contact hb hx hy h h' h₀ h₁ h₂ he e.symm ht hm)
@@ -112,8 +112,8 @@ theorem positive_shoot {T a b : ℝ} (hw : ∀ i, 0 < w i) (hT : 0 < T)
       have hp (r) (hr : r < i) := ih r hr (hr.le.trans hi)
       exact ⟨next_positive ha hb hAB ht ht' h₁ h₂ h₃ hx hy h h' hi hp,
         next_positive hb ha hBA ht ht' h₂ h₁ h₄ hy hx h' h hi (fun r hr ↦ (hp r hr).symm)⟩
-  obtain ⟨x,y,hx,hy,hp⟩ := shoot hw hT hA hB ha.toColumnZ hb.toColumnZ hs hr h₁ h₂ h
-  refine ⟨x,y,hx,hy,fun i ↦ ?_,fun i ↦ ?_⟩
+  obtain ⟨x, y, hx, hy, hp⟩ := shoot hw hT hA hB ha.toColumnZ hb.toColumnZ hs hr h₁ h₂ h
+  refine ⟨x, y, hx, hy, fun i ↦ ?_, fun i ↦ ?_⟩
   · exact (le_or_gt i k).elim (fun hi ↦ (hp i hi).1.le) fun hi ↦ (hx.after _ hi).ge
   · exact (le_or_gt i k).elim (fun hi ↦ (hp i hi).2.le) fun hi ↦ (hy.after _ hi).ge
 

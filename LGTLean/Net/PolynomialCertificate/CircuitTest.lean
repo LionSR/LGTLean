@@ -40,12 +40,12 @@ def check (p : Plan n) (a b : Circuit n) :=
 theorem le {p : Plan n} {a b : Circuit n} (hp : p.good = true)
     (ha : a.ready p = true) (hb : b.ready p = true) (hc : a.check p b = true)
     (z : Fin n → ℝ) (hz : ∀ i, 0 ≤ z i) : a.value z ≤ b.value z := by
-  simp only [ready,Bool.and_eq_true,decide_eq_true_eq] at ha hb
-  obtain ⟨A,ha₁,ha₂,ha₃,hA⟩ := realizes hp ha.1.1
-  obtain ⟨B,hb₁,hb₂,hb₃,hB⟩ := realizes hp hb.1.1
+  simp only [ready, Bool.and_eq_true, decide_eq_true_eq] at ha hb
+  obtain ⟨A, ha₁, ha₂, ha₃, hA⟩ := realizes hp ha.1.1
+  obtain ⟨B, hb₁, hb₂, hb₃, hB⟩ := realizes hp hb.1.1
   have hg := (Plan.grids hp).2
-  rw [check,← ha₃,← hb₃] at hc
-  rw [← hA,← hB]
+  rw [check, ← ha₃, ← hb₃] at hc
+  rw [← hA, ← hB]
   apply eval_le_of_coeff_le hz
   exact coeff_le_of_compare (Grid.separates hg) (loc_bound (Grid.bound hg))
     (hb₁.trans hb.1.2) (ha₁.trans ha.1.2) (hb₂.trans_lt hb.2) (ha₂.trans_lt ha.2) hc

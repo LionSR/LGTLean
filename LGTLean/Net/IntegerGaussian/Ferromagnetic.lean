@@ -28,13 +28,13 @@ def heightPair (i j : ι) (x : ι → ℤ) := embed x i * embed x j
 
 theorem heightPair_add (i j : ι) (p : Copies ι) :
     heightPair i j p.1 + heightPair i j p.2 =
-      1/2 * (sumDiff p i false * sumDiff p j false + sumDiff p i true * sumDiff p j true) := by
+      1 / 2 * (sumDiff p i false * sumDiff p j false + sumDiff p i true * sumDiff p j true) := by
   simp only [heightPair, sumDiff, Bool.false_eq_true, ite_false, ite_true]
   ring
 
 theorem heightPair_sub (i j : ι) (p : Copies ι) :
     heightPair i j p.1 - heightPair i j p.2 =
-      1/2 * (sumDiff p i false * sumDiff p j true + sumDiff p i true * sumDiff p j false) := by
+      1 / 2 * (sumDiff p i false * sumDiff p j true + sumDiff p i true * sumDiff p j false) := by
   simp only [heightPair, sumDiff, Bool.false_eq_true, ite_false, ite_true]
   ring
 

@@ -31,10 +31,10 @@ variable {I : Type*} [Fintype I] [DecidableEq I]
 theorem HasKineticCoefficient.global (h : HasKineticCoefficient E b) (he : Continuous E) :
     ∃ A, 0 ≤ A ∧ ∀ k ∈ brillouinZone D,
       |E k - E 0 - b * momentumSq k| ≤ b * (A * momentumSq k ^ 2) := by
-  obtain ⟨C,hC,hr⟩ := h.expansion
-  obtain ⟨δ,hδ,hd⟩ := Metric.eventually_nhds_iff.mp hr
+  obtain ⟨C, hC, hr⟩ := h.expansion
+  obtain ⟨δ, hδ, hd⟩ := Metric.eventually_nhds_iff.mp hr
   have hb := h.pos
-  obtain ⟨L,hL⟩ := (isCompact_closedBall (0 : Fin D → ℝ) π).exists_bound_of_continuousOn
+  obtain ⟨L, hL⟩ := (isCompact_closedBall (0 : Fin D → ℝ) π).exists_bound_of_continuousOn
     (f := fun k ↦ E k - E 0 - b * momentumSq k) (by fun_prop)
   let A := max C (|L| / δ ^ 4)
   refine ⟨A / b, by unfold A; positivity, ?_⟩
@@ -60,7 +60,7 @@ theorem IsQuadraticBand.gaussian (h : IsQuadraticBand M E w η) (he : Continuous
     (hb : HasKineticCoefficient E b)
     (ha : |b - w * waveSlope D| ≤ η * (w * waveSlope D)) :
     ∃ K, HasGaussianLimit E b K := by
-  obtain ⟨A,hA,hk⟩ := hb.global he
+  obtain ⟨A, hA, hk⟩ := hb.global he
   let c := heatDecay η / (1 + η)
   have hη := h.nonneg
   have hc := h.decay_pos

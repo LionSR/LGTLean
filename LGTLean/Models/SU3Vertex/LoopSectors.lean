@@ -25,20 +25,20 @@ theorem LoopChain.orient_twice (Q : LoopChain) (s : Bool) :
 
 theorem exists_loopChain {w : Bool × Fin 3 → ℕ} (hw : sector w ≠ ⊥) :
     ∃ (Q : LoopChain) (s : Bool) (n t : ℕ), Q.weight n t s = w := by
-  obtain ⟨s,t,a,b,c,d,e,f,h0,rfl⟩ := exists_chain hw
+  obtain ⟨s, t, a, b, c, d, e, f, h0, rfl⟩ := exists_chain hw
   let n := min d (min e f)
-  have hx : ∃ i, ![b,c,a] i = 0 := by
-    rcases (show a = 0 ∨ b = 0 ∨ c = 0 by simpa [or_assoc] using h0) with h|h|h
-    · exact ⟨2,h⟩
-    · exact ⟨0,h⟩
-    · exact ⟨1,h⟩
-  have hy : ∃ i, ![e - n,f - n,d - n] i = 0 := by
+  have hx : ∃ i, ![b, c, a] i = 0 := by
+    rcases (show a = 0 ∨ b = 0 ∨ c = 0 by simpa [or_assoc] using h0) with h | h | h
+    · exact ⟨2, h⟩
+    · exact ⟨0, h⟩
+    · exact ⟨1, h⟩
+  have hy : ∃ i, ![e - n, f - n, d - n] i = 0 := by
     have he : e - n = 0 ∨ f - n = 0 ∨ d - n = 0 := by dsimp [n]; omega
-    rcases he with h|h|h
-    · exact ⟨0,h⟩
-    · exact ⟨1,h⟩
-    · exact ⟨2,h⟩
-  let Q : LoopChain := ⟨_,_,hx,hy⟩
+    rcases he with h | h | h
+    · exact ⟨0, h⟩
+    · exact ⟨1, h⟩
+    · exact ⟨2, h⟩
+  let Q : LoopChain := ⟨_, _, hx, hy⟩
   refine ⟨Q.orient s, s, n, t, ?_⟩
   rw [LoopChain.weight, LoopChain.orient_twice]
   have hd : n ≤ d := min_le_left _ _
@@ -53,11 +53,11 @@ theorem exists_long_chain {w : Bool × Fin 3 → ℕ}
     intro he
     rw [he, finrank_bot] at hw
     omega
-  obtain ⟨Q,s,n,t,rfl⟩ := exists_loopChain hn
+  obtain ⟨Q, s, n, t, rfl⟩ := exists_loopChain hn
   rw [Q.dimension] at hw
   cases n
   · omega
-  · exact ⟨Q,s,_,t,rfl⟩
+  · exact ⟨Q, s, _, t, rfl⟩
 
 end LGT.SU3Vertex.LoopChart
 

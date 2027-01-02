@@ -40,10 +40,10 @@ theorem LongCross.derivative (h : LongCross A B) (hA : FiveZ A) (hB : FiveZ B)
     Cross (InversePositive.derivative A) (InversePositive.derivative B) := by
   intro i j k hr
   have hed := (hc.derivative hB hA h₂ h₁).edge i j (by unfold Run at hr; omega)
-  rcases hr with ⟨hij,hjk⟩|⟨hkj,hji⟩
+  rcases hr with ⟨hij, hjk⟩ | ⟨hkj, hji⟩
   · have e : i.succ = j.castSucc := Fin.ext hij
     have hp : Path i.castSucc i.succ j.succ k.succ :=
-      Or.inl ⟨rfl,by simp [hij],by simp [hjk]⟩
+      Or.inl ⟨rfl, by simp [hij], by simp [hjk]⟩
     have hv := hB.right_bound j k (by omega)
     rw [← e] at hv
     rw [hB.right_outer i k (by omega)]
@@ -51,7 +51,7 @@ theorem LongCross.derivative (h : LongCross A B) (hA : FiveZ A) (hB : FiveZ B)
       (hB.off _ _ (by simp; omega)) (derivative_adjacent A i j hij).1
       (h.step hA hB h₂ _ _ _ _ hp)
   · have e : j.succ = i.castSucc := Fin.ext hji
-    have hp : Path i.succ i.castSucc j.castSucc k.castSucc := Or.inr ⟨hkj,hji,rfl⟩
+    have hp : Path i.succ i.castSucc j.castSucc k.castSucc := Or.inr ⟨hkj, hji, rfl⟩
     have hv := hB.left_bound h₂ j k (by omega)
     rw [e] at hv
     rw [hB.left_outer h₂ i k (by omega)]
@@ -65,14 +65,14 @@ theorem Pair.second_test (h : Pair A B) (pf : PerronFor (Fin (n + 1)))
     (h₂ : Cross B A) (h₃ : LongCross A B) (h₄ : LongCross B A) :
     ∃ U V : Matrix (Fin n) (Fin n) ℝ, Pair U V ∧ Deflation (A * B) l v (U * V) ∧
       Cross U V ∧ Cross V U := by
-  obtain ⟨hp,hd⟩ := h.deflate pf hg h₁ h₂
+  obtain ⟨hp, hd⟩ := h.deflate pf hg h₁ h₂
   have hw := h.middle pf hg
   have hu : normalize A l v (B *ᵥ v) *ᵥ 1 = 1 :=
     normalize_one ((mulVec_mulVec _ _ _).trans hg.eigen) hg.pos hg.strict
   have hv : normalize B 1 (B *ᵥ v) v *ᵥ 1 = 1 := normalize_one (one_smul ℝ _).symm one_pos hw
   have hU := h.left.normalize hg.pos hg.strict hw
   have hV := h.right.normalize one_pos hw hg.strict
-  exact ⟨_,_,hp,hd,
+  exact ⟨_, _, hp, hd,
     (h₃.normalize hg.pos one_pos hg.strict hw).derivative hU hV hu hv
       (h₂.normalize one_pos hg.pos hw hg.strict),
     (h₄.normalize one_pos hg.pos hw hg.strict).derivative hV hU hv hu

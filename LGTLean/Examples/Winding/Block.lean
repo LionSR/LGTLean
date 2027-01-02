@@ -156,7 +156,7 @@ theorem blockSecondMoment_le_one (ψ : 𝒮 → ℝ) (hψ : ∑ x, ψ x ^ 2 = 1)
 theorem blockSecondMoment_one (ψ : 𝒮 → ℝ) (hψ : ∑ x, ψ x ^ 2 = 1) :
     blockSecondMoment ψ 1 = 1 := by
   refine Eq.trans (sum_congr rfl fun x _ ↦ ?_) hψ
-  simp only [average, Nat.cast_one,one_pow,inv_one,range_one,sum_singleton,Function.comp_apply,
+  simp only [average, Nat.cast_one, one_pow, inv_one, range_one, sum_singleton, Function.comp_apply,
     one_mul]
   rcases GroupElement.sgn_eq (x (shift 0 0 0)) with h | h <;> simp [h]
 

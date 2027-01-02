@@ -34,7 +34,7 @@ theorem windowState_mem (m k : ℕ) :
     Q.windowState s n t m k ∈ sector (Q.weight (n + 1) t s) := by
   rw [windowState]
   refine sum_mem fun i _ ↦ ?_
-  rw [groundTerm,signedKet,alt,map_smul]
+  rw [groundTerm, signedKet, alt, map_smul]
   exact Submodule.smul_mem _ _ (Submodule.smul_mem _ _ (Q.exchange_mem _ _ _ (by omega)))
 
 theorem window_error {m : ℕ} (hm : LogConcavity.Mode (n + 1) (Q.amplitude n t) m) (k : ℕ) :
@@ -51,7 +51,7 @@ theorem radius_spec {ε : ℝ} (he : 0 < ε) : tailBudget n (radius n ε) ≤ ε
   rw [tailBudget, ← Real.le_log_iff_exp_le he]
   rw [div_le_iff₀ (by positivity : (0 : ℝ) < n + 3)]
   change -(k : ℝ) * (k + 1) ≤ _
-  linarith only [hh,Nat.cast_nonneg (α := ℝ) k]
+  linarith only [hh, Nat.cast_nonneg (α := ℝ) k]
 
 /-- **Sublinear support at fixed fidelity.** For each tolerance between zero and
 one a window of radius at most `⌈√((d+1) log(1/ε))⌉` suffices, with d the
@@ -63,7 +63,7 @@ theorem compressed {m : ℕ} (hm : LogConcavity.Mode (n + 1) (Q.amplitude n t) m
     let y := Q.windowState s n t m k
     (window (n + 1) m k).card ≤ min (n + 2) (2 * k + 1) ∧
       y ∈ sector (Q.weight (n + 1) t s) ∧ y ≠ 0 ∧ ‖y - x‖ ^ 2 ≤ ε * ‖x‖ ^ 2 ∧
-        1 - ε ≤ ‖⟪y,x⟫_ℂ‖ ^ 2 / (‖x‖ ^ 2 * ‖y‖ ^ 2) := by
+        1 - ε ≤ ‖⟪y, x⟫_ℂ‖ ^ 2 / (‖x‖ ^ 2 * ‖y‖ ^ 2) := by
   have h := (Q.window_error s n t hm (radius n ε)).mono (radius_spec n he)
   have hx := Q.ground_ne_zero s (n + 1) t
   exact ⟨window_card _ _ _, Q.windowState_mem _ _ _ _ _, h.ne_zero hx he', h, h.fidelity hx he'⟩

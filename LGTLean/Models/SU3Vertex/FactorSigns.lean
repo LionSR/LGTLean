@@ -84,7 +84,7 @@ theorem firstEntry_nonneg : (0 : ℝ) ≤ firstEntry s x y t := by
   by_cases h : ∀ i, 0 < x i
   · exact (firstEntry_pos s x y t h).le
   push Not at h
-  obtain ⟨i,hi⟩ := h
+  obtain ⟨i, hi⟩ := h
   rw [firstEntry, volume_zero x (Nat.eq_zero_of_le_zero hi), mul_zero]
 
 theorem secondSize_nonneg : (0 : ℝ) ≤ secondSize x :=

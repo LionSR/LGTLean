@@ -26,7 +26,7 @@ variable {L N : ℕ} [NeZero L] [NeZero N] {w τ : ℝ} {K r t : ℕ}
 local notation "𝕍" => Fin 2 → ZMod L
 local notation "𝔹" => Box (sides L N)
 local notation "𝔼" => Box (sides L N) × Option (Fin 2)
-local notation "B" => centredBox (sides L N) (sides K (t+1)) (sides r t)
+local notation "B" => centredBox (sides L N) (sides K (t + 1)) (sides r t)
 
 /-- Pair function on the part of the graph induced by S. -/
 def freePair (w τ : ℝ) (S : Finset (𝔹)) (x y : 𝔹) :=
@@ -46,8 +46,8 @@ private theorem compare {S : Finset (𝔹)} {g : 𝔼 → ℝ} (hg : ∀ e, 0 �
   · intro e
     unfold Ising.inner
     split
-    · rcases e with ⟨v,_|i⟩
-      exacts [hw,ht]
+    · rcases e with ⟨v, _ | i⟩
+      exacts [hw, ht]
     exact le_rfl
   · intro e
     unfold Ising.inner
@@ -57,59 +57,59 @@ private theorem compare {S : Finset (𝔹)} {g : 𝔼 → ℝ} (hg : ∀ e, 0 �
     exact (hg e).1
 
 theorem box_lower (p q : 𝕍) (s : ZMod N) :
-    freePair w τ B (pt L N p (t+1 : ℕ)) (pt L N q s) ≤
-      slabPair L N w τ (pt L N p t) (pt L N q (s-1)) := by
+    freePair w τ B (pt L N p (t + 1 : ℕ)) (pt L N q s) ≤
+      slabPair L N w τ (pt L N p t) (pt L N q (s - 1)) := by
   let k := slabCoupling L N w τ
   let u := pt L N 0 (-1)
-  have he := translate_box k u (pt L N p (t+1 : ℕ)) (pt L N q s)
+  have he := translate_box k u (pt L N p (t + 1 : ℕ)) (pt L N q s)
   unfold u at he
-  rw [pt_add,pt_add,add_zero,add_zero,Nat.cast_succ,add_neg_cancel_right,
-    ← sub_eq_add_neg,← Nat.cast_succ] at he
-  rw [slabPair,← he]
+  rw [pt_add, pt_add, add_zero, add_zero, Nat.cast_succ, add_neg_cancel_right,
+    ← sub_eq_add_neg, ← Nat.cast_succ] at he
+  rw [slabPair, ← he]
   refine compare (L := L) (N := N) hw ht (fun _ ↦
     slabCoupling_bounds (L := L) (N := N) hw hw' ht ht' _) ?_ _ _
-  rintro ⟨v,_|i⟩ hv _
-  · have hs : t+1 ≤ (v none).val + t := ((mem_filter.mp hv).2 none).2
+  rintro ⟨v, _ | i⟩ hv _
+  · have hs : t + 1 ≤ (v none).val + t := ((mem_filter.mp hv).2 none).2
     have hz : v none ≠ 0 := by
       intro h
-      rw [h,ZMod.val_zero] at hs
+      rw [h, ZMod.val_zero] at hs
       omega
     change w = openTime w (v none + -1)
     unfold openTime
-    rw [neg_add_cancel_right,ite_eq_right hz]
+    rw [neg_add_cancel_right, ite_eq_right hz]
   · rfl
 
 theorem box_upper (hn : 2 * t + 2 < N) (p q : 𝕍) :
-    freePair w τ B (pt L N p (t+1 : ℕ)) (pt L N q (2*t+1 : ℕ)) ≤
+    freePair w τ B (pt L N p (t + 1 : ℕ)) (pt L N q (2 * t + 1 : ℕ)) ≤
       slabPair L N w τ (pt L N p t) (pt L N q 0) := by
   let k := slabCoupling L N w τ
-  let c : ZMod N := (2*t+1 : ℕ)
+  let c : ZMod N := (2 * t + 1 : ℕ)
   let R := boxReflection (M := sides L N) none c
-  have hp (v : 𝕍) (s : ZMod N) : R (pt L N v s) = pt L N v (c-s) := by
+  have hp (v : 𝕍) (s : ZMod N) : R (pt L N v s) = pt L N v (c - s) := by
     funext j
-    rcases j with _|i <;> simp [R,boxReflection] <;> rfl
-  have he := reflect_box k none c (pt L N p (t+1 : ℕ)) (pt L N q c)
-  have hc : c - (t+1 : ℕ) = (t : ZMod N) := by
+    rcases j with _ | i <;> simp [R, boxReflection] <;> rfl
+  have he := reflect_box k none c (pt L N p (t + 1 : ℕ)) (pt L N q c)
+  have hc : c - (t + 1 : ℕ) = (t : ZMod N) := by
     unfold c
     push_cast
     ring
-  rw [hp,hp,hc,sub_self] at he
-  rw [slabPair,← he]
+  rw [hp, hp, hc, sub_self] at he
+  rw [slabPair, ← he]
   refine compare (L := L) (N := N) hw ht (fun _ ↦
     slabCoupling_bounds (L := L) (N := N) hw hw' ht ht' _) ?_ _ _
-  rintro ⟨v,_|i⟩ _ hv
-  · have hs : ((v + Pi.single none 1 : 𝔹) none).val ≤ t+1+t := ((mem_filter.mp hv).2 none).1
+  rintro ⟨v, _ | i⟩ _ hv
+  · have hs : ((v + Pi.single none 1 : 𝔹) none).val ≤ t + 1 + t := ((mem_filter.mp hv).2 none).1
     have hz : v none ≠ c := by
       intro h
-      rw [Pi.add_apply,Pi.single_eq_same,h] at hs
+      rw [Pi.add_apply, Pi.single_eq_same, h] at hs
       change ((c + 1 : ZMod N)).val ≤ _ at hs
       unfold c at hs
-      rw [← Nat.cast_succ,ZMod.val_natCast_of_lt hn] at hs
+      rw [← Nat.cast_succ, ZMod.val_natCast_of_lt hn] at hs
       omega
     change w = openTime w ((R v - Pi.single none 1 : 𝔹) none)
-    rw [Pi.sub_apply,Pi.single_eq_same,openTime,sub_add_cancel]
+    rw [Pi.sub_apply, Pi.single_eq_same, openTime, sub_add_cancel]
     refine (ite_eq_right ?_).symm
-    simp only [R,boxReflection,Equiv.coe_fn_mk,Function.update_self]
+    simp only [R, boxReflection, Equiv.coe_fn_mk, Function.update_self]
     exact sub_ne_zero.mpr (Ne.symm hz)
   · rfl
 

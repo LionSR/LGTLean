@@ -36,40 +36,40 @@ theorem exists_lengths (m : ZMod N × ZMod N → ℝ)
   let I := S.filter fun p ↦ 0 < m p
   let k (p) := ⌊Real.sqrt (A * m p)⌋₊
   let K (p) := min M (k p)
-  have hc : (#I : ℝ) ≤ (4 * (N : ℝ) / R)^2 := by
+  have hc : (#I : ℝ) ≤ (4 * (N : ℝ) / R) ^ 2 := by
     have hc' : (#(shortArc N R) : ℝ) ≤ 4 * (N : ℝ) / R :=
       (le_div_iff₀ (by positivity)).mpr (card_shortArc hR hN)
     calc
       _ ≤ (#S : ℝ) := by exact_mod_cast card_filter_le S _
-      _ = (#(shortArc N R) : ℝ)^2 := by rw [show S = _ from rfl,card_product,Nat.cast_mul,sq]
+      _ = (#(shortArc N R) : ℝ) ^ 2 := by rw [show S = _ from rfl, card_product, Nat.cast_mul, sq]
       _ ≤ _ := by gcongr
   have hi : d / 2 ≤ ∑ p ∈ I, m p := by
     refine ha.trans_eq ?_
     symm
     exact sum_subset (filter_subset _ _) fun p hp hp' ↦ le_antisymm (not_lt.mp
-      (fun h ↦ hp' (mem_filter.mpr ⟨hp,h⟩))) (hm p)
-  refine ⟨I,K,?_,?_⟩
+      (fun h ↦ hp' (mem_filter.mpr ⟨hp, h⟩))) (hm p)
+  refine ⟨I, K, ?_, ?_⟩
   · by_cases h : ∀ p ∈ I, k p ≤ M
-    · have h₁ (p) (hp : p ∈ I) : A * m p ≤ 2 * ((K p : ℝ)^2 + 1) := by
+    · have h₁ (p) (hp : p ∈ I) : A * m p ≤ 2 * ((K p : ℝ) ^ 2 + 1) := by
         have h₂ : Real.sqrt (A * m p) < (K p : ℝ) + 1 := by
           rw [show K p = k p from min_eq_right (h p hp)]
           exact Nat.lt_floor_add_one _
         have h₃ := pow_le_pow_left₀ (Real.sqrt_nonneg _) h₂.le 2
         rw [Real.sq_sqrt (mul_nonneg hA (hm p))] at h₃
-        linarith only [h₃,sq_nonneg ((K p : ℝ) - 1)]
+        linarith only [h₃, sq_nonneg ((K p : ℝ) - 1)]
       have h₂ := sum_le_sum h₁
-      rw [← mul_sum,← mul_sum,sum_add_distrib,sum_const,nsmul_eq_mul] at h₂
-      linarith only [h₂,hb,hc,mul_le_mul_of_nonneg_left hi hA]
+      rw [← mul_sum, ← mul_sum, sum_add_distrib, sum_const, nsmul_eq_mul] at h₂
+      linarith only [h₂, hb, hc, mul_le_mul_of_nonneg_left hi hA]
     push Not at h
-    obtain ⟨p,hp,hk⟩ := h
-    have he := single_le_sum (f := fun p ↦ (K p : ℝ)^2) (fun _ _ ↦ sq_nonneg _) hp
+    obtain ⟨p, hp, hk⟩ := h
+    have he := single_le_sum (f := fun p ↦ (K p : ℝ) ^ 2) (fun _ _ ↦ sq_nonneg _) hp
     rwa [show K p = M from min_eq_left hk.le] at he
   intro p hp
-  obtain ⟨h₁,h₂⟩ := mem_filter.mp hp
-  refine ⟨h₁,h₂,min_le_left _ _,?_⟩
+  obtain ⟨h₁, h₂⟩ := mem_filter.mp hp
+  refine ⟨h₁, h₂, min_le_left _ _, ?_⟩
   calc
-    _ ≤ (k p : ℝ)^2 := by gcongr; exact min_le_right _ _
-    _ ≤ (Real.sqrt (A * m p))^2 := by gcongr; exact Nat.floor_le (Real.sqrt_nonneg _)
+    _ ≤ (k p : ℝ) ^ 2 := by gcongr; exact min_le_right _ _
+    _ ≤ (Real.sqrt (A * m p)) ^ 2 := by gcongr; exact Nat.floor_le (Real.sqrt_nonneg _)
     _ = _ := Real.sq_sqrt (mul_nonneg hA (hm p))
 
 end LGT.Winding

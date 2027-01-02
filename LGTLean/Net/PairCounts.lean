@@ -32,19 +32,19 @@ open ArrowPair
 
 theorem card_colors (f : I → C) (k : C × C) :
     #{p | colors f p = k} = pairCount (vertexCount f) k := by
-  obtain ⟨a,b⟩ := k
+  obtain ⟨a, b⟩ := k
   let s := univ.filter (fun x ↦ f x = a)
   let t := univ.filter (fun x ↦ f x = b)
-  have he : #{p | colors f p = (a,b)} = #(s.sigma fun x ↦ t.erase x) := by
-    refine card_bij (fun p _ ↦ ⟨src p,dst p⟩) ?_ ?_ ?_
+  have he : #{p | colors f p = (a, b)} = #(s.sigma fun x ↦ t.erase x) := by
+    refine card_bij (fun p _ ↦ ⟨src p, dst p⟩) ?_ ?_ ?_
     · intro p hp
-      obtain ⟨h₁,h₂⟩ := Prod.mk.inj (mem_filter.mp hp).2
+      obtain ⟨h₁, h₂⟩ := Prod.mk.inj (mem_filter.mp hp).2
       simp [s, t, h₁, h₂, (src_ne_dst p).symm]
     · intro p _ q _ e
       exact ArrowPair.ext (congrArg Sigma.fst e) (congrArg (fun p ↦ p.2) e)
-    · rintro ⟨x,y⟩ h
+    · rintro ⟨x, y⟩ h
       simp only [s, t, mem_sigma, mem_erase, mem_filter, mem_univ, true_and] at h
-      exact ⟨directed x y h.2.1.symm, by simp [colors,h.1,h.2.2], by simp⟩
+      exact ⟨directed x y h.2.1.symm, by simp [colors, h.1, h.2.2], by simp⟩
   rw [he, card_sigma]
   have hc (x) (hx : x ∈ s) : #(t.erase x) = #t - if a = b then 1 else 0 := by
     have e : x ∈ t ↔ a = b := by simp [t, (mem_filter.mp hx).2]
@@ -72,7 +72,7 @@ theorem weight_at (p : ArrowPair I) :
   simp only [cellWeight, he, card_colors]
 
 theorem weight_else (k : u.Cell) (hk : ∀ p, u.cell (u.rep p) ≠ k) :
-    cellWeight u.cell u.rep k = 0 := by simp [cellWeight,hk]
+    cellWeight u.cell u.rep k = 0 := by simp [cellWeight, hk]
 
 end PairMarkers
 

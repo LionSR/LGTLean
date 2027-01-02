@@ -32,7 +32,7 @@ private theorem check (c : Chamber) (s : Bool) :
 theorem whole_column (c : Chamber) (s : Bool) {z : Fin 7 → ℝ} (hz : ∀ i, 0 ≤ z i)
     {i j : ℝ} (hi : 0 ≤ i) (hj : 0 ≤ j) :
     wholeMass c s z i j ≤ wholeValue c s z (i + j) := by
-  let y : Fin 7 → ℝ := ![z 0,z 1,z 2,z 3,i,j,z 6]
+  let y : Fin 7 → ℝ := ![z 0, z 1, z 2, z 3, i, j, z 6]
   have hy (k) : 0 ≤ y k := by
     fin_cases k <;> simp only [y] <;> first | exact hi | exact hj | exact hz _
   have hh := Grid.nonneg short_good (check c s) y hy
@@ -42,7 +42,7 @@ theorem whole_column (c : Chamber) (s : Bool) {z : Fin 7 → ℝ} (hz : ∀ i, 0
     apply congrArg₂ (· - ·)
     · rfl
     · cases c <;> cases s <;> rfl
-  rwa [he,sub_nonneg] at hh
+  rwa [he, sub_nonneg] at hh
 
 end LGT.SU3Vertex.LoopChart.Shooting
 

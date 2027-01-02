@@ -88,7 +88,7 @@ theorem heat_estimate (he : Continuous E) :
   have hη := h.nonneg
   have hs := zero_lt_one.trans_le hl
   refine ⟨he, mul_pos hw hs, h.decay_pos, h.decay_le, hη, zero_le_one,
-    fun _ hk ↦ h.heat_lower hk, fun k _ ↦ abs_le.mpr ⟨?_,?_⟩⟩
+    fun _ hk ↦ h.heat_lower hk, fun k _ ↦ abs_le.mpr ⟨?_, ?_⟩⟩
   · have hq := momentumSq_sub_le k
     linarith [h.lower k, mul_le_mul_of_nonneg_left (show
       momentumSq k - laplaceWave k ≤ η * momentumSq k + momentumSq k ^ 2 - η * laplaceWave k by

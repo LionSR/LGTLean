@@ -27,15 +27,15 @@ variable {N i s j : ℕ} {x : ℕ → ℝ}
 
 private theorem factor (hs : 4 * (j + 1) ≤ N) :
     ((N / 2 + j + 1 : ℕ) : ℝ) ≤
-      Real.exp (4 * (2*j + 1) / N) * (N - (N / 2 + j) : ℕ) := by
+      Real.exp (4 * (2 * j + 1) / N) * (N - (N / 2 + j) : ℕ) := by
   let u := N - (N / 2 + j)
   have hn : 0 < (N : ℝ) := by exact_mod_cast (by omega : 0 < N)
   have hu : (N : ℝ) ≤ 4 * u := by exact_mod_cast (show N ≤ 4 * u by dsimp [u]; omega)
   have hh : ((N / 2 + j + 1 : ℕ) : ℝ) ≤ 2 * j + 1 + u := by
     exact_mod_cast (show N / 2 + j + 1 ≤ 2 * j + 1 + u by dsimp [u]; omega)
   refine hh.trans (le_trans ?_ (mul_le_mul_of_nonneg_right
-    (Real.add_one_le_exp (4 * (2*j + 1) / N)) (Nat.cast_nonneg u)))
-  rw [add_mul,one_mul,div_mul_eq_mul_div,add_le_add_iff_right]
+    (Real.add_one_le_exp (4 * (2 * j + 1) / N)) (Nat.cast_nonneg u)))
+  rw [add_mul, one_mul, div_mul_eq_mul_div, add_le_add_iff_right]
   rw [le_div_iff₀ hn]
   linarith only [mul_le_mul_of_nonneg_left hu (show (0 : ℝ) ≤ 2 * j + 1 by positivity)]
 
@@ -44,7 +44,7 @@ variable (h : Profile N x)
 include h
 
 private theorem increase (hs : 4 * (j + 1) ≤ N) :
-    x (N / 2 + j) ≤ Real.exp (12 * (2*j + 1) / N) * x (N / 2 + j + 1) := by
+    x (N / 2 + j) ≤ Real.exp (12 * (2 * j + 1) / N) * x (N / 2 + j + 1) := by
   let i := N / 2 + j
   have hi : i < N := by dsimp [i]; omega
   have hp : 0 < N - i := by omega
@@ -52,25 +52,25 @@ private theorem increase (hs : 4 * (j + 1) ≤ N) :
     (pow_pos (Nat.cast_pos.mpr hp) 3)
   refine (mul_le_mul_of_nonneg_right
     (pow_le_pow_left₀ (Nat.cast_nonneg _) (factor hs) 3) (h.pos _ hi).le).trans_eq ?_
-  rw [mul_pow,← Real.exp_natCast_mul,
-    show (↑(3 : ℕ) : ℝ) * (4 * (2*j + 1) / N) = 12 * (2*j + 1) / N by push_cast; ring]
-  rw [mul_comm (Real.exp _),mul_assoc]
+  rw [mul_pow, ← Real.exp_natCast_mul,
+    show (↑(3 : ℕ) : ℝ) * (4 * (2 * j + 1) / N) = 12 * (2 * j + 1) / N by push_cast; ring]
+  rw [mul_comm (Real.exp _), mul_assoc]
 
 theorem envelope (hs : 4 * s ≤ N) :
-    x (N / 2) ≤ Real.exp (12 * (s : ℝ)^2 / N) * x (N / 2 + s) := by
+    x (N / 2) ≤ Real.exp (12 * (s : ℝ) ^ 2 / N) * x (N / 2 + s) := by
   induction s with
   | zero => simp
   | succ s ih =>
     refine (ih (by omega)).trans ((mul_le_mul_of_nonneg_left (h.increase hs)
       (Real.exp_pos _).le).trans_eq ?_)
-    rw [← mul_assoc,← Real.exp_add]
+    rw [← mul_assoc, ← Real.exp_add]
     congr 2
     push_cast
     ring
 
 theorem central (hs : 4 * s ≤ N) (hl : N / 2 - s < i) (hr : i ≤ N / 2 + s) :
-    Real.exp (-(12 * (s : ℝ)^2 / N)) * x (N / 2) ≤ x i := by
-  rw [Real.exp_neg,inv_mul_le_iff₀ (Real.exp_pos _)]
+    Real.exp (-(12 * (s : ℝ) ^ 2 / N)) * x (N / 2) ≤ x i := by
+  rw [Real.exp_neg, inv_mul_le_iff₀ (Real.exp_pos _)]
   apply (h.envelope hs).trans
   apply mul_le_mul_of_nonneg_left _ (Real.exp_pos _).le
   by_cases hi : N / 2 ≤ i

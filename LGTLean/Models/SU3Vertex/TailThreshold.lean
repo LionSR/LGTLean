@@ -45,19 +45,19 @@ theorem Checked.threshold {c : Chamber} {s : Bool} (h : Checked c s)
     5 * (envelope c).value z ^ 2 < r := by
   have hn : 0 < spanSize z := by
     unfold spanSize
-    linarith only [hz 4,hz 5]
+    linarith only [hz 4, hz 5]
   have hh := h.bound hz
-  simp only [upper_value,lower_value,a_value,b_value,c_value,d_value] at hh
+  simp only [upper_value, lower_value, a_value, b_value, c_value, d_value] at hh
   let U := if s then secondBound (left c z) (right c z) (z 6) else 0
   have hU : U ≤ 16 * r := by
     unfold U
     split
     · exact hu ‹_›
     · positivity
-  obtain ⟨ha,hb,hc,hd⟩ := weights_pos s hn (hz 6) (skew_nonneg c hz)
+  obtain ⟨ha, hb, hc, hd⟩ := weights_pos s hn (hz 6) (skew_nonneg c hz)
   have hy := combine ha hb hc hd hl hU hx (Y := 80 * (envelope c).value z ^ 2) (by
     unfold U
-    rw [ite_mul,zero_mul]
+    rw [ite_mul, zero_mul]
     exact hh)
   exact cancel_scale (x := (envelope c).value z) (r := r) hy
 
@@ -65,7 +65,7 @@ private theorem weak_bound {r σ x : ℝ} (hσ : 0 < σ) (hr : r ≤ σ ^ 2) (hg
     x ≤ 9 * σ / 20 := by
   by_contra! hn
   have ht := pow_le_pow_left₀ (by positivity) hn.le 2
-  linarith only [ht,hg,hr,sq_nonneg σ]
+  linarith only [ht, hg, hr, sq_nonneg σ]
 
 /-- The common bound on column mass, in units of the coupling. -/
 theorem Checked.weak {c : Chamber} {s : Bool} (h : Checked c s)

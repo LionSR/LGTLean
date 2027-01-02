@@ -38,39 +38,39 @@ include h
 omit [InnerProductSpace ℂ V] in
 theorem ne_zero (hx : x ≠ 0) (he : ε < 1) : y ≠ 0 := by
   rintro rfl
-  simp only [RelativeApproximation,zero_sub,norm_neg] at h
+  simp only [RelativeApproximation, zero_sub, norm_neg] at h
   exact (mul_lt_of_lt_one_left (pow_pos (norm_pos_iff.mpr hx) 2) he).not_ge h
 
 omit [InnerProductSpace ℂ V] in
 theorem mono (he : ε ≤ δ) : RelativeApproximation x y δ :=
   h.trans (mul_le_mul_of_nonneg_right he (sq_nonneg _))
 
-theorem overlap : (1 - ε) * ‖x‖ ^ 2 * ‖y‖ ^ 2 ≤ ‖⟪y,x⟫_ℂ‖ ^ 2 := by
+theorem overlap : (1 - ε) * ‖x‖ ^ 2 * ‖y‖ ^ 2 ≤ ‖⟪y, x⟫_ℂ‖ ^ 2 := by
   unfold RelativeApproximation at h
-  rw [norm_sub_sq (𝕜 := ℂ),RCLike.re_to_complex] at h
+  rw [norm_sub_sq (𝕜 := ℂ), RCLike.re_to_complex] at h
   have he := mul_le_mul_of_nonneg_right h (sq_nonneg ‖y‖)
-  have hh := mul_le_mul_of_nonneg_right (Complex.re_le_norm ⟪y,x⟫_ℂ) (sq_nonneg ‖y‖)
-  linarith only [he,hh,sq_nonneg (‖⟪y,x⟫_ℂ‖ - ‖y‖ ^ 2)]
+  have hh := mul_le_mul_of_nonneg_right (Complex.re_le_norm ⟪y, x⟫_ℂ) (sq_nonneg ‖y‖)
+  linarith only [he, hh, sq_nonneg (‖⟪y, x⟫_ℂ‖ - ‖y‖ ^ 2)]
 
 /-- Fidelity of the two rays. -/
 theorem fidelity (hx : x ≠ 0) (he : ε < 1) :
-    1 - ε ≤ ‖⟪y,x⟫_ℂ‖ ^ 2 / (‖x‖ ^ 2 * ‖y‖ ^ 2) := by
+    1 - ε ≤ ‖⟪y, x⟫_ℂ‖ ^ 2 / (‖x‖ ^ 2 * ‖y‖ ^ 2) := by
   have hx' := norm_pos_iff.mpr hx
   have hy' := norm_pos_iff.mpr (h.ne_zero hx he)
-  rw [le_div_iff₀ (by positivity),← mul_assoc]
+  rw [le_div_iff₀ (by positivity), ← mul_assoc]
   exact h.overlap
 
 omit h in
 /-- Invariance of the conclusion if only the proof knows the right scale. -/
 theorem ray {a : ℂ} (ha : RelativeApproximation x (a • y) ε) (hx : x ≠ 0) (he : ε < 1) :
-    y ≠ 0 ∧ 1 - ε ≤ ‖⟪y,x⟫_ℂ‖ ^ 2 / (‖x‖ ^ 2 * ‖y‖ ^ 2) := by
+    y ≠ 0 ∧ 1 - ε ≤ ‖⟪y, x⟫_ℂ‖ ^ 2 / (‖x‖ ^ 2 * ‖y‖ ^ 2) := by
   have hn := ha.ne_zero hx he
   have h₁ : a ≠ 0 := by rintro rfl; exact hn (zero_smul _ _)
   have h₂ : y ≠ 0 := by rintro rfl; exact hn (smul_zero _)
-  refine ⟨h₂,?_⟩
+  refine ⟨h₂, ?_⟩
   have hp := ha.fidelity hx he
-  rw [inner_smul_left,norm_mul,Complex.norm_conj,norm_smul,mul_pow,mul_pow,
-    mul_left_comm (‖x‖ ^ 2),mul_div_mul_left _ _ (pow_ne_zero 2 (norm_ne_zero_iff.mpr h₁))] at hp
+  rw [inner_smul_left, norm_mul, Complex.norm_conj, norm_smul, mul_pow, mul_pow,
+    mul_left_comm (‖x‖ ^ 2), mul_div_mul_left _ _ (pow_ne_zero 2 (norm_ne_zero_iff.mpr h₁))] at hp
   exact hp
 
 end RelativeApproximation
@@ -93,15 +93,15 @@ theorem approximate_weighted (S : Finset I) (u : I → ℂ)
     rw [← sum_filter_of_ne (s := univ) (p := fun i ↦ i ∈ S) (by
       intro i _ hi
       by_contra hn
-      simp [z,hn] at hi)]
-    rw [filter_mem_eq_inter,univ_inter]
-    exact sum_congr rfl fun i hi ↦ by simp [z,hi]
+      simp [z, hn] at hi)]
+    rw [filter_mem_eq_inter, univ_inter]
+    exact sum_congr rfl fun i hi ↦ by simp [z, hi]
   rw [← hz]
   apply h.error
-  rw [← sum_add_sum_compl S,add_mul,add_comm (ε * _)]
+  rw [← sum_add_sum_compl S, add_mul, add_comm (ε * _)]
   refine add_le_add (le_trans ?_ hr) (le_trans ?_ ht)
-  · exact sum_le_sum fun i hi ↦ by simp [z,hi]
-  · exact sum_le_sum fun i hi ↦ by simp [z,mem_compl.mp hi]
+  · exact sum_le_sum fun i hi ↦ by simp [z, hi]
+  · exact sum_le_sum fun i hi ↦ by simp [z, mem_compl.mp hi]
 
 /-- Keep a subset of the summands. An rms tolerance on retained
 terms and a bound on omitted weight give a relative norm bound. -/

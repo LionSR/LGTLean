@@ -57,7 +57,7 @@ def H (w : Bool × Fin 3 → ℕ) : ℂ := legFactor w 0 * legFactor w 1 * legFa
 
 theorem legFactor_ne_zero (w : Bool × Fin 3 → ℕ) (i : Fin 3) : legFactor w i ≠ 0 := by
   unfold legFactor
-  exact_mod_cast (show w (false,i) + w (true,i) + 1 ≠ 0 by omega)
+  exact_mod_cast (show w (false, i) + w (true, i) + 1 ≠ 0 by omega)
 
 theorem H_ne_zero (w : Bool × Fin 3 → ℕ) : H w ≠ 0 :=
   mul_ne_zero (mul_ne_zero (legFactor_ne_zero _ _) (legFactor_ne_zero _ _))

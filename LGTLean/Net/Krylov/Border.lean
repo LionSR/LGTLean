@@ -77,7 +77,7 @@ theorem ConstantBand.border {A : Matrix (Fin n) (Fin n) R} {a : R} (hA : Constan
     (hb : ∀ i : Fin n, i.val + w = n → b i = a) : ConstantBand w a (Band.border A b) := by
   constructor <;> intro i j h <;> cases i using Fin.lastCases <;> cases j using Fin.lastCases <;>
     simp only [Fin.val_castSucc, Fin.val_last] at h <;>
-    simp only [border_last,border_column,border_apply] <;>
+    simp only [border_last, border_column, border_apply] <;>
     first | omega | exact hz _ h | exact hb _ h | exact hA.right _ _ h | exact hA.left _ _ h |
       exact hA.pivot _ _ h
 

@@ -39,37 +39,37 @@ theorem amplitude_equation {i : ℕ} (hi : i ≤ n) :
       u.c * Q.amplitude n t (i + 1) + u.d * Q.amplitude n t (i + 2) := by
   have h := congrArg (Int.castRingHom ℝ) (equation (Q.zeroRow n t (R := ℤ)) (n + 1)
     (Q.row_left n t) (Q.row_right n t) (Nat.lt_succ_of_le hi))
-  simp only [map_add,map_mul,map_row_a,map_row_b,map_row_c,map_row_d,Int.coe_castRingHom] at h
+  simp only [map_add, map_mul, map_row_a, map_row_b, map_row_c, map_row_d, Int.coe_castRingHom] at h
   exact h
 
 theorem amplitude_fits : (Q.ratioData n t).Fits (Q.amplitude n t) where
   pos _ := Q.amplitude_pos n t
   equation i hi := by
     have h := Q.amplitude_equation n t hi
-    simp only [zeroRow,innerSlot,outerSlot] at h
+    simp only [zeroRow, innerSlot, outerSlot] at h
     have he : n + 1 - i = n - i + 1 := by omega
     by_cases hz : i = 0
-    · simp only [ratioData,volAt,ratioP,ratioQ,ite_eq_left hz,he,rise_succ]
-      simpa only [hz,ite_true] using h
-    · simp only [ratioData,volAt,ratioP,ratioQ,ite_eq_right hz,he,
-        show n + 1 - (i - 1) = n - i + 1 + 1 by omega,rise_succ]
-      simpa only [hz,ite_false] using h
+    · simp only [ratioData, volAt, ratioP, ratioQ, ite_eq_left hz, he, rise_succ]
+      simpa only [hz, ite_true] using h
+    · simp only [ratioData, volAt, ratioP, ratioQ, ite_eq_right hz, he,
+        show n + 1 - (i - 1) = n - i + 1 + 1 by omega, rise_succ]
+      simpa only [hz, ite_false] using h
 
 /-- **Quantitative log-concavity for every chain** of dimension at least two.
 Both volume ratios strengthen the comparison with the geometric mean. -/
 theorem amplitude_volume {i : ℕ} (hi : i < n) :
     volAt Q.x (i + 2) * (Q.amplitude n t i * Q.amplitude n t (i + 2)) <
-      volAt Q.x (i + 1) * (Q.amplitude n t (i + 1))^2 ∧
+      volAt Q.x (i + 1) * (Q.amplitude n t (i + 1)) ^ 2 ∧
     volAt Q.y (n - i + 1) * (Q.amplitude n t i * Q.amplitude n t (i + 2)) <
-      volAt Q.y (n - i) * (Q.amplitude n t (i + 1))^2 := by
-  simpa only [ratioData,show n + 1 - i = n - i + 1 by omega,Nat.add_sub_add_right]
+      volAt Q.y (n - i) * (Q.amplitude n t (i + 1)) ^ 2 := by
+  simpa only [ratioData, show n + 1 - i = n - i + 1 by omega, Nat.add_sub_add_right]
     using (Q.amplitude_fits n t).log_concave (Q.ratios_regular n t) hi
 
 /-- Strict log-concavity in the original ket basis, up to the alternating sign. -/
 theorem amplitude_log_concave {i : ℕ} (hi : i < n) :
-    Q.amplitude n t i * Q.amplitude n t (i + 2) < (Q.amplitude n t (i + 1))^2 := by
+    Q.amplitude n t i * Q.amplitude n t (i + 2) < (Q.amplitude n t (i + 1)) ^ 2 := by
   have h : volAt Q.x (i + 1) < volAt Q.x (i + 2) := by
-    simp only [volAt,rise_succ]
+    simp only [volAt, rise_succ]
     exact Ratios.volume_grows _
   apply lt_of_mul_lt_mul_left _ (volAt_pos Q.x (Nat.succ_pos i)).le
   exact (mul_le_mul_of_nonneg_right h.le

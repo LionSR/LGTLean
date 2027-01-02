@@ -56,7 +56,7 @@ theorem shift_apply (x : 𝕐) (a : ZMod L) (v : 𝒱) (b : Bool) :
 omit [NeZero L] in
 theorem shift_gauge (x : 𝕐) (r : 𝒱) (u : 𝒱 → G) :
     shift r (gaugeAct (Λ := squareTorus L) u x) =
-      gaugeAct (Λ := squareTorus L) (fun v ↦ u (r + (1,1) + v)) (shift r x) := by
+      gaugeAct (Λ := squareTorus L) (fun v ↦ u (r + (1, 1) + v)) (shift r x) := by
   funext e
   rw [shift, gaugeAct, gaugeAct, shift]
   rcases e with ⟨⟨j, y⟩, b⟩
@@ -67,11 +67,11 @@ omit [NeZero L] in
 theorem shift_flat_iff {x : 𝕐} :
     IsFlat (squareTorusPlaquettes L) (shift r x) ↔ IsFlat (squareTorusPlaquettes L) x := by
   refine ⟨fun h ↦ ?_, shift_flat⟩
-  let s : 𝒱 := -(r + (1,1)) - (1,1)
+  let s : 𝒱 := -(r + (1, 1)) - (1, 1)
   have he : shift s (shift r x) = x := by
     funext e
-    change x (r + (1,1) + (s + (1,1) + e.1), e.2) = _
-    rw [show r + (1,1) + (s + (1,1) + e.1) = e.1 by unfold s; abel]
+    change x (r + (1, 1) + (s + (1, 1) + e.1), e.2) = _
+    rw [show r + (1, 1) + (s + (1, 1) + e.1) = e.1 by unfold s; abel]
   exact he ▸ shift_flat (r := s) h
 
 /-- A based holonomy, on a translate of either generating cycle. -/
@@ -81,7 +81,7 @@ def loop (b : Bool) (a : ZMod L) (x : 𝕐) :=
 omit [NeZero L] in
 theorem loop_gauge (b : Bool) (a : ZMod L) (x : 𝕐) (u : 𝒱 → G) :
     loop b a (gaugeAct (Λ := squareTorus L) u x) =
-      u (a,a) * loop b a x * (u (a,a))⁻¹ := by
+      u (a, a) * loop b a x * (u (a, a))⁻¹ := by
   cases b <;> simp [loop, shift_gauge, winding_gaugeAct, origin]
 
 theorem loop_local (b : Bool) (a : ZMod L) (x y : 𝕐)

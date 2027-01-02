@@ -32,7 +32,7 @@ variable {n : ℕ} (Z : IntegerChain n)
 def probe (i : ℕ) :=
   let k := Nat.clog 7 (n + 1)
   let tab := Z.solve (firstRow n i 0 k) (spanRows n i 0 k)
-  (decide (tab.atSite i ≤ tab.atSite (i + 1)),tab.entries.size)
+  (decide (tab.atSite i ≤ tab.atSite (i + 1)), tab.entries.size)
 
 def search := scan Z.probe (Nat.clog 2 (n + 1)) 0 (n + 1)
 
@@ -48,8 +48,8 @@ theorem Models.probe {i : ℕ} (hi : i ≤ n) : Z.probe i = D.probe i := by
   have he (j : ℕ) (hj : j ≤ i + 1) :
       ((Z.solve (firstRow n i 0 k) (spanRows n i 0 k)).atSite j : ℝ) =
         D.localVector i 0 k j := h.value (segment_le _ _ _ _) (hj.trans ht)
-  simp only [IntegerChain.probe,RatioData.probe,solve_size,Prod.mk.injEq,and_true]
-  rw [← he i (by omega),← he (i + 1) le_rfl]
+  simp only [IntegerChain.probe, RatioData.probe, solve_size, Prod.mk.injEq, and_true]
+  rw [← he i (by omega), ← he (i + 1) le_rfl]
   simp [k]
 
 theorem Models.scan_eq (r a b : ℕ) (hb : b ≤ n + 1) :
@@ -57,16 +57,16 @@ theorem Models.scan_eq (r a b : ℕ) (hb : b ≤ n + 1) :
   induction r generalizing a b with
   | zero => rfl
   | succ r ih =>
-    rw [scan,scan]
+    rw [scan, scan]
     split
     · rfl
     have hi : (a + b - 1) / 2 ≤ n := by omega
     dsimp only
-    rw [h.probe hi,ih _ b hb,ih a ((a + b - 1) / 2 + 1) (by omega)]
+    rw [h.probe hi, ih _ b hb, ih a ((a + b - 1) / 2 + 1) (by omega)]
 
 theorem Models.search : Z.search.1 = D.seek ∧
     Z.search.2 ≤ Nat.clog 2 (n + 1) * comparisonSize n := by
-  rw [IntegerChain.search,h.scan_eq _ _ _ le_rfl]
+  rw [IntegerChain.search, h.scan_eq _ _ _ le_rfl]
   exact scan_spec D.probe (comparisonSize_le n) _ _ _
 
 end IntegerChain

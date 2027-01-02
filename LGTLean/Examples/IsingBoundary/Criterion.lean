@@ -27,8 +27,8 @@ def CriterionAt (L R : ℕ) [NeZero L] [NeZero R] (a β : ℝ) : Prop :=
 
 theorem CriterionAt.finite {L R : ℕ} [NeZero L] [NeZero R] {a β : ℝ}
     (h : CriterionAt L R a β) : HasFiniteCriterion a β := by
-  obtain ⟨l,rfl⟩ := Nat.exists_eq_succ_of_ne_zero (NeZero.ne L)
-  obtain ⟨t,rfl⟩ := Nat.exists_eq_succ_of_ne_zero (NeZero.ne R)
-  exact ⟨l,t,h⟩
+  obtain ⟨l, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (NeZero.ne L)
+  obtain ⟨t, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (NeZero.ne R)
+  exact ⟨l, t, h⟩
 
 end LGT.Ising.Boundary

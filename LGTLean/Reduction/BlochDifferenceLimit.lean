@@ -34,8 +34,8 @@ theorem IsHoppingLimit.controls_difference {I : Type*} {l : Filter I} [l.NeBot]
         (fun k ↦ blochMatrix (t i) (fun μ ↦ k μ) - (v i : ℂ) • 1 - S k) B x y)
     (x y : Fin D → ℝ) :
     ControlsDifference (fun k ↦ N (fun μ ↦ k μ) - S k) B x y := by
-  obtain ⟨u,hu,hu'⟩ := exists_tendsto_isTorusMomentum hP x
-  obtain ⟨w,hw,hw'⟩ := exists_tendsto_isTorusMomentum hP y
+  obtain ⟨u, hu, hu'⟩ := exists_tendsto_isTorusMomentum hP x
+  obtain ⟨w, hw, hw'⟩ := exists_tendsto_isTorusMomentum hP y
   intro p q
   have hf : Continuous fun A : Matrix Q Q ℂ ↦ (A p q).re := by fun_prop
   have h₁ := (hf.tendsto _).comp ((h hu hu').sub ((hS.tendsto _).comp hu'))

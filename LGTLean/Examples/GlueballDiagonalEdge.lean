@@ -73,7 +73,7 @@ theorem simple {t : ℝ} (ht : -1 < Real.cos t) :
         simp [hne]
       · simp [Nat.eq_zero_of_not_pos hn]
     · simp
-  · obtain ⟨j,hi,rfl⟩ := ((h.factors t).mem_iff _).mp hz
+  · obtain ⟨j, hi, rfl⟩ := ((h.factors t).mem_iff _).mp hz
     by_cases hj : j = .evenUniform
     · exact .inl (by rw [hj])
     · exact .inr (by rw [Complex.ofReal_re]; linarith [h.uniform_gap hi hj t])
@@ -81,7 +81,7 @@ theorem simple {t : ℝ} (ht : -1 < Real.cos t) :
 theorem bottom (he : IsQuadraticBand M E (weightThree a β) η) (t : ℝ) :
     E (fun _ ↦ t) = F .evenUniform t := by
   refine le_antisymm (he.least _ _ (h.uniform_mem t)) ?_
-  obtain ⟨j,hj,h'⟩ := ((h.factors t).mem_iff _).mp (he.mem (fun _ ↦ t))
+  obtain ⟨j, hj, h'⟩ := ((h.factors t).mem_iff _).mp (he.mem (fun _ ↦ t))
   rw [Complex.ofReal_injective h']
   by_cases h1 : j = .evenUniform
   · exact h1 ▸ le_refl _

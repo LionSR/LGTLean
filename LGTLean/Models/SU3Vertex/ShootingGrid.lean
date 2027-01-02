@@ -26,14 +26,14 @@ open ManyBody.PolynomialCertificate
 
 /-- Six count parameters and the determinant multiplicity. -/
 def short : Grid 7 where
-  w := ![843,3513,128,4098,601,4159,4389]
+  w := ![843, 3513, 128, 4098, 601, 4159, 4389]
   top := 4389
   degree := 6
   height := 37
 
 /-- One extra variable for the displacement from the contact. -/
 def tail : Grid 8 where
-  w := ![2648,12175,1000,11427,1936,10522,2531,13348]
+  w := ![2648, 12175, 1000, 11427, 1936, 10522, 2531, 13348]
   top := 13348
   degree := 6
   height := 37
@@ -43,7 +43,7 @@ The weights lift a degree-six grid modulo 31,961. The residues
 are at most 4,959. Only the final products need the large grid. -/
 def plan : Plan 7 where
   small := short
-  large := ⟨![292598,291656,260172,256417,206,512,4959],292598,13,63⟩
+  large := ⟨![292598, 291656, 260172, 256417, 206, 512, 4959], 292598, 13, 63⟩
   period := 31961
   levels := 6
 

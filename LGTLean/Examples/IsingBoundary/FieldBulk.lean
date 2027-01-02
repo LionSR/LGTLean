@@ -41,8 +41,8 @@ theorem density_of_order (ha : 0 ≤ a) (hb : 0 < b) (hu : 0 < u) (hε : 0 < ε)
     (hc : 2 * b ≤ ε * u * ((L : ℝ) ^ 2) ^ 2)
     (hl : 96 * (4 * a + u) ≤ ε * u * L) :
     ε / 32 ≤ fieldDensity N a b u j := by
-  obtain ⟨i',hi'⟩ := Finite.exists_max (𝕄').eigenvalues
-  obtain ⟨j',hj'⟩ := Finite.exists_max (ℍ u).eigenvalues
+  obtain ⟨i', hi'⟩ := Finite.exists_max (𝕄').eigenvalues
+  obtain ⟨j', hj'⟩ := Finite.exists_max (ℍ u).eigenvalues
   have hn' : (N : ℝ) ≤ 2 * L := by
     have := NeZero.pos L
     exact_mod_cast show N ≤ 2 * L by omega
@@ -54,9 +54,10 @@ theorem density_of_order (ha : 0 ≤ a) (hb : 0 < b) (hu : 0 < u) (hε : 0 < ε)
   have hs := mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (Nat.cast_nonneg N) hn' 2)
     (mul_pos hε hu).le
   have := NeZero.pos N
-  rw [fieldDensity,le_div_iff₀ (by positivity)]
+  rw [fieldDensity, le_div_iff₀ (by positivity)]
   apply le_of_mul_le_mul_left _ hu
-  linarith only [he,he',hr,hx,hs,hl',mul_pos hu (show (0 : ℝ) < L by exact_mod_cast NeZero.pos L)]
+  linarith only [he, he', hr, hx, hs, hl', mul_pos hu (show (0 : ℝ) < L by
+    exact_mod_cast NeZero.pos L)]
 
 /-- A residual lower bound, stated entirely in finite volumes. At all
 sufficiently small positive fields, arbitrarily large odd periodic
@@ -69,13 +70,13 @@ def ResidualOrder (a b : ℝ) : Prop :=
 
 theorem no_residual_of_criterion (ha : 0 ≤ a) (hβ : β < 0) (h : HasFiniteCriterion a β)
     (hb : b = -(2 * β)) : ¬ ResidualOrder a b := by
-  obtain ⟨C,hc,M,hm⟩ := exists_density_bound ha hβ h hb
-  rintro ⟨ε,hε,he⟩
+  obtain ⟨C, hc, M, hm⟩ := exists_density_bound ha hβ h hb
+  rintro ⟨ε, hε, he⟩
   have hs : ∀ᶠ u : ℝ in 𝓝[>] 0, u < ε / C :=
     (gt_mem_nhds (div_pos hε hc) : Set.Iio (ε / C) ∈ 𝓝 (0 : ℝ)) |>
       fun h ↦ nhdsWithin_le_nhds h
-  obtain ⟨u,hfreq,hsmall,hu⟩ := (he.and (hs.and self_mem_nhdsWithin)).exists
-  obtain ⟨n,⟨j,hj,hv⟩,hn⟩ := (hfreq.and_eventually (eventually_ge_atTop M)).exists
+  obtain ⟨u, hfreq, hsmall, hu⟩ := (he.and (hs.and self_mem_nhdsWithin)).exists
+  obtain ⟨n, ⟨j, hj, hv⟩, hn⟩ := (hfreq.and_eventually (eventually_ge_atTop M)).exists
   have hh := hv.trans (hm (2 * n + 1) (by omega) u hu j hj)
   exact ((lt_div_iff₀ hc).mp hsmall).not_ge (by rwa [mul_comm])
 
@@ -85,17 +86,17 @@ theorem residual_of_order (ha : 0 ≤ a) (hb : 0 < b) (hε : 0 < ε)
       ∃ i, (∀ k, A.eigenvalues k ≤ A.eigenvalues i) ∧
         ε * ((L : ℝ) ^ 2) ^ 2 ≤ ∑ U, (spinTotal U * A.eigenfunction i U) ^ 2) :
     ResidualOrder a b := by
-  refine ⟨ε / 32,by positivity,?_⟩
+  refine ⟨ε / 32, by positivity, ?_⟩
   filter_upwards [self_mem_nhdsWithin] with u hu
   change 0 < u at hu
   rw [frequently_atTop]
   intro n
-  obtain ⟨K,hk⟩ := exists_nat_gt ((2 * b + 96 * (4 * a + u)) / (ε * u))
-  obtain ⟨L,hL,h₁,h₂⟩ := (ho.and_eventually
+  obtain ⟨K, hk⟩ := exists_nat_gt ((2 * b + 96 * (4 * a + u)) / (ε * u))
+  obtain ⟨L, hL, h₁, h₂⟩ := (ho.and_eventually
     ((eventually_ge_atTop (2 * n + 1)).and (eventually_ge_atTop K))).exists
   have hl : 0 < L := by omega
   have : NeZero L := ⟨hl.ne'⟩
-  obtain ⟨i,hi,hp⟩ := hL
+  obtain ⟨i, hi, hp⟩ := hL
   let m := L / 2
   have hm : L ≤ 2 * m + 1 := by unfold m; omega
   have hm' : 2 * m + 1 ≤ L + 1 := by unfold m; omega
@@ -105,11 +106,11 @@ theorem residual_of_order (ha : 0 ≤ a) (hb : 0 < b) (hε : 0 < ε)
     have hpow : (L : ℝ) ≤ ((L : ℝ) ^ 2) ^ 2 := by
       rw [← pow_mul]
       exact le_self_pow₀ hl' (by norm_num)
-    linarith only [he,ha,hu,mul_le_mul_of_nonneg_left hpow (mul_pos hε hu).le]
+    linarith only [he, ha, hu, mul_le_mul_of_nonneg_left hpow (mul_pos hε hu).le]
   let A := isHermitian_addField
     (isHermitian_twistedMatrix (l := 2 * m + 1) (fun _ ↦ 1) a b) spinTotal u
-  obtain ⟨j,hj⟩ := Finite.exists_max A.eigenvalues
-  exact ⟨m,by unfold m; omega,j,hj,density_of_order ha hb hu hε hm hm' hi hj hp hc
-    (by linarith only [he,hb])⟩
+  obtain ⟨j, hj⟩ := Finite.exists_max A.eigenvalues
+  exact ⟨m, by unfold m; omega, j, hj, density_of_order ha hb hu hε hm hm' hi hj hp hc
+    (by linarith only [he, hb])⟩
 
 end LGT.Ising.Boundary

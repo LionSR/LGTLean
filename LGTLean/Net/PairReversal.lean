@@ -31,8 +31,8 @@ theorem opposite_reverse (p q : ArrowPair I) : opposite p (reverse q) = same p q
   simp [same, opposite]
 
 theorem distinct_of_counts {p q : ArrowPair I} (h : same p q + opposite p q ≤ 1) : p.1 ≠ q.1 := by
-  obtain ⟨p,s⟩ := p
-  obtain ⟨q,t⟩ := q
+  obtain ⟨p, s⟩ := p
+  obtain ⟨q, t⟩ := q
   change p ≠ q
   rintro rfl
   cases s <;> cases t <;> simp [same, opposite, src, dst, p.property.ne, p.property.ne'] at h
@@ -42,12 +42,12 @@ theorem sample_reverse {e : ℝ} (ha : ∀ p q, A p q = (sample A (same p q) (op
     {a b : ℕ} (hab : a + b ≤ 1) : sample A b a = e * sample A a b := by
   classical
   by_cases hx : ∃ x : ArrowPair I × ArrowPair I, same x.1 x.2 = a ∧ opposite x.1 x.2 = b
-  · obtain ⟨⟨p,q⟩, rfl, rfl⟩ := hx
+  · obtain ⟨⟨p, q⟩, rfl, rfl⟩ := hx
     have he := h p q (distinct_of_counts hab)
     rw [ha, ha, same_reverse, opposite_reverse] at he
     exact_mod_cast he
   · have hy : ¬ ∃ x : ArrowPair I × ArrowPair I, same x.1 x.2 = b ∧ opposite x.1 x.2 = a := by
-      rintro ⟨⟨p,q⟩, h1,h2⟩
+      rintro ⟨⟨p, q⟩, h1, h2⟩
       exact hx ⟨(p, reverse q), (same_reverse p q).trans h2, (opposite_reverse p q).trans h1⟩
     simp [sample, hx, hy]
 

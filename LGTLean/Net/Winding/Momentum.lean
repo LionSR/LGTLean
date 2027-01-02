@@ -78,7 +78,7 @@ private theorem bessel {E ι : Type*} [NormedAddCommGroup E] [InnerProductSpace 
     · simp
   have hn : ‖w‖ ^ 2 = ∑ i, ‖⟪x, v i⟫_ℂ‖ ^ 2 * ‖v i‖ ^ 2 := by
     apply Complex.ofReal_injective
-    rw [Complex.ofReal_pow, ← show ⟪w, w⟫_ℂ = (‖w‖ : ℂ)^2 from inner_self_eq_norm_sq_to_K _,
+    rw [Complex.ofReal_pow, ← show ⟪w, w⟫_ℂ = (‖w‖ : ℂ) ^ 2 from inner_self_eq_norm_sq_to_K _,
       Complex.ofReal_sum]
     conv_lhs => lhs; change ∑ i, ⟪v i, x⟫_ℂ • v i
     rw [sum_inner]

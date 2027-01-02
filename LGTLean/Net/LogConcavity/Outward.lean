@@ -76,7 +76,7 @@ theorem valid_of_near {m : ℕ} (h : Curvature N c x) (hm : Mode N x m)
     (hf : ∀ i, i < N → Lower e (x i) (x (i + 1)) (R.get false i))
     (hb : ∀ i, i < N → Lower e (x (i + 1)) (x i) (R.get true i)) :
     R.Valid N j e x := by
-  refine ⟨hj,h.pos,he,hf,hb,fun i hi hi' ↦ falling h hm (by omega) hi',?_⟩
+  refine ⟨hj, h.pos, he, hf, hb, fun i hi hi' ↦ falling h hm (by omega) hi', ?_⟩
   intro i hi
   have hh := falling h.reflect hm.reflect (i := N - (i + 1)) (by omega) (by omega)
   rwa [show N - (N - (i + 1) + 1) = i by omega, show N - (N - (i + 1)) = i + 1 by omega] at hh
@@ -102,14 +102,14 @@ include h
 
 theorem site_le (hk : k ≤ length N j b) : site j b k ≤ N := by
   have := h.center
-  cases b <;> simp only [site,length,Bool.false_eq_true,↓reduceIte] at * <;> omega
+  cases b <;> simp only [site, length, Bool.false_eq_true, ↓reduceIte] at * <;> omega
 
 theorem move (hk : k < length N j b) :
     Lower e (x (site j b k)) (x (site j b (k + 1))) (R.next j b k) := by
   have := h.center
   cases b
   · exact h.forward (j + k) (by simp [length] at hk; omega)
-  · simp only [length,site,next,↓reduceIte] at hk ⊢
+  · simp only [length, site, next, ↓reduceIte] at hk ⊢
     have hx := h.backward (j - (k + 1)) (by omega)
     rwa [show j - (k + 1) + 1 = j - k by omega] at hx
 
@@ -118,7 +118,7 @@ theorem falls (hp : 0 < k) (hk : k < length N j b) :
   have := h.center
   cases b
   · exact h.right (j + k) (by omega) (by simp [length] at hk; omega)
-  · simp only [length,site,↓reduceIte] at hk ⊢
+  · simp only [length, site, ↓reduceIte] at hk ⊢
     have hx := h.left (j - (k + 1)) (by omega)
     rwa [show j - (k + 1) + 1 = j - k by omega] at hx
 

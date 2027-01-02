@@ -39,20 +39,20 @@ theorem discounted (he : e ≤ 1) (ha : 0 < a) (hb : 0 < b) (hu : 0 < u) (hv : 0
   have hp := sub_nonneg.mpr he
   have hf : (1 - e) * Real.exp e ≤ 1 := by
     have hh' := Real.add_one_le_exp (-e)
-    rw [Real.exp_neg,← sub_eq_neg_add] at hh'
+    rw [Real.exp_neg, ← sub_eq_neg_add] at hh'
     rw [← one_div] at hh'
     exact (le_div_iff₀ (Real.exp_pos _)).mp hh'
-  have hs {x y : ℝ} (hy : 0 ≤ y) (h : x ≤ Real.exp e * y) : (1-e) * x ≤ y := by
+  have hs {x y : ℝ} (hy : 0 ≤ y) (h : x ≤ Real.exp e * y) : (1 - e) * x ≤ y := by
     apply (mul_le_mul_of_nonneg_left h hp).trans
     rw [← mul_assoc]
     exact mul_le_of_le_one_left hy hf
   refine ⟨by positivity, ?_, ?_⟩
-  · rw [div_mul_eq_mul_div,div_le_iff₀ hu,mul_assoc]
+  · rw [div_mul_eq_mul_div, div_le_iff₀ hu, mul_assoc]
     exact hs (by positivity) hh
   · have h₁ := hs (by positivity) hl
     have h₂ := mul_le_mul_of_nonneg_left h₁ hp
-    rw [div_mul_eq_mul_div,sub_le_comm,le_div_iff₀ hu]
-    linarith only [h₂,mul_nonneg (sq_nonneg e) (mul_pos hb hu).le]
+    rw [div_mul_eq_mul_div, sub_le_comm, le_div_iff₀ hu]
+    linarith only [h₂, mul_nonneg (sq_nonneg e) (mul_pos hb hu).le]
 
 variable {x y : ℕ → ℝ} {i : ℕ}
 
@@ -65,8 +65,8 @@ theorem Edge.backward (h : Edge e x y i) (he : e ≤ 1)
     (hl : 0 < x i) (hr : 0 < x (i + 1)) :
     Lower e (x (i + 1)) (x i) ((1 - e) * y i / y (i + 1)) := by
   apply discounted he hr hl h.right h.left
-  · rw [mul_comm (y i),mul_comm (x i)]; exact h.lower
-  · rw [mul_comm (y i),mul_comm (x i)]; exact h.upper
+  · rw [mul_comm (y i), mul_comm (x i)]; exact h.lower
+  · rw [mul_comm (y i), mul_comm (x i)]; exact h.upper
 
 end ManyBody.LogConcavity
 

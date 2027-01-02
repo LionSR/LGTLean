@@ -28,7 +28,7 @@ theorem sum_if_unique (f : Fin n → Prop) [DecidablePred f] (u : ℝ) (hu : 0 �
     (hs : ∀ i k, f i → f k → i = k) :
     ∑ i, (if f i then u else 0) ≤ u := by
   by_cases h : ∃ i, f i
-  · obtain ⟨i,hi⟩ := h
+  · obtain ⟨i, hi⟩ := h
     rw [sum_eq_single i, ite_eq_left hi]
     · intro k _ hk
       exact ite_eq_right fun h' ↦ hk (hs k i h' hi)

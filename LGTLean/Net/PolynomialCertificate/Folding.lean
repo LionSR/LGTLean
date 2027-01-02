@@ -56,7 +56,7 @@ theorem pack_fold (hl : 0 < l) (hp : P.totalDegree ≤ d)
   have hb : pack q l (bucket g P) < q ^ l - 1 :=
     pack_half hl (fun i _ ↦ (bucket_le _ _ i).trans_lt he)
   refine Eq.trans ?_ (Nat.mod_eq_of_lt hb)
-  rw [eval_point,pack_bucket hp (show ∀ x, (∑ i, x i) ≤ d → g x < l from
+  rw [eval_point, pack_bucket hp (show ∀ x, (∑ i, x i) ≤ d → g x < l from
     fun _ _ ↦ Nat.mod_lt _ hl)]
   apply sum_modEq
   intro m _

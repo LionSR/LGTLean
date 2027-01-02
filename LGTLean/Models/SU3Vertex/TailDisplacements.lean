@@ -23,7 +23,7 @@ namespace LGT.SU3Vertex.LoopChart.Shooting
 open ManyBody.PolynomialCertificate
 
 private def anchor {R : Type*} [Add R] (u : Fin 8 → R) : Fin 7 → R :=
-  ![u 0,u 1,u 2,u 3,u 4,u 5 + u 7,u 6]
+  ![u 0, u 1, u 2, u 3, u 4, u 5 + u 7, u 6]
 
 def residual (c : Chamber) (s : Bool) : Expr 8 :=
   (tailEnvelope c).bind (anchor Expr.var) -
@@ -46,9 +46,9 @@ private theorem transport (c : Chamber) (s : Bool) (z : Fin 7 → ℝ) (r : ℝ)
   unfold wholeMass massAt
   congr 1
   · funext i
-    cases c <;> fin_cases i <;> simp [wholeLeft,left,tailInputs,gapA,gapB] <;> ring
+    cases c <;> fin_cases i <;> simp [wholeLeft, left, tailInputs, gapA, gapB] <;> ring
   · funext i
-    cases c <;> fin_cases i <;> simp [wholeRight,right,tailInputs,gapC,gapD] <;> ring
+    cases c <;> fin_cases i <;> simp [wholeRight, right, tailInputs, gapC, gapD] <;> ring
 
 private theorem upper (E : Expr 7) (z : Fin 7 → ℝ) :
     (E.bind (tailInputs Expr.var (.var 4 + 1) (.var 5 + 2))).value z =
@@ -62,7 +62,7 @@ theorem bound_of_input (c : Chamber) (s : Bool) {z : Fin 7 → ℝ} (hz : ∀ i,
     (check : tail.input (residual c s) = true)
     {r : ℝ} (hr : 0 ≤ r) (hr' : r ≤ z 5 + 2) :
     massAt c s z r ≤ (envelope c).value z := by
-  let u : Fin 8 → ℝ := ![z 0,z 1,z 2,z 3,z 4 + 1,z 5 + 2 - r,z 6,r]
+  let u : Fin 8 → ℝ := ![z 0, z 1, z 2, z 3, z 4 + 1, z 5 + 2 - r, z 6, r]
   have hu (i) : 0 ≤ u i := by
     fin_cases i
     · exact hz 0
@@ -76,7 +76,7 @@ theorem bound_of_input (c : Chamber) (s : Bool) {z : Fin 7 → ℝ} (hz : ∀ i,
   have he : anchor u = tailInputs z (z 4 + 1) (z 5 + 2) := by
     simp [anchor, u, tailInputs]
   have hm := Grid.nonneg tail_good check u hu
-  rw [evaluate,he,sub_nonneg] at hm
+  rw [evaluate, he, sub_nonneg] at hm
   rw [transport, envelope, upper]
   exact hm
 

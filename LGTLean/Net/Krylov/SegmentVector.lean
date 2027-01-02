@@ -60,7 +60,7 @@ include h
 theorem Fits.local_edge (hi : i ≤ n) (hil : i ≤ m + w) (hir : m ≤ i + w) :
     Edge (precision k) z (D.localVector m w k) i := by
   apply h.edge
-  constructor <;> simp only [spanRows,firstRow] <;> omega
+  constructor <;> simp only [spanRows, firstRow] <;> omega
 
 /-- The unknown overall factor cancels in comparisons after matching
 at the center. -/

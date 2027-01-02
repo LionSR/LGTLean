@@ -29,12 +29,12 @@ variable {b w k S : ℕ}
 
 theorem binary_radius (hw : 7 * (n + 3) * (b + 1) ≤ 10 * w ^ 2) :
     radius n ((2 ^ b : ℝ)⁻¹ / 2) ≤ w := by
-  have hw' : 7 * (n + 3 : ℝ) * (b + 1) ≤ 10 * (w : ℝ)^2 := by exact_mod_cast hw
-  rw [radius,Nat.ceil_le,Real.sqrt_le_left (Nat.cast_nonneg _),
-    Real.log_div (by positivity) (by norm_num),Real.log_inv,Real.log_pow]
+  have hw' : 7 * (n + 3 : ℝ) * (b + 1) ≤ 10 * (w : ℝ) ^ 2 := by exact_mod_cast hw
+  rw [radius, Nat.ceil_le, Real.sqrt_le_left (Nat.cast_nonneg _),
+    Real.log_div (by positivity) (by norm_num), Real.log_inv, Real.log_pow]
   have h₂ := mul_le_mul_of_nonneg_left Real.log_two_lt_d9.le
     (show 0 ≤ (n + 3 : ℝ) * (b + 1) by positivity)
-  linarith only [hw',h₂,show 0 ≤ (n + 3 : ℝ) * (b + 1) by positivity]
+  linarith only [hw', h₂, show 0 ≤ (n + 3 : ℝ) * (b + 1) by positivity]
 
 /-- The integer tests used by the companion block implementation. -/
 theorem binary_ground (hb : 0 < b) (hw : 7 * (n + 3) * (b + 1) ≤ 10 * w ^ 2)
@@ -46,13 +46,13 @@ theorem binary_ground (hb : 0 < b) (hw : 7 * (n + 3) * (b + 1) ≤ 10 * w ^ 2)
       (∀ i ∈ D.selected w, D.integers k S i ≤ S) ∧
       (D.totalWork w k : ℝ) ≤ 10 * Real.sqrt (n + 1) + 6 * (w + 1 + k) ∧
       y ∈ sector (Q.weight (n + 1) t s) ∧ y ≠ 0 ∧
-      1 - (2 ^ b : ℝ)⁻¹ ≤ ‖⟪y,x⟫_ℂ‖ ^ 2 / (‖x‖ ^ 2 * ‖y‖ ^ 2) := by
+      1 - (2 ^ b : ℝ)⁻¹ ≤ ‖⟪y, x⟫_ℂ‖ ^ 2 / (‖x‖ ^ 2 * ‖y‖ ^ 2) := by
   have he : 0 < (2 ^ b : ℝ)⁻¹ := by positivity
   have he' : (2 ^ b : ℝ)⁻¹ < 1 := inv_lt_one_of_one_lt₀ (one_lt_pow₀ (by norm_num) hb.ne')
   apply Q.integer_ground s n t he he' (binary_radius n hw)
-  · rw [padding_le he,← div_eq_mul_inv,le_div_iff₀ (by positivity)]
+  · rw [padding_le he, ← div_eq_mul_inv, le_div_iff₀ (by positivity)]
     exact_mod_cast hk
-  · rw [ceiling_le he,← div_eq_mul_inv,le_div_iff₀ (by positivity)]
+  · rw [ceiling_le he, ← div_eq_mul_inv, le_div_iff₀ (by positivity)]
     have hh : 8 * (w + 1 + 1) * (2 * (w + 1) + 1) * 2 ^ b ≤ S := by
       rw [show 2 * (w + 1) + 1 = 2 * w + 3 by omega]
       exact hS

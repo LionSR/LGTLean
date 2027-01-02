@@ -36,7 +36,7 @@ def Mode (a b : ℝ) (x : Fin (n + 1) → ℝ) : Prop :=
 theorem mode {Q : LoopChain} {n t : ℕ} {a b : ℝ} {x : Fin (n + 1) → ℝ} (ha : 0 ≤ a)
     (h : IsNext (Q.product n t) a b x) :
     Q.Mode s n t (a / Q.totalScale n t) (b / Q.totalScale n t) x :=
-  ⟨simpleLevel s ha h,level_eigenspace s ha h⟩
+  ⟨simpleLevel s ha h, level_eigenspace s ha h⟩
 
 /-- The first three positive modes. The coordinates `x / v` increase,
 and the polygonal line with vertices `(x i / v i, y i / v i)` has
@@ -46,14 +46,14 @@ theorem three_levels [Nonempty (Fin n)]
     ∃ (a b c : ℝ) (v x y : Fin (n + 2) → ℝ),
       Q.Mode s (n + 1) t 0 a v ∧ Q.Mode s (n + 1) t a b x ∧ Q.Mode s (n + 1) t b c y ∧
       (∀ i, 0 < v i) ∧ StrictMono (x / v) ∧ StrictMono (project v y / project v x) := by
-  obtain ⟨l,v,h⟩ := Q.bottom (n + 1) t (pf _)
-  obtain ⟨r,u,x,y,hx,hy,hm⟩ := (Q.matrix_pair (n + 1) t).three pf h
+  obtain ⟨l, v, h⟩ := Q.bottom (n + 1) t (pf _)
+  obtain ⟨r, u, x, y, hx, hy, hm⟩ := (Q.matrix_pair (n + 1) t).three pf h
     (Q.cross false _ _) (Q.cross true _ _) (Q.longCross false _ _) (Q.longCross true _ _)
   change IsNext (Q.product (n + 1) t) l r x at hx
   change IsNext (Q.product (n + 1) t) r u y at hy
   have hv := mode s le_rfl (firstLevel h)
   rw [zero_div] at hv
-  exact ⟨_,_,_,v,x,y,hv,mode s h.pos.le hx,mode s (h.pos.trans hx.lt).le hy,h.strict,hm⟩
+  exact ⟨_, _, _, v, x, y, hv, mode s h.pos.le hx, mode s (h.pos.trans hx.lt).le hy, h.strict, hm⟩
 
 end LGT.SU3Vertex.LoopChart.LoopChain
 

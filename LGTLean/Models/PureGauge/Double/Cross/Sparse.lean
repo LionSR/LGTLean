@@ -52,7 +52,7 @@ theorem avoiding (hd : D.card < L) : ∃ r, Disjoint D (region r) := by
     exact hd.not_ge hs
   obtain ⟨x, hx⟩ := miss (fun e ↦ e.1.1)
   obtain ⟨y, hy⟩ := miss (fun e ↦ e.1.2)
-  refine ⟨(x,y), disjoint_left.2 fun e he h ↦ ?_⟩
+  refine ⟨(x, y), disjoint_left.2 fun e he h ↦ ?_⟩
   rcases mem_region.1 h with h | h
   · exact hx (mem_image.2 ⟨e, he, h⟩)
   · exact hy (mem_image.2 ⟨e, he, h⟩)

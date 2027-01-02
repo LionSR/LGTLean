@@ -47,7 +47,7 @@ theorem mixed_entries (s rev : Bool) (x y : Fin 3 → ℕ) (t : ℕ) {a : ℝ}
       0 < adjacent s (x + 1) (y + 1) t * adjacent (!s) (x + 1 + 1) y t -
         a * center s (if rev then y + 1 + 1 else x) (if rev then x else y + 1 + 1) t := by
     generalize center (R := ℝ) s _ _ t = d at *
-    rcases le_total d 0 with hd|hd
+    rcases le_total d 0 with hd | hd
     · exact sub_pos.mpr ((mul_nonpos_of_nonneg_of_nonpos ha hd).trans_lt hp)
     · apply sub_pos.mpr
       apply (mul_le_mul_of_nonneg_right ha' hd).trans_lt

@@ -34,7 +34,7 @@ Eq. (76) of arXiv:2407.19181v2 for the operator of Eq. (67). -/
 theorem finrank_sector_inf_seventh_eigenspace_le_one (w : Bool × Fin 3 → ℕ) (μ : ℂ) :
     Module.finrank ℂ ↥(sector w ⊓ Module.End.eigenspace seventhCasimir μ) ≤ 1 := by
   by_cases hd : 2 ≤ Module.finrank ℂ (sector w)
-  · obtain ⟨Q,s,n,t,rfl⟩ := exists_long_chain hd
+  · obtain ⟨Q, s, n, t, rfl⟩ := exists_long_chain hd
     exact Q.rank_transfer s n t le_rfl
       (fun _ hr ↦ Q.rank_realLevel_le_one n t (perronFor _) hr) μ
   exact (Submodule.finrank_mono inf_le_left).trans (by omega)

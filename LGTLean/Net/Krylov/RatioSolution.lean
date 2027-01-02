@@ -49,7 +49,7 @@ theorem Regular.strict (h : D.Regular) (hu : D.weights.Solves u) :
     D.Shape (· < ·) (D.raw u) := by
   intro i hi
   have he := h.step hu.balanced (h.limit hu) i hi
-  simp only [raw,← hu.eq _ hi.le,← hu.eq (i + 1) hi] at he
+  simp only [raw, ← hu.eq _ hi.le, ← hu.eq (i + 1) hi] at he
   exact he
 
 variable (D) (z : ℕ → ℝ)
@@ -71,8 +71,8 @@ theorem raw_ratio {i : ℕ} (hi : i ≤ n) :
     D.raw (D.balancedRatio z) i = D.x (i + 1) * z (i + 1) / (D.y i * z i) := by
   have hp := D.pp _ hi
   have hq := D.qp _ hi
-  rw [raw,balancedRatio,← mul_assoc,div_mul_div_comm,mul_comm (D.p i),div_self
-    (mul_ne_zero hq.ne' hp.ne'),one_mul]
+  rw [raw, balancedRatio, ← mul_assoc, div_mul_div_comm, mul_comm (D.p i), div_self
+    (mul_ne_zero hq.ne' hp.ne'), one_mul]
 
 variable {D z}
 
@@ -91,9 +91,9 @@ theorem before {i : ℕ} (hi : i ≤ n) :
     (D.p i + D.x i * (D.raw (D.balancedRatio z) (i - 1))⁻¹) * (D.y i * z i) =
       (if i = 0 then 0 else D.y i * D.y (i - 1)) * z (i - 1) + D.y i * D.p i * z i := by
   cases i with
-  | zero => simp only [D.left,zero_mul,add_zero,ite_true,zero_add]; ring
+  | zero => simp only [D.left, zero_mul, add_zero, ite_true, zero_add]; ring
   | succ i =>
-    rw [Nat.add_sub_cancel,raw_ratio _ _ (show i ≤ n by omega),inv_div,
+    rw [Nat.add_sub_cancel, raw_ratio _ _ (show i ≤ n by omega), inv_div,
       ite_eq_right (Nat.succ_ne_zero i)]
     have hx := D.xp i (by omega)
     have hz := h.pos (i + 1) (by omega)
@@ -106,8 +106,8 @@ theorem after {i : ℕ} (hi : i ≤ n) :
       D.x (i + 1) * D.q i * z (i + 1) +
         (if i = n then 0 else D.x (i + 1) * D.x (i + 2)) * z (i + 2) := by
   rcases hi.eq_or_lt with rfl | hi
-  · simp only [D.right,zero_mul,add_zero,ite_true]; ring
-  · rw [min_eq_left hi,raw_ratio _ _ (show i + 1 ≤ n from hi),ite_eq_right hi.ne]
+  · simp only [D.right, zero_mul, add_zero, ite_true]; ring
+  · rw [min_eq_left hi, raw_ratio _ _ (show i + 1 ≤ n from hi), ite_eq_right hi.ne]
     have hy := D.yp (i + 1) hi
     have hz := h.pos (i + 1) (by omega)
     field_simp
@@ -133,9 +133,9 @@ theorem solves : D.weights.Solves (D.balancedRatio z) where
 /-- Quantitative log-concavity. Either volume ratio supplies a factor
 strictly larger than one on the product of the neighbouring terms. -/
 theorem log_concave (hd : D.Regular) {i : ℕ} (hi : i < n) :
-    D.x (i + 2) * (z i * z (i + 2)) < D.x (i + 1) * z (i + 1)^2 ∧
-    D.y i * (z i * z (i + 2)) < D.y (i + 1) * z (i + 1)^2 := by
-  obtain ⟨-,ha,hb⟩ := hd.strict h.solves i hi
+    D.x (i + 2) * (z i * z (i + 2)) < D.x (i + 1) * z (i + 1) ^ 2 ∧
+    D.y i * (z i * z (i + 2)) < D.y (i + 1) * z (i + 1) ^ 2 := by
+  obtain ⟨-, ha, hb⟩ := hd.strict h.solves i hi
   rw [D.raw_ratio _ hi.le, D.raw_ratio _ (show i + 1 ≤ n from hi)] at ha hb
   have hx := D.xp i hi.le
   have hx' := D.xp (i + 1) hi
@@ -144,7 +144,7 @@ theorem log_concave (hd : D.Regular) {i : ℕ} (hi : i < n) :
   have hz := h.pos i (by omega)
   have hz' := h.pos (i + 1) (by omega)
   field_simp at ha hb
-  constructor <;> linarith only [ha,hb]
+  constructor <;> linarith only [ha, hb]
 
 end Fits
 

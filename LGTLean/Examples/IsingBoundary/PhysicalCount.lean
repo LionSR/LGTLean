@@ -43,8 +43,8 @@ theorem tower_of_real (hb : 0 < b) {i : 𝕌}
       have hs : univ.filter (fun j ↦ (𝕄).eigenvalues i - g ≤ e j) ⊆ S ∪ T := by
         intro j hj
         rcases lt_or_ge (e j) ((𝕄).eigenvalues i) with hlt | hge
-        · exact mem_union_left _ (mem_filter.mpr ⟨mem_univ _,(mem_filter.mp hj).2,hlt⟩)
-        exact mem_union_right _ (mem_filter.mpr ⟨mem_univ _,hge⟩)
+        · exact mem_union_left _ (mem_filter.mpr ⟨mem_univ _, (mem_filter.mp hj).2, hlt⟩)
+        exact mem_union_right _ (mem_filter.mpr ⟨mem_univ _, hge⟩)
       exact (card_le_card hs).trans ((card_union_le S T).trans
         (Nat.add_le_add_left (h.top_card_le hb hi) _))
     apply le_of_add_le_add_right (a := (1 : ℝ))
@@ -57,28 +57,28 @@ theorem tower_of_real (hb : 0 < b) {i : 𝕌}
     have he := congrArg (fun z : ℝ ↦ (z : ℂ)) (h.orthogonal (j t) (j r))
     simp only [hj.eq_iff] at he
     push_cast at he
-    rw [apply_ite ((↑) : ℝ → ℂ),Complex.ofReal_one,Complex.ofReal_zero] at he
-    rw [PiLp.inner_apply,← he]
+    rw [apply_ite ((↑) : ℝ → ℂ), Complex.ofReal_one, Complex.ofReal_zero] at he
+    rw [PiLp.inner_apply, ← he]
     exact sum_congr rfl fun U _ ↦ by
-      rw [RCLike.inner_apply,mul_comm]
+      rw [RCLike.inner_apply, mul_comm]
       exact congrArg (· * (v (j r) U : ℂ)) (Complex.conj_ofReal (v (j t) U))
   refine hasSectorTower_of_even (i := i) hb ?_ (e := fun t ↦ -(e (j t))) hc ho ?_
-  · simpa only [sectorEigenvalue,sign_trivial] using hi
+  · simpa only [sectorEigenvalue, sign_trivial] using hi
   intro t
-  obtain ⟨hl,hu⟩ := (mem_filter.mp (S.equivFin.symm t).property).2
+  obtain ⟨hl, hu⟩ := (mem_filter.mp (S.equivFin.symm t).property).2
   change (𝕄).eigenvalues i - g ≤ e (j t) at hl
   change e (j t) < (𝕄).eigenvalues i at hu
-  simp only [sectorEigenvalue,sign_trivial]
-  refine ⟨fun U ↦ by simp only [w,h.even],
-    neg_lt_neg hu,by linarith only [hl],?_⟩
+  simp only [sectorEigenvalue, sign_trivial]
+  refine ⟨fun U ↦ by simp only [w, h.even],
+    neg_lt_neg hu, by linarith only [hl], ?_⟩
   apply WithLp.ofLp_injective 2
   change (-((periodicMatrix L a b).map ((↑) : ℝ → ℂ))) *ᵥ (w t).ofLp =
     ((-e (j t) : ℝ) : ℂ) • (w t).ofLp
-  rw [Matrix.neg_mulVec,Complex.ofReal_neg,neg_smul]
+  rw [Matrix.neg_mulVec, Complex.ofReal_neg, neg_smul]
   congr 1
   funext U
   have hh := congrArg (fun x : ℝ ↦ (x : ℂ)) (congrFun (h.eigen (j t)) U)
-  simp only [Matrix.mulVec,dotProduct,Pi.smul_apply,smul_eq_mul] at hh
+  simp only [Matrix.mulVec, dotProduct, Pi.smul_apply, smul_eq_mul] at hh
   push_cast at hh
   exact hh
 
@@ -92,9 +92,9 @@ theorem hasSectorTower_of_pair (ha : 0 ≤ a) (hb : 0 < b) {i : 𝕌}
     (hk : (k + 1) * (∑ y, groundPair L a b i 0 y) ≤
       (L : ℝ) ^ 2 * (groundTwo L a b i J (oneSign p) (oneSign q) ^ 2 - Real.exp (-(g * J)))) :
     HasSectorTower L a b 1 k g := by
-  obtain ⟨m,v,e,h⟩ := exists_even_resolution (L := L) a b
+  obtain ⟨m, v, e, h⟩ := exists_even_resolution (L := L) a b
   have hs : 0 < ∑ y, groundPair L a b i 0 y := by
-    refine sum_pos' (fun y _ ↦ groundPair_nonneg ha hb hi 0 y) ⟨0,mem_univ _,?_⟩
+    refine sum_pos' (fun y _ ↦ groundPair_nonneg ha hb hi 0 y) ⟨0, mem_univ _, ?_⟩
     rw [groundPair_self]
     exact one_pos
   exact tower_of_real hb hi h ((mul_le_mul_iff_left₀ hs).mp

@@ -50,8 +50,8 @@ def shift (s : Bool) (F : PairPoly) := loop (!s) 0 1 2 * cut s 0 1 2 F
 theorem Powers.off_row_eq (h : Powers false i j k x y (off F)) (hij : i ≠ j)
     (hik : i ≠ k) (hjk : j ≠ k) :
     off (rowOp 0 i i F) = C (x k + y j) * off F := by
-  have h₁ : X (i,j) * pderiv (i,j) (off F) = C (x k) * off F := h.c
-  have h₂ : X (i,k) * pderiv (i,k) (off F) = C (y j) * off F := h.v
+  have h₁ : X (i, j) * pderiv (i, j) (off F) = C (x k) * off F := h.c
+  have h₂ : X (i, k) * pderiv (i, k) (off F) = C (y j) * off F := h.v
   rw [off_row hij hik hjk, h₁, h₂, map_add, add_mul]
 
 theorem IsVertexPolynomial.minor_value (h : IsVertexPolynomial t w F)
@@ -61,8 +61,9 @@ theorem IsVertexPolynomial.minor_value (h : IsVertexPolynomial t w F)
       C (legFactor w j - (x k - 1)) * (loop true i j k * cut false i j k (off F)) +
       C (legFactor w i - (y k - 1)) * (loop false i j k * cut true i j k (off F))) := by
   have he : H w = legFactor w k * (legFactor w i * legFactor w j) := by
-    have hu : Finset.univ = {k,i,j} :=
-      (Finset.eq_of_subset_of_card_le (Finset.subset_univ _) (by simp [hij,hik.symm,hjk.symm])).symm
+    have hu : Finset.univ = {k, i, j} :=
+      (Finset.eq_of_subset_of_card_le (Finset.subset_univ _) (by
+        simp [hij, hik.symm, hjk.symm])).symm
     have hp : H w = ∏ a, legFactor w a := (Fin.prod_univ_three _).symm
     rw [hp, hu]
     simp [hij, hik.symm, hjk.symm]

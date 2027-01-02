@@ -31,7 +31,7 @@ def walk (Λ : Lattice V E) (x y : E → G) (w : List (E × Bool)) : V → G :=
 
 omit [DecidableEq E] in
 theorem walk_cons (x y : E → G) (e : E) (s : Bool) :
-    Λ.walk x y ((e,s) :: w) = Function.update (Λ.walk x y w) (Λ.tip e s)
+    Λ.walk x y ((e, s) :: w) = Function.update (Λ.walk x y w) (Λ.tip e s)
       (Λ.leafValue x y e s (Λ.walk x y w)) := rfl
 
 theorem Peels.walk_outside (h : Λ.Peels D S w) (x y : E → G) {v : V} (hv : v ∉ S) :

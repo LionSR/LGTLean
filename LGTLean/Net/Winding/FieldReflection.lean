@@ -103,9 +103,9 @@ private theorem sum_reflected_le (f : E → ℝ)
       (if src (ρ e) = R (src e) ∧ dst (ρ e) = R (dst e) then f (ρ e) else -f (ρ e)) =
       c (src (ρ e)) (dst (ρ e)) (f (ρ e)) := by
     split_ifs with h
-    · rw [h.1,h.2]
+    · rw [h.1, h.2]
     have h' := (hR.link e).resolve_left h
-    rw [h'.1,h'.2,hs]
+    rw [h'.1, h'.2, hs]
   rw [← sum_add_distrib]
   calc
     _ ≤ ∑ e, (A e + A (ρ e) + 2 * Z e) := by
@@ -161,7 +161,7 @@ theorem reflect_score (s : S → ℝ) (k : S → S) {a : ℝ} (ha : 0 ≤ a) (b 
        score src dst s k a b ψ f ≤ score src dst s k a b φ g ∧
         ∑ e, g e ^ 2 < ∑ e, f e ^ 2) := by
   classical
-  obtain ⟨P,Q,h⟩ := exists_reflectedStates hR.involutive hR.exchange ψ
+  obtain ⟨P, Q, h⟩ := exists_reflectedStates hR.involutive hR.exchange ψ
   let g := mirror src dst R ρ H f
   let j := mirror src dst R ρ (fun v ↦ ¬ H v) f
   have hs : score src dst s k a b ψ f * 2 ≤

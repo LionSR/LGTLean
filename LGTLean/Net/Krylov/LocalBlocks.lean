@@ -61,11 +61,11 @@ variable {D} {z : ℕ → ℝ} (h : D.Fits z)
 theorem block_inside (k i : ℕ) (hi : i ≤ n) :
     Inside n (beginRow n k (i / (k + 1))) (extent n k (i / (k + 1))) k i := by
   have he := Nat.div_add_mod i (k + 1)
-  have hm : i % (k+1) < k+1 := Nat.mod_lt i (by omega)
-  constructor <;> simp only [extent,beginRow] <;> omega
+  have hm : i % (k + 1) < k + 1 := Nat.mod_lt i (by omega)
+  constructor <;> simp only [extent, beginRow] <;> omega
 
 theorem precision_le_one (k : ℕ) : precision k ≤ 1 :=
-  pow_le_one₀ (by norm_num : (0 : ℝ) ≤ 1/7) (by norm_num)
+  pow_le_one₀ (by norm_num : (0 : ℝ) ≤ 1 / 7) (by norm_num)
 
 include h
 
@@ -75,8 +75,8 @@ theorem Fits.block_edge (k i : ℕ) (hi : i ≤ n) :
 
 theorem Fits.rates (hc : Curvature (n + 1) (1 / ((n + 1 : ℕ) + 2 : ℝ)) z) (k : ℕ) :
     (D.rates k).Valid (n + 1) D.seek (precision k) z := by
-  obtain ⟨m,hm⟩ := exists_mode (n + 1) z
-  obtain ⟨hj,hl,hr⟩ := h.seek hc hm
+  obtain ⟨m, hm⟩ := exists_mode (n + 1) z
+  obtain ⟨hj, hl, hr⟩ := h.seek hc hm
   apply Rates.valid_of_near hc hm hj hl hr (precision_pos k).le
   · intro i hi
     exact (h.block_edge k i (by omega)).forward (precision_le_one k)

@@ -26,7 +26,7 @@ namespace ManyBody.PolynomialCertificate
 
 variable {k q : ℕ} {m m' : Fin k →₀ ℕ} {P : MvPolynomial (Fin k) ℕ}
 
-def exponent (m : Fin k →₀ ℕ) (j : ℕ) := if h : j < k then m ⟨j,h⟩ else 0
+def exponent (m : Fin k →₀ ℕ) (j : ℕ) := if h : j < k then m ⟨j, h⟩ else 0
 
 /-- Slot of a monomial in Kronecker substitution. -/
 def position (q : ℕ) (m : Fin k →₀ ℕ) := pack q k (exponent m)

@@ -39,8 +39,8 @@ theorem NegativeEnergy.expand (h : NegativeEnergy (shifted A) r)
     (hr : 0 ≤ r) (hx : x 0 = 0) (hn : x ≠ 0) :
     r ^ 2 * (∑ i, x i ^ 2) < ∑ i, (A *ᵥ x) i ^ 2 := by
   have hp : 0 < ∑ i, x i ^ 2 := by
-    obtain ⟨i,hi⟩ := Function.ne_iff.mp hn
-    exact sum_pos' (fun _ _ ↦ sq_nonneg _) ⟨i,mem_univ _,sq_pos_of_ne_zero hi⟩
+    obtain ⟨i, hi⟩ := Function.ne_iff.mp hn
+    exact sum_pos' (fun _ _ ↦ sq_nonneg _) ⟨i, mem_univ _, sq_pos_of_ne_zero hi⟩
   have hy : (fun i : Fin n ↦ x i.succ) ≠ 0 := by
     intro e
     apply hn

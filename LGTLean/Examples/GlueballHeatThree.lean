@@ -40,9 +40,9 @@ theorem heat :
     ∃ b K, HasKineticCoefficient E b ∧
       |b - weightThree a β * waveSlope D| ≤ η * (weightThree a β * waveSlope D) ∧
       HasGaussianLimit E b K := by
-  obtain ⟨b,hb,ha⟩ := h.kinetic
-  obtain ⟨K,hK⟩ := h.dispersion.gaussian h.continuous hb ha
-  exact ⟨b,K,hb,ha,hK⟩
+  obtain ⟨b, hb, ha⟩ := h.kinetic
+  obtain ⟨K, hK⟩ := h.dispersion.gaussian h.continuous hb ha
+  exact ⟨b, K, hb, ha, hK⟩
 
 private theorem heat_six :
     HasHeatEstimate E (weightThree a β * waveSlope D) (1 / 6) η 1 := by

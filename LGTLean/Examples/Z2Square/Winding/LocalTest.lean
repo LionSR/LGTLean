@@ -48,7 +48,7 @@ private theorem translateTest_flip
   rw [show q + (Pi.single (μ + 1) (k.val : ZMod L) : 𝕍) = p from sub_add_cancel _ _] at he
   have ht := signedTranslation_flip μ (S^[k.val] x) (q - (Pi.single μ (j.val : ZMod L) : 𝕍)) j.val
   rw [sub_add_cancel] at ht
-  rw [translateTest,he,ht]
+  rw [translateTest, he, ht]
 
 private theorem sensitive_site
     (hs : ∀ (x : 𝒮) (p : 𝕍) (k : ℕ),
@@ -57,7 +57,7 @@ private theorem sensitive_site
     (hloc : ∀ x y, (∀ p : 𝕍, (∀ ν, (p ν).val < r) → x p = y p) → f x = f y)
     (p : 𝕍) (x : 𝒮) :
     (𝔼 j, 𝔼 k, if translateTest μ S f j k (flipSpin p x) = translateTest μ S f j k x then
-      (0 : ℝ) else 1) ≤ (r : ℝ)^2 / (L : ℝ)^2 := by
+      (0 : ℝ) else 1) ≤ (r : ℝ) ^ 2 / (L : ℝ) ^ 2 := by
   have he (j k : ℐ) :
       (if translateTest μ S f j k (flipSpin p x) = translateTest μ S f j k x then
         (0 : ℝ) else 1) ≤
@@ -74,12 +74,12 @@ private theorem sensitive_site
       rw [flipSpin, Function.update_of_ne htq]
     have hu := hq μ
     have hv := hq (μ + 1)
-    simp only [q,Pi.sub_apply,Pi.single_eq_same,Pi.single_eq_of_ne (transverse_ne μ),
-      Pi.single_eq_of_ne (transverse_ne μ).symm,sub_zero] at hu hv
-    rw [mask_eq_one hv hr,mask_eq_one hu hr,one_mul]
+    simp only [q, Pi.sub_apply, Pi.single_eq_same, Pi.single_eq_of_ne (transverse_ne μ),
+      Pi.single_eq_of_ne (transverse_ne μ).symm, sub_zero] at hu hv
+    rw [mask_eq_one hv hr, mask_eq_one hu hr, one_mul]
   refine (expect_le_expect (s := univ) (fun j _ ↦
     expect_le_expect (s := univ) (fun k _ ↦ he j k))).trans_eq ?_
-  simp only [← expect_mul,← mul_expect,expect_mask,sq,div_mul_div_comm]
+  simp only [← expect_mul, ← mul_expect, expect_mask, sq, div_mul_div_comm]
 
 private theorem sensitive_translate {ψ : EuclideanSpace ℂ 𝒮} {m : ℝ}
     (ht : ∀ x, ψ (signedTranslation L μ x) = ψ x)
@@ -96,14 +96,14 @@ private theorem sensitive_translate {ψ : EuclideanSpace ℂ 𝒮} {m : ℝ}
       ψ (A^[t] x) = ψ x := by
     induction t with
     | zero => rfl
-    | succ t ih => rw [Function.iterate_succ_apply',h,ih]
+    | succ t ih => rw [Function.iterate_succ_apply', h, ih]
   refine le_trans (le_of_eq ?_) hm
   let d : 𝕍 := (Pi.single (μ + 1) (k.val : ZMod L) : 𝕍) + (Pi.single μ (j.val : ZMod L) : 𝕍)
   refine Fintype.sum_equiv (Equiv.subRight d) _ _ fun p ↦ ?_
   refine Fintype.sum_bijective (T^[j.val] ∘ S^[k.val])
     ((T.bijective.iterate _).comp (S.bijective.iterate _)) _ _ fun x ↦ ?_
-  rw [translateTest_flip μ hs,Function.comp_apply,hi ht,hi hS]
-  simp only [translateTest,T,Equiv.subRight_apply,d,sub_add_eq_sub_sub]
+  rw [translateTest_flip μ hs, Function.comp_apply, hi ht, hi hS]
+  simp only [translateTest, T, Equiv.subRight_apply, d, sub_add_eq_sub_sub]
   apply congrArg (‖ψ x‖ ^ 2 * ·)
   exact if_congr Iff.rfl rfl rfl
 
@@ -128,11 +128,11 @@ private theorem testMean_eq_window
       ZMod.val_natCast_of_lt (by omega : j < 2 * L)]
     refine hloc _ _ fun p hp ↦ ?_
     have h₁ : (p μ).val + i < L := by have := hp μ; omega
-    rw [signedTranslation_nowrap μ _ _ h₁,nowrap_of_axis (μ + 1) hs]
-    simp only [Pi.add_apply,Pi.single_eq_of_ne (transverse_ne μ).symm,add_zero]
+    rw [signedTranslation_nowrap μ _ _ h₁, nowrap_of_axis (μ + 1) hs]
+    simp only [Pi.add_apply, Pi.single_eq_of_ne (transverse_ne μ).symm, add_zero]
     have := hp (μ + 1)
     omega
-  rw [spatialWindow,expect_product]
+  rw [spatialWindow, expect_product]
   simp only [zero_add]
   trans 𝔼 i ∈ range n, 𝔼 j ∈ range n, f (fun p ↦ x (shift p i j))
   · exact expect_congr rfl fun i hi ↦ expect_congr rfl fun j hj ↦
@@ -142,11 +142,11 @@ private theorem testMean_eq_window
   rcases h with h | h
   · have h₁ (p i j) : shift p i j = Block.shift p i j := by
       funext t
-      fin_cases t <;> simp [shift,h,Block.shift]
+      fin_cases t <;> simp [shift, h, Block.shift]
     simp only [h₁]
   have h₂ (p i j) : shift p i j = Block.shift p j i := by
     funext t
-    fin_cases t <;> simp [shift,h,Block.shift,show (1 : Fin 2) + 1 = 0 by decide]
+    fin_cases t <;> simp [shift, h, Block.shift, show (1 : Fin 2) + 1 = 0 by decide]
   simp only [h₂]
   rw [expect_comm]
 
@@ -169,21 +169,21 @@ theorem hasSectorProgression_of_local_test (hb : 0 < b) (hd : 0 < d) (hs : s ≠
     (ho : d ≤ ‖trial (twistedEigenstate (torusSign ![s.2, s.1]) a b i)
       (testMean n f)‖ ^ 2) :
     HasSectorProgression L a b s M (256 * b * c ^ 2 * η / (d * (R : ℝ) ^ 2)) := by
-  obtain ⟨μ,hμ⟩ := (by decide : ∀ s : ℤˣ × ℤˣ, s ≠ 1 →
+  obtain ⟨μ, hμ⟩ := (by decide : ∀ s : ℤˣ × ℤˣ, s ≠ 1 →
     ∃ μ : Fin 2, (![s.2, s.1] : Fin 2 → ℤˣ) μ = -1) s hs
-  obtain ⟨S,hsp,hS,_,hcomm,hper,hcov,haxis⟩ := exists_transverse_shift μ hb hi
+  obtain ⟨S, hsp, hS, _, hcomm, hper, hcov, haxis⟩ := exists_transverse_shift μ hb hi
   let T := signedTranslation L μ
   let B := translateTest μ S f
   have h₁ (j k x) : B j k (T x) = B (j + 1) k x := by
     unfold B translateTest
-    rw [hcomm.iterate_left k.val x,iterate_periodic_shift (signedTranslation_double_period μ)]
+    rw [hcomm.iterate_left k.val x, iterate_periodic_shift (signedTranslation_double_period μ)]
   have h₂ (j k x) : B j k (S x) = B j (k + 1) x := by
     unfold B translateTest
     rw [iterate_periodic_shift hper]
   have h₃ (j k x) : B j k (flipAll x) = -B j k x := by
     unfold B translateTest
-    rw [← signedTranslation_period μ,(hcomm.iterate_left k.val).iterate_right L x,
-      signedTranslation_period μ,signedTranslation_even,hu]
+    rw [← signedTranslation_period μ, (hcomm.iterate_left k.val).iterate_right L x,
+      signedTranslation_period μ, signedTranslation_even, hu]
   have h₄ (j k p x) : ‖B j k (flipSpin p x) - B j k x‖ ≤ c / (r : ℝ) ^ 2 := by
     unfold B
     rw [translateTest_flip μ hcov]
@@ -226,7 +226,7 @@ theorem hasSectorProgression_inverse_cubic {ε C : ℝ} (hb : 0 < b) (hd : 0 < d
   have hm : 1 ≤ (M : ℝ) := by exact_mod_cast hM
   have hR : d * ε * L / 16 ≤ R := by
     unfold R
-    linarith only [Nat.lt_floor_add_one (d * ε * L / 8),hsize,hm]
+    linarith only [Nat.lt_floor_add_one (d * ε * L / 8), hsize, hm]
   have h₁ : (R : ℝ) ≤ d * n / 8 :=
     (Nat.floor_le (by positivity)).trans (by rw [mul_assoc]; gcongr)
   have h₂ : R ≤ n := by

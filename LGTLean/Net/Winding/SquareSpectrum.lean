@@ -32,8 +32,8 @@ variable {Ω ι : Type*} [Fintype Ω] [Fintype ι]
 
 theorem HasMomentumStates.mono {C C' : ℝ} (h : HasMomentumStates H U T S E C u)
     (hle : C' ≤ C) : HasMomentumStates H U T S E C' u := by
-  obtain ⟨m,v,l,z,w,hm,ho,hi,hs⟩ := h
-  exact ⟨m,v,l,z,w,hle.trans hm,ho,hi,hs⟩
+  obtain ⟨m, v, l, z, w, hm, ho, hi, hs⟩ := h
+  exact ⟨m, v, l, z, w, hle.trans hm, ho, hi, hs⟩
 
 private theorem shortArc_mono {k : ℕ} (h : k ≤ R) : shortArc N R ⊆ shortArc N k := by
   intro p hp
@@ -63,12 +63,12 @@ theorem IsFlipHamiltonian.exists_square_spectrum
   have hc := mass_shortArc hn ha hs hs' hcut
   let c := 4 * ((M : ℝ) ^ 2 + (4 * (N : ℝ) / R) ^ 2) / d
   have hcp : 0 ≤ c := by unfold c; positivity
-  obtain ⟨I,K,hK,hI⟩ := exists_lengths (fun p ↦ ‖trial ψ (planeMode B p)‖ ^ 2)
+  obtain ⟨I, K, hK, hI⟩ := exists_lengths (fun p ↦ ‖trial ψ (planeMode B p)‖ ^ 2)
     hR hN (fun _ ↦ sq_nonneg _) hc hcp (by unfold c; rw [div_mul_cancel₀ _ hd.ne'])
   refine HasMomentumStates.mono (A.exists_angular_spectrum hT hS ht hHT hHS hτ hb h₁ h₂ ho
     I K ?_ (fun p hp ↦ (hI p hp).2.1) ?_) ?_
   · intro p hp
-    obtain ⟨hx,hy⟩ := mem_product.mp (hI p hp).1
+    obtain ⟨hx, hy⟩ := mem_product.mp (hI p hp).1
     have hsub := shortArc_mono (N := N) ((hI p hp).2.2.1.trans hM)
     exact mem_product.mpr ⟨hsub hx, hsub hy⟩
   · intro p hp

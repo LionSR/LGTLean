@@ -49,9 +49,9 @@ theorem torus_variance_bound {K : ℝ} (hK : 0 ≤ K)
     m ^ 2 * (∑ u, law h u * ‖f u - ∑ v, law h v • f v‖ ^ 2) ≤ K * (L : ℝ) ^ 4 *
       ∑ μ : Fin 2, ∑ x : 𝕍, ∑ u, law h u *
         ‖f u - f (u + pairCharge x (x + Pi.single μ 1))‖ ^ 2 := by
-  rw [variance_eq_half _ (sum_law hh),Fin.sum_univ_two]
-  simp only [← dist_eq_norm,law,div_mul_div_comm]
-  simp only [div_mul_eq_mul_div,← sum_div,← add_div]
+  rw [variance_eq_half _ (sum_law hh), Fin.sum_univ_two]
+  simp only [← dist_eq_norm, law, div_mul_div_comm]
+  simp only [div_mul_eq_mul_div, ← sum_div, ← add_div]
   change m ^ 2 * (spread h f / (mass h * mass h) / 2) ≤
     K * (L : ℝ) ^ 4 * ((axisEnergy h f 0 + axisEnergy h f 1) / mass h)
   field_simp
@@ -59,16 +59,16 @@ theorem torus_variance_bound {K : ℝ} (hK : 0 ≤ K)
 
 omit [InnerProductSpace ℝ X] in
 theorem HasComparison.torus_size (hc : HasComparison h f) :
-    spread h f ≤ 12 * (L : ℝ)^2 * mass h * pairEnergy univ h f := by
+    spread h f ≤ 12 * (L : ℝ) ^ 2 * mass h * pairEnergy univ h f := by
   have hs : Fintype.card (Fin 2 → ZMod L) = L ^ 2 := by simp
-  simpa only [hs,Nat.cast_pow] using hc.size
+  simpa only [hs, Nat.cast_pow] using hc.size
 
 theorem HasComparison.torus_variance (hc : HasComparison h f)
     (hm : AxisBound h m) (hh : 0 < mass h) :
     m ^ 2 * (∑ u, law h u * ‖f u - ∑ v, law h v • f v‖ ^ 2) ≤ 12 * (L : ℝ) ^ 6 *
       ∑ μ : Fin 2, ∑ x : 𝕍, ∑ u, law h u *
         ‖f u - f (u + pairCharge x (x + Pi.single μ 1))‖ ^ 2 := by
-  rw [show 12 * (L : ℝ) ^ 6 = 12 * (L : ℝ)^2 * (L : ℝ)^4 by ring]
+  rw [show 12 * (L : ℝ) ^ 6 = 12 * (L : ℝ) ^ 2 * (L : ℝ) ^ 4 by ring]
   exact torus_variance_bound (by positivity) hc.torus_size hm hh
 
 end LGT.Ising.Boundary

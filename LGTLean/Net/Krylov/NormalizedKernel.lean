@@ -95,7 +95,7 @@ theorem normalize {v : Fin n → K} (hv : M *ᵥ v = 0) :
 
 theorem normalized_spec (hk : ∃ v, v ≠ 0 ∧ M *ᵥ v = 0) :
     M *ᵥ normalized h M d f = 0 ∧ f (normalized h M d f) = 1 := by
-  obtain ⟨v,hn,hv⟩ := hk
+  obtain ⟨v, hn, hv⟩ := hk
   have hn' : f v ≠ 0 := fun hl ↦ hn (hf v hv hl)
   have he := hM.normalize h hf hv
   constructor

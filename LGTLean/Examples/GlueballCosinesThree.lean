@@ -40,16 +40,16 @@ theorem tables :
       IsSpectralTable (M fun i ↦ x i).charpoly
         (normalizedQuotient u.cell (u.quotient (N fun i ↦ foldMomentum x i)))
         (cellWeight u.cell u.rep) := by
-  obtain ⟨N,hN,hs,-⟩ := h.representative
-  exact ⟨N,hN,fun x u ↦ ⟨hs.folded x, hs.table hN h.dispersion.dim x u⟩⟩
+  obtain ⟨N, hN, hs, -⟩ := h.representative
+  exact ⟨N, hN, fun x u ↦ ⟨hs.folded x, hs.table hN h.dispersion.dim x u⟩⟩
 
 /-- **A bound independent of dimension at fixed cosine count.** -/
 theorem levels_le (x : Fin D → ℝ) :
     (spectrum ℂ (M fun i ↦ x i)).ncard ≤
       min (D.choose 2 * 2) (9 * (Fintype.card (Cosines x)) ^ 2) := by
-  obtain ⟨N,hN,ht⟩ := h.tables
+  obtain ⟨N, hN, ht⟩ := h.tables
   have hd := h.dispersion.dim
-  have : Nonempty (Fin D) := ⟨⟨0,by omega⟩⟩
+  have : Nonempty (Fin D) := ⟨⟨0, by omega⟩⟩
   obtain ⟨u⟩ := exists_pairMarkers (cosineLabel x)
   have he : spectrum ℂ (M fun i ↦ x i) = {z | (M fun i ↦ x i).charpoly.IsRoot z} :=
     Set.ext fun _ ↦ Matrix.mem_spectrum_iff_isRoot_charpoly
@@ -58,7 +58,7 @@ theorem levels_le (x : Fin D → ℝ) :
 
 theorem charpoly_eq {x y : Fin D → ℝ} (he : ∀ i, Real.cos (x i) = Real.cos (y i)) :
     (M fun i ↦ x i).charpoly = (M fun i ↦ y i).charpoly := by
-  obtain ⟨_,hN,hs,-⟩ := h.representative
+  obtain ⟨_, hN, hs, -⟩ := h.representative
   exact (hs.charpoly hN).eq_of_cos hN.periodic_charpoly he
 
 /-- The same five branches describe every choice of signs and periods

@@ -36,7 +36,7 @@ theorem response_le_of_sensitive {I : Type*} [Fintype I] [Nonempty I]
       (if B i (τ a x) = B i x then (0 : ℝ) else 1) ≤ m) :
     ∑ a, ∑ x, ‖ψ x‖ ^ 2 * (𝔼 i, ‖B i (τ a x) - B i x‖) ^ 2 ≤ c ^ 2 * q * m := by
   let D (i a x) := if B i (τ a x) = B i x then (0 : ℝ) else 1
-  have h (a x) : (𝔼 i, ‖B i (τ a x) - B i x‖)^2 ≤ c^2 * q * 𝔼 i, D i a x := by
+  have h (a x) : (𝔼 i, ‖B i (τ a x) - B i x‖) ^ 2 ≤ c ^ 2 * q * 𝔼 i, D i a x := by
     have h₀ : 0 ≤ 𝔼 i, D i a x :=
       expect_nonneg fun i _ ↦ by unfold D; split <;> norm_num
     have h₁ : (𝔼 i, ‖B i (τ a x) - B i x‖) ≤ c * 𝔼 i, D i a x := by
@@ -47,16 +47,16 @@ theorem response_le_of_sensitive {I : Type*} [Fintype I] [Nonempty I]
       · simp [he]
       simpa using hchange i a x
     calc
-      _ ≤ (c * 𝔼 i, D i a x)^2 := pow_le_pow_left₀
+      _ ≤ (c * 𝔼 i, D i a x) ^ 2 := pow_le_pow_left₀
         (expect_nonneg fun _ _ ↦ norm_nonneg _) h₁ _
-      _ = c^2 * (𝔼 i, D i a x) * 𝔼 i, D i a x := by ring
+      _ = c ^ 2 * (𝔼 i, D i a x) * 𝔼 i, D i a x := by ring
       _ ≤ _ := mul_le_mul_of_nonneg_right
         (mul_le_mul_of_nonneg_left (hsite a x) (sq_nonneg _)) h₀
   refine le_trans ?_ (mul_le_mul_of_nonneg_left
-    (expect_le univ_nonempty fun i _ ↦ hcount i) (by positivity : 0 ≤ c^2*q))
-  simp only [expect_sum_comm,← mul_expect,mul_sum]
+    (expect_le univ_nonempty fun i _ ↦ hcount i) (by positivity : 0 ≤ c ^ 2 * q))
+  simp only [expect_sum_comm, ← mul_expect, mul_sum]
   exact sum_le_sum fun a _ ↦ sum_le_sum fun x _ ↦ by
-    rw [mul_left_comm (c^2 * q)]
+    rw [mul_left_comm (c ^ 2 * q)]
     exact mul_le_mul_of_nonneg_left (h a x) (sq_nonneg _)
 
 variable {N n : ℕ} [NeZero N] {B : ZMod N → ZMod N → Ω → ℂ}
@@ -74,31 +74,31 @@ private theorem difference_interval (n : ℕ) (f : ZMod N → ℂ) (hf : ∀ i, 
   let g (i : ℕ) := f (j + i)
   have he (i : ℕ) : f (j + 1 + i) = g (i + 1) := by
     unfold g
-    rw [Nat.cast_add,Nat.cast_one,add_right_comm,add_assoc]
+    rw [Nat.cast_add, Nat.cast_one, add_right_comm, add_assoc]
   simp_rw [he]
   change ‖(𝔼 i ∈ range n, g (i + 1)) - 𝔼 i ∈ range n, g i‖ ≤ 2 / n
-  rw [← expect_sub_distrib,expect_eq_sum_div_card,sum_range_sub,card_range,norm_div,
+  rw [← expect_sub_distrib, expect_eq_sum_div_card, sum_range_sub, card_range, norm_div,
     Complex.norm_natCast]
   exact div_le_div_of_nonneg_right ((norm_sub_le _ _).trans (show ‖g n‖ + ‖g 0‖ ≤ 2 by
-    unfold g; linarith only [hf (j + n),hf (j + (0 : ℕ))])) (Nat.cast_nonneg _)
+    unfold g; linarith only [hf (j + n), hf (j + (0 : ℕ))])) (Nat.cast_nonneg _)
 
 omit [Fintype Ω] [NeZero N] in
 theorem difference_window₁ (hn : 0 < n) (hb : ∀ j k x, ‖B j k x‖ ≤ 1) (j k x) :
     ‖spatialWindow n B (j + 1) k x - spatialWindow n B j k x‖ ≤ 2 / n := by
-  rw [spatialWindow,spatialWindow,expect_product,expect_product,
-    expect_comm (range n),expect_comm (range n) (range n) (fun i l ↦ B (j+i) (k+l) x),
+  rw [spatialWindow, spatialWindow, expect_product, expect_product,
+    expect_comm (range n), expect_comm (range n) (range n) (fun i l ↦ B (j + i) (k + l) x),
     ← expect_sub_distrib]
   exact (RCLike.norm_expect_le (K := ℂ)).trans
-    (expect_le (show (range n).Nonempty from ⟨0,mem_range.mpr hn⟩) fun l _ ↦
-      difference_interval n (fun i ↦ B i (k+l) x) (fun _ ↦ hb _ _ _) j)
+    (expect_le (show (range n).Nonempty from ⟨0, mem_range.mpr hn⟩) fun l _ ↦
+      difference_interval n (fun i ↦ B i (k + l) x) (fun _ ↦ hb _ _ _) j)
 
 omit [Fintype Ω] [NeZero N] in
 theorem difference_window₂ (hn : 0 < n) (hb : ∀ j k x, ‖B j k x‖ ≤ 1) (j k x) :
     ‖spatialWindow n B j (k + 1) x - spatialWindow n B j k x‖ ≤ 2 / n := by
-  rw [spatialWindow,spatialWindow,expect_product,expect_product,← expect_sub_distrib]
+  rw [spatialWindow, spatialWindow, expect_product, expect_product, ← expect_sub_distrib]
   exact (RCLike.norm_expect_le (K := ℂ)).trans
-    (expect_le (show (range n).Nonempty from ⟨0,mem_range.mpr hn⟩) fun l _ ↦
-      difference_interval n (fun i ↦ B (j+l) i x) (fun _ ↦ hb _ _ _) k)
+    (expect_le (show (range n).Nonempty from ⟨0, mem_range.mpr hn⟩) fun l _ ↦
+      difference_interval n (fun i ↦ B (j + l) i x) (fun _ ↦ hb _ _ _) k)
 
 omit [Fintype Ω] in
 private theorem mean_window_change (hn : 0 < n) (x y : Ω) :
@@ -108,11 +108,11 @@ private theorem mean_window_change (hn : 0 < n) (x y : Ω) :
   calc
     _ ≤ 𝔼 j, 𝔼 k, 𝔼 u ∈ S, ‖B (j + u.1) (k + u.2) x - B (j + u.1) (k + u.2) y‖ := by
       refine expect_le_expect fun j _ ↦ expect_le_expect fun k _ ↦ ?_
-      rw [spatialWindow,spatialWindow,← expect_sub_distrib]
+      rw [spatialWindow, spatialWindow, ← expect_sub_distrib]
       exact RCLike.norm_expect_le (K := ℂ)
     _ = _ := by
       simp only [expect_comm (univ : Finset (ZMod N)) S]
-      have h : S.Nonempty := ⟨(0,0),mem_product.mpr ⟨mem_range.mpr hn,mem_range.mpr hn⟩⟩
+      have h : S.Nonempty := ⟨(0, 0), mem_product.mpr ⟨mem_range.mpr hn, mem_range.mpr hn⟩⟩
       refine Eq.trans ?_ (expect_const h (𝔼 j, 𝔼 k, ‖B j k x - B j k y‖))
       refine expect_congr rfl fun u _ ↦ ?_
       refine Fintype.expect_equiv (Equiv.addRight (u.1 : ZMod N)) _ _ fun j ↦ ?_
@@ -135,13 +135,13 @@ omit [Fintype Ω] [NeZero N] in
 theorem window_translate₁ (n : ℕ) (h : ∀ j k x, B j k (T x) = B (j + 1) k x)
     (j k x) : spatialWindow n B j k (T x) = spatialWindow n B (j + 1) k x := by
   unfold spatialWindow
-  exact expect_congr rfl fun u _ ↦ by rw [h,add_right_comm]
+  exact expect_congr rfl fun u _ ↦ by rw [h, add_right_comm]
 
 omit [Fintype Ω] [NeZero N] in
 theorem window_translate₂ (n : ℕ) (h : ∀ j k x, B j k (S x) = B j (k + 1) x)
     (j k x) : spatialWindow n B j k (S x) = spatialWindow n B j (k + 1) x := by
   unfold spatialWindow
-  exact expect_congr rfl fun u _ ↦ by rw [h,add_right_comm]
+  exact expect_congr rfl fun u _ ↦ by rw [h, add_right_comm]
 
 theorem ordered_shift {A : ZMod N → Ω → ℂ}
     (ht : ∀ x, ψ (T x) = ψ x) (h : ∀ j x, A j (T x) = A (j + 1) x)
@@ -152,8 +152,8 @@ theorem ordered_shift {A : ZMod N → Ω → ℂ}
   | zero => simpa
   | succ k ih =>
     refine ih.trans_eq ?_
-    rw [norm_trial_sq,norm_trial_sq,Nat.cast_succ]
-    exact (Fintype.sum_equiv T _ _ (fun x ↦ by rw [ht,h])).symm
+    rw [norm_trial_sq, norm_trial_sq, Nat.cast_succ]
+    exact (Fintype.sum_equiv T _ _ (fun x ↦ by rw [ht, h])).symm
 
 /-- Order on a large square and boundedness of the local test give
 one Fourier coefficient of appreciable size. -/
@@ -176,14 +176,14 @@ theorem exists_ordered_mode (hn : 0 < n) (hR : 0 < R) (hN : R ≤ N)
   let D := shortArc N R ×ˢ shortArc N R
   let m (p) := ‖trial ψ (planeMode A p)‖ ^ 2
   have hz : (0 : ZMod N) ∈ shortArc N R := by simp [mem_shortArc]
-  obtain ⟨p,hp,hmax⟩ := exists_max_image D m ⟨(0,0),mem_product.mpr ⟨hz,hz⟩⟩
+  obtain ⟨p, hp, hmax⟩ := exists_max_image D m ⟨(0, 0), mem_product.mpr ⟨hz, hz⟩⟩
   have hc : (#(shortArc N R) : ℝ) ≤ 4 * (N : ℝ) / R :=
     (le_div_iff₀ (by positivity)).mpr (card_shortArc hR hN)
-  have he' : d / 2 ≤ (4 * (N : ℝ) / R)^2 * m p := by
+  have he' : d / 2 ≤ (4 * (N : ℝ) / R) ^ 2 * m p := by
     refine hm.trans ((sum_le_sum hmax).trans ?_)
-    rw [sum_const,card_product,nsmul_eq_mul,Nat.cast_mul,← sq]
+    rw [sum_const, card_product, nsmul_eq_mul, Nat.cast_mul, ← sq]
     exact mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (by positivity) hc _) (sq_nonneg _)
-  refine ⟨p,hp,?_⟩
+  refine ⟨p, hp, ?_⟩
   change _ ≤ m p
   have hN' := NeZero.pos N
   field_simp at he' ⊢

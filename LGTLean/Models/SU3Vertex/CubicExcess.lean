@@ -46,7 +46,7 @@ private theorem pair_exists (a b c : ℕ) (h : a * b * c = 0) :
     ∃ r s : ℝ, 0 ≤ r ∧ 0 ≤ s ∧ r + s = a + (b : ℝ) + c ∧
       ∀ x : ℝ, x * (x + r) * (x + s) = (a + x) * (b + x) * (c + x) := by
   simp only [mul_eq_zero] at h
-  rcases h with (rfl|rfl)|rfl
+  rcases h with (rfl | rfl) | rfl
   · exact ⟨b, c, by positivity, by positivity, by simp, fun x ↦ by push_cast; ring⟩
   · exact ⟨a, c, by positivity, by positivity, by simp, fun x ↦ by push_cast; ring⟩
   · exact ⟨a, b, by positivity, by positivity, by simp, fun x ↦ by push_cast; ring⟩

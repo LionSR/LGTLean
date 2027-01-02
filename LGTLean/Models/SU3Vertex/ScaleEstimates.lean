@@ -32,7 +32,7 @@ theorem unitScale_symm (x y : Fin 3 → ℝ) (t : ℝ) :
 
 theorem volume_eighth (hx : 0 ≤ x) (hy : 0 ≤ y) (ht : 0 ≤ t) :
     8 * volume x ≤ unitScale x y t := by
-  let z : Fin 3 → ℝ := ![x 1 + x 2,x 2 + x 0,x 0 + x 1]
+  let z : Fin 3 → ℝ := ![x 1 + x 2, x 2 + x 0, x 0 + x 1]
   have hp : 0 ≤ z := by
     intro i
     fin_cases i

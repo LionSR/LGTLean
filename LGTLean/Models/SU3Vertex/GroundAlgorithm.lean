@@ -33,16 +33,16 @@ def integerChain : IntegerChain n := ⟨(Q.compile n t).row⟩
 theorem row_eq {i : ℕ} (hi : i ≤ n) :
     Q.zeroRow n t i = (Q.ratioData n t).row i := by
   have he : n + 1 - i = n - i + 1 := by omega
-  simp only [RatioData.row,ratioData,volAt,ratioP,ratioQ,he,rise_succ,zeroRow,
-    innerSlot,outerSlot]
+  simp only [RatioData.row, ratioData, volAt, ratioP, ratioQ, he, rise_succ, zeroRow,
+    innerSlot, outerSlot]
   by_cases hz : i = 0
   · simp [hz]
-  · simp only [ite_eq_right hz,show n + 1 - (i - 1) = n - i + 1 + 1 by omega,rise_succ]
+  · simp only [ite_eq_right hz, show n + 1 - (i - 1) = n - i + 1 + 1 by omega, rise_succ]
 
 theorem integerChain_models : (Q.integerChain n t).Models (Q.ratioData n t) := by
   intro i hi
   rw [← Q.row_eq n t hi]
-  simp only [integerChain,Q.compile_eq n t hi,Row.map,map_row_a,map_row_b,map_row_c,map_row_d]
+  simp only [integerChain, Q.compile_eq n t hi, Row.map, map_row_a, map_row_b, map_row_c, map_row_d]
 
 /-- **Run the integer algorithm.** The approximation uses the signed kets,
 so negate the entries at odd global indices for the unsigned ket basis.
@@ -63,11 +63,11 @@ def fullArray (N : ℕ) (t : ℕ) : Array ℤ :=
 
 theorem fullArray_spec (N : ℕ) {i : ℕ} (hi : i ≤ N) :
     lookup (Q.fullArray N t) i = Q.groundMagnitude N t i := by
-  rw [fullArray,lookup_table _ _ hi]
+  rw [fullArray, lookup_table _ _ hi]
   cases N with
   | zero =>
     rw [show i = 0 by omega]
-    simp [coefficient,FourTerm.right,FourTerm.left,FourTerm.cut,groundMagnitude]
+    simp [coefficient, FourTerm.right, FourTerm.left, FourTerm.cut, groundMagnitude]
   | succ N =>
     exact map_coefficient (RingHom.id ℤ) (w := (Q.compile N t).row) (v := Q.zeroRow N t)
       (fun j hj ↦ by rw [Q.compile_eq N t (by omega)]; rfl) hi

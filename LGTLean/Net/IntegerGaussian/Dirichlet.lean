@@ -48,7 +48,7 @@ theorem line_mul (c : ℝ) (f g : Fin n → ℝ) :
 theorem line_comm (f g : Fin n → ℝ) : line f g = line g f :=
   sum_congr rfl fun _ _ ↦ mul_comm _ _
 
-theorem energy_add (f g h : Sites l m n → ℝ) : energy (f+g) h = energy f h + energy g h := by
+theorem energy_add (f g h : Sites l m n → ℝ) : energy (f + g) h = energy f h + energy g h := by
   simp only [energy, Pi.add_apply, line_add, sum_add_distrib]
   ring
 

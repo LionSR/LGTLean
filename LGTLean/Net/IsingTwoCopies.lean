@@ -125,11 +125,11 @@ private theorem coeff_modulus (F : G → G → ℝ) (χ : G →* ℤˣ) (z : G) 
 
 private theorem flip_coeff {d : G} (hd : d * d = 1) (F : G → G → ℝ)
     (χ : G →* ℤˣ) (z : G) (b t : ℝ) :
-    (∑ x, sgnR (χ x) * (b * F (x*d) (x*z) + t * F x (x*z*d))) =
-      (sgnR (χ d) * b + t) * coeff F χ (z*d) := by
+    (∑ x, sgnR (χ x) * (b * F (x * d) (x * z) + t * F x (x * z * d))) =
+      (sgnR (χ d) * b + t) * coeff F χ (z * d) := by
   simp only [mul_add, sum_add_distrib, add_mul, coeff]
   congr 1
-  · rw [← Equiv.sum_comp (Equiv.mulRight d) (fun x ↦ sgnR (χ x) * (b * F (x*d) (x*z))), mul_sum]
+  · rw [← Equiv.sum_comp (Equiv.mulRight d) (fun x ↦ sgnR (χ x) * (b * F (x * d) (x * z))), mul_sum]
     refine sum_congr rfl fun x _ ↦ ?_
     simp only [Equiv.coe_mulRight, map_mul, sgnR_mul, mul_assoc x d d, hd, mul_one]
     rw [mul_right_comm x d z, mul_assoc x z d]
@@ -138,7 +138,7 @@ private theorem flip_coeff {d : G} (hd : d * d = 1) (F : G → G → ℝ)
     exact sum_congr rfl fun x _ ↦ by rw [mul_assoc x z d, mul_left_comm]
 
 private theorem bond_coeff (F : G → G → ℝ) (χ ψ : G →* ℤˣ) (z : G) (a b : ℝ) :
-    (∑ x, sgnR (χ x) * ((a * sgnR (ψ x) + b * sgnR (ψ (x*z))) * F x (x*z))) =
+    (∑ x, sgnR (χ x) * ((a * sgnR (ψ x) + b * sgnR (ψ (x * z))) * F x (x * z))) =
       (a + sgnR (ψ z) * b) * coeff F (χ * ψ) z := by
   rw [coeff, mul_sum]
   refine sum_congr rfl fun x _ ↦ ?_
@@ -167,18 +167,18 @@ private theorem transform (hM : HasAction M d b ψ A c) (hN : HasAction N d t ψ
         (∑ i, (sgnR (χ (d i)) * b i + t i) * coeff F χ (z * d i)) +
         ∑ j, (A j + sgnR (ψ j z) * B j) * coeff F (χ * ψ j) z := by
   have he (x : G) :
-      two M N F x (x*z) = (c + c') * F x (x*z) +
-        (∑ i, (b i * F (x*d i) (x*z) + t i * F x (x*z*d i))) +
-        ∑ j, (A j * sgnR (ψ j x) + B j * sgnR (ψ j (x*z))) * F x (x*z) := by
+      two M N F x (x * z) = (c + c') * F x (x * z) +
+        (∑ i, (b i * F (x * d i) (x * z) + t i * F x (x * z * d i))) +
+        ∑ j, (A j * sgnR (ψ j x) + B j * sgnR (ψ j (x * z))) * F x (x * z) := by
     rw [two, hM, hN]
     simp only [add_mul, sum_add_distrib]
     ring
   rw [coeff]
   calc
-    _ = (∑ x, sgnR (χ x) * ((c + c') * F x (x*z))) +
-        (∑ x, ∑ i, sgnR (χ x) * ((b i * F (x*d i) (x*z) + t i * F x (x*z*d i)))) +
+    _ = (∑ x, sgnR (χ x) * ((c + c') * F x (x * z))) +
+        (∑ x, ∑ i, sgnR (χ x) * ((b i * F (x * d i) (x * z) + t i * F x (x * z * d i)))) +
         ∑ x, ∑ j, sgnR (χ x) *
-          ((A j * sgnR (ψ j x) + B j * sgnR (ψ j (x*z))) * F x (x*z)) := by
+          ((A j * sgnR (ψ j x) + B j * sgnR (ψ j (x * z))) * F x (x * z)) := by
       rw [← sum_add_distrib, ← sum_add_distrib]
       refine sum_congr rfl fun x _ ↦ ?_
       rw [he, mul_add, mul_add, mul_sum, mul_sum]
@@ -308,7 +308,7 @@ theorem response_le (hs : Separates G)
     (g : G → ℝ) :
     form N g ≤ (v + Δ) * ∑ y, g y ^ 2 := by
   have hh := form_two_le hs hM hN hM' hN' hd hb hj hu hv (fun x y ↦ f x * g y)
-  have hn : ∑ x, ∑ y, (f x * g y)^2 = (∑ x, f x ^ 2) * ∑ y, g y ^ 2 := by
+  have hn : ∑ x, ∑ y, (f x * g y) ^ 2 = (∑ x, f x ^ 2) * ∑ y, g y ^ 2 := by
     rw [Fintype.sum_mul_sum]
     simp only [mul_pow]
   rw [form_tensor, hn, hf, he] at hh

@@ -49,8 +49,8 @@ theorem colSlack_ordered (hx : 0 ≤ x) (hy : 0 ≤ y) (ht : 0 ≤ t) (ho : InOr
     0 ≤ colSlack s x y t := by
   refine order_counts (P := fun v ↦ 0 ≤ colSlack s x v t) ?_ ?_ hy
   · intro v hv hv'
-    obtain ⟨u,hu,rfl⟩ := ho.exists_stages hx
-    obtain ⟨w,hw,rfl⟩ := hv'.exists_stages hv
+    obtain ⟨u, hu, rfl⟩ := ho.exists_stages hx
+    obtain ⟨w, hw, rfl⟩ := hv'.exists_stages hv
     exact colSlack_stages s hu hw ht
   · intro v hv c hc hs
     have hm : colMass s x (interchange c v) t = colMass s x v t := by

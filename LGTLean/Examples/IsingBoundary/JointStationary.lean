@@ -37,8 +37,8 @@ private theorem excess_add (M : Module.End ℝ (𝕏)) (x u : 𝕏) (r s : ℝ)
     (hs : ∀ x y, x ⬝ᵥ M y = M x ⬝ᵥ y) (hx : x ⬝ᵥ M x = r * (x ⬝ᵥ x)) :
     excess M r (x + s • u) =
       s * (2 * ((M x - r • x) ⬝ᵥ u) + s * excess M r u) := by
-  simp only [excess,map_add,map_smul,add_dotProduct,dotProduct_add,smul_dotProduct,
-    dotProduct_smul,sub_dotProduct,smul_eq_mul,hx,hs x u,dotProduct_comm u (M x),
+  simp only [excess, map_add, map_smul, add_dotProduct, dotProduct_add, smul_dotProduct,
+    dotProduct_smul, sub_dotProduct, smul_eq_mul, hx, hs x u, dotProduct_comm u (M x),
     dotProduct_comm u x]
   ring
 
@@ -58,15 +58,15 @@ private theorem directional_sum (M : Module.End ℝ (𝕏)) (x y u v : 𝕏) (r 
     exact ((continuous_const.add (continuous_id.mul continuous_const)).mul
       (hv.dotProduct hv)).add ((continuous_const.add (continuous_id.mul continuous_const)).mul
       (hu.dotProduct hu))
-  have he : ∀ᶠ s in 𝓝[>] (0:ℝ), D s ≤ 0 := by
+  have he : ∀ᶠ s in 𝓝[>] (0 : ℝ), D s ≤ 0 := by
     filter_upwards [Ioo_mem_nhdsGT zero_lt_one] with s h
     apply nonpos_of_mul_nonpos_right _ h.1
     have hc' := hm s h.1 h.2
-    rw [excess_add _ _ _ _ _ hs hx,excess_add _ _ _ _ _ hs hy] at hc'
+    rw [excess_add _ _ _ _ _ hs hx, excess_add _ _ _ _ _ hs hy] at hc'
     unfold D
     linarith only [hc']
   have hd : D 0 ≤ 0 := le_of_tendsto hc.continuousWithinAt he
-  simp only [D,zero_mul,zero_smul,add_zero] at hd
+  simp only [D, zero_mul, zero_smul, add_zero] at hd
   linarith only [hd]
 
 private theorem extend_joint (S : Set ((𝕏) × (𝕏))) (M G : Module.End ℝ (𝕏))
@@ -90,12 +90,12 @@ private theorem extend_joint (S : Set ((𝕏) × (𝕏))) (M G : Module.End ℝ 
     (((ce r).comp cu).mul (cv.dotProduct cv)).add (((ce t).comp cv).mul (cu.dotProduct cu))
   refine closure_minimal ?_ (isClosed_le hf (continuous_const (y := 0))) hz
   intro u hu
-  obtain ⟨w,hw,c,d,hc,hd⟩ := hg u hu
+  obtain ⟨w, hw, c, d, hc, hd⟩ := hg u hu
   change F u ≤ 0
   unfold F A
-  rw [hc,hd]
-  have hle := mul_le_mul_of_nonneg_left (hm w hw) (sq_nonneg (c*d))
-  simp only [excess,map_smul,smul_dotProduct,dotProduct_smul,smul_eq_mul] at hle ⊢
+  rw [hc, hd]
+  have hle := mul_le_mul_of_nonneg_left (hm w hw) (sq_nonneg (c * d))
+  simp only [excess, map_smul, smul_dotProduct, dotProduct_smul, smul_eq_mul] at hle ⊢
   linarith only [hle]
 
 private theorem residual (M : Module.End ℝ (𝕏)) (G : I → Module.End ℝ (𝕏)) (w : I → ℝ)
@@ -106,13 +106,13 @@ private theorem residual (M : Module.End ℝ (𝕏)) (G : I → Module.End ℝ (
   have hz : d ⬝ᵥ x = 0 := by
     rw [dotProduct_comm]
     unfold d
-    rw [dotProduct_sub,dotProduct_smul,smul_eq_mul,hx,sub_self]
+    rw [dotProduct_sub, dotProduct_smul, smul_eq_mul, hx, sub_self]
   change d ⬝ᵥ (M x - r • x) = ∑ i, w i * (d ⬝ᵥ G i x)
-  rw [dotProduct_sub,dotProduct_smul,hz,smul_zero,sub_zero,he, dotProduct_sum]
-  simp only [dotProduct_smul,smul_eq_mul]
+  rw [dotProduct_sub, dotProduct_smul, hz, smul_zero, sub_zero, he, dotProduct_sum]
+  simp only [dotProduct_smul, smul_eq_mul]
 
 private theorem clear_fraction {a b c d r t : ℝ} (hb : 0 < b) (hd : 0 < d)
-    (h : a / b + c / d ≤ r + t) : (a-r*b)*d + (c-t*d)*b ≤ 0 := by
+    (h : a / b + c / d ≤ r + t) : (a - r * b) * d + (c - t * d) * b ≤ 0 := by
   field_simp at h
   linarith only [h]
 
@@ -138,8 +138,8 @@ theorem exists_joint_stationary (S : Set ((𝕏) × (𝕏))) (hS : IsCompact (cl
   have hf : ContinuousOn F (closure S) :=
     (hc Prod.fst continuous_fst fun z hz ↦ (h₀ z hz).1).add
       (hc Prod.snd continuous_snd fun z hz ↦ (h₀ z hz).2)
-  obtain ⟨⟨x,y⟩,hz,hm⟩ := hS.exists_isMaxOn (hne.mono subset_closure) hf
-  refine ⟨(x,y),hz,R x,R y,?_⟩
+  obtain ⟨⟨x, y⟩, hz, hm⟩ := hS.exists_isMaxOn (hne.mono subset_closure) hf
+  refine ⟨(x, y), hz, R x, R y, ?_⟩
   have hx : 0 < x ⬝ᵥ x := pos_dot (h₀ _ hz).1
   have hy : 0 < y ⬝ᵥ y := pos_dot (h₀ _ hz).2
   have h₁ : x ⬝ᵥ M x = R x * (x ⬝ᵥ x) := (div_mul_cancel₀ _ hx.ne').symm
@@ -152,12 +152,12 @@ theorem exists_joint_stationary (S : Set ((𝕏) × (𝕏))) (hS : IsCompact (cl
   let q := M y - R y • y
   have hj (i) : p ⬝ᵥ G i x * (y ⬝ᵥ y) + q ⬝ᵥ G i y * (x ⬝ᵥ x) ≤ 0 :=
     directional_sum M x y (G i x) (G i y) (R x) (R y) hs h₁ h₂ fun s h₃ h₄ ↦
-      extend_joint S M (G i) s (R x) (R y) (fun u hu ↦ hg i u hu s h₃ h₄) hm' (x,y) hz
+      extend_joint S M (G i) s (R x) (R y) (fun u hu ↦ hg i u hu s h₃ h₄) hm' (x, y) hz
   have hle : (p ⬝ᵥ p) * (y ⬝ᵥ y) + (q ⬝ᵥ q) * (x ⬝ᵥ x) ≤ 0 := by
-    rw [residual M G w he x (R x) h₁,residual M G w he y (R y) h₂,sum_mul,sum_mul,
+    rw [residual M G w he x (R x) h₁, residual M G w he y (R y) h₂, sum_mul, sum_mul,
       ← sum_add_distrib]
     refine sum_nonpos fun i _ ↦ ?_
-    rw [mul_assoc,mul_assoc,← mul_add]
+    rw [mul_assoc, mul_assoc, ← mul_add]
     exact mul_nonpos_of_nonneg_of_nonpos (hw i) (hj i)
   have hp : 0 ≤ p ⬝ᵥ p := sum_nonneg fun _ _ ↦ mul_self_nonneg _
   have hq : 0 ≤ q ⬝ᵥ q := sum_nonneg fun _ _ ↦ mul_self_nonneg _
@@ -166,11 +166,11 @@ theorem exists_joint_stationary (S : Set ((𝕏) × (𝕏))) (hS : IsCompact (cl
     apply dotProduct_self_eq_zero.mp
     refine le_antisymm ?_ hp
     apply nonpos_of_mul_nonpos_left _ hy
-    linarith only [hle,mul_nonneg hq hx.le]
+    linarith only [hle, mul_nonneg hq hx.le]
   apply sub_eq_zero.mp
   apply dotProduct_self_eq_zero.mp
   refine le_antisymm ?_ hq
   apply nonpos_of_mul_nonpos_left _ hx
-  linarith only [hle,mul_nonneg hp hy.le]
+  linarith only [hle, mul_nonneg hp hy.le]
 
 end LGT.Ising.Boundary

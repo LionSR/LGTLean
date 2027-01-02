@@ -43,7 +43,7 @@ variable (L) in
 characters represented in the given open-closed energy interval. -/
 def HasSectorMomenta (a b : ℝ) (s : ℤˣ × ℤˣ) (k u : ℝ) : Prop :=
   ∃ (μ : Fin 2) (m : ℕ) (z w : Fin m → ℂ), (![s.2, s.1] : Fin 2 → ℤˣ) μ = -1 ∧
-    k ≤ m ∧ Function.Injective (fun j ↦ (z j,w j)) ∧ (∀ j, z j ≠ 1) ∧
+    k ≤ m ∧ Function.Injective (fun j ↦ (z j, w j)) ∧ (∀ j, z j ≠ 1) ∧
     RealizesMomenta L a b s μ (fun _ ↦ u) z w
 
 variable (L) in
@@ -67,20 +67,20 @@ variable {a b k u A A' : ℝ} {s : ℤˣ × ℤˣ} {μ : Fin 2} {i : (Fin 2 → 
 
 theorem HasSectorMomenta.tower (h : HasSectorMomenta L a b s k u) :
     HasSectorTower L a b s k u := by
-  obtain ⟨_,m,z,w,_,hm,_,_,v,hv,_⟩ := h
-  exact ⟨m,v,hm,hv⟩
+  obtain ⟨_, m, z, w, _, hm, _, _, v, hv, _⟩ := h
+  exact ⟨m, v, hm, hv⟩
 
 theorem HasSectorProgression.mono (h : HasSectorProgression L a b s m A) (hle : A ≤ A') :
     HasSectorProgression L a b s m A' := by
-  obtain ⟨μ,z,w,hs,hz,hw,ht,hM,hi,hn,v,hv,hp⟩ := h
-  exact ⟨μ,z,w,hs,hz,hw,ht,hM,hi,hn,v,
-    hv.mono (fun _ ↦ mul_le_mul_of_nonneg_right hle (sq_nonneg _)),hp⟩
+  obtain ⟨μ, z, w, hs, hz, hw, ht, hM, hi, hn, v, hv, hp⟩ := h
+  exact ⟨μ, z, w, hs, hz, hw, ht, hM, hi, hn, v,
+    hv.mono (fun _ ↦ mul_le_mul_of_nonneg_right hle (sq_nonneg _)), hp⟩
 
 theorem HasSectorProgression.momenta (h : HasSectorProgression L a b s m A) (hA : 0 ≤ A) :
     HasSectorMomenta L a b s m (A * (m : ℝ) ^ 2) := by
-  obtain ⟨μ,z,w,hs,_,_,_,_,hi,hn,v,hv,hp⟩ := h
-  refine ⟨μ,m,fun j ↦ z ^ (2 * (j.val + 1)),fun j ↦ w ^ (2 * (j.val + 1)),hs,le_rfl,
-    fun j l h ↦ hi (congrArg Prod.fst h),hn,v,hv.mono ?_,hp⟩
+  obtain ⟨μ, z, w, hs, _, _, _, _, hi, hn, v, hv, hp⟩ := h
+  refine ⟨μ, m, fun j ↦ z ^ (2 * (j.val + 1)), fun j ↦ w ^ (2 * (j.val + 1)), hs, le_rfl,
+    fun j l h ↦ hi (congrArg Prod.fst h), hn, v, hv.mono ?_, hp⟩
   intro j
   have hj : (j.val : ℝ) + 1 ≤ m := by exact_mod_cast j.isLt
   gcongr
@@ -99,13 +99,13 @@ theorem realizesMomenta_of_even (hb : 0 < b)
     (ht : ∀ j x, v j (spinTranslation L ![s.2, s.1] μ x) = z j * v j x)
     (ht' : ∀ j x, v j (spinTranslation L ![s.2, s.1] (μ + 1) x) = w j * v j x) :
     RealizesMomenta L a b s μ B z w := by
-  obtain ⟨c,hc⟩ := isSectorTower_of_even hb hi ho hv
-  refine ⟨_,hc,fun j ↦ ?_⟩
+  obtain ⟨c, hc⟩ := isSectorTower_of_even hb hi ho hv
+  refine ⟨_, hc, fun j ↦ ?_⟩
   let y := dualFourierEquiv.symm (v j).ofLp
   have hy : dualFourier y = (v j).ofLp := dualFourierEquiv.apply_symm_apply _
   have h (ν : Fin 2) (r : ℂ) (hr : ∀ x, v j (spinTranslation L ![s.2, s.1] ν x) = r * v j x) :
       translate (-axisStep L ν) (c • torusDualityMap s y) = r • c • torusDualityMap s y := by
-    rw [map_smul,translate_torusDualityMap s ν y (z := r) (by rw [hy]; exact hr),smul_comm]
+    rw [map_smul, translate_torusDualityMap s ν y (z := r) (by rw [hy]; exact hr), smul_comm]
   exact ⟨h μ _ (ht j), h (μ + 1) _ (ht' j)⟩
 
 end LGT.Z2

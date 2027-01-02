@@ -397,7 +397,7 @@ private theorem wedgeList_rows (g : Matrix n n R) {l : List n} (hn : l.Nodup)
     (hall : ∀ i, i ∈ l) : wedgeList R (l.map fun i ↦ g i) =
       g.det • wedgeList R (l.map fun i ↦ (Pi.single i 1 : n → R)) := by
   let e : Fin l.length ≃ n := hn.getEquivOfForallMemList l hall
-  let F : (n → R) [⋀^n]→ₗ[R] ExteriorAlgebra R (n → R) :=
+  let F : (n → R) [⋀^n] → ₗ[R] ExteriorAlgebra R (n → R) :=
     (ExteriorAlgebra.ιMulti R l.length).domDomCongr e
   have hF : ∀ v : n → n → R, F v = wedgeList R (l.map v) := fun v ↦ by
     change ExteriorAlgebra.ιMulti R l.length (fun i ↦ v (e i)) = _
@@ -405,7 +405,7 @@ private theorem wedgeList_rows (g : Matrix n n R) {l : List n} (hn : l.Nodup)
     congr 1
     refine List.ext_getElem (by simp) fun i h₁ h₂ ↦ ?_
     simp [e]
-  let G : (n → R) [⋀^n]→ₗ[R] ExteriorAlgebra R (n → R) :=
+  let G : (n → R) [⋀^n] → ₗ[R] ExteriorAlgebra R (n → R) :=
     (LinearMap.toSpanSingleton R _ (F fun i ↦ Pi.single i 1)).compAlternatingMap
       Matrix.detRowAlternating
   have hFG : F = G := by

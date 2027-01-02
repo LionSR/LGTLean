@@ -63,7 +63,7 @@ theorem row_le_translated {a b c u v w : ℕ} (ha : a + l ≤ u) (hb : b + m ≤
     (hc : c + n ≤ w) (hβ : 0 < β) (i : Sites l m n) (z : Displacement) :
     row β i z ≤ row β (shift ha hb hc i) z := by
   by_cases h : ∃ j, offset i j = z
-  · obtain ⟨j,rfl⟩ := h
+  · obtain ⟨j, rfl⟩ := h
     have he : offset (shift ha hb hc i) (shift ha hb hc j) = offset i j := by
       simp [offset, shift]
     rw [row_offset, ← he, row_offset]
@@ -74,13 +74,13 @@ theorem row_le_translated {a b c u v w : ℕ} (ha : a + l ≤ u) (hb : b + m ≤
   exact row_nonneg hβ _ _
 
 /-- Centre of the integer cube of radius `r` in the maximum norm. -/
-def centre (r : ℕ) : Sites (2*r+1) (2*r+1) (2*r+1) :=
+def centre (r : ℕ) : Sites (2 * r + 1) (2 * r + 1) (2 * r + 1) :=
   (⟨r, by omega⟩, ⟨r, by omega⟩, ⟨r, by omega⟩)
 
 theorem monotone_centre (hβ : 0 < β) (z : Displacement) :
     Monotone fun r ↦ row β (centre r) z := by
   intro r s hrs
-  have h : s-r+(2*r+1) ≤ 2*s+1 := by omega
+  have h : s - r + (2 * r + 1) ≤ 2 * s + 1 := by omega
   have he : shift h h h (centre r) = centre s := by
     simp [shift, centre, Nat.sub_add_cancel hrs]
   simpa only [he] using row_le_translated h h h hβ (centre r) z
@@ -88,9 +88,9 @@ theorem monotone_centre (hβ : 0 < β) (z : Displacement) :
 theorem row_le_centre (hβ : 0 < β) (i : Sites l m n) {r : ℕ}
     (hl : l ≤ r) (hm : m ≤ r) (hn : n ≤ r) (z : Displacement) :
     row β i z ≤ row β (centre r) z := by
-  have ha : r-i.1.val+l ≤ 2*r+1 := by omega
-  have hb : r-i.2.1.val+m ≤ 2*r+1 := by omega
-  have hc : r-i.2.2.val+n ≤ 2*r+1 := by omega
+  have ha : r - i.1.val + l ≤ 2 * r + 1 := by omega
+  have hb : r - i.2.1.val + m ≤ 2 * r + 1 := by omega
+  have hc : r - i.2.2.val + n ≤ 2 * r + 1 := by omega
   have he : shift ha hb hc i = centre r := by
     simp [shift, centre, Nat.sub_add_cancel (i.1.isLt.le.trans hl),
       Nat.sub_add_cancel (i.2.1.isLt.le.trans hm), Nat.sub_add_cancel (i.2.2.isLt.le.trans hn)]
@@ -104,7 +104,7 @@ def correlation (β : ℝ) (z : Displacement) : ℝ :=
 theorem centre_tendsto (hβ : 0 < β) (z : Displacement) :
     Tendsto (fun r ↦ row β (centre r) z) atTop (𝓝 (correlation β z)) := by
   refine tendsto_atTop_ciSup (monotone_centre hβ z) ⟨boundAt β, ?_⟩
-  rintro _ ⟨r,rfl⟩
+  rintro _ ⟨r, rfl⟩
   simpa using sum_row_le hβ (centre r) {z}
 
 theorem row_le_correlation (hβ : 0 < β) (i : Sites l m n) (z : Displacement) :

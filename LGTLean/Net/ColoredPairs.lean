@@ -25,8 +25,8 @@ namespace ArrowPair
 
 /-- Order the two endpoints, remembering the direction. -/
 def directed (x y : I) (h : x ≠ y) : ArrowPair I :=
-  if e : x < y then (⟨(x,y),e⟩,false)
-  else (⟨(y,x),lt_of_le_of_ne (not_lt.mp e) h.symm⟩,true)
+  if e : x < y then (⟨(x, y), e⟩, false)
+  else (⟨(y, x), lt_of_le_of_ne (not_lt.mp e) h.symm⟩, true)
 
 @[simp] theorem src_directed (x y : I) (h : x ≠ y) : src (directed x y h) = x := by
   unfold directed
@@ -66,7 +66,7 @@ private theorem swap_color {f : I → C} {x y : I} (h : f x = f y) (i : I) :
 /-- Same colour data imply equivalence, even if an endpoint colour repeats. -/
 theorem exists_relabel {f : I → C} {p q : ArrowPair I} (h : colors f p = colors f q) :
     ∃ σ : Equiv.Perm I, (∀ x, f (σ x) = f x) ∧ relabel σ p = q := by
-  obtain ⟨h₁,h₂⟩ := Prod.mk.inj h
+  obtain ⟨h₁, h₂⟩ := Prod.mk.inj h
   let σ := Equiv.swap (src p) (src q)
   have hs : σ (src p) = src q := Equiv.swap_apply_left _ _
   have ht : src q ≠ σ (dst p) := by rw [← hs]; exact σ.injective.ne (src_ne_dst p)

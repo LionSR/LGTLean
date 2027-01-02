@@ -59,7 +59,7 @@ private theorem overlap_prod (p q : I → U → ℝ)
   have h₁ := sum_prod_eq (p := fun i u ↦ p i u ^ 2) (k := fun _ ↦ 1) hp'
   have h₂ := sum_prod_eq (p := fun i u ↦ q i u ^ 2) (k := fun _ ↦ 1) hq'
   have h₃ := sum_prod_eq (p := fun i u ↦ p i u * q i u) (k := c) (fun _ ↦ rfl)
-  rw [h₁,h₂,h₃]
+  rw [h₁, h₂, h₃]
   simp only [prod_const_one, ← mul_sum]
   linarith only [hb univ]
 
@@ -68,7 +68,7 @@ private def prob (x : ℝ) (u : Bool) : ℝ := if u then 1 / 2 + x / 8 else 1 / 
 private def result (u : Bool) : ℝ := if u then 4 else -4
 
 private theorem prob_lower {x : ℝ} (hx : |x| ≤ 2) (u) : 1 / 4 ≤ prob x u := by
-  rcases abs_le.mp hx with ⟨hl,hr⟩
+  rcases abs_le.mp hx with ⟨hl, hr⟩
   unfold prob
   split <;> linarith
 
@@ -159,7 +159,7 @@ theorem exists_probe {Ω : Type*} (A : I → Ω → ℝ) (hA : ∀ i x, |A i x| 
   let q (z : I → Fin r → Bool) (i) := estimate r (z i)
   have he (z x) : w z x ^ 2 = ∏ i, meter r (A i x) (z i) ^ 2 := (prod_pow _ _ _).symm
   have hn (x) := fun i ↦ meter_norm r (hA i x)
-  refine ⟨w,q,?_,?_,?_⟩
+  refine ⟨w, q, ?_, ?_, ?_⟩
   · intro x
     simp_rw [he]
     simpa using sum_prod_eq (p := fun i z ↦ meter r (A i x) z ^ 2) (k := fun _ ↦ 1) (hn x)

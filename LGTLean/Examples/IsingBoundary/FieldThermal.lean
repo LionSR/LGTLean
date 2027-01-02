@@ -37,15 +37,15 @@ private theorem fieldTrace_scaled (hb : 0 < b) {i : 𝕌}
   let c j := ∑ U, Φ U * M.eigenfunction j U ^ 2
   have he (T : ℝ) : Real.exp (-(T * M.eigenvalues i)) * fieldTrace L a b u T Φ spinTotal =
       ∑ j, Real.exp (-(T * (M.eigenvalues i - M.eigenvalues j))) * c j := by
-    rw [fieldTrace,trace]
-    simp only [periodicMatrix,Matrix.diag_apply,diagonal_mul,M.exp_smul_apply,mul_sum]
+    rw [fieldTrace, trace]
+    simp only [periodicMatrix, Matrix.diag_apply, diagonal_mul, M.exp_smul_apply, mul_sum]
     rw [sum_comm]
     refine sum_congr rfl fun j _ ↦ ?_
     unfold c
     rw [mul_sum]
     refine sum_congr rfl fun U _ ↦ ?_
     rw [show -(T * (M.eigenvalues i - M.eigenvalues j)) =
-      -(T * M.eigenvalues i) + T * M.eigenvalues j by ring,Real.exp_add]
+      -(T * M.eigenvalues i) + T * M.eigenvalues j by ring, Real.exp_add]
     ring
   simp only [he]
   have hl : ∑ j, (if j = i then 1 else 0 : ℝ) * c j = c i := by simp
@@ -68,10 +68,10 @@ theorem tendsto_siteThermal (hb : 0 < b) {i : 𝕌}
     Tendsto (siteThermal L a b u) atTop (𝓝 (fieldDensity L a b u i)) := by
   have hd := fieldTrace_scaled hb hi fun _ ↦ 1
   have hn : ∑ U, 1 * (ℍ u).eigenfunction i U ^ 2 = 1 := by
-    simpa only [one_mul,sq,ite_true] using (ℍ u).sum_eigenfunction_mul i i
+    simpa only [one_mul, sq, ite_true] using (ℍ u).sum_eigenfunction_mul i i
   rw [hn] at hd
   have hv := (fieldTrace_scaled hb hi (oneSign 0)).div hd one_ne_zero
-  rw [div_one,← field_site hb hi] at hv
+  rw [div_one, ← field_site hb hi] at hv
   refine hv.congr fun T ↦ ?_
   exact mul_div_mul_left _ _ (Real.exp_pos _).ne'
 

@@ -77,11 +77,11 @@ private theorem erase_count (s : Finset I) (x : I) :
 theorem vertexCount_role [Fintype I] (f : I → C) (p : ArrowPair I) :
     vertexCount (fun i ↦ (f i, role p i)) =
       roleCount (vertexCount f) (colors f p) := by
-  funext ⟨a,t⟩
+  funext ⟨a, t⟩
   let s := univ.filter (fun i ↦ f i = a)
   cases t with
   | none =>
-    have he : univ.filter (fun i ↦ (f i, role p i) = (a,none)) =
+    have he : univ.filter (fun i ↦ (f i, role p i) = (a, none)) =
         (s.erase (src p)).erase (dst p) := by
       ext
       simp [s]

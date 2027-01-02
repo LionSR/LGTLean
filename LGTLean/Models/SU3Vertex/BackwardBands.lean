@@ -45,7 +45,7 @@ theorem firstEntry_mono (s : Bool) (x y : Fin 3 → ℕ) (t : ℕ) {a b c d : �
     exact mul_le_mul he (volume_mono (counts_nonneg _) hm) (volume_nonneg _)
       ((adjacent_pos _ _ _ _ hx).le.trans he)
   · push Not at hx
-    obtain ⟨i,hi⟩ := hx
+    obtain ⟨i, hi⟩ := hx
     rw [firstEntry, volume_zero _ (Nat.eq_zero_of_le_zero hi), mul_zero]
     exact firstEntry_nonneg _ _ _ _
 

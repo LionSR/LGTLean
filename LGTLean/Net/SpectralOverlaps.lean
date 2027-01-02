@@ -30,19 +30,19 @@ theorem inner_pos_of_spectral (hU : ∀ v ∈ U, T v ∈ U)
     (hs : ∀ x ∈ U, ∀ y ∈ U, ⟪T x, y⟫_ℂ = ⟪x, T y⟫_ℂ) (hd : 0 < Module.finrank ℂ U)
     (hx : x ∈ U) (hy : y ∈ U)
     (h : ∀ (v : V), v ∈ U → v ≠ 0 → ∀ μ : ℝ, T v = (μ : ℂ) • v →
-      ∃ r : ℝ, 0 < r ∧ ⟪x,v⟫_ℂ * ⟪v,y⟫_ℂ = r) :
-    ∃ r : ℝ, 0 < r ∧ ⟪x,y⟫_ℂ = r := by
+      ∃ r : ℝ, 0 < r ∧ ⟪x, v⟫_ℂ * ⟪v, y⟫_ℂ = r) :
+    ∃ r : ℝ, 0 < r ∧ ⟪x, y⟫_ℂ = r := by
   have hS : (T.restrict hU).IsSymmetric := fun v w ↦ hs v v.property w w.property
   let B := hS.eigenvectorBasis rfl
   have ho : Orthonormal ℂ fun i ↦ (B i : V) := B.orthonormal.comp_linearIsometry U.subtypeₗᵢ
   have hh (k : Fin (Module.finrank ℂ U)) :
-      ∃ r : ℝ, 0 < r ∧ ⟪x,(B k : V)⟫_ℂ * ⟪(B k : V),y⟫_ℂ = r := by
+      ∃ r : ℝ, 0 < r ∧ ⟪x, (B k : V)⟫_ℂ * ⟪(B k : V), y⟫_ℂ = r := by
     exact h _ (B k).property (ho.ne_zero k) (hS.eigenvalues rfl k)
       (congrArg Subtype.val (hS.apply_eigenvectorBasis rfl k))
   choose r hr he using hh
-  refine ⟨∑ k, r k,Finset.sum_pos (fun k _ ↦ hr k) ⟨⟨0,hd⟩,Finset.mem_univ _⟩,?_⟩
+  refine ⟨∑ k, r k, Finset.sum_pos (fun k _ ↦ hr k) ⟨⟨0, hd⟩, Finset.mem_univ _⟩, ?_⟩
   rw [Complex.ofReal_sum]
-  exact (B.sum_inner_mul_inner ⟨x,hx⟩ ⟨y,hy⟩).symm.trans (Finset.sum_congr rfl fun k _ ↦ he k)
+  exact (B.sum_inner_mul_inner ⟨x, hx⟩ ⟨y, hy⟩).symm.trans (Finset.sum_congr rfl fun k _ ↦ he k)
 
 end ManyBody
 

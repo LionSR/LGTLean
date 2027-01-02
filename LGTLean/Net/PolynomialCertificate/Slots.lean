@@ -61,8 +61,8 @@ theorem bitStep_iff (hb : b < q) (w : ℕ) (ws : List ℕ) (j d : ℕ) :
     rw [slots, bitStep, Nat.testBit_or, Nat.testBit_shiftLeft, Bool.or_eq_true,
       Bool.and_eq_true, decide_eq_true_eq]
     constructor
-    · rintro (h|⟨h₁,h₂⟩)
-      · exact ⟨0,j,by omega,by simp,h⟩
+    · rintro (h | ⟨h₁, h₂⟩)
+      · exact ⟨0, j, by omega, by simp, h⟩
       have hl : w ≤ j := by
         by_contra! hg
         have := Nat.mul_le_mul_left q (show j + 1 ≤ w by omega)
@@ -70,18 +70,18 @@ theorem bitStep_iff (hb : b < q) (w : ℕ) (ws : List ℕ) (j d : ℕ) :
         omega
       rw [show q * j + b - q * w = q * (j - w) + b by
         rw [Nat.mul_sub]; have := Nat.mul_le_mul_left q hl; omega] at h₂
-      obtain ⟨e,r,he,hr,h⟩ := (ih (j - w)).mp h₂
-      refine ⟨e+1,r,by omega,?_,?_⟩
+      obtain ⟨e, r, he, hr, h⟩ := (ih (j - w)).mp h₂
+      refine ⟨e + 1, r, by omega, ?_, ?_⟩
       · rw [Nat.succ_mul]; omega
       · rwa [Nat.succ_sub_succ]
-    · rintro ⟨_|e,r,he,rfl,h⟩
+    · rintro ⟨_ | e, r, he, rfl, h⟩
       · left
         simpa using h
       · right
-        rw [Nat.succ_mul, show e * w + w + r = w + (e*w+r) by omega, Nat.mul_add]
-        refine ⟨by omega,?_⟩
-        rw [show q * w + q * (e*w+r) + b - q * w = q * (e*w+r) + b by omega]
-        exact (ih _).mpr ⟨e,r,by omega,rfl,by simpa only [Nat.succ_sub_succ] using h⟩
+        rw [Nat.succ_mul, show e * w + w + r = w + (e * w + r) by omega, Nat.mul_add]
+        refine ⟨by omega, ?_⟩
+        rw [show q * w + q * (e * w + r) + b - q * w = q * (e * w + r) + b by omega]
+        exact (ih _).mpr ⟨e, r, by omega, rfl, by simpa only [Nat.succ_sub_succ] using h⟩
 
 /-- Occupied bits correspond exactly to allowed monomials. -/
 theorem slots_iff (hb : b < q) (w : Fin n → ℕ) (d j : ℕ) :
@@ -89,29 +89,29 @@ theorem slots_iff (hb : b < q) (w : Fin n → ℕ) (d j : ℕ) :
       ∃ x : Fin n → ℕ, (∑ i, x i) ≤ d ∧ loc w x = j := by
   induction n generalizing d j with
   | zero =>
-    rw [List.ofFn_zero,slots,Nat.testBit_two_pow_sub_one,decide_eq_true_eq]
+    rw [List.ofFn_zero, slots, Nat.testBit_two_pow_sub_one, decide_eq_true_eq]
     constructor
     · intro h
       have hj : j = 0 := by
         by_contra! hn
         have := Nat.mul_le_mul_left q (show 1 ≤ j by omega)
         omega
-      exact ⟨0,by simp,by simp [loc,hj]⟩
-    · rintro ⟨x,_,rfl⟩
+      exact ⟨0, by simp, by simp [loc, hj]⟩
+    · rintro ⟨x, _, rfl⟩
       simpa [loc] using hb
   | succ n ih =>
     rw [List.ofFn_succ, bitStep_iff hb]
     constructor
-    · rintro ⟨e,r,he,rfl,h⟩
-      obtain ⟨x,hx,rfl⟩ := (ih _ _ _).mp h
-      refine ⟨Fin.cons e x,?_,?_⟩
+    · rintro ⟨e, r, he, rfl, h⟩
+      obtain ⟨x, hx, rfl⟩ := (ih _ _ _).mp h
+      refine ⟨Fin.cons e x, ?_, ?_⟩
       · simp only [Fin.sum_univ_succ, Fin.cons_zero, Fin.cons_succ]
         omega
-      · simp only [loc,Fin.sum_univ_succ,Fin.cons_zero,Fin.cons_succ]
-    · rintro ⟨x,hx,rfl⟩
+      · simp only [loc, Fin.sum_univ_succ, Fin.cons_zero, Fin.cons_succ]
+    · rintro ⟨x, hx, rfl⟩
       rw [Fin.sum_univ_succ] at hx
-      rw [loc,Fin.sum_univ_succ]
-      exact ⟨x 0,_,by omega,rfl,(ih _ _ _).mpr ⟨fun i ↦ x i.succ,by simp only; omega,rfl⟩⟩
+      rw [loc, Fin.sum_univ_succ]
+      exact ⟨x 0, _, by omega, rfl, (ih _ _ _).mpr ⟨fun i ↦ x i.succ, by simp only; omega, rfl⟩⟩
 
 end ManyBody.PolynomialCertificate
 

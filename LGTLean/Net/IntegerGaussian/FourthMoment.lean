@@ -113,7 +113,7 @@ theorem offsetMean_sq_mul_sq_ge (hA : A.PosDef) (u v : ι → ℝ) :
       2 * offsetMean M A 0 (fun k ↦ (embed k ⬝ᵥ v) * (embed k ⬝ᵥ u)) ^ 2 ≤
       offsetMean M A 0 (fun k ↦ (embed k ⬝ᵥ v) ^ 2 * (embed k ⬝ᵥ u) ^ 2) := by
   have hd (p q : ℕ) (t : ℝ) :
-      HasDerivAt (mixed M A u v p q) (mixed M A u v p (q+1) t) t :=
+      HasDerivAt (mixed M A u v p q) (mixed M A u v p (q + 1) t) t :=
     (mixed_moments M hA u v p).derivative q t
   have hp := subgroupMass_pos M hA 0
   have h0 : mixed M A u v 0 0 0 = subgroupMass M A 0 := by

@@ -27,7 +27,7 @@ variable {V E : Type*} [DecidableEq V] [Fintype V] [Fintype E] [DecidableEq E]
 local notation "𝕊" => V → ZMod 2
 
 def toggle (D : Finset E) : Equiv.Perm (Finset E) :=
-  ⟨fun X ↦ X ∆ D,fun X ↦ X ∆ D,symmDiff_symmDiff_cancel_right D,
+  ⟨fun X ↦ X ∆ D, fun X ↦ X ∆ D, symmDiff_symmDiff_cancel_right D,
     symmDiff_symmDiff_cancel_right D⟩
 
 omit [Fintype E] in
@@ -48,13 +48,13 @@ boundary of that part. No paths or labels have to be chosen jointly
 for the different steps. -/
 theorem CanSwitch.invariant {b : 𝕊} (hb : CanSwitch src dst D b) (a : 𝕊) :
     pairWeight src dst t D (a + b) = pairWeight src dst t D a := by
-  obtain ⟨Y,hY,rfl⟩ := hb
+  obtain ⟨Y, hY, rfl⟩ := hb
   symm
-  simp only [pairWeight,sum_filter]
+  simp only [pairWeight, sum_filter]
   refine Fintype.sum_equiv (toggle Y) _ _ fun X ↦ ?_
   have h : Y ⊆ X ∆ (X ∆ D) := by rwa [symmDiff_symmDiff_cancel_left]
-  rw [toggle_apply,bdry_symmDiff,symmDiff_assoc X Y D,symmDiff_comm Y D,
-    ← symmDiff_assoc,prod_symmDiff_mul h]
+  rw [toggle_apply, bdry_symmDiff, symmDiff_assoc X Y D, symmDiff_comm Y D,
+    ← symmDiff_assoc, prod_symmDiff_mul h]
   simp only [add_left_inj]
 
 /-- Disintegration of the product of the two source sums over the
@@ -64,12 +64,12 @@ theorem sum_pairWeight (a b : 𝕊) :
       loopSum src dst t a * loopSum src dst t (a + b) := by
   symm
   unfold loopSum pairWeight
-  rw [sum_mul,sum_comm (s := {D : Finset E | bdry src dst D = b})]
+  rw [sum_mul, sum_comm (s := {D : Finset E | bdry src dst D = b})]
   refine sum_congr rfl fun X hX ↦ ?_
-  rw [mul_sum,sum_filter,sum_filter]
+  rw [mul_sum, sum_filter, sum_filter]
   symm
   refine Fintype.sum_equiv (toggle X) _ _ fun D ↦ ?_
-  rw [toggle_apply,symmDiff_comm D X,bdry_symmDiff,(mem_filter.mp hX).2]
+  rw [toggle_apply, symmDiff_comm D X, bdry_symmDiff, (mem_filter.mp hX).2]
   simp only [add_right_inj]
 
 end LGT.Ising.Boundary

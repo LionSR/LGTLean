@@ -33,7 +33,7 @@ theorem choose_step (j i : ℕ) :
 
 theorem choose_raise (j i : ℕ) :
     ((j : ℝ) - i) * j.choose i = ((i : ℝ) + 1) * j.choose (i + 1) := by
-  rcases le_or_gt i j with h|h
+  rcases le_or_gt i j with h | h
   · rw [mul_comm _ (j.choose i : ℝ), mul_comm _ (j.choose (i + 1) : ℝ), ← Nat.cast_sub h,
       ← Nat.cast_add_one, ← Nat.cast_mul, ← Nat.cast_mul, Nat.choose_succ_right_eq]
   · simp [Nat.choose_eq_zero_of_lt h, Nat.choose_eq_zero_of_lt (by omega : j < i + 1)]

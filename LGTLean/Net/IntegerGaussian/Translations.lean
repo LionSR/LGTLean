@@ -76,7 +76,7 @@ theorem ratio_product (hA : A.PosDef) (u w x : ι → ℤ) :
 theorem hasSum_product (hA : A.PosDef) (u w : ι → ℤ) :
     HasSum (fun x ↦ ratio A u x * ratio A w x * wt A x)
       (Real.exp (2 * π * (embed u ⬝ᵥ A *ᵥ embed w)) * mass A) := by
-  refine ((Equiv.subRight (u+w)).hasSum_iff.mpr
+  refine ((Equiv.subRight (u + w)).hasSum_iff.mpr
     ((summable_wt hA).hasSum.mul_left _)).congr_fun fun x ↦ ?_
   exact ratio_product hA u w x
 

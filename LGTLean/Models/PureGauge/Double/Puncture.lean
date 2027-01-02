@@ -50,7 +50,7 @@ theorem FlatAway.eq_of_winding (hx : FlatAway (-1, -1) x)
     have hcard : D.card + 1 = Fintype.card 𝒱 := by
       rw [hc, Fintype.card_prod, ZMod.card, sq]
     funext v
-    refine hD.propagate hcard (0,0) (fun a ↦ treeGauge x a = treeGauge y a)
+    refine hD.propagate hcard (0, 0) (fun a ↦ treeGauge x a = treeGauge y a)
       (by simp [treeGauge]) (fun e he ↦ ?_) v
     have hh := congrFun ha e
     simp only [gaugeAct, h e he] at hh

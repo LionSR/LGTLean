@@ -34,16 +34,16 @@ variable {u U W w v V p P q Q a b c d : ℝ}
 
 theorem Forward.advance (h : Forward u U W v V p P q Q)
     (g : Forward V v w U u Q q P p) (h₁ : Admissible u U p q a b) (h₂ : Admissible V v Q P d c) :
-    let r := (p + u*a) / (q + v*c)
-    let R := (P + U*b) / (Q + V*d)
+    let r := (p + u * a) / (q + v * c)
+    let R := (P + U * b) / (Q + V * d)
     r < R ∧ U * R < W * r ∧ v * R < w * r := by
   dsimp only
-  obtain ⟨hr,hR⟩ := h.first.rise h₁
-  obtain ⟨hs,hS⟩ := g.first.rise h₂
+  obtain ⟨hr, hR⟩ := h.first.rise h₁
+  obtain ⟨hs, hS⟩ := g.first.rise h₂
   have hp := hr.trans hR
   have hq := hs.trans hS
   refine ⟨(div_lt_div_iff₀ hq hs).mpr ((mul_lt_mul_of_pos_right hR hs).trans
-    (mul_lt_mul_of_pos_left hS hp)),?_,?_⟩
+    (mul_lt_mul_of_pos_left hS hp)), ?_, ?_⟩
   · exact combine_slopes h.first.pos h.larger hr hp hs hq
       (h.first.limit h₁ h.first.pos h.larger h.num)
       (g.first.limit h₂ h.first.pos h.larger h.den)
@@ -75,13 +75,13 @@ def Shape (rel : ℝ → ℝ → Prop) (r : ℕ → ℝ) : Prop :=
 variable {D} {r : ℕ → ℝ}
 
 theorem Shape.weak (h : D.Shape (· < ·) r) : D.Shape (· ≤ ·) r :=
-  fun i hi ↦ ⟨(h i hi).1.le,(h i hi).2.1.le,(h i hi).2.2.le⟩
+  fun i hi ↦ ⟨(h i hi).1.le, (h i hi).2.1.le, (h i hi).2.2.le⟩
 
 theorem Regular.start (h : D.Regular) : D.Shape (· < ·) (D.raw (D.weights.iterate 0)) := by
   intro i hi
-  obtain ⟨ha,hb⟩ := h i hi
+  obtain ⟨ha, hb⟩ := h i hi
   have hh := ha.advance hb (Admissible.zero ha.first.other) (Admissible.zero hb.first.other)
-  simpa only [raw,Interaction.iterate,mul_one,mul_zero,add_zero] using hh
+  simpa only [raw, Interaction.iterate, mul_one, mul_zero, add_zero] using hh
 
 /-- An adjacent pair of inputs in the forward direction. -/
 theorem Shape.prev (h : D.Shape (· ≤ ·) (D.raw r)) (hr : Balanced n r) {i : ℕ} (hi : i ≤ n) :
@@ -91,12 +91,12 @@ theorem Shape.prev (h : D.Shape (· ≤ ·) (D.raw r)) (hr : Balanced n r) {i : 
   have hq := D.raw_pos hr (show i - 1 ≤ n by omega)
   have h₁ : D.raw r (i - 1) ≤ D.raw r i ∧ D.x i * D.raw r i ≤ D.x (i + 1) * D.raw r (i - 1) := by
     cases i with
-    | zero => simp [D.left,(mul_pos (D.xp _ hi) hp).le]
+    | zero => simp [D.left, (mul_pos (D.xp _ hi) hp).le]
     | succ i =>
       rw [Nat.add_sub_cancel]
-      exact ⟨(h i hi).1,(h i hi).2.1⟩
-  refine ⟨(inv_pos.mpr hp).le,(inv_le_inv₀ hp hq).mpr h₁.1,?_,?_⟩
-  · rw [raw,mul_inv_rev,inv_div]
+      exact ⟨(h i hi).1, (h i hi).2.1⟩
+  refine ⟨(inv_pos.mpr hp).le, (inv_le_inv₀ hp hq).mpr h₁.1, ?_, ?_⟩
+  · rw [raw, mul_inv_rev, inv_div]
     have h₂ := (hr i hi).2.2
     have hp' := D.pp _ hi
     have hq' := D.qp _ hi
@@ -104,7 +104,7 @@ theorem Shape.prev (h : D.Shape (· ≤ ·) (D.raw r)) (hr : Balanced n r) {i : 
       _ = D.q i * (r i)⁻¹ := by field_simp
       _ ≤ D.q i * 2 := mul_le_mul_of_nonneg_left (by linarith only [h₂]) hq'.le
       _ = _ := mul_comm _ _
-  · rw [← div_eq_mul_inv,← div_eq_mul_inv,div_le_div_iff₀ hq hp]
+  · rw [← div_eq_mul_inv, ← div_eq_mul_inv, div_le_div_iff₀ hq hp]
     exact h₁.2
 
 /-- The other input uses the following site and its successor. -/
@@ -116,11 +116,11 @@ theorem Shape.next (h : D.Shape (· ≤ ·) (D.raw r)) (hr : Balanced n r) {i : 
       D.y (i + 2) * D.raw r (min (i + 2) n) ≤ D.y (i + 1) * D.raw r (i + 1) := by
     by_cases ht : i + 2 ≤ n
     · rw [min_eq_left ht]
-      exact ⟨(h (i + 1) ht).1,(h (i + 1) ht).2.2⟩
-    rw [min_eq_right (by omega : n ≤ i + 2),show i + 2 = n + 1 by omega,D.right,
+      exact ⟨(h (i + 1) ht).1, (h (i + 1) ht).2.2⟩
+    rw [min_eq_right (by omega : n ≤ i + 2), show i + 2 = n + 1 by omega, D.right,
       zero_mul]
-    exact ⟨(congrArg (D.raw r) (show i + 1 = n by omega)).le,(mul_pos (D.yp _ hi) hp).le⟩
-  refine ⟨hp.le,h₁.1,?_,h₁.2⟩
+    exact ⟨(congrArg (D.raw r) (show i + 1 = n by omega)).le, (mul_pos (D.yp _ hi) hp).le⟩
+  refine ⟨hp.le, h₁.1, ?_, h₁.2⟩
   have h₂ := (hr (i + 1) hi).2.1
   have hp' := D.pp (i + 1) hi
   have hq' := D.qp (i + 1) hi
@@ -132,7 +132,7 @@ theorem Shape.next (h : D.Shape (· ≤ ·) (D.raw r)) (hr : Balanced n r) {i : 
 theorem Regular.step (h : D.Regular) (hr : Balanced n r) (hc : D.Shape (· ≤ ·) (D.raw r)) :
     D.Shape (· < ·) (D.raw (D.weights.update r)) := by
   intro i hi
-  obtain ⟨ha,hb⟩ := h i hi
+  obtain ⟨ha, hb⟩ := h i hi
   have hh := ha.advance hb (hc.prev hr hi.le) (hc.next hr hi)
   rw [D.raw_update _ hi.le, D.raw_update _ (show i + 1 ≤ n from hi),
     Nat.add_sub_cancel, min_eq_left hi]

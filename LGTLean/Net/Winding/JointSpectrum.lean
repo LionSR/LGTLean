@@ -55,13 +55,13 @@ theorem IsFlipHamiltonian.exists_joint_state
       H v = (e : ℂ) • v ∧ (∀ x, v (T x) = z * v x) ∧ ∀ x, v (S x) = w * v x := by
   let V := translationSpace T z ⊓ translationSpace S w
   have inv : ∀ y ∈ V, H y ∈ V := fun y hy ↦ ⟨hHT z y hy.1, hHS w y hy.2⟩
-  have hx : trial ψ f ∈ V := ⟨fun x ↦ by simp [hf,hT,mul_assoc],
-    fun x ↦ by simp [hg,hS,mul_assoc]⟩
-  obtain ⟨v,e,hv,hv',hel,heu,heig⟩ := A.exists_state_in hT hz V inv inf_le_left hx hn he
+  have hx : trial ψ f ∈ V := ⟨fun x ↦ by simp [hf, hT, mul_assoc],
+    fun x ↦ by simp [hg, hS, mul_assoc]⟩
+  obtain ⟨v, e, hv, hv', hel, heu, heig⟩ := A.exists_state_in hT hz V inv inf_le_left hx hn he
   have hvT := (translationSpace_mem.mp hv'.1)
-  refine ⟨v,e,hv,?_,hel,heu,heig,hvT,hv'.2⟩
+  refine ⟨v, e, hv, ?_, hel, heu, heig, hvT, hv'.2⟩
   intro x
-  rw [← ht,perm_iterate hvT,hzL,one_mul]
+  rw [← ht, perm_iterate hvT, hzL, one_mul]
 
 /-- A set of distinct pairs of principal arguments with a normalized
 eigenvector at each pair gives the full count, with no projection loss. -/
@@ -75,12 +75,12 @@ theorem hasMomentumStates_of_args (D : Finset (ℝ × ℝ)) {C : ℝ} (hc : C �
   choose v e z w he hz hw hv hspec using fun i ↦ h (a i) (a i).property
   have hi : Function.Injective (fun i ↦ (z i, w i)) := by
     intro i j hij
-    obtain ⟨h₁,h₂⟩ := Prod.mk.inj hij
+    obtain ⟨h₁, h₂⟩ := Prod.mk.inj hij
     apply D.equivFin.symm.injective
     apply Subtype.ext
     change (a i).val = (a j).val
     rw [he i, he j, h₁, h₂]
-  refine ⟨#D,v,e,z,w,hc,⟨hv,?_⟩,hi,hspec⟩
+  refine ⟨#D, v, e, z, w, hc, ⟨hv, ?_⟩, hi, hspec⟩
   intro i j hij
   have hT (i) := (hspec i).2.2.2.2.2.1
   have hS (i) := (hspec i).2.2.2.2.2.2

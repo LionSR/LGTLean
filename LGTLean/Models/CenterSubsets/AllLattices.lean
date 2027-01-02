@@ -169,7 +169,7 @@ theorem mergeAll_timeHop (m : ℕ) (μ : ℝ) (k : Fin (4 + 2 * m) × Plane → 
   simp only [h2, prod_mul_distrib, prod_const, card_attach, card_range]
   rw [← Complex.exp_nat_mul,
     prod_attach (range (2 * m + 1)) fun s ↦ (if s = 2 * m then (-1 : ℂ) else 1),
-    prod_ite_eq' , ite_eq_left (mem_range.mpr (by omega))]
+    prod_ite_eq', ite_eq_left (mem_range.mpr (by omega))]
 
 /-- **Reduction of a plane to the `4 × 2 × 2` lattice.** -/
 theorem det_plane (m : ℕ) (E : Fin 2 → S422 → ℕ) (μ : ℝ) (k : Fin (4 + 2 * m) × Plane → Fin 3) :

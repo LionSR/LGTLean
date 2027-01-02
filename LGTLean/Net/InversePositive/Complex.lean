@@ -49,7 +49,7 @@ theorem split_eigen (he : A.map Complex.ofRealHom *ᵥ v = (r : ℂ) • v) :
 theorem least_complex (h : ∀ w : ι → ℝ, w ≠ 0 → A *ᵥ w = r • w → l ≤ r)
     (hv : v ≠ 0)
     (he : A.map Complex.ofRealHom *ᵥ v = (r : ℂ) • v) : l ≤ r := by
-  obtain ⟨ha,hb⟩ := split_eigen he
+  obtain ⟨ha, hb⟩ := split_eigen he
   by_cases h₁ : (fun i ↦ (v i).re) = 0
   · refine h _ (fun h₂ ↦ hv ?_) hb
     funext i
@@ -59,10 +59,10 @@ theorem least_complex (h : ∀ w : ι → ℝ, w ≠ 0 → A *ᵥ w = r • w �
 theorem simple_complex (h : ∀ w : ι → ℝ, A *ᵥ w = l • w → ∃ a : ℝ, w = a • x)
     (he : A.map Complex.ofRealHom *ᵥ v = (l : ℂ) • v) :
     ∃ z : ℂ, v = z • (fun i ↦ (x i : ℂ)) := by
-  obtain ⟨ha,hb⟩ := split_eigen he
-  obtain ⟨a,ha'⟩ := h _ ha
-  obtain ⟨b,hb'⟩ := h _ hb
-  refine ⟨⟨a,b⟩, ?_⟩
+  obtain ⟨ha, hb⟩ := split_eigen he
+  obtain ⟨a, ha'⟩ := h _ ha
+  obtain ⟨b, hb'⟩ := h _ hb
+  refine ⟨⟨a, b⟩, ?_⟩
   funext i
   apply Complex.ext
   · simpa using congrFun ha' i

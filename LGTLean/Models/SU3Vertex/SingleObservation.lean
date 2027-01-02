@@ -33,8 +33,8 @@ variable {r : ℝ} {v : Fin (n + 1) → ℂ}
 theorem level_bound (pf : PerronFor (Fin (n + 1))) (hv : v ≠ 0)
     (he : (Q.product n t).map Complex.ofRealHom *ᵥ v = (r : ℂ) • v) :
     √r ≤ Q.stepScale n t ^ 2 := by
-  refine Real.sqrt_le_iff.mpr ⟨sq_nonneg _,(le_abs_self _).trans ?_⟩
-  obtain ⟨hu,hz⟩ := split_eigen he
+  refine Real.sqrt_le_iff.mpr ⟨sq_nonneg _, (le_abs_self _).trans ?_⟩
+  obtain ⟨hu, hz⟩ := split_eigen he
   by_cases h : (fun i ↦ (v i).re) = 0
   · apply Q.product_bound n t pf _ hz
     intro h'
@@ -60,9 +60,9 @@ theorem forward_zero (pf : PerronFor (Fin (n + 1)))
     (hq : ∑ i, Q.x i ≤ ∑ i, Q.y i) (hr : 0 < r)
     (he : (Q.product n t).map Complex.ofRealHom *ᵥ v = (r : ℂ) • v)
     (hb : v 0 = 0) : v = 0 := by
-  obtain ⟨R,hx,hy,h₁,h₂,hm⟩ := Q.sorted_version
-  refine R.arranged_zero n t pf ⟨hx,hy,by rwa [h₁,h₂]⟩ hr ?_ ?_
-  · rw [product,hm,hm]
+  obtain ⟨R, hx, hy, h₁, h₂, hm⟩ := Q.sorted_version
+  refine R.arranged_zero n t pf ⟨hx, hy, by rwa [h₁, h₂]⟩ hr ?_ ?_
+  · rw [product, hm, hm]
     exact he
   · exact hb
 
@@ -84,7 +84,7 @@ def observation : (Fin (n + 1) → ℂ) →ₗ[ℂ] ℂ := LinearMap.proj (Q.sam
 
 theorem observation_injective (pf : PerronFor (Fin (n + 1))) (hr : 0 < r) :
     Function.Injective ((Q.observation n).comp (Q.realLevel n t r).subtype) := by
-  rw [← LinearMap.ker_eq_bot,Submodule.eq_bot_iff]
+  rw [← LinearMap.ker_eq_bot, Submodule.eq_bot_iff]
   intro z hz
   exact Subtype.ext (Q.sample_zero n t pf hr (Module.End.mem_eigenspace_iff.mp z.property)
     (LinearMap.mem_ker.mp hz))

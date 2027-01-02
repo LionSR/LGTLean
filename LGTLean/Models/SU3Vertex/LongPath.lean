@@ -44,7 +44,7 @@ variable (Q : LoopChain) (s : Bool) (n t : ℕ)
 theorem longCross : LongCross (Q.mat s n t) (Q.mat (!s) n t) := by
   intro i j k l hp
   rw [Q.diagonal, Q.diagonal]
-  rcases hp with ⟨h₁,h₂,h₃⟩|⟨h₁,h₂,h₃⟩
+  rcases hp with ⟨h₁, h₂, h₃⟩ | ⟨h₁, h₂, h₃⟩
   · rw [Q.right_two s _ _ _ _ (by omega), Q.right_one _ _ _ _ _ h₃, Q.right_one _ _ _ _ _ h₁,
       Q.right_two _ _ _ _ _ (by omega), Q.right_one s _ _ _ _ h₂, Q.right_one _ _ _ _ _ h₁,
       show n - i.val = n - j.val + 1 by omega, show n - j.val = n - k.val + 1 by omega,

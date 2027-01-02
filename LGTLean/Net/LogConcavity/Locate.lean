@@ -32,12 +32,12 @@ theorem Edge.rising (h : Edge e x y i) (hc : Curvature N c x) (hm : Mode N x m)
   have hd := hc.step (m := m) (k := i - m) (fun h ↦ hm.max _ h) (by omega)
   rw [Nat.add_sub_of_le hn.le] at hd
   have h₁ : (1 : ℝ) ≤ (i - m : ℕ) := by exact_mod_cast (show 1 ≤ i - m by omega)
-  have ht : Real.exp e * Real.exp (-2*c*↑(i - m)) < 1 := by
+  have ht : Real.exp e * Real.exp (-2 * c * ↑(i - m)) < 1 := by
     rw [← Real.exp_add, Real.exp_lt_one_iff]
-    linarith only [he,mul_le_mul_of_nonneg_left h₁ hc.nonneg]
+    linarith only [he, mul_le_mul_of_nonneg_left h₁ hc.nonneg]
   have hh : Real.exp e * x (i + 1) < x i := by
     calc
-      _ ≤ Real.exp e * (Real.exp (-2*c*↑(i - m)) * x i) :=
+      _ ≤ Real.exp e * (Real.exp (-2 * c * ↑(i - m)) * x i) :=
         mul_le_mul_of_nonneg_left hd (Real.exp_pos _).le
       _ < _ := by
         rw [← mul_assoc]
@@ -53,15 +53,15 @@ theorem Edge.falling (h : Edge e x y i) (hc : Curvature N c x) (hm : Mode N x m)
   have ha : N - j = i + 1 := by unfold j; omega
   have hb : N - (j + 1) = i := by unfold j; omega
   have hh : Edge e (fun k ↦ x (N - k)) (fun k ↦ y (N - k)) j := by
-    constructor <;> simp only [ha,hb]
+    constructor <;> simp only [ha, hb]
     · exact h.right
     · exact h.left
-    · rw [mul_comm (y i),mul_comm (x i)]
+    · rw [mul_comm (y i), mul_comm (x i)]
       exact h.lower
-    · rw [mul_comm (x i),mul_comm (y i)]
+    · rw [mul_comm (x i), mul_comm (y i)]
       exact h.upper
   have hm' := hm.le
-  have hj := hh.rising hc.reflect hm.reflect (by omega) he (by rwa [hb,ha])
+  have hj := hh.rising hc.reflect hm.reflect (by omega) he (by rwa [hb, ha])
   omega
 
 /-- One comparison per round. The two candidate intervals

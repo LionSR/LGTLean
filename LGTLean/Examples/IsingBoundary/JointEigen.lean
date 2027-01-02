@@ -34,23 +34,23 @@ theorem exists_joint_eigenvectors (src dst : E → J) (ha : ∀ i, 0 ≤ a i) (h
   let w := Sum.elim a b
   let S := {z : (𝕁 → ℝ) × (𝕁 → ℝ) | Joint z.1 z.2}
   have hw (i) : 0 ≤ w i := by
-    rcases i with i|x
+    rcases i with i | x
     · exact ha i
     exact hb x
   have he (x) : momentAction src dst a b x = ∑ i, w i • G i x := by
     rw [Fintype.sum_sum_type]
-    simp only [momentAction,LinearMap.add_apply,LinearMap.sum_apply,LinearMap.smul_apply]
+    simp only [momentAction, LinearMap.add_apply, LinearMap.sum_apply, LinearMap.smul_apply]
     rfl
   have hg (i z) (hz : z ∈ S) (s : ℝ) (hs : 0 < s) (hs' : s < 1) :
       ∃ v ∈ S, ∃ c d : ℝ, z.1 + s • G i z.1 = c • v.1 ∧ z.2 + s • G i z.2 = d • v.2 := by
-    rcases i with i|x
-    · obtain ⟨h,g,hj,hc⟩ := Joint.shift hz (src i) (dst i) hs hs'
-      exact ⟨(h,g),hj,hc⟩
-    obtain ⟨h,g,hj,hc⟩ := Joint.sign hz x hs hs'
-    exact ⟨(h,g),hj,hc⟩
-  obtain ⟨z,hz,hc⟩ := exists_joint_stationary S (isCompact_joint J) Joint.nonempty
+    rcases i with i | x
+    · obtain ⟨h, g, hj, hc⟩ := Joint.shift hz (src i) (dst i) hs hs'
+      exact ⟨(h, g), hj, hc⟩
+    obtain ⟨h, g, hj, hc⟩ := Joint.sign hz x hs hs'
+    exact ⟨(h, g), hj, hc⟩
+  obtain ⟨z, hz, hc⟩ := exists_joint_stationary S (isCompact_joint J) Joint.nonempty
     (fun z hz ↦ IsJoint.ne hz) (momentAction src dst a b)
     (momentAction_symm _ _ _ _) G w hw he hg
-  exact ⟨z.1,z.2,hz,hc⟩
+  exact ⟨z.1, z.2, hz, hc⟩
 
 end LGT.Ising.Boundary

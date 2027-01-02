@@ -37,8 +37,8 @@ variable {A : Matrix I I ℂ} {B : Matrix J J ℂ} {c : I → J} {r : I → I}
 include h
 
 theorem scale_ne (j : J) : cellScale c j ≠ 0 := by
-  obtain ⟨i,hi⟩ := h.onto j
-  have hp : 0 < #{i | c i = j} := card_pos.mpr ⟨i,mem_filter.mpr ⟨mem_univ _,hi⟩⟩
+  obtain ⟨i, hi⟩ := h.onto j
+  have hp : 0 < #{i | c i = j} := card_pos.mpr ⟨i, mem_filter.mpr ⟨mem_univ _, hi⟩⟩
   unfold cellScale
   positivity
 

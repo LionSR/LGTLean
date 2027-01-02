@@ -40,25 +40,25 @@ private theorem chi_flip (u : 𝕊) (x : 𝕍) (U : 𝕌) :
   change (∏ y, c (flipSpin x U) y) = (if u x = 0 then 1 else -1) * ∏ y, c U y
   have he : c (flipSpin x U) x = (if u x = 0 then 1 else -1) * c U x := by
     unfold c
-    rw [flipSpin,Function.update_self,signR_ofAdd_mul]
+    rw [flipSpin, Function.update_self, signR_ofAdd_mul]
     split_ifs <;> ring
   rw [← mul_prod_erase _ (c (flipSpin x U)) (mem_univ x),
-    ← mul_prod_erase _ (c U) (mem_univ x),he,mul_assoc]
+    ← mul_prod_erase _ (c U) (mem_univ x), he, mul_assoc]
   congr 2
   refine prod_congr rfl fun y hy ↦ ?_
   unfold c
-  rw [flipSpin,Function.update_of_ne (mem_erase.mp hy).1]
+  rw [flipSpin, Function.update_of_ne (mem_erase.mp hy).1]
 
 theorem amplitude_flip (u : 𝕊) (x : 𝕍) (f : 𝕌 → ℝ) :
     amplitude (fun U ↦ f (flipSpin x U)) u =
       (if u x = 0 then 1 else -1) * amplitude f u := by
-  rw [amplitude_apply,← sum_flipSpin x]
-  simp only [flipSpin_flipSpin,chi_flip,amplitude_apply,mul_sum,mul_assoc]
+  rw [amplitude_apply, ← sum_flipSpin x]
+  simp only [flipSpin_flipSpin, chi_flip, amplitude_apply, mul_sum, mul_assoc]
 
 theorem amplitude_pair (u : 𝕊) (x y : 𝕍) (f : 𝕌 → ℝ) :
     amplitude (fun U ↦ sgn (U x) * sgn (U y) * f U) u =
       amplitude f (u + pairCharge x y) := by
-  simp only [amplitude_apply,pairCharge,chi_add,chi_single,mul_assoc]
+  simp only [amplitude_apply, pairCharge, chi_add, chi_single, mul_assoc]
   rfl
 
 /-- The constant term removed from the unshifted spin Hamiltonian. -/
@@ -70,9 +70,9 @@ private theorem periodic_add (a b : ℝ) (f : 𝕌 → ℝ) (U : 𝕌) :
     (∑ e : 𝔼, a * (sgn (U (tsrc L 2 e)) * sgn (U (tdst L 2 e)) * f U)) +
     ∑ x, b * f (flipSpin x U) := by
   have hs : sgnR 1 = 1 := by simp [sgnR]
-  rw [periodicMatrix,twistedMatrix_mulVec_real,isingPotential,squareOffset]
-  simp only [hs,one_mul,sum_sub_distrib,← mul_sum,← sum_mul,sum_const,
-    card_univ,nsmul_eq_mul]
+  rw [periodicMatrix, twistedMatrix_mulVec_real, isingPotential, squareOffset]
+  simp only [hs, one_mul, sum_sub_distrib, ← mul_sum, ← sum_mul, sum_const,
+    card_univ, nsmul_eq_mul]
   change -(b * ((Fintype.card (𝕍) : ℝ) * f U - ∑ x, f (flipSpin x U))) +
       -(a * ((Fintype.card (𝔼) : ℝ) * 1 -
         ∑ e, sgn (U (tsrc L 2 e)) * sgn (U (tdst L 2 e)))) * f U + _ = _
@@ -81,15 +81,15 @@ private theorem periodic_add (a b : ℝ) (f : 𝕌 → ℝ) (U : 𝕌) :
 theorem amplitude_intertwine (a b : ℝ) (f : 𝕌 → ℝ) :
     squareAction L a b (amplitude f) =
       amplitude (periodicMatrix L a b *ᵥ f) + squareOffset L a b • amplitude f := by
-  rw [← map_smul,← map_add]
+  rw [← map_smul, ← map_add]
   have he : periodicMatrix L a b *ᵥ f + squareOffset L a b • f =
       (∑ e : 𝔼, a • fun U ↦ sgn (U (tsrc L 2 e)) * sgn (U (tdst L 2 e)) * f U) +
       ∑ x : 𝕍, b • fun U ↦ f (flipSpin x U) := by
     funext U
-    simp only [Pi.add_apply,Pi.smul_apply,smul_eq_mul,Finset.sum_apply,periodic_add]
-  rw [he,map_add,map_sum,map_sum]
+    simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, Finset.sum_apply, periodic_add]
+  rw [he, map_add, map_sum, map_sum]
   funext u
-  rw [squareAction,momentAction_apply,Pi.add_apply,Finset.sum_apply,Finset.sum_apply,sum_mul]
-  simp only [map_smul,Pi.smul_apply,smul_eq_mul,amplitude_pair,amplitude_flip,mul_assoc b]
+  rw [squareAction, momentAction_apply, Pi.add_apply, Finset.sum_apply, Finset.sum_apply, sum_mul]
+  simp only [map_smul, Pi.smul_apply, smul_eq_mul, amplitude_pair, amplitude_flip, mul_assoc b]
 
 end LGT.Ising.Boundary

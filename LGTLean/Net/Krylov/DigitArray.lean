@@ -44,7 +44,7 @@ def emit :=
   let v := Array.ofFn fun u : Fin m ↦
     let i := a + u.val
     if i < j then lookup l (j - i) else lookup r (i - j)
-  (⟨a,v⟩ : DigitArray)
+  (⟨a, v⟩ : DigitArray)
 
 theorem emit_size :
     (T.emit N j w k S).values.size = min N (j + (w + 1)) + 1 - (j - (w + 1)) :=
@@ -61,7 +61,7 @@ theorem emit_at (i : ℕ) (hl : j ≤ i + (w + 1)) (hr : i ≤ j + (w + 1)) (hi 
       else lookup (T.side N j w k S false) (i - j) := by
   have hh : (T.emit N j w k S).first = j - (w + 1) := rfl
   have ht : i - (j - (w + 1)) < (T.emit N j w k S).values.size := by rw [emit_size]; omega
-  rw [DigitArray.atSite,hh,ite_eq_left (by omega),lookup,Array.getElem?_eq_getElem ht,
+  rw [DigitArray.atSite, hh, ite_eq_left (by omega), lookup, Array.getElem?_eq_getElem ht,
     Option.getD_some]
   dsimp only [emit] at ht ⊢
   rw [Array.getElem_ofFn]
@@ -71,11 +71,11 @@ theorem emit_at (i : ℕ) (hl : j ≤ i + (w + 1)) (hr : i ≤ j + (w + 1)) (hi 
 theorem emit_out {i : Fin (N + 1)} (hi : i ∉ window N j (w + 1)) :
     (T.emit N j w k S).atSite i = 0 := by
   have hh : (T.emit N j w k S).first = j - (w + 1) := rfl
-  rw [DigitArray.atSite,hh]
+  rw [DigitArray.atSite, hh]
   rw [mem_window] at hi
   split
   · have ht : (T.emit N j w k S).values.size ≤ i.val - (j - (w + 1)) := by rw [emit_size]; omega
-    rw [lookup,Array.getElem?_eq_none ht]
+    rw [lookup, Array.getElem?_eq_none ht]
     rfl
   · rfl
 
@@ -85,16 +85,16 @@ include h
 
 theorem Gives.emit (S : ℕ) {i : Fin (N + 1)} (hi : i ∈ window N j (w + 1)) :
     (T.emit N j w k S).atSite i = R.digits N j S i := by
-  obtain ⟨hr,hl⟩ := mem_window.mp hi
-  rw [emit_at _ _ _ _ _ _ _ hl hr (by omega),Rates.digits]
+  obtain ⟨hr, hl⟩ := mem_window.mp hi
+  rw [emit_at _ _ _ _ _ _ _ hl hr (by omega), Rates.digits]
   dsimp only
   split
   next ht =>
-    simp only [decide_eq_true ht,↓reduceIte]
-    exact h.side_eq S true _ (by simp [steps,Rates.length]; omega)
+    simp only [decide_eq_true ht, ↓reduceIte]
+    exact h.side_eq S true _ (by simp [steps, Rates.length]; omega)
   next ht =>
-    simp only [decide_eq_false ht,Bool.false_eq_true,↓reduceIte]
-    exact h.side_eq S false _ (by simp [steps,Rates.length]; omega)
+    simp only [decide_eq_false ht, Bool.false_eq_true, ↓reduceIte]
+    exact h.side_eq S false _ (by simp [steps, Rates.length]; omega)
 
 end Tables
 

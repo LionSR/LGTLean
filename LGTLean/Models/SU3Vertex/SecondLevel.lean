@@ -39,11 +39,12 @@ theorem two_levels [Nonempty (Fin n)] (pf : PerronFor (Fin (n + 1))) (pf' : Perr
         Submodule.span ℂ {Q.lift s n t (fun i ↦ (v i : ℂ))} ∧
       sector (Q.weight (n + 1) t s) ⊓ Module.End.eigenspace seventhCasimir (b : ℂ) =
         Submodule.span ℂ {Q.lift s n t (fun i ↦ (x i : ℂ))} := by
-  obtain ⟨l,v,h⟩ := Q.bottom n t pf
-  obtain ⟨r,x,hr,hm⟩ := (Q.matrix_pair n t).second pf pf' h (Q.cross false n t) (Q.cross true n t)
+  obtain ⟨l, v, h⟩ := Q.bottom n t pf
+  obtain ⟨r, x, hr, hm⟩ :=
+    (Q.matrix_pair n t).second pf pf' h (Q.cross false n t) (Q.cross true n t)
   change IsNext (Q.product n t) l r x at hr
-  exact ⟨_,_,v,x,h.strict,hm,simpleGap s h,simpleLevel s h.pos.le hr,
-    level_eigenspace s le_rfl (firstLevel h),level_eigenspace s h.pos.le hr⟩
+  exact ⟨_, _, v, x, h.strict, hm, simpleGap s h, simpleLevel s h.pos.le hr,
+    level_eigenspace s le_rfl (firstLevel h), level_eigenspace s h.pos.le hr⟩
 
 end LGT.SU3Vertex.LoopChart.LoopChain
 

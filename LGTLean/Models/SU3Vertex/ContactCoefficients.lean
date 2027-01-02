@@ -96,7 +96,7 @@ theorem local_second (hw : localWindow true x y t)
   have hf := Window.second hw hc (a := 3 * front true x y t / 8)
     (by positivity) (le_of_lt hs) (by
       unfold strength edgePair at hk
-      linarith only [hk,he])
+      linarith only [hk, he])
   unfold secondBound sumTest reserve edgePair
   dsimp only
   linarith only [hf]

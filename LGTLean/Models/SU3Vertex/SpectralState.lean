@@ -63,18 +63,18 @@ theorem spectralState_spec (h : Q.localDet n t (Int.castRingHom ℂ) z = 0) :
       sector (Q.weight (n + 1) t s) ⊓
         Module.End.eigenspace seventhCasimir (z / Q.totalScale n t) =
       Submodule.span ℂ {Q.spectralState s n t z} := by
-  obtain ⟨he,hh⟩ := Q.stateVector_spec n t h
+  obtain ⟨he, hh⟩ := Q.stateVector_spec n t h
   have hn : Q.spectralState s n t z ≠ 0 := by
     intro hz
     have ha := Q.assemble_injective s n t (hz.trans (map_zero _).symm)
-    rw [← Q.encode_restore (n + 1) (Q.stateVector n t z),ha,map_zero] at hh
+    rw [← Q.encode_restore (n + 1) (Q.stateVector n t z), ha, map_zero] at hh
     exact zero_ne_one hh
-  refine ⟨hn,?_⟩
+  refine ⟨hn, ?_⟩
   symm
   apply Submodule.eq_of_le_of_finrank_le
   · refine (Submodule.span_singleton_le_iff_mem _ _).mpr
-      ⟨Q.assemble_mem _ _ _ _,Module.End.mem_eigenspace_iff.mpr ?_⟩
-    rw [spectralState,assemble_eigen_iff,← fullPencil_encode,encode_restore]
+      ⟨Q.assemble_mem _ _ _ _, Module.End.mem_eigenspace_iff.mpr ?_⟩
+    rw [spectralState, assemble_eigen_iff, ← fullPencil_encode, encode_restore]
     exact he
   · rw [finrank_span_singleton hn]
     exact finrank_sector_inf_seventh_eigenspace_le_one _ _

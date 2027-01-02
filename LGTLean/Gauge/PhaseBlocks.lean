@@ -300,7 +300,7 @@ theorem raw_count (hd : ∀ v, Λ.linkDegree univ v ≤ δ) (i : ℕ) :
 omit [Fintype E] [DecidableEq V] in
 theorem bridge_count (i : ℕ) : #{z ∈ g.bridges | i ∈ g.incident z} ≤ 2 := by
   let U := {z ∈ g.bridges | i ∈ g.incident z}
-  have h : Set.MapsTo g.position U (Icc i (i+1) : Finset ℕ) := by
+  have h : Set.MapsTo g.position U (Icc i (i + 1) : Finset ℕ) := by
     intro z hz
     exact mem_Icc.mpr (g.incident_position _ (mem_filter.mp hz).1 _ (mem_filter.mp hz).2)
   have hb : Set.InjOn g.position U := fun _ hz _ hw ↦

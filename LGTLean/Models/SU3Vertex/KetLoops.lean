@@ -50,7 +50,7 @@ theorem create_other :
 theorem harmonic_word :
     ∃ F, IsVertexPolynomial t (label (triangle x y) false t) F ∧
       pairFun false t F = ket (triangle x y) false t ∧ off F = word x y := by
-  obtain ⟨F,hF⟩ := mem_pairFunctions.mp (ket_pair x y t)
+  obtain ⟨F, hF⟩ := mem_pairFunctions.mp (ket_pair x y t)
   change pairFun false t F = _ at hF
   refine ⟨F, ?_, hF, ?_⟩
   · rw [IsVertexPolynomial, hF]

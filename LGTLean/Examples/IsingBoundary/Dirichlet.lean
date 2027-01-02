@@ -27,8 +27,8 @@ variable {J E : Type} [Fintype J] [DecidableEq J] [Fintype E]
 local notation "𝕁" => J → ZMod 2
 
 private theorem symmetrize (p : 𝕁) (f : 𝕁 → ℝ) :
-    2 * (∑ u, h u * h (u+p) * f u * (f u - f (u+p))) =
-    ∑ u, h u * h (u+p) * (f u - f (u+p))^2 := by
+    2 * (∑ u, h u * h (u + p) * f u * (f u - f (u + p))) =
+    ∑ u, h u * h (u + p) * (f u - f (u + p)) ^ 2 := by
   rw [two_mul]
   conv_lhs => rhs; rw [← sum_shift p]
   rw [← sum_add_distrib]
@@ -45,22 +45,22 @@ theorem moment_dirichlet (he : momentAction src dst a b h = r • h)
   have hc (u) : r * (g u * g u) - g u * momentAction src dst a b g u =
       ∑ i, a i * (h u * h (u + p i) * f u * (f u - f (u + p i))) := by
     calc
-      _ = momentAction src dst a b h u * h u * (f u)^2 -
+      _ = momentAction src dst a b h u * h u * (f u) ^ 2 -
           g u * momentAction src dst a b g u := by
-        rw [he,Pi.smul_apply,smul_eq_mul,hg]
+        rw [he, Pi.smul_apply, smul_eq_mul, hg]
         ring
       _ = _ := by
-        rw [momentAction_apply,momentAction_apply,mul_add,add_mul,add_mul,
-          add_sub_add_comm,show (∑ x, b x * (if u x = 0 then 1 else -1)) * h u *
-            h u * (f u)^2 - g u * ((∑ x, b x * (if u x = 0 then 1 else -1)) * g u) = 0
-            by rw [hg]; ring,add_zero,sum_mul,sum_mul,mul_sum,← sum_sub_distrib]
+        rw [momentAction_apply, momentAction_apply, mul_add, add_mul, add_mul,
+          add_sub_add_comm, show (∑ x, b x * (if u x = 0 then 1 else -1)) * h u *
+            h u * (f u) ^ 2 - g u * ((∑ x, b x * (if u x = 0 then 1 else -1)) * g u) = 0
+            by rw [hg]; ring, add_zero, sum_mul, sum_mul, mul_sum, ← sum_sub_distrib]
         refine sum_congr rfl fun i _ ↦ ?_
-        simp only [p,hg]
+        simp only [p, hg]
         ring
-  rw [dotProduct,dotProduct,mul_sum,← sum_sub_distrib]
+  rw [dotProduct, dotProduct, mul_sum, ← sum_sub_distrib]
   simp only [hc]
-  rw [sum_comm,mul_sum]
+  rw [sum_comm, mul_sum]
   refine sum_congr rfl fun i _ ↦ ?_
-  rw [← mul_sum,mul_left_comm,symmetrize]
+  rw [← mul_sum, mul_left_comm, symmetrize]
 
 end LGT.Ising.Boundary

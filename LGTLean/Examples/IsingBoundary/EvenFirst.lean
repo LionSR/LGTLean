@@ -36,7 +36,7 @@ private theorem even_coeff {f : 𝕌 → ℝ} (hf : ∀ U, f (flipAll U) = f U) 
   have he (U) : v (flipAll U) = -v U := eq_neg_of_add_eq_zero_left
     ((add_comm _ _).trans (congrFun hz U))
   have h := sum_flipAll fun U ↦ v U * f U
-  simp only [he,hf,neg_mul,sum_neg_distrib] at h
+  simp only [he, hf, neg_mul, sum_neg_distrib] at h
   change ∑ U, v U * f U = 0
   linarith
 
@@ -51,7 +51,7 @@ private theorem even_other (a b : ℝ) (hl : 2 ≤ L) (i : 𝕌) :
     rw [M.eq_sum_realCoefficient f U]
     refine sum_eq_single_of_mem i (mem_univ _) fun j _ hj ↦ ?_
     have hz : M.realCoefficient f j = 0 := even_coeff hf j (h j hj)
-    rw [hz,zero_mul]
+    rw [hz, zero_mul]
   have hc := he (fun _ ↦ 1) (fun _ ↦ rfl)
   let p : 𝕍 := 0
   let q : 𝕍 := fun _ ↦ (1 : ℕ)
@@ -59,22 +59,22 @@ private theorem even_other (a b : ℝ) (hl : 2 ≤ L) (i : 𝕌) :
     intro heq
     have hh := congrArg ZMod.val (congrFun heq 0)
     change ((1 : ℕ) : ZMod L).val = (0 : ZMod L).val at hh
-    rw [ZMod.val_natCast_of_lt hl,ZMod.val_zero] at hh
+    rw [ZMod.val_natCast_of_lt hl, ZMod.val_zero] at hh
     contradiction
   let U : 𝕌 := 1
   have hc' : M.realCoefficient (fun _ ↦ 1) i ≠ 0 := by
     intro hz
     have h₁ := hc U
-    rw [hz,zero_mul] at h₁
+    rw [hz, zero_mul] at h₁
     exact one_ne_zero h₁
   have hv : M.eigenfunction i (flipSpin p U) = M.eigenfunction i U :=
     mul_left_cancel₀ hc' ((hc _).symm.trans (hc _))
   have hh := he (pairSign p q) (pairSign_flipAll p q)
   have hd : pairSign p q (flipSpin p U) = -pairSign p q U := by
-    rw [pairSign,pairSign,flipSpin,Function.update_self,Function.update_of_ne hq,
-      signR_ofAdd_mul,neg_mul]
+    rw [pairSign, pairSign, flipSpin, Function.update_self, Function.update_of_ne hq,
+      signR_ofAdd_mul, neg_mul]
   have hu := hh (flipSpin p U)
-  rw [hv,← hh U,hd] at hu
+  rw [hv, ← hh U, hd] at hu
   have hz : pairSign p q U = 0 := by linarith
   have := sq_pairSign p q U
   simp [hz] at this
@@ -91,13 +91,13 @@ theorem exists_even_first (hb : 0 < b) (hl : 2 ≤ L) {i : 𝕌}
   let e (j : 𝕌) (U : 𝕌) := M.eigenfunction j U + M.eigenfunction j (flipAll U)
   let S := univ.filter fun j ↦ j ≠ i ∧ e j ≠ 0
   have hs : S.Nonempty := by
-    obtain ⟨j,hj,hj'⟩ := even_other a b hl i
-    exact ⟨j,mem_filter.mpr ⟨mem_univ _,hj,hj'⟩⟩
-  obtain ⟨j,hj,hmax⟩ := S.exists_max_image M.eigenvalues hs
-  obtain ⟨hne,hj'⟩ := (mem_filter.mp hj).2
+    obtain ⟨j, hj, hj'⟩ := even_other a b hl i
+    exact ⟨j, mem_filter.mpr ⟨mem_univ _, hj, hj'⟩⟩
+  obtain ⟨j, hj, hmax⟩ := S.exists_max_image M.eigenvalues hs
+  obtain ⟨hne, hj'⟩ := (mem_filter.mp hj).2
   have ht := (twistedMatrix_top _ a hb hi).1
-  refine ⟨M.eigenvalues i - M.eigenvalues j,sub_pos.mpr (ht j hne),?_,
-    e j,hj',fun U ↦ by simp only [e,flipAll_flipAll,add_comm],?_⟩
+  refine ⟨M.eigenvalues i - M.eigenvalues j, sub_pos.mpr (ht j hne), ?_,
+    e j, hj', fun U ↦ by simp only [e, flipAll_flipAll, add_comm], ?_⟩
   · intro l hl' f hf ho
     have he : l = i := by
       by_contra h
@@ -105,7 +105,7 @@ theorem exists_even_first (hb : 0 < b) (hl : 2 ≤ L) {i : 𝕌}
     subst l
     change form (periodicMatrix L a b) f ≤
       (M.eigenvalues i - (M.eigenvalues i - M.eigenvalues j)) * ∑ U, f U ^ 2
-    rw [sub_sub_cancel,form,M.sum_mul_mulVec,M.sum_sq,mul_sum]
+    rw [sub_sub_cancel, form, M.sum_mul_mulVec, M.sum_sq, mul_sum]
     refine sum_le_sum fun k _ ↦ ?_
     by_cases hk : k = i
     · subst k
@@ -113,13 +113,13 @@ theorem exists_even_first (hb : 0 < b) (hl : 2 ≤ L) {i : 𝕌}
     by_cases hz : e k = 0
     · have h₁ : M.realCoefficient f k = 0 := even_coeff hf k hz
       simp [h₁]
-    exact mul_le_mul_of_nonneg_right (hmax k (mem_filter.mpr ⟨mem_univ _,hk,hz⟩)) (sq_nonneg _)
+    exact mul_le_mul_of_nonneg_right (hmax k (mem_filter.mpr ⟨mem_univ _, hk, hz⟩)) (sq_nonneg _)
   rw [sub_sub_cancel]
   have he : e j = M.eigenfunction j + fun U ↦ M.eigenfunction j (flipAll U) := rfl
   have h₁ : periodicMatrix L a b *ᵥ M.eigenfunction j =
       M.eigenvalues j • M.eigenfunction j := M.mulVec_eigenfunction j
   funext U
-  rw [he,mulVec_add,Pi.add_apply,mulVec_flipAll,h₁]
-  simp only [Pi.smul_apply,Pi.add_apply,smul_eq_mul,mul_add]
+  rw [he, mulVec_add, Pi.add_apply, mulVec_flipAll, h₁]
+  simp only [Pi.smul_apply, Pi.add_apply, smul_eq_mul, mul_add]
 
 end LGT.Ising.Boundary

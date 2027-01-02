@@ -29,9 +29,9 @@ variable (Q : LoopChain) (n t : ℕ) {l m i : ℕ}
 
 theorem clip_bound (hs : l + m ≤ n) (i : ℕ) (hi : i < m + 1) :
     ((Q.integerChain n t).clip l m i).Bound ((Q.rowScale n t : ℤ) ^ 6) := by
-  obtain ⟨ha,hb,hc,hd⟩ := Q.row_bound n t (show l + i ≤ n by omega)
-  simp only [IntegerChain.clip,integerChain,Q.compile_eq n t (show l + i ≤ n by omega)]
-  refine ⟨?_,hb,hc,?_⟩
+  obtain ⟨ha, hb, hc, hd⟩ := Q.row_bound n t (show l + i ≤ n by omega)
+  simp only [IntegerChain.clip, integerChain, Q.compile_eq n t (show l + i ≤ n by omega)]
+  refine ⟨?_, hb, hc, ?_⟩
   · simp only
     split <;> [simp; exact ha]
   · simp only
@@ -39,8 +39,8 @@ theorem clip_bound (hs : l + m ≤ n) (i : ℕ) (hi : i < m + 1) :
 
 def bitsPerRow := 1 + Nat.clog 2 (Q.rowScale n t) * 6
 
-theorem per_row : 2 * (Q.rowScale n t : ℤ)^6 ≤ (2 : ℤ)^(Q.bitsPerRow n t) := by
-  rw [bitsPerRow,pow_add,pow_one,pow_mul]
+theorem per_row : 2 * (Q.rowScale n t : ℤ) ^ 6 ≤ (2 : ℤ) ^ (Q.bitsPerRow n t) := by
+  rw [bitsPerRow, pow_add, pow_one, pow_mul]
   have hp : (Q.rowScale n t : ℤ) ≤ 2 ^ Nat.clog 2 (Q.rowScale n t) := by
     exact_mod_cast Nat.le_pow_clog (by decide : 1 < 2) _
   gcongr
@@ -49,9 +49,9 @@ theorem per_row : 2 * (Q.rowScale n t : ℤ)^6 ≤ (2 : ℤ)^(Q.bitsPerRow n t) 
 theorem table_bound (hs : l + m ≤ n) (hi : i ≤ m + 1) :
     |lookup ((Q.integerChain n t).solve l m).entries i| ≤
       (2 : ℤ) ^ (1 + Q.bitsPerRow n t * (m + 1)) := by
-  simp only [IntegerChain.solve,lookup_table _ _ hi]
+  simp only [IntegerChain.solve, lookup_table _ _ hi]
   refine (bound_coefficient (Q.clip_bound n t hs) hi).trans ?_
-  rw [pow_add (2 : ℤ) 1,pow_one,pow_mul]
+  rw [pow_add (2 : ℤ) 1, pow_one, pow_mul]
   gcongr
   exact Q.per_row n t
 

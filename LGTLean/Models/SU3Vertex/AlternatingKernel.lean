@@ -46,8 +46,8 @@ theorem magnitude_zero :
   intro i
   have hh := congrArg (Int.castRingHom ℂ) (ManyBody.FourTerm.kernel
     (Q.zeroRow n t (R := ℤ)) (n + 1) (Q.row_left n t) (Q.row_right n t) i.isLt)
-  rw [map_sum,map_zero] at hh
-  simp only [map_mul,Q.cast_column,Int.coe_castRingHom] at hh
+  rw [map_sum, map_zero] at hh
+  simp only [map_mul, Q.cast_column, Int.coe_castRingHom] at hh
   exact hh
 
 /-- The signed ground state, also for the one-ket sector. -/
@@ -57,7 +57,7 @@ theorem ground_signed :
     Q.ground s n t = ∑ j : Fin (n + 1),
       ((-1 : ℂ) ^ j.val * (Q.groundMagnitude n t j : ℂ)) •
         exchange s (Q.state n t j) := by
-  simp only [ground,synth_apply,alt,map_sum,map_smul,smul_smul]
+  simp only [ground, synth_apply, alt, map_sum, map_smul, smul_smul]
   exact Finset.sum_congr rfl fun j _ ↦ by rw [mul_comm]
 
 theorem ground_mem : Q.ground s n t ∈ sector (Q.weight n t s) := by
@@ -67,7 +67,7 @@ theorem ground_mem : Q.ground s n t ∈ sector (Q.weight n t s) := by
 theorem ground_ne_zero : Q.ground s n t ≠ 0 := by
   intro hz
   have he := congrArg (exchange s) hz
-  rw [ground,exchange_twice,map_zero] at he
+  rw [ground, exchange_twice, map_zero] at he
   have hh := congrFun (Q.synth_injective n t (he.trans (map_zero _).symm)) 0
   exact Int.cast_ne_zero.mpr (Q.groundMagnitude_pos n t (j := 0) (Nat.zero_le _)).ne' hh
 
@@ -76,7 +76,7 @@ theorem ground_rank :
   apply finrank_sector_inf_ker
   intro he
   have hm := Q.ground_mem s n t
-  rw [he,Submodule.mem_bot] at hm
+  rw [he, Submodule.mem_bot] at hm
   exact Q.ground_ne_zero s n t hm
 
 theorem ground_zero : seventhCasimir (Q.ground s n t) = 0 := by
@@ -88,8 +88,8 @@ theorem ground_zero : seventhCasimir (Q.ground s n t) = 0 := by
     exact (show Q.ground s 0 t ∈ sector (Q.weight 0 t s) ⊓ LinearMap.ker seventhCasimir
       by rw [he]; exact Q.ground_mem _ _ _).2
   | succ m =>
-    rw [ground,← exchange_casimir s (Q.synth_harmonic _ _ _)]
-    simp only [seventhCasimir,mul_apply_eq_comp,Q.magnitude_zero,map_zero]
+    rw [ground, ← exchange_casimir s (Q.synth_harmonic _ _ _)]
+    simp only [seventhCasimir, mul_apply_eq_comp, Q.magnitude_zero, map_zero]
 
 /-- **Explicit zero eigenspace** for Eq. (67) of arXiv:2407.19181v2. Every ket has
 a nonzero integer coefficient with sign fixed by its parity (`ground_signed`,
@@ -99,7 +99,7 @@ theorem ground_spec :
       Submodule.span ℂ {Q.ground s n t} := by
   symm
   apply Submodule.eq_of_le_of_finrank_le
-  · exact (Submodule.span_singleton_le_iff_mem _ _).mpr ⟨Q.ground_mem _ _ _,Q.ground_zero _ _ _⟩
+  · exact (Submodule.span_singleton_le_iff_mem _ _).mpr ⟨Q.ground_mem _ _ _, Q.ground_zero _ _ _⟩
   · rw [Q.ground_rank, finrank_span_singleton (Q.ground_ne_zero _ _ _)]
 
 end LGT.SU3Vertex.LoopChart.LoopChain

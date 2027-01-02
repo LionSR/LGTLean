@@ -28,7 +28,7 @@ variable {n : ℕ} (D : RatioData n)
 
 /-- The rectangular four-term equations with zero boundary entries. -/
 def row (i : ℕ) : Row ℝ :=
-  ⟨if i = 0 then 0 else D.y i * D.y (i - 1),D.y i * D.p i,D.x (i + 1) * D.q i,
+  ⟨if i = 0 then 0 else D.y i * D.y (i - 1), D.y i * D.p i, D.x (i + 1) * D.q i,
     if i = n then 0 else D.x (i + 1) * D.x (i + 2)⟩
 
 theorem inner_gap {i : ℕ} (hi : i < n) :
@@ -41,7 +41,7 @@ theorem inner_gap {i : ℕ} (hi : i < n) :
   have hm := mul_le_mul (D.smallX _ hi) (D.smallY _ hi) (by positivity) (by positivity)
   apply lt_of_mul_lt_mul_left _ (mul_pos hp hq).le
   have ht := mul_pos (mul_pos hp hq) (mul_pos hy hx)
-  linarith only [ht,hm]
+  linarith only [ht, hm]
 
 theorem dominates : Dominates D.row (n + 1) where
   a i hi := by

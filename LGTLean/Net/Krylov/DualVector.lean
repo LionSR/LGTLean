@@ -37,9 +37,9 @@ theorem reflected_action (x : Fin n → K) :
 
 theorem IsBand.reflected {M : Matrix (Fin n) (Fin n) K} {d : Fin n → Fin n → K}
     (hM : IsBand w M d) : IsBand w (Band.reflected M) (reversePivots d) where
-  right i j h := hM.right j.rev i.rev (by rw [Fin.val_rev,Fin.val_rev]; omega)
-  left i j h := hM.left j.rev i.rev (by rw [Fin.val_rev,Fin.val_rev]; omega)
-  pivot i j h := hM.pivot j.rev i.rev (by rw [Fin.val_rev,Fin.val_rev]; omega)
+  right i j h := hM.right j.rev i.rev (by rw [Fin.val_rev, Fin.val_rev]; omega)
+  left i j h := hM.left j.rev i.rev (by rw [Fin.val_rev, Fin.val_rev]; omega)
+  pivot i j h := hM.pivot j.rev i.rev (by rw [Fin.val_rev, Fin.val_rev]; omega)
 
 /-- Normalization for the reflected problem. -/
 def pairing : (Fin n → K) →ₗ[K] K where
@@ -55,12 +55,12 @@ theorem functional_row (g : (Fin n → K) →ₗ[K] K) (x : Fin n → K) :
     funext j
     rw [Finset.sum_apply]
     exact Fintype.sum_pi_single j x
-  conv_rhs => rw [← hx,map_sum]
+  conv_rhs => rw [← hx, map_sum]
   refine sum_congr rfl fun i _ ↦ ?_
   have h : Pi.single i (x i) = (x i) • (Pi.single i (1 : K) : Fin n → K) := by
     ext j
     by_cases h : j = i <;> simp [h]
-  rw [h,map_smul,smul_eq_mul,mul_comm]
+  rw [h, map_smul, smul_eq_mul, mul_comm]
 
 variable {M v} {f g : (Fin n → K) →ₗ[K] K}
   (hf : ∀ x, M *ᵥ x = 0 → f x = 0 → x = 0)
@@ -71,22 +71,23 @@ theorem dual_detect (x : Fin n → K) (hx : reflected M *ᵥ x = 0) (hp : pairin
     x = 0 := by
   let T := M.mulVecLin + f.smulRight v
   have hi : Function.Injective T := by
-    rw [← LinearMap.ker_eq_bot,LinearMap.ker_eq_bot']
+    rw [← LinearMap.ker_eq_bot, LinearMap.ker_eq_bot']
     intro y hy
     change M *ᵥ y + f y • v = 0 at hy
     have hy' := congrArg g hy
-    rw [map_add,hg,map_smul,hv,smul_eq_mul,mul_one,zero_add,map_zero] at hy'
-    rw [hy',zero_smul,add_zero] at hy
+    rw [map_add, hg, map_smul, hv, smul_eq_mul, mul_one, zero_add, map_zero] at hy'
+    rw [hy', zero_smul, add_zero] at hy
     exact hf y hy hy'
   rw [reflected_action] at hx
   have he : (x ∘ Fin.rev) ᵥ* M = 0 := by
     funext i
     simpa using congrFun hx i.rev
   have hz (y : Fin n → K) : (x ∘ Fin.rev) ⬝ᵥ y = 0 := by
-    obtain ⟨u,rfl⟩ := LinearMap.injective_iff_surjective.mp hi y
+    obtain ⟨u, rfl⟩ := LinearMap.injective_iff_surjective.mp hi y
     rw [pairing_apply] at hp
     simp only [T, LinearMap.add_apply, Matrix.mulVecLin_apply, LinearMap.smulRight_apply,
-      dotProduct_add,dotProduct_mulVec,he,zero_dotProduct,dotProduct_smul,hp,smul_zero,zero_add]
+      dotProduct_add, dotProduct_mulVec, he, zero_dotProduct, dotProduct_smul, hp, smul_zero,
+        zero_add]
   funext i
   simpa using hz (Pi.single i.rev 1)
 
@@ -104,13 +105,13 @@ theorem IsBand.dual_eval (hM : IsBand w M d) (y : Fin n → K) :
   let z := fun i ↦ g (Pi.single i 1)
   have he : z ᵥ* M = 0 := by
     funext i
-    rw [← dotProduct_single_one (z ᵥ* M) i, ← dotProduct_mulVec, functional_row,hg]
+    rw [← dotProduct_single_one (z ᵥ* M) i, ← dotProduct_mulVec, functional_row, hg]
     rfl
   have hz : (z ∘ Fin.rev) ∘ Fin.rev = z := by ext; simp
   have hn := hM.reflected.normalize h (dual_detect hf hg hv) (v := z ∘ Fin.rev)
-    (by rw [reflected_action,hz,he]; rfl)
-  rw [pairing_apply,hz,functional_row,hv,one_smul] at hn
-  rw [dualVector,hn,hz,functional_row]
+    (by rw [reflected_action, hz, he]; rfl)
+  rw [pairing_apply, hz, functional_row, hv, one_smul] at hn
+  rw [dualVector, hn, hz, functional_row]
 
 end ManyBody.Band
 

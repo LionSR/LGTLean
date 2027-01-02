@@ -52,13 +52,13 @@ theorem pos_seed : 0 < A := pos_of_mul_pos_right (h.seed.symm ▸ h.pos 0 (by om
 theorem bound (hk : k ≤ N) :
     0 ≤ carry A r k ∧ carry A r k ≤ S ∧ β * carry A r k ≤ x k := by
   induction k with
-  | zero => exact ⟨h.pos_seed.le,h.small,h.seed.le⟩
+  | zero => exact ⟨h.pos_seed.le, h.small, h.seed.le⟩
   | succ k ih =>
-    obtain ⟨hp,hq,hu⟩ := ih (by omega)
+    obtain ⟨hp, hq, hu⟩ := ih (by omega)
     have hl := h.step k hk
     have hf := Nat.floor_le (mul_nonneg hl.nn hp)
     rw [carry]
-    refine ⟨by positivity,hf.trans ?_,(mul_le_mul_of_nonneg_left hf h.scale.le).trans ?_⟩
+    refine ⟨by positivity, hf.trans ?_, (mul_le_mul_of_nonneg_left hf h.scale.le).trans ?_⟩
     · cases k with
       | zero => exact h.first hk
       | succ k => exact (mul_le_of_le_one_left hp
@@ -81,22 +81,22 @@ private theorem move (hk : k < N) (hd :
     (Nat.lt_floor_add_one (r k * carry A r k)).le h.scale.le
   rw [carry]
   push_cast
-  linarith only [hl.lower, mul_le_mul_of_nonneg_left hd hl.nn,hu,hf,hc]
+  linarith only [hl.lower, mul_le_mul_of_nonneg_left hd hl.nn, hu, hf, hc]
 
 theorem deficit (hk : k ≤ N) :
     x k - β * carry A r k ≤ 2 * k * e * x k + k * β := by
   induction k with
-  | zero => simp [carry,h.seed]
+  | zero => simp [carry, h.seed]
   | succ k ih => exact h.move hk (ih (by omega))
 
 /-- Output an integer at every step, including the seed. -/
 theorem rounded (hk : k ≤ N) :
     ⌊carry A r k⌋₊ ≤ S ∧ β * ⌊carry A r k⌋₊ ≤ x k ∧
     x k - β * ⌊carry A r k⌋₊ ≤ 2 * k * e * x k + (k + 1) * β := by
-  obtain ⟨hp,hq,hr⟩ := h.bound hk
+  obtain ⟨hp, hq, hr⟩ := h.bound hk
   have hf := Nat.lt_floor_add_one (carry A r k)
   exact ⟨Nat.floor_le_of_le hq, (mul_le_mul_of_nonneg_left (Nat.floor_le hp) h.scale.le).trans hr,
-    by linarith only [h.deficit hk,mul_le_mul_of_nonneg_left hf.le h.scale.le]⟩
+    by linarith only [h.deficit hk, mul_le_mul_of_nonneg_left hf.le h.scale.le]⟩
 
 end March
 

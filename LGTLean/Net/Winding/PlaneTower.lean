@@ -45,8 +45,8 @@ theorem exists_tower_plane
         e i ≤ E + u ∧ H (v i) = (e i : ℂ) • v i := by
   have hu : 0 < u := lt_of_lt_of_le (by positivity) hprod
   have hstep : (d * n / 4 * (2 / n)) ^ 2 ≤ d ^ 2 / 4 := by field_simp; norm_num
-  have hsep (t : ℕ) (_ : t ∣ L) (_ : Odd (L/t)) (h : 2 * (d*n/4) < t) : M ≤ t := by
-    exact_mod_cast (show (M : ℝ) ≤ t by linarith only [hs,h])
+  have hsep (t : ℕ) (_ : t ∣ L) (_ : Odd (L / t)) (h : 2 * (d * n / 4) < t) : M ≤ t := by
+    exact_mod_cast (show (M : ℝ) ≤ t by linarith only [hs, h])
   have hprod' : b * (r * (4 * (4 / n ^ 2))) ≤ u * d ^ 2 / 2 := by
     field_simp at hprod ⊢
     linarith only [hprod]
@@ -56,7 +56,7 @@ theorem exists_tower_plane
     linarith only [hpow]
   refine A.exists_excitations (P 0).unit fun m v W ↦ ?_
   rcases TwistedOrbit.count_plane P hvar W hS h₂ hd.le hu hb.le hr.le (by positivity)
-    (by positivity : 0 ≤ d ^ 2 / (M : ℝ)) hL (by positivity : 0 ≤ d*n/4)
+    (by positivity : 0 ≤ d ^ 2 / (M : ℝ)) hL (by positivity : 0 ≤ d * n / 4)
     hstep hsep hprod' hpow' with h | h
   · rw [Fintype.card_fin, ← mul_div_assoc, le_div_iff₀ (by positivity)] at h
     apply (mul_le_mul_iff_right₀ (show 0 < d ^ 2 by positivity)).mp
