@@ -6,11 +6,28 @@ Authors: LGTLean contributors
 import LGTLean.Net.Krylov.RatioCoefficients
 
 /-!
-# A slope test for the four-term ratio map
+# Comparison of two consecutive values of a fractional map
 
-The numerator grows and the denominator decreases. Two local
-polynomial bounds control their combined effect. The weights
-three and five split a relative increment between the two.
+The ratios of a four-term recurrence satisfy `r = (p + u a) / (q + v c)`, where `a` and `c` are the
+values at the neighbouring sites. Let `u, p` be the coefficients of the numerator at one site and
+`U, P` those at the next. This file bounds the growth of the numerators and combines it with the
+corresponding bound for the denominators.
+
+Suppose `0 ≤ u`, `0 < U`, `0 < p < P`, `0 < q`, `u P ≤ U p` (`Growth u U p P q`), and let the
+values `a ≥ b ≥ 0` at the two sites satisfy `p b ≤ 2 q` and `u a ≤ U b` (`Admissible u U p q a b`).
+Then `p + u a < P + U b`. If for `0 < L < H` and a number `k` the polynomial inequality
+
+  `4 (H + L) ((P - p) p + 2 (U - u) q) ≤ k (H - L) (p² + 2 u q)`
+
+holds (`Slope u U p P q L H k`), then `P + U b ≤ (1 + k (H - L) / (4 (H + L))) (p + u a)`. A bound
+with `k = 3` for one factor and with `k = 5` for the other give a total relative change smaller
+than `H / L`.
+
+## Main results
+
+* `ManyBody.FourTerm.Growth.rise`, `ManyBody.FourTerm.Growth.limit`: lower and upper bound on the
+  growth.
+* `ManyBody.FourTerm.combine_slopes`: the combination of two such bounds.
 -/
 
 open Finset
@@ -19,23 +36,35 @@ noncomputable section
 
 namespace ManyBody.FourTerm
 
-/-- Conditions on the two rows in one orientation. -/
+/-- Conditions on the coefficients `u, p` and `U, P` at two consecutive sites, with `q` the
+coefficient in the other part of the fraction at the first site. -/
 structure Growth (u U p P q : ℝ) : Prop where
+  /-- The first coefficient of the neighbouring value is nonnegative. -/
   small : 0 ≤ u
+  /-- The second coefficient of the neighbouring value is positive. -/
   pos : 0 < U
+  /-- The first constant term is positive. -/
   start : 0 < p
+  /-- The constant terms increase. -/
   increase : p < P
+  /-- The coefficient `q` is positive. -/
   other : 0 < q
+  /-- The ratio of the constant terms is at most that of the coefficients: `u P ≤ U p`. -/
   compare : u * P ≤ U * p
 
-/-- The input to one side of a two-row comparison. -/
+/-- Conditions on the neighbouring values `a`, `b` entering at two consecutive sites. -/
 structure Admissible (u U p q a b : ℝ) : Prop where
+  /-- The second value is nonnegative. -/
   pos : 0 ≤ b
+  /-- The values decrease. -/
   order : b ≤ a
+  /-- The second value is at most `2 q / p`. -/
   bound : p * b ≤ 2 * q
+  /-- The products with the coefficients increase: `u a ≤ U b`. -/
   weighted : u * a ≤ U * b
 
-/-- A polynomial sufficient condition. -/
+/-- The inequality `4 (H + L) ((P - p) p + 2 (U - u) q) ≤ k (H - L) (p² + 2 u q)`, a sufficient
+condition for the relative growth of `p + u a` to be at most `k (H - L) / (4 (H + L))`. -/
 def Slope (u U p P q L H k : ℝ) : Prop :=
   4 * (H + L) * ((P - p) * p + 2 * (U - u) * q) ≤ k * (H - L) * (p * p + 2 * u * q)
 
@@ -50,11 +79,14 @@ variable (h : Growth u U p P q) (v : Admissible u U p q a b)
 
 include h v
 
+/-- The expression `p + u a` is positive and strictly increases from one site to the next. -/
 theorem rise :
     0 < p + u * a ∧ p + u * a < P + U * b :=
   ⟨add_pos_of_pos_of_nonneg h.start (mul_nonneg h.small (v.pos.trans v.order)),
     add_lt_add_of_lt_of_le h.increase v.weighted⟩
 
+/-- Under the polynomial condition `Slope`, the relative growth of `p + u a` is at most
+`k (H - L) / (4 (H + L))`. -/
 theorem limit (hL : 0 < L) (hH : L < H) (hc : Slope u U p P q L H k) :
     P + U * b ≤ (1 + k * ((H - L) / (H + L)) / 4) * (p + u * a) := by
   let m := p * p + 2 * u * q
@@ -82,7 +114,8 @@ theorem limit (hL : 0 < L) (hH : L < H) (hc : Slope u U p P q L H k) :
 
 end Growth
 
-/-- The two relative increments together still cost less than H/L. -/
+/-- If `R / r ≤ 1 + 3 t / 4` and `S / s ≤ 1 + 5 t / 4`, where `t = (H - L) / (H + L)` and
+`0 < L < H`, then `(R S) / (r s) < H / L`. -/
 theorem combine_slopes {r R s S : ℝ} (hL : 0 < L) (hH : L < H)
     (hr : 0 < r) (hR : 0 < R) (hs : 0 < s) (hS : 0 < S)
     (ha : R ≤ (1 + 3 * ((H - L) / (H + L)) / 4) * r)

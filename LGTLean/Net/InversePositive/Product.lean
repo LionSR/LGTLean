@@ -6,10 +6,25 @@ Authors: LGTLean contributors
 import LGTLean.Net.InversePositive.Inverse
 
 /-!
-# The bottom of a product of two inverse-positive matrices
+# The smallest positive eigenvalue of a product of two inverse-positive matrices
 
-The matrices may be positive in different inner products. In
-particular the proof does not assume a common diagonal symmetrizer.
+Let `A` and `B` be irreducible real matrices with nonpositive off-diagonal entries (`ConnectedZ`),
+all of whose real eigenvalues are positive (`PositiveRoots`). Then, if the index set is nonempty,
+`A * B` has a smallest positive eigenvalue `l`, its eigenspace is one-dimensional and is spanned by
+a strictly positive vector `v` (`IsBottom (A * B) l v`). The factors need not be symmetric, nor be
+symmetric for a common inner product.
+
+Indeed `(A * B)⁻¹ = B⁻¹ A⁻¹` has strictly positive entries, and the Perron–Frobenius theorem, which
+enters as the hypothesis `PerronFor ι`, applies to it.
+
+## Main definitions
+
+* `ManyBody.InversePositive.IsBottom`.
+
+## Main results
+
+* `ManyBody.InversePositive.exists_bottom`: matrices with positive inverse.
+* `ManyBody.InversePositive.ConnectedZ.product`: products.
 -/
 
 open Matrix Finset
@@ -20,15 +35,21 @@ namespace ManyBody.InversePositive
 
 variable {ι : Type*} [Fintype ι] {A B : Matrix ι ι ℝ} {x y : ι → ℝ}
 
-/-- A positive eigenvector spanning the bottom eigenspace. The lower
-bound is for positive real roots and requires no spectral regularity. -/
+/-- The number `l > 0` is the smallest positive real eigenvalue of `A`, and its eigenspace is
+spanned by the strictly positive vector `v`. Negative and complex eigenvalues are not excluded. -/
 structure IsBottom (A : Matrix ι ι ℝ) (l : ℝ) (v : ι → ℝ) : Prop where
+  /-- The eigenvalue is positive. -/
   pos : 0 < l
+  /-- The eigenvector is strictly positive. -/
   strict : ∀ i, 0 < v i
+  /-- The eigenvalue equation. -/
   eigen : A *ᵥ v = l • v
+  /-- Every positive real eigenvalue is at least `l`. -/
   least : ∀ r : ℝ, 0 < r → ∀ w : ι → ℝ, w ≠ 0 → A *ᵥ w = r • w → l ≤ r
+  /-- The eigenspace is one-dimensional. -/
   simple : ∀ w : ι → ℝ, A *ᵥ w = l • w → ∃ t : ℝ, w = t • v
 
+/-- A matrix with positive entries maps nonzero nonnegative vectors to strictly positive ones. -/
 theorem mulVec_pos (h : ∀ i j, 0 < A i j) (hx : 0 ≤ x) (hne : x ≠ 0) (i : ι) :
     0 < (A *ᵥ x) i := by
   obtain ⟨k, hk⟩ := Function.ne_iff.mp hne
@@ -38,12 +59,16 @@ theorem mulVec_pos (h : ∀ i j, 0 < A i j) (hx : 0 ≤ x) (hne : x ≠ 0) (i : 
 
 variable [DecidableEq ι]
 
+/-- An eigenvector of an invertible matrix at `r ≠ 0` is an eigenvector of the inverse at `r⁻¹`. -/
 theorem inv_eigen (hA : IsUnit A.det) {r : ℝ} (hr : r ≠ 0) (he : A *ᵥ x = r • x) :
     A⁻¹ *ᵥ x = r⁻¹ • x := by
   have h := congrArg (A⁻¹ *ᵥ ·) he
   rw [mulVec_mulVec, nonsing_inv_mul _ hA, one_mulVec, mulVec_smul] at h
   rw [← inv_smul_smul₀ hr (A⁻¹ *ᵥ x), ← h]
 
+/-- Assume the Perron–Frobenius theorem `PerronFor ι`. An invertible matrix whose inverse has
+strictly positive entries has a smallest positive eigenvalue, with a one-dimensional eigenspace
+spanned by a strictly positive vector. -/
 theorem exists_bottom [Nonempty ι] (pf : PerronFor ι) (hA : IsUnit A.det)
     (hp : ∀ i j, 0 < A⁻¹ i j) : ∃ l v, IsBottom A l v := by
   obtain ⟨r, v, hv, hv₀, hv', hmax, hs⟩ := pf A⁻¹ fun i j ↦ (hp i j).le
@@ -67,6 +92,9 @@ theorem exists_bottom [Nonempty ι] (pf : PerronFor ι) (hA : IsUnit A.det)
     simpa only [inv_inv] using inv_eigen hA (inv_ne_zero hr.ne') he
 
 omit [DecidableEq ι] in
+/-- Assume the Perron–Frobenius theorem `PerronFor ι`. The product of two irreducible Z-matrices
+with positive real eigenvalues has a smallest positive eigenvalue, with a one-dimensional eigenspace
+spanned by a strictly positive vector. -/
 theorem ConnectedZ.product [Nonempty ι] (hA : ConnectedZ A) (hB : ConnectedZ B)
     (ha : PositiveRoots A) (hb : PositiveRoots B) (pf : PerronFor ι) :
     ∃ l v, IsBottom (A * B) l v := by

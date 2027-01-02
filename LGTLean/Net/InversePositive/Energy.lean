@@ -6,11 +6,23 @@ Authors: LGTLean contributors
 import LGTLean.Net.InversePositive.ColumnEstimate
 
 /-!
-# An energy comparison for nonsymmetric matrices
+# A strictly negative quadratic form from diagonal dominance
 
-Diagonal dominance is imposed on the symmetric part. Symmetrizing
-before taking absolute values retains cancellation between opposite
-diagonals. No diagonalizability assumption is used.
+For a real matrix `A`, not necessarily symmetric, and `r : ℝ`, suppose that
+
+  `2 (r + A i i) + ∑ j ≠ i, |A i j + A j i| < 0`   for every `i`   (`NegativeEnergy A r`).
+
+By Gershgorin's theorem the eigenvalues of the symmetric part of `A` are then smaller than `-r`,
+that is, `⟪A x, x⟫ < -r ‖x‖²` for `x ≠ 0` (`NegativeEnergy.bound`). The absolute values are taken
+after adding `A i j` and `A j i`, which keeps cancellations between the two.
+
+## Main definitions
+
+* `ManyBody.InversePositive.NegativeEnergy`.
+
+## Main results
+
+* `ManyBody.InversePositive.NegativeEnergy.bound`.
 -/
 
 open Matrix Finset
@@ -21,7 +33,7 @@ namespace ManyBody.InversePositive
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι] {A : Matrix ι ι ℝ} {r : ℝ}
 
-/-- Twice the off-diagonal magnitudes of the symmetric part. -/
+/-- The number `|A i j + A j i|` for `i ≠ j`, and zero for `i = j`. -/
 def combined (A : Matrix ι ι ℝ) (i j : ι) := if i = j then 0 else |A i j + A j i|
 
 omit [Fintype ι] in
@@ -30,7 +42,7 @@ theorem combined_symm (A : Matrix ι ι ℝ) (i j : ι) : combined A i j = combi
   · rw [h]
   · simp [combined, h, Ne.symm h, add_comm]
 
-/-- The symmetric part has Gershgorin upper bound strictly below `-r`. -/
+/-- The condition `2 (r + A i i) + ∑ j ≠ i, |A i j + A j i| < 0` for every `i`. -/
 def NegativeEnergy (A : Matrix ι ι ℝ) (r : ℝ) :=
   ∀ i, 2 * (r + A i i) + ∑ j, combined A i j < 0
 
@@ -50,6 +62,7 @@ private theorem term (A : Matrix ι ι ℝ) (x : ι → ℝ) (i j : ι) :
   · rw [abs_of_nonpos h]
     linarith only [mul_nonpos_of_nonpos_of_nonneg h (sq_nonneg (x i + x j))]
 
+/-- Under `NegativeEnergy A r`, `∑ i, (A x) i * x i < -r * ∑ i, x i²` for every `x ≠ 0`. -/
 theorem NegativeEnergy.bound (h : NegativeEnergy A r) {x : ι → ℝ} (hx : x ≠ 0) :
     ∑ i, (A *ᵥ x) i * x i < -(r * ∑ i, x i ^ 2) := by
   have hu := sum_le_sum (s := univ) fun i _ ↦ sum_le_sum (s := univ) fun j _ ↦ term A x i j

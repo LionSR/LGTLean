@@ -8,10 +8,26 @@ import Mathlib.Basic.Real.Basic
 import Mathlib.Tactic.Linarith
 
 /-!
-# A maximum principle in an arbitrary basis
+# A maximum principle for irreducible matrices with nonpositive off-diagonal entries
 
-The matrix need not be Hermitian in the coordinate inner product.
-A single positive supersolution suffices for the comparison argument.
+A real square matrix `A` is called a connected Z-matrix here (`ConnectedZ A`) if its off-diagonal
+entries are nonpositive and it is irreducible: the only nonempty set `Z` of indices that contains
+`j` whenever `i ∈ Z` and `A i j < 0` is the whole index set. No symmetry is assumed.
+
+Two statements are proved. If `x ≥ 0`, `x ≠ 0` and `(A x) i ≥ 0` wherever `x i = 0`, then `x > 0`.
+And if there is a vector `y > 0` with `A y > 0`, then `A x ≥ 0` implies `x ≥ 0`: consider the
+minimum of the ratios `x i / y i`. A matrix on `Fin n` with nonpositive off-diagonal entries and
+strictly negative entries on the first diagonals above and below the main one is a connected
+Z-matrix.
+
+## Main definitions
+
+* `ManyBody.InversePositive.ConnectedZ`.
+
+## Main results
+
+* `ManyBody.InversePositive.ConnectedZ.strong`, `ManyBody.InversePositive.ConnectedZ.maximum`,
+  `ManyBody.InversePositive.connectedZ_fin`.
 -/
 
 open Matrix Finset
@@ -24,19 +40,22 @@ variable {ι : Type*} [Fintype ι] {A B : Matrix ι ι ℝ} {x y : ι → ℝ}
 
 /-- An irreducible matrix with nonpositive off-diagonal entries. -/
 structure ConnectedZ {ι : Type*} (A : Matrix ι ι ℝ) : Prop where
+  /-- The off-diagonal entries are nonpositive. -/
   off : ∀ i j, i ≠ j → A i j ≤ 0
+  /-- A nonempty set of indices containing `j` whenever it contains `i` and `A i j < 0` is the
+  whole index set. -/
   connected : ∀ Z : Set ι, Z.Nonempty →
     (∀ i ∈ Z, ∀ j, A i j < 0 → j ∈ Z) → Z = Set.univ
 
 omit [Fintype ι] in
+/-- If `x ≥ 0` and `x i = 0`, all terms of `(A x) i` are nonpositive. -/
 theorem ConnectedZ.term_nonpos (h : ConnectedZ A) (hx : 0 ≤ x) {i : ι}
     (hi : x i = 0) (j : ι) : A i j * x j ≤ 0 := by
   by_cases he : i = j
   · rw [← he, hi, mul_zero]
   · exact mul_nonpos_of_nonpos_of_nonneg (h.off i j he) (hx j)
 
-/-- A nonnegative supersolution at the zeros is either strictly positive
-or identically zero. This form also applies to nonnegative eigenvectors. -/
+/-- A vector `x ≥ 0`, `x ≠ 0`, with `(A x) i ≥ 0` at every zero `i` of `x`, is strictly positive. -/
 theorem ConnectedZ.strong (h : ConnectedZ A) (hx : 0 ≤ x) (hne : x ≠ 0)
     (hz : ∀ i, x i = 0 → 0 ≤ (A *ᵥ x) i) : ∀ i, 0 < x i := by
   intro i
@@ -52,7 +71,7 @@ theorem ConnectedZ.strong (h : ConnectedZ A) (hx : 0 ≤ x) (hne : x ≠ 0)
   ext j
   exact (show j ∈ {k | x k = 0} by rw [he]; exact Set.mem_univ j)
 
-/-- Scale by a positive test vector and compare at a minimum of the ratios. -/
+/-- If `A y > 0` for some `y > 0`, then `A x ≥ 0` implies `x ≥ 0`. -/
 theorem ConnectedZ.maximum [Nonempty ι] (h : ConnectedZ A)
     (hy : ∀ i, 0 < y i) (hAy : ∀ i, 0 < (A *ᵥ y) i) (hx : 0 ≤ A *ᵥ x) : 0 ≤ x := by
   obtain ⟨i, hi⟩ := Finite.exists_min fun j ↦ x j / y j
@@ -65,6 +84,8 @@ theorem ConnectedZ.maximum [Nonempty ι] (h : ConnectedZ A)
   have hr : 0 ≤ r := nonneg_of_mul_nonneg_left ((hx i).trans (sub_nonpos.mp ha)) (hAy i)
   exact (smul_nonneg hr (fun j ↦ (hy j).le : 0 ≤ y)).trans (sub_nonneg.mp hz)
 
+/-- A matrix on `Fin n` with nonpositive off-diagonal entries and negative entries at `(i, i ± 1)`
+is a connected Z-matrix. -/
 theorem connectedZ_fin {n : ℕ} {M : Matrix (Fin n) (Fin n) ℝ}
     (h₁ : ∀ i j, i ≠ j → M i j ≤ 0)
     (h₂ : ∀ i j : Fin n, i.val + 1 = j.val ∨ j.val + 1 = i.val → M i j < 0) :

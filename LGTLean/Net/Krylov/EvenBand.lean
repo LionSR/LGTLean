@@ -7,11 +7,23 @@ Authors: LGTLean contributors
 import LGTLean.Net.Krylov.Shooting
 
 /-!
-# Moving an even number of columns preserves the sign
+# The determinant formula for band matrices of even bandwidth
 
-The column permutation for even bandwidth is a square. For a shifted matrix the outer pivots are
-independent of the spectral parameter, so this gives a determinant formula without a sign or any
-division by the parameter.
+For an `n × n` matrix `M` with `n = m + w`, moving the first `w` columns to the end is a
+permutation of sign `(-1) ^ (m * w)`. If `w` is even and positive this sign is one, so that the
+formula `IsBand.det_shoot` reads
+
+  `det M = (∏ i < m, M i (i + w)) * det (shoot h M d)`.
+
+Here `IsBand w M d` says that `M` has bandwidth `w` and units on its outermost upper diagonal, with
+inverses `d`; `rows` and `columns` are the two splittings of the index set; and `shoot h M d` is
+the `w × w` matrix of residuals of the last `w` equations after solving the first `m` by forward
+substitution.
+
+## Main results
+
+* `ManyBody.Band.rotationSign_even`: the sign is one for even `w > 0`.
+* `ManyBody.Band.IsBand.det_shoot_even`: the formula without sign.
 -/
 
 open Matrix Finset
@@ -27,6 +39,7 @@ theorem rows_inr (h : n = m + w) (i : Fin w) :
 theorem columns_inr (h : n = m + w) (i : Fin w) :
     (columns h (.inr i)).val = i.val := rfl
 
+/-- Moving an even number `w > 0` of columns to the end is an even permutation. -/
 theorem rotationSign_even (h : n = m + w) (hw : 0 < w) (he : Even w) :
     rotationSign h = 1 := by
   obtain ⟨k, rfl⟩ := he
@@ -48,6 +61,9 @@ theorem rotationSign_even (h : n = m + w) (hw : 0 < w) (he : Even w) :
   rw [rotationSign, hc, Equiv.Perm.sign_trans_trans_symm, Equiv.Perm.sign_trans,
     Int.units_mul_self]
 
+/-- For even `w > 0`, the determinant of a matrix of bandwidth `w` with units on the outermost
+upper diagonal is the product of these units times the determinant of the `w × w` residual
+matrix. -/
 theorem IsBand.det_shoot_even {M : Matrix (Fin n) (Fin n) R} {d : Fin n → Fin n → R}
     (hM : IsBand w M d) (h : n = m + w) (hw : 0 < w) (he : Even w) :
     M.det = (∏ i : Fin m, M (rows h (.inl i)) (columns h (.inl i))) * (shoot h M d).det := by

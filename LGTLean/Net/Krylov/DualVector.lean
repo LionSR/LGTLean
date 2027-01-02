@@ -6,12 +6,24 @@ Authors: LGTLean contributors
 import LGTLean.Net.Krylov.NormalizedKernel
 
 /-!
-# A second band solve for the dual vector
+# The normalized left kernel vector of a band matrix
 
-Use reflection after transposition to retain the original
-pivot diagonal. A rank-one update gives uniqueness for the dual
-normalization. The inner product, if any, plays no role in the
-algorithm.
+Let `M` be an `n × n` band matrix over a field with invertible outermost upper diagonal, and let `v`
+be a vector. Suppose that `f` and `g` are linear functionals such that `f` vanishes on no nonzero
+vector of `ker M`, `g ∘ M = 0` and `g v = 1`. Then `g` is the only left kernel vector of `M` with
+`g v = 1`. In the application `v` spans the kernel of `M = μ - A`, and `g` is the dual eigenvector
+of `A`.
+
+To compute `g` by the recurrence for band matrices, `M` is transposed and both index orders are
+reversed (`reflected`). This matrix has the same bandwidth, and the entries on its outermost upper
+diagonal are those of `M`. The normalized kernel vector of `reflected M` for the functional
+`x ↦ ∑ i, x (rev i) * v i` (`pairing`), read backwards, is `dualVector h M d v`. For this the field
+carries a star operation with `∑ i, star (x i) * x i ≠ 0` for `x ≠ 0`, for instance `ℝ` or `ℂ`.
+
+## Main results
+
+* `ManyBody.Band.IsBand.reflected`: the reflected matrix is again a band matrix of the same width.
+* `ManyBody.Band.IsBand.dual_eval`: `dualVector h M d v ⬝ᵥ y = g y` for all `y`.
 -/
 
 open Matrix Finset
@@ -23,23 +35,26 @@ namespace ManyBody.Band
 variable {K : Type*} [Field K] {n m w : ℕ} (M : Matrix (Fin n) (Fin n) K)
   (d : Fin n → Fin n → K) (v : Fin n → K)
 
-/-- Transpose, then reverse both indices. -/
+/-- The transpose of `M` with both index orders reversed: `reflected M i j = M (rev j) (rev i)`. -/
 def reflected := Mᵀ.submatrix Fin.revPerm Fin.revPerm
 
+/-- The inverses of the outer entries of `reflected M`, given the inverses `d` of those of `M`. -/
 def reversePivots (i j : Fin n) := d j.rev i.rev
 
+/-- The reflected matrix acts on column vectors as `M` acts on row vectors, up to reversal. -/
 theorem reflected_action (x : Fin n → K) :
     reflected M *ᵥ x = ((x ∘ Fin.rev) ᵥ* M) ∘ Fin.rev := by
   rw [reflected, Matrix.submatrix_mulVec_equiv, Matrix.mulVec_transpose]
   rfl
 
+/-- The reflected matrix has the same bandwidth and invertible outer entries. -/
 theorem IsBand.reflected {M : Matrix (Fin n) (Fin n) K} {d : Fin n → Fin n → K}
     (hM : IsBand w M d) : IsBand w (Band.reflected M) (reversePivots d) where
   right i j h := hM.right j.rev i.rev (by rw [Fin.val_rev, Fin.val_rev]; omega)
   left i j h := hM.left j.rev i.rev (by rw [Fin.val_rev, Fin.val_rev]; omega)
   pivot i j h := hM.pivot j.rev i.rev (by rw [Fin.val_rev, Fin.val_rev]; omega)
 
-/-- Normalization for the reflected problem. -/
+/-- The linear functional `x ↦ ∑ i, x (rev i) * v i`, the pairing with `v` after reversal. -/
 def pairing : (Fin n → K) →ₗ[K] K where
   toFun x := (x ∘ Fin.rev) ⬝ᵥ v
   map_add' _ _ := add_dotProduct _ _ _
@@ -47,6 +62,8 @@ def pairing : (Fin n → K) →ₗ[K] K where
 
 theorem pairing_apply (x : Fin n → K) : pairing v x = (x ∘ Fin.rev) ⬝ᵥ v := rfl
 
+/-- A linear functional on `K^n` is the pairing with the vector of its values on the unit
+vectors. -/
 theorem functional_row (g : (Fin n → K) →ₗ[K] K) (x : Fin n → K) :
     (fun i ↦ g (Pi.single i 1)) ⬝ᵥ x = g x := by
   have hx : ∑ i, Pi.single i (x i) = x := by
@@ -65,6 +82,8 @@ variable {M v} {f g : (Fin n → K) →ₗ[K] K}
   (hg : ∀ x, g (M *ᵥ x) = 0) (hv : g v = 1)
 
 include hf hg hv in
+/-- Suppose `f` vanishes on no nonzero vector of `ker M`, `g ∘ M = 0` and `g v = 1`. Then a vector
+in the kernel of `reflected M` whose pairing with `v` is zero vanishes. -/
 theorem dual_detect (x : Fin n → K) (hx : reflected M *ᵥ x = 0) (hp : pairing v x = 0) :
     x = 0 := by
   let T := M.mulVecLin + f.smulRight v
@@ -91,13 +110,16 @@ theorem dual_detect (x : Fin n → K) (hx : reflected M *ᵥ x = 0) (hp : pairin
 
 variable (h : n = m + w) [StarRing K]
 
-/-- Left eigenvector, in the original index order. -/
+/-- The left kernel vector of `M` normalized by its pairing with `v`, in the original index order,
+computed from the band recurrence for the reflected matrix. -/
 def dualVector (M : Matrix (Fin n) (Fin n) K) (d : Fin n → Fin n → K) (v : Fin n → K) :=
   normalized h (reflected M) (reversePivots d) (pairing v) ∘ Fin.rev
 
 variable [PartialOrder K] [StarOrderedRing K] [IsProperStar K] {d : Fin n → Fin n → K}
 
 include hf hg hv in
+/-- Under the hypotheses of `dual_detect`, for a band matrix `M`, the vector `dualVector h M d v`
+represents the functional `g`. -/
 theorem IsBand.dual_eval (hM : IsBand w M d) (y : Fin n → K) :
     dualVector h M d v ⬝ᵥ y = g y := by
   let z := fun i ↦ g (Pi.single i 1)

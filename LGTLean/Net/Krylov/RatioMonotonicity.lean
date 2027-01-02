@@ -6,12 +6,35 @@ Authors: LGTLean contributors
 import LGTLean.Net.Krylov.RatioSlope
 
 /-!
-# A cone of increasing ratios with two upper bounds
+# Inequalities preserved by the ratio map of a four-term recurrence
 
-After the rising and falling factors are removed, the ratios
-increase. They grow strictly more slowly than either of the two
-volume factors changes. The two tests are the same upon reversing
-the orientation.
+For coefficients `D : RatioData n`, that is, for positive sequences `X, Y, p, q` with
+`X 0 = Y (n+1) = 0`, the ratios `r i = X (i+1) z (i+1) / (Y i z i)` of a positive solution `z` of
+the corresponding four-term equations satisfy
+`r i = (p i + X i / r (i-1)) / (q i + Y (i+1) r (i+1))`. Normalized ratios `u` and the ratios
+`r = D.raw u` differ by the factor `p i / q i`, and the map in terms of `u` is `D.weights.update`.
+
+The file shows that this map takes the inequalities
+
+  `r i ≤ r (i+1)`,  `X (i+1) r (i+1) ≤ X (i+2) r i`,  `Y (i+1) r (i+1) ≤ Y i r i`
+
+(`Shape (· ≤ ·)`, for `i < n`) to the corresponding strict ones, provided that `u i` and `1 / u i`
+are at most `16/15` and that every two consecutive rows satisfy polynomial inequalities in their
+coefficients (`Regular`). For the increasing direction (`Forward`) these are `p i < p (i+1)`,
+`X i p (i+1) ≤ X (i+1) p i`, `X (i+1) < X (i+2)` and two bounds `Slope` on the relative growth of
+numerators and denominators; the conditions for the decreasing direction are the same with `X`, `p`
+and `Y`, `q` exchanged.
+
+## Main definitions
+
+* `ManyBody.FourTerm.RatioData.Regular`: the conditions on consecutive rows.
+* `ManyBody.FourTerm.RatioData.Shape`: the inequalities on the ratios.
+
+## Main results
+
+* `ManyBody.FourTerm.RatioData.Regular.start`: the constant normalized sequence satisfies the
+  inequalities.
+* `ManyBody.FourTerm.RatioData.Regular.step`: the map preserves them, with strict inequalities.
 -/
 
 open Finset
@@ -20,15 +43,23 @@ noncomputable section
 
 namespace ManyBody.FourTerm
 
-/-- One orientation of the two-row test. -/
+/-- The conditions on two consecutive rows, read in one direction. Here `u, U, W` are three
+consecutive factors of one kind and `v, V` two consecutive ones of the other kind, listed in the
+reading direction; `p, P` and `q, Q` are the remaining coefficients of the two rows. -/
 structure Forward (u U W v V p P q Q : ℝ) : Prop where
+  /-- The growth conditions for the numerators. -/
   first : Growth u U p P q
+  /-- The factors `U`, `W` strictly increase. -/
   larger : U < W
+  /-- The bound on the relative growth of the numerators, with the constant `3`. -/
   num : Slope u U p P q U W 3
+  /-- The bound on the relative decrease of the denominators, with the constant `5`. -/
   den : Slope V v Q q P U W 5
 
 variable {u U W w v V p P q Q a b c d : ℝ}
 
+/-- If two consecutive rows satisfy the conditions in both directions, the new ratios `r`, `R` at
+the two sites satisfy `r < R`, `U R < W r` and `v R < w r`. -/
 theorem Forward.advance (h : Forward u U W v V p P q Q)
     (g : Forward V v w U u Q q P p) (h₁ : Admissible u U p q a b) (h₂ : Admissible V v Q P d c) :
     let r := (p + u * a) / (q + v * c)
@@ -55,7 +86,7 @@ namespace RatioData
 
 variable {n : ℕ} (D : RatioData n)
 
-/-- Two consecutive rows read in both directions. -/
+/-- Every two consecutive rows satisfy the conditions `Forward` in both directions of reading. -/
 def Regular : Prop :=
   ∀ i, i < n →
     Forward (D.x i) (D.x (i + 1)) (D.x (i + 2)) (D.y (i + 1)) (D.y (i + 2))
@@ -63,7 +94,8 @@ def Regular : Prop :=
     Forward (D.y (i + 2)) (D.y (i + 1)) (D.y i) (D.x (i + 1)) (D.x i)
       (D.q (i + 1)) (D.q i) (D.p (i + 1)) (D.p i)
 
-/-- The closed cone, or its strict version, on the raw ratios. -/
+/-- The ratios `r` satisfy, for `i < n` and a relation `rel` (`≤` or `<`), `r i` versus `r (i+1)`,
+`X (i+1) r (i+1)` versus `X (i+2) r i`, and `Y (i+1) r (i+1)` versus `Y i r i`. -/
 def Shape (rel : ℝ → ℝ → Prop) (r : ℕ → ℝ) : Prop :=
   ∀ i, i < n → rel (r i) (r (i + 1)) ∧
     rel (D.x (i + 1) * r (i + 1)) (D.x (i + 2) * r i) ∧
@@ -74,13 +106,16 @@ variable {D} {r : ℕ → ℝ}
 theorem Shape.weak (h : D.Shape (· < ·) r) : D.Shape (· ≤ ·) r :=
   fun i hi ↦ ⟨(h i hi).1.le, (h i hi).2.1.le, (h i hi).2.2.le⟩
 
+/-- The ratios `p i / q i`, which belong to the constant normalized sequence one, satisfy the
+strict inequalities. -/
 theorem Regular.start (h : D.Regular) : D.Shape (· < ·) (D.raw (D.weights.iterate 0)) := by
   intro i hi
   obtain ⟨ha, hb⟩ := h i hi
   have hh := ha.advance hb (Admissible.zero ha.first.other) (Admissible.zero hb.first.other)
   simpa only [raw, Interaction.iterate, mul_one, mul_zero, add_zero] using hh
 
-/-- An adjacent pair of inputs in the forward direction. -/
+/-- The reciprocal ratios at `i - 1` and `i` are admissible inputs for the comparison of the
+numerators of two consecutive sites. -/
 theorem Shape.prev (h : D.Shape (· ≤ ·) (D.raw r)) (hr : Balanced n r) {i : ℕ} (hi : i ≤ n) :
     Admissible (D.x i) (D.x (i + 1)) (D.p i) (D.q i)
       (D.raw r (i - 1))⁻¹ (D.raw r i)⁻¹ := by
@@ -104,7 +139,8 @@ theorem Shape.prev (h : D.Shape (· ≤ ·) (D.raw r)) (hr : Balanced n r) {i : 
   · rw [← div_eq_mul_inv, ← div_eq_mul_inv, div_le_div_iff₀ hq hp]
     exact h₁.2
 
-/-- The other input uses the following site and its successor. -/
+/-- The ratios at `i + 2` and `i + 1` are admissible inputs for the comparison of the denominators
+of two consecutive sites. -/
 theorem Shape.next (h : D.Shape (· ≤ ·) (D.raw r)) (hr : Balanced n r) {i : ℕ} (hi : i < n) :
     Admissible (D.y (i + 2)) (D.y (i + 1)) (D.q (i + 1)) (D.p (i + 1))
       (D.raw r (min (i + 2) n)) (D.raw r (i + 1)) := by
@@ -126,6 +162,8 @@ theorem Shape.next (h : D.Shape (· ≤ ·) (D.raw r)) (hr : Balanced n r) {i : 
     _ ≤ D.p (i + 1) * 2 := mul_le_mul_of_nonneg_left (by linarith only [h₂]) hp'.le
     _ = _ := mul_comm _ _
 
+/-- If the ratios belonging to `r` satisfy the weak inequalities, and `r` and its reciprocal are at
+most `16/15`, the ratios belonging to the updated sequence satisfy the strict inequalities. -/
 theorem Regular.step (h : D.Regular) (hr : Balanced n r) (hc : D.Shape (· ≤ ·) (D.raw r)) :
     D.Shape (· < ·) (D.raw (D.weights.update r)) := by
   intro i hi

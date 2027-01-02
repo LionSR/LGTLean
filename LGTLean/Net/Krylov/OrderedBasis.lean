@@ -8,12 +8,21 @@ import Mathlib.Order.Preorder.Finite
 import Mathlib.Basic.Real.Basic
 
 /-!
-# Uniqueness of an ordered normalised real eigenbasis
+# Uniqueness of an ordered and normalized real eigenbasis
 
-For a simple real spectrum, fix the decreasing order and specify a
-nonzero value of one linear functional on each column. The eigenbasis is
-then unique. We use this for the rescaling in the seventh Casimir problem
-in `docs/conjectures/seventh_casimir.md`.
+Let `A` be a real square matrix with a linearly ordered index set, and suppose that `V` and `W` are
+matrices of eigenvectors, `A V = V diag x` and `A W = W diag y`, with `V` invertible and with `x`
+and `y` strictly decreasing. If a linear functional `w` with all `w i ≠ 0` takes the value `w i` on
+the `i`th column of both `V` and `W`, then `x = y` and `V = W`.
+
+The distinct numbers `y i` are eigenvalues of `A`, which has exactly the eigenvalues `x i`; since
+both lists are decreasing they agree. The eigenspaces are then one-dimensional and the functional
+fixes the scalar. The theorem is used for the rescaling in the seventh Casimir problem in
+`docs/conjectures/seventh_casimir.md`.
+
+## Main results
+
+* `ManyBody.ordered_basis_unique`.
 -/
 
 open Matrix
@@ -24,6 +33,9 @@ namespace ManyBody
 
 variable {ι : Type*} [LinearOrder ι] [Fintype ι]
 
+/-- Two matrices `V`, `W` of eigenvectors of `A`, with `V` invertible, strictly decreasing
+eigenvalues and the same nonzero values `w i` of the functional `w` on the `i`th columns, are
+equal, and so are the eigenvalues. -/
 theorem ordered_basis_unique {A V W : Matrix ι ι ℝ} {x y w : ι → ℝ}
     (hv : IsUnit V) (hw : ∀ i, w i ≠ 0) (hnv : w ᵥ* V = w) (hnw : w ᵥ* W = w)
     (hx : StrictAnti x) (hy : StrictAnti y)

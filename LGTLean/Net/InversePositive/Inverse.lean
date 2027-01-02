@@ -7,12 +7,26 @@ import LGTLean.Net.InversePositive.Maximum
 import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
 
 /-!
-# Strict positivity of the inverse
+# Positivity of the inverse of an irreducible Z-matrix with positive real eigenvalues
 
-The only spectral input for the sign test is that every *real*
-eigenvalue is positive. Eigenvalues are taken in the given basis.
-The Perron input is supplied by QICLean, separately from this algebraic
-part so that the latter stays independent of the fixed point library.
+Let `A` be a nonempty real square matrix with nonpositive off-diagonal entries, irreducible
+(`ConnectedZ A`), and suppose that all its real eigenvalues are positive (`PositiveRoots A`). Then
+`A` is invertible and all entries of `A⁻¹` are strictly positive. The matrix need not be symmetric,
+and nothing is assumed about its complex eigenvalues.
+
+For a large number `s` the matrix `s - A` is nonnegative. By the Perron–Frobenius theorem its
+spectral radius is an eigenvalue with a nonnegative eigenvector `v`. This `v` is an eigenvector of
+`A` with positive eigenvalue and is strictly positive, so that the maximum principle applies. The
+Perron–Frobenius theorem enters as the hypothesis `PerronFor ι`, in order to keep this file
+independent of its proof.
+
+## Main definitions
+
+* `ManyBody.InversePositive.PositiveRoots`, `ManyBody.InversePositive.PerronFor`.
+
+## Main results
+
+* `ManyBody.InversePositive.ConnectedZ.inv_pos`.
 -/
 
 open Matrix Finset
@@ -21,7 +35,10 @@ noncomputable section
 
 namespace ManyBody.InversePositive
 
-/-- The part of Perron–Frobenius we use, isolated for import control. -/
+/-- The statement of the Perron–Frobenius theorem used here, for the index set `ι`: every
+nonnegative real matrix `M` has an eigenvalue `ρ` with a nonzero nonnegative eigenvector `v`, all
+real eigenvalues of `M` have absolute value at most `ρ`, and if `M` and `v` are strictly positive
+then the eigenspace at `ρ` is spanned by `v`. -/
 def PerronFor (ι : Type*) [Fintype ι] :=
   ∀ M : Matrix ι ι ℝ, (∀ i j, 0 ≤ M i j) →
     ∃ (ρ : ℝ) (v : ι → ℝ), v ≠ 0 ∧ 0 ≤ v ∧ M *ᵥ v = ρ • v ∧
@@ -31,12 +48,13 @@ def PerronFor (ι : Type*) [Fintype ι] :=
 
 variable {ι : Type*} [Fintype ι] {A B : Matrix ι ι ℝ} {x y : ι → ℝ}
 
-/-- Positivity only on real eigenpairs, allowing nonsymmetric matrices. -/
+/-- All real eigenvalues of `A` are positive. -/
 def PositiveRoots (A : Matrix ι ι ℝ) :=
   ∀ (r : ℝ) (v : ι → ℝ), v ≠ 0 → A *ᵥ v = r • v → 0 < r
 
 variable [DecidableEq ι]
 
+/-- A matrix whose real eigenvalues are all positive is invertible. -/
 theorem PositiveRoots.unit (ha : PositiveRoots A) : IsUnit A.det := by
   rw [isUnit_iff_ne_zero]
   intro he
@@ -46,6 +64,8 @@ theorem PositiveRoots.unit (ha : PositiveRoots A) : IsUnit A.det := by
 variable [Nonempty ι]
 
 omit [DecidableEq ι] in
+/-- An irreducible Z-matrix with positive real eigenvalues maps some strictly positive vector to a
+strictly positive one. -/
 theorem ConnectedZ.positive_vector (h : ConnectedZ A) (hp : PositiveRoots A)
     (pf : PerronFor ι) :
     ∃ v : ι → ℝ, (∀ i, 0 < v i) ∧ ∀ i, 0 < (A *ᵥ v) i := by
@@ -69,6 +89,8 @@ theorem ConnectedZ.positive_vector (h : ConnectedZ A) (hp : PositiveRoots A)
   rw [he, Pi.smul_apply, smul_eq_mul]
   exact mul_pos (hp _ v hv he) (hvp i)
 
+/-- The inverse of an irreducible Z-matrix with positive real eigenvalues has strictly positive
+entries, given the Perron–Frobenius theorem `PerronFor ι`. -/
 theorem ConnectedZ.inv_pos (h : ConnectedZ A) (hp : PositiveRoots A)
     (pf : PerronFor ι) : ∀ i j, 0 < A⁻¹ i j := by
   obtain ⟨v, hv, hv'⟩ := h.positive_vector hp pf

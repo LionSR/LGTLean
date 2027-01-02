@@ -7,12 +7,25 @@ import LGTLean.Net.Krylov.LocalVector
 import LGTLean.Net.LogConcavity.SearchCost
 
 /-!
-# A cost certificate for the local vector construction
+# The sizes of the local systems used to approximate a solution
 
-Count the total number of unknowns in all the tridiagonal-width
-local problems, including repeated reads. Each site uses a bounded
-number of ring operations in the two continuant sweeps. Integer
-bit sizes and the cost of forming physical kets are separate.
+For the coefficients `D : RatioData n` of a four-term system, the approximation of a positive
+solution near its maximum uses a bisection, in which each comparison needs the kernel vector of a
+local system, and one final local system. This file carries out these computations while adding up
+the numbers of unknowns of all local systems, including those visited repeatedly. The sum is at
+most `workBound n w δ`.
+
+Each unknown costs a bounded number of ring operations in the two passes over the rows. The sizes
+of the numbers are not part of the count.
+
+## Main definitions
+
+* `ManyBody.FourTerm.RatioData.solve`: the computation together with its count.
+
+## Main results
+
+* `ManyBody.FourTerm.RatioData.solve_spec`: its results agree with `D.seek` and
+  `D.compactVector w δ`, and its count is bounded.
 -/
 
 open Finset
@@ -27,18 +40,22 @@ open ManyBody.LogConcavity
 
 variable {n : ℕ} (D : RatioData n)
 
-/-- One exact comparison and the size of its local problem. -/
+/-- The comparison of the coordinates `i` and `i + 1` of a local kernel vector with margin
+`⌈log₇ (n+1)⌉`, and the number of unknowns of the local system. -/
 def probe (i : ℕ) : Bool × ℕ :=
   let k := Nat.clog 7 (n + 1)
   let v := D.localVector i 0 k
   (decide (v i ≤ v (i + 1)), spanRows n i 0 k + 2)
 
-/-- The search, the final vector, and the sum of the local problem sizes. -/
+/-- The site found by the bisection, the local vector around it, and the sum of the numbers of
+unknowns of all local systems. -/
 def solve (w : ℕ) (δ : ℝ) : ℕ × (ℕ → ℝ) × ℕ :=
   let a := scan D.probe (Nat.clog 2 (n + 1)) 0 (n + 1)
   let k := padding (w + 1) δ
   (a.1, D.localVector a.1 (w + 1) k, a.2 + (spanRows n a.1 (w + 1) k + 2))
 
+/-- The computation returns the site `D.seek` and the vector `D.compactVector w δ`, and the local
+systems have together at most `workBound n w δ` unknowns. -/
 theorem solve_spec (w : ℕ) (δ : ℝ) :
     (D.solve w δ).1 = D.seek ∧ (D.solve w δ).2.1 = D.compactVector w δ ∧
     (D.solve w δ).2.2 ≤ workBound n w δ := by

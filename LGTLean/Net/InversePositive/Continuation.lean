@@ -8,10 +8,21 @@ import Mathlib.Topology.Order.IntermediateValue
 import LGTLean.Net.InversePositive.Transmission
 
 /-!
-# Positivity along a continuous family of linear problems
+# Positivity along a continuous family of linear equations
 
-Only a first-zero exclusion on the closed orthant is needed.
-The family can be non-Hermitian.
+Let `F t`, `0 ≤ t ≤ σ`, be a continuous family of injective linear endomorphisms of `ℝ^ι`, `ι`
+finite, and `b ∈ ℝ^ι`. The equation `F t z = b` has a unique solution `z t`, which depends
+continuously on `t`. Let `P` be a set of coordinates such that
+
+* for `t = 0` the coordinates of the solution in `P` are positive, and
+* for every `t`, if the coordinates of the solution in `P` are nonnegative, they are positive.
+
+Then they are positive for `t = σ`: the set of parameters with positive coordinates is open and
+closed in the interval. No symmetry of `F t` is assumed.
+
+## Main results
+
+* `ManyBody.InversePositive.continuous_solve`, `ManyBody.InversePositive.continue_positive`.
 -/
 
 open Matrix Finset
@@ -22,7 +33,8 @@ namespace ManyBody.InversePositive
 
 variable {ι : Type*} [Finite ι] {σ : ℝ}
 
-/-- Solve a nonsingular family with a constant right-hand side. -/
+/-- A continuous family of injective linear maps and a fixed right-hand side have a continuous
+family of solutions. -/
 theorem continuous_solve {S : Type*} [TopologicalSpace S]
     (F : S → (ι → ℝ) →ₗ[ℝ] (ι → ℝ)) (b : ι → ℝ)
     (hc : ∀ z i, Continuous fun t ↦ F t z i)
@@ -47,7 +59,9 @@ theorem continuous_solve {S : Type*} [TopologicalSpace S]
   change (M t * (M t)⁻¹) *ᵥ b = b
   rw [mul_nonsing_inv _ (hu t), one_mulVec]
 
-/-- The selected coordinates stay positive all along a segment. -/
+/-- Let `F t`, `0 ≤ t ≤ σ`, be continuous and injective. If the coordinates in `p` of the solution
+of `F t z = b` are positive for `t = 0`, and for each `t` cannot be nonnegative without being
+positive, then they are positive for `t = σ`. -/
 theorem continue_positive (hs : 0 ≤ σ) (b : ι → ℝ)
     (F : ℝ → (ι → ℝ) →ₗ[ℝ] (ι → ℝ))
     (hc : ∀ z i, Continuous fun t ↦ F t z i)

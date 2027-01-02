@@ -6,10 +6,25 @@ Authors: LGTLean contributors
 import LGTLean.Net.InversePositive.Deflation
 
 /-!
-# Reconstructing a three-mode state from any three sites
+# Determining three coefficients from three coordinates
 
-Strict increase of the slopes forces all ordered three-row minors to
-be positive. Site locations may be chosen independently of the modes.
+Let `v, x, y` be real vectors on consecutive sites with `v > 0`, such that `x i / v i` strictly
+increases and the slopes
+
+  `(y (i+1) / v (i+1) - y i / v i) / (x (i+1) / v (i+1) - x i / v i)`
+
+strictly increase. Then for any three sites `i < j < k` the `3 × 3` matrix with rows `(v, x, y)` at
+`i`, `j`, `k` has positive determinant (`det_samples_pos`). Hence a linear combination of `v`, `x`,
+`y` is determined by its values at any three distinct sites. Geometrically, the points
+`(x i / v i, y i / v i)` lie on a strictly convex curve, and three of them are not collinear.
+
+## Main definitions
+
+* `ManyBody.InversePositive.samples`: the matrix of the values.
+
+## Main results
+
+* `ManyBody.InversePositive.slope_strict`, `ManyBody.InversePositive.det_samples_pos`.
 -/
 
 open Matrix Finset
@@ -33,6 +48,9 @@ private theorem rise_interval (f : Fin (n + 1) → ℝ) (i j : Fin (n + 1)) (h :
     · exact (ih hl (fun k hk h' ↦ hs k hk (h'.trans (Nat.lt_succ_self _)))).trans he
     · exact he
 
+/-- If `f` strictly increases and the slopes of `g` with respect to `f` between consecutive sites
+strictly increase, the slope from `i` to `j` is smaller than that from `j` to `k`, for
+`i < j < k`. -/
 theorem slope_strict {f g : Fin (n + 1) → ℝ} (hf : StrictMono f)
     (hg : StrictMono (delta n g / delta n f)) (i j k : Fin (n + 1)) (hij : i < j) (hjk : j < k) :
     (g j - g i) * (f k - f j) < (g k - g j) * (f j - f i) := by
@@ -57,10 +75,12 @@ theorem slope_strict {f g : Fin (n + 1) → ℝ} (hf : StrictMono f)
   linarith only [mul_lt_mul_of_pos_right hl (sub_pos.mpr (hf hjk)),
     mul_lt_mul_of_pos_right hr (sub_pos.mpr (hf hij))]
 
-/-- Rows of three modes sampled at the chosen sites. -/
+/-- The `3 × 3` matrix with the values of `v`, `x`, `y` at the sites `i`, `j`, `k` as rows. -/
 def samples {K : Type*} (v x y : Fin n → K) (i j k : Fin n) : Matrix (Fin 3) (Fin 3) K :=
   !![v i, x i, y i; v j, x j, y j; v k, x k, y k]
 
+/-- If `v > 0`, `x / v` strictly increases and the slopes of `y / v` with respect to `x / v`
+strictly increase, the matrix of the values at three sites `i < j < k` has positive determinant. -/
 theorem det_samples_pos {v x y : Fin (n + 1) → ℝ} (hv : ∀ i, 0 < v i) (hx : StrictMono (x / v))
     (hy : StrictMono (project v y / project v x)) (i j k : Fin (n + 1))
     (hij : i < j) (hjk : j < k) : 0 < (samples v x y i j k).det := by

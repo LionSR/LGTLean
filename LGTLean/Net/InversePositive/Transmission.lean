@@ -6,11 +6,31 @@ Authors: LGTLean contributors
 import LGTLean.Net.InversePositive.CoupledEnergy
 
 /-!
-# Transmission through a principal section of a five-diagonal pair
+# The last values of a solution on an interval
 
-Apply the same energy estimate on every initial interval by
-extending test vectors by zero. Only the last equation in the
-interval can see the next coordinate.
+Let `A`, `B` be real matrices of order `n + 1`, `w > 0` a vector and `T > 0`. Let `M` be the block
+of the rescaled matrix `(A i j w j / w i)` without the last row and the first column. Suppose that
+`2 (T² + M i i) + ∑ j ≠ i, |M i j + M j i| < 0` for every `i` (`NegativeEnergy M (T ^ 2)`), that the
+same holds for `B`, and let `0 ≤ σ ≤ T²`. Let `x` and `y` vanish at `0` and after the site `k`, and
+satisfy
+
+  `A x + σ y = 0`,  `B y + σ x = 0`   at the sites `i < k`,
+
+except at `i = k - 1`, where the right-hand sides are `T u a w i / w k` and `T u b w i / w k` with
+`u ≥ 0`. Then
+
+  `2 T (|x k| + |y k|) ≤ 5 u (|a| + |b|)`.
+
+The bound is independent of `n` and `k`. For a solution on a longer interval, restricted to the
+sites up to `k`, the right-hand side arises from the entries of the matrices at distance two.
+
+## Main definitions
+
+* `ManyBody.InversePositive.truncate`.
+
+## Main results
+
+* `ManyBody.InversePositive.transmission`.
 -/
 
 open Matrix Finset
@@ -22,7 +42,7 @@ namespace ManyBody.InversePositive
 variable {n : ℕ} {A B : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ}
   {x y z w : Fin (n + 1) → ℝ} {σ r : ℝ}
 
-/-- Truncation retaining site `k`. -/
+/-- The vector `x` with all values after the site `k` replaced by zero. -/
 def truncate (k : Fin (n + 1)) (x : Fin (n + 1) → ℝ) (i : Fin (n + 1)) :=
   if i ≤ k then x i else 0
 
@@ -62,8 +82,10 @@ private theorem residual_sum (hw : ∀ i, 0 < w i) (k : Fin (n + 1)) {a : ℝ}
   | zero => simp [hx]
   | succ i => simp
 
-/-- A uniform bound on the final entry of a forced section. The
-off-block coupling `σ` may reach the full energy threshold. -/
+/-- The bound `2 T (|x k| + |y k|) ≤ 5 u (|a| + |b|)` for vectors `x`, `y` that vanish at `0` and
+after `k` and solve two coupled equations at the sites before `k`, with right-hand sides
+`T u a w i / w k` and `T u b w i / w k` at the site `i = k - 1` and zero elsewhere. The case
+`σ = T²` is included. -/
 theorem transmission {T u a b : ℝ} (hw : ∀ i, 0 < w i) (hT : 0 < T)
     (hA : NegativeEnergy (shifted (scaled A w)) (T ^ 2))
     (hB : NegativeEnergy (shifted (scaled B w)) (T ^ 2))

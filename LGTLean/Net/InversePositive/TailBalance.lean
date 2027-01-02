@@ -6,11 +6,27 @@ Authors: LGTLean contributors
 import LGTLean.Net.InversePositive.PositiveSection
 
 /-!
-# Balance between a positive section and a signed tail
+# Comparing a solution on an interval with a solution on the whole chain
 
-Test the retained equation with the constant function and the tail
-equations with absolute values. The outgoing jumps cancel. Only the
-part of the column norms at and beyond the cut is charged.
+Let `A` be a five-diagonal Z-matrix with positive column sums (`ColumnZ A`) and `σ > 0`. Let `x, y`
+satisfy `A x + σ y = 0` at all sites, and let `u, v ≥ 0` vanish after the site `k` and satisfy the
+two coupled equations at the sites before `k`, with boundary values of which one is positive
+(`Section A k σ a u v`, `Section B k σ b v u`). Then
+
+  `σ ∑ i > k, |(y - v) i| < σ |(y - v) k| + ∑ j, beyond A k j * |(x - u) j|`,
+
+where `beyond A k j = ∑ i ≥ k, |A i j|`. The inequality results from adding the equations for `u`
+at the sites before `k` and the absolute values of the equations for `x - u` at the other sites;
+the column sums of `A` are positive, and `u`, `v` are nonnegative. Only column sums over the rows
+from `k` on occur.
+
+## Main definitions
+
+* `ManyBody.InversePositive.tail`, `ManyBody.InversePositive.beyond`.
+
+## Main results
+
+* `ManyBody.InversePositive.ColumnZ.balance`.
 -/
 
 open Matrix Finset
@@ -24,18 +40,19 @@ variable {n : ℕ} {A B : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ}
 variable {k : Fin (n + 1)} {a b : ℝ}
 variable {u v : Fin (n + 1) → ℝ}
 
-/-- Absolute mass strictly past the cut. -/
+/-- The sum of `|x i|` over the sites `i > k`. -/
 def tail (k : Fin (n + 1)) (x : Fin (n + 1) → ℝ) : ℝ :=
   ∑ i, if k < i then |x i| else 0
 
 theorem tail_nonneg : 0 ≤ tail k x := sum_nonneg fun _ _ ↦ ite_nonneg (abs_nonneg _) le_rfl
 
+/-- Each value after the site `k` is at most the sum of all of them. -/
 theorem le_tail {i : Fin (n + 1)} (hi : k < i) : |x i| ≤ tail k x := by
   have h := single_le_sum (f := fun j ↦ if k < j then |x j| else 0)
     (fun _ _ ↦ ite_nonneg (abs_nonneg _) le_rfl) (mem_univ i)
   rwa [ite_eq_left hi] at h
 
-/-- The amount of column `j` arriving at the cut or later. -/
+/-- The sum of the absolute values of the entries of column `j` in the rows `i ≥ k`. -/
 def beyond (A : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ) (k j : Fin (n + 1)) :=
   ∑ i, if k ≤ i then |A i j| else 0
 
@@ -78,7 +95,9 @@ private theorem tail_row (ha : ColumnZ A) (hs : 0 ≤ σ) (hu : Section A k σ a
       rw [abs_of_nonneg hr]
       linarith only [le_abs_self ((A *ᵥ x) i - (A *ᵥ u) i), hn']
 
-/-- Every positive retained section costs at least its injected value. -/
+/-- The sum of `|y - v|` after the site `k` is bounded by its value at `k` and by the differences
+`|x - u|`, weighted with the column sums of `A` over the rows from `k` on. The inequality is strict
+if one of the boundary values of `u`, `v` is positive. -/
 theorem ColumnZ.balance (ha : ColumnZ A) (hs : 0 < σ) (hu : Section A k σ a u v)
     (hv : Section B k σ b v u) (hn : 0 ≤ u) (hn' : 0 ≤ v) (hd : 0 < a ∨ 0 < b)
     (he : ∀ i, (A *ᵥ x) i + σ * y i = 0) :

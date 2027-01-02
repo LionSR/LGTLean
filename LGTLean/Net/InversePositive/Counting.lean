@@ -7,10 +7,20 @@ import Mathlib.LinearAlgebra.Eigenspace.Basic
 import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 
 /-!
-# Counting known simple levels inside a subspace
+# Simplicity of an eigenvalue by counting dimensions
 
-The ambient space can be infinite-dimensional. In particular no
-spectral theorem on the ambient space is used.
+Let `T` be an endomorphism of a vector space `V` over a field and `W` a finite-dimensional
+subspace, where `V` may be infinite-dimensional and `W` need not be invariant. Since eigenspaces at
+distinct eigenvalues are independent,
+
+  `∑ z ∈ S, dim (W ∩ ker (T - z)) ≤ dim W`
+
+for every finite set `S` of scalars. Consequently, if `W ∩ ker (T - z)` is one-dimensional for the
+elements `z` of `S` and `dim W ≤ |S| + 1`, it has dimension at most one for every `z`.
+
+## Main results
+
+* `ManyBody.InversePositive.sum_ranks`, `ManyBody.InversePositive.simple_of_count`.
 -/
 
 open Matrix Finset
@@ -22,6 +32,8 @@ namespace ManyBody.InversePositive
 variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
   (T : Module.End K V) (W : Submodule K V) [FiniteDimensional K W]
 
+/-- The dimensions of the eigenspaces of `T` in `W` at finitely many distinct scalars add up to at
+most the dimension of `W`. -/
 theorem sum_ranks (S : Finset K) :
     ∑ z ∈ S, Module.finrank K ↥(W ⊓ T.eigenspace z) ≤ Module.finrank K W := by
   classical
@@ -43,6 +55,8 @@ theorem sum_ranks (S : Finset K) :
     rw [hd.eq_bot, finrank_bot, add_zero] at hk
     rw [coe_insert, _root_.iSup_insert, sum_insert hz, hk, ih]
 
+/-- If the eigenspaces of `T` in `W` at the elements of `S` are one-dimensional and
+`dim W ≤ |S| + 1`, every eigenspace of `T` in `W` has dimension at most one. -/
 theorem simple_of_count (S : Finset K) (hS : ∀ z ∈ S, Module.finrank K ↥(W ⊓ T.eigenspace z) = 1)
     (hW : Module.finrank K W ≤ S.card + 1) (z : K) :
     Module.finrank K ↥(W ⊓ T.eigenspace z) ≤ 1 := by

@@ -6,10 +6,25 @@ Authors: LGTLean contributors
 import LGTLean.Net.LogConcavity.TwoSides
 
 /-!
-# Relative mean-square error of the integer output
+# The mean-square relative error of the integer approximation
 
-Some small entries may vanish. Weighting by the original
-sequence avoids any loss depending on its smallest entry.
+Let `x 0, …, x N` be positive, and let `D i = R.digits N j S i` be the natural numbers, at most `S`,
+computed outwards from `j` with lower bounds `R` of the ratios of `x` of relative error at most `2e`
+(`R.Valid N j e x`). With the unit `β = R.unit N j S x` and `S > 0`,
+
+  `∑ |i - j| ≤ K, |β D i / x i - 1|² x i ≤ ((2 K e)² + 2 (K + 1) (2 K + 1) / S) * ∑ i, x i`.
+
+The first term comes from the errors of the ratios and the second from rounding. Small values of `x`
+may be rounded to zero; because of the weight `x i` the bound does not depend on the smallest value
+of `x`.
+
+## Main definitions
+
+* `ManyBody.LogConcavity.Rates.budget`: the constant in the bound.
+
+## Main results
+
+* `ManyBody.LogConcavity.Rates.Valid.weighted`: the bound.
 -/
 
 open Finset
@@ -36,12 +51,13 @@ private theorem mixed {x y a b : ℝ} (hp : 0 < x) (hy : 0 ≤ y) (hu : y ≤ x)
     (mul_nonneg (sub_nonneg.mpr (le_of_not_ge hx)) hp.le) (by norm_num)
   linarith only [hh]
 
-/-- The relative squared error splits into the error in the
-ratios and the cost of dropping fractional parts. -/
+/-- The bound `(2 K e)² + 2 (K + 1) (2 K + 1) / S` of the mean-square relative error. -/
 def budget (K S : ℕ) (e : ℝ) := (2 * K * e) ^ 2 + 2 * (K + 1 : ℝ) * (2 * K + 1) / S
 
 variable {N j K S : ℕ} {e : ℝ} {x : ℕ → ℝ} {R : Rates}
 
+/-- On the indices within distance `K` of `j`, the squared relative error of the integer
+approximation, weighted by `x`, is at most `budget K S e` times the sum of `x`. -/
 theorem Valid.weighted (h : R.Valid N j e x) (hS : 0 < S) :
     ∑ i ∈ window N j K, |R.unit N j S x * R.digits N j S i / x i - 1| ^ 2 * x i ≤
       budget K S e * ∑ i : Fin (N + 1), x i.val := by

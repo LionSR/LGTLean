@@ -7,11 +7,32 @@ import LGTLean.Net.LogConcavity.SafeRatio
 import Mathlib.Algebra.Order.Floor.Semiring
 
 /-!
-# Fixed-precision propagation away from a near maximum
+# Approximating a decreasing sequence by rounded multiplication
 
-The first ratio can be arbitrarily large. Keep the seed rational
-for exactly one step, then carry only a bounded integer.
-No condition is needed on the smallest retained coefficient.
+Let `x 0, …, x N` be positive and decreasing from index `1` on, and let `r i` be lower bounds of the
+ratios `x (i+1) / x i` with relative error at most `2e` (`Lower`). Starting from a real number `A`,
+compute
+
+  `y 0 = A`,  `y (i+1) = ⌊r i * y i⌋`.
+
+With the scale `β = x 0 / A`, and if `0 < A ≤ S` and `r 0 * A ≤ S`, all values satisfy `y k ≤ S`,
+and
+
+  `0 ≤ x k - β * y k ≤ 2 k e x k + k β`.
+
+Thus the relative error grows linearly with the number of steps, and each rounding costs at most one
+unit `β`. The first ratio may be large, since `x` may increase at the first step; only the product
+`r 0 * A` is bounded. If the first value is also rounded, the additive error is `(k + 1) β`.
+
+## Main definitions
+
+* `ManyBody.LogConcavity.carry`: the sequence `y`.
+* `ManyBody.LogConcavity.March`: the hypotheses on `x`, `r`, `A`, `S`.
+
+## Main results
+
+* `ManyBody.LogConcavity.March.bound`, `ManyBody.LogConcavity.March.deficit`: the estimates above.
+* `ManyBody.LogConcavity.March.rounded`: the estimates for the integer parts.
 -/
 
 open Finset
@@ -20,22 +41,31 @@ noncomputable section
 
 namespace ManyBody.LogConcavity
 
-/-- The initial seed can be fractional, all further entries are integers. -/
+/-- The sequence `y 0 = A`, `y (i+1) = ⌊r i * y i⌋`. -/
 def carry (A : ℝ) (r : ℕ → ℝ) : ℕ → ℝ
   | 0 => A
   | j + 1 => ⌊r j * carry A r j⌋₊
 
 variable {N k S : ℕ} {x r : ℕ → ℝ} {e β A : ℝ}
 
-/-- Outward march starting within one step of a maximum. -/
+/-- The hypotheses for approximating `x 0, …, x N` by `β` times the sequence `carry A r` with
+values at most `S`. -/
 structure March (N S : ℕ) (e β A : ℝ) (x r : ℕ → ℝ) : Prop where
+  /-- The sequence `x` is positive. -/
   pos : ∀ i, i ≤ N → 0 < x i
+  /-- The sequence `x` decreases from index `1` on. -/
   falls : ∀ i, 0 < i → i < N → x (i + 1) ≤ x i
+  /-- The number `r i` is a lower bound of `x (i+1) / x i` with relative error at most `2e`. -/
   step : ∀ i, i < N → Lower e (x i) (x (i + 1)) (r i)
+  /-- The starting value represents `x 0` exactly in units of `β`. -/
   seed : β * A = x 0
+  /-- The starting value is at most `S`. -/
   small : A ≤ S
+  /-- The value before rounding in the first step is at most `S`. -/
   first : 0 < N → r 0 * A ≤ S
+  /-- The unit `β` is positive. -/
   scale : 0 < β
+  /-- The number `e` is nonnegative. -/
   nn : 0 ≤ e
 
 namespace March
@@ -44,8 +74,10 @@ variable (h : March N S e β A x r)
 
 include h
 
+/-- The starting value is positive. -/
 theorem pos_seed : 0 < A := pos_of_mul_pos_right (h.seed.symm ▸ h.pos 0 (by omega)) h.scale.le
 
+/-- The computed values lie in `[0, S]`, and `β` times the `k`th value does not exceed `x k`. -/
 theorem bound (hk : k ≤ N) :
     0 ≤ carry A r k ∧ carry A r k ≤ S ∧ β * carry A r k ≤ x k := by
   induction k with
@@ -80,13 +112,15 @@ private theorem move (hk : k < N) (hd :
   push_cast
   linarith only [hl.lower, mul_le_mul_of_nonneg_left hd hl.nn, hu, hf, hc]
 
+/-- The `k`th value, in units of `β`, falls short of `x k` by at most `2 k e x k + k β`. -/
 theorem deficit (hk : k ≤ N) :
     x k - β * carry A r k ≤ 2 * k * e * x k + k * β := by
   induction k with
   | zero => simp [carry, h.seed]
   | succ k ih => exact h.move hk (ih (by omega))
 
-/-- Output an integer at every step, including the seed. -/
+/-- The integer parts of the computed values, including the first one, are at most `S`, and in
+units of `β` they fall short of `x k` by at most `2 k e x k + (k + 1) β`. -/
 theorem rounded (hk : k ≤ N) :
     ⌊carry A r k⌋₊ ≤ S ∧ β * ⌊carry A r k⌋₊ ≤ x k ∧
     x k - β * ⌊carry A r k⌋₊ ≤ 2 * k * e * x k + (k + 1) * β := by

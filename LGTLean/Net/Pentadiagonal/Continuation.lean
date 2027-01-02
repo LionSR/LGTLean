@@ -8,17 +8,23 @@ import Mathlib.Topology.UnitInterval
 import Mathlib.Tactic.Linarith
 
 /-!
-# Continuation of null vectors through a cone
+# Solutions of linear systems remaining in a cone under deformation
 
-Consider a continuous family of homogeneous systems with fewer equations than unknowns.
-Choose the sign of a solution by requiring a linear functional to be nonnegative. If initially
-every such solution lies in a closed cone, and throughout the deformation no nonzero solution
-can reach its boundary, then the same conclusion holds at the end. No rank condition along
-the deformation is needed.
+Let `L t : E → F`, `0 ≤ t ≤ 1`, be a continuous family of linear maps of finite-dimensional real
+spaces with `dim F < dim E`, so that every kernel is nonzero. Let `C` be a closed subset of `E`,
+`D ⊆ C` an open one, and `p` a linear functional that is positive on `D`. In the application `C` is
+a cone defined by weak inequalities and `D` is given by the corresponding strict ones. Suppose that
+
+* every `v ∈ ker (L 0)` with `p v ≥ 0` lies in `C`, and
+* for each `t`, every nonzero `v ∈ ker (L t) ∩ C` lies in `D`.
+
+Then every nonzero `v ∈ ker (L 1)` with `p v ≥ 0` lies in `D` (`continue_kernel`). The dimension of
+the kernel may change along the deformation. The set of parameters for which the conclusion holds
+is shown to be open and closed in the interval.
 
 This is an auxiliary result for coupled difference equations. The intended application is the
-multiplicity question of Kadam, Naskar, Raychowdhury and Stryker
-(arXiv:2407.19181v2, lines 883–885).
+multiplicity question of Kadam, Naskar, Raychowdhury and Stryker (arXiv:2407.19181v2,
+lines 883–885).
 -/
 
 open Set Module
@@ -86,9 +92,11 @@ private theorem isClosed_hits {L : ℝ → E →ₗ[ℝ] F}
   simp [hits, and_assoc, and_left_comm, and_comm]
   grind
 
-/-- **Continuation for rectangular linear systems.** At the initial parameter all solutions
-of the chosen sign lie in `C`. It suffices to exclude a nonzero solution in the difference
-between `C` and an open subset `D` at each parameter. -/
+/-- **Continuation for rectangular linear systems.** Let `L t : E → F` be continuous in
+`t ∈ [0, 1]` with `dim F < dim E`, let `D ⊆ C` with `D` open and `C` closed, and let the functional
+`p` be positive on `D`. If the vectors of `ker (L 0)` with `p ≥ 0` lie in `C`, and for every `t`
+the nonzero vectors of `ker (L t) ∩ C` lie in `D`, then the nonzero vectors of `ker (L 1)` with
+`p ≥ 0` lie in `D`. -/
 theorem continue_kernel (L : ℝ → E →ₗ[ℝ] F) (p : E →ₗ[ℝ] ℝ)
     (hdim : finrank ℝ F < finrank ℝ E)
     (hL : Continuous fun z : ℝ × E ↦ L z.1 z.2)

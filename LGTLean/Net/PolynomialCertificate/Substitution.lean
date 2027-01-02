@@ -6,10 +6,12 @@ Authors: LGTLean contributors
 import LGTLean.Net.PolynomialCertificate.Packed
 
 /-!
-# Substitution in coefficient certificates
+# Substitution in polynomial expressions
 
-A single upper polynomial can be used on multiple domains by
-composing it with different changes of variables.
+`e.bind z` is the expression obtained from `e : Expr n` by replacing the variable `i` with the
+expression `z i`. Its value at `x` is the value of `e` at the point with coordinates
+`(z i).value x` (`value_bind`). In this way one polynomial inequality can be tested on several
+domains, each parametrized by nonnegative variables.
 -/
 
 open MvPolynomial
@@ -22,6 +24,7 @@ namespace Expr
 
 variable {n k : ℕ}
 
+/-- The expression with each variable `i` replaced by `z i`. -/
 def bind (z : Fin n → Expr k) : Expr n → Expr k
   | .lit u => .lit u
   | .var i => z i
@@ -29,6 +32,8 @@ def bind (z : Fin n → Expr k) : Expr n → Expr k
   | .minus a b => a.bind z - b.bind z
   | .times a b => a.bind z * b.bind z
 
+/-- The value of an expression after substitution is its value at the values of the substituted
+expressions. -/
 theorem value_bind {R : Type*} [CommRing R] (e : Expr n)
     (z : Fin n → Expr k) (x : Fin k → R) :
     (e.bind z).value x = e.value (fun i ↦ (z i).value x) := by

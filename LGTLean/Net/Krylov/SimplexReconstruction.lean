@@ -7,10 +7,27 @@ Authors: LGTLean contributors
 import LGTLean.Net.Krylov.Simplex
 
 /-!
-# Reconstructing polynomials from small labels
+# Lagrange interpolation on the lattice points of a simplex
 
-For a total degree budget the lattice simplex is exactly large enough. The formula is a sum of
-normalized cardinal polynomials, with no linear solve.
+Let `K` be a field of characteristic zero, `ι` a finite set, `d ∈ ℕ` and `b ∈ K^ι`. A polynomial
+`P` in the variables `ι` of total degree at most `d` is determined by its values at the points
+`b + a`, where `a` runs over the nodes: the `a ∈ ℕ^ι` with `∑ i, a i ≤ d` (`Node ι d`, with
+positions `point b a`). Every set of values occurs. Explicitly,
+
+  `P = ∑ a, P (b + a) / p_a (b + a) * p_a`,
+
+with `p_a = cardinalPoly b a` the product of falling factorials that vanishes at all nodes other
+than `a`.
+
+## Main definitions
+
+* `ManyBody.Simplex.interpolate`: the interpolating polynomial of given values.
+* `ManyBody.Simplex.sample`: evaluation at the nodes, as a linear map.
+
+## Main results
+
+* `ManyBody.Simplex.sample_bijective`: existence and uniqueness of the interpolating polynomial.
+* `ManyBody.Simplex.interpolate_eq`: the explicit formula.
 -/
 
 open MvPolynomial Finset
@@ -20,10 +37,12 @@ namespace ManyBody.Simplex
 
 variable {ι K : Type*} [Fintype ι] [Field K] {d : ℕ}
 
-/-- Reconstruct from data on the simplex translated by `b`. -/
+/-- The interpolating polynomial with values `f a` at the nodes `b + a`, a sum of normalized
+`cardinalPoly b a`. -/
 def interpolate (b : ι → K) (f : Node ι d → K) : MvPolynomial ι K :=
   ∑ a, C (f a / eval (point b a) (cardinalPoly b a)) * cardinalPoly b a
 
+/-- The interpolating polynomial has total degree at most `d`. -/
 theorem totalDegree_interpolate (b : ι → K) (f : Node ι d → K) :
     (interpolate b f).totalDegree ≤ d := by
   refine (totalDegree_finsetSum _ _).trans (Finset.sup_le fun a _ ↦
@@ -31,6 +50,7 @@ theorem totalDegree_interpolate (b : ι → K) (f : Node ι d → K) :
   rw [totalDegree_C, zero_add]
   exact totalDegree_cardinalPoly b a
 
+/-- In characteristic zero the interpolating polynomial has the prescribed values at the nodes. -/
 theorem eval_interpolate [CharZero K] (b : ι → K) (f : Node ι d → K) (a : Node ι d) :
     eval (point b a) (interpolate b f) = f a := by
   rw [interpolate, map_sum, Finset.sum_eq_single a]
@@ -39,7 +59,7 @@ theorem eval_interpolate [CharZero K] (b : ι → K) (f : Node ι d → K) (a : 
     rw [map_mul, eval_cardinalPoly_of_ne b hne.symm, mul_zero]
   · simp
 
-/-- Evaluations on the shifted simplex. -/
+/-- Evaluation of polynomials of total degree at most `d` at the nodes `b + a`. -/
 def sample (b : ι → K) (d : ℕ) :
     (restrictTotalDegree ι K d) →ₗ[K] (Node ι d → K) where
   toFun P a := eval (point b a) P.val
@@ -50,6 +70,8 @@ def sample (b : ι → K) (d : ℕ) :
     rw [smul_eq_C_mul, map_mul, eval_C]
 
 omit [Fintype ι] in
+/-- In characteristic zero, a polynomial of total degree at most `d` is determined by its values at
+the nodes, which can be prescribed. -/
 theorem sample_bijective [Finite ι] [CharZero K] (b : ι → K) (d : ℕ) :
     Function.Bijective (sample b d) := by
   let _ := Fintype.ofFinite ι
@@ -61,8 +83,8 @@ theorem sample_bijective [Finite ι] [CharZero K] (b : ι → K) (d : ℕ) :
       funext (eval_interpolate b f)⟩
   exact ⟨(LinearMap.injective_iff_surjective_of_finrank_eq_finrank he).mpr hs, hs⟩
 
-/-- **Finite reconstruction at total degree `d`.** This identity holds as
-polynomials, hence also outside the sampled simplex. -/
+/-- **Interpolation in total degree `d`.** In characteristic zero, a polynomial of total degree at
+most `d` equals the interpolating polynomial of its values at the nodes `b + a`. -/
 theorem interpolate_eq [CharZero K] (b : ι → K) {P : MvPolynomial ι K}
     (hp : P.totalDegree ≤ d) :
     interpolate b (fun a : Node ι d ↦ eval (point b a) P) = P := by

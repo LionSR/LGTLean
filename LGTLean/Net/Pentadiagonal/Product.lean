@@ -7,14 +7,28 @@ import LGTLean.Net.Pentadiagonal.Interval
 import Mathlib.Analysis.Real.Sqrt
 
 /-!
-# Simplicity on the full positive axis
+# Simplicity of all positive eigenvalues of a product of two five-diagonal matrices
 
-A common positive comparison vector bounds the positive spectrum of a product
-of two matrices. This gives a criterion on the coefficients alone for all the
-positive eigenspaces, over the reals or over the complex numbers.
+Let `A = operator n (P false)` and `B = operator n (P true)` be two real five-diagonal matrices of
+order `n + 1`. Suppose that there is a vector `w > 0` with `∑ j, |A i j| w j ≤ B₀ w i` and
+`∑ j, |B i j| w j ≤ B₁ w i` for all `i`. Then every real eigenvalue of `B A` is at most `B₀ B₁` in
+absolute value. If `B₀ B₁ ≤ M²` and the coefficients satisfy the inequalities
+`IntervalBounds n M P`, which imply simplicity on `(0, M²]`, all positive eigenvalues of `B A` have
+eigenspaces of dimension one. The same holds for the transpose of the product on complex vectors.
+All hypotheses, collected in `ProductBounds`, are inequalities for the coefficients.
 
-This is a matrix criterion motivated by arXiv:2407.19181v2, lines 883–885.
-It makes no claim that the matrices of a given physical model satisfy its hypotheses.
+This is a matrix criterion motivated by arXiv:2407.19181v2, lines 883–885. It makes no claim that
+the matrices of a given physical model satisfy its hypotheses.
+
+## Main definitions
+
+* `ManyBody.Pentadiagonal.RowBound`, `ManyBody.Pentadiagonal.ProductBounds`.
+
+## Main results
+
+* `ManyBody.Pentadiagonal.eigenvalue_le`: the bound on the eigenvalues.
+* `ManyBody.Pentadiagonal.ProductBounds.finrank_eigenspace_le_one`,
+  `ManyBody.Pentadiagonal.ProductBounds.finrank_complex_transpose_le_one`.
 -/
 
 open Module Matrix
@@ -25,10 +39,12 @@ namespace ManyBody.Pentadiagonal
 
 variable {n : ℕ} {X : Rows} {P : Bool → Rows} {w : Seq n} {B : Bool → ℝ} {M u : ℝ}
 
-/-- Weighted absolute row sums of a matrix. -/
+/-- The sums `∑ j, |A i j| w j` over the rows of `A` are at most `B w i`. -/
 def RowBound (A : End ℝ (Seq n)) (w : Seq n) (B : ℝ) : Prop :=
   ∀ i, ∑ j, |LinearMap.toMatrix' A i j| * w j ≤ B * w i
 
+/-- If `|x i| ≤ u w i` for all `i` and `A` satisfies the row bound with constant `M`, then
+`|(A x) i| ≤ u M w i`. -/
 theorem RowBound.apply {A : End ℝ (Seq n)} (h : RowBound A w M) {x : Seq n}
     (hu : 0 ≤ u) (hx : ∀ i, |x i| ≤ u * w i) (i : Fin (n + 1)) :
     |A x i| ≤ u * M * w i := by
@@ -45,6 +61,8 @@ theorem RowBound.apply {A : End ℝ (Seq n)} (h : RowBound A w M) {x : Seq n}
       rw [← Finset.mul_sum, mul_assoc]
       exact mul_le_mul_of_nonneg_left (h i) hu
 
+/-- Every real eigenvalue of the product of two five-diagonal matrices is bounded in absolute value
+by the product of their bounds on the weighted row sums, for a common positive weight. -/
 theorem eigenvalue_le (hw : ∀ i, 0 < w i) (hb : ∀ b, 0 ≤ B b)
     (hrow : ∀ b, RowBound (operator n (P b)) w (B b))
     {x : Seq n} (hx : x ≠ 0)
@@ -81,7 +99,7 @@ structure ProductBounds (n : ℕ) (P : Bool → Rows) (w : Seq n) (B : Bool → 
   row : ∀ b, RowBound (operator n (P b)) w (B b)
   /-- The end of the interval is nonnegative. -/
   upper : 0 ≤ M
-  /-- The bounds cover the whole positive spectrum. -/
+  /-- The product of the two row bounds, which bounds all real eigenvalues, is at most `M²`. -/
   sq : B false * B true ≤ M ^ 2
   /-- The local inequalities and the alternatives for each interior position. -/
   interval : IntervalBounds n M P
@@ -91,7 +109,7 @@ namespace ProductBounds
 variable (h : ProductBounds n P w B M)
 include h
 
-/-- All positive real eigenvalues of the product have geometric multiplicity one. -/
+/-- Every positive real eigenvalue of the product has an eigenspace of dimension at most one. -/
 theorem finrank_eigenspace_le_one (hu : 0 < u) :
     finrank ℝ (End.eigenspace (operator n (P true) * operator n (P false)) u) ≤ 1 := by
   by_cases hz : End.eigenspace (operator n (P true) * operator n (P false)) u = ⊥
@@ -104,7 +122,8 @@ theorem finrank_eigenspace_le_one (hu : 0 < u) :
     ((Real.sqrt_le_iff).mpr ⟨h.upper, hub⟩)
   rwa [Real.sq_sqrt hu.le] at he
 
-/-- The same multiplicity bound for the transpose acting on complex columns. -/
+/-- Every positive real eigenvalue of the transposed product has an eigenspace of dimension at most
+one on complex vectors. -/
 theorem finrank_complex_transpose_le_one (hu : 0 < u) :
     finrank ℂ (End.eigenspace
       ((LinearMap.toMatrix' (operator n (P true) * operator n (P false))).map (↑))ᵀ.mulVecLin

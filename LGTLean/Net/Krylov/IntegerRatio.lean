@@ -8,12 +8,13 @@ import Mathlib.Algebra.Order.Floor.Semifield
 import Mathlib.Tactic.FieldSimp
 
 /-!
-# Nonnegative ratios without reducing fractions
+# Nonnegative fractions as pairs of natural numbers
 
-Use cross products at the seed and one integer quotient per
-step. A vanishing denominator has the same interpretation as
-in Lean's division on the reals. The actual interior ratios
-have both entries positive.
+A nonnegative rational number is stored as a pair `(num, den)` of natural numbers, without
+reduction (`Fraction`); its value is the real number `num / den`, which is zero for `den = 0`. The
+file defines the operations needed to propagate a rounded coefficient by multiplication with
+ratios, and identifies their values: the larger of two fractions, the quotient `S / a` for `S ∈ ℕ`,
+the integer part, the integer part of a product, and the fraction `(1 - 7^(-k-1)) * v / u`.
 -/
 
 open Finset
@@ -22,9 +23,11 @@ section
 
 namespace ManyBody.FourTerm
 
-/-- Just two machine-independent natural numbers. -/
+/-- A pair of natural numbers representing the fraction `num / den`, not necessarily reduced. -/
 structure Fraction where
+  /-- The numerator. -/
   num : ℕ
+  /-- The denominator. -/
   den : ℕ
 deriving Inhabited
 
@@ -32,16 +35,22 @@ namespace Fraction
 
 variable (a b : Fraction)
 
+/-- The real number `num / den`, with the value zero for `den = 0`. -/
 noncomputable def value := (a.num : ℝ) / a.den
 
+/-- The larger of two fractions, by comparison of cross products. A fraction with denominator zero
+counts as zero. -/
 def greater :=
   if a.den = 0 then b else if b.den = 0 then a else
     if a.num * b.den ≤ b.num * a.den then b else a
 
+/-- The fraction `S / a`, for a natural number `S`. -/
 def seed (S : ℕ) := (⟨S * a.den, a.num⟩ : Fraction)
 
+/-- The integer part of a fraction. -/
 def whole := a.num / a.den
 
+/-- The integer part of the product of two fractions, as a fraction with denominator one. -/
 def advance := (⟨a.num * b.num / (a.den * b.den), 1⟩ : Fraction)
 
 theorem value_nn : 0 ≤ a.value := by unfold value; positivity
@@ -72,6 +81,7 @@ theorem advance_value : (a.advance b).value = ⌊a.value * b.value⌋₊ := by
   simp only [advance, Nat.cast_one, div_one]
   rw [← Nat.cast_mul, ← Nat.cast_mul, Nat.floor_div_eq_div]
 
+/-- The fraction `(1 - 7^(-k-1)) * v / u`. -/
 def discount (k v u : ℕ) : Fraction := ⟨(7 ^ (k + 1) - 1) * v, 7 ^ (k + 1) * u⟩
 
 theorem discount_value (k v u : ℕ) :

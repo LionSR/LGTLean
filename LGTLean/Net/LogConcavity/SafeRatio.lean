@@ -6,11 +6,21 @@ Authors: LGTLean contributors
 import LGTLean.Net.LogConcavity.RelativeRatios
 
 /-!
-# Rational lower bounds on ratios
+# Lower bounds for ratios with a controlled relative error
 
-For local ratios with log error at most e, multiplication by
-1−e prevents any overshoot. A small additive rounding error
-can then be propagated in the original units.
+Let `a, b > 0`. The relation `Lower e a b r` says that `r ≥ 0` is a lower bound of the ratio
+`b / a` with relative error at most `2e`, that is, `0 ≤ b - r a ≤ 2 e b`. Such a bound is obtained
+from two positive numbers `u`, `v` whose ratio agrees with `b / a` up to a factor in
+`[exp (-e), exp e]`: for `e ≤ 1`, take `r = (1 - e) v / u`.
+
+In particular, if the consecutive ratios of two sequences `x`, `y` agree in this sense at `i`
+(`Edge e x y i`), then `(1 - e) y (i+1) / y i` and `(1 - e) y i / y (i+1)` are lower bounds of the
+ratios of `x` in the two directions.
+
+## Main results
+
+* `ManyBody.LogConcavity.discounted`, `ManyBody.LogConcavity.Edge.forward`,
+  `ManyBody.LogConcavity.Edge.backward`.
 -/
 
 open Finset
@@ -19,17 +29,24 @@ noncomputable section
 
 namespace ManyBody.LogConcavity
 
-/-- A lower bound on the ratio b/a with a relative error budget. -/
+/-- The number `r ≥ 0` is a lower bound of `b / a` with relative error at most `2e`: `r a ≤ b` and
+`b - r a ≤ 2 e b`. -/
 structure Lower (e a b r : ℝ) : Prop where
+  /-- The number `r` is nonnegative. -/
   nn : 0 ≤ r
+  /-- The product `r a` does not exceed `b`. -/
   upper : r * a ≤ b
+  /-- The product `r a` falls short of `b` by at most `2 e b`. -/
   lower : b - r * a ≤ 2 * e * b
 
 variable {e a b u v r : ℝ}
 
+/-- A lower bound of `b / a` is at most one if `b ≤ a` and `a > 0`. -/
 theorem Lower.le_one (h : Lower e a b r) (ha : 0 < a) (hb : b ≤ a) : r ≤ 1 := by
   exact le_of_mul_le_mul_right ((h.upper.trans hb).trans_eq (one_mul _).symm) ha
 
+/-- If `v / u` and `b / a` agree up to a factor between `exp (-e)` and `exp e`, and `e ≤ 1`, then
+`(1 - e) v / u` is a lower bound of `b / a` with relative error at most `2e`. -/
 theorem discounted (he : e ≤ 1) (ha : 0 < a) (hb : 0 < b) (hu : 0 < u) (hv : 0 < v)
     (hh : v * a ≤ Real.exp e * (b * u)) (hl : b * u ≤ Real.exp e * (v * a)) :
     Lower e a b ((1 - e) * v / u) := by
@@ -53,11 +70,15 @@ theorem discounted (he : e ≤ 1) (ha : 0 < a) (hb : 0 < b) (hu : 0 < u) (hv : 0
 
 variable {x y : ℕ → ℝ} {i : ℕ}
 
+/-- If the ratios of `x` and `y` at `i` agree up to `exp (±e)`, then `(1 - e) y (i+1) / y i` is a
+lower bound of `x (i+1) / x i` with relative error at most `2e`. -/
 theorem Edge.forward (h : Edge e x y i) (he : e ≤ 1)
     (hl : 0 < x i) (hr : 0 < x (i + 1)) :
     Lower e (x i) (x (i + 1)) ((1 - e) * y (i + 1) / y i) :=
   discounted he hl hr h.left h.right h.upper h.lower
 
+/-- If the ratios of `x` and `y` at `i` agree up to `exp (±e)`, then `(1 - e) y i / y (i+1)` is a
+lower bound of `x i / x (i+1)` with relative error at most `2e`. -/
 theorem Edge.backward (h : Edge e x y i) (he : e ≤ 1)
     (hl : 0 < x i) (hr : 0 < x (i + 1)) :
     Lower e (x (i + 1)) (x i) ((1 - e) * y i / y (i + 1)) := by

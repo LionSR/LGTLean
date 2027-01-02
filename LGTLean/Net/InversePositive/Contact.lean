@@ -6,10 +6,21 @@ Authors: LGTLean contributors
 import LGTLean.Net.InversePositive.RightBand
 
 /-!
-# Deriving the five scalar inequalities
+# The inequalities at a first zero, from the matrix entries
 
-We use the first site at which one component touches zero.
-The earlier entries of both components are then positive.
+Let `A` and `B` be five-diagonal Z-matrices with positive column sums and entries above the diagonal
+`-v (i+1) p (i+1)`, `-v (i+1) q (i+1)` at distance one and the common entries `-v (i+2) v (i+1)` at
+distance two (`RightBand A v p`, `RightBand B v q`). Here `v 0 = 0`, and `v i`, `p i`, `q i` are
+positive for `i > 0`. Let `x, y ≥ 0` vanish after the site `k` and solve
+
+  `A x + σ y = 0`,  `B y + σ x = 0`   at the sites before `k`,  `σ > 0`
+
+(`Section`, which also records the values `x 0 = a`, `y 0 = b`). If `x` has a zero at `j` with
+`2 ≤ j < k`, while `x` and `y` are positive before `j`, the five linear inequalities of the
+structure `Contact` hold for the values of `x` and `y` at `j - 2`, `j - 1`, `j`, with coefficients
+read off from the matrices at the sites `j - 2, …, j + 1` and with `r = σ²` (`RightBand.contact`).
+Bounds on the coefficients can then exclude such a zero. At the last site `k` a zero of `x` is
+excluded by the column sums, if `x 0 > 0` (`Section.positive_end`).
 -/
 
 open Matrix Finset
@@ -31,6 +42,9 @@ private theorem two_le_prefix (hx : 0 ≤ x) (h : o < i) :
   have hm := sum_le_sum_of_subset_of_nonneg he (f := x) fun j _ _ ↦ hx j
   rwa [sum_insert (by simpa using h.ne'), sum_singleton] at hm
 
+/-- Let `o, i, j, l` be consecutive sites with `j < k`, and let `x, y ≥ 0` solve the coupled
+equations at the sites before `k`, with `σ > 0`. If `x j = 0` and `x`, `y` are positive before `j`,
+the inequalities `Contact` hold for the coefficients of `A` and `B` near `j` and `r = σ²`. -/
 theorem RightBand.contact (ha : RightBand A v p) (hb : RightBand B v q)
     (hx : 0 ≤ x) (hy : 0 ≤ y)
     (h : Section A k σ a x y) (h' : Section B k σ b y x)
@@ -64,6 +78,9 @@ theorem RightBand.contact (ha : RightBand A v p) (hb : RightBand B v q)
     linarith only [mul_le_mul_of_nonneg_left ht hσ.le,
       mul_le_mul_of_nonneg_left hle (sq_nonneg σ)]
 
+/-- Let `A` be a five-diagonal Z-matrix with positive column sums. If `x` solves `A x + σ y = 0` at
+the sites before `k`, with `x 0 = a > 0`, `σ ≥ 0` and `y ≥ 0`, and vanishes after `k`, then
+`x k > 0`. -/
 theorem Section.positive_end (h : Section A k σ a x y) (ha : ColumnZ A) (hp : 0 < a)
     (hs : 0 ≤ σ) (hy : 0 ≤ y) : 0 < x k := by
   obtain ⟨i, hi, hp⟩ := ha.positive_somewhere (x := x) ⟨0, h.initial ▸ hp⟩

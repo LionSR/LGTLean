@@ -6,11 +6,22 @@ Authors: LGTLean contributors
 import LGTLean.Net.Pentadiagonal.Product
 
 /-!
-# Testing the criterion in ordinary coordinates
+# The bounds on the rows in terms of the coefficients
 
-A weighted sum bound can be checked directly on five coefficients per row,
-including the two ends of the interval. With constant weights this reduces to
-the diagonal entry plus the two sums of outgoing rates.
+Let `operator n X` be the real five-diagonal matrix of order `n + 1` with coefficients `X`. In row
+`i` its entries at the displacements `-2, -1, 1, 2` are `-d, -(c - d), -(a - b), -b`, and the
+diagonal entry is `a + c + s`. Under the sign conditions `IsRegular n X` the sum of the absolute
+values of the entries, weighted by `w ≥ 0`, is at most
+
+  `(a + c + s) w i + (a - b) w (i+1) + b w (i+2) + (c - d) w (i-1) + d w (i-2)`,
+
+with `w = 0` outside `0, …, n` (`absoluteRow`). This turns the hypothesis `RowBound`, on the matrix
+entries of the operator, into an inequality for the five coefficients of each row. For the constant
+weight one it suffices that `2 a + 2 c + s` is bounded.
+
+## Main results
+
+* `ManyBody.Pentadiagonal.RowBound.of_rows`, `ManyBody.Pentadiagonal.RowBound.of_diag`.
 -/
 
 open Matrix
@@ -21,7 +32,7 @@ namespace ManyBody.Pentadiagonal
 
 variable {n : ℕ} {X : Rows} {w : Seq n} {B : ℝ}
 
-/-- The entries in a row of the signed matrix. -/
+/-- The value of row `i` of the matrix on a sequence, in terms of the five entries. -/
 theorem rowMap_one (x : Seq n) (i : ℤ) :
     rowMap n X 1 i x = (X i).diag * entry n i x -
       (((X i).a - (X i).b) * entry n (i + 1) x + (X i).b * entry n (i + 2) x +
@@ -31,18 +42,21 @@ theorem rowMap_one (x : Seq n) (i : ℤ) :
     show i + 2 - 1 = i + 1 by omega]
   ring
 
-/-- The diagonal entry plus a weighted sum of the outgoing rates. -/
+/-- The diagonal entry times `w i` plus the absolute values of the off-diagonal entries of row `i`
+times the values of `w`, with `w` extended by zero. -/
 def absoluteRow (X : Rows) (w : Seq n) (i : ℤ) : ℝ :=
   (X i).diag * entry n i w +
   (((X i).a - (X i).b) * entry n (i + 1) w + (X i).b * entry n (i + 2) w +
   ((X i).c - (X i).d) * entry n (i - 1) w + (X i).d * entry n (i - 2) w)
 
+/-- The absolute value `a - b` of the entry at displacement `1` is nonnegative. -/
 theorem IsRegular.a_sub_b (hX : IsRegular n X) {i : ℤ} (hi : 0 ≤ i) (hin : i ≤ n) :
     0 ≤ (X i).a - (X i).b := by
   rcases hin.eq_or_lt with rfl | hin'
   · simp [hX.last]
   exact sub_nonneg.mpr (hX.forward _ hi hin').le
 
+/-- The absolute value `c - d` of the entry at displacement `-1` is nonnegative. -/
 theorem IsRegular.c_sub_d (hX : IsRegular n X) {i : ℤ} (hi : 0 ≤ i) (hin : i ≤ n) :
     0 ≤ (X i).c - (X i).d := by
   linarith only [hX.d i hi hin, hX.backward i hi hin]
@@ -63,6 +77,8 @@ private theorem row_lower (hX : IsRegular n X) (x : Seq n) (hx : ∀ j, |x j| = 
     mul_le_mul_of_nonneg_left (hl (i - 1)) (hX.c_sub_d hi hin),
     mul_le_mul_of_nonneg_left (hl (i - 2)) (hX.d i hi hin)]
 
+/-- The matrix satisfies the row bound with constant `B` and weight `w ≥ 0` if
+`absoluteRow X w i ≤ B w i` in every row. -/
 theorem RowBound.of_rows (hX : IsRegular n X) (hw : ∀ i, 0 ≤ w i)
     (h : ∀ i : ℤ, 0 ≤ i → i ≤ n → absoluteRow X w i ≤ B * entry n i w) :
     RowBound (operator n X) w B := by
@@ -82,6 +98,8 @@ theorem RowBound.of_rows (hX : IsRegular n X) (hw : ∀ i, 0 ≤ w i)
   rw [entry_fin] at hi
   exact he.le.trans ((row_lower hX x hx i (by omega) (by omega)).trans hi)
 
+/-- The matrix satisfies the row bound with constant `B` and weight one if the diagonal entry plus
+`a + c` is at most `B` in every row. -/
 theorem RowBound.of_diag (hX : IsRegular n X)
     (h : ∀ i : ℤ, 0 ≤ i → i ≤ n → (X i).diag + (X i).a + (X i).c ≤ B) :
     RowBound (operator n X) (fun _ ↦ 1) B := by

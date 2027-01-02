@@ -6,11 +6,23 @@ Authors: LGTLean contributors
 import LGTLean.Net.InversePositive.ShootingPair
 
 /-!
-# Turning off one boundary value
+# Nonnegative solutions with one vanishing boundary value
 
-A positive start in the first component and a zero in the second
-suffice under the stronger first-jump condition. Let the second
-boundary value tend to zero with the coupling held fixed.
+Let `A`, `B` be five-diagonal Z-matrices with the hypotheses `ShootingPair A B w v p q T`: positive
+column sums, entries `-v j p j`, `-v j q j` at distance one and `-v j v (j-1)` at distance two above
+the diagonal in column `j`, and an energy estimate with the constant `T²` after rescaling by `w`.
+Let `0 ≤ σ ≤ T²`. Suppose that the coefficients exclude a first zero of a solution of
+
+  `A u + σ z = 0`,  `B z + σ u = 0`   at the sites before `k`,  `u i = z i = 0` for `i > k`
+
+(`Excludes`, in both orders of the equations). Then there is a nonnegative solution for the boundary
+values `u 0 = 1` and `z 0 = b`, `0 ≤ b ≤ 1`, if `StartBound A p q σ 1 b` holds, which for `b < 1`
+means `σ² ≤ p 2 * q 1 * A 0 0`. For `b > 0` this is the theorem `positive_shoot`; the case `b = 0`
+follows by letting the boundary value tend to zero.
+
+## Main results
+
+* `ManyBody.InversePositive.ShootingPair.nonneg_section`.
 -/
 
 open Matrix Finset
@@ -34,6 +46,9 @@ private theorem Section.sub {u z : Fin (n + 1) → ℝ}
     rw [mulVec_sub, Pi.sub_apply, Pi.sub_apply]
     linarith only [h.equation i hi, h'.equation i hi]
 
+/-- For boundary values `1` and `b ∈ [0, 1]` satisfying `StartBound`, the coupled equations on the
+sites up to `k` have a nonnegative solution, if `0 ≤ σ ≤ T²` and the coefficients exclude first
+zeros. -/
 theorem ShootingPair.nonneg_section (h : ShootingPair A B w v p q T)
     (hs : 0 ≤ σ) (hr : σ ≤ T ^ 2)
     (hA : Excludes A B v p q k σ) (hB : Excludes B A v q p k σ)

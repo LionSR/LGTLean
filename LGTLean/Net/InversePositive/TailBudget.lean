@@ -6,11 +6,28 @@ Authors: LGTLean contributors
 import LGTLean.Net.InversePositive.TailBalance
 
 /-!
-# Excluding an eigenvector using only the last two retained sites
+# Excluding a solution on the whole chain
 
-If absolute column sums past a cut are small, the balance of
-a positive section forces a large discrepancy near that cut.
-A decay estimate for the discrepancy then rules out the eigenvector.
+Let `A`, `B` be five-diagonal Z-matrices with positive column sums and `σ > 0`. Suppose that
+`u, v ≥ 0` solve the coupled equations `A u + σ v = 0`, `B v + σ u = 0` at the sites before `k` and
+vanish after `k`, with a positive boundary value. Then there is no solution `x, y` of the equations
+at all sites such that
+
+* the sums of the absolute values of the entries of `A` and `B` in the rows from `k` on are at most
+  `9 σ / 20` in each column from `k` on, and half of this in the two columns before `k`
+  (`TailBudget`), and
+* the values of `|x - u| + |y - v|` at the sites `k`, `k - 1`, `k - 2` are at most `1/3`, `1/9`,
+  `1/9` of its sum over the sites after `k` (`Fades`).
+
+Indeed, adding the two balance inequalities for these differences gives a contradiction.
+
+## Main definitions
+
+* `ManyBody.InversePositive.TailBudget`, `ManyBody.InversePositive.Fades`.
+
+## Main results
+
+* `ManyBody.InversePositive.impossible_tail`.
 -/
 
 open Matrix Finset
@@ -24,15 +41,23 @@ variable {n : ℕ} {A B : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ}
 variable {k : Fin (n + 1)} {a b : ℝ}
 variable {u v : Fin (n + 1) → ℝ} {C : ℝ}
 
+/-- The site `k - d`, or `0` if `k < d`. -/
 def earlier (k : Fin (n + 1)) (d : ℕ) : Fin (n + 1) := ⟨k.val - d, by omega⟩
 
-/-- Column bounds relevant for a discrepancy in the retained equations. -/
+/-- The sums of the absolute values of the entries in the rows from `k` on are at most `C` in the
+columns from `k` on, and at most `C / 2` in the two columns before `k`. -/
 structure TailBudget (A : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ)
     (k : Fin (n + 1)) (C : ℝ) : Prop where
+  /-- The bound is nonnegative. -/
   cost : 0 ≤ C
+  /-- The bound for the columns from `k` on. -/
   past : ∀ j, k ≤ j → beyond A k j ≤ C
+  /-- The bound for the two columns before `k`. -/
   edge : ∀ j, j.val + 1 = k.val ∨ j.val + 2 = k.val → beyond A k j ≤ C / 2
 
+/-- For a five-diagonal matrix with `TailBudget A k C`, the sum of `|x j|` weighted with the column
+sums over the rows from `k` on is bounded by the values of `x` at `k - 2`, `k - 1`, `k` and by
+their sum after `k`. -/
 theorem TailBudget.bound (h : TailBudget A k C) (ha : FiveZ A)
     (x : Fin (n + 1) → ℝ) :
     (∑ j, beyond A k j * |x j|) ≤ C * (tail k x + |x k|) +
@@ -72,15 +97,20 @@ theorem TailBudget.bound (h : TailBudget A k C) (ha : FiveZ A)
   rw [h₀, zero_mul]
   exact mul_nonneg (by positivity) (add_nonneg (hb _ _) (hb _ _))
 
+/-- The number `|x i| + |y i|`. -/
 def pairSize (x y : Fin (n + 1) → ℝ) (i : Fin (n + 1)) := |x i| + |y i|
 
-/-- Attenuation conditions at the last three retained sites. -/
+/-- The values of `|x| + |y|` at `k`, `k - 1` and `k - 2` are at most `1/3`, `1/9` and `1/9` of the
+sum of `|x| + |y|` over the sites after `k`. -/
 def Fades (k : Fin (n + 1)) (x y : Fin (n + 1) → ℝ) :=
   let m := tail k x + tail k y
   3 * pairSize x y k ≤ m ∧
   9 * pairSize x y (earlier k 1) ≤ m ∧
   9 * pairSize x y (earlier k 2) ≤ m
 
+/-- If `u, v ≥ 0` solve the equations on the sites up to `k` with a positive boundary value, and
+the column sums from `k` on are at most `9 σ / 20` in the sense of `TailBudget`, there is no
+solution `x, y` on all sites whose difference to `u, v` satisfies `Fades`. -/
 theorem impossible_tail (ha : ColumnZ A) (hb : ColumnZ B) (hs : 0 < σ)
     (hu : Section A k σ a u v) (hv : Section B k σ b v u)
     (hn : 0 ≤ u) (hn' : 0 ≤ v) (hpos : 0 < a ∨ 0 < b)
