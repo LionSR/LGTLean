@@ -1,4 +1,3 @@
-
 import LGTLean.Examples.AbelianBoxDecay
 import LGTLean.Examples.AbelianChargedTraces
 import LGTLean.Examples.AbelianClusterTraces
@@ -2313,6 +2312,7 @@ import LGTLean.Models.YangMills.BandEdgeThree
 import LGTLean.Models.YangMills.BaryonOnset
 import LGTLean.Models.YangMills.BlochSymmetry
 import LGTLean.Models.YangMills.BlochVariation
+import LGTLean.Models.YangMills.BoundedInteraction
 import LGTLean.Models.YangMills.BoundedPotential
 import LGTLean.Models.YangMills.BoxComparison
 import LGTLean.Models.YangMills.BoxSites
@@ -2385,6 +2385,7 @@ import LGTLean.Models.YangMills.FermionAlgebra
 import LGTLean.Models.YangMills.FermionChain
 import LGTLean.Models.YangMills.FermionCut
 import LGTLean.Models.YangMills.FermionDressing
+import LGTLean.Models.YangMills.FermionDynamics
 import LGTLean.Models.YangMills.FermionEntropy
 import LGTLean.Models.YangMills.FermionGauss
 import LGTLean.Models.YangMills.FermionLocality
@@ -3811,6 +3812,7 @@ import LGTLean.Net.SectorMaximum
 import LGTLean.Net.SectorSeparator
 import LGTLean.Net.SectorTrial
 import LGTLean.Net.SecularFold
+import LGTLean.Net.SelfAdjointPerturbation
 import LGTLean.Net.SemiboundedSelfAdjoint
 import LGTLean.Net.SeparatedBadCells
 import LGTLean.Net.SeparatingSpins
