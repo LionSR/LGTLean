@@ -1016,6 +1016,7 @@ import LGTLean.Examples.TwoFieldLevels
 import LGTLean.Examples.TwoFieldLift
 import LGTLean.Examples.TwoFieldOneLevel
 import LGTLean.Examples.TwoFieldRegimes
+import LGTLean.Examples.TwoFieldRounding
 import LGTLean.Examples.TwoFieldStuck
 import LGTLean.Examples.TwoFieldTilt
 import LGTLean.Examples.U1Square

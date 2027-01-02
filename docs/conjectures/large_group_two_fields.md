@@ -276,7 +276,18 @@ Let `V = L²`, so that there are `2V` links, and let `n(g)` be the number of the
 | 3 | `LGT.CutLevels.exists_two_levels`, `LGT.GroupElement.exists_plane` | the same |
 | 4 | `LGT.CutLevels.exists_crossing`, `LGT.GroupElement.hasGap_contra`, `LGT.GroupElement.exists_crossing_field` | `Net/CutLevels.lean`, `Examples/TwoFieldExponential.lean` |
 
-In words, and not as a theorem: a slow passage through `h_c` on the `L × L` torus needs a time that grows exponentially with `L`.
+**The transition on a finite torus: proved in Lean**, `LGT.GroupElement.exists_rounded_transition` (`Examples/TwoFieldRounding.lean`). *For every `δ > 0` there is `L₀` such that for every even `L ≥ L₀` there is a field `h_L ≥ 0` with `|h_L - h_c| < δ` and:*
+
+* *for every `h ≥ 0` with `|h - h_L| ≥ s/(2¹⁶ K L²)` there is one ground state with the gap `s/(2²² K)`;*
+* *at `h_L` a plane of states has energies at most `E₀ + 6 (2a + b + J + 2h_L) L⁴ e^{-L/16}`, and at most two levels are below `E₀ + s/(2¹⁸ K)`.*
+
+`L₀` does not depend on `h`. Proof: let `E_A = E_B` at `h_L`, and let `h'` be the field in the middle between `h_L` and `h > h_L`. By the estimate of step 1 for the densities between `1/128` and `127/128`, a part with half of the weight in the ground state at `h'` is a trial state at the other fields, whose energy has a slope near that of its regime, `2V` for `A` and `0` for `B`. The slope of `E_A` is always at least `V`, and that of `E_B` at most `V`. So if `A` had half of the weight at `h'`, then `E_A < E_B` at `h_L`. Hence it is `B`, and `E₀` changes between `h'` and `h` at most by `V (h - h')/32` and the cost of a cut. This is the condition of part B-II for these two fields, if `(h - h') V ≥ 32 g`. For `h < h_L` it is the same with the parts interchanged. Not proved: that the gap is small for all `h` with `|h - h_L|` much less than `1/L²`, which one expects, and a rate for `h_L → h_c`.
+
+**The passage through `h_c` in time: not proved.** One would like to say that an evolution with a field `h(t)` from `h₁ < h_c` to `h₂ > h_c` in a time less than `e^{cL}` leaves the ground state. For *fixed* `h₁`, `h₂` this is not expected to be true. After `h_c` the confined state decays through droplets of the Higgs regime. A droplet of the radius `R` costs an energy of the order `R` at its boundary and gains one of the order `(h - h_c) R²` inside. So the radius of a critical droplet is of the order `1/(h - h_c)`, and the time of the decay does not grow exponentially with `L`. One can expect such a statement only for `|h_i - h_c|` at most a small constant times `1/L`, where a critical droplet does not fit into the torus.
+
+What follows from part C by a short argument, also not in Lean: at `h_L` itself let `f_A` be the lowest state of the part `A`, and `ε` the cost of a cut. At most two levels are below `E₀ + g`, `g = s/(2¹⁸ K)`, and the energy of `f_A` is at most `E₀ + ε`. So `f_A` is in the span of the two lowest levels up to a norm `√(ε/g)`, and `e^{-itH} f_A` is at the distance at most `2 √(ε/g) + 2 ε t` from a multiple of `f_A`. Thus the system stays in the part `A` for a time of the order `1/ε`, which is exponentially large in `L`. The same holds for a field that depends on the time, if `2 L² ∫ |h(t) - h_L| dt` is small.
+
+*The weakest point for a true passage.* One needs the weight of the intermediate densities in the evolved state. Part C gives it for the ground state only. For the lowest state of the part `A` at a field after `h_L` there is no estimate, and for states with an energy `E₀ + κ` the closed histories give nothing, as they are closed in the links and the matter variables (see part D).
 
 ### Part D: at `h_c` itself (a paper argument, not in Lean)
 

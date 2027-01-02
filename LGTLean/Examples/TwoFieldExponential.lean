@@ -91,7 +91,9 @@ theorem exists_crossing_field [Nontrivial G] {t a b J τ M h₁ h₂ g : ℝ} (h
       fieldDensity f ≤ 1 / 4)
     (hg₁ : HasGap G (2 * ℓ) a b J h₁ g) (hg₂ : HasGap G (2 * ℓ) a b J h₂ g)
     (hcost : 2 * cutCost ℓ a b J h₂ < g) :
-    ∃ h ∈ Set.Icc h₁ h₂, ∃ (E₀ : ℝ) (f : EuclideanSpace ℂ (LinkConf G (2 * ℓ))),
+    ∃ h ∈ Set.Icc h₁ h₂, cutTop (linkMatrix G (2 * ℓ) a b J h) {g | oneCard g ≤ (2 * ℓ) ^ 2} =
+        cutTop (linkMatrix G (2 * ℓ) a b J h) {g | ¬ oneCard g ≤ (2 * ℓ) ^ 2} ∧
+      ∃ (E₀ : ℝ) (f : EuclideanSpace ℂ (LinkConf G (2 * ℓ))),
       IsLowest a b J h E₀ f ∧
       ∃ W : Submodule ℂ (EuclideanSpace ℂ (LinkConf G (2 * ℓ))), Module.finrank ℂ W = 2 ∧
         ∀ f ∈ W, RCLike.re ⟪f, torusTwoFieldHamiltonian G (2 * ℓ) a b J h f⟫_ℂ ≤
@@ -133,7 +135,7 @@ theorem exists_crossing_field [Nontrivial G] {t a b J τ M h₁ h₂ g : ℝ} (h
     (d := fun g ↦ (oneCard g : ℝ)) (fun s t x y ↦ linkMatrix_field s t x y) hA0 hB0 hhh h1 h2
   have hh0 : 0 ≤ h := hh.trans hmem.1
   obtain ⟨l, Ω, hΩ, hl⟩ := key h hh0
-  refine ⟨h, hmem, _, _, isLowest_realState ha.le hb hJ.le hh0 hΩ hl, ?_⟩
+  refine ⟨h, hmem, h3, _, _, isLowest_realState ha.le hb hJ.le hh0 hΩ hl, ?_⟩
   have h4 := (parts_cutTop hℓ hτ ha hb hJ hh0 H horder hsmall hΩ hl).2.2
   have h5 : l - cutCost ℓ a b J h ≤ cutTop (linkMatrix G (2 * ℓ) a b J h) A ∧
       l - cutCost ℓ a b J h ≤ cutTop (linkMatrix G (2 * ℓ) a b J h) B := by
@@ -157,9 +159,8 @@ theorem tendsto_cutCost (a b J h : ℝ) :
   simp only [Function.comp_apply, cutCost]
   ring
 
-/-- **The gap is exponentially small at a field near `h_c`, and it is bounded below at all other
-fields.** -/
-theorem exists_exponential_gap {K : ℝ} (hK : 1 ≤ K) : ∃ q₀ : ℕ,
+/-- **The crossing of the two parts**, with the levels at the crossing. -/
+theorem exists_crossing_levels {K : ℝ} (hK : 1 ≤ K) : ∃ q₀ : ℕ,
     ∀ (G : Type*) [Group G] [Fintype G] [DecidableEq G], q₀ ≤ Fintype.card G →
     ∀ s a b J : ℝ, 0 < s → s ≤ a → s ≤ b → s ≤ J → a ≤ K * s → J ≤ K * s → s ≤ K * (2 * a - b) →
     ∃ h_c : ℝ, 0 < h_c ∧ |h_c - (2 * a + J - b) / 2| ≤ (2 * a + J) / √(Fintype.card G) ∧
@@ -167,6 +168,8 @@ theorem exists_exponential_gap {K : ℝ} (hK : 1 ≤ K) : ∃ q₀ : ℕ,
         HasGap G (2 * ℓ) a b J h (s / (2 ^ 22 * K))) ∧
       ∀ δ : ℝ, 0 < δ → ∃ L₀ : ℕ, ∀ (ℓ : ℕ) [NeZero ℓ], L₀ ≤ 2 * ℓ →
         ∃ h : ℝ, 0 ≤ h ∧ |h - h_c| < δ ∧
+        cutTop (linkMatrix G (2 * ℓ) a b J h) {g | oneCard g ≤ (2 * ℓ) ^ 2} =
+          cutTop (linkMatrix G (2 * ℓ) a b J h) {g | ¬ oneCard g ≤ (2 * ℓ) ^ 2} ∧
         ∃ (E₀ : ℝ) (f : EuclideanSpace ℂ ((ZMod (2 * ℓ) × ZMod (2 * ℓ)) × Bool → G)),
           IsLowest a b J h E₀ f ∧
           (∃ W : Submodule ℂ (EuclideanSpace ℂ ((ZMod (2 * ℓ) × ZMod (2 * ℓ)) × Bool → G)),
@@ -224,19 +227,48 @@ theorem exists_exponential_gap {K : ℝ} (hK : 1 ≤ K) : ∃ q₀ : ℕ,
     have h7 := h6.trans (Real.rpow_le_one_of_one_le_of_nonpos h1.le (by norm_num))
     have h8 : 0 ≤ 18 / (Fintype.card G : ℝ) ^ (1 / 1024 : ℝ) := by positivity
     linarith
-  obtain ⟨h, hmem, E₀, f, hf, W, hW, hlow⟩ := exists_crossing_field (by omega) hτ ha hb.le hJ hh₁
-    (by linarith) H horder hsmall
+  obtain ⟨h, hmem, hcut, E₀, f, hf, W, hW, hlow⟩ := exists_crossing_field (by omega) hτ ha hb.le
+    hJ hh₁ (by linarith) H horder hsmall
     (fun E₀ f hf ↦ by have := (d₁ E₀ f hf).1 (by linarith); linarith)
     (fun E₀ f hf ↦ by have := (d₂ E₀ f hf).2 (by linarith); linarith)
     (hL₁ ℓ hℓ1) (hL₂ ℓ hℓ2) (by have := hℓ₀ ℓ (by omega); linarith)
   have hh0 : 0 ≤ h := hh₁.trans hmem.1
-  refine ⟨h, hh0, ?_, E₀, f, hf, ⟨W, hW, fun f hf ↦ (hlow f hf).trans_eq ?_⟩, ?_⟩
+  refine ⟨h, hh0, ?_, hcut, E₀, f, hf, ⟨W, hW, fun f hf ↦ (hlow f hf).trans_eq ?_⟩, ?_⟩
   · rw [abs_lt]
     constructor <;> linarith [hmem.1, hmem.2]
   · rw [cutCost, show -(2 * (ℓ : ℝ) / 16) = -(ℓ / 8) by ring]
     ring
   · exact hq₃ G (((le_max_right _ _).trans (le_max_right _ _)).trans hG) s a b J hs hsa hsb hsJ haK
       hJK hab h hh0 ℓ E₀ f hf
+
+/-- **The gap is exponentially small at a field near `h_c`, and it is bounded below at all other
+fields.** -/
+theorem exists_exponential_gap {K : ℝ} (hK : 1 ≤ K) : ∃ q₀ : ℕ,
+    ∀ (G : Type*) [Group G] [Fintype G] [DecidableEq G], q₀ ≤ Fintype.card G →
+    ∀ s a b J : ℝ, 0 < s → s ≤ a → s ≤ b → s ≤ J → a ≤ K * s → J ≤ K * s → s ≤ K * (2 * a - b) →
+    ∃ h_c : ℝ, 0 < h_c ∧ |h_c - (2 * a + J - b) / 2| ≤ (2 * a + J) / √(Fintype.card G) ∧
+      (∀ h : ℝ, 0 ≤ h → h ≠ h_c → ∃ L₀ : ℕ, ∀ (ℓ : ℕ) [NeZero ℓ], L₀ ≤ 2 * ℓ →
+        HasGap G (2 * ℓ) a b J h (s / (2 ^ 22 * K))) ∧
+      ∀ δ : ℝ, 0 < δ → ∃ L₀ : ℕ, ∀ (ℓ : ℕ) [NeZero ℓ], L₀ ≤ 2 * ℓ →
+        ∃ h : ℝ, 0 ≤ h ∧ |h - h_c| < δ ∧
+        ∃ (E₀ : ℝ) (f : EuclideanSpace ℂ ((ZMod (2 * ℓ) × ZMod (2 * ℓ)) × Bool → G)),
+          IsLowest a b J h E₀ f ∧
+          (∃ W : Submodule ℂ (EuclideanSpace ℂ ((ZMod (2 * ℓ) × ZMod (2 * ℓ)) × Bool → G)),
+            Module.finrank ℂ W = 2 ∧
+            ∀ f ∈ W, RCLike.re ⟪f, torusTwoFieldHamiltonian G (2 * ℓ) a b J h f⟫_ℂ ≤
+              (E₀ + 6 * (2 * a + b + J + 2 * h) * (2 * ℓ) ^ 4 * Real.exp (-(2 * ℓ / 16))) *
+                ‖f‖ ^ 2) ∧
+          ∀ W : Submodule ℂ (EuclideanSpace ℂ ((ZMod (2 * ℓ) × ZMod (2 * ℓ)) × Bool → G)),
+            (∀ f ∈ W, f ≠ 0 → RCLike.re ⟪f, torusTwoFieldHamiltonian G (2 * ℓ) a b J h f⟫_ℂ <
+              (E₀ + s / (2 ^ 18 * K)) * ‖f‖ ^ 2) → Module.finrank ℂ W ≤ 2 := by
+  obtain ⟨q₀, hq₀⟩ := exists_crossing_levels hK
+  refine ⟨q₀, fun G _ _ _ hG s a b J hs hsa hsb hsJ haK hJK hab ↦ ?_⟩
+  obtain ⟨h_c, h1, h2, h3, h4⟩ := hq₀ G hG s a b J hs hsa hsb hsJ haK hJK hab
+  refine ⟨h_c, h1, h2, h3, fun δ hδ ↦ ?_⟩
+  obtain ⟨L₀, hL₀⟩ := h4 δ hδ
+  refine ⟨L₀, fun ℓ _ hℓ ↦ ?_⟩
+  obtain ⟨h, h5, h6, -, h7⟩ := hL₀ ℓ hℓ
+  exact ⟨h, h5, h6, h7⟩
 
 end LGT.GroupElement
 

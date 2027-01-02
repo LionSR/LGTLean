@@ -262,18 +262,21 @@ theorem exists_two_levels [DecidableEq X] {M : Matrix X X ℝ} (hM : ∀ x y, M 
 
 /-! ### The crossing -/
 
+/-- The form of a diagonal perturbation. -/
+theorem form_diagonal [DecidableEq X] (M : ℝ → Matrix X X ℝ) {d : X → ℝ}
+    (hd : ∀ s t x y, M s x y = M t x y + if x = y then (s - t) * d x else 0) (s t : ℝ)
+    (u : X → ℝ) : form (M s) u = form (M t) u + (s - t) * ∑ x, d x * u x ^ 2 := by
+  rw [form_eq, form_eq, mul_sum, ← sum_add_distrib]
+  refine sum_congr rfl fun x _ ↦ ?_
+  simp only [hd s t, add_mul, sum_add_distrib, ite_mul, zero_mul, sum_ite_eq, mem_univ, ite_true]
+  ring
+
 /-- **The largest mean is continuous** in a diagonal perturbation. -/
 theorem continuous_cutTop [DecidableEq X] (M : ℝ → Matrix X X ℝ) {d : X → ℝ}
     (hd : ∀ s t x y, M s x y = M t x y + if x = y then (s - t) * d x else 0) {A : Set X}
     (hA : A.Nonempty) : Continuous fun t ↦ cutTop (M t) A := by
   set c : ℝ := ∑ x, |d x| with hc
-  have h1 : ∀ s t (u : X → ℝ), form (M s) u = form (M t) u + (s - t) * ∑ x, d x * u x ^ 2 :=
-    fun s t u ↦ by
-      rw [form_eq, form_eq, mul_sum, ← sum_add_distrib]
-      refine sum_congr rfl fun x _ ↦ ?_
-      simp only [hd s t, add_mul, sum_add_distrib, ite_mul, zero_mul, sum_ite_eq, mem_univ,
-        ite_true]
-      ring
+  have h1 := form_diagonal M hd
   have h2 : ∀ s t, cutTop (M s) A ≤ cutTop (M t) A + c * |s - t| := fun s t ↦ by
     obtain ⟨u, hu, h3, -⟩ := exists_cutTop (M s) hA
     obtain ⟨-, -, -, h4⟩ := exists_cutTop (M t) hA
