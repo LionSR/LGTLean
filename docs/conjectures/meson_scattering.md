@@ -1,6 +1,6 @@
 # Two mesons at large times
 
-Status: **a proof on paper, step by step, of the existence of two-meson scattering states for `SU(N)` with heavy staggered quarks at strong coupling on the infinite lattice `ℤ^D`, `D = 1` first.** The ingredients marked "in Lean" are theorems of the library, the others are arguments on paper that have not been checked independently. The lattice spacing is fixed. Nothing is claimed on asymptotic completeness.
+Status: **a proof on paper, step by step, of the existence of two-meson scattering states for `SU(N)` with heavy staggered quarks at strong coupling on the infinite lattice `ℤ^D`, `D = 1` first.** The ingredients marked "in Lean" are theorems of the library, the others are arguments on paper, which a second reading step by step has found without a gap. The lattice spacing is fixed. Nothing is claimed on asymptotic completeness.
 
 The source of the method is S. Bachmann, W. Dybalski, P. Naaijkens, arXiv:1412.2970v2, called [BDN] below; labels are those of its file `Scattering_spin-AHP1.tex`. Its theorems do not apply as stated: they assume a finite-dimensional algebra at each site and a dynamics that is continuous in the norm, and here the electric energy of a link is unbounded.
 
@@ -23,6 +23,8 @@ exist, do not depend on the order of the two factors, and satisfy `⟨Ψ₁ ×_�
 
 So there are states that look like two free mesons for `t → -∞`, others for `t → +∞`, and the comparison of the two is the `S`-matrix on these states.
 
+**A weaker statement is a theorem in Lean, in every dimension and without the velocities:** every finite sum of points of the spectrum of `H` is in the spectrum (`LGT.YangMills.exists_meson_energy_sums`; for the pure gauge theory with any compact gauge group `LGT.YangMills.IsLinkBasis.sum_mem_spectrumSet_gaugeInvariantFlow`). So the energies of two mesons are in the spectrum. That there are states that move as two mesons for large times is more, and is the claim here. For gapped spin systems the additivity is the Proposition `additivity-of-spectrum` of [BDN].
+
 ## 2. Where [BDN] uses the norm continuity, and what replaces it
 
 | place in [BDN] | use | replacement |
@@ -44,6 +46,8 @@ The last line also removes the condition on the Hessian of `Σ`. Only the veloci
 
 the second because `H ≥ 0` and the function `E ↦ ∫ conj f(t) e^{itE} dt = conj f̂(-E)` vanishes for `E ≥ 0`.
 
+Two conditions enter here. The support of `f̂` is away from `0` and from `[γ, ∞)`, where the energies of two mesons are; otherwise `B(A) Ω` is not a one-meson state. And `A` is neutral and gauge invariant, an element of the algebra whose vectors `π(A) Ω` the spectrum (L1) describes; the hops `h_l` are.
+
 **B. The transfer of energy.** Let `x` have its energies in a compact set `I`, and let `J` be closed and disjoint from `I - [m - 2δ, m + 2δ]`. Then `⟨z, B(A)* x⟩ = 0` for all `z` with energies in `J`. *Proof.* For `z`, `x` in the range of smooth functions of `H`, `z = ∫ g(s) V(s) z₀ ds` and `x = ∫ k(s) V(s) x₀ ds`, the scalar product is an integral of `⟨V(r) z₀, π(A*) V(r') x₀⟩` against the function with the Fourier transform `conj f̂(E' - E) ĝ(E) k̂(E')`, up to signs, which is zero.
 
 **C. Two operators on the vacuum.** For `B`, `B'` as in A, `B* B' Ω` has its energies in `[m - δ, m + δ] - [m - 2δ, m + 2δ] = [-3δ, 3δ]` by B. By (L1) the only spectrum there is `0`, and it is simple. So `B* B' Ω = ⟨BΩ, B'Ω⟩ Ω`, **without an error**.
@@ -60,7 +64,7 @@ where the first step uses `B_{2,s} Ω = B_{2,t} Ω` and the second `(B_{1,s} - B
 
 `⟨B_{1,t} B_{2,t} Ω, B'_{1,t} B'_{2,t} Ω⟩ = ⟨B_{2,t} Ω, B*_{1,t} B'_{1,t} B'_{2,t} Ω⟩ = ⟨Ψ₂, B'_{2,t} B*_{1,t} B'_{1,t} Ω⟩ + O(t^{-n}) = ⟨Ψ₂, Ψ₂'⟩ ⟨Ψ₁, Ψ₁'⟩ + O(t^{-n})`,
 
-by E with the bound of the norms, and by C. The formula for the evolution follows from the definition of `B_{j,t}`. By the scalar product the limit depends on `Ψ₁`, `Ψ₂` only.
+by E with the bound of the norms, and by C. In detail: only the commutators of `B'_{2,t}` with `B*_{1,t}` and with `B'_{1,t}` are used, which tend to zero in the norm because `𝒱(ψ₂')` is disjoint from `𝒱(ψ₁)` and from `𝒱(ψ₁')`. What remains is a mean value of four operators, and it is a product exactly and not only for large times, as `B*_{1,t} B'_{1,t} Ω` is a multiple of `Ω`. The formula for the evolution follows from the definition of `B_{j,t}`. By the scalar product the limit depends on `Ψ₁`, `Ψ₂` only.
 
 ## 4. Why one dimension first, and what is missing
 
@@ -74,4 +78,4 @@ Missing in Lean, in this order:
 
 **The weakest point** is no longer the unbounded electric energy. It is the combination of 1 and 3: without a proof that the energy depends on the momentum beyond the matrix elements just mentioned the claim could be empty, since all velocities could coincide.
 
-Not claimed: that every state with the energy of two mesons is of this form, that the `S`-matrix differs from `1`, and any statement uniform in the lattice spacing. We have not searched the literature for scattering theory of lattice gauge theories with matter in the strong coupling expansion.
+Not claimed: that every state with the energy of two mesons is of this form, that the `S`-matrix differs from `1`, and any statement uniform in the lattice spacing. Two web searches for a rigorous scattering theory of lattice gauge theories at strong coupling found none. They found the theory for gapped spin systems ([BDN] and later work), results on one-particle states of weakly perturbed lattice systems without gauge fields, and expansions in the strong coupling for the scattering of mesons and glueballs without an estimate of the remainder. Except for [BDN] these papers were not read.

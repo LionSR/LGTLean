@@ -333,6 +333,7 @@ import LGTLean.Examples.GlueballEdge
 import LGTLean.Examples.GlueballEdgeCount
 import LGTLean.Examples.GlueballEdgeCountThree
 import LGTLean.Examples.GlueballEdgeThree
+import LGTLean.Examples.GlueballEnergySums
 import LGTLean.Examples.GlueballExchange
 import LGTLean.Examples.GlueballForm
 import LGTLean.Examples.GlueballFormThree
@@ -2623,6 +2624,7 @@ import LGTLean.Models.YangMills.SignedLinkWaves
 import LGTLean.Models.YangMills.SiteBridge
 import LGTLean.Models.YangMills.SpecialUnitary
 import LGTLean.Models.YangMills.SpecialUnitarySecondOrder
+import LGTLean.Models.YangMills.SpectrumAddition
 import LGTLean.Models.YangMills.SpinHalfFermions
 import LGTLean.Models.YangMills.SquareExchange
 import LGTLean.Models.YangMills.SquareIncidence
@@ -2975,6 +2977,7 @@ import LGTLean.Net.DoubletContraction
 import LGTLean.Net.DrivenEvolution
 import LGTLean.Net.DualClusters
 import LGTLean.Net.DualSum
+import LGTLean.Net.DynamicsRelabelling
 import LGTLean.Net.DynamicsSymmetry
 import LGTLean.Net.ElementInfluence
 import LGTLean.Net.Elementary
