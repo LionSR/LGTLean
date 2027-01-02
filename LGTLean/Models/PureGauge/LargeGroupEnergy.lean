@@ -339,6 +339,25 @@ section TwoFields
 
 variable {a b J h E₀ : ℝ}
 
+theorem IsLowestTwoField.smul (hf : IsLowestTwoField Λ plaq a b J h E₀ f) {c : ℂ} (hc : c ≠ 0) :
+    IsLowestTwoField Λ plaq a b J h E₀ (c • f) where
+  ne_zero := smul_ne_zero hc hf.ne_zero
+  energy := by rw [map_smul, hf.energy, smul_comm]
+  lowest := hf.lowest
+
+/-- The lowest energy is unique. -/
+theorem IsLowestTwoField.energy_unique {E₀ E₁ : ℝ} {f f' : EuclideanSpace ℂ (E → G)}
+    (hf : IsLowestTwoField Λ plaq a b J h E₀ f) (hf' : IsLowestTwoField Λ plaq a b J h E₁ f') :
+    E₀ = E₁ := by
+  have key : ∀ {E₀ E₁ : ℝ} {f f' : EuclideanSpace ℂ (E → G)},
+      IsLowestTwoField Λ plaq a b J h E₀ f → IsLowestTwoField Λ plaq a b J h E₁ f' → E₀ ≤ E₁ :=
+    fun {E₀ E₁ f f'} hf hf' ↦ by
+      have hn : 0 < ‖f'‖ ^ 2 := by have := hf'.ne_zero; positivity
+      have h1 := hf.lowest f'
+      rw [eigenvalue_mul_norm hf'.energy] at h1
+      exact le_of_mul_le_mul_right h1 hn
+  exact le_antisymm (key hf hf') (key hf' hf)
+
 theorem IsLowestTwoField.energy_eq (hf : IsLowestTwoField Λ plaq a b J h E₀ f) :
     E₀ = a * Fintype.card E * fluxMean f + b * Fintype.card P * vortexMean Λ plaq f +
       (J * Fintype.card V * chargeMean Λ f + h * Fintype.card E * fieldMean f) := by

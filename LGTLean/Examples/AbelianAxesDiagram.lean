@@ -171,8 +171,8 @@ theorem exists_strong (b J x : ℝ) : ∃ y, x ≤ y ∧ 0 < y ∧ IsStrong G b 
   have hx : x ≤ y := ((le_max_left _ _).trans (le_max_left _ _)).trans hy
   have hy0 : 0 < y := one_pos.trans_le (((le_max_right _ _).trans (le_max_left _ _)).trans hy)
   have h1 : 160 * Real.exp 1 * max |b| |J| ≤ y := (le_max_right _ _).trans hy
-  refine ⟨y, hx, hy0, isStrong_of_abs_sub hy0.le le_rfl hy0.ne' ?_,
-    isStrong_of_abs_sub le_rfl hy0.le hy0.ne ?_⟩
+  refine ⟨y, hx, hy0, isStrongFor_of_abs_sub hy0.le le_rfl hy0.ne' ?_,
+    isStrongFor_of_abs_sub le_rfl hy0.le hy0.ne ?_⟩
   · simpa only [sub_zero, abs_of_pos hy0] using h1
   · simpa only [zero_sub, abs_neg, abs_of_pos hy0] using h1
 

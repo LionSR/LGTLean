@@ -3,6 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import LGTLean.Models.PureGauge.LargeGroupEnergy
 import LGTLean.Models.PureGauge.StrongFields
 import LGTLean.Reduction.ProductVacuum.SiteExpectation
 
@@ -42,13 +43,33 @@ variable {G : Type} [Group G] [Fintype G] [DecidableEq G]
   {V E P : Type} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E] [Fintype P]
   (Λ : Lattice V E) (plaq : P → Σ x : V, Λ.Path x x)
 
-/-- **A normalized lowest state** of an operator. -/
-structure IsLowestState {n : Type*} [Fintype n]
-    (T : EuclideanSpace ℂ n →ₗ[ℂ] EuclideanSpace ℂ n) (ψ : EuclideanSpace ℂ n) : Prop where
-  /-- The state is normalized. -/
-  norm_eq : ‖ψ‖ = 1
-  /-- It has the lowest energy. -/
-  lowest : ∃ x : ℝ, T ψ = (x : ℂ) • ψ ∧ ∀ φ, x * ‖φ‖ ^ 2 ≤ (⟪φ, T φ⟫_ℂ).re
+/-- **The mean of a matrix in a state**, `⟨f, O f⟩ / ⟨f, f⟩`. -/
+def stateMean {n : Type*} [Fintype n] (f : EuclideanSpace ℂ n) (O : Matrix n n ℂ) : ℂ :=
+  star f.ofLp ⬝ᵥ (O *ᵥ f.ofLp) / ((‖f‖ ^ 2 : ℝ) : ℂ)
+
+/-- The mean does not depend on the norm of the state. -/
+theorem stateMean_eq {n : Type*} [Fintype n] {f : EuclideanSpace ℂ n} (hf : f ≠ 0)
+    (O : Matrix n n ℂ) : stateMean f O = star (((‖f‖ : ℂ)⁻¹ • f).ofLp) ⬝ᵥ
+      (O *ᵥ ((‖f‖ : ℂ)⁻¹ • f).ofLp) := by
+  have hn : (‖f‖ : ℂ) ≠ 0 := Complex.ofReal_ne_zero.2 (norm_ne_zero_iff.2 hf)
+  rw [stateMean, WithLp.ofLp_smul, mulVec_smul, star_smul, smul_dotProduct, dotProduct_smul,
+    smul_smul, smul_eq_mul, star_inv₀, Complex.star_def, Complex.conj_ofReal]
+  push_cast
+  field_simp
+
+/-- The mean of a diagonal projection. -/
+theorem stateMean_diagonal {n : Type*} [Fintype n] [DecidableEq n] (P : n → Prop)
+    [DecidablePred P] (f : EuclideanSpace ℂ n) :
+    stateMean f (diagonal fun x ↦ if P x then (1 : ℂ) else 0) =
+      ((‖WithLp.toLp 2 fun x ↦ if P x then f x else 0‖ ^ 2 / ‖f‖ ^ 2 : ℝ) : ℂ) := by
+  rw [stateMean, Complex.ofReal_div]
+  congr 1
+  rw [EuclideanSpace.norm_sq_eq, Complex.ofReal_sum]
+  simp only [dotProduct, mulVec_diagonal, Pi.star_apply]
+  refine sum_congr rfl fun x _ ↦ ?_
+  split_ifs
+  · rw [one_mul, Complex.star_def, Complex.conj_mul', Complex.ofReal_pow]
+  · simp
 
 namespace StrongFields
 
@@ -220,21 +241,25 @@ theorem isHermitian_of_mulVec {n : Type*} [Fintype n]
     Complex.conj_ofReal]
 
 /-- A lowest state is one of a matrix that differs by a constant. -/
-theorem _root_.LGT.GroupElement.IsLowestState.isLowestVector {n : Type*} [Fintype n]
-    {T : EuclideanSpace ℂ n →ₗ[ℂ] EuclideanSpace ℂ n} {ψ : EuclideanSpace ℂ n}
-    (hψ : IsLowestState T ψ) {M : Matrix n n ℂ} {r : ℝ}
+theorem isLowestVector_of_mulVec {n : Type*} [Fintype n]
+    {T : EuclideanSpace ℂ n →ₗ[ℂ] EuclideanSpace ℂ n} {f : EuclideanSpace ℂ n} (hf : f ≠ 0)
+    {x : ℝ} (hx : T f = (x : ℂ) • f) (hmin : ∀ φ, x * ‖φ‖ ^ 2 ≤ RCLike.re ⟪φ, T φ⟫_ℂ)
+    {M : Matrix n n ℂ} {r : ℝ}
     (h : ∀ f : n → ℂ, M *ᵥ f = (T (WithLp.toLp 2 f)).ofLp + (r : ℂ) • f) :
-    IsLowestVector M ψ.ofLp := by
-  obtain ⟨h1, x, h2, h3⟩ := hψ
-  refine ⟨h1, x + r, ?_, fun φ ↦ ?_⟩
-  · rw [h, WithLp.toLp_ofLp, h2, Complex.ofReal_add, add_smul]
+    IsLowestVector M ((‖f‖ : ℂ)⁻¹ • f).ofLp := by
+  refine ⟨?_, x + r, ?_, fun φ ↦ ?_⟩
+  · rw [WithLp.toLp_ofLp]
+    exact norm_smul_inv_norm (𝕜 := ℂ) hf
+  · rw [h, WithLp.toLp_ofLp, map_smul, hx, smul_comm, Complex.ofReal_add, add_smul]
     rfl
-  · have h4 := h3 (WithLp.toLp 2 φ)
+  · have h4 := hmin (WithLp.toLp 2 φ)
     rw [EuclideanSpace.inner_eq_star_dotProduct, dotProduct_comm] at h4
     rw [h, dotProduct_add, dotProduct_smul, star_dotProduct_self_eq, Complex.add_re, smul_eq_mul,
       ← Complex.ofReal_mul, Complex.ofReal_re]
     have h5 : (WithLp.toLp 2 φ).ofLp = φ := rfl
     rw [h5] at h4
+    have h6 : ∀ z : ℂ, RCLike.re z = z.re := fun _ ↦ rfl
+    rw [h6] at h4
     linarith
 
 end StrongFields
@@ -249,12 +274,11 @@ theorem norm_expectation_sub_le {k D : ℕ} (hk : 1 ≤ k) (hplaq : ∀ p, (plaq
     (hweak : 2 * Real.exp 1 * (√2 ^ k * v) * D * (k + 1) ≤ linkGap (Fintype.card G) a h)
     (hb : |b| ≤ v / 2) (hJ : |J| ≤ v / 2) {a' b' J' h' η : ℝ} (ha' : |a' - a| ≤ η)
     (hb' : |b' - b| ≤ η) (hJ' : |J' - J| ≤ η) (hh' : |h' - h| ≤ η)
-    {ψ ψ' : EuclideanSpace ℂ (E → G)}
-    (hψ : IsLowestState (twoFieldHamiltonian Λ plaq a b J h) ψ)
-    (hψ' : IsLowestState (twoFieldHamiltonian Λ plaq a' b' J' h') ψ')
+    {E₀ E₀' : ℝ} {f f' : EuclideanSpace ℂ (E → G)} (hf : IsLowestTwoField Λ plaq a b J h E₀ f)
+    (hf' : IsLowestTwoField Λ plaq a' b' J' h' E₀' f')
     {O : Matrix (E → G) (E → G) ℂ} {s : Finset E}
     (hO : O ∈ supportedOperators (fun _ : E ↦ G) s) :
-    ‖star ψ'.ofLp ⬝ᵥ (O *ᵥ ψ'.ofLp) - star ψ.ofLp ⬝ᵥ (O *ᵥ ψ.ofLp)‖ ≤
+    ‖stateMean f' O - stateMean f O‖ ≤
       8 * localBound k s.card ‖O‖ * (η / v) := by
   obtain ⟨Ω, h1, h2, h3⟩ := exists_link_gap (G := G) ha hh hpos
   obtain ⟨U, o, ε, hbasis⟩ := exists_isSiteBasis (X := fun _ : E ↦ G)
@@ -264,10 +288,12 @@ theorem norm_expectation_sub_le {k D : ℕ} (hk : 1 ≤ k) (hplaq : ∀ p, (plaq
   obtain ⟨r', hr'⟩ := exists_couplingMatrix_mulVec (G := G) Λ plaq a h a' b' J' h'
   rw [sub_self, sub_self] at hr
   have hη := (abs_nonneg _).trans ha'
+  rw [stateMean_eq hf.ne_zero, stateMean_eq hf'.ne_zero]
   refine (hbasis.norm_ground_sub_le hΦ (norm_fieldCouplings_le hb hJ)
     (isHermitian_of_mulVec (isSymmetric_twoFieldHamiltonian Λ plaq a b J h) hr)
     (isHermitian_of_mulVec (isSymmetric_twoFieldHamiltonian Λ plaq a' b' J' h') hr')
-    (hψ.isLowestVector hr) (hψ'.isLowestVector hr') hO).trans ?_
+    (isLowestVector_of_mulVec hf.ne_zero hf.energy hf.lowest hr)
+    (isLowestVector_of_mulVec hf'.ne_zero hf'.energy hf'.lowest hr') hO).trans ?_
   have h4 : 0 ≤ localBound k s.card ‖O‖ := (norm_nonneg O).trans (le_localBound k _ (norm_nonneg O))
   gcongr
   exact norm_fieldCouplings_sub_le hb' hJ' (by rwa [sub_zero]) (by rwa [sub_zero])

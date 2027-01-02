@@ -27,7 +27,8 @@ For a group of large order `LGT.GroupElement.exists_smooth_path_around_jump` say
 So the two regimes do not differ by a local observable that would have to jump between them. This is
 a statement about the observables, where `LGT.GroupElement.exists_line_ends` is one about the
 energy. The second part holds for every finite group
-(`LGTLean/Examples/StrongFieldPlane.lean`); only the jump needs a group of large order.
+(`LGTLean/Examples/StrongFieldPlane.lean`, and in every dimension
+`LGTLean/Examples/StrongFieldDimensions.lean`); only the jump needs a group of large order.
 
 **Limits.** The theorem is about expectations of local operators in the ground states of the tori.
 It says nothing of loops whose size grows with the system or of static charges, and the constants
@@ -49,20 +50,10 @@ open AbelianDuality (TorusLink)
 variable {G : Type} [Group G] [Fintype G] [DecidableEq G]
 
 omit [Group G] [DecidableEq G] in
-/-- The region `W` consists of strong fields for all couplings up to `max(b, J)`. -/
-theorem isStrongUpTo_of_mem_strongRegion {b J : ℝ} (hb : 0 < b) (hJ : 0 < J) {p : ℝ × ℝ}
-    (hp : p ∈ strongRegion (Fintype.card G) (480 * Real.exp 1 * max b J)) :
-    IsStrongUpTo G b J (2 * max b J) p where
-  fst_nonneg := hp.1.le
-  snd_nonneg := hp.2.1.le
-  pos := mul_pos two_pos (hb.trans_le (le_max_left _ _))
-  abs_b_le := by
-    rw [abs_of_pos hb, mul_div_cancel_left₀ _ two_ne_zero]
-    exact le_max_left _ _
-  abs_J_le := by
-    rw [abs_of_pos hJ, mul_div_cancel_left₀ _ two_ne_zero]
-    exact le_max_right _ _
-  le_gap := by linarith [hp.2.2]
+theorem two_mul_expansionConstant_four_six : 2 * expansionConstant 4 6 = 480 * Real.exp 1 := by
+  rw [expansionConstant, sqrt_two_pow_four]
+  norm_num
+  ring
 
 /-- **The observables jump on one way from confinement to the Higgs regime, and are smooth on
 another**, for every finite group of large order.
@@ -76,11 +67,12 @@ elements and all `b, J > 0` with `max(b, J) ≤ K min(b, J)` the following holds
   least `1 - ε` for `h < h_c` and at most `ε` for `h > h_c`.
 * The points `(a, a/2)` and `(a, 2a)` are joined by a path in `W`.
 * For every `p ∈ W` the expectations of all local operators in the lowest states of the tori
-  converge to numbers `ω p r A` (`LGT.GroupElement.IsPlaneMean`), and for an operator `A` on `n`
-  links `|ω p' r A - ω p r A| ≤ 4 · 2^{n/2} e^{n/4} ‖A‖ |p' - p| / m`, where `|p' - p|` is the
-  larger one of the changes of the two fields.
-* On every torus the two densities in the lowest states at `p ∈ W` and at any other fields `p'`
-  differ by at most `16 e |p' - p| / m` and `4 √2 e^{1/4} |p' - p| / m`. -/
+  converge to numbers `ω p B A` (`LGT.GroupElement.IsLimitMean`), `A` an operator on a finite set
+  `B` of links of the plane, and if `A` acts on `n` links
+  `|ω p' B A - ω p B A| ≤ 4 · 2^{n/2} e^{n/4} ‖A‖ |p' - p| / m`, where `|p' - p|` is the larger one
+  of the changes of the two fields.
+* On every torus with `L ≥ 2` the two densities in the lowest states at `p ∈ W` and at any other
+  fields `p'` differ by at most `16 e |p' - p| / m` and `4 √2 e^{1/4} |p' - p| / m`. -/
 theorem exists_smooth_path_around_jump {K ε : ℝ} (hK : 2 * (480 * Real.exp 1) < K) (hε : 0 < ε)
     (hε4 : ε ≤ 1 / 4) : ∃ q₀ : ℕ,
     ∀ (G : Type) [Group G] [Fintype G] [DecidableEq G], q₀ ≤ Fintype.card G →
@@ -93,13 +85,13 @@ theorem exists_smooth_path_around_jump {K ε : ℝ} (hK : 2 * (480 * Real.exp 1)
         (h < h_c → 1 - ε ≤ vortexDensity f ∧ 1 - ε ≤ fieldDensity f) ∧
         (h_c < h → vortexDensity f ≤ ε ∧ fieldDensity f ≤ ε)) ∧
     JoinedIn W (a, a / 2) (a, 2 * a) ∧
-    (∃ ω : ℝ × ℝ → ∀ r : ℕ, Matrix (↥(planeBox r) → G) (↥(planeBox r) → G) ℂ → ℂ,
-      (∀ p ∈ W, IsPlaneMean G b J p (ω p)) ∧
-      ∀ p ∈ W, ∀ p' ∈ W, ∀ (r : ℕ) (A : Matrix (↥(planeBox r) → G) (↥(planeBox r) → G) ℂ)
-        (s : Finset ↥(planeBox r)), A ∈ supportedOperators (fun _ : ↥(planeBox r) ↦ G) s →
-          ‖ω p' r A - ω p r A‖ ≤
+    (∃ ω : ℝ × ℝ → ∀ B : Finset ((ℤ × ℤ) × Bool), Matrix (↥B → G) (↥B → G) ℂ → ℂ,
+      (∀ p ∈ W, IsLimitMean G (fun L _ ↦ squarePatch L) planeRadius 4 b J p (ω p)) ∧
+      ∀ p ∈ W, ∀ p' ∈ W, ∀ (B : Finset ((ℤ × ℤ) × Bool)) (A : Matrix (↥B → G) (↥B → G) ℂ)
+        (s : Finset ↥B), A ∈ supportedOperators (fun _ : ↥B ↦ G) s →
+          ‖ω p' B A - ω p B A‖ ≤
             4 * (√2 ^ s.card * ‖A‖ * Real.exp (s.card / 4)) * (dist p' p / m)) ∧
-    ∀ p ∈ W, ∀ (p' : ℝ × ℝ) (L : ℕ) [NeZero L] (E₀ E₀' : ℝ)
+    ∀ p ∈ W, ∀ (p' : ℝ × ℝ) (L : ℕ) [NeZero L], 2 ≤ L → ∀ (E₀ E₀' : ℝ)
       (f f' : EuclideanSpace ℂ (TorusLink L L → G)),
       IsLowest p.1 b J p.2 E₀ f → IsLowest p'.1 b J p'.2 E₀' f' →
         |vortexDensity f' - vortexDensity f| ≤ 16 * Real.exp 1 * (dist p' p / m) ∧
@@ -110,41 +102,30 @@ theorem exists_smooth_path_around_jump {K ε : ℝ} (hK : 2 * (480 * Real.exp 1)
   refine ⟨q₀, fun G _ _ _ hG b J hb hJ hbJ ↦ ?_⟩
   intro m a W
   have hm : 0 < m := hb.trans_le (le_max_left _ _)
-  have hW : ∀ p ∈ W, IsStrongUpTo G b J (2 * m) p := fun p hp ↦
-    isStrongUpTo_of_mem_strongRegion hb hJ hp
   obtain ⟨-, -, ⟨h_c, h1, h2, -, -, h3⟩, h4, -⟩ := H G hG b J hb hJ hbJ
     (128 * Real.exp 1 * m) (by positivity) fun p hp L _ _ ↦
       hasGap_of_mem_strongRegion hb hJ ⟨hp.1, hp.2.1, lt_trans (by
         have : 0 < Real.exp 1 * m := by positivity
         linarith) hp.2.2⟩ L
-  have h5 : ∀ x y : ℝ, 8 * x * (y / (2 * m)) = 4 * x * (y / m) := fun x y ↦ by
-    field_simp
-    ring
-  refine ⟨⟨h_c, h1, h2, h3⟩, h4, ?_, fun p hp p' L _ E₀ E₀' f f' hf hf' ↦ ?_⟩
-  · classical
-    have h6 : ∀ p : ℝ × ℝ, ∃ ω, p ∈ W → IsPlaneMean G b J p ω := fun p ↦ by
-      by_cases hp : p ∈ W
-      · obtain ⟨ω, hω⟩ := (hW p hp).exists_isPlaneMean
-        exact ⟨ω, fun _ ↦ hω⟩
-      · exact ⟨fun _ _ ↦ 0, fun h ↦ absurd h hp⟩
-    choose ω hω using h6
-    refine ⟨ω, hω, fun p hp p' hp' r A s hA ↦ ?_⟩
-    have h7 := (hW p hp).norm_planeMean_sub_le (hW p' hp') (hω p hp) (hω p' hp') hA
-    rw [h5] at h7
-    exact_mod_cast h7
-  · obtain ⟨h6, h7⟩ := (hW p hp).abs_density_sub_le hf hf'
-    rw [h5] at h6 h7
-    have h8 : √2 ^ 4 = (4 : ℝ) := by
-      rw [show 4 = 2 * 2 by rfl, pow_mul, Real.sq_sqrt zero_le_two]
-      norm_num
+  have hW : W = strongRegion (Fintype.card G) (2 * expansionConstant 4 6 * max b J) := by
+    rw [two_mul_expansionConstant_four_six]
+  refine ⟨⟨h_c, h1, h2, h3⟩, h4, ?_, fun p hp p' L _ hL E₀ E₀' f f' hf hf' ↦ ?_⟩
+  · obtain ⟨ω, hω, h6⟩ := exists_limitMean_strongRegion (G := G) exhausts_squarePatch
+      (by norm_num) (by norm_num) hb hJ
+    rw [← hW] at hω h6
+    refine ⟨ω, hω, fun p hp p' hp' B A s hA ↦ ?_⟩
+    exact_mod_cast h6 p hp p' hp' B A s hA
+  · rw [hW] at hp
+    obtain ⟨h6, h7⟩ := abs_density_sub_le_of_mem_strongRegion (by norm_num) (by norm_num) hb hJ
+      (exhausts_squarePatch.bounded L hL) hp hf hf'
     refine ⟨h6.trans_eq ?_, h7.trans_eq ?_⟩
-    · rw [localBound, h8]
+    · rw [localBound, sqrt_two_pow_four]
       norm_num
-      left
+      change _ = _ * (dist p' p / max b J)
       ring
     · rw [localBound]
       norm_num
-      left
+      change _ = _ * (dist p' p / max b J)
       ring
 
 end LGT.GroupElement

@@ -26,6 +26,8 @@ group `G`, abelian or not, with `q` elements (`LGT.GroupElement.twoFieldHamilton
 * `LGT.GroupElement.abs_sub_le_linkGap`, `LGT.GroupElement.le_linkGap`,
   `LGT.GroupElement.add_le_linkGap`: `δ(a, h)` is at least `|a - h|`, at least `√(2/q) √(a² + h²)`
   for `q ≥ 2`, and at least `(a + h) / √q`.
+* `LGT.GroupElement.IsStrongFor.hasOneLevel`, `LGT.GroupElement.IsStrongFor.exists_path`: this in
+  terms of a region of strong fields, which is connected by paths.
 * `LGT.GroupElement.joinedIn_linkGap`: **the region `a, h ≥ 0`, `δ(a, h) ≥ g` is connected by
   paths**, for every `g > 0`.
 
@@ -46,10 +48,6 @@ link: a gauge transformation permutes the values of each link.
 
 open Finset Matrix ManyBody
 open scoped Matrix.Norms.L2Operator ComplexOrder
-
-set_option linter.unusedDecidableInType false
-set_option linter.unusedFintypeInType false
-set_option linter.unusedSectionVars false
 
 noncomputable section
 
@@ -280,6 +278,7 @@ theorem exists_link_gap {a h : ℝ} (ha : 0 ≤ a) (hh : 0 ≤ h)
 
 variable {V E P : Type} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E] [Fintype P]
 
+omit [Group G] in
 /-- An operator at one link. -/
 theorem piKronecker_single_mulVec (e : E) (M : Matrix G G ℂ)
     (f : (E → G) → ℂ) (g : E → G) :
@@ -321,10 +320,12 @@ theorem piKronecker_single_mulVec (e : E) (M : Matrix G G ℂ)
 def permMatrix (π : E → Equiv.Perm G) : Matrix (E → G) (E → G) ℂ :=
   .of fun g g' ↦ if g' = fun e ↦ π e (g e) then 1 else 0
 
+omit [Group G] in
 theorem permMatrix_mulVec (π : E → Equiv.Perm G) (f : (E → G) → ℂ) (g : E → G) :
     (permMatrix π *ᵥ f) g = f fun e ↦ π e (g e) := by
   simp [permMatrix, mulVec, dotProduct]
 
+omit [Group G] [Fintype G] [DecidableEq E] in
 theorem conjTranspose_permMatrix (π : E → Equiv.Perm G) :
     (permMatrix π)ᴴ = permMatrix fun e ↦ (π e)⁻¹ := by
   ext g g'
@@ -351,6 +352,7 @@ theorem norm_permMatrix_le (π : E → Equiv.Perm G) : ‖permMatrix π‖ ≤ 1
   rw [star_eq_conjTranspose, h1, show ‖(1 : Matrix (E → G) (E → G) ℂ)‖ = 1 from norm_one] at h2
   nlinarith [norm_nonneg (permMatrix π)]
 
+omit [Group G] in
 theorem permMatrix_mem_supported {D : Finset E} {π : E → Equiv.Perm G} (hπ : ∀ e ∉ D, π e = 1) :
     permMatrix π ∈ supportedOperators (fun _ : E ↦ G) D := by
   refine ⟨fun σ τ ⟨e, he, hne⟩ ↦ ?_, fun σ τ σ' τ' h1 h2 h3 h4 ↦ ?_⟩
@@ -405,6 +407,7 @@ def linkPerm (v : V) (k : G) (e : E) : Equiv.Perm G :=
   (Equiv.mulLeft ((Pi.mulSingle v k : V → G) (Λ.src e))).trans
     (Equiv.mulRight ((Pi.mulSingle v k : V → G) (Λ.dst e))⁻¹)
 
+omit [Fintype G] [DecidableEq G] [Fintype V] [Fintype E] [DecidableEq E] in
 theorem linkPerm_apply (v : V) (k : G) (g : E → G) :
     (fun e ↦ linkPerm Λ v k e (g e)) = gaugeAct (Λ := Λ) (Pi.mulSingle v k) g := rfl
 
@@ -412,6 +415,7 @@ theorem linkPerm_apply (v : V) (k : G) (g : E → G) :
 def vertexMatrix (v : V) : Matrix (E → G) (E → G) ℂ :=
   (Fintype.card G : ℂ)⁻¹ • ∑ k : G, permMatrix (linkPerm Λ v k)
 
+omit [Fintype V] [Fintype P] in
 theorem flatMatrix_mem (p : P) : flatMatrix (G := G) Λ plaq p ∈
     supportedOperators (fun _ : E ↦ G) (termLinks Λ plaq (.inl p)) := by
   refine ManyBody.diagonal_mem_supportedOperators (X := fun _ : E ↦ G)
@@ -421,6 +425,7 @@ theorem flatMatrix_mem (p : P) : flatMatrix (G := G) Λ plaq p ∈
     rw [Lattice.Path.links_eq_toFinset_linkList]
     exact List.mem_toFinset.2 he)]
 
+omit [Fintype V] [Fintype P] in
 theorem vertexMatrix_mem (v : V) : vertexMatrix (G := G) Λ v ∈
     supportedOperators (fun _ : E ↦ G) (termLinks Λ plaq (.inr v)) := by
   refine StarSubalgebra.smul_mem _ (sum_mem fun k _ ↦ permMatrix_mem_supported fun e he ↦ ?_) _
@@ -429,11 +434,13 @@ theorem vertexMatrix_mem (v : V) : vertexMatrix (G := G) Λ v ∈
   ext x
   simp [linkPerm, Pi.mulSingle_eq_of_ne h1.1, Pi.mulSingle_eq_of_ne h1.2]
 
+omit [Fintype V] [DecidableEq V] [Fintype P] in
 theorem norm_flatMatrix_le (p : P) : ‖flatMatrix (G := G) Λ plaq p‖ ≤ 1 := by
   rw [flatMatrix, l2_opNorm_diagonal]
   refine (pi_norm_le_iff_of_nonneg zero_le_one).2 fun g ↦ ?_
   split_ifs <;> simp
 
+omit [Fintype V] in
 theorem norm_vertexMatrix_le (v : V) : ‖vertexMatrix (G := G) Λ v‖ ≤ 1 := by
   have hq : (0 : ℝ) < Fintype.card G := Nat.cast_pos.2 Fintype.card_pos
   rw [vertexMatrix, norm_smul, norm_inv, Complex.norm_natCast, inv_mul_le_iff₀ hq, mul_one]
@@ -450,6 +457,7 @@ def strongTerms (b J : ℝ) : Interaction (fun _ : E ↦ G) (termLinks Λ plaq) 
     exacts [StarSubalgebra.smul_mem _ (flatMatrix_mem Λ plaq p) _,
       StarSubalgebra.smul_mem _ (vertexMatrix_mem Λ plaq v) _]
 
+omit [Fintype V] [Fintype P] in
 theorem norm_strongTerms_le (b J : ℝ) (i : P ⊕ V) :
     ‖(strongTerms G Λ plaq b J).term i‖ ≤ max |b| |J| := by
   rcases i with p | v
@@ -605,6 +613,64 @@ theorem hasOneLevel_twoFieldHamiltonian {k D : ℕ} (hk : 1 ≤ k)
       linarith
     have h15 : k / (k + 1) * δ = δ - δ / (k + 1) := by field_simp; ring
     linarith
+
+/-! ### The region of strong fields -/
+
+/-- The constant of the expansion, `2 e √2^k D (k + 1)`. -/
+def expansionConstant (k D : ℕ) : ℝ := 2 * Real.exp 1 * √2 ^ k * D * (k + 1)
+
+variable (G) in
+/-- **The strong fields**: `a, h ≥ 0`, `δ(a, h) > 0` and `C max(|b|, |J|) ≤ δ(a, h)`. -/
+def IsStrongFor (C b J : ℝ) (p : ℝ × ℝ) : Prop :=
+  (0 ≤ p.1 ∧ 0 ≤ p.2) ∧ 0 < linkGap (Fintype.card G) p.1 p.2 ∧
+    C * max |b| |J| ≤ linkGap (Fintype.card G) p.1 p.2
+
+/-- **Strong fields: one ground state and a uniform gap.** -/
+theorem IsStrongFor.hasOneLevel {k D : ℕ} (hk : 1 ≤ k) (hplaq : ∀ p, (plaq p).2.links.card ≤ k)
+    (hstar : ∀ v, (starLinks Λ v).card ≤ k)
+    (hD : ∀ e, (univ.filter fun p ↦ e ∈ (plaq p).2.links).card + 2 ≤ D) {b J : ℝ} {p : ℝ × ℝ}
+    (h : IsStrongFor G (expansionConstant k D) b J p) :
+    HasOneLevelGap (twoFieldHamiltonian (G := G) Λ plaq p.1 b J p.2)
+      (k / (k + 1) * linkGap (Fintype.card G) p.1 p.2) :=
+  hasOneLevel_twoFieldHamiltonian Λ plaq hk hplaq hstar hD h.1.1 h.1.2 h.2.1
+    (le_trans (le_of_eq (by rw [expansionConstant]; ring)) h.2.2)
+
+omit [DecidableEq G] in
+theorem one_le_card : (1 : ℝ) ≤ Fintype.card G := Nat.one_le_cast.2 Fintype.card_pos
+
+omit [DecidableEq G] in
+/-- **Far from the diagonal**, with a constant that does not depend on the group. -/
+theorem isStrongFor_of_abs_sub {C b J : ℝ} {p : ℝ × ℝ} (h1 : 0 ≤ p.1) (h2 : 0 ≤ p.2)
+    (h3 : p.1 ≠ p.2) (h4 : C * max |b| |J| ≤ |p.1 - p.2|) : IsStrongFor G C b J p := by
+  have h5 := abs_sub_le_linkGap (zero_le_one.trans (one_le_card (G := G))) h1 h2
+  exact ⟨⟨h1, h2⟩, (abs_pos.2 (sub_ne_zero.2 h3)).trans_le h5, h4.trans h5⟩
+
+omit [Group G] [DecidableEq G] in
+/-- **Far from the origin.** -/
+theorem isStrongFor_of_radius [Nontrivial G] {C b J : ℝ} {p : ℝ × ℝ} (h1 : 0 ≤ p.1) (h2 : 0 ≤ p.2)
+    (h3 : 0 < p.1 ^ 2 + p.2 ^ 2)
+    (h4 : C * max |b| |J| ≤ √(2 / Fintype.card G) * √(p.1 ^ 2 + p.2 ^ 2)) :
+    IsStrongFor G C b J p ∧
+      √(2 / Fintype.card G) * √(p.1 ^ 2 + p.2 ^ 2) ≤ linkGap (Fintype.card G) p.1 p.2 := by
+  have hq : (2 : ℝ) ≤ Fintype.card G := by exact_mod_cast Fintype.one_lt_card (α := G)
+  have h5 := le_linkGap hq p.1 p.2
+  have h6 : 0 < √(2 / Fintype.card G) * √(p.1 ^ 2 + p.2 ^ 2) :=
+    mul_pos (Real.sqrt_pos.2 (by positivity)) (Real.sqrt_pos.2 h3)
+  exact ⟨⟨⟨h1, h2⟩, h6.trans_le h5, h4.trans h5⟩, h5⟩
+
+omit [DecidableEq G] in
+/-- **The strong fields are connected**, for every finite group: two points are joined by a path of
+strong fields on which `δ` is never less than the smaller one of its values at the ends. -/
+theorem IsStrongFor.exists_path {C b J : ℝ} {p p' : ℝ × ℝ} (h : IsStrongFor G C b J p)
+    (h' : IsStrongFor G C b J p') : ∃ γ : Path p p', ∀ t, IsStrongFor G C b J (γ t) ∧
+      min (linkGap (Fintype.card G) p.1 p.2) (linkGap (Fintype.card G) p'.1 p'.2) ≤
+        linkGap (Fintype.card G) (γ t).1 (γ t).2 := by
+  set q : ℝ := (Fintype.card G : ℝ) with hq
+  obtain ⟨γ, hγ⟩ := joinedIn_linkGap (one_le_card (G := G)) (lt_min h.2.1 h'.2.1)
+    ⟨h.1, min_le_left (linkGap q p.1 p.2) (linkGap q p'.1 p'.2)⟩ ⟨h'.1, min_le_right _ _⟩
+  refine ⟨γ, fun t ↦ ?_⟩
+  obtain ⟨h1, h2⟩ := hγ t
+  exact ⟨⟨h1, (lt_min h.2.1 h'.2.1).trans_le h2, (le_min h.2.2 h'.2.2).trans h2⟩, h2⟩
 
 end GroupElement
 

@@ -4,7 +4,9 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Examples.GapDifferentiable
+import LGTLean.Examples.StrongFieldPlane
 import LGTLean.Examples.StrongFieldTorus
+import LGTLean.Models.PureGauge.StrongRegion
 
 /-!
 # The line of first-order transitions between confinement and the Higgs regime ends
@@ -51,65 +53,6 @@ open scoped InnerProductSpace
 noncomputable section
 
 namespace LGT.GroupElement
-
-/-- The couplings `(a, h)` at which the gap `√((a - h)² + 4 a h / q)` of one link is larger than
-`M`. -/
-def strongRegion (q M : ℝ) : Set (ℝ × ℝ) := {p | 0 < p.1 ∧ 0 < p.2 ∧ M < linkGap q p.1 p.2}
-
-theorem isOpen_strongRegion (q M : ℝ) : IsOpen (strongRegion q M) := by
-  have h1 : Continuous fun p : ℝ × ℝ ↦ linkGap q p.1 p.2 := by
-    unfold linkGap
-    fun_prop
-  exact (isOpen_lt continuous_const continuous_fst).inter
-    ((isOpen_lt continuous_const continuous_snd).inter (isOpen_lt continuous_const h1))
-
-theorem sqrt_le_linkGap (q a h : ℝ) : √(4 * (a * h) / q) ≤ linkGap q a h :=
-  Real.sqrt_le_sqrt (by linarith [sq_nonneg (a - h)])
-
-/-- **The path around the end**: along the ray `h = a/2` to large couplings, across to the ray
-`h = 2a`, and back. -/
-theorem joinedIn_strongRegion {q M a : ℝ} (hq : 0 < q) (hM : 0 ≤ M) (ha : 2 * M < a) :
-    JoinedIn (strongRegion q M) (a, a / 2) (a, 2 * a) := by
-  have ha0 : 0 < a := by linarith
-  set R := a + √q * M with hR
-  have hR0 : a ≤ R := le_add_of_nonneg_right (by positivity)
-  have hsq : 0 < √q := Real.sqrt_pos.2 hq
-  -- a segment in the region
-  have seg : ∀ x y x' y' : ℝ, (∀ s ∈ Set.Icc (0 : ℝ) 1,
-      (x + s * (x' - x), y + s * (y' - y)) ∈ strongRegion q M) →
-        JoinedIn (strongRegion q M) (x, y) (x', y') := fun x y x' y' h ↦ by
-    refine JoinedIn.of_segment_subset ?_
-    rw [segment_eq_image']
-    rintro _ ⟨s, hs, rfl⟩
-    exact h s hs
-  have h1 : JoinedIn (strongRegion q M) (a, a / 2) (R, R / 2) := seg _ _ _ _ fun s hs ↦ by
-    have h2 : a ≤ a + s * (R - a) := le_add_of_nonneg_right (mul_nonneg hs.1 (by linarith))
-    refine ⟨by simp only; linarith, by simp only; linarith, ?_⟩
-    refine lt_of_lt_of_le ?_ (abs_sub_le_linkGap hq.le (by simp only; linarith)
-      (by simp only; linarith))
-    refine lt_of_lt_of_le ?_ (le_abs_self _)
-    simp only
-    linarith
-  have h2 : JoinedIn (strongRegion q M) (R, 2 * R) (a, 2 * a) := seg _ _ _ _ fun s hs ↦ by
-    have h2 : a ≤ R + s * (a - R) := by nlinarith [hs.2]
-    refine ⟨by simp only; linarith, by simp only; linarith, ?_⟩
-    refine lt_of_lt_of_le ?_ (abs_sub_le_linkGap hq.le (by simp only; linarith)
-      (by simp only; linarith))
-    refine lt_of_lt_of_le ?_ (neg_abs_le _ |> neg_le.1)
-    simp only
-    linarith
-  have h3 : JoinedIn (strongRegion q M) (R, R / 2) (R, 2 * R) := seg _ _ _ _ fun s hs ↦ by
-    have h2 : R / 2 ≤ R / 2 + s * (2 * R - R / 2) :=
-      le_add_of_nonneg_right (mul_nonneg hs.1 (by linarith))
-    refine ⟨by simp only; linarith, by simp only; linarith, ?_⟩
-    refine lt_of_lt_of_le ?_ (sqrt_le_linkGap q _ _)
-    simp only [sub_self, mul_zero, add_zero]
-    rw [Real.lt_sqrt hM, lt_div_iff₀ hq]
-    have h3 : √q * M < R := by linarith
-    have h4 : (√q * M) ^ 2 < R ^ 2 := pow_lt_pow_left₀ h3 (by positivity) two_ne_zero
-    rw [mul_pow, Real.sq_sqrt hq.le] at h4
-    nlinarith
-  exact (h1.trans h3).trans h2
 
 /-- The limits of the energies per vertex for all couplings `a > 0`, `h ≥ 0`. -/
 theorem exists_energy_family (G : Type*) [Group G] [Fintype G] [DecidableEq G] {b J : ℝ}
@@ -252,17 +195,12 @@ theorem hasGap_of_mem_strongRegion {G : Type} [Group G] [Fintype G] [DecidableEq
     (hb : 0 < b) (hJ : 0 < J) {p : ℝ × ℝ}
     (hp : p ∈ strongRegion (Fintype.card G) (160 * Real.exp 1 * max b J)) (L : ℕ) [NeZero L] :
     HasGap G L p.1 b J p.2 (128 * Real.exp 1 * max b J) := by
-  obtain ⟨h1, h2, h3⟩ := hp
-  have hm : 0 < max b J := hb.trans_le (le_max_left _ _)
-  have h4 : 0 < 160 * Real.exp 1 * max b J := by positivity
-  have h5 : IsStrong G b J p :=
-    ⟨⟨h1.le, h2.le⟩, h4.trans h3, by rw [abs_of_pos hb, abs_of_pos hJ]; exact h3.le⟩
-  have h6 := (h5.hasOneLevel_square L).mono (g' := 128 * Real.exp 1 * max b J) (by
-    rw [strongGap]
-    linarith)
-  obtain ⟨E₀, f, h7, h8, h9, h10⟩ :=
-    h6.exists_le_inner (isSymmetric_twoFieldHamiltonian _ _ _ _ _ _) (by positivity)
-  exact ⟨E₀, f, ⟨h7, h8, h9⟩, h10⟩
+  have h1 := hasGapTwoField_of_mem_strongRegion (G := G) (squareTorus L) (squareTorusPlaquettes L)
+    (k := 4) (D := 4) (by norm_num) card_links_plaquette_le card_starLinks_torus_le
+    card_plaquettes_torus_le hb hJ expansionConstant_four_four.le hp
+  convert h1 using 1
+  norm_num
+  ring
 
 /-- **The line of first-order transitions between confinement and the Higgs regime ends**, for
 every finite group of large order, abelian or not.

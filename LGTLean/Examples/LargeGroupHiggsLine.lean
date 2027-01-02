@@ -128,17 +128,6 @@ variable {G : Type*} [Group G] [Fintype G] [DecidableEq G]
 
 open MatterCells (rate pot Var)
 
-theorem IsLowest.energy_unique {L : ℕ} [NeZero L] {a b J h E₀ E₁ : ℝ}
-    {f f' : EuclideanSpace ℂ ((ZMod L × ZMod L) × Bool → G)} (hf : IsLowest a b J h E₀ f)
-    (hf' : IsLowest a b J h E₁ f') : E₀ = E₁ := by
-  have key : ∀ {E₀ E₁ : ℝ} {f f' : EuclideanSpace ℂ ((ZMod L × ZMod L) × Bool → G)},
-      IsLowest a b J h E₀ f → IsLowest a b J h E₁ f' → E₀ ≤ E₁ := fun {E₀ E₁ f f'} hf hf' ↦ by
-    have hn : 0 < ‖f'‖ ^ 2 := by have := hf'.ne_zero; positivity
-    have h1 := hf.lowest f'
-    rw [re_inner_eq a b J h hf'.ne_zero, ← hf'.energy_eq] at h1
-    exact le_of_mul_le_mul_right h1 hn
-  exact le_antisymm (key hf hf') (key hf' hf)
-
 /-- **The energy at other couplings**, from any ground state: the densities are slopes. -/
 theorem IsLowest.energy_le_add {L : ℕ} [NeZero L] {a b b' J h h' E₀ E₁ : ℝ}
     {f f' : EuclideanSpace ℂ ((ZMod L × ZMod L) × Bool → G)} (hf : IsLowest a b J h E₀ f)

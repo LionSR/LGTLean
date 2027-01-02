@@ -599,6 +599,7 @@ import LGTLean.Examples.LargeAbelianPhases
 import LGTLean.Examples.LargeAbelianTwoPhases
 import LGTLean.Examples.LargeGroupCrossover
 import LGTLean.Examples.LargeGroupDimensions
+import LGTLean.Examples.LargeGroupEnergyDensity
 import LGTLean.Examples.LargeGroupGap
 import LGTLean.Examples.LargeGroupHiggsLine
 import LGTLean.Examples.LargeGroupHiggsStates
@@ -999,6 +1000,8 @@ import LGTLean.Examples.StrongCouplingU1Infinite
 import LGTLean.Examples.StrongCouplingU1Spectrum
 import LGTLean.Examples.StrongCouplingUntruncated
 import LGTLean.Examples.StrongCouplingWeighted
+import LGTLean.Examples.StrongFieldDimensions
+import LGTLean.Examples.StrongFieldHypercubic
 import LGTLean.Examples.StrongFieldPlane
 import LGTLean.Examples.StrongFieldTorus
 import LGTLean.Examples.SumGaussLaw
@@ -1881,6 +1884,7 @@ import LGTLean.Models.PureGauge.MagneticGroundSpace
 import LGTLean.Models.PureGauge.MagneticSpectrum
 import LGTLean.Models.PureGauge.MatterVariables
 import LGTLean.Models.PureGauge.Orbits
+import LGTLean.Models.PureGauge.PartEnergy
 import LGTLean.Models.PureGauge.ProductStates
 import LGTLean.Models.PureGauge.ProjectionHamiltonian
 import LGTLean.Models.PureGauge.PureInMatter
@@ -1896,7 +1900,9 @@ import LGTLean.Models.PureGauge.SquareSurfaceQuantumDouble
 import LGTLean.Models.PureGauge.SquareSurfaceRefinedQuantumDouble
 import LGTLean.Models.PureGauge.StrongCouplingGap
 import LGTLean.Models.PureGauge.StrongFieldExpectation
+import LGTLean.Models.PureGauge.StrongFieldLimit
 import LGTLean.Models.PureGauge.StrongFields
+import LGTLean.Models.PureGauge.StrongRegion
 import LGTLean.Models.PureGauge.TopologicalSectors
 import LGTLean.Models.PureGauge.TorusFlux
 import LGTLean.Models.PureGauge.TorusVortices
@@ -1904,6 +1910,7 @@ import LGTLean.Models.PureGauge.TreeCircuit
 import LGTLean.Models.PureGauge.TreePacking
 import LGTLean.Models.PureGauge.TreeRegisters
 import LGTLean.Models.PureGauge.TreeSchedule
+import LGTLean.Models.PureGauge.TwoFieldCurvature
 import LGTLean.Models.PureGauge.TwoFieldHamiltonian
 import LGTLean.Models.PureGauge.TwoFieldHistory
 import LGTLean.Models.PureGauge.VisibleCharge

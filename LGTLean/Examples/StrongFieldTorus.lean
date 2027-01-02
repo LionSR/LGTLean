@@ -18,7 +18,7 @@ finite group `G` with `q` elements, abelian or not. Let `δ(a, h) = √((a - h)�
   `160 e max(|b|, |J|) ≤ δ(a, h)`.
 * `LGT.GroupElement.IsStrong.hasOneLevel`: **there every torus has one ground state, and all other
   energies are higher by at least `(4/5) δ(a, h)`.**
-* `LGT.GroupElement.isStrong_of_abs_sub`, `LGT.GroupElement.isStrong_of_radius`: a point with
+* `LGT.GroupElement.isStrongFor_of_abs_sub`, `LGT.GroupElement.isStrongFor_of_radius`: a point with
   `a, h ≥ 0` is in this region if `160 e max(|b|, |J|) ≤ |a - h| ≠ 0`, a condition that does not
   depend on the group, or if `160 e max(|b|, |J|) ≤ √(2/q) √(a² + h²) ≠ 0`.
 * `LGT.GroupElement.IsStrong.exists_path`: **any two points of the region are joined by a path in
@@ -38,10 +38,6 @@ Higgs region are connected is due to E. Fradkin and S. H. Shenker for the Euclid
 -/
 
 open Finset
-
-set_option linter.unusedDecidableInType false
-set_option linter.unusedFintypeInType false
-set_option linter.unusedSectionVars false
 
 noncomputable section
 
@@ -92,76 +88,58 @@ end Torus
 
 /-! ### The strong fields -/
 
+theorem sqrt_two_pow_four : √2 ^ 4 = (4 : ℝ) := by
+  rw [show 4 = 2 * 2 by rfl, pow_mul, Real.sq_sqrt zero_le_two]
+  norm_num
+
+theorem expansionConstant_four_four : expansionConstant 4 4 = 160 * Real.exp 1 := by
+  rw [expansionConstant, sqrt_two_pow_four]
+  norm_num
+  ring
+
 variable (G) in
 /-- **The strong fields.** -/
-def IsStrong (b J : ℝ) (p : ℝ × ℝ) : Prop :=
-  (0 ≤ p.1 ∧ 0 ≤ p.2) ∧ 0 < linkGap (Fintype.card G) p.1 p.2 ∧
-    160 * Real.exp 1 * max |b| |J| ≤ linkGap (Fintype.card G) p.1 p.2
+abbrev IsStrong (b J : ℝ) (p : ℝ × ℝ) : Prop := IsStrongFor G (160 * Real.exp 1) b J p
 
 variable (G) in
 /-- The gap in the strong fields. -/
 def strongGap (p : ℝ × ℝ) : ℝ := 4 / 5 * linkGap (Fintype.card G) p.1 p.2
 
-theorem IsStrong.gap_pos {b J : ℝ} {p : ℝ × ℝ} (h : IsStrong G b J p) : 0 < strongGap G p :=
-  mul_pos (by norm_num) h.2.1
+namespace IsStrong
+
+variable {b J : ℝ} {p p' : ℝ × ℝ} (h : IsStrong G b J p)
+include h
+
+theorem gap_pos : 0 < strongGap G p := mul_pos (by norm_num) h.2.1
 
 /-- **Strong fields: one ground state and a uniform gap**, on every torus with `M × N` vertices, for
 every finite group. -/
-theorem IsStrong.hasOneLevel {b J : ℝ} {p : ℝ × ℝ} (h : IsStrong G b J p) (M N : ℕ)
-    [NeZero M] [NeZero N] : HasOneLevelGap (twoFieldHamiltonian (G := G) (rectangularTorus M N)
+theorem hasOneLevel (M N : ℕ) [NeZero M] [NeZero N] :
+    HasOneLevelGap (twoFieldHamiltonian (G := G) (rectangularTorus M N)
       (rectanglePlaquettes M N) p.1 b J p.2) (strongGap G p) := by
-  have h4 : √2 ^ 4 = (4 : ℝ) := by
-    rw [show 4 = 2 * 2 by rfl, pow_mul, Real.sq_sqrt zero_le_two]
-    norm_num
-  have h1 := hasOneLevel_twoFieldHamiltonian (G := G) (rectangularTorus M N)
-    (rectanglePlaquettes M N) (k := 4) (D := 4) (by norm_num)
+  have h1 := IsStrongFor.hasOneLevel (G := G) (rectangularTorus M N) (rectanglePlaquettes M N)
+    (k := 4) (D := 4) (by norm_num)
     (fun p ↦ by rw [links_rectanglePlaquettes]; exact card_le_four) card_starLinks_torus_le
-    card_plaquettes_torus_le (b := b) (J := J) h.1.1 h.1.2 h.2.1 (by
-      rw [h4]
-      push_cast
-      linarith [h.2.2])
+    card_plaquettes_torus_le (b := b) (J := J) (p := p) (by rwa [expansionConstant_four_four])
   convert h1 using 1
   rw [strongGap]
   norm_num
 
 /-- The same on the `L × L` torus. -/
-theorem IsStrong.hasOneLevel_square {b J : ℝ} {p : ℝ × ℝ} (h : IsStrong G b J p) (L : ℕ)
-    [NeZero L] : HasOneLevelGap (torusTwoFieldHamiltonian G L p.1 b J p.2) (strongGap G p) :=
+theorem hasOneLevel_square (L : ℕ) [NeZero L] :
+    HasOneLevelGap (torusTwoFieldHamiltonian G L p.1 b J p.2) (strongGap G p) :=
   h.hasOneLevel L L
-
-theorem one_le_card : (1 : ℝ) ≤ Fintype.card G := Nat.one_le_cast.2 Fintype.card_pos
-
-/-- **Far from the diagonal**, with a constant that does not depend on the group. -/
-theorem isStrong_of_abs_sub {b J : ℝ} {p : ℝ × ℝ} (h1 : 0 ≤ p.1) (h2 : 0 ≤ p.2) (h3 : p.1 ≠ p.2)
-    (h4 : 160 * Real.exp 1 * max |b| |J| ≤ |p.1 - p.2|) : IsStrong G b J p := by
-  have h5 := abs_sub_le_linkGap (zero_le_one.trans (one_le_card (G := G))) h1 h2
-  exact ⟨⟨h1, h2⟩, (abs_pos.2 (sub_ne_zero.2 h3)).trans_le h5, h4.trans h5⟩
-
-/-- **Far from the origin.** -/
-theorem isStrong_of_radius [Nontrivial G] {b J : ℝ} {p : ℝ × ℝ} (h1 : 0 ≤ p.1) (h2 : 0 ≤ p.2)
-    (h3 : 0 < p.1 ^ 2 + p.2 ^ 2)
-    (h4 : 160 * Real.exp 1 * max |b| |J| ≤ √(2 / Fintype.card G) * √(p.1 ^ 2 + p.2 ^ 2)) :
-    IsStrong G b J p ∧
-      4 / 5 * (√(2 / Fintype.card G) * √(p.1 ^ 2 + p.2 ^ 2)) ≤ strongGap G p := by
-  have hq : (2 : ℝ) ≤ Fintype.card G := by exact_mod_cast Fintype.one_lt_card (α := G)
-  have h5 := le_linkGap hq p.1 p.2
-  have h6 : 0 < √(2 / Fintype.card G) * √(p.1 ^ 2 + p.2 ^ 2) :=
-    mul_pos (Real.sqrt_pos.2 (by positivity)) (Real.sqrt_pos.2 h3)
-  exact ⟨⟨⟨h1, h2⟩, h6.trans_le h5, h4.trans h5⟩, mul_le_mul_of_nonneg_left h5 (by norm_num)⟩
 
 /-- **The strong fields are connected**, for every finite group: two points are joined by a path of
 strong fields on which the gap is never less than the smaller one of the gaps at the ends. -/
-theorem IsStrong.exists_path {b J : ℝ} {p p' : ℝ × ℝ} (h : IsStrong G b J p)
-    (h' : IsStrong G b J p') : ∃ γ : Path p p', ∀ t, IsStrong G b J (γ t) ∧
-      min (strongGap G p) (strongGap G p') ≤ strongGap G (γ t) := by
-  set q : ℝ := (Fintype.card G : ℝ) with hq
-  obtain ⟨γ, hγ⟩ := joinedIn_linkGap (one_le_card (G := G)) (lt_min h.2.1 h'.2.1)
-    ⟨h.1, min_le_left (linkGap q p.1 p.2) (linkGap q p'.1 p'.2)⟩ ⟨h'.1, min_le_right _ _⟩
-  refine ⟨γ, fun t ↦ ?_⟩
-  obtain ⟨h1, h2⟩ := hγ t
-  refine ⟨⟨h1, (lt_min h.2.1 h'.2.1).trans_le h2, (le_min h.2.2 h'.2.2).trans h2⟩, ?_⟩
+theorem exists_path (h' : IsStrong G b J p') : ∃ γ : Path p p', ∀ t, IsStrong G b J (γ t) ∧
+    min (strongGap G p) (strongGap G p') ≤ strongGap G (γ t) := by
+  obtain ⟨γ, hγ⟩ := IsStrongFor.exists_path h h'
+  refine ⟨γ, fun t ↦ ⟨(hγ t).1, ?_⟩⟩
   rw [strongGap, strongGap, ← mul_min_of_nonneg _ _ (by norm_num : (0 : ℝ) ≤ 4 / 5)]
-  exact mul_le_mul_of_nonneg_left h2 (by norm_num)
+  exact mul_le_mul_of_nonneg_left (hγ t).2 (by norm_num)
+
+end IsStrong
 
 end LGT.GroupElement
 
