@@ -288,7 +288,8 @@ theorem gaussianBondOp_fromBlocks_mul_linkAct_iff (e : E) (g : G) (B : Matrix (r
       rw [fromBlocks_conjTranspose, conjTranspose_zero, conjTranspose_zero]] at h
 
 omit [Fintype E] [DecidableEq E] in
-private theorem conjTranspose_eq_of_unitary {l : Type*} [Fintype l] [DecidableEq l]
+/-- The conjugate transpose of a unitary representative is the representative of the inverse. -/
+theorem conjTranspose_eq_of_unitary {l : Type*} [Fintype l] [DecidableEq l]
     {D : G →* Matrix l l ℂ} (hD : ∀ g, D g ∈ unitaryGroup l ℂ) (g : G) : (D g)ᴴ = D g⁻¹ := by
   have h1 : (D g)ᴴ * D g = 1 := mem_unitaryGroup_iff'.mp (hD g)
   calc (D g)ᴴ = (D g)ᴴ * (D g * D g⁻¹) := by rw [← map_mul, mul_inv_cancel, map_one, mul_one]

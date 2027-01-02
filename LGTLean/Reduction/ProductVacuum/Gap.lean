@@ -5,6 +5,7 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Reduction.ProductVacuum.ClusterEquation
 import QICLean.ManyBody.Hamiltonian.GroundSpace
+import LGTLean.Net.ProductFormula.Basic
 
 /-!
 # The gap of a weakly perturbed product vacuum
@@ -236,6 +237,53 @@ theorem IsWeakCoupling.gap_sub_pos (h : IsWeakCoupling o ε S Δ v k d) :
   have h2 : Δ * (k / (k + 1)) = Δ - Δ / (k + 1) := by field_simp; ring
   linarith
 
+/-- Undressing by a neutral operator preserves the charge of a vector. -/
+theorem exp_neg_creation_of_charge {q : Config X → Q} {c : Q} {T φ : Config X → ℂ}
+    (hq : ∀ x y, Apart o x y → q (join o x y) = q x + q y)
+    (hTq : ∀ x, q x ≠ 0 → T x = 0) (hc : ∀ x, q x ≠ c → φ x = 0)
+    (x : Config X) (hqx : q x ≠ c) :
+    NormedSpace.exp (-creation σ T) (WithLp.toLp 1 φ) x = 0 := by
+  classical
+  have h1 := (commute_creation_charge σ hq hTq
+    fun c' ↦ if c' = c then 1 else 0).neg_left.exp_left
+  have h2 := congrArg
+    (fun B : L1 (Config X) →L[ℂ] L1 (Config X) ↦ B (WithLp.toLp 1 φ) x) h1.eq
+  have h3 : diag (fun y ↦ if q y = c then 1 else 0) (WithLp.toLp 1 φ) = WithLp.toLp 1 φ := by
+    ext y
+    by_cases hy : q y = c
+    · simp [hy]
+    · simp [hy, hc y hy]
+  simpa [mul_apply_eq_comp, h3, hqx] using h2
+
+/-- A lower bound for the real parts of the non-vacuum eigenvalues in a
+specified charge sector. The eigenvalue `E₀` is excluded. Its simplicity is
+a separate assertion. -/
+def HasGapOfCharge (H : Matrix (Config X) (Config X) ℂ) (q : Config X → Q) (c : Q)
+    (E₀ : ℂ) (γ : ℝ) : Prop :=
+  ∀ (lam : ℂ) (φ : Config X → ℂ), φ ≠ 0 → H *ᵥ φ = lam • φ →
+    (∀ x, q x ≠ c → φ x = 0) → lam ≠ E₀ → E₀.re + γ ≤ lam.re
+
+/-- A linear lower bound on the weights gives a gap per excited site. -/
+theorem IsDressingWith.isDressing {H : Matrix (Config X) (Config X) ℂ}
+    {m : Finset E → ℝ} {T : Config X → ℂ} {E₀ : ℂ} {δ : ℝ}
+    (h : IsDressingWith σ H m T E₀) (hδ : 0 ≤ δ) (hm : ∀ I, δ * I.card ≤ m I) :
+    IsDressing σ H δ T E₀ := by
+  refine ⟨h.apply_vacuum, h.mulVec_eq, h.eq_smul, fun n lam φ hφ hHφ hne hn ↦
+    h.gap _ lam φ hφ hHφ hne fun x hx hxo ↦ ?_⟩
+  exact (mul_le_mul_of_nonneg_left (by exact_mod_cast hn x hx hxo) hδ).trans (hm _)
+
+/-- Within one sector the full weight of the excited set may be used. -/
+theorem IsDressingWith.hasGapOfCharge {H : Matrix (Config X) (Config X) ℂ}
+    {m : Finset E → ℝ} {T : Config X → ℂ} {E₀ : ℂ} {q : Config X → Q} {c : Q} {γ : ℝ}
+    (h : IsDressingWith σ H m T E₀) (hq : ∀ x y, Apart o x y → q (join o x y) = q x + q y)
+    (hTq : ∀ x, q x ≠ 0 → T x = 0)
+    (hm : ∀ x, q x = c → x ≠ o → γ ≤ m (excited o x)) :
+    HasGapOfCharge H q c E₀ γ := by
+  intro lam φ hφ hHφ hc hne
+  refine h.gap γ lam φ hφ hHφ hne fun x hx hxo ↦ hm x ?_ hxo
+  by_contra hqx
+  exact hx (exp_neg_creation_of_charge hq hTq hc x hqx)
+
 namespace IsWeakPerturbationIn
 
 variable {p : ℝ≥0∞} [Fact (1 ≤ p)]
@@ -398,31 +446,11 @@ theorem _root_.LGT.ProductVacuum.isDressingWith_of_sub_le (hε0 : energy ε o = 
     · rw [hx, hε0, Complex.ofReal_zero, add_zero, smul_eq_mul]
     · simp [hx]
   have hKe : NormedSpace.exp C * K = ofMatrix H * NormedSpace.exp C := by
-    rw [hKdef, conjExp, ← mul_assoc, ← mul_assoc, exp_mul_exp_neg, one_mul]
+    rw [hKdef, conjExp, ← mul_assoc, ← mul_assoc, ProductFormula.exp_mul_exp_neg, one_mul]
   have hKe' : K * NormedSpace.exp (-C) = NormedSpace.exp (-C) * ofMatrix H := by
-    rw [hKdef, conjExp, mul_assoc, exp_mul_exp_neg, mul_one]
-  -- The dressing does not change the component on the vacuum.
-  have hcoef : ∀ f : L1 (Config X), NormedSpace.exp C f o = f o := by
-    intro f
-    have h1 : diag (fun x ↦ if x = o then 1 else 0) * C = 0 := by
-      refine ext_ket fun y ↦ ?_
-      rw [mul_apply_eq_comp, hC, creation_ket, map_sum, zero_apply]
-      refine Finset.sum_eq_zero fun x _ ↦ ?_
-      by_cases hx : x = o
-      · rw [hx, hT0, zero_smul, map_zero]
-      · rw [map_smul, create_ket]
-        split_ifs with hxy
-        · rw [map_smul, diag_ket, ite_eq_right, zero_smul, smul_zero, smul_zero]
-          intro hj
-          refine hx (funext fun e ↦ ?_)
-          by_contra he
-          have := congrFun hj e
-          rw [join, ite_eq_right he] at this
-          exact he this
-        · rw [map_zero, smul_zero]
-    have h2 := congrArg (fun B : L1 (Config X) →L[ℂ] L1 (Config X) ↦ B f o)
-      (mul_exp_of_mul_eq_zero h1)
-    simpa [mul_apply_eq_comp] using h2
+    rw [hKdef, conjExp, mul_assoc, ProductFormula.exp_mul_exp_neg, mul_one]
+  have hcoef : ∀ f : L1 (Config X), NormedSpace.exp C f o = f o :=
+    exp_creation_apply_vacuum hT0
   -- Matrix eigenvectors are eigenvectors of `K` after undressing.
   have hund : ∀ (lam : ℂ) (φ : Config X → ℂ), H *ᵥ φ = lam • φ →
       K (NormedSpace.exp (-C) (WithLp.toLp 1 φ)) =
@@ -435,7 +463,7 @@ theorem _root_.LGT.ProductVacuum.isDressingWith_of_sub_le (hε0 : energy ε o = 
     rw [← mul_apply_eq_comp, hKe', mul_apply_eq_comp, h1, map_smul]
   have hredress : ∀ φ : L1 (Config X), NormedSpace.exp C (NormedSpace.exp (-C) φ) = φ := by
     intro φ
-    rw [← mul_apply_eq_comp, exp_mul_exp_neg, one_apply_eq_self]
+    rw [← mul_apply_eq_comp, ProductFormula.exp_mul_exp_neg, one_apply_eq_self]
   -- An eigenvector of `K` below the bound is a multiple of the vacuum.
   have hmain : ∀ (M : ℝ) (lam : ℂ) (f : L1 (Config X)), K f = lam • f →
       (∀ x, f x ≠ 0 → x ≠ o → M ≤ m (excited o x)) →
@@ -530,9 +558,7 @@ theorem _root_.LGT.ProductVacuum.IsWeakCoupling.isDressing_of_sub_le
     (by simp) (sub_pos.2 hηΔ) (fun I hI ↦ le_mul_of_one_le_right (sub_pos.2 hηΔ).le
       (by exact_mod_cast hI.card_pos)) (fun x _ ↦ by linarith [h.mul_card_le_energy x])
     fun f ↦ (hK f).trans (blockNorm_weigh_mul p o hη0 f).ge
-  refine ⟨h1.apply_vacuum, h1.mulVec_eq, h1.eq_smul, fun n lam φ hφ hHφ hne hn ↦
-    h1.gap _ lam φ hφ hHφ hne fun x hx hxo ↦ ?_⟩
-  exact mul_le_mul_of_nonneg_left (by exact_mod_cast hn x hx hxo) (sub_pos.2 hηΔ).le
+  exact h1.isDressing (sub_pos.2 hηΔ).le (fun _ ↦ le_rfl)
 
 /-- **A solution of the cluster equation dresses the vacuum**: a central function `T` without vacuum
 component, with `siteNorm T ≤ 1 / (2 k)` and `ε T = -e^{-T} (Σ_p V_p) e^T |o⟩` away from the
@@ -583,16 +609,7 @@ theorem _root_.LGT.ProductVacuum.IsDressing.isDressedVacuum_of_charge
   · refine hT.gap n lam φ hφ hHφ hne fun x hx hxo ↦ hn x ?_ hxo
     by_contra hqx
     refine hx ?_
-    have h1 := (commute_creation_charge σ hq hTq
-      fun c' ↦ if c' = c then 1 else 0).neg_left.exp_left
-    have h2 := congrArg
-      (fun B : L1 (Config X) →L[ℂ] L1 (Config X) ↦ B (WithLp.toLp 1 φ) x) h1.eq
-    have h3 : diag (fun y ↦ if q y = c then 1 else 0) (WithLp.toLp 1 φ) = WithLp.toLp 1 φ := by
-      ext y
-      by_cases hy : q y = c
-      · simp [hy]
-      · simp [hy, hc y hy]
-    simpa [mul_apply_eq_comp, h3, hqx] using h2
+    exact exp_neg_creation_of_charge hq hTq hc x hqx
 
 /-- **The dressed vacuum of a weakly perturbed product vacuum.** Let `H = Σ_e ε_e + Σ_p V_p` be a
 weak perturbation, `2 e v d (k + 1) ≤ Δ`, with terms that are local for an exchange factor `σ`, and

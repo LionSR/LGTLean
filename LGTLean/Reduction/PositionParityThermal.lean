@@ -17,7 +17,7 @@ every value of the field (`LGT.PositionParity.isThermalFamily_encode`): the imag
 basis of eigenvectors of `K` is one of the states without strings.
 -/
 
-open ManyBody LGT.FluxTail LGT.LocalCutoff LGT.YangMills.MatterSites
+open ManyBody LGT.FluxTail LGT.LocalCutoff LGT.Z2Chains
 open scoped lp InnerProductSpace
 
 noncomputable section

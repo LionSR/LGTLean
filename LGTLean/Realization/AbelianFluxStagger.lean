@@ -169,11 +169,6 @@ theorem conj_stagger_lower (u : E → Λ) :
     simp only [LinearEquiv.conjAlgEquiv_apply, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
       stagger_symm, stagger_single, lower_single, map_sub, staggerFlux_staggerFlux]
 
-/-- Raising by `-u` is lowering by `u`. -/
-theorem raise_neg {X : Type*} [AddCommGroup X] (u : X) : raise (𝕜 := 𝕜) (-u) = lower u :=
-  Finsupp.lhom_ext fun l c ↦ by
-    simp only [raise_single, lower_single, sub_eq_add_neg]
-
 /-- Raising operators compose by adding the shifts. -/
 theorem raise_mul_raise {X : Type*} [AddCommGroup X] (u u' : X) :
     raise (𝕜 := 𝕜) u * raise u' = raise (u + u') :=

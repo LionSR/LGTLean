@@ -102,11 +102,10 @@ theorem valMinAbs_add_one {M n : ℕ} [NeZero M] (hM : 2 * n < M) {a : ZMod M}
     rfl
   all_goals omega
 
-/-- **Clusters of small diameter** fit to every twist, with spins that are trivial at a distance of
-at least `n` from the seam. -/
-theorem exists_isTwisted (γ : Fin d → K) {O : Finset (Bond d M T)} {n : ℕ} {τ : ℝ}
-    (hM : 2 * n < M) (hx : ∀ x, ¬Reach ends O (far (dist τ) x n) x) : ∃ g, IsTwisted γ O g ∧
-      ∀ v : Vertex d M T, (∀ i, n ≤ (v.1 i).val ∧ (v.1 i).val + n ≤ M) → g v = 1 := by
+/-- A representative of each cluster, constant along all its open bonds. -/
+theorem exists_cluster_base (O : Finset (Bond d M T)) :
+    ∃ r : Vertex d M T → Vertex d M T, (∀ v, Reach ends O {r v} v) ∧
+      ∀ v w, Reach ends O {v} w → r v = r w := by
   -- a vertex of every cluster
   let R : Setoid (Vertex d M T) :=
     ⟨fun x y ↦ Reach ends O {x} y, fun x ↦ .start (mem_singleton_self x),
@@ -117,6 +116,14 @@ theorem exists_isTwisted (γ : Fin d → K) {O : Finset (Bond d M T)} {n : ℕ} 
   have hr : ∀ v, Reach ends O {r v} v := fun v ↦ Quotient.mk_out (s := R) v
   have hr' : ∀ v w, Reach ends O {v} w → r v = r w := fun v w h ↦
     congrArg Quotient.out (Quotient.sound (s := R) h)
+  exact ⟨r, hr, hr'⟩
+
+/-- **Clusters of small diameter** fit to every twist, with spins that are trivial at a distance of
+at least `n` from the seam. -/
+theorem exists_isTwisted (γ : Fin d → K) {O : Finset (Bond d M T)} {n : ℕ} {τ : ℝ}
+    (hM : 2 * n < M) (hx : ∀ x, ¬Reach ends O (far (dist τ) x n) x) : ∃ g, IsTwisted γ O g ∧
+      ∀ v : Vertex d M T, (∀ i, n ≤ (v.1 i).val ∧ (v.1 i).val + n ≤ M) → g v = 1 := by
+  obtain ⟨r, hr, hr'⟩ := exists_cluster_base O
   have hlen : ∀ v i, ((v - r v).1 i).valMinAbs.natAbs < n := fun v i ↦ by
     have h1 : v ∉ far (dist τ) (r v) n := fun h1 ↦
       hx (r v) (reach_symm (hr v) (.start h1))

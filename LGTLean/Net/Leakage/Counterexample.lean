@@ -18,7 +18,7 @@ Theorem `thm:long_time_bound` of Tong, Albert, McClean, Preskill and Su (arXiv:2
 `‖Π̄_{[-Λ(t),Λ(t)]} e^{-itH} Π_{[-Λ₀,Λ₀]}‖ ≤ J / (2^{Δ-1} (Δ!)^{1-r})`, where
 `J = ⌈((Λ₀^{1-r} + 2 χ |t| (1-r) (Δ-1))^{1/(1-r)} - Λ₀) / (Δ-1)⌉` and `Λ(t) = Λ₀ + J (Δ-1)`.
 
-**False source.** For `r = 1/2`, `χ = 1`, `Λ₀ = 0`, `Δ = 2`, `t = 1` one has `J = 1` and
+**Corrected (false-source, long-time bound):** For `r = 1/2`, `χ = 1`, `Λ₀ = 0`, `Δ = 2`, `t = 1` one has `J = 1` and
 `Λ(1) = 1` (`ManyBody.Leakage.Counterexample.longTimeSteps_eq_one`), so the bound claimed for the
 part of quantum number `≥ 2` is `1 / (2 √2) ≈ 0.354`. For the path of three levels,
 `H_W |0⟩ = |1⟩`, `H_W |1⟩ = |0⟩ + |2⟩`, `H_W |2⟩ = |1⟩` and `H_R = 0`, the hypotheses hold

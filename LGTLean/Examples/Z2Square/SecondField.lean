@@ -6,6 +6,7 @@ Authors: LGTLean contributors
 import LGTLean.Examples.Z2Square.ConfigTrace
 import LGTLean.Examples.Z2Square.CriticalPoint
 import LGTLean.Examples.Z2Square.WilsonLoops
+import LGTLean.Net.OrderedPottsLevels
 
 /-!
 # A second field for the toric code: the reduction to one estimate
@@ -472,19 +473,6 @@ theorem exists_trace_estimate {a β J : ℝ} (ha : 0 ≤ a) (hβ : β < 0) (hJ :
 
 /-! ### Four levels with the second field -/
 
-theorem abs_le_of_abs_exp_sub_one_le {y r : ℝ} (hr : r ≤ 1 / 2) (h : |1 - Real.exp y| ≤ r) :
-    |y| ≤ 2 * r := by
-  have hr0 : 0 ≤ r := (abs_nonneg _).trans h
-  obtain ⟨h1, h2⟩ := abs_le.1 h
-  have h3 := Real.add_one_le_exp y
-  have h4 : 1 - r ≤ Real.exp y := by linarith
-  have h5 : Real.exp (-y) ≤ 1 + 2 * r := by
-    rw [Real.exp_neg, inv_le_iff_one_le_mul₀ (Real.exp_pos y)]
-    nlinarith
-  have h6 := Real.add_one_le_exp (-y)
-  rw [abs_le]
-  constructor <;> linarith
-
 /-- A power times a decaying exponential is below any small constant, with half of the rate. -/
 theorem exists_pow_mul_exp_le (A : ℝ) {c ν : ℝ} (hc : 0 < c) (hν : 0 < ν) : ∃ L₀ : ℕ, ∀ L : ℕ,
     L₀ ≤ L → A * L ^ 3 * Real.exp (-(c * L)) ≤ ν * Real.exp (-(c / 2 * L)) := by
@@ -638,7 +626,7 @@ theorem exists_matrixLevels_of_timeStability {a β J h₀ : ℝ} (ha : 0 ≤ a) 
       refine abs_le_of_sq_le_sq ?_ (by positivity)
       have h3 := hnear i hi
       nlinarith [sq_nonneg q]
-    have h3 := abs_le_of_abs_exp_sub_one_le (by linarith) h2
+    have h3 := SpaceTime.abs_le_of_abs_one_sub_exp (by linarith) h2
     have h4 : -x i - -Λ' / L = -(L * x i - Λ') / L := by field_simp; ring
     rw [h4, abs_div, abs_neg, abs_of_pos hLpos, div_le_iff₀ hLpos]
     nlinarith

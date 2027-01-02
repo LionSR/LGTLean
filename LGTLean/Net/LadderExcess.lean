@@ -90,6 +90,7 @@ theorem spinSum_one_pos (ha : ∀ e, 0 ≤ a e) : 0 < spinSum src dst a D fun _ 
 
 theorem clusterMean_one (ha : ∀ e, 0 ≤ a e) : clusterMean src dst a D 1 = 1 := by
   rw [clusterMean_eq_spinSum]
+  simp only [MonoidHom.one_apply, Units.val_one, Int.cast_one]
   exact div_self (spinSum_one_pos ha).ne'
 
 theorem clusterMean_mem_Icc (ha : ∀ e, 0 ≤ a e) (χ : (V → ℤˣ) →* ℤˣ) :

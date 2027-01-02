@@ -5,6 +5,7 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Realization.FermionFockInner
 import Mathlib.Analysis.Complex.Trigonometric
+import LGTLean.Net.FermionModes
 
 /-!
 # The matrix of the electric estimator
@@ -202,7 +203,8 @@ open FermionFock
 variable {n : Type*} [Fintype n] [LinearOrder n]
 
 omit [Fintype n] [LinearOrder n] in
-private theorem eq_zero_of_add_self {T : Module.End ℂ (Fock n)} (h : T + T = 0) : T = 0 := by
+private theorem eq_zero_of_add_self_eq_zero {T : Module.End ℂ (Fock n)} (h : T + T = 0) : T = 0 :=
+  by
   rw [← two_smul ℂ] at h
   exact (smul_eq_zero.mp h).resolve_left two_ne_zero
 
@@ -211,10 +213,10 @@ omit [Fintype n] in
 theorem isTwoModes {a b : n} (hab : a ≠ b) : IsTwoModes (c a) (cdag a) (c b) (cdag b) where
   r_r' := eq_sub_of_add_eq (by rw [c_cdag, ite_eq_left rfl])
   l_l' := eq_sub_of_add_eq (by rw [c_cdag, ite_eq_left rfl])
-  r_r := eq_zero_of_add_self (c_c a a)
-  l_l := eq_zero_of_add_self (c_c b b)
-  r'_r' := eq_zero_of_add_self (cdag_cdag a a)
-  l'_l' := eq_zero_of_add_self (cdag_cdag b b)
+  r_r := eq_zero_of_add_self_eq_zero (c_c a a)
+  l_l := eq_zero_of_add_self_eq_zero (c_c b b)
+  r'_r' := eq_zero_of_add_self_eq_zero (cdag_cdag a a)
+  l'_l' := eq_zero_of_add_self_eq_zero (cdag_cdag b b)
   l_r := eq_neg_of_add_eq_zero_left (c_c b a)
   l'_r' := eq_neg_of_add_eq_zero_left (cdag_cdag b a)
   l_r' := eq_neg_of_add_eq_zero_left (by rw [c_cdag, ite_eq_right hab.symm])

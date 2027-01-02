@@ -433,7 +433,7 @@ theorem IsLinkBasis.infiniteVolumeState_gauge
   have hmem := hb.latticeGauge_mem F g
   have hq : star (hb.latticeGauge F g) * X * hb.latticeGauge F g ∈
       (configNet (IntLink d) κ).quasiLocal :=
-    mul_mem (mul_mem (LocalNet.region_le_quasiLocal _ _ (star_mem_configNet hmem)) hX)
+    mul_mem (mul_mem (LocalNet.region_le_quasiLocal _ _ (star_mem_configNet_region hmem)) hX)
       (LocalNet.region_le_quasiLocal _ _ hmem)
   refine tendsto_nhds_unique (hb.tendsto_openVacuumExpectation hs hq)
     ((hb.tendsto_openVacuumExpectation hs hX).congr' ?_)

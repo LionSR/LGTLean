@@ -39,9 +39,10 @@ transformations of its action on `Ψ(m, g) = φ(m · g)`. A flip of the matter a
 of the links at `v`, and the sign of the matter gives a number. The rest is
 `LGT.Z2.exists_twoFieldLocalOrder_rectangle`.
 
-**What is not proved here.** The constants depend on `r` and may depend on the point `(κ, h)`.
-Nothing is said about regions that grow with `L`, or about the parameters between the neighbourhood
-of the axes and the strong couplings. The group is `ℤ₂` and the lattice has two dimensions.
+This file treats a fixed side `r`. The uniform estimate for squares proportional
+to the period is in `HiggsMacroscopicOrder`. The parameters between the
+neighbourhood of the axes and the strong couplings remain open.
+The group is `ℤ₂` and the lattice has two dimensions.
 -/
 
 open Finset ManyBody
@@ -495,13 +496,19 @@ theorem HasHiggsLocalOrder.hasHiggsOrder {κ b J h : ℝ} (H : HasHiggsLocalOrde
   obtain ⟨E₀, E, hE, ψ, h1, h2, h3, -⟩ := H L hL
   exact ⟨E₀, E, hE, ψ, linearIndependent_of_basisInner_eq_ite _ h1, h2, h3⟩
 
-/-- **From the toric code in two fields to the gauge theory with charges.** -/
-theorem HasTwoFieldLocalOrder.higgs {κ b J h : ℝ} (H : HasTwoFieldLocalOrder κ b J h) :
-    HasHiggsLocalOrder κ b J h := by
-  obtain ⟨C, c, g, hc, hg, L₀, C', c', L', hc', H⟩ := H
-  refine ⟨C, c, g, hc, hg, L₀, fun r ↦ C' (r + 1), fun r ↦ c' (r + 1), fun r ↦ L' (r + 1),
-    fun r ↦ hc' _, fun L _ hL ↦ ?_⟩
-  obtain ⟨ψ, ⟨h1, E₀, E, h2, h3⟩, h4⟩ := H L hL
+/-- The isometry of the unitary gauge carries a whole band into the
+physical space and transports every matrix element by `restrictOperator`.
+The observable may change the Gauss charges on the full space. -/
+theorem IsLowStates.higgs {κ b J h C c g : ℝ} {ψ : Fin 4 → 𝓗}
+    (H : IsLowStates L κ b J h C c g ψ) :
+    ∃ (E₀ : ℝ) (E : Fin 4 → ℝ), (∀ i, |E i - E₀| ≤ C * Real.exp (-(c * L))) ∧
+      ∃ Φ : Fin 4 → 𝓚, (∀ i j, higgsInner L (Φ i) (Φ j) = if i = j then 1 else 0) ∧
+        (∀ i, Φ i ∈ higgsPhysical L ∧ higgsHamiltonian L κ b J h (Φ i) = (E i : ℂ) • Φ i) ∧
+        (∀ φ ∈ higgsPhysical L, φ ≠ 0 → ∀ μ : ℂ, higgsHamiltonian L κ b J h φ = μ • φ →
+          ∃ x : ℝ, μ = x ∧ (φ ∈ Submodule.span ℂ (Set.range Φ) ∨ E₀ + g ≤ x)) ∧
+        ∀ O : Module.End ℂ 𝓚, ∀ i j,
+          higgsInner L (Φ i) (O (Φ j)) = stateInner L (ψ i) (restrictOperator O (ψ j)) := by
+  obtain ⟨h1, E₀, E, h2, h3⟩ := H
   -- the normalised map to the unitary gauge
   set N : ℝ := 2 ^ Fintype.card (ZMod L × ZMod L) with hN
   have hN0 : 0 < N := by positivity
@@ -550,7 +557,7 @@ theorem HasTwoFieldLocalOrder.higgs {κ b J h : ℝ} (H : HasTwoFieldLocalOrder 
       linear_combination stateInner L φ (gaugeMean L (O (unitaryGauge (squareTorus L) φ'))) * haN
   refine ⟨E₀, E, fun i ↦ (h2 i).2, fun i ↦ W (ψ i), fun i j ↦ ?_, fun i ↦
     ⟨(hrange _).2 ⟨_, rfl⟩, by rw [hT, (h2 i).1, map_smul]⟩, fun Φ hΦ hΦ0 μ hμ ↦ ?_,
-    fun r hr v O hO B hB hOB ↦ ?_⟩
+    fun O i j ↦ hinner O (ψ i) (ψ j)⟩
   · refine (hinner 1 (ψ i) (ψ j)).trans ?_
     have h5 : restrictOperator (1 : Module.End ℂ (HiggsSpace (ZMod L × ZMod L)
         ((ZMod L × ZMod L) × Bool))) (ψ j) = ψ j := gaugeMean_unitaryGauge (ψ j)
@@ -562,9 +569,19 @@ theorem HasTwoFieldLocalOrder.higgs {κ b J h : ℝ} (H : HasTwoFieldLocalOrder 
     refine ⟨x, hx, h5.imp_left fun h6 ↦ ?_⟩
     have h7 := Submodule.mem_map_of_mem (f := W) h6
     rwa [Submodule.map_span, ← Set.range_comp] at h7
-  · obtain ⟨z, h5⟩ := h4 (r + 1) hr _ _ (restrictOperator_mem hO) B hB
-      (hasNormLE_restrictOperator hOB)
-    exact ⟨z, fun i j ↦ by rw [hinner]; exact h5 i j⟩
+
+/-- **From the toric code in two fields to the gauge theory with charges.** -/
+theorem HasTwoFieldLocalOrder.higgs {κ b J h : ℝ} (H : HasTwoFieldLocalOrder κ b J h) :
+    HasHiggsLocalOrder κ b J h := by
+  obtain ⟨C, c, g, hc, hg, L₀, C', c', L', hc', H⟩ := H
+  refine ⟨C, c, g, hc, hg, L₀, fun r ↦ C' (r + 1), fun r ↦ c' (r + 1), fun r ↦ L' (r + 1),
+    fun r ↦ hc' _, fun L _ hL ↦ ?_⟩
+  obtain ⟨ψ, hψ, h4⟩ := H L hL
+  obtain ⟨E₀, E, hE, Φ, h1, h2, h3, hinner⟩ := hψ.higgs
+  refine ⟨E₀, E, hE, Φ, h1, h2, h3, fun r hr v O hO B hB hOB ↦ ?_⟩
+  obtain ⟨z, h5⟩ := h4 (r + 1) hr _ _ (restrictOperator_mem hO) B hB
+    (hasNormLE_restrictOperator hOB)
+  exact ⟨z, fun i j ↦ by rw [hinner]; exact h5 i j⟩
 
 /-- **The phases of the `ℤ₂` gauge theory with dynamical charges in two dimensions, with all local
 operators.** `l` is the critical value of the pure gauge theory. See the module docstring, also for

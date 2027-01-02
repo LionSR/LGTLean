@@ -131,11 +131,6 @@ theorem isLinkDiagonal : IsLinkDiagonal (latticeSystem D Λ π) linkProj := fun 
   (GroupElement.matrixSystem_linkEmb_diagEnd _ _ e _).trans (by simp only [Pi.single_apply]; rfl)
 
 variable (n) in
-/-- **The parity of a vertex**, `(-1)^{Σ_m n_m}`, the Jordan–Wigner string element. -/
-abbrev parityOp : Module.End ℂ (Finset n →₀ ℂ) :=
-  diagEnd fun s ↦ (-1 : ℂ) ^ s.card
-
-variable (n) in
 /-- **The number of fermions of a vertex**, `Σ_m ψ†_m ψ_m`. -/
 abbrev numberOp : Module.End ℂ (Finset n →₀ ℂ) :=
   diagEnd fun s ↦ (s.card : ℂ)

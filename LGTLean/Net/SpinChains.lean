@@ -5,6 +5,8 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Net.IsingSimonLieb
 import LGTLean.Net.SignedIsing
+import Mathlib.Algebra.CharP.Two
+import QICLean.Algebra.Combinatorics.HypercubePhasePotential
 
 /-!
 # Sums over spins as sums over chains modulo two
@@ -36,14 +38,12 @@ variable {V E : Type*} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
 /-- The indicator function of a set modulo two. -/
 def indicatorTwo (A : Finset V) (v : V) : ZMod 2 := if v ∈ A then 1 else 0
 
-theorem zmod_two_add_self (a : ZMod 2) : a + a = 0 := by revert a; decide
-
 omit [Fintype V] in
 theorem indicatorTwo_symmDiff (A B : Finset V) :
     indicatorTwo (symmDiff A B) = indicatorTwo A + indicatorTwo B := by
   funext v
   simp only [indicatorTwo, Pi.add_apply, mem_symmDiff]
-  by_cases h : v ∈ A <;> by_cases h' : v ∈ B <;> simp [h, h', zmod_two_add_self]
+  by_cases h : v ∈ A <;> by_cases h' : v ∈ B <;> simp [h, h', CharTwo.add_self_eq_zero]
 
 omit [Fintype V] in
 theorem indicatorTwo_singleton (v : V) : indicatorTwo {v} = Pi.single v 1 := by
@@ -84,7 +84,7 @@ theorem signTwo_sum {ι : Type*} (s : Finset ι) (f : ι → ZMod 2) :
 theorem chainWeight_eq {t : ℝ} (ht : 0 ≤ t) (a : ZMod 2) :
     chainWeight t a = (1 + t) / 2 * (1 + (1 - t) / (1 + t) * sgnR (signTwo a)) := by
   have h : 1 + t ≠ 0 := by positivity
-  rcases zmod_two a with rfl | rfl
+  rcases Hypercube.zmod_two_eq_zero_or_one a with rfl | rfl
   · simp only [chainWeight, signTwo, sgnR, ite_true, Units.val_one, Int.cast_one]
     field_simp
     ring
@@ -113,7 +113,7 @@ theorem chi_sum_smul (s : Finset E) (f : E → ZMod 2) (σ : V → ℤˣ) :
   | insert e s he ih =>
     rw [sum_insert he, prod_insert he, chi_add, ih]
     congr 1
-    rcases zmod_two (f e) with h | h
+    rcases Hypercube.zmod_two_eq_zero_or_one (f e) with h | h
     · simp [h, chi]
     · rw [h, one_smul, chi_indicatorTwo, ite_eq_right one_ne_zero]
 
@@ -137,7 +137,7 @@ theorem sum_chi_mul_coupledWeight (α : V → ZMod 2) :
   rw [sum_comm]
   simp only [← mul_sum, sum_chi]
   have h2 : ∀ f, α + chainBoundary S f = 0 ↔ chainBoundary S f = α := fun f ↦ by
-    have h0 : ∀ β : V → ZMod 2, β + β = 0 := fun β ↦ funext fun v ↦ zmod_two_add_self _
+    have h0 : ∀ β : V → ZMod 2, β + β = 0 := fun β ↦ funext fun v ↦ CharTwo.add_self_eq_zero _
     constructor
     · intro h
       calc _ = (α + α) + chainBoundary S f := by rw [h0, zero_add]

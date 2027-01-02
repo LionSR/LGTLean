@@ -31,6 +31,8 @@ open scoped InnerProductSpace ComplexOrder
 
 namespace LGT.WegnerDual
 
+open CubicCells (TorusLink TorusVertex)
+
 variable {L : Fin 3 → ℕ} [∀ i, NeZero (L i)] {N : ℕ} [NeZero N]
 
 lemma proj_range_apply {X : Type*} [AddCommGroup X] [Fintype X] (φ : ZMod N →+ X)
@@ -47,7 +49,7 @@ variable (hL : ∀ i, 6 ≤ L i)
 include hL
 
 omit [∀ i, NeZero (L i)] [NeZero N] in
-lemma bdHom_injective (p : Fin 3 × Site L) : Function.Injective (bdHom N p) := by
+lemma bdHom_injective (p : Fin 3 × TorusVertex L) : Function.Injective (bdHom N p) := by
   refine (injective_iff_map_eq_zero _).2 fun a ha ↦ ?_
   have h12 : p.1 + 1 ≠ p.1 + 2 := (by decide : ∀ d : Fin 3, d + 1 ≠ d + 2) p.1
   have h := congrFun ha (p.2, p.1 + 1)
@@ -56,10 +58,11 @@ lemma bdHom_injective (p : Fin 3 × Site L) : Function.Injective (bdHom N p) := 
   simpa [(add_u_ne ((hL (p.1 + 2)).trans' (by omega)) p.2).symm] using h
 
 /-- The contribution of one plaquette to a block term. -/
-lemma norm_ind_source_sub_le (b : Site (half L)) (p : Fin 3 × Site L)
+lemma norm_ind_source_sub_le (b : TorusVertex (half L))
+    (p : Fin 3 × TorusVertex L)
     (ψ : EuclideanSpace ℂ (Conf L N)) : open Classical in
     ‖ind (source N b) (ψ - proj (bdHom N p).range ψ)‖ ^ 2 ≤
-      (N : ℝ)⁻¹ * ∑ l : Link L, if blockOf l.1 = b + (u 0 + u 1) then
+      (N : ℝ)⁻¹ * ∑ l : TorusLink L, if blockOf l.1 = b + (u 0 + u 1) then
         bond l (p.1 + 1) (p.1 + 2) p.2 ψ.ofLp else 0 := by
   classical
   have hN0 : (0 : ℝ) < N := by exact_mod_cast NeZero.pos N
@@ -84,9 +87,9 @@ lemma norm_ind_source_sub_le (b : Site (half L)) (p : Fin 3 × Site L)
       _ = _ := by field_simp
   rw [norm_ind_sq]
   have key (σ : Conf L N) : (if σ ∈ source N b then ‖(ψ - proj (bdHom N p).range ψ) σ‖ ^ 2 else 0) ≤
-      (N : ℝ)⁻¹ * ∑ l : Link L, if blockOf l.1 = b + (u 0 + u 1) then ∑ a : ZMod N,
+      (N : ℝ)⁻¹ * ∑ l : TorusLink L, if blockOf l.1 = b + (u 0 + u 1) then ∑ a : ZMod N,
         if σ l = 0 then 0 else ‖ψ σ - ψ (σ - bd (p.1 + 1) (p.1 + 2) p.2 a)‖ ^ 2 else 0 := by
-    have hnn (l : Link L) : 0 ≤ if blockOf l.1 = b + (u 0 + u 1) then ∑ a : ZMod N,
+    have hnn (l : TorusLink L) : 0 ≤ if blockOf l.1 = b + (u 0 + u 1) then ∑ a : ZMod N,
         if σ l = 0 then 0 else ‖ψ σ - ψ (σ - bd (p.1 + 1) (p.1 + 2) p.2 a)‖ ^ 2 else 0 := by
       split_ifs
       · simp
@@ -107,16 +110,16 @@ lemma norm_ind_source_sub_le (b : Site (half L)) (p : Fin 3 × Site L)
   · simp
 
 /-- The square norm of a block term. -/
-lemma norm_blockTerm_le (b : Site (half L)) (ψ : EuclideanSpace ℂ (Conf L N)) :
+lemma norm_blockTerm_le (b : TorusVertex (half L)) (ψ : EuclideanSpace ℂ (Conf L N)) :
     open Classical in ‖(ind (source N b) * blockProj N b) ψ‖ ^ 2 ≤
-      ∑ p : Fin 3 × Site L, if blockOf p.2 = b then
+      ∑ p : Fin 3 × TorusVertex L, if blockOf p.2 = b then
         ‖ind (source N b) (ψ - proj (bdHom N p).range ψ)‖ ^ 2 else 0 := by
   classical
-  have hle (p : Fin 3 × Site L) (hp : blockOf p.2 = b) :
+  have hle (p : Fin 3 × TorusVertex L) (hp : blockOf p.2 = b) :
       (bdHom N p).range ≤ blockGroup N b :=
     Finset.le_sup (f := fun p ↦ (bdHom N p).range) (mem_filter.2 ⟨mem_univ p, hp⟩)
   have h := (norm_ind_sub_proj_sup_le (fun p ↦ (bdHom N p).range)
-    ({p | blockOf p.2 = b} : Finset (Fin 3 × Site L)) (source N b) (fun p hp ↦
+    ({p | blockOf p.2 = b} : Finset (Fin 3 × TorusVertex L)) (source N b) (fun p hp ↦
       ind_proj_comm fun _ hg σ ↦ sub_mem_source_iff hL (not_touch_self hL b)
         (hle p (mem_filter.1 hp).2 hg) σ) ψ).2
   rw [sum_filter] at h
@@ -125,7 +128,7 @@ lemma norm_blockTerm_le (b : Site (half L)) (ψ : EuclideanSpace ℂ (Conf L N))
 
 omit [∀ i, NeZero (L i)] in
 /-- A link in the source of the block of a plaquette is at a bounded distance from it. -/
-lemma exists_offset {x r : Site L} (h : blockOf x = blockOf r + (u 0 + u 1)) :
+lemma exists_offset {x r : TorusVertex L} (h : blockOf x = blockOf r + (u 0 + u 1)) :
     ∃ t : Fin 5 × Fin 5 × Fin 5, x = r + ((t.1 + 1 : ℕ) • u 0 + (t.2.1 + 1 : ℕ) • u 1 +
       (t.2.2 : ℕ) • u 2 - 2 • u 2) := by
   have h1 (j : Fin 3) : 2 * half L j ≤ L j := by simp only [half]; omega
@@ -163,24 +166,26 @@ lemma sum_norm_blockTerm_le [∀ i, NeZero (half L i)] (hN : 2 ≤ N)
     ∑ b, ‖(ind (source N b) * blockProj N b) ψ‖ ^ 2 ≤
       (N : ℝ)⁻¹ * (1125 * 18 ^ 28 * bonds L N ψ.ofLp) := by
   classical
-  set f : Link L → Fin 3 × Site L → ℝ := fun l p ↦ bond l (p.1 + 1) (p.1 + 2) p.2 ψ.ofLp with hf
+  set f : TorusLink L → Fin 3 × TorusVertex L → ℝ := fun l p ↦
+      bond l (p.1 + 1) (p.1 + 2) p.2 ψ.ofLp with hf
   have hfnn (l p) : 0 ≤ f l p := bond_nonneg _ _ _ _ _
-  let off (t : Fin 5 × Fin 5 × Fin 5) : Site L := (t.1 + 1 : ℕ) • u 0 + (t.2.1 + 1 : ℕ) • u 1 +
+  let off (t : Fin 5 × Fin 5 × Fin 5) : TorusVertex L :=
+      (t.1 + 1 : ℕ) • u 0 + (t.2.1 + 1 : ℕ) • u 1 +
       (t.2.2 : ℕ) • u 2 - 2 • u 2
   -- the sum over the pairs of a link and a plaquette
-  have h1 (b : Site (half L)) : ‖(ind (source N b) * blockProj N b) ψ‖ ^ 2 ≤
-      ∑ p : Fin 3 × Site L, if blockOf p.2 = b then (N : ℝ)⁻¹ * ∑ l : Link L,
+  have h1 (b : TorusVertex (half L)) : ‖(ind (source N b) * blockProj N b) ψ‖ ^ 2 ≤
+      ∑ p : Fin 3 × TorusVertex L, if blockOf p.2 = b then (N : ℝ)⁻¹ * ∑ l : TorusLink L,
         if blockOf l.1 = blockOf p.2 + (u 0 + u 1) then f l p else 0 else 0 := by
     refine (norm_blockTerm_le hL b ψ).trans (sum_le_sum fun p _ ↦ ?_)
     split_ifs with h
     · subst h; exact norm_ind_source_sub_le hL _ p ψ
     · rfl
-  have h2 (p : Fin 3 × Site L) : (∑ l : Link L,
+  have h2 (p : Fin 3 × TorusVertex L) : (∑ l : TorusLink L,
       if blockOf l.1 = blockOf p.2 + (u 0 + u 1) then f l p else 0) ≤
       ∑ d : Fin 3, ∑ t, f (p.2 + off t, d) p := by
     rw [Fintype.sum_prod_type_right]
     refine sum_le_sum fun d _ ↦ ?_
-    calc _ ≤ ∑ x : Site L, ∑ t, if x = p.2 + off t then f (x, d) p else 0 := by
+    calc _ ≤ ∑ x : TorusVertex L, ∑ t, if x = p.2 + off t then f (x, d) p else 0 := by
           refine sum_le_sum fun x _ ↦ ?_
           have hnn (t) : 0 ≤ if x = p.2 + off t then f (x, d) p else 0 := by
             split_ifs
@@ -200,13 +205,15 @@ lemma sum_norm_blockTerm_le [∀ i, NeZero (half L i)] (hN : 2 ≤ N)
       (by simp [off, u_ne (show (2 : Fin 3) ≠ 0 by decide), u_ne (show (2 : Fin 3) ≠ 1 by decide)])
       hd).2 ψ.ofLp
     simpa only [zero_add, add_comm (off t)] using h
-  calc _ ≤ ∑ b, ∑ p : Fin 3 × Site L, if blockOf p.2 = b then (N : ℝ)⁻¹ * ∑ l : Link L,
+  calc _ ≤ ∑ b, ∑ p : Fin 3 × TorusVertex L, if blockOf p.2
+      = b then (N : ℝ)⁻¹ * ∑ l : TorusLink L,
         if blockOf l.1 = blockOf p.2 + (u 0 + u 1) then f l p else 0 else 0 :=
         sum_le_sum fun b _ ↦ h1 b
-    _ = (N : ℝ)⁻¹ * ∑ p : Fin 3 × Site L, ∑ l : Link L,
+    _ = (N : ℝ)⁻¹ * ∑ p : Fin 3 × TorusVertex L, ∑ l : TorusLink L,
         if blockOf l.1 = blockOf p.2 + (u 0 + u 1) then f l p else 0 := by
         rw [sum_comm, mul_sum]; simp
-    _ ≤ (N : ℝ)⁻¹ * ∑ p : Fin 3 × Site L, ∑ d : Fin 3, ∑ t, f (p.2 + off t, d) p :=
+    _ ≤ (N : ℝ)⁻¹ * ∑ p : Fin 3 × TorusVertex L, ∑ d : Fin 3, ∑ t, f (p.2 + off t,
+        d) p :=
         mul_le_mul_of_nonneg_left (sum_le_sum fun p _ ↦ h2 p) (by positivity)
     _ = (N : ℝ)⁻¹ * ∑ d' : Fin 3, ∑ d : Fin 3, ∑ t, ∑ r, f (r + off t, d) (d', r) := by
         rw [Fintype.sum_prod_type]
@@ -227,12 +234,13 @@ lemma sum_norm_blockTerm_le [∀ i, NeZero (half L i)] (hN : 2 ≤ N)
 omit hL in
 /-- The value of `ψ` does not change under multiples of the boundary of a plaquette, on the
 configurations which are not zero at the link `l`. -/
-def Fixes (ψ : Conf L N → ℂ) (l : Link L) (μ ν : Fin 3) (r : Site L) : Prop :=
+def Fixes (ψ : Conf L N → ℂ) (l : TorusLink L) (μ ν : Fin 3) (r : TorusVertex L) : Prop :=
   ∀ (σ : Conf L N) (a : ZMod N), σ l ≠ 0 → ψ (σ - bd μ ν r a) = ψ σ
 
 omit [∀ i, NeZero (L i)] [NeZero N] hL in
-lemma Fixes.trans [Nontrivial (ZMod N)] {ψ : Conf L N → ℂ} {l l' : Link L}
-    {μ ν μ' ν' : Fin 3} {r r' : Site L} (h' : Fixes ψ l μ' ν' r') (h : Fixes ψ l' μ ν r)
+lemma Fixes.trans [Nontrivial (ZMod N)] {ψ : Conf L N → ℂ} {l l' : TorusLink L}
+    {μ ν μ' ν' : Fin 3} {r r' : TorusVertex L} (h' : Fixes ψ l μ' ν' r')
+        (h : Fixes ψ l' μ ν r)
     (hl' : ∀ a : ZMod N, a ≠ 0 → bd μ' ν' r' a l' ≠ 0) (hl : ∀ a : ZMod N, bd μ ν r a l = 0) :
     Fixes ψ l μ ν r := by
   intro σ a hσ
@@ -247,22 +255,24 @@ omit [∀ i, NeZero (L i)] [NeZero N] in
 /-- If `ψ` is annihilated by the block terms, every plaquette may be added in the presence of
 every link not contained in it. -/
 lemma fixes_of_blocks (hN : 2 ≤ N) {ψ : Conf L N → ℂ}
-    (hψ : ∀ (l : Link L) (μ ν : Fin 3) (r : Site L), μ ≠ ν →
+    (hψ : ∀ (l : TorusLink L) (μ ν : Fin 3) (r : TorusVertex L), μ ≠ ν →
       blockOf l.1 = blockOf r + (u 0 + u 1) → Fixes ψ l μ ν r)
-    (l : Link L) {μ ν : Fin 3} (hμν : μ ≠ ν) (r : Site L) (hl : ∀ a : ZMod N, bd μ ν r a l = 0) :
+    (l : TorusLink L) {μ ν : Fin 3} (hμν : μ ≠ ν) (r : TorusVertex L) (hl : ∀ a : ZMod N,
+        bd μ ν r a l = 0) :
     Fixes ψ l μ ν r := by
   have : Fact (1 < N) := ⟨hN⟩
   have hL1 (i : Fin 3) : Fact (1 < L i) := ⟨(hL i).trans' (by omega)⟩
   have hz (i : Fin 3) : NeZero (half L i) := ⟨by have := hL i; simp only [half]; omega⟩
   -- the blocks all of whose plaquettes may be added
-  let S : Site (half L) → Prop := fun a ↦ ∀ (μ ν : Fin 3) (r : Site L), μ ≠ ν → blockOf r = a →
+  let S : TorusVertex (half L) → Prop := fun a ↦
+      ∀ (μ ν : Fin 3) (r : TorusVertex L), μ ≠ ν → blockOf r = a →
     (∀ c : ZMod N, bd μ ν r c l = 0) → Fixes ψ l μ ν r
-  have hstep (a a' : Site (half L)) (h : Touch a' a) (ha : S a) : S a' := by
+  have hstep (a a' : TorusVertex (half L)) (h : Touch a' a) (ha : S a) : S a' := by
     intro μ ν r hμν hr hl
     obtain ⟨i, x, hx⟩ := exists_layer hL h
     obtain ⟨j, hji, -⟩ := exists_third i i
     obtain ⟨k, hki, hkj⟩ := exists_third i j
-    obtain ⟨y, hyk, hyi, hy⟩ : ∃ y : Site L, y k ≠ l.1 k ∧ y i = x i ∧
+    obtain ⟨y, hyk, hyi, hy⟩ : ∃ y : TorusVertex L, y k ≠ l.1 k ∧ y i = x i ∧
         ∀ j, j ≠ i → y j = x j ∨ y j = x j + 1 := by
       by_cases hk : x k = l.1 k
       · refine ⟨x + u k, by simp [hk], by simp [u_ne hki.symm], fun j _ ↦ ?_⟩
@@ -281,7 +291,8 @@ lemma fixes_of_blocks (hN : 2 ≤ N) {ψ : Conf L N → ℂ}
     rw [bd_layer hL hji rfl]; simpa using hc
   have hbase : S (blockOf l.1 - (u 0 + u 1)) := fun μ ν r hμν hr _ ↦
     hψ l μ ν r hμν (by rw [hr, sub_add_cancel])
-  have hshift (g : Site (half L)) (hg : ∀ a, S a → S (a + g)) (n : ℕ) (a) (ha : S a) :
+  have hshift (g : TorusVertex (half L)) (hg : ∀ a,
+      S a → S (a + g)) (n : ℕ) (a) (ha : S a) :
       S (a + n • g) := by
     induction n with
     | zero => simpa using ha
@@ -289,7 +300,7 @@ lemma fixes_of_blocks (hN : 2 ≤ N) {ψ : Conf L N → ℂ}
   have g0 := hshift (-u 0) fun a ↦ hstep a _ (Or.inr ⟨1, by abel⟩)
   have g1 := hshift (-u 1) fun a ↦ hstep a _ (Or.inr ⟨0, by abel⟩)
   have g2 := hshift (-(u 0 + u 1) + u 2) fun a ↦ hstep a _ (Or.inr ⟨2, by abel⟩)
-  have hall (t : Site (half L)) : S t := by
+  have hall (t : TorusVertex (half L)) : S t := by
     set a := blockOf l.1 - (u 0 + u 1) with ha
     set n := (t 2 - a 2).val with hn
     have h := g1 (-(t 1 - a 1) - n).val _ (g0 (-(t 0 - a 0) - n).val _ (g2 n a hbase))
@@ -319,7 +330,7 @@ lemma mem_ker_of_blockTerm_eq_zero (hN : 2 ≤ N) {ψ : EuclideanSpace ℂ (Conf
     (h : ∀ b, (ind (source N b) * blockProj N b) ψ = 0) :
     ψ.ofLp ∈ LinearMap.ker (hamiltonian L N) := by
   classical
-  have hfix (l : Link L) (μ ν : Fin 3) (r : Site L) (hμν : μ ≠ ν)
+  have hfix (l : TorusLink L) (μ ν : Fin 3) (r : TorusVertex L) (hμν : μ ≠ ν)
       (hl : blockOf l.1 = blockOf r + (u 0 + u 1)) : Fixes ψ.ofLp l μ ν r := by
     intro σ a hσ
     have h1 (τ : Conf L N) (hτ : τ ∈ source N (blockOf r)) :
@@ -342,7 +353,8 @@ omit hL in
 variable (L N) in
 /-- The Hamiltonian on the Hilbert space of square-summable wave functions. -/
 noncomputable def hamiltonianE : Module.End ℂ (EuclideanSpace ℂ (Conf L N)) :=
-  open Classical in ∑ l : Link L, ∑ d : Fin 3, ∑ r : Site L, if Perp l (d + 1) (d + 2) r then
+  open Classical in ∑ l : TorusLink L, ∑ d : Fin 3, ∑ r : TorusVertex L,
+      if Perp l (d + 1) (d + 2) r then
     ind {σ | σ l ≠ 0} * (1 - proj (bdHom N (d, r)).range) else 0
 
 lemma hamiltonianE_apply (ψ : EuclideanSpace ℂ (Conf L N)) :

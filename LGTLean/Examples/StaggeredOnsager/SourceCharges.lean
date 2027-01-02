@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Examples.StaggeredOnsager.Dimensions
+import QICLean.Algebra.Combinatorics.HypercubePhasePotential
 
 /-!
 # The part of the Onsager charges used in the table
@@ -47,7 +48,7 @@ lemma numberCharge_eq_chargeG {S : Parity d} (h : twist S S = 1) :
   norm_num
 
 lemma numberCharge_mem (S : Parity d) : numberCharge S ∈ numberFlavor d := by
-  rcases eq_zero_or_one (twist S S) with h | h
+  rcases Hypercube.zmod_two_eq_zero_or_one (twist S S) with h | h
   · have hS : (taste ℝ S)ᵀ = taste ℝ S := by rw [transpose_taste, h, sgn_zero, one_smul]
     rw [numberCharge, ite_eq_left h, chargeQ, hS]
     exact mem_numberFlavor.2 ⟨⟨rfl, rfl⟩, ⟨by simp, hS⟩,
@@ -60,7 +61,7 @@ lemma numberRow_numberCharge (S : Parity d) :
     numberRow d ⟨numberCharge S, numberCharge_mem S⟩ = Pi.single S 1 := by
   ext T
   change numberCharge S (Sum.inl 0) (Sum.inl T) + numberCharge S (Sum.inl 0) (Sum.inr T) = _
-  rcases eq_zero_or_one (twist S S) with h | h <;>
+  rcases Hypercube.zmod_two_eq_zero_or_one (twist S S) with h | h <;>
     simp [numberCharge, h, chargeQ, taste_row, Pi.single_apply]
 
 /-- **The charges of the table**: the `2ᵈ` charges `numberCharge S` span the flavor symmetry with

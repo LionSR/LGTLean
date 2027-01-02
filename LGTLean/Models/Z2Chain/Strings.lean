@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Net.PauliVector
+import QICLean.Algebra.Combinatorics.HypercubePhasePotential
 
 /-!
 # The Pauli strings of two circuits for the `ℤ₂` gauge theory on an open chain
@@ -374,8 +375,8 @@ theorem gi_radical {l : Fin m} (hl : 0 < l.val) {r : PauliVector (ChainQubit m)}
       · rw [FormTwo.add_B, hw, hcomm _ hwV, add_zero]
       · rw [FormTwo.add_B, hxb, ite_eq_left rfl, hcomm _ hbV, add_zero]
       · rwa [FormTwo.add_B, hcomm _ hu, add_zero]
-    rcases zmod_two ((chainForm m).B (linkX i) w) with a0 | a0 <;>
-      rcases zmod_two ((chainForm m).B (linkX j) w) with b0 | b0
+    rcases Hypercube.zmod_two_eq_zero_or_one ((chainForm m).B (linkX i) w) with a0 | a0 <;>
+      rcases Hypercube.zmod_two_eq_zero_or_one ((chainForm m).B (linkX j) w) with b0 | b0
     · by_cases hsame : ∃ u ∈ V, (chainForm m).B (linkX i) u ≠ (chainForm m).B w u
       · exact key i hli hx0 hb0 a0 hwV hsame
       · push Not at hsame

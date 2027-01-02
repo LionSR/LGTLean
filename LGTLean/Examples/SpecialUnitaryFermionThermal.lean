@@ -60,7 +60,7 @@ variable {n : Type} [Fintype n] [LinearOrder n] [Nontrivial n]
 the plane**, with the bounds of the lattice as parameters. -/
 theorem IsLinkBasis.exists_fock_thermal_network {κ : Type}
     {b : Module.Basis κ ℂ (Space (specialUnitaryHom n))} {ev : κ → ℝ} {o : κ}
-    (hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b ev o
+    (hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem T b ev o
       (fundamentalCasimir n)) {f : κ → ℕ}
     (hf : IsUnitaryLink b f (linkU (specialUnitaryHom n)) (linkUrev (specialUnitaryHom n)))
     (hT : IsColourBasis T) {g : ℝ} (hg : g ≠ 0) (t₀ m₁ : ℝ) (b₀ d d' : ℕ) :
@@ -94,16 +94,16 @@ theorem IsLinkBasis.exists_fock_thermal_network {κ : Type}
   intro V E Pq P F Q _ _ _ _ _ _ _ _ _ _ _ Λ pl Λ' φ pos Γ plaq ctr t m hconn hΛ hΓ ht hm r β₀ hβ₀
   have hbd := isBoundedLatticeMatter_fock (V := V) (D := specialUnitaryHom n)
     (β := fun _ : Pq ↦ -(1 / (2 * (g : ℂ) ^ 2)))
-    (B := max (1 / (2 * g ^ 2)) t₀) specialUnitaryHom_mem_unitaryGroup
+    (B := max (1 / (2 * g ^ 2)) t₀) specialUnitaryHom_mem
     (fun _ : E ↦ le_refl (g ^ 2 / 2)) (fun _ ↦ le_rfl)
     (fun _ ↦ (norm_magnetic_coupling g).trans_le (le_max_left _ _))
     (fun e ↦ (ht e).trans (le_max_right _ _)) hm
-  have hF := isFermionMatter_fock_lattice (V := V) (n := n) specialUnitaryHom_mem_unitaryGroup
+  have hF := isFermionMatter_fock_lattice (V := V) (n := n) specialUnitaryHom_mem
   have hχ : ∀ (_ : V) (g : specialUnitaryGroup n ℂ),
       ((FermionFock.matter (specialUnitaryHom n)).charge g).val (FermionFock.basis n ∅) =
         FermionFock.basis n ∅ := fun _ g ↦ by
     rw [FermionFock.basis_empty]
-    exact FermionFock.secondQ_vacuum _
+    exact FermionFock.secondQ_apply_one _
   obtain ⟨η, ψ, lam, p, z, hψ⟩ := hb.exists_isFermionGibbsState (pl := pl)
     (Λ := Λ) (μ₀ := ∅) hT fundamentalCasimir_pos hf hg2 hbd hF
     (χ := fun _ ↦ FermionFock.basis n ∅) (fun _ ↦ (FermionFock.basis n).ne_zero _) hχ r hβ₀
@@ -123,7 +123,7 @@ twice that of the links. The graph of the auxiliary field is the open square its
 last vertex in the order `r`. -/
 theorem exists_fermion_thermal_network_openSquare (hT : IsColourBasis T) :
     ∃ (κ : Type) (b : Module.Basis κ ℂ (Space (specialUnitaryHom n))) (ev : κ → ℝ) (o : κ)
-      (_ : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b ev o
+      (_ : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem T b ev o
         (fundamentalCasimir n)),
       ∀ {g : ℝ}, g ≠ 0 → ∀ t₀ m₁ : ℝ, ∃ C : ℝ, 0 ≤ C ∧ ∀ {L : ℕ}, 2 ≤ L →
         ∀ {t : HypercubicOpenLink L 2 → ℂ} {m : (Fin 2 → Fin L) → ℝ},
@@ -151,7 +151,7 @@ theorem exists_fermion_thermal_network_openSquare (hT : IsColourBasis T) :
                   {p : HypercubicOpenPlaquetteIndex L 2 // p.val.2.val.1 < p.val.2.val.2} +
                 Fintype.card (HypercubicOpenLink L 2)) * (1 + β₀ + 1 / β₀) / ε) ^ 2)) := by
   obtain ⟨κ, b, ev, o, f, hb, hf⟩ := exists_isLinkBasis_degree μ
-    continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup hT
+    continuous_specialUnitaryHom specialUnitaryHom_mem hT
     (hasLinkGap_specialUnitary hT)
   refine ⟨κ, b, ev, o, hb, fun {g} hg t₀ m₁ ↦ ?_⟩
   obtain ⟨C, hC, H⟩ := hb.exists_fock_thermal_network μ hf.unitary hT hg t₀ m₁ 3 4 2
@@ -172,7 +172,7 @@ vertex `x₀`, and `r` any order of the vertices of the torus in which their pos
 (`LGT.YangMills.MatterLattice.exists_sorted_rank`). -/
 theorem exists_fermion_thermal_network_torus (hT : IsColourBasis T) :
     ∃ (κ : Type) (b : Module.Basis κ ℂ (Space (specialUnitaryHom n))) (ev : κ → ℝ) (o : κ)
-      (_ : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b ev o
+      (_ : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem T b ev o
         (fundamentalCasimir n)),
       ∀ {g : ℝ}, g ≠ 0 → ∀ t₀ m₁ : ℝ, ∃ C : ℝ, 0 ≤ C ∧ ∀ {L : ℕ} [NeZero L], 2 ≤ L →
         ∀ {t : (ZMod L × ZMod L) × Bool → ℂ} {m : ZMod L × ZMod L → ℝ},
@@ -201,7 +201,7 @@ theorem exists_fermion_thermal_network_torus (hT : IsColourBasis T) :
                 Fintype.card ((ZMod L × ZMod L) × Bool) + Fintype.card (ZMod L × ZMod L) +
                 Fintype.card (HypercubicOpenLink L 2)) * (1 + β₀ + 1 / β₀) / ε) ^ 2)) := by
   obtain ⟨κ, b, ev, o, f, hb, hf⟩ := exists_isLinkBasis_degree μ
-    continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup hT
+    continuous_specialUnitaryHom specialUnitaryHom_mem hT
     (hasLinkGap_specialUnitary hT)
   refine ⟨κ, b, ev, o, hb, fun {g} hg t₀ m₁ ↦ ?_⟩
   obtain ⟨C, hC, H⟩ := hb.exists_fock_thermal_network μ hf.unitary hT hg t₀ m₁ 12 4 2

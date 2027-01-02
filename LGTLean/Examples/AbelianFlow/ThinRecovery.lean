@@ -1,0 +1,138 @@
+/-
+Copyright (c) 2026 LGTLean contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: LGTLean contributors
+-/
+import LGTLean.Examples.AbelianFlow.CutAverage
+import LGTLean.Examples.AbelianFlow.CutDecoder
+
+/-!
+# Recovering on a thin cross after scattered erasures
+
+Thicken one row and one column. Their union costs at most `4 L (2 r - 1)` links.
+All the remaining links may be lost. Even if a further set of links is erased in
+arbitrary positions, choose the cross by averaging. The additional error is bounded
+by a constant times the number of extra erasures divided by `L`.
+-/
+
+open Finset Matrix ManyBody ManyBody.SpectralFlow
+
+noncomputable section
+
+namespace LGT.AbelianDuality
+
+variable {L : ℕ} [NeZero L] {r : ℕ}
+
+/-- Horizontal and vertical strips of radius `r` about a winding cross. -/
+def thickCross (z : ZMod L × ZMod L) (r : ℕ) : Finset (TorusLink L L) :=
+  univ.filter fun e ↦ clearance z e < r
+
+theorem mem_thickCross {z : ZMod L × ZMod L} {e : TorusLink L L} :
+    e ∈ thickCross z r ↔ clearance z e < r := by simp [thickCross]
+
+theorem card_thickCross_le (z : ZMod L × ZMod L) (r : ℕ) :
+    (thickCross z r).card ≤ 4 * L * (2 * r - 1) := by
+  let B (u : ZMod L) := univ.filter fun v ↦ cycleDist u v < r
+  have he : thickCross z r = ((B z.1 ×ˢ univ) ∪ (univ ×ˢ B z.2)) ×ˢ univ := by
+    ext e
+    simp only [mem_thickCross, clearance, min_lt_iff, B, mem_product, mem_union, mem_filter,
+      mem_univ, and_true, true_and, cycleDist_comm e.1.1 z.1, cycleDist_comm e.1.2 z.2]
+  rw [he, card_product, card_univ, Fintype.card_bool]
+  have h := card_union_le (B z.1 ×ˢ univ) (univ ×ˢ B z.2)
+  rw [card_product, card_product, card_univ, ZMod.card] at h
+  refine (Nat.mul_le_mul_right _ (h.trans (Nat.add_le_add
+    (Nat.mul_le_mul_right L (card_cycleDist_lt_le z.1 r))
+    (Nat.mul_le_mul_left L (card_cycleDist_lt_le z.2 r))))).trans_eq ?_
+  ring
+
+theorem windingCuts_subset_thickCross (z : ZMod L × ZMod L) (hr : 1 ≤ r) :
+    windingCuts z ⊆ thickCross z r := fun _ he ↦
+  mem_thickCross.2 (by rw [clearance_eq_zero he]; exact hr)
+
+private theorem cut_distance (z : ZMod L × ZMod L) (r : ℕ)
+    (e : TorusLink L L) (he : e ∈ windingCuts z)
+    (f : TorusLink L L) (hf : f ∈ (thickCross z r)ᶜ) :
+    (r : ℝ) ≤ (linkGeometry L).dist e f := by
+  have h := le_of_not_gt (mt mem_thickCross.2 (mem_compl.1 hf))
+  rw [clearance, le_min_iff] at h
+  apply Nat.cast_le.2
+  rw [Geometry.symm]
+  change r ≤ cycleDist f.1.1 e.1.1 + cycleDist f.1.2 e.1.2
+  rcases mem_windingCuts.1 he with he | he
+  · rw [he]
+    exact h.1.trans (Nat.le_add_right ..)
+  · rw [he]
+    exact h.2.trans (Nat.le_add_left ..)
+
+theorem sum_weights_outside_cross {a α : ℝ} (ha : 0 < a) (hα : 0 < α)
+    (z : ZMod L × ZMod L) (r : ℕ) :
+    ∑ x ∈ windingCuts z, ∑ y ∈ (thickCross z r)ᶜ, weight ((linkGeometry L).dist x) a α y ≤
+      4 * L * (weightMass 8 2 (a / 2) α * Real.exp (-(a / 2 * (r : ℝ) ^ α))) := by
+  have he := (linkGeometry L).sum_weight_tail_le (by norm_num) ha hα (Nat.cast_nonneg r)
+    _ _ (cut_distance z r)
+  rw [sum_comm] at he
+  have hm := weightMass_pos (by norm_num : (0 : ℝ) < 8) 2 (half_pos ha) hα
+  refine le_trans ?_ (he.trans (mul_le_mul_of_nonneg_right
+    (show ((windingCuts z).card : ℝ) ≤ 4 * L by exact_mod_cast card_windingCuts_le z)
+    (by positivity)))
+  refine sum_le_sum fun x _ ↦ sum_le_sum fun y _ ↦ le_of_eq ?_
+  rw [weight, weight, Geometry.symm]
+
+end LGT.AbelianDuality
+
+namespace LGT.AbelianFields
+
+open AbelianDuality
+
+variable {G : Type*} [Fintype G] [DecidableEq G] {L : ℕ} [NeZero L]
+  {W : Submodule ℂ (EuclideanSpace ℂ (TorusLink L L → G))}
+  {A a α : ℝ} {r t : ℕ} {R : Finset (TorusLink L L)}
+
+/-- Price per link of the winding and per extra erased fraction. -/
+def recoveryCost (A a α : ℝ) := 4 * A * weightMass 8 2 (a / 2) α
+
+/-- **Universal readout on a thin cross.** One can discard every link outside the
+cross. The decoder does not depend on the encoded state or on the noise there. -/
+theorem HasCutDecoder.thin (h : HasCutDecoder W A a α)
+    (hA : 0 ≤ A) (ha : 0 < a) (hα : 0 < α) (z : ZMod L × ZMod L) (hr : 1 ≤ r) :
+    HasDecoder (fun _ ↦ G) (G × G) W (thickCross z r)
+      (recoveryCost A a α * L * Real.exp (-(a / 2 * (r : ℝ) ^ α))) := by
+  refine (h z _ (windingCuts_subset_thickCross z hr)).mono (Subset.refl _)
+    (mul_nonneg hA (sum_nonneg fun _ _ ↦ sum_nonneg fun _ _ ↦ weight_nonneg ..)) ?_
+  exact (mul_le_mul_of_nonneg_left (sum_weights_outside_cross ha hα z r) hA).trans_eq
+    (by unfold recoveryCost; ring)
+
+/-- **A thin decoder avoiding arbitrary known erasures.** The cross can be chosen
+independently of its eventual width. With `t = 1` this allows any set of at most `L/4`
+extra erasures and pays at most a constant times `R.card / L` in additional error. -/
+theorem HasCutDecoder.avoiding (h : HasCutDecoder W A a α)
+    (hA : 0 ≤ A) (ha : 0 < a) (hα : 0 < α) (ht : 1 ≤ t)
+    (hR : 4 * (R.card * (2 * t - 1)) ≤ L) :
+    ∃ u : ZMod L, ∀ r : ℕ, 1 ≤ r →
+      HasDecoder (fun _ ↦ G) (G × G) W (thickCross (u, u) r \ R)
+        (recoveryCost A a α * (L * Real.exp (-(a / 2 * (r : ℝ) ^ α)) +
+          R.card / (L : ℝ) * Real.exp (-(a / 2 * (t : ℝ) ^ α)))) := by
+  obtain ⟨u, hu, hsum⟩ := exists_cut_weight_le ha hα hR
+  let z := (u, u)
+  refine ⟨u, fun r hr ↦ ?_⟩
+  let K := thickCross z r
+  have hsub : windingCuts z ⊆ K \ R := by
+    intro e he
+    refine mem_sdiff.2 ⟨windingCuts_subset_thickCross z hr he, fun he' ↦ ?_⟩
+    have h1 := hu e he'
+    rw [clearance_eq_zero he] at h1
+    omega
+  refine (h z _ hsub).mono (Subset.refl _)
+    (mul_nonneg hA (sum_nonneg fun _ _ ↦ sum_nonneg fun _ _ ↦ weight_nonneg ..)) ?_
+  let w := fun x y ↦ weight ((linkGeometry L).dist x) a α y
+  have h1 (x) : ∑ y ∈ (K \ R)ᶜ, w x y ≤ ∑ y ∈ Kᶜ, w x y + ∑ y ∈ R, w x y := by
+    rw [← sum_union_inter, show (K \ R)ᶜ = Kᶜ ∪ R by ext; simp; tauto]
+    exact le_add_of_nonneg_right (sum_nonneg fun _ _ ↦ weight_nonneg ..)
+  have h2 := sum_le_sum (s := windingCuts z) (fun x _ ↦ h1 x)
+  rw [sum_add_distrib] at h2
+  have h3 := h2.trans (add_le_add (sum_weights_outside_cross ha hα z r) hsum)
+  exact (mul_le_mul_of_nonneg_left h3 hA).trans_eq (by unfold recoveryCost; ring)
+
+end LGT.AbelianFields
+
+end

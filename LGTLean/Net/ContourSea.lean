@@ -66,10 +66,11 @@ theorem degree_faceGraph_le (a : Face L) : (faceGraph L).degree a ≤ 81 := by
     have hadj : (faceGraph L).Adj a b := by simpa using hb
     obtain ⟨-, x, i, j, ha, hb⟩ := hadj
     have h2 : ∀ a ∈ square x i j, ∀ c, a.1 c = x c ∨ a.1 c = x c + 1 := fun a ha c ↦ by
-      have h2 : ∀ k, (x + dir k : Cell L) c = x c ∨ (x + dir k : Cell L) c = x c + 1 := fun k ↦ by
+      have h2 : ∀ k, (x + torusUnit k : TorusSite 3 L) c = x c ∨
+          (x + torusUnit k : TorusSite 3 L) c = x c + 1 := fun k ↦ by
         by_cases hk : c = k
-        · subst hk; exact .inr (add_dir_self x c)
-        · exact .inl (add_dir_ne x hk)
+        · subst hk; exact .inr (add_torusUnit_self x c)
+        · exact .inl (add_torusUnit_ne x hk)
       simp only [square, mem_insert, mem_singleton] at ha
       rcases ha with rfl | rfl | rfl | rfl
       exacts [.inl rfl, h2 i, h2 j, .inl rfl]
@@ -150,14 +151,14 @@ variable {Ω : Type*} [Fintype Ω] {ρ : Ω → ℝ}
 /-- **Two random sets of cells** `A` and `B` that are never neighbours, such that the cells outside
 of both are improbable: given cells are all outside with at most the probability `v ^ 6` for
 each. -/
-structure IsTwoPhase (ρ : Ω → ℝ) (A B : Ω → Set (Cell L)) (v : ℝ) : Prop where
+structure IsTwoPhase (ρ : Ω → ℝ) (A B : Ω → Set (TorusSite 3 L)) (v : ℝ) : Prop where
   nonneg : ∀ ω, 0 ≤ ρ ω
   disjoint : ∀ ω x, x ∈ A ω → x ∉ B ω
-  next : ∀ ω x i, (x ∈ A ω → x + dir i ∉ B ω) ∧ (x ∈ B ω → x + dir i ∉ A ω)
-  outside : ∀ T : Finset (Cell L),
+  next : ∀ ω x i, (x ∈ A ω → x + torusUnit i ∉ B ω) ∧ (x ∈ B ω → x + torusUnit i ∉ A ω)
+  outside : ∀ T : Finset (TorusSite 3 L),
     eventWeight ρ {ω | ∀ x ∈ T, x ∉ A ω ∧ x ∉ B ω} ≤ v ^ (6 * #T)
 
-variable {A B : Ω → Set (Cell L)} {v : ℝ}
+variable {A B : Ω → Set (TorusSite 3 L)} {v : ℝ}
 
 omit [NeZero L] in
 /-- The two phases can be exchanged. -/
@@ -193,8 +194,8 @@ theorem IsTwoPhase.total_le : eventWeight ρ Set.univ ≤ 1 := by
 theorem IsTwoPhase.boundary_le (U : Finset (Face L)) :
     eventWeight ρ {ω | U ⊆ boundary (A ω)} ≤ (2 * v) ^ #U := by
   classical
-  set side : Finset (Face L) → Face L → Cell L := fun C e ↦
-    if e ∈ C then e.1 else e.1 + dir e.2 with hside
+  set side : Finset (Face L) → Face L → TorusSite 3 L := fun C e ↦
+    if e ∈ C then e.1 else e.1 + torusUnit e.2 with hside
   -- the side of a face that is not in `A` is outside of both
   have h1 : {ω | U ⊆ boundary (A ω)} ⊆ {ω | ∃ C ∈ U.powerset,
       ω ∈ {ω | ∀ x ∈ U.image (side C), x ∉ A ω ∧ x ∉ B ω}} := fun ω hω ↦ by
@@ -285,7 +286,7 @@ omit hv1 in
 theorem IsTwoPhase.outside_le (hv2 : v ≤ 1 / 16) :
     eventWeight ρ {ω | L ^ 3 ≤ 8 * Set.ncard {x | x ∉ A ω ∧ x ∉ B ω}} ≤ (1 / 4) ^ L ^ 3 := by
   classical
-  set F := univ.filter fun T : Finset (Cell L) ↦ L ^ 3 ≤ 8 * #T with hF
+  set F := univ.filter fun T : Finset (TorusSite 3 L) ↦ L ^ 3 ≤ 8 * #T with hF
   have hsub : {ω | L ^ 3 ≤ 8 * Set.ncard {x | x ∉ A ω ∧ x ∉ B ω}} ⊆
       {ω | ∃ T ∈ F, ω ∈ {ω | ∀ x ∈ T, x ∉ A ω ∧ x ∉ B ω}} := fun ω hω ↦ by
     refine ⟨univ.filter fun x ↦ x ∉ A ω ∧ x ∉ B ω, mem_filter.2 ⟨mem_univ _, ?_⟩,
@@ -428,12 +429,12 @@ end Bounds
 /-- **The set `X` is a sea**: all its contours have at most `K` faces, and the constant in the
 decomposition `LGT.ContourField.exists_decomposition` is one. So a cell outside of `X` is enclosed
 by a contour, in the sense that the potential of this contour does not vanish there. -/
-def IsSea (K : ℕ) (X : Set (Cell L)) : Prop :=
+def IsSea (K : ℕ) (X : Set (TorusSite 3 L)) : Prop :=
   (∀ γ ∈ contours X, #γ ≤ K) ∧ ∀ x, indicator X x = 1 + ∑ γ ∈ contours X, potential γ x
 
 /-- The cells near a given one. -/
-theorem card_near_le (a : Cell L) (n : ℕ) :
-    Nat.card {x : Cell L // ∀ i, (x i - a i).valMinAbs.natAbs ≤ n} ≤ (2 * n + 1) ^ 3 := by
+theorem card_near_le (a : TorusSite 3 L) (n : ℕ) :
+    Nat.card {x : TorusSite 3 L // ∀ i, (x i - a i).valMinAbs.natAbs ≤ n} ≤ (2 * n + 1) ^ 3 := by
   classical
   set T : Finset (Fin 3 → ℤ) := Fintype.piFinset fun _ ↦ Icc (-(n : ℤ)) n with hT
   have h1 : #T = (2 * n + 1) ^ 3 := by
@@ -450,13 +451,13 @@ theorem card_near_le (a : Cell L) (n : ℕ) :
   · exact sub_left_injective (ZMod.injective_valMinAbs (congrFun h i))
 
 /-- The cells where the potential of a contour does not vanish. -/
-theorem ncard_potential_le {X : Set (Cell L)} {γ : Finset (Face L)} (hγ : γ ∈ contours X)
+theorem ncard_potential_le {X : Set (TorusSite 3 L)} {γ : Finset (Face L)} (hγ : γ ∈ contours X)
     (hL : 2 * #γ ≤ L) : Set.ncard {x | potential γ x ≠ 0} ≤ 125 * #γ ^ 3 := by
   have hk := IsConnectedSet.card_pos (connected_of_mem_contours hγ)
   obtain ⟨a, ha⟩ := Finset.card_pos.1 hk
   have h1 := (potential_spec hγ hL).2
   have h2 : Set.ncard {x | potential γ x ≠ 0} ≤
-      Set.ncard {x : Cell L | ∀ i, (x i - a.1 i).valMinAbs.natAbs ≤ 2 * #γ} :=
+      Set.ncard {x : TorusSite 3 L | ∀ i, (x i - a.1 i).valMinAbs.natAbs ≤ 2 * #γ} :=
     Set.ncard_le_ncard (fun x hx i ↦ h1 x hx a ha i) (Set.toFinite _)
   refine h2.trans ((card_near_le a.1 (2 * #γ)).trans ?_)
   calc (2 * (2 * #γ) + 1) ^ 3 ≤ (5 * #γ) ^ 3 := Nat.pow_le_pow_left (by omega) 3
@@ -467,32 +468,47 @@ section Sea
 variable (H : IsTwoPhase ρ A B v) (hv : 0 ≤ v) (hw : 13122 * v ≤ 1 / 192000)
 include H hv hw
 
-/-- **A small set with small contours is improbable** unless it is a sea. -/
-theorem IsTwoPhase.not_filled_le {K : ℕ} (hK : 1 ≤ K) (hKL : 2 * K ≤ L) :
+/-- A tilt of order `K⁻²` gives exponential decay in the side length even for a cutoff
+proportional to the side length. For a contour of size `k ≤ K`, pay the extra exponential
+factor `exp (k / 2) ≤ 2^k` by doubling the contour weight in `sum_small_le`. -/
+theorem IsTwoPhase.not_filled_le_sq {K : ℕ} (hK : 1 ≤ K) (hKL : 2 * K ≤ L) :
     eventWeight ρ {ω | (∀ γ ∈ contours (A ω), #γ ≤ K) ∧
       (∀ x, indicator (A ω) x = ∑ γ ∈ contours (A ω), potential γ x) ∧
-        L ^ 3 ≤ 8 * Set.ncard (A ω)} ≤ Real.exp (-(L ^ 3 / (4000 * K ^ 3))) := by
+        L ^ 3 ≤ 8 * Set.ncard (A ω)} ≤ Real.exp (-(L ^ 3 / (4000 * K ^ 2))) := by
   classical
   have hv1 : v ≤ 1 := by linarith
   have hK0 : (0 : ℝ) < K := Nat.cast_pos.2 hK
-  set l : ℝ := 1 / K ^ 3 with hl
+  set l : ℝ := 1 / K ^ 2 with hl
   have hl0 : 0 < l := by positivity
   set κ : ℕ → ℝ := fun k ↦ Real.exp (l * k ^ 3 / 2) - 1 with hκ
   have hκ0 : ∀ k, 0 ≤ κ k := fun k ↦ sub_nonneg.2 (Real.one_le_exp (by positivity))
-  have hκ1 : ∀ k ≤ K, κ k ≤ l * k ^ 3 := fun k hk ↦ by
-    have h1 : l * k ^ 3 ≤ 1 := by
-      rw [hl, one_div, inv_mul_le_iff₀ (by positivity), mul_one]
-      exact pow_le_pow_left₀ (Nat.cast_nonneg k) (Nat.cast_le.2 hk) 3
-    have h2 : 0 ≤ l * k ^ 3 := by positivity
-    have h3 := Real.exp_bound_div_one_sub_of_interval (x := l * k ^ 3 / 2) (by linarith)
-      (by linarith)
-    have h4 : 1 / (1 - l * k ^ 3 / 2) ≤ 1 + l * k ^ 3 := by
-      rw [div_le_iff₀ (by linarith)]
-      nlinarith
-    simp only [hκ]
-    linarith
+  have hκ1 : ∀ k ≤ K, κ k / 2 ^ k ≤ l / 2 * k ^ 3 := fun k hk ↦ by
+    have h1 : l * k ^ 3 ≤ k := by
+      rw [hl, one_div, inv_mul_le_iff₀ (by positivity), pow_succ]
+      exact mul_le_mul_of_nonneg_right
+        (pow_le_pow_left₀ (Nat.cast_nonneg k) (Nat.cast_le.2 hk) 2) (Nat.cast_nonneg k)
+    have h2 : Real.exp (l * k ^ 3 / 2) ≤ 2 ^ k := by
+      have hh : Real.exp (1 / 2) ≤ 2 := by
+        convert Real.exp_bound_div_one_sub_of_interval (x := 1 / 2) (by norm_num)
+          (by norm_num) using 1
+        norm_num
+      refine le_trans (Real.exp_le_exp.mpr (show l * k ^ 3 / 2 ≤ k * (1 / 2) by linarith)) ?_
+      rw [Real.exp_natCast_mul]
+      exact pow_le_pow_left₀ (Real.exp_pos _).le hh k
+    rw [div_le_iff₀ (by positivity)]
+    have h3 := mul_le_mul_of_nonneg_right (Real.add_one_le_exp (-(l * k ^ 3 / 2)))
+      (Real.exp_pos (l * k ^ 3 / 2)).le
+    rw [← Real.exp_add, neg_add_cancel, Real.exp_zero] at h3
+    rw [hκ]
+    linarith only [h3, mul_le_mul_of_nonneg_left h2 (by positivity : 0 ≤ l * k ^ 3)]
   obtain ⟨F, hF, hmom⟩ := H.exp_moment_le hv hv1 hκ0 K
-  have hsum := sum_small_le hv hl0.le hκ1 (by linarith) F hF
+  have hsum : ∑ γ ∈ F, κ #γ * (2 * v) ^ #γ ≤ 48 * l * L ^ 3 * (13122 * v) := by
+    have h := sum_small_le (κ := fun k ↦ κ k / 2 ^ k) (v := 2 * v) (by positivity)
+      (by positivity) hκ1 (by linarith) F hF
+    have he : ∀ k, κ k / 2 ^ k * (2 * (2 * v)) ^ k = κ k * (2 * v) ^ k := fun k ↦ by
+      rw [mul_pow 2 (2 * v), ← mul_assoc, div_mul_cancel₀ _ (by positivity)]
+    simp only [he] at h
+    linarith only [h]
   set E : Set Ω := {ω | (∀ γ ∈ contours (A ω), #γ ≤ K) ∧
       (∀ x, indicator (A ω) x = ∑ γ ∈ contours (A ω), potential γ x) ∧
         L ^ 3 ≤ 8 * Set.ncard (A ω)} with hE
@@ -547,64 +563,114 @@ theorem IsTwoPhase.not_filled_le {K : ℕ} (hK : 1 ≤ K) (hKL : 2 * K ≤ L) :
         rw [← Real.exp_add]
         refine Real.exp_le_exp.2 ?_
         have h1 : (0 : ℝ) ≤ l * L ^ 3 := by positivity
-        have h2 : (L : ℝ) ^ 3 / (4000 * K ^ 3) = l * L ^ 3 / 4000 := by
+        have h2 : (L : ℝ) ^ 3 / (4000 * K ^ 2) = l * L ^ 3 / 4000 := by
           rw [hl]
           field_simp
         rw [h2]
         nlinarith [mul_le_mul_of_nonneg_left hw h1]
 
+/-- **A small set with small contours is improbable** unless it is a sea. -/
+theorem IsTwoPhase.not_filled_le {K : ℕ} (hK : 1 ≤ K) (hKL : 2 * K ≤ L) :
+    eventWeight ρ {ω | (∀ γ ∈ contours (A ω), #γ ≤ K) ∧
+      (∀ x, indicator (A ω) x = ∑ γ ∈ contours (A ω), potential γ x) ∧
+        L ^ 3 ≤ 8 * Set.ncard (A ω)} ≤ Real.exp (-(L ^ 3 / (4000 * K ^ 3))) := by
+  refine (H.not_filled_le_sq hv hw hK hKL).trans (Real.exp_le_exp.mpr
+    (neg_le_neg (div_le_div_of_nonneg_left (by positivity) (by positivity) ?_)))
+  exact mul_le_mul_of_nonneg_left
+    (pow_le_pow_right₀ (by exact_mod_cast hK : 1 ≤ (K : ℝ)) (by decide : 2 ≤ 3)) (by norm_num)
+
+/-- A phase taking at least an eighth of the cells is a sea, up to an error
+exponentially small in `L` when `K` is proportional to `L`. -/
+theorem IsTwoPhase.not_sea_populous_le {K : ℕ} (hK : 1 ≤ K) (hKL : 2 * K ≤ L) :
+    eventWeight ρ {ω | ¬ IsSea K (A ω) ∧ L ^ 3 ≤ 8 * Set.ncard (A ω)} ≤
+      6 * L ^ 3 * (13122 * v) ^ (K + 1) + Real.exp (-(L ^ 3 / (4000 * K ^ 2))) := by
+  classical
+  refine le_trans (eventWeight_mono H.nonneg ?_) ((eventWeight_union_le H.nonneg _ _).trans
+    (add_le_add (H.large_contour_le hv (by linarith) (by linarith) (K + 1))
+      (H.not_filled_le_sq hv hw hK hKL)))
+  rintro ω ⟨hω, hp⟩
+  by_cases h : ∃ γ ∈ contours (A ω), K + 1 ≤ #γ
+  · exact .inl h
+  have h5 : ∀ γ ∈ contours (A ω), #γ ≤ K := fun γ hγ ↦ by
+    by_contra! h6
+    exact h ⟨γ, hγ, h6⟩
+  obtain ⟨c, hc⟩ := exists_decomposition (X := A ω) fun γ hγ ↦
+    (Nat.mul_le_mul_left 2 (h5 γ hγ)).trans hKL
+  have hc' : c = 0 ∨ c = 1 := (by decide : ∀ c : ZMod 2, c = 0 ∨ c = 1) c
+  rcases hc' with rfl | rfl
+  · exact .inr ⟨h5, fun x ↦ by rw [hc x, zero_add], hp⟩
+  · exact (hω ⟨h5, hc⟩).elim
+
+omit H hv hw in
+private theorem cell_count (S T : Set (TorusSite 3 L)) :
+    L ^ 3 ≤ S.ncard + (T.ncard + Set.ncard {x | x ∉ S ∧ x ∉ T}) := by
+  have h6 : (Set.univ : Set (TorusSite 3 L)) ⊆ S ∪ (T ∪ {x | x ∉ S ∧ x ∉ T}) := fun x _ ↦ by
+    by_cases hA : x ∈ S
+    · exact .inl hA
+    · by_cases hB : x ∈ T
+      exacts [.inr (.inl hB), .inr (.inr ⟨hA, hB⟩)]
+  have h7 := (Set.ncard_le_ncard h6 (Set.toFinite _)).trans ((Set.ncard_union_le _ _).trans
+    (Nat.add_le_add_left (Set.ncard_union_le _ _) _))
+  rw [Set.ncard_univ, Nat.card_eq_fintype_card, Fintype.card_fun, ZMod.card,
+    Fintype.card_fin] at h7
+  exact h7
+
+/-- **One of the two phases fills the torus.** No assumption selects the majority
+phase. This applies also at coexistence. -/
+theorem IsTwoPhase.neither_sea_le {K : ℕ} (hK : 1 ≤ K) (hKL : 2 * K ≤ L) :
+    eventWeight ρ {ω | ¬ IsSea K (A ω) ∧ ¬ IsSea K (B ω)} ≤
+      (1 / 4) ^ L ^ 3 + 2 * (6 * L ^ 3 * (13122 * v) ^ (K + 1) +
+        Real.exp (-(L ^ 3 / (4000 * K ^ 2)))) := by
+  classical
+  rw [two_mul]
+  refine le_trans (eventWeight_mono H.nonneg ?_) ((eventWeight_union_le H.nonneg _ _).trans
+    (add_le_add (H.outside_le hv (by linarith)) ((eventWeight_union_le H.nonneg _ _).trans
+      (add_le_add (H.not_sea_populous_le hv hw hK hKL)
+        (H.symm.not_sea_populous_le hv hw hK hKL)))))
+  rintro ω ⟨hA, hB⟩
+  by_cases h1 : L ^ 3 ≤ 8 * Set.ncard (A ω)
+  · exact .inr (.inl ⟨hA, h1⟩)
+  by_cases h2 : L ^ 3 ≤ 8 * Set.ncard (B ω)
+  · exact .inr (.inr ⟨hB, h2⟩)
+  refine .inl (show L ^ 3 ≤ 8 * Set.ncard {x | x ∉ A ω ∧ x ∉ B ω} from ?_)
+  have := cell_count (A ω) (B ω)
+  omega
+
 /-- **The phase `A` is a sea**, unless `B` has at least the part `3/4` of the cells, up to a small
 probability. -/
+theorem IsTwoPhase.not_sea_le_sq {K : ℕ} (hK : 1 ≤ K) (hKL : 2 * K ≤ L) :
+    eventWeight ρ {ω | ¬ IsSea K (A ω)} ≤
+      eventWeight ρ {ω | 3 * L ^ 3 ≤ 4 * Set.ncard (B ω)} + ((1 / 4) ^ L ^ 3 +
+        6 * L ^ 3 * (13122 * v) ^ (K + 1) + Real.exp (-(L ^ 3 / (4000 * K ^ 2)))) := by
+  classical
+  rw [add_assoc ((1 / 4 : ℝ) ^ L ^ 3)]
+  refine le_trans (eventWeight_mono H.nonneg ?_) ((eventWeight_union_le H.nonneg _ _).trans
+    (add_le_add le_rfl ((eventWeight_union_le H.nonneg _ _).trans
+      (add_le_add (H.outside_le hv (by linarith))
+        (H.not_sea_populous_le hv hw hK hKL)))))
+  · intro ω hω
+    by_cases h1 : 3 * L ^ 3 ≤ 4 * Set.ncard (B ω)
+    · exact .inl h1
+    by_cases h2 : L ^ 3 ≤ 8 * Set.ncard (A ω)
+    · exact .inr (.inr ⟨hω, h2⟩)
+    refine .inr (.inl (show L ^ 3 ≤ 8 * Set.ncard {x | x ∉ A ω ∧ x ∉ B ω} from ?_))
+    have := cell_count (A ω) (B ω)
+    omega
+
+/-- Weaker form for fixed cutoffs. -/
 theorem IsTwoPhase.not_sea_le {K : ℕ} (hK : 1 ≤ K) (hKL : 2 * K ≤ L) :
     eventWeight ρ {ω | ¬ IsSea K (A ω)} ≤
       eventWeight ρ {ω | 3 * L ^ 3 ≤ 4 * Set.ncard (B ω)} + ((1 / 4) ^ L ^ 3 +
         6 * L ^ 3 * (13122 * v) ^ (K + 1) + Real.exp (-(L ^ 3 / (4000 * K ^ 3)))) := by
-  classical
-  have hv1 : v ≤ 1 := by linarith
-  have hsub : {ω | ¬ IsSea K (A ω)} ⊆ {ω | 3 * L ^ 3 ≤ 4 * Set.ncard (B ω)} ∪
-      ({ω | L ^ 3 ≤ 8 * Set.ncard {x | x ∉ A ω ∧ x ∉ B ω}} ∪
-        ({ω | ∃ γ ∈ contours (A ω), K + 1 ≤ #γ} ∪
-          {ω | (∀ γ ∈ contours (A ω), #γ ≤ K) ∧
-            (∀ x, indicator (A ω) x = ∑ γ ∈ contours (A ω), potential γ x) ∧
-              L ^ 3 ≤ 8 * Set.ncard (A ω)})) := fun ω hω ↦ by
-    by_contra h
-    simp only [Set.mem_union, not_or] at h
-    obtain ⟨h1, h2, h3, h4⟩ := h
-    have h5 : ∀ γ ∈ contours (A ω), #γ ≤ K := fun γ hγ ↦ by
-      by_contra h
-      exact h3 ⟨γ, hγ, by omega⟩
-    obtain ⟨c, hc⟩ := exists_decomposition (X := A ω) fun γ hγ ↦
-      (Nat.mul_le_mul_left 2 (h5 γ hγ)).trans hKL
-    have hc' : c = 0 ∨ c = 1 := (by decide : ∀ c : ZMod 2, c = 0 ∨ c = 1) c
-    rcases hc' with rfl | rfl
-    · refine h4 ⟨h5, fun x ↦ by rw [hc x, zero_add], ?_⟩
-      -- the three sets are all cells
-      have h6 : (Set.univ : Set (Cell L)) ⊆ A ω ∪ (B ω ∪ {x | x ∉ A ω ∧ x ∉ B ω}) := fun x _ ↦ by
-        by_cases hA : x ∈ A ω
-        · exact .inl hA
-        · by_cases hB : x ∈ B ω
-          exacts [.inr (.inl hB), .inr (.inr ⟨hA, hB⟩)]
-      have h7 := (Set.ncard_le_ncard h6 (Set.toFinite _)).trans ((Set.ncard_union_le _ _).trans
-        (Nat.add_le_add_left (Set.ncard_union_le _ _) _))
-      rw [Set.ncard_univ, Nat.card_eq_fintype_card, Fintype.card_fun, ZMod.card,
-        Fintype.card_fin] at h7
-      rw [Set.mem_ofPred_eq] at h1 h2
-      omega
-    · exact hω ⟨h5, hc⟩
-  refine (eventWeight_mono H.nonneg hsub).trans ((eventWeight_union_le H.nonneg _ _).trans
-    (add_le_add_right ?_ _))
-  refine (eventWeight_union_le H.nonneg _ _).trans ?_
-  have h1 := H.outside_le hv (by linarith)
-  have h2 := eventWeight_union_le H.nonneg {ω | ∃ γ ∈ contours (A ω), K + 1 ≤ #γ}
-    {ω | (∀ γ ∈ contours (A ω), #γ ≤ K) ∧
-      (∀ x, indicator (A ω) x = ∑ γ ∈ contours (A ω), potential γ x) ∧
-        L ^ 3 ≤ 8 * Set.ncard (A ω)}
-  have h3 := H.large_contour_le hv hv1 (by linarith) (K + 1)
-  have h4 := H.not_filled_le hv hw hK hKL
-  linarith
+  refine (H.not_sea_le_sq hv hw hK hKL).trans
+    (add_le_add le_rfl (add_le_add le_rfl ?_))
+  refine Real.exp_le_exp.mpr
+      (neg_le_neg (div_le_div_of_nonneg_left (by positivity) (by positivity) ?_))
+  exact mul_le_mul_of_nonneg_left
+      (pow_le_pow_right₀ (by exact_mod_cast hK : 1 ≤ (K : ℝ)) (by decide : 2 ≤ 3)) (by norm_num)
 
 /-- **A connected part of the boundary near a cell** with at least `m` faces. -/
-theorem IsTwoPhase.near_le (b : Cell L) (m : ℕ) :
+theorem IsTwoPhase.near_le (b : TorusSite 3 L) (m : ℕ) :
     eventWeight ρ {ω | ∃ γ, IsConnectedSet γ ∧ γ ⊆ boundary (A ω) ∧ m ≤ #γ ∧
       ∃ a ∈ γ, ∀ i, (a.1 i - b i).valMinAbs.natAbs ≤ 2 * #γ} ≤ 750 * (104976 * v) ^ m := by
   classical
@@ -630,7 +696,8 @@ theorem IsTwoPhase.near_le (b : Cell L) (m : ℕ) :
       rw [h2]
       simp [eventWeight]
     have h2 : #(Z k) ≤ 375 * k ^ 3 := by
-      have h3 : Z k = (univ.filter fun x : Cell L ↦ ∀ i, (x i - b i).valMinAbs.natAbs ≤ 2 * k) ×ˢ
+      have h3 : Z k = (univ.filter fun x : TorusSite 3 L ↦
+          ∀ i, (x i - b i).valMinAbs.natAbs ≤ 2 * k) ×ˢ
           (univ : Finset (Fin 3)) := by
         ext a
         simp [hZ]
@@ -656,9 +723,9 @@ theorem IsTwoPhase.near_le (b : Cell L) (m : ℕ) :
     _ = _ := by ring
 
 /-- **In a sea of `A` chains outside of `A` are short.** -/
-theorem IsTwoPhase.chain_in_sea_le {K : ℕ} (hKL : 2 * K ≤ L) (b : Cell L) (m : ℕ) :
+theorem IsTwoPhase.chain_in_sea_le {K : ℕ} (hKL : 2 * K ≤ L) (b : TorusSite 3 L) (m : ℕ) :
     eventWeight ρ {ω | IsSea K (A ω) ∧ b ∉ A ω ∧ ∃ b', Relation.ReflTransGen
-      (fun x y ↦ x ∉ A ω ∧ y ∉ A ω ∧ ∃ k, y = x + dir k ∨ x = y + dir k) b b' ∧
+      (fun x y ↦ x ∉ A ω ∧ y ∉ A ω ∧ ∃ k, y = x + torusUnit k ∨ x = y + torusUnit k) b b' ∧
         ∃ i, 4 * m ≤ (b' i - b i).valMinAbs.natAbs} ≤ 750 * (104976 * v) ^ m := by
   classical
   refine (eventWeight_mono H.nonneg fun ω hω ↦ ?_).trans (H.near_le hv hw b m)
@@ -672,7 +739,8 @@ theorem IsTwoPhase.chain_in_sea_le {K : ℕ} (hKL : 2 * K ≤ L) (b : Cell L) (m
   obtain ⟨h5, h6⟩ := potential_spec hγ ((Nat.mul_le_mul_left 2 (h1 γ hγ)).trans hKL)
   -- the potential is constant along the chain
   have h7 : potential γ b' = potential γ b := by
-    have h8 : ∀ x k, x ∉ A ω → x + dir k ∉ A ω → potential γ (x + dir k) = potential γ x :=
+    have h8 : ∀ x k, x ∉ A ω → x + torusUnit k ∉ A ω →
+        potential γ (x + torusUnit k) = potential γ x :=
       fun x k hx hx' ↦ by
         have h9 := congrFun h5 (x, k)
         have h10 : fieldOf γ (x, k) = 0 := ite_eq_right fun h ↦
@@ -702,9 +770,9 @@ theorem IsTwoPhase.chain_in_sea_le {K : ℕ} (hKL : 2 * K ≤ L) (b : Cell L) (m
 
 /-- **Chains of cells outside of `A` are short, unless `B` has the part `3/4` of the cells.** For
 `4 m > L / 2` there is no cell `b'` as in the statement. -/
-theorem IsTwoPhase.chain_le {K : ℕ} (hK : 1 ≤ K) (hKL : 2 * K ≤ L) (b : Cell L) (m : ℕ) :
+theorem IsTwoPhase.chain_le {K : ℕ} (hK : 1 ≤ K) (hKL : 2 * K ≤ L) (b : TorusSite 3 L) (m : ℕ) :
     eventWeight ρ {ω | b ∉ A ω ∧ ∃ b', Relation.ReflTransGen
-      (fun x y ↦ x ∉ A ω ∧ y ∉ A ω ∧ ∃ k, y = x + dir k ∨ x = y + dir k) b b' ∧
+      (fun x y ↦ x ∉ A ω ∧ y ∉ A ω ∧ ∃ k, y = x + torusUnit k ∨ x = y + torusUnit k) b b' ∧
         ∃ i, 4 * m ≤ (b' i - b i).valMinAbs.natAbs} ≤
       eventWeight ρ {ω | 3 * L ^ 3 ≤ 4 * Set.ncard (B ω)} + ((1 / 4) ^ L ^ 3 +
         6 * L ^ 3 * (13122 * v) ^ (K + 1) + Real.exp (-(L ^ 3 / (4000 * K ^ 3)))) +
@@ -712,7 +780,7 @@ theorem IsTwoPhase.chain_le {K : ℕ} (hK : 1 ≤ K) (hKL : 2 * K ≤ L) (b : Ce
   classical
   refine le_trans (eventWeight_mono H.nonneg (T := {ω | ¬ IsSea K (A ω)} ∪ {ω | IsSea K (A ω) ∧
     b ∉ A ω ∧ ∃ b', Relation.ReflTransGen
-      (fun x y ↦ x ∉ A ω ∧ y ∉ A ω ∧ ∃ k, y = x + dir k ∨ x = y + dir k) b b' ∧
+      (fun x y ↦ x ∉ A ω ∧ y ∉ A ω ∧ ∃ k, y = x + torusUnit k ∨ x = y + torusUnit k) b b' ∧
         ∃ i, 4 * m ≤ (b' i - b i).valMinAbs.natAbs}) fun ω hω ↦ ?_)
     ((eventWeight_union_le H.nonneg _ _).trans
       (add_le_add (H.not_sea_le hv hw hK hKL) (H.chain_in_sea_le hv hw hKL b m)))
@@ -721,16 +789,16 @@ theorem IsTwoPhase.chain_le {K : ℕ} (hK : 1 ≤ K) (hKL : 2 * K ≤ L) (b : Ce
 
 omit H hv hw in
 /-- **A small connected component** of a set is enclosed by a connected part of the boundary. -/
-theorem exists_enclosing {X : Set (Cell L)} {b : Cell L} (hb : b ∈ X) {n : ℕ}
+theorem exists_enclosing {X : Set (TorusSite 3 L)} {b : TorusSite 3 L} (hb : b ∈ X) {n : ℕ}
     (hL : 31 * (2 * n + 1) ^ 3 ≤ L)
     (h : ∀ b', Relation.ReflTransGen
-      (fun x y ↦ x ∈ X ∧ y ∈ X ∧ ∃ k, y = x + dir k ∨ x = y + dir k) b b' →
+      (fun x y ↦ x ∈ X ∧ y ∈ X ∧ ∃ k, y = x + torusUnit k ∨ x = y + torusUnit k) b b' →
         ∀ i, (b' i - b i).valMinAbs.natAbs ≤ n) :
     ∃ γ, IsConnectedSet γ ∧ γ ⊆ boundary X ∧ 1 ≤ #γ ∧
       ∃ a ∈ γ, ∀ i, (a.1 i - b i).valMinAbs.natAbs ≤ 2 * #γ := by
   classical
-  set C : Set (Cell L) := {b' | Relation.ReflTransGen
-    (fun x y ↦ x ∈ X ∧ y ∈ X ∧ ∃ k, y = x + dir k ∨ x = y + dir k) b b'} with hC
+  set C : Set (TorusSite 3 L) := {b' | Relation.ReflTransGen
+    (fun x y ↦ x ∈ X ∧ y ∈ X ∧ ∃ k, y = x + torusUnit k ∨ x = y + torusUnit k) b b'} with hC
   set N := (2 * n + 1) ^ 3 with hN
   have hN1 : 1 ≤ N := Nat.one_le_pow _ _ (by omega)
   have hCX : C ⊆ X := fun x hx ↦ by
@@ -741,19 +809,20 @@ theorem exists_enclosing {X : Set (Cell L)} {b : Cell L} (hb : b ∈ X) {n : ℕ
     · exact h2.tail ⟨hCX h2, h1.1 (hCX h2), e.2, .inl rfl⟩
     · exact h2.tail ⟨hCX h2, h1.2 (hCX h2), e.2, .inr rfl⟩
   have hCN : Set.ncard C ≤ N := by
-    exact (Set.ncard_le_ncard (t := {x : Cell L | ∀ i, (x i - b i).valMinAbs.natAbs ≤ n})
+    exact (Set.ncard_le_ncard (t := {x : TorusSite 3 L | ∀ i, (x i - b i).valMinAbs.natAbs ≤ n})
       (fun x hx ↦ h x hx) (Set.toFinite _)).trans (card_near_le b n)
   -- the number of the faces
   have hbN : #(boundary C) ≤ 6 * N := by
-    set D : Finset (Cell L) := C.toFinset with hD
-    have h1 : boundary C ⊆ D ×ˢ univ ∪ (D ×ˢ univ).image fun e : Face L ↦ (e.1 - dir e.2, e.2) :=
+    set D : Finset (TorusSite 3 L) := C.toFinset with hD
+    have h1 : boundary C ⊆ D ×ˢ univ ∪ (D ×ˢ univ).image fun e : Face L ↦
+        (e.1 - torusUnit e.2, e.2) :=
       fun e he ↦ by
         by_cases h2 : e.1 ∈ C
         · exact mem_union_left _ (mem_product.2 ⟨Set.mem_toFinset.2 h2, mem_univ _⟩)
-        · have h3 : e.1 + dir e.2 ∈ C := by
+        · have h3 : e.1 + torusUnit e.2 ∈ C := by
             by_contra h3
             exact mem_boundary.1 he (iff_of_false h2 h3)
-          exact mem_union_right _ (mem_image.2 ⟨(e.1 + dir e.2, e.2),
+          exact mem_union_right _ (mem_image.2 ⟨(e.1 + torusUnit e.2, e.2),
             mem_product.2 ⟨Set.mem_toFinset.2 h3, mem_univ _⟩, by simp⟩)
     have h2 : #D ≤ N := by rwa [Set.ncard_eq_toFinset_card'] at hCN
     have h3 : #(D ×ˢ (univ : Finset (Fin 3))) ≤ 3 * N := by
@@ -787,7 +856,7 @@ theorem exists_enclosing {X : Set (Cell L)} {b : Cell L} (hb : b ∈ X) {n : ℕ
   have h1 := hc b
   rw [indicator, ite_eq_left (show b ∈ C from .refl), sum_eq_zero hex, add_zero] at h1
   subst h1
-  have h2 : (Set.univ : Set (Cell L)) ⊆ C ∪ ⋃ γ ∈ contours C, {x | potential γ x ≠ 0} :=
+  have h2 : (Set.univ : Set (TorusSite 3 L)) ⊆ C ∪ ⋃ γ ∈ contours C, {x | potential γ x ≠ 0} :=
     fun x _ ↦ by
       by_cases hx : x ∈ C
       · exact .inl hx
@@ -817,10 +886,10 @@ theorem exists_enclosing {X : Set (Cell L)} {b : Cell L} (hb : b ∈ X) {n : ℕ
 
 /-- **A cell belongs to a large connected component of `A`**, unless `B` has the part `3/4` of the
 cells, up to a small probability. -/
-theorem IsTwoPhase.not_joined_le {K : ℕ} (hK : 1 ≤ K) (hKL : 2 * K ≤ L) (b : Cell L) {n : ℕ}
+theorem IsTwoPhase.not_joined_le {K : ℕ} (hK : 1 ≤ K) (hKL : 2 * K ≤ L) (b : TorusSite 3 L) {n : ℕ}
     (hL : 31 * (2 * n + 1) ^ 3 ≤ L) :
     eventWeight ρ {ω | ¬ (b ∈ A ω ∧ ∃ b', Relation.ReflTransGen
-      (fun x y ↦ x ∈ A ω ∧ y ∈ A ω ∧ ∃ k, y = x + dir k ∨ x = y + dir k) b b' ∧
+      (fun x y ↦ x ∈ A ω ∧ y ∈ A ω ∧ ∃ k, y = x + torusUnit k ∨ x = y + torusUnit k) b b' ∧
         ∃ i, n < (b' i - b i).valMinAbs.natAbs)} ≤
       eventWeight ρ {ω | 3 * L ^ 3 ≤ 4 * Set.ncard (B ω)} + ((1 / 4) ^ L ^ 3 +
         6 * L ^ 3 * (13122 * v) ^ (K + 1) + Real.exp (-(L ^ 3 / (4000 * K ^ 3)))) +

@@ -56,14 +56,20 @@ theorem norm_relativePropagator_le {H H' : Matrix n n ℂ} (hH : H.IsHermitian)
 def filteredIntertwiner (p : ℕ) (s : ℝ) (H H' : Matrix n n ℂ) : Matrix n n ℂ :=
   ∫ t : ℝ, (spectralKernel p s t : ℂ) • relativePropagator H H' t
 
-theorem integrable_filteredIntertwiner {p : ℕ} (hp : 1 ≤ p) {s : ℝ} (hs : 0 < s)
+/-- Integrability in the interaction picture requires only an integrable time weight. -/
+theorem integrable_weightedPropagator {f : ℝ → ℝ} (hf : Integrable f)
     {H H' : Matrix n n ℂ} (hH : H.IsHermitian) (hH' : H'.IsHermitian) :
-    Integrable fun t : ℝ ↦ (spectralKernel p s t : ℂ) • relativePropagator H H' t := by
-  refine (integrable_spectralKernel hp hs).norm.mono' ?_ (Filter.Eventually.of_forall fun t ↦ ?_)
-  · exact ((Complex.continuous_ofReal.comp (continuous_spectralKernel hp hs)).smul
-      (continuous_relativePropagator H H')).aestronglyMeasurable
+    Integrable fun t : ℝ ↦ (f t : ℂ) • relativePropagator H H' t := by
+  refine hf.norm.mono' ?_ (Filter.Eventually.of_forall fun t ↦ ?_)
+  · exact (Complex.continuous_ofReal.comp_aestronglyMeasurable hf.aestronglyMeasurable).smul
+      (continuous_relativePropagator H H').aestronglyMeasurable
   · rw [norm_smul, Complex.norm_real]
     exact mul_le_of_le_one_right (norm_nonneg _) (norm_relativePropagator_le hH hH' t)
+
+theorem integrable_filteredIntertwiner {p : ℕ} (hp : 1 ≤ p) {s : ℝ} (hs : 0 < s)
+    {H H' : Matrix n n ℂ} (hH : H.IsHermitian) (hH' : H'.IsHermitian) :
+    Integrable fun t : ℝ ↦ (spectralKernel p s t : ℂ) • relativePropagator H H' t :=
+  integrable_weightedPropagator (integrable_spectralKernel hp hs) hH hH'
 
 theorem norm_filteredIntertwiner_le {p : ℕ} (hp : 1 ≤ p) {s : ℝ} (hs : 0 < s)
     {H H' : Matrix n n ℂ} (hH : H.IsHermitian) (hH' : H'.IsHermitian) :
@@ -73,26 +79,27 @@ theorem norm_filteredIntertwiner_le {p : ℕ} (hp : 1 ≤ p) {s : ℝ} (hs : 0 <
   rw [norm_smul, Complex.norm_real, Real.norm_eq_abs]
   exact mul_le_of_le_one_right (abs_nonneg _) (norm_relativePropagator_le hH hH' t)
 
-/-- **The filtered intertwiner between eigenvectors**: `⟨x, K y⟩ = g(E - E') ⟨x, y⟩` for
-`H x = E x` and `H' y = E' y`. -/
-theorem inner_filteredIntertwiner {p : ℕ} (hp : 1 ≤ p) {s : ℝ} (hs : 0 < s)
+/-- An arbitrary integrable time weight acts on a matrix element by its Fourier
+transform at the energy difference. -/
+theorem inner_weightedPropagator {f : ℝ → ℝ} (hf : Integrable f)
     {H H' : Matrix n n ℂ} (hH : H.IsHermitian) (hH' : H'.IsHermitian) {x y : EuclideanSpace ℂ n}
     {E E' : ℝ} (hx : toEuclideanLin H x = (E : ℂ) • x)
     (hy : toEuclideanLin H' y = (E' : ℂ) • y) :
-    ⟪x, toEuclideanLin (filteredIntertwiner p s H H') y⟫_ℂ =
-      (spectralCutoff p s (E - E') : ℂ) * ⟪x, y⟫_ℂ := by
+    ⟪x, toEuclideanLin (∫ t : ℝ, (f t : ℂ) • relativePropagator H H' t) y⟫_ℂ =
+      (∫ t : ℝ, (f t : ℂ) * Complex.exp (t * ((E - E' : ℝ) : ℂ) * Complex.I)) * ⟪x, y⟫_ℂ := by
   have hx' : H *ᵥ WithLp.ofLp x = (E : ℂ) • WithLp.ofLp x := congrArg WithLp.ofLp hx
   have hy' : H' *ᵥ WithLp.ofLp y = (E' : ℂ) • WithLp.ofLp y := congrArg WithLp.ofLp hy
   simp only [EuclideanSpace.inner_eq_star_dotProduct, dotProduct_comm _ (star _)]
-  change star (WithLp.ofLp x) ⬝ᵥ (filteredIntertwiner p s H H' *ᵥ WithLp.ofLp y) = _
+  change star (WithLp.ofLp x) ⬝ᵥ
+    ((∫ t : ℝ, (f t : ℂ) • relativePropagator H H' t) *ᵥ WithLp.ofLp y) = _
   let Lin : Matrix n n ℂ →ₗ[ℂ] ℂ :=
     { toFun := fun M ↦ star (WithLp.ofLp x) ⬝ᵥ (M *ᵥ WithLp.ofLp y)
       map_add' := fun M N ↦ by simp [Matrix.add_mulVec, dotProduct_add]
       map_smul' := fun c M ↦ by simp [Matrix.smul_mulVec, dotProduct_smul] }
   let L : Matrix n n ℂ →L[ℂ] ℂ := LinearMap.toContinuousLinearMap Lin
   have hL : ∀ M, L M = star (WithLp.ofLp x) ⬝ᵥ (M *ᵥ WithLp.ofLp y) := fun M ↦ rfl
-  rw [← hL, filteredIntertwiner,
-    ← L.integral_comp_comm (integrable_filteredIntertwiner hp hs hH hH')]
+  rw [← hL,
+    ← L.integral_comp_comm (integrable_weightedPropagator hf hH hH')]
   have hstar (t : ℝ) : star (WithLp.ofLp x) ᵥ* hermitianUnitaryPath H t =
       Complex.exp (t * E * Complex.I) • star (WithLp.ofLp x) := by
     rw [← Matrix.conjTranspose_conjTranspose (hermitianUnitaryPath H t), ← Matrix.star_mulVec,
@@ -100,8 +107,8 @@ theorem inner_filteredIntertwiner {p : ℕ} (hp : 1 ≤ p) {s : ℝ} (hs : 0 < s
       Complex.star_def, ← Complex.exp_conj]
     congr 2
     simp [Complex.conj_ofReal]
-  have hscalar (t : ℝ) : L ((spectralKernel p s t : ℂ) • relativePropagator H H' t) =
-      ((spectralKernel p s t : ℂ) * Complex.exp (t * ((E - E' : ℝ) : ℂ) * Complex.I)) *
+  have hscalar (t : ℝ) : L ((f t : ℂ) • relativePropagator H H' t) =
+      ((f t : ℂ) * Complex.exp (t * ((E - E' : ℝ) : ℂ) * Complex.I)) *
         (star (WithLp.ofLp x) ⬝ᵥ WithLp.ofLp y) := by
     rw [map_smul, hL, relativePropagator, ← Matrix.mulVec_mulVec,
       hermitianUnitaryPath_mulVec hy', Matrix.mulVec_smul, dotProduct_smul, dotProduct_mulVec,
@@ -115,7 +122,18 @@ theorem inner_filteredIntertwiner {p : ℕ} (hp : 1 ≤ p) {s : ℝ} (hs : 0 < s
     rw [h1]
     ring
   simp_rw [hscalar]
-  rw [integral_mul_const, integral_spectralKernel_mul_exp hp hs (E - E')]
+  rw [integral_mul_const]
+
+/-- **The filtered intertwiner between eigenvectors**: `⟨x, K y⟩ = g(E - E') ⟨x, y⟩` for
+`H x = E x` and `H' y = E' y`. -/
+theorem inner_filteredIntertwiner {p : ℕ} (hp : 1 ≤ p) {s : ℝ} (hs : 0 < s)
+    {H H' : Matrix n n ℂ} (hH : H.IsHermitian) (hH' : H'.IsHermitian) {x y : EuclideanSpace ℂ n}
+    {E E' : ℝ} (hx : toEuclideanLin H x = (E : ℂ) • x)
+    (hy : toEuclideanLin H' y = (E' : ℂ) • y) :
+    ⟪x, toEuclideanLin (filteredIntertwiner p s H H') y⟫_ℂ =
+      (spectralCutoff p s (E - E') : ℂ) * ⟪x, y⟫_ℂ := by
+  rw [filteredIntertwiner, inner_weightedPropagator (integrable_spectralKernel hp hs) hH hH' hx hy,
+    integral_spectralKernel_mul_exp hp hs]
 
 /-- **Localization of the filtered intertwiner**: if `e^{itH} e^{-itH'}` is within
 `min {2, C e^{v|t| - c l}}` of its image under the linear map `L`, for all `t`, then `K` is within
@@ -154,20 +172,31 @@ variable {H H' : Matrix n n ℂ} {v : J → EuclideanSpace ℂ n} {E₀ δ Δ : 
 
 local notation "𝐖" => Submodule.span ℂ (Set.range v)
 
-/-- **`K χ` lies in `W`**, for an eigenvector `χ` of `H'` with an energy `E' ≤ E₀ + Δ - s`. -/
-theorem filteredIntertwiner_mem (h : IsGappedVacua H v E₀ δ Δ) (hδ : δ < Δ) {p : ℕ} (hp : 1 ≤ p)
-    {s : ℝ} (hs : 0 < s) (hH' : H'.IsHermitian) {χ : EuclideanSpace ℂ n} {E' : ℝ}
+/-- Every time weight of bandwidth `s` maps low eigenvectors into the separated space. -/
+theorem weightedPropagator_mem (h : IsGappedVacua H v E₀ δ Δ) (hδ : δ < Δ)
+    {s : ℝ} {f : ℝ → ℝ} (hf : Integrable f)
+    (hs : ∀ x : ℝ, s ≤ |x| → (∫ t : ℝ, (f t : ℂ) * Complex.exp (t * x * Complex.I)) = 0)
+    (hH' : H'.IsHermitian) {χ : EuclideanSpace ℂ n} {E' : ℝ}
     (hχ : toEuclideanLin H' χ = (E' : ℂ) • χ) (hE' : E' ≤ E₀ + Δ - s) :
-    toEuclideanLin (filteredIntertwiner p s H H') χ ∈ 𝐖 := by
+    toEuclideanLin (∫ t : ℝ, (f t : ℂ) • relativePropagator H H' t) χ ∈ 𝐖 := by
   refine h.mem_of_inner_eq_zero fun i hi ↦ ?_
   have hb : toEuclideanLin H (h.isHermitian.eigenvectorBasis i) =
       (h.isHermitian.eigenvalues i : ℂ) • h.isHermitian.eigenvectorBasis i := by
     apply WithLp.ofLp_injective 2
     exact mulVec_eigenvectorBasis_complex h.isHermitian i
   have h1 := (h.eigenvector_cases hδ i).resolve_left fun h1 ↦ hi h1.1
-  rw [inner_filteredIntertwiner hp hs h.isHermitian hH' hb hχ, spectralCutoff_eq_zero_of_le_abs,
-    Complex.ofReal_zero, zero_mul]
-  exact le_trans (by linarith [h1.2]) (le_abs_self _)
+  rw [inner_weightedPropagator hf h.isHermitian hH' hb hχ, hs _ (le_trans
+    (by linarith [h1.2]) (le_abs_self _)), zero_mul]
+
+/-- **`K χ` lies in `W`**, for an eigenvector `χ` of `H'` with an energy `E' ≤ E₀ + Δ - s`. -/
+theorem filteredIntertwiner_mem (h : IsGappedVacua H v E₀ δ Δ) (hδ : δ < Δ) {p : ℕ} (hp : 1 ≤ p)
+    {s : ℝ} (hs : 0 < s) (hH' : H'.IsHermitian) {χ : EuclideanSpace ℂ n} {E' : ℝ}
+    (hχ : toEuclideanLin H' χ = (E' : ℂ) • χ) (hE' : E' ≤ E₀ + Δ - s) :
+    toEuclideanLin (filteredIntertwiner p s H H') χ ∈ 𝐖 := by
+  refine h.weightedPropagator_mem hδ (integrable_spectralKernel hp hs) ?_ hH' hχ hE'
+  intro x hx
+  rw [integral_spectralKernel_mul_exp hp hs, spectralCutoff_eq_zero_of_le_abs _ hx,
+    Complex.ofReal_zero]
 
 /-- **`K χ` is near `v`** for a vector `v` of `W` near `χ`, if the filter is within `κ` of one at
 the differences of `E'` and the energies in `W`. -/

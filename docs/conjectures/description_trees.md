@@ -52,7 +52,7 @@ the statistic, which is open.
 
 ## Numerical check
 
-`scripts/check_description_trees.py`: both sides in exact arithmetic for `s ≤ 18`.
+`scripts/numerics/check_description_trees.py`: both sides in exact arithmetic for `s ≤ 18`.
 
 ## Relation to the literature
 

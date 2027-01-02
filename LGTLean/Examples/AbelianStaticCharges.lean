@@ -211,16 +211,13 @@ variable {G : Type*} [CommGroup G] {L : ℕ} [NeZero L]
 
 /-! ### The phase of the link characters -/
 
-/-- The product of the characters `η e` of the link variables. -/
-def chargePhase (η : TorusLink L L → Dual G) (g : TorusLink L L → G) : ℂ := ∏ e, chr (η e) (g e)
-
 theorem chargePhase_ne_zero (η : TorusLink L L → Dual G) (g : TorusLink L L → G) :
-    chargePhase η g ≠ 0 := prod_ne_zero_iff.2 fun _ _ ↦ chr_ne_zero _ _
+    linkPhase η g ≠ 0 := prod_ne_zero_iff.2 fun _ _ ↦ chr_ne_zero _ _
 
 /-- **The phase has the charges of `η`.** -/
 theorem chargePhase_gaugeAct (η : TorusLink L L → Dual G) (k : ZMod L × ZMod L → G)
-    (g : TorusLink L L → G) : chargePhase η (gaugeAct (Λ := rectangularTorus L L) k g) =
-      (∏ v, chr (boundaryCharge η v) (k v)) * chargePhase η g := by
+    (g : TorusLink L L → G) : linkPhase η (gaugeAct (Λ := rectangularTorus L L) k g) =
+      (∏ v, chr (boundaryCharge η v) (k v)) * linkPhase η g := by
   have h1 : ∀ e : TorusLink L L, chr (η e) (gaugeAct (Λ := rectangularTorus L L) k g e) =
       chr (η e) (k e.1) * chr (η e) (k ((rectangularTorus L L).dst e))⁻¹ * chr (η e) (g e) :=
     fun e ↦ by
@@ -245,7 +242,7 @@ theorem chargePhase_gaugeAct (η : TorusLink L L → Dual G) (k : ZMod L × ZMod
       chr (η (v, true)) (k v) * (chr (η ((v.1 - 1, v.2), false)) (k v)⁻¹ *
         chr (η ((v.1, v.2 - 1), true)) (k v)⁻¹) := fun v ↦ by
     rw [boundaryCharge, div_eq_mul_inv, mul_inv, mul_chr, mul_chr, mul_chr, inv_chr, inv_chr]
-  simp only [chargePhase, h1, prod_mul_distrib]
+  simp only [linkPhase, h1, prod_mul_distrib]
   congr 1
   rw [h2, h2 fun e ↦ chr (η e) (k ((rectangularTorus L L).dst e))⁻¹]
   change _ * _ * ((∏ v : ZMod L × ZMod L, chr (η (v, false)) (k (v.1 + 1, v.2))⁻¹) *
@@ -256,8 +253,8 @@ theorem chargePhase_gaugeAct (η : TorusLink L L → Dual G) (k : ZMod L × ZMod
 /-- The phases of the duality map with the characters of the links. -/
 theorem chargePhase_mul_phase (η : TorusLink L L → Dual G) (γ : Dual G × Dual G)
     (s : ZMod L × ZMod L → Dual G) (g : TorusLink L L → G) :
-    chargePhase η g * phase γ s g = ∏ e, chr (ratio s e * (seam γ e * η e)) (g e) := by
-  rw [phase_eq, chargePhase, ← prod_mul_distrib]
+    linkPhase η g * phase γ s g = ∏ e, chr (ratio s e * (seam γ e * η e)) (g e) := by
+  rw [phase_eq, linkPhase, ← prod_mul_distrib]
   refine prod_congr rfl fun e _ ↦ ?_
   rw [← mul_chr, mul_comm, mul_assoc]
 
@@ -284,12 +281,12 @@ theorem prod_chr_pairCharge (ρ : Dual G) (x y : ZMod L × ZMod L) (k : ZMod L �
 /-- Multiplication with the phase turns gauge-invariant functions into those with the charges. -/
 theorem mem_chargedStates_iff {η : TorusLink L L → Dual G} {ρ : Dual G} {x y : ZMod L × ZMod L}
     (hη : boundaryCharge η = pairCharge ρ x y) {f : (TorusLink L L → G) → ℂ} :
-    (fun g ↦ chargePhase η g * f g) ∈ chargedStates L ρ x y ↔ f ∈ gaugeInvariant G L L := by
+    (fun g ↦ linkPhase η g * f g) ∈ chargedStates L ρ x y ↔ f ∈ gaugeInvariant G L L := by
   refine forall₂_congr fun k g ↦ ?_
   have h1 := chargePhase_gaugeAct η k g
   rw [hη, prod_chr_pairCharge] at h1
   dsimp only
-  have h2 : chr ρ (k x) * chr ρ (k y)⁻¹ * chargePhase η g ≠ 0 := by
+  have h2 : chr ρ (k x) * chr ρ (k y)⁻¹ * linkPhase η g ≠ 0 := by
     rw [← h1]; exact chargePhase_ne_zero _ _
   rw [h1, ← mul_assoc]
   exact mul_right_inj' h2
@@ -299,7 +296,7 @@ variable [Fintype G] [DecidableEq G]
 /-- **The duality map with charges.** -/
 def chargedMap (η : TorusLink L L → Dual G) (γ : Dual G × Dual G) :
     ((ZMod L × ZMod L → Dual G) → ℂ) →ₗ[ℂ] ((TorusLink L L → G) → ℂ) where
-  toFun φ g := chargePhase η g * dualMap γ φ g
+  toFun φ g := linkPhase η g * dualMap γ φ g
   map_add' φ φ' := by
     funext g
     rw [map_add, Pi.add_apply, Pi.add_apply, mul_add]
@@ -310,7 +307,7 @@ def chargedMap (η : TorusLink L L → Dual G) (γ : Dual G × Dual G) :
 
 theorem chargedMap_apply (η : TorusLink L L → Dual G) (γ : Dual G × Dual G)
     (φ : (ZMod L × ZMod L → Dual G) → ℂ) (g : TorusLink L L → G) :
-    chargedMap η γ φ g = chargePhase η g * dualMap γ φ g := rfl
+    chargedMap η γ φ g = linkPhase η g * dualMap γ φ g := rfl
 
 /-- **The electric term.** -/
 theorem chargedMap_linkProj (η : TorusLink L L → Dual G) (γ : Dual G × Dual G) (e : TorusLink L L)
@@ -319,8 +316,8 @@ theorem chargedMap_linkProj (η : TorusLink L L → Dual G) (γ : Dual G × Dual
       (Fintype.card G : ℂ)⁻¹ * ∑ h, chargedMap η γ φ (update g e h) := by
   classical
   have hq : (Fintype.card G : ℂ) ≠ 0 := Nat.cast_ne_zero.2 Fintype.card_ne_zero
-  have h0 : ∀ s h, chargePhase η (update g e h) * phase γ s (update g e h) =
-      chargePhase η g * phase γ s g * chr (ratio s e * (seam γ e * η e)) (h * (g e)⁻¹) :=
+  have h0 : ∀ s h, linkPhase η (update g e h) * phase γ s (update g e h) =
+      linkPhase η g * phase γ s g * chr (ratio s e * (seam γ e * η e)) (h * (g e)⁻¹) :=
     fun s h ↦ by
       rw [chargePhase_mul_phase, chargePhase_mul_phase, ← mul_prod_erase univ _ (mem_univ e),
         ← mul_prod_erase univ (fun e ↦ chr (ratio s e * (seam γ e * η e)) (g e)) (mem_univ e),
@@ -329,9 +326,9 @@ theorem chargedMap_linkProj (η : TorusLink L L → Dual G) (γ : Dual G × Dual
       linear_combination -(chr (ratio s e * (seam γ e * η e)) h *
         ∏ e' ∈ univ.erase e, chr (ratio s e' * (seam γ e' * η e')) (g e')) *
           chr_mul_chr_inv (ratio s e * (seam γ e * η e)) (g e)
-  have h1 : ∀ s, ∑ h, chargePhase η (update g e h) * phase γ s (update g e h) =
+  have h1 : ∀ s, ∑ h, linkPhase η (update g e h) * phase γ s (update g e h) =
       if ratio s e * (seam γ * η : TorusLink L L → Dual G) e = 1 then
-        (Fintype.card G : ℂ) * (chargePhase η g * phase γ s g) else 0 := fun s ↦ by
+        (Fintype.card G : ℂ) * (linkPhase η g * phase γ s g) else 0 := fun s ↦ by
     simp only [h0, ← mul_sum]
     rw [show ∑ h, chr (ratio s e * (seam γ e * η e)) (h * (g e)⁻¹) =
       ∑ h, chr (ratio s e * (seam γ e * η e)) h from
@@ -343,8 +340,8 @@ theorem chargedMap_linkProj (η : TorusLink L L → Dual G) (γ : Dual G × Dual
   rw [sum_comm]
   refine sum_congr rfl fun s _ ↦ ?_
   rw [← mul_sum]
-  have h2 : ∑ h, chargePhase η (update g e h) * (φ s * phase γ s (update g e h)) =
-      φ s * ∑ h, chargePhase η (update g e h) * phase γ s (update g e h) := by
+  have h2 : ∑ h, linkPhase η (update g e h) * (φ s * phase γ s (update g e h)) =
+      φ s * ∑ h, linkPhase η (update g e h) * phase γ s (update g e h) := by
     rw [mul_sum]
     exact sum_congr rfl fun h _ ↦ by ring
   rw [h2, h1, linkProj_apply]
@@ -393,8 +390,8 @@ theorem exists_eigenvalue_of_charged {η : TorusLink L L → Dual G} {ρ : Dual 
     ∃ (γ : Dual G × Dual G) (i : (Fin 2 → ZMod L) → Dual G), z = (((2 * a + b) * L ^ 2 -
       (isHermitian_linkMatrix (bondTwists (seam γ * η)) a b).eigenvalues i : ℝ) : ℂ) := by
   -- a gauge-invariant function
-  set f₀ : (TorusLink L L → G) → ℂ := fun g ↦ (chargePhase η g)⁻¹ * f g with hf₀
-  have hff : f = fun g ↦ chargePhase η g * f₀ g := funext fun g ↦ by
+  set f₀ : (TorusLink L L → G) → ℂ := fun g ↦ (linkPhase η g)⁻¹ * f g with hf₀
+  have hff : f = fun g ↦ linkPhase η g * f₀ g := funext fun g ↦ by
     simp only [hf₀, mul_inv_cancel_left₀ (chargePhase_ne_zero η g)]
   have hinv : f₀ ∈ gaugeInvariant G L L := (mem_chargedStates_iff hη).1 (hff ▸ hf)
   choose φ hφ hφf using fun γ ↦ exists_dualMap_eq (sectorPart_mem γ hinv)

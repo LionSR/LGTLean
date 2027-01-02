@@ -53,13 +53,13 @@ include hT in
 /-- The eigenbasis of the electric energy of a link of `SU(N)`. -/
 theorem exists_isLinkBasis_specialUnitary : ∃ (κ : Type u)
     (b : Module.Basis κ ℂ (Space (specialUnitaryHom n))) (ev : κ → ℝ) (o : κ),
-    IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b ev o
+    IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem T b ev o
       (fundamentalCasimir n) := by
   obtain ⟨κ, b, ev, o, h1, h2, h3, h4, h5⟩ := exists_vacuum_eigenbasis.{u} μ
-    continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup (hasLinkGap_specialUnitary hT)
+    continuous_specialUnitaryHom specialUnitaryHom_mem (hasLinkGap_specialUnitary hT)
     hT
   exact ⟨κ, b, ev, o, h1, h2, h4, h3, h5,
-    finite_setOf_casimir_le continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup hT h2⟩
+    finite_setOf_casimir_le continuous_specialUnitaryHom specialUnitaryHom_mem hT h2⟩
 
 variable (hd : 1 ≤ d) (hθ : 0 < θ) (hm : IsStaggeredMass L d M m)
   (hβ : ∀ p, ‖β p‖ ≤ θ) (ht : ∀ e, ‖t e‖ ≤ θ)
@@ -87,10 +87,10 @@ theorem quarkEnergy_half {N₀ : ℕ} (hN₀ : 2 * N₀ = Fintype.card n * Finty
   rw [h1]
   refine ⟨h2, ?_⟩
   rw [quarkEnergy, (hK.minMaxValue_gap μ continuous_specialUnitaryHom
-    specialUnitaryHom_mem_unitaryGroup hT).1, minMaxValue, minMaxValue,
-    rayleighBounds_eq _ μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup
+    specialUnitaryHom_mem hT).1, minMaxValue, minMaxValue,
+    rayleighBounds_eq _ μ continuous_specialUnitaryHom specialUnitaryHom_mem
       hb.haarInner_eq, rayleighBounds_eq _ μ continuous_specialUnitaryHom
-      specialUnitaryHom_mem_unitaryGroup hb.haarInner_eq]
+      specialUnitaryHom_mem hb.haarInner_eq]
   exact h3
 
 /-- **Half filling is the only minimum for `|μ| < M - δ`**: the density is exactly `N/2`. -/
@@ -143,7 +143,7 @@ theorem quarkEnergy_filled_eq (hs : ∀ x, m x - s ≤ -(160 * Real.exp 1 * Fint
       minMaxValueOn (productBasis (fun _ ↦ basis n) fun _ : (Fin d → ZMod L) × Fin d ↦ b)
         H L' 0 := fun H L' ↦ by
     rw [minMaxValue, rayleighBounds_eq _ μ continuous_specialUnitaryHom
-      specialUnitaryHom_mem_unitaryGroup hb.haarInner_eq]
+      specialUnitaryHom_mem hb.haarInner_eq]
     rfl
   have hbdd := fun L' ↦ bddBelow_minMaxBoundsOn_massiveHamiltonian hb hK (fun x ↦ m x - s) L' 0
   have h3 : ∀ N₀, numberSector (specialUnitaryHom n) (hypercubicTorus L d) m N₀ ≠ ⊥ →

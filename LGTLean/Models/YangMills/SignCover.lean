@@ -3,6 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import LGTLean.Gauge.Z2Chains
 import LGTLean.Models.YangMills.FermionSites
 import LGTLean.Models.YangMills.MatterSitesSymmetry
 import LGTLean.Realization.SignExtensionLink
@@ -53,14 +54,8 @@ open RepFunctions GaugeSystem
 
 /-! ### The signs -/
 
-/-- The sign `(-1)^a`. -/
-def bitSign (a : Bool) : ℂ := if a then -1 else 1
-
-theorem bitSign_xor (a a' : Bool) : bitSign (xor a a') = bitSign a * bitSign a' := by
-  cases a <;> cases a' <;> simp [bitSign]
-
-theorem bitSign_mul_self (a : Bool) : bitSign a * bitSign a = 1 := by
-  cases a <;> simp [bitSign]
+export Z2Chains (bitSign bitSign_xor bitSign_mul_self addBits addBits_assoc addBits_zero oneBit
+  pathBits)
 
 /-! ### The matter -/
 
@@ -158,16 +153,6 @@ theorem addSignEnd_basis (ε : E → Bool) (k : E ⊕ V → κ × m) :
       configBasisL2 (E ⊕ V) ((κ × Bool) × m) (addSign ε k) := by
   rw [configBasisL2_apply, configBasisL2_apply]
   exact Finsupp.mapDomain_single
-
-/-- The sum of two sets of links modulo two. -/
-def addBits (ε δ : E → Bool) : E → Bool := fun e ↦ xor (ε e) (δ e)
-
-theorem addBits_assoc (ε δ δ' : E → Bool) :
-    addBits (addBits ε δ') δ = addBits ε (addBits δ δ') :=
-  funext fun e ↦ by simp only [addBits]; cases ε e <;> cases δ e <;> cases δ' e <;> rfl
-
-theorem addBits_zero (ε : E → Bool) : addBits ε (fun _ ↦ false) = ε :=
-  funext fun _ ↦ Bool.xor_false _
 
 /-- **`A'` covers `A`** with the shift `δ` of the links and the change `π` of the parities `P_v`. -/
 structure Covers (P : V → Module.End ℂ ((E ⊕ V → κ × m) →₀ ℂ))
@@ -335,9 +320,6 @@ local notation "𝐒" => siteSystem b bm Λ matter
 
 local notation "𝐒'" => siteSystem (signBasis h b) bm Λ (signMatter hτ hσ)
 
-/-- One link as a set of links. -/
-def oneBit (e : E) : E → Bool := fun e' ↦ decide (e' = e)
-
 omit [Fintype V] [Fintype E] in
 theorem siteCovers_mulSingle {F' : Module.End ℂ (Space (z2Rep D) ⊗[ℂ] Mm)}
     {F : Module.End ℂ (Space D ⊗[ℂ] Mm)} {δ : Bool} (hF : SiteCovers h b bm F' F δ) (s t : E ⊕ V) :
@@ -408,12 +390,6 @@ theorem covers_matterAlg (v : V) {B : Module.End ℂ Mm} {a : Bool}
       rw [← map_mul, hB, map_smul, map_mul]
     · rw [(commute_matterAlg b bm hw (τ w) B).eq]
       simp [hw, bitSign]
-
-/-- **The links of a path**, counted modulo two. -/
-def pathBits : ∀ {x y : V}, Λ.Path x y → E → Bool
-  | _, _, .nil _ => fun _ ↦ false
-  | _, _, .forward e p => addBits (oneBit e) (pathBits p)
-  | _, _, .backward e p => addBits (oneBit e) (pathBits p)
 
 /-- **The Wilson lines of the enlarged theory** cover those of `G`, with the links of the path as
 the shift. -/

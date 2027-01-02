@@ -5,6 +5,7 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Examples.MetastableString
 import LGTLean.Examples.StringLifetimeTorus
+import Mathlib.Algebra.CharP.Basic
 
 /-!
 # A metastable string of flux in `SU(N)` in every space dimension
@@ -345,7 +346,7 @@ theorem exists_screened_state_torus {N dim L : ℕ} [NeZero L] (hN : 2 ≤ N) (h
     {T : κ → lieAlgebra (specialUnitaryHom (Fin N))} (hT : IsColourBasis T)
     {b : Module.Basis (Σ J, d J × d J) ℂ (Space (specialUnitaryHom (Fin N)))} {C : ι → ℝ}
     {o : Σ J, d J × d J} {A : ι}
-    (hlb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b
+    (hlb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem T b
       (fun k ↦ C k.1) o (fundamentalCasimir (Fin N)))
     (φ : (mulVecRepresentation (specialUnitaryHom (Fin N))).Equiv
       (mulVecRepresentation (R.rep A)))
@@ -378,7 +379,7 @@ theorem exists_screened_state_torus {N dim L : ℕ} [NeZero L] (hN : 2 ≤ N) (h
   set c := fundamentalCasimir (Fin N) with hc
   have hc0 : 0 < c := hgap.pos
   have hN0 : (0 : ℝ) < N := by exact_mod_cast (by omega : 0 < N)
-  have hUl := isUnitaryLink_linkU continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup μ
+  have hUl := isUnitaryLink_linkU continuous_specialUnitaryHom specialUnitaryHom_mem μ
     hT hlb.haarInner_eq hgap.pos hlb.casimir_eq
       fun i j ↦ ⟨coeff_mem_casimirCutoff hCF i j, coeffInv_mem_casimirCutoff hCF i j⟩
   have hac : 0 < a * c := mul_pos ha hc0
@@ -447,7 +448,7 @@ theorem exists_screened_state_torus {N dim L : ℕ} [NeZero L] (hN : 2 ≤ N) (h
   have hn : ‖Ψ k‖ ≠ 0 := norm_ne_zero_iff.2 hk0
   refine ⟨_, _, ((‖Ψ k‖⁻¹ : ℝ) : ℂ) • Ψ k, hsingle k.2, star_ne_zero.2 (hsingle k.1),
     ?_, ?_, fun z hz ↦ ?_, ?_, ?_⟩
-  · have h1 := isChargePair_of_covariant (R := R) (A := A) specialUnitaryHom_mem_unitaryGroup φ
+  · have h1 := isChargePair_of_covariant (R := R) (A := A) specialUnitaryHom_mem φ
       hxY hΨcov k
     exact (chargePairSpace R b (FermionFock.basis (Fin N)) (hypercubicTorus L dim)
       (fun _ ↦ FermionFock.matter (specialUnitaryHom (Fin N))) A x Y _ _).smul_mem _ h1
@@ -504,7 +505,7 @@ theorem exists_metastable_string_torus {N dim : ℕ} (hN : 2 ≤ N) (hdim : 0 < 
     {T : κ → lieAlgebra (specialUnitaryHom (Fin N))} (hT : IsColourBasis T) :
     ∃ (b : Module.Basis (Σ J, d J × d J) ℂ (Space (specialUnitaryHom (Fin N)))) (C : ι → ℝ)
       (o : Σ J, d J × d J) (A : ι), IsIrrepBasis R b ∧
-      IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b
+      IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem T b
         (fun k ↦ C k.1) o (fundamentalCasimir (Fin N)) ∧
       Nonempty ((mulVecRepresentation (specialUnitaryHom (Fin N))).Equiv
         (mulVecRepresentation (R.rep A))) ∧ C A = fundamentalCasimir (Fin N) ∧
@@ -549,7 +550,7 @@ theorem exists_metastable_string_torus {N dim : ℕ} (hN : 2 ≤ N) (hdim : 0 < 
       rw [← h] at h1
       exact h1.ge
     · exact hc0.le.trans (hlb.le_ev _ h)
-  have hUl := isUnitaryLink_linkU continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup μ
+  have hUl := isUnitaryLink_linkU continuous_specialUnitaryHom specialUnitaryHom_mem μ
     hT hlb.haarInner_eq hgap.pos hlb.casimir_eq
       fun i j ↦ ⟨coeff_mem_casimirCutoff hCF i j, coeffInv_mem_casimirCutoff hCF i j⟩
   refine ⟨b, C, o, A, hb, hlb, ⟨φ⟩, hCA, min x₀ (1 / (160 * Real.exp 1 * dim * N)), c₀, v, K,
@@ -573,7 +574,9 @@ theorem exists_metastable_string_torus {N dim : ℕ} (hN : 2 ≤ N) (hdim : 0 < 
       exact (left_eq_add.1 h0)
     have h2 := congrFun h1 ν
     rw [Pi.single_eq_same, Pi.zero_apply] at h2
-    have h3 := natCast_injective_of_lt (L := L) (i := ℓ) (j := 0) (by omega) (by omega)
+    have h3 := CharP.natCast_injOn_Iio (ZMod L) L 
+      (show ℓ ∈ Set.Iio L from Set.mem_Iio.2 (by omega))
+      (show (0 : ℕ) ∈ Set.Iio L from Set.mem_Iio.2 (by omega))
       (by rw [h2, Nat.cast_zero])
     omega
   obtain ⟨E₁, hE₁, hscr⟩ := exists_screened_state_torus (R := R) (A := A) hN hdim (by omega) hT hlb
@@ -581,7 +584,7 @@ theorem exists_metastable_string_torus {N dim : ℕ} (hN : 2 ≤ N) (hdim : 0 < 
   obtain ⟨u, u', Ψ, hu, hu', hΨ, hΨ1, hΨi, hΨf, hΨE⟩ := hscr x Y hxY
   obtain ⟨Φ, hΦ⟩ := H hℓ hℓL ha hM0.le hθ0
     (hθ.trans (mul_le_mul_of_nonneg_right (min_le_left _ _) hac.le)) ht hβ f rk x ν hu hu' hHs
-  have hlow := hΦ.le_energyForm specialUnitaryHom_mem_unitaryGroup hUl hC hlb.ev_vacuum hℓL
+  have hlow := hΦ.le_energyForm specialUnitaryHom_mem hUl hC hlb.ev_vacuum hℓL
     (by omega) ha.le hM0.le hθ0.le ht hβ hE₁
   refine ⟨u, u', Φ, Ψ, hu, hu', hΦ, hΨ, hΨ1, hΨi, hΨf, hΨE.trans ?_⟩
   have h3 : a * c * (1 - K * (θ / (a * c))) = a * c - K * θ := by field_simp

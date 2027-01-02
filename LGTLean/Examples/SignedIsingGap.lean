@@ -40,6 +40,7 @@ the two proofs are not compared.
 This file mentions no gauge theory; it belongs in QICLean.
 -/
 
+open LGT.GroupElement (sgn)
 open Finset Matrix Filter LGT.FieldResponse
 open scoped Topology Matrix.Norms.Operator
 
@@ -104,7 +105,7 @@ variable {V E : Type*} [Fintype V] [DecidableEq V] [Fintype E]
 
 /-- The couplings of the spins, with signs. -/
 def graphPotential (src dst : E → V) (J : E → ℤˣ) (K : E → ℝ) (U : V → ℤ₂) : ℝ :=
-  -∑ e, K e * (1 - sgnR (J e) * (signR (U (src e)) * signR (U (dst e))))
+  -∑ e, K e * (1 - sgnR (J e) * (sgn (U (src e)) * sgn (U (dst e))))
 
 /-- The matrix `-H_J`. -/
 def graphMatrix (src dst : E → V) (J : E → ℤˣ) (K : E → ℝ) (b : ℝ) :
@@ -115,12 +116,6 @@ def graphMatrix (src dst : E → V) (J : E → ℤˣ) (K : E → ℝ) (b : ℝ) 
 def flipGraph : Equiv.Perm (V → ℤ₂) := Equiv.mulLeft fun _ ↦ Multiplicative.ofAdd 1
 
 variable {src dst : E → V} (J : E → ℤˣ) (K : E → ℝ) {b : ℝ}
-
-theorem signR_flip (g : ℤ₂) : signR (Multiplicative.ofAdd 1 * g) = -signR g := by
-  have h4 : signEquiv (Multiplicative.ofAdd 1) = -1 := by decide
-  rw [signR, signR, signEquiv_mul, h4]
-  push_cast
-  ring
 
 theorem isHermitian_graphMatrix (b : ℝ) : (graphMatrix src dst J K b).IsHermitian := by
   have hc := (ClassHeat.isReal_laplace (isLaplaceWeight_cyclicWeight 2)).inv
@@ -211,7 +206,8 @@ theorem graphMatrix_flip (b : ℝ) (U U' : V → ℤ₂) :
   have h1 : ∀ (U : V → ℤ₂) p, flipGraph U p = Multiplicative.ofAdd 1 * U p := fun _ _ ↦ rfl
   have h2 : ∀ g g' : ℤ₂, Multiplicative.ofAdd 1 * g * (Multiplicative.ofAdd 1 * g')⁻¹ =
       g * g'⁻¹ := by decide
-  simp only [graphMatrix, GroupFold.realEnergy, Matrix.of_apply, graphPotential, h1, h2, signR_flip,
+  simp only [graphMatrix, GroupFold.realEnergy, Matrix.of_apply, graphPotential, h1, h2,
+    signR_ofAdd_mul,
     mul_right_inj, neg_mul_neg, (flipGraph (V := V)).injective.eq_iff]
 
 /-! ### Small time steps -/
@@ -292,7 +288,7 @@ theorem graphFactor_pos (m : ℕ) : 0 < graphFactor V K m :=
   mul_pos (by positivity) (prod_pos fun _ _ ↦ mul_pos (Real.exp_pos _) (Real.cosh_pos _))
 
 theorem spin_graphSpins (n : ℕ) (u : Fin (n + 1) → V → ℤ₂) (q q' : V × Fin (n + 1)) :
-    spin (symmDiff {q} {q'}) (graphSpins n u) = signR (u q.2 q.1) * signR (u q'.2 q'.1) := by
+    spin (symmDiff {q} {q'}) (graphSpins n u) = sgn (u q.2 q.1) * sgn (u q'.2 q'.1) := by
   rw [← spin_mul_spin, spin, spin, prod_singleton, prod_singleton]
   rfl
 
@@ -306,19 +302,20 @@ theorem prod_graphStep (b : ℝ) (m n : ℕ) (u : Fin (n + 1) → V → ℤ₂) 
     ring
   have hs1 : sgnR 1 = 1 := by simp [sgnR]
   have h1 : ∀ z : Fin (n + 1), graphStep src dst J K b m (u z) (u (z + 1)) =
-      graphFactor V K m * ((∏ p, (1 + stepTime b m * (signR (u z p) * signR (u (z + 1) p)))) *
+      graphFactor V K m * ((∏ p, (1 + stepTime b m * (sgn (u z p) * sgn (u (z + 1) p)))) *
         ∏ e, (1 + sgnR (J e) * Real.tanh (K e / (m + 1)) *
-          (signR (u z (src e)) * signR (u z (dst e))))) := fun z ↦ by
+          (sgn (u z (src e)) * sgn (u z (dst e))))) := fun z ↦ by
     have h2 : Real.exp (((m + 1 : ℕ) : ℝ)⁻¹ * graphPotential src dst J K (u z)) =
         ∏ e, (Real.exp (-(K e / (m + 1))) * Real.cosh (K e / (m + 1)) *
           (1 + sgnR (J e) * Real.tanh (K e / (m + 1)) *
-            (signR (u z (src e)) * signR (u z (dst e))))) := by
+            (sgn (u z (src e)) * sgn (u z (dst e))))) := by
       rw [graphPotential, mul_neg, mul_sum, ← sum_neg_distrib, Real.exp_sum]
       refine prod_congr rfl fun e _ ↦ ?_
       rw [← mul_assoc, ht, exp_neg_mul_one_sub]
       · ring
-      · rcases sgnR_eq (J e) with h | h <;> rcases signR_eq (u z (src e)) with h' | h' <;>
-          rcases signR_eq (u z (dst e)) with h'' | h'' <;> rw [h, h', h''] <;> norm_num
+      · rcases sgnR_eq (J e) with h | h <;>
+          rcases GroupElement.sgn_eq (u z (src e)) with h' | h' <;>
+          rcases GroupElement.sgn_eq (u z (dst e)) with h'' | h'' <;> rw [h, h', h''] <;> norm_num
     rw [graphStep, Matrix.of_apply, h2]
     simp only [weight_two, ht]
     simp only [prod_mul_distrib, prod_const, card_univ, graphFactor, stepTime]
@@ -371,7 +368,7 @@ theorem abs_graphStep_correlation_le {K' : E → ℝ} (J : E → ℤˣ) (hK : �
       (graphStep src dst J K b m ^ (n + 1)) U U / (graphStep src dst J K b m ^ (n + 1)).trace *
       ((graphStep src dst J K b m ^ (n + 1)) U' U' /
         (graphStep src dst J K b m ^ (n + 1)).trace)| ≤
-      ∑ p, (∑ W, (graphStep src dst (fun _ ↦ 1) K' b m ^ k) 1 W * signR (W p) *
+      ∑ p, (∑ W, (graphStep src dst (fun _ ↦ 1) K' b m ^ k) 1 W * sgn (W p) *
         (graphStep src dst (fun _ ↦ 1) K' b m ^ (n + 1 - k)) W 1) /
           (graphStep src dst (fun _ ↦ 1) K' b m ^ (n + 1)) 1 1 := by
   have htr : ∀ (W : V → ℤ₂) (B : Matrix (V → ℤ₂) (V → ℤ₂) ℝ),
@@ -485,11 +482,11 @@ theorem abs_graphStep_correlation_le {K' : E → ℝ} (J : E → ℤˣ) (hK : �
         rw [h3]
         exact hsign
     simp only [h1]
-  have hsp : ∀ σ, spin {((p, z) : V × Fin (n + 1))} σ = signR (atStep n z σ p) := fun σ ↦ by
+  have hsp : ∀ σ, spin {((p, z) : V × Fin (n + 1))} σ = sgn (atStep n z σ p) := fun σ ↦ by
     rw [spin, prod_singleton]
     exact congrArg (fun x : ℤˣ ↦ ((x : ℤ) : ℝ)) (signEquiv.apply_symm_apply _).symm
   have g1 := trace_graphStep_eq (src := src) (dst := dst) (fun _ ↦ 1) K' b m hk hkn
-    (fun Z ↦ if Z = 1 then 1 else 0) fun Z ↦ signR (Z p)
+    (fun Z ↦ if Z = 1 then 1 else 0) fun Z ↦ sgn (Z p)
   have g2 := trace_graphStep_eq (src := src) (dst := dst) (fun _ ↦ 1) K' b m hk hkn
     (fun Z ↦ if Z = 1 then 1 else 0) fun _ ↦ 1
   rw [f1, hferro] at g1
@@ -543,7 +540,7 @@ theorem graphMatrix_gap {K' : E → ℝ} (hKK : ∀ e, K e ≤ K' e) {Λ g : ℝ
   obtain ⟨s1, s2, s3⟩ := graphMatrix_top (src := src) (dst := dst) (fun _ ↦ 1) K' hb
     fun i ↦ hmax ⟨i, rfl⟩
   -- a spin is odd
-  have hcoef : ∀ (p : V) j, hF.realCoefficient (fun W ↦ signR (W p) * hF.eigenfunction i₁ W) j ≠ 0 →
+  have hcoef : ∀ (p : V) j, hF.realCoefficient (fun W ↦ sgn (W p) * hF.eigenfunction i₁ W) j ≠ 0 →
       hF.eigenvalues j ≤ hF.eigenvalues i₁ - g := fun p j hj ↦ by
     set f : (V → ℤ₂) → ℝ := fun U ↦ hF.eigenfunction j U - hF.eigenfunction j (flipGraph U) with hf
     have hinv : ∀ U : V → ℤ₂, flipGraph (flipGraph U) = U := fun U ↦ funext fun q ↦ by
@@ -555,12 +552,12 @@ theorem graphMatrix_gap {K' : E → ℝ} (hKK : ∀ e, K e ≤ K' e) {Λ g : ℝ
     · -- the coefficient vanishes if the eigenvector is even
       have h1 : ∀ U, hF.eigenfunction j (flipGraph U) = hF.eigenfunction j U := fun U ↦
         (sub_eq_zero.1 (congrFun h0 U)).symm
-      have h2 : hF.realCoefficient (fun W ↦ signR (W p) * hF.eigenfunction i₁ W) j =
-          -hF.realCoefficient (fun W ↦ signR (W p) * hF.eigenfunction i₁ W) j := by
+      have h2 : hF.realCoefficient (fun W ↦ sgn (W p) * hF.eigenfunction i₁ W) j =
+          -hF.realCoefficient (fun W ↦ sgn (W p) * hF.eigenfunction i₁ W) j := by
         conv_lhs => rw [Matrix.IsHermitian.realCoefficient, ← Equiv.sum_comp flipGraph]
         rw [Matrix.IsHermitian.realCoefficient, ← sum_neg_distrib]
         refine sum_congr rfl fun U _ ↦ ?_
-        rw [h1, s3, show signR (flipGraph U p) = -signR (U p) from signR_flip _]
+        rw [h1, s3, show sgn (flipGraph U p) = -sgn (U p) from signR_ofAdd_mul _]
         ring
       linarith
     · funext U
@@ -575,7 +572,7 @@ theorem graphMatrix_gap {K' : E → ℝ} (hKK : ∀ e, K e ≤ K' e) {Λ g : ℝ
       rw [h3, mulVec_sub, Pi.sub_apply, h2, h1]
       simp only [Pi.smul_apply, Pi.sub_apply, smul_eq_mul]
       ring
-  choose D hD using fun p ↦ exists_fixedMean_le hF s1 s2 1 (fun W ↦ signR (W p)) (hcoef p)
+  choose D hD using fun p ↦ exists_fixedMean_le hF s1 s2 1 (fun W ↦ sgn (W p)) (hcoef p)
   refine eigenvalue_le_of_clustering hM t1 t2 (D := ∑ p, D p) (fun k hk U U' ↦ ?_) i hi
   filter_upwards [eventually_gt_atTop k, eventually_all.2 fun p ↦ hD p k] with T hT hT'
   -- the limit of small time steps
@@ -608,9 +605,9 @@ theorem graphMatrix_gap {K' : E → ℝ} (hKK : ∀ e, K e ≤ K' e) {Λ g : ℝ
     (((hent J K T U U).div htr htr0).mul ((hent J K T U' U').div htr htr0))).abs
   have hlim' : Tendsto (fun m ↦ ∑ p,
       (∑ W, (graphStep src dst (fun _ ↦ 1) K' b m ^ (k * (m + 1))) 1 W *
-      signR (W p) * (graphStep src dst (fun _ ↦ 1) K' b m ^ ((T - k) * (m + 1))) W 1) /
+      sgn (W p) * (graphStep src dst (fun _ ↦ 1) K' b m ^ ((T - k) * (m + 1))) W 1) /
         (graphStep src dst (fun _ ↦ 1) K' b m ^ (T * (m + 1))) 1 1) atTop
-      (𝓝 (∑ p, fixedMean (graphMatrix src dst (fun _ ↦ 1) K' b) T k 1 fun W ↦ signR (W p))) :=
+      (𝓝 (∑ p, fixedMean (graphMatrix src dst (fun _ ↦ 1) K' b) T k 1 fun W ↦ sgn (W p))) :=
     tendsto_finsetSum _ fun p _ ↦ (tendsto_finsetSum _ fun W _ ↦
       ((hent _ _ k 1 W).mul_const _).mul (hent _ _ (T - k) W 1)).div (hent _ _ T 1 1) hdiag
   have hle := le_of_tendsto_of_tendsto' hlim hlim' fun m ↦ by

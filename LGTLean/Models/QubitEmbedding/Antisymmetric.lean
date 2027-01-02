@@ -68,15 +68,15 @@ local notation "𝐄" => RepFunctions.integral μ (continuous_specialUnitaryHom 
 
 /-- The projection `P_Q`. -/
 local notation "𝐩" => proj μ (continuous_specialUnitaryHom (n := Fin N))
-  specialUnitaryHom_mem_unitaryGroup (minorSpace N)
+  specialUnitaryHom_mem (minorSpace N)
 
 /-- The projected operator `A_Q` on `H_Q`. -/
 local notation "𝐏" => compress μ (continuous_specialUnitaryHom (n := Fin N))
-  specialUnitaryHom_mem_unitaryGroup (minorSpace N)
+  specialUnitaryHom_mem (minorSpace N)
 
 /-- The embedding algebra. -/
 local notation "𝐐" => embeddingAlgebra μ (continuous_specialUnitaryHom (n := Fin N))
-  specialUnitaryHom_mem_unitaryGroup (minorSpace N)
+  specialUnitaryHom_mem (minorSpace N)
 
 /-! ### The pairing -/
 
@@ -97,12 +97,12 @@ theorem pairing_nondegenerate (f : minorSpace N) (h : ∀ h, pairing μ f h = 0)
   have h1 := h ⟨_, conj_mem_minorSpace f.property⟩
   rw [pairing_apply, mul_comm] at h1
   exact Subtype.ext ((haarInner_self_eq_zero μ continuous_specialUnitaryHom
-    specialUnitaryHom_mem_unitaryGroup).1 h1)
+    specialUnitaryHom_mem).1 h1)
 
 omit [μ.IsMulLeftInvariant] in
 theorem integral_proj_mul (f : Space 𝐃) {h : Space 𝐃} (hh : h ∈ minorSpace N) :
     𝐄 ((𝐩 f : Space 𝐃) * h) = 𝐄 (f * h) := by
-  rw [mul_comm, ← haarInner_conj μ _ specialUnitaryHom_mem_unitaryGroup,
+  rw [mul_comm, ← haarInner_conj μ _ specialUnitaryHom_mem,
     haarInner_proj μ _ _ _ (conj_mem_minorSpace hh), haarInner_conj, mul_comm]
 
 omit [μ.IsMulLeftInvariant] in
@@ -312,7 +312,7 @@ theorem integral_entryVec (hN : 0 < N) (h2 : 2 ≤ N) (i j : Fin N) :
 /-- `P_Q ((U†)_{ji} U_{i'j'})` is a constant. -/
 theorem compress_linkUrev_entryVec (hN : 0 < N) (i j i' j' : Fin N) :
     𝐏 (linkUrev 𝐃 j i) (entryVec hN i' j') =
-      haarInner μ (continuous_specialUnitaryHom (n := Fin N)) specialUnitaryHom_mem_unitaryGroup
+      haarInner μ (continuous_specialUnitaryHom (n := Fin N)) specialUnitaryHom_mem
         (coeff 𝐃 i j) (coeff 𝐃 i' j') • unit hN := by
   have h := (hasLevel_coeffInv j i).mul (hasLevel_coeff i' j')
   rw [Nat.sub_add_cancel hN] at h
@@ -320,14 +320,14 @@ theorem compress_linkUrev_entryVec (hN : 0 < N) (i j i' j' : Fin N) :
   exact proj_of_hasLevel μ hN h
 
 theorem haarInner_coeff_self_ne_zero (i j : Fin N) :
-    haarInner μ (continuous_specialUnitaryHom (n := Fin N)) specialUnitaryHom_mem_unitaryGroup
+    haarInner μ (continuous_specialUnitaryHom (n := Fin N)) specialUnitaryHom_mem
       (coeff 𝐃 i j) (coeff 𝐃 i j) ≠ 0 := by
   rw [Ne, haarInner_self_eq_zero, coeff_eq_tupleMinor]
   exact tupleMinor_ne_zero_aux μ (N - 1) (by have := i.isLt; omega)
     (Function.injective_of_subsingleton _) (Function.injective_of_subsingleton _)
 
 theorem haarInner_coeff_of_ne {i j i' j' : Fin N} (h : (i, j) ≠ (i', j')) :
-    haarInner μ (continuous_specialUnitaryHom (n := Fin N)) specialUnitaryHom_mem_unitaryGroup
+    haarInner μ (continuous_specialUnitaryHom (n := Fin N)) specialUnitaryHom_mem
       (coeff 𝐃 i j) (coeff 𝐃 i' j') = 0 := by
   have := isMulRightInvariant_of_compactSpace μ
   rw [coeff_eq_tupleMinor, coeff_eq_tupleMinor]
@@ -361,7 +361,7 @@ theorem rankTwo_entryVec_mem (hN : 0 < N) (h2 : 2 ≤ N) (i j : Fin N) :
     ((𝐐).lie_mem (compress_linkU_mem μ i' j) (compress_linkU_mem μ i j))
   rw [h1] at h3
   have h4 := (𝐐).smul_mem (haarInner μ (continuous_specialUnitaryHom (n := Fin N))
-    specialUnitaryHom_mem_unitaryGroup (coeff 𝐃 i' j) (coeff 𝐃 i' j))⁻¹ h3
+    specialUnitaryHom_mem (coeff 𝐃 i' j) (coeff 𝐃 i' j))⁻¹ h3
   rwa [inv_smul_smul₀ (haarInner_coeff_self_ne_zero μ i' j)] at h4
 
 /-- **From the entries to all minors**: the size of the minor increases by one and the sign
@@ -427,7 +427,7 @@ theorem embeddingAlgebra_minorSpace_of_even (hN : 0 < N) (he : Even N) :
     have := hform 0 (Nat.zero_le N) Fin.elim0 Fin.elim0 f
     rwa [vec_zero, pow_zero, one_mul] at this
   refine skewAdjoint_le_of_wedge_unit_mem hs
-    (form_nondegenerate μ _ specialUnitaryHom_mem_unitaryGroup (specialUnitaryHom_negOne he)
+    (form_nondegenerate μ _ specialUnitaryHom_mem (specialUnitaryHom_negOne he)
       (fun _ ↦ conj_mem_minorSpace) fun _ ↦ leftHom_mem_minorSpace he) (e := unit hN)
     ((hunit _).trans (pairing_unit_unit μ hN)) fun x ↦ ?_
   let W : Submodule ℂ (minorSpace N) :=
@@ -466,7 +466,7 @@ theorem nonempty_embeddingAlgebra_equiv_so_minorSpace (hN : 0 < N) (he : Even N)
   have h := nonempty_equiv_so
     (form_symm (F := minorSpace N) μ (continuous_specialUnitaryHom (n := Fin N))
       (specialUnitaryHom_negOne he))
-    (form_nondegenerate μ _ specialUnitaryHom_mem_unitaryGroup (specialUnitaryHom_negOne he)
+    (form_nondegenerate μ _ specialUnitaryHom_mem (specialUnitaryHom_negOne he)
       (fun _ ↦ conj_mem_minorSpace) fun _ ↦ leftHom_mem_minorSpace he)
   rw [finrank_minorSpace] at h
   exact embeddingAlgebra_minorSpace_of_even μ hN he ▸ h

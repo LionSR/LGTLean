@@ -95,8 +95,7 @@ variable (L) in
 def planarSupport : Corner L ⊕ Fin (L + 1) × Fin (L + 1) → Finset (Link L) :=
   Sum.elim (fun p ↦ (plaquette p).links) vertexStar
 
-/-- The position of a link: the vertex where it begins. -/
-def linkPos (e : Link L) : ↥(rectangularDomain L L) := rectangleSiteEquiv L L e.1
+export PlanarLinks (linkPos)
 
 /-- The electric energy grows quadratically. -/
 theorem tendsto_electric {g : ℝ} (hg : g ≠ 0) :

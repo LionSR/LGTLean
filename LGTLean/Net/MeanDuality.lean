@@ -6,6 +6,8 @@ Authors: LGTLean contributors
 import LGTLean.Net.DualClusters
 import LGTLean.Net.DistinctClusters
 import LGTLean.Net.JoinedExcess
+import Mathlib.Algebra.CharP.Two
+import QICLean.Algebra.Combinatorics.HypercubePhasePotential
 
 /-!
 # The dual correlation of the mean of a plaquette
@@ -135,7 +137,7 @@ theorem sum_cutOn (h : IsExactOn A S src dst) (G : (P → ZMod 2) → ℝ)
     ∑ g, G (cutOn A src dst g) =
       (univ.filter fun g : W → ZMod 2 ↦ cutOn A src dst g = 0).card *
         ∑ f with chainBoundary S f = 0, G f := by
-  have hself : ∀ g : W → ZMod 2, g + g = 0 := fun g ↦ funext fun _ ↦ zmod_two_add_self _
+  have hself : ∀ g : W → ZMod 2, g + g = 0 := fun g ↦ funext fun _ ↦ CharTwo.add_self_eq_zero _
   have hmaps : ∀ g ∈ (univ : Finset (W → ZMod 2)), cutOn A src dst g ∈
       univ.filter fun f : P → ZMod 2 ↦ chainBoundary S f = 0 := fun g _ ↦
     mem_filter.2 ⟨mem_univ _, (h _ fun p hp ↦ ite_eq_right hp).2 ⟨g, fun p hp ↦ ite_eq_left hp⟩⟩
@@ -150,7 +152,7 @@ theorem sum_cutOn (h : IsExactOn A S src dst) (G : (P → ZMod 2) → ℝ)
     by_cases hp : p ∈ A
     · rw [cutOn, ite_eq_left hp, hg₀ p hp]
     · rw [cutOn, ite_eq_right hp, hA p hp]
-  have hff : f + f = 0 := funext fun _ ↦ zmod_two_add_self _
+  have hff : f + f = 0 := funext fun _ ↦ CharTwo.add_self_eq_zero _
   have hback : ∀ g : W → ZMod 2, g + g₀ + g₀ = g := fun g ↦ by rw [add_assoc, hself, add_zero]
   congr 2
   refine card_bij' (fun g _ ↦ g + g₀) (fun g _ ↦ g + g₀) (fun g hg ↦ ?_) (fun g hg ↦ ?_)
@@ -200,10 +202,10 @@ theorem coupledMean_eq_dual (h : IsExactOn A S src dst) {t : P → ℝ} (ht : �
         congr 1
         rw [sum_eq_single i (fun p _ hp ↦ by rw [Pi.single_eq_of_ne hp, zero_smul])
           fun h ↦ (h (mem_univ i)).elim, Pi.single_eq_same, one_smul]
-    have h2 : ∀ β : V → ZMod 2, β + β = 0 := fun β ↦ funext fun _ ↦ zmod_two_add_self _
+    have h2 : ∀ β : V → ZMod 2, β + β = 0 := fun β ↦ funext fun _ ↦ CharTwo.add_self_eq_zero _
     have h3 : ∀ f : P → ZMod 2, f + Pi.single i 1 + Pi.single i 1 = f := fun f ↦ by
       rw [add_assoc, show (Pi.single i 1 + Pi.single i 1 : P → ZMod 2) = 0 from
-        funext fun _ ↦ zmod_two_add_self _, add_zero]
+        funext fun _ ↦ CharTwo.add_self_eq_zero _, add_zero]
     refine sum_bij' (fun f _ ↦ f + Pi.single i 1) (fun f _ ↦ f + Pi.single i 1)
       (fun f hf ↦ mem_filter.2 ⟨mem_univ _, by rw [hcb, (mem_filter.1 hf).2, h2]⟩)
       (fun f hf ↦ mem_filter.2 ⟨mem_univ _, by rw [hcb, (mem_filter.1 hf).2, zero_add]⟩)
@@ -258,7 +260,7 @@ theorem coupledMean_eq_dual (h : IsExactOn A S src dst) {t : P → ℝ} (ht : �
       refine (Equiv.sum_comp (signEquivTwo W).symm fun s ↦ c / 2 * (Ising.weight src dst u s +
         ε * (spin {src i} s * spin {dst i} s * Ising.weight src dst u s))).trans ?_
       rw [← mul_sum, sum_add_distrib, ← mul_sum]
-  have hx : ∀ x : ZMod 2, x = 0 ∨ x = 1 := zmod_two
+  have hx : ∀ x : ZMod 2, x = 0 ∨ x = 1 := Hypercube.zmod_two_eq_zero_or_one
   have e0 := hsum 0 1 fun x y ↦ by
     rcases hx x with rfl | rfl <;> rcases hx y with rfl | rfl <;> norm_num [signTwo, sgnR]
     decide

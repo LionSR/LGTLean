@@ -53,6 +53,8 @@ def sgn : Bool → ℤ
   | true => 1
   | false => -1
 
+theorem sgn_not (x : Bool) : sgn (!x) = -sgn x := by cases x <;> rfl
+
 /-- The action of `2 τ^±`. -/
 def pmAct (j : Fin L) (v : Bool) (g : Config L → ℤ) (a : Config L) : ℤ :=
   sgn (a.1 j) * g a + sgn v * flipAct j (fun c ↦ sgn (c.1 j) * g c) a

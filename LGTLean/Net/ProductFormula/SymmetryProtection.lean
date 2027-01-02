@@ -7,6 +7,7 @@ import LGTLean.Net.ProductFormula.Basic
 import LGTLean.Net.ProductFormula.InvariantObservable
 import LGTLean.Net.ProductFormula.LocalInterlacing
 import LGTLean.Net.ProductFormula.Order
+import Mathlib.Algebra.Lie.OfAssociative
 
 /-!
 # The protection of a conserved quantity in a digital simulation, independent of the volume
@@ -51,6 +52,8 @@ symmetries numerically (lines 722–852). The bounds here are not in the source.
 -/
 
 open Finset NormedSpace LGT.PeriodicAverage
+
+attribute [local instance 100] LieRing.ofAssociativeRing
 
 namespace ManyBody
 
@@ -156,10 +159,6 @@ theorem _root_.Commute.conjIsometry {X Y : A} (h : Commute X Y) (C : unitary A) 
 
 private theorem add_lie' (X Y Z : A) : ⁅X + Y, Z⁆ = ⁅X, Z⁆ + ⁅Y, Z⁆ := by
   simp only [Ring.lie_def]; noncomm_ring
-
-private theorem lie_sum'' {ι' : Type*} (s : Finset ι') (X : A) (Y : ι' → A) :
-    ⁅X, ∑ i ∈ s, Y i⁆ = ∑ i ∈ s, ⁅X, Y i⁆ := by
-  simp only [Ring.lie_def, mul_sum, sum_mul, sum_sub_distrib]
 
 /-- A sum over the parts of a step and the terms of their groups is bounded by the weights. -/
 private theorem sum_abs_mul_sum_le {q : ℕ} {w : ℕ → ℝ} {k : ℕ → κ} {γ : ℝ}
@@ -320,7 +319,7 @@ theorem norm_conjIsometry_protected_sub_le {q : ℕ} (hq : 0 < q) (w : ℕ → �
   have hΘ2 : ∀ j ∈ t₀, ∀ m i, ‖⁅D i, Θ j m⁆‖ ≤ (β + γ) * ‖⁅D i, V j⁆‖ := fun j hj m i ↦ by
     have h1 : ⁅D i, Θ j m⁆ =
         ∑ l ∈ range m, c j (l % q) • conjIsometry (C (l / q)) ⁅D i, V j⁆ := by
-      rw [hΘ, lie_sum'']
+      rw [hΘ, lie_sum]
       exact sum_congr rfl fun l _ ↦ by rw [hliesmul, hlieD]
     rw [h1]
     exact norm_sum_range_smul_div_mod_le hq (hc1 j) (hcγ j)
@@ -380,14 +379,14 @@ theorem norm_conjIsometry_protected_sub_le {q : ℕ} (hq : 0 < q) (w : ℕ → �
         (mem_filter.2 ⟨mem_range.2 (Nat.mod_lt m hq), rfl⟩)
     have h1 : ‖⁅F m, ∑ l ∈ range (m + 1), ⁅F l, O⁆⁆‖ ≤ τ ^ 2 * |w (m % q)| *
         ∑ j ∈ t₀, 2 * ‖O‖ * (β + γ) * J j (k (m % q)) := by
-      rw [hPart, hFlie, lie_sum'']
+      rw [hPart, hFlie, lie_sum]
       refine mul_le_mul_of_nonneg_left (norm_sum_le_of_le _ fun j hj ↦ ?_) (by positivity)
       exact norm_lie_sum_lie_le hDO (hΘ2 j hj (m + 1))
         (fun i ↦ (LinearIsometryEquiv.norm_map _ (V i)).le) (hΘ1 j hj (m + 1)) fun i hi ↦
           ⟨(hcommΘ j hj i hi _).1, (hcommΘ j hj i hi _).2 _⟩
     have h2 : ‖⁅F m, ⁅F m, O⁆⁆‖ ≤ τ ^ 2 * |w (m % q)| *
         ∑ j ∈ t₀, 2 * ‖O‖ * |w (m % q)| * J j (k (m % q)) := by
-      rw [hFO, hFlie, lie_sum'']
+      rw [hFO, hFlie, lie_sum]
       refine mul_le_mul_of_nonneg_left (norm_sum_le_of_le _ fun j hj ↦ ?_) (by positivity)
       have hcw : |c j (m % q)| ≤ |w (m % q)| := by
         simp only [hc]; split_ifs <;> simp
@@ -514,7 +513,7 @@ theorem norm_conjIsometry_protected_sub_le_of_periodic (hDO : ∀ i, Commute (D 
   -- the average of the commutators
   have hDB : ∀ i j, ⁅D i, B j⁆ = (L : ℂ)⁻¹ • ∑ n ∈ range L, conjIsometry (C n) ⁅D i, T j⁆ :=
     fun i j ↦ by
-      simp only [conjIsometry_lie, hCD, ← lie_sum'']
+      simp only [conjIsometry_lie, hCD, ← lie_sum]
       simp only [hB, Ring.lie_def, mul_smul_comm, smul_mul_assoc, smul_sub]
   have hDV : ∀ i j, ‖⁅D i, V j⁆‖ ≤ 2 * ‖⁅D i, T j⁆‖ := fun i j ↦ by
     have h1 : ⁅D i, V j⁆ = ⁅D i, T j⁆ - ⁅D i, B j⁆ := by
@@ -575,7 +574,7 @@ theorem norm_conjIsometry_protected_sub_le_of_periodic (hDO : ∀ i, Commute (D 
         rw [conjIsometry_lie, conjIsometry_lie, hinv, hinv, hVper]
       · change ∑ n ∈ range L, conjIsometry (C n) _ = 0
         simp only [conjIsometry_lie, hinv]
-        rw [← lie_sum'', hsum0, Ring.lie_def, mul_zero, zero_mul, sub_zero])
+        rw [← lie_sum, hsum0, Ring.lie_def, mul_zero, zero_mul, sub_zero])
     hq w k hw hγ hτ (S := S) (by rw [hS]; simp only [hgroup]) N
   refine key.trans (mul_le_mul_of_nonneg_left (add_le_add ?_ (mul_le_mul_of_nonneg_left ?_
     (by positivity))) (by positivity))

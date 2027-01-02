@@ -101,14 +101,6 @@ theorem exists_pos [Nonempty X] {M : Matrix X X ℝ} (hM : M.IsHermitian)
 
 variable {S : Matrix X X ℝ} {Φ : X → ℝ} {ρ : ℝ}
 
-theorem pow_nonneg_apply (hS : ∀ x y, 0 ≤ S x y) (m : ℕ) : ∀ x y, 0 ≤ (S ^ m) x y := by
-  induction m with
-  | zero => intro x y; rw [pow_zero, Matrix.one_apply]; split_ifs <;> norm_num
-  | succ m ih =>
-    intro x y
-    rw [pow_succ, Matrix.mul_apply]
-    exact sum_nonneg fun z _ ↦ mul_nonneg (ih x z) (hS z y)
-
 /-- The trace of a power from above. -/
 theorem trace_pow_le (hS : ∀ x y, 0 ≤ S x y) (hΦ : ∀ x, 0 < Φ x) (hρ : 0 ≤ ρ)
     (h : ∀ x, (S *ᵥ Φ) x ≤ ρ * Φ x) (m : ℕ) : (S ^ m).trace ≤ Fintype.card X * ρ ^ m := by
@@ -128,7 +120,7 @@ theorem trace_pow_le (hS : ∀ x y, 0 ≤ S x y) (hΦ : ∀ x, 0 < Φ x) (hρ : 
   have h2 : ∀ x ∈ univ, (S ^ m) x x ≤ ρ ^ m := fun x _ ↦ by
     refine le_of_mul_le_mul_right ((?_ : _ ≤ ((S ^ m) *ᵥ Φ) x).trans (h1 m x)) (hΦ x)
     exact single_le_sum (f := fun y ↦ (S ^ m) x y * Φ y)
-      (fun y _ ↦ mul_nonneg (pow_nonneg_apply hS m x y) (hΦ y).le) (mem_univ x)
+      (fun y _ ↦ mul_nonneg (Matrix.pow_apply_nonneg hS m x y) (hΦ y).le) (mem_univ x)
   refine (sum_le_sum h2).trans_eq ?_
   rw [sum_const, card_univ, nsmul_eq_mul]
 
@@ -149,7 +141,7 @@ theorem le_trace_pow [Nonempty X] (hS : ∀ x y, 0 ≤ S x y) (hSp : S.PosSemide
             exact sum_congr rfl fun y _ ↦ by ring
         _ ≤ _ := sum_le_sum fun y _ ↦ mul_le_mul_of_nonneg_left (ih y) (hS x y)
   have hp := hSp.pow m
-  have hd : ∀ x, 0 ≤ (S ^ m) x x := fun x ↦ pow_nonneg_apply hS m x x
+  have hd : ∀ x, 0 ≤ (S ^ m) x x := fun x ↦ Matrix.pow_apply_nonneg hS m x x
   have ht : ∀ x, (S ^ m) x x ≤ (S ^ m).trace := fun x ↦
     single_le_sum (f := fun y ↦ (S ^ m) y y) (fun y _ ↦ hd y) (mem_univ x)
   have ht0 : 0 ≤ (S ^ m).trace := sum_nonneg fun x _ ↦ hd x

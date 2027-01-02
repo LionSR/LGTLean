@@ -118,9 +118,10 @@ theorem mul_sum_given_event_le (ha : ∀ e, 0 < a e) {f : Finset E → ℝ} (hf 
   nlinarith [mul_le_mul_of_nonneg_right h4 hZ.le]
 
 open scoped Classical in
-/-- **The mean for a smaller subgroup from an exploration.** See the module docstring. -/
-theorem mean_le_add_of_exploration (ha : ∀ e, 0 < a e) {f f' : Finset E → ℝ}
-    (h0 : ∀ O, 0 ≤ f O) (h1 : ∀ O, f' O ≤ 1) {R : Finset E → Finset E}
+/-- **The contribution of successful explorations.** The factor on the left
+is retained for use with restricted ensembles. -/
+theorem mean_mul_good_le_of_exploration (ha : ∀ e, 0 < a e) {f f' : Finset E → ℝ}
+    (h0 : ∀ O, 0 ≤ f O) {R : Finset E → Finset E}
     {P : Finset E → Finset E → Prop} {Good : Finset E → Prop} (hself : ∀ O, P O O)
     (hmono : ∀ O O₁ O₂, O₁ ⊆ O₂ → P O O₁ → P O O₂)
     (hR : ∀ O O', O' ∩ R O = O ∩ R O → P O O' → R O' = R O ∧ P O' = P O ∧ (Good O' ↔ Good O))
@@ -128,14 +129,10 @@ theorem mean_le_add_of_exploration (ha : ∀ e, 0 < a e) {f f' : Finset E → �
       (∀ e ∈ R O, D'' ≤ K' e) ∧ (∀ e ∉ R O, K' e = K e) ∧ D'' ⊔ N = comp K D (O ∩ R O) ∧
         Disjoint D'' N ∧ (∀ e ∉ R O, N ≤ K e) ∧ Monotone F ∧ (∀ O₁, F O₁ = F (O₁ \ R O)) ∧
           (∀ O₁, f' O₁ ≤ F O₁) ∧ ∀ O₁, O₁ ∩ R O = O ∩ R O → P O O₁ → F O₁ ≤ f O₁) :
-    mean (weight K' a D') f' ≤
-      mean (weight K a D) f + mean (weight K a D) fun O ↦ if Good O then 0 else 1 := by
+    mean (weight K' a D') f' * mean (weight K a D) (fun O ↦ if Good O then 1 else 0) ≤
+      mean (weight K a D) f := by
   set m := mean (weight K' a D') f' with hm
   have hZ : 0 < ∑ O, weight K a D O := sum_pos (fun O _ ↦ weight_pos ha O) univ_nonempty
-  have hZ' : 0 < ∑ O, weight K' a D' O := sum_pos (fun O _ ↦ weight_pos ha O) univ_nonempty
-  have hm1 : m ≤ 1 := by
-    rw [hm, mean, div_le_one hZ']
-    exact sum_le_sum fun O _ ↦ mul_le_of_le_one_left (weight_pos ha O).le (h1 O)
   -- one fibre
   have key : ∀ O₀, m * ∑ O ∈ univ.filter (fun O ↦ O ∩ R O₀ = O₀ ∩ R O₀ ∧ P O₀ O),
       (if Good O then 1 else 0) * weight K a D O ≤
@@ -196,6 +193,30 @@ theorem mean_le_add_of_exploration (ha : ∀ e, 0 < a e) {f f' : Finset E → �
     obtain ⟨O₀, -, rfl⟩ := mem_image.1 hp
     rw [hfib]
     exact key O₀
+  rw [mean, mean, ← mul_div_assoc, div_le_div_iff_of_pos_right hZ]
+  exact htot
+
+open scoped Classical in
+/-- **The mean for a smaller subgroup from an exploration.** See the module docstring. -/
+theorem mean_le_add_of_exploration (ha : ∀ e, 0 < a e) {f f' : Finset E → ℝ}
+    (h0 : ∀ O, 0 ≤ f O) (h1 : ∀ O, f' O ≤ 1) {R : Finset E → Finset E}
+    {P : Finset E → Finset E → Prop} {Good : Finset E → Prop} (hself : ∀ O, P O O)
+    (hmono : ∀ O O₁ O₂, O₁ ⊆ O₂ → P O O₁ → P O O₂)
+    (hR : ∀ O O', O' ∩ R O = O ∩ R O → P O O' → R O' = R O ∧ P O' = P O ∧ (Good O' ↔ Good O))
+    (hgood : ∀ O, Good O → ∃ (D'' N : Subgroup 𝒢) (F : Finset E → ℝ), D'' ≤ D' ∧
+      (∀ e ∈ R O, D'' ≤ K' e) ∧ (∀ e ∉ R O, K' e = K e) ∧ D'' ⊔ N = comp K D (O ∩ R O) ∧
+        Disjoint D'' N ∧ (∀ e ∉ R O, N ≤ K e) ∧ Monotone F ∧ (∀ O₁, F O₁ = F (O₁ \ R O)) ∧
+          (∀ O₁, f' O₁ ≤ F O₁) ∧ ∀ O₁, O₁ ∩ R O = O ∩ R O → P O O₁ → F O₁ ≤ f O₁) :
+    mean (weight K' a D') f' ≤
+      mean (weight K a D) f + mean (weight K a D) fun O ↦ if Good O then 0 else 1 := by
+  set m := mean (weight K' a D') f' with hm
+  have hZ : 0 < ∑ O, weight K a D O := sum_pos (fun O _ ↦ weight_pos ha O) univ_nonempty
+  have hZ' : 0 < ∑ O, weight K' a D' O := sum_pos (fun O _ ↦ weight_pos ha O) univ_nonempty
+  have hm1 : m ≤ 1 := by
+    rw [hm, mean, div_le_one hZ']
+    exact sum_le_sum fun O _ ↦ mul_le_of_le_one_left (weight_pos ha O).le (h1 O)
+  have htot := mean_mul_good_le_of_exploration ha h0 hself hmono hR hgood
+  rw [← hm, mean, mean, ← mul_div_assoc, div_le_div_iff_of_pos_right hZ] at htot
   have hsplit : ∑ O, (if Good O then (1 : ℝ) else 0) * weight K a D O +
       ∑ O, (if Good O then (0 : ℝ) else 1) * weight K a D O = ∑ O, weight K a D O := by
     rw [← sum_add_distrib]

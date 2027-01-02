@@ -5,6 +5,7 @@ Authors: LGTLean contributors
 -/
 import QICLean.ManyBody.Hamiltonian.GroundSpace
 import QICLean.Spectral.Filter.PositiveReplacement
+import QICLean.Analysis.FunctionalCalculus.ModularExpectation
 
 /-!
 # A gapped space of low states, and filtered operators on it
@@ -35,11 +36,6 @@ noncomputable section
 namespace LGT
 
 variable {n J : Type*} [Fintype n] [DecidableEq n]
-
-/-- `‖M x‖ ≤ ‖M‖ ‖x‖`. -/
-theorem norm_toEuclideanLin_le (M : Matrix n n ℂ) (x : EuclideanSpace ℂ n) :
-    ‖toEuclideanLin M x‖ ≤ ‖M‖ * ‖x‖ :=
-  l2_opNorm_mulVec M x
 
 theorem inner_toEuclideanLin_comm {M : Matrix n n ℂ} (hM : M.IsHermitian)
     (x y : EuclideanSpace ℂ n) : ⟪x, toEuclideanLin M y⟫_ℂ = ⟪toEuclideanLin M x, y⟫_ℂ :=
@@ -298,7 +294,7 @@ theorem norm_inner_filterIntegral_sub_le [Fintype J] (h : IsGappedVacua H v E₀
       ring
     have h4 : ‖⟪b i, toEuclideanLin A (b l)⟫_ℂ‖ ≤ ‖A‖ := by
       refine (norm_inner_le_norm _ _).trans ?_
-      have := norm_toEuclideanLin_le A (b l)
+      have := Entropy.norm_toEuclideanLin_le A (b l)
       rw [hb1, mul_one] at this
       rwa [hb1, one_mul]
     have h5 : ‖⟪x, b i⟫_ℂ‖ ≤ ‖x‖ := by

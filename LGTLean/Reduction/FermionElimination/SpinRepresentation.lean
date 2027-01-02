@@ -88,12 +88,6 @@ theorem Setup.commute_c_ffDag {V E : Type*} {Λ : Lattice V E} {O : LinkOrder Λ
     (S.c_anticomm_ζ x _ ℓ (O.src_mem ℓ)) (S.c_anticomm_ζ x _ ℓ (O.dst_mem ℓ))).smul_right
       _)).smul_right _
 
-/-- `x + x = 0` forces `x = 0` in a complex algebra. -/
-theorem eq_zero_of_add_self {A : Type*} [Ring A] [Algebra ℂ A] {x : A} (h : x + x = 0) :
-    x = 0 := by
-  calc x = (1 / 2 : ℂ) • ((2 : ℂ) • x) := by rw [smul_smul]; norm_num
-    _ = 0 := by rw [two_smul, h, smul_zero]
-
 end FermionElimination
 
 namespace GaugeSystem
@@ -148,10 +142,10 @@ theorem isLocalFermion_matter (hCAR : ∀ v, (GS.matter v).IsCAR) :
     rw [← map_mul, ← map_mul, ← map_neg, eq_neg_of_add_eq_zero_left hx]
   a_mul_self x m := by
     simp only [annihilation, Function.comp_apply]
-    rw [← map_mul, eq_zero_of_add_self ((hCAR x).ψ_ψ m m), map_zero]
+    rw [← map_mul, eq_zero_of_add_self_eq_zero ((hCAR x).ψ_ψ m m), map_zero]
   ad_mul_self x m := by
     simp only [creation, Function.comp_apply]
-    rw [← map_mul, eq_zero_of_add_self ((hCAR x).ψdag_ψdag m m), map_zero]
+    rw [← map_mul, eq_zero_of_add_self_eq_zero ((hCAR x).ψdag_ψdag m m), map_zero]
   anticomm x m := by
     simp only [annihilation, creation, Function.comp_apply]
     rw [← map_mul, ← map_mul, ← map_add, (hCAR x).ψ_ψdag m m]
@@ -201,10 +195,11 @@ theorem isLocalFermion_eta (hJW : ∀ v, (GS.matter v).IsJWString (τ v))
       rw [← map_mul, ← map_mul, ← map_add, GS.jwAnnihilation_jwCreation hJW hCAR]
       simp only [and_self, ↓reduceIte, map_one])
     (fun i m ↦ by
-      rw [← map_mul, eq_zero_of_add_self (GS.jwAnnihilation_anticomm hJW hCAR i i m m),
+      rw [← map_mul, eq_zero_of_add_self_eq_zero (GS.jwAnnihilation_anticomm hJW hCAR i i m m),
         map_zero])
     (fun i m ↦ by
-      rw [← map_mul, eq_zero_of_add_self (GS.jwCreation_anticomm hJW hCAR i i m m), map_zero])
+      rw [← map_mul, eq_zero_of_add_self_eq_zero (GS.jwCreation_anticomm hJW hCAR i i m m),
+        map_zero])
 
 variable [LinearOrder n]
 

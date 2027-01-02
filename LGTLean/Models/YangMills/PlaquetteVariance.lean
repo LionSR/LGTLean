@@ -109,7 +109,7 @@ theorem eq_zero_of_invariant [Nontrivial n] {G : Type*} [Group G] {D : G →* Ma
 /-- **`SU(N)`, `N ≥ 2`, leaves no nonzero vector of `ℂ^N` invariant.** -/
 theorem eq_zero_of_invariant_specialUnitary [Nontrivial n] {v : n → ℂ}
     (hv : ∀ g, specialUnitaryHom n g *ᵥ v = v) : v = 0 :=
-  eq_zero_of_invariant specialUnitaryHom_mem_unitaryGroup
+  eq_zero_of_invariant specialUnitaryHom_mem
     (fun _ ↦ mem_range_scalar_of_commute_specialUnitary) hv
 
 end SpecialUnitary

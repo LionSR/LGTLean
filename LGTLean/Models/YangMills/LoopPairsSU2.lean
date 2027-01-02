@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Gauge.Lattices.HypercubicPlaquettePairs
-import LGTLean.Models.YangMills.LoopPairs
+import LGTLean.Models.YangMills.LoopContractions
 import LGTLean.Models.YangMills.LoopCharacters
 import LGTLean.Realization.SpinRepresentative
 
@@ -52,7 +52,7 @@ variable [MeasurableSpace (specialUnitaryGroup (Fin 2) ℂ)]
   [IsProbabilityMeasure μ] {ι' : Type*} [Fintype ι'] [DecidableEq ι']
   {T : ι' → lieAlgebra (specialUnitaryHom (Fin 2))} {κ 𝔼 : Type*}
   {b : Module.Basis κ ℂ (Space (specialUnitaryHom (Fin 2)))} {ev : κ → ℝ} {o : κ} {c : ℝ}
-  (hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b ev o c)
+  (hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem T b ev o c)
 
 theorem stepMatrix_not_two (s : Bool) (i j : Fin 2) :
     stepMatrix (specialUnitaryHom (Fin 2)) (!s) i j =
@@ -125,20 +125,9 @@ theorem IsLinkBasis.exists_cons_two {l : List (𝔼 × Bool)} (hl : (l.map Prod.
     (he : e ∈ l.map Prod.fst) : ∃ (s : Bool) (m : List (𝔼 × Bool)),
       hb.loopOperator l = hb.loopOperator ((e, s) :: m) ∧ (m.map Prod.fst).Nodup ∧
         ∀ e', e' ∈ m.map Prod.fst ↔ e' ∈ l.map Prod.fst ∧ e' ≠ e := by
-  obtain ⟨t, ht, rfl⟩ := List.mem_map.1 he
-  obtain ⟨l₁, l₂, rfl⟩ := List.append_of_mem ht
-  have hp : ((l₁ ++ t :: l₂).map Prod.fst).Perm ((t :: (l₂ ++ l₁)).map Prod.fst) :=
-    List.Perm.map _ (List.perm_append_comm.trans (by simp))
-  have h1 := hp.nodup_iff.1 hl
-  rw [List.map_cons, List.nodup_cons] at h1
-  refine ⟨t.2, l₂ ++ l₁, ?_, h1.2, fun e' ↦ ?_⟩
-  · refine hb.loopOperator_append_comm (l := l₁) (l' := t :: l₂) fun s hs s' hs' h ↦ ?_
-    rw [List.map_append, List.nodup_append] at hl
-    exact hl.2.2 _ (List.mem_map_of_mem hs) _ (List.mem_map_of_mem hs') h
-  · rw [hp.mem_iff, List.map_cons, List.mem_cons]
-    constructor
-    · exact fun h ↦ ⟨.inr h, fun h2 ↦ h1.1 (h2 ▸ h)⟩
-    · exact fun h ↦ h.1.resolve_left h.2
+  obtain ⟨⟨d, s⟩, ht, rfl⟩ := List.mem_map.1 he
+  obtain ⟨m, h, -, hn, hm⟩ := hb.exists_cons_at_step hl ht
+  exact ⟨s, m, h, hn, hm⟩
 
 omit [DecidableEq ι'] in
 /-- The other direction. -/
@@ -196,31 +185,8 @@ theorem IsLinkBasis.cut_loopOperator_sq_two {l : List (𝔼 × Bool)} (hl : (l.m
     {e : 𝔼} (he : e ∈ l.map Prod.fst) :
     cut {x : 𝔼 → κ | x e = o} (hb.loopOperator l (hb.loopOperator l (ketL2 fun _ ↦ o))) =
       ketL2 fun _ ↦ o := by
-  obtain ⟨s, m, h1, h2, h3⟩ := hb.exists_cons_two hl he
-  have h4 : e ∉ m.map Prod.fst := fun h ↦ ((h3 e).1 h).2 rfl
-  have h5 : e ∉ (reverseSteps m).map Prod.fst := fun h ↦ h4 (by
-    rw [reverseSteps, List.map_reverse, List.mem_reverse, List.map_map] at h
-    exact h)
-  have h6 : hb.loopOperator l = hb.loopOperator ((e, !s) :: reverseSteps m) :=
-    h1.trans (hb.loopOperator_cons_not_two h4)
-  have h7 : hb.loopOperator l (hb.loopOperator l (ketL2 fun _ ↦ o)) =
-      hb.loopOperator ((e, s) :: m) (hb.loopOperator ((e, !s) :: reverseSteps m)
-        (ketL2 fun _ ↦ o)) := by rw [← h1, ← h6]
-  rw [h7, hb.cut_loopOperator_mul hT mem_lieAlgebra_specialUnitary h4 h5]
-  -- the loop that goes back on itself
-  have h8 : hb.lineOperator m * hb.lineOperator (reverseSteps m) = 1 := by
-    have h9 := hb.conjTranspose_lineOperator_mul (reverseSteps m)
-    rwa [hb.conjTranspose_lineOperator, reverseSteps_reverseSteps] at h9
-  have h9 : hb.loopOperator (m ++ reverseSteps m) = (2 : ℂ) • 1 := by
-    have h10 : hb.lineOperator (m ++ reverseSteps m) =
-        hb.lineOperator m * hb.lineOperator (reverseSteps m) := by
-      rw [lineOperator, List.map_append, List.prod_append, lineOperator, lineOperator]
-    rw [loopOperator, h10, h8, Matrix.trace_one, Fintype.card_fin]
-    norm_num [two_smul, one_add_one_eq_two]
-  have h11 : ((2 : ℂ) • (1 : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ)) (ketL2 fun _ ↦ o) =
-      (2 : ℂ) • ketL2 fun _ ↦ o := rfl
-  rw [h9, h11, smul_smul, Fintype.card_fin]
-  norm_num
+  have h := hb.cut_loopOperator_star hT mem_lieAlgebra_specialUnitary hl he
+  rwa [hb.star_loopOperator, hb.loopOperator_reverse_two] at h
 
 /-- **The part without flux on the common link** of two loops that have no other common link. -/
 theorem IsLinkBasis.norm_cut_loopOperator_mul_two {l l' : List (𝔼 × Bool)}
@@ -231,23 +197,16 @@ theorem IsLinkBasis.norm_cut_loopOperator_mul_two {l l' : List (𝔼 × Bool)}
       1 / 2 := by
   obtain ⟨h0, h0'⟩ := (he e).2 rfl
   obtain ⟨s, m, m', h1, h2, h3, h4, h5, h6⟩ := hb.exists_cons_pair_two hl hl' h0 h0'
-  rw [h1, h2, hb.cut_loopOperator_mul hT mem_lieAlgebra_specialUnitary
-    (fun h ↦ ((h5 e).1 h).2 rfl) (fun h ↦ ((h6 e).1 h).2 rfl), norm_smul]
+  rw [h1, h2]
   have h7 : ((m ++ m').map Prod.fst).Nodup := by
     rw [List.map_append, List.nodup_append]
     refine ⟨h3, h4, fun x hx y hy hxy ↦ ?_⟩
     subst hxy
     exact ((h5 _).1 hx).2 ((he _).1 ⟨((h5 _).1 hx).1, ((h6 _).1 hy).1⟩)
-  rw [hb.norm_loopOperator_of_vacuum (fun _ ↦ mem_range_scalar_of_commute_specialUnitary) h7
-    (e := e₁) (by
-      rw [List.map_append, List.mem_append]
-      exact .inl ((h5 _).2 ⟨he₁, hne⟩)) fun y hy ↦ ?_, LocalCutoff.norm_ketL2_eq_one]
-  · simp
-  · classical
-    rw [ketL2_apply] at hy
-    split_ifs at hy with h
-    · rw [h]
-    · exact absurd rfl hy
+  rw [hb.norm_cut_opposite_loops hT mem_lieAlgebra_specialUnitary
+    (fun _ ↦ mem_range_scalar_of_commute_specialUnitary)
+    (fun h ↦ ((h5 _).1 h).2 rfl) (fun h ↦ ((h6 _).1 h).2 rfl) h7 ((h5 _).2 ⟨he₁, hne⟩)]
+  simp
 
 end YangMills
 

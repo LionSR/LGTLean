@@ -209,9 +209,9 @@ other gauge-invariant energy is at least `8 (κ - |β|)` above it. -/
 theorem hasGroundStateGap_rectangle (m n : ℕ) {κ β : ℝ} (hκ : 0 < κ) (hβ : |β| ≤ 2 / 5 * κ) :
     HasGroundStateGap
       ((κ : ℂ) • electricHamiltonian (squareRectangle m n) -
-        (β : ℂ) • magneticHamiltonian (squareRectangle m n) (rectanglePlaquettes m n))
+        (β : ℂ) • magneticHamiltonian (squareRectangle m n) (squareRectanglePlaquettes m n))
       (latticeSystem (squareRectangle m n)).physical (8 * (κ - |β|)) := by
-  have h := hasGroundStateGap_lattice_four (squareRectangle m n) (rectanglePlaquettes m n)
+  have h := hasGroundStateGap_lattice_four (squareRectangle m n) (squareRectanglePlaquettes m n)
     (β := β) 1 hκ (fun X hX ⟨e, he⟩ ↦ by simpa using four_le_card_rectangle hX ⟨e, he⟩)
     card_filter_mem_links_rectanglePlaquette_le (by simpa using hβ)
   rw [Nat.cast_one, one_mul] at h

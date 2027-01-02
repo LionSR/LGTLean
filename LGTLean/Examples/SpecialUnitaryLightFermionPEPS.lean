@@ -83,7 +83,7 @@ theorem exists_lightFermions_hasFermionicPEPS_specialUnitary {n : Type*} [Fintyp
     [DecidableEq ι] {T : ι → lieAlgebra (specialUnitaryHom n)} (hT : IsColourBasis T)
     (hTh : ∀ c, (T c).val.IsHermitian) {g Δ : ℝ} (t₀ m₁ ε : ℝ) (hg : g ≠ 0) (hΔ : 0 < Δ) :
     ∃ (κ : Type) (b : Module.Basis κ ℂ (Space (specialUnitaryHom n))) (ev : κ → ℝ) (o : κ)
-      (_ : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b ev o
+      (_ : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem T b ev o
         (fundamentalCasimir n)) (C₁ : ℝ) (K h₀ : ℕ) (A w : ℝ), 0 < C₁ ∧ 0 < A ∧ 0 < w ∧
       ∀ {L : ℕ} {t : Link L → ℂ} {m : Vertex L → ℝ}, 1 ≤ L → (∀ e, ‖t e‖ ≤ t₀) →
         (∀ v, |m v| ≤ m₁) →
@@ -108,13 +108,13 @@ theorem exists_lightFermions_hasFermionicPEPS_specialUnitary {n : Type*} [Fintyp
   rcases Nat.even_or_odd (Fintype.card n) with hn | hn
   · obtain ⟨z, hz, hz2, hDz⟩ := exists_parity_specialUnitary hn
     obtain ⟨κ, b, ev, o, s, hb, hs⟩ := exists_isLinkBasis_parity μ continuous_specialUnitaryHom
-      specialUnitaryHom_mem_unitaryGroup hT hTh (hasLinkGap_specialUnitary hT) hz2
+      specialUnitaryHom_mem hT hTh (hasLinkGap_specialUnitary hT) hz2
     obtain ⟨C₁, K, h₀, A, w, hC₁, hA, hw, H⟩ := hb.exists_hasFermionicPEPS_of_physical_gap hT hTh
       (FermionFock.basis n) ∅ hs (M₁ := m₁ * Fintype.card n) hg2 le_rfl hB hΔ ε
     refine ⟨κ, b, ev, o, hb, C₁, K, h₀, A, w, hC₁, hA, hw,
       fun {L t m} hL ht hm r Ψ E₀ hΨ hε ↦ ?_⟩
     have hF := isFermionMatter_fock_lattice (V := Vertex L)
-      (specialUnitaryHom_mem_unitaryGroup (n := n))
+      (specialUnitaryHom_mem (n := n))
     have h1 := isFermionic_fock (V := Vertex L) hz hz2 hDz
     have h0 : Ψ ≠ 0 := norm_pos_iff.1 (by rw [hΨ.norm_eq_one]; exact one_pos)
     have h2 := physicalSubspace_inf_paritySector h1 hs hF.string_apply
@@ -126,14 +126,14 @@ theorem exists_lightFermions_hasFermionicPEPS_specialUnitary {n : Type*} [Fintyp
     exact div_le_div_of_nonneg_left (by norm_num) (by positivity)
       (le_mul_of_one_le_left (by positivity) (by norm_num))
   · obtain ⟨κ, b, ev, o, hb⟩ := exists_isLinkBasis μ continuous_specialUnitaryHom
-      specialUnitaryHom_mem_unitaryGroup hT (hasLinkGap_specialUnitary hT)
+      specialUnitaryHom_mem hT (hasLinkGap_specialUnitary hT)
     obtain ⟨C₁, K, h₀, A, w, hC₁, hA, hw, H⟩ := hb.exists_hasFermionicPEPS_of_sector_gap (n₁ := n)
       hT hTh
       (hasSign_of_det (fun g ↦ g.property.2) hn) (FermionFock.basis n) ∅
       (M₁ := m₁ * Fintype.card n) hg2 le_rfl hB hΔ ε
     exact ⟨κ, b, ev, o, hb, C₁, K, h₀, A, w, hC₁, hA, hw, fun hL ht hm r Ψ E₀ hΨ hε ↦
       H hL (isBoundedMatter_kogutSusskind ht hm)
-        (isFermionMatter_fock_lattice specialUnitaryHom_mem_unitaryGroup) (fun _ ↦ one_mul 1)
+        (isFermionMatter_fock_lattice specialUnitaryHom_mem) (fun _ ↦ one_mul 1)
         (x := fun _ S ↦ S) (fun _ _ _ h ↦ h)
         (fun _ _ ↦ (one_mul _).symm) r hΨ hε⟩
 
@@ -165,7 +165,7 @@ theorem exists_lightFermions_hasLabelledFermionicPEPS_specialUnitary {n : Type*}
     [DecidableEq ι] {T : ι → lieAlgebra (specialUnitaryHom n)} (hT : IsColourBasis T)
     (hTh : ∀ c, (T c).val.IsHermitian) {g Δ : ℝ} (t₀ m₁ ε : ℝ) (hg : g ≠ 0) (hΔ : 0 < Δ) :
     ∃ (κ : Type) (b : Module.Basis κ ℂ (Space (specialUnitaryHom n))) (ev : κ → ℝ) (o : κ)
-      (_ : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b ev o
+      (_ : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem T b ev o
         (fundamentalCasimir n)) (C₁ : ℝ) (K h₀ : ℕ) (A w : ℝ), 0 < C₁ ∧ 0 < A ∧ 0 < w ∧
       ∀ {L : ℕ} {t : Link L → ℂ} {m : Vertex L → ℝ}, 1 ≤ L → (∀ e, ‖t e‖ ≤ t₀) →
         (∀ v, |m v| ≤ m₁) →
@@ -190,14 +190,14 @@ theorem exists_lightFermions_hasLabelledFermionicPEPS_specialUnitary {n : Type*}
   have hg2 : 0 < g ^ 2 / 2 := by positivity
   have hB : 0 ≤ max (1 / (2 * g ^ 2)) t₀ := le_max_of_le_left (by positivity)
   obtain ⟨κ, b, ev, o, hb⟩ := exists_isLinkBasis μ continuous_specialUnitaryHom
-    specialUnitaryHom_mem_unitaryGroup hT (hasLinkGap_specialUnitary hT)
+    specialUnitaryHom_mem hT (hasLinkGap_specialUnitary hT)
   obtain ⟨C₁, K, h₀, A, w, hC₁, hA, hw, H⟩ := hb.exists_hasFermionicPEPS_of_sector_gap
     (n₁ := WithTop n) hT hTh
     (hasSign_of_det (fun g ↦ g.property.2) hn) (FermionFock.basis n) ∅
     (M₁ := m₁ * Fintype.card n) hg2 le_rfl hB hΔ ε
   refine ⟨κ, b, ev, o, hb, C₁, K, h₀, A, w, hC₁, hA, hw, fun hL ht hm Q r Ψ E₀ hΨ hε ↦
     H hL (isBoundedMatter_kogutSusskind ht hm)
-      (isFermionMatter_fock_lattice specialUnitaryHom_mem_unitaryGroup) (fun v ↦ ?_)
+      (isFermionMatter_fock_lattice specialUnitaryHom_mem) (fun v ↦ ?_)
       (addMode_injective Q) (fun v S ↦ ?_) r hΨ hε⟩
   · split_ifs <;> norm_num
   · rw [card_addMode]

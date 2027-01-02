@@ -3,6 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import LGTLean.Examples.CriticalTwists
 import LGTLean.Examples.LargeAbelianBadChains
 import LGTLean.Net.CriticalBoxes
 
@@ -19,6 +20,10 @@ with the couplings `s a` in space and `s b` in time; `s` is the unit of time.
   itself the open clusters decay exponentially in every box with a free boundary
   (`LGT.SpaceTime.FreeClustersDecay`), and the chains of bad cells do so in every box with a wired
   boundary (`LGT.SpaceTime.WiredBadDecays`).** Here `λ` is the end of the topological order.
+
+* `LGT.AbelianPotts.exists_two_phases_and_separation` adds exponential suppression of
+  simultaneous long open connections and long bad chains on periodic tori, at exactly
+  that ratio, and agreement of all nontrivially twisted heat traces at three inverse temperatures.
 
 So at the critical coupling the boundary decides between the two phases, however large the box is.
 
@@ -224,20 +229,31 @@ that the theory `a Σ_e (1 - P_e) + b Σ_p (1 - Q_p)` has topological order for 
 `a > λ b`, and for `a = λ b` there is a unit of time `s > 0` such that in the dual random clusters
 with the couplings `s a` in space and `s b` in time
 
-* the open clusters decay exponentially in every box with a free boundary;
-* the chains of cells that are not open decay exponentially in every box with a wired boundary. -/
-theorem exists_two_phases : ∃ q₀ : ℕ, ∀ (G : Type*) [CommGroup G] [Fintype G] [DecidableEq G],
+* the open clusters decay exponentially in every box with a free boundary,
+* the chains of cells that are not open decay exponentially in every box with a wired boundary,
+* on large periodic tori the probability of both long open connections and long bad
+  chains is exponentially small for slabs of length `s`, `2s` and `3s`. For each such
+  length, *all* nontrivially twisted spin traces coincide to within `exp(-L/64)` times
+  the untwisted trace. See `TwistsAgree.physical` for the projected gauge trace. -/
+theorem exists_two_phases_and_separation : ∃ q₀ : ℕ,
+    ∀ (G : Type*) [CommGroup G] [Fintype G] [DecidableEq G],
     q₀ ≤ Fintype.card G → ∃ lam : ℝ, 0 < lam ∧ |2 * lam - 1| ≤ 4 / √(Fintype.card G) ∧
       ∀ a b : ℝ, 0 < a → 0 < b → (a < lam * b → HasTopologicalOrder G a b) ∧
         (lam * b < a → ¬HasTopologicalOrder G a b) ∧ (a = lam * b → ∃ s : ℝ, 0 < s ∧
           FreeClustersDecay (Dual G) 2 (Fintype.card (Dual G)) (s * a) (s * b) ∧
-            WiredBadDecays (Dual G) 2 (Fintype.card (Dual G)) (s * a) (s * b)) := by
+            WiredBadDecays (Dual G) 2 (Fintype.card (Dual G)) (s * a) (s * b) ∧
+            ∀ k : ℕ, 1 ≤ k → k ≤ 3 →
+              Separated G (k * (s * a)) (k * (s * b))) := by
   obtain ⟨C, q₀, hC, hq₀, H⟩ := exists_corner_eq_end
   obtain ⟨q₁, hq₁⟩ := eventually_atTop.1 eventually_isLargeOrder
-  refine ⟨max (max q₀ q₁) 17, fun G _ _ _ hG ↦ ?_⟩
-  have hG0 : q₀ ≤ Fintype.card G := ((le_max_left _ _).trans (le_max_left _ _)).trans hG
-  have hG1 : q₁ ≤ Fintype.card G := ((le_max_right _ _).trans (le_max_left _ _)).trans hG
-  have hG2 : 17 ≤ Fintype.card G := (le_max_right _ _).trans hG
+  have hk : ∀ᶠ q : ℕ in atTop, ∀ k ∈ Icc 1 (3 : ℕ), IsLargeOrderFor q k :=
+    (eventually_all_finset _).mpr fun k hk ↦
+      eventually_isLargeOrderFor (Nat.cast_pos.mpr (mem_Icc.mp hk).1)
+  obtain ⟨q₂, hq₂⟩ := eventually_atTop.mp hk
+  refine ⟨max (max q₀ q₁) (max 17 q₂), fun G _ _ _ hG ↦ ?_⟩
+  have hG0 : q₀ ≤ Fintype.card G := by omega
+  have hG1 : q₁ ≤ Fintype.card G := by omega
+  have hG2 : 17 ≤ Fintype.card G := by omega
   obtain ⟨lam, hlam, h1, h2, h3⟩ := H G hG0 _ rfl
   refine ⟨lam, hlam, h1, fun a b ha hb ↦ ⟨(h2 a b ha hb).1, fun h ↦ ((h2 a b ha hb).2 h).2,
     fun hab ↦ ?_⟩⟩
@@ -257,11 +273,42 @@ theorem exists_two_phases : ∃ q₀ : ℕ, ∀ (G : Type*) [CommGroup G] [Finty
   rw [hbc] at h4 h5
   have hε := hq₀ _ hG0
   have hlg := (hq₁ _ hG1).log_pos
-  exact ⟨4 * Real.log (Fintype.card G) / a, by positivity,
+  refine ⟨4 * Real.log (Fintype.card G) / a, by positivity,
     freeClustersDecay_of_corner (hq₁ _ hG1) ha he hac fun x y hx hxy ↦
       (h5 x y hx hxy).trans (mul_le_mul_of_nonneg_right hε (by linarith)),
     wiredBadDecays_of_corner (hq₁ _ hG1) ha he hac fun x y hx hxy hy ↦
-      (mul_le_mul_of_nonneg_right (by linarith) (by linarith)).trans (h4 x y hx hxy hy)⟩
+      (mul_le_mul_of_nonneg_right (by linarith) (by linarith)).trans (h4 x y hx hxy hy), ?_⟩
+  let s := 4 * Real.log (Fintype.card G) / a
+  have hs : s * a = 4 * Real.log (Fintype.card G) := div_mul_cancel₀ _ ha.ne'
+  intro k hk hk'
+  have hp : (1 : ℝ) ≤ k := by exact_mod_cast hk
+  refine separated_of_large hp (hq₂ _ (by omega) k (mem_Icc.mpr ⟨hk, hk'⟩))
+    (congrArg (fun z : ℝ ↦ (k : ℝ) * z) hs) ?_
+  exact mul_lt_mul_of_pos_left (mul_lt_mul_of_pos_left hac (by unfold s; positivity : 0 < s))
+    (by linarith)
+
+/-- **Two phases of the dual clusters at the critical coupling**, for every finite abelian gauge
+group of large order, in two space dimensions. There is one `λ > 0` with `|2 λ - 1| ≤ 4 / √q` such
+that the theory `a Σ_e (1 - P_e) + b Σ_p (1 - Q_p)` has topological order for `a < λ b` and none for
+`a > λ b`, and for `a = λ b` there is a unit of time `s > 0` such that in the dual random clusters
+with the couplings `s a` in space and `s b` in time
+
+* the open clusters decay exponentially in every box with a free boundary;
+* the chains of cells that are not open decay exponentially in every box with a wired boundary. -/
+theorem exists_two_phases : ∃ q₀ : ℕ, ∀ (G : Type*) [CommGroup G] [Fintype G] [DecidableEq G],
+    q₀ ≤ Fintype.card G → ∃ lam : ℝ, 0 < lam ∧ |2 * lam - 1| ≤ 4 / √(Fintype.card G) ∧
+      ∀ a b : ℝ, 0 < a → 0 < b → (a < lam * b → HasTopologicalOrder G a b) ∧
+        (lam * b < a → ¬HasTopologicalOrder G a b) ∧ (a = lam * b → ∃ s : ℝ, 0 < s ∧
+          FreeClustersDecay (Dual G) 2 (Fintype.card (Dual G)) (s * a) (s * b) ∧
+            WiredBadDecays (Dual G) 2 (Fintype.card (Dual G)) (s * a) (s * b)) := by
+  obtain ⟨q₀, h⟩ := exists_two_phases_and_separation
+  refine ⟨q₀, fun G _ _ _ hG ↦ ?_⟩
+  obtain ⟨lam, hp, hd, hx⟩ := h G hG
+  refine ⟨lam, hp, hd, fun a b ha hb ↦ ?_⟩
+  obtain ⟨h1, h2, h3⟩ := hx a b ha hb
+  refine ⟨h1, h2, fun hab ↦ ?_⟩
+  obtain ⟨s, hs, hf, hw, -⟩ := h3 hab
+  exact ⟨s, hs, hf, hw⟩
 
 end LGT.AbelianPotts
 

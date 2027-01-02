@@ -95,14 +95,11 @@ def zmodFourier : Matrix (ZMod N) (ZMod N) ℂ :=
 theorem conj_stdAddChar (x : ZMod N) : conj (stdAddChar x) = stdAddChar (-x) := by
   rw [stdAddChar_apply, stdAddChar_apply, ← Circle.coe_inv_eq_conj, AddChar.map_neg_eq_inv]
 
-theorem conj_invSqrt (x : ℝ) : conj (Complex.invSqrt x) = Complex.invSqrt x := by
-  rw [Complex.invSqrt, map_inv₀, Complex.conj_ofReal]
-
 /-- **The Fourier transform is unitary**: `V_D† V_D = 1`. -/
 theorem zmodFourier_conjTranspose_mul_self : (zmodFourier N)ᴴ * zmodFourier N = 1 := by
   ext m m'
   simp only [Matrix.mul_apply, conjTranspose_apply, zmodFourier, of_apply, star_mul',
-    RCLike.star_def, conj_invSqrt, conj_stdAddChar]
+    RCLike.star_def, Complex.conj_invSqrt, conj_stdAddChar]
   have h : ∀ k : ZMod N, Complex.invSqrt N * stdAddChar (-(k * m)) *
       (Complex.invSqrt N * stdAddChar (k * m')) =
       Complex.invSqrt N * Complex.invSqrt N * stdAddChar (k * (m' - m)) := fun k ↦ by

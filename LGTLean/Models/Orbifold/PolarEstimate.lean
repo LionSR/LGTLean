@@ -20,8 +20,6 @@ second order in `Z Zᴴ - 1` and `det Z - 1`.
 open Matrix
 open scoped Matrix.Norms.Frobenius MatrixOrder ComplexOrder
 
-set_option backward.isDefEq.respectTransparency false
-
 noncomputable section
 
 namespace LGT.Orbifold

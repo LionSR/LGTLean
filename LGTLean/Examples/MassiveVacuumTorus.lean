@@ -657,7 +657,7 @@ theorem IsQuarkLinkBasis.exists_lowStates_specialUnitary_mass {N : ℕ} (hN : 3 
   refine mul_le_mul_of_nonneg_left ?_ hJ0.le
   simp only [Fintype.card_fin] at h1 h2 ⊢
   refine hwall (fun v ↦ (x (.inr v)).2.card) (fun v ↦ ?_) h1 h2
-  simpa using card_eq_of_mem_physicalSubspace hl hr specialUnitaryHom_mem_unitaryGroup hb.vacuum
+  simpa using card_eq_of_mem_physicalSubspace hl hr specialUnitaryHom_mem hb.vacuum
     (IsPrimitiveRoot.coe_units_iff.2 hζ) hz hψ hx h0 v
 
 /-- **`SU(N)` with staggered quarks of a small mass at strong coupling.** Let `N ≥ 3`. There is an
@@ -685,7 +685,7 @@ theorem exists_lowStates_torus_mass {N : ℕ} (hN : 3 ≤ N)
     [μ.IsOpenPosMeasure] {ι : Type*} [Fintype ι] [DecidableEq ι]
     {T : ι → lieAlgebra (specialUnitaryHom (Fin N))} (hT : IsColourBasis T) :
     ∃ (κ : Type) (b : Module.Basis κ ℂ (Space (specialUnitaryHom (Fin N)))) (ev : κ → ℝ) (o : κ),
-      IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b ev o
+      IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem T b ev o
         (fundamentalCasimir (Fin N)) ∧
       ∀ (D : ℕ), 1 ≤ D → ∀ (K ε : ℝ), 1 ≤ K → 0 < ε → ε < 1 →
       ∃ (x₀ : ℝ) (L₀ : ℕ), 0 < x₀ ∧ ∀ (L : ℕ) [NeZero L], Even L → L₀ ≤ L →

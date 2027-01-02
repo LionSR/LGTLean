@@ -36,7 +36,7 @@ literature was made.
 
 ## Numerical
 
-`scripts/check_gww_master_field.py`.
+`scripts/numerics/check_gww_master_field.py`.
 
 * The bound cannot be improved much: for words of length at most 4 at `g = 3`, `N = 8`, the difference divided by the length
   minus one reaches 1.0000.

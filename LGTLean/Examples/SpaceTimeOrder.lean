@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Examples.SpaceTimeExcess
+import LGTLean.Net.BoxClusterMoments
 
 /-!
 # Order of the dual spins where the finite criterion fails
@@ -109,32 +110,6 @@ theorem tanh_le_self {r : ℝ} (hr : 0 ≤ r) : Real.tanh r ≤ r := by
   simp only [zero_mul, Real.sinh_zero, sub_zero] at h3
   linarith
 
-theorem div_one_add_le_tanh {r : ℝ} (hr : 0 ≤ r) : r / (1 + r) ≤ Real.tanh r := by
-  have h2 : Real.exp (-(2 * r)) = Real.exp (-r) * Real.exp (-r) := by
-    rw [← Real.exp_add]
-    congr 1
-    ring
-  have h3 : Real.exp r * Real.exp (-r) = 1 := by rw [← Real.exp_add]; simp
-  have h4 := Real.exp_pos r
-  have h5 := Real.exp_pos (-r)
-  have h1 : Real.tanh r * (1 + Real.exp (-(2 * r))) = 1 - Real.exp (-(2 * r)) := by
-    rw [Real.tanh_eq_sinh_div_cosh, Real.sinh_eq, Real.cosh_eq, h2]
-    rw [div_mul_eq_mul_div, div_eq_iff (by positivity)]
-    linear_combination (Real.exp (-r) / 2 + Real.exp (-r) / 2) * h3
-  have h6 : Real.exp (-(2 * r)) * (1 + 2 * r) ≤ 1 := by
-    have h7 := Real.add_one_le_exp (2 * r)
-    have h8 : Real.exp (-(2 * r)) * Real.exp (2 * r) = 1 := by rw [← Real.exp_add]; simp
-    calc _ ≤ Real.exp (-(2 * r)) * Real.exp (2 * r) :=
-          mul_le_mul_of_nonneg_left (by linarith) (Real.exp_pos _).le
-      _ = 1 := h8
-  have h7 := Real.exp_pos (-(2 * r))
-  rw [div_le_iff₀ (by linarith)]
-  refine le_of_mul_le_mul_right ?_ (by linarith : (0 : ℝ) < 1 + Real.exp (-(2 * r)))
-  have h8 : Real.tanh r * (1 + r) * (1 + Real.exp (-(2 * r))) =
-      (1 - Real.exp (-(2 * r))) * (1 + r) := by rw [← h1]; ring
-  rw [h8]
-  nlinarith
-
 /-- The couplings of the random clusters for the time step `1/(m + 1)`. -/
 def stepOpen (a β : ℝ) (m : ℕ) (i : Option (Fin 2)) : ℝ := openWeight (stepPlane a β m i)
 
@@ -183,7 +158,7 @@ theorem eventually_mul_stepOpen_le (ha : 0 ≤ a) (hβ : β < 0) {s₂ ρ : ℝ}
     have h1 : -(2 * (β / ρ)) / ((m : ℝ) + 1) = r / ρ := by rw [hr]; ring
     rw [stepOpen_none_eq hβ, stepOpen_none_eq hβρ, h1, ← hr]
     have h2 : 1 / Real.tanh r - 1 ≤ 1 / r := by
-      have h3 := div_one_add_le_tanh hr0.le
+      have h3 := CubicCells.div_le_tanh hr0.le
       have h4 : 1 / Real.tanh r ≤ 1 / (r / (1 + r)) :=
         one_div_le_one_div_of_le (by positivity) h3
       have h5 : 1 / (r / (1 + r)) = 1 / r + 1 := by field_simp

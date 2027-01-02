@@ -55,8 +55,8 @@ def hopping (cd c : V → Fin 2 → Module.End ℂ F) (e : ℕ → V) (N : ℕ) 
 `k` outside the interval from `l` to `r`. -/
 def chargeSector (cd c : V → Fin 2 → Module.End ℂ F) (e : ℕ → V) (N l r K : ℕ) (ν : ℕ → ℕ) :
     Submodule ℂ F where
-  carrier := {χ | partialSum e (raise (fun v ↦ cd v 0) fun v ↦ c v 1) N χ = 0 ∧
-    partialSum e (lower (fun v ↦ cd v 1) fun v ↦ c v 0) N χ = 0 ∧
+  carrier := {χ | partialSum e (pair (fun v ↦ cd v 0) fun v ↦ c v 1) N χ = 0 ∧
+    partialSum e (pair (fun v ↦ cd v 1) fun v ↦ c v 0) N χ = 0 ∧
     partialSum e (weight (fun v ↦ cd v 0) (fun v ↦ cd v 1) (fun v ↦ c v 0) fun v ↦ c v 1) N χ = 0 ∧
     ∑ k ∈ Finset.range N, siteNumber cd c (e k) χ = (K : ℂ) • χ ∧
     ∀ k < N, k < l ∨ r < k → siteNumber cd c (e k) χ = (ν k : ℂ) • χ}
@@ -88,8 +88,8 @@ theorem isAdjoint_siteNumber (v : V) : IsAdjoint b (siteNumber cd c v) (siteNumb
 
 theorem isAdjoint_chargeSquare (n : ℕ) :
     IsAdjoint b (chargeSquare cd c e n) (chargeSquare cd c e n) := by
-  have h1 : IsAdjoint b (partialSum e (raise (fun v ↦ cd v 0) fun v ↦ c v 1) n)
-      (partialSum e (lower (fun v ↦ cd v 1) fun v ↦ c v 0) n) :=
+  have h1 : IsAdjoint b (partialSum e (pair (fun v ↦ cd v 0) fun v ↦ c v 1) n)
+      (partialSum e (pair (fun v ↦ cd v 1) fun v ↦ c v 0) n) :=
     IsAdjoint.sum _ fun k _ ↦ (hb (e k) 0).symm.mul (hb (e k) 1)
   have h2 : IsAdjoint b
       (partialSum e (weight (fun v ↦ cd v 0) (fun v ↦ cd v 1) (fun v ↦ c v 0) fun v ↦ c v 1) n)
@@ -318,8 +318,8 @@ theorem pathState_mem_sector {l r K : ℕ} {ν : ℕ → ℕ} {s : ℕ → Site}
 
 /-- **The states of the paths without a negative spin span the states without total charge.** -/
 theorem mem_span_isPath (hV : ∀ v, ∃ k < N, e k = v) {χ : F}
-    (hR : partialSum e (raise (fun v ↦ cd v 0) fun v ↦ c v 1) N χ = 0)
-    (hL : partialSum e (lower (fun v ↦ cd v 1) fun v ↦ c v 0) N χ = 0)
+    (hR : partialSum e (pair (fun v ↦ cd v 0) fun v ↦ c v 1) N χ = 0)
+    (hL : partialSum e (pair (fun v ↦ cd v 1) fun v ↦ c v 0) N χ = 0)
     (hW : partialSum e (weight (fun v ↦ cd v 0) (fun v ↦ cd v 1) (fun v ↦ c v 0) fun v ↦ c v 1) N χ
       = 0) :
     χ ∈ Submodule.span ℂ (pathState cd Ω e N '' {s | IsPath N s}) := by

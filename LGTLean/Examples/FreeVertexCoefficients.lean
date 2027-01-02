@@ -19,6 +19,7 @@ Fermions with a free sublattice `A`, as in `LGTLean/Examples/FreeVertices.lean`.
   that do not contain the vertex do not change.
 -/
 
+open LGT.Z2Chains (oneBit)
 open ManyBody MeasureTheory LGT.FluxTail LGT.LocalCutoff LGT.PatternGap LGT.ProductVacuum
 open scoped lp TensorProduct InnerProductSpace
 
@@ -46,14 +47,14 @@ variable {G : Type*} [Group G] {n : Type*} [Fintype n] [LinearOrder n] {D : G �
 omit [DecidableEq E] [Fintype E] in
 /-- A vertex of `B` is full in every filling. -/
 theorem fillingState_oneFilled {x : V} (hx : s x = true) :
-    fillingState n E o s (oneFilled x) = fillingState n E o s fun _ ↦ false := by
+    fillingState n E o s (oneBit x) = fillingState n E o s fun _ ↦ false := by
   funext c'
   rcases c' with e | v
   · rfl
-  · change (o, fill n (s v || oneFilled x v)) = (o, fill n (s v || false))
+  · change (o, fill n (s v || oneBit x v)) = (o, fill n (s v || false))
     by_cases h : v = x
     · rw [h, hx, Bool.true_or, Bool.true_or]
-    · rw [show oneFilled x v = false from decide_eq_false h]
+    · rw [show oneBit x v = false from decide_eq_false h]
 
 variable (hU : ∀ g, D g ∈ Matrix.unitaryGroup n ℂ)
   (hUl : IsUnitaryLink b f (linkU D) (linkUrev D))
@@ -70,10 +71,10 @@ theorem exists_hasFillingEnergy [Fintype P] (hsp : HasSimplePlaquettes plaq)
     (hω1 : ω ≠ 1)
     (hΛ : ∀ e e', fullEnd Λ s e = fullEnd Λ s e' → freeEnd Λ s e = freeEnd Λ s e' → e = e') {θ : ℝ}
     (hθ : ∀ e, ‖t e‖ = θ) (heq : ∀ x x', s x = false → s x' = false →
-      fillingEnergy b plaq β t r hm (oneFilled x) = fillingEnergy b plaq β t r hm (oneFilled x'))
+      fillingEnergy b plaq β t r hm (oneBit x) = fillingEnergy b plaq β t r hm (oneBit x'))
     (hm₀ : 0 ≤ m₀) {x₀ : V} (hx₀ : s x₀ = false) :
     HasFillingEnergy r hm b plaq β t
-      (fillingEnergy b plaq β t r hm (oneFilled x₀) - fillingEnergy b plaq β t r hm fun _ ↦ false)
+      (fillingEnergy b plaq β t r hm (oneBit x₀) - fillingEnergy b plaq β t r hm fun _ ↦ false)
       (repulsion n (a₀ * C) m₀ * θ ^ 4) where
   eq ν := by
     have h1 := fillingEnergy_eq r hm hU hUl hb htr (β := β) (t := t) hsp hQ hz₀ hN₀ hω hω1 hΛ hθ ν
@@ -84,7 +85,7 @@ theorem exists_hasFillingEnergy [Fintype P] (hsp : HasSimplePlaquettes plaq)
     rw [Finset.mul_sum]
     refine Finset.sum_congr rfl fun x _ ↦ ?_
     by_cases hx : s x = true
-    · have h2 : fillingEnergy b plaq β t r hm (oneFilled x) =
+    · have h2 : fillingEnergy b plaq β t r hm (oneBit x) =
           fillingEnergy b plaq β t r hm fun _ ↦ false := by
         rw [fillingEnergy, fillingEnergy, fillingState_oneFilled hx]
       rw [h2, sub_self, ite_self, ite_eq_right (by rw [hx]; simp), mul_zero]
@@ -107,7 +108,7 @@ theorem abs_expectation_oneFilled_sub_le {F : OpFamily (E ⊕ V) (κ × Finset n
     (hw0 : ∀ X, 0 ≤ w X)
     (hw : ∀ X, ‖patternPart (freeEnergy o u s m₀ Ji) freeSupport X (F X)‖ ≤ w X * J)
     (hwt : HasWeight c' w a) (hc' : 0 ≤ c') (x : V) :
-    |expectation (fillingState n E o s (oneFilled x)) F -
+    |expectation (fillingState n E o s (oneBit x)) F -
       expectation (fillingState n E o s fun _ ↦ false) F| ≤ 2 * a * J := by
   classical
   let _ := rankOrder r
@@ -130,10 +131,10 @@ theorem abs_expectation_oneFilled_sub_le {F : OpFamily (E ⊕ V) (κ × Finset n
     exact hw X
   let g : Finset (E ⊕ V) → (V → Bool) → ℝ := fun X ν ↦
     (F X (ketL2 (fillingState n E o s ν)) (fillingState n E o s ν)).re
-  have hsum : expectation (fillingState n E o s (oneFilled x)) F -
+  have hsum : expectation (fillingState n E o s (oneBit x)) F -
       expectation (fillingState n E o s fun _ ↦ false) F = ∑ X with (.inr x : E ⊕ V) ∈ X,
-        (g X (oneFilled x) - g X fun _ ↦ false) := by
-    change ∑ X, g X (oneFilled x) - ∑ X, g X (fun _ ↦ false) = _
+        (g X (oneBit x) - g X fun _ ↦ false) := by
+    change ∑ X, g X (oneBit x) - ∑ X, g X (fun _ ↦ false) = _
     rw [← Finset.sum_sub_distrib]
     refine (Finset.sum_subset (Finset.filter_subset _ _) fun X _ hX ↦ ?_).symm
     have hX' : (.inr x : E ⊕ V) ∉ X := fun h ↦ hX (Finset.mem_filter.2 ⟨Finset.mem_univ _, h⟩)
@@ -143,8 +144,8 @@ theorem abs_expectation_oneFilled_sub_le {F : OpFamily (E ⊕ V) (κ × Finset n
     rcases c'' with e | v
     · rfl
     · have h2 : v ≠ x := fun h ↦ hX' (h ▸ hc'')
-      change (o, fill n (s v || oneFilled x v)) = (o, fill n (s v || false))
-      rw [show oneFilled x v = false from decide_eq_false h2]
+      change (o, fill n (s v || oneBit x v)) = (o, fill n (s v || false))
+      rw [show oneBit x v = false from decide_eq_false h2]
   rw [hsum]
   refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
   calc _ ≤ ∑ X with (.inr x : E ⊕ V) ∈ X, 2 * J * (Real.exp (c' * X.card) * w X) :=
@@ -152,7 +153,7 @@ theorem abs_expectation_oneFilled_sub_le {F : OpFamily (E ⊕ V) (κ × Finset n
           have h1 : w X ≤ Real.exp (c' * X.card) * w X :=
             le_mul_of_one_le_left (hw0 X) (Real.one_le_exp (by positivity))
           have h2 := mul_le_mul_of_nonneg_right h1 hm.pos.le
-          have h3 := hval X (oneFilled x)
+          have h3 := hval X (oneBit x)
           have h4 := hval X fun _ ↦ false
           simp only [g]
           linarith)
@@ -167,7 +168,7 @@ theorem abs_fillingEnergy_oneFilled_sub_le [Fintype P] (hsp : HasSimplePlaquette
     (hT : IsBoundedFamily (freeEnergy o u s m₀ Ji) freeSupport J (freeSpace b Λ o u Ji m₀ s r)
       (∑ i, couplingFamily b Λ plaq β t r i) τ) (hτ : HasWeight 4 τ a) (ha0 : 0 < a)
     (ha : a ≤ 1 / 400) (x : V) :
-    |fillingEnergy b plaq β t r hm (oneFilled x) - fillingEnergy b plaq β t r hm fun _ ↦ false| ≤
+    |fillingEnergy b plaq β t r hm (oneBit x) - fillingEnergy b plaq β t r hm fun _ ↦ false| ≤
       13 * a * J := by
   have : Nonempty κ := ⟨o⟩
   have hl := fun g ↦ (hb.isAdjoint_translations g).1

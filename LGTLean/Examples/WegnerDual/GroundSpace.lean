@@ -29,63 +29,66 @@ the same ground space (`LGTLean.Examples.WegnerDual.Clock`).
 **Result.** The ground space has dimension `N³ + 1` for every `N ≥ 2` if at most one of the three
 extents is `1` (`finrank_groundSpace`).
 
-The states are functions of the electric fluxes `σ : Link L → ℤ/N`, the eigenbasis of the `X_l`,
-as in the source's proof for `N = 2`.
+The states are functions of the electric fluxes `σ : TorusLink L → ℤ/N`, the eigenbasis of the
+`X_l`, as in the source's proof for `N = 2`.
 -/
 
 open Finset
 
 namespace LGT.WegnerDual
 
+open CubicCells (TorusLink TorusVertex)
+
 variable {L : Fin 3 → ℕ} [∀ i, NeZero (L i)] {N : ℕ} [NeZero N]
 
 variable (L N) in
 /-- Wave functions of the electric fluxes. -/
-abbrev Wave : Type := (Link L → ZMod N) → ℂ
+abbrev Wave : Type := (TorusLink L → ZMod N) → ℂ
 
 /-- The electric operator `X_l |σ⟩ = e^{2πi σ_l / N} |σ⟩`. -/
-noncomputable def opX (l : Link L) : Module.End ℂ (Wave L N) where
+noncomputable def opX (l : TorusLink L) : Module.End ℂ (Wave L N) where
   toFun ψ σ := ZMod.stdAddChar (σ l) * ψ σ
   map_add' _ _ := by funext σ; simp [mul_add]
   map_smul' _ _ := by funext σ; simp [mul_left_comm]
 
 /-- The operator `|σ⟩ ↦ |σ + b⟩`. -/
-def translate (b : Link L → ZMod N) : Module.End ℂ (Wave L N) where
+def translate (b : TorusLink L → ZMod N) : Module.End ℂ (Wave L N) where
   toFun ψ σ := ψ (σ - b)
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
 
 /-- The operator `Z_l`, raising the flux of `l` by one. -/
-def opZ (l : Link L) : Module.End ℂ (Wave L N) := translate (Pi.single l 1)
+def opZ (l : TorusLink L) : Module.End ℂ (Wave L N) := translate (Pi.single l 1)
 
 /-- The inverse of `Z_l`. -/
-def opZinv (l : Link L) : Module.End ℂ (Wave L N) := translate (-Pi.single l 1)
+def opZinv (l : TorusLink L) : Module.End ℂ (Wave L N) := translate (-Pi.single l 1)
 
 /-- The product of the `Z_l^{±1}` around the plaquette at `r` in the directions `μ`, `ν`. -/
-def opB (μ ν : Fin 3) (r : Site L) : Module.End ℂ (Wave L N) :=
+def opB (μ ν : Fin 3) (r : TorusVertex L) : Module.End ℂ (Wave L N) :=
   opZ (r, μ) * opZ (r + u μ, ν) * opZinv (r + u ν, μ) * opZinv (r, ν)
 
 /-- The projection on `X_l ≠ 1`. -/
-noncomputable def projX (l : Link L) : Module.End ℂ (Wave L N) :=
+noncomputable def projX (l : TorusLink L) : Module.End ℂ (Wave L N) :=
   1 - (N : ℂ)⁻¹ • ∑ k ∈ range N, opX l ^ k
 
 /-- The projection on `B_p ≠ 1`. -/
-noncomputable def projB (μ ν : Fin 3) (r : Site L) : Module.End ℂ (Wave L N) :=
+noncomputable def projB (μ ν : Fin 3) (r : TorusVertex L) : Module.End ℂ (Wave L N) :=
   1 - (N : ℂ)⁻¹ • ∑ k ∈ range N, opB μ ν r ^ k
 
 /-- The term `P_l Q_p`. -/
-noncomputable def term (l : Link L) (μ ν : Fin 3) (r : Site L) : Module.End ℂ (Wave L N) :=
+noncomputable def term (l : TorusLink L) (μ ν : Fin 3) (r : TorusVertex L) : Module.End ℂ
+    (Wave L N) :=
   projX l * projB μ ν r
 
 variable (L N) in
 /-- **The Hamiltonian** `∑_{l ⟂ p} P_l Q_p`; the plaquettes are labelled by their normal
 direction `d` and their site. -/
 noncomputable def hamiltonian : Module.End ℂ (Wave L N) :=
-  open Classical in ∑ l : Link L, ∑ d : Fin 3, ∑ r : Site L,
+  open Classical in ∑ l : TorusLink L, ∑ d : Fin 3, ∑ r : TorusVertex L,
     if Perp l (d + 1) (d + 2) r then term l (d + 1) (d + 2) r else 0
 
 /-- The Gauss operator `∏_i X_{(v,i)} X_{(v-î,i)}⁻¹`. -/
-noncomputable def opG (v : Site L) : Module.End ℂ (Wave L N) where
+noncomputable def opG (v : TorusVertex L) : Module.End ℂ (Wave L N) where
   toFun ψ σ := (∏ i, (ZMod.stdAddChar (σ (v, i)) * ZMod.stdAddChar (-σ (v - u i, i)))) * ψ σ
   map_add' _ _ := by funext σ; simp [mul_add]
   map_smul' _ _ := by funext σ; simp [mul_left_comm]
@@ -103,20 +106,20 @@ noncomputable def groundSpace : Submodule ℂ (Wave L N) :=
 /-! ### The operators in the electric basis -/
 
 omit [∀ i, NeZero (L i)] [NeZero N] in
-lemma translate_mul (b c : Link L → ZMod N) :
+lemma translate_mul (b c : TorusLink L → ZMod N) :
     (translate b * translate c : Module.End ℂ (Wave L N)) = translate (b + c) := by
   refine LinearMap.ext fun ψ ↦ funext fun σ ↦ ?_
   change ψ (σ - b - c) = ψ (σ - (b + c))
   rw [sub_sub]
 
 omit [∀ i, NeZero (L i)] [NeZero N] in
-lemma opB_eq (μ ν : Fin 3) (r : Site L) :
+lemma opB_eq (μ ν : Fin 3) (r : TorusVertex L) :
     (opB μ ν r : Module.End ℂ (Wave L N)) = translate (bd μ ν r 1) := by
   rw [opB, opZ, opZ, opZinv, opZinv, translate_mul, translate_mul, translate_mul, bd]
   congr 1; abel
 
 omit [∀ i, NeZero (L i)] [NeZero N] in
-lemma opB_pow (μ ν : Fin 3) (r : Site L) (k : ℕ) :
+lemma opB_pow (μ ν : Fin 3) (r : TorusVertex L) (k : ℕ) :
     (opB μ ν r ^ k : Module.End ℂ (Wave L N)) = translate (bd μ ν r (k : ZMod N)) := by
   induction k with
   | zero =>
@@ -131,7 +134,8 @@ lemma sum_range_cast (f : ZMod N → ℂ) : ∑ k ∈ range N, f k = ∑ a, f a 
   exact sum_congr rfl fun t _ ↦ congrArg f (ZMod.natCast_zmod_val (n := m + 1) t)
 
 omit [∀ i, NeZero (L i)] in
-lemma projB_apply (μ ν : Fin 3) (r : Site L) (ψ : Wave L N) (σ : Link L → ZMod N) :
+lemma projB_apply (μ ν : Fin 3) (r : TorusVertex L) (ψ : Wave L N) (σ : TorusLink L
+    → ZMod N) :
     projB μ ν r ψ σ = ψ σ - (N : ℂ)⁻¹ * ∑ a, ψ (σ - bd μ ν r a) := by
   rw [← sum_range_cast fun a ↦ ψ (σ - bd μ ν r a)]
   simp only [projB, opB_pow, LinearMap.sub_apply, LinearMap.smul_apply, LinearMap.sum_apply,
@@ -139,7 +143,7 @@ lemma projB_apply (μ ν : Fin 3) (r : Site L) (ψ : Wave L N) (σ : Link L → 
   rfl
 
 omit [∀ i, NeZero (L i)] in
-lemma opX_pow_apply (l : Link L) (k : ℕ) (ψ : Wave L N) (σ : Link L → ZMod N) :
+lemma opX_pow_apply (l : TorusLink L) (k : ℕ) (ψ : Wave L N) (σ : TorusLink L → ZMod N) :
     (opX l ^ k) ψ σ = ZMod.stdAddChar ((k : ZMod N) * σ l) * ψ σ := by
   induction k with
   | zero => simp
@@ -150,7 +154,7 @@ lemma opX_pow_apply (l : Link L) (k : ℕ) (ψ : Wave L N) (σ : Link L → ZMod
     congr 2; push_cast; ring
 
 omit [∀ i, NeZero (L i)] in
-lemma projX_apply (l : Link L) (ψ : Wave L N) (σ : Link L → ZMod N) :
+lemma projX_apply (l : TorusLink L) (ψ : Wave L N) (σ : TorusLink L → ZMod N) :
     projX l ψ σ = if σ l = 0 then 0 else ψ σ := by
   have h : projX l ψ σ = ψ σ - (N : ℂ)⁻¹ * ∑ k ∈ range N, (opX l ^ k) ψ σ := by
     simp [projX, LinearMap.sum_apply, Finset.sum_apply]
@@ -168,7 +172,7 @@ lemma projX_apply (l : Link L) (ψ : Wave L N) (σ : Link L → ZMod N) :
 
 lemma mem_physical {ψ : Wave L N} :
     ψ ∈ physical L N ↔ ∀ σ, σ ∉ cycles L (ZMod N) → ψ σ = 0 := by
-  have hG (v : Site L) (σ : Link L → ZMod N) :
+  have hG (v : TorusVertex L) (σ : TorusLink L → ZMod N) :
       opG v ψ σ = ZMod.stdAddChar ((cubicTorus L).divergence σ v) * ψ σ := by
     change (∏ i, _) * ψ σ = _
     have hsum (f : Fin 3 → ZMod N) : (ZMod.stdAddChar (∑ i, f i) : ℂ) =
@@ -201,15 +205,16 @@ lemma mem_physical {ψ : Wave L N} :
 /-! ### Energy and the kernel of the Hamiltonian -/
 
 /-- The energy of a term `P_l Q_p` is a sum of squares. -/
-lemma re_term {l : Link L} {μ ν : Fin 3} {r : Site L} (h : Perp l μ ν r) (ψ : Wave L N) :
+lemma re_term {l : TorusLink L} {μ ν : Fin 3} {r : TorusVertex L} (h : Perp l μ ν r)
+    (ψ : Wave L N) :
     (∑ σ, star (ψ σ) * term l μ ν r ψ σ).re =
       (2 * N : ℝ)⁻¹ * ∑ σ, ∑ a : ZMod N,
         if σ l = 0 then 0 else ‖ψ σ - ψ (σ - bd μ ν r a)‖ ^ 2 := by
   have hN : (N : ℝ) ≠ 0 := Nat.cast_ne_zero.2 (NeZero.ne N)
-  set F : (Link L → ZMod N) → ℝ := fun σ ↦ if σ l = 0 then 0 else ‖ψ σ‖ ^ 2 with hF
-  set C : ZMod N → (Link L → ZMod N) → ℝ := fun a σ ↦
+  set F : (TorusLink L → ZMod N) → ℝ := fun σ ↦ if σ l = 0 then 0 else ‖ψ σ‖ ^ 2 with hF
+  set C : ZMod N → (TorusLink L → ZMod N) → ℝ := fun a σ ↦
     if σ l = 0 then 0 else (star (ψ σ) * ψ (σ - bd μ ν r a)).re with hC
-  have hl (a : ZMod N) (σ : Link L → ZMod N) : (σ - bd μ ν r a) l = σ l := by
+  have hl (a : ZMod N) (σ : TorusLink L → ZMod N) : (σ - bd μ ν r a) l = σ l := by
     have : bd μ ν r a l = 0 := bd_third h.1 h.2.1 r l.1 a
     rw [Pi.sub_apply, this, sub_zero]
   have hshift (a : ZMod N) : ∑ σ, F (σ - bd μ ν r a) = ∑ σ, F σ :=
@@ -225,7 +230,7 @@ lemma re_term {l : Link L} {μ ν : Fin 3} {r : Site L} (h : Perp l μ ν r) (ψ
       rw [mul_sub, Complex.sub_re, mul_left_comm, mul_sum, ← Complex.ofReal_natCast,
         ← Complex.ofReal_inv, Complex.re_ofReal_mul, Complex.re_sum, Complex.star_def,
         Complex.conj_mul', ← Complex.ofReal_pow, Complex.ofReal_re]
-  have e2 (a : ZMod N) (σ : Link L → ZMod N) :
+  have e2 (a : ZMod N) (σ : TorusLink L → ZMod N) :
       (if σ l = 0 then 0 else ‖ψ σ - ψ (σ - bd μ ν r a)‖ ^ 2) =
         F σ + F (σ - bd μ ν r a) - 2 * C a σ := by
     simp only [hF, hC, hl]
@@ -243,17 +248,20 @@ lemma re_term {l : Link L} {μ ν : Fin 3} {r : Site L} (h : Perp l μ ν r) (ψ
   field_simp
   ring
 
-lemma re_term_nonneg {l : Link L} {μ ν : Fin 3} {r : Site L} (h : Perp l μ ν r) (ψ : Wave L N) :
+lemma re_term_nonneg {l : TorusLink L} {μ ν : Fin 3} {r : TorusVertex L} (h : Perp l μ ν r)
+    (ψ : Wave L N) :
     0 ≤ (∑ σ, star (ψ σ) * term l μ ν r ψ σ).re := by
   rw [re_term h]
   refine mul_nonneg (by positivity) (sum_nonneg fun σ _ ↦ sum_nonneg fun a _ ↦ ?_)
   split_ifs <;> positivity
 
 lemma energy_eq (ψ : Wave L N) : (∑ σ, star (ψ σ) * hamiltonian L N ψ σ).re =
-    open Classical in ∑ l : Link L, ∑ d : Fin 3, ∑ r : Site L, if Perp l (d + 1) (d + 2) r then
+    open Classical in ∑ l : TorusLink L, ∑ d : Fin 3, ∑ r : TorusVertex L,
+        if Perp l (d + 1) (d + 2) r then
       (∑ σ, star (ψ σ) * term l (d + 1) (d + 2) r ψ σ).re else 0 := by
   classical
-  have e (σ : Link L → ZMod N) : hamiltonian L N ψ σ = ∑ l : Link L, ∑ d : Fin 3, ∑ r : Site L,
+  have e (σ : TorusLink L → ZMod N) : hamiltonian L N ψ σ = ∑ l : TorusLink L, ∑ d : Fin 3,
+      ∑ r : TorusVertex L,
       if Perp l (d + 1) (d + 2) r then term l (d + 1) (d + 2) r ψ σ else 0 := by
     simp only [hamiltonian, LinearMap.sum_apply, Finset.sum_apply]
     refine sum_congr rfl fun l _ ↦ sum_congr rfl fun d _ ↦ sum_congr rfl fun r _ ↦ ?_
@@ -277,19 +285,20 @@ theorem energy_nonneg (ψ : Wave L N) : 0 ≤ (∑ σ, star (ψ σ) * hamiltonia
 /-- A state has energy zero if and only if its values are equal on configurations related by a
 move; compare arXiv:2409.10612, eq. (psi-relation). -/
 theorem mem_ker_hamiltonian {ψ : Wave L N} : ψ ∈ LinearMap.ker (hamiltonian L N) ↔
-    ∀ σ τ : Link L → ZMod N, Step σ τ → ψ σ = ψ τ := by
+    ∀ σ τ : TorusLink L → ZMod N, Step σ τ → ψ σ = ψ τ := by
   classical
   constructor
   · intro hψ
     have h0 : (∑ σ, star (ψ σ) * hamiltonian L N ψ σ).re = 0 := by
       rw [LinearMap.mem_ker.1 hψ]; simp
     rw [energy_eq] at h0
-    have hnn (l : Link L) (d : Fin 3) (r : Site L) : 0 ≤ if Perp l (d + 1) (d + 2) r then
+    have hnn (l : TorusLink L) (d : Fin 3) (r : TorusVertex L) : 0 ≤ if Perp l (d + 1) (d
+        + 2) r then
         (∑ σ, star (ψ σ) * term l (d + 1) (d + 2) r ψ σ).re else 0 := by
       split_ifs with h
       exacts [re_term_nonneg h ψ, le_rfl]
-    have key {d : Fin 3} {r : Site L} {l : Link L} (h : Perp l (d + 1) (d + 2) r)
-        (σ : Link L → ZMod N) (hσ : σ l ≠ 0) (a : ZMod N) :
+    have key {d : Fin 3} {r : TorusVertex L} {l : TorusLink L} (h : Perp l (d + 1) (d + 2) r)
+        (σ : TorusLink L → ZMod N) (hσ : σ l ≠ 0) (a : ZMod N) :
         ψ σ = ψ (σ - bd (d + 1) (d + 2) r a) := by
       have h1 := (sum_eq_zero_iff_of_nonneg fun l _ ↦ sum_nonneg fun d _ ↦ sum_nonneg fun r _ ↦
         hnn l d r).1 h0 l (mem_univ _)
@@ -299,7 +308,7 @@ theorem mem_ker_hamiltonian {ψ : Wave L N} : ψ ∈ LinearMap.ker (hamiltonian 
       rw [ite_eq_left h, re_term h] at h3
       have hN : (2 * N : ℝ)⁻¹ ≠ 0 :=
         inv_ne_zero (mul_ne_zero two_ne_zero (Nat.cast_ne_zero.2 (NeZero.ne N)))
-      have hnn' (σ : Link L → ZMod N) (a : ZMod N) : (0 : ℝ) ≤ if σ l = 0 then 0 else
+      have hnn' (σ : TorusLink L → ZMod N) (a : ZMod N) : (0 : ℝ) ≤ if σ l = 0 then 0 else
           ‖ψ σ - ψ (σ - bd (d + 1) (d + 2) r a)‖ ^ 2 := by split_ifs <;> positivity
       have h4 := (sum_eq_zero_iff_of_nonneg fun σ _ ↦ sum_nonneg fun a _ ↦ hnn' σ a).1
         ((mul_eq_zero.1 h3).resolve_left hN) σ (mem_univ _)
@@ -337,19 +346,20 @@ theorem mem_ker_hamiltonian {ψ : Wave L N} : ψ ∈ LinearMap.ker (hamiltonian 
 /-! ### The dimension -/
 
 /-- The chain with the flux `w i` along the axis `i`. -/
-def axes (w : Fin 3 → ZMod N) : Link L → ZMod N :=
+def axes (w : Fin 3 → ZMod N) : TorusLink L → ZMod N :=
   fun l ↦ if ∀ j, j ≠ l.2 → l.1 j = 0 then w l.2 else 0
 
 omit [NeZero N] in
-lemma axes_mem_cycles (w : Fin 3 → ZMod N) : (axes w : Link L → ZMod N) ∈ cycles L (ZMod N) := by
+lemma axes_mem_cycles (w : Fin 3 → ZMod N) :
+    (axes w : TorusLink L → ZMod N) ∈ cycles L (ZMod N) := by
   refine sum_mem_cycles fun v ↦ sum_eq_zero fun i _ ↦ ?_
-  have : (∀ j, j ≠ i → (v - u i : Site L) j = 0) ↔ ∀ j, j ≠ i → v j = 0 :=
+  have : (∀ j, j ≠ i → (v - u i : TorusVertex L) j = 0) ↔ ∀ j, j ≠ i → v j = 0 :=
     forall₂_congr fun j hj ↦ by simp [u_ne hj]
   simp only [axes, this, sub_self]
 
 omit [NeZero N] in
 lemma winding_axes (w : Fin 3 → ZMod N) (i : Fin 3) :
-    winding i (axes w : Link L → ZMod N) = w i := by
+    winding i (axes w : TorusLink L → ZMod N) = w i := by
   rw [winding, sum_eq_single 0]
   · simp [axes]
   · intro v _ hv
@@ -362,12 +372,12 @@ lemma winding_axes (w : Fin 3 → ZMod N) (i : Fin 3) :
   · simp
 
 omit [NeZero N] in
-lemma winding_zero (i : Fin 3) : winding i (0 : Link L → ZMod N) = 0 := by simp [winding]
+lemma winding_zero (i : Fin 3) : winding i (0 : TorusLink L → ZMod N) = 0 := by simp [winding]
 
 omit [NeZero N] in
 /-- Every winding is that of a nonzero chain without divergence. -/
 lemma exists_representative (hL : Wide L) (hN : 2 ≤ N) (w : Fin 3 → ZMod N) :
-    ∃ σ : Link L → ZMod N, σ ∈ cycles L (ZMod N) ∧ σ ≠ 0 ∧ ∀ i, winding i σ = w i := by
+    ∃ σ : TorusLink L → ZMod N, σ ∈ cycles L (ZMod N) ∧ σ ≠ 0 ∧ ∀ i, winding i σ = w i := by
   have : Fact (1 < N) := ⟨hN⟩
   by_cases hw : w = 0
   · obtain ⟨r', l, -, hl⟩ := exists_disjoint (A := ZMod N) hL (μ := 0) (ν := 1) (by decide) 0
@@ -377,7 +387,8 @@ lemma exists_representative (hL : Wide L) (hN : 2 ≤ N) (w : Fin 3 → ZMod N) 
   · refine ⟨axes w, axes_mem_cycles w, fun h ↦ hw (funext fun i ↦ ?_), winding_axes w⟩
     rw [← winding_axes (L := L) w i, h, winding_zero]; rfl
 
-lemma eq_of_rel {ψ : Wave L N} (h : ψ ∈ LinearMap.ker (hamiltonian L N)) {σ τ : Link L → ZMod N}
+lemma eq_of_rel {ψ : Wave L N} (h : ψ ∈ LinearMap.ker (hamiltonian L N))
+    {σ τ : TorusLink L → ZMod N}
     (hr : Rel σ τ) : ψ σ = ψ τ := by
   induction hr with
   | rel σ τ h' => exact mem_ker_hamiltonian.1 h σ τ h'
@@ -387,7 +398,7 @@ lemma eq_of_rel {ψ : Wave L N} (h : ψ ∈ LinearMap.ker (hamiltonian L N)) {σ
 
 omit [∀ i, NeZero (L i)] [NeZero N] in
 /-- A move neither starts nor ends at zero. -/
-lemma Step.ne_zero {σ τ : Link L → ZMod N} (h : Step σ τ) : σ ≠ 0 ∧ τ ≠ 0 := by
+lemma Step.ne_zero {σ τ : TorusLink L → ZMod N} (h : Step σ τ) : σ ≠ 0 ∧ τ ≠ 0 := by
   obtain ⟨μ, ν, r, a, l, -, h, hσ, rfl⟩ := h
   refine ⟨fun h' ↦ hσ (by rw [h']; rfl), fun h' ↦ hσ ?_⟩
   have := congrFun h' l

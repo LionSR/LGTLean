@@ -17,6 +17,7 @@ basis of the Fock space (`LGT.YangMills.MatterSites.isMatterClass_hole`,
 `LGT.YangMills.MatterSites.nonempty_equiv_conjRep_quarkRep`).
 -/
 
+open LGT.FermionFock (holeSign holeSign_mul_self)
 open Matrix ManyBody Module LGT.CompactGroup
 
 noncomputable section
@@ -41,41 +42,35 @@ theorem isMatterClass_quark :
   simp only [h2]
   exact h1
 
-variable (n) in
-/-- The sign of `ψ_a |full⟩` in the basis of the Fock space. -/
-def fullSign (a : n) : ℂ := FermionFock.insertSign a (Finset.univ.erase a)
-
-theorem fullSign_mul_self (a : n) : fullSign n a * fullSign n a = 1 :=
-  FermionFock.insertSign_mul_self (Finset.notMem_erase a _)
-
-theorem star_fullSign (a : n) : star (fullSign n a) = fullSign n a :=
+theorem star_fullSign (a : n) : star (holeSign a) = holeSign a :=
   FermionFock.star_insertSign _ _
 
 /-- The state with one hole. -/
 theorem basis_erase_eq (a : n) : FermionFock.basis n (Finset.univ.erase a) =
-    fullSign n a • FermionFock.c a (FermionFock.basis n Finset.univ) := by
+    holeSign a • FermionFock.c a (FermionFock.basis n Finset.univ) := by
   rw [FermionFock.c_basis_of_mem (Finset.mem_univ a), smul_smul]
-  change _ = (fullSign n a * fullSign n a) • _
-  rw [fullSign_mul_self, one_smul]
+  change _ = (holeSign a * holeSign a) • _
+  rw [holeSign_mul_self, one_smul]
 
 private theorem signs_mul_self :
-    diagonal (fullSign n) * diagonal (fullSign n) = (1 : Matrix n n ℂ) := by
+    diagonal (holeSign : n → ℂ) * diagonal (holeSign : n → ℂ) = (1 : Matrix n n ℂ) := by
   rw [diagonal_mul_diagonal, ← diagonal_one]
-  exact congrArg diagonal (funext fullSign_mul_self)
+  exact congrArg diagonal (funext holeSign_mul_self)
 
 variable (D) in
 /-- **The representation of the states with one hole.** -/
 def holeRep : G →* Matrix n n ℂ where
-  toFun g := diagonal (fullSign n) * conjRep D g * diagonal (fullSign n)
+  toFun g := diagonal (holeSign : n → ℂ) * conjRep D g * diagonal (holeSign : n → ℂ)
   map_one' := by rw [map_one, Matrix.mul_one, signs_mul_self]
   map_mul' g h := by
-    calc _ = diagonal (fullSign n) * conjRep D g * 1 * conjRep D h * diagonal (fullSign n) := by
+    calc _ = diagonal (holeSign : n → ℂ) * conjRep D g * 1 * conjRep D h *
+        diagonal (holeSign : n → ℂ) := by
           rw [map_mul, Matrix.mul_one, Matrix.mul_assoc (diagonal _) (conjRep D g)]
       _ = _ := by rw [← signs_mul_self]; simp only [Matrix.mul_assoc]
 
 theorem holeRep_apply (g : G) (a a' : n) :
-    holeRep D g a' a = fullSign n a' * star (D g a' a) * fullSign n a := by
-  change (diagonal (fullSign n) * conjRep D g * diagonal (fullSign n)) a' a = _
+    holeRep D g a' a = holeSign a' * star (D g a' a) * holeSign a := by
+  change (diagonal (holeSign : n → ℂ) * conjRep D g * diagonal (holeSign : n → ℂ)) a' a = _
   rw [mul_diagonal, diagonal_mul, conjRep_apply]
 
 /-- **The states with one hole** transform by `holeRep D`. -/
@@ -90,11 +85,11 @@ theorem isMatterClass_hole (hU : ∀ g, D g ∈ unitaryGroup n ℂ) (hdet : ∀ 
   refine Finset.sum_congr rfl fun a' _ ↦ ?_
   rw [holeRep_apply, basis_erase_eq, smul_smul, smul_smul]
   congr 1
-  linear_combination (-fullSign n a * star (D h a' a)) * fullSign_mul_self a'
+  linear_combination (-holeSign a * star (D h a' a)) * holeSign_mul_self a'
 
 theorem holeRep_mem_unitaryGroup (hU : ∀ g, D g ∈ unitaryGroup n ℂ) (g : G) :
     holeRep D g ∈ unitaryGroup n ℂ := by
-  have h1 : diagonal (fullSign n) ∈ unitaryGroup n ℂ := by
+  have h1 : diagonal (holeSign : n → ℂ) ∈ unitaryGroup n ℂ := by
     refine Matrix.mem_unitaryGroup_iff.2 ?_
     rw [star_eq_conjTranspose, diagonal_conjTranspose]
     refine Eq.trans ?_ signs_mul_self
@@ -104,8 +99,8 @@ theorem holeRep_mem_unitaryGroup (hU : ∀ g, D g ∈ unitaryGroup n ℂ) (g : G
 
 /-- An intertwiner of the hole and the complex conjugate of `D`. -/
 theorem holeRep_mul_diagonal (g : G) :
-    holeRep D g * diagonal (fullSign n) = diagonal (fullSign n) * conjRep D g := by
-  change diagonal (fullSign n) * conjRep D g * diagonal (fullSign n) * _ = _
+    holeRep D g * diagonal (holeSign : n → ℂ) = diagonal (holeSign : n → ℂ) * conjRep D g := by
+  change diagonal (holeSign : n → ℂ) * conjRep D g * diagonal (holeSign : n → ℂ) * _ = _
   rw [Matrix.mul_assoc _ (diagonal _) (diagonal _), signs_mul_self, Matrix.mul_one]
 
 theorem isIrreducible_holeRep [Nonempty n] (hU : ∀ g, D g ∈ unitaryGroup n ℂ)
@@ -113,7 +108,7 @@ theorem isIrreducible_holeRep [Nonempty n] (hU : ∀ g, D g ∈ unitaryGroup n �
     (mulVecRepresentation (holeRep D)).IsIrreducible := by
   have := isIrreducible_conjRep hU h
   refine isIrreducible_of_forall_commute _ (holeRep_mem_unitaryGroup hU) fun X hX ↦ ?_
-  set S : Matrix n n ℂ := diagonal (fullSign n) with hS
+  set S : Matrix n n ℂ := diagonal (holeSign : n → ℂ) with hS
   have hSS : S * S = 1 := signs_mul_self
   obtain ⟨c, hc⟩ := FiniteFourier.mem_range_scalar_of_isIrreducible (conjRep D) (X := S * X * S)
     fun g ↦ by
@@ -166,20 +161,20 @@ theorem nonempty_equiv_conjRep_quarkRep [Nonempty n] (hU : ∀ g, D g ∈ unitar
     (h : (mulVecRepresentation D).IsIrreducible) (full : Bool) :
     Nonempty ((mulVecRepresentation (conjRep (quarkRep D full))).Equiv
       (mulVecRepresentation (quarkRep D (!full)))) := by
-  have hS : diagonal (fullSign n) ≠ (0 : Matrix n n ℂ) := fun h0 ↦ by
+  have hS : diagonal (holeSign : n → ℂ) ≠ (0 : Matrix n n ℂ) := fun h0 ↦ by
     have h1 := signs_mul_self (n := n)
     rw [h0, Matrix.zero_mul] at h1
     exact zero_ne_one h1
   refine nonempty_equiv_of_mul_eq (isIrreducible_conjRep (quarkRep_mem_unitaryGroup hU full)
     (isIrreducible_quarkRep hU h full)) (isIrreducible_quarkRep hU h _)
-    (F := diagonal (fullSign n)) (fun g ↦ ?_) hS
+    (F := diagonal (holeSign : n → ℂ)) (fun g ↦ ?_) hS
   cases full
   · exact holeRep_mul_diagonal g
   · change D g * _ = _ * conjRep (holeRep D) g
     ext a a'
     rw [mul_diagonal, diagonal_mul, conjRep_apply, holeRep_apply, star_mul', star_mul', star_star,
       star_fullSign, star_fullSign]
-    linear_combination (-D g a a' * fullSign n a') * fullSign_mul_self a
+    linear_combination (-D g a a' * holeSign a') * holeSign_mul_self a
 
 theorem quarkState_injective (full : Bool) : Function.Injective (quarkState (n := n) full) := by
   intro a a' h

@@ -32,7 +32,7 @@ not on `L`. The theorems are the library's own; the input on projected entangled
 described in `LGTLean/States/GroundStatePEPS/PolynomialPEPS.lean`.
 
 Sources of the Hamiltonians: arXiv:1503.02312, `eq:abKS` (line 726), and the `ℤ_N` theory
-of `LGTLean/Examples/ZNLimit.lean`.
+of `LGTLean/Models/PureFlux/ZNLimit.lean`.
 -/
 
 open Finset ManyBody Matrix Real

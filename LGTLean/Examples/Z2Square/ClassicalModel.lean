@@ -318,7 +318,7 @@ theorem coupledWeight_eq_prod_step (hL : 1 < L) (hn : 0 < n) (κ b J s : ℝ)
     rw [spin_plaquette hN]
     change sgnR (σ (atTime v z, 0)) * sgnR (σ (torusShift (atTime v z) 0, 1)) *
       sgnR (σ (torusShift (atTime v z) 1, 0)) * sgnR (σ (atTime v z, 1)) = _
-    rw [torusShift_zero, torusShift_one, plaquetteSign, sgnR_mul', sgnR_mul', sgnR_mul']
+    rw [torusShift_zero, torusShift_one, plaquetteSign, sgnR_mul, sgnR_mul, sgnR_mul]
     rfl
   have p0 : ∀ v z, spin (torusSet (timeSides L n) (.inl (atTime v z, 0))) σ =
       sgnR (gaugeAct (Λ := squareTorus L) (timePart σ z) (spacePart σ z) (v, true) *
@@ -326,7 +326,7 @@ theorem coupledWeight_eq_prod_step (hL : 1 < L) (hn : 0 < n) (κ b J s : ℝ)
     rw [spin_plaquette hN]
     change sgnR (σ (atTime v z, 1)) * sgnR (σ (torusShift (atTime v z) 1, 2)) *
       sgnR (σ (torusShift (atTime v z) 2, 1)) * sgnR (σ (atTime v z, 2)) = _
-    rw [torusShift_one, torusShift_two, gaugeAct, sgnR_mul', sgnR_mul', sgnR_mul',
+    rw [torusShift_one, torusShift_two, gaugeAct, sgnR_mul, sgnR_mul, sgnR_mul,
       Int.units_inv_eq_self]
     change _ = sgnR (σ (atTime v z, 2)) * sgnR (σ (atTime v z, 1)) *
       sgnR (σ (atTime (v.1, v.2 + 1) z, 2)) * sgnR (σ (atTime v (z + 1), 1))
@@ -337,7 +337,7 @@ theorem coupledWeight_eq_prod_step (hL : 1 < L) (hn : 0 < n) (κ b J s : ℝ)
     rw [spin_plaquette hN]
     change sgnR (σ (atTime v z, 2)) * sgnR (σ (torusShift (atTime v z) 2, 0)) *
       sgnR (σ (torusShift (atTime v z) 0, 2)) * sgnR (σ (atTime v z, 0)) = _
-    rw [torusShift_zero, torusShift_two, gaugeAct, sgnR_mul', sgnR_mul', sgnR_mul',
+    rw [torusShift_zero, torusShift_two, gaugeAct, sgnR_mul, sgnR_mul, sgnR_mul,
       Int.units_inv_eq_self]
     change _ = sgnR (σ (atTime v z, 2)) * sgnR (σ (atTime v z, 0)) *
       sgnR (σ (atTime (v.1 + 1, v.2) z, 2)) * sgnR (σ (atTime v (z + 1), 0))
@@ -543,6 +543,10 @@ def boxCenter (R m : ℕ) : BoxVertex (boxSides R m)
   | 2 => ⟨R * (m + 1), by
       change R * (m + 1) < 2 * R * (m + 1) + 1
       nlinarith [Nat.zero_le (R * (m + 1))]⟩
+
+/-- The corner of the box around the vertex `v` at the time `z`. -/
+def boxOrigin (R m : ℕ) (v : ZMod L × ZMod L) (z : Fin (n + 1)) : TorusVertex (timeSides L n) :=
+  fun j ↦ atTime v z j - ((boxCenter R m j : ℕ) : ZMod _)
 
 /-- The link in space in the middle of the box. -/
 def centerLink {R : ℕ} (hR : 0 < R) (m : ℕ) (d : Bool) : BoxLink (boxSides R m) :=

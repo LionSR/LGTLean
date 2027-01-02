@@ -58,7 +58,7 @@ theorem sum_sq_norm_ampliation (O : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)) (f : 
   have h3 : Summable fun y ↦ ‖O (sliceL2 e y f)‖ ^ 2 :=
     Summable.of_nonneg_of_le (fun _ ↦ sq_nonneg _) h2 h1.summable
   have h4 : ∀ y, HasSum (fun x ↦ ‖O (sliceL2 e y f) x‖ ^ 2) (‖O (sliceL2 e y f)‖ ^ 2) :=
-    fun y ↦ hasSum_norm_sq _
+    fun y ↦ LGT.FluxTail.hasSum_norm_sq _
   have h5 : Summable fun q : Y × X ↦ ‖O (sliceL2 e q.1 f) q.2‖ ^ 2 :=
     (summable_prod_of_nonneg fun _ ↦ sq_nonneg _).2 ⟨fun y ↦ (h4 y).summable,
       h3.congr fun y ↦ (h4 y).tsum_eq.symm⟩
@@ -86,7 +86,7 @@ def ampliationCLM (O : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)) : ℓ²(Z, ℂ) �
       obtain ⟨t, ht, h⟩ := sum_sq_norm_ampliation e O f
       refine le_of_sq_le_sq ?_ (by positivity)
       refine le_trans (le_of_eq ?_) ht
-      exact (hasSum_norm_sq _).unique h
+      exact (LGT.FluxTail.hasSum_norm_sq _).unique h
 
 @[simp]
 theorem sliceL2_ampliationCLM (O : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)) (f : ℓ²(Z, ℂ)) (y : Y) :

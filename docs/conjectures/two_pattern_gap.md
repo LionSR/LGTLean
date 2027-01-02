@@ -157,7 +157,7 @@ sums of 2.4; the last step after Theorem A; 3.2. Not checked in detail: 3.3, and
 
 diagonal in the quark numbers, also at coloured vertices. **In Lean** for `SU(N)`, `N ≥ 3`, on the untruncated link
 space: `P T_e² P = (|t|²/N) [n_x (N - n_y) + n_y (N - n_x)] P` (`LGTLean/Reduction/SecondOrderHopping.lean`,
-`corner_hopTerm_mul_hopTerm`; the integrals in `LGTLean/Examples/SpecialUnitarySecondOrder.lean`), and `w_e = 0` on `(0, N)`, `(N, 0)`
+`corner_hopTerm_mul_hopTerm`; the integrals in `LGTLean/Models/YangMills/SpecialUnitarySecondOrder.lean`), and `w_e = 0` on `(0, N)`, `(N, 0)`
 only, `w_e ≥ 1/N` otherwise (`inv_le_wallEnergy`). The first generator is explicit, `S_e = E₁⁻¹ (T_e P_e - P_e T_e)` with
 `[H_E, S_e] = T_e P_e + P_e T_e` on the whole space (`LGTLean/Reduction/HoppingGenerator.lean`, `electric_lie_hopGenerator`). The steps and
 their bounds are in Lean as well, see the end of this section.

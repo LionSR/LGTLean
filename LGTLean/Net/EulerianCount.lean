@@ -3,6 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import LGTLean.Net.Elementary
 import LGTLean.Net.EulerianRelations
 import Mathlib.GroupTheory.Perm.Cycle.Basic
 import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
@@ -44,6 +45,8 @@ open Finset
 noncomputable section
 
 namespace ManyBody.EulerianState
+
+open LGT (flipDir complexSign flipDir_flipDir flipDir_ne)
 
 /-- **Two involutions without fixed points can be coloured with two colours**: there is a function
 that both of them negate. -/
@@ -98,10 +101,6 @@ theorem exists_colouring_of_involutive {D : Type*} {ι τ : D → D} (hι : Func
 
 variable {V E : Type*} [Fintype V] [DecidableEq V] [Fintype E]
 
-/-- The other end of the same edge. -/
-def flip (d : E × Bool) : E × Bool :=
-  (d.1, !d.2)
-
 /-- The vertex of an edge end. -/
 def at' (ends : E → Bool → V) (d : E × Bool) : V :=
   ends d.1 d.2
@@ -109,15 +108,6 @@ def at' (ends : E → Bool → V) (d : E × Bool) : V :=
 /-- **A graph with four edge ends at every vertex.** -/
 def IsFourRegular (ends : E → Bool → V) : Prop :=
   ∀ v, #{d : E × Bool | at' ends d = v} = 4
-
-omit [Fintype E] in
-theorem flip_flip (d : E × Bool) : flip (flip d) = d := by
-  simp [flip]
-
-omit [Fintype E] in
-theorem flip_ne (d : E × Bool) : flip d ≠ d := by
-  intro h
-  simpa [flip] using congrArg Prod.snd h
 
 section
 
@@ -127,7 +117,7 @@ omit [Fintype V] in
 /-- A colouring of the edge ends by two pairings defines a balanced orientation. -/
 theorem isBalanced_of_colouring (h4 : IsFourRegular ends) {τ : E × Bool → E × Bool}
     (hτ : ∀ d, τ (τ d) = d) (hat : ∀ d, at' ends (τ d) = at' ends d) {χ : E × Bool → Bool}
-    (h1 : ∀ d, χ (flip d) = !χ d) (h2 : ∀ d, χ (τ d) = !χ d) :
+    (h1 : ∀ d, χ (flipDir d) = !χ d) (h2 : ∀ d, χ (τ d) = !χ d) :
     IsBalanced ends fun e ↦ χ (e, true) := by
   intro v
   have h3 : #{d : E × Bool | at' ends d = v ∧ χ d = true} =
@@ -146,7 +136,7 @@ theorem isBalanced_of_colouring (h4 : IsFourRegular ends) {τ : E × Bool → E 
     have h7 (e : E) : χ (e, χ (e, true)) = true := by
       cases h : χ (e, true)
       · have := h1 (e, true)
-        simpa [flip, h] using this
+        simpa [flipDir, h] using this
       · exact h
     refine card_nbij' (fun e ↦ (e, χ (e, true))) Prod.fst ?_ ?_ (fun _ _ ↦ rfl) ?_
     · intro e he
@@ -157,7 +147,7 @@ theorem isBalanced_of_colouring (h4 : IsFourRegular ends) {τ : E × Bool → E 
       have hb : χ (e, true) = b := by
         cases b
         · have := h1 (e, true)
-          simp only [flip, Bool.not_true, hd.2] at this
+          simp only [flipDir, Bool.not_true, hd.2] at this
           simpa using this.symm
         · exact hd.2
       refine mem_coe.mpr (mem_filter.mpr ⟨mem_univ _, ?_⟩)
@@ -167,29 +157,29 @@ theorem isBalanced_of_colouring (h4 : IsFourRegular ends) {τ : E × Bool → E 
       have hd : at' ends (e, b) = v ∧ χ (e, b) = true := by simpa using hd
       cases b
       · have := h1 (e, true)
-        simp only [flip, Bool.not_true, hd.2] at this
+        simp only [flipDir, Bool.not_true, hd.2] at this
         simp [show χ (e, true) = false by simpa using this.symm]
       · simp [hd.2]
   exact h6.trans (by omega)
 
 /-- A function on the edges, as an antisymmetric function on the edge ends. -/
 def onEnds (β : E → ℂ) (d : E × Bool) : ℂ :=
-  β d.1 * dir d.2
+  β d.1 * complexSign d.2
 
 omit [Fintype E] [DecidableEq E] in
-theorem onEnds_flip (β : E → ℂ) (d : E × Bool) : onEnds β (flip d) = -onEnds β d := by
+theorem onEnds_flip (β : E → ℂ) (d : E × Bool) : onEnds β (flipDir d) = -onEnds β d := by
   rcases d with ⟨e, b⟩
-  cases b <;> simp [onEnds, flip, dir]
+  cases b <;> simp [onEnds, flipDir, complexSign]
 
 omit [DecidableEq E] in
-theorem two_mul_sum_dir (β : E → ℂ) {χ : E × Bool → Bool} (h1 : ∀ d, χ (flip d) = !χ d) :
-    2 * ∑ e, β e * dir (χ (e, true)) = ∑ d, onEnds β d * dir (χ d) := by
+theorem two_mul_sum_dir (β : E → ℂ) {χ : E × Bool → Bool} (h1 : ∀ d, χ (flipDir d) = !χ d) :
+    2 * ∑ e, β e * complexSign (χ (e, true)) = ∑ d, onEnds β d * complexSign (χ d) := by
   rw [Fintype.sum_prod_type, mul_sum]
   refine sum_congr rfl fun e _ ↦ ?_
   have := h1 (e, true)
-  simp only [flip, Bool.not_true] at this
+  simp only [flipDir, Bool.not_true] at this
   rw [Fintype.sum_bool, this]
-  cases χ (e, true) <;> simp [onEnds, dir] <;> ring
+  cases χ (e, true) <;> simp [onEnds, complexSign] <;> ring
 
 omit [Fintype V] in
 /-- Four edge ends can be paired in such a way that two given ones form a pair. -/
@@ -245,7 +235,7 @@ variable (ends) in
 /-- A walk from `u` to `v` with a given number of steps and a given sum of `β`. -/
 inductive Walk (β : E → ℂ) : V → V → ℕ → ℂ → Prop
   | nil (v : V) : Walk β v v 0 0
-  | cons (d : E × Bool) {v : V} {k : ℕ} {s : ℂ} (h : Walk β (at' ends (flip d)) v k s) :
+  | cons (d : E × Bool) {v : V} {k : ℕ} {s : ℂ} (h : Walk β (at' ends (flipDir d)) v k s) :
       Walk β (at' ends d) v (k + 1) (onEnds β d + s)
 
 variable {β : E → ℂ}
@@ -265,9 +255,9 @@ theorem Walk.reverse {u v : V} {k : ℕ} {s : ℂ} (h : Walk ends β u v k s) :
   induction h with
   | nil v => simpa using Walk.nil v
   | @cons d v k s _ ih =>
-    have h1 : Walk ends β (at' ends (flip d)) (at' ends d) 1 (-onEnds β d) := by
-      have h2 := Walk.cons (ends := ends) (β := β) (flip d) (Walk.nil _)
-      rwa [flip_flip, onEnds_flip, add_zero] at h2
+    have h1 : Walk ends β (at' ends (flipDir d)) (at' ends d) 1 (-onEnds β d) := by
+      have h2 := Walk.cons (ends := ends) (β := β) (flipDir d) (Walk.nil _)
+      rwa [flipDir_flipDir, onEnds_flip, add_zero] at h2
     have := ih.append h1
     rwa [show -s + -onEnds β d = -(onEnds β d + s) by ring] at this
 
@@ -275,9 +265,9 @@ omit [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E] in
 /-- The steps of a walk. -/
 theorem Walk.exists_steps {u v : V} {k : ℕ} {s : ℂ} (h : Walk ends β u v k s) :
     k = 0 ∧ u = v ∧ s = 0 ∨ 0 < k ∧ ∃ d : ℕ → E × Bool,
-      (∀ i, i + 1 < k → at' ends (flip (d i)) = at' ends (d (i + 1))) ∧
+      (∀ i, i + 1 < k → at' ends (flipDir (d i)) = at' ends (d (i + 1))) ∧
       ∑ i ∈ range k, onEnds β (d i) = s ∧
-      at' ends (d 0) = u ∧ at' ends (flip (d (k - 1))) = v := by
+      at' ends (d 0) = u ∧ at' ends (flipDir (d (k - 1))) = v := by
   induction h with
   | nil v => exact Or.inl ⟨rfl, rfl, rfl⟩
   | @cons d v k s _ ih =>
@@ -296,11 +286,11 @@ theorem Walk.exists_steps {u v : V} {k : ℕ} {s : ℂ} (h : Walk ends β u v k 
 omit [DecidableEq V] [Fintype V] [Fintype E] [DecidableEq E] in
 /-- **A shortest closed walk with a nonzero sum visits no vertex twice.** -/
 theorem exists_simple (h : ∃ k, 0 < k ∧ ∃ d : ℕ → E × Bool,
-      (∀ i, i + 1 < k → at' ends (flip (d i)) = at' ends (d (i + 1))) ∧
-      at' ends (flip (d (k - 1))) = at' ends (d 0) ∧ ∑ i ∈ range k, onEnds β (d i) ≠ 0) :
+      (∀ i, i + 1 < k → at' ends (flipDir (d i)) = at' ends (d (i + 1))) ∧
+      at' ends (flipDir (d (k - 1))) = at' ends (d 0) ∧ ∑ i ∈ range k, onEnds β (d i) ≠ 0) :
     ∃ k, 0 < k ∧ ∃ d : ℕ → E × Bool,
-      (∀ i, i + 1 < k → at' ends (flip (d i)) = at' ends (d (i + 1))) ∧
-      at' ends (flip (d (k - 1))) = at' ends (d 0) ∧ ∑ i ∈ range k, onEnds β (d i) ≠ 0 ∧
+      (∀ i, i + 1 < k → at' ends (flipDir (d i)) = at' ends (d (i + 1))) ∧
+      at' ends (flipDir (d (k - 1))) = at' ends (d 0) ∧ ∑ i ∈ range k, onEnds β (d i) ≠ 0 ∧
       ∀ i j, i < j → j < k → at' ends (d i) ≠ at' ends (d j) := by
   classical
   obtain ⟨hk, d, h1, h2, h3⟩ := Nat.find_spec h
@@ -365,7 +355,7 @@ theorem exists_simple (h : ∃ k, 0 < k ∧ ∃ d : ℕ → E × Bool,
 omit [Fintype V] in
 /-- **The sum over a closed walk** of a function that vanishes on all balanced orientations. -/
 theorem sum_closed_eq_zero (h4 : IsFourRegular ends)
-    (hβ : ∀ S, IsBalanced ends S → ∑ e, β e * dir (S e) = 0) {v : V} {k : ℕ} {s : ℂ}
+    (hβ : ∀ S, IsBalanced ends S → ∑ e, β e * complexSign (S e) = 0) {v : V} {k : ℕ} {s : ℂ}
     (h : Walk ends β v v k s) : s = 0 := by
   classical
   by_contra hs
@@ -376,7 +366,7 @@ theorem sum_closed_eq_zero (h4 : IsFourRegular ends)
   -- the next step on the cycle
   set nx : ℕ → ℕ := fun i ↦ if i + 1 < k then i + 1 else 0 with hnx
   have hnxk (i : ℕ) : nx i < k := by simp only [hnx]; split_ifs <;> omega
-  have hstep (i : ℕ) (hi : i < k) : at' ends (flip (d i)) = at' ends (d (nx i)) := by
+  have hstep (i : ℕ) (hi : i < k) : at' ends (flipDir (d i)) = at' ends (d (nx i)) := by
     by_cases h5 : i + 1 < k
     · simpa [hnx, h5] using h1 i h5
     · simp only [hnx, h5, ite_false]
@@ -387,32 +377,32 @@ theorem sum_closed_eq_zero (h4 : IsFourRegular ends)
       i = j := by
     rcases lt_trichotomy i j with h5 | h5 | h5
     exacts [absurd hij (hinj i j h5 hj), h5, absurd hij.symm (hinj j i h5 hi)]
-  have hback (i : ℕ) (hi : i < k) : flip (d i) ≠ d (nx i) := by
+  have hback (i : ℕ) (hi : i < k) : flipDir (d i) ≠ d (nx i) := by
     intro h5
     have h6 : at' ends (d i) = at' ends (d (nx (nx i))) := by
-      rw [← hstep _ (hnxk i), ← h5, flip_flip]
+      rw [← hstep _ (hnxk i), ← h5, flipDir_flipDir]
     have h7 := hinj' hi (hnxk _) h6
     have h8 : k = 1 ∨ k = 2 := by
       simp only [hnx] at h7
       split_ifs at h7 <;> omega
     rcases h8 with rfl | rfl
     · obtain rfl : i = 0 := by omega
-      exact flip_ne _ (by simpa [hnx] using h5)
+      exact flipDir_ne _ (by simpa [hnx, -flipDir_ne] using h5)
     · apply h3
       rw [sum_range_succ, sum_range_one]
-      have h9 : flip (d 0) = d 1 := by
+      have h9 : flipDir (d 0) = d 1 := by
         rcases (by omega : i = 0 ∨ i = 1) with rfl | rfl
         · simpa [hnx] using h5
-        · have : flip (d 1) = d 0 := by simpa [hnx] using h5
-          rw [← this, flip_flip]
+        · have : flipDir (d 1) = d 0 := by simpa [hnx] using h5
+          rw [← this, flipDir_flipDir]
       rw [← h9, onEnds_flip, add_neg_cancel]
   -- the pairing at every vertex
   have hpair (u : V) : ∃ p : Equiv.Perm (E × Bool), (∀ x, p (p x) = x) ∧
       (∀ x, at' ends x = u → p x ≠ x ∧ at' ends (p x) = u) ∧
-      ∀ i, i < k → at' ends (flip (d i)) = u → p (flip (d i)) = d (nx i) := by
-    by_cases h5 : ∃ i, i < k ∧ at' ends (flip (d i)) = u
+      ∀ i, i < k → at' ends (flipDir (d i)) = u → p (flipDir (d i)) = d (nx i) := by
+    by_cases h5 : ∃ i, i < k ∧ at' ends (flipDir (d i)) = u
     · obtain ⟨i, hi, hu⟩ := h5
-      obtain ⟨p, p1, p2, p3⟩ := exists_pairing h4 u (flip (d i)) (d (nx i)) (hback i hi) hu
+      obtain ⟨p, p1, p2, p3⟩ := exists_pairing h4 u (flipDir (d i)) (d (nx i)) (hback i hi) hu
         ((hstep i hi).symm.trans hu)
       refine ⟨p, p1, p2, fun j hj hju ↦ ?_⟩
       have h6 : nx i = nx j := hinj' (hnxk i) (hnxk j) (by
@@ -432,12 +422,13 @@ theorem sum_closed_eq_zero (h4 : IsFourRegular ends)
     change p (at' ends (τ x)) (τ x) = x
     rw [hat]
     exact p1 _ x
-  have hτd (i : ℕ) (hi : i < k) : τ (flip (d i)) = d (nx i) := p3 _ i hi rfl
-  obtain ⟨χ, c1, c2⟩ := exists_colouring_of_involutive (ι := flip) (τ := τ) flip_flip hττ flip_ne
+  have hτd (i : ℕ) (hi : i < k) : τ (flipDir (d i)) = d (nx i) := p3 _ i hi rfl
+  obtain ⟨χ, c1, c2⟩ := exists_colouring_of_involutive (ι := flipDir) (τ :=
+      τ) flipDir_flipDir hττ flipDir_ne
     fun x ↦ (p2 _ x rfl).1
   -- the edge ends on the cycle
   set A : Finset (E × Bool) := (range k).image d with hA
-  set B : Finset (E × Bool) := (range k).image fun i ↦ flip (d i) with hB
+  set B : Finset (E × Bool) := (range k).image fun i ↦ flipDir (d i) with hB
   have hχ (i : ℕ) (hi : i < k) : χ (d i) = χ (d 0) := by
     induction i with
     | zero => rfl
@@ -449,25 +440,25 @@ theorem sum_closed_eq_zero (h4 : IsFourRegular ends)
     rcases Nat.eq_zero_or_pos i with rfl | h5
     · exact ⟨k - 1, by omega, by simp [hnx, show ¬ k - 1 + 1 < k by omega]⟩
     · exact ⟨i - 1, by omega, by simp [hnx, show i - 1 + 1 = i by omega, hi]⟩
-  have hABflip (x : E × Bool) : flip x ∈ A ∪ B ↔ x ∈ A ∪ B := by
-    have h5 (x : E × Bool) (hx : x ∈ A ∪ B) : flip x ∈ A ∪ B := by
+  have hABflip (x : E × Bool) : flipDir x ∈ A ∪ B ↔ x ∈ A ∪ B := by
+    have h5 (x : E × Bool) (hx : x ∈ A ∪ B) : flipDir x ∈ A ∪ B := by
       rcases mem_union.mp hx with hx | hx <;> obtain ⟨i, hi, rfl⟩ := mem_image.mp hx
-      · exact mem_union_right _ (mem_image_of_mem (fun i ↦ flip (d i)) hi)
-      · simp only [flip_flip]
+      · exact mem_union_right _ (mem_image_of_mem (fun i ↦ flipDir (d i)) hi)
+      · simp only [flipDir_flipDir]
         exact mem_union_left _ (mem_image_of_mem _ hi)
-    exact ⟨fun hx ↦ by simpa [flip_flip] using h5 _ hx, h5 x⟩
+    exact ⟨fun hx ↦ by simpa [flipDir_flipDir] using h5 _ hx, h5 x⟩
   have hABτ (x : E × Bool) : τ x ∈ A ∪ B ↔ x ∈ A ∪ B := by
     have h5 (x : E × Bool) (hx : x ∈ A ∪ B) : τ x ∈ A ∪ B := by
       rcases mem_union.mp hx with hx | hx <;> obtain ⟨i, hi, rfl⟩ := mem_image.mp hx
       · obtain ⟨j, hj, rfl⟩ := hpred i (mem_range.mp hi)
         rw [← hτd j hj, hττ]
-        exact mem_union_right _ (mem_image_of_mem (fun i ↦ flip (d i)) (mem_range.mpr hj))
+        exact mem_union_right _ (mem_image_of_mem (fun i ↦ flipDir (d i)) (mem_range.mpr hj))
       · simp only [hτd i (mem_range.mp hi)]
         exact mem_union_left _ (mem_image_of_mem _ (mem_range.mpr (hnxk i)))
     exact ⟨fun hx ↦ by simpa [hττ] using h5 _ hx, h5 x⟩
   -- the reversal of the cycle
   set χ' : E × Bool → Bool := fun x ↦ if x ∈ A ∪ B then !χ x else χ x with hχ'
-  have c1' (x : E × Bool) : χ' (flip x) = !χ' x := by
+  have c1' (x : E × Bool) : χ' (flipDir x) = !χ' x := by
     simp only [hχ', hABflip, c1]
     split_ifs <;> rfl
   have c2' (x : E × Bool) : χ' (τ x) = !χ' x := by
@@ -479,14 +470,14 @@ theorem sum_closed_eq_zero (h4 : IsFourRegular ends)
   have s4 := two_mul_sum_dir β c1'
   rw [s1, mul_zero] at s3
   rw [s2, mul_zero] at s4
-  have s5 : ∑ x ∈ A ∪ B, onEnds β x * dir (χ x) = 0 := by
-    have h5 : ∑ x, (onEnds β x * dir (χ x) - onEnds β x * dir (χ' x)) =
-        2 * ∑ x ∈ A ∪ B, onEnds β x * dir (χ x) := by
+  have s5 : ∑ x ∈ A ∪ B, onEnds β x * complexSign (χ x) = 0 := by
+    have h5 : ∑ x, (onEnds β x * complexSign (χ x) - onEnds β x * complexSign (χ' x)) =
+        2 * ∑ x ∈ A ∪ B, onEnds β x * complexSign (χ x) := by
       rw [mul_sum, ← sum_subset (subset_univ (A ∪ B)) fun x _ hx ↦ by
         simp only [hχ', hx, ite_false, sub_self]]
       refine sum_congr rfl fun x hx ↦ ?_
       simp only [hχ', hx, ite_true]
-      cases χ x <;> simp [dir] <;> ring
+      cases χ x <;> simp [complexSign] <;> ring
     rw [sum_sub_distrib, ← s3, ← s4, sub_zero] at h5
     simpa using h5.symm
   have hdisj : Disjoint A B := by
@@ -500,31 +491,31 @@ theorem sum_closed_eq_zero (h4 : IsFourRegular ends)
   rw [sum_union hdisj, hA, hB,
     sum_image fun i hi j hj hij ↦ hinj' (mem_range.mp hi) (mem_range.mp hj) (by rw [hij]),
     sum_image fun i hi j hj hij ↦ hinj' (mem_range.mp hi) (mem_range.mp hj) (by
-      have := congrArg flip hij
-      simp only [flip_flip] at this
+      have := congrArg flipDir hij
+      simp only [flipDir_flipDir] at this
       rw [this]), ← sum_add_distrib] at s5
-  have s6 : ∑ i ∈ range k, (onEnds β (d i) * dir (χ (d i)) +
-      onEnds β (flip (d i)) * dir (χ (flip (d i)))) =
-      2 * dir (χ (d 0)) * ∑ i ∈ range k, onEnds β (d i) := by
+  have s6 : ∑ i ∈ range k, (onEnds β (d i) * complexSign (χ (d i)) +
+      onEnds β (flipDir (d i)) * complexSign (χ (flipDir (d i)))) =
+      2 * complexSign (χ (d 0)) * ∑ i ∈ range k, onEnds β (d i) := by
     rw [mul_sum]
     refine sum_congr rfl fun i hi ↦ ?_
     rw [onEnds_flip, c1, hχ i (mem_range.mp hi)]
-    cases χ (d 0) <;> simp [dir] <;> ring
+    cases χ (d 0) <;> simp [complexSign] <;> ring
   rw [s6] at s5
   refine h3 ((mul_eq_zero.mp s5).resolve_left ?_)
-  cases χ (d 0) <;> simp [dir]
+  cases χ (d 0) <;> simp [complexSign]
 
 /-! ### The count -/
 
 variable (ends) in
 /-- **A connected graph**: any two vertices are joined by a walk. -/
 def IsConnected : Prop :=
-  ∀ u v, Relation.ReflTransGen (fun u v ↦ ∃ d, at' ends d = u ∧ at' ends (flip d) = v) u v
+  ∀ u v, Relation.ReflTransGen (fun u v ↦ ∃ d, at' ends d = u ∧ at' ends (flipDir d) = v) u v
 
 omit [Fintype V] in
 /-- A function on the edges that vanishes on all balanced orientations is a difference. -/
 theorem exists_potential [Nonempty V] (h4 : IsFourRegular ends) (hc : IsConnected ends)
-    (hβ : ∀ S, IsBalanced ends S → ∑ e, β e * dir (S e) = 0) :
+    (hβ : ∀ S, IsBalanced ends S → ∑ e, β e * complexSign (S e) = 0) :
     ∃ φ : V → ℂ, ∀ e, β e = φ (ends e true) - φ (ends e false) := by
   obtain ⟨r⟩ := ‹Nonempty V›
   have h1 (v : V) : ∃ s k, Walk ends β v r k s := by
@@ -538,7 +529,7 @@ theorem exists_potential [Nonempty V] (h4 : IsFourRegular ends) (hc : IsConnecte
   refine ⟨φ, fun e ↦ ?_⟩
   have h2 := sum_closed_eq_zero h4 hβ
     ((Walk.cons (e, true) (hφ (ends e false))).append (hφ (ends e true)).reverse)
-  simp only [onEnds, dir, ite_true, mul_one] at h2
+  simp only [onEnds, complexSign, ite_true, mul_one] at h2
   linear_combination h2
 
 omit [Fintype V] in
@@ -559,7 +550,8 @@ theorem exists_isBalanced (h4 : IsFourRegular ends) :
     change p (at' ends (τ x)) (τ x) = x
     rw [hat]
     exact p1 _ x
-  obtain ⟨χ, c1, c2⟩ := exists_colouring_of_involutive (ι := flip) (τ := τ) flip_flip hττ flip_ne
+  obtain ⟨χ, c1, c2⟩ := exists_colouring_of_involutive (ι := flipDir) (τ :=
+      τ) flipDir_flipDir hττ flipDir_ne
     fun x ↦ (p2 _ x rfl).1
   exact ⟨_, isBalanced_of_colouring h4 hττ hat c1 c2,
     isBalanced_of_colouring h4 hττ hat (χ := fun x ↦ !χ x) (fun x ↦ by rw [c1])
@@ -580,7 +572,7 @@ theorem finrank_span_ket_add_le [LinearOrder E] [Nonempty V] {ends : E → Bool 
   set K : ({S // IsBalanced ends S} → ℂ) →ₗ[ℂ] ((E → Bool) → ℂ) :=
     Fintype.linearCombination ℂ fun S : {S // IsBalanced ends S} ↦ ket ends S.val with hK
   set L : (ℂ × (E → ℂ)) →ₗ[ℂ] ({S // IsBalanced ends S} → ℂ) :=
-    { toFun := fun x S ↦ ε S.val * (x.1 + ∑ e, x.2 e * dir (S.val e))
+    { toFun := fun x S ↦ ε S.val * (x.1 + ∑ e, x.2 e * complexSign (S.val e))
       map_add' := fun x y ↦ by
         funext S
         simp only [Prod.fst_add, Prod.snd_add, Pi.add_apply, add_mul, sum_add_distrib]
@@ -611,13 +603,13 @@ theorem finrank_span_ket_add_le [LinearOrder E] [Nonempty V] {ends : E → Bool 
   -- the affine functions that vanish
   have h2 : LinearMap.ker L ≤ LinearMap.range δ := by
     rintro ⟨α, β⟩ hx
-    have h3 (S : E → Bool) (hS : IsBalanced ends S) : α + ∑ e, β e * dir (S e) = 0 :=
+    have h3 (S : E → Bool) (hS : IsBalanced ends S) : α + ∑ e, β e * complexSign (S e) = 0 :=
       (mul_eq_zero.mp (congrFun (LinearMap.mem_ker.mp hx) ⟨S, hS⟩)).resolve_left (hε0 S)
     obtain ⟨S, hS, hS'⟩ := exists_isBalanced h4
     have h5 := h3 _ hS'
-    have h6 : ∑ e, β e * dir (!S e) = -∑ e, β e * dir (S e) := by
+    have h6 : ∑ e, β e * complexSign (!S e) = -∑ e, β e * complexSign (S e) := by
       rw [← sum_neg_distrib]
-      exact sum_congr rfl fun e _ ↦ by cases S e <;> simp [dir]
+      exact sum_congr rfl fun e _ ↦ by cases S e <;> simp [complexSign]
     rw [h6] at h5
     have h7 : α = 0 := by linear_combination (h3 S hS + h5) / 2
     subst h7
@@ -681,7 +673,7 @@ theorem isFourRegular_torus (a b : ℕ) [NeZero a] [NeZero b] : IsFourRegular (t
 theorem isConnected_torus (a b : ℕ) [NeZero a] [NeZero b] : IsConnected (torusEnds a b) := by
   have h1 (x : ZMod a × ZMod b) (i : Bool) (m : ℕ) :
       Relation.ReflTransGen (fun u v ↦ ∃ d, at' (torusEnds a b) d = u ∧
-        at' (torusEnds a b) (flip d) = v) x (x + m • unit a b i) := by
+        at' (torusEnds a b) (flipDir d) = v) x (x + m • unit a b i) := by
     induction m with
     | zero => simpa using Relation.ReflTransGen.refl
     | succ m ih =>

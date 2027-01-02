@@ -31,8 +31,8 @@ the links of the `L × L` torus.
   `LGT.Z2.exists_twoFieldPhases`; and every connected set of fields with a point in it and a point
   in strong fields contains a point of its boundary.
 
-**What is not proved here.** The constants may depend on the point `(κ, h)`; for fixed `κ` they do
-not depend on `h` (`LGT.Z2.exists_hasUniformLocalOrder`). They depend on the side `r` of the square.
+The estimates here depend on the side `r` of the square. For uniform estimates on macroscopic
+squares see `LGTLean.Examples.Z2Square.MacroscopicOrder`.
 The number `h₀` is not explicit. It is not proved that the gap closes at a point of the boundary,
 nor that the set here is the same as the set with four levels and a gap.
 -/
@@ -220,6 +220,30 @@ theorem IsLowStates.map {κ b J h κ' b' J' h' C c g k : ℝ} {ψ : Fin 4 → �
   exact ⟨fun i j ↦ (hU _ _).trans (h1 i j), E₀ + k, fun i ↦ E i + k,
     fun i ↦ ⟨h4 i, by rw [add_sub_add_right_eq_sub]; exact (h2 i).2⟩, h5⟩
 
+/-- Pull a square observable back by a unitary. A bound on the supports
+of the two generators on each link suffices, with no change in operator norm. -/
+theorem exists_on_square_of_generators (U : 𝓗 ≃ₗ[ℂ] 𝓗)
+    (hU : ∀ φ φ', stateInner L (U φ) (U φ') = stateInner L φ φ')
+    {v : ZMod L × ZMod L} {r r' : ℕ}
+    (hA : ∀ e : ℰ, InSquare v r e →
+      U.symm.conjAlgEquiv ℂ (linkZ L e) ∈ squareAlgebra v r' ∧
+      U.symm.conjAlgEquiv ℂ (linkX L e) ∈ squareAlgebra v r')
+    {O : Module.End ℂ 𝓗} (hO : O ∈ squareAlgebra v r) {B : ℝ} (hOB : HasNormLE O B) :
+    ∃ P ∈ squareAlgebra v r', HasNormLE P B ∧ ∀ φ, U (P φ) = O (U φ) := by
+  have h3 : squareAlgebra v r ≤ (squareAlgebra v r').comap
+      (U.symm.conjAlgEquiv ℂ).toAlgHom := Algebra.adjoin_le fun O ⟨e, he, h4⟩ ↦ by
+    rcases h4 with rfl | rfl
+    exacts [(hA e he).1, (hA e he).2]
+  have h4 : ∀ φ, U (U.symm.conjAlgEquiv ℂ O φ) = O (U φ) := fun φ ↦ by
+    simp [LinearEquiv.conjAlgEquiv]
+  have hn : ∀ φ, ∑ g, ‖linkFun (U φ) g‖ ^ 2 = ∑ g, ‖linkFun φ g‖ ^ 2 := fun φ ↦ by
+    have h5 := hU φ φ
+    rw [stateInner_self_eq, stateInner_self_eq] at h5
+    exact_mod_cast h5
+  refine ⟨U.symm.conjAlgEquiv ℂ O, h3 hO, fun φ ↦ ?_, h4⟩
+  rw [← hn, h4, ← hn φ]
+  exact hOB _
+
 /-- **Topological order for all local operators is carried over by unitary maps** that intertwine
 two Hamiltonians up to a constant and map local operators to local operators. -/
 theorem HasTwoFieldLocalOrder.map {κ b J h κ' b' J' h' : ℝ}
@@ -239,29 +263,17 @@ theorem HasTwoFieldLocalOrder.map {κ b J h κ' b' J' h' : ℝ}
     fun r ↦ hc' _, fun L _ hL ↦ ?_⟩
   obtain ⟨ψ, h1, h2⟩ := H L hL
   refine ⟨fun i ↦ U L (ψ i), h1.map (U L) (hU L) (hH L), fun r hr v O hO B hB hOB ↦ ?_⟩
-  have h3 : squareAlgebra v r ≤ (squareAlgebra v (r + 1)).comap
-      ((U L).symm.conjAlgEquiv ℂ).toAlgHom := Algebra.adjoin_le fun O ⟨e, he, h4⟩ ↦ by
-    rcases h4 with rfl | rfl
-    exacts [(hA L v r e he).1, (hA L v r e he).2]
-  have h4 : ∀ φ, U L ((U L).symm.conjAlgEquiv ℂ O φ) = O (U L φ) := fun φ ↦ by
-    simp [LinearEquiv.conjAlgEquiv]
-  have hn : ∀ φ, ∑ g, ‖linkFun (U L φ) g‖ ^ 2 = ∑ g, ‖linkFun φ g‖ ^ 2 := fun φ ↦ by
-    have h5 := hU L φ φ
-    rw [stateInner_self_eq, stateInner_self_eq] at h5
-    exact_mod_cast h5
-  obtain ⟨z, h5⟩ := h2 (r + 1) hr v ((U L).symm.conjAlgEquiv ℂ O) (h3 hO) B hB fun φ ↦ by
-    rw [← hn, h4, ← hn φ]
-    exact hOB _
+  obtain ⟨P, hP, hPB, h4⟩ := exists_on_square_of_generators (U L) (hU L) (hA L v r) hO hOB
+  obtain ⟨z, h5⟩ := h2 (r + 1) hr v P hP B hB hPB
   refine ⟨z, fun i j ↦ ?_⟩
   have h6 := h5 i j
   rwa [← hU L, h4] at h6
 
-/-- **The exchange of the two fields** together with the exchange of the two couplings. -/
-theorem HasTwoFieldLocalOrder.dual {κ b J h : ℝ} (H : HasTwoFieldLocalOrder κ b J h) :
-    HasTwoFieldLocalOrder h J b κ := by
-  refine H.map (fun L _ ↦ dualEquiv L) (fun L _ ↦ (h - κ) * Fintype.card ((ZMod L × ZMod L) × Bool))
-    (fun L _ ↦ stateInner_dualEquiv) (fun L _ φ ↦ twoFieldHamiltonian_dualEquiv κ b J h φ)
-    fun L _ v r e he ↦ ⟨?_, ?_⟩
+/-- Duality enlarges the side of a square by at most one. -/
+theorem dual_square_generators {v : ZMod L × ZMod L} {r : ℕ} (e : ℰ) (he : InSquare v r e) :
+    (dualEquiv L).symm.conjAlgEquiv ℂ (linkZ L e) ∈ squareAlgebra v (r + 1) ∧
+    (dualEquiv L).symm.conjAlgEquiv ℂ (linkX L e) ∈ squareAlgebra v (r + 1) := by
+  constructor
   · have h1 : (dualEquiv L).symm.conjAlgEquiv ℂ (linkZ L e) =
         linkX L ((crossingLink L).symm e) := LinearMap.ext fun φ ↦ (dualEquiv L).injective (by
       rw [dualEquiv_linkX, Equiv.apply_symm_apply]
@@ -275,6 +287,13 @@ theorem HasTwoFieldLocalOrder.dual {κ b J h : ℝ} (H : HasTwoFieldLocalOrder �
     rw [h1]
     exact Algebra.subset_adjoin ⟨_, he.crossingLink_symm, .inl rfl⟩
 
+/-- **The exchange of the two fields** together with the exchange of the two couplings. -/
+theorem HasTwoFieldLocalOrder.dual {κ b J h : ℝ} (H : HasTwoFieldLocalOrder κ b J h) :
+    HasTwoFieldLocalOrder h J b κ := by
+  exact H.map (fun L _ ↦ dualEquiv L) (fun L _ ↦ (h - κ) * Fintype.card ((ZMod L × ZMod L) × Bool))
+    (fun L _ ↦ stateInner_dualEquiv) (fun L _ φ ↦ twoFieldHamiltonian_dualEquiv κ b J h φ)
+    fun _ _ _ _ ↦ dual_square_generators
+
 theorem hasTwoFieldLocalOrder_dual_iff {κ b J h : ℝ} :
     HasTwoFieldLocalOrder h J b κ ↔ HasTwoFieldLocalOrder κ b J h := ⟨.dual, .dual⟩
 
@@ -283,13 +302,12 @@ theorem linkX_flipLinks (e : ℰ) (φ : 𝓗) :
   linkFun_injective (funext fun g ↦ by
     rw [linkFun_linkX, linkFun_flipLinks, linkFun_flipLinks, linkFun_linkX, neg_mul])
 
-/-- The sign of the second field. -/
-theorem HasTwoFieldLocalOrder.neg_right {κ b J h : ℝ} (H : HasTwoFieldLocalOrder κ b J h) :
-    HasTwoFieldLocalOrder κ b J (-h) := by
-  refine H.map (fun L _ ↦ flipLinks) (fun _ _ ↦ 0) (fun L _ ↦ stateInner_flipLinks)
-    (fun L _ φ ↦ ?_) fun L _ v r e he ↦ ⟨?_, ?_⟩
-  · rw [Complex.ofReal_zero, zero_smul, add_zero]
-    exact twoFieldHamiltonian_flipLinks κ b J h φ
+/-- Changing the sign of the second field preserves the square exactly. -/
+theorem flip_square_generators {v : ZMod L × ZMod L} {r r' : ℕ} (hr : r ≤ r')
+    (e : ℰ) (he : InSquare v r e) :
+    flipLinks.symm.conjAlgEquiv ℂ (linkZ L e) ∈ squareAlgebra v r' ∧
+    flipLinks.symm.conjAlgEquiv ℂ (linkX L e) ∈ squareAlgebra v r' := by
+  constructor
   · have h1 : flipLinks.symm.conjAlgEquiv ℂ (linkZ L e) = (-1 : ℂ) • linkZ L e :=
       LinearMap.ext fun φ ↦ flipLinks.injective (by
         have h2 : flipLinks ((-1 : ℂ) • linkZ L e φ) = linkZ L e (flipLinks φ) := by
@@ -298,15 +316,23 @@ theorem HasTwoFieldLocalOrder.neg_right {κ b J h : ℝ} (H : HasTwoFieldLocalOr
         refine Eq.trans ?_ h2.symm
         simp [LinearEquiv.conjAlgEquiv])
     rw [h1]
-    have h2 : linkZ L e ∈ squareAlgebra v (r + 1) :=
-      Algebra.subset_adjoin ⟨_, he.mono r.le_succ, .inl rfl⟩
+    have h2 : linkZ L e ∈ squareAlgebra v r' :=
+      Algebra.subset_adjoin ⟨_, he.mono hr, .inl rfl⟩
     exact Subalgebra.smul_mem _ h2 _
   · have h1 : flipLinks.symm.conjAlgEquiv ℂ (linkX L e) = linkX L e :=
       LinearMap.ext fun φ ↦ flipLinks.injective (by
         rw [← linkX_flipLinks]
         simp [LinearEquiv.conjAlgEquiv])
     rw [h1]
-    exact Algebra.subset_adjoin ⟨_, he.mono r.le_succ, .inr rfl⟩
+    exact Algebra.subset_adjoin ⟨_, he.mono hr, .inr rfl⟩
+
+/-- The sign of the second field. -/
+theorem HasTwoFieldLocalOrder.neg_right {κ b J h : ℝ} (H : HasTwoFieldLocalOrder κ b J h) :
+    HasTwoFieldLocalOrder κ b J (-h) := by
+  refine H.map (fun L _ ↦ flipLinks) (fun _ _ ↦ 0) (fun L _ ↦ stateInner_flipLinks)
+    (fun L _ φ ↦ ?_) fun _ _ _ r ↦ flip_square_generators r.le_succ
+  · rw [Complex.ofReal_zero, zero_smul, add_zero]
+    exact twoFieldHamiltonian_flipLinks κ b J h φ
 
 /-- The sign of the first field. -/
 theorem HasTwoFieldLocalOrder.neg_left {κ b J h : ℝ} (H : HasTwoFieldLocalOrder κ b J h) :

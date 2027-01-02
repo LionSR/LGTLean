@@ -52,14 +52,6 @@ theorem normalPart_add (p : 𝔼 → κ) (X : Finset 𝔼) (T T' : ConfigL2 𝔼
     ContinuousLinearMap.add_apply, inner_add_right, add_smul]
   abel
 
-omit [Fintype 𝔼] [Fintype B] in
-theorem patternCut_ketL2_of_pattern {p : 𝔼 → κ} (hp : ∀ b, h b p = 0) (X : Finset 𝔼) :
-    patternCut h I X (ketL2 p) = ketL2 p := by
-  classical
-  rw [patternCut_ketL2, ite_eq_left]
-  funext b
-  simp [energyLabel, hp b]
-
 omit [Fintype B] in
 /-- The normal part is the last part in a sum of a constant, creators and an operator that vanishes
 on the patterns. -/
@@ -68,7 +60,7 @@ theorem eq_normalPart {p : 𝔼 → κ} (hp : ∀ b, h b p = 0) {X : Finset 𝔼
     (hT : T = (e : ℂ) • 1 + (creatorPart h I X T + star (creatorPart h I X T)) + N) :
     (e : ℂ) = ⟪(ketL2 p : ConfigL2 𝔼 κ), T (ketL2 p)⟫_ℂ ∧ N = normalPart h I p X T := by
   classical
-  have hP := patternCut_ketL2_of_pattern (I := I) hp X
+  have hP := patternCut_ketL2_of_forall (I := I) hp X
   have h1 : N (ketL2 p) = 0 := by
     have h2 := congrArg (fun A : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ ↦ A (ketL2 p)) hN
     change N (patternCut h I X (ketL2 p)) = 0 at h2

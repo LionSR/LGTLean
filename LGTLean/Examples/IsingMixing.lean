@@ -51,7 +51,7 @@ open GroupElement
 /-- The mean without fields. -/
 theorem fieldMean_one_eq {V E : Type*} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
     (src dst : E → V) (t : E → ℝ) (x z : V) :
-    fieldMean src dst t (fun _ _ ↦ 1) (fun σ ↦ val (σ x) * val (σ z)) =
+    fieldMean src dst t (fun _ _ ↦ 1) (fun σ ↦ sgnR (σ x) * sgnR (σ z)) =
       mean src dst t fun σ ↦ spin {x} σ * spin {z} σ := by
   have h1 : ∀ σ : V → ℤˣ, fieldWeight src dst t (fun _ _ ↦ 1) σ = weight src dst t σ := fun σ ↦ by
     rw [fieldWeight, weight_apply, prod_const_one, mul_one]
@@ -71,12 +71,12 @@ theorem exists_mixing {a β : ℝ} (ha : 0 ≤ a) (hβ : β < 0) (h : HasFiniteC
             influence (bsrc _) (bdst _) t φ x z ≤ 4 * Real.exp (-(κ *
               (torusDist (x none) (z none) / (m + 1) +
                 ∑ μ : Fin 2, (torusDist (x (some μ)) (z (some μ)) : ℝ))))) ∧
-          (0 ≤ fieldMean (bsrc _) (bdst _) t φ (fun σ ↦ val (σ x) * val (σ z)) -
-              fieldMean (bsrc _) (bdst _) t φ (fun σ ↦ val (σ x)) *
-                fieldMean (bsrc _) (bdst _) t φ (fun σ ↦ val (σ z)) ∧
-            fieldMean (bsrc _) (bdst _) t φ (fun σ ↦ val (σ x) * val (σ z)) -
-              fieldMean (bsrc _) (bdst _) t φ (fun σ ↦ val (σ x)) *
-                fieldMean (bsrc _) (bdst _) t φ (fun σ ↦ val (σ z)) ≤ 2 * Real.exp (-(κ *
+          (0 ≤ fieldMean (bsrc _) (bdst _) t φ (fun σ ↦ sgnR (σ x) * sgnR (σ z)) -
+              fieldMean (bsrc _) (bdst _) t φ (fun σ ↦ sgnR (σ x)) *
+                fieldMean (bsrc _) (bdst _) t φ (fun σ ↦ sgnR (σ z)) ∧
+            fieldMean (bsrc _) (bdst _) t φ (fun σ ↦ sgnR (σ x) * sgnR (σ z)) -
+              fieldMean (bsrc _) (bdst _) t φ (fun σ ↦ sgnR (σ x)) *
+                fieldMean (bsrc _) (bdst _) t φ (fun σ ↦ sgnR (σ z)) ≤ 2 * Real.exp (-(κ *
               (torusDist (x none) (z none) / (m + 1) +
                 ∑ μ : Fin 2, (torusDist (x (some μ)) (z (some μ)) : ℝ))))) := by
   obtain ⟨M, R, hfreq⟩ := h
@@ -94,7 +94,7 @@ theorem exists_mixing {a β : ℝ} (ha : 0 ≤ a) (hβ : β < 0) (h : HasFiniteC
   have ht1 : ∀ e, t e < 1 := fun e ↦ (htt e).trans_lt (hs e.2).2
   -- the decay without fields
   have hdecay : ∀ x z : Box (sides l N), fieldMean (bsrc _) (bdst _) t (fun _ _ ↦ 1)
-      (fun σ ↦ val (σ x) * val (σ z)) ≤ 2 * Real.exp (-(κ *
+      (fun σ ↦ sgnR (σ x) * sgnR (σ z)) ≤ 2 * Real.exp (-(κ *
         (torusDist (x none) (z none) / (m + 1) +
           ∑ μ : Fin 2, (torusDist (x (some μ)) (z (some μ)) : ℝ)))) := fun x z ↦ by
     rw [fieldMean_one_eq]
@@ -144,8 +144,8 @@ theorem exists_mixing {a β : ℝ} (ha : 0 ≤ a) (hβ : β < 0) (h : HasFiniteC
     (covariance_le _ _ ht ht1 hφ x z).2.trans (hdecay x z)⟩
   refine (influence_le _ _ ht ht1 hφ x z).trans ?_
   rw [influence_one _ _ ht ht1]
-  have h1 : (fun σ : Box (sides l N) → ℤˣ ↦ val (σ z) * val (σ x)) =
-      fun σ ↦ val (σ x) * val (σ z) := funext fun σ ↦ mul_comm _ _
+  have h1 : (fun σ : Box (sides l N) → ℤˣ ↦ sgnR (σ z) * sgnR (σ x)) =
+      fun σ ↦ sgnR (σ x) * sgnR (σ z) := funext fun σ ↦ mul_comm _ _
   rw [h1]
   linarith [hdecay x z]
 

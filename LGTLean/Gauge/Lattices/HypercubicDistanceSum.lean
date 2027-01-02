@@ -12,7 +12,9 @@ import Mathlib.Analysis.SpecificLimits.Normed
 
 `∑_y e^{-c dist(x, y)}` is bounded uniformly in the period of the torus, for the distance in the
 graph `LGT.hypercubicNeighbours` (`LGT.sum_exp_neg_dist_le`), which is invariant under translations
-(`LGT.dist_hypercubicNeighbours_add`).
+(`LGT.dist_hypercubicNeighbours_add`). The sharper constants `cubeMass` and `cubeMoment` come
+from geometric mixtures of cubes. They keep the original exponential rate even for second moments.
+These geometric estimates belong in QICLean.
 -/
 
 open Finset ManyBody
@@ -74,25 +76,90 @@ theorem summable_distanceSum (d : ℕ) {c : ℝ} (hc : 0 < c) :
       _ = 3 ^ d * r ^ d := mul_pow _ _ _
       _ ≤ _ := le_add_of_nonneg_right (by positivity)
 
+variable {c : ℝ}
+
+private theorem exp_layers (hc : 0 < c) (n : ℕ) : HasSum
+    (fun r : ℕ ↦ if n ≤ r then (1 - Real.exp (-c)) * Real.exp (-(c * r)) else 0)
+    (Real.exp (-(c * n))) := by
+  have h : Real.exp (-c) < 1 := Real.exp_lt_one_iff.mpr (neg_neg_of_pos hc)
+  apply (hasSum_nat_add_iff' n).mp
+  rw [sum_eq_zero (fun i hi ↦ ite_eq_right (not_le_of_gt (mem_range.mp hi))), sub_zero]
+  have h1 := ((hasSum_geometric_of_lt_one (Real.exp_pos _).le h).mul_left
+    (1 - Real.exp (-c))).mul_right (Real.exp (-(c * n)))
+  rw [mul_inv_cancel₀ (sub_ne_zero.mpr h.ne'), one_mul] at h1
+  refine h1.congr_fun fun i ↦ ?_
+  rw [ite_eq_left (Nat.le_add_left n i), ← Real.exp_natCast_mul, mul_assoc, ← Real.exp_add]
+  push_cast
+  congr 2
+  ring
+
+/-- Sum a function with exponentially decreasing weights using bounds
+on its sums over balls. The function itself need not have a sign. -/
+theorem sum_exp_mul_le_of_layers {X : Type*} [Fintype X] {f : X → ℝ} {ρ : X → ℕ}
+    {g : ℕ → ℝ} {s : ℝ} (hc : 0 < c)
+    (h : ∀ r, ∑ x ∈ univ.filter (fun x ↦ ρ x ≤ r), f x ≤ g r)
+    (hs : HasSum (fun r : ℕ ↦ (1 - Real.exp (-c)) * (Real.exp (-(c * r)) * g r)) s) :
+    ∑ x, Real.exp (-(c * ρ x)) * f x ≤ s := by
+  refine hasSum_le ?_ (hasSum_sum fun x _ ↦ (exp_layers hc (ρ x)).mul_right (f x)) hs
+  intro r
+  simp_rw [ite_mul, zero_mul, ← sum_filter, ← mul_sum, mul_assoc]
+  have hx := Real.exp_lt_one_iff.mpr (neg_neg_of_pos hc)
+  exact mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left (h r) (Real.exp_pos _).le)
+    (sub_nonneg.mpr hx.le)
+
+/-- Mass of the exponential in the maximum norm on the infinite lattice. -/
+def cubeMass (D : ℕ) (c : ℝ) := (1 - Real.exp (-c)) * distanceSum D c
+
+/-- Second moment in one direction, without division by the mass. -/
+def cubeMoment (D : ℕ) (c : ℝ) := (cubeMass (D + 2) c - cubeMass D c) / 12
+
+theorem cubeMass_hasSum (D : ℕ) (hc : 0 < c) :
+    HasSum (fun r : ℕ ↦ (1 - Real.exp (-c)) * (Real.exp (-(c * r)) * (2 * r + 1) ^ D))
+      (cubeMass D c) := by
+  refine ((summable_distanceSum D hc).hasSum.mul_left (1 - Real.exp (-c))).congr_fun fun r ↦ ?_
+  rw [mul_comm (Real.exp _)]
+
+theorem cubeMoment_hasSum (D : ℕ) (hc : 0 < c) :
+    HasSum (fun r : ℕ ↦ (1 - Real.exp (-c)) * (Real.exp (-(c * r)) *
+      ((2 * r + 1) ^ D * (r * (r + 1 : ℝ) / 3)))) (cubeMoment D c) := by
+  refine (((cubeMass_hasSum (D + 2) hc).sub (cubeMass_hasSum D hc)).div_const 12).congr_fun
+    fun r ↦ ?_
+  rw [pow_add]
+  ring
+
+theorem cubeMass_pos (D : ℕ) (hc : 0 < c) : 0 < cubeMass D c := by
+  have h : 0 < distanceSum D c :=
+    (summable_distanceSum D hc).tsum_pos (fun _ ↦ by positivity) 0 (by simp)
+  exact mul_pos (sub_pos.mpr (Real.exp_lt_one_iff.mpr (neg_neg_of_pos hc))) h
+
+theorem cubeMoment_nonneg (D : ℕ) (hc : 0 < c) : 0 ≤ cubeMoment D c := by
+  have hx := sub_pos.mpr (Real.exp_lt_one_iff.mpr (neg_neg_of_pos hc))
+  rw [← (cubeMoment_hasSum D hc).tsum_eq]
+  exact tsum_nonneg fun _ ↦ by positivity
+
+/-- **Sharp uniform mass bound** for the graph of neighbours. -/
+theorem sum_exp_neg_dist_le_cubeMass {L D : ℕ} [NeZero L] [Fact (1 < L)] (hc : 0 < c)
+    (x : Fin D → ZMod L) :
+    ∑ y, Real.exp (-(c * (hypercubicNeighbours L D).dist x y)) ≤ cubeMass D c := by
+  refine le_trans (le_of_eq ?_) (sum_exp_mul_le_of_layers (ρ := (hypercubicNeighbours L D).dist x)
+    (f := fun _ ↦ 1) hc (fun r ↦ ?_) (cubeMass_hasSum D hc))
+  · simp
+  rw [sum_const, nsmul_eq_mul, mul_one]
+  have h : (univ.filter fun y ↦ (hypercubicNeighbours L D).dist x y ≤ r) ⊆
+      graphBall (hypercubicNeighbours L D) x r := by
+    intro y hy
+    rw [mem_graphBall, ← (reachable_hypercubicNeighbours x y).coe_dist_eq_edist]
+    exact_mod_cast (mem_filter.mp hy).2
+  exact_mod_cast (card_le_card h).trans (card_graphBall_hypercubicNeighbours_le x r)
+
+theorem cubeMass_le (D : ℕ) (c : ℝ) : cubeMass D c ≤ distanceSum D c :=
+  mul_le_of_le_one_left (tsum_nonneg fun _ ↦ by positivity)
+    (sub_le_self _ (Real.exp_pos _).le)
+
 /-- **The sum of `e^{-c dist(x, y)}` over the torus** is bounded uniformly in the period. -/
 theorem sum_exp_neg_dist_le [NeZero L] [Fact (1 < L)] {c : ℝ} (hc : 0 < c) (x : Fin d → ZMod L) :
-    ∑ y, Real.exp (-(c * (hypercubicNeighbours L d).dist x y)) ≤ distanceSum d c := by
-  classical
-  set f : (Fin d → ZMod L) → ℕ := fun y ↦ (hypercubicNeighbours L d).dist x y with hf
-  rw [← Finset.sum_fiberwise_of_maps_to (s := univ) (t := univ.image f)
-    (fun y _ ↦ mem_image_of_mem f (mem_univ y))]
-  refine le_trans (Finset.sum_le_sum fun r _ ↦ ?_)
-    ((summable_distanceSum d hc).sum_le_tsum (univ.image f) fun r _ ↦ by positivity)
-  have h1 : ∀ y ∈ univ.filter fun y ↦ f y = r,
-      Real.exp (-(c * (hypercubicNeighbours L d).dist x y)) = Real.exp (-(c * r)) := fun y hy ↦ by
-    rw [← (mem_filter.1 hy).2]
-  rw [Finset.sum_congr rfl h1, Finset.sum_const, nsmul_eq_mul]
-  refine mul_le_mul_of_nonneg_right ?_ (Real.exp_pos _).le
-  have h2 : (univ.filter fun y ↦ f y = r) ⊆ graphBall (hypercubicNeighbours L d) x r := by
-    intro y hy
-    rw [mem_graphBall, ← (mem_filter.1 hy).2]
-    exact ((reachable_hypercubicNeighbours x y).coe_dist_eq_edist).ge
-  exact_mod_cast (card_le_card h2).trans (card_graphBall_hypercubicNeighbours_le x r)
+    ∑ y, Real.exp (-(c * (hypercubicNeighbours L d).dist x y)) ≤ distanceSum d c :=
+  (sum_exp_neg_dist_le_cubeMass hc x).trans (cubeMass_le _ c)
 
 end LGT
 

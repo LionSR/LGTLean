@@ -6,6 +6,7 @@ Authors: LGTLean contributors
 import LGTLean.Examples.EvenFermionClustering
 import LGTLean.Reduction.GroundStateSectorOn
 import LGTLean.Reduction.NetExtension
+import LGTLean.Reduction.ProductVacuum.ParityParts
 
 /-!
 # Exponential decay of the correlations of odd operators of fermions
@@ -43,34 +44,25 @@ namespace ProductVacuum
 
 variable {X : Type*} {a : X → ZMod 2}
 
-theorem norm_signOp_le (a : X → ZMod 2) : ‖signOp a‖ ≤ 1 := by
-  have h1 : ‖signOp a‖ * ‖signOp a‖ ≤ 1 := by
-    have h2 := (isSelfAdjoint_mulOp (fun x ↦ (-1 : ℝ) ^ (a x).val) 1
-      fun _ ↦ abs_neg_one_pow_val _).star_eq
-    have h3 := CStarRing.norm_star_mul_self (x := signOp a)
-    rw [show star (signOp a) = signOp a from h2, signOp_mul_self] at h3
-    exact h3.symm.trans_le ContinuousLinearMap.norm_id_le
-  nlinarith [norm_nonneg (signOp a)]
-
 theorem inner_signOp (a : X → ZMod 2) (ψ φ : ℓ²(X, ℂ)) :
     ⟪signOp a ψ, φ⟫_ℂ = ⟪ψ, signOp a φ⟫_ℂ :=
   (isSelfAdjoint_mulOp _ 1 _).isSymmetric ψ φ
 
 /-- The restriction to the points with a given sign. -/
 theorem cut_eq_signOp (a : X → ZMod 2) (z : ZMod 2) (ψ : ℓ²(X, ℂ)) :
-    cut {x | a x = z} ψ = (2 : ℂ)⁻¹ • (ψ + sign z • signOp a ψ) := by
+    cut {x | a x = z} ψ = (2 : ℂ)⁻¹ • (ψ + paritySign z • signOp a ψ) := by
   refine lp.ext (funext fun x ↦ ?_)
   rw [lp.coeFn_smul, Pi.smul_apply, lp.coeFn_add, Pi.add_apply, lp.coeFn_smul, Pi.smul_apply,
     signOp_apply, smul_eq_mul, smul_eq_mul]
   by_cases h : a x = z
-  · rw [cut_apply_of_mem (show x ∈ {x | a x = z} from h), h, ← mul_assoc, sign_mul_self]
+  · rw [cut_apply_of_mem (show x ∈ {x | a x = z} from h), h, ← mul_assoc, paritySign_mul_self]
     ring
   · rw [cut_apply_of_notMem (show x ∉ {x | a x = z} from h)]
     have h1 : a x = z + 1 := by
       have : ∀ u v : ZMod 2, u ≠ v → u = v + 1 := by decide
       exact this _ _ h
-    have h2 := sign_mul_self z
-    rw [h1, sign_add, sign_one]
+    have h2 := paritySign_mul_self z
+    rw [h1, paritySign_add, paritySign_one]
     linear_combination (2 : ℂ)⁻¹ * ψ x * h2
 
 /-- Products of an odd number of odd local operators are odd and local. -/
@@ -263,17 +255,6 @@ end MatterSites
 
 open RepFunctions MatterSites MatterLattice
 
-private theorem baryon_bound {C e κ N N' u : ℝ} (hC : 0 ≤ C) (hN : 0 ≤ N) (hN' : 0 ≤ N')
-    (h : N ≤ 1) (h' : N' ≤ 1) (hκ : κ ≤ 2) (he : 0 ≤ e) (hu : u ≤ C * (κ + 1) * N * N' * e) :
-    u ≤ C * 3 * e := by
-  have h1 : C * (κ + 1) ≤ C * 3 := mul_le_mul_of_nonneg_left (by linarith) hC
-  have h2 : N * N' ≤ 1 := (mul_le_mul h h' hN' zero_le_one).trans (one_mul 1).le
-  have h3 : C * (κ + 1) * (N * N') ≤ C * 3 * 1 :=
-    mul_le_mul h1 h2 (mul_nonneg hN hN') (by positivity)
-  calc u ≤ C * (κ + 1) * (N * N') * e := by rwa [← mul_assoc]
-    _ ≤ C * 3 * 1 * e := mul_le_mul_of_nonneg_right h3 he
-    _ = _ := by ring
-
 variable {G : Type*} [Group G]
 
 /-- **The ground state has a definite parity.** If `Ω` is a ground state with a gap on the
@@ -293,7 +274,7 @@ theorem IsLinkBasis.exists_totalParity_eq_smul {n : Type*} [Fintype n] [Decidabl
     {Ω : ConfigL2 (E ⊕ V) (κ × m)} {E₀ Δ : ℝ} (hF : IsFermionMatter bm matter τ q) (r : V ↪ ℕ)
     (hΔ : 0 < Δ) (hΩ : IsGappedGroundStateOn (physicalSubspace b bm Λ matter o μ₀) d
       (∑ p, fermionCoupling b bm Λ matter τ r pl β t p) Ω E₀ Δ) :
-    ∃ z : ZMod 2, totalParity κ q μ₀ Ω = sign z • Ω := by
+    ∃ z : ZMod 2, totalParity κ q μ₀ Ω = paritySign z • Ω := by
   classical
   have hl (g) := (hb.isAdjoint_translations g).1
   have hr (g) := (hb.isAdjoint_translations g).2
@@ -338,27 +319,27 @@ theorem IsLinkBasis.exists_totalParity_eq_smul {n : Type*} [Fintype n] [Decidabl
 /-- The expectation values of odd operators in a state of definite parity. -/
 private theorem inner_odd {X : Type*} {a : X → ZMod 2} {B O : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)}
     (hB : signOp a * B = -(B * signOp a)) {Ω : ℓ²(X, ℂ)} {z : ZMod 2}
-    (hΩ : signOp a Ω = sign z • Ω) :
+    (hΩ : signOp a Ω = paritySign z • Ω) :
     ‖⟪Ω, (B * (O * signOp a)) Ω⟫_ℂ - ⟪Ω, B Ω⟫_ℂ * ⟪Ω, (O * signOp a) Ω⟫_ℂ‖ =
       ‖⟪Ω, (B * O) Ω⟫_ℂ‖ := by
   have h1 : ⟪Ω, B Ω⟫_ℂ = 0 := by
-    have h2 : ⟪signOp a Ω, B Ω⟫_ℂ = -(sign z * ⟪Ω, B Ω⟫_ℂ) := by
+    have h2 : ⟪signOp a Ω, B Ω⟫_ℂ = -(paritySign z * ⟪Ω, B Ω⟫_ℂ) := by
       rw [inner_signOp]
       change ⟪Ω, (signOp a * B) Ω⟫_ℂ = _
       rw [hB]
       change ⟪Ω, -(B (signOp a Ω))⟫_ℂ = _
       rw [hΩ, map_smul, inner_neg_right, inner_smul_right]
-    have h3 : star (sign z) = sign z := by simp [sign]
+    have h3 : star (paritySign z) = paritySign z := star_paritySign z
     rw [hΩ, inner_smul_left] at h2
-    change star (sign z) * _ = _ at h2
+    change star (paritySign z) * _ = _ at h2
     rw [h3] at h2
-    have h4 : (2 * sign z) * ⟪Ω, B Ω⟫_ℂ = 0 := by linear_combination h2
-    exact (mul_eq_zero.1 h4).resolve_left (mul_ne_zero two_ne_zero (sign_ne_zero' z))
-  have h2 : (B * (O * signOp a)) Ω = sign z • (B * O) Ω := by
+    have h4 : (2 * paritySign z) * ⟪Ω, B Ω⟫_ℂ = 0 := by linear_combination h2
+    exact (mul_eq_zero.1 h4).resolve_left (mul_ne_zero two_ne_zero (paritySign_ne_zero z))
+  have h2 : (B * (O * signOp a)) Ω = paritySign z • (B * O) Ω := by
     change B (O (signOp a Ω)) = _
     rw [hΩ, map_smul, map_smul]
     rfl
-  rw [h1, zero_mul, sub_zero, h2, inner_smul_right, norm_mul, norm_sign, one_mul]
+  rw [h1, zero_mul, sub_zero, h2, inner_smul_right, norm_mul, norm_paritySign, one_mul]
 
 /-- **Exponential decay of the correlations of odd operators with canonical fermions, for every
 compact matrix group.** In the setting of
@@ -422,7 +403,7 @@ theorem IsLinkBasis.exists_clustering_oddFermions {n : Type*} [Fintype n] [Decid
   rw [totalParity, inner_odd (IsOddIn.parity_mul hB) hz] at h1
   refine h1.trans ?_
   have h2 : ‖X * signOp (parity (X := fun _ : E ⊕ V ↦ κ × m) (vertexParity q μ₀))‖ ≤ ‖X‖ :=
-    (norm_mul_le _ _).trans (mul_le_of_le_one_right (norm_nonneg _) (norm_signOp_le _))
+    (norm_mul_le _ _).trans (mul_le_of_le_one_right (norm_nonneg _) (norm_signOp_le_one _))
   gcongr
 
 /-- **Exponential decay of the correlation of a baryon and an antibaryon**, for matrices of

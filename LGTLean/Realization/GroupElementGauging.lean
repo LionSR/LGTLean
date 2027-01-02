@@ -51,9 +51,13 @@ links. The two agree after relabelling `|h⟩ ↦ |h⁻¹⟩` on every link, whi
 
 **Scope restriction (finite gauge group):** the source allows a finite or compact group; only
 finite groups are treated, with the normalized counting measure as Haar measure. Recorded in
-`docs/paper-gaps/hvscv15_gauging_normalization.tex`, together with the normalization and
-connectedness of `G†G`, which carry their own marker at
-`LGT.GroupElement.ungauge_gaugingMap`.
+`docs/paper-gaps/hvscv15_gauging_normalization.tex`.
+
+**Local fix (normalization and connectedness):** the source states `G†G = ∫ dg U_Λ(g)` (lines 116
+and 143) with no hypothesis on the lattice; with the orthonormal group-element basis the factor is
+`|G|^{1-|V|}`, and the identity fails on a disconnected lattice. Applies to
+`LGT.GroupElement.ungauge_gaugingMap` and `LGT.GroupElement.ungauge_comp_gaugingMap`. Documented in
+`docs/paper-gaps/hvscv15_gauging_normalization.tex`.
 
 Source: Haegeman, Van Acoleyen, Schuch, Cirac and Verstraete, arXiv:1407.1025v2: the gauging map
 and `eq:gauging`, lines 111–115; `GU(g) = G` and `G†G`, line 116; operator gauging and
@@ -328,12 +332,7 @@ theorem ungauge_tmul_basisVec [DecidableEq G] (φ : ⨂[𝕜] v, MM v) (l : E �
   · simp [h, Ne.symm h]
 
 /-- **Ungauging the gauged state**: on a connected lattice,
-`J† G ψ = |G|^{-|V|} Σ_g U(g) ψ`. Source: arXiv:1407.1025v2, lines 116 and 143.
-
-**Local fix (normalization and connectedness):** the source states `G†G = ∫ dg U_Λ(g)` with no
-hypothesis on the lattice; with the orthonormal group-element basis the factor is
-`|G|^{1-|V|}`, and the identity fails on a disconnected lattice. Documented in
-`docs/paper-gaps/hvscv15_gauging_normalization.tex`. -/
+`J† G ψ = |G|^{-|V|} Σ_g U(g) ψ`. Source: arXiv:1407.1025v2, lines 116 and 143. -/
 theorem ungauge_gaugingMap [Nonempty V] (hΛ : ∀ x y : V, Nonempty (Λ.Path x y))
     (φ : ⨂[𝕜] v, MM v) :
     ungauge (gaugingMap matter Λ φ) =
@@ -359,8 +358,7 @@ theorem ungauge_gaugingMap [Nonempty V] (hΛ : ∀ x y : V, Nonempty (Λ.Path x 
 
 /-- **`G†G` is proportional to the projection onto the symmetric states**: on a connected
 lattice, `J† G = |G|^{1-|V|} Π_triv`, with `Π_triv` the average of the global symmetry.
-Source: arXiv:1407.1025v2, line 116; carries the **Local fix** of
-`LGT.GroupElement.ungauge_gaugingMap` (`docs/paper-gaps/hvscv15_gauging_normalization.tex`). -/
+Source: arXiv:1407.1025v2, line 116. -/
 theorem ungauge_comp_gaugingMap [Nonempty V] (hΛ : ∀ x y : V, Nonempty (Λ.Path x y)) :
     ungauge ∘ₗ gaugingMap matter Λ =
       ⅟(Fintype.card G : 𝕜) ^ (Fintype.card V - 1) • (globalAction matter).averageMap := by

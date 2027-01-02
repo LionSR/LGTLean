@@ -114,7 +114,7 @@ theorem IsLinkBasis.exists_isGappedGroundStateOn_torus_specialUnitary {n : Type*
     [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant] [μ.IsOpenPosMeasure] {ι : Type*} [Fintype ι]
     [DecidableEq ι] {T : ι → lieAlgebra (specialUnitaryHom n)} (hT : IsColourBasis T) {κ : Type*}
     {b : Module.Basis κ ℂ (Space (specialUnitaryHom n))} {ev : κ → ℝ} {o : κ}
-    (hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b ev o
+    (hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem T b ev o
       (fundamentalCasimir n)) {L : ℕ} [NeZero L] (hL : 2 ≤ L) {g t₀ M₀ : ℝ}
     {t : (ZMod L × ZMod L) × Bool → ℂ} {m : ZMod L × ZMod L → ℝ} (hg : g ≠ 0) (hM₀ : 0 < M₀)
     (hm : ∀ v, M₀ ≤ m v) (ht : ∀ e, ‖t e‖ ≤ t₀)
@@ -145,7 +145,7 @@ theorem IsLinkBasis.exists_isGappedGroundStateOn_torus_specialUnitary {n : Type*
     (E := (ZMod L × ZMod L) × Bool)
     (Pq := ZMod L × ZMod L) (a := fun _ ↦ g ^ 2 / 2)
     (β := fun _ ↦ -(1 / (2 * (g : ℂ) ^ 2))) (t := t) (m := m) (B := max (1 / (2 * g ^ 2)) t₀)
-    specialUnitaryHom_mem_unitaryGroup (fun _ ↦ le_rfl) (fun _ ↦ le_rfl)
+    specialUnitaryHom_mem (fun _ ↦ le_rfl) (fun _ ↦ le_rfl)
     (fun _ ↦ (norm_magnetic_coupling g).trans_le (le_max_left _ _))
     (fun e ↦ (ht e).trans (le_max_right _ _)) hm₁
   have h4 : ∀ p, (squareTorusPlaquettes L p).2.links.card = 4 := fun p ↦ by
@@ -161,12 +161,12 @@ theorem IsLinkBasis.exists_isGappedGroundStateOn_torus_specialUnitary {n : Type*
   have hvac : ∀ (v : ZMod L × ZMod L) g,
       ((matter v).charge g).val (FermionFock.basis n ∅) = FermionFock.basis n ∅ := fun _ g ↦ by
     rw [FermionFock.basis_empty]
-    exact FermionFock.secondQ_vacuum _
+    exact FermionFock.secondQ_apply_one _
   obtain ⟨Ψ, E₀, h⟩ := hb.exists_groundVector_fermions (Λ := squareTorus L)
     (plaq := squareTorusPlaquettes L) (matter := matter) (τ := parity) (t := t)
     (a := fun _ ↦ g ^ 2 / 2) (M := fun v s ↦ m v * s.card) (μ₀ := ∅) (a₀ := g ^ 2 / 2)
     (β := fun _ ↦ -(1 / (2 * (g : ℂ) ^ 2))) (d := 4) (B := max (1 / (2 * g ^ 2)) t₀) hT hC
-    (isFermionMatter_fock_lattice specialUnitaryHom_mem_unitaryGroup) (fun _ ↦ adjoin_fockMatter)
+    (isFermionMatter_fock_lattice specialUnitaryHom_mem) (fun _ ↦ adjoin_fockMatter)
     (fun p ↦ hsq.nodup p) h4 (by norm_num)
     (fun s ↦ card_filter_fermionSites_squareTorus_le s) (lt_min hM₀ (mul_pos hg2 hC))
     (fun _ ↦ min_le_right _ _) (min_le_right _ _)

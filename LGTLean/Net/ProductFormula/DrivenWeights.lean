@@ -39,10 +39,6 @@ noncomputable section
 
 namespace ManyBody
 
-private theorem norm_one_le {A : Type*} [CStarAlgebra A] : ‖(1 : A)‖ ≤ 1 := by
-  nontriviality A
-  exact CStarRing.norm_one.le
-
 theorem isSelfAdjoint_real_smul {A : Type*} [CStarAlgebra A] {X : A} (hX : IsSelfAdjoint X)
     (r : ℝ) : IsSelfAdjoint (r • X) := (IsSelfAdjoint.all r).smul hX
 
@@ -131,7 +127,7 @@ theorem IsEvolution.exists_mul_eq {A : Type*} [CStarAlgebra A] {K K' V : ℝ →
         ∫ s in (0 : ℝ)..r, -(Complex.I • (star (V s) * ((K' s - K s) * V' s))) := by
       rw [← h1, add_sub_cancel]
     rw [← hbM r, h2, ← intervalIntegral.integral_const_mul]
-    refine (norm_add_le _ _).trans (add_le_add (norm_one_le (A := A))
+    refine (norm_add_le _ _).trans (add_le_add (IsStarProjection.norm_le (1 : A) (.one _))
       (intervalIntegral.norm_integral_le_of_norm_le hr.1 (.of_forall fun s _ ↦ ?_)
         (Continuous.intervalIntegrable (by fun_prop) _ _)))
     rw [norm_neg, norm_smul, Complex.norm_I, one_mul, hbM]

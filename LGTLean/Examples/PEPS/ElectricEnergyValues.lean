@@ -64,12 +64,6 @@ private theorem number_cdag_apply (i j : m) (x : Fock m) :
   · rw [add_zero]
     exact LinearMap.congr_fun (commute_number_cdag h).eq x
 
-private theorem cdag_swap (i j : m) (x : Fock m) : cdag i (cdag j x) = -cdag j (cdag i x) :=
-  eq_neg_of_add_eq_zero_left (LinearMap.congr_fun (cdag_cdag i j) x)
-
-private theorem cdag_cdag_self (i : m) (x : Fock m) : cdag i (cdag i x) = 0 :=
-  LinearMap.congr_fun (cdag_mul_self i) x
-
 end Modes
 
 namespace GaugedU1
@@ -253,14 +247,15 @@ private theorem span_generators (e : E) :
         · have h2 := Submodule.subset_span (R := ℂ) (show _ ∈ generators (κ := κ) (σ := σ) e from
             ⟨w, hw, Or.inr (Or.inr rfl)⟩)
           fin_cases a <;> fin_cases b
-          · exact (cdag_cdag_self _ w).symm ▸ zero_mem _
+          · exact (FermionFock.cdag_cdag_self_apply _ w).symm ▸ zero_mem _
           · exact h2
-          · exact (cdag_swap (src κ σ e 1) (src κ σ e 0) w).symm ▸ neg_mem h2
-          · exact (cdag_cdag_self _ w).symm ▸ zero_mem _
+          · exact (FermionFock.cdag_cdag_apply (src κ σ e 1) (src κ σ e 0) w).symm ▸ neg_mem h2
+          · exact (FermionFock.cdag_cdag_self_apply _ w).symm ▸ zero_mem _
         · fin_cases a
-          · exact (cdag_cdag_self (src κ σ e 0) (cdag (src κ σ e 1) w)).symm ▸ zero_mem _
+          · exact (FermionFock.cdag_cdag_self_apply (src κ σ e 0) (cdag (src κ σ e 1) w)).symm ▸
+            zero_mem _
           · have h2 : cdag (src κ σ e 1) (cdag (src κ σ e 0) (cdag (src κ σ e 1) w)) = 0 := by
-              rw [cdag_swap, cdag_cdag_self, map_zero, neg_zero]
+              rw [FermionFock.cdag_cdag_apply, FermionFock.cdag_cdag_self_apply, map_zero, neg_zero]
             exact h2.symm ▸ zero_mem _
       · push Not at hi
         have h3 : IsEmptyAt e (cdag i w) :=
@@ -271,9 +266,9 @@ private theorem span_generators (e : E) :
             exact h4⟩
         rcases h with rfl | ⟨b, rfl⟩ | rfl
         · exact Submodule.subset_span ⟨_, h3, Or.inl rfl⟩
-        · rw [cdag_swap]
+        · rw [FermionFock.cdag_cdag_apply]
           exact neg_mem (Submodule.subset_span ⟨_, h3, Or.inr (Or.inl ⟨b, rfl⟩)⟩)
-        · rw [cdag_swap, cdag_swap i, map_neg, neg_neg]
+        · rw [FermionFock.cdag_cdag_apply, FermionFock.cdag_cdag_apply i, map_neg, neg_neg]
           exact Submodule.subset_span ⟨_, h3, Or.inr (Or.inr rfl)⟩
 
 variable (κ σ) in
@@ -307,8 +302,9 @@ private theorem act_pair {e : E} {w : Fock (DoubletMode κ σ)} (hw : IsEmptyAt 
     rw [← det_fin_two]
     exact g.property.2
   rw [act_src, act_src, hw.1]
-  simp only [Fin.sum_univ_two, map_add, map_smul, cdag_cdag_self,
-    cdag_swap (src κ σ e 1) (src κ σ e 0) w, smul_zero, zero_add, add_zero, smul_neg]
+  simp only [Fin.sum_univ_two, map_add, map_smul, FermionFock.cdag_cdag_self_apply,
+    FermionFock.cdag_cdag_apply (src κ σ e 1) (src κ σ e 0) w, smul_zero, zero_add, add_zero,
+      smul_neg]
   rw [smul_smul, smul_smul, ← sub_eq_add_neg, ← sub_smul, mul_comm (g.val 1 0), hdet, one_smul]
 
 /-- **For `SU(2)` and one doublet at the source of each link the electric energy on the virtual

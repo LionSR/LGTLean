@@ -3,6 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import LGTLean.Net.Elementary
 import Mathlib.Basic.Complex.Basic
 import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 import Mathlib.Data.Matrix.Basic
@@ -53,12 +54,9 @@ other positions are down. -/
 def spin (s : Config n) (i : ℕ) : Bool :=
   if h : 1 ≤ i ∧ i - 1 < n + 1 then s ⟨i - 1, h.2⟩ else false
 
-/-- The eigenvalue of `σᶻ`. -/
-def sign (b : Bool) : ℤ := if b then 1 else -1
-
 /-- The operator `σᶻ` at the position `i` of the chain. -/
 def sigmaZ (n i : ℕ) : Matrix (Config n) (Config n) ℂ :=
-  diagonal fun s ↦ (sign (spin s i) : ℂ)
+  diagonal fun s ↦ (intSign (spin s i) : ℂ)
 
 /-- The operator `σ⁺` of the free spin `j`. -/
 def raise (j : Fin (n + 1)) : Matrix (Config n) (Config n) ℂ :=
@@ -188,7 +186,7 @@ between them. -/
 theorem moveGraph_adj_iff {J : ℝ} (hJ : J ≠ 0) (Δ : ℝ) {s s' : Config n} (h : s ≠ s') :
     (moveGraph n).Adj s s' ↔ hamiltonian n J Δ s s' ≠ 0 := by
   rw [← sum_exchange_ne_zero_iff
-    (fun j s ↦ (J : ℂ) * (1 + sign (spin s j) * sign (spin s (j + 3))))]
+    (fun j s ↦ (J : ℂ) * (1 + intSign (spin s j) * intSign (spin s (j + 3))))]
   · refine not_congr (Eq.congr_left ?_)
     rw [hamiltonian, Matrix.sum_apply]
     refine Finset.sum_congr rfl fun j _ ↦ ?_
@@ -196,14 +194,15 @@ theorem moveGraph_adj_iff {J : ℝ} (hJ : J ≠ 0) (Δ : ℝ) {s s' : Config n} 
       Matrix.smul_apply, diagonal_mul, diagonal_apply_ne _ h, smul_eq_mul]
     ring
   · intro j s
-    cases spin s j <;> cases spin s (j + 3) <;> simp [sign, hJ]
+    cases spin s j <;> cases spin s (j + 3) <;> simp [intSign, hJ]
 
 /-- Two different configurations are joined exactly if the effective Hamiltonian of the gauge theory
 has a matrix element between them. -/
 theorem moveGraph_adj_iff_effective {κ : ℝ} (hκ : κ ≠ 0) {s s' : Config n} (h : s ≠ s') :
     (moveGraph n).Adj s s' ↔ effectiveHamiltonian n κ s s' ≠ 0 := by
   rw [← sum_exchange_ne_zero_iff
-    (fun j s ↦ (κ : ℂ) * (sign (spin s j) * (1 + sign (spin s j) * sign (spin s (j + 3)))))]
+    (fun j s ↦ (κ : ℂ) * (intSign (spin s j) * (1 + intSign (spin s j) * intSign (spin s (j
+        + 3)))))]
   · refine not_congr (Eq.congr_left ?_)
     rw [effectiveHamiltonian, Matrix.smul_apply, Matrix.sum_apply, smul_eq_mul, Finset.mul_sum]
     refine Finset.sum_congr rfl fun j _ ↦ ?_
@@ -211,7 +210,7 @@ theorem moveGraph_adj_iff_effective {κ : ℝ} (hκ : κ ≠ 0) {s s' : Config n
       diagonal_mul, diagonal_apply_ne _ h]
     ring
   · intro j s
-    cases spin s j <;> cases spin s (j + 3) <;> simp [sign, hκ]
+    cases spin s j <;> cases spin s (j + 3) <;> simp [intSign, hκ]
 
 /-! ### The words of a configuration and the conserved quantities -/
 
@@ -227,7 +226,7 @@ def bonds : List Bool → List Bool
 def domainWalls (s : Config n) : ℕ := (bonds (word s)).count true
 
 /-- The magnetization `Σ_i σᶻ_i` of the whole chain, which the source denotes by `Sᶻ`. -/
-def magnetization (s : Config n) : ℤ := ((word s).map sign).sum
+def magnetization (s : Config n) : ℤ := ((word s).map intSign).sum
 
 /-- A move exchanges two different letters between equal ones. -/
 theorem exists_word_eq {s s' : Config n} (h : (moveGraph n).Adj s s') : ∃ u v a b,

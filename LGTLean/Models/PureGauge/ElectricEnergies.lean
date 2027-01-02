@@ -5,7 +5,7 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Models.PureGauge.MagneticGroundSpace
 import LGTLean.Realization.FiniteFourier
-import LGTLean.Reduction.SiteResolution
+import LGTLean.Net.SiteResolution
 
 /-!
 # The electric term with an energy for every irreducible representation

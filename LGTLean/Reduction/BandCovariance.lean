@@ -194,6 +194,24 @@ theorem exists_phase_conj_of_gap (hEγ : ∀ i, E i < γ) {C : ℓ²(X, ℂ) →
 
 end Gap
 
+private theorem exists_preimage_of_isometry_mem (W : Submodule ℂ ℓ²(X, ℂ))
+    [FiniteDimensional ℂ W] : ∀ S : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ), (∀ a b, ⟪S a, S b⟫_ℂ = ⟪a, b⟫_ℂ) →
+      (∀ a ∈ W, S a ∈ W) → ∀ b ∈ W, ∃ b' ∈ W, S b' = b := fun S hS hSW b hb ↦ by
+  have hinj : Function.Injective (S : ℓ²(X, ℂ) →ₗ[ℂ] ℓ²(X, ℂ)) :=
+    (injective_iff_map_eq_zero _).2 fun a ha ↦ by
+      have h1 := hS a a
+      change S a = 0 at ha
+      rw [ha, inner_zero_left] at h1
+      exact inner_self_eq_zero.1 h1.symm
+  have h1 : W.map (S : ℓ²(X, ℂ) →ₗ[ℂ] ℓ²(X, ℂ)) = W := by
+    refine Submodule.eq_of_le_of_finrank_eq ?_
+      (Submodule.equivMapOfInjective _ hinj W).finrank_eq.symm
+    rintro _ ⟨a, ha, rfl⟩
+    exact hSW a ha
+  rw [← h1] at hb
+  obtain ⟨b', hb', h2⟩ := hb
+  exact ⟨b', hb', h2⟩
+
 /-- **A covariant basis of a band.** Let `W` be a subspace with an orthonormal basis `Φ_i` in which
 `H = d + T` has the Hermitian matrix `t`, with `|t_{ij} - ε δ_{ij}| ≤ K e^{-κ ρ(i, j)}`. Let `S_v`
 be isometries that preserve `W` and commute with `H`, and let `g_i` be vectors with
@@ -205,7 +223,11 @@ basis `Φ'_i` of `W` and a Hermitian matrix `t'` with
 * `S_v Φ'_i = λ_v Φ'_{π_v i}` and `t'_{π_v i, π_v j} = t'_{ij}`;
 * `t'_{π i, π j} = t'_{ij}` also for every other isometry `S` with these properties;
 * `t'` is real, if there is an antiunitary operator `C` with `C² = 1` that preserves `W`, commutes
-  with `H` and maps all `g_i` to `z g_i` with one phase `z`. -/
+  with `H` and maps all `g_i` to `z g_i` with one phase `z`.
+
+For one choice of `V` and every approximation `B` to `t - ε` with error `M` in the original
+decay estimate, `t' - t - (B V - V B)` is bounded by a constant times
+`(η² K + η M) e^{-κ ρ(i,j) / 2}`. The constant depends only on `N` and `|ζ|`. -/
 theorem exists_covariant_band_basis {ι 𝒱 : Type*} [Fintype ι] [DecidableEq ι] {ρ : ι → ι → ℝ}
     {κ N : ℝ} (hρ : ∀ i, ρ i i = 0) (hρ0 : ∀ i j, 0 ≤ ρ i j)
     (hρs : ∀ i j, ρ i j = ρ j i) (hρt : ∀ i j k, ρ i k ≤ ρ i j + ρ j k) (hκ : 0 ≤ κ) (hN0 : 0 ≤ N)
@@ -232,6 +254,11 @@ theorem exists_covariant_band_basis {ι 𝒱 : Type*} [Fintype ι] [DecidableEq 
         (∀ i j, ‖t i j - if i = j then ε else 0‖ ≤ K' * Real.exp (-(κ * ρ i j))) →
         ∀ i j, ‖t' i j - t i j‖ ≤
           14 * (N * (η / ‖ζ‖) * (N * K')) * Real.exp (-(κ / 2 * ρ i j))) ∧
+      (∃ V : Matrix ι ι ℂ, ∀ (B : Matrix ι ι ℂ) (M : ℝ), 0 ≤ M →
+        (∀ i j, ‖t i j - (if i = j then ε else 0) - B i j‖ ≤ M * Real.exp (-(κ * ρ i j))) →
+        ∀ i j, ‖t' i j - t i j - (B * V - V * B) i j‖ ≤
+          (6 * (N * (η / ‖ζ‖)) * (2 * (N * K) * (6 * (N * (η / ‖ζ‖)))) +
+            2 * (N * M) * (6 * (N * (η / ‖ζ‖)))) * Real.exp (-(κ / 2 * ρ i j))) ∧
       (∀ (S : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)) (π : Equiv.Perm ι) (z : ℂ),
         IsEnergySymmetry d T (Submodule.span ℂ (Set.range Φ)) S → ‖z‖ = 1 →
           (∀ i, S (g i) = z • g (π i)) →
@@ -269,26 +296,10 @@ theorem exists_covariant_band_basis {ι 𝒱 : Type*} [Fintype ι] [DecidableEq 
       nth_rewrite 2 [h4]
       rw [inner_sub_right, h2, h1, sub_zero]
     exact sub_eq_zero.1 (inner_self_eq_zero.1 h3)
-  have hSsurj : ∀ S : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ), (∀ a b, ⟪S a, S b⟫_ℂ = ⟪a, b⟫_ℂ) →
-      (∀ a ∈ W, S a ∈ W) → ∀ b ∈ W, ∃ b' ∈ W, S b' = b := fun S hS hSW b hb ↦ by
-    have hinj : Function.Injective (S : ℓ²(X, ℂ) →ₗ[ℂ] ℓ²(X, ℂ)) :=
-      (injective_iff_map_eq_zero _).2 fun a ha ↦ by
-        have h1 := hS a a
-        change S a = 0 at ha
-        rw [ha, inner_zero_left] at h1
-        exact inner_self_eq_zero.1 h1.symm
-    have h1 : W.map (S : ℓ²(X, ℂ) →ₗ[ℂ] ℓ²(X, ℂ)) = W := by
-      refine Submodule.eq_of_le_of_finrank_eq ?_
-        (Submodule.equivMapOfInjective _ hinj W).finrank_eq.symm
-      rintro _ ⟨a, ha, rfl⟩
-      exact hSW a ha
-    rw [← h1] at hb
-    obtain ⟨b', hb', h2⟩ := hb
-    exact ⟨b', hb', h2⟩
   have hSP : ∀ S : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ), (∀ a b, ⟪S a, S b⟫_ℂ = ⟪a, b⟫_ℂ) →
       (∀ a ∈ W, S a ∈ W) → ∀ y, S (P y) = P (S y) := fun S hS hSW y ↦ by
     refine (hPu _ _ (hSW _ (hPW y)) fun b hb ↦ ?_).symm
-    obtain ⟨b', hb', rfl⟩ := hSsurj S hS hSW b hb
+    obtain ⟨b', hb', rfl⟩ := exists_preimage_of_isometry_mem W S hS hSW b hb
     rw [← map_sub, hS]
     exact hPo y b' hb'
   let A : Matrix ι ι ℂ := Matrix.of fun j i ↦ ζ⁻¹ * ⟪Φ j, g i⟫_ℂ
@@ -375,7 +386,8 @@ theorem exists_covariant_band_basis {ι 𝒱 : Type*} [Fintype ι] [DecidableEq 
   refine ⟨Φ', t', hΦ', ?_, ?_, hHΦ', fun i j ↦ (hVt t ε K hK htε i j).1,
     fun v ↦ hcov (S v) (π v) (lam v) (hS v) (hSW v) (hlam v) (hSg v),
     fun v ↦ hinv (S v) (π v) (lam v) (hS v) (hSW v) (hSH v) (hlam v) (hSg v),
-    fun K' hK' h i j ↦ (hVt t ε K' hK' h i j).2,
+    fun K' hK' h i j ↦ (hVt t ε K' hK' h i j).2.1,
+    ⟨V, fun B M hM h i j ↦ (hVt t ε K hK htε i j).2.2 B M hM h⟩,
     fun S π z hS hz hSg ↦ ⟨hcov S π z hS.inner hS.mem hz hSg,
       hinv S π z hS.inner hS.mem hS.energy hz hSg⟩, fun C z hC hCC hCW hCH hz hCg ↦ ?_⟩
   · refine Submodule.eq_of_le_of_finrank_eq (Submodule.span_le.2 ?_) ?_

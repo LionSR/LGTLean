@@ -66,15 +66,19 @@ lines 449–452 and 703–709, on the lattice of line 1490. -/
 theorem tendsto_digitalStep_rectangle (z : ℂ) :
     Tendsto (fun k : ℕ ↦ ‖digitalStep (rectangleLinks a b) (rectanglePlaquettes a b)
             (fun _ ↦ parityOp n)
-            (model D (rectangleLinks a b) openPlaquette elec helec lamE lamB lamGM M)
+            (model D (rectangleLinks a b) (squareRectanglePlaquettes _ _) elec helec lamE lamB lamGM
+                M)
             (isGroupElementBasis D _ _) (fun _ ↦ lamGM) (fun _ ↦ star lamGM) (z / k) ^ k *
           controlsKet (rectanglePlaquettes a b) G _ -
         controlsKet (rectanglePlaquettes a b) G _ *
-          exp (z • (model D (rectangleLinks a b) openPlaquette elec helec lamE lamB lamGM
+          exp (z • (model D (rectangleLinks a b) (squareRectanglePlaquettes _ _) elec helec lamE
+              lamB
+              lamGM
             M).fermionicHamiltonian fun _ ↦ parityOp n)‖)
       atTop (𝓝 0) :=
   tendsto_digitalStep_pow_mul_attachKet _ _
-    (hasDigitalStep D (rectangleLinks a b) openPlaquette elec helec lamE lamB lamGM M) z
+    (hasDigitalStep D (rectangleLinks a b) (squareRectanglePlaquettes _ _) elec helec lamE lamB
+        lamGM M) z
 
 /-- **The phases of the gauge–matter steps have no effect on the open lattice**, for all angles:
 appendix B with `u_x = ζ^{-x₁} ζ'^{x₂} c_x`. Source: arXiv:1607.08121, lines 1758–1819, on the
@@ -84,14 +88,14 @@ theorem phased_gaugeMatter_rectangle (z w w' : ℂ) :
       ∀ {N : ℕ} {ψ : SystemConfig _ G (MatterConfig (Fin (a + 1) × Fin (b + 1)) n) → ℂ},
         (∀ q, ψ q ≠ 0 → ∑ v, ((q.2 : _ → Finset n) v).card = N) →
         phasedGaugeMatterProduct (parts D (rectangleLinks a b) (rectanglePlaquettes a b)
-                openPlaquette elec helec lamE lamB lamGM M)
+                (squareRectanglePlaquettes _ _) elec helec lamE lamB lamGM M)
               ((fermionNumber D (rectangleLinks a b)).parityNumber (rectangleLinks a b) 0)
               ((fermionNumber D (rectangleLinks a b)).parityNumber (rectangleLinks a b) 1)
               z w w' *ᵥ ψ =
           Complex.exp ((2 * w + 2 * w') * N) •
             ((diagonal fun q ↦ ∏ v, u v ^ ((q.2 : _ → Finset n) v).card) *
               gaugeMatterProduct (parts D (rectangleLinks a b) (rectanglePlaquettes a b)
-                openPlaquette elec helec lamE lamB lamGM M) z *
+                (squareRectanglePlaquettes _ _) elec helec lamE lamB lamGM M) z *
               diagonal fun q ↦ ∏ v, (u v)⁻¹ ^ ((q.2 : _ → Finset n) v).card) *ᵥ ψ :=
   have hu := isPhasePotential_rectangle a b (Complex.exp_ne_zero (-w)) (Complex.exp_ne_zero (-w'))
   ⟨_, hu.ne_zero, fun hψ ↦ phased_gaugeMatter_mulVec_eq D _ _ _ _ _ helec _ _ _ z w w' hu hψ⟩
@@ -108,15 +112,15 @@ arXiv:1607.08121, lines 449–452 and 703–709. -/
 theorem tendsto_digitalStep_torus (z : ℂ) :
     Tendsto (fun k : ℕ ↦ ‖digitalStep (torusLinks hL) (torusPlaquettes hL)
             (fun _ ↦ parityOp n)
-            (model D (torusLinks hL) (torusPlaquette L) elec helec lamE lamB lamGM M)
+            (model D (torusLinks hL) (squareTorusPlaquettes L) elec helec lamE lamB lamGM M)
             (isGroupElementBasis D _ _) (fun _ ↦ lamGM) (fun _ ↦ star lamGM) (z / k) ^ k *
           controlsKet (torusPlaquettes hL) G _ -
         controlsKet (torusPlaquettes hL) G _ *
-          exp (z • (model D (torusLinks hL) (torusPlaquette L) elec helec lamE lamB lamGM
+          exp (z • (model D (torusLinks hL) (squareTorusPlaquettes L) elec helec lamE lamB lamGM
             M).fermionicHamiltonian fun _ ↦ parityOp n)‖)
       atTop (𝓝 0) :=
   tendsto_digitalStep_pow_mul_attachKet _ _
-    (hasDigitalStep D (torusLinks hL) (torusPlaquette L) elec helec lamE lamB lamGM M) z
+    (hasDigitalStep D (torusLinks hL) (squareTorusPlaquettes L) elec helec lamE lamB lamGM M) z
 
 /-- **The phases of the gauge–matter steps have no effect on the torus** when their holonomies
 around the two cycles are trivial, `e^{-wL} = e^{-w'L} = 1`. Source: arXiv:1607.08121, lines
@@ -127,14 +131,14 @@ theorem phased_gaugeMatter_torus (z w w' : ℂ) (hw : Complex.exp (-w) ^ L = 1)
       ∀ {N : ℕ} {ψ : SystemConfig _ G (MatterConfig (ZMod L × ZMod L) n) → ℂ},
         (∀ q, ψ q ≠ 0 → ∑ v, ((q.2 : _ → Finset n) v).card = N) →
         phasedGaugeMatterProduct (parts D (torusLinks hL) (torusPlaquettes hL)
-                (torusPlaquette L) elec helec lamE lamB lamGM M)
+                (squareTorusPlaquettes L) elec helec lamE lamB lamGM M)
               ((fermionNumber D (torusLinks hL)).parityNumber (torusLinks hL) 0)
               ((fermionNumber D (torusLinks hL)).parityNumber (torusLinks hL) 1)
               z w w' *ᵥ ψ =
           Complex.exp ((2 * w + 2 * w') * N) •
             ((diagonal fun q ↦ ∏ v, u v ^ ((q.2 : _ → Finset n) v).card) *
               gaugeMatterProduct (parts D (torusLinks hL) (torusPlaquettes hL)
-                (torusPlaquette L) elec helec lamE lamB lamGM M) z *
+                (squareTorusPlaquettes L) elec helec lamE lamB lamGM M) z *
               diagonal fun q ↦ ∏ v, (u v)⁻¹ ^ ((q.2 : _ → Finset n) v).card) *ᵥ ψ :=
   have hu := isPhasePotential_torus hL (Complex.exp_ne_zero (-w)) (Complex.exp_ne_zero (-w')) hw hw'
   ⟨_, hu.ne_zero, fun hψ ↦ phased_gaugeMatter_mulVec_eq D _ _ _ _ _ helec _ _ _ z w w' hu hψ⟩

@@ -68,6 +68,10 @@ variable {G}
 /-- The value of a character. -/
 def chr (χ : Dual G) (a : G) : ℂ := χ (Additive.ofMul a)
 
+/-- The product of the characters `u_e` of the link variables. -/
+def linkPhase {L : ℕ} [NeZero L] (u : TorusLink L L → Dual G) (g : TorusLink L L → G) : ℂ :=
+  ∏ e, chr (u e) (g e)
+
 theorem chr_mul (χ : Dual G) (a b : G) : chr χ (a * b) = chr χ a * chr χ b :=
   χ.map_add_eq_mul _ _
 
@@ -308,7 +312,7 @@ theorem dualMap_siteMean (γ : Dual G × Dual G) (p : ZMod M × ZMod N)
         rw [mul_sum]
         exact sum_congr rfl fun s _ ↦ by rw [mul_assoc, sum_mul]
     _ = (Fintype.card (Dual G) : ℂ)⁻¹ * ∑ s, ∑ k, φ s * phase γ (update s p k) g := by
-        rw [LinkPotential.sum_update p fun s s' ↦ φ s' * phase γ s g]
+        rw [VariableRates.sum_update p fun s s' ↦ φ s' * phase γ s g]
     _ = (Fintype.card (Dual G) : ℂ)⁻¹ * ∑ s, φ s * phase γ s g * chr (s p) u⁻¹ *
           ∑ k, chr k u := by
         congr 1

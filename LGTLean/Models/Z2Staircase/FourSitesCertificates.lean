@@ -18,7 +18,7 @@ d(f) E_i y = e(f) z + (A - f X) u,    d'(f) E_i z = e'(f) y + (A - f X) w.
 The identities are compared coefficient by coefficient on the `256` configurations by the kernel
 (`LGT.Z2Staircase.IsCert`). The vectors have the momentum `0` or `π`, and are given by the values
 on one configuration of each orbit of the translation. They were found by linear algebra over the
-field of rational functions of `f`, by the script `scripts/staircase_four_sites.py`.
+field of rational functions of `f`, by the script `scripts/numerics/staircase_four_sites.py`.
 
 The vectors are in `LGTLean/Models/Z2Staircase/FourSitesMomentumZero.lean` and
 `LGTLean/Models/Z2Staircase/FourSitesMomentumPi.lean`. The consequences for the dynamics are in

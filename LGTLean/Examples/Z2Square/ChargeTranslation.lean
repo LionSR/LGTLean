@@ -14,6 +14,7 @@ charges `s` to a lowest state with the static charges `v ↦ s (v + z)`
 `X_e` near the origin to the products near `z` (`LGT.Z2.inner_translate`).
 -/
 
+open LGT.SquareTorus (linkTranslation)
 open Filter Finset ManyBody Topology
 
 open scoped InnerProductSpace
@@ -34,10 +35,6 @@ variable {L : ℕ} [NeZero L]
 
 local notation "𝓗" => StateSpace (ZMod L × ZMod L) ((ZMod L × ZMod L) × Bool)
 local notation "𝒞" => ((ZMod L × ZMod L) × Bool → ℤˣ)
-
-/-- The translation of the links by `z`. -/
-def linkTranslation (z : ZMod L × ZMod L) : Equiv.Perm ((ZMod L × ZMod L) × Bool) :=
-  (Equiv.addRight z).prodCongr (Equiv.refl _)
 
 theorem linkTranslation_apply (z v : ZMod L × ZMod L) (i : Bool) :
     linkTranslation z (v, i) = (v + z, i) := rfl
@@ -118,9 +115,9 @@ theorem twoFieldHamiltonian_translate (κ b J h : ℝ) (z : ZMod L × ZMod L) (�
       translate z (twoFieldHamiltonian L κ b J h φ) := by
   refine linkFun_injective (funext fun g ↦ ?_)
   have hflip : ∀ F : Finset ((ZMod L × ZMod L) × Bool),
-      (g * ManyBody.flipAt F) ∘ (linkTranslation z).symm =
+      (g * Matrix.signOn F) ∘ (linkTranslation z).symm =
         (g ∘ (linkTranslation z).symm) *
-          ManyBody.flipAt (F.map (linkTranslation z).toEmbedding) := fun F ↦ funext fun e ↦ by
+          Matrix.signOn (F.map (linkTranslation z).toEmbedding) := fun F ↦ funext fun e ↦ by
     rw [Function.comp_apply, Pi.mul_apply, Pi.mul_apply, Function.comp_apply]
     congr 1
     exact if_congr mem_map_equiv.symm rfl rfl

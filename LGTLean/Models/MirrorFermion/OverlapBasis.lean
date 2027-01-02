@@ -79,13 +79,13 @@ theorem spinFlip_mul_apply {k : Type*} (M : Matrix (S × Fin 2) k ℂ) (x : S) (
     (spinFlip S * M) (x, a) j = M (x, a + 1) j := by
   rw [Matrix.mul_apply, Fintype.sum_prod_type, Finset.sum_eq_single x (fun z _ hz ↦ by
     simp [spinFlip_apply, hz.symm]) (by simp)]
-  fin_cases a <;> simp [spinFlip_apply, sigma1]
+  fin_cases a <;> simp [spinFlip_apply, SpinCover.pauli_zero]
 
 theorem mul_spinFlip_apply {k : Type*} (M : Matrix k (S × Fin 2) ℂ) (x : S) (a : Fin 2) (j : k) :
     (M * spinFlip S) j (x, a) = M j (x, a + 1) := by
   rw [Matrix.mul_apply, Fintype.sum_prod_type, Finset.sum_eq_single x (fun z _ hz ↦ by
     simp [spinFlip_apply, hz]) (by simp)]
-  fin_cases a <;> simp [spinFlip_apply, sigma1]
+  fin_cases a <;> simp [spinFlip_apply, SpinCover.pauli_zero]
 
 omit [DecidableEq K] in
 /-- The charge conjugation of the projection, from a map `ν` of the labels that conjugates the

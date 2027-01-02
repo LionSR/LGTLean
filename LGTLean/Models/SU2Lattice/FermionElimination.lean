@@ -32,7 +32,7 @@ of the links at every vertex, and for two kinds of link:
   block `j = 0` and `-1` on the block `j = ½` (`LGT.SU2Half.gaugeLink_left_apply_of_eq_neg_one`);
   it needs no invertibility of the link variable, so the truncation is no obstruction.
 
-For `SU(2)` itself (`LGT.SU2Half.su2Rep`) the element is `LGT.SU2Half.su2NegOne`, the matrix
+For `SU(2)` itself (`LGT.doublet`) the element is `LGT.SU2Half.su2NegOne`, the matrix
 `-1`. On the square lattice on a rectangle and on a torus with the order `h, v, h', v'` of the
 source the sign factors are those of `sgnfactors` and `HBtr`.
 
@@ -95,7 +95,7 @@ def su2NegOne : Matrix.specialUnitaryGroup (Fin 2) ℂ :=
     ⟨Matrix.mem_unitaryGroup_iff.mpr (by simp), by simp [Matrix.det_neg]⟩⟩
 
 @[simp]
-theorem su2Rep_su2NegOne : su2Rep su2NegOne = -1 :=
+theorem su2Rep_su2NegOne : doublet su2NegOne = -1 :=
   rfl
 
 theorem su2NegOne_mul_self : su2NegOne * su2NegOne = 1 := by
@@ -204,30 +204,30 @@ at `j ≤ ½`, for the group `SU(2)` itself and its central element `-1`: the in
 arXiv:1805.05347, lines 154–169 and 278–302. -/
 theorem globalConj_hamiltonian_su2 (O : LinkOrder Λ) (plaq : P → Σ x : V, Λ.Path x x)
     (β : P → ℂ) (g2 : ℂ) (m : V → ℂ) (t t' : E → ℂ) :
-    (eliminationSetup SU2Half.su2Rep SU2Half.det_su2Rep Λ O SU2Half.su2NegOne_mul_self).globalConj
-        (physEmb _ V E (hamiltonian SU2Half.su2Rep SU2Half.det_su2Rep Λ plaq β g2 m t t')) *
-        (eliminationSetup SU2Half.su2Rep SU2Half.det_su2Rep Λ O
+    (eliminationSetup doublet det_doublet Λ O SU2Half.su2NegOne_mul_self).globalConj
+        (physEmb _ V E (hamiltonian doublet det_doublet Λ plaq β g2 m t t')) *
+        (eliminationSetup doublet det_doublet Λ O
           SU2Half.su2NegOne_mul_self).vacuum =
-      (∑ e, physEmb _ V E ((system SU2Half.su2Rep SU2Half.det_su2Rep Λ).linkEmb e
+      (∑ e, physEmb _ V E ((system doublet det_doublet Λ).linkEmb e
           ((g2 / 2) • SU2Half.casimirL)) +
-        (∑ v, physEmb _ V E ((system SU2Half.su2Rep SU2Half.det_su2Rep Λ).matterEmb v
+        (∑ v, physEmb _ V E ((system doublet det_doublet Λ).matterEmb v
             (m v • siteNumber)) +
           (∑ p, (β p * O.pathCoeff (plaq p).2) •
-              ((eliminationSetup SU2Half.su2Rep SU2Half.det_su2Rep Λ O
+              ((eliminationSetup doublet det_doublet Λ O
                   SU2Half.su2NegOne_mul_self).pathXi (plaq p).2 *
-                physEmb _ V E ((system SU2Half.su2Rep SU2Half.det_su2Rep Λ).wilsonLoop
+                physEmb _ V E ((system doublet det_doublet Λ).wilsonLoop
                   (plaq p).2)) +
             (∑ e, (t e * -Complex.I) •
-                (((O.xiLinks e).map (eliminationSetup SU2Half.su2Rep SU2Half.det_su2Rep Λ O
+                (((O.xiLinks e).map (eliminationSetup doublet det_doublet Λ O
                     SU2Half.su2NegOne_mul_self).P).prod *
-                  (system SU2Half.su2Rep SU2Half.det_su2Rep Λ).etaHopping τ
+                  (system doublet det_doublet Λ).etaHopping τ
                     (.forward e (.nil (Λ.dst e)) : Λ.Path (Λ.src e) (Λ.dst e))) +
               ∑ e, (t' e * Complex.I) •
-                (((O.xiLinks e).map (eliminationSetup SU2Half.su2Rep SU2Half.det_su2Rep Λ O
+                (((O.xiLinks e).map (eliminationSetup doublet det_doublet Λ O
                     SU2Half.su2NegOne_mul_self).P).prod *
-                  (system SU2Half.su2Rep SU2Half.det_su2Rep Λ).etaHopping τ
+                  (system doublet det_doublet Λ).etaHopping τ
                     (.backward e (.nil (Λ.src e)) : Λ.Path (Λ.dst e) (Λ.src e))))))) *
-        (eliminationSetup SU2Half.su2Rep SU2Half.det_su2Rep Λ O
+        (eliminationSetup doublet det_doublet Λ O
           SU2Half.su2NegOne_mul_self).vacuum :=
   globalConj_hamiltonian _ _ Λ O SU2Half.su2Rep_su2NegOne _ plaq β g2 m t t'
 
@@ -307,7 +307,7 @@ instance : Nontrivial (LGT.RepBasis.Space fun k : ℕ ↦ Fin (k + 1)) :=
 block of spin `J = k/2`: the operator `P = e^{2πi L_z}` of the source, `-1` on half-integer and
 `1` on integer spins. Source: arXiv:1805.05347, lines 154–169 and 497–499. -/
 theorem left_su2NegOne :
-    ((SU2Irreps.normCoupling SU2Half.su2Rep SU2Half.det_su2Rep).gaugeLink.left SU2Half.su2NegOne :
+    ((SU2Irreps.normCoupling doublet det_doublet).gaugeLink.left SU2Half.su2NegOne :
         Module.End ℂ (LGT.RepBasis.Space fun k : ℕ ↦ Fin (k + 1))) =
       LGT.RepBasis.electric fun k ↦ (-1) ^ k := by
   have hinv : SU2Half.su2NegOne⁻¹ = SU2Half.su2NegOne :=
@@ -322,11 +322,11 @@ omit [LinearOrder V] in
 /-- **The operators `P` of the untruncated theory of `SU(2)`**: `P_ℓ = (-1)^{2J_ℓ}`, the function
 of the representation on the link `ℓ`. Source: arXiv:1805.05347, lines 154–169. -/
 theorem eliminationSetup_P_su2 (O : LinkOrder Λ) (ℓ : E) :
-    (RepBasis.eliminationSetup SU2Half.su2Rep Λ
-        (SU2Irreps.normCoupling SU2Half.su2Rep SU2Half.det_su2Rep) O
+    (RepBasis.eliminationSetup doublet Λ
+        (SU2Irreps.normCoupling doublet det_doublet) O
         SU2Half.su2NegOne_mul_self).P ℓ =
-      physEmb _ V E ((RepBasis.system SU2Half.su2Rep
-        (SU2Irreps.normCoupling SU2Half.su2Rep SU2Half.det_su2Rep) Λ).linkEmb ℓ
+      physEmb _ V E ((RepBasis.system doublet
+        (SU2Irreps.normCoupling doublet det_doublet) Λ).linkEmb ℓ
           (LGT.RepBasis.electric fun k ↦ (-1) ^ k)) := by
   rw [← left_su2NegOne]
   rfl
@@ -338,50 +338,50 @@ terms are dressed as in `LGT.SU2Lattice.RepBasis.globalConj_hamiltonian`. Source
 arXiv:1805.05347, lines 154–171 and 278–302. -/
 theorem globalConj_hamiltonian_su2 (O : LinkOrder Λ) (plaq : P → Σ x : V, Λ.Path x x)
     (β : P → ℂ) (g2 : ℂ) (m : V → ℂ) (t t' : E → ℂ) :
-    (RepBasis.eliminationSetup SU2Half.su2Rep Λ
-        (SU2Irreps.normCoupling SU2Half.su2Rep SU2Half.det_su2Rep) O
+    (RepBasis.eliminationSetup doublet Λ
+        (SU2Irreps.normCoupling doublet det_doublet) O
         SU2Half.su2NegOne_mul_self).globalConj
-        (physEmb _ V E (hamiltonian SU2Half.su2Rep SU2Half.det_su2Rep Λ plaq β g2 m t t')) *
-        (RepBasis.eliminationSetup SU2Half.su2Rep Λ
-          (SU2Irreps.normCoupling SU2Half.su2Rep SU2Half.det_su2Rep) O
+        (physEmb _ V E (hamiltonian doublet det_doublet Λ plaq β g2 m t t')) *
+        (RepBasis.eliminationSetup doublet Λ
+          (SU2Irreps.normCoupling doublet det_doublet) O
           SU2Half.su2NegOne_mul_self).vacuum =
-      (∑ e, physEmb _ V E ((RepBasis.system SU2Half.su2Rep
-            (SU2Irreps.normCoupling SU2Half.su2Rep SU2Half.det_su2Rep) Λ).linkEmb e
+      (∑ e, physEmb _ V E ((RepBasis.system doublet
+            (SU2Irreps.normCoupling doublet det_doublet) Λ).linkEmb e
           (LGT.RepBasis.electric (casimir g2))) +
-        (∑ v, physEmb _ V E ((RepBasis.system SU2Half.su2Rep
-            (SU2Irreps.normCoupling SU2Half.su2Rep SU2Half.det_su2Rep) Λ).matterEmb v
+        (∑ v, physEmb _ V E ((RepBasis.system doublet
+            (SU2Irreps.normCoupling doublet det_doublet) Λ).matterEmb v
             (m v • siteNumber)) +
           (∑ p, (β p * O.pathCoeff (plaq p).2) •
-              ((RepBasis.eliminationSetup SU2Half.su2Rep Λ
-                  (SU2Irreps.normCoupling SU2Half.su2Rep SU2Half.det_su2Rep) O
+              ((RepBasis.eliminationSetup doublet Λ
+                  (SU2Irreps.normCoupling doublet det_doublet) O
                   SU2Half.su2NegOne_mul_self).pathXi (plaq p).2 *
-                physEmb _ V E ((RepBasis.system SU2Half.su2Rep
-                  (SU2Irreps.normCoupling SU2Half.su2Rep SU2Half.det_su2Rep) Λ).wilsonLoop
+                physEmb _ V E ((RepBasis.system doublet
+                  (SU2Irreps.normCoupling doublet det_doublet) Λ).wilsonLoop
                     (plaq p).2)) +
             (∑ e, (t e * -Complex.I) •
-                (((O.xiLinks e).map (RepBasis.eliminationSetup SU2Half.su2Rep Λ
-                    (SU2Irreps.normCoupling SU2Half.su2Rep SU2Half.det_su2Rep) O
+                (((O.xiLinks e).map (RepBasis.eliminationSetup doublet Λ
+                    (SU2Irreps.normCoupling doublet det_doublet) O
                     SU2Half.su2NegOne_mul_self).P).prod *
-                  (RepBasis.system SU2Half.su2Rep
-                    (SU2Irreps.normCoupling SU2Half.su2Rep SU2Half.det_su2Rep) Λ).etaHopping τ
+                  (RepBasis.system doublet
+                    (SU2Irreps.normCoupling doublet det_doublet) Λ).etaHopping τ
                     (.forward e (.nil (Λ.dst e)) : Λ.Path (Λ.src e) (Λ.dst e))) +
               ∑ e, (t' e * Complex.I) •
-                (((O.xiLinks e).map (RepBasis.eliminationSetup SU2Half.su2Rep Λ
-                    (SU2Irreps.normCoupling SU2Half.su2Rep SU2Half.det_su2Rep) O
+                (((O.xiLinks e).map (RepBasis.eliminationSetup doublet Λ
+                    (SU2Irreps.normCoupling doublet det_doublet) O
                     SU2Half.su2NegOne_mul_self).P).prod *
-                  (RepBasis.system SU2Half.su2Rep
-                    (SU2Irreps.normCoupling SU2Half.su2Rep SU2Half.det_su2Rep) Λ).etaHopping τ
+                  (RepBasis.system doublet
+                    (SU2Irreps.normCoupling doublet det_doublet) Λ).etaHopping τ
                     (.backward e (.nil (Λ.src e)) : Λ.Path (Λ.dst e) (Λ.src e))))))) *
-        (RepBasis.eliminationSetup SU2Half.su2Rep Λ
-          (SU2Irreps.normCoupling SU2Half.su2Rep SU2Half.det_su2Rep) O
+        (RepBasis.eliminationSetup doublet Λ
+          (SU2Irreps.normCoupling doublet det_doublet) O
           SU2Half.su2NegOne_mul_self).vacuum :=
   RepBasis.globalConj_hamiltonian _ Λ _ O SU2Half.su2Rep_su2NegOne _ plaq β _ m t t'
 
 omit [LinearOrder V] in
 /-- **The vacuum projection of the modes of type II is nonzero** for untruncated `SU(2)`. -/
 theorem eliminationSetup_vacuum_ne_zero_su2 (O : LinkOrder Λ) :
-    (RepBasis.eliminationSetup SU2Half.su2Rep Λ
-      (SU2Irreps.normCoupling SU2Half.su2Rep SU2Half.det_su2Rep) O
+    (RepBasis.eliminationSetup doublet Λ
+      (SU2Irreps.normCoupling doublet det_doublet) O
       SU2Half.su2NegOne_mul_self).vacuum ≠ 0 :=
   RepBasis.eliminationSetup_vacuum_ne_zero _ Λ _ O _
 

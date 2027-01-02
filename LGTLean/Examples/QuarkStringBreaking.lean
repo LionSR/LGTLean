@@ -336,7 +336,7 @@ theorem add_min_mul_le_staticEnergy (hd : 1 ≤ d) (ha : 0 < a₀) (hM : 0 < M) 
   obtain ⟨g, hg, ζ, hζ1, hζ0, hgζ⟩ := exists_mem_center_specialUnitaryGroup n
   have hζ : ‖ζ‖ = 1 := by
     obtain ⟨i⟩ := (inferInstance : Nonempty n)
-    have h1 := congrFun (congrFun (mem_unitaryGroup_iff.1 (specialUnitaryHom_mem_unitaryGroup g)) i)
+    have h1 := congrFun (congrFun (mem_unitaryGroup_iff.1 (specialUnitaryHom_mem g)) i)
       i
     rw [hgζ, star_smul, star_one, smul_mul_smul_comm, one_mul, Matrix.smul_apply,
       Matrix.one_apply_eq, smul_eq_mul, mul_one, Complex.star_def, Complex.mul_conj'] at h1
@@ -345,10 +345,10 @@ theorem add_min_mul_le_staticEnergy (hd : 1 ≤ d) (ha : 0 < a₀) (hM : 0 < M) 
   obtain ⟨p⟩ := hypercubicTorus_connected x y
   have h0 := physical_massiveMatter_ne_bot (Λ := hypercubicTorus L d) (D := specialUnitaryHom n) m
   have hne := physical_pair_ne_bot μ continuous_specialUnitaryHom
-    specialUnitaryHom_mem_unitaryGroup hT hxy h0 p fun _ ↦ basis n
+    specialUnitaryHom_mem hT hxy h0 p fun _ ↦ basis n
   have h1 := add_min_mul_le_pairEnergy (Λ := hypercubicTorus L d) (μ := μ) (hT := hT) (β := β)
     (plaq := hypercubicSquares L d) (ε := t) (m := m) (v := Fintype.card n * θ)
-    continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup
+    continuous_specialUnitaryHom specialUnitaryHom_mem
     (hasLinkGap_specialUnitary hT) hΔ le_rfl (min_le_left _ _) (min_le_right _ _) hm
     (mul_nonneg hN hθ) (fun p ↦ mul_le_mul_of_nonneg_left (hβ p) hN)
     (fun e ↦ mul_le_mul_of_nonneg_left (ht e) hN) hlen hq hz (by omega) (by
@@ -392,7 +392,7 @@ theorem staticEnergy_staggered_mem_Icc (hd : 1 ≤ d) (ha : 0 < a₀) (hM : 0 < 
   · have h1 := minMaxValue_pair_le_string (Λ := hypercubicTorus L d)
       (K := massiveCouplings (hypercubicTorus L d) hT (fun _ ↦ a₀) β (hypercubicSquares L d) m t)
       (bM := fun _ ↦ basis n) (τ := fun _ ↦ parity) μ continuous_specialUnitaryHom
-      specialUnitaryHom_mem_unitaryGroup hT ha.le (fun _ ↦ rfl) hCas htr
+      specialUnitaryHom_mem hT ha.le (fun _ ↦ rfl) hCas htr
       (fun v ↦ isFermionSite_massiveMatter _ (m v)) hxy h0 p
       (Lattice.Path.card_links_eq_length_of_shortest p hp)
     rw [staticEnergy_pairColour, sub_le_iff_le_add']
@@ -409,7 +409,7 @@ theorem staticEnergy_staggered_mem_Icc (hd : 1 ≤ d) (ha : 0 < a₀) (hM : 0 < 
     have hθ' : 0 ≤ Real.exp 1 * Fintype.card n * d * θ := by positivity
     have h1 := pairEnergy_le_broken (Λ := hypercubicTorus L d) (μ := μ) (hT := hT) (β := β)
       (plaq := hypercubicSquares L d) (ε := t) (m := m) (v := Fintype.card n * θ)
-      continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup
+      continuous_specialUnitaryHom specialUnitaryHom_mem
       (hasLinkGap_specialUnitary hT) hΔ (min_le_left _ _)
       (fun x ↦ (min_le_right _ _).trans (hmM x))
       (mul_nonneg hN hθ) (fun p ↦ mul_le_mul_of_nonneg_left (hβ p) hN)

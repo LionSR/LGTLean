@@ -5,7 +5,7 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Examples.CompactGroupMatter
 import LGTLean.Examples.SpecialUnitaryLightFermions
-import LGTLean.Examples.SpecialUnitarySecondOrder
+import LGTLean.Models.YangMills.SpecialUnitarySecondOrder
 import LGTLean.Models.YangMills.WilsonConjugation
 import LGTLean.Realization.ConjugateLink
 import LGTLean.Realization.FermionGaussian.ParticleHole

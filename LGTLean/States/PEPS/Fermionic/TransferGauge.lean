@@ -115,19 +115,13 @@ private theorem conjTranspose_mulSingle {β : Type*} [DecidableEq β] {κ : β �
     simp
   · simp [h]
 
-private theorem conjTranspose_eq_inv {k : Type*} [Fintype k] [DecidableEq k]
-    {D : G →* Matrix k k ℂ} (hD : ∀ g, D g ∈ unitaryGroup k ℂ) (g : G) : (D g)ᴴ = D g⁻¹ := by
-  have h1 : (D g)ᴴ * D g = 1 := mem_unitaryGroup_iff'.mp (hD g)
-  have h2 : D g * D g⁻¹ = 1 := by rw [← map_mul, mul_inv_cancel, map_one]
-  exact left_inv_eq_right_inv h1 h2
-
 /-- The action at the source of a link is unitary for a unitary representation. -/
 theorem star_sourceAct (hDout : ∀ e g, Dout e g ∈ unitaryGroup (r e) ℂ) (e : E) (h : G) :
     star (sourceAct n s Dout e h) = sourceAct n s Dout e h⁻¹ := by
   refine (star_modeAct _).trans (congrArg modeAct ?_)
   refine Prod.ext (funext fun _ ↦ conjTranspose_one)
     (Prod.ext ?_ (funext fun _ ↦ conjTranspose_one))
-  exact (conjTranspose_mulSingle e _).trans (by rw [conjTranspose_eq_inv (hDout e)])
+  exact (conjTranspose_mulSingle e _).trans (by rw [conjTranspose_eq_of_unitary (hDout e)])
 
 /-- The action at the target of a link is unitary for a unitary representation. -/
 theorem star_targetAct (hDin : ∀ e g, Din e g ∈ unitaryGroup (s e) ℂ) (e : E) (h : G) :
@@ -135,7 +129,7 @@ theorem star_targetAct (hDin : ∀ e g, Din e g ∈ unitaryGroup (s e) ℂ) (e :
   refine (star_modeAct _).trans (congrArg modeAct ?_)
   refine Prod.ext (funext fun _ ↦ conjTranspose_one)
     (Prod.ext (funext fun _ ↦ conjTranspose_one) ?_)
-  exact (conjTranspose_mulSingle e _).trans (by rw [conjTranspose_eq_inv (hDin e)])
+  exact (conjTranspose_mulSingle e _).trans (by rw [conjTranspose_eq_of_unitary (hDin e)])
 
 /-! ### The operator of a link in a gauge field -/
 
@@ -284,9 +278,9 @@ theorem star_virtualGauge (hDm : ∀ x g, Dm x g ∈ unitaryGroup (n x) ℂ)
     star (virtualGauge Λ Dm Dout Din x g) = virtualGauge Λ Dm Dout Din x g⁻¹ := by
   refine (star_modeAct _).trans (congrArg modeAct ?_)
   refine Prod.ext ?_ (Prod.ext (funext fun e ↦ ?_) (funext fun e ↦ ?_))
-  · exact (conjTranspose_mulSingle x _).trans (by rw [conjTranspose_eq_inv (hDm x)])
-  · by_cases h : Λ.src e = x <;> simp [h, conjTranspose_eq_inv (hDout e)]
-  · by_cases h : Λ.dst e = x <;> simp [h, conjTranspose_eq_inv (hDin e)]
+  · exact (conjTranspose_mulSingle x _).trans (by rw [conjTranspose_eq_of_unitary (hDm x)])
+  · by_cases h : Λ.src e = x <;> simp [h, conjTranspose_eq_of_unitary (hDout e)]
+  · by_cases h : Λ.dst e = x <;> simp [h, conjTranspose_eq_of_unitary (hDin e)]
 
 /-- **The operator of a vertex is gauge invariant**: `O A(x) Ω(x) A(x)†` commutes with the gauge
 transformation of all the modes at `x`, for unitary representations and an observable `O` that

@@ -21,6 +21,7 @@ Its trace `tr e^{-u H_J}` is the limit of the partition functions of the classic
 This file mentions no gauge theory; it belongs in QICLean.
 -/
 
+open LGT.GroupElement (sgn)
 open Finset Matrix Filter
 open scoped Topology Matrix.Norms.Operator
 
@@ -99,13 +100,10 @@ theorem signedCircleSum_one (w K : ℝ) :
 
 /-! ### The matrix -/
 
-/-- The sign of an element of `ℤ₂` as a real number. -/
-def signR (g : ℤ₂) : ℝ := (((signEquiv g : ℤˣ) : ℤ) : ℝ)
-
 /-- The couplings of the spins, with signs. -/
 def isingPotential (J : (Fin 2 → ZMod l) × Fin 2 → ℤˣ) (κ : ℝ) (U : (Fin 2 → ZMod l) → ℤ₂) : ℝ :=
   -(κ * ∑ e : (Fin 2 → ZMod l) × Fin 2,
-    (1 - sgnR (J e) * (signR (U e.1) * signR (U (e.1 + Pi.single e.2 1)))))
+    (1 - sgnR (J e) * (sgn (U e.1) * sgn (U (e.1 + Pi.single e.2 1)))))
 
 /-- The matrix `-H_J`. -/
 def twistedMatrix (J : (Fin 2 → ZMod l) × Fin 2 → ℤˣ) (κ b : ℝ) :
@@ -148,9 +146,6 @@ theorem exp_neg_mul_one_sub (K : ℝ) {x : ℝ} (hx : x = 1 ∨ x = -1) :
   rw [h2, h3, ← h1]
   ring
 
-theorem signR_eq (g : ℤ₂) : signR g = 1 ∨ signR g = -1 := by
-  rcases Int.units_eq_one_or (signEquiv g) with h | h <;> simp [signR, h]
-
 /-- The spins on the box of a path of configurations. -/
 def pathSpins (n : ℕ) : ((Fin 2 → ZMod l) → Fin (n + 1) → ℤ₂) ≃ (Box (sides l (n + 1)) → ℤˣ) :=
   (Equiv.curry (Fin 2 → ZMod l) (ZMod (n + 1)) ℤ₂).symm.trans
@@ -162,7 +157,7 @@ theorem pathSpins_apply (n : ℕ) (ω : (Fin 2 → ZMod l) → Fin (n + 1) → �
 /-- The product of two spins. -/
 def pairValue (n : ℕ) (ω : (Fin 2 → ZMod l) → Fin (n + 1) → ℤ₂)
     (q q' : (Fin 2 → ZMod l) × ZMod (n + 1)) : ℝ :=
-  signR (ω q.1 q.2) * signR (ω q'.1 q'.2)
+  sgn (ω q.1 q.2) * sgn (ω q'.1 q'.2)
 
 theorem spin_pathSpins (n : ℕ) (ω : (Fin 2 → ZMod l) → Fin (n + 1) → ℤ₂)
     (q q' : (Fin 2 → ZMod l) × ZMod (n + 1)) :
@@ -173,11 +168,11 @@ theorem spin_pathSpins (n : ℕ) (ω : (Fin 2 → ZMod l) → Fin (n + 1) → �
 
 theorem weight_two (s : ℝ) (g g' : ℤ₂) :
     ClassHeat.weight (ClassHeat.laplace (cyclicWeight 2)) s (g * g'⁻¹) =
-      (1 + Real.exp (-(2 * s)) * (signR g * signR g')) * (1 / 2) := by
+      (1 + Real.exp (-(2 * s)) * (sgn g * sgn g')) * (1 / 2) := by
   have h3 : g'⁻¹ = g' := by
     revert g'
     decide
-  rw [weight_cyclicWeight_two, h3, signEquiv_mul, signR, signR]
+  rw [weight_cyclicWeight_two, h3, signEquiv_mul, sgn, sgn]
   push_cast
   ring
 
@@ -213,8 +208,9 @@ theorem exp_isingPotential (J : (Fin 2 → ZMod l) × Fin 2 → ℤˣ) (κ t : �
   rw [exp_neg_mul_one_sub]
   · ring
   · rw [pairValue]
-    rcases sgnR_eq (J e) with h | h <;> rcases signR_eq (ω e.1 z) with h' | h' <;>
-      rcases signR_eq (ω (e.1 + Pi.single e.2 1) z) with h'' | h'' <;> rw [h, h', h''] <;>
+    rcases sgnR_eq (J e) with h | h <;> rcases GroupElement.sgn_eq (ω e.1 z) with h' | h' <;>
+      rcases GroupElement.sgn_eq (ω (e.1 + Pi.single e.2 1) z) with h'' | h'' <;> rw [h, h',
+          h''] <;>
         norm_num
 
 /-- The weight of the spins on the box. -/

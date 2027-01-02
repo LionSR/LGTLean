@@ -167,18 +167,6 @@ section Exp
 
 open scoped Matrix.Norms.Operator
 
-/-- The exponential of an operator of the second factor. -/
-theorem exp_one_kronecker {X Y : Type*} [Fintype X] [DecidableEq X] [Fintype Y] [DecidableEq Y]
-    (A : Matrix Y Y ℂ) : NormedSpace.exp ((1 : Matrix X X ℂ) ⊗ₖ A) = 1 ⊗ₖ NormedSpace.exp A := by
-  let f : Matrix Y Y ℂ →ₐ[ℂ] Matrix (X × Y) (X × Y) ℂ := AlgHom.ofLinearMap
-    { toFun := fun A ↦ 1 ⊗ₖ A
-      map_add' := fun A B ↦ kronecker_add _ _ _
-      map_smul' := fun z A ↦ kronecker_smul _ _ _ }
-    one_kronecker_one fun A B ↦ by
-      change (1 : Matrix X X ℂ) ⊗ₖ (A * B) = 1 ⊗ₖ A * 1 ⊗ₖ B
-      rw [← mul_kronecker_mul, Matrix.one_mul]
-  exact (NormedSpace.map_exp f f.toLinearMap.continuous_of_finiteDimensional A).symm
-
 end Exp
 
 /-- **The Gibbs operator** `e^{-β₀ H}` of the electric Hamiltonian. -/

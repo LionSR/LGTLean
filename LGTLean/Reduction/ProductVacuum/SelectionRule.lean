@@ -63,9 +63,9 @@ theorem vacuumExpectation_eq_zero_of_symmetry
   set C' := NormedSpace.exp (-creation (.trivial o) T) with hC'
   set K := undressed o ε (coupled Φ c) T with hK
   set ℓ := vacuumFunctional o ε (coupled Φ c) T with hℓ
-  have hCC' : C * C' = 1 := exp_mul_exp_neg _
+  have hCC' : C * C' = 1 := ProductFormula.exp_mul_exp_neg _
   have hC'C : C' * C = 1 := by
-    have h1 := exp_mul_exp_neg (-creation (.trivial o) T)
+    have h1 := ProductFormula.exp_mul_exp_neg (-creation (.trivial o) T)
     rwa [neg_neg] at h1
   -- the symmetry fixes the dressed vacuum
   have hψ : ofMatrix W (C (ket o)) = C (ket o) := by

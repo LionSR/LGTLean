@@ -2,7 +2,7 @@
 
 Status: section 1 is proved in Lean, and section 2 up to an error proportional to the volume (`LGTLean/Examples/BaryonOnset.lean`, `QuarkMatterDensity.lean`, `BaryonOnsetSecondOrder.lean`). The
 staircase of densities of section 4 is proved in Lean for `N ≥ 3`, every `d` and `4d | L` (`LGT.YangMills.exists_quark_matter_phases` in `LGTLean/Examples/QuarkMatterPhases.lean`), with the
-restrictions listed in section 5. Crystals, gaps, uniqueness and the fourth-order term of `μ_c` are not proved.
+restrictions listed in section 5. Section 6 gives the one-dimensional crystal, the [local charge of a wall](#local-charge-of-a-wall) and the crossing of the two bands on a ring. The fourth-order term of `μ_c` remains open.
 
 Setting: `SU(N)`, one colour multiplet of quarks per vertex, `H = a Σ E² + Σ m_x ψ†ψ +` plaquettes `+` hopping, `m_x = ± M` staggered, all couplings at
 most `θ`, `σ = a C_F`, `D = 2M + σ`, chemical potential `μ`, torus of side `L`, dimension `d`. `A` is the sublattice with `m = +M` (empty at `μ = 0`), `B`
@@ -194,9 +194,125 @@ every other filling has an energy that is higher by at least `D` (`LGT.YangMills
 
 The theorems on the two eigenvalues for `4 ∣ L`, on the numbers of quarks and on the states with one wall are stated with the same number `μ_c = LGT.YangMills.quarkOnset`.
 
-*Not shown:* the splitting of the `L/2` energies inside `[E₀, E₀ + ε D]`, that is the motion of a wall; the density of quarks around a wall; and `|h - W| < ε'W`.
+### Local charge of a wall
 
-*Not in Lean:* the order of the two states is stated in the site picture only; limit states for `L → ∞` are not formulated.
+For the same odd number of positive-mass sites, take $0<\varepsilon<1/2$ and $0<\varepsilon'\le1/2$ in the two intervals above.
+[`LGT.YangMills.exists_resolved_wall`](../../LGTLean/Examples/QuarkWall/WallLaw.lean)
+gives an orthonormal basis $(\phi_j)$ of the band in the physical site representation.
+The label $j$ is the first of two consecutive sites of positive mass with the same ideal occupation.
+Both are empty below $h=W$ and full above it. Elsewhere the positive-mass sites alternate between empty and full.
+All negative-mass sites are full. Write $c_j$ for this table of quark numbers.
+
+Let $f$ be a real function of the quark numbers on a set $S$ with $|f|\le1$. The
+[estimate on the compression](../../LGTLean/Examples/QuarkWall/NumberProfile.lean) is
+
+$$
+\left\|\bigl(\langle\phi_i,f(n)\phi_j\rangle\bigr)_{ij}
+           -\operatorname{diag}_j f(c_j)\right\| \le \tfrac12 \varepsilon^2 |S|+3\varepsilon .
+$$
+
+Indeed the bound holds between any two unit vectors of coefficients.
+One basis works for all the tests. The vectors need not be energy eigenvectors.
+The estimate is independent of the number of wall positions because
+[the comparison of the two subspaces](../../LGTLean/Reduction/PolarBand.lean)
+applies to the whole band at once. In
+[the comparison estimate](../../LGTLean/Examples/QuarkWall/WallResolution.lean)
+we retain the actual width divided by the lower bound $(1-\rho)g$ on the gap.
+[On the ring](../../LGTLean/Examples/QuarkWall/QuarkRing.lean), choose
+$\rho=\min(\varepsilon^2/4,\varepsilon\varepsilon'/8)$.
+Then $2\rho + 12L e^{-L/4} \le 7\varepsilon\varepsilon'/4$ under the same size
+condition $8L e^{-L/4}\le\varepsilon\varepsilon'$. The width-to-gap ratio is at
+most $\varepsilon$ and the cost per measured site is $2\rho\le\varepsilon^2/2$.
+The allowed hopping threshold can be smaller. For $|S|\le 1/\varepsilon$ the
+total error stays below $4\varepsilon$.
+
+Give each cell half of each endpoint and the intervening site in full. Its excess baryon number is
+$B_j=(n_j+2n_{j+1}+n_{j+2}-3N)/(2N)$. In the ideal table its only nonzero entry is
+$\pm 1/2$ at the wall. Since $-3/2\le B_j\le1/2$, the estimate applies to $B_j+1/2$.
+Thus for $\phi=\sum_i z_i\phi_i$ of norm one,
+
+$$
+ \left|\langle\phi,B_j\phi\rangle \mp \tfrac12 |z_j|^2\right|\le \tfrac32\varepsilon^2+3\varepsilon
+$$
+
+in the sector with $Q_\pm=3NL/4\pm N/2$ quarks. The
+[Lean proof](../../LGTLean/Examples/QuarkWall/WallDensity.lean) also gives the off-diagonal matrix elements.
+This local error is uniform in $L$. The total charge follows separately from the quark number of the sector.
+
+### Reading an arc from two sites
+
+Start at any positive-mass site $v$, advance $d$ steps of two lattice spacings
+and measure the quark counts only at the endpoints. Label a full site by one
+and all others by zero. Accept if the two bits disagree with the parity
+predicted by $d$ steps of alternation. In the ideal table this happens
+[exactly when](../../LGTLean/Examples/QuarkWall/WallArc.lean) the exceptional
+bond starts in $A=\{v,v+2,\ldots,v+2(d-1)\}$. Thus even a macroscopic arc
+requires only two local measurements. For the corresponding event projection
+$P$ and any two unit coefficient vectors $u,w$,
+[`IsWallShape.arc_le_ring`](../../LGTLean/Examples/QuarkWall/RingArc.lean) gives
+
+$$
+\left|\left\langle\sum_i u_i\phi_i,P\sum_i w_i\phi_i\right\rangle
+    - \sum_{i\in A}\overline{u_i}w_i\right|
+\le \tfrac12\varepsilon^2+\tfrac32\varepsilon
+\quad(0\le d\le L/2).
+$$
+
+Apply the compression estimate to $2P-I$ to halve the error. This includes
+arcs across the periodic boundary, the empty arc and a full turn.
+The estimate concerns the event probability for $u=w$ and also controls
+off-diagonal matrix elements.
+
+### The minimum number of fixed observation sites
+
+The endpoints above can be chosen separately for any requested arc. A different
+question is how many detectors to install in advance to test **each individual
+position**. For each candidate wall, allow a separate yes/no event in the counts
+at at most two installed sites. Its probability must exceed one half on the
+corresponding localized basis state and fall below one half on every other one.
+
+Suppose $\varepsilon^2/2+3\varepsilon/2<1/2$. In either wall band the
+[exact minimum](../../LGTLean/Examples/QuarkWall/RingReadout.lean) is
+$\lfloor L/4\rfloor+1$. In fact the [successful layouts](../../LGTLean/Examples/QuarkWall/WallReadout.lean)
+are exactly the vertex covers of the cycle on the $p=L/2$ positive-mass sites.
+
+* If two consecutive free sites are missed, shifting a defect by two bonds
+  across the missed pair leaves all observed ideal numbers unchanged.
+  Every allowed event stays within the error above of its ideal value.
+  Thus it cannot distinguish those two positions at the required threshold.
+* Conversely, measure the endpoints of the proposed defect if both are
+  available. If one is missing, measure the sites on either side of it.
+  In that two-bond gap unequal counts signal a defect. The endpoint matching
+  its known charge distinguishes the two possible bonds.
+
+Each site covers at most two bonds. Taking alternate sites around the odd
+cycle attains the bound. This is a guarantee for the individual tests on
+the localized basis. It gives no bound on the success of a joint decoding
+of all positions from a single copy, or on adaptive strategies.
+
+### Crossing of the wall bands
+
+For the closed Hamiltonian let $F_n(u)$ be the minimum at quark number $n$ including the chemical potential,
+with $h=(1/2+u)W$. Set $\varepsilon'=1/2$ and take $0<\varepsilon<1/32$.
+For sufficiently small hopping and $8L e^{-L/4}\le\varepsilon/2$, there is $c$ with
+$|c-1/2|\le\varepsilon$ such that throughout $0\le u\le1$,
+
+$$
+ F_{Q_-}(u)-F_{Q_+}(u)=(u-c)W .
+$$
+
+Every other nonempty sector costs at least $(1/4-\varepsilon)W$ above the smaller minimum.
+The linear dependence on $u$ comes from conservation of quark number. The
+[bound on the common orthogonal complement](../../LGTLean/Reduction/AffineBands.lean)
+excludes all other ground sectors even at the crossing.
+For $|u-1/2|\le 1/8$ the $L$ levels together form an isolated band, with gap at least $W/32$ above it.
+See [`exists_wall_crossing_spectrum`](../../LGTLean/Examples/QuarkWall/WallSpectrum.lean)
+and [`HasWallPair.separation`](../../LGTLean/Examples/QuarkWall/WallCrossing.lean).
+
+The dispersion within either family of $L/2$ levels and the infinite-volume limits of the localized states remain open.
+
+### The argument on rings divisible by four
+
 The rest of this section is the argument as it was written on paper, with notes on what is in Lean.
 
 *Setting.* The ring `ℤ/L`, `4 | L`, no plaquettes, `N ≥ 3`, hopping amplitudes invariant under the translation `S` by two sites (equal absolute values are not enough: the phase around the ring cannot be removed by phases at the vertices). The

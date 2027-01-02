@@ -156,6 +156,18 @@ private theorem directions_of_two_links [Fact (1 < L)] {x y : Fin D → ZMod L} 
   · obtain rfl := hdir hz hz'
     exact horder h h'
 
+/-- Even on the two-point torus, two different planes can have
+at most one common link. -/
+theorem card_inter_links_of_ne_planes [Fact (1 < L)]
+    {p q : (Fin D → ZMod L) × {μν : Fin D × Fin D // μν.1 < μν.2}} (hpq : p.2 ≠ q.2) :
+    ((hypercubicSquares L D p).2.links ∩ (hypercubicSquares L D q).2.links).card ≤ 1 := by
+  rw [card_le_one]
+  intro e he e' he'
+  by_contra hee
+  rw [mem_inter] at he he'
+  obtain ⟨h1, h2⟩ := directions_of_two_links p.2.property q.2.property hee he.1 he.2 he'.1 he'.2
+  exact hpq (Subtype.ext (Prod.ext h1 h2))
+
 /-- **Two different plaquettes have at most one common link**, for the period `L ≥ 3`. -/
 theorem card_inter_links_hypercubicSquares_le (hL : 3 ≤ L)
     {p q : (Fin D → ZMod L) × {μν : Fin D × Fin D // μν.1 < μν.2}} (hpq : p ≠ q) :

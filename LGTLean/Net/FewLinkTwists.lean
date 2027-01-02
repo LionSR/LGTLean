@@ -66,7 +66,7 @@ theorem exists_eigenvalue_ge_of_card (c : (Fin d → ZMod M) × Fin d → K) {α
   refine ((isHermitian_linkMatrix c α β).exists_eigenvalue_ge hv1).imp fun x h ↦ le_trans ?_ h
   set N : ℝ := ((univ.filter fun e ↦ c e ≠ 1).card : ℝ) with hN
   set D := fun (c : (Fin d → ZMod M) × Fin d → K) (s : (Fin d → ZMod M) → K) ↦
-    ∑ e, bondInd (fun e : (Fin d → ZMod M) × Fin d ↦ e.1) spaceDst c e s with hD
+    ∑ e, bondInd (fun e : (Fin d → ZMod M) × Fin d ↦ e.1) torusDst c e s with hD
   have h1 : ∀ s, D 1 s - N ≤ D c s := fun s ↦ by
     rw [sub_le_iff_le_add, hN, card_filter]
     push_cast

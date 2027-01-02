@@ -195,12 +195,6 @@ theorem graphMul_apply {ω f : κ → ℝ} {α A : ℝ} (hα : 0 ≤ α) (hA : 0
     linear_combination (-(ω k * z.val.1 k)) * Complex.I_mul_I
   rw [h4, ← mul_assoc, div_mul_cancel₀ _ (h0 k)]
 
-theorem norm_le_norm_of_apply_le {x y : ℓ²(κ, ℂ)} (h : ∀ k, ‖x k‖ ≤ ‖y k‖) : ‖x‖ ≤ ‖y‖ := by
-  refine lp.norm_le_of_forall_sum_le (by norm_num) (norm_nonneg _) fun s ↦ ?_
-  refine (Finset.sum_le_sum fun k _ ↦ ?_).trans (lp.sum_rpow_le_norm_rpow (by norm_num) y s)
-  have := h k
-  gcongr
-
 /-- Multiplication by a constant. -/
 theorem graphMul_const {ω : κ → ℝ} (c : ℝ) (z : (diagonalFlow ω).generatorGraph) :
     graphMul b ω (fun _ ↦ c) z = (c : ℂ) • z.val.1 := by

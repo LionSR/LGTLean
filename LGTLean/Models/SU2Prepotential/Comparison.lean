@@ -67,7 +67,8 @@ def IsGaugeInvariant (Φ : State V E) : Prop :=
 
 theorem IsGaugeInvariant.isStaticCharge {Φ : State V E} (h : IsGaugeInvariant Λ Φ) (v : V) :
     IsStaticCharge Λ v 0 fun _ : Unit ↦ Φ :=
-  ⟨fun _ ↦ ⟨0, by simp, by simpa using h v sigmaZ (by simp [sigmaZ])⟩, fun i j hij _ ↦ by
+  ⟨fun _ ↦ ⟨0, by simp, by simpa using h v (SpinCover.pauli 2) (by simp [SpinCover.pauli_two])⟩,
+                    fun i j hij _ ↦ by
     rw [h v _ (by fin_cases i <;> fin_cases j <;> simp at hij ⊢)]
     exact zero_mem _⟩
 
@@ -201,7 +202,8 @@ theorem fluxLeHalf_of_le_three (hloop : ∀ f, Λ.src f ≠ Λ.dst f)
   obtain ⟨y, hy, hy1⟩ := h1 false
   obtain ⟨z, hz, hz1⟩ := h1 true
   simp only [otherEnds, Finset.mem_filter, Finset.mem_univ, true_and] at hy hz
-  have hne (t : Bool) (y : E × Bool) (h : y ≠ (f, t) ∧ endVertex Λ y = endVertex Λ (f, t)) :
+  have hne (t : Bool) (y : E × Bool) (h : y ≠ (f, t) ∧ Lattice.endVertex Λ y = Lattice.endVertex Λ
+      (f, t)) :
       y.1 ≠ f := by
     rintro rfl
     obtain ⟨g, u⟩ := y
@@ -219,8 +221,8 @@ theorem fluxLeHalf_of_le_three (hloop : ∀ f, Λ.src f ≠ Λ.dst f)
     obtain ⟨g, u⟩ := y
     obtain ⟨g', u'⟩ := z
     obtain rfl : g = g' := h
-    have h3 : endVertex Λ (g, u) = Λ.src f := hy.2
-    have h4 : endVertex Λ (g, u') = Λ.dst f := hz.2
+    have h3 : Lattice.endVertex Λ (g, u) = Λ.src f := hy.2
+    have h4 : Lattice.endVertex Λ (g, u') = Λ.dst f := hz.2
     cases u <;> cases u'
     · exact absurd (h3.symm.trans h4) (hloop f)
     · rw [← h3, ← h4]

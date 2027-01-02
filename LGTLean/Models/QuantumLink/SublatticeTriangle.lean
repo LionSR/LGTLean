@@ -74,7 +74,7 @@ private theorem parity_aux {a b c : ZMod 2} : a + b = c ↔ b = c - a := by
 /-- The active plaquettes of a torus of height four: two in every column. -/
 private def rowsFour : ZMod N × Bool ≃ Active N 4 c where
   toFun p := ⟨(p.1, level (c - ZMod.cast p.1) p.2), by
-    rw [color, cast_level]
+    rw [checkerboard, cast_level]
     ring⟩
   invFun a := (a.val.1, decide (2 ≤ a.val.2.val))
   left_inv p := by simp [decide_level]
@@ -88,7 +88,7 @@ private def rowsFour : ZMod N × Bool ≃ Active N 4 c where
 /-- The active plaquettes of a torus of length four: two in every row. -/
 private def columnsFour : ZMod N × Bool ≃ Active 4 N c where
   toFun p := ⟨(level (c - ZMod.cast p.1) p.2, p.1), by
-    rw [color, cast_level]
+    rw [checkerboard, cast_level]
     ring⟩
   invFun a := (a.val.2, decide (2 ≤ a.val.1.val))
   left_inv p := by simp [decide_level]
@@ -114,8 +114,8 @@ private theorem four_aux' {a c : ZMod 2} : c - (a + 1) = c - a + 1 := by
 private theorem le_card_rowsFour (hN4 : 4 ≤ N) {z : ℂ} {φ : Finset (Active N 4 c) → ℂ}
     (h : φ ∈ spinScars N 4 c z) {σ : Finset (Active N 4 c)} (hσ : φ σ ≠ 0) : N ≤ #σ + 1 := by
   refine ColumnChain.le_card_of_cellSum_eq_zero (rowsFour c) hN4 (fun x b ↦ ?_) hσ
-  have hr : color (x, level (c - ZMod.cast x + 1) b) ≠ c := by
-    rw [color, cast_level]
+  have hr : checkerboard (x, level (c - ZMod.cast x + 1) b) ≠ c := by
+    rw [checkerboard, cast_level]
     exact four_aux
   refine ⟨neighbours c (x, level (c - ZMod.cast x + 1) b), fun a ha ↦ ?_, fun k ρ hρ ↦
     cellSum_eq_zero h.1 (fun τ hτ ↦ h.2 ⟨_, hr⟩ τ (.inl hτ)) k hρ⟩
@@ -137,8 +137,8 @@ private theorem le_card_rowsFour (hN4 : 4 ≤ N) {z : ℂ} {φ : Finset (Active 
 private theorem le_card_columnsFour (hN4 : 4 ≤ N) {z : ℂ} {φ : Finset (Active 4 N c) → ℂ}
     (h : φ ∈ spinScars 4 N c z) {σ : Finset (Active 4 N c)} (hσ : φ σ ≠ 0) : N ≤ #σ + 1 := by
   refine ColumnChain.le_card_of_cellSum_eq_zero (columnsFour c) hN4 (fun y b ↦ ?_) hσ
-  have hr : color (level (c - ZMod.cast y + 1) b, y) ≠ c := by
-    rw [color, cast_level, add_comm]
+  have hr : checkerboard (level (c - ZMod.cast y + 1) b, y) ≠ c := by
+    rw [checkerboard, cast_level, add_comm]
     exact four_aux
   refine ⟨neighbours c (level (c - ZMod.cast y + 1) b, y), fun a ha ↦ ?_, fun k ρ hρ ↦
     cellSum_eq_zero h.1 (fun τ hτ ↦ h.2 ⟨_, hr⟩ τ (.inl hτ)) k hρ⟩

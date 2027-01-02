@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Models.QuantumLinkRing.SecondOrderAmplitude
+import LGTLean.Net.Elementary
 
 /-!
 # The initial state of the source is not protected at mass zero
@@ -45,15 +46,13 @@ namespace LGT
 
 namespace QuantumLinkRing
 
+open ManyBody.GaussianSum (intVec)
+
 /-! ### Integer vectors -/
 
 section IntVec
 
 variable {C : Type*} [Fintype C] [DecidableEq C]
-
-omit [Fintype C] [DecidableEq C] in
-/-- An integer function of the configurations as a vector. -/
-def intVec (v : C → ℤ) : C → ℂ := fun c ↦ (v c : ℂ)
 
 /-- The value at the configuration `o`, zero for `none`. -/
 theorem ket_dotProduct_intVec (o : Option C) (v : C → ℤ) :

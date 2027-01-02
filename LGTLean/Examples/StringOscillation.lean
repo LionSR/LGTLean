@@ -58,10 +58,12 @@ theorem exists_string_oscillation (hD : ∀ g, D g ∈ Matrix.unitaryGroup n ℂ
     ∃ M Ω : ℝ, |2 * M - L * a| ≤ 40 * θ ^ 2 / a ∧
       θ₀ * (θ₀ / (5 * M)) ^ (L - 1) / (2 * L) ≤ Ω ∧ Ω ≤ M * (7 * θ / M) ^ L ∧ ∀ τ : ℝ,
         |‖star (brokenString G n L) ⬝ᵥ NormedSpace.exp ((τ : ℂ) •
-          (-Complex.I • chainQuenchHamiltonian D χ evenFilling a M t)) *ᵥ bareString D L‖ ^ 2 -
+          (-Complex.I • chainQuenchHamiltonian D χ (chainStaggering _) a M t)) *ᵥ bareString D L‖ ^
+              2 -
             Real.sin (Ω * τ) ^ 2| ≤ 288 * (θ / a) ^ 2 ∧
         |‖star (bareString (n := n) D L) ⬝ᵥ NormedSpace.exp ((τ : ℂ) •
-          (-Complex.I • chainQuenchHamiltonian D χ evenFilling a M t)) *ᵥ bareString D L‖ ^ 2 -
+          (-Complex.I • chainQuenchHamiltonian D χ (chainStaggering _) a M t)) *ᵥ bareString D L‖ ^
+              2 -
             Real.cos (Ω * τ) ^ 2| ≤ 576 * (θ / a) ^ 2 := by
   have ht0 : ∀ e, t e ≠ 0 := fun e ↦ norm_pos_iff.1 (hθ₀.trans_le (ht₀ e))
   have hc := exists_colourChar_ne_one D hD1

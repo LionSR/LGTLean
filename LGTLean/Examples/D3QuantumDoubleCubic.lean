@@ -73,7 +73,7 @@ variable (𝕜 : Type*) [CommRing 𝕜] [Nontrivial 𝕜] (L : ℕ) [NeZero L]
 `21`**, for every `L ≥ 1`. -/
 theorem finrank_quantumDoubleGroundSpace_cubic :
     Module.finrank 𝕜 (GroupElement.quantumDoubleGroundSpace 𝕜 (DihedralGroup 3)
-      (hypercubicTorus L 3) (hypercubicPlaquettes L 3)) = 21 := by
+      (hypercubicTorus L 3) (hypercubicSquares L 3)) = 21 := by
   rw [finrank_quantumDoubleGroundSpace_hypercubic, card_commutingTriples]
 
 /-- **The gauge-invariant ground space of the magnetic Hamiltonian of `D₃` on the cubic torus**,
@@ -83,11 +83,11 @@ theorem finrank_physical_inf_eigenspace_magneticHamiltonian_cubic {β : ℝ} (h�
     Module.finrank ℂ ↥((GroupElement.pureSystem (𝕜 := ℂ) rep (hypercubicTorus L 3)).physical ⊓
       Module.End.eigenspace (M := GroupElement.PureState ℂ (DihedralGroup 3) (Fin 3 → ZMod L)
         ((Fin 3 → ZMod L) × Fin 3))
-        (GroupElement.magneticHamiltonian (hypercubicPlaquettes L 3) rep β)
+        (GroupElement.magneticHamiltonian (hypercubicSquares L 3) rep β)
         ((-(12 * β * L ^ 3) : ℝ) : ℂ)) = 21 := by
   have hcard : Fintype.card {μν : Fin 3 × Fin 3 // μν.1 < μν.2} = 3 := by decide
   have h := GroupElement.quantumDoubleGroundSpace_eq_physical_inf_eigenspace_of_re_trace
-    (hypercubicPlaquettes L 3) β hβ re_trace_rep_le eq_one_of_re_trace_rep_eq
+    (hypercubicSquares L 3) β hβ re_trace_rep_le eq_one_of_re_trace_rep_eq
   have hE : -(2 * β * Fintype.card (Fin 2) *
       Fintype.card ((Fin 3 → ZMod L) × {μν : Fin 3 × Fin 3 // μν.1 < μν.2})) =
         -(12 * β * L ^ 3) := by

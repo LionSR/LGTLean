@@ -133,10 +133,6 @@ def latticeTerm (β : Pq → ℂ) (t : E → ℂ) (p : Pq ⊕ E) :
 
 end Terms
 
-/-- The sites of a term. -/
-def loopSites (Λ : Lattice V E) (pl : Pq → Σ x : V, Λ.Path x x) : Pq ⊕ E → Finset (E ⊕ V) :=
-  Sum.elim (fun p ↦ (pl p).2.links.map Function.Embedding.inl) (hopSites Λ)
-
 /-- **The energy of a configuration**: the electric energy of the links and the mass of the matter
 at the vertices. -/
 def latticeEnergy [Fintype V] [Fintype E] (ev : κ → ℝ) (a : E → ℝ) (M : V → m → ℝ)
@@ -183,10 +179,10 @@ variable [Fintype V] [Fintype E] {b : Module.Basis κ ℂ (Space D)} {bm : Modul
 
 omit [Fintype V] [Fintype E] in
 theorem card_loopSites_le (hΛ : IsSquareLattice Λ pl) (p : Pq ⊕ E) :
-    (loopSites Λ pl p).card ≤ 4 := by
+    (fermionSites pl p).card ≤ 4 := by
   classical
   rcases p with p | e
-  · rw [loopSites, Sum.elim_inl, Finset.card_map, ← hΛ.length_eq p, ← Lattice.Path.length_steps,
+  · rw [fermionSites, Sum.elim_inl, Finset.card_map, ← hΛ.length_eq p, ← Lattice.Path.length_steps,
       ← List.length_map (f := Prod.fst)]
     refine (Finset.card_le_card (t := ((pl p).2.steps.map Prod.fst).toFinset) fun e he ↦ ?_).trans
       (List.toFinset_card_le _)
@@ -197,7 +193,7 @@ theorem card_loopSites_le (hΛ : IsSquareLattice Λ pl) (p : Pq ⊕ E) :
 theorem isSiteTerm_loopEnd (hΛ : IsSquareLattice Λ pl) {f : κ → ℕ}
     (hf : IsUnitaryLink b f (linkU D) (linkUrev D))
     (hM : ∀ x, IsUnitaryMatter bm (matter x)) (p : Pq ⊕ E) :
-    IsSiteTerm (fun x : κ × m ↦ f x.1) (loopSites Λ pl p) (loopEnd b bm Λ pl matter p)
+    IsSiteTerm (fun x : κ × m ↦ f x.1) (fermionSites pl p) (loopEnd b bm Λ pl matter p)
       (loopEndAdjoint b bm Λ pl matter p) (Fintype.card n) (loopProducts (Fintype.card n)) := by
   rcases p with p | e
   · have h1 := isSiteTerm_wilsonLoop (bm := bm) (matter := matter) hf (pl p).2 (hΛ.nodup p)

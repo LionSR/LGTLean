@@ -163,6 +163,28 @@ theorem tendsto_div_sq (k : ℕ) :
     rwa [Nat.cast_add, Nat.cast_one, Nat.floor_natCast] at this
   simp only [comp_apply, h3, div_pow]
 
+/-- **Block bounds at fixed size.** Each of the `m²` blocks has side `n+1` and
+`n²` interior plaquettes. Only the remaining plaquettes enter the error. -/
+theorem tile [Fintype G] {a b l l' : ℝ} (hb : 0 ≤ b) (hm : m * (n + 1) ≤ L)
+    {φ : ((ZMod L × ZMod L) × Bool → G) → ℝ}
+    {φ' : ((Fin (n + 1) × Fin (n + 1)) × Bool → G) → ℝ}
+    (hφ : IsTop a (fun h ↦ b * flatNumber L h) l φ)
+    (hφ' : IsTop a (fun h ↦ b * blockNumber n h) l' φ') :
+    let r := (m : ℝ) ^ 2 * l' + a * (2 * (L : ℝ) ^ 2 - (m : ℝ) ^ 2 * (2 * ((n : ℝ) + 1) ^ 2))
+    r ≤ l ∧ l ≤ r + b * ((L : ℝ) ^ 2 - (m : ℝ) ^ 2 * (n : ℝ) ^ 2) := by
+  have h3 := hφ.tile hφ' (blockLink_injective (L := L) hm)
+    (C := b * ((L : ℝ) ^ 2 - (m : ℝ) ^ 2 * (n : ℝ) ^ 2))
+    (fun h ↦ by
+      rw [← mul_sum]
+      exact mul_le_mul_of_nonneg_left (flatNumber_mem hm h).1 hb)
+    (fun h ↦ by
+      rw [← mul_sum, ← mul_add]
+      exact mul_le_mul_of_nonneg_left (flatNumber_mem hm h).2 hb)
+  simp only [Fintype.card_prod, ZMod.card, Fintype.card_fin, Fintype.card_bool] at h3
+  push_cast at h3
+  dsimp only
+  constructor <;> linarith only [h3.1, h3.2]
+
 /-- **The energy per plaquette has a limit.** -/
 theorem exists_tendsto [Fintype G] {a b : ℝ} (ha : 0 < a) (hb : 0 ≤ b) :
     ∃ g : ℝ, ∀ l : ℕ → ℝ, (∀ (L : ℕ) [NeZero L], ∃ φ : ((ZMod L × ZMod L) × Bool → G) → ℝ,
@@ -216,14 +238,7 @@ theorem exists_tendsto [Fintype G] {a b : ℝ} (ha : 0 < a) (hb : 0 ≤ b) :
   have hL0 : (0 : ℝ) < L := Nat.cast_pos.2 hL
   obtain ⟨φ, hφ⟩ := hl₀ L
   have hm : L / (n + 1) * (n + 1) ≤ L := Nat.div_mul_le_self _ _
-  have h3 := hφ.tile hφ' (blockLink_injective (L := L) hm)
-    (C := b * ((L : ℝ) ^ 2 - ((L / (n + 1) : ℕ) : ℝ) ^ 2 * (n : ℝ) ^ 2))
-    (fun h ↦ by
-      rw [← mul_sum]
-      exact mul_le_mul_of_nonneg_left (flatNumber_mem hm h).1 hb)
-    (fun h ↦ by
-      rw [← mul_sum, ← mul_add]
-      exact mul_le_mul_of_nonneg_left (flatNumber_mem hm h).2 hb)
+  have h3 := tile hb hm hφ hφ'
   have h4 : s L * l' + a * (2 - s L * (2 * ((n : ℝ) + 1) ^ 2)) =
       (((L / (n + 1) : ℕ) : ℝ) ^ 2 * l' + a * (2 * (L : ℝ) ^ 2 - ((L / (n + 1) : ℕ) : ℝ) ^ 2 *
         (2 * ((n : ℝ) + 1) ^ 2))) / (L : ℝ) ^ 2 := by
@@ -233,15 +248,6 @@ theorem exists_tendsto [Fintype G] {a b : ℝ} (ha : 0 < a) (hb : 0 ≤ b) :
       b * ((L : ℝ) ^ 2 - ((L / (n + 1) : ℕ) : ℝ) ^ 2 * (n : ℝ) ^ 2) / (L : ℝ) ^ 2 := by
     rw [hs]
     field_simp
-  have h6 : (Fintype.card (Fin (L / (n + 1)) × Fin (L / (n + 1))) : ℝ) * l' + a *
-      (Fintype.card ((ZMod L × ZMod L) × Bool) - Fintype.card (Fin (L / (n + 1)) ×
-        Fin (L / (n + 1))) * Fintype.card ((Fin (n + 1) × Fin (n + 1)) × Bool)) =
-      ((L / (n + 1) : ℕ) : ℝ) ^ 2 * l' + a * (2 * (L : ℝ) ^ 2 - ((L / (n + 1) : ℕ) : ℝ) ^ 2 *
-        (2 * ((n : ℝ) + 1) ^ 2)) := by
-    simp only [Fintype.card_prod, ZMod.card, Fintype.card_fin, Fintype.card_bool]
-    push_cast
-    ring
-  rw [h6] at h3
   have hL2 : (0 : ℝ) < (L : ℝ) ^ 2 := by positivity
   have h7 := div_le_div_of_nonneg_right h3.1 hL2.le
   have h8 := div_le_div_of_nonneg_right h3.2 hL2.le
@@ -250,6 +256,40 @@ theorem exists_tendsto [Fintype G] {a b : ℝ} (ha : 0 < a) (hb : 0 ≤ b) :
   rw [Real.dist_eq, abs_lt] at h1
   rw [abs_le]
   constructor <;> linarith [h1.1, h1.2]
+
+/-- **Surface error for every size.** Tile the tori of sides `L, 2L, 3L, …` by copies of
+the same open block. Their densities are in one interval of width `b (2L-1) / L²`. -/
+theorem abs_sub_le_of_tendsto [Fintype G] {a b p : ℝ} (ha : 0 < a) (hb : 0 ≤ b)
+    {l : ℕ → ℝ} (hl : ∀ (M : ℕ) [NeZero M], 2 ≤ M →
+      ∃ φ : ((ZMod M × ZMod M) × Bool → G) → ℝ, IsTop a (fun h ↦ b * flatNumber M h) (l M) φ)
+    (hp : Tendsto (fun M ↦ l M / (M : ℝ) ^ 2) atTop (𝓝 p)) (hL : 2 ≤ L) :
+    |l L / (L : ℝ) ^ 2 - p| ≤ b * (2 * L - 1) / (L : ℝ) ^ 2 := by
+  classical
+  obtain ⟨n, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (NeZero.ne L)
+  obtain ⟨r, φ', hφ'⟩ := exists_isTop (G := G) ha
+    fun h : (Fin (n + 1) × Fin (n + 1)) × Bool → G ↦ b * blockNumber n h
+  have bounds : ∀ k : ℕ, 1 ≤ k →
+      let f := l (k * (n + 1)) / ((k * (n + 1) : ℕ) : ℝ) ^ 2
+      r / ((n : ℝ) + 1) ^ 2 ≤ f ∧ f ≤ r / ((n : ℝ) + 1) ^ 2 +
+        b * (2 * ((n : ℝ) + 1) - 1) / ((n : ℝ) + 1) ^ 2 := fun k hk ↦ by
+    have hM : 2 ≤ k * (n + 1) := hL.trans (Nat.le_mul_of_pos_left _ hk)
+    have : NeZero (k * (n + 1)) := ⟨by omega⟩
+    have hk0 : (0 : ℝ) < k := Nat.cast_pos.mpr hk
+    obtain ⟨φ, hφ⟩ := hl _ hM
+    have ht := tile hb (le_refl (k * (n + 1))) hφ hφ'
+    dsimp only at ht ⊢
+    push_cast at ht ⊢
+    constructor <;> field_simp <;> linarith only [ht.1, ht.2]
+  have hseq : Tendsto (fun k : ℕ ↦ k * (n + 1)) atTop atTop :=
+    tendsto_atTop_mono (fun k ↦ Nat.le_mul_of_pos_right k (Nat.succ_pos n)) tendsto_id
+  have h1 := bounds 1 le_rfl
+  simp only [one_mul, Nat.succ_eq_add_one, Nat.cast_add, Nat.cast_one] at h1 ⊢
+  refine le_of_tendsto ((tendsto_const_nhds.sub (hp.comp hseq)).abs) ?_
+  filter_upwards [eventually_ge_atTop 1] with k hk
+  have h2 := bounds k hk
+  rw [abs_le]
+  simp only [comp_apply]
+  constructor <;> linarith only [h1.1, h1.2, h2.1, h2.2]
 
 end LGT.TorusDensity
 

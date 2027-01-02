@@ -50,98 +50,14 @@ variable {κ m V E : Type*} [Fintype E] [DecidableEq V]
 
 /-! ### The boundary of a set of links -/
 
-/-- **The boundary of a set of links** modulo two: the sign `∏_{e ∋ v} (-1)^{ε_e}` at the vertex
-`v`. A link with both ends at `v` does not contribute. -/
-def vertexSign (Λ : Lattice V E) (ε : E → Bool) (v : V) : ℂ :=
-  ∏ e, (if Λ.src e = v then bitSign (ε e) else 1) * if Λ.dst e = v then bitSign (ε e) else 1
-
-variable {Λ : Lattice V E}
-
-theorem vertexSign_addBits (ε δ : E → Bool) (v : V) :
-    vertexSign Λ (addBits ε δ) v = vertexSign Λ ε v * vertexSign Λ δ v := by
-  rw [vertexSign, vertexSign, vertexSign, ← Finset.prod_mul_distrib]
-  refine Finset.prod_congr rfl fun e _ ↦ ?_
-  simp only [addBits, bitSign_xor]
-  split_ifs <;> ring
-
-theorem vertexSign_mul_self (ε : E → Bool) (v : V) :
-    vertexSign Λ ε v * vertexSign Λ ε v = 1 := by
-  rw [vertexSign, ← Finset.prod_mul_distrib]
-  refine Finset.prod_eq_one fun e _ ↦ ?_
-  have h1 := bitSign_mul_self (ε e)
-  split_ifs
-  · linear_combination (bitSign (ε e) * bitSign (ε e) + 1) * h1
-  · linear_combination h1
-  · linear_combination h1
-  · ring
-
-theorem vertexSign_zero (v : V) : vertexSign Λ (fun _ ↦ false) v = 1 :=
-  Finset.prod_eq_one fun e _ ↦ by simp [bitSign]
-
-omit [Fintype E] [DecidableEq V] in
-theorem addBits_self (ε : E → Bool) : addBits ε ε = fun _ ↦ false :=
-  funext fun _ ↦ Bool.xor_self _
-
-omit [Fintype E] [DecidableEq V] in
-theorem addBits_addBits_cancel (ε δ : E → Bool) : addBits (addBits ε δ) δ = ε := by
-  rw [addBits_assoc, addBits_self, addBits_zero]
-
-variable [DecidableEq E]
-
-theorem vertexSign_oneBit (e : E) (v : V) :
-    vertexSign Λ (oneBit e) v =
-      bitSign (decide (v = Λ.src e)) * bitSign (decide (v = Λ.dst e)) := by
-  rw [vertexSign, Finset.prod_eq_single e (fun e' _ he ↦ by simp [oneBit, he, bitSign]) (by simp)]
-  simp only [oneBit, decide_true, bitSign, ite_true, decide_eq_true_eq, eq_comm (a := v)]
-
-/-- **The boundary of the links of a path** is the set of its two ends. -/
-theorem vertexSign_pathBits {x y : V} (p : Λ.Path x y) (v : V) :
-    vertexSign Λ (pathBits p) v = bitSign (xor (decide (v = x)) (decide (v = y))) := by
-  induction p with
-  | nil w => rw [pathBits, vertexSign_zero, Bool.xor_self]; rfl
-  | @forward e w p ih =>
-    rw [pathBits, vertexSign_addBits, ih, vertexSign_oneBit, bitSign_xor, bitSign_xor]
-    linear_combination bitSign (decide (v = Λ.src e)) * bitSign (decide (v = w)) *
-      bitSign_mul_self (decide (v = Λ.dst e))
-  | @backward e w p ih =>
-    rw [pathBits, vertexSign_addBits, ih, vertexSign_oneBit, bitSign_xor, bitSign_xor]
-    linear_combination bitSign (decide (v = Λ.dst e)) * bitSign (decide (v = w)) *
-      bitSign_mul_self (decide (v = Λ.src e))
-
-omit [Fintype E] [DecidableEq V] [DecidableEq E] in
-theorem addBits_comm (ε δ : E → Bool) : addBits ε δ = addBits δ ε :=
-  funext fun _ ↦ Bool.xor_comm _ _
-
-omit [Fintype E] [DecidableEq V] [DecidableEq E] in
-theorem addBits_assoc' (ε δ δ' : E → Bool) :
-    addBits (addBits ε δ) δ' = addBits ε (addBits δ δ') := by
-  rw [addBits_assoc, addBits_comm δ']
-
-omit [Fintype E] [DecidableEq V] [DecidableEq E] in
-theorem addBits_cancel_left (ε δ : E → Bool) : addBits ε (addBits ε δ) = δ := by
-  rw [← addBits_assoc', addBits_self, addBits_comm, addBits_zero]
-
-omit [Fintype E] [DecidableEq V] in
-theorem pathBits_append {x y w : V} (p : Λ.Path x y) (p' : Λ.Path y w) :
-    pathBits (p.append p') = addBits (pathBits p) (pathBits p') := by
-  induction p with
-  | nil v => rw [pathBits, addBits_comm, addBits_zero]; rfl
-  | forward e p ih => exact (congrArg _ (ih p')).trans (addBits_assoc' _ _ _).symm
-  | backward e p ih => exact (congrArg _ (ih p')).trans (addBits_assoc' _ _ _).symm
-
-omit [Fintype E] [DecidableEq V] in
-theorem pathBits_reverse {x y : V} (p : Λ.Path x y) : pathBits p.reverse = pathBits p := by
-  have h1 : ∀ e : E, addBits (oneBit e) (fun _ ↦ false) = oneBit e := fun e ↦ addBits_zero _
-  induction p with
-  | nil v => rfl
-  | forward e p ih =>
-    rw [Lattice.Path.reverse, pathBits_append, ih, addBits_comm]
-    exact congrArg (addBits · _) (h1 e)
-  | backward e p ih =>
-    rw [Lattice.Path.reverse, pathBits_append, ih, addBits_comm]
-    exact congrArg (addBits · _) (h1 e)
+export Z2Chains (addBits_self addBits_addBits_cancel addBits_comm addBits_assoc'
+  addBits_cancel_left pathBits_append pathBits_reverse vertexSign vertexSign_addBits
+  vertexSign_mul_self vertexSign_zero vertexSign_oneBit vertexSign_pathBits closedCard
+  closedCard_pos norm_mul_closedCard)
 
 /-! ### The Gauss law of the auxiliary field -/
+
+variable {Λ : Lattice V E} [DecidableEq E]
 
 variable (Λ) in
 /-- **The `ℤ₂` Gauss law**: at every vertex the sign of the links is `σ_v` times the parity `q_v` of
@@ -160,17 +76,6 @@ omit [DecidableEq E] in
 theorem IsCompatible.closed {ε ε' : E → Bool} {k : E ⊕ V → κ × m} (h : IsCompatible Λ σ q ε k)
     (h' : IsCompatible Λ σ q ε' k) (v : V) : vertexSign Λ (addBits ε ε') v = 1 := by
   rw [vertexSign_addBits, h v, ← h' v, vertexSign_mul_self]
-
-open Classical in
-variable (Λ) in
-/-- The number of the closed sets of links modulo two. -/
-def closedCard : ℕ := (Finset.univ.filter fun ζ : E → Bool ↦ ∀ v, vertexSign Λ ζ v = 1).card
-
-variable (Λ) in
-theorem closedCard_pos : 0 < closedCard Λ := by
-  classical
-  rw [closedCard]
-  exact Finset.card_pos.2 ⟨fun _ ↦ false, Finset.mem_filter.2 ⟨Finset.mem_univ _, vertexSign_zero⟩⟩
 
 open Classical in
 /-- **The number of solutions of the Gauss law** is the number of closed sets of links. -/
@@ -310,17 +215,6 @@ theorem inner_signIsometry_left (ψ : ConfigL2 (E ⊕ V) (κ × m))
   refine Finset.sum_congr rfl fun ε _ ↦ ?_
   rw [ContinuousLinearMap.comp_apply, ContinuousLinearMap.comp_apply, ← inner_cut_left,
     ContinuousLinearMap.adjoint_inner_right]
-
-variable (Λ) in
-theorem norm_mul_closedCard :
-    (((√(closedCard Λ))⁻¹ : ℝ) : ℂ) * (closedCard Λ * (((√(closedCard Λ))⁻¹ : ℝ) : ℂ)) = 1 := by
-  have h1 : (0 : ℝ) < closedCard Λ := by exact_mod_cast closedCard_pos Λ
-  have h2 : (√(closedCard Λ))⁻¹ * (closedCard Λ * (√(closedCard Λ))⁻¹) = 1 := by
-    have h3 := Real.mul_self_sqrt h1.le
-    have h4 := (Real.sqrt_pos.2 h1).ne'
-    field_simp
-    rw [sq, h3]
-  exact_mod_cast congrArg (fun x : ℝ ↦ (x : ℂ)) h2
 
 /-- **`J` is inverted by its adjoint on the sector.** -/
 theorem signCoisometry_signIsometry {ψ : ConfigL2 (E ⊕ V) (κ × m)}

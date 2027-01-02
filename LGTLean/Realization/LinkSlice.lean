@@ -52,7 +52,7 @@ theorem exists_holonomy_update (u : E → G) {e : E} : ∀ {x y : V} (p : Λ.Pat
         ∀ g, p.holonomy (Function.update u e g) = a * g⁻¹ * b
   | _, _, nil _, _, h => absurd h (Finset.notMem_empty _)
   | _, _, forward e' p, hp, h => by
-    obtain ⟨he', hp'⟩ := links_card_of_insert hp
+    obtain ⟨he', hp'⟩ := notMem_links_of_card p e' hp
     by_cases he : e = e'
     · subst he
       refine ⟨1, p.holonomy u, .inl fun g ↦ ?_⟩
@@ -62,7 +62,7 @@ theorem exists_holonomy_update (u : E → G) {e : E} : ∀ {x y : V} (p : Λ.Pat
       refine ⟨u e' * a, b, hab.imp (fun h1 g ↦ ?_) fun h1 g ↦ ?_⟩ <;>
         rw [holonomy, h1, Function.update_of_ne (Ne.symm he)] <;> simp only [mul_assoc]
   | _, _, backward e' p, hp, h => by
-    obtain ⟨he', hp'⟩ := links_card_of_insert hp
+    obtain ⟨he', hp'⟩ := notMem_links_of_card p e' hp
     by_cases he : e = e'
     · subst he
       refine ⟨1, p.holonomy u, .inr fun g ↦ ?_⟩

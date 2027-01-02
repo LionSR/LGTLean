@@ -7,6 +7,7 @@ import Mathlib.Analysis.InnerProductSpace.l2Space
 import Mathlib.Analysis.Normed.Group.Tannery
 import Mathlib.Analysis.SpecialFunctions.Arsinh
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+import LGTLean.Net.SquareSummable
 
 /-!
 # Exponential flux tails of low-energy states
@@ -83,21 +84,6 @@ namespace FluxTail
 variable {X K : Type*} [Fintype K]
 
 /-! ### Square-summable functions -/
-
-/-- The square of the norm of `ψ ∈ ℓ²(X)` is the sum of `‖ψ x‖²`. -/
-theorem hasSum_norm_sq (ψ : ℓ²(X, ℂ)) : HasSum (fun x ↦ ‖ψ x‖ ^ 2) (‖ψ‖ ^ 2) := by
-  have h := lp.hasSum_norm (p := 2) (by norm_num) ψ
-  simpa using h
-
-theorem summable_norm_sq (ψ : ℓ²(X, ℂ)) : Summable fun x ↦ ‖ψ x‖ ^ 2 :=
-  (hasSum_norm_sq ψ).summable
-
-theorem tsum_norm_sq (ψ : ℓ²(X, ℂ)) : ∑' x, ‖ψ x‖ ^ 2 = ‖ψ‖ ^ 2 :=
-  (hasSum_norm_sq ψ).tsum_eq
-
-theorem memℓp_two_iff {f : X → ℂ} : Memℓp f 2 ↔ Summable fun x ↦ ‖f x‖ ^ 2 := by
-  rw [memℓp_gen_iff (by norm_num)]
-  simp
 
 /-- A bounded function times a square-summable function read along a permutation is
 square-summable. -/

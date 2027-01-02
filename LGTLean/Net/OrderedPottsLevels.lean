@@ -51,7 +51,7 @@ variable {K : Type*} [CommGroup K] [Fintype K] [DecidableEq K] {d M : ℕ} [NeZe
 
 /-- Spins that are equal at neighbours are constant. -/
 theorem eq_zero_of_neighbours {s : (Fin d → ZMod M) → K}
-    (h : ∀ e : (Fin d → ZMod M) × Fin d, s e.1 = s (spaceDst e)) (v : Fin d → ZMod M) :
+    (h : ∀ e : (Fin d → ZMod M) × Fin d, s e.1 = s (torusDst e)) (v : Fin d → ZMod M) :
     s v = s 0 := by
   have h1 : ∀ (v : Fin d → ZMod M) (i : Fin d) (n : ℕ), s (v + Pi.single i (n : ZMod M)) = s v :=
     fun v i n ↦ by
@@ -69,10 +69,10 @@ theorem eq_zero_of_neighbours {s : (Fin d → ZMod M) → K}
 
 /-- The spins that are equal at the bonds in `I`. -/
 def equalOn (I : Finset ((Fin d → ZMod M) × Fin d)) : Subgroup ((Fin d → ZMod M) → K) :=
-  comp (fun e : (Fin d → ZMod M) × Fin d ↦ constOn K {e.1, spaceDst e}) ⊤ I
+  comp (fun e : (Fin d → ZMod M) × Fin d ↦ constOn K {e.1, torusDst e}) ⊤ I
 
 theorem mem_equalOn {I : Finset ((Fin d → ZMod M) × Fin d)} {s : (Fin d → ZMod M) → K} :
-    s ∈ equalOn I ↔ ∀ e ∈ I, s e.1 = s (spaceDst e) := by
+    s ∈ equalOn I ↔ ∀ e ∈ I, s e.1 = s (torusDst e) := by
   rw [equalOn, mem_comp]
   refine ⟨fun h e he ↦ h.2 e he _ (by simp) _ (by simp), fun h ↦ ⟨Subgroup.mem_top s,
     fun e he u hu v hv ↦ ?_⟩⟩
@@ -92,25 +92,25 @@ theorem card_equalOn_univ : Nat.card (equalOn (K := K) (d := d) (M := M) univ) =
 
 theorem card_equalOn_le (I : Finset ((Fin d → ZMod M) × Fin d)) :
     Nat.card (equalOn (K := K) (univ \ I)) ≤ Fintype.card K ^ #I * Fintype.card K := by
-  have h1 := card_comp_le_pow (K := fun e : (Fin d → ZMod M) × Fin d ↦ constOn K {e.1, spaceDst e})
+  have h1 := card_comp_le_pow (K := fun e : (Fin d → ZMod M) × Fin d ↦ constOn K {e.1, torusDst e})
     (D := ⊤) (Q := Fintype.card K) (fun e ↦ by
       rw [← Nat.card_eq_fintype_card]
-      exact index_constOn_le (u := e.1) (v := spaceDst e) fun x hx ↦ by simpa using hx) I (univ \ I)
+      exact index_constOn_le (u := e.1) (v := torusDst e) fun x hx ↦ by simpa using hx) I (univ \ I)
   rw [union_sdiff_of_subset (subset_univ I)] at h1
   exact h1.trans (le_of_eq (by rw [← card_equalOn_univ (K := K) (d := d) (M := M)]; rfl))
 
 /-- The sum over the spins with the factor `y` for each unequal pair of neighbours. -/
 theorem sum_prod_unequal_le {y : ℝ} (hy : 0 ≤ y) :
     ∑ s : (Fin d → ZMod M) → K, ∏ e : (Fin d → ZMod M) × Fin d,
-      (if s e.1 = s (spaceDst e) then 1 else y) ≤
+      (if s e.1 = s (torusDst e) then 1 else y) ≤
         Fintype.card K * (1 + Fintype.card K * y) ^ (M ^ d * d) := by
   classical
   have h1 : ∀ s : (Fin d → ZMod M) → K, ∏ e : (Fin d → ZMod M) × Fin d,
-      (if s e.1 = s (spaceDst e) then 1 else y) ≤
+      (if s e.1 = s (torusDst e) then 1 else y) ≤
         ∑ I : Finset ((Fin d → ZMod M) × Fin d), y ^ #I * if s ∈ equalOn (univ \ I) then 1 else 0 :=
     fun s ↦ by
       refine (prod_le_prod₀ (g := fun e : (Fin d → ZMod M) × Fin d ↦
-        y + if s e.1 = s (spaceDst e) then 1 else 0) (fun e _ ↦ by split_ifs <;> simp [hy])
+        y + if s e.1 = s (torusDst e) then 1 else 0) (fun e _ ↦ by split_ifs <;> simp [hy])
           fun e _ ↦ by split_ifs <;> simp [hy]).trans
           (le_of_eq ?_)
       rw [prod_add, powerset_univ]
@@ -144,8 +144,8 @@ theorem sum_prod_unequal_le {y : ℝ} (hy : 0 ≤ y) :
   exact sum_congr rfl fun I _ ↦ (prod_const _).symm
 
 theorem bondInd_one (e : (Fin d → ZMod M) × Fin d) (s : (Fin d → ZMod M) → K) :
-    bondInd (fun e : (Fin d → ZMod M) × Fin d ↦ e.1) spaceDst (spaceTwist (1 : Fin d → K)) e s =
-      if s e.1 = s (spaceDst e) then 1 else 0 := by
+    bondInd (fun e : (Fin d → ZMod M) × Fin d ↦ e.1) torusDst (spaceTwist (1 : Fin d → K)) e s =
+      if s e.1 = s (torusDst e) then 1 else 0 := by
   simp [bondInd, spaceTwist]
 
 /-- The traces without the site term are nearly those of `q` levels. -/
@@ -166,12 +166,12 @@ theorem abs_sum_exp_bondMatrix_sub_le (hα : 0 < α)
     rfl
   have h1 : ∑ i, Real.exp (u * (hA.eigenvalues i - α * (M ^ d * d))) =
       ∑ s : (Fin d → ZMod M) → K, ∏ e : (Fin d → ZMod M) × Fin d,
-        (if s e.1 = s (spaceDst e) then 1 else y) := by
+        (if s e.1 = s (torusDst e) then 1 else y) := by
     have h2 : ∑ i, Real.exp (u * hA.eigenvalues i) = ∑ s : (Fin d → ZMod M) → K,
         Real.exp (u * (α * ∑ e : (Fin d → ZMod M) × Fin d,
-          if s e.1 = s (spaceDst e) then 1 else 0)) := by
+          if s e.1 = s (torusDst e) then 1 else 0)) := by
       have h3 : u • α • bondMatrix (M := M) (1 : Fin d → K) = diagonal fun s ↦
-          u * (α * ∑ e : (Fin d → ZMod M) × Fin d, if s e.1 = s (spaceDst e) then 1 else 0) := by
+          u * (α * ∑ e : (Fin d → ZMod M) × Fin d, if s e.1 = s (torusDst e) then 1 else 0) := by
         rw [bondMatrix, bondSum, ← diagonal_smul, ← diagonal_smul]
         congr 1
         funext s
@@ -187,8 +187,8 @@ theorem abs_sum_exp_bondMatrix_sub_le (hα : 0 < α)
     simp only [h3]
     rw [← mul_sum, h2, mul_sum]
     refine sum_congr rfl fun s _ ↦ ?_
-    have h4 : ∀ e : (Fin d → ZMod M) × Fin d, (if s e.1 = s (spaceDst e) then 1 else y) =
-        Real.exp (u * α * (if s e.1 = s (spaceDst e) then 1 else 0) - u * α) := fun e ↦ by
+    have h4 : ∀ e : (Fin d → ZMod M) × Fin d, (if s e.1 = s (torusDst e) then 1 else y) =
+        Real.exp (u * α * (if s e.1 = s (torusDst e) then 1 else 0) - u * α) := fun e ↦ by
       split_ifs
       · simp
       · rw [hy]
@@ -220,7 +220,7 @@ theorem abs_sum_exp_bondMatrix_sub_le (hα : 0 < α)
   · -- the constant functions
     rw [sub_nonneg]
     have h2 : ∑ s ∈ univ.filter (fun s : (Fin d → ZMod M) → K ↦ s ∈ equalOn univ),
-        ∏ e : (Fin d → ZMod M) × Fin d, (if s e.1 = s (spaceDst e) then 1 else y) =
+        ∏ e : (Fin d → ZMod M) × Fin d, (if s e.1 = s (torusDst e) then 1 else y) =
           Fintype.card K := by
       rw [sum_congr rfl fun s hs ↦ prod_eq_one fun e _ ↦
         ite_eq_left (mem_equalOn.1 (mem_filter.1 hs).2 e (mem_univ e)), sum_const, nsmul_eq_mul,

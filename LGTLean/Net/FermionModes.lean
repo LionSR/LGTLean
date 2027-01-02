@@ -155,6 +155,13 @@ theorem eq_zero_of_add_self_eq_zero {B : Type*} [Ring B] [Algebra ℂ B] {x : B}
   calc x = (2 : ℂ)⁻¹ • ((2 : ℂ) • x) := (inv_smul_smul₀ two_ne_zero x).symm
     _ = 0 := by rw [two_smul, h, smul_zero]
 
+/-- An element anticommuting with two elements commutes with their product. -/
+theorem commute_mul_of_anticomm {R : Type*} [Ring R] {a b d : R} (hb : a * b = -(b * a))
+    (hd : a * d = -(d * a)) : Commute a (b * d) := by
+  change a * (b * d) = b * d * a
+  rw [← mul_assoc, hb, neg_mul, mul_assoc, hd, mul_neg, neg_neg, mul_assoc]
+
+
 variable [NormedAlgebra ℂ 𝒜] [StarModule ℂ 𝒜] {n : Type*} [Fintype n] [DecidableEq n]
 
 /-- **The tunnelling term between two sets of modes, dressed by a unitary matrix of commuting

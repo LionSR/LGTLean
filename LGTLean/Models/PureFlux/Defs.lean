@@ -154,12 +154,6 @@ theorem raise_mul_raise {X : Type*} [AddCommGroup X] (w w' : X) :
   Finsupp.lhom_ext fun l a ↦ by
     simp only [mul_apply_eq_comp, raise_single, add_assoc]
 
-/-- Raising by `-w` is lowering by `w`. -/
-theorem raise_neg {X : Type*} [AddCommGroup X] (w : X) :
-    raise (𝕜 := 𝕜) (-w) = lower w :=
-  Finsupp.lhom_ext fun l a ↦ by
-    simp only [raise_single, lower_single, sub_eq_add_neg]
-
 omit [Finite V] [Finite E] [DecidableEq V] in
 /-- **Wilson lines are shifts when the link variables are**: in any gauge system on the finitely
 supported functions of configurations in an additive group `X`, whose link variable of `e` is the

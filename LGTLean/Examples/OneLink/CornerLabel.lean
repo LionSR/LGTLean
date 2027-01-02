@@ -239,13 +239,6 @@ theorem sum_slotPoly_branch (i : Fin N) {l : IrrepLabel (Equiv.Perm (Fin (m + 1)
 
 /-! ### Labels and corners -/
 
-theorem label_ext {l l' : IrrepLabel (Equiv.Perm (Fin k))} (hl : HasRows N l) (hl' : HasRows N l')
-    (h : part N l = part N l') : l = l' := by
-  refine labelPart_injective (funext fun a ↦ ?_)
-  by_cases ha : a < N
-  · exact congrFun h ⟨a, ha⟩
-  · rw [hl a (not_lt.1 ha), hl' a (not_lt.1 ha)]
-
 theorem content_lt {p : Fin N → ℕ} {r s : Fin N} (hr : r ∈ corners p) (h : r < s) :
     (content p s).re < (content p r).re := by
   have h1 : p s < p r := (mem_filter.1 hr).2.2 s h

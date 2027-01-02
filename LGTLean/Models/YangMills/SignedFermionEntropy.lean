@@ -84,11 +84,12 @@ theorem fermionEntropy_eq_signedEntropy (Λ : Lattice V E) (hq : ∀ v ν, q v �
     rw [norm_mul, norm_one] at h4
     nlinarith [norm_nonneg c]
   rw [signedEntropy_eq, configEntropy_compl]
-  refine configEntropy_eq_of_phases (u := fun k ↦ c * sign (a S k)) (w := fun k ↦ sign (a Sᶜ k))
-    (fun k ↦ by rw [norm_mul, hc1, norm_sign, one_mul]) (fun k ↦ norm_sign _)
+  refine configEntropy_eq_of_phases (u := fun k ↦ c * paritySign (a S k)) (w := fun k ↦
+      paritySign (a Sᶜ k))
+    (fun k ↦ by rw [norm_mul, hc1, norm_paritySign, one_mul]) (fun k ↦ norm_paritySign _)
     (fun k k' h ↦ by rw [ha S k k' h])
     (fun k k' h ↦ by rw [ha Sᶜ k k' fun e he ↦ h e (Finset.mem_compl.1 he)]) fun k ↦ ?_
-  rw [hg, h3, sign_add, sign_add, signOp_apply]
+  rw [hg, h3, paritySign_add, paritySign_add, signOp_apply]
   ring
 
 end MatterSites

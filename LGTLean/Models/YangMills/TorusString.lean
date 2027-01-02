@@ -6,6 +6,7 @@ Authors: LGTLean contributors
 import LGTLean.Gauge.Lattices.HypercubicTorus
 import LGTLean.Gauge.Lattices.StraightString
 import LGTLean.Models.YangMills.ColourConfig
+import Mathlib.Algebra.CharP.Basic
 
 /-!
 # A segment along an axis of the torus is a straight string
@@ -30,11 +31,6 @@ def torusString (x₀ : Fin D → ZMod L) (μ : Fin D) (r : ℕ) (k : Fin r) :
 def torusStringVertex (x₀ : Fin D → ZMod L) (μ : Fin D) (r : ℕ) (k : Fin (r + 1)) :
     Fin D → ZMod L := x₀ + Pi.single μ (k : ZMod L)
 
-theorem natCast_injective_of_lt {i j : ℕ} (hi : i < L) (hj : j < L)
-    (h : (i : ZMod L) = j) : i = j := by
-  have h1 := congrArg ZMod.val h
-  rwa [ZMod.val_natCast_of_lt hi, ZMod.val_natCast_of_lt hj] at h1
-
 /-- **The segment is a path without self-intersections**, if it is shorter than the period. -/
 theorem isStringPath_torus (x₀ : Fin D → ZMod L) (μ : Fin D) {r : ℕ} (hr : r < L) :
     YangMills.MatterSites.IsStringPath (hypercubicTorus L D) (torusString x₀ μ r)
@@ -42,7 +38,8 @@ theorem isStringPath_torus (x₀ : Fin D → ZMod L) (μ : Fin D) {r : ℕ} (hr 
   injective k l h := by
     have h1 := congrFun h μ
     simp only [torusStringVertex, Pi.add_apply, Pi.single_eq_same, add_right_inj] at h1
-    exact Fin.ext (natCast_injective_of_lt (by omega) (by omega) h1)
+    exact Fin.ext (CharP.natCast_injOn_Iio (ZMod _) _ (Set.mem_Iio.2 (by omega))
+      (Set.mem_Iio.2 (by omega)) h1)
   src _ := rfl
   dst k := by
     change x₀ + Pi.single μ (k : ZMod L) + Pi.single μ 1 = x₀ + Pi.single μ ((k.succ : ℕ) : ZMod L)
@@ -102,7 +99,8 @@ theorem isStraightString_torus (Q : Type*) [CommGroup Q] [NeZero L] (x₀ : Fin 
       (if e.2 = μ then some (e.1 μ) else none) = some j ↔ e.2 = μ ∧ e.1 μ = j := fun e j ↦ by
     split_ifs with h <;> simp [h]
   have hinj : Function.Injective fun k : Fin r ↦ x₀ μ + (k : ZMod L) := fun k l h ↦
-    Fin.ext (natCast_injective_of_lt (by omega) (by omega) (add_left_cancel h))
+    Fin.ext (CharP.natCast_injOn_Iio (ZMod _) _ (Set.mem_Iio.2 (by omega))
+      (Set.mem_Iio.2 (by omega)) (add_left_cancel h))
   refine ⟨hinj, fun k ↦ ?_, fun f hf j j' ↦ ?_, ?_, fun f hf hsupp ↦ ?_⟩
   · simp [torusString]
   · simp only [hslice]

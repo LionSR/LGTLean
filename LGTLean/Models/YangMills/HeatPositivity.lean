@@ -34,9 +34,6 @@ variable {G : Type*} [Group G] {n : Type*} [Fintype n] [DecidableEq n] {D : G �
 
 /-! ### One link -/
 
-/-- The lattice with one link. -/
-def oneLink : Lattice Unit Unit := ⟨fun _ ↦ (), fun _ ↦ ()⟩
-
 variable (D) in
 /-- The states of the pure theory on one link are the representative functions. -/
 def oneLinkEquiv : ((⨂[ℂ] _ : Unit, ℂ) ⊗[ℂ] (⨂[ℂ] _ : Unit, Space D)) ≃ₗ[ℂ] Space D :=
@@ -56,7 +53,7 @@ theorem wave_oneLinkEquiv_symm (f : Space D) (u : Unit → G) :
   simp
 
 theorem linkEmb_oneLinkEquiv_symm (A : Module.End ℂ (Space D)) (f : Space D) :
-    (system oneLink (noMatter Unit D)).linkEmb () A ((oneLinkEquiv D).symm f) =
+    (system Lattice.loop (noMatter Unit D)).linkEmb () A ((oneLinkEquiv D).symm f) =
       (oneLinkEquiv D).symm (A f) := by
   rw [oneLinkEquiv_symm_apply, oneLinkEquiv_symm_apply]
   have h : siteEnd () A (PiTensorProduct.tprod ℂ fun _ : Unit ↦ f) =
@@ -91,11 +88,11 @@ theorem exists_diamagnetic_link (f : Space D) {η : ℝ} (hη : 0 < η) :
       (haarInner μ hD hU w w).re ≤ (haarInner μ hD hU f f).re + η ∧
       (haarInner μ hD hU w (casimir T w)).re ≤ (haarInner μ hD hU f (casimir T f)).re + η := by
   classical
-  obtain ⟨ψ, h1, -, h2, h3⟩ := exists_diamagnetic (Λ := oneLink) (P := Empty) (V := Unit)
+  obtain ⟨ψ, h1, -, h2, h3⟩ := exists_diamagnetic (Λ := Lattice.loop) (P := Empty) (V := Unit)
     (E := Unit) μ hU T hTh Empty.elim (fun p ↦ p.elim) hD (a := fun _ ↦ 1) (fun _ ↦ zero_le_one)
     ((oneLinkEquiv D).symm f) hη
   obtain ⟨w, rfl⟩ := (oneLinkEquiv D).symm.surjective ψ
-  have hH : ∀ f : Space D, couplingHamiltonian oneLink (noMatter Unit D) T (fun _ ↦ 1)
+  have hH : ∀ f : Space D, couplingHamiltonian Lattice.loop (noMatter Unit D) T (fun _ ↦ 1)
       (Empty.elim : Empty → ℂ) (fun p ↦ p.elim) ((oneLinkEquiv D).symm f) =
         (oneLinkEquiv D).symm (casimir T f) := fun f ↦ by
     rw [couplingHamiltonian, GaugeSystem.electric]

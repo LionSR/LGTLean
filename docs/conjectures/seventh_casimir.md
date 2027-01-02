@@ -18,15 +18,27 @@ the authors believe, without a proof, that in every sector
 
 ## Status
 
-| Claim | Status |
-|---|---|
-| 1, in every sector, with a kernel of dimension exactly one | proved in Lean: `isLeast_eigenvalue` and `finrank_sector_inf_ker` in `LGTLean/Models/SU3Vertex/SeventhCasimir.lean` |
-| 2 for sectors of dimension two | proved in Lean: `finrank_sector_inf_eigenspace_le_one` in `SectorInvariance.lean` |
-| 2 for sectors of dimension three and four | computer algebra, exact, all sectors: `numerics/seventh_casimir_symbolic.py`; not in Lean |
-| 2 in general | open; follows from the total positivity below, which is tested in 2033 sectors |
+**Both claims are proved in Lean for arbitrary labels.** The ground state assertion
+assumes the sector is nonempty. Simplicity also holds for the zero space.
 
-In Lean the sector is the span of its naive kets inside the full Fock space, and `C_T` is an operator on
-that space; `seventhCasimir_mem_sector` proves that it preserves every sector.
+| Result | Declaration in `LGT.SU3Vertex` |
+|---|---|
+| Zero is the lowest eigenvalue, with a one-dimensional kernel | [`isLeast_eigenvalue`, `finrank_sector_inf_ker`](../../LGTLean/Models/SU3Vertex/SeventhCasimir.lean) |
+| Every joint eigenspace has dimension at most one | [`finrank_sector_inf_seventh_eigenspace_le_one`](../../LGTLean/Models/SU3Vertex/SeventhSpectrum.lean) |
+| Orthonormal basis of eigenvectors with distinct real levels | [`exists_orthonormal_seventhCasimir`](../../LGTLean/Models/SU3Vertex/SeventhSpectrum.lean) |
+
+In Lean the sector is the span of its naive kets inside the full Fock space.
+`seventhCasimir_mem_sector` proves that the original operator of Eq. (67) preserves it.
+
+* [Proof in arbitrary dimension](seventh_casimir_proof.md) — two five-diagonal matrices,
+  a weighted energy estimate and a single coordinate that sees every level.
+* [Calculating levels and kets](seventh_casimir_algorithms.md) — exact integer recurrences,
+  one linear system of order at most four at a specified level, and a verified Lean algorithm
+  with worst-case optimal support scaling for the ground state.
+
+The [stronger assertion on all minors](#a-stronger-statement-that-implies-the-claim)
+is also proved in Lean. The arguments in low dimension and the numerical tests
+are retained for comparison.
 
 ## Proof of the first claim
 
@@ -64,7 +76,7 @@ differ by exchanging one of these products for the other. So modulo the range of
 In particular a sector of dimension two has the eigenvalues `0 < λ`, so the second claim
 holds there.
 
-## Dimensions three and four
+## Earlier computer algebra in dimensions three and four
 
 Let `V_n` be a sector with `n + 1` naive kets and `D = T_A† T_B† : V_{n-1} → V_n`. Modulo `J`, `D` is the multiplication with `L†₁₂L†₂₃L†₃₁ + L†₁₃L†₂₁L†₃₂`, so `D e_k = f_k + f_{k+1}` in the naive kets. As `C_T = D D†` on `V_n`, its positive eigenvalues, with multiplicities, are the eigenvalues of `M = D†D` on `V_{n-1}`, all positive. So the
 second claim for dimension `n + 1` says that `M` has a simple spectrum in dimension `n`.
@@ -81,21 +93,188 @@ The entries for `|j| = 3` are negative, so this argument does not extend to dime
 
 ## A stronger statement that implies the claim
 
-The cubic operator `X` below has a simple spectrum in every sector. **Conjecture.** *Let the eigenvectors of `X` in `V_{n-1}` and in `V_n` be ordered by the eigenvalue. With suitable signs of the eigenvectors, the `(n+1) × n` matrix `D̂` of `D` between them is strictly totally positive: all its minors are positive.*
+**Theorem.** In any nonzero sector and in the sector obtained by adding
+one to all six labels, choose orthonormal eigenvectors of the cubic
+operator in decreasing order of eigenvalue. With suitable phases the
+matrix `D̂` of determinant-pair creation between these bases is real and
+strictly totally positive. Thus every square minor, with rows and columns
+in their original order, is positive.
 
-It implies the second claim in every sector: with normalized eigenvectors `M` has the matrix `D̂ᵀD̂`, which is strictly totally positive by the formula of Cauchy and Binet, and such a matrix has simple positive eigenvalues by the theorem of Gantmacher and Krein. It would also give the number of sign changes of the eigenvectors in the
-basis of eigenvectors of `X`.
+The Lean theorem is
+[`LGT.SU3Vertex.exists_strictlyTotallyPos_creation`](../../LGTLean/Models/SU3Vertex/CubicOrthonormal.lean).
+The proof takes the phases for which all coefficients in the naive kets
+are positive. The dimensions are `n+1` and `n+2` in the indexing below.
+Lean applies `tripleCreate false` first, then `tripleCreate true`. The
+[two orders agree](../../LGTLean/Models/SU3Vertex/ChainExchange.lean)
+on the harmonic subspace containing every sector.
 
-*Evidence* (`numerics/seventh_casimir_total_positivity.py`): true in all 2033 sectors tested, with up to 13 kets and quanta up to about 70, by the criterion of Gasca and Peña, in floating point with 120 digits. In the sectors where all minors were computed, the matrix of the left eigenvectors of `X` in the naive basis, the inverse Gram matrix, and the Gram
+On the smaller space `D†D` has matrix `D̂ᵀD̂`. By Cauchy–Binet this matrix too is strictly
+totally positive. Thus the usual oscillation theorem of Gantmacher and
+Krein gives simple positive eigenvalues and determines the numbers of
+sign changes in the corresponding eigenvectors. The Lean proof of
+simplicity above is independent of this last argument.
+
+**A matrix criterion.** Suppose a rectangular matrix has positive columns
+`z_j`. Write `X = diag(x)` with `x` strictly decreasing. Suppose that for some
+real matrix `T` with positive off-diagonal entries and some diagonal `F`,
+```
+    [X,T²] = [F,T],        (T - a_j X) z_j = b_j z_j,
+```
+where the `a_j` increase strictly. Then every minor is positive.
+There is no symmetry assumption on `T`. The
+[theorem](../../LGTLean/Net/CommutingPencil/Order.lean) is
+`ManyBody.CommutingPencil.IsQuadratic.strictlyTotallyPos`.
+The main step is that after [diagonal symmetrization](../../LGTLean/Net/CommutingPencil/Balance.lean),
+the vectors with entries `1 / z_j(i)` lie in a [common plane](../../LGTLean/Net/CommutingPencil/Reciprocals.lean)
+as soon as there are at least two rows. A [Cauchy determinant](../../LGTLean/Net/CommutingPencil/Cauchy.lean)
+then gives the signs. The criterion may be used on each of two factors,
+or on their transposes. [Cauchy–Binet](../../LGTLean/Net/CommutingPencil/CauchyBinet.lean)
+gives the product if the intermediate dimension is at least the smaller outer
+dimension. The sign hypotheses for the two factors are discussed below.
+
+**A choice of signs.** For the real three-term matrices with columns
+`B(j)(e_j + e_{j+1}) - A(j)(e_j + e_{j-1}) - ρ j e_j`, take
+`A(j) = j(j+a)(j+b)`, `B(j) = (n-j)(n-j+c)(n-j+d)` with nonnegative
+excesses and `ρ > 0`. Allow the two cubic terms to have a common multiplier
+`ζ ≥ 0`. The [signed Pascal change of basis](../../LGTLean/Models/SU3Vertex/CubicPascal.lean)
+makes the matrix diagonally similar to a real symmetric tridiagonal matrix
+for `ζ > 0`. Order the eigenvalues from largest to smallest. Require the
+alternating sum in column `j` of the eigenbasis to be `(-1)^j`.
+[This gives](../../LGTLean/Models/SU3Vertex/CubicBasis.lean) a continuous
+eigenbasis and inverse, with the identity as the basis at `ζ = 0`.
+
+For the [physical coefficients](../../LGTLean/Models/SU3Vertex/CubicExcess.lean)
+take `ζ = 1`, `ρ = (|t|+1)(3n+a+b+c+d+|t|+2)`.
+Lean takes the magnitude and the species as separate arguments. The physical eigenvalues have
+an additional factor of four and a common shift. In the
+[ordered Fock basis](../../LGTLean/Models/SU3Vertex/CubicOrderedStates.lean)
+the coefficients of each state on all the naive kets are
+[strictly positive](../../LGTLean/Models/SU3Vertex/CubicSigns.lean).
+The inverse change of coordinates has sign `(-1)^{i+j}`. The theorem
+[`IsChain.create_state`](../../LGTLean/Models/SU3Vertex/CubicCreation.lean)
+identifies the matrix of the two creators with `Excess.creation` for
+either choice of the excess species.
+
+**The commuting pencil.** Translate the column coordinate so that the quadratic
+coefficients of `A` and `B` agree, and subtract the constant term of the
+diagonal of the real cubic in this coordinate. Call the resulting matrix
+`H` and let `K` be the diagonal of translated coordinates. For the cubic with
+`ζ = 1`, [`CubicPartner.lean`](../../LGTLean/Models/SU3Vertex/CubicPartner.lean)
+gives an explicit quadratic expression `J` in `H,K` for which
+
+    [H,[H,J]] = 6 J² + p H² + a J + v H + f I
+
+with scalar coefficients. This is the form of arXiv:2110.03521v1,
+(51b), after translation and a sign change. For the physical `ρ` above with
+the baryon magnitude nonnegative, take the ordered cubic basis and
+write `X` for the diagonal of `H` and `Y` for the matrix of `J`. Then
+`T = 6Y + (a/2)I - 3X²` satisfies the commutator identity of the
+[matrix criterion](../../LGTLean/Net/CommutingPencil/CubicPair.lean)
+with `F = -2X³`. This proves the identity without any assumption on signs.
+
+**Reduction to single entries.** Write `V_n(t)` for the ordered basis at
+baryon magnitude `t ≥ 0` with `n+1` kets. For the map with `n+1` columns let
+
+    P = V_n(t+1)⁻¹ V_n(t),       Q = V_{n+1}(t)⁻¹ D V_n(t+1).
+
+The [two quadratic identities](../../LGTLean/Models/SU3Vertex/CubicTransfer.lean)
+give the pencil equations for the rows of `P` and the columns of `Q` with
+strictly increasing slopes. In particular `Excess.creation_pos_of_entries`
+proves that every minor of `QP` is positive if `P,Q` have positive entries
+and the two companion matrices `Y` at lengths `n+1,n+2` have positive
+off-diagonal entries.
+
+**Strictness for the companion.** In the naive basis one can subtract
+[a quadratic polynomial in `H`](../../LGTLean/Models/SU3Vertex/CubicBands.lean)
+from a positive multiple of `J` to obtain a matrix with alternating left
+null vector. After conjugation by alternating signs its column sums vanish,
+the first two off-diagonals on either side are negative, and all further
+ones vanish. The signs in the inverse eigenbasis then imply that no proper
+nonempty subset of the cubic modes is invariant under `Y`.
+[Consequently](../../LGTLean/Models/SU3Vertex/CubicCuts.lean), if all
+off-diagonal entries of `Y` are nonnegative then they are positive. Indeed,
+by the double commutator a zero entry rules out every two-step path
+between the same two indices.
+
+**Continuation from large baryon magnitude.** The off-diagonal entries
+of `Y` are in fact [strictly positive](../../LGTLean/Models/SU3Vertex/CubicPartnerSigns.lean)
+at every `t ≥ 0`. Set `z = 1/(t+1)`. Rescale the eigenvalues by `z²` and
+replace `Y` by `M = z³(ρY − X²)`. At `z = 0` the [limit](../../LGTLean/Models/SU3Vertex/CubicCommutatorLimit.lean)
+of `M` is tridiagonal with positive entries on the two neighbouring
+diagonals. The double commutator gives an equation off the diagonal
+
+    dᵢⱼ(z) Mᵢⱼ = 6 z³ (M²)ᵢⱼ,      dᵢⱼ(0) = (i − j)² − 1.
+
+Thus `dᵢⱼ(0)` is positive at each initial off-diagonal zero. At a negative
+minimum among the off-diagonal entries, the equation would imply
+`dᵢⱼ(z) ≤ 6 z³ Σₖ (|Mᵢₖ| + |Mₖⱼ|)`. This is impossible near zero. The
+[continuation argument](../../LGTLean/Net/CommutingPencil/Continuation.lean)
+now applies, since at every positive `z` weak signs imply strict ones.
+**Continuation for the two factors.** Apply the column version of the
+same argument to `Pᵀ` and `Q`. At zero they are the identity and the sum
+of two inclusions. The rescaled equations have limiting coefficients
+
+    2(i − j)²       for Pᵀ,        (i − j)(i − j − 1)       for Q.
+
+These are positive precisely at the initial zeros. For positive `z`, a
+zero in a nonnegative column would force the whole column to vanish by
+strict positivity of the companion off the diagonal. This is impossible.
+The first factor is invertible. Multiplying the second on the left by
+the longer eigenbasis gives the sum of inclusions applied to a positive
+matrix. Hence the [first](../../LGTLean/Models/SU3Vertex/CubicFirst.lean)
+and [second](../../LGTLean/Models/SU3Vertex/CubicSecond.lean) factors are
+positive entrywise, completing the [proof for all minors](../../LGTLean/Models/SU3Vertex/CubicTotalPositivity.lean).
+The proof allows nonnegative real excesses and baryon magnitude. For
+integer powers the Fock inner product makes the eigenvectors orthogonal.
+Normalising them multiplies rows and columns by positive factors.
+
+**Earlier computations.**
+
+The test in `numerics/seventh_casimir_total_positivity.py` succeeded in all 2033 sectors tested, with up to 13 kets and quanta up to about 70, by the criterion of Gasca and Peña, in floating point with 120 digits. In the sectors where all minors were computed, the matrix of the left eigenvectors of `X` in the naive basis, the inverse Gram matrix, and the Gram
 matrix after the signs `(-1)^{i+j}`, are strictly totally positive as well, after signs and, for the first, a reversal of the order.
 
-*What does not work so far.* The factorizations `D̂ = V⁻¹ D G'⁻¹ W⁻ᵀ N'` and `D̂ = N⁻¹ Vᵀ G D W`, with the Gram matrices `G, G'` and the matrices `V, W` of eigenvectors, have totally positive factors only up to signs that do not match, so Cauchy–Binet cannot be applied to them. The eigenvalues of `X` at the two levels do not interlace in general.
+*Two difficulties with direct approaches.* The factorizations `D̂ = V⁻¹ D G'⁻¹ W⁻ᵀ N'` and `D̂ = N⁻¹ Vᵀ G D W`, with the Gram matrices `G, G'` and the matrices `V, W` of eigenvectors, have totally positive factors only up to signs that do not match, so Cauchy–Binet cannot be applied to them. The eigenvalues of `X` at the two levels do not interlace in general.
 There is the exact relation `X D - D X = D (α - β k) - γ S`, with `k` the index of the ket, `S e_k = f_{k+1}` and constants `α`, `β`, `γ` of the sector, `β = 4 (2Σa + 2Σb + 6n + 3t + 3)` and `γ = 4 (t + 1)(Σa + Σb + 3n + t + 2)` for the smallest quanta `a, b`; its consequences for a degenerate eigenspace are
-tautological. The Krylov determinants of `C_T` for the obvious starting vectors contain large primes, so they have no product formula.
+tautological. The Krylov determinants of `C_T` for the obvious starting vectors contain large primes. This observation alone cannot exclude product formulas.
 
-## The second claim
+## A sufficient condition for the second claim
 
-What is known, by computation:
+Write the kets of a chain as `v₀, …, vₙ₊₁`. On a nonzero eigenspace the overlaps
+with the `n+1` sums `vᵢ + vᵢ₊₁` determine the vector. Indeed if all these overlaps
+vanish, the overlaps with the kets alternate and the vector lies in the kernel.
+One may order the sums in either direction and multiply alternate sums by `−1`.
+Call the resulting vectors `qᵢ`.
+
+Suppose that, for some positive `g`, the action is
+
+    g C_T qᵢ = ∑ⱼ (Q P)ᵢⱼ qⱼ
+
+where `P` and `Q` are two real pentadiagonal matrices satisfying
+[`ProductBounds`](../../LGTLean/Net/Pentadiagonal/Product.lean).
+Then every eigenspace of `C_T` in this sector has dimension at most one.
+The [Lean proof](../../LGTLean/Models/SU3Vertex/Pentadiagonal.lean) is
+`finrank_sector_inf_eigenspace_of_pairAction`. The [unconditional proof](seventh_casimir_proof.md) above uses a different
+criterion on a shorter chain. It does not assume or establish these particular
+row inequalities for all quanta.
+
+Here is the idea of the matrix theorem. Given an eigenvalue `μ² > 0`,
+write `P x = −μ y` and `Q y = −μ x`. The inequalities select a position `k`
+where `xₖ = yₖ` would imply that both sequences vanish. To see this, discard
+the two last rows and vary the coefficient of the second forward difference
+from zero to its original value. If `xₖ = yₖ ≥ 0`, the sequences start out
+nondecreasing to the right of `k`. A first equality between successive values
+is impossible for a nonzero solution, by elimination in at most four successive
+rows. A [continuation argument](../../LGTLean/Net/Pentadiagonal/Continuation.lean)
+keeps the inequalities strict, and the last row then rules out a nonzero
+solution. The scalar `xₖ − yₖ` is consequently injective on the eigenspace.
+[An example in dimension four](../../LGTLean/Net/Pentadiagonal/Example.lean)
+checks all the inequalities on two explicit matrices.
+
+## Earlier experiments on the second claim
+
+[GramSigns.lean](../../LGTLean/Models/SU3Vertex/GramSigns.lean) proves strict
+positivity of every entry of the signed Gram matrix in every sector.
+The following observations preceded the simplicity proof.
 
 * The matrix of `C_T` in the naive basis was computed in exact arithmetic
   (`numerics/seventh_casimir.py`); it reproduces every spectrum printed in the source.
@@ -107,7 +286,7 @@ What is known, by computation:
 * In all of them the eigenvector of the `j`-th eigenvalue from the top has exactly `j - 1` changes of sign in
   the naive basis, `j = 1, 2, …`, as for a Jacobi matrix.
 
-What does not work:
+Some limitations of these approaches are visible already in small examples.
 
 * `C_T` is not tridiagonal in the naive basis (it has four diagonals on each side), nor in the bases
   that use `det a · det b` as one of the two generators.
@@ -134,7 +313,8 @@ matrices were totally nonnegative in those sectors.
 
 The source (lines 687–691) asks for a Hermitian operator that (i) commutes with all `P_I` and `Q_I`,
 (ii) has a nondegenerate spectrum in every sector, and (iii) has eigenstates that can be constructed
-systematically, and says that (iii) remains open. The cubic missing-label operator does this. With the electric
+systematically, and says that (iii) remains open. The [band algorithm](seventh_casimir_algorithms.md)
+constructs the states of `C_T` itself. The cubic missing-label operator also has these properties. With the electric
 fields `E(I)_{ij} = A†_i(I) A_j(I) - B†_j(I) B_i(I)`,
 
     X = tr E(1)E(1)E(2) + tr E(2)E(1)E(1) - tr E(1)E(2)E(2) - tr E(2)E(2)E(1).
@@ -172,8 +352,8 @@ Both in `RationalOverlaps.lean`, for every sector.
 * *"It is perhaps not an accident that the lowest eigenvector of `C_T` … always had rational coefficients in the naive
   basis"* (line 1043). This is a theorem, `exists_rat_seventhCasimir_eq_zero`: the overlaps of the kets are rational,
   and a vector of a sector is annihilated by `C_T` if and only if its overlaps with the kets of the chain are
-  proportional to `1, -1, 1, …` (`seventhCasimir_eq_zero_iff_inner`). A product formula for the coefficients
-  does not exist: in lowest terms large primes occur, for example `20521` and `25411` in the sector `(4,4,4,4,4,4)`.
+  proportional to `1, -1, 1, …` (`seventhCasimir_eq_zero_iff_inner`). Large primes occur in the reduced
+  coefficients, for example `20521` and `25411` in the sector `(4,4,4,4,4,4)`.
 * The overlaps satisfy a recurrence, from the symmetry of the cubic operator (`chainUpper_mul_inner_chainKet`), so those with
-  the first ket determine all others. No product formula is possible here either: the source's
+  the first ket determine all others. The source's
   `⟨ket_0|ket_0⟩ = 136512/25` in `(2,2,2,2,2,2)` contains the prime `79`.

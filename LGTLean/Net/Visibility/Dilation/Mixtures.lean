@@ -1,0 +1,90 @@
+/-
+Copyright (c) 2026 LGTLean contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: LGTLean contributors
+-/
+import LGTLean.Net.Visibility.Dilation.Column
+import LGTLean.Net.Routing.Terminal
+
+/-!
+# Lifting a bound on basis inputs to all separable preparations
+
+Model each product component by free local rotations followed by
+the prescribed protocol, and charge the component by its trace.
+
+These finite-register lemmas belong with site placement and channels in QICLean.
+-/
+
+open Finset Matrix QuantumCircuit ManyBody.SpectralFlow
+open scoped InnerProductSpace Matrix.Norms.L2Operator
+
+noncomputable section
+
+namespace ManyBody.Visibility.Dilation
+
+variable {V I : Type} [Fintype V] [DecidableEq V] [Fintype I] {X F : V → Type}
+  [∀ i, Fintype (X i)] [∀ i, DecidableEq (X i)]
+  [∀ i, Fintype (F i)] [∀ i, DecidableEq (F i)] {S K : Finset V} {A : I → Finset V}
+  {W : Submodule ℂ (EuclideanSpace ℂ (Config X))} {ε : ℝ} {δ : I → ℝ}
+
+local notation "𝓧" => Config X
+local notation "ℋ" => EuclideanSpace ℂ (Config X)
+local notation "𝕋" => Config (fun i ↦ X i × F i)
+
+variable {Γ : QuantumCircuit.Geometry V} {B : V → Type}
+  [∀ i, Fintype (B i)] [∀ i, DecidableEq (B i)]
+  {m d : ℕ}
+
+local notation "𝔹" => Config B
+local notation "ℰ" => EuclideanSpace ℂ 𝕋
+local notation "𝒟" => Circuit Γ KrausGate B (fun i ↦ X i × F i)
+
+variable {Y : Submodule ℂ (EuclideanSpace ℂ (Config X))}
+  {Φ : Matrix (Config B) (Config B) ℂ →ₗ[ℂ] Matrix (Config X) (Config X) ℂ}
+  {ρ : Matrix (Config B) (Config B) ℂ} {b f : ℝ}
+
+open ManyBody.Crossing
+
+private theorem charge {ρ : Matrix 𝓧 𝓧 ℂ} (hb : BandWeightLE W b ρ) (z : ℂ) :
+    BandWeightLE W b ((z * star z) • ρ) := by
+  rw [BandWeightLE, Matrix.mul_smul, trace_smul, trace_smul, smul_eq_mul, smul_eq_mul,
+    Complex.star_def, Complex.mul_conj, Complex.mul_re, Complex.mul_re,
+    Complex.ofReal_re, Complex.ofReal_im, zero_mul, zero_mul, sub_zero, sub_zero, mul_left_comm b]
+  exact mul_le_mul_of_nonneg_left hb (Complex.normSq_nonneg _)
+
+theorem unitary_protocol (c : UnitaryCircuit Γ B) (hd : c.depth ≤ d) :
+    IsProtocol Γ d (c.toCircuit.map KrausGate.ev) :=
+  ⟨_, c.forall_isTP, hd, rfl, c.isUnbranched⟩
+
+theorem basis_to_product (h : IsProtocol Γ d Φ) (a : 𝔹)
+    (hh : ∀ Ψ : Matrix 𝔹 𝔹 ℂ →ₗ[ℂ] Matrix 𝓧 𝓧 ℂ, IsProtocol Γ d Ψ →
+      (Y.starProjectionMatrix * Ψ (atom a)).trace.re ≤ b)
+    (p : ∀ i, B i → ℂ) (α : ℂ) :
+    BandWeightLE Y b (Φ (vecMulVec (α • productVector p) (star (α • productVector p)))) := by
+  obtain ⟨c, hd, z, hz⟩ := realize (UnitaryCircuit.id Γ B) p a
+  rw [UnitaryCircuit.op_id, one_mulVec] at hz
+  rw [UnitaryCircuit.depth_id] at hd
+  have ht := (unitary_protocol c hd.le).comp h
+  rw [zero_add] at ht
+  have hb : BandWeightLE Y b ((Φ ∘ₗ c.toCircuit.map KrausGate.ev) (atom a)) := by
+    rw [BandWeightLE, trace_protocol ht, atom_trace, Complex.one_re, mul_one]
+    exact hh _ ht
+  rw [LinearMap.comp_apply, Routing.unitary_map, atom, mul_vecMulVec, vecMulVec_mul,
+    ← star_mulVec] at hb
+  rw [hz, smul_smul, star_smul, smul_vecMulVec, vecMulVec_smul, smul_smul, map_smul]
+  exact charge hb _
+
+theorem basis_to_mixture [∀ i, Nonempty (B i)] (h : IsProtocol Γ d Φ)
+    (hp : ProductMixture B ρ) (hn : ρ.trace = 1)
+    (hh : ∀ (Ψ : Matrix 𝔹 𝔹 ℂ →ₗ[ℂ] Matrix 𝓧 𝓧 ℂ), IsProtocol Γ d Ψ →
+      ∀ a, (Y.starProjectionMatrix * Ψ (atom a)).trace.re ≤ b) :
+    (Y.starProjectionMatrix * Φ ρ).trace.re ≤ b := by
+  suffices BandWeightLE Y b (Φ ρ) from this.probability ((trace_protocol h ρ).trans hn)
+  obtain ⟨n, c, p, rfl⟩ := hp
+  rw [map_sum]
+  let a : 𝔹 := Classical.arbitrary _
+  exact BandWeightLE.sum fun j _ ↦ basis_to_product h a (fun Ψ hΨ ↦ hh Ψ hΨ a) (p j) (c j)
+
+end ManyBody.Visibility.Dilation
+
+end

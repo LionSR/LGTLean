@@ -3,8 +3,13 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Models.YangMills.FundamentalLabel
+import LGTLean.Realization.CompactFourier
 import LGTLean.Realization.InvariantTensor
+import LGTLean.Realization.IrrepBasis
+import LGTLean.Realization.SpecialUnitaryGap
+import LGTLean.Realization.UnitaryLinkHaar
+import Mathlib.MeasureTheory.Constructions.BorelSpace.Complex
+import Mathlib.RingTheory.RootsOfUnity.Complex
 
 /-!
 # The fundamental representation is the only one with its Casimir number and its triality
@@ -390,6 +395,8 @@ theorem coeffInv_mem_isotypic {ι : Type*} {d : ι → Type*} [∀ J, Fintype (d
     {b : Module.Basis (Σ J, d J × d J) ℂ (Space D₀)} (hb : IsIrrepBasis R b) {A : ι}
     (φ : (mulVecRepresentation D₀).Equiv (mulVecRepresentation (R.rep A))) (i j : Fin N) :
     coeffInv D₀ i j ∈ isotypic b A := by
+  let _ : MeasurableSpace (specialUnitaryGroup (Fin N) ℂ) := borel _
+  have : BorelSpace (specialUnitaryGroup (Fin N) ℂ) := ⟨rfl⟩
   have hs := R.sqrtDim_ne_zero A
   have h1 : coeffInv D₀ i j = ∑ x, ∑ y, (φ.toLinearEquiv.symm (Pi.single x 1) i *
       φ.toLinearEquiv (Pi.single j 1) y * (sqrtDim d A)⁻¹) • b ⟨A, y, x⟩ := by
@@ -561,6 +568,8 @@ theorem eq_fundamental_of_tensor {ι : Type*} {d : ι → Type*}
   obtain ⟨k, hk⟩ : ∃ k, b.repr θ k ≠ 0 := by
     by_contra! h
     exact h7 (b.repr.map_eq_zero_iff.1 (Finsupp.ext h))
+  let _ : MeasurableSpace (specialUnitaryGroup (Fin N) ℂ) := borel _
+  have : BorelSpace (specialUnitaryGroup (Fin N) ℂ) := ⟨rfl⟩
   rw [← mem_isotypic_iff.1 hθ k hk, mem_isotypic_iff.1 (h6 ▸ hθ') k hk]
 
 instance : Nontrivial (coeffSpace N) := ⟨⟨⟨coeff D₀ 0 0, Submodule.subset_span ⟨(0, 0), rfl⟩⟩, 0,
@@ -606,6 +615,8 @@ theorem leftHom_centre_of_mem_isotypic {ι : Type*} {d : ι → Type*} [∀ J, F
     [∀ J, DecidableEq (d J)] {R : IrrepFamily (specialUnitaryGroup (Fin N) ℂ) d}
     {b : Module.Basis (Σ J, d J × d J) ℂ (Space D₀)} (hb : IsIrrepBasis R b) {J : ι}
     (hz : R.rep J z₀ = rootN N • 1) : ∀ f ∈ isotypic b J, leftHom D₀ z₀ f = rootN N • f := by
+  let _ : MeasurableSpace (specialUnitaryGroup (Fin N) ℂ) := borel _
+  have : BorelSpace (specialUnitaryGroup (Fin N) ℂ) := ⟨rfl⟩
   have h1 : isotypic b J ≤ (leftHom D₀ z₀).eigenspace (rootN N) := Submodule.span_le.2 (by
     rintro _ ⟨⟨J', a, c⟩, hk, rfl⟩
     obtain rfl : J' = J := hk
@@ -646,6 +657,8 @@ theorem eq_fundamental_of_casimir_eq (hN : 2 ≤ N) {ι : Type*} {d : ι → Typ
     (φ : (mulVecRepresentation D₀).Equiv (mulVecRepresentation (R.rep A)))
     (hJ : C J = fundamentalCasimir (Fin N)) (hz₀ : D₀ z₀ = rootN N • 1)
     (hz : R.rep J z₀ = rootN N • 1) : J = A := by
+  let _ : MeasurableSpace (specialUnitaryGroup (Fin N) ℂ) := borel _
+  have : BorelSpace (specialUnitaryGroup (Fin N) ℂ) := ⟨rfl⟩
   obtain ⟨x₀⟩ := nonempty_of_isIrreducible _ (R.irreducible J)
   refine eq_fundamental_of_spaces hN hb hT φ hz₀ (p := isotypic b J) (q := coeffSpace N) le_rfl
     le_rfl (fun i j f hf ↦ leftGen_mem_isotypic hb _ hf)

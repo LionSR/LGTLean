@@ -282,6 +282,31 @@ theorem norm_linkOp_le {a b J h : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hJ : 0 ≤
     refine mul_le_mul (hc h hh).le ((norm_sum_le _ _).trans (sum_le_sum fun e _ ↦ (h1 _).le))
       (norm_nonneg _) hh
 
+/-- **A positive eigenvector on the links**, from the one of the theory with matter variables: its
+mean over the gauge transformations. -/
+theorem exists_positive {a b J h l : ℝ} {φ : (Var L → G) → ℝ}
+    (hφ : IsTop (rate a J) (pot b h) l φ) :
+    ∃ F : LinkConf G L → ℝ, (∀ g, 0 < F g) ∧ ∀ g, linkOp a b J h F g = l * F g := by
+  classical
+  set F : LinkConf G L → ℝ := fun g ↦ ∑ θ, φ (gauge θ (bare g)) with hF
+  have hF0 : ∀ g, 0 < F g := fun g ↦ sum_pos (fun θ _ ↦ hφ.pos _) univ_nonempty
+  have h1 : ∀ U : Var L → G, F (dress U) = ∑ θ, φ (gauge θ U) := fun U ↦ by
+    simp only [hF, gauge_bare_dress]
+    exact Fintype.sum_equiv (Equiv.mulRight fun v ↦ (U (.inr v))⁻¹) _ _ fun θ ↦ rfl
+  have h2 : ∀ g, linkOp a b J h F g = l * F g := fun g ↦ by
+    have h3 := op_dress a b J h F (bare g)
+    rw [dress_bare] at h3
+    rw [← h3]
+    have h4 : (fun U ↦ F (dress U)) = fun U : Var L → G ↦ ∑ θ, φ (gauge θ U) := funext h1
+    have h5 : op (rate a J) (pot b h) (fun U : Var L → G ↦ ∑ θ, φ (gauge θ U)) (bare g) =
+        ∑ θ, op (rate a J) (pot b h) (fun U ↦ φ (gauge θ U)) (bare g) := by
+      simp only [op, LinkPotential.mean, sum_add_distrib, mul_sum]
+      congr 1
+      exact (sum_congr rfl fun e _ ↦ sum_comm).trans sum_comm
+    rw [h4, h5, sum_congr rfl fun θ _ ↦ (op_gauge a b J h θ φ (bare g)).trans (hφ.op_eq _),
+      ← mul_sum]
+  exact ⟨F, hF0, h2⟩
+
 /-- **The lowest energy of the theory in two fields** is that of the theory with matter variables,
 without a Gauss law. -/
 theorem lowest_eq {a b J h E₀ l : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hJ : 0 ≤ J) (hh : 0 ≤ h)
@@ -291,23 +316,7 @@ theorem lowest_eq {a b J h E₀ l : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hJ : 0 �
   set C := (2 * a + b + J + 2 * h) * (L : ℝ) ^ 2 with hC
   refine le_antisymm ?_ ?_
   · -- the mean of the positive eigenvector over the gauge transformations
-    set F : LinkConf G L → ℝ := fun g ↦ ∑ θ, φ (gauge θ (bare g)) with hF
-    have hF0 : ∀ g, 0 < F g := fun g ↦ sum_pos (fun θ _ ↦ hφ.pos _) univ_nonempty
-    have h1 : ∀ U : Var L → G, F (dress U) = ∑ θ, φ (gauge θ U) := fun U ↦ by
-      simp only [hF, gauge_bare_dress]
-      exact Fintype.sum_equiv (Equiv.mulRight fun v ↦ (U (.inr v))⁻¹) _ _ fun θ ↦ rfl
-    have h2 : ∀ g, linkOp a b J h F g = l * F g := fun g ↦ by
-      have h3 := op_dress a b J h F (bare g)
-      rw [dress_bare] at h3
-      rw [← h3]
-      have h4 : (fun U ↦ F (dress U)) = fun U : Var L → G ↦ ∑ θ, φ (gauge θ U) := funext h1
-      have h5 : op (rate a J) (pot b h) (fun U : Var L → G ↦ ∑ θ, φ (gauge θ U)) (bare g) =
-          ∑ θ, op (rate a J) (pot b h) (fun U ↦ φ (gauge θ U)) (bare g) := by
-        simp only [op, LinkPotential.mean, sum_add_distrib, mul_sum]
-        congr 1
-        exact (sum_congr rfl fun e _ ↦ sum_comm).trans sum_comm
-      rw [h4, h5, sum_congr rfl fun θ _ ↦ (op_gauge a b J h θ φ (bare g)).trans (hφ.op_eq _),
-        ← mul_sum]
+    obtain ⟨F, hF0, h2⟩ := exists_positive hφ
     set f' : EuclideanSpace ℂ (LinkConf G L) := WithLp.toLp 2 fun g ↦ (F g : ℂ) with hf'
     have h3 : torusTwoFieldHamiltonian G L a b J h f' = ((C - l : ℝ) : ℂ) • f' := by
       ext g

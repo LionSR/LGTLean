@@ -38,7 +38,7 @@ independent of `L`, with the weights `5^{j mod P}`, `P ≥ q k + 1`
 
 ## Numerical only
 
-`scripts/pseudogenerator_sequence.py`, with `J = 1`, `h = 0.54` and the coefficients of the source at
+`scripts/numerics/pseudogenerator_sequence.py`, with `J = 1`, `h = 0.54` and the coefficients of the source at
 `χ = 1.84`, for which `κ` is not zero.
 
 - Largest violation for `t ≤ 200 V / λ²`, starting in the dimer state, in the effective model of

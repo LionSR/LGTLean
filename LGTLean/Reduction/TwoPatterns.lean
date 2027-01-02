@@ -56,13 +56,13 @@ theorem apply_eq_zero_congr (hA : A ∈ fermionRegion p r X) {x y x' y' : 𝔼 �
   have h1 := (mem_fermionRegion_iff.1 hA).1.2 x y x' y' hx hy hxy hxy'
   rw [h0, mul_zero] at h1
   exact (mul_eq_zero.1 h1).resolve_left fun h2 ↦ by
-    simpa [h2] using norm_sign (cutExponent p r X x + cutExponent p r X y)
+    simpa [h2] using norm_paritySign (cutExponent p r X x + cutExponent p r X y)
 
 /-- The diagonal matrix elements do not depend on the configuration outside `X`. -/
 theorem apply_self_congr (hA : A ∈ fermionRegion p r X) {x x' : 𝔼 → κ}
     (hx : ∀ e ∈ X, x e = x' e) : A (ketL2 x) x = A (ketL2 x') x' := by
   have h1 := (mem_fermionRegion_iff.1 hA).1.2 x x x' x' hx hx (fun _ _ ↦ rfl) fun _ _ ↦ rfl
-  have h2 (a : ZMod 2) : sign (a + a) = 1 := by rw [CharTwo.add_self_eq_zero, sign_zero]
+  have h2 (a : ZMod 2) : paritySign (a + a) = 1 := by rw [CharTwo.add_self_eq_zero, paritySign_zero]
   rwa [h2, h2, one_mul, one_mul] at h1
 
 /-- The even operators of a region form a closed space. -/
@@ -75,8 +75,8 @@ theorem isClosed_fermionRegion :
       {A | ((∀ x y : 𝔼 → κ, (∃ e ∉ X, x e ≠ y e) → A (ketL2 y) x = 0) ∧
         ∀ x y x' y' : 𝔼 → κ, (∀ e ∈ X, x e = x' e) → (∀ e ∈ X, y e = y' e) →
           (∀ e ∉ X, x e = y e) → (∀ e ∉ X, x' e = y' e) →
-          sign (cutExponent p r X x + cutExponent p r X y) * A (ketL2 y) x =
-            sign (cutExponent p r X x' + cutExponent p r X y') * A (ketL2 y') x') ∧
+          paritySign (cutExponent p r X x + cutExponent p r X y) * A (ketL2 y) x =
+            paritySign (cutExponent p r X x' + cutExponent p r X y') * A (ketL2 y') x') ∧
         ∀ x y, parity (X := fun _ : 𝔼 ↦ κ) p x ≠ parity (X := fun _ : 𝔼 ↦ κ) p y →
           A (ketL2 y) x = 0} := by
     ext A
@@ -147,7 +147,8 @@ theorem diagonal_mem_symmetricSpace (hX : X ∈ 𝒮) {D : ConfigL2 𝔼 κ →L
     by_cases h0 : x = y
     · obtain rfl := h1.1 h0
       subst h0
-      have h2 (a : ZMod 2) : sign (a + a) = 1 := by rw [CharTwo.add_self_eq_zero, sign_zero]
+      have h2 (a : ZMod 2) : paritySign (a + a) = 1 := by
+          rw [CharTwo.add_self_eq_zero, paritySign_zero]
       rw [ite_eq_left rfl, ite_eq_left rfl, h2, h2, hg x x' hx]
     · rw [ite_eq_right h0, ite_eq_right fun h2 ↦ h0 (h1.2 h2), mul_zero, mul_zero]
   · refine ext_ketL2_apply fun x y ↦ ?_

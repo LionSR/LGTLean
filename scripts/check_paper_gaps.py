@@ -22,7 +22,7 @@ NOTES = ROOT / "docs" / "paper-gaps"
 KINDS = {"clarification", "local-correction", "scope-restriction", "unfaithful", "false-source",
          "open-gap"}
 STATUSES = {"open", "wip", "resolved", "historical"}
-MARKER = re.compile(r"\*\*(?:Unfaithful|Scope restriction|Local fix|Corrected \(false-source)"
+MARKER = re.compile(r"\*\*(?:Unfaithful|Scope restriction|Local fix|Corrected \(false-source|False source)"
                     r"[^*]*\*\*")
 ENTRY = re.compile(r"^- `([\w.-]+\.tex)`\s*\(([^)]*)\)", re.M)
 CITED = re.compile(r"docs/paper-gaps/\s*([\w-]+\.tex)")

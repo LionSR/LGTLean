@@ -7,6 +7,7 @@ import LGTLean.Gauge.CutPotential
 import LGTLean.Gauge.Lattices.HypercubicOpen
 import LGTLean.Gauge.Lattices.HypercubicTorus
 import LGTLean.Gauge.Lattices.RectangularTorus
+import LGTLean.Net.Elementary
 import Mathlib.Data.ZMod.ValMinAbs
 import Mathlib.Data.Int.Interval
 
@@ -192,19 +193,6 @@ end Open
 section Torus
 
 variable {L d : ℕ} [NeZero L]
-
-/-- The residue of least absolute value is at most as large as every other representative. -/
-theorem natAbs_valMinAbs_intCast_le (m : ℤ) : ((m : ZMod L).valMinAbs).natAbs ≤ m.natAbs := by
-  by_contra h
-  rw [not_le] at h
-  have h1 := (m : ZMod L).valMinAbs_mem_Ioc
-  have h2 : (L : ℤ) ∣ (m : ZMod L).valMinAbs - m := by
-    rw [← ZMod.intCast_zmod_eq_zero_iff_dvd, Int.cast_sub, ZMod.coe_valMinAbs, sub_self]
-  have h3 : (m : ZMod L).valMinAbs - m = 0 := Int.eq_zero_of_abs_lt_dvd h2 (by
-    rw [abs_lt]
-    obtain ⟨h4, h5⟩ := h1
-    omega)
-  omega
 
 /-- The distance of `x` and `z` on the cycle `ℤ_L`. -/
 def torusDist (x z : ZMod L) : ℕ :=

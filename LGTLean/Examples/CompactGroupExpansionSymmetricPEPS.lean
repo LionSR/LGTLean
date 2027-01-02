@@ -227,7 +227,7 @@ theorem exists_groundVector_symmetricNetwork_specialUnitary {n : Type*} [Fintype
     {T : ι → lieAlgebra (specialUnitaryHom n)} (hT : IsColourBasis T) :
     ∃ (κ : Type) (_ : DecidableEq κ) (b : Module.Basis κ ℂ (Space (specialUnitaryHom n)))
       (ev : κ → ℝ) (o : κ)
-      (hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b ev o
+      (hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem T b ev o
         (fundamentalCasimir n)),
       ∀ {V E P : Type*} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E] [Fintype P]
         {Λ : Lattice V E} {plaq : P → Σ x : V, Λ.Path x x} {d : ℕ} {g lam : ℝ},
@@ -260,7 +260,7 @@ theorem exists_groundVector_symmetricNetwork_hypercubic {n : Type*} [Fintype n] 
     {T : ι → lieAlgebra (specialUnitaryHom n)} (hT : IsColourBasis T) :
     ∃ (κ : Type) (_ : DecidableEq κ) (b : Module.Basis κ ℂ (Space (specialUnitaryHom n)))
       (ev : κ → ℝ) (o : κ)
-      (hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b ev o
+      (hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem T b ev o
         (fundamentalCasimir n)),
       ∀ {D : ℕ} {g lam : ℝ}, 2 ≤ D → 1 < lam →
         800 * Real.exp 1 * ((D : ℝ) - 1) * (6 * D - 5) * Fintype.card n * lam ≤

@@ -113,7 +113,7 @@ theorem hopSum_singleton_le {κ : ℝ} (hκ : 0 ≤ κ) {t : HypercubicOpenLink 
   refine mul_le_mul_of_nonneg_right ?_ hκ
   refine (Nat.cast_le.2 ((card_le_card fun e he ↦ ?_).trans
     (card_star_hypercubicOpen_le v))).trans_eq (by push_cast; ring)
-  simpa [FluxMatter.star] using he
+  simpa [Lattice.linksAt] using he
 
 variable (L) in
 /-- **Static charges are screened at every coupling.** On the open hypercubic lattice

@@ -68,7 +68,7 @@ Source: Zohar and Burrello, arXiv:1511.08426, `CGtensor` (lines 325–331), `eqs
 * `LGT.PEPS.SU2CG.gpeps_cgTensor_rowInvariant` — **gauge invariance of the state** without
   truncation, for arbitrary weights.
 * `LGT.PEPS.SU2CG.gpeps_cgTensor_invariant` — the case of finitely many spins, for any group
-  mapped into `SL(2, ℂ)`, such as `SU(2)` by `LGT.PEPS.SU2CG.fundamentalRep`.
+  mapped into `SL(2, ℂ)`, such as `SU(2)` by `LGT.doublet`.
 * `LGT.PEPS.SU2CG.gpeps_cgTensor_invariant_squareTorus` — the same for `SU(2)` on the square
   lattice of the source (`LGT.PEPS.SU2CG.squareLegOrder`), with periodic boundary conditions.
 -/
@@ -723,13 +723,6 @@ variable {V E : Type*} [Fintype E] [DecidableEq V] [DecidableEq E] {Λ : Lattice
   [DecidableEq ιP] (sP : ιP → ℕ) {G : Type*} [Group G] {ρ : G →* Matrix (Fin 2) (Fin 2) ℂ}
   (hρ : ∀ g, (ρ g).det = 1)
 
-/-- The defining representation of `SU(2)` on `ℂ²`, the inclusion into the `2 × 2` matrices; its
-Wigner matrices `D^j(g)` are the representations of spin `j` (`D^{1/2}(g) = g`,
-`LGT.SU2Irreps.wigner_spinHalf`). Source: arXiv:1511.08426, the Wigner matrices of
-lines 282–285. -/
-def fundamentalRep : SU2 →* Matrix (Fin 2) (Fin 2) ℂ :=
-  (Matrix.specialUnitaryGroup (Fin 2) ℂ).subtype
-
 variable [Fintype V]
 
 omit [DecidableEq V] [DecidableEq E] in
@@ -816,9 +809,9 @@ transformation. Source: arXiv:1511.08426, `CGtensor` (lines 325–331), Appendix
 theorem gpeps_cgTensor_invariant_squareTorus
     (α : ZMod L × ZMod L → ι → ι → ι → ι → ιP → ℕ → ℕ → ℂ)
     (β : (ZMod L × ZMod L) × Bool → ι → ℂ) (k : ZMod L × ZMod L → SU2) :
-    gaugeOp (squareTorus L) (fun _ ↦ spinRep fundamentalRep sP)
-        (fun _ ↦ RepBasis.leftHom (spinRep fundamentalRep s))
-        (fun _ ↦ RepBasis.rightHom (spinRep fundamentalRep s)) k
+    gaugeOp (squareTorus L) (fun _ ↦ spinRep doublet sP)
+        (fun _ ↦ RepBasis.leftHom (spinRep doublet s))
+        (fun _ ↦ RepBasis.rightHom (spinRep doublet s)) k
         (gpeps (squareTorus L) (fun _ ↦ SpinBasis s) (cgTensor (squareLegOrder L) s sP α)
           fun e ↦ RepBasis.linkTensor Sigma.fst (β e)) =
       gpeps (squareTorus L) (fun _ ↦ SpinBasis s) (cgTensor (squareLegOrder L) s sP α)

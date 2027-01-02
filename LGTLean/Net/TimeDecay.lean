@@ -5,6 +5,7 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Net.ClusterBounds
 import LGTLean.Net.CoverPaths
+import LGTLean.Net.Elementary
 
 /-!
 # Decay in space implies that there are no long connections in time
@@ -102,13 +103,13 @@ variable {d M T : ℕ}
 /-! ### Paths in boxes -/
 
 /-- The box with the coordinates at most `n` in space and `h` in time. -/
-def box (d n h : ℕ) : Set (Cover d) := {z | (∀ i, (z.1 i).natAbs ≤ n) ∧ z.2.natAbs ≤ h}
+def box (d n h : ℕ) : Set (Point d) := {z | (∀ i, (z.1 i).natAbs ≤ n) ∧ z.2.natAbs ≤ h}
 
-theorem zero_mem_box (n h : ℕ) : (0 : Cover d) ∈ box d n h :=
+theorem zero_mem_box (n h : ℕ) : (0 : Point d) ∈ box d n h :=
   ⟨fun _ ↦ Nat.zero_le n, Nat.zero_le h⟩
 
 /-- **The first exit** of a path from a set. -/
-theorem Joined.exists_exit {O : Finset (Bond d M T)} {S S' : Set (Cover d)} {x z : Cover d}
+theorem Joined.exists_exit {O : Finset (Bond d M T)} {S S' : Set (Point d)} {x z : Point d}
     (h : Joined O S' x z) (hx : x ∈ S) (hz : z ∉ S) :
     ∃ y y', Joined O S x y ∧ Adj O y y' ∧ y' ∉ S ∧ y' ∈ S' := by
   by_contra! hcon
@@ -119,8 +120,8 @@ theorem Joined.exists_exit {O : Finset (Bond d M T)} {S S' : Set (Cover d)} {x z
   exact hz (key z h).mem
 
 /-- Bonds that do not lift to `S` have no effect on the paths in `S`. -/
-theorem joined_insert_iff {O : Finset (Bond d M T)} {S : Set (Cover d)} {x z : Cover d}
-    {e : Bond d M T} (he : ∀ y o, y ∈ S → y + coverStep o ∈ S → ((proj y, o) : Bond d M T) ≠ e) :
+theorem joined_insert_iff {O : Finset (Bond d M T)} {S : Set (Point d)} {x z : Point d}
+    {e : Bond d M T} (he : ∀ y o, y ∈ S → y + pointStep o ∈ S → ((toTorus y, o) : Bond d M T) ≠ e) :
     Joined (insert e O) S x z ↔ Joined O S x z := by
   refine ⟨fun h ↦ ?_, fun h ↦ h.mono (subset_insert _ _) subset_rfl⟩
   induction h with
@@ -140,12 +141,9 @@ theorem eq_of_cast_eq {N : ℕ} {a b : ℤ} (h : (a : ZMod N) = b) (hN : a.natAb
 
 /-! ### The cuts -/
 
-/-- The sign of a direction in time. -/
-def sg (ς : Bool) : ℤ := if ς then 1 else -1
-
 /-- The bond in time between the times `s` and `s + 1`, or `-s` and `-(s + 1)`. -/
 def timeBond (ς : Bool) (x : Fin d → ℤ) (s : ℕ) : Bond d M T :=
-  (proj (x, if ς then (s : ℤ) else -(s + 1 : ℤ)), none)
+  (toTorus (x, if ς then (s : ℤ) else -(s + 1 : ℤ)), none)
 
 /-- The bonds in time over `x` between the times `h` and `h + τ`, or their reflections. -/
 def timeLine (τ h : ℕ) (p : Bool × (Fin d → ℤ)) : Finset (Bond d M T) :=
@@ -166,7 +164,7 @@ theorem card_cube (W : ℕ) : (cube d W).card = (2 * W + 1) ^ d := by
 /-- The bonds in space near the cube `W` at the times `h + 1, …, h + τ`, and the reflections. -/
 def sideBonds (d M T τ h W : ℕ) : Finset (Bond d M T) :=
   ((univ : Finset (Bool × Fin d)) ×ˢ (cube d (W + 1) ×ˢ range τ)).image fun p ↦
-    (proj (p.2.1, sg p.1.1 * (h + p.2.2 + 1 : ℕ)), some p.1.2)
+    (toTorus (p.2.1, intSign p.1.1 * (h + p.2.2 + 1 : ℕ)), some p.1.2)
 
 theorem card_sideBonds_le (τ h W : ℕ) :
     (sideBonds d M T τ h W).card ≤ 2 * d * ((2 * W + 3) ^ d * τ) := by
@@ -175,71 +173,71 @@ theorem card_sideBonds_le (τ h W : ℕ) :
     Fintype.card_fin, card_cube, card_range, show 2 * (W + 1) + 1 = 2 * W + 3 by ring]
 
 /-- The two kinds of steps. -/
-theorem Adj.cases {O : Finset (Bond d M T)} {y z : Cover d} (h : Adj O y z) :
+theorem Adj.cases {O : Finset (Bond d M T)} {y z : Point d} (h : Adj O y z) :
     (z.1 = y.1 ∧ (z.2 = y.2 + 1 ∨ z.2 = y.2 - 1)) ∨ (z.2 = y.2 ∧ ∃ (i : Fin d) (w : Fin d → ℤ),
-      ((proj (w, y.2), some i) : Bond d M T) ∈ O ∧ (∀ j, (w j).natAbs ≤ (y.1 j).natAbs + 1) ∧
+      ((toTorus (w, y.2), some i) : Bond d M T) ∈ O ∧ (∀ j, (w j).natAbs ≤ (y.1 j).natAbs + 1) ∧
         (z.1 = y.1 + Pi.single i 1 ∧ w = y.1 ∨ y.1 = z.1 + Pi.single i 1 ∧ w = z.1)) := by
   obtain ⟨o, ⟨rfl, h⟩ | ⟨rfl, h⟩⟩ := h
   · rcases o with - | i
     · left
-      simp [coverStep]
+      simp [pointStep]
     · right
-      refine ⟨by simp [coverStep], i, y.1, h, fun j ↦ Nat.le_succ _, .inl ⟨rfl, rfl⟩⟩
+      refine ⟨by simp [pointStep], i, y.1, h, fun j ↦ Nat.le_succ _, .inl ⟨rfl, rfl⟩⟩
   · rcases o with - | i
     · left
-      simp [coverStep]
+      simp [pointStep]
     · right
-      refine ⟨by simp [coverStep], i, z.1, by simpa [coverStep] using h, fun j ↦ ?_,
+      refine ⟨by simp [pointStep], i, z.1, by simpa [pointStep] using h, fun j ↦ ?_,
         .inr ⟨rfl, rfl⟩⟩
       by_cases hj : j = i
       · subst hj
-        simp [coverStep]
+        simp [pointStep]
         omega
-      · simp [coverStep, hj]
+      · simp [pointStep, hj]
 
 /-- **The cluster stops at the cuts.** If the cluster of `0` in the box of height `h` meets the
 times `±h` only over the cube `W`, the bonds in space near this cube are closed at the next times
 up to `h + τ`, and every line in time over the cube is cut there, then the cluster does not reach
 the times `±(h + τ)`. -/
 theorem not_joined_of_cuts {O : Finset (Bond d M T)} {n h τ W : ℕ} (hτ : 0 < τ)
-    (hW : ∀ z : Cover d, z.2.natAbs = h → Joined O (box d n h) 0 z → z.1 ∈ cube d W)
+    (hW : ∀ z : Point d, z.2.natAbs = h → Joined O (box d n h) 0 z → z.1 ∈ cube d W)
     (hside : Disjoint (sideBonds d M T τ h W) O)
-    (hcut : ∀ p ∈ (univ : Finset Bool) ×ˢ cube d W, ¬timeLine τ h p ⊆ O) {z : Cover d}
+    (hcut : ∀ p ∈ (univ : Finset Bool) ×ˢ cube d W, ¬timeLine τ h p ⊆ O) {z : Point d}
     (hz : z.2.natAbs = h + τ) : ¬Joined O (box d n (h + τ)) 0 z := by
   -- the points of the cluster
-  set U : Cover d → Prop := fun z ↦ Joined O (box d n h) 0 z ∨
-    ∃ (ς : Bool) (s : ℕ), z.1 ∈ cube d W ∧ s < τ ∧ z.2 = sg ς * (h + s + 1 : ℕ) ∧
-      Joined O (box d n h) 0 (z.1, sg ς * h) ∧ ∀ s' ≤ s, timeBond ς z.1 (h + s') ∈ O with hU
-  have hsg : ∀ ς, sg ς = 1 ∨ sg ς = -1 := fun ς ↦ by cases ς <;> simp [sg]
-  have hsgabs : ∀ ς (a : ℕ), (sg ς * a).natAbs = a := fun ς a ↦ by
+  set U : Point d → Prop := fun z ↦ Joined O (box d n h) 0 z ∨
+    ∃ (ς : Bool) (s : ℕ), z.1 ∈ cube d W ∧ s < τ ∧ z.2 = intSign ς * (h + s + 1 : ℕ) ∧
+      Joined O (box d n h) 0 (z.1, intSign ς * h) ∧ ∀ s' ≤ s, timeBond ς z.1 (h + s') ∈ O with hU
+  have hsg : ∀ ς, intSign ς = 1 ∨ intSign ς = -1 := fun ς ↦ by cases ς <;> simp [intSign]
+  have hsgabs : ∀ ς (a : ℕ), (intSign ς * a).natAbs = a := fun ς a ↦ by
     rcases hsg ς with h | h <;> rw [h] <;> omega
   -- the bonds in time
-  have htime : ∀ (ς : Bool) (x : Fin d → ℤ) (s : ℕ) (w : Cover d), Adj O (x, sg ς * s) w →
-      w.1 = x → w.2 = sg ς * (s + 1 : ℕ) → timeBond ς x s ∈ O := fun ς x s w hw h1 h2 ↦ by
+  have htime : ∀ (ς : Bool) (x : Fin d → ℤ) (s : ℕ) (w : Point d), Adj O (x, intSign ς * s) w →
+      w.1 = x → w.2 = intSign ς * (s + 1 : ℕ) → timeBond ς x s ∈ O := fun ς x s w hw h1 h2 ↦ by
     obtain ⟨w₁, w₂⟩ := w
     dsimp only at h1 h2
     subst h1 h2
     obtain ⟨o, ⟨h3, h4⟩ | ⟨h3, h4⟩⟩ := hw
     · rcases o with - | i
       · have h5 := congrArg Prod.snd h3
-        simp only [coverStep, Prod.snd_add] at h5
+        simp only [pointStep, Prod.snd_add] at h5
         cases ς
-        · simp only [sg] at h5
+        · simp only [intSign] at h5
           simp at h5
           omega
-        · simpa [timeBond, sg] using h4
+        · simpa [timeBond, intSign] using h4
       · have h5 := congrFun (congrArg Prod.fst h3) i
-        simp [coverStep] at h5
+        simp [pointStep] at h5
     · rcases o with - | i
       · have h5 := congrArg Prod.snd h3
-        simp only [coverStep, Prod.snd_add] at h5
+        simp only [pointStep, Prod.snd_add] at h5
         cases ς
-        · simpa [timeBond, sg] using h4
-        · simp only [sg] at h5
+        · simpa [timeBond, intSign] using h4
+        · simp only [intSign] at h5
           simp at h5
           omega
       · have h5 := congrFun (congrArg Prod.fst h3) i
-        simp [coverStep] at h5
+        simp [pointStep] at h5
   -- a line that is not cut
   have hlt : ∀ (ς : Bool) (x : Fin d → ℤ) (s : ℕ), x ∈ cube d W → s < τ →
       (∀ s' ≤ s, timeBond ς x (h + s') ∈ O) → s + 1 < τ := fun ς x s hx hs ho ↦ by
@@ -256,13 +254,14 @@ theorem not_joined_of_cuts {O : Finset (Bond d M T)} {n h τ W : ℕ} (hτ : 0 <
         exact h1 ⟨hz.1, not_lt.1 h2⟩
       have h3 := hy.mem.2
       rcases hyz.cases with ⟨h4, h5⟩ | ⟨h4, -⟩
-      · obtain ⟨ς, h6, h7⟩ : ∃ ς, y.2 = sg ς * h ∧ z.2 = sg ς * (h + 1 : ℕ) := by
+      · obtain ⟨ς, h6, h7⟩ : ∃ ς, y.2 = intSign ς * h ∧ z.2 = intSign ς * (h + 1 : ℕ) := by
           rcases h5 with h5 | h5
-          · exact ⟨true, by simp only [sg, ite_true]; omega, by simp only [sg, ite_true]; omega⟩
-          · exact ⟨false, by simp only [sg, Bool.false_eq_true, ite_false]; omega,
-              by simp only [sg, Bool.false_eq_true, ite_false]; omega⟩
-        have h8 : y = (y.1, sg ς * (h : ℤ)) := Prod.ext rfl h6
-        have h9 : z = (y.1, sg ς * ((h + 1 : ℕ) : ℤ)) := Prod.ext h4 h7
+          · exact ⟨true, by simp only [intSign, ite_true]; omega, by
+                              simp only [intSign, ite_true]; omega⟩
+          · exact ⟨false, by simp only [intSign, Bool.false_eq_true, ite_false]; omega,
+              by simp only [intSign, Bool.false_eq_true, ite_false]; omega⟩
+        have h8 : y = (y.1, intSign ς * (h : ℤ)) := Prod.ext rfl h6
+        have h9 : z = (y.1, intSign ς * ((h + 1 : ℕ) : ℤ)) := Prod.ext h4 h7
         refine .inr ⟨ς, 0, ?_, hτ, h7, ?_, fun s' hs' ↦ ?_⟩
         · rw [h4]
           exact hW y (by rw [h6, hsgabs]) hy
@@ -273,9 +272,9 @@ theorem not_joined_of_cuts {O : Finset (Bond d M T)} {n h τ W : ℕ} (hτ : 0 <
       · rw [h4] at h2
         omega
     · have hs' := hlt ς y.1 s hx hs ho
-      have h8 : y = (y.1, sg ς * ((h + s + 1 : ℕ) : ℤ)) := Prod.ext rfl hy2
+      have h8 : y = (y.1, intSign ς * ((h + s + 1 : ℕ) : ℤ)) := Prod.ext rfl hy2
       rcases hyz.cases with ⟨h4, h5⟩ | ⟨h4, i, w, h5, h6, -⟩
-      · have h7 : z.2 = sg ς * (h + (s + 1) + 1 : ℕ) ∨ z.2 = sg ς * (h + s : ℕ) := by
+      · have h7 : z.2 = intSign ς * (h + (s + 1) + 1 : ℕ) ∨ z.2 = intSign ς * (h + s : ℕ) := by
           rw [hy2] at h5
           rcases hsg ς with h9 | h9 <;> rw [h9] at h5 ⊢ <;> omega
         rcases h7 with h7 | h7
@@ -288,7 +287,7 @@ theorem not_joined_of_cuts {O : Finset (Bond d M T)} {n h τ W : ℕ} (hτ : 0 <
             exact ho s₁ h9
         · rcases Nat.eq_zero_or_pos s with rfl | h9
           · left
-            have h10 : z = (y.1, sg ς * (h : ℤ)) := Prod.ext h4 (by rw [h7, add_zero])
+            have h10 : z = (y.1, intSign ς * (h : ℤ)) := Prod.ext h4 (by rw [h7, add_zero])
             rw [h10]
             exact hy
           · refine .inr ⟨ς, s - 1, h4 ▸ hx, by omega, ?_, h4 ▸ hy, fun s₁ hs₁ ↦ ?_⟩
@@ -317,9 +316,9 @@ theorem not_joined_of_cuts {O : Finset (Bond d M T)} {n h τ W : ℕ} (hτ : 0 <
 
 /-- The bonds of the cuts have no lift in the box. -/
 theorem ne_timeBond {n h τ : ℕ} (hT : 2 * (h + τ) < T) {ς : Bool} {x : Fin d → ℤ} {s : ℕ}
-    (hs : s < τ) (y : Cover d) (o : Option (Fin d)) (hy : y ∈ box d n h)
-    (hy' : y + coverStep o ∈ box d n h) :
-    ((proj y, o) : Bond d M T) ≠ timeBond ς x (h + s) := fun he ↦ by
+    (hs : s < τ) (y : Point d) (o : Option (Fin d)) (hy : y ∈ box d n h)
+    (hy' : y + pointStep o ∈ box d n h) :
+    ((toTorus y, o) : Bond d M T) ≠ timeBond ς x (h + s) := fun he ↦ by
   obtain ⟨h1, h2⟩ := Prod.ext_iff.1 he
   have h2 : o = none := h2
   subst h2
@@ -333,16 +332,17 @@ theorem ne_timeBond {n h τ : ℕ} (hT : 2 * (h + τ) < T) {ς : Bool} {x : Fin 
   split_ifs at h6 <;> omega
 
 theorem ne_sideBond {n h τ : ℕ} (hT : 2 * (h + τ) < T) {ς : Bool} {x : Fin d → ℤ} {s : ℕ}
-    (hs : s < τ) (i : Fin d) (y : Cover d) (o : Option (Fin d)) (hy : y ∈ box d n h) :
-    ((proj y, o) : Bond d M T) ≠ (proj (x, sg ς * (h + s + 1 : ℕ)), some i) := fun he ↦ by
+    (hs : s < τ) (i : Fin d) (y : Point d) (o : Option (Fin d)) (hy : y ∈ box d n h) :
+    ((toTorus y, o) : Bond d M T) ≠ (toTorus (x, intSign ς * (h + s + 1 : ℕ)), some i) :=
+  fun he ↦ by
   have h3 := congrArg Prod.snd (Prod.ext_iff.1 he).1
   have h4 := hy.2
   cases ς
-  · have h6 := eq_of_cast_eq h3 (by simp only [sg, Bool.false_eq_true, ite_false]; omega)
-    simp only [sg, Bool.false_eq_true, ite_false] at h6
+  · have h6 := eq_of_cast_eq h3 (by simp only [intSign, Bool.false_eq_true, ite_false]; omega)
+    simp only [intSign, Bool.false_eq_true, ite_false] at h6
     omega
-  · have h6 := eq_of_cast_eq h3 (by simp only [sg, ite_true]; omega)
-    simp only [sg, ite_true] at h6
+  · have h6 := eq_of_cast_eq h3 (by simp only [intSign, ite_true]; omega)
+    simp only [intSign, ite_true] at h6
     omega
 
 /-- The lines are disjoint. -/
@@ -447,7 +447,7 @@ theorem eventWeight_cuts_ge {h W : ℕ} (hT : 2 * (h + τ) < T) (hM : 2 * W < M)
     {P : Finset (Bond d M T) → Prop}
     (hPt : ∀ (ς : Bool) (x : Fin d → ℤ) (s : ℕ), s < τ → IsFree P (timeBond ς x (h + s)))
     (hPs : ∀ (ς : Bool) (x : Fin d → ℤ) (s : ℕ) (i : Fin d), s < τ →
-      IsFree P (proj (x, sg ς * (h + s + 1 : ℕ)), some i)) :
+      IsFree P (toTorus (x, intSign ς * (h + s + 1 : ℕ)), some i)) :
     cutConst d W q α β * clusterMass K q α β τ P ≤ clusterMass K q α β τ fun O ↦
         (P O ∧ Disjoint (sideBonds d M T τ h W) O) ∧
           ∀ p ∈ (univ : Finset Bool) ×ˢ cube d W, ¬timeLine τ h p ⊆ O := by
@@ -538,20 +538,21 @@ end Bounds
 
 /-- An open path on the torus lifts to the cover. -/
 theorem exists_joined_of_reach {O : Finset (Bond d M T)} {v : Vertex d M T}
-    (h : Reach ends O {0} v) : ∃ z : Cover d, proj z = v ∧ Joined O Set.univ 0 z := by
+    (h : Reach ends O {0} v) : ∃ z : Point d, toTorus z = v ∧ Joined O Set.univ 0 z := by
   induction h with
-  | start h => exact ⟨0, by rw [mem_singleton.1 h, proj_zero], .start (Set.mem_univ _)⟩
+  | start h => exact ⟨0, by rw [mem_singleton.1 h, toTorus_zero], .start (Set.mem_univ _)⟩
   | @step u w e _ he hu hw ih =>
     obtain ⟨z, hz, h1⟩ := ih
     obtain ⟨b, o⟩ := e
     rcases mem_ends.1 hu with h2 | h2 <;> rcases mem_ends.1 hw with h3 | h3 <;>
       dsimp only at h2 h3
     · exact ⟨z, by rw [hz, h2, h3], h1⟩
-    · refine ⟨z + coverStep o, by rw [proj_add, proj_coverStep, hz, h2, h3],
+    · refine ⟨z + pointStep o, by rw [toTorus_add, toTorus_pointStep, hz, h2, h3],
         h1.step ⟨o, .inl ⟨rfl, by rwa [hz, h2]⟩⟩ (Set.mem_univ _)⟩
-    · have h4 : proj (z - coverStep o) = b := by
-        rw [sub_eq_add_neg, proj_add, proj_neg, proj_coverStep, hz, h2, add_neg_cancel_right]
-      exact ⟨z - coverStep o, by rw [h4, h3], h1.step ⟨o, .inr ⟨(sub_add_cancel _ _).symm,
+    · have h4 : toTorus (z - pointStep o) = b := by
+        rw [sub_eq_add_neg, toTorus_add, toTorus_neg, toTorus_pointStep, hz, h2,
+            add_neg_cancel_right]
+      exact ⟨z - pointStep o, by rw [h4, h3], h1.step ⟨o, .inr ⟨(sub_add_cancel _ _).symm,
         by rwa [h4]⟩⟩ (Set.mem_univ _)⟩
     · exact ⟨z, by rw [hz, h2, h3], h1⟩
 
@@ -563,20 +564,16 @@ theorem exists_reach_singleton {O : Finset (Bond d M T)} {b : Finset (Vertex d M
     obtain ⟨v, hv, h4⟩ := ih
     exact ⟨v, hv, h4.step he hu hw⟩
 
-theorem natAbs_valMinAbs_le_natAbs {N : ℕ} [NeZero N] (a : ℤ) :
-    ((a : ZMod N)).valMinAbs.natAbs ≤ a.natAbs :=
-  ZMod.natAbs_min_of_le_div_two N _ _ (by simp) (ZMod.natAbs_valMinAbs_le _)
-
 /-- The cluster of `0` in the box of height `h` reaches the times `±h`. -/
 def Reaches (n h : ℕ) (O : Finset (Bond d M T)) : Prop :=
-  ∃ z : Cover d, z.2.natAbs = h ∧ Joined O (box d n h) 0 z
+  ∃ z : Point d, z.2.natAbs = h ∧ Joined O (box d n h) 0 z
 
 /-- In addition it does so over the cube `W` only. -/
 def ReachesIn (n h W : ℕ) (O : Finset (Bond d M T)) : Prop :=
-  Reaches n h O ∧ ∀ z : Cover d, z.2.natAbs = h → Joined O (box d n h) 0 z → z.1 ∈ cube d W
+  Reaches n h O ∧ ∀ z : Point d, z.2.natAbs = h → Joined O (box d n h) 0 z → z.1 ∈ cube d W
 
 theorem isFree_reachesIn {n h W : ℕ} {e : Bond d M T}
-    (he : ∀ y o, y ∈ box d n h → y + coverStep o ∈ box d n h → ((proj y, o) : Bond d M T) ≠ e) :
+    (he : ∀ y o, y ∈ box d n h → y + pointStep o ∈ box d n h → ((toTorus y, o) : Bond d M T) ≠ e) :
     IsFree (ReachesIn n h W) e := fun O ↦ by
   simp only [ReachesIn, Reaches, joined_insert_iff he]
 
@@ -670,7 +667,7 @@ theorem prob_reaches_le {n W J : ℕ} (hT : 2 * (J * τ) < T) (hM : 2 * W < M) {
 
 /-- **The cluster meets a given time near the origin**, if the connections decay in space. -/
 theorem prob_not_reachesIn_le {n h W : ℕ} {θ : ℕ → ℝ} (hθ0 : ∀ k, 0 ≤ θ k)
-    (hθ : ∀ (z : Cover d) (i : Fin d), 1 ≤ (z.1 i).natAbs → (z.1 i).natAbs ≤ n →
+    (hθ : ∀ (z : Point d) (i : Fin d), 1 ≤ (z.1 i).natAbs → (z.1 i).natAbs ≤ n →
       prob (d := d) (M := M) (T := T) K q α β τ (fun O ↦ Joined O Set.univ 0 z) ≤
         θ (z.1 i).natAbs) :
     prob (d := d) (M := M) (T := T) K q α β τ (fun O ↦ Reaches n h O ∧ ¬ReachesIn n h W O) ≤
@@ -678,7 +675,7 @@ theorem prob_not_reachesIn_le {n h W : ℕ} {θ : ℕ → ℝ} (hθ0 : ∀ k, 0 
   classical
   have hτ0 : (0 : ℝ) < τ := Nat.cast_pos.2 hτ
   set P : (Σ _ : ℕ, Bool × (Fin d → ℤ)) → Finset (Bond d M T) → Prop := fun c O ↦
-    (∃ i, (c.2.2 i).natAbs = c.1) ∧ Joined O Set.univ 0 (c.2.2, sg c.2.1 * h) with hP
+    (∃ i, (c.2.2 i).natAbs = c.1) ∧ Joined O Set.univ 0 (c.2.2, intSign c.2.1 * h) with hP
   set C : Finset (Σ _ : ℕ, Bool × (Fin d → ℤ)) :=
     (Ioc W n).sigma fun k ↦ univ ×ˢ cube d k with hC
   have h1 : prob (d := d) (M := M) (T := T) K q α β τ
@@ -696,12 +693,12 @@ theorem prob_not_reachesIn_le {n h W : ℕ} {θ : ℕ → ℝ} (hθ0 : ∀ k, 0 
     · simp only [hC, mem_sigma, mem_Ioc, mem_product, mem_univ, true_and]
       exact ⟨⟨hi.trans_le (hi₀ i (mem_univ i)), h3.mem.1 i₀⟩,
         mem_cube.2 fun j ↦ hi₀ j (mem_univ j)⟩
-    · have h5 : z = (z.1, sg (decide (0 ≤ z.2)) * (h : ℤ)) := by
+    · have h5 : z = (z.1, intSign (decide (0 ≤ z.2)) * (h : ℤ)) := by
         refine Prod.ext rfl ?_
         by_cases h6 : 0 ≤ z.2
-        · simp only [h6, decide_true, sg, ite_true]
+        · simp only [h6, decide_true, intSign, ite_true]
           omega
-        · simp only [h6, decide_false, sg, Bool.false_eq_true, ite_false]
+        · simp only [h6, decide_false, intSign, Bool.false_eq_true, ite_false]
           omega
       rw [← h5]
       exact h3.mono subset_rfl (Set.subset_univ _)
@@ -710,7 +707,7 @@ theorem prob_not_reachesIn_le {n h W : ℕ} {θ : ℕ → ℝ} (hθ0 : ∀ k, 0 
     simp only [hC, mem_sigma, mem_Ioc] at hc
     by_cases h3 : ∃ i, (c.2.2 i).natAbs = c.1
     · obtain ⟨i, hi⟩ := h3
-      have h4 := hθ (c.2.2, sg c.2.1 * h) i (by dsimp only; omega) (by dsimp only; omega)
+      have h4 := hθ (c.2.2, intSign c.2.1 * h) i (by dsimp only; omega) (by dsimp only; omega)
       dsimp only at h4
       rw [hi] at h4
       exact (prob_mono hq hα hβ hτ0 fun O h ↦ h.2).trans h4
@@ -729,10 +726,10 @@ theorem prob_not_reachesIn_le {n h W : ℕ} {θ : ℕ → ℝ} (hθ0 : ∀ k, 0 
 /-- **The paths that leave through the sides.** -/
 theorem prob_side_le {n h : ℕ} (hM : 2 * n + 1 < M) {θ : ℕ → ℝ} (hθ0 : ∀ k, 0 ≤ θ k)
     (hn : 1 ≤ n)
-    (hθ : ∀ (z : Cover d) (i : Fin d), 1 ≤ (z.1 i).natAbs → (z.1 i).natAbs ≤ n →
+    (hθ : ∀ (z : Point d) (i : Fin d), 1 ≤ (z.1 i).natAbs → (z.1 i).natAbs ≤ n →
       prob (d := d) (M := M) (T := T) K q α β τ (fun O ↦ Joined O Set.univ 0 z) ≤
         θ (z.1 i).natAbs) :
-    prob (d := d) (M := M) (T := T) K q α β τ (fun O ↦ ∃ y y' : Cover d,
+    prob (d := d) (M := M) (T := T) K q α β τ (fun O ↦ ∃ y y' : Point d,
       Joined O (box d n h) 0 y ∧ Adj O y y' ∧ y'.2 = y.2 ∧ y' ∉ box d n h) ≤
         2 * d * ((2 * n + 1) ^ d * (2 * h + 1)) * (α / τ * θ n) := by
   classical
@@ -740,18 +737,18 @@ theorem prob_side_le {n h : ℕ} (hM : 2 * n + 1 < M) {θ : ℕ → ℝ} (hθ0 :
   have ha := odds_pos (d := d) (M := M) (T := T) hq hα hβ hτ0
   have hZ := clusterMass_true_pos (d := d) (M := M) (T := T) (K := K) hq hα hβ hτ
   -- the bond at the side
-  set bond : (Bool × Fin d) × Cover d → Bond d M T := fun c ↦
-    (proj (if c.1.1 then c.2 else c.2 - coverStep (some c.1.2)), some c.1.2) with hbond
-  set P : (Bool × Fin d) × Cover d → Finset (Bond d M T) → Prop := fun c O ↦
-    (c.2.1 c.1.2 = sg c.1.1 * n ∧ Joined O (box d n h) 0 c.2) ∧ bond c ∈ O with hP
-  set C : Finset ((Bool × Fin d) × Cover d) :=
+  set bond : (Bool × Fin d) × Point d → Bond d M T := fun c ↦
+    (toTorus (if c.1.1 then c.2 else c.2 - pointStep (some c.1.2)), some c.1.2) with hbond
+  set P : (Bool × Fin d) × Point d → Finset (Bond d M T) → Prop := fun c O ↦
+    (c.2.1 c.1.2 = intSign c.1.1 * n ∧ Joined O (box d n h) 0 c.2) ∧ bond c ∈ O with hP
+  set C : Finset ((Bool × Fin d) × Point d) :=
     univ ×ˢ (cube d n ×ˢ Icc (-(h : ℤ)) h) with hC
-  have h1 : prob (d := d) (M := M) (T := T) K q α β τ (fun O ↦ ∃ y y' : Cover d,
+  have h1 : prob (d := d) (M := M) (T := T) K q α β τ (fun O ↦ ∃ y y' : Point d,
       Joined O (box d n h) 0 y ∧ Adj O y y' ∧ y'.2 = y.2 ∧ y' ∉ box d n h) ≤
         prob K q α β τ fun O ↦ ∃ c ∈ C, P c O := by
     refine prob_mono hq hα hβ hτ0 fun O ⟨y, y', h1, h2, h3, h4⟩ ↦ ?_
     have hy := h1.mem
-    have hmem : ∀ ς i, (((ς, i), y) : (Bool × Fin d) × Cover d) ∈ C := fun ς i ↦ by
+    have hmem : ∀ ς i, (((ς, i), y) : (Bool × Fin d) × Point d) ∈ C := fun ς i ↦ by
       simp only [hC, mem_product, mem_univ, true_and, mem_Icc]
       exact ⟨mem_cube.2 hy.1, by have := hy.2; omega, by have := hy.2; omega⟩
     have h5 : ∃ j, n < (y'.1 j).natAbs := by
@@ -761,30 +758,30 @@ theorem prob_side_le {n h : ℕ} (hM : 2 * n + 1 < M) {θ : ℕ → ℝ} (hθ0 :
     have hyj := hy.1 j
     obtain ⟨o, ⟨rfl, h6⟩ | ⟨h7, h6⟩⟩ := h2
     · rcases o with - | i
-      · simp [coverStep] at h3
+      · simp [pointStep] at h3
       · have hij : j = i := by
           by_contra hij
-          simp [coverStep, hij] at hj
+          simp [pointStep, hij] at hj
           omega
         subst hij
-        simp only [coverStep, Prod.fst_add, Pi.add_apply, Pi.single_eq_same] at hj
+        simp only [pointStep, Prod.fst_add, Pi.add_apply, Pi.single_eq_same] at hj
         refine ⟨((true, j), y), hmem _ _, ⟨?_, h1⟩, by simpa [hbond] using h6⟩
-        simp only [sg, ite_true]
+        simp only [intSign, ite_true]
         omega
     · rcases o with - | i
       · rw [h7] at h3
-        simp [coverStep] at h3
-      · have h8 : y' = y - coverStep (some i) := by rw [h7, add_sub_cancel_right]
+        simp [pointStep] at h3
+      · have h8 : y' = y - pointStep (some i) := by rw [h7, add_sub_cancel_right]
         have hij : j = i := by
           by_contra hij
           rw [h8] at hj
-          simp [coverStep, hij] at hj
+          simp [pointStep, hij] at hj
           omega
         subst hij
         rw [h8] at hj
-        simp only [coverStep, Prod.fst_sub, Pi.sub_apply, Pi.single_eq_same] at hj
+        simp only [pointStep, Prod.fst_sub, Pi.sub_apply, Pi.single_eq_same] at hj
         refine ⟨((false, j), y), hmem _ _, ⟨?_, h1⟩, ?_⟩
-        · simp only [sg, Bool.false_eq_true, ite_false]
+        · simp only [intSign, Bool.false_eq_true, ite_false]
           omega
         · simp only [hbond, Bool.false_eq_true, ite_false]
           rw [← h8]
@@ -792,7 +789,7 @@ theorem prob_side_le {n h : ℕ} (hM : 2 * n + 1 < M) {θ : ℕ → ℝ} (hθ0 :
   refine h1.trans ((prob_exists_le hq hα hβ hτ C P).trans ?_)
   have h2 : ∀ c ∈ C, prob (d := d) (M := M) (T := T) K q α β τ (P c) ≤ α / τ * θ n := fun c _ ↦ by
     obtain ⟨⟨ς, i⟩, y⟩ := c
-    set Q : Finset (Bond d M T) → Prop := fun O ↦ y.1 i = sg ς * n ∧ Joined O (box d n h) 0 y
+    set Q : Finset (Bond d M T) → Prop := fun O ↦ y.1 i = intSign ς * n ∧ Joined O (box d n h) 0 y
       with hQ
     have hfree : IsFree Q (bond ((ς, i), y)) := fun O ↦ and_congr_right fun hi ↦
       joined_insert_iff fun z o hz hz' he ↦ by
@@ -802,16 +799,16 @@ theorem prob_side_le {n h : ℕ} (hM : 2 * n + 1 < M) {θ : ℕ → ℝ} (hθ0 :
         have h5 := congrFun (congrArg Prod.fst h3) i
         have h6 := hz.1 i
         have h7 := hz'.1 i
-        simp only [coverStep, Prod.fst_add, Pi.add_apply, Pi.single_eq_same] at h7
+        simp only [pointStep, Prod.fst_add, Pi.add_apply, Pi.single_eq_same] at h7
         cases ς
-        · simp only [sg, Bool.false_eq_true, ite_false] at hi
+        · simp only [intSign, Bool.false_eq_true, ite_false] at hi
           have h8 : ((z.1 i : ℤ) : ZMod M) = ((y.1 i - 1 : ℤ) : ZMod M) := by
-            simpa [hbond, proj, coverStep] using h5
+            simpa [hbond, toTorus, pointStep] using h5
           have h9 := eq_of_cast_eq h8 (by omega)
           omega
-        · simp only [sg, ite_true] at hi
+        · simp only [intSign, ite_true] at hi
           have h8 : ((z.1 i : ℤ) : ZMod M) = ((y.1 i : ℤ) : ZMod M) := by
-            simpa [hbond, proj] using h5
+            simpa [hbond, toTorus] using h5
           have h9 := eq_of_cast_eq h8 (by omega)
           omega
     have h3 := eventWeight_mem_le (K := fun e : Bond d M T ↦ constOn K (ends e))
@@ -824,10 +821,10 @@ theorem prob_side_le {n h : ℕ} (hM : 2 * n + 1 < M) {θ : ℕ → ℝ} (hθ0 :
       exact div_le_div_of_nonneg_right (h3.trans (mul_le_mul_of_nonneg_left
         (LGT.RandomCluster.eventWeight_mono ha fun O h ↦ h.1) (by positivity))) hZ.le
     refine h5.trans (mul_le_mul_of_nonneg_left ?_ (by positivity))
-    by_cases hi : y.1 i = sg ς * n
+    by_cases hi : y.1 i = intSign ς * n
     · have h6 : (y.1 i).natAbs = n := by
         rw [hi]
-        cases ς <;> simp [sg]
+        cases ς <;> simp [intSign]
       have h7 := hθ y i (by omega) h6.le
       rw [h6] at h7
       exact (prob_mono hq hα hβ hτ0 fun O h ↦ h.2.mono subset_rfl (Set.subset_univ _)).trans h7
@@ -846,7 +843,7 @@ theorem prob_side_le {n h : ℕ} (hM : 2 * n + 1 < M) {θ : ℕ → ℝ} (hθ0 :
 /-- **Connections to a large distance.** See the module docstring. -/
 theorem prob_far_le {n W J : ℕ} (hn : 1 ≤ n) (hJ : J ≤ n) (hW : W ≤ n) (hM : 2 * n + 1 < M)
     (hT : 2 * (J * τ) < T) {θ : ℕ → ℝ} (hθ0 : ∀ k, 0 ≤ θ k)
-    (hθ : ∀ (z : Cover d) (i : Fin d), 1 ≤ (z.1 i).natAbs → (z.1 i).natAbs ≤ n →
+    (hθ : ∀ (z : Point d) (i : Fin d), 1 ≤ (z.1 i).natAbs → (z.1 i).natAbs ≤ n →
       prob (d := d) (M := M) (T := T) K q α β τ (fun O ↦ Joined O Set.univ 0 z) ≤
         θ (z.1 i).natAbs) :
     prob (d := d) (M := M) (T := T) K q α β τ
@@ -861,7 +858,7 @@ theorem prob_far_le {n W J : ℕ} (hn : 1 ≤ n) (hJ : J ≤ n) (hW : W ≤ n) (
   have h2 := prob_side_le (d := d) (M := M) (T := T) (K := K) (h := J * τ) hq hα hβ hτ hM hθ0 hn hθ
   have h3 : prob (d := d) (M := M) (T := T) K q α β τ
       (fun O ↦ Reach ends O (far (dist (τ : ℝ)) (0 : Vertex d M T) (n + 1)) 0) ≤
-        prob (d := d) (M := M) (T := T) K q α β τ fun O ↦ Reaches n (J * τ) O ∨ ∃ y y' : Cover d,
+        prob (d := d) (M := M) (T := T) K q α β τ fun O ↦ Reaches n (J * τ) O ∨ ∃ y y' : Point d,
           Joined O (box d n (J * τ)) 0 y ∧ Adj O y y' ∧ y'.2 = y.2 ∧ y' ∉ box d n (J * τ) := by
     refine prob_mono hq hα hβ hτ0 fun O hO ↦ ?_
     -- a far vertex that is joined to `0`
@@ -871,15 +868,15 @@ theorem prob_far_le {n W J : ℕ} (hn : 1 ≤ n) (hJ : J ≤ n) (hW : W ≤ n) (
       rw [mem_far, dist_comm, dist, sub_zero, len] at hv
       push_cast at hv
       rcases le_max_iff.1 hv with h6 | h6
-      · have h7 : (univ.sup fun i ↦ ((proj z : Vertex d M T).1 i).valMinAbs.natAbs) ≤ n :=
-          Finset.sup_le fun i _ ↦ (natAbs_valMinAbs_le_natAbs _).trans (h5.1 i)
-        have h8 : ((univ.sup fun i ↦ ((proj z : Vertex d M T).1 i).valMinAbs.natAbs : ℕ) : ℝ) ≤
+      · have h7 : (univ.sup fun i ↦ ((toTorus z : Vertex d M T).1 i).valMinAbs.natAbs) ≤ n :=
+          Finset.sup_le fun i _ ↦ (natAbs_valMinAbs_intCast_le _).trans (h5.1 i)
+        have h8 : ((univ.sup fun i ↦ ((toTorus z : Vertex d M T).1 i).valMinAbs.natAbs : ℕ) : ℝ) ≤
           n := Nat.cast_le.2 h7
         linarith
       · rw [le_div_iff₀ hτ0] at h6
-        have h7 : ((proj z : Vertex d M T).2.valMinAbs.natAbs) ≤ J * τ :=
-          (natAbs_valMinAbs_le_natAbs _).trans h5.2
-        have h8 : (((proj z : Vertex d M T).2.valMinAbs.natAbs : ℕ) : ℝ) ≤ J * τ := by
+        have h7 : ((toTorus z : Vertex d M T).2.valMinAbs.natAbs) ≤ J * τ :=
+          (natAbs_valMinAbs_intCast_le _).trans h5.2
+        have h8 : (((toTorus z : Vertex d M T).2.valMinAbs.natAbs : ℕ) : ℝ) ≤ J * τ := by
           exact_mod_cast h7
         have h9 : (J : ℝ) ≤ n := Nat.cast_le.2 hJ
         nlinarith

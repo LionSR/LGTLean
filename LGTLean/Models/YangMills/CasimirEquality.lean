@@ -447,7 +447,7 @@ theorem eq_or_eq_of_casimir_eq [MeasurableSpace (specialUnitaryGroup (Fin N) ℂ
       (mulVecRepresentation (R.rep A')))
     (hJ : C J = fundamentalCasimir (Fin N)) : J = A ∨ J = A' := by
   classical
-  have hU := specialUnitaryHom_mem_unitaryGroup (n := Fin N)
+  have hU := specialUnitaryHom_mem (n := Fin N)
   obtain ⟨z₀, hz₀, hz⟩ := exists_centre_rootN (N := N)
   have hdual := isDualHom_specialUnitaryConj (n := Fin N)
   obtain ⟨σ, hσσ, hσ⟩ := exists_conjugate_class μ continuous_specialUnitaryHom hU

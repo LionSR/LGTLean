@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Net.KernelReflection
-import LGTLean.Reduction.SiteResolution
+import LGTLean.Net.SiteResolution
 import QICLean.Analysis.Exponential.MatrixFilter
 import Mathlib.Analysis.Normed.Algebra.MatrixExponential
 import Mathlib.Probability.UniformOn

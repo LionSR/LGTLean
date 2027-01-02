@@ -20,6 +20,7 @@ others sum up to at least `(m + 1) χ`, for infinitely many time steps `1/(m + 1
 This file mentions no gauge theory; it belongs in QICLean.
 -/
 
+open LGT.GroupElement (sgn)
 open Finset Matrix Filter LGT.FieldResponse
 open scoped Topology Matrix.Norms.Operator
 
@@ -144,7 +145,7 @@ theorem one_add_mul_le_fieldSum {w K : ℝ} (hw : 0 ≤ w) (hw1 : w < 1) (hK : 0
 /-! ### The trace in a field -/
 
 /-- The sum of the spins. -/
-def spinTotal (U : (Fin 2 → ZMod l) → ℤ₂) : ℝ := ∑ p, signR (U p)
+def spinTotal (U : (Fin 2 → ZMod l) → ℤ₂) : ℝ := ∑ p, sgn (U p)
 
 theorem smul_addField_twistedMatrix (J : (Fin 2 → ZMod l) × Fin 2 → ℤˣ) (κ b h u : ℝ) :
     u • addField (twistedMatrix J κ b) spinTotal h =

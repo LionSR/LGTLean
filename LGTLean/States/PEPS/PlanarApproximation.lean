@@ -3,7 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Examples.CompactQEDPlanar
+import LGTLean.Reduction.LocalHamiltonian
 import LGTLean.States.PEPS.GappedPlanarGauge
 import LGTLean.States.PEPS.SiteApproximation
 
@@ -23,7 +23,7 @@ the lattice.
 The statements mention no gauge theory.
 -/
 
-open ManyBody Matrix LGT.FluxTail LGT.ProductTerms LGT.PlanarLinks LGT.CompactQED
+open ManyBody Matrix LGT.FluxTail LGT.ProductTerms LGT.PlanarLinks
 open TNLean.PEPS TNLean.PEPS.Approximation
 open scoped lp
 

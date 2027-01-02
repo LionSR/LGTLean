@@ -433,7 +433,8 @@ theorem exists_groundState {k₀ : κ} (hc : c = ω k₀) {Δ : ℝ} (hΔ : 0 < 
         ← smul_eq_mul (ω k : ℂ), inner_smul_right, Complex.re_ofReal_mul]
       by_cases hk : k = k₀
       · rw [hk, hx, inner_zero_left, Complex.zero_re, mul_zero, mul_zero]
-      · exact mul_le_mul_of_nonneg_right (hω k hk) (inner_self_nonneg (𝕜 := ℂ)))
+      · exact mul_le_mul_of_nonneg_right (hω k hk) 
+          (inner_self_nonneg (𝕜 := ℂ) (x := (x : ℓ²(κ, ℂ)) k)))
     (h.relExtension_symm hα hβ hs) hα hβ (h.norm_relExtension_le hα hβ) hv
   refine ⟨h1, e, x₀, h2, h3, h4, h5, ?_⟩
   have hvec : b.repr (A (b k₀)) = ∑ q, Finsupp.single (s q) (a q) := by

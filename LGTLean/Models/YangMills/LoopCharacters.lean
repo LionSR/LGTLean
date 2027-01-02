@@ -214,7 +214,7 @@ theorem latticeInner_wilsonLoop_comm {κM : V → Type*} [∀ v, Fintype (κM v)
     latticeInner bM μ ((system Λ matter).wilsonLoop p y) z =
       latticeInner bM μ y ((system Λ matter).wilsonLoop p z) := by
   obtain ⟨κ, b, -, hb, -⟩ := exists_haar_eigenbasis μ continuous_specialUnitaryHom
-    specialUnitaryHom_mem_unitaryGroup (T := (Empty.elim : Empty → lieAlgebra D₂)) fun a ↦ a.elim
+    specialUnitaryHom_mem (T := (Empty.elim : Empty → lieAlgebra D₂)) fun a ↦ a.elim
   have h1 := isAdjoint_wilsonLoop bM μ continuous_specialUnitaryHom _ Λ matter hb p y z
   rw [wilsonLoop_reverse_eq] at h1
   rw [latticeInner_eq_basisInner bM μ _ _ hb, latticeInner_eq_basisInner bM μ _ _ hb]
@@ -229,7 +229,7 @@ theorem latticeInner_loopState (hp : p.links.card = p.length) (hne : p.links.Non
   obtain ⟨e, he⟩ := hne
   obtain ⟨m, T, hTh, hT⟩ := exists_isColourBasis_specialUnitary (n := Fin 2)
   obtain ⟨κ, b, ev, hb, -⟩ := exists_haar_eigenbasis μ continuous_specialUnitaryHom
-    specialUnitaryHom_mem_unitaryGroup hTh
+    specialUnitaryHom_mem hTh
   set ψ := loopState (noMatter V D₂) p (fun _ ↦ 1) with hψ
   set I := latticeInner (E := E) (D := D₂) (noMatterBasis V) μ with hI
   have hIb : ∀ y z, I y z = basisInner (productBasis (noMatterBasis V) fun _ : E ↦ b) y z :=

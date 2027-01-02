@@ -151,7 +151,7 @@ theorem exists_fermionEntropy_le_specialUnitary {n : Type*} [Fintype n] [LinearO
     (hM : 0 < M)
     (hstrong : 43264 * Real.exp 1 * Fintype.card n * B < min M (a₀ * fundamentalCasimir n)) :
     ∃ (κ : Type) (b : Module.Basis κ ℂ (Space (specialUnitaryHom n))) (ev : κ → ℝ) (o : κ)
-      (_ : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b ev o
+      (_ : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem T b ev o
         (fundamentalCasimir n)) (C : ℝ), 0 ≤ C ∧
       ∀ {L : ℕ} {a : Link L → ℝ} {β : Corner L → ℂ} {t : Link L → ℂ}, (∀ e, a₀ ≤ a e) →
         (∀ e, a e ≤ a₁) → (∀ p, ‖β p‖ ≤ B) → (∀ e, ‖t e‖ ≤ B) → ∀ r : Vertex L ↪ ℕ,
@@ -178,12 +178,12 @@ theorem exists_fermionEntropy_le_specialUnitary {n : Type*} [Fintype n] [LinearO
   have hΔ₀ : 0 < min M (a₀ * fundamentalCasimir n) := lt_min hM (by positivity)
   have hcard : (1 : ℝ) ≤ Fintype.card n := by exact_mod_cast Fintype.card_pos
   obtain ⟨κ, b, ev, o, s, hb, hs⟩ := exists_isLinkBasis_parity μ continuous_specialUnitaryHom
-    specialUnitaryHom_mem_unitaryGroup hT hTh (hasLinkGap_specialUnitary hT) hz2
+    specialUnitaryHom_mem hT hTh (hasLinkGap_specialUnitary hT) hz2
   obtain ⟨C, hC, H⟩ := hb.exists_groundState_fermions hT hTh (FermionFock.basis n) ∅ hs ha₀ ha₁ hB
     hΔ₀ (min_le_right _ _) (M₁ := M * Fintype.card n)
     ((min_le_left _ _).trans (le_mul_of_one_le_right hM.le hcard)) hstrong
   refine ⟨κ, b, ev, o, hb, C, hC, fun {L a β t} h0 h1 hβ ht r ↦ ?_⟩
-  exact H (isMassive_fock specialUnitaryHom_mem_unitaryGroup h0 h1 hβ ht hΔ₀.le (min_le_left _ _))
+  exact H (isMassive_fock specialUnitaryHom_mem h0 h1 hβ ht hΔ₀.le (min_le_left _ _))
     (isFermionic_fock hzc hz2 hDz) (fun _ s ↦ FermionFock.involute_basis s) r
 
 end YangMills

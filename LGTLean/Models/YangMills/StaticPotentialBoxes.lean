@@ -162,7 +162,8 @@ theorem limsup_openStaticPotential_mem_Icc {x y : Fin d → ℤ} (hxy : x ≠ y)
 /-! ### The string tension -/
 
 omit hD hU hT hc hC hd hg hstrong hz hζ hzζ in
-private theorem limits_div_mem_Icc {f : ℕ → ℝ} {δ σ : ℝ}
+/-- Transfer linear bounds on finite-distance energies to both limiting slopes. -/
+theorem limits_div_mem_Icc {f : ℕ → ℝ} {δ σ : ℝ}
     (h : ∀ R : ℕ, R ≠ 0 → f R ∈ Set.Icc (δ * R) (σ * R)) :
     δ ≤ liminf (fun R : ℕ ↦ f R / R) atTop ∧
       liminf (fun R : ℕ ↦ f R / R) atTop ≤ limsup (fun R : ℕ ↦ f R / R) atTop ∧

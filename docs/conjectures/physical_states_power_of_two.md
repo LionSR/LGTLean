@@ -46,7 +46,7 @@ The conjecture follows: v(S_N(n)) ≤ n, while S_N(n) ≥ C(2n, n) > 2ⁿ for n 
 
 ## Status
 
-Paper proof above; the valuations are confirmed by `scripts/check_physical_states_power_of_two.py` for
+Paper proof above; the valuations are confirmed by `scripts/numerics/check_physical_states_power_of_two.py` for
 N ≤ 256 and V ≤ 838. For the Lean proof see the top of this note.
 
 Scope: N = 2^η, as in the source's appendix; other N are not considered there. The second conjecture is not addressed here.

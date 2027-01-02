@@ -55,7 +55,7 @@ theorem isTop_scale {L : ℕ} [NeZero L] {a b l c : ℝ} {φ : ((ZMod L × ZMod 
     LinkPotential.IsTop (c * a) (fun h ↦ c * b * flatNumber L h) (c * l) φ := by
   refine ⟨h.pos, fun g ↦ ?_⟩
   have h2 := h.op_eq g
-  rw [LinkPotential.op] at h2 ⊢
+  rw [VariableRates.op, ← Finset.mul_sum] at h2 ⊢
   rw [mul_assoc c l, ← h2]
   ring
 

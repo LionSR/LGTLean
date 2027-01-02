@@ -41,7 +41,7 @@ variable {d M : ℕ} [NeZero M] {K : Type*} [CommGroup K] [Fintype K] [Decidable
 /-- **The Potts model** with the twists `c` of the bonds. -/
 def linkMatrix (c : (Fin d → ZMod M) × Fin d → K) (α β : ℝ) :
     Matrix ((Fin d → ZMod M) → K) ((Fin d → ZMod M) → K) ℝ :=
-  α • bondSum (fun e : (Fin d → ZMod M) × Fin d ↦ e.1) spaceDst c + β • siteSum (Fin d → ZMod M) K
+  α • bondSum (fun e : (Fin d → ZMod M) × Fin d ↦ e.1) torusDst c + β • siteSum (Fin d → ZMod M) K
 
 theorem linkMatrix_spaceTwist (γ : Fin d → K) (α β : ℝ) :
     linkMatrix (spaceTwist γ) α β = pottsMatrix (M := M) γ α β := rfl
@@ -60,7 +60,7 @@ theorem tendsto_link_ratio (c : (Fin d → ZMod M) × Fin d → K) (α : ℝ) {�
         fun O ↦ if FitsTwist c O then 1 else 0) atTop
       (𝓝 ((NormedSpace.exp ((k : ℝ) • linkMatrix c α β)).trace /
         (NormedSpace.exp ((k : ℝ) • pottsMatrix (M := M) (1 : Fin d → K) α β)).trace)) := by
-  have h := tendsto_trace (fun e : (Fin d → ZMod M) × Fin d ↦ e.1) spaceDst c (fun _ ↦ 1) α β k
+  have h := tendsto_trace (fun e : (Fin d → ZMod M) × Fin d ↦ e.1) torusDst c (fun _ ↦ 1) α β k
   rw [diagonal_one, one_mul] at h
   refine (h.div (tendsto_trace_one 1 α β k)
     (trace_exp_pottsMatrix_pos 1 α β k).ne').congr fun m ↦ ?_

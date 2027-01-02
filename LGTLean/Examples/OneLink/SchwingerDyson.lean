@@ -280,7 +280,7 @@ private theorem plaqInt_comb (x : ℝ) (a b c d : ℂ) {F G H K : Matrix (Fin N)
     plaqInt_add μ x (F := fun W ↦ c * H W) (G := fun W ↦ d * K W) h3 h4]
   simp only [plaqInt_const_mul]
 
-private theorem cont_tr : Continuous fun W : Matrix (Fin N) (Fin N) ℂ ↦ W.trace :=
+theorem cont_tr : Continuous fun W : Matrix (Fin N) (Fin N) ℂ ↦ W.trace :=
   continuous_id.matrix_trace
 
 private theorem cont_tr2 : Continuous fun W : Matrix (Fin N) (Fin N) ℂ ↦ (W * W).trace :=

@@ -172,7 +172,7 @@ theorem self_add {r β : Module.End ℂ M} {v : V} {a b c : ℂ}
     simp only [mul_sub, add_mul, smul_mul_assoc, mul_smul_comm, h.p_sq, h.q_sq, smul_zero]
     abel
 
-theorem isSymmetry_raise : IsSymmetry x y dx dy p q P Q Ω (raise p Q) (-(y * dx)) where
+theorem isSymmetry_raise : IsSymmetry x y dx dy p q P Q Ω (pair p Q) (-(y * dx)) where
   ne v w d a hvw := commute_add (fun b hb ↦ h.raise_b hb v)
     (Relations.pair_ne_p (h.p_p v w) (h.Q_p v w))
     (Relations.pair_ne_p (by rw [h.q_p, neg_neg]) (h.Q_q_ne v w hvw)) d a
@@ -200,13 +200,13 @@ theorem isSymmetry_raise : IsSymmetry x y dx dy p q P Q Ω (raise p Q) (-(y * dx
     · rw [neg_mul, mul_neg, ← mul_assoc dy, h.dy_y, mul_assoc, h.dx_dy]
       simp only [zero_smul, one_smul]
       noncomm_ring
-  zero v ψ _ h2 := by rw [raise, mul_apply_eq_comp, h2, map_zero]
+  zero v ψ _ h2 := by rw [pair, mul_apply_eq_comp, h2, map_zero]
   vacuum := by simp [(hΩ.deriv_eq _ hΩ.degree_eq).1]
   comm v := by
     rw [mul_neg, neg_mul, ← mul_assoc, h.raise_b (by simp), mul_assoc, h.raise_b (by simp),
       mul_assoc]
 
-theorem isSymmetry_lower : IsSymmetry x y dx dy p q P Q Ω (lower q P) (-(x * dy)) where
+theorem isSymmetry_lower : IsSymmetry x y dx dy p q P Q Ω (pair q P) (-(x * dy)) where
   ne v w d a hvw := commute_add (fun b hb ↦ h.lower_b hb v)
     (Relations.pair_ne_p (h.q_p v w) (h.P_p_ne v w hvw))
     (Relations.pair_ne_p (h.q_q v w) (h.P_q v w)) d a
@@ -234,7 +234,7 @@ theorem isSymmetry_lower : IsSymmetry x y dx dy p q P Q Ω (lower q P) (-(x * dy
     · rw [neg_mul, mul_neg, ← mul_assoc dy, h.dy_x]
       simp only [zero_smul]
       noncomm_ring
-  zero v ψ h1 _ := by rw [lower, mul_apply_eq_comp, h1, map_zero]
+  zero v ψ h1 _ := by rw [pair, mul_apply_eq_comp, h1, map_zero]
   vacuum := by simp [(hΩ.deriv_eq _ hΩ.degree_eq).2]
   comm v := by
     rw [mul_neg, neg_mul, ← mul_assoc, h.lower_b (by simp), mul_assoc, h.lower_b (by simp),
@@ -287,8 +287,8 @@ end Charges
 /-- **The square of the charge of the first `n` vertices**, `Σ_a (Σ_v Q_v(T_a))²` with the
 generators `T_a = σ_a / 2`. -/
 def casimir (p q P Q : V → Module.End ℂ M) (e : ℕ → V) (n : ℕ) : Module.End ℂ M :=
-  (1 / 2 : ℂ) • (partialSum e (raise p Q) n * partialSum e (lower q P) n +
-    partialSum e (lower q P) n * partialSum e (raise p Q) n) +
+  (1 / 2 : ℂ) • (partialSum e (pair p Q) n * partialSum e (pair q P) n +
+    partialSum e (pair q P) n * partialSum e (pair p Q) n) +
     (1 / 4 : ℂ) • (partialSum e (weight p q P Q) n * partialSum e (weight p q P Q) n)
 
 section Charges
@@ -308,7 +308,7 @@ theorem casimir_state {N : ℕ} (he : Set.InjOn e (Set.Iio N)) (s : ℕ → Site
   induction n, hm using Nat.le_induction with
   | base =>
     have hb : ∀ v, ∀ b ∈ ({x, y, dx, dy} : Set (Module.End ℂ M)),
-        raise p Q v * b = b * raise p Q v ∧ lower q P v * b = b * lower q P v :=
+        pair p Q v * b = b * pair p Q v ∧ pair q P v * b = b * pair q P v :=
       fun v b hb ↦ ⟨h.raise_b hb v, h.lower_b hb v⟩
     rw [casimir, LinearMap.add_apply, LinearMap.smul_apply, LinearMap.smul_apply,
       LinearMap.add_apply, mul_apply_eq_comp, mul_apply_eq_comp, mul_apply_eq_comp,

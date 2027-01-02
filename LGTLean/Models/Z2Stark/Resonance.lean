@@ -5,6 +5,7 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Models.Z2Stark.Defs
 import LGTLean.Net.Leakage.ResonantTransition
+import LGTLean.Models.Z2Pseudogenerator.DimerState
 
 /-!
 # Resonances of second order under the protection by local pseudogenerators
@@ -47,8 +48,6 @@ open QuantumLinkRing Z2Staircase Z2Pseudogenerator
 variable {L : ℕ} [NeZero L] {B : Finset (Fin L)} {c : Fin L → ℝ} {p : Couplings}
 
 /-! ### The level of the protection -/
-
-theorem sgn_not (x : Bool) : sgn (!x) = -sgn x := by cases x <;> rfl
 
 theorem sgn_eq_or (x : Bool) : (sgn x : ℝ) = 1 ∨ (sgn x : ℝ) = -1 := by
   cases x <;> simp [sgn]
@@ -338,10 +337,6 @@ theorem offPart_apply (hL : 2 ≤ L) (a b : Config L) :
     offPart B c p a b = if protection c a = protection c b then 0 else (amp B p a b : ℂ) := by
   rw [offPart, Matrix.sub_apply, blockPart_apply hL, total_apply hL]
   split_ifs <;> simp
-
-omit [NeZero L] in
-theorem flipLink_flipLink (l : Fin L) (b : Config L) : flipLink l (flipLink l b) = b := by
-  simp [flipLink]
 
 theorem swapSites_swapSites (hL : 2 ≤ L) (l : Fin L) (b : Config L) :
     swapSites l (swapSites l b) = b := by

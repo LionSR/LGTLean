@@ -279,14 +279,6 @@ theorem isSiteTerm_mul_jwStringOn {f : κ × m → ℕ} {A : Finset (E ⊕ V)}
       raisesBy_adjoint := fun s ↦ ((h.raisesBy_adjoint s).mul (hr s)).smul u }
 
 omit hF [LinearOrder V] [DecidableEq E] in
-/-- The adjoint is unique. -/
-theorem _root_.ManyBody.IsAdjoint.eq_of_isAdjoint {X M : Type*} [AddCommGroup M] [Module ℂ M]
-    {B : Module.Basis X ℂ M} {T T₁ T₂ : Module.End ℂ M} (h₁ : IsAdjoint B T T₁)
-    (h₂ : IsAdjoint B T T₂) : T₁ = T₂ :=
-  B.ext fun l ↦ B.repr.injective (Finsupp.ext fun k ↦
-    (isAdjoint_iff.1 h₁ k l).symm.trans (isAdjoint_iff.1 h₂ k l))
-
-omit hF [LinearOrder V] [DecidableEq E] in
 /-- A multiple of a term by a number of modulus at most one. -/
 theorem _root_.LGT.LocalCutoff.IsSiteTerm.smul_of_norm_le {𝔼 X : Type*} [Fintype 𝔼] {f : X → ℕ}
     {A : Finset 𝔼} {Y Y' : Module.End ℂ ((𝔼 → X) →₀ ℂ)} {C : ℝ} {N : ℕ}
@@ -466,7 +458,7 @@ theorem exists_isDressed_hopping_of_agree {Γ : Lattice P F} {σ₀ : P → ℂ}
     have h4 : IsAdjoint 𝐁 (c₁ • (hf * SJ * SA)) (star c₁ • ((𝐒).jwStringOn τ I * hb)) := by
       rw [mul_assoc, hSI]
       exact (h0.isAdjoint.mul hSIa).smul c₁
-    have h5 := h3.eq_of_isAdjoint h4
+    have h5 := h3.unique h4
     rw [hreal hc₁, hbs, huI, smul_smul, mul_neg_one, mul_assoc, hSI] at h5
     have h6 := congrArg (· * SA) h5
     simp only [smul_mul_assoc, mul_assoc] at h6

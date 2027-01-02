@@ -514,7 +514,8 @@ private theorem tsum_smul_single_one (V : A) (ε : ℂ) :
     pow_one]
 
 omit [NormedAlgebra ℂ A] [CompleteSpace A] in
-private theorem single_one_zero (V : A) : (Pi.single 1 V : ℕ → A) 0 = 0 :=
+/-- A source of first order has no term of order zero. -/
+theorem single_one_zero (V : A) : (Pi.single 1 V : ℕ → A) 0 = 0 :=
   Pi.single_eq_of_ne zero_ne_one _
 
 omit [CompleteSpace A] in

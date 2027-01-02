@@ -114,7 +114,7 @@ theorem spin_slabCell (hL : 1 < L) (hn : 0 < n) (z : Fin (n + 1))
   · rw [show slabCell z (v, false) = .inl (atTime v z, 1) from rfl, spin_plaquette hN]
     change sgnR (σ (atTime v z, 2)) * sgnR (σ (torusShift (atTime v z) 2, 0)) *
       sgnR (σ (torusShift (atTime v z) 0, 2)) * sgnR (σ (atTime v z, 0)) = _
-    rw [torusShift_zero, torusShift_two, gaugeAct, sgnR_mul', sgnR_mul', sgnR_mul',
+    rw [torusShift_zero, torusShift_two, gaugeAct, sgnR_mul, sgnR_mul, sgnR_mul,
       Int.units_inv_eq_self]
     change _ = sgnR (σ (atTime v z, 2)) * sgnR (σ (atTime v z, 0)) *
       sgnR (σ (atTime (v.1 + 1, v.2) z, 2)) * sgnR (σ (atTime v (z + 1), 0))
@@ -122,7 +122,7 @@ theorem spin_slabCell (hL : 1 < L) (hn : 0 < n) (z : Fin (n + 1))
   · rw [show slabCell z (v, true) = .inl (atTime v z, 0) from rfl, spin_plaquette hN]
     change sgnR (σ (atTime v z, 1)) * sgnR (σ (torusShift (atTime v z) 1, 2)) *
       sgnR (σ (torusShift (atTime v z) 2, 1)) * sgnR (σ (atTime v z, 2)) = _
-    rw [torusShift_one, torusShift_two, gaugeAct, sgnR_mul', sgnR_mul', sgnR_mul',
+    rw [torusShift_one, torusShift_two, gaugeAct, sgnR_mul, sgnR_mul, sgnR_mul,
       Int.units_inv_eq_self]
     change _ = sgnR (σ (atTime v z, 2)) * sgnR (σ (atTime v z, 1)) *
       sgnR (σ (atTime (v.1, v.2 + 1) z, 2)) * sgnR (σ (atTime v (z + 1), 1))
@@ -163,7 +163,7 @@ theorem stepWeight_mul_flip {κ b J s : ℝ} (hκ : 0 < κ) (g g' : 𝒞) (k : �
   have h1 : ∀ e, 1 + t * sgnR (gaugeAct (Λ := squareTorus L) k g e * (g' * flipOn F) e) =
       (1 + t * sgnR (gaugeAct (Λ := squareTorus L) k g e * g' e)) * if e ∈ F then
         reversal t (sgnR (gaugeAct (Λ := squareTorus L) k g e * g' e)) else 1 := fun e ↦ by
-    rw [Pi.mul_apply, ← mul_assoc, sgnR_mul' _ (flipOn F e), flipOn]
+    rw [Pi.mul_apply, ← mul_assoc, sgnR_mul _ (flipOn F e), flipOn]
     set x := sgnR (gaugeAct (Λ := squareTorus L) k g e * g' e) with hx
     split_ifs with he
     · have h2 : 1 + t * x ≠ 0 := by

@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Net.GappedVacua
+import QICLean.Analysis.FunctionalCalculus.ModularExpectation
 
 /-!
 # A penalty that selects one of several vacua
@@ -160,7 +161,7 @@ theorem exists_groundState_penalty (h : IsGappedVacua H v E₀ δ Δ) (hΔ : 0 <
         LinearMap.smul_apply, h2]
       abel
     rw [h1, norm_neg]
-    exact (norm_toEuclideanLin_le _ _).trans (mul_le_mul_of_nonneg_right hη (norm_nonneg _))
+    exact (Entropy.norm_toEuclideanLin_le _ _).trans (mul_le_mul_of_nonneg_right hη (norm_nonneg _))
   have hdiagF : ∀ y ∈ 𝐖, ‖toEuclideanLin F y - ∑ i, ((m i : ℂ) * ⟪v i, y⟫_ℂ) • v i‖ ≤ ρ * ‖y‖ :=
     fun y hy ↦ h.norm_filterIntegral_sub_diagonal_le hp hs hsΔ hκ hκ0 hA1 hdiag hy
   have hvW : ∀ i, v i ∈ 𝐖 := fun i ↦ Submodule.subset_span ⟨i, rfl⟩

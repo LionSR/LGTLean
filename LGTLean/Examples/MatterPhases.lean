@@ -23,6 +23,7 @@ and vertices, `β` that of the flat plaquettes and `η` that of the aligned link
   size of the torus, the number of the steps, and the couplings.
 -/
 
+open LGT.SquareTorus (plaquetteLinks)
 open Finset Function
 
 set_option linter.unusedDecidableInType false
@@ -48,7 +49,79 @@ theorem one_add_pow_le {z c : ℝ} (hz : 0 ≤ z) (m : ℕ) (h : z * m ≤ c) :
     _ = Real.exp (z * m) := by rw [← Real.exp_natCast_mul, mul_comm]
     _ ≤ _ := Real.exp_le_exp.2 h
 
-set_option linter.longDeclaration false in
+private theorem step_errors_le {M s : ℝ} {L r : ℕ} (hM0 : 0 ≤ M) (hs0 : 0 < s)
+    (hr0 : (0 : ℝ) < r) (hM : 51 * M ≤ s) :
+    ((1 + 12 * M / (r * s)) ^ (L * r)) ^ (3 * L ^ 2) *
+        ((((1 + 5 * M / (r * s)) ^ 3) ^ L ^ 2) ^ (L * r)) ≤
+      Real.exp 1 ^ L ^ 3 := by
+  have hζ0 : 0 ≤ 12 * M / (r * s) := by positivity
+  have hξ0 : 0 ≤ 5 * M / (r * s) := by positivity
+  have h1 : ((1 + 12 * M / (r * s)) ^ (L * r)) ^ (3 * L ^ 2) ≤
+      Real.exp (36 * M / s * L ^ 3) := by
+    rw [← pow_mul]
+    refine one_add_pow_le hζ0 _ (le_of_eq ?_)
+    push_cast
+    field_simp
+    ring
+  have h2 : ((((1 + 5 * M / (r * s)) ^ 3) ^ L ^ 2) ^ (L * r)) ≤
+      Real.exp (15 * M / s * L ^ 3) := by
+    rw [← pow_mul, ← pow_mul]
+    refine one_add_pow_le hξ0 _ (le_of_eq ?_)
+    push_cast
+    field_simp
+    ring
+  calc _ ≤ Real.exp (36 * M / s * L ^ 3) * Real.exp (15 * M / s * L ^ 3) := by gcongr
+    _ = Real.exp (51 * M / s * L ^ 3) := by rw [← Real.exp_add]; congr 1; ring
+    _ ≤ Real.exp (1 * L ^ 3) := by
+        refine Real.exp_le_exp.2 (mul_le_mul_of_nonneg_right ?_ (by positivity))
+        exact (div_le_one hs0).2 hM
+    _ = _ := by rw [← Real.exp_natCast_mul]; push_cast; rw [mul_one, one_mul]
+
+private theorem initial_factor_le {t q : ℝ} {L : ℕ} (ht : 1 ≤ t) (hq : t ^ 1024 = q)
+    (hL : 3120 ≤ L) : (q * (t ^ 8) ^ 2 * 2) ^ (3 * L ^ 2) ≤ (2 * t) ^ L ^ 3 := by
+  have h3 : 3120 * L ^ 2 ≤ L ^ 3 := by
+    rw [pow_succ' L 2]
+    exact Nat.mul_le_mul_right _ hL
+  have h4 : 3 * L ^ 2 ≤ L ^ 3 := (Nat.mul_le_mul_right _ (by norm_num)).trans h3
+  calc _ = 2 ^ (3 * L ^ 2) * t ^ (3120 * L ^ 2) := by
+        rw [← hq, ← pow_mul, ← pow_add, mul_pow, ← pow_mul, mul_comm]
+        congr 2
+        ring
+    _ ≤ 2 ^ L ^ 3 * t ^ L ^ 3 := by gcongr; exact one_le_two
+    _ = _ := (mul_pow _ _ _).symm
+
+private theorem bad_cells_sum_le {t q κ : ℝ} {r : ℕ} (ht : 1 ≤ t) (hq : t ^ 1024 = q)
+    (hr0 : (0 : ℝ) < r) (hexp : Real.exp (4 * Real.log q / r) ≤ κ) :
+    (t ^ 8)⁻¹ + (Real.exp (Real.log q / r) ^ r)⁻¹ + 8 * (κ ^ r)⁻¹ + 8 * ((t ^ 8) ^ 32)⁻¹ ≤
+      (3 / t ^ 2) ^ 4 := by
+  set s := t ^ 8 with hs
+  have hs1 : 1 ≤ s := one_le_pow₀ ht
+  have hs0 : 0 < s := one_pos.trans_le hs1
+  have hsq : s ^ 128 = q := by rw [hs, ← pow_mul, hq]
+  have hq1 : 1 ≤ q := by rw [← hsq]; exact one_le_pow₀ hs1
+  have hq0 : 0 < q := one_pos.trans_le hq1
+  have hlq0 : 0 ≤ Real.log q := Real.log_nonneg hq1
+  have hsq' : s ≤ q := by rw [← hsq]; exact le_self_pow₀ hs1 (by norm_num)
+  have i1 : (Real.exp (Real.log q / r) ^ r)⁻¹ ≤ s⁻¹ := by
+    refine inv_anti₀ hs0 ?_
+    rw [← Real.exp_natCast_mul, mul_div_cancel₀ _ hr0.ne', Real.exp_log hq0]
+    exact hsq'
+  have i2 : (κ ^ r)⁻¹ ≤ s⁻¹ := by
+    refine inv_anti₀ hs0 (hsq'.trans ?_)
+    calc q = Real.exp (Real.log q) := (Real.exp_log hq0).symm
+      _ ≤ Real.exp (4 * Real.log q / r) ^ r := by
+          rw [← Real.exp_natCast_mul, mul_div_cancel₀ _ hr0.ne']
+          exact Real.exp_le_exp.2 (by linarith)
+      _ ≤ _ := pow_le_pow_left₀ (Real.exp_pos _).le hexp _
+  have i3 : (s ^ 32)⁻¹ ≤ s⁻¹ := inv_anti₀ hs0 (le_self_pow₀ hs1 (by norm_num))
+  have i4 : (3 / t ^ 2) ^ 4 = 81 * s⁻¹ := by
+    rw [hs]
+    field_simp
+    norm_num
+  rw [i4]
+  have : 0 < s⁻¹ := by positivity
+  linarith
+
 /-- **Bad cells everywhere are improbable** for a group of large order. -/
 theorem total_true_le_pow {t α β γ η M : ℝ} (ht : 1 ≤ t) (hq : t ^ 1024 = Fintype.card G)
     (hα : 8 * Real.log (Fintype.card G) ≤ α) (hαM : α ≤ M)
@@ -210,70 +283,12 @@ theorem total_true_le_pow {t α β γ η M : ℝ} (ht : 1 ≤ t) (hq : t ^ 1024 
   have hcard : Fintype.card (Fin 3 → ZMod L) = L ^ 3 := by simp [ZMod.card]
   have hL0 : (0 : ℝ) ≤ L := Nat.cast_nonneg _
   have hZ0 : 0 ≤ Z := le_trans (by positivity) hlow
-  -- the errors of the steps
+  -- the errors of the steps, values at the beginning, and bad cells
   have g1 : ((1 + ζ) ^ (L * r)) ^ (3 * L ^ 2) * ((((1 + ξ) ^ 3) ^ L ^ 2) ^ (L * r)) ≤
-      Real.exp 1 ^ L ^ 3 := by
-    have h1 : ((1 + ζ) ^ (L * r)) ^ (3 * L ^ 2) ≤ Real.exp (36 * M / s * L ^ 3) := by
-      rw [← pow_mul]
-      refine one_add_pow_le hζ0 _ (le_of_eq ?_)
-      rw [hζ]
-      push_cast
-      field_simp
-      ring
-    have h2 : ((((1 + ξ) ^ 3) ^ L ^ 2) ^ (L * r)) ≤ Real.exp (15 * M / s * L ^ 3) := by
-      rw [← pow_mul, ← pow_mul]
-      refine one_add_pow_le hξ0 _ (le_of_eq ?_)
-      rw [hξ]
-      push_cast
-      field_simp
-      ring
-    calc _ ≤ Real.exp (36 * M / s * L ^ 3) * Real.exp (15 * M / s * L ^ 3) := by gcongr
-      _ = Real.exp (51 * M / s * L ^ 3) := by
-          rw [← Real.exp_add]
-          congr 1
-          ring
-      _ ≤ Real.exp (1 * L ^ 3) := by
-          refine Real.exp_le_exp.2 (mul_le_mul_of_nonneg_right ?_ (by positivity))
-          exact (div_le_one hs0).2 hM
-      _ = _ := by
-          rw [← Real.exp_natCast_mul]
-          push_cast
-          rw [mul_one, one_mul]
-  -- the values at the beginning
-  have g2 : (q * s ^ 2 * 2) ^ (3 * L ^ 2) ≤ (2 * t) ^ L ^ 3 := by
-    have h3 : 3120 * L ^ 2 ≤ L ^ 3 := by
-      rw [pow_succ' L 2]
-      exact Nat.mul_le_mul_right _ hℓ
-    have h4 : 3 * L ^ 2 ≤ L ^ 3 := (Nat.mul_le_mul_right _ (by norm_num)).trans h3
-    calc _ = 2 ^ (3 * L ^ 2) * t ^ (3120 * L ^ 2) := by
-          rw [← hsq, hs, ← pow_mul, ← pow_mul, ← pow_add, mul_pow, ← pow_mul, mul_comm]
-          congr 2
-          ring
-      _ ≤ 2 ^ (L ^ 3) * t ^ (L ^ 3) := by
-          gcongr
-          exact one_le_two
-      _ = _ := (mul_pow _ _ _).symm
-  -- the bad cells
-  have g3 : s⁻¹ + (w ^ r)⁻¹ + 8 * (κ ^ r)⁻¹ + 8 * (s ^ 32)⁻¹ ≤ (3 / t ^ 2) ^ 4 := by
-    have i1 : (w ^ r)⁻¹ ≤ s⁻¹ := by
-      refine inv_anti₀ hs0 ?_
-      rw [hw, ← Real.exp_natCast_mul, mul_div_cancel₀ _ hr0.ne', hlq, Real.exp_log hq0]
-      exact hsq'
-    have i2 : (κ ^ r)⁻¹ ≤ s⁻¹ := by
-      refine inv_anti₀ hs0 (hsq'.trans ?_)
-      calc q = Real.exp lq := (Real.exp_log hq0).symm
-        _ ≤ Real.exp (4 * lq / r) ^ r := by
-            rw [← Real.exp_natCast_mul, mul_div_cancel₀ _ hr0.ne']
-            exact Real.exp_le_exp.2 (by linarith)
-        _ ≤ _ := pow_le_pow_left₀ (Real.exp_pos _).le hexp _
-    have i3 : (s ^ 32)⁻¹ ≤ s⁻¹ := inv_anti₀ hs0 (le_self_pow₀ hs1 (by norm_num))
-    have i4 : (3 / t ^ 2) ^ 4 = 81 * s⁻¹ := by
-      rw [hs]
-      field_simp
-      norm_num
-    rw [i4]
-    have : 0 < s⁻¹ := by positivity
-    linarith
+      Real.exp 1 ^ L ^ 3 := step_errors_le hM0 hs0 hr0 hM
+  have g2 : (q * s ^ 2 * 2) ^ (3 * L ^ 2) ≤ (2 * t) ^ L ^ 3 := initial_factor_le ht hq hℓ
+  have g3 : s⁻¹ + (w ^ r)⁻¹ + 8 * (κ ^ r)⁻¹ + 8 * (s ^ 32)⁻¹ ≤ (3 / t ^ 2) ^ 4 :=
+    bad_cells_sum_le ht hq hr0 hexp
   have h4 : 4 * (#(evenCells ℓ) * L) = L ^ 3 := by
     rw [← mul_assoc, four_mul_card_evenCells]
     ring
@@ -347,13 +362,13 @@ theorem flat_iff_phase {τ : Phase} {g : Hist G ℓ r} {c : Fin 3 → ZMod (2 * 
   cases τ
   · simp [fixedVars]
   · simp only [fixedVars, subset_empty, ne_eq, not_true_eq_false, iff_false]
-    exact ne_empty_of_mem (inl_mem_links.2 (by simp [sideSet]) :
+    exact ne_empty_of_mem (inl_mem_links.2 (by simp [plaquetteLinks]) :
       (.inl ((c 0, c 1), false) : Var (2 * ℓ)) ∈ _)
   · simp [fixedVars, var]
 
 theorem aligned_iff_phase {τ : Phase} {g : Hist G ℓ r} {c : Fin 3 → ZMod (2 * ℓ)}
     (h : InPhase τ g c) {j : ℕ} (hj : j ≤ r) {e : (ZMod (2 * ℓ) × ZMod (2 * ℓ)) × Bool}
-    (he : e ∈ sideSet (c 0, c 1)) : Aligned e (slab g (c 2) j) ↔ τ = .higgs := by
+    (he : e ∈ plaquetteLinks (c 0, c 1)) : Aligned e (slab g (c 2) j) ↔ τ = .higgs := by
   have h2 : (.inr e : Con (2 * ℓ)) ∈ con (c 0, c 1) := by simp [con, he]
   have h1 := (h.1 j (Nat.zero_le j) hj).2 _ h2
   refine h1.trans ?_
@@ -374,7 +389,7 @@ theorem phase_eq {τ τ' : Phase} {g : Hist G ℓ r} {c : Fin 3 → ZMod (2 * �
     (h : InPhase τ g c) (h' : InPhase τ' g (c + Pi.single k 1)) : τ = τ' := by
   -- a common link with its first vertex
   have space : ∀ {c c' : Fin 3 → ZMod (2 * ℓ)}, InPhase τ g c → InPhase τ' g c' → c 2 = c' 2 →
-      ∀ e, e ∈ sideSet (c 0, c 1) → e ∈ sideSet (c' 0, c' 1) → τ = τ' :=
+      ∀ e, e ∈ plaquetteLinks (c 0, c 1) → e ∈ plaquetteLinks (c' 0, c' 1) → τ = τ' :=
     fun {c c'} h h' h2 e he he' ↦ by
       have k1 := eq_iff_phase h (inl_mem_var.2 he)
       have k2 := eq_iff_phase h' (inl_mem_var.2 he')
@@ -402,7 +417,7 @@ theorem phase_eq {τ τ' : Phase} {g : Hist G ℓ r} {c : Fin 3 → ZMod (2 * �
     have e2 : c' 2 = c 2 + 1 := by simp [hc']
     have k1 := flat_iff_phase h (le_refl r)
     have k2 := flat_iff_phase h' (Nat.zero_le r)
-    have he : ((c 0, c 1), false) ∈ sideSet (c 0, c 1) := by simp [mem_sideSet]
+    have he : ((c 0, c 1), false) ∈ plaquetteLinks (c 0, c 1) := by simp [mem_sideSet]
     have k3 := aligned_iff_phase h (le_refl r) he
     have k4 := aligned_iff_phase h' (Nat.zero_le r) (e := ((c 0, c 1), false))
       (by rw [e0, e1]; exact he)
@@ -486,7 +501,8 @@ theorem slab_zero (g : Hist G ℓ r) (n : ZMod (2 * ℓ)) :
   funext e
   simp [slab, CircleLaw.conf]
 
-theorem mem_sideSet_self (e : (ZMod (2 * ℓ) × ZMod (2 * ℓ)) × Bool) : e ∈ sideSet e.1 := by
+omit [NeZero ℓ] in
+theorem mem_sideSet_self (e : (ZMod (2 * ℓ) × ZMod (2 * ℓ)) × Bool) : e ∈ plaquetteLinks e.1 := by
   obtain ⟨p, _ | _⟩ := e <;> simp [mem_sideSet]
 
 /-- The hypotheses on the couplings of a slab. See `LGT.MatterCells.total_true_le_pow`. -/

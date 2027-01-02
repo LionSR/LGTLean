@@ -43,14 +43,6 @@ theorem continuous_specialUnitaryHom : Continuous (specialUnitaryHom n) :=
 theorem continuous_unitaryHom : Continuous (unitaryHom n) :=
   continuous_subtypeVal
 
-theorem specialUnitaryHom_mem_unitaryGroup (g : specialUnitaryGroup n ℂ) :
-    specialUnitaryHom n g ∈ unitaryGroup n ℂ :=
-  (mem_specialUnitaryGroup_iff.1 g.property).1
-
-theorem unitaryHom_mem_unitaryGroup (g : unitaryGroup n ℂ) :
-    unitaryHom n g ∈ unitaryGroup n ℂ :=
-  g.property
-
 /-! ### The electric energy -/
 
 variable {ι : Type*} [Fintype ι]
@@ -65,8 +57,8 @@ theorem haarInner_casimir_specialUnitary [MeasurableSpace (specialUnitaryGroup n
     [BorelSpace (specialUnitaryGroup n ℂ)] (μ : Measure (specialUnitaryGroup n ℂ))
     [IsFiniteMeasure μ] [μ.IsMulLeftInvariant] (hT : ∀ a, (T a).val.IsHermitian)
     (f : Space (specialUnitaryHom n)) :
-    haarInner μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup f (casimir T f) =
-      ∑ a, haarInner μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup
+    haarInner μ continuous_specialUnitaryHom specialUnitaryHom_mem f (casimir T f) =
+      ∑ a, haarInner μ continuous_specialUnitaryHom specialUnitaryHom_mem
         (leftGen _ (T a) f) (leftGen _ (T a) f) :=
   haarInner_casimir μ _ _ hT f
 
@@ -78,7 +70,7 @@ theorem casimir_eq_zero_iff_specialUnitary [DecidableEq ι] (hTb : IsColourBasis
   let _ : MeasurableSpace (specialUnitaryGroup n ℂ) := borel _
   have : BorelSpace (specialUnitaryGroup n ℂ) := ⟨rfl⟩
   exact casimir_eq_zero_iff (Measure.haarMeasure ⊤) continuous_specialUnitaryHom
-    specialUnitaryHom_mem_unitaryGroup isExponential_specialUnitary hTb hT f
+    specialUnitaryHom_mem isExponential_specialUnitary hTb hT f
 
 end SpecialUnitary
 
@@ -89,8 +81,8 @@ variable {T : ι → lieAlgebra (unitaryHom n)}
 /-- **The electric energy of a `U(N)` link is a sum of squares** in `L²(U(N))`. -/
 theorem haarInner_casimir_unitary (μ : Measure (unitaryGroup n ℂ)) [IsFiniteMeasure μ]
     [μ.IsMulLeftInvariant] (hT : ∀ a, (T a).val.IsHermitian) (f : Space (unitaryHom n)) :
-    haarInner μ continuous_unitaryHom unitaryHom_mem_unitaryGroup f (casimir T f) =
-      ∑ a, haarInner μ continuous_unitaryHom unitaryHom_mem_unitaryGroup
+    haarInner μ continuous_unitaryHom unitaryHom_mem f (casimir T f) =
+      ∑ a, haarInner μ continuous_unitaryHom unitaryHom_mem
         (leftGen _ (T a) f) (leftGen _ (T a) f) :=
   haarInner_casimir μ _ _ hT f
 
@@ -99,7 +91,7 @@ constant. -/
 theorem casimir_eq_zero_iff_unitary [DecidableEq ι] (hTb : IsColourBasis T)
     (hT : ∀ a, (T a).val.IsHermitian) (f : Space (unitaryHom n)) :
     casimir T f = 0 ↔ ∃ c, f = algebraMap ℂ _ c :=
-  casimir_eq_zero_iff (unitaryHaar n) continuous_unitaryHom unitaryHom_mem_unitaryGroup
+  casimir_eq_zero_iff (unitaryHaar n) continuous_unitaryHom unitaryHom_mem
     isExponential_unitary hTb hT f
 
 end Unitary

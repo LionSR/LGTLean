@@ -5,6 +5,7 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Examples.IsingGaugeDualEnergies
 import LGTLean.Examples.SeamBox
+import Mathlib.Algebra.CharP.Two
 
 /-!
 # The `ℤ₂` gauge theory in two dimensions as an Ising model in space and time
@@ -60,10 +61,10 @@ def squareLinks (L : ℕ) (p : PlaneSquare L) : Finset ((Fin 2 → ZMod L) × Fi
     (symmDiff {(p.1 + Pi.single 1 1, 0)} {(p.1, 1)})
 
 theorem sgn_holonomy_square (p : PlaneSquare L) (U : (Fin 2 → ZMod L) × Fin 2 → ℤ₂) :
-    sgn ((QuantumDouble.hypercubicPlaquettes L 2 p).2.holonomy U) =
+    sgn ((hypercubicSquares L 2 p).2.holonomy U) =
       spin (squareLinks L p) fun e ↦ signEquiv (U e) := by
   obtain ⟨v, q⟩ := p
-  rw [eq_thePlane q, QuantumDouble.hypercubicPlaquettes, holonomy_hypercubicPlaquette, squareLinks,
+  rw [eq_thePlane q, hypercubicSquares, holonomy_hypercubicPlaquette, squareLinks,
     ← spin_mul_spin, ← spin_mul_spin, ← spin_mul_spin, thePlane, sgn_mul, sgn_mul, sgn_mul,
     sgn_inv, sgn_inv]
   simp only [spin, prod_singleton, sgn]
@@ -292,7 +293,7 @@ theorem linkBoundary_straight (x : Fin 2 → ZMod L) (μ : Fin 2) {r : ℕ} (hr 
       simp [straight]
     rw [h1, Nat.cast_zero, Pi.single_zero, add_zero, pairCharge]
     funext v
-    rw [Pi.add_apply, zmod_two_add_self]
+    rw [Pi.add_apply, CharTwo.add_self_eq_zero]
     simp [linkBoundary]
   | succ r ih =>
     rw [straight_succ x μ hr, linkBoundary_add, ih (by omega), linkBoundary_single]

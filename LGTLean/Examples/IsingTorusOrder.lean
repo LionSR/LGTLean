@@ -25,6 +25,7 @@ and with the inequality of Griffiths any two spins.
 This file mentions no gauge theory; it belongs in QICLean.
 -/
 
+open LGT.GroupElement (sgn)
 open Finset Matrix Filter LGT.FieldResponse
 open scoped Topology Matrix.Norms.Operator
 
@@ -63,7 +64,7 @@ local notation "ℤ₂" => Multiplicative (ZMod 2)
 variable {l : ℕ} [NeZero l]
 
 /-- The product of the spins at two vertices. -/
-def pairSign (p q : Fin 2 → ZMod l) (U : (Fin 2 → ZMod l) → ℤ₂) : ℝ := signR (U p) * signR (U q)
+def pairSign (p q : Fin 2 → ZMod l) (U : (Fin 2 → ZMod l) → ℤ₂) : ℝ := sgn (U p) * sgn (U q)
 
 /-- The correlation of two spins in the classical model at one time. -/
 def timePair (l N : ℕ) [NeZero l] [NeZero N] (w y : ℝ) (u v : Box (sides l N)) : ℝ :=
@@ -224,16 +225,16 @@ theorem groundNorm_average_sub_le (hl : Even l) {a b : ℝ} (ha : 0 < a) (hb : 0
     (hi₀ : ∀ i, (isHermitian_twistedMatrix (l := l) (fun _ ↦ 1) a b).eigenvalues i ≤
       (isHermitian_twistedMatrix (l := l) (fun _ ↦ 1) a b).eigenvalues i₀)
     {n : ℕ} (hn : 0 < n) (hnl : n ≤ l) (x y : Fin 2 → ZMod l) :
-    groundNorm a b i₀ (fun U ↦ Block.average n x (fun p ↦ signR (U p)) -
-      Block.average n y fun p ↦ signR (U p)) ≤
+    groundNorm a b i₀ (fun U ↦ Block.average n x (fun p ↦ sgn (U p)) -
+      Block.average n y fun p ↦ sgn (U p)) ≤
         12 * Real.sqrt (Real.sqrt (32 * b / a)) / Real.sqrt n := by
-  refine Block.seminorm_sub_le (s := fun (U : (Fin 2 → ZMod l) → ℤ₂) p ↦ signR (U p))
+  refine Block.seminorm_sub_le (s := fun (U : (Fin 2 → ZMod l) → ℤ₂) p ↦ sgn (U p))
     (Real.sqrt_nonneg _) (fun n j hn hnl hj x ν ↦ ?_) hn hnl x y
   have hn0 : (0 : ℝ) < n := Nat.cast_pos.2 hn
-  set F : ((Fin 2 → ZMod l) → ℤ₂) → ℝ := fun U ↦ Block.average n x (fun p ↦ signR (U p)) -
-    Block.average n (x + Pi.single ν (j : ZMod l)) fun p ↦ signR (U p) with hF
+  set F : ((Fin 2 → ZMod l) → ℤ₂) → ℝ := fun U ↦ Block.average n x (fun p ↦ sgn (U p)) -
+    Block.average n (x + Pi.single ν (j : ZMod l)) fun p ↦ sgn (U p) with hF
   have h1 : F = gradSpin (Block.flow n j x ν) := funext fun U ↦
-    (Block.average_sub_eq n j x ν fun p ↦ signR (U p)).symm
+    (Block.average_sub_eq n j x ν fun p ↦ sgn (U p)).symm
   have h2 := infrared_ground hl ha hb hi₀ (Block.flow n j x ν)
     (fun p ↦ Block.coefficient n x p - Block.coefficient n (x + Pi.single ν (j : ZMod l)) p)
     fun U ↦ by
@@ -255,21 +256,21 @@ theorem groundNorm_average_sub_le (hl : Even l) {a b : ℝ} (ha : 0 < a) (hb : 0
   rw [Real.sqrt_div (Real.sqrt_nonneg _)]
 
 theorem sum_average_mul (a b : ℝ) (i₀ : (Fin 2 → ZMod l) → ℤ₂) (n : ℕ) (x y : Fin 2 → ZMod l) :
-    ∑ U, Block.average n x (fun p ↦ signR (U p)) * Block.average n y (fun p ↦ signR (U p)) *
+    ∑ U, Block.average n x (fun p ↦ sgn (U p)) * Block.average n y (fun p ↦ sgn (U p)) *
       (isHermitian_twistedMatrix (l := l) (fun _ ↦ 1) a b).eigenfunction i₀ U ^ 2 =
         (((n : ℝ) ^ 2)⁻¹) ^ 2 * ∑ q ∈ range n ×ˢ range n, ∑ q' ∈ range n ×ˢ range n,
           groundPair l a b i₀ (Block.shift x q.1 q.2) (Block.shift y q'.1 q'.2) := by
   simp only [groundPair]
   rw [sum_congr rfl fun q _ ↦ sum_comm, sum_comm, mul_sum]
   refine sum_congr rfl fun U _ ↦ ?_
-  simp only [Block.average, ← sum_product' (range n) (range n) (fun i k ↦ signR
-    (U (Block.shift x i k))), ← sum_product' (range n) (range n) (fun i k ↦ signR
+  simp only [Block.average, ← sum_product' (range n) (range n) (fun i k ↦ sgn
+    (U (Block.shift x i k))), ← sum_product' (range n) (range n) (fun i k ↦ sgn
       (U (Block.shift y i k)))]
   have h1 : ∑ q ∈ range n ×ˢ range n, ∑ q' ∈ range n ×ˢ range n,
       pairSign (Block.shift x q.1 q.2) (Block.shift y q'.1 q'.2) U *
         (isHermitian_twistedMatrix (l := l) (fun _ ↦ 1) a b).eigenfunction i₀ U ^ 2 =
-      ((∑ q ∈ range n ×ˢ range n, signR (U (Block.shift x q.1 q.2))) *
-        ∑ q' ∈ range n ×ˢ range n, signR (U (Block.shift y q'.1 q'.2))) *
+      ((∑ q ∈ range n ×ˢ range n, sgn (U (Block.shift x q.1 q.2))) *
+        ∑ q' ∈ range n ×ˢ range n, sgn (U (Block.shift y q'.1 q'.2))) *
           (isHermitian_twistedMatrix (l := l) (fun _ ↦ 1) a b).eigenfunction i₀ U ^ 2 := by
     rw [sum_mul_sum, sum_mul]
     refine sum_congr rfl fun q _ ↦ ?_
@@ -292,7 +293,7 @@ theorem exists_pair_of_squares (hl : Even l) {a b : ℝ} (ha : 0 < a) (hb : 0 < 
   have hn0 : (0 : ℝ) < n := Nat.cast_pos.2 hn
   set v := (isHermitian_twistedMatrix (l := l) (fun _ ↦ 1) a b).eigenfunction i₀ with hv
   set B : (Fin 2 → ZMod l) → ((Fin 2 → ZMod l) → ℤ₂) → ℝ :=
-    fun x U ↦ Block.average n x fun p ↦ signR (U p) with hB
+    fun x U ↦ Block.average n x fun p ↦ sgn (U p) with hB
   have hcard : (((n : ℝ) ^ 2)⁻¹) ^ 2 * (((n * n : ℕ) : ℝ) * (n * n : ℕ)) = 1 := by
     push_cast
     field_simp

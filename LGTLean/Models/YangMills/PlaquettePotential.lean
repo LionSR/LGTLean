@@ -44,12 +44,6 @@ section Operators
 
 variable {𝔼 : Type*}
 
-theorem star_apply_ketL2 {I : Type*} (O : ℓ²(I, ℂ) →L[ℂ] ℓ²(I, ℂ)) (x y : I) :
-    (star O) (ketL2 y) x = star (O (ketL2 x) y) := by
-  rw [← inner_ketL2, ContinuousLinearMap.star_eq_adjoint, ContinuousLinearMap.adjoint_inner_right,
-    ← inner_conj_symm, inner_ketL2]
-  rfl
-
 /-- The adjoint of a link variable is the link variable of the reversed step. -/
 theorem IsLinkBasis.star_linkOperator (t : 𝔼 × Bool) (i j : n) :
     star (hb.linkOperator t i j) = hb.linkOperator (Prod.map id not t) j i := by
@@ -64,7 +58,7 @@ theorem IsLinkBasis.star_linkOperator (t : 𝔼 × Bool) (i j : n) :
         haarInner μ hD hU (b l) (linkU D j i _)
       rw [← star_haarInner, ← haarInner_linkU, star_haarInner]
   refine ext_ketL2 fun y ↦ lp.ext (funext fun x ↦ ?_)
-  rw [star_apply_ketL2]
+  rw [LGT.ProductVacuum.star_ketL2_apply]
   by_cases h : ∀ s ≠ t.1, x s = y s
   · have h2 := siteOperator_apply (hb.isIsometricMatrix t.2) t.1 i j fun s hs ↦ (h s hs).symm
     have h3 := siteOperator_apply (hb.isIsometricMatrix (!t.2)) t.1 j i h

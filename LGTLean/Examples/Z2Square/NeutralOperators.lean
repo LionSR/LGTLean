@@ -36,7 +36,7 @@ namespace LGT.Z2
 
 local notation "𝔼" => (ℤ × ℤ) × Bool
 local notation "𝔅" => ConfigL2 𝔼 ℤˣ →L[ℂ] ConfigL2 𝔼 ℤˣ
-local notation "σ" => ManyBody.flipAt
+local notation "σ" => Matrix.signOn
 
 /-- The operator `A_v` on the plane, as a bounded operator. -/
 abbrev starOp (v : ℤ × ℤ) : 𝔅 := signFlip ∅ (shiftStar (Equiv.addRight 1) v)
@@ -54,7 +54,7 @@ theorem starOp_apply (v : ℤ × ℤ) (f : ConfigL2 𝔼 ℤˣ) (x : 𝔼 → �
 
 theorem starOp_mul_self (v : ℤ × ℤ) : starOp v * starOp v = 1 := by
   refine ContinuousLinearMap.ext fun f ↦ lp.ext (funext fun x ↦ ?_)
-  rw [mul_apply_eq_comp, starOp_apply, starOp_apply, mul_assoc, flipAt_mul_self, mul_one,
+  rw [mul_apply_eq_comp, starOp_apply, starOp_apply, mul_assoc, Matrix.signOn_mul_self, mul_one,
     one_apply_eq_self]
 
 theorem signAt_mul_flipAt_star (G : Finset 𝔼) (v : ℤ × ℤ) (x : 𝔼 → ℤˣ) :
@@ -70,7 +70,7 @@ theorem starOp_conj_signFlip (v : ℤ × ℤ) (G F : Finset 𝔼) :
     starOp v * signFlip G F * starOp v = ((starSign G v : ℤ) : ℂ) • signFlip G F := by
   refine ContinuousLinearMap.ext fun f ↦ lp.ext (funext fun x ↦ ?_)
   rw [mul_apply_eq_comp, mul_apply_eq_comp, starOp_apply, signFlip_apply, starOp_apply,
-    signAt_mul_flipAt_star, mul_right_comm x, mul_assoc (x * σ F), flipAt_mul_self, mul_one,
+    signAt_mul_flipAt_star, mul_right_comm x, mul_assoc (x * σ F), Matrix.signOn_mul_self, mul_one,
     _root_.smul_apply, lp.coeFn_smul, Pi.smul_apply, smul_eq_mul, signFlip_apply]
   ring
 
@@ -253,7 +253,7 @@ theorem starSign_plaquette (p v : ℤ × ℤ) :
       cases i <;> simp only [shiftStar, mem_symmDiff, mem_singleton, Prod.mk.injEq, h3, linkEnd,
         Bool.false_eq_true, Bool.true_eq_false, ite_false, ite_true, e1, e2, and_true,
         and_false] <;> tauto
-    rw [ManyBody.flipAt, if_congr h4 rfl rfl]
+    rw [Matrix.signOn, if_congr h4 rfl rfl]
     by_cases h5 : (x, y) = (a, b) <;> by_cases h6 : linkEnd ((x, y), i) = (a, b) <;> simp [h5, h6]
   obtain ⟨a, b⟩ := p
   have h1 : shiftPlaquette (Equiv.addRight 1) (a, b) =

@@ -64,7 +64,7 @@ theorem torusCorner_add_val {P D : ℕ} [NeZero P] {z : Fin D → ℤ} {m : ℕ}
 
 /-- **The plaquette of the torus that represents a plaquette of `ℤ^D`.** -/
 theorem map_steps_torusPoint {P D : ℕ} [NeZero P] {z : Fin D → ℤ}
-    (h : InBox (torusCorner P D) P 1 z) (q : Directions D) :
+    (h : InBox (torusCorner P D) P 1 z) (q : Plane D) :
     (hypercubicSquares P D (torusPoint P z, q)).2.steps.map
       (Prod.map (torusLinkEmb (torusCorner P D) P) id) = intPlaquetteSteps z q.val.1 q.val.2 := by
   have h1 := torusCorner_add_val h
@@ -80,13 +80,13 @@ theorem map_steps_torusPoint {P D : ℕ} [NeZero P] {z : Fin D → ℤ}
     omega
 
 /-- The steps of a plaquette of `ℤ^D`, in one of the two orientations. -/
-def orientedIntSteps {D : ℕ} (x : Fin D → ℤ) (q : Directions D) (s : Bool) :
+def orientedIntSteps {D : ℕ} (x : Fin D → ℤ) (q : Plane D) (s : Bool) :
     List (IntLink D × Bool) :=
   if s then reverseSteps (intPlaquetteSteps x q.val.1 q.val.2) else
     intPlaquetteSteps x q.val.1 q.val.2
 
 theorem map_orientedSteps_torusPoint {P D : ℕ} [NeZero P] {z : Fin D → ℤ}
-    (h : InBox (torusCorner P D) P 1 z) (q : Directions D) (s : Bool) :
+    (h : InBox (torusCorner P D) P 1 z) (q : Plane D) (s : Bool) :
     (orientedSteps (torusPoint P z, q) s).map (Prod.map (torusLinkEmb (torusCorner P D) P) id) =
       orientedIntSteps z q s := by
   rw [orientedSteps, orientedIntSteps, ← map_steps_torusPoint h q]
@@ -103,7 +103,7 @@ variable {G : Type*} [Group G] {n : Type*} [Fintype n] [DecidableEq n] {D₀ : G
   {T : ι' → lieAlgebra D₀} {κ : Type*}
   {b : Module.Basis κ ℂ (Space D₀)} {ev : κ → ℝ} {o : κ} {c : ℝ}
   {hb : IsLinkBasis μ hD hU T b ev o c}
-  {D : ℕ} {Q : Type*} [Fintype Q] {dir : Q → Directions D} {ori : Q → Bool}
+  {D : ℕ} {Q : Type*} [Fintype Q] {dir : Q → Plane D} {ori : Q → Bool}
   {β : ℂ} {a θ K g ρ : ℝ}
 
 /-- **The ground state among all states on a torus**, its unitary group, and its phase relative to
@@ -170,13 +170,13 @@ def torusVector (o : κ) (P : I → ℕ) [∀ i, NeZero (P i)]
 
 /-- A Wilson loop around a plaquette of `ℤ^D`, as a local operator. -/
 def IsLinkBasis.localPlaquette (hb : IsLinkBasis μ hD hU T b ev o c) (x : Fin D → ℤ)
-    (q : Directions D) (s : Bool) : localOperators D κ :=
+    (q : Plane D) (s : Bool) : localOperators D κ :=
   ⟨hb.loopOperator (orientedIntSteps x q s), mem_localOperators.2
     ⟨_, hb.loopOperator_mem fun _ ht ↦ List.mem_toFinset.2 (List.mem_map_of_mem ht)⟩⟩
 
 omit [μ.IsMulLeftInvariant] [DecidableEq ι'] in
 theorem IsLinkBasis.localPlaquette_val (hb : IsLinkBasis μ hD hU T b ev o c) (x : Fin D → ℤ)
-    (q : Directions D) (s : Bool) :
+    (q : Plane D) (s : Bool) :
     (hb.localPlaquette x q s).val = hb.loopOperator (intPlaquetteSteps x q.val.1 q.val.2) ∨
       (hb.localPlaquette x q s).val =
         hb.loopOperator (reverseSteps (intPlaquetteSteps x q.val.1 q.val.2)) := by
@@ -250,7 +250,7 @@ omit [μ.IsMulLeftInvariant] [DecidableEq ι'] in
 /-- The plaquettes of `ℤ^D` on large tori. -/
 theorem eventually_torusVector_localPlaquette (hP : Tendsto P l atTop)
     (Ω : ∀ i, ℓ²(((Fin D → ZMod (P i)) → Unit) × ((Fin D → ZMod (P i)) × Fin D → κ), ℂ))
-    (x : Fin D → ℤ) (q : Directions D) (s : Bool) :
+    (x : Fin D → ℤ) (q : Plane D) (s : Bool) :
     ∀ᶠ i in l, torusVector o P Ω i (hb.localPlaquette x q s) = latticeOperator o
       (Fin D → ZMod (P i)) (torusLinkEmb (torusCorner (P i) D) (P i)) (hb.loopOperator
         ((orientedSteps (torusPoint (P i) x, q) s).map
@@ -271,7 +271,7 @@ theorem exists_tendsto_projections {ι : Type*} {d : ι → Type*} [∀ J, Finty
     {o : Σ J, d J × d J} (hR : IsIrrepBasis R b)
     {hb : IsLinkBasis μ hD hU T b
       (fun k ↦ C k.1) o c}
-  {Q : Type*} [Fintype Q] {dir : Q → Directions D} {ori : Q → Bool} (hT : IsColourBasis T)
+  {Q : Type*} [Fintype Q] {dir : Q → Plane D} {ori : Q → Bool} (hT : IsColourBasis T)
   {I : Type*} {l : Filter I} [l.NeBot] {P : I → ℕ}
     [∀ i, NeZero (P i)] (hP : Tendsto P l atTop) (h5 : ∀ i, 5 ≤ P i) {m : I → ℕ}
     {Ψ : ∀ i, Fin (m i + 1) → ConfigL2 ((Fin D → ZMod (P i)) × Fin D) (Σ J, d J × d J)}
@@ -349,7 +349,7 @@ theorem exists_mem_graph_of_projections {ι : Type*} {d : ι → Type*} [∀ J, 
     {o : Σ J, d J × d J} (hR : IsIrrepBasis R b)
     {hb : IsLinkBasis μ hD hU T b
       (fun k ↦ C k.1) o c}
-  {Q : Type*} [Fintype Q] {dir : Q → Directions D} {ori : Q → Bool} (hT : IsColourBasis T)
+  {Q : Type*} [Fintype Q] {dir : Q → Plane D} {ori : Q → Bool} (hT : IsColourBasis T)
   {I : Type*} {l : Filter I} [l.NeBot] {P : I → ℕ}
     [∀ i, NeZero (P i)] (hP : Tendsto P l atTop) (h5 : ∀ i, 5 ≤ P i) {m : I → ℕ}
     {Ψ : ∀ i, Fin (m i + 1) → ConfigL2 ((Fin D → ZMod (P i)) × Fin D) (Σ J, d J × d J)}

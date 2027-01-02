@@ -206,6 +206,14 @@ theorem hasSiteProducts_smul (h : IsProductSum S A N) (z : ℂ) :
   rw [extendL2_smul h1]
   simpa using h2.smul z
 
+omit [DecidableEq 𝔼] in
+/-- A multiple by a number of modulus at most one. -/
+theorem smul (h : IsProductSum S A N) {z : ℂ} (hz : ‖z‖ ≤ 1) :
+    IsProductSum S (z • A) N := by
+  refine ⟨?_, (h.hasSiteProducts_smul z).mono subset_rfl hz le_rfl⟩
+  obtain ⟨⟨C, hC, h1⟩, -⟩ := h
+  exact ⟨‖z‖ * C, by positivity, h1.smul z⟩
+
 /-- **Multiplication with an operator of one site** in `S` does not change the number of
 products. -/
 theorem mul_siteAction (h : IsProductSum S A N) {x : 𝔼} (hx : x ∈ S) {B B' : Module.End ℂ M}

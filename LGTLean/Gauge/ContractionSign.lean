@@ -9,6 +9,7 @@ import LGTLean.Net.ReorderingSign
 import Mathlib.Algebra.BigOperators.Sym
 import Mathlib.Algebra.CharP.Invertible
 import Mathlib.Data.Finset.Sort
+import QICLean.Algebra.Combinatorics.HypercubePhasePotential
 
 /-!
 # The sign of a fermionic contraction and interlaced links
@@ -37,10 +38,6 @@ namespace LGT
 namespace Lattice
 
 variable {V E : Type*} (Λ : Lattice V E)
-
-/-- The vertex of an end of a link: `false` is its source, `true` its target. -/
-def endVertex (a : E × Bool) : V :=
-  if a.2 then Λ.dst a.1 else Λ.src a.1
 
 /-- The physical fermions of the vertices and the virtual fermions at the ends of the links. -/
 abbrev Block (V E : Type*) : Type _ := V ⊕ E × Bool
@@ -203,7 +200,8 @@ theorem meetParity_congr [Fintype E] {p p' : E → ZMod 2} {v : V}
 theorem controlledValue_paritySign (a b : ZMod 2) :
     (⅟2 : ℂ) * (1 + paritySign a + paritySign b - paritySign a * paritySign b) =
       paritySign (a * b) := by
-  rcases eq_zero_or_one a with rfl | rfl <;> rcases eq_zero_or_one b with rfl | rfl <;>
+  rcases Hypercube.zmod_two_eq_zero_or_one a with rfl | rfl <;> rcases
+    Hypercube.zmod_two_eq_zero_or_one b with rfl | rfl <;>
     norm_num
 
 /-- **The sign of a fermionic contraction** is the sign of the interlaced pairs of links times a

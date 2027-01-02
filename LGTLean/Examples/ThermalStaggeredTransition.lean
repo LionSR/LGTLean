@@ -116,7 +116,7 @@ theorem le_sum_staggeredDensity_of_order {N : ℕ} (hN : 2 ≤ N)
     [μ.IsOpenPosMeasure] {ι : Type*} [Fintype ι] [DecidableEq ι]
     {T : ι → lieAlgebra (specialUnitaryHom (Fin N))} (hT : IsColourBasis T) {κ : Type}
     {b : Module.Basis κ ℂ (Space (specialUnitaryHom (Fin N)))} {ev : κ → ℝ} {o : κ}
-    (hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b ev o
+    (hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem T b ev o
       (fundamentalCasimir (Fin N))) {f : κ → ℕ}
     (hf : IsUnitaryLink b f (linkU (specialUnitaryHom (Fin N)))
       (linkUrev (specialUnitaryHom (Fin N)))) {D L : ℕ} [NeZero L] (hL : Even L)
@@ -155,7 +155,7 @@ theorem le_sum_staggeredDensity_of_order {N : ℕ} (hN : 2 ≤ N)
       ((Finset.sum_le_sum fun v _ ↦ hd1 v x).trans_eq ?_)
     rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul, mul_one, hcardV]
   have hF := isFermionMatter_fock_lattice (V := Fin D → ZMod L)
-    (specialUnitaryHom_mem_unitaryGroup (n := Fin N))
+    (specialUnitaryHom_mem (n := Fin N))
   -- the potential with the mass
   have hpot : (latticeEnergy ev (fun _ ↦ a) (staggeredField (Fin N) s m) :
       (((Fin D → ZMod L) × Fin D) ⊕ (Fin D → ZMod L) → κ × Finset (Fin N)) → ℝ) =
@@ -185,7 +185,7 @@ theorem le_sum_staggeredDensity_of_order {N : ℕ} (hN : 2 ≤ N)
     have h4 : g x = g y := Finset.sum_congr rfl fun v _ ↦ by
       rw [card_eq_of_gaugeL2_ne_zero (fun g ↦ (hb.isAdjoint_translations g).1)
         (fun g ↦ (hb.isAdjoint_translations g).2)
-        specialUnitaryHom_mem_unitaryGroup u hxy v]
+        specialUnitaryHom_mem u hxy v]
     rw [h4]
   · rw [hg]
     dsimp only
@@ -193,10 +193,10 @@ theorem le_sum_staggeredDensity_of_order {N : ℕ} (hN : 2 ≤ N)
     exact Finset.sum_congr rfl fun v _ ↦ hCd x y hxy s v
   · rcases i with i | e
     · have h4 : g x = g y := Finset.sum_congr rfl fun v _ ↦ by
-        rw [card_of_quarkTerm_plaquette_ne_zero specialUnitaryHom_mem_unitaryGroup hf r i hxy v]
+        rw [card_of_quarkTerm_plaquette_ne_zero specialUnitaryHom_mem hf r i hxy v]
       rw [h4, sub_self, abs_zero]
       rfl
-    · have h4 := abs_sum_staggeredDensity_sub_of_hop specialUnitaryHom_mem_unitaryGroup hf r e
+    · have h4 := abs_sum_staggeredDensity_sub_of_hop specialUnitaryHom_mem hf r e
         (hs e) hxy
       rw [Fintype.card_fin] at h4
       exact h4

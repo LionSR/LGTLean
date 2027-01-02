@@ -37,11 +37,6 @@ electric field on representative functions
 
 Sources: Kogut and Susskind; Zohar and Burrello, arXiv:1409.3085v2, lines 111–129; Zohar, Cirac and
 Reznik, arXiv:1503.02312v2, lines 590–631 and 1106–1124.
-
-## Main definitions
-
-* `LGT.RepFunctions.unitaryHom`, `LGT.RepFunctions.specialUnitaryHom` — the defining
-  representations of `U(N)` and `SU(N)`.
 -/
 
 open Matrix NormedSpace
@@ -55,14 +50,6 @@ namespace LGT
 namespace RepFunctions
 
 variable (n : Type*) [Fintype n] [DecidableEq n]
-
-/-- The defining representation of `U(N)`. -/
-def unitaryHom : unitaryGroup n ℂ →* Matrix n n ℂ :=
-  (unitaryGroup n ℂ).subtype
-
-/-- The defining representation of `SU(N)`. -/
-def specialUnitaryHom : specialUnitaryGroup n ℂ →* Matrix n n ℂ :=
-  (specialUnitaryGroup n ℂ).subtype
 
 variable {n}
 

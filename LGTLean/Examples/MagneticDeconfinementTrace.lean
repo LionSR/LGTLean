@@ -44,7 +44,7 @@ variable {n : Type*} [Fintype n] [LinearOrder n]
   {ν : Measure (specialUnitaryGroup n ℂ)} [ν.IsHaarMeasure] [IsProbabilityMeasure ν]
   {ι : Type*} [Fintype ι] [DecidableEq ι] {T : ι → lieAlgebra (specialUnitaryHom n)}
   {κ : Type*} {b : Module.Basis κ ℂ (Space (specialUnitaryHom n))} {ev : κ → ℝ} {o : κ} {c₀ : ℝ}
-  (hb : IsLinkBasis ν continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b ev
+  (hb : IsLinkBasis ν continuous_specialUnitaryHom specialUnitaryHom_mem T b ev
     o c₀) (hc₀ : 0 ≤ c₀) (hT : IsColourBasis T) (hTh : ∀ i, (T i).val.IsHermitian)
 
 include hb hc₀ hT hTh in

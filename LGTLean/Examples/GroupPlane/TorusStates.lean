@@ -21,9 +21,11 @@ import LGTLean.Examples.LargeGroupTransition
   mean of `1 - Q_p` in it is the same for all plaquettes `p`**, `1/L²` times the mean number of the
   excited plaquettes in any gauge-invariant ground state. It is invariant under the gauge
   transformations and the translations of the torus.
-* `LGT.GroupPlane.vertexOp`: the gauge transformation by `k` at the vertex `v` of the plane, as an
-  operator on the four links at `v`. It acts on the states of a large torus as the gauge
-  transformation of the torus (`LGT.GroupPlane.vertexOp_onPlane`).
+* `LGT.GroupPlane.vertexOp`: the gauge transformation by `k` at the vertex `v`, as an operator on
+  the four links at `v`, for any successor map of the coordinates. For the cyclic shift of a square
+  it acts on the states of the torus as the gauge transformation of the torus
+  (`LGT.GroupPlane.vertexOp_onPlane`), and near the origin it is the one of the plane
+  (`LGT.GroupPlane.vertexOp_congr`).
 * `LGT.GroupPlane.inner_relabel_onPlane`: in a translation-invariant state of a large torus a local
   operator and its translate have the same mean.
 -/
@@ -66,7 +68,7 @@ theorem sum_mul_mean_le (hφ : ∀ h, 0 < φ h) (e : E) (f : (E → G) → ℝ) 
     exact sum_congr rfl fun g _ ↦ by ring
   rw [h2, h2 (fun h ↦ f h ^ 2 / φ h) φ]
   have h3 : ∑ h, ∑ g : G, F (update h e g) h = ∑ h, ∑ g : G, F h (update h e g) :=
-    (sum_update e F).symm
+    (VariableRates.sum_update e F).symm
   calc _ ≤ ∑ h, ∑ g : G, (F h (update h e g) + F (update h e g) h) / 2 :=
         sum_le_sum fun h _ ↦ sum_le_sum fun g _ ↦ h1 _ _
     _ = ∑ h, ∑ g : G, F h (update h e g) := by
@@ -81,12 +83,12 @@ theorem IsTop.sum_mul_op_le (hφ : IsTop a U l φ) (ha : 0 ≤ a) (f : (E → G)
       a * ∑ e, ∑ h, f h * mean e f' h + ∑ h, U h * (f h * f' h) := fun f f' ↦ by
     rw [sum_comm, mul_sum, ← sum_add_distrib]
     refine sum_congr rfl fun h _ ↦ ?_
-    rw [op, ← mul_sum]
+    rw [op, VariableRates.op, ← mul_sum, ← mul_sum]
     ring
   have h2 : l * ∑ h, f h ^ 2 = ∑ h, f h ^ 2 / φ h * op a U φ h := by
     rw [mul_sum]
     refine sum_congr rfl fun h _ ↦ ?_
-    rw [hφ.op_eq]
+    rw [show op a U φ h = l * φ h from hφ.op_eq h]
     field_simp [(hφ.pos h).ne']
   rw [h2, h1, h1 (fun h ↦ f h ^ 2 / φ h) φ]
   refine add_le_add (mul_le_mul_of_nonneg_left (sum_le_sum fun e _ ↦
@@ -99,7 +101,9 @@ theorem IsTop.comp_eq (hφ : IsTop a U l φ) (ha : 0 < a) (σ : Equiv.Perm E)
     (hU : ∀ h, U (h ∘ σ) = U h) (h : E → G) : φ (h ∘ σ) = φ h := by
   classical
   have h1 : ∀ h, op a U (fun h ↦ φ (h ∘ σ)) h = l * φ (h ∘ σ) := fun h ↦ by
-    rw [← hφ.op_eq, op, op, hU, ← Equiv.sum_comp σ fun e ↦ mean e (fun h ↦ φ (h ∘ σ)) h]
+    rw [← show op a U φ (h ∘ σ) = l * φ (h ∘ σ) from hφ.op_eq (h ∘ σ), op, op, VariableRates.op,
+      VariableRates.op, ← mul_sum, ← mul_sum, hU,
+      ← Equiv.sum_comp σ fun e ↦ mean e (fun h ↦ φ (h ∘ σ)) h]
     congr 2
     refine sum_congr rfl fun e _ ↦ ?_
     rw [mean, mean]
@@ -124,12 +128,8 @@ local notation "𝔼" => (ℤ × ℤ) × Bool
 
 variable {G : Type*} [Group G] [Fintype G] [DecidableEq G] {L : ℕ} [NeZero L]
 
-/-- The translation of the links by `w`. -/
-def linkShift (w : ZMod L × ZMod L) : Equiv.Perm ((ZMod L × ZMod L) × Bool) :=
-  (Equiv.addRight w).prodCongr (Equiv.refl Bool)
-
 theorem flat_comp_linkShift (w p : ZMod L × ZMod L) (h : (ZMod L × ZMod L) × Bool → G) :
-    Flat p (h ∘ linkShift w) ↔ Flat (p + w) h := by
+    Flat p (h ∘ SquareTorus.linkTranslation w) ↔ Flat (p + w) h := by
   rw [flat_iff, flat_iff]
   have h1 : ((p.1 + 1, p.2) : ZMod L × ZMod L) + w = ((p + w).1 + 1, (p + w).2) :=
     Prod.ext (add_right_comm _ _ _) rfl
@@ -139,7 +139,7 @@ theorem flat_comp_linkShift (w p : ZMod L × ZMod L) (h : (ZMod L × ZMod L) × 
   rw [h1, h2]
 
 theorem flatNumber_comp_linkShift (w : ZMod L × ZMod L) (h : (ZMod L × ZMod L) × Bool → G) :
-    flatNumber L (h ∘ linkShift w) = flatNumber L h := by
+    flatNumber L (h ∘ SquareTorus.linkTranslation w) = flatNumber L h := by
   classical
   simp only [flatNumber, flat_comp_linkShift]
   exact Equiv.sum_comp (Equiv.addRight w) fun p ↦ if Flat p h then (1 : ℝ) else 0
@@ -175,16 +175,16 @@ theorem torusOp_eq (a b : ℝ) (f : ((ZMod L × ZMod L) × Bool → G) → ℂ)
     push_cast
     rfl
   have h4 : (Fintype.card ((ZMod L × ZMod L) × Bool) : ℂ) = ((2 * L ^ 2 : ℝ) : ℂ) := by
-    exact_mod_cast congrArg (fun x : ℝ ↦ (x : ℂ)) (card_links (L := L))
+    exact_mod_cast congrArg (fun x : ℝ ↦ (x : ℂ)) (card_squareTorus_links L)
   rw [torusOp, h1, sum_sub_distrib, sum_const, card_univ, nsmul_eq_mul, h4]
   refine Complex.ext ?_ ?_
-  · simp only [op, mean, Complex.add_re, Complex.sub_re, Complex.re_sum,
-      Complex.mul_re, Complex.I_re, Complex.I_im, Complex.ofReal_re, Complex.ofReal_im,
-      ← Complex.ofReal_natCast, ← Complex.ofReal_inv]
+  · simp only [op, VariableRates.op, ← mul_sum, mean, Complex.add_re, Complex.sub_re,
+      Complex.re_sum, Complex.mul_re, Complex.I_re, Complex.I_im, Complex.ofReal_re,
+      Complex.ofReal_im, ← Complex.ofReal_natCast, ← Complex.ofReal_inv]
     ring_nf
-  · simp only [op, mean, Complex.add_im, Complex.sub_im, Complex.im_sum,
-      Complex.mul_im, Complex.I_re, Complex.I_im, Complex.ofReal_re, Complex.ofReal_im,
-      ← Complex.ofReal_natCast, ← Complex.ofReal_inv]
+  · simp only [op, VariableRates.op, ← mul_sum, mean, Complex.add_im, Complex.sub_im,
+      Complex.im_sum, Complex.mul_im, Complex.I_re, Complex.I_im, Complex.ofReal_re,
+      Complex.ofReal_im, ← Complex.ofReal_natCast, ← Complex.ofReal_inv]
     ring_nf
 
 theorem totalOn_eq_torusOp (a b : ℝ) (f : ((ZMod L × ZMod L) × Bool → G) → ℂ) :
@@ -196,7 +196,7 @@ theorem exists_torusState {a b E₀ : ℝ} (ha : 0 < a)
     {φ : PureState ℂ G (ZMod L × ZMod L) ((ZMod L × ZMod L) × Bool)} (h : IsGroundState a b E₀ φ) :
     ∃ (f : ((ZMod L × ZMod L) × Bool → G) → ℂ) (u : ConfigL2 𝔼 G), u = onPlane f ∧ ‖u‖ = 1 ∧
       (∀ k g, f (gaugeAct (Λ := squareTorus L) k g) = f g) ∧
-      (∀ w g, f (g ∘ linkShift w) = f g) ∧
+      (∀ w g, f (g ∘ SquareTorus.linkTranslation w) = f g) ∧
       Potential.totalOn (torusWindow L) (gaugePotential G (torusShift L) a b) u = (E₀ : ℂ) • u ∧
       (∀ x ∈ planeSpace G L, E₀ * ‖x‖ ^ 2 ≤ (⟪x, Potential.totalOn (torusWindow L)
         (gaugePotential G (torusShift L) a b) x⟫_ℂ).re) ∧
@@ -224,7 +224,8 @@ theorem exists_torusState {a b E₀ : ℝ} (ha : 0 < a)
     rw [← Complex.normSq_eq_conj_mul_self, Complex.normSq_apply]
     congr 1
     ring
-  have hshift : ∀ w g, ψ (g ∘ linkShift w) = ψ g := fun w ↦ hψ.comp_eq ha (linkShift w)
+  have hshift : ∀ w g, ψ (g ∘ SquareTorus.linkTranslation w) = ψ g := fun w ↦ hψ.comp_eq ha
+      (SquareTorus.linkTranslation w)
     fun h ↦ by simp only [U, flatNumber_comp_linkShift]
   refine ⟨f, onPlane f, rfl, ?_, fun k g ↦ ?_, fun w g ↦ by simp only [hf, hshift], ?_, ?_,
     fun v ↦ ?_⟩
@@ -249,14 +250,14 @@ theorem exists_torusState {a b E₀ : ℝ} (ha : 0 < a)
     congr 1
     funext g
     have h1 : op a U (fun g ↦ (√N)⁻¹ * ψ g) g = (√N)⁻¹ * op a U ψ g := by
-      simp only [op, mean, ← mul_sum]
+      simp only [op, VariableRates.op, mean, ← mul_sum]
       simp only [mul_left_comm _ (√N)⁻¹]
       ring
-    have h2 : op a U (fun _ ↦ 0) g = 0 := by simp [op, mean]
+    have h2 : op a U (fun _ ↦ 0) g = 0 := by simp [op, VariableRates.op, mean]
     rw [torusOp_eq]
     simp only [hf, Complex.ofReal_re, Complex.ofReal_im]
     change (((D * _ - op a U _ g : ℝ)) : ℂ) + (((D * 0 - op a U _ g : ℝ)) : ℂ) * _ = _
-    rw [h1, h2, hψ.op_eq, Pi.smul_apply, smul_eq_mul]
+    rw [h1, h2, show op a U ψ g = _ from hψ.op_eq g, Pi.smul_apply, smul_eq_mul]
     push_cast
     ring
   · rintro _ ⟨f, rfl⟩
@@ -279,10 +280,11 @@ theorem exists_torusState {a b E₀ : ℝ} (ha : 0 < a)
     set ρ : ZMod L × ZMod L → ℝ := fun v ↦ ∑ g, if Flat v g then ψ g ^ 2 else 0 with hρ
     have hρ0 : ∀ v, ρ v = ρ 0 := fun v ↦ by
       simp only [hρ]
-      rw [← Equiv.sum_comp (Equiv.arrowCongr (linkShift v).symm (Equiv.refl G))
+      rw [← Equiv.sum_comp (Equiv.arrowCongr (SquareTorus.linkTranslation v).symm (Equiv.refl G))
         fun g ↦ if Flat 0 g then ψ g ^ 2 else 0]
       refine sum_congr rfl fun g _ ↦ ?_
-      change _ = if Flat 0 (g ∘ linkShift v) then ψ (g ∘ linkShift v) ^ 2 else 0
+      change _ = if Flat 0 (g ∘ SquareTorus.linkTranslation v) then ψ (g ∘
+          SquareTorus.linkTranslation v) ^ 2 else 0
       rw [hshift]
       simp only [flat_comp_linkShift, zero_add]
     have hL : (0 : ℝ) < L ^ 2 := by have := NeZero.pos L; positivity
@@ -293,15 +295,17 @@ theorem exists_torusState {a b E₀ : ℝ} (ha : 0 < a)
         rw [EuclideanSpace.norm_sq_eq, hN, mul_sum]
         refine sum_congr rfl fun g _ ↦ ?_
         rw [hz, norm_mul, mul_pow, Complex.norm_real, Real.norm_eq_abs, sq_abs]
-      have h2 : ∀ p, ‖flatPart (squareTorus L) (torusPlaquettes L p).2
+      have h2 : ∀ p, ‖flatPart (squareTorus L) (squareTorusPlaquettes L p).2
           (waveEquiv G _ _ φ)‖ ^ 2 = ‖z‖ ^ 2 * ρ p := fun p ↦ by
         rw [EuclideanSpace.norm_sq_eq, hρ, mul_sum]
         refine sum_congr rfl fun g _ ↦ ?_
         rw [flatPart_apply]
         by_cases hg : Flat p g
-        · rw [ite_eq_left hg, ite_eq_left (show (torusPlaquettes L p).2.holonomy g = 1 from hg),
+        · rw [ite_eq_left hg, ite_eq_left (show (squareTorusPlaquettes L p).2.holonomy g = 1 from
+            hg),
             hz, norm_mul, mul_pow, Complex.norm_real, Real.norm_eq_abs, sq_abs]
-        · rw [ite_eq_right hg, ite_eq_right (show ¬(torusPlaquettes L p).2.holonomy g = 1 from hg)]
+        · rw [ite_eq_right hg, ite_eq_right (show ¬(squareTorusPlaquettes L p).2.holonomy g = 1 from
+            hg)]
           simp
       have hz0 : 0 < ‖z‖ ^ 2 := by
         rw [h1] at hn
@@ -333,26 +337,25 @@ theorem exists_torusState {a b E₀ : ℝ} (ha : 0 < a)
 
 /-! ### The gauge transformations at a vertex of the plane -/
 
-/-- The second end of a link of the plane. -/
-def planeEnd (e : 𝔼) : ℤ × ℤ := if e.2 then (e.1.1, e.1.2 + 1) else (e.1.1 + 1, e.1.2)
+/-- The second end of a link, if `s` is the successor map of both coordinates. -/
+def planeEnd (s : Equiv.Perm ℤ) (e : 𝔼) : ℤ × ℤ :=
+  if e.2 then (e.1.1, s e.1.2) else (s e.1.1, e.1.2)
 
 /-- The gauge transformation by `k` at the vertex `v`: links that start at `v` are multiplied with
 `k` from the left, links that end at `v` with `k⁻¹` from the right. -/
-def vertexAct (v : ℤ × ℤ) (k : G) (x : 𝔼 → G) (e : 𝔼) : G :=
-  (if e.1 = v then k else 1) * x e * (if planeEnd e = v then k else 1)⁻¹
+def vertexAct (s : Equiv.Perm ℤ) (v : ℤ × ℤ) (k : G) (x : 𝔼 → G) (e : 𝔼) : G :=
+  (if e.1 = v then k else 1) * x e * (if planeEnd s e = v then k else 1)⁻¹
 
-/-- The four links at the vertex `v`. -/
-def vertexLinks (v : ℤ × ℤ) : Finset 𝔼 :=
-  {(v, false), (v, true), ((v.1 - 1, v.2), false), ((v.1, v.2 - 1), true)}
+variable {s : Equiv.Perm ℤ}
 
-theorem vertexAct_of_notMem {v : ℤ × ℤ} {e : 𝔼} (he : e ∉ vertexLinks v) (k : G) (x : 𝔼 → G) :
-    vertexAct v k x e = x e := by
+theorem vertexAct_of_notMem {v : ℤ × ℤ} {e : 𝔼} (he : e ∉ vertexLinks s v) (k : G) (x : 𝔼 → G) :
+    vertexAct s v k x e = x e := by
   obtain ⟨⟨i, j⟩, c⟩ := e
   obtain ⟨v₁, v₂⟩ := v
   have h1 : ¬((i, j) : ℤ × ℤ) = (v₁, v₂) := fun h ↦ he (by
     rw [h]
     cases c <;> simp [vertexLinks])
-  have h2 : ¬planeEnd ((i, j), c) = (v₁, v₂) := fun h ↦ he (by
+  have h2 : ¬planeEnd s ((i, j), c) = (v₁, v₂) := fun h ↦ he (by
     cases c
     · obtain ⟨h3, h4⟩ := Prod.ext_iff.1 h
       simp only [planeEnd, Bool.false_eq_true, ite_false] at h3 h4
@@ -362,55 +365,63 @@ theorem vertexAct_of_notMem {v : ℤ × ℤ} {e : 𝔼} (he : e ∉ vertexLinks 
       simp [vertexLinks, ← h3, ← h4])
   rw [vertexAct, ite_eq_right h1, ite_eq_right h2, one_mul, inv_one, mul_one]
 
+variable (s) in
 /-- **The gauge transformation by `k` at `v`** as an operator on the links at `v`. -/
 def vertexOp (v : ℤ × ℤ) (k : G) : ConfigL2 𝔼 G →L[ℂ] ConfigL2 𝔼 G :=
-  regionOperator (vertexLinks v) fun h h' ↦
-    if h' = valuesOn (vertexLinks v) (vertexAct v k (withValues (vertexLinks v) h 1)) then 1 else 0
+  regionOperator (vertexLinks s v) fun h h' ↦
+    if h' = valuesOn (vertexLinks s v) (vertexAct s v k (withValues (vertexLinks s v) h 1))
+      then 1 else 0
 
 theorem vertexOp_mem_region (v : ℤ × ℤ) (k : G) :
-    vertexOp v k ∈ (configNet 𝔼 G).region (vertexLinks v) := regionOperator_mem_region _
+    vertexOp s v k ∈ (configNet 𝔼 G).region (vertexLinks s v) := regionOperator_mem_region _
 
 theorem vertexOp_apply (v : ℤ × ℤ) (k : G) (f : ConfigL2 𝔼 G) (x : 𝔼 → G) :
-    vertexOp v k f x = f (vertexAct v k x) := by
+    vertexOp s v k f x = f (vertexAct s v k x) := by
   classical
   rw [vertexOp, regionOperator_apply]
   simp only [ite_mul, one_mul, zero_mul, sum_ite_eq', mem_univ, ite_true]
   refine congrArg f (funext fun e ↦ ?_)
-  by_cases he : e ∈ vertexLinks v
-  · have h1 : ∀ (h : {e // e ∈ vertexLinks v} → G) (y : 𝔼 → G),
-        withValues (vertexLinks v) h y e = h ⟨e, he⟩ := fun h y ↦
+  by_cases he : e ∈ vertexLinks s v
+  · have h1 : ∀ (h : {e // e ∈ vertexLinks s v} → G) (y : 𝔼 → G),
+        withValues (vertexLinks s v) h y e = h ⟨e, he⟩ := fun h y ↦
       congrFun (valuesOn_withValues h y) ⟨e, he⟩
     rw [h1]
-    change vertexAct v k _ e = _
+    change vertexAct s v k _ e = _
     rw [vertexAct, vertexAct, h1]
     rfl
   · rw [withValues_of_notMem _ _ he, vertexAct_of_notMem he]
 
-/-- **On the states of a large torus** it is the gauge transformation of the torus. -/
-theorem vertexOp_onPlane {w : ZMod L × ZMod L} (k : G)
-    (h1 : (torusShift L).symm (planeVertex L w).1 = (planeVertex L w).1 - 1)
-    (h2 : (torusShift L).symm (planeVertex L w).2 = (planeVertex L w).2 - 1)
-    (f : ((ZMod L × ZMod L) × Bool → G) → ℂ) :
-    vertexOp (planeVertex L w) k (onPlane f) =
+/-- The operator depends only on the predecessors of the coordinates of the vertex. -/
+theorem vertexOp_congr {s' : Equiv.Perm ℤ} {v : ℤ × ℤ} (h1 : s.symm v.1 = s'.symm v.1)
+    (h2 : s.symm v.2 = s'.symm v.2) (k : G) : vertexOp s v k = vertexOp s' v k := by
+  have h3 : ∀ e : 𝔼, planeEnd s e = v ↔ planeEnd s' e = v := fun e ↦ by
+    obtain ⟨⟨i, j⟩, c⟩ := e
+    cases c
+    · simp only [planeEnd, Bool.false_eq_true, ite_false, Prod.ext_iff, ← Equiv.eq_symm_apply, h1]
+    · simp only [planeEnd, ite_true, Prod.ext_iff, ← Equiv.eq_symm_apply, h2]
+  refine ContinuousLinearMap.ext fun f ↦ lp.ext (funext fun x ↦ ?_)
+  rw [vertexOp_apply, vertexOp_apply]
+  refine congrArg f (funext fun e ↦ ?_)
+  simp only [vertexAct, h3]
+
+/-- **On the states of the torus** it is the gauge transformation of the torus. -/
+theorem vertexOp_onPlane (w : ZMod L × ZMod L) (k : G) (f : ((ZMod L × ZMod L) × Bool → G) → ℂ) :
+    vertexOp (torusShift L) (planeVertex L w) k (onPlane f) =
       onPlane fun g ↦ f (gaugeAct (Λ := squareTorus L) (Pi.mulSingle w k) g) := by
   classical
   -- the ends of the links
   have hs : ∀ v : ZMod L × ZMod L, planeVertex L v = planeVertex L w ↔ v = w := fun v ↦
     (planeVertex L).injective.eq_iff
-  have ht1 : ∀ v : ZMod L × ZMod L, planeEnd (planeVertex L v, false) = planeVertex L w ↔
-      ((v.1 + 1, v.2) : ZMod L × ZMod L) = w := fun v ↦ by
-    rw [← hs, ← torusShift_planeVertex_fst, Prod.ext_iff, Prod.ext_iff,
-      ← Equiv.eq_symm_apply (torusShift L), h1]
-    simp only [planeEnd, Bool.false_eq_true, ite_false]
-    rw [eq_sub_iff_add_eq]
-  have ht2 : ∀ v : ZMod L × ZMod L, planeEnd (planeVertex L v, true) = planeVertex L w ↔
-      ((v.1, v.2 + 1) : ZMod L × ZMod L) = w := fun v ↦ by
-    rw [← hs, ← torusShift_planeVertex_snd, Prod.ext_iff, Prod.ext_iff,
-      ← Equiv.eq_symm_apply (torusShift L), h2]
-    simp only [planeEnd, ite_true]
-    rw [eq_sub_iff_add_eq]
+  have ht1 : ∀ v : ZMod L × ZMod L, planeEnd (torusShift L) (planeVertex L v, false) =
+      planeVertex L w ↔ ((v.1 + 1, v.2) : ZMod L × ZMod L) = w := fun v ↦ by
+    rw [← hs, ← torusShift_planeVertex_fst]
+    rfl
+  have ht2 : ∀ v : ZMod L × ZMod L, planeEnd (torusShift L) (planeVertex L v, true) =
+      planeVertex L w ↔ ((v.1, v.2 + 1) : ZMod L × ZMod L) = w := fun v ↦ by
+    rw [← hs, ← torusShift_planeVertex_snd]
+    rfl
   have key : ∀ (g : (ZMod L × ZMod L) × Bool → G) (e : (ZMod L × ZMod L) × Bool),
-      vertexAct (planeVertex L w) k (placeValues (planeLink L) g) (planeLink L e) =
+      vertexAct (torusShift L) (planeVertex L w) k (placeValues (planeLink L) g) (planeLink L e) =
         gaugeAct (Λ := squareTorus L) (Pi.mulSingle w k) g e := fun g e ↦ by
     obtain ⟨v, c⟩ := e
     rw [vertexAct, placeValues_apply, planeLink_apply]
@@ -426,20 +437,20 @@ theorem vertexOp_onPlane {w : ZMod L × ZMod L} (k : G)
       simp only [Pi.mulSingle_apply]
   -- the links at the vertex are links of the torus
   have hstar : ∀ y, (∀ e, planeLink L e ≠ y) →
-      y ∉ vertexLinks (planeVertex L w) := fun y hy hyS ↦ by
+      y ∉ vertexLinks (torusShift L) (planeVertex L w) := fun y hy hyS ↦ by
     simp only [vertexLinks, mem_insert, mem_singleton] at hyS
     rcases hyS with rfl | rfl | rfl | rfl
     · exact hy (w, false) rfl
     · exact hy (w, true) rfl
     · refine hy ((w.1 - 1, w.2), false) ?_
-      rw [planeLink_apply, ← torusShift_symm_planeVertex_fst, h1]
+      rw [planeLink_apply, ← torusShift_symm_planeVertex_fst]
     · refine hy ((w.1, w.2 - 1), true) ?_
-      rw [planeLink_apply, ← torusShift_symm_planeVertex_snd, h2]
+      rw [planeLink_apply, ← torusShift_symm_planeVertex_snd]
   refine lp.ext (funext fun x ↦ ?_)
   rw [vertexOp_apply]
   by_cases hx : ∃ g, placeValues (planeLink L) g = x
   · obtain ⟨g, rfl⟩ := hx
-    have h3 : vertexAct (planeVertex L w) k (placeValues (planeLink L) g) =
+    have h3 : vertexAct (torusShift L) (planeVertex L w) k (placeValues (planeLink L) g) =
         placeValues (planeLink L) (gaugeAct (Λ := squareTorus L) (Pi.mulSingle w k) g) :=
       funext fun y ↦ by
       by_cases hy : ∃ e, planeLink L e = y
@@ -487,13 +498,15 @@ a large torus. -/
 theorem inner_relabel_onPlane {S : Finset 𝔼} {X : ConfigL2 𝔼 G →L[ℂ] ConfigL2 𝔼 G}
     (hX : X ∈ (configNet 𝔼 G).region S) {z : ℤ × ℤ}
     (hS : ∀ e ∈ S, 2 * (Z2.linkDistance e + z.1.natAbs + z.2.natAbs) < L)
-    {f : ((ZMod L × ZMod L) × Bool → G) → ℂ} (hf : ∀ w g, f (g ∘ linkShift w) = f g) :
+    {f : ((ZMod L × ZMod L) × Bool → G) → ℂ} (hf : ∀ w g, f (g ∘ SquareTorus.linkTranslation w) = f
+        g) :
     ⟪onPlane f, relabelOperator (planeShift z) X (onPlane f)⟫_ℂ =
       ⟪onPlane f, X (onPlane f)⟫_ℂ := by
   classical
   set w : ZMod L × ZMod L := ((z.1 : ZMod L), (z.2 : ZMod L)) with hw
   -- the links of `S` on the torus
-  have key : ∀ s ∈ S, ∃ l, planeLink L l = s ∧ planeLink L (linkShift w l) = planeShift z s := by
+  have key : ∀ s ∈ S, ∃ l, planeLink L l = s ∧ planeLink L (SquareTorus.linkTranslation w l) =
+      planeShift z s := by
     rintro ⟨x, i⟩ hs
     have h1 := hS _ hs
     rw [Z2.linkDistance] at h1
@@ -508,20 +521,22 @@ theorem inner_relabel_onPlane {S : Finset 𝔼} {X : ConfigL2 𝔼 G →L[ℂ] C
         refine Prod.ext ?_ ?_ <;> simp [hw]
       rw [h2, planeLink_apply, planeVertex_intCast (by rw [Prod.fst_add]; omega)
         (by rw [Prod.snd_add]; omega)]
-  have hiff : ∀ l, (planeShift z).symm (planeLink L (linkShift w l)) ∈ S ↔ planeLink L l ∈ S :=
+  have hiff : ∀ l, (planeShift z).symm (planeLink L (SquareTorus.linkTranslation w l)) ∈ S ↔
+      planeLink L l ∈ S :=
     fun l ↦ by
       constructor
       · intro h
         obtain ⟨l', h1, h2⟩ := key _ h
         rw [Equiv.apply_symm_apply] at h2
-        obtain rfl := (linkShift w).injective ((planeLink L).injective h2)
+        obtain rfl := (SquareTorus.linkTranslation w).injective ((planeLink L).injective h2)
         rwa [h1]
       · intro h
         obtain ⟨l', h1, h2⟩ := key _ h
         rw [← (planeLink L).injective h1, h2, Equiv.symm_apply_apply]
         exact h
   have hval : ∀ l, planeLink L l ∈ S →
-      (planeShift z).symm (planeLink L (linkShift w l)) = planeLink L l := fun l h ↦ by
+      (planeShift z).symm (planeLink L (SquareTorus.linkTranslation w l)) = planeLink L l := fun l h
+          ↦ by
     obtain ⟨l', h1, h2⟩ := key _ h
     rw [← (planeLink L).injective h1, h2, Equiv.symm_apply_apply, h1]
   -- the two sums over the configurations
@@ -532,17 +547,19 @@ theorem inner_relabel_onPlane {S : Finset 𝔼} {X : ConfigL2 𝔼 G →L[ℂ] C
       ∑ g, (starRingEnd ℂ) (f g) * F (placeValues (planeLink L) g) := fun F ↦ by
     rw [onPlane, inner_finiteL2_left]
     rfl
-  rw [hsum, hsum, ← Equiv.sum_comp (Equiv.arrowCongr (linkShift w).symm (Equiv.refl G))
+  rw [hsum, hsum, ← Equiv.sum_comp (Equiv.arrowCongr (SquareTorus.linkTranslation w).symm
+      (Equiv.refl G))
     fun g ↦ (starRingEnd ℂ) (f g) *
       regionOperator S A (onPlane f) (placeValues (planeLink L) g)]
   refine sum_congr rfl fun g _ ↦ ?_
-  change _ = (starRingEnd ℂ) (f (g ∘ linkShift w)) *
-    regionOperator S A (onPlane f) (placeValues (planeLink L) (g ∘ linkShift w))
+  change _ = (starRingEnd ℂ) (f (g ∘ SquareTorus.linkTranslation w)) *
+    regionOperator S A (onPlane f) (placeValues (planeLink L) (g ∘ SquareTorus.linkTranslation w))
   rw [hf]
   congr 1
   rw [relabelOperator_apply, regionOperator_apply, regionOperator_apply]
   have h1 : valuesOn S (placeValues (planeLink L) g ∘ planeShift z) =
-      valuesOn S (placeValues (planeLink L) (g ∘ linkShift w)) := funext fun ⟨s, hs⟩ ↦ by
+      valuesOn S (placeValues (planeLink L) (g ∘ SquareTorus.linkTranslation w)) := funext fun ⟨s,
+          hs⟩ ↦ by
     obtain ⟨l, h2, h3⟩ := key s hs
     change placeValues (planeLink L) g (planeShift z s) = placeValues (planeLink L) _ s
     rw [← h3, placeValues_apply, ← h2, placeValues_apply]
@@ -568,8 +585,8 @@ theorem inner_relabel_onPlane {S : Finset 𝔼} {X : ConfigL2 𝔼 G →L[ℂ] C
         exact hy _ h4
       rw [withValues_of_notMem _ _ h3, placeValues_of_notMem _ _ hy, Function.comp_apply,
         Equiv.apply_symm_apply, placeValues_of_notMem _ _ hy]
-  have h3 : withValues S h' (placeValues (planeLink L) (g ∘ linkShift w)) =
-      placeValues (planeLink L) (g₁ ∘ linkShift w) := funext fun y ↦ by
+  have h3 : withValues S h' (placeValues (planeLink L) (g ∘ SquareTorus.linkTranslation w)) =
+      placeValues (planeLink L) (g₁ ∘ SquareTorus.linkTranslation w) := funext fun y ↦ by
     by_cases hy : ∃ l, planeLink L l = y
     · obtain ⟨l, rfl⟩ := hy
       rw [placeValues_apply, Function.comp_apply, hg₁]

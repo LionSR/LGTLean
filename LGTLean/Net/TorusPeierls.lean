@@ -3,6 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import LGTLean.Net.Elementary
 import LGTLean.Net.PlaneContours
 import LGTLean.Net.StaggeredDensity
 import LGTLean.Net.TorusReflection
@@ -79,22 +80,6 @@ theorem corner_flipAt_of_false {e : Fin D → Bool} {i : Fin D} (h : e i = false
   · subst hj
     simp [corner, flipAt, h]
   · simp [corner, flipAt, hj]
-
-theorem flipAt_flipAt (i : Fin D) (e : Fin D → Bool) : flipAt i (flipAt i e) = e := by
-  simp [flipAt]
-
-theorem flipAt_comm (i j : Fin D) (e : Fin D → Bool) :
-    flipAt i (flipAt j e) = flipAt j (flipAt i e) := by
-  by_cases h : i = j
-  · rw [h]
-  · funext k
-    by_cases h1 : k = i
-    · subst h1
-      simp [flipAt, h]
-    · by_cases h2 : k = j
-      · subst h2
-        simp [flipAt, h1]
-      · simp [flipAt, h1, h2]
 
 /-- A bad cube contains a bad link. -/
 theorem IsBadCube.exists_mem [NeZero L] {n : (Fin D → ZMod L) → Fin (N + 1)} {x : Fin D → ZMod L}

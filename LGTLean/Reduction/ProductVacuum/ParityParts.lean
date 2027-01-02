@@ -42,42 +42,35 @@ def parityOn {𝔼 κ : Type*} (p : 𝔼 → κ → ZMod 2) (A : Finset 𝔼) (x
 `S`. -/
 def parityPart (S Q : Finset 𝔼) (O : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) :
     ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ :=
-  ∑ A ∈ S.powerset, ((2 : ℂ) ^ S.card)⁻¹ • (sign ((A ∩ Q).card : ZMod 2) •
+  ∑ A ∈ S.powerset, ((2 : ℂ) ^ S.card)⁻¹ • (paritySign ((A ∩ Q).card : ZMod 2) •
     (signOp (parityOn p A) * O * signOp (parityOn p A)))
 
 variable {p} {S Q : Finset 𝔼} {O : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ}
-
-omit [Fintype 𝔼] [DecidableEq 𝔼] in
-theorem sign_sum {ι : Type*} (s : Finset ι) (f : ι → ZMod 2) :
-    sign (∑ i ∈ s, f i) = ∏ i ∈ s, sign (f i) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert i s hi ih => rw [Finset.sum_insert hi, Finset.prod_insert hi, sign_add, ih]
 
 /-- The matrix elements of the part. -/
 theorem parityPart_apply (x y : 𝔼 → κ) : parityPart p S Q O (ketL2 y) x =
     if ∀ e ∈ S, p e (x e) = p e (y e) + (if e ∈ Q then 1 else 0) then O (ketL2 y) x else 0 := by
   have h1 : parityPart p S Q O (ketL2 y) x = (∑ A ∈ S.powerset, ((2 : ℂ) ^ S.card)⁻¹ *
-      ∏ e ∈ A, sign ((if e ∈ Q then 1 else 0) + (p e (x e) + p e (y e)))) * O (ketL2 y) x := by
+      ∏ e ∈ A, paritySign ((if e ∈ Q then 1 else 0) + (p e (x e) + p e (y e)))) *
+        O (ketL2 y) x := by
     rw [parityPart, _root_.sum_apply, lp.coeFn_sum, Finset.sum_apply, Finset.sum_mul]
     refine Finset.sum_congr rfl fun A _ ↦ ?_
-    change ((2 : ℂ) ^ S.card)⁻¹ * (sign _ * (signOp (parityOn p A) * O *
+    change ((2 : ℂ) ^ S.card)⁻¹ * (paritySign _ * (signOp (parityOn p A) * O *
       signOp (parityOn p A)) (ketL2 y) x) = _
-    rw [signOp_mul_mul_apply, ← sign_sum, Finset.sum_add_distrib, Finset.sum_add_distrib,
-      sign_add (∑ e ∈ A, if e ∈ Q then (1 : ZMod 2) else 0)]
+    rw [signOp_mul_mul_apply, ← paritySign_sum, Finset.sum_add_distrib, Finset.sum_add_distrib,
+      paritySign_add (∑ e ∈ A, if e ∈ Q then (1 : ZMod 2) else 0)]
     have h2 : (∑ e ∈ A, if e ∈ Q then (1 : ZMod 2) else 0) = ((A ∩ Q).card : ZMod 2) := by
       rw [← Finset.sum_filter, Finset.filter_mem_eq_inter, Finset.sum_const, nsmul_eq_mul, mul_one]
     rw [h2]
     simp only [parityOn]
     ring
   rw [h1, ← Finset.mul_sum, ← Finset.prod_one_add]
-  have h3 (a b c : ZMod 2) : 1 + sign (c + (a + b)) = if a = b + c then 2 else 0 := by
+  have h3 (a b c : ZMod 2) : 1 + paritySign (c + (a + b)) = if a = b + c then 2 else 0 := by
     have key : ∀ a b c : ZMod 2, c + (a + b) = if a = b + c then 0 else 1 := by decide
     rw [key]
     split_ifs
-    · rw [sign_zero]; norm_num
-    · rw [sign_one]; norm_num
+    · rw [paritySign_zero]; norm_num
+    · rw [paritySign_one]; norm_num
   simp only [h3]
   split_ifs with h
   · rw [Finset.prod_congr rfl fun e he ↦ ite_eq_left (h e he), Finset.prod_const,
@@ -130,7 +123,7 @@ theorem norm_parityPart_le : ‖parityPart p S Q O‖ ≤ ‖O‖ := by
     have h1 : ‖((2 : ℂ) ^ S.card)⁻¹‖ = ((2 : ℝ) ^ S.card)⁻¹ := by simp
     rw [h1]
     refine mul_le_mul_of_nonneg_left ((norm_smul_le _ _).trans ?_) (by positivity)
-    rw [norm_sign, one_mul]
+    rw [norm_paritySign, one_mul]
     refine (norm_mul_le _ _).trans ((mul_le_mul (norm_mul_le _ _) (norm_signOp_le_one _)
       (norm_nonneg _) (by positivity)).trans ?_)
     rw [mul_one]
@@ -217,7 +210,8 @@ theorem signOp_mul_parityPart_mem (hO : O ∈ fermionRegion p r S) (hQ : Q ⊆ S
     · rw [(ZMod.natCast_eq_one_iff_odd).2 h7, one_mul]
     · rw [(ZMod.natCast_eq_zero_iff_even).2 (Nat.not_odd_iff_even.1 h7), zero_mul]
   have h3 (x y : 𝔼 → κ) : (signOp (parityOn p (stringSites r S Q)) * parityPart p S Q O)
-      (ketL2 y) x = sign (parityOn p (stringSites r S Q) x) * parityPart p S Q O (ketL2 y) x :=
+      (ketL2 y) x =
+        paritySign (parityOn p (stringSites r S Q) x) * parityPart p S Q O (ketL2 y) x :=
     signOp_apply _ _ x
   rw [mem_configNet_region_iff]
   simp only [h3, parityPart_apply]

@@ -3,8 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Models.YangMills.FermionSign
-import LGTLean.Models.YangMills.SignCharacters
+import LGTLean.Gauge.Z2Characters
 import LGTLean.Net.BranchEntropy
 import LGTLean.Reduction.BoxEntropyBasis
 import LGTLean.Reduction.PositionParity
@@ -24,7 +23,7 @@ has at least the entropy of `Ψ`, since measurements on the two sides do not inc
 of a site.
 -/
 
-open ManyBody LGT.FluxTail LGT.LocalCutoff LGT.BoxEntropy LGT.YangMills.MatterSites
+open ManyBody LGT.FluxTail LGT.LocalCutoff LGT.BoxEntropy LGT.Z2Chains
 open scoped lp InnerProductSpace ENNReal
 
 noncomputable section

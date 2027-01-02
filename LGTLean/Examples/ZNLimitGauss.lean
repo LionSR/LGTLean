@@ -28,7 +28,7 @@ is carried into the `ℤ_N` sector. Conversely, on the window `|l_e| ≤ M` the 
 `2 |E| M`, so for `2 |E| M + |q_v| < N` a flux of the window whose reduction satisfies the `ℤ_N`
 Gauss law satisfies the `U(1)` one (`LGT.ZNLimit.divergence_eq_of_reduce`): the projection of a
 low-energy trial space of the `ℤ_N` sector onto the window of centred representatives, which the
-confinement of `LGTLean.Examples.ZNLimitConfinement` controls uniformly in `N`, lifts to the
+confinement of `LGTLean.Models.PureFlux.ZNLimitConfinement` controls uniformly in `N`, lifts to the
 `U(1)` sector. The variational comparison of `LGTLean.Examples.ZNLimitSpectrum` is stated for
 any sets of basis states compatible in these two ways
 (`LGT.ZNLimit.tendsto_minMaxValue_hamiltonianZN_of_compatible`), and applies.

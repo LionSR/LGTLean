@@ -53,6 +53,8 @@ namespace LGT
 
 namespace QuantumLink
 
+open AbelianDuality (TorusLink)
+
 /-- **The link of the quantum link model with spin `1/2`**: the flux `0` for spin down and `1` for
 spin up, the electric field `S³` plus `1/2`, and the link variable `S⁺`. This is the link
 `LGT.FluxLink.weighted` on the fluxes `0` and `1` with weight one, on the basis `Bool`. Source:
@@ -130,64 +132,59 @@ end System
 
 variable {M N : ℕ}
 
-/-- **The links of the torus** of dimensions `M × N`: `(r, false)` from `r` to `r + x` and
-`(r, true)` from `r` to `r + y`. -/
-abbrev Link (M N : ℕ) : Type :=
-  (ZMod M × ZMod N) × Bool
-
 /-- **The states of the model**: the functions of the link configuration. -/
 abbrev State (M N : ℕ) : Type :=
-  (Link M N → Bool) →₀ ℂ
+  (TorusLink M N → Bool) →₀ ℂ
 
 /-- **The electric field circulates counterclockwise** around the plaquette with lower left corner
 `r`. -/
-def IsCounterclockwise (r : ZMod M × ZMod N) (s : Link M N → Bool) : Prop :=
+def IsCounterclockwise (r : ZMod M × ZMod N) (s : TorusLink M N → Bool) : Prop :=
   s (r, false) = true ∧ s ((r.1 + 1, r.2), true) = true ∧
     s ((r.1, r.2 + 1), false) = false ∧ s (r, true) = false
 
 /-- **The electric field circulates clockwise** around the plaquette with lower left corner
 `r`. -/
-def IsClockwise (r : ZMod M × ZMod N) (s : Link M N → Bool) : Prop :=
+def IsClockwise (r : ZMod M × ZMod N) (s : TorusLink M N → Bool) : Prop :=
   s (r, false) = false ∧ s ((r.1 + 1, r.2), true) = false ∧
     s ((r.1, r.2 + 1), false) = true ∧ s (r, true) = true
 
-instance (r : ZMod M × ZMod N) (s : Link M N → Bool) : Decidable (IsCounterclockwise r s) :=
+instance (r : ZMod M × ZMod N) (s : TorusLink M N → Bool) : Decidable (IsCounterclockwise r s) :=
   inferInstanceAs (Decidable (_ ∧ _))
 
-instance (r : ZMod M × ZMod N) (s : Link M N → Bool) : Decidable (IsClockwise r s) :=
+instance (r : ZMod M × ZMod N) (s : TorusLink M N → Bool) : Decidable (IsClockwise r s) :=
   inferInstanceAs (Decidable (_ ∧ _))
 
 /-- **A plaquette is flippable** if the electric field circulates around it. Source:
 arXiv:2202.03451v3, `fig:plaq`. -/
-def IsFlippable (r : ZMod M × ZMod N) (s : Link M N → Bool) : Prop :=
+def IsFlippable (r : ZMod M × ZMod N) (s : TorusLink M N → Bool) : Prop :=
   IsCounterclockwise r s ∨ IsClockwise r s
 
-instance (r : ZMod M × ZMod N) (s : Link M N → Bool) : Decidable (IsFlippable r s) :=
+instance (r : ZMod M × ZMod N) (s : TorusLink M N → Bool) : Decidable (IsFlippable r s) :=
   inferInstanceAs (Decidable (_ ∨ _))
 
-theorem IsCounterclockwise.not_isClockwise {r : ZMod M × ZMod N} {s : Link M N → Bool}
+theorem IsCounterclockwise.not_isClockwise {r : ZMod M × ZMod N} {s : TorusLink M N → Bool}
     (h : IsCounterclockwise r s) : ¬IsClockwise r s := fun h' ↦ by
   simp [IsClockwise, h.1] at h'
 
 /-- **The reversal of the four links of a plaquette.** -/
-def flip (r : ZMod M × ZMod N) (s : Link M N → Bool) : Link M N → Bool := fun e ↦
+def flip (r : ZMod M × ZMod N) (s : TorusLink M N → Bool) : TorusLink M N → Bool := fun e ↦
   if e = (r, false) ∨ e = ((r.1 + 1, r.2), true) ∨ e = ((r.1, r.2 + 1), false) ∨ e = (r, true)
     then !s e else s e
 
-theorem flip_flip (r : ZMod M × ZMod N) (s : Link M N → Bool) : flip r (flip r s) = s := by
+theorem flip_flip (r : ZMod M × ZMod N) (s : TorusLink M N → Bool) : flip r (flip r s) = s := by
   funext e
   simp only [flip]
   split_ifs <;> simp
 
-theorem isClockwise_flip {r : ZMod M × ZMod N} {s : Link M N → Bool} :
+theorem isClockwise_flip {r : ZMod M × ZMod N} {s : TorusLink M N → Bool} :
     IsClockwise r (flip r s) ↔ IsCounterclockwise r s := by
   simp [IsClockwise, IsCounterclockwise, flip]
 
-theorem isCounterclockwise_flip {r : ZMod M × ZMod N} {s : Link M N → Bool} :
+theorem isCounterclockwise_flip {r : ZMod M × ZMod N} {s : TorusLink M N → Bool} :
     IsCounterclockwise r (flip r s) ↔ IsClockwise r s := by
   simp [IsClockwise, IsCounterclockwise, flip]
 
-theorem isFlippable_flip {r : ZMod M × ZMod N} {s : Link M N → Bool} :
+theorem isFlippable_flip {r : ZMod M × ZMod N} {s : TorusLink M N → Bool} :
     IsFlippable r (flip r s) ↔ IsFlippable r s := by
   rw [IsFlippable, isCounterclockwise_flip, isClockwise_flip, IsFlippable, or_comm]
 
@@ -229,7 +226,7 @@ def potential : Module.End ℂ (State M N) :=
   ∑ r, potPlaquette r
 
 /-- **The electric field** `E = S³` of a link. Source: arXiv:2311.06773v1, line 173. -/
-def electricField (e : Link M N) : Module.End ℂ (State M N) :=
+def electricField (e : TorusLink M N) : Module.End ℂ (State M N) :=
   diagEnd fun s ↦ if s e then 1 / 2 else -1 / 2
 
 /-- **The Gauss law operator** `G_r = Σ_μ (E_{r,μ} - E_{r-μ,μ})`. Source: arXiv:2311.06773v1,
@@ -244,7 +241,7 @@ def winding (μ : Bool) : Module.End ℂ (State M N) :=
 
 omit [NeZero M] [NeZero N] in
 /-- The reversal of all links. -/
-def reverseAll : (Link M N → Bool) ≃ (Link M N → Bool) :=
+def reverseAll : (TorusLink M N → Bool) ≃ (TorusLink M N → Bool) :=
   Equiv.piCongrRight fun _ ↦ Bool.involutive_not.toPerm
 
 /-- **The charge conjugation**, which reverses the electric field of every link. Source:
@@ -258,7 +255,7 @@ section Fact
 
 variable [Fact (1 < M)] [Fact (1 < N)]
 
-theorem plaquetteOp_single (r : ZMod M × ZMod N) (s : Link M N → Bool) (a : ℂ) :
+theorem plaquetteOp_single (r : ZMod M × ZMod N) (s : TorusLink M N → Bool) (a : ℂ) :
     plaquetteOp r (Finsupp.single s a) =
       Finsupp.single (flip r s) (if IsClockwise r s then a else 0) := by
   have h : plaquetteOp r (Finsupp.single s a) =
@@ -288,7 +285,7 @@ theorem plaquetteOp_single (r : ZMod M × ZMod N) (s : Link M N → Bool) (a : �
     simp only [IsClockwise] at hc
     split_ifs <;> simp_all
 
-theorem plaquetteOpRev_single (r : ZMod M × ZMod N) (s : Link M N → Bool) (a : ℂ) :
+theorem plaquetteOpRev_single (r : ZMod M × ZMod N) (s : TorusLink M N → Bool) (a : ℂ) :
     plaquetteOpRev r (Finsupp.single s a) =
       Finsupp.single (flip r s) (if IsCounterclockwise r s then a else 0) := by
   have h : plaquetteOpRev r (Finsupp.single s a) =
@@ -321,7 +318,7 @@ theorem plaquetteOpRev_single (r : ZMod M × ZMod N) (s : Link M N → Bool) (a 
 
 /-- **The kinetic operator of a plaquette** reverses its links if it is flippable and annihilates
 the other configurations. Source: arXiv:2202.03451v3, `fig:plaq`. -/
-theorem kinPlaquette_single (r : ZMod M × ZMod N) (s : Link M N → Bool) (a : ℂ) :
+theorem kinPlaquette_single (r : ZMod M × ZMod N) (s : TorusLink M N → Bool) (a : ℂ) :
     kinPlaquette r (Finsupp.single s a) =
       Finsupp.single (flip r s) (if IsFlippable r s then a else 0) := by
   rw [kinPlaquette, LinearMap.add_apply, plaquetteOp_single, plaquetteOpRev_single,
@@ -332,7 +329,7 @@ theorem kinPlaquette_single (r : ZMod M × ZMod N) (s : Link M N → Bool) (a : 
   · simp [IsFlippable, h]
 
 /-- The kinetic operator of a plaquette on a wave function. -/
-theorem kinPlaquette_apply (r : ZMod M × ZMod N) (ψ : State M N) (s : Link M N → Bool) :
+theorem kinPlaquette_apply (r : ZMod M × ZMod N) (ψ : State M N) (s : TorusLink M N → Bool) :
     kinPlaquette r ψ s = if IsFlippable r s then ψ (flip r s) else 0 := by
   induction ψ using Finsupp.induction_linear with
   | zero => simp
@@ -349,14 +346,14 @@ theorem kinPlaquette_apply (r : ZMod M × ZMod N) (ψ : State M N) (s : Link M N
 
 /-- **The potential operator of a plaquette** is the projection on the configurations in which it
 is flippable. Source: arXiv:2311.06773v1, lines 180–185. -/
-theorem potPlaquette_apply (r : ZMod M × ZMod N) (ψ : State M N) (s : Link M N → Bool) :
+theorem potPlaquette_apply (r : ZMod M × ZMod N) (ψ : State M N) (s : TorusLink M N → Bool) :
     potPlaquette r ψ s = if IsFlippable r s then ψ s else 0 := by
   rw [potPlaquette, pow_two, mul_apply_eq_comp, kinPlaquette_apply, kinPlaquette_apply]
   simp only [isFlippable_flip, flip_flip]
   split_ifs <;> rfl
 
 /-- The kinetic operator on a wave function. -/
-theorem kinetic_apply (ψ : State M N) (s : Link M N → Bool) :
+theorem kinetic_apply (ψ : State M N) (s : TorusLink M N → Bool) :
     kinetic M N ψ s = -∑ r, if IsFlippable r s then ψ (flip r s) else 0 := by
   simp only [kinetic, LinearMap.neg_apply, LinearMap.sum_apply, Finsupp.neg_apply,
     Finsupp.finsetSum_apply, kinPlaquette_apply]
@@ -365,12 +362,12 @@ end Fact
 
 omit [NeZero M] [NeZero N] in
 /-- The charge conjugation on a wave function. -/
-theorem chargeConj_apply (ψ : State M N) (s : Link M N → Bool) :
+theorem chargeConj_apply (ψ : State M N) (s : TorusLink M N → Bool) :
     chargeConj ψ s = ψ fun e ↦ !s e :=
   rfl
 
 omit [NeZero M] [NeZero N] in
-theorem electricField_apply (e : Link M N) (ψ : State M N) (s : Link M N → Bool) :
+theorem electricField_apply (e : TorusLink M N) (ψ : State M N) (s : TorusLink M N → Bool) :
     electricField e ψ s = (if s e then 1 / 2 else -1 / 2) * ψ s :=
   diagEnd_apply _ _ _
 

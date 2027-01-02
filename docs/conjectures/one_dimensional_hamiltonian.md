@@ -84,7 +84,9 @@ multiplication with `A + B`. It is injective, because the naive basis is linearl
 `(n+1) - n = 1`. For `n = 0` the operator is zero on a space of dimension one. In particular the whole claim holds in sectors of dimension at most two
 (`finrank_sector_inf_eigenspace_le_one`).
 
-**Nondegeneracy of the positive eigenvalues is open.** Computation only, with the matrix elements of
+**Nondegeneracy of every positive eigenvalue is also proved in Lean.** See
+[the proof](seventh_casimir_proof.md) and `LGT.SU3Vertex.finrank_sector_inf_seventh_eigenspace_le_one`.
+The following earlier computations used the matrix elements of
 arXiv:2512.11796, which reproduce the printed spectra of the sectors 111111, 222222 and 212121:
 
 * no degenerate sector was found among random sectors of dimensions 3 to 7 and 9;

@@ -299,6 +299,9 @@ theorem exists_peps_of_gapped (K : Type) [Fintype K] [DecidableEq K] (hK : 2 ≤
   · rw [h7, rectangleAreaLawState_blockVector]
     exact groundSpace_reindex_eq_span _ hχ.groundSpace_eq
 
+/-- The position of a link: the vertex where it begins. -/
+def linkPos {L : ℕ} (e : Link L) : ↥(rectangularDomain L L) := rectangleSiteEquiv L L e.1
+
 end PlanarLinks
 
 end LGT

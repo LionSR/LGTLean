@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Models.PureGauge.MagneticGroundSpace
-import LGTLean.Reduction.GroupFourierNorm
+import LGTLean.Net.GroupFourierNorm
 
 /-!
 # The Fourier algebra norm of a function of the holonomy

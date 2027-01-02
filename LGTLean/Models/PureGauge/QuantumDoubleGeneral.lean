@@ -533,9 +533,13 @@ def squareTorusFundamentalGroupEquiv :
       have h := winding_windingConfig (L := L) (PresentedGroup.of ((0 : Fin 1), false) :
         SurfaceGroup 1) (PresentedGroup.of (0, true))
       simp only [winding, Prod.ext_iff] at h
+      have hcfg : (fun e ↦ squareTorusToSurface L (PresentedGroup.of e)) =
+          windingConfig (PresentedGroup.of ((0 : Fin 1), false) : SurfaceGroup 1)
+            (PresentedGroup.of (0, true)) :=
+        funext fun e ↦ FundamentalGroup.homEquiv_symm_apply_of _ _ _ e
       cases b <;>
         simp [surfaceToSquareTorus, surfaceTupleEquivHom, ofTuple, winding, map_rowHol,
-          map_colHol, squareTorusToSurface, squareTorusGens, h.1, h.2])
+          map_colHol, squareTorusGens, hcfg, h.1, h.2])
 
 variable (L) in
 /-- **Refinement in genus one**: the fundamental groups of the `L × L` square torus and of the

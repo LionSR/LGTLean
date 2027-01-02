@@ -6,6 +6,7 @@ Authors: LGTLean contributors
 import LGTLean.Net.LocalIntertwiner
 import LGTLean.Net.LocalOperatorEntropy
 import TNLean.PEPS.AreaLaw.AreaLawExplicitConstant
+import QICLean.Analysis.FunctionalCalculus.ModularExpectation
 
 /-!
 # The area law for several vacua that a local observable distinguishes
@@ -333,7 +334,7 @@ theorem exists_vector_near_vacuum (hq : 1 ≤ q) {J Δ ε : ℝ} (hJ : 0 ≤ J) 
     have h2 : ‖((m j : ℝ) : ℂ)‖ ≤ 1 := by
       rw [← h1]
       refine (norm_inner_le_norm _ _).trans ?_
-      have h3 := norm_toEuclideanLin_le A (v j)
+      have h3 := Entropy.norm_toEuclideanLin_le A (v j)
       rw [hv1, mul_one] at h3
       rw [hv1, one_mul]
       exact h3.trans hA1

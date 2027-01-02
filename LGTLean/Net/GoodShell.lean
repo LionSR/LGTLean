@@ -98,10 +98,6 @@ theorem exists_hull (E : Set (BoxLink n)) : ∃ lo hi : Fin 3 → ℕ, E ⊆ lin
       dsimp only at h3
       omega
 
-theorem reflTransGen_joined_symm {A : Set (BoxLink n)} {x y : BoxVertex n}
-    (h : ReflTransGen (Joined linkSrc linkDst A) x y) :
-    ReflTransGen (Joined linkSrc linkDst A) y x := reflTransGen_symm h
-
 theorem connected_of_mem_ends {A : Set (BoxLink n)} {x y : BoxVertex n}
     (h : y ∈ ends linkSrc linkDst (linkCluster A x)) :
     ReflTransGen (Joined linkSrc linkDst A) x y := by
@@ -111,7 +107,7 @@ theorem connected_of_mem_ends {A : Set (BoxLink n)} {x y : BoxVertex n}
 
 theorem linkCluster_eq {A : Set (BoxLink n)} {x y : BoxVertex n}
     (h : ReflTransGen (Joined linkSrc linkDst A) x y) : linkCluster A x = linkCluster A y :=
-  Set.ext fun _ ↦ and_congr_right fun _ ↦ ⟨(reflTransGen_joined_symm h).trans, h.trans⟩
+  Set.ext fun _ ↦ and_congr_right fun _ ↦ ⟨(reflTransGen_symm h).trans, h.trans⟩
 
 /-- Two clusters are equal or have no common vertex. -/
 theorem linkCluster_disjoint {A : Set (BoxLink n)} {x y : BoxVertex n}
@@ -364,7 +360,7 @@ theorem groupSpan_inf_le_of_isGood (G : Type*) [AddCommGroup G]
   have hreach : ∀ {x y : BoxVertex n}, y ∈ ends linkSrc linkDst (linkCluster A x) →
       (Reached lo hi lo' hi' A D (.inl x) ↔ Reached lo hi lo' hi' A D (.inl y)) := fun h ↦
     ⟨fun g ↦ g.of_connected (connected_of_mem_ends h),
-      fun g ↦ g.of_connected (reflTransGen_joined_symm (connected_of_mem_ends h))⟩
+      fun g ↦ g.of_connected (reflTransGen_symm (connected_of_mem_ends h))⟩
   have hTA : ∀ x, linkCluster A x ⊆ A := fun x l hl ↦ hl.1
   have hself : ∀ l ∈ A, l ∈ linkCluster A (linkSrc l) := fun l hl ↦ ⟨hl, .refl⟩
   have hNr : ∀ x ∈ ends linkSrc linkDst N, Reached lo hi lo' hi' A D (.inl x) := by
@@ -435,7 +431,7 @@ theorem groupSpan_inf_le_of_isGood (G : Type*) [AddCommGroup G]
         simp only [Set.mem_iUnion]
         refine ⟨linkCluster A (linkSrc l), mem_filter.2 ⟨mem_image_of_mem _ (mem_univ _),
           Set.disjoint_left.2 fun l' hl' h ↦ hl.2 ⟨hlA, ?_⟩⟩, hself l hlA⟩
-        exact h.2.of_connected (reflTransGen_joined_symm hl'.2)
+        exact h.2.of_connected (reflTransGen_symm hl'.2)
       · exact .inl fun h ↦ hlK h.1
     refine (GroupChains.cycles_mono _ _ h1).trans
       ((GroupChains.cycles_attached_le _ _ J' _ (D := Dh) (fun T _ ↦ ?_)

@@ -8,6 +8,7 @@ import LGTLean.Examples.FreeVertexCoefficients
 import LGTLean.Examples.FreeVertexSecondOrder
 import LGTLean.Examples.FreeVertexTorus
 import LGTLean.Examples.MasslessVacuaTorus
+import LGTLean.Gauge.Z2Chains
 
 /-!
 # The densities of quark matter in `SU(N)` at strong coupling
@@ -53,6 +54,7 @@ energies `LGT.YangMills.quarkEnergy` is in `LGTLean/Examples/QuarkMatterPhases.l
 are those of strong coupling at a fixed lattice spacing; nothing is claimed on the continuum limit.
 -/
 
+open LGT.Z2Chains (oneBit)
 open ManyBody MeasureTheory LGT.FluxTail LGT.LocalCutoff LGT.PatternGap LGT.ProductVacuum
 open Matrix (specialUnitaryGroup)
 open scoped lp TensorProduct InnerProductSpace
@@ -334,7 +336,7 @@ theorem IsQuarkLinkBasis.exists_linkEnergy {N : ℕ}
   intro d hd L _ hL3 r a₀ M θ τ m β t ha₀ hM hθ hm hβ hβt ht hτ hle
   have : NeZero d := ⟨by omega⟩
   have : Nontrivial (Fin N) := Fin.nontrivial_iff_two_le.2 (by omega)
-  have hU := specialUnitaryHom_mem_unitaryGroup (n := Fin N)
+  have hU := specialUnitaryHom_mem (n := Fin N)
   have hl := fun g ↦ (hb.isAdjoint_translations g).1
   have hr := fun g ↦ (hb.isAdjoint_translations g).2
   have hN' : (3 : ℝ) ≤ N := by exact_mod_cast hN
@@ -413,12 +415,12 @@ theorem IsQuarkLinkBasis.exists_linkEnergy {N : ℕ}
   have hΛ := eq_of_ends_torus (s := s) (d := d) hL3
   -- the vertices of `A` are equivalent
   have heq : ∀ x x', s x = false → s x' = false →
-      fillingEnergy b (hypercubicSquares L d) β t r hfree (oneFilled x) =
-        fillingEnergy b (hypercubicSquares L d) β t r hfree (oneFilled x') := fun x x' hx hx' ↦ by
+      fillingEnergy b (hypercubicSquares L d) β t r hfree (oneBit x) =
+        fillingEnergy b (hypercubicSquares L d) β t r hfree (oneBit x') := fun x x' hx hx' ↦ by
     have h1 := fillingEnergy_comp_symm r hfree hU hUl hb htr (β := β) (t := t) hsp hz₀ hN0 hζN hζ1
       hΛ (MatterLattice.isLatticeSymmetry_hypercubicTorus (x' - x))
       (fun v ↦ colour_add_torus hs hx hx' v) (fun _ _ _ ↦ rfl) (fun p ↦ hβt _ _ rfl) ht
-      (oneFilled x)
+      (oneBit x)
     rw [← h1]
     refine congrArg _ (funext fun v ↦ ?_)
     change decide (v + -(x' - x) = x) = decide (v = x')
@@ -438,7 +440,7 @@ theorem IsQuarkLinkBasis.exists_linkEnergy {N : ℕ}
   have hκ₂ := abs_oneFilled_sub_second_le r hfree hU hUl hb htr (β := β) (t := t) hsp hQ hz₀ hN0
     hζN hζ1 hΛ ht hw hwt' ha0.le (card_freeEnd_torus hs hL3 x₀ hx₀)
   have hκ := abs_fillingEnergy_oneFilled_sub_le r hfree hU hUl hb htr hsp hw hwt' ha0 ha x₀
-  set κ₁ := fillingEnergy b (hypercubicSquares L d) β t r hfree (oneFilled x₀) -
+  set κ₁ := fillingEnergy b (hypercubicSquares L d) β t r hfree (oneBit x₀) -
     fillingEnergy b (hypercubicSquares L d) β t r hfree fun _ ↦ false
   refine ⟨s, κ₁, hfree, hms, hB, htr, fun _ _ _ ↦ rfl, hE, hcoup, ?_, hκ⟩
   rwa [Fintype.card_fin] at hκ₂
@@ -536,7 +538,7 @@ theorem IsQuarkLinkBasis.exists_corners {N : ℕ} (hN : 3 ≤ N)
   have : NeZero d := ⟨by omega⟩
   have : Nontrivial (Fin N) := Fin.nontrivial_iff_two_le.2 (by omega)
   obtain ⟨u₀, hb, ⟨f, hUl⟩, hu, hQ, hmodel⟩ := hq
-  have hU := specialUnitaryHom_mem_unitaryGroup (n := Fin N)
+  have hU := specialUnitaryHom_mem (n := Fin N)
   have hl := fun g ↦ (hb.isAdjoint_translations g).1
   have hr := fun g ↦ (hb.isAdjoint_translations g).2
   have hN' : (3 : ℝ) ≤ N := by exact_mod_cast hN

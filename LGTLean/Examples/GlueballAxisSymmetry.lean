@@ -37,7 +37,7 @@ variable [MeasurableSpace (specialUnitaryGroup (Fin 2) ℂ)]
   [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant] {ι' : Type*} [Fintype ι']
   {T : ι' → lieAlgebra (specialUnitaryHom (Fin 2))} {κ : Type*}
   {b : Module.Basis κ ℂ (Space (specialUnitaryHom (Fin 2)))} {ev : κ → ℝ} {o : κ} {c : ℝ}
-  {hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b ev o c}
+  {hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem T b ev o c}
   {D : ℕ} {β : ℂ} {a θ K g : ℝ} {L : ℕ} [NeZero L] {m : ℕ}
   {Ψ : Fin (m + 1) → ConfigL2 ((Fin D → ZMod L) × Fin D) κ} {E : Fin (m + 1) → ℝ}
   {Φ : PlaquetteIndex L D → ConfigL2 ((Fin D → ZMod L) × Fin D) κ}
@@ -172,8 +172,8 @@ theorem frame_axis {B : ℝ}
       ‖∑ p, φ p • g' p‖ ^ 2 ≤ B * ∑ p, ‖φ p‖ ^ 2) {σ : Equiv.Perm (Fin D)} {z : ℂ} (hz : z ≠ 0)
     (h1 : ∀ p, relabelL2 (axisLinks L σ) (g' p) = z • g' (axisPlaquettes L σ p))
     (h2 : ∀ p, relabelL2 (axisLinks L σ) (y p) = z • y (axisPlaquettes L σ p))
-    {N : Matrix (Directions D) (Directions D) ℂ}
-    (hN : ∀ q', ∑ x, y (x, q') = ∑ q, N q q' • ∑ x, g' (x, q)) (q q' : Directions D) :
+    {N : Matrix (Plane D) (Plane D) ℂ}
+    (hN : ∀ q', ∑ x, y (x, q') = ∑ q, N q q' • ∑ x, g' (x, q)) (q q' : Plane D) :
     N (axisDirections σ q) (axisDirections σ q') = N q q' := by
   have h3 : ∀ f : PlaquetteIndex L D → ConfigL2 ((Fin D → ZMod L) × Fin D) κ,
       (∀ p, relabelL2 (axisLinks L σ) (f p) = z • f (axisPlaquettes L σ p)) → ∀ q,

@@ -88,7 +88,7 @@ theorem HasWiredDecay.of_steps {τ : Fin 3} {m : ℕ} (hm : 0 < m) {lo hi : Fin 
 /-! ### The blocks of a sub-box -/
 
 /-- The blocks between two corners. -/
-def blocksIn (τ : Fin 3) (m : ℕ) (lo hi : Fin 3 → ℕ) : Finset (Block n) :=
+def blocksIn (τ : Fin 3) (m : ℕ) (lo hi : Fin 3 → ℕ) : Finset (BoxVertex n) :=
   univ.filter fun b ↦ ∀ j, lo j / blockSide τ m j ≤ b j ∧ (b j : ℕ) ≤ hi j / blockSide τ m j
 
 theorem card_blocksIn_le {τ : Fin 3} {m a : ℕ} {lo hi : Fin 3 → ℕ}
@@ -125,7 +125,8 @@ theorem IsWide.lt {τ : Fin 3} {m ρ R : ℕ} {lo hi lo' hi' : Fin 3 → ℕ}
 
 /-- The blocks near `K` are inside `K'`, with a distance of `R + ρ + 2`. -/
 theorem IsWide.mem_near {τ : Fin 3} {m ρ R : ℕ} {lo hi lo' hi' : Fin 3 → ℕ}
-    (h : IsWide τ m ρ R n lo hi lo' hi') {y : Block n} (hy : y ∈ nearBlocks τ m lo hi (ρ + 2 + R))
+    (h : IsWide τ m ρ R n lo hi lo' hi') {y : BoxVertex n} (hy : y ∈ nearBlocks τ m lo hi (ρ + 2 +
+        R))
     (j : Fin 3) : lo' j / blockSide τ m j + (R + ρ + 2) ≤ y j ∧
       (y j : ℕ) + (R + ρ + 2) ≤ hi' j / blockSide τ m j := by
   have h1 := h.lower j
@@ -159,7 +160,7 @@ theorem IsWide.inBox {τ : Fin 3} {m ρ R : ℕ} {lo hi lo' hi' : Fin 3 → ℕ}
 
 /-- The blocks that are not near `K` have the distance `R` from those that are nearer. -/
 theorem le_blockDist_of_near {τ : Fin 3} {m a R : ℕ} {lo hi : Fin 3 → ℕ} (hR : 0 < R)
-    {x y : Block n} (hx : x ∈ nearBlocks τ m lo hi a) (hy : y ∉ nearBlocks τ m lo hi (a + R)) :
+    {x y : BoxVertex n} (hx : x ∈ nearBlocks τ m lo hi a) (hy : y ∉ nearBlocks τ m lo hi (a + R)) :
     (R : ℝ) ≤ blockDist x y := by
   by_contra h1
   have h2 := (blockDist_lt_iff hR).1 (not_le.1 h1)
@@ -198,7 +199,7 @@ private theorem sum_isBadDual_aux {τ : Fin 3} {m ρ R : ℕ} {lo hi lo' hi' : F
         2 * (nearBlocks (n := n) τ m lo hi (ρ + 2)).card) * Real.exp (-(κ / 2 * R))) *
       ((∑ O ∈ (plaqSet n lo' hi').powerset, w₁ O) *
         ∑ O ∈ (linkSet n lo' hi').powerset, w₂ O) := by
-  have hM : ∀ x : Block n, ∑ y, Real.exp (-((κ - κ / 2) * blockDist x y)) ≤ blockSum κ :=
+  have hM : ∀ x : BoxVertex n, ∑ y, Real.exp (-((κ - κ / 2) * blockDist x y)) ≤ blockSum κ :=
     fun x ↦ by
       have h1 := sum_exp_blockDist_le (by linarith : 0 < κ / 2) x
       rwa [(by ring : κ - κ / 2 = κ / 2)]

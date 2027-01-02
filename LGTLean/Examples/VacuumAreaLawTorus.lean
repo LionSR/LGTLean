@@ -52,25 +52,6 @@ section Growth
 variable {V E Pq : Type*} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E] {Λ : Lattice V E}
   {Λ' : Finset (ℤ × ℤ)} {pos : E ⊕ V → ↥Λ'} {b₀ : ℕ}
 
-omit [DecidableEq V] [DecidableEq E] in
-theorem MatterLattice.IsPlacement.edist_le_length (h : IsPlacement Λ pos b₀) {x y : V}
-    (p : Λ.Path x y) :
-    (planeDomainGraph Λ').edist (pos (.inr x)) (pos (.inr y)) ≤ p.length := by
-  have hstep : ∀ e, (planeDomainGraph Λ').edist (pos (.inr (Λ.src e))) (pos (.inr (Λ.dst e))) ≤ 1 :=
-    fun e ↦ by
-      rw [SimpleGraph.edist_comm, ← h.pos_link]
-      exact h.edist_dst_le e
-  induction p with
-  | nil v => exact (SimpleGraph.edist_self).trans_le zero_le
-  | forward e p ih =>
-    refine SimpleGraph.edist_triangle.trans ((add_le_add (hstep e) ih).trans (le_of_eq ?_))
-    rw [Lattice.Path.length, Nat.cast_succ, add_comm]
-  | backward e p ih =>
-    have h1 := hstep e
-    rw [SimpleGraph.edist_comm] at h1
-    refine SimpleGraph.edist_triangle.trans ((add_le_add h1 ih).trans (le_of_eq ?_))
-    rw [Lattice.Path.length, Nat.cast_succ, add_comm]
-
 /-- The number of the sites that are connected to a vertex by short paths. -/
 theorem MatterLattice.IsPlacement.card_le_of_path (h : IsPlacement Λ pos b₀) {S : Finset (E ⊕ V)}
     {v : V} {l : ℕ} (hS : ∀ s ∈ S, ∃ p : Λ.Path v (siteVertex Λ s), p.length ≤ l) :
@@ -87,7 +68,7 @@ theorem MatterLattice.IsPlacement.card_le_of_path (h : IsPlacement Λ pos b₀) 
     obtain ⟨p, hp⟩ := hS s hs
     refine Finset.mem_biUnion.2 ⟨pos s, ?_, Finset.mem_filter.2 ⟨Finset.mem_univ _, rfl⟩⟩
     rw [mem_graphBall, hpos s]
-    exact (h.edist_le_length p).trans (by exact_mod_cast hp)
+    exact (h.edist_le_of_path p).trans (by exact_mod_cast hp)
   have h2 := card_graphBall_planeDomainGraph_le (pos (.inr v)) l
   calc (S.card : ℝ) ≤ (graphBall (planeDomainGraph Λ') (pos (.inr v)) l).card * b₀ := by
         exact_mod_cast h1

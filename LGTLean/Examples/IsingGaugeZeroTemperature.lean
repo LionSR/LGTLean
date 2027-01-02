@@ -80,7 +80,7 @@ theorem nonempty_of_isTorusPairEnergies {J : Type*} [Fintype J] (hxy : x ≠ y)
     subst hL1
     exact hxy (Subsingleton.elim _ _)
   have : Fact (1 < L) := ⟨hL⟩
-  obtain ⟨l⟩ := QuantumDouble.hypercubicTorus_connected (L := L) x y
+  obtain ⟨l⟩ := hypercubicTorus_connected (L := L) x y
   exact nonempty_of_isFixedEigenbasis_pair (cyclicCharge_mem_unitaryGroup 2) hxy l h
 
 /-- **The energy of two charges increases with the electric and decreases with the magnetic

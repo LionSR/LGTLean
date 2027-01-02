@@ -154,21 +154,13 @@ private def J (x y : Module.End ℂ W) : Module.End ℂ W := x * y + y * x
 /-- The commutator. -/
 private def C (x y : Module.End ℂ W) : Module.End ℂ W := x * y - y * x
 
-private theorem J_comm (x y : Module.End ℂ W) : J x y = J y x := add_comm _ _
-private theorem J_add (x y z : Module.End ℂ W) : J x (y + z) = J x y + J x z := by
-  simp only [J]; noncomm_ring
-private theorem J_sub (x y z : Module.End ℂ W) : J x (y - z) = J x y - J x z := by
-  simp only [J]; noncomm_ring
 private theorem add_J (x y z : Module.End ℂ W) : J (x + y) z = J x z + J y z := by
   simp only [J]; noncomm_ring
 private theorem sub_J (x y z : Module.End ℂ W) : J (x - y) z = J x z - J y z := by
   simp only [J]; noncomm_ring
 private theorem J_smul (c : ℂ) (x y : Module.End ℂ W) : J x (c • y) = c • J x y := by
   simp only [J, mul_smul_comm, smul_mul_assoc, smul_add]
-private theorem smul_J (c : ℂ) (x y : Module.End ℂ W) : J (c • x) y = c • J x y := by
-  simp only [J, mul_smul_comm, smul_mul_assoc, smul_add]
-private theorem J_self (x : Module.End ℂ W) : J x x = (2 : ℂ) • (x * x) := by
-  simp only [J]; module
+
 private theorem C_J (x y z : Module.End ℂ W) : C (J x y) z = J (C x z) y + J x (C y z) := by
   simp only [J, C]; noncomm_ring
 private theorem C_sq (x z : Module.End ℂ W) : C (x * x) z = J x (C x z) := by

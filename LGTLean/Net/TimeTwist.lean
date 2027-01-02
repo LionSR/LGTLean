@@ -138,6 +138,24 @@ theorem isSlit_iff {t : (Fin d → ZMod M) → K} {g : Vertex d M (M * r) → K}
   rw [twist_one, mul_one]
   split_ifs <;> simp
 
+/-- In a good cell, all spins in the column agree, also with twists in both
+space and time. Only steps strictly inside the slab are used here. -/
+theorem slit_column_eq {γ : Fin d → K} {t : (Fin d → ZMod M) → K} {O : Finset (Bond d M (M * r))}
+    {g : Vertex d M (M * r) → K} (hg : g ∈ slitSpins γ t O)
+    (x : Vertex d M M) (hx : IsOpenCell r x O) (j : ℕ) (hj : j < r) :
+    g (x.1, slabTime r x.2 j) = g (x.1, slabTime r x.2 0) := by
+  classical
+  induction j with
+  | zero => rfl
+  | succ j ih =>
+    rw [← ih (by omega)]
+    have h := (mem_filter.1 hg).2 _ (hx.1 j (by omega))
+    rw [IsSlit, ite_eq_right fun h' ↦ by
+      have := ((slabTime_add_eq_zero_iff x.2 (by omega : j < r)).1 h'.2).2
+      omega, twist, mul_one] at h
+    rw [h]
+    simp [step, slabTime, add_assoc]
+
 /-- The bad cells, and those before the time `0` where `t` is not trivial. -/
 def IsBadOrShifted (r : ℕ) [NeZero r] (t : (Fin d → ZMod M) → K) (O : Finset (Bond d M (M * r)))
     (z : Vertex d M M) : Prop := IsBadCell r z O ∨ (z.2 = -1 ∧ t z.1 ≠ 1)
@@ -153,22 +171,10 @@ theorem exists_time_cluster (hd : 1 ≤ d) {t : (Fin d → ZMod M) → K} {k : K
         (badGraph fun p ↦ IsBadOrShifted r t O (cellOf p)).connectedComponentMk p = C := by
   classical
   obtain ⟨g, hg⟩ := hO
+  have hcol := slit_column_eq hg
   have hg : ∀ e ∈ O, g e.1 = g (e.1 + step e.2) * if e.2 = none ∧ e.1.2 + 1 = 0 then
       t e.1.1 * k else 1 := fun e he ↦ isSlit_iff.1 ((mem_filter.1 hg).2 e he)
   have hr : 0 < r := NeZero.pos r
-  -- the spins of a open cell
-  have hcol : ∀ x : Vertex d M M, IsOpenCell r x O → ∀ j < r,
-      g (x.1, slabTime r x.2 j) = g (x.1, slabTime r x.2 0) := fun x hx j hj ↦ by
-    induction j with
-    | zero => rfl
-    | succ j ih =>
-      rw [← ih (by omega)]
-      have h := hg _ (hx.1 j (by omega))
-      rw [ite_eq_right fun h' ↦ by
-        have := ((slabTime_add_eq_zero_iff x.2 (by omega : j < r)).1 h'.2).2
-        omega, mul_one] at h
-      rw [h]
-      simp [step, slabTime, add_assoc]
   have hnext : ∀ n : ZMod M, slabTime r n (r - 1) + 1 = slabTime r (n + 1) 0 := fun n ↦ by
     by_cases h : n = -1
     · subst h

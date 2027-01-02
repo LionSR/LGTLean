@@ -98,7 +98,7 @@ the ground state added at each end. The source derives the sizes and numbers of 
   "the normalized width of boundary charge clusters is observed to scale almost exactly as `N^{-1}`"
   (line 140; the fits are `0.48` and `1.00`, line 120).
 
-A web search found no proof of these statements. The checks are in `scripts/rydberg_fragments.py`.
+A web search found no proof of these statements. The checks are in `scripts/numerics/rydberg_fragments.py`.
 
 **Both proposals are proved in Lean**, in `LGTLean/Models/RydbergChain/`, for the convention of the
 source (line 78): `N` atoms, and two atoms in the ground state added at each end.
@@ -242,7 +242,7 @@ The sketch that led to the proof:
   at the scale `L^{-1/2}`, and the rate `1/L`. Sites at a fixed distance from the left end are not
   affected: there `x → 0`.
 
-Numerics (`scripts/tjz_correlations.py`). Exact diagonalization, `L = 3, …, 9`, `t = 1`, `J_z = 1/4`: `A - D`
+Numerics (`scripts/numerics/tjz_correlations.py`). Exact diagonalization, `L = 3, …, 9`, `t = 1`, `J_z = 1/4`: `A - D`
 and `D - C` have no negative eigenvalue up to rounding; at `L = 9` the site `j = 4` has `A = 0.237`,
 `D = 0.217`, `C = 0.152`. From the formulas, `D / C` at the centre is `1.436, 1.424, 1.419` for
 `L = 32, 64, 128`, and the sum of squares of `D - C` times `√L` is `0.020, 0.019, 0.019`.
@@ -316,7 +316,7 @@ some trees.
 Numerics: a separate program found one class for each value of the charges on the rectangles `2 × n`,
 `n ≤ 7`, and `3 × 3`, `3 × 4`, `3 × 5`, `4 × 4` for `m = 3`, on `2 × 3`, `2 × 4`, `2 × 5`, `3 × 3`, `3 × 4` for `m = 4`,
 on `2 × 3`, `2 × 4`, `3 × 3` for `m = 5`, and on `4 × 4` with periodic boundaries for `m = 3`.
-`scripts/pair_flip_grids.py` repeats the smaller cases.
+`scripts/numerics/pair_flip_grids.py` repeats the smaller cases.
 
 What is known: two web searches and a keyword search in arXiv:1805.07168, 2304.04792, 2308.00738,
 2404.07825, 2406.19386 and 2611.19470 found no proof. arXiv:2404.07825 (line 62) states in passing that the
@@ -392,7 +392,7 @@ The sketch that led to the proof:
   at which the walk first reaches `-1`. This gives `P(l) ∼ l^{-3/2}` at `n_c`, and with the variance
   `(r+1)² n (1-n) / (1 - n/n_c)³` of this time also `ν = 2`.
 
-Numerics (`scripts/east_freezing.py`): the three statements on the frozen sites hold for all
+Numerics (`scripts/numerics/east_freezing.py`): the three statements on the frozen sites hold for all
 configurations with `L ≤ 11`, `r = 1, 2, 3`. Samples with `L = 4 · 10⁵` give `0.8387`, `0.3608` for `r = 1`,
 `n = 0.2, 0.4` (formula `0.84`, `0.36`) and `0.9112`, `0.1906` for `r = 2`, `n = 0.1, 0.3` (formula `0.91`,
 `0.19`).
@@ -505,7 +505,7 @@ by keyword, nor by two web searches. The searches do not exclude it.
 | `8 × 4` | 53 | 1 | 0 | 35 + 17 + 1 |
 
 The first two rows, the value of charge conjugation and the relation between the scars for `4 × 4` are
-checked by `scripts/sublattice_scars.py`. The rows `6 × 4` and `8 × 4` come from a separate program that is
+checked by `scripts/numerics/sublattice_scars.py`. The rows `6 × 4` and `8 × 4` come from a separate program that is
 not in the repository. A run for `6 × 6` did not finish; the absence of spin 2 there follows
 from the theorem above.
 
@@ -553,7 +553,7 @@ winding `(0, 0)` and `(1, 0)`:
   a flux on the boundary allow no flip. So the stack of layers with winding `(0, 0)` is one fragment,
   and the largest one for large `L`. The source checks connectivity in examples only.
 
-**Exact counts** (`scripts/cubic_dimer_layers.py`, transfer matrix in integers):
+**Exact counts** (`scripts/numerics/cubic_dimer_layers.py`, transfer matrix in integers):
 
 | `L` | coverings of a layer | `n_0` | `n_1 / n_0` | `Σ n_w / n_0` | `N_largest / N_total` | `5^{-L/2}` |
 |---|---|---|---|---|---|---|
@@ -685,7 +685,7 @@ which the source states without a proof, holds.
   a lower bound on the number of irreducible parts.
 - Two web searches found no later count.
 
-`scripts/tile_chain_fragments.py` confirms both numbers by enumeration, for `ℓ ≤ 12`.
+`scripts/numerics/tile_chain_fragments.py` confirms both numbers by enumeration, for `ℓ ≤ 12`.
 
 ### Second: strong fragmentation of the height-conserving dimer model (arXiv:2204.01740, version 1)
 
@@ -746,7 +746,7 @@ model is weakly fragmented without flux and strongly fragmented at finite flux d
 | `2 × 6` | 3108 | 9 | 9 |
 | `3 × 6` | 297296 | 53 | 33 |
 
-`scripts/bilayer_dimer_fragments.py` has the smaller cases and the family of frozen states for `n ≤ 5`; the rows
+`scripts/numerics/bilayer_dimer_fragments.py` has the smaller cases and the family of frozen states for `n ≤ 5`; the rows
 `4 × 4`, `5 × 4` and `3 × 6` come from a program that is not in the repository.
 
 **What this does not change.** The components that the labels miss are small: the largest component for each
@@ -808,14 +808,14 @@ two neighbouring columns. It is the map `Φ` of arXiv:2209.03109 (line 649), her
 
 | Proved in Lean | Theorem |
 |---|---|
-| Two dimers between the layers in one column have `φ`, `φ'` with `|φ - φ'| < m` | `IsState.abs_chirality_sub_lt` |
-| **The word is conserved**, for every `m ≥ 1`, every length, every group where `a_φ`, `a_ψ` commute for `|φ - ψ| < m` | `Flip.word_eq`, `Connected.word_eq` |
+| Two dimers between the layers in one column have `φ`, `φ'` with `\|φ - φ'\| < m` | `IsState.abs_chirality_sub_lt` |
+| **The word is conserved**, for every `m ≥ 1`, every length, every group where `a_φ`, `a_ψ` commute for `\|φ - ψ\| < m` | `Flip.word_eq`, `Connected.word_eq` |
 | **Circumference 4, length `12n`: `4^n` states with flux `0` and all `Q_φ = 0`, no two connected** | `exists_flux_free_family` |
 | Of the `8^k` ways to exchange `k` closed pieces, at most `32^{k/2}` give the same word (first step of the claim below) | `windowCount_sq_le`, from `productCount_sq_le` in `Net/PingPongCount.lean` |
 | **Every even circumference `2r ≥ 4`: every fragment has at most the part `C ρ^X`, `ρ < 1`, of the states with `W = 0`** | `exists_card_fragment_le_flux_zero` |
 | The same relative to the states with `W = 0` and `𝒬 = Σ_φ φ Q_φ = 0` | `exists_card_fragment_le_sector` |
-| **Finite flux density: for `|W| ≤ (1 - η) X` every fragment has at most the part `C ρ^X` of the states with the same `W`** | `exists_card_fragment_le_flux` |
-| **For `ε X ≤ |W| ≤ (1 - η) X` every set of states with flux `W` and given values of all `Q_φ` has at most the part `C ρ^X` of the states with flux `W`** | `exists_card_labels_le` |
+| **Finite flux density: for `\|W\| ≤ (1 - η) X` every fragment has at most the part `C ρ^X` of the states with the same `W`** | `exists_card_fragment_le_flux` |
+| **For `ε X ≤ \|W\| ≤ (1 - η) X` every set of states with flux `W` and given values of all `Q_φ` has at most the part `C ρ^X` of the states with flux `W`** | `exists_card_labels_le` |
 | At `W = 0` some set of states with given `Q_φ` has at least the part `c σ^X`, for every `σ < 1`, and some such set contains at least `c τ^X` fragments, `τ > 1` | `exists_large_label_set`, `exists_many_fragments` |
 
 The family shows that the labels are incomplete without flux. The next two lines are strong fragmentation without flux at fixed circumference, in the
@@ -834,11 +834,11 @@ For the circumference `2r` the letters `a_{φ+1}` and `a_{φ+r+1}` are used. The
 The literature on open strips has the corresponding theorem (`thm:sizecomp` of arXiv:2209.03109); its proof was
 not compared.
 
-**Numerics.** `scripts/bilayer_dimer_words.py` confirms the conservation for all states of the cylinders `2 × 4`,
+**Numerics.** `scripts/numerics/bilayer_dimer_words.py` confirms the conservation for all states of the cylinders `2 × 4`,
 `3 × 4`, `4 × 4` and `2 × 6`. Uniform samples, only those with `W = 0`; circumference 4 from the script,
 circumference 6 from a program that is not in the repository:
 
-| `Y` | `X` | samples | length of the word / `X` | `Σ|Q_φ| / X` | empty word |
+| `Y` | `X` | samples | length of the word / `X` | `Σ\|Q_φ\| / X` | empty word |
 |---|---|---|---|---|---|
 | 4 | 50 | 610 | 0.039 | 0.038 | 0.298 |
 | 4 | 100 | 425 | 0.038 | 0.034 | 0.087 |
@@ -916,7 +916,7 @@ are reached is checked by search for `L = 4, …, 8`, not proved here.
 1974–1983), and `1.157 < 1.503`. That the checkerboard drum is the largest fragment is unproved: the argument compares
 only states of parallel wires. For `L = 7, …, 11` the close packed drum is the larger of the two (table of arXiv:2612.27851).
 
-**Numerics.** `scripts/quantum_drum_dimers.py` reproduces the numbers of this section, except the table of arXiv:2612.27851.
+**Numerics.** `scripts/numerics/quantum_drum_dimers.py` reproduces the numbers of this section, except the table of arXiv:2612.27851.
 
 ### Reserve
 

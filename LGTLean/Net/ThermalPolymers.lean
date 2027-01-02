@@ -87,7 +87,7 @@ structure IsGaussSystem (𝔅 : LocalNet ℂ V (Matrix (∀ s, X s) (∀ s, X s)
 excited link, or a source. -/
 def heavySites (T : K → Finset V) (R : Fin 2 → Finset V) (C : Finset (K ⊕ (V ⊕ Fin 2))) :
     Finset V :=
-  termSites T C.toLeft ∪ C.toRight.toRight.biUnion R
+  C.toLeft.biUnion T ∪ C.toRight.toRight.biUnion R
 
 /-- The sites of a set of polymers. -/
 def activeSites (T : K → Finset V) (R : Fin 2 → Finset V) (C : Finset (K ⊕ (V ⊕ Fin 2))) :
@@ -114,7 +114,7 @@ which are contained in the part of the Gibbs operator, the Gibbs weight without 
 excited link, the vacuum on the other links, and the Gibbs weight elsewhere. -/
 def polymerFactor (r : ∀ s, X s) (u : ∀ s, X s → ℝ) (β : ℝ) (Lk : Finset V) (T : K → Finset V)
     (R : Fin 2 → Finset V) (C : Finset (K ⊕ (V ⊕ Fin 2))) (s : V) (x : X s) : ℝ :=
-  if s ∈ termSites T C.toLeft then 1
+  if s ∈ C.toLeft.biUnion T then 1
   else if s ∈ C.toRight.toLeft then (if x = r s then 0 else Real.exp (-(β * u s x)))
   else if s ∈ Lk ∧ s ∉ C.toRight.toRight.biUnion R then (if x = r s then 1 else 0)
   else Real.exp (-(β * u s x))
@@ -137,7 +137,7 @@ variable {T : K → Finset V} {R : Fin 2 → Finset V} {ends : V → Finset W} {
 omit [Fintype V] in
 theorem heavySites_union : heavySites T R (C₁ ∪ C₂) = heavySites T R C₁ ∪ heavySites T R C₂ := by
   ext s
-  simp only [heavySites, termSites, mem_union, mem_biUnion, mem_toLeft, mem_toRight]
+  simp only [heavySites, mem_union, mem_biUnion, mem_toLeft, mem_toRight]
   constructor
   · rintro (⟨k, h | h, hs⟩ | ⟨i, h | h, hs⟩)
     exacts [Or.inl (Or.inl ⟨k, h, hs⟩), Or.inr (Or.inl ⟨k, h, hs⟩), Or.inl (Or.inr ⟨i, h, hs⟩),
@@ -158,7 +158,7 @@ omit [Fintype V] [Fintype W] in
 /-- The ends of an active site are cells of the polymers. -/
 theorem ends_subset_of_mem_activeSites {s : V} (hs : s ∈ activeSites T R C) :
     ends s ⊆ C.biUnion (polymerCells ends T R) := by
-  simp only [activeSites, heavySites, termSites, mem_union, mem_biUnion, mem_toLeft,
+  simp only [activeSites, heavySites, mem_union, mem_biUnion, mem_toLeft,
     mem_toRight] at hs
   intro w hw
   rcases hs with (⟨k, hk, hs⟩ | ⟨i, hi, hs⟩) | hs
@@ -312,9 +312,9 @@ theorem cellWeight_union {Q₁ Q₂ : Finset W} (hQ : Disjoint Q₁ Q₂)
   rw [cellWeight, cellWeight, cellWeight, ← hG.isTraceNet.regionTrace_mul r hYd hO₁ hO₂, hY]
   congr 1
   -- the factors
-  have t₁ : termSites T C₁.toLeft ⊆ activeSites T R C₁ :=
+  have t₁ : C₁.toLeft.biUnion T ⊆ activeSites T R C₁ :=
     subset_union_left.trans subset_union_left
-  have t₂ : termSites T C₂.toLeft ⊆ activeSites T R C₂ :=
+  have t₂ : C₂.toLeft.biUnion T ⊆ activeSites T R C₂ :=
     subset_union_left.trans subset_union_left
   have s₁ : C₁.toRight.toRight.biUnion R ⊆ activeSites T R C₁ :=
     subset_union_right.trans subset_union_left
@@ -351,13 +351,13 @@ theorem cellWeight_union {Q₁ Q₂ : Finset W} (hQ : Disjoint Q₁ Q₂)
   have hcong : ∀ {C C' : Finset (K ⊕ (V ⊕ Fin 2))} {s : V}, s ∉ activeSites T R C' →
       ∀ x, polymerFactor r u β Lk T R (C ∪ C') s x = polymerFactor r u β Lk T R C s x :=
     fun {C C' s} hs x ↦ by
-      have h3 : s ∉ termSites T C'.toLeft := fun h ↦
+      have h3 : s ∉ C'.toLeft.biUnion T := fun h ↦
         hs ((subset_union_left.trans subset_union_left) h)
       have h4 : s ∉ C'.toRight.toRight.biUnion R := fun h ↦
         hs ((subset_union_right.trans subset_union_left) h)
       have h5 : s ∉ C'.toRight.toLeft := fun h ↦ hs (subset_union_right h)
-      have e1 : s ∈ termSites T (C ∪ C').toLeft ↔ s ∈ termSites T C.toLeft := by
-        rw [toLeft_union, termSites, union_biUnion, mem_union]
+      have e1 : s ∈ (C ∪ C').toLeft.biUnion T ↔ s ∈ C.toLeft.biUnion T := by
+        rw [toLeft_union, union_biUnion, mem_union]
         exact or_iff_left h3
       have e2 : s ∈ (C ∪ C').toRight.toRight.biUnion R ↔ s ∈ C.toRight.toRight.biUnion R := by
         rw [toRight_union, toRight_union, union_biUnion, mem_union]

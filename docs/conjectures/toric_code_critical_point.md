@@ -1,6 +1,6 @@
 # Topological order of the ℤ₂ gauge theory up to the critical point
 
-Status: **proved in Lean**, for the gauge theory (`LGT.Z2.exists_sharp_topologicalOrder`) and for the toric code in a field on the space of all states (`LGT.Z2.exists_toricCodeOrder`). It uses the finite criterion and the critical value `l` of `LGT.GroupElement.exists_sharp_zeroTemperature_transition` (`z2_quantum_transition.md`). The sections below are the argument on paper; section 7 lists the Lean statements and where they differ.
+Status: **proved in Lean**, for the gauge theory (`LGT.Z2.exists_sharp_topologicalOrder`) and for the toric code in a field on the space of all states (`LGT.Z2.exists_toricCodeOrder_iff`). It uses the finite criterion and the critical value `l` of `LGT.GroupElement.exists_sharp_zeroTemperature_transition` (`z2_quantum_transition.md`). The sections below are the argument on paper; section 7 lists the Lean statements and where they differ.
 
 ## 1. Setting and claim
 
@@ -11,7 +11,9 @@ Status: **proved in Lean**, for the gauge theory (`LGT.Z2.exists_sharp_topologic
 1. `0 ≤ E_h - E_0 ≤ C L e^{-cL}` for the four sectors;
 2. all other energies are at least `E_0 + g`.
 
-**Corollary (toric code in a field along one axis).** `H' = H - J Σ_v A_v`, `J > 0`, `A_v` the product of the `X_e` at `v`, on the full space of the links. The `A_v` commute with `H`. For every set of charges `α` the lowest energy of `H` is at least `E_0`, and `H' - H` is at least `4J` higher than without charges. So `H'` has exactly four energies below `E_0 - J L² + min(g, 4J)`, and these are exponentially close. (Lean uses the cruder `2J`; the gap is an unspecified constant there.)
+**Corollary (toric code in a field along one axis).** `H' = H - J Σ_v A_v`, `J > 0`, `A_v` the product of the `X_e` at `v`, on the full space of the links. The `A_v` commute with `H`. For every nonempty set of charges `α` allowed by the global constraint the lowest energy of `H` is at least `E_0`, and `H' - H` is at least `4J` higher than without charges. For sufficiently large `L`, `H'` has exactly four levels counted with multiplicity below `E_0 - J L² + min(g, 4J)`, and these are exponentially close.
+
+**Extension.** Put `J_* = (a/8)(a/(a+4b))³`. On every torus with `L ≥ 2`, each specified negative star costs at least `2(J+J_*)` relative to the physical ground level, provided `J ≥ -J_*`. A single negative star is impossible. The same proof gives the Gauss law for every eigenvector less than `4(J+J_*)` above the physical ground level. Thus for `J > -J_*` the four-level statement with its star and winding labels holds on the full space if and only if `a < l |β|`. For the converse, restrict the four states and the gap to the physical subspace. This does not locate the first charge transition as `J` decreases.
 
 **What is not claimed.** That the four levels split for `a > l |β|`. This was open when the note was written. It is now proved for even `L`: the sectors with a flux have an energy of at least `E_0 + σL`, see `z2_phase_diagram.md`.
 
@@ -79,8 +81,10 @@ Only partition functions are used, no correlations in the twisted sectors. The c
 * *Section 4.* The effect of a slice of fixed spins `LGT.Ising.plusMean_slice_le`, the correlations on two circles `LGT.Ising.mean_circle_le` (`Examples/BoundaryDecay.lean`), the partition functions `LGT.Ising.circleSum_pow_le` (`Examples/CircleTrace.lean`), the limit of small time steps `LGT.Ising.exists_twistedTrace_pow_le` (`Examples/IsingTraceBounds.lean`).
 * *Section 5.* `LGT.TraceSpectrum.exists_time`, `LGT.TraceSpectrum.exists_top_of_trace_le` (`Net/TraceSpectrum.lean`), and for the four Ising models `LGT.Ising.exists_low_spectrum` (`Examples/IsingLowSpectrum.lean`). This holds on the full space of the spins. That the lowest state is even under the flip of all spins is the argument of Perron and Frobenius, `Matrix.IsHermitian.top_comp_eq` (`Net/SimpleTopEigenvalue.lean`).
 * *The gauge theory.* The duality of the Hamiltonians sector by sector (`Examples/Z2Square/TorusDuality.lean`) and the change of basis `LGT.Z2.dualFourier_twistedDualHamiltonian` (`Examples/Z2Square/DualFourier.lean`) give `LGT.Z2.hasTopologicalOrder_of_criterion` (`Examples/Z2Square/TopologicalOrder.lean`).
-* *The full space.* `LGT.Z2.exists_physical_le` and `LGT.Z2.hasToricCodeOrder_of` (`Examples/Z2Square/ToricCodeField.lean`).
+* *The full space.* The original positive-`J` implication is `LGT.Z2.hasToricCodeOrder_of` (`Examples/Z2Square/ToricCodeField.lean`). The bound for a pair of stars is `LGT.Z2.physical_of_lt_starThreshold` (`Examples/Z2Square/ToricChargeEnergy.lean`). The equivalence, including `J = 0` and the enclosure `344/625 ≤ l ≤ 4/5`, is `LGT.Z2.exists_toricCodeOrder_iff` (`Examples/Z2Square/ToricCriticalPoint.lean`).
 
-Two remarks on the form. The spectrum is described by four linearly independent eigenvectors and the statement that every eigenvector with an energy below `E_0 + g` is a combination of them. The static charges are those of the theory with the group written as `Multiplicative (ZMod 2)`, the four levels those of the theory with the group `{±1}`; both are tied to the same Ising model, but there is no Lean theorem that identifies the two Hamiltonians.
+Two remarks on the form. The spectrum is described by four linearly independent eigenvectors and the statement that every eigenvector with an energy below `E_0 + g` is a combination of them. The static charges use `Multiplicative (ZMod 2)` and the four levels use `{±1}`. The correspondence of the Gauss laws and the lowest energies of a pair is in `LGT.Z2.chargeEquiv_mem_chargeSpace_iff` and `LGT.Z2.isLowestChargeEnergy_iff_pair` (`Examples/Z2Square/StaticCharges.lean`).
 
-Open: `D ≥ 3`; a field along a second axis, where the charges move; any rate for `g` as `a → l |β|`.
+For `J > 0` and `a < l |β|`, four low levels persist in a sufficiently small field along a second axis by `LGT.Z2.exists_uniformTwoFieldOrder` (`Examples/Z2Square/TwoFieldOrder.lean`). The size of that interval can depend on the couplings.
+
+Questions that remain include higher dimensions and the rate at which the gap closes as `a → l |β|`.

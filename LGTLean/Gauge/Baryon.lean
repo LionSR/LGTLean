@@ -4,7 +4,9 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Gauge.JordanWigner
-import LGTLean.Realization.FermionFockBasis
+import Mathlib.Data.Complex.Basic
+import Mathlib.LinearAlgebra.Determinant
+import Mathlib.LinearAlgebra.ExteriorAlgebra.Basic
 
 /-!
 # The baryon operators of a lattice gauge theory with fermions
@@ -65,25 +67,47 @@ private theorem linearCombination_mul_self {u : n → A} (hu : ∀ a b, u a * u 
 theorem colourProduct_eq_det_smul {u u' : n → A} (hu : ∀ a b, u a * u b + u b * u a = 0)
     (M : Matrix n n ℂ) (h : ∀ a, u' a = ∑ b, M b a • u b) :
     colourProduct u' = M.det • colourProduct u := by
-  let Φ : FermionFock.Fock n →ₐ[ℂ] A :=
+  let Φ : ExteriorAlgebra ℂ (n → ℂ) →ₐ[ℂ] A :=
     ExteriorAlgebra.lift ℂ ⟨Fintype.linearCombination ℂ u, linearCombination_mul_self hu⟩
   have hι (v : n → ℂ) : Φ (ExteriorAlgebra.ι ℂ v) = Fintype.linearCombination ℂ u v :=
     ExteriorAlgebra.lift_ι_apply ℂ _ _ v
-  have h1 : Φ (FermionFock.basis n Finset.univ) = colourProduct u := by
-    rw [FermionFock.basis_eq, map_list_prod, List.map_ofFn, colourProduct]
+  let e : Fin (Finset.univ : Finset n).card ≃ n :=
+    Equiv.ofBijective (Finset.univ.orderEmbOfFin rfl) ⟨(Finset.univ.orderEmbOfFin rfl).injective,
+      fun a ↦ by
+        have hr := Finset.range_orderEmbOfFin (Finset.univ : Finset n) rfl
+        exact (Set.ext_iff.1 hr a).2 (Finset.mem_univ a)⟩
+  let b : Module.Basis (Fin (Finset.univ : Finset n).card) ℂ (n → ℂ) :=
+    (Pi.basisFun ℂ n).reindex e.symm
+  have hb (i : Fin (Finset.univ : Finset n).card) :
+      b i = (Pi.single (Finset.univ.orderEmbOfFin rfl i) 1 : n → ℂ) := by
+    dsimp only [b]
+    rw [Module.Basis.reindex_apply, Equiv.symm_symm, Pi.basisFun_apply]
+    rfl
+  let F : AlternatingMap ℂ (n → ℂ) A (Fin (Finset.univ : Finset n).card) :=
+    Φ.toLinearMap.compAlternatingMap (ExteriorAlgebra.ιMulti ℂ _)
+  have hFu : F b = colourProduct u := by
+    simp only [F, LinearMap.compAlternatingMap_apply, AlgHom.toLinearMap_apply,
+      ExteriorAlgebra.ιMulti_apply, map_list_prod, List.map_ofFn, colourProduct]
     congr 1
     refine congrArg List.ofFn (funext fun i ↦ ?_)
-    rw [Function.comp_apply, hι, Fintype.linearCombination_apply_single, one_smul]
-  have h2 : Φ (FermionFock.secondQ M (FermionFock.basis n Finset.univ)) = colourProduct u' := by
-    rw [FermionFock.basis_eq, FermionFock.secondQ_apply, map_list_prod, map_list_prod,
-      List.map_ofFn, List.map_ofFn, colourProduct]
+    rw [Function.comp_apply, hι, hb, Fintype.linearCombination_apply_single, one_smul]
+  have hFu' : F (Matrix.toLin' M ∘ b) = colourProduct u' := by
+    simp only [F, LinearMap.compAlternatingMap_apply, AlgHom.toLinearMap_apply,
+      ExteriorAlgebra.ιMulti_apply, map_list_prod, List.map_ofFn, colourProduct]
     congr 1
     refine congrArg List.ofFn (funext fun i ↦ ?_)
-    rw [Function.comp_apply, Function.comp_apply, ExteriorAlgebra.map_apply_ι, hι, h,
-      Fintype.linearCombination_apply]
-    refine Finset.sum_congr rfl fun b _ ↦ ?_
+    rw [Function.comp_apply, Function.comp_apply, hι, hb, h, Fintype.linearCombination_apply]
+    refine Finset.sum_congr rfl fun j _ ↦ ?_
     simp [Matrix.mulVec, dotProduct, Pi.single_apply]
-  rw [← h2, FermionFock.secondQ_basis_univ, map_smul, h1]
+  have hFdet : F = b.det.smulRight (F b) := by
+    refine Module.Basis.ext_alternating b fun i hi ↦ ?_
+    let σ : Equiv.Perm (Fin (Finset.univ : Finset n).card) :=
+      Equiv.ofBijective i (Finite.injective_iff_bijective.1 hi)
+    change F (b ∘ σ) = b.det (b ∘ σ) • F b
+    rw [AlternatingMap.map_perm, AlternatingMap.map_perm, Module.Basis.det_self, smul_assoc,
+      one_smul]
+  rw [← hFu', hFdet, AlternatingMap.smulRight_apply, hFu, Module.Basis.det_comp,
+    Module.Basis.det_self, mul_one, Matrix.toLin'_apply', Matrix.det_mulVecLin]
 
 end Lift
 

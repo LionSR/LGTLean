@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Reduction.BlochMatrix
+import LGTLean.Reduction.EigenstateCount
 
 /-!
 # Hopping between nearest neighbours, and the energies of plane waves
@@ -200,17 +201,6 @@ theorem abs_sin_int_mul_le (n : ℤ) (x : ℝ) : |Real.sin (n * x)| ≤ |(n : �
   · simpa using h1 m
   · simpa [Real.sin_neg] using h1 m
 
-theorem abs_sin_sum_le {ι : Type*} (s : Finset ι) (f : ι → ℝ) :
-    |Real.sin (∑ i ∈ s, f i)| ≤ ∑ i ∈ s, |Real.sin (f i)| := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert i s hi ih =>
-    rw [Finset.sum_insert hi, Finset.sum_insert hi, Real.sin_add]
-    refine (abs_add_le _ _).trans (add_le_add ?_ ?_) <;> rw [abs_mul]
-    · exact mul_le_of_le_one_right (abs_nonneg _) (Real.abs_cos_le_one _)
-    · exact (mul_le_of_le_one_left (abs_nonneg _) (Real.abs_cos_le_one _)).trans ih
-
 /-- `1 - cos (∑ n_μ k_μ) ≤ D r² ∑ (1 - cos k_μ)` for integers `|n_μ| ≤ r`. -/
 theorem one_sub_cos_sum_le (k : Fin D → ℝ) (n : Fin D → ℤ) {r : ℝ} (hn : ∀ μ, |(n μ : ℝ)| ≤ r) :
     1 - Real.cos (∑ μ, k μ * n μ) ≤ D * r ^ 2 * ∑ μ, (1 - Real.cos (k μ)) := by
@@ -225,7 +215,7 @@ theorem one_sub_cos_sum_le (k : Fin D → ℝ) (n : Fin D → ℤ) {r : ℝ} (hn
       rw [Finset.sum_div]
       exact Finset.sum_congr rfl fun μ _ ↦ by ring
     rw [h3]
-    exact (abs_sin_sum_le _ _).trans (Finset.sum_le_sum fun μ _ ↦
+    exact (Real.abs_sin_sum_le _ _).trans (Finset.sum_le_sum fun μ _ ↦
       (abs_sin_int_mul_le _ _).trans (mul_le_mul_of_nonneg_right (hn μ) (abs_nonneg _)))
   have h3 : (∑ μ, r * |Real.sin (k μ / 2)|) ^ 2 ≤ D * ∑ μ, (r * |Real.sin (k μ / 2)|) ^ 2 := by
     have h4 := sq_sum_le_card_mul_sum_sq (s := Finset.univ) (f := fun μ : Fin D ↦
@@ -388,29 +378,14 @@ theorem exists_eq_of_mem_span {X I : Type*} [Finite I] {d : X → ℂ} {T : ℓ�
     (hE : ∀ i x, d x * Ψ i x + T (Ψ i) x = E i * Ψ i x) {w : ℓ²(X, ℂ)} {ε : ℂ}
     (hw : w ∈ Submodule.span ℂ (Set.range Ψ)) (h0 : w ≠ 0)
     (hε : ∀ x, d x * w x + T w x = ε * w x) : ∃ i, ε = E i := by
-  cases nonempty_fintype I
-  obtain ⟨c, rfl⟩ := (Submodule.mem_span_range_iff_exists_fun ℂ).1 hw
-  have h1 : ∑ i, (c i * (E i - ε)) • Ψ i = 0 := by
-    refine lp.ext (funext fun x ↦ ?_)
-    have h2 := hε x
-    have h3 : ∀ (e : I → ℂ), (∑ i, e i • Ψ i : ℓ²(X, ℂ)) x = ∑ i, e i * Ψ i x := fun e ↦ by
-      rw [lp.coeFn_sum, Finset.sum_apply]
-      rfl
-    have h4 : T (∑ i, c i • Ψ i) x = ∑ i, c i * T (Ψ i) x := by
-      rw [map_sum, lp.coeFn_sum, Finset.sum_apply]
-      refine Finset.sum_congr rfl fun i _ ↦ ?_
-      rw [map_smul]
-      rfl
-    rw [h3, h4, Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib] at h2
-    rw [h3]
-    change _ = (0 : ℂ)
-    rw [← sub_eq_zero.2 h2, ← Finset.sum_sub_distrib]
-    refine Finset.sum_congr rfl fun i _ ↦ ?_
-    linear_combination -(c i) * hE i x
-  have h5 := Fintype.linearIndependent_iff.1 hΨ.linearIndependent _ h1
-  by_contra! h6
-  refine h0 (Finset.sum_eq_zero fun i _ ↦ ?_)
-  rw [(mul_eq_zero.1 (h5 i)).resolve_right fun h ↦ h6 i (sub_eq_zero.1 h).symm, zero_smul]
+  by_contra! h
+  have he := mem_span_of_eigen_eq hΨ hE hw hε (s := ∅) fun i hi ↦ (h i hi.symm).elim
+  have hr : (Set.range fun i : (∅ : Set I) ↦ Ψ i) = ∅ := by
+    refine Set.eq_empty_of_forall_notMem ?_
+    rintro _ ⟨i, rfl⟩
+    exact i.property
+  rw [hr, Submodule.span_empty, Submodule.mem_bot] at he
+  exact h0 he
 
 /-- A character of the torus with the momentum `2 π n / L` in every direction. -/
 theorem exists_addChar_sum [NeZero L] (n : ℤ) : ∃ χ : AddChar (Fin D → ZMod L) ℂ,

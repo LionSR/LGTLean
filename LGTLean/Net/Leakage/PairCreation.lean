@@ -287,7 +287,7 @@ theorem norm_pairVacuum_sub_starProjection (hk : Function.Injective k) {P : κ �
       Real.norm_eq_abs]
     rw [mul_pow, ← pow_mul, mul_comm n 2, pow_mul, sq_abs, sq_abs, hcosh]
   -- the sum of the squares
-  have h1 := hasSum_norm_sq (y - (cutoffSpace P).starProjection y)
+  have h1 := LGT.FluxTail.hasSum_norm_sq (y - (cutoffSpace P).starProjection y)
   have h2 : HasSum (fun n ↦ if n ≤ Λ then 0 else (τ ^ 2) ^ n * (1 - τ ^ 2))
       (‖y - (cutoffSpace P).starProjection y‖ ^ 2) := by
     refine ((hk.hasSum_iff fun j hj ↦ ?_).mpr h1).congr_fun fun n ↦ ?_
@@ -324,9 +324,9 @@ theorem le_cutoff_of_pairVacuum (hk : Function.Injective k) {P : κ → Prop} {�
   set u := |r * t| with hu
   have hT : |Real.tanh (r * t)| = Real.tanh u := by
     rcases abs_cases (r * t) with ⟨h1, h2⟩ | ⟨h1, h2⟩
-    · rw [hu, h1, abs_of_nonneg (tanh_nonneg_of_nonneg h2)]
+    · rw [hu, h1, abs_of_nonneg (LGT.tanh_nonneg h2)]
     · rw [hu, h1, Real.tanh_neg, abs_of_nonpos]
-      have := tanh_nonneg_of_nonneg (neg_nonneg.mpr h2.le)
+      have := LGT.tanh_nonneg (neg_nonneg.mpr h2.le)
       rw [Real.tanh_neg] at this
       linarith
   rw [hT] at h

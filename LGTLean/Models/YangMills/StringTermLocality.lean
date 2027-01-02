@@ -36,21 +36,21 @@ variable {𝔼 κ : Type*}
 
 /-- The multiplication by `(-1)^{a(x)}` on the functions of finite support. -/
 def signEnd (a : (𝔼 → κ) → ZMod 2) : Module.End ℂ ((𝔼 → κ) →₀ ℂ) :=
-  diagonalEnd (configBasisL2 𝔼 κ) fun x ↦ sign (a x)
+  diagonalEnd (configBasisL2 𝔼 κ) fun x ↦ paritySign (a x)
 
 theorem signEnd_basis (a : (𝔼 → κ) → ZMod 2) (x : 𝔼 → κ) :
-    signEnd a (configBasisL2 𝔼 κ x) = sign (a x) • configBasisL2 𝔼 κ x :=
+    signEnd a (configBasisL2 𝔼 κ x) = paritySign (a x) • configBasisL2 𝔼 κ x :=
   diagonalEnd_basis _ _
 
 theorem signEnd_mul (a a' : (𝔼 → κ) → ZMod 2) : signEnd a * signEnd a' = signEnd (a + a') :=
   (configBasisL2 𝔼 κ).ext fun x ↦ by
     rw [mul_apply_eq_comp, signEnd_basis, map_smul, signEnd_basis, signEnd_basis, smul_smul,
-      Pi.add_apply, sign_add, mul_comm]
+      Pi.add_apply, paritySign_add, mul_comm]
 
 theorem signEnd_mul_self (a : (𝔼 → κ) → ZMod 2) : signEnd a * signEnd a = 1 := by
   rw [signEnd_mul]
   refine (configBasisL2 𝔼 κ).ext fun x ↦ ?_
-  rw [signEnd_basis, Pi.add_apply, CharTwo.add_self_eq_zero, sign_zero, one_smul]
+  rw [signEnd_basis, Pi.add_apply, CharTwo.add_self_eq_zero, paritySign_zero, one_smul]
   rfl
 
 /-- The sign as a unit. -/
@@ -74,7 +74,7 @@ theorem signOp_mul_extendL2_mul {A : Module.End ℂ ((𝔼 → κ) →₀ ℂ)} 
   refine ext_ketL2_apply fun x y ↦ ?_
   rw [signOp_mul_mul_apply, extendL2_ketL2_apply hA, extendL2_ketL2_apply hA', signConj_apply,
     mul_apply_eq_comp, mul_apply_eq_comp, signEnd_basis, map_smul, map_smul, signEnd,
-    map_smul, Finsupp.smul_apply, repr_diagonalEnd, sign_add, smul_eq_mul]
+    map_smul, Finsupp.smul_apply, repr_diagonalEnd, paritySign_add, smul_eq_mul]
   ring
 
 /-- **An operator of the site `s`** that changes the parity `p` by one, conjugated with a sign whose
@@ -93,8 +93,8 @@ theorem signConj_siteAction [DecidableEq 𝔼] {M : Type*} [AddCommGroup M] [Mod
     Finset.smul_sum]
   refine Finset.sum_congr rfl fun x hx ↦ ?_
   have h2 := hA _ _ (Finsupp.mem_support_iff.1 hx)
-  have h3 : sign (a k) * sign (a (Function.update k s x)) = sign (c * g k) := by
-    rw [← sign_add, ha, h2]
+  have h3 : paritySign (a k) * paritySign (a (Function.update k s x)) = paritySign (c * g k) := by
+    rw [← paritySign_add, ha, h2]
     congr 1
     linear_combination CharTwo.add_self_eq_zero (a k) + g k * CharTwo.add_self_eq_zero (p (k s))
   rw [map_smul, signEnd_basis, smul_smul, smul_smul, smul_smul]
@@ -145,7 +145,7 @@ omit [DecidableEq 𝔼] in
 theorem isBoundedLocal_signEnd {S : Finset 𝔼} {a : (𝔼 → κ) → ZMod 2}
     (ha : ∀ x x' : 𝔼 → κ, (∀ e ∈ S, x e = x' e) → a x = a x') : IsBoundedLocal S (signEnd a) := by
   have h1 : IsL2Bounded (configBasisL2 𝔼 κ) (signEnd a) 1 :=
-    isL2Bounded_diagonalEnd zero_le_one fun k ↦ (norm_sign _).le
+    isL2Bounded_diagonalEnd zero_le_one fun k ↦ (norm_paritySign _).le
   refine ⟨1, zero_le_one, h1, ?_⟩
   have h2 : extendL2 (configBasisL2 𝔼 κ) (signEnd a) = signOp a := by
     refine ext_ketL2_apply fun x y ↦ ?_
@@ -241,9 +241,9 @@ theorem jwStringOn_eq_signEnd (T : Finset V) :
   refine (𝐁).ext fun k ↦ ?_
   rw [signEnd_basis, parityOn, Finset.sum_map]
   induction T using Finset.induction_on with
-  | empty => rw [jwStringOn_empty, Finset.sum_empty, sign_zero, one_smul]; rfl
+  | empty => rw [jwStringOn_empty, Finset.sum_empty, paritySign_zero, one_smul]; rfl
   | insert v T hv ih =>
-    have h0 : (𝐒).matterEmb v (τ v) (𝐁 k) = sign (𝐩 (.inr v) (k (.inr v))) • 𝐁 k := by
+    have h0 : (𝐒).matterEmb v (τ v) (𝐁 k) = paritySign (𝐩 (.inr v) (k (.inr v))) • 𝐁 k := by
       have h1 : ∀ a : κ × m, (τ v).lTensor (Space D) (b.tensorProduct bm a) =
           q v a.2 • b.tensorProduct bm a := fun a ↦ by
         rw [Module.Basis.tensorProduct_apply, LinearMap.lTensor_tmul, h.string_apply,
@@ -254,7 +254,7 @@ theorem jwStringOn_eq_signEnd (T : Finset V) :
         stringValue_eq (E := E) (μ₀ := μ₀) h.string_apply h.mul_self v (k (.inr v)), hq, one_mul]
     rw [Finset.insert_eq, (𝐒).jwStringOn_union _ (Finset.disjoint_singleton_left.2 hv),
       jwStringOn_singleton, mul_apply_eq_comp, ih, map_smul, ← Finset.insert_eq,
-      Finset.sum_insert hv, h0, smul_smul, sign_add]
+      Finset.sum_insert hv, h0, smul_smul, paritySign_add]
     congr 1
     exact mul_comm _ _
 
@@ -280,7 +280,7 @@ theorem signConj_linkAlg [DecidableEq V] {a g : (E ⊕ V → κ × m) → ZMod 2
   have h1 := signConj_siteAction (b.tensorProduct bm) (c := 0) ha
     (A := A.rTensor Mm) fun x x' _ ↦ (zero_add _).symm
   have h2 : signEnd (fun _ : E ⊕ V → κ × m ↦ (0 : ZMod 2)) = 1 :=
-    (𝐁).ext fun x ↦ by rw [signEnd_basis, sign_zero, one_smul]; rfl
+    (𝐁).ext fun x ↦ by rw [signEnd_basis, paritySign_zero, one_smul]; rfl
   simp only [zero_mul, h2, mul_one] at h1
   exact h1
 
@@ -328,7 +328,7 @@ theorem signConj_parityOn_string_mul {S : Finset (E ⊕ V)} {v : V} (hv : .inr v
     (fun k x ↦ by rw [parityOn_update hv, mul_one]) hA
   have h3 : signEnd (fun _ : E ⊕ V → κ × m ↦ (1 : ZMod 2)) = -1 :=
     (𝐁).ext fun x ↦ by
-      rw [signEnd_basis, sign_one, neg_one_smul]
+      rw [signEnd_basis, paritySign_one, neg_one_smul]
       rfl
   rw [map_mul, h1, h2, h3, mul_neg, mul_one, mul_neg]
 

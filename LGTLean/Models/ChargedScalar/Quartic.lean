@@ -251,39 +251,42 @@ theorem quarticHamiltonian_zero :
 /-! ### The growth of the matrix elements -/
 
 omit [DecidableEq V] [DecidableEq E] [Fintype V] [Fintype E] [Fintype P] [AddCommGroup F] in
-theorem norm_densityAmp_le (i : Option Bool) (n : Bool → ℕ) : ‖densityAmp i n‖ ≤ occ n + 1 := by
+theorem norm_densityAmp_le (i : Option Bool) (n : Bool → ℕ) : ‖densityAmp i n‖ ≤ Boson.level n + 1
+    := by
   have h1 : (0 : ℝ) ≤ n true := Nat.cast_nonneg _
   have h2 : (0 : ℝ) ≤ n false := Nat.cast_nonneg _
   rcases i with - | - | -
   · have h3 : densityAmp none n = ((n true + n false + 1 : ℕ) : ℂ) := by
       simp [densityAmp]
-    rw [h3, Complex.norm_natCast, occ]
+    rw [h3, Complex.norm_natCast, Boson.level]
     push_cast
     rfl
-  · rw [densityAmp, norm_mul, norm_bosonSq, norm_bosonSq, occ]
+  · rw [densityAmp, norm_mul, norm_bosonSq, norm_bosonSq, Boson.level]
     nlinarith [Real.sq_sqrt h1, Real.sq_sqrt h2, sq_nonneg (√(n true : ℝ) - √(n false : ℝ))]
-  · rw [densityAmp, norm_mul, norm_bosonSq, norm_bosonSq, occ]
+  · rw [densityAmp, norm_mul, norm_bosonSq, norm_bosonSq, Boson.level]
     push_cast
     nlinarith [Real.sq_sqrt (add_nonneg h1 zero_le_one), Real.sq_sqrt (add_nonneg h2 zero_le_one),
       sq_nonneg (√((n true : ℝ) + 1) - √((n false : ℝ) + 1))]
 
 omit [DecidableEq V] [DecidableEq E] [Fintype V] [Fintype E] [Fintype P] [AddCommGroup F] in
 theorem abs_occ_densityCfg_sub_le {i : Option Bool} {n : Bool → ℕ} (h : densityAmp i n ≠ 0) :
-    |occ (densityCfg i n) - occ n| ≤ 2 := by
+    |Boson.level (densityCfg i n) - Boson.level n| ≤ 2 := by
   rcases i with - | - | -
   · simp [densityCfg]
   · have h1 : n true ≠ 0 := fun h1 ↦ h (by simp [densityAmp, h1])
     have h2 : n false ≠ 0 := fun h1 ↦ h (by simp [densityAmp, h1])
-    have h3 : occ (densityCfg (some false) n) - occ n = -2 := by
-      simp only [occ, densityCfg, Pi.sub_apply, e_self, e_of_ne (show true ≠ false by decide),
+    have h3 : Boson.level (densityCfg (some false) n) - Boson.level n = -2 := by
+      simp only [Boson.level, densityCfg, Pi.sub_apply, e_self, e_of_ne (show true ≠ false by
+          decide),
         e_of_ne (show false ≠ true by decide), Nat.sub_zero,
         Nat.cast_sub (Nat.one_le_iff_ne_zero.mpr h1), Nat.cast_sub (Nat.one_le_iff_ne_zero.mpr h2)]
       push_cast
       ring
     rw [h3]
     norm_num
-  · have h3 : occ (densityCfg (some true) n) - occ n = 2 := by
-      simp only [occ, densityCfg, Pi.add_apply, e_self, e_of_ne (show true ≠ false by decide),
+  · have h3 : Boson.level (densityCfg (some true) n) - Boson.level n = 2 := by
+      simp only [Boson.level, densityCfg, Pi.add_apply, e_self, e_of_ne (show true ≠ false by
+          decide),
         e_of_ne (show false ≠ true by decide)]
       push_cast
       ring
@@ -319,22 +322,22 @@ theorem hasGrowth_sum_density_sq :
     have h4 := abs_occ_densityCfg_sub_le (left_ne_zero_of_mul h3)
     have h5 := abs_occ_densityCfg_sub_le (right_ne_zero_of_mul h3)
     rw [totalOcc_update, Fintype.sum_bool, Fintype.sum_bool]
-    unfold occ at h4 h5
+    unfold Boson.level at h4 h5
     rw [abs_le] at h4 h5 ⊢
     constructor <;> linarith
   · rw [norm_mul, mul_assoc]
     refine mul_le_mul_of_nonneg_left ?_ (norm_nonneg _)
-    have h0 := occ_nonneg (q.1 j.1)
+    have h0 := Boson.level_nonneg (q.1 j.1)
     have h6 := occ_le_totalOcc q.1 j.1
     refine le_trans ?_ (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by linarith)
-      (show occ (q.1 j.1) + 1 ≤ 1 + totalOcc q.1 by linarith) 2) (by norm_num))
+      (show Boson.level (q.1 j.1) + 1 ≤ 1 + totalOcc q.1 by linarith) 2) (by norm_num))
     rw [norm_mul]
     by_cases h3 : densityAmp j.2.2 (q.1 j.1) = 0
     · rw [h3, norm_zero, zero_mul]
       positivity
     · have h4 := (abs_le.mp (abs_occ_densityCfg_sub_le h3)).2
       have h5 := norm_densityAmp_le j.2.1 (densityCfg j.2.2 (q.1 j.1))
-      calc _ ≤ (occ (q.1 j.1) + 1) * (occ (q.1 j.1) + 3) :=
+      calc _ ≤ (Boson.level (q.1 j.1) + 1) * (Boson.level (q.1 j.1) + 3) :=
             mul_le_mul (norm_densityAmp_le _ _) (by linarith) (norm_nonneg _) (by linarith)
         _ ≤ _ := by nlinarith
 

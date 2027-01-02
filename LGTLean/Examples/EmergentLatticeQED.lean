@@ -285,7 +285,7 @@ theorem card_filter_mem_qedSupport_le (v : Site L d) :
   · have h2 : (univ.filter fun p : HypercubicOpenSquare L d ↦ Sum.inl x ∈ squareSupport p) = ∅ :=
       filter_eq_empty_iff.2 fun p _ h ↦ by simp [squareSupport] at h
     have h3 : (univ.filter fun e : HypercubicOpenLink L d ↦ Sum.inl x ∈ hopSupport e) ⊆
-        FluxMatter.star (hypercubicOpen L d) x := fun e he ↦ by
+        Lattice.linksAt (hypercubicOpen L d) x := fun e he ↦ by
       have h4 := (mem_filter.1 he).2
       simp only [hopSupport, mem_insert, mem_singleton, Sum.inl.injEq, reduceCtorEq, or_false] at h4
       exact mem_filter.2 ⟨mem_univ _, h4.imp Eq.symm Eq.symm⟩

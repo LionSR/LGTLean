@@ -3,7 +3,6 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Models.YangMills.PositionTerms
 import LGTLean.Reduction.EdgeSymmetryFactors
 
 /-!
@@ -17,7 +16,7 @@ dressed terms (`LGT.PositionParity.isUnitaryProductFamily_enlarged`). The functi
 are the states without strings (`LGT.PositionParity.mem_dressedSubspace_iff_family`).
 -/
 
-open ManyBody LGT.FluxTail LGT.LocalCutoff LGT.YangMills.MatterSites
+open ManyBody LGT.FluxTail LGT.LocalCutoff LGT.Z2Chains
 open scoped lp InnerProductSpace TensorProduct
 
 noncomputable section

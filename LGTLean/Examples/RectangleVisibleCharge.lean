@@ -6,6 +6,7 @@ Authors: LGTLean contributors
 import LGTLean.Examples.RectangleWeakCouplingInformation
 import LGTLean.Gauge.Lattices.SquareTorusPoisson
 import LGTLean.Models.PureGauge.ElectricEnergies
+import LGTLean.Examples.WegnerDual.Clock
 
 /-!
 # The 't Hooft line of the `ℤ_N` theory at strong coupling on the open square lattice
@@ -68,13 +69,6 @@ theorem znCharacter_mem (J : ZMod N) (h : Multiplicative (ZMod N)) :
     AddChar.norm_apply]
   simp
 
-theorem sum_stdAddChar_mul (a : ZMod N) :
-    ∑ J : ZMod N, ZMod.stdAddChar (J * a) = if a = 0 then (N : ℂ) else 0 := by
-  have h := AddChar.sum_mulShift (R := ZMod N) (ψ := ZMod.stdAddChar (N := N)) a
-    (ZMod.isPrimitive_stdAddChar N)
-  rw [ZMod.card] at h
-  exact h.trans (by split_ifs <;> simp)
-
 theorem bijective_znCharacter :
     Function.Bijective (FiniteFourier.groupAlgebraMap (znCharacter (N := N))) := by
   have hN : (N : ℂ) ≠ 0 := by exact_mod_cast NeZero.ne N
@@ -97,7 +91,7 @@ theorem bijective_znCharacter :
       rw [← AddChar.map_add_eq_mul]
       congr 1
       ring
-    rw [h1, sum_stdAddChar_mul]
+    rw [h1, WegnerDual.sum_char_mul]
     by_cases hJ : J = K
     · simp [hJ]
     · simp [hJ, sub_eq_zero, Ne.symm hJ]
@@ -126,8 +120,8 @@ theorem znShifted_eq (lam : ℝ) : znShifted N lam =
     simp only [Fintype.card_fin, Nat.cast_one, Complex.ofReal_ofNat]
     ring
   rw [GroupElement.energyKernel, Finset.sum_congr rfl fun J _ ↦ h1 J, ← Finset.mul_sum,
-    Finset.sum_sub_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum, sum_stdAddChar_mul,
-    sum_stdAddChar_mul, sum_stdAddChar_mul, znShifted, znKernel]
+    Finset.sum_sub_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum, WegnerDual.sum_char_mul,
+    WegnerDual.sum_char_mul, WegnerDual.sum_char_mul, znShifted, znKernel]
   have e1 : (h = 1) ↔ h.toAdd = 0 := toAdd_eq_zero.symm
   have e2 : (h = Multiplicative.ofAdd (1 : ZMod N)) ↔ h.toAdd - 1 = 0 := by
     rw [sub_eq_zero, ← Multiplicative.toAdd.injective.eq_iff, toAdd_ofAdd]
@@ -208,7 +202,7 @@ theorem hasGroundStateGap_znShifted (hN : 2 ≤ N) {lam : ℝ} (hlam0 : 0 < lam)
     (hlam : 2 * (znGap N + 16) ≤ lam * znGap N ^ 2) :
     HasGroundStateGap (productHamiltonian (znShifted N lam)
       fun g : RectangleLink m n → Multiplicative (ZMod N) ↦
-        ∑ p, (znPotential N ((Z2.rectanglePlaquettes m n p).2.holonomy g) : ℂ))
+        ∑ p, (znPotential N ((squareRectanglePlaquettes m n p).2.holonomy g) : ℂ))
       (invariantFunctions (Multiplicative (ZMod N)) (RectangleLink m n)
         (gaugeTranslations (Multiplicative (ZMod N)) (squareRectangle m n)))
       (2 * lam * znGap N) := by
@@ -234,7 +228,7 @@ theorem hasGroundStateGap_znShifted (hN : 2 ≤ N) {lam : ℝ} (hlam0 : 0 < lam)
   rw [hamiltonian_pureCouplings _ hc.conj 1 hD, magneticHamiltonian_eq_neg_sum_holonomyOp,
     ← sub_eq_add_neg] at h'
   have hU : (fun g : RectangleLink m n → Multiplicative (ZMod N) ↦
-      ∑ p, (znPotential N ((Z2.rectanglePlaquettes m n p).2.holonomy g) : ℂ)) =
+      ∑ p, (znPotential N ((squareRectanglePlaquettes m n p).2.holonomy g) : ℂ)) =
       fun g ↦ ∑ p : Fin m × Fin n, ((1 : ℝ) : ℂ) *
         ((znCharacter 1 ((rectanglePlaquette p).holonomy g)).trace +
           star (znCharacter 1 ((rectanglePlaquette p).holonomy g)).trace) := by
@@ -249,14 +243,14 @@ theorem hasGroundStateGap_znShifted (hN : 2 ≤ N) {lam : ℝ} (hlam0 : 0 < lam)
 omit [NeZero N] in
 /-- The 't Hooft line on the left side of a box has at most two ends. -/
 theorem card_lineEnds_boxLeft_le (a₀ l b₀ h : ℕ) (z : Subgroup.center (Multiplicative (ZMod N))) :
-    (lineEnds (Z2.rectanglePlaquettes m n) (box m n a₀ l b₀ h) (boxLeft m n a₀ b₀ h) z).card ≤
+    (lineEnds (squareRectanglePlaquettes m n) (box m n a₀ l b₀ h) (boxLeft m n a₀ b₀ h) z).card ≤
       2 := by
-  have hsub {p} (hp : p ∈ lineEnds (Z2.rectanglePlaquettes m n) (box m n a₀ l b₀ h)
+  have hsub {p} (hp : p ∈ lineEnds (squareRectanglePlaquettes m n) (box m n a₀ l b₀ h)
       (boxLeft m n a₀ b₀ h) z) :
       (p.1 : ℕ) + 1 = a₀ ∧ ((p.2 : ℕ) + 1 = b₀ ∨ (p.2 : ℕ) = b₀ + h) := by
     have h1 := lineEnds_subset hp
     obtain ⟨e, h2, h3⟩ := exists_mem_of_mem_lineEnds _ hp
-    have h4 : p ∈ plaquettesAt (Z2.rectanglePlaquettes m n) e :=
+    have h4 : p ∈ plaquettesAt (squareRectanglePlaquettes m n) e :=
       Finset.mem_filter.2 ⟨Finset.mem_univ p, h3⟩
     rcases e with ⟨i, b⟩ | e
     · rw [mem_plaquettesAt_inl] at h4
@@ -319,7 +313,7 @@ theorem exists_visible_charge_rectangle (m n : ℕ) (hN : 2 ≤ N) {lam : ℝ} (
     linarith
   have hc := isGappedKernel_znShifted hN hlam0
   obtain ⟨Ω, E₀, h1, h2, h3, h4, h5⟩ := exists_visible_charge_of_hasGroundStateGap
-    (Λ := squareRectangle m n) (Z2.rectanglePlaquettes m n)
+    (Λ := squareRectangle m n) (squareRectanglePlaquettes m n)
     (v := fun _ a ↦ (znPotential N a : ℂ)) (w := 2) hc.inv hc.conj
     (fun _ _ ↦ Complex.conj_ofReal _) (fun _ h u ↦ by rw [mul_inv_cancel_comm])
     (fun _ a ↦ by
@@ -338,9 +332,9 @@ theorem exists_visible_charge_rectangle (m n : ℕ) (hN : 2 ≤ N) {lam : ℝ} (
     ring
   · obtain ⟨h6, h7⟩ := h5 disjoint_boxRight_boxCaps disjoint_boxRight_boxLeft
       disjoint_boxCaps_boxLeft (crossing_box_subset (l := l)) z
-    have h9 : ((lineEnds (Z2.rectanglePlaquettes m n) (box m n a₀ l b₀ h) (boxLeft m n a₀ b₀ h)
+    have h9 : ((lineEnds (squareRectanglePlaquettes m n) (box m n a₀ l b₀ h) (boxLeft m n a₀ b₀ h)
         z).card : ℝ) ≤ 2 := by exact_mod_cast card_lineEnds_boxLeft_le a₀ l b₀ h z
-    set j : ℝ := ((lineEnds (Z2.rectanglePlaquettes m n) (box m n a₀ l b₀ h)
+    set j : ℝ := ((lineEnds (squareRectanglePlaquettes m n) (box m n a₀ l b₀ h)
       (boxLeft m n a₀ b₀ h) z).card : ℝ)
     refine ⟨?_, fun ψ ω hω hψ ↦ le_trans ?_ (h7 ψ ω hω hψ)⟩
     · rw [sub_le_comm, le_div_iff₀ hδ]

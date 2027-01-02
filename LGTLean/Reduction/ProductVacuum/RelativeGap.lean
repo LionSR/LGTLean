@@ -99,7 +99,7 @@ private theorem conjExp_mul (a V W : L1 (Config X) →L[ℂ] L1 (Config X)) :
   classical
   simp only [conjExp]
   calc _ = NormedSpace.exp (-a) * V * 1 * W * NormedSpace.exp a := by simp only [mul_one, mul_assoc]
-    _ = _ := by rw [← exp_mul_exp_neg a]; simp only [mul_assoc]
+    _ = _ := by rw [← ProductFormula.exp_mul_exp_neg a]; simp only [mul_assoc]
 
 variable {σ : ExchangeFactor o} {p : ℝ≥0∞} [Fact (1 ≤ p)] {ε : ∀ e, X e → ℝ} {S : ι → Finset E}
   {A : ι → Matrix (Config X) (Config X) ℂ} {g : E → ℝ} {Δ η : ℝ} {k d : ℕ}

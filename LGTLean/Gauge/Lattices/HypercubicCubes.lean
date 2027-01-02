@@ -34,7 +34,6 @@ torus in `LGTLean.Reduction.Digital.SquareSplittings`.
 
 ## Main definitions
 
-* `LGT.Plane` — a pair of directions `μ < ν`.
 * `LGT.EvenCube` — the even cubes, which index the auxiliary systems.
 * `LGT.cubeSite`, `LGT.cubeSiteEquiv` — the cube of parity `a` that holds an auxiliary system.
 
@@ -54,11 +53,6 @@ namespace LGT
 variable {L d : ℕ}
 
 /-! ### Planes -/
-
-/-- **A plane of the hypercubic lattice**, a pair of directions `μ < ν`: the `d(d-1)/2` types of
-plaquettes, three for `d = 3` (arXiv:1804.02082, lines 253–267). -/
-abbrev Plane (d : ℕ) : Type :=
-  {μν : Fin d × Fin d // μν.1 < μν.2}
 
 namespace Plane
 

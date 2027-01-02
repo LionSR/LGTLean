@@ -3,6 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import LGTLean.Net.Elementary
 import Mathlib.Analysis.SpecialFunctions.Complex.Circle
 import Mathlib.MeasureTheory.Group.Circle
 import Mathlib.MeasureTheory.Group.Integral
@@ -312,11 +313,8 @@ theorem norm_czpow (e : ℤ) (z : Circle) : ‖czpow e z‖ = 1 := Circle.norm_c
 theorem czpow_add (e e' : ℤ) (z : Circle) : czpow (e + e') z = czpow e z * czpow e' z := by
   rw [czpow, czpow, czpow, _root_.zpow_add, Circle.coe_mul]
 
-/-- The letters: `z` for `true` and `z⁻¹ = conj z` for `false`. -/
-def letter (b : Bool) : ℤ := if b then 1 else -1
-
 /-- The winding number of a word. -/
-def winding (l : List Bool) : ℤ := (l.map letter).sum
+def winding (l : List Bool) : ℤ := (l.map intSign).sum
 
 omit [IsFiniteMeasure μ] [μ.IsOpenPosMeasure] in
 theorem circleMat_conjTranspose (f : Circle → ℂ) :
@@ -358,28 +356,29 @@ private theorem compress_single {e : ℤ} {j k : Fin N} (hjk : (j : ℤ) + e = k
 
 /-- The defect of multiplicativity for a letter has one nonzero column. -/
 private theorem defect_column (b : Bool) (f : Circle → ℂ) (hf : Continuous f) (hN : 0 < N) :
-    ∃ j₀ : Fin N, ∀ i j, j ≠ j₀ → (compress μ N (fun z ↦ f z * czpow (letter b) z) -
-      compress μ N f * compress μ N (czpow (letter b))) i j = 0 := by
-  have key : ∀ j k : Fin N, (j : ℤ) + letter b = k → ∀ i,
-      (compress μ N (fun z ↦ f z * czpow (letter b) z) -
-        compress μ N f * compress μ N (czpow (letter b))) i j = 0 := by
+    ∃ j₀ : Fin N, ∀ i j, j ≠ j₀ → (compress μ N (fun z ↦ f z * czpow (intSign b) z) -
+      compress μ N f * compress μ N (czpow (intSign b))) i j = 0 := by
+  have key : ∀ j k : Fin N, (j : ℤ) + intSign b = k → ∀ i,
+      (compress μ N (fun z ↦ f z * czpow (intSign b) z) -
+        compress μ N f * compress μ N (czpow (intSign b))) i j = 0 := by
     intro j k hjk i
     have h1 := compress_single μ hjk
     have hp : ∀ (l : Fin N) (z : Circle),
         circlePoly (Pi.single l (1 : ℂ)) z = (z : ℂ) ^ (l : ℕ) := fun l z ↦ by
       rw [circlePoly, sum_eq_single l (fun b _ hb ↦ by rw [Pi.single_eq_of_ne hb, zero_mul])
         (by simp), Pi.single_eq_same, one_mul]
-    have e1 : ∀ z : Circle, czpow (letter b) z * (z : ℂ) ^ (j : ℕ) = (z : ℂ) ^ (k : ℕ) := fun z ↦ by
+    have e1 : ∀ z : Circle, czpow (intSign b) z * (z : ℂ) ^ (j : ℕ) = (z : ℂ) ^ (k : ℕ) :=
+      fun z ↦ by
       rw [czpow, ← Circle.coe_pow, ← Circle.coe_pow, ← Circle.coe_mul, ← zpow_natCast z j,
         ← zpow_natCast z k, ← _root_.zpow_add, ← hjk, add_comm]
-    have h2 : compress μ N (fun z ↦ f z * czpow (letter b) z) *ᵥ Pi.single j 1 =
+    have h2 : compress μ N (fun z ↦ f z * czpow (intSign b) z) *ᵥ Pi.single j 1 =
         compress μ N f *ᵥ Pi.single k 1 := by
       refine eq_compress_mulVec μ (by fun_prop) _ _ fun i ↦ ?_
       have h3 := compress_spec μ hf (Pi.single k 1) i
       simp only [hp, mul_assoc, e1] at h3 ⊢
       exact h3
-    have h4 : (compress μ N (fun z ↦ f z * czpow (letter b) z) -
-        compress μ N f * compress μ N (czpow (letter b))) *ᵥ Pi.single j 1 = 0 := by
+    have h4 : (compress μ N (fun z ↦ f z * czpow (intSign b) z) -
+        compress μ N f * compress μ N (czpow (intSign b))) *ᵥ Pi.single j 1 = 0 := by
       rw [sub_mulVec, ← mulVec_mulVec, h1, h2, sub_self]
     have := congrFun h4 i
     rwa [mulVec_single_one] at this
@@ -390,42 +389,42 @@ private theorem defect_column (b : Bool) (f : Circle → ℂ) (hf : Continuous f
       have := j.2
       have : (j : ℕ) ≠ N - 1 := fun h ↦ hj (Fin.ext h)
       omega
-    exact key j ⟨j + 1, hj'⟩ (by simp [letter]) i
+    exact key j ⟨j + 1, hj'⟩ (by simp [intSign]) i
   | false =>
     refine ⟨⟨0, hN⟩, fun i j hj ↦ ?_⟩
     have hj' : 0 < (j : ℕ) := Nat.pos_of_ne_zero fun h ↦ hj (Fin.ext h)
-    exact key j ⟨j - 1, by omega⟩ (by simp only [letter]; push_cast [Nat.cast_sub hj']; ring) i
+    exact key j ⟨j - 1, by omega⟩ (by simp only [intSign]; push_cast [Nat.cast_sub hj']; ring) i
 
 /-- **Words in the master field.** For a word in `X = M_1⁻¹ M_z` and its adjoint `M_1⁻¹ M_{z⁻¹}`,
 the trace differs from the trace of the compression of `z` to the winding number by at most the
 length minus one. -/
 theorem norm_trace_compress_sub_le (b : Bool) (l : List Bool) :
     ‖(compress μ N (czpow (winding (b :: l)))).trace -
-      ((b :: l).map fun b ↦ compress μ N (czpow (letter b))).prod.trace‖ ≤ l.length := by
+      ((b :: l).map fun b ↦ compress μ N (czpow (intSign b))).prod.trace‖ ≤ l.length := by
   rcases Nat.eq_zero_or_pos N with rfl | hN
   · simp [Matrix.trace]
   -- a prefix with winding number `e` compressed at once
   have key : ∀ (l : List Bool) (e : ℤ), ‖(compress μ N (czpow (e + winding l))).trace -
-      (compress μ N (czpow e) * (l.map fun b ↦ compress μ N (czpow (letter b))).prod).trace‖ ≤
+      (compress μ N (czpow e) * (l.map fun b ↦ compress μ N (czpow (intSign b))).prod).trace‖ ≤
         l.length := by
     intro l
     induction l with
     | nil => intro e; simp [winding]
     | cons b l ih =>
       intro e
-      have hR : IsContr μ (l.map fun b ↦ compress μ N (czpow (letter b))).prod := by
+      have hR : IsContr μ (l.map fun b ↦ compress μ N (czpow (intSign b))).prod := by
         clear ih
         induction l with
         | nil => intro v; simp
         | cons b l ih =>
           rw [List.map_cons, List.prod_cons]
           exact (isContr_compress μ (continuous_czpow _) fun z ↦ (norm_czpow _ z).le).mul μ ih
-      set R := (l.map fun b ↦ compress μ N (czpow (letter b))).prod
-      have h1 := ih (e + letter b)
-      have e1 : czpow (e + letter b) = fun z ↦ czpow e z * czpow (letter b) z :=
+      set R := (l.map fun b ↦ compress μ N (czpow (intSign b))).prod
+      have h1 := ih (e + intSign b)
+      have e1 : czpow (e + intSign b) = fun z ↦ czpow e z * czpow (intSign b) z :=
         funext fun z ↦ czpow_add _ _ z
-      set D := compress μ N (fun z ↦ czpow e z * czpow (letter b) z) -
-        compress μ N (czpow e) * compress μ N (czpow (letter b)) with hD
+      set D := compress μ N (fun z ↦ czpow e z * czpow (intSign b) z) -
+        compress μ N (czpow e) * compress μ N (czpow (intSign b)) with hD
       obtain ⟨j₀, hj₀⟩ := defect_column μ b (czpow e) (continuous_czpow e) hN
       have h2 : ‖(R * D).trace‖ ≤ 1 := by
         refine norm_trace_le_one μ (hR.mul μ (isContr_defect μ (continuous_czpow e)
@@ -435,20 +434,20 @@ theorem norm_trace_compress_sub_le (b : Bool) (l : List Bool) :
         exact sum_eq_zero fun m _ ↦ by rw [hD, hj₀ m j hj, mul_zero]
       have e2 : (compress μ N (czpow (e + winding (b :: l)))).trace -
           (compress μ N (czpow e) * ((b :: l).map fun b ↦
-            compress μ N (czpow (letter b))).prod).trace =
-          ((compress μ N (czpow (e + letter b + winding l))).trace -
-            (compress μ N (czpow (e + letter b)) * R).trace) + (R * D).trace := by
+            compress μ N (czpow (intSign b))).prod).trace =
+          ((compress μ N (czpow (e + intSign b + winding l))).trace -
+            (compress μ N (czpow (e + intSign b)) * R).trace) + (R * D).trace := by
         rw [trace_mul_comm R D, hD, sub_mul, trace_sub, ← e1, List.map_cons, List.prod_cons,
           ← Matrix.mul_assoc]
-        have : e + winding (b :: l) = e + letter b + winding l := by
+        have : e + winding (b :: l) = e + intSign b + winding l := by
           simp [winding, add_assoc]
         rw [this]; ring
       rw [e2]
       refine (norm_add_le _ _).trans ?_
       push_cast [List.length_cons]
       linarith
-  have h1 := key l (letter b)
-  have e : letter b + winding l = winding (b :: l) := by simp [winding]
+  have h1 := key l (intSign b)
+  have e : intSign b + winding l = winding (b :: l) := by simp [winding]
   rw [e] at h1
   rwa [List.map_cons, List.prod_cons]
 
@@ -588,7 +587,7 @@ and every `N`: the average of the trace of a word in `U` and `U†` differs from
 word in `X = M_1⁻¹ M_z` and its adjoint by at most the length of the word minus one. -/
 theorem norm_traceAverage_sub_le (b : Bool) (l : List Bool) :
     ‖traceAverage μ N (czpow (winding (b :: l))) -
-      ((b :: l).map fun b ↦ compress μ N (czpow (letter b))).prod.trace‖ ≤ l.length := by
+      ((b :: l).map fun b ↦ compress μ N (czpow (intSign b))).prod.trace‖ ≤ l.length := by
   rw [traceAverage_eq μ (continuous_czpow _)]
   exact norm_trace_compress_sub_le μ b l
 
@@ -598,9 +597,9 @@ theorem norm_traceAverage_pow_sub_le (k : ℕ) :
     ‖traceAverage μ N (czpow (k + 1)) - ((compress μ N (czpow 1)) ^ (k + 1)).trace‖ ≤ k := by
   have h := norm_traceAverage_sub_le (N := N) μ true (List.replicate k true)
   have h1 : winding (true :: List.replicate k true) = k + 1 := by
-    simp [winding, letter, add_comm]
+    simp [winding, intSign, add_comm]
   rw [h1] at h
-  simpa [letter, pow_succ'] using h
+  simpa [intSign, pow_succ'] using h
 
 /-! ### The Gross–Witten–Wadia model -/
 
@@ -623,7 +622,7 @@ couplings, in particular `x = N g`, the normalized traces of a word in `U`, `U�
 word in `X`, `X†` have the same limit behaviour. -/
 theorem tendsto_gww_master_field (x : ℕ → ℝ) (b : Bool) (l : List Bool) :
     Filter.Tendsto (fun N : ℕ ↦ (traceAverage (gwwWeight (x N)) N (czpow (winding (b :: l))) -
-      ((b :: l).map fun b ↦ compress (gwwWeight (x N)) N (czpow (letter b))).prod.trace) / N)
+      ((b :: l).map fun b ↦ compress (gwwWeight (x N)) N (czpow (intSign b))).prod.trace) / N)
         Filter.atTop (nhds 0) := by
   refine squeeze_zero_norm (a := fun N : ℕ ↦ (l.length : ℝ) / N) (fun N ↦ ?_)
     (tendsto_const_div_atTop_nhds_zero_nat _)

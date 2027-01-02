@@ -78,23 +78,12 @@ private theorem ε_transpose : εᵀ = -ε := by
   ext i j
   fin_cases i <;> fin_cases j <;> simp [ε]
 
-private theorem ε_mul_ε : ε * ε = -1 := by
-  rw [← neg_neg (ε * ε), ← Matrix.mul_neg, ← ε_transpose, ε_mul_transpose]
-
-private theorem legFrame_mul_ε (p : Fin 5) : legFrame p * ε = ε * legFrame p := by
-  unfold legFrame
-  split_ifs <;> simp
-
 private theorem legFrame_transpose_mul (p : Fin 5) : (legFrame p)ᵀ * legFrame p = 1 := by
   unfold legFrame
   split_ifs <;> simp [ε_transpose, ε_mul_ε]
 
 private theorem legFrame_mul_transpose (p : Fin 5) : legFrame p * (legFrame p)ᵀ = 1 := 
   mul_eq_one_comm.mp (legFrame_transpose_mul p)
-
-private theorem ε_mul_legFrame_transpose (p : Fin 5) : ε * (legFrame p)ᵀ = (legFrame p)ᵀ * ε := by
-  unfold legFrame
-  split_ifs <;> simp [ε_transpose]
 
 private theorem legBlock_eq (T : Matrix (Fin 5) (Fin 5) ℂ) (p q : Fin 5) :
     legBlock T p q = (legSign p * T p q) • (legFrame p * (legFrame q)ᵀ * ε) := by

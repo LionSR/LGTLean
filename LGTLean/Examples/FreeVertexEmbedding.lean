@@ -5,6 +5,7 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Examples.FreeVertexSymmetry
 import LGTLean.Reduction.EffectiveEmbedding
+import LGTLean.Gauge.Z2Chains
 
 /-!
 # The energy of a few hopping terms does not depend on the lattice around them
@@ -31,6 +32,7 @@ Without plaquettes the energy of a filling is a sum over single links and pairs 
 its neighbourhood** (`LGT.YangMills.MatterSites.fillingEnergy_oneFilled_sub_map`).
 -/
 
+open LGT.Z2Chains (oneBit)
 open ManyBody MeasureTheory LGT.FluxTail LGT.LocalCutoff LGT.PatternGap LGT.ProductVacuum
 open scoped lp TensorProduct InnerProductSpace
 
@@ -608,9 +610,9 @@ theorem fillingEnergy_oneFilled_sub_map [Fintype P] [IsEmpty P] [Fintype P'] [Is
     (hω : ω ^ N₀ = 1) (hω1 : ω ≠ 1) {x : V'}
     (hx : ∀ e, freeEnd Λ s e = iV x → ∀ e', ¬Disjoint (hopSites Λ e) (hopSites Λ e') →
       e' ∈ Set.range iE) :
-    fillingEnergy b plaq β t r hm (oneFilled (iV x)) -
+    fillingEnergy b plaq β t r hm (oneBit (iV x)) -
         fillingEnergy b plaq β t r hm (fun _ ↦ false) =
-      fillingEnergy b plaq' β' t' r' hm' (oneFilled x) -
+      fillingEnergy b plaq' β' t' r' hm' (oneBit x) -
         fillingEnergy b plaq' β' t' r' hm' fun _ ↦ false := by
   classical
   have hsp : HasSimplePlaquettes plaq :=
@@ -625,19 +627,19 @@ theorem fillingEnergy_oneFilled_sub_map [Fintype P] [IsEmpty P] [Fintype P'] [Is
     hω hω1
   -- the change of the energy of a set of couplings
   set Δ : Finset (P ⊕ E) → ℝ := fun S ↦
-    couplingEnergy b Λ plaq β t hm r S (fillingState n E o s (oneFilled (iV x))) -
+    couplingEnergy b Λ plaq β t hm r S (fillingState n E o s (oneBit (iV x))) -
       couplingEnergy b Λ plaq β t hm r S (fillingState n E o s fun _ ↦ false) with hΔ
   set Δ' : Finset (P' ⊕ E') → ℝ := fun S ↦
-    couplingEnergy b Λ' plaq' β' t' hm' r' S (fillingState n E' o s' (oneFilled x)) -
+    couplingEnergy b Λ' plaq' β' t' hm' r' S (fillingState n E' o s' (oneBit x)) -
       couplingEnergy b Λ' plaq' β' t' hm' r' S (fillingState n E' o s' fun _ ↦ false) with hΔ'
-  have e1 : fillingEnergy b plaq β t r hm (oneFilled (iV x)) -
+  have e1 : fillingEnergy b plaq β t r hm (oneBit (iV x)) -
       fillingEnergy b plaq β t r hm (fun _ ↦ false) = ∑ i, Δ {i} +
         ∑ v ∈ Finset.powersetCard 2 Finset.univ, (Δ v - ∑ i ∈ v, Δ {i}) := by
     rw [hdec, hdec, add_sub_add_comm, ← Finset.sum_sub_distrib, ← Finset.sum_sub_distrib]
     refine congrArg₂ _ rfl (Finset.sum_congr rfl fun v _ ↦ ?_)
     simp only [hΔ, Finset.sum_sub_distrib]
     ring
-  have e2 : fillingEnergy b plaq' β' t' r' hm' (oneFilled x) -
+  have e2 : fillingEnergy b plaq' β' t' r' hm' (oneBit x) -
       fillingEnergy b plaq' β' t' r' hm' (fun _ ↦ false) = ∑ i, Δ' {i} +
         ∑ v ∈ Finset.powersetCard 2 Finset.univ, (Δ' v - ∑ i ∈ v, Δ' {i}) := by
     rw [hdec', hdec', add_sub_add_comm, ← Finset.sum_sub_distrib, ← Finset.sum_sub_distrib]
@@ -704,7 +706,7 @@ theorem fillingEnergy_oneFilled_sub_map [Fintype P] [IsEmpty P] [Fintype P'] [Is
   have hmap : ∀ S : Finset E', S.card ≤ 2 → Δ (S.map j) = Δ' (S.map Function.Embedding.inr) :=
     fun S hS ↦ by
       have h1 : S.map j = (S.map iE).map Function.Embedding.inr := (Finset.map_map _ _ _).symm
-      have h2 : oneFilled (iV x) ∘ iV = oneFilled x := funext fun v ↦
+      have h2 : oneBit (iV x) ∘ iV = oneBit x := funext fun v ↦
         decide_eq_decide.2 iV.injective.eq_iff
       have h3 := couplingEnergy_map_eq (plaq := plaq) (plaq' := plaq') (β := β) (β' := β') (t := t)
         (t' := t') r hm hm' hU hUl hb htr h hs hu hΛ r' ht S hS

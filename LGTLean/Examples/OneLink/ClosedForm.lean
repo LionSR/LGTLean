@@ -3,6 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import LGTLean.Net.Elementary
 import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
 import Mathlib.Basic.Real.Basic
 import Mathlib.RingTheory.PowerSeries.Derivative
@@ -160,12 +161,6 @@ theorem exists_param : ∃ K : Biv, constantCoeff K = 0 ∧
   linear_combination (-(X * (1 + xx) ^ 2)) * hL + X * ((1 - X ^ 2 * L ^ 2) ^ 2 -
       X * L ^ 2 * (2 * (1 + xx) * (xx - 1) + (xx - 1) ^ 2 * X * L)) * (u * (1 + xx) + 1) * hu
 
-
-private theorem two_ne_zero' : (2 : ℝ⟦X⟧) ≠ 0 := by
-  intro h
-  have := congrArg constantCoeff h
-  rw [map_ofNat, map_zero] at this
-  norm_num at this
 
 /-- The implicit function together with the inverses of `1 - K` and `(1 - K) + x (1 + K)` and the
 two derivatives of these three series. -/
@@ -345,7 +340,7 @@ theorem X_mul_derivative_z : X * d⁄dX P.z = 2 * X * P.z ^ 3 := by
   simp only [Derivation.leibniz, Derivation.leibniz_pow, map_sub, Derivation.map_one_eq_zero,
     derivative_X, h4, smul_eq_mul, nsmul_eq_mul] at h
   push_cast at h
-  apply mul_left_cancel₀ two_ne_zero'
+  apply mul_left_cancel₀ ManyBody.two_ne_zero_powerSeries
   linear_combination X * P.z * h - 2 * X * d⁄dX P.z * P.z_sq
 
 /-- The coefficients of `z^p = (1 - 4 T)^{-p/2}`. -/
@@ -428,7 +423,7 @@ theorem coeff_coeff_W (n m : ℕ) :
       rw [Derivation.leibniz, h6, map_sub, Derivation.map_one_eq_zero, smul_zero, add_zero,
         sub_zero, smul_eq_mul] at h5
       rw [this]
-      apply mul_left_cancel₀ two_ne_zero'
+      apply mul_left_cancel₀ ManyBody.two_ne_zero_powerSeries
       linear_combination X * h5 + P.X_mul_derivative_z
     have e3 : P.z ^ (m + 1) * (X * P.z ^ 3) = X * P.z ^ (m + 4) := by ring
     rw [e1, e2, e3, coeff_succ_X_mul]

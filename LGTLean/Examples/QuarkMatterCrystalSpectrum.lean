@@ -93,7 +93,7 @@ theorem IsQuarkLinkBasis.hasLowEigenspace_torus [μ.IsOpenPosMeasure] [Nontrivia
   have hC : 0 < fundamentalCasimir (Fin N) := fundamentalCasimir_pos
   have hdet : ∀ g, (specialUnitaryHom (Fin N) g).det = 1 := fun g ↦
     (Matrix.mem_specialUnitaryGroup_iff.1 g.property).2
-  have hU := specialUnitaryHom_mem_unitaryGroup (n := Fin N)
+  have hU := specialUnitaryHom_mem (n := Fin N)
   have hl := fun g ↦ (hb.isAdjoint_translations g).1
   have hr := fun g ↦ (hb.isAdjoint_translations g).2
   have hev : ∀ k, 0 ≤ ev k := fun k ↦ by

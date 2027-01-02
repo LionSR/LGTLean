@@ -5,6 +5,7 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Realization.GroupElementClassPreserving
 import Mathlib.Data.ZMod.Defs
+import Mathlib.Algebra.CharP.Two
 
 /-!
 # Example: Wilson loops of all representations do not span for a group of order 32
@@ -80,10 +81,6 @@ theorem unit_mul_self (s t : ZMod 2) : unit s t * unit s t = 1 := by
 
 theorem unit_zero : unit 0 0 = 1 := by decide
 
-theorem add_self_zmod2 (s : ZMod 2) : s + s = 0 := by
-  revert s
-  decide
-
 /-- The group structure: `(a, s, t) (b, s', t') = (a + u(s, t) b, s + s', t + t')`, with inverse
 `(a, s, t)⁻¹ = (-u(s, t) a, s, t)`. -/
 instance : Group Hol8 where
@@ -109,7 +106,7 @@ instance : Group Hol8 where
   inv_mul_cancel x := by
     change (-(unit x.2.1 x.2.2 * x.1) + unit x.2.1 x.2.2 * x.1, x.2.1 + x.2.1, x.2.2 + x.2.2) =
       ((0 : ZMod 8), (0 : ZMod 2), (0 : ZMod 2))
-    rw [neg_add_cancel, add_self_zmod2, add_self_zmod2]
+    rw [neg_add_cancel, CharTwo.add_self_eq_zero, CharTwo.add_self_eq_zero]
 
 /-- **The group has order `32`.** -/
 theorem card_eq : Fintype.card Hol8 = 32 := rfl

@@ -37,7 +37,9 @@ symmetries of the fermionic state and of the gauged state on a torus of even len
 **Local fix (sign of the rotated electric field):** the rule `bosrot` (lines 1328–1332) for the
 rotation of the gauge field has to invert the electric field of the links that the rotation
 reverses; as printed it does not, and the gauged state is not invariant under the printed
-operation. See `docs/paper-gaps/zbwc15_rotation_electric_field.tex`.
+operation. Applies to `LGT.FermionicPEPS.StaggeredU1.rotation_gaugedState` and
+`LGT.FermionicPEPS.StaggeredU1.isSymmetry_rotation`. See
+`docs/paper-gaps/zbwc15_rotation_electric_field.tex`.
 
 The factors `1/2` of the source's bond states are left out: they multiply the state by a number.
 
@@ -406,13 +408,6 @@ lines 187–194. -/
 def matterTranslation (v : ZMod L × ZMod L) : Matrix (TorusMode L) (TorusMode L) ℂ :=
   fromBlocks (monomial (isoPhysical Unit (squareTorusTranslation L v)) fun _ ↦ 1) 0 0 1
 
-private theorem star_mul_self_of_pow_four {ηp : ℂ} (hp : ηp ^ 4 = -1) : star ηp * ηp = 1 := by
-  have h : ‖ηp‖ = 1 := by
-    have h1 : ‖ηp‖ ^ 4 = 1 := by rw [← norm_pow, hp, norm_neg, norm_one]
-    exact (pow_eq_one_iff_of_nonneg (norm_nonneg _) (by norm_num)).mp h1
-  rw [mul_comm, RCLike.star_def, Complex.mul_conj, Complex.normSq_eq_norm_sq, h]
-  norm_num
-
 /-- The rotation of the staggered state with the matrix of Statement `lemma:rot`, as a symmetry
 whose change of modes is block diagonal. -/
 private theorem isSymmetry_stagger_rotation (hL : 2 ∣ L) {ηp : ℂ} (hp : ηp ^ 4 = -1)
@@ -505,11 +500,7 @@ def gaugedState (hL : 2 ∣ L) (T : Matrix (Fin 5) (Fin 4) ℂ) :
 
 /-- **Rotational invariance of the gauged state**: the rotation of the matter modes and of the gauge
 field, with the group element of a horizontal link inverted on its image, fixes `|ψ_b(T)⟩` for the
-matrices of Statement `lemma:rot`. Source: arXiv:1507.08837, Statement of lines 1472–1491.
-
-**Local fix (sign of the rotated electric field):** the printed rule `bosrot` does not invert the
-electric field of the links whose orientation the rotation reverses; the operator here does. See
-`docs/paper-gaps/zbwc15_rotation_electric_field.tex`. -/
+matrices of Statement `lemma:rot`. Source: arXiv:1507.08837, Statement of lines 1472–1491. -/
 theorem rotation_gaugedState (hL : 2 ∣ L) {ηp : ℂ} (hp : ηp ^ 4 = -1) (t x y z w : ℂ) :
     latticeOp haarCircle (squareTorusRotation L) (ContinuousMulEquiv.refl Circle)
         (matterRotation L ηp) (gaugedState hL (U1.rotForm ηp 1 1 t x y z w)) =

@@ -54,19 +54,19 @@ variable {G : Type*} [Group G] {F : Type*} [AddCommGroup F]
   (f : E → F → ℝ) (W : V → ℕ → ℕ → ℝ) (r : V → ℝ) (t : E → ℂ)
 
 omit [DecidableEq V] in
-theorem occ_le_totalOcc (n : V → Bool → ℕ) (v : V) : occ (n v) ≤ totalOcc n := by
+theorem occ_le_totalOcc (n : V → Bool → ℕ) (v : V) : Boson.level (n v) ≤ totalOcc n := by
   have h := sum_le_totalOcc n v
   rwa [Fintype.sum_bool] at h
 
-theorem upSq_le (σ : Bool) (n : Bool → ℕ) : upSq σ n ≤ occ n + 1 := by
+theorem upSq_le (σ : Bool) (n : Bool → ℕ) : upSq σ n ≤ Boson.level n + 1 := by
   have h1 : (0 : ℝ) ≤ n true := Nat.cast_nonneg _
   have h2 : (0 : ℝ) ≤ n false := Nat.cast_nonneg _
-  cases σ <;> simp only [upSq, occ] <;> linarith
+  cases σ <;> simp only [upSq, Boson.level] <;> linarith
 
-theorem downSq_le (σ : Bool) (n : Bool → ℕ) : downSq σ n ≤ occ n + 1 := by
+theorem downSq_le (σ : Bool) (n : Bool → ℕ) : downSq σ n ≤ Boson.level n + 1 := by
   have h1 : (0 : ℝ) ≤ n true := Nat.cast_nonneg _
   have h2 : (0 : ℝ) ≤ n false := Nat.cast_nonneg _
-  cases σ <;> simp only [downSq, occ] <;> linarith
+  cases σ <;> simp only [downSq, Boson.level] <;> linarith
 
 omit [Fintype E] in
 /-- A monomial of a link changes the number of particles and antiparticles by at most `2`. -/
@@ -79,7 +79,7 @@ theorem abs_totalOcc_hopCfg_sub_le {e : E} (he : Λ.src e ≠ Λ.dst e) {j : Boo
     rw [hopCfg, totalOcc_update, totalOcc_update,
       Function.update_of_ne (headVertex_ne Λ he j.1)]
     simp only [Fintype.sum_bool]
-    unfold occ at h1 h2
+    unfold Boson.level at h1 h2
     linarith
   rw [h3]
   obtain ⟨d, σ, τ⟩ := j
@@ -158,7 +158,7 @@ theorem hasGrowth_hermitianHamiltonian (hloop : ∀ e, Λ.src e ≠ Λ.dst e) :
       have h1 := Real.sq_sqrt (Nat.cast_nonneg (α := ℝ) (q.1 v false + 1))
       have h2 := Real.sq_sqrt (Nat.cast_nonneg (α := ℝ) (q.1 v true + 1))
       have h3 := occ_le_totalOcc q.1 v
-      unfold occ at h3
+      unfold Boson.level at h3
       push_cast at h1 h2 ⊢
       nlinarith [sq_nonneg (√((q.1 v false : ℝ) + 1) - √((q.1 v true : ℝ) + 1)),
         (Nat.cast_nonneg (q.1 v false) : (0 : ℝ) ≤ _), (Nat.cast_nonneg (q.1 v true) : (0 : ℝ) ≤ _)]

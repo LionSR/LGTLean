@@ -3,6 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import LGTLean.Net.CAR
 import LGTLean.Reduction.EffectiveSeries
 import Mathlib.Algebra.Algebra.Subalgebra.Basic
 import Mathlib.Data.Matrix.Mul
@@ -61,13 +62,6 @@ there with it.
 noncomputable section
 
 namespace LGT
-
-/-- **The canonical anticommutation relations** of a family of annihilation operators `c a` and
-creation operators `cdag a` in a ring. -/
-structure IsCAR {n 𝒜 : Type*} [DecidableEq n] [Ring 𝒜] (c cdag : n → 𝒜) : Prop where
-  c_c : ∀ a b, c a * c b + c b * c a = 0
-  cdag_cdag : ∀ a b, cdag a * cdag b + cdag b * cdag a = 0
-  c_cdag : ∀ a b, c a * cdag b + cdag b * c a = if a = b then 1 else 0
 
 namespace FermionHopping
 

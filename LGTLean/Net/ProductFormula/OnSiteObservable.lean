@@ -448,27 +448,6 @@ local instance {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] :
 
 variable {𝔸 : Type*} [NormedRing 𝔸] [NormedAlgebra ℝ 𝔸]
 
-omit [NormedAlgebra ℝ 𝔸] in
-/-- `‖[[X, Y], B]‖ ≤ 2 (‖[X, B]‖ ‖Y‖ + ‖X‖ ‖[Y, B]‖)`. -/
-private theorem norm_lie_lie_le (X Y B : 𝔸) :
-    ‖⁅⁅X, Y⁆, B⁆‖ ≤ 2 * (‖⁅X, B⁆‖ * ‖Y‖ + ‖X‖ * ‖⁅Y, B⁆‖) := by
-  have h1 : ⁅⁅X, Y⁆, B⁆ = ⁅X, ⁅Y, B⁆⁆ - ⁅Y, ⁅X, B⁆⁆ := by
-    simp only [Ring.lie_def]
-    noncomm_ring
-  have h2 : ‖⁅X, ⁅Y, B⁆⁆‖ ≤ 2 * ‖X‖ * ‖⁅Y, B⁆‖ := norm_lie_le_of_le le_rfl le_rfl
-  have h3 : ‖⁅Y, ⁅X, B⁆⁆‖ ≤ 2 * ‖Y‖ * ‖⁅X, B⁆‖ := norm_lie_le_of_le le_rfl le_rfl
-  rw [h1]
-  exact (norm_sub_le _ _).trans ((add_le_add h2 h3).trans_eq (by ring))
-
-/-- The nested norms of the commutators with the `A_k`. -/
-private theorem nestedNorm_adLinear {κ : Type*} [Fintype κ] (ν : Seminorm ℝ (𝔸 →L[ℝ] 𝔸))
-    (A : κ → 𝔸) (c : κ → ℝ) (n : ℕ) (X : 𝔸) :
-    nestedNorm ν (fun k ↦ adLinear 𝔸 (A k)) c n (adLinear 𝔸 X) =
-      nestedNorm (ν.comp (adLinear 𝔸)) A c n X := by
-  induction n generalizing X with
-  | zero => rfl
-  | succ n ih => simp only [nestedNorm, ← adLinear_lie, ih]
-
 variable [CompleteSpace 𝔸] {T I κ : Type*} [Fintype T] [Fintype I] [DecidableEq κ] {h : T → 𝔸}
   {D : I → 𝔸} {grp : T → κ} {grpD : I → κ} {r : T → T → Prop} [DecidableRel r] {P : T → Set 𝔸}
   {c : T → ℝ} (hPc : ∀ a, ∀ B ∈ P a, ‖B‖ ≤ c a) (hP : ∀ a, h a ∈ P a)

@@ -6,6 +6,7 @@ Authors: LGTLean contributors
 import LGTLean.Realization.FermionFock
 import Mathlib.LinearAlgebra.Matrix.Notation
 import Mathlib.Analysis.Real.Sqrt
+import QICLean.Algebra.SpinCover.Basic
 
 /-!
 # Two static `SU(2)` charges on the Dirac sea
@@ -56,15 +57,6 @@ namespace LGT
 
 namespace StaticCharges
 
-/-- The Pauli matrix `σ^x`. -/
-def pauliX : Matrix (Fin 2) (Fin 2) ℂ := !![0, 1; 1, 0]
-
-/-- The Pauli matrix `σ^y`. -/
-def pauliY : Matrix (Fin 2) (Fin 2) ℂ := !![0, -I; I, 0]
-
-/-- The Pauli matrix `σ^z`. -/
-def pauliZ : Matrix (Fin 2) (Fin 2) ℂ := !![1, 0; 0, -1]
-
 variable {F : Type*} [AddCommGroup F] [Module ℂ F]
 
 /-- The operator `A ⊗ B ⊗ P` on the states of two static charges and the fermions, a state being
@@ -80,11 +72,11 @@ def seed (s₁ s₂ : ℂ) (Ω : F) : Fin 2 → Fin 2 → F :=
 
 /-- `√2 V₂† = 1 + i σ₂^y P_x`. -/
 def dressTwo (Px : Module.End ℂ F) (ψ : Fin 2 → Fin 2 → F) : Fin 2 → Fin 2 → F :=
-  ψ + I • op 1 pauliY Px ψ
+  ψ + I • op 1 (SpinCover.pauli 1) Px ψ
 
 /-- `√2 V₁† = 1 + i σ₁^y σ₂^z P_z`. -/
 def dressOne (Pz : Module.End ℂ F) (ψ : Fin 2 → Fin 2 → F) : Fin 2 → Fin 2 → F :=
-  ψ + I • op pauliY pauliZ Pz ψ
+  ψ + I • op (SpinCover.pauli 1) (SpinCover.pauli 2) Pz ψ
 
 /-- The state `V₁† V₂† |s₁⟩_x |s₂⟩_z ⊗ Ω` of arXiv:1805.05190v2, `ansatz`, with its normalization
 `1/(2√2)`. -/
@@ -106,8 +98,8 @@ theorem ansatz_apply {Px Pz : Module.End ℂ F} {Ω : F} {p : ℂ} (hx : Px Ω =
       ((2 * (Real.sqrt 2 : ℂ))⁻¹ * !![p + s₁, 1 - p * s₁; p * s₁ - 1, p + s₁] a b) • Ω := by
   have hI (x : ℂ) : I * (I * x) = -x := by rw [← mul_assoc, I_mul_I, neg_one_mul]
   fin_cases a <;> fin_cases b <;>
-    simp [ansatz, dressOne, dressTwo, op, seed, pauliY, pauliZ, hx, hz, Matrix.one_apply,
-      smul_smul, hI, -neg_smul, ← add_smul] <;>
+    simp [ansatz, dressOne, dressTwo, op, seed, SpinCover.pauli_one, SpinCover.pauli_two, hx, hz,
+      Matrix.one_apply, smul_smul, hI, -neg_smul, ← add_smul] <;>
     congr 1
   · linear_combination ((Real.sqrt 2 : ℂ)⁻¹ * 2⁻¹ * s₁) * hp
   · ring
@@ -216,35 +208,45 @@ theorem diracSea_ne_zero {l : List V} (h : l.Nodup) : diracSea l ≠ 0 := by
 /-- **For an odd number of occupied sites the state with `s₁ = s₂ = -1` is not the singlet** of the
 static charges, but a vector of their triplet. `P_a` is the colour rotation by `-σ^a`. -/
 theorem ansatz_diracSea_of_odd {l : List V} (h : Odd l.length) :
-    ansatz (colourRotation (-pauliX)) (colourRotation (-pauliZ)) (-1) (-1) (diracSea l) =
+    ansatz (colourRotation (-SpinCover.pauli 0)) (colourRotation (-SpinCover.pauli 2)) (-1) (-1)
+        (diracSea l) =
       (-1 : ℂ) • triplet (diracSea l) := by
   refine ansatz_eq_triplet ?_ ?_ (by norm_num) <;> rw [colourRotation_diracSea]
-  · rw [show (-pauliX).det = -1 by simp [pauliX, Matrix.det_fin_two], h.neg_one_pow]
-  · rw [show (-pauliZ).det = -1 by simp [pauliZ, Matrix.det_fin_two], h.neg_one_pow]
+  · rw [show (-SpinCover.pauli 0).det = -1 by simp [SpinCover.pauli_zero, Matrix.det_fin_two],
+      h.neg_one_pow]
+  · rw [show (-SpinCover.pauli 2).det = -1 by simp [SpinCover.pauli_two, Matrix.det_fin_two],
+      h.neg_one_pow]
 
 /-- For an odd number of occupied sites the state with `s₁ = 1` and `s₂ = -1` is the singlet. -/
 theorem ansatz_diracSea_of_odd_eq_singlet {l : List V} (h : Odd l.length) :
-    ansatz (colourRotation (-pauliX)) (colourRotation (-pauliZ)) 1 (-1) (diracSea l) =
+    ansatz (colourRotation (-SpinCover.pauli 0)) (colourRotation (-SpinCover.pauli 2)) 1 (-1)
+        (diracSea l) =
       singlet (diracSea l) := by
   rw [← neg_neg (1 : ℂ), neg_neg (-1 : ℂ)]
   refine ansatz_eq_singlet (p := -1) ?_ ?_ (by norm_num) <;> rw [colourRotation_diracSea]
-  · rw [show (-pauliX).det = -1 by simp [pauliX, Matrix.det_fin_two], h.neg_one_pow]
-  · rw [show (-pauliZ).det = -1 by simp [pauliZ, Matrix.det_fin_two], h.neg_one_pow]
+  · rw [show (-SpinCover.pauli 0).det = -1 by simp [SpinCover.pauli_zero, Matrix.det_fin_two],
+      h.neg_one_pow]
+  · rw [show (-SpinCover.pauli 2).det = -1 by simp [SpinCover.pauli_two, Matrix.det_fin_two],
+      h.neg_one_pow]
 
 /-- For an even number of occupied sites the state with `s₁ = s₂ = -1` is the singlet, as the
 source states. -/
 theorem ansatz_diracSea_of_even {l : List V} (h : Even l.length) :
-    ansatz (colourRotation (-pauliX)) (colourRotation (-pauliZ)) (-1) (-1) (diracSea l) =
+    ansatz (colourRotation (-SpinCover.pauli 0)) (colourRotation (-SpinCover.pauli 2)) (-1) (-1)
+        (diracSea l) =
       singlet (diracSea l) := by
   refine ansatz_eq_singlet (p := 1) ?_ ?_ (by norm_num) <;> rw [colourRotation_diracSea]
-  · rw [show (-pauliX).det = -1 by simp [pauliX, Matrix.det_fin_two], h.neg_one_pow]
-  · rw [show (-pauliZ).det = -1 by simp [pauliZ, Matrix.det_fin_two], h.neg_one_pow]
+  · rw [show (-SpinCover.pauli 0).det = -1 by simp [SpinCover.pauli_zero, Matrix.det_fin_two],
+      h.neg_one_pow]
+  · rw [show (-SpinCover.pauli 2).det = -1 by simp [SpinCover.pauli_two, Matrix.det_fin_two],
+      h.neg_one_pow]
 
 /-- For an odd number of occupied sites the state with `s₁ = s₂ = -1` is not a multiple of the
 singlet of the static charges, whatever the state of the fermions beside it. -/
 theorem ansatz_diracSea_ne_singlet {l : List V} (hl : l.Nodup) (h : Odd l.length)
     (Ω : Fock (V × Fin 2)) :
-    ansatz (colourRotation (-pauliX)) (colourRotation (-pauliZ)) (-1) (-1) (diracSea l) ≠
+    ansatz (colourRotation (-SpinCover.pauli 0)) (colourRotation (-SpinCover.pauli 2)) (-1) (-1)
+        (diracSea l) ≠
       singlet Ω := by
   intro e
   rw [ansatz_diracSea_of_odd h] at e

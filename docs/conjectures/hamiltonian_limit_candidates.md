@@ -19,7 +19,7 @@ branch. No conjecture on monotonicity of the gap in the coupling was found.
 ## `ℤ_N → U(1)`
 
 **Correction, 2026-12-26.** This section was written without knowing that the library already had the limit in
-the flux basis (`Examples/ZNLimit*.lean`). For plaquette terms `tendsto_gridLevel_plaquette` is not a new
+the flux basis (`Models/PureFlux/ZNLimit*.lean`). For plaquette terms `tendsto_gridLevel_plaquette` is not a new
 result. What it adds is any continuous gauge-invariant potential and Gauss's law at a chosen set of
 vertices; it has no static charges, which the earlier theorem has.
 

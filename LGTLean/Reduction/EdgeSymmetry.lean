@@ -22,7 +22,7 @@ The first three are self-adjoint involutions, and the flips commute with each ot
 laws, and with the dressed terms (`LGT.PositionParity.commute_fluxEnd_edgeEnd`).
 -/
 
-open ManyBody LGT.FluxTail LGT.LocalCutoff LGT.YangMills.MatterSites
+open ManyBody LGT.FluxTail LGT.LocalCutoff LGT.Z2Chains
 open scoped lp InnerProductSpace TensorProduct
 
 noncomputable section

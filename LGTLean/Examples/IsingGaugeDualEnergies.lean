@@ -4,6 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Examples.IsingGaugeDuality
+import LGTLean.Net.Elementary
+import QICLean.Algebra.Combinatorics.HypercubePhasePotential
 
 /-!
 # The energies of the `ℤ₂` gauge theory from the dual spins
@@ -99,9 +101,6 @@ theorem sum_sum_le {f : (E → ZMod 2) → (P → ZMod 2) → ℝ} {r : ℝ} (hr
 def stepCouplings (E P : Type*) (n : ℕ) (β₀ a β : ℝ) :
     (E × Fin (n + 1)) ⊕ (P × Fin (n + 1)) → ℝ :=
   pathCouplings E P n (((n + 1 : ℕ) : ℝ)⁻¹ * (β₀ * a)) (((n + 1 : ℕ) : ℝ)⁻¹ * (2 * -(β₀ * β)))
-
-theorem tanh_nonneg {r : ℝ} (hr : 0 ≤ r) : 0 ≤ Real.tanh r :=
-  Real.tanh_zero.symm.le.trans (tanh_mono hr)
 
 theorem stepCouplings_nonneg {β₀ a β : ℝ} (hβ : β₀ * β ≤ 0) (n : ℕ)
     (x : (E × Fin (n + 1)) ⊕ (P × Fin (n + 1))) : 0 ≤ stepCouplings E P n β₀ a β x := by
@@ -212,7 +211,7 @@ theorem isPositive_chi {W : Type*} [Fintype W] [DecidableEq W] (α : W → ZMod 
   have h1 : α = indicatorTwo (univ.filter fun w ↦ α w = 1) := by
     funext w
     simp only [indicatorTwo, mem_filter, mem_univ, true_and]
-    rcases zmod_two (α w) with h | h <;> simp [h]
+    rcases Hypercube.zmod_two_eq_zero_or_one (α w) with h | h <;> simp [h]
   have h2 : chi α = spin (univ.filter fun w ↦ α w = 1) := funext fun σ ↦ by
     conv_lhs => rw [h1]
     exact chi_indicatorTwo _ σ

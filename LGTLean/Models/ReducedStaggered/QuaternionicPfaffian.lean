@@ -185,7 +185,8 @@ theorem exists_pfaffian_massive_eq {n : Type*} [Fintype n] [DecidableEq n]
       generalize f j = q
       rcases p with ⟨x, a⟩ | ⟨x, a⟩ <;> rcases q with ⟨y, b⟩ | ⟨y, b⟩ <;>
         fin_cases a <;> fin_cases b <;>
-          simp [K, D, spinEquiv, siteEps, siteTwo, kroneckerMap_apply, pauliTwo, Matrix.one_apply,
+          simp [K, D, spinEquiv, siteEps, siteTwo, kroneckerMap_apply, SpinCover.pauli_one,
+              Matrix.one_apply,
             mul_comm, eq_comm] <;>
           split_ifs <;> simp
     rw [h1, h]
@@ -196,13 +197,13 @@ theorem exists_pfaffian_massive_eq {n : Type*} [Fintype n] [DecidableEq n]
   -- the scaling of `J`
   let G : ℂ → Matrix (P × Fin 2) (P × Fin 2) ℂ := fun s ↦ 1 ⊗ₖ !![s, 0; 0, 1]
   have hG : ∀ s, G s * siteEps P * (G s)ᵀ = s • siteEps P := fun s ↦ by
-    have h1 : !![s, 0; 0, 1] * pauliTwo * (!![s, 0; 0, 1])ᵀ = s • pauliTwo := by
+    have h1 : !![s, 0; 0, 1] * SpinCover.pauli 1 * (!![s, 0; 0, 1])ᵀ = s • SpinCover.pauli 1 := by
       have ht : (!![s, 0; 0, 1] : Matrix (Fin 2) (Fin 2) ℂ)ᵀ = !![s, 0; 0, 1] := by
         ext a b
         fin_cases a <;> fin_cases b <;> rfl
       rw [ht]
       ext a b
-      fin_cases a <;> fin_cases b <;> simp [pauliTwo, mul_comm]
+      fin_cases a <;> fin_cases b <;> simp [SpinCover.pauli_one, mul_comm]
     have h2 : (G s)ᵀ = 1 ⊗ₖ (!![s, 0; 0, 1])ᵀ := by
       ext ⟨x, a⟩ ⟨y, b⟩
       by_cases h : x = y <;> simp [G, kroneckerMap_apply, h, eq_comm]

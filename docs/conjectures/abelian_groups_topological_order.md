@@ -227,6 +227,16 @@ Steps 2 to 5 are uniform in `m`, as at `h = 0`.  The proof of 4.2 does not help 
 
 ### 5.3 Local operators for `h > 0`
 
+**Uniform norm bound.** [Spectral flow from zero fields](../new-results/macroscopic_order.md)
+gives an estimate independent of the number of links for operators of norm at most one.
+For every `η > 0`, `η ≤ 1` it covers squares with `r + ηL ≤ L` and `8 ≤ ηL`
+anywhere on the torus. The error is at most `A_η exp(−a_η L/(1+log(1+L)))`.
+This includes `a = 0` and `h = 0` in the closed rectangle of
+`LGT.AbelianFields.exists_twoFieldCodes`. The same code admits coherent
+readout on `O(L log L log log L)` links at fixed error. The entrywise
+trace estimate below retains a purely exponential factor for small supports.
+
+
 **Proved in Lean**, with `q^{2|R|}` in place of `q^{3|R|}`: `LGT.AbelianFields.exists_twoFieldOrder` (`Examples/AbelianLocalOrder.lean`), in one statement with the levels and the gap. (1) is `LGT.TraceSpectrum.weight_mul_norm_sub_le` (`Net/LevelVariance.lean`), (2) `LGT.AbelianFields.trace_insertions` (`Examples/AbelianInsertedTraces.lean`), (3) `LGT.GroupClusters.ins_mul` (`Net/ShellInsertion.lean`) with `LGT.CubicCells.hasCutoff_of_isGood` (`Net/TorusInsertion.lean`), (4) and (5) `LGT.AbelianFields.exists_decoupling` (`Examples/AbelianInsertionDecay.lean`) and its limit `LGT.AbelianFields.exists_twoPoint_ins`. What follows is the outline from which this was done. There are three changes. *First*, (3) is done for the solutions and not for the chains: a configuration that satisfies the open conditions in the shell can be changed outside of `K` such that it vanishes outside of `K'` and satisfies all conditions there (`LGT.GroupClusters.HasCutoff`). This contains the point that was hidden in "by the same cut": in the second use the links of `χ₂` need not be open, but they may be added to the outside, which does not change the shell. *Second*, (4) is simpler: `F` depends on the elements of `K'` only, and all of these are far from the surface of `B`, so the bound with `Q = K'` is already exponentially small. The second shell and a conditional law on the torus are not needed. *Third*, (1) is an identity: with `y_i = e^{-L E_i}`, `Σ_ij y_i y_j |X_ij - m δ_ij|² = Tr(X e^{-LH} X* e^{-LH}) - Z |m|²` over **all** levels, for the same `m`. So no other level has to be estimated. With the `y_i` divided by one reference value, the same for all `i`, only `Σ_i y_i² ≤ 2 q²` over all levels and `y_i ≥ 1/2` for the `q²` low ones are used.
 
 **Target I.** *`G`, `b`, `J`, `a'`, `h₀` as in Target S. There are `c > 0` and `L₀` such that for all `0 < a ≤ a'`, `0 ≤ h ≤ h₀`, `L ≥ L₀`, every set `R` of links in a square of side `L/8` anywhere on the torus, and every operator `X` on `R` with matrix elements of modulus at most one: the matrix of `X` in the `q²` levels is a multiple of the identity up to `q^{3|R|} e^{-cL}`.* This replaces the plan of 3.4: no 't Hooft or Wilson loops are used.

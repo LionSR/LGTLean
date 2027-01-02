@@ -143,7 +143,7 @@ For all `N ≥ 2` one can take `μ = (9/5) N`; then `q⁴ + μ r ≤ 1.902 + 1.0
 | (1) | `LGT.ProductVacuum.isFilling_two`, `LGT.YangMills.IsLinkBasis.isFilling_cutoffInteraction` |
 | Lemma 2 | `LGT.ProductVacuum.blockNorm_weigh_exp_creation_le` |
 | (A), (B) | `LGT.ProductVacuum.IsFilling.blockNorm_conjExp_ket_le`, `….blockNorm_commutator_le_of_block` |
-| `n_e F_p|o⟩ = [F_p, a†(T')]|o⟩` | `LGT.ProductVacuum.weigh_conjExp_creation_ket` |
+| `n_e F_p\|o⟩ = [F_p, a†(T')]\|o⟩` | `LGT.ProductVacuum.weigh_conjExp_creation_ket` |
 | At least four links | `LGT.YangMills.IsLinkBasis.four_le_card_of_mem_cutoffInvariants` |
 | The fixed point and the gap | `LGT.ProductVacuum.IsFillingPerturbation.exists_isDressing` |
 | The numbers | `LGT.YangMills.exists_isFillingBounds_plaquette` |

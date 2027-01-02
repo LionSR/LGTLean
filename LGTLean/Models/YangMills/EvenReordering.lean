@@ -96,8 +96,9 @@ theorem signOp_conj_mem_fermionRegion (hr : IsOddOrder (X := fun _ : 𝔼 ↦ κ
       CharTwo.add_self_eq_zero (cutExponent p r' S x) +
       CharTwo.add_self_eq_zero (cutExponent p r' S y) +
       CharTwo.add_self_eq_zero (∑ e ∈ Sᶜ, g e (y e))
-  rw [← mul_assoc, ← mul_assoc, ← sign_add, ← sign_add, key hxy, key hxy', sign_add,
-    sign_add _ (cutExponent p r S x' + _), mul_assoc, mul_assoc, h2 x y x' y' hx hy hxy hxy',
+  rw [← mul_assoc, ← mul_assoc, ← paritySign_add, ← paritySign_add, key hxy, key hxy',
+      paritySign_add,
+    paritySign_add _ (cutExponent p r S x' + _), mul_assoc, mul_assoc, h2 x y x' y' hx hy hxy hxy',
     hin hx, hin hy, hg hx, hg hy]
 
 end ProductVacuum
@@ -125,34 +126,34 @@ instance (r : V ↪ ℕ) : DecidableRel (rankRel E r) :=
 vertices. -/
 theorem exists_orderValue_eq_sign (hq : ∀ v ν, q v ν * q v ν = 1) (μ₀ : m) (r r' : V ↪ ℕ) :
     ∃ (c : ℂ) (g : E ⊕ V → κ × m → ZMod 2), c * c = 1 ∧ ∀ k : E ⊕ V → κ × m,
-      orderValue q r r' k = c * sign (reorderExponent (vertexParity (E := E) (κ := κ) q μ₀)
+      orderValue q r r' k = c * paritySign (reorderExponent (vertexParity (E := E) (κ := κ) q μ₀)
         (rankRel E r) (rankRel E r') k + ∑ s, g s (k s)) := by
   classical
   let α : V → ZMod 2 := fun v ↦ if q v μ₀ = 1 then 0 else 1
   let P : V → (E ⊕ V → κ × m) → ZMod 2 := fun v k ↦
     vertexParity (E := E) (κ := κ) q μ₀ (.inr v) (k (.inr v))
-  have hval : ∀ v (k : E ⊕ V → κ × m), q v (k (.inr v)).2 = sign (α v + P v k) := fun v k ↦ by
+  have hval : ∀ v (k : E ⊕ V → κ × m), q v (k (.inr v)).2 = paritySign (α v + P v k) := fun v k ↦ by
     have h1 : ∀ ν, q v ν = 1 ∨ q v ν = -1 := fun ν ↦ mul_self_eq_one_iff.1 (hq v ν)
     have h2 : (1 : ℂ) ≠ -1 := by norm_num
-    have h3 : sign (1 + 1 : ZMod 2) = 1 := by
-      rw [CharTwo.add_self_eq_zero, ProductVacuum.sign_zero]
+    have h3 : paritySign (1 + 1 : ZMod 2) = 1 := by
+      rw [CharTwo.add_self_eq_zero, paritySign_zero]
     simp only [α, P, vertexParity]
     rcases h1 μ₀ with h | h <;> rcases h1 (k (.inr v)).2 with h' | h' <;>
-      simp [h, h', h2, h2.symm, sign_one, ProductVacuum.sign_zero, h3]
+      simp [h, h', h2, h2.symm, paritySign_one, paritySign_zero, h3]
   let I : V → V → ZMod 2 := fun v w ↦ if r v < r w ∧ r' w < r' v then 1 else 0
   have h0 : ∀ k : E ⊕ V → κ × m, orderValue q r r' k =
-      sign (∑ v, ∑ w, I v w * ((α v + P v k) * (α w + P w k))) := fun k ↦ by
+      paritySign (∑ v, ∑ w, I v w * ((α v + P v k) * (α w + P w k))) := fun k ↦ by
     have h1 : ∀ v w : V, controlledValue (fun v ↦ q v (k (.inr v)).2) s(v, w) =
-        sign ((α v + P v k) * (α w + P w k)) := fun v w ↦ by
+        paritySign ((α v + P v k) * (α w + P w k)) := fun v w ↦ by
       rw [controlledValue_mk, hval, hval]
       generalize α v + P v k = x
       generalize α w + P w k = y
       have hz : ∀ x : ZMod 2, x = 0 ∨ x = 1 := by decide
       rcases hz x with rfl | rfl <;> rcases hz y with rfl | rfl <;>
-        norm_num [sign_one, ProductVacuum.sign_zero]
+        norm_num [paritySign_one, paritySign_zero]
     rw [orderValue, pairSignValue, invertedPairs, Finset.prod_image]
     · simp only [h1]
-      rw [← ProductVacuum.sign_sum, Finset.sum_filter, ← Finset.univ_product_univ,
+      rw [← paritySign_sum, Finset.sum_filter, ← Finset.univ_product_univ,
         Finset.sum_product]
       simp only [I, ite_mul, one_mul, zero_mul]
     · rintro ⟨v, w⟩ h2 ⟨v', w'⟩ h3 h4
@@ -163,10 +164,10 @@ theorem exists_orderValue_eq_sign (hq : ∀ v ν, q v ν * q v ν = 1) (μ₀ : 
       · simp only at h2 h3 h5 h6
         subst h5 h6
         omega
-  refine ⟨sign (∑ v, ∑ w, I v w * (α v * α w)), Sum.elim (fun _ _ ↦ 0) fun v a ↦
+  refine ⟨paritySign (∑ v, ∑ w, I v w * (α v * α w)), Sum.elim (fun _ _ ↦ 0) fun v a ↦
     (∑ w, (I v w + I w v) * α w) * vertexParity (E := E) (κ := κ) q μ₀ (.inr v) a, ?_, fun k ↦ ?_⟩
-  · rw [← sign_add, CharTwo.add_self_eq_zero, ProductVacuum.sign_zero]
-  · rw [h0, ← sign_add]
+  · rw [← paritySign_add, CharTwo.add_self_eq_zero, paritySign_zero]
+  · rw [h0, ← paritySign_add]
     congr 1
     have h1 : reorderExponent (vertexParity (E := E) (κ := κ) q μ₀) (rankRel E r) (rankRel E r') k =
         ∑ v, ∑ w, I v w * (P v k * P w k) := by

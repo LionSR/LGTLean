@@ -49,6 +49,7 @@ is `LGT.Z2.exists_sharp_phases` (`LGTLean/Examples/Z2Square/PhaseDiagram.lean`),
 Nothing is said about `g` near the critical point.
 -/
 
+open LGT.GroupElement (sgn)
 open Finset Filter LGT.Ising
 
 set_option linter.unusedDecidableInType false
@@ -95,9 +96,9 @@ theorem twistedMatrix_flipAll (J : (Fin 2 → ZMod L) × Fin 2 → ℤˣ) (κ b 
     fun _ _ ↦ rfl
   have h2 : ∀ g g' : ℤ₂, Multiplicative.ofAdd 1 * g * (Multiplicative.ofAdd 1 * g')⁻¹ =
       g * g'⁻¹ := by decide
-  have h3 : ∀ g : ℤ₂, signR (Multiplicative.ofAdd 1 * g) = -signR g := fun g ↦ by
+  have h3 : ∀ g : ℤ₂, sgn (Multiplicative.ofAdd 1 * g) = -sgn g := fun g ↦ by
     have h4 : signEquiv (Multiplicative.ofAdd 1) = -1 := by decide
-    rw [signR, signR, signEquiv_mul, h4]
+    rw [sgn, sgn, signEquiv_mul, h4]
     push_cast
     ring
   simp only [twistedMatrix, GroupFold.realEnergy, Matrix.of_apply, isingPotential, h1, h2, h3,

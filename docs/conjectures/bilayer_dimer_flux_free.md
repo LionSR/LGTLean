@@ -9,8 +9,8 @@ circumference 6 of the figure in arXiv:2011.10055.
 | The sector `W = 0`, `𝒬 = 0` has at least `N_X / (A (X + 1)³)` states | `exists_card_state_le_sector` |
 | **Every fragment has at most `C ρ^X` times the number of states of this sector** | `exists_card_fragment_le_sector` |
 | **Every fragment has at most `C ρ^X` times the number of states with `W = 0`**, the comparison of the source | `exists_card_fragment_le_flux_zero` |
-| **Finite flux: every fragment with `|W| ≤ (1 - η) X` has at most `C ρ^X` times the number of states with the same `W`** | `exists_card_fragment_le_flux` |
-| **Finite flux: for `ε X ≤ |W| ≤ (1 - η) X` every set of states with flux `W` and given values of all `Q_φ` has at most `C ρ^X` times the number of states with flux `W`** | `exists_card_labels_le` |
+| **Finite flux: every fragment with `\|W\| ≤ (1 - η) X` has at most `C ρ^X` times the number of states with the same `W`** | `exists_card_fragment_le_flux` |
+| **Finite flux: for `ε X ≤ \|W\| ≤ (1 - η) X` every set of states with flux `W` and given values of all `Q_φ` has at most `C ρ^X` times the number of states with flux `W`** | `exists_card_labels_le` |
 | At `W = 0` the sets with given `Q_φ` are not exponentially small, and one of them contains exponentially many fragments | `exists_large_label_set`, `exists_many_fragments` |
 | The sector is a union of fragments; `𝒬 = Σ_φ φ Q_φ` | `fragment_subset_sector`, `totalCharge_eq_sum` |
 | `𝒬` is the sum of the corner charges, `eq:S3.5` of the source, on the cylinder | `cornerSum_eq`, `mem_sector_iff` |
@@ -40,7 +40,7 @@ So the part of the largest fragment is exponentially small in `X`. The rate obta
 circumference 6 the same holds with other constants (last section). arXiv:2011.10055, lines 497 and 503, concludes
 from the subcharges `Q_φ` that the model is only weakly fragmented at `W = 0`.
 
-`python3 scripts/bilayer_dimer_constants.py` does all finite checks marked **[C]**, in exact arithmetic.
+`python3 scripts/numerics/bilayer_dimer_constants.py` does all finite checks marked **[C]**, in exact arithmetic.
 
 ## 0. Setting
 
@@ -295,7 +295,7 @@ With `σ = √ρ` the theorem follows. The order of the constants is `η`, then 
 An earlier version of step 2 (commit 785cdcdd) used independent blocks and Chebyshev's inequality. The independent check found it correct, up to the rest of the length in the upper bound and the order of the constants, and proposed
 the same deterministic argument as above on its own.
 
-**Numerics** (`scripts/bilayer_dimer_tilt.py`, floating point): with the best `u` the part `N_X(W) u^W / Z_X(u)` decreases only like `1/√X`.
+**Numerics** (`scripts/numerics/bilayer_dimer_tilt.py`, floating point): with the best `u` the part `N_X(W) u^W / Z_X(u)` decreases only like `1/√X`.
 
 | `Y` | `W/X` | `X = 20` | `X = 40` | `X = 80` | `log(N_X(W)/N_X)/X` at `X = 80` |
 |---|---|---|---|---|---|
@@ -315,7 +315,7 @@ the same deterministic argument as above on its own.
 **Theorem** (Lean: `exists_card_labels_le`, `LabelSets.lean`, with the signed sums in `SignedSum.lean`). The intermediate claim of the source (line 506). Let `r ≥ 2`, `ε > 0`, `0 < η ≤ 1`. There are `C` and `ρ < 1` such that for all `X`, all `W` with `ε X ≤ |W| ≤ (1 - η) X`, and all values
 `q = (q_φ)`, the number of states with flux `W` and `Q_φ = q_φ` for all `φ` is at most `C ρ^X N_X(W)`.
 
-**Numerics** (`scripts/bilayer_dimer_labels.py`). Share of the most frequent set of labels, 4000 uniform samples with `W = 0.4 X`; it was `Q = 0` except in the
+**Numerics** (`scripts/numerics/bilayer_dimer_labels.py`). Share of the most frequent set of labels, 4000 uniform samples with `W = 0.4 X`; it was `Q = 0` except in the
 last case, where the samples do not decide it:
 
 | `X` | `Y = 4` | `-log(share)/X` | `Y = 6` | `-log(share)/X` |

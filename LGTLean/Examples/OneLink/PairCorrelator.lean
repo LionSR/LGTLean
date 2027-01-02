@@ -194,7 +194,7 @@ theorem trace_twirl_eq_pairTerm (x y : Fin N → ℂ) (i j : Fin N) (m : ℕ) :
       (fun p hp ↦ ?_) fun l hl ↦ sum_branch_eq x y i j (mem_filter.1 hl).2
     · rw [partsOf, mem_filter, mem_piAntidiag]
       exact ⟨⟨sum_part (mem_filter.1 hl).2, fun a _ ↦ mem_univ a⟩, antitone_part l⟩
-    · exact label_ext (mem_filter.1 hl).2 (mem_filter.1 hl').2 h
+    · exact TensorPower.hasRows_iff_part (mem_filter.1 hl).2 (mem_filter.1 hl').2 h
     · rw [partsOf, mem_filter, mem_piAntidiag] at hp
       obtain ⟨l, h1, h2⟩ := exists_part_eq hp.2 hp.1.1
       exact ⟨l, mem_filter.2 ⟨mem_univ _, h1⟩, h2⟩

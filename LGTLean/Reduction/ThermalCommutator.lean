@@ -42,7 +42,8 @@ theorem inner_conserved_eq_zero (h : IsThermalFamily u T β ψ lam p z) (hT : Is
       change (lam j : ℂ) * ψ j y - T (ψ j) y = _
       linear_combination -h2
     have h3 : S χ x = u x * S (ψ j) x := by
-      refine (hasSum_apply S χ x).unique (((hasSum_apply S (ψ j) x).mul_left (u x : ℂ)).congr_fun
+      refine (hasSum_apply_ketL2 S χ x).unique (((hasSum_apply_ketL2 S (ψ j) x).mul_left
+        (u x : ℂ)).congr_fun
         fun y ↦ ?_)
       rw [h1]
       by_cases h4 : S (ketL2 y) x = 0

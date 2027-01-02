@@ -21,7 +21,6 @@ bound follows from the semigroup property and the second moment.
 open Matrix MeasureTheory Set Filter Topology
 open scoped Matrix.Norms.Frobenius
 
-set_option backward.isDefEq.respectTransparency false
 set_option linter.unusedDecidableInType false
 set_option linter.unusedFintypeInType false
 set_option linter.unusedSectionVars false

@@ -91,7 +91,7 @@ def kernelMap (Φ : ℓ²(Z, ℂ)) : ℓ²(Y, ℂ) →L[ℂ] ℓ²(X, ℂ) :=
     refine le_of_sq_le_sq ?_ (by positivity)
     rw [mul_pow]
     have h1 := (hasSum_norm_sliceL2_sq (e.trans (Equiv.prodComm Y X)) Φ).mul_right (‖v‖ ^ 2)
-    refine hasSum_le (fun x ↦ ?_) (hasSum_norm_sq _) h1
+    refine hasSum_le (fun x ↦ ?_) (LGT.FluxTail.hasSum_norm_sq _) h1
     rw [← mul_pow]
     refine pow_le_pow_left₀ (norm_nonneg _) ((norm_inner_le_norm _ _).trans_eq ?_) 2
     rw [norm_star]
@@ -201,8 +201,8 @@ def hsSq {A 𝓗 : Type*} [NormedAddCommGroup 𝓗] [InnerProductSpace ℂ 𝓗]
 
 theorem ofReal_norm_sq {I : Type*} (f : ℓ²(I, ℂ)) :
     ENNReal.ofReal (‖f‖ ^ 2) = ∑' i, ENNReal.ofReal (‖f i‖ ^ 2) := by
-  rw [← (hasSum_norm_sq f).tsum_eq,
-    ENNReal.ofReal_tsum_of_nonneg (fun _ ↦ sq_nonneg _) (summable_norm_sq f)]
+  rw [← (LGT.FluxTail.hasSum_norm_sq f).tsum_eq,
+    ENNReal.ofReal_tsum_of_nonneg (fun _ ↦ sq_nonneg _) (LGT.FluxTail.summable_norm_sq f)]
 
 /-- **An operator and its adjoint have the same Hilbert–Schmidt norm.** -/
 theorem hsSq_adjoint {A B : Type*} (T : ℓ²(A, ℂ) →L[ℂ] ℓ²(B, ℂ)) :

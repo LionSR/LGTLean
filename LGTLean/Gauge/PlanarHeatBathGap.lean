@@ -3,322 +3,561 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Gauge.PlanarChart
-import Mathlib.Analysis.SpecificLimits.Normed
+import LGTLean.Gauge.PlanarHeatBathStar
+import LGTLean.Net.HeatBathComparison
+import LGTLean.Net.HeatBathHamiltonian
 
 /-!
-# A gap at every coupling in two space-time dimensions
+# A volume-independent Arrhenius bound for planar heat baths
 
-Let `G` be a finite gauge group, abelian or not, and `w` a positive class function on `G`, the
-Boltzmann factor of a plaquette, for instance `w = exp(β Re χ)` with any `β`. This file proves that
-the heat-bath operator
-```
-H = ∑ e, (1 - P_{e})
-```
-of the links inside a rectangle of the square lattice has a gap above its kernel which depends on
-`w` only:
+An arbitrary compact second countable Hausdorff group, a continuous positive class
+function with ratio at most `r`, a planar chart, and any rectangle in it. For the links
+inside the rectangle the continuous-time single-link heat bath has inverse gap at most
+`32 r²`. The side lengths, the boundary conditions and the group do not enter the bound.
 
-> there is `γ > 0` such that `γ (1 - P_R) ≤ ∑ e ∈ R, (1 - P_{e})` for the links `R` inside every
-> rectangle, of any size and shape, in every system with a planar chart, whatever the
-> configuration on the boundary of the rectangle and the rest of the system are
-> (`exists_forall_hasHeatBathGap_region`).
+First keep the links crossed by a path in the dual graph that visits every face in turn.
+The faces then give a chain of two-site interactions. Next insert the omitted links one
+at a time using `PlanarChart.poincare_insert_of_vertexStar`. This second step costs nothing
+and requires no boundary mixing estimate.
 
-There is no assumption on the coupling, and no unproved hypothesis.
+The path and the insertion step can also be used in the presence of extra active boundary
+links, as needed for periodic boundary conditions.
 
-The proof is a bisection. Suppose that rectangles with sides at most `L_k` have gap `γ_k`. A
-rectangle with one side at most `L_{k+1} = 2 L_k - s_k ℓ_k` is the union of two such rectangles in
-`s_k` ways, with disjoint overlaps of width `ℓ_k`; by the two-region estimate
-(`LGT.exists_forall_norm_condProj_region_le`) its gap is at least `γ_k (1 - δ_k) s_k / (s_k + 1)`,
-where `δ_k` is exponentially small in `ℓ_k`. With `s_k = 2 (k + 2)²` and `ℓ_k = k + a` for `a` large
-the loss is at most the factor `1 - (k + 2)^{-2}`, and the product of these factors telescopes. The
-sides grow like `2^k`, and rectangles with sides at most `L_0` have a gap by
-`LGT.HeatBath.hasHeatBathGap_pow_card`.
-
-The gap is that of a Markov generator of the two-dimensional Euclidean lattice theory; equivalently
-of a frustration-free Hamiltonian in two space dimensions whose ground state is the square root of
-the Wilson weight. It is not a statement on the Kogut–Susskind Hamiltonian, nor on the continuum
-limit, nor on four space-time dimensions.
-
-Source: the bisection is that of F. Martinelli, *Lectures on Glauber dynamics for discrete spin
-models*, Lecture Notes in Math. 1717 (1999), section 3, in the form of L. Bertini, N. Cancrini and
-F. Cesi, *The spectral gap for a Glauber-type dynamics in a continuous gas*, Ann. Inst. H. Poincaré
-Probab. Statist. 38 (2002) 91.
+For finite groups the same estimate holds for the complex matrix Hamiltonian, by the
+ground-state transform. This is a relaxation gap of the Euclidean heat bath. The spectrum
+of the Kogut–Susskind Hamiltonian and the continuum limit are separate questions.
 -/
 
-open Finset Matrix
-open Filter (Tendsto atTop eventually_atTop)
-open scoped Matrix.Norms.L2Operator Topology
+noncomputable section
+
+open MeasureTheory Finset
+
+namespace LGT.PlanarChart
+
+open HeatBath
+
+variable {E G : Type*} [Group G] [TopologicalSpace G] {w : G → ℝ} {W : Weight E G}
+  {M N : ℕ} (C : PlanarChart W.val w M N) {i₀ i₁ j₀ j₁ i t : ℕ}
+
+/-! ### A dual path, going up the even columns and down the odd columns -/
+
+private def turn (j₀ j₁ i : ℕ) : ℕ := if i % 2 = 0 then j₀ else j₁ - 1
+
+private def level (j₀ j₁ i t : ℕ) : ℕ := if i % 2 = 0 then j₀ + t else j₁ - t
+
+private def step (j₀ j₁ : ℕ) (p : ℕ × ℕ) : E :=
+  if p.2 = 0 then C.v p.1 (turn j₀ j₁ p.1) else C.h p.1 (level j₀ j₁ p.1 p.2)
+
+private def steps (i₀ i₁ j₀ j₁ : ℕ) : Finset (ℕ × ℕ) :=
+  (Ico i₀ i₁ ×ˢ range (j₁ - j₀)).erase (i₀, 0)
+
+private theorem mem_steps :
+    (i, t) ∈ steps i₀ i₁ j₀ j₁ ↔ i₀ ≤ i ∧ i < i₁ ∧ t < j₁ - j₀ ∧ (t = 0 → i₀ < i) := by
+  simp only [steps, mem_erase, mem_product, mem_Ico, mem_range, ne_eq, Prod.mk.injEq]
+  omega
+
+private theorem turn_bounds (h : j₀ < j₁) (i : ℕ) :
+    j₀ ≤ turn j₀ j₁ i ∧ turn j₀ j₁ i < j₁ := by
+  unfold turn
+  split <;> omega
+
+private theorem level_bounds (ht₀ : t ≠ 0) (ht : t < j₁ - j₀) (i : ℕ) :
+    j₀ < level j₀ j₁ i t ∧ level j₀ j₁ i t < j₁ := by
+  unfold level
+  split <;> omega
+
+private theorem step_inj (hi : i₁ ≤ M) (hj : j₁ ≤ N) :
+    Set.InjOn (C.step j₀ j₁) (steps i₀ i₁ j₀ j₁) := by
+  rintro ⟨i, s⟩ hs ⟨k, t⟩ ht h
+  obtain ⟨_, hi', hs, his⟩ := mem_steps.mp hs
+  obtain ⟨_, hk, ht, hkt⟩ := mem_steps.mp ht
+  have hu := turn_bounds (by omega : j₀ < j₁) i
+  have hv := turn_bounds (by omega : j₀ < j₁) k
+  by_cases hs₀ : s = 0
+  · by_cases ht₀ : t = 0
+    · simp only [step, hs₀, ht₀, ite_true] at h
+      have he := C.v_inj (hi'.trans_le hi).le (hu.2.trans_le hj) (by omega)
+        (hk.trans_le hi) (hv.2.trans_le hj) h
+      simp [he.1, hs₀, ht₀]
+    · have hl := level_bounds ht₀ ht k
+      simp only [step, hs₀, ht₀, ite_true, ite_false] at h
+      exact (C.v_ne_h (hi'.trans_le hi).le (hu.2.trans_le hj) (hk.trans_le hi)
+        (by omega) (hl.2.trans_le hj) h).elim
+  have hl := level_bounds hs₀ hs i
+  by_cases ht₀ : t = 0
+  · simp only [step, hs₀, ht₀, ite_true, ite_false] at h
+    exact (C.h_ne_v (hi'.trans_le hi) (hl.2.trans_le hj).le (by omega)
+      (hk.trans_le hi) (hv.2.trans_le hj) h).elim
+  have hl' := level_bounds ht₀ ht k
+  simp only [step, hs₀, ht₀, ite_false] at h
+  obtain ⟨rfl, hst⟩ := C.h_inj (hi'.trans_le hi) (hl.2.trans_le hj).le (hk.trans_le hi)
+    (by omega) (hl'.2.trans_le hj) h
+  refine Prod.ext rfl ?_
+  change s = t
+  unfold level at hst
+  split at hst <;> omega
+
+variable [DecidableEq E]
+
+/-- The links crossed by the dual path through all faces of a rectangle. -/
+def dualPath (i₀ i₁ j₀ j₁ : ℕ) : Finset E :=
+  (steps i₀ i₁ j₀ j₁).image (C.step j₀ j₁)
+
+/-- Restricting the set of columns preserves the order of traversal and
+omits only links outside the smaller rectangle. -/
+theorem dualPath_mono {k₀ k₁ : ℕ} (hl : k₀ ≤ i₀) (hr : i₁ ≤ k₁) :
+    C.dualPath i₀ i₁ j₀ j₁ ⊆ C.dualPath k₀ k₁ j₀ j₁ := by
+  refine image_subset_image fun p hp ↦ ?_
+  obtain ⟨s, t⟩ := p
+  rw [mem_steps] at hp ⊢
+  omega
+
+theorem dualPath_subset_region (hi : i₁ ≤ M) (hj : j₁ ≤ N) :
+    C.dualPath i₀ i₁ j₀ j₁ ⊆ C.region i₀ i₁ j₀ j₁ := by
+  intro e he
+  obtain ⟨⟨i, t⟩, hp, rfl⟩ := mem_image.mp he
+  obtain ⟨hil, hir, ht, h⟩ := mem_steps.mp hp
+  by_cases ht₀ : t = 0
+  · have hu := turn_bounds (by omega : j₀ < j₁) i
+    simp only [step, ht₀, ite_true]
+    exact (C.v_mem_region hi hj (by omega) (hu.2.trans_le hj)).mpr ⟨h ht₀, hir, hu⟩
+  · have hu := level_bounds ht₀ ht i
+    simp only [step, ht₀, ite_false]
+    exact (C.h_mem_region hi hj (by omega) (hu.2.trans_le hj).le).mpr ⟨hil, hir, hu⟩
+
+theorem h_mem_dualPath {j : ℕ} (hil : i₀ ≤ i) (hir : i < i₁) (hjl : j₀ < j)
+    (hjr : j < j₁) : C.h i j ∈ C.dualPath i₀ i₁ j₀ j₁ := by
+  by_cases h : i % 2 = 0
+  · refine mem_image.mpr ⟨(i, j - j₀), mem_steps.mpr (by omega), ?_⟩
+    simp only [step, level, h, show j - j₀ ≠ 0 by omega, ite_false, ite_true]
+    congr 1
+    omega
+  · refine mem_image.mpr ⟨(i, j₁ - j), mem_steps.mpr (by omega), ?_⟩
+    simp only [step, level, h, show j₁ - j ≠ 0 by omega, ite_false]
+    congr 1
+    omega
+
+private theorem v_mem_dualPath (hil : i₀ < i) (hir : i < i₁) (h : j₀ < j₁) :
+    C.v i (turn j₀ j₁ i) ∈ C.dualPath i₀ i₁ j₀ j₁ :=
+  mem_image.mpr ⟨(i, 0), mem_steps.mpr (by omega), by simp [step]⟩
+
+/-! ### Numbering faces and links -/
+
+private theorem unique_digits {n i k s t : ℕ} (hs : s < n) (ht : t < n)
+    (h : i * n + s = k * n + t) : i = k ∧ s = t := by
+  rcases lt_trichotomy i k with hl | rfl | hg
+  · have hh := Nat.mul_le_mul_right n hl
+    rw [Nat.succ_mul] at hh
+    omega
+  · exact ⟨rfl, Nat.add_left_cancel h⟩
+  · have hh := Nat.mul_le_mul_right n hg
+    rw [Nat.succ_mul] at hh
+    omega
+
+/-- Position of a face in the alternating vertical traversal. -/
+def faceIndex (j₀ j₁ : ℕ) (p : ℕ × ℕ) : ℕ :=
+  p.1 * (j₁ - j₀) + if p.1 % 2 = 0 then p.2 - j₀ else j₁ - 1 - p.2
+
+private theorem order_inj (i₀ i₁ j₀ j₁ : ℕ) :
+    Set.InjOn (faceIndex j₀ j₁) ↑(Ico i₀ i₁ ×ˢ Ico j₀ j₁) := by
+  rintro ⟨i, s⟩ hs ⟨k, t⟩ ht h
+  simp only [mem_coe, mem_product, mem_Ico] at hs ht
+  simp only [faceIndex] at h
+  obtain ⟨rfl, hst⟩ := unique_digits (by split <;> omega) (by split <;> omega) h
+  refine Prod.ext rfl ?_
+  change s = t
+  split at hst <;> omega
+
+private theorem step_incident (hi : i₁ ≤ M) (hj : j₁ ≤ N) (hs : (i, t) ∈ steps i₀ i₁ j₀ j₁)
+    {k l : ℕ} (hp : (k, l) ∈ Ico i₀ i₁ ×ˢ Ico j₀ j₁)
+    (he : C.step j₀ j₁ (i, t) ∈ C.face (k, l)) :
+    faceIndex j₀ j₁ (k, l) ≤ i * (j₁ - j₀) + t ∧
+    i * (j₁ - j₀) + t ≤ faceIndex j₀ j₁ (k, l) + 1 := by
+  obtain ⟨hil, hir, ht, h⟩ := mem_steps.mp hs
+  simp only [mem_product, mem_Ico] at hp
+  by_cases ht₀ : t = 0
+  · have hu := turn_bounds (by omega : j₀ < j₁) i
+    simp only [step, ht₀, ite_true] at he
+    obtain ⟨hk, rfl⟩ := (C.v_mem_face (by omega) (hir.trans_le hi)
+      (hu.2.trans_le hj) (by omega) (by omega)).mp he
+    rcases hk with rfl | rfl <;>
+      simp only [faceIndex, turn, Nat.succ_mul] <;> split_ifs <;> omega
+  · have hu := level_bounds ht₀ ht i
+    simp only [step, ht₀, ite_false] at he
+    obtain ⟨rfl, hl⟩ := (C.h_mem_face (hir.trans_le hi) (by omega)
+      (hu.2.trans_le hj) (by omega) (by omega)).mp he
+    unfold level at hl
+    simp only [faceIndex]
+    split_ifs at * <;> omega
+
+private theorem next_step {k l : ℕ} (hb : (k, l) ∈ Ico i₀ i₁ ×ˢ Ico j₀ j₁)
+    (hlt : faceIndex j₀ j₁ (k, l) + 1 < i₁ * (j₁ - j₀)) :
+    ∃ b ∈ steps i₀ i₁ j₀ j₁, b.1 * (j₁ - j₀) + b.2 = faceIndex j₀ j₁ (k, l) + 1 ∧
+      C.step j₀ j₁ b ∈ C.face (k, l) := by
+  simp only [mem_product, mem_Ico] at hb
+  let s := if k % 2 = 0 then l - j₀ else j₁ - 1 - l
+  have ho : faceIndex j₀ j₁ (k, l) = k * (j₁ - j₀) + s := rfl
+  rw [ho] at hlt ⊢
+  have hs : s < j₁ - j₀ := by unfold s; split <;> omega
+  by_cases ht : s + 1 < j₁ - j₀
+  · refine ⟨(k, s + 1), mem_steps.mpr (by omega), (add_assoc _ _ _).symm, ?_⟩
+    simp only [step, Nat.succ_ne_zero, ite_false, level]
+    unfold s
+    split_ifs
+    · rw [show j₀ + (l - j₀ + 1) = l + 1 by omega]
+      simp [face]
+    · rw [show j₁ - (j₁ - 1 - l + 1) = l by omega]
+      simp [face]
+  · have hki : k + 1 < i₁ := by
+      by_contra! h
+      have hi := Nat.mul_le_mul_right (j₁ - j₀) h
+      rw [Nat.succ_mul] at hi
+      omega
+    refine ⟨(k + 1, 0), mem_steps.mpr (by omega), ?_, ?_⟩
+    · rw [Nat.succ_mul]
+      omega
+    · have hu : turn j₀ j₁ (k + 1) = l := by
+        unfold turn
+        unfold s at ht
+        split_ifs at * <;> omega
+      simp [step, hu, face]
+
+/-- There are injective orders on the path and on the faces such that face `k` can only
+meet path links numbered `k` and `k + 1`. Every nonterminal face meets the latter. -/
+theorem dualPath_order (hi : i₁ ≤ M) (hj : j₁ ≤ N) (i₀ j₀ : ℕ) :
+    ∃ (p : E → ℕ) (q : ℕ × ℕ → ℕ), q = faceIndex j₀ j₁ ∧
+      (∀ e ∈ C.dualPath i₀ i₁ j₀ j₁, p e < i₁ * (j₁ - j₀)) ∧ Set.InjOn p (C.dualPath i₀ i₁ j₀ j₁) ∧
+      Set.InjOn q ↑(Ico i₀ i₁ ×ˢ Ico j₀ j₁) ∧
+      (∀ b ∈ Ico i₀ i₁ ×ˢ Ico j₀ j₁, ∀ e ∈ C.dualPath i₀ i₁ j₀ j₁,
+        e ∈ C.face b → q b ≤ p e ∧ p e ≤ q b + 1) ∧
+      ∀ b ∈ Ico i₀ i₁ ×ˢ Ico j₀ j₁, q b < max ((C.dualPath i₀ i₁ j₀ j₁).sup p)
+        ((Ico i₀ i₁ ×ˢ Ico j₀ j₁).sup q) →
+        ∃ e ∈ C.dualPath i₀ i₁ j₀ j₁, p e = q b + 1 ∧ e ∈ C.face b := by
+  let pos := Function.invFunOn (C.step j₀ j₁) (steps i₀ i₁ j₀ j₁)
+  let p (e : E) := (pos e).1 * (j₁ - j₀) + (pos e).2
+  have hp (b : ℕ × ℕ) (hb : b ∈ steps i₀ i₁ j₀ j₁) :
+      p (C.step j₀ j₁ b) = b.1 * (j₁ - j₀) + b.2 := by
+    unfold p pos
+    rw [(C.step_inj hi hj).leftInvOn_invFunOn hb]
+  have bound {i t : ℕ} (hi : i < i₁) (ht : t < j₁ - j₀) :
+      i * (j₁ - j₀) + t < i₁ * (j₁ - j₀) := by
+    have hu := Nat.mul_le_mul_right (j₁ - j₀) (Nat.succ_le_of_lt hi)
+    rw [Nat.succ_mul] at hu
+    omega
+  refine ⟨p, faceIndex j₀ j₁, rfl, ?_, ?_, order_inj _ _ _ _, ?_, ?_⟩
+  · intro e he
+    obtain ⟨⟨i, t⟩, ht, rfl⟩ := mem_image.mp he
+    rw [hp _ ht]
+    exact bound (mem_steps.mp ht).2.1 (mem_steps.mp ht).2.2.1
+  · intro e he f hf h
+    obtain ⟨⟨i, s⟩, hs, rfl⟩ := mem_image.mp he
+    obtain ⟨⟨k, t⟩, ht, rfl⟩ := mem_image.mp hf
+    rw [hp _ hs, hp _ ht] at h
+    obtain ⟨rfl, rfl⟩ := unique_digits (mem_steps.mp hs).2.2.1 (mem_steps.mp ht).2.2.1 h
+    rfl
+  · rintro ⟨k, l⟩ hb e he h
+    obtain ⟨⟨i, t⟩, ht, rfl⟩ := mem_image.mp he
+    rw [hp _ ht]
+    exact C.step_incident hi hj ht hb h
+  · rintro ⟨k, l⟩ hb h
+    have hlt : faceIndex j₀ j₁ (k, l) + 1 < i₁ * (j₁ - j₀) := by
+      rcases lt_max_iff.mp h with h | h
+      · obtain ⟨e, he, hl⟩ := Finset.lt_sup_iff.mp h
+        obtain ⟨⟨i, t⟩, ht, rfl⟩ := mem_image.mp he
+        rw [hp _ ht] at hl
+        exact lt_of_le_of_lt hl (bound (mem_steps.mp ht).2.1 (mem_steps.mp ht).2.2.1)
+      · obtain ⟨⟨i, j⟩, hij, hl⟩ := Finset.lt_sup_iff.mp h
+        simp only [mem_product, mem_Ico] at hij
+        exact lt_of_le_of_lt hl (bound hij.1.2 (by split <;> omega))
+    obtain ⟨b, hs, he, hf⟩ := C.next_step hb hlt
+    exact ⟨C.step j₀ j₁ b, mem_image_of_mem _ hs, (hp _ hs).trans he, hf⟩
+
+/-! ### Filling in all the other links of the rectangle -/
+
+/-- A set containing the dual path and closed under completion of a vertex star
+contains the entire interior. No boundary identification changes this argument. -/
+theorem region_subset_of_dualPath {S : Finset E} (hp : C.dualPath i₀ i₁ j₀ j₁ ⊆ S)
+    (hadd : ∀ i j, i₀ ≤ i → i + 1 < i₁ → j₀ ≤ j → j + 1 < j₁ →
+      ∀ e ∈ C.vertexStar i j, C.vertexStar i j ⊆ insert e S → e ∈ S) :
+    C.region i₀ i₁ j₀ j₁ ⊆ S := by
+  intro e he
+  obtain ⟨i, j, ⟨hil, hir, hjl, hjr⟩, rfl⟩ | ⟨i, j, ⟨hil, hir, hjl, hjr⟩, rfl⟩ :=
+    C.exists_of_mem_region he
+  · exact hp (C.h_mem_dualPath hil hir hjl hjr)
+  obtain _ | i := i
+  · omega
+  have heq (s : ℕ) (hsl : j₀ ≤ s) (hsr : s + 1 < j₁) :
+      C.v (i + 1) s ∈ S ↔ C.v (i + 1) (s + 1) ∈ S := by
+    have h₁ := hp (C.h_mem_dualPath (by omega : i₀ ≤ i) (by omega) (by omega : j₀ < s + 1) hsr)
+    have h₂ := hp (C.h_mem_dualPath hil.le hir (by omega : j₀ < s + 1) hsr)
+    have add := hadd i s (by omega) hir hsl hsr
+    constructor <;> intro hv <;> apply add <;>
+      simp [vertexStar_eq, insert_subset_iff, singleton_subset_iff, h₁, h₂, hv]
+  have column (t : ℕ) (ht : j₀ ≤ t) :
+      t < j₁ → (C.v (i + 1) j₀ ∈ S ↔ C.v (i + 1) t ∈ S) := by
+    induction t, ht using Nat.le_induction with
+    | base => exact fun _ ↦ Iff.rfl
+    | succ s hsl ih => exact fun hsr ↦ (ih (by omega)).trans (heq s hsl hsr)
+  have hu := turn_bounds (by omega : j₀ < j₁) (i + 1)
+  exact (column j hjl hjr).mp ((column _ hu.1 hu.2).mpr
+    (hp (C.v_mem_dualPath hil hir (by omega))))
+
+/-- Complete a dual path by stars, for any property stable under the individual
+insertions. Extra links can be present from the start. -/
+theorem extend_dualPath (hi : i₁ ≤ M) (hj : j₁ ≤ N) {A : Finset E}
+    {P : Finset E → Prop} (h : P (C.dualPath i₀ i₁ j₀ j₁ ∪ A))
+    (hstar : ∀ i j, i + 1 < M → j + 1 < N → ∀ S e, e ∈ C.vertexStar i j →
+      C.vertexStar i j ⊆ insert e S → P S → P (insert e S)) :
+    P (C.region i₀ i₁ j₀ j₁ ∪ A) := by
+  refine Weight.extend_by_insert h
+    (union_subset_union (C.dualPath_subset_region hi hj) subset_rfl) ?_
+  intro S hS _ hs hmax
+  obtain ⟨hp, ha⟩ := union_subset_iff.mp hS
+  refine union_subset (C.region_subset_of_dualPath hp ?_) ha
+  intro i j hil hir hjl hjr e he hm
+  have his := hir.trans_le hi
+  have hjs := hjr.trans_le hj
+  have hsub := C.vertexStar_subset_region his hjs hi hj hil hir hjl hjr
+  exact hmax e (mem_union_left _ (hsub he)) (hstar i j his hjs S e he hm hs)
+
+variable [IsTopologicalGroup G] [Fintype E] [CompactSpace G] [T2Space G]
+  [SecondCountableTopology G] [MeasurableSpace G] [BorelSpace G]
+  (ν : Measure G) [IsProbabilityMeasure ν] [ν.IsHaarMeasure] {a r : ℝ}
+  (hw : PlaquetteBounds w a r)
+
+include hw in
+/-- Haar integration of the dual path already gives the full marginal of the
+rectangle. The remaining gauge variables contribute a factor one. -/
+theorem marginal_dualPath (hi : i₁ ≤ M) (hj : j₁ ≤ N) (i₀ j₀ : ℕ) :
+    W.marginal (fun _ ↦ ν) (C.dualPath i₀ i₁ j₀ j₁) =
+      W.marginal (fun _ ↦ ν) (C.region i₀ i₁ j₀ j₁) := by
+  let J := C.dualPath i₀ i₁ j₀ j₁
+  have h : Off (C.region i₀ i₁ j₀ j₁) (W.marginal (fun _ ↦ ν) J).val := by
+    rw [← union_empty (C.region _ _ _ _)]
+    refine C.extend_dualPath hi hj (P := fun S ↦ Off S (W.marginal (fun _ ↦ ν) J).val)
+      ?_ (fun _ _ h₁ h₂ _ _ he hm ↦ C.off_marginal_of_vertexStar hw ν h₁ h₂ he hm)
+    rw [union_empty]
+    exact resample_off _ _ _
+  have h' := resample_fixed (fun _ ↦ ν) h
+  change resample _ _ (resample _ _ W.val) = _ at h'
+  rw [resample_resample, union_eq_left.mpr (C.dualPath_subset_region hi hj)] at h'
+  exact Weight.ext h'.symm
+
+include C hw in
+/-- Starting with a bound on the dual path and any extra links `A`, fill in all interior
+links without changing the bound. -/
+theorem poincare_extend_dualPath (hi : i₁ ≤ M) (hj : j₁ ≤ N) {A : Finset E} {K : ℝ}
+    (hK : 16 * r ^ 2 ≤ K) (h : W.Poincare (fun _ ↦ ν) (C.dualPath i₀ i₁ j₀ j₁ ∪ A) K) :
+    W.Poincare (fun _ ↦ ν) (C.region i₀ i₁ j₀ j₁ ∪ A) K := by
+  exact C.extend_dualPath hi hj (P := fun S ↦ W.Poincare (fun _ ↦ ν) S K) h
+    (fun _ _ h₁ h₂ _ _ he hm ↦ C.poincare_insert_of_vertexStar hw ν h₁ h₂ he hm hK)
+
+include hw in
+/-- The path order, single-bond cuts and finite scans used with either a
+pointwise bound or an averaged strip bound. -/
+theorem dualPath_scan (hi : i₁ ≤ M) (hj : j₁ ≤ N) (i₀ j₀ : ℕ) :
+    let A := C.dualPath i₀ i₁ j₀ j₁
+    let I := Ico i₀ i₁ ×ˢ Ico j₀ j₁
+    let q := faceIndex j₀ j₁
+    ∃ p : E → ℕ, Set.InjOn p A ∧ (∀ e ∈ A, p e < i₁ * (j₁ - j₀)) ∧
+      Set.InjOn q I ∧ (∀ b ∈ I, ∀ e ∈ A, e ∈ C.face b → q b ≤ p e ∧ p e ≤ q b + 1) ∧
+      (∀ k, W.Cut (A.filter fun e ↦ k ≤ p e) (A.filter fun e ↦ p e < k) r) ∧
+      (∀ k, W.Cut (A.filter fun e ↦ k + 1 ≤ p e) (A.filter fun e ↦ p e < k) 1) ∧
+      W.ScanBound (fun _ ↦ ν) (fun k ↦ A.filter fun e ↦ k ≤ p e) r := by
+  obtain ⟨p, q, hpos, hbound, hp, hq, hb, hnext⟩ := C.dualPath_order hi hj i₀ j₀
+  obtain ⟨u, hu, hoff, he⟩ := C.factorization hw (i₀ := i₀) (j₀ := j₀) hi hj
+  let A := C.dualPath i₀ i₁ j₀ j₁
+  let I := Ico i₀ i₁ ×ˢ Ico j₀ j₁
+  have hs : ∀ b ∈ I, Off (A.filter fun e ↦ p e < 1 * q b ∨ 1 * q b + 1 < p e)
+      (C.factor hw b) := by
+    intro b hb'
+    apply C.off_factor
+    refine disjoint_left.mpr fun e he hface ↦ ?_
+    obtain ⟨he, hbad⟩ := mem_filter.mp he
+    have h := hb b hb' e he hface
+    omega
+  have hbal : ∀ b ∈ I, 1 * q b + 1 ≤ A.sup p →
+      ∃ e ∈ A, p e = 1 * q b + 1 ∧ Off A (resample (fun _ ↦ ν) {e} (C.factor hw b)) := by
+    rintro ⟨k, l⟩ h hle
+    rw [one_mul] at hle ⊢
+    obtain ⟨e, he, hp, hf⟩ := hnext _ h (lt_max_iff.mpr (.inl hle))
+    simp only [I, mem_product, mem_Ico] at h
+    exact ⟨e, he, hp, C.off_resample_factor hw ν hi hj (h.1.2.trans_le hi)
+      (h.2.2.trans_le hj) (C.dualPath_subset_region hi hj he) hf⟩
+  have hu' := hoff.subset (C.dualPath_subset_region hi hj)
+  obtain ⟨hc, hs'⟩ := W.interval_cuts A p hw.one_le I q hq hu hu' he (d := 1)
+    (a := fun _ ↦ a) (fun _ _ ↦ hw.lower_pos) (fun _ _ _ ↦ hw.bounds _) hs
+  dsimp only
+  rw [← hpos]
+  refine ⟨p, hp, hbound, hq, hb, ?_, hs', ?_⟩
+  · intro k
+    obtain ⟨L, R, _, hl, hr, he⟩ := hc k
+    exact Weight.Cut.symm ⟨L, R, hl, hr, he⟩
+  · exact W.scanBound_of_balanced_intervals (fun _ ↦ ν) A p hp hw.one_le (d := 1)
+      (by decide) I q hq hu hu' he (a := fun _ ↦ a) (fun _ _ ↦ hw.lower_pos)
+      (fun _ _ _ ↦ hw.bounds _) hs hbal
+
+include hw in
+private theorem dualPath_estimates (hi : i₁ ≤ M) (hj : j₁ ≤ N) (i₀ j₀ : ℕ) :
+    W.Poincare (fun _ ↦ ν) (C.dualPath i₀ i₁ j₀ j₁) (32 * r ^ 2) ∧
+    W.Tensorizes (fun _ ↦ ν) (C.dualPath i₀ i₁ j₀ j₁) (15360 * r ^ 2 * (1 + Real.log r) ^ 2) := by
+  obtain ⟨p, hp, -, -, -, hc, hs, hb⟩ := C.dualPath_scan ν hw hi hj i₀ j₀
+  constructor
+  · intro f
+    simpa only [Nat.cast_one, mul_one, pow_two, mul_assoc] using
+      W.energy_le_of_order_of_scan (fun _ ↦ ν) _ p hp hw.one_le hc (d := 1) (by decide)
+        hs (zero_le_one.trans hw.one_le) hb f
+  · simpa only [Nat.cast_one, mul_one, pow_two, mul_assoc] using
+      W.tensorizes_of_order_of_scan (fun _ ↦ ν) _ p hp hw.one_le hc (d := 1) (by decide)
+        hs le_rfl hb
+
+include hw in
+/-- **Uniform planar Poincaré inequality.** The inverse gap of the rate-one single-link heat
+bath inside any rectangle is at most `32 r²`, uniformly in its dimensions, exterior and
+compact gauge group. Each face factor takes values between `a` and `r a`, with `a > 0`. -/
+theorem poincare_region (hi : i₁ ≤ M) (hj : j₁ ≤ N) (i₀ j₀ : ℕ) :
+    W.Poincare (fun _ ↦ ν) (C.region i₀ i₁ j₀ j₁) (32 * r ^ 2) := by
+  rw [← union_empty (C.region _ _ _ _)]
+  apply C.poincare_extend_dualPath ν hw hi hj
+    (mul_le_mul_of_nonneg_right (by norm_num) (sq_nonneg _))
+  rw [union_empty]
+  exact (C.dualPath_estimates ν hw hi hj i₀ j₀).1
+
+omit [ν.IsHaarMeasure] [IsTopologicalGroup G] in
+/-- Extend arbitrary entropy estimates from the path. Only the entropy
+increment for completing a star is needed, and every link is charged at
+most twice. -/
+theorem tensorizes_extend_dualPath (hi : i₁ ≤ M) (hj : j₁ ≤ N) {K L : ℝ}
+    (hK : 0 ≤ K) (hL : 0 ≤ L)
+    (h : W.Tensorizes (fun _ ↦ ν) (C.dualPath i₀ i₁ j₀ j₁) K)
+    (hinc : ∀ i j, i + 1 < M → j + 1 < N → ∀ e ∈ C.vertexStar i j,
+      ∀ S, C.vertexStar i j ⊆ insert e S → ∀ F,
+      W.entropy (fun _ ↦ ν) (insert e S) F ≤ W.entropy (fun _ ↦ ν) S F +
+        L * ∑ b ∈ C.vertexStar i j, W.entropy (fun _ ↦ ν) {b} F) :
+    W.Tensorizes (fun _ ↦ ν) (C.region i₀ i₁ j₀ j₁) (K + L * 2) := by
+  let I := Ico i₀ (i₁ - 1) ×ˢ Ico j₀ (j₁ - 1)
+  let U := fun b : ℕ × ℕ ↦ C.vertexStar b.1 b.2
+  have hd (b) (hb : b ∈ I) : b.1 + 1 < M ∧ b.2 + 1 < N := by
+    simp only [I, mem_product, mem_Ico] at hb
+    omega
+  have hsub (b) (hb : b ∈ I) : U b ⊆ C.region i₀ i₁ j₀ j₁ := by
+    obtain ⟨hi', hj'⟩ := hd b hb
+    simp only [I, mem_product, mem_Ico] at hb
+    exact C.vertexStar_subset_region hi' hj' hi hj hb.1.1 (by omega) hb.2.1 (by omega)
+  have ha := h.extend_of_increments hK (C.dualPath_subset_region hi hj) I U hsub hL
+    (fun b hb ↦ hinc b.1 b.2 (hd b hb).1 (hd b hb).2)
+    (D := 2) (fun e _ ↦ C.card_vertexStars_le_two I hd e) (by
+      intro S hp hclose
+      apply C.region_subset_of_dualPath hp
+      intro i j hil hir hjl hjr
+      exact hclose (i, j) (by simp [I]; omega))
+  simpa only [Nat.cast_ofNat] using ha
+
+include hw in
+/-- **Uniform planar entropy tensorization.** For strictly positive continuous densities,
+the entropy on the entire interior is bounded by the sum of the single-link entropies
+times `17920 r² (1 + log r)²`, independently of the rectangle and its boundary. -/
+theorem tensorizes_region (hi : i₁ ≤ M) (hj : j₁ ≤ N) (i₀ j₀ : ℕ) :
+    W.Tensorizes (fun _ ↦ ν) (C.region i₀ i₁ j₀ j₁)
+      (17920 * r ^ 2 * (1 + Real.log r) ^ 2) := by
+  have hl := Real.log_nonneg hw.one_le
+  have h := (C.dualPath_estimates ν hw hi hj i₀ j₀).2
+  refine (C.tensorizes_extend_dualPath ν hi hj (by positivity)
+    (L := 1280 * r ^ 2 * (1 + 2 * Real.log r)) (by positivity) h ?_).mono ?_
+  · intro i j hi' hj' e he S hm F
+    exact (C.entropy_insert_of_vertexStar hw ν hi' hj' he hm F).trans
+      (add_le_add le_rfl (C.tensorizes_vertexStar hw ν hi' hj' F))
+  · nlinarith only [_root_.sq_nonneg (r * Real.log r)]
+
+/-! ### Beyond the heat bath -/
+
+include hw in
+omit [Fintype E] [CompactSpace G] [T2Space G] [SecondCountableTopology G]
+  [MeasurableSpace G] [BorelSpace G] in
+/-- At a single interior link, at most two plaquettes change. Both comparison factors
+in this cut are independent of the link. -/
+theorem cut_singleton (hi : i₁ ≤ M) (hj : j₁ ≤ N) {e : E}
+    (he : e ∈ C.region i₀ i₁ j₀ j₁) : W.Cut {e} {e} (r ^ 2) := by
+  obtain ⟨u, hu, hoff, hw'⟩ := C.factorization hw (i₀ := i₀) (j₀ := j₀) hi hj
+  obtain ⟨p, q, hp⟩ : ∃ p q : ℕ × ℕ, ∀ b ∈ Ico i₀ i₁ ×ˢ Ico j₀ j₁,
+      e ∈ C.face b → b = p ∨ b = q := by
+    obtain ⟨i, j, h, rfl⟩ | ⟨i, j, h, rfl⟩ := C.exists_of_mem_region he
+    · refine ⟨(i, j), (i, j - 1), ?_⟩
+      rintro ⟨k, l⟩ hb
+      simp only [mem_product, mem_Ico] at hb
+      rw [C.h_mem_face (by omega) (by omega) (by omega) (by omega) (by omega)]
+      simp only [Prod.mk.injEq]
+      omega
+    · refine ⟨(i, j), (i - 1, j), ?_⟩
+      rintro ⟨k, l⟩ hb
+      simp only [mem_product, mem_Ico] at hb
+      rw [C.v_mem_face (by omega) (by omega) (by omega) (by omega) (by omega)]
+      simp only [Prod.mk.injEq]
+      omega
+  refine Weight.cut_of_product _ {p, q} ((card_insert_le _ _).trans (by simp)) hu
+    (hoff.subset (by simpa using he)) hw' hw.one_le (a := fun _ ↦ a)
+    (fun _ _ ↦ hw.lower_pos) (fun _ _ _ ↦ hw.bounds _) ?_
+  exact fun b hb hn ↦ .inl (C.off_factor hw (disjoint_singleton_left.mpr fun hf ↦
+    hn (by simpa using hp b hb hf)))
+
+include hw in
+/-- Transfer any reference Haar variance bound on one-coordinate slices, with cost
+`32 r⁴` on a rectangle. -/
+theorem energy_region_of_singleSite (hi : i₁ ≤ M) (hj : j₁ ≤ N)
+    {f : C(E → G, ℝ)} {q : E → C(E → G, ℝ)}
+    (hq : ∀ e ∈ C.region i₀ i₁ j₀ j₁, 0 ≤ q e)
+    (hsite : ∀ e ∈ C.region i₀ i₁ j₀ j₁, ∀ x,
+      referenceVariance ν (fun t ↦ f (Function.update x e t)) ≤
+        ∫ t, q e (Function.update x e t) ∂ν) :
+    W.energy (fun _ ↦ ν) (C.region i₀ i₁ j₀ j₁) f ≤
+      32 * r ^ 4 * ∑ e ∈ C.region i₀ i₁ j₀ j₁, W.mass (fun _ ↦ ν) (q e) := by
+  rw [show 32 * r ^ 4 = 32 * r ^ 2 * r ^ 2 by ring]
+  exact (C.poincare_region ν hw hi hj i₀ j₀).of_singleSite (by positivity) (sq_nonneg _)
+    (fun _ he ↦ C.cut_singleton hw hi hj he) hq hsite
+
+include hw in
+/-- Transfer a one-site entropy bound on the reference Haar measure, for example the
+gradient log-Sobolev inequality, at cost `17920 r⁴ (1 + log r)²` in a rectangle. -/
+theorem entropyOf_region_of_singleSite (hi : i₁ ≤ M) (hj : j₁ ≤ N)
+    {f : C(E → G, ℝ)} (hf : 0 ≤ f) {q : E → C(E → G, ℝ)}
+    (hq : ∀ e ∈ C.region i₀ i₁ j₀ j₁, 0 ≤ q e)
+    (hsite : ∀ e ∈ C.region i₀ i₁ j₀ j₁, ∀ x,
+      referenceEntropy ν (fun t ↦ f (Function.update x e t)) ≤
+        ∫ t, q e (Function.update x e t) ∂ν) :
+    W.entropyOf (fun _ ↦ ν) (C.region i₀ i₁ j₀ j₁) f ≤
+      17920 * r ^ 4 * (1 + Real.log r) ^ 2 *
+        ∑ e ∈ C.region i₀ i₁ j₀ j₁, W.mass (fun _ ↦ ν) (q e) := by
+  rw [show 17920 * r ^ 4 * (1 + Real.log r) ^ 2 =
+    17920 * r ^ 2 * (1 + Real.log r) ^ 2 * r ^ 2 by ring]
+  exact (C.tensorizes_region ν hw hi hj i₀ j₀).of_singleSite (by positivity) (sq_nonneg _)
+    (fun _ he ↦ C.cut_singleton hw hi hj he) hf hq hsite
+
+end LGT.PlanarChart
+
+/-! ### Finite gauge groups, in the matrix formulation -/
 
 namespace LGT
 
-open ConditionalProjection HeatBath
+open HeatBath
 
-namespace PlanarChart
-
-variable {E G : Type*} [Group G] {W : (E → G) → ℝ} {w : G → ℝ} {M N : ℕ}
-  [Fintype E] [DecidableEq E] [Fintype G] [DecidableEq G] (C : PlanarChart W w M N)
-
-/-! ### Small rectangles -/
-
-/-- The plaquettes of the chart which contain the link `e`. -/
-private def plaquettesAt (e : E) : Finset (ℕ × ℕ) :=
-  (range M ×ˢ range N).filter fun p ↦ C.h p.1 p.2 = e ∨ C.v p.1 p.2 = e ∨
-    C.h p.1 (p.2 + 1) = e ∨ C.v (p.1 + 1) p.2 = e
-
-omit [Fintype E] [Fintype G] [DecidableEq G] in
-/-- A link belongs to at most two plaquettes. -/
-private theorem card_plaquettesAt_le {i₀ i₁ j₀ j₁ : ℕ} (hi₁ : i₁ ≤ M) (hj₁ : j₁ ≤ N) {e : E}
-    (he : e ∈ C.region i₀ i₁ j₀ j₁) : #(C.plaquettesAt e) ≤ 2 := by
-  obtain ⟨i, j, hij, rfl⟩ | ⟨i, j, hij, rfl⟩ := C.exists_of_mem_region he
-  · refine (card_le_card (t := {(i, j), (i, j - 1)}) fun p hp ↦ ?_).trans card_le_two
-    obtain ⟨p, q⟩ := p
-    simp only [plaquettesAt, mem_filter, mem_product, mem_range] at hp
-    simp only [mem_insert, mem_singleton, Prod.mk.injEq]
-    obtain ⟨⟨hp, hq⟩, h | h | h | h⟩ := hp
-    · have := C.h_inj hp hq.le (by omega) (by omega) (by omega) h
-      omega
-    · exact absurd h (C.v_ne_h hp.le hq (by omega) (by omega) (by omega))
-    · have := C.h_inj hp (by omega) (by omega) (by omega) (by omega) h
-      omega
-    · exact absurd h (C.v_ne_h (by omega) hq (by omega) (by omega) (by omega))
-  · refine (card_le_card (t := {(i, j), (i - 1, j)}) fun p hp ↦ ?_).trans card_le_two
-    obtain ⟨p, q⟩ := p
-    simp only [plaquettesAt, mem_filter, mem_product, mem_range] at hp
-    simp only [mem_insert, mem_singleton, Prod.mk.injEq]
-    obtain ⟨⟨hp, hq⟩, h | h | h | h⟩ := hp
-    · exact absurd h (C.h_ne_v hp hq.le (by omega) (by omega) (by omega))
-    · have := C.v_inj hp.le hq (by omega) (by omega) (by omega) h
-      omega
-    · exact absurd h (C.h_ne_v hp (by omega) (by omega) (by omega) (by omega))
-    · have := C.v_inj (by omega) hq (by omega) (by omega) (by omega) h
-      omega
-
-omit [Fintype E] [Fintype G] [DecidableEq G] in
-/-- Up to factors between `α²` and `β²` the weight is independent of the configuration at a link
-inside the rectangle, if the Boltzmann factor is between `α ≤ 1` and `β ≥ 1`. -/
-private theorem exists_independent_factor {α β : ℝ} (hα : 0 < α) (hα1 : α ≤ 1) (hβ1 : 1 ≤ β)
-    (hw : ∀ g, α ≤ w g ∧ w g ≤ β) {i₀ i₁ j₀ j₁ : ℕ} (hi₁ : i₁ ≤ M) (hj₁ : j₁ ≤ N) {e : E}
-    (he : e ∈ C.region i₀ i₁ j₀ j₁) :
-    ∃ V : (E → G) → ℝ, (∀ ω ω', (∀ e' ≠ e, ω e' = ω' e') → V ω = V ω') ∧ (∀ ω, 0 ≤ V ω) ∧
-      ∀ ω, α ^ 2 * V ω ≤ W ω ∧ W ω ≤ β ^ 2 * V ω := by
-  have hw0 : ∀ g, 0 < w g := fun g ↦ hα.trans_le (hw g).1
-  have hV0 : ∀ ω, 0 ≤ C.rest ω *
-      ∏ p ∈ (range M ×ˢ range N) \ C.plaquettesAt e, w (planarHolonomy C.h C.v ω p.1 p.2) :=
-    fun ω ↦ mul_nonneg (C.rest_pos ω).le (prod_nonneg fun _ _ ↦ (hw0 _).le)
-  refine ⟨fun ω ↦ C.rest ω *
-    ∏ p ∈ (range M ×ˢ range N) \ C.plaquettesAt e, w (planarHolonomy C.h C.v ω p.1 p.2),
-    fun ω ω' h ↦ ?_, hV0, fun ω ↦ ?_⟩
-  · have hrest : C.rest ω = C.rest ω' := C.rest_congr_region hi₁ hj₁ fun e' he' ↦
-      h e' fun h' ↦ he' (h' ▸ he)
-    beta_reduce
-    rw [hrest]
-    refine congrArg _ (prod_congr rfl fun p hp ↦ congrArg w ?_)
-    simp only [plaquettesAt, mem_sdiff, mem_filter, not_and, not_or] at hp
-    obtain ⟨h₁, h₂, h₃, h₄⟩ := hp.2 hp.1
-    rw [planarHolonomy, planarHolonomy, h _ h₁, h _ h₂, h _ h₃, h _ h₄]
-  · have hsplit : W ω = (∏ p ∈ C.plaquettesAt e, w (planarHolonomy C.h C.v ω p.1 p.2)) *
-        (C.rest ω * ∏ p ∈ (range M ×ˢ range N) \ C.plaquettesAt e,
-          w (planarHolonomy C.h C.v ω p.1 p.2)) := by
-      have hsub : C.plaquettesAt e ⊆ range M ×ˢ range N := filter_subset _ _
-      rw [C.weight_eq, ← prod_sdiff hsub]
-      ring
-    have hcard := C.card_plaquettesAt_le hi₁ hj₁ he
-    have hlow : α ^ 2 ≤ ∏ p ∈ C.plaquettesAt e, w (planarHolonomy C.h C.v ω p.1 p.2) :=
-      (pow_le_pow_of_le_one hα.le hα1 hcard).trans ((prod_const α).symm.le.trans
-        (prod_le_prod₀ (fun _ _ ↦ hα.le) fun _ _ ↦ (hw _).1))
-    have hupp : ∏ p ∈ C.plaquettesAt e, w (planarHolonomy C.h C.v ω p.1 p.2) ≤ β ^ 2 :=
-      ((prod_le_prod₀ (fun _ _ ↦ (hw0 _).le) fun _ _ ↦ (hw _).2).trans
-        (prod_const β).le).trans (pow_le_pow_right₀ hβ1 hcard)
-    rw [hsplit]
-    exact ⟨mul_le_mul_of_nonneg_right hlow (hV0 ω), mul_le_mul_of_nonneg_right hupp (hV0 ω)⟩
-
-omit [Fintype E] [Fintype G] [DecidableEq G] in
-private theorem card_region_le {i₀ i₁ j₀ j₁ L : ℕ} (hi : i₁ ≤ i₀ + L) (hj : j₁ ≤ j₀ + L) :
-    #(C.region i₀ i₁ j₀ j₁) ≤ 2 * L ^ 2 := by
-  have h₁ : #((Ico i₀ i₁ ×ˢ Ioo j₀ j₁).image fun p ↦ C.h p.1 p.2) ≤ L * L :=
-    card_image_le.trans (by
-      rw [card_product, Nat.card_Ico, Nat.card_Ioo]
-      exact Nat.mul_le_mul (by omega) (by omega))
-  have h₂ : #((Ioo i₀ i₁ ×ˢ Ico j₀ j₁).image fun p ↦ C.v p.1 p.2) ≤ L * L :=
-    card_image_le.trans (by
-      rw [card_product, Nat.card_Ico, Nat.card_Ioo]
-      exact Nat.mul_le_mul (by omega) (by omega))
-  refine (card_union_le _ _).trans ?_
-  nlinarith
-
-/-- **Small rectangles have a gap**, uniformly in the rest of the system. -/
-private theorem hasHeatBathGap_region_of_le {α β : ℝ} (hα : 0 < α) (hα1 : α ≤ 1) (hβ1 : 1 ≤ β)
-    (hw : ∀ g, α ≤ w g ∧ w g ≤ β) {i₀ i₁ j₀ j₁ L : ℕ} (hi₁ : i₁ ≤ M) (hj₁ : j₁ ≤ N)
-    (hi : i₁ ≤ i₀ + L) (hj : j₁ ≤ j₀ + L) :
-    HasHeatBathGap W (C.region i₀ i₁ j₀ j₁) (((α ^ 2 / β ^ 2) ^ 2) ^ (2 * L ^ 2)) := by
-  have hαβ : α ^ 2 ≤ β ^ 2 := pow_le_pow_left₀ hα.le (hα1.trans hβ1) 2
-  have hβ : 0 < β := one_pos.trans_le hβ1
-  refine (hasHeatBathGap_pow_card (C.weight_pos fun g ↦ hα.trans_le (hw g).1) (pow_pos hα 2) hαβ
-    _ fun e he ↦ C.exists_independent_factor hα hα1 hβ1 hw hi₁ hj₁ he).mono ?_
-  exact pow_le_pow_of_le_one (by positivity)
-    (pow_le_one₀ (by positivity) ((div_le_one (by positivity)).mpr hαβ)) (C.card_region_le hi hj)
-
-/-! ### Bisection -/
-
-omit [Fintype G] [DecidableEq G] [Fintype E] in
-private theorem disjoint_region {i₀ i₁ i₀' i₁' j₀ j₁ : ℕ} (h : i₁ ≤ i₀') (hi : i₁' ≤ M)
-    (hi' : i₁ ≤ M) (hj₁ : j₁ ≤ N) :
-    Disjoint (C.region i₀ i₁ j₀ j₁) (C.region i₀' i₁' j₀ j₁) := by
-  rw [disjoint_left]
-  intro e he he'
-  obtain ⟨i, j, hij, rfl⟩ | ⟨i, j, hij, rfl⟩ := C.exists_of_mem_region he
-  · rw [C.h_mem_region hi hj₁ (by omega) (by omega)] at he'
-    omega
-  · rw [C.v_mem_region hi hj₁ (by omega) (by omega)] at he'
-    omega
-
-/-- **One bisection.** If the rectangles of width at most `L` and height at most `H` have gap `c`,
-those of width at most `L'` and height at most `H` have gap `c (1 - δ) s / (s + 1)`, where
-`L' + s ℓ ≤ 2 L` and `δ` bounds the error of the two-region estimate for overlaps of width `ℓ`. -/
-private theorem hasHeatBathGap_region_step (hw : ∀ g, 0 < w g) {K ρ : ℝ} (hK : 0 ≤ K) (hρ : 0 ≤ ρ)
-    (hρ1 : ρ < 1) (hest : ∀ i₀ i₁ j₀ j₁ c c' : ℕ,
-      i₀ ≤ c → c < c' → c' ≤ i₁ → i₁ ≤ M → j₀ < j₁ → j₁ ≤ N →
-        ‖condProj W (keep (C.region c i₁ j₀ j₁)) * condProj W (keep (C.region i₀ c' j₀ j₁)) -
-          condProj W (keep (C.region i₀ i₁ j₀ j₁))‖ ≤ K * ρ ^ ((c' - c) * (j₁ - j₀) - 1))
-    {L L' H s ℓ : ℕ} (hℓ : 0 < ℓ) (hLL' : L ≤ L') (hL : L' + s * ℓ ≤ 2 * L)
-    (hδ : K * ρ ^ (ℓ - 1) ≤ 1) {c : ℝ} (hc : 0 ≤ c)
-    (hgap : ∀ i₀ i₁ j₀ j₁, i₁ ≤ M → j₁ ≤ N → i₁ ≤ i₀ + L → j₁ ≤ j₀ + H →
-      HasHeatBathGap W (C.region i₀ i₁ j₀ j₁) c) {i₀ i₁ j₀ j₁ : ℕ} (hi₁ : i₁ ≤ M) (hj₁ : j₁ ≤ N)
-    (hi : i₁ ≤ i₀ + L') (hj : j₁ ≤ j₀ + H) :
-    HasHeatBathGap W (C.region i₀ i₁ j₀ j₁) (c * (1 - K * ρ ^ (ℓ - 1)) * (s / (s + 1))) := by
-  have hW := C.weight_pos hw
-  rcases Nat.lt_or_ge j₀ j₁ with hjj | hjj
-  swap
-  · -- the rectangle has no plaquettes
-    have hempty : C.region i₀ i₁ j₀ j₁ = ∅ := by
-      rw [region, Ioo_eq_empty (by omega), Ico_eq_empty (a := j₀) (by omega)]
-      simp
-    intro v
-    rw [hempty, variance_empty hW, mul_zero, sum_empty]
-  rcases Nat.lt_or_ge (i₀ + L) i₁ with hii | hii
-  swap
-  · refine (hgap i₀ i₁ j₀ j₁ hi₁ hj₁ hii hj).mono ?_
-    have h₁ : (s : ℝ) / (s + 1) ≤ 1 := (div_le_one (by positivity)).mpr (by linarith)
-    have h₂ : 1 - K * ρ ^ (ℓ - 1) ≤ 1 := by
-      have : 0 ≤ K * ρ ^ (ℓ - 1) := by positivity
-      linarith
-    exact (mul_le_of_le_one_right (mul_nonneg hc (sub_nonneg.mpr hδ)) h₁).trans
-      (mul_le_of_le_one_right hc h₂)
-  -- the overlaps are `[a t, a t + ℓ]`
-  set a : ℕ → ℕ := fun t ↦ i₀ + (L' - L) + t * ℓ with ha
-  have hat : ∀ t < s, a t + ℓ ≤ i₀ + L := fun t ht ↦ by
-    have : (t + 1) * ℓ ≤ s * ℓ := Nat.mul_le_mul_right ℓ ht
-    rw [Nat.succ_mul] at this
-    simp only [ha]
-    omega
-  have hai : ∀ t, i₀ ≤ a t := fun t ↦ by simp only [ha]; omega
-  have hai₁ : ∀ t, i₁ ≤ a t + L := fun t ↦ by simp only [ha]; omega
-  refine HasHeatBathGap.of_bisections hW hc (fun t ↦ C.region i₀ (a t + ℓ) j₀ j₁)
-    (fun t ↦ C.region (a t) i₁ j₀ j₁) (fun t ht ↦ ?_) (fun t ht t' ht' hne ↦ ?_) (fun t ht ↦ ?_)
-    (fun t ht ↦ ?_) fun t ht ↦ ?_
-  · have := hat t ht
-    exact C.region_union (hai t) (by omega) (by omega) hi₁ hj₁
-  · have h₁ := hat t ht
-    have h₂ := hat t' ht'
-    rw [C.region_inter (hai t) (by omega) hi₁ hj₁, C.region_inter (hai t') (by omega) hi₁ hj₁]
-    have hmono : ∀ {t t' : ℕ}, t < t' → a t + ℓ ≤ a t' := fun {t t'} h ↦ by
-      have : (t + 1) * ℓ ≤ t' * ℓ := Nat.mul_le_mul_right ℓ h
-      rw [Nat.succ_mul] at this
-      simp only [ha]
-      omega
-    rcases Nat.lt_or_gt_of_ne hne with h | h
-    · exact C.disjoint_region (hmono h) (by omega) (by omega) hj₁
-    · exact (C.disjoint_region (hmono h) (by omega) (by omega) hj₁).symm
-  · have h₁ := hat t ht
-    refine (hest i₀ i₁ j₀ j₁ (a t) (a t + ℓ) (hai t) (by omega) (by omega) hi₁ hjj hj₁).trans ?_
-    refine mul_le_mul_of_nonneg_left (pow_le_pow_of_le_one hρ hρ1.le ?_) hK
-    have : ℓ * 1 ≤ ℓ * (j₁ - j₀) := Nat.mul_le_mul_left ℓ (by omega)
-    rw [Nat.add_sub_cancel_left]
-    omega
-  · have h₁ := hat t ht
-    exact hgap _ _ _ _ (by omega) hj₁ h₁ hj
-  · exact hgap _ _ _ _ hi₁ hj₁ (hai₁ t) hj
-
-end PlanarChart
-
-/-! ### The scales -/
-
-/-- An exponentially small quantity is less than `1 / (2 (k + 2)²)` after a shift. -/
-private theorem exists_shift {K ρ : ℝ} (hK : 0 ≤ K) (hρ : 0 ≤ ρ) (hρ1 : ρ < 1) :
-    ∃ n₀ : ℕ, ∀ a ≥ n₀, ∀ k : ℕ, K * ρ ^ (k + a - 1) * (2 * (k + 2) ^ 2) ≤ 1 := by
-  have hlim : Tendsto (fun n : ℕ ↦ 18 * K * ((n : ℝ) ^ 2 * ρ ^ n)) atTop (𝓝 0) := by
-    have := (tendsto_pow_const_mul_const_pow_of_abs_lt_one 2
-      (by rwa [abs_of_nonneg hρ] : |ρ| < 1)).const_mul (18 * K)
-    rwa [mul_zero] at this
-  obtain ⟨n₁, hn₁⟩ := eventually_atTop.mp (hlim.eventually_le_const one_pos)
-  refine ⟨n₁ + 2, fun a ha k ↦ ?_⟩
-  refine le_trans ?_ (hn₁ (k + a - 1) (by omega))
-  have hle : ((k : ℝ) + 2) ≤ 3 * ((k + a - 1 : ℕ) : ℝ) := by
-    have : k + 2 ≤ 3 * (k + a - 1) := by omega
-    exact_mod_cast this
-  have hsq : ((k : ℝ) + 2) ^ 2 ≤ 9 * ((k + a - 1 : ℕ) : ℝ) ^ 2 := by
-    calc ((k : ℝ) + 2) ^ 2 ≤ (3 * ((k + a - 1 : ℕ) : ℝ)) ^ 2 :=
-          pow_le_pow_left₀ (by positivity) hle 2
-      _ = _ := by ring
-  have h0 : 0 ≤ K * ρ ^ (k + a - 1) := by positivity
-  nlinarith [mul_le_mul_of_nonneg_left hsq h0]
-
-/-- The sides `L_k` of the rectangles, with `L_{k+1} = 2 L_k - 2 (k + 2)² (k + a)`. -/
-private def side (a k : ℕ) : ℕ :=
-  2 ^ k + 2 * (k ^ 3 + (a + 7) * k ^ 2 + (6 * a + 21) * k + (11 * a + 29))
-
-private theorem side_succ (a k : ℕ) :
-    side a (k + 1) + 2 * (k + 2) ^ 2 * (k + a) = 2 * side a k := by
-  simp only [side, pow_succ]
-  ring
-
-private theorem side_le_succ (a k : ℕ) : side a k ≤ side a (k + 1) := by
-  have h := side_succ a k
-  have h' : 2 * (k + 2) ^ 2 * (k + a) ≤ side a k := by
-    simp only [side]
-    nlinarith [Nat.zero_le (2 ^ k), Nat.zero_le (k ^ 2), Nat.zero_le (a * k), Nat.zero_le k]
-  omega
-
-private theorem le_side (a k : ℕ) : k ≤ side a k :=
-  (Nat.lt_two_pow_self).le.trans (Nat.le_add_right _ _)
-
-/-- The factor lost in the first `k` steps, in one direction. -/
-private noncomputable def loss (k : ℕ) : ℝ :=
-  (k + 2) / (2 * (k + 1))
-
-private theorem loss_pos (k : ℕ) : 0 < loss k := by
-  rw [loss]
-  positivity
-
-private theorem half_le_loss (k : ℕ) : 1 / 2 ≤ loss k := by
-  rw [loss, div_le_div_iff₀ (by norm_num) (by positivity)]
-  linarith
-
-private theorem loss_succ_le {δ : ℝ} (k : ℕ) (hδ : δ * (2 * (k + 2) ^ 2) ≤ 1) :
-    loss (k + 1) ≤ loss k * (1 - δ) * (((2 * (k + 2) ^ 2 : ℕ) : ℝ) /
-      (((2 * (k + 2) ^ 2 : ℕ) : ℝ) + 1)) := by
-  set x : ℝ := (k : ℝ) + 2 with hx
-  have hx2 : 2 ≤ x := by rw [hx]; linarith [(Nat.cast_nonneg k : (0 : ℝ) ≤ k)]
-  have hcast : ((2 * (k + 2) ^ 2 : ℕ) : ℝ) = 2 * x ^ 2 := by push_cast; rw [hx]
-  have hl : loss k = x / (2 * (x - 1)) := by rw [loss, hx]; congr 1; ring
-  have hl' : loss (k + 1) = (x + 1) / (2 * x) := by
-    rw [loss, hx]; push_cast; congr 1 <;> ring
-  rw [hcast, hl, hl']
-  have hδ' : 1 - 1 / (2 * x ^ 2) ≤ 1 - δ := by
-    have : δ ≤ 1 / (2 * x ^ 2) := by
-      rw [le_div_iff₀ (by positivity)]
-      exact hδ
-    linarith
-  have hx1 : 0 < x - 1 := by linarith
-  calc (x + 1) / (2 * x) ≤ x / (2 * (x - 1)) * (1 - 1 / (2 * x ^ 2)) *
-        (2 * x ^ 2 / (2 * x ^ 2 + 1)) := by
-        rw [show x / (2 * (x - 1)) * (1 - 1 / (2 * x ^ 2)) * (2 * x ^ 2 / (2 * x ^ 2 + 1)) =
-          x * (2 * x ^ 2 - 1) / (2 * (x - 1) * (2 * x ^ 2 + 1)) by field_simp,
-          div_le_div_iff₀ (by positivity) (by positivity)]
-        nlinarith [sq_nonneg x, sq_nonneg (x ^ 2)]
-    _ ≤ _ := by gcongr
-
-/-! ### The gap -/
+/-- The matrix gap in a rectangle with an explicit bound independent of the finite group,
+the exterior interactions, the boundary data, and both side lengths. -/
+theorem PlanarChart.hasHeatBathGap_region {E G : Type*} [Group G] [Fintype G]
+    [DecidableEq G] [Fintype E] [DecidableEq E] {W : (E → G) → ℝ} {w : G → ℝ} {M N : ℕ}
+    (C : PlanarChart W w M N) {a r : ℝ} (ha : 0 < a) (hb : ∀ g, a ≤ w g ∧ w g ≤ r * a)
+    (hclass : ∀ g h, w (h * g * h⁻¹) = w g) {i₁ j₁ : ℕ} (hi : i₁ ≤ M) (hj : j₁ ≤ N)
+    (i₀ j₀ : ℕ) : HasHeatBathGap W (C.region i₀ i₁ j₀ j₁) (32 * r ^ 2)⁻¹ := by
+  let : TopologicalSpace G := ⊥
+  have : DiscreteTopology G := ⟨rfl⟩
+  let : MeasurableSpace G := borel G
+  have : BorelSpace G := ⟨rfl⟩
+  let ν : Measure G := Measure.haarMeasure ⊤
+  have : IsProbabilityMeasure ν := ⟨by simpa using Measure.haarMeasure_self (G := G) (K₀ := ⊤)⟩
+  have hw : PlaquetteBounds w a r := ⟨continuous_of_discreteTopology, hclass, ha, hb⟩
+  let U : Weight E G := ⟨⟨W, continuous_of_discreteTopology⟩, C.weight_pos hw.pos⟩
+  let D : PlanarChart U.val w M N := C
+  have hr := hw.one_le
+  exact (D.poincare_region ν hw hi hj i₀ j₀).hasHeatBathGap (by positivity)
 
 /-- **A gap at every coupling in two space-time dimensions.** Let `G` be a finite gauge group and
 `w` a positive class function on `G`. There is `γ > 0`, depending on `w` only, such that for the
@@ -334,78 +573,11 @@ theorem exists_forall_hasHeatBathGap_region.{u, v} {G : Type u} [Group G] [Finty
     ∃ γ : ℝ, 0 < γ ∧ ∀ (E : Type v) [Fintype E] [DecidableEq E] (W : (E → G) → ℝ) (M N : ℕ)
       (C : PlanarChart W w M N) (i₀ i₁ j₀ j₁ : ℕ), i₁ ≤ M → j₁ ≤ N →
         HasHeatBathGap W (C.region i₀ i₁ j₀ j₁) γ := by
-  -- the two-region estimate for rectangles side by side and on top of each other
-  have hclass' : ∀ g h, (fun g ↦ w g⁻¹) (h * g * h⁻¹) = (fun g ↦ w g⁻¹) g := fun g h ↦ by
-    have : (h * g * h⁻¹)⁻¹ = h * g⁻¹ * h⁻¹ := by group
-    beta_reduce
-    rw [this, hclass]
-  obtain ⟨K₁, ρ₁, hK₁, hρ₁, hρ₁1, hest₁⟩ :=
-    exists_forall_norm_condProj_region_le.{u, v} hw hclass
-  obtain ⟨K₂, ρ₂, hK₂, hρ₂, hρ₂1, hest₂⟩ :=
-    exists_forall_norm_condProj_region_le.{u, v} (w := fun g ↦ w g⁻¹) (fun g ↦ hw _) hclass'
-  obtain ⟨n₁, hn₁⟩ := exists_shift hK₁ hρ₁ hρ₁1
-  obtain ⟨n₂, hn₂⟩ := exists_shift hK₂ hρ₂ hρ₂1
-  set a := max (max n₁ n₂) 1 with ha
-  have hδ₁ := hn₁ a ((le_max_left _ _).trans (le_max_left _ _))
-  have hδ₂ := hn₂ a ((le_max_right _ _).trans (le_max_left _ _))
-  have ha1 : 1 ≤ a := le_max_right _ _
-  have hδle : ∀ {δ : ℝ} (k : ℕ), 0 ≤ δ → δ * (2 * ((k : ℝ) + 2) ^ 2) ≤ 1 → δ ≤ 1 :=
-    fun {δ} k h0 h ↦ by nlinarith [sq_nonneg (k : ℝ), (Nat.cast_nonneg k : (0 : ℝ) ≤ k)]
-  -- bounds of the Boltzmann factor
-  obtain ⟨g₀, hg₀⟩ := Finite.exists_min w
-  obtain ⟨g₁, hg₁⟩ := Finite.exists_max w
-  set α := min (w g₀) 1 with hα
-  set β := max (w g₁) 1 with hβ
-  have hα0 : 0 < α := lt_min (hw g₀) one_pos
-  have hβ1 : 1 ≤ β := le_max_right _ _
-  have hαβ : ∀ g, α ≤ w g ∧ w g ≤ β := fun g ↦
-    ⟨(min_le_left _ _).trans (hg₀ g), (hg₁ g).trans (le_max_left _ _)⟩
-  set γ₀ := ((α ^ 2 / β ^ 2) ^ 2) ^ (2 * side a 0 ^ 2) with hγ₀
-  have hγ₀0 : 0 < γ₀ := by positivity
-  refine ⟨γ₀ / 4, by positivity, fun E _ _ W M N C ↦ ?_⟩
-  have hscale : ∀ k i₀ i₁ j₀ j₁, i₁ ≤ M → j₁ ≤ N → i₁ ≤ i₀ + side a k → j₁ ≤ j₀ + side a k →
-      HasHeatBathGap W (C.region i₀ i₁ j₀ j₁) (γ₀ * loss k * loss k) := by
-    intro k
-    induction k with
-    | zero =>
-      intro i₀ i₁ j₀ j₁ hi₁ hj₁ hi hj
-      have hl : loss 0 = 1 := by norm_num [loss]
-      rw [hl, mul_one, mul_one]
-      exact C.hasHeatBathGap_region_of_le hα0 (min_le_right _ _) hβ1 hαβ hi₁ hj₁ hi hj
-    | succ k ih =>
-      have hL := (side_succ a k).le
-      have hl := (loss_pos k).le
-      have hl' := (loss_pos (k + 1)).le
-      -- larger width
-      have hwide : ∀ i₀ i₁ j₀ j₁, i₁ ≤ M → j₁ ≤ N → i₁ ≤ i₀ + side a (k + 1) →
-          j₁ ≤ j₀ + side a k →
-            HasHeatBathGap W (C.region i₀ i₁ j₀ j₁) (γ₀ * loss k * loss (k + 1)) := by
-        intro i₀ i₁ j₀ j₁ hi₁ hj₁ hi hj
-        refine (C.hasHeatBathGap_region_step hw hK₁ hρ₁ hρ₁1 (hest₁ E W M N C)
-          (by omega : 0 < k + a) (side_le_succ a k) hL
-          (hδle k (by positivity) (hδ₁ k)) (by positivity) ih hi₁ hj₁ hi hj).mono ?_
-        have := mul_le_mul_of_nonneg_left (loss_succ_le k (hδ₁ k))
-          (by positivity : 0 ≤ γ₀ * loss k)
-        linarith
-      -- larger height, by reflection in the diagonal
-      intro i₀ i₁ j₀ j₁ hi₁ hj₁ hi hj
-      rw [← C.region_transpose hclass]
-      refine ((C.transpose hclass).hasHeatBathGap_region_step (fun g ↦ hw _) hK₂ hρ₂ hρ₂1
-        (hest₂ E W N M (C.transpose hclass)) (by omega : 0 < k + a) (side_le_succ a k) hL
-        (hδle k (by positivity) (hδ₂ k)) (by positivity) (fun j₀ j₁ i₀ i₁ hj₁ hi₁ hj hi ↦ ?_)
-        hj₁ hi₁ hj hi).mono (c := γ₀ * loss k * loss (k + 1) * (1 - K₂ * ρ₂ ^ (k + a - 1)) *
-          (((2 * (k + 2) ^ 2 : ℕ) : ℝ) / (((2 * (k + 2) ^ 2 : ℕ) : ℝ) + 1))) ?_
-      · rw [C.region_transpose hclass]
-        exact hwide i₀ i₁ j₀ j₁ hi₁ hj₁ hi hj
-      · have := mul_le_mul_of_nonneg_left (loss_succ_le k (hδ₂ k))
-          (by positivity : 0 ≤ γ₀ * loss (k + 1))
-        linarith
-  intro i₀ i₁ j₀ j₁ hi₁ hj₁
-  have h₁ := le_side a (max i₁ j₁)
-  have h₂ := le_max_left i₁ j₁
-  have h₃ := le_max_right i₁ j₁
-  refine (hscale (max i₁ j₁) i₀ i₁ j₀ j₁ hi₁ hj₁ (by omega) (by omega)).mono ?_
-  have := half_le_loss (max i₁ j₁)
-  nlinarith [mul_le_mul this this (by norm_num) (loss_pos _).le]
+  let : TopologicalSpace G := ⊥
+  have : DiscreteTopology G := ⟨rfl⟩
+  obtain ⟨a, r, hb⟩ := PlaquetteBounds.exists_of_pos continuous_of_discreteTopology hw hclass
+  have hr := hb.one_le
+  exact ⟨(32 * r ^ 2)⁻¹, by positivity, fun _ _ _ _ _ _ C i₀ _ j₀ _ hi hj ↦
+    C.hasHeatBathGap_region hb.lower_pos hb.bounds hclass hi hj i₀ j₀⟩
 
 end LGT

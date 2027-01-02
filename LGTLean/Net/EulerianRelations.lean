@@ -3,6 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import LGTLean.Net.Elementary
 import LGTLean.Net.PolygonCell
 import Mathlib.LinearAlgebra.Matrix.Block
 import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
@@ -53,6 +54,8 @@ noncomputable section
 
 namespace ManyBody.EulerianState
 
+open LGT (complexSign)
+
 open PolygonCell
 
 variable {V E : Type*} [Fintype V] [DecidableEq V] [Fintype E] [LinearOrder E]
@@ -67,10 +70,6 @@ of the two incoming edges. For a balanced orientation the sum has one term. -/
 def ket (ends : E → Bool → V) (S : E → Bool) (σ : E → Bool) : ℂ :=
   ∏ v, ∑ p : E × E with p.1 < p.2 ∧ ends p.1 (S p.1) = v ∧ ends p.2 (S p.2) = v,
     singlet (σ p.1) (σ p.2)
-
-/-- The direction of an edge as a number. -/
-def dir (b : Bool) : ℂ :=
-  if b then 1 else -1
 
 variable {ends : E → Bool → V} {S : E → Bool}
 
@@ -226,7 +225,7 @@ theorem rowDet_sum (κ : E ≃ V × Bool) (σ : E → Bool) (c : E → Bool → 
 
 /-- The two determinants that vanish: all signs, or all signs except one. -/
 theorem rowDet_dir_eq_zero (κ : E ≃ V × Bool) [Nonempty V] (σ : E → Bool) (e₀ : E) (t : Bool) :
-    rowDet κ (fun e ↦ ∑ b, (if t ∧ e = e₀ then 1 else dir b) • row ends σ e b) = 0 := by
+    rowDet κ (fun e ↦ ∑ b, (if t ∧ e = e₀ then 1 else complexSign b) • row ends σ e b) = 0 := by
   refine rowDet_eq_zero κ _ (fun x ↦ if x.2 = !σ e₀ then 1 else 0) (fun h ↦ ?_) fun e ↦ ?_
   · obtain ⟨v⟩ := ‹Nonempty V›
     simpa using congrFun h (v, !σ e₀)
@@ -239,7 +238,7 @@ theorem rowDet_dir_eq_zero (κ : E ≃ V × Bool) [Nonempty V] (σ : E → Bool)
       sum_add_distrib, ← mul_sum, h1]
     by_cases h2 : e = e₀
     · simp [h2]
-    · simp only [h2, dir]
+    · simp only [h2, complexSign]
       split_ifs <;> simp_all
 
 open Classical in
@@ -247,7 +246,7 @@ open Classical in
 that the affine functions of the directions of the edges, multiplied by them, are relations. -/
 theorem exists_sign_relation [Nonempty V] (ends : E → Bool → V) :
     ∃ ε : (E → Bool) → ℂ, (∀ S, ε S = 1 ∨ ε S = -1) ∧ ∀ (α : ℂ) (β : E → ℂ),
-      ∑ S with IsBalanced ends S, (ε S * (α + ∑ e, β e * dir (S e))) • ket ends S = 0 := by
+      ∑ S with IsBalanced ends S, (ε S * (α + ∑ e, β e * complexSign (S e))) • ket ends S = 0 := by
   by_cases hex : ∃ S, IsBalanced ends S
   swap
   · refine ⟨fun _ ↦ 1, fun _ ↦ Or.inl rfl, fun α β ↦ sum_eq_zero fun S hS ↦ ?_⟩
@@ -262,11 +261,11 @@ theorem exists_sign_relation [Nonempty V] (ends : E → Bool → V) :
       exact ⟨ε, h1, fun _ ↦ h2⟩
     · exact ⟨1, Or.inl rfl, fun h ↦ absurd h hS⟩
   choose ε hε h using h
-  have hd (b : Bool) : dir b * dir b = 1 := by cases b <;> simp [dir]
-  have hd' (S : E → Bool) : ∏ e, dir (S e) = 1 ∨ ∏ e, dir (S e) = -1 := by
+  have hd (b : Bool) : complexSign b * complexSign b = 1 := by cases b <;> simp [complexSign]
+  have hd' (S : E → Bool) : ∏ e, complexSign (S e) = 1 ∨ ∏ e, complexSign (S e) = -1 := by
     refine prod_induction _ (fun x : ℂ ↦ x = 1 ∨ x = -1) ?_ (Or.inl rfl) fun e _ ↦ ?_
     · rintro _ _ (rfl | rfl) (rfl | rfl) <;> simp
-    · cases S e <;> simp [dir]
+    · cases S e <;> simp [complexSign]
   -- the coefficients of the two determinants
   have key (σ : E → Bool) (c : E → Bool → ℂ)
       (hc : rowDet κ (fun e ↦ ∑ b, c e b • row ends σ e b) = 0) :
@@ -277,28 +276,28 @@ theorem exists_sign_relation [Nonempty V] (ends : E → Bool → V) :
     split_ifs with hS
     · rw [h S hS σ]
     · rw [rowDet_row_eq_zero κ hS, mul_zero]
-  refine ⟨fun S ↦ (∏ e, dir (S e)) * ε S, fun S ↦ ?_, fun α β ↦ ?_⟩
+  refine ⟨fun S ↦ (∏ e, complexSign (S e)) * ε S, fun S ↦ ?_, fun α β ↦ ?_⟩
   · rcases hd' S with h1 | h1 <;> rcases hε S with h2 | h2 <;> simp [h1, h2]
   funext σ
   simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, Pi.zero_apply]
-  have k0 := key σ (fun _ b ↦ dir b) (by
+  have k0 := key σ (fun _ b ↦ complexSign b) (by
     by_cases hE : Nonempty E
     · simpa using rowDet_dir_eq_zero (ends := ends) κ σ hE.some false
     · obtain ⟨v⟩ := ‹Nonempty V›
       exact absurd ⟨φ (v, true)⟩ hE)
   have k1 (e₀ : E) : ∑ S with IsBalanced ends S,
-      ((∏ e, dir (S e)) * dir (S e₀)) * (ε S * ket ends S σ) = 0 := by
-    rw [← key σ (fun e b ↦ if e = e₀ then 1 else dir b)
+      ((∏ e, complexSign (S e)) * complexSign (S e₀)) * (ε S * ket ends S σ) = 0 := by
+    rw [← key σ (fun e b ↦ if e = e₀ then 1 else complexSign b)
       (by simpa using rowDet_dir_eq_zero (ends := ends) κ σ e₀ true)]
     refine sum_congr rfl fun S _ ↦ ?_
     congr 1
     rw [← mul_prod_erase univ _ (mem_univ e₀), mul_right_comm, hd, one_mul,
-      ← mul_prod_erase univ (fun e ↦ if e = e₀ then 1 else dir (S e)) (mem_univ e₀)]
+      ← mul_prod_erase univ (fun e ↦ if e = e₀ then 1 else complexSign (S e)) (mem_univ e₀)]
     simp only [ite_true, one_mul]
     exact prod_congr rfl fun e he ↦ by rw [ite_eq_right (mem_erase.mp he).1]
-  calc _ = α * ∑ S with IsBalanced ends S, (∏ e, dir (S e)) * (ε S * ket ends S σ) +
+  calc _ = α * ∑ S with IsBalanced ends S, (∏ e, complexSign (S e)) * (ε S * ket ends S σ) +
         ∑ e₀, β e₀ * ∑ S with IsBalanced ends S,
-          ((∏ e, dir (S e)) * dir (S e₀)) * (ε S * ket ends S σ) := by
+          ((∏ e, complexSign (S e)) * complexSign (S e₀)) * (ε S * ket ends S σ) := by
         simp only [mul_sum]
         rw [sum_comm, ← sum_add_distrib]
         refine sum_congr rfl fun S _ ↦ ?_

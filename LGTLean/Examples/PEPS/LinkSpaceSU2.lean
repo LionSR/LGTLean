@@ -62,9 +62,6 @@ def linkState : Option (Fin 2 × Fin 2) → Fock (Fin 2 ⊕ Fin 2)
 private theorem exists_doublet_eq : ∀ U ∈ specialUnitaryGroup (Fin 2) ℂ, ∃ g, doublet g = U :=
   fun U hU ↦ ⟨⟨U, hU⟩, rfl⟩
 
-private theorem det_doublet (g : SU2) : (doublet g).det = 1 :=
-  g.property.2
-
 private theorem pairVector_inl :
     pairVector (commutantFamily (Fin 2) (.inl 0)) = linkState (some (0, 0)) ∧
     pairVector (commutantFamily (Fin 2) (.inl 1)) = (Real.sqrt 2 : ℂ) • linkState none ∧

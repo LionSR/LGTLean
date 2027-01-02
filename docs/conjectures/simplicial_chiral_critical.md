@@ -133,7 +133,7 @@ Translate all `x_i` by the same `t`. The differences do not change, and `F(x+t, 
 
 ## Numerical check
 
-`scripts/check_simplicial_chiral.py`: direct minimization for `N = 5`, `d = 1.5, 3, 5, 8` and
+`scripts/numerics/check_simplicial_chiral.py`: direct minimization for `N = 5`, `d = 1.5, 3, 5, 8` and
 `βd = 0.7, 0.9, 0.97, 1.03, 1.1, 1.5`. The phase is as stated in all 24 cases, and `J` agrees with the
 formula within `10⁻⁵`.
-`scripts/check_simplicial_order.py`: the critical solutions by Newton's method for `N ≤ 160`.
+`scripts/numerics/check_simplicial_order.py`: the critical solutions by Newton's method for `N ≤ 160`.

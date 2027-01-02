@@ -127,7 +127,7 @@ theorem exists_gap_le_ring {N : ℕ} (hN : 2 ≤ N)
     [μ.IsOpenPosMeasure] {ι : Type*} [Fintype ι] [DecidableEq ι]
     {T : ι → lieAlgebra (specialUnitaryHom (Fin N))} (hT : IsColourBasis T) :
     ∃ (κ : Type) (b : Module.Basis κ ℂ (Space (specialUnitaryHom (Fin N)))) (ev : κ → ℝ) (o : κ),
-      IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b ev o
+      IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem T b ev o
         (fundamentalCasimir (Fin N)) ∧
       ∀ (L : ℕ) [NeZero L] (_ : Even L) (r : (Fin 1 → ZMod L) ↪ ℕ) (a t : ℝ)
         {Ω : ConfigL2 (((Fin 1 → ZMod L) × Fin 1) ⊕ (Fin 1 → ZMod L)) (κ × Finset (Fin N))}
@@ -145,7 +145,7 @@ theorem exists_gap_le_ring {N : ℕ} (hN : 2 ≤ N)
   obtain ⟨κ, b, ev, o, hb, h⟩ := exists_gap_le_torus_of_not_dvd hN μ hT
   have hC := hT.sum_mul_self_eq_fundamentalCasimir
   have hU := isUnitaryLink_linkU continuous_specialUnitaryHom
-    specialUnitaryHom_mem_unitaryGroup μ hT hb.haarInner_eq hgap.pos hb.casimir_eq
+    specialUnitaryHom_mem μ hT hb.haarInner_eq hgap.pos hb.casimir_eq
       fun i j ↦ ⟨coeff_mem_casimirCutoff hC i j, coeffInv_mem_casimirCutoff hC i j⟩
   refine ⟨κ, b, ev, o, hb, ?_⟩
   intro L _ hLe r a t Ω E₀ Δ hΔ hΩ

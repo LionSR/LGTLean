@@ -45,7 +45,7 @@ variable {d : ℕ} {K : Type*} [CommGroup K] [Finite K]
 theorem prob_joined_le_of_loop {M T : ℕ} [NeZero M] [NeZero T] {q α β τ : ℝ} (hq : 0 < q)
     (hα : 0 < α) (hβ : 0 < β) (hτ : 0 < τ) {C c : ℝ} (hC : 1 ≤ C) {i : Fin d}
     (hloop : prob (M := M) (T := T) K q α β τ (fun O ↦ Joined O Set.univ 0 (axis i M)) ≤
-      C * Real.exp (-(c * M))) (z : Cover d) (hz : 2 * (z.1 i).natAbs ∣ M) :
+      C * Real.exp (-(c * M))) (z : Point d) (hz : 2 * (z.1 i).natAbs ∣ M) :
     prob (M := M) (T := T) K q α β τ (fun O ↦ Joined O Set.univ 0 z) ≤
       C * Real.exp (-(c * (z.1 i).natAbs)) := by
   set k := (z.1 i).natAbs with hk

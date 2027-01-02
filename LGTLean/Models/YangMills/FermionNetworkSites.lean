@@ -4,8 +4,9 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Gauge.ClosedPathLinks
+import LGTLean.Gauge.PathConnectivity
 import LGTLean.Models.YangMills.FermionTerms
-import LGTLean.States.PEPS.Fermionic.ExpansionNetwork
+import LGTLean.Reduction.ProductVacuum.ClusterSign
 
 /-!
 # The graph of the links and vertices, for the networks of a lattice gauge theory with fermions
@@ -122,12 +123,12 @@ theorem isSiteConnected_networkSites [Fintype E] {plaq : P → Σ x : V, Λ.Path
   rcases i with p | e
   · refine IsSiteConnected.biUnion isSiteConnected_hopSites
       ⟨h p, fun U hU hne hUQ ↦ ?_⟩
-    obtain ⟨e, he, h1⟩ := (PEPS.isConnectedFamily_links (plaq p).2 (h p)).1.2 U hU hne hUQ
+    obtain ⟨e, he, h1⟩ := (Lattice.isConnectedFamily_links (plaq p).2 (h p)).1.2 U hU hne hUQ
     refine ⟨e, he, ?_⟩
     obtain ⟨v, hv, h2⟩ := not_disjoint_iff.1 h1
     obtain ⟨e', he', h3⟩ := mem_biUnion.1 h2
-    have h4 : ∀ {e : E}, v ∈ PEPS.linkEnds Λ e → (.inr v : E ⊕ V) ∈ hopSites Λ e := fun {e} h ↦ by
-      simp only [PEPS.linkEnds, mem_insert, mem_singleton] at h
+    have h4 : ∀ {e : E}, v ∈ Λ.linkEnds e → (.inr v : E ⊕ V) ∈ hopSites Λ e := fun {e} h ↦ by
+      simp only [Lattice.linkEnds, mem_insert, mem_singleton] at h
       rcases h with rfl | rfl <;> simp [hopSites]
     exact not_disjoint_iff.2 ⟨.inr v, h4 hv, mem_biUnion.2 ⟨e', he', h4 h3⟩⟩
   · exact isSiteConnected_hopSites e
@@ -175,23 +176,23 @@ theorem card_filter_networkSites_le [Fintype P] [Fintype E] (hloop : ∀ e, Λ.s
 omit [DecidableEq E] in
 /-- The number of the vertices of a path. -/
 theorem card_ends_le [DecidableEq E] : ∀ {x y : V} (p : Λ.Path x y),
-    (insert x (p.links.biUnion (PEPS.linkEnds Λ))).card ≤ p.steps.length + 1 ∧
-      y ∈ insert x (p.links.biUnion (PEPS.linkEnds Λ))
+    (insert x (p.links.biUnion (Lattice.linkEnds Λ))).card ≤ p.steps.length + 1 ∧
+      y ∈ insert x (p.links.biUnion (Lattice.linkEnds Λ))
   | _, _, .nil _ => by simp [Lattice.Path.links, Lattice.Path.steps]
   | _, _, .forward e p => by
     obtain ⟨h1, h2⟩ := card_ends_le p
-    have h3 : insert (Λ.src e) ((Lattice.Path.forward e p).links.biUnion (PEPS.linkEnds Λ)) =
-        insert (Λ.src e) (insert (Λ.dst e) (p.links.biUnion (PEPS.linkEnds Λ))) := by
-      rw [Lattice.Path.links, biUnion_insert, PEPS.linkEnds]
+    have h3 : insert (Λ.src e) ((Lattice.Path.forward e p).links.biUnion (Lattice.linkEnds Λ)) =
+        insert (Λ.src e) (insert (Λ.dst e) (p.links.biUnion (Lattice.linkEnds Λ))) := by
+      rw [Lattice.Path.links, biUnion_insert, Lattice.linkEnds]
       ext v
       simp
     rw [h3]
     exact ⟨(card_insert_le _ _).trans (Nat.succ_le_succ h1), mem_insert_of_mem h2⟩
   | _, _, .backward e p => by
     obtain ⟨h1, h2⟩ := card_ends_le p
-    have h3 : insert (Λ.dst e) ((Lattice.Path.backward e p).links.biUnion (PEPS.linkEnds Λ)) =
-        insert (Λ.dst e) (insert (Λ.src e) (p.links.biUnion (PEPS.linkEnds Λ))) := by
-      rw [Lattice.Path.links, biUnion_insert, PEPS.linkEnds]
+    have h3 : insert (Λ.dst e) ((Lattice.Path.backward e p).links.biUnion (Lattice.linkEnds Λ)) =
+        insert (Λ.dst e) (insert (Λ.src e) (p.links.biUnion (Lattice.linkEnds Λ))) := by
+      rw [Lattice.Path.links, biUnion_insert, Lattice.linkEnds]
       ext v
       simp only [mem_insert, mem_union, mem_singleton]
       tauto
@@ -200,18 +201,18 @@ theorem card_ends_le [DecidableEq E] : ∀ {x y : V} (p : Λ.Path x y),
 
 /-- A closed path has at most as many vertices as steps. -/
 theorem card_ends_closed_le : ∀ {x : V} (p : Λ.Path x x),
-    (p.links.biUnion (PEPS.linkEnds Λ)).card ≤ p.steps.length
+    (p.links.biUnion (Lattice.linkEnds Λ)).card ≤ p.steps.length
   | _, .nil _ => by simp [Lattice.Path.links]
   | _, .forward e p => by
     obtain ⟨h1, h2⟩ := card_ends_le p
     refine (card_le_card ?_).trans h1
-    rw [Lattice.Path.links, biUnion_insert, PEPS.linkEnds]
+    rw [Lattice.Path.links, biUnion_insert, Lattice.linkEnds]
     refine union_subset (insert_subset h2 (singleton_subset_iff.2 (mem_insert_self _ _)))
       (subset_insert _ _)
   | _, .backward e p => by
     obtain ⟨h1, h2⟩ := card_ends_le p
     refine (card_le_card ?_).trans h1
-    rw [Lattice.Path.links, biUnion_insert, PEPS.linkEnds]
+    rw [Lattice.Path.links, biUnion_insert, Lattice.linkEnds]
     refine union_subset (insert_subset (mem_insert_self _ _) (singleton_subset_iff.2 h2))
       (subset_insert _ _)
 
@@ -221,14 +222,14 @@ theorem card_networkSites_le {plaq : P → Σ x : V, Λ.Path x x}
     (networkSites plaq i).card ≤ 8 := by
   rcases i with p | e
   · have h1 : networkSites plaq (.inl p) ⊆ (plaq p).2.links.map Function.Embedding.inl ∪
-        ((plaq p).2.links.biUnion (PEPS.linkEnds Λ)).map Function.Embedding.inr := by
+        ((plaq p).2.links.biUnion (Lattice.linkEnds Λ)).map Function.Embedding.inr := by
       intro s hs
       obtain ⟨e, he, h2⟩ := mem_biUnion.1 hs
       simp only [hopSites, mem_insert, mem_singleton] at h2
       rcases h2 with rfl | rfl | rfl
-      · exact mem_union_right _ (mem_map_of_mem _ (mem_biUnion.2 ⟨e, he, by simp [PEPS.linkEnds]⟩))
+      · exact mem_union_right _ (mem_map_of_mem _ (mem_biUnion.2 ⟨e, he, by simp [Lattice.linkEnds]⟩))
       · exact mem_union_left _ (mem_map_of_mem _ he)
-      · exact mem_union_right _ (mem_map_of_mem _ (mem_biUnion.2 ⟨e, he, by simp [PEPS.linkEnds]⟩))
+      · exact mem_union_right _ (mem_map_of_mem _ (mem_biUnion.2 ⟨e, he, by simp [Lattice.linkEnds]⟩))
     refine (card_le_card h1).trans ((card_union_le _ _).trans ?_)
     rw [card_map, card_map, h4]
     have h2 := card_ends_closed_le (plaq p).2

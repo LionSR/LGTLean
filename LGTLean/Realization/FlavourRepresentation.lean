@@ -300,14 +300,6 @@ variable (F) in
 def flavourColour (T : ι → lieAlgebra D) (a : ι) : lieAlgebra (flavourHom F D) :=
   (((√(Fintype.card F))⁻¹ : ℝ) : ℂ) • flavourLie F (T a)
 
-variable (F) in
-omit [LinearOrder F] [Nonempty F] in
-theorem sq_inv_sqrt_card :
-    (((√(Fintype.card F))⁻¹ : ℝ) : ℂ) * (((√(Fintype.card F))⁻¹ : ℝ) : ℂ) =
-      (Fintype.card F : ℂ)⁻¹ := by
-  rw [← Complex.ofReal_mul, ← mul_inv, Real.mul_self_sqrt (Nat.cast_nonneg _)]
-  simp
-
 theorem flavourColour_val (a : ι) : (flavourColour F T a).val =
     (((√(Fintype.card F))⁻¹ : ℝ) : ℂ) • flavourMatrix F (T a).val :=
   rfl

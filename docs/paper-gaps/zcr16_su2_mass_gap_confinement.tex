@@ -138,8 +138,12 @@ and \texttt{LGT.SU2Lattice.Untruncated.strongCoupling\_kogutSusskind} (in
 \texttt{LGT.ProductVacuum.IsWeakPerturbation.exists\_isSymmetricDressing} (in
 \texttt{LGTLean/Reduction/ProductVacuum/Symmetry.lean}).
 
-Elimination: item~1 needs the completion of the link space and the Friedrichs
-extension of the form, which the library does not have; items~2 and~3 are
-outside the scope of the library.
+Elimination: item~1 is now addressed for general compact groups (including
+$SU(2)$ and $SU(N)$) on the $L^2(G^E)$ Hilbert-space completion in
+\texttt{LGTLean/Models/YangMills/StrongCouplingGap.lean} and
+\texttt{LGTLean/Models/YangMills/PureGaugeLevels.lean}, though the algebraic
+min--max formulation in \texttt{Models/SU2Lattice/UntruncatedGap.lean} remains
+on finitely supported wave functions; items~2 and~3 (infinite lattice and
+continuum limit) remain open.
 
 \end{document}
