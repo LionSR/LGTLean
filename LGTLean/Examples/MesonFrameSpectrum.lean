@@ -13,8 +13,9 @@ import LGTLean.Examples.QuarkFrameSpectrum
 size at most `θ ≤ x₀ a`, which may depend on the place. `LGT.YangMills.exists_meson_frame`: in the
 Hilbert space of the limit state `ω` (`LGT.YangMills.exists_meson_limitState`) **the spectral
 subspace of one meson is the closed span of the vectors `P h_l Ω`, one for each link `l`**, where
-`h_l` is the hop of a quark along `l` plus its adjoint, `Ω` the vacuum and `P` the projection on the subspace. These
-vectors are almost orthogonal and linearly independent, and the subspace has an infinite dimension.
+`h_l` is the hop of a quark along `l` plus its adjoint, `Ω` the vacuum and `P` the projection on the
+subspace. These vectors are almost orthogonal and linearly independent, and the subspace has an
+infinite dimension.
 
 **Limits.** Strong coupling, heavy quarks, a fixed lattice spacing; see
 `LGTLean/Examples/MesonLimitState.lean`. The hypotheses have no translation invariance. The kind of
