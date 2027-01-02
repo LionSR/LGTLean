@@ -4779,6 +4779,7 @@ import LGTLean.Reduction.FiniteStatesLimit
 import LGTLean.Reduction.FiniteTerm
 import LGTLean.Reduction.FiniteVolume
 import LGTLean.Reduction.FiniteVolumeGap
+import LGTLean.Reduction.FlowBandLimit
 import LGTLean.Reduction.FluxConversion
 import LGTLean.Reduction.FluxDuality
 import LGTLean.Reduction.FluxPotential
@@ -4797,6 +4798,7 @@ import LGTLean.Reduction.FluxTailShift
 import LGTLean.Reduction.FluxTruncation
 import LGTLean.Reduction.FluxTwoSteps
 import LGTLean.Reduction.FluxWalls
+import LGTLean.Reduction.FrameCompletion
 import LGTLean.Reduction.FrontDeviation
 import LGTLean.Reduction.GapDynamics
 import LGTLean.Reduction.GappedReference

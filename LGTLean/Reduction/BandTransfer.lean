@@ -100,13 +100,15 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E] {V : Unita
   {m : ℕ} {F : Submodule ℂ E} {Ψ : Fin (m + 1) → E} {e : Fin (m + 1) → ℝ} {lam s : ℝ}
 
 /-- **The distance to the spectrum in a subspace.** Let `Ψ_k` be finitely many orthonormal
-eigenvectors in `F` with eigenvalues at a distance of at least `s` from `λ`, and let
-`⟨x, A x⟩ ≥ (λ + s) ‖x‖²` for `x ∈ F` orthogonal to them. Then `‖(A - λ) u‖ ≥ s ‖u‖` on `F`. -/
+eigenvectors in `F`, and let `⟨x, A x⟩ ≥ (λ + s) ‖x‖²` for `x ∈ F` orthogonal to them. Then
+`‖(A - λ) u‖ ≥ s ‖u‖` for `u ∈ F`, if the eigenvalues of the `Ψ_k` that are not orthogonal to `u`
+have a distance of at least `s` from `λ`. -/
 theorem mul_norm_le_of_eigenvectors (hF : ∀ k, Ψ k ∈ F) (ho : Orthonormal ℂ Ψ)
-    (he : ∀ k, (Ψ k, (e k : ℂ) • Ψ k) ∈ V.generator.graph) (hs : 0 ≤ s) (hes : ∀ k, s ≤ |e k - lam|)
+    (he : ∀ k, (Ψ k, (e k : ℂ) • Ψ k) ∈ V.generator.graph) (hs : 0 ≤ s)
     (hgap : ∀ x y, (x, y) ∈ V.generator.graph → x ∈ F → (∀ k, ⟪Ψ k, x⟫_ℂ = 0) →
       (lam + s) * ‖x‖ ^ 2 ≤ (⟪x, y⟫_ℂ).re) {u w : E} (huw : (u, w) ∈ V.generator.graph)
-    (hu : u ∈ F) : s * ‖u‖ ≤ ‖w - (lam : ℂ) • u‖ := by
+    (hu : u ∈ F) (hes : ∀ k, ⟪Ψ k, u⟫_ℂ ≠ 0 → s ≤ |e k - lam|) :
+    s * ‖u‖ ≤ ‖w - (lam : ℂ) • u‖ := by
   set c : Fin (m + 1) → ℂ := fun k ↦ ⟪Ψ k, u⟫_ℂ with hc
   set u' := u - ∑ k, c k • Ψ k with hu'
   set w' := w - (lam : ℂ) • u - ∑ k, (((e k - lam : ℝ) : ℂ) * c k) • Ψ k with hw'
@@ -169,7 +171,10 @@ theorem mul_norm_le_of_eigenvectors (hF : ∀ k, Ψ k ∈ F) (ho : Orthonormal �
   · rw [← mul_pow]
     exact pow_le_pow_left₀ (by positivity) h4 2
   · rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, mul_pow]
-    exact mul_le_mul_of_nonneg_right (pow_le_pow_left₀ hs (hes k) 2) (by positivity)
+    by_cases hk : c k = 0
+    · rw [hk, norm_zero]
+      simp
+    · exact mul_le_mul_of_nonneg_right (pow_le_pow_left₀ hs (hes k hk) 2) (by positivity)
 
 /-- The span of eigenvectors is preserved. -/
 theorem preserves_span_of_eigenvectors [CompleteSpace E] {ι : Type*} {Φ : ι → E} {c : ι → ℝ}
@@ -213,12 +218,12 @@ theorem mem_graph (k : Fin (m + 1)) : (Ψ k, ((E k - E 0 : ℝ) : ℂ) • Ψ k)
     ring
 
 /-- **The distance of `λ` to the spectrum** on the subspace. -/
-theorem mul_norm_le {lam s : ℝ} (hs : 0 ≤ s) (hE : ∀ k, s ≤ |E k - E 0 - lam|)
+theorem mul_norm_le {lam s : ℝ} (hs : 0 ≤ s)
     (hγ : lam + s ≤ γ - E 0) {u w : ℓ²(X, ℂ)}
-    (huw : (u, w) ∈ ((propagatorFlow d hT).rotate (E 0)).generator.graph) (hu : u ∈ F) :
-    s * ‖u‖ ≤ ‖w - (lam : ℂ) • u‖ := by
-  refine mul_norm_le_of_eigenvectors h.mem h.orthonormal (h.mem_graph hT) hs hE
-    (fun x y hxy hx hx₀ ↦ ?_) huw hu
+    (huw : (u, w) ∈ ((propagatorFlow d hT).rotate (E 0)).generator.graph) (hu : u ∈ F)
+    (hE : ∀ k, ⟪Ψ k, u⟫_ℂ ≠ 0 → s ≤ |E k - E 0 - lam|) : s * ‖u‖ ≤ ‖w - (lam : ℂ) • u‖ := by
+  refine mul_norm_le_of_eigenvectors h.mem h.orthonormal (h.mem_graph hT) hs
+    (fun x y hxy hx hx₀ ↦ ?_) huw hu hE
   have h1 := h.gap x hx hx₀ (y + (E 0 : ℂ) • x) fun k ↦ by
     rw [lp.coeFn_add, Pi.add_apply, lp.coeFn_smul, Pi.smul_apply, smul_eq_mul,
       (mem_generator_rotate_propagatorFlow hT).1 hxy, sub_add_cancel]
@@ -343,6 +348,35 @@ variable {X₁ X₂ Z : Type*} {d₁ : X₁ → ℝ} {d₂ : X₂ → ℝ} {dZ :
   {V₁ : ℓ²(X₁, ℂ) →L[ℂ] ℓ²(X₁, ℂ)} {V₂ : ℓ²(X₂, ℂ) →L[ℂ] ℓ²(X₂, ℂ)} {W : ℓ²(Z, ℂ) →L[ℂ] ℓ²(Z, ℂ)}
   {j₁ : Z ↪ X₁} {j₂ : Z ↪ X₂}
 
+/-- **The projection on the transferred space.** On the extended states of the box it is the
+transfer of the projection in the first system. -/
+theorem starProjection_map_boxTransfer {G : Submodule ℂ ℓ²(X₁, ℂ)} [FiniteDimensional ℂ G]
+    (hGj : ∀ ψ ∈ G, cut (Set.range j₁) ψ ∈ G) (χ : ℓ²(Z, ℂ)) :
+    (G.map (boxTransfer j₁ j₂ : ℓ²(X₁, ℂ) →ₗ[ℂ] ℓ²(X₂, ℂ))).starProjection (embedL2 j₂ χ) =
+      boxTransfer j₁ j₂ (G.starProjection (embedL2 j₁ χ)) ∧
+    ∃ χ', embedL2 j₁ χ' = G.starProjection (embedL2 j₁ χ) := by
+  have hcut : cut (Set.range j₁) (G.starProjection (embedL2 j₁ χ)) =
+      G.starProjection (embedL2 j₁ χ) := by
+    have h3 := DFunLike.congr_fun (commute_starProjection_cut hGj).eq (embedL2 j₁ χ)
+    rw [mul_apply_eq_comp, mul_apply_eq_comp] at h3
+    rw [← h3]
+    congr 1
+    refine lp.ext (funext fun x ↦ ?_)
+    by_cases hx : x ∈ Set.range j₁
+    · rw [cut_apply_of_mem hx]
+    · rw [cut_apply_of_notMem hx, embedL2_apply_of_notMem_range _ hx]
+  obtain ⟨χ', hχ'⟩ := exists_eq_embedL2 (j := j₁) (ψ := G.starProjection (embedL2 j₁ χ))
+    fun x hx ↦ by rw [← hcut, cut_apply_of_notMem hx]
+  refine ⟨Submodule.eq_starProjection_of_mem_of_inner_eq_zero
+    ⟨_, G.starProjection_apply_mem _, rfl⟩ ?_, χ', hχ'⟩
+  rintro _ ⟨k, hk, rfl⟩
+  rw [← hχ', boxTransfer_embedL2, ← map_sub]
+  have h4 := inner_boxTransfer j₁ j₂ k (χ - χ')
+  rw [map_sub (embedL2 j₁), hχ', (Submodule.mem_orthogonal _ _).1
+    (G.sub_starProjection_mem_orthogonal _) k hk] at h4
+  rw [← inner_conj_symm]
+  exact (congrArg _ h4).trans (map_zero _)
+
 /-- **The part in the band of a state of a box, in another system that contains the box.** The space
 `G` of the first system is preserved by the time evolution and by the projection on the extended
 states of the box, and the Hamiltonian is `λ` on `G` up to `δ`. In the second system there is a
@@ -367,17 +401,8 @@ theorem exists_band_part (hV₁ : IsSelfAdjoint V₁) (hV₂ : IsSelfAdjoint V�
   obtain ⟨w₁, hw₁, hwδ⟩ := hGδ v₁ hv₁G
   have horth : ∀ k ∈ G, ⟪k, embedL2 j₁ χ - v₁⟫_ℂ = 0 := fun k hk ↦
     (Submodule.mem_orthogonal _ _).1 (G.sub_starProjection_mem_orthogonal _) k hk
-  have hcut : cut (Set.range j₁) v₁ = v₁ := by
-    have h3 := DFunLike.congr_fun (commute_starProjection_cut hGj).eq (embedL2 j₁ χ)
-    rw [mul_apply_eq_comp, mul_apply_eq_comp, ← hv₁] at h3
-    rw [← h3]
-    congr 1
-    refine lp.ext (funext fun x ↦ ?_)
-    by_cases hx : x ∈ Set.range j₁
-    · rw [cut_apply_of_mem hx]
-    · rw [cut_apply_of_notMem hx, embedL2_apply_of_notMem_range _ hx]
-  obtain ⟨χ', hχ'⟩ := exists_eq_embedL2 (j := j₁) (ψ := v₁) fun x hx ↦ by
-    rw [← hcut, cut_apply_of_notMem hx]
+  obtain ⟨-, χ', hχ'⟩ := starProjection_map_boxTransfer (j₂ := j₂) hGj χ
+  rw [← hv₁] at hχ'
   have hT : ∀ x y, (x, y) ∈ ((propagatorFlow d₁ hV₁).rotate e₁).generator.graph →
       (boxTransfer j₁ j₂ x, boxTransfer j₁ j₂ y) ∈
         ((propagatorFlow d₂ hV₂).rotate e₂).generator.graph := fun x y hxy ↦
