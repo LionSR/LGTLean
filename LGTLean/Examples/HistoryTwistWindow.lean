@@ -151,7 +151,7 @@ private theorem MeshControl.prob_le (hm : MeshControl G ℓ r a b)
 open scoped Classical in
 /-- Let `r` satisfy the comparison `MeshControl`, let the twist be nontrivial, `1 ≤ K`,
 `4 (K + 1) ≤ ℓ` and `2 ℓ ≤ 4000 K²`. If the histories of flat density at least `3/4` have at most
-the fraction `ε + e^{-(2 ℓ)²}` of the weight, then the open bonds admit a spin configuration with
+the fraction `ε + e^{-(2 ℓ)²}` of the weight, then the open bonds allow a spin configuration with
 this twist with a probability at most `4 q³ ε + mixedBound q (2 ℓ) K`. -/
 theorem MeshControl.compatible_le (hm : MeshControl G ℓ r a b) (ha : 0 < a) (hb : 0 < b)
     (h1 : 1 ≤ K) (hK : 4 * (K + 1) ≤ ℓ) (hL : (2 * ℓ : ℝ) ≤ 4000 * (K : ℝ) ^ 2)
@@ -175,7 +175,7 @@ theorem MeshControl.compatible_le (hm : MeshControl G ℓ r a b) (ha : 0 < a) (h
 open scoped Classical in
 /-- Let `r` satisfy the comparison `MeshControl`, `1 ≤ K`, `2 (4 (K + 1) + 4) < 2 ℓ` and
 `2 ℓ ≤ 4000 K²`. If the histories of flat density at most `1/4` have at most the fraction
-`ε + e^{-(2 ℓ)²}` of the weight, then, for any twist, the open bonds admit no spin configuration
+`ε + e^{-(2 ℓ)²}` of the weight, then, for any twist, the open bonds allow no spin configuration
 with this twist with a probability at most `4 q³ ε + mixedBound q (2 ℓ) K`. -/
 theorem MeshControl.incompatible_le (hm : MeshControl G ℓ r a b) (ha : 0 < a) (hb : 0 < b)
     (h1 : 1 ≤ K) (hn : 2 * (4 * (K + 1) + 4) < 2 * ℓ) (hL : (2 * ℓ : ℝ) ≤ 4000 * (K : ℝ) ^ 2)

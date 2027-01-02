@@ -160,7 +160,7 @@ def wiredRate (K : Type*) [CommGroup K] [Fintype K] (M r : ℕ) [NeZero M] [NeZe
     (odds q a b r) (radialBox r x R) (openCount (spatialColumn r x))
 
 /-- The differential inequalities with the error `η`, for every twist `(γ, k) ≠ 1`. Let `D` be the
-sum over the sets of open bonds that admit the twist, `W` the sum over those that do not, and `Z`
+sum over the sets of open bonds that allow the twist, `W` the sum over those that do not, and `Z`
 the sum over all sets. Then `|D'(0) - freeRate · D(0)| ≤ η Z` and
 `|W'(0) - wiredRate · W(0)| ≤ η Z`. -/
 def PhaseRates (K : Type*) [CommGroup K] [Fintype K] (M r : ℕ) [NeZero M] [NeZero r]

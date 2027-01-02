@@ -95,7 +95,7 @@ theorem slitSpins_nonempty_of_short (γ : Fin d → K) (k : K)
     simp only [IsSlit, Option.some_ne_none, false_and, ite_false, h3]
     rw [mul_right_comm, h2]
 
-/-- If the open bonds `O` admit spins with a nontrivial spatial twist `γ i ≠ 1`, in dimension at
+/-- If the open bonds `O` allow spins with a nontrivial spatial twist `γ i ≠ 1`, in dimension at
 least two and with any temporal twist, there is a chain of bad cells between two cells of distance
 at least `M / 2`. -/
 theorem exists_bad_chain_of_spatial {γ : Fin d → K} {i j : Fin d} (hij : i ≠ j) (hγ : γ i ≠ 1)
@@ -121,7 +121,7 @@ theorem exists_bad_chain_of_spatial {γ : Fin d → K} {i j : Fin d} (hij : i �
   exact ⟨x, y, hdist, h.mono (fun _ hz ↦ hz.2)⟩
 
 
-/-- For `d = 2`, if the open bonds `O` admit spins with a nontrivial twist `(γ, k)`, then a chain of
+/-- For `d = 2`, if the open bonds `O` allow spins with a nontrivial twist `(γ, k)`, then a chain of
 bad cells reaches the distance `m` from one of its cells, for every `m ≤ M / 2`. -/
 theorem exists_farBad_of_slitSpins {γ : Fin 2 → K} {k : K} (h : γ ≠ 1 ∨ k ≠ 1)
     {O : Finset (Bond 2 M (M * r))} {m : ℕ} (hm : m ≤ M / 2)
@@ -141,7 +141,7 @@ theorem exists_farBad_of_slitSpins {γ : Fin 2 → K} {k : K} (h : γ ≠ 1 ∨ 
   exact ⟨x, farBad_of_chain H.dist_self H.dist_triangle H.dist_adj hc (hm.trans hd)⟩
 
 /-- Let `(γ, k)` be a nontrivial twist, `2 n < M` and `m ≤ M / 2`. Unless an open cluster reaches
-the distance `n` and a chain of bad cells the distance `m`, the open bonds admit the twist if and
+the distance `n` and a chain of bad cells the distance `m`, the open bonds allow the twist if and
 only if no open cluster reaches the distance `n`. -/
 theorem slitSpins_iff_of_not_mixed {γ : Fin 2 → K} {k : K} (h : γ ≠ 1 ∨ k ≠ 1)
     {O : Finset (Bond 2 M (M * r))} {n m : ℕ} (hn : 2 * n < M) (hm : m ≤ M / 2)
@@ -163,7 +163,7 @@ def twistedTrace (M : ℕ) [NeZero M] (γ : Fin d → K) (k : K) (a b : ℝ) : �
     ((M : ℝ) • pottsMatrix (M := M) γ a b)).trace
 
 /-- Let `b > 0`. As the number of time steps per unit of time tends to infinity, the probability
-that the open bonds admit the twist `(γ, k)` tends to the ratio of the traces with and without
+that the open bonds allow the twist `(γ, k)` tends to the ratio of the traces with and without
 twist. -/
 theorem tendsto_prob_twist (γ : Fin d → K) (k : K) (hb : 0 < b) (a : ℝ) :
     Tendsto (fun m : ℕ ↦ prob (M := M) (T := M * (m + 1)) K (Fintype.card K) a b
@@ -177,7 +177,7 @@ theorem tendsto_prob_twist (γ : Fin d → K) (k : K) (hb : 0 < b) (a : ℝ) :
 
 omit [DecidableEq K] in
 /-- For `d = 2`, `a, b > 0`, `2 n < M`, `m ≤ M / 2` and a fixed number `r` of time steps per unit of
-time, the probabilities that the open bonds admit two nontrivial twists differ by at most the
+time, the probabilities that the open bonds allow two nontrivial twists differ by at most the
 probability that an open cluster reaches the distance `n` and a chain of bad cells the distance `m`.
 -/
 theorem abs_prob_twist_sub_le {γ γ' : Fin 2 → K} {k k' : K} (h : γ ≠ 1 ∨ k ≠ 1)

@@ -27,7 +27,7 @@ exponentials in `t`, its derivative at `t = 0` is the sum of `n(O)` with the sam
 * `LGT.SpaceTime.mean_closedTimeColumn_sq_le`: the number of closed bonds among at most `m` bonds in
   time has second moment at most `b (1 + b)`, uniformly in `m`.
 * `LGT.SpaceTime.meshWeight_exp_time`: the factor `e^{t n(O)}`.
-* `LGT.SpaceTime.tendsto_timeMoment`: for the sets `O` that admit a given twist, and for those that
+* `LGT.SpaceTime.tendsto_timeMoment`: for the sets `O` that allow a given twist, and for those that
   do not, `timeMoment` tends to the derivative of the corresponding continuous-time trace
   (`LGT.SpaceTime.phaseTrace`) with respect to `log b`.
 -/
@@ -151,8 +151,8 @@ theorem timeMoment_support (K : Type*) [CommGroup K] [Fintype K] (hq : 0 < q)
       (mul_pos (meshFactor_pos M m hq hb) hpos).le]
   simp [h]
 
-/-- Let `a, b > 0`. For the sets of open bonds that admit the twist `(γ, k)` (`u = true`) or do not
-admit it (`u = false`), `timeMoment` with `m + 1` time steps in a unit of time tends, for `m → ∞`,
+/-- Let `a, b > 0`. For the sets of open bonds that allow the twist `(γ, k)` (`u = true`) or do not
+allow it (`u = false`), `timeMoment` with `m + 1` time steps in a unit of time tends, for `m → ∞`,
 to the derivative at `t = 0` of the trace `phaseTrace M γ k u` at the couplings `(a, b e^t)`. -/
 theorem tendsto_timeMoment [DecidableEq K] (M : ℕ) [NeZero M] (γ : Fin 2 → K)
     (k : K) (u : Bool) (ha : 0 < a) (hb : 0 < b) :

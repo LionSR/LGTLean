@@ -106,7 +106,7 @@ theorem dist_of_mem_cellBox {x : Y} {ℓ : ℕ} {e : E} (he : e ∈ cellBox r x 
 
 /-- For all nontrivial twists `(γ, k)`, cells `x`, distances `ℓ` with `ℓ + 3 < R`, and increasing
 functions `0 ≤ f ≤ 1` of the bonds of the cells within distance `ℓ` of `x`: the mean of `f` in the
-box of radius `R + n` with free boundary conditions, times the probability that the open bonds admit
+box of radius `R + n` with free boundary conditions, times the probability that the open bonds allow
 the twist, differs by at most `ε` from the joint mean of `f` and this event. The same holds for
 wired boundary conditions and the complementary event. -/
 def PhaseBounds (K : Type*) [CommGroup K] [Fintype K] (M r : ℕ) [NeZero M] [NeZero r]

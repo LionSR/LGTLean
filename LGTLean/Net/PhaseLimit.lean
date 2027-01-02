@@ -17,7 +17,7 @@ this twist for `u = true`, and the trace without twist minus it for `u = false`,
 
 With `m` time steps in a unit of time, this trace is approximated by the scalar
 `LGT.SpaceTime.meshFactor M m |K| b` times the sum of the cluster weights over the sets of open
-bonds that admit the twist, or do not admit it (`LGT.SpaceTime.phaseSum` with the event
+bonds that allow the twist, or do not allow it (`LGT.SpaceTime.phaseSum` with the event
 `LGT.SpaceTime.phaseEvent`). The weights are positive multiples of exponentials in `t`. So these
 sums are convex in `t`, lie above their tangents at `t = 0`, and the slopes of the tangents converge
 to the derivative of the limit. No exchange of a limit with a derivative is assumed.
@@ -90,7 +90,7 @@ theorem phaseSum_tangent (hq : 0 < q) (ha : 0 < a) (hb : 0 < b) (P : Finset E �
     linarith only [mul_le_mul_of_nonneg_right (Real.add_one_le_exp (t * S)) (hμ O).le]
   simp [hp]
 
-/-- The sets `O` of open bonds that admit the twist `(γ, k)`, for `u = true`, or do not admit it,
+/-- The sets `O` of open bonds that allow the twist `(γ, k)`, for `u = true`, or do not allow it,
 for `u = false`. The twist is admitted if there is a spin configuration that is constant along the
 open bonds, up to the factors `γ` and `k` at the seams. -/
 def phaseEvent (γ : Fin 2 → K) (k : K) (u : Bool) (O : Finset E) : Prop :=

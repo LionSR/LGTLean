@@ -22,7 +22,7 @@ prove it one explores, from the outside, the chains of bad cells. On `G` the une
 contains `I` and is surrounded by open bonds that connect its boundary, so there the conditional law
 dominates the wired one.
 
-For `A`, the event that the open bonds do not admit a given nontrivial twist `(γ, k)` of the
+For `A`, the event that the open bonds do not allow a given nontrivial twist `(γ, k)` of the
 boundary conditions, the failure of `G` within `A` implies the mixed event that an open cluster and
 a chain of bad cells are both long. Hence `(wired mean) · P(A) ≤ E[f; A] + P(mixed event)` for
 `0 ≤ f ≤ 1`; the probability of `A` may be small.
@@ -146,7 +146,7 @@ local notation "E" => Bond 2 M (M * r)
 /-- Let `a, b, q > 0`, and let `0 ≤ f ≤ 1` be increasing and only depend on a set `I ⊆ J` of bonds
 of the cells within distance `ℓ` of `x`, where the vertices outside the box `J` are not in cells
 within distance `m + ℓ + 1` of `x`, and let `2 n < M` and `2 (m + ℓ + 1) + 2 ≤ M`. Let `A` be the
-event that the open bonds do not admit the twist `(γ, k)`. Then the wired mean of `f` in `J` times
+event that the open bonds do not allow the twist `(γ, k)`. Then the wired mean of `f` in `J` times
 `P(A)` is at most `E[f; A]` plus the probability that an open cluster reaches the distance `n` and a
 chain of bad cells the distance `m`.
 -/

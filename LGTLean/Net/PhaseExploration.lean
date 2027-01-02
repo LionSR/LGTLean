@@ -21,7 +21,7 @@ To see this, reveal the clusters of `B` and all bonds that touch them. The other
 boundary condition, and there a decreasing event can only lower the mean of an increasing function.
 
 In the second part this is applied to the torus `(ℤ/M)² × ℤ/(M r)` of
-`LGTLean/Net/SpaceTimeTorus.lean`, where `P` is the event that the open bonds admit a twist
+`LGTLean/Net/SpaceTimeTorus.lean`, where `P` is the event that the open bonds allow a twist
 `(γ, k) ≠ 1` of the boundary conditions (`LGT.SpaceTime.slitSpins`). The exceptional event is that
 both a long connection by open bonds and a long chain of bad cells exist.
 
@@ -227,7 +227,7 @@ variable {M r : ℕ} [NeZero M] [NeZero r] {K : Type*} [CommGroup K] [Fintype K]
 
 local notation "E" => Bond 2 M (M * r)
 
-/-- The event that the open bonds admit the twist `(γ, k)` is decreasing. -/
+/-- The event that the open bonds allow the twist `(γ, k)` is decreasing. -/
 theorem slitSpins_antitone (γ : Fin 2 → K) (k : K) :
     Antitone (fun O : Finset E ↦ (slitSpins γ (fun _ ↦ k) O).Nonempty) := by
   classical
