@@ -1007,6 +1007,7 @@ import LGTLean.Examples.TwoColourDensity
 import LGTLean.Examples.TwoFieldChains
 import LGTLean.Examples.TwoFieldGap
 import LGTLean.Examples.TwoFieldGoodCells
+import LGTLean.Examples.TwoFieldLayerPaths
 import LGTLean.Examples.TwoFieldLevels
 import LGTLean.Examples.TwoFieldLift
 import LGTLean.Examples.TwoFieldRegimes
