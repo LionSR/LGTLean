@@ -36,7 +36,7 @@ noncomputable section
 
 namespace LGT.Hypercubic
 
-open GroupElement CutLevels
+open GroupElement
 
 variable {d : ℕ}
 
@@ -58,17 +58,9 @@ theorem exists_rounding (hd : 2 ≤ d) : ∃ c : ℝ, 0 < c ∧ ∀ K : ℝ, 1 �
       ∃ h_L : ℝ, 0 ≤ h_L ∧ |h_L - h_c| < δ ∧
       (∀ h, 0 ≤ h → 128 * g / (d * (2 * ℓ) ^ d) ≤ |h - h_L| →
         HasGapTwoField G (hypercubicTorus (2 * ℓ) d) (hypercubicSquares (2 * ℓ) d) a b J h g) ∧
-      cutTop (eventMatrix (hypercubicTorus (2 * ℓ) d) (hypercubicSquares (2 * ℓ) d) a b J h_L)
-          (TwoFieldCut.low G (Link (2 * ℓ) d)) =
-        cutTop (eventMatrix (hypercubicTorus (2 * ℓ) d) (hypercubicSquares (2 * ℓ) d) a b J h_L)
-          (TwoFieldCut.high G (Link (2 * ℓ) d)) ∧
-      ∃ (E₀ : ℝ) (f : EuclideanSpace ℂ (Link (2 * ℓ) d → G)),
-        IsLowestTwoField (hypercubicTorus (2 * ℓ) d) (hypercubicSquares (2 * ℓ) d) a b J h_L E₀ f ∧
-        ∃ W : Submodule ℂ (EuclideanSpace ℂ (Link (2 * ℓ) d → G)), Module.finrank ℂ W = 2 ∧
-          ∀ f ∈ W, RCLike.re ⟪f, twoFieldHamiltonian (hypercubicTorus (2 * ℓ) d)
-            (hypercubicSquares (2 * ℓ) d) a b J h_L f⟫_ℂ ≤
-              (E₀ + 6 * (d * a + squaresPerVertex d * b + J + d * h_L) * (2 * ℓ) ^ (2 * d) *
-                Real.exp (-((2 * ℓ) ^ (d - 1) / 16))) * ‖f‖ ^ 2 := by
+      TwoFieldCut.IsCrossing G (hypercubicTorus (2 * ℓ) d) (hypercubicSquares (2 * ℓ) d) a b J h_L
+        (3 * (d * a + squaresPerVertex d * b + J + d * h_L) *
+          (2 * ℓ) ^ (2 * d) * Real.exp (-((2 * ℓ) ^ (d - 1) / 16))) := by
   obtain ⟨c, hc, H⟩ := exists_gap_of_slope hd
   refine ⟨c, hc, fun K hK ↦ ?_⟩
   obtain ⟨q₁, hq₁⟩ := H K hK
@@ -95,8 +87,8 @@ theorem exists_rounding (hd : 2 ≤ d) : ∃ c : ℝ, 0 < c ∧ ∀ K : ℝ, 1 �
   refine ⟨max L₁ (max (2 * ℓ₀) 4), fun ℓ _ hℓ ↦ ?_⟩
   simp only [max_le_iff] at hℓ
   obtain ⟨hℓ1, hℓ2, hℓ3⟩ := hℓ
-  obtain ⟨h_L, hL0, hLc, hcut, hlev⟩ := hL₁ ℓ hℓ1
-  refine ⟨h_L, hL0, hLc.trans_le (min_le_left _ _), fun h hh hfar ↦ ?_, hcut, hlev⟩
+  obtain ⟨h_L, hL0, hLc, hcr⟩ := hL₁ ℓ hℓ1
+  refine ⟨h_L, hL0, hLc.trans_le (min_le_left _ _), fun h hh hfar ↦ ?_, hcr⟩
   rcases le_or_gt (h_c + s) h with h1 | h1
   · exact hbig h h1 ℓ
   have hLs := abs_lt.1 (hLc.trans_le (min_le_right _ _))
@@ -122,7 +114,7 @@ theorem exists_rounding (hd : 2 ≤ d) : ∃ c : ℝ, 0 < c ∧ ∀ K : ℝ, 1 �
         have := mul_le_mul_of_nonneg_left (by linarith : (h + h_L) / 2 ≤ h_c + s) hd0.le
         rw [hR]
         linarith
-      gcongr) hcut (by rw [hcard]; exact hfar')
+      gcongr) hcr.cut_eq (by rw [hcard]; exact hfar')
   rw [hcard] at hsl
   exact hq₁ G hG1 s a b J hs hsa hsb hsJ haK hJK hab g h _ hg0 hg hh (by positivity) κ hκ ℓ hfar'
     E₀ E₁ f f' hf hf' hsl

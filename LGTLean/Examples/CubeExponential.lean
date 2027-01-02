@@ -58,12 +58,11 @@ theorem cost_eq (hd : 2 ≤ d) (ℓ N : ℕ) [NeZero ℓ] (a b J h : ℝ) :
   rw [totalCoupling_torus hd, windowPart]
   ring
 
-theorem two_mul_cost (hd : 2 ≤ d) (ℓ : ℕ) [NeZero ℓ] (a b J h : ℝ) :
-    2 * (totalCoupling (Fin d → ZMod (2 * ℓ)) (Link (2 * ℓ) d) (Square (2 * ℓ) d) a b J h *
-      windowPart d ℓ 2) = 6 * (d * a + squaresPerVertex d * b + J + d * h) *
+theorem cost_two (hd : 2 ≤ d) (ℓ : ℕ) [NeZero ℓ] (a b J h : ℝ) :
+    totalCoupling (Fin d → ZMod (2 * ℓ)) (Link (2 * ℓ) d) (Square (2 * ℓ) d) a b J h *
+      windowPart d ℓ 2 = 3 * (d * a + squaresPerVertex d * b + J + d * h) *
         (2 * ℓ) ^ (2 * d) * Real.exp (-((2 * ℓ) ^ (d - 1) / 16)) := by
   rw [cost_eq hd, show (8 * ((2 : ℕ) : ℝ)) = 16 by norm_num]
-  ring
 
 /-- The costs vanish for a large torus. -/
 theorem tendsto_cost (hd : 2 ≤ d) (k : ℕ) {N : ℕ} (hN : 0 < N) (C : ℝ) :
@@ -176,17 +175,9 @@ theorem exists_close_levels (hd : 2 ≤ d) {K : ℝ} (hK : 1 ≤ K) : ∃ q₀ :
       HasGapTwoField G (hypercubicTorus (2 * ℓ) d) (hypercubicSquares (2 * ℓ) d) a b J h g) →
     ∀ δ : ℝ, 0 < δ → ∃ L₀ : ℕ, ∀ (ℓ : ℕ) [NeZero ℓ], L₀ ≤ 2 * ℓ →
       ∃ h : ℝ, 0 ≤ h ∧ |h - h_c| < δ ∧
-      cutTop (eventMatrix (hypercubicTorus (2 * ℓ) d) (hypercubicSquares (2 * ℓ) d) a b J h)
-          (TwoFieldCut.low G (Link (2 * ℓ) d)) =
-        cutTop (eventMatrix (hypercubicTorus (2 * ℓ) d) (hypercubicSquares (2 * ℓ) d) a b J h)
-          (TwoFieldCut.high G (Link (2 * ℓ) d)) ∧
-      ∃ (E₀ : ℝ) (f : EuclideanSpace ℂ (Link (2 * ℓ) d → G)),
-        IsLowestTwoField (hypercubicTorus (2 * ℓ) d) (hypercubicSquares (2 * ℓ) d) a b J h E₀ f ∧
-        ∃ W : Submodule ℂ (EuclideanSpace ℂ (Link (2 * ℓ) d → G)), Module.finrank ℂ W = 2 ∧
-          ∀ f ∈ W, RCLike.re ⟪f, twoFieldHamiltonian (hypercubicTorus (2 * ℓ) d)
-            (hypercubicSquares (2 * ℓ) d) a b J h f⟫_ℂ ≤
-              (E₀ + 6 * (d * a + squaresPerVertex d * b + J + d * h) * (2 * ℓ) ^ (2 * d) *
-                Real.exp (-((2 * ℓ) ^ (d - 1) / 16))) * ‖f‖ ^ 2 := by
+      TwoFieldCut.IsCrossing G (hypercubicTorus (2 * ℓ) d) (hypercubicSquares (2 * ℓ) d) a b J h
+        (3 * (d * a + squaresPerVertex d * b + J + d * h) *
+          (2 * ℓ) ^ (2 * d) * Real.exp (-((2 * ℓ) ^ (d - 1) / 16))) := by
   obtain ⟨q₀, hq₀⟩ := exists_windowBound hd hK
   refine ⟨max 2 q₀, fun G _ _ _ hG s a b J hs hsa hsb hsJ haK hJK hab h_c g hc0
     hg0 hden hgap δ hδ ↦ ?_⟩
@@ -210,7 +201,7 @@ theorem exists_close_levels (hd : 2 ≤ d) {K : ℝ} (hK : 1 ≤ K) : ∃ q₀ :
   simp only [max_le_iff] at hℓ
   obtain ⟨⟨hℓ1, hℓ2⟩, hℓ3, hℓ4, hℓ5⟩ := hℓ
   obtain ⟨d₁, d₂⟩ := hL₃ _ hℓ3
-  obtain ⟨h, hmem, hcut, E₀, f, hf, W, hW, hlow⟩ := TwoFieldCut.exists_crossing_field (G := G)
+  obtain ⟨h, hmem, hcr⟩ := TwoFieldCut.exists_crossing_field (G := G)
     (Λ := hypercubicTorus (2 * ℓ) d) (plaq := hypercubicSquares (2 * ℓ) d) (D := 2 * d)
     (ε := windowPart d ℓ 2) (g := g) (hs.trans_le hsa) (hs.le.trans hsb) (hs.le.trans hsJ) hh₁
     (by linarith : h_c - δ' ≤ h_c + δ') (by omega) (fun v ↦ by convert card_ends_le ℓ v)
@@ -220,11 +211,10 @@ theorem exists_close_levels (hd : 2 ≤ d) {K : ℝ} (hK : 1 ≤ K) : ∃ q₀ :
       rw [cost_eq hd]
       refine (le_of_eq ?_).trans_lt (hℓ₀ ℓ (by omega))
       ring)
-  refine ⟨h, hh₁.trans hmem.1, ?_, hcut, E₀, f, hf, W, hW, fun f hf ↦ ?_⟩
-  · rw [abs_lt]
-    constructor <;> linarith [hmem.1, hmem.2]
-  · rw [← two_mul_cost hd]
-    exact hlow f hf
+  rw [cost_two hd] at hcr
+  refine ⟨h, hh₁.trans hmem.1, ?_, hcr⟩
+  rw [abs_lt]
+  constructor <;> linarith [hmem.1, hmem.2]
 
 end LGT.Hypercubic
 

@@ -51,7 +51,7 @@ noncomputable section
 
 namespace LGT.Hypercubic
 
-open GroupElement CutLevels
+open GroupElement
 
 variable {G : Type*} [Group G] [Fintype G] [DecidableEq G] {d : ℕ}
 
@@ -169,17 +169,9 @@ structure IsTransition (G : Type*) [Group G] [Fintype G] [DecidableEq G] (d : �
     ∃ h_L : ℝ, 0 ≤ h_L ∧ |h_L - c| < δ ∧
       (∀ h, 0 ≤ h → r / (d * (2 * ℓ) ^ d) ≤ |h - h_L| →
         HasGapTwoField G (hypercubicTorus (2 * ℓ) d) (hypercubicSquares (2 * ℓ) d) a b J h g) ∧
-      cutTop (eventMatrix (hypercubicTorus (2 * ℓ) d) (hypercubicSquares (2 * ℓ) d) a b J h_L)
-          (TwoFieldCut.low G (Link (2 * ℓ) d)) =
-        cutTop (eventMatrix (hypercubicTorus (2 * ℓ) d) (hypercubicSquares (2 * ℓ) d) a b J h_L)
-          (TwoFieldCut.high G (Link (2 * ℓ) d)) ∧
-      ∃ (E₀ : ℝ) (f : EuclideanSpace ℂ (Link (2 * ℓ) d → G)),
-        IsLowestTwoField (hypercubicTorus (2 * ℓ) d) (hypercubicSquares (2 * ℓ) d) a b J h_L E₀ f ∧
-        ∃ W : Submodule ℂ (EuclideanSpace ℂ (Link (2 * ℓ) d → G)), Module.finrank ℂ W = 2 ∧
-          ∀ f ∈ W, RCLike.re ⟪f, twoFieldHamiltonian (hypercubicTorus (2 * ℓ) d)
-            (hypercubicSquares (2 * ℓ) d) a b J h_L f⟫_ℂ ≤
-              (E₀ + 6 * (d * a + squaresPerVertex d * b + J + d * h_L) * (2 * ℓ) ^ (2 * d) *
-                Real.exp (-((2 * ℓ) ^ (d - 1) / 16))) * ‖f‖ ^ 2
+      TwoFieldCut.IsCrossing G (hypercubicTorus (2 * ℓ) d) (hypercubicSquares (2 * ℓ) d) a b J h_L
+        (3 * (d * a + squaresPerVertex d * b + J + d * h_L) *
+          (2 * ℓ) ^ (2 * d) * Real.exp (-((2 * ℓ) ^ (d - 1) / 16)))
   /-- No uniform gap around the corner. -/
   not_hasGap : ∀ g' r : ℝ, 0 < g' → 0 < r → ∀ L₀ : ℕ, ∃ h : ℝ, |h - c| < r ∧ ∃ L : ℕ, L₀ ≤ L ∧
     L ≠ 0 ∧ ∀ [NeZero L],
