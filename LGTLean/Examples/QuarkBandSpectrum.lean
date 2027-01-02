@@ -185,9 +185,9 @@ theorem mul_norm_le_cubeFlow (hβ : ∀ p, ‖β p‖ ≤ θ) (ht : ∀ l, ‖t 
     (e₂ := E 0)
     (by ring) huw
   rw [boxTransfer_embedL2] at h1
-  have h2 := hI.mul_norm_le hT hs (lam := μ) (fun j ↦ ?_) (by linarith) h1
+  have h2 := hI.mul_norm_le hT hs (lam := μ) (by linarith) h1
     ((extend_mem_neutralSubspace_iff H.det H.constant H.left H.right H.unitary
-      (isSublattice_cube h) (staggering_centredVertex hL c h) χ).2 hχ)
+      (isSublattice_cube h) (staggering_centredVertex hL c h) χ).2 hχ) (fun j _ ↦ ?_)
   · rw [LinearIsometry.norm_map] at h2 ⊢
     refine h2.trans ?_
     rw [← boxTransfer_embedL2 (cubeConfig n cubeFits_zero (dvd_zero 2) o c), ← map_smul, ← map_sub]
