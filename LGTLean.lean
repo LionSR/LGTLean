@@ -594,6 +594,7 @@ import LGTLean.Examples.LargeGroupHiggsStates
 import LGTLean.Examples.LargeGroupLineEnds
 import LGTLean.Examples.LargeGroupLineLength
 import LGTLean.Examples.LargeGroupPlaneStates
+import LGTLean.Examples.LargeGroupSmoothPath
 import LGTLean.Examples.LargeGroupTransition
 import LGTLean.Examples.LargeGroupTwoFields
 import LGTLean.Examples.LightQuarks
@@ -977,6 +978,7 @@ import LGTLean.Examples.StrongCouplingU1Infinite
 import LGTLean.Examples.StrongCouplingU1Spectrum
 import LGTLean.Examples.StrongCouplingUntruncated
 import LGTLean.Examples.StrongCouplingWeighted
+import LGTLean.Examples.StrongFieldPlane
 import LGTLean.Examples.StrongFieldTorus
 import LGTLean.Examples.SumGaussLaw
 import LGTLean.Examples.SurfaceQuantumDouble
@@ -1850,6 +1852,7 @@ import LGTLean.Models.PureGauge.SeamCoordinates
 import LGTLean.Models.PureGauge.SquareSurfaceQuantumDouble
 import LGTLean.Models.PureGauge.SquareSurfaceRefinedQuantumDouble
 import LGTLean.Models.PureGauge.StrongCouplingGap
+import LGTLean.Models.PureGauge.StrongFieldExpectation
 import LGTLean.Models.PureGauge.StrongFields
 import LGTLean.Models.PureGauge.TopologicalSectors
 import LGTLean.Models.PureGauge.TorusFlux
@@ -4982,6 +4985,7 @@ import LGTLean.Reduction.ProductVacuum.ShiftBound
 import LGTLean.Reduction.ProductVacuum.ShiftGap
 import LGTLean.Reduction.ProductVacuum.ShiftResidual
 import LGTLean.Reduction.ProductVacuum.SiteBasisChange
+import LGTLean.Reduction.ProductVacuum.SiteExpectation
 import LGTLean.Reduction.ProductVacuum.SiteHamiltonian
 import LGTLean.Reduction.ProductVacuum.SiteOperator
 import LGTLean.Reduction.ProductVacuum.Splitting

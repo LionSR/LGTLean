@@ -3462,7 +3462,10 @@ Stage 16, started:
   (`Models/PureGauge/StrongFields.lean`, `Examples/StrongFieldTorus.lean`), and a path around the end
   (`LGT.GroupElement.exists_line_ends`, `Examples/LargeGroupLineEnds.lean`); the line reaches at least to
   `a = q^(1/200) b` and at most to `a = 160 e √q b` for `b = J` (`LGT.GroupElement.exists_line_length`,
-  `Examples/LargeGroupLineLength.lean`). Next: a gap right up to the line (section 9 of
+  `Examples/LargeGroupLineLength.lean`); on a path around the end all local expectations are Lipschitz continuous, while
+  the densities jump on the straight segment (`LGT.GroupElement.exists_smooth_path_around_jump`,
+  `Examples/{LargeGroupSmoothPath,StrongFieldPlane}.lean`, `Models/PureGauge/StrongFieldExpectation.lean`,
+  `Reduction/ProductVacuum/SiteExpectation.lean`). Next: a gap right up to the line (section 9 of
   `docs/conjectures/large_group_two_fields.md`), and three space dimensions
 - [x] a first-order transition in finite volume for finite abelian groups of large order with the electric energy
   `a Σ_e (1 - P_e)`, without the magnetic term: `LGT.GroupElement.exists_first_order_transition`
