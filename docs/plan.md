@@ -3431,10 +3431,11 @@ Stage 16, started:
   `Gauge/Lattices/Hypercubic{Cells,Reflections,BadCubes,Costs}.lean`, `Models/PureGauge/{MatterVariables,PureInMatter}.lean`),
   under the hypothesis that the lowest energy per vertex converges for `L → ∞` (section 3.10 of
   `docs/conjectures/large_group_quantum_transition.md`). Next: that this limit exists for `d ≥ 3`.
-  **At most two low levels for every field `h ≥ 0`, in every dimension `d ≥ 2`**, above `d a = d (d - 1) / 2 b`, uniformly
-  in the size of the torus: `LGT.Hypercubic.exists_two_levels` (`Examples/CubeLevels.lean`,
-  `Examples/{CubeTwoKinds,CubeGoodCells,CubeChains,MatterLift,MatterRegimes}.lean`), with the exchange of copies of
-  `LGT.GroupElement.finrank_le_two`.
+  **One ground state with a gap on both sides of the line, in every dimension `d ≥ 2`**, for `d a > d (d - 1) / 2 b` and
+  outside of a window `|h - h*| < s |G|^(-1/10)`, uniformly in the size of the torus: `LGT.Hypercubic.exists_gap`, and at
+  most two low levels for every `h ≥ 0`, `LGT.Hypercubic.exists_two_levels` (`Examples/CubeLevels.lean`,
+  `Examples/{CubeTwoKinds,CubeGoodCells,CubeChains,MatterLift,MatterRegimes}.lean`, `Net/GapOfLevels.lean`), with the
+  exchange of copies of `LGT.GroupElement.finrank_le_of_chainBound`.
   For abelian groups the corner is the end of topological order, with order at every `b > b_c` and at no
   `b < b_c`: `LGT.AbelianPotts.exists_corner_eq_end`, `LGT.AbelianPotts.exists_corner_eq_critical`
   (`Examples/{LargeAbelianOrder,LargeAbelianPhases}.lean`), and at every `b < b_c` there are one ground state, a gap,

@@ -12,8 +12,8 @@ import LGTLean.Gauge.PathNodup
 # Cells that are not good have a cube near them that is off, in every dimension
 
 Histories of events of the theory in two fields on the torus `(ℤ/2ℓ)^d`, `d ≥ 2`, with slabs of
-`2 r` steps. Each slab has two halves, and a cube in a half slab is confined, in the Higgs phase, or
-off (`LGT.Hypercubic.IsOff`), for the path of the links and matter variables.
+`2 r` steps. Each slab has two halves, and a cube in a half slab is in one of the phases that are
+allowed, or off (`LGT.Hypercubic.IsOff`), for the path of the links and matter variables.
 
 * `LGT.Hypercubic.hasRegime_of_inPhase`: a plaquette or link in a cube that is confined or in the
   Higgs phase is in the same regime.
@@ -71,18 +71,12 @@ theorem linkList_ne_nil (p : Square (2 * ℓ) d) :
 
 /-! ### The phases of the cubes and the regimes of the cells -/
 
-/-- The phase of a regime. -/
-def phaseOf (κ : Bool) : Phase := bif κ then .higgs else .confined
-
-theorem exists_phaseOf {b : Fin d → ZMod (2 * ℓ)}
-    {s : ℕ → Link (2 * ℓ) d ⊕ (Fin d → ZMod (2 * ℓ)) → G} (h : ¬ IsOff hd r b s) :
-    ∃ κ, InPhase hd r (phaseOf κ) b s := by
-  by_cases h1 : InPhase hd r .confined b s
-  · exact ⟨false, h1⟩
-  · exact ⟨true, by_contra fun h2 ↦ h ⟨h1, h2⟩⟩
-
-theorem phaseOf_injective : Injective phaseOf := fun κ κ' h ↦ by
-  cases κ <;> cases κ' <;> first | rfl | cases h
+theorem exists_phaseOf {ok : Bool → Prop} {b : Fin d → ZMod (2 * ℓ)}
+    {s : ℕ → Link (2 * ℓ) d ⊕ (Fin d → ZMod (2 * ℓ)) → G} (h : ¬ IsOff ok hd r b s) :
+    ∃ κ, ok κ ∧ InPhase hd r (phaseOf κ) b s := by
+  unfold IsOff at h
+  push Not at h
+  exact h
 
 /-- **Cubes with a common vertex are in the same phase**, if both are confined or in the Higgs
 phase. -/
@@ -125,17 +119,17 @@ theorem hasRegime_of_inPhase {κ : Bool} {U : ℕ → Link (2 * ℓ) d ⊕ (Fin 
 /-! ### Cells that are not good -/
 
 /-- **A cell that is not good has a cube near it that is off**, in one of the copies. -/
-theorem exists_off {ι : Type*} {N : ℕ} (hr : 0 < r)
+theorem exists_off {ok : Bool → Prop} {ι : Type*} {N : ℕ} (hr : 0 < r)
     {x : ι → History (Link (2 * ℓ) d) (Fin d → ZMod (2 * ℓ))
       (Square (2 * ℓ) d ⊕ Link (2 * ℓ) d) G G (steps N r)}
     (hv : ∀ a, Valid (gaugeLines G (hypercubicTorus (2 * ℓ) d))
       (twoFieldSat (hypercubicTorus (2 * ℓ) d) (hypercubicSquares (2 * ℓ) d)) (x a))
     {c : (Square (2 * ℓ) d ⊕ Link (2 * ℓ) d) × Fin (N + 1)}
     (hc : ¬ EventHistory.IsGoodCell (twoFieldGeometry G (hypercubicTorus (2 * ℓ) d)
-      (hypercubicSquares (2 * ℓ) d) linkList_ne_nil) 1 IsNeutral x c) :
+      (hypercubicSquares (2 * ℓ) d) linkList_ne_nil) 1 IsNeutral ok x c) :
     ∃ (a : ι) (b : Fin d → ZMod (2 * ℓ)) (n : ℕ), (∃ v, VertexIn b v ∧ VertexIn (cubeOf c.1) v) ∧
       2 * (c.2 : ℕ) ≤ n + 2 ∧ n ≤ 2 * c.2 + 3 ∧ n < 2 * (N + 1) ∧
-        IsOff hd r b fun j ↦ eventPath (hypercubicTorus (2 * ℓ) d) (x a) (r * n + j) := by
+        IsOff ok hd r b fun j ↦ eventPath (hypercubicTorus (2 * ℓ) d) (x a) (r * n + j) := by
   by_contra! hno
   refine hc fun a ↦ ?_
   obtain ⟨c, t⟩ := c
@@ -143,7 +137,7 @@ theorem exists_off {ι : Type*} {N : ℕ} (hr : 0 < r)
   have hcorner : ∀ b : Fin d → ZMod (2 * ℓ), VertexIn b b := fun b _ ↦ near_self _
   have hph : ∀ (b : Fin d → ZMod (2 * ℓ)) (n : ℕ), (∃ v, VertexIn b v ∧ VertexIn (cubeOf c) v) →
       2 * (t : ℕ) ≤ n + 2 → n ≤ 2 * t + 3 → n < 2 * (N + 1) →
-        ∃ κ, InPhase hd r (phaseOf κ) b fun j ↦ U (r * n + j) := fun b n h1 h2 h3 h4 ↦
+        ∃ κ, ok κ ∧ InPhase hd r (phaseOf κ) b fun j ↦ U (r * n + j) := fun b n h1 h2 h3 h4 ↦
     exists_phaseOf (hno a b n h1 h2 h3 h4)
   have hself : ∃ v, VertexIn (cubeOf c) v ∧ VertexIn (cubeOf c) v := ⟨_, hcorner _, hcorner _⟩
   have hsucc : ∀ {b : Fin d → ZMod (2 * ℓ)} {n : ℕ} {κ κ' : Bool},
@@ -152,21 +146,21 @@ theorem exists_off {ι : Type*} {N : ℕ} (hr : 0 < r)
     phaseOf_injective (phase_eq_time h h' (by simp only [mul_add, mul_one, add_zero]))
   -- the phase in the slab of the cell
   have ht := t.isLt
-  obtain ⟨κ, h0⟩ := hph (cubeOf c) (2 * t) hself (by omega) (by omega) (by omega)
-  obtain ⟨κ₁, h1⟩ := hph (cubeOf c) (2 * t + 1) hself (by omega) (by omega) (by omega)
+  obtain ⟨κ, hκ, h0⟩ := hph (cubeOf c) (2 * t) hself (by omega) (by omega) (by omega)
+  obtain ⟨κ₁, -, h1⟩ := hph (cubeOf c) (2 * t + 1) hself (by omega) (by omega) (by omega)
   obtain rfl := hsucc h0 h1
   have hk := isKind_of_hasRegime linkList_ne_nil hr (hv a) (Nat.le_of_lt_succ ht) (c := c) (κ := κ)
     fun b ↦ by
       cases b
       exacts [hasRegime_of_inPhase h0, hasRegime_of_inPhase h1]
-  refine ⟨⟨κ, hk⟩, ?_⟩
+  refine ⟨⟨κ, hκ, hk⟩, ?_⟩
   rintro ⟨c', t'⟩ ⟨⟨v, hcv, hcv'⟩, hu1, hu2⟩ κ₂ κ₃ hk2 hk3
   have hcom : ∃ v, VertexIn (cubeOf c') v ∧ VertexIn (cubeOf c) v :=
     ⟨v, vertexIn_cubeOf hcv', vertexIn_cubeOf hcv⟩
   have ht' := t'.isLt
   dsimp only at hu1 hu2 hk2 hk3
-  obtain ⟨κ', h2⟩ := hph (cubeOf c') (2 * t') hcom (by omega) (by omega) (by omega)
-  obtain ⟨κ₄, h3⟩ := hph (cubeOf c') (2 * t' + 1) hcom (by omega) (by omega) (by omega)
+  obtain ⟨κ', -, h2⟩ := hph (cubeOf c') (2 * t') hcom (by omega) (by omega) (by omega)
+  obtain ⟨κ₄, -, h3⟩ := hph (cubeOf c') (2 * t' + 1) hcom (by omega) (by omega) (by omega)
   obtain rfl := hsucc h2 h3
   have hk' := isKind_of_hasRegime linkList_ne_nil hr (hv a) (Nat.le_of_lt_succ ht') (c := c')
     (κ := κ') fun b ↦ by
@@ -180,10 +174,10 @@ theorem exists_off {ι : Type*} {N : ℕ} (hr : 0 < r)
         exact phaseOf_eq_space h5 h0 (hcorner _) (hcorner _)
       · rw [h6] at h5
         exact (hsucc h1 h5).symm
-      · obtain ⟨κ₆, h7⟩ := hph (cubeOf c) (2 * t' + 1) hself (by omega) (by omega) (by omega)
+      · obtain ⟨κ₆, -, h7⟩ := hph (cubeOf c) (2 * t' + 1) hself (by omega) (by omega) (by omega)
         rw [h6] at h0
         exact (hsucc h5 h7).trans (hsucc h7 h0)
-  obtain ⟨κ₅, h5⟩ := hph (cubeOf c) (2 * t') hself (by omega) (by omega) (by omega)
+  obtain ⟨κ₅, -, h5⟩ := hph (cubeOf c) (2 * t') hself (by omega) (by omega) (by omega)
   have h6 := key κ₅ h5
   have h7 := phaseOf_eq_space h2 h5 (vertexIn_cubeOf hcv') (vertexIn_cubeOf hcv)
   calc κ₂ = κ := IsKind.unique _ _ _ hk2 hk

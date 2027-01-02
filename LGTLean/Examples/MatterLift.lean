@@ -91,7 +91,8 @@ theorem dress_liftStep (s : Step E V (P ⊕ E) G G)
   | some y => simp only [liftLink, Option.elim_some, Option.getD_some]; group
 
 /-- **The path of the links and the matter variables** of a history of events. -/
-abbrev eventPath (Λ : Lattice V E) {n : ℕ} (h : History E V (P ⊕ E) G G n) : ℕ → E ⊕ V → G := EventHistory.path bare (liftStep Λ) h
+abbrev eventPath (Λ : Lattice V E) {n : ℕ} (h : History E V (P ⊕ E) G G n) :
+    ℕ → E ⊕ V → G := EventHistory.path bare (liftStep Λ) h
 
 /-- **A constraint of links and matter variables** is one of the dressed links. -/
 def Holds (c : P ⊕ E) (U : E ⊕ V → G) : Prop := twoFieldSat Λ plaq c (dress Λ U)

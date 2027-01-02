@@ -15,10 +15,10 @@ of the field. In a slab of the length `τ` with `r` steps the rates and weights 
 
 `x = τ a / (r q)`, `y = τ J / (r q)`, `β = e^{τ b / r}`, `η ^ k = e^{τ h / r}`.
 
-`LGT.Hypercubic.exists_costs`: **for every `d ≥ 2`, `K` and `v > 0` there are `T ≥ T₀` and `q₀` such
-that for `q ≥ q₀`, `0 < μ ≤ a, b, J` and `a, J ≤ K μ`, `h ≥ 0` and the length `τ = T / μ` the
+`LGT.Hypercubic.exists_costs`: **for every `d ≥ 2` and `v > 0` there are `T ≥ T₀` and `c₀ > 0` such
+that for `K ^ 8 ≤ c₀ q`, `0 < μ ≤ a, b, J` and `a, J ≤ K μ`, `h ≥ 0` and the length `τ = T / μ` the
 hypotheses of the estimate hold and the cost of a bad cube is at most `v`**, for large tori and
-short steps. The length of the slab does not depend on `q`.
+short steps. The length of the slab does not depend on `q` or `K`.
 
 `LGT.Hypercubic.exists_costs_rate`: **with slabs of the length `T / μ`, `T` a multiple of `log q`,
 the cost is at most `C q ^ (-1 / (6 · 2 ^ d))`**, `C` a number that depends on `d` only.
@@ -270,10 +270,47 @@ theorem costs_le (hd : 2 ≤ d) {K T ε : ℝ} (hT : 0 < T) (hε0 : 0 < ε) (hε
     (by positivity) (by positivity)
   ring
 
+/-- The payment decreases at most with the eighth power of the quotient `K` of the couplings. -/
+theorem payment_div_le (d : ℕ) {K T ε : ℝ} (hK : 1 ≤ K) (hT : 0 < T) (hε : 0 ≤ ε) :
+    payment d (placeCost d 1 T) ε / K ^ 8 ≤ payment d (placeCost d K T) ε := by
+  have hK0 : 0 < K := by linarith
+  set z₁ := placeCost d 1 T with hz₁
+  set z := placeCost d K T with hz
+  have hz1 : 0 < z₁ := placeCost_pos d 1 hT
+  have h1 : z₁ / K ≤ z := by
+    rw [hz₁, hz, placeCost, placeCost, max_self, max_eq_left hK]
+    refine le_min ?_ ?_
+    · rw [div_le_one hK0]
+      exact (min_le_left _ _).trans hK
+    · rw [div_le_iff₀ hK0]
+      refine (min_le_right _ _).trans (le_of_eq ?_)
+      field_simp
+  have hmono : ∀ n : ℕ, 0 ≤ (z₁ / K * ε ^ n) ^ 2 / 2 ^ (2 * d + 1) ∧
+      (z₁ / K * ε ^ n) ^ 2 / 2 ^ (2 * d + 1) ≤ (z * ε ^ n) ^ 2 / 2 ^ (2 * d + 1) := fun n ↦ by
+    have h2 : 0 ≤ z₁ / K * ε ^ n := by positivity
+    have h3 : z₁ / K * ε ^ n ≤ z * ε ^ n := mul_le_mul_of_nonneg_right h1 (by positivity)
+    exact ⟨by positivity, by gcongr⟩
+  obtain ⟨a0, a1⟩ := hmono (2 ^ (d - 1))
+  obtain ⟨b0, b1⟩ := hmono (2 ^ d)
+  refine le_trans ?_ (min_le_min (pow_le_pow_left₀ a0 a1 4)
+    (mul_le_mul a1 (pow_le_pow_left₀ b0 b1 2) (by positivity) (a0.trans a1)))
+  refine le_min ?_ ?_
+  · refine (div_le_div_of_nonneg_right (min_le_left _ _) (by positivity)).trans (le_of_eq ?_)
+    field_simp
+  · refine (div_le_div_of_nonneg_right (min_le_right _ _) (by positivity)).trans ?_
+    have h2 : ((z₁ * ε ^ 2 ^ (d - 1)) ^ 2 / 2 ^ (2 * d + 1) *
+        ((z₁ * ε ^ 2 ^ d) ^ 2 / 2 ^ (2 * d + 1)) ^ 2) / K ^ 6 =
+          (z₁ / K * ε ^ 2 ^ (d - 1)) ^ 2 / 2 ^ (2 * d + 1) *
+            ((z₁ / K * ε ^ 2 ^ d) ^ 2 / 2 ^ (2 * d + 1)) ^ 2 := by field_simp
+    rw [← h2]
+    exact div_le_div_of_nonneg_left (by positivity) (by positivity)
+      (pow_le_pow_right₀ hK (by norm_num))
+
 /-- **The cost of a bad cube is small** for groups of large order. See the module docstring. -/
-theorem exists_costs (hd : 2 ≤ d) (K : ℝ) {v : ℝ} (hv : 0 < v) (T₀ : ℝ) :
-    ∃ T : ℝ, 0 < T ∧ T₀ ≤ T ∧ ∃ q₀ : ℕ,
-    ∀ q : ℕ, q₀ ≤ q → ∀ {μ a b J h : ℝ}, 0 < μ → μ ≤ a → μ ≤ b → μ ≤ J → a ≤ K * μ → J ≤ K * μ →
+theorem exists_costs (hd : 2 ≤ d) {v : ℝ} (hv : 0 < v) (T₀ : ℝ) :
+    ∃ T : ℝ, 0 < T ∧ T₀ ≤ T ∧ ∃ c₀ : ℝ, 0 < c₀ ∧
+    ∀ (q : ℕ) (K : ℝ), 0 < q → 1 ≤ K → K ^ 8 ≤ c₀ * q → ∀ {μ a b J h : ℝ},
+      0 < μ → μ ≤ a → μ ≤ b → μ ≤ J → a ≤ K * μ → J ≤ K * μ →
       0 ≤ h → ∀ᶠ ℓ : ℕ in atTop, ∀ᶠ r : ℕ in atTop, ∃ A B Λ w ε z θ ξl ξv : ℝ,
         Costs q d r (T / μ * a / (r * q)) (T / μ * J / (r * q)) (Real.exp (T / μ * b / r))
           (Real.exp (T / μ * h / (r * linkDegree d))) A B Λ w ε z θ ξl ξv ∧
@@ -297,14 +334,15 @@ theorem exists_costs (hd : 2 ≤ d) (K : ℝ) {v : ℝ} (hv : 0 < v) (T₀ : ℝ
     exact ⟨T, h3, h4, h5.le⟩
   set ε := min 1 s₀ with hε
   have hε0 : 0 < ε := lt_min one_pos hs₀0
-  have hz0 := placeCost_pos d K hT1
-  set c := payment d (placeCost d K T) ε with hc
+  have hz0 := placeCost_pos d 1 hT1
+  set c := payment d (placeCost d 1 T) ε with hc
   have hc0 : 0 < c := lt_min (by positivity) (by positivity)
-  refine ⟨T, hT1, hT₀, ⌈1 / c⌉₊ + 1, fun q hq μ a b J h hμ ha hb hJ haK hJK hh ↦ ?_⟩
-  have hq0 : 0 < q := by omega
-  have hqc : 1 / (q : ℝ) ≤ c := by
-    rw [one_div_le (Nat.cast_pos.2 hq0) hc0]
-    exact (Nat.le_ceil _).trans (Nat.cast_le.2 (by omega))
+  refine ⟨T, hT1, hT₀, c, hc0, fun q K hq0 hK hKq μ a b J h hμ ha hb hJ haK hJK hh ↦ ?_⟩
+  have hq1 : (0 : ℝ) < q := Nat.cast_pos.2 hq0
+  have hqc : 1 / (q : ℝ) ≤ payment d (placeCost d K T) ε := by
+    refine le_trans ?_ (payment_div_le d hK hT1 hε0.le)
+    rw [div_le_div_iff₀ hq1 (by positivity), one_mul]
+    exact hKq
   filter_upwards [costs_le hd hT1 hε0 (min_le_left _ _) hq0 hqc hμ ha hb hJ haK hJK hh] with ℓ h1
   filter_upwards [h1] with r ⟨A, B, Λ, w, ε', z, θ, ξl, ξv, H, hΛ, h2⟩
   refine ⟨A, B, Λ, w, ε', z, θ, ξl, ξv, H, hΛ, h2.trans ?_⟩

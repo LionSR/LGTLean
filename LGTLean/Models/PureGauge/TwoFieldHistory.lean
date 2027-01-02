@@ -27,10 +27,11 @@ Let `G` be a finite group with `q` elements, on any finite lattice with plaquett
 * `LGT.GroupElement.exists_pos_eigenvector`: a positive eigenvector, for `a > 0`.
 * `LGT.GroupElement.twoFieldGeometry`: the cells. There is one for each plaquette and one for each
   link. Two cells are near if each has a link at the same vertex.
-* `LGT.GroupElement.finrank_le_two`: **if the weight of the chains of bad cells is small as in
-  `LGT.EventHistory.ChainBound`, then a space of states with energies below `E₀ + g/2` has dimension
-  at most two**, `E₀` the lowest energy. This holds for any connected lattice; the bound on the
-  weight is a hypothesis. On the square torus it is proved for groups of large order in
+* `LGT.GroupElement.finrank_le_of_chainBound`: **if the weight of the chains of bad cells is small
+  as in `LGT.EventHistory.ChainBound`, then a space of states with energies below `E₀ + g/n` has
+  dimension at most `n`**, `E₀` the lowest energy; `n = 2` if cells of both kinds are good, and
+  `n = 1` if only one kind is. This holds for any connected lattice; the bound on the weight is a
+  hypothesis. On the square torus it is proved for groups of large order in
   `LGTLean/Examples/TwoFieldChains.lean`.
 -/
 
@@ -374,39 +375,61 @@ theorem lowest_eq_sub (ha : 0 ≤ a) (hb : 0 ≤ b) (hJ : 0 ≤ J) (hh : 0 ≤ h
     refine le_of_mul_le_mul_right ?_ h4
     linarith
 
-/-- **At most two levels near the lowest energy, if the weight of the chains of bad cells is
-small.** On any connected lattice, with plaquettes that have links. -/
-theorem finrank_le_two (ha : 0 < a) (hb : 0 ≤ b) (hJ : 0 ≤ J) (hh : 0 ≤ h)
+/-- **At most `n` levels near the lowest energy, if the weight of the families of `n + 1` histories
+without a choice is small.** On any lattice. -/
+theorem finrank_le_of_stuckBound {ok : Bool → Prop} {n : ℕ} (hn : 0 < n) {k₀ : ℕ → ℕ} (ha : 0 < a)
+    (hb : 0 ≤ b) (hJ : 0 ≤ J) (hh : 0 ≤ h) (hplaq : ∀ p, (plaq p).2.linkList ≠ []) {E₀ g τ : ℝ}
+    {f : EuclideanSpace ℂ (E → G)} (hf : f ≠ 0)
+    (hE : twoFieldHamiltonian Λ plaq a b J h f = (E₀ : ℂ) • f)
+    (hlow : ∀ f' : EuclideanSpace ℂ (E → G),
+      E₀ * ‖f'‖ ^ 2 ≤ RCLike.re ⟪f', twoFieldHamiltonian Λ plaq a b J h f'⟫_ℂ)
+    (hg : 0 < g) (hτ : 0 < τ)
+    (hbound : StuckBound (twoFieldGeometry G Λ plaq hplaq) 1 IsNeutral ok n k₀ (twoFieldSat Λ plaq)
+      (twoFieldRates G V E P a b J h) τ (totalCoupling V E P a b J h - E₀) g)
+    (W : Submodule ℂ (EuclideanSpace ℂ (E → G)))
+    (hW : ∀ f ∈ W, f ≠ 0 → RCLike.re ⟪f, twoFieldHamiltonian Λ plaq a b J h f⟫_ℂ <
+      (E₀ + g / n) * ‖f‖ ^ 2) : Module.finrank ℂ W ≤ n := by
+  obtain ⟨l, Ω, hΩ, hl⟩ := exists_pos_eigenvector (Λ := Λ) (plaq := plaq) (G := G) ha hb hJ hh
+  have h1 := lowest_eq_sub ha.le hb hJ hh hΩ hl hf hE hlow
+  rw [← h1] at hbound
+  have hq : 0 ≤ (Fintype.card G : ℝ)⁻¹ := by positivity
+  have h2 := card_levels_le_of_stuckBound hn (fun _ _ ↦ mul_nonneg hJ hq)
+    (fun _ _ ↦ mul_nonneg ha.le hq) (by rintro (_ | _); exacts [hb, hh]) (gaugeLines_none Λ)
+      (fun _ _ ↦ CellNear.symm) (gaugeLines_neutral Λ) (twoFieldSat_congr Λ plaq)
+        isHermitian_eventMatrix hΩ hl hg hτ hbound
+  let e := (WithLp.linearEquiv 2 ℂ ((E → G) → ℂ))
+  have h3 := LevelCount.finrank_le_of_card_le _ h2 (W.map (e : _ →ₗ[ℂ] _)) (by
+    rintro _ ⟨f, hfW, rfl⟩ hne
+    have h4 := hW f hfW fun h0 ↦ hne (by rw [h0, map_zero])
+    rw [re_inner_twoFieldHamiltonian, EuclideanSpace.norm_sq_eq] at h4
+    change (l - g / n) * ∑ x, ‖f x‖ ^ 2 < _
+    rw [h1]
+    change _ < ∑ x, ((f x).re * (eventMatrix Λ plaq a b J h *ᵥ fun y ↦ (f y).re) x +
+      (f x).im * (eventMatrix Λ plaq a b J h *ᵥ fun y ↦ (f y).im) x)
+    linarith)
+  rwa [LinearEquiv.finrank_map_eq] at h3
+
+/-- **At most `n` levels near the lowest energy, if the weight of the chains of bad cells is
+small** for `n + 1` copies and at most `n` allowed kinds of good cells. On any connected lattice,
+with plaquettes that have links. -/
+theorem finrank_le_of_chainBound {ok : Bool → Prop} {n : ℕ} (hn : 0 < n) (hok : FewKinds ok n)
+    (ha : 0 < a) (hb : 0 ≤ b) (hJ : 0 ≤ J) (hh : 0 ≤ h)
     (hplaq : ∀ p, (plaq p).2.linkList ≠ []) (hΛ : ∀ x y, Nonempty (Λ.Path x y)) {E₀ g τ : ℝ}
     {f : EuclideanSpace ℂ (E → G)} (hf : f ≠ 0)
     (hE : twoFieldHamiltonian Λ plaq a b J h f = (E₀ : ℂ) • f)
     (hlow : ∀ f' : EuclideanSpace ℂ (E → G),
       E₀ * ‖f'‖ ^ 2 ≤ RCLike.re ⟪f', twoFieldHamiltonian Λ plaq a b J h f'⟫_ℂ)
     (hg : 0 < g) (hτ : 0 < τ)
-    (hbound : ChainBound (twoFieldGeometry G Λ plaq hplaq) 1 IsNeutral (twoFieldSat Λ plaq)
+    (hbound : ChainBound (twoFieldGeometry G Λ plaq hplaq) 1 IsNeutral ok n (twoFieldSat Λ plaq)
       (twoFieldRates G V E P a b J h) τ (totalCoupling V E P a b J h - E₀) g)
     (W : Submodule ℂ (EuclideanSpace ℂ (E → G)))
     (hW : ∀ f ∈ W, f ≠ 0 → RCLike.re ⟪f, twoFieldHamiltonian Λ plaq a b J h f⟫_ℂ <
-      (E₀ + g / 2) * ‖f‖ ^ 2) : Module.finrank ℂ W ≤ 2 := by
-  obtain ⟨l, Ω, hΩ, hl⟩ := exists_pos_eigenvector (Λ := Λ) (plaq := plaq) (G := G) ha hb hJ hh
-  have h1 := lowest_eq_sub ha.le hb hJ hh hΩ hl hf hE hlow
-  rw [← h1] at hbound
+      (E₀ + g / n) * ‖f‖ ^ 2) : Module.finrank ℂ W ≤ n := by
   have hq : 0 ≤ (Fintype.card G : ℝ)⁻¹ := by positivity
-  have h2 := card_levels_le_two (fun _ _ ↦ mul_nonneg hJ hq) (fun _ _ ↦ mul_nonneg ha.le hq)
-    (by rintro (_ | _); exacts [hb, hh]) (gaugeLines_none Λ) (cellNear_refl hplaq)
-      (fun _ _ ↦ CellNear.symm) (reflTransGen_cellNear hplaq hΛ) (gaugeLines_neutral Λ)
-        (twoFieldSat_congr Λ plaq) isHermitian_eventMatrix hΩ hl hg hτ hbound
-  let e := (WithLp.linearEquiv 2 ℂ ((E → G) → ℂ))
-  have h3 := LevelCount.finrank_le_of_card_le _ h2 (W.map (e : _ →ₗ[ℂ] _)) (by
-    rintro _ ⟨f, hfW, rfl⟩ hne
-    have h4 := hW f hfW fun h0 ↦ hne (by rw [h0, map_zero])
-    rw [re_inner_twoFieldHamiltonian, EuclideanSpace.norm_sq_eq] at h4
-    change (l - g / 2) * ∑ x, ‖f x‖ ^ 2 < _
-    rw [h1]
-    change _ < ∑ x, ((f x).re * (eventMatrix Λ plaq a b J h *ᵥ fun y ↦ (f y).re) x +
-      (f x).im * (eventMatrix Λ plaq a b J h *ᵥ fun y ↦ (f y).im) x)
-    linarith)
-  rwa [LinearEquiv.finrank_map_eq] at h3
+  exact finrank_le_of_stuckBound hn ha hb hJ hh hplaq hf hE hlow hg hτ
+    (hbound.stuckBound hn hok (fun _ _ ↦ mul_nonneg hJ hq) (fun _ _ ↦ mul_nonneg ha.le hq)
+      (by rintro (_ | _); exacts [hb, hh]) (cellNear_refl hplaq) (fun _ _ ↦ CellNear.symm)
+        (reflTransGen_cellNear hplaq hΛ) hτ) W hW
 
 end Operator
 

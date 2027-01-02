@@ -1,6 +1,6 @@
 # First-order transitions of the theory with two fields, for gauge groups of large order: a check on paper
 
-**Status.** December 2026. Sections 1 to 6 are proved in Lean, with the declarations named in section 8; of section 7, the end of the line is in Lean under the hypothesis of a uniform gap for strong fields; of section 9, part A is in Lean (at most two low levels for every `h ≥ 0`), part B is discussed there. The argument on paper has been read by one independent AI reader, whose corrections to section 6 are included, and by no human expert. The two points marked *(numbers)* were tested on small examples by a program. The background is `large_group_quantum_transition.md`, section 3, which is in Lean; the notation is the one there.
+**Status.** December 2026. Sections 1 to 6 are proved in Lean, with the declarations named in section 8; of section 7, the end of the line is in Lean under the hypothesis of a uniform gap for strong fields; of section 9, part A is in Lean (at most two low levels for every `h ≥ 0`), and the gap for `h` outside of a small window around `h_c` is. The argument on paper has been read by one independent AI reader, whose corrections to section 6 are included, and by no human expert. The two points marked *(numbers)* were tested on small examples by a program. The background is `large_group_quantum_transition.md`, section 3, which is in Lean; the notation is the one there.
 
 **Question.** On the links of the `L × L` torus, `N = L²`, with **all** states of the links and a finite group `G` with `q` elements, let
 
@@ -101,18 +101,19 @@ Between these bounds, where the line ends is not determined, and nothing is said
 | 6, two states | `Examples/GroupPlane/TwoFieldPotential.lean`, `Examples/LargeGroupHiggsStates.lean` | `LGT.GroupPlane.twoFieldPotential`, `LGT.GroupElement.exists_invariant_lowest`, `LGT.GroupPlane.exists_twoFieldState`, `LGT.GroupPlane.exists_confinement_higgs_states` |
 | 7 | `Net/GapCurvature.lean`, `Examples/GapDifferentiable.lean`, `Examples/LargeGroupLineEnds.lean` | `LGT.GapCurvature.le_inner_of_gap`, `LGT.GroupElement.curvature_le`, `LGT.GroupElement.exists_hasDerivAt_energy`, `LGT.GroupElement.joinedIn_strongRegion`, `LGT.GroupElement.exists_line_ends_of_gap`, and in `Examples/LargeGroupLineLength.lean` `LGT.GroupElement.exists_line_length_of_gap` |
 | 9, part A | `Examples/TwoFieldLevels.lean`, with the files named in section 9 | `LGT.GroupElement.exists_two_levels`, `LGT.GroupElement.exists_two_levels_and_no_gap` |
+| 9, part B-I | `Examples/TwoFieldRegimes.lean`, `Examples/TwoFieldGap.lean` | `LGT.GroupElement.exists_gap` |
 
 The jumps in `Examples/MatterPressure.lean` are for the theory with matter variables in `G` on the vertices, with no Gauss law; the theorems of `Examples/LargeGroupHiggsLine.lean` are for the links alone.
 
-Not in Lean: the gap in the region `C max(b, J) < δ(a, h)`, the hypothesis of the last theorem. Not proved: that there is only one low level on each side of the line (section 9, part B).
+Not in Lean: the gap in the region `C max(b, J) < δ(a, h)`, the hypothesis of the last theorem. That there is only one low level on each side of the line is proved in section 9, part B.
 
 **Other dimensions.** The two-sided bound holds on `(ℤ/L)^d` for every `d ≥ 2` (`LGT.GroupElement.exists_groundEnergy_two_fields_dimensions`). The corners in `h` and in `b` for every `d ≥ 2` are `LGT.Hypercubic.exists_corner_field` and `LGT.Hypercubic.exists_corner_plaquette` (`Examples/CubeCorner.lean`), under the hypothesis that the lowest energy per vertex converges for `L → ∞`; see section 3.10 of `large_group_quantum_transition.md`.
 
 ## 9. The low levels near the line
 
-**Status.** January 2027. **Part A is proved in Lean**, `LGT.GroupElement.exists_two_levels` (`Examples/TwoFieldLevels.lean`): *for every `K ≥ 1` there is `q₀` such that for every finite group with at least `q₀` elements, abelian or not, all couplings `a, b, J ≥ s > 0` with `a, J ≤ K s` and `2a - b ≥ s/K`, every `h ≥ 0` and every torus of even size `L ≥ 2`, a space of states with energies below `E₀ + s/(2¹⁸ K)` has dimension at most two.* **Part B** is the question whether there is only one level for `h ≠ h_c`; see there.
+**Status.** January 2027. **Part A is proved in Lean**, `LGT.GroupElement.exists_two_levels` (`Examples/TwoFieldLevels.lean`): *for every `K ≥ 1` there is `q₀` such that for every finite group with at least `q₀` elements, abelian or not, all couplings `a, b, J ≥ s > 0` with `a, J ≤ K s` and `2a - b ≥ s/K`, every `h ≥ 0` and every torus of even size `L ≥ 2`, a space of states with energies below `E₀ + s/(2¹⁸ K)` has dimension at most two.* **Part B-I is proved in Lean**, `LGT.GroupElement.exists_gap`: one ground state with a gap for all fields `h` outside of a window of the width `s q^{-1/200}` around `(2a + J - b)/2`. **Part B-II is proved in Lean**, `LGT.GroupElement.exists_gap_of_ne` (`Examples/TwoFieldOneLevel.lean`): for every `h ≠ h_c` there is `L₀(h)` such that on every torus of even size `L ≥ L₀(h)` there is one ground state with the gap `s/(2²² K)`. So for no `h ≠ h_c` does the gap close as `L` grows.
 
-An independent AI reader found a gap in the first version, which used two copies of the history and the sea of each one, and proposed the argument of part A. What the first version did wrong: the improbable phase is not controlled by the estimate of bad cells, which holds for the whole measure only. The exchange was also tested by a program. No human expert has read the argument.
+An independent AI reader found a gap in the first version, which used two copies of the history and the sea of each one, and proposed the argument of part A. What the first version did wrong: the improbable phase is not controlled by the estimate of bad cells, which holds for the whole measure only. The exchange was also tested by a program. No human expert has read the argument on paper; the proofs in Lean are complete.
 
 Let `L` be even, `q ≥ q₀`, quotients at most `K`, and `2a - b ≥ min(a, b, J)/K`. Let `τ` be the length of a slab, `u = q^{-c}`. The history is the one of the ground state, as a limit of tori `L × L × m`, `m → ∞`.
 
@@ -157,8 +158,8 @@ That the new value in a clean cell is not one was added in the Lean proof: a mix
 **The levels, in Lean.** Let `M` be the sum of the operators of the events with their rates, symmetric, with a positive eigenvector for the eigenvalue `l`.
 
 * The sum over the histories with short steps converges to `e^{tM}`: `LGT.EventHistory.tendsto_sum_weight` (`Net/HistorySum.lean`).
-* If the weight of three histories with a chain from the first slab to one of the last two is at most `C e^{3tl} e^{-gt}`, for arbitrarily large `t` and all short steps, then at most two eigenvalues of `M` are larger than `l - g/2`: `LGT.EventHistory.card_levels_le_two` (`Net/HistoryLevels.lean`).
-* The theory of section 1, for every finite group on every connected finite lattice with plaquettes, in any dimension, has this form with `M = C - H`: `LGT.GroupElement.twoFieldHamiltonian_ofReal`. So if the weight of the chains is small, then a space of states with energies below `E₀ + g/2` has dimension at most two: `LGT.GroupElement.finrank_le_two` (`Models/PureGauge/TwoFieldHistory.lean`). Here there is one cell for each plaquette and one for each link, and two cells are neighbours if each has a link at the same vertex.
+* If the weight of three histories with a chain from the first slab to one of the last two is at most `C e^{3tl} e^{-gt}`, for arbitrarily large `t` and all short steps, then at most two eigenvalues of `M` are larger than `l - g/2`: `LGT.EventHistory.card_levels_le_of_chainBound` (`Net/HistoryLevels.lean`), with `n + 1` copies and `n` levels in general.
+* The theory of section 1, for every finite group on every connected finite lattice with plaquettes, in any dimension, has this form with `M = C - H`: `LGT.GroupElement.twoFieldHamiltonian_ofReal`. So if the weight of the chains is small, then a space of states with energies below `E₀ + g/2` has dimension at most two: `LGT.GroupElement.finrank_le_of_chainBound` (`Models/PureGauge/TwoFieldHistory.lean`). Here there is one cell for each plaquette and one for each link, and two cells are neighbours if each has a link at the same vertex.
 
 That the weight of the chains is small (`LGT.EventHistory.ChainBound`) is a hypothesis of the last two theorems. **On the square torus it is proved**: `LGT.MatterCells.chainBound_torus` (`Examples/TwoFieldChains.lean`), see the list below. On `(ℤ/2ℓ)^d` it is proved for every `d ≥ 2`: `LGT.Hypercubic.chainBound_cube` (`Examples/CubeChains.lean`). On other lattices it is not.
 
@@ -168,15 +169,20 @@ That the weight of the chains is small (`LGT.EventHistory.ChainBound`) is a hypo
 
 ### Every dimension
 
-**In Lean**, `LGT.Hypercubic.exists_two_levels` (`Examples/CubeLevels.lean`): *for every `d ≥ 2` and `K ≥ 1` there are `c > 0` and `q₀` such that for every finite group with at least `q₀` elements, abelian or not, all couplings `a, b, J ≥ s > 0` with `a, J ≤ K s` and `d a - D b ≥ s/K`, `D = d(d-1)/2`, every `h ≥ 0` and every torus `(ℤ/2ℓ)^d`, `ℓ ≥ 1`, a space of states with energies below `E₀ + c s` has dimension at most two.* The condition `d a - D b ≥ s/K` takes the place of `2a - b ≥ s/K`: the topologically ordered state has a larger energy per vertex than the confined one. The numbers `c` and `q₀` depend on `d` and `K` and are not computed; no power of `q` is given.
+Let `d ≥ 2`, `D = d(d-1)/2` and `h* = (d a + J - D b)/d`. Let `a, b, J ≥ s > 0`, `a, J ≤ K s` and `d a - D b ≥ s/K`: the topologically ordered state has a larger energy per vertex than the confined one. This is `2a - b ≥ s/K` for `d = 2`. **In Lean** (`Examples/CubeLevels.lean`), for every finite group with at least `q₀(d, K)` elements, abelian or not, and every torus `(ℤ/2ℓ)^d`, `ℓ ≥ 1`, with a number `c > 0` that depends on `d` only:
+
+* `LGT.Hypercubic.exists_gap`: *for every `h ≥ 0` with `|h - h*| ≥ s q^{-1/10}` there is one ground state, with a gap of at least `c min(s/K, |h - h*|)`;*
+* `LGT.Hypercubic.exists_two_levels`: *for every `h ≥ 0` a space of states with energies below `E₀ + c s/K` has dimension at most two.*
+
+So there is a gap on both sides of the line, outside of a window that shrinks with the order of the group. No convergence of the energy per vertex is used. The numbers `c` and `q₀` are not computed.
 
 The steps are those of the list below, with these differences.
 
-* The boxes are cubes in half slabs. A cube is off if it is bad for the three phases, or if it is topologically ordered. The two cases are estimated separately: the first as for the corner (`LGT.Hypercubic.sum_bad_le`), the second by the chessboard estimate for the property "ordered" (`LGT.Hypercubic.sum_order_le`, `Examples/CubeTwoKinds.lean`). If all cubes are ordered the links never change, so there are `q^{d+1}` values for each vertex at most, and the weight of each slab is smaller by `e^{-σ(da - Db)}`. Of `n` cubes that are off at least half are of one of the two sorts, which gives `(2s)^n` from `(s²)^{n/2}` (`LGT.Hypercubic.sum_off_le`).
-* B1 and B3 hold on every finite lattice: `LGT.MatterVariables.isKind_of_hasRegime` (`Examples/MatterRegimes.lean`), `LGT.MatterVariables.sum_weight_le_closed` (`Examples/MatterLift.lean`). B2 is `LGT.Hypercubic.exists_off` (`Examples/CubeGoodCells.lean`).
-* A box has at most `45 · 7^d` related ones. The length of a slab does not depend on `q`.
+* The boxes are cubes in half slabs. A cube is off if it is in no allowed phase. There are four classes of such cubes: bad for all three phases, and one for each phase. They are estimated separately: bad cubes as for the corner (`LGT.Hypercubic.sum_bad_le`), and a phase that is not allowed by the chessboard estimate for the property "the cube is in this phase" (`LGT.Hypercubic.sum_phase_le`, `Examples/CubeTwoKinds.lean`). If all cubes are in one phase, the variables that are constant in it never change, so each slab has the weight `e^{σ E}` with the rate `E` of the phase, and an allowed phase with a larger rate is a lower bound for the whole sum. Of `n` cubes that are off at least `n/4` are of one class (`LGT.Hypercubic.sum_off_le`). So the energy inequality E1 for each choice of the allowed phases is not needed.
+* The length of a slab is `T/μ`, `μ = min(s/K, |h - h*|)`, with `T` depending on `d` only. The order of the group enters through `(max(a, J)/μ)^8 ≤ c₀ q` only, which gives the window.
+* B1 and B3 hold on every finite lattice: `LGT.MatterVariables.isKind_of_hasRegime` (`Examples/MatterRegimes.lean`), `LGT.MatterVariables.sum_weight_le_closed` (`Examples/MatterLift.lean`). B2 is `LGT.Hypercubic.exists_off` (`Examples/CubeGoodCells.lean`), and the chains are in `Examples/CubeChains.lean`.
 
-Not proved for `d ≥ 3`: that one level is not enough near `h_c`. For this one needs the convergence of the energy per vertex.
+Not proved for `d ≥ 3`: that there is one level for every `h` in the window but one, and that one level is not enough near `h_c`. The second statement needs the convergence of the energy per vertex.
 
 ### Step 3 as a list of inequalities
 
@@ -228,31 +234,42 @@ With `μτ = 100`, `y = 1.6 · 10⁻⁴`: **`q ≈ 10^{97} K⁶`**, from the fir
 
 Write `h* = (2a + J - b)/2` for the field where the two simple states have the same energy; `|h_c - h*| ≤ (2a + J)/√q` (section 6). There are two regions.
 
-**B-I. Outside of a small window.** *Claim.* For `q ≥ q₀(K)`, every even `L` and every `h ≥ 0` with `|h - h*| ≥ s q^{-1/200}` there is one ground state with a gap of at least `g(h) = c min(s/K, |h - h*|)`. There is no `L₀`.
+**B-I. Outside of a small window: proved in Lean**, `LGT.GroupElement.exists_gap` (`Examples/TwoFieldGap.lean`). *For the groups and couplings of part A with `q ≥ q₀(K)`, every even `L ≥ 2` and every `h ≥ 0` with `|h - h*| ≥ s q^{-1/200}` there is one ground state with a gap of at least `g(h) = min(s/K, |h - h*|)/2¹⁷`.* There is no `L₀`.
 
 Take **two** copies and count as good only the cells of the kind `κ` that has the lower energy: Higgs for `h > h*`, confinement for `h < h*`. Two good copies always agree, so they may be exchanged. The other kind is now a bad cell like any other: it costs energy. Nothing is needed on free energies, their convergence, or `h_c`.
 
-| | statement | quantifiers |
+| | statement | conditions | in Lean |
+|---|---|---|---|
+| E1 | The energy inequality of one plaquette with `κ` as the only good type. For Higgs: `β B w⁴ ≤ Λ`, `A² B w⁴ ≤ Λ`. For confinement: `β w⁴ ≤ A²`, `β η² w⁴ ≤ Λ`. `w` is the gain for one step, `w^r = q`. | for short steps, if `τ \|h - h*\| ≥ 4 log q`, and for confinement also `τ (2a - b) > 8 log q` | `LGT.MatterCells.share_higgs_le`, `LGT.MatterCells.share_confinement_le`, `LGT.MatterCells.hasEnergy_higgs`, `LGT.MatterCells.eventually_hasEnergy_confinement` |
+| E2 | `P(all boxes in S are not of the kind κ) ≤ u^{#S}`, `u = 18 q^{-1/1024}`, by the chessboard estimate as in A4. | `51 M ≤ q^{1/128}`, `M` a bound for `τa/2` and `τJ/2` | `LGT.MatterCells.sum_off_le` |
+| E3 | The exchange of part A with a set of allowed kinds that is smaller than the number of copies. | every connected lattice | `LGT.EventHistory.abs_sum_surface_le`, `LGT.EventHistory.card_levels_le_of_chainBound` |
+| E4 | The chains, the closing and the total weight as in C1 to D2, for two copies. | every even `L` | `LGT.MatterCells.chainBound_torus` |
+| E5 | `τ` is a multiple of `log q · max(K/s, 1/\|h - h*\|)`. So `g(h)` is a multiple of `min(s/K, \|h - h*\|)`, and E2 allows `\|h - h*\| ≥ s q^{-1/200}`. | `q ≥ q₀(K)` | `LGT.GroupElement.exists_order_gap` |
+
+**B-II. Every `h ≠ h_c`: proved in Lean**, `LGT.GroupElement.exists_gap_of_ne` (`Examples/TwoFieldOneLevel.lean`). *For the groups and couplings of part A with `q ≥ q₀(K)` there is `h_c > 0` with `|h_c - h*| ≤ (2a + J)/√q` such that for every `h ≥ 0`, `h ≠ h_c`, there is `L₀(h)` with: for even `L ≥ L₀(h)` there is one ground state with a gap of at least `s/(2²² K)`. For every `g > 0` there are fields arbitrarily near `h_c` and arbitrarily large tori without a gap `g`.* `q₀` is not that of part A. `L₀(h)` is not explicit, since the convergence of the energy per vertex has no rate. It depends also on the group and the couplings. In the last statement the tori may have an odd size. The argument is by the coordinator of this work.
+
+Two copies, and both kinds are allowed; a cell is good if it is good in both copies, in the sense of part A. There are `T` slabs, and `k₀ = T/4`.
+
+1. **Layers.** Let `B_k` be the cells that are reached from the first slab by a path of neighbours with at most `k` good cells after its first cell. Let `T_k` be the cells joined with the last slab outside of `B_k`, and `S_k` the cells of `T_k` with a neighbour in `B_k`. This is the surface of part A for the predicate "not in `B_k`". So `S_k` is connected, if the last slab does not meet `B_k`. Its cells are good: a cell that is not good and has a neighbour in `B_k` is in `B_k`. `S_k ⊂ B_{k+1}`, so the `S_k` are **disjoint**. Every vertical line meets each `S_k`, so `S_k` has at least as many cells as one slab.
+2. **Exchange** along the first `S_k`, `k < k₀`, on which the copies have the same kind. The good cells do not change, as in part A, and so the layers do not. For `j < k` the layer `S_j ⊂ B_k` is below, so its two kinds are interchanged and still differ. So the map is an involution. It remains to bound the histories for which the last two slabs meet `B_{k₀}`, or the two kinds differ on all `S_k`, `k < k₀`.
+3. **A path with few good cells.** In the first case there is a simple path of at least `T` cells from the first slab, with at most `T/4` good cells. Cut it after `T` cells. At least `3T/4` of them have a value-bad box near them, and a box is near to a bounded number of cells. The sum over the paths with these boxes gives at most `C_L (C u^c)^T`, with a rate `~ log(1/u)/τ`.
+4. **Two kinds on all layers.** Then at least `k₀` times the number of cells of a slab are clean in one copy and fixed in the other one. The layers are disjoint, so this is a **fixed fraction of the space-time volume**. Up to a part `(C u^c)^{T L²}` of the weight these boxes are not value-bad, so in one copy a fixed fraction of the boxes is in the confinement regime, and in one copy a fixed fraction is in the Higgs regime.
+5. **Another field.** Let `h > h_c` and `h_c < h' < h`. The weight of a closed history at `h` is that at `h'` times `exp((h - h') · A)`, `A` the time integral of the number of the links with the value one. With a fraction `c₁` of confined boxes `A ≤ (1 - c₁) 2L² t`. So these histories have at most the weight `C_L e^{t l(h)} exp(t (E₀(h) - E₀(h') - 2 c₁ (h - h') L²))`, `l(h)` the largest eigenvalue. As the slopes of the energy per vertex after `h_c` are at most `2ε`, this is `C_L e^{t l(h)} e^{-c t (h - h') L²}` for `ε < c₁` and `L ≥ L₀(h)`. For `h < h_c` take `h < h' < h_c` and the Higgs boxes, where `A ≥ c₁ 2L² t`, and the slopes before `h_c`, at least `2(1 - ε)`.
+
+The rate in step 3 does not depend on `h` and `L`, and those in steps 4 and 5 grow like `L²`.
+
+| step | in Lean | file |
 |---|---|---|
-| E1 | The energy inequality of one plaquette with `κ` as the only good type. For Higgs: `β B w⁴ ≤ Λ`, `A² B w⁴ ≤ Λ`. For confinement: `β w⁴ ≤ A²`, `β η² w⁴ ≤ Λ`. `w` is the gain for one step, `w^r = q`. | for short steps, if `τ |h - h*| ≥ 4 log q`, and for confinement also `τ (2a - b) > 4 log q` |
-| E2 | `P(all boxes in S are not of the kind κ) ≤ u^{#S}`, `u = 18 q^{-1/1024}`, by the chessboard estimate as in A4. | `408 τ K s ≤ 8 q^{1/128}` |
-| E3 | The exchange of part A with a set of allowed kinds that is smaller than the number of copies. | every lattice |
-| E4 | The chains, the closing and the total weight as in C1 to D2, for two copies. | every even `L` |
-| E5 | `τ` is a multiple of `log q · max(K/s, 1/|h - h*|)`. So `g(h)` is a multiple of `min(s/K, |h - h*|)`, and E2 allows `|h - h*| ≥ s q^{-1/200}`. | |
+| 1 | `LGT.Surface.Within`, `LGT.Surface.IsLayer.isGood`, `LGT.Surface.IsLayer.eq`, `LGT.Surface.exists_isLayer` | `Net/SurfaceLayers.lean` |
+| 2 | `LGT.EventHistory.isRule_surfaceRule`, `LGT.EventHistory.IsStuck.kind_ne`, `LGT.EventHistory.card_levels_le_of_stuckBound` | `Net/SurfaceRule.lean`, `Net/HistoryLevels.lean` |
+| 3 | `LGT.ChainCount.exists_path_of_within`, `LGT.ChainCount.sum_paths_le`, `LGT.MatterCells.sum_within_le`: with at most `k` good cells on the way, the weight is at most `3L² · 109 · 8829^{M₀} v^{M₀ - k} Z²`, `v⁸¹ ≥ 18 q^{-1/1024}` | `Net/LayerPaths.lean`, `Examples/TwoFieldLayerPaths.lean` |
+| 4 | `LGT.MatterCells.card_layers_le`: for each regime, `L² k₀` is at most the number of the boxes that are off, plus that of the cells in this regime in both copies | `Examples/TwoFieldStuck.lean` |
+| 5 | `LGT.MatterCells.circleWeight_tilt`, `LGT.MatterCells.sum_phase_le`: `N` cells in the other regime cost `e^{-τ λ N}`, `λ = \|h - h'\|`, apart from the change of the energies | `Examples/TwoFieldTilt.lean` |
+| all | `LGT.MatterCells.stuckBound_torus`, `LGT.GroupElement.hasGap_of_slope` | `Examples/TwoFieldStuck.lean`, `Examples/TwoFieldOneLevel.lean` |
 
-**B-II. Inside the window**, `0 < |h - h_c|` and `|h - h*| < s q^{-1/200}`. *Claim, open:* for every such `h` there is `L₀(h)` such that for even `L ≥ L₀(h)` only one level lies below `E₀ + g`. Part A gives at most two.
+In Lean there are `M₀ + 2` slabs with `M₀ = 16 j` and `k₀ = 4 j` layers. Of the `4 j L²` pairs of a plaquette and a layer at least `2 j L²` belong to boxes that are off, or at least `j L²` to cells of one copy in the other regime. This is enough if the difference of the lowest energies for `h` and `h'` agrees with the slope `0` or `2` of the ground state up to `λ L²/32`. The corner of section 6 gives this with `ε = 1/128`.
 
-Here slabs so long that the other kind costs enough contain too many bad cells, so B-I fails; one has to look at many scales. The older argument has two steps. Let `h > h_c` and choose `h'` between them.
-
-1. **Every low state is in the Higgs regime.** Let `w` be the density of the links with `g_e ≠ 1` in a unit vector `ψ` with an energy of at most `E₀(h) + g`. Then `E₀(h') ≤ ⟨ψ, H(h') ψ⟩ ≤ E₀(h) + g - 2(h - h') L² w`. Since `E₀(h) - E₀(h') ≤ 2(ε + o(1)) (h - h') L²`, we have `w ≤ ε + o(1)`. The term `o(1)` is the convergence of the energy per vertex, without a rate; so `L₀(h)` is not explicit.
-2. **Two copies.** If in a tenth of the time slices at least a quarter of the cells of one copy is confined, then `∫ (W₁ + W₂) ≥ c L² t`, with `W` the number of the links with `g_e ≠ 1`, and `E exp((h - h') ∫ (W₁ + W₂)) ≤ C exp(2t (E₀(h) - E₀(h')))` makes this improbable. In the other slices the confined cells are a minority.
-
-**The gap in the argument.** It remains to show that in the other slices an exchange is possible, unless there are bad chains at a cost `u` per unit of time. A surface of good cells on which one copy is confined and the other one is not has to be excluded there. Two ways that do not work:
-
-* A sum over all such surfaces: they have at least `L²` cells, and each confined cell costs only `e^{-c|h - h_c|τ}`, which does not beat the number of the surfaces near `h_c`.
-* A count of the bad cells in the vertical lines between the surface and the minority: the distance of two surfaces grows like `log L`, so for very large `L` every vertical line has bad cells.
-
-What is needed: the bad cells that separate a confined region from the rest form a connected set, so that each region is paid for by its boundary. On the torus such a boundary may be disconnected. Without this lemma B-II is not proved on paper either.
+An older argument used the seas of the two copies in windows of time. It had a gap: one surface with different kinds is not improbable enough, since there are too many of them near `h_c`. The disjoint layers avoid this, since no surface has to be counted.
 
 ## 10. Earlier work
 

@@ -1019,9 +1019,15 @@ import LGTLean.Examples.TorusWindingLoops
 import LGTLean.Examples.TwistedIsingTrace
 import LGTLean.Examples.TwoColourDensity
 import LGTLean.Examples.TwoFieldChains
+import LGTLean.Examples.TwoFieldGap
 import LGTLean.Examples.TwoFieldGoodCells
+import LGTLean.Examples.TwoFieldLayerPaths
 import LGTLean.Examples.TwoFieldLevels
 import LGTLean.Examples.TwoFieldLift
+import LGTLean.Examples.TwoFieldOneLevel
+import LGTLean.Examples.TwoFieldRegimes
+import LGTLean.Examples.TwoFieldStuck
+import LGTLean.Examples.TwoFieldTilt
 import LGTLean.Examples.U1Square
 import LGTLean.Examples.UnitaryGauge
 import LGTLean.Examples.UnitaryLogarithm
@@ -3059,6 +3065,7 @@ import LGTLean.Net.GapAverage
 import LGTLean.Net.GapCurvature
 import LGTLean.Net.GapKernel
 import LGTLean.Net.GapNormBound
+import LGTLean.Net.GapOfLevels
 import LGTLean.Net.GappedForm
 import LGTLean.Net.GappedLimitState
 import LGTLean.Net.GappedVacua
@@ -3331,6 +3338,7 @@ import LGTLean.Net.LaplaceResolvent
 import LGTLean.Net.LaplaceZeroSet
 import LGTLean.Net.LatticePowerSum
 import LGTLean.Net.LatticeShell
+import LGTLean.Net.LayerPaths
 import LGTLean.Net.Leakage.Adjoint
 import LGTLean.Net.Leakage.BoundedFlow
 import LGTLean.Net.Leakage.CommutingProjections
@@ -4018,6 +4026,7 @@ import LGTLean.Net.SuperpositionEntropy
 import LGTLean.Net.SurfaceExchange
 import LGTLean.Net.SurfaceExpansion
 import LGTLean.Net.SurfaceFlags
+import LGTLean.Net.SurfaceLayers
 import LGTLean.Net.SurfaceRule
 import LGTLean.Net.SymmetricBasis
 import LGTLean.Net.SymmetricThermal

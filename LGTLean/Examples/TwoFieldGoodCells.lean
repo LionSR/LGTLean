@@ -39,12 +39,12 @@ the half slab `n`. -/
 def HasPhase (r : ℕ) (U : ℕ → Var L → G) (p : ZMod L × ZMod L) (n : ℕ) (κ : Bool) : Prop :=
   LinkHistory.IsGoodCell bd Sat var con (fun j ↦ U (r * n + j)) p (bif κ then var p else ∅) 0 r
 
-theorem exists_hasPhase {r : ℕ} {U : ℕ → Var L → G} {p : ZMod L × ZMod L} {n : ℕ}
-    (h : ¬ IsOff r p fun j ↦ U (r * n + j)) : ∃ κ, HasPhase r U p n κ := by
+theorem exists_hasPhase {ok : Bool → Prop} {r : ℕ} {U : ℕ → Var L → G} {p : ZMod L × ZMod L} {n : ℕ}
+    (h : ¬ IsOff ok r p fun j ↦ U (r * n + j)) : ∃ κ, ok κ ∧ HasPhase r U p n κ := by
   unfold IsOff at h
   push Not at h
-  obtain ⟨O, rfl | rfl, h1⟩ := h
-  exacts [⟨false, h1⟩, ⟨true, h1⟩]
+  obtain ⟨O, ⟨κ, hκ, rfl⟩, h1⟩ := h
+  exact ⟨κ, hκ, h1⟩
 
 variable {r : ℕ} {U : ℕ → Var L → G} {p p' : ZMod L × ZMod L} {n : ℕ} {κ κ' : Bool}
 
@@ -256,39 +256,39 @@ theorem isKind_of_hasPhase (hr : 0 < r) (hv : Valid (gaugeLines G (squareTorus L
 /-! ### Cells that are not good -/
 
 /-- **A cell that is not good has a box near it that is off**, in one of the copies. -/
-theorem exists_off {ι : Type*} (hr : 0 < r)
+theorem exists_off {ok : Bool → Prop} {ι : Type*} (hr : 0 < r)
     {x : ι → History ((ZMod L × ZMod L) × Bool) (ZMod L × ZMod L) (Con L) G G (steps N r)}
     (hv : ∀ a, Valid (gaugeLines G (squareTorus L))
       (twoFieldSat (squareTorus L) (squareTorusPlaquettes L)) (x a)) {c : Con L × Fin (N + 1)}
-    (hc : ¬ EventHistory.IsGoodCell (torusGeometry G L) 1 IsNeutral x c) :
+    (hc : ¬ EventHistory.IsGoodCell (torusGeometry G L) 1 IsNeutral ok x c) :
     ∃ (a : ι) (p : ZMod L × ZMod L) (n : ℕ), (∃ v ∈ corners p, v ∈ corners (base c.1)) ∧
       2 * (c.2 : ℕ) ≤ n + 2 ∧ n ≤ 2 * c.2 + 3 ∧ n < 2 * (N + 1) ∧
-        IsOff r p fun j ↦ eventPath (x a) (r * n + j) := by
+        IsOff ok r p fun j ↦ eventPath (x a) (r * n + j) := by
   by_contra! hno
   refine hc fun a ↦ ?_
   obtain ⟨c, t⟩ := c
   have hcorner : ∀ c : Con L, ∃ v, v ∈ corners (base c) := fun c ↦ ⟨base c, by simp [corners]⟩
   have hph : ∀ (p : ZMod L × ZMod L) (n : ℕ), (∃ v ∈ corners p, v ∈ corners (base c)) →
       2 * (t : ℕ) ≤ n + 2 → n ≤ 2 * t + 3 → n < 2 * (N + 1) →
-        ∃ κ, HasPhase r (eventPath (x a)) p n κ := fun p n h1 h2 h3 h4 ↦
+        ∃ κ, ok κ ∧ HasPhase r (eventPath (x a)) p n κ := fun p n h1 h2 h3 h4 ↦
     exists_hasPhase (hno a p n h1 h2 h3 h4)
   have hself : ∃ v ∈ corners (base c), v ∈ corners (base c) :=
     let ⟨v, hv⟩ := hcorner c
     ⟨v, hv, hv⟩
   -- the regime in the slab of the cell
   have ht := t.isLt
-  obtain ⟨κ, h0⟩ := hph (base c) (2 * t) hself (by omega) (by omega) (by omega)
-  obtain ⟨κ₁, h1⟩ := hph (base c) (2 * t + 1) hself (by omega) (by omega) (by omega)
+  obtain ⟨κ, hκ, h0⟩ := hph (base c) (2 * t) hself (by omega) (by omega) (by omega)
+  obtain ⟨κ₁, -, h1⟩ := hph (base c) (2 * t + 1) hself (by omega) (by omega) (by omega)
   obtain rfl := h0.eq_of_succ h1
   have hk := isKind_of_hasPhase hr (hv a) (Nat.le_of_lt_succ ht) h0 h1
-  refine ⟨⟨κ, hk⟩, ?_⟩
+  refine ⟨⟨κ, hκ, hk⟩, ?_⟩
   rintro ⟨c', t'⟩ ⟨⟨v, hcv, hcv'⟩, hu1, hu2⟩ κ₂ κ₃ hk2 hk3
   have hcom : ∃ v ∈ corners (base c'), v ∈ corners (base c) :=
     ⟨v, mem_corners_of_cellsAt hcv', mem_corners_of_cellsAt hcv⟩
   have ht' := t'.isLt
   dsimp only at hu1 hu2 hk2 hk3
-  obtain ⟨κ', h2⟩ := hph (base c') (2 * t') hcom (by omega) (by omega) (by omega)
-  obtain ⟨κ₄, h3⟩ := hph (base c') (2 * t' + 1) hcom (by omega) (by omega) (by omega)
+  obtain ⟨κ', -, h2⟩ := hph (base c') (2 * t') hcom (by omega) (by omega) (by omega)
+  obtain ⟨κ₄, -, h3⟩ := hph (base c') (2 * t' + 1) hcom (by omega) (by omega) (by omega)
   obtain rfl := h2.eq_of_succ h3
   have hk' := isKind_of_hasPhase hr (hv a) (Nat.le_of_lt_succ ht') h2 h3
   -- the plaquette of the first cell in the slab of the second one
@@ -298,10 +298,10 @@ theorem exists_off {ι : Type*} (hr : 0 < r)
       exact (h5.eq_of_corner h0 hself.choose_spec.1 hself.choose_spec.1)
     · rw [h6] at h5
       exact (h1.eq_of_succ h5).symm
-    · obtain ⟨κ₆, h7⟩ := hph (base c) (2 * t' + 1) hself (by omega) (by omega) (by omega)
+    · obtain ⟨κ₆, -, h7⟩ := hph (base c) (2 * t' + 1) hself (by omega) (by omega) (by omega)
       rw [h6] at h0
       exact (h5.eq_of_succ h7).trans (h7.eq_of_succ h0)
-  obtain ⟨κ₅, h5⟩ := hph (base c) (2 * t') hself (by omega) (by omega) (by omega)
+  obtain ⟨κ₅, -, h5⟩ := hph (base c) (2 * t') hself (by omega) (by omega) (by omega)
   have h6 := key κ₅ h5
   have h7 := h2.eq_of_corner h5 (mem_corners_of_cellsAt hcv') (mem_corners_of_cellsAt hcv)
   calc κ₂ = κ := IsKind.unique _ _ _ hk2 hk
