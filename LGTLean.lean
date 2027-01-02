@@ -3847,6 +3847,7 @@ import LGTLean.Net.SelfAdjointPerturbation
 import LGTLean.Net.SemiboundedSelfAdjoint
 import LGTLean.Net.SeparatedBadCells
 import LGTLean.Net.SeparatingSpins
+import LGTLean.Net.SeparatingSurface
 import LGTLean.Net.SeparatorThermal
 import LGTLean.Net.SeveralVacua
 import LGTLean.Net.ShellBlocks
@@ -3985,7 +3986,10 @@ import LGTLean.Net.SubBoxDual
 import LGTLean.Net.SubspaceEnergy
 import LGTLean.Net.SumOfSquares
 import LGTLean.Net.SuperpositionEntropy
+import LGTLean.Net.SurfaceExchange
 import LGTLean.Net.SurfaceExpansion
+import LGTLean.Net.SurfaceFlags
+import LGTLean.Net.SurfaceRule
 import LGTLean.Net.SymmetricBasis
 import LGTLean.Net.SymmetricThermal
 import LGTLean.Net.SymmetrySectors

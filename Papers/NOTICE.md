@@ -468,6 +468,7 @@ their publishers. The top-level `LICENSE` does not apply to them.
 | [arXiv:1012.3857v2](https://arxiv.org/abs/1012.3857v2) | Localized endomorphisms in Kitaev's toric code on the plane | Pieter Naaijkens | `toric.tex` | non-exclusive-distrib 1.0 |
 | [arXiv:hep-th/9410229v1](https://arxiv.org/abs/hep-th/9410229v1) | Electrically and Magnetically Charged States and Particles in the 2+1-Dimensional Z_N-Higgs Gauge Model | Joao C. A. Barata, Florian Nill | `main.tex` | assumed 1991–2003 |
 | [arXiv:hep-lat/0309138v1](https://arxiv.org/abs/hep-lat/0309138v1) | Improvement and Analytic Techniques in Hamiltonian Lattice Gauge Theory | Jesse Carlsson | `thesis.tex`, `chap4.tex`, `chap7.tex` | assumed 1991–2003 |
+| [arXiv:0711.1713v2](https://arxiv.org/abs/0711.1713v2) | Bondary-connectivity via graph theory (title as on arXiv) | Adam Timar | `connectedlast.tex` | non-exclusive-distrib 1.0 |
 
 arXiv:2410.18947, arXiv:2206.08909 and arXiv:2110.06942 are published under CC BY 4.0 and could be vendored with
 attribution; they are kept link only so that the directory has one rule.

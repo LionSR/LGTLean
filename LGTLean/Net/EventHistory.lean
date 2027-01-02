@@ -260,6 +260,33 @@ theorem Fits.val_exchange (H : Fits 𝓛 supp o f clean fixed h k) (e : E) (T : 
         exact val_exchange_of_renewed (S := ⟨m, hm'⟩) h2 a4 a5 a6
     · exact ih hm' h1
 
+/-- **The values before a step**, outside of the clean part. In the fixed part the flag `b` may be
+any one, since the values are the same. -/
+theorem Fits.val_before (H : Fits 𝓛 supp o f clean fixed h k) (e : E) (T : Fin n)
+    (hT : ¬ clean e T) : ∃ b : Bool, (¬ fixed e T → b = f.new e T) ∧
+      val 𝓛 (exchange f h k) e T = val 𝓛 (bif b then k else h) e T := by
+  obtain ⟨m, hm⟩ := T
+  cases m with
+  | zero =>
+    refine ⟨f.start e, fun h1 ↦ H.start_eq e ⟨0, hm⟩ rfl hT h1, ?_⟩
+    change (exchange f h k).start e = (bif f.start e then k else h).start e
+    simp only [exchange]
+    cases f.start e <;> rfl
+  | succ m =>
+    have hm' : m < n := by omega
+    refine ⟨f.new e ⟨m, hm'⟩, fun h1 ↦ H.new_eq e ⟨m, hm'⟩ ⟨m + 1, hm⟩ rfl hT h1, ?_⟩
+    by_cases h1 : clean e ⟨m, hm'⟩
+    · obtain ⟨T₀, -, h2, ⟨U, a1, a2, a3⟩, U', a4, a5, a6⟩ :=
+        H.renewed e ⟨m, hm'⟩ ⟨m + 1, hm⟩ rfl h1 hT
+      cases hb : f.new e ⟨m, hm'⟩ with
+      | false =>
+        rw [hb] at h2
+        exact val_exchange_of_renewed (S := ⟨m, hm'⟩) h2 a1 a2 a3
+      | true =>
+        rw [hb] at h2
+        exact val_exchange_of_renewed (S := ⟨m, hm'⟩) h2 a4 a5 a6
+    · exact H.val_exchange e ⟨m, hm'⟩ h1
+
 /-- **The exchange of two valid histories is valid**, if each constraint depends only on its links.
 By `LGT.EventHistory.Fits.symm` the same holds for the other history of the pair. -/
 theorem Fits.valid_exchange (H : Fits 𝓛 supp o f clean fixed h k) {sat : C → (E → G) → Prop}

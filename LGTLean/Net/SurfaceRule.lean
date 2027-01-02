@@ -1,0 +1,455 @@
+/-
+Copyright (c) 2026 LGTLean contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: LGTLean contributors
+-/
+import LGTLean.Net.SurfaceExchange
+import Mathlib.Data.Fintype.Pigeonhole
+
+/-!
+# The rule of the surface for three copies of a history
+
+Take independent copies `x_a` of a history, with cells of two kinds as in
+`LGTLean/Net/SurfaceExchange.lean`. Call a cell *good* (`LGT.EventHistory.IsGoodCell`) if in every
+copy it is clean or fixed, and no neighbour is of the other kind in the same copy. Suppose that no
+chain of cells that are not good joins the first slab with one of the last two. Then there is a
+connected surface of good cells (`LGTLean/Net/SeparatingSurface.lean`), on which each copy has one
+kind. Of three copies two have the same kind, and these are exchanged below the surface.
+
+* `LGT.EventHistory.isGoodCell_exchange`: **the exchange does not change the set of good cells.** So
+  the surface and the choice of the two copies are the same after it.
+* `LGT.EventHistory.isRule_surfaceRule`: this is a rule in the sense of `LGT.EventHistory.IsRule`.
+* `LGT.EventHistory.exists_choice`: with more than two copies the rule makes a choice whenever there
+  is a surface.
+* `LGT.EventHistory.abs_sum_surface_le`: **the mean of `F₀ F₁`, `F₀` antisymmetric in the copies, is
+  at most `sup |F₀ F₁|` times the weight of the families in which a chain of cells that are not good
+  joins the first slab with the last but one.**
+-/
+
+open Finset
+
+noncomputable section
+
+namespace LGT.EventHistory
+
+open Surface
+
+variable {P E V C G K : Type*} {K₀ : ℕ}
+
+section Kinds
+
+variable {N : ℕ} {near : P → P → Prop} {𝓛 : Lines E V G K} {supp : C → Set E}
+  {Γ : Geometry near 𝓛 supp} {o : G} {neutral : V → Option K → Prop}
+  {h k : History E V C G K (steps N K₀)}
+
+/-- The kind of a cell depends on the events and the values in it only. -/
+theorem isKind_congr {p : P} {t : ℕ} {κ : Bool}
+    (h1 : ∀ e, p ∈ Γ.link e → ∀ T : Fin (steps N K₀), slab T = t → h.new e T = k.new e T ∧
+      val 𝓛 h e T = val 𝓛 k e T ∧ val 𝓛 h e (T + 1) = val 𝓛 k e (T + 1))
+    (h2 : ∀ v, p ∈ Γ.vertex v → ∀ T : Fin (steps N K₀), slab T = t → h.turn v T = k.turn v T)
+    (h3 : ∀ c (T : Fin (steps N K₀)), Γ.cell c = p → slab T = t → h.mark c T = k.mark c T) :
+    IsKind Γ o neutral h p t κ → IsKind Γ o neutral k p t κ := by
+  cases κ with
+  | false =>
+    refine fun ⟨a1, a2⟩ ↦ ⟨fun e he b ↦ ?_, fun c T hc hT ↦
+      (h3 c T hc hT).symm.trans (a2 c T hc hT)⟩
+    obtain ⟨T, hT, hb, y, hy, hyo⟩ := a1 e he b
+    exact ⟨T, hT, hb, y, (h1 e he T hT).1.symm.trans hy, hyo⟩
+  | true =>
+    refine fun ⟨a1, a2⟩ ↦ ⟨fun e he T hT ↦ ?_, fun v hv T hT ↦ (h2 v hv T hT) ▸ a2 v hv T hT⟩
+    obtain ⟨-, b1, b2⟩ := h1 e he T hT
+    exact ⟨b1.symm.trans (a1 e he T hT).1, b2.symm.trans (a1 e he T hT).2⟩
+
+variable {ab mem : P → ℕ → Prop} (H : Layers near ab mem) (hK : 0 < K₀)
+  {κ : Bool} (hκ : ∀ p t, mem p t → IsKind Γ o neutral h p t κ ∧ IsKind Γ o neutral k p t κ)
+  (hmove : ∀ e r, (∀ v ∈ 𝓛.ends e, neutral v (r v)) → 𝓛.move e r o = o)
+include H hK hκ hmove
+
+/-- **Away from the surface** the kind of a cell after the exchange is that of the history from
+which its events are taken. -/
+theorem isKind_exchange_of_flag {p : P} {t : ℕ} {b : Bool}
+    (he : ∀ e, p ∈ Γ.link e → ¬ IsS mem (Γ.link e) t ∧
+      ∀ T : Fin (steps N K₀), slab T = t → lineFlag ab mem (Γ.link e) T = b)
+    (hv : ∀ v, p ∈ Γ.vertex v → ∀ T : Fin (steps N K₀), slab T = t →
+      lineFlag ab mem (Γ.vertex v) T = b)
+    (hb : ab p t ↔ b = false) (κ' : Bool) :
+    IsKind Γ o neutral (exchange (surfaceFlags Γ ab mem) h k) p t κ' ↔
+      IsKind Γ o neutral (bif b then k else h) p t κ' := by
+  have F := fits_surface H hK hκ hmove
+  have h1 : ∀ e, p ∈ Γ.link e → ∀ T : Fin (steps N K₀), slab T = t →
+      (exchange (surfaceFlags Γ ab mem) h k).new e T = (bif b then k else h).new e T ∧
+      val 𝓛 (exchange (surfaceFlags Γ ab mem) h k) e T = val 𝓛 (bif b then k else h) e T ∧
+      val 𝓛 (exchange (surfaceFlags Γ ab mem) h k) e (T + 1) =
+        val 𝓛 (bif b then k else h) e (T + 1) := fun e hp T hT ↦ by
+    obtain ⟨a1, a2⟩ := he e hp
+    have a3 : (surfaceFlags (N := N) (K₀ := K₀) Γ ab mem).new e T = b := a2 T hT
+    have a4 : ¬ IsS mem (Γ.link e) (slab T) := hT ▸ a1
+    refine ⟨?_, ?_, ?_⟩
+    · simp only [exchange, a3]
+      cases b <;> rfl
+    · obtain ⟨b', a5, a6⟩ := F.val_before e T fun h ↦ a4 h.2
+      rw [a6, a5 fun h ↦ a4 h.2, a3]
+    · rw [F.val_exchange e T fun h ↦ a4 h.2, a3]
+  have h2 : ∀ v, p ∈ Γ.vertex v → ∀ T : Fin (steps N K₀), slab T = t →
+      (exchange (surfaceFlags Γ ab mem) h k).turn v T = (bif b then k else h).turn v T :=
+    fun v hp T hT ↦ by
+      have a3 : (surfaceFlags (N := N) (K₀ := K₀) Γ ab mem).turn v T = b := hv v hp T hT
+      simp only [exchange, a3]
+      cases b <;> rfl
+  have h3 : ∀ c (T : Fin (steps N K₀)), Γ.cell c = p → slab T = t →
+      (exchange (surfaceFlags Γ ab mem) h k).mark c T = (bif b then k else h).mark c T :=
+    fun c T hc hT ↦ by
+      have a3 : (surfaceFlags (N := N) (K₀ := K₀) Γ ab mem).mark c T = b := by
+        simp only [surfaceFlags, hc, hT, hb]
+        cases b <;> simp
+      simp only [exchange, a3]
+      cases b <;> rfl
+  exact ⟨isKind_congr h1 h2 h3, isKind_congr
+    (fun e hp T hT ↦ ⟨(h1 e hp T hT).1.symm, (h1 e hp T hT).2.1.symm, (h1 e hp T hT).2.2.symm⟩)
+    (fun v hp T hT ↦ (h2 v hp T hT).symm) fun c T hc hT ↦ (h3 c T hc hT).symm⟩
+
+/-- Below the surface the kinds are those of the other history. -/
+theorem isKind_exchange_below {p : P} {t : ℕ} (hp : ¬ ab p t) (κ' : Bool) :
+    IsKind Γ o neutral (exchange (surfaceFlags Γ ab mem) h k) p t κ' ↔
+      IsKind Γ o neutral k p t κ' :=
+  isKind_exchange_of_flag H hK hκ hmove (b := true)
+    (fun _ he ↦ ⟨fun h1 ↦ hp (H.above p t (h1 p he)), fun _ hT ↦
+      lineFlag_of_isB H ⟨p, he, hT ▸ hp⟩⟩)
+    (fun _ hv _ hT ↦ lineFlag_of_isB H ⟨p, hv, hT ▸ hp⟩) (by simp [hp]) κ'
+
+/-- Above the surface the kinds do not change. -/
+theorem isKind_exchange_above {p : P} {t : ℕ} (hp : ab p t) (hm : ¬ mem p t) (κ' : Bool) :
+    IsKind Γ o neutral (exchange (surfaceFlags Γ ab mem) h k) p t κ' ↔
+      IsKind Γ o neutral h p t κ' := by
+  have key : ∀ A : Set P, p ∈ A → (∀ q ∈ A, near p q) →
+      ∀ T : Fin (steps N K₀), slab T = t → lineFlag ab mem A T = false := fun A hA hn T hT ↦ by
+    subst hT
+    exact lineFlag_of_not H (H.not_isB_of hn (by omega) (by omega) hp hm) fun h1 ↦ hm (h1 p hA)
+  exact isKind_exchange_of_flag H hK hκ hmove (b := false)
+    (fun e he ↦ ⟨fun h1 ↦ hm (h1 p he), key _ he (Γ.near_link e p he)⟩)
+    (fun v hv ↦ key _ hv (Γ.near_vertex v p hv)) (by simp [hp]) κ'
+
+/-- **On the surface the kind does not change**, although a cell may contain lines of both
+histories. -/
+theorem isKind_exchange_mem {p : P} {t : ℕ} (hm : mem p t) :
+    IsKind Γ o neutral (exchange (surfaceFlags Γ ab mem) h k) p t κ := by
+  have F := fits_surface H hK hκ hmove
+  obtain ⟨a1, a2⟩ := hκ p t hm
+  cases κ with
+  | false =>
+    refine ⟨fun e he b ↦ ?_, fun c T hc hT ↦ ?_⟩
+    · obtain ⟨T, hT, hb, y, hy, hyo⟩ := a1.1 e he b
+      obtain ⟨T', hT', hb', y', hy', hyo'⟩ := a2.1 e he b
+      have h1 : lineFlag ab mem (Γ.link e) T = lineFlag ab mem (Γ.link e) T' :=
+        lineFlag_congr (hT.trans hT'.symm) (hb.trans hb'.symm)
+      cases hf : lineFlag ab mem (Γ.link e) T with
+      | false => exact ⟨T, hT, hb, y, by simp [exchange, surfaceFlags, hf, hy], hyo⟩
+      | true => exact ⟨T', hT', hb', y', by simp [exchange, surfaceFlags, ← h1, hf, hy'], hyo'⟩
+    · have h1 : ab p t := H.above p t hm
+      simp [exchange, surfaceFlags, hc, hT, h1, a1.2 c T hc hT]
+  | true =>
+    refine ⟨fun e he T hT ↦ ?_, fun v hv T hT ↦ ?_⟩
+    · obtain ⟨b1, b2⟩ := a1.1 e he T hT
+      obtain ⟨c1, c2⟩ := a2.1 e he T hT
+      obtain ⟨b, -, h1⟩ := F.val_before e T (by simp)
+      rw [h1, F.val_exchange e T (by simp)]
+      refine ⟨?_, ?_⟩
+      · cases b
+        exacts [b1, c1]
+      · cases (surfaceFlags (N := N) (K₀ := K₀) Γ ab mem).new e T
+        exacts [b2, c2]
+    · simp only [exchange]
+      cases (surfaceFlags (N := N) (K₀ := K₀) Γ ab mem).turn v T
+      exacts [a1.2 v hv T hT, a2.2 v hv T hT]
+
+end Kinds
+
+/-! ### Good cells of all copies -/
+
+section Copies
+
+variable {M : ℕ} {near : P → P → Prop} {𝓛 : Lines E V G K} {supp : C → Set E}
+  (Γ : Geometry near 𝓛 supp) (o : G) (neutral : V → Option K → Prop) {ι : Type*}
+
+/-- **A good cell**: in every copy it is clean or fixed, and no neighbour is of the other kind in
+the same copy. -/
+def IsGoodCell {N : ℕ} (x : ι → History E V C G K (steps N K₀)) (c : P × Fin (N + 1)) : Prop :=
+  ∀ a, (∃ κ, IsKind Γ o neutral (x a) c.1 c.2 κ) ∧ ∀ c', Adj near c c' → ∀ κ κ',
+    IsKind Γ o neutral (x a) c.1 c.2 κ → IsKind Γ o neutral (x a) c'.1 c'.2 κ' → κ = κ'
+
+/-- The flags for the surface of the good cells. -/
+def familyFlags {N : ℕ} (x : ι → History E V C G K (steps N K₀)) : Flags E V C (steps N K₀) :=
+  surfaceFlags Γ (AboveAt near (IsGoodCell Γ o neutral x)) (MemAt near (IsGoodCell Γ o neutral x))
+
+/-- **The choice**: two copies with the same kind `κ` on the surface, if no cell in the last two
+slabs is below it. There are `M + 2` slabs. -/
+def IsChoice (x : ι → History E V C G K (steps (M + 1) K₀)) (q : ι × ι × Bool) : Prop :=
+  q.1 ≠ q.2.1 ∧ (∀ c : P × Fin (M + 1 + 1), M ≤ c.2 → ¬ Below near (IsGoodCell Γ o neutral x) c) ∧
+    ∀ c, Mem near (IsGoodCell Γ o neutral x) c → IsKind Γ o neutral (x q.1) c.1 c.2 q.2.2 ∧
+      IsKind Γ o neutral (x q.2.1) c.1 c.2 q.2.2
+
+open scoped Classical in
+/-- **The rule of the surface.** -/
+def surfaceRule (x : ι → History E V C G K (steps (M + 1) K₀)) :
+    Option (ι × ι × Flags E V C (steps (M + 1) K₀)) :=
+  if h : ∃ q, IsChoice Γ o neutral x q then
+    some (h.choose.1, h.choose.2.1, familyFlags Γ o neutral x) else none
+
+variable {Γ o neutral} {x : ι → History E V C G K (steps (M + 1) K₀)} {q : ι × ι × Bool}
+
+theorem IsChoice.last (h : IsChoice Γ o neutral x q) (p : P) :
+    ¬ Below near (IsGoodCell Γ o neutral x) (p, Fin.last (M + 1)) :=
+  h.2.1 _ (by simp)
+
+/-- The kinds on the surface, for all times. -/
+theorem IsChoice.kind (h : IsChoice Γ o neutral x q) (p : P) (t : ℕ)
+    (hm : MemAt near (IsGoodCell Γ o neutral x) p t) :
+    IsKind Γ o neutral (x q.1) p t q.2.2 ∧ IsKind Γ o neutral (x q.2.1) p t q.2.2 := by
+  obtain ⟨ht, h1⟩ := hm
+  exact h.2.2 _ h1
+
+/-- For a family of good cells the surface has no cell in the last slab. -/
+theorem IsChoice.last_slab (h : IsChoice Γ o neutral x q) (p : P) :
+    AboveAt near (IsGoodCell Γ o neutral x) p (M + 1) ∧
+      ¬ MemAt near (IsGoodCell Γ o neutral x) p (M + 1) := by
+  refine ⟨fun _ ↦ .start p (h.last p), fun ⟨_, _, b, h1, h2⟩ ↦ h.2.1 b ?_ h2⟩
+  have := h1.2.1
+  simp only at this
+  omega
+
+section Exchange
+
+variable [DecidableEq ι] (hK : 0 < K₀) (hs : ∀ p q, near p q → near q p)
+  (hmove : ∀ e r, (∀ v ∈ 𝓛.ends e, neutral v (r v)) → 𝓛.move e r o = o)
+include hK hmove
+
+/-- The kinds of all copies after the exchange, above the surface and on it. -/
+theorem IsChoice.isKind_above (h : IsChoice Γ o neutral x q) {c : P × Fin (M + 1 + 1)}
+    (hc : Above near (IsGoodCell Γ o neutral x) c) (a : ι) (κ : Bool) :
+    IsKind Γ o neutral (exchangeCopies q.1 q.2.1 (familyFlags Γ o neutral x) x a) c.1 c.2 κ ↔
+      IsKind Γ o neutral (x a) c.1 c.2 κ := by
+  have H := layers h.last
+  have hab : AboveAt near (IsGoodCell Γ o neutral x) c.1 c.2 := fun _ ↦ hc
+  by_cases hi : a = q.1
+  · subst hi
+    rw [exchangeCopies_left]
+    by_cases hm : MemAt near (IsGoodCell Γ o neutral x) c.1 c.2
+    · have h1 := isKind_exchange_mem H hK h.kind hmove hm
+      have h2 := (h.kind _ _ hm).1
+      exact ⟨fun h3 ↦ h3.unique Γ o neutral h1 ▸ h2, fun h3 ↦ h3.unique Γ o neutral h2 ▸ h1⟩
+    · exact isKind_exchange_above H hK h.kind hmove hab hm κ
+  by_cases hj : a = q.2.1
+  · subst hj
+    rw [exchangeCopies_right h.1]
+    have hκ := fun p t hm ↦ (h.kind p t hm).symm
+    by_cases hm : MemAt near (IsGoodCell Γ o neutral x) c.1 c.2
+    · have h1 := isKind_exchange_mem H hK hκ hmove hm
+      have h2 := (h.kind _ _ hm).2
+      exact ⟨fun h3 ↦ h3.unique Γ o neutral h1 ▸ h2, fun h3 ↦ h3.unique Γ o neutral h2 ▸ h1⟩
+    · exact isKind_exchange_above H hK hκ hmove hab hm κ
+  rw [exchangeCopies_of_ne hi hj]
+
+/-- The kinds of all copies after the exchange, below the surface and on it: the two copies are
+exchanged. -/
+theorem IsChoice.isKind_below (h : IsChoice Γ o neutral x q) {c : P × Fin (M + 1 + 1)}
+    (hc : ¬ Above near (IsGoodCell Γ o neutral x) c ∨ Mem near (IsGoodCell Γ o neutral x) c)
+    (a : ι) (κ : Bool) :
+    IsKind Γ o neutral (exchangeCopies q.1 q.2.1 (familyFlags Γ o neutral x) x a) c.1 c.2 κ ↔
+      IsKind Γ o neutral (x (Equiv.swap q.1 q.2.1 a)) c.1 c.2 κ := by
+  have H := layers h.last
+  rcases hc with hc | hc
+  · have hab : ¬ AboveAt near (IsGoodCell Γ o neutral x) c.1 c.2 := fun h1 ↦ hc (h1 c.2.isLt)
+    by_cases hi : a = q.1
+    · subst hi
+      rw [exchangeCopies_left, Equiv.swap_apply_left]
+      exact isKind_exchange_below H hK h.kind hmove hab κ
+    by_cases hj : a = q.2.1
+    · subst hj
+      rw [exchangeCopies_right h.1, Equiv.swap_apply_right]
+      exact isKind_exchange_below H hK (fun p t hm ↦ (h.kind p t hm).symm) hmove hab κ
+    rw [exchangeCopies_of_ne hi hj, Equiv.swap_apply_of_ne_of_ne hi hj]
+  · rw [h.isKind_above hK hmove hc.1]
+    obtain ⟨h1, h2⟩ := h.2.2 c hc
+    by_cases hi : a = q.1
+    · subst hi
+      rw [Equiv.swap_apply_left]
+      exact ⟨fun h3 ↦ h3.unique Γ o neutral h1 ▸ h2, fun h3 ↦ h3.unique Γ o neutral h2 ▸ h1⟩
+    by_cases hj : a = q.2.1
+    · subst hj
+      rw [Equiv.swap_apply_right]
+      exact ⟨fun h3 ↦ h3.unique Γ o neutral h2 ▸ h1, fun h3 ↦ h3.unique Γ o neutral h1 ▸ h2⟩
+    rw [Equiv.swap_apply_of_ne_of_ne hi hj]
+
+include hs
+
+/-- **The exchange does not change the set of good cells.** -/
+theorem isGoodCell_exchange (h : IsChoice Γ o neutral x q) :
+    IsGoodCell Γ o neutral (exchangeCopies q.1 q.2.1 (familyFlags Γ o neutral x) x) =
+      IsGoodCell Γ o neutral x := by
+  funext c
+  refine propext ?_
+  have hA := fun {c} hc ↦ h.isKind_above hK hmove (c := c) hc
+  have hB := fun {c} hc ↦ h.isKind_below hK hmove (c := c) hc
+  by_cases hc : Above near (IsGoodCell Γ o neutral x) c
+  · by_cases hm : Mem near (IsGoodCell Γ o neutral x) c
+    · -- a cell of the surface is good before and after
+      have h1 := hm.isGood hs
+      refine ⟨fun _ ↦ h1, fun _ a ↦ ⟨?_, fun c' hcc' κ κ' h2 h3 ↦ ?_⟩⟩
+      · obtain ⟨κ, h2⟩ := (h1 a).1
+        exact ⟨κ, (hA hc a κ).2 h2⟩
+      · by_cases hc' : Above near (IsGoodCell Γ o neutral x) c'
+        · exact (h1 a).2 c' hcc' κ κ' ((hA hc a κ).1 h2) ((hA hc' a κ').1 h3)
+        · exact (h1 _).2 c' hcc' κ κ' ((hB (Or.inr hm) a κ).1 h2) ((hB (Or.inl hc') a κ').1 h3)
+    · have hn : ∀ c', Adj near c c' → Above near (IsGoodCell Γ o neutral x) c' :=
+        fun c' hcc' ↦ by_contra fun h1 ↦ hm (mem_of_adj hc hcc' h1)
+      refine forall_congr' fun a ↦ and_congr (exists_congr fun κ ↦ hA hc a κ)
+        (forall_congr' fun c' ↦ forall_congr' fun hcc' ↦ forall_congr' fun κ ↦
+          forall_congr' fun κ' ↦ ?_)
+      rw [hA hc a κ, hA (hn c' hcc') a κ']
+  · have hn : ∀ c', Adj near c c' → ¬ Above near (IsGoodCell Γ o neutral x) c' ∨
+        Mem near (IsGoodCell Γ o neutral x) c' := fun c' hcc' ↦ by
+      by_cases h1 : Above near (IsGoodCell Γ o neutral x) c'
+      · exact Or.inr (mem_of_adj h1 (hcc'.symm hs) hc)
+      · exact Or.inl h1
+    refine (Equiv.swap q.1 q.2.1).forall_congr fun a ↦ and_congr
+      (exists_congr fun κ ↦ hB (Or.inl hc) a κ)
+      (forall_congr' fun c' ↦ forall_congr' fun hcc' ↦ forall_congr' fun κ ↦
+        forall_congr' fun κ' ↦ ?_)
+    rw [hB (Or.inl hc) a κ, hB (hn c' hcc') a κ']
+
+/-- The choices after the exchange are the same. -/
+theorem isChoice_exchange (h : IsChoice Γ o neutral x q) :
+    IsChoice Γ o neutral (exchangeCopies q.1 q.2.1 (familyFlags Γ o neutral x) x) =
+      IsChoice Γ o neutral x := by
+  funext q'
+  unfold IsChoice
+  rw [isGoodCell_exchange hK hs hmove h]
+  refine propext (and_congr_right fun _ ↦ and_congr_right fun _ ↦ forall_congr' fun c ↦
+    forall_congr' fun hc ↦ ?_)
+  rw [h.isKind_above hK hmove hc.1, h.isKind_above hK hmove hc.1]
+
+/-- **The rule of the surface is a rule.** -/
+theorem isRule_surfaceRule {sat : C → (E → G) → Prop}
+    (hsat : ∀ c g g', (∀ e ∈ supp c, g e = g' e) → sat c g → sat c g') :
+    IsRule 𝓛 sat (surfaceRule (M := M) (K₀ := K₀) (ι := ι) Γ o neutral) := by
+  classical
+  intro x i j f hx hr
+  unfold surfaceRule at hr
+  split_ifs at hr with h
+  simp only [Option.some.injEq, Prod.mk.injEq] at hr
+  obtain ⟨rfl, rfl, rfl⟩ := hr
+  set q := h.choose with hq
+  have hc : IsChoice Γ o neutral x q := h.choose_spec
+  have F := fits_surface (layers hc.last) hK hc.kind hmove
+  -- the last step
+  have hend : ∀ e (T : Fin (steps (M + 1) K₀)), slab T = M + 1 →
+      ¬ IsS (MemAt near (IsGoodCell Γ o neutral x)) (Γ.link e) (slab T) ∧
+      (familyFlags Γ o neutral x).new e T = false := fun e T hT ↦ by
+    obtain ⟨p, hp⟩ := Γ.link_nonempty e
+    obtain ⟨a1, a2⟩ := hc.last_slab p
+    have a3 : ¬ IsS (MemAt near (IsGoodCell Γ o neutral x)) (Γ.link e) (slab T) := by
+      rw [hT]
+      exact fun h1 ↦ a2 (h1 p hp)
+    refine ⟨a3, lineFlag_of_not (layers hc.last) ?_ a3⟩
+    rw [hT]
+    exact (layers hc.last).not_isB_of (Γ.near_link e p hp) (by omega) (by omega) a1 a2
+  have hpos : 0 < steps (M + 1) K₀ := by unfold steps; positivity
+  have hval : ∀ {h k : History E V C G K (steps (M + 1) K₀)} {clean fixed},
+      Fits 𝓛 supp o (familyFlags Γ o neutral x) clean fixed h k →
+      (∀ e T, clean e T → IsS (MemAt near (IsGoodCell Γ o neutral x)) (Γ.link e) (slab T)) →
+      (fun e ↦ val 𝓛 (exchange (familyFlags Γ o neutral x) h k) e (steps (M + 1) K₀)) =
+        fun e ↦ val 𝓛 h e (steps (M + 1) K₀) := fun F hcl ↦ funext fun e ↦ by
+    have hT : slab (⟨steps (M + 1) K₀ - 1, by omega⟩ : Fin (steps (M + 1) K₀)) = M + 1 := by
+      unfold slab steps
+      rw [Nat.div_eq_iff (by omega)]
+      constructor <;> ring_nf <;> omega
+    obtain ⟨a1, a2⟩ := hend e _ hT
+    have a3 := F.val_exchange e _ fun h1 ↦ a1 (hcl e _ h1)
+    rw [a2] at a3
+    simpa only [Nat.sub_add_cancel hpos, Bool.cond_false] using a3
+  refine ⟨hc.1, fun _ ↦ rfl, ⟨F.valid_exchange hsat (hx _) (hx _),
+    F.symm.valid_exchange hsat (hx _) (hx _)⟩, ⟨hval F fun _ _ h1 ↦ h1.2,
+    hval F.symm fun _ _ h1 ↦ h1.2⟩, ?_⟩
+  have e1 := isChoice_exchange hK hs hmove hc
+  have e2 : familyFlags Γ o neutral (exchangeCopies q.1 q.2.1 (familyFlags Γ o neutral x) x) =
+      familyFlags Γ o neutral x := by
+    change surfaceFlags Γ (AboveAt near (IsGoodCell Γ o neutral (exchangeCopies q.1 q.2.1
+      (familyFlags Γ o neutral x) x))) (MemAt near (IsGoodCell Γ o neutral (exchangeCopies q.1
+        q.2.1 (familyFlags Γ o neutral x) x))) = _
+    rw [isGoodCell_exchange hK hs hmove hc]
+    rfl
+  unfold surfaceRule
+  simp only [e2]
+  simp only [e1]
+  rw [dite_eq_left h]
+
+end Exchange
+
+/-! ### Two of three copies are of the same kind -/
+
+/-- **With more than two copies there is a choice**, if no cell of the last two slabs is joined with
+the first slab by cells that are not good. -/
+theorem exists_choice [Fintype ι] (hι : 2 < Fintype.card ι) (hr : ∀ p, near p p)
+    (hs : ∀ p q, near p q → near q p) (hP : ∀ p q, Relation.ReflTransGen near p q)
+    (hn : ∀ c : P × Fin (M + 1 + 1), M ≤ c.2 → ¬ Below near (IsGoodCell Γ o neutral x) c) :
+    ∃ q, IsChoice Γ o neutral x q := by
+  classical
+  set kind : ι → P × Fin (M + 1 + 1) → Bool := fun a c ↦
+    if h : ∃ κ, IsKind Γ o neutral (x a) c.1 c.2 κ then h.choose else false with hkind
+  have hk : ∀ a c, Mem near (IsGoodCell Γ o neutral x) c →
+      IsKind Γ o neutral (x a) c.1 c.2 (kind a c) := fun a c hc ↦ by
+    have h1 := (hc.isGood hs a).1
+    simp only [hkind, dite_eq_left h1]
+    exact h1.choose_spec
+  -- each copy has one kind on the surface
+  have hconst : ∀ a c d, Mem near (IsGoodCell Γ o neutral x) c →
+      Mem near (IsGoodCell Γ o neutral x) d → kind a c = kind a d := fun a c d hc hd ↦
+    eq_of_locally_constant hr hs hP (fun p ↦ hn _ (by simp)) (kind a)
+      (fun c d hc hd hcd ↦ (hc.isGood hs a).2 d hcd _ _ (hk a c hc) (hk a d hd)) hc hd
+  by_cases hS : ∃ c₀, Mem near (IsGoodCell Γ o neutral x) c₀
+  · obtain ⟨c₀, h₀⟩ := hS
+    obtain ⟨i, j, hij, h1⟩ := Fintype.exists_ne_map_eq_of_card_lt (fun a ↦ kind a c₀)
+      (by rwa [Fintype.card_bool])
+    refine ⟨(i, j, kind i c₀), hij, hn, fun c hc ↦ ⟨?_, ?_⟩⟩
+    · exact hconst i c c₀ hc h₀ ▸ hk i c hc
+    · have h2 : kind j c = kind i c₀ := (hconst j c c₀ hc h₀).trans h1.symm
+      exact h2 ▸ hk j c hc
+  · obtain ⟨i, j, hij⟩ := Fintype.exists_pair_of_one_lt_card (show 1 < Fintype.card ι by omega)
+    exact ⟨(i, j, false), hij, hn, fun c hc ↦ (hS ⟨c, hc⟩).elim⟩
+
+variable [Fintype E] [Fintype V] [Fintype C] [Fintype G] [Fintype K] [Fintype ι] [DecidableEq ι]
+
+open scoped Classical in
+/-- **The mean of a function that is antisymmetric in more than two copies** is at most its largest
+value times the weight of the families in which cells that are not good join the first slab with the
+last but one. -/
+theorem abs_sum_surface_le (hι : 2 < Fintype.card ι) (hK : 0 < K₀) (hr : ∀ p, near p p)
+    (hs : ∀ p q, near p q → near q p) (hP : ∀ p q, Relation.ReflTransGen near p q)
+    (hmove : ∀ e r, (∀ v ∈ 𝓛.ends e, neutral v (r v)) → 𝓛.move e r o = o)
+    {sat : C → (E → G) → Prop}
+    (hsat : ∀ c g g', (∀ e ∈ supp c, g e = g' e) → sat c g → sat c g')
+    {w : Factors E V C G K (steps (M + 1) K₀)} (hw : ∀ h, 0 ≤ weight 𝓛 sat w h)
+    {F₀ F₁ : (ι → E → G) → ℝ} (hF : ∀ i j, i ≠ j → ∀ g, F₀ (g ∘ Equiv.swap i j) = -F₀ g)
+    {B : ℝ} (hB : ∀ g g', |F₀ g * F₁ g'| ≤ B) :
+    |∑ x : ι → History E V C G K (steps (M + 1) K₀), (∏ a, weight 𝓛 sat w (x a)) *
+      (F₀ (fun a ↦ (x a).start) * F₁ fun a e ↦ val 𝓛 (x a) e (steps (M + 1) K₀))| ≤
+      B * ∑ x : ι → History E V C G K (steps (M + 1) K₀) with ∃ c : P × Fin (M + 1 + 1),
+        M ≤ c.2 ∧ Below near (IsGoodCell Γ o neutral x) c, ∏ a, weight 𝓛 sat w (x a) := by
+  have hB0 : 0 ≤ B := (abs_nonneg _).trans (hB (fun _ _ ↦ o) fun _ _ ↦ o)
+  refine (abs_sum_le (isRule_surfaceRule (Γ := Γ) hK hs hmove hsat) hw hF hB).trans
+    (mul_le_mul_of_nonneg_left (sum_le_sum_of_subset_of_nonneg (fun x hx ↦ ?_) fun x _ _ ↦
+      prod_nonneg fun a _ ↦ hw (x a)) hB0)
+  refine mem_filter.2 ⟨mem_univ _, ?_⟩
+  by_contra h
+  push Not at h
+  have h1 := exists_choice (x := x) hι hr hs hP h
+  refine (mem_filter.1 hx).2 ?_
+  unfold surfaceRule
+  rw [dite_eq_left h1]
+  rfl
+
+end Copies
+
+end LGT.EventHistory
+
+end
