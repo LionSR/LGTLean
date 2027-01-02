@@ -554,6 +554,37 @@ private theorem and_forall_of_forall_exists {α β : Type*} {P : α → β → P
   · obtain ⟨x, y, h1, -, h2⟩ := h m hm
     exact ⟨x, y, h1, h2⟩
 
+universe u₁ u₂ u₃ u₄
+
+/-- **The isolated bands without a first order**, for interactions of a size `a ≤ a₁`, with the
+constant `K` in all errors. See `LGT.PatternGap.exists_band_of_first_order_eq_zero`. -/
+def HasSilentBands (κ₀ y g δ S a₁ K : ℝ) : Prop :=
+  ∀ {𝔼 : Type u₁} {κ : Type u₂} {B : Type u₃} [Fintype 𝔼] [DecidableEq 𝔼]
+    [Fintype B] {h : B → (𝔼 → κ) → ℝ} {I : B → Finset 𝔼} {J : ℝ} {𝒮 : Set (Finset 𝔼)}
+    {𝒞 : Finset 𝔼 → Submodule ℂ (ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ)}
+    {V : Finset 𝔼 → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ} {v : Finset 𝔼 → ℝ} {a : ℝ} {p : 𝔼 → κ}
+    {F : Submodule ℂ (ConfigL2 𝔼 κ)} {d' : (𝔼 → κ) → ℝ} {Sc : Set (𝔼 → κ)},
+    IsLocalInteraction h I J 𝒮 𝒞 V v κ₀ a p F → a ≤ a₁ →
+    Tendsto d' cofinite atTop → (∀ x ∈ Sc, d' x = ∑ b, h b x) → (∀ ψ ∈ F, ∀ x ∉ Sc, ψ x = 0) →
+    (∀ x, ∑ b, h b x = J * y ∨ J * δ ≤ |∑ b, h b x - J * y|) →
+    ∀ {ι : Type u₄} [Fintype ι] [DecidableEq ι] {m : ℕ} {u : ι → ConfigL2 𝔼 κ} {A : ι → Finset 𝔼},
+    Fintype.card ι = m → IsUnperturbedBand F (fun x ↦ ∑ b, h b x) p u (J * y) (J * (y + g)) →
+    IsSilent (∑ X, V X) p u A → (∀ i, ∑ j, bandDecay 𝒮 κ₀ A i j ≤ S) →
+    ∃ (Ψ : Fin (m + 1) → ConfigL2 𝔼 κ) (E : Fin (m + 1) → ℝ),
+      (∀ k, k ≠ 0 → |E k - (E 0 + J * y)| ≤ K * (J * a ^ 2)) ∧ ∀ m₀ : ℝ, 0 ≤ m₀ →
+      ∃ (Φ : ι → ConfigL2 𝔼 κ) (t : Matrix ι ι ℂ),
+      IsIsolatedBand F (fun x ↦ ∑ b, h b x) (∑ X, V X) Ψ E Φ t
+        (E 0 + (1 - K * a) * (J * (y + g))) ∧
+      ((∀ x, (∀ b, h b x = 0) → x = p) →
+        HasCreatedStates h I J 𝒮 𝒞 κ₀ a K m₀ p u Φ A (Ψ 0)) ∧
+      ∀ i j, ‖t i j - if i = j then ((E 0 + J * y : ℝ) : ℂ) else 0‖ ≤
+          K * (J * a ^ 2) * bandDecay 𝒮 κ₀ A i j ∧
+        ‖secondForm (fun x ↦ ∑ b, h b x) (J * y) (∑ X, V X) p (u i) (u j)‖ ≤
+          K * (J * a ^ 2) * bandDecay 𝒮 κ₀ A i j ∧
+        ‖t i j - (if i = j then ((E 0 + J * y : ℝ) : ℂ) else 0) -
+          secondForm (fun x ↦ ∑ b, h b x) (J * y) (∑ X, V X) p (u i) (u j)‖ ≤
+            K * (J * a ^ 3) * bandDecay 𝒮 κ₀ A i j
+
 /-- **An isolated band without a first order.** Let `V` be a local interaction of the size `a` above
 the pattern `p`, on the subspace `F` (`LGT.PatternGap.IsLocalInteraction`). Let `d'` tend to
 infinity and agree with `H₀ = ∑_b h_b` on a set of configurations that supports the functions in
@@ -569,31 +600,7 @@ elements of the size `K J a²` with an exponential decay, and these are the seco
 but the frame `Φ` may. -/
 theorem exists_band_of_first_order_eq_zero {κ₀ : ℝ} (hκ : 0 < κ₀) {y g δ S : ℝ} (hy : 0 < y)
     (hg : 0 < g) (hδ : 0 < δ) (hS : 0 ≤ S) :
-    ∃ a₁ K : ℝ, 0 < a₁ ∧ 0 < K ∧ ∀ {𝔼 κ B : Type*} [Fintype 𝔼] [DecidableEq 𝔼]
-      [Fintype B] {h : B → (𝔼 → κ) → ℝ} {I : B → Finset 𝔼} {J : ℝ} {𝒮 : Set (Finset 𝔼)}
-      {𝒞 : Finset 𝔼 → Submodule ℂ (ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ)}
-      {V : Finset 𝔼 → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ} {v : Finset 𝔼 → ℝ} {a : ℝ} {p : 𝔼 → κ}
-      {F : Submodule ℂ (ConfigL2 𝔼 κ)} {d' : (𝔼 → κ) → ℝ} {Sc : Set (𝔼 → κ)},
-      IsLocalInteraction h I J 𝒮 𝒞 V v κ₀ a p F → a ≤ a₁ →
-      Tendsto d' cofinite atTop → (∀ x ∈ Sc, d' x = ∑ b, h b x) → (∀ ψ ∈ F, ∀ x ∉ Sc, ψ x = 0) →
-      (∀ x, ∑ b, h b x = J * y ∨ J * δ ≤ |∑ b, h b x - J * y|) →
-      ∀ {ι : Type*} [Fintype ι] [DecidableEq ι] {m : ℕ} {u : ι → ConfigL2 𝔼 κ} {A : ι → Finset 𝔼},
-      Fintype.card ι = m → IsUnperturbedBand F (fun x ↦ ∑ b, h b x) p u (J * y) (J * (y + g)) →
-      IsSilent (∑ X, V X) p u A → (∀ i, ∑ j, bandDecay 𝒮 κ₀ A i j ≤ S) →
-      ∃ (Ψ : Fin (m + 1) → ConfigL2 𝔼 κ) (E : Fin (m + 1) → ℝ),
-        (∀ k, k ≠ 0 → |E k - (E 0 + J * y)| ≤ K * (J * a ^ 2)) ∧ ∀ m₀ : ℝ, 0 ≤ m₀ →
-        ∃ (Φ : ι → ConfigL2 𝔼 κ) (t : Matrix ι ι ℂ),
-        IsIsolatedBand F (fun x ↦ ∑ b, h b x) (∑ X, V X) Ψ E Φ t
-          (E 0 + (1 - K * a) * (J * (y + g))) ∧
-        ((∀ x, (∀ b, h b x = 0) → x = p) →
-          HasCreatedStates h I J 𝒮 𝒞 κ₀ a K m₀ p u Φ A (Ψ 0)) ∧
-        ∀ i j, ‖t i j - if i = j then ((E 0 + J * y : ℝ) : ℂ) else 0‖ ≤
-            K * (J * a ^ 2) * bandDecay 𝒮 κ₀ A i j ∧
-          ‖secondForm (fun x ↦ ∑ b, h b x) (J * y) (∑ X, V X) p (u i) (u j)‖ ≤
-            K * (J * a ^ 2) * bandDecay 𝒮 κ₀ A i j ∧
-          ‖t i j - (if i = j then ((E 0 + J * y : ℝ) : ℂ) else 0) -
-            secondForm (fun x ↦ ∑ b, h b x) (J * y) (∑ X, V X) p (u i) (u j)‖ ≤
-              K * (J * a ^ 3) * bandDecay 𝒮 κ₀ A i j := by
+    ∃ a₁ K : ℝ, 0 < a₁ ∧ 0 < K ∧ HasSilentBands.{u₁, u₂, u₃, u₄} κ₀ y g δ S a₁ K := by
   obtain ⟨a₂, C, K₀, ha₂, hC, hK₀, H⟩ := exists_silent_frame hκ hy hδ
   obtain ⟨a₀', C', ha₀', hC', hCa', H'⟩ := exists_levels hκ
   set K₂ : ℝ := K₀ + 1 with hK₂

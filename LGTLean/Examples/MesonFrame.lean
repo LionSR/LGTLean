@@ -53,6 +53,7 @@ theorem sum_siteEnergies_eq_quarkHoleTotal {L D : ℕ} [NeZero L] (s : (Fin D �
 
 variable [μ.IsMulLeftInvariant] [DecidableEq ι]
 
+omit [DecidableEq ι] in
 /-- **The states created by local operators of bounded energy** have components in the basis of the
 band that decay with the distance from the origin. -/
 theorem IsMesonLink.norm_inner_low_le (hN : 2 ≤ N)
