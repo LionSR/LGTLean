@@ -6,12 +6,33 @@ Authors: LGTLean contributors
 import LGTLean.Realization.Ribbons.Algebra
 
 /-!
-# Compressing two pairs of winding observations
+# Compressions preserving the observables of two pairs of directions
 
-The adjoint of an exact statistical simulation sends every measurable
-operator in the storage to a measurable input operator. The converse
-obstruction below only needs this algebraic necessary condition, and
-even allows any nonzero matrix in place of the encoding isometry.
+Let `G`, `H` be finite abelian groups with maps `β`, `γ` to their characters. For `n`, `d` the
+predicate `Seen β n d M` says that the matrix `M` on `ℂ^G` commutes with the operators
+`e_x ↦ β_a(x) e_(x + n a)` for all `a` with `d a = 0`. A matrix `V` from `ℂ^H` to `ℂ^G` respects
+the pair `(n, d)` if `M ↦ V* M V` maps such matrices on `ℂ^G` to such matrices on `ℂ^H`
+(`Respects β γ n d V`). This is necessary if an isometry `V` stores the system `H` in `G` in such
+a way that the observables can be measured on the storage.
+
+If some `V ≠ 0` respects both `(0, d)` and `(n, d)`, then
+
+    count γ n d ≤ count β n d,
+
+where `count β n d` is the number of different functions `a ↦ β_a(n b)` on `{a | d a = 0}`, for
+`d b = 0`. No normalization of `V` is used.
+
+Proof: let `V(i, x) ≠ 0`. By the condition for `(n, d)`, for every `b` with `d b = 0` there is a
+`j` with `V(j, x + n b) ≠ 0` such that `j - i` has one of the labels counted for `β`. By the
+condition for `(0, d)`, the label of `j` determines that of `x + n b`.
+
+## Main definitions
+
+* `LGT.Ribbons.Respects`.
+
+## Main results
+
+* `LGT.Ribbons.count_le`.
 -/
 
 open Matrix
@@ -24,11 +45,13 @@ variable {G : Type*} [AddCommGroup G]
 variable {H : Type*} [AddCommGroup H] [Fintype G] [Fintype H] [DecidableEq G] [DecidableEq H]
   {β : G → AddChar G ℂ} {γ : H → AddChar H ℂ} {n d : ℕ} {V : Matrix G H ℂ}
 
-/-- The compression takes the pair observation on `G` into the pair observation on `H`. -/
+/-- The map `M ↦ V* M V` takes the matrices with `Seen β n d` to matrices with `Seen γ n d`. -/
 def Respects (β : G → AddChar G ℂ) (γ : H → AddChar H ℂ)
     (n d : ℕ) (V : Matrix G H ℂ) : Prop :=
   ∀ M, Seen β n d M → Seen γ n d (Vᴴ * M * V)
 
+/-- Let `V` respect `(0, d)`. If `V(i, x)` and `V(j, y)` are nonzero and `i`, `j` have the same
+label for `β`, then `x`, `y` have the same label for `γ`. -/
 lemma Respects.same_label (h : Respects β γ 0 d V) {i j : G} {x y : H}
     (hi : V i x ≠ 0) (hj : V j y ≠ 0) (he : label β d i = label β d j) :
     label γ d x = label γ d y := by
@@ -55,6 +78,8 @@ private lemma diag_entry (V : Matrix G H ℂ) (s : G → Prop) [DecidablePred s]
   · simp [hs, Complex.conj_mul']
   · simp [hs]
 
+/-- Let `V` respect `(n, d)` and `V(i, x) ≠ 0`. For every `a` with `d a = 0` there is a `j` with
+`V(j, x + n a) ≠ 0` such that the label of `j - i` lies in `readings β n d`. -/
 lemma Respects.translate (h : Respects β γ n d V)
     {i : G} {x : H} (hi : V i x ≠ 0) (a : Torsion H d) :
     ∃ j, V j (x + n • a.val) ≠ 0 ∧ label β d (j - i) ∈ readings β n d := by
@@ -81,9 +106,7 @@ lemma Respects.translate (h : Respects β γ n d V)
     · rfl
   exact hp.ne (hz.symm.trans he)
 
-/-- Compressing both pairs bounds the number of distinct central labels
-reachable from a single one. The bound only uses the two indicated
-commutation tests and requires no normalization of the compression. -/
+/-- If a nonzero matrix `V` respects `(0, d)` and `(n, d)`, then `count γ n d ≤ count β n d`. -/
 theorem count_le (hV : V ≠ 0) (h₀ : Respects β γ 0 d V)
     (h : Respects β γ n d V) : count γ n d ≤ count β n d := by
   classical

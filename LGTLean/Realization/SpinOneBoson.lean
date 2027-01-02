@@ -28,7 +28,7 @@ Source: Zohar, Cirac and Reznik, arXiv:1204.6574, Hamiltonian (2), lines 121–1
 ## Main results
 
 * `LGT.SpinOneBoson.siteInteraction_empty`, `LGT.SpinOneBoson.siteInteraction_one`,
-  `LGT.SpinOneBoson.siteInteraction_two`, `LGT.SpinOneBoson.siteInteraction_singlet`.
+  `LGT.SpinOneBoson.siteInteraction_two`.
 -/
 
 namespace LGT

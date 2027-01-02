@@ -16,10 +16,10 @@ states. The gauge group fixes the empty vertex and acts by `D` on the bosons. Th
 structure for every representation (`LGT.HardCoreMultiplet.matter`). For the trivial abelian case of
 one colour see `LGTLean/Realization/HardCoreBoson.lean`.
 
-If `D` is unitary, the matter is unitary, and `ψ_a` and `ψ†_a` are contractions
-(`LGT.HardCoreMultiplet.isAdjoint_charge`, `LGT.HardCoreMultiplet.hasDefect_ψ`,
-`LGT.HardCoreMultiplet.hasDefect_ψdag`). The number of bosons is gauge invariant
-(`LGT.HardCoreMultiplet.commute_charge_number`).
+If `D` is unitary, the gauge transformations of the matter are unitary
+(`LGT.HardCoreMultiplet.isAdjoint_charge`). For every `D` the operators `ψ_a` and `ψ†_a` are
+contractions (`LGT.HardCoreMultiplet.hasDefect_ψ`, `LGT.HardCoreMultiplet.hasDefect_ψdag`). The
+number of bosons is gauge invariant (`LGT.HardCoreMultiplet.commute_charge_number`).
 -/
 
 open ManyBody Matrix

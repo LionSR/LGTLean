@@ -50,7 +50,8 @@ arXiv:1710.11013, `MC.tex`, lines 421–432 (the Majorana form).
 * `LGT.FermionFock.covDirac_eq_corr`, `LGT.FermionFock.covMajorana_eq` — the relations of the
   three matrices.
 * `LGT.FermionFock.covQ_transpose`, `LGT.FermionFock.covR_conjTranspose`,
-  `LGT.FermionFock.covMajorana_transpose`, `LGT.FermionFock.star_covMajorana` — symmetries.
+  `LGT.FermionFock.covMajorana_transpose`, `LGT.FermionFock.star_covMajorana_apply` —
+  symmetries.
 * `LGT.FermionFock.posSemidef_sub_covDirac_mul`,
   `LGT.FermionFock.posSemidef_one_sub_covMajorana_mul` — `Γ Γ† ≤ 1/4`, `Γ† Γ ≤ 1`.
 * `LGT.FermionFock.covDirac_mul_conjTranspose_eq_iff`,

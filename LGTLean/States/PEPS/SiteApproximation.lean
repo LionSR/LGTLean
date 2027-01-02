@@ -38,7 +38,7 @@ the vector `ManyBody.embedVector j χ`, which vanishes on the labels that are no
 *Proof.* The vertices are given idle factors that make their numbers of states equal, with an energy
 `Δ` of the states other than the idle one (`LGTLean/Net/ProductTerms/Padding.lean`). This changes
 neither the gap nor the entropies nor the number of products across a cut. The theorem for a finite
-number `q` of states of a vertex, `LGT.PEPS.exists_hasPEPSApproximation`, needs a lattice of
+number `q` of states of a vertex, `LGT.ProductTerms.exists_hasPEPSApproximation`, needs a lattice of
 size at least a multiple of `1 + log q`, and here `log q` grows like `log L`. The smaller
 lattices are finitely many.
 

@@ -6,13 +6,33 @@ Authors: LGTLean contributors
 import LGTLean.Realization.ExteriorFlux.Excess
 
 /-!
-# Splitting the centre flux of SU(N) across a cut
+# The energy of splitting a flux of the centre of `SU(N)` between several links
 
-Two nonzero residues incur a strict energy penalty when they replace
-one exterior power on a transverse cut. At fixed total character this
-penalty can be made sharp uniformly in the number of links. The proof
-uses only the arithmetic of the Casimir numbers in the normalization of
-arXiv:hep-lat/0107007v2, (56)–(59).
+Setting: a state of a link has a charge `x ∈ ℤ/N` under the centre of `SU(N)`, and its least
+electric energy is `c(x) = (N + 1) k (N - k) / (2 N)`, `0 ≤ k < N` the representative of `x`
+(`fluxCost`), attained by the `k`-th exterior power, in the normalization of
+arXiv:hep-lat/0107007v2, (56)–(59). If a flux `x` passes through several links with the charges
+`x_e`, `∑ x_e = x`, its energy is at least `∑ c(x_e)`. This file contains only the arithmetic of
+these numbers.
+
+The function `c` is subadditive, so the flux has the least energy in a single link. If at least
+two of the `x_e` are nonzero, then
+
+`∑ c(x_e) ≥ c(x) + Δ(x)`, with `Δ(x) = ((N + 1)/N) (min(N, s) - 1) ≥ (N + 1)/N` (`splittingGap`)
+
+for `N ≥ 2`, uniformly in the number of links. Here `s` (`exteriorSeparation N k`) is the smaller of
+the numbers `k` and `N - k`, where a number below two is replaced by `N + 1`.
+More precisely, every occupied link beyond the first costs at least `π_N` (`linkPrice`), which is
+`(N + 1)/N` for `N ≥ 3` and `3/4` for `N = 2`.
+
+## Main definitions
+
+* `LGT.RepFunctions.fluxCost`, `LGT.RepFunctions.splittingGap`, `LGT.RepFunctions.linkPrice`
+
+## Main results
+
+* `LGT.RepFunctions.fluxCost_sum_le`, `LGT.RepFunctions.fluxCost_sum_gap`,
+  `LGT.RepFunctions.fluxCost_count`
 -/
 
 open Finset
@@ -22,14 +42,15 @@ namespace LGT.RepFunctions
 
 variable {N : ℕ} [NeZero N]
 
-/-- Minimum Casimir at a residue class. -/
+/-- The least Casimir number `c(x) = (N + 1) k (N - k) / (2 N)` of a representation of `SU(N)`
+with the central charge `x`, where `0 ≤ k < N` represents `x`. -/
 def fluxCost (x : ZMod N) : ℝ := exteriorCasimir N x.val
 
 theorem fluxCost_zero (N : ℕ) [NeZero N] : fluxCost (0 : ZMod N) = 0 := by
   simp [fluxCost, exteriorCasimir_zero]
 
-/-- Difference between the unsplit minimum and the cheapest split into
-two or more nonzero residues, with an arbitrary number of available links. -/
+/-- The additional energy `Δ(x) = ((N + 1)/N) (min(N, s) - 1)` of a flux `x` split into at least
+two nonzero parts, where `s = exteriorSeparation N k` for the representative `k` of `x`. -/
 def splittingGap (x : ZMod N) : ℝ :=
   ((N : ℝ) + 1) / N * ((min N (exteriorSeparation N x.val) : ℕ) - 1 : ℝ)
 
@@ -43,18 +64,21 @@ theorem splittingGap_le_separation (x : ZMod N) :
   field_simp
   linarith
 
+/-- `Δ(0) = (N + 1)(N - 1)/N`. -/
 theorem splittingGap_zero (N : ℕ) [NeZero N] :
     splittingGap (0 : ZMod N) = ((N : ℝ) + 1) / N * (N - 1) := by
   simp only [splittingGap, ZMod.val_zero, exteriorSeparation, tsub_zero]
   congr 3
   split_ifs <;> omega
 
+/-- The splitting energy is largest for the zero flux: `Δ(x) ≤ Δ(0)`. -/
 theorem splittingGap_le_zero (x : ZMod N) :
     splittingGap x ≤ splittingGap (0 : ZMod N) := by
   rw [splittingGap_zero, splittingGap]
   refine mul_le_mul_of_nonneg_left (sub_le_sub ?_ le_rfl) (by positivity)
   exact_mod_cast min_le_left N (exteriorSeparation N x.val)
 
+/-- `Δ(x) ≥ (N + 1)/N` for `N ≥ 2`. -/
 theorem splittingGap_ge_one (hN : 2 ≤ N) (x : ZMod N) :
     ((N : ℝ) + 1) / N ≤ splittingGap x := by
   have h : 2 ≤ min N (exteriorSeparation N x.val) :=
@@ -65,6 +89,9 @@ theorem splittingGap_ge_one (hN : 2 ≤ N) (x : ZMod N) :
 theorem splittingGap_pos (hN : 2 ≤ N) (x : ZMod N) :
     0 < splittingGap x := lt_of_lt_of_le (by positivity) (splittingGap_ge_one hN x)
 
+/-- The energy gained by merging two fluxes with the representatives `k` and `l`:
+`c(x) + c(y) - c(x + y)` is `((N + 1)/N) k l` if `k + l < N`, and `((N + 1)/N) (N - k) (N - l)`
+otherwise. -/
 theorem fluxCost_add_formula (x y : ZMod N) :
     fluxCost x + fluxCost y - fluxCost (x + y) =
       ((N : ℝ) + 1) / N * if x.val + y.val < N then (x.val : ℝ) * y.val
@@ -110,11 +137,12 @@ private theorem pair_gap {x y : ZMod N} (hx : x ≠ 0) (hy : y ≠ 0) :
     have hy₁ : (y.val : ℝ) + 1 ≤ N := by exact_mod_cast hyN
     nlinarith [mul_nonneg (sub_nonneg.mpr hx₁) (sub_nonneg.mpr hy₁)]
 
-/-- Merging two nonzero residues saves at least the splitting energy of the sum. -/
+/-- `c(x + y) + Δ(x + y) ≤ c(x) + c(y)` for two nonzero fluxes `x`, `y`. -/
 theorem fluxCost_add_gap {x y : ZMod N} (hx : x ≠ 0) (hy : y ≠ 0) :
     fluxCost (x + y) + splittingGap (x + y) ≤ fluxCost x + fluxCost y := by
   linarith only [pair_gap hx hy]
 
+/-- The energy is subadditive: `c(x + y) ≤ c(x) + c(y)`. -/
 theorem fluxCost_add_le (x y : ZMod N) : fluxCost (x + y) ≤ fluxCost x + fluxCost y := by
   by_cases hx : x = 0
   · simp [hx, fluxCost_zero]
@@ -128,6 +156,7 @@ theorem fluxCost_add_le (x y : ZMod N) : fluxCost (x + y) ≤ fluxCost x + fluxC
 
 variable {E : Type*}
 
+/-- `c(∑ x_i) ≤ ∑ c(x_i)` for any finite family of fluxes. -/
 theorem fluxCost_sum_le (s : Finset E) (x : E → ZMod N) :
     fluxCost (∑ i ∈ s, x i) ≤ ∑ i ∈ s, fluxCost (x i) := by
   classical
@@ -137,8 +166,8 @@ theorem fluxCost_sum_le (s : Finset E) (x : E → ZMod N) :
     rw [sum_insert hi, sum_insert hi]
     exact (fluxCost_add_le _ _).trans (add_le_add le_rfl ih)
 
-/-- Any splitting into at least two nonzero residues costs at least the same
-uniform gap. This includes cancellation of a neutral subcollection. -/
+/-- **The energy of a split flux**: if at least two of the fluxes `x_e`, `e ∈ s`, are nonzero,
+then `c(x) + Δ(x) ≤ ∑ c(x_e)` with `x = ∑ x_e`. Fluxes that cancel each other are included. -/
 theorem fluxCost_sum_gap {s : Finset E} {x : E → ZMod N}
     {i j : E} (hi : i ∈ s) (hj : j ∈ s) (hne : j ≠ i) (hx : x i ≠ 0) (hy : x j ≠ 0) :
     fluxCost (∑ e ∈ s, x e) + splittingGap (∑ e ∈ s, x e) ≤
@@ -159,11 +188,13 @@ theorem fluxCost_sum_gap {s : Finset E} {x : E → ZMod N}
     exact (splittingGap_le_zero _).trans (hp.trans (add_le_add le_rfl (fluxCost_sum_le _ x)))
   exact (fluxCost_add_gap hx h).trans (add_le_add le_rfl (fluxCost_sum_le _ x))
 
-/-- The uniform price per additional occupied link. For `N = 2` a
-cancelling pair costs only twice the fundamental Casimir. -/
+/-- The energy `π_N` of each additional occupied link: `(N + 1)/N` for `N ≠ 2`, and half of it,
+`3/4`, for `N = 2`. For `N = 2` two links with cancelling fluxes cost only twice the fundamental
+Casimir number, so the full value would be too large. -/
 def linkPrice (N : ℕ) : ℝ := ((N : ℝ) + 1) / N * (if N = 2 then 1 / 2 else 1)
 
 omit [NeZero N] in
+/-- `3/4 ≤ π_N ≤ 2` for `N ≥ 2`. -/
 theorem linkPrice_bounds (hN : 2 ≤ N) : 3 / 4 ≤ linkPrice N ∧ linkPrice N ≤ 2 := by
   have hn : (0 : ℝ) < N := by positivity
   unfold linkPrice
@@ -173,10 +204,12 @@ theorem linkPrice_bounds (hN : 2 ≤ N) : 3 / 4 ≤ linkPrice N ∧ linkPrice N 
   have hN' : (2 : ℝ) ≤ N := by exact_mod_cast hN
   constructor <;> field_simp <;> linarith
 
+/-- `π_N ≤ Δ(x)` for `N ≥ 2`. -/
 theorem linkPrice_le_gap (hN : 2 ≤ N) (x : ZMod N) : linkPrice N ≤ splittingGap x := by
   refine le_trans ?_ (splittingGap_ge_one hN x)
   exact mul_le_of_le_one_right (by positivity) (by split_ifs <;> norm_num)
 
+/-- `2 π_N ≤ Δ(0)` for `N ≥ 2`. -/
 theorem two_mul_linkPrice_le (hN : 2 ≤ N) : 2 * linkPrice N ≤ splittingGap (0 : ZMod N) := by
   rw [splittingGap_zero, linkPrice, mul_left_comm]
   refine mul_le_mul_of_nonneg_left ?_ (by positivity)
@@ -201,8 +234,9 @@ private theorem adjusted_subadditive (hN : 2 ≤ N) (x y : ZMod N) :
     linarith only [h, two_mul_linkPrice_le hN]
   linarith only [h, linkPrice_le_gap hN (x + y)]
 
-/-- The energy excess over a single string controls the number of
-additional occupied links, uniformly in the size of the cut. -/
+/-- **The energy excess bounds the number of additional occupied links.** For `N ≥ 2` and fluxes
+`x_e` with the sum `x`, of which `n` are nonzero, `∑ c(x_e) ≥ c(x) + π_N (n - 1)` if `x ≠ 0`, and
+`∑ c(x_e) ≥ π_N n` if `x = 0`. -/
 theorem fluxCost_count (hN : 2 ≤ N) (s : Finset E) (x : E → ZMod N) :
     fluxCost (∑ e ∈ s, x e) - (if ∑ e ∈ s, x e = 0 then 0 else linkPrice N) ≤
       ∑ e ∈ s, (fluxCost (x e) - if x e = 0 then 0 else linkPrice N) := by

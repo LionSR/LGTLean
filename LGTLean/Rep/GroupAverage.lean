@@ -14,11 +14,25 @@ import Mathlib.Topology.Instances.Matrix
 /-!
 # Averages over a compact group in a vector space without topology
 
-The average of a function `φ` from a compact group to a complex vector space is defined by testing
-on linear functionals (`LGT.IsAverage`). It is unique, and it exists for the finite combinations of
-vectors with continuous coefficients (`LGT.expansions`, `LGT.exists_isAverage`), which is what a
-group acting on polynomials gives. The averaged product of the matrix elements of two
-representations is an intertwiner (`LGT.average_intertwines`).
+Setting: a measure `μ` on a space `K`, usually the Haar measure of a compact group, and a complex
+vector space `𝓐` without a topology, for instance a space of polynomials on which the group acts.
+A vector `Y` is called the average of `φ : K → 𝓐` if `∫ ℓ(φ(k)) dμ(k) = ℓ(Y)` for every linear
+functional `ℓ` on `𝓐`, all integrands being integrable (`LGT.IsAverage`).
+
+The average is unique. It exists if `K` is compact and `φ` is a finite combination `∑ c_i(k) w_i`
+of vectors with continuous coefficients (`LGT.expansions`), and it lies in every subspace that
+contains the `w_i`.
+
+The last theorem concerns two continuous matrix representations `Q` and `R` of a compact group:
+the matrix with the entries `∫ Q(k)_{yb} R(k⁻¹)_{ax} dk` is an intertwiner from `R` to `Q`.
+
+## Main definitions
+
+* `LGT.IsAverage`, `LGT.expansions`
+
+## Main results
+
+* `LGT.IsAverage.unique`, `LGT.exists_isAverage`, `LGT.average_intertwines`
 -/
 
 open Matrix MeasureTheory
@@ -33,18 +47,21 @@ section Average
 
 variable {K : Type*} [MeasurableSpace K] (μ : Measure K) {𝓐 : Type*} [AddCommGroup 𝓐] [Module ℂ 𝓐]
 
-/-- `Y` is the average of `φ`, tested on linear functionals. -/
+/-- The vector `Y` is the average of `φ : K → 𝓐` for the measure `μ`: for every linear functional
+`ℓ` the function `ℓ ∘ φ` is integrable with the integral `ℓ(Y)`. -/
 def IsAverage (φ : K → 𝓐) (Y : 𝓐) : Prop :=
   ∀ ℓ : 𝓐 →ₗ[ℂ] ℂ, Integrable (fun k ↦ ℓ (φ k)) μ ∧ ∫ k, ℓ (φ k) ∂μ = ℓ Y
 
 variable {μ}
 
+/-- A function has at most one average, since linear functionals separate the vectors. -/
 theorem IsAverage.unique {φ : K → 𝓐} {Y Y' : 𝓐} (h : IsAverage μ φ Y) (h' : IsAverage μ φ Y') :
     Y = Y' := by
   rw [← sub_eq_zero, ← Module.forall_dual_apply_eq_zero_iff ℂ]
   intro ℓ
   rw [map_sub, ← (h ℓ).2, ← (h' ℓ).2, sub_self]
 
+/-- The average of a constant function for a probability measure is its value. -/
 theorem isAverage_const [IsProbabilityMeasure μ] (Y : 𝓐) : IsAverage μ (fun _ ↦ Y) Y :=
   fun ℓ ↦ ⟨integrable_const _, by simp⟩
 
@@ -62,6 +79,7 @@ theorem IsAverage.sum {ι : Type*} (s : Finset ι) {φ : ι → K → 𝓐} {Y :
   | empty => simpa using IsAverage.zero
   | insert i s hi ih => simpa only [Finset.sum_insert hi] using (h i).add ih
 
+/-- If `Y` is the average of `φ` and `f` is linear, then `f(Y)` is the average of `f ∘ φ`. -/
 theorem IsAverage.map {𝓑 : Type*} [AddCommGroup 𝓑] [Module ℂ 𝓑] {φ : K → 𝓐} {Y : 𝓐}
     (h : IsAverage μ φ Y) (f : 𝓐 →ₗ[ℂ] 𝓑) : IsAverage μ (fun k ↦ f (φ k)) (f Y) :=
   fun ℓ ↦ h (ℓ ∘ₗ f)
@@ -70,6 +88,7 @@ theorem IsAverage.smul {φ : K → 𝓐} {Y : 𝓐} (h : IsAverage μ φ Y) (c :
     IsAverage μ (fun k ↦ c • φ k) (c • Y) :=
   h.map (LinearMap.lsmul ℂ 𝓐 c)
 
+/-- For a left-invariant measure `φ` and `k ↦ φ(a k)` have the same average. -/
 theorem IsAverage.mul_left [Group K] [MeasurableMul K] [μ.IsMulLeftInvariant] {φ : K → 𝓐}
     {Y : 𝓐} (h : IsAverage μ φ Y) (a : K) : IsAverage μ (fun k ↦ φ (a * k)) Y := fun ℓ ↦
   ⟨(h ℓ).1.comp_mul_left a, by rw [integral_mul_left_eq_self fun k ↦ ℓ (φ k), (h ℓ).2]⟩
@@ -95,6 +114,8 @@ theorem smul_mem_expansions {W : Submodule ℂ 𝓐} {w : 𝓐} (hw : w ∈ W) {
   Submodule.subset_span ⟨⟨c, hc⟩, w, hw, rfl⟩
 
 omit [MeasurableSpace K] in
+/-- Composition with a continuous map preserves the finite combinations with continuous
+coefficients. -/
 theorem expansions_comp {K' : Type*} [TopologicalSpace K'] {W : Submodule ℂ 𝓐} {φ : K → 𝓐}
     (hφ : φ ∈ expansions K W) {κ : K' → K} (hκ : Continuous κ) : φ ∘ κ ∈ expansions K' W := by
   induction hφ using Submodule.span_induction with
@@ -125,6 +146,8 @@ theorem map_mem_expansions {𝓑 : Type*} [AddCommGroup 𝓑] [Module ℂ 𝓑] 
     exact smul_mem_expansions (hf w hw) c.continuous
 
 omit [MeasurableSpace K] in
+/-- The product of finite combinations of elements of `W` and of `W'`, with values in an algebra,
+is a finite combination of elements of `W''` if `W W' ⊆ W''`. -/
 theorem mul_mem_expansions {𝓑 : Type*} [Ring 𝓑] [Algebra ℂ 𝓑] {W W' W'' : Submodule ℂ 𝓑}
     (hW : ∀ w ∈ W, ∀ w' ∈ W', w * w' ∈ W'') {φ φ' : K → 𝓑} (hφ : φ ∈ expansions K W)
     (hφ' : φ' ∈ expansions K W') : φ * φ' ∈ expansions K W'' := by
@@ -142,13 +165,15 @@ theorem mul_mem_expansions {𝓑 : Type*} [Ring 𝓑] [Algebra ℂ 𝓑] {W W' W
   | smul_left a _ _ _ _ h => rw [smul_mul_assoc]; exact Submodule.smul_mem _ a h
   | smul_right a _ _ _ _ h => rw [mul_smul_comm]; exact Submodule.smul_mem _ a h
 
+/-- The average of `k ↦ c(k) w`, for continuous `c` on a compact space, is `(∫ c) w`. -/
 theorem isAverage_smul [CompactSpace K] [BorelSpace K] [IsFiniteMeasure μ] {c : K → ℂ}
     (hc : Continuous c) (w : 𝓐) : IsAverage μ (fun k ↦ c k • w) ((∫ k, c k ∂μ) • w) := fun ℓ ↦ by
   simp only [map_smul, smul_eq_mul]
   exact ⟨(hc.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)).mul_const _,
     integral_mul_const _ _⟩
 
-/-- A finite expansion has an average, in the same space. -/
+/-- **Existence of averages**: on a compact space with a finite measure, a finite combination of
+elements of `W` with continuous coefficients has an average, and it belongs to `W`. -/
 theorem exists_isAverage [CompactSpace K] [BorelSpace K] [IsFiniteMeasure μ] {W : Submodule ℂ 𝓐}
     {φ : K → 𝓐} (hφ : φ ∈ expansions K W) : ∃ Y ∈ W, IsAverage μ φ Y := by
   induction hφ using Submodule.span_induction with
@@ -164,7 +189,10 @@ theorem exists_isAverage [CompactSpace K] [BorelSpace K] [IsFiniteMeasure μ] {W
     obtain ⟨c, w, hw, rfl⟩ := h
     exact ⟨_, W.smul_mem _ hw, isAverage_smul c.continuous w⟩
 
-/-- **The averaged product of the matrix elements of two representations is an intertwiner.** -/
+/-- **The averaged product of matrix elements of two representations is an intertwiner.** For
+continuous matrix representations `Q`, `R` of a compact group and indices `b`, `a`, the matrix `M`
+with the entries `∫ Q(k)_{yb} R(k⁻¹)_{ax} dμ(k)` satisfies `Q(h) M = M R(h)`, for every finite
+left-invariant measure `μ`. -/
 theorem average_intertwines [Group K] [IsTopologicalGroup K] [CompactSpace K] [BorelSpace K]
     [IsFiniteMeasure μ] [μ.IsMulLeftInvariant] {I J : Type*} [Fintype I] [Fintype J]
     {Q : K → Matrix I I ℂ} {R : K → Matrix J J ℂ} (hQ : Continuous Q) (hR : Continuous R)
