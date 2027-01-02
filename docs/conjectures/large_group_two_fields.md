@@ -107,7 +107,7 @@ Not proved: gaps and the number of the low levels near the line (an outline is i
 
 ## 9. The low levels near the line: a check on paper
 
-**Status.** January 2027. Not a proof. An independent AI reader found a gap in the first version, which used two copies of the history and the sea of each one, and proposed the argument below. Its author checked the identity of part A, which is now in Lean, and that the separating surface is connected. The exchange and part B are not in Lean; the exchange was tested by a program, and no human expert has read it. What the first version did wrong: the improbable phase is not controlled by the estimate of bad cells, which holds for the whole measure only.
+**Status.** January 2027. Not a proof. An independent AI reader found a gap in the first version, which used two copies of the history and the sea of each one, and proposed the argument below. Its author checked the identity of part A, which is now in Lean, and that the separating surface is connected. That the surface gives an exchange, the estimate of step 3 and part B are not in Lean; the exchange was tested by a program, and no human expert has read it. What the first version did wrong: the improbable phase is not controlled by the estimate of bad cells, which holds for the whole measure only.
 
 Let `L` be even, `q ≥ q₀`, quotients at most `K`, and `2a - b ≥ min(a, b, J)/K`. Let `τ` be the length of a slab, `u = q^{-c}`. The history is the one of the ground state, as a limit of tori `L × L × m`, `m → ∞`.
 
@@ -140,9 +140,32 @@ Nothing is conditioned on a phase, and no corner of the energy is used. In gener
 
 One renewal in a slab is not enough: after the exchange a cell of `S` may have none in one of the copies. The argument for the surface is by the coordinator of this work, the one for the lines by the author.
 
+**In Lean**, for abstract histories of links with renewals, moves and marks (`Net/EventHistory.lean`, `Net/CopyExchange.lean`): under the conditions on the lines stated above the exchange of two valid histories is valid (`LGT.EventHistory.Fits.valid_exchange`), it keeps the product of the weights, and for a rule that makes the same choice after the exchange the mean of `F₀ F₁`, `F₀` antisymmetric in the copies, is at most `sup |F₀ F₁|` times the weight of the histories without a surface (`LGT.EventHistory.abs_sum_le`). That the surface `S` gives such a rule is not in Lean.
+
 **Test.** `scripts/numerics/check_copy_exchange.py`, for `G = S₃` on the `4 × 4` torus with 7 slabs of 4 steps: 1998 exchanges of random histories with a band of good cells that is not flat, about half of them for each kind, with cells of both kinds elsewhere. In all of them the surface is connected, the histories after the exchange are valid, the events are kept, the good cells and the kinds on `S` are the same, and the map is an involution. With one renewal in a slab, or without the condition on neighbours, the script finds failures. This is a test of the map, not of the estimate in step 3.
 
 **Consequence.** With section 6 and `LGT.GroupElement.exists_hasDerivAt_energy`: at most two levels below `E₀ + g/2` for every `h`, and no uniform gap above one level in any neighbourhood of `h_c`, since the energy has a corner there. So near `h_c` there are, for some couplings and arbitrarily large `L`, exactly two low levels.
+
+### The constants of part A: an estimate by hand
+
+None of this is proved, and the numbers marked *guess* are not computed. The purpose is to see which step costs which power of `q`. Let `μ` be the least of `a`, `b`, `J`, `2a - b`.
+
+| step | cost for one bad cell | remark |
+|---|---|---|
+| wrong types or an unsatisfied constraint during half a slab | `e^{-μτ/8}` | the constant 1/4 of section 4 |
+| a line of no constraint without a renewal in half a slab | `e^{-μτ/8}` | `e^{-μτ/2}`, and a vertex is in 4 cells |
+| beginning or end of a constrained run, with the count of section 5 | `A σ^{1/72}` | at most 18 ends for one special renewal, and an end is in at most 4 cells |
+| the same with a better count | `A σ^{1/20}` | one true `T_e` has 3 lines with 6 ends; these are in `2·2 + 4·4 = 20` cells. A flat plaquette: `4·2·2 = 16`. That clusters of constraints are not worse is *not proved* |
+| two good neighbours of different kinds | no new power | one of them, or a cell next to both, contains an end of a run |
+
+Here `σ ≈ 10 K μτ/q` is the weight of one special renewal: at most 5 special values, at a rate of at most `Kμ`. `A` is for the number of the patterns; `A = 20` is a *guess*.
+
+* **The length of the slab** need not grow with `q`. `μτ = 100` makes the first two rows about `4 · 10⁻⁶`. The choice `τ ~ log q/μ` in section 5 was made to have powers of `1/q` everywhere.
+* **Chains.** A cell that is bad only because of a neighbour has an end of a run at a distance of at most one. So one counts chains of the other bad cells with steps of at most 3, and there are `7³ - 1 = 342` of these; a chain over a distance `n` has at least `n/3` such cells. With three copies one needs `3 · 342 · (cost) < 1`, say `1/2`.
+* **The result.** With `σ^{1/20}` and `A = 20`: `q ≈ 10^{95} K`; with `A = 10` or `50`: `10^{89} K`, `10^{103} K`. With `σ^{1/72}` and `A = 20`: about `10^{335} K`. For comparison, the present proof of the corner needs more than `10^{22000}`.
+* **The corner** uses the same bad cells. It needs in addition that two cells are in different phases with a probability of at most about `ε²`; for `ε = 1/4` this is a condition of the same size.
+
+So the cost is a fixed power of `q` for each cell, and the exponent is decided by one lemma: how many cells can contain an end of a run for one special renewal. This lemma should be done first. The bound `q ~ 10^{100}` is at the limit of the method with these cells; much smaller `q` would need larger cells or a computer.
 
 ### Part B: one level for `h ≠ h_c`
 
