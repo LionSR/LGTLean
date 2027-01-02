@@ -3966,7 +3966,10 @@ import LGTLean.Net.SubBoxDual
 import LGTLean.Net.SubspaceEnergy
 import LGTLean.Net.SumOfSquares
 import LGTLean.Net.SuperpositionEntropy
+import LGTLean.Net.SurfaceExchange
 import LGTLean.Net.SurfaceExpansion
+import LGTLean.Net.SurfaceFlags
+import LGTLean.Net.SurfaceRule
 import LGTLean.Net.SymmetricBasis
 import LGTLean.Net.SymmetricThermal
 import LGTLean.Net.SymmetrySectors

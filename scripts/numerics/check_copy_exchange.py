@@ -15,6 +15,8 @@ script computes the surface from the set of the cells that are good in all copie
 the same kind below it, line by line, and checks all this. It also runs two
 wrong variants, which have to fail: one renewal in a slab instead of one in each half, and no
 condition on neighbours. Random tests, not a proof.
+In the Lean proof the new values in a clean cell are not one; here a cell that satisfies both
+conditions counts as a Higgs cell, which does not occur often enough to matter.
 """
 import itertools
 import random
