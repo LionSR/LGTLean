@@ -3436,11 +3436,13 @@ Stage 16, started:
   **One ground state with a uniform gap for every `h ≠ h_c`** on all large tori of even size, in every dimension `d ≥ 2`:
   `LGT.Hypercubic.exists_gap_of_jump` (`Examples/{CubeOneLevel,CubeStuck,CubeTilt,CubeLayerPaths}.lean`,
   `Net/LayerSums.lean`), part of `LGT.Hypercubic.exists_phase_diagram`. The densities of the plaquettes and of the links
-  jump together (`Examples/CubeDensities.lean`). On every large torus two levels are close up to `e^{-L^{d-1}/16}` at a field near
-  `h_c`, where `L^{d-1}` is the area of a wall (`Net/{TorusPotential,TorusClusters}.lean`), `LGT.Hypercubic.exists_close_levels` (`Examples/{CubeExponential,CubeWindow}.lean`, `Models/PureGauge/TwoFieldCut.lean`), and there is a uniform gap at all
+  jump together (`Examples/CubeDensities.lean`). On every large torus two levels are close up to `L^{2d+1} e^{-L^d/16}` at a field near
+  `h_c` (`Net/{TorusPotential,TorusClusters,SliceClusters}.lean`), `LGT.Hypercubic.exists_close_levels` (`Examples/{CubeExponential,CubeWindow}.lean`, `Models/PureGauge/TwoFieldCut.lean`), and there is a uniform gap at all
   fields at a distance of at least a constant times `1/L^d` from it, `LGT.Hypercubic.exists_rounding` (`Examples/CubeRounding.lean`).
-  At that field the lowest state of each regime persists for a time that is exponentially large in `L^{d-1}`,
-  `LGT.Hypercubic.IsTransition.persistence` (`Examples/CubePersistence.lean`, `Models/PureGauge/TwoFieldPersistence.lean`). **The curve `a ↦ h_c(a)` of these transitions, with a way around its
+  At that field the lowest state of each regime persists for a time that is exponentially large in `L^d`,
+  `LGT.Hypercubic.IsTransition.persistence` (`Examples/CubePersistence.lean`, `Models/PureGauge/TwoFieldPersistence.lean`).
+  The distance of the two levels is also at least `e^{-C L^d}`: `LGT.Hypercubic.IsTransition.splitting`
+  (`Examples/CubeSplitting.lean`, `Models/PureGauge/TwoFieldSplitting.lean`, `Net/SplittingLowerBound.lean`). **The curve `a ↦ h_c(a)` of these transitions, with a way around its
   end**: `LGT.Hypercubic.exists_transition_line` (`Examples/TransitionLineDimensions.lean`), and for `d = 2`
   `LGT.GroupElement.exists_transition_line` (`Examples/TransitionLine.lean`).
   **One ground state with a gap on both sides of the line, in every dimension `d ≥ 2`**, for `d a > d (d - 1) / 2 b` and

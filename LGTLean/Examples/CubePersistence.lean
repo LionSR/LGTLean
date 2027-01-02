@@ -17,11 +17,11 @@ The theory in two fields of a finite group of large order on the torus `(ℤ/L)^
   most of them, has a lowest state `f` that stays near itself**: if the field at the time `t` is
   `η t`, and `ψ` is a solution of the Schrödinger equation with `ψ 0 = f`, then
   `‖ψ t - e^{-i E₀ t} f‖ ≤ 2 √(ε/g) + 2 ε t + d L^d ∫₀ᵗ |η - h_L|`, with
-  `ε = 3 (d a + D b + J + d h_L) L ^ (2 d) e^{- L ^ (d - 1) / 16}`, `D = d (d - 1) / 2`, and `g` the
+  `ε = 3 (d a + D b + J + d h_L) L ^ (2 d + 1) e^{- L ^ d / 16}`, `D = d (d - 1) / 2`, and `g` the
   gap of the transition. The weight of the other part in `ψ t` is at most the square of this.
 
 So at the field `h_L` itself a state of one regime stays there for times much shorter than `1/ε`,
-which is exponentially large in the area `L ^ (d - 1)` of a wall. This is not a statement on a
+which is exponentially large in the volume `L ^ d` of space. This is not a statement on a
 passage from one side of the transition to the other, and not one for the infinite volume.
 
 The hypotheses hold for groups of large order: see `LGT.Hypercubic.exists_phase_diagram`.
@@ -46,9 +46,9 @@ theorem IsTransition.persistence [Nontrivial G] (hd : 2 ≤ d) {e : ℝ → ℝ}
           HasGapTwoField G (hypercubicTorus (2 * ℓ) d) (hypercubicSquares (2 * ℓ) d) a b J h g) ∧
         TwoFieldCut.Persists G (hypercubicTorus (2 * ℓ) d) (hypercubicSquares (2 * ℓ) d) a b J h_L
           (3 * (d * a + squaresPerVertex d * b + J + d * h_L) *
-            (2 * ℓ) ^ (2 * d) * Real.exp (-((2 * ℓ) ^ (d - 1) / 16))) g := by
+            (2 * ℓ) ^ (2 * d + 1) * Real.exp (-((2 * ℓ) ^ d / 16))) g := by
   obtain ⟨L₀, hL₀⟩ := H.rounding δ hδ
-  obtain ⟨ℓ₀, hℓ₀⟩ := eventually_atTop.1 ((tendsto_cost hd (2 * d) two_pos
+  obtain ⟨ℓ₀, hℓ₀⟩ := eventually_atTop.1 ((tendsto_cost hd (2 * d + 1) two_pos
     (2 * (3 * (d * a + squaresPerVertex d * b + J + d * (c + δ))))).eventually (gt_mem_nhds hg))
   refine ⟨max L₀ (2 * ℓ₀), fun ℓ _ hℓ ↦ ?_⟩
   obtain ⟨h_L, h0, h1, h2, h3⟩ := hL₀ ℓ ((le_max_left _ _).trans hℓ)
@@ -64,7 +64,7 @@ theorem IsTransition.persistence [Nontrivial G] (hd : 2 ≤ d) {e : ℝ → ℝ}
     have h6 : d * a + squaresPerVertex d * b + J + d * h_L ≤
         d * a + squaresPerVertex d * b + J + d * (c + δ) := by gcongr
     have h7 := mul_le_mul_of_nonneg_right h6 (by positivity :
-      (0 : ℝ) ≤ 6 * ((2 * ℓ) ^ (2 * d) * Real.exp (-((2 * ℓ) ^ (d - 1) / 16))))
+      (0 : ℝ) ≤ 6 * ((2 * ℓ) ^ (2 * d + 1) * Real.exp (-((2 * ℓ) ^ d / 16))))
     linarith
 
 end LGT.Hypercubic

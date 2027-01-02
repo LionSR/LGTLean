@@ -60,7 +60,7 @@ theorem exists_rounding (hd : 2 ≤ d) : ∃ c : ℝ, 0 < c ∧ ∀ K : ℝ, 1 �
         HasGapTwoField G (hypercubicTorus (2 * ℓ) d) (hypercubicSquares (2 * ℓ) d) a b J h g) ∧
       TwoFieldCut.IsCrossing G (hypercubicTorus (2 * ℓ) d) (hypercubicSquares (2 * ℓ) d) a b J h_L
         (3 * (d * a + squaresPerVertex d * b + J + d * h_L) *
-          (2 * ℓ) ^ (2 * d) * Real.exp (-((2 * ℓ) ^ (d - 1) / 16))) := by
+          (2 * ℓ) ^ (2 * d + 1) * Real.exp (-((2 * ℓ) ^ d / 16))) := by
   obtain ⟨c, hc, H⟩ := exists_gap_of_slope hd
   refine ⟨c, hc, fun K hK ↦ ?_⟩
   obtain ⟨q₁, hq₁⟩ := H K hK
@@ -80,9 +80,9 @@ theorem exists_rounding (hd : 2 ≤ d) : ∃ c : ℝ, 0 < c ∧ ∀ K : ℝ, 1 �
   -- the cost of a cut for all fields up to `h_c + s`
   set R := d * a + squaresPerVertex d * b + J + d * (h_c + s) with hR
   obtain ⟨ℓ₀, hℓ₀⟩ := eventually_atTop.1
-    (((tendsto_cost hd (2 * d) (by norm_num : 0 < 64) (3 * R)).eventually
+    (((tendsto_cost hd (2 * d + 1) (by norm_num : 0 < 64) (3 * R)).eventually
       (gt_mem_nhds (by positivity : 0 < g / 5))).and
-        ((tendsto_cost hd d (by norm_num : 0 < 64) 3).eventually
+        ((tendsto_cost hd (d + 1) (by norm_num : 0 < 64) 3).eventually
           (gt_mem_nhds (by norm_num : (0 : ℝ) < 1 / 500))))
   refine ⟨max L₁ (max (2 * ℓ₀) 4), fun ℓ _ hℓ ↦ ?_⟩
   simp only [max_le_iff] at hℓ

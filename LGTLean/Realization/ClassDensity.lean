@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Net.DensityCoupling
-import LGTLean.Realization.MatterDressing
+import LGTLean.Models.PureGauge.CompactMatter
 
 /-!
 # The electric energy of a class density

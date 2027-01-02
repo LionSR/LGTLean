@@ -253,6 +253,7 @@ import LGTLean.Examples.CubePersistence
 import LGTLean.Examples.CubePhaseDiagram
 import LGTLean.Examples.CubePhases
 import LGTLean.Examples.CubeRounding
+import LGTLean.Examples.CubeSplitting
 import LGTLean.Examples.CubeStuck
 import LGTLean.Examples.CubeTerms
 import LGTLean.Examples.CubeTilt
@@ -1935,6 +1936,7 @@ import LGTLean.Models.PureGauge.TwoFieldCut
 import LGTLean.Models.PureGauge.TwoFieldHamiltonian
 import LGTLean.Models.PureGauge.TwoFieldHistory
 import LGTLean.Models.PureGauge.TwoFieldPersistence
+import LGTLean.Models.PureGauge.TwoFieldSplitting
 import LGTLean.Models.PureGauge.VisibleCharge
 import LGTLean.Models.PureGauge.WaveNet
 import LGTLean.Models.PureGauge.WeakCouplingInformation
@@ -3973,6 +3975,7 @@ import LGTLean.Net.SiteResolution
 import LGTLean.Net.SiteTail
 import LGTLean.Net.SlabChessboard
 import LGTLean.Net.SlabTimes
+import LGTLean.Net.SliceClusters
 import LGTLean.Net.SlitLocal
 import LGTLean.Net.SlitPattern
 import LGTLean.Net.SlopeJump
@@ -4074,6 +4077,7 @@ import LGTLean.Net.SpinChains
 import LGTLean.Net.SpinClusters
 import LGTLean.Net.SpinFlipSum
 import LGTLean.Net.SpinRatio
+import LGTLean.Net.SplittingLowerBound
 import LGTLean.Net.SqrtPolynomial
 import LGTLean.Net.SquareRootDistance
 import LGTLean.Net.SquareSummable

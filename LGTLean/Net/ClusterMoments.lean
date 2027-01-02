@@ -18,9 +18,6 @@ belong to it with at most the weight `Z u ^ #A`.
   components `γ`** is at most `Z exp (Σ_γ a γ u ^ #γ)`, the sum over all connected sets.
 * `LGT.RandomClusters.sum_large_cluster_le`: a component with at least `m` vertices has at most the
   weight `2 |V| Z (Δ² u) ^ m`, if the degrees are at most `Δ` and `Δ² u ≤ 1/2`.
-* `LGT.RandomClusters.sum_weight_clusters_le`: **a sum of weights `φ #γ` of the components has an
-  exponential moment**, if `φ k ≤ A l k` and `φ k ≤ B ^ k`: it is at least `s` with at most the
-  weight `Z exp (- s/l + 2 Δ² B e^A u |V| / l)`.
 * `LGT.RandomClusters.sum_sq_clusters_le`: **the sum of the squares of the sizes of the components
   has an exponential moment.** If all components have at most `ℓ` vertices, this sum is at least `s`
   with at most the weight `Z exp (- s/ℓ + 8 e Δ² u |V| / ℓ)`.
@@ -292,73 +289,6 @@ theorem sum_large_cluster_le (hW : ∀ ω, 0 ≤ W ω) (hZ : 0 ≤ Z) (hu : 0 �
         gcongr
         exact sum_pow_le hw hsmall m _
     _ = _ := by ring
-
-open scoped Classical in
-/-- **A sum of weights of the components**, for weights `φ k` of a component with `k` vertices that
-are at most `A l k` and at most `B ^ k`. -/
-theorem sum_weight_clusters_le (hW : ∀ ω, 0 ≤ W ω) (hZ : 0 ≤ Z) (hu : 0 ≤ u)
-    (hR : ∀ A : Finset V, (∑ ω, if A ⊆ R ω then W ω else 0) ≤ Z * u ^ #A) {Δ : ℕ}
-    (hΔ : ∀ v, G.degree v ≤ Δ) (hΔ1 : 1 ≤ Δ) {φ : ℕ → ℝ} (hφ0 : ∀ k, 0 ≤ φ k) {A B l : ℝ}
-    (hB : 0 ≤ B) (hl0 : 0 < l) (hφA : ∀ k : ℕ, φ k ≤ A * l * k) (hφB : ∀ k : ℕ, 1 ≤ k → φ k ≤ B ^ k)
-    (hsmall : Δ ^ 2 * (B * Real.exp A * u) ≤ 1 / 2) (s : ℝ) :
-    (∑ ω, if s ≤ ∑ γ ∈ clusters G (R ω), φ #γ then W ω else 0) ≤
-      Z * Real.exp (-(s / l) + Fintype.card V * (2 * (Δ ^ 2 * (B * Real.exp A * u))) / l) := by
-  set a : Finset V → ℝ := fun γ ↦ Real.exp (φ #γ / l) - 1 with ha
-  have ha0 : ∀ γ, 0 ≤ a γ := fun γ ↦
-    sub_nonneg.2 (Real.one_le_exp (div_nonneg (hφ0 _) hl0.le))
-  have h1 := sum_prod_clusters_le (G := G) hW hZ hu hR ha0
-  have h2 : ∀ ω, (if s ≤ ∑ γ ∈ clusters G (R ω), φ #γ then W ω else 0) ≤
-        Real.exp (-(s / l)) * (W ω * ∏ γ ∈ clusters G (R ω), (1 + a γ)) := fun ω ↦ by
-    split_ifs with h
-    · have h3 : ∏ γ ∈ clusters G (R ω), (1 + a γ) =
-          Real.exp (∑ γ ∈ clusters G (R ω), φ #γ / l) := by
-        rw [Real.exp_sum]
-        exact prod_congr rfl fun γ _ ↦ by simp only [ha]; ring
-      rw [h3, mul_left_comm, ← Real.exp_add]
-      refine le_mul_of_one_le_right (hW ω) (Real.one_le_exp ?_)
-      rw [← sum_div, neg_add_eq_sub, sub_nonneg]
-      exact div_le_div_of_nonneg_right h hl0.le
-    · exact mul_nonneg (Real.exp_pos _).le (mul_nonneg (hW ω) (prod_nonneg fun γ _ ↦ by
-        have := ha0 γ; linarith))
-  have h3 : ∑ γ : Finset V with IsCluster G γ, a γ * u ^ #γ ≤
-      Fintype.card V * (2 * (Δ ^ 2 * (B * Real.exp A * u))) / l := by
-    have h4 : ∀ γ ∈ (univ.filter (IsCluster G) : Finset (Finset V)),
-        a γ * u ^ #γ ≤ (B * Real.exp A * u) ^ #γ / l := fun γ hγ ↦ by
-      have hk : 1 ≤ #γ := by
-        obtain ⟨⟨v, hv⟩⟩ := (mem_filter.1 hγ).2.nonempty
-        exact Finset.card_pos.2 ⟨v, hv⟩
-      have h7 : φ #γ / l ≤ A * #γ := by
-        rw [div_le_iff₀ hl0]
-        exact (hφA _).trans_eq (by ring)
-      have h8 : Real.exp (φ #γ / l) - 1 ≤ φ #γ / l * Real.exp (φ #γ / l) := by
-        have h9 := mul_le_mul_of_nonneg_right (Real.add_one_le_exp (-(φ #γ / l)))
-          (Real.exp_pos (φ #γ / l)).le
-        rw [← Real.exp_add, neg_add_cancel, Real.exp_zero] at h9
-        linarith
-      have h9 := hφB _ hk
-      have h10 := hφ0 #γ
-      calc _ ≤ (B ^ #γ / l * Real.exp (A * #γ)) * u ^ #γ := by
-            refine mul_le_mul_of_nonneg_right (h8.trans ?_) (pow_nonneg hu _)
-            gcongr
-        _ = _ := by rw [mul_pow, mul_pow, ← Real.exp_natCast_mul, mul_comm A]; ring
-    refine (sum_le_sum h4).trans ((sum_isCluster_le (G := G)
-      (f := fun k ↦ (B * Real.exp A * u) ^ k / l) hΔ hΔ1 fun k ↦ by positivity).trans ?_)
-    have h5 : ∀ k : ℕ, (Δ ^ 2 : ℝ) ^ k * ((B * Real.exp A * u) ^ k / l) =
-        (Δ ^ 2 * (B * Real.exp A * u)) ^ k / l := fun k ↦ by
-      rw [← mul_div_assoc, ← mul_pow]
-    simp only [h5]
-    rw [← sum_div, mul_div_assoc]
-    have h6 := sum_pow_le (by positivity) hsmall 1 (Fintype.card V)
-    rw [pow_one] at h6
-    gcongr
-  calc _ ≤ ∑ ω, Real.exp (-(s / l)) * (W ω * ∏ γ ∈ clusters G (R ω), (1 + a γ)) :=
-        sum_le_sum fun ω _ ↦ h2 ω
-    _ ≤ Real.exp (-(s / l)) * (Z * Real.exp
-        (Fintype.card V * (2 * (Δ ^ 2 * (B * Real.exp A * u))) / l)) := by
-        rw [← mul_sum]
-        refine mul_le_mul_of_nonneg_left (h1.trans ?_) (Real.exp_pos _).le
-        exact mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 h3) hZ
-    _ = _ := by rw [Real.exp_add]; ring
 
 open scoped Classical in
 /-- **The sum of the squares of the sizes of the components**, if all are small. -/
