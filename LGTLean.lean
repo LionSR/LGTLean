@@ -124,6 +124,7 @@ import LGTLean.Examples.CircleDeconfinement
 import LGTLean.Examples.CircleHeatBath
 import LGTLean.Examples.CircleHeatBathMixing
 import LGTLean.Examples.CircleHeatBathTwist
+import LGTLean.Examples.CircleJump
 import LGTLean.Examples.CircleLangevin
 import LGTLean.Examples.CircleLaw
 import LGTLean.Examples.CircleMonotone
@@ -236,6 +237,7 @@ import LGTLean.Examples.CriticalPhaseMeans
 import LGTLean.Examples.CriticalSpectrum
 import LGTLean.Examples.CriticalThermalTraces
 import LGTLean.Examples.CriticalTwists
+import LGTLean.Examples.CubeCorner
 import LGTLean.Examples.CubePhases
 import LGTLean.Examples.CubicSelfDuality
 import LGTLean.Examples.CutoffSpectrumU1
@@ -1218,6 +1220,7 @@ import LGTLean.Gauge.Lattices.HypercubicBlocks
 import LGTLean.Gauge.Lattices.HypercubicBoxes
 import LGTLean.Gauge.Lattices.HypercubicCells
 import LGTLean.Gauge.Lattices.HypercubicComparisonRate
+import LGTLean.Gauge.Lattices.HypercubicCosts
 import LGTLean.Gauge.Lattices.HypercubicCube
 import LGTLean.Gauge.Lattices.HypercubicCubes
 import LGTLean.Gauge.Lattices.HypercubicDistanceSum
@@ -1839,6 +1842,7 @@ import LGTLean.Models.PureGauge.LargeGroupEnergy
 import LGTLean.Models.PureGauge.LoopNorm
 import LGTLean.Models.PureGauge.MagneticGroundSpace
 import LGTLean.Models.PureGauge.MagneticSpectrum
+import LGTLean.Models.PureGauge.MatterVariables
 import LGTLean.Models.PureGauge.Orbits
 import LGTLean.Models.PureGauge.ProductStates
 import LGTLean.Models.PureGauge.ProjectionHamiltonian

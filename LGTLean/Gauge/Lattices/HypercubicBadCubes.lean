@@ -120,6 +120,7 @@ theorem card_constraints_le (hd : 2 ≤ d) (u : Link (2 * ℓ) d ⊕ (Fin d → 
     refine (card_le_card h1).trans (card_image_le.trans_eq ?_)
     rw [card_univ, Fintype.card_prod, Fintype.card_fin, Fintype.card_bool, mul_comm]
 
+omit [Fintype G] [DecidableEq G] in
 open scoped Classical in
 theorem prod_conFactor (β η : ℝ) (U : Link (2 * ℓ) d ⊕ (Fin d → ZMod (2 * ℓ)) → G) :
     ∏ k, conFactor (squares (2 * ℓ) d).Sat (byType β η) U k =
