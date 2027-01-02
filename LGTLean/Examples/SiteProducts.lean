@@ -22,8 +22,6 @@ transformation at the sites of `T`.
   only if it commutes with the product over `Z`.**
 * `LGT.siteProduct_univ_eq`: on finitely many sites the product over all sites is the operator with
   the product of the matrix elements (`LGT.LocalCutoff.IsSiteProduct`).
-
-The file mentions no gauge theory; it moves to QICLean with `ManyBody.siteAction`.
 -/
 
 open ManyBody LGT.LocalCutoff LGT.PatternGap LGT.ProductVacuum

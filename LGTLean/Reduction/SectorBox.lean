@@ -26,8 +26,6 @@ of the sector is unique. Two consecutive ground states have a scalar product of 
 the projection of the second one is not zero, and it is a multiple of the second one. For the second
 statement the ground state of the one system, moved to the other, is an eigenvector there, and the
 energy of neither can be lower.
-
-The statements mention no gauge theory; the file moves to QICLean with `LGT.FluxTail`.
 -/
 
 open Filter Finset InnerProductSpace ManyBody MeasureTheory Topology

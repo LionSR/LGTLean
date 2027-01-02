@@ -21,7 +21,7 @@ a compression `J* O J` to those of `𝔼'` (`LGT.PatternGap.compressTo`), with t
   `𝔼'` and in `𝔼`.
 
 So an even local operator of an infinite lattice acts in every finite system that contains its sites
-and their strings, such as a large torus. The file mentions no gauge theory and belongs in QICLean.
+and their strings, such as a large torus.
 -/
 
 open ManyBody LGT.FluxTail LGT.ProductVacuum

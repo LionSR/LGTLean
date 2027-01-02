@@ -20,8 +20,6 @@ are the `X* X`.
 The elements of `M` need not be local. The operators of the new C*-algebra are limits of local
 operators that commute with `M`, not only operators that commute with `M` and are limits of local
 ones.
-
-The file mentions no gauge theory; it moves to QICLean with `ManyBody.LocalNet`.
 -/
 
 noncomputable section

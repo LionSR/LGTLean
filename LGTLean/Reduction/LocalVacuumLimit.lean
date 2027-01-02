@@ -39,8 +39,7 @@ norm of vector states. So the vector of `A - χ A χ` is small in the Hilbert sp
 is the projection on the local energies of at most `M`, for large `M`, and `χ A χ` has a bounded
 commutator with `d`.
 
-The configurations `X` may be uncountable. The statements mention no gauge theory; the file moves to
-QICLean with `LGT.FluxTail`.
+The configurations `X` may be uncountable.
 -/
 
 open Filter Finset ManyBody MeasureTheory Topology
@@ -422,8 +421,6 @@ structure IsLocalVacuumSequence (F : ℕ → Finset K) (u : ℕ → ℓ²(X, ℂ
       IsSectorGroundState P d (Φ.hamiltonianOn (F n)) (u n) (e n) m ∧
         ∀ A ∈ 𝔄.region Y, P (A (u n)) = A (u n)
 
--- On the theorems below this linter takes minutes.
-set_option linter.unusedSectionVars false
 
 namespace IsLocalVacuumSequence
 
@@ -541,6 +538,8 @@ theorem eventually_mem_generator_graph {p : starQuasiLocal h𝔄 × starQuasiLoc
 
 omit [DecidableEq X] h in
 include hω in
+-- The linter takes too long on this theorem.
+set_option linter.unusedSectionVars false in
 /-- The square of the norm of the vector of a local operator, in the limit and for the sequence. -/
 theorem norm_gnsVector_sq_le {Y : Finset V} {ε : ℕ → ℝ} (hε : ∀ n n', n ≤ n' →
       ∀ A ∈ 𝔄.region Y, ‖vectorFunctional (u n') A - vectorFunctional (u n) A‖ ≤ ε n * ‖A‖)
@@ -570,6 +569,8 @@ theorem norm_gnsVector_sq_le {Y : Finset V} {ε : ℕ → ℝ} (hε : ∀ n n', 
   linarith [le_abs_self (‖gnsVector ω A‖ ^ 2 - ‖B (u k)‖ ^ 2)]
 
 include hΦ hd hω in
+-- The linter takes too long on this theorem.
+set_option linter.unusedSectionVars false in
 /-- **The vectors of the operators with a bounded commutator are dense.** -/
 theorem dense_boundedCommutators :
     Dense ((fun p : starQuasiLocal h𝔄 × starQuasiLocal h𝔄 ↦ gnsVector ω p.1) ''
@@ -643,6 +644,8 @@ theorem isStateFlow : IsStateFlow ω fun t ↦
   exact (h.isVacuumLimit hΦ hd hω).isStateFlow (h.isSymmetricRelation hΦ hd hω)
     fun _ hp ↦ h.eventually_mem_generator_graph hΦ hp
 
+-- The linter takes too long on this theorem.
+set_option linter.unusedSectionVars false in
 /-- The generator extends the operator `O Ω ↦ [H, O] Ω`. -/
 theorem gnsHamiltonian_le : gnsHamiltonian ω (boundedCommutators Φ d h𝔄) ≤
     (h.isStateFlow hΦ hd hω).unitaryFlow.generator :=

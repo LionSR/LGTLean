@@ -127,6 +127,21 @@ theorem exists_cubeSite (h : CubeFits k L) {c : TorusSite L d}
   · obtain ⟨x, hx⟩ := exists_centredVertex h (v := v) (Nat.le_of_succ_le hc)
     exact ⟨.inr x, congrArg Sum.inr hx⟩
 
+/-- The sites of a region in a cube. -/
+theorem exists_cubeRegion (Y : Finset (TorusSite 0 d)) {m : ℕ}
+    (hY : ∀ c ∈ Y, cubeNorm (siteBase c) ≤ m) (hk : m + 1 ≤ k) :
+    ∃ Y' : Finset (CubeSite k d), Y'.map (cubeSite cubeFits_zero) = Y := by
+  classical
+  refine ⟨Y.preimage _ (cubeSite cubeFits_zero).injective.injOn, ?_⟩
+  ext c
+  rw [Finset.mem_map]
+  constructor
+  · rintro ⟨c', hc', rfl⟩
+    exact Finset.mem_preimage.1 hc'
+  · intro hc
+    obtain ⟨c', rfl⟩ := exists_cubeSite (k := k) cubeFits_zero (c := c) (by have := hY c hc; omega)
+    exact ⟨c', Finset.mem_preimage.2 hc, rfl⟩
+
 theorem exists_cubeTerm (h : CubeFits k L) {i : TorusTerm L d}
     (hi : cubeNorm (termBase i) + 1 ≤ k) :
     ∃ i', cubeTerm h i' = i := by
@@ -357,19 +372,8 @@ theorem latticeTerm_mem_neutralNet (hl : ∀ g, IsAdjoint b (leftHom D g) (leftH
       ⟨_, rfl⟩
     have hfit : CubeFits m 0 := cubeFits_zero
     obtain ⟨i', rfl⟩ := exists_cubeTerm hfit (i := i) (by omega)
-    have hZ : ∃ Z' : Finset (CubeSite m d), Z'.map (cubeSite hfit) = Z := by
-      refine ⟨Z.preimage _ (cubeSite hfit).injective.injOn, ?_⟩
-      ext c
-      rw [Finset.mem_map]
-      constructor
-      · rintro ⟨c', hc', rfl⟩
-        exact Finset.mem_preimage.1 hc'
-      · intro hc
-        have h1 : cubeNorm (siteBase c) ≤ Z.sup fun c ↦ cubeNorm (siteBase c) :=
-          Finset.le_sup (f := fun c : TorusSite 0 d ↦ cubeNorm (siteBase c)) hc
-        obtain ⟨c', rfl⟩ := exists_cubeSite hfit (c := c) (by omega)
-        exact ⟨c', Finset.mem_preimage.2 hc, rfl⟩
-    obtain ⟨Z', hZ'⟩ := hZ
+    obtain ⟨Z', hZ'⟩ := exists_cubeRegion (k := m) Z (m := Z.sup fun c ↦ cubeNorm (siteBase c))
+      (fun _ hc ↦ Finset.le_sup (f := fun c : TorusSite 0 d ↦ cubeNorm (siteBase c)) hc) (by omega)
     have hsub := isSublattice_cube (d := d) hfit
     refine ext_of_extend (φ := cubeSite hfit) fun y f ↦ ?_
     have h1 := (latticeTerm_extend (b := b) hU hUl hrank (β := β) (t := t) hfit y i').apply

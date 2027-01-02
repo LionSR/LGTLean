@@ -646,6 +646,7 @@ import LGTLean.Examples.MesonFlatBand
 import LGTLean.Examples.MesonGap
 import LGTLean.Examples.MesonHopping
 import LGTLean.Examples.MesonLabels
+import LGTLean.Examples.MesonLimitState
 import LGTLean.Examples.MesonReference
 import LGTLean.Examples.MesonStates
 import LGTLean.Examples.MesonTranslation
@@ -4472,6 +4473,7 @@ import LGTLean.Reduction.BandLocality
 import LGTLean.Reduction.BandMatching
 import LGTLean.Reduction.BandRepresentation
 import LGTLean.Reduction.BandResolvent
+import LGTLean.Reduction.BandSectorGap
 import LGTLean.Reduction.BandSeparation
 import LGTLean.Reduction.BandSpan
 import LGTLean.Reduction.BandSubspaceMinimum

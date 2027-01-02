@@ -17,7 +17,7 @@ limit on the gauge-invariant local operators that conserve the number of quarks
 * `LGT.YangMills.MatterSites.IsQuarkSector.isLocalVacuumSequence`: the states with couplings
   in the cubes with the coordinates `-k, …, k` are ground states with a gap whose mean values
   converge uniformly on the operators of a region, in the sense of `LGT.IsLocalVacuumSequence`.
-* `LGT.YangMills.MatterSites.IsQuarkSector.exists_limitState`: **there is one state `ω` of the
+* `LGT.YangMills.MatterSites.IsQuarkSector.existsUnique_limitState`: **there is one state `ω` of the
   C*-algebra of these operators to which the ground states of all tori converge**, without the
   choice of a subsequence, for all couplings on the tori that agree with those of `ℤ^d` in growing
   cubes, with an error that decays exponentially with the size of the cube; `ω` is invariant under
@@ -166,21 +166,6 @@ theorem exists_siteNorm_le (Y : Finset (TorusSite 0 d)) :
     ∃ m : ℕ, ∀ c ∈ Y, cubeNorm (siteBase c) ≤ m :=
   ⟨Y.sup fun c ↦ cubeNorm (siteBase c), fun _ hc ↦
     Finset.le_sup (f := fun c ↦ cubeNorm (siteBase c)) hc⟩
-
-/-- The sites of a region in a cube. -/
-theorem exists_cubeRegion (Y : Finset (TorusSite 0 d)) {m : ℕ}
-    (hY : ∀ c ∈ Y, cubeNorm (siteBase c) ≤ m) (hk : m + 1 ≤ k) :
-    ∃ Y' : Finset (CubeSite k d), Y'.map (cubeSite cubeFits_zero) = Y := by
-  classical
-  refine ⟨Y.preimage _ (cubeSite cubeFits_zero).injective.injOn, ?_⟩
-  ext c
-  rw [Finset.mem_map]
-  constructor
-  · rintro ⟨c', hc', rfl⟩
-    exact Finset.mem_preimage.1 hc'
-  · intro hc
-    obtain ⟨c', rfl⟩ := exists_cubeSite (k := k) cubeFits_zero (c := c) (by have := hY c hc; omega)
-    exact ⟨c', Finset.mem_preimage.2 hc, rfl⟩
 
 variable (hl : ∀ g, IsAdjoint b (leftHom D g) (leftHom D g⁻¹))
   (hr' : ∀ g, IsAdjoint b (rightHom D g) (rightHom D g⁻¹))
@@ -574,45 +559,95 @@ theorem isLocalVacuumSequence [Countable κ] (hd : 0 < d) (hβ : ∀ p, ‖β p�
     exact ⟨cubeProj b o c k, H.isSector_cubeProj c k, H.commute_cubeProj c hr hβ ht k,
       (hφ k).isSectorGroundState c hr, fun A hA ↦ (hφ k).cubeProj_apply c hr hA hm hk⟩
 
+variable (ω : starQuasiLocal (H.isCommutantNet (r := r)) →ₚ[ℂ] ℂ)
+
+/-- **The limit state of the ground states of tori**, for plaquettes `β` and hops `t` of size at
+most `θ` on `ℤ^d`. -/
+structure IsLimitState (hβ : ∀ p, ‖β p‖ ≤ θ) (ht : ∀ l, ‖t l‖ ≤ θ) : Prop where
+  /-- It is a state. -/
+  map_one : ω 1 = 1
+  /-- **The ground states of all tori converge to it**, without the choice of a subsequence. The
+  ground state on a torus of an even period `L ≥ 3`, with any couplings of size at most `θ` that
+  agree with those of `ℤ^d` in the cube with the coordinates `-k, …, k`, has on the operators at a
+  distance at most `m < k` from the origin the mean values of `ω`, up to an error that decays
+  exponentially with `k` and does not depend on `L`. -/
+  norm_sub_le : ∀ (L : ℕ) [NeZero L] (_ : 3 ≤ L) (hL : 2 ∣ L) (k : ℕ) (h : CubeFits k L)
+    (β' : PlaquetteIndex L d → ℂ) (t' : (Fin d → ZMod L) × Fin d → ℂ),
+    (∀ p, ‖β' p‖ ≤ θ) → (∀ l, ‖t' l‖ ≤ θ) → AgreesOnCube h β t β' t' → ∀ Ω E',
+    IsSectorGroundState (neutralProj b (hypercubicTorus L d) o (staggering hL c))
+      (fun x ↦ ∑ c', siteEnergies o e (staggering hL c) M J c' (x c'))
+      (∑ i, latticeTerm b L d ((cubeLift d L).trans r) β' t' i) Ω E' gap →
+    ∀ (A : starQuasiLocal (H.isCommutantNet (r := r))) (Y : Finset (TorusSite 0 d)) (m : ℕ),
+      (A : ConfigL2 (TorusSite 0 d) (κ × Finset n) →L[ℂ] _) ∈ (neutralNet b
+        (hypercubicTorus 0 d) (mem_rankStrings_iff_notMem r) o).region Y →
+      (∀ a ∈ Y, cubeNorm (siteBase a) ≤ m) → m + 1 ≤ k →
+      ‖vectorFunctional (embedL2 (liftConfig n d L o c) Ω)
+          (A : ConfigL2 (TorusSite 0 d) (κ × Finset n) →L[ℂ] _) - ω A‖ ≤
+        2 * cubeError d (cubeRate d gap (2 * θ * Fintype.card n)) m k * ‖A‖
+  /-- **It is a ground state with a gap of the infinite lattice**: it is invariant under the
+  dynamics, which is implemented by a strongly continuous unitary group in the Hilbert space of
+  `ω`, and the generator of this group is a self-adjoint operator with `0` as a simple eigenvalue
+  and the rest of its spectrum in `[gap, ∞)`. -/
+  isGappedOperator : ∃ hω : IsStateFlow ω fun s ↦ (StarAlgHom.ofClass
+      (limitDynamics H.isCommutantNet (H.isUniform_infiniteInteraction hr β t hβ ht)
+        (H.hasLocalParts c).isOnSite s) :
+          starQuasiLocal (H.isCommutantNet (r := r)) →⋆ₐ[ℂ] _).toAlgHom.toLinearMap,
+    IsGappedOperator hω.unitaryFlow.generator 0 gap
+
+variable {ω}
+
+/-- There is only one such state. -/
+theorem IsLimitState.unique {H : IsQuarkSector b d f o e M J θ gap} {hβ : ∀ p, ‖β p‖ ≤ θ}
+    {ht : ∀ l, ‖t l‖ ≤ θ} {ω ω' : starQuasiLocal (H.isCommutantNet (r := r)) →ₚ[ℂ] ℂ}
+    (h : H.IsLimitState c hr ω hβ ht) (h' : H.IsLimitState c hr ω' hβ ht) : ω = ω' := by
+  refine DFunLike.ext _ _ fun A ↦ ?_
+  have hc : ∀ ω : starQuasiLocal (H.isCommutantNet (r := r)) →ₚ[ℂ] ℂ, Continuous ω := fun ω ↦
+    map_continuous ω
+  have hdense : Dense {A : starQuasiLocal (H.isCommutantNet (r := r)) | ∃ Y,
+      (A : ConfigL2 (TorusSite 0 d) (κ × Finset n) →L[ℂ] _) ∈ (neutralNet b (hypercubicTorus 0 d)
+        (mem_rankStrings_iff_notMem r) o).region Y} := fun A ↦
+    Metric.mem_closure_iff.2 fun η hη ↦ by
+      obtain ⟨Y, B, hB, hAB⟩ := exists_norm_sub_lt (H.isCommutantNet (r := r)) A.property hη
+      exact ⟨⟨B, mem_starQuasiLocal_of_mem_region _ hB⟩, ⟨Y, hB⟩, by rwa [dist_eq_norm]⟩
+  refine hdense.induction (P := fun A ↦ ω A = ω' A) ?_ (isClosed_eq (hc ω) (hc ω')) A
+  rintro A ⟨Y, hA⟩
+  obtain ⟨m, hm⟩ := exists_siteNorm_le Y
+  rw [← sub_eq_zero, ← norm_le_zero_iff]
+  have h1 : Tendsto (fun k ↦ 4 * cubeError d (cubeRate d gap (2 * θ * Fintype.card n)) m k * ‖A‖)
+      atTop (𝓝 0) := by
+    simpa using ((tendsto_cubeError (d := d) (cubeRate_pos (d := d) H.gap_pos
+      (2 * θ * Fintype.card n)) m).const_mul 4).mul_const ‖A‖
+  refine ge_of_tendsto h1 ?_
+  filter_upwards [eventually_ge_atTop (m + 1)] with k hk
+  have hβ' : ∀ p, ‖liftPlaquettes (2 * k + 4) β p‖ ≤ θ := fun p ↦ hβ _
+  have ht' : ∀ l, ‖liftHops (2 * k + 4) t l‖ ≤ θ := fun l ↦ ht _
+  obtain ⟨Ω, E, hΩ⟩ := H.exists_groundState (by omega) (two_dvd_two_mul_add k) c
+    ((cubeLift d (2 * k + 4)).trans r) hβ' ht' Finset.univ
+  have h2 := fun {ω} (hω : H.IsLimitState c hr ω hβ ht) ↦ hω.norm_sub_le (2 * k + 4) (by omega)
+    (two_dvd_two_mul_add k) k (cubeFits_two_mul_add k) _ _ hβ' ht' (agreesOnCube_lift _ β t) Ω E hΩ
+      A Y m hA hm hk
+  have h3 := norm_sub_le_norm_sub_add_norm_sub (ω A) (vectorFunctional
+    (embedL2 (liftConfig n d (2 * k + 4) o c) Ω)
+      (A : ConfigL2 (TorusSite 0 d) (κ × Finset n) →L[ℂ] _)) (ω' A)
+  have h4 := h2 h
+  rw [norm_sub_rev] at h4
+  linarith [h2 h']
+
 /-- **One limit state.** Let quarks at half filling have the gap `gap` on the neutral
 gauge-invariant states of all tori of even period, for all plaquettes and hops of size at most `θ`.
-For such couplings on `ℤ^d`, `d ≥ 1`, which may depend on the place, there is one state `ω` of the
-C*-algebra of the neutral gauge-invariant local operators with the following properties.
-
-* The ground state on every torus of even period `L ≥ 3`, with any couplings of size at most `θ`
-  that agree with those of `ℤ^d` in the cube with the coordinates `-k, …, k`, has on the operators
-  at a distance at most `m < k` from the origin the mean values of `ω`, up to an error that decays
-  exponentially with `k` and does not depend on `L`. No subsequence is chosen.
-* `ω` is invariant under the dynamics of the infinite lattice, which is implemented by a strongly
-  continuous unitary group in the Hilbert space of `ω`, and the generator of this group is a
-  self-adjoint operator with `0` as a simple eigenvalue and the rest of its spectrum in
-  `[gap, ∞)`. -/
-theorem exists_limitState [Countable κ] (hd : 0 < d) (hβ : ∀ p, ‖β p‖ ≤ θ)
+For such couplings on `ℤ^d`, `d ≥ 1`, which may depend on the place, the ground states of the tori
+have one limit `ω` on the C*-algebra of the neutral gauge-invariant local operators, and `ω` is a
+ground state with the gap `gap` of the infinite lattice. -/
+theorem existsUnique_limitState [Countable κ] (hd : 0 < d) (hβ : ∀ p, ‖β p‖ ≤ θ)
     (ht : ∀ l, ‖t l‖ ≤ θ) :
-    ∃ ω : starQuasiLocal (H.isCommutantNet (r := r)) →ₚ[ℂ] ℂ, ω 1 = 1 ∧
-      (∀ (L : ℕ) [NeZero L] (_ : 3 ≤ L) (hL : 2 ∣ L) (k : ℕ) (h : CubeFits k L)
-        (β' : PlaquetteIndex L d → ℂ) (t' : (Fin d → ZMod L) × Fin d → ℂ),
-        (∀ p, ‖β' p‖ ≤ θ) → (∀ l, ‖t' l‖ ≤ θ) → AgreesOnCube h β t β' t' → ∀ Ω E',
-        IsSectorGroundState (neutralProj b (hypercubicTorus L d) o (staggering hL c))
-          (fun x ↦ ∑ c', siteEnergies o e (staggering hL c) M J c' (x c'))
-          (∑ i, latticeTerm b L d ((cubeLift d L).trans r) β' t' i) Ω E' gap →
-        ∀ (A : starQuasiLocal (H.isCommutantNet (r := r))) (Y : Finset (TorusSite 0 d)) (m : ℕ),
-          (A : ConfigL2 (TorusSite 0 d) (κ × Finset n) →L[ℂ] _) ∈ (neutralNet b
-            (hypercubicTorus 0 d) (mem_rankStrings_iff_notMem r) o).region Y →
-          (∀ a ∈ Y, cubeNorm (siteBase a) ≤ m) → m + 1 ≤ k →
-          ‖vectorFunctional (embedL2 (liftConfig n d L o c) Ω)
-              (A : ConfigL2 (TorusSite 0 d) (κ × Finset n) →L[ℂ] _) - ω A‖ ≤
-            2 * cubeError d (cubeRate d gap (2 * θ * Fintype.card n)) m k * ‖A‖) ∧
-      ∃ hω : IsStateFlow ω fun s ↦ (StarAlgHom.ofClass (limitDynamics H.isCommutantNet
-          (H.isUniform_infiniteInteraction hr β t hβ ht) (H.hasLocalParts c).isOnSite s) :
-            starQuasiLocal (H.isCommutantNet (r := r)) →⋆ₐ[ℂ] _).toAlgHom.toLinearMap,
-        IsGappedOperator hω.unitaryFlow.generator 0 gap := by
+    ∃! ω : starQuasiLocal (H.isCommutantNet (r := r)) →ₚ[ℂ] ℂ, H.IsLimitState c hr ω hβ ht := by
   choose φ E hφ using H.exists_isCubeState c hr β t hβ ht
   have hs := H.isLocalVacuumSequence c hr hd hβ ht hφ
   obtain ⟨ω, h1, hω⟩ := hs.exists_state (H.isCommutantNet (r := r))
-  refine ⟨ω, h1, ?_, hs.isStateFlow (H.isUniform_infiniteInteraction hr β t hβ ht)
-    (H.hasLocalParts c) hω, hs.isGappedOperator
-      (H.isUniform_infiniteInteraction hr β t hβ ht) (H.hasLocalParts c) hω H.gap_pos⟩
+  refine existsUnique_of_exists_of_unique ⟨ω, h1, ?_,
+    hs.isStateFlow (H.isUniform_infiniteInteraction hr β t hβ ht) (H.hasLocalParts c) hω,
+    hs.isGappedOperator (H.isUniform_infiniteInteraction hr β t hβ ht) (H.hasLocalParts c) hω
+      H.gap_pos⟩ fun _ _ h h' ↦ h.unique c hr h'
   intro L _ hL3 hL k h β' t' hβ' ht' hag Ω E' hΩ A Y m hA hY hk
   have h2 := (hφ k).norm_sub_le c hr hd hL3 h hL hβ' ht' hag (Finset.subset_univ _) hΩ hA hY hk
   have h3 := IsLocalVacuumSequence.norm_state_sub_le hω (A := A) (k := k) fun k' hk' ↦
