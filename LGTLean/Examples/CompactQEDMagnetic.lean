@@ -15,14 +15,17 @@ an imaginary vector. Poisson summation then gives the second form of the average
 of plaquettes (`LGT.CompactQED.electricMean_signCosh`), and of the average with an additional factor
 `|N_k|²` (`LGT.CompactQED.electricMean_signCosh_mul_norm_mode_sq`).
 
-**Local fix (sign of the phase):** the modes of the half shift are `(1/2L) e^{+ip·k}`; the source
-has `e^{-ip·k}`. For real parameters the printed form at `p` is the average at `-p`
+**Local fix (sign of the phase):** the modes of the half shift (`LGT.CompactQED.halfMode`, used in
+`LGT.CompactQED.electricMean_signCosh` and `LGT.CompactQED.electricMean_signCosh_mul_norm_mode_sq`)
+are `(1/2L) e^{+ip·k}`; the source (arXiv:2006.10038v2, lines 315, 811 and 842) has `e^{-ip·k}`.
+For real parameters the printed form at `p` is the average at `-p`
 (`LGT.CompactQED.shiftedMean_printedHalfMode`), so that the magnetic energy is not affected
 (`LGT.CompactQED.sum_shiftedMean_printedHalfMode`). See
 `docs/paper-gaps/bezc20_half_shift_phase.tex`.
 
-**Local fix (missing term):** the source omits the term `1/(2πγ_k) ⟨Π (-1)^{N_p} cosh(…)⟩` of the
-second formula. The printed form holds only if this average vanishes
+**Local fix (missing term):** in `LGT.CompactQED.electricMean_signCosh_mul_norm_mode_sq`, the
+source (arXiv:2006.10038v2, lines 888–891) omits the term `1/(2πγ_k) ⟨Π (-1)^{N_p} cosh(…)⟩`.
+The printed form holds only if this average vanishes
 (`LGT.CompactQED.electricMean_signCosh_mul_eq_printed_iff`), and it is false for all real parameters
 (`LGT.CompactQED.electricMean_sign_mul_ne_printed`). See
 `docs/paper-gaps/bezc20_magnetic_second_moment.tex`.
@@ -50,9 +53,7 @@ def loopCoeff (r : ZMod L × ZMod L → ℝ) (C : Finset (ZMod L × ZMod L)) (k 
   (L : ℂ)⁻¹ * r k * ∑ p ∈ C, conj (wave k p)
 
 /-- The modes `½^C_k = (1/2L) Σ_{p ∈ C} e^{ik·p}` of the vector equal to `½` on `C`.
-
-**Local fix (sign of the phase):** arXiv:2006.10038v2, lines 315, 811 and 842, has `e^{-ik·p}`; see
-`docs/paper-gaps/bezc20_half_shift_phase.tex`. -/
+Source: arXiv:2006.10038v2, lines 315, 811 and 842. -/
 def halfMode (C : Finset (ZMod L × ZMod L)) (k : ZMod L × ZMod L) : ℂ :=
   1 / (2 * L) * ∑ p ∈ C, wave k p
 
@@ -319,9 +320,7 @@ weight,
 `⟨Π_{p ∈ C} (-1)^{N_p} |N_k|² cosh(π Σ Re(N b))⟩ =
   1/(2πγ_k) ⟨Π_{p ∈ C} (-1)^{N_p} cosh(π Σ Re(N b))⟩
   - γ_k⁻² ⟨cos θ (|A_k|² - ¼|b_k|²) + sin θ Re(A_k b_k)⟩'`, `θ = π Σ γ⁻¹ Re(A b)`.
-
-**Local fix (missing term):** arXiv:2006.10038v2, lines 888–891, omits the first term; see
-`docs/paper-gaps/bezc20_magnetic_second_moment.tex`. -/
+Source: arXiv:2006.10038v2, lines 888–891. -/
 theorem electricMean_signCosh_mul_norm_mode_sq (hγ : ∀ k, γ (-k) = γ k) (h0 : ∀ k ≠ 0, 0 < γ k)
     (hr : ∀ k, r (-k) = r k) (ε : ZMod L × ZMod L → ℝ) (C : Finset (ZMod L × ZMod L))
     {k : ZMod L × ZMod L} (hk : k ≠ 0) :

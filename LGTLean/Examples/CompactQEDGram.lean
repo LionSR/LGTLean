@@ -22,9 +22,10 @@ even `γ^I` and real `ε` (`LGT.CompactQED.gram_eq`): with `r_k = γ_k^I / γ_k^
   [(1 - r_k²)(1 - r_{k'}²) + 4 r_k r_{k'} + 2i r_k (1 - r_{k'}²) - 2i (1 - r_k²) r_{k'}]
   + δ_{kk'} (…)`.
 
-**Local fix (sign):** the source has `- 4 r_k r_{k'}`. The diagonal term `δ_{kk'} (…)` is the
-printed one. Without static charges the printed formula is false at `k = k'` whenever `γ_k^I ≠ 0`
-(`LGT.CompactQED.gram_ne_printed`). See `docs/paper-gaps/bezc20_gram_matrix_sign.tex`.
+**Local fix (sign):** in `LGT.CompactQED.gram_eq`, the source (arXiv:2006.10038v2, line 903) has
+`- 4 r_k r_{k'}`. The diagonal term `δ_{kk'} (…)` is the printed one. Without static charges the
+printed formula is false at `k = k'` whenever `γ_k^I ≠ 0` (`LGT.CompactQED.gram_ne_printed`). See
+`docs/paper-gaps/bezc20_gram_matrix_sign.tex`.
 
 Source: Bender, Emonts, Zohar and Cirac, arXiv:2006.10038v2, lines 180–222 (the
 states), 489–497 (the projection) and 898–907 (the Gram matrix).
@@ -688,10 +689,7 @@ theorem exists_scalarProduct_eq (hg : ∀ k, g (-k) = g k) (hh : ∀ k, h (-k) =
 /-- **The Gram matrix of the tangent vectors**, with `r_k = γ_k^I / γ_k^R`:
 `G_{kk'} = (π²/4) m_k m_k' (⟨|N_k|² |N_k'|²⟩ - ⟨|N_k|²⟩ ⟨|N_k'|²⟩)
   [(1 - r²)(1 - r'²) + 4 r r' + 2i r (1 - r'²) - 2i (1 - r²) r'] + δ_{kk'} (…)`,
-where `δ` refers to the classes `{k, -k}`.
-
-**Local fix (sign):** arXiv:2006.10038v2, line 903, has `- 4 r r'`; see
-`docs/paper-gaps/bezc20_gram_matrix_sign.tex`. -/
+where `δ` refers to the classes `{k, -k}`. Source: arXiv:2006.10038v2, lines 898–907. -/
 theorem gram_eq (hg : ∀ k, g (-k) = g k) (hh : ∀ k, h (-k) = h k) (h0 : ∀ k ≠ 0, 0 < g k)
     (ε : ZMod L × ZMod L → ℝ) {k k' : ZMod L × ZMod L} (hk : k ≠ 0) (hk' : k' ≠ 0) :
     gram g h ε k k' = π ^ 2 / 4 * mult k * mult k' *

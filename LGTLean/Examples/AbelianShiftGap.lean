@@ -37,18 +37,16 @@ namespace ProductVacuum
 variable {E : Type*} [Fintype E] [DecidableEq E] {X : E → Type*} [∀ e, Fintype (X e)]
   [∀ e, DecidableEq (X e)] {o : Config X} {Q : Type*} [AddCommGroup Q]
 
-/-- **The gap of a dressed vacuum among the neutral states**, as an inequality of quadratic forms:
-`H ≥ E₀ + δ m (1 - |χ⟩⟨χ|)` on the functions supported on the neutral configurations, if `H`
-preserves the charge and the neutral configurations other than the vacuum have at least `m` excited
-sites. -/
-theorem IsDressedVacuum.le_re_dotProduct_of_neutral {H : Matrix (Config X) (Config X) ℂ} {δ : ℝ}
+/-- A spectral lower bound on the neutral sector gives the corresponding
+quadratic form bound on the whole sector, with the ground projection removed. -/
+theorem IsDressedVacuum.le_re_dotProduct_of_charge_gap {H : Matrix (Config X) (Config X) ℂ} {δ : ℝ}
     {q : Config X → Q} {E₀ : ℂ} {ψ : Config X → ℂ} (h : IsDressedVacuum o H δ q E₀ ψ)
-    (hH : H.IsHermitian) (hq : ∀ x y, H x y ≠ 0 → q x = q y) {m : ℕ}
-    (hm : ∀ x, q x = 0 → x ≠ o → m ≤ (excited o x).card) {χ : EuclideanSpace ℂ (Config X)}
+    (hH : H.IsHermitian) (hq : ∀ x y, H x y ≠ 0 → q x = q y)
+    {γ : ℝ} (hγ : HasGapOfCharge H q 0 E₀ γ) {χ : EuclideanSpace ℂ (Config X)}
     (hχ : ‖χ‖ = 1) (hspan : groundSpace H E₀.re = Submodule.span ℂ {χ}) (φ : Config X → ℂ)
     (hφ : ∀ x, q x ≠ 0 → φ x = 0) :
     E₀.re * ‖WithLp.toLp 2 φ‖ ^ 2 +
-        δ * m * (‖WithLp.toLp 2 φ‖ ^ 2 - ‖star (WithLp.ofLp χ) ⬝ᵥ φ‖ ^ 2) ≤
+        γ * (‖WithLp.toLp 2 φ‖ ^ 2 - ‖star (WithLp.ofLp χ) ⬝ᵥ φ‖ ^ 2) ≤
       (star φ ⬝ᵥ (H *ᵥ φ)).re := by
   classical
   have hE := h.ofReal_re hH
@@ -126,7 +124,7 @@ theorem IsDressedVacuum.le_re_dotProduct_of_neutral {H : Matrix (Config X) (Conf
       refine hinj _ _ ?_
       rw [← hmul, WithLp.ofLp_smul, hsmul, hsmul, hsmul, hχext, Matrix.mulVec_smul, hχeig,
         smul_comm]
-  have hgapN : IsGapped HN E₀.re (δ * m) := by
+  have hgapN : IsGapped HN E₀.re γ := by
     refine ⟨?_, fun μ hμ ↦ ?_⟩
     · rw [hspanN, Ne, Submodule.span_singleton_eq_bot]
       exact fun h0 ↦ by simp [h0] at hχN1
@@ -139,7 +137,7 @@ theorem IsDressedVacuum.le_re_dotProduct_of_neutral {H : Matrix (Config X) (Conf
       · exact Or.inl (hne.trans hE.symm)
       · refine Or.inr ?_
         rw [← h2, Complex.real_le_real]
-        refine h.charge_gap 0 m hm μ (ext (WithLp.ofLp v)) (fun h0 ↦ hv.2 ?_) ?_
+        refine hγ μ (ext (WithLp.ofLp v)) (fun h0 ↦ hv.2 ?_) ?_
           (hext0 _) hne
         · refine WithLp.ofLp_injective 2 (hinj _ _ (h0.trans ?_))
           funext x
@@ -157,6 +155,21 @@ theorem IsDressedVacuum.le_re_dotProduct_of_neutral {H : Matrix (Config X) (Conf
       simp [hφ x hx]).trans ?_).symm
     exact Finset.sum_congr rfl fun x _ ↦ by rw [hext1]; rfl
   rwa [h3, h4] at key
+
+/-- **The gap of a dressed vacuum among the neutral states**, as an inequality of quadratic forms:
+`H ≥ E₀ + δ m (1 - |χ⟩⟨χ|)` on the functions supported on the neutral configurations, if `H`
+preserves the charge and the neutral configurations other than the vacuum have at least `m` excited
+sites. -/
+theorem IsDressedVacuum.le_re_dotProduct_of_neutral {H : Matrix (Config X) (Config X) ℂ} {δ : ℝ}
+    {q : Config X → Q} {E₀ : ℂ} {ψ : Config X → ℂ} (h : IsDressedVacuum o H δ q E₀ ψ)
+    (hH : H.IsHermitian) (hq : ∀ x y, H x y ≠ 0 → q x = q y) {m : ℕ}
+    (hm : ∀ x, q x = 0 → x ≠ o → m ≤ (excited o x).card) {χ : EuclideanSpace ℂ (Config X)}
+    (hχ : ‖χ‖ = 1) (hspan : groundSpace H E₀.re = Submodule.span ℂ {χ}) (φ : Config X → ℂ)
+    (hφ : ∀ x, q x ≠ 0 → φ x = 0) :
+    E₀.re * ‖WithLp.toLp 2 φ‖ ^ 2 +
+        δ * m * (‖WithLp.toLp 2 φ‖ ^ 2 - ‖star (WithLp.ofLp χ) ⬝ᵥ φ‖ ^ 2) ≤
+      (star φ ⬝ᵥ (H *ᵥ φ)).re :=
+  h.le_re_dotProduct_of_charge_gap hH hq (h.charge_gap 0 m hm) hχ hspan φ hφ
 
 end ProductVacuum
 
@@ -245,42 +258,45 @@ theorem diagonal_add_sum_plaquetteShift {K : Finset F} {w : P → E → F} {c : 
     simp [ProductVacuum.energy]
   · rw [ite_eq_right h, ite_eq_right fun h' ↦ h (hu h'.symm)]
 
+/-- The support of an oriented plaquette shift. -/
+def plaquetteShiftSupport (w : P → E → F) (i : P × Bool) : Finset E :=
+  Finset.univ.filter fun e ↦ (if i.2 then w i.1 else -w i.1) e ≠ 0
+
+omit [DecidableEq E] [Fintype P] in
+/-- Both signs have the same support. -/
+theorem mem_plaquetteShiftSupport {w : P → E → F} {i : P × Bool} {e : E} :
+    e ∈ plaquetteShiftSupport w i ↔ w i.1 e ≠ 0 := by
+  obtain ⟨p, b⟩ := i
+  cases b <;> simp [plaquetteShiftSupport]
+
 variable [DecidableEq V] (Λ : Lattice V E)
 
-/-- **A truncated abelian theory is a perturbation by shifts of closed fluxes.** Let the electric
-energy be `Σ_e f(l_e)` with `f(0) = 0` and `f ≥ Δ > 0` on the other fluxes of `K`, and let the
-shifts `w_p` be divergence free, with at most `k` links each and at most `d` of them at any link.
-Let a nonzero closed flux occupy at least `m` links. If
-`2 d |c| (q^k + (1 + 2 τ) q^{k-1} m τ) ≤ Δ m τ`, `q = 1 + τ + τ²`, the theory is a perturbation by
-shifts with the divergence as the charge. -/
-theorem isShiftPerturbation_plaquettes {K : Finset F} (h0 : 0 ∈ K) {w : P → E → F} {c : ℝ}
-    {f : F → ℝ} {Δ τ : ℝ} {k d m : ℕ} (hf0 : f 0 = 0) (hf : ∀ a ∈ K, a ≠ 0 → Δ ≤ f a) (hΔ : 0 < Δ)
+/-- The geometry and the selection rules of the shifts do not require a
+smallness hypothesis on the coefficient of the magnetic energy. -/
+theorem isShiftFamily_plaquettes {K : Finset F} (h0 : 0 ∈ K) {w : P → E → F} {c : ℝ}
+    {f : F → ℝ} {Δ : ℝ} {k d m : ℕ} (hf0 : f 0 = 0) (hf : ∀ a ∈ K, a ≠ 0 → Δ ≤ f a) (hΔ : 0 < Δ)
     (hwdiv : ∀ p, Λ.IsDivergenceFree (w p))
     (hwk : ∀ p, (Finset.univ.filter fun e ↦ w p e ≠ 0).card ≤ k) (hk : 1 ≤ k)
     (hwd : ∀ e, (Finset.univ.filter fun p ↦ w p e ≠ 0).card ≤ d)
     (hm : ∀ l : E → F, Λ.IsDivergenceFree l → l ≠ 0 →
-      m ≤ (Finset.univ.filter fun e ↦ l e ≠ 0).card) (hm1 : 1 ≤ m) (hτ : 0 < τ)
-    (hweak : 2 * d * |c| * ((1 + τ * (1 + τ)) ^ k +
-      (1 + 2 * τ) * (1 + τ * (1 + τ)) ^ (k - 1) * (m * τ)) ≤ Δ * (m * τ)) :
-    ProductVacuum.IsShiftPerturbation (fun _ : E ↦ (⟨0, h0⟩ : K)) (fun _ a ↦ f a)
-      (fun i : P × Bool ↦ Finset.univ.filter fun e ↦ (if i.2 then w i.1 else -w i.1) e ≠ 0)
-      (plaquetteShift K c w) (fun x ↦ Λ.divergence fun e ↦ (x e : F)) Δ |c| τ k (2 * d) m where
+      m ≤ (Finset.univ.filter fun e ↦ l e ≠ 0).card) (hm1 : 1 ≤ m) :
+    ProductVacuum.IsShiftFamily (fun _ : E ↦ (⟨0, h0⟩ : K)) (fun _ a ↦ f a)
+      (plaquetteShiftSupport w)
+      (plaquetteShift K c w) (fun x ↦ Λ.divergence fun e ↦ (x e : F)) Δ |c| k (2 * d) m where
   energy_vacuum _ := hf0
   le_energy e a ha := hf a a.property fun h ↦ ha (Subtype.ext h)
   gap_pos := hΔ
   isShift i := isShift_shiftMatrix K _ c
   nonneg := abs_nonneg c
-  card_support_le := fun ⟨p, b⟩ ↦ by
-    cases b
-    · simpa using hwk p
-    · simpa using hwk p
+  card_support_le i := by
+    refine le_trans (Finset.card_le_card ?_) (hwk i.1)
+    exact fun _ he ↦ Finset.mem_filter.mpr ⟨Finset.mem_univ _, mem_plaquetteShiftSupport.mp he⟩
   one_le := hk
   card_terms_le e := by
-    have h1 : (Finset.univ.filter fun i : P × Bool ↦ e ∈ Finset.univ.filter fun e ↦
-        (if i.2 then w i.1 else -w i.1) e ≠ 0) =
+    have h1 : (Finset.univ.filter fun i : P × Bool ↦ e ∈ plaquetteShiftSupport w i) =
         (Finset.univ.filter fun p ↦ w p e ≠ 0) ×ˢ Finset.univ := by
-      ext ⟨p, b⟩
-      cases b <;> simp
+      ext i
+      simp [mem_plaquetteShiftSupport]
     rw [h1, Finset.card_product, Finset.card_univ, Fintype.card_bool, mul_comm]
     exact Nat.mul_le_mul_left 2 (hwd e)
   charge_join x y hxy := by
@@ -312,6 +328,26 @@ theorem isShiftPerturbation_plaquettes {K : Finset F} (h0 : 0 ∈ K) {w : P → 
     · rw [ProductVacuum.mem_excited]
       exact fun h ↦ (Finset.mem_filter.1 he).2 (congrArg Subtype.val h)
   one_le_card := hm1
+
+/-- **A truncated abelian theory is a perturbation by shifts of closed fluxes.** Let the electric
+energy be `Σ_e f(l_e)` with `f(0) = 0` and `f ≥ Δ > 0` on the other fluxes of `K`, and let the
+shifts `w_p` be divergence free, with at most `k` links each and at most `d` of them at any link.
+Let a nonzero closed flux occupy at least `m` links. If
+`2 d |c| (q^k + (1 + 2 τ) q^{k-1} m τ) ≤ Δ m τ`, `q = 1 + τ + τ²`, the theory is a perturbation by
+shifts with the divergence as the charge. -/
+theorem isShiftPerturbation_plaquettes {K : Finset F} (h0 : 0 ∈ K) {w : P → E → F} {c : ℝ}
+    {f : F → ℝ} {Δ τ : ℝ} {k d m : ℕ} (hf0 : f 0 = 0) (hf : ∀ a ∈ K, a ≠ 0 → Δ ≤ f a) (hΔ : 0 < Δ)
+    (hwdiv : ∀ p, Λ.IsDivergenceFree (w p))
+    (hwk : ∀ p, (Finset.univ.filter fun e ↦ w p e ≠ 0).card ≤ k) (hk : 1 ≤ k)
+    (hwd : ∀ e, (Finset.univ.filter fun p ↦ w p e ≠ 0).card ≤ d)
+    (hm : ∀ l : E → F, Λ.IsDivergenceFree l → l ≠ 0 →
+      m ≤ (Finset.univ.filter fun e ↦ l e ≠ 0).card) (hm1 : 1 ≤ m) (hτ : 0 < τ)
+    (hweak : 2 * d * |c| * ((1 + τ * (1 + τ)) ^ k +
+      (1 + 2 * τ) * (1 + τ * (1 + τ)) ^ (k - 1) * (m * τ)) ≤ Δ * (m * τ)) :
+    ProductVacuum.IsShiftPerturbation (fun _ : E ↦ (⟨0, h0⟩ : K)) (fun _ a ↦ f a)
+      (fun i : P × Bool ↦ Finset.univ.filter fun e ↦ (if i.2 then w i.1 else -w i.1) e ≠ 0)
+      (plaquetteShift K c w) (fun x ↦ Λ.divergence fun e ↦ (x e : F)) Δ |c| τ k (2 * d) m where
+  toIsShiftFamily := isShiftFamily_plaquettes Λ h0 hf0 hf hΔ hwdiv hwk hk hwd hm hm1
   pos := hτ
   weak := by
     push_cast
