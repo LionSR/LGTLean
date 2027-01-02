@@ -8,11 +8,24 @@ import Mathlib.Data.Nat.Choose.Sum
 import Mathlib.Algebra.Ring.Parity
 
 /-!
-# The parity correction in the neutral pattern count
+# The weight of a neutral defect pattern as a signed sum
+
+The natural number `pattern q k` is defined by cases: `(q - 1) ^ k + (q - 1)` for even `k` and
+`(q - 1) ^ k - (q - 1)` for odd `k`. It is `q` times the number of `k`-tuples of nontrivial
+elements with product one in a group of order `q`. For `q ≥ 1` its image in any commutative ring
+is
+
+    (q - 1) ^ k + (q - 1) (-1) ^ k.
+
+## Main results
+
+* `ManyBody.Syndrome.pattern_formula`: this identity.
 -/
 
 namespace ManyBody.Syndrome
 
+/-- For `q ≥ 1`, the image of `pattern q k` in a commutative ring is
+`(q - 1) ^ k + (q - 1) (-1) ^ k`. -/
 theorem pattern_formula {K : Type*} [CommRing K] {q : ℕ} (hq : 0 < q) (k : ℕ) :
     (pattern q k : K) = ((q : K) - 1) ^ k + (q - 1) * (-1) ^ k := by
   unfold pattern

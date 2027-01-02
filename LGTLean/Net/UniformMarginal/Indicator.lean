@@ -6,11 +6,29 @@ Authors: LGTLean contributors
 import LGTLean.Net.UniformMarginal.Transition
 
 /-!
-# Counting overlaps of fibres of an indicator vector
+# Sums of basis vectors with a uniform marginal
 
-For a superposition of distinct basis states with all coefficients one,
-a uniform marginal forces every local label to occur and rules out any
-collision on the complementary coordinates.
+Let `V` be a finite set of sites with product basis `Config X`, let `P` be a property of
+configurations, and let `indicatorWave P` be the unnormalized sum of the basis vectors with this
+property. Let `D` be a set of sites. The entry at `(a, b)` of the partial trace of this state onto
+`D` is the number of configurations `c` of the other sites for which both `(a, c)` and `(b, c)`
+have the property `P`.
+
+Suppose that the marginal on `D` is uniform, a multiple of the identity
+(`UniformMarginal X D (indicatorWave P)`). Then
+
+* two configurations with the property `P` that agree outside `D` are equal;
+* if `P` holds for at least one configuration, then every configuration of `D` is the restriction
+  of a configuration with the property `P`.
+
+## Main definitions
+
+* `ManyBody.indicatorWave`.
+
+## Main results
+
+* `ManyBody.UniformMarginal.no_collision`, `ManyBody.UniformMarginal.full_support`: the two
+  statements above.
 -/
 
 open Matrix Finset
@@ -27,9 +45,11 @@ variable {V : Type*} [Fintype V] [DecidableEq V] {X : V → Type*}
 local notation "𝓚" => EuclideanSpace ℂ (Config X)
 
 open scoped Classical in
-/-- The unnormalized sum of the basis vectors with the indicated property. -/
+/-- The unnormalized sum of the basis vectors with the property `P`: the function with value one
+where `P` holds and zero elsewhere. -/
 def indicatorWave {α : Type*} (P : α → Prop) (x : α) : ℂ := if P x then 1 else 0
 
+/-- The indicator vector is nonzero at `x` exactly when `P x` holds. -/
 theorem indicatorWave_ne_zero {α : Type*} {P : α → Prop} {x : α} :
     indicatorWave P x ≠ 0 ↔ P x := by
   classical
@@ -38,6 +58,9 @@ theorem indicatorWave_ne_zero {α : Type*} {P : α → Prop} {x : α} :
 variable {P : Config X → Prop}
 
 omit [∀ v, DecidableEq (X v)] in
+/-- The entry at `(a, b)` of the partial trace onto `D` of the state `indicatorWave P` is nonzero
+exactly when for some configuration `c` of the other sites both `(a, c)` and `(b, c)` have the
+property `P`. -/
 theorem indicatorWave_entry {a b : RegionConfig X D} :
     regionMatrix (vecMulVec (indicatorWave P) (star (indicatorWave P))) D a b ≠ 0 ↔
       ∃ c : ComplConfig X D, P ((cutEquiv X D).symm (a, c)) ∧
@@ -54,6 +77,8 @@ theorem indicatorWave_entry {a b : RegionConfig X D} :
   rw [h, Nat.cast_ne_zero, ← Nat.pos_iff_ne_zero, card_pos]
   simp [Finset.Nonempty, R]
 
+/-- If the indicator vector of `P` has a uniform marginal on `D`, then two configurations with the
+property `P` that agree outside `D` are equal. -/
 theorem UniformMarginal.no_collision (h : UniformMarginal X D (indicatorWave P))
     {x y : Config X} (hx : P x) (hy : P y) (he : ∀ v ∉ D, x v = y v) : x = y := by
   have hc : (cutEquiv X D x).2 = (cutEquiv X D y).2 := cutEquiv_snd_eq_iff.2 he
@@ -65,6 +90,8 @@ theorem UniformMarginal.no_collision (h : UniformMarginal X D (indicatorWave P))
   rw [hc, Prod.mk.eta, Equiv.symm_apply_apply]
   exact hy
 
+/-- If the indicator vector of `P` has a uniform marginal on `D` and `P` holds for some
+configuration, then every configuration of `D` extends to a configuration with the property `P`. -/
 theorem UniformMarginal.full_support (h : UniformMarginal X D (indicatorWave P))
     {x : Config X} (hx : P x) (a : RegionConfig X D) :
     ∃ y : Config X, P y ∧ (cutEquiv X D y).1 = a := by

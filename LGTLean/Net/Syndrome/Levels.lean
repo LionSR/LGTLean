@@ -6,7 +6,21 @@ Authors: LGTLean contributors
 import LGTLean.Net.Syndrome.Pattern
 
 /-!
-# One-site marginal and mean defect count
+# The mean number of defects under one global constraint
+
+Let `p` be weights on a finite type of outcomes and `bad i ⊆ S` the sets of defects, satisfying
+`Neutral p bad S q`: for `R ⊆ S` the weight of the outcomes without a defect in `R` is
+`q ^ (-|R|)` if `R ≠ S`, and `q ^ (1 - |S|)` if `R = S`. This is the distribution of the
+nontrivial charges of a random family in a group of order `q` with product one.
+
+If `S` has at least two sites, each site of `S` is free of a defect with weight `1 / q`, and if
+the weights add up to one the mean number of defects is `|S| (1 - 1 / q)`. Both values are those
+of independent sites.
+
+## Main results
+
+* `ManyBody.Syndrome.Neutral.marginal`: the weight of the absence of a defect at one site.
+* `ManyBody.Syndrome.Neutral.mean`: the mean number of defects.
 -/
 
 open Finset
@@ -16,6 +30,7 @@ namespace ManyBody.Syndrome
 variable {n J : Type*} [Fintype n] [DecidableEq J]
   {p : n → ℝ} {bad : n → Finset J} {S B : Finset J} {q : ℕ}
 
+/-- If `|S| ≥ 2`, the outcomes without a defect at a given site of `S` have total weight `1 / q`. -/
 theorem Neutral.marginal (h : Neutral p bad S q) (hs : 1 < S.card) {j : J} (hj : j ∈ S) :
     ∑ i with j ∉ bad i, p i = (q : ℝ)⁻¹ := by
   have he := h.joint _ (singleton_subset_iff.2 hj)
@@ -28,6 +43,7 @@ theorem Neutral.marginal (h : Neutral p bad S q) (hs : 1 < S.card) {j : J} (hj :
   conv_rhs => lhs; rw [← Nat.sub_add_cancel (show 1 ≤ S.card by omega), pow_succ]
   rw [mul_inv_cancel_right₀ hq.ne']
 
+/-- If `|S| ≥ 2` and the weights add up to one, the mean number of defects is `|S| (1 - 1 / q)`. -/
 theorem Neutral.mean (h : Neutral p bad S q) (hs : 1 < S.card) (ht : ∑ i, p i = 1) :
     ∑ i, (bad i).card * p i = S.card * (1 - (q : ℝ)⁻¹) := by
   have he (i) : (bad i).card * p i =

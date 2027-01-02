@@ -6,10 +6,31 @@ Authors: LGTLean contributors
 import LGTLean.Net.Syndrome.Tiles
 
 /-!
-# Energy concentration from patch tests
+# Few joint successes force many violated checks
 
-The input is any normalized density matrix. At zero discount and
-zero threshold one recovers the probability of the full ground space.
+Let `P q`, for `q` in a finite type `ι`, be commuting orthogonal projections on `ℂⁿ` (`Checks P`),
+and let `H = count P = ∑ q, (1 - P q)`, whose eigenvalues are numbers of violated checks. Let
+`D j`, for `j` in a finite type `J`, be pairwise disjoint sets of checks, and let `clean P R` be
+the subspace on which all checks in `R` are satisfied.
+
+Let `ρ` be a density matrix such that for every `T ⊆ J`
+
+    Re tr (P_{clean P (⋃_{j ∈ T} D j)} ρ) ≤ a ^ |T|.
+
+Then `Re tr (H ρ) ≥ (1 - a) |J|`, and for all natural `k` and all `0 ≤ z ≤ 1`
+
+    z ^ k * Re tr (P_{H ≤ k} ρ) ≤ ((1 - z) a + z) ^ |J|.
+
+With `z = 0` and `k = 0` the second inequality bounds the weight of the kernel of `H` by
+`a ^ |J|`.
+
+In a common eigenbasis of the projections the matrix `ρ` defines a probability distribution on
+sets of failed checks. The hypothesis bounds the probability that given sets `D j` contain no
+failed check, and each of the disjoint sets that does contain one contributes at least one to `H`.
+
+## Main results
+
+* `ManyBody.Syndrome.Checks.concentration`: both inequalities.
 -/
 
 open Finset Matrix
@@ -32,9 +53,12 @@ open LGT
 open scoped ComplexOrder
 
 omit [DecidableEq J] in
-/-- **Joint success bounds force large energy.** The mean is
-bounded below linearly in the number of patches. The second
-conclusion is a family of exponential lower-tail estimates. -/
+/-- **Small joint success probabilities force a large number of violated checks.** Let
+`H = ∑ q, (1 - P q)` for commuting orthogonal projections `P q`, let `D j`, `j ∈ J`, be pairwise
+disjoint sets of checks and let `ρ` be a density matrix in which, for every `T ⊆ J`, all checks in
+`⋃_{j ∈ T} D j` are satisfied with probability at most `a ^ |T|`. Then the mean of `H` is at least
+`(1 - a) |J|`, and the probability of `H ≤ k`, multiplied by `z ^ k`, is at most
+`((1 - z) a + z) ^ |J|` for all `k` and all `0 ≤ z ≤ 1`. -/
 theorem Checks.concentration [Fintype ι] (h : Checks P)
     {H : Module.End ℂ ℋ} (he : H = count P)
     (hρ : ρ.PosSemidef) (ht : ρ.trace = 1)

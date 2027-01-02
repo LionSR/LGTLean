@@ -7,10 +7,24 @@ import LGTLean.Net.Readout.Collision
 import QICLean.Analysis.TraceNorm.PureStateTraceDistance
 
 /-!
-# Trace error forced by an indistinguishable pair
+# The error in reconstructing indistinguishable orthogonal states
 
-The reconstruction rule can be an arbitrary function. It may even
-be nonlinear or depend on the promised input subspace.
+Let `density x = |x⟩⟨x|` for a vector `x` of `ℂᵀ`. The trace distance of the states of two
+orthogonal unit vectors is one. By the triangle inequality every matrix `ρ` has trace distance at
+least `1 / 2` from one of them.
+
+Let `observe` be any function on matrices, such as a partial trace, that takes the same value on
+the states of two orthogonal unit vectors of a subspace `W`. Then for every function `recover`
+from observed values to matrices, linear or not, there is a unit vector `x ∈ W` for which
+
+    traceDistance (recover (observe (density x))) (density x) ≥ 1 / 2.
+
+The function `recover` may depend on `W`.
+
+## Main results
+
+* `ManyBody.Registers.half_error`: the bound for two orthogonal states.
+* `ManyBody.Registers.worst_error`: the bound for a reconstruction.
 -/
 
 open Finset Matrix
@@ -22,7 +36,8 @@ namespace ManyBody.Registers
 
 variable {T B : Type} [Fintype T] [DecidableEq T] {x y : EuclideanSpace ℂ T}
 
-/-- No common estimate is close to two orthogonal pure states. -/
+/-- Every matrix `ρ` has trace distance at least `1 / 2` from `|x⟩⟨x|` or from `|y⟩⟨y|`, if `x`
+and `y` are orthogonal unit vectors. -/
 theorem half_error (hx : ‖x‖ = 1) (hy : ‖y‖ = 1) (ho : ⟪x, y⟫_ℂ = 0) (ρ : Matrix T T ℂ) :
     1 / 2 ≤ traceDistance ρ (density x) ∨ 1 / 2 ≤ traceDistance ρ (density y) := by
   have ht : traceDistance (density x) (density y) = 1 := by
@@ -35,6 +50,9 @@ theorem half_error (hx : ‖x‖ = 1) (hy : ‖y‖ = 1) (ho : ⟪x, y⟫_ℂ = 
   by_contra! he
   linarith
 
+/-- Let the function `observe` take the same value on the states of two orthogonal unit vectors of
+`W`. Then for every function `recover` there is a unit vector `x ∈ W` whose state has trace
+distance at least `1 / 2` from its reconstruction `recover (observe (density x))`. -/
 theorem worst_error {W : Submodule ℂ (EuclideanSpace ℂ T)} (observe : Matrix T T ℂ → B)
     (h : ∃ x ∈ W, ‖x‖ = 1 ∧ ∃ y ∈ W, ‖y‖ = 1 ∧ ⟪x, y⟫_ℂ = 0 ∧
       observe (density x) = observe (density y)) (recover : B → Matrix T T ℂ) :

@@ -6,11 +6,31 @@ Authors: LGTLean contributors
 import LGTLean.Net.Visibility.Mixture
 
 /-!
-# Depth at a prescribed code weight
+# Reaching a weight in a subspace by a unitary circuit of given depth
 
-Maximize over arbitrary separable mixtures of the physical inputs.
-Terminal discarding of additional degrees of freedom is a separate
-model.
+Let `V` be a finite set of sites with product basis `Config X`, and let `Γ` be a circuit geometry,
+which lists the cells on which gates act. For a subspace `Y`, a real number `F` and a depth `d`,
+the proposition `Attains Γ X Y F d` says that there are a unitary circuit `c` of depth at most `d`
+and a normalized finite mixture `ρ` of product states with
+
+    Re tr (P_Y c.op ρ c.opᴴ) ≥ F.
+
+The circuit acts on the sites of the system only; circuits with additional registers that are
+discarded at the end are treated in `LGTLean.Net.Visibility.Dilation.Protocol`.
+
+An upper bound `‖P_W u‖ ^ 2 ≤ B`, with `B ≥ 0`, for all normalized outputs `u` of circuits of depth
+at most `d` on product vectors, for some `W ≥ Y`, implies `F ≤ B`. Conversely a single circuit whose
+normalized output `v` on a product vector satisfies `F ≤ ‖P_Y v‖ ^ 2` proves `Attains Γ X Y F d`.
+
+## Main definitions
+
+* `ManyBody.Visibility.Attains`: the weight `F` in `Y` is reached in depth `d`.
+
+## Main results
+
+* `ManyBody.Visibility.Attains.bound`, `ManyBody.Visibility.Attains.deficit`: upper bounds on `F`.
+* `ManyBody.Visibility.Attains.of_projection`, `ManyBody.Visibility.Attains.of_unitary`:
+  constructions.
 -/
 
 open Finset Matrix ManyBody.SpectralFlow
@@ -35,7 +55,8 @@ variable {Γ : QuantumCircuit.Geometry V} {B F : ℝ}
   {ρ : Matrix (Config X) (Config X) ℂ}
   {Y : Submodule ℂ (EuclideanSpace ℂ (Config X))}
 
-/-- Feasibility at squared weight at least `F` on a subspace. -/
+/-- Some unitary circuit of depth at most `d`, applied to some normalized finite mixture of
+product states, gives a state of weight at least `F` in the subspace `Y`. -/
 def Attains (Γ : QuantumCircuit.Geometry V) (X : V → Type)
     [∀ i, Fintype (X i)] [∀ i, DecidableEq (X i)] (Y : Submodule ℂ (EuclideanSpace ℂ (Config X)))
     (F : ℝ) (d : ℕ) : Prop :=
@@ -43,6 +64,9 @@ def Attains (Γ : QuantumCircuit.Geometry V) (X : V → Type)
     ProductMixture X ρ ∧ ρ.trace = 1 ∧
       F ≤ (Y.starProjectionMatrix * (c.op * ρ * c.opᴴ)).trace.re
 
+/-- Let `Y ≤ W` and `0 ≤ B`. If every unit vector `u` proportional to the output of a circuit of
+depth at most `d` on a product vector satisfies `‖P_W u‖ ^ 2 ≤ B`, then a weight `F` in `Y` that
+is reached in depth `d` is at most `B`. -/
 theorem Attains.bound (hf : Attains Γ X Y F d) (hY : Y ≤ W) (hB : 0 ≤ B)
     (h : ∀ (c : UnitaryCircuit Γ X), c.depth ≤ d →
       ∀ (p : ∀ i, X i → ℂ) (α : ℂ) (u : ℋ),
@@ -51,6 +75,8 @@ theorem Attains.bound (hf : Attains Γ X Y F d) (hY : Y ≤ W) (hB : 0 ≤ B)
   obtain ⟨c, hc, _, hρ, ht, hF⟩ := hf
   exact hF.trans ((mixture hY c hρ hB (h c hc)).probability (output_trace c ht))
 
+/-- If the unit vector `v` is the output of a circuit of depth at most `d` on a product vector and
+`F ≤ ‖P_Y v‖ ^ 2`, then the weight `F` in `Y` is reached in depth `d`. -/
 theorem Attains.of_projection (hF : F ≤ ‖Y.starProjection v‖ ^ 2) (hn : ‖v‖ = 1)
     (c : UnitaryCircuit Γ X) (hc : c.depth ≤ d)
     (p : ∀ i, X i → ℂ) (he : v.ofLp = c.op *ᵥ productVector p) :
@@ -74,12 +100,18 @@ theorem Attains.of_projection (hF : F ≤ ‖Y.starProjection v‖ ^ 2) (hn : �
     ← RCLike.ofReal_pow]
   exact hF
 
+/-- If a unit vector of `Y` is the output of a circuit of depth at most `d` on a product vector,
+then every weight `F ≤ 1` in `Y` is reached in depth `d`. -/
 theorem Attains.of_unitary (hF : F ≤ 1) (hv : v ∈ Y) (hn : ‖v‖ = 1)
     (c : UnitaryCircuit Γ X) (hc : c.depth ≤ d)
     (p : ∀ i, X i → ℂ) (he : v.ofLp = c.op *ᵥ productVector p) :
     Attains Γ X Y F d :=
   .of_projection (by rw [Y.starProjection_eq_self_iff.2 hv, hn, one_pow]; exact hF) hn c hc p he
 
+/-- Let `Y ≤ W` and let `K ≤ C` be real numbers with `C > 0`. If every unit vector `u`
+proportional to the output of a circuit of depth at most `d` on a product vector satisfies
+`K ≤ C (1 - ‖P_W u‖ ^ 2)`, then a weight `F` in `Y` that is reached in depth `d` satisfies
+`K ≤ C (1 - F)`. -/
 theorem Attains.deficit (hf : Attains Γ X Y F d) (hY : Y ≤ W)
     {C K : ℝ} (hc : 0 < C) (hk : K ≤ C)
     (h : ∀ (c : UnitaryCircuit Γ X), c.depth ≤ d →

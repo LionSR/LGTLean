@@ -7,10 +7,32 @@ import LGTLean.Net.Visibility.Flow
 import QICLean.Circuit.Compile.Dilation
 
 /-!
-# Forward cones through changing wire alphabets
+# Forward light cones along one branch of a circuit
 
-Follow a single trajectory of a circuit. The resulting geometric
-bound will be used for the unique trajectory of a unitary dilation.
+A circuit geometry `Γ` on the sites `V` is a family of cells on which gates act, each with a cost.
+A circuit of Kraus gates (`Circuit Γ KrausGate X Z`) is a sequence of layers in which the basis
+labels at the sites may change from layer to layer, and in which a layer may depend on the
+outcomes of the previous ones. A branch `p : c.Index` fixes all outcomes. The forward light cone
+`forward c p S` of a set `S` of input sites follows the layers of this branch in the order in
+which they act; each layer adds its cells that meet the set reached so far. The depth counts the
+layers with a gate of positive cost, along the deepest branch.
+
+* If every cell has at most `a` sites and the cells of cost zero have at most one (`Fan Γ a`),
+  then the cone of `S` has at most `a ^ c.depth * |S|` sites.
+* If every cell has diameter at most `t` and the cells of cost zero have diameter zero
+  (`RangeBound Γ g t`), then the cone of a site `y` lies in the ball of radius `t * c.depth` about
+  `y`.
+
+## Main definitions
+
+* `ManyBody.Visibility.Dilation.forward`: the forward light cone along a branch.
+
+## Main results
+
+* `ManyBody.Visibility.Dilation.forward_source`: the cone of a set is covered by the cones of its
+  sites.
+* `ManyBody.Visibility.Dilation.forward_size`, `ManyBody.Visibility.Dilation.forward_range`: the
+  two bounds.
 -/
 
 open Finset Matrix QuantumCircuit ManyBody.SpectralFlow
@@ -26,18 +48,23 @@ variable {V : Type} [Fintype V] [DecidableEq V] {Γ : QuantumCircuit.Geometry V}
 
 open Circuit
 
-/-- Forward cone along a particular branch. -/
+/-- The forward light cone of a set of input sites along the branch `p` of a circuit. The layers
+are followed in the order in which they act, and each adds its cells that meet the set reached so
+far. -/
 def forward : {X Z : V → Type} → (c : Circuit Γ KrausGate X Z) → c.Index → Finset V → Finset V
   | _, _, done _, _, S => S
   | _, _, step l k, p, S => forward (k p.1) p.2 (l.lightCone S)
 
 omit [Fintype V] in
+/-- The forward light cone is monotone in the set of input sites. -/
 theorem forward_mono : {X Z : V → Type} → (c : Circuit Γ KrausGate X Z) →
     (p : c.Index) → ∀ {S R : Finset V}, S ⊆ R → forward c p S ⊆ forward c p R
   | _, _, done _, _, _, _, h => h
   | _, _, step l k, p, _, _, h => forward_mono (k p.1) p.2 (l.lightCone_mono h)
 
 omit [Fintype V] in
+/-- A site in the forward light cone of `S` lies in the forward light cone of some single site
+`y ∈ S`. -/
 theorem forward_source : {X Z : V → Type} → (c : Circuit Γ KrausGate X Z) →
     (p : c.Index) → ∀ {S : Finset V}, x ∈ forward c p S → ∃ y ∈ S, x ∈ forward c p {y}
   | _, _, done _, _, _, h => ⟨x, h, mem_singleton_self _⟩
@@ -51,6 +78,8 @@ private theorem depth_le [∀ i, Fintype (Y i)] [∀ i, DecidableEq (Y i)] (l : 
     l.depth + (k i).depth ≤ (step l k).depth :=
   Nat.add_le_add_left (le_sup (f := fun j ↦ (k j).depth) (mem_univ i)) _
 
+/-- If all cells have at most `a` sites and the cells of cost zero at most one, then the forward
+light cone of `S` has at most `a ^ c.depth * |S|` sites. -/
 theorem forward_size (h : Fan Γ a) : {X Z : V → Type} → (c : Circuit Γ KrausGate X Z) →
     (p : c.Index) → ∀ S : Finset V, (forward c p S).card ≤ a ^ c.depth * S.card
   | _, _, done _, _, S => by
@@ -61,6 +90,8 @@ theorem forward_size (h : Fan Γ a) : {X Z : V → Type} → (c : Circuit Γ Kra
     rw [← mul_assoc, ← pow_add, add_comm]
     exact Nat.mul_le_mul_right _ (Nat.pow_le_pow_right h.pos (depth_le l k p.1))
 
+/-- If all cells have diameter at most `t` and the cells of cost zero diameter zero, then every
+site in the forward light cone of `y` is at distance at most `t * c.depth` from `y`. -/
 theorem forward_range (h : RangeBound Γ g t) :
     {X Z : V → Type} → (c : Circuit Γ KrausGate X Z) →
     (p : c.Index) → ∀ {x y}, x ∈ forward c p {y} → g.dist y x ≤ t * c.depth

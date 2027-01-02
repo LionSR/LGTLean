@@ -6,11 +6,33 @@ Authors: LGTLean contributors
 import LGTLean.Net.ThreeRegions.Remote
 
 /-!
-# Ordering compatible tests without a dimension factor
+# The commutator of an operator with a product of distant projections
 
-Charge the commutator with a remote test to the subfamily that
-remains. Pass that test to the input of the induction hypothesis.
-This avoids dividing by any survival probability.
+Let `D i`, `i ∈ I`, be regions, `a` a configuration, and `Π_R` the projection onto the
+configurations agreeing with `a` on `⋃ i ∈ R, D i`. Let `A` satisfy `Remote D a i ε A`: in every
+nonempty finite set `H` not containing `i` there is a `j` with `‖[Π_j, A]‖ ≤ ε 4^(-|H|)`, where
+`ε ≥ 0`. Suppose that `i ∉ R` and, for some `ρ ≥ 1/2`, that `‖Π_H z‖ ≤ ρ ^ |H|` for all `H ⊆ R`
+(`ManyBody.ThreeRegions.Passed`). Then
+
+    ‖[Π_R, A] z‖ ≤ ε ρ ^ |R|,
+
+so the error is small relative to the bound on `‖Π_R z‖`, although `‖[Π_j, A]‖` is an absolute
+quantity.
+
+The proof removes the projections one at a time. For commuting `P`, `Q` with `‖Q‖ ≤ 1`,
+`‖[P Q, A] x‖ ≤ ‖[P, A]‖ ‖x‖ + ‖[Q, A] P x‖`. Take for `P` the projection with the smallest
+commutator in the remaining set; it stays on the vector in the second term, which the induction
+hypothesis treats with a larger set of projections already applied. The factors `4^(-k) ρ^(-k)`
+are at most `2^(-k)` and sum to less than one.
+
+## Main definitions
+
+* `ManyBody.ThreeRegions.error`: the norm `‖[P, A] x‖`.
+
+## Main results
+
+* `ManyBody.ThreeRegions.Remote.ordered`: the estimate with some projections already applied.
+* `ManyBody.ThreeRegions.Remote.bound`: the displayed estimate.
 -/
 
 open Finset Matrix ManyBody.SpectralFlow ManyBody.Crossing
@@ -30,10 +52,11 @@ local notation "ℋ" => EuclideanSpace ℂ (Config X)
 
 variable {I : Type*} {D : I → Finset V} {i : I} {R H : Finset I} {ρ : ℝ}
 
-/-- Commutator error on a specified vector. -/
+/-- The norm `‖(P A - A P) x‖` of the commutator applied to the vector `x`. -/
 def error {n : Type*} [Fintype n] [DecidableEq n] (P A : Matrix n n ℂ)
     (x : EuclideanSpace ℂ n) := ‖toEuclideanLin (P * A - A * P) x‖
 
+/-- For commuting `P`, `Q` with `‖Q‖ ≤ 1`, `‖[P Q, A] x‖ ≤ ‖[P, A]‖ ‖x‖ + ‖[Q, A] P x‖`. -/
 theorem error_mul {n : Type*} [Fintype n] [DecidableEq n] {P Q : Matrix n n ℂ}
     (hQ : ‖Q‖ ≤ 1) (h : Commute P Q) (A : Matrix n n ℂ) (x : EuclideanSpace ℂ n) :
     error (P * Q) A x ≤
@@ -49,6 +72,9 @@ theorem error_mul {n : Type*} [Fintype n] [DecidableEq n] {P Q : Matrix n n ℂ}
 
 variable [DecidableEq I]
 
+/-- Let `R`, `H` be disjoint sets of indices with `i ∉ R`, let `A` satisfy `Remote D a i ε A`, let
+`0 ≤ ε` and `1/2 ≤ ρ`, and suppose `‖Π_T z‖ ≤ ρ ^ |T|` for all `T ⊆ R ∪ H`. Then
+`‖[Π_R, A] Π_H z‖ ≤ ε (1 - 2^(-|R|)) ρ ^ (|R| + |H|)`. -/
 theorem Remote.ordered (hd : Remote D a i ε A) (hε : 0 ≤ ε) (hρ : 1 / 2 ≤ ρ)
     (hi : i ∉ R) (hdis : Disjoint R H) (hp : Passed D a z ρ (R ∪ H)) :
     error (pin a (R.biUnion D)) A (toEuclideanLin (pin a (H.biUnion D)) z) ≤
@@ -82,6 +108,8 @@ theorem Remote.ordered (hd : Remote D a i ε A) (hε : 0 ≤ ε) (hρ : 1 / 2 �
 
 
 omit [DecidableEq I] in
+/-- Let `A` satisfy `Remote D a i ε A`, let `i ∉ R`, `0 ≤ ε` and `1/2 ≤ ρ`, and suppose
+`‖Π_T z‖ ≤ ρ ^ |T|` for all `T ⊆ R`. Then `‖[Π_R, A] z‖ ≤ ε ρ ^ |R|`. -/
 theorem Remote.bound (hd : Remote D a i ε A) (hε : 0 ≤ ε) (hρ : 1 / 2 ≤ ρ)
     (hi : i ∉ R) (hp : Passed D a z ρ R) :
     error (pin a (R.biUnion D)) A z ≤ ε * ρ ^ R.card := by

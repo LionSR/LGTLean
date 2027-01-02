@@ -6,11 +6,43 @@ Authors: LGTLean contributors
 import LGTLean.Net.Routing.Stream
 
 /-!
-# In-place noncommutative differences on disjoint chains
+# Difference maps along disjoint chains of sites
 
-Index `j` labels the edge from slot `j` to slot `j+1`. Its output replaces
-slot `j+1`. The first slot of each chain survives. The leftmost operand
-can be a fixed boundary value even if the register is in superposition.
+Let `V` be a finite set of sites, each with the finite set `G` of basis labels. A family of chains
+is given by sites `a i 0, …, a i (m i)`, for `i` in a finite type `I`, all distinct. The index `j`
+denotes the edge from `a i j` to `a i (j + 1)`. Given sets `T i` of edges, one wants the map that
+replaces, for each `j ∈ T i`, the label at `a i (j + 1)` by `f i j (x (a i j)) (x (a i (j + 1)))`,
+computed from the initial labels, and keeps all other labels: this is the property
+`Edits a T f F`.
+
+The functions of interest are differences. A `Difference G` consists of `sub, cut : G → G → G`,
+injective in the second argument, with
+
+    cut (sub x y) (sub x z) = sub y z,
+
+so that a short difference is obtained from two long ones with the same starting point. In a group
+`sub x y = x⁻¹ y` and `cut = sub` is an example, and there is no commutativity assumption. At the
+first edge of the chain `i` the left argument may be replaced by `B i x`, for an arbitrary map
+`B i : G → G`.
+
+Let sites at distance at most `2 ^ k` along a chain be allowed pairs for a relation `A`
+(`Segments a m k A`), and let allowed pairs be cells of cost at most one in the circuit geometry. If
+each edge in `T i` gets a time smaller than `d`, with the edge `j + 1` strictly before the edge `j`
+when both are in `T i`, and if every `f i j g` is injective, then the updates on the edges in `T`
+are realized in depth `d` with at most one gate for each edge.
+
+## Main definitions
+
+* `ManyBody.Reversible.Chain.Segments`, `ManyBody.Reversible.Chain.Fits`: disjoint chains with
+  allowed pairs.
+* `ManyBody.Reversible.Chain.Edits`, `ManyBody.Reversible.Chain.Writes`: the specification of an
+  update.
+* `ManyBody.Reversible.Chain.Difference`, `ManyBody.Reversible.Chain.Difference.edge`: differences
+  with a boundary map.
+
+## Main results
+
+* `ManyBody.Reversible.Chain.Segments.pass`: the realization of an update.
 -/
 
 open Finset Matrix QuantumCircuit ManyBody.Reversible ManyBody.Routing
@@ -30,41 +62,58 @@ variable {a : I → ℕ → V} {m : I → ℕ} {T : I → Finset ℕ}
   {F H K : Config (fun _ : V ↦ G) →
   Config (fun _ : V ↦ G)} {f : I → ℕ → G → G → G}
 
-/-- Disjoint chains with independent lengths. Strides through `2^k` must
-be available on each chain, including its two endpoints. -/
+/-- The sites `a i 0, …, a i (m i)`, for all `i`, are distinct, and `A (a i u) (a i v)` holds for
+`v ≤ u ≤ m i` with `u - v ≤ 2 ^ k`. -/
 structure Segments (a : I → ℕ → V) (m : I → ℕ) (k : ℕ) (A : V → V → Prop) : Prop where
+  /-- Sites of the chains coincide only if the chain and the position along it do. -/
   inj : ∀ {i j u v}, u ≤ m i → v ≤ m j → a i u = a j v → i = j ∧ u = v
+  /-- Two sites of one chain at distance at most `2 ^ k` along it are an allowed pair. -/
   near : ∀ i u v, v ≤ u → u ≤ m i → u - v ≤ 2 ^ k → A (a i u) (a i v)
 
-/-- Chains of a common length. -/
+/-- Disjoint chains `a i 0, …, a i n` of a common length, on which sites at distance at most
+`2 ^ k` are allowed pairs. -/
 abbrev Fits (a : I → ℕ → V) (n k : ℕ) := Segments a (fun _ ↦ n) k
 
-/-- Specification only on the chain edges in use. -/
+/-- The map `F` replaces the label at `a i (j + 1)` by `f i j (x (a i j)) (x (a i (j + 1)))` for
+every `j ∈ T i`, and keeps the labels at all other sites. -/
 structure Edits (a : I → ℕ → V) (T : I → Finset ℕ) (f : I → ℕ → G → G → G)
     (F : Config 𝕏 → Config 𝕏) : Prop where
+  /-- The new label at the end of an edge in `T i`, in terms of the initial labels at both ends. -/
   set : ∀ x i j, j ∈ T i → F x (a i (j + 1)) = f i j (x (a i j)) (x (a i (j + 1)))
+  /-- The labels at all other sites are unchanged. -/
   keep : ∀ x v, (∀ i j, j ∈ T i → v ≠ a i (j + 1)) → F x v = x v
 
+/-- The property `Edits` with the same set `T` of edges on every chain. -/
 abbrev Writes (a : I → ℕ → V) (T : Finset ℕ) := Edits (G := G) a (fun _ ↦ T)
 
-/-- A difference `sub` for which one can remove the left subinterval
-from a longer difference by `cut`. The two operations need only be
-invertible in their second argument. -/
+/-- Two operations on `G`, injective in the second argument, with
+`cut (sub x y) (sub x z) = sub y z`. In a group both may be `(x, y) ↦ x⁻¹ y`. -/
 structure Difference (G : Type) where
+  /-- The difference of two labels. -/
   sub : G → G → G
+  /-- The difference of two differences with the same starting point. -/
   cut : G → G → G
+  /-- For a fixed first argument `sub` is injective. -/
   sub_inj : ∀ x, Function.Injective (sub x)
+  /-- For a fixed first argument `cut` is injective. -/
   cut_inj : ∀ x, Function.Injective (cut x)
+  /-- Removing the difference from `x` to `y` from the difference from `x` to `z` leaves the
+  difference from `y` to `z`. -/
   cancel : ∀ x y z, cut (sub x y) (sub x z) = sub y z
 
-/-- The boundary acts only on the left input to the first edge. -/
+/-- The left argument at the edge `j` of the chain `i`: the label `x` itself for `j ≥ 1`, and
+`B i x` at the first edge `j = 0`. -/
 def operand (B : I → G → G) (i : I) (j : ℕ) (x : G) : G := if j = 0 then B i x else x
 
+/-- The update at the edge `j` of the chain `i`: the difference `sub` of the left and right
+labels, with the boundary map `B i` applied to the left label at the first edge. -/
 def Difference.edge (D : Difference G) (B : I → G → G) (i : I) (j : ℕ) (x : G) :=
   D.sub (operand B i j x)
 
 omit [Fintype V] [DecidableEq V] [Fintype G] [DecidableEq G] [Nonempty G]
     [Fintype I] in
+/-- An update on the edges in `T` does not change the label at a position `j` of a chain that is
+not the end of an edge in `T`. -/
 theorem Edits.other (h : Edits a T f F) (hfit : Segments a m k A)
     (hT : ∀ i, T i ⊆ range (m i)) (x) (i : I) (j : ℕ) (hj : j ≤ m i)
     (hne : ∀ t ∈ T i, j ≠ t + 1) : F x (a i j) = x (a i j) := by
@@ -73,6 +122,10 @@ theorem Edits.other (h : Edits a T f F) (hfit : Segments a m k A)
   obtain ⟨rfl, e⟩ := hfit.inj hj (mem_range.1 (hT u ht)) he
   exact hne t ht e
 
+/-- Let the edges `j ∈ T i` of the chains have times smaller than `d`, with the edge `j + 1`
+strictly before the edge `j` whenever both are in `T i`, and let every `f i j g` be injective.
+Then a map that updates exactly the ends of the edges in `T` by `f` is realized in depth `d` with
+at most `∑ i, |T i|` gates. -/
 theorem Segments.pass (hfit : Segments a m k A) (hΓ : HasBlocks Γ (Pair A))
     (hT : ∀ i, T i ⊆ range (m i)) (time : I → ℕ → ℕ) (ht : ∀ i j, j ∈ T i → time i j < d)
     (ho : ∀ i j, j ∈ T i → j + 1 ∈ T i → time i (j + 1) < time i j)

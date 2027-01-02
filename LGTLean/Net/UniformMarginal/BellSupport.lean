@@ -6,11 +6,24 @@ Authors: LGTLean contributors
 import LGTLean.Net.UniformMarginal.BellReference
 
 /-!
-# Recovery from the support condition alone
+# Recovery of matrices whose columns contain a maximally entangled pair
 
-For a Hermitian matrix on the reference and physical system one
-can test the columns, without exhibiting a logical density matrix
-or choosing a convex decomposition.
+Let the basis labels of a system be triples, `T ≃ A × B` and `B ≃ A × I`. Let `ℱ` be the subspace
+of the vectors `∑ a, |a, a⟩ ⊗ f`, products of an unnormalized maximally entangled pair of the two
+copies of `A` and a vector `f` on `I`; the proposition `∃ f, Form e d u f` says that `u` lies in
+`ℱ`. The map `discard e` is the partial trace over the first copy of `A`, and the channel
+`recover e d` discards the second copy and adjoins a new maximally entangled pair.
+
+If the columns of a matrix `X` and the columns of `Xᴴ` lie in `ℱ`, then `X` is the encoding of the
+matrix with entries `|A| * X (o, o, i) (o, o, j)`, for any `o ∈ A`, and hence
+`recover e d (discard e X) = X`. For a Hermitian matrix on a reference and the system it is enough
+that the columns lie in `ℱ` for every label of the reference. Positivity and normalization are not
+needed.
+
+## Main results
+
+* `ManyBody.BellCut.recover_block`: recovery of a matrix on the system.
+* `ManyBody.BellCut.recover_columns`: recovery of a Hermitian matrix with a reference system.
 -/
 
 open Matrix Finset
@@ -27,6 +40,9 @@ local notation "𝒇" => Fin (Fintype.card A)
 variable [DecidableEq A]
 
 omit [Fintype A] in
+/-- If `u` is a product of a maximally entangled pair of the two copies of `A` and a vector on
+`I`, then its entry at `(a, b, i)` is zero for `a ≠ b`, and for `a = b` it is the entry at
+`(o, o, i)`, for every `o ∈ A`. -/
 theorem entry {u : T → ℂ} (h : ∃ f, Form e d u f) (o a b : A) (i : I) :
     u (e.symm (a, d.symm (b, i))) =
       if a = b then u (e.symm (o, d.symm (o, i))) else 0 := by
@@ -35,6 +51,9 @@ theorem entry {u : T → ℂ} (h : ∃ f, Form e d u f) (o a b : A) (i : I) :
 
 variable [Nonempty A] [Fintype I] [DecidableEq I]
 
+/-- If all columns of `X` and all columns of `Xᴴ` are products of a maximally entangled pair of
+the two copies of `A` and a vector on `I`, then the recovery map restores `X` after the loss of
+the first copy. -/
 theorem recover_block (X : 𝑴 T)
     (hc : ∀ y, ∃ f, Form e d (fun x ↦ X x y) f)
     (hr : ∀ x, ∃ f, Form e d (fun y ↦ star (X x y)) f) :
@@ -57,6 +76,10 @@ theorem recover_block (X : 𝑴 T)
     split_ifs <;> simp_all [s]
   rw [hY, recover_encode]
 
+/-- Let `X` be a Hermitian matrix on a reference and the system, whose columns, for every label of
+the reference, are products of a maximally entangled pair of the two copies of `A` and a vector on
+`I`. Then the recovery map, acting on the system only, restores `X` after the loss of the first
+copy. -/
 theorem recover_columns {R : Type*} (X : 𝑴 (R × T)) (hh : X.IsHermitian)
     (hc : ∀ r y, ∃ f, Form e d (fun x ↦ X (r, x) y) f) :
     idTensorMap (recover e d) (idTensorMap (discard e) X) = X := by

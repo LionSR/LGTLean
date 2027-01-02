@@ -7,10 +7,28 @@ import LGTLean.Net.Routing.Parallel
 import LGTLean.Net.Routing.Near
 
 /-!
-# Controlled writes indexed by a partial injection
+# Simultaneous controlled updates along pairs of sites
 
-A stream of values passes from distinct sources to distinct targets.
-If a target is itself a source, it must be read before being replaced.
+Let `V` be a finite set of sites, each with the same finite set `G` of basis labels, and let `Γ`
+be a circuit geometry in which every pair allowed by a relation `A` is a cell of cost at most one
+(`HasBlocks Γ (Pair A)`). Let `T` be a finite set of operations. The operation `i` reads the
+source `s i` and replaces the label at the target `t i` by `f i (x (s i)) (x (t i))`, where
+`f i g` is injective for every `g`. Sources are pairwise distinct, targets are pairwise distinct,
+and `A (t i) (s i)` holds.
+
+A target of one operation may be the source of another, and then it must be read before it is
+overwritten: each operation has a time `time i < d`, and `s i = t j` implies `time i < time j`.
+Under these conditions the map `F` that performs all updates, each computed from the initial
+labels,
+
+    F x (t i) = f i (x (s i)) (x (t i)),   F x v = x v at all other sites,
+
+is realized by a unitary circuit of depth at most `d` with at most `|T|` gates
+(`Costed Γ d |T| F`).
+
+## Main results
+
+* `ManyBody.Reversible.stream`: the statement above.
 -/
 
 open Finset Matrix QuantumCircuit ManyBody.Reversible ManyBody.Routing
@@ -28,8 +46,12 @@ local notation "𝕏" => (fun _ : V ↦ G)
 
 variable {J : Type}
 
-/-- Schedule a collection of two-site operations. Each updates its
-second argument by a permutation depending on the first. -/
+/-- Let the operations `i ∈ T` have pairwise distinct sources `s i`, pairwise distinct targets
+`t i` with `A (t i) (s i)`, and times `time i < d` such that `s i = t j` implies
+`time i < time j`. If every `f i g` is injective and every pair allowed by `A` is a cell of cost
+at most one, then the map that replaces the label at each `t i` by `f i (x (s i)) (x (t i))`,
+computed from the initial labels, and keeps all others, is realized in depth `d` with at most
+`|T|` gates. -/
 theorem stream (hΓ : HasBlocks Γ (Pair A)) (T : Finset J) (s t : J → V)
     (time : J → ℕ) (f : J → G → G → G) (hs : Set.InjOn s T) (ht : Set.InjOn t T)
     (ha : ∀ i ∈ T, A (t i) (s i)) (hd : ∀ i ∈ T, time i < d)

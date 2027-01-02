@@ -6,10 +6,27 @@ Authors: LGTLean contributors
 import LGTLean.Net.Visibility.Cone
 
 /-!
-# Size of light cones with free singleton gates
+# The size of light cones
 
-Zero-cost cells may occur arbitrarily often. Only layers containing
-a positive-cost gate can increase the bound.
+A circuit geometry `Γ` on the sites `V` is a family of cells on which gates act, each with a cost.
+The depth of a layer is one if it contains a gate of positive cost and zero otherwise, so gates of
+cost zero may occur arbitrarily often without increasing the depth. Assume `Fan Γ a`: every cell
+has at most `a` sites, and every cell of cost zero has at most one site.
+
+In a layer a site lies in at most one cell. So the light cone of one site through a layer of depth
+`e` has at most `a ^ e` sites, and through a list of layers it has at most `a ^ d` sites, where
+`d` is the sum of their depths. In particular this holds for the forward light cone of a site
+through a unitary circuit of depth `d`, the cone through the layers of the adjoint circuit.
+
+## Main definitions
+
+* `ManyBody.Visibility.Fan`: the bounds on the sizes of the cells.
+
+## Main results
+
+* `ManyBody.Visibility.Fan.layer`: the growth of a set through one layer.
+* `ManyBody.Visibility.Fan.card`, `ManyBody.Visibility.Fan.growth`: the cone of one site through a
+  list of layers and through a circuit.
 -/
 
 open Finset Matrix QuantumCircuit
@@ -24,20 +41,26 @@ variable {V : Type} [Fintype V] [DecidableEq V] {Γ : QuantumCircuit.Geometry V}
 
 local notation "𝓛" => Layer Γ KrausGate X X
 
-/-- Maximum charged arity. Zero-cost gates may act on at most one site. -/
+/-- Every cell has at most `a` sites, every cell of cost zero has at most one site, and `a` is
+positive. -/
 structure Fan (Γ : QuantumCircuit.Geometry V) (a : ℕ) : Prop where
+  /-- The bound `a` is positive. -/
   pos : 0 < a
+  /-- A cell has at most `a` sites. -/
   size : ∀ b, (Γ.cell b).card ≤ a
+  /-- A cell of cost zero has at most one site. -/
   free : ∀ b, Γ.cost b = 0 → (Γ.cell b).card ≤ 1
 
 variable {a : ℕ}
 
 omit [Fintype V] in
+/-- A layer that uses a cell of positive cost has depth one. -/
 theorem step_depth (l : Layer Γ KrausGate X Y) {b : Γ.Cell} (hb : b ∈ l.cells) (hp : 0 < Γ.cost b) :
     l.depth = 1 :=
   ite_eq_left ⟨b, mem_filter.2 ⟨hb, hp⟩⟩
 
 omit [Fintype V] in
+/-- The light cone of a single site through a layer of depth `e` has at most `a ^ e` sites. -/
 theorem Fan.one (h : Fan Γ a) (l : Layer Γ KrausGate X Y) (x : V) :
     (l.lightCone {x}).card ≤ a ^ l.depth := by
   by_cases hm : ∃ b ∈ l.cells, x ∈ Γ.cell b
@@ -70,6 +93,7 @@ theorem Fan.one (h : Fan Γ a) (l : Layer Γ KrausGate X Y) (x : V) :
   exact (card_le_card hs).trans ((card_singleton _).trans_le (Nat.one_le_pow _ _ h.pos))
 
 omit [Fintype V] in
+/-- The light cone of `S` through a layer of depth `e` has at most `a ^ e |S|` sites. -/
 theorem Fan.layer (h : Fan Γ a) (l : Layer Γ KrausGate X Y) (S : Finset V) :
     (l.lightCone S).card ≤ a ^ l.depth * S.card := by
   have hs : l.lightCone S ⊆ S.biUnion (fun x ↦ l.lightCone {x}) :=
@@ -79,6 +103,8 @@ theorem Fan.layer (h : Fan Γ a) (l : Layer Γ KrausGate X Y) (S : Finset V) :
     sum_le_sum (s := S) fun x _ ↦ h.one l x
 
 omit [Fintype V] in
+/-- The light cone of a single site through a list of layers has at most `a ^ d` sites, where `d`
+is the sum of the depths of the layers. -/
 theorem Fan.card (h : Fan Γ a) (ls : List 𝓛) (x : V) :
     (cone ls {x}).card ≤ a ^ (ls.map Layer.depth).sum := by
   induction ls with
@@ -89,6 +115,8 @@ theorem Fan.card (h : Fan Γ a) (ls : List 𝓛) (x : V) :
 
 variable [∀ i, Fintype (X i)] [∀ i, DecidableEq (X i)]
 
+/-- The forward light cone of a single site through a unitary circuit `c` has at most
+`a ^ c.depth` sites. -/
 theorem Fan.growth (h : Fan Γ a) (c : UnitaryCircuit Γ X) (x : V) :
     (cone c.adjoint.layers {x}).card ≤ a ^ c.depth := by
   have he := h.card c.adjoint.layers x
