@@ -27,11 +27,13 @@ electric energy, and may depend on the place.
   lies within `K θ² / a` of `(2 ρ + C_F) a`. All other spectrum is at least `(2 ρ + C_F) a + g a`.
 
 **Limits.** The coupling is strong, the quarks are heavy, and the lattice spacing is fixed; nothing
-is claimed on the continuum limit. The splitting of the energies of a meson, of the order `θ² / a`,
-is not resolved: nothing is said on the kind of the spectrum near `(2 ρ + C_F) a`. The operators are
-gauge invariant and conserve the number of quarks, so states with a static charge or with another
-number of quarks are not described. It is not claimed that the dynamics of the infinite lattice has
-no other ground state.
+is claimed on the continuum limit. **The admissible `θ / a` is far too small to be of practical
+use**: at most `6 · 10^-130` for `SU(3)`, `D = 3` in this proof
+(`docs/conjectures/particle_spectrum.md`, section 11). The splitting of the energies of a meson, of
+the order `θ² / a`, is not resolved: nothing is said on the kind of the spectrum near
+`(2 ρ + C_F) a`. The operators are gauge invariant and conserve the number of quarks, so states with
+a static charge or with another number of quarks are not described. It is not claimed that the
+dynamics of the infinite lattice has no other ground state.
 -/
 
 open Matrix ManyBody MeasureTheory LGT.FluxTail LGT.LocalCutoff LGT.PatternGap
