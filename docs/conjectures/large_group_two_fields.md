@@ -278,6 +278,18 @@ Let `V = L²`, so that there are `2V` links, and let `n(g)` be the number of the
 
 In words, and not as a theorem: a slow passage through `h_c` on the `L × L` torus needs a time that grows exponentially with `L`.
 
+### Part D: at `h_c` itself (plan, not proved)
+
+*Wanted.* At `h_c` itself, on every large torus of even size, exactly two levels are within `e^{-cL}` of the lowest energy, and the others are at least a constant above it. The way is that of `LGT.AbelianPotts.exists_critical_spectrum` for the pure theory of an abelian group. That proof uses monotone random cluster measures, which are not available here. They would have to be replaced by an exchange of two copies. Nothing of this part is in Lean, and step 4 is open also on paper.
+
+Let `Λ` be a closed space-time torus with `L × L` plaquettes and a length `T = L, 2L, 3L` in time, `|Λ|` its volume, and `Z_A(Λ, h)`, `Z_B(Λ, h)` the weights of the closed histories in which most of the boxes are confined, or Higgs.
+
+1. *The balance.* The derivative of `log (Z_A/Z_B)` in `h` is at most `-c |Λ|`, as far as the densities in both parts are near zero and one. So there is one field `h_*(Λ)` of equal weights. For `h ≤ h_*(Λ)` the part `A` has at least nearly half of the weight, and the estimate for the boxes that are off holds also under the condition `A`.
+2. *Two sizes.* For `h ≤ min(h_*(Λ), h_*(Λ'))` the mean density of the aligned links under the condition `A` differs between `Λ` and a larger `Λ'` by at most `e^{-cL}`: take one copy on each, and exchange them inside a closed surface of good cells of the same kind around the origin, in a box of the size `L/2`. Without such a surface a chain of bad cells has a length of the order `L`. This needs the exchange inside of a closed surface, for histories on two lattices that agree in a box. In Lean there is now the exchange below a surface that separates two times, on one lattice.
+3. *The field.* If the pressures of step 4 hold, then `|h_*(Λ) - h_c| ≤ e^{-cL}`. Between `h_*(Λ)` and `h_c` the slope of `log Z_B(Λ)/|Λ|`, if `B` has the larger weight, differs by a constant from the slope of the pressure, and the two functions agree up to `e^{-cL}` at both ends. The other case is the same.
+4. *The normalization: open.* One has to know `log Z_A(Λ)/|Λ|` up to an error that is exponentially small in `L` at one field. For `A` the natural point is `b = h = 0`, where the theory is solved, and for `B` the limit `h → ∞`. The path to `b = 0` leaves the region in which the energy inequality is proved (`τ b/2 ≥ 4 log q`).
+5. *The spectrum.* Then `Σ_i e^{-T (E_i - e(h_c) L²)} = 2 + O(e^{-cL})` for `T = L, 2L, 3L`. So the numbers `x_i = e^{-L (E_i - e(h_c) L²)}` have the sums of their first three powers equal to 2 up to small errors, which forces exactly two of them to be near one and all others near zero. This gives two levels within `e^{-cL}`. The gap above them follows from part A.
+
 ## 10. Earlier work
 
 The picture is not new; what is added is a proof, for every finite group of large order and in the Hamiltonian formulation.
