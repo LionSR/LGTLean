@@ -1790,6 +1790,7 @@ import LGTLean.Models.PureFlux.ZNLimit
 import LGTLean.Models.PureFlux.ZNLimitConfinement
 import LGTLean.Models.PureGauge.AbelianDuality
 import LGTLean.Models.PureGauge.ChargeComparison
+import LGTLean.Models.PureGauge.ClassDensity
 import LGTLean.Models.PureGauge.CompactGain
 import LGTLean.Models.PureGauge.CompactMatter
 import LGTLean.Models.PureGauge.CompactTwoField
@@ -2562,6 +2563,7 @@ import LGTLean.Models.YangMills.GlueballVacuumPhase
 import LGTLean.Models.YangMills.GradedBasis
 import LGTLean.Models.YangMills.HaarInner
 import LGTLean.Models.YangMills.HaarValue
+import LGTLean.Models.YangMills.HeatClassDensity
 import LGTLean.Models.YangMills.HeatDensity
 import LGTLean.Models.YangMills.HeatPositivity
 import LGTLean.Models.YangMills.HilbertSpace
@@ -3043,6 +3045,8 @@ import LGTLean.Net.CyclicDifference
 import LGTLean.Net.CyclicLieAlgebra
 import LGTLean.Net.DecisionTree
 import LGTLean.Net.DegreePart
+import LGTLean.Net.DensityConvergence
+import LGTLean.Net.DensityCoupling
 import LGTLean.Net.DensityExpectation
 import LGTLean.Net.DensityOperator
 import LGTLean.Net.DeterminantState

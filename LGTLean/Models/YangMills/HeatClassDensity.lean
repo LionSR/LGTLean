@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Models.YangMills.HeatDensity
-import LGTLean.Realization.ClassDensity
+import LGTLean.Models.PureGauge.ClassDensity
 
 /-!
 # The heat kernel as a class density
@@ -13,7 +13,7 @@ For a compact group of matrices and `s > 0` the heat density `p_s`, the kernel o
 identity, is a bounded probability density that is invariant under conjugation and inversion
 (`LGT.YangMills.isClassDensity_heatDensity`). Its upper bound is `p_s(1)`
 (`LGT.YangMills.ofReal_heatDensity_le`). So `1 - e^{-s E²}` is an electric energy in the sense of
-`LGTLean/Realization/ClassDensity.lean`.
+`LGTLean/Models.PureGauge.ClassDensity.lean`.
 -/
 
 open MeasureTheory
