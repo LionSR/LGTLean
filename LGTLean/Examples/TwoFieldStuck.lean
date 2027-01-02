@@ -299,6 +299,59 @@ theorem decay_sixteen {y s : ℝ} (hy : 0 ≤ y) (h : y ≤ Real.exp (-(16 * s))
       push_cast
       ring
 
+/-- The decay for the boxes that are off, with the number of the choices. -/
+theorem sites_decay_le {t s : ℝ} (ht : 0 < t) (hs : 0 ≤ s)
+    (ht2 : 2 ^ 32 * (18 / t) ≤ Real.exp (-(16 * s))) (j : ℕ) :
+    (2 : ℝ) ^ Fintype.card (Site 1 ℓ (16 * j)) * (18 / t) ^ (2 * j * (2 * ℓ) ^ 2) ≤
+      2 ^ (8 * (2 * ℓ) ^ 2) *
+        (Real.exp (2 * s) * Real.exp (-(s * ((16 * j : ℕ) + 2)))) := by
+  have hcard : Fintype.card (Site 1 ℓ (16 * j)) =
+      8 * (2 * ℓ) ^ 2 + 32 * (2 * (2 * ℓ) ^ 2 * j) := by
+    simp only [Fintype.card_prod, Fintype.card_fin, ZMod.card]
+    ring
+  have hz : 0 ≤ 2 ^ 32 * (18 / t) := by positivity
+  have hz1 : 2 ^ 32 * (18 / t) ≤ 1 := ht2.trans (Real.exp_le_one_iff.2 (by
+    linarith))
+  have hne : 2 * (2 * ℓ) ^ 2 ≠ 0 := by have := NeZero.ne ℓ; positivity
+  have h4 := decay_sixteen (by positivity)
+    ((pow_le_of_le_one hz hz1 hne).trans ht2) j
+  have h5 : (2 : ℝ) ^ Fintype.card (Site 1 ℓ (16 * j)) * (18 / t) ^ (2 * j * (2 * ℓ) ^ 2) =
+      2 ^ (8 * (2 * ℓ) ^ 2) * ((2 ^ 32 * (18 / t)) ^ (2 * (2 * ℓ) ^ 2)) ^ j := by
+    rw [hcard, pow_add, pow_mul 2 32, show 2 * j * (2 * ℓ) ^ 2 = 2 * (2 * ℓ) ^ 2 * j by ring,
+      mul_assoc, ← mul_pow, pow_mul _ (2 * (2 * ℓ) ^ 2) j]
+  rw [h5]
+  exact mul_le_mul_of_nonneg_left h4 (by positivity)
+
+/-- The exponent for the cells in the regime that is not that of the ground state. -/
+theorem exponent_le {τ lam g l l' : ℝ} (hτ : 0 < τ) {κ : Bool}
+    (hL : 32 * g ≤ lam * (2 * ℓ) ^ 2)
+    (hl' : l' + lam * (bif κ then 0 else 2 * (2 * (ℓ : ℝ)) ^ 2) ≤ l + lam * (2 * ℓ) ^ 2 / 32)
+    (j : ℕ) : ((16 * j + 3 : ℕ) : ℝ) * (τ * l') +
+      τ * lam * ((bif κ then 0 else 2 * (2 * ℓ) ^ 2 * ((16 * j + 3 : ℕ) : ℝ)) -
+        (j * (2 * ℓ) ^ 2 : ℕ)) ≤
+      τ * l + 3 * (τ * lam * (2 * ℓ) ^ 2) / 32 + ((16 * j : ℕ) + 2) * τ * l +
+        (2 * (g * τ) + -(g * (((16 * j : ℕ) + 2) * τ))) := by
+  have h6 : (bif κ then (0 : ℝ) else 2 * (2 * ℓ) ^ 2 * ((16 * j + 3 : ℕ) : ℝ)) =
+      (bif κ then 0 else 2 * (2 * (ℓ : ℝ)) ^ 2) * ((16 * j + 3 : ℕ) : ℝ) := by
+    cases κ <;> simp
+  rw [h6]
+  set ξ : ℝ := bif κ then 0 else 2 * (2 * (ℓ : ℝ)) ^ 2 with hξ
+  have h7 : 0 ≤ ((16 * j + 3 : ℕ) : ℝ) * τ := by positivity
+  have h8 := mul_le_mul_of_nonneg_left hl' h7
+  have h9 := mul_le_mul_of_nonneg_left hL (by positivity : 0 ≤ (j : ℝ) * τ)
+  push_cast at h8 ⊢
+  linarith
+
+/-- The sum of the three parts. -/
+theorem add_three_le {A D P R B F Y Y' a₁ b₁ a₂ b₂ : ℝ} (hA : 0 ≤ A) (hP : 0 ≤ P)
+    (hR : 0 ≤ R) (h₁ : 0 ≤ a₁ * b₁) (h₂ : 0 ≤ a₂ * b₂) (hF : 0 ≤ F) (hY : 0 ≤ Y) (hYD : Y ≤ D * P)
+    (k₁ : a₁ * b₁ ≤ R) (k₂ : a₂ * b₂ ≤ B * R) (k₃ : Y' ≤ F * P * R) :
+    A * a₁ * (Y ^ 2 * b₁) + a₂ * (Y ^ 2 * b₂) + 2 * (Y' * Y) ≤
+      A * (D * P) ^ 2 * R + (D * P) ^ 2 * (B * R) + 2 * (F * P * R * (D * P)) := by
+  have h3 : Y ^ 2 ≤ (D * P) ^ 2 := pow_le_pow_left₀ hY hYD 2
+  calc _ = A * Y ^ 2 * (a₁ * b₁) + Y ^ 2 * (a₂ * b₂) + 2 * (Y' * Y) := by ring
+    _ ≤ _ := by gcongr
+
 /-- **The estimate for the families without an exchange holds on the torus** for two copies. `l` and
 `l'` are the largest eigenvalues of `C - H` for the fields `h` and `h' = h + λ` (`κ = true`) or
 `h' = h - λ` (`κ = false`). The condition `hl'` says that the slope of the lowest energy between
@@ -381,26 +434,8 @@ theorem stuckBound_torus {t a b J h τ M v lam g l l' : ℝ} (hτ : 0 < τ) (ha 
     rw [show 16 * j - 16 * j / 4 = 12 * j by omega, mul_pow, ← pow_mul, ← pow_mul]
     norm_num
   -- boxes that are off
-  have k2 : (2 : ℝ) ^ Fintype.card (Site 1 ℓ (16 * j)) * (18 / t) ^ (2 * j * (2 * ℓ) ^ 2) ≤
-      2 ^ (8 * (2 * ℓ) ^ 2) * (Real.exp (2 * (g * τ)) * Q) := by
-    have hcard : Fintype.card (Site 1 ℓ (16 * j)) =
-        8 * (2 * ℓ) ^ 2 + 32 * (2 * (2 * ℓ) ^ 2 * j) := by
-      simp only [Fintype.card_prod, Fintype.card_fin, ZMod.card]
-      ring
-    have hz : 0 ≤ 2 ^ 32 * (18 / t) := by positivity
-    have hz1 : 2 ^ 32 * (18 / t) ≤ 1 := ht2.trans (Real.exp_le_one_iff.2 (by
-      have : 0 ≤ g * τ := by positivity
-      linarith))
-    have hne : 2 * (2 * ℓ) ^ 2 ≠ 0 := by have := NeZero.ne ℓ; positivity
-    have h4 := decay_sixteen (by positivity)
-      ((pow_le_of_le_one hz hz1 hne).trans ht2) j
-    rw [hQ'] at h4
-    have h5 : (2 : ℝ) ^ Fintype.card (Site 1 ℓ (16 * j)) * (18 / t) ^ (2 * j * (2 * ℓ) ^ 2) =
-        2 ^ (8 * (2 * ℓ) ^ 2) * ((2 ^ 32 * (18 / t)) ^ (2 * (2 * ℓ) ^ 2)) ^ j := by
-      rw [hcard, pow_add, pow_mul 2 32, show 2 * j * (2 * ℓ) ^ 2 = 2 * (2 * ℓ) ^ 2 * j by ring,
-        mul_assoc, ← mul_pow, pow_mul _ (2 * (2 * ℓ) ^ 2) j]
-    rw [h5]
-    exact mul_le_mul_of_nonneg_left h4 (by positivity)
+  have k2 := sites_decay_le (ℓ := ℓ) ht (by positivity : 0 ≤ g * τ) ht2 j
+  rw [hQ'] at k2
   -- cells in the regime that is not that of the ground state
   have k3 : c⁻¹ * (closedTotal G ℓ a b J (h + bif κ then lam else -lam) τ (16 * j) (m + 1) *
       Real.exp (τ * lam * ((bif κ then 0 else 2 * (2 * ℓ) ^ 2 * ((16 * j + 3 : ℕ) : ℝ)) -
@@ -418,32 +453,9 @@ theorem stuckBound_torus {t a b J h τ M v lam g l l' : ℝ} (hτ : 0 < τ) (ha 
     refine (mul_le_mul_of_nonneg_right h4 (Real.exp_pos _).le).trans ?_
     rw [mul_assoc, ← Real.exp_add]
     refine mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 ?_) hX0
-    have h6 : (bif κ then (0 : ℝ) else 2 * (2 * ℓ) ^ 2 * ((16 * j + 3 : ℕ) : ℝ)) =
-        (bif κ then 0 else 2 * (2 * (ℓ : ℝ)) ^ 2) * ((16 * j + 3 : ℕ) : ℝ) := by
-      cases κ <;> simp
-    rw [h6]
-    set ξ : ℝ := bif κ then 0 else 2 * (2 * (ℓ : ℝ)) ^ 2 with hξ
-    have h7 : 0 ≤ ((16 * j + 3 : ℕ) : ℝ) * τ := by positivity
-    have h8 := mul_le_mul_of_nonneg_left hl' h7
-    have h9 := mul_le_mul_of_nonneg_left hL (by positivity : 0 ≤ (j : ℝ) * τ)
-    push_cast at h8 ⊢
-    rw [← hV]
-    linarith
-  calc _ = A₁ * Y ^ 2 * (((81 * 109 : ℕ) : ℝ) ^ (16 * j) * v ^ (16 * j - 16 * j / 4)) +
-        Y ^ 2 * (2 ^ Fintype.card (Site 1 ℓ (16 * j)) * (18 / t) ^ (2 * j * (2 * ℓ) ^ 2)) +
-          2 * (c⁻¹ * (closedTotal G ℓ a b J (h + bif κ then lam else -lam) τ (16 * j) (m + 1) *
-            Real.exp (τ * lam * ((bif κ then 0 else 2 * (2 * ℓ) ^ 2 * ((16 * j + 3 : ℕ) : ℝ)) -
-              (j * (2 * ℓ) ^ 2 : ℕ)))) * Y) := by ring
-    _ ≤ A₁ * (D * P) ^ 2 * (Real.exp (2 * (g * τ)) * Q) +
-        (D * P) ^ 2 * (2 ^ (8 * (2 * ℓ) ^ 2) * (Real.exp (2 * (g * τ)) * Q)) +
-          2 * (D * Real.exp (3 * (τ * lam * V) / 32) * P * (Real.exp (2 * (g * τ)) * Q) *
-            (D * P)) := by
-        refine add_le_add (add_le_add ?_ ?_) ?_
-        · exact mul_le_mul (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hY0 hYD 2)
-            (Nat.cast_nonneg _)) k1 (by positivity) (by positivity)
-        · exact mul_le_mul (pow_le_pow_left₀ hY0 hYD 2) k2 (by positivity) (by positivity)
-        · exact mul_le_mul_of_nonneg_left (mul_le_mul k3 hYD hY0 (by positivity)) (by norm_num)
-    _ = _ := by ring
+    exact exponent_le hτ hL hl' j
+  refine (add_three_le (Nat.cast_nonneg _) hP0 (by positivity) (by positivity) (by positivity)
+    (by positivity) hY0 hYD k1 k2 k3).trans_eq (by ring)
 
 end LGT.MatterCells
 

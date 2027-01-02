@@ -2902,6 +2902,7 @@ import LGTLean.Net.ClusterExploration
 import LGTLean.Net.ClusterGrowth
 import LGTLean.Net.ClusterInsertion
 import LGTLean.Net.ClusterLinking
+import LGTLean.Net.ClusterMoments
 import LGTLean.Net.ClusterWeights
 import LGTLean.Net.CollapsedGraph
 import LGTLean.Net.ColoredPairs
@@ -3633,6 +3634,7 @@ import LGTLean.Net.PhaseTraceRates
 import LGTLean.Net.PhaseTransport
 import LGTLean.Net.PhaseWired
 import LGTLean.Net.PingPongCount
+import LGTLean.Net.PlanarClusters
 import LGTLean.Net.PlaneContours
 import LGTLean.Net.PlaquetteInfluence
 import LGTLean.Net.PlaquetteRatio
