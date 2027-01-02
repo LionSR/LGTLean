@@ -5074,6 +5074,8 @@ import LGTLean.Reduction.PatternTransport
 import LGTLean.Reduction.PatternVacua
 import LGTLean.Reduction.PenalizedGap
 import LGTLean.Reduction.PenaltyHeightGrowth
+import LGTLean.Reduction.PlacedAmpliation
+import LGTLean.Reduction.PlacedL2
 import LGTLean.Reduction.PlanarSymmetry
 import LGTLean.Reduction.PolarBand
 import LGTLean.Reduction.PositionParity
