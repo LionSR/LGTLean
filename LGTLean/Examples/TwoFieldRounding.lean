@@ -21,6 +21,10 @@ most half of the links equal to one and with more than half, have the same lowes
   `s / (2 ^ 22 K)` for all `h ≥ 0` with `|h - h_L| ≥ s / (2 ^ 16 K L²)`, and two levels at `h_L`
   that are exponentially close.** The size from which this holds does not depend on `h`.
 
+The couplings satisfy `s ≤ a, b, J`, `a, J ≤ K s` and `s ≤ K (2 a - b)`, and the order of the group
+is at least a number that depends on `K` only. For `b > 2 a` the regime at small `h` is another one.
+The field `h_c` is given here by its place only.
+
 *Proof of the gap.* Take the field `h'` in the middle between `h_L` and `h`. If the ground state at
 `h'` had half of its weight in the wrong part, then the energies of the two parts at `h_L` could not
 be equal, since they change with slopes that differ by nearly `L²`. So the trial state from `h'`

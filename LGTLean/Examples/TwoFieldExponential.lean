@@ -25,6 +25,9 @@ torus, `L = 2 ℓ`:
     two levels are at most `E₀ + 6 (2 a + b + J + 2 h) L⁴ e^{-L/16}`, and at most two levels are
     below `E₀ + s / (2 ^ 18 K)`.
 
+The couplings satisfy `s ≤ a, b, J`, `a, J ≤ K s` and `s ≤ K (2 a - b)`, and the order of the group
+is at least a number that depends on `K` only. For `b > 2 a` the regime at small `h` is another one.
+
 Not proved: a lower bound for the distance of these two levels, and that `h = h_c` itself is such a
 field.
 -/
