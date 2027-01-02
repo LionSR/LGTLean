@@ -3303,6 +3303,7 @@ import LGTLean.Net.LaplaceResolvent
 import LGTLean.Net.LaplaceZeroSet
 import LGTLean.Net.LatticePowerSum
 import LGTLean.Net.LatticeShell
+import LGTLean.Net.LayerPaths
 import LGTLean.Net.Leakage.Adjoint
 import LGTLean.Net.Leakage.BoundedFlow
 import LGTLean.Net.Leakage.CommutingProjections
@@ -3983,6 +3984,7 @@ import LGTLean.Net.SuperpositionEntropy
 import LGTLean.Net.SurfaceExchange
 import LGTLean.Net.SurfaceExpansion
 import LGTLean.Net.SurfaceFlags
+import LGTLean.Net.SurfaceLayers
 import LGTLean.Net.SurfaceRule
 import LGTLean.Net.SymmetricBasis
 import LGTLean.Net.SymmetricThermal
