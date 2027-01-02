@@ -13,13 +13,13 @@ The flow of `LGTLean/Reduction/QuasiAdiabatic/Flow.lean` for a path of Hermitian
 with a gap `Δ`, in terms of ground vectors. Let `U` be the propagator of the generators with a
 filter of width `σ`, and `‖H'(s)‖ ≤ v`.
 
-* `ManyBody.IsUniformlyGappedPath.exists_mem_groundSpace_norm_sub_le` — a unit ground vector of `H(0)` goes
-  to within `s (v/Δ) e^{-Δ² σ² / 2}` of a unit ground vector of `H(s)`, also for degenerate ground
-  spaces.
-* `ManyBody.IsUniformlyGappedPath.exists_phase_norm_sub_le` — for a unique ground vector `Ω` of `H(s)` the
-  image is close to `z Ω` with a phase `z`.
-* `ManyBody.IsUniformlyGappedPath.norm_expectation_sub_le` — the expectation values in `Ω` are those of
-  `U* A U` in the ground vector of `H(0)`, up to `2 ‖A‖` times this error.
+* `ManyBody.IsUniformlyGappedPath.exists_mem_groundSpace_norm_sub_le` — a unit ground vector of
+  `H(0)` goes to within `s (v/Δ) e^{-Δ² σ² / 2}` of a unit ground vector of `H(s)`, also for
+  degenerate ground spaces.
+* `ManyBody.IsUniformlyGappedPath.exists_phase_norm_sub_le` — for a unique ground vector `Ω` of
+  `H(s)` the image is close to `z Ω` with a phase `z`.
+* `ManyBody.IsUniformlyGappedPath.norm_expectation_sub_le` — the expectation values in `Ω` are
+  those of `U* A U` in the ground vector of `H(0)`, up to `2 ‖A‖` times this error.
 
 The statements mention no gauge theory; the file moves to QICLean with `ManyBody.LocalNet`.
 -/

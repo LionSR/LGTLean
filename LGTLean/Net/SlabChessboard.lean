@@ -31,8 +31,8 @@ invariant (`LGT.SlabChessboard.Geometry.IsInvariant.comp₂`).
   `(total f) ^ N ≤ ∏_b total (constant pattern f b)`, `N` the number of the cells.
 * `LGT.SlabChessboard.Geometry.sum_property_le`: **for a weight `∏_b w b` and any property `B` of
   cells, both invariant: if the histories for which all cells have the property have at most the
-  part `v ^ N` of the total weight `Z`, then those for which all cells of a set `A` have it have at most
-  the weight `Z v ^ #A`.**
+  part `v ^ N` of the total weight `Z`, then those for which all cells of a set `A` have it have at
+  most the weight `Z v ^ #A`.**
 -/
 
 open Finset Function ReflectionMaximum

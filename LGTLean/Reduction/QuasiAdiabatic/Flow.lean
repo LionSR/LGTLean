@@ -15,9 +15,9 @@ import Mathlib.MeasureTheory.Measure.CharacteristicFunction.Basic
 
 Let `H(s)`, `0 ≤ s ≤ 1`, be a path of self-adjoint elements of a C⋆-algebra with the continuous
 derivative `V(s)` and a gap `Δ` above the least point `E(s)` of the spectrum
-(`ManyBody.IsUniformlyGappedPath`), with spectral projections `P(s)` of any rank. The propagator `U(s)` of
-the generators `K(s)` of `LGTLean/Reduction/QuasiAdiabatic/Filter.lean` is close to a unitary that
-carries `P(0)` into `P(s)`:
+(`ManyBody.IsUniformlyGappedPath`), with spectral projections `P(s)` of any rank. The propagator
+`U(s)` of the generators `K(s)` of `LGTLean/Reduction/QuasiAdiabatic/Filter.lean` is close to a
+unitary that carries `P(0)` into `P(s)`:
 
 * `ManyBody.IsUniformlyGappedPath.exists_unitary_intertwining` — there are unitaries `Y` with
   `Y P(0) = P(s) Y` and an error of at most `s (v/Δ) e^{-Δ² σ² / 2}` between `U(s)` and `Y` on the
