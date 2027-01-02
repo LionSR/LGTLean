@@ -7,11 +7,25 @@ import LGTLean.Models.YangMills.TorusMassPair
 import LGTLean.Reduction.ParityMatrix
 
 /-!
-# The bottoms of the two charge sectors on the torus
+# The least energies of the two parities on a torus
 
-Measure both energies relative to the same vacuum. Excluding that vacuum
-in both variational problems also covers the case in which it is even
-and the odd excitation is the lighter one.
+On the torus let `H = a ∑_e E_e² + ∑_p (β tr U_p + h.c.)` act on the gauge-invariant functions of
+the labels of the links (`IsLinkBasis`, `TorusMassPair.lean`), let `Ω` be its vacuum, of energy `e`,
+and let `U` be a bounded operator, in the applications charge conjugation.
+`HasTorusChargeMinima` says that in each of the sectors `U = 1` and `U = -1` the least energy above
+`e` of the normalized vectors orthogonal to `Ω` is a number `r s > 0`, attained at an eigenvector
+`φ s`, and that the smaller of the two is the mass on the torus. Here `s = false` is the even and
+`s = true` the odd sector. The vacuum is excluded in both sectors, so that no assumption on its
+parity is needed.
+
+## Main definitions
+
+* `LGT.YangMills.IsLinkBasis.HasTorusChargeMinima`: the minima of the two sectors.
+
+## Main results
+
+* `LGT.YangMills.IsLinkBasis.HasTorusChargeMinima.eq_of_isTorusMassPair`: a mass state of parity `s`
+  shows that the minimum of this sector is the mass.
 -/
 
 open Matrix ManyBody MeasureTheory LGT.CompactGroup LGT.FluxTail LGT.PatternGap
@@ -33,9 +47,10 @@ variable {G : Type*} [Group G] {n : Type*} [Fintype n] [DecidableEq n] {D₀ : G
   {b : Module.Basis κ ℂ (Space D₀)} {ev : κ → ℝ} {o : κ} {c : ℝ}
   (hb : IsLinkBasis μ hD hU T b ev o c)
 
-/-- The energy minima `r s` are attained on normalized physical
-eigenvectors `φ s` with the prescribed parity. The lower minimum gives
-the unrestricted mass, and both do in case of equality. -/
+/-- For each sign `s` the vector `φ s` is a normalized gauge-invariant eigenvector of `H` with the
+energy `e + r s`, orthogonal to `Ω`, with `U (φ s) = ± φ s`, and `r s > 0` is the least energy above
+`e` in this sector orthogonally to `Ω`. If `r s` is the smaller of the two numbers, or if they are
+equal, then it is the mass on the torus, attained at `φ s`. -/
 def IsLinkBasis.HasTorusChargeMinima (L D : ℕ) [NeZero L] (a : ℝ) (β : ℂ)
     (e : ℝ) (Ω : ConfigL2 ((Fin D → ZMod L) × Fin D) κ)
     (U : ConfigL2 ((Fin D → ZMod L) × Fin D) κ →L[ℂ]
@@ -51,8 +66,8 @@ def IsLinkBasis.HasTorusChargeMinima (L D : ℕ) [NeZero L] (a : ℝ) (β : ℂ)
       (F ⊓ Module.End.eigenspace U.toLinearMap (oddSign s : ℂ)) d V Ω e) (r s) ∧
     (r s ≤ r (!s) → hb.IsTorusMassPair L D a β (r s) e Ω (φ s))
 
-/-- A physical mass state with known charge determines that sector's
-threshold even if several states attain the mass. -/
+/-- If a state `w` attaining the mass `m` is an eigenvector of `U` of the sign `s`, then the minimum
+`r s` of this sector is `m`, even if several states attain the mass. -/
 theorem IsLinkBasis.HasTorusChargeMinima.eq_of_isTorusMassPair
     {hb : IsLinkBasis μ hD hU T b ev o c} {L D : ℕ} [NeZero L] {a : ℝ} {β : ℂ} {e m : ℝ}
     {Ω w : ConfigL2 ((Fin D → ZMod L) × Fin D) κ}

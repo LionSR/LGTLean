@@ -6,12 +6,37 @@ Authors: LGTLean contributors
 import LGTLean.Models.YangMills.GlueballMeasureLimit
 
 /-!
-# A separated first-band list on a torus
+# The density of states from lists of energies on tori
 
-A list includes the vacuum at index zero and the entries of the
-entire physical first band at the other indices. The definition
-retains a distance from the vacuum and a further distance from the
-lower bound on the orthogonal complement.
+*Setting.* On the torus `(ℤ/L)^D` let `H = a ∑_e E_e² + ∑_p (β tr U_p + h.c.)`, for a compact gauge
+group, act on the square-summable functions of the labels of the links, for an eigenbasis of `E²` on
+one link with the gap `c` (`IsLinkBasis`). `IsLinkBasis.IsCovariantBand` (`GlueballDispersion.lean`)
+describes the lowest levels at strong coupling: a vacuum `Ψ_0` of energy `E_0`; orthonormal
+gauge-invariant eigenvectors `Ψ_1, …, Ψ_m`, the band of one glueball, with
+`|E_k - E_0 - 4 a c| ≤ K θ`; no other gauge-invariant state below `E_0 + (1 - K θ / a) a (4 c + g)`;
+and an orthonormal basis `Φ_{x,q}` of the band, permuted by the translations, in which `H` has the
+matrix `t`. The index `q ∈ Q` gives the plane and the orientation of a plaquette, and
+`t(k) = blochMatrix t k` is the `Q × Q` matrix of `H` at the momentum `k`.
+
+In infinite volume the glueball has the matrix `M(k)` (`IsLinkBasis.IsInfiniteBlochMatrix`): it is
+holomorphic in a strip, `2π`-periodic, and, up to similarity, the limit of `t(k) - E_0` on large
+tori. Its eigenvalues at real `k`, with multiplicity, are `F k 0 ≥ F k 1 ≥ …`
+(`IsOrderedBlochSpectrum`).
+
+`IsTorusGlueballList` keeps of such a band only the list of energies `E_0, E_1, …, E_m`, where `Q`
+consists of all planes with both orientations and the vacuum is invariant under translations. It
+also records that `E_j ≥ E_0 + 2 a c` and that `E_j + a g / 2` is at most the energy above which the
+other states lie. The list has `m = L^D · |Q|` excited entries, and for any lists on tori of periods
+tending to infinity the rescaled counting measures of `E_j - E_0` converge to the density of states
+of `M`.
+
+## Main definitions
+
+* `LGT.YangMills.IsLinkBasis.IsTorusGlueballList`: the lists of energies.
+
+## Main results
+
+* `LGT.YangMills.IsLinkBasis.IsInfiniteBlochMatrix.isEnergyMeasureLimit_of_lists`: the convergence.
 -/
 
 open Filter Matrix ManyBody MeasureTheory LGT.CompactGroup LGT.FluxTail LGT.PatternGap
@@ -35,8 +60,10 @@ section Torus
 
 variable {κ : Type*} {b : Module.Basis κ ℂ (Space D₀)} {ev : κ → ℝ} {o : κ} {c : ℝ}
 
-/-- Energies with an orthonormal family of physical eigenstates,
-a translation invariant vacuum and quantitative separation. -/
+/-- `E` is the list of the energies of the vacuum (index zero) and of all levels of the band of one
+glueball on the torus of period `L`, for plaquettes of both orientations and a translation-invariant
+vacuum, with `E_0 + 2 a c ≤ E_j` and `E_j + a g / 2 ≤ E_0 + (1 - K θ / a) a (4 c + g)` for
+`j ≥ 1`. -/
 def IsLinkBasis.IsTorusGlueballList (hb : IsLinkBasis μ hD hU T b ev o c)
     (L D : ℕ) [NeZero L] (β : ℂ) (a θ K g : ℝ) {m : ℕ} (E : Fin (m + 1) → ℝ) : Prop :=
   ∃ (Ψ : Fin (m + 1) → ConfigL2 ((Fin D → ZMod L) × Fin D) κ)
@@ -47,6 +74,7 @@ def IsLinkBasis.IsTorusGlueballList (hb : IsLinkBasis μ hD hU T b ev o c)
     ∀ j : Fin m, E 0 + 2 * a * c ≤ E j.succ ∧
       E j.succ + a * g / 2 ≤ E 0 + (1 - K * (θ / a)) * (a * (4 * c + g))
 
+/-- The band has `L^D` levels for every plane and orientation. -/
 theorem IsLinkBasis.IsTorusGlueballList.card {hb : IsLinkBasis μ hD hU T b ev o c}
     {L D : ℕ} [NeZero L] {m : ℕ} {a θ K g : ℝ} {β : ℂ} {E : Fin (m + 1) → ℝ}
     (h : hb.IsTorusGlueballList L D β a θ K g E) :
@@ -67,8 +95,9 @@ variable {c : ℝ} {D : ℕ}
   {β : ℂ} {a θ K g K' : ℝ}
   {M : (Fin D → ℂ) → Matrix (Plane D × Bool) (Plane D × Bool) ℂ}
 
-/-- For all choices of separated physical lists the same limit
-holds as the side length tends to infinity. -/
+/-- For lists of glueball energies on tori of periods `P_i → ∞`, `P_i ≥ 5`, the measures
+`(2π / P_i)^D ∑_j δ(E_j - E_0)` converge to the density of states `blochEnergyMeasure F` of the
+infinite-volume matrix `M`, in the sense of `IsEnergyMeasureLimit`. -/
 theorem IsLinkBasis.IsInfiniteBlochMatrix.isEnergyMeasureLimit_of_lists
     (hM : hb.IsInfiniteBlochMatrix Prod.fst Prod.snd β a θ K g K' M)
     {F : (Fin D → ℝ) → Fin (Fintype.card (Plane D × Bool)) → ℝ}

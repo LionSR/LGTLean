@@ -8,13 +8,30 @@ import LGTLean.Gauge.MinimumPath
 import LGTLean.Models.YangMills.ExteriorFlux.Rigidity
 
 /-!
-# Opposite centre charges at unequal link weights
+# Least electric energy between opposite charges for unequal link weights
 
-At strictly positive weights the least price of an opposite pair
-is the Casimir of its exterior power times the weighted distance.
-Equality determines the entire assignment of representations, up
-to the choice of a minimizing path. The Casimir convention is
-arXiv:hep-lat/0107007v2, Appendix A.3, (56)–(59).
+*Setting.* The irreducible representations `J` of `SU(N)` have the quadratic Casimir `C J` and the
+residue `q J ∈ ℤ/N` by which the centre acts. In the class of a residue `x` there is a unique
+representation `A x` of least Casimir, the exterior power of degree `k`, `0 ≤ k < N` the
+representative of `x`, with the Casimir `fluxCost x = (N + 1) k (N - k) / (2 N)`. These facts, with
+a gap to the other representations of the class, are collected in `IsFluxMinimum C q A`
+(`Characters.lean`).
+
+Assign a representation `J e` to every link `e` of a finite lattice, and let the residues `q (J e)`
+have the divergence `Q`, outgoing minus incoming, at the vertices. For link weights `w` the electric
+energy is `∑_e w_e C (J e)`, and `centralMinimum Λ w Q` is the least value of
+`∑_e w_e fluxCost (l e)` over the fluxes `l : E → ℤ/N` of divergence `Q`.
+
+Let all weights be positive and let the charges be `a ≠ 0` at `x` and `-a` at `y`. Then
+`centralMinimum` is `fluxCost a` times the least weight of a path from `x` to `y` without repeated
+links. An assignment of representations of this energy is given by a path of least weight: its links
+have the representation of residue `± a`, according to their direction, and all others the trivial
+one. The Casimir convention is arXiv:hep-lat/0107007v2, Appendix A.3, (56)–(59).
+
+## Main results
+
+* `LGT.RepFunctions.centralMinimum_weighted_pair`: the least energy.
+* `LGT.RepFunctions.IsFluxMinimum.exists_minWeight_of_eq`: the assignments that attain it.
 -/
 
 open Finset LGT.Lattice
@@ -26,7 +43,8 @@ namespace LGT.RepFunctions
 variable {V E : Type*} [DecidableEq E] {Λ : Lattice V E} {x y : V} {w : E → ℝ}
 variable [Fintype E] [DecidableEq V] [Finite V] {N : ℕ} [NeZero N] {a : ZMod N}
 
-/-- The minimum over residues is the cost of a path of least weight. -/
+/-- For positive weights the least energy of a flux of residues between `a ≠ 0` at `x` and `-a` at
+`y` is `(∑_{e ∈ p} w_e) · fluxCost a` for a path `p` of least weight. -/
 theorem centralMinimum_weighted_pair (ha : a ≠ 0) (hw : ∀ e, 0 < w e)
     {p : Λ.Path x y} (hp : p.IsMinWeight w) :
     centralMinimum Λ w (pairCharge x y a) = (∑ e ∈ p.links, w e) * fluxCost a := by
@@ -39,8 +57,9 @@ theorem centralMinimum_weighted_pair (ha : a ≠ 0) (hw : ∀ e, 0 < w e)
 variable {ι : Type*} {C : ι → ℝ} {q : ι → ZMod N} {A : ZMod N → ι}
 
 omit [DecidableEq E] [Finite V] in
-/-- Every assignment attaining the central bound at positive weights
-has only minimizing labels. Its centre flow attains that bound. -/
+/-- For positive weights, if the energy of `J` equals the central minimum of its divergence, then
+every `J e` is the representation of least Casimir in its residue class, and the flux of residues
+attains the minimum. -/
 theorem IsFluxMinimum.eq_of_weighted_minimum (h : IsFluxMinimum C q A)
     {Q : V → ZMod N} (hw : ∀ e, 0 < w e) {J : E → ι}
     (hJ : Λ.divergence (fun e ↦ q (J e)) = Q)
@@ -58,8 +77,9 @@ theorem IsFluxMinimum.eq_of_weighted_minimum (h : IsFluxMinimum C q A)
   refine ⟨he, Eq.trans ?_ hm⟩
   exact sum_congr rfl fun e _ ↦ by rw [← h.minimum, ← he]
 
-/-- At fixed opposite nonzero charges there is a minimizing path
-which determines all labels, including the trivial ones. -/
+/-- For positive weights and charges `a ≠ 0` at `x` and `-a` at `y`, an assignment of least energy
+is given by a path `p` of least weight: `J e` is the representation of least Casimir of the residue
+`± a` on the links of `p`, according to the direction, and trivial on all others. -/
 theorem IsFluxMinimum.exists_minWeight_of_eq (h : IsFluxMinimum C q A)
     (ha : a ≠ 0) (hw : ∀ e, 0 < w e) {J : E → ι}
     (hJ : Λ.divergence (fun e ↦ q (J e)) = pairCharge x y a)

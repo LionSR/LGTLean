@@ -8,11 +8,31 @@ import LGTLean.Models.YangMills.CoulombLowerBound
 /-!
 # Static charges cannot lower the vacuum energy
 
-Taking the zero lower bound for the current in the diamagnetic inequality
-gives a comparison for every unitary static matter action. The hypothesis
-that some physical state is nonzero prevents taking an infimum over the
-empty set. This provides the lower bound in the screening question of
-arXiv:1701.06941, §4.2, lines 1757–1768.
+Setting: a compact gauge group `G` with a unitary matrix representation `D`, a finite lattice `Λ`
+with link variables in `G`, and at every vertex `v` a finite-dimensional space of static matter on
+which the gauge transformations at `v` act (`Matter`). The Hamiltonian (`couplingHamiltonian`)
+contains no term that moves the matter:
+
+`H = ∑_e a_e E_e² + ∑_p (β_p tr U_p + β̄_p tr U_p†)`.
+
+Its ground-state energy (`groundEnergy`) is the infimum of `⟨Ψ, H Ψ⟩ / ⟨Ψ, Ψ⟩` over the nonzero
+gauge-invariant states of matter and links. Without matter (`noMatter`) it is the vacuum energy.
+
+This file proves that, for `a_e ≥ 0` and matter on which the gauge group acts by unitary
+operators, the vacuum energy is at most the energy with the static matter, provided that a nonzero
+gauge-invariant state with the matter exists. Without this last condition the infimum would be
+over the empty set.
+
+*Idea of the proof.* By the diamagnetic inequality the norm of a state in the matter space, a
+function of the links alone, has at most the energy of the state; here the current in that
+inequality is bounded below by zero.
+
+This provides the lower bound in the screening question of arXiv:1701.06941, §4.2,
+lines 1757–1768.
+
+## Main results
+
+* `LGT.YangMills.groundEnergy_noMatter_le_of_static`.
 -/
 
 open Matrix ManyBody MeasureTheory
@@ -38,7 +58,10 @@ variable {MM : V → Type*} [∀ v, AddCommGroup (MM v)] [∀ v, Module ℂ (MM 
   (matter : ∀ v, Matter D (Module.End ℂ (MM v)))
 
 include hD hU in
-/-- The neutral energy is a lower bound in every nonempty static sector. -/
+/-- **The vacuum energy is at most the energy with static charges.** Let the electric couplings
+`a_e` be nonnegative, let the gauge transformations of the static matter be unitary in the bases
+`bM v`, and let there be a nonzero gauge-invariant state. Then the ground-state energy of
+`couplingHamiltonian` without matter is at most that with the matter. -/
 theorem groundEnergy_noMatter_le_of_static (hT : IsColourBasis T) (ha : ∀ e, 0 ≤ a e)
     (hM : ∀ v g, IsAdjoint (bM v) ((matter v).charge g) ((matter v).charge g⁻¹))
     (hne : ∃ ψ ∈ (system Λ matter).physical, ψ ≠ 0) :

@@ -23,8 +23,8 @@ Cirac and Bañuls, arXiv:1505.04441, lines 74–78.
 
 ## Main definitions
 
-* `LGT.SU2Lattice.siteOccupation` — the fermion number of a state of the occupation basis
-  `LGT.SU2Fermion.siteBasis`.
+* `LGT.SU2Lattice.siteEmpty`, `LGT.SU2Lattice.siteFull` — the states of the occupation basis
+  `LGT.SU2Fermion.siteBasis` without fermions and with two fermions.
 
 ## Main results
 

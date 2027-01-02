@@ -10,10 +10,34 @@ import Mathlib.Analysis.SpecialFunctions.Sqrt
 /-!
 # One `U(1)` orbifold link: the lower bound of the levels
 
-A function `ψ` of angular momentum `ℓ` satisfies `|∇ψ|² ≥ |∇|ψ||² + ℓ² |ψ|² / |z|²`, and
-`1 / |z|² ≥ 1 - (|z|² - 1)`. The second term is linear in `|z|² - 1` and only shifts the radius
-of the circle. Hence the level of angular momentum `ℓ` lies above that of angular momentum zero by
-at least `ℓ² / 2 - O(1 / m)`.
+For one link with gauge group `U(1)` the orbifold Hamiltonian is, in suitable units,
+`H = -½ Δ + (m² / 8) (|z|² - 1)²` on functions of `z ∈ ℂ` (`OneLinkForm.lean`). Its quadratic form
+with the circle of squared radius `s` instead of `1` is `energy s m ψ`, a trial function of angular
+momentum `ℓ` (`IsTrial ℓ ψ`) is a compactly supported `C¹` function with `ψ(w z) = w^ℓ ψ(z)` for
+`|w| = 1`, and `level m ℓ` is the infimum of `energy 1 m ψ / ‖ψ‖²` over these functions.
+
+The main theorem, for `m > 0` with `4 ℓ² ≤ m²` and every trial function `ψ` of angular momentum
+`ℓ`, is
+
+  `((1 - 4 ℓ² / m²) level m 0 + ℓ² / 2 - ℓ⁴ / (2 m²)) ‖ψ‖² ≤ energy 1 m ψ`.
+
+Since `level m 0 = O(m)`, the level of angular momentum `ℓ` lies above that of angular momentum zero
+by at least `ℓ² / 2 - O(1 / m)`.
+
+*Proof.* The function `|ψ|` has angular momentum zero and satisfies
+`|∇ψ|² ≥ |∇|ψ||² + ℓ² |ψ|² / |z|²`. Moreover `1 / |z|² ≥ 1 - (|z|² - 1)`, and the second term,
+linear in `|z|² - 1`, only shifts `s = 1` to `s = 1 + 2 ℓ² / m²`, which changes the level of angular
+momentum zero by a controlled factor. Since `|ψ|` need not be differentiable, it is replaced by
+`√(|ψ|² + η²) - η`, and `η → 0`.
+
+## Main definitions
+
+* `LGT.Orbifold.OneLink.modulus`: the function `√(|ψ|² + η²) - η`.
+
+## Main results
+
+* `LGT.Orbifold.OneLink.gradSq_modulus_le`: the diamagnetic inequality.
+* `LGT.Orbifold.OneLink.lower_bound`: the lower bound displayed above.
 -/
 
 open MeasureTheory Set Filter Topology
@@ -24,7 +48,8 @@ namespace LGT.Orbifold.OneLink
 
 variable {ℓ : ℤ} {ψ : ℂ → ℂ}
 
-/-- The gradient in the radial and in the angular direction. -/
+/-- The squared gradient in polar coordinates: `|z|² |∇ψ(z)|² = |Dψ(z)[z]|² + |Dψ(z)[i z]|²`, the
+sum of the radial and of the angular part. -/
 theorem norm_sq_mul_gradSq (ψ : ℂ → ℂ) (z : ℂ) :
     ‖z‖ ^ 2 * gradSq ψ z =
       ‖fderiv ℝ ψ z z‖ ^ 2 + ‖fderiv ℝ ψ z (Complex.I * z)‖ ^ 2 := by
@@ -42,7 +67,7 @@ theorem norm_sq_mul_gradSq (ψ : ℂ → ℂ) (z : ℂ) :
     Complex.real_smul, Complex.re_ofReal_mul, Complex.im_ofReal_mul]
   ring
 
-/-- The derivative in the angular direction of a function of angular momentum `ℓ`. -/
+/-- The angular derivative of a function of angular momentum `ℓ` is `Dψ(z)[i z] = i ℓ ψ(z)`. -/
 theorem fderiv_angular (hψ : IsTrial ℓ ψ) (z : ℂ) :
     fderiv ℝ ψ z (Complex.I * z) = ℓ * Complex.I * ψ z := by
   have hc : HasDerivAt (fun θ : ℝ ↦ Complex.exp (θ * Complex.I) * z) (Complex.I * z) 0 := by
@@ -65,9 +90,10 @@ theorem fderiv_angular (hψ : IsTrial ℓ ψ) (z : ℂ) :
 
 /-! ### The modulus -/
 
-/-- A `C¹` approximation of the modulus. -/
+/-- The function `√(|ψ|² + η²) - η`, a `C¹` approximation of the modulus `|ψ|` for `η > 0`. -/
 def modulus (η : ℝ) (ψ : ℂ → ℂ) (z : ℂ) : ℂ := ((√(‖ψ z‖ ^ 2 + η ^ 2) - η : ℝ) : ℂ)
 
+/-- For `η > 0` the function `f = √(|ψ|² + η²) - η` satisfies `|ψ|² - 2 η |ψ| ≤ f² ≤ |ψ|²`. -/
 theorem modulus_bounds {η : ℝ} (hη : 0 < η) (ψ : ℂ → ℂ) (z : ℂ) :
     ‖modulus η ψ z‖ ^ 2 ≤ ‖ψ z‖ ^ 2 ∧
       ‖ψ z‖ ^ 2 - 2 * η * ‖ψ z‖ ≤ ‖modulus η ψ z‖ ^ 2 := by
@@ -80,6 +106,8 @@ theorem modulus_bounds {η : ℝ} (hη : 0 < η) (ψ : ℂ → ℂ) (z : ℂ) :
   rw [modulus, Complex.norm_real, Real.norm_eq_abs, sq_abs, ← hs]
   constructor <;> nlinarith
 
+/-- The regularized modulus of a trial function of angular momentum `ℓ` is a trial function of
+angular momentum zero. -/
 theorem isTrial_modulus {η : ℝ} (hη : 0 < η) (hψ : IsTrial ℓ ψ) :
     IsTrial 0 (modulus η ψ) where
   contDiff := by
@@ -93,7 +121,8 @@ theorem isTrial_modulus {η : ℝ} (hη : 0 < η) (hψ : IsTrial ℓ ψ) :
     simp only [modulus]
     rw [hψ.equivariant w z hw, norm_mul, norm_zpow, hw, one_zpow, one_mul, zpow_zero, one_mul]
 
-/-- **The diamagnetic inequality** for a function of angular momentum `ℓ`. -/
+/-- **The diamagnetic inequality** for a function `ψ` of angular momentum `ℓ`: for `z ≠ 0` and
+`f = √(|ψ|² + η²) - η`, `|∇f(z)|² + ℓ² |ψ(z)|² / |z|² ≤ |∇ψ(z)|²`. -/
 theorem gradSq_modulus_le {η : ℝ} (hη : 0 < η) (hψ : IsTrial ℓ ψ) {z : ℂ} (hz : z ≠ 0) :
     gradSq (modulus η ψ) z + ℓ ^ 2 * ‖ψ z‖ ^ 2 / ‖z‖ ^ 2 ≤ gradSq ψ z := by
   have hz0 : 0 < ‖z‖ ^ 2 := by positivity
@@ -133,6 +162,9 @@ theorem gradSq_modulus_le {η : ℝ} (hη : 0 < η) (hψ : IsTrial ℓ ψ) {z : 
 
 /-! ### The lower bound -/
 
+/-- For `m > 0` the energy of a function of angular momentum `ℓ` is at least
+`(ℓ² / 2 - ℓ⁴ / (2 m²)) ‖ψ‖²` plus
+the energy of its regularized modulus in the potential with the squared radius `1 + 2 ℓ² / m²`. -/
 theorem energy_modulus_add_le {η : ℝ} (hη : 0 < η) (hψ : IsTrial ℓ ψ) {m : ℝ} (hm : 0 < m) :
     energy (1 + 2 * ℓ ^ 2 / m ^ 2) m (modulus η ψ) +
       ((ℓ : ℝ) ^ 2 / 2 - ℓ ^ 4 / (2 * m ^ 2)) * normSq ψ ≤ energy 1 m ψ := by
@@ -163,7 +195,8 @@ theorem energy_modulus_add_le {η : ℝ} (hη : 0 < η) (hψ : IsTrial ℓ ψ) {
     ring
   linarith
 
-/-- **The lower bound**: the level of angular momentum `ℓ` against that of angular momentum zero. -/
+/-- **The lower bound of the energy at angular momentum `ℓ`**: for `m > 0` and `4 ℓ² ≤ m²`,
+`((1 - 4 ℓ² / m²) level m 0 + ℓ² / 2 - ℓ⁴ / (2 m²)) ‖ψ‖² ≤ energy 1 m ψ`. -/
 theorem lower_bound {m : ℝ} (hm : 0 < m) (hℓ : 4 * (ℓ : ℝ) ^ 2 ≤ m ^ 2) (hψ : IsTrial ℓ ψ) :
     ((1 - 4 * ℓ ^ 2 / m ^ 2) * level m 0 + (ℓ ^ 2 / 2 - ℓ ^ 4 / (2 * m ^ 2))) * normSq ψ ≤
       energy 1 m ψ := by

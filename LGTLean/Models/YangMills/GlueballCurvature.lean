@@ -8,14 +8,37 @@ import LGTLean.Reduction.BlochSampling
 import LGTLean.Reduction.BlochEdgeMeasure
 
 /-!
-# Curvature from finite-volume glueball energies
+# The curvature of the glueball energy at rest from finite volumes
 
-The limit of the momentum matrices is defined up to similarity
-on torus momenta. To measure a curvature one must both subtract
-the energy at rest on the same torus and control division by
-the square of the momentum scale. The characteristic determinant
-of the Hermitian representative does both for a real hopping
-matrix.
+*Setting.* On the torus `(ℤ/L)^D` let `H = a ∑_e E_e² + ∑_p (β tr U_p + h.c.)`, for a compact gauge
+group, act on the square-summable functions of the labels of the links, for an eigenbasis of `E²` on
+one link with the gap `c` (`IsLinkBasis`). `IsLinkBasis.IsCovariantBand` (`GlueballDispersion.lean`)
+describes the lowest levels at strong coupling: a vacuum `Ψ_0` of energy `E_0`; orthonormal
+gauge-invariant eigenvectors `Ψ_1, …, Ψ_m`, the band of one glueball, with
+`|E_k - E_0 - 4 a c| ≤ K θ`; no other gauge-invariant state below `E_0 + (1 - K θ / a) a (4 c + g)`;
+and an orthonormal basis `Φ_{x,q}` of the band, permuted by the translations, in which `H` has the
+matrix `t`. The index `q ∈ Q` gives the plane and the orientation of a plaquette, and
+`t(k) = blochMatrix t k` is the `Q × Q` matrix of `H` at the momentum `k`.
+
+In infinite volume the glueball has the matrix `M(k)` (`IsLinkBasis.IsInfiniteBlochMatrix`): it is
+holomorphic in a strip, `2π`-periodic, and, up to similarity, the limit of `t(k) - E_0` on large
+tori. Its eigenvalues at real `k`, with multiplicity, are `F k 0 ≥ F k 1 ≥ …`
+(`IsOrderedBlochSpectrum`).
+
+Let `A(k)` be the least eigenvalue of `M(k)`, with a quadratic minimum at `k = 0`
+(`HasQuadraticMinimum`), and let all hopping amplitudes `t` be real. For periods `P_i → ∞` and
+momenta `r_i u_i` of the tori with `r_i ↓ 0` and `u_i → v`, the least levels `ε_i(k)` above the
+vacuum satisfy
+
+  `(ε_i(r_i u_i) - ε_i(0)) / r_i² → ½ d²/ds² A(s v)` at `s = 0`.
+
+The energy at rest is subtracted on the same torus, and the rate of `r_i → 0` is not restricted,
+except that `r_i u_i` must be a momentum of the torus. The proof applies to the characteristic
+determinant, since the matrices themselves converge only up to similarity.
+
+## Main results
+
+* `LGT.YangMills.IsLinkBasis.IsInfiniteBlochMatrix.tendsto_orderedLevels_div_sq`: the limit above.
 -/
 
 open Filter Topology
@@ -42,13 +65,11 @@ variable {G : Type*} [Group G] {n : Type*} [Fintype n] [DecidableEq n] {D₀ : G
   {Q : Type*} [Fintype Q] [DecidableEq Q] {dir : Q → Plane D} {ori : Q → Bool}
   {β : ℂ} {a θ K g K' : ℝ} {M : (Fin D → ℂ) → Matrix Q Q ℂ}
 
-/-- **The lowest energies resolve the curvature at rest.**
-Let `j` be the last index of the nonincreasing lists of
-energies. Divide the rise of this level above its value at rest
-on the same torus by `r i ^ 2`. The limit is half the second
-derivative of the infinite-volume energy in direction `v`.
-The only restriction on the rate at which `r i` tends to zero
-is that the stated momenta must exist. -/
+/-- **The lowest energies on tori determine the curvature at rest.** Let `j` be the last index of
+the nonincreasing lists of levels, hence the least level, and let the hopping amplitudes be real.
+For periods `P_i → ∞`, `P_i ≥ 5`, and momenta `r_i u_i` of the tori with `r_i ↓ 0` and `u_i → v`,
+the quotient of the increase of this level from rest by `r_i²` tends to half the second derivative
+at `s = 0` of `s ↦ A(s v)`, for the least infinite-volume energy `A`. -/
 theorem IsLinkBasis.IsInfiniteBlochMatrix.tendsto_orderedLevels_div_sq
     (hM : hb.IsInfiniteBlochMatrix dir ori β a θ K g K' M) {I : Type*}
     {l : Filter I} [l.NeBot] {P : I → ℕ} [∀ i, NeZero (P i)] (hP : Tendsto P l atTop)

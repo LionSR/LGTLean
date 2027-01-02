@@ -7,11 +7,30 @@ import LGTLean.Models.DualWeights.DeterminantHaar
 import LGTLean.Models.DualWeights.TwoPairHaar
 
 /-!
-# Two forward strands completed to a determinant
+# The alternating projection of two matrix factors as a Haar integral
 
-Insert `tr(V U⁻¹)^(N-2)` when replacing the two forward copies of `U` by
-an independent field `V`. Their average is the alternating projection divided
-by `N(N-1)/2`.
+For `U ∈ SU(N)`, `N ≥ 2`, and the kernel `k(U, V) = (N(N-1)/2) tr(V U⁻¹)^{N-2}` (`pairKernel`)
+this file proves
+
+`∫ k(U, V) V_{ac} V_{bd} dV = (U_{ac} U_{bd} - U_{bc} U_{ad}) / 2`,
+
+with the normalized Haar measure. The right side is the projection onto the alternating tensors
+applied to the row indices of `U ⊗ U`, and `N(N-1)/2` is the dimension of the space of these
+tensors. So the sign representation of the permutations of two factors `U` can be selected by
+replacing them by an independent variable `V` and inserting the kernel.
+
+*Idea of the proof.* By translation invariance it suffices to take `U = 1`. The matrix
+`∫ tr(V)^{N-2} V ⊗ V dV` commutes with all `U ⊗ U`, so it is a combination of the identity and of
+the exchange of the two factors. The two coefficients follow from the integrals of `(tr V)^N` and
+`(tr V)^{N-2} tr(V²)`.
+
+## Main definitions
+
+* `LGT.DualWeights.pairDimension`, `LGT.DualWeights.pairKernel`
+
+## Main results
+
+* `LGT.DualWeights.pair_insertion`
 -/
 
 open MeasureTheory Matrix Finset
@@ -22,7 +41,7 @@ namespace LGT.DualWeights
 
 variable {N : ℕ}
 
-/-- Dimension of the alternating square. -/
+/-- The dimension `N(N-1)/2` of the space of alternating tensors in `ℂ^N ⊗ ℂ^N`. -/
 def pairDimension (N : ℕ) : ℝ := N * ((N : ℝ) - 1) / 2
 
 theorem pairDimension_pos (hN : 2 ≤ N) : 0 < pairDimension N := by
@@ -119,7 +138,7 @@ private theorem completed_action (hN : 2 ≤ N) (a b : Fin N) (U : SU N) (q : Fi
   simp only [← mul_assoc, he, sub_mul, sum_sub_distrib, ite_mul, one_mul, zero_mul,
     Fintype.sum_ite_eq]
 
-/-- The extra factor in the two-strand link integral. -/
+/-- The kernel `(N(N-1)/2) tr(V U⁻¹)^{N-2}`. -/
 def pairKernel (U V : SU N) : ℂ := pairDimension N * tr (V * U⁻¹) ^ (N - 2)
 
 private theorem pair_integral (hN : 2 ≤ N) (U : SU N) (a b c d : Fin N) :
@@ -144,8 +163,9 @@ private theorem pair_integral (hN : 2 ≤ N) (U : SU N) (a b c d : Fin N) :
   push_cast
   ring
 
-/-- A split link weighted by the completion to a determinant is the sign block
-for two forward copies, in any color dimension. -/
+/-- **The alternating projection of two factors**: for a set `T` with two elements, applying the
+antisymmetrizer to the row indices of `∏_s U_{r(s) q(s)}` gives `∫ k(U, V) ∏_s V_{r(s) q(s)} dV`,
+for every `U ∈ SU(N)` and `N ≥ 2`. -/
 theorem pair_insertion (hN : 2 ≤ N) {T : Type*} [Fintype T] [DecidableEq T]
     (hT : Fintype.card T = 2) (U : SU N) (r q : T → Fin N) :
     ∑ π : Equiv.Perm T, (antisymmetrizer T).coeff π * ∏ s, entry U (r (π s)) (q s) =

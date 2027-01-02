@@ -35,7 +35,7 @@ polarized along `z`: `T_a = σ_a / 2`, so that `Σ_a (T_a)_{mm} L_a = ± L_z / 2
 `ν = 1/4`.
 
 The inner product is the one in which the occupation states of the vertices
-(`LGT.SU2Lattice.siteBasis`) and the states `|j, m, m'⟩` of the links are orthonormal
+(`LGT.SU2Fermion.siteBasis`) and the states `|j, m, m'⟩` of the links are orthonormal
 (`LGT.SU2Lattice.Untruncated.configBasis`).
 
 Source of the question: Bender, Zohar, Farace and Cirac, arXiv:1804.02082, outlook (suitable

@@ -10,20 +10,36 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
 /-!
-# Ordering the first strong-coupling coefficient at every exterior charge
+# Ordering of the first strong-coupling coefficient of the string tension in the charge
 
 Del Debbio, Panagopoulos, Rossi and Vicari (DPRV), arXiv:hep-th/0111090v3,
-`final2.tex` lines 1017–1054, (3.9)–(3.11), give a four-channel expression
-for the first relative correction to the string tension. They compare
-charges two and one in (3.14). We prove a quantitative ordering for any
-two charges directly from their coefficient. This is algebra about the
-coefficient, independent of the validity of a perturbative expansion.
+`final2.tex` lines 1017–1054, (3.9)–(3.11), give a formula for the coefficient `e₄(N, a)` of the
+first relative correction to the tension of a string with the charge of the `a`-th exterior power of
+`SU(N)`. They compare the charges two and one in (3.14). Here the coefficients of any two charges
+are compared, directly from their formula:
 
-The real variables allow interpolation in the charge. The representation
-interpretation uses integers `1 ≤ a ≤ N-1`. In each orientation the
-dimension weights of the two branches sum to one, and their weighted
-Casimir shift vanishes. Combining them before subtracting the vacuum
-leaves a sum of two reciprocals, with no large cancellation.
+  `(b (N - b) - a (N - a)) / (N - 1)² ≤ e₄(N, b) - e₄(N, a)` if `a (N - a) ≤ b (N - b)`,
+
+for `1 ≤ a, b ≤ N - 1`; in particular `e₄(N, a) < e₄(N, b)` for `1 ≤ a < b ≤ N / 2`. This is algebra
+about the coefficient, independent of the validity of a perturbative expansion. All variables are
+real; the representation theory uses integers.
+
+The formula is a sum over the two orientations of a plaquette on the string and, in each, over the
+two irreducible summands of the product of `Λ^a` with the defining representation: `Λ^{a+1}`, with
+the fraction `(N - a) / (N (a + 1))` of the dimension, and its complement, with the energy
+denominators `lowerGap` and `upperGap`. The weighted mean of the two Casimir shifts is zero. Hence,
+after the contribution `2 / plaquetteGap` of the vacuum is subtracted, `-e₄` is a positive multiple
+of a sum of two reciprocals, `1 / (lowerGap · upperGap)` at `a` and at `N - a`.
+
+## Main definitions
+
+* `LGT.YangMills.DPRV.e4`: the coefficient `e₄`.
+* `LGT.YangMills.DPRV.response`: the sum of the two reciprocals.
+
+## Main results
+
+* `LGT.YangMills.DPRV.e4_eq_response`: the reduced formula.
+* `LGT.YangMills.DPRV.e4_sub_lower`, `LGT.YangMills.DPRV.e4_lt`: the comparison of two charges.
 -/
 
 noncomputable section
@@ -32,19 +48,26 @@ namespace LGT.YangMills.DPRV
 
 open RepFunctions
 
-/-- Energy of one electric plaquette, with electric weight one. -/
+/-- The electric energy `2 (n - 1) (n + 1) / n` of one plaquette, four times the Casimir of the
+defining representation of `SU(n)`. -/
 def plaquetteGap (n : ℝ) : ℝ := 2 * (n - 1) * ((n + 1) / n)
 
-/-- The two denominators in one orientation correspond to the next exterior
-power and to the complementary summand in the tensor product. -/
+/-- The energy denominator `plaquetteGap n - a (n + 1) / n` of a plaquette with one link on a string
+of the charge `a`, if this link then carries the exterior power of the degree `a + 1`. -/
 def lowerGap (n a : ℝ) : ℝ := plaquetteGap n - (n + 1) / n * a
 
+/-- The energy denominator `plaquetteGap n + (n - a) / n` of a plaquette with one link on a string
+of the charge `a`, if this link then carries the other irreducible summand of the product of the
+`a`-th exterior power with the defining representation. -/
 def upperGap (n a : ℝ) : ℝ := plaquetteGap n + (n - a) / n
 
-/-- The fraction of the dimension carried by the next exterior power. -/
+/-- The fraction `(n - a) / (n (a + 1))` of the dimension of `Λ^a ⊗ ℂ^n` that belongs to
+`Λ^{a+1}`. -/
 def exteriorWeight (n a : ℝ) : ℝ := (n - a) / (n * (a + 1))
 
-/-- Contribution from one orientation. The reverse has charge `n-a`. -/
+/-- The contribution of one orientation of the plaquette: the reciprocals of the two energy
+denominators weighted by the fractions of the dimension. The opposite orientation has the charge
+`n - a`. -/
 def channel (n a : ℝ) : ℝ :=
   exteriorWeight n a / lowerGap n a + (1 - exteriorWeight n a) / upperGap n a
 
@@ -54,11 +77,15 @@ def e4 (n a : ℝ) : ℝ :=
   8 * n ^ 4 / ((n + 1) / n * a * (n - a) / 2) *
     (2 / plaquetteGap n - (channel n a + channel n (n - a)))
 
+/-- The energy of one plaquette is four times the quadratic Casimir `(N² - 1) / (2 N)` of the
+defining representation. -/
 theorem plaquetteGap_eq (N : ℕ) :
     plaquetteGap N = 4 * fundamentalCasimir (Fin N) := by
   rw [plaquetteGap, fundamentalCasimir, Fintype.card_fin]
   ring
 
+/-- The coefficient `e₄` at integers `N` and `a` in terms of the Casimirs of the `a`-th exterior
+power and of the defining representation. -/
 theorem e4_eq (N a : ℕ) :
     e4 N a = 8 * (N : ℝ) ^ 4 / exteriorCasimir N a *
       (1 / (2 * fundamentalCasimir (Fin N)) - (channel N a + channel N (N - a : ℝ))) := by
@@ -102,8 +129,9 @@ private theorem two_channels {D x y : ℝ} (hD : 0 < D) (hx : 0 < x)
   field_simp
   ring
 
-/-- An orientation contributes its vacuum share plus a strictly positive
-variance term. This identity avoids numerical cancellation at large `N`. -/
+/-- For `1 ≤ a ≤ n - 1` the contribution of one orientation is `1 / plaquetteGap n`, half the
+contribution of the vacuum, plus the positive number
+`((n + 1) / n) a ((n - a) / n) / plaquetteGap n · 1 / (lowerGap n a · upperGap n a)`. -/
 theorem channel_eq (ha : 1 ≤ a) (ha' : a ≤ n - 1) :
     channel n a = 1 / plaquetteGap n +
       ((n + 1) / n * a * ((n - a) / n)) / plaquetteGap n *
@@ -118,12 +146,12 @@ theorem channel_eq (ha : 1 ≤ a) (ha' : a ≤ n - 1) :
   rw [channel, hp]
   exact two_channels (gap_bounds ha ha').1 (by positivity) (by positivity) (gaps_pos ha ha').1
 
-/-- A sum of two positive terms indexed by the orientations. -/
+/-- The sum `1 / (lowerGap n a · upperGap n a) + 1 / (lowerGap n (n - a) · upperGap n (n - a))` over
+the two orientations. -/
 def response (n a : ℝ) : ℝ :=
   1 / (lowerGap n a * upperGap n a) + 1 / (lowerGap n (n - a) * upperGap n (n - a))
 
-/-- The four representation channels and the vacuum subtraction reduce to
-two reciprocal products. -/
+/-- For `1 ≤ a ≤ n - 1` the coefficient is `e₄(n, a) = -(16 n³ / plaquetteGap n) · response n a`. -/
 theorem e4_eq_response (ha : 1 ≤ a) (ha' : a ≤ n - 1) :
     e4 n a = -(16 * n ^ 3 / plaquetteGap n) * response n a := by
   have hn : 0 < n := by linarith
@@ -138,6 +166,8 @@ theorem e4_eq_response (ha : 1 ≤ a) (ha' : a ≤ n - 1) :
   field_simp
   ring
 
+/-- For `1 ≤ a ≤ n - 1` the number `response n a` lies between `2 / plaquetteGap²` and
+`4 / plaquetteGap²`. -/
 theorem response_mem_Icc (ha : 1 ≤ a) (ha' : a ≤ n - 1) :
     response n a ∈ Set.Icc (2 / plaquetteGap n ^ 2) (4 / plaquetteGap n ^ 2) := by
   have h (b : ℝ) (hb : 1 ≤ b) (hb' : b ≤ n - 1) :
@@ -157,6 +187,7 @@ theorem response_mem_Icc (ha : 1 ≤ a) (ha' : a ≤ n - 1) :
   · have hle := add_le_add h₁.2 h₂.2
     rwa [← add_div, show (2 : ℝ) + 2 = 4 by norm_num] at hle
 
+/-- For `1 ≤ a ≤ n - 1` the coefficient satisfies `e₄(n, a) ≤ -4`. -/
 theorem neg_e4_ge_four (ha : 1 ≤ a) (ha' : a ≤ n - 1) : 4 ≤ -e4 n a := by
   have hn : 0 < n := by linarith
   have hD := (gap_bounds ha ha').1
@@ -202,11 +233,10 @@ private theorem response_compare (ha : 1 ≤ a) (ha' : a ≤ n - 1)
   unfold lowerGap upperGap
   ring
 
-/-- **All-charge ordering of the first correction.** The difference of
-DPRV coefficients for two charges is at least the difference of their
-quadratic Casimir numerators divided by `(N-1)²`. In particular, it is
-strictly positive for `1 ≤ a < b ≤ N/2`. Compare arXiv:hep-th/0111090v3,
-(3.13)–(3.14), where the difference is evaluated for `a=1, b=2`. -/
+/-- **Ordering of the first correction at all charges.** For `1 ≤ a, b ≤ N - 1` with
+`a (N - a) ≤ b (N - b)` the difference `e₄(N, b) - e₄(N, a)` of the DPRV coefficients is at least
+`(b (N - b) - a (N - a)) / (N - 1)²`. Compare arXiv:hep-th/0111090v3, (3.13)–(3.14), where the
+difference is evaluated for `a=1, b=2`. -/
 theorem e4_sub_lower (ha : 1 ≤ a) (ha' : a ≤ n - 1)
     (hb : 1 ≤ b) (hb' : b ≤ n - 1) (hp : a * (n - a) ≤ b * (n - b)) :
     (b * (n - b) - a * (n - a)) / (n - 1) ^ 2 ≤ e4 n b - e4 n a := by
@@ -244,6 +274,8 @@ theorem e4_sub_lower (ha : 1 ≤ a) (ha' : a ≤ n - 1)
   change 4 * α ^ 2 * q ≤ _
   linarith only [he]
 
+/-- For `1 ≤ a < b ≤ n / 2` the coefficient increases strictly with the charge:
+`e₄(n, a) < e₄(n, b)`. -/
 theorem e4_lt (ha : 1 ≤ a) (hab : a < b) (hb : b ≤ n / 2) :
     e4 n a < e4 n b := by
   have hp : a * (n - a) < b * (n - b) := by

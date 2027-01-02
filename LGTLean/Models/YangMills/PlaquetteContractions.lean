@@ -8,12 +8,39 @@ import LGTLean.Models.YangMills.PlaquetteSelection
 import LGTLean.Models.YangMills.SquareExchange
 
 /-!
-# Oriented pairs of squares
+# States of two squares and the electric energy on a common link
 
-For two distinct elementary squares, at most one edge belongs to both
-squares. The electric energy outside this intersection and the distribution
-of the energy on the common edge can be computed separately. This is the
-geometric part of the second order glueball calculation in `mission.yaml`.
+*Setting.* A compact gauge group acts through its defining representation `D₀`, by unitary `N × N`
+matrices. On the torus `(ℤ/L)^D` the states are the square-summable functions of the labels of the
+links, for an eigenbasis `b` of the electric energy `E²` of one link with the eigenvalues `ev` and
+the constant function `b o` (`IsLinkBasis`). For an oriented square `i = (p, s)`, a plaquette `p`
+with an orientation `s`, `W_i = hb.loopOperator (orientedSteps p s)` is the trace of the link
+variables around it, and `twoSquares i r = W_i W_r 1`, where `1` is the state without flux.
+
+For `L ≥ 3` squares on two different plaquettes have at most one common link. The colour matrices
+`T` are normalized by `tr (T_a T_b) = δ_ab / 2`, the group has the Lie algebra of `SU(N)`, only
+scalar matrices commute with `D₀`, and `C` is the value of `E²` on the defining representation. The
+file computes the norm of `W_i W_r 1` and the distribution of its electric energy, for squares `i`
+and `r` on different plaquettes.
+
+* On a link of exactly one of the two squares `E²` has the value `C`, and off both squares the value
+  zero.
+* If both run through the common link in the same direction, `E²` has there the values
+  `A = (N + 1) (N - 2) / N` (antisymmetric) and `A + 2` (symmetric), and the weight of `A` is
+  `(1 - 1/N) / 2`.
+* If they run in opposite directions, the link is without flux or has the adjoint value `N`, and the
+  part without flux has the norm `1 / N`.
+* `W_i W_i† 1` is the state without flux plus states with the adjoint value on all four links.
+
+These numbers determine the second order of the one-glueball energies.
+
+## Main results
+
+* `LGT.YangMills.IsLinkBasis.norm_twoSquares`: `‖W_i W_r 1‖ = 1` for different plaquettes.
+* `LGT.YangMills.IsLinkBasis.twoSquares_parallel`, `LGT.YangMills.IsLinkBasis.twoSquares_opposite`,
+  `LGT.YangMills.IsLinkBasis.twoSquares_neutral`: the three distributions above.
+* `LGT.YangMills.IsLinkBasis.resolventForm_neutral_distinct`: the matrix element of the resolvent
+  between `W_i W_i† 1` and `W_j W_j† 1`.
 -/
 
 open Matrix ManyBody MeasureTheory LGT.CompactGroup LGT.FluxTail LGT.PatternGap
@@ -32,6 +59,7 @@ section Geometry
 
 variable {L D : ℕ}
 
+/-- For `L ≥ 3` a square has a link that does not belong to a given other square. -/
 theorem exists_edge_outside (hL : 3 ≤ L) {p q : PlaquetteIndex L D} (hpq : p ≠ q) :
     ∃ e ∈ (hypercubicSquares L D p).2.links, e ∉ (hypercubicSquares L D q).2.links := by
   have : Fact (1 < L) := ⟨by omega⟩
@@ -55,6 +83,7 @@ variable {L D : ℕ}
 include hb
 
 
+/-- The two Wilson loops commute: `W_i W_r 1 = W_r W_i 1`. -/
 theorem IsLinkBasis.twoSquares_comm (i r : PlaquetteIndex L D × Bool) :
     hb.twoSquares i r = hb.twoSquares r i :=
   DFunLike.congr_fun (hb.commute_loopOperator (orientedSteps i.1 i.2)
@@ -65,7 +94,7 @@ theorem IsLinkBasis.twoSquares_flipDir (i : PlaquetteIndex L D × Bool) :
       (star (hb.loopOperator (orientedSteps i.1 i.2)) (ketL2 fun _ ↦ o)) := by
   rw [twoSquares, orientedSteps_flipDir, hb.star_loopOperator]
 
-/-- Outside the two squares the state has zero flux. -/
+/-- In the state `W_i W_r 1` every link outside the two squares is without flux. -/
 theorem IsLinkBasis.twoSquares_outside {i r : PlaquetteIndex L D × Bool}
     {x : (Fin D → ZMod L) × Fin D → κ} (hx : hb.twoSquares i r x ≠ 0)
     {e : (Fin D → ZMod L) × Fin D} (hi : e ∉ (hypercubicSquares L D i.1).2.links)
@@ -84,7 +113,8 @@ variable {C : ℝ} (hC : ∑ e, (T e).val * (T e).val = (C : ℂ) • 1)
 
 include hC
 
-/-- Only one fundamental flux on a private edge. -/
+/-- In the state `W_i W_r 1` a link of the square `i` that is not in the square `r` has the electric
+energy `C` of the defining representation. -/
 theorem IsLinkBasis.twoSquares_private [Fact (1 < L)] {i r : PlaquetteIndex L D × Bool}
     {x : (Fin D → ZMod L) × Fin D → κ} (hx : hb.twoSquares i r x ≠ 0)
     {e : (Fin D → ZMod L) × Fin D} (hi : e ∈ (hypercubicSquares L D i.1).2.links)
@@ -94,8 +124,8 @@ theorem IsLinkBasis.twoSquares_private [Fact (1 < L)] {i r : PlaquetteIndex L D 
       (hb.loopOperator_vacuum_apply_ne_zero hC (nodup_orientedSteps r.1 r.2) hy).2 e
         (mt (mem_map_fst_orientedSteps r.1 r.2 e).1 hr)) hx
 
-/-- The energy splits into a deterministic part on the symmetric difference
-and an energy supported on the intersection. -/
+/-- On the support of `W_i W_r 1` the electric energy is `a C` for every link that lies in exactly
+one of the squares, plus the energy of the common links. -/
 theorem IsLinkBasis.energy_twoSquares [Fact (1 < L)] {i r : PlaquetteIndex L D × Bool}
     {x : (Fin D → ZMod L) × Fin D → κ} (hx : hb.twoSquares i r x ≠ 0) (a : ℝ) :
     let S := (hypercubicSquares L D i.1).2.links
@@ -116,7 +146,8 @@ theorem IsLinkBasis.energy_twoSquares [Fact (1 < L)] {i r : PlaquetteIndex L D �
     Finset.sum_const, nsmul_eq_mul]
 
 omit hC in
-/-- Each square on the vacuum is normalized. -/
+/-- The state `W_i 1` of one square has norm one, if only the scalar matrices commute with the
+defining representation. -/
 theorem IsLinkBasis.norm_oriented_square [Nonempty n] [μ.IsMulLeftInvariant]
     (hcomm : ∀ X : Matrix n n ℂ, (∀ g, D₀ g * X = X * D₀ g) → X ∈ Set.range (Matrix.scalar n))
     [Fact (1 < L)] (i : PlaquetteIndex L D × Bool) :
@@ -132,7 +163,8 @@ theorem IsLinkBasis.norm_oriented_square [Nonempty n] [μ.IsMulLeftInvariant]
   · rw [h]
   · exact absurd rfl hy
 
-/-- Two distinct squares on the vacuum are normalized, even when they share an edge. -/
+/-- For `L ≥ 3` and two squares on different plaquettes the state `W_i W_r 1` has norm one, even if
+they have a common link. -/
 theorem IsLinkBasis.norm_twoSquares [Nonempty n] [μ.IsMulLeftInvariant]
     (hcomm : ∀ X : Matrix n n ℂ, (∀ g, D₀ g * X = X * D₀ g) → X ∈ Set.range (Matrix.scalar n))
     (hL : 3 ≤ L) {i r : PlaquetteIndex L D × Bool} (hir : i.1 ≠ r.1) :
@@ -145,7 +177,8 @@ theorem IsLinkBasis.norm_twoSquares [Nonempty n] [μ.IsMulLeftInvariant]
         (mt (mem_map_fst_orientedSteps r.1 r.2 e).1 he')), hb.norm_oriented_square hcomm r]
 
 omit hC in
-/-- Each square can be started with the given common edge. -/
+/-- The closed path around a square can be started at any of its links `e`: `W_i` is the loop
+operator of `e` followed by the three other links, each visited once. -/
 theorem IsLinkBasis.exists_square_tail [Fact (1 < L)] {i : PlaquetteIndex L D × Bool}
     {e : (Fin D → ZMod L) × Fin D} (he : e ∈ (hypercubicSquares L D i.1).2.links) :
     ∃ m : List (((Fin D → ZMod L) × Fin D) × Bool),
@@ -162,7 +195,9 @@ variable [Nonempty n] [DecidableEq ι'] (hT : IsColourBasis T)
 
 include hT hD0 hcomm
 
-/-- Distribution of the electric energy on a parallel common edge. -/
+/-- **Two squares that run through a common link in the same direction.** On this link the state
+`ψ = W_i W_r 1` has the electric energies `A = (N + 1) (N - 2) / N` and `A + 2` only, and the part
+`P ψ` of energy `A` has `⟨ψ, P ψ⟩ = (1 - 1/N) / 2`. -/
 theorem IsLinkBasis.twoSquares_parallel [μ.IsMulLeftInvariant] (hL : 3 ≤ L)
     {i r : PlaquetteIndex L D × Bool} (hir : i.1 ≠ r.1)
     {e : (Fin D → ZMod L) × Fin D} (hi : e ∈ (hypercubicSquares L D i.1).2.links)
@@ -190,7 +225,9 @@ theorem IsLinkBasis.twoSquares_parallel [μ.IsMulLeftInvariant] (hL : 3 ≤ L)
     hb.inner_cut_parallel_loops hT hD0 h1 h2 hln h3 h4 h5 h6⟩
 
 omit hC in
-/-- Distribution of the electric energy on an oppositely traversed common edge. -/
+/-- **Two squares that run through their only common link in opposite directions.** On this link the
+state `W_i W_r 1` is without flux or has the electric energy `N`, and its part without flux on the
+link has the norm `1 / N`. -/
 theorem IsLinkBasis.twoSquares_opposite [μ.IsMulLeftInvariant] (hL : 3 ≤ L)
     {i r : PlaquetteIndex L D × Bool} (hir : i.1 ≠ r.1)
     {e : (Fin D → ZMod L) × Fin D}
@@ -225,8 +262,9 @@ theorem IsLinkBasis.twoSquares_opposite [μ.IsMulLeftInvariant] (hL : 3 ≤ L)
     hb.norm_cut_opposite_loops hT hD0 hcomm h1 h2 h4 h3⟩
 
 omit hC hcomm in
-/-- The neutral pair is supported on the vacuum and on configurations with
-adjoint flux on every edge of the square. -/
+/-- The product of a square and its reversal: the part of `W_i W_i† 1` without flux on a link of the
+square is the state `1`, and every other configuration of its support has the electric energy `N` on
+this link. -/
 theorem IsLinkBasis.twoSquares_neutral [Fact (1 < L)] (i : PlaquetteIndex L D × Bool)
     {e : (Fin D → ZMod L) × Fin D} (he : e ∈ (hypercubicSquares L D i.1).2.links) :
     let ψ := hb.twoSquares i (flipDir i)
@@ -251,6 +289,7 @@ theorem IsLinkBasis.twoSquares_neutral [Fact (1 < L)] (i : PlaquetteIndex L D ×
   exact .inr h3
 
 omit hC hcomm in
+/-- The coefficient of the state without flux in `W_i W_i† 1` is one. -/
 theorem IsLinkBasis.twoSquares_neutral_apply [Fact (1 < L)] (i : PlaquetteIndex L D × Bool) :
     hb.twoSquares i (flipDir i) (fun _ ↦ o) = 1 := by
   obtain ⟨e, he⟩ : (hypercubicSquares L D i.1).2.links.Nonempty := by
@@ -261,6 +300,8 @@ theorem IsLinkBasis.twoSquares_neutral_apply [Fact (1 < L)] (i : PlaquetteIndex 
     ite_eq_left rfl]
 
 omit hC hcomm in
+/-- On the support of `W_i W_i† 1` every configuration with flux has the total electric energy
+`4 a N`. -/
 theorem IsLinkBasis.energy_twoSquares_neutral [Fact (1 < L)] {i : PlaquetteIndex L D × Bool}
     {x : (Fin D → ZMod L) × Fin D → κ} (hx : hb.twoSquares i (flipDir i) x ≠ 0)
     (hx' : x ≠ (fun _ ↦ o)) (a : ℝ) :
@@ -274,8 +315,9 @@ theorem IsLinkBasis.energy_twoSquares_neutral [Fact (1 < L)] {i : PlaquetteIndex
   ring
 
 omit hC hcomm in
-/-- The neutral pairs on distinct squares have just one common electric
-configuration. Its contribution has the sign of the vacuum denominator. -/
+/-- For `L ≥ 3` and different plaquettes `i, j` the supports of `W_i W_i† 1` and `W_j W_j† 1` have
+only the configuration without flux in common. Hence `⟨W_i W_i† 1, (H₀ - ε)⁻¹ W_j W_j† 1⟩ = -1 / ε`
+for the electric energy `H₀`. -/
 theorem IsLinkBasis.resolventForm_neutral_distinct [NeZero L] (hL : 3 ≤ L)
     {i j : PlaquetteIndex L D × Bool}
     (hij : i.1 ≠ j.1) (a ε : ℝ) :
@@ -294,6 +336,7 @@ theorem IsLinkBasis.resolventForm_neutral_distinct [NeZero L] (hL : 3 ≤ L)
   simp [h0]
 
 omit hT hD0 hcomm [Nonempty n] [DecidableEq ι'] in
+/-- For squares without a common link the electric energy of `W_i W_r 1` is `8 a C`. -/
 theorem IsLinkBasis.energy_twoSquares_disjoint [Fact (1 < L)]
     {i r : PlaquetteIndex L D × Bool}
     (he : Disjoint (hypercubicSquares L D i.1).2.links (hypercubicSquares L D r.1).2.links)
@@ -307,6 +350,8 @@ theorem IsLinkBasis.energy_twoSquares_disjoint [Fact (1 < L)]
   ring
 
 omit hT hD0 hcomm [Nonempty n] [DecidableEq ι'] in
+/-- For squares with the single common link `e` the electric energy of `W_i W_r 1` is `6 a C` plus
+the energy of `e`. -/
 theorem IsLinkBasis.energy_twoSquares_shared [Fact (1 < L)]
     {i r : PlaquetteIndex L D × Bool} {e : (Fin D → ZMod L) × Fin D}
     (he : (hypercubicSquares L D i.1).2.links ∩ (hypercubicSquares L D r.1).2.links = {e})

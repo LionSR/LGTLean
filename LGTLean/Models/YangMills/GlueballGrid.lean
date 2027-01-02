@@ -8,11 +8,36 @@ import LGTLean.Reduction.MomentumCenter
 import LGTLean.Reduction.EigenstateList
 
 /-!
-# The physical energy list on a finite torus
+# The levels of the glueball band as eigenvalues on the momentum grid
 
-Sum any function of energy above the vacuum over the physical
-band. The result is the sum over the full momentum grid of the
-same function of the ordered Bloch energies, including repetitions.
+*Setting.* On the torus `(ℤ/L)^D` let `H = a ∑_e E_e² + ∑_p (β tr U_p + h.c.)`, for a compact gauge
+group, act on the square-summable functions of the labels of the links, for an eigenbasis of `E²` on
+one link with the gap `c` (`IsLinkBasis`). `IsLinkBasis.IsCovariantBand` (`GlueballDispersion.lean`)
+describes the lowest levels at strong coupling: a vacuum `Ψ_0` of energy `E_0`; orthonormal
+gauge-invariant eigenvectors `Ψ_1, …, Ψ_m`, the band of one glueball, with
+`|E_k - E_0 - 4 a c| ≤ K θ`; no other gauge-invariant state below `E_0 + (1 - K θ / a) a (4 c + g)`;
+and an orthonormal basis `Φ_{x,q}` of the band, permuted by the translations, in which `H` has the
+matrix `t`. The index `q ∈ Q` gives the plane and the orientation of a plaquette, and
+`t(k) = blochMatrix t k` is the `Q × Q` matrix of `H` at the momentum `k`. Here the coupling `β` may
+depend on the plane of the plaquette.
+
+At real `k` the matrix `t(k) - E_0` is Hermitian; its eigenvalues in nonincreasing order are
+`orderedLevels k j`. For every function `f : ℝ → ℝ`,
+
+  `∑_{i=1}^m f(E_i - E_0) = ∑_p ∑_j f(orderedLevels k_p j)`,
+
+where `k_p = 2 π p / L`, `p ∈ {0, …, L - 1}^D`, runs through the momenta of the torus. The same
+holds for the representatives of the momenta centred at zero. Hence the levels of the band are, with
+multiplicity, the eigenvalues of `t(k) - E_0` at all momenta of the torus.
+
+## Main definitions
+
+* `LGT.YangMills.IsLinkBasis.IsCovariantBand.orderedLevels`: the ordered eigenvalues.
+
+## Main results
+
+* `LGT.YangMills.IsLinkBasis.IsCovariantBand.sum_eq_grid`,
+  `LGT.YangMills.IsLinkBasis.IsCovariantBand.sum_eq_centered`: the formula for the two grids.
 -/
 
 open Matrix ManyBody MeasureTheory LGT.CompactGroup LGT.FluxTail LGT.PatternGap
@@ -42,22 +67,23 @@ variable {G : Type*} [Group G] {n : Type*} [Fintype n] [DecidableEq n] {D₀ : G
 
 variable [DecidableEq Q]
 
+/-- The matrix `t(k) - E_0` is Hermitian at real momenta `k`. -/
 theorem IsLinkBasis.IsCovariantBand.isHermitian_excitation
     (h : hb.IsCovariantBand dir ori β a θ K g Ψ E Φ t lam) (k : Fin D → ℝ) :
     (blochMatrix t (fun i ↦ k i) - (E 0 : ℂ) • 1).IsHermitian :=
   (isHermitian_blochMatrix h.isHermitian h.shift_matrix fun _ ↦ Complex.ofReal_im _).sub
     (Matrix.isHermitian_one.smul (Complex.conj_ofReal (E 0)))
 
-/-- The nonincreasing list of energies above the vacuum at a
-momentum on a finite torus. -/
+/-- The eigenvalues of `t(k) - E_0`, the energies above the vacuum at the momentum `k`, in
+nonincreasing order and with multiplicity. -/
 def IsLinkBasis.IsCovariantBand.orderedLevels
     (h : hb.IsCovariantBand dir ori β a θ K g Ψ E Φ t lam) (k : Fin D → ℝ) :
     Fin (Fintype.card Q) → ℝ :=
   (h.isHermitian_excitation k).eigenvalues₀
 
-/-- Evaluate a test function on all excited entries of the
-physical list. Each translation character contributes the
-whole list of ordered eigenvalues of its Bloch matrix. -/
+/-- Let the momenta `k_p`, `p ∈ {0, …, L - 1}^D`, represent distinct characters of the torus. Then
+`∑_i f(E_i - E_0) = ∑_p ∑_j f(orderedLevels k_p j)` for every function `f`, the sum on the left
+being over the levels of the band. -/
 theorem IsLinkBasis.IsCovariantBand.sum_eq_grid_of_phase
     (h : hb.IsCovariantBand dir ori β a θ K g Ψ E Φ t lam)
     {k : (Fin D → Fin L) → Fin D → ℝ}
@@ -108,14 +134,16 @@ theorem IsLinkBasis.IsCovariantBand.sum_eq_grid_of_phase
   exact Finset.sum_congr rfl fun p _ ↦
     sum_shifted_of_roots (hroot p) (h.isHermitian_excitation (k p)) f
 
-/-- The sum over the momentum grid with components in `[0,2π)`. -/
+/-- The sum of `f(E_i - E_0)` over the levels of the band is the sum of `f` over the eigenvalues of
+`t(k) - E_0` at the momenta `k ∈ (2π / L) {0, …, L - 1}^D`. -/
 theorem IsLinkBasis.IsCovariantBand.sum_eq_grid
     (h : hb.IsCovariantBand dir ori β a θ K g Ψ E Φ t lam) (f : ℝ → ℝ) :
     ∑ i : Fin m, f (E i.succ - E 0) =
       ∑ p : Fin D → Fin L, ∑ i, f (h.orderedLevels (gridMomentum p) i) :=
   h.sum_eq_grid_of_phase gridCharacterFin_phase f
 
-/-- The same sum over the centred momentum grid. -/
+/-- The sum of `f(E_i - E_0)` over the levels of the band is the sum of `f` over the eigenvalues of
+`t(k) - E_0` at the representatives of the momenta centred at zero. -/
 theorem IsLinkBasis.IsCovariantBand.sum_eq_centered
     (h : hb.IsCovariantBand dir ori β a θ K g Ψ E Φ t lam) (f : ℝ → ℝ) :
     ∑ i : Fin m, f (E i.succ - E 0) =

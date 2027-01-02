@@ -6,12 +6,32 @@ Authors: LGTLean contributors
 import LGTLean.Models.DualWeights.PinchedSurface
 
 /-!
-# The two coefficients of the pinched surface
+# The two terms of a surface with one link at which four faces meet
 
-All but one link are ordinary. Each gluing contributes `1/N`. With no
-insertions, the final trace is `N`. With the alternating-square block the
-word is `cc`, where `c = V U⁻¹` at the cut link. The pair kernel completes
-the remaining trace to the determinant moment `-1`.
+Setting: take the five unit cubes at the sites `(0,0,0)`, `(0,0,1)`, `(0,1,0)`, `(1,0,1)`,
+`(1,1,0)` of the box `{0, 1, 2}³`. Their boundary consists of `22` plaquettes, oriented outward.
+Four of them meet at the link from `(1,1,1)` to `(2,1,1)`, called `contact`; at every other link
+of the surface there are two. Place the box in the torus `(ℤ/L)^d`, `d ≥ 3`, `L ≥ 3`, and let `n`
+be the occupation of each of the `22` plaquettes once (`occupation`)
+(`LGTLean/Models/DualWeights/PinchedSurface.lean`).
+
+Its weight in the strong coupling expansion of `SU(N)` lattice gauge theory is `W(n)`, the
+integral of the product of the traces. It is a sum of two terms, one for the trivial and one for
+the sign representation of the two factors `U_e` at `contact`. The file computes, for `N ≥ 2`,
+
+* `W(n) = N^{-20}`;
+* the term of the sign representation, `-(N(N-1)/2) N^{-21}`.
+
+*Idea of the proof.* Integrating a link variable that occurs in one trace and with its inverse in
+another merges the two traces into one and gives a factor `1/N` (*gluing* of the two words). After
+gluing along `21` links there remains one trace. For the weight the word is trivial, and its trace
+is `N`, so `W(n) = N · N^{-21}`. For the second term the two factors `U` at `contact` are replaced
+by an independent variable `V` and the kernel `(N(N-1)/2) tr(V U⁻¹)^{N-2}` is inserted; the word
+is `c²` with `c = V U⁻¹`, and `∫ tr(c²) (tr c)^{N-2} dc = -1`.
+
+## Main results
+
+* `LGT.DualWeights.Pinch.weight_occupation`, `LGT.DualWeights.Pinch.resolved_occupation`
 -/
 
 open Finset MeasureTheory
@@ -68,7 +88,7 @@ private theorem traceProduct_eq (hd : 3 ≤ d) (R : Finset (Link d L)) (W : Fiel
   obtain ⟨q, b⟩ := f
   cases b <;> simp [path, loop, value, mul_assoc]
 
-/-- The full contraction is positive, and equals `N^(-20)`. -/
+/-- **The weight of the surface** of five cubes is `N^{-20}`, for `N ≥ 2`, `d ≥ 3` and `L ≥ 3`. -/
 theorem weight_occupation (hN : 2 ≤ N) (hd : 3 ≤ d) (hL : 3 ≤ L) :
     weight N (fun p ↦ occupation hd L (p, true)) (fun p ↦ occupation hd L (p, false)) =
       (N : ℂ)⁻¹ ^ 20 := by
@@ -89,8 +109,8 @@ theorem weight_occupation (hN : 2 ≤ N) (hd : 3 ≤ d) (hL : 3 ≤ L) :
     simp
   rw [h1, show 21 = 20 + 1 from rfl, pow_succ, mul_assoc, inv_mul_cancel₀ hn, mul_one]
 
-/-- **The alternating block at the contact contributes
-`-binom(N,2) N^(-21)`**, in any dimension from three up. -/
+/-- **The term with the sign representation** at the link where four plaquettes meet is
+`-(N(N-1)/2) N^{-21}`, for `N ≥ 2`, `d ≥ 3` and `L ≥ 3`. -/
 theorem resolved_occupation (hN : 2 ≤ N) (hd : 3 ≤ d) (hL : 3 ≤ L) :
     resolved N (occupation hd L) (signLabels _ _) =
       -((pairDimension N : ℂ) * (N : ℂ)⁻¹ ^ 21) := by

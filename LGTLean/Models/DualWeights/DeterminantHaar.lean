@@ -6,12 +6,26 @@ Authors: LGTLean contributors
 import LGTLean.Models.DualWeights.ResolvedWeight
 
 /-!
-# The determinant channel at a link
+# The Haar integral of `N` entries of a matrix in `SU(N)`
 
-The product of `N` forward entries, averaged over `SU(N)`, is the alternating
-projection. This is the determinant case of arXiv:1812.06069, equation
-`sunintegr_fin`. We derive it from row alternation and determinant one, also
-when colors coincide. The trace of this projection is one.
+For a finite set `T` with `N` elements and functions `r, q : T → {1, …, N}`, this file proves, for
+every `U ∈ SU(N)`,
+
+`∫ ∏_{s ∈ T} V_{r(s) q(s)} dV = (1/N!) ∑_π sign(π) ∏_s U_{r(π s) q(s)} = (1/N!) det (U_{r(s)
+q(s')})_{s, s'}`,
+
+with the normalized Haar measure. The middle expression is the projection onto the alternating
+tensors, applied to the row indices, so the integral of `V^{⊗N}` is this projection. In particular
+`∫ (tr U)^N dU = 1`. This is the determinant case of arXiv:1812.06069, equation `sunintegr_fin`.
+
+*Idea of the proof.* By invariance of the Haar measure the integral is alternating in the row
+indices, and the determinant of the matrix `U_{r(s) q(s')}` does not depend on `U` because
+`det U = 1`. Repeated indices are included.
+
+## Main results
+
+* `LGT.DualWeights.tensorIntegral_det`, `LGT.DualWeights.determinant_insertion`,
+  `LGT.DualWeights.integral_trace_power`
 -/
 
 open MeasureTheory Matrix Finset
@@ -22,11 +36,14 @@ namespace LGT.DualWeights
 
 variable {N : ℕ} {T : Type*} [Fintype T] [DecidableEq T]
 
+/-- The coefficient of the permutation `π` in the antisymmetrizer is `sign(π) / n!`. -/
 theorem antisymmetrizer_coeff (π : Equiv.Perm T) :
     (antisymmetrizer T).coeff π =
       (Fintype.card (Equiv.Perm T) : ℂ)⁻¹ * (Equiv.Perm.sign π : ℂ) := by
   simp [antisymmetrizer, Finsupp.finsetSum_apply, Finsupp.single_apply]
 
+/-- The antisymmetrizer applied to the row indices of `∏_i U_{r(i) q(i)}` gives
+`det (U_{r(i) q(j)}) / n!`, for `n` factors. -/
 theorem antisymmetrizer_det (U : SU N) (r q : T → Fin N) :
     ∑ π : Equiv.Perm T, (antisymmetrizer T).coeff π * ∏ i, entry U (r (π i)) (q i) =
       (Fintype.card (Equiv.Perm T) : ℂ)⁻¹ *
@@ -64,6 +81,8 @@ private theorem det_independent (U V : SU N) (f g : Fin N → Fin N) :
     rw [← hm, det_mul, det_mul, hd, mul_one]
   rw [he, he]
 
+/-- `∫ ∏_k V_{f(k) g(k)} dV = det (U_{f(i) g(j)}) / N!` for every `U ∈ SU(N)`, with `N` factors
+under the integral. -/
 theorem tensorIntegral_det (U : SU N) (f g : Fin N → Fin N) :
     tensorIntegral f g = (Fintype.card (Equiv.Perm (Fin N)) : ℂ)⁻¹ *
       ((U : Matrix (Fin N) (Fin N) ℂ).submatrix f g).det := by
@@ -88,7 +107,9 @@ theorem tensorIntegral_det (U : SU N) (f g : Fin N → Fin N) :
     rfl
   simp only [hv, integral_const, probReal_univ, one_smul]
 
-/-- Splitting the field on `N` forward strands selects their sign representation. -/
+/-- **The integral of `N` entries is the alternating projection**: for a set `T` with `N` elements
+and every `U ∈ SU(N)`, applying the antisymmetrizer to the row indices of `∏_s U_{r(s) q(s)}`
+gives `∫ ∏_s V_{r(s) q(s)} dV`. -/
 theorem determinant_insertion (hT : Fintype.card T = N) (U : SU N) (r q : T → Fin N) :
     ∑ π : Equiv.Perm T, (antisymmetrizer T).coeff π * ∏ s, entry U (r (π s)) (q s) =
       ∫ V, ∏ s, entry V (r s) (q s) ∂haar N := by
@@ -100,11 +121,13 @@ theorem determinant_insertion (hT : Fintype.card T = N) (U : SU N) (r q : T → 
   rw [Fintype.card_perm, hT]
   exact h.symm
 
+/-- `(tr U)^m` as the sum over `m` colour indices of products of diagonal entries. -/
 theorem trace_power (U : SU N) (m : ℕ) :
     tr U ^ m = ∑ f : Fin m → Fin N, ∏ i, entry U (f i) (f i) := by
   rw [← Fintype.prod_sum fun (_ : Fin m) i ↦ entry U i i, prod_const, card_univ, Fintype.card_fin]
   rfl
 
+/-- The Haar mean of `(tr U)^N` over `SU(N)` is `1`. -/
 theorem integral_trace_power (N : ℕ) : ∫ U, tr U ^ N ∂haar N = 1 := by
   simp_rw [trace_power]
   rw [integral_finsetSum _ fun _ _ ↦ integrable_of_continuous

@@ -7,11 +7,25 @@ import LGTLean.Models.DualWeights.TwoPairHaar
 import LGTLean.Models.DualWeights.Gluing
 
 /-!
-# Two adjacent, doubly occupied plaquettes
+# Haar integrals with the square of a trace and the trace of a square
 
-Convolve two conjugate trace squares against `tr((AB)²)`. The symmetric and
-alternating components contribute the reciprocals of their dimensions,
-with opposite signs. Their difference is strictly negative for every rank.
+For the normalized Haar measure of `SU(N)`, `N ≥ 2`, this file computes
+
+* `∫ (tr U)² (tr U⁻¹)² dU = 2` and `∫ tr(U²) (tr U⁻¹)² dU = 0`;
+* `∫ ∫ tr(A B A B) (tr A⁻¹)² (tr B⁻¹)² dA dB = -4 / (N (N² - 1))`.
+
+The second line is `1/d_s - 1/d_a`, with `d_s = N(N+1)/2` and `d_a = N(N-1)/2` the dimensions of
+the symmetric and alternating tensors in `ℂ^N ⊗ ℂ^N`. It is the integral of a disc whose boundary
+runs twice around two adjacent plaquettes with the holonomies `A` and `B`, filled by two copies of
+each plaquette.
+
+The last theorem reduces an integral over many link variables to this one: if each of two words
+contains a link variable that occurs in it once, and the one of the second word does not occur in
+the first word, then the values of the two words are independent and have Haar law.
+
+## Main results
+
+* `LGT.DualWeights.integral_double_trace`, `LGT.DualWeights.integral_two_free`
 -/
 
 open Finset MeasureTheory Matrix
@@ -105,8 +119,7 @@ private theorem trace_mul_squared (hN : 2 ≤ N) (B : SU N) :
   have hB : tr B = ∑ a, entry B a a := rfl
   simp only [sum_add_distrib, ← mul_sum, ← sum_mul, hB, sq]
 
-/-- Two forward and two reverse traces on one link. For two colours the formula
-holds, since both two-box diagrams still occur. -/
+/-- `∫ (tr U)² (tr U⁻¹)² dU = 2` on `SU(N)`, for `N ≥ 2`. -/
 theorem trace_fourth (hN : 2 ≤ N) :
     ∫ U, tr U ^ 2 * tr U⁻¹ ^ 2 ∂haar N = 2 := by
   have hx (U : SU N) : tr U ^ 2 * tr U⁻¹ ^ 2 =
@@ -129,8 +142,8 @@ theorem trace_fourth (hN : 2 ≤ N) :
   field_simp
   ring
 
-/-- Joining the two positive traces of the fourth moment gives zero.
-The two channels of the tensor square contribute with opposite signs. -/
+/-- `∫ tr(U²) (tr U⁻¹)² dU = 0` on `SU(N)`, for `N ≥ 2`: the symmetric and the alternating tensors
+contribute with opposite signs. -/
 theorem integral_crossed_trace (hN : 2 ≤ N) :
     ∫ U, tr (U * U) * tr U⁻¹ ^ 2 ∂haar N = 0 := by
   have hn : (N : ℂ) ≠ 0 := by exact_mod_cast (show N ≠ 0 by omega)
@@ -143,7 +156,8 @@ theorem integral_crossed_trace (hN : 2 ≤ N) :
   field_simp
   ring
 
-/-- **The two-disc integral.** Equivalently `1/d_sym - 1/d_alt`. -/
+/-- **The integral over two plaquettes**:
+`∫ ∫ tr(A B A B) (tr A⁻¹)² (tr B⁻¹)² dA dB = -4 / (N (N² - 1))` on `SU(N)`, for `N ≥ 2`. -/
 theorem integral_double_trace (hN : 2 ≤ N) :
     (∫ B, ∫ A, tr (A * B * (A * B)) * tr A⁻¹ ^ 2 * tr B⁻¹ ^ 2 ∂haar N ∂haar N) =
       -(4 / ((N : ℂ) * (N ^ 2 - 1))) := by
@@ -165,8 +179,11 @@ theorem integral_double_trace (hN : 2 ≤ N) :
 
 variable {E α : Type*} [Fintype E] [DecidableEq α] {φ : α → E}
 
-/-- Integrating two Wilson words: each has a freely varying letter and the
-second one's letter does not occur in the first word. -/
+/-- **Two independent holonomies.** Let `A` and `B` be continuous functions of the variables `V`.
+Suppose that as a function of the variable `a` the first has the form `g ↦ X g Y`, that as a
+function of the variable `b` the second has this form, and that `A` does not depend on `b`. Then
+`∫ F(A, B) = ∫ ∫ F(X, Y) dX dY` for every continuous `F`, with the Haar measure on both sides. The
+map `φ` is an injective labelling of links by the variables. -/
 theorem integral_two_free (hφ : φ.Injective) (a b : α) {A B : (α → SU N) → SU N}
     (hA : Continuous A) (hB : Continuous B)
     (ha : ∀ V, ∃ X Y, ∀ g, A (Function.update V a g) = X * g * Y)

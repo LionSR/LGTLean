@@ -11,10 +11,27 @@ import LGTLean.Models.YangMills.TorusTranslations
 /-!
 # Time correlations of oriented plaquettes on a torus
 
-With a constant real coupling the two-time Gram matrix of a local
-plaquette is independent of its site, plane and orientation. Only
-translations and permutations of the axes are needed. The vacuum
-may transform by a phase, which cancels from the correlation.
+On the torus `(ℤ/L)^D` with one real coupling `β` of all plaquettes let `Ω` be the vacuum, of energy
+`E_0`, and let the trace of an oriented plaquette `p` create the vector `f_p = tr U_p Ω`
+(`torusExcitation`). Let `W(s)` be the time evolution `e^{-i s H}`, with the energies measured from
+`E_0 + 4 a c`, the centre of the glueball band at strong coupling (`IsCovariantBand`,
+`GlueballDispersion.lean`). For every permutation `σ` of the axes and every translation `v`, acting
+on oriented plaquettes by `π`,
+
+  `⟨W(s) f_p, W(r) f_q⟩ = ⟨W(s) f_{π p}, W(r) f_{π q}⟩`,
+
+and `⟨W(s) f_p, W(r) f_p⟩` is the same for all oriented plaquettes `p`, independently of the
+position, the plane and the orientation.
+
+Translations and permutations of the axes are symmetries of `H` under which the vacuum is multiplied
+by a phase, which cancels in the scalar product, and they act transitively on the oriented
+plaquettes. No reflection is used.
+
+## Main results
+
+* `LGT.YangMills.exists_axisOrientedPair_eq`: transitivity on the oriented planes.
+* `LGT.YangMills.IsLinkBasis.IsCovariantBand.torus_probe_covariance`,
+  `LGT.YangMills.IsLinkBasis.IsCovariantBand.torus_probe_inner`: the two statements on correlations.
 -/
 
 open Matrix ManyBody MeasureTheory LGT.CompactGroup LGT.FluxTail LGT.PatternGap
@@ -38,7 +55,8 @@ private theorem perm_two {i j k l : Fin D} (h : i ≠ j) (h' : k ≠ l) :
     by rw [Equiv.trans_apply, he, Equiv.swap_apply_of_ne_of_ne hn h'],
     Equiv.swap_apply_left _ _⟩
 
-/-- Axis permutations alone act transitively on oriented coordinate planes. -/
+/-- The permutations of the axes act transitively on the pairs of a coordinate plane and an
+orientation. -/
 theorem exists_axisOrientedPair_eq (p q : Plane D × Bool) :
     ∃ σ : Equiv.Perm (Fin D), axisOrientedPair σ p = q := by
   obtain ⟨⟨⟨i, j⟩, h⟩, s⟩ := p
@@ -127,8 +145,9 @@ private theorem torus_inner (σ : Equiv.Perm ((Fin D → ZMod L) × Fin D))
 
 include h hΩ hU₀
 
-/-- Two-point functions in real time are invariant under a simultaneous
-permutation of axes and translation of both oriented plaquettes. -/
+/-- For a real coupling the correlation `⟨W(s) tr U_i Ω, W(r) tr U_j Ω⟩` at the times `s, r` does
+not change if both oriented plaquettes are moved by the same permutation of the axes and the same
+translation. -/
 theorem IsLinkBasis.IsCovariantBand.torus_probe_covariance (hβ : star β = β)
     (σ : Equiv.Perm (Fin D)) (v : Fin D → ZMod L)
     (i j : OrientedIndex L D) (s r : ℝ) :
@@ -148,7 +167,8 @@ theorem IsLinkBasis.IsCovariantBand.torus_probe_covariance (hβ : star β = β)
     (fun p ↦ (orientedSteps_plaquetteShift v (p.1, p.2.1) p.2.2).symm) (τ i) (τ j) s r
   exact h₁.trans h₂
 
-/-- The Gram matrix of a local time orbit is independent of the oriented square. -/
+/-- For a real coupling the correlation `⟨W(s) tr U_p Ω, W(r) tr U_p Ω⟩` is the same for all
+oriented plaquettes `p`. -/
 theorem IsLinkBasis.IsCovariantBand.torus_probe_inner (hβ : star β = β)
     (p q : OrientedIndex L D) (s r : ℝ) :
     let W := (U.rotate (E 0)).rotate (4 * a * c)

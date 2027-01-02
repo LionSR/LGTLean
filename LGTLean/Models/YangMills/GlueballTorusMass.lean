@@ -6,12 +6,33 @@ Authors: LGTLean contributors
 import LGTLean.Models.YangMills.TorusMassPair
 
 /-!
-# The variational mass of a translation-covariant band
+# The mass on a torus is attained in the glueball band
 
-The gap from the vacuum is attained in any nonempty covariant band
-under the same smallness estimates used in the construction of the
-infinite-volume spectrum. This gives a common variational description
-of the mass even when the choices of basis in the band differ.
+*Setting.* On the torus `(ℤ/L)^D` let `H = a ∑_e E_e² + ∑_p (β tr U_p + h.c.)`, for a compact gauge
+group, act on the square-summable functions of the labels of the links, for an eigenbasis of `E²` on
+one link with the gap `c` (`IsLinkBasis`). `IsLinkBasis.IsCovariantBand` (`GlueballDispersion.lean`)
+describes the lowest levels at strong coupling: a vacuum `Ψ_0` of energy `E_0`; orthonormal
+gauge-invariant eigenvectors `Ψ_1, …, Ψ_m`, the band of one glueball, with
+`|E_k - E_0 - 4 a c| ≤ K θ`; no other gauge-invariant state below `E_0 + (1 - K θ / a) a (4 c + g)`;
+and an orthonormal basis `Φ_{x,q}` of the band, permuted by the translations, in which `H` has the
+matrix `t`. The index `q ∈ Q` gives the plane and the orientation of a plaquette, and
+`t(k) = blochMatrix t k` is the `Q × Q` matrix of `H` at the momentum `k`.
+
+The mass is the least energy above the vacuum of the normalized gauge-invariant vectors orthogonal
+to the vacuum. Assume `a, c, g > 0`, `Q` nonempty, `K (θ / a) (4 c + g) ≤ g / 2` and
+`4 K θ ≤ a min (4 c, g / 2)` (`bandGap a c g`). Then the levels of the band lie strictly above `E_0`
+and not above the lower bound for the other states, and the mass is `min_{k ≥ 1} E_k - E_0 > 0`,
+attained at an eigenvector of the band. This number does not depend on the choice of the bases.
+
+## Main definitions
+
+* `LGT.YangMills.IsLinkBasis.IsTorusMass`: the number `r` is the mass on the torus.
+
+## Main results
+
+* `LGT.YangMills.IsLinkBasis.IsCovariantBand.window`: the position of the levels of the band.
+* `LGT.YangMills.IsLinkBasis.IsCovariantBand.exists_isTorusMass`: the mass is the least level of the
+  band.
 -/
 
 open Matrix ManyBody MeasureTheory LGT.CompactGroup LGT.FluxTail LGT.PatternGap
@@ -38,7 +59,9 @@ variable {G : Type*} [Group G] {n : Type*} [Fintype n] [DecidableEq n] {D₀ : G
   {Φ : (Fin D → ZMod L) × Q → ConfigL2 ((Fin D → ZMod L) × Fin D) κ}
   {t : Matrix ((Fin D → ZMod L) × Q) ((Fin D → ZMod L) × Q) ℂ} {lam : (Fin D → ZMod L) → ℂ}
 
-/-- The band in the original coordinates of the links. -/
+/-- The vectors `Ψ`, the basis `Φ` and the matrix `t` of a covariant band form an isolated band of
+`H` on the gauge-invariant functions of the links, below the energy
+`E_0 + (1 - K θ / a) a (4 c + g)`. -/
 theorem IsLinkBasis.IsCovariantBand.isolatedOnLinks
     (h : hb.IsCovariantBand dir ori (fun _ ↦ β) a θ K g Ψ E Φ t lam) :
     PatternGap.IsIsolatedBand (invariantLinks b (hypercubicTorus L D))
@@ -52,8 +75,8 @@ theorem IsLinkBasis.IsCovariantBand.isolatedOnLinks
     exact Submodule.span_le.2 (by rintro _ ⟨j, rfl⟩; exact h.mem_invariantLinks j.succ)
   exact fun i ↦ hs (Submodule.subset_span (Set.mem_range_self i))
 
-/-- The gap estimate used for the infinite-volume spectrum already
-separates the vacuum, the excited levels and the remaining spectrum. -/
+/-- Under the smallness conditions of the module docstring every level `E_k`, `k ≠ 0`, of the band
+satisfies `E_0 < E_k ≤ E_0 + (1 - K θ / a) a (4 c + g)`. -/
 theorem IsLinkBasis.IsCovariantBand.window
     (h : hb.IsCovariantBand dir ori (fun _ ↦ β) a θ K g Ψ E Φ t lam)
     (ha : 0 < a) (hc : 0 < c) (hg : 0 < g)
@@ -71,7 +94,7 @@ theorem IsLinkBasis.IsCovariantBand.window
   rw [h7]
   constructor <;> nlinarith [mul_pos ha hc, mul_pos ha hg]
 
-/-- A nonempty set of internal labels forces a nonempty first band. -/
+/-- If the set `Q` of internal labels is nonempty, then the band has at least one level, `m > 0`. -/
 theorem IsLinkBasis.IsCovariantBand.pos_dim [Nonempty Q]
     (h : hb.IsCovariantBand dir ori (fun _ ↦ β) a θ K g Ψ E Φ t lam) : 0 < m := by
   obtain ⟨q⟩ := ‹Nonempty Q›
@@ -83,8 +106,9 @@ theorem IsLinkBasis.IsCovariantBand.pos_dim [Nonempty Q]
   rw [h.span_eq, Set.range_eq_empty, Submodule.span_empty, Submodule.mem_bot] at hh
   exact h.basis_orthonormal.ne_zero _ hh
 
-/-- An eigenvector attaining the variational gap in the physical
-subspace, with the corresponding least energy in the band. -/
+/-- Under the smallness conditions there is a least level `E_k`, `k ≠ 0`, of the band, and
+`E_k - E_0` is the least energy above `E_0` of the normalized gauge-invariant vectors orthogonal to
+the vacuum `Ψ_0`. -/
 theorem IsLinkBasis.IsCovariantBand.exists_mass [Nonempty Q]
     (h : hb.IsCovariantBand dir ori (fun _ ↦ β) a θ K g Ψ E Φ t lam)
     (ha : 0 < a) (hc : 0 < c) (hg : 0 < g)
@@ -109,14 +133,17 @@ theorem IsLinkBasis.IsCovariantBand.exists_mass [Nonempty Q]
     simpa only [sub_le_sub_iff_right] using hle _ (Fin.succ_ne_zero j)
 
 variable (hb) in
-/-- The gap on a finite torus. An orthogonal pair of normalized
-physical eigenstates realizes the difference, which is positive and
-is the least expectation relative to the vacuum among all normalized
-physical vectors perpendicular to it in the operator domain. -/
+/-- `r` is the mass on the torus: `r > 0`, and there are normalized, orthogonal, gauge-invariant
+eigenvectors with the energies `e` and `e + r` such that `r` is the least value of `⟨w, H w⟩ - e`
+over the normalized gauge-invariant vectors `w` in the domain of `H` orthogonal to the first of
+them. -/
 def IsLinkBasis.IsTorusMass (L D : ℕ) [NeZero L] (a : ℝ) (β : ℂ) (r : ℝ) : Prop :=
   0 < r ∧ ∃ (e : ℝ) (Ω φ : ConfigL2 ((Fin D → ZMod L) × Fin D) κ),
     hb.IsTorusMassPair L D a β r e Ω φ
 
+/-- **The mass on a torus is the least level of the glueball band**: under the smallness conditions
+there is a least level `E_k`, `k ≠ 0`, and `E_k - E_0` is the mass and at most
+`(1 - K θ / a) a (4 c + g)`. -/
 theorem IsLinkBasis.IsCovariantBand.exists_isTorusMass [Nonempty Q]
     (h : hb.IsCovariantBand dir ori (fun _ ↦ β) a θ K g Ψ E Φ t lam)
     (ha : 0 < a) (hc : 0 < c) (hg : 0 < g)

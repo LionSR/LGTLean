@@ -8,12 +8,21 @@ import LGTLean.Net.PermutationResolution
 import Mathlib.GroupTheory.Perm.Cycle.Type
 
 /-!
-# Counting the labels on a link
+# A bound on the number of irreducible representations of a symmetric group
 
-Central coefficients depend only on the cycle partition. Distinct blocks
-annihilate each other, so their coefficient vectors are linearly independent.
-The number of compositions therefore bounds the number of blocks. We only
-need this inequality, without a classification of the irreducibles.
+A *block* of a finite group `G` is a primitive central idempotent of `ℂ[G]` (`Block G`); the
+blocks correspond to the irreducible complex representations. This file proves that the group of
+permutations of `m` objects has at most `2^{m-1}` blocks, with `2^{m-1}` read as `1` for `m = 0`.
+In the strong coupling expansion of lattice gauge theory these blocks are the possible labels of a
+link with `m` strands.
+
+*Idea of the proof.* Products of different blocks vanish, so the blocks are linearly independent.
+The coefficients of a central element depend only on the cycle type, hence the number of blocks is
+at most the number of partitions of `m`, which is at most the number `2^{m-1}` of compositions.
+
+## Main results
+
+* `LGT.DualWeights.card_blocks_perm_le`
 -/
 
 open Finset PermutationRepresentation
@@ -29,7 +38,8 @@ private theorem block_mul_eq_zero {G : Type*} [Group G] {p q : Block G} (h : p �
   · exact hp
   exact (h (Subtype.ext (hp.symm.trans ((q.property.commute _).eq.trans hq)))).elim
 
-/-- The number of labels on `m` strands is at most `2^(m-1)`. -/
+/-- The group of permutations of a set of `m` elements has at most `2^{m-1}` blocks, that is,
+irreducible complex representations; for `m = 0` the bound is `1`. -/
 theorem card_blocks_perm_le (T : Type*) [Fintype T] :
     Fintype.card (Block (Equiv.Perm T)) ≤ 2 ^ (Fintype.card T - 1) := by
   classical

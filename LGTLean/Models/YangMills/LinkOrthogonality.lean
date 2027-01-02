@@ -9,11 +9,25 @@ import LGTLean.Models.YangMills.RepresentationLabels
 import LGTLean.Net.BoundedPerturbation
 
 /-!
-# Orthogonality from the electric energy on one link
+# Orthogonality of states with different electric energies on a link
 
-Two strings can have the same energy and differ at a single test
-link. The Casimir on this link distinguishes them. We use the
-normalized Haar convention of arXiv:1409.3085v2, lines 76–112.
+Setting: a lattice gauge theory with a compact gauge group `G`, an injective unitary matrix
+representation `D`, and matter spaces with finite bases at the vertices. The electric energy of a
+link `e` is the Casimir operator of `G` acting on the variable of this link, for generators `T` in
+the normalization `tr(T_a T_b) = δ_ab / 2` (`IsColourBasis`). The space
+`linkEigenspace Λ matter (casimir T) ξ` consists of the states for which the electric energy of
+every link `e` has the eigenvalue `ξ_e`. The scalar product `latticeInner` is that of `L²(G^E)`
+for the normalized Haar measure, as in arXiv:1409.3085v2, lines 76–112.
+
+States with different functions `ξ ≠ η` are orthogonal, because the electric energy of a link on
+which `ξ` and `η` differ is self-adjoint. So two states can be orthogonal by their electric
+energies even if their total energies `∑ ξ_e` and `∑ η_e` agree, for instance two strings of the
+same length along different paths.
+
+## Main results
+
+* `LGT.YangMills.latticeInner_eq_zero_of_linkEigenspace`: different link energies.
+* `LGT.YangMills.latticeInner_eq_zero_of_links_ne`: different sets of excited links.
 -/
 
 open MeasureTheory LGT.CompactGroup
@@ -39,8 +53,8 @@ variable [Fintype V] [Fintype E] {κM : V → Type*} [∀ v, Fintype (κM v)]
   {α : Type*} [Fintype α] [DecidableEq α] {T : α → lieAlgebra D}
   {φ : (⨂[ℂ] v, MM v) ⊗[ℂ] (⨂[ℂ] _ : E, Space D)}
 
-/-- States with different lists of link energies are orthogonal,
-even when the two sums agree. -/
+/-- If the electric energies of the links are `ξ_e` in the state `ψ` and `η_e` in the state `φ`,
+and `ξ ≠ η`, then `⟨ψ, φ⟩ = 0`. -/
 theorem latticeInner_eq_zero_of_linkEigenspace
     (hD : Continuous D) (hU : ∀ g, D g ∈ unitaryGroup n ℂ) (hinj : Function.Injective D)
     (hT : IsColourBasis T) {ξ η : E → ℝ}
@@ -68,8 +82,8 @@ theorem latticeInner_eq_zero_of_linkEigenspace
   by_contra hn
   exact he (Complex.ofReal_injective (mul_right_cancel₀ hn h))
 
-/-- Different sets of occupied links distinguish strings with
-common nonzero Casimir. -/
+/-- Let the links in `s` have the electric energy `r ≠ 0` in the state `ψ`, and the links in `t`
+in the state `φ`, all others having the energy zero. If `s ≠ t`, then `⟨ψ, φ⟩ = 0`. -/
 theorem latticeInner_eq_zero_of_links_ne
     (hD : Continuous D) (hU : ∀ g, D g ∈ unitaryGroup n ℂ) (hinj : Function.Injective D)
     (hT : IsColourBasis T) {s t : Finset E} {r : ℝ} (hr : r ≠ 0)

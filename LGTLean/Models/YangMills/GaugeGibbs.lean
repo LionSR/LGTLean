@@ -10,10 +10,18 @@ import LGTLean.Net.ThermalFamily
 /-!
 # The Gibbs state of a lattice gauge theory with one species of fermions
 
-`LGT.YangMills.IsFermionGibbs` says that vectors `ψ_k` and weights `p_k` are the Gibbs state of the
-Kogut–Susskind Hamiltonian on the gauge-invariant states, for one species of fermions at every
-vertex and a diagonal energy `M_v` of the fermions. `LGT.YangMills.IsGaugeGibbs` is the case without
-a mass.
+The Hamiltonian is
+`H = a ∑_e E_e² + ∑_v M_v + ∑_p (β_p tr U_p + h.c.) + ∑_e (t_e ψ†_x U_e ψ_y + h.c.)` on a finite
+lattice, for the link `e` from `x` to `y`, with one species of fermions in the defining
+representation at every vertex. The states are the square-summable functions of the labels of the
+links and of the sets of occupied modes at the vertices. The gauge-invariant states
+(`physicalSubspace`) are those fixed by the simultaneous gauge transformations of the links and the
+fermions.
+
+`LGT.YangMills.IsFermionGibbs` says that vectors `ψ_k` and weights `p_k` are the Gibbs state of `H`
+on the gauge-invariant states at the inverse temperature `b₀`: the `ψ_k` are an orthonormal basis of
+eigenvectors with the eigenvalues `λ_k`, and `p_k = e^{-b₀ λ_k} / z` with `∑_k p_k = 1`.
+`LGT.YangMills.IsGaugeGibbs` is the case `M_v = 0` of massless fermions.
 -/
 
 open ManyBody

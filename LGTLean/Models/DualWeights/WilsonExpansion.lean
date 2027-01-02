@@ -9,12 +9,32 @@ import Mathlib.Analysis.SpecialFunctions.Exponential
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 
 /-!
-# The Wilson expansion with omitted plaquettes
+# The expansion of the Wilson weight with some plaquettes omitted
 
-In arXiv:1811.02817, equation `Yang_exp`, put `t = β/(2N)`. The free
-plaquettes sum to the positive Wilson density. The argument only uses
-conjugate orientations and the uniform trace bound. This lets us compare
-`SU(N)` and `U(N)` with the same deleted-plaquette estimate.
+Setting: lattice gauge theory on the torus `(ℤ/L)^d` with the Wilson weight
+`∏_p exp(2 t Re tr U_p)`, where `t = β/(2N)`. Expanding the exponentials gives, as in
+arXiv:1811.02817, equation `Yang_exp`, the partition function as
+
+`Z = ∑_n ∏_q t^{n_q} / n_q! · W(n)`, `W(n) = ∫ ∏_q (tr U_q)^{n_q} dU`,
+
+where `n` runs over the occupations of the oriented plaquettes `q`. For a set `C` of plaquettes
+let `Z(C)` be the partition function with the factors of `C` omitted from the product; its
+expansion contains the occupations with `n = 0` on `C`.
+
+Both `SU(N)` and `U(N)` lead to such a series with the weights of `SU(N)`: for `U(N)` the
+occupations with a nonzero charge on some link have to be left out. The structure `WilsonSeries`
+describes both cases by a factor `a(n)`. It records `Z(C) > 0`, the expansion, and the estimate
+`Z(C) ≥ e^{-2tN|C|} Z(∅)` for `t ≥ 0`, which holds since `|tr U_p| ≤ N`.
+
+## Main definitions
+
+* `LGT.DualWeights.taylor`, `LGT.DualWeights.boltzmann`, `LGT.DualWeights.WilsonSeries`,
+  `LGT.DualWeights.partition`, `LGT.DualWeights.fullSeries`
+
+## Main results
+
+* `LGT.DualWeights.wilsonSeriesOfTraces`: a `WilsonSeries` from a family of continuous traces.
+* `LGT.DualWeights.hasSum_weight`: the expansion of the `SU(N)` partition function.
 -/
 
 open MeasureTheory Finset
@@ -27,13 +47,14 @@ variable {N d L : ℕ}
 
 variable [NeZero L]
 
-/-- The Taylor coefficient, at `t = β/(2N)`. -/
+/-- The coefficient `∏_q t^{n_q} / n_q!` of the occupation `n`, with `t = β/(2N)`. -/
 def taylor (t : ℝ) (n : Occupations d L) : ℝ :=
   ∏ q, t ^ n q / (n q).factorial
 
 theorem taylor_nonneg {t : ℝ} (ht : 0 ≤ t) (n : Occupations d L) : 0 ≤ taylor t n :=
   prod_nonneg fun _ _ ↦ by positivity
 
+/-- The coefficients `∏_q t^{n_q} / n_q!` are summable over all occupations. -/
 theorem summable_taylor (t : ℝ) :
     Summable (taylor (d := d) (L := L) t) := by
   have h := summable_norm_prod_pi (E := Oriented d L) (f := fun _ (k : ℕ) ↦
@@ -42,7 +63,7 @@ theorem summable_taylor (t : ℝ) :
   simpa only [taylor, Complex.ofReal_prod, Complex.ofReal_div, Complex.ofReal_pow,
     Complex.ofReal_natCast] using h.of_norm
 
-/-- Fix the occupations of both orientations on `C`. -/
+/-- The occupation `n` agrees with `m` on the plaquettes in `C`, in both orientations. -/
 def Prescribed (C : Finset (Plaquette d L)) (m n : Occupations d L) : Prop :=
   ∀ q, q.1 ∈ C → n q = m q
 
@@ -55,6 +76,8 @@ private theorem taylor_mul (t : ℝ) (n : Occupations d L) (f : Oriented d L →
   simp only [taylor, Complex.ofReal_prod, Complex.ofReal_div, Complex.ofReal_pow,
     Complex.ofReal_natCast, ← prod_mul_distrib, mul_pow, div_mul_eq_mul_div]
 
+/-- If `|T_q| ≤ N` for all `q`, then `|∏_q t^{n_q} / n_q! · T_q^{n_q}|` is at most
+`∏_q (|t| N)^{n_q} / n_q!`. -/
 theorem norm_taylor_mul_le (t : ℝ) (n : Occupations d L)
     (T : Oriented d L → ℂ) (hb : ∀ q, ‖T q‖ ≤ N) :
     ‖(taylor t n : ℂ) * (∏ q, T q ^ n q)‖ ≤ taylor (|t| * N) n := by
@@ -64,6 +87,8 @@ theorem norm_taylor_mul_le (t : ℝ) (n : Occupations d L)
   gcongr
   exact hb _
 
+/-- If `n` agrees with `m` on `C` and all plaquettes with the side `e` belong to `C`, then `e` has
+the same number of forward strands in `n` and in `m`. -/
 theorem forward_prescribed {m n : Occupations d L} {C : Finset (Plaquette d L)}
     (hn : Prescribed C m n) {e : Link d L} (he : ∀ p ∉ C, ∀ k, side p k ≠ e) :
     Fintype.card (Forward (facesOf n) e) = Fintype.card (Forward (facesOf m) e) := by
@@ -79,7 +104,8 @@ theorem kernel_prescribed {m n : Occupations d L} {C : Finset (Plaquette d L)}
   refine prod_congr rfl fun e he ↦ ?_
   rw [forward_prescribed hn (fun p hp k h ↦ hR p hp k (h.symm ▸ he))]
 
-/-- The positive Wilson density from any bounded family of traces. -/
+/-- The Wilson weight `∏_{p ∉ C} exp(2 t Re T_p)` of a family `T` of traces, with the plaquettes
+in `C` omitted. -/
 def boltzmann (t : ℝ) (C : Finset (Plaquette d L)) (T : Oriented d L → ℂ) : ℝ :=
   ∏ p, if p ∈ C then 1 else Real.exp (t * (2 * (T (p, true)).re))
 
@@ -113,13 +139,22 @@ private theorem hasSum_pointwise (t : ℝ) (C : Finset (Plaquette d L))
   refine h.congr_fun fun n ↦ ?_
   simp only [f, prod_ite_zero, mem_univ, forall_const, Prescribed, Pi.zero_apply, taylor_mul]
 
-/-- A Wilson series obtained by retaining some occupation weights. For `U(N)`
-the multiplier is zero on occupations carrying a nonzero link charge. -/
+/-- A series of Wilson type: partition functions `Z(C) > 0` with the plaquettes in `C` omitted,
+whose expansion in occupations has the weights `a(n) W(n)` with `W` the `SU(N)` weight. For
+`SU(N)` the factor `a` is `1`; for `U(N)` it is `1` on the occupations without charge and `0` on
+the others. -/
 structure WilsonSeries (N d L : ℕ) [NeZero L] (t : ℝ) where
+  /-- The factor `a(n)` of the occupation `n`. -/
   factor : Occupations d L → ℂ
+  /-- The partition function with the plaquettes in `C` omitted. -/
   Z : Finset (Plaquette d L) → ℝ
+  /-- All partition functions are positive. -/
   pos : ∀ C, 0 < Z C
+  /-- Omitting a plaquette reduces the partition function by at most the factor `e^{-2tN}`, for
+  `t ≥ 0`. -/
   delete : 0 ≤ t → ∀ C, Real.exp (-(2 * t * N)) ^ #C * Z ∅ ≤ Z C
+  /-- `Z(C)` is the sum of `∏_q t^{n_q} / n_q! · a(n) W(n)` over the occupations `n` that vanish
+  on `C`. -/
   expansion : ∀ C, HasSum (fun n ↦ if Prescribed C 0 n then
     (taylor t n : ℂ) * (factor n * weight N (fun p ↦ n (p, true)) (fun p ↦ n (p, false)))
     else 0) (Z C : ℂ)
@@ -131,6 +166,8 @@ variable {X : Type*} [TopologicalSpace X] [CompactSpace X] [MeasurableSpace X]
   (T : X → Oriented d L → ℂ) (hc : ∀ q, Continuous fun x ↦ T x q)
 
 include hc in
+/-- The Wilson weight of a continuous family of traces on a compact probability space is
+integrable. -/
 theorem integrable_boltzmann (t : ℝ) (C : Finset (Plaquette d L)) :
     Integrable (fun x ↦ boltzmann t C (T x)) μ := by
   suffices Continuous (fun x ↦ boltzmann t C (T x)) from
@@ -141,7 +178,9 @@ theorem integrable_boltzmann (t : ℝ) (C : Finset (Plaquette d L)) :
   · have := hc (p, true)
     fun_prop
 
-/-- Common construction for both gauge groups. -/
+/-- A `WilsonSeries` from traces `T_q(x)` on a compact probability space that are continuous and
+bounded by `N`, with conjugate values for opposite orientations, and with the moments
+`∫ ∏_q T_q^{n_q} = a(n) W(n)`. -/
 def wilsonSeriesOfTraces (t : ℝ) (hc : ∀ q, Continuous fun x ↦ T x q)
     (hb : ∀ x q, ‖T x q‖ ≤ N)
     (hstar : ∀ x p, T x (p, false) = (starRingEnd ℂ) (T x (p, true)))
@@ -200,11 +239,13 @@ def wilsonSeriesOfTraces (t : ℝ) (hc : ∀ q, Continuous fun x ↦ T x q)
 
 end Traces
 
-/-- The Wilson density after omitting a set `C` of plaquettes. -/
+/-- The Wilson weight `∏_{p ∉ C} exp(2 t Re tr U_p)` of a configuration of `SU(N)` link variables.
+-/
 def density (t : ℝ) (C : Finset (Plaquette d L)) (U : Link d L → SU N) : ℝ :=
   ∏ p, if p ∈ C then 1 else Real.exp (t * (2 * (tr (plaquetteVariable U p)).re))
 
-/-- Wilson partition function with plaquettes in `C` omitted. -/
+/-- The `SU(N)` Wilson partition function `∫ ∏_{p ∉ C} exp(2 t Re tr U_p) dU`, with the plaquettes
+in `C` omitted, for the normalized Haar measure. -/
 def partition (N : ℕ) (t : ℝ) (C : Finset (Plaquette d L)) : ℝ :=
   ∫ U, density t C U ∂linkMeasure N _
 
@@ -217,7 +258,7 @@ private theorem plaqTrace_cont (q : Oriented d L) :
   unfold plaqTrace
   split <;> apply continuous_tr.comp <;> unfold plaquetteVariable <;> fun_prop
 
-/-- The `SU(N)` Wilson series. -/
+/-- The `WilsonSeries` of the gauge group `SU(N)`, with the factor `a(n) = 1`. -/
 def fullSeries (N d L : ℕ) [NeZero L] (t : ℝ) : WilsonSeries N d L t :=
   wilsonSeriesOfTraces (linkMeasure N _) plaqTrace t plaqTrace_cont
     (fun _ _ ↦ by unfold plaqTrace; split <;> exact norm_tr_le _)
@@ -233,10 +274,12 @@ def fullSeries (N d L : ℕ) [NeZero L] (t : ℝ) : WilsonSeries N d L t :=
 @[simp] theorem fullSeries_Z (t : ℝ) (C : Finset (Plaquette d L)) :
     (fullSeries N d L t).Z C = partition N t C := rfl
 
+/-- The `SU(N)` partition functions are positive. -/
 theorem partition_pos (N : ℕ) (t : ℝ) (C : Finset (Plaquette d L)) :
     0 < partition N t C := (fullSeries N d L t).pos C
 
-/-- The Wilson partition function is the sum over all occupations. -/
+/-- **The expansion of the Wilson partition function**: `Z = ∑_n ∏_q t^{n_q} / n_q! · W(n)` over
+all occupations `n` of the oriented plaquettes. -/
 theorem hasSum_weight (N d L : ℕ) [NeZero L] (t : ℝ) :
     HasSum (fun n : Occupations d L ↦ (taylor t n : ℂ) *
       weight N (fun p ↦ n (p, true)) (fun p ↦ n (p, false)))

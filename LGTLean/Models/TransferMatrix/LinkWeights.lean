@@ -11,10 +11,37 @@ import LGTLean.Models.TransferMatrix.TranslationModulus
 /-!
 # The kinetic form of the transfer matrix
 
-On a finite set `L` of links the temporal weight is the product of the weights of the links. Its
-kinetic form is `(1 / 2τ) ∫ W(V) ∫ (f (V U) - f U)² dU dV` (`LGT.TransferMatrix.kineticForm`). It
-bounds the modulus of continuity of `f` in `L²`, uniformly in `τ`
-(`LGT.TransferMatrix.exists_shiftSq_le`): this is the compactness used for the limit `τ → 0`.
+Setting: a finite set `L` of links with variables in `SU(N)` and the Haar probability measure `ν`.
+In the transfer matrix of a lattice gauge theory with the time step `τ` the variables of a link at
+consecutive times have the weight `w τ (U' U⁻¹)`. A *temporal weight* (`IsTemporalWeight`) is a
+family of continuous, central, inversion-invariant probability densities `w τ` on `SU(N)`, `τ > 0`,
+with the following properties as `τ → 0`: the second moment in the direction `X` of the Lie algebra
+is `τ ‖X‖² (1 + o(1))`, the fourth moment `∫ w τ(u) ‖u - 1‖⁴ du` is `O(τ²)`, and
+`w τ(u) ν(‖v - 1‖ ≤ √τ) ≥ c > 0` for `‖u - 1‖ ≤ 2 √τ`.
+
+For the product `W_τ(V) = ∏_l w τ (V_l)` the kinetic form of a function `f` on `SU(N)^L` is
+
+`Q_τ(f) = (1 / 2τ) ∫ W_τ(V) ∫ (f(V U) - f(U))² dU dV`.
+
+The file computes the moments of `W_τ` and proves that `Q_τ` bounds the modulus of continuity of
+`f` in `L²`, uniformly in `τ`: there is `K > 0` such that for all small `τ > 0`, all `δ ≥ 0` with
+`N δ < 4` and all `V` with `‖V_l - 1‖ ≤ δ` on every link,
+
+`∫ (f(V U) - f(U))² dU ≤ K (δ + √τ)² Q_τ(f)`.
+
+*Idea of the proof.* Every link variable `V_l` is the `m`-th power of an element at distance
+`O(δ/m)` from the identity (`exists_pow_eq`). For `m` of the order `1 + δ/√τ` this root lies in
+the region where `w τ` is bounded below.
+
+## Main definitions
+
+* `LGT.TransferMatrix.linkWeights`, `LGT.TransferMatrix.linkBall`,
+  `LGT.TransferMatrix.kineticForm`
+
+## Main results
+
+* `LGT.TransferMatrix.IsTemporalWeight.moment_two_links`,
+  `LGT.TransferMatrix.IsTemporalWeight.exists_shiftSq_le`
 -/
 
 open Matrix MeasureTheory Set Filter Topology
@@ -35,11 +62,12 @@ variable {n : Type*} [Fintype n] [DecidableEq n] {L : Type*} [Fintype L] [Decida
   (ν : Measure (specialUnitaryGroup n ℂ)) [IsProbabilityMeasure ν]
   {w : ℝ → specialUnitaryGroup n ℂ → ℝ}
 
-/-- The product of the weights of the links. -/
+/-- The product `∏_l w τ (V_l)` of the weights of the links. -/
 def linkWeights (w : ℝ → specialUnitaryGroup n ℂ → ℝ) (τ : ℝ) (V : L → specialUnitaryGroup n ℂ) :
     ℝ := ∏ l, w τ (V l)
 
-/-- Families of group elements at distance at most `r` from the identity on every link. -/
+/-- The families `V` of group elements with `‖V_l - 1‖ ≤ r` on every link, in the Frobenius norm.
+-/
 def linkBall (L : Type*) (r : ℝ) : Set (L → specialUnitaryGroup n ℂ) := {V | ∀ l, dist1 (V l) ≤ r}
 
 theorem linkBall_eq (r : ℝ) :
@@ -70,6 +98,7 @@ theorem continuous_links {τ : ℝ} (hτ : 0 < τ) : Continuous (linkWeights (L 
 theorem links_nonneg {τ : ℝ} (hτ : 0 < τ) (V : L → specialUnitaryGroup n ℂ) :
     0 ≤ linkWeights w τ V := Finset.prod_nonneg fun l _ ↦ hw.nonneg τ hτ _
 
+/-- The product of the weights of the links is a probability density, for `τ > 0`. -/
 theorem integral_links {τ : ℝ} (hτ : 0 < τ) :
     ∫ V, linkWeights (L := L) w τ V ∂(haarLinks ν L) = 1 := by
   simp only [linkWeights]
@@ -80,18 +109,20 @@ theorem links_inv {τ : ℝ} (hτ : 0 < τ) (V : L → specialUnitaryGroup n ℂ
     linkWeights w τ V⁻¹ = linkWeights w τ V :=
   Finset.prod_congr rfl fun l _ ↦ hw.inv τ hτ (V l)
 
+/-- The product of the weights is invariant under conjugation by a group element on every link. -/
 theorem links_conj {τ : ℝ} (hτ : 0 < τ) (g V : L → specialUnitaryGroup n ℂ) :
     linkWeights w τ (g * V * g⁻¹) = linkWeights w τ V :=
   Finset.prod_congr rfl fun l _ ↦ hw.conj τ hτ (g l) (V l)
 
-/-- The mean of a product of functions of the links. -/
+/-- `∫ W_τ(V) ∏_l g_l(V_l) dV = ∏_l ∫ w_τ(u) g_l(u) du`: the variables of the links are
+independent under `W_τ`. -/
 theorem integral_links_mul_prod (τ : ℝ) (g : L → specialUnitaryGroup n ℂ → ℝ) :
     ∫ V, linkWeights (L := L) w τ V * ∏ l, g l (V l) ∂(haarLinks ν L) =
       ∏ l, ∫ u, w τ u * g l u ∂ν := by
   simp only [linkWeights, ← Finset.prod_mul_distrib]
   exact integral_fintype_prod_eq_prod fun l u ↦ w τ u * g l u
 
-/-- The mean of a function of one link. -/
+/-- The mean of a function of one link is its mean with the weight of this link. -/
 theorem integral_links_mul {τ : ℝ} (hτ : 0 < τ) (l : L) (g : specialUnitaryGroup n ℂ → ℝ) :
     ∫ V, linkWeights (L := L) w τ V * g (V l) ∂(haarLinks ν L) = ∫ u, w τ u * g u ∂ν := by
   have h := hw.integral_links_mul_prod (L := L) τ fun k ↦ if k = l then g else fun _ ↦ 1
@@ -104,7 +135,7 @@ theorem integral_links_mul {τ : ℝ} (hτ : 0 < τ) (l : L) (g : specialUnitary
     simp only [hk, ite_false, mul_one, hw.integral_eq_one τ hτ]) (by simp)]
   simp
 
-/-- The mean of a product of functions of two links. -/
+/-- The mean of a product of functions of two different links is the product of the means. -/
 theorem integral_links_mul_mul {τ : ℝ} (hτ : 0 < τ) {l m : L} (hlm : l ≠ m)
     (g h : specialUnitaryGroup n ℂ → ℝ) :
     ∫ V, linkWeights (L := L) w τ V * (g (V l) * h (V m)) ∂(haarLinks ν L) =
@@ -121,7 +152,7 @@ theorem integral_links_mul_mul {τ : ℝ} (hτ : 0 < τ) {l m : L} (hlm : l ≠ 
     simp only [hk.1, hk.2, ite_false, mul_one, hw.integral_eq_one τ hτ]) (by simp) (by simp)]
   simp [hlm.symm]
 
-/-- The first moments in the directions of the Lie algebra vanish. -/
+/-- `∫ w_τ(u) Re tr(X† u) du = 0` for a skew-Hermitian matrix `X`, since `w_τ(u⁻¹) = w_τ(u)`. -/
 theorem integral_mul_inn_eq_zero [ν.IsHaarMeasure] {τ : ℝ} (hτ : 0 < τ) {X : Matrix n n ℂ}
     (hX : Xᴴ = -X) : ∫ u : specialUnitaryGroup n ℂ, w τ u * inn X u ∂ν = 0 := by
   have : ν.IsInvInvariant := isInvInvariant_of_compactSpace _
@@ -137,7 +168,9 @@ theorem integral_mul_inn_eq_zero [ν.IsHaarMeasure] {τ : ℝ} (hτ : 0 < τ) {X
   rw [integral_neg] at h
   linarith
 
-/-- **The second moments on all links.** -/
+/-- **The second moments on all links**: for every `ω > 0` and all small `τ > 0`, the integral
+`τ⁻¹ ∫ W_τ(V) (∑_l Re tr(X_l† V_l))² dV` differs from `∑_l ‖X_l‖²` by at most `ω ∑_l ‖X_l‖²`, for
+all families `X` of traceless skew-Hermitian matrices. -/
 theorem moment_two_links [ν.IsHaarMeasure] {ω : ℝ} (hω : 0 < ω) :
     ∀ᶠ τ in 𝓝[>] 0, ∀ X : L → Matrix n n ℂ, (∀ l, (X l)ᴴ = -X l ∧ trace (X l) = 0) →
       |τ⁻¹ * ∫ V, linkWeights w τ V * innF X (coeLinks V) ^ 2 ∂(haarLinks ν L) - sqF X| ≤
@@ -169,7 +202,7 @@ theorem moment_two_links [ν.IsHaarMeasure] {ω : ℝ} (hω : 0 < ω) :
   exact (Finset.abs_sum_le_sum_abs _ _).trans
     (Finset.sum_le_sum fun l _ ↦ h (X l) (hX l).1 (hX l).2)
 
-/-- The fourth moments on all links. -/
+/-- The fourth moments on all links: `∫ W_τ(V) ∑_l ‖V_l - 1‖⁴ dV ≤ C τ²` for all small `τ > 0`. -/
 theorem moment_four_links [ν.IsHaarMeasure] : ∃ C : ℝ, 0 < C ∧ ∀ᶠ τ in 𝓝[>] 0,
     ∫ V, linkWeights w τ V * ∑ l, dist1 (V l) ^ 4 ∂(haarLinks ν L) ≤ C * τ ^ 2 := by
   obtain ⟨C, hC, h⟩ := hw.moment_four
@@ -191,19 +224,24 @@ theorem moment_four_links [ν.IsHaarMeasure] : ∃ C : ℝ, 0 < C ∧ ∀ᶠ τ 
 
 end IsTemporalWeight
 
-/-- **The kinetic form** of the transfer matrix with time step `τ`. -/
+/-- **The kinetic form** of the transfer matrix with the time step `τ`:
+`Q_τ(f) = (1 / 2τ) ∫ W_τ(V) ∫ (f(V U) - f(U))² dU dV`. -/
 def kineticForm (w : ℝ → specialUnitaryGroup n ℂ → ℝ) (τ : ℝ)
     (f : (L → specialUnitaryGroup n ℂ) → ℝ) : ℝ :=
   (2 * τ)⁻¹ * ∫ V, linkWeights w τ V * shiftSq (haarLinks ν L) f V ∂(haarLinks ν L)
 
 variable {ν}
 
+/-- The kinetic form is nonnegative, for `τ > 0`. -/
 theorem IsTemporalWeight.kineticForm_nonneg (hw : IsTemporalWeight ν w) {τ : ℝ} (hτ : 0 < τ)
     (f : (L → specialUnitaryGroup n ℂ) → ℝ) : 0 ≤ kineticForm ν w τ f :=
   mul_nonneg (by positivity) (integral_nonneg fun V ↦
     mul_nonneg (hw.links_nonneg hτ V) (integral_nonneg fun _ ↦ sq_nonneg _))
 
-/-- **The kinetic form bounds the modulus of continuity in `L²`**, uniformly in the time step. -/
+/-- **The kinetic form bounds the modulus of continuity in `L²`**, uniformly in the time step:
+there is `K > 0`, depending on `L` and the weights only, such that for all small `τ > 0`, all
+measurable square-integrable `f`, all `δ ≥ 0` with `N δ < 4` and all `V` in `linkBall L δ`,
+`∫ (f(V U) - f(U))² dU ≤ K (δ + √τ)² Q_τ(f)`. -/
 theorem IsTemporalWeight.exists_shiftSq_le (hw : IsTemporalWeight ν w) [ν.IsHaarMeasure]
     (L : Type*) [Fintype L] [DecidableEq L] :
     ∃ K : ℝ, 0 < K ∧ ∀ᶠ τ in 𝓝[>] 0, ∀ f : (L → specialUnitaryGroup n ℂ) → ℝ, Measurable f →

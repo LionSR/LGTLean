@@ -7,12 +7,31 @@ import LGTLean.Realization.ExteriorFlux.Splitting
 import LGTLean.Models.YangMills.ExteriorFlux.Minimum
 
 /-!
-# The centre characters and their least electric labels
+# The residue of a representation of `SU(N)` and the least Casimir of a residue
 
-Each irreducible label has a unique residue, and each residue has a unique
-least label. This file connects the two maps to the action of the centre
-in the wave-function convention of LGTLean. The normalization is that of
-arXiv:hep-lat/0107007v2, (56)–(59).
+The generator `e^{2πi/N} · 1` of the centre of `SU(N)` acts on an irreducible representation `J` by
+`e^{2πi x/N}` for a unique residue `x = q J ∈ ℤ/N`. In every residue class there is a unique
+representation `A x` of least quadratic Casimir, with the value `fluxCost x`, that of an exterior
+power of the defining representation, and every other representation of the class has at least the
+Casimir `fluxCost x + exteriorSeparation N x`. Here `exteriorSeparation N x` is the smaller of the
+numbers `k` and `N - k`, for the representative `0 ≤ k < N` of `x`, where a number below two is
+replaced by `N + 1`. `IsFluxMinimum C q A` collects the three properties
+of the maps `C`, `q` and `A`, so that the estimates on fluxes need no representation theory;
+`exists_flux_minimum` proves them for the irreducible representations that label a basis of matrix
+elements of the group.
+
+The action of the centre is that of the wave-function convention of `LGT.RepFunctions`. The
+normalization is that of arXiv:hep-lat/0107007v2, (56)–(59).
+
+## Main definitions
+
+* `LGT.RepFunctions.fluxPhase`: the number `e^{2πi x/N}`.
+* `LGT.RepFunctions.IsFluxMinimum`: the properties of Casimir, residue and minimizer.
+
+## Main results
+
+* `LGT.RepFunctions.existsUnique_central_residue`: the residue of a representation.
+* `LGT.RepFunctions.exists_flux_minimum`: the three properties for `SU(N)`.
 -/
 
 open Matrix Finset LGT.SpecialLinear LGT.CompactGroup
@@ -29,13 +48,15 @@ open YangMills
 
 variable [NeZero N]
 
-/-- The eigenvalue under a generator of the centre, as a group element. -/
+/-- The phase `e^{2πi x/N}` of a residue `x ∈ ℤ/N`, by which a generator of the centre of `SU(N)`
+acts on the representations of this residue. -/
 def fluxPhase (x : ZMod N) : ℂˣ := Units.mk0 (rootN N ^ x.val) (pow_ne_zero _ rootN_ne_zero)
 
 omit [NeZero N] in
 theorem fluxPhase_val (x : ZMod N) :
     (fluxPhase x : ℂ) = rootN N ^ x.val := rfl
 
+/-- Different residues have different phases. -/
 theorem fluxPhase_injective (N : ℕ) [NeZero N] : Function.Injective (@fluxPhase N) := by
   intro x y h
   exact ZMod.val_injective N (isPrimitiveRoot_rootN.pow_inj x.val_lt y.val_lt
@@ -66,11 +87,15 @@ theorem fluxPhase_sum {E : Type*} (s : Finset E) (x : E → ZMod N) :
 
 variable {ι : Type*}
 
-/-- Charge and energy data needed on a cut. This formulation retains the
-quantitative penalty for a wrong irreducible label. -/
+/-- The Casimir `C J`, the residue `q J` and the minimizer `A x` of labels `J` and residues
+`x ∈ ℤ/N`: `A x` has the residue `x` and the Casimir `fluxCost x`, and every other label of this
+residue has a Casimir larger by at least `exteriorSeparation N x`. -/
 structure IsFluxMinimum (C : ι → ℝ) (q : ι → ZMod N) (A : ZMod N → ι) : Prop where
+  /-- The label `A x` has the residue `x`. -/
   right_inv : Function.RightInverse A q
+  /-- The label `A x` has the least Casimir of the residue `x`. -/
   minimum : ∀ x, C (A x) = fluxCost x
+  /-- The gap between the minimizer and the other labels of the same residue. -/
   separation : ∀ J, J ≠ A (q J) → fluxCost (q J) + exteriorSeparation N (q J).val ≤ C J
 
 variable {d : ι → Type*} [∀ J, Fintype (d J)] [∀ J, DecidableEq (d J)]
@@ -80,7 +105,8 @@ variable {d : ι → Type*} [∀ J, Fintype (d J)] [∀ J, DecidableEq (d J)]
   {κ : Type*} [Fintype κ] [DecidableEq κ]
   {T : κ → lieAlgebra (specialUnitaryHom (Fin N))} {C : ι → ℝ}
 
-/-- The exact residue in an arbitrary irreducible representation. -/
+/-- The generator `e^{2πi/N}` of the centre acts on every irreducible representation of `SU(N)` by
+`e^{2πi x/N}` for exactly one residue `x ∈ ℤ/N`. -/
 theorem existsUnique_central_residue (hz₀ : D₀ z₀ = rootN N • 1)
     (hb : IsIrrepBasis R b) (J : ι) :
     ∃! x : ZMod N, R.rep J z₀ = (fluxPhase x : ℂ) • 1 := by
@@ -104,8 +130,9 @@ theorem existsUnique_central_residue (hz₀ : D₀ z₀ = rootN N • 1)
   rw [fluxPhase_val (l : ZMod N), ZMod.val_natCast_of_lt hl, hil]
   simpa using congrFun (congrFun (hy.symm.trans ha) i) i
 
-/-- All characters and least-energy labels simultaneously, for the actual
-basis of matrix elements of the compact group. -/
+/-- For a basis of matrix elements of the irreducible representations of `SU(N)` with the Casimirs
+`C`, there are the residues `q` of the representations under the centre and the minimizers `A` of
+the Casimir in every class, with the properties `IsFluxMinimum C q A`. -/
 theorem exists_flux_minimum (hz₀ : D₀ z₀ = rootN N • 1)
     (hb : IsIrrepBasis R b) (hT : IsColourBasis T)
     (hC : ∀ i, casimir T (b i) = (C i.1 : ℂ) • b i) :

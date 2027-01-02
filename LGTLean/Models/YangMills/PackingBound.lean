@@ -9,11 +9,35 @@ import LGTLean.Models.YangMills.StaticSpectrum
 import LGTLean.Reduction.ProductVacuum.PackingEnclosure
 
 /-!
-# Packing bound for physical Yang–Mills states
+# A bound on the magnetic energy that is quadratic in the coupling
 
-A bare plaquette on a trail fills its whole support unless an incoming link
-has the defining Casimir. It suffices to exclude this value on the links
-outside an exceptional set, and only in the physical sector under study.
+*Setting.* For the Hamiltonian `∑_e a_e E_e² + ∑_p (β_p tr U_p + h.c.)` with static matter,
+`IsCutoffError … r` (`StaticSpectrum.lean`) says: for every cutoff, a finite set of basis functions
+on each link, every eigenvalue above the vacuum energy that belongs to the gauge-invariant sector
+differs from the electric energy of some configuration by at most `r J`, where `J` is the set of
+links that are excited in the configuration. At strong coupling `r J = ε |J|` is possible, with
+`ε = dressingError v k d`, linear in the bound `v` of the magnetic terms; here a plaquette has at
+most `k` links and a link lies in at most `d` plaquettes.
+
+A plaquette operator can remove the flux of a link only if the link has the energy `C` of the
+defining representation. Suppose that in every plaquette a nonempty set `M_p` of links is chosen and
+that in the sector in question no link of `M_p` outside an exceptional set `B J` has this energy,
+where `B J` contains every `M_p` that `J` contains. Then the bound improves to
+
+  `r J = ε² (2 k d / g + (k + 1) / Δ) |J| + (g / 2) |B J|`
+
+for every `g > 0` with `4 k d ε ≤ g`, where `Δ > 0` is a lower bound of the electric energy of an
+excited link with `(k + 1) ε ≤ Δ`. It is quadratic in `ε` on the excited links, and every
+exceptional link costs `g / 2`.
+
+## Main definitions
+
+* `LGT.YangMills.packingError`: the coefficient of `|J|`.
+
+## Main results
+
+* `LGT.YangMills.isCutoffError_packing`: the bound with two free parameters.
+* `LGT.YangMills.isCutoffError_quadratic`: the bound displayed above.
 -/
 
 open Matrix ManyBody MeasureTheory LGT.RepFunctions
@@ -34,9 +58,12 @@ variable {G : Type*} [Group G] {n : Type*} [Fintype n] [DecidableEq n] {D : G �
   {a : E → ℝ} {β : P → ℂ} {plaq : P → Σ x : V, Λ.Path x x}
   {C τ c Δ v : ℝ} {k d : ℕ}
 
-/-- Bound the error by charging the near-resonant plaquettes to an exceptional
-set `B J` of occupied links. Each plaquette has a marked set of links `M i`.
-If all of them are occupied, they must lie in `B J`. -/
+/-- Let every plaquette visit each of its links once and let `E²` have the value `C ≠ 0` on the
+defining representation. Let `M_p` be a nonempty set of links in every nonempty plaquette, let `B J`
+contain `M_p` whenever `J` does, and let no link of `M_p` outside `B J` have the energy `C` in a
+gauge-invariant state with the excited links `J`. Then, for `0 < τ ≤ 1` and `c > 0` with
+`ε (k + 1) ≤ c Δ`, `ε = dressingError v k d`, the number `ε ((τ + c) |J| + (k d / τ) |B J|)` is a
+cutoff error. -/
 theorem isCutoffError_packing
     (hC : ∑ i, (T i).val * (T i).val = (C : ℂ) • 1) (h₀ : C ≠ 0)
     (hp : ∀ i, (plaq i).2.links.card = (plaq i).2.length)
@@ -75,8 +102,9 @@ theorem isCutoffError_packing
       have hev := IsDressedCutoff.ev_of_cutoffInteraction_vacuum hC hd (hp i) hx he hz
       exact h₀ (hev.symm.trans ((hd.vacuum o).mpr rfl))
 
-/-- The quadratic error per regular occupied link. The price `g` is an
-electric penalty for each exceptional link, and `Δ` is the local gap. -/
+/-- The coefficient `η² (2 k d / g + (k + 1) / Δ)` of the number of excited links in the quadratic
+bound. Every exceptional link costs the energy `g / 2`, and `Δ` is a lower bound of the electric
+energy of an excited link. -/
 def packingError (g Δ η : ℝ) (k d : ℕ) : ℝ :=
   η ^ 2 * (2 * k * d / g + (k + 1) / Δ)
 
@@ -103,8 +131,8 @@ private theorem packing_parameters {g Δ η : ℝ} {k d : ℕ}
   linarith only [h, hsmall, mul_le_mul_of_nonneg_left (add_le_add hτ hc) hη.le]
 
 omit [DecidableEq V] [Fintype V] [Fintype E] in
-/-- The smallness condition in the packing bound leaves half the price
-of each exceptional link available to pay its own regular error. -/
+/-- At strong coupling, for `ε = dressingError v k d` and `4 k d ε ≤ g`, the coefficient
+`packingError g Δ ε k d` lies in `[0, g / 2]`. -/
 theorem IsStrongCoupling.packingError_mem_Icc {N : ℕ} {g : ℝ}
     (hs : IsStrongCoupling Λ N a plaq β C Δ v k d)
     (hg : 0 < g) (hsmall : 4 * k * d * dressingError v k d ≤ g) :
@@ -121,8 +149,10 @@ theorem IsStrongCoupling.packingError_mem_Icc {N : ℕ} {g : ℝ}
   rw [he]
   exact ⟨by positivity, hle⟩
 
-/-- A packing weight for a budget of `g/2` per
-exceptional link. This includes vanishing couplings and empty interactions. -/
+/-- **The quadratic bound.** Under the hypotheses of `isCutoffError_packing` on the sets `M_p` and
+`B J`, at strong coupling and for `g > 0` with `4 k d ε ≤ g`, `ε = dressingError v k d`, the number
+`packingError g Δ ε k d · |J| + (g / 2) |B J|` is a cutoff error. Here `|J|` is the number of
+excited links. Vanishing couplings are included. -/
 theorem isCutoffError_quadratic {g : ℝ} {γ : P → ℂ}
     (hC : ∑ i, (T i).val * (T i).val = (C : ℂ) • 1) (h₀ : C ≠ 0)
     (hp : ∀ i, (plaq i).2.links.card = (plaq i).2.length)

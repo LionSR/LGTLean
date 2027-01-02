@@ -9,10 +9,31 @@ import LGTLean.Reduction.AffineBloch
 import LGTLean.Net.HypercubicSymmetry
 
 /-!
-# Point group covariance of the plaquette Bloch matrices
+# The point group and the Bloch matrices of plaquettes
 
-The internal basis changes by a permutation and an explicit phase.
-These formulas apply both to directed faces and to unoriented faces.
+On the torus `(ℤ/L)^D` let `t` be a translation-invariant matrix indexed by a point and an internal
+label `q ∈ Q`, and let `t(k) = blochMatrix t k` be its `Q × Q` matrix at a momentum `k`. An
+invariance of `t` under a symmetry of the lattice becomes a relation
+`t(R k)_{ρ i, ρ j} u_j = u_i t(k)_{ij}` (`IsBlochIntertwiner`), where `R` is the action on momenta,
+`ρ` a permutation of the labels, and the phases `u` come from shifts of the base point. It is shown
+for
+
+* a permutation `σ` of the axes, with `u = 1`;
+* the reflection of the axis `i`, where a label stands for a plaquette in the plane `dir q`; the
+  reflection moves the corner of a plaquette containing the axis, and `u_q = e^{-i k_i}` if `dir q`
+  contains the axis `i`, and `1` otherwise.
+
+The labels may be planes or oriented planes.
+
+## Main definitions
+
+* `LGT.YangMills.axisLinear`, `LGT.YangMills.reflectLinear`: the actions on the torus as additive
+  maps.
+* `LGT.YangMills.blochReflectionPhase`: the phases `u_q`.
+
+## Main results
+
+* `LGT.YangMills.blochMatrix_axis`, `LGT.YangMills.blochMatrix_reflect`: the two relations.
 -/
 
 open Matrix ManyBody MeasureTheory LGT.CompactGroup LGT.RepFunctions
@@ -26,13 +47,14 @@ open scoped InnerProductSpace lp
 
 variable {L D : ℕ}
 
-/-- The additive map of torus points under an axis permutation. -/
+/-- The permutation of the coordinates of the points of the torus by `σ`, as an additive
+automorphism. -/
 def axisLinear (L : ℕ) (σ : Equiv.Perm (Fin D)) :
     (Fin D → ZMod L) ≃+ (Fin D → ZMod L) where
   toEquiv := axisSites L σ
   map_add' _ _ := rfl
 
-/-- The linear part of a reflection. -/
+/-- The reflection `x_i ↦ -x_i` of the torus, as an additive automorphism. -/
 def reflectLinear (L : ℕ) (i : Fin D) : (Fin D → ZMod L) ≃+ (Fin D → ZMod L) where
   toFun := reflectSites L i
   invFun := reflectSites L i
@@ -42,13 +64,16 @@ def reflectLinear (L : ℕ) (i : Fin D) : (Fin D → ZMod L) ≃+ (Fin D → ZMo
     funext j
     by_cases h : j = i <;> simp [reflectSites, h, add_comm]
 
+/-- The reflection of the axis `i` maps the unit vector of the direction `i` to its negative and
+fixes the other unit vectors. -/
 theorem reflectLinear_single (i j : Fin D) : (reflectLinear L i).symm (Pi.single j 1) =
     if j = i then -Pi.single j 1 else Pi.single j 1 := by
   change reflectSites L i (Pi.single j 1) = _
   funext k
   by_cases hj : j = i <;> by_cases hk : k = i <;> simp [reflectSites, hj, hk, Ne.symm]
 
-/-- The phase for shifting the corner. -/
+/-- The phase `e^{-i x_i}` if the plane `q` contains the axis `i`, and `1` otherwise. It comes from
+the shift of the corner of a plaquette under the reflection of the axis `i`. -/
 def blochReflectionPhase (i : Fin D) (x : Fin D → ℝ) (q : Plane D) : ℂ :=
   if i = q.val.1 ∨ i = q.val.2 then Complex.exp (Complex.I * (-(x i : ℂ))) else 1
 
@@ -73,6 +98,9 @@ variable [NeZero L] {Q : Type*} {ρ : Equiv.Perm Q}
 
 include hinv
 
+/-- If `t` is invariant under translations and under the permutation `σ` of the axes combined with
+`ρ` on the labels, then for a momentum `x` of the torus the permuted momentum `σ x` also belongs to
+the torus and `t(σ x)_{ρ i, ρ j} = t(x)_{ij}`. -/
 theorem blochMatrix_axis (σ : Equiv.Perm (Fin D))
     (h : ∀ x p y q, t (axisSites L σ x, ρ p) (axisSites L σ y, ρ q) = t (x, p) (y, q))
     (x : Fin D → ℝ) (hx : IsTorusMomentum L (fun μ ↦ x μ)) :
@@ -93,6 +121,10 @@ theorem blochMatrix_axis (σ : Equiv.Perm (Fin D))
     change χ (τ.symm (τ z)) = χ z
     rw [τ.symm_apply_apply]
 
+/-- If `t` is invariant under translations and under the reflection of the axis `i` of plaquettes
+with the planes `dir q`, combined with `ρ` on the labels, then for a momentum `x` of the torus the
+reflected momentum `R x` also belongs to the torus and `t(R x)_{ρ p, ρ q} u_q = u_p t(x)_{pq}`,
+where `u_q` is `blochReflectionPhase i x (dir q)`. -/
 theorem blochMatrix_reflect (dir : Q → Plane D) (i : Fin D)
     (h : ∀ x p y q, t (reflectCorner L i (dir p) x, ρ p) (reflectCorner L i (dir q) y, ρ q) =
       t (x, p) (y, q)) (x : Fin D → ℝ) (hx : IsTorusMomentum L (fun μ ↦ x μ)) :

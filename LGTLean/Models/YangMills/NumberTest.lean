@@ -7,10 +7,19 @@ import LGTLean.Net.ConfigurationSpace
 import LGTLean.Reduction.FluxTailDynamics
 
 /-!
-# Testing events on the quark counts
+# Projections on events of the fermion numbers
 
-A number event is an orthogonal projection. See `QuarkWall/WallArc.lean` for
-its compression to the one-wall band on a staggered ring.
+The states of a lattice gauge theory with fermions are here the square-summable functions of the
+labels of the links `e ∈ E` and of the sets of occupied modes at the vertices `v ∈ V`. For a
+property `P` of the numbers of fermions at the vertices, a predicate on functions `V → ℕ`,
+`LGT.YangMills.MatterSites.numberTest n κ E P` multiplies a function by `1` on the configurations
+whose occupation numbers satisfy `P`, and by `0` on the others. It is an orthogonal projection. Its
+compression to a band of states on a ring is computed in `Examples/QuarkWall/WallArc.lean`.
+
+## Main results
+
+* `LGT.YangMills.MatterSites.isSelfAdjoint_numberTest`,
+  `LGT.YangMills.MatterSites.numberTest_mul_self`: the operator is an orthogonal projection.
 -/
 
 open ManyBody LGT.FluxTail Finset
@@ -23,7 +32,7 @@ namespace LGT.YangMills.MatterSites
 variable {V : Type*} (n κ E : Type*)
 
 open scoped Classical in
-/-- Project onto the states where the vertex counts satisfy `P`. -/
+/-- The projection on the configurations whose numbers of fermions at the vertices satisfy `P`. -/
 def numberTest (P : (V → ℕ) → Prop) :
     ConfigL2 (E ⊕ V) (κ × Finset n) →L[ℂ] ConfigL2 (E ⊕ V) (κ × Finset n) :=
   mulOp (fun z ↦ if P (fun w ↦ (z (.inr w)).2.card) then 1 else 0) 1
@@ -31,6 +40,8 @@ def numberTest (P : (V → ℕ) → Prop) :
 
 variable {n κ E} {P : (V → ℕ) → Prop}
 
+/-- The projection keeps the value of `ψ` at the configurations whose fermion numbers satisfy `P`
+and replaces the others by zero. -/
 theorem numberTest_apply [DecidablePred P] (ψ : ConfigL2 (E ⊕ V) (κ × Finset n)) (x) :
     numberTest n κ E P ψ x = if P (fun w ↦ (x (.inr w)).2.card) then ψ x else 0 := by
   unfold numberTest

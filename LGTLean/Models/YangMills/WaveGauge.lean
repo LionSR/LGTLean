@@ -10,8 +10,16 @@ import LGTLean.Realization.GroupElementGauge
 /-!
 # Gauge transformations of the wave functions of a pure gauge theory
 
-A gauge transformation acts on the states of the pure gauge theory by the substitution of the link
-variables in the wave function (`LGT.YangMills.wave_gauge`).
+Setting: a lattice `Λ` with vertices `V` and links `E`, a gauge group `G` with a matrix
+representation `D`, and no matter (`noMatter`). A state `φ` of the algebraic theory is an element
+of a tensor product over the links of spaces of representative functions of `G`; its wave function
+`wave φ : (E → G) → ℂ` is the function of the link variables that it represents. A gauge
+transformation `g : V → G` acts on the states by `(system Λ (noMatter V D)).gauge g` and on the
+link variables by `(g · u)_e = g(src e) u_e g(dst e)⁻¹` (`GroupElement.gaugeAct`).
+
+## Main results
+
+* `LGT.YangMills.wave_gauge`: the two actions agree, `(g φ)(u) = φ(g⁻¹ · u)`.
 -/
 
 open Matrix
@@ -28,7 +36,8 @@ open RepFunctions GaugeSystem
 variable {G : Type*} [Group G] {n : Type*} [Fintype n] [DecidableEq n] {D : G →* Matrix n n ℂ}
   {V E : Type*} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E] {Λ : Lattice V E}
 
-/-- **The gauge transformations translate the wave functions**: `(g φ)(u) = φ(g⁻¹ u)`. -/
+/-- **A gauge transformation acts on wave functions by substitution of the link variables**:
+`(g φ)(u) = φ(g⁻¹ · u)`, where `(g · u)_e = g(src e) u_e g(dst e)⁻¹`. -/
 theorem wave_gauge (g : V → G) (φ : (⨂[ℂ] _ : V, ℂ) ⊗[ℂ] (⨂[ℂ] _ : E, Space D))
     (u : E → G) :
     wave (((system Λ (noMatter V D)).gauge g).val φ) u =

@@ -7,11 +7,29 @@ import LGTLean.Models.YangMills.FourierThree
 import LGTLean.Models.YangMills.GlueballMatrixThree
 
 /-!
-# Even and odd link contractions of the local SU(3) matrix
+# The second-order matrix of `SU(3)` glueballs in the even and odd channels
 
-With a uniform real coupling, the even channel involves the unsigned
-incidence matrix and the odd channel the oriented boundary. The
-opposite signs are important for locating the bottom of each band.
+Setting: `glueballMatrixThree a β` is the matrix of the first and second order terms of the
+one-glueball Hamiltonian of `SU(3)` on the torus `(ℤ/L)^D`. Its rows are the oriented plaquettes
+`(p, s)`. For a constant real coupling `β` it commutes with the reversal of all orientations, so
+it splits into an even channel `u` and an odd channel `v`, matrices indexed by the unoriented
+plaquettes, with the entry `(u + v)/2` between equal and `(u - v)/2` between opposite orientations
+(`parityMix`).
+
+For `L ≥ 3` this file proves, including the electric energy `16 a / 3` on the diagonal,
+
+* even channel: `evenCenter D a β δ_pq - (11/612) (β²/a) |p ∩ q|`, where `|p ∩ q|` is the number
+  of common links;
+* odd channel: `oddCenter D a β δ_pq + (5/1224) (β²/a) ⟨∂p, ∂q⟩`, where `⟨∂p, ∂q⟩` is the scalar
+  product of the oriented boundaries (`boundaryGram`).
+
+The matrices `|p ∩ q|` and `⟨∂p, ∂q⟩` are positive semidefinite and enter with opposite signs. The
+Fourier transform of the matrix is the explicit matrix `blochThree a β k`.
+
+## Main results
+
+* `LGT.YangMills.glueballMatrixThree_parity`: the two channels in position space.
+* `LGT.YangMills.fourier_glueballMatrixThree`: the matrix at the momentum `k`.
 -/
 
 open Matrix ManyBody Finset
@@ -25,6 +43,8 @@ variable {L D : ℕ}
 variable [NeZero L]
 
 omit [NeZero L] in
+/-- The exchange coefficient of two oriented plaquettes splits into the even part
+`(11/612) |p ∩ q|` and the odd part `-(5/1224) ⟨∂p, ∂q⟩`. -/
 theorem sharedCorrection_parity [Fact (1 < L)] (p q : PlaquetteIndex L D) (s t : Bool) :
     (sharedCorrection (p, s) (q, t) : ℂ) = parityMix s t
       (11 / 612 * (faceLinks q ∩ faceLinks p).card) (-5 / 1224 * boundaryGram p q) := by
@@ -47,6 +67,7 @@ theorem sharedCorrection_parity [Fact (1 < L)] (p q : PlaquetteIndex L D) (s t :
       sum_const, nsmul_eq_mul, sum_neg_distrib, ← Finset.mul_sum] <;> ring
 
 omit [NeZero L] in
+/-- The oriented boundary of a plaquette has the squared length `4`. -/
 theorem boundaryGram_self [Fact (1 < L)] (p : PlaquetteIndex L D) :
     boundaryGram p p = 4 := by
   have h (e) : boundaryEntry p e * boundaryEntry p e = 1 := by
@@ -54,8 +75,11 @@ theorem boundaryGram_self [Fact (1 < L)] (p : PlaquetteIndex L D) :
     split <;> norm_num
   simp [boundaryGram, h, faceLinks, card_links_hypercubicSquares]
 
-/-- Each real-space matrix entry is the half-sum or half-difference
-of two link Gram matrices with their diagonal terms. -/
+/-- **The even and odd channels of the second-order matrix**, for `L ≥ 3` and a constant real
+coupling `β`. The entry between `(p, s)` and `(q, t)`, with the electric energy `16 a / 3` added
+on the diagonal, is the half-sum (`s = t`) or half-difference (`s ≠ t`) of
+`evenCenter D a β δ_pq - (11/612) (β²/a) |p ∩ q|` and
+`oddCenter D a β δ_pq + (5/1224) (β²/a) ⟨∂p, ∂q⟩`. -/
 theorem glueballMatrixThree_parity (hL : 3 ≤ L) (a β : ℝ)
     (p q : PlaquetteIndex L D) (s t : Bool) :
     (if p = q ∧ s = t then ((16 / 3 * a : ℝ) : ℂ) else 0) +
@@ -94,6 +118,10 @@ private theorem phase_diagonal (χ : AddChar (Fin D → ZMod L) ℂ) (q q' : Pla
       if q = q' then b else 0 := by
   by_cases h : q = q' <;> simp [h, AddChar.map_zero_eq_one]
 
+/-- **The second-order matrix at the momentum `k`.** Let `L ≥ 3`, and let `χ` be the character of
+`(ℤ/L)^D` with `χ(e_μ) = e^{i k_μ}`. Then the sum over `z` of `χ(-z)` times the entry between the
+plaquettes `(z, q, s)` and `(0, q', t)`, including the electric energy `16 a / 3`, is the entry of
+`blochThree a β k`. -/
 theorem fourier_glueballMatrixThree (hL : 3 ≤ L) (a β : ℝ)
     {χ : AddChar (Fin D → ZMod L) ℂ} {k : Fin D → ℂ}
     (hk : ∀ μ, χ (Pi.single μ 1) = Complex.exp (Complex.I * k μ))

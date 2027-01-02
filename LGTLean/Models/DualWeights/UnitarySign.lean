@@ -7,11 +7,32 @@ import LGTLean.Models.DualWeights.AbsoluteResolution
 import LGTLean.Models.DualWeights.UnitaryBalance
 
 /-!
-# Average signs of the `U(N)` Wilson expansion
+# The average sign of the Wilson expansion for the gauge group `U(N)`
 
-The two independent orientations sum to the standard Wilson weight.
-Projection to zero charge only decreases the absolute partition function,
-giving the same rank-uniform reverse bound as for `SU(N)`.
+Setting: `SU(N)` lattice gauge theory on the torus `(ℤ/L)^d`, with `U_p` the product of the link
+variables around the plaquette `p`. In the expansion of the Wilson weight in powers of `tr U_p`
+and `tr U_p†`, the occupation numbers `n_p`, `n̄_p` have the weight
+`W(n, n̄) = ∫ ∏_p (tr U_p)^{n_p} (tr U_p†)^{n̄_p} dU` (`weight`), with the normalized Haar measure
+on the links; here the gauge group is `U(N)`, with the weight `unitaryWeight`. The partition
+function is `Z = ∫ ∏_p exp(2 t Re tr U_p) dU` with `t = β/(2N)`. The average sign is the quotient
+of `Z` and the sum of the absolute values of the terms of its expansion. Two expansions are
+considered: the sum over the occupations (`unitaryAverageSign`), and the sum over the occupations
+and the representation labels of the links (`unitaryResolvedAverageSign`).
+
+For `N ≥ 2`, `L ≥ 2` and `t ≥ 0`, with `P` the number of plaquettes, the two quotients are at
+least `exp(-2 t N P)` and `exp(-4 t N P)`.
+
+*Idea of the proof.* `Z ≥ 1`, since the traces have mean zero. The terms for `U(N)` are those for
+`SU(N)` or zero, so the sums of absolute values are at most those for `SU(N)`.
+
+## Main definitions
+
+* `LGT.DualWeights.unitaryPartition`, `LGT.DualWeights.unitaryAverageSign`,
+  `LGT.DualWeights.unitaryResolvedAverageSign`
+
+## Main results
+
+* `LGT.DualWeights.exp_le_unitaryAverageSign`, `LGT.DualWeights.exp_le_unitaryResolvedAverageSign`
 -/
 
 open Finset MeasureTheory
@@ -22,6 +43,7 @@ namespace LGT.DualWeights
 
 variable {N d L : ℕ} [NeZero L]
 
+/-- A translate of a balanced occupation is balanced. -/
 theorem Balanced.move {m : Occupations d L} (hm : Balanced m) (x : TorusSite d L) :
     Balanced (moveOccupation x m) := by
   intro z
@@ -30,18 +52,22 @@ theorem Balanced.move {m : Occupations d L} (hm : Balanced m) (x : TorusSite d L
   simp only [moveOccupation_apply, faceTrace, side_moveFace, Function.comp_apply]
   rfl
 
-/-- The `U(N)` Wilson partition function, with `t = β/(2N)`. -/
+/-- The `U(N)` Wilson partition function `∫ ∏_p exp(2 t Re tr U_p) dU`, with `t = β/(2N)`. -/
 def unitaryPartition (N d L : ℕ) [NeZero L] (t : ℝ) : ℝ :=
   ∫ U, boltzmann t (∅ : Finset (Plaquette d L)) (unitaryTrace U) ∂unitaryLinkMeasure N _
 
-/-- Absolute partition function after contracting all labels. -/
+/-- The sum over the occupations `n` of the absolute values of `∏_q t^{n_q} / n_q!` times the
+`U(N)` weight. -/
 def unitaryAbsolutePartition (N d L : ℕ) [NeZero L] (t : ℝ) : ℝ :=
   ∑' n : Occupations d L,
     ‖(taylor t n : ℂ) * unitaryWeight N (fun p ↦ n (p, true)) (fun p ↦ n (p, false))‖
 
+/-- The average sign of the expansion in occupations for `U(N)`: the partition function divided by
+the sum of the absolute values of its terms. -/
 def unitaryAverageSign (N d L : ℕ) [NeZero L] (t : ℝ) : ℝ :=
   unitaryPartition N d L t / unitaryAbsolutePartition N d L t
 
+/-- The expansion of the `U(N)` partition function in occupations, for `N ≥ 2`. -/
 theorem hasSum_unitaryWeight (hN : 2 ≤ N) (d L : ℕ) [NeZero L] (t : ℝ) :
     HasSum (fun n : Occupations d L ↦ (taylor t n : ℂ) *
       unitaryWeight N (fun p ↦ n (p, true)) (fun p ↦ n (p, false)))
@@ -51,6 +77,8 @@ theorem hasSum_unitaryWeight (hN : 2 ≤ N) (d L : ℕ) [NeZero L] (t : ℝ) :
     unitaryWeight_eq hN]
   rfl
 
+/-- The `U(N)` partition function is at most the sum of the absolute values of the terms of its
+expansion in occupations. -/
 theorem unitaryPartition_le_absolute (hN : 2 ≤ N) (d L : ℕ) [NeZero L] (t : ℝ) :
     unitaryPartition N d L t ≤ unitaryAbsolutePartition N d L t := by
   have hp : 0 < unitaryPartition N d L t := (unitarySeries hN d L t).pos _
@@ -58,6 +86,7 @@ theorem unitaryPartition_le_absolute (hN : 2 ≤ N) (d L : ℕ) [NeZero L] (t : 
   have h := hasSum_unitaryWeight hN d L t
   exact h.norm_le_of_bounded h.summable.norm.hasSum fun _ ↦ le_rfl
 
+/-- The sum of the absolute values for `U(N)` is at most that for `SU(N)`, for `N ≥ 2`. -/
 theorem unitaryAbsolutePartition_le (hN : 2 ≤ N) (d L : ℕ) [NeZero L] (t : ℝ) :
     unitaryAbsolutePartition N d L t ≤ absolutePartition N d L t := by
   refine Summable.tsum_le_tsum ?_ (hasSum_unitaryWeight hN d L t).summable.norm
@@ -66,13 +95,18 @@ theorem unitaryAbsolutePartition_le (hN : 2 ≤ N) (d L : ℕ) [NeZero L] (t : �
   rw [unitaryWeight_eq hN, mul_left_comm, norm_mul]
   exact mul_le_of_le_one_left (norm_nonneg _) (norm_neutral_le _)
 
-/-- Sum of absolute values after all link integrations, before summing labels. -/
+/-- The sum over the occupations and the representation labels of the links of the absolute values
+of the `U(N)` terms. -/
 def unitaryResolvedAbsolutePartition (N d L : ℕ) [NeZero L] (t : ℝ) : ℝ :=
   ∑' n : Occupations d L, ∑ r, ‖(taylor t n : ℂ) * unitaryResolved N n r‖
 
+/-- The average sign of the expansion in occupations and representation labels for `U(N)`: the
+partition function divided by the sum of the absolute values of its terms. -/
 def unitaryResolvedAverageSign (N d L : ℕ) [NeZero L] (t : ℝ) : ℝ :=
   unitaryPartition N d L t / unitaryResolvedAbsolutePartition N d L t
 
+/-- The expansion of the `U(N)` partition function in occupations and representation labels, for
+`N ≥ 2`. -/
 theorem hasSum_unitaryResolved (hN : 2 ≤ N) (d L : ℕ) [NeZero L] (t : ℝ) :
     HasSum (fun n : Occupations d L ↦ ∑ r, (taylor t n : ℂ) * unitaryResolved N n r)
       (unitaryPartition N d L t : ℂ) := by
@@ -91,6 +125,8 @@ theorem summable_norm_unitaryResolved (hN : 2 ≤ N) (d L : ℕ) [NeZero L] (t :
   Summable.of_nonneg_of_le (fun _ ↦ sum_nonneg fun _ _ ↦ norm_nonneg _)
     (unitary_sum_le hN t) (summable_norm_resolved _ _ _ _)
 
+/-- The `U(N)` partition function is at most the sum of the absolute values of the terms with
+representation labels. -/
 theorem unitaryPartition_le (hN : 2 ≤ N) (d L : ℕ) [NeZero L] (t : ℝ) :
     unitaryPartition N d L t ≤ unitaryResolvedAbsolutePartition N d L t := by
   have hp : 0 < unitaryPartition N d L t := (unitarySeries hN d L t).pos _
@@ -98,11 +134,13 @@ theorem unitaryPartition_le (hN : 2 ≤ N) (d L : ℕ) [NeZero L] (t : ℝ) :
   exact (hasSum_unitaryResolved hN d L t).norm_le_of_bounded
     (summable_norm_unitaryResolved hN d L t).hasSum fun _ ↦ norm_sum_le _ _
 
+/-- The average sign with representation labels is positive, for `N ≥ 2`. -/
 theorem unitaryResolvedAverageSign_pos (hN : 2 ≤ N) (d L : ℕ) [NeZero L] (t : ℝ) :
     0 < unitaryResolvedAverageSign N d L t :=
   have hp : 0 < unitaryPartition N d L t := (unitarySeries hN d L t).pos ∅
   div_pos hp (hp.trans_le (unitaryPartition_le hN d L t))
 
+/-- The `U(N)` partition function is at least `1`, for `N ≥ 2` and `L ≥ 2`. -/
 theorem one_le_unitaryPartition (hN : 2 ≤ N) (d : ℕ) (hL : 2 ≤ L) (t : ℝ) :
     1 ≤ unitaryPartition N d L t := by
   refine one_le_boltzmann (unitaryLinkMeasure N _) unitaryTrace unitaryTrace_cont ?_ t
@@ -119,6 +157,8 @@ theorem one_le_unitaryPartition (hN : 2 ≤ N) (d : ℕ) (hL : 2 ≤ L) (t : ℝ
   have h := unitary_moment hN n
   simpa only [hu, hw, mul_zero] using h
 
+/-- **Lower bound on the average sign for `U(N)`**: at least `e^{-2tN}` to the power of the number
+of plaquettes, for `N ≥ 2`, `L ≥ 2` and `t ≥ 0`. -/
 theorem exp_le_unitaryAverageSign (hN : 2 ≤ N) (d : ℕ) (hL : 2 ≤ L)
     {t : ℝ} (ht : 0 ≤ t) :
     Real.exp (-(2 * t * N)) ^ Fintype.card (Plaquette d L) ≤ unitaryAverageSign N d L t := by
@@ -130,6 +170,8 @@ theorem exp_le_unitaryAverageSign (hN : 2 ≤ N) (d : ℕ) (hL : 2 ≤ L)
   rw [← mul_pow, ← Real.exp_add, neg_add_cancel, Real.exp_zero, one_pow]
   exact hp
 
+/-- **Lower bound on the average sign with representation labels for `U(N)`**: at least `e^{-4tN}`
+to the power of the number of plaquettes, for `N ≥ 2`, `L ≥ 2` and `t ≥ 0`. -/
 theorem exp_le_unitaryResolvedAverageSign (hN : 2 ≤ N) (d : ℕ) (hL : 2 ≤ L)
     {t : ℝ} (ht : 0 ≤ t) :
     Real.exp (-(4 * t * N)) ^ Fintype.card (Plaquette d L) ≤

@@ -7,12 +7,24 @@ Authors: LGTLean contributors
 import LGTLean.Models.YangMills.StaticQuarks
 
 /-!
-# Colour coordinates of a pair of charges
+# The colour tensor of a pair of charges as a matrix
 
-The matter tensor of a charge and its conjugate is a matrix.
-The entries in this matrix are the coefficients in the product
-basis, including the trivial factors at every other vertex.
-The endpoint convention is arXiv:1503.02312v2, lines 1087–1093.
+At the vertices `x ≠ y` of a lattice there are a static charge with the colour space `ℂ^n` and its
+conjugate, and at all other vertices the trivial one-dimensional space. The tensor product of these
+spaces over all vertices is identified with the `n × n` matrices:
+`pairTensor x y A = ∑_{ij} A_ij e_i ⊗ e_j`, with `e_i` at `x` and `e_j` at `y`, and its inverse
+`pairMatrix` reads the coefficients in the product basis. The endpoint convention is
+arXiv:1503.02312v2, lines 1087–1093.
+
+## Main definitions
+
+* `LGT.StaticColour.pairIndex`: the basis label at a vertex for given colours `i` and `j`.
+* `LGT.YangMills.pairTensor`, `LGT.YangMills.pairMatrix`: the two maps.
+
+## Main results
+
+* `LGT.YangMills.pairTensor_pairMatrix`, `LGT.YangMills.pairMatrix_pairTensor`: they are inverse to
+  each other for `x ≠ y`.
 -/
 
 open Matrix ManyBody LGT.StaticColour LGT.RepFunctions
@@ -24,7 +36,8 @@ namespace LGT.YangMills
 
 variable {V n : Type*} [DecidableEq V] {x y : V}
 
-/-- Select a colour at each of the two ends of the string. -/
+/-- The basis label of the colour space at a vertex: `i` at the charge, `j` at the conjugate charge,
+and the only label of the trivial space at a vertex without charge. -/
 def _root_.LGT.StaticColour.pairIndex (i j : n) : ∀ c : StaticColour, c.Index n
   | .none => PUnit.unit
   | .quark => i
@@ -47,7 +60,8 @@ private theorem eq_pairIndex_antiquark (hxy : x ≠ y)
   subst c
   exact ⟨k, fun _ ↦ rfl⟩
 
-/-- All assignments of basis indices are obtained in this way. -/
+/-- For `x ≠ y` the pairs of colours `(i, j)` correspond one to one to the labels of the product
+basis over all vertices. -/
 theorem bijective_pairIndex (hxy : x ≠ y) :
     Function.Bijective (fun p : n × n ↦ fun v ↦ pairIndex p.1 p.2 (pairColour x y v)) := by
   constructor
@@ -74,6 +88,8 @@ theorem bijective_pairIndex (hxy : x ≠ y) :
 
 variable [Fintype n] [DecidableEq n] [Finite V]
 
+/-- The product basis vector with the colours `i` and `j` is the tensor product of `e_i` at `x`,
+`e_j` at `y` and `1` at the other vertices. -/
 theorem pairBasis_pairIndex (x y : V) (i j : n) :
     (Basis.piTensorProduct (pairBasis n x y)) (fun v ↦ pairIndex i j (pairColour x y v)) =
       pairVec x y (Pi.single i 1) (Pi.single j 1) := by
@@ -90,15 +106,16 @@ theorem pairBasis_pairIndex (x y : V) (i j : n) :
   · rfl
   · rfl
 
-/-- Pack a colour matrix into the full matter tensor product. -/
+/-- The tensor `∑_{ij} A_ij e_i ⊗ e_j` of the two charges with the coefficient matrix `A`. -/
 def pairTensor (x y : V) (A : Matrix n n ℂ) : (⨂[ℂ] v, ((pairColour x y v).Index n → ℂ)) :=
   ∑ i, ∑ j, A i j • pairVec x y (Pi.single i 1) (Pi.single j 1)
 
-/-- Recover its matrix using the two colour indices. -/
+/-- The matrix of the coefficients of a tensor of the two charges in the product basis. -/
 def pairMatrix (v : (⨂[ℂ] v, ((pairColour x y v).Index n → ℂ))) : Matrix n n ℂ :=
   Matrix.of fun i j ↦ (Basis.piTensorProduct (pairBasis n x y)).repr v
     (fun z ↦ pairIndex i j (pairColour x y z))
 
+/-- A tensor of the two charges is determined by its coefficient matrix, for `x ≠ y`. -/
 theorem pairTensor_pairMatrix (hxy : x ≠ y) (v : (⨂[ℂ] v, ((pairColour x y v).Index n → ℂ))) :
     pairTensor x y (pairMatrix v) = v := by
   let _ := Fintype.ofFinite V
@@ -109,6 +126,7 @@ theorem pairTensor_pairMatrix (hxy : x ≠ y) (v : (⨂[ℂ] v, ((pairColour x y
   simp only [pairTensor, pairMatrix, Matrix.of_apply, ← pairBasis_pairIndex]
   exact h
 
+/-- For `x ≠ y` the coefficient matrix of `∑_{ij} A_ij e_i ⊗ e_j` is `A`. -/
 theorem pairMatrix_pairTensor (hxy : x ≠ y) (A : Matrix n n ℂ) :
     pairMatrix (pairTensor x y A) = A := by
   classical

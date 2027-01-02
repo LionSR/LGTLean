@@ -8,12 +8,29 @@ import LGTLean.Models.DualWeights.CubicalLowerBound
 import LGTLean.Net.GraphCauchySchwarz
 
 /-!
-# An upper bound in terms of area
+# An upper bound on the weight of a cubical surface by its area
 
-Apply graph Cauchy–Schwarz to the weighted vertex tensors and use the
-local norm bound. Every face is seen at four corners and every singular
-link at two sites, giving `W³ N^(2A) ≤ 2^S` for an interface of area `A`
-with `S` four-strand links.
+Setting: choose a subset `h` of the unit cubes of the torus `(ℤ/L)³` (`Region L`). A plaquette is
+*active* if exactly one of the two cubes next to it is chosen; the active plaquettes, oriented
+from the chosen to the other cube, form the boundary surface of `h`. Its weight is the integral
+`W(h) = ∫ ∏_p tr U_p^{±1} dU` over `SU(N)`-valued link variables with the normalized Haar measure,
+the product running over the active plaquettes with their orientations. Let `A` be the number of
+active plaquettes (`area`) and `S` the number of links at which four active plaquettes meet
+(`singularLinks`).
+
+For `N ≥ 2`, `L ≥ 2` and all `h` this file proves `W(h)³ N^{2A} ≤ 2^S ≤ 2^A`.
+
+*Idea of the proof.* The weight is a sum over two channels at every link of products of tensors at
+the sites. Every link joins two different sites, so the Cauchy–Schwarz inequality bounds the sum
+by the product over the sites of the `ℓ²` norms of the tensors. These are bounded in
+`LGTLean/Models/DualWeights/CubicalNorm.lean` in terms of the number of corners of active
+plaquettes at the site. In the product over all sites every active plaquette is counted at its
+four corners, and every link with four active plaquettes at its two ends.
+
+## Main results
+
+* `LGT.DualWeights.Cubical.weight_upper_singular`: `W³ N^{2A} ≤ 2^S`.
+* `LGT.DualWeights.Cubical.weight_upper_area`: `W³ N^{2A} ≤ 2^A`.
 -/
 
 open Finset
@@ -73,6 +90,9 @@ private theorem prod_scaled (hN : 2 ≤ N) (h : Region L) (s : Link 3 L → Bool
     ← prod_mul_distrib, ← prod_mul_distrib]
   exact prod_congr rfl fun _ _ ↦ scale_coefficient hN _ _
 
+/-- The weight as a contraction of the tensors `weightedVertex`: with `V` the number of sites,
+`(N² - 1)^{3V} N^{normalPower h} W(h) = ∑_s ∏_v weightedVertex(N, x_v, s)`, the sum running over
+the channels of all links. -/
 theorem weighted_sum (hN : 2 ≤ N) (h : Region L) :
     ((N : ℝ) ^ 2 - 1) ^ (3 * Fintype.card (TorusSite 3 L)) *
       ((N : ℝ) ^ normalPower h * (weight N (boundary h true) (boundary h false)).re) =
@@ -133,8 +153,8 @@ private theorem power_bounds (h : Region L) :
   have := normalPower_add h
   omega
 
-/-- **Upper bound with an intersection correction.** A factor of two in
-the cubed weight per link where four faces meet. -/
+/-- **Upper bound by the area and the links with four faces**: `W(h)³ N^{2A} ≤ 2^S`, for a surface
+of `A` plaquettes with `S` links at which four of them meet, `N ≥ 2` and `L ≥ 2`. -/
 theorem weight_upper_singular (hN : 2 ≤ N) (hL : 2 ≤ L) (h : Region L) :
     (N : ℝ) ^ (2 * area h) * (weight N (boundary h true) (boundary h false)).re ^ 3 ≤
       2 ^ singularLinks h := by
@@ -153,8 +173,9 @@ theorem weight_upper_singular (hN : 2 ≤ N) (hL : 2 ≤ L) (h : Region L) :
   exact mul_le_mul (pow_le_pow_right₀ (by norm_num : (1 : ℝ) ≤ 2) (by omega)) (pow_le_pow_right₀ hn
     (by omega)) (by positivity) (by positivity)
 
-/-- **Area upper bound.** The weight of any outward cubical boundary is at
-most `(2/N²)^(A/3)`, uniformly in the shape and number of components. -/
+/-- **Upper bound by the area**: `W(h) ≤ (2/N²)^{A/3}` for a surface of `A` plaquettes, stated as
+`N^{2A} W(h)³ ≤ 2^A`, for `N ≥ 2` and `L ≥ 2`. The surface may have any shape and number of
+components. -/
 theorem weight_upper_area (hN : 2 ≤ N) (hL : 2 ≤ L) (h : Region L) :
     (N : ℝ) ^ (2 * area h) * (weight N (boundary h true) (boundary h false)).re ^ 3 ≤
       2 ^ area h :=

@@ -7,11 +7,33 @@ import LGTLean.Models.YangMills.GlueballRestVector
 import LGTLean.Models.YangMills.GlueballSeparation
 
 /-!
-# The line at the minimum of the band
+# The state of least energy on a torus is unique
 
-The signed comparison and the gap above the band identify the whole
-physical eigenspace at the reference energy in the complement of the
-vacuum. This applies to any choice of normalised mass state.
+*Setting.* On the torus `(ℤ/L)^D` let `H = a ∑_e E_e² + ∑_p (β tr U_p + h.c.)`, for a compact gauge
+group, act on the square-summable functions of the labels of the links, for an eigenbasis of `E²` on
+one link with the gap `c` (`IsLinkBasis`). `IsLinkBasis.IsCovariantBand` (`GlueballDispersion.lean`)
+describes the lowest levels at strong coupling: a vacuum `Ψ_0` of energy `E_0`; orthonormal
+gauge-invariant eigenvectors `Ψ_1, …, Ψ_m`, the band of one glueball, with
+`|E_k - E_0 - 4 a c| ≤ K θ`; no other gauge-invariant state below `E_0 + (1 - K θ / a) a (4 c + g)`;
+and an orthonormal basis `Φ_{x,q}` of the band, permuted by the translations, in which `H` has the
+matrix `t`. The index `q ∈ Q` gives the plane and the orientation of a plaquette, and
+`t(k) = blochMatrix t k` is the `Q × Q` matrix of `H` at the momentum `k`.
+
+For signs `s_i = ±1`, `signedMatrix s A` is the matrix `s_i s_j A_ij`, and
+`HasRayleighBounds A l u δ` says that `Re ⟨v, A v⟩ ≥ l ‖v‖² + δ ∑_{i,j} |v_i - v_j|²` for every
+vector `v` and `Re ⟨1, A 1⟩ ≤ u |Q|` for the constant vector. Let the signs `s` be an eigenvector of
+`t(0)` with the eigenvalue `e`, and let at every momentum of the torus, for a `δ > 0`, the lower
+bound be `e + δ ∑_μ (1 - cos k_μ)` (`momentumWeight`), with the variance term `δ`. If `L ≥ 2` and
+`e` lies below the energy of the states outside the band, then every eigenvector `φ` that attains
+the mass `e - E_0` is a multiple of `∑_{x,q} s_q Φ_{x,q}` (`restVector`), the sum of all translates.
+
+*Proof.* The gap above the band shows that `φ` lies in the band. Its component orthogonal to the
+state at rest would be an eigenvector of energy `e`, but the Rayleigh bounds exclude such an energy
+there.
+
+## Main results
+
+* `LGT.YangMills.IsLinkBasis.IsCovariantBand.eq_smul_restVector`: the uniqueness.
 -/
 
 open Matrix ManyBody MeasureTheory LGT.CompactGroup LGT.FluxTail LGT.PatternGap
@@ -39,6 +61,9 @@ variable {G : Type*} [Group G] {n : Type*} [Fintype n] [DecidableEq n] {D₀ : G
   {Φ : (Fin D → ZMod L) × Q → ConfigL2 ((Fin D → ZMod L) × Fin D) κ}
   {t : Matrix ((Fin D → ZMod L) × Q) ((Fin D → ZMod L) × Q) ℂ} {lam : (Fin D → ZMod L) → ℂ}
 
+/-- **Uniqueness of the lightest state.** Under the hypotheses of the module docstring every state
+`φ` that attains the mass `e - E_0` on the torus is a nonzero multiple of the state at rest
+`∑_{x,q} s_q Φ_{x,q}`. -/
 theorem IsLinkBasis.IsCovariantBand.eq_smul_restVector [Nonempty Q]
     (h : hb.IsCovariantBand dir ori (fun _ ↦ β) a θ K g Ψ E Φ t lam)
     (hL : 2 ≤ L) {s : Q → ℝ} (hs : ∀ i, s i * s i = 1)

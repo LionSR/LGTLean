@@ -9,11 +9,34 @@ import LGTLean.Reduction.LimitDynamics
 import LGTLean.Net.TimeCorrelation
 
 /-!
-# Real-time plaquette correlations in the vacuum
+# Spatial symmetry of the two-time plaquette correlations in infinite volume
 
-Local convergence of the two evolved plaquette vectors passes the spatial
-symmetries of their scalar product from the tori to infinite volume.
-The statement includes all energy components of both vectors.
+Setting: lattice gauge theory on `ℤ^D` with a compact gauge group and the Hamiltonian
+`H = a ∑_e E_e² + β ∑_p (tr U_p + tr U_p†)`, `β` real, at strong coupling
+(`IsUniformStrongCoupling` with the constant `1/2`). In the Hilbert space of the infinite-volume
+vacuum `Ω` the time evolution is a strongly continuous unitary group `W`
+(`IsLinkBasis.vacuumFlow`), and the oriented plaquette with lower corner `x`, pair of directions
+`q` and orientation `s` creates a vector `f(x, q, s)` (`IsLinkBasis.plaquetteVector`). The
+two-time correlation of two vectors is `⟨W(s) f, W(r) f'⟩` (`UnitaryFlow.timeCorrelation`).
+
+The theory in infinite volume is obtained from tori of periods `P_i → ∞`. The hypotheses `h` and
+those on the constants `K`, `θ`, `g` say that every one of these tori has a band of one-glueball
+states in the sense of `IsLinkBasis.IsCovariantBand`, separated by a gap from the rest of the
+spectrum.
+
+The file proves that the correlation does not change when a permutation of the axes followed by a
+translation is applied to both plaquettes, at all times `s`, `r`.
+
+*Idea of the proof.* The symmetry holds on every torus. The two evolved vectors of the tori
+converge locally to those of the infinite lattice, so their scalar products converge. The vectors
+are not projected to the one-glueball states: all energies in them are included.
+
+## Main results
+
+* `LGT.YangMills.IsLinkBasis.plaquette_covariance`: invariance under axis permutations and
+  translations.
+* `LGT.YangMills.IsLinkBasis.plaquette_orbit_inner`: the autocorrelation is the same for all
+  oriented plaquettes.
 -/
 
 open Filter Matrix ManyBody MeasureTheory LGT.CompactGroup LGT.FluxTail LGT.PatternGap
@@ -53,8 +76,10 @@ variable {G : Type*} [Group G] {n : Type*} [Fintype n] [DecidableEq n] {D₀ : G
 
 include hR hT hP h5 h hg hK hθ hsm hsm' hβ
 
-/-- **Space group covariance of the two-time plaquette correlation.**
-The translations and permutations of axes act simultaneously on both sites. -/
+/-- **Covariance of the two-time plaquette correlation.** Let `σ` be a permutation of the axes,
+`v ∈ ℤ^D`, and `π(x, q) = (x ∘ σ⁻¹ + v, σ q)` the induced map of the oriented plaquettes. Then
+`⟨W(s) f(p), W(r) f(q)⟩ = ⟨W(s) f(π p), W(r) f(π q)⟩` for all oriented plaquettes `p`, `q` and all
+times `s`, `r`. -/
 theorem IsLinkBasis.plaquette_covariance (σ : Equiv.Perm (Fin D)) (v : Fin D → ℤ)
     (p q : (Fin D → ℤ) × Plane D × Bool) (s r : ℝ) :
     let π : ((Fin D → ℤ) × Plane D × Bool) → (Fin D → ℤ) × Plane D × Bool :=
@@ -97,8 +122,9 @@ theorem IsLinkBasis.plaquette_covariance (σ : Equiv.Perm (Fin D)) (v : Fin D �
       (plaquettePosition (P i) p) (plaquettePosition (P i) q) s r)) hj
   exact UnitaryFlow.timeCorrelation_eq_of_rotate (W := W) (c := 4 * a * c) hh
 
-/-- **Universality of the local orbit Gram matrix.** Every single oriented
-plaquette, at any site, has the same two-time correlation in the vacuum. -/
+/-- **The autocorrelation of a plaquette does not depend on the plaquette**:
+`⟨W(s) f(p), W(r) f(p)⟩ = ⟨W(s) f(q), W(r) f(q)⟩` for any two oriented plaquettes `p`, `q`,
+whatever their sites, directions and orientations. -/
 theorem IsLinkBasis.plaquette_orbit_inner (p q : (Fin D → ℤ) × Plane D × Bool) (s r : ℝ) :
     let W := hb.vacuumFlow hs
     let f := hb.plaquetteVector Prod.fst Prod.snd hs

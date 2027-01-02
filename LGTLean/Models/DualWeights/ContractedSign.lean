@@ -7,11 +7,34 @@ import LGTLean.Models.DualWeights.DoubleDiscWeights
 import LGTLean.Models.DualWeights.UnitarySign
 
 /-!
-# Exponential decay after summing all link labels
+# Exponential decay of the average sign for `SU(N)` and `U(N)`
 
-A balanced negative occupation at order 30 suffices in all ranks for both
-`SU(N)` and `U(N)`. Its 53-link support and activity give the same explicit
-rate for the two Wilson ensembles, at any fixed positive coupling.
+Setting: `SU(N)` lattice gauge theory on the torus `(ℤ/L)^d`, with `U_p` the product of the link
+variables around the plaquette `p`. In the expansion of the Wilson weight in powers of `tr U_p`
+and `tr U_p†`, the occupation numbers `n_p`, `n̄_p` have the weight
+`W(n, n̄) = ∫ ∏_p (tr U_p)^{n_p} (tr U_p†)^{n̄_p} dU` (`weight`), with the normalized Haar measure
+on the links. The average sign is the Wilson partition function at `t = β/(2N)` divided by the sum
+over the occupations of the absolute values of `∏_q t^{n_q} / n_q! · W(n)`; it is `averageSign`
+for `SU(N)` and `unitaryAverageSign` for `U(N)`.
+
+For `N ≥ 2`, `d ≥ 4` and every fixed `t > 0` there is `γ > 0` such that both quotients are at most
+`exp(-γ L^d)` for all `L ≥ 3`. So the sum over occupations has an exponentially small average sign
+at every coupling.
+
+*Idea of the proof.* The occupation by the `30` plaquettes of
+`LGTLean/Models/DualWeights/DoubleDisc.lean` has `53` links and, with its coefficient `t^30 / 4`,
+the term `-t^30 N^{-26} / (N² - 1)` for both groups. Disjoint translates of it can be inserted
+independently into the expansion (`LGT.DualWeights.sign_test_translates`), which gives
+`γ = signRate N d 53 t a` with `a` the absolute value of this term.
+
+## Main definitions
+
+* `LGT.DualWeights.discActivity`
+
+## Main results
+
+* `LGT.DualWeights.averageSign_le_exp`, `LGT.DualWeights.unitaryAverageSign_le_exp`,
+  `LGT.DualWeights.exists_averageSign_rate`
 -/
 
 open Finset
@@ -29,6 +52,7 @@ private def links : Finset (Label × Fin 4) :=
 
 private theorem card_links : #links = 53 := by decide +kernel
 
+/-- The occupation by the 30 plaquettes has at most 53 links. -/
 theorem card_occupied (hd : 4 ≤ d) :
     #(occupiedLinks (occupation hd L faces)) ≤ 53 := by
   refine le_trans (card_le_card (t := links.image (link hd L)) ?_)
@@ -62,7 +86,8 @@ private theorem embed_injective (hd : 4 ≤ d) (hL : 3 ≤ L) :
   obtain ⟨h₃, h₄⟩ := Prod.ext_iff.mp (plaquette_injective hd hL h₁)
   exact Prod.ext h₃ (Prod.ext h₄ h₂)
 
-/-- Each of the two repeated plaquettes contributes a factor `1/2!`. -/
+/-- The coefficient of the occupation by the 30 plaquettes is `t^30 / 4`: two of the plaquettes
+occur twice and contribute `1/2!` each. -/
 theorem taylor_occupation (hd : 4 ≤ d) (hL : 3 ≤ L) (t : ℝ) :
     taylor t (occupation hd L faces) = t ^ 30 / 4 := by
   let F (q : Oriented d L) := t ^ occupation hd L faces q /
@@ -82,7 +107,8 @@ theorem taylor_occupation (hd : 4 ≤ d) (hL : 3 ≤ L) (t : ℝ) :
 
 end DoubleDisc
 
-/-- Absolute value including the Taylor factor of the 30-copy configuration. -/
+/-- The absolute value `t^30 N^{-26} / (N² - 1)` of the term of the 30 plaquettes in the
+expansion. -/
 def discActivity (N : ℕ) (t : ℝ) : ℝ :=
   t ^ 30 * ((N : ℝ)⁻¹ ^ 26 / ((N : ℝ) ^ 2 - 1))
 
@@ -102,14 +128,16 @@ private theorem disc_value (hN : 2 ≤ N) (hd : 4 ≤ d) (hL : 3 ≤ L) (t : ℝ
   simp only [div_eq_mul_inv, mul_inv_rev]
   ring
 
-/-- **Exponential decay in volume after contraction** for `SU(N)`. -/
+/-- **Exponential decay of the average sign for `SU(N)`**, for `N ≥ 2`, `d ≥ 4`, `L ≥ 3` and
+`t > 0`: it is at most `exp(-γ L^d)` with `γ = signRate N d 53 t (discActivity N t)`. -/
 theorem averageSign_le_exp (hN : 2 ≤ N) (hd : 4 ≤ d) (hL : 3 ≤ L) {t : ℝ} (ht : 0 < t) :
     averageSign N d L t ≤
       Real.exp (-(signRate N d 53 t (discActivity N t) * (L : ℝ) ^ d)) :=
   averageSign_le_of_negative ht.le (discActivity_pos hN ht) (by decide)
     _ (DoubleDisc.card_occupied hd) (disc_value hN hd hL t)
 
-/-- **Exponential decay in volume after contraction** for `U(N)`. -/
+/-- **Exponential decay of the average sign for `U(N)`**, with the same rate as for `SU(N)`, for
+`N ≥ 2`, `d ≥ 4`, `L ≥ 3` and `t > 0`. -/
 theorem unitaryAverageSign_le_exp (hN : 2 ≤ N) (hd : 4 ≤ d) (hL : 3 ≤ L)
     {t : ℝ} (ht : 0 < t) :
     unitaryAverageSign N d L t ≤
@@ -119,7 +147,8 @@ theorem unitaryAverageSign_le_exp (hN : 2 ≤ N) (hd : 4 ≤ d) (hL : 3 ≤ L)
     (by decide) _ (DoubleDisc.card_occupied hd) (disc_value hN hd hL t)
     fun i ↦ ((DoubleDisc.balanced hd L).move i).neutral_add
 
-/-- One positive rate, independent of the extent, works for both groups. -/
+/-- For `N ≥ 2`, `d ≥ 4` and `t > 0` there is `c > 0` such that the average signs for `SU(N)` and
+`U(N)` are at most `exp(-c L^d)` for all `L ≥ 3`. -/
 theorem exists_averageSign_rate (hN : 2 ≤ N) (hd : 4 ≤ d) {t : ℝ} (ht : 0 < t) :
     ∃ c : ℝ, 0 < c ∧ ∀ (L : ℕ) [NeZero L], 3 ≤ L →
       max (averageSign N d L t) (unitaryAverageSign N d L t) ≤

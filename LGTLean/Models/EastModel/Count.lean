@@ -15,7 +15,7 @@ of particles that directly follow a record or the left end of the chain. The num
 of the chain is `numRecords + (r + 1) numStarts`, up to `r` and, from above, the length of the full
 block at the right end of the chain (`le_numFrozen_add`, `numFrozen_le`).
 
-The number of records is minus the minimum of the walk (`exists_walk_eq_neg_numRecords`).
+The number of records is minus the minimum of the walk (`walk_ge_neg_numRecords`).
 -/
 
 open Finset

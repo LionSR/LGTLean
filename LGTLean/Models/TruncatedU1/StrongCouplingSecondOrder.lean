@@ -52,8 +52,9 @@ application of `LGTLean/Net/LocalSchriefferWolff/KernelSecondOrder.lean` and is 
 ## Main results
 
 * `LGT.TruncatedU1.isReducedResolvent_vacuumProj`.
-* `LGT.TruncatedU1.ShiftsFlux.vacuumProj_mul_inv_mul`, `LGT.TruncatedU1.ShiftsFlux.vacuumProj_mul`
-  — the reduced resolvent between two matrices that shift the flux.
+* `LGT.TruncatedU1.ShiftsFlux.vacuumProj_mul_inv_mul`,
+  `LGT.TruncatedU1.ShiftsFlux.vacuumProj_mul_inv_mul_eq_zero` — the reduced resolvent
+  between two matrices that shift the flux.
 * `LGT.TruncatedU1.IsFluxFermionSystem.hop_mul_hop_mul_vacuumProj` — a hop and its return.
 * `LGT.TruncatedU1.IsFluxFermionSystem.vacuumProj_mul_inv_mul_vacuumProj` — the second order.
 * `LGT.TruncatedU1.IsFluxFermionSystem.exists_norm_conj_mul_vacuumProj_sub_le`,

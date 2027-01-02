@@ -10,12 +10,35 @@ import LGTLean.Net.RayleighBounds
 import LGTLean.Reduction.BlochSign
 
 /-!
-# Finite-volume levels above the rest energy
+# The levels of the glueball band above the least energy at rest
 
-Each ordered energy at an allowed momentum is realized by a
-physical eigenvector with the prescribed translation law. A
-lower bound on the Rayleigh quotient and a matching upper bound
-at rest therefore identify the mass on this torus.
+*Setting.* On the torus `(ℤ/L)^D` let `H = a ∑_e E_e² + ∑_p (β tr U_p + h.c.)`, for a compact gauge
+group, act on the square-summable functions of the labels of the links, for an eigenbasis of `E²` on
+one link with the gap `c` (`IsLinkBasis`). `IsLinkBasis.IsCovariantBand` (`GlueballDispersion.lean`)
+describes the lowest levels at strong coupling: a vacuum `Ψ_0` of energy `E_0`; orthonormal
+gauge-invariant eigenvectors `Ψ_1, …, Ψ_m`, the band of one glueball, with
+`|E_k - E_0 - 4 a c| ≤ K θ`; no other gauge-invariant state below `E_0 + (1 - K θ / a) a (4 c + g)`;
+and an orthonormal basis `Φ_{x,q}` of the band, permuted by the translations, in which `H` has the
+matrix `t`. The index `q ∈ Q` gives the plane and the orientation of a plaquette, and
+`t(k) = blochMatrix t k` is the `Q × Q` matrix of `H` at the momentum `k`. Here the coupling `β` may
+depend on the plane of the plaquette. The numbers `orderedLevels k j` are the eigenvalues of
+`t(k) - E_0` in nonincreasing order (`GlueballGrid.lean`).
+
+Every one of them, at a momentum of the torus, is `E_j - E_0` for a level of the band with a
+gauge-invariant eigenstate of this momentum. For signs `s_i = ±1`, `signedMatrix s A` is the matrix
+`s_i s_j A_ij`, and `HasRayleighBounds A l u δ` says that
+`Re ⟨v, A v⟩ ≥ l ‖v‖² + δ ∑_{i,j} |v_i - v_j|²` for every vector `v` and `Re ⟨1, A 1⟩ ≤ u |Q|` for
+the constant vector. If, for signs `s` and some `δ ≥ 0`, the matrices `s_i s_j t_ij(k)` have the
+Rayleigh bounds `r + f(k)` and `r + u(k)`, with `f(0) = u(0) = 0`, then the least level at rest is
+`r - E_0`, and all levels at `k` are at least `r - E_0 + f(k)`. If the least level at rest is the
+least of all levels, then it is the mass on the torus (`IsTorusMass`), for `a, c, g > 0`,
+`K (θ / a) (4 c + g) ≤ g / 2` and `4 K θ ≤ a min (4 c, g / 2)`.
+
+## Main results
+
+* `LGT.YangMills.IsLinkBasis.IsCovariantBand.exists_momentum_orderedLevels`: levels and eigenstates.
+* `LGT.YangMills.IsLinkBasis.IsCovariantBand.orderedLevels_at_signed_rest`: the least level at rest.
+* `LGT.YangMills.IsLinkBasis.IsCovariantBand.isTorusMass_of_orderedLevels`: the mass.
 -/
 
 open Matrix ManyBody MeasureTheory LGT.CompactGroup LGT.FluxTail LGT.PatternGap
@@ -45,8 +68,8 @@ variable {G : Type*} [Group G] {n : Type*} [Fintype n] [DecidableEq n] {D₀ : G
 
 variable [DecidableEq Q]
 
-/-- The ordered levels at `k` list the characteristic roots
-after subtraction of the vacuum energy. -/
+/-- The number `r + E_0` is an eigenvalue of `t(k)` if and only if `r` is one of the ordered levels
+at `k`. -/
 theorem IsLinkBasis.IsCovariantBand.mem_spectrum_iff_orderedLevels
     (h : hb.IsCovariantBand dir ori β a θ K g Ψ E Φ t lam) (k : Fin D → ℝ) (r : ℝ) :
     ((r + E 0 : ℝ) : ℂ) ∈ spectrum ℂ (blochMatrix t fun μ ↦ k μ) ↔
@@ -57,8 +80,8 @@ theorem IsLinkBasis.IsCovariantBand.mem_spectrum_iff_orderedLevels
     (h.isHermitian_excitation k).roots_charpoly_eq_eigenvalues₀, Multiset.mem_map]
   simp [IsLinkBasis.IsCovariantBand.orderedLevels]
 
-/-- Every entry comes from a physical state of the given
-momentum, with energy in the original list. -/
+/-- At a momentum `k` of the torus every ordered level is `E_j - E_0` for a level `E_j` of the band
+with a normalized gauge-invariant eigenstate of this momentum. -/
 theorem IsLinkBasis.IsCovariantBand.exists_momentum_orderedLevels
     (h : hb.IsCovariantBand dir ori β a θ K g Ψ E Φ t lam)
     {χ : AddChar (Fin D → ZMod L) ℂ} {k : Fin D → ℝ}
@@ -78,9 +101,10 @@ theorem IsLinkBasis.IsCovariantBand.exists_momentum_orderedLevels
   · rw [← hj]
     exact ⟨w q, hw.1 q, hm q, hx, hy, he q⟩
 
-/-- A fixed choice of sign on each internal state does not change the ordered
-levels. Apply the Rayleigh bounds in that basis and identify the least level
-at rest, with `r` the absolute energy before subtracting the vacuum. -/
+/-- Let the matrices `s_i s_j t_ij(k)`, `s_i = ±1`, have the Rayleigh bounds `r + f(k)` and
+`r + u(k)`, `f(0) = u(0) = 0`, at all momenta of the torus. Then the least level at rest, that of
+the last index `j`, is `r - E_0`, and every level at a momentum `k` of the torus is larger by at
+least `f(k)`. -/
 theorem IsLinkBasis.IsCovariantBand.orderedLevels_at_signed_rest [Nonempty Q]
     (h : hb.IsCovariantBand dir ori β a θ K g Ψ E Φ t lam) {r δ : ℝ}
     {s : Q → ℝ} (hs : ∀ i, s i * s i = 1)
@@ -120,8 +144,9 @@ theorem IsLinkBasis.IsCovariantBand.orderedLevels_at_signed_rest [Nonempty Q]
     linarith
   exact ⟨he, by rw [he]; exact hl⟩
 
-/-- Bounds for all ordered levels, with equality at zero
-momentum for the last index. Here `r` is an absolute energy. -/
+/-- The case `s = 1` of the previous theorem: if the matrices `t(k)` have the Rayleigh bounds
+`r + f(k)` and `r + u(k)`, `f(0) = u(0) = 0`, then the least level at rest is `r - E_0`, and every
+level at `k` is larger by at least `f(k)`. -/
 theorem IsLinkBasis.IsCovariantBand.orderedLevels_at_rest [Nonempty Q]
     (h : hb.IsCovariantBand dir ori β a θ K g Ψ E Φ t lam) {r δ : ℝ}
     {f u : (Fin D → ℝ) → ℝ} (hδ : 0 ≤ δ) (hf : f 0 = 0) (hu : u 0 = 0)
@@ -134,8 +159,9 @@ theorem IsLinkBasis.IsCovariantBand.orderedLevels_at_rest [Nonempty Q]
   exact h.orderedLevels_at_signed_rest (s := fun _ ↦ 1) (fun _ ↦ one_mul 1) hδ hf hu
     (fun k hk ↦ by rw [signedMatrix_const_one]; exact hA k hk) hj
 
-/-- When the least ordered level is attained at rest, that
-level is the variational gap on the full physical space. -/
+/-- Under the smallness conditions on `K θ` of the module docstring, if the least level at rest is
+at most every level at every momentum of the torus, then it is the mass on the torus: the least
+energy above the vacuum in the whole gauge-invariant space orthogonal to the vacuum. -/
 theorem IsLinkBasis.IsCovariantBand.isTorusMass_of_orderedLevels [Nonempty Q]
     {β : ℂ} (h : hb.IsCovariantBand dir ori (fun _ ↦ β) a θ K g Ψ E Φ t lam)
     (ha : 0 < a) (hc : 0 < c) (hg : 0 < g)

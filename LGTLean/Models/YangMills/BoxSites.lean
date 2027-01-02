@@ -17,9 +17,10 @@ of occupied modes at the vertices and basis states of the links
 (`LGT.YangMills.MatterSites.boxSites`). The matrix of an operator between them is
 `LGT.YangMills.MatterSites.siteBox`.
 
-It is computed for the generators (`siteBox_linkAlg`, `siteBox_matterAlg`, `siteBox_jwCreation`,
-`siteBox_jwAnnihilation`), and it is multiplicative as long as the second operator does not leave
-the cutoff at a state that the first one brings back (`siteBox_mul`). This gives the matrices of the
+It is computed for the operators of one link or one vertex (`siteBox_linkAlg`, `siteBox_matterAlg`)
+and for a product of two fermionic operators and a link operator (`siteBox_hop`), and it is
+multiplicative as long as the second operator does not leave the cutoff at a state that the first
+one brings back (`siteBox_mul`). This gives the matrices of the
 hopping terms (`siteBox_fermionHopping_forward`, `siteBox_fermionHopping_backward`) and of the
 Wilson lines along paths that visit no link twice (`siteBox_wilsonLine`).
 -/

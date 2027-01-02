@@ -6,12 +6,31 @@ Authors: LGTLean contributors
 import LGTLean.Models.YangMills.ExteriorFlux.Rigidity
 
 /-!
-# Forests throughout a low electric band
+# The support of a configuration of low electric energy is a forest
 
-For arbitrary positive link weights, the cost of the lightest link
-sets a scale below which a circulation cannot occur, even away from
-the exact minimum. The normalization of the Casimir is that of
-arXiv:hep-lat/0107007v2, Appendix A.3, (56)–(59).
+*Setting.* The irreducible representations `J` of `SU(N)` have the quadratic Casimir `C J` and the
+residue `q J ∈ ℤ/N` by which the centre acts. In the class of a residue `x` there is a unique
+representation `A x` of least Casimir, the exterior power of degree `k`, `0 ≤ k < N` the
+representative of `x`, with the Casimir `fluxCost x = (N + 1) k (N - k) / (2 N)`. These facts, with
+a gap to the other representations of the class, are collected in `IsFluxMinimum C q A`
+(`Characters.lean`).
+
+Assign a representation `J e` to every link `e` of a finite lattice, and let the residues `q (J e)`
+have the divergence `Q`, outgoing minus incoming, at the vertices. For link weights `w` the electric
+energy is `∑_e w_e C (J e)`, and `centralMinimum Λ w Q` is the least value of
+`∑_e w_e fluxCost (l e)` over the fluxes `l : E → ℤ/N` of divergence `Q`.
+
+Let `N ≥ 2` and `w_e ≥ δ > 0`. If the energy is below `centralMinimum Λ w Q + linkPrice N · δ`, then
+every `J e` is the representation of least Casimir in its residue class, and the links with a
+nontrivial representation contain no cycle. The sources may be at any number of vertices. For two
+charges `a ≠ 0` at `x` and `-a` at `y` these links form a path from `x` to `y`, and the energy is
+its weight times `fluxCost a`. The normalization of the Casimir is that of arXiv:hep-lat/0107007v2,
+Appendix A.3, (56)–(59).
+
+## Main results
+
+* `LGT.RepFunctions.IsFluxMinimum.forest_of_weighted_lt`: the general statement.
+* `LGT.RepFunctions.IsFluxMinimum.path_of_weighted_lt`: two opposite charges.
 -/
 
 open Finset LGT.Lattice
@@ -27,7 +46,8 @@ variable {N : ℕ} [NeZero N] {V E : Type*} [DecidableEq V] [Fintype E]
 
 include h
 
-/-- An individual nonminimal label costs twice the weight of its link. -/
+/-- For weights `w ≥ 0`, if the energy is below the central minimum plus `2 w_e`, then the link `e`
+has the representation of least Casimir in its residue class. -/
 theorem exterior_of_weighted_lt (hw : ∀ e, 0 ≤ w e)
     (hJ : Λ.divergence (fun e ↦ q (J e)) = Q) {e : E}
     (hlt : ∑ i, w i * C (J i) < centralMinimum Λ w Q + 2 * w e) :
@@ -41,9 +61,10 @@ theorem exterior_of_weighted_lt (hw : ∀ e, 0 ≤ w e)
 
 variable [DecidableEq E]
 
-/-- Every assignment in this open interval above the central minimum
-consists of exterior powers and has acyclic support. The divergence
-can have any number of sources and sinks. -/
+/-- Let `N ≥ 2` and `w_e ≥ δ > 0`. An assignment with an energy below
+`centralMinimum Λ w Q + linkPrice N · δ` consists of representations of least Casimir in their
+residue classes, and the links with a nonzero Casimir contain no cycle, for an arbitrary divergence
+`Q`. -/
 theorem forest_of_weighted_lt (hN : 2 ≤ N) (hδ : 0 < δ) (hw : ∀ e, δ ≤ w e)
     (hJ : Λ.divergence (fun e ↦ q (J e)) = Q)
     (hlt : ∑ e, w e * C (J e) < centralMinimum Λ w Q + linkPrice N * δ) :
@@ -78,8 +99,10 @@ theorem forest_of_weighted_lt (hN : 2 ≤ N) (hδ : 0 < δ) (hw : ∀ e, δ ≤ 
 
 variable [Finite V] {x y : V} {a : ZMod N}
 
-/-- With two opposite nonzero charges the support is exactly the
-set of links of a path. Thus the energy reads off its total weight. -/
+/-- Let `N ≥ 2`, `w_e ≥ δ > 0` and let the charges be `a ≠ 0` at `x` and `-a` at `y`. An assignment
+with an energy below the central minimum plus `linkPrice N · δ` is given by a path from `x` to `y`,
+without repeated links and without cycles: the links with a nonzero Casimir are those of the path,
+they carry the residue `± a`, and the energy is `(∑_{e ∈ p} w_e) · fluxCost a`. -/
 theorem path_of_weighted_lt (hN : 2 ≤ N) (ha : a ≠ 0)
     (hδ : 0 < δ) (hw : ∀ e, δ ≤ w e)
     (hJ : Λ.divergence (fun e ↦ q (J e)) = pairCharge x y a)

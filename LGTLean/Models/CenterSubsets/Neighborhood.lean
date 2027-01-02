@@ -6,12 +6,23 @@ Authors: LGTLean contributors
 import LGTLean.Models.CenterSubsets.Counterexample
 
 /-!
-# The configurations with a negative subset weight
+# The configurations with a negative weight of the center subset form an open set
 
-The weight of a center subset is a continuous function of the links (`continuous_subsetWeight`), so
-the configurations of the `4 × 2 × 2` lattice with a negative weight form a nonempty open set
-(`isOpen_nonempty_subsetWeight_neg`). The counterexample to the conjecture of arXiv:1508.03522 is
-therefore not an isolated configuration.
+Setting: staggered fermions with the gauge group `SU(3)` on a lattice with `N_t` time slices, with
+chemical potential `μ` and mass `m` (`dirac`). The weight of the center subset of a configuration
+of links is the mean of the determinant of the Dirac operator over the independent multiplication
+of all temporal links by elements of the centre of `SU(3)` (`subsetWeight`). arXiv:1508.03522
+conjectures that it is positive.
+
+The weight is a continuous function of the links, so the configurations with negative weight form
+an open set. By `LGTLean/Models/CenterSubsets/Counterexample.lean` it is not empty on the
+`4 × 2 × 2` lattice at `e^μ = 3/2` and mass zero. So the counterexample to the conjecture is not
+an isolated configuration.
+
+## Main results
+
+* `LGT.CenterSubsets.continuous_subsetWeight`
+* `LGT.CenterSubsets.isOpen_nonempty_subsetWeight_neg`
 -/
 
 open Matrix
@@ -22,6 +33,7 @@ section Lattice
 
 variable {Nt d : ℕ} [NeZero Nt] {N : Fin d → ℕ} [∀ i, NeZero (N i)]
 
+/-- The staggered Dirac operator depends continuously on the links. -/
 theorem continuous_dirac (μ m : ℝ) :
     Continuous fun U : (Site Nt N → SU3) × (Fin d → Site Nt N → SU3) ↦ dirac U.1 U.2 μ m := by
   refine continuous_matrix fun x y ↦ ?_
@@ -68,8 +80,8 @@ theorem continuous_subsetWeight (μ m : ℝ) :
   have h1 := (continuous_dirac (Nt := Nt) (N := N) μ m).comp h
   exact h1.matrix_det
 
-/-- If one configuration has a negative weight, then the configurations with a negative weight form
-a nonempty open set. -/
+/-- If the weight of one configuration is a real number `r < 0`, then the configurations whose
+weight has a negative real part form a nonempty open set. -/
 theorem isOpen_nonempty_of_neg {μ m r : ℝ} {U₀ : Site Nt N → SU3} {U : Fin d → Site Nt N → SU3}
     (hr : r < 0) (h : subsetWeight U₀ U μ m = r) :
     IsOpen {U : (Site Nt N → SU3) × (Fin d → Site Nt N → SU3) |
@@ -83,8 +95,8 @@ theorem isOpen_nonempty_of_neg {μ m r : ℝ} {U₀ : Site Nt N → SU3} {U : Fi
 
 end Lattice
 
-/-- The configurations of the `4 × 2 × 2` lattice with a negative weight at `e^μ = 3/2` and mass
-zero form a nonempty open set. -/
+/-- On the `4 × 2 × 2` lattice at `e^μ = 3/2` and mass zero, the configurations whose weight has a
+negative real part form a nonempty open set. -/
 theorem isOpen_nonempty_subsetWeight_neg :
     IsOpen {U : (S422 → SU3) × (Fin 2 → S422 → SU3) |
       (subsetWeight U.1 U.2 (Real.log (3 / 2)) 0).re < 0} ∧

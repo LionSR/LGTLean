@@ -8,10 +8,31 @@ import LGTLean.Reduction.BandCoordinates
 import LGTLean.Reduction.GramEquation
 
 /-!
-# Finite-band data in the lattice Hilbert space
+# States of the torus in two Hilbert spaces, and the limit of their correlations
 
-Transfer an orthonormal basis and the norm estimates through the identification of a
-lattice vector with its link function. The vacuum rephasing drops out of the estimates.
+On the torus `(ℤ/L)^D` with a pure gauge theory there are two descriptions of a state: a
+square-summable function of the labels of the links (`ConfigL2`, with labels in `κ`), and a
+square-summable function of the labels of the links and of a trivial one-dimensional matter space
+at every vertex. The second one is the description used for the local observables. The isometry
+`linkEquiv o` identifies them. The vacuum `Ω` of the second description corresponds to `z Ψ_0`,
+where `Ψ_0` is the ground state among the orthonormal eigenvectors `Ψ_0, …, Ψ_m` of the first and
+`z` is a phase, and `liftTorusVector o z` is the inverse isometry multiplied by `z`.
+
+This file transfers orthonormal bases, norms and scalar products by this isometry. The *band* is
+the span `bandSpan Ψ` of the excited eigenvectors `Ψ_1, …, Ψ_m`. It then shows that, if vectors on
+tori of growing period converge locally (`TendstoLocally`) and their correlations decay
+exponentially, uniformly in the torus, then the correlations converge to those of the limit
+vectors.
+
+## Main definitions
+
+* `LGT.YangMills.torusCorrelation`: the scalar products `⟨v(0, r), w(x, q)⟩` on a torus.
+
+## Main results
+
+* `LGT.YangMills.exists_torusVector_basis`: the isometry transfers an orthonormal basis of the
+  band.
+* `LGT.YangMills.isKernelLimit_of_torus`: convergence of the correlations.
 -/
 
 open Filter ManyBody MeasureTheory Topology
@@ -24,8 +45,9 @@ namespace LGT.YangMills
 variable {D L m : ℕ} {κ Q : Type*} {o : κ}
   {Ψ : Fin (m + 1) → ConfigL2 ((Fin D → ZMod L) × Fin D) κ}
 
-/-- The link isometry carries the span of the excited eigenvectors to the same
-space as the given orthonormal basis. -/
+/-- If an orthonormal family `Φ` of functions of the links spans the band of `Ψ`, then there is an
+orthonormal family indexed in the same way that spans the band of the vectors corresponding to `Ψ`
+under the isometry `linkEquiv o`. -/
 theorem exists_torusVector_basis (o : κ)
     {Φ : (Fin D → ZMod L) × Q → ConfigL2 ((Fin D → ZMod L) × Fin D) κ}
     (hΦ : Orthonormal ℂ Φ)
@@ -40,7 +62,9 @@ theorem exists_torusVector_basis (o : κ)
   rw [bandSpan, Submodule.map_span, Submodule.map_span, ← Set.range_comp, ← Set.range_comp] at h
   exact h
 
-/-- Centering any probe changes it by a vector perpendicular to the excited band. -/
+/-- Let the vacuum `Ω` correspond to `z Ψ_0`, with `Ψ` orthonormal. For every vector `x`, the
+difference between `x` and the centered vector `x - ⟨Ω, x⟩ Ω` is orthogonal to the band, that is,
+to the vectors corresponding to `Ψ_1, …, Ψ_m`. -/
 theorem sub_centeredVector_mem (hΨ : Orthonormal ℂ Ψ)
     {Ω : ℓ²(((Fin D → ZMod L) → Unit) × ((Fin D → ZMod L) × Fin D → κ), ℂ)} {z : ℂ}
     (hΩ : linkFunctions o (Fin D → ZMod L) _ Ω = z • Ψ 0)
@@ -55,7 +79,8 @@ theorem sub_centeredVector_mem (hΨ : Orthonormal ℂ Ψ)
   rw [inner_smul_left, ← (linkFunctions o (Fin D → ZMod L) _).inner_map_map,
     linkFunctions_symm, hΩ, inner_smul_right, hΨ.2 (Fin.succ_ne_zero j), mul_zero, mul_zero]
 
-/-- Rephasing a whole family and changing Hilbert space preserve the finite frame bounds. -/
+/-- For `|z| = 1`, the lift `w ↦ z • linkEquiv⁻¹ w` preserves the norms of linear combinations:
+`‖∑ r_p lift(w_p)‖ = ‖∑ r_p w_p‖`. -/
 theorem norm_sum_liftTorusVector [NeZero L] [Fintype Q] (o : κ) {z : ℂ} (hz : ‖z‖ = 1)
     (w : (Fin D → ZMod L) × Q → ConfigL2 ((Fin D → ZMod L) × Fin D) κ)
     (r : (Fin D → ZMod L) × Q → ℂ) :
@@ -66,6 +91,7 @@ theorem norm_sum_liftTorusVector [NeZero L] [Fintype Q] (o : κ) {z : ℂ} (hz :
     exact Finset.sum_congr rfl fun _ _ ↦ smul_comm _ _ _
   simp only [map_sum, map_smul, linkFunctions_liftTorusVector, he, norm_smul, hz, one_mul]
 
+/-- For `|z| = 1`, the lift `w ↦ z • linkEquiv⁻¹ w` preserves scalar products. -/
 theorem inner_liftTorusVector (o : κ) {z : ℂ} (hz : ‖z‖ = 1)
     (v w : ConfigL2 ((Fin D → ZMod L) × Fin D) κ) :
     ⟪liftTorusVector o z v, liftTorusVector o z w⟫_ℂ = ⟪v, w⟫_ℂ := by
@@ -73,13 +99,18 @@ theorem inner_liftTorusVector (o : κ) {z : ℂ} (hz : ‖z‖ = 1)
     Complex.conj_mul', hz, LinearIsometryEquiv.inner_map_map]
   simp
 
-/-- The scalar products of the torus states at a fixed lattice displacement. -/
+/-- The correlation `⟨v(0, r), w(x, q)⟩` of two families of vectors on the torus of period `L`, as
+a function of the displacement `x ∈ ℤ^D`, reduced modulo `L`, and of the indices `r`, `q`. -/
 def torusCorrelation {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     (v w : (Fin D → ZMod L) × Q → H) (r q : Q) (x : Fin D → ℤ) : ℂ :=
   ⟪v (torusPoint L 0, r), w (torusPoint L x, q)⟫_ℂ
 
-/-- Local convergence identifies the limiting correlation kernel, including the
-phase convention on both vectors. -/
+/-- **Convergence of the correlations of the tori.** Let `g_i` and `w_i` be families of vectors on
+the tori of period `P_i` whose lifts, with phases `z_i`, converge locally to `p` and `y`. If
+`‖X Ω_i‖ → ‖X Ω‖` for the local operators `X`, and if
+`|⟨g_i(0, r), w_i(x, q)⟩| ≤ C exp(-max_j |x_j| / 8)`, with `C` independent of `i` and `x` the
+shortest representative, then the correlations of `g_i` and `w_i` converge to those of `p` and `y`
+in the sense of `IsKernelLimit`. -/
 theorem isKernelLimit_of_torus {I : Type*} {l : Filter I} [l.NeBot] {P : I → ℕ}
     [∀ i, NeZero (P i)] {z : I → ℂ} (hz : ∀ i, ‖z i‖ = 1)
     {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]

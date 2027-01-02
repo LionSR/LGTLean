@@ -104,7 +104,7 @@ theorem continuous_groupGrad {ψ : (L → Matrix n n ℂ) → ℝ} (h : ContDiff
     (((continuous_apply l).comp (continuous_grad h)).mul
       ((starL (n := n)).continuous.comp (continuous_apply l)))
 
-/-- The largest defect of the links. -/
+/-- The sum of the norms of the defects `Y_l Y_lᴴ - 1` of the links. -/
 def maxDefect (Y : L → Matrix n n ℂ) : ℝ := ∑ l, ‖defect (Y l)‖
 
 theorem maxDefect_nonneg (Y : L → Matrix n n ℂ) : 0 ≤ maxDefect Y :=

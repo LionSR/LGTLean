@@ -7,12 +7,25 @@ import LGTLean.Models.YangMills.TorusMassPair
 import LGTLean.Reduction.BandSeparation
 
 /-!
-# Variational bounds above the physical mass
+# A predicate for the two lowest excitations of a gauge theory on a torus
 
-We use the original Hilbert space of the links. The energy bounds
-`b₁`, `b₂` and `u` are measured from the excitation level `e`, which
-includes the vacuum energy. The opposite symmetry sector is intersected
-with the orthogonal complement of the vacuum.
+Setting: a pure gauge theory with a compact gauge group on the torus `(ℤ/L)^D` with the
+Hamiltonian `H = a ∑_e E_e² + ∑_p (β tr U_p + β̄ tr U_p†)`. A state is a square-summable function
+of the labels of the links in a basis of eigenfunctions of the electric energy (`IsLinkBasis`,
+`ConfigL2`); there the electric part of `H` is multiplication by `d(y) = ∑_e a ev(y_e)`, and the
+magnetic part is the bounded operator `V = ∑_p hb.magneticOperator β p`. So `H w = d w + V w` for
+the functions `w` for which the right side is square-summable, the domain of `H`. The
+gauge-invariant functions are `invariantLinks b (hypercubicTorus L D)`.
+
+The file defines one predicate, `LGT.YangMills.IsLinkBasis.HasTorusExcitationBounds`. It says that
+the excitation `φ` of energy about `e` is the only gauge-invariant one at or below `e`, that the
+next ones lie at least `b₁` above `e`, that one of them lies at most `u` above `e`, and that the
+states with the opposite sign under a symmetry `U` lie at least `b₂` above `e`. Nothing is proved
+here. The number `e` is an energy of `H` and includes that of the vacuum `Ω`.
+
+## Main definitions
+
+* `LGT.YangMills.IsLinkBasis.HasTorusExcitationBounds`
 -/
 
 open Matrix ManyBody MeasureTheory LGT.CompactGroup LGT.FluxTail LGT.PatternGap
@@ -35,9 +48,14 @@ variable {G : Type*} [Group G] {n : Type*} [Fintype n] [DecidableEq n] {D₀ : G
 
 variable (hb : IsLinkBasis μ hD hU T b ev o c)
 
-/-- Bounds for a distinguished state `φ` in the orthogonal complement of
-the vacuum, and a physical eigenstate testing the first of the bounds.
-All variational quantifiers range over the operator domain. -/
+/-- **Bounds on the energies above a lowest excitation `φ`** of the Hamiltonian `H = a ∑ E_e² + V`
+of the torus, with vacuum `Ω`, symmetry `U`, sign `s`, and reference energy `e`. For
+gauge-invariant `w` in the domain of `H`:
+
+* if `w ⟂ Ω` and `w ⟂ φ`, then `⟨w, H w⟩ ≥ (e + b₁) ‖w‖²`, and if `w ⟂ Ω` and `U w = -s w`, then
+  `⟨w, H w⟩ ≥ (e + b₂) ‖w‖²` (`HasExcitationSeparation`);
+* if `w ⟂ Ω` and `⟨w, H w⟩ ≤ e ‖w‖²`, then `w` is a multiple of `φ`;
+* there is a unit eigenvector `w ⟂ Ω, φ` of `H` with eigenvalue in `[e + b₁, e + u]`. -/
 def IsLinkBasis.HasTorusExcitationBounds (L D : ℕ) [NeZero L] (a : ℝ) (β : ℂ)
     (e : ℝ) (Ω φ : ConfigL2 ((Fin D → ZMod L) × Fin D) κ)
     (U : ConfigL2 ((Fin D → ZMod L) × Fin D) κ →L[ℂ]
