@@ -601,7 +601,7 @@ See [critical_spectrum.md](../notes/critical_spectrum.md).
 
 ### Criteria behind the spectrum at the transition
 
-If, at the three inverse temperatures `1, 2, 3`, the traces with nontrivial twists agree up to a
+If, at the three inverse temperatures `L, 2L, 3L`, the traces with nontrivial twists agree up to a
 small error and have the value of two phases, then each flux sector has the levels of the previous
 entry. The agreement of the twists holds at the transition on all large even tori. The values of the
 traces follow from two values at couplings away from the transition, the convergence of the
@@ -617,8 +617,8 @@ See [finite_group_critical_window.md](../notes/finite_group_critical_window.md) 
 
 ### Thermal crossover of spatial twists
 
-For abelian groups of large order, at inverse temperature one and `a = 4k log q` with `k = 1, 2, 3`,
-consider on even tori the ratio of the trace with a fixed nontrivial spatial twist to that without
+For abelian groups of large order, at inverse temperature `L`, the side of the torus, and
+`a = 4k log q` with `k = 1, 2, 3`, consider on even tori the ratio of the trace with a fixed nontrivial spatial twist to that without
 it, as a function of `b`. The distance between two fixed quantiles of this ratio is of order `1/L³`,
 and the quantiles lie within `O(1/L)` of `b_c`. One number for each phase describes the phase
 derivatives for all nontrivial twists on all even tori of side between `2ℓ` and `4ℓ`, up to an
