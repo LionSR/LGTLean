@@ -167,18 +167,23 @@ theorem slabStart_ne_of_lt (n : ZMod (2 * ℓ)) {j : ℕ} (hj : j < r) :
   have h5 : 0 < r := NeZero.pos r
   linarith
 
+/-- Each time is in a slab, and not at its end. -/
+theorem exists_slab (t : ZMod (2 * ℓ * r)) :
+    ∃ (n : ZMod (2 * ℓ)) (j : ℕ), j < r ∧ t = slabStart ℓ r n + (j : ℕ) := by
+  refine ⟨((t.val / r : ℕ)), t.val % r, Nat.mod_lt _ (NeZero.pos r), ?_⟩
+  have h1 := congrArg (Nat.cast : ℕ → ZMod (2 * ℓ * r)) (Nat.div_add_mod' t.val r)
+  rw [ZMod.natCast_zmod_val] at h1
+  rw [slabStart_natCast, ← Nat.cast_mul, ← Nat.cast_add]
+  exact h1.symm
+
 /-- The times as slabs and steps. -/
 theorem prod_slab (F : ZMod (2 * ℓ * r) → ℝ) :
     ∏ n : ZMod (2 * ℓ), ∏ j ∈ range r, F (slabStart ℓ r n + (j : ℕ)) = ∏ t, F t := by
   have hr : 0 < r := NeZero.pos r
   set ψ : ZMod (2 * ℓ) × Fin r → ZMod (2 * ℓ * r) := fun q ↦ slabStart ℓ r q.1 + (q.2 : ℕ) with hψ
   have hsurj : Surjective ψ := fun t ↦ by
-    refine ⟨((t.val / r : ℕ), ⟨t.val % r, Nat.mod_lt _ hr⟩), ?_⟩
-    simp only [hψ]
-    have h1 := congrArg (Nat.cast : ℕ → ZMod (2 * ℓ * r)) (Nat.div_add_mod' t.val r)
-    rw [ZMod.natCast_zmod_val] at h1
-    rw [slabStart_natCast, ← Nat.cast_mul, ← Nat.cast_add]
-    exact h1
+    obtain ⟨n, j, hj, h⟩ := exists_slab t
+    exact ⟨(n, ⟨j, hj⟩), h.symm⟩
   have hbij : Bijective ψ := (Fintype.bijective_iff_surjective_and_card ψ).2 ⟨hsurj, by
     simp [ZMod.card]⟩
   rw [← hbij.prod_comp F, Fintype.prod_prod_type]

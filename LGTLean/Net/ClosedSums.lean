@@ -14,6 +14,8 @@ is renewed at the rate `x`.
 
 * `LGT.HistoryCells.le_sum_link`: the closed histories with `R` steps of one variable have a total
   weight of at least `(1 + q x) ^ R`.
+* `LGT.HistoryCells.sum_link_le`, `LGT.HistoryCells.sum_const_link_le`: it is at most
+  `q (1 + q x) ^ R`, and that of the constant ones at most `q (1 + x) ^ R`.
 * `LGT.MatterCells.le_sum_steps`: the same for finitely many independent variables.
 -/
 
@@ -28,8 +30,9 @@ variable {G : Type*} [Fintype G] [DecidableEq G] [Nonempty G]
 namespace HistoryCells
 
 /-- The closed histories of one link. -/
-theorem le_sum_link (R : ℕ) [NeZero R] (x : ℝ) : (1 + Fintype.card G * x) ^ R ≤
-    ∑ h : ZMod R → G, ∏ t, (x + if h (t + 1) = h t then 1 else 0) := by
+theorem sum_link_eq (R : ℕ) [NeZero R] (x : ℝ) :
+    ∑ h : ZMod R → G, ∏ t, (x + if h (t + 1) = h t then 1 else 0) =
+      Fintype.card G + ((1 + Fintype.card G * x) ^ R - 1) := by
   set q : ℝ := (Fintype.card G : ℝ) with hq
   have hq0 : 0 < q := Nat.cast_pos.2 Fintype.card_pos
   set A : Matrix G G ℝ := Matrix.of fun a b ↦ x + if b = a then 1 else 0 with hA
@@ -54,13 +57,50 @@ theorem le_sum_link (R : ℕ) [NeZero R] (x : ℝ) : (1 + Fintype.card G * x) ^ 
     exact sum_congr rfl fun h _ ↦ (prod_range_eq R fun t ↦ A (h t) (h (t + 1))).symm
   rw [h1, Matrix.trace]
   simp only [Matrix.diag_apply, hpow, ite_true, sum_const, card_univ, nsmul_eq_mul, ← hq]
-  have h2 : (1 : ℝ) ≤ q := by
-    rw [hq]
+  field_simp
+
+/-- The closed histories of one link from below. -/
+theorem le_sum_link (R : ℕ) [NeZero R] (x : ℝ) : (1 + Fintype.card G * x) ^ R ≤
+    ∑ h : ZMod R → G, ∏ t, (x + if h (t + 1) = h t then 1 else 0) := by
+  have h2 : (1 : ℝ) ≤ Fintype.card G := by
     exact_mod_cast Nat.one_le_iff_ne_zero.2 (Fintype.card_ne_zero (α := G))
-  have h3 : q * (1 + ((1 + q * x) ^ R - 1) / q) = q + ((1 + q * x) ^ R - 1) := by
-    field_simp
-  rw [h3]
+  rw [sum_link_eq]
   linarith
+
+/-- **The closed histories of one link from above.** -/
+theorem sum_link_le (R : ℕ) [NeZero R] {x : ℝ} (hx : 0 ≤ x) :
+    ∑ h : ZMod R → G, ∏ t, (x + if h (t + 1) = h t then 1 else 0) ≤
+      Fintype.card G * (1 + Fintype.card G * x) ^ R := by
+  have hq : (1 : ℝ) ≤ Fintype.card G := by
+    exact_mod_cast Nat.one_le_iff_ne_zero.2 (Fintype.card_ne_zero (α := G))
+  have h1 : 1 ≤ (1 + Fintype.card G * x) ^ R := one_le_pow₀ (le_add_of_nonneg_right (by positivity))
+  rw [sum_link_eq]
+  nlinarith
+
+omit [Nonempty G] in
+open scoped Classical in
+/-- The constant histories of one link. -/
+theorem sum_const_link_le (R : ℕ) [NeZero R] {x : ℝ} (hx : 0 ≤ x) :
+    ∑ h : ZMod R → G, (if ∀ t, h (t + 1) = h t then
+        ∏ t, (x + if h (t + 1) = h t then 1 else 0) else 0) ≤
+      Fintype.card G * (1 + x) ^ R := by
+  have h1 : ∀ h : ZMod R → G, (∀ t, h (t + 1) = h t) → h = fun _ ↦ h 0 := fun h H ↦ by
+    have h2 : ∀ k : ℕ, h (k : ZMod R) = h 0 := fun k ↦ by
+      induction k with
+      | zero => simp
+      | succ k ih => rw [Nat.cast_succ, H, ih]
+    exact funext fun t ↦ by rw [← ZMod.natCast_zmod_val t, h2]
+  rw [← sum_filter]
+  refine (sum_le_card_nsmul _ _ ((1 + x) ^ R) fun h hh ↦ le_of_eq ?_).trans ?_
+  · rw [prod_congr rfl fun t _ ↦ by rw [ite_eq_left ((mem_filter.1 hh).2 t), add_comm],
+      prod_const, card_univ, ZMod.card]
+  · rw [nsmul_eq_mul]
+    refine mul_le_mul_of_nonneg_right ?_ (by positivity)
+    rw [← card_univ]
+    exact_mod_cast card_le_card_of_injOn (fun h : ZMod R → G ↦ h 0)
+      (fun _ _ ↦ mem_coe.2 (mem_univ _)) fun h hh h' hh' H ↦ by
+        rw [h1 h (mem_filter.1 (mem_coe.1 hh)).2, h1 h' (mem_filter.1 (mem_coe.1 hh')).2]
+        exact funext fun _ ↦ H
 
 end HistoryCells
 

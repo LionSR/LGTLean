@@ -223,20 +223,20 @@ theorem sum_all_bad_le (𝒮 : System I ℓ bd flat var con kinds x γ) {D ξ : 
         simp only [hT]
 
 open scoped Classical in
-/-- **Many bad cells are improbable.** See the module docstring. -/
-theorem System.sum_bad_le (𝒮 : System I ℓ bd flat var con kinds x γ) {u : ℝ} (hu : 0 ≤ u)
-    (h : ∑ g : History E X m r, (if ∀ b : SpaceTime I ℓ m,
-        IsBad bd flat var con kinds r (space b) (slab g (b none)) then weight flat x γ g else 0) ≤
+/-- **The chessboard estimate for a property of the cells.** See the module docstring. -/
+theorem System.sum_property_le (𝒮 : System I ℓ bd flat var con kinds x γ)
+    {B : SpaceTime I ℓ m → (ℕ → E → X) → Prop} (hB : (𝒮.geometry m).IsInvariant r B) {u : ℝ}
+    (hu : 0 ≤ u)
+    (h : ∑ g : History E X m r, (if ∀ b : SpaceTime I ℓ m, B b (slab g (b none)) then
+        weight flat x γ g else 0) ≤
       (∑ g : History E X m r, weight flat x γ g) * u ^ Fintype.card (SpaceTime I ℓ m))
     (A : Finset (SpaceTime I ℓ m)) :
-    ∑ g : History E X m r, (if ∀ b ∈ A,
-        IsBad bd flat var con kinds r (space b) (slab g (b none)) then weight flat x γ g else 0) ≤
+    ∑ g : History E X m r, (if ∀ b ∈ A, B b (slab g (b none)) then weight flat x γ g else 0) ≤
       (∑ g : History E X m r, weight flat x γ g) * u ^ #A := by
   have key := (𝒮.geometry m).sum_property_le (r := r)
-    (w := fun b s ↦ cellWeight flat var con x γ r (space b) s)
-    (B := fun b s ↦ IsBad bd flat var con kinds r (space b) s)
+    (w := fun b s ↦ cellWeight flat var con x γ r (space b) s) (B := B)
     (fun b s ↦ cellWeight_nonneg 𝒮.rate_nonneg 𝒮.weight_nonneg r _ s) (𝒮.isInvariant_weight r)
-    (𝒮.isInvariant_bad r) hu
+    hB hu
   have h1 : ∀ g : History E X m r, ∏ b : SpaceTime I ℓ m,
       cellWeight flat var con x γ r (space b) ((𝒮.geometry m).slab g (b none)) =
         weight flat x γ g := 𝒮.prod_cellWeight
@@ -247,6 +247,19 @@ theorem System.sum_bad_le (𝒮 : System I ℓ bd flat var con kinds x γ) {u : 
   refine le_trans (le_of_eq ?_) (h2.trans_eq ?_)
   · exact sum_congr rfl fun g _ ↦ if_congr Iff.rfl (h1 g).symm rfl
   · exact congrArg (· * _) (sum_congr rfl fun g _ ↦ h1 g)
+
+open scoped Classical in
+/-- **Many bad cells are improbable.** -/
+theorem System.sum_bad_le (𝒮 : System I ℓ bd flat var con kinds x γ) {u : ℝ} (hu : 0 ≤ u)
+    (h : ∑ g : History E X m r, (if ∀ b : SpaceTime I ℓ m,
+        IsBad bd flat var con kinds r (space b) (slab g (b none)) then weight flat x γ g else 0) ≤
+      (∑ g : History E X m r, weight flat x γ g) * u ^ Fintype.card (SpaceTime I ℓ m))
+    (A : Finset (SpaceTime I ℓ m)) :
+    ∑ g : History E X m r, (if ∀ b ∈ A,
+        IsBad bd flat var con kinds r (space b) (slab g (b none)) then weight flat x γ g else 0) ≤
+      (∑ g : History E X m r, weight flat x γ g) * u ^ #A :=
+  𝒮.sum_property_le (B := fun b s ↦ IsBad bd flat var con kinds r (space b) s)
+    (𝒮.isInvariant_bad r) hu h A
 
 /-! ### The total weight from below -/
 
@@ -304,6 +317,70 @@ theorem le_sum_weight (hx : ∀ e, 0 ≤ x e) (hγ : ∀ p, 0 ≤ γ p) (T : Fin
         exact sum_le_sum fun g _ ↦ h2 g
     _ = ∑ g ∈ univ.image φ, weight flat x γ g := (sum_image fun g _ g' _ h ↦ hinj h).symm
     _ ≤ _ := sum_le_sum_of_subset_of_nonneg (subset_univ _) fun g _ _ ↦ weight_nonneg hx hγ g
+
+/-! ### Constant variables, from above -/
+
+omit [Fintype I] [DecidableEq I] [NeZero ℓ] [DecidableEq P] in
+open scoped Classical in
+/-- **The weight of the histories for which the variables in `T` never change**, if the product of
+the constraints is at most `w₀` at all times. -/
+theorem sum_const_le (hx : ∀ e, 0 ≤ x e) (hγ : ∀ p, 0 ≤ γ p) (T : Finset E) {w₀ : ℝ}
+    (hw₀ : 0 ≤ w₀) {Q : History E X m r → Prop}
+    (hQ : ∀ g, Q g → (∀ e ∈ T, ∀ t, g (e, t + 1) = g (e, t)) ∧
+      ∀ t, ∏ p, conFactor flat γ (conf g t) p ≤ w₀) :
+    ∑ g : History E X m r, (if Q g then weight flat x γ g else 0) ≤
+      (Fintype.card X : ℝ) ^ Fintype.card E *
+        (w₀ * ((∏ e ∈ T, (1 + x e)) * ∏ e ∈ Tᶜ, (1 + Fintype.card X * x e))) ^ (2 * m * r) := by
+  set R := 2 * m * r with hR
+  let f : E → (ZMod R → X) → ℝ := fun e h ↦
+    if e ∈ T → ∀ t, h (t + 1) = h t then ∏ t, (x e + if h (t + 1) = h t then 1 else 0) else 0
+  have hprod : ∀ e (h : ZMod R → X), 0 ≤ ∏ t, (x e + if h (t + 1) = h t then (1 : ℝ) else 0) :=
+    fun e h ↦ prod_nonneg fun t _ ↦ by have := hx e; split_ifs <;> positivity
+  have hf : ∀ e h, 0 ≤ f e h := fun e h ↦ by
+    simp only [f]
+    split_ifs
+    exacts [hprod e h, le_rfl]
+  have h1 : ∀ g : History E X m r, (if Q g then weight flat x γ g else 0) ≤
+      w₀ ^ R * ∏ e, f e fun t ↦ g (e, t) := fun g ↦ by
+    split_ifs with hg
+    · obtain ⟨h2, h3⟩ := hQ g hg
+      have h4 : ∏ e, f e (fun t ↦ g (e, t)) =
+          ∏ t, ∏ e, stepFactor x (conf g t) (conf g (t + 1)) e := by
+        rw [prod_comm]
+        refine prod_congr rfl fun e _ ↦ ?_
+        simp only [f]
+        rw [if_pos (h2 e)]
+        refine prod_congr rfl fun t _ ↦ ?_
+        unfold stepFactor
+        congr!
+      have h5 : w₀ ^ R = ∏ _t : ZMod R, w₀ := by rw [prod_const, card_univ, ZMod.card]
+      rw [h4, h5, ← prod_mul_distrib, weight]
+      refine prod_le_prod₀ (fun t _ ↦ mul_nonneg (prod_nonneg fun e _ ↦ stepFactor_nonneg hx _ _ e)
+        (prod_nonneg fun p _ ↦ conFactor_nonneg hγ _ p)) fun t _ ↦ ?_
+      rw [mul_comm]
+      exact mul_le_mul_of_nonneg_right (h3 t) (prod_nonneg fun e _ ↦ stepFactor_nonneg hx _ _ e)
+    · exact mul_nonneg (pow_nonneg hw₀ _) (prod_nonneg fun e _ ↦ hf e fun t ↦ g (e, t))
+  have h2 : ∑ g : History E X m r, ∏ e, f e (fun t ↦ g (e, t)) = ∏ e, ∑ h, f e h := by
+    have h3 := (prod_univ_sum (fun _ : E ↦ (univ : Finset (ZMod R → X))) f).symm
+    rw [Fintype.piFinset_univ] at h3
+    rw [← h3]
+    exact Fintype.sum_equiv (Equiv.curry _ _ _) _ _ fun g ↦ rfl
+  have h3 : ∀ e, ∑ h, f e h ≤ Fintype.card X *
+      (if e ∈ T then 1 + x e else 1 + Fintype.card X * x e) ^ R := fun e ↦ by
+    by_cases he : e ∈ T
+    · simp only [f, he, forall_true_left, ite_true]
+      convert sum_const_link_le R (hx e)
+    · simp only [f, he, false_implies, ite_true, ite_false]
+      convert sum_link_le (G := X) R (hx e)
+  refine (sum_le_sum fun g _ ↦ h1 g).trans ?_
+  rw [← mul_sum, h2]
+  refine (mul_le_mul_of_nonneg_left (prod_le_prod₀ (fun e _ ↦ sum_nonneg fun h _ ↦ hf e h)
+    fun e _ ↦ h3 e) (pow_nonneg hw₀ _)).trans (le_of_eq ?_)
+  rw [prod_mul_distrib, prod_const, card_univ, prod_pow, prod_ite, mul_pow w₀]
+  have h4 : univ.filter (fun e ↦ e ∈ T) = T := by ext; simp
+  have h5 : univ.filter (fun e ↦ e ∉ T) = Tᶜ := by ext; simp
+  rw [h4, h5]
+  ring
 
 end LGT.ReflectedCells
 

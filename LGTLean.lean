@@ -237,9 +237,13 @@ import LGTLean.Examples.CriticalPhaseMeans
 import LGTLean.Examples.CriticalSpectrum
 import LGTLean.Examples.CriticalThermalTraces
 import LGTLean.Examples.CriticalTwists
+import LGTLean.Examples.CubeChains
 import LGTLean.Examples.CubeCorner
 import LGTLean.Examples.CubeCornerPure
+import LGTLean.Examples.CubeGoodCells
+import LGTLean.Examples.CubeLevels
 import LGTLean.Examples.CubePhases
+import LGTLean.Examples.CubeTwoKinds
 import LGTLean.Examples.CubicSelfDuality
 import LGTLean.Examples.CutoffSpectrumU1
 import LGTLean.Examples.D3
@@ -645,9 +649,11 @@ import LGTLean.Examples.MatterCells
 import LGTLean.Examples.MatterClustering
 import LGTLean.Examples.MatterEnergyDensity
 import LGTLean.Examples.MatterLatticePlanar
+import LGTLean.Examples.MatterLift
 import LGTLean.Examples.MatterPhases
 import LGTLean.Examples.MatterPressure
 import LGTLean.Examples.MatterReflections
+import LGTLean.Examples.MatterRegimes
 import LGTLean.Examples.MatterTwoKinds
 import LGTLean.Examples.MesonBand
 import LGTLean.Examples.MesonEnergies

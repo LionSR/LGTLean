@@ -246,7 +246,7 @@ theorem byType_nonneg {α γ : Type*} (hx : 0 ≤ x) (hy : 0 ≤ y) (u : α ⊕ 
   rcases u with e | v
   exacts [hx, hy]
 
-theorem histWeight_eq_law (g : Hist G d ℓ ℓ r) :
+theorem histWeight_eq_law {m : ℕ} [NeZero m] (g : Hist G d ℓ m r) :
     histWeight x y β η g = CircleLaw.law (byType x y) (conWeight β η) g := by
   refine prod_congr rfl fun t _ ↦ congrArg₂ (· * ·) (prod_congr rfl fun e _ ↦ ?_) rfl
   unfold ReflectedCells.stepFactor

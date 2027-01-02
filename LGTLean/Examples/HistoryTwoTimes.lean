@@ -257,14 +257,6 @@ theorem eventWeight_shift (x w : ℝ) (Q : Conf G ℓ → Conf G ℓ → Prop) (
   simp only [Set.indicator_apply, Set.mem_ofPred_eq, conf_shift, circleWeight_shift, zero_add,
     sub_add_cancel]
 
-theorem exists_slab (t : ZMod (2 * ℓ * r)) :
-    ∃ (n : ZMod (2 * ℓ)) (j : ℕ), j < r ∧ t = slabStart ℓ r n + (j : ℕ) := by
-  refine ⟨((t.val / r : ℕ) : ZMod (2 * ℓ)), t.val % r, Nat.mod_lt _ (NeZero.pos r), ?_⟩
-  have h1 := congrArg (Nat.cast : ℕ → ZMod (2 * ℓ * r)) (Nat.div_add_mod' t.val r)
-  rw [ZMod.natCast_zmod_val] at h1
-  rw [slabStart_natCast, ← Nat.cast_mul, ← Nat.cast_add]
-  exact h1.symm
-
 theorem slice_zero (g : Site ℓ r → G) (n : ZMod (2 * ℓ)) :
     slice g n 0 = conf g (slabStart ℓ r n) := by
   funext e

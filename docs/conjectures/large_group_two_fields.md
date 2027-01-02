@@ -160,11 +160,23 @@ That the new value in a clean cell is not one was added in the Lean proof: a mix
 * If the weight of three histories with a chain from the first slab to one of the last two is at most `C e^{3tl} e^{-gt}`, for arbitrarily large `t` and all short steps, then at most two eigenvalues of `M` are larger than `l - g/2`: `LGT.EventHistory.card_levels_le_two` (`Net/HistoryLevels.lean`).
 * The theory of section 1, for every finite group on every connected finite lattice with plaquettes, in any dimension, has this form with `M = C - H`: `LGT.GroupElement.twoFieldHamiltonian_ofReal`. So if the weight of the chains is small, then a space of states with energies below `E₀ + g/2` has dimension at most two: `LGT.GroupElement.finrank_le_two` (`Models/PureGauge/TwoFieldHistory.lean`). Here there is one cell for each plaquette and one for each link, and two cells are neighbours if each has a link at the same vertex.
 
-That the weight of the chains is small (`LGT.EventHistory.ChainBound`) is a hypothesis of the last two theorems. **On the square torus it is proved**: `LGT.MatterCells.chainBound_torus` (`Examples/TwoFieldChains.lean`), see the list below. On other lattices, and in three dimensions, it is not.
+That the weight of the chains is small (`LGT.EventHistory.ChainBound`) is a hypothesis of the last two theorems. **On the square torus it is proved**: `LGT.MatterCells.chainBound_torus` (`Examples/TwoFieldChains.lean`), see the list below. On `(ℤ/2ℓ)^d` it is proved for every `d ≥ 2`: `LGT.Hypercubic.chainBound_cube` (`Examples/CubeChains.lean`). On other lattices it is not.
 
 **Test.** `scripts/numerics/check_copy_exchange.py`, for `G = S₃` on the `4 × 4` torus with 7 slabs of 4 steps: 2000 exchanges of random histories with a band of good cells that is not flat, about half of them for each kind, with cells of both kinds elsewhere. In all of them the surface is connected, the histories after the exchange are valid, the events are kept, the good cells and the kinds on `S` are the same, and the map is an involution. With one renewal in a slab, or without the condition on neighbours, the script finds failures. This is a test of the map, not of the estimate in step 3.
 
 **Consequence, in Lean** (`LGT.GroupElement.exists_two_levels_and_no_gap`). At most two levels below `E₀ + s/(2¹⁸ K)` for every `h ≥ 0`. In every neighbourhood of `h_c` one level is not enough: for every `g > 0` there are couplings `h` there and arbitrarily large tori on which there is not one ground state with a gap `g`. Otherwise the energy would be differentiable at `h_c` (section 7), where it has a corner (section 6). In the second statement the size of the torus may be odd.
+
+### Every dimension
+
+**In Lean**, `LGT.Hypercubic.exists_two_levels` (`Examples/CubeLevels.lean`): *for every `d ≥ 2` and `K ≥ 1` there are `c > 0` and `q₀` such that for every finite group with at least `q₀` elements, abelian or not, all couplings `a, b, J ≥ s > 0` with `a, J ≤ K s` and `d a - D b ≥ s/K`, `D = d(d-1)/2`, every `h ≥ 0` and every torus `(ℤ/2ℓ)^d`, `ℓ ≥ 1`, a space of states with energies below `E₀ + c s` has dimension at most two.* The condition `d a - D b ≥ s/K` takes the place of `2a - b ≥ s/K`: the topologically ordered state has a larger energy per vertex than the confined one. The numbers `c` and `q₀` depend on `d` and `K` and are not computed; no power of `q` is given.
+
+The steps are those of the list below, with these differences.
+
+* The boxes are cubes in half slabs. A cube is off if it is bad for the three phases, or if it is topologically ordered. The two cases are estimated separately: the first as for the corner (`LGT.Hypercubic.sum_bad_le`), the second by the chessboard estimate for the property "ordered" (`LGT.Hypercubic.sum_order_le`, `Examples/CubeTwoKinds.lean`). If all cubes are ordered the links never change, so there are `q^{d+1}` values for each vertex at most, and the weight of each slab is smaller by `e^{-σ(da - Db)}`. Of `n` cubes that are off at least half are of one of the two sorts, which gives `(2s)^n` from `(s²)^{n/2}` (`LGT.Hypercubic.sum_off_le`).
+* B1 and B3 hold on every finite lattice: `LGT.MatterVariables.isKind_of_hasRegime` (`Examples/MatterRegimes.lean`), `LGT.MatterVariables.sum_weight_le_closed` (`Examples/MatterLift.lean`). B2 is `LGT.Hypercubic.exists_off` (`Examples/CubeGoodCells.lean`).
+* A box has at most `45 · 7^d` related ones. The length of a slab does not depend on `q`.
+
+Not proved for `d ≥ 3`: that one level is not enough near `h_c`. For this one needs the convergence of the energy per vertex.
 
 ### Step 3 as a list of inequalities
 

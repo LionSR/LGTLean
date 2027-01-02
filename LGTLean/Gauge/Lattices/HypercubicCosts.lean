@@ -15,7 +15,7 @@ of the field. In a slab of the length `τ` with `r` steps the rates and weights 
 
 `x = τ a / (r q)`, `y = τ J / (r q)`, `β = e^{τ b / r}`, `η ^ k = e^{τ h / r}`.
 
-`LGT.Hypercubic.exists_costs`: **for every `d ≥ 2`, `K` and `v > 0` there are `T > 0` and `q₀` such
+`LGT.Hypercubic.exists_costs`: **for every `d ≥ 2`, `K` and `v > 0` there are `T ≥ T₀` and `q₀` such
 that for `q ≥ q₀`, `0 < μ ≤ a, b, J` and `a, J ≤ K μ`, `h ≥ 0` and the length `τ = T / μ` the
 hypotheses of the estimate hold and the cost of a bad cube is at most `v`**, for large tori and
 short steps. The length of the slab does not depend on `q`.
@@ -191,7 +191,8 @@ theorem costs_of (hd : 2 ≤ d) (hr : 0 < r) (hq : 0 < q) (hμ : 0 < μ) (ha : �
       · exact .inr (.inr (h1.trans h2))
 
 /-- **The cost of a bad cube is small** for groups of large order. See the module docstring. -/
-theorem exists_costs (hd : 2 ≤ d) (K : ℝ) {v : ℝ} (hv : 0 < v) : ∃ T : ℝ, 0 < T ∧ ∃ q₀ : ℕ,
+theorem exists_costs (hd : 2 ≤ d) (K : ℝ) {v : ℝ} (hv : 0 < v) (T₀ : ℝ) :
+    ∃ T : ℝ, 0 < T ∧ T₀ ≤ T ∧ ∃ q₀ : ℕ,
     ∀ q : ℕ, q₀ ≤ q → ∀ {μ a b J h : ℝ}, 0 < μ → μ ≤ a → μ ≤ b → μ ≤ J → a ≤ K * μ → J ≤ K * μ →
       0 ≤ h → ∀ᶠ ℓ : ℕ in atTop, ∀ᶠ r : ℕ in atTop, ∃ A B Λ w ε z θ ξl ξv : ℝ,
         Costs q d r (T / μ * a / (r * q)) (T / μ * J / (r * q)) (Real.exp (T / μ * b / r))
@@ -205,15 +206,16 @@ theorem exists_costs (hd : 2 ≤ d) (K : ℝ) {v : ℝ} (hv : 0 < v) : ∃ T : �
   set s₀ : ℝ := v / (4 * e) with hs₀
   have hs₀0 : 0 < s₀ := by positivity
   -- the length of the slab
-  obtain ⟨T, hT1, hT⟩ : ∃ T : ℝ, 0 < T ∧
+  obtain ⟨T, hT1, hT₀, hT⟩ : ∃ T : ℝ, 0 < T ∧ T₀ ≤ T ∧
       (1 + cubeSize d : ℝ) * Real.exp (-(T / expo d)) ≤ s₀ := by
     have h1 : Tendsto (fun T : ℝ ↦ (1 + cubeSize d : ℝ) * Real.exp (-(T / expo d))) atTop
         (𝓝 0) := by
       have h2 := (Real.tendsto_exp_neg_atTop_nhds_zero.comp
         (tendsto_id.atTop_div_const hE)).const_mul (1 + cubeSize d : ℝ)
       simpa using h2
-    obtain ⟨T, h3, h4⟩ := ((eventually_gt_atTop 0).and (h1.eventually (gt_mem_nhds hs₀0))).exists
-    exact ⟨T, h3, h4.le⟩
+    obtain ⟨T, h3, h4, h5⟩ := ((eventually_gt_atTop 0).and
+      ((eventually_ge_atTop T₀).and (h1.eventually (gt_mem_nhds hs₀0)))).exists
+    exact ⟨T, h3, h4, h5.le⟩
   set S := T * ((d + 1) * max K 1) with hS
   have hK1 : 1 ≤ max K 1 := le_max_right _ _
   have hS0 : 0 < S := by positivity
@@ -225,7 +227,7 @@ theorem exists_costs (hd : 2 ≤ d) (K : ℝ) {v : ℝ} (hv : 0 < v) : ∃ T : �
     ((z * ε ^ 2 ^ (d - 1)) ^ 2 / 2 ^ (2 * d + 1) *
       ((z * ε ^ 2 ^ d) ^ 2 / 2 ^ (2 * d + 1)) ^ 2) with hc
   have hc0 : 0 < c := lt_min (by positivity) (by positivity)
-  refine ⟨T, hT1, ⌈1 / c⌉₊ + 1, fun q hq μ a b J h hμ ha hb hJ haK hJK hh ↦ ?_⟩
+  refine ⟨T, hT1, hT₀, ⌈1 / c⌉₊ + 1, fun q hq μ a b J h hμ ha hb hJ haK hJK hh ↦ ?_⟩
   have hq0 : (0 : ℝ) < q := Nat.cast_pos.2 (by omega)
   have hqc : 1 / (q : ℝ) ≤ c := by
     rw [one_div_le hq0 hc0]

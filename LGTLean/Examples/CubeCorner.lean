@@ -89,7 +89,7 @@ theorem conWeight_eq_exp {s t : ℝ} (U : Link (2 * ℓ) d ⊕ (Fin d → ZMod (
   congr!
 
 /-- **The law of the histories in slabs** of the length `τ` is that of the estimate of bad cubes. -/
-theorem slabLaw_eq (hd : 2 ≤ d) (τ a b J h : ℝ) (g : Hist G d ℓ ℓ r) :
+theorem slabLaw_eq {m : ℕ} [NeZero m] (hd : 2 ≤ d) (τ a b J h : ℝ) (g : Hist G d ℓ m r) :
     CircleLaw.slabLaw τ (Squares.rate a J)
       (MatterVariables.pot (hypercubicSquares (2 * ℓ) d) b h) r g =
     CircleLaw.law (byType (τ * a / (r * Fintype.card G)) (τ * J / (r * Fintype.card G)))
@@ -150,7 +150,7 @@ theorem exists_densities (hd : 2 ≤ d) (K : ℝ) {η : ℝ} (hη : 0 < η) : �
         η ^ 2 / 2 * ∑ g : Hist G d (m + 1) (m + 1) r, CircleLaw.slabLaw (T / μ) (Squares.rate a J)
           (MatterVariables.pot (hypercubicSquares (2 * (m + 1)) d) b h) r g) := by
   obtain ⟨u, hu0, hu1, hu2⟩ := exists_small d hη
-  obtain ⟨T, hT, q₀, hq₀⟩ := exists_costs hd K (pow_pos hu0 4)
+  obtain ⟨T, hT, -, q₀, hq₀⟩ := exists_costs hd K (pow_pos hu0 4) 0
   refine ⟨T, hT, q₀, fun G _ _ _ hG μ a b J h hμ ha hb hJ haK hJK hh ↦ ?_⟩
   filter_upwards [(tendsto_add_atTop_nat 1).eventually
     (hq₀ _ hG hμ ha hb hJ haK hJK hh)] with m hm

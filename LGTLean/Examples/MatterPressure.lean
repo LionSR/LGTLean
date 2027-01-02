@@ -70,6 +70,9 @@ theorem weight_eq_exp {L : ℕ} [NeZero L] {r : ℝ} (hr : r ≠ 0) (β η : ℝ
   rw [mul_add, mul_assoc, mul_assoc]
   congr!
 
+theorem rate_smul {L : ℕ} (c x y : ℝ) (e : Var L) : c * rate x y e = rate (c * x) (c * y) e := by
+  rcases e with e | v <;> rfl
+
 /-- **The jump of the slope for a density with the values zero and one only.** `Q L` are events on
 the `L × L` torus, `k L²` of them, and `c` is their coupling; `b' c`, `h' c` are the couplings of
 the operator. `τ` is the length of a slab. -/
