@@ -66,35 +66,6 @@ theorem prod_prod_sideSet {L : ℕ} [NeZero L] (hL : 2 ≤ L)
   simp only [h0, prod_mul_distrib, h1, h2, h3, prod_pow]
   ring
 
-section Times
-
-variable {ℓ r : ℕ} [NeZero ℓ] [NeZero r]
-
-/-- The times as slabs and steps. -/
-theorem prod_slab (F : ZMod (2 * ℓ * r) → ℝ) :
-    ∏ n : ZMod (2 * ℓ), ∏ j ∈ range r, F (slabStart ℓ r n + (j : ℕ)) = ∏ t, F t := by
-  have hr : 0 < r := NeZero.pos r
-  set ψ : ZMod (2 * ℓ) × Fin r → ZMod (2 * ℓ * r) := fun q ↦ slabStart ℓ r q.1 + (q.2 : ℕ) with hψ
-  have hsurj : Surjective ψ := fun t ↦ by
-    refine ⟨((t.val / r : ℕ), ⟨t.val % r, Nat.mod_lt _ hr⟩), ?_⟩
-    simp only [hψ]
-    have h1 := congrArg (Nat.cast : ℕ → ZMod (2 * ℓ * r)) (Nat.div_add_mod' t.val r)
-    rw [ZMod.natCast_zmod_val] at h1
-    rw [slabStart_natCast, ← Nat.cast_mul, ← Nat.cast_add]
-    exact h1
-  have hbij : Bijective ψ := (Fintype.bijective_iff_surjective_and_card ψ).2 ⟨hsurj, by
-    simp [ZMod.card]⟩
-  rw [← hbij.prod_comp F, Fintype.prod_prod_type]
-  exact prod_congr rfl fun n _ ↦ prod_range _
-
-theorem prod_range_eq (R : ℕ) [NeZero R] (F : ZMod R → ℝ) :
-    ∏ t ∈ range R, F ((t : ℕ) : ZMod R) = ∏ t, F t :=
-  prod_bij' (fun t _ ↦ ((t : ℕ) : ZMod R)) (fun t _ ↦ t.val) (fun _ _ ↦ mem_univ _)
-    (fun _ _ ↦ mem_range.2 (ZMod.val_lt _)) (fun _ ht ↦ ZMod.val_cast_of_lt (mem_range.1 ht))
-      (fun _ _ ↦ ZMod.natCast_zmod_val _) fun _ _ ↦ rfl
-
-end Times
-
 /-! ### The weight of a history -/
 
 section Weight

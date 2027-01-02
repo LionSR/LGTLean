@@ -1214,6 +1214,7 @@ import LGTLean.Gauge.Lattices.FourLinks
 import LGTLean.Gauge.Lattices.Girth
 import LGTLean.Gauge.Lattices.HypercubicBlocks
 import LGTLean.Gauge.Lattices.HypercubicBoxes
+import LGTLean.Gauge.Lattices.HypercubicCells
 import LGTLean.Gauge.Lattices.HypercubicComparisonRate
 import LGTLean.Gauge.Lattices.HypercubicCube
 import LGTLean.Gauge.Lattices.HypercubicCubes
@@ -1381,6 +1382,7 @@ import LGTLean.Gauge.SiteIntertwiner
 import LGTLean.Gauge.SpanningForest
 import LGTLean.Gauge.SpanningOrder
 import LGTLean.Gauge.SpanningTree
+import LGTLean.Gauge.SquareMatter
 import LGTLean.Gauge.StaticCharge
 import LGTLean.Gauge.StringEnergy
 import LGTLean.Gauge.Sublattice
@@ -4014,6 +4016,7 @@ import LGTLean.Net.ThermalGap
 import LGTLean.Net.ThermalNetwork
 import LGTLean.Net.ThermalPolymerSum
 import LGTLean.Net.ThermalPolymers
+import LGTLean.Net.ThreePhaseShare
 import LGTLean.Net.ThreeRegions.Amplify
 import LGTLean.Net.ThreeRegions.Backward
 import LGTLean.Net.ThreeRegions.Compression
