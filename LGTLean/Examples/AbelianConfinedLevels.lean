@@ -4,8 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Examples.AbelianConfinedBoxDecay
+import LGTLean.Examples.AbelianGapClosing
 import LGTLean.Examples.AbelianStringTension
-import LGTLean.Examples.AbelianTrivialPhase
 import LGTLean.Net.OrderedTraces
 
 /-!
@@ -142,9 +142,9 @@ theorem hasOneLevel_of_matrix {L : ℕ} [NeZero L] {a b J h c g x₀ : ℝ} {i�
   set K : ℝ := (2 * a + b + J + 2 * h) * L ^ 2 with hK
   refine ⟨K - hM.eigenvalues i₀, hM.complexEigenfunction i₀,
     hM.linearIndependent_complexEigenfunction.ne_zero i₀, ?_, fun φ hφ μ hμ ↦ ?_⟩
-  · rw [twoFieldOperator_eq, hM.mulVec_complexEigenfunction, ← sub_smul, ← Complex.ofReal_sub]
+  · rw [twoFieldEnd_apply, twoFieldOperator_eq, hM.mulVec_complexEigenfunction, ← sub_smul, ← Complex.ofReal_sub]
   · have h1 : (fieldMatrix G L a b J h).map ((↑) : ℝ → ℂ) *ᵥ φ = ((K : ℂ) - μ) • φ := by
-      rw [twoFieldOperator_eq] at hμ
+      rw [twoFieldEnd_apply, twoFieldOperator_eq] at hμ
       rw [sub_smul, ← hμ, sub_sub_cancel]
     obtain ⟨i, hi⟩ : ∃ i, hM.coefficient φ i ≠ 0 := by
       by_contra! h2

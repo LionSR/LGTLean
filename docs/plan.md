@@ -3325,7 +3325,7 @@ Stage 16, started:
   with the plane, `LGT.AbelianFields.exists_twoFieldPlaneState_axes` (`Examples/AbelianTwoFieldPlaneDual.lean`).
   Outside: one gapped ground state for strong fields, on a region that joins the confinement and the Higgs corner, and no
   uniform gap on any path from it to the ordered region, `LGT.AbelianFields.exists_two_phases`
-  (`Examples/{AbelianTrivialPhase,AbelianGapClosing}.lean`, `Net/{TwoProjections,FirstGapFamily}.lean`, both of `Net/`
+  (`Examples/{StrongFieldTorus,AbelianGapClosing}.lean`, `Net/{TwoProjections,FirstGapFamily}.lean`, both of `Net/`
   belong in QICLean).
   Above the critical points, for groups of large order: one ground state with a uniform gap near both axes, and on the
   axes only `(λ b, 0)` and `(0, λ J)` are not regular, `LGT.AbelianFields.exists_axes_diagram`
@@ -3457,10 +3457,13 @@ Stage 16, started:
   `Net/CellHistorySum.lean`), two coexisting translation-invariant confined and Higgs ground states of the infinite
   plane at `h_c` (`LGT.GroupPlane.exists_confinement_higgs_states`, `Examples/LargeGroupHiggsStates.lean`,
   `Examples/GroupPlane/TwoFieldPotential.lean`), differentiability of the energy per vertex wherever the gap is uniform
-  (`LGT.GroupElement.exists_hasDerivAt_energy`, `Examples/GapDifferentiable.lean`, `Net/GapCurvature.lean`), and a path
-  around the end of the first-order line given a uniform gap in the strong-field region
-  (`LGT.GroupElement.exists_line_ends_of_gap`, `Examples/LargeGroupLineEnds.lean`). Next: prove the uniform gap in the
-  strong-field region `C max(b, J) < δ(a, h)` (section 7 of `docs/conjectures/large_group_two_fields.md`)
+  (`LGT.GroupElement.exists_hasDerivAt_energy`, `Examples/GapDifferentiable.lean`, `Net/GapCurvature.lean`), and the end
+  of the first-order line: a uniform gap for strong fields, `160 e max(b, J) ≤ δ(a, h)`, for every finite group
+  (`Models/PureGauge/StrongFields.lean`, `Examples/StrongFieldTorus.lean`), and a path around the end
+  (`LGT.GroupElement.exists_line_ends`, `Examples/LargeGroupLineEnds.lean`); the line reaches at least to
+  `a = q^(1/200) b` and at most to `a = 160 e √q b` for `b = J` (`LGT.GroupElement.exists_line_length`,
+  `Examples/LargeGroupLineLength.lean`). Next: a gap right up to the line (section 9 of
+  `docs/conjectures/large_group_two_fields.md`), and three space dimensions
 - [x] a first-order transition in finite volume for finite abelian groups of large order with the electric energy
   `a Σ_e (1 - P_e)`, without the magnetic term: `LGT.GroupElement.exists_first_order_transition`
   (`Examples/AbelianFirstOrder.lean`; the Potts model without gauge theory in

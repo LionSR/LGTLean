@@ -977,6 +977,7 @@ import LGTLean.Examples.StrongCouplingU1Infinite
 import LGTLean.Examples.StrongCouplingU1Spectrum
 import LGTLean.Examples.StrongCouplingUntruncated
 import LGTLean.Examples.StrongCouplingWeighted
+import LGTLean.Examples.StrongFieldTorus
 import LGTLean.Examples.SumGaussLaw
 import LGTLean.Examples.SurfaceQuantumDouble
 import LGTLean.Examples.ThermalAreaLaw
@@ -1849,6 +1850,7 @@ import LGTLean.Models.PureGauge.SeamCoordinates
 import LGTLean.Models.PureGauge.SquareSurfaceQuantumDouble
 import LGTLean.Models.PureGauge.SquareSurfaceRefinedQuantumDouble
 import LGTLean.Models.PureGauge.StrongCouplingGap
+import LGTLean.Models.PureGauge.StrongFields
 import LGTLean.Models.PureGauge.TopologicalSectors
 import LGTLean.Models.PureGauge.TorusFlux
 import LGTLean.Models.PureGauge.TorusVortices

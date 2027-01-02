@@ -1,6 +1,6 @@
 # First-order transitions of the theory with two fields, for gauge groups of large order: a check on paper
 
-**Status.** December 2026. Sections 1 to 6 are proved in Lean, with the declarations named in section 8; of section 7, the end of the line is in Lean under the hypothesis of a uniform gap for strong fields. The argument on paper has been read by one independent AI reader, whose corrections to section 6 are included, and by no human expert. The two points marked *(numbers)* were tested on small examples by a program. The background is `large_group_quantum_transition.md`, section 3, which is in Lean; the notation is the one there.
+**Status.** January 2027. Sections 1 to 7 are proved in Lean, with the declarations named in section 8; section 9 is an outline only. The argument on paper has been read by one independent AI reader, whose corrections to section 6 are included, and by no human expert. The two points marked *(numbers)* were tested on small examples by a program. The background is `large_group_quantum_transition.md`, section 3, which is in Lean; the notation is the one there.
 
 **Question.** On the links of the `L × L` torus, `N = L²`, with **all** states of the links and a finite group `G` with `q` elements, let
 
@@ -81,11 +81,11 @@ Let `F` be the density of the flat plaquettes and `W` that of the true `T_e`, bo
 
 This is `LGT.GroupElement.exists_hasDerivAt_energy`, for every finite group and every line in the plane of `a` and `h`.
 
-**The region of strong fields.** One link has the gap `δ(a, h) = √((a - h)² + 4 a h/q)`. Suppose that for `C max(b, J) < δ(a, h)` there is one ground state with a uniform gap. This region is everything outside a strip around `a = h` that ends at a distance of the order `√q max(b, J)`. With `m = max(b, J)`, `a = K m`, `K > 2C`, the points `(a, a/2)` and `(a, 2a)` are in it. They are joined in it by a path: along `h = a/2` to `a = (K + C√q) m`, across to `h = 2a`, and back.
+**The region of strong fields.** One link has the gap `δ(a, h) = √((a - h)² + 4 a h/q)`. For `160 e max(b, J) ≤ δ(a, h)` every torus has one ground state, and all other energies are higher by at least `(4/5) δ(a, h)`, for every finite group: the plaquettes and the stars are a small perturbation of the product of the ground states of the links (`LGT.GroupElement.IsStrong.hasOneLevel`, `Examples/StrongFieldTorus.lean`, from `LGT.GroupElement.hasOneLevel_twoFieldHamiltonian`, `Models/PureGauge/StrongFields.lean`). Let `C = 160 e`. The region `C max(b, J) < δ(a, h)` is everything outside a strip around `a = h` that ends at a distance of the order `√q max(b, J)`. With `m = max(b, J)`, `a = K m`, `K > 2C`, the points `(a, a/2)` and `(a, 2a)` are in it. They are joined in it by a path: along `h = a/2` to `a = (K + C√q) m`, across to `h = 2a`, and back.
 
-**So the straight segment between these points crosses one first-order transition, from confinement to the Higgs regime, while the path has a uniform gap and an energy without corners.** This is `LGT.GroupElement.exists_line_ends_of_gap`, for every finite group with `q ≥ q₀(K, ε)`, with the gap in the region as a hypothesis. For finite **abelian** groups a gap is proved for `160 e max(b, J) ≤ √(2/q) √(a² + h²)` (`LGT.AbelianFields.hasOneLevel_of_strong`), which is a smaller region and does not contain the two points for a fixed `K`.
+**So the straight segment between these points crosses one first-order transition, from confinement to the Higgs regime, while the path has a uniform gap and an energy without corners.** This is `LGT.GroupElement.exists_line_ends`, for every finite group with `q ≥ q₀(K, ε)`, abelian or not.
 
-**How long the line is.** For `2 max(b, J) ≤ a ≤ q^{1/200} min(b, J)` there is a corner in `h`. On the other side `δ(a, h) ≥ a/√q` for every `h`, so for `a > C √q max(b, J)` every `h > 0` is a strong field and there is no corner. So for `b = J` the line reaches at least to `a = q^{1/200} b`, and at most to `a = C √q b`, where the upper bound has the gap as a hypothesis (`LGT.GroupElement.exists_line_length_of_gap`). That the couplings `a` with a corner form an interval is not proved.
+**How long the line is.** For `2 max(b, J) ≤ a ≤ q^{1/200} min(b, J)` there is a corner in `h`. On the other side `δ(a, h) ≥ a/√q` for every `h`, so for `a > C √q max(b, J)` every `h > 0` is a strong field and there is no corner. So for `b = J` the line reaches at least to `a = q^{1/200} b`, and at most to `a = C √q b`, `C = 160 e` (`LGT.GroupElement.exists_line_length`). That the couplings `a` with a corner form an interval is not proved.
 
 Between these bounds, where the line ends is not determined, and nothing is said on the end point. For `2a < b` or `2h < J` the borders are those of topological order; they are not concerned.
 
@@ -99,11 +99,11 @@ Between these bounds, where the line ends is not determined, and nothing is said
 | 5 | `Net/CellHistories.lean`, `Net/CellHistorySum.lean`, `Examples/MatterBadCells.lean`, `Examples/MatterPhases.lean` | `LGT.LinkHistory.sum_badCells_le`, `LGT.MatterCells.total_true_le_pow`, `LGT.MatterCells.phase_eq` |
 | 6 | `Examples/MatterPressure.lean`, `Examples/MatterEnergyDensity.lean`, `Examples/LargeGroupHiggsLine.lean` | `LGT.MatterCells.exists_jump_aligned`, `LGT.MatterCells.exists_jump_flat`, `LGT.GroupElement.exists_corner_field`, `LGT.GroupElement.exists_corner_plaquette`, `LGT.GroupElement.exists_confinement_higgs` |
 | 6, two states | `Examples/GroupPlane/TwoFieldPotential.lean`, `Examples/LargeGroupHiggsStates.lean` | `LGT.GroupPlane.twoFieldPotential`, `LGT.GroupElement.exists_invariant_lowest`, `LGT.GroupPlane.exists_twoFieldState`, `LGT.GroupPlane.exists_confinement_higgs_states` |
-| 7 | `Net/GapCurvature.lean`, `Examples/GapDifferentiable.lean`, `Examples/LargeGroupLineEnds.lean` | `LGT.GapCurvature.le_inner_of_gap`, `LGT.GroupElement.curvature_le`, `LGT.GroupElement.exists_hasDerivAt_energy`, `LGT.GroupElement.joinedIn_strongRegion`, `LGT.GroupElement.exists_line_ends_of_gap`, and in `Examples/LargeGroupLineLength.lean` `LGT.GroupElement.exists_line_length_of_gap` |
+| 7 | `Net/GapCurvature.lean`, `Examples/GapDifferentiable.lean`, `Models/PureGauge/StrongFields.lean`, `Examples/StrongFieldTorus.lean`, `Examples/LargeGroupLineEnds.lean` | `LGT.GapCurvature.le_inner_of_gap`, `LGT.GroupElement.curvature_le`, `LGT.GroupElement.exists_hasDerivAt_energy`, `LGT.GroupElement.hasOneLevel_twoFieldHamiltonian`, `LGT.GroupElement.hasGap_of_mem_strongRegion`, `LGT.GroupElement.joinedIn_strongRegion`, `LGT.GroupElement.exists_line_ends`, and in `Examples/LargeGroupLineLength.lean` `LGT.GroupElement.exists_line_length` |
 
 The jumps in `Examples/MatterPressure.lean` are for the theory with matter variables in `G` on the vertices, with no Gauss law; the theorems of `Examples/LargeGroupHiggsLine.lean` are for the links alone.
 
-Not in Lean: the gap in the region `C max(b, J) < δ(a, h)`, the hypothesis of the last theorem. Not proved at all: gaps and the number of the low levels near the line (an outline is in section 9), and where the line ends.
+Not proved: gaps and the number of the low levels near the line (an outline is in section 9), and where the line ends.
 
 ## 9. A gap right up to the line: a check on paper
 
