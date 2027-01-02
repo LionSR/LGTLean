@@ -67,7 +67,7 @@ theorem IsHypercubic.single {X : Type*} {f : (Fin D → ℝ) → X} (h : IsHyper
   funext k
   simp only [axisMomentum, Pi.single_apply, Equiv.symm_apply_eq, Equiv.swap_apply_left]
 
-variable {f : (Fin D → ℝ) → ℝ} {B : (Fin D → ℝ) [×2] → L[ℝ] ℝ}
+variable {f : (Fin D → ℝ) → ℝ} {B : (Fin D → ℝ) [×2]→L[ℝ] ℝ}
 
 theorem HasQuadraticExpansion.congr (h : HasQuadraticExpansion f B) {u v : Fin D → ℝ}
     (he : ∀ t : ℝ, f (t • u) = f (t • v)) : B (fun _ ↦ u) = B (fun _ ↦ v) :=
@@ -76,7 +76,7 @@ theorem HasQuadraticExpansion.congr (h : HasQuadraticExpansion f B) {u v : Fin D
 /-- The parallelogram law, even if the two inputs to the bilinear form
 are not interchangeable. -/
 theorem diagonal_parallelogram {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
-    (A : V [×2] → L[ℝ] ℝ) (x y : V) :
+    (A : V [×2]→L[ℝ] ℝ) (x y : V) :
     A (fun _ ↦ x + y) + A (fun _ ↦ x - y) = 2 * (A (fun _ ↦ x) + A (fun _ ↦ y)) := by
   let C := continuousMultilinearCurryFin1 ℝ V ℝ
   have h (z : V) : A (fun _ ↦ z) = C (A.curryLeft z) z := by

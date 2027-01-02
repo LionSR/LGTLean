@@ -24,7 +24,7 @@ open scoped NNReal ENNReal
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] {ι : Type*}
 
-private def evaluation (n : ℕ) (y : E) : (E [×n] → L[ℂ] ℂ) →L[ℂ] ℂ :=
+private def evaluation (n : ℕ) (y : E) : (E [×n]→L[ℂ] ℂ) →L[ℂ] ℂ :=
   LinearMap.mkContinuous
     { toFun := fun f ↦ f fun _ ↦ y
       map_add' := fun _ _ ↦ rfl
