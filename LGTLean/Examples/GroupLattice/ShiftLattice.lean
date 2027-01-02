@@ -175,13 +175,21 @@ theorem size_of_mem_star (hs : IsNearShift s) {v : Fin d → ℤ} {e : (Fin d �
   · have h1 := size_bump hs e.2 e.1
     omega
 
-/-- **The potential has a finite range.** -/
-theorem isFiniteRange_shift (hs : IsNearShift s) {a b J h A B C D : ℝ} (hA : |a| ≤ A)
+/-- **A potential of four families of local operators has a finite range.** -/
+theorem isFiniteRange_shift_family (hs : IsNearShift s) {κ : Type*}
+    {P P' : (Fin d → ℤ) × Fin d → ConfigL2 ((Fin d → ℤ) × Fin d) κ →L[ℂ] ConfigL2 _ κ}
+    {Q : (Fin d → ℤ) × Plane d → ConfigL2 ((Fin d → ℤ) × Fin d) κ →L[ℂ] ConfigL2 _ κ}
+    {Q' : (Fin d → ℤ) → ConfigL2 ((Fin d → ℤ) × Fin d) κ →L[ℂ] ConfigL2 _ κ}
+    (hP : CellSystem.IsLocalFamily (fun e ↦ {e}) P)
+    (hQ : CellSystem.IsLocalFamily (fun p ↦ ((shiftSystem d s).plaq p).2.links) Q)
+    (hQ' : CellSystem.IsLocalFamily (shiftSystem d s).linksAt Q')
+    (hP' : CellSystem.IsLocalFamily (fun e ↦ {e}) P') {a b J h A B C D : ℝ} (hA : |a| ≤ A)
     (hB : |b| ≤ B) (hC : |J| ≤ C) (hD : |h| ≤ D) :
-    IsFiniteRange ((shiftSystem d s).potential G a b J h) (fun e ↦ size e.1) 2 (2 * d + 4)
-      (strength d A B C D) (d * 3 ^ d) := by
-  refine (shiftSystem d s).isFiniteRange_potential hA hB hC hD card_faces_le (by omega)
-    (fun p ↦ ?_) (fun v ↦ ?_) (fun p e he e' he' ↦ ?_) (fun v e he e' he' ↦ ?_) fun Λ ↦ ?_
+    IsFiniteRange ((shiftSystem d s).familyPotential P Q Q' P' a b J h) (fun e ↦ size e.1) 2
+      (2 * d + 4) (strength d A B C D) (d * 3 ^ d) := by
+  refine (shiftSystem d s).isFiniteRange_familyPotential hP hQ hQ' hP' hA hB hC hD card_faces_le
+    (by omega) (fun p ↦ ?_) (fun v ↦ ?_) (fun p e he e' he' ↦ ?_) (fun v e he e' he' ↦ ?_)
+      fun Λ ↦ ?_
   · rw [links_plaq]
     exact card_le_four.trans (by omega)
   · refine (card_union_le _ _).trans ?_
@@ -197,6 +205,15 @@ theorem isFiniteRange_shift (hs : IsNearShift s) {a b J h A B C D : ℝ} (hA : |
     omega
   · refine le_trans (le_of_eq (sum_congr rfl fun e _ ↦ ?_)) (sum_linkDistance_le 0 Λ)
     simp [size, linkDistance]
+
+/-- **The potential has a finite range.** -/
+theorem isFiniteRange_shift (hs : IsNearShift s) {a b J h A B C D : ℝ} (hA : |a| ≤ A)
+    (hB : |b| ≤ B) (hC : |J| ≤ C) (hD : |h| ≤ D) :
+    IsFiniteRange ((shiftSystem d s).potential G a b J h) (fun e ↦ size e.1) 2 (2 * d + 4)
+      (strength d A B C D) (d * 3 ^ d) :=
+  isFiniteRange_shift_family hs (CellSystem.isLocalFamily_linkMean)
+    (shiftSystem d s).isLocalFamily_flatOp (shiftSystem d s).isLocalFamily_vertexMean
+    CellSystem.isLocalFamily_unitOp hA hB hC hD
 
 /-! ### Two successor maps that agree near the origin -/
 

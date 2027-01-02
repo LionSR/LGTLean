@@ -3,9 +3,8 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Examples.GroupLattice.ShiftLattice
+import LGTLean.Examples.GroupLattice.TorusLimit
 import LGTLean.Models.PureGauge.TwoFieldSymmetry
-import LGTLean.Net.LimitGroundState
 
 /-!
 # Ground states of the gauge theory in two fields on the infinite lattice `ℤ^d`
@@ -93,25 +92,14 @@ theorem convergesTermwise (hd : 0 < d) (a b J : ℝ) {h : ℕ → ℝ} {h₀ B :
     (hL : Tendsto L atTop atTop) :
     ConvergesTermwise atTop (fun n ↦ (shiftSystem d (torusShift (L n))).potential G a b J (h n))
       (fun n ↦ univ.map (torusPlacement G hd (L n)).link) (latticePotential d G a b J h₀)
-      (fun e ↦ size e.1) 2 (2 * d + 4) (strength d |a| |b| |J| B) (d * 3 ^ d) where
-  limit := isFiniteRange_shift isNearShift_addRight le_rfl le_rfl le_rfl
-    (le_of_tendsto hh.abs (Eventually.of_forall hB))
-  finite n := isFiniteRange_shift (isNearShift_torusShift (L n)) le_rfl le_rfl le_rfl (hB n)
-  ball_subset R := by
-    filter_upwards [hL.eventually_gt_atTop (2 * R)] with n hn e he
-    exact mem_torusLinks hd (by omega)
-  tendsto Z := by
-    have hcont : Continuous fun h : ℝ ↦ latticePotential d G a b J h Z := by
-      simp only [latticePotential, CellSystem.potential, CellSystem.familyPotential, Pi.add_apply,
-        Potential.ofCover]
-      exact continuous_const.add (continuous_const.add (continuous_finsetSum _ fun e _ ↦
-        Complex.continuous_ofReal.smul continuous_const))
-    refine ((hcont.tendsto h₀).comp hh).congr' ?_
-    filter_upwards [hL.eventually_gt_atTop (2 * (Z.sup fun e ↦ size e.1) + 4)] with n hn
-    exact potential_congr (R := Z.sup fun e ↦ size e.1) isNearShift_addRight
-      (isNearShift_torusShift (L n)) (fun x hx ↦ (Z2.torusShift_eq (L n) (by omega)).symm)
-      (fun x hx ↦ (Z2.torusShift_symm_eq (L n) (by omega)).symm) a b J (h n)
-      fun e he ↦ Finset.le_sup (f := fun e ↦ size e.1) he
+      (fun e ↦ size e.1) 2 (2 * d + 4) (strength d |a| |b| |J| B) (d * 3 ^ d) :=
+  convergesTermwise_family G hd a J tendsto_const_nhds (fun _ ↦ le_rfl) hh hB hL
+    (P := CellSystem.linkMean G) (P' := CellSystem.unitOp G)
+    (Q := fun s ↦ (shiftSystem d s).flatOp G)
+    (R := fun s ↦ (shiftSystem d s).vertexMean G) CellSystem.isLocalFamily_linkMean
+    (fun s ↦ (shiftSystem d s).isLocalFamily_flatOp)
+    (fun s ↦ (shiftSystem d s).isLocalFamily_vertexMean) CellSystem.isLocalFamily_unitOp
+    (fun h1 _ hp ↦ flatOp_congr h1 hp) fun h2 _ hv ↦ vertexMean_congr h2 hv
 
 /-! ### The ground states of the tori -/
 

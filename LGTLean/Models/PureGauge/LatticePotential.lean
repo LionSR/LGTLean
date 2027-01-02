@@ -22,8 +22,10 @@ plaquettes at every link (`LGT.CellSystem`) is a potential (`LGT.CellSystem.pote
 the mean over the values of a link, `Q_p` the projection on trivial holonomy, `R_v` the mean over
 the gauge transformations at a vertex, and `P'_e` the projection on `g_e = 1`.
 
-* `LGT.CellSystem.isFiniteRange_potential`: the potential has a finite range if the numbers of links
-  at a vertex and of plaquettes at a link are bounded.
+* `LGT.CellSystem.familyPotential`: the same form of a potential for any four families of operators
+  on the links, the plaquettes and the stars of the vertices.
+* `LGT.CellSystem.isFiniteRange_familyPotential`: the potential has a finite range if the numbers of
+  links at a vertex and of plaquettes at a link are bounded.
 * `LGT.Placement`: a finite lattice placed in the infinite one, such that the finite lattice has all
   the links at its vertices.
 * `LGT.Placement.totalOn_potential`: on the states of the finite lattice the operator of the
@@ -200,30 +202,29 @@ variable (G) in
 def potential (a b J h : ℝ) : Finset 𝔼 → ConfigL2 𝔼 G →L[ℂ] ConfigL2 𝔼 G :=
   𝒮.familyPotential (linkMean G) (𝒮.flatOp G) (𝒮.vertexMean G) (unitOp G) a b J h
 
-/-- **The potential has a finite range**, with constants that depend on bounds for the couplings
-only. -/
-theorem isFiniteRange_potential {ρ : 𝔼 → ℕ} {r q m : ℕ} {K a b J h A B C D : ℝ}
-    (hA : |a| ≤ A) (hB : |b| ≤ B) (hC : |J| ≤ C) (hD : |h| ≤ D) (hm : ∀ e, #(𝒮.faces e) ≤ m)
-    (hq : 1 ≤ q) (hp : ∀ p, #(𝒮.plaq p).2.links ≤ q) (hv : ∀ v, #(𝒮.linksAt v) ≤ q)
-    (hpr : ∀ p, ∀ e ∈ (𝒮.plaq p).2.links, ∀ e' ∈ (𝒮.plaq p).2.links, ρ e ≤ ρ e' + r)
-    (hvr : ∀ v, ∀ e ∈ 𝒮.linksAt v, ∀ e' ∈ 𝒮.linksAt v, ρ e ≤ ρ e' + r)
-    (hK : ∀ Λ : Finset 𝔼, ∑ x ∈ Λ, (1 / 2 : ℝ) ^ ρ x ≤ K) :
-    IsFiniteRange (𝒮.potential G a b J h) ρ r q
-      ((1 : ℕ) * (A * 2) + m * (B * 2) + ((2 : ℕ) * (C * 2) + (1 : ℕ) * (D * 2))) K :=
-  𝒮.isFiniteRange_familyPotential
-    { star_eq := fun e ↦ star_meanOp (isActionOn_link (G := G) e)
-      mem_region := fun _ ↦ meanOp_mem_region
-      norm_le := fun e ↦ norm_meanOp_le (isActionOn_link e) }
-    { star_eq := 𝒮.star_flatOp
-      mem_region := 𝒮.flatOp_mem_region
-      norm_le := fun _ ↦ norm_diagShift_le (norm_indicator_le _) 1 }
-    { star_eq := fun v ↦ star_meanOp (𝒮.isActionOn_vertex (G := G) v)
-      mem_region := fun _ ↦ meanOp_mem_region
-      norm_le := fun v ↦ norm_meanOp_le (𝒮.isActionOn_vertex v) }
-    { star_eq := star_unitOp
-      mem_region := unitOp_mem_region
-      norm_le := fun _ ↦ norm_diagShift_le (norm_indicator_le _) 1 } hA hB hC hD hm hq hp hv hpr
-    hvr hK
+omit [DecidableEq 𝕍] [DecidableEq ℙ] in
+theorem isLocalFamily_linkMean : IsLocalFamily (fun e : 𝔼 ↦ {e}) (linkMean G) where
+  star_eq e := star_meanOp (isActionOn_link (G := G) e)
+  mem_region _ := meanOp_mem_region
+  norm_le e := norm_meanOp_le (isActionOn_link e)
+
+omit [DecidableEq 𝕍] [DecidableEq ℙ] in
+theorem isLocalFamily_flatOp : IsLocalFamily (fun p ↦ (𝒮.plaq p).2.links) (𝒮.flatOp G) where
+  star_eq := 𝒮.star_flatOp
+  mem_region := 𝒮.flatOp_mem_region
+  norm_le _ := norm_diagShift_le (norm_indicator_le _) 1
+
+omit [DecidableEq ℙ] in
+theorem isLocalFamily_vertexMean : IsLocalFamily 𝒮.linksAt (𝒮.vertexMean G) where
+  star_eq v := star_meanOp (𝒮.isActionOn_vertex (G := G) v)
+  mem_region _ := meanOp_mem_region
+  norm_le v := norm_meanOp_le (𝒮.isActionOn_vertex v)
+
+omit [DecidableEq 𝕍] [DecidableEq ℙ] in
+theorem isLocalFamily_unitOp : IsLocalFamily (fun e : 𝔼 ↦ {e}) (unitOp G) where
+  star_eq := star_unitOp
+  mem_region := unitOp_mem_region
+  norm_le _ := norm_diagShift_le (norm_indicator_le _) 1
 
 end CellSystem
 

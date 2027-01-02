@@ -18,7 +18,9 @@ of a site are indexed by any set `κ`. An operator `T` on `ℓ²(E → κ)` give
 * `ManyBody.placeOp_trans`: placing in two steps is placing in one step.
 * `ManyBody.placeOp_placeState`: on the states of the system, with a fixed state on the other sites,
   it acts as `T`.
-* `ManyBody.placeOp_subtype`: for a finite set of sites it is `ManyBody.ampliation`.
+* `ManyBody.placeOp_subtype`: for a finite set of sites it is `ManyBody.ampliation`, and every
+  operator on these sites is of this form (`ManyBody.exists_placeOp_eq`).
+* `ManyBody.relabelOperator_placeOp`: a permutation of the sites `𝔼` changes the place only.
 -/
 
 open LGT LGT.FluxTail
@@ -151,6 +153,46 @@ theorem placeOp_placeState (o : κ) (η : E ↪ 𝔼) (T : ConfigL2 E κ →L[�
       exact placeOp_ketL2_of_ne η T hs (by rwa [placeConfig_of_notMem o η _ hs])
   exact congrArg (fun S : ConfigL2 E κ →L[ℂ] ConfigL2 𝔼 κ ↦ S ψ) h1
 
+/-- **The mean of a placed operator** in a state of the system. -/
+theorem inner_placeOp_placeState (o : κ) (η : E ↪ 𝔼) (T : ConfigL2 E κ →L[ℂ] ConfigL2 E κ)
+    (ψ : ConfigL2 E κ) :
+    ⟪placeState o η ψ, placeOp η T (placeState o η ψ)⟫_ℂ = ⟪ψ, T ψ⟫_ℂ := by
+  rw [placeOp_placeState, LinearIsometry.inner_map_map]
+
+/-- Placing a state in two steps. -/
+theorem placeState_trans (o : κ) (η : E ↪ E') (η' : E' ↪ 𝔼) (ψ : ConfigL2 E κ) :
+    placeState o (η.trans η') ψ = placeState o η' (placeState o η ψ) := by
+  have h1 : placeConfig o (η.trans η') = (placeConfig o η).trans (placeConfig o η') :=
+    Function.Embedding.ext fun x ↦ funext fun s ↦ by
+      change placeConfig o (η.trans η') x s = placeConfig o η' (placeConfig o η x) s
+      by_cases hs : s ∈ Set.range η'
+      · obtain ⟨e, rfl⟩ := hs
+        rw [placeConfig_apply]
+        by_cases he : e ∈ Set.range η
+        · obtain ⟨e, rfl⟩ := he
+          rw [placeConfig_apply]
+          exact placeConfig_apply o (η.trans η') x e
+        · rw [placeConfig_of_notMem o η _ he, placeConfig_of_notMem]
+          exact fun ⟨e', he'⟩ ↦ he ⟨e', η'.injective he'⟩
+      · rw [placeConfig_of_notMem o η' _ hs, placeConfig_of_notMem]
+        exact fun ⟨e', he'⟩ ↦ hs ⟨η e', he'⟩
+  rw [placeState, h1]
+  exact (embedL2_trans _ _ ψ).symm
+
+/-- A placed operator after a permutation of the sites. -/
+theorem relabelOperator_placeOp (σ : Equiv.Perm 𝔼) (η : E ↪ 𝔼)
+    (T : ConfigL2 E κ →L[ℂ] ConfigL2 E κ) :
+    relabelOperator σ (placeOp η T) = placeOp (η.trans σ.toEmbedding) T := by
+  refine eq_placeOp (fun x y h ↦ ?_) fun x y s hs hne ↦ ?_
+  · classical
+    rw [relabelOperator_ketL2_apply, placeOp_ketL2_apply, ite_eq_left]
+    · rfl
+    · exact fun s hs ↦ h _ fun ⟨e, he⟩ ↦ hs ⟨e, σ.injective he⟩
+  · rw [relabelOperator_ketL2_apply]
+    refine placeOp_ketL2_of_ne η T (s := σ.symm s) (fun ⟨e, he⟩ ↦ hs ⟨e, ?_⟩) (by simpa using hne)
+    change σ (η e) = s
+    rw [he, Equiv.apply_symm_apply]
+
 /-- For a finite set of sites this is the operator `T ⊗ 1` of `ManyBody.configSplit`. -/
 theorem placeOp_subtype [DecidableEq 𝔼] (B : Finset 𝔼)
     (T : ConfigL2 {e // e ∈ B} κ →L[ℂ] ConfigL2 {e // e ∈ B} κ) :
@@ -166,6 +208,13 @@ theorem placeOp_subtype [DecidableEq 𝔼] (B : Finset 𝔼)
   conv_lhs => rw [h1 x, h1 y, h2]
   rw [ampliation_apply, sliceL2_ketL2_self]
   rfl
+
+/-- **Every operator on the sites of a finite set is a placed one.** -/
+theorem exists_placeOp_eq [DecidableEq 𝔼] [Nonempty κ] {B : Finset 𝔼}
+    {X : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ} (hX : X ∈ (configNet 𝔼 κ).region B) :
+    ∃ T, placeOp (.subtype (· ∈ B)) T = X := by
+  obtain ⟨T, hT⟩ := exists_ampliation_eq hX
+  exact ⟨T, (placeOp_subtype B T).trans hT⟩
 
 end ManyBody
 

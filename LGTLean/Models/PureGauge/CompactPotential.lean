@@ -68,6 +68,14 @@ def invariantOp {K : Type*} (S : Finset 𝔼) (f : K → (𝔼 → G) → 𝔼 �
       (Measure.pi fun _ ↦ μ)) : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ :=
   placeOp (.subtype (· ∈ S)) (coordOp b {e // e ∈ S} (invariantL2 hf).starProjection)
 
+theorem invariantOp_congr {K : Type*} {S S' : Finset 𝔼} {f f' : K → (𝔼 → G) → 𝔼 → G} (hS : S = S')
+    (hff : f = f') (hf : ∀ k, MeasurePreserving (actOnLinks S f k) (Measure.pi fun _ ↦ μ)
+      (Measure.pi fun _ ↦ μ)) (hf' : ∀ k, MeasurePreserving (actOnLinks S' f' k)
+        (Measure.pi fun _ ↦ μ) (Measure.pi fun _ ↦ μ)) :
+    invariantOp b S f hf = invariantOp b S' f' hf' := by
+  subst hS hff
+  rfl
+
 omit [Group G] [DecidableEq 𝔼] in
 /-- The properties of a placed projection. -/
 theorem projection_properties {E : Type*} [Fintype E] (η : E ↪ 𝔼)
@@ -244,6 +252,12 @@ def latticeChargeFree (v : 𝕍) : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ :
   invariantOp b (𝒮.linksAt v) (fun (k : G) (x : 𝔼 → G) ↦
     gaugeAct (Λ := 𝒮.graph) (Pi.mulSingle v k) x) (measurePreserving_star 𝒮 v)
 
+omit [SecondCountableTopology G] in
+theorem latticeChargeFree_mem_region (v : 𝕍) :
+    latticeChargeFree b 𝒮 v ∈ (configNet 𝔼 κ).region (𝒮.linksAt v) :=
+  (isLocalFamily_invariantOp (b := b) 𝒮.linksAt (fun v (k : G) (x : 𝔼 → G) ↦
+    gaugeAct (Λ := 𝒮.graph) (Pi.mulSingle v k) x) (measurePreserving_star 𝒮)).mem_region v
+
 /-- The projection on the functions that vanish unless `U_e` is in `B`. -/
 def latticeAligned (e : 𝔼) : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ :=
   conditionOp b {e} {x : 𝔼 → G | x e ∈ B}
@@ -325,19 +339,30 @@ theorem latticeChargeFree_vertex (v : V) : latticeChargeFree b 𝒮 (w.vertex v)
       mul_one]
 
 omit [CompactSpace G] [SecondCountableTopology G] [IsTopologicalGroup G] [TopologicalSpace G]
-  [BorelSpace G] [μ.IsMulLeftInvariant] [Group G] [DecidableEq 𝔼] [DecidableEq E] in
+  [BorelSpace G] [μ.IsMulLeftInvariant] [Group G] [DecidableEq E] in
 /-- The energies of the excitations in coordinates. -/
-theorem sum_one_sub_placeOp (η : E ↪ 𝔼) {ι : Type*} [Fintype ι] (x : ℝ)
+theorem sum_one_sub_coordOp {ι : Type*} [Fintype ι] (x : ℝ)
     (N : ι → Submodule ℂ (Lp ℂ 2 (Measure.pi fun _ : E ↦ μ)))
     [∀ i, (N i).HasOrthogonalProjection] :
-    ∑ i, (x : ℂ) • (1 - placeOp η (coordOp b E (N i).starProjection)) =
-      placeOp η (coordOp b E ((x : ℂ) • excitedOp N)) := by
-  have h1 := map_smul ((placeOp η).comp (StarAlgHom.ofClass (coordOp b E))) (x : ℂ) (excitedOp N)
+    ∑ i, (x : ℂ) • (1 - coordOp b E (N i).starProjection) =
+      coordOp b E ((x : ℂ) • excitedOp N) := by
+  have h1 := map_smul (StarAlgHom.ofClass (coordOp b E)) (x : ℂ) (excitedOp N)
   refine Eq.trans ?_ h1.symm
   rw [excitedOp, map_sum, smul_sum]
   refine sum_congr rfl fun i _ ↦ ?_
   rw [map_sub, map_one]
   rfl
+
+omit [CompactSpace G] [SecondCountableTopology G] [IsTopologicalGroup G] [TopologicalSpace G]
+  [BorelSpace G] [μ.IsMulLeftInvariant] [Group G] [DecidableEq 𝔼] [DecidableEq E] in
+/-- The same for placed operators. -/
+theorem sum_one_sub_placeOp (η : E ↪ 𝔼) {ι : Type*} [Fintype ι] (x : ℝ)
+    (N : ι → Submodule ℂ (Lp ℂ 2 (Measure.pi fun _ : E ↦ μ)))
+    [∀ i, (N i).HasOrthogonalProjection] :
+    ∑ i, (x : ℂ) • (1 - placeOp η (coordOp b E (N i).starProjection)) =
+      placeOp η (coordOp b E ((x : ℂ) • excitedOp N)) := by
+  rw [← sum_one_sub_coordOp, map_sum]
+  exact sum_congr rfl fun i _ ↦ by rw [map_smul, map_sub, map_one]
 
 /-- **The operator of the potential in the region of a finite lattice** is the energy of this
 lattice, in the coordinates of the basis and placed in the infinite lattice. -/

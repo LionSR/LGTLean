@@ -428,7 +428,7 @@ and `ε → 0` for `μ(B) → 0`. So *for `h > h_c` there is no lower bound of t
 2. *Higgs regime*: a gap of the order of `μ(B)` times the couplings is possible, and the numbers above are of this kind. The estimates here do not give it, since they see times of the order `1/s` only.
 3. *A term for the links with one state.* Replace the multiplication with the indicator of `B` in the field term by the projection on one normalized function `1_B/√μ(B)` of each link. Then a change within `B` costs the energy `h`, and the bound above does not apply. The kernel is still positive. It is another model, and the cells would need a new definition.
 
-### Part H: two ground states of `ℤ^d` at `h_c` for a fixed compact group (plan)
+### Part H: two ground states of `ℤ^d` at `h_c` for a fixed compact group
 
 **Aim.** Let `G` be an infinite compact group and `B` a ball of small measure. At the corner `h_c` of the energy the dynamics of `ℤ^d` has two different translation invariant ground states: in the first one a link is outside of `B` with a probability of at least `1 - dε`, in the second one with at most `dε`. Nothing is claimed on gaps or purity; part G excludes a uniform gap in the second one.
 
@@ -436,7 +436,9 @@ and `ε → 0` for `μ(B) → 0`. So *for `h > h_c` there is no lower bound of t
 
 *Also proved*: the energy of a compact group on an infinite lattice as a potential of finite range on the configurations `𝔼 → κ`, `κ` the index set of a Hilbert basis of `L²(G)`, `LGT.CompactGroup.compactPotential`. In the region of a finite lattice, for example a torus, its operator is the energy of this lattice: `LGT.CompactGroup.totalOn_compactPotential` (`Models/PureGauge/CompactPotential.lean`, `Reduction/PlacedL2.lean`, `Reduction/PlacedAmpliation.lean`).
 
-*Missing*: the tori as systems that converge to `ℤ^d`, and the translations; the densities of all vectors with nearly the lowest energy on large tori for `h ≠ h_c`; the assembly.
+*The criterion, proved*: `LGT.GroupLattice.exists_two_compact_states` (`Examples/GroupLattice/CompactStates.lean`). *Let `G` be a compact group with a countable base and `B` a measurable set. For `h < h₀`, and large tori, let there be unit vectors with energies arbitrarily close to the infimum and a density of links outside of `B` of at least `1 - ε`; for `h > h₀` let there be such vectors with a density of at most `ε`; and let `2dε < 1`. Then the dynamics of `ℤ^d` at `h₀` has two different translation invariant ground states, with the probabilities of the aim at every link.* The same for the pure theory at a coupling `c₀` of the plaquettes, `LGT.GroupLattice.exists_two_pure_states`: there the vectors are gauge invariant, the density is that of the plaquettes with a holonomy outside of `B`, and both states have no charge at any vertex. The factor `d` becomes the number of coordinate planes. The steps are: the tori converge term by term, also if the couplings converge (`Examples/GroupLattice/TorusLimit.lean`, `CompactLimit.lean`); a vector with an energy of at most `E + η` satisfies `‖(H - E) f‖² ≤ C η`, `C` the sum of the couplings of the torus (`Models/PureGauge/CompactSymmetry.lean`); the mean over the translations keeps this and makes the limit translation invariant (`LGT.GroupLattice.exists_compact_limitState`).
+
+*Missing*: the densities of the vectors with nearly the lowest energy on large tori for `h ≠ h_c`, which are the hypotheses of the criterion, and the assembly.
 
 *Two limits of the statement.* The algebra of the quasi-local operators is not separable, so the limit is along an ultrafilter and not along a subsequence. The limit states are states of this algebra; it is not shown that they are given by density matrices on finite sets of links.
 

@@ -174,6 +174,49 @@ theorem re_inner_excitedOp (f : H) : (⟪f, excitedOp K f⟫_ℂ).re = excitedFo
   rw [inner_sub_right, h1, inner_self_eq_norm_sq_to_K, sq_norm_sub_projection]
   norm_cast
 
+theorem isSymmetric_excitedOp : (excitedOp K : H →ₗ[ℂ] H).IsSymmetric := fun f g ↦ by
+  change ⟪excitedOp K f, g⟫_ℂ = ⟪f, excitedOp K g⟫_ℂ
+  rw [excitedOp, _root_.sum_apply, _root_.sum_apply, sum_inner, inner_sum]
+  refine sum_congr rfl fun i _ ↦ ?_
+  change ⟪f - (K i).starProjection f, g⟫_ℂ = ⟪f, g - (K i).starProjection g⟫_ℂ
+  rw [inner_sub_left, inner_sub_right, Submodule.inner_starProjection_left_eq_right]
+
+/-- **Nearly lowest vectors are nearly eigenvectors**: let the symmetric operator `T` have a
+quadratic form between `E` and `C`, with `E ≥ 0`. Then `‖T f - E f‖² ≤ C (⟨f, T f⟩ - E ‖f‖²)`. -/
+theorem norm_sub_smul_sq_le {T : H →L[ℂ] H} (hT : (T : H →ₗ[ℂ] H).IsSymmetric) {E C : ℝ}
+    (hE0 : 0 ≤ E) (hC0 : 0 < C) (hE : ∀ x, E * ‖x‖ ^ 2 ≤ (⟪x, T x⟫_ℂ).re)
+    (hC : ∀ x, (⟪x, T x⟫_ℂ).re ≤ C * ‖x‖ ^ 2) (f : H) :
+    ‖T f - (E : ℂ) • f‖ ^ 2 ≤ C * ((⟪f, T f⟫_ℂ).re - E * ‖f‖ ^ 2) := by
+  set y := T f - (E : ℂ) • f with hy
+  have hn : ∀ x : H, ‖x‖ ^ 2 = (⟪x, x⟫_ℂ).re := fun x ↦ by
+    rw [inner_self_eq_norm_sq_to_K]
+    norm_cast
+  have h1 := hE (f - ((C⁻¹ : ℝ) : ℂ) • y)
+  have h2 := hC y
+  have h3 : (⟪f, T y⟫_ℂ).re = (⟪T f, y⟫_ℂ).re := by
+    have h4 : ⟪T f, y⟫_ℂ = ⟪f, T y⟫_ℂ := hT f y
+    rw [h4]
+  have h4 : (⟪y, T f⟫_ℂ).re = (⟪T f, y⟫_ℂ).re := by
+    rw [← inner_conj_symm, Complex.conj_re]
+  have h5 : (⟪y, f⟫_ℂ).re = (⟪f, y⟫_ℂ).re := by rw [← inner_conj_symm, Complex.conj_re]
+  have h6 : ‖y‖ ^ 2 = (⟪T f, y⟫_ℂ).re - E * (⟪f, y⟫_ℂ).re := by
+    rw [hn]
+    conv_lhs => rw [hy, inner_sub_left, inner_smul_left]
+    rw [Complex.conj_ofReal, Complex.sub_re, Complex.re_ofReal_mul]
+  simp only [hn, map_sub, map_smul, inner_sub_left, inner_sub_right, inner_smul_left,
+    inner_smul_right, Complex.conj_ofReal, Complex.sub_re, Complex.re_ofReal_mul, h3, h4, h5] at h1
+  rw [← hn f, ← hn y] at h1
+  have h7 : C⁻¹ * ((⟪y, T y⟫_ℂ).re) ≤ ‖y‖ ^ 2 := by
+    rw [inv_mul_le_iff₀ hC0]
+    exact h2
+  have h8 := mul_le_mul_of_nonneg_left h7 (inv_nonneg.2 hC0.le)
+  have h9 : 0 ≤ C⁻¹ * (C⁻¹ * (E * ‖y‖ ^ 2)) := by positivity
+  have h10 : C⁻¹ * ‖y‖ ^ 2 ≤ (⟪f, T f⟫_ℂ).re - E * ‖f‖ ^ 2 := by
+    have h11 : C⁻¹ * ‖y‖ ^ 2 = C⁻¹ * (⟪T f, y⟫_ℂ).re - C⁻¹ * (E * (⟪f, y⟫_ℂ).re) := by
+      rw [h6, mul_sub]
+    linarith
+  rwa [inv_mul_le_iff₀ hC0] at h10
+
 /-! ### Changes of sign of functions -/
 
 section Functions

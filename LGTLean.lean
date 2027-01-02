@@ -435,9 +435,12 @@ import LGTLean.Examples.GraphFermionNetwork
 import LGTLean.Examples.GroupChargeEnergy
 import LGTLean.Examples.GroupChargeGap
 import LGTLean.Examples.GroupLattice.Clustering
+import LGTLean.Examples.GroupLattice.CompactLimit
+import LGTLean.Examples.GroupLattice.CompactStates
 import LGTLean.Examples.GroupLattice.LimitStates
 import LGTLean.Examples.GroupLattice.PureStates
 import LGTLean.Examples.GroupLattice.ShiftLattice
+import LGTLean.Examples.GroupLattice.TorusLimit
 import LGTLean.Examples.GroupLattice.TwoStates
 import LGTLean.Examples.GroupPlane.Potential
 import LGTLean.Examples.GroupPlane.TorusStates
@@ -1801,6 +1804,7 @@ import LGTLean.Models.PureGauge.CompactGain
 import LGTLean.Models.PureGauge.CompactGapBound
 import LGTLean.Models.PureGauge.CompactMatter
 import LGTLean.Models.PureGauge.CompactPotential
+import LGTLean.Models.PureGauge.CompactSymmetry
 import LGTLean.Models.PureGauge.CompactTwoField
 import LGTLean.Models.PureGauge.ConfigurationCausality
 import LGTLean.Models.PureGauge.ConfigurationMatrices
