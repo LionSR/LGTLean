@@ -1981,7 +1981,9 @@ import LGTLean.Models.SU2Lattice.UntruncatedOrder
 import LGTLean.Models.SU2Lattice.UntruncatedSpectrum
 import LGTLean.Models.SU2Lattice.VacuumDressing
 import LGTLean.Models.SU2Lattice.VacuumEnergy
+import LGTLean.Models.SU2Prepotential.Ancillas
 import LGTLean.Models.SU2Prepotential.Comparison
+import LGTLean.Models.SU2Prepotential.Cutoff
 import LGTLean.Models.SU2Prepotential.Defs
 import LGTLean.Models.SU2Prepotential.FluxBound
 import LGTLean.Models.SU3Vertex.AccuracyPlan
@@ -3070,6 +3072,7 @@ import LGTLean.Net.HeatGaussian
 import LGTLean.Net.HeatKernel
 import LGTLean.Net.HeatLimit
 import LGTLean.Net.HeatMomentum
+import LGTLean.Net.HeavyFermions
 import LGTLean.Net.HeightMoves
 import LGTLean.Net.HeightRecursion
 import LGTLean.Net.HermitianNorm
@@ -4807,6 +4810,7 @@ import LGTLean.Reduction.LimitDynamics
 import LGTLean.Reduction.LimitState
 import LGTLean.Reduction.LimitVectors
 import LGTLean.Reduction.LineGraphBand
+import LGTLean.Reduction.LinkAncillas
 import LGTLean.Reduction.LinkNet
 import LGTLean.Reduction.LinkNetDynamics
 import LGTLean.Reduction.LinkRelabelling

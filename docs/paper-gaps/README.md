@@ -644,6 +644,11 @@ Notes:
   sites the flux `j = 1` occurs in the fourth order, and the two Hamiltonians
   differ there. The bound on the flux by the triangle inequality at a vertex is
   formalized on arbitrary finite lattices.
+- `zcr12c_ancilla_cutoff.tex` (scope restriction, open): the hopping mediated at second order by
+  heavy fermions on the middles of the links (arXiv:1211.2241, lines 227–303 and 435–464) is
+  proved with an error for every site for bosons below a cutoff, on any finite lattice; the
+  bounds grow with the cutoff. The printed coefficients are correct. On an open chain the
+  counterterm leaves a potential at the two end vertices, which the source does not mention.
 - `zcr12_atomic_exchange.tex` (local correction, resolved): in the exchange
   Hamiltonian of atoms of spin one with the printed rates (arXiv:1204.6574, lines
   148–173), the electric energy has the coefficient `μ - Ω²/λ`, not `μ`, up to
