@@ -3437,7 +3437,8 @@ Stage 16, started:
   `LGT.Hypercubic.exists_gap_of_jump` (`Examples/{CubeOneLevel,CubeStuck,CubeTilt,CubeLayerPaths}.lean`,
   `Net/LayerSums.lean`), part of `LGT.Hypercubic.exists_phase_diagram`. The densities of the plaquettes and of the links
   jump together (`Examples/CubeDensities.lean`). On every large torus two levels are exponentially close at a field near
-  `h_c`, `LGT.Hypercubic.exists_close_levels` (`Examples/{CubeExponential,CubeWindow}.lean`, `Models/PureGauge/TwoFieldCut.lean`). **The curve `a ↦ h_c(a)` of these transitions, with a way around its
+  `h_c`, `LGT.Hypercubic.exists_close_levels` (`Examples/{CubeExponential,CubeWindow}.lean`, `Models/PureGauge/TwoFieldCut.lean`), and there is a uniform gap at all
+  fields at a distance of at least a constant times `1/L^d` from it, `LGT.Hypercubic.exists_rounding` (`Examples/CubeRounding.lean`). **The curve `a ↦ h_c(a)` of these transitions, with a way around its
   end**: `LGT.Hypercubic.exists_transition_line` (`Examples/TransitionLineDimensions.lean`), and for `d = 2`
   `LGT.GroupElement.exists_transition_line` (`Examples/TransitionLine.lean`).
   **One ground state with a gap on both sides of the line, in every dimension `d ≥ 2`**, for `d a > d (d - 1) / 2 b` and

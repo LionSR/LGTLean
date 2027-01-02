@@ -250,6 +250,7 @@ import LGTLean.Examples.CubeLevels
 import LGTLean.Examples.CubeOneLevel
 import LGTLean.Examples.CubePhaseDiagram
 import LGTLean.Examples.CubePhases
+import LGTLean.Examples.CubeRounding
 import LGTLean.Examples.CubeStuck
 import LGTLean.Examples.CubeTerms
 import LGTLean.Examples.CubeTilt

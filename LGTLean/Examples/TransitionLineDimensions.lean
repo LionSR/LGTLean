@@ -48,7 +48,7 @@ theorem exists_isTransition_of_le (hd : 2 ≤ d) : ∃ c : ℝ, 0 < c ∧ ∀ K 
     ∃ q₀ : ℕ, ∀ (G : Type*) [Group G] [Fintype G] [DecidableEq G], q₀ ≤ Fintype.card G →
     ∀ a b J : ℝ, 0 < b → 0 < J → max b J ≤ K * min b J → d * max b J / 2 ≤ a → a ≤ K * max b J →
     ∀ e : ℝ → ℝ, (∀ h, 0 ≤ h → IsEnergyDensity G d a b J h (e h)) →
-    ∃ h_c, IsTransition G d e a b J ε (c * (min b J / K ^ 2)) h_c := by
+    ∃ h_c, IsTransition G d e a b J ε (c * (min b J / K ^ 2)) (min b J) h_c := by
   obtain ⟨c, hc, H⟩ := exists_isTransition hd
   refine ⟨c, hc, fun K ε hK hε ↦ ?_⟩
   have hK2 : 1 ≤ K ^ 2 := one_le_pow₀ hK
@@ -108,7 +108,8 @@ theorem exists_transition_line (hd : 2 ≤ d) : ∃ c : ℝ, 0 < c ∧ ∀ K ε 
     ∃ (e : ℝ × ℝ → ℝ) (h_c : ℝ → ℝ),
       (∀ a h, 0 ≤ a → 0 ≤ h → IsEnergyDensity G d a b J h (e (a, h))) ∧
       (∀ a ∈ Set.Icc (d * m / 2) (K * m),
-        IsTransition G d (fun h ↦ e (a, h)) a b J ε (c * (min b J / K ^ 2)) (h_c a)) ∧
+        IsTransition G d (fun h ↦ e (a, h)) a b J ε (c * (min b J / K ^ 2)) (min b J)
+          (h_c a)) ∧
       (∀ a ∈ Set.Icc (d * m / 2) (K * m), ∀ a' ∈ Set.Icc (d * m / 2) (K * m),
         |h_c a' - h_c a| ≤ 2 * |a' - a| / (1 - 2 * ε)) ∧
       (K * m / 2 < h_c (K * m) ∧ h_c (K * m) < 2 * (K * m) ∧
@@ -142,12 +143,13 @@ theorem exists_transition_line (hd : 2 ≤ d) : ∃ c : ℝ, 0 < c ∧ ∀ K ε 
   have hpos : ∀ a ∈ Set.Icc (d * m / 2) (K * m), 0 ≤ a := fun a ha ↦
     le_trans (by positivity) ha.1
   have hex : ∀ a, ∃ h_c, a ∈ Set.Icc (d * m / 2) (K * m) →
-      IsTransition G d (fun h ↦ e (a, h)) a b J ε (c * (min b J / K ^ 2)) h_c := fun a ↦ by
-    by_cases ha : a ∈ Set.Icc (d * m / 2) (K * m)
-    · obtain ⟨h_c, h1⟩ := hq₁ G hG1 a b J hb hJ hbJ ha.1 ha.2 (fun h ↦ e (a, h))
-        fun h hh ↦ he' a h (hpos a ha) hh
-      exact ⟨h_c, fun _ ↦ h1⟩
-    · exact ⟨0, fun h ↦ absurd h ha⟩
+      IsTransition G d (fun h ↦ e (a, h)) a b J ε (c * (min b J / K ^ 2)) (min b J) h_c :=
+    fun a ↦ by
+      by_cases ha : a ∈ Set.Icc (d * m / 2) (K * m)
+      · obtain ⟨h_c, h1⟩ := hq₁ G hG1 a b J hb hJ hbJ ha.1 ha.2 (fun h ↦ e (a, h))
+          fun h hh ↦ he' a h (hpos a ha) hh
+        exact ⟨h_c, fun _ ↦ h1⟩
+      · exact ⟨0, fun h ↦ absurd h ha⟩
   choose h_c hh_c using hex
   refine ⟨e, h_c, he', hh_c, fun a ha a' ha' ↦ ?_, ?_, fun p hp ↦ ⟨hgap p hp, hdiff p hp⟩, hω⟩
   · have h1 := hh_c a ha

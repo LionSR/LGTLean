@@ -197,7 +197,9 @@ The steps are those of the list below, with these differences.
 
 **Two levels near `h_c` are exponentially close**, as in part C below: `LGT.Hypercubic.exists_close_levels` (`Examples/CubeExponential.lean`). *For every `δ > 0` and every even `L ≥ L₀(δ)` there is a field `h` with `|h - h_c| < δ` at which two levels are at most `E₀ + 6 (da + Db + J + dh) L^{2d+2} e^{-L/8}`.* The steps are those of part C. The intermediate densities are treated plane by plane (`Examples/CubeWindow.lean`): in each two-dimensional plane of cubes in a half slab the planar argument gives one phase up to a small part, except with at most the probability `3 L² e^{-L/8}`. Two planes next to each other are in the same phase, since a confined cube and a cube in the Higgs phase cannot have a common vertex. So one phase fills the torus. The steps after this hold on every finite lattice (`Models/PureGauge/TwoFieldCut.lean`).
 
-Not proved: a bound for `L₀(h)`, a lower bound for the distance of the two levels, and the exponent `L^{d-1}` that is expected for `d ≥ 3` from the area of a wall. For the latter the sizes of the components of the cubes that are off have to be compared with the volume that they enclose, without the restriction to planes.
+**The transition on a finite torus**: `LGT.Hypercubic.exists_rounding` (`Examples/CubeRounding.lean`), a clause of `LGT.Hypercubic.IsTransition`. *For every `δ > 0` and every even `L ≥ L₀(δ)` there is a field `h_L` with `|h_L - h_c| < δ` at which two levels are as close as above, and at every field `h ≥ 0` with `|h - h_L| ≥ s/(d L^d)` there is one ground state with a gap of at least `c s/K`.* Here `L₀` does not depend on `h`. The steps are those for `d = 2` (`Examples/TwoFieldRounding.lean`) and hold on every finite lattice, `LGT.TwoFieldCut.exists_slope_of_crossing`.
+
+Not proved: a value for `L₀(δ)`, a lower bound for the distance of the two levels, and the exponent `L^{d-1}` that is expected for `d ≥ 3` from the area of a wall. For the latter the sizes of the components of the cubes that are off have to be compared with the volume that they enclose, without the restriction to planes.
 
 ### Step 3 as a list of inequalities
 

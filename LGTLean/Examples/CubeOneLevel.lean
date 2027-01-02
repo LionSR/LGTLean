@@ -17,6 +17,7 @@ as in the Higgs regime.
 * `LGT.Hypercubic.hasGap_of_slope`: one ground state with a gap `g`, if the difference of the lowest
   energies for `h` and for a field at the distance `λ` is that of one phase, up to `λ V / 64`, with
   `V = d (2ℓ)^d` the number of the links.
+* `LGT.Hypercubic.exists_gap_of_slope`: the same for groups of large order, with the numbers chosen.
 * `LGT.Hypercubic.exists_gap_of_jump`: **for a group of large order and every `h ≠ h_c` there is one
   ground state with a gap of at least `c s / K` on all tori of even size `2 ℓ ≥ L₀(h)`.** The number
   `c` depends on `d` only.
@@ -183,6 +184,50 @@ theorem exists_slope {G : Type*} [Group G] [Fintype G] [DecidableEq G] (hd : 2 �
     rw [h13]
     linarith
 
+/-- **One ground state with a gap from the slope of the energy**, for groups of large order, with a
+gap of at most `c s / K`. The number `c` depends on `d` only. -/
+theorem exists_gap_of_slope (hd : 2 ≤ d) : ∃ c : ℝ, 0 < c ∧ ∀ K : ℝ, 1 ≤ K → ∃ q₀ : ℕ,
+    ∀ (G : Type*) [Group G] [Fintype G] [DecidableEq G], q₀ ≤ Fintype.card G →
+    ∀ s a b J : ℝ, 0 < s → s ≤ a → s ≤ b → s ≤ J → a ≤ K * s → J ≤ K * s →
+    s ≤ K * (d * a - squaresPerVertex d * b) → ∀ g h lam : ℝ, 0 < g → g ≤ c * (s / K) →
+    0 ≤ h → 0 ≤ lam → ∀ κ : Bool, 0 ≤ h + (bif κ then lam else -lam) → ∀ (ℓ : ℕ) [NeZero ℓ],
+    64 * g ≤ lam * (d * (2 * ℓ) ^ d) →
+    ∀ (E₀ E₁ : ℝ) (f f' : EuclideanSpace ℂ (Link (2 * ℓ) d → G)),
+      IsLowestTwoField (hypercubicTorus (2 * ℓ) d) (hypercubicSquares (2 * ℓ) d) a b J h E₀ f →
+      IsLowestTwoField (hypercubicTorus (2 * ℓ) d) (hypercubicSquares (2 * ℓ) d) a b J
+        (h + bif κ then lam else -lam) E₁ f' →
+      E₀ + (bif κ then lam * (d * (2 * ℓ) ^ d) else 0) ≤ E₁ + lam * (d * (2 * ℓ) ^ d) / 64 →
+      HasGapTwoField G (hypercubicTorus (2 * ℓ) d) (hypercubicSquares (2 * ℓ) d) a b J h g := by
+  obtain ⟨t, v, ht, ht1, hv, hv1, huv, hv2, hu2⟩ := exists_numbers d
+  obtain ⟨T, hT, c₀, hc₀, H⟩ := exists_offBound hd ht ht1
+  refine ⟨1 / (32 * T), by positivity, fun K hK ↦ ⟨⌈(K * K) ^ 8 / c₀⌉₊, fun G _ _ _ hG s a b J hs
+    hsa hsb hsJ haK hJK hab g h lam hg0 hg hh hlam κ hh' ℓ _ hL E₀ E₁ f f' hf hf' hsl ↦ ?_⟩⟩
+  have hK0 : 0 < K := by linarith
+  have hμ : 0 < s / K := div_pos hs hK0
+  have hμs : s / K ≤ s := div_le_self hs.le hK
+  have hKs : K * K * (s / K) = K * s := by field_simp
+  have hKq : (K * K) ^ 8 ≤ c₀ * Fintype.card G := by
+    rw [← div_le_iff₀' hc₀]
+    exact (Nat.le_ceil _).trans (Nat.cast_le.2 hG)
+  have hexp : Real.exp (-1) ≤ Real.exp (-(16 * (g * (2 * (T / (s / K)))))) := by
+    refine Real.exp_le_exp.2 (neg_le_neg ?_)
+    calc 16 * (g * (2 * (T / (s / K)))) ≤ 16 * (1 / (32 * T) * (s / K) * (2 * (T / (s / K)))) := by
+          gcongr
+      _ = 1 := by field_simp; norm_num
+  have hoff := H G (K * K) (one_le_mul_of_one_le_of_one_le hK hK) hKq (h := h) hμ (hμs.trans hsa)
+    (hμs.trans hsb) (hμs.trans hsJ) (hKs ▸ haK) (hKs ▸ hJK) hh (fun _ ↦ True) (fun τ hτ ↦ by
+      cases τ with
+      | order =>
+        refine ⟨false, trivial, ?_⟩
+        rw [div_le_iff₀' hK0]
+        change s ≤ K * (d * a + J - (squaresPerVertex d * b + J))
+        linarith
+      | confined => exact absurd rfl (hτ false trivial)
+      | higgs => exact absurd rfl (hτ true trivial)) ℓ
+  exact hasGap_of_slope (hd := hd) (div_pos hT hμ) (hs.trans_le hsa) (hs.le.trans hsb)
+    (hs.trans_le hsJ) hh (by positivity) hv hv1 huv hg0 (hv2.trans hexp) (hu2.trans hexp)
+      (hoff.mono fun m hm _ ↦ hm.mono fun r hr _ ↦ hr) hlam κ hh' rfl hL hf hf' hsl
+
 /-- **One ground state with a gap at every field `h ≠ h_c`**, on all tori `(ℤ/2ℓ)^d` of large even
 size, if the slope of the energy per vertex jumps at `h_c`. The number `c` depends on `d` only. -/
 theorem exists_gap_of_jump (hd : 2 ≤ d) : ∃ c : ℝ, 0 < c ∧ ∀ K : ℝ, 1 ≤ K → ∃ q₀ : ℕ,
@@ -195,37 +240,17 @@ theorem exists_gap_of_jump (hd : 2 ≤ d) : ∃ c : ℝ, 0 < c ∧ ∀ K : ℝ, 
     ∀ h, 0 ≤ h → h ≠ h_c → ∃ L₀ : ℕ, ∀ (ℓ : ℕ) [NeZero ℓ], L₀ ≤ 2 * ℓ →
       HasGapTwoField G (hypercubicTorus (2 * ℓ) d) (hypercubicSquares (2 * ℓ) d) a b J h
         (c * (s / K)) := by
-  obtain ⟨t, v, ht, ht1, hv, hv1, huv, hv2, hu2⟩ := exists_numbers d
-  obtain ⟨T, hT, c₀, hc₀, H⟩ := exists_offBound hd ht ht1
-  refine ⟨1 / (32 * T), by positivity, fun K hK ↦ ⟨⌈(K * K) ^ 8 / c₀⌉₊, fun G _ _ _ hG s a b J hs
-    hsa hsb hsJ haK hJK hab e h_c he hc hj1 hj2 h hh hne ↦ ?_⟩⟩
-  have hK0 : 0 < K := by linarith
-  have hμ : 0 < s / K := div_pos hs hK0
-  have hμs : s / K ≤ s := div_le_self hs.le hK
-  have hKs : K * K * (s / K) = K * s := by field_simp
-  have hKq : (K * K) ^ 8 ≤ c₀ * Fintype.card G := by
-    rw [← div_le_iff₀' hc₀]
-    exact (Nat.le_ceil _).trans (Nat.cast_le.2 hG)
-  set g := 1 / (32 * T) * (s / K) with hg
-  have hg0 : 0 < g := by positivity
-  have hgσ : 16 * (g * (2 * (T / (s / K)))) = 1 := by rw [hg]; field_simp; norm_num
-  obtain ⟨κ, lam, hlam, hh', L₀, hL₀⟩ := exists_slope (g := g) hd he hc hj1 hj2 hh hne
+  obtain ⟨c, hc, H⟩ := exists_gap_of_slope hd
+  refine ⟨c, hc, fun K hK ↦ ?_⟩
+  obtain ⟨q₀, hq₀⟩ := H K hK
+  refine ⟨q₀, fun G _ _ _ hG s a b J hs hsa hsb hsJ haK hJK hab e h_c he hc0 hj1 hj2 h hh hne ↦ ?_⟩
+  have hg0 : 0 < c * (s / K) := by positivity
+  obtain ⟨κ, lam, hlam, hh', L₀, hL₀⟩ := exists_slope (g := c * (s / K)) hd he hc0 hj1 hj2 hh hne
   refine ⟨L₀, fun ℓ _ hℓ ↦ ?_⟩
   obtain ⟨h1, E₀, E₁, f, f', hf, hf', hsl⟩ := hL₀ (2 * ℓ) hℓ
-  have hoff := H G (K * K) (one_le_mul_of_one_le_of_one_le hK hK) hKq (h := h) hμ (hμs.trans hsa)
-    (hμs.trans hsb) (hμs.trans hsJ) (hKs ▸ haK) (hKs ▸ hJK) hh (fun _ ↦ True) (fun τ hτ ↦ by
-      cases τ with
-      | order =>
-        refine ⟨false, trivial, ?_⟩
-        rw [div_le_iff₀' hK0]
-        change s ≤ K * (d * a + J - (squaresPerVertex d * b + J))
-        linarith
-      | confined => exact absurd rfl (hτ false trivial)
-      | higgs => exact absurd rfl (hτ true trivial)) ℓ
-  exact hasGap_of_slope (hd := hd) (div_pos hT hμ) (hs.trans_le hsa) (hs.le.trans hsb)
-    (hs.trans_le hsJ) hh (by positivity) hv hv1 huv hg0 (by rwa [hgσ]) (by rwa [hgσ])
-      (hoff.mono fun m hm _ ↦ hm.mono fun r hr _ ↦ hr) hlam.le κ hh' (by push_cast; rfl) h1 hf hf'
-        hsl
+  push_cast at h1 hsl
+  exact hq₀ G hG s a b J hs hsa hsb hsJ haK hJK hab _ h lam hg0 le_rfl hh hlam.le κ hh' ℓ h1 E₀ E₁
+    f f' hf hf' hsl
 
 end LGT.Hypercubic
 
