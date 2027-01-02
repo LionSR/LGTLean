@@ -445,6 +445,18 @@ theorem isTop_dress {V E P : Type*} [DecidableEq V] [DecidableEq E] [DecidableEq
   rw [MatterVariables.op_dress, show l * Ω (MatterVariables.dress Λ U) =
     (l • Ω) (MatterVariables.dress Λ U) from rfl, ← hl, eventMatrix_mulVec, MatterVariables.linkOp]
 
+/-- The weight of a closed history as that of the circle. -/
+theorem slabLaw_eq_slabWeight (hd : 2 ≤ d) {σ a b J h : ℝ} {m r : ℕ} [NeZero m] [NeZero r]
+    (g : Hist G d ℓ m r) : CircleLaw.slabLaw σ (Squares.rate a J)
+      (pot (hypercubicSquares (2 * ℓ) d) b h) r g = slabWeight σ a b J h g := by
+  have hr0 : (r : ℝ) ≠ 0 := Nat.cast_ne_zero.2 (NeZero.ne r)
+  have hk : (linkDegree d : ℝ) ≠ 0 := Nat.cast_ne_zero.2 (by unfold linkDegree; omega)
+  have h5 : Real.exp (σ * h / (r * linkDegree d)) ^ linkDegree d = Real.exp (σ * h / r) := by
+    rw [← Real.exp_natCast_mul]
+    congr 1
+    field_simp
+  rw [slabLaw_eq hd, slabWeight, histWeight_eq_law, h5]
+
 /-- **The total weight of the closed histories**, for short steps. -/
 theorem eventually_total_le (hd : 2 ≤ d) {σ a b J h l : ℝ} (hσ : 0 < σ) (ha : 0 < a) (hJ : 0 < J)
     {Ω : (Link (2 * ℓ) d → G) → ℝ} (hΩ : ∀ g, 0 < Ω g)
@@ -458,18 +470,9 @@ theorem eventually_total_le (hd : 2 ≤ d) {σ a b J h l : ℝ} (hσ : 0 < σ) (
       ((isTop_dress (hypercubicSquares (2 * ℓ) d) hΩ hl).scale σ) one_pos
   filter_upwards [h1] with r h2 hr
   have h3 := (abs_le.1 h2).2
-  have hr0 : (r : ℝ) ≠ 0 := Nat.cast_ne_zero.2 (NeZero.ne r)
-  have hk : (linkDegree d : ℝ) ≠ 0 := Nat.cast_ne_zero.2 (by unfold linkDegree; omega)
-  have h4 : ∀ g : Hist G d ℓ m r, CircleLaw.slabLaw σ (Squares.rate a J)
-      (pot (hypercubicSquares (2 * ℓ) d) b h) r g = slabWeight σ a b J h g := fun g ↦ by
-    have h5 : Real.exp (σ * h / (r * linkDegree d)) ^ linkDegree d = Real.exp (σ * h / r) := by
-      rw [← Real.exp_natCast_mul]
-      congr 1
-      field_simp
-    rw [slabLaw_eq hd, slabWeight, histWeight_eq_law, h5]
   change Real.log (∑ g : Hist G d ℓ m r, CircleLaw.slabLaw σ (Squares.rate a J)
     (pot (hypercubicSquares (2 * ℓ) d) b h) r g) - _ ≤ _ at h3
-  rw [sum_congr rfl fun g _ ↦ h4 g] at h3
+  rw [sum_congr rfl fun g _ ↦ slabLaw_eq_slabWeight hd g] at h3
   set Z := ∑ g : Hist G d ℓ m r, slabWeight σ a b J h g with hZ
   have hX : (0 : ℝ) < Fintype.card (Link (2 * ℓ) d ⊕ (Fin d → ZMod (2 * ℓ)) → G) :=
     Nat.cast_pos.2 Fintype.card_pos
