@@ -6,11 +6,28 @@ Authors: LGTLean contributors
 import LGTLean.Net.AxisComparison
 
 /-!
-# Absolute normalizations from the two axes
+# The pressure of the quantum Potts model on the two coupling axes
 
-The logarithm of the untwisted partition function has constant term
-zero at vanishing electric coupling and log(q) at vanishing magnetic
-coupling. Use the one-site and broken-bond estimates for the two axes.
+Let `K` be a finite commutative group and `Z_M(a, b) = tr e^{M H}` the trace without twists of the
+quantum Potts model on `(ℤ/M)²` with spins in `K`, with the spatial coupling `a` and the single-site
+coupling `b`. `LGT.SpaceTime.cellPressure K M a b` is `log Z_M(a, b) / M³`. This file shows, for
+large `M`,
+
+`|log Z_M(a, b) - p M³ - log z| ≤ e^{-M / 64}`
+
+in the two cases where the model has a single term: `a = 0`, `b ≥ 1` with `p = b`, `z = 1`, and
+`b = 0`, `a ≥ 1` with `p = 2 a`, `z = |K|`. The number `z` is the number of the ground states. On
+the first axis the largest eigenvalue of `H` is `b M²` and is simple, on the second it is `2 a M²`
+with the `|K|` constant configurations as eigenvectors.
+
+## Main definitions
+
+* `LGT.SpaceTime.AxisEstimate K a b p z`: the estimate above for all sufficiently large `M`.
+
+## Main results
+
+* `LGT.SpaceTime.axisEstimate_site`, `LGT.SpaceTime.axisEstimate_bond`: the two axes.
+* `LGT.SpaceTime.AxisEstimate.tendsto`: the pressure tends to `p`.
 -/
 
 open Filter Topology Finset Matrix
@@ -24,16 +41,19 @@ open PottsTrace
 
 variable {K : Type*} [CommGroup K] [Fintype K] [DecidableEq K]
 
+/-- For `0 < c < d`, `C M^p e^{-M / c} ≤ e^{-M / d}` for all large `M`. -/
 theorem eventually_exp_div_le {c d : ℝ} (hc : 0 < c) (h : c < d) (C : ℝ) (p : ℕ) :
     ∀ᶠ M : ℕ in atTop, C * (M : ℝ) ^ p * Real.exp (-(M : ℝ) / c) ≤
       Real.exp (-(M : ℝ) / d) := by
   filter_upwards [eventually_mul_pow_le (one_div_lt_one_div_of_lt hc h) C p] with M hM
   simpa only [one_div, ← div_eq_inv_mul, neg_div] using hM
 
+/-- For `0 < c < d`, `C e^{-M / c} ≤ e^{-M / d}` for all large `M`. -/
 theorem eventually_exp_const_le {c d : ℝ} (hc : 0 < c) (h : c < d) (C : ℝ) :
     ∀ᶠ M : ℕ in atTop, C * Real.exp (-(M : ℝ) / c) ≤ Real.exp (-(M : ℝ) / d) := by
   simpa only [pow_zero, mul_one] using eventually_exp_div_le hc h C 0
 
+/-- For `c, x > 0`, `e^{-M / c} ≤ x` for all large `M`. -/
 theorem eventually_exp_small {c x : ℝ} (hc : 0 < c) (hx : 0 < x) :
     ∀ᶠ M : ℕ in atTop, Real.exp (-(M : ℝ) / c) ≤ x := by
   filter_upwards [(tendsto_natCast_atTop_atTop (R := ℝ)).eventually
@@ -64,7 +84,8 @@ private theorem normalized_sum {X : Type*} [Fintype X] [DecidableEq X] {H : Matr
   rw [hH.trace_exp_smul, mul_sum]
   exact sum_congr rfl fun i _ ↦ by rw [← Real.exp_add]; congr 1; ring
 
-/-- Control the constant term after subtracting the bulk pressure. -/
+/-- For all large `M`, the trace `Z_M(a, b)` without twists satisfies
+`|log Z_M(a, b) - p M³ - log z| ≤ e^{-M / 64}`. -/
 def AxisEstimate (K : Type*) [CommGroup K] [Fintype K] [DecidableEq K]
     (a b p z : ℝ) : Prop :=
   ∀ᶠ M : ℕ in atTop, ∀ [NeZero M],
@@ -76,6 +97,8 @@ private theorem eventually_axis_error {s : ℝ} (hs : 1 ≤ s) (C : ℝ) :
   filter_upwards [eventually_mul_pow_le (show 1 / 64 < s by linarith) (4 * C) 2] with M h
   convert h using 1 <;> ring_nf
 
+/-- Without the spatial coupling, `a = 0`, and for `b ≥ 1`: the pressure is `b` and the ground state
+is unique. -/
 theorem axisEstimate_site (K : Type*) [CommGroup K] [Fintype K] [DecidableEq K]
     {b : ℝ} (hb : 1 ≤ b) : AxisEstimate K 0 b b 1 := by
   filter_upwards [eventually_axis_error hb (Fintype.card K),
@@ -92,6 +115,8 @@ theorem axisEstimate_site (K : Type*) [CommGroup K] [Fintype K] [DecidableEq K]
   apply axis_log_bound hZ zero_lt_one (by positivity) (by linarith only [he, h1])
   rwa [one_mul]
 
+/-- Without the single-site coupling, `b = 0`, and for `a ≥ 1`: the pressure is `2 a` and there are
+`|K|` ground states. -/
 theorem axisEstimate_bond (K : Type*) [CommGroup K] [Fintype K] [DecidableEq K]
     {a : ℝ} (ha : 1 ≤ a) : AxisEstimate K a 0 (2 * a) (Fintype.card K) := by
   filter_upwards [eventually_axis_error ha (2 * Fintype.card K),
@@ -111,6 +136,8 @@ theorem axisEstimate_bond (K : Type*) [CommGroup K] [Fintype K] [DecidableEq K]
     M ^ 2 * 2 * (Fintype.card K * Real.exp (-(M * a))) by ring]
   exact h
 
+/-- Under `AxisEstimate K a b p z` the pressure `log Z_M / M³` tends to `p` along every sequence of
+sizes that tends to infinity. -/
 theorem AxisEstimate.tendsto {a b p z : ℝ} (h : AxisEstimate K a b p z)
     {L : ℕ → ℕ} [∀ n, NeZero (L n)] (hL : Tendsto L atTop atTop) :
     Tendsto (fun n ↦ cellPressure K (L n) a b) atTop (𝓝 p) := by

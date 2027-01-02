@@ -8,17 +8,19 @@ import LGTLean.Examples.Z2Square.ChargeEnergy
 /-!
 # Four nearly equal levels for every distribution of static charges
 
-`H = κ Σ_e (1 - X_e) - 2|β| Σ_p W_p - J Σ_v A_v` on the `L × L` torus, for `0 < κ < l |β|`, `l` the
-critical value. Let `s` be static charges with `Π_v s_v = 1`. The states with these charges are
-spanned by four classes, given by the values of the 't Hooft loops around the torus
-(`LGT.Z2.iSup_chargeClass`), and `H` preserves each of them. **The lowest levels of the four classes
-differ by at most `C e^{-c L}`, and in every class all other levels are at least `g` higher**, with
-the same constants for all large `L`, all charges, also with a positive density, and all `J`
-(`LGT.Z2.exists_chargeLevels`). Without charges these are the four levels of the topological order.
+Consider `H = κ Σ_e (1 - X_e) - 2|β| Σ_p W_p - J Σ_v A_v` on the `L × L` torus, where `A_v` is the
+product of the `X_e` at the vertex `v` and static charges `s` are given eigenvalues
+`A_v = s_v = ±1`, for `0 < κ < l |β|`, `l` the critical value. Let `s` be static charges with
+`Π_v s_v = 1`. The states with these charges are spanned by four classes, given by the values of
+the 't Hooft loops around the torus (`LGT.Z2.iSup_chargeClass`), and `H` preserves each of them.
+**The lowest levels of the four classes differ by at most `C e^{-c L}`, and in every class all
+other levels are at least `g` higher**, with the same constants for all large `L`, all charges,
+also with a positive density, and all `J` (`LGT.Z2.exists_chargeLevels`). Without charges these
+are the four levels of the topological order.
 
-*Proof.* The gap is `LGT.Z2.exists_chargeClass_gap`. The energy is a sum of `3 L²` local terms. The
-means of each of them in the lowest states of two classes differ by an exponentially small amount,
-since the charges are the same (`LGT.Z2.exists_inner_sub_le_of_hasSignedMeans`).
+*Proof.* The gap is `LGT.Z2.exists_chargeClass_gap`. The energy is a sum of `3 L²` local terms.
+The means of each of them in the lowest states of two classes differ by an exponentially small
+amount, since the charges are the same (`LGT.Z2.exists_inner_sub_le_of_hasSignedMeans`).
 
 **Limits.** Nothing is said about how the levels of different distributions of charges compare,
 about `κ ≥ l |β|`, or about a second field.
@@ -38,7 +40,10 @@ namespace LGT.Z2
 
 open GroupElement Ising
 
-/-- **The lowest levels of the classes are exponentially close**, for the same charges. -/
+/-- **The lowest levels of the classes are exponentially close**, for the same charges: let the
+finite criterion for the decay of the correlations of the dual Ising model hold at `(a, β)`. The
+lowest energies in two classes, given by values `w`, `w'` of the 't Hooft loops, differ by at most
+`C e^{-c L}` on all large tori, for all charges and all `J`. -/
 theorem exists_classLevels_sub_le {a β : ℝ} (ha : 0 ≤ a) (hβ : β < 0)
     (h : HasFiniteCriterion a β) : ∃ (C c : ℝ) (L₀ : ℕ), 0 < C ∧ 0 < c ∧
       ∀ (L : ℕ) [NeZero L], L₀ ≤ L → ∀ (J : ℝ) (s : ZMod L × ZMod L → ℤˣ) (w w' : ℤˣ × ℤˣ)

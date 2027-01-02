@@ -8,14 +8,35 @@ import LGTLean.Examples.IsingBoundary.PhysicalGap
 import LGTLean.Examples.Z2Square.LocalIndistinguishability
 
 /-!
-# Projection time in the physical untwisted sector
+# The imaginary time needed to reach the lowest state of the gauge theory
 
-The vector below is obtained by evolving the constant dual vector in
-imaginary time and returning to the links. We bound its infidelity to
-any representative of the physical ground line. A scalar shift of the
-energy has no effect after normalization. This estimates the exact
-projection time and makes no claim here about implementing a single
-step of the evolution.
+The ℤ₂ lattice gauge theory on the `L × L` torus has the Hamiltonian `a ∑_ℓ (1 − X_ℓ) − b ∑_p W_p`,
+the sums being over links and plaquettes (`(couplings a b).interaction.hamiltonian`). The space
+`chargeClass L 1 1` consists of the states without static charges on which the 't Hooft loops along
+both noncontractible cycles act as `1`; it is called the untwisted sector. `stateInner L` is the
+inner product for which the link configurations are orthonormal, and `IsSectorGround L a b 1 ψ` says
+that `ψ` is a lowest state of the untwisted sector.
+
+On the untwisted sector the gauge Hamiltonian is unitarily equivalent, up to an additive constant,
+to the transverse-field Ising Hamiltonian `H = a ∑_{⟨x,y⟩} (1 − Z_x Z_y) + b ∑_x (1 − X_x)` of the
+periodic square `(ℤ/L)²` on functions that are even under the flip of all spins.
+`periodicMatrix L a b` is the matrix `M = −H`. `untwistedLift f` is the state of the gauge theory
+that corresponds to a real function `f` of the dual spins. Let `φ` be the lift of `e^{T M} 1`, the
+constant function evolved in imaginary time `T`. There is `c > 0` such that for
+`T ≥ (L² + u) L³⁸/(c b)` the normalized squared overlap of `φ` with every lowest state `ψ` of the
+untwisted sector is at least `1/(1 + e^{−2u})`. The statement is about the exact evolution
+`e^{T M}`, and not about the cost of implementing it.
+
+## Main definitions
+
+* `LGT.Z2.untwistedLift`: the state of the gauge theory for a function of the dual spins.
+
+## Main results
+
+* `LGT.Z2.lift_inner`: overlaps of lifts.
+* `LGT.Z2.lift_ground_line`: a lowest state of the untwisted sector is a multiple of the lift of the
+  Ising ground state.
+* `LGT.Z2.polynomial_untwisted_projection`: the bound on the overlap.
 -/
 
 open Matrix Finset
@@ -32,11 +53,14 @@ variable {L : ℕ} [NeZero L]
 local notation "𝓗" => StateSpace (ZMod L × ZMod L) ((ZMod L × ZMod L) × Bool)
 local notation "𝕌" => (Fin 2 → ZMod L) → Multiplicative (ZMod 2)
 
-/-- The physical representative of a real dual vector. -/
+/-- The state of the gauge theory in the untwisted sector that corresponds, under the duality map,
+to the real function `f` of the dual spins. -/
 def untwistedLift (f : 𝕌 → ℝ) : 𝓗 :=
   torusDualityMap 1 (dualFourierEquiv.symm (fun U ↦ (f U : ℂ)))
 
 variable (L) in
+/-- There is `N > 0` such that for real functions `f` and `g` of the dual spins, `f` being even
+under the flip of all spins, the overlap of their lifts has absolute value `N |⟨f, g⟩|`. -/
 theorem lift_inner : ∃ N : ℝ, 0 < N ∧ ∀ f g : 𝕌 → ℝ,
     (∀ x, f (flipAll x) = f x) →
     ‖stateInner L (untwistedLift f) (untwistedLift g)‖ = N * |f ⬝ᵥ g| := by
@@ -55,6 +79,8 @@ theorem lift_inner : ∃ N : ℝ, 0 < N ∧ ∀ f g : 𝕌 → ℝ,
   simp only [Complex.star_def, Complex.conj_ofReal, ← Complex.ofReal_mul,
     ← Complex.ofReal_sum, Complex.norm_real, Real.norm_eq_abs, abs_mul, abs_of_pos hN, dotProduct]
 
+/-- For `b > 0`, every lowest state of the untwisted sector is a nonzero complex multiple of the
+lift of the normalized ground state of the dual Ising model. -/
 theorem lift_ground_line {a b : ℝ} (hb : 0 < b)
     {i : 𝕌} (hi : ∀ j, (isHermitian_twistedMatrix (l := L) (fun _ ↦ 1) a b).eigenvalues j ≤
       (isHermitian_twistedMatrix (l := L) (fun _ ↦ 1) a b).eigenvalues i)
@@ -99,9 +125,10 @@ private theorem lift_fidelity {v u : 𝕌 → ℝ} {D : ℝ} {c : ℂ} (hc : c �
   refine ⟨by positivity, ?_⟩
   linarith only [mul_le_mul_of_nonneg_left h (show 0 ≤ ‖c‖ ^ 2 * N ^ 2 by positivity)]
 
-/-- The state after imaginary time T belongs to the physical sector
-with trivial winding and charges. Its normalized squared overlap with
-any lowest state of that class is at least 1/(1+exp(−2u)). -/
+/-- **Projection time.** There is `c > 0` such that for all `L ≥ 1`, `a ≥ 0`, `b > 0`, every lowest
+state `ψ` of the untwisted sector, `u ≥ 0` and `T ≥ (L² + u) L³⁸/(c b)`, the lift `φ` of `e^{T M} 1`
+lies in the untwisted sector, is not orthogonal to `ψ` and satisfies
+`|⟨ψ, ψ⟩| |⟨φ, φ⟩| ≤ (1 + e^{−2u}) |⟨ψ, φ⟩|²`. -/
 theorem polynomial_untwisted_projection : ∃ c : ℝ, 0 < c ∧ ∀ (L : ℕ) [NeZero L],
     ∀ a b : ℝ, 0 ≤ a → 0 < b → ∀ ψ, IsSectorGround L a b 1 ψ →
       ∀ u T : ℝ, 0 ≤ u → ((L : ℝ) ^ 2 + u) * (L : ℝ) ^ 38 / (c * b) ≤ T →

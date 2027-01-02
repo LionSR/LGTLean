@@ -8,9 +8,25 @@ import LGTLean.Models.Orbifold.PolarEstimate
 /-!
 # The derivative of the potential of an orbifold link near its zero set
 
-Traces of the defect `Z Zᴴ - 1`, the expansion `2 Re (det Z - 1) = Tr (Z Zᴴ - 1) + O(V)`, and the
-derivative of the potential `V = ‖Z Zᴴ - 1‖² + κ |det Z - 1|²` up to errors of order `V`
-(`LGT.Orbifold.exists_fderiv_bounds`).
+For a complex `N × N` matrix `Z` let `V(Z) = ‖Z Zᴴ - 1‖² + κ |det Z - 1|²` be the potential of an
+orbifold link (`linkPotential κ`, Frobenius norm), `defect Z = Z Zᴴ - 1`, and
+`⟨A, B⟩ = Re Tr (Aᴴ B)` (`inn`, all in `LinkPotential.lean`). For `κ > 0` the zero set of `V` is
+`SU(N)`. The main theorem gives, for `κ > 0`, a constant `a` depending on `N` and `κ` only, such
+that for `‖Z Zᴴ - 1‖ ≤ 1`, up to errors of size `a V(Z)` (times `‖Y‖` in the first line),
+
+* `DV(Z)[Y] ≈ 4 ⟨(Z Zᴴ - 1) Z, Y⟩ + 2 κ (Re (det Z - 1) ⟨Z, Y⟩ + Im (det Z - 1) ⟨i Z, Y⟩)`,
+* `DV(Z)[Z] ≈ (8 + 2 κ N) Re (det Z - 1)` and `DV(Z)[i Z] ≈ 2 κ N Im (det Z - 1)`,
+* `Tr (Z Zᴴ - 1) ≈ 2 Re (det Z - 1)`.
+
+These relations recover the displacement of `Z` from `SU(N)` from the derivative of `V`
+(`LinkCertificate.lean`). The last one is the expansion of `|det Z|² = det (1 + (Z Zᴴ - 1))` to
+second order.
+
+## Main results
+
+* `LGT.Orbifold.exists_det_one_add_bound`: `Re det (1 + P) = 1 + Re Tr P + O(‖P‖²)` for `‖P‖ ≤ 1`.
+* `LGT.Orbifold.exists_trace_defect_bound`: the trace of the defect to second order.
+* `LGT.Orbifold.exists_fderiv_bounds`: the four estimates above.
 -/
 
 open Matrix
@@ -89,6 +105,7 @@ theorem norm_sq_le (Z : Matrix n n ℂ) :
   rw [← inn_self, inn_self_eq, norm_one_sq]
   linarith [abs_trace_defect_le Z, le_abs_self (trace (defect Z)).re]
 
+/-- If `‖Z Zᴴ - 1‖ ≤ 1`, then `‖Z‖ ≤ ‖1‖ + 1 = √N + 1`. -/
 theorem norm_le_of_defect_le_one {Z : Matrix n n ℂ} (hZ : ‖defect Z‖ ≤ 1) :
     ‖Z‖ ≤ ‖(1 : Matrix n n ℂ)‖ + 1 := by
   have h := norm_sq_le Z
@@ -109,6 +126,8 @@ theorem norm_defect_mul_sq_ge (Z : Matrix n n ℂ) :
 
 /-! ### The determinant to second order -/
 
+/-- There is a constant `C`, depending on `N` only, with `|Re det (1 + P) - 1 - Re Tr P| ≤ C ‖P‖²`
+for `‖P‖ ≤ 1`. -/
 theorem exists_det_one_add_bound (n : Type*) [Fintype n] [DecidableEq n] :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ P : Matrix n n ℂ, ‖P‖ ≤ 1 →
       |(det (1 + P)).re - 1 - (trace P).re| ≤ C * ‖P‖ ^ 2 := by
@@ -151,7 +170,8 @@ theorem exists_det_one_add_bound (n : Type*) [Fintype n] [DecidableEq n] :
   rw [sub_zero, hd, hfg P hP, hfg 0 (by simp)] at h
   simpa [g] using h
 
-/-- `|2 Re (det Z - 1) - Tr (Z Zᴴ - 1)|` is of second order. -/
+/-- There is a constant `C`, depending on `N` only, such that for `‖Z Zᴴ - 1‖ ≤ 1`,
+`|Re Tr (Z Zᴴ - 1) - 2 Re (det Z - 1)| ≤ C ‖Z Zᴴ - 1‖² + |det Z - 1|²`. -/
 theorem exists_trace_defect_bound (n : Type*) [Fintype n] [DecidableEq n] :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ Z : Matrix n n ℂ, ‖defect Z‖ ≤ 1 →
       |(trace (defect Z)).re - 2 * (Z.det - 1).re| ≤ C * ‖defect Z‖ ^ 2 + ‖Z.det - 1‖ ^ 2 := by
@@ -170,6 +190,8 @@ theorem exists_trace_defect_bound (n : Type*) [Fintype n] [DecidableEq n] :
 
 /-! ### The derivative of the potential near its zero set -/
 
+/-- The derivative of the potential:
+`DV(Z)[Y] = 4 ⟨(Z Zᴴ - 1) Z, Y⟩ + 2 κ Re ((det Z - 1)‾ · D det(Z)[Y])`. -/
 theorem fderiv_linkPotential (κ : ℝ) (Z Y : Matrix n n ℂ) :
     fderiv ℝ (linkPotential κ) Z Y = 4 * inn (defect Z * Z) Y +
       κ * (2 * (star (Z.det - 1) * fderiv ℝ (det : Matrix n n ℂ → ℂ) Z Y).re) := by
@@ -189,17 +211,22 @@ theorem re_star_mul_trace (u : ℂ) (Z Y : Matrix n n ℂ) :
   rw [h, inn]
   simp [Complex.mul_re]
 
+/-- The square of the defect is bounded by the potential, for `κ ≥ 0`. -/
 theorem defect_sq_le {κ : ℝ} (hκ : 0 ≤ κ) (Z : Matrix n n ℂ) :
     ‖defect Z‖ ^ 2 ≤ linkPotential κ Z := by unfold linkPotential; nlinarith [sq_nonneg ‖Z.det - 1‖]
 
+/-- `|det Z - 1|² ≤ κ⁻¹ V(Z)` for `κ > 0`. -/
 theorem det_sub_one_sq_le {κ : ℝ} (hκ : 0 < κ) (Z : Matrix n n ℂ) :
     ‖Z.det - 1‖ ^ 2 ≤ κ⁻¹ * linkPotential κ Z := by
   rw [← div_eq_inv_mul, le_div_iff₀ hκ]
   unfold linkPotential
   nlinarith [sq_nonneg ‖defect Z‖]
 
-/-- Near `SU(N)` the derivative of the potential is, up to an error of the order of the potential,
-an explicit linear function of `(Z Zᴴ - 1) Z` and `det Z - 1`. -/
+/-- **The derivative of the potential near `SU(N)`.** For `κ > 0` there is `a ≥ 0` such that,
+whenever `‖Z Zᴴ - 1‖ ≤ 1`: the derivative `DV(Z)[Y]` differs from
+`4 ⟨(Z Zᴴ - 1) Z, Y⟩ + 2 κ (Re (det Z - 1) ⟨Z, Y⟩ + Im (det Z - 1) ⟨i Z, Y⟩)` by at most
+`a V(Z) ‖Y‖`, and `DV(Z)[Z] - (8 + 2 κ N) Re (det Z - 1)`, `DV(Z)[i Z] - 2 κ N Im (det Z - 1)` and
+`Re Tr (Z Zᴴ - 1) - 2 Re (det Z - 1)` are bounded by `a V(Z)`. -/
 theorem exists_fderiv_bounds [Nonempty n] {κ : ℝ} (hκ : 0 < κ) :
     ∃ a : ℝ, 0 ≤ a ∧ ∀ Z : Matrix n n ℂ, ‖defect Z‖ ≤ 1 →
       (∀ Y, |fderiv ℝ (linkPotential κ) Z Y - (4 * inn (defect Z * Z) Y +

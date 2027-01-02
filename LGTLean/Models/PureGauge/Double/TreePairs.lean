@@ -7,11 +7,35 @@ import LGTLean.Models.PureGauge.Double.GroupDifference
 import LGTLean.Net.Routing.Stride
 
 /-!
-# An in-place binary circuit for all tree differences
+# A circuit of two-site gates for the values on the spanning tree
 
-The entire bank of horizontal chains runs in parallel. A single
-vertical scan completes the tree. The incoming link at the origin is
-ignored during each scan and is returned unchanged.
+The links of the `L × L` torus `LGT.squareTorus L` are the horizontal ones `((x, y), false)` from
+`(x, y)` to `(x + 1, y)` and the vertical ones `((x, y), true)` from `(x, y)` to `(x, y + 1)`,
+`x, y : ZMod L`. The spanning tree with the root `(0, 0)` consists of the horizontal links that do
+not end in the column `x = 0` and the vertical links of this column that do not end in the row
+`y = 0`. As in `LGTLean.Models.PureGauge.TreeRegisters`, a configuration `z` is a set of
+coordinates: the value on the tree link that enters a vertex `v` is the gauge at `v` (`gauges z`,
+equal to `1` at the root), and `unpack z` is the gauge transform by `gauges z` of the configuration
+that is `1` on the tree and `z` off the tree.
+
+`Costed Γ d n F` (`ManyBody.Reversible.Costed`) says that a unitary circuit with gates on the cells
+of `Γ`, of depth at most `d` and gate count at most `n`, maps the basis vector of `x` to that of
+`F x` for every configuration `x`. The hypothesis `HasBlocks Γ (Pair (near t))` allows gates of cost
+at most one on any two links whose starting points have `ℓ¹` distance at most `t` on the torus.
+Replacing the values along a chain of `n + 1` registers by differences of neighbors takes depth
+`Chain.depth n k = n / 2 ^ k + 2 * k` and at most `Chain.work n k = 2 * n - n / 2 ^ k` gates, if
+gates may act on positions at distance up to `2 ^ k` (`LGTLean.Net.Routing.Scan`).
+
+On the tree, `unpack` replaces the value at each link by a difference of this value with the one at
+the previous tree link. The `L` rows are treated in parallel, and then the column `x = 0`. With
+`2 ^ k ≤ t` this gives the depth `2 * Chain.depth (L - 1) k` and the gate count
+`(L + 1) * Chain.work (L - 1) k`, without additional registers.
+
+## Main results
+
+* `LGT.QuantumDouble.TreeRegisters.Dyadic.horizontal`,
+  `LGT.QuantumDouble.TreeRegisters.Dyadic.vertical`: the rows and the column.
+* `LGT.QuantumDouble.TreeRegisters.Dyadic.tree_cost`: the whole tree.
 -/
 
 open Finset Matrix ManyBody ManyBody.Reversible LGT.GroupElement LGT.AbelianDuality
@@ -30,6 +54,8 @@ local notation "𝕏" => (fun _ : ℰ ↦ G)
 variable {k t : ℕ} {Γ : QuantumCircuit.Geometry ((ZMod L × ZMod L) × Bool)}
 
 omit [NeZero L] in
+/-- For `j < L - 1` the gauge at the vertex `(j, y)` is the value at the position `j` of the
+chain of the row `y`, where at the origin this value is replaced by `1`. -/
 theorem row_input (x : ℰ → G) (y : ZMod L) {j : ℕ} (hj : j < L - 1) :
     gauges x (j, y) =
       Chain.operand (fun v z ↦ if v = 0 then 1 else z) y j (x (row y j)) := by
@@ -37,6 +63,8 @@ theorem row_input (x : ℰ → G) (y : ZMod L) {j : ℕ} (hj : j < L - 1) :
   split_ifs <;> grind
 
 omit [NeZero L] in
+/-- For `j < L - 1` the gauge at the vertex `(0, j)` is the value at the position `j` of the
+chain of the column `x = 0`, where at the origin this value is replaced by `1`. -/
 theorem column_input (x : ℰ → G) {j : ℕ} (hj : j < L - 1) :
     gauges x (0, j) =
       Chain.operand (fun _ _ ↦ 1) () j (x (column () j)) := by
@@ -44,6 +72,9 @@ theorem column_input (x : ℰ → G) {j : ℕ} (hj : j < L - 1) :
 
 variable [Fintype G] [DecidableEq G]
 
+/-- For `2 ^ k ≤ t` the values of `unpack` on all horizontal tree links are computed in depth
+`Chain.depth (L - 1) k` with `L * Chain.work (L - 1) k` gates on pairs of links at distance at most
+`t`. -/
 theorem horizontal (hΓ : HasBlocks Γ (Pair (near t))) (ht : 2 ^ k ≤ t) :
     Costed Γ (Chain.depth (L - 1) k) (L * Chain.work (L - 1) k)
       (branch (L := L) (G := G) false) := by
@@ -66,6 +97,9 @@ theorem horizontal (hΓ : HasBlocks Γ (Pair (near t))) (ht : 2 ^ k ≤ t) :
   have hj := mem_range.1 (position he)
   exact hv v u.val hj (by rw [row_next _ hj, ZMod.natCast_zmod_val])
 
+/-- For `2 ^ k ≤ t` the values of `unpack` on all vertical tree links are computed in depth
+`Chain.depth (L - 1) k` with `Chain.work (L - 1) k` gates on pairs of links at distance at
+most `t`. -/
 theorem vertical (hΓ : HasBlocks Γ (Pair (near t))) (ht : 2 ^ k ≤ t) :
     Costed Γ (Chain.depth (L - 1) k) (Chain.work (L - 1) k)
       (branch (L := L) (G := G) true) := by
@@ -87,7 +121,9 @@ theorem vertical (hΓ : HasBlocks Γ (Pair (near t))) (ht : 2 ^ k ≤ t) :
   obtain ⟨rfl, he⟩ : u = 0 ∧ v + 1 ≠ 0 := by simpa [squareTorusTreeLinks] using h
   exact hv () v.val (mem_range.1 (position he)) (by rw [column_next, ZMod.natCast_zmod_val])
 
-/-- Both branches, on the original tree registers. -/
+/-- For `2 ^ k ≤ t` the map that is `unpack` on the tree and the identity off the tree is
+realized in depth `2 * Chain.depth (L - 1) k` with `(L + 1) * Chain.work (L - 1) k` gates on
+pairs of links at distance at most `t`. -/
 theorem tree_cost (hΓ : HasBlocks Γ (Pair (near t))) (ht : 2 ^ k ≤ t) :
     Costed Γ (2 * Chain.depth (L - 1) k) ((L + 1) * Chain.work (L - 1) k)
       (write (unpack (L := L) (G := G)) (treeSet L)) := by

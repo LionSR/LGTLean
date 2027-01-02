@@ -7,12 +7,33 @@ import LGTLean.Net.InversePositive.PositiveSection
 import LGTLean.Net.InversePositive.Continuation
 
 /-!
-# Shooting on a section of a pair of band matrices
+# Solutions of two coupled five-diagonal equations on an initial interval
 
-Nonsingularity is proved at every coupling by moving the cut to
-the last nonzero coordinate. The only remaining hypothesis for a
-positive solution is that a nonnegative solution has no zero before
-or at the cut.
+For real matrices `A`, `B` of order `n + 1`, a site `k`, boundary values `a`, `b` and `σ ≥ 0`,
+consider the system
+
+  `A x + σ y = 0`,  `B y + σ x = 0`   at the sites `i < k`,
+  `x 0 = a`,  `y 0 = b`,  `x i = y i = 0` for `i > k`
+
+(`Section A k σ a x y` and `Section B k σ b y x`). Let `w > 0` be a vector, `T > 0`, and `M` the
+block of the rescaled matrix `(A i j w j / w i)` without the last row and the first column. Suppose
+that `2 (T² + M i i) + ∑ j ≠ i, |M i j + M j i| < 0` for every `i` (`NegativeEnergy M (T ^ 2)`), and
+the same for `B`. Then for `0 ≤ σ ≤ T²` the system has only the zero solution for `a = b = 0`, so it
+is uniquely solvable.
+
+If `A` and `B` are five-diagonal Z-matrices with positive column sums (`ColumnZ`), the solution is
+strictly positive at the sites `i ≤ k` for `σ = 0` and `a, b > 0`. By continuity in `σ` it remains
+so as long as no nonnegative solution has a zero at a site `i ≤ k`. This is the theorem `shoot`; the
+exclusion of zeros is a hypothesis.
+
+## Main definitions
+
+* `ManyBody.InversePositive.sectionMap`: the system as a linear map.
+
+## Main results
+
+* `ManyBody.InversePositive.section_zero`: uniqueness.
+* `ManyBody.InversePositive.shoot`: existence of a positive solution.
 -/
 
 open Matrix Finset
@@ -25,6 +46,9 @@ variable {n : ℕ} {A B : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ}
   {x y z w : Fin (n + 1) → ℝ} {σ r : ℝ}
 variable {k : Fin (n + 1)}
 
+/-- If the shifted blocks of the rescaled matrices satisfy `NegativeEnergy` with the constant `T²`,
+and `0 ≤ σ ≤ T²`, the coupled system on the sites up to `k` with boundary values zero has only the
+zero solution. -/
 theorem section_zero {T : ℝ} (hw : ∀ i, 0 < w i) (hT : 0 < T)
     (hA : NegativeEnergy (shifted (scaled A w)) (T ^ 2))
     (hB : NegativeEnergy (shifted (scaled B w)) (T ^ 2))
@@ -54,11 +78,12 @@ theorem section_zero {T : ℝ} (hw : ∀ i, 0 < w i) (hT : 0 < T)
     exact add_pos_of_pos_of_nonneg (abs_pos.mpr h) (abs_nonneg _)
   exact (mul_pos (by positivity : 0 < 2 * T) hp').not_ge (by simpa using hm)
 
+/-- Pairs of vectors on `n + 1` sites; the component `false` is `x` and `true` is `y`. -/
 abbrev Paired (n : ℕ) := Bool × Fin (n + 1) → ℝ
 
-/-- Row zero holds the boundary value. Row `j+1` holds the
-equation at `j` if the row is retained, and otherwise sets the
-solution at `j+1` to zero. -/
+/-- The linear map of the coupled system. Its component at site `0` is the boundary value; at a
+site `i + 1 ≤ k` it is the equation at `i`; and at a site after `k` it is the value of the vector
+there. -/
 def sectionMap (A B : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ)
     (k : Fin (n + 1)) (t : ℝ) : Paired n →ₗ[ℝ] Paired n where
   toFun v p :=
@@ -84,9 +109,13 @@ def sectionMap (A B : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ)
     simp only [smul_eq_mul]
     ring
 
+/-- The right-hand side of the coupled system: the boundary values `a`, `b` at site `0` and zero
+elsewhere. -/
 def seed (n : ℕ) (a b : ℝ) : Paired n :=
   fun p ↦ if p.2 = 0 then (if p.1 then b else a) else 0
 
+/-- A solution of the linear system consists of solutions of the two equations on the sites up to
+`k`. -/
 theorem sectionMap_component {v : Paired n} {a b : ℝ}
     (h : sectionMap A B k σ v = seed n a b)
     (s : Bool) :
@@ -115,6 +144,8 @@ private theorem sectionMap_continuous (A B : Matrix (Fin (n + 1)) (Fin (n + 1)) 
   simp only [ite_eq_right h]
   exact continuous_const.add (continuous_id.mul continuous_const)
 
+/-- If the shifted blocks of the rescaled matrices satisfy `NegativeEnergy` with the constant `T²`,
+the linear map of the coupled system is injective for `0 ≤ σ ≤ T²`. -/
 theorem sectionMap_zero {T : ℝ} (hw : ∀ i, 0 < w i) (hT : 0 < T)
     (hA : NegativeEnergy (shifted (scaled A w)) (T ^ 2))
     (hB : NegativeEnergy (shifted (scaled B w)) (T ^ 2))
@@ -131,8 +162,11 @@ theorem sectionMap_zero {T : ℝ} (hw : ∀ i, 0 < w i) (hT : 0 < T)
   · exact congrFun hz.1 i
   · exact congrFun hz.2 i
 
-/-- If no nonnegative solution on a section can touch zero,
-there is a strictly positive solution at the target coupling. -/
+/-- Let `A`, `B` be five-diagonal Z-matrices with positive column sums, let the shifted blocks of
+the rescaled matrices satisfy `NegativeEnergy` with the constant `T²`, and let `0 ≤ σ ≤ T²`. Suppose
+that for `0 < t ≤ σ` every nonnegative solution of the system with coupling `t` and boundary values
+`a, b > 0` is strictly positive at the sites `i ≤ k`. Then the system with coupling `σ` has a
+solution that is strictly positive there. -/
 theorem shoot {T a b : ℝ} (hw : ∀ i, 0 < w i) (hT : 0 < T)
     (hA : NegativeEnergy (shifted (scaled A w)) (T ^ 2))
     (hB : NegativeEnergy (shifted (scaled B w)) (T ^ 2))

@@ -6,12 +6,37 @@ Authors: LGTLean contributors
 import LGTLean.Examples.IsingBoundary.Symmetry
 
 /-!
-# Reduction to one family of even distances
+# The even gap from amplitudes at even axial distances
 
-For every axial pair on a periodic square, choose a shortest direction.
-The resulting separation differs by at most two steps from 2r with
-4r+1 ≤ L. A power law for these even distances thus controls the
-amplitudes for all axial pairs.
+Let `V = (ℤ/L)²` be the periodic square (`Fin 2 → ZMod L`), with `2L²` bonds joining each `x` to
+`x + e₁` and `x + e₂`. A spin configuration is `U : V → ℤ₂`, with signs `Z_x(U) = sgn (U x) = ±1`.
+The transverse-field Ising Hamiltonian is `H = a ∑_{⟨x,y⟩} (1 − Z_x Z_y) + b ∑_x (1 − X_x)`, where
+`X_x` flips the spin at `x`, `a` is the bond coupling and `b` the transverse field. The library
+works with the real symmetric matrix `M = −H`, `LGT.Ising.periodicMatrix L a b` (by definition
+`twistedMatrix (fun _ ↦ 1) a b`), so the ground states of `H` are the eigenvectors of `M` for its
+largest eigenvalue. `HasEvenGap L a b d` means that `⟨f, M f⟩ ≤ (Λ − d) ‖f‖²` for every real
+function `f` that is even, i.e. invariant under the flip `Z2.flipAll` of all spins, and orthogonal
+to an eigenvector for the largest eigenvalue `Λ` of `M`.
+
+The Fourier transform of a real function `f` of the spins is `amplitude f u = ∑_U chi u U * f U`,
+for subsets `u` of `V` (functions `V → ZMod 2`), where `chi u U = ∏_{u x = 1} Z_x(U)`. Under it
+multiplication by `Z_x Z_y` becomes translation by the pair `pairCharge x y = δ_x + δ_y`, and `X_x`
+becomes multiplication by `(−1)^{u x}`. `boundaryAmplitude f u = amplitude f u / amplitude f 0` is
+the transform normalized to `1` at the empty set. If `f` is a ground state this is the correlation
+of the spins in `u` at a free end of the imaginary-time evolution, with `f` at the other end.
+
+Suppose that for a ground state the normalized amplitude at the pair `{0, 2r e₁}` is at least `c`,
+for all `r ≥ 1` with `4r + 1 ≤ L`, where `c ≤ 1`. Then the amplitude at every pair in a common row
+or column is at least `c (a/(a + 4b))²`. By the symmetries of the square such a pair may be replaced
+by `{0, j e₁}` with `0 ≤ j ≤ L/2`; then `j` differs by at most two steps from an even number `2r`
+with `4r + 1 ≤ L` or from zero, and each step costs a factor `a/(a + 4b)`, the lower bound for
+nearest neighbours. A lower bound `c/r⁵` therefore gives an even gap of order `L⁻¹⁶`.
+
+## Main results
+
+* `LGT.Ising.Boundary.axis_of_constant_face`: the bound for all axial pairs.
+* `LGT.Ising.Boundary.axis_of_face`: the version for the lower bounds `c/r⁵`.
+* `LGT.Ising.Boundary.hasEvenGap_of_face`: the consequence for the even gap.
 -/
 
 open Matrix Finset
@@ -28,6 +53,9 @@ local notation "𝕍" => Fin 2 → ZMod L
 local notation "𝕌" => (Fin 2 → ZMod L) → Multiplicative (ZMod 2)
 local notation "𝕄" => isHermitian_twistedMatrix (l := L) (fun _ ↦ 1) a b
 
+/-- Let `a, b > 0` and `c ≤ 1`. If the normalized amplitude of the ground state at `{0, 2r e₁}` is
+at least `c` for all `r ≥ 1` with `4r + 1 ≤ L`, then at every pair of sites in a common row or
+column it is at least `c (a/(a + 4b))²`. -/
 theorem axis_of_constant_face (ha : 0 < a) (hb : 0 < b) (hc' : c ≤ 1)
     {i : 𝕌} (hi : ∀ j, (𝕄).eigenvalues j ≤ (𝕄).eigenvalues i)
     (hp : ∀ r : ℕ, 1 ≤ r → 4 * r + 1 ≤ L →
@@ -77,6 +105,9 @@ theorem axis_of_constant_face (ha : 0 < a) (hb : 0 < b) (hc' : c ≤ 1)
     pair_comm] at hh'
   exact hh'
 
+/-- Let `a, b > 0` and `0 ≤ c ≤ 1`. If the normalized amplitude of the ground state at `{0, 2r e₁}`
+is at least `c/r⁵` for all `r ≥ 1` with `4r + 1 ≤ L`, then at every pair of sites in a common row or
+column it is at least `c (a/(a + 4b))²/L⁵`. -/
 theorem axis_of_face (ha : 0 < a) (hb : 0 < b) (hc : 0 ≤ c) (hc' : c ≤ 1)
     {i : 𝕌} (hi : ∀ j, (𝕄).eigenvalues j ≤ (𝕄).eigenvalues i)
     (hp : ∀ r : ℕ, 1 ≤ r → 4 * r + 1 ≤ L →
@@ -95,7 +126,9 @@ theorem axis_of_face (ha : 0 < a) (hb : 0 < b) (hc : 0 ≤ c) (hc' : c ≤ 1)
     (pow_le_pow_left₀ (by positivity) (Nat.cast_le.mpr (by omega : r ≤ L)) _)).trans
     (hp r hr hr')
 
-/-- The even gap from the amplitudes at even axial distances. -/
+/-- Let `a, b > 0` and `0 ≤ c ≤ 1`. If the normalized amplitude of the ground state at `{0, 2r e₁}`
+is at least `c/r⁵` for all `r ≥ 1` with `4r + 1 ≤ L`, then the even gap is at least
+`a² (c (a/(a + 4b))²)² / (24 (a + 4b) L¹⁶)`. -/
 theorem hasEvenGap_of_face (ha : 0 < a) (hb : 0 < b) (hc : 0 ≤ c) (hc' : c ≤ 1)
     {i : 𝕌} (hi : ∀ j, (𝕄).eigenvalues j ≤ (𝕄).eigenvalues i)
     (hp : ∀ r : ℕ, 1 ≤ r → 4 * r + 1 ≤ L →

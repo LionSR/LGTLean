@@ -116,6 +116,7 @@ def higgsHamiltonian (κ b J h : ℝ) :
 def higgsPhysical : Submodule ℂ (HiggsSpace (ZMod L × ZMod L) ((ZMod L × ZMod L) × Bool)) :=
   (higgsSystem (squareTorus L)).physical
 
+/-- On the torus the Hamiltonian on the links is that of the toric code in two fields. -/
 theorem linkFieldHamiltonian_torus (κ b J h : ℝ) :
     linkFieldHamiltonian (squareTorus L) (fun v ↦ ⟨v, squarePlaquette v⟩) κ b J h =
       twoFieldHamiltonian L κ b J h := by
@@ -153,6 +154,8 @@ def HasHiggsUniqueGap (κ b J h g : ℝ) : Prop :=
       ∀ φ ∈ higgsPhysical L, φ ≠ 0 → ∀ μ : ℂ, higgsHamiltonian L κ b J h φ = μ • φ →
         ∃ x : ℝ, μ = x ∧ (φ ∈ Submodule.span ℂ {Ω} ∨ E₀ + g ≤ x)
 
+/-- The theory with dynamical charges is in the deconfined phase if and only if the toric code in
+two fields has topological order at the same parameters. -/
 theorem hasHiggsOrder_iff {κ b J h : ℝ} : HasHiggsOrder κ b J h ↔ HasTwoFieldOrder κ b J h := by
   refine exists_congr fun C ↦ exists_congr fun c ↦ exists_congr fun g ↦ and_congr_right fun _ ↦
     and_congr_right fun _ ↦ exists_congr fun L₀ ↦ forall_congr' fun L ↦ forall_congr' fun _ ↦
@@ -165,6 +168,8 @@ theorem hasHiggsOrder_iff {κ b J h : ℝ} : HasHiggsOrder κ b J h ↔ HasTwoFi
   · rintro ⟨ψ, h1, h2, h3⟩
     exact ⟨fun i ↦ (h2 i).2, ψ, h1, fun i ↦ (h2 i).1, h3⟩
 
+/-- One ground state with a gap for the toric code in two fields implies the same for the
+gauge-invariant states of the theory with dynamical charges. -/
 theorem HasUniqueGap.higgs {κ b J h g : ℝ} (H : HasUniqueGap κ b J h g) :
     HasHiggsUniqueGap κ b J h g := by
   intro L _
@@ -185,8 +190,13 @@ def deconfinedRegion (b J : ℝ) : Set (ℝ × ℝ) := {p | HasHiggsOrder p.1 b 
 theorem deconfinedRegion_eq (b J : ℝ) : deconfinedRegion b J = orderRegion b J :=
   Set.ext fun _ ↦ hasHiggsOrder_iff
 
-/-- **The phases of the `ℤ₂` gauge theory with dynamical charges in two dimensions.** `l` is the
-critical value of the pure gauge theory. See the module docstring, also for what is not proved. -/
+/-- **The phases of the `ℤ₂` gauge theory with dynamical charges in two dimensions.** There is a
+number `l > 0`, for which the pure gauge theory has topological order if and only if
+`κ < l b / 2`, such that for all `b, J > 0`: for every `κ₀ < l b / 2` the deconfined phase
+contains a rectangle `|κ| ≤ κ₀`, `|h| ≤ h₀` with `h₀ > 0`, and for every `h₁ < l J / 2` a
+rectangle `|κ| ≤ κ₁`, `|h| ≤ h₁` with `κ₁ > 0`; for `√(κ² + h²) > 96 e (b + J)` there is on every
+torus one gauge-invariant ground state with a gap at least `√(κ² + h²)`, and no deconfined phase;
+and every connected set with points of both kinds meets the boundary of the deconfined phase. -/
 theorem exists_higgsPhases : ∃ l : ℝ, 0 < l ∧
     (∀ {κ b : ℝ}, 0 < κ → 0 < b → (HasTopologicalOrder κ b ↔ κ < l * b / 2)) ∧
     ∀ {b J : ℝ}, 0 < b → 0 < J →

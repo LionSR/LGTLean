@@ -10,12 +10,26 @@ import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Linarith
 
 /-!
-# Spectra of matrices with an exchange symmetry
+# The spectrum of a matrix that commutes with an exchange of two indices
 
-Suppose that an involution exchanges the two indices above each point
-and preserves the matrix entries. An eigenvalue belongs to at least one
-of the two parity blocks. In particular a separate estimate on the rows
-of each block gives a lower bound for the whole spectrum.
+Let `t` be a matrix indexed by `P × Bool` with `t (p, !s) (q, !s') = t (p, s) (q, s')`. The two
+matrices
+
+    t_±(p, q) = t (p, 0) (q, 0) ± t (p, 0) (q, 1)
+
+on `P` describe `t` on the vectors that are even or odd under the exchange, and the spectrum of `t`
+is the union of their spectra. In the code they are `parityMatrix t r` with the sign `+` for
+`r = false`. If `t` is Hermitian, `A i i - ∑_{j ≠ i} |A i j| ≥ b` for both matrices `A = t_±` and
+all `i`, and all rows of one of them have the sum `b`, then `b` is the least eigenvalue of `t`.
+
+## Main definitions
+
+* `LGT.YangMills.parityMatrix`, `LGT.YangMills.parityComponent`.
+
+## Main results
+
+* `LGT.YangMills.mem_spectrum_iff_parityMatrix`,
+  `LGT.YangMills.isLeast_eigenvalues_of_parityMatrix`.
 -/
 
 open Matrix
@@ -26,7 +40,8 @@ namespace LGT.YangMills
 
 variable {P : Type*}
 
-/-- The matrix of one of the two parts. -/
+/-- The matrix `t (p, 0) (q, 0) ± t (p, 0) (q, 1)` on `P`, with the sign `+` for `r = false` and `-`
+for `r = true`. -/
 def parityMatrix (t : Matrix (P × Bool) (P × Bool) ℂ) (r : Bool) : Matrix P P ℂ :=
   .of fun p q ↦ t (p, false) (q, false) + (oddSign r : ℂ) * t (p, false) (q, true)
 
@@ -41,10 +56,13 @@ theorem isHermitian_parityMatrix {t : Matrix (P × Bool) (P × Bool) ℂ} (ht : 
 
 variable [Fintype P] {t : Matrix (P × Bool) (P × Bool) ℂ}
 
-/-- Sum or difference of the two entries of a vector above a point. -/
+/-- The even (`r = false`) or odd (`r = true`) component `v (p, 0) ± v (p, 1)` of a vector on
+`P × Bool`. -/
 def parityComponent (r : Bool) (v : P × Bool → ℂ) (p : P) : ℂ :=
   v (p, false) + (oddSign r : ℂ) * v (p, true)
 
+/-- The matrix `t` acts on the even and on the odd component of a vector by the matrix
+`parityMatrix t r`. -/
 theorem parityComponent_mulVec
     (hflip : ∀ p s q s', t (p, !s) (q, !s') = t (p, s) (q, s'))
     (r : Bool) (v : P × Bool → ℂ) :
@@ -79,8 +97,8 @@ theorem parityComponent_smul (r : Bool) (z : ℂ) (v : P × Bool → ℂ) :
 
 variable [DecidableEq P]
 
-/-- Every eigenvalue occurs in at least one of the two parity blocks,
-and an eigenvalue of either block occurs in the original matrix. -/
+/-- A number is an eigenvalue of `t` if and only if it is an eigenvalue of one of the matrices
+`parityMatrix t r`. -/
 theorem mem_spectrum_iff_parityMatrix
     (hflip : ∀ p s q s', t (p, !s) (q, !s') = t (p, s) (q, s')) (z : ℂ) :
     z ∈ spectrum ℂ t ↔ ∃ r, z ∈ spectrum ℂ (parityMatrix t r) := by
@@ -117,7 +135,8 @@ theorem mem_spectrum_iff_parityMatrix
       rw [hv, smul_comm]
     · cases r <;> cases s <;> simp_all [oddSign]
 
-/-- The left endpoints of the Gershgorin discs bound real eigenvalues below. -/
+/-- If `Re A i i - ∑_{j ≠ i} |A i j| ≥ b` for all `i`, every real eigenvalue of `A` is at least `b`.
+-/
 theorem le_of_mem_spectrum_of_row_bound {A : Matrix P P ℂ} {b y : ℝ}
     (hy : (y : ℂ) ∈ spectrum ℂ A)
     (h : ∀ i, b + (∑ j ∈ Finset.univ.erase i, ‖A i j‖) ≤ (A i i).re) : b ≤ y := by
@@ -128,7 +147,7 @@ theorem le_of_mem_spectrum_of_row_bound {A : Matrix P P ℂ} {b y : ℝ}
   rw [Complex.sub_re, Complex.ofReal_re] at he
   linarith [h i]
 
-/-- A constant row sum gives an eigenvalue. -/
+/-- If all rows of `A` have the sum `z`, then `z` is an eigenvalue of `A`. -/
 theorem mem_spectrum_of_row_sum [Nonempty P] {A : Matrix P P ℂ} {z : ℂ}
     (h : ∀ i, ∑ j, A i j = z) : z ∈ spectrum ℂ A := by
   rw [← Matrix.spectrum_mulVecLin, ← Module.End.hasEigenvalue_iff_mem_spectrum]
@@ -138,8 +157,9 @@ theorem mem_spectrum_of_row_sum [Nonempty P] {A : Matrix P P ℂ} {z : ℂ}
     ⟨Module.End.mem_eigenspace_iff.2 (funext fun i ↦ by
       simp [Matrix.mulVec, dotProduct, h]), hn⟩
 
-/-- A row bound on both parts, attained by a constant vector in part `r`,
-identifies the least eigenvalue. -/
+/-- Let `t` be Hermitian and invariant under the exchange. If `Re A i i - ∑_{j ≠ i} |A i j| ≥ b` for
+both matrices `A = parityMatrix t s` and the rows of one of them all have the sum `b`, then `b` is
+the least eigenvalue of `t`. -/
 theorem isLeast_eigenvalues_of_parityMatrix [Nonempty P] (ht : t.IsHermitian)
     (hflip : ∀ p s q s', t (p, !s) (q, !s') = t (p, s) (q, s'))
     {b : ℝ} (r : Bool)

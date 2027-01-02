@@ -7,12 +7,41 @@ import LGTLean.Examples.IsingBoundary.FieldSize
 import LGTLean.Examples.IsingBoundary.FieldTrial
 
 /-!
-# Detecting macroscopic order by fields on odd periodic squares
+# Long-range order implies a residual magnetization on odd squares
 
-Order on arbitrarily large tori yields a positive lower bound on
-the limiting longitudinal magnetization for every positive field.
-Comparison with the next square removes any restriction to odd tori
-in the hypothesis.
+Let `V = (ℤ/L)²` be the periodic square (`Fin 2 → ZMod L`), with `2L²` bonds joining each `x` to
+`x + e₁` and `x + e₂`. A spin configuration is `U : V → ℤ₂`, with signs `Z_x(U) = sgn (U x) = ±1`.
+The transverse-field Ising Hamiltonian is `H = a ∑_{⟨x,y⟩} (1 − Z_x Z_y) + b ∑_x (1 − X_x)`, where
+`X_x` flips the spin at `x`, `a` is the bond coupling and `b` the transverse field. The library
+works with the real symmetric matrix `M = −H`, `LGT.Ising.periodicMatrix L a b` (by definition
+`twistedMatrix (fun _ ↦ 1) a b`), so the ground states of `H` are the eigenvectors of `M` for its
+largest eigenvalue. In a longitudinal field `u` the matrix is `M_u = M + u S`, where `S = ∑_x Z_x`
+(`addField M spinTotal u`). `fieldDensity L a b u j = L⁻² ⟨v_j, S v_j⟩` is the magnetization per
+site in the normalized eigenvector `v_j` of `M_u`.
+
+Suppose that on arbitrarily large squares the ground state `v` at zero field satisfies
+`‖S v‖² ≥ ε L⁴`, which is long-range order. Then for all sufficiently small `u > 0` there are
+arbitrarily large squares of odd width on which the magnetization per site in the field `u` is at
+least `ε/32`. This conclusion is called residual order (`ResidualOrder a b`). To obtain an odd width
+one passes, if necessary, from width `L` to width `L + 1`, which changes the lowest energies by
+`O(L)` only.
+
+The finite criterion `HasFiniteCriterion a β`, with `b = −2β`, is a condition on the classical Ising
+model on a space-time box that approximates the imaginary-time evolution with time step `1/(m+1)`:
+for some fixed box sizes and infinitely many `m`, some set of vertices has a point whose
+correlations to the boundary of the set, weighted with the parameters of the bonds leaving the set,
+add up to at most `1/2`. It implies exponential decay of correlations. If the criterion holds, the
+magnetization per site is at most `C u` on all large squares, so there is no residual order.
+
+## Main definitions
+
+* `LGT.Ising.Boundary.ResidualOrder`: a uniform lower bound on the magnetization for small fields.
+
+## Main results
+
+* `LGT.Ising.Boundary.density_of_order`: the lower bound on the magnetization on one square.
+* `LGT.Ising.Boundary.residual_of_order`: long-range order implies residual order.
+* `LGT.Ising.Boundary.no_residual_of_criterion`: the finite criterion excludes residual order.
 -/
 
 open Filter Topology Matrix Finset
@@ -32,7 +61,9 @@ local notation "ℍ" => isHermitian_addField (𝕄) spinTotal
 local notation "𝕄'" => isHermitian_twistedMatrix (l := N) (fun _ ↦ 1) a b
 local notation "ℍ'" => isHermitian_addField (𝕄') spinTotal
 
-/-- Detecting the field response on a square enlarged by at most one. -/
+/-- Let `a ≥ 0`, `b, u, ε > 0` and `L ≤ N ≤ L + 1`. If the ground state `v` at zero field on the
+square of width `L` satisfies `‖S v‖² ≥ ε L⁴`, and if `2b ≤ ε u L⁴` and `96 (4a + u) ≤ ε u L`, then
+the magnetization per site in the field `u` on the square of width `N` is at least `ε/32`. -/
 theorem density_of_order (ha : 0 ≤ a) (hb : 0 < b) (hu : 0 < u) (hε : 0 < ε)
     (h : L ≤ N) (hn : N ≤ L + 1) {i : 𝕌} {j : 𝕐}
     (hi : ∀ k, (𝕄).eigenvalues k ≤ (𝕄).eigenvalues i)
@@ -59,15 +90,17 @@ theorem density_of_order (ha : 0 ≤ a) (hb : 0 < b) (hu : 0 < u) (hε : 0 < ε)
   linarith only [he, he', hr, hx, hs, hl', mul_pos hu (show (0 : ℝ) < L by
     exact_mod_cast NeZero.pos L)]
 
-/-- A residual lower bound, stated entirely in finite volumes. At all
-sufficiently small positive fields, arbitrarily large odd periodic
-squares attain the same positive lower bound. -/
+/-- There is `ε > 0` such that for all sufficiently small `u > 0` there are infinitely many odd
+widths `2n + 1` for which the magnetization per site in some ground state in the field `u` is at
+least `ε`. Here `a` is the bond coupling and `b` the transverse field. -/
 def ResidualOrder (a b : ℝ) : Prop :=
   ∃ ε : ℝ, 0 < ε ∧ ∀ᶠ u : ℝ in 𝓝[>] 0, ∃ᶠ n : ℕ in atTop,
     let A := isHermitian_addField
       (isHermitian_twistedMatrix (l := 2 * n + 1) (fun _ ↦ 1) a b) spinTotal u
     ∃ j, (∀ k, A.eigenvalues k ≤ A.eigenvalues j) ∧ ε ≤ fieldDensity (2 * n + 1) a b u j
 
+/-- For `a ≥ 0` and `b = −2β > 0`, the finite criterion `HasFiniteCriterion a β` excludes residual
+order. -/
 theorem no_residual_of_criterion (ha : 0 ≤ a) (hβ : β < 0) (h : HasFiniteCriterion a β)
     (hb : b = -(2 * β)) : ¬ ResidualOrder a b := by
   obtain ⟨C, hc, M, hm⟩ := exists_density_bound ha hβ h hb
@@ -80,6 +113,8 @@ theorem no_residual_of_criterion (ha : 0 ≤ a) (hβ : β < 0) (h : HasFiniteCri
   have hh := hv.trans (hm (2 * n + 1) (by omega) u hu j hj)
   exact ((lt_div_iff₀ hc).mp hsmall).not_ge (by rwa [mul_comm])
 
+/-- Let `a ≥ 0` and `b, ε > 0`. If for infinitely many `L` a normalized ground state `v` at zero
+field satisfies `‖S v‖² ≥ ε L⁴`, then there is residual order. -/
 theorem residual_of_order (ha : 0 ≤ a) (hb : 0 < b) (hε : 0 < ε)
     (ho : ∃ᶠ L : ℕ in atTop, ∀ [NeZero L],
       let A := isHermitian_twistedMatrix (l := L) (fun _ ↦ 1) a b

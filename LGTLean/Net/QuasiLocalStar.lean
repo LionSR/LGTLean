@@ -9,10 +9,25 @@ import LGTLean.Net.StatesProjection
 /-!
 # The C*-algebra of the quasi-local operators and its dynamics
 
-* `ManyBody.quasiLocalStarAlgebra 𝔼 κ`: the closure of the union of the algebras of the operators
-  on finitely many sites, on `ℓ²(𝔼 → κ)`, as a C*-algebra.
-* `ManyBody.IsDecayingPotential.starDynamics`: the dynamics of a decaying potential as automorphisms
-  of this algebra.
+Let `𝔼` be a set of sites, possibly infinite, and `κ` the set of labels at a site. On the Hilbert
+space `ℓ²(𝔼 → κ)` (`ManyBody.ConfigL2 𝔼 κ`) the operators on finitely many sites form the net
+`ManyBody.configNet 𝔼 κ`, and the closure of their union in the operator norm is the quasi-local
+algebra `(configNet 𝔼 κ).quasiLocal`. Here this algebra, which is defined as a subalgebra, is made a
+C*-algebra with its spectral order, so that the theory of states applies.
+
+A decaying potential `Φ` (`ManyBody.IsDecayingPotential`) and on-site energies `E : 𝔼 → κ → ℝ`,
+possibly unbounded, define a dynamics `τ_t(X) = lim_Λ e^{itH_Λ} X e^{-itH_Λ}` of the quasi-local
+algebra by `LGTLean/Net/OnSiteDynamics.lean`. This file restates it as a `*`-homomorphism of the
+C*-algebra, and shows that a bijection of the site sets maps one quasi-local algebra into the other.
+
+## Main definitions
+
+* `ManyBody.quasiLocalStarAlgebra 𝔼 κ`: the quasi-local operators as a `*`-subalgebra.
+* `ManyBody.IsDecayingPotential.starDynamics`: the `*`-homomorphism `τ_t`.
+
+## Main results
+
+* `ManyBody.relabelOperator_mem_quasiLocal`: a relabelling of the sites preserves quasi-locality.
 -/
 
 open LGT
@@ -22,7 +37,8 @@ noncomputable section
 
 namespace ManyBody
 
-/-- **The C*-algebra of the quasi-local operators** on `ℓ²(𝔼 → κ)`. -/
+/-- **The C*-algebra of the quasi-local operators** on `ℓ²(𝔼 → κ)`: the norm closure of the
+operators on finitely many sites, as a `*`-subalgebra of the bounded operators. -/
 def quasiLocalStarAlgebra (𝔼 κ : Type*) : StarSubalgebra ℂ (ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) :=
   { (configNet 𝔼 κ).quasiLocal with star_mem' := star_mem_configNet_quasiLocal }
 
@@ -58,8 +74,8 @@ private theorem dynamicsAux_eq (X Y : quasiLocalStarAlgebra 𝔼 κ) (Z : (confi
     h.dynamicsAux E t X = Y :=
   Subtype.ext (by rw [← hY, hZ]; rfl)
 
-/-- The dynamics of a decaying potential as automorphisms of the C*-algebra of the quasi-local
-operators. -/
+/-- The dynamics `τ_t(X) = lim_Λ e^{itH_Λ} X e^{-itH_Λ}` of a decaying potential with the on-site
+energies `E`, as a `*`-homomorphism of the C*-algebra of the quasi-local operators to itself. -/
 def starDynamics : quasiLocalStarAlgebra 𝔼 κ →⋆ₐ[ℂ] quasiLocalStarAlgebra 𝔼 κ where
   toFun := h.dynamicsAux E t
   map_one' := h.dynamicsAux_eq E t _ _ 1 rfl (by rw [map_one]; rfl)
@@ -80,7 +96,8 @@ end IsDecayingPotential
 
 /-! ### Relabelling of the sites -/
 
-/-- The relabelling preserves the quasi-local algebras. -/
+/-- For a bijection `e : E ≃ E'` of site sets, the relabelling of a quasi-local operator on
+`ℓ²(E → κ)` is a quasi-local operator on `ℓ²(E' → κ)`. -/
 theorem relabelOperator_mem_quasiLocal {E E' : Type*} (e : E ≃ E')
     {X : ConfigL2 E κ →L[ℂ] ConfigL2 E κ} (hX : X ∈ (configNet E κ).quasiLocal) :
     relabelOperator e X ∈ (configNet E' κ).quasiLocal := by

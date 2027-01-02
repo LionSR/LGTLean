@@ -8,11 +8,38 @@ import LGTLean.Models.YangMills.TorusExcitationBounds
 import LGTLean.Reduction.BandTorusSeparation
 
 /-!
-# An eigenstate one unit of momentum above the rest state
+# The first excited states above the lightest glueball on a torus
 
-The signed comparison gives a variational lower bound on the complement
-of two states. A character on a single axis gives a matching upper bound,
-up to the ratio of the two comparison constants.
+*Setting.* On the torus `(ℤ/L)^D` let `H = a ∑_e E_e² + ∑_p (β tr U_p + h.c.)`, for a compact gauge
+group, act on the square-summable functions of the labels of the links, for an eigenbasis of `E²` on
+one link with the gap `c` (`IsLinkBasis`). `IsLinkBasis.IsCovariantBand` (`GlueballDispersion.lean`)
+describes the lowest levels at strong coupling: a vacuum `Ψ_0` of energy `E_0`; orthonormal
+gauge-invariant eigenvectors `Ψ_1, …, Ψ_m`, the band of one glueball, with
+`|E_k - E_0 - 4 a c| ≤ K θ`; no other gauge-invariant state below `E_0 + (1 - K θ / a) a (4 c + g)`;
+and an orthonormal basis `Φ_{x,q}` of the band, permuted by the translations, in which `H` has the
+matrix `t`. The index `q ∈ Q` gives the plane and the orientation of a plaquette, and
+`t(k) = blochMatrix t k` is the `Q × Q` matrix of `H` at the momentum `k`.
+
+For signs `s_i = ±1`, `signedMatrix s A` is the matrix `s_i s_j A_ij`, and
+`HasRayleighBounds A l u δ` says that `Re ⟨v, A v⟩ ≥ l ‖v‖² + δ ∑_{i,j} |v_i - v_j|²` for every
+vector `v` and `Re ⟨1, A 1⟩ ≤ u |Q|` for the constant vector. Let `w(k) = ∑_μ (1 - cos k_μ)`
+(`momentumWeight`) and `w₁ = 1 - cos (2π / L)` (`firstMomentumWeight`), the least positive value of
+`w` on the torus. Assume that for signs `s` and constants `δ ≥ 0` and `A` the matrices
+`s_i s_j t_ij(k)` have the Rayleigh bounds `e + δ w(k)` and `e + A w(k)`, with the variance term
+`δ`, at all momenta of the torus. Then
+
+* there is an eigenstate of a momentum of weight `w₁` with an energy in `[e + δ w₁, e + A w₁]`;
+* the gauge-invariant states orthogonal to the vacuum and to the lightest state have an energy of at
+  least `e + b₁`, and those of the sign opposite to the lightest state under a symmetry `U` of at
+  least `e + b₂`, for `0 < b₁ ≤ δ w₁`, `b₁ ≤ b₂ ≤ 2 |Q| δ` and
+  `e + b₂ ≤ E_0 + (1 - K θ / a) a (4 c + g)`.
+
+## Main results
+
+* `LGT.YangMills.IsLinkBasis.IsCovariantBand.exists_first_momentum_level`: the eigenstate.
+* `LGT.YangMills.IsLinkBasis.IsCovariantBand.torus_excitation_bounds`: the lower bounds.
+* `LGT.YangMills.IsLinkBasis.IsCovariantBand.mass_margin`: the distance of the mass from the states
+  outside the band.
 -/
 
 open Matrix ManyBody MeasureTheory LGT.CompactGroup LGT.FluxTail LGT.PatternGap
@@ -40,6 +67,9 @@ variable {G : Type*} [Group G] {n : Type*} [Fintype n] [DecidableEq n] {D₀ : G
   {Φ : (Fin D → ZMod L) × Q → ConfigL2 ((Fin D → ZMod L) × Fin D) κ}
   {t : Matrix ((Fin D → ZMod L) × Q) ((Fin D → ZMod L) × Q) ℂ} {lam : (Fin D → ZMod L) → ℂ}
 
+/-- Under the Rayleigh bounds of the module docstring there are a momentum `k` of the torus with
+`∑_μ (1 - cos k_μ) = 1 - cos (2π / L)` and a level `E_j` of the band, attained at a state of this
+momentum, with `e + δ (1 - cos (2π / L)) ≤ E_j ≤ e + A (1 - cos (2π / L))`. -/
 theorem IsLinkBasis.IsCovariantBand.exists_first_momentum_level [Nonempty Q]
     (h : hb.IsCovariantBand dir ori (fun _ ↦ β) a θ K g Ψ E Φ t lam)
     (μ₀ : Fin D) {s : Q → ℝ} (hs : ∀ i, s i * s i = 1)
@@ -69,9 +99,14 @@ theorem IsLinkBasis.IsCovariantBand.exists_first_momentum_level [Nonempty Q]
   have he : E j.succ = r := by linarith only [hj, hi]
   exact ⟨j, χ, k, hk, hwt, hlo.trans_eq he.symm, he.trans_le htop, hj'⟩
 
-/-- Variational bounds on the physical space with one energy scale for a
-nonzero momentum and a second one for the opposite symmetry eigenvalue.
-The bounds `b₁,b₂` must also fit below the complementary threshold. -/
+/-- **Bounds on the states above the lightest one.** Let `U` be a symmetry of `H` that permutes the
+labels `q` of the basis by the involution `ρ`, let `φ`, a multiple of the state at rest with the
+signs `s`, attain the mass `e - E_0`, and let `s_{ρ i} = r s_i`, `r = ±1`. Let `0 < b₁ ≤ b₂`,
+`b₁ ≤ δ w₁`, `b₂ ≤ 2 |Q| δ` and `A w₁ ≤ u`, where `w₁ = 1 - cos (2π / L)`, and let `e + b₂` lie
+below the states outside the band. Then, orthogonally to the vacuum, the energy is at least `e + b₁`
+on the states orthogonal to `φ` and at least `e + b₂` on the states with `U = -r`, `φ` is the only
+state of energy at most `e` up to a factor, and some eigenstate orthogonal to `φ` has an energy in
+`[e + b₁, e + u]`. -/
 theorem IsLinkBasis.IsCovariantBand.torus_excitation_bounds [Nonempty Q]
     (h : hb.IsCovariantBand dir ori (fun _ ↦ β) a θ K g Ψ E Φ t lam)
     (μ₀ : Fin D) {U : ConfigL2 ((Fin D → ZMod L) × Fin D) κ →L[ℂ]
@@ -113,8 +148,9 @@ theorem IsLinkBasis.IsCovariantBand.torus_excitation_bounds [Nonempty Q]
     inner_eq_zero_of_energy_ne hT (he.trans he').ne (h.eigen 0) hw',
     inner_eq_zero_of_energy_ne hT he'.ne heφ hw', hw'⟩
 
-/-- The window estimates leave a fixed margin between the mass level and
-the threshold used on the orthogonal complement of the band. -/
+/-- For `a, c, g > 0`, `K (θ / a) (4 c + g) ≤ g / 2` and `4 K θ ≤ a min (4 c, g / 2)`, the energy
+`e` of a state attaining the mass satisfies `e + a g / 4 ≤ E_0 + (1 - K θ / a) a (4 c + g)`, the
+energy above which the states outside the band lie. -/
 theorem IsLinkBasis.IsCovariantBand.mass_margin [Nonempty Q]
     (h : hb.IsCovariantBand dir ori (fun _ ↦ β) a θ K g Ψ E Φ t lam)
     (ha : 0 < a) (hc : 0 < c) (hg : 0 < g)

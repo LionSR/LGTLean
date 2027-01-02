@@ -8,11 +8,32 @@ import LGTLean.Net.Visibility.Flow
 import LGTLean.Net.Visibility.Cover
 
 /-!
-# Exact counting for translated crosses
+# The number of crosses that avoid a set of links
 
-The number missed by an arbitrary set is the product of its two
-coordinate deficits. A light cone can have few distinct coordinates
-either because of limited fan-in or because of limited range.
+The links of the `L × L` torus `LGT.squareTorus L` are the horizontal ones `((x, y), false)` from
+`(x, y)` to `(x + 1, y)` and the vertical ones `((x, y), true)` from `(x, y)` to `(x, y + 1)`,
+`x, y : ZMod L`. For a vertex `r` the cross `LGT.QuantumDouble.Cross.region r` consists of the links
+that start in the column or in the row of `r`.
+
+A cross avoids a set `S` of links if neither the column nor the row of `r` contains the starting
+point of a link in `S`. So the number of these `r` is the product of the numbers of coordinates `x`
+and `y` that do not occur in `S`. If `S` has at most `m` links, or if all starting points in `S` are
+at distance at most `n` from a fixed one and `m = 2 n + 1`, then at most `m` values of each
+coordinate occur, and at least `(L - m) ^ 2` crosses avoid `S`, where `L - m` is replaced by `0` for
+`m > L`.
+
+These bounds are used for light cones of circuits, whose size is bounded by the number of sites per
+gate, and their radius by the range of the gates.
+
+## Main definitions
+
+* `LGT.QuantumDouble.Cross.unused`: the number of coordinates that do not occur.
+
+## Main results
+
+* `LGT.QuantumDouble.Cross.missed_eq`: the exact number.
+* `LGT.QuantumDouble.Cross.missed_card`, `LGT.QuantumDouble.Cross.missed_ball`: the two lower
+  bounds.
 -/
 
 open Finset Matrix ManyBody ManyBody.Reversible LGT.GroupElement LGT.AbelianDuality
@@ -34,9 +55,12 @@ local notation "𝕐" => (ℰ → G)
 
 variable {S : Finset ((ZMod L × ZMod L) × Bool)} {m : ℕ}
 
-/-- Number of coordinates not appearing in one projection. -/
+/-- The number of elements of `ZMod L` that are not a value of `f` on `S`. -/
 def unused (S : Finset ℰ) (f : ℰ → ZMod L) := L - (S.image f).card
 
+/-- The number of crosses that contain no link of `S` is the product of the number of first
+coordinates and the number of second coordinates that do not occur among the starting points
+of the links in `S`. -/
 theorem missed_eq (S : Finset ℰ) :
     (missed region S).card =
       unused S (fun e ↦ e.1.1) * unused S (fun e ↦ e.1.2) := by
@@ -48,12 +72,15 @@ theorem missed_eq (S : Finset ℰ) :
   rw [h, card_product, card_compl, card_compl, ZMod.card]
   rfl
 
+/-- If `S` has at most `m` links, at least `(L - m) ^ 2` crosses contain no link of `S`. -/
 theorem missed_card (h : S.card ≤ m) : (L - m) ^ 2 ≤ (missed region S).card := by
   rw [missed_eq, sq]
   exact Nat.mul_le_mul (Nat.sub_le_sub_left (card_image_le.trans h) _)
     (Nat.sub_le_sub_left (card_image_le.trans h) _)
 
 omit [NeZero L] in
+/-- If the values of `f` on `S` have distance at most `m` from `z` on the cycle `ZMod L`, then
+`f` takes at most `2 m + 1` values on `S`. -/
 theorem axis_bound (f : ℰ → ZMod L) (z : ZMod L) (h : ∀ e ∈ S, cycleDist z (f e) ≤ m) :
     (S.image f).card ≤ 2 * m + 1 := by
   have hi : Function.Injective fun y ↦ (z - y).valMinAbs := by intro x y; simp
@@ -66,6 +93,8 @@ theorem axis_bound (f : ℰ → ZMod L) (z : ZMod L) (h : ∀ e ∈ S, cycleDist
   rw [Int.card_Icc]
   omega
 
+/-- If all links of `S` have distance at most `m` from the link `x`, then at least
+`(L - (2 m + 1)) ^ 2` crosses contain no link of `S`. -/
 theorem missed_ball (x : ℰ) (h : ∀ e ∈ S, (linkGeometry L).dist x e ≤ m) :
     (L - (2 * m + 1)) ^ 2 ≤ (missed region S).card := by
   rw [missed_eq, sq]

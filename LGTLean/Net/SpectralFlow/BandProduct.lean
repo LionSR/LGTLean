@@ -6,15 +6,31 @@ Authors: LGTLean contributors
 import LGTLean.Net.SpectralFlow.FilterRate
 
 /-!
-# Products of two band-limited filters
+# The product of two band-limited filters
 
-For a transport with bandwidth `s`, spend two thirds of the bandwidth on a fixed filter
-of order one. Spend the remaining third on a tunable filter of order `p`. The product in
-time has the required bandwidth by convolution. The *relative* mass estimate below is
-what prevents the normalization from spoiling the bounded short-time moments.
+Let `χ_{p,s} = spectralCutoff p s` be the smooth cutoff of Gevrey type, supported in `[-s, s]`, and
+let `f_{p,s} = spectralKernel p s` be its Fourier transform,
+`f_{p,s}(t) = (2 π)⁻¹ ∫ χ_{p,s}(y) cos (t y) dy`. This file studies the function
 
-This uses the Fourier convention of QICLean's `SpectralFilter`. It belongs there once
-the spectral flow interface is settled.
+    bandProduct p s t = f_{1, 2s/3}(t) f_{p, s/3}(t).
+
+By the convolution theorem its Fourier transform is `(2 π)⁻¹ χ_{p, s/3} ⋆ χ_{1, 2s/3}`, which
+vanishes outside `(-s, s)`. Its value at zero is `bandMass p s`, the normalization constant. The
+first factor does not depend on `p` and controls the moments uniformly in `p`, and the second one
+has the decay with the exponent `p / (p + 1)`.
+
+## Main definitions
+
+* `SpectralFilter.bandProduct`: the product of the two kernels.
+* `SpectralFilter.bandMass`: its integral.
+
+## Main results
+
+* `SpectralFilter.integral_kernel_product_mul_exp`: the Fourier transform of a product of two
+  kernels is the convolution of the cutoffs.
+* `SpectralFilter.integral_bandProduct`: the integral is `bandMass p s`.
+* `SpectralFilter.integral_bandProduct_mul_exp_eq_zero`: the Fourier transform vanishes at `x` if
+  `|x| ≥ s`.
 -/
 
 open MeasureTheory Real
@@ -30,7 +46,8 @@ theorem integrable_spectralCutoff (hp : 1 ≤ p) (hs : 0 < s) :
   (continuous_spectralCutoff hp hs).integrable_of_hasCompactSupport
     (hasCompactSupport_spectralCutoff ..)
 
-/-- Fourier transform of a product of two kernels, with normalization `1/(2π)`. -/
+/-- For `p, q ≥ 1` and `u, w > 0`,
+`∫ f_{q,u}(t) f_{p,w}(t) e^{i t x} dt = (2 π)⁻¹ ∫ χ_{p,w}(y) χ_{q,u}(x - y) dy`. -/
 theorem integral_kernel_product_mul_exp {q : ℕ} (hp : 1 ≤ p) (hq : 1 ≤ q)
     (hu : 0 < u) (hw : 0 < w) (x : ℝ) :
     (∫ t : ℝ, ((spectralKernel q u t * spectralKernel p w t : ℝ) : ℂ) *
@@ -67,14 +84,16 @@ theorem integral_kernel_product_mul_exp {q : ℕ} (hp : 1 ≤ p) (hq : 1 ≤ q)
   dsimp only [f]
   rw [integral_const_mul, integral_spectralKernel_mul_exp hq hu, Complex.ofReal_mul]
 
-/-- Value at zero of the Fourier transform of the product. -/
+/-- The number `(2 π)⁻¹ ∫ χ_{p, s/3}(y) χ_{1, 2s/3}(-y) dy`, the value at zero of the Fourier
+transform of `bandProduct p s`. -/
 def bandMass (p : ℕ) (s : ℝ) : ℝ :=
   (2 * π)⁻¹ * ∫ y : ℝ, spectralCutoff p (s / 3) y * spectralCutoff 1 (2 * s / 3) (-y)
 
-/-- The unnormalized time filter. -/
+/-- The product `f_{1, 2s/3}(t) f_{p, s/3}(t)` of two kernels, before normalization. -/
 def bandProduct (p : ℕ) (s t : ℝ) : ℝ :=
   spectralKernel 1 (2 * s / 3) t * spectralKernel p (s / 3) t
 
+/-- The integral of `bandProduct p s` is `bandMass p s`, for `p ≥ 1` and `s > 0`. -/
 theorem integral_bandProduct (hp : 1 ≤ p) (hs : 0 < s) :
     ∫ t, bandProduct p s t = bandMass p s := by
   apply Complex.ofReal_injective
@@ -84,6 +103,8 @@ theorem integral_bandProduct (hp : 1 ≤ p) (hs : 0 < s) :
     integral_kernel_product_mul_exp hp le_rfl (by positivity : 0 < 2 * s / 3)
       (by positivity : 0 < s / 3) 0
 
+/-- For `p ≥ 1` and `s > 0`, the Fourier transform of `bandProduct p s` vanishes at every `x` with
+`|x| ≥ s`. -/
 theorem integral_bandProduct_mul_exp_eq_zero (hp : 1 ≤ p) (hs : 0 < s) (hx : s ≤ |x|) :
     (∫ t : ℝ, (bandProduct p s t : ℂ) * Complex.exp (t * x * Complex.I)) = 0 := by
   unfold bandProduct

@@ -7,13 +7,37 @@ import LGTLean.Examples.AbelianFlow.Rectangles
 import LGTLean.Net.SpectralFlow.DecoderLowerBound
 
 /-!
-# Two-sided support bounds for coherent readout
+# The number of links needed to read the state of a band
 
-At any fixed error below `1/√2`, every decoder must access a linear number of links.
-Conversely a decoder acting on at most `O(L log(L)^(1+1/p))` links suffices, even with a
-linear number of known erasures. The constants and the finite-volume cutoff are explicit
-in the locality parameters. The claim concerns the number of links accessed, without
-an upper bound on gate count.
+`HasUniformCodeBounds W g M` says that for every filter index `p ≥ 1` operators far from some cross
+(a column and a row of links) are nearly scalar on `W`, states with short-range correlations have
+small overlap with `W`, and `W` has a decoder on every region that contains a cross. The errors
+decay in the relevant distance `r` like `exp (-(κ / (2 p)) r ^ (p / (p + 1)))`, with `κ` depending
+only on `g` and `M`. Every `W` with `HasDressedCode W a b J h g M` has this property.
+`HasDecoder X (G × G) W K ε` means that operators supported in `K` define an isometry that maps
+every unit vector of `W` to a state of a register of dimension `|G| ^ 2` times one fixed residual
+state, up to an error `ε` in norm.
+
+Let `HasUniformCodeBounds W g M`, `p ≥ 1` and `ε > 0`.
+
+* Upper bound: `W` has a decoder with error `ε` on at most `readoutBudget p g M ε L` links. This
+  number is of order `L (log L) ^ (1 + 1 / p)` for fixed `ε`. It can be chosen to avoid any set `R`
+  of lost links with `4 |R| ≤ L` and `C |R| / L ≤ ε / 2`, where `C = recoveryPrefactor p g M`.
+* Lower bound: if `G` has at least two elements, every decoder on a set `K` of links with error `ε`
+  satisfies `(1 - 2 ε ^ 2) L ≤ codePrefactor p (g / 4) M · |K|`. This is a bound linear in `L` if
+  `ε < 1 / √2`.
+
+The statements concern the number of links that a decoder acts on, not the number of gates needed to
+implement it.
+
+## Main definitions
+
+* `LGT.AbelianFields.recoveryPrefactor`, `LGT.AbelianFields.readoutBudget`: the constant `C` and the
+  number of links in the upper bound.
+
+## Main results
+
+* `LGT.AbelianFields.HasUniformCodeBounds.readout_size`: both bounds.
 -/
 
 open Finset ManyBody ManyBody.SpectralFlow SpectralFilter
@@ -27,19 +51,23 @@ open AbelianDuality
 variable {G : Type*} [Fintype G] [DecidableEq G] {L : ℕ} [NeZero L]
   {W : Submodule ℂ (EuclideanSpace ℂ (TorusLink L L → G))} {g M ε : ℝ} {p : ℕ}
 
-/-- A strictly positive upper bound on the coefficient of the readout error. -/
+/-- One plus the constant `recoveryCost` in the error of the decoders on thin crosses, for the
+filter index `p`. -/
 def recoveryPrefactor (p : ℕ) (g M : ℝ) :=
   1 + recoveryCost (decoderCost (g / 4) M) (rate p (g / 4) 8 2 M) (kernelExponent p)
 
-/-- Links sufficient for coherent readout, reserving half the error budget for known
-erasures. This counts the union of the two strips before deleting the erased sites. -/
+/-- The bound `4 L (2 r - 1)` for the number of links of a thick cross, with a radius `r ≥ 1` for
+which the error of the decoder is at most `ε / 2`. -/
 def readoutBudget (p : ℕ) (g M ε : ℝ) (L : ℕ) :=
   4 * L * (2 * max 1 (requiredBuffer (recoveryPrefactor p g M) (rate p (g / 4) 8 2 M / 2)
     (kernelExponent p) (ε / 2) L) - 1)
 
-/-- **Near-linear readout size at fixed accuracy for a damaged torus.** After any known
-set of erasures within the stated bound one can choose the support entirely among the
-surviving links. The lower bound applies to every possible decoder, even without damage. -/
+/-- **Upper and lower bounds on the support of a decoder.** Let `HasUniformCodeBounds W g M`, `G`
+nontrivial, `p ≥ 1` and `ε > 0`. For every set `R` of links with `4 |R| ≤ L` and
+`recoveryPrefactor p g M · |R| / L ≤ ε / 2` there is a set `K` of at most `readoutBudget p g M ε L`
+links, disjoint from `R`, on which `W` has a decoder with the error `ε`. Conversely, every set `K`
+of links on which `W` has a decoder with the error `ε` satisfies
+`(1 - 2 ε ^ 2) L ≤ codePrefactor p (g / 4) M · |K|`. -/
 theorem HasUniformCodeBounds.readout_size [Nontrivial G] (h : HasUniformCodeBounds W g M)
     (hp : 1 ≤ p) (hε : 0 < ε) :
     (∀ R : Finset (TorusLink L L), 4 * R.card ≤ L →

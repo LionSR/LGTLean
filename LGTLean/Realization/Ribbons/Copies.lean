@@ -6,12 +6,33 @@ Authors: LGTLean contributors
 import LGTLean.Realization.Ribbons.Storage
 
 /-!
-# How many copies of one torus can store another?
+# Storing several copies, and two sufficient tests
 
-An elementary divisor absent from the storage cannot be supplied by
-taking more copies. Each obstruction is visible to just two experiments.
-If, at each primary factor separately, a nonzero matrix implements the
-two required compressions, one isometry works for all directions.
+For finite abelian groups, `Stores G H` says that one isometry from `ℂ^(H × Ĥ)` to `ℂ^(G × Ĝ)`
+carries the winding observables of `G` to those of `H`, for all pairs of directions on a torus
+(`LGT.Ribbons.Stores`). It holds if and only if `H` has at most as many cyclic factors of each
+prime power order as `G`. This file draws two conclusions.
+
+* Two tests for each factor suffice. `Passes G H p k` asks for some nonzero matrix, which may
+  depend on `p` and `k` and need not be an isometry, that respects only the pairs `(0, p^(k+1))`
+  and `(p^k, p^(k+1))`. Then `Stores G H` holds if and only if `Passes` holds for each cyclic
+  factor of `H`.
+* For `n` copies of `G` and `m` copies of `H`, with multiplicities `A.mult p k` and `B.mult p k`
+  of the factors of order `p^(k+1)`,
+
+      Stores (G^n) (H^m)  ↔  m · B.mult p k ≤ n · A.mult p k for all primes p and all k.
+
+In particular a factor of `H` of an order that does not occur in `G` cannot be stored in any
+number of copies of `G`.
+
+## Main definitions
+
+* `LGT.Ribbons.Passes`, `LGT.Ribbons.Factors.copies`, `LGT.Ribbons.Factors.cyclic`.
+
+## Main results
+
+* `LGT.Ribbons.stores_iff_passes`, `LGT.Ribbons.stores_copies_iff`,
+  `LGT.Ribbons.not_stores_copies`, `LGT.Ribbons.stores_homogeneous_iff`.
 -/
 
 open Finset Matrix
@@ -23,7 +44,7 @@ namespace LGT.Ribbons
 variable {G : Type*} [AddCommGroup G]
 variable {H : Type*} [AddCommGroup H]
 
-/-- Primary coordinates of a stack of `n` copies. -/
+/-- The decomposition of `G^n` into cyclic factors obtained from one of `G`. -/
 def Factors.copies (A : Factors G) (n : ℕ) : Factors (Fin n → G) where
   ι := Fin n × A.ι
   fin := inferInstance
@@ -41,6 +62,7 @@ def Factors.copies (A : Factors G) (n : ℕ) : Factors (Fin n → G) where
         funext i
         simp }
 
+/-- Every multiplicity of `G^n` is `n` times that of `G`. -/
 theorem Factors.copies_mult (A : Factors G) (n p k : ℕ) :
     (A.copies n).mult p k = n * A.mult p k := by
   rw [Factors.mult, Factors.mult, card_filter, card_filter]
@@ -57,14 +79,15 @@ section
 
 variable [DecidableEq (Double G)] [DecidableEq (Double H)]
 
-/-- The two pairs of directions testing a cyclic factor of order `p ^ (k + 1)`.
-This test by itself does not require the matrix to preserve norms. -/
+/-- Some nonzero matrix, not necessarily an isometry, respects the pairs `(0, p^(k+1))` and
+`(p^k, p^(k+1))` of the winding observables. -/
 def Passes (G H : Type*) [AddCommGroup G] [AddCommGroup H] [Fintype G] [Fintype H]
     [DecidableEq (Double G)] [DecidableEq (Double H)] (p k : ℕ) : Prop :=
   ∃ V : Matrix (Double G) (Double H) ℂ, V ≠ 0 ∧
     Respects (torus G) (torus H) 0 (p ^ (k + 1)) V ∧
     Respects (torus G) (torus H) (p ^ k) (p ^ (k + 1)) V
 
+/-- If `Stores G H`, then `Passes G H p k` for all `p` and `k`. -/
 theorem Stores.passes (h : Stores G H) (p k : ℕ) : Passes G H p k := by
   obtain ⟨V, hV, hs⟩ := h
   refine ⟨V, ?_, ?_, ?_⟩
@@ -73,8 +96,8 @@ theorem Stores.passes (h : Stores G H) (p k : ℕ) : Passes G H p k := by
   · simpa only [one_smul] using hs 1 0 (p ^ (k + 1))
   simpa only [one_smul] using hs 1 (p ^ k) (p ^ (k + 1))
 
-/-- The two tests at each input divisor suffice. The witnesses on the right
-need not agree, even up to a change of basis or normalization. -/
+/-- `Stores G H` holds if and only if `Passes G H p k` holds for every cyclic factor of `H`, of
+order `p^(k+1)`. The matrices for different factors need not be related. -/
 theorem stores_iff_passes (B : Factors H) :
     Stores G H ↔ ∀ i : B.ι, Passes G H (B.p i) (B.k i) := by
   refine ⟨fun h i ↦ h.passes _ _, fun h ↦ ?_⟩
@@ -91,8 +114,8 @@ theorem stores_iff_passes (B : Factors H) :
 
 end
 
-/-- At every finite pair of copy numbers, exact storage amounts to one
-linear inequality per elementary divisor. -/
+/-- `Stores (G^n) (H^m)` holds if and only if `m · B.mult p k ≤ n · A.mult p k` for every prime
+`p` and every `k`. -/
 theorem stores_copies_iff (A : Factors G) (B : Factors H) (n m : ℕ)
     [DecidableEq (Double (Fin n → G))] [DecidableEq (Double (Fin m → H))] :
     Stores (Fin n → G) (Fin m → H) ↔
@@ -100,8 +123,8 @@ theorem stores_copies_iff (A : Factors G) (B : Factors H) (n m : ℕ)
   simp only [stores_iff_mult_le (A.copies n) (B.copies m), Factors.copies_mult]
 
 open scoped Classical in
-/-- A missing factor obstructs storage even of a single input in
-arbitrarily many copies of the storage group. -/
+/-- If `H` has a cyclic factor of order `p^(k+1)` and `G` has none, then `Stores (G^n) H` fails
+for every `n`. -/
 theorem not_stores_copies (A : Factors G) (B : Factors H) {p : ℕ} (hp : Nat.Prime p)
     {k : ℕ} (ha : A.mult p k = 0) (hb : 0 < B.mult p k) (n : ℕ) :
     ¬ Stores (Fin n → G) H := by
@@ -110,7 +133,7 @@ theorem not_stores_copies (A : Factors G) (B : Factors H) {p : ℕ} (hp : Nat.Pr
   rw [Factors.copies_mult, ha, mul_zero] at he
   exact hb.not_ge he
 
-/-- A single cyclic primary factor. -/
+/-- The decomposition of `ZMod (p^(k+1))` with a single factor. -/
 def Factors.cyclic {p : ℕ} (hp : Nat.Prime p) (k : ℕ) :
     Factors (ZMod (p ^ (k + 1))) where
   ι := Unit
@@ -125,6 +148,8 @@ def Factors.cyclic {p : ℕ} (hp : Nat.Prime p) (k : ℕ) :
       right_inv := fun _ ↦ rfl
       map_add' := fun _ _ ↦ rfl }
 
+/-- The cyclic group of order `p^(k+1)` has one factor of order `p^(k+1)` and none of another
+order. -/
 theorem Factors.cyclic_mult {p : ℕ} (hp : Nat.Prime p) (k q l : ℕ) :
     (Factors.cyclic hp k).mult q l = if p = q ∧ k = l then 1 else 0 := by
   rw [Factors.mult, card_filter]
@@ -132,9 +157,8 @@ theorem Factors.cyclic_mult {p : ℕ} (hp : Nat.Prime p) (k q l : ℕ) :
   simp
 
 open scoped Classical in
-/-- If the input contains at least one layer and all its layers have
-cyclic group of a given prime power order, storage in layers of a different
-prime power order is impossible, irrespective of the copy numbers. -/
+/-- For primes `p`, `q` and `m > 0`, `n` copies of `ZMod (p^(k+1))` store `m` copies of
+`ZMod (q^(l+1))` if and only if `p = q`, `k = l` and `m ≤ n`. -/
 theorem stores_homogeneous_iff {p q : ℕ} (hp : Nat.Prime p) (hq : Nat.Prime q)
     (k l n : ℕ) {m : ℕ} (hm : 0 < m) [NeZero (p ^ (k + 1))] [NeZero (q ^ (l + 1))] :
     Stores (Fin n → ZMod (p ^ (k + 1))) (Fin m → ZMod (q ^ (l + 1))) ↔

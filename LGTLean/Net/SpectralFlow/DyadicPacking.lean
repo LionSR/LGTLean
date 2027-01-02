@@ -6,12 +6,27 @@ Authors: LGTLean contributors
 import LGTLean.Net.SpectralFlow.DyadicBuffer
 
 /-!
-# Dyadic amplification with logarithmic squared packing cost
+# The bound obtained from an optimal dyadic hierarchy
 
-A polynomial prefactor of *any fixed degree* in the filter index gives a loss
-exponential in `L / (d + O(log(L)^2))` for exact correlation range `d`. The leading
-quadratic logarithm is independent of the size of the constant prefactor. The finite
-estimates have no size cutoff other than `2 ≤ L`.
+Put `p = adaptiveIndex L = ⌊log (1 + L)⌋ + 1`, and suppose that correlations at distance `d + 2 r`
+are at most `A L ^ 2 exp (-(a / p) r ^ (p / (p + 1)))` with `A ≤ e^K p ^ k`, `K ≥ 0`, `a > 0`. For
+every `L ≥ 2` there are a level `l` and distances `r n` such that the hierarchy of `2 ^ l`
+symmetries with the separations `d + 2 r n` fits twice into the length `L`, the correlation error at
+every level `n < l` is at most the allowed one, `dyadicError n`, and the resulting bound satisfies
+
+    dyadicLoss l ≤ exp (-L / (80 (d + Δ))),    Δ = packingOffset K a k L.
+
+The number `Δ` is of order `(log L) ^ 2` for fixed `K`, `a`, `k`. It is at most `b L` plus a
+constant, for every `b > 0`.
+
+## Main definitions
+
+* `ManyBody.SpectralFlow.packingOffset`: the number `Δ`.
+
+## Main results
+
+* `ManyBody.SpectralFlow.exists_dyadic_scale`: the choice of the hierarchy.
+* `ManyBody.SpectralFlow.packingOffset_le`: `Δ` grows slower than any multiple of `L`.
 -/
 
 open SpectralFilter
@@ -22,7 +37,9 @@ namespace ManyBody.SpectralFlow
 
 variable {L k : ℕ} {K a A : ℝ}
 
-/-- Additive allowance on the correlation length from the dyadic buffers. -/
+/-- The number `3 + 2 ℓ (K + log 25 + (k + 2) λ + λ / 10)` with `λ = 1 + log (1 + L)` and
+`ℓ = (e / a) λ`. It is added to the correlation range `d` to account for the separations in the
+hierarchy. -/
 def packingOffset (K a : ℝ) (k L : ℕ) : ℝ :=
   3 + 2 * joinScale a L * (joinLog K k L + logScale L / 10)
 
@@ -34,8 +51,11 @@ theorem packingOffset_pos (hK : 0 ≤ K) (ha : 0 < a) (k L : ℕ) :
   unfold packingOffset
   positivity
 
-/-- **Dyadic packing at the optimized scale.** The level-dependent bounds are uniform
-over all regions at that separation. -/
+/-- **The optimal hierarchy.** Let `K ≥ 0`, `a > 0`, `L ≥ 2`, `p = adaptiveIndex L` and
+`A ≤ e^K p ^ k`. There are a level `l` and distances `r n` such that twice the width of the
+hierarchy with the separations `d + 2 r n` is at most `L`,
+`A L ^ 2 exp (-(a / p) (r n) ^ (p / (p + 1))) ≤ dyadicError n` for `n < l`, and
+`dyadicLoss l ≤ exp (-L / (80 (d + packingOffset K a k L)))`. -/
 theorem exists_dyadic_scale (hK : 0 ≤ K) (ha : 0 < a) (hL : 2 ≤ L)
     (hA : A ≤ Real.exp K * (adaptiveIndex L : ℝ) ^ k) (d : ℕ) :
     ∃ (l : ℕ) (r : ℕ → ℕ), 2 * dyadicWidth (fun n ↦ d + 2 * r n) l ≤ L ∧
@@ -54,12 +74,11 @@ theorem exists_dyadic_scale (hK : 0 ≤ K) (ha : 0 < a) (hL : 2 ≤ L)
   rw [show siteCost L d R S = d + packingOffset K a k L by
     unfold siteCost R S packingOffset; ring]
 
-/-- Coarser coefficient if a pure quadratic in `logScale` is preferred. -/
+/-- A coefficient `c` with `packingOffset K a k L ≤ 3 + c (1 + log (1 + L)) ^ 2`. -/
 def packingScale (K a : ℝ) (k : ℕ) : ℝ :=
   2 * (Real.exp 1 / a) * (K + Real.log 25 + (k + 2 : ℝ) + 1 / 10)
 
-/-- The offset can be absorbed by an arbitrarily small fraction of the volume, with an
-explicit intercept. -/
+/-- For every `b > 0`, `packingOffset K a k L ≤ 3 + logCost (packingScale K a k) b 2 + b L`. -/
 theorem packingOffset_le (hK : 0 ≤ K) (ha : 0 < a) {b : ℝ} (hb : 0 < b) (k L : ℕ) :
     packingOffset K a k L ≤ 3 + logCost (packingScale K a k) b 2 + b * L := by
   have h1 := one_le_logScale (Nat.cast_nonneg L)

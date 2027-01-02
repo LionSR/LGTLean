@@ -7,12 +7,24 @@ import LGTLean.Net.Winding.Extension
 import LGTLean.Examples.Winding.TorusInput
 
 /-!
-# The variational estimate on tori of either parity
+# Gaussian domination on tori of odd side
 
-For odd L adjoin one row and one column. The inner bonds in the two
-coordinate charts agree. Their complements have cardinalities of order L,
-so Gaussian domination on the larger torus bounds arbitrary shifts of
-the original bonds with the required surface error.
+Consider the transverse-field Ising model on the torus `(ℤ/L)²` with coupling `a ≥ 0`, field
+`b ≥ 0` and signs at the seams, and let `score φ f` be the expectation in `φ` of minus the
+periodic Hamiltonian in which the differences of neighbouring spins are shifted by a real field
+`f` on the links (`LGT.Winding.score`). Let `ψ` be the ground state for the signs `s`. For every
+`L ≥ 1` there is a constant `B` with
+
+`score φ f ≤ B ‖φ‖²` for all `φ` and `f`, and `B - score ψ 0 ≤ 28aL`.
+
+For even `L` this follows from reflections of the torus with the constant `8aL`. For odd `L` embed
+the torus in the one of side `L + 1`. All links except a number proportional to `L` have the same
+ends in both, and `LGT.Winding.score_bound_of_extension` gives the bound with the additional error
+`20aL`.
+
+## Main results
+
+* `LGT.Ising.signed_shifted_score_deficit`: the statement above.
 -/
 
 open LGT.GroupElement (sgn)
@@ -102,8 +114,10 @@ private theorem extended_score_bound (hL : L ≤ M) (hM : M ≤ L + 1) (hm : Eve
       2 * (A.card : ℝ) + 10 * L := by exact_mod_cast h
   linarith only [mul_le_mul_of_nonneg_left h' ha]
 
-/-- The averaged moment estimate may be applied for either parity of L
-with deficit 28aL. For even L, direct reflection gives 8aL. -/
+/-- Let `ψ` be the ground state of the transverse-field Ising model on `(ℤ/L)²` with any signs at
+the seams, `a, b ≥ 0`. For even or odd `L` there is a number `B` with `score φ f ≤ B ‖φ‖²` for all
+real wave functions `φ` and all shifts `f` of the differences, and `B - score ψ 0 ≤ 28aL`, where
+`score` is that of the periodic model. -/
 theorem signed_shifted_score_deficit (s : Fin 2 → ℤˣ) {a b : ℝ}
     (ha : 0 ≤ a) (hb : 0 ≤ b) {i : 𝒮}
     (hi : ∀ j, (isHermitian_twistedMatrix (l := L) (torusSign s) a b).eigenvalues j ≤

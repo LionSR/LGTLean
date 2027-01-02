@@ -7,11 +7,13 @@ import LGTLean.Gauge.PathVertices
 import LGTLean.Net.PolymerTruncation
 
 /-!
-# Path links are connected through their endpoints
+# The links of a path form a connected family
 
-For any nonempty lattice path `p`, its set of links `p.links` forms a connected family with
-respect to `LGT.Lattice.linkEnds`, and the starting vertex of `p` lies in the union of its link
-endpoints (`LGT.Lattice.isConnectedFamily_links`).
+Two links of a lattice are adjacent if they have a common end, and a set of links is connected if it
+is not empty and cannot be divided into two nonempty parts without adjacent links
+(`IsConnectedFamily Λ.linkEnds`, with `Λ.linkEnds e` the set of the two ends of `e`). The set of the
+links of a path of positive length is connected, and the first vertex of the path is an end of one
+of them (`LGT.Lattice.isConnectedFamily_links`).
 -/
 
 open Finset ManyBody
@@ -22,7 +24,8 @@ namespace Lattice
 
 variable {V E : Type*} [DecidableEq V] [DecidableEq E] {Λ : Lattice V E}
 
-/-- The links of a path are connected through vertices, and the path starts at one of them. -/
+/-- The links of a path of positive length are a connected family, and the first vertex of the path
+is an end of one of them. -/
 theorem isConnectedFamily_links : ∀ {x y : V} (p : Λ.Path x y), p.links.Nonempty →
     IsConnectedFamily Λ.linkEnds p.links ∧ x ∈ p.links.biUnion Λ.linkEnds
   | _, _, .nil _, h => absurd h (by simp [Lattice.Path.links])

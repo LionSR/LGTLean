@@ -7,14 +7,30 @@ import LGTLean.Examples.Z2Square.ChargeSectors
 import LGTLean.Examples.Z2Square.IsolatedCharge
 
 /-!
-# Closed sets of links of the plane
+# Closed sets of links of the square lattice as boundaries
 
-A finite set `G` of links of `ℤ²` that contains an even number of the links at every vertex is the
-boundary of a finite set `S` of plaquettes (`LGT.Z2.exists_plaquettes`). On a large torus the
-product of the signs in `G` is then the product of the signs of the plaquettes in `S`
-(`LGT.Z2.prod_eq_prod_plaquetteSign`). If `G` is not closed, the mean of `Π_{e ∈ G} Z_e
-Π_{e ∈ F} X_e` is zero in every state in which the `A_v` have sharp values
-(`LGT.Z2.exists_inner_signFlip_eq_zero`).
+Consider the links of `ℤ²` and a finite set `G` of links. Call `G` closed if every vertex meets an
+even number of links of `G`. We prove the vanishing of the first homology of the plane with
+coefficients in `ℤ₂` in this form: a closed set `G` is the boundary of a finite set `S` of
+plaquettes, that is, a link lies in `G` if and only if it is a side of exactly one plaquette of
+`S`. If the links of `G` start in the box `|x_μ| ≤ r`, the plaquettes can be chosen in the same
+box.
+
+Two consequences for the toric code, in which `Z_e` is the sign of the link `e`, `W_p` the product
+of the signs around a plaquette, and `A_v` the product of the flips `X_e` at the vertex `v`:
+
+* on a torus of side `L > 2r + 6`, `Π_{e ∈ G} Z_e = Π_{p ∈ S} W_p`;
+* if `G` is not closed, `⟨x, Π_{e ∈ G} Z_e Π_{e ∈ F} X_e x⟩ = 0` for every vector `x` that is an
+  eigenvector of all `A_v`.
+
+## Main definitions
+
+* `LGT.Z2.IsClosedSet`: closed sets of links.
+
+## Main results
+
+* `LGT.Z2.exists_plaquettes`, `LGT.Z2.prod_eq_prod_plaquetteSign`,
+  `LGT.Z2.exists_inner_signFlip_eq_zero`.
 -/
 
 open Finset ManyBody
@@ -37,7 +53,9 @@ def IsClosedSet (G : Finset 𝔼) : Prop :=
   ∀ x y : ℤ, σ G ((x, y), false) * σ G ((x, y), true) *
     (σ G ((x - 1, y), false) * σ G ((x, y - 1), true)) = 1
 
-/-- **A closed set of links is the boundary of a set of plaquettes.** -/
+/-- A closed finite set `G` of links that start in the box `|x_μ| ≤ r` is the boundary of a set
+`S` of plaquettes in this box: a link lies in `G` if and only if exactly one of the two plaquettes
+at the link lies in `S`. -/
 theorem exists_plaquettes {G : Finset 𝔼} (hG : IsClosedSet G) {r : ℕ}
     (hr : ∀ e ∈ G, e.1 ∈ boxVertices r) : ∃ S ⊆ boxVertices r, ∀ x y : ℤ,
       σ G ((x, y), true) = σ S (x - 1, y) * σ S (x, y) ∧
@@ -151,7 +169,9 @@ theorem centred_sub_one {r : ℕ} (hL : 2 * r + 6 < L) (x : ZMod L) :
     rw [torusShift_centred, sub_add_cancel] at h1
     exact .inr (by omega)
 
-/-- **The product of the signs in a closed set** is that of the plaquettes inside. -/
+/-- On a torus of side `L > 2r + 6` let the set `G` of links correspond to the boundary of a set
+of plaquettes in the box `|x_μ| ≤ r` of the plane. Then for every configuration of signs the
+product over the links of `G` is the product of the holonomies of the plaquettes. -/
 theorem prod_eq_prod_plaquetteSign {r : ℕ} (hL : 2 * r + 6 < L)
     {G : Finset ((ZMod L × ZMod L) × Bool)} {S : Finset (ZMod L × ZMod L)} {S₀ : Finset (ℤ × ℤ)}
     (hS₀ : S₀ ⊆ boxVertices r) (hS : S.map (torusVertex L) = S₀) (h : ∀ x y : ℤ,
@@ -232,11 +252,13 @@ theorem prod_eq_prod_plaquetteSign {r : ℕ} (hL : 2 * r + 6 < L)
 
 end Torus
 
+/-- The sign `(-1)^{|G ∩ T|}` is symmetric in the two sets. -/
 theorem prod_flipAt_comm {ι : Type*} [DecidableEq ι] (G T : Finset ι) :
     ∏ e ∈ G, σ T e = ∏ e ∈ T, σ G e := by
   simp only [Matrix.signOn]
   rw [prod_ite_mem, prod_ite_mem, inter_comm]
 
+/-- The product of a function over the four links at a vertex of the plane. -/
 theorem prod_shiftStar (f : 𝔼 → ℤˣ) (x y : ℤ) :
     ∏ e ∈ shiftStar (Equiv.addRight 1) (x, y), f e = f ((x, y), false) * f ((x, y), true) *
       (f ((x - 1, y), false) * f ((x, y - 1), true)) := by
@@ -251,7 +273,9 @@ theorem prod_shiftStar (f : 𝔼 → ℤˣ) (x y : ℤ) :
   rw [h1, prod_insert (by simp [h4]), prod_insert (by simp [h4]), prod_insert (by simp),
     prod_singleton, mul_assoc]
 
-/-- **Sets that are not closed have the mean zero** in states with sharp values of the `A_v`. -/
+/-- If a finite set `G` of links in the box of size `r` is not closed, there is a vertex `v` in
+the box of size `r + 1` such that `⟨x, Π_{e ∈ G} Z_e Π_{e ∈ F} X_e x⟩ = 0` for every eigenvector
+`x` of `A_v` and every `F`. -/
 theorem exists_inner_signFlip_eq_zero {G : Finset 𝔼} (hG : ¬IsClosedSet G) {r : ℕ}
     (hr : ∀ e ∈ G, e.1 ∈ boxVertices r) : ∃ v ∈ boxVertices (r + 1),
       ∀ (F : Finset 𝔼) (z : ℂ) (x : ConfigL2 𝔼 ℤˣ), (planeStar v).val x = z • x →

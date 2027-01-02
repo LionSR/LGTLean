@@ -7,13 +7,30 @@ import LGTLean.Reduction.BandSeparation
 import LGTLean.Reduction.BlochIsolation
 
 /-!
-# Variational separation on the torus
+# Energy bounds above a band on the torus with a symmetry of the internal indices
 
-An involution may permute the internal indices of an isolated band. The
-first momentum and the variance in a signed basis then give two different
-energy bounds, one above the span of the vacuum and the chosen state at
-rest and one in the opposite symmetry sector orthogonal to the vacuum.
-Both are capped at the threshold for the complement of the band.
+Let `H = d + T` on `ℓ²(X)`, with `d` the multiplication by a real function, possibly unbounded, and
+`T` bounded and self-adjoint. `IsIsolatedBand F d T Ψ E Φ t γ` (`LGTLean/Reduction/SilentBand.lean`)
+says that `Ψ 0, …, Ψ m` are orthonormal eigenvectors of `H` in the subspace `F` with the eigenvalues
+`E k`, that `H ≥ γ` on the vectors of `F` orthogonal to all of them, and that `Φ` is another
+orthonormal basis of the span of `Ψ 1, …, Ψ m` (the band), in which `H` has the matrix `t`.
+
+Here `Φ` is indexed by `(ℤ/L)^D × Q`, `t` is translation invariant, and a symmetry `U` of `H`
+permutes the internal indices by an involution `ρ`. Let `a ∈ {1, -1}` and `s : Q → {1, -1}` satisfy
+`s i * a = s (ρ i)`, and let `φ` be a normalized multiple of `∑_{x,i} s i • Φ (x, i)` with the
+energy `e`. Suppose that `δ ≥ 0` and that at every torus momentum `k` the form of the Bloch matrix
+in the signed basis is at least `(e + δ momentumWeight k) ‖v‖² + δ ∑_{i,j} |v_i - v_j|²`, where
+`momentumWeight k = ∑_μ (1 - cos k_μ)`. Then the energy is at least
+
+* `min γ (e + δ (1 - cos (2π/L)))` on the vectors of `F` orthogonal to `Ψ 0` and `φ`;
+* `min γ (e + 2 |Q| δ)` on the vectors `w` of `F` orthogonal to `Ψ 0` with `U w = -a w`.
+
+The first bound comes from the least nonzero momentum, the second from the variance term, as the
+signed sum of the components of an eigenvector vanishes in the opposite sector.
+
+## Main results
+
+* `LGT.PatternGap.IsIsolatedBand.torus_separation`.
 -/
 
 open Matrix
@@ -29,6 +46,11 @@ variable {X Q : Type*} [Fintype Q] {m : ℕ} {F : Submodule ℂ ℓ²(X, ℂ)} {
   {Φ : (Fin D → ZMod L) × Q → ℓ²(X, ℂ)}
   {t : Matrix ((Fin D → ZMod L) × Q) ((Fin D → ZMod L) × Q) ℂ}
 
+/-- **Energy bounds above the state at rest.** If the Bloch matrices in the signed basis satisfy
+`HasRayleighBounds` with the lower constants `e + δ * momentumWeight k` and `δ`, then `H` is at
+least `min γ (e + δ * firstMomentumWeight L)` on the vectors of `F` orthogonal to `Ψ 0` and `φ`, and
+at least `min γ (e + 2 |Q| δ)` on the vectors orthogonal to `Ψ 0` on which the symmetry `U` is `-a`.
+Here `φ` is a normalized multiple of the signed sum of the basis `Φ`, with the energy `e`. -/
 theorem IsIsolatedBand.torus_separation (h : IsIsolatedBand F d T Ψ E Φ t γ)
     (hT : IsSelfAdjoint T) (hU : IsEnergySymmetry d T F U)
     (hshift : ∀ v x q y q', t (x + v, q) (y + v, q') = t (x, q) (y, q'))

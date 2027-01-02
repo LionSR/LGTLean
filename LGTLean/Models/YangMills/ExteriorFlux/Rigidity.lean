@@ -7,14 +7,33 @@ Authors: LGTLean contributors
 import LGTLean.Models.YangMills.ExteriorFlux.Paths
 
 /-!
-# Rigidity just above the electric minimum
+# Configurations slightly above the least electric energy
 
-On every graph an irreducible label other than the minimizing exterior
-power costs at least two extra Casimir units. For a pair of opposite
-nonzero central charges an additional occupied link also has a fixed
-cost. Below that cost every label is fixed by one shortest path.
-The normalization is that of arXiv:hep-lat/0107007v2, Appendix A.3,
-(56)–(59).
+*Setting.* The irreducible representations `J` of `SU(N)` have the quadratic Casimir `C J` and the
+residue `q J ∈ ℤ/N` by which the centre acts. In the class of a residue `x` there is a unique
+representation `A x` of least Casimir, the exterior power of degree `k`, `0 ≤ k < N` the
+representative of `x`, with the Casimir `fluxCost x = (N + 1) k (N - k) / (2 N)`. These facts, with
+a gap to the other representations of the class, are collected in `IsFluxMinimum C q A`
+(`Characters.lean`).
+
+Assign a representation `J e` to every link `e` of a finite lattice, and let the residues `q (J e)`
+have the divergence `Q`, outgoing minus incoming, at the vertices. For link weights `w` the electric
+energy is `∑_e w_e C (J e)`, and `centralMinimum Λ w Q` is the least value of
+`∑_e w_e fluxCost (l e)` over the fluxes `l : E → ℤ/N` of divergence `Q`.
+
+For `w ≥ 0` every link whose representation is not the least one of its class costs at least two
+more units:
+`centralMinimum Λ w Q + 2 ∑_{e nonminimal} w_e ≤ ∑_e w_e C (J e)`. For unit weights and two charges
+`a ≠ 0` at `x` and `-a` at `y`, at the distance `d`, an energy below `d · fluxCost a + linkPrice N`
+forces `J` to be given by one shortest path: the links of the path have the representation of
+residue `± a`, according to their direction, and all other links the trivial one. The normalization
+is that of arXiv:hep-lat/0107007v2, Appendix A.3, (56)–(59).
+
+## Main results
+
+* `LGT.RepFunctions.IsFluxMinimum.centralMinimum_add_count_le`: the cost of nonminimal
+  representations.
+* `LGT.RepFunctions.IsFluxMinimum.shortest_path_of_lt`: the configurations near the minimum.
 -/
 
 open Finset
@@ -35,8 +54,8 @@ variable {ι : Type*} {C : ι → ℝ} {q : ι → ZMod N} {A : ZMod N → ι}
 
 include h
 
-/-- The central transport energy is a lower bound for the full cost
-of any assignment with the given divergence. -/
+/-- For weights `w ≥ 0` the electric energy of an assignment of representations is at least the
+least energy of a flux of residues with the same divergence. -/
 theorem centralMinimum_le_sum {Q : V → ZMod N} {J : E → ι}
     (hJ : Λ.divergence (fun e ↦ q (J e)) = Q) (hw : ∀ e, 0 ≤ w e) :
     centralMinimum Λ w Q ≤ ∑ e, w e * C (J e) := by
@@ -44,8 +63,8 @@ theorem centralMinimum_le_sum {Q : V → ZMod N} {J : E → ι}
   exact (centralMinimum_le Λ w _).trans (sum_le_sum fun e _ ↦
     mul_le_mul_of_nonneg_left (h.le (J e)) (hw e))
 
-/-- Each departure from the exterior representation costs at least
-two units above the central minimum, times the weight of the link. -/
+/-- For weights `w ≥ 0` the electric energy exceeds the central minimum by at least twice the total
+weight of the links whose representation is not the one of least Casimir in its residue class. -/
 theorem centralMinimum_add_count_le [DecidableEq ι] {Q : V → ZMod N} {J : E → ι}
     (hJ : Λ.divergence (fun e ↦ q (J e)) = Q) (hw : ∀ e, 0 ≤ w e) :
     centralMinimum Λ w Q + 2 * ∑ e ∈ univ.filter (fun e ↦ J e ≠ A (q (J e))), w e ≤
@@ -62,8 +81,8 @@ theorem centralMinimum_add_count_le [DecidableEq ι] {Q : V → ZMod N} {J : E �
   rw [add_zero]
   exact mul_le_mul_of_nonneg_left (h.le _) (hw e)
 
-/-- At unit weights, within two units of the central minimum all
-labels have to be exterior powers. -/
+/-- For unit weights, if the electric energy is below the central minimum plus two, then every link
+has the representation of least Casimir in its residue class, an exterior power. -/
 theorem exterior_of_lt {Q : V → ZMod N} {J : E → ι}
     (hJ : Λ.divergence (fun e ↦ q (J e)) = Q)
     (hlt : ∑ e, C (J e) < centralMinimum Λ (fun _ ↦ 1) Q + 2) :
@@ -79,9 +98,11 @@ theorem exterior_of_lt {Q : V → ZMod N} {J : E → ι}
 
 variable [Finite V] {x y : V} {a : ZMod N}
 
-/-- Below the cost of one additional link, a configuration with a
-pair of opposite charges consists entirely of the oriented exterior
-labels of one shortest path. All other links have the trivial label. -/
+/-- **Rigidity near the minimum.** Let `N ≥ 2`, let the residues have the divergence `a ≠ 0` at `x`
+and `-a` at `y`, and let every path from `x` to `y` have at least `d` links. If the energy for unit
+weights is below `d · fluxCost a + linkPrice N`, then there is a path of length `d` without repeated
+links such that `J e` is the representation of least Casimir of the residue `a` or `-a` on its
+links, according to the direction, and trivial on all others. -/
 theorem shortest_path_of_lt [DecidableEq E] (hN : 2 ≤ N) (ha : a ≠ 0) {J : E → ι}
     (hJ : Λ.divergence (fun e ↦ q (J e)) = pairCharge x y a) {d : ℕ}
     (hd : ∀ p : Λ.Path x y, d ≤ p.length)

@@ -12,12 +12,30 @@ import Mathlib.Analysis.SpecialFunctions.Sqrt
 /-!
 # Truncations of formal genus expansions as functions
 
-A formal series `f = ∑ f_m h^m` with coefficients in the Laurent polynomials in `s = √(1 - ξ)` has
-the truncations `trunc L f (ξ, h) = ∑_{m < L} f_m(ξ) h^m`.  A function `Φ (ξ, h)` is approximated by
-`f` to order `L`, `Approx δ L f Φ`, if `Φ - trunc L f = O(h^L)` uniformly on the region
-`0 ≤ ξ`, `0 < h ≤ 1`, `ξ + h ≤ 1 - δ`.  This relation is compatible with sums and products, and the
-truncation at a shifted argument is approximated by the formal shift (`approx_shift`): this is
-Taylor's formula with a uniform remainder (`exists_taylor_bound`).
+In the gapped phase of the Gross–Witten–Wadia matrix model the genus expansion is a formal series
+`f = ∑ f_m h^m` whose coefficients are Laurent polynomials in `s = √(1 - ξ)` (`Ser`, defined in
+`LGTLean/Examples/OneLink/GenusShift.lean`). For `ξ < 1` it has the truncations
+`trunc L f (ξ, h) = ∑_{m < L} f_m(ξ) h^m`.
+
+A function `Φ (ξ, h)` is approximated by `f` to order `L`, `Approx δ L f Φ`, if
+`Φ - trunc L f = O(h^L)` uniformly on the region `0 ≤ ξ`, `0 < h ≤ 1`, `ξ + h ≤ 1 - δ`. This
+relation is compatible with sums and products. The truncation at a shifted argument `ξ + c h`,
+`|c| ≤ 1`, is approximated by the formal shift `shiftHom c f`: this is Taylor's formula with a
+uniform remainder.
+
+As an application, the truncation of the formal solution of the discrete Painlevé II equation
+solves the equation up to `O(h^L)`.
+
+## Main definitions
+
+* `LGT.OneLink.Genus.val`, `LGT.OneLink.Genus.trunc`, `LGT.OneLink.Genus.region`,
+  `LGT.OneLink.Genus.Approx`.
+
+## Main results
+
+* `LGT.OneLink.Genus.exists_taylor_bound`: Taylor's formula.
+* `LGT.OneLink.Genus.Approx.mul`, `LGT.OneLink.Genus.approx_shift`: products and shifts.
+* `LGT.OneLink.Genus.IsGenusSolution.residual`: the residual of the Painlevé equation.
 -/
 
 open Finset Asymptotics Filter
@@ -34,7 +52,7 @@ open PowerSeries (coeff)
 noncomputable def rootUnit (ξ : ℝ) (h : ξ < 1) : ℝˣ :=
   Units.mk0 √(1 - ξ) (Real.sqrt_ne_zero'.2 (sub_pos.2 h))
 
-/-- The value at `ξ` of a Laurent polynomial in `s = √(1 - ξ)`. -/
+/-- The value at `ξ` of a Laurent polynomial in `s = √(1 - ξ)`, and `0` for `ξ ≥ 1`. -/
 noncomputable def val (F : Lau) (ξ : ℝ) : ℝ := if h : ξ < 1 then ev (rootUnit ξ h) F else 0
 
 theorem val_of_lt (F : Lau) {ξ : ℝ} (h : ξ < 1) : val F ξ = ev (rootUnit ξ h) F := dite_eq_left h
@@ -65,6 +83,7 @@ theorem val_T_one {ξ : ℝ} (h : ξ < 1) : val (T 1) ξ = √(1 - ξ) := by
 
 theorem val_one {ξ : ℝ} (h : ξ < 1) : val 1 ξ = 1 := by rw [val_of_lt _ h, map_one]
 
+/-- For `ξ < 1` the derivative of the value of `F` is the value of the formal derivative `dxi F`. -/
 theorem hasDerivAt_val (F : Lau) {ξ : ℝ} (h : ξ < 1) : HasDerivAt (val F) (val (dxi F) ξ) ξ := by
   induction F using LaurentPolynomial.induction_on' with
   | add p q hp hq =>
@@ -84,6 +103,7 @@ theorem hasDerivAt_val (F : Lau) {ξ : ℝ} (h : ξ < 1) : HasDerivAt (val F) (v
 
 variable {δ : ℝ}
 
+/-- For `δ > 0` the values of a Laurent polynomial are bounded on `[-1, 1 - δ]`. -/
 theorem exists_val_bound (hδ : 0 < δ) (F : Lau) :
     ∃ C, ∀ ξ ∈ Set.Icc (-1) (1 - δ), |val F ξ| ≤ C := by
   obtain ⟨C, hC⟩ := isCompact_Icc.exists_bound_of_continuousOn (f := val F)
@@ -91,7 +111,9 @@ theorem exists_val_bound (hδ : 0 < δ) (F : Lau) :
       (hasDerivAt_val F (by linarith [hξ.2])).continuousAt.continuousWithinAt
   exact ⟨C, hC⟩
 
-/-- **Taylor's formula** with a uniform remainder. -/
+/-- **Taylor's formula with a uniform remainder.** For `δ > 0`, `J` and a Laurent polynomial `F`
+there is a `C` such that for all `a, b ∈ [-1, 1 - δ]` the Taylor polynomial of `F` at `a` with `J`
+terms differs from `F(b)` by at most `C |b - a|^J`. -/
 theorem exists_taylor_bound (hδ : 0 < δ) (J : ℕ) : ∀ F : Lau, ∃ C, 0 ≤ C ∧
     ∀ a ∈ Set.Icc (-1) (1 - δ), ∀ b ∈ Set.Icc (-1) (1 - δ),
       |val F b - ∑ j ∈ range J, (b - a) ^ j / j ! * val ((dxi ^ j) F) a| ≤ C * |b - a| ^ J := by
@@ -185,9 +207,11 @@ theorem isBigO_term (hδ : 0 < δ) (F : Lau) {k : ℕ} (h : L ≤ k) :
     (fun p : ℝ × ℝ ↦ val F p.1 * p.2 ^ k) =O[𝓟 (region δ)] fun p ↦ p.2 ^ L := by
   simpa using (isBigO_val hδ F).mul (isBigO_pow h)
 
+/-- A formal series approximates its truncation to the order `L`. -/
 theorem approx_trunc (f : Ser) : Approx δ L f (trunc L f) := by
   simpa [Approx] using isBigO_zero _ _
 
+/-- An approximation to the order `L` is one to every smaller order. -/
 theorem Approx.mono (hδ : 0 < δ) (h : Approx δ L f Φ) {K : ℕ} (hK : K ≤ L) :
     Approx δ K f Φ := by
   have e : (fun p ↦ Φ p - trunc K f p) = fun p ↦ (Φ p - trunc L f p) +
@@ -203,6 +227,7 @@ theorem Approx.isBigO_one (hδ : 0 < δ) (h : Approx δ L f Φ) :
     Φ =O[𝓟 (region δ)] fun _ ↦ (1 : ℝ) := by
   simpa [Approx, trunc] using h.mono hδ (Nat.zero_le L)
 
+/-- The relation `Approx` is compatible with sums. -/
 theorem Approx.add (h : Approx δ L f Φ) (h' : Approx δ L g Ψ) :
     Approx δ L (f + g) fun p ↦ Φ p + Ψ p := by
   have e : (fun p ↦ Φ p + Ψ p - trunc L (f + g) p) =
@@ -228,6 +253,7 @@ private theorem flip_sum (a : ℕ → ℕ → ℝ) (t : ℝ) (L : ℕ) :
   rw [mul_sum]
   exact sum_congr rfl fun j _ ↦ by rw [pow_add]; ring
 
+/-- The relation `Approx` is compatible with products. -/
 theorem Approx.mul (hδ : 0 < δ) (h : Approx δ L f Φ) (h' : Approx δ L g Ψ) :
     Approx δ L (f * g) fun p ↦ Φ p * Ψ p := by
   have e : (fun p ↦ Φ p * Ψ p - trunc L (f * g) p) = fun p ↦ (Φ p - trunc L f p) * Ψ p +
@@ -292,7 +318,8 @@ theorem Approx.sub (hδ : 0 < δ) (h : Approx δ L f Φ) (h' : Approx δ L g Ψ)
   rw [sub_eq_add_neg]
   exact (h.add (h'.neg hδ)).congr fun p _ ↦ (sub_eq_add_neg _ _).symm
 
-/-- The truncation at a shifted argument is approximated by the formal shift. -/
+/-- For `|c| ≤ 1` the formal shift `shiftHom c f` approximates the truncation of `f` at the argument
+`ξ + c h`, to the order `L`. -/
 theorem approx_shift (hδ : 0 < δ) {c : ℝ} (hc : |c| ≤ 1) (f : Ser) :
     Approx δ L (shiftHom c f) fun p ↦ trunc L f (p.1 + c * p.2, p.2) := by
   have e : (fun p : ℝ × ℝ ↦ trunc L f (p.1 + c * p.2, p.2) - trunc L (shiftHom c f) p) =
@@ -330,7 +357,9 @@ theorem approx_shift (hδ : 0 < δ) {c : ℝ} (hc : |c| ≤ 1) (f : Ser) :
     _ = C * p.2 ^ L := by
         rw [mul_left_comm, ← pow_add, Nat.add_sub_cancel' (mem_range.1 hi).le]
 
-/-- The truncation of the formal solution solves discrete Painlevé II up to `O(h^L)`. -/
+/-- Let `f` be the formal solution of the discrete Painlevé II equation and `α` its truncation at
+the order `L`. Then `(1 - α(ξ)²) (α(ξ + h) + α(ξ - h)) - 2 ξ α(ξ) = O(h^L)`, uniformly on the
+region. -/
 theorem IsGenusSolution.residual (hf : IsGenusSolution f) (hδ : 0 < δ) (L : ℕ) :
     (fun p : ℝ × ℝ ↦ (1 - trunc L f p ^ 2) *
       (trunc L f (p.1 + p.2, p.2) + trunc L f (p.1 - p.2, p.2)) - 2 * p.1 * trunc L f p)

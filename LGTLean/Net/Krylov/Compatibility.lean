@@ -7,10 +7,23 @@ Authors: LGTLean contributors
 import LGTLean.Net.Krylov.ShiftBasis
 
 /-!
-# Exact eigenvector reconstruction from the terminal columns
+# Eigenvectors from overlaps with the starting vectors of a Krylov basis
 
-Every eigenvector is determined by its seed overlaps. Conversely the terminal
-equations suffice to reconstruct the eigenvector, even with empty chains.
+Let `T` be symmetric on `W`, and let `W` have a basis of iterates `b i = T ^ (j i) (x (a i))` of
+starting vectors `x r`, with `j i < m (a i)` and `T ^ (m r) (x r) = ∑ i, c r i • b i`
+(`IsShiftBasis`). If `T y = μ y` and `u r = ⟪x r, y⟫`, taking the inner product of this expansion
+with `y` gives
+
+  `μ ^ (m r) * u r = ∑ i, conj (c r i) * μ ^ (j i) * u (a i)`   for every `r`.
+
+These equations are `Compatible a j m c μ u`. Conversely every solution `u` consists of the overlaps
+of a vector `y ∈ W` with `T y = μ y`. Chains of length zero are allowed.
+
+## Main results
+
+* `ManyBody.Krylov.IsShiftBasis.compatible`: the overlaps of an eigenvector satisfy the equations.
+* `ManyBody.Krylov.IsShiftBasis.exists_eigen`: every solution comes from an eigenvector (or from
+  zero).
 -/
 
 open scoped InnerProductSpace
@@ -22,7 +35,8 @@ variable {H ι κ : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
   [Fintype ι] {W : Submodule ℂ H} {T : H →ₗ[ℂ] H} {b : ι → H} {x : κ → H}
   {a : ι → κ} {j : ι → ℕ} {m : κ → ℕ} {c : κ → ι → ℂ}
 
-/-- The terminal equations of a block Krylov basis. -/
+/-- The equations `μ ^ (m r) * u r = ∑ i, conj (c r i) * μ ^ (j i) * u (a i)` for the overlaps
+`u r` of an eigenvector at `μ` with the starting vectors `x r` of a block Krylov basis. -/
 def Compatible (a : ι → κ) (j : ι → ℕ) (m : κ → ℕ) (c : κ → ι → ℂ)
     (μ : ℂ) (u : κ → ℂ) : Prop :=
   ∀ r, μ ^ m r * u r = ∑ i, star (c r i) * (μ ^ j i * u (a i))
@@ -32,12 +46,16 @@ namespace IsShiftBasis
 variable (h : IsShiftBasis W T b x a j m c)
 include h
 
+/-- If `y ∈ W` and `T y = μ y`, the overlaps of `y` with the starting vectors satisfy
+`Compatible`. -/
 theorem compatible {y : H} (hy : y ∈ W) {μ : ℂ} (he : T y = μ • y) :
     Compatible a j m c μ (seedMap x y) := by
   intro r
   simp only [seedMap_apply, ← h.inner_pow hy he, h.terminal, sum_inner,
     inner_smul_left, h.entry, Complex.star_def]
 
+/-- Every solution `u` of `Compatible` is the vector of overlaps of some `y ∈ W` with
+`T y = μ y`. -/
 theorem exists_eigen {μ : ℂ} {u : κ → ℂ} (hu : Compatible a j m c μ u) :
     ∃ y ∈ W ⊓ Module.End.eigenspace T μ, seedMap x y = u := by
   obtain ⟨y, hy, he⟩ := h.exists_overlaps fun i ↦ μ ^ j i * u (a i)

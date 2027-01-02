@@ -8,12 +8,40 @@ import LGTLean.Models.YangMills.GlueballStates
 import LGTLean.Models.YangMills.LoopPhases
 
 /-!
-# Selection for four oriented squares
+# Selection rules for the states of two oriented squares
 
-Each of at most four distinct squares has a link absent from all the others.
-The centre acting at this link tests the charge on just that square. The
-result applies to the second order of the SU(3) band in `mission.yaml` and
-also to groups with a scalar of any order not dividing four.
+*Setting.* A compact gauge group acts through its defining representation `D₀`, by unitary `N × N`
+matrices. On the torus `(ℤ/L)^D` the states are the square-summable functions of the labels of the
+links, for an eigenbasis `b` of the electric energy `E²` of one link with the eigenvalues `ev` and
+the constant function `b o` (`IsLinkBasis`). For an oriented square `i = (p, s)`, a plaquette `p`
+with an orientation `s`, `W_i = hb.loopOperator (orientedSteps p s)` is the trace of the link
+variables around it, and `twoSquares i r = W_i W_r 1`, where `1` is the state without flux.
+
+The second order of perturbation theory for the energy of one glueball contains the matrix elements
+`⟨W_i W_r 1, (H₀ - ε)⁻¹ W_j W_u 1⟩` of the electric energy `H₀ = a ∑_e E_e²` (`resolventForm`). Let
+`L ≥ 3` and let some group element act by a scalar `w`. If `w⁴ ≠ 1`, as for `SU(3)`, the matrix
+element vanishes unless
+
+* `(j, u) = (i, r)` or `(j, u) = (r, i)`, or
+* `r` is the reversal of `i` and `u` the reversal of `j`.
+
+If only `w² ≠ 1`, as for `SU(4)`, there is the further case `r = i`, `u = j` with `j` the reversal
+of `i`, which needs all squares to lie on one plaquette.
+
+*Proof.* For `L ≥ 3` each of at most four distinct plaquettes has a link that belongs to none of the
+others. Translation by the central element at this link multiplies `W_i` by `w`, `w⁻¹` or `1`
+according to the orientation of `i` on this plaquette. It commutes with `H₀`, so that a nonzero
+matrix element requires equal phases on both sides, for every plaquette.
+
+## Main definitions
+
+* `LGT.YangMills.IsLinkBasis.twoSquares`: the state `W_i W_r 1`.
+
+## Main results
+
+* `LGT.YangMills.exists_private_link`: the link of one plaquette only.
+* `LGT.YangMills.IsLinkBasis.match_twoSquares`, `LGT.YangMills.IsLinkBasis.match_twoSquares_sq`,
+  `LGT.YangMills.IsLinkBasis.match_twoSquares_of_ne`: the selection rules.
 -/
 
 open Matrix ManyBody MeasureTheory LGT.CompactGroup LGT.FluxTail LGT.PatternGap
@@ -30,7 +58,8 @@ section Geometry
 
 variable {L D : ℕ}
 
-/-- Each member of a family of at most four squares has a private link. -/
+/-- For `L ≥ 3`, each member of a set of at most four plaquettes has a link that belongs to none of
+the others. -/
 theorem exists_private_link (hL : 3 ≤ L) {S : Finset (PlaquetteIndex L D)}
     (hS : S.card ≤ 4) {p : PlaquetteIndex L D} (hp : p ∈ S) :
     ∃ e ∈ (hypercubicSquares L D p).2.links, ∀ q ∈ S, q ≠ p →
@@ -55,6 +84,7 @@ section Line
 
 variable {E : Type*} [DecidableEq E] (e : E) (w : ℂˣ)
 
+/-- A central translation at a link `e` does not change the line along a path that avoids `e`. -/
 theorem linePhase_of_absent {l : List (E × Bool)} (he : e ∉ l.map Prod.fst) :
     linePhase (fun f ↦ if f = e then w else 1) l = 1 := by
   refine List.prod_eq_one fun z hz ↦ ?_
@@ -62,6 +92,8 @@ theorem linePhase_of_absent {l : List (E × Bool)} (he : e ∉ l.map Prod.fst) :
   have h : t.1 ≠ e := fun h ↦ he (h ▸ List.mem_map_of_mem ht)
   simp [stepPhase, h]
 
+/-- A central translation by `w` at a link `e` multiplies the line along a path that visits `e`
+exactly once by `w` or by `w⁻¹`. -/
 theorem linePhase_of_present {l : List (E × Bool)} (hl : (l.map Prod.fst).Nodup)
     (he : e ∈ l.map Prod.fst) :
     let z := linePhase (fun f ↦ if f = e then w else 1) l
@@ -95,8 +127,8 @@ variable {L D : ℕ}
 include hb
 
 
-/-- The product of traces around two oriented squares, applied to the
-vacuum. The first index of each label specifies the square. -/
+/-- The state `W_i W_r 1`: the traces of the link variables around two oriented squares, applied to
+the state without flux. -/
 def IsLinkBasis.twoSquares (i r : PlaquetteIndex L D × Bool) :
     ConfigL2 ((Fin D → ZMod L) × Fin D) κ :=
   hb.loopOperator (orientedSteps i.1 i.2)
@@ -104,7 +136,9 @@ def IsLinkBasis.twoSquares (i r : PlaquetteIndex L D × Bool) :
 
 variable [NeZero L] [μ.IsMulLeftInvariant]
 
-/-- The transformation law for either orientation. -/
+/-- If the group elements `γ_e` act by the scalars `θ_e`, then the translation of the links by `γ`
+maps `W ψ` to `θ(W) W (translate of ψ)`, where `θ(W)` is the product of the scalars along the steps
+of the oriented square. -/
 theorem IsLinkBasis.translation_orientedSteps
     {γ : (Fin D → ZMod L) × Fin D → G} {θ : (Fin D → ZMod L) × Fin D → ℂˣ}
     (hθ : ∀ e, D₀ (γ e) = (θ e : ℂ) • 1) (p : PlaquetteIndex L D) (s : Bool)
@@ -177,10 +211,9 @@ private theorem IsLinkBasis.testPhase_twoSquares [DecidableEq ι'] (hc : 0 < c)
       fun k hk ↦ ite_eq_right fun e : k.1 = p ↦ hp (e ▸ hk)
     rw [h i hi, h r hr, h j hj, h u hu]
 
-/-- **The selection rule for the electric resolvent of two squares.** For
-example the defining representation of SU(3) has a central element whose
-fourth power is nontrivial. Only an exchange or two neutral pairs survive
-besides the diagonal. -/
+/-- **Selection rule for the electric resolvent of two squares**, for a central element acting by
+`w` with `w⁴ ≠ 1`, as in `SU(3)`: if `⟨W_i W_r 1, (H₀ - a y)⁻¹ W_j W_u 1⟩ ≠ 0`, then `(j, u)` is
+`(i, r)` or `(r, i)`, or `r` and `u` are the reversals of `i` and `j`. -/
 theorem IsLinkBasis.match_twoSquares [DecidableEq ι'] (hc : 0 < c)
     (hT : IsColourBasis T) {g : G} {w : ℂˣ} (hg : D₀ g = (w : ℂ) • 1) (hw : w ^ 4 ≠ 1)
     (hL : 3 ≤ L) {a : ℝ} (ha : 0 < a) (y : ℝ) {i r j u : PlaquetteIndex L D × Bool}
@@ -189,8 +222,9 @@ theorem IsLinkBasis.match_twoSquares [DecidableEq ι'] (hc : 0 < c)
     (i = j ∧ r = u) ∨ (i = u ∧ r = j) ∨ (r = flipDir i ∧ u = flipDir j) :=
   match_of_testPhase (hb.testPhase_twoSquares hc hT hg hw hL ha y hn)
 
-/-- Selection with a central scalar whose square is nontrivial. The last
-case allows opposite double circuits, as occurs in SU(4). -/
+/-- The selection rule for a central element acting by `w` with `w² ≠ 1`, as in `SU(4)`. Besides the
+three cases for `w⁴ ≠ 1`, a nonzero matrix element is possible between `W_i W_i 1` and `W_j W_j 1`,
+where `j` is the reversal of `i`. -/
 theorem IsLinkBasis.match_twoSquares_sq [DecidableEq ι'] (hc : 0 < c)
     (hT : IsColourBasis T) {g : G} {w : ℂˣ} (hg : D₀ g = (w : ℂ) • 1) (hw : w ^ 2 ≠ 1)
     (hL : 3 ≤ L) {a : ℝ} (ha : 0 < a) (y : ℝ) {i r j u : PlaquetteIndex L D × Bool}
@@ -200,9 +234,9 @@ theorem IsLinkBasis.match_twoSquares_sq [DecidableEq ι'] (hc : 0 < c)
       (r = i ∧ j = flipDir i ∧ u = j) :=
   match_of_testPhase_sq (hb.testPhase_twoSquares hc hT hg hw hL ha y hn)
 
-/-- **Selection between distinct squares.** A central scalar of order at
-least three suffices. In SU(4) the two double circuits with opposite
-orientations can have the same phase only at a single square. -/
+/-- **Selection between squares `i` and `j` on different plaquettes**, for a central element acting
+by `w` with `w² ≠ 1`: if `⟨W_i W_r 1, (H₀ - a y)⁻¹ W_j W_u 1⟩ ≠ 0`, then `r = j` and `u = i`, or `r`
+and `u` are the reversals of `i` and `j`. -/
 theorem IsLinkBasis.match_twoSquares_of_ne [DecidableEq ι'] (hc : 0 < c)
     (hT : IsColourBasis T) {g : G} {w : ℂˣ} (hg : D₀ g = (w : ℂ) • 1) (hw : w ^ 2 ≠ 1)
     (hL : 3 ≤ L) {a : ℝ} (ha : 0 < a) (y : ℝ) {i r j u : PlaquetteIndex L D × Bool}

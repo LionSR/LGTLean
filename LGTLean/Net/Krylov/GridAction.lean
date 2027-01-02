@@ -7,15 +7,31 @@ import LGTLean.Net.Krylov.Jacobi
 import Mathlib.LinearAlgebra.Matrix.Diagonal
 
 /-!
-# Testing a finite matrix on functions of one real variable
+# Matrices as operators on functions sampled at finitely many points
 
-To a matrix with labelled rows and columns associate the action of its
-transpose on functions of the row label. This lets one calculate products
-on a chain by formal differences without extending the chain at either end.
-The coefficients of any steps out of the interval must vanish.
+Let the rows and columns of a real matrix `M` be labelled by points `a i` and `b j` of the line.
+`Acts a b M F` says that the transpose of `M` realizes the operator `F` on functions `z : ℝ → ℝ`:
 
-The application is to the double commutator of arXiv:2110.03521v1,
-equation (51b), in the missing-label problem.
+  `∑ i, M i j * z (a i) = (F z) (b j)`   for all `z` and `j`.
+
+If the points `a i` are distinct, `M` is determined by `F` (`Acts.ext`). Sums, multiples and
+products of matrices correspond to those of operators, with the order of products reversed. A
+tridiagonal matrix on the points `p, p + 1, …, p + n` corresponds to an operator
+`z ↦ r x z (x - 1) + d x z x + l x z (x + 1)`, provided the coefficients leading out of the
+interval vanish at its ends (`acts_tri`). Products and commutators of such matrices can therefore
+be computed with difference operators on the whole line, without separate treatment of the ends.
+
+The application is to the double commutator of arXiv:2110.03521v1, equation (51b), in the
+missing-label problem.
+
+## Main definitions
+
+* `ManyBody.ThreeTerm.Acts`: the relation between matrices and operators.
+
+## Main results
+
+* `ManyBody.ThreeTerm.Acts.ext`: uniqueness of the matrix.
+* `ManyBody.ThreeTerm.Acts.mul`, `ManyBody.ThreeTerm.acts_tri`: products and tridiagonal matrices.
 -/
 
 open Matrix Finset
@@ -24,24 +40,27 @@ noncomputable section
 
 namespace ManyBody.ThreeTerm
 
-/-- Starting point `p`, unit step, and `n + 1` sites. -/
+/-- The point `p + i`, for `i = 0, …, n`. -/
 def grid (n : ℕ) (p : ℝ) (i : Fin (n + 1)) : ℝ := p + i.val
 
 theorem grid_injective (n : ℕ) (p : ℝ) : Function.Injective (grid n p) := by
   intro i j h
   exact Fin.ext (Nat.cast_injective (add_left_cancel h : (i.val : ℝ) = j.val))
 
+/-- Real functions of one real variable. -/
 abbrev Test := ℝ → ℝ
 
 variable {ι κ τ : Type*} [Fintype ι] [Fintype κ]
     {a : ι → ℝ} {b : κ → ℝ} {c : τ → ℝ}
     {M M' : Matrix ι κ ℝ} {N : Matrix κ τ ℝ} {F G : Test → Test}
 
-/-- The operator on test functions agrees with the transpose on the grid. -/
+/-- The transpose of `M` realizes the operator `F` on sampled functions:
+`∑ i, M i j * z (a i) = F z (b j)` for every function `z` and every column `j`. -/
 def Acts (a : ι → ℝ) (b : κ → ℝ) (M : Matrix ι κ ℝ) (F : Test → Test) : Prop :=
   ∀ (z : Test) j, ∑ i, M i j * z (a i) = F z (b j)
 
 omit [Fintype κ] in
+/-- If the points `a i` are distinct, a matrix is determined by its operator on functions. -/
 theorem Acts.ext (h : Acts a b M F) (h' : Acts a b M' G) (ha : Function.Injective a)
     (he : ∀ z x, F z x = G z x) : M = M' := by
   classical
@@ -73,6 +92,7 @@ theorem Acts.smul (h : Acts a b M F) (r : ℝ) :
   intro z j
   simp only [Matrix.smul_apply, smul_eq_mul, mul_assoc, ← mul_sum, h z j]
 
+/-- The product `M * N` realizes the composition `G ∘ F` of the operators of `M` and `N`. -/
 theorem Acts.mul (h : Acts a b M F) (h' : Acts b c N G) :
     Acts a c (M * N) (fun z ↦ G (F z)) := by
   intro z j
@@ -89,11 +109,15 @@ theorem acts_one [DecidableEq ι] (a : ι → ℝ) : Acts a a 1 (fun z ↦ z) :=
   intro z j
   simp [Matrix.one_apply]
 
+/-- The diagonal matrix with entries `f (a i)` realizes multiplication by `f`. -/
 theorem acts_diagonal [DecidableEq ι] (a : ι → ℝ) (f : Test) :
     Acts a a (diagonal (fun i ↦ f (a i))) (fun z x ↦ f x * z x) := by
   intro z j
   simp [diagonal_apply]
 
+/-- On the points `p, …, p + n`, the tridiagonal matrix with entries `l (p + i)` at `(i + 1, i)`,
+`d (p + i)` at `(i, i)` and `r (p + i + 1)` at `(i, i + 1)` realizes
+`z ↦ r x * z (x - 1) + d x * z x + l x * z (x + 1)`, if `l (p + n) = 0` and `r p = 0`. -/
 theorem acts_tri (n : ℕ) (p : ℝ) (l d r : Test)
     (hl : l (p + n) = 0) (hr : r p = 0) :
     Acts (grid n p) (grid n p)

@@ -14,7 +14,7 @@ representation, on the open chain with the sites `0, …, L`, without a cutoff o
 
 `H = Σ_e κ_e E_e² + Σ_v m_v ψ†_v ψ_v + Σ_e (ε_e ψ†_e U_e ψ_{e+1} + h.c.)`
 
-(`LGT.SU2OpenChain.hamiltonian`). In every sector of the gauge-invariant states with a given number
+(`LGT.FermionChain.hamiltonian`). In every sector of the gauge-invariant states with a given number
 `K` of fermions the lowest eigenvalue is simple and is separated by a gap from the others
 (`LGT.SU2OpenChain.exists_unique_groundState`). The real numbers `κ_e` and `m_v` are arbitrary, and
 the `ε_e` are arbitrary complex numbers different from zero: there is no assumption of a strong

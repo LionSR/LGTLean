@@ -6,11 +6,22 @@ Authors: LGTLean contributors
 import LGTLean.Examples.IsingEvenGap
 
 /-!
-# Passing a parity-restricted quadratic form bound to complex eigenvectors
+# From a real quadratic form bound to complex eigenvectors of a given parity
 
-The only role of the symmetry is to select a real subspace. Real and
-imaginary parts of an eigenvector can be treated separately once its
-eigenvalue is known to be real.
+Let `M` be a real symmetric matrix on functions on a finite set `X`, let `π : X → X` be a map and
+`ε` a real number; functions with `f (π x) = ε f x` are said to have parity `ε`. Let `q ≠ 0` be a
+real function of parity `ε` with `M q = s q`, and suppose that `⟨f, M f⟩ ≤ (s − d) ‖f‖²` for all
+real functions `f` of parity `ε` orthogonal to `q`. Then a complex eigenvector of `M` of parity `ε`
+is a multiple of `q`, with eigenvalue `s`, or its eigenvalue is at most `s − d`.
+
+The eigenvalue is real because `M` is symmetric, so the real and the imaginary part of the
+eigenvector are eigenvectors as well. The result is used to transfer gaps from the real Ising matrix
+to the complex state space of a gauge theory.
+
+## Main results
+
+* `LGT.Ising.Boundary.parity_separation`: the alternative for complex eigenvectors.
+* `LGT.Ising.Boundary.parity_eigenvalue_le`: an upper bound for complex eigenvalues.
 -/
 
 open Matrix Finset
@@ -63,8 +74,10 @@ private theorem real_line (hM : M.IsHermitian) (hq : q ≠ 0)
     (sum_nonneg fun _ _ ↦ sq_nonneg _)
   exact ⟨c, sub_eq_zero.mp (dotProduct_self_eq_zero.mp (by simpa only [dotProduct, ← sq] using hz))⟩
 
-/-- All complex eigenvectors in the chosen parity within the gap
-are on the complex line through q. -/
+/-- Let `M` be real symmetric, and let `q ≠ 0` have parity `ε` and satisfy `M q = s q`. Suppose that
+`⟨f, M f⟩ ≤ (s − d) ‖f‖²` for the real functions `f` of parity `ε` orthogonal to `q`. Then every
+eigenvalue `μ` of `M` at a complex eigenvector `z` of parity `ε` is real, and either `μ = s` and `z`
+is a complex multiple of `q`, or `μ ≤ s − d`. -/
 theorem parity_separation (hM : M.IsHermitian) (hq : q ≠ 0)
     (hp : ∀ x, q (π x) = ε * q x) (hs : M *ᵥ q = s • q)
     (h : ∀ f : X → ℝ, (∀ x, f (π x) = ε * f x) → q ⬝ᵥ f = 0 →
@@ -104,8 +117,8 @@ theorem parity_separation (hM : M.IsHermitian) (hq : q ≠ 0)
     rw [hc, mulVec_smul, hv, smul_comm]
   exact Or.inl ⟨Complex.ofReal_injective (smul_left_injective ℂ hz (he.symm.trans hw)), c, hc⟩
 
-/-- A common upper bound on the real quadratic form in a parity subspace
-bounds every complex eigenvalue in the same subspace. -/
+/-- If `⟨f, M f⟩ ≤ u ‖f‖²` for all real functions `f` of parity `ε`, then every eigenvalue of `M` at
+a nonzero complex eigenvector of parity `ε` is real and at most `u`. -/
 theorem parity_eigenvalue_le (hM : M.IsHermitian) {u : ℝ}
     (h : ∀ f : X → ℝ, (∀ x, f (π x) = ε * f x) → form M f ≤ u * ∑ x, f x ^ 2)
     {z : X → ℂ} {μ : ℂ} (hz : z ≠ 0) (hzπ : ∀ x, z (π x) = ε * z x)

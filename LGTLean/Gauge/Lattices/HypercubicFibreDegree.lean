@@ -7,11 +7,31 @@ import LGTLean.Gauge.Lattices.HypercubicInternalSpectrum
 import LGTLean.Gauge.Lattices.HypercubicOverlapBound
 
 /-!
-# Internal variation at arbitrary periods
+# Separating the differences between labels on a plaquette
 
-Count each neighbour once, even when two links coincide. Halving the
-total overlap and correcting the diagonal gives at least `4 D - 5`
-neighbours including the original square.
+On the torus `(ℤ_L)^D`, `L ≥ 2`, a plaquette is a pair `(z, q)` of a vertex `z` and a pair of
+directions `q = (μ, ν)`, `μ < ν`. Two different plaquettes are neighbours if they have a common
+link (`LGT.IsNeighbour`). Let `χ` be a function on the torus with `|χ| = 1` and `χ(0) = 1`, let `R`
+be a finite set of labels, and let `v` have an entry `v_{(q, i)}` for each pair of directions `q`
+and each label `i : R`. Let `Q(v)` be the sum of `|v_{(q, i)} - χ(z) v_{(q', j)}|²` over all `z`,
+`q`, `q'`, `i`, `j` such that `(z, q)` and `(0, q')` are equal or neighbours
+(`LGT.internalNeighbourForm`), and `P(w)` the sum of `|w_q - χ(z) w_{q'}|²` over the neighbours,
+for a vector `w` without labels (`LGT.neighbourForm`).
+
+The main result is, for `D ≥ 2` and `w_q = ∑_i v_{(q, i)}`,
+
+  `P(w) + (4 D - 5) ∑_q ∑_{i, j} |v_{(q, i)} - v_{(q, j)}|² ≤ Q(v)`.
+
+*Proof.* Let `s_q = ∑_{i, j} |v_{(q, i)} - v_{(q, j)}|²`. Each pair of equal or neighbouring
+plaquettes `(z, q)`, `(0, q')` contributes `|w_q - χ(z) w_{q'}|² + (s_q + s_{q'}) / 2` to `Q(v)`,
+half of the spread at each of its two ends. A plaquette has `8 (D - 1)` common links with all
+plaquettes together, `4` of them with itself. Two different plaquettes have at most two common
+links, hence each plaquette has at least `4 D - 6` neighbours; the pair of a plaquette with itself
+contributes one more.
+
+## Main results
+
+* `LGT.internalNeighbourForm_lower` — the lower bound.
 -/
 
 open Finset ManyBody
@@ -77,7 +97,9 @@ private theorem degree_left (hD : 2 ≤ D) (b : PairIndex (Fin D) → ℝ) (hb :
   simp [Prod.mk.injEq, ite_and]
   linarith
 
-/-- A period-independent lower bound on the internal part of the form. -/
+/-- For `D ≥ 2`, `L ≥ 2`, `|χ| = 1` and `χ(0) = 1`, the form of the equal and neighbouring
+plaquettes with labels is at least the form without labels of the sums over the labels, plus
+`4 D - 5` times the sum over `q` of `∑_{i, j} |v_{(q, i)} - v_{(q, j)}|²`. -/
 theorem internalNeighbourForm_lower (hD : 2 ≤ D) {χ : (Fin D → ZMod L) → ℂ}
     (hχ : ∀ z, ‖χ z‖ = 1) (h0 : χ 0 = 1) (v : PairIndex (Fin D) × R → ℂ) :
     neighbourForm χ (fun q ↦ ∑ i, v (q, i)) +

@@ -6,12 +6,26 @@ Authors: LGTLean contributors
 import LGTLean.Examples.IsingBoundary.SlabMass
 
 /-!
-# Large temporal response forces a large boundary correlation
+# Persistent correlations in time imply correlations along the free face
 
-If a spatial translate of the response has small overlap with the
-original, their squared difference is large for every time at which
-the mass is large. The single-bond estimate then limits the number
-of such times. This argument works for odd and even circumferences.
+The slab is the classical Ising model on `(ℤ/L)² × {0, …, N−1}`, periodic in space and free at the
+two ends of the time direction, with bond parameter `τ` on spatial bonds and `w` on temporal bonds
+(`slabCoupling L N w τ`). `pt L N p s` is the vertex at position `p` and time `s`. The correlation
+with the spin at the origin of the free face is `faceResponse L N w τ s p = ⟨σ_{(0,0)} σ_{(p,s)}⟩`.
+The sum of `faceResponse s p` over the positions `p` is `m(s) = faceMass L N w τ s`.
+
+Let `0 ≤ w < 1` and `0 < τ < 1`, and suppose that `m(s) ≥ 1/8` for all times `s ≤ S`, where
+`128 L⁵ (1 + τ)²/τ ≤ S < N`. Then `faceResponse 0 (d e₁) ≥ 1/(256 L⁴)` for every `d ∈ ℤ/L`. If this
+correlation on the free face were smaller, then the profile `faceResponse s` and its translate by
+`d e₁` would have a small scalar product for every `s`, so their squared distance would be of order
+`m(s)²/L²` for each `s ≤ S`. The sum of these squared distances over all times is at most
+`L³ (1 + τ)²/τ` by the infrared bound for the layers of the slab, which limits `S`. The width `L`
+may be odd.
+
+## Main results
+
+* `LGT.Ising.Boundary.response_difference`: the squared distance of a profile and its translate.
+* `LGT.Ising.Boundary.large_face`: the lower bound on the free face.
 -/
 
 open Finset
@@ -24,6 +38,9 @@ variable {L N : ℕ} [NeZero L] [NeZero N] {w τ : ℝ}
 
 local notation "𝕍" => Fin 2 → ZMod L
 
+/-- For `0 ≤ w < 1` and `0 < τ < 1`, the sum over all times and positions of
+`(faceResponse s p − faceResponse s (p + d e₁))²` is at most `L³ (1 + τ)²/τ`, for every length `N`
+of the slab. -/
 theorem response_difference (hw : 0 ≤ w) (hw' : w < 1) (ht : 0 < τ) (ht' : τ < 1)
     (d : ZMod L) :
     ∑ s : ZMod N, ∑ p : 𝕍, (faceResponse L N w τ s p -
@@ -61,6 +78,10 @@ private theorem separation (hw : 0 ≤ w) (hw' : w < 1) (ht : 0 ≤ τ) (ht' : �
   unfold g at hh
   exact hh.trans_eq (by ring)
 
+/-- Let `0 ≤ w < 1`, `0 < τ < 1` and `128 L⁵ (1 + τ)²/τ ≤ S < N`. If at each time `s ≤ S` the
+correlations of a spin on the free face with the slice at time `s` add up to at least `1/8`, then
+the spins at `0` and `d e₁` on the free face have a correlation at least `1/(256 L⁴)`, for every
+`d ∈ ℤ/L`. -/
 theorem large_face (hw : 0 ≤ w) (hw' : w < 1) (ht : 0 < τ) (ht' : τ < 1)
     {S : ℕ} (hs : S < N) (hs' : 128 * (L : ℝ) ^ 5 * ((1 + τ) ^ 2 / τ) ≤ S)
     (hm : ∀ s ≤ S, 1 / 8 ≤ faceMass L N w τ s) (d : ZMod L) :

@@ -9,12 +9,31 @@ import LGTLean.Models.YangMills.TorusParityMinima
 import LGTLean.Reduction.BandSubspaceMinimum
 
 /-!
-# Charge thresholds of the physical Hamiltonian
+# The least energies of even and odd glueballs on a torus
 
-The charge-resolved comparison of the first band suffices for both
-variational problems. The argument allows arbitrary physical states
-in the operator domain. The two thresholds are attained by states of
-the band even if the two spectra overlap.
+Let `H = a ∑_e E_e² - x ∑_p (tr U_p + h.c.)` be the Kogut–Susskind Hamiltonian of pure `SU(N)`
+gauge theory on the torus `(ℤ/L)^D`, acting on gauge-invariant states. Its first band consists of
+the states near the electric energy `4 a C_F` of one plaquette loop above the vacuum,
+`C_F = (N² - 1) / (2 N)`. `IsLinkBasis.IsCovariantBand` (in
+`LGTLean/Models/YangMills/GlueballDispersion.lean`) contains the vacuum `Ψ 0`, the other
+eigenstates `Ψ k` of the band with energies `E k`, an orthonormal basis `Φ (z, q)` of their span
+which the translations permute up to a phase, and the matrix `t` of `H` in this basis; `z` is a
+site and `q` a coordinate plane with an orientation. The constants `K` and `g` control the error
+terms and the gap above the band. Charge conjugation `U` exchanges the basis vectors with opposite
+orientations.
+
+For each parity `s` (`true` means odd) let `r s` be the least energy above the vacuum among all
+gauge-invariant states orthogonal to the vacuum with `U φ = ± φ` of this parity. For `N ≥ 3`,
+`D ≥ 2`, `L ≥ 5` and small coupling, both minima are attained at states of the band, and
+
+    r s = 4 a C_F + parityThreshold N D a x s + O(θ³ / a²).
+
+Here `parityThreshold` is the explicit shift through second order, which has a linear term only
+for `N = 3`. The energies of the two parities are allowed to overlap.
+
+## Main results
+
+* `LGT.YangMills.IsLinkBasis.IsCovariantBand.charge_minima`.
 -/
 
 open Matrix ManyBody MeasureTheory LGT.CompactGroup LGT.FluxTail LGT.PatternGap
@@ -46,8 +65,11 @@ variable {N : ℕ} [MeasurableSpace (specialUnitaryGroup (Fin N) ℂ)]
 variable {U : ConfigL2 ((Fin D → ZMod L) × Fin D) κ →L[ℂ]
     ConfigL2 ((Fin D → ZMod L) × Fin D) κ}
 
-/-- **Physical thresholds with a common cubic error bound.** The assumptions
-on the remaining spectrum are the same as for the unrestricted mass. -/
+/-- **The least energies in the two sectors of charge conjugation.** For `N ≥ 3`, `D ≥ 2`, `L ≥ 5`
+and small `θ / a` as stated, there are energies `r s` and eigenstates `φ s` which attain the least
+energy above the vacuum in the sector of parity `s`, and
+`|r s - 4 a C_F - parityThreshold N D a x s| ≤ K (θ³ / a²) S`, with
+`S = plaquetteSum D (D (D - 1))`. -/
 theorem IsLinkBasis.IsCovariantBand.charge_minima (hT : IsColourBasis T)
     (h : hb.IsCovariantBand Prod.fst Prod.snd (fun _ ↦ -(x : ℂ)) a θ K g Ψ E Φ t lam)
     (hN : 3 ≤ N) (hD : 2 ≤ D) (hL : 5 ≤ L) (ha : 0 < a) (hθ : 0 < θ) (hK : 0 < K)

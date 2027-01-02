@@ -7,11 +7,29 @@ import LGTLean.Net.Readout.Observables
 import LGTLean.Net.SpectralFlow.Distance
 
 /-!
-# Perfectly indistinguishable states for a restricted reader
+# Orthogonal states with the same restriction to a region
 
-A unitary supported outside the retained sites need only have two
-opposite eigenvalues on the code. Equal superpositions of the
-eigenvectors give orthogonal states with identical reductions.
+Let `V` be a finite set of sites with product basis `Config X`, let `W` be a subspace of the
+Hilbert space and let `K` be a set of sites. For a vector `v` let `density v = |v⟩⟨v|`, and let
+`retain X K` be the partial trace onto `K`.
+
+Let `U` be a unitary supported on sites disjoint from `K`. Then `v` and `U v` have the same
+partial trace onto `K`. Suppose that `W` contains orthogonal unit vectors `v` and `w` with
+`U v = v` and `U w = -w`. The vectors
+
+    x = (v + w) / ‖v + w‖,   U x = (v - w) / ‖v + w‖
+
+are orthogonal unit vectors of `W` with the same partial trace onto `K`. So these two states
+cannot be distinguished by any observation in `K`.
+
+## Main definitions
+
+* `ManyBody.Registers.density`: the matrix `|v⟩⟨v|`.
+
+## Main results
+
+* `ManyBody.Registers.retain_disjoint`: invariance of the partial trace.
+* `ManyBody.Registers.collision`: the pair of orthogonal states.
 -/
 
 open Finset Matrix ManyBody.SpectralFlow
@@ -32,10 +50,11 @@ local notation "𝒜" => RegionConfig X C
 local notation "𝒯" => Config X
 local notation "𝒆" => cutEquiv X C
 
-/-- The density of a vector, with no implicit normalization. -/
+/-- The matrix `|v⟩⟨v|`. The vector `v` is not required to be normalized. -/
 def density {T : Type} (v : EuclideanSpace ℂ T) := vecMulVec v.ofLp (star v.ofLp)
 
-/-- A unitary on the erased sites cannot affect the retained state. -/
+/-- If the unitary `U` is supported on sites disjoint from `K`, then `|x⟩⟨x|` and `|U x⟩⟨U x|`
+have the same partial trace onto `K`. -/
 theorem retain_disjoint (hU : U ∈ unitaryGroup _ ℂ) (hs : U ∈ supportedOperators X S)
     (hd : Disjoint K S) (x : EuclideanSpace ℂ 𝒯) :
     retain X K (density x) = retain X K (density (toEuclideanLin U x)) := by
@@ -50,8 +69,9 @@ theorem retain_disjoint (hU : U ∈ unitaryGroup _ ℂ) (hs : U ∈ supportedOpe
   rw [read_trace, retain_trace, pull, Matrix.mul_assoc Uᴴ, h.eq, ← Matrix.mul_assoc Uᴴ,
     show Uᴴ * U = 1 from hU.1, Matrix.one_mul]
 
-/-- A logical sign tested entirely in the erased subsystem produces
-an exactly indistinguishable pair on the retained subsystem. -/
+/-- Let the unitary `U` be supported on sites disjoint from `K`, and let `v, w ∈ W` be orthogonal
+unit vectors with `U v = v` and `U w = -w`. Then `W` contains two orthogonal unit vectors whose
+states have the same partial trace onto `K`. -/
 theorem collision (hU : U ∈ unitaryGroup _ ℂ) (hs : U ∈ supportedOperators X S)
     (hd : Disjoint K S)
     {v w : EuclideanSpace ℂ 𝒯} (hv : v ∈ W) (hw : w ∈ W)

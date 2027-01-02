@@ -11,15 +11,30 @@ import Mathlib.Tactic.NoncommRing
 /-!
 # Copies of `su(2)` from a grading and an odd matrix
 
-Let `P` and `h` be complex matrices with `P² = 1` and `P h = -h P`, and let `h²` be annihilated by
-`∏_j (X - lam_j²)` with `lam : ι → ℝ` injective and positive. Then the interpolation polynomials
-in `h²` give projections `e_j` commuting with `P` and `h`, and the products of `(1 ± P)/2`, `h /
-lam_j` and `e_j` are matrix units. This defines a homomorphism of real Lie algebras from the sum
-of the copies of `su(2)` indexed by `ι` to the matrices (`ManyBody.ChiralCurrent.Data.lieHom`),
-which sends the two generators of `ManyBody.su2.lieSpan_eq_top` to `i P` and `i h`.
+Let `P` and `h` be complex square matrices with `P² = 1` and `P h = -h P`, and let `h²` be
+annihilated by `∏_j (X - lam_j²)` with `lam : ι → ℝ` injective and positive
+(`ManyBody.ChiralCurrent.Data P h lam`). Let `e_j` be the Lagrange interpolation polynomial of the
+node `lam_j²` at the matrix `h²` (`ManyBody.ChiralCurrent.proj`). The `e_j` are orthogonal
+idempotents with the sum `1` that commute with `P` and `h`, and `h² e_j = lam_j² e_j`. The products
 
-For the hopping matrix `h` of a bipartite lattice and the staggering sign `P` this is the
+`u_{ab} = (1 ± P)/2 · (h / lam_j or 1) · e_j` (`ManyBody.ChiralCurrent.unit`)
+
+are `2 × 2` matrix units for every `j`. They define a homomorphism of real Lie algebras from
+`∏_j su(2)` to the matrices, whose image contains `i P` and `i h`. They are the images of
+`(i σ_z)_j` and `(lam_j i σ_x)_j`, which by `ManyBody.su2.lieSpan_eq_top` generate the product of
+the copies.
+
+For the hopping matrix `h` of a bipartite lattice and the staggering sign `P`, this is the
 one-particle form of the hopping and mass terms.
+
+## Main results
+
+* `ManyBody.ChiralCurrent.Data.unit_mul_unit`: the relations of the matrix units.
+* `ManyBody.ChiralCurrent.Data.lieHom`: the homomorphism.
+* `ManyBody.ChiralCurrent.Data.lieHom_grading`, `ManyBody.ChiralCurrent.Data.lieHom_odd`: the
+  preimages of `i P` and `i h`.
+* `ManyBody.ChiralCurrent.Data.eq_zero_of_half_mul_lieHom`: a criterion for an element to be
+  diagonal in every copy.
 -/
 
 open Matrix Polynomial
@@ -34,16 +49,22 @@ variable {n ι : Type*} [Fintype n] [DecidableEq n] [Fintype ι] [DecidableEq ι
 
 /-! ### The projections -/
 
-/-- The interpolation polynomial of the node `lam_j²`, at the matrix `h²`. -/
+/-- The matrix `e_j`: the Lagrange interpolation polynomial that is `1` at `lam_j²` and `0` at the
+other `lam_i²`, evaluated at `h²`. -/
 def proj (h : Matrix n n ℂ) (lam : ι → ℝ) (j : ι) : Matrix n n ℂ :=
   aeval (h * h) (Lagrange.basis Finset.univ (fun i ↦ ((lam i ^ 2 : ℝ) : ℂ)) j)
 
-/-- The hypotheses on the grading `P`, the odd matrix `h` and the nodes `lam`. -/
+/-- The hypotheses on the grading `P`, the odd matrix `h` and the numbers `lam`. -/
 structure Data (P h : Matrix n n ℂ) (lam : ι → ℝ) : Prop where
+  /-- `P` is an involution. -/
   mul_self : P * P = 1
+  /-- `h` is odd: it anticommutes with `P`. -/
   anticomm : P * h = -(h * P)
+  /-- The numbers `lam_j` are different. -/
   injective : Function.Injective lam
+  /-- The numbers `lam_j` are positive. -/
   pos : ∀ j, 0 < lam j
+  /-- `∏_j (h² - lam_j²) = 0`. -/
   annihilate : aeval (h * h) (∏ j, (X - C ((lam j ^ 2 : ℝ) : ℂ))) = 0
 
 variable {P h : Matrix n n ℂ} {lam : ι → ℝ}
@@ -82,6 +103,7 @@ theorem aeval_eq_zero {p : ℂ[X]} (hp : ∀ j, p.eval ((lam j ^ 2 : ℝ) : ℂ)
   rw [map_mul, D.annihilate, zero_mul]
 
 omit [DecidableEq ι] in
+/-- Two polynomials that agree at all `lam_j²` have the same value at `h²`. -/
 theorem aeval_eq {p q : ℂ[X]}
     (hp : ∀ j, p.eval ((lam j ^ 2 : ℝ) : ℂ) = q.eval ((lam j ^ 2 : ℝ) : ℂ)) :
     aeval (h * h) p = aeval (h * h) q := by
@@ -97,6 +119,7 @@ theorem eval_basis (i j : ι) :
       D.nodes_injective.injOn (Finset.mem_univ i)
   · exact Lagrange.eval_basis_of_ne (v := fun i ↦ ((lam i ^ 2 : ℝ) : ℂ)) hij (Finset.mem_univ j)
 
+/-- The `e_j` are idempotents, and `e_i e_j = 0` for `i ≠ j`. -/
 theorem proj_mul_proj (i j : ι) :
     proj h lam i * proj h lam j = if i = j then proj h lam i else 0 := by
   rw [proj, proj, ← map_mul]
@@ -111,6 +134,7 @@ theorem proj_mul_proj (i j : ι) :
     · exact absurd (h1.trans h2.symm) hij
     all_goals simp
 
+/-- The `e_j` add up to one. -/
 theorem sum_proj : ∑ j, proj h lam j = 1 := by
   simp only [proj]
   rw [← map_sum, ← map_one (aeval (R := ℂ) (h * h))]
@@ -118,6 +142,7 @@ theorem sum_proj : ∑ j, proj h lam j = 1 := by
   rw [eval_finsetSum, eval_one]
   simp only [D.eval_basis, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
 
+/-- `h² e_j = lam_j² e_j`. -/
 theorem mul_proj (j : ι) : h * h * proj h lam j = ((lam j ^ 2 : ℝ) : ℂ) • proj h lam j := by
   have h1 : h * h * proj h lam j =
       aeval (h * h) (X * Lagrange.basis Finset.univ (fun i ↦ ((lam i ^ 2 : ℝ) : ℂ)) j) := by
@@ -133,7 +158,7 @@ end Data
 
 /-! ### The matrix units -/
 
-/-- The projections `(1 ± P) / 2`. -/
+/-- The idempotents `(1 + P)/2`, for `a = 0`, and `(1 - P)/2`, for `a = 1`. -/
 def half (P : Matrix n n ℂ) (a : Fin 2) : Matrix n n ℂ :=
   (1 / 2 : ℂ) • (1 + (if a = 0 then 1 else -1 : ℂ) • P)
 
@@ -162,6 +187,8 @@ theorem half_mul (a : Fin 2) : half P a * h = h * half P (1 - a) := by
 theorem commute_half_proj (a : Fin 2) (j : ι) : Commute (half P a) (proj h lam j) :=
   ((Commute.one_left _).add_left ((D.commute_proj_left j).smul_left _)).smul_left _
 
+/-- The products of the matrix units: `u_{ab}` of the copy `i` times `u_{cd}` of the copy `j` is
+`u_{ad}` if `i = j` and `b = c`, and zero otherwise. -/
 theorem unit_mul_unit (i j : ι) (a b c d : Fin 2) :
     unit P h lam i a b * unit P h lam j c d =
       if i = j ∧ b = c then unit P h lam i a d else 0 := by
@@ -217,11 +244,12 @@ end Data
 
 /-! ### The homomorphism -/
 
-/-- The linear map from families of `2 × 2` matrices given by the matrix units. -/
+/-- The linear map `x ↦ ∑_j ∑_{a,b} (x_j)_{ab} u_{ab}^{(j)}` from families of `2 × 2` matrices. -/
 def ofUnits (P h : Matrix n n ℂ) (lam : ι → ℝ) (x : ι → Matrix (Fin 2) (Fin 2) ℂ) :
     Matrix n n ℂ :=
   ∑ j, ∑ a, ∑ b, x j a b • unit P h lam j a b
 
+/-- The map `ofUnits` is multiplicative. -/
 theorem Data.ofUnits_mul (D : Data P h lam) (x y : ι → Matrix (Fin 2) (Fin 2) ℂ) :
     ofUnits P h lam x * ofUnits P h lam y = ofUnits P h lam fun j ↦ x j * y j := by
   simp only [ofUnits, Finset.sum_mul, Finset.mul_sum, smul_mul_smul_comm, D.unit_mul_unit,
@@ -231,7 +259,8 @@ theorem Data.ofUnits_mul (D : Data P h lam) (x y : ι → Matrix (Fin 2) (Fin 2)
   simp
   abel
 
-/-- **The homomorphism of real Lie algebras** from the sum of copies of `su(2)` to the matrices. -/
+/-- **The homomorphism of real Lie algebras** from `∏_j su(2)` to the matrices that is given by the
+matrix units. -/
 def Data.lieHom (D : Data P h lam) : (ι → su2) →ₗ⁅ℝ⁆ Matrix n n ℂ where
   toFun x := ofUnits P h lam fun j ↦ (x j : Matrix (Fin 2) (Fin 2) ℂ)
   map_add' x y := by
@@ -243,6 +272,8 @@ def Data.lieHom (D : Data P h lam) : (ι → su2) →ₗ⁅ℝ⁆ Matrix n n ℂ
     simp only [ofUnits, ← Finset.sum_sub_distrib, ← sub_smul]
     rfl
 
+/-- The image of the element with the coordinates `a_j, b_j, c_j` is
+`∑_j (i a_j P + i b_j lam_j⁻¹ h + c_j lam_j⁻¹ P h) e_j`. -/
 theorem Data.lieHom_ofFun (D : Data P h lam) (a b c : ι → ℝ) :
     D.lieHom (su2.ofFun a b c) = ∑ j, ((Complex.I * a j) • (P * proj h lam j) +
       (Complex.I * b j * (lam j : ℂ)⁻¹) • (h * proj h lam j) +
@@ -256,6 +287,7 @@ theorem Data.lieHom_ofFun (D : Data P h lam) (a b c : ι → ℝ) :
   simp [add_mul]
   module
 
+/-- The element with the coordinates `a = 1`, `b = c = 0` in every copy is mapped to `i P`. -/
 theorem Data.lieHom_grading (D : Data P h lam) :
     D.lieHom (su2.ofFun 1 0 0) = Complex.I • P := by
   rw [D.lieHom_ofFun]
@@ -263,6 +295,7 @@ theorem Data.lieHom_grading (D : Data P h lam) :
     mul_zero, zero_mul, zero_smul, add_zero]
   rw [← Finset.smul_sum, ← Finset.mul_sum, D.sum_proj, mul_one]
 
+/-- The element with the coordinates `b = lam`, `a = c = 0` is mapped to `i h`. -/
 theorem Data.lieHom_odd (D : Data P h lam) :
     D.lieHom (su2.ofFun 0 lam 0) = Complex.I • h := by
   rw [D.lieHom_ofFun]
@@ -272,9 +305,9 @@ theorem Data.lieHom_odd (D : Data P h lam) :
     zero_add, h1]
   rw [← Finset.smul_sum, ← Finset.mul_sum, D.sum_proj, mul_one]
 
-/-- An element of the sum of the copies of `su(2)` whose image has no entries from the sector `P =
--1` to the sector `P = 1` is a multiple of `σ_z` in every copy, provided that no `e_j` vanishes on
-the sector `P = -1`. -/
+/-- Assume that no `e_j (1 - P)/2` vanishes. If the image `A` of the element with the coordinates
+`a, b, c` satisfies `(1 + P)/2 · A · (1 - P)/2 = 0`, then `b = c = 0`, so that the element is a
+multiple of `σ_z` in every copy. -/
 theorem Data.eq_zero_of_half_mul_lieHom (D : Data P h lam)
     (hne : ∀ j, proj h lam j * half P 1 ≠ 0) {a b c : ι → ℝ}
     (hx : half P 0 * D.lieHom (su2.ofFun a b c) * half P 1 = 0) : b = 0 ∧ c = 0 := by

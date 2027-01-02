@@ -8,11 +8,31 @@ import LGTLean.Net.InversePositive.DifferenceEntries
 import LGTLean.Net.InversePositive.Pair
 
 /-!
-# A second application of the local sign test
+# The conditions on off-diagonal entries after one reduction
 
-One new diagonal term cancels exactly against a nearest entry.
-This leaves a comparison on a path of four sites in the original
-coordinates. The resulting criterion again has fixed width.
+Let `A` and `B` be five-diagonal Z-matrices with positive real eigenvalues (`Pair A B`). If for
+consecutive indices `i, j, k` in either order
+
+  `0 < A i j * B j k + A i i * B i k`   (`Cross A B`),
+
+and the same holds with `A` and `B` exchanged, removing the smallest eigenvalue of `A * B` leads to
+a product `U * V` of two matrices of the same kind, of order smaller by one. If moreover
+
+  `B i i * (A i k * B k l + A i j * B j l) < (A j k * B k l + A j j * B j l) * (-B i j)`
+
+for four consecutive indices `i, j, k, l` in either order (`LongCross A B`), and `LongCross B A`
+holds as well, then `U` and `V` satisfy `Cross U V` and `Cross V U`, so that the reduction can be
+applied a second time.
+
+The main step is for matrices with row sums one: the entries of `derivative A` and `derivative B`,
+their actions on differences, are differences of entries of `A` and `B`, and the inequality `Cross`
+for them follows from `LongCross A B` and `Cross B A`. The Perron–Frobenius theorem enters as the
+hypothesis `PerronFor`.
+
+## Main results
+
+* `ManyBody.InversePositive.LongCross.derivative`: the condition for the actions on differences.
+* `ManyBody.InversePositive.Pair.second_test`: the reduced pair.
 -/
 
 open Matrix Finset
@@ -32,6 +52,8 @@ private theorem cancel_center {u v d p q r s : ℝ}
 variable {n : ℕ} {A B : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ}
   {x : Fin (n + 1) → ℝ} {y : Fin n → ℝ} {r : ℝ}
 
+/-- For five-diagonal Z-matrices `A`, `B` with row sums one, `LongCross A B` and `Cross B A` imply
+`Cross (derivative A) (derivative B)`. -/
 theorem LongCross.derivative (h : LongCross A B) (hA : FiveZ A) (hB : FiveZ B)
     (h₁ : A *ᵥ 1 = 1) (h₂ : B *ᵥ 1 = 1) (hc : Cross B A) :
     Cross (InversePositive.derivative A) (InversePositive.derivative B) := by
@@ -56,7 +78,8 @@ theorem LongCross.derivative (h : LongCross A B) (hA : FiveZ A) (hB : FiveZ B)
       (hB.off _ _ (by simp; omega)) (derivative_adjacent A j i hji).2
       (h.step hA hB h₂ _ _ _ _ hp)
 
-/-- The deflated pair satisfies the same two-edge sign test. -/
+/-- If the conditions `Cross` and `LongCross` hold in both orders of the factors, the product
+`A * B` has a reduction `U * V` with `Pair U V`, `Cross U V` and `Cross V U`. -/
 theorem Pair.second_test (h : Pair A B) (pf : PerronFor (Fin (n + 1)))
     {l : ℝ} {v : Fin (n + 1) → ℝ} (hg : IsBottom (A * B) l v) (h₁ : Cross A B)
     (h₂ : Cross B A) (h₃ : LongCross A B) (h₄ : LongCross B A) :

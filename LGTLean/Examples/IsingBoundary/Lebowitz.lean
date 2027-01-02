@@ -6,10 +6,22 @@ Authors: LGTLean contributors
 import LGTLean.Examples.IsingBoundary.Switching
 
 /-!
-# The four-spin inequality by a single switch
+# Lebowitz' inequality for loop sums
 
-The proof allows repeated vertices. It applies also when terminal
-identifications are represented by bonds of parameter one.
+On a finite graph with edge weights `t_e ≥ 0` let `loopSum u = ∑_F ∏_{e ∈ F} t_e`, the sum being
+over the edge sets `F` whose set of vertices of odd degree (`bdry F`) is `u`. Sets of vertices are
+written as functions `V → ZMod 2`, and `pairCharge x y = δ_x + δ_y` is the pair `{x, y}`. For the
+zero-field Ising model with weight `∏_e (1 + t_e σ_{src e} σ_{dst e})`, `loopSum u / loopSum 0` is
+the expectation of the product of the spins in `u`. With this normalization the result is the
+inequality `⟨σ_x σ_y σ_z σ_w⟩ ≤ ⟨σ_x σ_y⟩ ⟨σ_z σ_w⟩ + ⟨σ_x σ_z⟩ ⟨σ_y σ_w⟩ + ⟨σ_x σ_w⟩ ⟨σ_y σ_z⟩`.
+
+In a pair of edge sets whose symmetric difference has the boundary `{x, y, z, w}`, the vertex `x` is
+joined in this difference to one of the other three. Switching the two sets along this connection
+gives one of the three products. The vertices need not be distinct.
+
+## Main results
+
+* `LGT.Ising.Boundary.loop_four`: the inequality for loop sums.
 -/
 
 open Finset
@@ -53,6 +65,10 @@ private theorem choose_pair [Finite V] (x y z w : V) (hd : bdry src dst D =
   contradiction
 
 omit [DecidableEq E] in
+/-- **Lebowitz' inequality.** For edge weights `t ≥ 0` and arbitrary vertices `x, y, z, w`,
+`loopSum 0 * loopSum {x, y, z, w}` is at most the sum of the products of the loop sums for the three
+ways to divide the four vertices into two pairs. If vertices coincide, the sets are sums modulo two.
+-/
 theorem loop_four (ht : ∀ i, 0 ≤ t i) (x y z w : V) :
     loopSum src dst t 0 * loopSum src dst t (pairCharge x y + pairCharge z w) ≤
       loopSum src dst t (pairCharge x y) * loopSum src dst t (pairCharge z w) +

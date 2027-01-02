@@ -6,12 +6,27 @@ Authors: LGTLean contributors
 import QICLean.ManyBody.Sites.Support
 
 /-!
-# Removing an intersection by pinning its state
+# Projections that fix the state of a region
 
-A test of a specified pure state on a region removes the region from
-the effective support of every compressed observable. Consequently two
-observables meeting only there commute after compression. This property
-is preserved under a unitary change of basis on the region.
+Consider a finite system with sites `V`, and let `D` be a region. An orthogonal projection `P` on
+`D` of the form `|ψ⟩⟨ψ| ⊗ 1`, with `ψ` a pure state of `D`, removes `D` from the support of every
+operator: if `A` acts on a region `S`, then
+
+    P A P = Y P    for some operator Y on S \ D.
+
+The structure `IsPin X D P` records this property, together with the fact that `P` is a projection
+on `D`. Consequently, if `A` acts on `S` and `B` on `T` with `S ∩ T ⊆ D`, the compressions `P A P`
+and `P B P` commute, although `A` and `B` need not. The property is preserved by conjugation with
+a unitary on `D`.
+
+## Main definitions
+
+* `ManyBody.Crossing.IsPin`.
+
+## Main results
+
+* `ManyBody.Crossing.IsPin.commute`: the compressions commute.
+* `ManyBody.Crossing.IsPin.conjugate`: invariance under unitaries on `D`.
 -/
 
 open Matrix Finset
@@ -25,14 +40,21 @@ variable {V : Type*} [Fintype V] [DecidableEq V] {X : V → Type*}
   [∀ v, Fintype (X v)] [∀ v, DecidableEq (X v)] {D S T : Finset V}
   {P U A B : Matrix (Config X) (Config X) ℂ}
 
-/-- Support and compression properties needed of a local pinning test. -/
+/-- `P` is an orthogonal projection on the region `D` such that, for every operator `A` on a
+region `S`, `P A P = Y P` with an operator `Y` on `S \ D`. Projections onto a pure state of `D`
+have this property. -/
 structure IsPin (X : V → Type*) [∀ v, Fintype (X v)] [∀ v, DecidableEq (X v)]
     (D : Finset V) (P : Matrix (Config X) (Config X) ℂ) : Prop where
+  /-- `P` is an orthogonal projection. -/
   proj : IsStarProjection P
+  /-- `P` acts on the sites of `D` only. -/
   mem : P ∈ supportedOperators X D
+  /-- The compression by `P` of an operator on `S` is `P` times an operator on `S \ D`. -/
   compress : ∀ S, ∀ A ∈ supportedOperators X S,
     ∃ Y ∈ supportedOperators X (S \ D), P * A * P = Y * P
 
+/-- If `P` is a pinning projection for `D`, and `A`, `B` act on regions `S`, `T` with `S ∩ T ⊆ D`,
+then `P A P` and `P B P` commute. -/
 theorem IsPin.commute (h : IsPin X D P) (hA : A ∈ supportedOperators X S)
     (hB : B ∈ supportedOperators X T) (hST : S ∩ T ⊆ D) :
     Commute (P * A * P) (P * B * P) := by
@@ -61,6 +83,7 @@ private theorem remove_conjugation (h : IsPin X D P) (hU : U ∈ supportedOperat
     _ = U * (P * (star U * A * U) * P) * star U := by simp only [Matrix.mul_assoc]
     _ = _ := by rw [he, ← Matrix.mul_assoc, ← hc.eq]; simp only [Matrix.mul_assoc]
 
+/-- If `P` is a pinning projection for `D` and `U` is a unitary on `D`, then `U P U*` is one. -/
 theorem IsPin.conjugate (h : IsPin X D P) (hU : U ∈ supportedOperators X D)
     (hu : U ∈ unitary (Matrix (Config X) (Config X) ℂ)) : IsPin X D (U * P * star U) := by
   refine ⟨⟨?_, ?_⟩, mul_mem (mul_mem hU h.mem) (star_mem hU),

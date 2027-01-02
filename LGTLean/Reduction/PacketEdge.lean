@@ -8,12 +8,33 @@ import LGTLean.Reduction.BlochEdgeMeasure
 import LGTLean.Reduction.BlochNullSets
 
 /-!
-# Energy measurements near a simple band minimum
+# The continuous spectrum at the lower edge of a band
 
-Given an interval on which the density of states is equivalent
-to Lebesgue measure, any probability density there gives the law
-of a single unit vector. Conversely the survival amplitude of
-every packet confined in energy to this interval tends to zero.
+Let `H t = e^{-ith}` be a unitary group on a Hilbert space `K`, and
+`R : LGT.OneParticleBand H M s e δ γ c C F` an isolated spectral subspace `R.space` of `h` in the
+sector `M ⊆ K` (`LGTLean/Reduction/OneParticleBand.lean`). The unitary `R.fourier` maps `R.space`
+onto `L²(𝕋^D; ℂ^Q)`, where `h` is multiplication by a Hermitian matrix `R.matrix t`, similar to
+`F t` for almost every `t`. A packet is a vector of `R.space`. Here `F = A ∘ physicalMomentum`, with
+`t ∈ 𝕋^D` read as a momentum in `[0, 2π)^D`, and `IsOrderedBlochSpectrum A E` says that the
+continuous functions `E k 0 ≥ E k 1 ≥ …` list the eigenvalues of `A k` with their multiplicities.
+
+Let `F` be the restriction to real momenta of a family holomorphic in the strip
+`momentumStrip (1/16)`, and let `[l, u)` be an interval within `γ` of `e` on which the density of
+states `blochEnergyMeasure E` and the Lebesgue measure have the same null sets, with an absolutely
+continuous density of states below `u`. This file proves:
+
+* a probability measure on `[l, u)` is the energy distribution of a unit vector of the band if and
+  only if it is absolutely continuous;
+* `⟪x, H t x⟫ → 0` as `t → ∞` for every `x` of the band with energies below `u`;
+* the sector `M` has no eigenvalue in `[l, u)`.
+
+## Main definitions
+
+* `LGT.OneParticleBand.HasContinuousEdge`.
+
+## Main results
+
+* `LGT.OneParticleBand.hasContinuousEdge`.
 -/
 
 open Filter ManyBody Matrix MeasureTheory Set Topology UnitAddTorus
@@ -32,18 +53,28 @@ variable {B : (Fin D → ℂ) → Matrix Q Q ℂ}
   (hE : IsOrderedBlochSpectrum (fun k : Fin D → ℝ ↦ B fun j ↦ k j) E)
   (hB : ∀ i j, DifferentiableOn ℂ (fun k ↦ B k i j) (momentumStrip (1 / 16)))
 
-/-- The continuum at the lower end of a band. The laws are described
-by the original flow and eigenstates are tested in the entire sector. -/
+/-- The spectrum in `[l, u)` is purely absolutely continuous: every absolutely continuous
+probability measure on `[l, u)`, and no other, is the energy distribution of a unit vector of the
+band, the return amplitudes of the vectors with energies below `u` decay, and the sector has no
+eigenvalue in `[l, u)`. -/
 structure HasContinuousEdge (hM : H.Preserves M) (l u : ℝ) : Prop where
+  /-- The interval is not empty. -/
   lt : l < u
+  /-- A probability measure `ν` on `[l, u)` is the energy distribution of a unit vector of the band,
+  `⟪x, H t x⟫ = ∫ e^{-itz} dν(z)`, if and only if it is absolutely continuous. -/
   distribution (ν : Measure ℝ) [IsProbabilityMeasure ν] (hν : ∀ᵐ z ∂ν, z ∈ Ico l u) :
     (∃ x : S.space, ‖x‖ = 1 ∧ ∀ t, ⟪(x : K), H t x⟫_ℂ = charFun ν (-t)) ↔ ν ≪ volume
+  /-- If the energies of `x` are below `u` almost surely, `⟪x, H t x⟫ → 0` as `t → ∞`. -/
   decay (x : S.space) (hx : ∀ᵐ z ∂S.packetMeasure E x, z < u) :
     Tendsto (fun t : ℝ ↦ ⟪(x : K), H t x⟫_ℂ) atTop (𝓝 0)
+  /-- No number in `[l, u)` is an eigenvalue of the generator in the sector `M`. -/
   no_eigenstate (z : ℝ) (hz : z ∈ Ico l u) :
     ¬∃ x : M, ‖x‖ = 1 ∧ (x, (z : ℂ) • x) ∈ (H.restrict hM).generator.graph
 
 include hE hB in
+/-- Let `[l, u)` lie within `γ` of `e`. If the Lebesgue measure on `[l, u]` is absolutely continuous
+with respect to the density of states, and the density of states below `u` with respect to the
+Lebesgue measure, then the band of a holomorphic matrix has a continuous edge on `[l, u)`. -/
 theorem hasContinuousEdge [CompleteSpace K] (hM : H.Preserves M)
     {l u : ℝ} (hlt : l < u)
     (hw : ∀ z ∈ Ico l u, |z - e| < γ)

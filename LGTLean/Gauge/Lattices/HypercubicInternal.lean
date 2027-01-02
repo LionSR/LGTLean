@@ -6,12 +6,38 @@ Authors: LGTLean contributors
 import LGTLean.Gauge.Lattices.HypercubicNeighbourForm
 
 /-!
-# Several internal states on each plaquette
+# The quadratic form of neighbouring plaquettes with labels
 
-The terms of the quadratic form compare all internal states on a plaquette
-and on every pair of neighbouring plaquettes. Restricting to one state for
-each pair of directions recovers the old lower bound. One may choose those
-states separately for each pair of directions.
+On the torus `(ℤ_L)^D` a plaquette is a pair `(z, q)` of a vertex `z` and a pair of directions
+`q = (μ, ν)`, `μ < ν`. Two different plaquettes are neighbours if they have a common link
+(`LGT.IsNeighbour`). Let `R` be a finite set of labels, for example the internal states of a
+plaquette, let `v` have an entry `v_{(q, i)}` for each `q` and each label `i : R`, and let `χ` be a
+complex function on the torus. This file defines
+
+  `Q(v) = ∑ |v_{(q, i)} - χ(z) v_{(q', j)}|²`,
+
+the sum over all `z`, `q`, `q'`, `i`, `j` such that `(z, q)` and `(0, q')` are equal or neighbours
+(`LGT.internalNeighbourForm`), and reduces estimates for it to the form `P(w)` without labels, in
+which `(z, q)` and `(0, q')` are neighbours (`LGT.neighbourForm`). If `χ(0) = 1`, `s ≥ 0`, `C ≥ 1`
+and
+
+  `s ∑ |w_q|² + ∑_{q, q'} |w_q - w_{q'}|² ≤ C P(w)` for all `w`,
+
+then the same inequality holds for `v` and `Q(v)` with the constant `(n + n²) C`, where `n` is the
+number of pairs `(q, i)`.
+
+*Proof.* If one label is chosen for each `q`, then `P` of the resulting vector is at most `Q(v)`.
+Any two entries `v_{(q, i)}`, `v_{(q', j)}` with `q ≠ q'` occur together in such a choice, and
+differences with `q = q'` are terms of `Q(v)` at `z = 0`.
+
+## Main definitions
+
+* `LGT.internalNeighbourForm` — the quadratic form `Q`.
+
+## Main results
+
+* `LGT.neighbourForm_le_internal` — the choice of one label for each pair of directions.
+* `LGT.sum_le_internalNeighbourForm` — the comparison with the form without labels.
 -/
 
 open Finset
@@ -23,7 +49,9 @@ namespace LGT
 variable {L D : ℕ} [NeZero L] {R : Type*} [Fintype R]
 
 open Classical in
-/-- The sum of squared differences for equal or neighbouring plaquettes. -/
+/-- The sum of `|v_{(q, i)} - χ(z) v_{(q', j)}|²` over the displacements `z`, the pairs of
+directions `q`, `q'` and the labels `i`, `j` such that the plaquettes `(z, q)` and `(0, q')` are
+equal or have a common link. -/
 def internalNeighbourForm (χ : (Fin D → ZMod L) → ℂ)
     (v : {μν : Fin D × Fin D // μν.1 < μν.2} × R → ℂ) : ℝ :=
   ∑ z, ∑ i, ∑ j, if (z, i.1) = (0, j.1) ∨ IsNeighbour z i.1 j.1 then
@@ -36,7 +64,8 @@ theorem internalNeighbourForm_nonneg (χ : (Fin D → ZMod L) → ℂ)
   exact sum_nonneg fun _ _ ↦ sum_nonneg fun _ _ ↦ sum_nonneg fun _ _ ↦ by
     split_ifs <;> positivity
 
-/-- Select one internal label for each direction pair. -/
+/-- For any choice `f q` of a label for each pair of directions `q`, the form without labels of the
+vector `v_{(q, f q)}` is at most the form with labels of `v`. -/
 theorem neighbourForm_le_internal (χ : (Fin D → ZMod L) → ℂ)
     (v : {μν : Fin D × Fin D // μν.1 < μν.2} × R → ℂ)
     (f : {μν : Fin D × Fin D // μν.1 < μν.2} → R) :
@@ -56,7 +85,8 @@ theorem neighbourForm_le_internal (χ : (Fin D → ZMod L) → ℂ)
   · positivity
   · exact le_rfl
 
-/-- A difference between two states on the same square occurs at displacement zero. -/
+/-- If `χ(0) = 1`, the squared difference of two entries with the same pair of directions is at
+most the form with labels. -/
 theorem le_internalNeighbourForm {χ : (Fin D → ZMod L) → ℂ} (h0 : χ 0 = 1)
     (v : {μν : Fin D × Fin D // μν.1 < μν.2} × R → ℂ) (i j) (h : i.1 = j.1) :
     ‖v i - v j‖ ^ 2 ≤ internalNeighbourForm χ v := by
@@ -72,8 +102,9 @@ theorem le_internalNeighbourForm {χ : (Fin D → ZMod L) → ℂ} (h0 : χ 0 = 
       (fun z _ ↦ sum_nonneg fun i' _ ↦ sum_nonneg fun j' _ ↦ hp z i' j') (mem_univ _)
     _ = _ := by unfold internalNeighbourForm; rfl
 
-/-- A bound for the scalar form with constant `C` gives a bound for the
-form with `m` internal indices in total, with constant `(m + m²) C`. -/
+/-- Let `χ(0) = 1`, `s ≥ 0` and `C ≥ 1`. If `s ∑ |w_q|² + ∑ |w_q - w_{q'}|²` is at most `C` times
+the form without labels for all `w`, then the same inequality holds for vectors with labels and the
+form with labels, with the constant `(m + m²) C`, `m` the number of entries. -/
 theorem sum_le_internalNeighbourForm {χ : (Fin D → ZMod L) → ℂ} (h0 : χ 0 = 1)
     {s C : ℝ} (hs : 0 ≤ s) (hC : 1 ≤ C)
     (h : ∀ w : {μν : Fin D × Fin D // μν.1 < μν.2} → ℂ,

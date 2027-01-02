@@ -6,11 +6,21 @@ Authors: LGTLean contributors
 import LGTLean.Reduction.MomentumCenter
 
 /-!
-# Momentum in units of the first frequency
+# The momenta of a torus as integer vectors
 
-In units of `2π/L` the centred grid is a subset of `ℤᴰ`. It
-contains any fixed integer point once the side is large enough.
-This allows summation on the same lattice for all volumes.
+The momenta of the torus of period `L` in the cube `[-π, π]^D` are `centeredMomentum p = (2π/L) z`,
+where `z = momentumIndex p` is the integer vector with the components `p i - ⌊L/2⌋`, `0 ≤ p i < L`
+(`LGTLean/Reduction/MomentumCenter.lean`). Every fixed `z ∈ ℤ^D` occurs for all large `L`. Thus a
+sum over the momenta of the torus is a sum over `ℤ^D` of a function that vanishes outside a box, and
+for `L → ∞` one can take the limit under the sum.
+
+## Main definitions
+
+* `LGT.momentumIndex`.
+
+## Main results
+
+* `LGT.sum_centeredMomentum_eq_tsum`, `LGT.eventually_mem_range_momentumIndex`.
 -/
 
 open Filter Real Set Topology
@@ -21,7 +31,7 @@ namespace LGT
 
 variable {D L : ℕ}
 
-/-- The integer vector labelling a point of the centred momentum grid. -/
+/-- The integer vector with the components `p i - ⌊L/2⌋` of a tuple `p` with `0 ≤ p i < L`. -/
 def momentumIndex (p : Fin D → Fin L) : Fin D → ℤ :=
   fun i ↦ ((p i).val : ℤ) - (L / 2 : ℕ)
 
@@ -33,6 +43,7 @@ theorem momentumIndex_injective : Function.Injective (momentumIndex (D := D) (L 
   unfold momentumIndex at this
   omega
 
+/-- The centred momentum of `p` is `2π/L` times its integer vector. -/
 theorem centeredMomentum_eq_smul (p : Fin D → Fin L) :
     centeredMomentum p = (2 * π / L) • fun i ↦ (momentumIndex p i : ℝ) := by
   ext i
@@ -50,7 +61,8 @@ theorem norm_intCast_eq_intNorm (z : Fin D → ℤ) :
 
 variable {P : ℕ → ℕ}
 
-/-- Every fixed mode occurs on all sufficiently large grids. -/
+/-- Every `z ∈ ℤ^D` is the integer vector of a momentum of the torus of period `P i`, for all large
+`i`. -/
 theorem eventually_mem_range_momentumIndex (hP : Tendsto P atTop atTop) (z : Fin D → ℤ) :
     ∀ᶠ i in atTop, z ∈ Set.range (momentumIndex (L := P i)) := by
   filter_upwards [hP.eventually_ge_atTop (2 * (Finset.univ.sup fun j ↦ (z j).natAbs) + 1)]
@@ -70,7 +82,8 @@ theorem tendsto_momentum_spacing [∀ i, NeZero (P i)] (hP : Tendsto P atTop atT
   change 0 < 2 * π / P i
   exact div_pos (by positivity) (Nat.cast_pos.mpr (NeZero.pos _))
 
-/-- Sum over all integer frequencies, extending by zero outside the grid. -/
+/-- The sum of `f` over the momenta of the torus in `[-π, π]^D` is the sum over `z ∈ ℤ^D` of
+`f ((2π/L) z)`, with the value zero for the `z` that are not in the range of `momentumIndex`. -/
 theorem sum_centeredMomentum_eq_tsum (f : (Fin D → ℝ) → ℝ) :
     ∑ p : Fin D → Fin L, f (centeredMomentum p) =
       ∑' z : Fin D → ℤ, (Set.range (momentumIndex (L := L))).indicator
@@ -83,7 +96,8 @@ theorem sum_centeredMomentum_eq_tsum (f : (Fin D → ℝ) → ℝ) :
   refine Finset.sum_congr rfl fun p _ ↦ ?_
   rw [Set.indicator_of_mem (Set.mem_range_self p), centeredMomentum_eq_smul]
 
-/-- Every fixed integer wave number gives an allowed momentum eventually. -/
+/-- For every `z ∈ ℤ^D`, `(2π / P i) z` is a momentum of the torus of period `P i`, for all large
+`i`. -/
 theorem eventually_isTorusMomentum_smul [∀ i, NeZero (P i)] (hP : Tendsto P atTop atTop)
     (z : Fin D → ℤ) :
     ∀ᶠ i in atTop, IsTorusMomentum (P i)

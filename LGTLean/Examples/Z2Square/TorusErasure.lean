@@ -6,15 +6,25 @@ Authors: LGTLean contributors
 import LGTLean.Examples.Z2Square.TorusTransport
 
 /-!
-# Exponential erasure on a gapped path of torus Hamiltonians
+# Local indistinguishability along a path of gapped Hamiltonians on a torus: exponential accuracy
 
-Suppose an initial band corrects the erasure of a region exactly. Along
-a uniformly isolated path of exponentially narrow bands, a smaller region
-with a linear buffer is erased with exponentially small error in the
-distinguishability of band vectors. The constants are independent of
-the rank of the band. The proof uses spectral flow only to reach the
-fixed accuracy one half. The final exponential comes from a single
-Hamiltonian by `LGT.IsGappedVacua.distinguishability_le_of_buffer`.
+Let `H(t)`, `0 ≤ t ≤ 1`, be a Lipschitz path of sums of local terms on the links of the `L × L`
+torus, with a space `W(t)` of low eigenvectors whose energies lie in an interval of exponentially
+small length, and a gap `Δ` above it, uniformly in `t` and `L` (`LGT.IsTorusPath`). Suppose that
+at `t = 0` all unit vectors of `W(0)` have the same means for the operators on a set `Y` of links,
+and let the links of `X` have distance at least `L/K` from the complement of `Y`. Then there is
+`c > 0`, depending only on `K`, `Δ` and the bound `B` of the terms, such that for all sufficiently
+large `L` the means of every Hermitian contraction on `X` differ by at most `2 e^{-cL}` between
+unit vectors of `W(1)`.
+
+The constants do not depend on the dimension of `W(t)`. By `LGT.IsTorusPath.coarse_erasure` the
+spectral flow gives the statement with a fixed error. From a fixed error on a region one obtains
+an exponentially small error on a smaller one by using the Hamiltonian `H(1)` alone
+(`LGT.IsGappedVacua.distinguishability_le_of_buffer`).
+
+## Main results
+
+* `LGT.eventually_exponential_erasure`: the statement above.
 -/
 
 open Matrix ManyBody Finset Filter Topology
@@ -26,6 +36,7 @@ noncomputable section
 
 namespace LGT
 
+/-- For `b < a` and `d > 0`, `C n^p e^{-an} ≤ d e^{-bn}` for all large `n`. -/
 theorem eventually_scaled_exp_le (C : ℝ) (p : ℕ) {a b d : ℝ} (hab : b < a) (hd : 0 < d) :
     ∀ᶠ n : ℕ in atTop, C * (n : ℝ) ^ p * Real.exp (-(a * n)) ≤ d * Real.exp (-(b * n)) := by
   have h := (tendsto_nat_pow_mul_exp_neg p (sub_pos.mpr hab)).const_mul C
@@ -36,9 +47,9 @@ theorem eventually_scaled_exp_le (C : ℝ) (p : ℕ) {a b d : ℝ} (hab : b < a)
   rw [← mul_assoc C, mul_assoc (C * _), ← Real.exp_add,
     show -((a - b) * n) + -(b * (n : ℝ)) = -(a * n) by ring]
 
-/-- Scalar bound at the final time. If the time is proportional to the
-side length and the propagation error has rate at least `t`, all three
-terms can be absorbed in one exponential. -/
+/-- For `t, Δ > 0` the sum of the three error terms, due to propagation, to the width of the low
+energy space and to the finite time `tL`, divided by `√(1/2)`, is at most `e^{-cL}` for some `c > 0`
+and all large `L`. -/
 theorem eventually_erasure_estimate {t Δ : ℝ} (ht : 0 < t) (hΔ : 0 < Δ) (B : ℝ) :
     ∃ c > 0, ∀ᶠ L : ℕ in atTop,
       (2 * (2 * (L : ℝ) ^ 2 * B) * (2 * L ^ 2) * Real.exp (-(t * L)) * (t * L) +
@@ -100,11 +111,13 @@ private theorem exists_intermediate {L K r : ℕ} [NeZero L] (hr : 8 * K * r ≤
   have := (hxy x hx j hj).trans (Nat.mul_le_mul_left K hb)
   linarith
 
-/-- **Exponential local indistinguishability along a gapped path.**
-The links in `X` have distance at least `L/K` from the exterior of `Y`.
-The conclusion is uniform in the Hamiltonians, the local basis types,
-the rank, and the two regions. The only spectral input is the enclosing
-band and the gap in `IsTorusPath`. -/
+/-- **Exponential local indistinguishability along a gapped path.** For `K ≥ 1`, `B, Δ > 0` there
+is `c > 0` such that for all large `L`: for every path with `IsTorusPath` whose low energies have
+exponentially small spread, if the unit vectors of the low energy space at `t = 0` have equal
+means for all operators on `Y`, and the links of `X` have distance at least `L/K` from the
+complement of `Y`, then the means of every Hermitian contraction on `X` differ by at most
+`2 e^{-cL}` between unit vectors of the low energy space at `t = 1`. The constant is uniform in
+the Hamiltonians, the number of vectors and the regions. -/
 theorem eventually_exponential_erasure {K : ℕ} (hK : 0 < K) {B Δ : ℝ} (hB : 0 < B)
     (hΔ : 0 < Δ) :
     ∃ c > 0, ∀ᶠ L : ℕ in atTop, ∀ [NeZero L] {J : Type*} [Nonempty J]

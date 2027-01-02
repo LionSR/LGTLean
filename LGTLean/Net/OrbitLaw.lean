@@ -7,12 +7,34 @@ import LGTLean.Net.IntervalPacket
 import Mathlib.Analysis.Normed.Operator.Extend
 
 /-!
-# Comparing time orbits by their energy laws
+# Contractions between orbits of unitary groups
 
-A positive part of the spectral measure gives a smaller orbit in the sense
-that a linear contraction sends the full trajectory to the smaller one,
-time by time. Only the two Gram kernels are needed. In particular no common
-spectral representation of the two systems is assumed.
+Let `U_t = e^{-itH}` and let `μ` be the spectral measure of a vector `u`. The inner products of its
+orbit are `⟪U_s u, U_t u⟫ = ∫ e^{i(s - t)e} dμ(e)`, the characteristic function of `μ` at `s - t`.
+Hence an orbit is determined, up to a linear isometry, by the measure `μ`. This file works with
+families `u : ℝ → K` in a Hilbert space that have such inner products for a finite positive measure
+`μ` on `ℝ`, and proves:
+
+* if `ν ≤ μ`, and `v : ℝ → H` has the inner products of `ν`, then one linear contraction `C : K → H`
+  satisfies `C (u t) = v t` for all `t`;
+* if the Gram matrix of a family `w` is the average of the Gram matrices of the families `P (v q)`,
+  where `‖P‖ ≤ 1` and every `v q` has the Gram matrix of `u`, then `w` is the image of `u` under one
+  contraction.
+
+In both cases the Gram matrix of the target is dominated by that of the source. Therefore
+`‖∑ a i w i‖ ≤ ‖∑ a i u i‖` for all finite combinations, and the contraction extends from the closed
+span of `u` by zero on the orthogonal complement. For the first statement the difference of the Gram
+matrices is that of the functions `e ↦ e^{-ite}` in `L²(μ - ν)`.
+
+## Main definitions
+
+* `ManyBody.UnitaryFlow.energyPhase`: the function `e ↦ e^{-ite}`.
+* `ManyBody.UnitaryFlow.energyWave`: this function as an element of `L²(μ)`.
+
+## Main results
+
+* `ManyBody.UnitaryFlow.exists_orbit_contraction`: the first statement.
+* `ManyBody.UnitaryFlow.exists_contraction_of_mean_inner`: the second statement.
 -/
 
 open Filter MeasureTheory Set Topology
@@ -26,7 +48,7 @@ variable {K H : Type*} [NormedAddCommGroup K] [InnerProductSpace ℂ K]
   [NormedAddCommGroup H] [InnerProductSpace ℂ H]
   {μ ν : Measure ℝ} [IsFiniteMeasure μ] [IsFiniteMeasure ν]
 
-/-- The phase of a real energy at time `t` in the sign convention of the flow. -/
+/-- The phase `e^{-ite}` of the energy `e` at the time `t`. -/
 def energyPhase (t e : ℝ) : ℂ := Complex.exp (-(t : ℂ) * e * Complex.I)
 
 @[simp] theorem norm_energyPhase (t e : ℝ) : ‖energyPhase t e‖ = 1 := by
@@ -36,8 +58,7 @@ theorem memLp_energyPhase (μ : Measure ℝ) [IsFiniteMeasure μ] (t : ℝ) :
     MemLp (energyPhase t) 2 μ :=
   MemLp.of_bound (by unfold energyPhase; fun_prop) 1 (by simp)
 
-/-- The time orbit in the cyclic spectral representation, for a finite
-positive measure that need not have total mass one. -/
+/-- The function `e ↦ e^{-ite}` as an element of `L²(μ)`, for a finite measure `μ` on `ℝ`. -/
 def energyWave (μ : Measure ℝ) [IsFiniteMeasure μ] (t : ℝ) : Lp ℂ 2 μ :=
   (memLp_energyPhase μ t).toLp _
 
@@ -45,6 +66,8 @@ theorem coe_energyWave (μ : Measure ℝ) [IsFiniteMeasure μ] (t : ℝ) :
     energyWave μ t =ᵐ[μ] energyPhase t :=
   (memLp_energyPhase μ t).coeFn_toLp
 
+/-- `⟪energyWave μ s, energyWave μ t⟫ = ∫ e^{i(s - t)e} dμ(e)`, the characteristic function of `μ`
+at `s - t`. -/
 theorem inner_energyWave (μ : Measure ℝ) [IsFiniteMeasure μ] (s t : ℝ) :
     ⟪energyWave μ s, energyWave μ t⟫_ℂ = charFun μ (s - t) := by
   rw [L2.inner_def, charFun_apply_real]
@@ -102,14 +125,17 @@ private theorem extend_trajectory [CompleteSpace K] [CompleteSpace H]
     apply (h _).trans
     rw [map_sub, hr, show (x : K) = V a from rfl, sub_self, norm_zero]
 
+/-- The characteristic function of a sum of two finite measures is the sum of the characteristic
+functions. -/
 theorem energyLaw_add (μ ν : Measure ℝ) [IsFiniteMeasure μ] [IsFiniteMeasure ν] (t : ℝ) :
     charFun (μ + ν) t = charFun μ t + charFun ν t := by
   simp only [charFun_apply_real]
   apply integral_add_measure
   all_goals exact Integrable.of_bound (by fun_prop) 1 (by simp [Complex.norm_exp])
 
-/-- Domination of the spectral measures gives a single contraction valid
-at all real times. The argument works in different Hilbert spaces. -/
+/-- Let `ν ≤ μ` be finite measures on `ℝ`, and let `u : ℝ → K` and `v : ℝ → H` be families in two
+Hilbert spaces with `⟪u s, u t⟫ = charFun μ (s - t)` and `⟪v s, v t⟫ = charFun ν (s - t)`. Then
+there is a linear map `C : K → H` with `‖C‖ ≤ 1` and `C (u t) = v t` for all `t`. -/
 theorem exists_orbit_contraction [CompleteSpace K] [CompleteSpace H]
     {u : ℝ → K} {v : ℝ → H} (h : ν ≤ μ)
     (hu : ∀ s t, ⟪u s, u t⟫_ℂ = charFun μ (s - t))
@@ -148,10 +174,10 @@ private theorem gramValue_eq {I : Type*} (a : I →₀ ℂ) (u : I → K) :
   rw [Finset.mul_sum]
   exact Finset.sum_congr rfl fun j _ ↦ mul_left_comm _ _ _
 
-/-- **Comparison by a mean Gram matrix.** Suppose each family `v q` has
-the same inner products as `u`. Apply a contraction to each, then average
-the resulting Gram matrices. Any realization `w` of this average is the
-image of `u` under a single contraction. -/
+/-- **Comparison with an averaged Gram matrix.** Let `Q` be a finite nonempty set, `P` a linear map
+with `‖P‖ ≤ 1`, and suppose that every family `v q` has the same inner products as `u`. If
+`|Q| ⟪w i, w j⟫ = ∑ q, ⟪P (v q i), P (v q j)⟫` for all `i` and `j`, then there is a linear map `C`
+with `‖C‖ ≤ 1` and `C (u i) = w i` for all `i`. -/
 theorem exists_contraction_of_mean_inner [CompleteSpace K] [CompleteSpace H]
     {I Q B : Type*} [Fintype Q] [Nonempty Q] [NormedAddCommGroup B] [InnerProductSpace ℂ B]
     {u : I → K} {v : Q → I → K} {w : I → H} {P : K →L[ℂ] B}

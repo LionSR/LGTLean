@@ -7,11 +7,29 @@ import LGTLean.Net.InversePositive.ShootingCriterion
 import Mathlib.LinearAlgebra.Eigenspace.Basic
 
 /-!
-# A scalar observation at the boundary
+# Simple eigenvalues of a product of five-diagonal matrices
 
-At a positive product eigenvalue, equality of the two boundary
-values in the system with negative coupling is a single linear
-condition. Its kernel vanishes on the eigenspace.
+Let `A`, `B` be five-diagonal Z-matrices with the hypotheses `ShootingPair A B w v p q T`: positive
+column sums, entries `-v j p j`, `-v j q j` at distance one and `-v j v (j-1)` at distance two above
+the diagonal in column `j`, and an energy estimate with the constant `T²` after rescaling by `w`.
+Suppose that for a number `0 < σ ≤ T²` the conditions `Stops` hold in both orders of the factors:
+they say that a solution of the equations below can have a first zero only at a site from which on
+the entries are small compared with `σ`. Then the eigenspace of `A * B` at `σ²`, on complex vectors,
+has dimension at most one (`ShootingPair.rank_le_one`).
+
+If `A B y = σ² y`, put `x = -σ⁻¹ B y`. Then `A x + σ y = 0` and `B y + σ x = 0`. The linear
+functional `y ↦ (B y) 0 + σ y 0` vanishes on `y` exactly when `x 0 = y 0`. Under the hypotheses
+there is no solution with `x 0 = y 0 = 1`, and none but zero with `x 0 = y 0 = 0`. So the functional
+is injective on the eigenspace.
+
+## Main definitions
+
+* `ManyBody.InversePositive.ShootingPair.sample`: the functional.
+
+## Main results
+
+* `ManyBody.InversePositive.ShootingPair.sample_injective`,
+  `ManyBody.InversePositive.ShootingPair.rank_le_one`.
 -/
 
 open Matrix Finset
@@ -28,6 +46,8 @@ variable {T : ℝ}
 
 namespace ShootingPair
 
+/-- Assume `ShootingPair A B w v p q T`, `0 < σ ≤ T²` and `Stops` in both orders of the factors. A
+real vector `y` with `A B y = σ² y` and `(B y) 0 + σ y 0 = 0` vanishes. -/
 theorem one_sample (h : ShootingPair A B w v p q T)
     (hs : 0 < σ) (hr : σ ≤ T ^ 2)
     (hA : Stops A B v p q T σ) (hB : Stops B A v q p T σ)
@@ -53,12 +73,13 @@ theorem one_sample (h : ShootingPair A B w v p q T)
     field_simp
     ring
 
-/-- Evaluate the passive factor at zero and add a multiple of
-the original boundary value. -/
+/-- The linear functional `y ↦ (B y) 0 + σ y 0` on complex vectors. -/
 def sample (B : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ) (σ : ℝ) :
     (Fin (n + 1) → ℂ) →ₗ[ℂ] ℂ :=
   (LinearMap.proj 0).comp (B.map Complex.ofRealHom).mulVecLin + (σ : ℂ) • LinearMap.proj 0
 
+/-- The functional `sample B σ` is injective on the eigenspace of `A * B` at `σ²` on complex
+vectors. -/
 theorem sample_injective (h : ShootingPair A B w v p q T)
     (hs : 0 < σ) (hr : σ ≤ T ^ 2)
     (hA : Stops A B v p q T σ) (hB : Stops B A v q p T σ) :
@@ -76,6 +97,7 @@ theorem sample_injective (h : ShootingPair A B w v p q T)
     simpa [mulVec, dotProduct, Complex.im_sum] using congrArg Complex.im hb)
   exact Subtype.ext (funext fun i ↦ Complex.ext (congrFun hu i) (congrFun hv i))
 
+/-- The eigenspace of `A * B` at `σ²` on complex vectors has dimension at most one. -/
 theorem rank_le_one (h : ShootingPair A B w v p q T)
     (hs : 0 < σ) (hr : σ ≤ T ^ 2)
     (hA : Stops A B v p q T σ) (hB : Stops B A v q p T σ) :

@@ -7,12 +7,41 @@ import LGTLean.Examples.IsingBoundary.FreePower
 import LGTLean.Examples.IsingBoundary.Ground
 
 /-!
-# Passing a lower bound at the free face to the quantum ground state
+# Free face correlations in the limit of continuous imaginary time
 
-Insert the ground vector at the opposite end before taking the mesh
-limit. Its spin amplitudes are nonnegative after normalization.
-The inserted vector is an eigenvector of the limiting semigroup.
-This avoids taking any long-time limit or assuming a rate of convergence.
+Let `V = (ℤ/L)²` be the periodic square (`Fin 2 → ZMod L`), with `2L²` bonds joining each `x` to
+`x + e₁` and `x + e₂`. A spin configuration is `U : V → ℤ₂`, with signs `Z_x(U) = sgn (U x) = ±1`.
+The transverse-field Ising Hamiltonian is `H = a ∑_{⟨x,y⟩} (1 − Z_x Z_y) + b ∑_x (1 − X_x)`, where
+`X_x` flips the spin at `x`, `a` is the bond coupling and `b` the transverse field. The library
+works with the real symmetric matrix `M = −H`, `LGT.Ising.periodicMatrix L a b` (by definition
+`twistedMatrix (fun _ ↦ 1) a b`), so the ground states of `H` are the eigenvectors of `M` for its
+largest eigenvalue.
+
+The Fourier transform of a real function `f` of the spins is `amplitude f u = ∑_U chi u U * f U`,
+for subsets `u` of `V` (functions `V → ZMod 2`), where `chi u U = ∏_{u x = 1} Z_x(U)`. Under it
+multiplication by `Z_x Z_y` becomes translation by the pair `pairCharge x y = δ_x + δ_y`, and `X_x`
+becomes multiplication by `(−1)^{u x}`. `boundaryAmplitude f u = amplitude f u / amplitude f 0` is
+the transform normalized to `1` at the empty set. If `f` is a ground state this is the correlation
+of the spins in `u` at a free end of the imaginary-time evolution, with `f` at the other end.
+
+The slab is the classical Ising model on `(ℤ/L)² × {0, …, N−1}`, periodic in space and free at the
+two ends of the time direction, with bond parameter `τ` on spatial bonds and `w` on temporal bonds
+(`slabCoupling L N w τ`). `pt L N p s` is the vertex at position `p` and time `s`. The correlation
+with the spin at the origin of the free face is `faceResponse L N w τ s p = ⟨σ_{(0,0)} σ_{(p,s)}⟩`.
+With the time step `1/(m+1)` the parameters are `w = exp (−2b/(m+1))` (`stepTime b m`) and
+`τ = tanh (a/(m+1))`.
+
+For `a, b > 0` and a ground state `v`, the correlation of the spins at `0` and `p` on the free face
+of a slab of temporal length `T` is, in the limit `m → ∞`, at most `boundaryAmplitude v {0, p}`.
+Hence a lower bound on free face correlations for infinitely many `m` gives a lower bound on the
+ground state amplitude. The ground state is attached to the far end of the slab; since it is an
+eigenvector of the limiting evolution `e^{T M}`, the length `T` is arbitrary and no limit `T → ∞` is
+needed.
+
+## Main results
+
+* `LGT.Ising.Boundary.free_end_eventually_lt`: the comparison in the limit.
+* `LGT.Ising.Boundary.exp_action`: the exponential of a matrix on its eigenvectors.
 -/
 
 open Matrix Finset Filter
@@ -24,6 +53,8 @@ namespace LGT.Ising.Boundary
 
 open GroupElement (pairCharge)
 
+/-- For a real symmetric matrix `A`, `e^{t A}` acts on each vector of the eigenbasis of `A`, with
+eigenvalue `E`, by multiplication by `e^{t E}`. -/
 theorem exp_action {Y : Type*} [Fintype Y] [DecidableEq Y]
     {A : Matrix Y Y ℝ} (h : A.IsHermitian) (t : ℝ) (i : Y) :
     NormedSpace.exp (t • A) *ᵥ h.eigenfunction i =
@@ -63,6 +94,9 @@ private theorem transfer_limit (T : ℕ) {i : 𝕌} {r : ℝ}
   rw [he, map_smul, Pi.smul_apply, smul_eq_mul] at hu
   exact hu.congr fun m ↦ by simp only [Function.comp_apply, ← pow_mul, Nat.mul_comm (m + 1) T]
 
+/-- Let `a, b > 0`, let `v` be a ground state, and let `boundaryAmplitude v {0, p} < c`. Then, for
+every integer `T ≥ 1` and all sufficiently large `m`, the correlation of the spins at `0` and `p` on
+the free face of the slab with `T (m+1)` slices and time step `1/(m+1)` is less than `c`. -/
 theorem free_end_eventually_lt (ha : 0 < a) (hb : 0 < b)
     {i : 𝕌} (hi : ∀ j, (𝕄).eigenvalues j ≤ (𝕄).eigenvalues i)
     (T : ℕ) [NeZero T] (p : 𝕍) {c : ℝ}

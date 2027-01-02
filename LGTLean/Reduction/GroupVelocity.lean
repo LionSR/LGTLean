@@ -7,12 +7,27 @@ import LGTLean.Net.FourierMoment
 import LGTLean.Reduction.DispersionError
 
 /-!
-# Group velocity on the square lattice
+# The group velocity of a dispersion relation close to two cosines
 
-The derivative of the nearest-neighbour dispersion is `2 h sin kⱼ`. A
-Lipschitz error of size `C` in the dispersion gives an error of at most
-`C` both in this velocity and in its root mean square `√2 h`. The proof
-uses angular momentum in radians throughout.
+Let `F` be a `2π`-periodic function of two complex momenta, complex differentiable at the real ones,
+let `h ≥ 0`, and suppose that `G(k) = Re F(k) + 2h (cos k₀ + cos k₁)` (`hoppingRemainder F h`)
+satisfies `|G(x) - G(y)| ≤ C ‖x - y‖`. The group velocity `v = ∂_j Re F`, with the derivative with
+respect to the angle `k_j`, then satisfies
+
+    |v - 2h sin k_j| ≤ C,    |(∫ v²)^{1/2} - √2 h| ≤ C,
+
+where the integral is over the Haar probability measure on the torus of momenta. On this torus,
+whose points `t` are represented by `physicalMomentum t ∈ [0, 2π)²`, the derivative is taken along
+the translations `momentumShift j`.
+
+## Main definitions
+
+* `LGT.angularDerivative`.
+
+## Main results
+
+* `LGT.exists_groupVelocity`: the velocity and the two bounds.
+* `LGT.exists_rms_velocity`: the second bound follows from the first.
 -/
 
 open Filter ManyBody MeasureTheory Topology UnitAddTorus
@@ -22,10 +37,12 @@ noncomputable section
 
 namespace LGT
 
-/-- Differentiate along one coordinate by a real angle. -/
+/-- The partial derivative of a function of two angles in the direction `j`. -/
 def angularDerivative (G : (Fin 2 → ℝ) → ℝ) (j : Fin 2) (k : Fin 2 → ℝ) : ℝ :=
   deriv (fun u : ℝ ↦ G (k + Pi.single j u)) 0
 
+/-- A differentiable function has the derivative `angularDerivative G j k` along the coordinate `j`.
+-/
 theorem hasDerivAt_angle {G : (Fin 2 → ℝ) → ℝ} (hG : Differentiable ℝ G)
     (j : Fin 2) (k : Fin 2 → ℝ) :
     HasDerivAt (fun u : ℝ ↦ G (k + Pi.single j u)) (angularDerivative G j k) 0 := by
@@ -48,7 +65,9 @@ theorem measurable_angularDerivative {G : (Fin 2 → ℝ) → ℝ} (hG : Differe
     intro k
     simpa using (hasDerivAt_angle hG j k).tendsto_slope_zero_right
 
-/-- Periodicity lets us differentiate through the seam in the Brillouin zone. -/
+/-- For a differentiable periodic function `G`, the function `G ∘ physicalMomentum` on the torus is
+differentiable along the translations in the direction `j`, also where the representative in
+`[0, 2π)²` jumps. -/
 theorem hasDerivAt_shift {G : (Fin 2 → ℝ) → ℝ} (hG : Differentiable ℝ G)
     (hp : ∀ k (n : Fin 2 → ℤ), G (fun i ↦ k i + 2 * Real.pi * n i) = G k)
     (j : Fin 2) (t : UnitAddTorus (Fin 2)) (r : ℝ) :
@@ -64,6 +83,7 @@ theorem hasDerivAt_shift {G : (Fin 2 → ℝ) → ℝ} (hG : Differentiable ℝ 
   rw [funext hn]
   exact hp _ n
 
+/-- The derivative of `cos k₀ + cos k₁` in the direction `j` is `-sin k_j`. -/
 theorem hasDerivAt_cosSum (k : Fin 2 → ℝ) (j : Fin 2) :
     HasDerivAt (fun u : ℝ ↦
       Real.cos ((k + (Pi.single j u : Fin 2 → ℝ)) 0) +
@@ -82,6 +102,8 @@ private theorem abs_sub_deriv_le {f g : ℝ → ℝ} {x y C : ℝ} (a : ℝ) (hC
   rw [sub_zero, Real.norm_eq_abs]
   exact h r
 
+/-- If `Re F` is differentiable at real momenta and `hoppingRemainder F h` is Lipschitz with the
+constant `C`, then `|∂_j Re F - 2h sin k_j| ≤ C`. -/
 theorem angularDerivative_error {F : (Fin 2 → ℂ) → ℂ} {h C : ℝ}
     (hC : 0 ≤ C) (hF : Differentiable ℝ (fun k : Fin 2 → ℝ ↦ (F fun i ↦ k i).re))
     (hb : ∀ x y, |hoppingRemainder F h x - hoppingRemainder F h y| ≤ C * ‖x - y‖)
@@ -101,7 +123,8 @@ private theorem norm_toLp_sq {α : Type*} [MeasurableSpace α] {μ : Measure α}
   filter_upwards [hv.coeFn_toLp] with t ht
   rw [ht, real_inner_self_eq_norm_sq, Real.norm_eq_abs, sq_abs]
 
-/-- A pointwise error bound on the velocity also controls the root mean square. -/
+/-- If `h ≥ 0` and `|v - 2h sin k_j| ≤ C` everywhere, the root mean square of `v` over the torus
+differs from `√2 h` by at most `C`. -/
 theorem exists_rms_velocity {D : ℕ} {v : UnitAddTorus (Fin D) → ℝ} {h C : ℝ}
     (hv : Measurable v) (j : Fin D) (hh : 0 ≤ h) (hC : 0 ≤ C)
     (he : ∀ t, |v t - 2 * h * Real.sin (physicalMomentum t j)| ≤ C) :
@@ -139,7 +162,10 @@ theorem exists_rms_velocity {D : ℕ} {v : UnitAddTorus (Fin D) → ℝ} {h C : 
     abs_of_nonneg hC]
   exact he t
 
-/-- Pointwise and mean-square velocity bounds from the residual hopping dispersion. -/
+/-- **The group velocity.** If `h ≥ 0`, `F` is complex differentiable at real momenta, periodic, and
+`hoppingRemainder F h` is Lipschitz with the constant `C`, then `Re F` has a group velocity `v` in
+the direction `j` with `|v - 2h sin k_j| ≤ C`, and its root mean square differs from `√2 h` by at
+most `C`. -/
 theorem exists_groupVelocity {F : (Fin 2 → ℂ) → ℂ} {h C : ℝ}
     (hd : ∀ k : Fin 2 → ℝ, DifferentiableAt ℂ F (fun i ↦ k i))
     (hp : ∀ k (n : Fin 2 → ℤ), F (fun i ↦ k i + 2 * Real.pi * n i) = F k)

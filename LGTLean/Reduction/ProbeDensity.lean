@@ -8,12 +8,30 @@ import LGTLean.Reduction.ProbeOrbit
 import LGTLean.Reduction.ProbeMeasure
 
 /-!
-# A quantitative rate for a local probe
+# A lower bound on the growth of the orbit of a local vector
 
-A lower density estimate for one ordered energy gives a lower bound
-for at least one original probe in the reference cell. The probe may
-be selected at the largest tolerance under consideration and used at
-every smaller positive tolerance.
+Let `H t = e^{-ith}` be a unitary group on a Hilbert space `K`, and
+`R : LGT.OneParticleBand H M s e δ γ c C F` an isolated spectral subspace `R.space` of `h` in the
+sector `M ⊆ K` (`LGTLean/Reduction/OneParticleBand.lean`). The unitary `R.fourier` maps `R.space`
+onto `L²(𝕋^D; ℂ^Q)`, where `h` is multiplication by a Hermitian matrix `R.matrix t`, similar to
+`F t` for almost every `t`. A packet is a vector of `R.space`. Here `F = A ∘ physicalMomentum`, with
+`t ∈ 𝕋^D` read as a momentum in `[0, 2π)^D`, and `IsOrderedBlochSpectrum A E` says that the
+continuous functions `E k 0 ≥ E k 1 ≥ …` list the eigenvalues of `A k` with their multiplicities.
+
+`H.orbitRate x ε` is the infimum over `T > 0` of `1/T` times the least dimension of a fixed subspace
+that contains `H t x`, `0 ≤ t ≤ T`, up to the error `ε`. Let `c` be the lower Riesz constant of the
+projections of the vectors `s (n, q)` onto the band, and let `N = |Q|`. Suppose that one level
+`E · i` has an energy distribution of density at least `a / b` on a set `I` of finite length at
+least `2w`, and that `b N ε² ≤ c (2π)^{-D} a w`. Then there is one `q`, for all errors `0 < ε' ≤ ε`,
+with
+
+        H.orbitRate (s (0, q)) ε' ≥ w / (2π N).
+
+The bound holds for the vector `s (0, q)` itself and not only for its projection onto the band.
+
+## Main results
+
+* `LGT.OneParticleBand.exists_probe_rate_of_density`.
 -/
 
 open Filter ManyBody Matrix MeasureTheory Set Topology UnitAddTorus
@@ -31,8 +49,9 @@ variable {D : ℕ} {Q K : Type*} [NormedAddCommGroup K] [InnerProductSpace ℂ K
 
 open ManyBody.UnitaryFlow
 
-/-- A lower bound on one ordered level passes to the combined cell of
-projected probes. The volume of the momentum cube enters explicitly. -/
+/-- If `a · volume ≤ b · (distribution of the level i)` on `I`, the energy distributions of the
+projections of the vectors `s (0, q)` satisfy `c (2π)^{-D} a · |U ∩ I| ≤ b ∑_q μ_q(U)` for every
+measurable `U`. -/
 theorem density_le_sum_probePacket (hE : IsOrderedBlochSpectrum A E)
     {i : Fin (Fintype.card Q)} {I : Set ℝ} {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b)
     (h : ENNReal.ofReal a • volume.restrict I ≤
@@ -71,10 +90,10 @@ theorem density_le_sum_probePacket (hE : IsOrderedBlochSpectrum A E)
     _ = _ := by unfold Measure.real; ring
 
 include R in
-/-- Suppose a level supplies an interval of length at least `2w` with
-the stated density. If half of this guaranteed mass pays for all the
-squared errors together, one original probe needs at least `w / (2π n)`
-dimensions per unit time, where `n` is the cell size. -/
+/-- If the distribution of one level has density at least `a / b` on a set of finite length at least
+`2w`, and `b |Q| ε² ≤ c (2π)^{-D} a w`, then some vector `s (0, q)` satisfies
+`w ≤ |Q| · 2π · H.orbitRate (s (0, q)) δ` for every `0 < δ ≤ ε`. The index `q` does not depend on
+`δ`. -/
 theorem exists_probe_rate_of_density [CompleteSpace K] [Nonempty Q]
     (hE : IsOrderedBlochSpectrum A E) {i : Fin (Fintype.card Q)}
     {I : Set ℝ} (hf : volume I ≠ ∞) {w a b ε : ℝ} (ha : 0 < a) (hb : 0 ≤ b)

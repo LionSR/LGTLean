@@ -7,11 +7,31 @@ import LGTLean.Models.SU3Vertex.CasimirLift
 import LGTLean.Models.SU3Vertex.LoopSectors
 
 /-!
-# Splitting off the zero level
+# A sector as the sum of the kernel of the seventh Casimir operator and the image of `T_B† T_A†`
 
-A single nonzero zero mode completes the lifted chain to a basis.
-Orthogonality to it follows from the two adjoints. No determinant
-or positivity assumption on the reduced product is needed here.
+Let `C_T = (T_A T_B)† T_A T_B` be the seventh Casimir operator of a trivalent `SU(3)` vertex.
+Consider a sector of dimension `n + 2`; its label is `Q.weight (n + 1) t s`, where the `LoopChain`
+`Q` records the numbers of links that remain after removing all complete circuits, `n + 1` is the
+number of complete circuits and `t` the number of unpaired determinants of species `s`.
+
+The map `Q.lift s n t`, given by `T_B† T_A†` on the combinations of the `n + 1` kets of the chain
+with one circuit less, followed by the exchange of the species if `s = true`, is injective with
+values in this sector. Let `z ≠ 0` be a vector of the sector with `C_T z = 0`. Since
+`T_A T_B z = 0`, the image of the map is orthogonal to `z`, and by dimension
+
+  `(c, v) ↦ c z + Q.lift s n t v`
+
+is a linear isomorphism of `ℂ × ℂ^(n+1)` with the sector.
+
+## Main definitions
+
+* `LGT.SU3Vertex.LoopChart.LoopChain.splitEquiv`: this isomorphism.
+
+## Main results
+
+* `LGT.SU3Vertex.LoopChart.LoopChain.zero_mode`: a vector `z` exists.
+* `LGT.SU3Vertex.LoopChart.LoopChain.lift_orthogonal`: the image of `T_B† T_A†` is orthogonal to the
+  kernel of `C_T`.
 -/
 
 open MvPolynomial
@@ -25,6 +45,7 @@ namespace LoopChain
 
 variable (Q : LoopChain) (s : Bool) (n t : ℕ)
 
+/-- The sector contains a nonzero vector annihilated by the seventh Casimir operator. -/
 theorem zero_mode :
     ∃ z ∈ sector (Q.weight (n + 1) t s), z ≠ 0 ∧ seventhCasimir z = 0 := by
   apply exists_seventhCasimir_eq_zero
@@ -35,6 +56,7 @@ theorem zero_mode :
 
 variable {Q s n t} {z : Fock}
 
+/-- The image of the map `lift` is orthogonal to the vectors `z` of the sector with `C_T z = 0`. -/
 theorem lift_orthogonal (hz : z ∈ sector (Q.weight (n + 1) t s))
     (he : seventhCasimir z = 0) (v : Fin (n + 1) → ℂ) : ⟪Q.lift s n t v, z⟫_ℂ = 0 := by
   have hh := sector_le_harmonic _ hz
@@ -42,7 +64,7 @@ theorem lift_orthogonal (hz : z ∈ sector (Q.weight (n + 1) t s))
     inner_tripleCreate false (tripleAnnihilate_mem_harmonic true hh),
     (seventhCasimir_eq_zero_iff hh).mp he, inner_zero_right]
 
-/-- Adjoin the given sector vector as the first basis vector. -/
+/-- The linear map `(c, v) ↦ c z + Q.lift s n t v` to the sector, for a vector `z` of the sector. -/
 def supplement (hz : z ∈ sector (Q.weight (n + 1) t s)) :
     ℂ × (Fin (n + 1) → ℂ) →ₗ[ℂ] sector (Q.weight (n + 1) t s) where
   toFun w := ⟨w.1 • z + Q.lift s n t w.2,
@@ -61,6 +83,7 @@ theorem supplement_apply (hz : z ∈ sector (Q.weight (n + 1) t s))
     (w : ℂ × (Fin (n + 1) → ℂ)) :
     (supplement hz w : Fock) = w.1 • z + Q.lift s n t w.2 := rfl
 
+/-- The map `(c, v) ↦ c z + Q.lift s n t v` is bijective if `z ≠ 0` and `C_T z = 0`. -/
 theorem supplement_bijective (hz : z ∈ sector (Q.weight (n + 1) t s))
     (hn : z ≠ 0) (he : seventhCasimir z = 0) :
     Function.Bijective (supplement hz) := by
@@ -81,7 +104,8 @@ theorem supplement_bijective (hz : z ∈ sector (Q.weight (n + 1) t s))
   rw [Module.finrank_prod, Module.finrank_self, Module.finrank_pi,
     Fintype.card_fin, Q.dimension, add_comm]
 
-/-- The exact decomposition into a zero mode and the shorter chain. -/
+/-- The isomorphism `(c, v) ↦ c z + Q.lift s n t v` of `ℂ × ℂ^(n+1)` with the sector, for `z ≠ 0`
+with `C_T z = 0`. -/
 def splitEquiv (hz : z ∈ sector (Q.weight (n + 1) t s))
     (hn : z ≠ 0) (he : seventhCasimir z = 0) :
     (ℂ × (Fin (n + 1) → ℂ)) ≃ₗ[ℂ] sector (Q.weight (n + 1) t s) :=

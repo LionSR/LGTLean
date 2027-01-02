@@ -7,12 +7,26 @@ import LGTLean.Net.SpectralOrbitRate
 import LGTLean.Net.ZeroEnergyWidth
 
 /-!
-# When finitely many levels suffice
+# Orbits that stay near a space of finite dimension
 
-If the mass outside a finite set of energies is at most the squared
-tolerance, one vector for each of those levels suffices for all times.
-If the law is absolutely continuous outside a finite set, this gives the
-bounded alternative in a dichotomy between bounded and linear growth.
+Let `U_t = e^{-itH}` be a strongly continuous unitary group and `x` a vector with the spectral
+measure `μ`, which enters through `⟪x, U_t x⟫ = ∫ e^{-ite} dμ(e)`.
+`UnitaryFlow.orbitDimension x T ε` is the smallest dimension of a space that contains, for every
+time `t ∈ [0, T]`, a vector within `ε` of `U_t x`.
+
+Let `ε > 0`. If `μ(Fᶜ) ≤ ε²` for a finite set `F` of energies, then a space of dimension at most
+`|F|`, spanned by the components of `x` at these energies, approximates the orbit within `ε` at all
+times. Suppose conversely that `μ` is absolutely continuous outside a null set `F`. Then the
+dimension grows sublinearly in `T` if and only if `μ(Fᶜ) ≤ ε²`. Hence, when `F` is finite, the
+dimension either grows linearly or is bounded by `|F|`.
+
+## Main results
+
+* `ManyBody.UnitaryFlow.exists_span_of_finite_energies`: the space for a finite set of energies.
+* `ManyBody.UnitaryFlow.tendsto_orbitDimension_zero_iff_of_restrict`: the criterion for sublinear
+  growth.
+* `ManyBody.UnitaryFlow.fixed_span_of_tendsto_orbitDimension_zero`: sublinear growth implies a
+  bounded dimension.
 -/
 
 open Filter MeasureTheory Set Topology
@@ -49,8 +63,9 @@ private theorem energyPart_finset (μ : Measure ℝ) [IsFiniteMeasure μ] (s : F
 variable {K : Type*} [NormedAddCommGroup K] [InnerProductSpace ℂ K] [CompleteSpace K]
   {U : UnitaryFlow K} {x : K} {ε : ℝ} {F : Set ℝ}
 
-/-- The approximating space can be fixed for all real times, and has
-dimension at most the number of retained energies. -/
+/-- Let `μ` be the spectral measure of `x`, `ε ≥ 0`, and `F` a finite set of energies with
+`μ(Fᶜ) ≤ ε²`. There is a subspace `S` of dimension at most `|F|` such that for every real `t` some
+`z ∈ S` satisfies `‖U_t x - z‖ ≤ ε`. -/
 theorem exists_span_of_finite_energies
     (hx : ∀ t, ⟪x, U t x⟫_ℂ = charFun μ (-t)) (hε : 0 ≤ ε)
     (hf : F.Finite) (he : μ.real Fᶜ ≤ ε ^ 2) :
@@ -80,8 +95,8 @@ theorem exists_span_of_finite_energies
     apply (mul_le_of_le_one_left (norm_nonneg _) hV).trans
     nlinarith [norm_sq_sub_energyPart μ hf.measurableSet t]
 
-/-- For a law that is absolutely continuous away from a null set, the
-critical squared error for sublinear growth equals the mass outside it. -/
+/-- Let the spectral measure `μ` of `x` be absolutely continuous outside a measurable null set `F`,
+and let `ε > 0`. Then `orbitDimension x T ε / T → 0` as `T → ∞` if and only if `μ(Fᶜ) ≤ ε²`. -/
 theorem tendsto_orbitDimension_zero_iff_of_restrict
     (hx : ∀ t, ⟪x, U t x⟫_ℂ = charFun μ (-t)) (hε : 0 < ε)
     (hf : MeasurableSet F) (h₀ : volume F = 0) (ha : μ.restrict Fᶜ ≪ volume) :
@@ -93,8 +108,9 @@ theorem tendsto_orbitDimension_zero_iff_of_restrict
   have he := tendsto_nhds_unique ht h
   exact (div_eq_zero_iff.mp he).resolve_right (by positivity)
 
-/-- If there are only finitely many exceptional energies, sublinear growth
-already gives a uniform bound at every horizon, including at the threshold. -/
+/-- Let the spectral measure of `x` be absolutely continuous outside a finite set `F`, and let
+`ε > 0`. If `orbitDimension x T ε / T → 0` as `T → ∞`, then a single subspace of dimension at most
+`|F|` approximates `U_t x` within `ε` for all real `t`. -/
 theorem fixed_span_of_tendsto_orbitDimension_zero
     (hx : ∀ t, ⟪x, U t x⟫_ℂ = charFun μ (-t)) (hε : 0 < ε)
     (hf : F.Finite) (ha : μ.restrict Fᶜ ≪ volume)

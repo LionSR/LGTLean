@@ -13,11 +13,31 @@ import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 /-!
 # The one-link function as a function of a real coupling
 
-The formal power series `LGT.OneLink.seriesHt` converges everywhere, so that
-`H_N` is a function of the real variable `t = (N h / 2)²` (`LGT.OneLink.realH`), positive for
-`t ≥ 0`. This file transports the Toda equation and the two recurrences of
-`LGTLean.Examples.OneLink.DiscretePainleve` to real functions, and proves for `q ≥ 1`
-the signs `β_n ≥ 0` and `0 ≤ v_n < 1` (`LGT.OneLink.realBeta_nonneg`, `LGT.OneLink.realV_lt_one`).
+The one-link integral `H_N(h, q)` of `SU(N)`, with a source `h` and a power `q` of the
+determinant, is a power series `LGT.OneLink.seriesHt N q` in `t = (N h / 2)²`. It converges
+everywhere, so `H_N` is a function of the real variable `t` (`LGT.OneLink.realH`), and `H_N ≥ 1`
+for `t ≥ 0`.
+
+Put `θ = t d/dt` and
+
+* `β_n = θ log (H_{n+1} / H_n)` (`LGT.OneLink.realBeta`),
+* `v_n = n / (n + q) · H_{n+1} H_{n-1} / H_n²` (`LGT.OneLink.realV`).
+
+The formal identities of `LGTLean.Examples.OneLink.DiscretePainleve` become identities of functions
+for `t ≥ 0`: the Toda equation `(θ log H_n)' = v_n`, and for `q ≥ 1` the recurrences
+`v_n (n + q + β_n + β_{n-1}) = n`, `n ≥ 1`, and `t (1 - v_n) (1 - v_{n+1}) = β_n (β_n + q)`. They
+imply `β_n ≥ 0` and `0 ≤ v_n < 1` for `q ≥ 1`.
+
+## Main definitions
+
+* `LGT.OneLink.entire`: the ring of the power series that converge absolutely everywhere.
+  `LGT.OneLink.evalR`: the value of a power series at a point.
+
+## Main results
+
+* `LGT.OneLink.hasDerivAt_realR`, `LGT.OneLink.realV_mul`, `LGT.OneLink.one_sub_realV_mul`: the
+  three identities.
+* `LGT.OneLink.realBeta_nonneg`, `LGT.OneLink.realV_lt_one`: the signs.
 -/
 
 open Finset PowerSeries
@@ -49,7 +69,7 @@ def entire : Subring ℝ⟦X⟧ where
     rw [← mem_antidiagonal.mp hp, pow_add]
     ring
 
-/-- The value at `t` of a power series. -/
+/-- The sum `∑_n f_n t^n` of a power series at the real number `t`. -/
 noncomputable def evalR (f : ℝ⟦X⟧) (t : ℝ) : ℝ := ∑' n, coeff n f * t ^ n
 
 variable {f g : ℝ⟦X⟧}
@@ -64,6 +84,7 @@ theorem evalR_sub (hf : f ∈ entire) (hg : g ∈ entire) (t : ℝ) :
   simp only [evalR, map_sub, sub_mul]
   exact (hf t).of_norm.tsum_sub (hg t).of_norm
 
+/-- Evaluation is multiplicative on the series that converge everywhere. -/
 theorem evalR_mul (hf : f ∈ entire) (hg : g ∈ entire) (t : ℝ) :
     evalR (f * g) t = evalR f t * evalR g t := by
   rw [evalR, evalR, evalR, tsum_mul_tsum_eq_tsum_sum_antidiagonal_of_summable_norm (hf t) (hg t)]
@@ -102,6 +123,7 @@ private theorem deriv_term_le (hf : f ∈ entire) {R : ℝ} (hR : 0 ≤ R) :
   · calc R ^ (n - 1) ≤ (R + 1) ^ (n - 1) := pow_le_pow_left₀ hR (by linarith) _
       _ ≤ (R + 1) ^ n := pow_le_pow_right₀ (by linarith) (Nat.sub_le _ _)
 
+/-- The formal derivative of a series that converges everywhere converges everywhere. -/
 theorem derivative_mem_entire (hf : f ∈ entire) : d⁄dX f ∈ entire := fun t ↦ by
   refine ((summable_nat_add_iff 1).mpr (deriv_term_le hf (abs_nonneg t))).congr fun n ↦ ?_
   rw [coeff_derivative, norm_mul, norm_mul, norm_pow, Real.norm_eq_abs t, Nat.add_sub_cancel,
@@ -112,6 +134,8 @@ theorem derivative_mem_entire (hf : f ∈ entire) : d⁄dX f ∈ entire := fun t
 theorem theta_mem_entire (hf : f ∈ entire) : theta f ∈ entire :=
   entire.mul_mem X_mem_entire (derivative_mem_entire hf)
 
+/-- The derivative of the sum of a series that converges everywhere is the sum of its formal
+derivative. -/
 theorem hasDerivAt_evalR (hf : f ∈ entire) (t : ℝ) :
     HasDerivAt (evalR f) (evalR (d⁄dX f) t) t := by
   have h := hasDerivAt_tsum_of_isPreconnected (g := fun n y ↦ coeff n f * y ^ n)
@@ -146,6 +170,7 @@ theorem bessel_mem_entire (ν : ℤ) : bessel ν ∈ entire := fun t ↦ by
   refine mul_le_mul_of_nonneg_right ?_ (by positivity)
   exact mul_le_of_le_one_right (by positivity) h1
 
+/-- The power series of `H_N` converges everywhere. -/
 theorem seriesHt_mem_entire (N q : ℕ) : seriesHt N q ∈ entire := by
   have h1 : toeplitz N q ∈ entire := by
     rw [toeplitz, Matrix.det_apply]
@@ -178,6 +203,7 @@ theorem coeffB_nonneg (N r q : ℕ) : 0 ≤ coeffB N r q := by
   have h2 : 0 < ((r + q * N)! : ℝ) * coeffA N q := mul_pos (by positivity) (coeffA_pos N q)
   exact nonneg_of_mul_nonneg_right h1 h2
 
+/-- `H_N(t) ≥ 1` for `t ≥ 0`, since the coefficients are nonnegative and the constant one is `1`. -/
 theorem one_le_realH (N q : ℕ) {t : ℝ} (ht : 0 ≤ t) : 1 ≤ realH N q t := by
   have h1 : ∀ n, 0 ≤ coeff n (seriesHt N q) * t ^ n := fun n ↦ by
     rw [seriesHt, coeff_mk]
@@ -189,13 +215,13 @@ theorem one_le_realH (N q : ℕ) {t : ℝ} (ht : 0 ≤ t) : 1 ≤ realH N q t :=
 theorem realH_pos (N q : ℕ) {t : ℝ} (ht : 0 ≤ t) : 0 < realH N q t :=
   one_pos.trans_le (one_le_realH N q ht)
 
-/-- `θ log H_N`, as a function of `t`. -/
+/-- `θ log H_N = t H_N'(t) / H_N(t)`, as a function of `t`. -/
 noncomputable def realR (N q : ℕ) (t : ℝ) : ℝ := evalR (theta (seriesHt N q)) t / realH N q t
 
-/-- `β_n` as a function of `t`. -/
+/-- `β_n = θ log H_{n+1} - θ log H_n`, as a function of `t`. -/
 noncomputable def realBeta (n q : ℕ) (t : ℝ) : ℝ := realR (n + 1) q t - realR n q t
 
-/-- `v_n` as a function of `t`. -/
+/-- `v_n = n / (n + q) · H_{n+1} H_{n-1} / H_n²`, as a function of `t`. -/
 noncomputable def realV (n q : ℕ) (t : ℝ) : ℝ :=
   (n : ℝ) / (n + q) * (realH (n + 1) q t * realH (n - 1) q t) / realH n q t ^ 2
 
@@ -228,7 +254,7 @@ private theorem betaSeries_clear (n q : ℕ) :
   rw [betaSeries]
   linear_combination seriesHt n q * h1 - seriesHt (n + 1) q * h2
 
-/-- `(θ log H_n)' = v_n`. -/
+/-- The Toda equation: `(θ log H_n)' = v_n` for `t ≥ 0`. -/
 theorem hasDerivAt_realR (n q : ℕ) {t : ℝ} (ht : 0 ≤ t) :
     HasDerivAt (realR n q) (realV n q t) t := by
   have hH := seriesHt_mem_entire n q
@@ -259,6 +285,7 @@ theorem hasDerivAt_realR (n q : ℕ) {t : ℝ} (ht : 0 ≤ t) :
   rw [h2]
   simp only [realV, realH]
 
+/-- `β_n' = v_{n+1} - v_n` for `t ≥ 0`. -/
 theorem hasDerivAt_realBeta (n q : ℕ) {t : ℝ} (ht : 0 ≤ t) :
     HasDerivAt (realBeta n q) (realV (n + 1) q t - realV n q t) t :=
   (hasDerivAt_realR (n + 1) q ht).sub (hasDerivAt_realR n q ht)
@@ -290,7 +317,7 @@ private theorem evalR_v (n q : ℕ) {t : ℝ} (ht : 0 ≤ t) :
   change _ * (realH (n + 1) q t * realH (n - 1) q t) = _
   field_simp
 
-/-- `v_n (n + q + β_n + β_{n-1}) = n`. -/
+/-- `v_{n+1} (n + 1 + q + β_{n+1} + β_n) = n + 1` for `q ≥ 1` and `t ≥ 0`. -/
 theorem realV_mul {q : ℕ} (hq : 0 < q) (n : ℕ) {t : ℝ} (ht : 0 ≤ t) :
     realV (n + 1) q t * (n + 1 + q + realBeta (n + 1) q t + realBeta n q t) = n + 1 := by
   have h1 := evalR_beta n q ht
@@ -342,7 +369,7 @@ theorem realV_mul {q : ℕ} (hq : 0 < q) (n : ℕ) {t : ℝ} (ht : 0 ≤ t) :
   apply mul_right_cancel₀ hne
   linear_combination h4
 
-/-- `t (1 - v_n) (1 - v_{n+1}) = β_n (β_n + q)`. -/
+/-- `t (1 - v_n) (1 - v_{n+1}) = β_n (β_n + q)` for `q ≥ 1` and `t ≥ 0`. -/
 theorem one_sub_realV_mul {q : ℕ} (hq : 0 < q) (n : ℕ) {t : ℝ} (ht : 0 ≤ t) :
     t * ((1 - realV n q t) * (1 - realV (n + 1) q t)) =
       realBeta n q t * (realBeta n q t + q) := by
@@ -386,6 +413,7 @@ theorem one_sub_realV_mul {q : ℕ} (hq : 0 < q) (n : ℕ) {t : ℝ} (ht : 0 ≤
 
 /-! ### Signs -/
 
+/-- `v_n ≥ 0` for `t ≥ 0`. -/
 theorem realV_nonneg (n q : ℕ) {t : ℝ} (ht : 0 ≤ t) : 0 ≤ realV n q t := by
   have p0 := realH_pos n q ht
   have p1 := realH_pos (n + 1) q ht
@@ -456,9 +484,11 @@ private theorem signs {q : ℕ} (hq : 0 < q) (n : ℕ) :
     | succ n ih => exact fun t ht ↦ hv1 n ih t ht
   exact ⟨hall, hnn n hall⟩
 
+/-- `v_n < 1` for `q ≥ 1` and `t ≥ 0`. -/
 theorem realV_lt_one {q : ℕ} (hq : 0 < q) (n : ℕ) {t : ℝ} (ht : 0 ≤ t) : realV n q t < 1 :=
   (signs hq n).1 t ht
 
+/-- `β_n ≥ 0` for `q ≥ 1` and `t ≥ 0`. -/
 theorem realBeta_nonneg {q : ℕ} (hq : 0 < q) (n : ℕ) {t : ℝ} (ht : 0 ≤ t) :
     0 ≤ realBeta n q t :=
   (signs hq n).2 t ht

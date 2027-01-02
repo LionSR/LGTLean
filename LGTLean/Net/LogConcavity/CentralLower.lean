@@ -6,10 +6,21 @@ Authors: LGTLean contributors
 import LGTLean.Net.LogConcavity.BinomialComparison
 
 /-!
-# A lower Gaussian envelope around the center
+# A Gaussian lower bound near the centre
 
-In a chain of length N+1, all 2s middle sites have weight at
-least exp(−12s²/N) times the maximum, for 4s ≤ N.
+Let `x 0, …, x N` be positive, symmetric and log-concave with `x i / (N.choose i)³` log-convex
+(`Profile N x`). Then `x` is maximal at `N / 2`, and for `4 s ≤ N`
+
+  `x i ≥ exp (-12 s² / N) * x (N / 2)`   for `N / 2 - s < i ≤ N / 2 + s`.
+
+To the right of the centre `x (i+1) / x i` is at least the corresponding ratio of cubed binomial
+coefficients, which at distance `j < s` is at least `exp (-12 (2j+1) / N)`; the product of these
+bounds gives the exponent `12 s² / N`. The left side follows by symmetry.
+
+## Main results
+
+* `ManyBody.LogConcavity.Profile.envelope`: the bound at distance `s` to the right.
+* `ManyBody.LogConcavity.Profile.central`: the bound on the `2s` central indices.
 -/
 
 open Finset
@@ -53,6 +64,7 @@ private theorem increase (hs : 4 * (j + 1) ≤ N) :
     show (↑(3 : ℕ) : ℝ) * (4 * (2 * j + 1) / N) = 12 * (2 * j + 1) / N by push_cast; ring]
   rw [mul_comm (Real.exp _), mul_assoc]
 
+/-- For `4 s ≤ N`, `x (N/2) ≤ exp (12 s² / N) * x (N/2 + s)`. -/
 theorem envelope (hs : 4 * s ≤ N) :
     x (N / 2) ≤ Real.exp (12 * (s : ℝ) ^ 2 / N) * x (N / 2 + s) := by
   induction s with
@@ -65,6 +77,8 @@ theorem envelope (hs : 4 * s ≤ N) :
     push_cast
     ring
 
+/-- For `4 s ≤ N`, the `2s` values with `N/2 - s < i ≤ N/2 + s` are at least `exp (-12 s² / N)`
+times the largest value. -/
 theorem central (hs : 4 * s ≤ N) (hl : N / 2 - s < i) (hr : i ≤ N / 2 + s) :
     Real.exp (-(12 * (s : ℝ) ^ 2 / N)) * x (N / 2) ≤ x i := by
   rw [Real.exp_neg, inv_mul_le_iff₀ (Real.exp_pos _)]

@@ -7,12 +7,33 @@ import LGTLean.Net.InversePositive.OneSample
 import LGTLean.Net.InversePositive.ColumnEstimate
 
 /-!
-# A single coordinate distinguishes all eigenvectors
+# Eigenvectors of a product determined by their first coordinate
 
-The column test controls the squared coupling by the product of
-two independent bounds. This makes the first jump test valid even
-with zero boundary value in the second equation. The sampling
-functional is now independent of the spectral parameter.
+Let `A`, `B` be five-diagonal Z-matrices with the hypotheses `ShootingPair A B w v p q T`: positive
+column sums, entries `-v j p j`, `-v j q j` at distance one and `-v j v (j-1)` at distance two above
+the diagonal in column `j`, and an energy estimate with the constant `T²` after rescaling by `w`.
+Suppose that for `0 < σ ≤ T²` the conditions `Stops` hold in both orders of the factors: they say
+that a solution of `A x + σ y = 0`, `B y + σ x = 0` can have a first zero only at a site from which
+on the entries are small compared with `σ`. If in addition
+
+  `σ² ≤ p 2 * q 1 * A 0 0`   (`StartBound A p q σ 1 0`),
+
+an eigenvector `y` of `A * B` at `σ²`, real or complex, with `y 0 = 0` vanishes. Thus the first
+coordinate determines the eigenvector.
+
+To verify such upper bounds on `σ²` one can use `ColumnLimit A B r`: the number `r` is at most the
+product of any upper bounds of the absolute column sums of `A` and of `B`. This holds for every real
+eigenvalue `r` of `A * B`.
+
+## Main definitions
+
+* `ManyBody.InversePositive.ColumnLimit`.
+
+## Main results
+
+* `ManyBody.InversePositive.ShootingPair.endpoint`,
+  `ManyBody.InversePositive.ShootingPair.complex_endpoint`.
+* `ManyBody.InversePositive.columnLimit_of_eigen`.
 -/
 
 open Matrix Finset
@@ -27,10 +48,12 @@ variable {k : Fin (n + 1)}
 variable {v p q : Fin (n + 1) → ℝ} {o i j l : Fin (n + 1)}
 variable {T : ℝ}
 
-/-- Product norm bound with arbitrary column estimates for the factors. -/
+/-- The number `r` is at most `a * b` whenever `a` and `b` are upper bounds of the absolute column
+sums of `A` and `B`. -/
 def ColumnLimit (A B : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ) (r : ℝ) : Prop :=
   ∀ a b : ℝ, (∀ j, ∑ i, |A i j| ≤ a) → (∀ j, ∑ i, |B i j| ≤ b) → r ≤ a * b
 
+/-- Every real eigenvalue of `A * B` satisfies `ColumnLimit A B`. -/
 theorem columnLimit_of_eigen (hx : x ≠ 0) (he : (A * B) *ᵥ x = r • x) :
     ColumnLimit A B r := by
   intro a b ha hb
@@ -48,6 +71,7 @@ theorem columnLimit_of_eigen (hx : x ≠ 0) (he : (A * B) *ᵥ x = r • x) :
   apply le_of_mul_le_mul_right _ hp
   rwa [mul_assoc]
 
+/-- Every real eigenvalue of `A * B` on complex vectors satisfies `ColumnLimit A B`. -/
 theorem complex_column_limit {u : Fin (n + 1) → ℂ} (hu : u ≠ 0)
     (he : (A * B).map Complex.ofRealHom *ᵥ u = (r : ℂ) • u) :
     ColumnLimit A B r := by
@@ -58,6 +82,8 @@ theorem complex_column_limit {u : Fin (n + 1) → ℂ} (hu : u ≠ 0)
     exact hu (funext fun i ↦ Complex.ext (congrFun h i) (congrFun h' i))
   exact columnLimit_of_eigen h h₁
 
+/-- Assume `ShootingPair A B w v p q T`, `0 < σ ≤ T²` and `Stops` in both orders of the factors. If
+`σ² ≤ p 2 * q 1 * A 0 0`, a real eigenvector `y` of `A * B` at `σ²` with `y 0 = 0` vanishes. -/
 theorem ShootingPair.endpoint (h : ShootingPair A B w v p q T)
     (hs : 0 < σ) (hr : σ ≤ T ^ 2)
     (hA : Stops A B v p q T σ) (hB : Stops B A v q p T σ)
@@ -80,6 +106,8 @@ theorem ShootingPair.endpoint (h : ShootingPair A B w v p q T)
     simp only [smul_eq_mul]
     ring
 
+/-- Assume `ShootingPair A B w v p q T`, `0 < σ ≤ T²` and `Stops` in both orders of the factors. If
+`σ² ≤ p 2 * q 1 * A 0 0`, a complex eigenvector `u` of `A * B` at `σ²` with `u 0 = 0` vanishes. -/
 theorem ShootingPair.complex_endpoint (h : ShootingPair A B w v p q T)
     (hs : 0 < σ) (hr : σ ≤ T ^ 2)
     (hA : Stops A B v p q T σ) (hB : Stops B A v q p T σ)

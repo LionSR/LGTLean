@@ -9,10 +9,28 @@ import Mathlib.Algebra.BigOperators.Fin
 /-!
 # The first homology of the periodic cubic lattice
 
+Let `ℤ/L₀ × ℤ/L₁ × ℤ/L₂` be the periodic cubic lattice, with arbitrary extents, and `A` an abelian
+group. A chain `σ` assigns an element of `A` to every link `(v, i)`, `v` a site and `i` a
+direction. Its divergence at `v` is `∑_i (σ(v, i) - σ(v - e_i, i))`, and its winding in the
+direction `i` is the flux `∑_{v_i = 0} σ(v, i)` through the plane `v_i = 0`.
+
 A chain without divergence is a sum of plaquette boundaries if and only if its three windings
-vanish (`mem_boundaries_of_winding_eq_zero`, `winding_of_mem_boundaries`). The winding in the
-direction `i` is the flux through the plane `v i = 0`. The coefficients are in any abelian group and
-the extents are arbitrary.
+vanish (`mem_boundaries_of_winding_eq_zero`, `winding_of_mem_boundaries`).
+
+For the nontrivial direction, adding sums of plaquettes moves the whole flux in the direction `i`
+into one line. There it is constant because of the vanishing divergence, and it is the winding.
+The sums of plaquettes are found by integration along lines (`primitive`).
+
+## Main definitions
+
+* `LGT.WegnerDual.winding`, `LGT.WegnerDual.cycles`: the windings, and the chains without
+  divergence.
+* `LGT.WegnerDual.lineSum`, `LGT.WegnerDual.primitive`, `LGT.WegnerDual.layer`: the tools of the
+  proof.
+
+## Main results
+
+* `LGT.WegnerDual.mem_boundaries_of_winding_eq_zero`, `LGT.WegnerDual.winding_of_mem_boundaries`.
 -/
 
 open Finset
@@ -23,7 +41,7 @@ open CubicCells (TorusLink TorusVertex)
 
 variable {L : Fin 3 → ℕ} [∀ i, NeZero (L i)] {A : Type*} [AddCommGroup A]
 
-/-- The Gauss law for a chain, written out. -/
+/-- The divergence of a chain at `v` is `∑_i (σ(v, i) - σ(v - e_i, i))`. -/
 lemma divergence_apply (σ : TorusLink L → A) (v : TorusVertex L) :
     (cubicTorus L).divergence σ v = ∑ i, (σ (v, i) - σ (v - u i, i)) := by
   rw [Lattice.divergence, sum_sub_distrib, Fintype.sum_prod_type_right,
@@ -36,7 +54,8 @@ lemma divergence_apply (σ : TorusLink L → A) (v : TorusVertex L) :
     · intro w _ hw; exact ite_eq_right fun h ↦ hw (by rw [← h]; simp)
     · simp
 
-/-- The flux through the plane `v i = 0`. -/
+/-- The winding of a chain in the direction `i`: its flux `∑_{v_i = 0} σ(v, i)` through the plane
+`v_i = 0`. -/
 def winding (i : Fin 3) (σ : TorusLink L → A) : A := ∑ v : TorusVertex L,
     if v i = 0 then σ (v, i) else 0
 
@@ -52,7 +71,7 @@ lemma divergence_add' (σ τ : TorusLink L → A) (v : TorusVertex L) : (cubicTo
   exact sum_congr rfl fun i _ ↦ by abel
 
 variable (L A) in
-/-- The chains without divergence. -/
+/-- The group of the chains without divergence. -/
 def cycles : AddSubgroup (TorusLink L → A) where
   carrier := {σ | ∀ v, (cubicTorus L).divergence σ v = 0}
   add_mem' h h' v := by rw [divergence_add', h, h', add_zero]
@@ -65,6 +84,7 @@ def cycles : AddSubgroup (TorusLink L → A) where
 lemma sum_mem_cycles {b : TorusLink L → A} (h : ∀ v, ∑ i, (b (v, i) - b (v - u i, i)) = 0) :
     b ∈ cycles L A := fun v ↦ by rw [divergence_apply, h]
 
+/-- The boundary of a plaquette has no divergence. -/
 lemma bd_mem_cycles {μ ν : Fin 3} (hμν : μ ≠ ν) (r : TorusVertex L) (a : A) :
     bd μ ν r a ∈ cycles L A := by
   refine sum_mem_cycles fun v ↦ ?_
@@ -81,6 +101,7 @@ lemma bd_mem_cycles {μ ν : Fin 3} (hμν : μ ≠ ν) (r : TorusVertex L) (a :
   simp only [e1, e2, e3, e4]
   abel
 
+/-- The boundary of a plaquette has no winding. -/
 lemma winding_bd {μ ν : Fin 3} (hμν : μ ≠ ν) (r : TorusVertex L) (a : A) (i : Fin 3) :
     winding i (bd μ ν r a) = 0 := by
   have key (P : TorusVertex L → Prop) [DecidablePred P] (x y : TorusVertex L)
@@ -107,6 +128,7 @@ lemma winding_bd {μ ν : Fin 3} (hμν : μ ≠ ν) (r : TorusVertex L) (a : A)
     exact key (fun v ↦ v i = 0) _ _ (by simp [u_ne h1])
   · exact sum_eq_zero fun v _ ↦ by rw [bd_third h1 h2]; simp
 
+/-- A sum of plaquette boundaries has no winding. -/
 lemma winding_of_mem_boundaries {σ : TorusLink L → A} (h : σ ∈ boundaries L A) (i : Fin 3) :
     winding i σ = 0 := by
   have h0 : winding i (0 : TorusLink L → A) = 0 := by simp [winding]
@@ -119,6 +141,7 @@ lemma winding_of_mem_boundaries {σ : TorusLink L → A} (h : σ ∈ boundaries 
     rw [add_neg_cancel, h0, hx, zero_add] at this
     exact this.symm
 
+/-- A sum of plaquette boundaries has no divergence. -/
 lemma boundaries_le_cycles : boundaries L A ≤ cycles L A := by
   refine (AddSubgroup.closure_le _).2 ?_
   rintro _ ⟨μ, ν, r, a, h, rfl⟩
@@ -163,7 +186,8 @@ lemma update_sub_u (i : Fin 3) (v : TorusVertex L) (t : ZMod (L i)) :
   · subst hj; simp
   · simp [Function.update_of_ne hj, u_ne hj]
 
-/-- The difference of `f` and its line sum put at the coordinate `0` is a difference. -/
+/-- If `F` is the partial sum `primitive i f` of `f` along the direction `i`, then
+`F(v) - F(v - e_i)` is `f(v)`, minus the sum of `f` over the whole line if `v_i = 0`. -/
 lemma primitive_sub (i : Fin 3) (f : TorusVertex L → A) (v : TorusVertex L) :
     primitive i f v - primitive i f (v - u i) =
       f v - if v i = 0 then lineSum i f v else 0 := by
@@ -176,7 +200,7 @@ lemma primitive_sub (i : Fin 3) (f : TorusVertex L → A) (v : TorusVertex L) :
   simp
 
 omit [∀ i, NeZero (L i)] in
-/-- A primitive in the direction `i` inherits the invariance in another direction. -/
+/-- If `f` does not depend on the coordinate `j ≠ i`, then neither does `primitive i f`. -/
 lemma primitive_invariant {i j : Fin 3} (hij : i ≠ j) {f : TorusVertex L → A}
     (hf : ∀ v, f v = f (Function.update v j 0)) (v : TorusVertex L) :
     primitive i f (v - u j) = primitive i f v := by
@@ -188,20 +212,22 @@ lemma primitive_invariant {i j : Fin 3} (hij : i ≠ j) {f : TorusVertex L → A
     Function.update_comm hij]
 
 omit [∀ i, NeZero (L i)] in
-/-- A primitive in the direction `i` inherits the vanishing off a plane. -/
+/-- If `f` vanishes for `v_j ≠ 0`, `j ≠ i`, then so does `primitive i f`. -/
 lemma primitive_support {i j : Fin 3} (hij : i ≠ j) {f : TorusVertex L → A}
     (hf : ∀ v, v j ≠ 0 → f v = 0) {v : TorusVertex L} (hv : v j ≠ 0) : primitive i f v
         = 0 :=
   sum_eq_zero fun n _ ↦ hf _ (by rwa [Function.update_of_ne hij.symm])
 
+/-- If `f` vanishes for `v_j ≠ 0`, `j ≠ i`, then so do its sums along the lines in the direction
+`i`. -/
 lemma lineSum_support {i j : Fin 3} (hij : i ≠ j) {f : TorusVertex L → A}
     (hf : ∀ v, v j ≠ 0 → f v = 0) {v : TorusVertex L} (hv : v j ≠ 0) : lineSum i f v
         = 0 :=
   sum_eq_zero fun t _ ↦ hf _ (by rwa [Function.update_of_ne hij.symm])
 
 omit [AddCommGroup A] in
-/-- A function which is constant along the direction `i` except possibly at the coordinate `0` is
-constant along `i`. -/
+/-- If `g(v) = g(v - e_i)` for all `v` with `v_i ≠ 0`, then `g` does not depend on the coordinate
+`i`. -/
 lemma invariant_of_step {i : Fin 3} {g : TorusVertex L → A} (h : ∀ v,
     v i ≠ 0 → g v = g (v - u i))
     (v : TorusVertex L) : g v = g (Function.update v i 0) := by
@@ -215,13 +241,16 @@ lemma invariant_of_step {i : Fin 3} {g : TorusVertex L → A} (h : ∀ v,
     rw [e, Ne, ZMod.natCast_eq_zero_iff]
     exact fun h' ↦ absurd (Nat.le_of_dvd (by omega) h') (by omega)
 
-/-- The sum of the boundaries of all plaquettes in the directions `μ`, `ν`. -/
+/-- The sum `∑_r q(r) ∂p(r)` over the plaquettes `p(r)` at all sites `r` in the directions `μ`, `ν`.
+-/
 def layer (μ ν : Fin 3) (q : TorusVertex L → A) : TorusLink L → A := ∑ r, bd μ ν r (q r)
 
 lemma layer_mem {μ ν : Fin 3} (hμν : μ ≠ ν) (q : TorusVertex L
     → A) : layer μ ν q ∈ boundaries L A :=
   sum_mem fun r _ ↦ AddSubgroup.subset_closure ⟨μ, ν, r, q r, hμν, rfl⟩
 
+/-- The sum of the plaquettes in the directions `μ, ν` has the value `q(v) - q(v - e_ν)` on the link
+`(v, μ)`. -/
 lemma layer_left {μ ν : Fin 3} (hμν : μ ≠ ν) (q : TorusVertex L
     → A) (v : TorusVertex L) :
     layer μ ν q (v, μ) = q v - q (v - u ν) := by
@@ -229,6 +258,8 @@ lemma layer_left {μ ν : Fin 3} (hμν : μ ≠ ν) (q : TorusVertex L
   simp only [bd_left hμν, sum_sub_distrib, ← sub_eq_iff_eq_add]
   simp
 
+/-- The sum of the plaquettes in the directions `μ, ν` has the value `q(v - e_μ) - q(v)` on the link
+`(v, ν)`. -/
 lemma layer_right {μ ν : Fin 3} (hμν : μ ≠ ν) (q : TorusVertex L
     → A) (v : TorusVertex L) :
     layer μ ν q (v, ν) = q (v - u μ) - q v := by
@@ -236,13 +267,16 @@ lemma layer_right {μ ν : Fin 3} (hμν : μ ≠ ν) (q : TorusVertex L
   simp only [bd_right hμν, sum_sub_distrib, ← sub_eq_iff_eq_add]
   simp
 
+/-- The sum of the plaquettes in the directions `μ, ν` vanishes on the links in the third direction.
+-/
 lemma layer_third {μ ν k : Fin 3} (h1 : k ≠ μ) (h2 : k ≠ ν) (q : TorusVertex L
     → A) (v : TorusVertex L) :
     layer μ ν q (v, k) = 0 := by
   rw [layer, Finset.sum_apply]
   exact sum_eq_zero fun r _ ↦ bd_third h1 h2 _ _ _
 
-/-- A flux along one axis is zero if its winding is zero. -/
+/-- If the flux of `σ` in the direction `i` is constant along `i` and vanishes off the axis
+`v_j = v_k = 0`, and the winding in the direction `i` is zero, then `σ(v, i) = 0` for all `v`. -/
 lemma eq_zero_of_axis {i j k : Fin 3} (hij : i ≠ j) (hik : i ≠ k) (hjk : j ≠ k)
     {σ : TorusLink L → A}
     (hinv : ∀ v, σ (v, i) = σ (Function.update v i 0, i))

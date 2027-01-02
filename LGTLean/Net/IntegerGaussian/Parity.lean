@@ -6,20 +6,39 @@ Authors: LGTLean contributors
 import LGTLean.Net.IntegerGaussian.Offset
 
 /-!
-# Parity classes of a pair of integer fields
+# The product formula for two displaced Gaussian sums on a subgroup of `ℤ^ι`
 
-For two fields `m,n` in an additive group `G` of integer configurations,
-the sum and the difference have the same class in `G / 2G`. We retain that
-class when summing two displaced Gaussian weights. Their partition
-functions then have a product formula, also with constraints such as
-pinning a subset of the heights.
+Let `A` be a positive definite real matrix on `ℝ^ι`, `ι` finite, let `M` be a subgroup of `ℤ^ι`,
+and for `x ∈ ℝ^ι` let
 
-The identity is that of Regev and Stephens-Davidowitz,
-arXiv:1502.04796v3, equations (2) and (3). Coordinates are in a lattice
-basis, with `A` the Gram matrix. Our displacement `x` gives the coset
-shift `-x` in those coordinates.
+`subgroupMass M A x = ∑_{k ∈ M} exp (-π (k-x)·A(k-x))`,
+`subgroupRatio M A x = subgroupMass M A x / subgroupMass M A 0`.
 
-The interface between additive restrictions and the gauge constraints is still unsettled.
+The sum and the difference of two elements of `M` have the same class in `M / 2M`. Summing over
+this class first, one finds vectors `parityMass M A z`, indexed by `M / 2M`, such that
+
+`subgroupMass M A x · subgroupMass M A y = ∑_c parityMass M A (x+y) c · parityMass M A (x-y) c`.
+
+The Cauchy–Schwarz inequality then gives, for `ρ = subgroupMass M A`,
+
+`ρ(x)² ρ(y)² ≤ ρ(0)² ρ(x+y) ρ(x-y)`.
+
+The group `M` need not have finite index; it can, for instance, consist of the fields that vanish
+at given sites.
+
+The identity is that of Regev and Stephens-Davidowitz, arXiv:1502.04796v3, equations (2) and (3).
+Coordinates are in a lattice basis, with `A` the Gram matrix. Our displacement `x` gives the coset
+shift `-x` in those coordinates. The statements mention no gauge field; they are kept here while
+the interface between additive restrictions and gauge constraints is unsettled.
+
+## Main definitions
+
+* `ManyBody.IntegerGaussian.subgroupMass`, `ManyBody.IntegerGaussian.subgroupRatio`.
+
+## Main results
+
+* `ManyBody.IntegerGaussian.hasSum_parityMass_mul`: the product formula.
+* `ManyBody.IntegerGaussian.subgroupMass_mul_sq_le`: the inequality.
 -/
 
 open Matrix
@@ -33,8 +52,8 @@ section Parity
 
 variable (G : Type*) [AddCommGroup G]
 
-/-- Classes modulo the doubles **in the constrained group**.
-See arXiv:1502.04796v3, lines 423–437. -/
+/-- The quotient `G / 2G` of an abelian group, here the group of allowed configurations. See
+arXiv:1502.04796v3, lines 423–437. -/
 abbrev ParityClass := G ⧸ (nsmulAddMonoidHom (α := G) 2).range
 
 variable {G}
@@ -50,9 +69,10 @@ private theorem parity_sum_sub (c : ParityClass G) (a b : G) :
 
 variable (G) [IsAddTorsionFree G]
 
-/-- The inverse parity change of variables in arXiv:1502.04796v3,
-lines 423–437. The new pair has sum `2a + c` and difference `2b + c`
-for the chosen representative of `c`. -/
+/-- For a torsion-free abelian group `G`, the bijection `(c, a, b) ↦ (a + b + c, a - b)` between
+triples with `c ∈ G / 2G` and pairs, where `c` also denotes a chosen representative. The pair has
+sum `2a + c` and difference `2b + c`. This is the change of variables in arXiv:1502.04796v3,
+lines 423–437. -/
 def parityEquiv : (ParityClass G × G × G) ≃ G × G :=
   Equiv.ofBijective (fun p ↦ (p.2.1 + p.2.2 + p.1.out, p.2.1 - p.2.2)) (by
     constructor
@@ -109,14 +129,14 @@ theorem subgroupMass_pos (hA : A.PosDef) (x : ι → ℝ) : 0 < subgroupMass M A
   (summable_subgroupOffset M hA x).tsum_pos (fun k ↦ (offset_pos A x k).le)
     0 (offset_pos A x (0 : M))
 
-/-- The factor indexed by one parity class, in the coordinates of `M`.
-The quadratic form of `2a + c - z` is divided by two.
-See arXiv:1502.04796v3, lines 444–455. -/
+/-- The factor `exp (-(π/2) v·Av)` with `v = 2a + c - z`, where `c` also denotes the chosen
+representative of the class. See arXiv:1502.04796v3, lines 444–455. -/
 def parityFactor (A : Matrix ι ι ℝ) (z : ι → ℝ) (c : ParityClass M) (a : M) : ℝ :=
   let v := embed (a : ι → ℤ) + embed a + embed c.out - z
   Real.exp (-π / 2 * (v ⬝ᵥ A *ᵥ v))
 
-/-- One entry of the vector in arXiv:1502.04796v3, lines 450–455. -/
+/-- The sum over `a ∈ M` of `exp (-(π/2) v·Av)` with `v = 2a + c - z`. It is one entry of the
+vector in arXiv:1502.04796v3, lines 450–455. -/
 def parityMass (A : Matrix ι ι ℝ) (z : ι → ℝ) (c : ParityClass M) : ℝ :=
   ∑' a : M, parityFactor M A z c a
 
@@ -143,8 +163,10 @@ private theorem parityFactor_mul (A : Matrix ι ι ℝ) (x y : ι → ℝ)
     dotProduct_sub]
   ring
 
-/-- Equation (3) of arXiv:1502.04796v3, with convergence of the scalar product.
-No finite-index assumption on `M` in the ambient integer configurations is needed. -/
+/-- **The product formula**, equation (3) of arXiv:1502.04796v3: the sum over `c ∈ M / 2M` of
+`parityMass M A (x+y) c · parityMass M A (x-y) c` converges to
+`subgroupMass M A x · subgroupMass M A y`. The index of `2M` in `M` and that of `M` in `ℤ^ι` are
+arbitrary. -/
 theorem hasSum_parityMass_mul (hA : A.PosDef) (x y : ι → ℝ) :
     HasSum (fun c ↦ parityMass M A (x + y) c * parityMass M A (x - y) c)
       (subgroupMass M A x * subgroupMass M A y) := by
@@ -166,16 +188,15 @@ theorem hasSum_parityMass_mul (hA : A.PosDef) (x y : ι → ℝ) :
   simp_rw [parityFactor_mul, tsum_mul_left, tsum_mul_right]
   rfl
 
-/-- Squared norm of the parity vector, obtained by setting one displacement
-to zero in the scalar product. See arXiv:1502.04796v3, lines 456–460. -/
+/-- The sum over the classes of `(parityMass M A x c)²` is
+`subgroupMass M A x · subgroupMass M A 0`. See arXiv:1502.04796v3, lines 456–460. -/
 theorem hasSum_parityMass_sq (hA : A.PosDef) (x : ι → ℝ) :
     HasSum (fun c ↦ parityMass M A x c ^ 2)
       (subgroupMass M A x * subgroupMass M A 0) := by
   simpa only [add_zero, sub_zero, sq] using hasSum_parityMass_mul M hA x 0
 
-/-- Theorem 2.1 of Regev and Stephens-Davidowitz, arXiv:1502.04796v3,
-lines 398–405. Squaring the two shifted sums is bounded by the two
-combined displacements times the squared centred sum. -/
+/-- Theorem 2.1 of Regev and Stephens-Davidowitz, arXiv:1502.04796v3, lines 398–405: with
+`ρ = subgroupMass M A`, `ρ(x)² ρ(y)² ≤ ρ(0)² ρ(x+y) ρ(x-y)`. -/
 theorem subgroupMass_mul_sq_le (hA : A.PosDef) (x y : ι → ℝ) :
     subgroupMass M A x ^ 2 * subgroupMass M A y ^ 2 ≤
       subgroupMass M A 0 ^ 2 * subgroupMass M A (x + y) * subgroupMass M A (x - y) := by
@@ -188,7 +209,8 @@ theorem subgroupMass_mul_sq_le (hA : A.PosDef) (x y : ι → ℝ) :
   exact le_of_tendsto_of_tendsto' (h.pow 2) (Filter.Tendsto.mul hp hm) fun s ↦
     Finset.sum_mul_sq_le_sq_mul_sq s (parityMass M A (x + y)) (parityMass M A (x - y))
 
-/-- The normalized displaced sum `f_M` of arXiv:1502.04796v3, lines 506–526. -/
+/-- The normalized displaced sum `subgroupMass M A x / subgroupMass M A 0`, which is `f_M` of
+arXiv:1502.04796v3, lines 506–526. -/
 def subgroupRatio (A : Matrix ι ι ℝ) (x : ι → ℝ) : ℝ :=
   subgroupMass M A x / subgroupMass M A 0
 
@@ -198,7 +220,8 @@ theorem subgroupRatio_pos (hA : A.PosDef) (x : ι → ℝ) : 0 < subgroupRatio M
 theorem subgroupRatio_zero (hA : A.PosDef) : subgroupRatio M A 0 = 1 :=
   div_self (subgroupMass_pos M hA 0).ne'
 
-/-- Equation (4a) of arXiv:1502.04796v3 for two arbitrary displacements. -/
+/-- Equation (4a) of arXiv:1502.04796v3 for two arbitrary displacements: with
+`f = subgroupRatio M A`, `f(x)² f(y)² ≤ f(x+y) f(x-y)`. -/
 theorem subgroupRatio_mul_sq_le (hA : A.PosDef) (x y : ι → ℝ) :
     subgroupRatio M A x ^ 2 * subgroupRatio M A y ^ 2 ≤
       subgroupRatio M A (x + y) * subgroupRatio M A (x - y) := by
@@ -207,7 +230,7 @@ theorem subgroupRatio_mul_sq_le (hA : A.PosDef) (x y : ι → ℝ) :
   field_simp
   exact subgroupMass_mul_sq_le M hA x y
 
-/-- Equation (4b) of arXiv:1502.04796v3. -/
+/-- Equation (4b) of arXiv:1502.04796v3: with `f = subgroupRatio M A`, `f(x)⁴ ≤ f(2x)`. -/
 theorem subgroupRatio_pow_four_le (hA : A.PosDef) (x : ι → ℝ) :
     subgroupRatio M A x ^ 4 ≤ subgroupRatio M A (2 • x) := by
   have h := subgroupRatio_mul_sq_le M hA x x
@@ -215,8 +238,8 @@ theorem subgroupRatio_pow_four_le (hA : A.PosDef) (x : ι → ℝ) :
   rw [two_nsmul, show (4 : ℕ) = 2 + 2 by decide, pow_add]
   exact h
 
-/-- Equation (4c) of arXiv:1502.04796v3. In this form the bound
-can be summed over pairs of opposite cosets. -/
+/-- Equation (4c) of arXiv:1502.04796v3: with `f = subgroupRatio M A`,
+`f(x) f(y) ≤ (f(x+y) + f(x-y)) / 2`. -/
 theorem subgroupRatio_mul_le (hA : A.PosDef) (x y : ι → ℝ) :
     subgroupRatio M A x * subgroupRatio M A y ≤
       (subgroupRatio M A (x + y) + subgroupRatio M A (x - y)) / 2 := by

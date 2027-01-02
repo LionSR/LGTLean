@@ -10,15 +10,30 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
 /-!
-# A continuous choice of solutions of a three-term recurrence
+# Tridiagonal matrices and their three-term recurrence
 
-Index an off-diagonal entry by the smaller of its two indices. Starting the
-recurrence at one gives a continuous eigenvector whenever the upper band
-does not vanish. The lower band is allowed to vanish, including at the
-diagonal limit of the cubic proposed for the problem in
-arXiv:2407.19181v2, lines 687–691.
+Let `tri n l d r` be the real tridiagonal matrix of order `n + 1` with diagonal entries `d i`,
+entries `r i` at `(i, i + 1)` and entries `l i` at `(i + 1, i)`. If no `r i` with `i < n` vanishes,
+a vector `v` with `tri n l d r *ᵥ v = x • v` is determined by `v 0`: it is `v 0` times the solution
+`u` of
 
-This interface is being tested on the cubic multiplicity spaces.
+  `u 0 = 1`,  `r i * u (i + 1) = (x - d i) * u i - l (i - 1) * u (i - 1)`,
+
+without the last term for `i = 0`, called `solution l d r x`. The entries `l i` may vanish, so
+triangular matrices are included. Since the recursion divides only by the `r i`, its solution
+depends continuously on all parameters. The application is to a family of matrices that becomes
+triangular in a limit, proposed for the problem in arXiv:2407.19181v2, lines 687–691.
+
+## Main definitions
+
+* `ManyBody.ThreeTerm.tri`: the tridiagonal matrix.
+* `ManyBody.ThreeTerm.solution`: the solution of the recurrence with value one at the left end.
+
+## Main results
+
+* `ManyBody.ThreeTerm.solution_eq`, `ManyBody.ThreeTerm.solution_eigen`: every eigenvector is a
+  multiple of the solution, which is an eigenvector at every eigenvalue.
+* `ManyBody.ThreeTerm.continuous_solution`: continuity in the parameters.
 -/
 
 open Matrix Finset
@@ -29,11 +44,13 @@ namespace ManyBody.ThreeTerm
 
 variable {n : ℕ} {l d r : ℕ → ℝ} {x : ℝ}
 
-/-- The entries between sites `i` and `i+1` are `l i` below and `r i` above the diagonal. -/
+/-- The tridiagonal matrix of order `n + 1` with diagonal `d`, with `l i` at the position
+`(i + 1, i)` and `r i` at `(i, i + 1)`. -/
 def tri (n : ℕ) (l d r : ℕ → ℝ) : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ :=
   .of fun i j ↦ (if i.val = j.val + 1 then l j else 0) +
     (if i = j then d i else 0) + (if j.val = i.val + 1 then r i else 0)
 
+/-- Transposition exchanges the two off-diagonals. -/
 theorem tri_transpose (n : ℕ) (l d r : ℕ → ℝ) : (tri n l d r)ᵀ = tri n r d l := by
   ext i j
   by_cases h : i = j
@@ -41,7 +58,7 @@ theorem tri_transpose (n : ℕ) (l d r : ℕ → ℝ) : (tri n l d r)ᵀ = tri n
     simp [tri]
   simp [tri, h, Ne.symm h, add_comm]
 
-/-- Row formula, including both endpoints. -/
+/-- The action of a tridiagonal matrix on a vector, including the rows at the two ends. -/
 theorem tri_mulVec (v : Fin (n + 1) → ℝ) (i : Fin (n + 1)) :
     (tri n l d r *ᵥ v) i =
       (if h : 0 < i.val then l (i.val - 1) * v ⟨i.val - 1, by omega⟩ else 0) + d i * v i +
@@ -68,13 +85,16 @@ theorem tri_mulVec (v : Fin (n + 1) → ℝ) (i : Fin (n + 1)) :
     · apply sum_eq_zero
       exact fun _ _ ↦ ite_eq_right (by omega)
 
-/-- The solution with value one at the left endpoint. -/
+/-- The solution `u` of the three-term recurrence `l (i-1) u (i-1) + d i u i + r i u (i+1) = x u i`
+with `u 0 = 1`. -/
 def solution (l d r : ℕ → ℝ) (x : ℝ) : ℕ → ℝ
   | 0 => 1
   | i + 1 => ((x - d i) * solution l d r x i -
       (if 0 < i then l (i - 1) * solution l d r x (i - 1) else 0)) / r i
 termination_by i => i
 
+/-- If no `r i`, `i < n`, vanishes, an eigenvector `v` at `x` is `v 0` times the solution of the
+recurrence. -/
 theorem solution_eq (hr : ∀ i < n, r i ≠ 0) {v : Fin (n + 1) → ℝ}
     (hv : tri n l d r *ᵥ v = x • v) (i : Fin (n + 1)) :
     v i = solution l d r x i * v 0 := by
@@ -96,6 +116,7 @@ theorem solution_eq (hr : ∀ i < n, r i ≠ 0) {v : Fin (n + 1) → ℝ}
         rw [ite_eq_right h]
         linear_combination e
 
+/-- If no `r i`, `i < n`, vanishes, the first coordinate of a nonzero eigenvector is nonzero. -/
 theorem first_ne_zero (hr : ∀ i < n, r i ≠ 0) {v : Fin (n + 1) → ℝ}
     (hv : tri n l d r *ᵥ v = x • v) (hne : v ≠ 0) : v 0 ≠ 0 := by
   intro h
@@ -103,7 +124,8 @@ theorem first_ne_zero (hr : ∀ i < n, r i ≠ 0) {v : Fin (n + 1) → ℝ}
   funext i
   rw [solution_eq hr hv i, h, mul_zero, Pi.zero_apply]
 
-/-- The recurrence gives an eigenvector at every eigenvalue. -/
+/-- If `x` is an eigenvalue of `tri n l d r` and no `r i`, `i < n`, vanishes, the solution of the
+recurrence is an eigenvector at `x`. -/
 theorem solution_eigen (hr : ∀ i < n, r i ≠ 0) {v : Fin (n + 1) → ℝ}
     (hv : tri n l d r *ᵥ v = x • v) (hne : v ≠ 0) :
     tri n l d r *ᵥ (fun i : Fin (n + 1) ↦ solution l d r x i) =
@@ -114,7 +136,8 @@ theorem solution_eigen (hr : ∀ i < n, r i ≠ 0) {v : Fin (n + 1) → ℝ}
       inv_mul_cancel_left₀ (first_ne_zero hr hv hne)]
   rw [he, mulVec_smul, hv, smul_comm]
 
-/-- Continuity uses only the entries up to the desired position. -/
+/-- If the entries `l i`, `d i`, `r i` and the parameter `x` depend continuously on `s`, and no
+`r i` with `i < n` vanishes, the solution at each site `i ≤ n` is continuous in `s`. -/
 theorem continuous_solution {α : Type*} [TopologicalSpace α]
     {l d r : α → ℕ → ℝ} {x : α → ℝ}
     (hl : ∀ i, Continuous fun s ↦ l s i) (hd : ∀ i, Continuous fun s ↦ d s i)

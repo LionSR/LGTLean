@@ -6,11 +6,28 @@ Authors: LGTLean contributors
 import LGTLean.Gauge.Lattices.SquarePatch.Rows
 
 /-!
-# The square supports a detour
+# Two paths out of a square through different sides
 
-Every crossing of the cut meets the frame connected to the lower
-left corner. The construction does not require a parity choice on
-the torus.
+On the torus `LGT.squareTorus L` with the vertices `(x, y)`, `x, y : ZMod L`, a link `((x, y), b)`
+starts at `(x, y)` and leads to `(x + 1, y)` for `b = false` and to `(x, y + 1)` for `b = true`. Fix
+a vertex `o` and a length `s ≥ 1` with `4 s + 1 ≤ L` (`LGT.SquarePatch.Fits L s`). The local
+coordinates `(i, j)` of a vertex, or of the starting point of a link, are the representatives in
+`{0, …, L - 1}` of the differences of its coordinates from those of `o` modulo `L`
+(`LGT.SquarePatch.col o`, `LGT.SquarePatch.row o`).
+
+Let `D` be the square of the vertices with `1 ≤ i, j ≤ 2 s + 1`. This file verifies two lists of
+geometric conditions of `LGTLean.Gauge.RegionalPaths` for `D`. The structure `LGT.Lattice.Collar`
+says that the frame `LGT.SquarePatch.rim o s` contains all links between `D` and its complement,
+and that the end in `D` of each such link is joined to the corner `(1, 1)` by links of the frame
+inside `D`. The structure `LGT.Lattice.Detour` says besides that the centre `(s + 1, s + 1)` of `D`
+is joined to the vertex `(3 s + 1, 3 s + 1)` outside `D` by a path in `LGT.SquarePatch.east o s`
+and by another one in `LGT.SquarePatch.north o s`, both contained in `LGT.SquarePatch.core o s`,
+which contains all links inside `D`.
+
+## Main results
+
+* `LGT.SquarePatch.collar` — the frame of the square.
+* `LGT.SquarePatch.detour` — the two paths out of the square.
 -/
 
 open LGT.SquareTorus (pos)
@@ -26,6 +43,8 @@ variable {L s r i j m n w : ℕ} [NeZero L] {u v : ZMod L × ZMod L}
 local notation "𝒱" => ZMod L × ZMod L
 local notation "ℰ" => (ZMod L × ZMod L) × Bool
 
+/-- The frame of the square contains all links that enter or leave it, and their ends in the square
+are joined to the corner `(1, 1)` by links of the frame inside the square. -/
 theorem collar (h : Fits L s) (o : 𝒱) :
     (squareTorus L).Collar (disk o s) (rail o s) (rim o s) (pos o 1 1) := by
   refine ⟨filter_subset _ _, fun e he ↦ (mem_filter.1 he).2, ?_, ?_⟩
@@ -61,6 +80,9 @@ private theorem corner (h : Fits L s) (o : 𝒱) (hi : i ≤ 3 * s + 1)
   refine ⟨mem_filter.2 ⟨mem_box.2 ⟨hx.le.trans hi, hy.le.trans hj⟩, ?_⟩, hx, hy⟩
   simpa only [hx, hy] using hb
 
+/-- The centre of the square is joined to the vertex `(3 s + 1, 3 s + 1)` by a path to the right
+and then upwards and by a path upwards and then to the right, in the links with both ends in the
+region `0 ≤ i, j ≤ 3 s + 1`. -/
 theorem detour (h : Fits L s) (o : 𝒱) :
     (squareTorus L).Detour (disk o s) (core o s) (east o s) (north o s) (rail o s)
       (rim o s) (pos o 1 1) (pos o (s + 1) (s + 1)) (pos o (3 * s + 1) (3 * s + 1)) := by

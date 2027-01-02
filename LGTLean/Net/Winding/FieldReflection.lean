@@ -6,13 +6,34 @@ Authors: LGTLean contributors
 import LGTLean.Net.Winding.Reflection
 
 /-!
-# Reflection with shifts on the bonds
+# One reflection step for a spin system with shifted differences
 
-A reflection keeps all the shifts inside one half, copies these into the
-other and sets to zero each shift across the cut. For one of the two
-choices the variational score is at least as large as before reflection.
-If both give equality, one can decrease the sum of squared shifts as
-soon as there was a nonzero shift on the cut.
+Consider a finite graph with sites `V` and oriented links `e` from `src e` to `dst e`, spins in a
+finite set `S` with a real function `s`, and a map `k` of `S`. For a real wave function `ψ` on the
+configurations and a real field `f` on the links let
+
+`score ψ f = b ∑_v ⟨ψ, k_v ψ⟩ - (a/2) ∑_e ⟨ψ, (s(x_{src e}) - s(x_{dst e}) - f_e)² ψ⟩`,
+
+where `k_v` changes the spin at `v` by `k`. It is the expectation of minus the Hamiltonian with
+transverse field `b` and coupling `a ≥ 0`, with the differences shifted by `f`.
+
+Let `R` be a reflection of the graph, under which a link between the two halves connects a site
+with its image (`LGT.IsLinkReflection`), and let `f` be nonzero on one of these links. Then there
+are a wave function `φ` of the same norm and a field `g`, whose values are `0` or up to sign
+values of `f`, such that either `score φ g > score ψ f`, or `score φ g ≥ score ψ f` and
+`∑_e g_e² < ∑_e f_e²`.
+
+The pair `(φ, g)` is one of the two reflections: `φ` is one of the reflected states of
+`LGT.Winding.exists_reflectedStates`, and `g` copies `f` from one half to the other and vanishes
+on the links between them.
+
+## Main definitions
+
+* `LGT.Winding.score`: the variational expression above.
+
+## Main results
+
+* `LGT.Winding.reflect_score`: the reflection step.
 -/
 
 open Finset
@@ -129,9 +150,10 @@ private theorem sum_reflected_le (f : E → ℝ)
       simp_rw [he, sum_add_distrib, Equiv.sum_comp ρ, ← mul_sum]
       ring
 
-/-- The variational score for the matrix minus the Hamiltonian. For
-Ising spins the square at zero shift gives the usual interaction, including
-its constant. -/
+/-- The expression `b ∑_v flipScore k ψ v - (a/2) ∑_e bondCost s ψ (src e) (dst e) (f e)`: the
+expectation in `ψ` of minus the Hamiltonian with a transverse term of strength `b` and the squared
+differences of the spins, shifted by the field `f`, with the coefficient `a/2`. For Ising spins
+and `f = 0` the squares give the usual interaction up to a constant. -/
 def score (src dst : E → V) (s : S → ℝ) (k : S → S) (a b : ℝ)
     (ψ : (V → S) → ℝ) (f : E → ℝ) : ℝ :=
   b * (∑ v, flipScore k ψ v) - a / 2 * ∑ e, bondCost s ψ (src e) (dst e) (f e)
@@ -149,9 +171,10 @@ private theorem mirror_values (R : Equiv.Perm V) (ρ : Equiv.Perm E) (H : V → 
   · exact .inl rfl
 
 include hR in
-/-- One step of the maximization argument. If the cut carries a nonzero
-shift, at least one reflected state improves the score or preserves it
-and strictly decreases the sum of squared shifts. -/
+/-- Let `R` be a reflection of the graph, `a ≥ 0`, and let `f` be nonzero on some link between the
+two halves. There are a wave function `φ` with the norm of `ψ` and a field `g` with values in
+`{0, ±f_i}` such that `score φ g > score ψ f`, or `score φ g ≥ score ψ f` and
+`∑_e g_e² < ∑_e f_e²`. -/
 theorem reflect_score (s : S → ℝ) (k : S → S) {a : ℝ} (ha : 0 ≤ a) (b : ℝ)
     (ψ : (V → S) → ℝ) (f : E → ℝ)
     (hc : ∃ e, ¬ (H (src e) ↔ H (dst e)) ∧ f e ≠ 0) :

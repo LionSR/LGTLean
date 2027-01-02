@@ -6,11 +6,31 @@ Authors: LGTLean contributors
 import LGTLean.Models.PureGauge.Double.Forest.Reads
 
 /-!
-# One block per endpoint tile
+# Grouping the updates of links by tiles
 
-The entire right multiplication can run on tiles indexed by the
-destination, including the edges crossing a tile boundary. All
-positions are computed before taking the torus distance.
+The links of the `L × L` torus `LGT.squareTorus L` are the horizontal ones `((x, y), false)` from
+`(x, y)` to `(x + 1, y)` and the vertical ones `((x, y), true)` from `(x, y)` to `(x, y + 1)`,
+`x, y : ZMod L`. Let `p ≥ 1`. Cutting both coordinates into intervals of `p` points, the last one
+possibly shorter, divides the torus into at most `chunks L p ^ 2` tiles, where
+`chunks L p = (L - 1) / p + 1`.
+
+A gauge transformation is applied first at the sources and then at the targets of the links. The
+update of a link `e` at one end `v` uses the register `e` and the register with the gauge at `v`,
+which is a link that starts at `v` (`deps r c e`). The updates are collected in groups according to
+the tile of the vertex `v`, and not of the link, so that a link between two tiles belongs to the
+tile of the end in question. All registers of one group start within distance one of a vertex of the
+tile. So they have distance at most `2 p` from each other, and one gate of this diameter can do all
+updates of the group.
+
+## Main definitions
+
+* `LGT.QuantumDouble.Forest.address`, `LGT.QuantumDouble.Forest.block`: the tile of a vertex and of
+  an end of a link.
+
+## Main results
+
+* `LGT.QuantumDouble.Forest.block_count`: the number of groups.
+* `LGT.QuantumDouble.Forest.small`: the diameter of a group.
 -/
 
 open Finset Matrix ManyBody ManyBody.Reversible LGT.GroupElement LGT.AbelianDuality
@@ -31,16 +51,20 @@ variable {k t : ℕ} {Γ : QuantumCircuit.Geometry ((ZMod L × ZMod L) × Bool)}
 
 variable {p b : ℕ} {e f z : (ZMod L × ZMod L) × Bool} {c : Bool}
 
-/-- The tile of a vertex. -/
+/-- The tile of side `p` that contains the vertex `v`, given by the numbers of its two intervals. -/
 def address (p : ℕ) (v : 𝒱) := (bucket p v.1, bucket p v.2)
 
+/-- The tile of side `p` that contains the target of `e` for `c = true`, and the source for
+`c = false`. -/
 def block (p : ℕ) (c : Bool) (e : ℰ) := address p (endpoint c e)
 
+/-- The chosen ends of the links in a set lie in at most `chunks L p ^ 2` tiles. -/
 theorem block_count (S : Finset ℰ) (p : ℕ) (c : Bool) :
     (S.image (block p c)).card ≤ chunks L p ^ 2 := by
   simpa [sq] using card_le_univ (S.image (block p c))
 
-/-- Distance from the center of an update, measured at the controlling endpoint. -/
+/-- Every register used by the update at `e` starts at distance at most one from the chosen end
+of `e`. -/
 theorem near_center (hz : z ∈ deps r c e) :
     (linkGeometry L).dist z (endpoint c e, false) ≤ 1 := by
   rcases mem_insert.1 hz with rfl | h
@@ -51,6 +75,9 @@ theorem near_center (hz : z ∈ deps r c e) :
   rw [(mem_useAt.1 h).2]
   exact ((linkGeometry L).refl (endpoint c e, false)).trans_le (by decide)
 
+/-- Let `p ≥ 1` and `2 p ≤ t`. If the chosen ends of all links in `S` lie in one tile of side
+`p`, then the registers used by the updates at these links have distance at most `t` from
+each other. -/
 theorem small (hp : 0 < p) (ht : 2 * p ≤ t) (r : ℕ) (c : Bool)
     (S : Finset ℰ) (i : ℰ) (h : ∀ e ∈ S, block p c e = block p c i) :
     Small (linkGeometry L) t (S.biUnion (deps r c)) := by

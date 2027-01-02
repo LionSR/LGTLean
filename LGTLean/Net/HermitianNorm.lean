@@ -9,12 +9,13 @@ import Mathlib.Analysis.CStarAlgebra.Spectrum
 /-!
 # The operator norm of a Hermitian matrix and its column sums
 
-The operator norm of a Hermitian matrix is at most the largest sum `Σ_x |A_xy|` of a column, since
-it is the spectral radius and the largest row sum is a norm of the algebra of matrices.
+The operator norm of a Hermitian matrix `A` on the Euclidean space is at most the largest column sum
+`max_y ∑_x |A_{xy}|`. Indeed it is the spectral radius of `A`, and the spectral radius is at most
+every norm of the algebra of matrices, in particular the largest row sum.
 
 ## Main results
 
-* `Matrix.IsHermitian.l2_opNorm_le_of_sum_norm_le`.
+* `Matrix.IsHermitian.l2_opNorm_le_of_sum_norm_le`: the statement above.
 -/
 
 open scoped NNReal ENNReal
@@ -42,7 +43,8 @@ end Row
 
 open scoped Matrix.Norms.L2Operator
 
-/-- **The operator norm of a Hermitian matrix is at most its largest column sum.** -/
+/-- **Column sums bound the operator norm.** If `A` is Hermitian, `c ≥ 0` and `∑ x, |A x y| ≤ c` for
+every `y`, then the operator norm of `A` on the Euclidean space is at most `c`. -/
 theorem IsHermitian.l2_opNorm_le_of_sum_norm_le (hA : A.IsHermitian) {c : ℝ} (hc : 0 ≤ c)
     (h : ∀ y, ∑ x, ‖A x y‖ ≤ c) : ‖A‖ ≤ c := by
   cases isEmpty_or_nonempty n

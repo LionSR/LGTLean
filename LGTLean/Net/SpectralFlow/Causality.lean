@@ -7,10 +7,29 @@ import LGTLean.Net.SpectralFlow.Circuit
 import QICLean.ManyBody.Sites.Product.ProductVector
 
 /-!
-# Clustering from bounded propagation
+# A finite propagation radius implies a finite correlation range
 
-A unitary with a finite propagation radius gives a finite correlation range from
-a product input. This includes gates that overlap and commute within a layer.
+Let `V` be a finite set of sites and `X v` the finite set of basis labels at `v`. The Hilbert space
+has the orthonormal basis `Config X = ∏ v, X v`, and `supportedOperators X S` is the algebra of the
+operators that act as the identity outside `S ⊆ V`. `g : Geometry V D m` is a pseudodistance
+`g.dist` with natural values on the finite set `V` of sites, such that every closed ball of radius
+`r` has at most `D (1 + r) ^ m` points. A matrix `U` has the causal radius `r`
+(`HasCausalRadius X g r U`) if for every region `S` and every operator `A` supported in `S` the
+operator `U* A U` is supported in the set of the sites at distance at most `r` from `S`.
+
+`ClustersAt g x d η` means `|⟨x, A B x⟩ - ⟨x, A x⟩ ⟨x, B x⟩| ≤ η` for all contractions `A`, `B`
+supported in regions at distance more than `d`. If `U` is unitary with causal radius `r` and `x` is
+a product vector of norm one, then `U x` has no connected correlations beyond distance `2 r`:
+`ClustersAt g (U x) (2 r) 0`. This also applies to unitaries that are not given as circuits with
+disjoint gates in each layer.
+
+## Main definitions
+
+* `ManyBody.SpectralFlow.HasCausalRadius`: the propagation property.
+
+## Main results
+
+* `ManyBody.SpectralFlow.HasCausalRadius.clustersAt`: exact clustering.
 -/
 
 open Finset Matrix
@@ -24,14 +43,16 @@ variable {V : Type} [Fintype V] [DecidableEq V] {X : V → Type}
   [∀ v, Fintype (X v)] [∀ v, DecidableEq (X v)] {m r : ℕ} {D : ℝ}
   {g : Geometry V D m} {U : Matrix (Config X) (Config X) ℂ}
 
-/-- A causal bound on the Heisenberg action of `U`. -/
+/-- For every region `S` and every `A` supported in `S`, the operator `U* A U` is supported in the
+sites at distance at most `r` from `S`. -/
 def HasCausalRadius (X : V → Type) [∀ v, Fintype (X v)] [∀ v, DecidableEq (X v)]
     (g : Geometry V D m) (r : ℕ) (U : Matrix (Config X) (Config X) ℂ) : Prop :=
   ∀ S, ∀ A ∈ supportedOperators X S,
     star U * A * U ∈ supportedOperators X (S.biUnion fun v ↦ g.ball v r)
 
-/-- **Propagation gives exact clustering.** No particular decomposition of the unitary
-into gates is required. -/
+/-- **Finite propagation gives exact clustering.** Let the unitary `U` have the causal radius `r`,
+and let `x` be a product vector with `‖x‖ = 1`. Then the connected correlations of `U x` between
+regions at distance more than `2 r` vanish. -/
 theorem HasCausalRadius.clustersAt (h : HasCausalRadius X g r U) (hU : U ∈ unitary _)
     {x : EuclideanSpace ℂ (Config X)} (hx : ‖x‖ = 1)
     (v : (i : V) → X i → ℂ) (hv : x.ofLp = QuantumCircuit.productVector v) :

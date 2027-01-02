@@ -9,13 +9,24 @@ import LGTLean.Gauge.WilsonWeights
 import LGTLean.Models.YangMills.MassGap
 
 /-!
-# Which links can a plaquette return to the vacuum?
+# Transitions of a link to and from the state without flux
 
-On a trail a Wilson operator acts once on each visited link. From the
-constant function it creates the defining Casimir. By Hermiticity only this
-Casimir can return to the constant function. The statement holds on every
-adapted cutoff, without an assumption that the cutoff contains the defining
-representation.
+A cutoff is a finite set `s` of basis functions of a link, eigenfunctions of the electric energy
+`E²` with the eigenvalues `ev`; the label `o` is that of the constant function, the link without
+flux. The trace of the link variables along a closed path `p` has on the configurations of these
+labels the matrix `cutoffLoop` (`CutoffHamiltonian.lean`).
+
+If `p` visits every link at most once, then it acts on each of its links by one matrix element of
+the defining representation, for which `E²` has the value `C`. Hence a transition that starts
+without flux on a link of `p` ends with the energy `C` on this link. Since the magnetic term of a
+plaquette is Hermitian, it can also bring a link to the state without flux only from the energy `C`.
+The cutoff need not contain the defining representation: if it does not, there are no such
+transitions.
+
+## Main results
+
+* `LGT.YangMills.cutoffLoop_ev_of_vacuum`: transitions from the state without flux.
+* `LGT.YangMills.IsDressedCutoff.ev_of_cutoffInteraction_vacuum`: transitions to it.
 -/
 
 open Matrix ManyBody MeasureTheory LGT.RepFunctions
@@ -42,6 +53,9 @@ private theorem exists_ne_zero_of_trace {H I : Type*} [AddCommGroup H] [Module �
   exact ⟨i, hi⟩
 
 include hC hb ho in
+/-- If a closed path visits every link at most once and its matrix element from the configuration
+`y` to `z` is not zero, then a link `e` of the path without flux in `y` has the energy `C` of the
+defining representation in `z`. -/
 theorem cutoffLoop_ev_of_vacuum [Finite V] {x : V} {p : Λ.Path x x}
     (hp : p.links.card = p.length) {z y : Config fun _ : E ↦ s}
     (hzy : cutoffLoop Λ b s p z y ≠ 0) {e : E} (he : e ∈ p.links) (hy : y e = o) :
@@ -85,8 +99,9 @@ variable (hd : IsDressedCutoff Λ T μ hD hU a plaq β δ F b ev s o S E₁)
 
 include hd hC hp
 
-/-- A transition into the vacuum on a traversed link is possible only
-from the defining Casimir, independently of the other links. -/
+/-- If the matrix element of the magnetic term of a plaquette from `y` to `z` is not zero, and a
+link `e` of the plaquette is without flux in `z`, then it has the energy `C` of the defining
+representation in `y`. -/
 theorem ev_of_cutoffInteraction_vacuum {z y : Config fun _ : E ↦ s}
     (hzy : (cutoffInteraction Λ b s plaq β).term i z y ≠ 0) {e : E}
     (he : e ∈ (plaq i).2.links) (hz : z e = o) : ev (y e) = C := by

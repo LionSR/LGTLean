@@ -6,10 +6,25 @@ Authors: LGTLean contributors
 import LGTLean.Net.Crossing.RankExpansion
 
 /-!
-# The rank cost of one-sided symmetries
+# Overlap of an invariant state with states of small Schmidt rank
 
-Each power of Schmidt rank recovers at most the same factor of
-squared overlap, uniformly over the shape and sizes of the two sides.
+Let `T ≃ A × B` be the basis of a bipartite space. If `r ≥ 0` and a vector `x` satisfies
+`r |⟨f ⊗ g, x⟩|² ≤ ‖f‖² ‖g‖²` for all product vectors, then every `y` satisfies
+
+    r |⟨y, x⟩|² ≤ (Schmidt rank of y) ‖y‖².
+
+One writes `y` as a sum of as many products as its rank (`ManyBody.Crossing.rank_expansion`) and
+applies the Cauchy–Schwarz inequality to the sum.
+
+Now let `u` be a unit vector supported in an event `P` and invariant under permutations `σ j`,
+`j ∈ J`, such that for each basis element `t` and each `b` at most one `σ j t` has a first
+component compatible with `b`. Then `|J| |⟨v, u⟩|²` is at most the Schmidt rank of `v`, for every
+unit vector `v`. In particular `u` itself has Schmidt rank at least `|J|`.
+
+## Main results
+
+* `ManyBody.Crossing.rank_bound`: from product vectors to vectors of given rank.
+* `ManyBody.Crossing.orbit_rank`: the bound for an invariant state.
 -/
 
 open Matrix Finset
@@ -22,6 +37,8 @@ namespace ManyBody.Crossing
 variable {T J A B : Type*} [Fintype T] [Fintype J] [Fintype A] [Fintype B]
   {x y : T → ℂ}
 
+/-- If `0 ≤ r` and `r |⟨f ⊗ g, x⟩|² ≤ ‖f‖² ‖g‖²` for all `f`, `g`, then `r |⟨y, x⟩|²` is at most
+the Schmidt rank of `y` times `‖y‖²`. -/
 theorem rank_bound (e : T ≃ A × B) {r : ℝ} (hr : 0 ≤ r)
     (hp : ∀ (f : A → ℂ) (g : B → ℂ),
       r * ‖star (fun t ↦ f (e t).1 * g (e t).2) ⬝ᵥ x‖ ^ 2 ≤ normSqSum f * normSqSum g) :
@@ -40,6 +57,10 @@ theorem rank_bound (e : T ≃ A × B) {r : ℝ} (hr : 0 ≤ r)
 
 omit [Fintype A] [Fintype B] in
 variable [Finite A] [Finite B] in
+/-- Let `u`, `v` be unit vectors on `T ≃ A × B`. Let `u` be supported in `P` and invariant under
+the permutations `σ j`, and suppose that for all `t` and `b` at most one `j` satisfies `P` at the
+pair of the first component of `σ j t` and `b`. Then `|J| |⟨v, u⟩|²` is at most the Schmidt rank
+of `v`. -/
 theorem orbit_rank (e : T ≃ A × B) (σ : J → Equiv.Perm T) (P : T → Prop)
     {u v : EuclideanSpace ℂ T}
     (hu : ‖u‖ = 1) (hv : ‖v‖ = 1) (hs : ∀ t, u t ≠ 0 → P t)

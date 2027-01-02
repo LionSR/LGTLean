@@ -8,12 +8,29 @@ import LGTLean.Examples.IsingBoundary.Variance
 import LGTLean.Examples.IsingSharpness
 
 /-!
-# Removing the hidden vertices from the Poincaré comparison
+# The Poincaré inequality for the spins at selected vertices
 
-The conclusion of terminal_spin_poincare uses only configurations of
-terminals. In particular its two sides live on the same finite space
-if extra time slices are added to an Ising cylinder. The terminal
-moments are the spin expectations of LGT.Ising.mean.
+Consider the zero-field Ising model on a finite graph with vertex set `V`, edges `e` from `src e` to
+`dst e` and bond parameters `t e ≥ 0` (the hyperbolic tangents of the usual couplings): a
+configuration `σ : V → {±1}` has the weight `∏_e (1 + t_e σ_{src e} σ_{dst e})`, and
+`mean src dst t` is the normalized expectation. A set of vertices is encoded by its indicator
+function `u : V → ZMod 2`, so that symmetric difference is addition. The spin product over `u` is
+`chi u σ = ∏_{u x = 1} σ_x`, and `pairCharge x y = δ_x + δ_y` is the set `{x, y}` (empty if
+`x = y`).
+
+Let `e : J ↪ V` select a finite set of vertices, and let `push univ e u` be the image in `V` of a
+subset `u` of `J`. The function `h(u) = ⟨chi (push u + b)⟩`, with a fixed set `b ⊆ V` of extra
+sources, satisfies the comparison inequality `HasComparison h f`, which refers to subsets of `J`
+only. For `b = 0` this gives the following bound for the probability `π` on subsets of `J`
+proportional to `h²`: the variance of `f` is at most `6 |J| ∑_{x,y ∈ J} ∑_u min (π(u), π(u + δ_x +
+δ_y)) ‖f(u) − f(u + δ_x + δ_y)‖²`. The constant does not depend on the rest of the graph, so the
+bound can be used for the spins of one time slice of a cylinder of arbitrary length.
+
+## Main results
+
+* `LGT.Ising.Boundary.terminal_spin_poincare`: the comparison inequality with extra sources.
+* `LGT.Ising.Boundary.terminal_spin_variance`: the bound on the variance.
+* `LGT.Ising.Boundary.mean_chi`: the expectation of a spin product as a quotient of loop sums.
 -/
 
 open Finset
@@ -61,6 +78,8 @@ private theorem push_surj [Finite V] {a : 𝕊} (ha : Supported (univ.image e) a
   rw [not_not.mp (mt (ha i) hi)]
   exact not_not.mp (mt (push_supported e _ i) hi)
 
+/-- The high-temperature expansion: the expectation of the product of the spins in `a` is
+`loopSum src dst t a / loopSum src dst t 0`. -/
 theorem mean_chi (a : 𝕊) :
     mean src dst t (chi a) = loopSum src dst t a / loopSum src dst t 0 := by
   classical
@@ -128,8 +147,9 @@ private theorem embed_spread (b : 𝕊) (f : 𝕁 → X) :
   refine sum_congr rfl fun v _ ↦ ?_
   simp only [r, c, cost, F, push_left]
 
-/-- Comparison for the actual spin moments on a terminal set J in an
-arbitrary finite Ising graph. The additional source b may be zero. -/
+/-- For an Ising graph with bond parameters `t ≥ 0`, selected vertices `e : J ↪ V` and a set `b` of
+extra sources, the function `h(u) = ⟨∏_{x ∈ e(u) + b} σ_x⟩` on subsets `u` of `J` satisfies
+`HasComparison h f` for every `f` with values in a real inner product space. -/
 theorem terminal_spin_poincare {Y : Type*} [SeminormedAddCommGroup Y] [InnerProductSpace ℝ Y]
     (ht : ∀ i, 0 ≤ t i) (b : 𝕊) (f : 𝕁 → Y) :
     let h (u : 𝕁) := mean src dst t (chi (push univ e u + b))
@@ -140,14 +160,12 @@ theorem terminal_spin_poincare {Y : Type*} [SeminormedAddCommGroup Y] [InnerProd
              embed_edge, embed_overlap] at hc
   exact hc
 
-/-- **Poincaré comparison on terminal spin products.** With h the
-ordinary moments of a ferromagnetic zero-field Ising model at a set
-of J terminals, let π be the probability proportional to h². The
-variance of any scalar or vector test is bounded by the energy of
-pair moves with the smaller of the two weights. No correlation
-lower bound or geometry of the hidden vertices is required. For bond
-parameters above one the moments are normalized signed sums, while the
-squared moments still give a probability distribution. -/
+/-- **Poincaré inequality for selected spins.** For an Ising graph with bond parameters `t ≥ 0` and
+selected vertices `e : J ↪ V`, let `π` be the probability on subsets `u` of `J` proportional to
+`⟨∏_{x ∈ u} σ_{e x}⟩²`. The variance of a function `f` with values in a real inner product space is
+at most `6 |J| ∑_{x,y} ∑_u min (π(u), π(u + δ_x + δ_y)) ‖f(u) − f(u + δ_x + δ_y)‖²`. The parameters
+may exceed `1`; then the correlations are quotients of signed sums, but their squares still define a
+probability. -/
 theorem terminal_spin_variance {Y : Type*} [SeminormedAddCommGroup Y] [InnerProductSpace ℝ Y]
     (ht : ∀ i, 0 ≤ t i) (f : 𝕁 → Y) :
     let π := law (fun u ↦ mean src dst t (chi (push univ e u)))

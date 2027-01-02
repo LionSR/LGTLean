@@ -9,12 +9,34 @@ import LGTLean.Reduction.BlochSpeed
 import QICLean.Analysis.Order.WeylMonotonicity
 
 /-!
-# Ordered energy limits along torus momenta
+# Convergence of the ordered glueball energies along torus momenta
 
-The orthonormal coordinates on two tori need not converge to
-each other. Every limiting Hermitian representative nevertheless
-has the prescribed characteristic polynomial. Its ordered
-energies are therefore independent of the chosen representative.
+*Setting.* On the torus `(ℤ/L)^D` let `H = a ∑_e E_e² + ∑_p (β tr U_p + h.c.)`, for a compact gauge
+group, act on the square-summable functions of the labels of the links, for an eigenbasis of `E²` on
+one link with the gap `c` (`IsLinkBasis`). `IsLinkBasis.IsCovariantBand` (`GlueballDispersion.lean`)
+describes the lowest levels at strong coupling: a vacuum `Ψ_0` of energy `E_0`; orthonormal
+gauge-invariant eigenvectors `Ψ_1, …, Ψ_m`, the band of one glueball, with
+`|E_k - E_0 - 4 a c| ≤ K θ`; no other gauge-invariant state below `E_0 + (1 - K θ / a) a (4 c + g)`;
+and an orthonormal basis `Φ_{x,q}` of the band, permuted by the translations, in which `H` has the
+matrix `t`. The index `q ∈ Q` gives the plane and the orientation of a plaquette, and
+`t(k) = blochMatrix t k` is the `Q × Q` matrix of `H` at the momentum `k`.
+
+In infinite volume the glueball has the matrix `M(k)` (`IsLinkBasis.IsInfiniteBlochMatrix`): it is
+holomorphic in a strip, `2π`-periodic, and, up to similarity, the limit of `t(k) - E_0` on large
+tori. Its eigenvalues at real `k`, with multiplicity, are `F k 0 ≥ F k 1 ≥ …`
+(`IsOrderedBlochSpectrum`).
+
+On a torus, `orderedLevels k j` are the eigenvalues of `t(k) - E_0` in nonincreasing order
+(`GlueballGrid.lean`). If the periods `P_i ≥ 5` tend to infinity and momenta `k_i` of these tori
+converge to `k`, then `orderedLevels k_i j → F k j` for every `j`.
+
+*Proof.* Orthonormal coordinates on different tori need not converge, but every limit point of the
+matrices `t(k_i) - E_0` is a Hermitian matrix with the characteristic polynomial of `M(k)`, so that
+its ordered eigenvalues are `F k`.
+
+## Main results
+
+* `LGT.YangMills.IsLinkBasis.IsInfiniteBlochMatrix.tendsto_orderedLevels`: the convergence.
 -/
 
 open Filter Topology
@@ -41,8 +63,9 @@ variable {G : Type*} [Group G] {n : Type*} [Fintype n] [DecidableEq n] {D₀ : G
   {Q : Type*} [Fintype Q] [DecidableEq Q] {dir : Q → Plane D} {ori : Q → Bool}
   {β : ℂ} {a θ K g K' : ℝ} {M : (Fin D → ℂ) → Matrix Q Q ℂ}
 
-/-- The levels above the vacuum converge, in order and with
-multiplicity, whenever the real torus momenta converge. -/
+/-- For periods `P_i → ∞`, `P_i ≥ 5`, and momenta `k_i` of the tori with `k_i → k`, the `j`-th level
+above the vacuum at `k_i`, in nonincreasing order and with multiplicity, converges to the `j`-th
+eigenvalue `F k j` of `M(k)`. -/
 theorem IsLinkBasis.IsInfiniteBlochMatrix.tendsto_orderedLevels
     (hM : hb.IsInfiniteBlochMatrix dir ori β a θ K g K' M) {I : Type*}
     {l : Filter I} [l.NeBot] {P : I → ℕ} [∀ i, NeZero (P i)] (hP : Tendsto P l atTop)

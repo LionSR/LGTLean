@@ -11,11 +11,16 @@ import Mathlib.MeasureTheory.Function.Jacobian
 import Mathlib.MeasureTheory.Topology
 
 /-!
-# Absolute continuity for a nonconstant analytic dispersion
+# Absolute continuity of the image of the Lebesgue measure under an analytic function
 
-On the real line the critical points are discrete. At every regular point
-a local inverse sends null sets to null sets. This suffices for absolute
-continuity of the pushforward of Lebesgue measure.
+If `f : ℝ → ℝ` is real analytic and not constant, then the preimage under `f` of every Lebesgue null
+set is a null set (`LGT.quasiMeasurePreserving_of_analytic`). The zeros of the derivative are
+isolated, hence a null set, and near every other point `f` has a differentiable inverse, which maps
+null sets to null sets.
+
+## Main results
+
+* `LGT.quasiMeasurePreserving_of_analytic`.
 -/
 
 open Filter MeasureTheory Set Topology
@@ -24,7 +29,8 @@ noncomputable section
 
 namespace LGT
 
-/-- Null sets pull back to null sets on the regular part of the domain. -/
+/-- Let `f : ℝ → ℝ` be strictly differentiable at every point. For a null set `s`, the set of the
+points `x` with `f x ∈ s` and `f' x ≠ 0` is null. -/
 theorem measure_regular_preimage_eq_zero {f : ℝ → ℝ}
     (hf : ∀ x, HasStrictDerivAt f (deriv f x) x) {s : Set ℝ} (hs : volume s = 0) :
     volume {x | deriv f x ≠ 0 ∧ f x ∈ s} = 0 := by
@@ -44,8 +50,7 @@ theorem measure_regular_preimage_eq_zero {f : ℝ → ℝ}
       (measure_mono_null (image_subset_iff.2 fun _ hz ↦ hz.2.2) hs))⟩
   exact fun z hz ↦ ⟨f z, mem_image_of_mem f hz, hz.1.self_of_nhds⟩
 
-/-- The zeros of an analytic function on the line are negligible unless
-the function vanishes identically. -/
+/-- A real analytic function on `ℝ` that is not identically zero is nonzero almost everywhere. -/
 theorem ae_ne_zero_of_analytic {f : ℝ → ℝ} (hf : AnalyticOnNhd ℝ f univ)
     {a : ℝ} (ha : f a ≠ 0) : ∀ᵐ x ∂volume, f x ≠ 0 := by
   have h := (hf.eqOn_zero_or_eventually_ne_zero_of_preconnected isPreconnected_univ).resolve_left

@@ -333,12 +333,16 @@ private theorem continuous_contract_smul (S : Matrix k k ℂ) (T : Matrix (m ⊕
 
 variable [Unique p] {Q : Finset (AddChar K ℂ)}
 
-/-- **The functions `α(χ)` and `β(χ)`** of the contraction of translation-invariant pairing states.
--/
+/-- **The function `α(χ) = det(1 + σ(χ)† d(χ))`** of the contraction of the translation-invariant
+pairing states with the pairing matrices `S` of the bonds and `T` of the sites, with `σ` the
+symbol of `S - Sᵀ` and `d` the block of the symbol of `T - Tᵀ` for the virtual modes. -/
 def contractAlpha (e : K × p ≃ m) (f : K × q ≃ k) (S : Matrix k k ℂ)
     (T : Matrix (m ⊕ k) (m ⊕ k) ℂ) (χ : AddChar K ℂ) : ℂ :=
   bcsAlpha (bondSymbol f S χ) (siteSymbol e f T χ)
 
+/-- **The function `β(χ)`** of the contraction of the translation-invariant pairing states: the
+value of `bcsBeta` for the symbols at `-χ`, that is `α a + b adj(1 + σ† d) σ† b'ᵀ` with `σ`, `a`,
+`b`, `d` taken at `-χ` and `b'` at `χ`. -/
 @[inherit_doc contractAlpha]
 def contractBeta (e : K × p ≃ m) (f : K × q ≃ k) (S : Matrix k k ℂ)
     (T : Matrix (m ⊕ k) (m ⊕ k) ℂ) (χ : AddChar K ℂ) : ℂ :=

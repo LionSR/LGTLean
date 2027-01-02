@@ -7,11 +7,26 @@ Authors: LGTLean contributors
 import LGTLean.Models.SU3Vertex.IdentitySpecies
 
 /-!
-# Only two cycles survive in the leading action
+# The leading term of the two determinants at a large determinant power
 
-At the identity matrix the active determinant reduces to the identity. For
-the opposite species the diagonal derivatives cancel. The two permutations
-without fixed points therefore give the whole answer, both with positive sign.
+The Fock space `Fock` of a trivalent `SU(3)` vertex is the ring of complex polynomials in the
+creation operators `X (s, I, c)` of species `s` (`false` for the triplet bosons `a`, `true` for the
+antitriplet bosons `b`), leg `I : Fin 3` and colour `c : Fin 3`. The annihilation operators are the
+partial derivatives. Let `T` be the determinant of the species `s`. The operators `topTriple s b`
+give the leading term, for large `t`, of the determinant of the irreducible annihilation operators
+of species `b`, with denominators cleared, acting on `T ^ t * p`. The homomorphism
+`identitySpecies s` sets the matrix of the variables of species `s` to the identity.
+
+At the identity matrix the determinant of species `s` acts as the identity. In the one of the other
+species only the derivatives `∂_{(!s, I, c)}` with `I ≠ c` occur, so the sum over permutations of
+the colours reduces to the two permutations without fixed points, both of sign one. Hence, with `σ`
+the cyclic permutation `0 → 1 → 2 → 0` (`forwardPerm`) and
+`D_τ = ∂_{(!s, 0, τ 0)} ∂_{(!s, 1, τ 1)} ∂_{(!s, 2, τ 2)}` (`cycleDeriv s τ`), the leading term of
+the product of both determinants is `D_σ + D_{σ⁻¹}`.
+
+## Main results
+
+* `LGT.SU3Vertex.identitySpecies_top_double`: the leading term of the product of both determinants.
 -/
 
 open MvPolynomial
@@ -21,6 +36,7 @@ noncomputable section
 
 namespace LGT.SU3Vertex
 
+/-- The cyclic permutation `0 → 1 → 2 → 0`. -/
 def forwardPerm : Equiv.Perm (Fin 3) :=
   (Equiv.swap 0 1).trans (Equiv.swap 0 2)
 
@@ -28,6 +44,7 @@ theorem sign_forwardPerm : Equiv.Perm.sign forwardPerm = 1 := by
   rw [forwardPerm, Equiv.Perm.sign_trans, Equiv.Perm.sign_swap (by decide),
     Equiv.Perm.sign_swap (by decide), neg_mul_neg, one_mul]
 
+/-- A permutation of three elements without a fixed point is one of the two cyclic permutations. -/
 theorem fixedPoint_or_cycle (τ : Equiv.Perm (Fin 3)) :
     (∃ i, i = τ i) ∨ τ = forwardPerm ∨ τ = forwardPerm.symm := by
   by_cases h : ∃ i, i = τ i
@@ -54,6 +71,7 @@ theorem fixedPoint_or_cycle (τ : Equiv.Perm (Fin 3)) :
     · change τ 1 = 0; omega
     · change τ 2 = 1; omega
 
+/-- At the identity matrix the leading action of the determinant of species `s` is the identity. -/
 theorem identitySpecies_top_self (s : Bool) (p : Fock) :
     identitySpecies s (topTriple s s p) = identitySpecies s p := by
   rw [topTriple, map_sum, Finset.sum_eq_single_of_mem 1 (Finset.mem_univ _)]
@@ -66,10 +84,13 @@ theorem identitySpecies_top_self (s : Bool) (p : Fock) :
     rw [map_smul]
     fin_cases i <;> simp at hi <;> simp [identitySpecies_remove_self, hi]
 
-/-- The derivative in the three slots of a permutation. -/
+/-- The product of the derivatives `∂_{(!s, I, τ I)}` over the three legs `I`, in the variables of
+the species other than `s`. -/
 def cycleDeriv (s : Bool) (τ : Equiv.Perm (Fin 3)) (p : Fock) : Fock :=
   pderiv (!s, 0, τ 0) (pderiv (!s, 1, τ 1) (pderiv (!s, 2, τ 2) p))
 
+/-- At the identity matrix the leading action of the determinant of the other species is the sum of
+the two products of derivatives along the cyclic permutations. -/
 theorem identitySpecies_top_other (s : Bool) (p : Fock) :
     identitySpecies s (topTriple s (!s) p) =
       cycleDeriv s forwardPerm (identitySpecies s p) +
@@ -87,6 +108,8 @@ theorem identitySpecies_top_other (s : Bool) (p : Fock) :
     rw [map_smul]
     fin_cases i <;> simp at hi <;> simp [identitySpecies_remove_other, ← hi]
 
+/-- At the identity matrix the leading action of the product of both determinants of annihilation
+operators is the sum of the two products of derivatives along the cyclic permutations. -/
 theorem identitySpecies_top_double (s : Bool) (p : Fock) :
     identitySpecies s (topTriple s false (topTriple s true p)) =
       cycleDeriv s forwardPerm (identitySpecies s p) +

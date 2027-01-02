@@ -6,10 +6,21 @@ Authors: LGTLean contributors
 import LGTLean.Examples.IsingBoundary.MomentAction
 
 /-!
-# The ground state transform on sets of sources
+# The ground state transform for functions of sets of spins
 
-The identity also holds for eigenfunctions h with zeros. In that case the
-test vector g is required to vanish where h does.
+On a finite set `J` with edges `i` from `src i` to `dst i`, couplings `a_i` and transverse fields
+`b_x`, let `A = momentAction src dst a b` be the operator
+`(A h)(u) = ∑_i a_i h(u + p_i) + (∑_x b_x (−1)^{u x}) h(u)` on functions of subsets
+`u : J → ZMod 2`, with `p_i = δ_{src i} + δ_{dst i}`. It is minus the transverse-field Ising
+Hamiltonian in the basis of spin products, without constants.
+
+If `A h = r h` and `g = h f`, then `2 (r ⟨g, g⟩ − ⟨g, A g⟩) = ∑_i a_i ∑_u h(u) h(u + p_i) (f(u) −
+f(u + p_i))²`. Since `g` is assumed to be a product `h f`, it vanishes where `h` does. No sign
+condition on `a`, `b` or `h` is needed.
+
+## Main results
+
+* `LGT.Ising.Boundary.moment_dirichlet`: the identity above.
 -/
 
 open Finset
@@ -36,6 +47,9 @@ private theorem symmetrize (p : 𝕁) (f : 𝕁 → ℝ) :
   rw [cancel_pair]
   ring
 
+/-- **Ground state transform.** If `h` is an eigenvector of `A = momentAction src dst a b` with
+eigenvalue `r` and `g = h f` pointwise, then `2 (r ⟨g, g⟩ − ⟨g, A g⟩) = ∑_i a_i ∑_u h(u) h(u + p_i)
+(f(u) − f(u + p_i))²`, where `p_i` is the pair of the ends of the edge `i`. -/
 theorem moment_dirichlet (he : momentAction src dst a b h = r • h)
     {g f : 𝕁 → ℝ} (hg : ∀ u, g u = h u * f u) :
     2 * (r * (g ⬝ᵥ g) - g ⬝ᵥ momentAction src dst a b g) =

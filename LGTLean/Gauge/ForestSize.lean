@@ -9,12 +9,22 @@ import LGTLean.Gauge.PathVertices
 import Mathlib.Data.ZMod.Basic
 
 /-!
-# Counting the vertices of every subforest
+# Forests and the numbers of their links and endpoints
 
-For finite multigraphs the closed-path definition of a forest is equivalent
-to a strict incidence bound on every nonempty set of edges. No assumption
-excluding loops or parallel edges is needed. We count independent fluxes
-over a two-element group for the forward implication.
+A lattice `Λ`, possibly with loops and parallel links, is a forest if every closed path without
+repeated links has length zero (`Lattice.IsForest`). This file proves that a finite lattice is a
+forest if and only if every nonempty set `D` of links has fewer links than endpoints,
+`|D| < |Λ.endpoints D|`.
+
+If `Λ` is a forest, the divergence is injective on the functions on the links with values in `ℤ/2`,
+because a flux without sources is zero. The divergences of the `2^|D|` functions supported on `D`
+are functions on the endpoints of `D` with the sum zero, of which there are `2^(|endpoints D| - 1)`.
+Conversely, the links of a closed path without repeated links have at most as many endpoints as
+links.
+
+## Main results
+
+* `LGT.Lattice.IsForest.card_lt`, `LGT.Lattice.isForest_of_card_lt`.
 -/
 
 open Finset
@@ -30,9 +40,13 @@ section Counting
 variable {A : Type*} [CommGroup A] [Finite A] [Nontrivial A] [Fintype V]
   {D : Finset E} {T : Finset V}
 
-/-- One coordinate can be recovered from all the others by neutrality. -/
+/-- Let `T` be a nonempty set of vertices and `A` a finite nontrivial commutative group. If an
+injective map sends the functions `D → A` to functions on the vertices that are `1` outside `T` and
+have the product `1`, then `|D| < |T|`. -/
 @[to_additive
-  /-- One coordinate can be recovered from all the others by charge conservation. -/]
+  /-- Let `T` be a nonempty set of vertices and `A` a finite nontrivial abelian group. If an
+  injective map sends the functions `D → A` to functions on the vertices that are zero outside `T`
+  and have the sum zero, then `|D| < |T|`. -/]
 theorem card_lt_of_prod_one (hT : T.Nonempty) {f : (D → A) → V → A}
     (hf : Function.Injective f) (hs : ∀ z v, v ∉ T → f z v = 1)
     (hn : ∀ z, ∏ v, f z v = 1) : D.card < T.card := by
@@ -78,7 +92,8 @@ theorem endpoints_nonempty {D : Finset E} (h : D.Nonempty) : (Λ.endpoints D).No
 
 variable [Finite V]
 
-/-- Injectivity for just one nontrivial finite coefficient group suffices. -/
+/-- If the divergence is injective on the functions on the links with values in some nontrivial
+finite abelian group, every nonempty set of links has fewer links than endpoints. -/
 theorem card_lt_of_divergence_injective [Fintype E] {A : Type*}
     [AddCommGroup A] [Finite A] [Nontrivial A]
     (h : Function.Injective (Λ.divergence (X := A))) {D : Finset E} (hD : D.Nonempty) :
@@ -100,6 +115,7 @@ theorem card_lt_of_divergence_injective [Fintype E] {A : Type*}
       ite_eq_right (show Λ.dst e ≠ v from fun h ↦ hv (h ▸ dst_mem_endpoints he)), sub_self]
   simp [i, he]
 
+/-- In a forest every nonempty set of links has fewer links than endpoints. -/
 theorem IsForest.card_lt [Finite E] [DecidableEq E] (h : Λ.IsForest) {D : Finset E}
     (hD : D.Nonempty) :
     D.card < (Λ.endpoints D).card := by
@@ -127,6 +143,7 @@ private theorem path_endpoints {x y : V} (p : Λ.Path x y) {e : E} (h : e ∈ p.
     exact ⟨mem_insert_of_mem (ih h).1, mem_insert_of_mem (ih h).2⟩
 
 omit [Finite V] in
+/-- If every nonempty set of links has fewer links than endpoints, the lattice is a forest. -/
 theorem isForest_of_card_lt (h : ∀ D : Finset E, D.Nonempty → D.card < (Λ.endpoints D).card) :
     Λ.IsForest := by
   intro x p hp

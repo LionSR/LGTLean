@@ -9,19 +9,20 @@ import Mathlib.LinearAlgebra.Dimension.Constructions
 /-!
 # The dimension of a space of functions with a prescribed support
 
-This file mentions no gauge theory. It is used to count the states that satisfy the Gauss laws
-in a basis in which these are diagonal.
+Let `ι` be a finite set and `P` a property of its elements. The functions `ψ : ι → ℂ` with
+`ψ x = 0` wherever `P x` fails form a vector space of dimension `#{x | P x}`. This file mentions
+no gauge theory. It is used to count the states that satisfy the Gauss laws in a basis in which
+these are diagonal.
 
 ## Main results
 
-* `LGT.finrank_eq_card_of_mem_iff` — the functions that vanish outside a set of configurations
-  form a space whose dimension is the number of these configurations.
+* `LGT.finrank_eq_card_of_mem_iff`
 -/
 
 namespace LGT
 
-/-- A space of functions on a finite set of configurations that consists of those vanishing where
-`P` fails has the dimension `#{x | P x}`. -/
+/-- Let `S` be a subspace of the functions on a finite set `ι` such that `ψ ∈ S` if and only if
+`ψ x = 0` for all `x` for which `P x` fails. Then `dim S = #{x | P x}`. -/
 theorem finrank_eq_card_of_mem_iff {ι : Type*} [Finite ι] {S : Submodule ℂ (ι → ℂ)} {P : ι → Prop}
     (hS : ∀ ψ, ψ ∈ S ↔ ∀ x, ¬ P x → ψ x = 0) : Module.finrank ℂ S = Nat.card {x // P x} := by
   classical

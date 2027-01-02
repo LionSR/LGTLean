@@ -87,6 +87,7 @@ variable (V E) in
 abbrev higgsBasis : Module.Basis ((V → ℤˣ) × (E → ℤˣ)) ℂ (HiggsSpace V E) :=
   tensorBasisBasis ℂ (fun _ : V ↦ ℤˣ) (fun _ : E ↦ ℤˣ)
 
+/-- The flip of a link on a basis state of matter and links. -/
 theorem higgs_flip_link (e : E) (m : V → ℤˣ) (g : E → ℤˣ) :
     (higgsSystem Λ).linkEmb e flip (tensorBasis ℂ m g) =
       tensorBasis ℂ m (g * Pi.mulSingle e (-1)) := by
@@ -99,6 +100,7 @@ theorem higgs_flip_link (e : E) (m : V → ℤˣ) (g : E → ℤˣ) :
     simp [mul_comm]
   · simp [h]
 
+/-- The flip of the matter at a vertex on a basis state. -/
 theorem higgs_flip_matter (v : V) (m : V → ℤˣ) (g : E → ℤˣ) :
     (higgsSystem Λ).matterEmb v flip (tensorBasis ℂ m g) =
       tensorBasis ℂ (m * Pi.mulSingle v (-1)) g := by
@@ -111,6 +113,7 @@ theorem higgs_flip_matter (v : V) (m : V → ℤˣ) (g : E → ℤˣ) :
     simp [mul_comm]
   · simp [h]
 
+/-- The Wilson loop of `q` multiplies a basis state by the holonomy of `q`. -/
 theorem higgs_wilsonLoop {x : V} (q : Λ.Path x x) (m : V → ℤˣ) (g : E → ℤˣ) :
     (higgsSystem Λ).wilsonLoop q (tensorBasis ℂ m g) =
       (((q.holonomy g : ℤˣ) : ℤ) : ℂ) • tensorBasis ℂ m g := by
@@ -223,6 +226,8 @@ def linkFieldHamiltonian (κ β J h : ℝ) : Module.End ℂ (StateSpace V E) :=
     (J : ℂ) • ∑ v, ((latticeSystem Λ).gauge (Pi.mulSingle v (-1)) : Module.End ℂ (StateSpace V E)) -
       (h : ℂ) • ∑ e, (latticeSystem Λ).linkEmb e (diagEnd fun u : ℤˣ ↦ ((u : ℤ) : ℂ))
 
+/-- A gauge transformation acts on the wave functions of the links by composition with the action
+on the configurations. -/
 theorem linkFun_gauge (k : V → ℤˣ) (φ : StateSpace V E) (g : E → ℤˣ) :
     linkFun (((latticeSystem Λ).gauge k : Module.End ℂ (StateSpace V E)) φ) g =
       linkFun φ (gaugeAct (Λ := Λ) k g) := by
@@ -238,6 +243,7 @@ theorem linkFun_gauge (k : V → ℤˣ) (φ : StateSpace V E) (g : E → ℤˣ) 
   rw [h2] at h1
   exact h1
 
+/-- The operator `Z_e` is multiplication by the sign of the link `e`. -/
 theorem linkFun_diag (e : E) (φ : StateSpace V E) (g : E → ℤˣ) :
     linkFun ((latticeSystem Λ).linkEmb e (diagEnd fun u : ℤˣ ↦ ((u : ℤ) : ℂ)) φ) g =
       ((g e : ℤ) : ℂ) * linkFun φ g :=
@@ -245,6 +251,8 @@ theorem linkFun_diag (e : E) (φ : StateSpace V E) (g : E → ℤˣ) :
     rw [tensorBasisBasis_apply]
     exact diagLink_tensorBasis Λ _ e _ q.1 q.2) φ (fun _ ↦ (), g)
 
+/-- The Hamiltonian `κ Σ_e (1 - X_e) - β Σ_p W_p - J Σ_v A_v - h Σ_e Z_e` on the wave functions of
+the links. -/
 theorem linkFun_linkFieldHamiltonian [DecidableEq P] (κ β J h : ℝ) (φ : StateSpace V E)
     (g : E → ℤˣ) :
     linkFun (linkFieldHamiltonian Λ plaq κ β J h φ) g =
@@ -284,11 +292,13 @@ def unitaryGauge : StateSpace V E →ₗ[ℂ] HiggsSpace V E where
     rw [linkFun_smul]
     rfl
 
+/-- The defining formula `(U φ)(m, g) = φ(m · g)`. -/
 theorem higgsFun_unitaryGauge (φ : StateSpace V E) (m : V → ℤˣ) (g : E → ℤˣ) :
     higgsFun (unitaryGauge Λ φ) m g = linkFun φ (gaugeAct (Λ := Λ) m g) :=
   congrFun ((higgsBasis V E).equivFun.apply_symm_apply
     fun q ↦ linkFun φ (gaugeAct (Λ := Λ) q.1 q.2)) (m, g)
 
+/-- The map from the states of the links to the states with matter is injective. -/
 theorem unitaryGauge_injective : Function.Injective (unitaryGauge (V := V) (E := E) Λ) :=
   fun φ ψ h ↦ linkFun_injective (funext fun g ↦ by
     have h1 := congrArg (fun Ψ ↦ higgsFun Ψ 1 g) h

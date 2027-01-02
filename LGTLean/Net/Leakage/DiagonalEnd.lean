@@ -26,9 +26,11 @@ variable (b) in
 /-- The operator that multiplies the coefficients in the basis `b` by the function `f`. -/
 def diagonalEnd (f : κ → ℂ) : Module.End ℂ M := b.constr ℂ fun k ↦ f k • b k
 
+/-- The basis vector `b k` is an eigenvector of `diagonalEnd b f` with the eigenvalue `f k`. -/
 theorem diagonalEnd_basis (f : κ → ℂ) (k : κ) : diagonalEnd b f (b k) = f k • b k :=
   b.constr_basis ℂ _ k
 
+/-- The coefficient of `diagonalEnd b f x` at `j` is `f j` times that of `x`. -/
 theorem repr_diagonalEnd (f : κ → ℂ) (x : M) (j : κ) :
     b.repr (diagonalEnd b f x) j = f j * b.repr x j := by
   classical
@@ -44,7 +46,7 @@ theorem repr_diagonalEnd (f : κ → ℂ) (x : M) (j : κ) :
   | add y z _ _ hy hz => simp only [map_add, Finsupp.add_apply, hy, hz, mul_add]
   | smul a y _ hy => simp only [map_smul, Finsupp.smul_apply, hy, smul_eq_mul]; ring
 
-/-- Two operators with the same matrix elements are equal. -/
+/-- Two operators with the same matrix elements in the basis `b` are equal. -/
 theorem end_ext {A B : Module.End ℂ M} (h : ∀ k j, b.repr (A (b k)) j = b.repr (B (b k)) j) :
     A = B :=
   b.ext fun k ↦ b.repr.injective (Finsupp.ext (h k))
@@ -58,7 +60,8 @@ theorem repr_diagonalEnd_mul (T : Module.End ℂ M) (f : κ → ℂ) (k j : κ) 
     b.repr ((diagonalEnd b f * T) (b k)) j = f j * b.repr (T (b k)) j := by
   rw [mul_apply_eq_comp, repr_diagonalEnd]
 
-/-- The matrix elements of the commutator with a diagonal operator. -/
+/-- The matrix element of `[diagonalEnd b f, T]` from `k` to `j` is `(f j - f k)` times that of `T`.
+-/
 theorem repr_lie_diagonalEnd (T : Module.End ℂ M) (f : κ → ℂ) (k j : κ) :
     b.repr (⁅diagonalEnd b f, T⁆ (b k)) j = (f j - f k) * b.repr (T (b k)) j := by
   rw [Ring.lie_def, LinearMap.sub_apply, map_sub, Finsupp.sub_apply, repr_diagonalEnd_mul,
@@ -70,22 +73,26 @@ theorem diagonalEnd_sum {ι : Type*} (s : Finset ι) (f : ι → κ → ℂ) :
   rw [diagonalEnd_basis, LinearMap.sum_apply, Finset.sum_smul]
   simp only [diagonalEnd_basis]
 
+/-- The product of two diagonal operators is the diagonal operator of the product of the functions.
+-/
 theorem diagonalEnd_mul_diagonalEnd (f g : κ → ℂ) :
     diagonalEnd b f * diagonalEnd b g = diagonalEnd b fun k ↦ f k * g k := b.ext fun k ↦ by
   rw [mul_apply_eq_comp, diagonalEnd_basis, map_smul, diagonalEnd_basis, diagonalEnd_basis,
     smul_smul, mul_comm]
 
+/-- Operators that are diagonal in the same basis commute. -/
 theorem commute_diagonalEnd (f g : κ → ℂ) : Commute (diagonalEnd b f) (diagonalEnd b g) := by
   rw [Commute, SemiconjBy, diagonalEnd_mul_diagonalEnd, diagonalEnd_mul_diagonalEnd]
   simp only [mul_comm]
 
-/-- `[f, T g] = [f, T] g` for diagonal `f` and `g`. -/
+/-- If `F` and `G` are diagonal in the basis `b`, then `[F, T G] = [F, T] G`. -/
 theorem lie_diagonalEnd_mul (f g : κ → ℂ) (T : Module.End ℂ M) :
     ⁅diagonalEnd b f, T * diagonalEnd b g⁆ = ⁅diagonalEnd b f, T⁆ * diagonalEnd b g := by
   rw [Ring.lie_def, Ring.lie_def, mul_assoc T, (commute_diagonalEnd g f).eq]
   noncomm_ring
 
-/-- A diagonal operator is monotone in the modulus of its entries. -/
+/-- If `|f k| ≤ |g k|` for all `k`, then the image of every `x` under the diagonal operator of `f`
+has at most the norm of its image under that of `g`. -/
 theorem norm_toL2_diagonalEnd_mono {f g : κ → ℂ} (h : ∀ k, ‖f k‖ ≤ ‖g k‖) (x : M) :
     ‖toL2 b (diagonalEnd b f x)‖ ≤ ‖toL2 b (diagonalEnd b g x)‖ := by
   classical
@@ -100,10 +107,13 @@ theorem norm_toL2_diagonalEnd_mono {f g : κ → ℂ} (h : ∀ k, ‖f k‖ ≤ 
   have := h j
   gcongr
 
+/-- If `|f k| ≤ C` for all `k`, then the diagonal operator of `f` has norm at most `C`, for `C ≥ 0`.
+-/
 theorem isL2Bounded_diagonalEnd {f : κ → ℂ} {C : ℝ} (hC : 0 ≤ C) (h : ∀ k, ‖f k‖ ≤ C) :
     IsL2Bounded b (diagonalEnd b f) C :=
   isL2Bounded_of_basis (σ := id) (diagonalEnd_basis f) Function.injective_id.injOn hC h
 
+/-- If `A` and `B` have norm at most `C ≥ 0` and `C'`, then `A B` has norm at most `C C'`. -/
 theorem IsL2Bounded.mul {A B : Module.End ℂ M} {C C' : ℝ} (hA : IsL2Bounded b A C) (hC : 0 ≤ C)
     (hB : IsL2Bounded b B C') : IsL2Bounded b (A * B) (C * C') := fun x ↦
   (hA (B x)).trans ((mul_le_mul_of_nonneg_left (hB x) hC).trans_eq (mul_assoc _ _ _).symm)

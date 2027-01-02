@@ -10,28 +10,44 @@ import LGTLean.Net.IsingEdgeMode
 import LGTLean.Net.IsingTwoCopies
 
 /-!
-# Magnetization and the first odd level of the periodic square
+# Magnetization and the odd gap of the periodic square from an open chain
 
-Fix a site `x` of the torus. Give every site a longitudinal field `u > 0`.
-Deleting this field at `x` in a trial state loses exactly `u` times its
-magnetization at `x`. The two-copy inequality shows that for a ground state
-this loss pays for adding either sign of the field at the end of an open
-chain through every site of the torus, with all other bonds deleted. The end mode on this chain
-then gives an explicit lower bound on the magnetization at `x`.
+Let `V = (ℤ/L)²` be the periodic square (`Fin 2 → ZMod L`), with `2L²` bonds joining each `x` to
+`x + e₁` and `x + e₂`. A spin configuration is `U : V → ℤ₂`, with signs `Z_x(U) = sgn (U x) = ±1`.
+The transverse-field Ising Hamiltonian is `H = a ∑_{⟨x,y⟩} (1 − Z_x Z_y) + b ∑_x (1 − X_x)`, where
+`X_x` flips the spin at `x`, `a` is the bond coupling and `b` the transverse field. The library
+works with the real symmetric matrix `M = −H`, `LGT.Ising.periodicMatrix L a b` (by definition
+`twistedMatrix (fun _ ↦ 1) a b`), so the ground states of `H` are the eigenvectors of `M` for its
+largest eigenvalue. In a longitudinal field `u` the matrix is `M_u = M + u S`, where `S = ∑_x Z_x`
+(`addField M spinTotal u`). `fieldDensity L a b u j = L⁻² ⟨v_j, S v_j⟩` is the magnetization per
+site in the normalized eigenvector `v_j` of `M_u`. `HasOddGap L a b m` means that
+`⟨f, M f⟩ ≤ (Λ − m) ‖f‖²` for all `f` that are odd under the flip of all spins, where `Λ` is the
+largest eigenvalue of `M`.
 
-For the odd energy one can omit the longitudinal field altogether. The comparison
-transfers the parity from the chain to the torus. Thus the finite end of the chain
-gives an upper bound on the odd gap of the torus, with exponent proportional to
-the number of sites. The same argument treats arbitrary signs of the bonds for
-the odd sector. For a comparison for the full gap at equal transverse fields see
-`LGT.Ising.graphMatrix_gap`.
+An open chain of `L²` sites with the same couplings runs through every site of the torus and starts
+at a given site `x`. Its largest eigenvalue, its response to a field at its end and its edge mode
+are explicit. Three results follow.
 
-In the opposite direction, every ordering of all the single-spin flips joins
-a configuration to its negative. Counting these paths gives an exponential
-lower bound on the same odd energy.
+* For `0 ≤ b < a` and `u ≥ 0`, the magnetization `μ` per site in the field `u` satisfies
+  `u μ ≥ u √(1 − (b/a)²) − b (b/a)^(L² − 1)`. An inequality for two copies of the system shows that
+  the largest eigenvalue for the chain rises by at most `u μ` when a field `±u` is added at its
+  first site. Hence there is residual order for `b < a`.
+* The odd gap satisfies `m √(∑_{j < L²} (b/a)^(2j)) ≤ 2b (b/a)^(L² − 1)`, so for `b < a` it is
+  exponentially small in the number of sites. The same comparison shows that changing signs of
+  bonds, weakening bonds and increasing the transverse field do not lower the odd gap.
+* The odd gap is at least `2 (b + 4a) (b / (e (b + 4a)))^(L²)`. Every order of the `L²` single spin
+  flips is a path from a configuration to its negative, and there are `(L²)!` of them.
 
-We use the conventions of `LGT.Ising.Boundary.fieldDensity`. In particular
-the transverse field is `b` and the ferromagnetic bond coupling is `a`.
+For a comparison for the full gap at equal transverse fields see `LGT.Ising.graphMatrix_gap`.
+
+## Main results
+
+* `LGT.Ising.Boundary.site_magnetization_ge`, `LGT.Ising.Boundary.fieldDensity_ge`: the lower bounds
+  on the magnetization.
+* `LGT.Ising.Boundary.residual_of_lt`: residual order for `0 ≤ b < a`.
+* `LGT.Ising.Boundary.signed_odd_bound`: the odd gap with arbitrary signs of the bonds.
+* `LGT.Ising.Boundary.oddGap_mul_norm_le`, `LGT.Ising.Boundary.hasOddGap_exp`: the upper and the
+  lower bound on the odd gap.
 -/
 
 open LGT.GroupElement (sgn)
@@ -227,9 +243,8 @@ private theorem field_transfer (x : V) (ha : 0 ≤ a) (hb : 0 ≤ b) (hu : 0 ≤
     dsimp only [f]
     linarith only [hc]
 
-/-- For every site of the periodic square, a field of strength `u` times its ground
-state magnetization exceeds the response bound from a single open chain. The error
-is explicit even when `u` depends on the side length. -/
+/-- For `0 ≤ b < a`, `u ≥ 0` and every site `x`, the magnetization `μ = ⟨v, Z_x v⟩` in a normalized
+ground state `v` in the field `u` satisfies `u μ ≥ u √(1 − (b/a)²) − b (b/a)^(L² − 1)`. -/
 theorem site_magnetization_ge (x : V) (hb : 0 ≤ b) (hba : b < a) (hu : 0 ≤ u) {i : 𝕌}
     (hi : ∀ k, (ℍ).eigenvalues k ≤ (ℍ).eigenvalues i) :
     u * √(1 - (b / a) ^ 2) - b * (b / a) ^ (L ^ 2 - 1) ≤
@@ -246,8 +261,8 @@ theorem site_magnetization_ge (x : V) (hb : 0 ≤ b) (hba : b < a) (hu : 0 ≤ u
     (field_transfer x ha.le hb hu hi htop (abs_of_nonneg hu))
     (field_transfer x ha.le hb hu hi htop ((abs_neg u).trans (abs_of_nonneg hu)))
 
-/-- **Magnetization on a square torus.** The finite-size error in the field times
-the magnetization density decreases exponentially in the number of sites. -/
+/-- **Magnetization on the square torus.** For `0 ≤ b < a` and `u ≥ 0`, the magnetization per site
+`μ` in the field `u` satisfies `u μ ≥ u √(1 − (b/a)²) − b (b/a)^(L² − 1)`. -/
 theorem fieldDensity_ge (hb : 0 ≤ b) (hba : b < a) (hu : 0 ≤ u) {i : 𝕌}
     (hi : ∀ k, (ℍ).eigenvalues k ≤ (ℍ).eigenvalues i) :
     u * √(1 - (b / a) ^ 2) - b * (b / a) ^ (L ^ 2 - 1) ≤ u * fieldDensity L a b u i := by
@@ -259,8 +274,8 @@ theorem fieldDensity_ge (hb : 0 ≤ b) (hba : b < a) (hu : 0 ≤ u) {i : 𝕌}
   rw [fieldDensity, ← mul_div_assoc, le_div_iff₀ (by positivity)]
   simpa only [spinTotal, sum_mul] using ht
 
-/-- Below unit transverse-to-bond ratio the order persists as the field decreases
-to zero after the thermodynamic limit. -/
+/-- For `0 ≤ b < a` there is residual order: a positive lower bound on the magnetization per site
+that holds for all small fields `u > 0` on arbitrarily large squares of odd width. -/
 theorem residual_of_lt (hb : 0 ≤ b) (hba : b < a) : ResidualOrder a b := by
   have ha := hb.trans_lt hba
   have hq := div_nonneg hb ha.le
@@ -320,10 +335,10 @@ private theorem odd_transfer (hb : 0 < b) (h : HasOddGap L a b m)
   rw [h₁, h₂] at hx
   linarith only [hx]
 
-/-- **Odd gap under frustration.** Reversing any set of bonds, weakening the
-couplings or increasing the transverse field cannot lower the odd energy relative
-to the ground energy of the corresponding system, when compared with the
-unfrustrated torus. -/
+/-- **Odd gap under frustration.** Let `b > 0` and let `HasOddGap L a b m` hold. Consider the matrix
+with arbitrary signs of the bonds, a bond coupling `|a'| ≤ a` and a transverse field `b' ≥ b`, and
+let `v` be an upper bound for its quadratic form on normalized functions. Then on normalized odd
+functions the form is at most `v − m`. -/
 theorem signed_odd_bound (hb : 0 < b) (h : HasOddGap L a b m)
     {a' b' : ℝ} (ha' : |a'| ≤ a) (hb' : b ≤ b') (J : (𝔼) → ℤˣ)
     {v : ℝ} (hv : ∀ g, form (twistedMatrix J a' b') g ≤ v * ∑ U, g U ^ 2)
@@ -363,9 +378,9 @@ private theorem mode_odd (x : V) (n : ℕ) (q : ℝ) {g : 𝕌 → ℝ}
   have hs : lineSpin x j (flipAll U) = -lineSpin x j U := signR_ofAdd_mul _
   rw [EdgeMode.majorana, he, hg, hs, EdgeMode.majorana, neg_mul, mul_neg]
 
-/-- **Odd gap bound exponential in the volume.** One can take a chain through all
-`L²` sites. Its end mode has an exact norm and changes the parity. The two-copy
-comparison bounds the odd gap of the torus by the Rayleigh cost of that mode. -/
+/-- **Upper bound on the odd gap.** For `a, b > 0` and `HasOddGap L a b m`, one has
+`m √(∑_{j < L²} (b/a)^(2j)) ≤ 2b (b/a)^(L² − 1)`. The trial function is the edge mode of an open
+chain through all `L²` sites. -/
 theorem oddGap_mul_norm_le (ha : 0 < a) (hb : 0 < b) (h : HasOddGap L a b m) :
     m * √(∑ j ∈ range (L ^ 2), ((b / a) ^ 2) ^ j) ≤ 2 * b * (b / a) ^ (L ^ 2 - 1) := by
   let x : V := 0
@@ -438,9 +453,8 @@ private theorem dominates_flips (ha : 0 ≤ a) (b : ℝ) :
   rw [hc]
   linarith only [mul_le_mul_of_nonneg_right (potential_bounds ha U).1 (hf U)]
 
-/-- **Odd gap lower bound.** There are `(L²)!` shortest flip paths between a
-configuration and its negative. Counting them bounds the gap from below by
-an exponential in the volume. This holds for every bond strength. -/
+/-- **Lower bound on the odd gap.** For `a ≥ 0` and `b > 0` the odd gap on the square of width `L`
+is at least `2 (b + 4a) (b / (e (b + 4a)))^(L²)`. -/
 theorem hasOddGap_exp (L : ℕ) [NeZero L] (ha : 0 ≤ a) (hb : 0 < b) :
     HasOddGap L a b (2 * (b + 4 * a) * (b / (Real.exp 1 * (b + 4 * a))) ^ (L ^ 2)) := by
   intro Λ hΛ f hf

@@ -8,22 +8,33 @@ import LGTLean.Net.GappedVacua
 import LGTLean.Examples.Z2Square.StableLocalOrder
 
 /-!
-# A uniform spectral band for the toric code in two fields
+# Four low levels of the toric code, uniformly in a rectangle of fields
 
-On the entire rectangle `0 ≤ κ ≤ κ₀`, `0 ≤ s ≤ h₀`, including both axes,
-the four lowest energies have exponentially small spread and a gap above them.
-Both rates and the threshold on the side length are independent of the two fields.
+Let `H(κ, s) = κ Σ_e (1 - X_e) - b Σ_p W_p - J Σ_v A_v - s Σ_e Z_e`, with `b = -2β > 0` and
+`J > 0`, be the Hamiltonian of the toric code in two fields on the states of the links of the
+`L × L` torus; its matrix is `-LGT.Z2.fieldMatrix` up to a constant. Let `κ₀ > 0`, and let the
+finite criterion for the exponential decay of the correlations of the dual Ising model hold at
+`(κ₀, β)` (`LGT.GroupElement.HasFiniteCriterion`), which is the case below the critical point of the
+`ℤ₂` gauge theory. We prove that there are `h₀ > 0`, `c > 0` and `L₀` such that for all `L ≥ L₀` and
+all
 
-The input at the origin is the three trace estimates in
-`LGT.Z2.exists_trace_estimate`. Along a straight segment from the origin, the
-two-time covariance of a single link, supplied by
-`LGT.Z2.exists_hasCellCovariance`, controls the variation of the first three
-Gibbs moments through `LGT.TraceSpectrum.abs_thermalVariation_le`.
-The physical Hamiltonian is the negative of `LGT.Z2.fieldMatrix`.
+`0 ≤ κ ≤ κ₀`, `0 ≤ s ≤ h₀`,
 
-The proof uses the finite criterion only at the upper end of the first axis.
-It does not assume continuity of finite-volume spectral projections or any
-uniformity of the constants in a fixed-field spectral theorem.
+the four lowest energies lie in an interval of length `e^{-cL}`, and all others are higher by at
+least `c - e^{-cL}`. The constants do not depend on the fields, and the axes `κ = 0` and `s = 0`
+are included.
+
+At the origin the statement follows from the traces of `e^{-uH}` for `u = L, 2L, 3L`
+(`LGT.Z2.exists_trace_estimate`). Along a straight segment from the origin these traces change
+little, since the correlation of each single link at two distant times is exponentially small
+(`LGT.Z2.exists_hasCellCovariance`, `LGT.TraceSpectrum.abs_thermalVariation_le`). Only the
+criterion at `κ₀` is used.
+
+## Main results
+
+* `LGT.Z2.exists_uniformMatrixLevels_of_criterion`: the levels of the matrix.
+* `LGT.Z2.exists_uniformRectangle_of_criterion`: four orthonormal states.
+* `LGT.Z2.exists_uniformGappedVacua_of_criterion`: the inequalities of quadratic forms.
 -/
 
 open Matrix Finset
@@ -198,10 +209,10 @@ private theorem matrix_levels_of_moments {ι : Type*} [Fintype ι] [DecidableEq 
     rw [← le_sub_iff_add_le, sub_le_iff_le_add, div_le_iff₀ (by positivity : 0 < 2 * T)]
     nlinarith
 
-/-- **Uniform spectral rectangle.** The finite criterion at the upper end of
-the electric axis implies a band of four levels of the physical Hamiltonian
-`-fieldMatrix` on a closed two-dimensional rectangle. The separation
-between the fourth and fifth energies is at least `c - exp (-c L)`. -/
+/-- Let the finite criterion hold at `(κ₀, β)`, `κ₀ > 0`, `β < 0`, and let `J > 0`. There are
+`h₀, c > 0` such that for all large `L` and all `0 ≤ κ ≤ κ₀`, `0 ≤ s ≤ h₀` exactly four
+eigenvalues of `-fieldMatrix` lie in an interval `[E₀, E₀ + e^{-cL}]`, and all others are at least
+`E₀ + c`. -/
 theorem exists_uniformMatrixLevels_of_criterion {κ₀ β J : ℝ} (hκ₀ : 0 < κ₀)
     (hβ : β < 0) (hJ : 0 < J) (h : HasFiniteCriterion κ₀ β) :
     ∃ h₀ > 0, ∃ c > 0, ∃ L₀ : ℕ, ∀ (L : ℕ) [NeZero L], L₀ ≤ L →
@@ -269,9 +280,10 @@ theorem exists_uniformMatrixLevels_of_criterion {κ₀ β J : ℝ} (hκ₀ : 0 <
   change _ ≤ 1 / 400 * q ^ 2
   linarith [sq_nonneg q]
 
-/-- **Four low states on the whole closed rectangle** in the state space
-of the lattice gauge system. The first field can be zero, and the estimates
-are uniform as either field tends to zero. -/
+/-- Under the same hypotheses there are, for all large `L` and all fields with `0 ≤ κ ≤ κ₀` and
+`0 ≤ s ≤ h₀`, four orthonormal eigenstates of the toric code in two fields with energies within
+`e^{-cL}` of a number `E₀`, and all eigenvectors outside of their span have an energy of at least
+`E₀ + c`. The constant `c` does not depend on the fields, which may be zero. -/
 theorem exists_uniformRectangle_of_criterion {κ₀ β J : ℝ} (hκ₀ : 0 < κ₀)
     (hβ : β < 0) (hJ : 0 < J) (h : HasFiniteCriterion κ₀ β) :
     ∃ h₀ > 0, ∃ c > 0, ∃ L₀ : ℕ, ∀ (L : ℕ) [NeZero L], L₀ ≤ L →
@@ -368,9 +380,10 @@ private theorem gappedVacua_of_real_levels {ι : Type*} [Fintype ι] [DecidableE
       simp [Submodule.inner_right_of_mem_orthogonal hmem hy]
     · exact mul_le_mul_of_nonneg_right (hfar _ hi) (sq_nonneg _)
 
-/-- The same uniform band in the complex Euclidean space of link
-configurations, with the energy inequalities on the entire band and its
-orthogonal complement. Its orthonormal basis consists of eigenvectors. -/
+/-- Under the same hypotheses the matrix of the Hamiltonian on the space `ℓ²` of the link
+configurations has, for all large `L` and uniformly in the fields, a four-dimensional span of
+orthonormal eigenvectors on which the energy lies in `[E₀, E₀ + e^{-cL}]`, while it is at least
+`E₀ + c` on the orthogonal complement (`LGT.IsGappedVacua`). -/
 theorem exists_uniformGappedVacua_of_criterion {κ₀ β J : ℝ} (hκ₀ : 0 < κ₀)
     (hβ : β < 0) (hJ : 0 < J) (h : HasFiniteCriterion κ₀ β) :
     ∃ h₀ > 0, ∃ c > 0, ∃ L₀ : ℕ, ∀ (L : ℕ) [NeZero L], L₀ ≤ L →

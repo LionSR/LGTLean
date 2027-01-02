@@ -7,12 +7,41 @@ import LGTLean.Examples.AbelianFlow.LogicalRegisters
 import LGTLean.Examples.AbelianFlow.Dressing
 
 /-!
-# An ancilla-free encoder for the interacting band
+# A circuit that encodes two registers into a low-energy band
 
-The logical input is an arbitrary vector on two links at the same corner.
-All other links start in fixed, normalized product factors. One common
-unitary identifies this input space with the band. A single block circuit
-approximates it on the entire system, in either direction.
+Let `G` be a finite abelian group. The links of the `L × L` torus are the pairs `(v, b)` of a base
+point `v ∈ ℤ_L × ℤ_L` and a direction, horizontal (`false`) or vertical (`true`). The Hilbert space
+has the orthonormal basis of all configurations `g : TorusLink L L → G`; no gauge constraint is
+imposed. `HasDressedCode W a b J h g M` means that `W` is the span of `|G| ^ 2` orthonormal
+low-energy states of `twoFieldMatrix G L a b J h`, that along the whole ray `(t a, b, J, t h)`,
+`0 < t ≤ 1`, the Hamiltonian has `|G| ^ 2` levels in some interval `[e, e + g / 4]` and all others
+at least `e + g` (`HasRayGap` with `s = g / 4`), and that `|a| + |b| + |J| + |h| ≤ M`.
+
+The gates are arbitrary unitaries on sets of links of diameter at most `t`, each of cost one
+(`linkBlocks L t`). The map `input z` takes a state of the two links at the corner `(-1, -1)` to the
+state of all links in which the other links are in fixed states determined by `z`.
+`HasEncoder W z t d n ε` says that a unitary `U` maps the range of `input z` onto `W`, and that
+`‖U - c.op‖ ≤ ε` for a unitary circuit `c` with gates of diameter at most `t`, of depth at most `d`
+with at most `n` gates.
+
+Let `HasDressedCode W a b J h g M`. There is one `z` such that for every `ε > 0` and every
+`r ≥ dressingRadius (g / 4) M ε L`
+
+    HasEncoder W z (44 r) (4 m + 3) (2 m ^ 2 + 3 m + dressingGates L r) ε,    m = passes L r,
+
+where `m` is the number of tiles of width `22 r - 1` across the torus. The circuit first maps the
+registers to the lowest eigenspace at zero fields (`FourierTree.exists_eigen_encoder`) and then
+applies the three layers of `HasDressedCode.dressing`. No additional registers are used.
+
+## Main definitions
+
+* `LGT.AbelianFields.HasEncoder`: an encoder with given resources.
+* `LGT.AbelianFields.passes`, `LGT.AbelianFields.encoderGates`: the number `m` and the number of
+  gates.
+
+## Main results
+
+* `LGT.AbelianFields.HasDressedCode.encoder`: the encoder for every precision.
 -/
 
 open Finset Matrix ManyBody ManyBody.SpectralFlow ManyBody.SpectralFlow.Regional SpectralFilter
@@ -32,8 +61,9 @@ variable {G : Type} [CommGroup G] [Fintype G] [DecidableEq G] {L : ℕ} [NeZero 
 local notation "𝓚" => EuclideanSpace ℂ (TorusLink L L → G)
 local notation "𝓘" => EuclideanSpace ℂ (RegionConfig (fun _ : TorusLink L L ↦ G) (controls L))
 
-/-- Encoding from a specified pair of logical registers and fixed spectators.
-The norm is on the full Hilbert space. -/
+/-- There is a unitary that maps the range of `input z` onto `W` and differs in norm by at most `ε`
+from a unitary circuit with gates of diameter at most `t`, of depth at most `d` with at most `n`
+gates. -/
 def HasEncoder (W : Submodule ℂ 𝓚) (z : TorusLink L L → G) (t d n : ℕ) (ε : ℝ) : Prop :=
   ∃ U ∈ unitary (LinkMatrix G L), (LinearMap.range (input z)).map (toEuclideanLin U) = W ∧
     ∃ c : QuantumCircuit.UnitaryCircuit (linkBlocks L t) (fun _ ↦ G),
@@ -54,14 +84,17 @@ private theorem encode_onto {U : LinkMatrix G L} (hu : U ∈ unitary (LinkMatrix
     exact h f
   · rw [LinearMap.finrank_range_of_inj hi, dim_input, hd]
 
-/-- Number of tiles across the lattice. A diameter budget of 44r permits
-tree tiles of width 22r - 1. -/
+/-- The number `⌊(L - 1) / (22 r - 1)⌋ + 1` of tiles of width `22 r - 1` across the torus. -/
 def passes (L r : ℕ) := chunks L (22 * r - 1)
 
-/-- Gates for the common encoder. The two-site input may itself be prepared
-from a product state with one extra gate. -/
+/-- The bound `2 m ^ 2 + 3 m + dressingGates L r` on the number of gates of the encoder, with
+`m = passes L r`. -/
 def encoderGates (L r : ℕ) := 2 * passes L r ^ 2 + 3 * passes L r + dressingGates L r
 
+/-- Let `W` have dimension `|G| ^ 2`, let `HasDressing S W r ε` hold for the eigenspace `S` of
+`twoFieldMatrix G L 0 b J 0` at `e`, and let `r ≥ 1`. For every `z` whose energy at zero fields is
+`e`, `W` has an encoder with gates of diameter at most `44 r`, depth at most `4 · passes L r + 3`,
+at most `encoderGates L r` gates and the error `ε`. -/
 theorem HasDressing.encoder
     (hD : HasDressing (groundSpace (twoFieldMatrix G L 0 b J 0) e) W r ε)
     (hd : Module.finrank ℂ W = Fintype.card G ^ 2) (hr : 1 ≤ r)
@@ -85,9 +118,11 @@ theorem HasDressing.encoder
   · rw [op_comp, op_adjoint, ← Matrix.sub_mul, CStarRing.norm_mul_mem_unitary _ hv]
     exact he
 
-/-- **The interacting encoder.** The product factors can be fixed once and
-for all precisions. The approximate circuit and the exact identification of
-logical coordinates with the band may depend on the requested scale. -/
+/-- **An encoder for every precision.** Let `HasDressedCode W a b J h g M`. There is a `z`, hence a
+choice of the fixed states on the other links, such that for every `ε > 0` and every
+`r ≥ dressingRadius (g / 4) M ε L` the subspace `W` has an encoder from the two corner links with
+gates of diameter at most `44 r`, depth at most `4 · passes L r + 3`, at most `encoderGates L r`
+gates and the error `ε`. -/
 theorem HasDressedCode.encoder (hW : HasDressedCode W a b J h g M) :
     ∃ z : TorusLink L L → G, ∀ ε : ℝ, 0 < ε → ∀ r ≥ dressingRadius (g / 4) M ε L,
       HasEncoder W z (44 * r) (4 * passes L r + 3) (encoderGates L r) ε := by

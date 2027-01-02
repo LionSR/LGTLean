@@ -7,13 +7,32 @@ import LGTLean.Net.Winding.Counting
 import Mathlib.Analysis.InnerProductSpace.Spectrum
 
 /-!
-# Counting actual even excitations of a finite Hamiltonian
+# From the counting inequality to eigenstates of a Hamiltonian
 
-Restrict the Hamiltonian to vectors invariant under the global flip.
-The spectral theorem gives the window estimate used for the twisted
-orbit. Only one vector in the window can be the ground state. All
-remaining vectors are counted with multiplicity, including accidental
-degeneracies.
+Let `H` be a symmetric operator on `ℓ²(Ω)`, `Ω` a finite set of spin configurations, which
+commutes with the global flip `U` and has a simple lowest eigenvalue `E` with eigenvector `ψ`,
+`ψ ∘ U = ψ`. Suppose that for every function `f`
+
+`Re ⟨f ψ, H f ψ⟩ - E ‖f ψ‖² ≤ b flipForm ψ τ f`,
+
+with `flipForm ψ τ f = ∑_{a,x} |ψ(x)| |ψ(τ_a x)| |f(τ_a x) - f(x)|²` and the single spin flips
+`τ_a`. These properties are the structure `IsFlipHamiltonian H ψ U τ b E`.
+
+Restrict `H` to the vectors invariant under `U` and take an orthonormal basis of eigenvectors.
+Those with eigenvalue at most `E + u` satisfy the estimate `LGT.Winding.WindowTest`, for which
+lower bounds on the number of vectors are available. Only one of them can be the ground state.
+Thus every lower bound `C` on the number of vectors in such a family gives at least `C - 1`
+orthonormal eigenvectors, invariant under `U`, with eigenvalues in `(E, E + u]`. Eigenvalues are
+counted with multiplicity.
+
+## Main definitions
+
+* `LGT.Winding.IsFlipHamiltonian`: the hypotheses on `H`.
+
+## Main results
+
+* `LGT.Winding.IsFlipHamiltonian.exists_window`: the eigenvectors up to `E + u`.
+* `LGT.Winding.IsFlipHamiltonian.exists_excitations`: the excited eigenvectors.
 -/
 
 open Finset
@@ -27,19 +46,29 @@ variable {Ω ι : Type*} [Fintype Ω] [Fintype ι]
   {ψ : EuclideanSpace ℂ Ω} {U : Ω → Ω} {τ : ι → Ω → Ω}
   {H : Module.End ℂ (EuclideanSpace ℂ Ω)} {b E u : ℝ}
 
-/-- The symmetric Hamiltonian, its simple ground energy, and the upper
-bound on the energy form after division by the ground state. The coefficient
-b includes the factor one half from summing over both directions of a flip. -/
+/-- A symmetric operator `H` on `ℓ²(Ω)` that preserves the vectors invariant under the global flip
+`U`, with simple lowest eigenvalue `E` and eigenvector `ψ` invariant under `U`, such that
+`Re ⟨f ψ, H f ψ⟩ - E ‖f ψ‖² ≤ b flipForm ψ τ f` for every function `f`. For a transverse field of
+strength `h`, `b = h/2`, because the form sums over both directions of a flip. -/
 structure IsFlipHamiltonian (H : Module.End ℂ (EuclideanSpace ℂ Ω))
     (ψ : EuclideanSpace ℂ Ω) (U : Ω → Ω) (τ : ι → Ω → Ω) (b E : ℝ) : Prop where
+  /-- The operator `H` is symmetric. -/
   symmetric : H.IsSymmetric
+  /-- The operator `H` preserves the vectors invariant under the global flip. -/
   invariant : ∀ y : EuclideanSpace ℂ Ω, (∀ x, y (U x) = y x) → ∀ x, H y (U x) = H y x
+  /-- The vector `ψ` is invariant under the global flip. -/
   even : ∀ x, ψ (U x) = ψ x
+  /-- The vector `ψ` is an eigenvector with eigenvalue `E`. -/
   ground : H ψ = (E : ℂ) • ψ
+  /-- No eigenvalue is below `E`. -/
   minimum : ∀ (y : EuclideanSpace ℂ Ω) (e : ℝ), y ≠ 0 → H y = (e : ℂ) • y → E ≤ e
+  /-- The eigenvalue `E` is simple. -/
   simple : ∀ y, H y = (E : ℂ) • y → ∃ c : ℂ, y = c • ψ
+  /-- The energy of `f ψ` above `E` is bounded by `b flipForm ψ τ f`. -/
   form : ∀ f, (⟪trial ψ f, H (trial ψ f)⟫_ℂ).re - E * ‖trial ψ f‖ ^ 2 ≤ b * flipForm ψ τ f
 
+/-- For a symmetric operator `A` with orthonormal eigenbasis `v_i` and eigenvalues `e_i`,
+`Re ⟨x, A x⟩ = ∑_i e_i |⟨v_i, x⟩|²`. -/
 theorem spectral_expectation {V J : Type*} [NormedAddCommGroup V] [InnerProductSpace ℂ V]
     [Fintype J] {A : Module.End ℂ V} (hA : A.IsSymmetric) (v : OrthonormalBasis J ℂ V)
     (e : J → ℝ) (hv : ∀ i, A (v i) = (e i : ℂ) • v i) (x : V) :
@@ -72,7 +101,8 @@ namespace IsFlipHamiltonian
 variable (A : IsFlipHamiltonian H ψ U τ b E)
 
 include A in
-/-- The window, including the ground level. -/
+/-- For every real `u` there is an orthonormal family of eigenvectors of `H`, invariant under `U`,
+with eigenvalues in `[E, E + u]`, that satisfies the estimate `WindowTest` at the width `u`. -/
 theorem exists_window (u : ℝ) :
     ∃ (m : ℕ) (v : Fin m → EuclideanSpace ℂ Ω) (e : Fin m → ℝ),
       WindowTest ψ U τ b u v ∧ Orthonormal ℂ v ∧
@@ -117,9 +147,9 @@ theorem exists_window (u : ℝ) :
 
 
 include A in
-/-- Removing the ground state costs at most one dimension. Every lower
-bound on the size of a test family therefore gives a count in the half-open
-interval of excited energies. -/
+/-- If every family satisfying `WindowTest` at the width `u` has at least `C` members, then `H`
+has `m ≥ C - 1` orthonormal eigenvectors, invariant under `U`, with eigenvalues in the half-open
+interval `(E, E + u]`. -/
 theorem exists_excitations {C : ℝ} (hn : ‖ψ‖ = 1)
     (hc : ∀ (m : ℕ) (v : Fin m → EuclideanSpace ℂ Ω), WindowTest ψ U τ b u v → C ≤ m) :
     ∃ (m : ℕ) (v : Fin m → EuclideanSpace ℂ Ω) (e : Fin m → ℝ),

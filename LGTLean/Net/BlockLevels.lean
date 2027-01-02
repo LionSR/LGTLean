@@ -30,7 +30,7 @@ Source: Bañuls, Cichy, Cirac, Jansen and Kühn, arXiv:1611.00705, supplement, l
 * `ManyBody.exists_isLeast_levels` — a symmetric operator has a lowest level in every nonzero
   invariant subspace.
 * `ManyBody.isLeast_levels_add_smul_iff` — **the lowest level of a block**.
-* `ManyBody.crossing_eq`, `ManyBody.lt_iff_lt_crossing` — **the crossing point**.
+* `ManyBody.blockEnergy_eq_iff`, `ManyBody.blockEnergy_lt_iff` — **the crossing point**.
 * `ManyBody.crossing_of_values` — the crossing point from one value in each block.
 * `ManyBody.abs_crossing_sub_le`, `ManyBody.exists_abs_crossing_sub_eq` — the error.
 -/

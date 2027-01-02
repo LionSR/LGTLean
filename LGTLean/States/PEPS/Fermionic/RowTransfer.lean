@@ -11,9 +11,10 @@ import LGTLean.States.PEPS.Fermionic.Unroll
 
 A gauged fermionic projected entangled pair state on the cyclic cover of a lattice `Γ`, for example
 a state on the torus with rows `Γ` (`LGTLean/States/PEPS/Fermionic/Unroll.lean`), has the norm
-`⟨ψ(𝒢)|ψ(𝒢)⟩ = dim · Tr(Π 𝒯_0(𝒢_0) ⋯ 𝒯_{N-1}(𝒢_{N-1}))` in a background field `𝒢`. The gauge
-field of a row occurs in one of the factors only, so the integral over the gauge field, with the
-Haar measure of a compact group on every link, is taken row by row.
+`⟨ψ(𝒢)|ψ(𝒢)⟩ = dim · Tr(Π 𝒯_0(𝒢_0) ⋯ 𝒯_{N-1}(𝒢_{N-1}))` in a background field `𝒢`, with
+`dim = 2^{N m}` for `m` fermionic modes, physical and virtual, in a row. The gauge field of a row
+occurs in one of the factors only, so the integral over the gauge field, with the Haar measure of a
+compact group on every link, is taken row by row.
 
 * **The averaged row operator** `Φ̄ = ∫ D𝒢 𝒯(𝒢)` (`LGT.FermionicPEPS.averagedRow`). The norm of the
   gauged state is `dim · Tr(Π Φ̄_0 ⋯ Φ̄_{N-1})` (`LGT.FermionicPEPS.integral_fockInner_unroll`), for

@@ -9,10 +9,18 @@ import Mathlib.Analysis.InnerProductSpace.Spectrum
 /-!
 # The cubic operator labels the states of a trivalent `SU(3)` vertex
 
-The kets of a sector form a chain, and the cubic operator `X` acts on it by a three-term formula
-(`LGT.SU3Vertex.cubicOperator_ket`) whose coefficients do not vanish between two kets of the
-sector. So the spectrum of `X` in a sector is nondegenerate, and its eigenvectors are given by a
-three-term recurrence.
+The naive loop-string-hadron kets `ket n s t` of a trivalent `SU(3)` vertex have `n_IJ` directed
+links from the leg `I` to the leg `J ≠ I` and `t` unpaired determinants of species `s`, and a sector
+`sector w` is the span of the kets with given numbers of bosons of each species on each leg. Two
+kets of a sector differ by replacing circuits `0 → 1 → 2 → 0` by reverse circuits. So the kets of a
+sector form a chain: for `a * b * c = 0` its members are `chainKet s t a b c d e f i`, with
+`a + i, b + i, c + i` links of the circuit and `d - i, e - i, f - i` links of the reverse circuit,
+`0 ≤ i ≤ min(d, e, f)`.
+
+The cubic operator `X` (`cubicOperator`) acts on the chain by a three-term formula
+(`LGT.SU3Vertex.cubicOperator_ket`) whose off-diagonal coefficients do not vanish between two kets
+of the sector. So the spectrum of `X` in a sector is nondegenerate, and its eigenvectors are given
+by a three-term recurrence.
 
 Kadam, Naskar, Raychowdhury and Stryker, arXiv:2407.19181v2, lines 687–691, ask for a Hermitian
 operator that commutes with all `P_I` and `Q_I`, has a nondegenerate spectrum in every sector, and
@@ -21,19 +29,23 @@ That its eigenvalues on the multiplicity space of a tensor product are distinct 
 Pluhař, Smirnov and Tolstoy, J. Phys. A 19 (1986) 21, as cited in Crampé, Poulain d'Andecy and
 Vinet, arXiv:2110.03521v1, lines 346–350. The statement here is for the naive kets of the vertex.
 
+The naive kets are linearly independent because evaluation at a suitable one-parameter family of
+configurations maps the `i`-th ket to `r ^ (a + i)`.
+
 ## Main definitions
 
-* `LGT.SU3Vertex.chainKet` — the kets of a sector, numbered from an end of the chain.
+* `LGT.SU3Vertex.chainKet`: the kets of a sector, numbered from an end of the chain.
+* `LGT.SU3Vertex.chainLength`: the number of steps of the chain.
 
 ## Main results
 
-* `LGT.SU3Vertex.finrank_sector_inf_cubic_eigenspace_le_one` — **the spectrum of the cubic operator
+* `LGT.SU3Vertex.finrank_sector_inf_cubic_eigenspace_le_one`: **the spectrum of the cubic operator
   is nondegenerate in every sector.**
-* `LGT.SU3Vertex.exists_orthonormal_cubic` — **every sector has an orthonormal basis of
-  eigenvectors with distinct real eigenvalues.**
-* `LGT.SU3Vertex.finrank_sector` — the dimension of a sector.
-* `LGT.SU3Vertex.linearIndependent_chainKet` — the naive kets of a sector are linearly independent.
-* `LGT.SU3Vertex.cubicOperator_sum_chainKet` — the recurrence for the eigenvectors.
+* `LGT.SU3Vertex.exists_orthonormal_cubic`: **every sector has an orthonormal basis of eigenvectors
+  with distinct real eigenvalues.**
+* `LGT.SU3Vertex.finrank_sector`: the dimension of a sector is `min(d, e, f) + 1`.
+* `LGT.SU3Vertex.linearIndependent_chainKet`: the naive kets of a sector are linearly independent.
+* `LGT.SU3Vertex.cubicOperator_sum_chainKet`: the recurrence for the eigenvectors.
 -/
 
 open MvPolynomial
@@ -47,14 +59,16 @@ namespace SU3Vertex
 
 /-! ### The chain of a sector -/
 
-/-- The `i`-th ket of the chain that starts at the quanta `a, b, c, d, e, f`. -/
+/-- The `i`-th ket of the chain that starts at the numbers of links
+`n_01, n_12, n_20, n_10, n_21, n_02 = a, b, c, d, e, f`: the first three are raised and the last
+three lowered by `i`. -/
 def chainKet (s : Bool) (t a b c d e f i : ℕ) : Fock :=
   ket (quanta (a + i) (b + i) (c + i) (d - i) (e - i) (f - i)) s t
 
-/-- The length of the chain. -/
+/-- The number `min(d, e, f)` of steps of the chain, which has `chainLength d e f + 1` kets. -/
 def chainLength (d e f : ℕ) : ℕ := min d (min e f)
 
-/-- Two kets of the same sector are neighbours of some order. -/
+/-- A ket with the same labels as the first ket of a chain is one of the kets of the chain. -/
 theorem quanta_of_label_eq {s s' : Bool} {t t' a b c d e f : ℕ} {n : Fin 3 → Fin 3 → ℕ}
     (h0 : a * b * c = 0) (hl : label n s' t' = label (quanta a b c d e f) s t) :
     ∃ i ≤ chainLength d e f, ket n s' t' = chainKet s t a b c d e f i := by
@@ -83,7 +97,7 @@ theorem quanta_of_label_eq {s s' : Bool} {t t' a b c d e f : ℕ} {n : Fin 3 →
   · rw [hk, ket_eq_quanta, chainKet]
     congr 2 <;> omega
 
-/-- Every nonzero sector is the span of a chain. -/
+/-- Every nonzero sector contains a ket with `a * b * c = 0`, the first ket of a chain. -/
 theorem exists_chain {w : Bool × Fin 3 → ℕ} (hw : sector w ≠ ⊥) :
     ∃ s t a b c d e f, a * b * c = 0 ∧ label (quanta a b c d e f) s t = w := by
   obtain ⟨n, s, t, rfl⟩ := exists_label_of_sector_ne_bot hw
@@ -100,6 +114,7 @@ theorem exists_chain {w : Bool × Fin 3 → ℕ} (hw : sector w ≠ ⊥) :
     funext ⟨r, I⟩
     cases r <;> fin_cases I <;> simp [label, he, quanta] <;> omega
 
+/-- All kets of a chain have the same labels. -/
 theorem label_chain (s : Bool) (t a b c d e f : ℕ) {i : ℕ} (hi : i ≤ chainLength d e f) :
     label (quanta (a + i) (b + i) (c + i) (d - i) (e - i) (f - i)) s t =
       label (quanta a b c d e f) s t := by
@@ -113,7 +128,7 @@ theorem chainKet_mem_sector (s : Bool) (t a b c d e f : ℕ) {i : ℕ} (hi : i �
     chainKet s t a b c d e f i ∈ sector (label (quanta a b c d e f) s t) :=
   Submodule.subset_span ⟨_, s, t, label_chain s t a b c d e f hi, rfl⟩
 
-/-- The sector is the span of its chain. -/
+/-- The sector of the first ket of a chain is the span of the kets of the chain. -/
 theorem sector_eq_span_chain (s : Bool) (t : ℕ) {a b c : ℕ} (d e f : ℕ) (h0 : a * b * c = 0) :
     sector (label (quanta a b c d e f) s t) =
       Submodule.span ℂ (Set.range fun i : Fin (chainLength d e f + 1) ↦
@@ -127,19 +142,22 @@ theorem sector_eq_span_chain (s : Bool) (t : ℕ) {a b c : ℕ} (d e f : ℕ) (h
 
 /-! ### The action on the chain -/
 
-/-- The diagonal coefficients on the chain. -/
+/-- The diagonal coefficient of the cubic operator on the `i`-th ket of the chain. -/
 def chainDiagonal (t a b c d e f i : ℕ) : ℂ :=
   diagonalCoefficient ((a + i : ℕ) : ℂ) ((b + i : ℕ) : ℂ) ((c + i : ℕ) : ℂ) ((d - i : ℕ) : ℂ)
     ((e - i : ℕ) : ℂ) ((f - i : ℕ) : ℂ) t
 
-/-- The coefficient of the previous ket of the chain, without its sign. -/
+/-- The number `4 (a + i) (b + i) (c + i)`. The cubic operator maps the `i`-th ket to a combination
+in which the previous ket has the coefficient `-chainLower a b c i`. -/
 def chainLower (a b c i : ℕ) : ℂ :=
   4 * (((a + i : ℕ) : ℂ) * ((b + i : ℕ) : ℂ) * ((c + i : ℕ) : ℂ))
 
-/-- The coefficient of the next ket of the chain. -/
+/-- The number `4 (d - i) (e - i) (f - i)`, the coefficient of the next ket of the chain in the
+image of the `i`-th ket under the cubic operator. -/
 def chainUpper (d e f i : ℕ) : ℂ :=
   4 * (((d - i : ℕ) : ℂ) * ((e - i : ℕ) : ℂ) * ((f - i : ℕ) : ℂ))
 
+/-- The coefficient of the next ket does not vanish before the end of the chain. -/
 theorem chainUpper_ne_zero {d e f i : ℕ} (hi : i < chainLength d e f) :
     chainUpper d e f i ≠ 0 := by
   simp only [chainLength, lt_min_iff] at hi
@@ -154,6 +172,7 @@ theorem chainLower_zero {a b c : ℕ} (h0 : a * b * c = 0) : chainLower a b c 0 
   have : ((a : ℂ) * b * c) = 0 := by exact_mod_cast h0
   simp [chainLower, this]
 
+/-- The three-term action of the cubic operator on the kets of a chain after the first. -/
 theorem cubicOperator_chainKet_succ (s : Bool) (t a b c d e f : ℕ) {i : ℕ}
     (hi : i + 1 ≤ chainLength d e f) :
     cubicOperator (chainKet s t a b c d e f (i + 1)) =
@@ -168,6 +187,7 @@ theorem cubicOperator_chainKet_succ (s : Bool) (t a b c d e f : ℕ) {i : ℕ}
   rw [chainKet, cubicOperator_ket, h1]
   rfl
 
+/-- The two-term action of the cubic operator on the first ket of a chain. -/
 theorem cubicOperator_chainKet_zero (s : Bool) (t : ℕ) {a b c : ℕ} (d e f : ℕ)
     (h0 : a * b * c = 0) :
     cubicOperator (chainKet s t a b c d e f 0) =
@@ -344,8 +364,9 @@ theorem exists_orthonormal_cubic (w : Bool × Fin 3 → ℕ) :
 
 /-! ### Linear independence of the naive kets -/
 
-/-- Evaluation at the point where the species `s` is the identity matrix and the other species has
-zero diagonal and the entry `r` for the pairing `ℓ₁₂`, and otherwise `1`. -/
+/-- Evaluation at the point where the matrix of the species `s` is the identity and the other
+species is such that the pairing `N_01` has the value `r`, the other pairings `N_IJ`, `I ≠ J`, have
+the value `1`, and the traces `N_II` vanish. -/
 def evalChain (s : Bool) (r : ℂ) : Fock →ₐ[ℂ] ℂ :=
   aeval fun m ↦ if m.1 = s then (if m.2.1 = m.2.2 then 1 else 0) else
     if m.2.1 = m.2.2 then 0 else
@@ -364,6 +385,8 @@ theorem evalChain_eq_zero_of_mem (s : Bool) (r : ℂ) {p : Fock} (hp : p ∈ tra
     rw [evalChain_pair, ite_eq_left rfl]
   exact h hp
 
+/-- The evaluation `evalChain s r` maps a ket with `n_01` links `0 → 1` and unpaired determinants of
+species `s` to `r ^ n_01`. -/
 theorem evalChain_ket (s : Bool) (r : ℂ) (n : Fin 3 → Fin 3 → ℕ) (t : ℕ) :
     evalChain s r (ket n s t) = r ^ n 0 1 := by
   have h := evalChain_eq_zero_of_mem s r (ket_sub_mem n s t)
@@ -399,7 +422,7 @@ theorem linearIndependent_chainKet (s : Bool) (t a b c d e f : ℕ) :
     exact Finsupp.single_eq_of_ne fun h' ↦ hj (Fin.ext (Nat.add_left_cancel h').symm)
   · simp
 
-/-- **The dimension of a sector** is the number of kets of its chain. -/
+/-- **The dimension of a sector** is the number `min(d, e, f) + 1` of kets of its chain. -/
 theorem finrank_sector (s : Bool) (t : ℕ) {a b c : ℕ} (d e f : ℕ) (h0 : a * b * c = 0) :
     Module.finrank ℂ (sector (label (quanta a b c d e f) s t)) = min d (min e f) + 1 := by
   rw [sector_eq_span_chain s t d e f h0,

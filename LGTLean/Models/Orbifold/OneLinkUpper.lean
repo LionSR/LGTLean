@@ -6,12 +6,32 @@ Authors: LGTLean contributors
 import LGTLean.Models.Orbifold.OneLinkLower
 
 /-!
-# One `U(1)` orbifold link: trial functions
+# One `U(1)` orbifold link: the lowest level is `O(m)`
 
-The upper bound of the levels. A function supported near the circle shows that the level of angular
-momentum zero is `O(m)`. A nearly optimal function `f` of angular momentum zero is cut off near the
-circle, with a localization error `O(1 / m)`, and multiplied by the phase `(z / |z|)^ℓ`, which adds
-the energy `ℓ² / (2 |z|²)`.
+For `H = -½ Δ + (m² / 8) (|z|² - 1)²` on functions of `z ∈ ℂ`, the Hamiltonian of one orbifold link
+with gauge group `U(1)`, `level m 0` is the infimum of the Rayleigh quotients of `H` over the
+rotation-invariant compactly supported `C¹` functions (`OneLinkForm.lean`). There is a constant `K`
+with
+
+  `level m 0 ≤ K m` for all `m ≥ 1`.
+
+The trial function is `T(m (|z|² - 1)²)` for a smooth cutoff `T` with `T(s) = 1` for `s ≤ 1/4` and
+`T(s) = 0` for `s ≥ 1/2`. It is supported where `| |z|² - 1 | ≤ m^(-1/2)`, its squared norm is at
+least `π m^(-1/2)`, and both energy densities are `O(m)` on a set of area `2 π m^(-1/2)`.
+
+The file also proves the localization formula: for real functions with `A² + B² = 1`,
+`|∇(A f)|² + |∇(B f)|² = |∇f|² + (|∇A|² + |∇B|²) |f|²`. Both results enter the upper bound of the
+levels of angular momentum `ℓ` in `OneLinkRotor.lean`.
+
+## Main definitions
+
+* `LGT.Orbifold.OneLink.defect₁`, `LGT.Orbifold.OneLink.cut`: the functions `|z|² - 1` and `T`.
+* `LGT.Orbifold.OneLink.annular`: the trial function.
+
+## Main results
+
+* `LGT.Orbifold.OneLink.exists_level_zero_le`: the bound `level m 0 ≤ K m`.
+* `LGT.Orbifold.OneLink.gradSq_localization`: the localization formula.
 -/
 
 open MeasureTheory Set Filter Topology
@@ -30,7 +50,7 @@ def defect₁ (z : ℂ) : ℝ := ‖z‖ ^ 2 - 1
 theorem contDiff_defect₁ {k : WithTop ℕ∞} : ContDiff ℝ k defect₁ :=
   (contDiff_id.norm_sq ℝ).sub contDiff_const
 
-/-- The cutoff `T(s) = 1` for `s ≤ 1/4` and `0` for `s ≥ 1/2`. -/
+/-- A smooth cutoff `T` with `T(s) = 1` for `s ≤ 1/4` and `T(s) = 0` for `s ≥ 1/2`. -/
 def cut (s : ℝ) : ℝ := Real.smoothTransition (2 - 4 * s)
 
 theorem cut_eq_one {s : ℝ} (h : s ≤ 1 / 4) : cut s = 1 :=
@@ -42,7 +62,7 @@ theorem cut_eq_zero {s : ℝ} (h : 1 / 2 ≤ s) : cut s = 0 :=
 theorem contDiff_cut {k : ℕ∞} : ContDiff ℝ k cut :=
   Real.smoothTransition.contDiff.comp (contDiff_const.sub (contDiff_const.mul contDiff_id))
 
-/-- The volume of the annulus `| |z|² - 1 | ≤ δ`. -/
+/-- The area of the annulus `| |z|² - 1 | ≤ δ` is `2 π δ`, for `0 ≤ δ ≤ 1`. -/
 theorem volume_annulus {δ : ℝ} (h0 : 0 ≤ δ) (h1 : δ ≤ 1) :
     volume.real {z : ℂ | |defect₁ z| ≤ δ} = 2 * Real.pi * δ := by
   have hs : {z : ℂ | |defect₁ z| ≤ δ} =
@@ -70,7 +90,8 @@ theorem volume_annulus {δ : ℝ} (h0 : 0 ≤ δ) (h1 : δ ≤ 1) :
     (hb _ (by linarith)).1, (hb _ (by linarith)).2]
   ring
 
-/-- The gradient of a real function of `(|z|² - 1)²`. -/
+/-- The derivative of `z ↦ h(m (|z|² - 1)²)` in the direction `v` is
+`h'(m (|z|² - 1)²) · 2 m (|z|² - 1) · 2 ⟨z, v⟩`. -/
 theorem fderiv_radial {h : ℝ → ℝ} (hh : ContDiff ℝ 1 h) (m : ℝ) (z v : ℂ) :
     fderiv ℝ (fun z ↦ ((h (m * defect₁ z ^ 2) : ℝ) : ℂ)) z v =
       ((deriv h (m * defect₁ z ^ 2) * (m * (2 * defect₁ z * (2 * inner ℝ z v))) : ℝ) : ℂ) := by
@@ -86,6 +107,8 @@ theorem fderiv_radial {h : ℝ → ℝ} (hh : ContDiff ℝ 1 h) (m : ℝ) (z v :
   simp
   ring
 
+/-- The squared gradient of `z ↦ h(m (|z|² - 1)²)` is
+`16 m² h'(m (|z|² - 1)²)² (|z|² - 1)² |z|²`. -/
 theorem gradSq_radial {h : ℝ → ℝ} (hh : ContDiff ℝ 1 h) (m : ℝ) (z : ℂ) :
     gradSq (fun z ↦ ((h (m * defect₁ z ^ 2) : ℝ) : ℂ)) z =
       16 * m ^ 2 * deriv h (m * defect₁ z ^ 2) ^ 2 * defect₁ z ^ 2 * ‖z‖ ^ 2 := by
@@ -98,7 +121,7 @@ theorem gradSq_radial {h : ℝ → ℝ} (hh : ContDiff ℝ 1 h) (m : ℝ) (z : �
 
 /-! ### The level of angular momentum zero is `O(m)` -/
 
-/-- The derivative of the cutoff is bounded and vanishes beyond `1 / 2`. -/
+/-- The derivative of the cutoff `T` is bounded on `[0, ∞)`. -/
 theorem exists_deriv_cut_bound : ∃ B : ℝ, 0 ≤ B ∧ ∀ s, 0 ≤ s → |deriv cut s| ≤ B := by
   have hc : Continuous (deriv cut) := (contDiff_cut (k := 1)).continuous_deriv le_rfl
   obtain ⟨B, hB⟩ := (isCompact_Icc (a := (0 : ℝ)) (b := 1)).exists_bound_of_continuousOn
@@ -118,7 +141,7 @@ theorem deriv_cut_eq_zero {s : ℝ} (h : 1 / 2 < s) : deriv cut s = 0 := by
   rw [this.deriv_eq]
   simp
 
-/-- A trial function supported in an annulus of width `m^(-1/2)`. -/
+/-- The trial function `T(m (|z|² - 1)²)`, supported in the annulus `| |z|² - 1 | ≤ m^(-1/2)`. -/
 def annular (m : ℝ) (z : ℂ) : ℂ := ((cut (m * defect₁ z ^ 2) : ℝ) : ℂ)
 
 theorem isTrial_annular {m : ℝ} (hm : 1 ≤ m) : IsTrial 0 (annular m) where
@@ -131,6 +154,8 @@ theorem isTrial_annular {m : ℝ} (hm : 1 ≤ m) : IsTrial 0 (annular m) where
     rw [annular, cut_eq_zero (by nlinarith), Complex.ofReal_zero]
   equivariant w z hw := by simp [annular, defect₁, hw]
 
+/-- **The lowest level of angular momentum zero is `O(m)`**: there is `K ≥ 0` such that, for all
+`m ≥ 1`, the trial function `annular m` is not zero and `level m 0 ≤ K m`. -/
 theorem exists_level_zero_le : ∃ K : ℝ, 0 ≤ K ∧ ∀ m : ℝ, 1 ≤ m →
     0 < normSq (annular m) ∧ level m 0 ≤ K * m := by
   obtain ⟨B, hB0, hB⟩ := exists_deriv_cut_bound
@@ -227,7 +252,8 @@ theorem exists_level_zero_le : ∃ K : ℝ, 0 ≤ K ∧ ∀ m : ℝ, 1 ≤ m →
 
 /-! ### Localization -/
 
-/-- The localization formula, pointwise. -/
+/-- **The localization formula**: for real `C¹` functions with `A² + B² = 1` and a `C¹` function
+`f`, `|∇(A f)|² + |∇(B f)|² = |∇f|² + (|∇A|² + |∇B|²) |f|²`. -/
 theorem gradSq_localization {A B : ℂ → ℝ} (hA : ContDiff ℝ 1 A) (hB : ContDiff ℝ 1 B)
     (hAB : ∀ z, A z ^ 2 + B z ^ 2 = 1) (hf : ContDiff ℝ 1 f) (z : ℂ) :
     gradSq (fun z ↦ (A z : ℂ) * f z) z + gradSq (fun z ↦ (B z : ℂ) * f z) z =

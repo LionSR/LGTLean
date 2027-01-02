@@ -6,14 +6,36 @@ Authors: LGTLean contributors
 import LGTLean.Gauge.PhaseRouting
 
 /-!
-# Consecutive blocks and their incident updates
+# A block factorization of the entropy for phases on a graph
 
-Partition the spanning order into blocks of size between `k` and `2 k`
-by merging the terminal remainder into the last block. Integrating the
-internal links leaves an ordered chain and the original links. An update
-of any of these remaining coordinates can be localized to two adjacent
-blocks in the augmented graph, even when their positions in the order
-are far apart.
+Let `Λ` be a finite graph with a phase `x e ∈ U(1)` on each link, and let
+`φ v = Q v · ∏ x_out / ∏ x_in` at each vertex, with fixed `Q v`. The density is `∏_v w (φ v)` with
+respect to the product of Haar measures, where `e^{-β a(z)} ≤ w z ≤ b e^{-β a(z)}` and `a ≥ 0`
+(`PhaseBounds a w β b`). `BlockEntropy I U K` means `Ent F ≤ K ∑_{i ∈ I} E Ent_{U i} F` for all `F`,
+where `Ent_{U i}` is the entropy in the links of `U i` with the others fixed.
+
+The theorem `phase_block_entropy`: let `Λ` be connected with degrees at most `d`, `1 ≤ k ≤ |V|`, and
+`2k a(e^{it}) ≤ s` for `|t| ≤ 2π/k`. Then `BlockEntropy I U K` holds with connected sets `U i` of at
+most `3(4k + 1)` links, each link in at most `3(2kd + 4)` of them, and `K` depending only on `k`,
+`d`, `b`, `β s` and the Haar measure of a small arc, not on `|V|`.
+
+The vertices are numbered such that consecutive ones are at distance at most three
+(`SpanningOrder`), and auxiliary links between consecutive vertices are added (`O.augmented`). The
+numbers are divided into consecutive blocks of `k` to `2k` vertices (`Grouping`). Averaging over the
+auxiliary links inside a block bounds its factor from both sides (`Patch.average`), because a phase
+can be spread evenly over at least `k` vertices. The remaining factors form a chain of blocks, for
+which the entropy factorizes, and the auxiliary links are then replaced by paths of `Λ`
+(`LGTLean/Gauge/PhaseRouting.lean`).
+
+## Main definitions
+
+* `LGT.Lattice.SpanningOrder.Grouping`, `LGT.Lattice.phaseFactor`, `LGT.Lattice.phaseArc`,
+  `LGT.Lattice.blockRatio`.
+
+## Main results
+
+* `LGT.Lattice.Patch.average`, `LGT.Lattice.SpanningOrder.Grouping.blockEntropy`,
+  `LGT.Lattice.phase_block_entropy`.
 -/
 
 noncomputable section
@@ -26,6 +48,8 @@ open AngleModel HeatBath
 
 variable {V E : Type*} {Λ : Lattice V E}
 
+/-- The union of two connected patches and a link from the first to the second is a connected patch.
+-/
 theorem Patch.join [DecidableEq V] [DecidableEq E] {S U : Finset V} {T R : Finset E}
     (h : Λ.Patch S T) (g : Λ.Patch U R) {e : E} (hs : Λ.src e ∈ S) (hu : Λ.dst e ∈ U) :
     Λ.Patch (S ∪ U) (insert e (T ∪ R)) := by
@@ -50,24 +74,30 @@ variable [Fintype V] [DecidableEq E] {O : Λ.SpanningOrder}
 
 local notation "X" => E ⊕ Fin (Fintype.card V - 1)
 
-/-- A target block width in the admissible range. -/
+/-- The size `k` of the blocks into which the numbered vertices are divided, with `1 ≤ k ≤ |V|`. -/
 structure Grouping (O : Λ.SpanningOrder) where
+  /-- The size of the blocks; the last block may have up to `2k - 1` vertices. -/
   k : ℕ
+  /-- The blocks are not empty. -/
   pos : 0 < k
+  /-- There is at least one full block. -/
   fits : k ≤ Fintype.card V
 
 namespace Grouping
 
 variable (g : O.Grouping)
 
-/-- Labels of actual blocks. -/
+/-- The labels `0, …, ⌊|V|/k⌋ - 1` of the blocks. -/
 def labels : Finset ℕ := range (Fintype.card V / g.k)
 
-/-- The last label also receives the remainder. -/
+/-- The label of the block that contains the vertex with the number `n`: `⌊n/k⌋`, but the last label
+for the remainder. -/
 def index (n : ℕ) := min (n / g.k) (Fintype.card V / g.k - 1)
 
+/-- The label of the block of the vertex `v`. -/
 def label (v : V) := g.index (O.rank v)
 
+/-- The vertices of the block `i`. -/
 def sites (i : ℕ) : Finset V := univ.filter (fun v ↦ g.label v = i)
 
 theorem label_mem (v : V) : g.label v ∈ g.labels := by
@@ -90,6 +120,7 @@ private theorem index_step (n : ℕ) : g.index (n + 1) ≤ g.index n + 1 := by
   unfold index
   omega
 
+/-- Each block has at least `k` vertices. -/
 theorem sites_lower {i : ℕ} (hi : i ∈ g.labels) : g.k ≤ #(g.sites i) := by
   have hn : (i + 1) * g.k ≤ Fintype.card V :=
     (Nat.le_div_iff_mul_le g.pos).mp (mem_range.mp hi)
@@ -110,6 +141,7 @@ theorem sites_lower {i : ℕ} (hi : i ∈ g.labels) : g.k ≤ #(g.sites i) := by
     rwa [O.rank_vertex _ (ht hn), O.rank_vertex _ (ht hm)] at this
   simpa [A, Nat.card_Ico, add_mul] using card_le_card_of_injOn O.vertex hm hinj
 
+/-- Each block has at most `2k` vertices. -/
 theorem sites_upper (i : ℕ) : #(g.sites i) ≤ 2 * g.k := by
   let A := Ico (i * g.k) (i * g.k + 2 * g.k)
   have hm : Set.MapsTo O.rank (g.sites i) A := by
@@ -133,17 +165,19 @@ theorem sites_upper (i : ℕ) : #(g.sites i) ≤ 2 * g.k := by
       omega
   simpa [A, Nat.card_Ico] using card_le_card_of_injOn O.rank hm O.injective.injOn
 
-/-- The blocks incident to the given augmented link. -/
+/-- The labels of the blocks that contain the ends of the link `e` of the augmented lattice. -/
 def incident (e : X) : Finset ℕ :=
   {g.label (O.augmented.src e), g.label (O.augmented.dst e)}
 
 theorem card_incident (e : X) : #(g.incident e) ≤ 2 :=
   (card_insert_le _ _).trans (by simp)
 
+/-- The auxiliary links with both ends in the block `i`. -/
 def internal (i : ℕ) : Finset X :=
   (univ.image Sum.inr).filter fun e ↦
     g.label (O.augmented.src e) = i ∧ g.label (O.augmented.dst e) = i
 
+/-- The auxiliary links between different blocks. -/
 def bridges : Finset X :=
   (univ.image Sum.inr).filter fun e ↦ g.label (O.augmented.src e) ≠ g.label (O.augmented.dst e)
 
@@ -158,6 +192,8 @@ theorem internal_bridges :
     · exact Or.inl ⟨_, g.label_mem _, h, he, rfl⟩
     · exact Or.inr ⟨h, he⟩
 
+/-- Every link of the augmented lattice is an auxiliary link inside a block, an auxiliary link
+between two blocks, or a link of `Λ`. -/
 theorem cover [Fintype E] :
     g.labels.biUnion g.internal ∪ (g.bridges ∪ univ.image Sum.inl) = (univ : Finset X) := by
   rw [← union_assoc, internal_bridges]
@@ -179,8 +215,11 @@ private theorem bridge_step {i : Fin (Fintype.card V - 1)} (hi : Sum.inr i ∈ g
   have h₁ := g.index_step i.val
   omega
 
+/-- The label of the block that contains the target of `e`. It is injective on the auxiliary links
+between blocks. -/
 def position (e : X) := g.label (O.augmented.dst e)
 
+/-- Different auxiliary links between blocks lead to different blocks. -/
 theorem inj : Set.InjOn g.position g.bridges := by
   intro z hz w hw he
   obtain ⟨i, _, rfl⟩ := mem_image.mp (mem_filter.mp hz).1
@@ -195,6 +234,8 @@ theorem inj : Set.InjOn g.position g.bridges := by
   · have := g.index_mono (show j.val + 1 ≤ i.val from h)
     omega
 
+/-- An auxiliary link between blocks whose target is in the block `j` has its ends in the blocks
+`j - 1` and `j`. -/
 theorem incident_position (z : X) (hz : z ∈ g.bridges) (i : ℕ) (hi : i ∈ g.incident z) :
     i ≤ g.position z ∧ g.position z ≤ i + 1 := by
   obtain ⟨k, _, rfl⟩ := mem_image.mp (mem_filter.mp hz).1
@@ -217,6 +258,7 @@ private theorem connected_aux {a b i : ℕ} (ha : a ≤ b) (hb : b < Fintype.car
       ⟨mem_image_of_mem _ (mem_univ _), (g.labels_step j).1.trans h', (g.labels_step j).2.trans h₂⟩
     exact (ih (by omega) h').trans (Linked.single _ hj)
 
+/-- The vertices of a block are connected by its auxiliary links. -/
 theorem patch (i : ℕ) : O.augmented.Patch (g.sites i) (g.internal i) := by
   constructor
   · intro e he
@@ -230,6 +272,7 @@ theorem patch (i : ℕ) : O.augmented.Patch (g.sites i) (g.internal i) := by
     · exact g.connected_aux h (O.lt y) h₁ h₂
     · exact (g.connected_aux h (O.lt x) h₂ h₁).symm
 
+/-- A block has at most `2k` auxiliary links. -/
 theorem card_internal (i : ℕ) : #(g.internal i) ≤ 2 * g.k := by
   refine le_trans (card_le_card_of_injOn O.augmented.src
     (fun e he ↦ ((g.patch i).ends e he).1) ?_) (g.sites_upper i)
@@ -241,16 +284,20 @@ theorem card_internal (i : ℕ) : #(g.internal i) ≤ 2 * g.k := by
   rw [O.rank_vertex _ (by omega), O.rank_vertex _ (by omega)] at h
   exact congrArg Sum.inr (Fin.ext h)
 
-/-- Each interior contributes one patch, and each surviving link
-contributes the two incident interiors together with the link itself. -/
+/-- The sets of links in which the entropy is taken: for a block its auxiliary links, and for
+another link `e` this link with the auxiliary links of the blocks at its ends. -/
 def update : ℕ ⊕ X → Finset X :=
   Sum.elim g.internal fun e ↦ insert e ((g.incident e).biUnion g.internal)
 
 variable [Fintype E] [DecidableEq V]
 
+/-- The index set of these sets: the blocks, the auxiliary links between blocks, and the links of
+`Λ`. -/
 def updates := g.labels.disjSum (g.bridges ∪ (univ.image Sum.inl : Finset X))
 
 omit [DecidableEq V] in
+/-- Each of these sets has at most `4k + 1` links and connects a set of at least `k` and at most
+`4k` vertices that contains all their ends. -/
 theorem update_patch (a) (ha : a ∈ g.updates) :
     ∃ S, O.augmented.Patch S (g.update a) ∧ g.k ≤ #S ∧ #S ≤ 4 * g.k ∧
       #(g.update a) ≤ 4 * g.k + 1 := by
@@ -276,6 +323,8 @@ theorem update_patch (a) (ha : a ∈ g.updates) :
 
 variable {δ : ℕ}
 
+/-- If the degrees of `Λ` are at most `δ`, at most `2kδ` links of `Λ` have an end in a given block.
+-/
 theorem raw_count (hd : ∀ v, Λ.linkDegree univ v ≤ δ) (i : ℕ) :
     #{z ∈ (univ.image Sum.inl : Finset X) | i ∈ g.incident z} ≤ 2 * g.k * δ := by
   let L (v : V) := (univ.filter fun e ↦ Λ.src e = v) ∪ (univ.filter fun e ↦ Λ.dst e = v)
@@ -298,6 +347,7 @@ theorem raw_count (hd : ∀ v, Λ.linkDegree univ v ≤ δ) (i : ℕ) :
   exact Nat.mul_le_mul_right _ (g.sites_upper i)
 
 omit [Fintype E] [DecidableEq V] in
+/-- At most two auxiliary links between blocks have an end in a given block. -/
 theorem bridge_count (i : ℕ) : #{z ∈ g.bridges | i ∈ g.incident z} ≤ 2 := by
   let U := {z ∈ g.bridges | i ∈ g.incident z}
   have h : Set.MapsTo g.position U (Icc i (i + 1) : Finset ℕ) := by
@@ -309,6 +359,8 @@ theorem bridge_count (i : ℕ) : #{z ∈ g.bridges | i ∈ g.incident z} ≤ 2 :
   rw [Nat.card_Icc]
   omega
 
+/-- If the degrees of `Λ` are at most `δ`, each link of the augmented lattice belongs to at most
+`2kδ + 4` of the sets `update`. -/
 theorem overlap (hd : ∀ v, Λ.linkDegree univ v ≤ δ) (z : X) :
     #{a ∈ g.updates | z ∈ g.update a} ≤ 2 * g.k * δ + 4 := by
   let i := g.label (O.augmented.src z)
@@ -344,7 +396,7 @@ section Factors
 variable [DecidableEq V] [Fintype E] {a : C(Circle, ℝ)} {w : Circle → ℝ} {β b : ℝ}
   (Λ : Lattice V E) (Q : V → Circle) (hw : PhaseBounds a w β b)
 
-/-- Product restricted to the factors with labels in `S`. -/
+/-- The product `∏_{v ∈ S} w (φ v)` of the factors of the density at the vertices of `S`. -/
 def phaseFactor (S : Finset V) : C(E → Circle, ℝ) :=
   ⟨fun x ↦ ∏ v ∈ S, w (Λ.phaseField Q x v),
     continuous_finsetProd _ fun v _ ↦ hw.continuous.comp (Λ.continuous_phaseField Q v)⟩
@@ -352,6 +404,7 @@ def phaseFactor (S : Finset V) : C(E → Circle, ℝ) :=
 theorem phaseFactor_pos (S : Finset V) (x) : 0 < Λ.phaseFactor Q hw S x :=
   prod_pos fun _ _ ↦ hw.pos _
 
+/-- The product over `S` does not depend on the links without an end in `S`. -/
 theorem phaseFactor_off {S : Finset V} {A : Finset E}
     (h : ∀ e ∈ A, Λ.src e ∉ S ∧ Λ.dst e ∉ S) : Off A (Λ.phaseFactor Q hw S) := by
   intro x y hxy
@@ -379,6 +432,8 @@ namespace Grouping
 variable (g : O.Grouping) [Fintype E] [DecidableEq V]
   {a : C(Circle, ℝ)} {w : Circle → ℝ} {β b r : ℝ} {δ : ℕ}
 
+/-- The density on the augmented lattice is the product of the factors of the blocks, and the factor
+of a block depends only on the links with an end in this block. -/
 theorem blocks (Q : V → Circle) (hw : PhaseBounds a w β b) :
     (hw.density O.augmented Q).Blocks g.labels g.internal g.incident
       (fun i ↦ O.augmented.phaseFactor Q hw (g.sites i)) := by
@@ -398,8 +453,11 @@ theorem blocks (Q : V → Circle) (hw : PhaseBounds a w β b) :
     simp only [incident, mem_insert, mem_singleton, not_or] at h'
     exact ⟨fun h ↦ h'.1 (mem_filter.mp h).2.symm, fun h ↦ h'.2 (mem_filter.mp h).2.symm⟩
 
-/-- The only input involving the phase law is a bound on each
-separately averaged block. All remaining constants are geometric. -/
+/-- **The factorization from bounds on averaged blocks.** Let the degrees of `Λ` be at most `δ`.
+Suppose that for each block the average of its factor over its auxiliary links lies between
+`c i > 0` and `r c i`, with `r ≥ 1`. Then the density on `Λ` satisfies `BlockEntropy` with the
+constant `cost (2kδ) r`, for connected sets of at most `3(4k + 1)` links that connect at least `k`
+vertices, such that each link belongs to at most `3(2kδ + 4)` of them. -/
 theorem blockEntropy (ν : Measure Circle) [ν.IsHaarMeasure] [IsProbabilityMeasure ν]
     (Q : V → Circle) (hw : PhaseBounds a w β b) (hd : ∀ v, Λ.linkDegree univ v ≤ δ)
     (hr : 1 ≤ r) {c : ℕ → ℝ} (hc : ∀ i ∈ g.labels, 0 < c i)
@@ -432,6 +490,9 @@ variable [DecidableEq V] [DecidableEq E] [Fintype E]
   {S : Finset V} {T : Finset E} {a : C(Circle, ℝ)} {w : Circle → ℝ}
   {β b δ σ : ℝ} {k : ℕ}
 
+/-- On a connected patch with the nonempty set `S` of vertices and the set `T` of links, every
+configuration can be changed on `T` such that all phases at the vertices of `S` are equal to one
+number `e^{it}` with `|t| ≤ π/|S|`. -/
 theorem Patch.fill (hp : Λ.Patch S T) (hs : S.Nonempty) (Q : V → Circle) (x : E → Circle) :
     ∃ y t, AgreeOff T x y ∧ |t| ≤ π / #S ∧ ∀ v ∈ S, Λ.phaseField Q y v = Circle.exp t := by
   obtain ⟨Γ, i, j, h, hi, hj, _, ⟨p⟩⟩ := hp.model hs
@@ -449,13 +510,14 @@ theorem Patch.fill (hp : Λ.Patch S T) (hs : S.Nonempty) (Q : V → Circle) (x :
     rw [h.phaseField]
     simpa only [Fintype.card_fin] using hu v
 
-/-- The open arc of angular radius `δ`. -/
+/-- The open arc of the unit circle of the points at an angle below `δ` from `1`. -/
 def phaseArc (δ : ℝ) : Set Circle := {z | arccos (z : ℂ).re < δ}
 
 theorem isOpen_phaseArc (δ : ℝ) : IsOpen (phaseArc δ) :=
   isOpen_lt (continuous_arccos.comp (Complex.continuous_re.comp continuous_subtypeVal))
     continuous_const
 
+/-- For `δ > 0` the arc has positive Haar measure. -/
 theorem phaseArc_pos (ν : Measure Circle) [ν.IsHaarMeasure] [IsProbabilityMeasure ν]
     (hd : 0 < δ) : 0 < ν.real (phaseArc δ) :=
   ENNReal.toReal_pos ((isOpen_phaseArc δ).measure_pos ν
@@ -495,9 +557,11 @@ private theorem phase_near (Λ : Lattice V E) (Q : V → Circle) {y z : E → Ci
 
 variable (ν : Measure Circle) [ν.IsHaarMeasure] [IsProbabilityMeasure ν]
 
-/-- Each admissible patch can absorb a prescribed phase by spreading
-it evenly. The neighbourhood is measured in the updated coordinates
-only. Neither bound involves the ambient volume. -/
+/-- **Bounds on an averaged factor.** Let a connected patch have between `k` and `2k` vertices and
+at most `2k` links, let `δ > 0` and `σ ≥ 0`, and let `a(e^{it}) ≤ σ` for `|t| ≤ π/k + 2kδ`. The
+average over the links of the patch of the product of its factors is at most `b^{2k}` and at least
+`μ^{2k} e^{-2kβσ}`, where `μ` is the Haar measure of the arc of angle `δ`, for all values of the
+other links. -/
 theorem Patch.average (hp : Λ.Patch S T) (hk : 0 < k) (hs : k ≤ #S)
     (hn : #S ≤ 2 * k) (hm : #T ≤ 2 * k) (Q : V → Circle) (hw : PhaseBounds a w β b)
     (hd : 0 < δ) (hσ : 0 ≤ σ)
@@ -541,7 +605,8 @@ theorem Patch.average (hp : Λ.Patch S T) (hk : 0 < k) (hs : k ≤ #S)
     rw [map_smul, resample_fixed _ (Off.one _)] at h
     simpa using (ContinuousMap.le_def.mp h x)
 
-/-- Coupling-independent part of the averaged oscillation bound. -/
+/-- The ratio `b^{2k} / μ^{2k}` of the two bounds without the factor of the coupling, where `μ` is
+the Haar measure of the arc of angle `π / (2k²)`. -/
 def blockRatio (b : ℝ) (k : ℕ) : ℝ :=
   b ^ (2 * k) / ν.real (phaseArc (π / (2 * (k : ℝ) ^ 2))) ^ (2 * k)
 
@@ -550,10 +615,12 @@ theorem one_le_blockRatio (hb : 1 ≤ b) (hk : 0 < k) : 1 ≤ blockRatio ν b k 
   rw [blockRatio, one_le_div (by positivity)]
   exact (pow_le_one₀ hp.le measureReal_le_one).trans (one_le_pow₀ hb)
 
-/-- A quantitative local-to-global reduction for a general continuous
-phase cost. The only cost hypothesis is near the identity. The entropy
-is tested on the entire physical configuration space, and each local
-patch contains at least `k` vertices. -/
+/-- **Entropy factorization into connected blocks.** Let `Λ` be finite and connected, with degrees
+at most `d`, let `1 ≤ k ≤ |V|` and `s ≥ 0`, and let `2k a(e^{it}) ≤ s` for `|t| ≤ 2π/k`. Then the
+density satisfies `BlockEntropy` with the constant `cost (2kd) (blockRatio ν b k · e^{βs})` for
+connected sets of at most `3(4k + 1)` links that connect at least `k` and at most `4k + 6(4k + 1)`
+vertices, such that each link belongs to at most `3(2kd + 4)` of them. None of the constants depends
+on the number of vertices. -/
 theorem phase_block_entropy [Fintype V] {r : V} {d : ℕ} {s : ℝ}
     (p : ∀ v, Λ.Path v r) (hd : ∀ v, Λ.linkDegree univ v ≤ d)
     (hk : 0 < k) (hn : k ≤ Fintype.card V) (hs : 0 ≤ s)

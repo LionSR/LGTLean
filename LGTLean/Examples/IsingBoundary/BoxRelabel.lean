@@ -6,11 +6,25 @@ Authors: LGTLean contributors
 import LGTLean.Examples.IsingBoundary.Slab
 
 /-!
-# Translating and reflecting a ferromagnetic box
+# Translations and reflections of Ising correlations on a torus
 
-A change of variables may reverse selected bonds. On those bonds we
-use the image of the second endpoint as the new initial vertex. This
-permits comparisons at either temporal face of a free box.
+Consider zero-field Ising models with weight `∏_e (1 + t_e σ_{src e} σ_{dst e})`, first on a general
+finite graph and then on the torus `Box M = ∏_i ℤ/M_i`, whose bond `(v, i)` joins `v` to `v + e_i`;
+the bond parameters `t` may depend on the bond. If a permutation of the vertices maps each bond to a
+bond, possibly with exchanged ends, then the two-point functions for `t` and for the transported
+parameters agree at corresponding pairs of points. A reflection of a coordinate reverses the bonds
+of its direction, so the bond starting at `v` is mapped to the bond that starts one step below the
+image of `v`.
+
+## Main definitions
+
+* `LGT.Ising.Boundary.boxReflection`: the reflection `x_i ↦ c − x_i` of one coordinate.
+
+## Main results
+
+* `LGT.Ising.Boundary.relabel_pair`: two-point functions under an isomorphism of graphs.
+* `LGT.Ising.Boundary.translate_box`, `LGT.Ising.Boundary.reflect_box`: the cases of translations
+  and reflections of a torus.
 -/
 
 open Finset
@@ -24,7 +38,9 @@ section Graph
 variable {V E : Type*} [Fintype V] [DecidableEq V] [Fintype E]
   {src dst : E → V}
 
-/-- A spin product is insensitive to an exchange of the two ends of a bond. -/
+/-- Let the permutations `p` of the vertices and `q` of the edges map the ends of `e` to the ends of
+`q e`, in one of the two orders. Then the two-point function at `x, y` with parameters `t ∘ q`
+equals the one at `p x, p y` with parameters `t`. -/
 theorem relabel_pair (p : Equiv.Perm V) (q : Equiv.Perm E)
     (he : ∀ e, (src (q e) = p (src e) ∧ dst (q e) = p (dst e)) ∨
       (src (q e) = p (dst e) ∧ dst (q e) = p (src e))) (t : E → ℝ) (x y : V) :
@@ -47,6 +63,9 @@ end Graph
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι] {M : ι → ℕ} [∀ i, NeZero (M i)]
 
+/-- Let `p` be a permutation of the torus that maps a step in direction `i` to a step in direction
+`i`, reversed for the directions with `r i`. Then the two-point function with parameters `t` at
+`p x, p y` is the one at `x, y` with the parameters transported by `p`. -/
 theorem relabel_box (p : Equiv.Perm (Box M)) (r : ι → Prop) [DecidablePred r]
     (hp : ∀ v i, p (v + Pi.single i 1) = if r i then p v - Pi.single i 1 else p v + Pi.single i 1)
     (t : Box M × ι → ℝ) (x y : Box M) :
@@ -67,19 +86,25 @@ theorem relabel_box (p : Equiv.Perm (Box M)) (r : ι → Prop) [DecidablePred r]
   · left
     simp [q, bsrc, bdst, hp, h]
 
+/-- The two-point function with parameters `t` at `x + u, y + u` is the one at `x, y` with the
+parameters translated by `u`. -/
 theorem translate_box (t : Box M × ι → ℝ) (u x y : Box M) :
     mean (bsrc _) (bdst _) (fun e ↦ t (e.1 + u, e.2)) (fun σ ↦ spin {x} σ * spin {y} σ) =
     mean (bsrc _) (bdst _) t (fun σ ↦ spin {x + u} σ * spin {y + u} σ) := by
   exact relabel_box (Equiv.addRight u) (fun _ ↦ False)
     (fun v i ↦ add_right_comm v _ _) t x y
 
-/-- Reflection of a single coordinate about an arbitrary centre or half-centre. -/
+/-- The reflection `x_i ↦ c − x_i` of the coordinate `i`, as a permutation of the torus. The other
+coordinates are unchanged. -/
 def boxReflection (i : ι) (c : ZMod (M i)) : Equiv.Perm (Box M) where
   toFun x := Function.update x i (c - x i)
   invFun x := Function.update x i (c - x i)
   left_inv x := by simp
   right_inv x := by simp
 
+/-- The two-point function with parameters `t` at the reflected points is the one at `x, y` with the
+reflected parameters. The bonds in the reflected direction start one step below the image of their
+starting point. -/
 theorem reflect_box (t : Box M × ι → ℝ) (i : ι) (c : ZMod (M i)) (x y : Box M) :
     mean (bsrc _) (bdst _)
       (fun e ↦ t ((if e.2 = i then boxReflection i c e.1 - Pi.single e.2 1

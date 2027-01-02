@@ -8,12 +8,24 @@ import LGTLean.Net.Krylov.SearchBound
 import Mathlib.Analysis.Complex.ExponentialBounds
 
 /-!
-# Total local system size at prescribed fidelity
+# Size of the local equations for a prescribed fidelity
 
-The certificate includes every comparison used to select the
-interval. It counts variables in scalar recurrences, with repeats,
-before the construction of the retained kets. It does not assume
-that growing integers fit in fixed-size words.
+The zero eigenvector of the seventh Casimir operator on a sector of dimension `d = n + 2` is
+approximated in `GroundLocality.lean` with squared fidelity at least `1 - ε`, by solving systems of
+linear equations on short intervals of the chain of naive kets: about `log_2(d - 1)` systems to
+find an index next to a maximum of the coefficients, and one system for the coefficients that are
+kept. This file bounds the sum of the numbers of unknowns of all these systems, with repetitions
+(`ManyBody.FourTerm.RatioData.workBound`).
+
+## Main result
+
+`LGT.SU3Vertex.LoopChart.LoopChain.local_cost`: for `0 < ε < 1` and `w = ⌈√((d + 1) log(2/ε))⌉`
+(`radius n (ε / 2)`), the total number of unknowns is at most
+
+    10 √(d - 1) + 4w + 4.
+
+The count is one of entries, not of operations on machine words: the integers that occur grow with
+the quantum numbers, see `BitBudget.lean`.
 -/
 
 open MvPolynomial
@@ -31,6 +43,8 @@ open ManyBody.FourTerm ManyBody.FourTerm.RatioData
 
 variable {ε : ℝ} {w : ℕ}
 
+/-- The number of additional equations on each side, `⌈log_7 ⌈(w + 1)/√ε⌉⌉`, is at most `w` if
+`radius n (ε / 2) ≤ w ≤ n + 2`. -/
 private theorem padding_bound (he : 0 < ε) (he' : ε ≤ 1)
     (hw : radius n (ε / 2) ≤ w) (hs : w ≤ n + 2) :
     padding (w + 1) (Real.sqrt ε) ≤ w := by
@@ -59,6 +73,8 @@ private theorem padding_bound (he : 0 < ε) (he' : ε ≤ 1)
   exact (mul_le_mul hk hi (by positivity) (by positivity)).trans (by
     rw [← mul_pow]; push_cast; exact pow_le_pow_left₀ (by norm_num) (by norm_num) _)
 
+/-- If `0 < ε ≤ 1` and `w ≥ ⌈√((n + 3) log(2/ε))⌉`, then the bound `workBound` for the total number
+of unknowns is at most `10 √(n + 1) + 4w + 4`. -/
 theorem work_bound (he : 0 < ε) (he' : ε ≤ 1) (hw : radius n (ε / 2) ≤ w) :
     (workBound n w (Real.sqrt ε) : ℝ) ≤ 10 * Real.sqrt (n + 1) + 4 * w + 4 := by
   have h : min (n + 2) (2 * (w + 1 + padding (w + 1) (Real.sqrt ε)) + 2) ≤ 4 * w + 4 := by
@@ -69,7 +85,9 @@ theorem work_bound (he : 0 < ε) (he' : ε ≤ 1) (hw : radius n (ε / 2) ≤ w)
   rw [workBound, Nat.cast_add, Nat.cast_mul, add_assoc (10 * Real.sqrt (n + 1))]
   exact add_le_add (search_bound n) (by exact_mod_cast h)
 
-/-- Total scalar problem sizes of the algorithm in `local_ground`. -/
+/-- **Total size of the local systems.** For `0 < ε < 1` the systems solved for the approximation
+in `local_ground` have together at most `10 √(n + 1) + 4w + 4` unknowns, counted with repetitions,
+where `w = ⌈√((n + 3) log(2/ε))⌉` and `n + 2` is the dimension of the sector. -/
 theorem local_cost (he : 0 < ε) (he' : ε < 1) :
     let w := radius n (ε / 2)
     let a := (Q.ratioData n t).solve w (Real.sqrt ε)

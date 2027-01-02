@@ -7,13 +7,30 @@ import LGTLean.Examples.Z2Square.HiggsLocalOrder
 import LGTLean.Examples.Z2Square.MacroscopicOrder
 
 /-!
-# Macroscopic local order with dynamical charges
+# Local indistinguishability on macroscopic squares in the gauge theory with charges
 
-In the unitary gauge a measurement on the matter and links of a square
-becomes a measurement on a square one spacing larger. Thus a bound on
-all fixed fractions of the torus side transports to the physical sector
-with the same range of fractions. The original measurement need not
-preserve that sector.
+Consider the `ℤ₂` gauge theory with Higgs matter on the `L × L` torus,
+`κ Σ_e (1 - X_e) - b Σ_p W_p - J Σ_v σ^x_v - h Σ_e σ^z_{src e} Z_e σ^z_{dst e}`, on its
+gauge-invariant states (`LGT.Z2.higgsHamiltonian`). In the unitary gauge it is the toric code in
+two fields on the states of the links, and an operator on the matter and the links of a square of
+side `r` has the same matrix elements between gauge-invariant states as an operator on the links
+of a square of side `r + 1`.
+
+Therefore the estimates of `LGTLean/Examples/Z2Square/MacroscopicOrder.lean` hold for this theory.
+Near each axis of the phase with topological order there is a rectangle of fields in which there
+are four gauge-invariant eigenstates with energies within `e^{-gL}` of a number `E₀`, all other
+gauge-invariant energies are at least `E₀ + g`, and for every `k` and all `L` larger than a number
+depending on `k` every operator of norm at most `B`
+on a square of side `r ≤ (1 - 1/k) L` is a multiple of the identity between them up to
+`4 B e^{-c_k L}`. The operator need not be gauge invariant.
+
+## Main definitions
+
+* `LGT.Z2.HasHiggsSquareBand`: the property above.
+
+## Main results
+
+* `LGT.Z2.HasSquareBand.higgs`, `LGT.Z2.exists_higgsMacroscopicLocalOrder`.
 -/
 
 open Finset ManyBody
@@ -24,8 +41,11 @@ namespace LGT.Z2
 
 open GroupElement Ising
 
-/-- Four physical low states and exponentially small matrix element
-errors for all measurements in squares of side at most `(1 - 1/k) L`. -/
+/-- There are four orthonormal gauge-invariant eigenstates with energies within `e^{-gL}` of a
+number `E₀`, all gauge-invariant eigenvectors outside of their span have energy at least `E₀ + g`,
+and for every `k` with `size k ≤ L` every operator of norm at most `B` on the matter and the links
+of a square of side `r`, `L ≤ k (L - r)`, is a multiple of the identity between them up to
+`4 B e^{-c_k L}`. -/
 def HasHiggsSquareBand (L : ℕ) [NeZero L] (κ b J h g : ℝ) (c : ℕ → ℝ)
     (size : ℕ → ℕ) : Prop :=
   ∃ (E₀ : ℝ) (E : Fin 4 → ℝ), (∀ i, |E i - E₀| ≤ Real.exp (-(g * L))) ∧
@@ -39,8 +59,8 @@ def HasHiggsSquareBand (L : ℕ) [NeZero L] (κ b J h g : ℝ) (c : ℕ → ℝ)
           ∃ z : ℂ, ∀ i j, ‖higgsInner L (ψ i) (O (ψ j)) - if i = j then z else 0‖ ≤
             B * (4 * Real.exp (-(c k * L)))
 
-/-- The gap and the four levels pass unchanged to the physical space.
-For the local estimate it suffices to halve the relative margin. -/
+/-- The property `HasSquareBand` of the toric code in two fields implies `HasHiggsSquareBand` at
+the same couplings, with the rates `c_{2k}` and larger thresholds for `L`. -/
 theorem HasSquareBand.higgs {L : ℕ} [NeZero L] {κ b J h g : ℝ}
     {c : ℕ → ℝ} {size : ℕ → ℕ} (H : HasSquareBand L κ b J h g c size 0) :
     HasHiggsSquareBand L κ b J h g (fun k ↦ c (2 * k))
@@ -54,10 +74,10 @@ theorem HasSquareBand.higgs {L : ℕ} [NeZero L] {κ b J h g : ℝ}
     _ _ (restrictOperator_mem hO) B hB (hasNormLE_restrictOperator hn)
   exact ⟨z, fun i j ↦ by rw [hinner]; exact hz i j⟩
 
-/-- Around each ordered axis of the two-dimensional `ℤ₂` Higgs model
-there is a rectangle where the four low states remain indistinguishable
-on squares of any fixed fraction of the period strictly below one.
-The spectral estimates are restricted to gauge-invariant states. -/
+/-- Let `l` be the critical value of the pure `ℤ₂` gauge theory and `0 < a < l |β|`, `J > 0`.
+There are `h₀, g > 0` and rates `c_k > 0` such that for all large `L` and `|κ| ≤ a`, `|h| ≤ h₀`
+the property `HasHiggsSquareBand` holds at the couplings `(κ, 2|β|, J, h)` and at
+`(h, J, 2|β|, κ)`, with the same constants. -/
 theorem exists_higgsMacroscopicLocalOrder : ∃ l : ℝ, 0 < l ∧ ∀ {a β : ℝ}, 0 < a → β < 0 →
     (HasTopologicalOrder a (2 * |β|) ↔ a < l * |β|) ∧
       (a < l * |β| → ∀ J : ℝ, 0 < J → ∃ h₀ > 0, ∃ g > 0, ∃ L₀ : ℕ,

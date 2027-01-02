@@ -10,14 +10,31 @@ import LGTLean.Models.TransferMatrix.TranslateMean
 /-!
 # Smoothing of square-integrable functions of the links
 
-A square-integrable function `h` on `SU(N)^L` is averaged over left translations with a smooth class
-function `ρ` supported near the identity (`LGT.TransferMatrix.smooth`). The average
+Setting: functions on `SU(N)^L`, for a finite set `L` of links, with the normalized Haar measure.
+Let `ρ_δ(Y) = s(1 - ∑_l ‖Y_l - 1‖² / δ²)` for families `Y` of complex `N × N` matrices, with `s`
+Mathlib's smooth function that is `0` on `(-∞, 0]` and `1` on `[1, ∞)` (`bumpKernel`). It is
+supported where `‖Y_l - 1‖ ≤ δ` for all `l`. The smoothing of a function `h` on `SU(N)^L` is
 
-* is the restriction to the group of a `C¹` function of the complex links, whose first-order
-  expansion along the group is controlled by the `L²` norm of `h` alone;
-* is gauge invariant if `h` is;
-* has at most the kinetic energy of `h`, by Jensen's inequality, since `ρ` is a class function;
-* differs from `h` by at most the modulus of continuity of `h` on the support of `ρ`.
+`(smooth δ h)(Y) = m_δ⁻¹ ∫ ρ_δ(Y V⁻¹) h(V) dV`, with `m_δ = ∫ ρ_δ`,
+
+a function of a family `Y` of complex matrices. On the group it is the average of the left
+translates `U ↦ h(Z⁻¹ U)` with the probability density `ρ_δ / m_δ`, which is a class function. The
+file proves these statements, and that the smoothing of a function invariant under `V ↦ a V b⁻¹`
+has the same invariance, in particular for gauge transformations.
+
+Further properties are proved elsewhere: `smooth δ h` is `C¹`, with a first-order expansion
+controlled by the `L¹` norm of `h` (`LGTLean/Models/TransferMatrix/SmoothExpansion.lean`), and
+averages over translates with a class function do not increase the kinetic energy, by Jensen's
+inequality, and differ from `h` in `L²` by at most its modulus of continuity
+(`LGTLean/Models/TransferMatrix/TranslateMean.lean`).
+
+## Main definitions
+
+* `LGT.TransferMatrix.bumpKernel`, `LGT.TransferMatrix.groupBump`, `LGT.TransferMatrix.smooth`
+
+## Main results
+
+* `LGT.TransferMatrix.smooth_coeLinks`, `LGT.TransferMatrix.smooth_biAct`
 -/
 
 open Matrix MeasureTheory Set Filter Topology
@@ -37,7 +54,8 @@ variable {n : Type*} [Fintype n] [DecidableEq n] {L : Type*} [Fintype L] [Decida
 
 /-! ### The kernel -/
 
-/-- The smoothing kernel of radius `δ`, before normalization. -/
+/-- The smoothing kernel `ρ_δ(Y) = s(1 - ∑_l ‖Y_l - 1‖² / δ²)` before normalization, with values
+in `[0, 1]` and with `s` the function `Real.smoothTransition`. -/
 def bumpKernel (δ : ℝ) (Y : L → Matrix n n ℂ) : ℝ :=
   Real.smoothTransition (1 - sqF (Y - oneLinks) / δ ^ 2)
 
@@ -53,6 +71,7 @@ theorem bumpKernel_nonneg (δ : ℝ) (Y : L → Matrix n n ℂ) : 0 ≤ bumpKern
 theorem bumpKernel_le_one (δ : ℝ) (Y : L → Matrix n n ℂ) : bumpKernel δ Y ≤ 1 :=
   Real.smoothTransition.le_one _
 
+/-- If `ρ_δ(Y) ≠ 0` then `‖Y_l - 1‖ ≤ δ` on every link. -/
 theorem norm_sub_le_of_bumpKernel_ne_zero {δ : ℝ} (hδ : 0 < δ) {Y : L → Matrix n n ℂ}
     (h : bumpKernel δ Y ≠ 0) (l : L) : ‖Y l - 1‖ ≤ δ := by
   by_contra hl
@@ -78,6 +97,7 @@ theorem sqF_biAct (a b : L → specialUnitaryGroup n ℂ) (X : L → Matrix n n 
     change ‖twoSided (a l) (b l) (X l)‖ ^ 2 = _
     rw [LinearIsometryEquiv.norm_map]
 
+/-- The kernel is invariant under `Y_l ↦ a_l Y_l a_l⁻¹` for `a_l ∈ SU(N)`. -/
 theorem bumpKernel_biAct (δ : ℝ) (a : L → specialUnitaryGroup n ℂ) (Y : L → Matrix n n ℂ) :
     bumpKernel δ (biAct a a Y) = bumpKernel δ Y := by
   have h1 : biAct a a (oneLinks (n := n) (L := L)) = oneLinks := by
@@ -93,7 +113,7 @@ theorem bumpKernel_biAct (δ : ℝ) (a : L → specialUnitaryGroup n ℂ) (Y : L
 variable [MeasurableSpace (specialUnitaryGroup n ℂ)] [BorelSpace (specialUnitaryGroup n ℂ)]
   (ν : Measure (specialUnitaryGroup n ℂ)) [IsProbabilityMeasure ν] [ν.IsHaarMeasure]
 
-/-- The mass of the smoothing kernel on the group. -/
+/-- The integral `m_δ` of the smoothing kernel over the group `SU(N)^L`. -/
 def bumpMass (L : Type*) [Fintype L] (δ : ℝ) : ℝ :=
   ∫ V : L → specialUnitaryGroup n ℂ, bumpKernel δ (coeLinks V) ∂(haarLinks ν L)
 
@@ -110,7 +130,7 @@ theorem bumpMass_pos (δ : ℝ) : 0 < bumpMass ν L δ := by
   rw [h0, zero_div, sub_zero, Real.smoothTransition.one]
   exact one_ne_zero
 
-/-- The normalized kernel on the group. -/
+/-- The probability density `ρ_δ / m_δ` on the group `SU(N)^L`. -/
 def groupBump (δ : ℝ) (V : L → specialUnitaryGroup n ℂ) : ℝ :=
   (bumpMass ν L δ)⁻¹ * bumpKernel δ (coeLinks V)
 
@@ -124,6 +144,7 @@ theorem groupBump_le (δ : ℝ) (V : L → specialUnitaryGroup n ℂ) :
     groupBump ν δ V ≤ (bumpMass ν L δ)⁻¹ :=
   mul_le_of_le_one_right (inv_nonneg.2 (bumpMass_pos ν δ).le) (bumpKernel_le_one δ _)
 
+/-- The normalized kernel has the integral `1`. -/
 theorem integral_groupBump (δ : ℝ) : ∫ V, groupBump (L := L) ν δ V ∂(haarLinks ν L) = 1 := by
   simp only [groupBump]
   rw [integral_const_mul]
@@ -135,7 +156,8 @@ theorem mem_linkBall_of_groupBump_ne_zero {δ : ℝ} (hδ : 0 < δ) {V : L → s
 
 /-! ### The smoothing map -/
 
-/-- **The smoothing of a function on the group**, as a function of the complex links. -/
+/-- **The smoothing** `Y ↦ m_δ⁻¹ ∫ ρ_δ(Y V⁻¹) h(V) dV` of a function `h` on `SU(N)^L`, as a
+function of a family `Y` of complex matrices. -/
 def smooth (δ : ℝ) (h : (L → specialUnitaryGroup n ℂ) → ℝ) (Y : L → Matrix n n ℂ) : ℝ :=
   (bumpMass ν L δ)⁻¹ * ∫ V, bumpKernel δ (biAct 1 V Y) * h V ∂(haarLinks ν L)
 
@@ -150,7 +172,8 @@ theorem bumpKernel_conj (δ : ℝ) (a U : L → specialUnitaryGroup n ℂ) :
     bumpKernel δ (coeLinks (a * U * a⁻¹)) = bumpKernel δ (coeLinks U) := by
   rw [← biAct_coeLinks, bumpKernel_biAct]
 
-/-- On the group the smoothing is an average over left translations. -/
+/-- On the group the smoothing is the average of the left translates `U ↦ h(Z⁻¹ U)` with the
+density `groupBump`. -/
 theorem smooth_coeLinks (δ : ℝ) (h : (L → specialUnitaryGroup n ℂ) → ℝ)
     (U : L → specialUnitaryGroup n ℂ) :
     smooth ν δ h (coeLinks U) = translateMean (haarLinks ν L) (groupBump ν δ) h U := by
@@ -162,8 +185,8 @@ theorem smooth_coeLinks (δ : ℝ) (h : (L → specialUnitaryGroup n ℂ) → �
   simp only [bumpKernel_biAct_coeLinks, groupBump, mul_assoc]
   rw [integral_const_mul, h0]
 
-/-- The smoothing preserves invariance under two-sided multiplication, in particular under gauge
-transformations. -/
+/-- If `h(a V b⁻¹) = h(V)` for all `V`, then the smoothing of `h` has the same invariance on the
+group. This applies to gauge transformations. -/
 theorem smooth_biAct (δ : ℝ) {h : (L → specialUnitaryGroup n ℂ) → ℝ}
     (a b : L → specialUnitaryGroup n ℂ) (hh : ∀ V, h (a * V * b⁻¹) = h V)
     (U : L → specialUnitaryGroup n ℂ) :

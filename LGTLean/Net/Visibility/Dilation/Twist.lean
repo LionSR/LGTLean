@@ -6,11 +6,24 @@ Authors: LGTLean contributors
 import LGTLean.Net.Visibility.Column
 
 /-!
-# Moving a purification off its own ray
+# A unitary with vanishing expectation in a given state
 
-Rotate the eigenbasis of the reduced density by one place. The
-purified state becomes orthogonal while the environment marginal
-stays exactly the same, even at full Schmidt rank.
+Let `E` be a complex inner product space of finite dimension at least two, and let `x i` be
+finitely many vectors of `E`. There is a unitary `U` on `E` with
+
+    ∑ i, ⟪x i, U (x i)⟫ = 0.
+
+The sum is the trace of `U` against the positive operator `A = ∑ i, |x i⟩⟨x i|`. In an eigenbasis
+`b j` of `A`, let `U` permute the basis vectors cyclically. Then `⟪b j, A U b j⟫ = 0` for every
+`j`, since `U b j` is another eigenvector of `A`, orthogonal to `b j`.
+
+If the `x i` are the components of a vector `v` of `E ⊗ R` along a basis of `R`, the statement says
+that some unitary on `E` maps `v` to a vector orthogonal to `v`. The reduced density matrix on `R`
+does not change. There is no condition on the rank of `A`.
+
+## Main results
+
+* `ManyBody.Visibility.Dilation.twist`: the existence of `U`.
 -/
 
 open Finset Matrix QuantumCircuit ManyBody.SpectralFlow InnerProductSpace
@@ -23,8 +36,8 @@ namespace ManyBody.Visibility.Dilation
 variable {E R : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
   [FiniteDimensional ℂ E] [Fintype R]
 
-/-- A unitary with zero mean in any specified state, without a
-rank restriction on the state. -/
+/-- For finitely many vectors `x i` in a complex inner product space of finite dimension at least
+two there is a unitary `U` with `∑ i, ⟪x i, U (x i)⟫ = 0`. -/
 theorem twist (hd : 1 < Module.finrank ℂ E) (x : R → E) :
     ∃ U : E ≃ₗᵢ[ℂ] E, ∑ i, ⟪x i, U (x i)⟫_ℂ = 0 := by
   let n := Module.finrank ℂ E

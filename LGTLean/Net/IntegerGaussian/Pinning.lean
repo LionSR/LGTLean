@@ -6,12 +6,30 @@ Authors: LGTLean contributors
 import LGTLean.Net.IntegerGaussian.Ferromagnetic
 
 /-!
-# Pinning inequalities for integer Gaussian fields
+# Correlations of an integer field decrease when heights are pinned to zero
 
-With nonpositive off-diagonal entries in the precision matrix the
-height correlations are nonnegative and decrease on fixing any
-heights to zero. The proof uses the signs of two copies, followed by
-an absolutely convergent sum over all integer configurations.
+Let `A` be a positive definite real matrix on a finite set `ι`, and consider the integer field
+`x : ι → ℤ` with law proportional to `wt A x = exp (-π x·Ax)`. As `x ↦ -x` preserves the law, its
+mean is zero, and `covariance A i j` is the mean of `x_i x_j`. If `A i j ≤ 0` for `i ≠ j`, then
+for every set `D` of sites
+
+`E[x_i x_j | x = 0 on D] ≤ E[x_i x_j]` and `0 ≤ E[x_i x_j]`.
+
+The second inequality is the case `D = ι` of the first. The difference of the two means is a sum
+over pairs `(x, y)` of fields, and its summands have a nonnegative sum over the orbits of the sign
+changes of `x + y` and `x - y` (`ManyBody.IntegerGaussian.sum_pinTest_nonneg`); all series
+converge absolutely.
+
+## Main definitions
+
+* `ManyBody.IntegerGaussian.covariance`: the two-point function.
+
+## Main results
+
+* `ManyBody.IntegerGaussian.pinned_covariance_le`: pinning decreases the two-point function.
+* `ManyBody.IntegerGaussian.covariance_nonneg`: the two-point function is nonnegative.
+* `ManyBody.IntegerGaussian.moment_le_of_rows`: the variance of a linear function is bounded by
+  the largest row sum of the covariance.
 -/
 
 open Finset Matrix LGT.Ising
@@ -22,8 +40,8 @@ namespace ManyBody.IntegerGaussian
 
 variable {ι : Type*} [Fintype ι] {A : Matrix ι ι ℝ}
 
-/-- The zero-field two-point function. Inversion makes the one-point
-functions vanish. -/
+/-- The mean of `x_i x_j` under the integer Gaussian of precision `A`. The law is symmetric under
+`x ↦ -x`, so that this is the covariance of the heights `x_i` and `x_j`. -/
 def covariance (A : Matrix ι ι ℝ) (i j : ι) : ℝ :=
   (∑' x, heightPair i j x * wt A x) / mass A
 
@@ -42,6 +60,7 @@ theorem covariance_comm (A : Matrix ι ι ℝ) (i j : ι) :
     covariance A i j = covariance A j i := by
   simp only [covariance, heightPair, mul_comm (embed _ i) (embed _ j)]
 
+/-- The second moment of `x ↦ x·v` is `∑_{i,j} v_i v_j covariance A i j`. -/
 theorem moment_eq_covariance (hA : A.PosDef) (v : ι → ℝ) :
     moment A v = ∑ i, ∑ j, v i * v j * covariance A i j := by
   have H := hasSum_sum (s := univ) (fun i _ ↦ hasSum_sum (s := univ) (fun j _ ↦
@@ -54,8 +73,8 @@ theorem moment_eq_covariance (hA : A.PosDef) (v : ι → ℝ) :
     exact sum_congr rfl fun _ _ ↦ sum_congr rfl fun _ _ ↦ by ring
   simp only [moment, he.tsum_eq, covariance, ← mul_div_assoc, ← sum_div]
 
-/-- The row-sum bound for a symmetric nonnegative kernel applied to
-the covariance of the field. -/
+/-- If the covariances are nonnegative and `∑_j covariance A i j ≤ C` for every `i`, then
+`moment A v ≤ C ∑_i v_i²` for every real vector `v`. -/
 theorem moment_le_of_rows (hA : A.PosDef) (hn : ∀ i j, 0 ≤ covariance A i j)
     {C : ℝ} (hC : ∀ i, ∑ j, covariance A i j ≤ C) (v : ι → ℝ) :
     moment A v ≤ C * ∑ i, v i ^ 2 := by
@@ -140,8 +159,8 @@ private theorem means_le {X V : Type*} [Fintype V] [Nonempty V] {u v : X → ℝ
     (mul_comm _ _).trans_le ((product_eq hu hwv).trans_le
       ((H hh).trans_eq (product_eq hwu hv).symm))
 
-/-- Pinning any subset of the heights to zero decreases each entry
-of the covariance, with no restriction on the inverse temperature. -/
+/-- If `A` is positive definite with nonpositive off-diagonal entries, the mean of `x_i x_j`
+conditioned on `x = 0` on `D` is at most the unconditioned mean. -/
 theorem pinned_covariance_le (hA : A.PosDef) (hF : ∀ i j, i ≠ j → A i j ≤ 0) (i j : ι) :
     (∑' x, heightPair i j x * pinnedWeight D A x) / (∑' x, pinnedWeight D A x) ≤
       covariance A i j := by
@@ -150,6 +169,8 @@ theorem pinned_covariance_le (hA : A.PosDef) (hF : ∀ i j, i ≠ j → A i j �
     (signPerm D) (sum_pinTest_nonneg D hF i j)
 
 omit [DecidableEq ι] in
+/-- If `A` is positive definite with nonpositive off-diagonal entries, all covariances are
+nonnegative. -/
 theorem covariance_nonneg (hA : A.PosDef) (hF : ∀ i j, i ≠ j → A i j ≤ 0) (i j : ι) :
     0 ≤ covariance A i j := by
   classical

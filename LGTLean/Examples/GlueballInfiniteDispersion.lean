@@ -23,8 +23,9 @@ momenta are the limits of those of the tori (`LGT.YangMills.IsLinkBasis.IsSquare
 momenta are dense in the limit.
 
 That the values of `F` at real momenta belong to the spectrum of the Hamiltonian of the infinite
-system is a case of the statement for all dimensions in `LGTLean/Examples/GlueballSpectrum.lean`.
-The final statement (`LGT.YangMills.exists_glueball_dispersion_infinite`) is in
+system is a case of the statement for all dimensions in
+`LGTLean/Models/YangMills/GlueballSpectrum.lean`. The final statement
+(`LGT.YangMills.exists_glueball_dispersion_infinite`) is in
 `LGTLean/Examples/GlueballIsolated.lean`.
 -/
 

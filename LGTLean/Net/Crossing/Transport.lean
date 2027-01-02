@@ -7,11 +7,19 @@ import LGTLean.Net.Crossing.BandProjection
 import QICLean.ManyBody.Hamiltonian.GaussianFilterLocality
 
 /-!
-# Transporting a crossing relation and its invariant subspace
+# Symmetries of an eigenspace under a unitary change of basis
 
-A symmetry commuting with a Hermitian matrix preserves every eigenspace.
-Conjugating both symmetries by a unitary preserves their commutation
-phase and carries the whole invariant subspace with them.
+Let `H` be a Hermitian matrix, `E` its eigenspace at a real number `e`
+(`ManyBody.groundSpace H e`), and `U` a unitary mapping `E` onto a subspace `W`. If `A` commutes
+with `H`, then `U A U*` commutes with the projection onto `W`; `A` need not be unitary. If
+`A B = z B A`, the conjugated matrices satisfy the same relation.
+
+This transfers a pair of symmetries with a commutation phase from an exactly solvable Hamiltonian
+to a subspace obtained from its ground space by a unitary, such as a quasi-adiabatic evolution.
+
+## Main results
+
+* `ManyBody.Crossing.band_commute_transport`, `ManyBody.Crossing.phase_transport`.
 -/
 
 open Matrix Finset
@@ -35,6 +43,8 @@ private theorem mem_transported (hu : U ∈ unitary (Matrix n n ℂ))
       WithLp.ofLp_injective 2 (one_mulVec _), toEuclideanLin_mul_apply]
   exact Submodule.mem_map_of_mem (mem_groundSpace_apply_of_commute hc hz)
 
+/-- Let `H` be Hermitian, `A` commute with `H`, and the unitary `U` map the eigenspace of `H` at
+`e` onto `W`. Then the projection onto `W` commutes with `U A U*`. -/
 theorem band_commute_transport (hu : U ∈ unitary (Matrix n n ℂ))
     (h : (groundSpace H e).map (toEuclideanLin U) = W)
     (hH : H.IsHermitian) (hc : Commute H A) :
@@ -45,6 +55,7 @@ theorem band_commute_transport (hu : U ∈ unitary (Matrix n n ℂ))
   rw [star_mul, star_mul, star_star, ← Matrix.mul_assoc]
   exact mem_transported hu h hc'
 
+/-- If `A B = z B A` and `U` is unitary, then `(U A U*) (U B U*) = z (U B U*) (U A U*)`. -/
 theorem phase_transport (hu : U ∈ unitary (Matrix n n ℂ)) {z : ℂ}
     (h : A * B = z • (B * A)) :
     U * A * star U * (U * B * star U) = z • (U * B * star U * (U * A * star U)) := by

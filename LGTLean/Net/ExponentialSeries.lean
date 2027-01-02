@@ -7,11 +7,21 @@ import Mathlib.Analysis.SpecialFunctions.Exponential
 import Mathlib.Analysis.Calculus.FDeriv.Analytic
 
 /-!
-# Joint analyticity from an exponential moment
+# Analyticity of sums of exponentials of linear forms
 
-A countable sum of exponentials of continuous linear forms converges as a multivariable power series
-as soon as it has a positive exponential moment. The proof sums the multilinear coefficients in
-operator norm, so the radius is independent of a choice of line.
+Let `E` be a complex normed space, `L i : E → ℂ` continuous linear forms and `s i ∈ ℂ`, for `i` in
+any index set. If at a point `x` the exponential moment `∑ i, |e^{L i x} s i| e^{r ‖L i‖}` is finite
+for some `r > 0`, then `y ↦ ∑ i, e^{L i y} s i` is analytic at `x` as a function of all variables
+jointly.
+
+The function is a sum of power series in `y - x`, and the hypothesis says that the norms of their
+multilinear coefficients, weighted with `r^n`, are summable over `i` and `n`. The coefficients can
+then be added, and the sum is again a convergent power series.
+
+## Main results
+
+* `ManyBody.analyticAt_of_summable_series`: a sum of power series with summable coefficients.
+* `ManyBody.analyticAt_tsum_exp_linear`: a sum of exponentials of linear forms.
 -/
 
 open NormedSpace ContinuousMultilinearMap Finset
@@ -32,7 +42,8 @@ private def evaluation (n : ℕ) (y : E) : (E [×n]→L[ℂ] ℂ) →L[ℂ] ℂ 
     (‖y‖ ^ n) (fun f ↦ by
       simpa [mul_comm] using f.le_opNorm (fun _ ↦ y))
 
-/-- Add absolutely summable families of multilinear Taylor coefficients. -/
+/-- Let `p i` be formal power series with `∑ i, ∑ n, ‖p i n‖ r^n < ∞` for some `r > 0`, and let
+`f (x + y) = ∑ i, ∑ n, p i n (y, …, y)` for `‖y‖ < r`. Then `f` is analytic at `x`. -/
 theorem analyticAt_of_summable_series (f : E → ℂ) (x : E)
     (p : ι → FormalMultilinearSeries ℂ E ℂ) {r : ℝ≥0} (hr : 0 < r)
     (hs : Summable fun a : ι × ℕ ↦ ‖p a.1 a.2‖ * (r : ℝ) ^ a.2)
@@ -59,8 +70,8 @@ theorem analyticAt_of_summable_series (f : E → ℂ) (x : E)
     simp_rw [hf y hy, h2]
     exact h1.tsum_comm ▸ h1.prod_symm.prod.hasSum
 
-/-- **Laplace transforms of discrete measures**. Absolute convergence
-with the positive margin `r` implies joint analyticity. -/
+/-- **Laplace transforms of discrete measures.** If `∑ i, |e^{L i x} s i| e^{r ‖L i‖} < ∞` for some
+`r > 0`, then `y ↦ ∑ i, e^{L i y} s i` is analytic at `x`. -/
 theorem analyticAt_tsum_exp_linear (L : ι → E →L[ℂ] ℂ) (s : ι → ℂ) (x : E)
     {r : ℝ} (hr : 0 < r)
     (h : Summable fun i ↦ ‖Complex.exp (L i x) * s i‖ * Real.exp (r * ‖L i‖)) :

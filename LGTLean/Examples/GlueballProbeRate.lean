@@ -9,13 +9,31 @@ import LGTLean.Reduction.MeanProbe
 import LGTLean.Models.YangMills.PlaquetteCovariance
 
 /-!
-# A quantitative time cost for each local plaquette
+# The time evolution of a plaquette excitation needs many dimensions
 
-The vectors here are created by the original oriented plaquettes on
-the infinite lattice. The lower bound concerns their full trajectories
-in the vacuum Hilbert space, with absolute norm error. The proof combines
-the spectral weight of their first-band projections with the symmetry
-of the full correlations.
+Let `H = a ∑_e E_e² + x ∑_p (tr U_p + h.c.)` be the Kogut–Susskind Hamiltonian of pure `SU(N)` gauge
+theory on `ℤ^D`, with `a > 0` and `x` real of either sign, in the gauge-invariant sector of the
+Hilbert space of the vacuum (`hb.gaugeInvariantFlow`; the vacuum has energy `0`). For small
+`|x| / a` the energies near `4 a C_F`, the electric energy of one plaquette loop with
+`C_F = (N² - 1) / (2 N)`, form the first band: at real momentum `k` they are the `D (D - 1)`
+eigenvalues of a matrix `M(k)` whose indices are the coordinate planes with an orientation
+(`IsLinkBasis.IsInfiniteBlochMatrix`).
+
+Let `v_j` be the vector created from the vacuum by one oriented plaquette `j = (z, q)`
+(`hb.plaquetteVector`). For `ε > 0` let `R(v, ε)` be the infimum over `T > 0` of `d(T) / T`, where
+`d(T)` is the least dimension of a subspace of the vacuum Hilbert space that approximates
+`e^{itH} v` with norm error `ε` for `0 ≤ t ≤ T` (`UnitaryFlow.orbitRate`). For `N ≥ 3` and `D ≥ 2`
+there are `x₀, ε₀ > 0` such that for `0 < |x| ≤ x₀ a`, all oriented plaquettes `j` and all `ε > 0`
+
+    2π R(v_j, ε) ≥ (2 - (ε / ε₀)²) o_N x² / a,    o_N = oppositeExchange N > 0.
+
+The proof uses a lower bound of the spectral weight of `v_j` in the first band, the width of the
+band, and the lattice symmetries, which make the rates of all plaquettes equal.
+
+## Main results
+
+* `LGT.YangMills.exists_glueball_plaquette_rates`: the bound above for every oriented plaquette.
+* `LGT.YangMills.exists_glueball_probe_rate`: a weaker bound for one plaquette at the origin.
 -/
 
 open Filter Matrix ManyBody MeasureTheory Topology LGT.CompactGroup LGT.FluxTail
@@ -39,11 +57,10 @@ private theorem rate_of_loss {A B w m R ε₀ ε : ℝ} (hA : 0 < A) (he : 0 < �
   rw [eq, sub_le_iff_le_add, add_comm]
   exact (mul_le_mul_of_nonneg_left hw hA.le).trans h
 
-/-- **Time dimension of every oriented plaquette.** A single positive error
-scale works at all positions, for all orientations and for either sign of
-the sufficiently small nonzero magnetic coupling. Below this scale the
-rate is at least `oppositeExchange N * (x²/a) / (2π)`. In the limit of
-small error the lower bound doubles. -/
+/-- **The dimension per unit time of every oriented plaquette.** Let `N ≥ 3` and `D ≥ 2`. There are
+`x₀, ε₀ > 0` such that for `0 < |x| ≤ x₀ a`, every oriented plaquette `j` and every `ε > 0`, the
+rate `R(v_j, ε)` is at least `(2 - (ε / ε₀)²) oppositeExchange N · x² / (2π a)`. For `ε ≤ ε₀` this
+is at least `oppositeExchange N · x² / (2π a)`. -/
 theorem exists_glueball_plaquette_rates {N : ℕ} (hN : 3 ≤ N)
     [MeasurableSpace (specialUnitaryGroup (Fin N) ℂ)] [BorelSpace (specialUnitaryGroup (Fin N) ℂ)]
     (μ : Measure (specialUnitaryGroup (Fin N) ℂ)) [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant]
@@ -119,12 +136,9 @@ theorem exists_glueball_plaquette_rates {N : ℕ} (hN : 3 ≤ N)
     (by rw [Real.volume_Icc]; exact ENNReal.ofReal_ne_top) hp (by positivity) hε hi'
   exact rate_of_loss (by positivity) he hw hh hrate
 
-/-- **A uniform lower bound for a local probe.** For either sign of the
-small nonzero magnetic coefficient, at least one oriented plaquette at
-the origin needs dimension growing at rate at least
-`oppositeExchange N * (x²/a) / (2π D(D-1))`. A single positive error
-tolerance works for all the couplings considered. The choice of plaquette
-may depend on coupling but works for all smaller positive tolerances. -/
+/-- Let `N ≥ 3` and `D ≥ 2`. There are `x₀, ε₀ > 0` such that for `0 < |x| ≤ x₀ a` some oriented
+plaquette `q` at the origin satisfies, for all `0 < ε ≤ ε₀`,
+`R(v_q, ε) ≥ oppositeExchange N · x² / (2π D (D - 1) a)`. -/
 theorem exists_glueball_probe_rate {N : ℕ} (hN : 3 ≤ N)
     [MeasurableSpace (specialUnitaryGroup (Fin N) ℂ)] [BorelSpace (specialUnitaryGroup (Fin N) ℂ)]
     (μ : Measure (specialUnitaryGroup (Fin N) ℂ)) [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant]

@@ -7,10 +7,36 @@ import LGTLean.Models.PureGauge.Double.Forest.Unpack
 import LGTLean.Net.Routing.Parallel
 
 /-!
-# Ordering the in-place gauge transformation
+# The dependencies in the gauge transformation with gauges on a forest
 
-All dependencies of a register go to forest registers. For a forest
-edge the right endpoint is strictly nearer its root in the order.
+The links of the `L × L` torus `LGT.squareTorus L` are the horizontal ones `((x, y), false)` from
+`(x, y)` to `(x + 1, y)` and the vertical ones `((x, y), true)` from `(x, y)` to `(x, y + 1)`,
+`x, y : ZMod L`. For `r ≥ 1` cut both coordinates into intervals of `r` points, the last one
+possibly shorter. This gives `chunks L r ^ 2` rectangles, `chunks L r = (L - 1) / r + 1`, and the
+last vertex of each in both directions is its root. The links of the forest lead to the right in
+each rectangle, and upwards in its last column (`LGTLean.Models.PureGauge.Double.Forest.Registers`).
+The bijection `encode r` reads the value on the forest link that leaves a vertex as the gauge at
+this vertex, with `1` at the roots, and applies this gauge transformation to the configuration that
+is `1` on the forest and keeps the other values.
+
+The gauge transformation is done in two steps, `push r false` at the sources and `push r true` at
+the targets of the links. The new value on a link `e` depends on `e` and on the forest link that
+leaves the chosen end of `e` (`deps r b e`). The circuits for these steps use the following facts.
+
+* Order the forest links by decreasing sum of the coordinates of their source, and put all other
+  links last (`priority`). Then the register used by an update comes before the updated one, so that
+  the values can be restored link by link and the steps are bijections (`reversible`).
+* The registers of one update have distance at most one (`deps_dist`).
+* If the updates at two links use a common register, then both use the same gauge, or one of the
+  links carries the gauge used by the other (`centers`).
+* The updates of the links of one direction can be separated from those of the other direction
+  (`outside_split`, `tree_split`).
+
+## Main results
+
+* `LGT.QuantumDouble.Forest.reversible`, `LGT.QuantumDouble.Forest.deps_dist`,
+  `LGT.QuantumDouble.Forest.centers`, `LGT.QuantumDouble.Forest.outside_split`,
+  `LGT.QuantumDouble.Forest.tree_split`.
 -/
 
 open Finset Matrix ManyBody ManyBody.Reversible LGT.GroupElement LGT.AbelianDuality
@@ -31,23 +57,29 @@ variable {k t : ℕ} {Γ : QuantumCircuit.Geometry ((ZMod L × ZMod L) × Bool)}
 
 variable {S : Finset ((ZMod L × ZMod L) × Bool)} {b c : Bool} {e f z : (ZMod L × ZMod L) × Bool}
 
-/-- Orientation slice of a link set. -/
+/-- The links in `S` with the direction `c`, horizontal for `false` and vertical for `true`. -/
 def dirs (S : Finset ℰ) (c : Bool) := S.filter fun e ↦ e.2 = c
 
 omit [NeZero L] in
+/-- A set of links is the union of its horizontal and its vertical links. -/
 theorem dir_union (S : Finset ℰ) : dirs S false ∪ dirs S true = S := by
   ext e
   cases he : e.2 <;> simp [dirs, he]
 
 omit [NeZero L] in
+/-- The numbers of horizontal and of vertical links in a set add up to the number of all links. -/
 theorem dir_card (S : Finset ℰ) : (dirs S false).card + (dirs S true).card = S.card := by
   have hd : Disjoint (dirs S false) (dirs S true) := by
     refine disjoint_left.2 fun e he he' ↦ ?_
     exact Bool.noConfusion ((mem_filter.1 he).2.symm.trans (mem_filter.1 he').2)
   rw [← card_union_of_disjoint hd, dir_union]
 
+/-- The order in which values can be restored: forest links come first, those whose source has the
+larger sum of coordinates before the others, and links outside the forest come last. -/
 def priority (r : ℕ) (e : ℰ) := if e ∈ forest L r then 2 * L - level e.1 else 2 * L + 1
 
+/-- For `r ≥ 1` the register with the gauge used by an update comes before the updated link,
+except for the step at the sources on a forest link, where nothing is updated. -/
 theorem earlier (hr : 0 < r) (h : b = true ∨ e ∉ forest L r)
     (hf : f ∈ useAt r (endpoint b e)) : priority r f < priority r e := by
   rw [priority, ite_eq_left (useAt_sub r _ hf), priority]
@@ -61,6 +93,8 @@ theorem earlier (hr : 0 < r) (h : b = true ∨ e ∉ forest L r)
     omega
   omega
 
+/-- For `r ≥ 1` the value on a link before the step `push r b` is determined by the value after
+it and the values on the links that come earlier in the order `priority`. -/
 theorem reversible (hr : 0 < r) (b : Bool) :
     Triangular (push (L := L) (G := G) r b) (priority r) := by
   intro e x y h he
@@ -75,6 +109,7 @@ theorem reversible (hr : 0 < r) (b : Bool) :
   have hk : key r x ((squareTorus L).dst e) = key r y ((squareTorus L).dst e) := hs (.inl rfl)
   simpa [push, hk] using he
 
+/-- The registers used by the update at `e` have distance at most one from `e`. -/
 theorem deps_dist (hf : f ∈ deps r b e) : (linkGeometry L).dist e f ≤ 1 := by
   rcases mem_insert.1 hf with rfl | h
   · rw [(linkGeometry L).refl]
@@ -84,7 +119,8 @@ theorem deps_dist (hf : f ∈ deps r b e) : (linkGeometry L).dist e f ≤ 1 := b
   · exact ((linkGeometry L).refl e).trans_le (by decide)
   exact unit_step e
 
-/-- If two updates share only a control, their centers coincide. -/
+/-- If the updates at `e` and `f` use a common register, then both use the gauge at the same
+vertex, or `e` carries the gauge used at `f`, or `f` the one used at `e`. -/
 theorem centers (he : z ∈ deps r b e) (hf : z ∈ deps r b f) :
     endpoint b e = endpoint b f ∨ e ∈ useAt r (endpoint b f) ∨ f ∈ useAt r (endpoint b e) := by
   rcases mem_insert.1 he with rfl | h <;> rcases mem_insert.1 hf with rfl | h'
@@ -93,9 +129,12 @@ theorem centers (he : z ∈ deps r b e) (hf : z ∈ deps r b f) :
   · exact .inr (.inr h)
   exact .inl (reg_inj ((mem_useAt.1 h).2.symm.trans (mem_useAt.1 h').2))
 
+/-- A link outside the forest does not carry a gauge. -/
 theorem outside {v : 𝒱} (he : e ∈ (forest L r)ᶜ) (hf : e ∈ useAt r v) : False :=
   (mem_compl.1 he) (useAt_sub r v hf)
 
+/-- The step at one end of the links, for all links outside the forest, is the one for the
+horizontal links followed by the one for the vertical links. -/
 theorem outside_split (r : ℕ) (b : Bool) :
     write (push (L := L) (G := G) r b) (forest L r)ᶜ =
       write (push r b) (dirs (forest L r)ᶜ true) ∘ write (push r b) (dirs (forest L r)ᶜ false) := by
@@ -107,6 +146,8 @@ theorem outside_split (r : ℕ) (b : Bool) :
   · exact Bool.noConfusion ((mem_filter.1 hf').2.symm.trans (mem_filter.1 he).2)
   exact outside (mem_filter.1 hf').1 h
 
+/-- The step at the targets, for all links of the forest, is the one for the horizontal links
+followed by the one for the vertical links. -/
 theorem tree_split (r : ℕ) :
     write (push (L := L) (G := G) r true) (forest L r) =
       write (push r true) (dirs (forest L r) true) ∘

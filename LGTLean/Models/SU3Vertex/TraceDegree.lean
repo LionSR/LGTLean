@@ -7,13 +7,32 @@ Authors: LGTLean contributors
 import LGTLean.Models.SU3Vertex.CommonScale
 
 /-!
-# The leading term of a trace on the reverse cycle
+# The trace operators on products of reverse links
 
-At leg `I`, the unique way to lose two reverse links is to contract one copy
-of each incident link. This produces the forward pairing of their other endpoints.
-This term, including its multiplicity, is computed before harmonic projection.
+The Fock space `Fock` of a trivalent `SU(3)` vertex is the ring of complex polynomials in the
+creation operators `X (s, I, c)` of species `s` (`false` for the triplet bosons `a`, `true` for the
+antitriplet bosons `b`), leg `I : Fin 3` and colour `c : Fin 3`. The annihilation operators are the
+partial derivatives. The pairings are `N_IJ = ∑_c a_c(I) b_c(J)` (`pair false I J`), and `T_s`
+denotes the determinant of the matrix of the variables of species `s` (`triple s`). The trace
+operator of the leg `I` is `∑_c ∂_{a_c(I)} ∂_{b_c(I)}` (`trace I`). The reverse links are `N_10`,
+`N_21`, `N_02` (`reverseLink`), and `reverseDegree k` is the ideal
+`traceIdeal + (N_10, N_21, N_02) ^ k`.
 
-For the seventh Casimir of arXiv:2407.19181v2, Eq. (67).
+A trace operator has two derivatives and removes at most two reverse links from a product of powers
+of `N_10`, `N_21`, `N_02`. To remove two it must act on one copy of each of the two reverse links at
+the leg `I`. If these are `N_IJ` and `N_KI`, the result contains `N_KJ`, which is a link of the
+circuit `0 → 1 → 2 → 0`. So for a polynomial `p`, modulo the power `d + e + f + 1` of the ideal of
+the reverse links,
+
+  `trace I (N_IJ ^ (d + 1) * N_KI ^ (e + 1) * N_JK ^ f * p)`
+  `  ≡ (d + 1) (e + 1) N_IJ ^ d * N_KI ^ e * N_JK ^ f * N_KJ * p`.
+
+This is the first step in the computation of the lowest term of the seventh Casimir operator of
+arXiv:2407.19181v2, Eq. (67), on a naive ket.
+
+## Main results
+
+* `LGT.SU3Vertex.trace_revFactors`: the congruence above.
 -/
 
 open MvPolynomial
@@ -25,6 +44,8 @@ namespace LGT.SU3Vertex
 
 variable {I J K : Fin 3} {d e f : ℕ} {F G H : Fock}
 
+/-- A product of powers `d`, `e`, `f` of three elements of the ideal of the reverse links lies in
+the power `d + e + f` of this ideal. -/
 theorem revFactors_mem (hF : F ∈ reverseIdeal) (hG : G ∈ reverseIdeal)
     (hH : H ∈ reverseIdeal) (d e f : ℕ) (p : Fock) :
     F ^ d * (G ^ e * (H ^ f * p)) ∈ reverseIdeal ^ (d + e + f) := by
@@ -33,7 +54,9 @@ theorem revFactors_mem (hF : F ∈ reverseIdeal) (hG : G ∈ reverseIdeal)
     (Ideal.mul_mem_mul (Ideal.pow_mem_pow hG _)
       (Ideal.mul_mem_right _ _ (Ideal.pow_mem_pow hH _)))
 
-/-- Leading derivative when only the first of the three factors can contribute. -/
+/-- The derivative of `F ^ (d + 1) * G ^ e * H ^ f * p` in a variable that occurs in `F` but not in
+`G` and `H`, modulo the power `d + e + f + 1` of the ideal of the reverse links, to which `F`, `G`,
+`H` belong: only the derivative of `F ^ (d + 1)` contributes. -/
 theorem pderiv_revFactors (hF : F ∈ reverseIdeal) (hG : G ∈ reverseIdeal)
     (hH : H ∈ reverseIdeal) (m : Mode) (hg : pderiv m G = 0) (hh : pderiv m H = 0)
     (d e f : ℕ) (p : Fock) :
@@ -47,6 +70,10 @@ theorem pderiv_revFactors (hF : F ∈ reverseIdeal) (hG : G ∈ reverseIdeal)
     smul_eq_mul, smul_eq_C_mul, map_natCast]
   ring
 
+/-- **The leading term of a trace operator**: on `N_IJ ^ (d + 1) * N_KI ^ (e + 1) * N_JK ^ f * p`,
+with three reverse links, the trace operator of the leg `I` joins `N_KI` and `N_IJ` to `N_KJ`, with
+the coefficient `(d + 1) (e + 1)`, modulo the power `d + e + f + 1` of the ideal of the reverse
+links. -/
 theorem trace_revFactors (hIJ : J ≠ I) (hIK : K ≠ I)
     (hF : pair false I J ∈ reverseIdeal) (hG : pair false K I ∈ reverseIdeal)
     (hH : pair false J K ∈ reverseIdeal) (d e f : ℕ) (p : Fock) :

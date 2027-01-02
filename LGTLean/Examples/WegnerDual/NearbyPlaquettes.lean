@@ -6,11 +6,30 @@ Authors: LGTLean contributors
 import LGTLean.Examples.WegnerDual.LocalComparison
 
 /-!
-# Plaquettes at a bounded distance from a link
+# The cost of changing a flux at a plaquette near a given link
 
-If the site `r` is reached from the site of the link `l` by going back between one and five steps
-in each of the first two directions, and at most two steps in either sense in the third, then
-every plaquette at `r` has a bond with `l` of cost at most `18²⁸` (`cost_of_offset`).
+The Hamiltonian acts on functions `ψ` of chains `σ : TorusLink L → ℤ/N` on the periodic cubic
+lattice `ℤ/L₀ × ℤ/L₁ × ℤ/L₂`. Its energy is a sum of bonds, each of which compares `ψ(σ)` with
+`ψ(σ - a ∂p)`, for a plaquette `p` and the chains with `σ ≠ 0` at a link orthogonal to `p` that
+meets it. `Cost N n l μ ν r` says that the corresponding bond of an arbitrary link `l` and the
+plaquette at `r` in the directions `μ, ν` is at most `18ⁿ` times the energy, up to a fixed factor
+and after summation over the translations, and that the plaquette does not contain `l`
+(`LGTLean/Examples/WegnerDual/LocalComparison.lean`).
+
+Here `l` is fixed and `r` lies near it: the site of `l` is reached from `r` by one to five steps
+forward in each of the first two directions, and by at most two steps in either sense in the
+third. Then the cost exponent is at most `28` (`cost_of_offset`), for extents at least `6`. The
+proof starts at a plaquette next to `l` and moves the base point by unit steps; a step backward
+adds `2` to the exponent, and a step forward `1`.
+
+## Main definitions
+
+* `LGT.WegnerDual.Based`: the bound for the three plaquettes based at a site.
+* `LGT.WegnerDual.Apart`: the site differs from that of `l` in the first two coordinates.
+
+## Main results
+
+* `LGT.WegnerDual.cost_of_offset`.
 -/
 
 namespace LGT.WegnerDual
@@ -19,14 +38,17 @@ open CubicCells (TorusLink TorusVertex)
 
 variable {L : Fin 3 → ℕ} [∀ i, NeZero (L i)] {N : ℕ} [NeZero N]
 
-/-- The three plaquettes based at `c` cost at most `n`. -/
+/-- The three plaquettes based at the site `c` have a cost exponent at most `n` with respect to the
+link `l`. -/
 def Based (N : ℕ) [NeZero N] (n : ℕ) (l : TorusLink L) (c : TorusVertex L) : Prop :=
   ∀ μ ν, μ ≠ ν → Cost N n l μ ν c
 
-/-- The site `c` differs from the site of `l` in the first two coordinates. -/
+/-- The site `c` differs from the site of the link `l` in each of the first two coordinates. -/
 def Apart (l : TorusLink L) (c : TorusVertex L) : Prop := l.1 0 ≠ c 0 ∧ l.1 1 ≠ c 1
 
 omit [∀ i, NeZero (L i)] [NeZero N] in
+/-- If `c` and the site of `l` differ in the first two coordinates, no plaquette based at `c`
+contains `l`. -/
 lemma Apart.bd_eq_zero {l : TorusLink L} {c : TorusVertex L} (h : Apart l c) (μ ν : Fin 3)
     (a : ZMod N) :
     bd μ ν c a l = 0 := by
@@ -40,6 +62,8 @@ lemma Apart.bd_eq_zero {l : TorusLink L} {c : TorusVertex L} (h : Apart l c) (μ
 variable (hN : 2 ≤ N) (hL : ∀ i, 2 ≤ L i)
 include hN hL
 
+/-- A step of the base point backward in the direction `i` adds `2` to the cost exponent, if the new
+base point differs from the site of `l` in the first two coordinates. -/
 lemma Based.down {n : ℕ} {l : TorusLink L} {c : TorusVertex L} (h : Based N n l c) (i : Fin 3)
     (hc : Apart l (c - u i)) : Based N (n + 2) l (c - u i) := by
   have hc' : c = c - u i + u i := (sub_add_cancel _ _).symm
@@ -54,6 +78,8 @@ lemma Based.down {n : ℕ} {l : TorusLink L} {c : TorusVertex L} (h : Based N n 
   · subst hν; exact (h1 μ hμ).swap.mono (by omega)
   · exact (h1 μ hμ).hop hN hμ hν hμν (hL μ) (Or.inl rfl) (Or.inl rfl) (hc.bd_eq_zero _ _)
 
+/-- A step of the base point forward in the direction `i` adds `1` to the cost exponent, if the new
+base point differs from the site of `l` in the first two coordinates. -/
 lemma Based.up {n : ℕ} {l : TorusLink L} {c : TorusVertex L} (h : Based N n l c) (i : Fin 3)
     (hc : Apart l (c + u i)) : Based N (n + 1) l (c + u i) := by
   have h1 (ν : Fin 3) (hν : i ≠ ν) : Cost N (n + 1) l i ν (c + u i) := by
@@ -68,6 +94,8 @@ lemma Based.up {n : ℕ} {l : TorusLink L} {c : TorusVertex L} (h : Based N n l 
   · exact (h i μ hμ).hop hN hμ hν hμν (hL μ) (Or.inr (Or.inl rfl)) (Or.inl rfl)
       (hc.bd_eq_zero _ _)
 
+/-- `m` steps backward in the direction `i` add `2 m` to the cost exponent, if every new base point
+differs from the site of `l` in the first two coordinates. -/
 lemma Based.downs {n : ℕ} {l : TorusLink L} {c : TorusVertex L} (h : Based N n l c)
     (i : Fin 3) (m : ℕ)
     (hc : ∀ k, k < m → Apart l (c - (k + 1) • u i)) : Based N (n + 2 * m) l (c - m • u i) := by
@@ -78,6 +106,7 @@ lemma Based.downs {n : ℕ} {l : TorusLink L} {c : TorusVertex L} (h : Based N n
       (by rw [sub_sub, ← succ_nsmul]; exact hc m (by omega))
     rwa [sub_sub, ← succ_nsmul] at this
 
+/-- The plaquettes at the site `l.1 - u 0 - u 1` have a cost exponent at most `2`. -/
 lemma based_start (l : TorusLink L) : Based N 2 l (l.1 - u 0 - u 1) := by
   obtain ⟨x, d⟩ := l
   have hL' (i : Fin 3) : Fact (1 < L i) := ⟨hL i⟩
@@ -113,7 +142,9 @@ lemma based_start (l : TorusLink L) : Based N 2 l (l.1 - u 0 - u 1) := by
   exacts [h01.mono (by omega), h01.swap.mono (by omega), h02, h02.swap, h12, h12.swap]
 
 omit hL in
-/-- **The cost at a bounded distance.** -/
+/-- **The cost at a bounded distance.** Let all extents be at least `6`, and let the site of the
+link `l` be `r + (i + 1, j + 1, k - 2)` with `0 ≤ i, j, k ≤ 4`. Then every plaquette at `r` has a
+cost exponent at most `28` with respect to `l`. -/
 lemma cost_of_offset (hL6 : ∀ i, 6 ≤ L i) (l : TorusLink L) {r : TorusVertex L} {i j k : ℕ}
     (hi : i < 5)
     (hj : j < 5) (hk : k < 5) (h0 : l.1 0 = r 0 + ((i + 1 : ℕ) : ZMod (L 0)))

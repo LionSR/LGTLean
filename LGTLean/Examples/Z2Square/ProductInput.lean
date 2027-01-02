@@ -6,11 +6,17 @@ Authors: LGTLean contributors
 import LGTLean.Examples.Z2Square.CommutingLayers
 
 /-!
-# Normalizing a product input on the signed links
+# Product states with unnormalized factors
 
-An onsite unitary and the overall phase of the circuit can both be
-absorbed in the original product input. The only normalization required
-is that of the complete state.
+A product state of the links of the `L × L` torus is a state whose wave function is
+`g ↦ Π_e ω_e(g_e)` with unit vectors `ω_e ∈ ℂ²` (`LGT.Z2.IsProductState`). We show that it
+suffices to know that the whole product has norm one: the factors can then be normalized. More
+generally a vector of norm one that arises from a product vector by a matrix on each link and
+multiplication with a scalar is a product state.
+
+## Main results
+
+* `LGT.Z2.product_of_unit_norm`, `LGT.Z2.product_of_onsite`.
 -/
 
 open Finset Matrix ManyBody ManyBody.SpectralFlow SpectralFilter
@@ -31,6 +37,8 @@ local notation "𝒞" => (ZMod L × ZMod L) × Bool → ℤˣ
 local notation "𝓚" => EuclideanSpace ℂ ((ZMod L × ZMod L) × Bool → ℤˣ)
 local notation "𝓜" => Matrix (TorusLink L L → ℤˣ) (TorusLink L L → ℤˣ) ℂ
 
+/-- A state of norm one whose wave function is a product `Π_e p_e(g_e)` is a product state of unit
+vectors. -/
 theorem product_of_unit_norm {Ω : 𝓗} (p : ℰ → ℤˣ → ℂ)
     (hp : linkFun Ω = fun y ↦ ∏ e, p e (y e)) (hΩ : ‖(WithLp.toLp 2 (linkFun Ω) : 𝓚)‖ = 1) :
     IsProductState Ω := by
@@ -55,6 +63,9 @@ theorem product_of_unit_norm {Ω : 𝓗} (p : ℰ → ℤˣ → ℂ)
       ← Complex.ofReal_prod, h1, Complex.ofReal_one, inv_one, one_mul]
     exact congrFun hp y
 
+/-- A state of norm one whose wave function is a scalar times the image of a product
+`Π_e p_e(g_e)` under a product of `2 × 2` matrices on the links is a product state of unit
+vectors. -/
 theorem product_of_onsite {Ω : 𝓗} {u : ℰ → Matrix ℤˣ ℤˣ ℂ} {μ : ℂ}
     (p : ℰ → ℤˣ → ℂ)
     (hp : linkFun Ω = μ • (piKronecker u *ᵥ fun y ↦ ∏ e, p e (y e)))

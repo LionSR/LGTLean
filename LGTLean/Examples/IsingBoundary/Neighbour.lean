@@ -6,12 +6,26 @@ Authors: LGTLean contributors
 import LGTLean.Examples.IsingBoundary.MomentAction
 
 /-!
-# An elementary lower bound for each nearest-neighbour moment
+# A lower bound for nearest-neighbour correlations from the eigenvector equation
 
-Subtract hₚ times the eigenvector equation at 0 from that at the pair
-p on a given edge. Every difference on the interaction side is
-nonnegative by Griffiths' inequality. The edge itself contributes
-aₑ(1−hₚ²), while the field acts only at the two endpoints.
+Let spins on a finite set `J` be coupled along the edges `i` from `src i` to `dst i` with couplings
+`a_i ≥ 0`, in transverse fields `b_x ≥ 0`. For a finite set `J`, `IsMoment h` says that
+`h : (J → ZMod 2) → ℝ` is a limit of functions `u ↦ ⟨∏_{u x = 1} σ_x⟩` given by the spins at `J` in
+finite zero-field ferromagnetic Ising models whose vertex sets contain `J`. The index `u` is the
+indicator function of a subset of `J`, and `pairCharge x y = δ_x + δ_y` is the pair `{x, y}`. Let
+such an `h` satisfy the eigenvector equation
+`∑_i a_i h(u + δ_{src i} + δ_{dst i}) + (∑_x b_x (−1)^{u x}) h(u) = r h(u)`
+(`momentAction src dst a b h = r • h`). Then for every edge `e` with ends `x` and `y` one has
+`a_e ≤ (a_e + 2 (b_x + b_y)) h({x, y})`.
+
+Subtract `h({x, y})` times the equation at the empty set from the equation at `{x, y}`. By
+Griffiths' inequality the contributions of all edges are nonnegative; the edge `e` contributes
+`a_e (1 − h({x, y})²)`, and the field contributes at `x` and `y` only. The degrees of the vertices
+do not enter.
+
+## Main results
+
+* `LGT.Ising.Boundary.IsMoment.neighbour`: the lower bound.
 -/
 
 open Finset
@@ -42,8 +56,10 @@ private theorem field_bound (hb : ∀ z, 0 ≤ b z) (x y : J) :
       simp [hx, hy, pair_other hx hy]
     _ = _ := by simp [sum_add_distrib, mul_add]
 
-/-- The estimate does not depend on the degree of either vertex, the
-number of sites or even whether there are parallel edges. -/
+/-- **Nearest-neighbour correlations.** Let `h` be a limit of correlation functions of finite
+ferromagnets and an eigenvector of `momentAction src dst a b` with `a_i ≥ 0` and `b_x ≥ 0`. For
+every edge `e` with ends `x` and `y`, `a_e ≤ (a_e + 2 (b_x + b_y)) h(δ_x + δ_y)`. Parallel edges are
+allowed. -/
 theorem IsMoment.neighbour (hh : IsMoment h) (ha : ∀ i, 0 ≤ a i) (hb : ∀ x, 0 ≤ b x)
     (he : momentAction src dst a b h = r • h) (e : E) :
     a e ≤ (a e + 2 * (b (src e) + b (dst e))) * h (pairCharge (src e) (dst e)) := by

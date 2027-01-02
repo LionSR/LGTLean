@@ -41,6 +41,11 @@ The pullback of local indistinguishability through a short evolution is the
 argument of S. Bravyi, M. B. Hastings and F. Verstraete,
 arXiv:quant-ph/0603121, lines 285–318. Here the range is an exact bound on
 the enlargement of supports, and the circuit acts on the links alone.
+
+## Main definitions
+
+* `LGT.Z2.linkAlgebra`, `LGT.Z2.Spreads`, `LGT.Z2.IsGate`, `LGT.Z2.IsLayer`, `LGT.Z2.IsCircuit`,
+  `LGT.Z2.IsProductState`.
 -/
 
 open Finset ManyBody
@@ -71,9 +76,11 @@ local notation "𝒞" => (ZMod L × ZMod L) × Bool → ℤˣ
 def linkAlgebra (S : Set ℰ) : Subalgebra ℂ (Module.End ℂ 𝓗) :=
   Algebra.adjoin ℂ {O | ∃ e, e ∈ S ∧ (O = linkZ L e ∨ O = linkX L e)}
 
+/-- The algebra of a square is the algebra of the set of its links. -/
 theorem squareAlgebra_eq (v : 𝒱) (r : ℕ) : squareAlgebra v r = linkAlgebra {e | InSquare v r e} :=
   rfl
 
+/-- The algebra of a square is contained in that of any square that contains its links. -/
 theorem squareAlgebra_le {v v' : 𝒱} {r r' : ℕ} (h : ∀ e, InSquare v r e → InSquare v' r' e) :
     squareAlgebra v r ≤ squareAlgebra v' r' :=
   Algebra.adjoin_mono fun _ ⟨e, he, h1⟩ ↦ ⟨e, h e he, h1⟩
@@ -134,12 +141,15 @@ def Spreads (U : 𝓗 ≃ₗ[ℂ] 𝓗) (R : ℕ) : Prop :=
       U.toLinearMap ∘ₗ O ∘ₗ U.symm.toLinearMap ∈
         squareAlgebra (v.1 - (R : ZMod L), v.2 - (R : ZMod L)) (r + 2 * R)
 
+/-- The identity does not enlarge squares. -/
 theorem spreads_one : Spreads (1 : 𝓗 ≃ₗ[ℂ] 𝓗) 0 := by
   refine ⟨fun _ _ ↦ rfl, fun v r O hO ↦ ?_⟩
   have h1 : ((v.1 - ((0 : ℕ) : ZMod L), v.2 - ((0 : ℕ) : ZMod L)) : 𝒱) = v := by simp
   rw [h1]
   exact hO
 
+/-- If `U` enlarges squares by at most `R` and `V` by at most `R'`, then `U V` enlarges them by at
+most `R' + R`. -/
 theorem Spreads.mul {U V : 𝓗 ≃ₗ[ℂ] 𝓗} {R R' : ℕ} (hU : Spreads U R) (hV : Spreads V R') :
     Spreads (U * V) (R' + R) := by
   refine ⟨fun φ φ' ↦ (hU.1 _ _).trans (hV.1 _ _), fun v r O hO ↦ ?_⟩
@@ -234,6 +244,8 @@ variable (L) in
 /-- The state with `Z_e = 1` on all links. -/
 def upState : 𝓗 := (linkEquiv L).symm fun g ↦ ∏ e, if g e = 1 then 1 else 0
 
+/-- The wave function of the state with `Z_e = 1` on all links is one at the configuration `1` and
+zero elsewhere, as a product over the links. -/
 theorem linkFun_upState (g : 𝒞) : linkFun (upState L) g = ∏ e, if g e = 1 then (1 : ℂ) else 0 :=
   congrFun ((linkEquiv L).apply_symm_apply _) g
 
@@ -253,6 +265,7 @@ def siteOperator (e : ℰ) (a b : ℂ) : Module.End ℂ 𝓗 :=
   ((a + star a) / 2) • 1 + ((a - star a) / 2) • linkZ L e + ((b - star b) / 2) • linkX L e +
     (-((b + star b) / 2)) • (linkZ L e * linkX L e)
 
+/-- The operator `siteOperator e a b` on the wave functions. -/
 theorem linkFun_siteOperator (e : ℰ) (a b : ℂ) (φ : 𝓗) (g : 𝒞) :
     linkFun (siteOperator e a b φ) g =
       if g e = 1 then a * linkFun φ g - star b * linkFun φ (g * Pi.mulSingle e (-1))
@@ -292,6 +305,7 @@ def siteGate (e : ℰ) (a b : ℂ) (h : a * star a + b * star b = 1) : 𝓗 ≃�
         (by rw [star_star, star_neg]; linear_combination h) φ
       rwa [star_star, neg_neg] at h1)
 
+/-- The operator `siteOperator e a b` acts on the link `e` only. -/
 theorem siteOperator_mem (e : ℰ) (a b : ℂ) : siteOperator e a b ∈ linkAlgebra (L := L) {e} := by
   have hZ : linkZ L e ∈ linkAlgebra (L := L) {e} := Algebra.subset_adjoin ⟨e, rfl, .inl rfl⟩
   have hX : linkX L e ∈ linkAlgebra (L := L) {e} := Algebra.subset_adjoin ⟨e, rfl, .inr rfl⟩
@@ -302,6 +316,7 @@ theorem siteOperator_mem (e : ℰ) (a b : ℂ) : siteOperator e a b ∈ linkAlge
 theorem inSquare_self (e : ℰ) {s : ℕ} (hs : 0 < s) : InSquare e.1 s e :=
   ⟨0, 0, hs, hs, by simp⟩
 
+/-- If `|a|² + |b|² = 1`, the operator `siteOperator e a b` preserves the inner product. -/
 theorem stateInner_siteOperator (e : ℰ) {a b : ℂ} (h : a * star a + b * star b = 1) (φ φ' : 𝓗) :
     stateInner L (siteOperator e a b φ) (siteOperator e a b φ') = stateInner L φ φ' := by
   have h2 : ∀ F : 𝒞 → ℂ, ∑ g, F g = (∑ g, (F g + F (g * Pi.mulSingle e (-1)))) / 2 := fun F ↦ by
@@ -328,6 +343,7 @@ theorem stateInner_siteOperator (e : ℰ) {a b : ℂ} (h : a * star a + b * star
       star_add, star_mul', star_star]
     linear_combination (star x * x' + star y * y') * h
 
+/-- The unitary operator `siteGate` on one link is a gate of side `s` for every `s > 0`. -/
 theorem isGate_siteGate {s : ℕ} (hs : 0 < s) (e : ℰ) {a b : ℂ}
     (h : a * star a + b * star b = 1) : IsGate s (siteGate e a b h) := by
   have hsub : linkAlgebra (L := L) {e} ≤ squareAlgebra e.1 s :=
@@ -401,6 +417,7 @@ theorem IsProductState.exists_layer {s : ℕ} (hs : 0 < s) {Ω : 𝓗} (H : IsPr
 def downProjection (e : ℰ) : Module.End ℂ 𝓗 := (1 / 2 : ℂ) • (1 : Module.End ℂ 𝓗) +
   (-(1 / 2) : ℂ) • linkZ L e
 
+/-- The projection on `Z_e = -1` on the wave functions. -/
 theorem linkFun_downProjection (e : ℰ) (φ : 𝓗) (g : 𝒞) :
     linkFun (downProjection e φ) g = if g e = 1 then 0 else linkFun φ g := by
   have h1 : linkFun (downProjection e φ) g = 1 / 2 * linkFun φ g +
@@ -559,10 +576,13 @@ theorem linkFun_upState_eq (g : 𝒞) :
     rw [ite_eq_right h]
     exact prod_eq_zero (mem_univ e) (ite_eq_right he)
 
+/-- The inner product with the state with `Z_e = 1` on all links is the value of the wave function
+at the configuration `1`. -/
 theorem stateInner_upState (φ : 𝓗) : stateInner L (upState L) φ = linkFun φ 1 := by
   rw [stateInner_eq_sum]
   simp [linkFun_upState_eq, ite_mul]
 
+/-- A unitary operator with `Spreads` preserves the norm of the wave functions. -/
 theorem Spreads.norm_sq {U : 𝓗 ≃ₗ[ℂ] 𝓗} {R : ℕ} (hU : Spreads U R) (φ : 𝓗) :
     ∑ g, ‖linkFun (U φ) g‖ ^ 2 = ∑ g, ‖linkFun φ g‖ ^ 2 := by
   have h := hU.1 φ φ
@@ -699,8 +719,10 @@ theorem square_fidelity_bound {r R : ℕ} (hr : r ≤ L) {ψ : Fin 4 → 𝓗} {
   push_cast
   rw [sq (L : ℝ)]
 
-/-- **The estimate on one torus.** `χ` is a unit vector in the span of the four states, `δ` is the
-square of its distance from `U Ω₀`, and `ε` the error of the local indistinguishability. -/
+/-- **The estimate on one torus**: `1 - δ ≤ 2 L² (δ + 32 ε)`. Here `χ` is a unit vector in the span
+of the four states, `δ` is the square of its distance from `U Ω₀`, where `Ω₀` is the state with
+`Z_e = 1` on all links and `U` enlarges squares by at most `R`, and `ε` is the error of the local
+indistinguishability on squares of side `1 + 2R`. -/
 theorem one_sub_le_of_spreads {R : ℕ} {ψ : Fin 4 → 𝓗} {ε : ℝ}
     (horth : ∀ i j, stateInner L (ψ i) (ψ j) = if i = j then 1 else 0)
     (hloc : ∀ v : 𝒱, ∀ O ∈ squareAlgebra v (1 + 2 * R), HasNormLE O 1 → IsNearlyScalar ψ O ε)

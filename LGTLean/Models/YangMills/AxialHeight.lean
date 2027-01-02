@@ -10,12 +10,31 @@ import LGTLean.Gauge.SingletonCuts
 import LGTLean.Gauge.WilsonAdjoint
 
 /-!
-# Heights for quadratic magnetic string bounds
+# Height functions for a pair of charges on an axis
 
-For the defining charge, a magnetic square can move one shortest
-path onto another at first order. A transverse link rules out such a
-resonance. Every square has one for axial strings, on boxes and tori,
-including antipodal endpoints with two different shortest paths.
+To bound the energy of two charges at the vertices `x` and `y` from below one uses a function
+`φ : V → ℤ` with `φ x = 0` and `φ y = R` that changes by at most one along every link. Then every
+path from `x` to `y` has at least `R` links. For charges with an absolute centre charge `m ≥ 2` this
+suffices. For `m = 1` it is required in addition that every plaquette with a link has a link along
+which `φ` is constant: then the magnetic term of a plaquette cannot move one shortest path to
+another one at first order.
+
+`HasStringHeight Λ plaq x y R m` is the existence of such a function. It is shown for `x` and `y` on
+a common coordinate axis, with `R` their distance, attained by a path, for every `m`:
+
+* on the open box, `φ z = |z_i - x_i|` for the coordinate `i` on the axis;
+* on the torus, `φ z` is the distance of `z_i` and `x_i` on the cycle `ℤ/L`. Points at half the
+  period, which have two shortest paths, are included.
+
+## Main definitions
+
+* `LGT.YangMills.HasStringHeight`
+
+## Main results
+
+* `LGT.YangMills.HasStringHeight.le_length`: `R` bounds the length of every path.
+* `LGT.YangMills.exists_stringHeight_open`, `LGT.YangMills.exists_stringHeight_torus`: the two
+  lattices.
 -/
 
 namespace LGT.YangMills
@@ -23,23 +42,25 @@ namespace LGT.YangMills
 variable {V E P : Type*} [DecidableEq E]
   {Λ : Lattice V E} {x y : V} {m : ℕ} {R : ℕ} {plaq : P → Σ z : V, Λ.Path z z}
 
-/-- A height certificate for a string of length `R` and absolute charge `m`.
-For nonfundamental
-charges the distance function always works. For the defining charge
-and its dual we ask for at least one transverse edge per nonempty loop.
-On an axial string in a box take the axial coordinate. -/
+/-- There is a function `φ : V → ℤ` with `φ x = 0` and `φ y = R` that changes by at most one along
+every link and, unless `m ≥ 2`, is constant along at least one link of every plaquette that has
+links. Here `m` stands for the absolute value of the centre charge at `x`. -/
 def HasStringHeight (Λ : Lattice V E) (plaq : P → Σ x : V, Λ.Path x x)
     (x y : V) (R : ℕ) (m : ℕ) : Prop :=
   ∃ φ : V → ℤ, (∀ e, |φ (Λ.src e) - φ (Λ.dst e)| ≤ 1) ∧ φ x = 0 ∧ φ y = R ∧
     (2 ≤ m ∨ ∀ i, (plaq i).2.links.Nonempty →
       ∃ e ∈ (plaq i).2.links, φ (Λ.src e) = φ (Λ.dst e))
 
+/-- For `m ≥ 2` a height function exists whenever every path from `x` to `y` has at least `R`
+links. -/
 theorem hasStringHeight_of_large_charge (plaq : P → Σ x : V, Λ.Path x x)
     (hm : 2 ≤ m) (h : ∀ p : Λ.Path x y, R ≤ p.length) :
     HasStringHeight Λ plaq x y R m := by
   obtain ⟨φ, hφ, hx, hy⟩ := Lattice.exists_potential_of_forall_path h
   exact ⟨φ, hφ, hx, hy, .inl hm⟩
 
+/-- If a height function of height `R` exists, then every path from `x` to `y` has at least `R`
+links. -/
 theorem HasStringHeight.le_length (h : HasStringHeight Λ plaq x y R m)
     (p : Λ.Path x y) : R ≤ p.length := by
   obtain ⟨_, hφ, hx, hy, _⟩ := h
@@ -49,8 +70,8 @@ theorem HasStringHeight.le_length (h : HasStringHeight Λ plaq x y R m)
 
 variable {L d : ℕ}
 
-/-- Every axial pair in an open box admits a height certificate for
-every charge. The same coordinate gives the exact length. -/
+/-- In an open box let `x` and `y` differ in the coordinate `i` only. Then there is a path of the
+length `|x_i - y_i|`, and a height function of this height exists for every `m`. -/
 theorem exists_stringHeight_open (m : ℕ) (x y : Fin d → Fin L)
     (i : Fin d) (hxy : ∀ j ≠ i, y j = x j) :
     ∃ p : (hypercubicOpen L d).Path x y, p.length = segmentDist (x i) (y i) ∧
@@ -101,8 +122,9 @@ private theorem exists_axis_path_torus (x y : Fin d → ZMod L) (i : Fin d)
         (by simp [add_assoc, ← Pi.single_add])), ?_⟩
     simp [Lattice.Path.length_append, Lattice.Path.length, hp]
 
-/-- Every axial pair on a torus admits a height certificate, including
-the antipodal point on an even cycle. -/
+/-- On a torus let `x` and `y` differ in the coordinate `i` only. Then there is a path whose length
+is the distance of `x_i` and `y_i` on the cycle `ℤ/L`, and a height function of this height exists
+for every `m`, also at the distance `L / 2`. -/
 theorem exists_stringHeight_torus [NeZero L] (m : ℕ) (x y : Fin d → ZMod L)
     (i : Fin d) (hxy : ∀ j ≠ i, y j = x j) :
     ∃ p : (hypercubicTorus L d).Path x y, p.length = torusDist (x i) (y i) ∧

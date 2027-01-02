@@ -6,11 +6,23 @@ Authors: LGTLean contributors
 import LGTLean.Models.Digitization.TorusForms
 
 /-!
-# Displacements of functions on the grid
+# The mean square of the displacement of a function on a periodic grid
 
-The mean square of `f(x + g) - f(x)` over the grid is bounded, for the shifts `g` by at most two
-steps in every direction, by `N⁻²` times the mean squares of the difference quotients
-(`LGT.Digitization.displacement_le`, `LGT.Digitization.displacement_sub_one_le`).
+Setting: real functions `f` on the grid `(ℤ/N)^L`, for a finite set `L` of directions (the links
+of a `ℤ_N` lattice gauge theory), and the mean over the grid (`gridMean`). For a shift `g` let
+`D(f; g)` be the mean of `(f(x + g) - f(x))²`, and let `H(f) = ∑_l mean (N (f(x + e_l) - f(x)))²`
+be the sum of the mean squares of the difference quotients.
+
+If all components of `a` are `0`, `1` or `2`, then `D(f; a) ≤ c N⁻² H(f)` and
+`D(f; a - (1, …, 1)) ≤ 4 c N⁻² H(f)`, with `c = 4 · 2^{|L|}`. The constant does not depend on `N`.
+
+## Main definitions
+
+* `LGT.Digitization.displacement`, `LGT.Digitization.hopEnergy`
+
+## Main results
+
+* `LGT.Digitization.displacement_le`, `LGT.Digitization.displacement_sub_one_le`
 -/
 
 set_option linter.unusedSectionVars false
@@ -21,7 +33,7 @@ namespace LGT.Digitization
 
 variable {L : Type*} [Fintype L] [DecidableEq L] {N : ℕ} [NeZero N]
 
-/-- The mean square of the displacement by `g`. -/
+/-- The mean `D(f; g)` of `(f(x + g) - f(x))²` over the grid. -/
 def displacement (f : (L → ZMod N) → ℝ) (g : L → ZMod N) : ℝ :=
   gridMean fun x ↦ (f (x + g) - f x) ^ 2
 
@@ -31,12 +43,14 @@ theorem displacement_nonneg (f : (L → ZMod N) → ℝ) (g : L → ZMod N) : 0 
 theorem displacement_zero (f : (L → ZMod N) → ℝ) : displacement f 0 = 0 := by
   simp [displacement, gridMean]
 
+/-- `D(f; -g) = D(f; g)`. -/
 theorem displacement_neg (f : (L → ZMod N) → ℝ) (g : L → ZMod N) :
     displacement f (-g) = displacement f g := by
   rw [displacement, ← gridMean_add_right _ g, displacement]
   congr 1; funext x
   rw [add_neg_cancel_right]; ring
 
+/-- `D(f; g + h) ≤ 2 D(f; g) + 2 D(f; h)`. -/
 theorem displacement_add_le (f : (L → ZMod N) → ℝ) (g h : L → ZMod N) :
     displacement f (g + h) ≤ 2 * displacement f g + 2 * displacement f h := by
   have h1 : displacement f h = gridMean fun x ↦ (f (x + g + h) - f (x + g)) ^ 2 :=
@@ -46,6 +60,7 @@ theorem displacement_add_le (f : (L → ZMod N) → ℝ) (g h : L → ZMod N) :
   rw [← add_assoc]
   nlinarith [sq_nonneg ((f (x + g + h) - f (x + g)) - (f (x + g) - f x))]
 
+/-- `D(f; ∑_{l ∈ s} g_l) ≤ 2^{|s|} ∑_{l ∈ s} D(f; g_l)`. -/
 theorem displacement_sum_le (f : (L → ZMod N) → ℝ) (s : Finset L) (g : L → L → ZMod N) :
     displacement f (∑ l ∈ s, g l) ≤ 2 ^ s.card * ∑ l ∈ s, displacement f (g l) := by
   induction s using Finset.induction_on with
@@ -58,9 +73,12 @@ theorem displacement_sum_le (f : (L → ZMod N) → ℝ) (s : Finset L) (g : L �
     rw [pow_succ]
     linarith
 
-/-- The mean squares of the difference quotients in all directions. -/
+/-- The sum `H(f)` over the directions `l` of the mean squares of the difference quotients
+`N (f(x + e_l) - f(x))`. -/
 def hopEnergy (f : (L → ZMod N) → ℝ) : ℝ := ∑ l, gridMean fun x ↦ hop l f x ^ 2
 
+/-- For the shift by one step in the direction `l`, `D(f; e_l)` is `N⁻²` times the mean square of
+the difference quotient in this direction. -/
 theorem displacement_single (f : (L → ZMod N) → ℝ) (l : L) :
     displacement f (Pi.single l 1) = ((N : ℝ) ^ 2)⁻¹ * gridMean fun x ↦ hop l f x ^ 2 := by
   have hN : (N : ℝ) ≠ 0 := NeZero.ne _
@@ -68,6 +86,7 @@ theorem displacement_single (f : (L → ZMod N) → ℝ) (l : L) :
   congr 1; funext x
   rw [hop, mul_pow, ← mul_assoc, inv_mul_cancel₀ (pow_ne_zero 2 hN), one_mul]
 
+/-- `D(f; a e_l) ≤ 4 D(f; e_l)` for `a = 0, 1, 2`. -/
 theorem displacement_single_le (f : (L → ZMod N) → ℝ) (l : L) (a : Fin 3) :
     displacement f (Pi.single l ((a : ℕ) : ZMod N)) ≤ 4 * displacement f (Pi.single l 1) := by
   have h0 := displacement_nonneg f (Pi.single l 1)
@@ -81,11 +100,13 @@ theorem displacement_single_le (f : (L → ZMod N) → ℝ) (l : L) (a : Fin 3) 
     rw [h2]
     linarith [displacement_add_le f (Pi.single l 1) (Pi.single l 1)]
 
-/-- The constant of the displacement bounds. -/
+/-- The constant `c = 4 · 2^{|L|}` of the bounds on displacements. -/
 def displacementConst (L : Type*) [Fintype L] : ℝ := 2 ^ Fintype.card L * 4
 
 theorem displacementConst_pos : 0 < displacementConst L := by unfold displacementConst; positivity
 
+/-- If all components of the shift `a` are `0`, `1` or `2`, then `D(f; a) ≤ c N⁻² H(f)` with
+`c = 4 · 2^{|L|}`. -/
 theorem displacement_le (f : (L → ZMod N) → ℝ) (a : L → Fin 3) :
     displacement f (fun l ↦ ((a l : ℕ) : ZMod N)) ≤
       displacementConst L * (((N : ℝ) ^ 2)⁻¹ * hopEnergy f) := by
@@ -99,6 +120,8 @@ theorem displacement_le (f : (L → ZMod N) → ℝ) (a : L → Fin 3) :
   exact Finset.sum_le_sum fun l _ ↦ (displacement_single_le f l (a l)).trans_eq (by
     rw [displacement_single])
 
+/-- If all components of `a` are `0`, `1` or `2`, then `D(f; a - (1, …, 1)) ≤ 4 c N⁻² H(f)` with
+`c = 4 · 2^{|L|}`. The shifts `a - (1, …, 1)` are those by at most one step in every direction. -/
 theorem displacement_sub_one_le (f : (L → ZMod N) → ℝ) (a : L → Fin 3) :
     displacement f ((fun l ↦ ((a l : ℕ) : ZMod N)) + -1) ≤
       4 * (displacementConst L * (((N : ℝ) ^ 2)⁻¹ * hopEnergy f)) := by

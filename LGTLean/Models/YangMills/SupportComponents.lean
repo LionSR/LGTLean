@@ -9,12 +9,34 @@ import LGTLean.Models.YangMills.LinkEigenspace
 import LGTLean.Realization.LinkGap
 
 /-!
-# Components with prescribed link energies
+# Components of a gauge-invariant state with given energies of the links
 
-A refinement of the electric lines of arXiv:1503.02312v2, lines
-1127–1137. If the electric kernel on a link consists of the constants,
-a physical vector is a sum of physical wave functions, each depending
-only on the links excited in a nonzero product coefficient.
+*Setting.* For a compact group `G` with the defining representation `D` the states are the vectors
+of `(⨂_v MM v) ⊗ (⨂_e Space D)`: static matter at the vertices and representative functions on the
+links. Such a vector `ψ` has at a configuration `u : E → G` the value `value u ψ` in the matter
+space. The gauge-invariant vectors are `(system Λ matter).physical`, and `casimir T` is the electric
+energy `E²` of a link (`Models/YangMills/Defs.lean`).
+
+The statements refine the electric lines of arXiv:1503.02312v2, lines
+1127–1137. In an eigenbasis of
+`E²` on every link a vector `ψ` is a finite sum of components `ψ_ξ`, one for every assignment
+`ξ : E → ℝ` of the energies to the links (`linkEnergyComponent`). The component `ψ_ξ` lies in the
+joint eigenspace `E_e² = ξ_e`, and it is gauge invariant if `ψ` is. If only the constant functions
+have the energy zero, then `ψ_ξ` depends only on the links with `ξ_e ≠ 0`. The joint eigenspaces of
+different `ξ` are linearly independent. Hence a statement about gauge-invariant vectors that is
+stable under sums can be proved for the components.
+
+## Main definitions
+
+* `LGT.YangMills.linkEnergyComponent`: the projection `ψ ↦ ψ_ξ`.
+* `LGT.YangMills.electricBand`: the sum of the gauge-invariant eigenspaces of `∑_e w_e E_e²` with
+  eigenvalues in a set.
+
+## Main results
+
+* `LGT.YangMills.sum_linkEnergyComponent`: `ψ = ∑_ξ ψ_ξ`.
+* `LGT.YangMills.linkEnergyComponent_mem_physical`: the components are gauge invariant.
+* `LGT.YangMills.mem_of_forall_linkEnergies`: the reduction to components.
 -/
 
 open Matrix ManyBody LGT.RepFunctions
@@ -34,12 +56,13 @@ variable {V E G : Type*} [Group G] {n : Type*} [Fintype n] [DecidableEq n]
   (b : Module.Basis κ ℂ (Space D)) (ev : κ → ℝ)
 
 
-/-- The diagonal projection specifying the energy on every link. -/
+/-- The projection on the span of the product basis vectors with the electric energy `ξ e` on every
+link `e`. -/
 def linkEnergyComponent (ξ : E → ℝ) : Module.End ℂ ((⨂[ℂ] v, MM v) ⊗[ℂ] (⨂[ℂ] _ : E, Space D)) :=
   diagProj (productBasis bM fun _ : E ↦ b) fun p ↦ ev ∘ p.2 = ξ
 
-/-- Only finitely many energy assignments occur in an algebraic vector,
-even when the single-link spectrum is infinite. -/
+/-- A vector is the sum of its components over the finitely many assignments of energies that occur
+in its expansion, also if `E²` has infinitely many eigenvalues. -/
 theorem sum_linkEnergyComponent (ψ : (⨂[ℂ] v, MM v) ⊗[ℂ] (⨂[ℂ] _ : E, Space D)) :
     ∑ ξ ∈ ((productBasis bM fun _ : E ↦ b).repr ψ).support.image (fun p ↦ ev ∘ p.2),
       linkEnergyComponent bM b ev ξ ψ = ψ := by
@@ -55,6 +78,8 @@ theorem sum_linkEnergyComponent (ψ : (⨂[ℂ] v, MM v) ⊗[ℂ] (⨂[ℂ] _ : 
 
 variable {b ev} {α : Type*} [Fintype α] {T : α → lieAlgebra D}
 
+/-- If the basis functions of energy zero are constant, then the component with the energies `ξ`
+depends only on the links with `ξ e ≠ 0`. -/
 theorem dependsOnLinks_linkEnergyComponent
     (h₀ : ∀ i, ev i = 0 → ∀ g h : G, (b i).val g = (b i).val h)
     (ξ : E → ℝ) (ψ : (⨂[ℂ] v, MM v) ⊗[ℂ] (⨂[ℂ] _ : E, Space D)) :
@@ -74,6 +99,7 @@ theorem dependsOnLinks_linkEnergyComponent
 
 variable [DecidableEq V] [DecidableEq E]
 
+/-- The component with the energies `ξ` lies in the joint eigenspace `E_e² = ξ e`. -/
 theorem linkEnergyComponent_mem_linkEigenspace (Λ : Lattice V E)
     (matter : ∀ v, Matter D (Module.End ℂ (MM v)))
     (hev : ∀ i, casimir T (b i) = (ev i : ℂ) • b i)
@@ -110,6 +136,8 @@ theorem linkEnergyComponent_of_mem_linkEigenspace
   split <;> simp [B]
 
 include bM in
+/-- If `E²` has a gap above the constant functions, then a vector of the joint eigenspace
+`E_e² = ξ e` depends only on the links with `ξ e ≠ 0`. -/
 theorem dependsOnLinks_of_mem_linkEigenspace {c : ℝ} (hg : HasLinkGap T c)
     (hev : ∀ i, casimir T (b i) = (ev i : ℂ) • b i) {ξ : E → ℝ}
     (hψ : ψ ∈ linkEigenspace Λ matter (casimir T) (fun e ↦ ξ e)) :
@@ -147,6 +175,8 @@ theorem iSupIndep_of_linkEigenspace [Finite E] {ι : Type*}
 
 variable [DecidableEq α] [Fintype V]
 
+/-- The components of a gauge-invariant vector with given energies of the links are gauge
+invariant. -/
 theorem linkEnergyComponent_mem_physical (hT : IsColourBasis T)
     (hev : ∀ i, casimir T (b i) = (ev i : ℂ) • b i)
     (hψ : ψ ∈ (system Λ matter).physical) (ξ : E → ℝ) :
@@ -161,8 +191,9 @@ theorem linkEnergyComponent_mem_physical (hT : IsColourBasis T)
   rw [← mul_apply_eq_comp, h.eq, mul_apply_eq_comp,
     ((system Λ matter).mem_physical_iff _).mp hψ g]
 
-/-- To prove membership in a linear space it suffices to treat the
-physical vectors with the link energies of each nonzero coefficient. -/
+/-- Let `ψ` be gauge invariant and let `U` be a subspace. If `U` contains, for every nonzero
+coefficient of `ψ`, all gauge-invariant vectors with the link energies of this basis vector, then
+`ψ ∈ U`. -/
 theorem mem_of_forall_linkEnergies (hT : IsColourBasis T)
     (hev : ∀ i, casimir T (b i) = (ev i : ℂ) • b i)
     (hψ : ψ ∈ (system Λ matter).physical)
@@ -177,8 +208,8 @@ theorem mem_of_forall_linkEnergies (hT : IsColourBasis T)
   refine h p (Finsupp.mem_support_iff.mp hp) _ (linkEnergyComponent_mem_physical bM hT hev hψ _)
     (linkEnergyComponent_mem_linkEigenspace bM Λ matter hev _ _)
 
-/-- The algebraic sum of the physical eigenspaces of a weighted
-electric Hamiltonian with energies in a prescribed real set. -/
+/-- The algebraic sum of the gauge-invariant eigenspaces of `∑_e w_e E_e²` with eigenvalues in the
+set `I`. -/
 def electricBand (Λ : Lattice V E) (matter : ∀ v, Matter D (Module.End ℂ (MM v)))
     (T : α → lieAlgebra D) (w : E → ℝ) (I : Set ℝ) :
     Submodule ℂ ((⨂[ℂ] v, MM v) ⊗[ℂ] (⨂[ℂ] _ : E, Space D)) :=
@@ -186,6 +217,8 @@ def electricBand (Λ : Lattice V E) (matter : ∀ v, Matter D (Module.End ℂ (M
     Module.End.eigenspace ((system Λ matter).electric (fun e ↦ (w e : ℂ) • casimir T)) (t : ℂ)
 
 omit [Finite V] [DecidableEq α] in
+/-- For a set of one energy `t` the electric band is the gauge-invariant eigenspace with the
+eigenvalue `t`. -/
 theorem electricBand_singleton (Λ : Lattice V E) (matter : ∀ v, Matter D (Module.End ℂ (MM v)))
     (T : α → lieAlgebra D) (w : E → ℝ) (t : ℝ) :
     electricBand Λ matter T w {t} = (system Λ matter).physical ⊓

@@ -8,14 +8,23 @@ import Mathlib.Data.Nat.Choose.Basic
 import Mathlib.LinearAlgebra.Matrix.Block
 
 /-!
-# Signed Pascal coordinates for a three-term recurrence
+# The signed Pascal matrix and tridiagonal matrices
 
-For columns indexed by `j`, the row of order `i` takes the alternating
-binomial moment `(-1)^j * j.choose i`. We record both products with a
-tridiagonal matrix, including the endpoints.
+Let `pascal n` be the matrix with entries `(-1) ^ j * j.choose i`, `0 ≤ i, j ≤ n`. Its column `j`
+has the generating function `(-1) ^ j (1 + x) ^ j`, and it is invertible. Let `tri n l d r` be the
+tridiagonal matrix with subdiagonal `l`, diagonal `d` and superdiagonal `r`. The file computes the
+entries of `tri n l d r * pascal n` in terms of `j.choose (i - 1)`, `j.choose i` and
+`j.choose (i + 1)`, and those of `pascal n * tri n b d r` in terms of the first two if
+`r k = (k + 1) * a (k + 1)` for a sequence `a` and `b n = 0`. The rows and columns at the ends are
+included. Comparing the two expressions is a way to show that `pascal n` conjugates one tridiagonal
+matrix to another.
 
-The application is to the missing-label problem of arXiv:2407.19181v2,
-lines 687–691.
+The application is to the missing-label problem of arXiv:2407.19181v2, lines 687–691.
+
+## Main results
+
+* `ManyBody.ThreeTerm.pascal_isUnit`: invertibility.
+* `ManyBody.ThreeTerm.tri_mul_pascal`, `ManyBody.ThreeTerm.pascal_mul_tri`: the two products.
 -/
 
 open Matrix
@@ -27,10 +36,12 @@ namespace ManyBody.ThreeTerm
 /-- The binomial coefficient with lower index `i - 1`, zero at `i = 0`. -/
 def previous (j i : ℕ) : ℝ := if 0 < i then j.choose (i - 1) else 0
 
+/-- Pascal's rule `(j + 1).choose i = j.choose (i - 1) + j.choose i`. -/
 theorem choose_step (j i : ℕ) :
     ((j + 1).choose i : ℝ) = previous j i + (j.choose i : ℝ) := by
   cases i <;> simp [previous, Nat.choose_succ_succ]
 
+/-- `(j - i) * j.choose i = (i + 1) * j.choose (i + 1)`. -/
 theorem choose_raise (j i : ℕ) :
     ((j : ℝ) - i) * j.choose i = ((i : ℝ) + 1) * j.choose (i + 1) := by
   rcases le_or_gt i j with h | h
@@ -38,6 +49,7 @@ theorem choose_raise (j i : ℕ) :
       ← Nat.cast_add_one, ← Nat.cast_mul, ← Nat.cast_mul, Nat.choose_succ_right_eq]
   · simp [Nat.choose_eq_zero_of_lt h, Nat.choose_eq_zero_of_lt (by omega : j < i + 1)]
 
+/-- `(j - i + 1) * j.choose (i - 1) = i * j.choose i`. -/
 theorem previous_raise (j i : ℕ) :
     ((j : ℝ) - i + 1) * previous j i = i * (j.choose i : ℝ) := by
   cases i with
@@ -47,6 +59,7 @@ theorem previous_raise (j i : ℕ) :
     rw [show (j : ℝ) - (i + 1) + 1 = j - i by ring]
     exact choose_raise j i
 
+/-- `j * (j - 1).choose i = (j - i) * j.choose i`. -/
 theorem previous_column (j i : ℕ) :
     (j : ℝ) * ((j - 1).choose i : ℝ) = ((j : ℝ) - i) * j.choose i := by
   cases j with
@@ -57,10 +70,12 @@ theorem previous_column (j i : ℕ) :
       exact_mod_cast Nat.add_one_mul_choose_eq j i
     rw [choose_raise, Nat.succ_sub_one, Nat.cast_succ, e, mul_comm]
 
-/-- Column `j` has generating function `(-1)^j (1 + x)^j`. -/
+/-- The matrix with entries `(-1) ^ j * j.choose i`. Column `j` has generating function
+`(-1)^j (1 + x)^j`. -/
 def pascal (n : ℕ) : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ :=
   .of fun i j ↦ (-1 : ℝ) ^ j.val * j.val.choose i.val
 
+/-- The signed Pascal matrix is invertible. -/
 theorem pascal_isUnit (n : ℕ) : IsUnit (pascal n) := by
   have h : (pascal n).IsUpperTriangular := by
     intro i j hij
@@ -72,6 +87,7 @@ theorem pascal_isUnit (n : ℕ) : IsUnit (pascal n) := by
 theorem pascal_zero {n : ℕ} (j : Fin (n + 1)) :
     pascal n 0 j = (-1 : ℝ) ^ j.val := by simp [pascal]
 
+/-- The entries of the product of a tridiagonal matrix with the signed Pascal matrix. -/
 theorem tri_mul_pascal {n : ℕ} (l d r : ℕ → ℝ) (i j : Fin (n + 1)) :
     (tri n l d r * pascal n) i j = (-1 : ℝ) ^ j.val *
       (l (i.val - 1) * previous j i + d i * j.val.choose i.val +
@@ -89,8 +105,8 @@ theorem tri_mul_pascal {n : ℕ} (l d r : ℕ → ℝ) (i j : Fin (n + 1)) :
   · rw [hz h']
     ring
 
-/-- Column form. The downward coefficient in column `j` is `j * a j`.
-The upward coefficient `b j` has to vanish at the right endpoint. -/
+/-- The entries of the product of the signed Pascal matrix with the tridiagonal matrix that has
+subdiagonal `b`, diagonal `d` and superdiagonal `k ↦ (k + 1) * a (k + 1)`, when `b n = 0`. -/
 theorem pascal_mul_tri {n : ℕ} (a b d : ℕ → ℝ) (hb : b n = 0) (i j : Fin (n + 1)) :
     (pascal n * tri n b d (fun k ↦ ((k : ℝ) + 1) * a (k + 1))) i j =
       (-1 : ℝ) ^ j.val * (-b j * previous j i +

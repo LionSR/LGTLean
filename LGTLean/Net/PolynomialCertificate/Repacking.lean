@@ -6,12 +6,29 @@ Authors: LGTLean contributors
 import LGTLean.Net.PolynomialCertificate.Replication
 
 /-!
-# Exact reconstruction on a large grid
+# Recovering an evaluation at large weights from one at reduced weights
 
-A factor of small degree is evaluated at the weights reduced modulo
-a shorter period. Reconstruct the evaluation at the full weights by
-replicating the small word and masking. Only the final products
-need the large grid.
+Let `P` be a polynomial with natural coefficients, of total degree at most `d` and with
+`P (1, …, 1) < 2^h`, and put `q = 2^(h+1)`. Let `w i` be weights whose weighted degrees
+`∑ i, x i * w i` are smaller than `2^k l` for monomials of total degree at most `d`, and distinct
+modulo the period `l > 0` (`periodCheck`). Then the value of `P` at `(q^(w i))_i` is obtained from
+its value at the smaller numbers `q^(w i % l)`, as follows.
+
+* Reduce modulo `q^l - 1`. The digits of the result are the coefficients, at places reduced modulo
+  `l`.
+* Repeat this block of `l` digits `2^k` times.
+* Keep the digits at the places that are weighted degrees of monomials, by conjunction with the
+  mask `slots`.
+
+These steps use shifts, additions and one bitwise conjunction on the large number.
+
+## Main definitions
+
+* `ManyBody.PolynomialCertificate.repack`: the composition of the three steps.
+
+## Main results
+
+* `ManyBody.PolynomialCertificate.repack_eval`: it gives the value of `P` at `(q^(w i))_i`.
 -/
 
 open Finset MvPolynomial
@@ -25,12 +42,15 @@ variable {n d l h q : ℕ} {w : Fin n → ℕ} {P M : MvPolynomial (Fin n) ℕ}
 
 variable {k : ℕ}
 
-/-- `l` denotes the period, `2^k` the replication count, and `h` the
-number of payload bits. -/
+/-- The reduction of `z` modulo `2^((h+1) l) - 1`, repeated `2^k` times and restricted to the
+groups of `h + 1` bits that belong to weighted degrees of monomials of total degree at most `d`. -/
 def repack (w : Fin n → ℕ) (d l k h z : ℕ) : ℕ :=
   let q := h + 1
   spread (z % (2 ^ (l * q) - 1)) (l * q) k &&& slots q (List.ofFn w) d
 
+/-- If the weighted degrees of monomials of total degree at most `d` are smaller than `2^k l` and
+distinct modulo `l`, and `P` has total degree at most `d` and `P (1, …, 1) < 2^h`, then `repack`
+recovers the value of `P` at `(2^((h+1) w i))_i` from that at the reduced weights. -/
 theorem repack_eval (hl : 0 < l) (hs : periodCheck w d l = true)
     (hw : ∀ x, (∑ i, x i) ≤ d → loc w x < 2 ^ k * l)
     (hp : P.totalDegree ≤ d) (he : eval (fun _ ↦ 1) P < 2 ^ h) :

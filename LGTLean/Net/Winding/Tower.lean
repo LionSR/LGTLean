@@ -6,20 +6,28 @@ Authors: LGTLean contributors
 import LGTLean.Net.Winding.Spectrum
 
 /-!
-# Low levels from a twist on the scale of a square
+# Low energy states from averages over squares in a twisted spin system
 
-A square of side n has an average changing by at most 2/n on translation.
-Each spin belongs to at most n positions per period of its translates. The
-corresponding two estimates for sums of squares are 4/n² and 4/(Ln).
-With these inputs and second moment at least d, the finite counting theorem
-gives order min(n, (L/n)^(1/3)) excited levels within order n^(-2) of
-the ground energy. Here L is the circumference along the twisted direction.
-The estimate permits either parity of L. In particular it gives order n
-levels for n^4 ≤ L. The proof uses the gain from
-estimating all large momenta together.
+Consider a finite spin system with Hamiltonian `H`, simple ground state `ψ` and ground state
+energy `E` (`LGT.Winding.IsFlipHamiltonian`), and a translation `T` with `T^L` equal to the global
+spin flip `U`. Let `B_j` be the translates of the average of the spins over a square of side `n`.
+They change by at most `2/n` under a translation, by squares adding up to at most `4/n²` under
+single flips, and to at most `4/(Ln)` if the change is first averaged over the translates. Let
+`‖B_0 ψ‖² ≥ d > 0` and `|ψ(τ_a x)| ≤ r |ψ(x)|`.
 
-All statements count vectors, so degeneracies are counted with
-multiplicity. The ground level is excluded.
+Let `M ≥ 1` with `2 n M³ ≤ L`, such that `L` has no divisor `k` with odd cofactor and
+`dn/2 < k < M`; this is automatic for `M ≤ dn/2`. Then `H` has `m ≥ M/4 - 1` orthonormal excited
+eigenstates, invariant under `U`, with energies at most
+
+`E + 32 b r / (d² n²)`.
+
+For `n⁴ ≤ L` this gives a number of states of order `n`, and in general of order
+`min (n, (L/n)^{1/3})`. Levels are counted with multiplicity and the ground state is excluded. The
+theorem is the counting inequality `LGT.Winding.TwistedOrbit.count` with the threshold `q = d²/M`.
+
+## Main results
+
+* `LGT.Winding.exists_tower_of_square`: the excited states.
 -/
 
 open Finset Filter
@@ -51,10 +59,11 @@ private theorem parameters {L : ℝ} (hb : 0 < b) (hr : 0 < r) (hd : 0 < d)
   field_simp
   linarith only [hL]
 
-/-- A form of the counting bound with no rounding. One may take any
-positive integer M with 2 n M³ ≤ L and no divisor k of L with odd
-cofactor in (d n/2, M). In particular M ≤ d n/2 always suffices for
-the latter condition. The energy window is independent of M. -/
+/-- Let `H` be a Hamiltonian with the properties `IsFlipHamiltonian` and let `B_j` be a twisted
+orbit with the bounds of an average over a square of side `n`. Let `M ≥ 1`, `2 n M³ ≤ L`, and let
+every divisor `k > dn/2` of `L` with odd cofactor satisfy `M ≤ k`. Then there are `m ≥ M/4 - 1`
+orthonormal eigenvectors of `H`, invariant under the global flip, with energies in
+`(E, E + 32 b r / (d² n²)]`. -/
 theorem exists_tower_of_square
     (A : IsFlipHamiltonian H ψ U τ b E)
     (P : TwistedOrbit ψ T U B τ L r (4 / n ^ 2) (4 / ((L : ℝ) * n)) (2 / n) d)

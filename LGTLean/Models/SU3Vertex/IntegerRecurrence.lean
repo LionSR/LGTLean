@@ -7,13 +7,34 @@ import LGTLean.Models.SU3Vertex.IntegerGauge
 import LGTLean.Models.SU3Vertex.FactorSpectrum
 
 /-!
-# Division-free calculation of the seventh Casimir spectrum
+# The characteristic polynomial of the seventh Casimir operator by an integer recurrence
 
-In dimension `n + 2` remove the zero level and use a boundary
-system of size `min (n + 1) 4`. The input is the product of
-two explicit integer five-diagonal matrices with outer entries
-minus one. There is no calibration data and no pivot product.
-All statements refer to the operator of arXiv:2407.19181v2, Eq. (67).
+Let `C_T` be the seventh Casimir operator of arXiv:2407.19181v2, Eq. (67), on a sector of dimension
+`n + 2` (`sectorCasimir`). The label of the sector is `Q.weight (n + 1) t s`, where the `LoopChain`
+`Q` records the numbers of links that remain after removing all complete circuits, `n + 1` is the
+number of complete circuits and `t` the number of unpaired determinants of species `s`.
+
+There are an explicit positive integer `k` (`Q.totalScale n t`) and an integer matrix `U` of order
+`n + 1` (`Q.unitProduct n t`), with entries zero beyond the fourth off-diagonals and equal to `1` on
+the fourth superdiagonal, such that `charpoly (k C_T) = X * charpoly U` (`levelPolynomial`). Because
+of the constant superdiagonal the first `n + 1 - 4` rows of the equation `(z - U) u = 0` determine
+the entries of `u` from its first four entries without division. Inserting the solutions into the
+remaining rows gives a matrix `R(z)` of order `min (n + 1) 4` (`residual`), and
+
+  `charpoly (k C_T)(z) = z * (-1) ^ (n + 1 - 4) * det R(z)`
+
+with truncated subtraction (`localDet`). The identity holds in every commutative ring to which the
+integers are mapped, and for the variable `z = X`.
+
+## Main definitions
+
+* `LGT.SU3Vertex.LoopChart.LoopChain.levelPolynomial`, `LGT.SU3Vertex.LoopChart.LoopChain.localDet`.
+
+## Main results
+
+* `LGT.SU3Vertex.LoopChart.LoopChain.eval_seventh`: the value of the characteristic polynomial.
+* `LGT.SU3Vertex.LoopChart.LoopChain.linear_cost`: the number of products in the recurrence is at
+  most linear in the dimension.
 -/
 
 open MvPolynomial
@@ -29,25 +50,34 @@ variable (Q : LoopChain) (s : Bool) (n t : ℕ)
 
 open ManyBody.Band
 
-/-- The integer polynomial includes the zero level exactly once. -/
+/-- The integer polynomial `X * charpoly U`, with `U` the integer matrix `Q.unitProduct n t` of
+order `n + 1`. -/
 def levelPolynomial : Polynomial ℤ :=
   Polynomial.X * (Q.unitProduct n t).charpoly
 
+/-- The characteristic polynomial of `totalScale • C_T` on a sector of dimension `n + 2` is the
+integer polynomial `levelPolynomial`. -/
 theorem levelPolynomial_spec :
     ((Q.totalScale n t : ℂ) • sectorCasimir (Q.weight (n + 1) t s)).charpoly =
       (Q.levelPolynomial n t).map (Int.castRingHom ℂ) := by
   rw [Q.charpoly_factors, levelPolynomial, unit_charpoly, Polynomial.map_mul, Polynomial.map_X]
 
-/-- Evaluate in any commutative ring, or work symbolically. -/
+/-- The value `z * (-1) ^ (n + 1 - 4) * det R(z)`, where `R(z)` is the matrix of order
+`min (n + 1) 4` obtained from the recurrence, in a commutative ring `R` with the integer matrix
+mapped by `f`. -/
 def localDet {R : Type*} [CommRing R] (f : ℤ →+* R) (z : R) :=
   z * ((-1) ^ (n + 1 - 4) *
     (residual (splitLength (n + 1) 4) ((Q.unitProduct n t).map f) z).det)
 
+/-- The polynomial `levelPolynomial` by the recurrence over the ring of integer polynomials, with
+`z = X`. -/
 theorem symbolic_det :
     Q.levelPolynomial n t = Q.localDet n t Polynomial.C Polynomial.X := by
   rw [levelPolynomial, localDet, (Q.product_band n t).clip.charpoly (splitLength _ 4)
     (by omega) (clipped_even _ (by decide))]
 
+/-- The value of the polynomial `levelPolynomial` at an element `z` of any commutative ring, by the
+recurrence. -/
 theorem eval_localDet {R : Type*} [CommRing R] (f : ℤ →+* R) (z : R) :
     (Q.levelPolynomial n t).eval₂ f z = Q.localDet n t f z := by
   have hm := (Q.product_band n t).map f
@@ -56,14 +86,19 @@ theorem eval_localDet {R : Type*} [CommRing R] (f : ℤ →+* R) (z : R) :
     ← Matrix.charpoly_map, localDet, hm.clip.eval (splitLength _ 4) (by omega)
       (clipped_even _ (by decide))]
 
+/-- **The value of the characteristic polynomial of `totalScale • C_T`** on a sector of dimension
+`n + 2` at a complex number `z`, by the recurrence. -/
 theorem eval_seventh (z : ℂ) :
     Polynomial.eval z
         ((Q.totalScale n t : ℂ) • sectorCasimir (Q.weight (n + 1) t s)).charpoly =
       Q.localDet n t (Int.castRingHom ℂ) z := by
   rw [levelPolynomial_spec, Polynomial.eval_map, eval_localDet]
 
-/-- Number of products with prior table values. The input bands,
-fixed-size determinant and final scalar multiplications are separate. -/
+/-- For a matrix of order `d` the recurrence uses at most `32 d` products with entries computed
+before. At most `32` of them occur in each row of the recurrence, and at most `32` distinct entries,
+up to eight for each of the at most four initial vectors, are used in the boundary rows. The
+computation of the matrix, the determinant of order at most four and the multiplication by the sign
+and by `z` are not counted. -/
 theorem linear_cost (d : ℕ) :
     dependencyCount (d - 4) (min d 4) ≤ 32 * d ∧
     (∀ i : Fin (d - 4), (previous (2 * min d 4) i).card * min d 4 ≤ 32) ∧

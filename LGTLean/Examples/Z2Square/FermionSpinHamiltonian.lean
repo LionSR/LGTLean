@@ -78,11 +78,13 @@ line 122. -/
 def stagger (v : ZMod M × ZMod N) : ℂ :=
   (-1) ^ (v.1.val + v.2.val)
 
+/-- The background modulo two is `x + y` modulo two. -/
 theorem background_cast [NeZero M] [NeZero N] (v : ZMod M × ZMod N) :
     (background v : ZMod 2) = (v.1.cast + v.2.cast : ZMod 2) := by
   rw [background, Int.cast_natCast, ZMod.natCast_mod, Nat.cast_add, ZMod.natCast_val,
     ZMod.natCast_val]
 
+/-- The sign of the background is the staggering sign. -/
 theorem paritySign_background (v : ZMod M × ZMod N) : LGT.paritySign (background v) =
     stagger v := by
   rw [background, Int.cast_natCast, ZMod.natCast_mod, LGT.paritySign_natCast, stagger]
@@ -111,6 +113,8 @@ theorem sum_stagger (hM : Even M) (hN : Even N) : ∑ v : ZMod M × ZMod N, stag
   simp only [h', Finset.sum_neg_distrib] at h
   linear_combination -(1 / 2 : ℂ) * h
 
+/-- The divergence of a flux configuration at a site is the sum modulo two of the fluxes of its
+four links. -/
 theorem divergence_rect (l : (ZMod M × ZMod N) × Bool → ZMod 2) (v : ZMod M × ZMod N) :
     (rectangularTorus M N).divergence l v =
       l (v, true) + l (v, false) + l (rectLeft v) + l (rectDown v) := by
@@ -184,6 +188,8 @@ section Terms
 variable [Fact (1 < M)] [Fact (1 < N)]
 
 omit [NeZero M] [NeZero N] in
+/-- The phase `ξ_e` of the hard-core bosons for the horizontal link at `v`, as a product of signs
+of fluxes. -/
 theorem linkSign_xiLinks_hor (v : ZMod M × ZMod N) (l : (ZMod M × ZMod N) × Bool → ZMod 2) :
     linkSign ((rectOrder M N).xiLinks (v, false)) l =
       LGT.paritySign (l (v, true)) * LGT.paritySign (l (rectLeft v)) * LGT.paritySign
@@ -193,6 +199,8 @@ theorem linkSign_xiLinks_hor (v : ZMod M × ZMod N) (l : (ZMod M × ZMod N) × B
   simp [linkSign, mul_assoc]
 
 omit [NeZero M] [NeZero N] in
+/-- The phase `ξ_e` of the hard-core bosons for the vertical link at `v`, as a product of signs of
+fluxes. -/
 theorem linkSign_xiLinks_vert (v : ZMod M × ZMod N) (l : (ZMod M × ZMod N) × Bool → ZMod 2) :
     linkSign ((rectOrder M N).xiLinks (v, true)) l =
       LGT.paritySign (l (rectLeft v)) * LGT.paritySign (l (rectDown v)) := by

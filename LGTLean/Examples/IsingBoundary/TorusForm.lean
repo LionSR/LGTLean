@@ -7,11 +7,37 @@ import LGTLean.Examples.IsingBoundary.Neighbour
 import LGTLean.Examples.IsingBoundary.Dirichlet
 
 /-!
-# An energy bound on the support of the Ising moments
+# A spectral gap from lower bounds on axial correlations
 
-The single-edge estimate supplies the ratio at a nearest neighbour
-at no cost in the diameter. Only the comparison of distant pairs along
-an axis uses the lower bound m.
+On the periodic square `V = (ℤ/L)²` let `A = squareAction L a b` be minus the transverse-field Ising
+Hamiltonian in the basis of spin products, without constants:
+`(A h)(u) = a ∑_{⟨x,y⟩} h(u + δ_x + δ_y) + b (∑_x (−1)^{u x}) h(u)` for functions of subsets
+`u : V → ZMod 2`.
+
+For a finite set `J`, `IsMoment h` says that `h : (J → ZMod 2) → ℝ` is a limit of functions
+`u ↦ ⟨∏_{u x = 1} σ_x⟩` given by the spins at `J` in finite zero-field ferromagnetic Ising models
+whose vertex sets contain `J`. The index `u` is the indicator function of a subset of `J`, and
+`pairCharge x y = δ_x + δ_y` is the pair `{x, y}`. Let `h` be such a function with `A h = r h`, and
+let `AxisBound h m` hold: `m² h(u)² ≤ h(u + δ_x + δ_y)²` for all `u` and all `x, y` in the same row
+or column. If `a > 0` and `b ≥ 0`, then every `g` that is orthogonal to `h` and vanishes where `h`
+does satisfies `⟨g, A g⟩ ≤ (r − a (a/(a + 4b)) m² / (24 L⁶)) ⟨g, g⟩`.
+
+The ground state transform writes `r ⟨g, g⟩ − ⟨g, A g⟩` as an energy with the weights
+`h(u) h(u + δ_x + δ_y)` of nearest-neighbour pairs, which are at least `(a/(a + 4b)) h(u)²`. The
+Poincaré inequality for the probability proportional to `h²` with nearest-neighbour moves, whose
+constant is `12 L⁶/m²`, bounds this energy from below. The axial bound enters only in the Poincaré
+inequality.
+
+## Main definitions
+
+* `LGT.Ising.Boundary.squareAction`: the operator `A`.
+
+## Main results
+
+* `LGT.Ising.Boundary.IsMoment.nearest`: nearest-neighbour correlations are at least `a/(a + 4b)`.
+* `LGT.Ising.Boundary.IsMoment.torus_form`: the bound on the quadratic form.
+* `LGT.Ising.Boundary.HasRatios.torus_form`, `LGT.Ising.Boundary.HasRatios.torus_form_bound`: the
+  same with the properties of `h` as hypotheses.
 -/
 
 open Finset
@@ -28,10 +54,14 @@ variable {L : ℕ} [NeZero L]
 local notation "𝕍" => Fin 2 → ZMod L
 local notation "𝕊" => (Fin 2 → ZMod L) → ZMod 2
 
-/-- The translationally invariant Ising operator in the character basis. -/
+/-- Minus the transverse-field Ising Hamiltonian of the periodic square `(ℤ/L)²` in the basis of
+spin products, without constant terms, with the bond coupling `a` and the transverse field `b`. -/
 abbrev squareAction (L : ℕ) [NeZero L] (a b : ℝ) :=
   momentAction (tsrc L 2) (tdst L 2) (fun _ ↦ a) (fun _ ↦ b)
 
+/-- If `h` is a limit of correlation functions of finite ferromagnets with
+`squareAction L a b h = r h`, `a > 0` and `b ≥ 0`, then the correlation of two neighbouring spins is
+at least `a/(a + 4b)`. -/
 theorem IsMoment.nearest (hh : IsMoment h) (ha : 0 < a) (hb : 0 ≤ b)
     (he : squareAction L a b h = r • h) (x : 𝕍) (μ : Fin 2) :
     a / (a + 4 * b) ≤ h (pairCharge x (x + Pi.single μ 1)) := by
@@ -58,6 +88,11 @@ private theorem centered_variance {K : ℝ} (hK : 0 < K) (hp : 0 < mass h) (hm :
   rw [Fintype.sum_prod_type_right]
   exact (div_le_div_iff_of_pos_right hp).mp hv
 
+/-- Let `h` satisfy `A h = r h` and `h(u) w(v) ≤ h(u + v)` for a function `w` that is at least
+`a/(a + 4b)` at nearest-neighbour pairs, let `AxisBound h m` hold and `∑_u h(u)² > 0`. If
+`spread h f ≤ K * mass h * pairEnergy univ h f` for all real functions `f`, then
+`⟨g, A g⟩ ≤ (r − a (a/(a + 4b)) m² / (2 K L⁴)) ⟨g, g⟩` for every `g` that is orthogonal to `h` and
+vanishes where `h` does. -/
 theorem HasRatios.torus_form_bound {K : ℝ} (hK : 0 < K)
     {w : 𝕊 → ℝ} (hh : HasRatios h w) (ha : 0 < a) (hb : 0 ≤ b)
     (hn : ∀ (x : 𝕍) (μ : Fin 2), a / (a + 4 * b) ≤ w (pairCharge x (x + Pi.single μ 1)))
@@ -98,6 +133,8 @@ theorem HasRatios.torus_form_bound {K : ℝ} (hK : 0 < K)
   linarith only [mul_le_mul_of_nonneg_left hv (mul_pos ha hd).le,
     mul_le_mul_of_nonneg_left hl (show 0 ≤ K * (L : ℝ) ^ 4 by positivity)]
 
+/-- The same bound with the constant `24 L⁶` in place of `2 K L⁴`, if the comparison inequality
+`HasComparison h f` holds for all real functions `f`. -/
 theorem HasRatios.torus_form {w : 𝕊 → ℝ} (hh : HasRatios h w) (ha : 0 < a) (hb : 0 ≤ b)
     (hn : ∀ (x : 𝕍) (μ : Fin 2), a / (a + 4 * b) ≤ w (pairCharge x (x + Pi.single μ 1)))
     (hp : 0 < mass h) (hc : ∀ f : 𝕊 → ℝ, HasComparison h f)
@@ -110,6 +147,10 @@ theorem HasRatios.torus_form {w : 𝕊 → ℝ} (hh : HasRatios h w) (ha : 0 < a
   exact hh.torus_form_bound (by positivity) ha hb hn hp (fun f ↦ (hc f).torus_size)
     he hm hz ho
 
+/-- **Gap from axial correlations.** Let `h` be a limit of correlation functions of finite
+ferromagnets with `A h = r h`, where `a > 0` and `b ≥ 0`, and let `AxisBound h m` hold. If `g` is
+orthogonal to `h` and vanishes where `h` does, then
+`⟨g, A g⟩ ≤ (r − a (a/(a + 4b)) m² / (24 L⁶)) ⟨g, g⟩`. -/
 theorem IsMoment.torus_form (hh : IsMoment h) (ha : 0 < a) (hb : 0 ≤ b)
     (he : squareAction L a b h = r • h) (hm : AxisBound h m) {g : 𝕊 → ℝ}
     (hz : ∀ u, h u = 0 → g u = 0) (ho : h ⬝ᵥ g = 0) :

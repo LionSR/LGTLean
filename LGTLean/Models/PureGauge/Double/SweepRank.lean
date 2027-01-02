@@ -8,11 +8,32 @@ import LGTLean.Net.Crossing.RankFidelity
 import LGTLean.Models.PureGauge.Double.Separated
 
 /-!
-# An oriented entanglement test with only two omitted lines
+# The overlap of ground states with states of small Schmidt rank
 
-Each split corner of a fixed orientation supplies one independent
-gauge parameter off the breaks. One may choose the breaks after
-seeing the cut. This avoids a constant loss for packing squares.
+The links of the `L × L` torus `LGT.squareTorus L` are the horizontal ones `((x, y), false)` from
+`(x, y)` to `(x + 1, y)` and the vertical ones `((x, y), true)` from `(x, y)` to `(x, y + 1)`,
+`x, y : ZMod L`. The ground space of the quantum double of a finite group `G`
+(`LGT.GroupElement.doubleCode`) consists of the functions of the configurations `links → G` that are
+gauge invariant and vanish unless the product around every plaquette is `1`. At each vertex `v`
+there are three positions `s : LGT.SquareTorus.Bend` of a corner, a pair `s.links v` of a horizontal
+and a vertical link that meet at `v`, of which at most one ends there. Both are sides of the
+plaquette at `s.base v`.
+
+Let `D` be a set of links, `s` one of the three positions, and `S` a set of vertices at which `D`
+contains exactly one of the two links `s.links w`. Omit from `S` the vertices of one column `x = a`
+and one row `y = b`, and let `n` be the number of the remaining ones. For `L > 1`, a normalized
+ground state `v` and a unit vector `u`,
+
+    |G| ^ n * |⟨u, v⟩|² ≤ rank of u across D ,
+
+where the right side is the Schmidt rank `ManyBody.cutRank D u`. All these vertices contribute, in
+contrast to `LGT.QuantumDouble.separated_overlap`, because the corners have the same position: a
+gauge transformation which is known on the column `a` and the row `b` is determined vertex by vertex
+by flatness at the split corners (`LGT.QuantumDouble.corner_force`).
+
+## Main results
+
+* `LGT.QuantumDouble.sweep_rank`.
 -/
 
 open Finset ManyBody LGT.GroupElement LGT.SquareTorus LGT.SquareTorus
@@ -58,6 +79,10 @@ private theorem sweep [NeZero L] (P : 𝒱 → Prop) (s : Bend) (a b : ZMod L)
 variable [NeZero L] [Fintype G] [DecidableEq G]
   {u v : EuclideanSpace ℂ (((ZMod L × ZMod L) × Bool) → G)}
 
+/-- Let `L > 1`, and let `D` contain exactly one of the links `s.links w` for every `w ∈ S`. For a
+normalized ground state `v` and a unit vector `u`, the product of `|⟨u, v⟩|²` with `|G| ^ n`, where
+`n` is the number of `w ∈ S` with `w.1 ≠ a` and `w.2 ≠ b`, is at most the Schmidt rank of `u` across
+`D`. -/
 theorem sweep_rank (hL : 1 < L) (hS : ∀ w ∈ S, ¬ ((s.links w).1 ∈ D ↔ (s.links w).2 ∈ D))
     (a b : ZMod L) (hv : v ∈ doubleCode G (squareTorusPlaquettes L))
     (hn : ‖v‖ = 1) (hu : ‖u‖ = 1) :

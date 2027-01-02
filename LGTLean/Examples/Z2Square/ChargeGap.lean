@@ -10,13 +10,15 @@ import LGTLean.Examples.Z2Square.NeutralOperators
 /-!
 # A gap at fixed charges on the plane for every distribution of static charges
 
-`H = κ Σ_e (1 - X_e) - 2|β| Σ_p W_p - J Σ_v A_v` on the links of `ℤ²`, for `0 < κ < l |β|`, `l` the
-critical value. Let `ω_s` be the state of the plane with the static charges `s`, the limit of the
-lowest states on tori (`LGT.Z2.exists_chargeStates_plane`), and let `𝒦_s` be the closure of the
-vectors `O Ω`, `O` local and *neutral*, that is, commuting with all `A_v`, in the Hilbert space of
-`ω_s`. **The Hamiltonian of the infinite system, restricted to `𝒦_s`, has `0` as a simple eigenvalue
-and the rest of its spectrum in `[g, ∞)`, with one `g > 0` for all distributions `s` of charges,
-finitely or infinitely many, and all `J`** (`LGT.Z2.exists_chargeState_gap`).
+Consider `H = κ Σ_e (1 - X_e) - 2|β| Σ_p W_p - J Σ_v A_v` on the links of `ℤ²`, where `A_v` is the
+product of the `X_e` at the vertex `v` and static charges `s` are given eigenvalues
+`A_v = s_v = ±1`, for `0 < κ < l |β|`, `l` the critical value. Let `ω_s` be the state of the plane
+with the static charges `s`, the limit of the lowest states on tori
+(`LGT.Z2.exists_chargeStates_plane`), and let `𝒦_s` be the closure of the vectors `O Ω`, `O` local
+and *neutral*, that is, commuting with all `A_v`, in the Hilbert space of `ω_s`. **The Hamiltonian
+of the infinite system, restricted to `𝒦_s`, has `0` as a simple eigenvalue and the rest of its
+spectrum in `[g, ∞)`, with one `g > 0` for all distributions `s` of charges, finitely or
+infinitely many, and all `J`** (`LGT.Z2.exists_chargeState_gap`).
 
 *Proof.* On the tori the lowest state of one class has the gap `g` in its class
 (`LGT.Z2.exists_chargeLevels_of_criterion`). A neutral local operator does not change the class if
@@ -25,12 +27,17 @@ the torus is large (`LGT.Z2.signFlip_mem_classTorusSpace`), and the dynamics pre
 
 **Why at fixed charges.** The whole Hilbert space of `ω_s` contains states with other charges, for
 instance those in which one charge was moved. If `s` has a charge, these can have the same energy,
-so a gap on the whole space is not expected. Without charges and for `J > 0` a change of the charges
-costs energy, and `ω_1` has a gap on the whole space, `LGT.Z2.exists_planeState`; there the
-statement here is weaker, but it holds for `J ≤ 0` as well.
+so a gap on the whole space is not expected. Without charges and for `J > 0` a change of the
+charges costs energy, and `ω_1` has a gap on the whole space, `LGT.Z2.exists_planeState`; there
+the statement here is weaker, but it holds for `J ≤ 0` as well.
 
 **Limits.** Nothing is said about `κ ≥ l |β|`, about a second field, or about other states of the
 plane with the same charges than the limit of the lowest states on tori.
+
+## Main results
+
+* `LGT.Z2.signFlip_mem_classTorusSpace`, `LGT.Z2.gap_classTorusSpace`,
+  `LGT.Z2.exists_chargeState_gap`.
 -/
 
 open Filter Finset ManyBody Topology
@@ -60,6 +67,8 @@ variable (L) in
 def classTorusSpace (s : ZMod L × ZMod L → ℤˣ) (w : ℤˣ × ℤˣ) : Submodule ℂ (ConfigL2 𝔼 ℤˣ) :=
   (chargeClass L s w).map ((placeState (torusLink L)).comp (linkEquiv L).toLinearMap)
 
+/-- A vector lies in `classTorusSpace L s w` if and only if it is a state of the torus in this
+class, placed on the plane. -/
 theorem mem_classTorusSpace {s : ZMod L × ZMod L → ℤˣ} {w : ℤˣ × ℤˣ} {x : ConfigL2 𝔼 ℤˣ} :
     x ∈ classTorusSpace L s w ↔ ∃ φ ∈ chargeClass L s w, torusState L φ = x := Iff.rfl
 
@@ -72,7 +81,9 @@ theorem finiteDimensional_of_le_classTorusSpace {s : ZMod L × ZMod L → ℤˣ}
 instance (s : ZMod L × ZMod L → ℤˣ) (w : ℤˣ × ℤˣ) :
     FiniteDimensional ℂ (classTorusSpace L s w) := finiteDimensional_of_le_classTorusSpace le_rfl
 
-/-- **Products for closed sets of links do not change the class** on a large torus. -/
+/-- **The product `Π_{e ∈ G} Z_e Π_{e ∈ F} X_e` does not change the class** if `G` is closed, that
+is, has an even number of links at every vertex, and the torus is large compared with `G` and `F`.
+-/
 theorem signFlip_mem_classTorusSpace {r : ℕ} (hL : 2 * r + 6 < L) {s : ZMod L × ZMod L → ℤˣ}
     (hs : ∏ v, s v = 1) {w : ℤˣ × ℤˣ} {G F : Finset 𝔼} (hG : ∀ e ∈ G, e.1 ∈ boxVertices r)
     (hF : ∀ e ∈ F, e.1 ∈ boxVertices r) (hcl : IsClosedSet G) {x : ConfigL2 𝔼 ℤˣ}
@@ -89,6 +100,7 @@ theorem signFlip_mem_classTorusSpace {r : ℕ} (hL : 2 * r + 6 < L) {s : ZMod L 
   rw [signFlip_torusState, hz]
   exact mem_classTorusSpace.2 ⟨_, chargeMap_mem h1 h2 z, rfl⟩
 
+/-- A local operator that commutes with all `A_v` preserves each class on a large torus. -/
 theorem apply_mem_classTorusSpace {r : ℕ} (hL : 2 * r + 6 < L) {s : ZMod L × ZMod L → ℤˣ}
     (hs : ∏ v, s v = 1) {w : ℤˣ × ℤˣ} {S₀ : Finset 𝔼} (hr : ∀ e ∈ S₀, e.1 ∈ boxVertices r)
     {X : ConfigL2 𝔼 ℤˣ →L[ℂ] ConfigL2 𝔼 ℤˣ} (hX : X ∈ (configNet 𝔼 ℤˣ).region S₀)
@@ -105,6 +117,7 @@ theorem apply_mem_classTorusSpace {r : ℕ} (hL : 2 * r + 6 < L) {s : ZMod L × 
   | add T T' _ _ h h' => exact add_mem h h'
   | smul c T _ h => exact Submodule.smul_mem _ c h
 
+/-- The Hamiltonian of the torus preserves each class. -/
 theorem totalOn_mem_classTorusSpace (hL : 2 ≤ L) {κ b J : ℝ} {s : ZMod L × ZMod L → ℤˣ}
     (hs : ∏ v, s v = 1) {w : ℤˣ × ℤˣ} {x : ConfigL2 𝔼 ℤˣ} (hx : x ∈ classTorusSpace L s w) :
     Potential.totalOn (torusWindow L) (torusPotential L κ b J 0) x ∈ classTorusSpace L s w := by
@@ -114,7 +127,9 @@ theorem totalOn_mem_classTorusSpace (hL : 2 ≤ L) {κ b J : ℝ} {s : ZMod L ×
   rw [totalOn_torusState L hL, twoFieldHamiltonian_chargeMap h1 h2]
   exact mem_classTorusSpace.2 ⟨_, chargeMap_mem h1 h2 _, rfl⟩
 
-/-- **The gap in one class as a bound for the quadratic form.** -/
+/-- **The gap in one class as a bound for the quadratic form**: if `ψ` is an eigenvector with the
+energy `E` and all other energies in the class are at least `E + g`, then
+`⟨x, H x⟩ ≥ (E + g) ‖x‖²` for all `x` in the class that are orthogonal to `ψ`. -/
 theorem gap_classTorusSpace (hL : 2 ≤ L) {κ b J E g : ℝ} {s : ZMod L × ZMod L → ℤˣ}
     (hs : ∏ v, s v = 1) {w : ℤˣ × ℤˣ} {ψ : 𝓗}
     (hψE : twoFieldHamiltonian L κ b J (0 : ℝ) ψ = (E : ℂ) • ψ)

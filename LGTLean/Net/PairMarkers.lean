@@ -6,11 +6,23 @@ Authors: LGTLean contributors
 import LGTLean.Net.ColoredPairs
 
 /-!
-# Two markers per colour suffice for directed pairs
+# Marking two vertices of each colour
 
-Select one or two vertices of each nonempty colour. Mark them separately and leave all other
-vertices of this colour in a common class. Every original type of edge now has a singleton
-representative in the refined partition.
+Let `f : I → C` be a colouring of a linearly ordered set, and consider the directed edges between
+distinct points of `I` (`ManyBody.ArrowPair I`). Mark at most two vertices of every colour by the
+tags `0` and `1`, and give the tag `2` to all others. The pairs (colour, tag) are a finer colouring
+with at most three classes for each colour. For every directed edge `p` there is then a directed
+edge `rep p` whose ends have the same colours as those of `p`, and which is the only directed edge
+with its refined colours. It joins marked vertices. Two marks are necessary if both ends have the
+same colour.
+
+## Main definitions
+
+* `ManyBody.PairMarkers f`: tags and representatives `rep p` with these properties.
+
+## Main results
+
+* `ManyBody.exists_pairMarkers`: they exist for every colouring of a nonempty set.
 -/
 
 open Matrix Finset
@@ -22,13 +34,20 @@ namespace ManyBody
 variable {I C : Type*} [LinearOrder I]
 open ArrowPair
 
-/-- A refinement by three tags, including the unmarked tag. -/
+/-- Tags of the vertices with values in `{0, 1, 2}`, together with a representative for every pair
+of colours of the ends of a directed edge. The representative is the only directed edge whose ends
+have its colours and tags. -/
 structure PairMarkers (f : I → C) where
+  /-- The tag of a vertex. -/
   tag : I → Fin 3
+  /-- The directed edge that represents the colours of the ends of `p`. -/
   rep : ArrowPair I → ArrowPair I
+  /-- The representative of `p` has the same colours at its ends as `p`. -/
   colors_rep : ∀ p, colors f (rep p) = colors f p
+  /-- The representative is the only directed edge with its colours and tags at the ends. -/
   fixed : ∀ p q, colors (fun i ↦ (f i, tag i)) q =
     colors (fun i ↦ (f i, tag i)) (rep p) → q = rep p
+  /-- The representative of `p` only depends on the colours of the ends of `p`. -/
   same : ∀ p q, colors f p = colors f q → rep p = rep q
 
 omit [LinearOrder I] in
@@ -41,6 +60,8 @@ private theorem exists_pick [Nonempty I] (f : I → C) (g : C → I → Prop) :
     · exact ⟨Classical.arbitrary I, fun h ↦ (he h).elim⟩
   exact Classical.axiomOfChoice h
 
+/-- For every colouring `f` of a nonempty set there are tags and representatives as in
+`ManyBody.PairMarkers`. -/
 theorem exists_pairMarkers [Nonempty I] (f : I → C) : Nonempty (PairMarkers f) := by
   classical
   obtain ⟨a, ha⟩ := exists_pick f (fun _ _ ↦ True)

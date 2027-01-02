@@ -37,8 +37,9 @@ fuses into `⊕_n T_{ng}` by `W_{n,g}` (`LGT.MPOGauging.sum_blockTensor_comap_kr
 moving the fusion tensors around the trace, both sides carry the edge tensors of `G` on the coset
 `gN = Ng` (`LGT.MPOGauging.leftFusionV_mul_sum_eq_fusionV_mul_edgeTensor`), which is the
 relabelling `n ↦ g n g⁻¹` of the source. Combined with `𝒢_N U_n = 𝒢_N` and `û^{[i]}_n 𝒢_N = 𝒢_N`
-(`LGT.MPOGauging.Subgroup`), this gives the residual `G/N` symmetry of the display after
-`eq:UhatGNprop` (lines 1079–1083).
+(`LGT.MPOGauging.gaugingMap_subtype_mul_mpo`,
+`LGT.MPOGauging.placeOp_localOp_mul_gaugingMap_subtype`), this gives the residual `G/N`
+symmetry of the display after `eq:UhatGNprop` (lines 1079–1083).
 
 The hypotheses are those of the source: a finite group, a normal subgroup (line 1017), exact
 fusion tensors (`eq:fusiontensors`), the trivial associator (`3cocytriv`), the matrices `Z_g`

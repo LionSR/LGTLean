@@ -7,12 +7,26 @@ import LGTLean.Models.YangMills.SymmetricDiagonal
 import LGTLean.Net.PairReversal
 
 /-!
-# Symmetry-enforced degeneracies at both ends of the diagonal
+# Degeneracies of the glueball matrix at `k = 0` and `k = (π, …, π)`
 
-At rest the odd block is scalar. At the corner with all momenta
-equal to π, the shifted base point of the reflected plaquette instead
-supplies a minus sign. This forces the even block to be scalar.
-The statements concern the exact interacting matrix.
+*Setting.* `N(k)` is the Hermitian analytic matrix on the oriented planes with the spectrum of the
+glueball matrix `M(k)` (`IsBlochRepresentative M N`), covariant under permutations and reflections
+of the axes and reversal of the orientation (`IsSymmetricSymbol`). On the diagonal `k = (t, …, t)`
+it has five real coefficients `x, y, z, u, v`: it is `x + y F₊ F₊ᴴ + z J` on even vectors and
+`u + v F₋ F₋ᴴ` on odd ones (`SymmetricDiagonal.lean`).
+
+The momenta `0` and `(π, …, π)` are fixed by all reflections. The reflection of an axis reverses the
+plaquettes containing it and shifts their corner, which gives the factor `e^{-i k_i}`, equal to `1`
+at `0` and to `-1` at `(π, …, π)`. Consequently
+
+* at `k = 0`, `v = 0`: the odd part is the scalar `u`;
+* at `k = (π, …, π)`, `y = z = 0`: the even part is the scalar `x`.
+
+This holds for the exact matrix, without an expansion in the coupling.
+
+## Main results
+
+* `LGT.YangMills.IsSymmetricSymbol.odd_rest`, `LGT.YangMills.IsSymmetricSymbol.even_corner`.
 -/
 
 open Matrix ManyBody ManyBody.ArrowPair ManyBody.PairMode Finset
@@ -63,7 +77,8 @@ private theorem reverse_at (t : ℝ)
     he, one_mul] at h₁
   rw [← h₁, mul_left_comm, ← Complex.ofReal_mul, he', Complex.ofReal_one, mul_one]
 
-/-- The odd standard and residual branches agree at rest. -/
+/-- At `k = 0` the coefficient `v` vanishes, so that the two odd energies on the diagonal
+coincide. -/
 theorem odd_rest (hN : IsBlochRepresentative M N) : (diagonalCoefficients N 0).v = 0 := by
   have h (i : Fin D) : (N fun μ ↦ reflectMomentum i (fun _ ↦ (0 : ℝ)) μ) = N (fun _ ↦ 0) := by
     simp [reflectMomentum]
@@ -72,7 +87,8 @@ theorem odd_rest (hN : IsBlochRepresentative M N) : (diagonalCoefficients N 0).v
   simp only [diagonalCoefficients, pairCoefficients, pairCoefficientsOfEntries, h1,
     one_mul, sub_self]
 
-/-- All three even branches agree at the zone corner. -/
+/-- At `k = (π, …, π)` the coefficients `y` and `z` vanish, so that the three even energies on the
+diagonal coincide. -/
 theorem even_corner (hN : IsBlochRepresentative M N) :
     (diagonalCoefficients N Real.pi).y = 0 ∧ (diagonalCoefficients N Real.pi).z = 0 := by
   have h (i : Fin D) : (N fun μ ↦ reflectMomentum i (fun _ ↦ Real.pi) μ) =

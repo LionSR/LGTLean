@@ -7,10 +7,24 @@ import LGTLean.Net.LaplaceZeroSet
 import Mathlib.Analysis.Calculus.ContDiff.FiniteDimension
 
 /-!
-# Products of zero sets
+# Quadratic growth away from a product of zero sets
 
-If `V` grows quadratically away from its zero set `K` (`Laplace.Certificate`), then
-`x ↦ ∑ l, V (x l)` on a finite product grows quadratically away from the product of the zero sets.
+Let `V : E → ℝ` be nonnegative and continuously differentiable on a finite-dimensional normed space,
+with the zero set `K`. The structure `Laplace.Certificate V K` of `LGTLean/Net/LaplaceZeroSet.lean`
+contains the data that express that `V` grows quadratically away from `K`: a number `δ > 0`, a
+constant `C ≥ 0` and `C¹` fields `X x, Q x ∈ E` and `A x : E* → E`, such that where `V x ≤ δ` one
+has `V x ≤ C DV(x)(X x)`, `|φ (Q x) - DV(x)(A x φ)| ≤ C ‖φ‖ V x` for all `φ ∈ E*`, and some `k ∈ K`
+with `‖x - k‖² ≤ C V x` and `‖x - k - Q x‖ ≤ C V x`.
+
+For a finite set `L`, the function `x ↦ ∑ l, V (x l)` on `L → E` has the product of the sets `K` as
+its zero set, and this file builds a certificate for it with the same `δ` and `C`. The fields act on
+each factor separately, and since `V ≥ 0` each `V (x l)` is at most the sum.
+
+## Main definitions
+
+* `Laplace.sumPotential`: the function `x ↦ ∑ l, V (x l)`.
+* `Laplace.restrictFactor`: the restriction of a linear functional on `L → E` to one factor.
+* `Laplace.Certificate.pi`: the certificate of the product.
 -/
 
 open Set
@@ -22,7 +36,7 @@ namespace Laplace
 variable {E L : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   [Fintype L] {V : E → ℝ} {K : Set E}
 
-/-- The sum of the values of `V` on the factors. -/
+/-- The function `x ↦ ∑ l, V (x l)` on the product `L → E`. -/
 def sumPotential (L : Type*) [Fintype L] (V : E → ℝ) (x : L → E) : ℝ := ∑ l, V (x l)
 
 omit [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E] in
@@ -44,6 +58,7 @@ theorem contDiff_sumPotential {n : WithTop ℕ∞} (hV : ContDiff ℝ n V) :
   ContDiff.sum fun l _ ↦ hV.comp (contDiff_factor l)
 
 omit [FiniteDimensional ℝ E] in
+/-- The derivative of `x ↦ ∑ l, V (x l)` at `x` in the direction `h` is `∑ l, DV(x l)(h l)`. -/
 theorem fderiv_sumPotential (hV : ContDiff ℝ 1 V) (x h : L → E) :
     fderiv ℝ (sumPotential L V) x h = ∑ l, fderiv ℝ V (x l) (h l) := by
   have hd : HasFDerivAt (sumPotential L V)
@@ -56,6 +71,7 @@ theorem fderiv_sumPotential (hV : ContDiff ℝ 1 V) (x h : L → E) :
   simp
 
 omit [NormedSpace ℝ E] [FiniteDimensional ℝ E] in
+/-- If `V ≥ 0` is continuous and `{V ≤ δ}` is compact, then `{x | ∑ l, V (x l) ≤ δ}` is compact. -/
 theorem isCompact_sumPotential_le (hV : Continuous V) (h0 : ∀ x, 0 ≤ V x) {δ : ℝ}
     (hc : IsCompact {x | V x ≤ δ}) : IsCompact {x : L → E | sumPotential L V x ≤ δ} := by
   refine (isCompact_univ_pi fun _ : L ↦ hc).of_isClosed_subset
@@ -65,7 +81,8 @@ theorem isCompact_sumPotential_le (hV : Continuous V) (h0 : ∀ x, 0 ≤ V x) {�
 
 variable [DecidableEq L]
 
-/-- The restriction of a linear functional on the product to one factor. -/
+/-- The restriction of a continuous linear functional on the product `L → E` to the factor `l`, as a
+continuous linear map. -/
 def restrictFactor (E : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E] (l : L) :
     ((L → E) →L[ℝ] ℝ) →L[ℝ] (E →L[ℝ] ℝ) :=
   (ContinuousLinearMap.compL ℝ E (L → E) ℝ).flip
@@ -82,7 +99,8 @@ theorem norm_restrictFactor_le (l : L) (φ : (L → E) →L[ℝ] ℝ) :
   rw [restrictFactor_apply]
   exact (φ.le_opNorm _).trans (by rw [Pi.norm_single])
 
-/-- The certificate of a finite product. -/
+/-- If `V ≥ 0` is `C¹` and has a certificate with the zero set `K`, then `x ↦ ∑ l, V (x l)` has a
+certificate with the zero set `∏_l K` and the same constants `δ` and `C`. -/
 def Certificate.pi (c : Certificate V K) (hV : ContDiff ℝ 1 V) (h0 : ∀ x, 0 ≤ V x)
     (L : Type*) [Fintype L] [DecidableEq L] :
     Certificate (sumPotential L V) (univ.pi fun _ : L ↦ K) where

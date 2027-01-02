@@ -6,18 +6,38 @@ Authors: LGTLean contributors
 import LGTLean.Net.Pentadiagonal.Earlier
 
 /-!
-# Forward propagation in the two sequences
+# Solutions with equal values at one position
 
-When the second forward step is absent, fixing a common value determines an
-increasing solution to the right. At arbitrary deformation parameter, the
-zero solution is the only one with common value zero satisfying the weak
-inequalities. The last row prevents a positive increasing solution.
+`Coupled n μ θ k P z` says that two sequences `z false`, `z true` satisfy the coupled five-diagonal
+equations with coefficients `P`, coupling `μ` and deformation parameter `θ` in the rows
+`0, …, n - 1`, and that their values at the position `k` agree. Under the inequalities
+`Certificate n μ k P` on the coefficients the following holds.
+
+* For `θ = 0`, if the common value is nonnegative, both sequences are increasing in the sense of
+  `Rising n k`: `2 |x i| ≤ x k` for `i < k`, and `x` does not decrease from `k` to `n`
+  (`Coupled.initial`).
+* For `θ ≥ 0`, if both sequences are increasing in this sense and the common value is zero, they
+  vanish on `0, …, n` (`Coupled.zero`).
+* An increasing sequence `x` with `x k > 0` does not satisfy the equation in the last row `n` if
+  `y n ≥ 0`: there the forward terms vanish, and the remaining ones are nonnegative with `s x n > 0`
+  (`Rising.not_last`).
+
+## Main definitions
+
+* `ManyBody.Pentadiagonal.Coupled`.
+
+## Main results
+
+* `ManyBody.Pentadiagonal.Coupled.initial`, `ManyBody.Pentadiagonal.Coupled.zero`,
+  `ManyBody.Pentadiagonal.Rising.not_last`.
 -/
 
 namespace ManyBody.Pentadiagonal
 
 variable {n : ℕ} {k i : ℤ} {X Y : Rows} {μ θ : ℝ} {x y : ℤ → ℝ}
 
+/-- At `θ = 0`, if both sequences are increasing up to `i`, the first one is increasing up to
+`i + 1`. -/
 theorem PartialSolution.extend (p : PartialSolution n μ 0 X x y) (hX : IsRegular n X)
     (hp : 0 < μ) (r : Rising i.toNat k x) (ry : Rising i.toNat k y)
     (hi : k ≤ i) (hi₀ : 0 ≤ i) (hin : i < n) :
@@ -37,6 +57,8 @@ theorem PartialSolution.extend (p : PartialSolution n μ 0 X x y) (hX : IsRegula
   unfold Holds at h
   linarith only [h, hd, hc, hs, hy]
 
+/-- If an increasing solution vanishes up to `i`, and the other sequence vanishes at `i`, the
+solution vanishes at `i + 1`. -/
 theorem PartialSolution.extend_zero (p : PartialSolution n μ θ X x y) (hX : IsRegular n X)
     (ht : 0 ≤ θ) (r : Rising n k x) (hi : k ≤ i) (hi₀ : 0 ≤ i) (hin : i < n)
     (hx : ∀ j, j ≤ i → x j = 0) (hy : y i = 0) :
@@ -58,6 +80,8 @@ theorem PartialSolution.extend_zero (p : PartialSolution n μ θ X x y) (hX : Is
   rw [diff_next, hx i le_rfl, sub_zero] at hz
   exact (show j = i + 1 by omega).symm ▸ hz
 
+/-- An increasing sequence `x` with `x k > 0` does not satisfy the equation in the last row if
+`y n ≥ 0`. -/
 theorem Rising.not_last (r : Rising n k x) (hX : IsRegular n X)
     (hp : 0 < μ) (hkn : k ≤ n) (hx : 0 < x k) (hy : 0 ≤ y n) :
     ¬Holds X μ θ x y n := by
@@ -69,7 +93,8 @@ theorem Rising.not_last (r : Rising n k x) (hX : IsRegular n X)
 
 variable {P : Bool → Rows} {z : Bool → ℤ → ℝ}
 
-/-- The two row equations with the last rows omitted and the prescribed values equal. -/
+/-- Two sequences satisfying the coupled equations in all rows but the last one, with equal values
+at `k`. -/
 structure Coupled (n : ℕ) (μ θ : ℝ) (k : ℤ) (P : Bool → Rows) (z : Bool → ℤ → ℝ) : Prop where
   /-- All but the last row in each sequence. -/
   partialRows : ∀ b, PartialSolution n μ θ (P b) (z b) (z (!b))
@@ -81,19 +106,24 @@ namespace Coupled
 variable (s : Coupled n μ θ k P z)
 include s
 
+/-- The values of the two sequences at `k` agree, in either order. -/
 theorem same (b : Bool) : z b k = z (!b) k := by
   cases b
   · exact s.eq
   · exact s.eq.symm
 
+/-- The equations of the other sequence. -/
 theorem other (b : Bool) : PartialSolution n μ θ (P (!b)) (z (!b)) (z b) := by
   simpa using s.partialRows (!b)
 
+/-- If the value of one sequence at `k` is nonnegative, so is that of the other. -/
 theorem nonneg (hs : 0 ≤ z false k) (b : Bool) : 0 ≤ z b k := by
   cases b
   · exact hs
   · exact s.eq ▸ hs
 
+/-- At `θ = 0`, two coupled solutions with a common nonnegative value at `k` are increasing in the
+sense of `Rising n k`. -/
 theorem initial (c : Certificate n μ k P) (ht : θ = 0) (hs : 0 ≤ z false k) :
     ∀ b, Rising n k (z b) := by
   subst θ
@@ -112,6 +142,8 @@ theorem initial (c : Certificate n μ k P) (ht : θ = 0) (hs : 0 ≤ z false k) 
     | pred => omega
   simpa using H n hkn.le le_rfl
 
+/-- If both sequences are increasing in the sense of `Rising n k` and their common value at `k` is
+zero, they vanish at all `j ≤ n`. -/
 theorem zero (c : Certificate n μ k P) (ht : 0 ≤ θ) (r : ∀ b, Rising n k (z b))
     (hs : z false k = 0) : ∀ b, ∀ j : ℤ, j ≤ n → z b j = 0 := by
   obtain ⟨hk, hkn⟩ := c.range

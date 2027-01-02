@@ -7,13 +7,35 @@ import LGTLean.Models.PureGauge.Double.OrbitLayout
 import LGTLean.Gauge.Lattices.Tile.Program
 
 /-!
-# A two-site encoder with inverse-square excess work
+# Preparation of ground states with few gates and bounded memory
 
-There are `N = 2 L²` physical links and one register, of at most
-`max 5 (6r-2)` group symbols, per link. A single unitary works for every
-pair of winding values in superposition. The charged interactions
-are two-site gates with unrestricted distance. One-site operations
-are free. Every auxiliary slot is cleared.
+The links of the `L × L` torus `LGT.squareTorus L` are the horizontal ones `((x, y), false)` from
+`(x, y)` to `(x + 1, y)` and the vertical ones `((x, y), true)` from `(x, y)` to `(x, y + 1)`,
+`x, y : ZMod L`. The ground space of the quantum double of a finite group `G`
+(`LGT.GroupElement.doubleCode`) consists of the functions of the configurations `links → G` that are
+gauge invariant and vanish unless the product around every plaquette is `1`.
+
+At each link there is a register for `b` elements of `G`. Gates act on two registers at arbitrary
+distance with cost one, and on one register at no cost. For `r ≥ 1` and `b = max 5 (6 r - 2)` there
+is a single unitary circuit with at most
+
+    2 L² + ⌈L / r⌉ ^ 2
+
+gates, which maps the product vector `sweepInput L hr f` to the vector `orbitWave L f`, with all but
+one of the symbols in each register equal to `1`, for every function `f` of two group elements. Here
+`orbitWave L f` has the value `f (winding x)` on the configurations `x` that are flat at all
+plaquettes except possibly `(-1, -1)`, and `0` elsewhere. For the functions `f` that vanish on
+noncommuting pairs and are invariant under simultaneous conjugation these are exactly the ground
+functions. Only one factor of the product vector depends on `f`. At least `2 L² - 1` gates are
+needed to connect all registers.
+
+The circuit computes the configuration on the torus divided into tiles of side `r`, where the gauges
+inside a tile are stored only as long as they are needed (`LGTLean.Gauge.Lattices.Tile.Program`).
+
+## Main results
+
+* `LGT.QuantumDouble.exists_memory_encoder`: the circuit exists.
+* `LGT.QuantumDouble.SweepEncoder.ground`: the ground space as an image.
 -/
 
 open Finset LGT.GroupElement LGT.QuantumDouble.TreeRegisters LGT.SquareTorus.Tile ManyBody.Routing
@@ -33,14 +55,14 @@ local notation "𝓦" => doubleCode G (squareTorusPlaquettes L)
 
 variable [Fintype G]
 
-/-- Number of group symbols per register. -/
+/-- The number `max 5 (6 r - 2)` of group elements that the register at each link can hold. -/
 def sweepWidth (r : ℕ) := capacity r
 
-/-- Gate budget, including the leading coefficient one on `2L²`. -/
+/-- The bound `2 L² + ((L - 1) / r + 1) ^ 2` on the number of gates on two registers. -/
 def sweepWork (L r : ℕ) := 2 * L ^ 2 + ((L - 1) / r + 1) ^ 2
 
-/-- A product over the link sites. Only the factor at the pivot of
-the home block depends on the logical pair. -/
+/-- The input vector for the function `f` of two group elements: a product over the registers in
+which only one factor depends on `f`. -/
 def sweepInput (L : ℕ) [NeZero L] (hr : 0 < r) (f : G × G → ℂ) :=
   (timing L hr).feed (sweepWidth r) (fun z ↦ f (z false, z true))
 
@@ -48,15 +70,18 @@ variable [DecidableEq G]
 
 local notation "𝕐" => (fun _ : ℰ ↦ Fin (sweepWidth r) → G)
 
-/-- The coherent encoding contract even on pairs that do not commute. -/
+/-- The unitary circuit `c` has at most `sweepWork L r` gates and maps `sweepInput L hr f` to
+`orbitWave L f`, with the additional symbols in all registers equal to `1`, for every function `f`
+of two group elements. -/
 def SweepEncoder (hr : 0 < r) (c : UnitaryCircuit (pairs ℰ) 𝕐) : Prop :=
   c.gateCount ≤ sweepWork L r ∧
   ∀ f : G × G → ℂ, c.op *ᵥ sweepInput L hr f = clean (sweepWidth r) (orbitWave L f)
 
 variable (L G) in
-/-- **Deterministic two-site encoder, arbitrary finite group.** The
-excess above connectivity is at most `ceil(L/r)² + 1`. Works on all
-tori, including partial blocks and an arbitrary last row or column. -/
+/-- **A unitary encoder with bounded memory.** For every finite group, every `L` and `r ≥ 1`,
+there is a unitary circuit with at most `2 L² + ((L - 1) / r + 1) ^ 2` gates on two
+registers, each holding `max 5 (6 r - 2)` group elements, which maps `sweepInput L hr f` to
+`orbitWave L f` for all functions `f` of two group elements. -/
 theorem exists_memory_encoder (hr : 0 < r) :
     ∃ c : UnitaryCircuit (pairs ℰ) 𝕐, SweepEncoder hr c := by
   have hb : 0 < capacity r := by unfold capacity; omega
@@ -67,11 +92,15 @@ theorem exists_memory_encoder (hr : 0 < r) :
 variable {hr : 0 < r} {c : UnitaryCircuit (pairs ((ZMod L × ZMod L) × Bool))
   (fun _ ↦ Fin (sweepWidth r) → G)}
 
-/-- The adjoint recovers the product input exactly. -/
+/-- The adjoint of the circuit maps `orbitWave L f` back to the product vector
+`sweepInput L hr f`. -/
 theorem SweepEncoder.decode (h : SweepEncoder hr c) (f : G × G → ℂ) :
     c.adjoint.op *ᵥ clean (sweepWidth r) (orbitWave L f) = sweepInput L hr f := by
   rw [← h.2, UnitaryCircuit.op_adjoint, mulVec_mulVec, c.conjTranspose_op_mul_op, one_mulVec]
 
+/-- A vector is in the ground space if and only if, with the additional symbols equal to `1`, it
+is the image of `sweepInput L hr f` for a function `f` that vanishes on noncommuting pairs
+and is invariant under simultaneous conjugation. -/
 theorem SweepEncoder.ground (h : SweepEncoder hr c) (v : 𝓚) :
     v ∈ 𝓦 ↔ ∃ f : G × G → ℂ, IsLogical f ∧
       c.op *ᵥ sweepInput L hr f = clean (sweepWidth r) v.ofLp := by

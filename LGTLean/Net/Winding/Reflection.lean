@@ -7,12 +7,30 @@ import LGTLean.Net.Winding.Folding
 import LGTLean.Net.KernelReflection
 
 /-!
-# Reflection of an arbitrary product of finite spin spaces
+# Reflection of a wave function of a finite spin system
 
-The reflected states preserve every one-site flip expectation and
-every diagonal bond expectation on the half which was copied. At
-the cut the sum of their quadratic bond costs is at most twice the
-original cost, even when the latter uses a shifted difference.
+Let `V` be a finite set of sites, `S` a finite set of spin values, `H` a subset of `V` (one half)
+and `R` an involution of `V` that exchanges `H` and its complement. For a real function `ψ` of the
+configurations `x : V → S` there are functions `P` and `Q`, symmetric under `x ↦ x ∘ R`, with the
+same norm as `ψ`, such that
+
+* `P` has the same expectations as `ψ` for single site changes and for functions of two sites in
+  `H`, and `Q` in the complement of `H`;
+* for a real function `s` of the spin, a site `v` and every real shift `t`, the expectations of
+  `(s(x_v) - s(x_{Rv}))²` in `P` and in `Q` add up to at most twice the expectation of
+  `(s(x_v) - s(x_{Rv}) - t)²` in `ψ`.
+
+This is `LGT.Winding.exists_reflectedPair`, applied to `ψ` as a function of the configurations on
+the two halves, which are identified by `R`.
+
+## Main definitions
+
+* `LGT.Winding.flipScore`, `LGT.Winding.bondCost`: the two kinds of expectations.
+* `LGT.Winding.ReflectedStates`: the properties of `P` and `Q`.
+
+## Main results
+
+* `LGT.Winding.exists_reflectedStates`: existence of `P` and `Q`.
 -/
 
 open Finset
@@ -23,31 +41,47 @@ namespace LGT.Winding
 
 variable {V S : Type*} [Fintype V] [DecidableEq V] [Fintype S]
 
-/-- Expectation of a single-site change in a real wave function. -/
+/-- The expectation `∑_x ψ(x) ψ(x')`, where `x'` is the configuration `x` with the spin at `v`
+replaced by its image under `k`. -/
 def flipScore (k : S → S) (ψ : (V → S) → ℝ) (v : V) :=
   ∑ x, ψ x * ψ (Function.update x v (k (x v)))
 
-/-- The expected squared difference across a bond with a shift t. -/
+/-- The expectation `∑_x ψ(x)² (s(x_v) - s(x_w) - t)²` of the squared difference of the spins at
+`v` and `w`, shifted by `t`. -/
 def bondCost (s : S → ℝ) (ψ : (V → S) → ℝ) (v w : V) (t : ℝ) :=
   ∑ x, ψ x ^ 2 * (s (x v) - s (x w) - t) ^ 2
 
+/-- Exchanging the two sites changes the sign of the shift. -/
 theorem bondCost_swap (s : S → ℝ) (ψ : (V → S) → ℝ) (v w : V) (t : ℝ) :
     bondCost s ψ w v (-t) = bondCost s ψ v w t :=
   sum_congr rfl fun _ _ ↦ by ring
 
-/-- Two states obtained by reflecting one half of ψ and then the other. -/
+/-- Two real functions `P` and `Q` of the configurations, obtained from `ψ` by reflecting the half
+`H` and its complement, respectively. They have the norm of `ψ` and are symmetric under `R`; `P`
+agrees with `ψ` in the expectations on `H` and `Q` in those on the complement; for the pairs
+`{v, R v}` the sum of their costs without shift is at most twice the cost of `ψ` with any shift. -/
 structure ReflectedStates (R : Equiv.Perm V) (H : V → Prop) (ψ P Q : (V → S) → ℝ) :
     Prop where
+  /-- `P` has the norm of `ψ`. -/
   left_norm : ∑ x, P x ^ 2 = ∑ x, ψ x ^ 2
+  /-- `Q` has the norm of `ψ`. -/
   right_norm : ∑ x, Q x ^ 2 = ∑ x, ψ x ^ 2
+  /-- `P` is symmetric under the reflection. -/
   left_symm (x) : P (x ∘ R) = P x
+  /-- `Q` is symmetric under the reflection. -/
   right_symm (x) : Q (x ∘ R) = Q x
+  /-- In the half `H`, `P` and `ψ` have the same expectations of single site changes. -/
   left_flip (k : S → S) (v : V) : H v → flipScore k P v = flipScore k ψ v
+  /-- In the complement of `H`, `Q` and `ψ` have the same expectations of single site changes. -/
   right_flip (k : S → S) (v : V) : ¬ H v → flipScore k Q v = flipScore k ψ v
+  /-- For two sites in `H`, `P` and `ψ` have the same mean squared differences. -/
   left_bond (s : S → ℝ) (v w : V) (t : ℝ) :
     H v → H w → bondCost s P v w t = bondCost s ψ v w t
+  /-- For two sites in the complement of `H`, `Q` and `ψ` have the same mean squared differences. -/
   right_bond (s : S → ℝ) (v w : V) (t : ℝ) :
     ¬ H v → ¬ H w → bondCost s Q v w t = bondCost s ψ v w t
+  /-- For a site and its image, the mean squared differences in `P` and `Q` without shift add up
+  to at most twice the one in `ψ` with any shift `t`. -/
   cross (s : S → ℝ) (v : V) (t : ℝ) :
     bondCost s P v (R v) 0 + bondCost s Q v (R v) 0 ≤ 2 * bondCost s ψ v (R v) t
 
@@ -77,6 +111,8 @@ private def joinHalves [DecidablePred H] :
     · rw [hR]
 
 include hR hH in
+/-- If `R` is an involution that exchanges `H` and its complement, every real function `ψ` of the
+configurations has reflected states `P` and `Q`. -/
 theorem exists_reflectedStates (ψ : (V → S) → ℝ) :
     ∃ P Q, ReflectedStates R H ψ P Q := by
   classical

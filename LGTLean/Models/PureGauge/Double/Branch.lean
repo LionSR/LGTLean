@@ -7,12 +7,39 @@ import LGTLean.Models.PureGauge.Double.Separated
 import LGTLean.Net.Crossing.ConnectedCuts
 
 /-!
-# An area exponent for branches of arbitrary adaptive circuits
+# The overlap with the ground space of one branch of an adaptive circuit
 
-With `N = 2 L²` physical wires, charge each gate its number of wires
-minus one. A branch of work `w` has squared fidelity at most
-`q^(-ceil((N-1-w)/8))` up to saturation at one. Geometry, intermediate
-dimensions, and postselection probabilities are unrestricted.
+The links of the `L × L` torus `LGT.squareTorus L` are the horizontal ones `((x, y), false)` from
+`(x, y)` to `(x + 1, y)` and the vertical ones `((x, y), true)` from `(x, y)` to `(x, y + 1)`,
+`x, y : ZMod L`. The ground space of the quantum double of a finite group `G`
+(`LGT.GroupElement.doubleCode`) consists of the functions of the configurations `links → G` that are
+gauge invariant and vanish unless the product around every plaquette is `1`.
+
+In a branch of an adaptive circuit, given by a sequence of outcomes, the join count
+`work (joinCost Γ) c z` is the sum of `|b| - 1` over the cells `b` used. Let `u` be the normalized
+output of the branch on a product vector, and `v` a normalized ground state.
+
+Let `L > 1`, and let the join count be at most `w`. Then
+
+    |⟨u, v⟩|² ≤ |G| ^ (-⌈(2 L² - 1 - w) / 8⌉),
+
+where a negative exponent is replaced by `0`. Hence an overlap larger than `1 / |G|` requires a join
+count of at least `2 L² - 1`, the number of pairs needed to connect all `2 L²` links. Neither the
+geometry of the cells nor the dimensions of the intermediate registers nor the probability of the
+branch enter.
+
+If the join count is small, the output is a product across a cut `D` which splits many of the pairs
+`LGT.SquareTorus.cornerPair i` of links with a common vertex (`QuantumCircuit.Cut.product_cut`), and
+`LGT.QuantumDouble.separated_overlap` applies.
+
+## Main definitions
+
+* `LGT.QuantumDouble.joinExponent`: the exponent.
+
+## Main results
+
+* `LGT.QuantumDouble.join_weight`: the bound on the overlap.
+* `LGT.QuantumDouble.joins_needed`: the lower bound on the join count.
 -/
 
 open Finset Matrix ManyBody LGT.GroupElement LGT.SquareTorus
@@ -40,9 +67,12 @@ variable {Γ : QuantumCircuit.Geometry ((ZMod L × ZMod L) × Bool)}
   {u v : EuclideanSpace ℂ (((ZMod L × ZMod L) × Bool) → G)}
   {m w : ℕ}
 
-/-- Loss exponent from joins missing on a particular branch. -/
+/-- The exponent `⌈(2 L² - 1 - w) / 8⌉`, or `0` if `w ≥ 2 L² - 1`. -/
 def joinExponent (L w : ℕ) := (2 * L ^ 2 + 6 - w) / 8
 
+/-- Let `L > 1`. If a branch of an adaptive circuit with join count at most `w`, applied to a
+product vector, has the normalized output `u`, then `|⟨u, v⟩|² ≤ |G| ^ (-joinExponent L w)`
+for every normalized ground state `v`. -/
 theorem join_weight (hL : 1 < L)
     (ev : Interpretation K) (c : Circuit Γ K X 𝕏) (z : c.Index)
     (hw : work (joinCost Γ) c z ≤ w) (α : ℂ) (f : ∀ i, X i → ℂ)
@@ -60,8 +90,9 @@ theorem join_weight (hL : 1 < L)
   rw [← one_div, le_div_iff₀ (by positivity), mul_comm]
   exact (mul_le_mul_of_nonneg_right (pow_le_pow_right₀ hq hle) (sq_nonneg _)).trans hh
 
-/-- Above inverse group order fidelity, the branch must pay for at least
-`2 L² - 1` joins. -/
+/-- Let `L > 1`. If the normalized output `u` of a branch on a product vector has overlap
+`|⟨u, v⟩|² > 1 / |G|` with a normalized ground state `v`, then the join count of the branch is at
+least `2 L² - 1`. -/
 theorem joins_needed (hL : 1 < L)
     (ev : Interpretation K) (c : Circuit Γ K X 𝕏) (z : c.Index)
     (α : ℂ) (f : ∀ i, X i → ℂ)

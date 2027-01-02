@@ -6,11 +6,28 @@ Authors: LGTLean contributors
 import LGTLean.Rep.OddDeterminant
 
 /-!
-# The sign of a permutation preserving a pairing
+# The sign of a permutation that maps pairs to pairs
 
-Exchanging two pairs is even. Each pair reversed contributes a minus sign. We use this
-calculation to evaluate the determinant contraction for the odd orthogonal groups
+Setting: a set of `2 m + 1` positions, a single one and `m` ordered pairs (`Positions m`). Let `σ`
+be a permutation that fixes the single position and maps every pair onto a pair, possibly in
+reversed order. This file proves that `sign σ = (-1)^r`, where `r` is the number of pairs whose
+order is reversed.
+
+*Idea of the proof.* `σ` is the product of a permutation of the pairs, which moves both positions
+of each pair in the same way and is therefore even, and of `r` transpositions within pairs.
+
+This is used to evaluate the determinant contraction for the odd orthogonal groups
 (arXiv:1701.06941, §4.2, screening question).
+
+## Main definitions
+
+* `Matrix.OddDeterminant.mate`: the exchange of the two positions in every pair.
+* `Matrix.OddDeterminant.rowSign`: `-1` on the second position of every pair, and `1` on the
+  others.
+
+## Main results
+
+* `Matrix.OddDeterminant.sign_eq_prod_rowSign`
 -/
 
 open Matrix Equiv Equiv.Perm
@@ -21,7 +38,7 @@ namespace Matrix.OddDeterminant
 
 variable {m : ℕ}
 
-/-- Interchange the two positions of a pair if the bit is set. -/
+/-- The exchange of the two elements of `Bool` if `b` is `true`, and the identity otherwise. -/
 def toggle (b : Bool) : Perm Bool := if b then swap false true else 1
 
 @[simp] theorem toggle_false (b : Bool) : toggle b false = b := by
@@ -33,7 +50,8 @@ def toggle (b : Bool) : Perm Bool := if b then swap false true else 1
 @[simp] theorem toggle_self (b : Bool) : toggle b b = false := by
   cases b <;> simp
 
-/-- Pair involution, fixing the single position. -/
+/-- The permutation of the positions that exchanges the two positions of every pair and fixes the
+single one. -/
 def mate (m : ℕ) : Perm (Positions m) :=
   Perm.sumCongr (Equiv.refl Unit) (prodCongrRight fun _ : Fin m ↦ toggle true)
 
@@ -43,7 +61,8 @@ def mate (m : ℕ) : Perm (Positions m) :=
     mate m (.inr (j, b)) = .inr (j, !b) := by
   cases b <;> change Sum.inr (_, toggle true _) = _ <;> simp
 
-/-- The nonzero entry in a row of a quarter turn, or one on the fixed axis. -/
+/-- The sign of a position: `1` for the single position and the first position of a pair, `-1` for
+the second position of a pair. -/
 def rowSign : Positions m → ℤˣ :=
   Sum.elim (fun _ ↦ 1) fun x ↦ sign (toggle x.2)
 
@@ -57,6 +76,8 @@ def rowSign : Positions m → ℤˣ :=
   change sign (toggle true) = -1
   simp [toggle]
 
+/-- The exchange of the positions in all pairs has the sign `(-1)^m`, written as the product of
+`rowSign` over all positions. -/
 theorem sign_mate (m : ℕ) : sign (mate m) = ∏ i : Positions m, rowSign i := by
   rw [mate, sign_sumCongr, sign_prodCongrRight, Fintype.prod_sum_type,
     Fintype.prod_prod_type]
@@ -85,7 +106,10 @@ private theorem pair_form (σ : Perm (Positions m)) (h : σ (.inl ()) = .inl ())
     exact congrArg Prod.fst (Sum.inr.inj (σ.injective H))
   exact ⟨Equiv.ofBijective _ (Finite.injective_iff_bijective.mp hinj), fun j ↦ (p j).2, hf⟩
 
-/-- The sign is the product of the signs on the individual pairs. -/
+/-- **The sign of a permutation that maps pairs to pairs.** If `σ` fixes the single position and
+maps the two positions of every pair to the two positions of a pair, then `sign σ` is the product
+over the pairs of `rowSign` of the image of the first position, that is, `-1` for every pair whose
+order is reversed. -/
 theorem sign_eq_prod_rowSign (σ : Perm (Positions m)) (h : σ (.inl ()) = .inl ())
     (hp : ∀ j, σ (.inr (j, true)) = mate m (σ (.inr (j, false)))) :
     sign σ = ∏ j : Fin m, rowSign (σ (.inr (j, false))) := by

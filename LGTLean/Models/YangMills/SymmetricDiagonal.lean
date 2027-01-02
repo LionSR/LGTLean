@@ -8,11 +8,32 @@ import LGTLean.Net.AnalyticPairModes
 import LGTLean.Reduction.AnalyticBand
 
 /-!
-# Analytic symmetry sectors along the momentum diagonal
+# The glueball matrix on the diagonal of momentum space
 
-Axis permutations leave every point of the diagonal fixed. Together
-with charge conjugation they reduce the interacting matrix to five
-parameters. None of the arguments use perturbative separation.
+*Setting.* `M(k)` is a matrix on the oriented planes of `ℤ^D` at the momentum `k`, for instance that
+of one glueball in infinite volume, and `N(k)` is an analytic, `2π`-periodic matrix, Hermitian for
+real `k`, with the same characteristic polynomial at every real `k` (`IsBlochRepresentative M N`).
+`N` is covariant under permutations and reflections of the axes and under reversal of the
+orientation (`IsSymmetricSymbol`, `PlaquetteSymmetry.lean`).
+
+A momentum `(t, …, t)` is fixed by all permutations of the axes. Hence `N(t, …, t)` commutes with
+their action on the oriented planes, and is given by five real numbers `x, y, z, u, v`
+(`diagonalCoefficients`): on even vectors it is `x + y F₊ F₊ᴴ + z J` and on odd vectors
+`u + v F₋ F₋ᴴ`, where `F₊` and `F₋` are the unsigned and signed incidence matrices of planes and
+axes and `J` is the matrix with all entries one. Its eigenvalues are at most five explicit linear
+functions of these numbers (`ManyBody.PairMode.energy`), three even and two odd. They are analytic
+and `2π`-periodic functions of `t`.
+
+## Main definitions
+
+* `LGT.YangMills.diagonalCoefficients`: the five numbers as functions of `t`.
+
+## Main results
+
+* `LGT.YangMills.IsSymmetricSymbol.diagonal`: the form of the matrix.
+* `LGT.YangMills.IsSymmetricSymbol.charpoly_diagonal`: the characteristic polynomial of
+  `M(t, …, t)`.
+* `LGT.YangMills.analytic_diagonal_energy`, `LGT.YangMills.periodic_diagonal_energy`.
 -/
 
 open Matrix ManyBody ManyBody.ArrowPair ManyBody.PairMode Finset
@@ -25,6 +46,8 @@ variable {D : ℕ}
   {M N : (Fin D → ℂ) → Matrix (Plane D × Bool) (Plane D × Bool) ℂ}
   {x : ℝ}
 
+/-- An oriented plane is an ordered pair of axes, and a permutation `σ` of the axes acts on it by
+`σ` on both members. -/
 theorem axes_endpoints (σ : Equiv.Perm (Fin D)) (p : ArrowPair (Fin D)) :
     src (axisOrientedPair σ p) = σ (src p) ∧ dst (axisOrientedPair σ p) = σ (dst p) := by
   change src (axisPair σ p.1, axisSign σ p.1 p.2) = _ ∧
@@ -32,7 +55,8 @@ theorem axes_endpoints (σ : Equiv.Perm (Fin D)) (p : ArrowPair (Fin D)) :
   by_cases h : σ p.1.val.1 < σ p.1.val.2 <;> cases hp : p.2 <;>
     simp [src, dst, axisSign, axisPair, h, hp]
 
-/-- The actual coefficients of the symmetry sectors. -/
+/-- The five real coefficients of the matrix `N(t, …, t)` in the algebra of the matrices on oriented
+planes that commute with the permutations of the axes and the reversal of the orientation. -/
 def diagonalCoefficients (N : (Fin D → ℂ) → Matrix (Plane D × Bool) (Plane D × Bool) ℂ)
     (t : ℝ) : PairCoefficients :=
   pairCoefficients (N fun _ ↦ t)
@@ -43,8 +67,8 @@ variable (hs : IsSymmetricSymbol Prod.fst axisOrientedPair reflectionPair (rever
 
 include hs
 
-/-- **Five exact parameters** on a line of high symmetry, obtained
-directly from the infinite-volume representative. -/
+/-- On the diagonal of momentum space the matrix `N(t, …, t)` is the matrix `pairOperator` of its
+five real coefficients. -/
 theorem diagonal (hN : IsBlochRepresentative M N) (t : ℝ) :
     (N fun _ ↦ t) = pairOperator (Fin D) (diagonalCoefficients N t) := by
   refine eq_pairOperator (hN.hermitian fun _ ↦ t) ?_ (hs.reverse fun _ ↦ t)
@@ -57,6 +81,9 @@ theorem diagonal (hN : IsBlochRepresentative M N) (t : ℝ) :
   rw [h1, h2, one_mul, mul_one] at h
   exact h.symm
 
+/-- For `D ≥ 2` the characteristic polynomial of `M(t, …, t)` is that of the five coefficients: the
+product over the at most five linear combinations of them, with the dimensions of the five
+representations as multiplicities. -/
 theorem charpoly_diagonal (hN : IsBlochRepresentative M N) (hD : 2 ≤ D) (t : ℝ) :
     (M fun _ ↦ (t : ℂ)).charpoly = polynomial D (diagonalCoefficients N t) := by
   rw [← hN.charpoly (fun _ ↦ t), hs.diagonal hN,
@@ -64,6 +91,7 @@ theorem charpoly_diagonal (hN : IsBlochRepresentative M N) (hD : 2 ≤ D) (t : �
 
 end IsSymmetricSymbol
 
+/-- Each of the five energies on the diagonal is a real analytic function of `t`. -/
 theorem analytic_diagonal_energy (hN : IsBlochRepresentative M N) (j : PairMode) (t : ℝ) :
     AnalyticAt ℝ (fun x ↦ energy D (diagonalCoefficients N x) j) t := by
   have h : AnalyticAt ℝ (fun (x : ℝ) (_ : Fin D) ↦ x) t :=
@@ -71,6 +99,7 @@ theorem analytic_diagonal_energy (hN : IsBlochRepresentative M N) (j : PairMode)
   exact analyticAt_pair_energy (F := fun x ↦ N fun _ ↦ x)
     (fun p q ↦ (hN.analytic_real p q _).comp h) D j
 
+/-- Each of the five energies on the diagonal has the period `2π` in `t`. -/
 theorem periodic_diagonal_energy (hN : IsBlochRepresentative M N) (j : PairMode) :
     Function.Periodic (fun x ↦ energy D (diagonalCoefficients N x) j) (2 * Real.pi) := by
   intro t

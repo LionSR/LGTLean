@@ -7,11 +7,31 @@ import LGTLean.Net.IntegerGaussian.Offset
 import LGTLean.Net.IntegerGaussian.Affinity
 
 /-!
-# Removing a displacement by doubling a circle observation
+# The characteristic function of a displaced integer Gaussian
 
-A real displacement of the lattice may be arbitrary. The doubled squared
-amplitude has exactly the law of the unshifted wrapped real Gaussian,
-up to normalization.
+Let `A` be a positive definite real matrix on `ℝ^ι`, `ι` finite, and let
+`offset A f k = exp (-π (k-f)·A(k-f))` be the Gaussian weight on `ℤ^ι` centred at the real vector
+`f`. We bound its characteristic function uniformly in `f`: for every `y` in the torus `(ℝ/ℤ)^ι`,
+
+`|∑_k offset A f k · exp (2πi k·y)| ≤ (∑_k offset A f k) · affinity (wrapped A) (2y)`.
+
+Here `wrapped A` is the density on the torus of the real Gaussian with covariance `A/(2π)`, and
+`affinity p z = ∫ p(x)^{1/2} p(x + z)^{1/2} dx`.
+
+Let `v` be the Fourier series whose coefficients are the square roots of `offset A f k`. The
+product of the coefficients at `k - 2l` and `k` is `offset A f (k - l) · exp (-π l·Al)`. Hence the
+sum over `k` of these products is proportional to `exp (-π l·Al)`, with a factor independent of
+`l`, and the image of `|v|²` under `x ↦ 2x` is a multiple of `wrapped A`, whatever `f` is. The
+bound follows from `ManyBody.IntegerGaussian.HasDoubledDensity.le_affinity`.
+
+By Poisson summation this is also a bound for the sum `∑_k offset A f k · exp (2πi k·α)` relative
+to its value at `f = 0`.
+
+## Main results
+
+* `ManyBody.IntegerGaussian.doubled_gaussian`: the image of `|v|²` under doubling.
+* `ManyBody.IntegerGaussian.offset_character_le`: the bound displayed above.
+* `ManyBody.IntegerGaussian.mode_affinity`: the bound relative to zero displacement.
 -/
 
 open MeasureTheory UnitAddTorus Matrix ManyBody.GaussianSum
@@ -22,7 +42,7 @@ namespace ManyBody.IntegerGaussian
 
 variable {ι : Type*} [Fintype ι] {A : Matrix ι ι ℝ}
 
-/-- The nonnegative square root of the displaced weight. -/
+/-- The positive square root `exp (-π/2 (k-f)·A(k-f))` of the weight `offset A f k`. -/
 def rootWeight (A : Matrix ι ι ℝ) (f : ι → ℝ) (k : ι → ℤ) : ℂ :=
   ↑(offset ((1 / 2 : ℝ) • A) f k)
 
@@ -31,6 +51,7 @@ theorem summable_rootWeight (hA : A.PosDef) (f : ι → ℝ) :
   Complex.summable_ofReal.mpr
     (summable_offset (hA.smul (by norm_num : (0 : ℝ) < 1 / 2)) f)
 
+/-- `rootWeight A f (k - 2l) · rootWeight A f k = offset A f (k - l) · exp (-π l·Al)`. -/
 theorem even_rootWeight (A : Matrix ι ι ℝ) (f : ι → ℝ) (l k : ι → ℤ) :
     rootWeight A f (k - (l + l)) * conj (rootWeight A f k) =
         ↑(offset A f (k - l) * wt A l) := by
@@ -49,6 +70,8 @@ theorem even_rootWeight (A : Matrix ι ι ℝ) (f : ι → ℝ) (l k : ι → �
     sub_dotProduct, add_dotProduct, dotProduct_sub, dotProduct_add]
   ring_nf
 
+/-- Let `v` be the Fourier series with coefficients `rootWeight A f`. The image of `|v(x)|² dx`
+under `x ↦ 2x` has the density `(∑_k offset A f k) · wrapped A`. -/
 theorem doubled_gaussian (hA : A.PosDef) (f : ι → ℝ) :
     HasDoubledDensity (amplitude (rootWeight A f)) (wrapped A) (∑' k, offset A f k) := by
   apply hasDensity_of_even (summable_rootWeight hA _) (summable_wt hA) _ (wrapped_real hA)
@@ -57,8 +80,8 @@ theorem doubled_gaussian (hA : A.PosDef) (f : ι → ℝ) :
   rw [show (∑' k, offset A f (k - l)) = ∑' k, offset A f k from
     (Equiv.subRight l).tsum_eq (offset A f), Complex.ofReal_mul]
 
-/-- A bound for the characteristic function of an integer Gaussian
-with arbitrary displacement, uniform in that displacement. -/
+/-- For every real displacement `f` and every `y` in the torus, `|∑_k offset A f k · exp (2πi
+k·y)| ≤ (∑_k offset A f k) · affinity (wrapped A) (2y)`. -/
 theorem offset_character_le (hA : A.PosDef) (f : ι → ℝ) (y : UnitAddTorus ι) :
     ‖(∑' k, (offset A f k : ℂ) * mFourier k y)‖ ≤
       (∑' k, offset A f k) * affinity (wrapped A) (y + y) := by
@@ -76,9 +99,9 @@ theorem offset_character_le (hA : A.PosDef) (f : ι → ℝ) (y : UnitAddTorus �
   simp_rw [he] at h
   exact h
 
-/-- The testing bound for a single Fourier character.
-The zero-displacement sum is
-real and positive by the Poisson formula. -/
+/-- For real vectors `f` and `α`, `|∑_k offset A f k · exp (2πi k·α)|` is at most the sum at
+`f = 0`, which is real and positive by the Poisson formula, multiplied by
+`affinity (wrapped A⁻¹) (2f)`. -/
 theorem mode_affinity [DecidableEq ι] (hA : A.PosDef) (f α : ι → ℝ) :
     ‖(∑' k, (offset A f k : ℂ) * mode α k)‖ ≤
       (∑' k, (wt A k : ℂ) * mode α k).re *

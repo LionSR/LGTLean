@@ -7,12 +7,35 @@ import LGTLean.Models.DualWeights.WilsonFields
 import LGTLean.Net.GraphCauchySchwarz
 
 /-!
-# A graph with one edge per plaquette copy
+# The terms of the strong coupling expansion as a network with one edge per plaquette
 
-A trace has two consecutive forward matrices, at distinct links. Absorb the
-backward arc into the second matrix. The two remaining colors form one edge
-between the two forward links. The order of this pair is reversed at the
-second endpoint. This holds pointwise, with arbitrary group algebra insertions.
+Setting: `SU(N)` link variables `U` on the torus `(ℤ/L)^d`, and a finite family `f` of oriented
+plaquettes. In the trace around an oriented plaquette two consecutive factors are link variables
+and the other two are conjugates. The first two are the *forward strands*, at two different links.
+For an element `p_e` of the group algebra of the permutations of the forward strands at every link
+`e`, let `resolvedIntegrand f p U` be the product of the traces of the plaquettes with `p_e`
+acting on the row indices of the forward strands at `e`.
+
+The file writes this number as the contraction of a graph. The vertices are the links `e`, and
+every plaquette is an edge between the links of its two forward strands. The edge carries a pair
+of colours, the row indices of its two forward strands, which sit at two consecutive corners of
+the plaquette:
+
+`resolvedIntegrand f p U = ∑_x ∏_e T_e((x_i)_{i at e})`, `x_i ∈ {1, …, N}²`.
+
+*Idea of the proof.* The two conjugate factors are multiplied into the second forward factor
+(`segment`), and the sum over the other two corners of every plaquette is carried out. The
+identity holds for every `U`. The graph has no loops also for `L = 1`, so the Cauchy–Schwarz
+inequality for graphs applies.
+
+## Main definitions
+
+* `LGT.DualWeights.ForwardNetwork.ends`, `LGT.DualWeights.ForwardNetwork.segment`,
+  `LGT.DualWeights.ForwardNetwork.tensor`
+
+## Main results
+
+* `LGT.DualWeights.ForwardNetwork.twoEnds`, `LGT.DualWeights.ForwardNetwork.resolvedIntegrand_eq`
 -/
 
 open Finset
@@ -23,19 +46,23 @@ namespace LGT.DualWeights.ForwardNetwork
 
 variable {N d L : ℕ} {ι : Type}
 
+/-- A pair of colours, the label of an edge of the network. -/
 abbrev Colors (N : ℕ) := Fin N × Fin N
 
-/-- The forward side at the first (`true`) or second (`false`) position. -/
+/-- The side of a plaquette with the orientation `b` that is its first (`a = true`) or second
+(`a = false`) forward strand. -/
 def index (b a : Bool) : Fin 4 :=
   if b then if a then 0 else 1 else if a then 3 else 2
 
+/-- Whether the side `k`, if it is a forward strand, is the first one of its plaquette. -/
 def first (k : Fin 4) : Bool := k == 0 || k == 3
 
 private theorem index_first (b : Bool) (k : Fin 4) (h : isForward b k = true) :
     index b (first k) = k := by
   cases b <;> fin_cases k <;> first | rfl | contradiction
 
-/-- Re-index the strands by the two ends of each copy. -/
+/-- The bijection between the pairs (plaquette, first or second) and the forward strands of all
+links. -/
 def ends (f : ι → Oriented d L) : ι × Bool ≃ Σ e, Forward f e where
   toFun z := ⟨side (f z.1).1 (index (f z.1).2 z.2),
     ⟨(z.1, index (f z.1).2 z.2), by cases (f z.1).2 <;> cases z.2 <;> rfl, rfl⟩⟩
@@ -50,7 +77,8 @@ def ends (f : ι → Oriented d L) : ι × Bool ≃ Σ e, Forward f e where
     apply (Subtype.heq_iff_coe_eq (fun _ ↦ by dsimp only; rw [hk])).mpr
     exact Prod.ext rfl hk
 
-/-- Each copy is an edge, incident to two different links even at period one. -/
+/-- Every plaquette is an edge of the graph: it has forward strands at exactly two links, and
+these are different, also for the period `L = 1`. -/
 theorem twoEnds (f : ι → Oriented d L) :
     GraphCauchySchwarz.TwoEnds (P := Forward f) (fun _ s ↦ s.val.1) := by
   intro i
@@ -81,12 +109,15 @@ private theorem prod_ends (f : ι → Oriented d L)
   rw [← Fintype.prod_sigma', ← (ends f).prod_comp, Fintype.prod_prod_type]
   simp only [Fintype.prod_bool]
 
-/-- The two parts of the oriented path around the face. -/
+/-- The two factors of the trace around an oriented plaquette: the first forward variable
+(`a = true`), and the second one times the two conjugate variables (`a = false`). -/
 def segment (U : Link d L → SU N) (q : Oriented d L) (a : Bool) : SU N :=
   if a then U (side q.1 (index q.2 true))
   else if q.2 then U (side q.1 1) * (U (side q.1 2))⁻¹ * (U (side q.1 3))⁻¹
   else U (side q.1 2) * (U (side q.1 1))⁻¹ * (U (side q.1 0))⁻¹
 
+/-- The pair of colours of an edge as seen from one of its ends: at the second end the order is
+exchanged. -/
 def atEnd (k : Fin 4) (x : Colors N) : Colors N :=
   if first k then x else x.swap
 
@@ -134,7 +165,8 @@ private theorem contract (U : Link d L → SU N) (q : Oriented d L) (x : Colors 
     rw [sum_comm] <;> refine sum_congr rfl fun j _ ↦ sum_congr rfl fun i _ ↦ ?_ <;>
     simp [index, isForward, rowCorner, colCorner, corners] <;> ring
 
-/-- A matrix on the tensor product at one link with its row projector inserted. -/
+/-- The tensor `T_e` of the link `e`: the product of the entries of the segments of its forward
+strands, with the element `p` of the group algebra acting on the row indices. -/
 def tensor (f : ι → Oriented d L) (U : Link d L → SU N) (e : Link d L)
     (p : MonoidAlgebra ℂ (Equiv.Perm (Forward f e))) (x : Forward f e → Colors N) : ℂ :=
   ∑ π : Equiv.Perm (Forward f e), p.coeff π *
@@ -154,8 +186,9 @@ private theorem eliminate (f : ι → Oriented d L) (U : Link d L → SU N)
   rw [prod_univ_sum, Fintype.piFinset_univ]
   rfl
 
-/-- The resolved integrand as a network with the links for vertices and
-exactly one edge per plaquette copy. -/
+/-- **The integrand as a network**: for every configuration `U` and all elements `p_e` of the
+group algebras, the integrand is the sum over a pair of colours for every plaquette of the product
+over the links of the tensors `T_e`. -/
 theorem resolvedIntegrand_eq (f : ι → Oriented d L) (U : Link d L → SU N)
     (p : ∀ e, MonoidAlgebra ℂ (Equiv.Perm (Forward f e))) :
     resolvedIntegrand f p (fun e ↦ (U e : Matrix (Fin N) (Fin N) ℂ)) =

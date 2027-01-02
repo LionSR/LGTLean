@@ -6,11 +6,25 @@ Authors: LGTLean contributors
 import LGTLean.Examples.IsingBoundary.Moments
 
 /-!
-# Two operations on Ising moments
+# Two operations on correlation functions of Ising graphs
 
-Multiplication by 1 + s Zₓ Zᵧ adds an edge between observed spins.
-Multiplication by 1 + s Xₓ moves a terminal through a fresh edge
-of parameter (1-s)/(1+s). In both statements we disregard a scalar.
+For a finite set `J`, subsets of `J` are written as indicator functions `u : J → ZMod 2`.
+`Realized h` says that `h u = ⟨∏_{u x = 1} σ_x⟩` for the spins at `J` in some finite zero-field
+Ising model with bond parameters in `[0, 1]` and with a vertex set containing `J`.
+
+For `0 ≤ s ≤ 1` two operations preserve such functions up to a positive normalization:
+
+* `h u + s h (u + δ_x + δ_y)` is obtained by adding a bond with parameter `s` between `x` and `y`;
+* `h u + s (−1)^{u x} h u` is obtained by attaching a new vertex to `x` by a bond with parameter
+  `(1 − s)/(1 + s)` and observing the new vertex in place of `x`.
+
+On wave functions in the basis of spin products these are the operators `1 + s Z_x Z_y` and
+`1 + s X_x`, the factors of a small imaginary-time step of the transverse-field Ising model.
+
+## Main results
+
+* `LGT.Ising.Boundary.Realized.add_pair`: a new bond between two observed vertices.
+* `LGT.Ising.Boundary.Realized.move`: moving an observed vertex through a new bond.
 -/
 
 open Finset
@@ -26,6 +40,8 @@ variable {J V E : Type} [Fintype J] [DecidableEq J] [Fintype V] [DecidableEq V]
 
 local notation "𝕁" => J → ZMod 2
 
+/-- For `0 ≤ s ≤ 1`, the function `u ↦ h u + s * h (u + δ_x + δ_y)` is a multiple of a correlation
+function of a finite ferromagnetic Ising graph, obtained by adding a bond with parameter `s`. -/
 theorem Realized.add_pair (hr : Realized h) (x y : J) (hs : 0 ≤ s) (hs' : s ≤ 1) :
     ∃ (g : 𝕁 → ℝ) (r : ℝ), Realized g ∧
       ∀ u, h u + s * h (u + pairCharge x y) = r * g u := by
@@ -113,6 +129,9 @@ private theorem extra_moved (e : J ↪ V) (x : J) (σ : V → ℤˣ) (z : ℤˣ)
   rfl
 
 omit [DecidableEq J] in
+/-- For `0 ≤ s ≤ 1`, the function `u ↦ h u + s * (−1)^{u x} * h u` is a multiple of a correlation
+function of a finite ferromagnetic Ising graph, in which a new vertex joined to `x` is observed
+instead of `x`. -/
 theorem Realized.move (hr : Realized h) (x : J) (hs : 0 ≤ s) (hs' : s ≤ 1) :
     ∃ (g : 𝕁 → ℝ) (r : ℝ), Realized g ∧
       ∀ u, h u + s * ((if u x = 0 then 1 else -1) * h u) = r * g u := by

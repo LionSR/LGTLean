@@ -8,13 +8,30 @@ import LGTLean.Net.InfluenceInequality
 import Mathlib.Algebra.BigOperators.Pi
 
 /-!
-# Correlation of local functions in an external field
+# Covariances of local functions in the Ising model with external fields
 
-A local function of absolute value at most one is bounded in oscillation
-on ordered pairs by the sum of the spins in its support. Applying positive
-association to the sums and differences gives a bound on the covariance
-of two such functions. A further use of the influence inequality removes
-all fields on the right.
+Let `V` be a finite set of sites and let the links `e ∈ E` have the ends `src e` and `dst e` in `V`.
+For `0 ≤ t e < 1` and positive functions `φ v` on `{1, -1}`, the spins `σ : V → {1, -1}` have the
+weight
+
+`∏_e (1 + t e σ_{src e} σ_{dst e}) ∏_v φ v (σ v)`
+
+(`LGT.Ising.fieldWeight`, with the mean `LGT.Ising.fieldMean`). This is the ferromagnetic Ising
+model with arbitrary fields. Let `⟨f; g⟩` be the covariance (`LGT.Ising.fieldCovariance`). If
+`|f| ≤ 1` and `|g| ≤ 1`, and `f` only depends on the spins in `P` and `g` on those in `Q`, then
+
+`|⟨f; g⟩| ≤ ∑_{x ∈ P} ∑_{y ∈ Q} ⟨σ_x; σ_y⟩`.
+
+For the proof, `∑_{x ∈ P} σ_x ± f` and `∑_{y ∈ Q} σ_y ± g` are increasing functions of the spins,
+and covariances of increasing functions are nonnegative.
+
+## Main results
+
+* `LGT.Ising.fieldCovariance.nonneg`: positive association.
+* `LGT.Ising.fieldCovariance.abs_le_sum`: the bound above.
+* `LGT.Ising.fieldCovariance.abs_le_sum_zero_field`: the same with the two-point functions without
+  fields on the right.
+* `LGT.Ising.fieldCovariance.abs_spin_le_sum`: the case of products of spins.
 -/
 
 open Finset
@@ -26,7 +43,8 @@ variable {V E : Type*} [Fintype V] [Fintype E] [DecidableEq V]
 
 local notation "Ω" => V → ℤˣ
 
-/-- Truncated correlation of two arbitrary real functions of the spins. -/
+/-- The covariance `⟨f g⟩ - ⟨f⟩ ⟨g⟩` of two real functions of the spins, in the mean with the
+external fields `φ`. -/
 def fieldCovariance (src dst : E → V) (t : E → ℝ) (φ : V → ℤˣ → ℝ)
     (f g : Ω → ℝ) : ℝ :=
   fieldMean src dst t φ (f * g) - fieldMean src dst t φ f * fieldMean src dst t φ g
@@ -75,6 +93,8 @@ private theorem const_left (h : 0 < ∑ σ, fieldWeight src dst t φ σ) (c : �
   field_simp
   ring
 
+/-- **Positive association**: increasing functions of the spins have a nonnegative covariance, for
+ferromagnetic couplings and arbitrary fields. -/
 theorem nonneg (ht : ∀ i, 0 ≤ t i) (ht1 : ∀ i, t i < 1)
     (hφ : ∀ v x, 0 < φ v x) {f g : Ω → ℝ} (hf : Monotone f) (hg : Monotone g) :
     0 ≤ C f g := by
@@ -102,8 +122,7 @@ theorem nonneg (ht : ∀ i, 0 ≤ t i) (ht1 : ∀ i, t i < 1)
     const_left hz, add_zero] at H
   exact H
 
-/-- The order bounds on the variation of `f` and `g` can be compared on the
-two sides separately. -/
+/-- If `F ± f` and `G ± g` are increasing, then `|⟨f; g⟩| ≤ ⟨F; G⟩`. -/
 theorem abs_le (ht : ∀ i, 0 ≤ t i) (ht1 : ∀ i, t i < 1)
     (hφ : ∀ v x, 0 < φ v x) {f g F G : Ω → ℝ}
     (hf : Monotone (F + f)) (hf' : Monotone (F + -f))
@@ -160,7 +179,9 @@ theorem abs_le_sum (ht : ∀ i, 0 ≤ t i) (ht1 : ∀ i, t i < 1) (hφ : ∀ v x
     (monotone_sum hg hq)
     (monotone_sum (fun σ ↦ by simpa using hg σ) fun σ τ h ↦ congrArg Neg.neg (hq σ τ h))
 
-/-- The same bound with ordinary two-point functions at zero field. -/
+/-- The covariance of two functions of absolute value at most one, which depend on the spins in `P`
+and in `Q`, is at most `∑_{x ∈ P} ∑_{y ∈ Q} ⟨σ_x σ_y⟩₀`, where `⟨·⟩₀` is the mean without external
+fields. -/
 theorem abs_le_sum_zero_field (ht : ∀ i, 0 ≤ t i) (ht1 : ∀ i, t i < 1)
     (hφ : ∀ v x, 0 < φ v x) {P Q : Finset V} {f g : Ω → ℝ}
     (hf : ∀ σ, |f σ| ≤ 1) (hg : ∀ σ, |g σ| ≤ 1)

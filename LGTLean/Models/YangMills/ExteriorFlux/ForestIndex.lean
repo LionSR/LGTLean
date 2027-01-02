@@ -6,12 +6,28 @@ Authors: LGTLean contributors
 import LGTLean.Models.YangMills.ExteriorFlux.LowForests
 
 /-!
-# Indexing an electric band by forests
+# A flux on a forest is determined by its support
 
-In the Casimir convention of arXiv:hep-lat/0107007v2, Appendix A.3,
-(56)–(59), the costs of two conjugate representations agree. But
-on a forest the divergence determines the flow, so even the set of
-links with positive cost determines the whole label.
+Let `l : E → ℤ/N` be a flux on the links of a finite lattice with a prescribed divergence `Q`,
+outgoing minus incoming, at the vertices. If the links with `l e ≠ 0` form a forest, a graph without
+cycles, then `l` is the only such flux with this support. The least Casimir `fluxCost (l e)` of a
+link of residue `l e`, in the convention of arXiv:hep-lat/0107007v2, Appendix A.3, (56)–(59),
+vanishes only for `l e = 0`. Although opposite residues have the same cost, the costs of all links
+therefore also determine `l`.
+
+`LGT.RepFunctions.electricForests Λ w Q I` is the set of the fluxes of divergence `Q` whose support
+is a forest and whose energy `∑_e w_e fluxCost (l e)` lies in `I`. It labels the low electric
+levels.
+
+## Main definitions
+
+* `LGT.RepFunctions.electricForests`
+
+## Main results
+
+* `LGT.RepFunctions.electricForests_support_injective`,
+  `LGT.RepFunctions.electricForests_cost_injective`: a flux in this set is determined by its
+  support, and by its costs.
 -/
 
 open Finset LGT.Lattice
@@ -23,7 +39,8 @@ namespace LGT.RepFunctions
 variable {N : ℕ} [NeZero N] {V E : Type*} [DecidableEq V] [DecidableEq E] [Fintype E]
   {Λ : Lattice V E} {Q : V → ZMod N} {w : E → ℝ} {I : Set ℝ}
 
-/-- Forests of central flux with prescribed sources and cost in `I`. -/
+/-- The fluxes `l : E → ℤ/N` with the divergence `Q` whose support contains no cycle and whose
+energy `∑_e w_e fluxCost (l e)` lies in `I`. -/
 def electricForests (Λ : Lattice V E) (w : E → ℝ) (Q : V → ZMod N) (I : Set ℝ) :
     Set (E → ZMod N) :=
   {l | Λ.divergence l = Q ∧
@@ -31,6 +48,7 @@ def electricForests (Λ : Lattice V E) (w : E → ℝ) (Q : V → ZMod N) (I : S
     ∑ e, w e * fluxCost (l e) ∈ I}
 
 omit [DecidableEq V] [DecidableEq E] in
+/-- The links of nonzero cost are the links of nonzero residue. -/
 theorem support_fluxCost (l : E → ZMod N) :
     (univ.filter fun e ↦ fluxCost (l e) ≠ 0) = univ.filter fun e ↦ l e ≠ 0 := by
   refine filter_congr fun e _ ↦ ?_
@@ -39,6 +57,7 @@ theorem support_fluxCost (l : E → ZMod N) :
   exact iff_of_true (fluxCost_pos he).ne' he
 
 omit [DecidableEq V] [DecidableEq E] [Fintype E] in
+/-- If `ℤ/N` has a nonzero element and `N ≠ 0`, then `N ≥ 2`. -/
 theorem two_le_of_residue_ne_zero {a : ZMod N} (ha : a ≠ 0) : 2 ≤ N := by
   have := a.val_lt
   have hv : a.val ≠ 0 := mt (ZMod.val_eq_zero a).mp ha
@@ -47,7 +66,7 @@ theorem two_le_of_residue_ne_zero {a : ZMod N} (ha : a ≠ 0) : 2 ≤ N := by
 variable [Finite V]
 
 omit [NeZero N] in
-/-- At fixed divergence it suffices to know which links are occupied. -/
+/-- Two fluxes of the same divergence whose supports are forests are equal if their supports are. -/
 theorem electricForests_support_injective :
     Function.Injective (fun l : electricForests Λ w Q I ↦ univ.filter fun e ↦ l.val e ≠ 0) := by
   intro l k h
@@ -67,6 +86,8 @@ theorem electricForests_support_injective :
   · exact congrFun he ⟨e, hm⟩
   exact (hl e hm).trans (hk e hm).symm
 
+/-- Two fluxes of the same divergence whose supports are forests are equal if they have the same
+cost on every link. -/
 theorem electricForests_cost_injective :
     Function.Injective (fun l : electricForests Λ w Q I ↦ fun e ↦ fluxCost (l.val e)) := by
   intro l k h

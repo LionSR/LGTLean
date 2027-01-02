@@ -13,27 +13,40 @@ import LGTLean.Realization.SignExtension
 # Wilson loops of the `ℤ₂` gauge theory: a gap with an area law and a gap with a perimeter law
 
 The pure `ℤ₂` gauge theory `H = κ Σ_e (1 - X_e) - β Σ_p W_p` on the gauge-invariant states of an
-open `m × n` rectangle of the square lattice. Every closed path `γ` bounds a set `A` of
-plaquettes (`LGT.Z2.exists_bounds`), in the sense of `LGT.Z2.Bounds`: a link is on `γ` an odd number
-of times exactly if it is a side of an odd number of plaquettes of `A`. There are closed paths of
-length `2 (a + b)` that bound `a b` plaquettes (`LGT.Z2.exists_rectangular_loop`). In both regimes
-the ground state is unique, with a gap at least a constant that does not depend on the size of the
+open `m × n` rectangle of the square lattice. Every closed path `γ` bounds a set `A` of plaquettes
+(`LGT.Z2.exists_bounds`), in the sense of `LGT.Z2.Bounds`: a link is on `γ` an odd number of times
+exactly if it is a side of an odd number of plaquettes of `A`. There are closed paths of length
+`2 (a + b)` that bound `a b` plaquettes (`LGT.Z2.exists_rectangular_loop`). In both regimes the
+ground state is unique, with a gap at least a constant that does not depend on the size of the
 rectangle, and
 
-* **at strong coupling**, `10 e β ≤ ρ κ` with `ρ < 1`, the Wilson loops obey an area law,
-  `|⟨W_γ⟩| ≤ 2 e^{|γ|/4} ρ^{|A|}` (`LGT.Z2.exists_isVacuum_area_law`);
-* **at weak coupling**, `12 e⁵ κ ≤ ρ β` with `ρ < 1`, they obey a perimeter law,
+* **at strong coupling**, `κ > 0` and `10 e |β| ≤ ρ κ` with `0 < ρ < 1`, the Wilson loops obey an
+  area law, `|⟨W_γ⟩| ≤ 2 e^{|γ|/4} ρ^{|A|}` (`LGT.Z2.exists_isVacuum_area_law`);
+* **at weak coupling**, `β > 0` and `12 e⁵ |κ| ≤ ρ β` with `0 < ρ < 1`, they obey a perimeter law,
   `|⟨W_γ⟩| ≥ exp(-(1/2) ((1 + ρ)/(1 - ρ))² |γ|)` (`LGT.Z2.exists_isVacuum_perimeter_law`).
 
-So a gap does not decide between the two (`LGT.Z2.gap_and_wilsonLoops`). This is a classical result
-on the phases of the theory; the proofs here are ours. The constants are not optimal, and nothing is
-said about couplings of the same order or about the transition.
+So a gap does not decide between the two (`LGT.Z2.gap_and_wilsonLoops`). The constants are not
+optimal, and nothing is said about couplings of the same order or about the transition.
 
 *Proof.* The finite Fourier transform turns the theory into signs on the links, with flips of the
 sides of the plaquettes; the map to the fluxes turns its gauge-invariant part into signs on the
 plaquettes, with flips of the plaquettes at a link (Wegner's duality). Both are the model of
-`LGTLean.Reduction.ProductVacuum.FlipModel`, with `κ` and `β` exchanged. In the first a Wilson loop
-is a flip, in the second it is a product of signs.
+`LGTLean.Reduction.ProductVacuum.FlipModel`, with `κ` and `β` exchanged. In the first a Wilson
+loop is a flip, in the second it is a product of signs.
+
+## Main definitions
+
+* `LGT.Z2.IsVacuum`, `LGT.Z2.loopMean` — a ground state with a gap, and the expectation value of a
+  Wilson loop.
+* `LGT.Z2.Bounds` — a closed path bounds a set of plaquettes.
+* `LGT.Z2.fourier` — the finite Fourier transform of functions of signs.
+
+## Main results
+
+* `LGT.Z2.exists_isVacuum_area`, `LGT.Z2.exists_isVacuum_perimeter` — the two laws on a lattice
+  whose fluxes are independent.
+* `LGT.Z2.exists_isVacuum_area_law`, `LGT.Z2.exists_isVacuum_perimeter_law`,
+  `LGT.Z2.gap_and_wilsonLoops` — the rectangle.
 -/
 
 open ManyBody Finset LGT.ProductVacuum
@@ -63,6 +76,7 @@ theorem flipSign_negSet (g : E → ℤˣ) : signOn (negSet g) = g := funext fun 
 def character (s g : E → ℤˣ) : ℤˣ := signs (negSet s) g
 
 omit [DecidableEq E] in
+/-- The pairing `∏_{e : s_e = -1} g_e` is symmetric in `s` and `g`. -/
 theorem character_comm (s g : E → ℤˣ) : character s g = character g s := by
   classical
   have h : ∀ s g : E → ℤˣ, character s g = (-1) ^ (negSet s ∩ negSet g).card := fun s g ↦ by
@@ -191,6 +205,8 @@ def plaqLinks (p : P) : Finset E := pathLinks Λ (plaq p).2
 def linkPlaqs (e : E) : Finset P := univ.filter fun p ↦ pathFlux Λ (plaq p).2 e
 
 omit [DecidableEq V] [Fintype V] in
+/-- The holonomy of a path is the product of the signs on the links that it follows an odd number
+of times. -/
 theorem holonomy_eq_signs {x y : V} (q : Λ.Path x y) (g : E → ℤˣ) :
     q.holonomy g = signs (pathLinks Λ q) g := by
   have h1 : ∀ s : Finset E, q.holonomy (∏ e ∈ s, Pi.mulSingle e (g e)) =
@@ -237,6 +253,8 @@ theorem linkFun_smul (z : ℂ) (ψ : StateSpace V E) : linkFun (z • ψ) = z �
   funext g
   simp [linkFun]
 
+/-- In the basis of the configurations the Wilson loop of `q` is multiplication by the product of
+the signs on the links that `q` follows an odd number of times. -/
 theorem linkFun_wilsonLoop {x : V} (q : Λ.Path x x) (ψ : StateSpace V E) (g : E → ℤˣ) :
     linkFun ((latticeSystem Λ).wilsonLoop q ψ) g =
       (((signs (pathLinks Λ q) g : ℤˣ) : ℤ) : ℂ) * linkFun ψ g := by
@@ -248,6 +266,7 @@ theorem linkFun_wilsonLoop {x : V} (q : Λ.Path x x) (ψ : StateSpace V E) (g : 
   rw [linkFun, h1, holonomy_eq_signs]
   rfl
 
+/-- In the basis of the configurations the operator `X_e` reverses the sign of the link `e`. -/
 theorem linkFun_flip (e : E) (ψ : StateSpace V E) (g : E → ℤˣ) :
     linkFun ((latticeSystem Λ).linkEmb e flip ψ) g = linkFun ψ (g * signOn {e}) := by
   let σ : (V → Unit) × (E → ℤˣ) ≃ (V → Unit) × (E → ℤˣ) :=
@@ -273,6 +292,7 @@ abbrev gaugeHam (κ β : ℝ) : Module.End ℂ (StateSpace V E) :=
   (κ : ℂ) • electricHamiltonian Λ - (β : ℂ) • magneticHamiltonian Λ plaq
 
 omit [DecidableEq P] in
+/-- The Hamiltonian as an operator on the wave functions of the signs on the links. -/
 theorem linkFun_gaugeHam (κ β : ℝ) (ψ : StateSpace V E) (g : E → ℤˣ) :
     linkFun (gaugeHam Λ plaq κ β ψ) g =
       κ * ∑ e, (linkFun ψ g - linkFun ψ (g * signOn {e})) -
@@ -297,9 +317,13 @@ theorem mem_physical_iff_linkFun {ψ : StateSpace V E} : ψ ∈ (latticeSystem �
 with the energy `E₀` and a gap at least `δ`. -/
 structure IsVacuum {M : Type*} [AddCommGroup M] [Module ℂ M] (H : Module.End ℂ M)
     (W : Submodule ℂ M) (E₀ δ : ℝ) (Ω : M) : Prop where
+  /-- The state is in the subspace `W`. -/
   mem : Ω ∈ W
+  /-- The state is not zero. -/
   ne_zero : Ω ≠ 0
+  /-- The state is an eigenvector with eigenvalue `E₀`. -/
   eq : H Ω = (E₀ : ℂ) • Ω
+  /-- Every eigenvector in `W` is a multiple of `Ω` or has an eigenvalue at least `E₀ + δ`. -/
   gap : ∀ ψ ∈ W, ψ ≠ 0 → ∀ lam : ℂ, H ψ = lam • ψ →
     ((∃ c : ℂ, ψ = c • Ω) ∧ lam = E₀) ∨ ∃ r : ℝ, lam = r ∧ E₀ + δ ≤ r
 
@@ -439,10 +463,10 @@ theorem linkFun_gaugeHam_of_fourier {κ β : ℝ} {ψ : StateSpace V E} {φ : (E
   rw [h1, h2, fourier, ← sum_sub_distrib]
   exact sum_congr rfl fun s _ ↦ (mul_sub _ _ _).symm
 
-/-- **The area law at strong coupling** on a lattice where all fluxes occur and a configuration
-without flux is a pure gauge. If a plaquette has at most `k` sides, a link is on at most `d`
-plaquettes, and `e |β| d (k + 1) ≤ ρ κ`, `ρ < 1`, there is a unique gauge-invariant ground state
-`Ω`, with a gap at least `κ`, and for every closed path `γ` that bounds a set `A` of plaquettes
+/-- **The area law at strong coupling** on a lattice where all fluxes occur. If a plaquette has at
+most `k` sides, a link is on at most `d` plaquettes, and `e |β| d (k + 1) ≤ ρ κ`, `ρ < 1`, there is
+a unique gauge-invariant ground state `Ω`, with a gap at least `κ`, and for every closed path `γ`
+that bounds a set `A` of plaquettes
 
 `|⟨W_γ⟩| ≤ 2 e^{|γ|/k} ρ^{|A|}`. -/
 theorem exists_isVacuum_area (hsurj : Function.Surjective (fluxMap Λ plaq)) {κ β ρ : ℝ} {k d : ℕ}
@@ -714,6 +738,8 @@ section Rectangle
 
 variable {m n : ℕ}
 
+/-- The plaquettes at a link of the rectangle are those of which it is the lower, right, upper or
+left side. -/
 theorem mem_linkPlaqs_rectangle {e : (Fin m × Fin (n + 1)) ⊕ (Fin (m + 1) × Fin n)}
     {p : Fin m × Fin n} : p ∈ linkPlaqs (squareRectangle m n) (squareRectanglePlaquettes m n) e ↔
       e = Sum.inl (p.1, p.2.castSucc) ∨ e = Sum.inr (p.1.succ, p.2) ∨
@@ -776,6 +802,8 @@ theorem isWeakFlip_weak {κ β ρ : ℝ} (hρ0 : 0 < ρ) (hρ : ρ < 1) (hβ : 0
 def plaqDist (p p' : Fin m × Fin n) : ℕ :=
   ((p.1 : ℤ) - p'.1).natAbs + ((p.2 : ℤ) - p'.2).natAbs
 
+/-- The distance of plaquettes from a fixed one varies by at most one between plaquettes with a
+common side. -/
 theorem isLevel_plaqDist (p : Fin m × Fin n) :
     IsLevel (linkPlaqs (squareRectangle m n) (squareRectanglePlaquettes m n)) (plaqDist p) := by
   intro e a ha b hb
@@ -815,6 +843,7 @@ private theorem sum_line_le {ρ : ℝ} (hρ0 : 0 < ρ) (hρ : ρ < 1) (c : Fin m
   refine add_le_add (hgeom m) ((mul_le_mul_of_nonneg_left (hgeom c) hρ0.le).trans_eq ?_)
   rw [mul_one_div]
 
+/-- For `0 < ρ < 1`, `Σ_p ρ^{dist(p, p')} ≤ ((1 + ρ)/(1 - ρ))²` on every rectangle. -/
 theorem sum_pow_plaqDist_le {ρ : ℝ} (hρ0 : 0 < ρ) (hρ : ρ < 1) (p' : Fin m × Fin n) :
     ∑ p, ρ ^ plaqDist p p' ≤ ((1 + ρ) / (1 - ρ)) ^ 2 := by
   rw [Fintype.sum_prod_type]

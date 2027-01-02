@@ -7,12 +7,26 @@ import LGTLean.Net.PhaseTransport
 import LGTLean.Net.TwistRatio
 
 /-!
-# The phase derivatives in continuous time
+# Derivatives of twisted Potts traces as limits of cluster sums
 
-The FK sums with fixed compatibility event are positive combinations of
-exponentials in the logarithmic electric parameter. Tangent inequalities
-pass their derivatives to the continuum limit by two one-sided secants.
-The FK time-bond prefactor is constant along this path.
+The setting is the quantum Potts model with spins in a finite commutative group `K` on `(ℤ/M)²`,
+with the spatial coupling `a` and the single-site coupling `b`, at inverse temperature `M`. Let
+`(γ, k)` be a twist in space and time. `LGT.SpaceTime.phaseTrace M γ k u a b t` is the trace with
+this twist for `u = true`, and the trace without twist minus it for `u = false`, at the couplings
+`(a e^t, b)`.
+
+With `m` time steps in a unit of time, this trace is approximated by the scalar
+`LGT.SpaceTime.meshFactor M m |K| b` times the sum of the cluster weights over the sets of open
+bonds that allow the twist, or do not allow it (`LGT.SpaceTime.phaseSum` with the event
+`LGT.SpaceTime.phaseEvent`). The weights are positive multiples of exponentials in `t`. So these
+sums are convex in `t`, lie above their tangents at `t = 0`, and the slopes of the tangents converge
+to the derivative of the limit. No exchange of a limit with a derivative is assumed.
+
+## Main results
+
+* `LGT.SpaceTime.tendsto_of_supporting_lines`: convergence of the slopes of supporting lines.
+* `LGT.SpaceTime.tendsto_meshPhase`: convergence of the cluster sums to `phaseTrace`.
+* `LGT.SpaceTime.tendsto_deriv_meshPhase`: convergence of their derivatives at `t = 0`.
 -/
 
 open Filter Topology Finset LGT.Clusters LGT.HomogeneousClusters LGT.BadChains LGT.DecisionTree
@@ -24,8 +38,8 @@ namespace LGT.SpaceTime
 
 open RandomCluster PottsTrace
 
-/-- Pointwise convergence and a supporting line at zero suffice for convergence
-of its slope if the limiting function is differentiable at zero. -/
+/-- Let `f m t → F t` for all real `t`, and let `f m 0 + d m · t ≤ f m t`. If `F` is differentiable
+at `0`, then the slopes `d m` tend to `F' 0`. -/
 theorem tendsto_of_supporting_lines {f : ℕ → ℝ → ℝ} {d : ℕ → ℝ} {F : ℝ → ℝ}
     (h : ∀ t, Tendsto (fun m ↦ f m t) atTop (𝓝 (F t)))
     (hs : ∀ m t, f m 0 + d m * t ≤ f m t) (hF : DifferentiableAt ℝ F 0) :
@@ -52,6 +66,7 @@ variable {M r : ℕ} [NeZero M] [NeZero r] {K : Type*} [CommGroup K] [Fintype K]
 local notation "E" => Bond 2 M (M * r)
 local notation "Y" => Vertex 2 M M
 
+/-- For positive couplings the restricted cluster sum lies above its tangent at `t = 0`. -/
 theorem phaseSum_tangent (hq : 0 < q) (ha : 0 < a) (hb : 0 < b) (P : Finset E → Prop)
     (t : ℝ) :
     phaseSum K q a b P 0 + deriv (phaseSum K q a b P) 0 * t ≤ phaseSum K q a b P t := by
@@ -75,11 +90,15 @@ theorem phaseSum_tangent (hq : 0 < q) (ha : 0 < a) (hb : 0 < b) (P : Finset E �
     linarith only [mul_le_mul_of_nonneg_right (Real.add_one_le_exp (t * S)) (hμ O).le]
   simp [hp]
 
-/-- Boolean phase flag. The true branch admits the twist. -/
+/-- The sets `O` of open bonds that allow the twist `(γ, k)`, for `u = true`, or do not allow it,
+for `u = false`. The twist is admitted if there is a spin configuration that is constant along the
+open bonds, up to the factors `γ` and `k` at the seams. -/
 def phaseEvent (γ : Fin 2 → K) (k : K) (u : Bool) (O : Finset E) : Prop :=
   if u then (slitSpins γ (fun _ ↦ k) O).Nonempty else ¬ (slitSpins γ (fun _ ↦ k) O).Nonempty
 
-/-- Overall scalar converting the FK sum to the Trotter spin trace. -/
+/-- The scalar `((b / (r q)) ^ M²) ^ (M r)` between the sum of the cluster weights and the trace of
+the product formula with `r` time steps in a unit of time: a factor `b / (r q)` for every bond in
+time. -/
 def meshFactor (M r : ℕ) [NeZero M] (q b : ℝ) : ℝ :=
   ((b / r / q) ^ Fintype.card (Fin 2 → ZMod M)) ^ (M * r)
 
@@ -91,12 +110,13 @@ theorem meshFactor_pos (M r : ℕ) [NeZero M] [NeZero r] (hq : 0 < q) (hb : 0 < 
 
 variable [DecidableEq K]
 
-/-- Actual continuous-time spin trace of the twist or its complement, as a
-function of the logarithmic perturbation of the spatial coupling. -/
+/-- The continuous-time trace at the couplings `(a e^t, b)` with the twist `(γ, k)`, for `u = true`,
+or the trace without twist minus this, for `u = false`. -/
 def phaseTrace (M : ℕ) [NeZero M] (γ : Fin 2 → K) (k : K) (u : Bool) (a b t : ℝ) : ℝ :=
   let D := twistedTrace M γ k (a * Real.exp t) b
   if u then D else twistedTrace M (1 : Fin 2 → K) 1 (a * Real.exp t) b - D
 
+/-- The trace `phaseTrace` is differentiable in `t` at `0`. -/
 theorem differentiableAt_phaseTrace (M : ℕ) [NeZero M] (γ : Fin 2 → K) (k : K) (u : Bool)
     (a b : ℝ) : DifferentiableAt ℝ (phaseTrace M γ k u a b) 0 := by
   have hd (γ : Fin 2 → K) (k : K) :
@@ -111,6 +131,8 @@ theorem differentiableAt_phaseTrace (M : ℕ) [NeZero M] (γ : Fin 2 → K) (k :
   · exact (hd 1 1).sub (hd γ k)
   · exact hd γ k
 
+/-- The sum of all cluster weights, times `meshFactor`, tends to the trace without twist as the
+number of time steps in a unit of time tends to infinity. -/
 theorem tendsto_meshTotal (M : ℕ) [NeZero M] (K : Type*) [CommGroup K] [Fintype K]
     [DecidableEq K] (a : ℝ) (hb : 0 < b) :
     Tendsto (fun m : ℕ ↦ meshFactor M (m + 1) (Fintype.card K) b *
@@ -125,6 +147,8 @@ theorem tendsto_meshTotal (M : ℕ) [NeZero M] (K : Type*) [CommGroup K] [Fintyp
   rw [pathSum_twist 1 hb (by positivity)]
   simp only [meshFactor, Nat.cast_add, Nat.cast_one, isCompatible_one, ite_true, one_mul]
 
+/-- For `b > 0`, the sum of the cluster weights over `phaseEvent γ k u`, times `meshFactor`, tends
+to `phaseTrace M γ k u a b t` as the number of time steps in a unit of time tends to infinity. -/
 theorem tendsto_meshPhase (M : ℕ) [NeZero M] (γ : Fin 2 → K) (k : K) (u : Bool)
     (a : ℝ) (hb : 0 < b) (t : ℝ) :
     Tendsto (fun m : ℕ ↦ meshFactor M (m + 1) (Fintype.card K) b *
@@ -152,7 +176,9 @@ theorem tendsto_meshPhase (M : ℕ) [NeZero M] (γ : Fin 2 → K) (k : K) (u : B
     by_cases h : (slitSpins γ (fun _ ↦ k) O).Nonempty <;> simp [phaseEvent, h]
   · exact hD
 
-/-- **No interchange of a derivative and a limit is assumed.** -/
+/-- **Convergence of the derivatives.** For `a, b > 0`, the derivative at `t = 0` of the sum of the
+cluster weights over `phaseEvent γ k u`, times `meshFactor`, tends to the derivative at `t = 0` of
+`phaseTrace M γ k u a b`. -/
 theorem tendsto_deriv_meshPhase (M : ℕ) [NeZero M] (γ : Fin 2 → K) (k : K) (u : Bool)
     (ha : 0 < a) (hb : 0 < b) :
     Tendsto (fun m : ℕ ↦ meshFactor M (m + 1) (Fintype.card K) b *

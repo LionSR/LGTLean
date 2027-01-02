@@ -9,11 +9,29 @@ import LGTLean.Models.SU3Vertex.CasimirPolynomial
 import LGTLean.Net.Krylov.BandSpectrum
 
 /-!
-# The nine-diagonal matrix is similar to the sector operator
+# The characteristic polynomial of the seventh Casimir operator from its nine-diagonal matrix
 
-The similarity uses the original chain. No orthogonalization or Gram matrix
-is needed for the characteristic polynomial. The upper outer diagonal is
-everywhere nonzero, so forward substitution is valid at every shift.
+## Setting
+
+The chain of naive kets `k_i` (`chainKet`), `0 ≤ i ≤ N = min(d, e, f)`, of a sector of the
+trivalent `SU(3)` vertex has `a + i, b + i, c + i` quanta on the links `01, 12, 20`,
+`d - i, e - i, f - i` on `10, 21, 02`, and `t` factors `T_A†` or `T_B†`. Assume `a b c = 0`; then
+the kets are a basis of the sector. Let `A` be a rational matrix of the seventh Casimir operator in
+this basis, with entries that vanish at distance more than four from the diagonal and do not vanish
+at distance four (`IsCasimirBand`, `exists_casimirBand`). Let `sectorCasimir` be the restriction of
+the operator to the sector.
+
+## Main definitions
+
+* `LGT.SU3Vertex.chainEquiv`: the isomorphism of `ℂ^{N+1}` with the sector given by the kets.
+
+## Main results
+
+* `LGT.SU3Vertex.IsCasimirBand.charpoly`: the characteristic polynomial of `sectorCasimir` is that
+  of `A`.
+* `LGT.SU3Vertex.IsCasimirBand.outer`: `A` satisfies `ManyBody.Band.HasOuterBand 4`. Since the
+  fourth diagonal above the main one has no zero, `μ v = A v` can be solved by forward substitution
+  from four initial values, for every `μ`.
 -/
 
 open MvPolynomial
@@ -28,6 +46,8 @@ open ManyBody.Band
 variable {s : Bool} {t a b c d e f : ℕ} {A : Matrix (Fin (chainLength d e f + 1))
   (Fin (chainLength d e f + 1)) ℚ}
 
+/-- The matrix `A` has its entries within distance four of the diagonal, and the fourth diagonal
+above the main one has no zero. -/
 theorem IsCasimirBand.outer (hA : IsCasimirBand s t a b c d e f A) :
     HasOuterBand 4 A := by
   constructor
@@ -39,7 +59,8 @@ theorem IsCasimirBand.outer (hA : IsCasimirBand s t a b c d e f A) :
     exact (not_le.mpr hij) (mem_casimirWindow.mp (((hA j).2 i).1 hn)).2
   · exact fun i j hij ↦ ((hA j).2 i).2 (Or.inr hij.symm)
 
-/-- The ket basis map. -/
+/-- The isomorphism `v ↦ Σ_i v_i k_i` from `ℂ^{N+1}` to the sector, given by the basis of naive
+kets. -/
 def chainEquiv (s : Bool) (t : ℕ) {a b c : ℕ} (d e f : ℕ) (h0 : a * b * c = 0) :
     (Fin (chainLength d e f + 1) → ℂ) ≃ₗ[ℂ] sector (label (quanta a b c d e f) s t) := by
   let g := fun i : Fin (chainLength d e f + 1) ↦ chainKet s t a b c d e f i
@@ -62,10 +83,13 @@ def chainEquiv (s : Bool) (t : ℕ) {a b c : ℕ} (d e f : ℕ) (h0 : a * b * c 
     obtain ⟨x, hx⟩ := hy
     exact ⟨x, Subtype.ext ((Fintype.linearCombination_apply _ _ _).trans hx)⟩
 
+/-- The isomorphism maps `v` to `Σ_i v_i k_i`. -/
 theorem chainEquiv_apply (h0 : a * b * c = 0) (x : Fin (chainLength d e f + 1) → ℂ) :
     (chainEquiv s t d e f h0 x : Fock) = ∑ i, x i • chainKet s t a b c d e f i :=
   Fintype.linearCombination_apply _ _ _
 
+/-- The isomorphism conjugates the matrix `A` into the restriction of the seventh Casimir operator
+to the sector. -/
 theorem IsCasimirBand.conj (hA : IsCasimirBand s t a b c d e f A) (h0 : a * b * c = 0) :
     (chainEquiv s t d e f h0).conj (A.map (algebraMap ℚ ℂ)).mulVecLin =
       sectorCasimir (label (quanta a b c d e f) s t) := by
@@ -82,6 +106,8 @@ theorem IsCasimirBand.conj (hA : IsCasimirBand s t a b c d e f A) (h0 : a * b * 
   rw [Finset.sum_comm]
   simp [mul_comm (x _) _]
 
+/-- **Characteristic polynomial.** The restriction of the seventh Casimir operator to the sector
+has the characteristic polynomial of the rational matrix `A`. -/
 theorem IsCasimirBand.charpoly (hA : IsCasimirBand s t a b c d e f A) (h0 : a * b * c = 0) :
     (sectorCasimir (label (quanta a b c d e f) s t)).charpoly =
       (A.map (algebraMap ℚ ℂ)).charpoly := by

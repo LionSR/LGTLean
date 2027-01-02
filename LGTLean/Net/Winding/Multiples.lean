@@ -14,16 +14,28 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# The number of distinct multiples
+# The size of a union of finite sets with intersections of arithmetic type
 
-For distinct nonzero real vectors vᵢ, consider all k vᵢ with 1 ≤ k ≤ Kᵢ.
-We show that this set has at least (∑ᵢ Kᵢ²)^(1/2) / 14 elements.
-The argument uses a weighted second moment. For a fixed i each j
-whose progression meets that of i has a distinct reduced ratio r/s.
-The number of common points is at most min(Kᵢ/r,Kⱼ/s).
+Let `A_i`, `i ∈ I`, be finitely many finite sets with `K_i` elements. Suppose that for every `i`
+one can attach to each `j` with `A_i ∩ A_j ≠ ∅` positive integers `r_j`, `s_j` such that
 
-This file only needs the last property. It applies to short arcs of
-the circle via the principal argument.
+`|A_i ∩ A_j| ≤ min (K_i / r_j, K_j / s_j)`,
+
+and that the pairs `(r_j, s_j)` are distinct for distinct `j`. Then
+
+`(∑_i K_i²)^{1/2} ≤ 14 |⋃_i A_i|`.
+
+The model case is `A_i = {v_i, 2 v_i, …, K_i v_i}` for distinct nonzero real vectors `v_i`: if two
+of these sets meet, then `r v_i = s v_j` with coprime `r` and `s`, and the number of common points
+is bounded as above; see `LGT.Winding.sqrt_sum_sq_le_rays`.
+
+The proof is a second moment argument. Let `U² = ∑ K_i²` and count each point `x` with the weight
+`w(x) = ∑_{i : x ∈ A_i} K_i`. Then `∑ w = U²`, whereas the hypothesis gives
+`∑ w² = ∑_{i,j} K_i K_j |A_i ∩ A_j| ≤ 14 U³`, and the Cauchy–Schwarz inequality yields the claim.
+
+## Main results
+
+* `LGT.Winding.sqrt_sum_sq_le_biUnion`: the lower bound for the union.
 -/
 
 open Finset
@@ -267,9 +279,10 @@ private theorem weighted_cross (I : Finset J) (K : J → ℕ) (A : J → Finset 
       rw [sum_comm (f := fun i j ↦ F j i)]
       linarith
 
-/-- A lower bound for the union of progressions with unequal lengths.
-The reduced ratios indexing the intersections need only be distinct
-for each fixed first progression. -/
+/-- Let `A_i`, `i ∈ I`, be finite sets with `K_i` elements. Suppose that for each `i` there are
+positive integers `r_j`, `s_j` for the `j` with `A_i ∩ A_j ≠ ∅` such that the pairs `(r_j, s_j)`
+are distinct, `|A_i ∩ A_j| r_j ≤ K_i` and `|A_i ∩ A_j| s_j ≤ K_j`. Then
+`(∑_i K_i²)^{1/2} ≤ 14 |⋃_i A_i|`. The pairs need not be distinct for different `i`. -/
 theorem sqrt_sum_sq_le_biUnion (I : Finset J) (K : J → ℕ) (A : J → Finset X)
     (hcard : ∀ i ∈ I, #(A i) = K i)
     (h : ∀ i ∈ I, ∃ r s : J → ℕ,

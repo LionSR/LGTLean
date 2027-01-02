@@ -8,11 +8,36 @@ import LGTLean.Examples.AbelianFlow.GateCount
 import LGTLean.Net.SpectralFlow.BlockScale
 
 /-!
-# Depth and gate count at the same scale
+# Upper and lower bounds on the number of gates at a given gate diameter
 
-Above the accuracy-dependent gate diameter, a single circuit attains both
-orders simultaneously. The lower bounds on the two resources are independent.
-In particular the gate count obstruction allows arbitrary depth.
+Let `G` be a finite abelian group. The links of the `L × L` torus are the pairs `(v, b)` of a base
+point `v ∈ ℤ_L × ℤ_L` and a direction, horizontal (`false`) or vertical (`true`). The Hilbert space
+has the orthonormal basis of all configurations `g : TorusLink L L → G`; no gauge constraint is
+imposed, and `G` is nontrivial in the lower bound. `HasDressedCode W a b J h g M` means that `W` is
+the span of `|G| ^ 2` orthonormal low-energy states of `twoFieldMatrix G L a b J h`, that along the
+whole ray `(t a, b, J, t h)`, `0 < t ≤ 1`, the Hamiltonian has `|G| ^ 2` levels in some interval
+`[e, e + g / 4]` and all others at least `e + g` (`HasRayGap` with `s = g / 4`), and that
+`|a| + |b| + |J| + |h| ≤ M`.
+
+The gates are arbitrary unitaries on sets of links of diameter at most `t`, each of cost one
+(`linkBlocks L t`). `PreparedWithin x t d n ε` says that `x` is approximated, with the error
+`ε ‖x‖`, by a vector of the same norm obtained from a product vector by a unitary circuit with gates
+of diameter at most `t`, of depth at most `d` with at most `n` gates.
+
+Let `HasDressedCode W a b J h g M`.
+
+* Every `x ∈ W` is prepared within `ε > 0` by a circuit with `d t ≤ 34 L` and `n t ^ 2 ≤ 212 L ^ 2`,
+  for every `t ≤ L` with `t ≥ min L (44 · dressingRadius (g / 4) M ε L)`.
+* If a unit vector of `W` is prepared within `ε`, `ε ^ 2 < 2`, by a circuit with at most `n` gates
+  of diameter at most `t`, then `L ^ 2 < 32 n t ^ 2`, provided that `t ≥ 1 + testRadius (g / 4) M`
+  and that `L` is at least a number depending on `|G|`, `g`, `M` and `ε`. The depth is arbitrary.
+
+So the number of gates is of order `(L / t) ^ 2` from both sides.
+
+## Main results
+
+* `LGT.AbelianFields.HasDressedCode.preparation_upper`: the upper bounds.
+* `LGT.AbelianFields.PreparedWithin.gates_lower`: the lower bound.
 -/
 
 open Finset Matrix ManyBody ManyBody.SpectralFlow ManyBody.SpectralFlow.Regional SpectralFilter
@@ -33,6 +58,7 @@ local notation "𝓚" => EuclideanSpace ℂ (TorusLink L L → G)
 local notation "𝓘" => EuclideanSpace ℂ (RegionConfig (fun _ : TorusLink L L ↦ G) (controls L))
 
 omit [CommGroup G] in
+/-- The bound on the diameter of the gates may be increased. -/
 theorem PreparedWithin.mono_diameter {x : 𝓚}
     (h : PreparedWithin x r d n ε) (ht : r ≤ t) : PreparedWithin x t d n ε := by
   obtain ⟨c, hd, hn, p, hp⟩ := h
@@ -41,6 +67,10 @@ theorem PreparedWithin.mono_diameter {x : 𝓚}
   rw [he]
   exact hp
 
+/-- **Depth and number of gates at any sufficient diameter.** Let `HasDressedCode W a b J h g M`,
+`x ∈ W`, `ε > 0` and `min L (44 · dressingRadius (g / 4) M ε L) ≤ t ≤ L`. Then `x` is prepared
+within `ε` by a circuit with gates of diameter at most `t`, whose depth `d` and number of gates `n`
+satisfy `d t ≤ 34 L` and `n t ^ 2 ≤ 212 L ^ 2`. -/
 theorem HasDressedCode.preparation_upper (H : HasDressedCode W a b J h g M)
     {x : 𝓚} (hx : x ∈ W) (hε : 0 < ε) (ht : min L (44 * dressingRadius (g / 4) M ε L) ≤ t)
     (hL : t ≤ L) :
@@ -60,6 +90,10 @@ theorem HasDressedCode.preparation_upper (H : HasDressedCode W a b J h g M)
 
 variable [Nontrivial G]
 
+/-- **A lower bound for the number of gates.** Let `G` be nontrivial,
+`HasDressedCode W a b J h g M`, `ε ^ 2 < 2`, `t ≥ 1 + ρ` with `ρ = testRadius (g / 4) M`, and
+`L ≥ purityBudget |G| (g / 4) M ρ ((1 - ε ^ 2 / 2) ^ 2)`. If a unit vector of `W` is prepared within
+`ε` by a circuit with at most `n` gates of diameter at most `t`, then `L ^ 2 < 32 n t ^ 2`. -/
 theorem PreparedWithin.gates_lower (H : HasDressedCode W a b J h g M)
     {x : 𝓚} (hp : PreparedWithin x t d n ε) (hx : x ∈ W) (hx' : ‖x‖ = 1)
     (hε : ε ^ 2 < 2) (ht : 1 + testRadius (g / 4) M ≤ t)

@@ -12,10 +12,30 @@ import LGTLean.Reduction.BlochQuadraticMinimum
 /-!
 # Charge conjugation on the first glueball band
 
-Charge conjugation acts on the wave function by complex conjugating
-each link variable. The vacuum phase is one by continuation along
-the real coupling interval. It follows that charge conjugation
-permutes the translating basis by reversal of all orientations.
+Let `H = a ∑_e E_e² - x ∑_p (tr U_p + h.c.)` be the Kogut–Susskind Hamiltonian of pure `SU(N)`
+gauge theory on the torus `(ℤ/L)^D`, acting on gauge-invariant states. Its first band consists of
+the states near the electric energy `4 a C_F` of one plaquette loop above the vacuum,
+`C_F = (N² - 1) / (2 N)`. `IsLinkBasis.IsCovariantBand` (in
+`LGTLean/Models/YangMills/GlueballDispersion.lean`) contains the vacuum `Ψ 0`, the other
+eigenstates `Ψ k` of the band with energies `E k`, an orthonormal basis `Φ (z, q)` of their span
+which the translations permute up to a phase, and the matrix `t` of `H` in this basis; `z` is a
+site and `q` a coordinate plane with an orientation. The constants `K` and `g` control the error
+terms and the gap above the band.
+
+Charge conjugation is the operator `(U ψ)(u) = ψ(ū)` on wave functions of the link variables
+(`IsLinkBasis.IsFieldConjugation`). It commutes with `H` for real `x`. This file shows, for
+`N ≥ 3`, that `U Ψ₀ = Ψ₀` and that `U` maps `Φ (z, q)` to the basis vector with the reversed
+orientation. A priori both identities hold up to one common phase `±1`. The phase is constant
+along the couplings `s x`, `0 ≤ s ≤ 1`, and it is `1` at `s = 0`.
+
+Consequently the state of zero momentum with the least energy has the parity `lightParity N D`
+(`true` means odd).
+
+## Main results
+
+* `LGT.YangMills.IsLinkBasis.IsCovariantBand.charge_eq_reverse`: the action of `U` on the band.
+* `LGT.YangMills.IsLinkBasis.IsCovariantBand.exists_charge_pair`: the mass is attained at a
+  translation invariant eigenstate of `U`.
 -/
 
 open Matrix ManyBody MeasureTheory LGT.CompactGroup LGT.FluxTail LGT.PatternGap
@@ -47,6 +67,8 @@ variable {N : ℕ} [MeasurableSpace (specialUnitaryGroup (Fin N) ℂ)]
 variable {U : ConfigL2 ((Fin D → ZMod L) × Fin D) κ →L[ℂ]
     ConfigL2 ((Fin D → ZMod L) × Fin D) κ}
 
+/-- There is a `z : ℂ` such that charge conjugation maps the vacuum `Ψ 0` to `z Ψ 0` and every basis
+vector `Φ i` to `z` times the one with the reversed orientation. -/
 theorem IsLinkBasis.IsCovariantBand.exists_charge_phase (hT : IsColourBasis T)
     (h : hb.IsCovariantBand Prod.fst Prod.snd (fun _ ↦ -(x : ℂ)) a θ K g Ψ E Φ t lam)
     (hU : IsLinkBasis.IsFieldConjugation (Fin D → ZMod L) hb (specialUnitaryConj (Fin N)) U) :
@@ -59,7 +81,9 @@ theorem IsLinkBasis.IsCovariantBand.exists_charge_phase (hT : IsColourBasis T)
       isDualHom_specialUnitaryConj (k.1, k.2.1) k.2.2 w
   exact ⟨z, hz, hΦ⟩
 
-/-- Charge conjugation fixes the vacuum and exchanges the two plaquette orientations. -/
+/-- Let `N ≥ 3`, and suppose that a band with the same constants exists for every coupling `-s x`,
+`0 ≤ s ≤ 1`, and that `θ / a` is small as stated. Then charge conjugation fixes the vacuum and maps
+every basis vector `Φ i` of the band to the one with the reversed orientation. -/
 theorem IsLinkBasis.IsCovariantBand.charge_eq_reverse (hT : IsColourBasis T)
     (h : hb.IsCovariantBand Prod.fst Prod.snd (fun _ ↦ -(x : ℂ)) a θ K g Ψ E Φ t lam)
     (hU : IsLinkBasis.IsFieldConjugation (Fin D → ZMod L) hb (specialUnitaryConj (Fin N)) U)
@@ -87,6 +111,9 @@ theorem IsLinkBasis.IsCovariantBand.charge_eq_reverse (hT : IsColourBasis T)
   simpa only [Complex.ofReal_mul, mul_neg] using h'
 
 omit [μ.IsMulLeftInvariant] in
+/-- Let `U` exchange the basis vectors `Φ i` with opposite orientations. The sum of all `Φ (z, q)`
+with coefficients `lightSign N D` (`1` on one orientation, `±1` on the other) is an eigenvector of
+`U`, with eigenvalue `-1` if `lightParity N D` is odd and `1` if it is even. -/
 theorem charge_restVector
     (hU : ∀ i, U (Φ i) = Φ (reverseOrientation L D i)) (N : ℕ) :
     U (restVector Φ fun q ↦ (lightSign N D q.2 : ℂ)) =
@@ -97,8 +124,10 @@ theorem charge_restVector
     (oddSign (lightParity N D) : ℂ) * (lightSign N D (!b) : ℂ)
   cases b <;> cases hp : lightParity N D <;> simp [lightSign, hp, oddSign]
 
-/-- A normalized physical pair attaining the mass, at zero momentum
-and with the prescribed charge conjugation eigenvalue for the excitation. -/
+/-- Let `N ≥ 3`, `D ≥ 2`, `L ≥ 5`, `x ≠ 0`, `x > 0` if `N = 3`, and let `|x| / a` be small as
+stated. Then the mass gap `r > 0` is attained at a normalized gauge-invariant eigenstate `φ` which,
+like the vacuum, is invariant under translations, and which has the charge conjugation parity
+`lightParity N D`. -/
 theorem IsLinkBasis.IsCovariantBand.exists_charge_pair (hT : IsColourBasis T)
     (h : hb.IsCovariantBand Prod.fst Prod.snd (fun _ ↦ -(x : ℂ)) a |x| K g Ψ E Φ t (fun _ ↦ 1))
     (hN : 3 ≤ N) (hD : 2 ≤ D) (hL : 5 ≤ L) (ha : 0 < a) (hx : x ≠ 0)

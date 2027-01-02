@@ -6,11 +6,12 @@ Authors: LGTLean contributors
 import LGTLean.Net.LogConcavity.Locate
 
 /-!
-# An instrumented search for the mode
+# The bisection with a count of its cost
 
-A probe yields a decision and a cost in arbitrary units.
-The accumulated cost is bounded by the number of rounds
-times the worst cost per comparison.
+The bisection `locate` uses a test at one index in each round. Here a test returns, besides its
+answer, a natural number, its cost. The function `scan` carries out the bisection and adds up the
+costs of the tests performed. The result agrees with that of `locate`, and if each test costs at
+most `C` the total cost for `k` rounds is at most `k C` (`scan_spec`).
 -/
 
 open Finset
@@ -19,7 +20,8 @@ noncomputable section
 
 namespace ManyBody.LogConcavity
 
-/-- The selected index and the total cost of all visited probes. -/
+/-- Bisection of the interval from `a` to `b` in at most `k` rounds, with a test that returns an
+answer and a cost. The result is the index found and the sum of the costs of the tests performed. -/
 def scan (probe : ℕ → Bool × ℕ) : ℕ → ℕ → ℕ → ℕ × ℕ
   | 0, a, b => ((a + b) / 2, 0)
   | k + 1, a, b =>
@@ -30,6 +32,8 @@ def scan (probe : ℕ → Bool × ℕ) : ℕ → ℕ → ℕ → ℕ × ℕ
       let q := if p.1 then scan probe k i b else scan probe k a (i + 1)
       (q.1, p.2 + q.2)
 
+/-- The index found is that of `locate`, and if each test costs at most `C` the total cost is at
+most `k * C`. -/
 theorem scan_spec (probe : ℕ → Bool × ℕ) {C : ℕ} (hc : ∀ i, (probe i).2 ≤ C) (k a b : ℕ) :
     (scan probe k a b).1 = locate (fun i ↦ (probe i).1) k a b ∧
     (scan probe k a b).2 ≤ k * C := by

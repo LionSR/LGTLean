@@ -6,11 +6,15 @@ Authors: LGTLean contributors
 import LGTLean.Reduction.BandCovariance
 
 /-!
-# A first order matrix given by an involution
+# Removing a commutator with an involution from an estimate
 
-Suppose the first order matrix on an isolated band is a scalar times an involution.
-A change of basis adds a commutator to the second order matrix, as in
-`LGT.exists_covariant_band_basis`. Averaging over the involution removes this term.
+Let `A` be a scalar multiple of the permutation matrix of an involution `u`, and let `D` be a matrix
+with `D (u i) (u j) = D i j`. If `‖(D - [A, V]) i j‖ ≤ B i j` for some matrix `V` and a bound `B`
+with the same invariance, then `‖D i j‖ ≤ B i j`. For the average of `[A, V]` over the conjugation
+by `u` is zero, and the average of `D` is `D`.
+
+In the application `A` is the matrix of first order on an isolated band, and the commutator comes
+from a change of the basis, as in `LGT.exists_covariant_band_basis`.
 -/
 
 open Matrix

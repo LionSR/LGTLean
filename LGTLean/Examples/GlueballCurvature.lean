@@ -8,12 +8,28 @@ import LGTLean.Models.YangMills.GlueballCurvature
 import LGTLean.Models.YangMills.GlueballRestLevels
 
 /-!
-# Measuring the SU(N) curvature on growing tori
+# The curvature of the glueball dispersion relation from finite tori
 
-Take the momentum to zero at the same time as the period tends
-to infinity. The quadratic shift of the first glueball above
-the mass on its own torus recovers the infinite-volume curvature.
-This includes the first nonzero momentum.
+Let `H = a ∑_e E_e² - x ∑_p (tr U_p + h.c.)` be the Kogut–Susskind Hamiltonian of pure `SU(N)`
+gauge theory on `ℤ^D`, with `a > 0` and `x` real, in the gauge-invariant sector of the Hilbert
+space of the vacuum (`hb.gaugeInvariantFlow`; the vacuum has energy `0`). For small `|x| / a` the
+energies near `4 a C_F`, the electric energy of one plaquette loop with `C_F = (N² - 1) / (2 N)`,
+form the first band: at real momentum `k` they are the `D (D - 1)` eigenvalues of a matrix `M(k)`
+whose indices are the coordinate planes with an orientation (`IsLinkBasis.IsInfiniteBlochMatrix`).
+Let `N ≥ 3`, `D ≥ 2` and `0 < |x| ≤ x₀ a`, with `x > 0` if `N = 3`, and let `E(k)` be the least
+eigenvalue of `M(k)`; `E(0)` is the mass gap.
+
+On the torus of side `L` let `G_L(k)` be the least energy of the band at an allowed momentum `k`,
+above the vacuum. Then `G_L(0)` is the mass gap of the torus, it converges to `E(0)`, and if
+`k_L = r_L u_L` are allowed momenta with `r_L → 0⁺` and `u_L → v`, then
+
+    (G_L(r_L u_L) - G_L(0)) / r_L² → ½ ∂²E(0)[v, v].
+
+The choice of the smallest nonzero momentum `2π e_μ / L` is included.
+
+## Main results
+
+* `LGT.YangMills.exists_glueball_curvature`.
 -/
 
 open Filter Topology Matrix ManyBody MeasureTheory LGT.CompactGroup LGT.FluxTail LGT.PatternGap
@@ -25,14 +41,13 @@ namespace LGT.YangMills
 
 open MatterSites
 
-/-- **Quadratic dispersion at the physical SU(N) mass.**
-For small nonzero `|x|/a` with `x > 0` when `N = 3` and
-plaquette coefficient `-x` the last
-ordered level `j` at rest realizes the variational gap on every
-torus of side at least five. Each list `G i k` is the ordered
-spectrum in the physical first band at momentum `k` whenever
-that momentum is allowed. Subtract the gap on the same torus
-before rescaling the energy. -/
+/-- **The curvature at the mass from finite tori.** Let `N ≥ 3`, `D ≥ 2` and `0 < |x| ≤ x₀ a`, with
+`x > 0` if `N = 3`. Let `G i k` be the energies above the vacuum of the band on the torus of side
+`i + 5` at momentum `k`, in nonincreasing order, and `j` the last index. Then `m i = G i 0 j` is the
+mass gap of the torus and converges to the mass gap `E 0` of the infinite lattice, and all energies
+at momentum `k` are at least `m i + orientedLower N D a x · ∑_μ (1 - cos k_μ)`. If `r i → 0⁺`,
+`u i → v` and the momenta `r i • u i` are allowed, then `(G i (r i • u i) j - m i) / (r i)²` tends
+to half the second derivative of `E` at `0` in the direction `v`. -/
 theorem exists_glueball_curvature {N : ℕ} (hN : 3 ≤ N)
     [MeasurableSpace (specialUnitaryGroup (Fin N) ℂ)]
     [BorelSpace (specialUnitaryGroup (Fin N) ℂ)] (μ : Measure (specialUnitaryGroup (Fin N) ℂ))

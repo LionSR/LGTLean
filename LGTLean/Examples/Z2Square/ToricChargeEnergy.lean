@@ -7,22 +7,38 @@ import LGTLean.Examples.GroupChargeEnergy
 import LGTLean.Examples.Z2Square.TwoFieldComparison
 
 /-!
-# The cost of a pair of stars in the toric code in a field
+# The energy of charges in the toric code in a field
 
-In the notation of §1 of `docs/conjectures/toric_code_critical_point.md`,
-write `E₀` for the physical ground energy before adding `-J ∑ A_v`.
-Every eigenstate below
+Consider the toric code in a field on the states of the links of the `L × L` torus,
 
-$$
-E_0-J L^2+4(J+J_*),\qquad
-J_*=\frac{\kappa}{8}\left(\frac{\kappa}{\kappa+4b}\right)^3
-$$
+`H = κ Σ_e (1 - X_e) - b Σ_p W_p - J Σ_v A_v`,
 
-is physical for `L ≥ 2`, `κ > 0`, `b ≥ 0` and `J ≥ -J_*`. In particular
-the cost of a pair is positive even at `J = 0`. The proof uses the charge
-form for the projection Hamiltonian. This is a sufficient estimate, with
-no assertion that `-J_*` is the first value at which charges enter the
-ground state.
+where `W_p` is the product of the signs around the plaquette `p`, and `A_v` is the product of the
+`X_e` at the vertex `v`. A state is *physical*, or gauge invariant, if `A_v = 1` for all `v`. Let
+`E₀` be the lowest physical energy for `J = 0`, in the notation of §1 of
+`docs/conjectures/toric_code_critical_point.md`. We prove that for `L ≥ 2`, `κ > 0`, `b ≥ 0` and
+`J ≥ -J_*` every eigenvector with `A_v = -1` at the vertices of a set of `k` elements has an
+energy of at least
+
+$$ E_0-J L^2+2k(J+J_*),\qquad J_*=\frac{\kappa}{8}\left(\frac{\kappa}{\kappa+4b}\right)^3 . $$
+
+Since the number of vertices with `A_v = -1` is even, every eigenvector with energy below
+`E_0 - J L^2 + 4 (J + J_*)` is physical. In particular a pair of charges has a positive cost also
+for `J = 0`. The estimate is sufficient only: it is not claimed that `-J_*` is the first value of
+`J` at which charges occur in the ground state.
+
+*Proof.* The signs `±1` are replaced by projections, which changes `H` by the constant
+`(b + J) L²` and doubles the couplings. For the Hamiltonian with projections the energy of charges
+is bounded from below in the theory of a general finite group.
+
+## Main definitions
+
+* `LGT.Z2.starThreshold`: the number `J_*`.
+
+## Main results
+
+* `LGT.Z2.toricCode_energy_of_stars`: the lower bound for the energy of charges.
+* `LGT.Z2.physical_of_lt_starThreshold`: the eigenvectors of low energy are physical.
 -/
 
 open Finset
@@ -33,11 +49,11 @@ namespace LGT.Z2
 
 open GroupElement AbelianFields
 
-/-- A charge reward strictly below this value preserves the low physical
-subspace. Each excited star contributes `2J` to the energy relative to
-the state with all stars positive. -/
+/-- The number `J_* = (κ / 8) (κ / (κ + 4 b))³` (`LGT.Z2.starThreshold_eq`). For `J > -J_*` every
+vertex with `A_v = -1` costs at least the energy `2 (J + J_*) > 0`. -/
 def starThreshold (κ b : ℝ) : ℝ := chargeRate 2 (2 * κ) (2 * b) / 2
 
+/-- The formula for the number `J_*`. -/
 theorem starThreshold_eq (κ b : ℝ) :
     starThreshold κ b = κ / 8 * (κ / (κ + 4 * b)) ^ 3 := by
   unfold starThreshold chargeRate LinkPotential.linkRatio
@@ -99,6 +115,7 @@ theorem vertexAverage_waveEquiv (v : V) (φ : 𝓗) :
     sum_pair (by decide), Pi.mulSingle_one, gaugeAct_one, PiLp.smul_apply, PiLp.add_apply]
   simp only [waveEquiv_apply, groupFun_eq_linkFun, linkFun_starOperator, smul_eq_mul]
 
+/-- A state is gauge invariant if and only if `A_v φ = φ` for all vertices `v`. -/
 theorem physical_iff_stars (φ : 𝓗) :
     φ ∈ (system (L := L)).physical ↔ ∀ v, starOperator L v φ = φ := by
   refine ⟨fun h v ↦ (GaugeSystem.mem_physical_iff _ _).mp h _, fun h ↦ ?_⟩
@@ -132,6 +149,7 @@ theorem waveEigen_toricCodeFieldHamiltonian {κ b J : ℝ} {μ : ℂ} {φ : 𝓗
   rw [add_smul]
   exact sub_eq_iff_eq_add.mp he.symm
 
+/-- The eigenvalues of the toric code in a field are real. -/
 theorem toricCode_eigenvalue_real {κ b J : ℝ} {μ : ℂ} {φ : 𝓗}
     (hf : φ ≠ 0) (h : toricCodeFieldHamiltonian L κ b J φ = μ • φ) :
     ∃ E : ℝ, μ = E := by
@@ -170,8 +188,9 @@ private theorem rate_signs (κ b J : ℝ) :
   rw [show Fintype.card ℤˣ = 2 from rfl, starThreshold]
   ring
 
-/-- Each specified negative star raises the energy by at least
-`2 (J + starThreshold κ b)`, relative to the physical ground state. -/
+/-- Let `ψ` be a physical ground state for `J = 0` with energy `E₀`, and `φ` an eigenvector of the
+toric code in a field with energy `E`. If `A_v φ = -φ` for the vertices `v` of a set `s`, then
+`E ≥ E₀ - J L² + 2 (J + J_*) |s|`. -/
 theorem toricCode_energy_of_stars {κ b J E₀ E : ℝ} {ψ φ : 𝓗}
     (hL : 2 ≤ L) (hκ : 0 < κ) (hb : 0 ≤ b) (hJ : -starThreshold κ b ≤ J)
     (h₀ : IsGroundState (2 * κ) (2 * b) (E₀ + b * L ^ 2) ψ)
@@ -187,8 +206,9 @@ theorem toricCode_energy_of_stars {κ b J E₀ E : ℝ} {ψ φ : 𝓗}
   rw [rate_signs] at h
   linarith
 
-/-- **The interval free of charges on the full Hilbert space.**
-No condition on the stars or fluxes of the eigenvector is imposed. -/
+/-- **Eigenvectors of low energy are gauge invariant.** Every eigenvector of the toric code in a
+field on the whole Hilbert space with energy below `E₀ - J L² + 4 (J + J_*)` satisfies `A_v φ = φ`
+for all `v`. -/
 theorem physical_of_lt_starThreshold {κ b J E₀ E : ℝ} {ψ φ : 𝓗}
     (hL : 2 ≤ L) (hκ : 0 < κ) (hb : 0 ≤ b) (hJ : -starThreshold κ b ≤ J)
     (h₀ : IsGroundState (2 * κ) (2 * b) (E₀ + b * L ^ 2) ψ)

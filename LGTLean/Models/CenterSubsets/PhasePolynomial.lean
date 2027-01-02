@@ -8,25 +8,51 @@ import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 
 /-!
-# Laurent polynomials in center phases
+# Laurent polynomials in phases of the centre of `SU(3)`, computed with lists
 
-Sums of monomials `(a + b ω) q^n ∏_j z_j^{e_j}` with integers `a, b, n, e_j` and `ω = e^{2πi/3}`, as
-lists, with a determinant (`PPoly.det`, `PPoly.eval_det`) and the average over all values
-`z_j ∈ {1, ω, ω²}` (`PPoly.sum_eval_mul`), which keeps the monomials with all `e_j` divisible by
-three. They evaluate the determinants of `LGTLean/Models/CenterSubsets/Counterexample.lean` in the kernel.
+Let `ω = e^{2πi/3}` (`cubeRoot`). The centre of `SU(3)` consists of the multiples of the identity
+by `1, ω, ω²`. This file represents finite sums of monomials
+
+`(a + b ω) q^n ∏_j z_j^{e_j}`, with integers `a, b, n, e_j`,
+
+as lists (`PPoly`), so that the kernel can compute with them, and proves that the operations agree
+with the values in `ℂ` for `q ≠ 0` and `z_j ≠ 0`. There are three operations of interest:
+
+* the determinant of a matrix of such polynomials (`PPoly.det`, `PPoly.eval_det`);
+* collecting the monomials with equal exponents (`PPoly.collect`, `PPoly.eval_collect`);
+* the sum over all `z ∈ {1, ω, ω²}^V`, which is `3^V` times the sum of the monomials whose
+  exponents `e_j` are all divisible by three (`PPoly.sum_eval_mul`).
+
+They evaluate the determinants of the Dirac operator in
+`LGTLean/Models/CenterSubsets/Counterexample.lean`, where `q = e^μ` for the chemical potential `μ`
+and the `z_j` are the central factors of the temporal links.
+
+## Main definitions
+
+* `LGT.CenterSubsets.Mono`, `LGT.CenterSubsets.PPoly`, `LGT.CenterSubsets.PPoly.eval`,
+  `LGT.CenterSubsets.PPoly.det`, `LGT.CenterSubsets.PPoly.neutralPart`
+
+## Main results
+
+* `LGT.CenterSubsets.PPoly.eval_det`, `LGT.CenterSubsets.PPoly.eval_collect`,
+  `LGT.CenterSubsets.PPoly.sum_eval_mul`
 -/
 
 namespace LGT.CenterSubsets
 
 /-- The monomial `(a + b ω) q^n ∏_j z_j^{e_j}`. -/
 structure Mono where
+  /-- The rational part of the coefficient `a + b ω`. -/
   a : ℤ
+  /-- The coefficient of `ω` in `a + b ω`. -/
   b : ℤ
+  /-- The exponent of `q`. -/
   n : ℤ
+  /-- The exponents of `z_0, z_1, …`; the missing ones are zero. -/
   e : List ℤ
 deriving DecidableEq
 
-/-- The product of the phases `z_j^{e_j}`. -/
+/-- The product `∏_j z_j^{e_j}` for a list `e` of exponents. -/
 noncomputable def phase : (ℕ → ℂ) → List ℤ → ℂ
   | _, [] => 1
   | z, a :: l => z 0 ^ a * phase (fun j ↦ z (j + 1)) l
@@ -37,6 +63,7 @@ def addExp : List ℤ → List ℤ → List ℤ
   | a :: l, [] => a :: l
   | a :: l, b :: l' => (a + b) :: addExp l l'
 
+/-- `∏ z_j^{e_j + e'_j} = ∏ z_j^{e_j} ∏ z_j^{e'_j}` if no `z_j` is zero. -/
 theorem phase_addExp {z : ℕ → ℂ} (hz : ∀ j, z j ≠ 0) (l l' : List ℤ) :
     phase z (addExp l l') = phase z l * phase z l' := by
   induction l generalizing z l' with
@@ -50,11 +77,11 @@ theorem phase_addExp {z : ℕ → ℂ} (hz : ∀ j, z j ≠ 0) (l l' : List ℤ)
 
 namespace Mono
 
-/-- The value of a monomial. -/
+/-- The value `(a + b ω) q^n ∏_j z_j^{e_j}` of a monomial. -/
 noncomputable def eval (q : ℂ) (z : ℕ → ℂ) (m : Mono) : ℂ :=
   (m.a + m.b * cubeRoot) * q ^ m.n * phase z m.e
 
-/-- The product of monomials. -/
+/-- The product of two monomials; the coefficients are multiplied with `ω² = -1 - ω`. -/
 def mul (m m' : Mono) : Mono :=
   ⟨m.a * m'.a - m.b * m'.b, m.a * m'.b + m.b * m'.a - m.b * m'.b, m.n + m'.n, addExp m.e m'.e⟩
 
@@ -67,7 +94,8 @@ theorem eval_mul {q : ℂ} (hq : q ≠ 0) {z : ℕ → ℂ} (hz : ∀ j, z j ≠
 
 end Mono
 
-/-- A Laurent polynomial in `q` and the phases. -/
+/-- A Laurent polynomial in `q` and the phases `z_j`, as the list of its monomials. The same
+exponents may occur several times. -/
 abbrev PPoly : Type := List Mono
 
 namespace PPoly
@@ -83,7 +111,7 @@ noncomputable def eval (q : ℂ) (z : ℕ → ℂ) (P : PPoly) : ℂ := (P.map (
 @[simp] theorem eval_append (q : ℂ) (z : ℕ → ℂ) (P Q : PPoly) :
     eval q z (P ++ Q) = eval q z P + eval q z Q := by simp [eval]
 
-/-- The product with an integer. -/
+/-- The product of a polynomial with an integer. -/
 def smul (c : ℤ) (P : PPoly) : PPoly := P.map fun m ↦ ⟨c * m.a, c * m.b, m.n, m.e⟩
 
 theorem eval_smul (q : ℂ) (z : ℕ → ℂ) (c : ℤ) (P : PPoly) :
@@ -113,7 +141,7 @@ theorem eval_mul {q : ℂ} (hq : q ≠ 0) {z : ℕ → ℂ} (hz : ∀ j, z j ≠
 
 /-! ### Collecting monomials -/
 
-/-- A search tree of monomials, ordered by a key. -/
+/-- A binary search tree of monomials; every node has a key, the code of the exponents (`key`). -/
 inductive Tree where
   | leaf : Tree
   | node : Tree → ℕ → Mono → Tree → Tree
@@ -165,6 +193,7 @@ theorem Tree.eval_toList (q : ℂ) (z : ℕ → ℂ) (t : Tree) :
     · rw [ihr, Mono.eval, h.1, h.2]; simp
     · rw [eval_cons, ihr]; ring
 
+/-- Collecting the monomials with equal exponents does not change the value. -/
 theorem eval_collect (q : ℂ) (z : ℕ → ℂ) (P : PPoly) : eval q z (collect P) = eval q z P := by
   rw [collect, Tree.eval_toList]
   induction P with
@@ -186,6 +215,8 @@ theorem eval_flatMap {α : Type*} (q : ℂ) (z : ℕ → ℂ) (L : List α) (f :
   | nil => rfl
   | cons a L ih => rw [List.flatMap_cons, eval_append, ih, List.map_cons, List.sum_cons]
 
+/-- **The determinant** computed with lists has the value of the determinant of the matrix of
+values, for `q ≠ 0` and nonzero `z_j`. -/
 theorem eval_det {q : ℂ} (hq : q ≠ 0) {z : ℕ → ℂ} (hz : ∀ j, z j ≠ 0) (n : ℕ)
     (M : Fin n → Fin n → PPoly) :
     eval q z (det n M) = Matrix.det (Matrix.of fun i j ↦ eval q z (M i j)) := by
@@ -203,7 +234,8 @@ theorem eval_det {q : ℂ} (hq : q ≠ 0) {z : ℕ → ℂ} (hz : ∀ j, z j ≠
 
 /-! ### The average over the center -/
 
-/-- The phases `ω^{k_j}` for `j < V`, and `1` beyond. -/
+/-- The phases `z_j = ω^{k_j}` for `j < V` given by `k : Fin V → Fin 3`, and `z_j = 1` for
+`j ≥ V`. -/
 noncomputable def centerPhase {V : ℕ} (k : Fin V → Fin 3) (j : ℕ) : ℂ :=
   if h : j < V then cubeRoot ^ (k ⟨j, h⟩ : ℕ) else 1
 
@@ -221,10 +253,10 @@ theorem centerPhase_ne_zero {V : ℕ} (k : Fin V → Fin 3) (j : ℕ) : centerPh
   · exact pow_ne_zero _ cubeRoot_ne_zero
   · exact one_ne_zero
 
-/-- All exponents are divisible by three. -/
+/-- Whether all exponents in the list are divisible by three. -/
 def isNeutral (e : List ℤ) : Bool := e.all fun a ↦ a % 3 == 0
 
-/-- The exponents of the product are divisible by three. -/
+/-- Whether all entries of the sum of two lists of exponents are divisible by three. -/
 def isNeutralAdd : List ℤ → List ℤ → Bool
   | [], l => isNeutral l
   | a :: l, [] => isNeutral (a :: l)
@@ -240,6 +272,7 @@ theorem isNeutralAdd_eq (l l' : List ℤ) : isNeutralAdd l l' = isNeutral (addEx
       rw [isNeutralAdd, addExp, ih, isNeutral, isNeutral, List.all_cons]
       split_ifs with h <;> simp [h]
 
+/-- The sum `1 + ω^a + ω^{2a}` is `3` if `3 ∣ a` and `0` otherwise. -/
 theorem sum_cubeRoot_zpow (a : ℤ) :
     ∑ k : Fin 3, (cubeRoot ^ (k : ℕ)) ^ a = if a % 3 = 0 then 3 else 0 := by
   have h3 : cubeRoot ^ (3 : ℤ) = 1 := by exact_mod_cast cubeRoot_pow_three
@@ -262,6 +295,8 @@ theorem sum_cubeRoot_zpow (a : ℤ) :
     norm_num
     linear_combination cubeRoot_sq + cubeRoot * cubeRoot_pow_three
 
+/-- The sum of `∏_j z_j^{e_j}` over `z ∈ {1, ω, ω²}^V`, for a list `e` of length `V`, is `3^V` if
+all `e_j` are divisible by three and `0` otherwise. -/
 theorem sum_phase (e : List ℤ) {V : ℕ} (hV : e.length = V) :
     ∑ k : Fin V → Fin 3, phase (centerPhase k) e = if isNeutral e then 3 ^ V else 0 := by
   induction e generalizing V with
@@ -291,12 +326,15 @@ theorem sum_phase (e : List ℤ) {V : ℕ} (hV : e.length = V) :
       split_ifs <;> ring
     · simp [h1]
 
-/-- The part of the product `P Q` with exponents divisible by three, without its phases. -/
+/-- The monomials of the product `P Q` whose exponents `e_j` are all divisible by three, with
+these exponents removed. -/
 def neutralPart (P Q : PPoly) : PPoly :=
   P.flatMap fun m ↦ (Q.filter fun n ↦ isNeutralAdd m.e n.e).map fun n ↦
     ⟨m.a * n.a - m.b * n.b, m.a * n.b + m.b * n.a - m.b * n.b, m.n + n.n, []⟩
 
-/-- **The sum over the center elements** keeps the monomials with exponents divisible by three. -/
+/-- **The sum over the central phases.** If all products of a monomial of `P` and one of `Q` have
+`V` exponents, then `∑ P(q, z) Q(q, z)` over `z ∈ {1, ω, ω²}^V` is `3^V` times the value of
+`neutralPart P Q`, the part of `P Q` whose exponents are divisible by three. -/
 theorem sum_eval_mul {q : ℂ} (hq : q ≠ 0) (V : ℕ) (P Q : PPoly)
     (hPQ : ∀ m ∈ P, ∀ n ∈ Q, (addExp m.e n.e).length = V) (z : ℕ → ℂ) :
     ∑ k : Fin V → Fin 3, eval q (centerPhase k) P * eval q (centerPhase k) Q =
@@ -331,7 +369,8 @@ theorem sum_eval_mul {q : ℂ} (hq : q ≠ 0) (V : ℕ) (P Q : PPoly)
       eval_append]
     ring
 
-/-- Reduction of the exponents modulo three. -/
+/-- The polynomial with the exponents `e_j` reduced modulo three. The value does not change if
+`z_j³ = 1` (`eval_reduce`). -/
 def reduce (P : PPoly) : PPoly := P.map fun m ↦ ⟨m.a, m.b, m.n, m.e.map (· % 3)⟩
 
 theorem phase_map_emod {z : ℕ → ℂ} (hz : ∀ j, z j ^ (3 : ℤ) = 1) (e : List ℤ) :
@@ -353,6 +392,7 @@ theorem centerPhase_zpow_three {V : ℕ} (k : Fin V → Fin 3) (j : ℕ) :
   · rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, h3, one_zpow]
   · exact one_zpow _
 
+/-- Reducing the exponents `e_j` modulo three does not change the value if `z_j³ = 1`. -/
 theorem eval_reduce (q : ℂ) {z : ℕ → ℂ} (hz : ∀ j, z j ^ (3 : ℤ) = 1) (P : PPoly) :
     eval q z (reduce P) = eval q z P := by
   induction P with

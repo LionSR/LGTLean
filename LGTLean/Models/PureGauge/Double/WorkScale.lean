@@ -6,12 +6,35 @@ Authors: LGTLean contributors
 import LGTLean.Models.PureGauge.Double.WorkBounds
 
 /-!
-# The entire memory range, including saturation
+# The least work for all sizes of the registers
 
-The work above the connectivity minimum, rounded up to one gate,
-is uniformly comparable to the number of links divided by the
-square of memory, capped at the linear-memory threshold. Above that
-threshold we know the exact optimum.
+The links of the `L × L` torus `LGT.squareTorus L` are the horizontal ones `((x, y), false)` from
+`(x, y)` to `(x + 1, y)` and the vertical ones `((x, y), true)` from `(x, y)` to `(x, y + 1)`,
+`x, y : ZMod L`. The ground space of the quantum double of a finite group `G`
+(`LGT.GroupElement.doubleCode`) consists of the functions of the configurations `links → G` that are
+gauge invariant and vanish unless the product around every plaquette is `1`.
+
+`CanReach W b F post w` (`ManyBody.Routing.CanReach`) says that an adaptive circuit of two-site
+gates at arbitrary distance, with one site per link and intermediate registers of dimension at most
+`|G| ^ b`, turns a mixture of product states into a state of weight at least `F` in `W`, and that
+its work, the number of gates on two different sites, is at most `w`. For `post = true` one may
+condition on outcomes of positive total probability.
+
+Let `L > 1`, let `W ≠ 0` be a subspace of the ground space, `b ≥ 1` and `1 / |G| < F ≤ 1`, and let
+`w` be the least work with which the weight `F` in `W` is reached. Put `B = min b (2 L)` and
+`e = max 1 (w + 1 - 2 L²)`, with the difference of natural numbers. Then `w ≥ 2 L² - 1`, with
+equality for `b ≥ 2 L`, and
+
+    2 L² / (12800 B ^ 2) ≤ e ≤ 125 L² / B ^ 2.
+
+So the excess of the work over `2 L² - 1`, which is the number of gates needed to connect all links,
+is of the order `L² / b²` until it saturates at `b` of the order `L`. The constants do not depend on
+`L`, `b`, `G`, `W` or `F`.
+
+## Main results
+
+* `LGT.QuantumDouble.workUpper_uniform`: the upper bound for the explicit circuits.
+* `LGT.QuantumDouble.optimum_scale`: the two bounds.
 -/
 
 open Finset LGT.GroupElement LGT.QuantumDouble.TreeRegisters ManyBody.Routing ManyBody.Crossing
@@ -52,6 +75,7 @@ private theorem tile_budget (hb : 5 ≤ b) (h : b < 2 * L) :
   rw [mul_pow] at h2
   omega
 
+/-- For every `b` the number `w = workUpper L b` satisfies `b ^ 2 (w + 1 - 2 L²) ≤ 125 L²`. -/
 theorem workUpper_uniform (b : ℕ) :
     b ^ 2 * (workUpper L b + 1 - 2 * L ^ 2) ≤ 125 * L ^ 2 := by
   have hp : 0 < L := NeZero.pos _
@@ -67,9 +91,11 @@ theorem workUpper_uniform (b : ℕ) :
     omega
   exact tile_budget (by omega) (by omega)
 
-/-- **All aspect ratios.** Write `N = 2L²` and `B = min(b,2L)`.
-Rounding excess work up to one gate gives a uniform two-sided
-`Θ(N/B²)` law. For `b ≥ 2L` the excess is exactly zero. -/
+/-- **The least work for all sizes of the registers.** Let `L > 1`, `b ≥ 1` and
+`1 / |G| < F ≤ 1`, and let `W ≠ 0` be a subspace of the ground space. The least work `w`
+with which the weight `F` in `W` is reached satisfies `w ≥ 2 L² - 1`, with equality if
+`b ≥ 2 L`. With `B = min b (2 L)` and `e = max 1 (w + 1 - 2 L²)`, moreover,
+`2 L² ≤ 12800 B ^ 2 e` and `B ^ 2 e ≤ 125 L²`. -/
 theorem optimum_scale (hW : W ≤ 𝓦) (hne : W ≠ ⊥) (hb : 0 < b) (hL : 1 < L)
     (hf : (Fintype.card G : ℝ)⁻¹ < F) (hF : F ≤ 1) (post : Bool) :
     ∃ w, IsLeast {w | CanReach W b F post w} w ∧ 2 * L ^ 2 - 1 ≤ w ∧

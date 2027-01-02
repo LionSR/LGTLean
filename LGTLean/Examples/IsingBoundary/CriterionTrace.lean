@@ -7,12 +7,36 @@ import LGTLean.Examples.IsingBoundary.Criterion
 import LGTLean.Examples.IsingLowSpectrum
 
 /-!
-# Periodic trace estimate with an explicit time scale
+# A bound on the trace of the imaginary-time evolution under the finite criterion
 
-We use the circle surgery of LGTLean at the particular time lengths
-T = 2 n (R + 1). The exit estimate can then be iterated n times.
-Keeping R in this argument will give a gap on a single torus, even
-when R grows with L.
+Let `V = (ℤ/L)²` be the periodic square (`Fin 2 → ZMod L`), with `2L²` bonds joining each `x` to
+`x + e₁` and `x + e₂`. A spin configuration is `U : V → ℤ₂`, with signs `Z_x(U) = sgn (U x) = ±1`.
+The transverse-field Ising Hamiltonian is `H = a ∑_{⟨x,y⟩} (1 − Z_x Z_y) + b ∑_x (1 − X_x)`, where
+`X_x` flips the spin at `x`, `a` is the bond coupling and `b` the transverse field. The library
+works with the real symmetric matrix `M = −H`, `LGT.Ising.periodicMatrix L a b` (by definition
+`twistedMatrix (fun _ ↦ 1) a b`), so the ground states of `H` are the eigenvectors of `M` for its
+largest eigenvalue.
+
+Discretize imaginary time with step `1/(m+1)`. This gives a classical Ising model on a box
+`(ℤ/L)² × ℤ/N`, with bond parameter `τ = tanh (a/(m+1))` on spatial bonds and `w = exp (−2b/(m+1))`
+(`stepTime b m`) on temporal bonds, where `b = −2β` and `β < 0` is the magnetic coupling of the dual
+gauge theory. For a set `S` of vertices and `x ∈ S`, the exit weight `exitWeight _ _ S x` is the
+sum, over the bonds `e` leaving `S`, of the parameter of `e` times the correlation of the spins at
+`x` and at the end of `e` in `S`, in the model restricted to `S`. The finite criterion
+`HasFiniteCriterion a β` says that for some fixed box sizes and infinitely many `m` there are a set
+`S`, disjoint from the coordinate planes through the origin (`walls`), and `x ∈ S` with exit weight
+at most `1/2`. `CriterionAt L R a β` is this condition for a box of spatial width `L` and temporal
+length `R`.
+
+If it holds, then for all integers `n ≥ 1` and `T ≥ 2n (R + 1)` the eigenvalues `E_i` of `M`, with
+upper bound `Λ`, satisfy `∑_i e^{T E_i} ≤ exp (L² (e^{−2bT} + 2aT 2^{−n}) + T Λ)`, where `b = −2β`.
+The factor `2^{−n}` comes from applying the exit estimate `n` times along a path that winds around
+the time direction. The bound refers to one torus and contains `R` explicitly, so `R` may depend on
+`L`.
+
+## Main results
+
+* `LGT.Ising.Boundary.CriterionAt.trace_le`: the bound on the trace.
 -/
 
 open Filter Finset
@@ -28,6 +52,9 @@ variable {L R T n : ℕ} [NeZero L] [NeZero R] [NeZero T]
 
 local notation "𝕄" => isHermitian_twistedMatrix (l := L) (fun _ ↦ 1) a (-(2 * β))
 
+/-- Let `a ≥ 0`, `b = −2β > 0`, and suppose that the criterion holds for the box of width `L` and
+temporal length `R`. If all eigenvalues of `M` are at most `Λ`, then for integers `n ≥ 1` and
+`T ≥ 2n (R + 1)` one has `tr e^{T M} ≤ exp (L² (e^{−2bT} + 2aT 2^{−n}) + T Λ)`. -/
 theorem CriterionAt.trace_le (h : CriterionAt L R a β) (ha : 0 ≤ a) (hβ : β < 0)
     (hn : 0 < n) (hT : 2 * n * (R + 1) ≤ T) {Λ : ℝ}
     (hΛ : ∀ i, (𝕄).eigenvalues i ≤ Λ) :

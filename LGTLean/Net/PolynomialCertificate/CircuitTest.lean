@@ -6,12 +6,23 @@ Authors: LGTLean contributors
 import LGTLean.Net.PolynomialCertificate.Circuit
 
 /-!
-# Proving a polynomial inequality by a two-stage computation
+# Proving an inequality between two sums of products of polynomials
 
-The three checks can reside in different declarations. Separation
-of weights need only be checked once for a family of polynomials.
-The final comparison uses two products of a common set of inputs
-without returning to the individual low-degree terms.
+Let `a` and `b` be expressions formed by sums and products from polynomial inputs (`Circuit n`),
+and let `p : Plan n` be weights and sizes for a computation in two stages. If
+
+* the plan is consistent (`p.good`),
+* the inputs of `a` and `b` have nonnegative coefficients, the degrees are admissible and all
+  coefficients are smaller than `2^p.large.height` (`a.ready p`, `b.ready p`), and
+* one bitwise comparison of two natural numbers, containing all coefficients of `a` and of `b`,
+  succeeds (`a.check p b`),
+
+then `a z ≤ b z` for every real point `z` with nonnegative coordinates. The conditions are Boolean
+computations and can be verified in separate declarations; the first one depends on the plan only.
+
+## Main results
+
+* `ManyBody.PolynomialCertificate.Circuit.le`.
 -/
 
 open Finset MvPolynomial
@@ -24,16 +35,20 @@ variable {n : ℕ}
 
 namespace Circuit
 
-/-- The size bound also certifies an absence of carries at every
-output digit. -/
+/-- The test whether the inputs of `a` have nonnegative coefficients, the degree of `a` is at most
+that of the plan, and its value at `(1, …, 1)`, hence every coefficient, is smaller than
+`2^p.large.height`. -/
 def ready (p : Plan n) (a : Circuit n) :=
   a.prepare p.small && decide (a.degree ≤ p.large.degree) &&
     decide (a.size < 2 ^ p.large.height)
 
-/-- A single parallel comparison of the output words. -/
+/-- The bitwise test whether each coefficient of `a` is at most that of `b`, applied to the values
+of both at the large point. -/
 def check (p : Plan n) (a b : Circuit n) :=
   compareSlots p.large.height (p.large.degree * p.large.top + 1) (b.run p.encode) (a.run p.encode)
 
+/-- If the plan is consistent and the tests for `a`, for `b` and for their comparison succeed, then
+`a z ≤ b z` at every real point with nonnegative coordinates. -/
 theorem le {p : Plan n} {a b : Circuit n} (hp : p.good = true)
     (ha : a.ready p = true) (hb : b.ready p = true) (hc : a.check p b = true)
     (z : Fin n → ℝ) (hz : ∀ i, 0 ≤ z i) : a.value z ≤ b.value z := by

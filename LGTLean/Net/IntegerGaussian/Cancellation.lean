@@ -6,16 +6,32 @@ Authors: LGTLean contributors
 import LGTLean.Net.IntegerGaussian.Translations
 
 /-!
-# Fifth-order cancellation for the integer Gaussian
+# A variance bound from a fourth-order finite difference
 
-Use the centred first-difference formula exact on polynomials of degree
-at most four, with shifts by one and by two sites in the charge lattice.
-The constant and the even terms vanish by antisymmetry, the linear term
-by duality and the cubic term by the choice of coefficients. The
-resulting covariance bound is a quadratic-form bound. No sign
-condition on the entries of the precision or covariance is imposed.
-The starting identity is the matrix form of the covariance
-subtraction in arXiv:2012.01400v3, (5.11).
+Let `A` be a positive definite real matrix on `ℝ^ι`, `ι` finite, and let `moment A v` be the mean
+of `(x·v)²` under the integer Gaussian with weight `exp (-π x·Ax)` on `ℤ^ι`. We choose
+translations in the bound `ManyBody.IntegerGaussian.moment_le_translations`. In each coordinate we
+use the shifts `1, -1, 2, -2` with the coefficients `2/3, -2/3, -1/12, 1/12`; this is the finite
+difference for the first derivative at zero that is exact on polynomials of degree at most four.
+The outcome is
+
+`(2π)² moment A v ≤ ∑_{i,j} v_i v_j R(2π A⁻¹_{ij})`, `R(x) = ∑_{r,s} c_r c_s exp (s_r s_s x) - x`,
+
+with `s_r` the shifts and `c_r` the coefficients. In the power series of `R` all terms of degree
+at most four vanish: the constant and the even ones because the coefficients are antisymmetric,
+the linear one because the real Gaussian covariance has been subtracted, the cubic one by the
+choice of the coefficients. No sign condition on the entries of `A` or of `A⁻¹` is imposed.
+
+The starting identity is the matrix form of the covariance subtraction in arXiv:2012.01400v3,
+(5.11).
+
+## Main definitions
+
+* `ManyBody.IntegerGaussian.remainder`: the function `R`.
+
+## Main results
+
+* `ManyBody.IntegerGaussian.moment_le_remainder`: the bound displayed above.
 -/
 
 open Matrix Finset
@@ -25,10 +41,11 @@ noncomputable section
 
 namespace ManyBody.IntegerGaussian
 
-/-- Four shifts on one coordinate of the dual lattice. -/
+/-- The four shifts `1, -1, 2, -2` along one coordinate. -/
 def step : Fin 4 → ℤ := ![1, -1, 2, -2]
 
-/-- Fourth-order finite difference for the first derivative. -/
+/-- The coefficients `2/3, -2/3, -1/12, 1/12` of the shifts `1, -1, 2, -2` in the fourth-order
+finite difference for the first derivative. -/
 def coeff : Fin 4 → ℝ := ![2 / 3, -2 / 3, -1 / 12, 1 / 12]
 
 theorem coeff_step : ∑ r, coeff r * step r = 1 := by
@@ -40,13 +57,14 @@ theorem abs_step_le (r : Fin 4) : |(step r : ℝ)| ≤ 2 := by
 theorem abs_coeff_le (r : Fin 4) : |coeff r| ≤ 1 := by
   fin_cases r <;> norm_num [coeff]
 
-/-- The covariance majorant before the power series bound. -/
+/-- The function `R(x) = ∑_{r,s} c_r c_s exp (s_r s_s x) - x`, with `s = step` and `c = coeff`. -/
 def remainder (x : ℝ) : ℝ :=
   (∑ r, ∑ s, coeff r * coeff s * Real.exp ((step r : ℝ) * step s * x)) - x
 
 variable {ι : Type*} [DecidableEq ι]
 
-/-- Translate one integer coordinate. -/
+/-- The integer vector with the single nonzero entry `step r` in the coordinate `i`, for the pair
+`(i, r)`. -/
 def shift (i : ι × Fin 4) : ι → ℤ := Pi.single i.1 (step i.2)
 
 variable [Fintype ι] {A : Matrix ι ι ℝ}
@@ -62,6 +80,7 @@ theorem shift_bilinear (A : Matrix ι ι ℝ) (i j : ι × Fin 4) :
   simp [embed, shift, mulVec, dotProduct, Pi.single_apply, mul_ite]
   ring
 
+/-- The translations `shift (i, r)` with the coefficients `v_i coeff r` add up to the vector `v`. -/
 theorem shift_spans (v w : ι → ℝ) :
     ∑ i : ι × Fin 4, v i.1 * coeff i.2 * (embed (shift i) ⬝ᵥ w) = v ⬝ᵥ w := by
   rw [Fintype.sum_prod_type, dotProduct]
@@ -70,6 +89,8 @@ theorem shift_spans (v w : ι → ℝ) :
   rw [show ∑ r, v i * coeff r * step r = v i by
     simp only [mul_assoc, ← mul_sum, coeff_step, mul_one]]
 
+/-- For the translations `shift (i, r)` with coefficients `v_i coeff r`, the sum `cost` minus its
+linear term equals `∑_{i,j} v_i v_j remainder (2π A_{ij})`. -/
 theorem cost_shift (A : Matrix ι ι ℝ) (v : ι → ℝ) :
     cost A shift (fun i ↦ v i.1 * coeff i.2) - 2 * π * (v ⬝ᵥ A *ᵥ v) =
       ∑ i, ∑ j, v i * v j * remainder (2 * π * A i j) := by
@@ -86,7 +107,8 @@ theorem cost_shift (A : Matrix ι ι ℝ) (v : ι → ℝ) :
     ring_nf
   · ring
 
-/-- Uniform in the dimension and valid for an arbitrary real probe. -/
+/-- For positive definite `A` and every real vector `v`,
+`(2π)² moment A v ≤ ∑_{i,j} v_i v_j remainder (2π A⁻¹_{ij})`. -/
 theorem moment_le_remainder (hA : A.PosDef) (v : ι → ℝ) :
     (2 * π) ^ 2 * moment A v ≤ ∑ i, ∑ j, v i * v j * remainder (2 * π * A⁻¹ i j) := by
   rw [← cost_shift]

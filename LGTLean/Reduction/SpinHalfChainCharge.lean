@@ -8,10 +8,29 @@ import LGTLean.Reduction.SpinHalfChain
 /-!
 # The charges of a chain of fermions of spin one half
 
-The states `LGT.SpinHalfChain.state` of the paths of spins are eigenvectors of the numbers of
-fermions of all vertices (`LGT.SpinHalfChain.number_state`) and of the squares of the charges of all
-initial parts of the chain, with the eigenvalues `j (j + 1)` for the spin `j` of the path after this
-part (`LGT.SpinHalfChain.casimir_state`).
+The operators of a chain with spin-1/2 fermions at the vertices `v` are `p v`, `q v` (creation of
+the two spin components) and `P v`, `Q v` (annihilation), together with two bosons `x`, `y` and
+their derivatives `dx`, `dy`, which carry the spin of the links; `Relations` collects their
+commutation relations (`LGTLean/Reduction/SpinHalfChain.lean`). A word `s : ℕ → Site` chooses at
+each vertex no fermion, one fermion that raises or lowers the spin, or two fermions.
+`state x y dx dy p q e Ω s n` is the vector obtained from the vacuum `Ω` by adding the distinct
+vertices `e 0, …, e (n - 1)` with these choices, and `spin s n / 2` is the spin after them.
+
+This file proves that these vectors are eigenvectors of the number of fermions at each of these
+vertices, and of the squares of the charges of all initial parts of the chain, with the eigenvalues
+`j (j + 1)`, `j = spin s m / 2`. For this one shows that on `state … n` the charge of the first `n`
+vertices is minus the charge of the bosons.
+
+## Main definitions
+
+* `LGT.SpinHalfChain.IsSymmetry`: a charge of the vertices and of the bosons that commutes with the
+  operators adding a vertex.
+* `LGT.SpinHalfChain.partialSum`, `LGT.SpinHalfChain.casimir`: the charge of the first `n` vertices
+  and its square.
+
+## Main results
+
+* `LGT.SpinHalfChain.number_state`, `LGT.SpinHalfChain.casimir_state`.
 -/
 
 namespace LGT
@@ -23,20 +42,28 @@ noncomputable section
 variable {V M : Type*} [AddCommGroup M] [Module ℂ M] {x y dx dy : Module.End ℂ M}
   {p q P Q : V → Module.End ℂ M} {e : ℕ → V} {Ω : M}
 
-/-- A charge `r v` of the vertices, with an operator `β` of the bosons, such that the sum is zero on
-the states of the paths. -/
+/-- Operators `r v` of the vertices and an operator `β` of the bosons such that `r v` commutes with
+the operators `add … w` that add another vertex `w`, `r v + β` commutes with those that add `v`,
+`r v` vanishes where no fermion is at `v`, `β Ω = 0`, and `r v` commutes with `β`. -/
 structure IsSymmetry (x y dx dy : Module.End ℂ M) (p q P Q : V → Module.End ℂ M) (Ω : M)
     (r : V → Module.End ℂ M) (β : Module.End ℂ M) : Prop where
+  /-- `r v` commutes with the operators that add another vertex. -/
   ne : ∀ v w d a, v ≠ w → r v * add x y dx dy p q d w a = add x y dx dy p q d w a * r v
+  /-- `r v + β` commutes with the operators that add the vertex `v`. -/
   self : ∀ v d a, (r v + β) * add x y dx dy p q d v a = add x y dx dy p q d v a * (r v + β)
+  /-- `r v` vanishes on the vectors without fermions at `v`. -/
   zero : ∀ v ψ, P v ψ = 0 → Q v ψ = 0 → r v ψ = 0
+  /-- The charge of the bosons vanishes on the vacuum. -/
   vacuum : β Ω = 0
+  /-- The charges of the vertices commute with that of the bosons. -/
   comm : ∀ v, r v * β = β * r v
 
 /-- The charge of the first `n` vertices. -/
 def partialSum (e : ℕ → V) (r : V → Module.End ℂ M) (n : ℕ) : Module.End ℂ M :=
   ∑ k ∈ Finset.range n, r (e k)
 
+/-- The vector with the vertices `e 0, …, e (n - 1)` has no fermion at the later vertices `e v`,
+`n ≤ v`. -/
 theorem annihilator_state (h : Relations x y dx dy p q P Q) (hΩ : IsVacuum x y dx dy Ω P Q) {N : ℕ}
     (he : Set.InjOn e (Set.Iio N)) (s : ℕ → Site) {n v : ℕ} (hn : n ≤ v) (hv : v < N) :
     P (e v) (state x y dx dy p q e Ω s n) = 0 ∧ Q (e v) (state x y dx dy p q e Ω s n) = 0 := by
@@ -68,6 +95,7 @@ namespace IsSymmetry
 
 variable {r r' : V → Module.End ℂ M} {β β' : Module.End ℂ M}
 
+/-- The charge of the first `n` vertices commutes with the operators that add a later vertex. -/
 theorem partialSum_mul_add (hr : IsSymmetry x y dx dy p q P Q Ω r β) {N : ℕ}
     (he : Set.InjOn e (Set.Iio N)) {n k : ℕ} (hn : n ≤ k) (hk : k < N) (d : ℤ) (a : Site) :
     partialSum e r n * add x y dx dy p q d (e k) a =
@@ -127,7 +155,8 @@ variable (h : Relations x y dx dy p q P Q) (hΩ : IsVacuum x y dx dy Ω P Q)
 include h hΩ
 
 omit h hΩ in
-/-- An operator that commutes with the bosons and with the creation operators of a vertex. -/
+/-- An operator that commutes with the bosons and with the creation operators of a vertex `w`
+commutes with the operators that add `w`. -/
 theorem commute_add {r : Module.End ℂ M}
     (hb : ∀ b ∈ ({x, y, dx, dy} : Set (Module.End ℂ M)), r * b = b * r) {w : V}
     (hp : r * p w = p w * r) (hq : r * q w = q w * r) (d : ℤ) (a : Site) :
@@ -145,8 +174,9 @@ theorem commute_add {r : Module.End ℂ M}
   · rw [add, pair, mul_smul_comm, smul_mul_assoc, key hp hq]
 
 omit hΩ in
-/-- A charge that acts on the creation operators of its vertex as the matrix `!![a, b; c, -a]`, and
-on the bosons as the opposite. -/
+/-- If `r` acts on the creation operators of the vertex `v` by commutators as the matrix
+`!![a, b; c, -a]`, and `β` on the bosons as the opposite, then `r + β` commutes with the operators
+that add `v`. -/
 theorem self_add {r β : Module.End ℂ M} {v : V} {a b c : ℂ}
     (hb : ∀ b ∈ ({x, y, dx, dy} : Set (Module.End ℂ M)), r * b = b * r)
     (hp : r * p v = p v * r + (a • p v + c • q v)) (hq : r * q v = q v * r + (b • p v - a • q v))
@@ -170,6 +200,8 @@ theorem self_add {r β : Module.End ℂ M} {v : V} {a b c : ℂ}
     simp only [mul_sub, add_mul, smul_mul_assoc, mul_smul_comm, h.p_sq, h.q_sq, smul_zero]
     abel
 
+/-- The raising operators `c†_↑ c_↓` of the vertices, with `-(y dx)` for the bosons, are a symmetry.
+-/
 theorem isSymmetry_raise : IsSymmetry x y dx dy p q P Q Ω (pair p Q) (-(y * dx)) where
   ne v w d a hvw := commute_add (fun b hb ↦ h.raise_b hb v)
     (Relations.pair_ne_p (h.p_p v w) (h.Q_p v w))
@@ -204,6 +236,8 @@ theorem isSymmetry_raise : IsSymmetry x y dx dy p q P Q Ω (pair p Q) (-(y * dx)
     rw [mul_neg, neg_mul, ← mul_assoc, h.raise_b (by simp), mul_assoc, h.raise_b (by simp),
       mul_assoc]
 
+/-- The lowering operators `c†_↓ c_↑` of the vertices, with `-(x dy)` for the bosons, are a
+symmetry. -/
 theorem isSymmetry_lower : IsSymmetry x y dx dy p q P Q Ω (pair q P) (-(x * dy)) where
   ne v w d a hvw := commute_add (fun b hb ↦ h.lower_b hb v)
     (Relations.pair_ne_p (h.q_p v w) (h.P_p_ne v w hvw))
@@ -238,6 +272,8 @@ theorem isSymmetry_lower : IsSymmetry x y dx dy p q P Q Ω (pair q P) (-(x * dy)
     rw [mul_neg, neg_mul, ← mul_assoc, h.lower_b (by simp), mul_assoc, h.lower_b (by simp),
       mul_assoc]
 
+/-- The operators `c†_↑ c_↑ - c†_↓ c_↓` of the vertices, with `y dy - x dx` for the bosons, are a
+symmetry. -/
 theorem isSymmetry_weight :
     IsSymmetry x y dx dy p q P Q Ω (weight p q P Q) (y * dy - x * dx) where
   ne v w d a hvw := commute_add (fun b hb ↦ h.weight_b hb v)
@@ -295,7 +331,7 @@ variable (h : Relations x y dx dy p q P Q) (hΩ : IsVacuum x y dx dy Ω P Q)
 include h hΩ
 
 /-- **The electric energy of a path**: the state of a path is an eigenvector of the square of the
-charge of every initial part of the chain. -/
+charge of the first `m ≤ n` vertices, with the eigenvalue `j (j + 1)`, `j = spin s m / 2`. -/
 theorem casimir_state {N : ℕ} (he : Set.InjOn e (Set.Iio N)) (s : ℕ → Site) {n m : ℕ} (hm : m ≤ n)
     (hn : n ≤ N) :
     casimir p q P Q e m (state x y dx dy p q e Ω s n) =
@@ -356,7 +392,8 @@ theorem casimir_state {N : ℕ} (he : Set.InjOn e (Set.Iio N)) (s : ℕ → Site
         add_mul, mul_add, key c1 c2, key c2 c1, key c3 c3]
     rw [state, ← mul_apply_eq_comp, h1, mul_apply_eq_comp, ih (by omega), map_smul]
 
-/-- **The number of fermions of a vertex of a path.** -/
+/-- **The number of fermions of a vertex of a path**: for `k < n` the state is an eigenvector of the
+number of fermions at the vertex `e k`, with the number chosen by `s k` as eigenvalue. -/
 theorem number_state {N : ℕ} (he : Set.InjOn e (Set.Iio N)) (s : ℕ → Site) {n k : ℕ} (hk : k < n)
     (hn : n ≤ N) :
     number p q P Q (e k) (state x y dx dy p q e Ω s n) =

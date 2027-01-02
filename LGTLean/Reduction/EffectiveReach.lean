@@ -6,13 +6,28 @@ Authors: LGTLean contributors
 import LGTLean.Reduction.EffectiveStar
 
 /-!
-# How far the effective terms move a configuration
+# The range of the effective terms up to the fourth order
 
-Let `d` be a distance on the configurations and let the terms of the perturbation connect
-configurations at a distance of at most one. The effective terms of the orders two to four connect
-configurations at a distance of at most four (`LGT.PatternGap.reaches_effectiveTerms`): the
-projections and the inverse energies are functions of the configuration. So a motion that needs more
-than four steps does not occur in these orders.
+The configurations are the functions `𝔼 → κ`, and the energies `h b` are nonnegative functions on
+them that are zero or at least `J`. For a family `T X` of operators on `ℓ²(𝔼 → κ)`,
+`effectiveTerms I hJ hh T X` are the terms of the orders two to four of the effective operator on
+the configurations without energy (`LGTLean/Reduction/FluxTwoSteps.lean`). Let `d` be a distance
+with integer values on the configurations. An operator `A` has range `k` if `⟨x, A y⟩ ≠ 0` implies
+`d x y ≤ k`. This file proves that the effective terms have range four if the operators `T X` have
+range one.
+
+The ranges of a product add up, and multiplication by a function of the configuration has range
+zero. The projections onto the configurations without energy and the inverse energies are of this
+kind. So a matrix element between configurations at a distance above four does not occur up to the
+fourth order.
+
+## Main definitions
+
+* `LGT.PatternGap.IsConfigDistance`, `LGT.PatternGap.Reaches`.
+
+## Main results
+
+* `LGT.PatternGap.reaches_effectiveTerms`.
 -/
 
 open ManyBody LGT.FluxTail LGT.ProductVacuum
@@ -27,13 +42,18 @@ namespace PatternGap
 variable {𝔼 κ B : Type*} [Fintype 𝔼] [DecidableEq 𝔼] [Fintype B] {h : B → (𝔼 → κ) → ℝ}
   {I : B → Finset 𝔼} {J : ℝ}
 
-/-- **A distance on the configurations.** -/
+/-- **A distance on the configurations** with values in `ℕ`: it vanishes on the diagonal, is
+symmetric and satisfies the triangle inequality. Different configurations may have distance zero. -/
 structure IsConfigDistance (d : (𝔼 → κ) → (𝔼 → κ) → ℕ) : Prop where
+  /-- The distance of a configuration from itself is zero. -/
   self : ∀ x, d x x = 0
+  /-- The distance is symmetric. -/
   comm : ∀ x y, d x y = d y x
+  /-- The triangle inequality. -/
   triangle : ∀ x y z, d x z ≤ d x y + d y z
 
-/-- The operator connects configurations at a distance of at most `k`. -/
+/-- The operator `A` has range `k`: its matrix element between the configurations `x` and `y`
+vanishes unless `d x y ≤ k`. -/
 def Reaches (d : (𝔼 → κ) → (𝔼 → κ) → ℕ) (k : ℕ) (A : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) : Prop :=
   ∀ x y, A (ketL2 y) x ≠ 0 → d x y ≤ k
 
@@ -79,6 +99,7 @@ theorem Reaches.sum {ι : Type*} {s : Finset ι} {A : ι → ConfigL2 𝔼 κ �
       (ih fun j hj ↦ hA j (Finset.mem_insert_of_mem hj))
 
 omit [Fintype 𝔼] [DecidableEq 𝔼] in
+/-- The ranges of two operators add up in their product. -/
 theorem Reaches.mul (hd : IsConfigDistance d) (hA : Reaches d k A) (hA' : Reaches d l A') :
     Reaches d (k + l) (A * A') := fun x y h ↦ by
   obtain ⟨w, hw⟩ : ∃ w, A' (ketL2 y) w * A (ketL2 w) x ≠ 0 := by
@@ -96,7 +117,7 @@ theorem Reaches.star (hd : IsConfigDistance d) (hA : Reaches d k A) : Reaches d 
     exact hA y x fun h1 ↦ h (by rw [h1, star_zero])
 
 omit [Fintype 𝔼] [DecidableEq 𝔼] in
-/-- A function of the configuration moves nothing. -/
+/-- The multiplication by a function of the configuration has range zero. -/
 theorem reaches_of_diagonal (hd : IsConfigDistance d) {g : (𝔼 → κ) → ℂ}
     (hA : ∀ ψ x, A ψ x = g x * ψ x) : Reaches d 0 A := fun x y h ↦ by
   classical
@@ -151,7 +172,8 @@ theorem reaches_commFamily (hd : IsConfigDistance d) (hS : ∀ X, Reaches d k (S
       exact ((hS X).mul hd (hV Y)).sub h1
     · exact reaches_zero
 
-/-- **The effective terms of the orders two to four move a configuration by at most four steps.** -/
+/-- **The effective terms of the orders two to four have range four** if the terms `T X` have range
+one. -/
 theorem reaches_effectiveTerms (hd : IsConfigDistance d) (hJ : 0 < J)
     (hh : ∀ b x, h b x = 0 ∨ J ≤ h b x) (hT : ∀ X, Reaches d 1 (T X)) (X : Finset 𝔼) :
     Reaches d 4 (effectiveTerms I hJ hh T X) := by

@@ -6,10 +6,19 @@ Authors: LGTLean contributors
 import LGTLean.Gauge.ForestGradient
 
 /-!
-# Spanning forests with one root
+# Spanning trees and the propagation of a predicate
 
-At exactly one fewer edge than vertex, acyclicity is equivalent to
-propagating any predicate from a chosen vertex along the selected edges.
+Let `D` be a set of links of a lattice with `|D| = |V| - 1`. This file proves that `D` is a forest
+(`ForestOn`) if and only if for a vertex `o` every predicate on the vertices that holds at `o`, and
+has the same truth value at the two ends of every link of `D`, holds at all vertices. Thus with this
+number of links a forest is a spanning tree, and a connected set of links is a forest.
+
+The first direction uses an order of the links in which each has an end that is no end of a later
+link (`Peels`, `LGTLean/Gauge/ForestSchedule.lean`).
+
+## Main results
+
+* `LGT.Lattice.ForestOn.propagate`, `LGT.Lattice.forestOn_of_propagate`.
 -/
 
 open Finset
@@ -21,6 +30,9 @@ namespace LGT.Lattice
 variable {V E : Type*} [DecidableEq V] [DecidableEq E]
   {Λ : Lattice V E} {D : Finset E} {S : Finset V} {w : List (E × Bool)}
 
+/-- Let the links `D` be removed one by one from their leaves, with the set `S` of leaves. A
+predicate that has the same value at both ends of each link of `D` and holds at the endpoints
+outside `S` holds on `S`. -/
 theorem Peels.propagate (h : Λ.Peels D S w) (P : V → Prop)
     (ho : ∀ v ∈ Λ.endpoints D, v ∉ S → P v)
     (hp : ∀ e ∈ D, P (Λ.src e) ↔ P (Λ.dst e)) : ∀ v ∈ S, P v := by
@@ -47,6 +59,8 @@ theorem Peels.propagate (h : Λ.Peels D S w) (P : V → Prop)
 variable [Fintype V]
 
 omit [DecidableEq V] in
+/-- If a forest has `|V| - 1` links, a predicate that holds at one vertex and has the same value at
+both ends of every link holds at every vertex. -/
 theorem ForestOn.propagate (h : Λ.ForestOn D) (hc : D.card + 1 = Fintype.card V)
     (o : V) (P : V → Prop) (ho : P o) (hp : ∀ e ∈ D, P (Λ.src e) ↔ P (Λ.dst e)) :
     ∀ v, P v := by
@@ -59,6 +73,8 @@ theorem ForestOn.propagate (h : Λ.ForestOn D) (hc : D.card + 1 = Fintype.card V
   exact hu v hv
 
 omit [DecidableEq V] in
+/-- Let `D` have `|V| - 1` links. If every predicate that holds at `o` and has the same value at
+both ends of every link of `D` holds at all vertices, then `D` is a forest. -/
 theorem forestOn_of_propagate (hc : D.card + 1 = Fintype.card V) (o : V)
     (hp : ∀ P : V → Prop, P o → (∀ e ∈ D, P (Λ.src e) ↔ P (Λ.dst e)) → ∀ v, P v) :
     Λ.ForestOn D := by

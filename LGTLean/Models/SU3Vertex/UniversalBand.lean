@@ -7,13 +7,39 @@ Authors: LGTLean contributors
 import LGTLean.Models.SU3Vertex.InterpolateBand
 
 /-!
-# A bounded-degree formula for the entire family of seventh Casimirs
+# One formula for the matrices of the seventh Casimir operator in all sectors
 
-Fix the species of the unpaired triple. A table of nine polynomials over ℚ
-in seven variables, each of total degree at most twelve, gives all entries
-in all dimensions and all sectors. In each column only nine evaluations and
-one common denominator are needed. The one-dimensional case with a vanishing
-denominator is zero, as is division by zero in the definition below.
+The kets `chainKet s t a b c d e f i`, `0 ≤ i ≤ min d (min e f)`, of a sector of a trivalent `SU(3)`
+vertex have the powers `a + i, b + i, c + i` of the links `L†₀₁, L†₁₂, L†₂₀`, the powers
+`d - i, e - i, f - i` of `L†₁₀, L†₂₁, L†₀₂`, and `t` unpaired determinants of the species `s`
+(`false` for `T_A†`, `true` for `T_B†`), where `a b c = 0`. We write `u_i` (`columnPowers`) for
+these seven numbers. The sector has dimension `n = min d (min e f) + 1`.
+
+The seventh Casimir operator `C_T = (T_A T_B)† T_A T_B` (`seventhCasimir`) acts by a rational matrix
+`A`, `C_T ket_i = ∑ l, A_{li} ket_l`, with `A_{li} = 0` for `|l - i| > 4` and `A_{li} ≠ 0` for
+`|l - i| = 4` (`IsCasimirBand`).
+
+Let `m_I(u)` be the number of bosons on leg `I`, and `D(u) = ∏ I, m_I (m_I + 1)` (`ketDenom`). The
+`m_I` and `D` are the same for all kets of a sector.
+
+**Theorem.** For each species `s` there are nine polynomials `R_0, …, R_8` over `ℚ` in seven
+variables, of total degree at most `12`, such that in every sector
+
+  `A_{li} = R_{l-i+4}(u_i) / D`   for `|l - i| ≤ 4`.
+
+The polynomials do not depend on the sector or its dimension. If some leg carries no boson, the
+sector has dimension one, `D = 0` and `A = 0`, and the formula holds with the convention
+`x / 0 = 0`.
+
+The polynomials are constructed in `InterpolateBand.lean` from values at nine evaluation points.
+
+## Main definitions
+
+* `LGT.SU3Vertex.bandMatrix` — the matrix given by the formula.
+
+## Main results
+
+* `LGT.SU3Vertex.exists_universalBand` — the theorem.
 -/
 
 open MvPolynomial
@@ -23,7 +49,8 @@ noncomputable section
 
 namespace LGT.SU3Vertex
 
-/-- A single polynomial evaluation per entry inside the band. -/
+/-- The matrix with the entries `Q_{l-i+4}(u_i) / D` for `|l - i| ≤ 4` and `0` otherwise, for nine
+polynomials `Q` in the powers of a ket. -/
 def bandMatrix (Q : Fin 9 → KetPolynomial) (t a b c d e f : ℕ) :
     Matrix (Fin (chainLength d e f + 1)) (Fin (chainLength d e f + 1)) ℚ :=
   Matrix.of fun l i ↦ if l ∈ casimirWindow i then
@@ -31,6 +58,7 @@ def bandMatrix (Q : Fin 9 → KetPolynomial) (t a b c d e f : ℕ) :
       (ketDenom (columnPowers t a b c d e f 0) : ℚ)
     else 0
 
+/-- In a sector of dimension one the seventh Casimir operator is zero. -/
 theorem IsCasimirBand.eq_zero {s : Bool} {t a b c d e f : ℕ} {A}
     (hA : IsCasimirBand s t a b c d e f A) (h0 : a * b * c = 0)
     (hd : chainLength d e f = 0) : A = 0 := by
@@ -54,6 +82,8 @@ theorem IsCasimirBand.eq_zero {s : Bool} {t a b c d e f : ℕ} {A}
     (fun l ↦ (A l i : ℂ)) he l
   exact_mod_cast hc
 
+/-- The matrix `A` of the seventh Casimir operator is the one given by the interpolated
+polynomials, in every sector. -/
 theorem IsCasimirBand.eq_bandMatrix {s : Bool} {t a b c d e f : ℕ} {A}
     (hA : IsCasimirBand s t a b c d e f A) (h0 : a * b * c = 0)
     {P : Fin 9 → KetPolynomial} (hP : ∀ j, IsSample s (samplePoint j) (P j)) :
@@ -75,10 +105,10 @@ theorem IsCasimirBand.eq_bandMatrix {s : Bool} {t a b c d e f : ℕ} {A}
       rw [hz, hA.eq_zero h0 hd, Matrix.zero_apply, Nat.cast_zero, div_zero]
   next hl => exact Classical.byContradiction fun hn ↦ hl (((hA i).2 l).1 hn)
 
-/-- **A single rational formula for all sector sizes.** For the seventh
-Casimir of arXiv:2407.19181v2, Eq. (67), one table of nine degree-twelve
-polynomials suffices for each species. The same denominator works in every
-column. The bandwidth and degree bounds are independent of all irrep labels. -/
+/-- **One rational formula for all sectors.** For the seventh Casimir operator of
+arXiv:2407.19181v2, Eq. (67), and each species `s` there are nine polynomials over `ℚ` in seven
+variables, of total degree at most twelve, that give all entries of its matrix in every sector, as
+`Q_{l-i+4}(u_i) / D`. The same denominator `D` works in every column. -/
 theorem exists_universalBand (s : Bool) :
     ∃ Q : Fin 9 → KetPolynomial, (∀ k, (Q k).totalDegree ≤ 12) ∧
       ∀ (t a b c d e f : ℕ), a * b * c = 0 →

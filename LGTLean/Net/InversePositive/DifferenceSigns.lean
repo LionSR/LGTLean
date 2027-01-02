@@ -6,10 +6,28 @@ Authors: LGTLean contributors
 import LGTLean.Net.InversePositive.Difference
 
 /-!
-# Sign preservation on the quotient
+# The sign pattern of the action on differences
 
-Each entry is a sum over a half chain. Only the first site of that
-sum can require a comparison of two nonzero off-diagonal terms.
+Let `A` and `B` be five-diagonal Z-matrices on `n + 1` sites (`FiveZ`: nonpositive off-diagonal
+entries, negative ones at distance one from the diagonal, zero ones at distance more than two) with
+row sums one, and suppose that
+
+  `0 < A i j * B j k + A i i * B i k`   (`Cross A B`)
+
+for three consecutive indices in either order. Then the matrix `derivative B`, the action of `B` on
+the differences `x (i+1) - x i`, is again a five-diagonal Z-matrix (`Cross.derivative`).
+
+The entry `(i, j)` of `derivative B` is the sum of `B (i+1) k - B i k` over `k > j`, or, since the
+row sums are equal, of `B i k - B (i+1) k` over `k ≤ j`. Away from the diagonal all terms of one of
+these sums have the right sign, except possibly the one at the site nearest to the row, where the
+two entries are at distance one and two from the diagonal. There the condition `Cross A B` and
+`A i i + A i j ≥ 1` give `B j k < B i k`.
+
+## Main results
+
+* `ManyBody.InversePositive.derivative_right`, `ManyBody.InversePositive.derivative_left`: the two
+  formulas for the entries.
+* `ManyBody.InversePositive.Cross.derivative`: the sign pattern.
 -/
 
 open Matrix Finset
@@ -20,6 +38,7 @@ namespace ManyBody.InversePositive
 
 variable {n : ℕ} {A B : Matrix (Fin n) (Fin n) ℝ}
 
+/-- If the row sums are one, `A i i + A i j ≥ 1` for `i ≠ j`. -/
 theorem FiveZ.diag_add (h : FiveZ A) (h₁ : A *ᵥ 1 = 1) (i j : Fin n) (hne : i ≠ j) :
     1 ≤ A i i + A i j := by
   have hr := congrFun h₁ i
@@ -28,6 +47,8 @@ theorem FiveZ.diag_add (h : FiveZ A) (h₁ : A *ᵥ 1 = 1) (i j : Fin n) (hne : 
   exact sum_le_sum_of_subset_of_nonpos (subset_univ _) (fun k _ hk ↦ h.off i k
     (fun e ↦ hk (by simp [e])))
 
+/-- For consecutive indices `i, j, k`, the entry of `B` at distance one from the diagonal is
+smaller than that at distance two in the same column: `B j k < B i k`. -/
 theorem Cross.strict (h : Cross A B) (hA : FiveZ A) (hB : FiveZ B) (h₁ : A *ᵥ 1 = 1)
     (i j k : Fin n) (hr : Run i j k) : B j k < B i k := by
   have hp := h i j k hr
@@ -40,6 +61,7 @@ theorem Cross.strict (h : Cross A B) (hA : FiveZ A) (hB : FiveZ B) (h₁ : A *�
   have hx := mul_nonpos_of_nonneg_of_nonpos (zero_le_one.trans hd) hn
   linarith
 
+/-- If `j` is next to `i` and `k` lies beyond `j`, then `B j k ≤ B i k`. -/
 theorem Cross.weak (h : Cross A B) (hA : FiveZ A) (hB : FiveZ B) (h₁ : A *ᵥ 1 = 1)
     (i j k : Fin n)
     (hr : i.val + 1 = j.val ∧ j.val < k.val ∨ j.val + 1 = i.val ∧ k.val < j.val) :
@@ -55,6 +77,7 @@ section Quotient
 variable {n : ℕ} {A B : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ}
   {x : Fin (n + 1) → ℝ} {y : Fin n → ℝ} {r : ℝ}
 
+/-- The entries of `derivative B` as sums over the sites to the right. -/
 theorem derivative_right (B : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ) (i j : Fin n) :
     derivative B i j =
       ∑ k : Fin (n + 1), if j.val < k.val then B i.succ k - B i.castSucc k else 0 := by
@@ -63,6 +86,8 @@ theorem derivative_right (B : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ) (i j : Fin
   unfold step
   split <;> simp
 
+/-- If the row sums of `B` are one, the entries of `derivative B` as sums over the sites to the
+left. -/
 theorem derivative_left (h₂ : B *ᵥ 1 = 1) (i j : Fin n) :
     derivative B i j =
       ∑ k : Fin (n + 1), if k.val ≤ j.val then B i.castSucc k - B i.succ k else 0 := by
@@ -76,6 +101,8 @@ theorem derivative_left (h₂ : B *ᵥ 1 = 1) (i j : Fin n) :
   unfold step
   split_ifs <;> first | omega | ring
 
+/-- If `A` and `B` are five-diagonal Z-matrices with row sums one and `Cross A B` holds, then
+`derivative B` is a five-diagonal Z-matrix. -/
 theorem Cross.derivative (h : Cross A B) (hA : FiveZ A) (hB : FiveZ B)
     (h₁ : A *ᵥ 1 = 1) (h₂ : B *ᵥ 1 = 1) : FiveZ (InversePositive.derivative B) := by
   have right (i j : Fin n) (hij : i < j) (k : Fin (n + 1)) (_ : k ∈ univ) :

@@ -7,19 +7,33 @@ import LGTLean.Examples.IsingBoundary.CriticalGap
 import LGTLean.Examples.IsingBoundary.SmallCoupling
 
 /-!
-# An even gap uniform over all electric couplings
+# An even gap uniform in the bond coupling
 
-Fix the transverse field b > 0. For every coupling a ≥ 0 and every
-positive width L the even gap is at least c(b) L⁻³⁸. In particular
-one may take a sequence of couplings approaching the transition from
-either side at any rate.
+Let `V = (ℤ/L)²` be the periodic square (`Fin 2 → ZMod L`), with `2L²` bonds joining each `x` to
+`x + e₁` and `x + e₂`. A spin configuration is `U : V → ℤ₂`, with signs `Z_x(U) = sgn (U x) = ±1`.
+The transverse-field Ising Hamiltonian is `H = a ∑_{⟨x,y⟩} (1 − Z_x Z_y) + b ∑_x (1 − X_x)`, where
+`X_x` flips the spin at `x`, `a` is the bond coupling and `b` the transverse field. The library
+works with the real symmetric matrix `M = −H`, `LGT.Ising.periodicMatrix L a b` (by definition
+`twistedMatrix (fun _ ↦ 1) a b`), so the ground states of `H` are the eigenvectors of `M` for its
+largest eigenvalue. `HasEvenGap L a b d` means that `⟨f, M f⟩ ≤ (Λ − d) ‖f‖²` for every real
+function `f` that is even, i.e. invariant under the flip `Z2.flipAll` of all spins, and orthogonal
+to an eigenvector for the largest eigenvalue `Λ` of `M`.
 
-Use the finite criterion with temporal length 8T, where T is the least
-integer above 1024 L⁵ / a. If the criterion succeeds, circle surgery
-bounds the full gap. If it fails, one obtains a lower bound at a free
-temporal face, and the walk comparison bounds both internal gaps.
-Near zero an existing full gap suffices. For a ≥ L⁵ one can instead
-use the nearest-neighbour bound directly.
+For a fixed transverse field `b = −2β > 0` there is `c > 0` such that the even gap is at least
+`c/L³⁸` for all couplings `a ≥ 0` and all widths `L ≥ 1`. So `a` may depend on `L`, and may approach
+the transition in any way.
+
+For `a` near zero there is a gap uniform in `L`. For larger `a ≤ L⁵` let `T` be an integer with
+`1024 L⁵ ≤ T a ≤ 1024 L⁵ + a` and apply the finite criterion `CriterionAt L (8T) a β`, which asks
+for a set of space-time points, in a box of width `L` and temporal length `8T`, with small total
+correlation to its boundary. If it holds, it gives a gap of order `1/T` for all states. If it fails,
+the amplitudes of the ground state at axial pairs are at least of order `L⁻¹⁶`, and the Poincaré
+inequality gives the bound. For `a ≥ L⁵` these amplitudes are bounded below by the nearest-neighbour
+estimate `(a/(a + 4b))^⌊L/2⌋`.
+
+## Main results
+
+* `LGT.Ising.Boundary.uniform_even_beta`: the uniform bound.
 -/
 
 open Filter Finset
@@ -118,6 +132,8 @@ private theorem even_interval (hβ : β < 0) (hα : 0 < α) (ha : α ≤ a)
   exact ((div_le_self hk.le (one_le_pow₀ hL)).trans hk₁).trans
     ((lower_at_large ha₀ hb₀ hl).trans hh)
 
+/-- For every transverse field `b = −2β > 0` there is `c > 0` such that the even gap is at least
+`c/L³⁸` for all `L ≥ 1` and all `a ≥ 0`. -/
 theorem uniform_even_beta (hβ : β < 0) : ∃ c : ℝ, 0 < c ∧
     ∀ (L : ℕ) [NeZero L], ∀ a, 0 ≤ a → HasEvenGap L a (-(2 * β)) (c / (L : ℝ) ^ 38) := by
   obtain ⟨α, d, hα, hd, h⟩ := small_even hβ

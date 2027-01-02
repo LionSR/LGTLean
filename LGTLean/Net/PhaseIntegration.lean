@@ -6,11 +6,33 @@ Authors: LGTLean contributors
 import LGTLean.Net.PhasePressure
 
 /-!
-# Integrating the two phase estimates up to a common coupling
+# The two phases at the transition, by integration of their derivatives
 
-Both unnormalized sums are genuine continuous-time matrix traces or
-differences of such traces. Only ordinary untwisted tori occur in the
-local comparison hypotheses away from the integration endpoints.
+Let `K` be a finite abelian group and consider the quantum Potts model on the `M × M` torus with the
+inverse temperature `M`, at the couplings `(a e^t, b)`. For a nontrivial twist `(γ, k)` let `D₀(t)`
+be the trace with this twist and `A₀(t) = Z(t) - D₀(t)`, where `Z(t)` is the trace without twist
+(`phaseTrace`, with `u = true` and `u = false`). Let `p(t)` be the limit of the pressure
+`N⁻³ log Z_N(t)` for even `N`, and put `D = e^{-M³ p} D₀`, `A = e^{-M³ p} A₀` (`bulkPhase`).
+
+The theorem compares `D(0)` with `D(l)` for `l < 0`, and `A(0)` with `A(r)` for `r > 0`. Under the
+following hypotheses, both change at most by `8 M³ η (|K| + 1)` times the length of the interval:
+
+* the logarithmic derivatives of `D₀` and `A₀` are, up to the error `M³ η` relative to `Z`, the free
+  and the wired rate of open spatial bonds in boxes of radius `R` (`PhaseRates`);
+* on `[l, 0)` large tori without twist have the free rate, and on `(0, r]` the wired rate, up to the
+  relative error `η` (`StableBoxes`);
+* `D(l) < 2`, `A(r) < |K| + 1`, `η ≥ 0` and `4 M³ η (r - l) ≤ 1`;
+* `R > 3`, `M > 2 (R + 1)`, and `p` is continuous at `0`.
+
+No lower bound of `D` or `A` inside the interval is assumed. The hypotheses are not proved here.
+
+## Main definitions
+
+* `LGT.SpaceTime.StableBoxes`, `LGT.SpaceTime.bulkPhase`.
+
+## Main results
+
+* `LGT.SpaceTime.bulkPhase_at_corner`: the comparison at `t = 0`.
 -/
 
 open Filter Topology Set
@@ -22,8 +44,11 @@ namespace LGT.SpaceTime
 variable {K : Type*} [CommGroup K] [Fintype K] [DecidableEq K]
   {M R : ℕ} [NeZero M] {a b η l r : ℝ} {γ : Fin 2 → K} {k : K}
 
-/-- Two ordinary, off-critical local comparisons. The reference volume may
-depend on the distance from the transition. -/
+/-- The local comparison of large tori with boxes away from the transition at `t = 0`: for every
+`x < 0` in `[l, 0)` and all large even sides, uniformly for `t ∈ [l, x]`, the mean number of open
+spatial bonds per cell of the torus without twist is that of the free box of radius `R` up to the
+error `η`; for `x ∈ (0, r]` and `t ∈ [x, r]` it is that of the wired box. How large the side must be
+may depend on `x`. -/
 def StableBoxes (K : Type*) [CommGroup K] [Fintype K] (a b l r : ℝ)
     (R : ℕ) (η : ℝ) : Prop :=
   (∀ x ∈ Ico l 0, ∀ᶠ n : ℕ in atTop, ∀ t ∈ Icc l x,
@@ -31,14 +56,18 @@ def StableBoxes (K : Type*) [CommGroup K] [Fintype K] (a b l r : ℝ)
   (∀ x ∈ Ioc 0 r, ∀ᶠ n : ℕ in atTop, ∀ t ∈ Icc x r,
     NearBoxRate K (2 * (n + 1)) (a * Real.exp t) b R false η)
 
-/-- Normalize a phase by the limiting pressure per spacetime cell. -/
+/-- The trace `phaseTrace M γ k u a b t` of one phase, divided by `e^{M³ p(t)}`, where `p` is the
+limiting pressure per cell of space-time. -/
 def bulkPhase (M : ℕ) [NeZero M] (γ : Fin 2 → K) (k : K) (u : Bool)
     (a b : ℝ) (p : ℝ → ℝ) (t : ℝ) : ℝ :=
   Real.exp (-((M : ℝ) ^ 3) * p t) * phaseTrace M γ k u a b t
 
-/-- **Propagation from the two ends of the interval.** All estimates can be
-additive relative to the unrestricted partition function. There are no
-hypotheses on the relative masses in the interior of the interval. -/
+/-- **The two phases at the transition.** Let `(γ, k)` be a nontrivial twist, `a, b > 0`,
+`l < 0 < r`, `3 < R`, `2 (R + 1) < M`, `η ≥ 0` and `4 M³ η (r - l) ≤ 1`. Suppose the differential
+inequalities `PhaseRates` with the error `M³ η` for all `t ∈ [l, r]` and all large numbers of time
+steps, the comparison `StableBoxes`, and that the pressure of the tori of even side converges to
+`p`, which is continuous at `0`. If the normalized phases satisfy `D(l) < 2` and `A(r) < |K| + 1`,
+then `|D(0) - D(l)| ≤ C |l|` and `|A(0) - A(r)| ≤ C r` with `C = 8 M³ η (|K| + 1)`. -/
 theorem bulkPhase_at_corner (ha : 0 < a) (hb : 0 < b) (hl : l < 0) (hr : 0 < r)
     (hM : 2 * (R + 1) < M) (hR : 3 < R) (h : γ ≠ 1 ∨ k ≠ 1)
     (hη : 0 ≤ η) (hsmall : 2 * (M ^ 3 * η) * (r - l) ≤ 1 / 2)

@@ -20,8 +20,10 @@ import LGTLean.Net.SimpleTopEigenvalue
 `[E₀, E₀ + C L e^{-c L}]`, `E₀` the lowest energy, and every gauge-invariant eigenvector with an
 energy below `E₀ + g` is a linear combination of the `ψ_s`.
 
-* `LGT.Z2.hasTopologicalOrder_of_criterion` — this holds if the finite criterion for the decay of
-  the correlations of the dual spins holds at `(κ, -b/2)`.
+* `LGT.Z2.hasTopologicalOrder_of_criterion` — this holds if the finite criterion
+  `LGT.GroupElement.HasFiniteCriterion` holds at `(κ, -b/2)`: for infinitely many time steps the
+  correlations of the dual spins from a point to the boundary of a set in a fixed space-time box
+  add up to at most `1/2`, which implies exponential decay.
 * `LGT.Z2.exists_sharp_topologicalOrder` — there is one number `l ∈ (0, ∞)` such that for every
   `a < l |β|` there is topological order at `κ = a`, `b = 2 |β|`, and the energy of two static
   charges is bounded, and for every `a > l |β|` the charges are confined linearly.
@@ -29,24 +31,33 @@ energy below `E₀ + g` is a linear combination of the `ψ_s`.
 The charges are those of `LGT.GroupElement.exists_sharp_zeroTemperature_transition` for the
 Hamiltonian `a Σ_e (1 - Θ_e) + β Σ_p (tr U_p + h.c.)`, with the group in the notation
 `Multiplicative (ZMod 2)`. With the group as `{±1}` this is the Hamiltonian above, since
-`tr U_p + h.c. = 2 W_p`; the two are not identified by a Lean theorem, they are linked by the dual
-Ising model.
+`tr U_p + h.c. = 2 W_p`; the lowest energies with and without charges in the two notations are
+identified in `LGTLean/Examples/Z2Square/StaticCharges.lean`.
 
 *Proof.* The duality of `LGTLean/Examples/Z2Square/TorusDuality.lean` maps the sector `s` to the
-quantum Ising model with antiperiodic boundary conditions on the states that are invariant under the
-flip of all spins. There is one eigenvalue near the bottom for each `s`
+quantum Ising model with antiperiodic boundary conditions on the states that are invariant under
+the flip of all spins. There is one eigenvalue near the bottom for each `s`
 (`LGT.Ising.exists_low_spectrum`), and its eigenvector is invariant under the flip by the argument
 of Perron and Frobenius (`Matrix.IsHermitian.top_comp_eq`).
 
 **What is known.** For weak coupling and every `ℤ_N` the library has the degeneracy with explicit
-constants in `LGTLean/Examples/TorusTopologicalDegeneracy.lean`. For weak local perturbations of the
-toric code the stability of the four levels and of the gap is a theorem of arXiv:1001.0344. Three
-searches found no theorem up to the critical point, which is no evidence that there is none. See
-`docs/conjectures/toric_code_critical_point.md`.
+constants in `LGTLean/Examples/TorusTopologicalDegeneracy.lean`. For weak local perturbations of
+the toric code the stability of the four levels and of the gap is a theorem of arXiv:1001.0344.
+See `docs/conjectures/toric_code_critical_point.md`.
 
-**Scope.** Two space dimensions and the group `ℤ₂`. That the four levels split for `a > l |β|`
-is `LGT.Z2.exists_sharp_phases` (`LGTLean/Examples/Z2Square/PhaseDiagram.lean`), for even `L`.
+**Scope.** Two space dimensions and the group `ℤ₂`. That the four levels split for `a > l |β|` is
+`LGT.Z2.exists_sharp_phases` (`LGTLean/Examples/Z2Square/PhaseDiagram.lean`), for even `L`.
 Nothing is said about `g` near the critical point.
+
+## Main definitions
+
+* `LGT.Z2.HasTopologicalOrder`, and `LGT.Z2.sectorEigenvalue`, `LGT.Z2.sectorState` for the
+  eigenvalues and eigenstates of the dual Ising model in one sector.
+
+## Main results
+
+* `LGT.Z2.exists_levels` — the four levels on one torus from the spectra of the four Ising models.
+* `LGT.Z2.hasTopologicalOrder_of_criterion`, `LGT.Z2.exists_sharp_topologicalOrder`.
 -/
 
 open LGT.GroupElement (sgn)
@@ -83,12 +94,15 @@ def HasTopologicalOrder (κ b : ℝ) : Prop :=
 
 /-! ### The matrix of the twisted model -/
 
+/-- For `b ≥ 0` the entries of `twistedMatrix J κ b` outside the diagonal are nonnegative. -/
 theorem twistedMatrix_nonneg (J : (Fin 2 → ZMod L) × Fin 2 → ℤˣ) (κ : ℝ) {b : ℝ} (hb : 0 ≤ b)
     (U U' : (Fin 2 → ZMod L) → ℤ₂) (h : U ≠ U') : 0 ≤ twistedMatrix J κ b U U' := by
   refine GroupFold.realEnergy_nonneg (fun g hg ↦ ?_) hb _ U U' h
   rw [ClassHeat.laplace, ite_eq_right hg, zero_sub]
   exact neg_nonpos.2 ((isLaplaceWeight_cyclicWeight 2).nonneg g)
 
+/-- The entries of `twistedMatrix J κ b` are invariant under the flip of all spins in both
+indices. -/
 theorem twistedMatrix_flipAll (J : (Fin 2 → ZMod L) × Fin 2 → ℤˣ) (κ b : ℝ)
     (U U' : (Fin 2 → ZMod L) → ℤ₂) :
     twistedMatrix J κ b (flipAll U) (flipAll U') = twistedMatrix J κ b U U' := by
@@ -104,7 +118,9 @@ theorem twistedMatrix_flipAll (J : (Fin 2 → ZMod L) × Fin 2 → ℤˣ) (κ b 
   simp only [twistedMatrix, GroupFold.realEnergy, Matrix.of_apply, isingPotential, h1, h2, h3,
     mul_right_inj, neg_mul_neg, (flipAll (L := L)).injective.eq_iff]
 
-/-- The equation for the transform of an eigenvector. -/
+/-- The state `x` is an eigenvector of the dual Hamiltonian in the sector `s` with eigenvalue `z`
+if and only if its transform is an eigenvector of `twistedMatrix` with the boundary signs of `s`,
+with eigenvalue `-z - b L²`. -/
 theorem mulVec_dualFourier (s : ℤˣ × ℤˣ) (κ b : ℝ) (x : DualSpace (ZMod L × ZMod L)) (z : ℂ) :
     twistedDualHamiltonian s κ b x = z • x ↔
       ((twistedMatrix (torusSign (l := L) ![s.2, s.1]) κ b).map ((↑) : ℝ → ℂ)).mulVec
@@ -128,6 +144,8 @@ def sectorState (κ b : ℝ) (s : ℤˣ × ℤˣ) (i : (Fin 2 → ZMod L) → �
   dualFourierEquiv.symm fun U ↦
     ((isHermitian_twistedMatrix (l := L) (torusSign ![s.2, s.1]) κ b).eigenfunction i U : ℂ)
 
+/-- The transform of `sectorState κ b s i` is the `i`-th eigenfunction of the matrix of the sector
+`s`. -/
 theorem dualFourier_sectorState (κ b : ℝ) (s : ℤˣ × ℤˣ) (i : (Fin 2 → ZMod L) → ℤ₂) :
     dualFourier (sectorState κ b s i) = fun U ↦
       ((isHermitian_twistedMatrix (l := L) (torusSign ![s.2, s.1]) κ b).eigenfunction i U : ℂ) :=
@@ -144,6 +162,8 @@ theorem sectorState_ne_zero (κ b : ℝ) (s : ℤˣ × ℤˣ) (i : (Fin 2 → ZM
       = 0 := fun U ↦ Complex.ofReal_eq_zero.1 (congrFun h1 U).symm
   simp [h3] at h2
 
+/-- The state `sectorState κ b s i` is an eigenvector of the dual Hamiltonian of the sector `s`,
+with eigenvalue `-sectorEigenvalue - b L²`. -/
 theorem twistedDualHamiltonian_sectorState (κ b : ℝ) (s : ℤˣ × ℤˣ)
     (i : (Fin 2 → ZMod L) → ℤ₂) :
     twistedDualHamiltonian s κ b (sectorState κ b s i) =
@@ -195,7 +215,11 @@ theorem eq_smul_sectorState {κ b : ℝ} (s : ℤˣ × ℤˣ) {x : DualSpace (ZM
 
 /-! ### Four levels -/
 
-/-- **Four levels on one torus**, from the spectra of the four twisted Ising models. -/
+/-- **Four levels on one torus**, from the spectra of the four twisted Ising models. Let `Λ` be the
+largest eigenvalue with periodic boundary conditions, and in each sector let all eigenvalues be at
+most `Λ`, one at least `Λ - Δ`, and the others at most `Λ - g`, `Δ < g`. Then the gauge theory has
+four levels in `[E₀, E₀ + Δ]`, one in each sector, `E₀` the lowest energy, and all eigenvectors with
+an energy below `E₀ + g` are combinations of them. -/
 theorem exists_levels {κ b Λ Δ g : ℝ} (hb : 0 ≤ b) (hΔ : Δ < g)
     (hΛ : IsGreatest (Set.range (sectorEigenvalue (L := L) κ b 1)) Λ)
     (h : ∀ s : Fin 2 → ℤˣ, ∃ i₀, (∀ i, sectorEigenvalue (L := L) κ b s i ≤ Λ) ∧
@@ -280,6 +304,7 @@ theorem exists_levels {κ b Λ Δ g : ℝ} (hb : 0 ≤ b) (hΔ : Δ < g)
       rw [hc, map_smul]
       exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨s, rfl⟩)
 
+/-- For `c, g > 0` the number `C L e^{-cL}` is less than `g` for all large `L`. -/
 theorem eventually_decay_lt (C : ℝ) {c g : ℝ} (hc : 0 < c) (hg : 0 < g) :
     ∃ L₀ : ℕ, ∀ L : ℕ, L₀ ≤ L → C * L * Real.exp (-(c * L)) < g := by
   have h1 := (isLittleO_pow_exp_pos_mul_atTop 1 hc).bound
@@ -302,7 +327,7 @@ theorem eventually_decay_lt (C : ℝ) {c g : ℝ} (hc : 0 < c) (hg : 0 < g) :
     _ = g / 2 := by field_simp
     _ < g := by linarith
 
-/-- **Topological order from the finite criterion.** -/
+/-- **Topological order from the finite criterion** at `(a, β)`, for `b = -2β`. -/
 theorem hasTopologicalOrder_of_criterion {a β : ℝ} (ha : 0 ≤ a) (hβ : β < 0)
     (h : HasFiniteCriterion a β) : HasTopologicalOrder a (-(2 * β)) := by
   obtain ⟨C, c, g, hc, hg, l₀, hl₀⟩ := exists_low_spectrum ha hβ h

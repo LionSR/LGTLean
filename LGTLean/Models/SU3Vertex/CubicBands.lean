@@ -8,16 +8,51 @@ import LGTLean.Models.SU3Vertex.CubicStep
 /-!
 # A five-diagonal matrix with an alternating null row
 
-For the companion `J` of the cubic `H` choose a quadratic polynomial in `H`
-so that subtracting it from a positive multiple of `J` gives a matrix
-annihilated on the left by the alternating row. The first off-diagonals
-are positive and the second ones are negative. Conjugation by alternating
-signs will then give a matrix with zero column sums and nonpositive
-off-diagonal entries.
+For real numbers `a, b, c, d ≥ 0` (a term `s : Excess`) put `A(x) = x (x + a) (x + b)` and
+`B(x) = (n - x) (n - x + c) (n - x + d)`. Let `C = s.cubic n ζ ρ` be the tridiagonal matrix of order
+`n + 1` with the entries `C_{jj} = ζ (B(j) - A(j)) - ρ j`, `C_{j+1,j} = ζ B(j)` and
+`C_{j-1,j} = -ζ A(j)`. For `ζ = 1` and `ρ = s.rho n t = (t + 1) (w + t + 2)`,
+`w = 3 n + a + b + c + d`, the matrix `4 C` plus a constant is that of the cubic operator
+(`cubicOperator`) in the `n + 1` naive kets of a sector of a trivalent `SU(3)` vertex with `t`
+unpaired determinants.
 
-This calculation concerns the stronger question in
-`docs/conjectures/seventh_casimir.md` (motivation, arXiv:2407.19181v2,
-lines 883–885).
+Let `y_j = p + j`, `p = (a + b - 3 n - c - d) / 6`, be the centred coordinates of the sites,
+`K = s.K n` the diagonal matrix of the `y_j`, and `H(t) = s.H n t` the matrix `C` for these `ζ, ρ`
+minus the constant term `s.scalar n t` of its diagonal as a polynomial in `y_j`. With
+`u = w + 2 t + 3` (`s.ratioGap n t`) and `β = s.bias n` let
+`J(t) = (1 + u)/2 • K H + (1 - u)/2 • H K + (u² - 1)/2 • K² + β • K` (`s.J n t`), called the
+companion of `H`.
+
+With `L = w + t + 2` this file studies the matrix
+
+  `M = L (L - 1) • J - H² + m • H + k • 1`   (`s.bands n t`),
+
+with explicit scalars `m = s.linearShift n t`, `k = s.constantShift n t`. In the eigenbasis of `H`
+its entries off the diagonal are those of `J` up to the factor `L (L - 1)`. In the naive basis it is
+five-diagonal. At distance one from the diagonal its entries are `A(j) f⁻(p + j)` and
+`B(j) f⁺(p + j)`, with weights `f⁺, f⁻` (`s.forwardWeight`, `s.backwardWeight`) that are positive
+for `t ≥ 0`, and at distance two they are `-A(j) A(j - 1)` and `-B(j) B(j + 1)`. The diagonal is
+such that the alternating row `((-1)^i)_i` annihilates `M` from the left. So after conjugation by
+alternating signs the column sums vanish and, for `t ≥ 0`, all off-diagonal entries are nonpositive.
+`CubicCuts.lean` uses this to show that no nonempty proper subset of the eigenvectors spans a
+`J`-invariant subspace.
+
+The formula is proved by comparing the coefficients of a test function at the five sites
+`x - 2, …, x + 2`.
+
+Motivation: the stronger question in `docs/conjectures/seventh_casimir.md`, arXiv:2407.19181v2,
+lines 883–885.
+
+## Main definitions
+
+* `LGT.SU3Vertex.Excess.bands` — the matrix `M`.
+* `LGT.SU3Vertex.Excess.stepWeight`, `LGT.SU3Vertex.Excess.forwardWeight`,
+  `LGT.SU3Vertex.Excess.backwardWeight` — the positive factors at distance one.
+
+## Main results
+
+* `LGT.SU3Vertex.Excess.bands_acts` — the action of `M` as a five-term difference operator.
+* `LGT.SU3Vertex.Excess.weights_pos` — the factors are positive at all sites, for `t ≥ 0`.
 -/
 
 open Matrix ManyBody.ThreeTerm ManyBody.CommutingPencil
@@ -26,10 +61,9 @@ noncomputable section
 
 namespace LGT.SU3Vertex.Excess
 
-/-- After removal of the product of the three decreasing powers, a step
-has this coefficient. Here `r,u,a` are the elementary symmetric functions
-of the three increasing powers and `v,b` are the last two of the decreasing
-powers. -/
+/-- The factor of an entry at distance one from the diagonal of `M`. Here `r, u, a` are the
+elementary symmetric functions of degrees one, two and three of the three increasing powers,
+`v, b` are those of degrees two and three of the decreasing powers, and `L = w + t + 2`. -/
 def stepWeight (L t r u a v b : ℝ) : ℝ :=
   2 * (a - b) + (L * (L - 1) + 2) * r - (L - 1) * u + (L + 1) * v +
     t * (L ^ 2 + 1) + 2 * L * (L - 1) + 4
@@ -56,18 +90,21 @@ private theorem stepWeight_pos {L t x y z p q r : ℝ}
 
 variable (s : Excess) (n : ℕ) (t : ℝ)
 
-/-- The factor on the first lower diagonal in the centred variable. -/
+/-- The factor `f⁺` in the entry `B(j) f⁺` of `M` one row below the diagonal, at the centred
+coordinate `x`. -/
 def forwardWeight (x : ℝ) : ℝ :=
   stepWeight (s.scale n t) t (s.w n / 2 + 3 * x)
     (3 * x ^ 2 + s.w n * x + s.linA n) (s.A (x - s.origin n))
     (3 * x ^ 2 - s.w n * x - s.linB n) (s.B n (x - s.origin n))
 
-/-- The factor on the first upper diagonal. -/
+/-- The factor `f⁻` in the entry `A(j) f⁻` of `M` one row above the diagonal, at the centred
+coordinate `x`. -/
 def backwardWeight (x : ℝ) : ℝ :=
   stepWeight (s.scale n t) t (s.w n / 2 - 3 * x)
     (3 * x ^ 2 - s.w n * x - s.linB n) (s.B n (x - s.origin n))
     (3 * x ^ 2 + s.w n * x + s.linA n) (s.A (x - s.origin n))
 
+/-- For `t ≥ 0` both weights are positive at the coordinate `p + j`, for all real `0 ≤ j ≤ n`. -/
 theorem weights_pos (ht : 0 ≤ t) {j : ℝ} (hj : 0 ≤ j) (hn : j ≤ n) :
     0 < s.forwardWeight n t (s.origin n + j) ∧
     0 < s.backwardWeight n t (s.origin n + j) := by
@@ -86,24 +123,31 @@ theorem weights_pos (ht : 0 ≤ t) {j : ℝ} (hj : 0 ≤ j) (hn : j ≤ n) :
   · convert e₁ using 2 <;> simp only [linA, linB, origin, w] <;> ring
   · convert e₂ using 2 <;> simp only [linA, linB, origin, w] <;> ring
 
+/-- The factor `L (L - 1)` of the companion `J` in `M`, with `L = w + t + 2`. -/
 def multiplier : ℝ := s.scale n t * (s.scale n t - 1)
 
+/-- The coefficient of `H` in the matrix `M`. -/
 def linearShift : ℝ :=
   -s.scale n t * s.q n - 2 * (s.constB n - s.constA n)
 
+/-- The coefficient of the identity in the matrix `M`. -/
 def constantShift : ℝ :=
   (s.constB n - s.constA n) ^ 2 + (s.rho n t + s.multiplier n t *
     (s.ratioGap n t + 1) / 2) * (s.constA n + s.constB n) +
     s.linearShift n t * (s.constB n - s.constA n)
 
-/-- Subtracting a polynomial in `H` preserves the off-diagonal part
-in the eigenbasis of `H`, up to a common factor. -/
+/-- The matrix `M = L (L - 1) • J - H² + m • H + k • 1`, a polynomial in the centred cubic matrix
+`H` and its companion `J`. -/
 def bands : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ :=
   s.multiplier n t • s.J n t - s.H n t * s.H n t + s.linearShift n t • s.H n t +
     s.constantShift n t • (1 : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ)
 
 set_option maxHeartbeats 2400000 in
 -- Collect the polynomials multiplying the test function at all five sites at once.
+/-- The transpose of `M` maps a function `z` of the centred coordinate `x = p + j` to the sum of
+`A(j) f⁻ (z(x-1) + z(x)) + B(j) f⁺ (z(x+1) + z(x))` and
+`-A(j) A(j-1) (z(x-2) - z(x)) - B(j) B(j+1) (z(x+2) - z(x))`, where `f⁺`, `f⁻` are the two weights
+at `x`. In particular it annihilates functions with `z(x + 1) = -z(x)`. -/
 theorem bands_acts : Acts (grid n (s.origin n)) (grid n (s.origin n)) (s.bands n t)
     (fun z x ↦ s.A (x - s.origin n) * s.backwardWeight n t x * (z (x - 1) + z x) +
       s.B n (x - s.origin n) * s.forwardWeight n t x * (z (x + 1) + z x) -

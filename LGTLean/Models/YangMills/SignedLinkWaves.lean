@@ -7,12 +7,28 @@ import LGTLean.Gauge.Lattices.HypercubicLinkWaves
 import LGTLean.Models.YangMills.OrientedGeometry
 
 /-!
-# The signed incidence matrix of plaquettes at fixed momentum
+# The signed incidence matrix of plaquettes and links at a momentum
 
-The two forward and two backward links are taken from the oriented
-path itself. Their signs change the sums in the unsigned incidence
-matrix into differences. This is the Fourier transform of the boundary
-from oriented faces to links.
+On the torus `(ℤ/L)^D` a plaquette `p = (x, q)`, with the corner `x` and the plane `q = (μ < ν)`,
+traverses two of its four links forward and two backward. `boundaryEntry p e` is `1` or `-1`
+accordingly, and the matrix `boundaryGram p p' = ∑_e boundaryEntry p e · boundaryEntry p' e`, over
+the common links, is the Gram matrix of the boundaries of the plaquettes.
+
+At the momentum `k` the sum over the translates of a plane is the vector with the components
+
+  `boundaryWave k κ (μ, ν) = δ_{κμ} (1 - e^{i k_ν}) + δ_{κν} (e^{i k_μ} - 1)`,
+
+the signed version of `linkWave`, where `1 + e^{i k}` occurs. The Fourier transform of
+`boundaryGram` is `∑_κ boundaryWave k κ q · boundaryWave (-k) κ q'`, for momenta of the torus and
+`L ≥ 2`.
+
+## Main definitions
+
+* `LGT.YangMills.boundaryEntry`, `LGT.YangMills.boundaryGram`, `LGT.YangMills.boundaryWave`.
+
+## Main results
+
+* `LGT.YangMills.sum_boundaryEntry`, `LGT.YangMills.sum_boundaryGram`: the Fourier transforms.
 -/
 
 open Finset
@@ -23,16 +39,19 @@ namespace LGT.YangMills
 
 variable {L D : ℕ}
 
-/-- Which way the positively oriented face crosses a link, used only on its support. -/
+/-- The sign with which the plaquette `p`, in its positive orientation, traverses its link `e`: `1`
+forward and `-1` backward. The value is meaningful only for links of `p`. -/
 def boundaryEntry (p : PlaquetteIndex L D) (e : TorusEdge L D) : ℂ :=
   if squareDirection (p, false) e then -1 else 1
 
-/-- The signed analogue of `LGT.linkWave`. -/
+/-- The signed incidence vector at the momentum `k`: for the plane `q = (μ, ν)` and the link
+direction `κ` it is `1 - e^{i k_ν}` if `κ = μ`, `e^{i k_μ} - 1` if `κ = ν`, and `0` otherwise. -/
 def boundaryWave (k : Fin D → ℂ) (κ : Fin D) (q : Plane D) : ℂ :=
   (if κ = q.val.1 then 1 - Complex.exp (Complex.I * k q.val.2) else 0) +
     if κ = q.val.2 then Complex.exp (Complex.I * k q.val.1) - 1 else 0
 
-/-- The contraction of the oriented boundaries of two faces. -/
+/-- The scalar product of the oriented boundaries of two plaquettes: the sum over their common links
+of the products of the signs. -/
 def boundaryGram (p q : PlaquetteIndex L D) :=
   ∑ e ∈ faceLinks p ∩ faceLinks q, boundaryEntry p e * boundaryEntry q e
 
@@ -75,6 +94,8 @@ private theorem backward_wave (q : Plane D) (e : TorusEdge L D) :
     · simp [h', hn.symm]
     · simp [h, h']
 
+/-- At a momentum of the torus with the character `χ`, `∑_z χ(-z) boundaryEntry (z, q) e`, over the
+translates of the plane `q` that contain `e`, is `χ(-e.1) boundaryWave k e.2 q`. -/
 theorem sum_boundaryEntry (q : Plane D) (e : TorusEdge L D) :
     ∑ z, (if e ∈ faceLinks (z, q) then χ (-z) * boundaryEntry (z, q) e else 0) =
       χ (-e.1) * boundaryWave k e.2 q := by
@@ -93,7 +114,8 @@ theorem sum_boundaryEntry (q : Plane D) (e : TorusEdge L D) :
     linkWave, boundaryWave]
   split_ifs <;> ring
 
-/-- Fourier transform of the signed common-link count. -/
+/-- The Fourier transform of the Gram matrix of the boundaries:
+`∑_z χ(-z) boundaryGram (z, q) (0, q') = ∑_κ boundaryWave k κ q · boundaryWave (-k) κ q'`. -/
 theorem sum_boundaryGram (q q' : Plane D) :
     ∑ z, χ (-z) * boundaryGram (z, q) (0, q') =
       ∑ κ, boundaryWave k κ q * boundaryWave (-k) κ q' := by
@@ -123,6 +145,7 @@ theorem sum_boundaryGram (q q' : Plane D) :
   ring
 
 omit hk [NeZero L] [Fact (1 < L)] in
+/-- For real `k`, changing the sign of `k` conjugates the signed incidence vector. -/
 theorem boundaryWave_neg_ofReal (k : Fin D → ℝ) (κ : Fin D) (q : Plane D) :
     boundaryWave (-fun μ ↦ (k μ : ℂ)) κ q = starRingEnd ℂ
       (boundaryWave (fun μ ↦ (k μ : ℂ)) κ q) := by

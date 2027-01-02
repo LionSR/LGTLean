@@ -31,6 +31,17 @@ exponentially close to each other is `LGT.Z2.exists_chargeLevels`, the infinite 
 `LGT.Z2.exists_chargeStates_plane`, and the energies of different distributions of charges in
 `LGT.Z2.exists_chargeEnergy`. Nothing is said about `κ = l |β|`, or about a second field. See
 `docs/conjectures/static_charge_sectors.md`.
+
+## Main definitions
+
+* `LGT.Z2.linkCharacter`, `LGT.Z2.signOp` — the character of a configuration `j` and the operator
+  `S_j`.
+* `LGT.Z2.chargeClass`, `LGT.Z2.signedDualHamiltonian`.
+
+## Main results
+
+* `LGT.Z2.iSup_chargeClass`, `LGT.Z2.exists_linkSigns`,
+  `LGT.Z2.hamiltonian_signOp_torusDualityMap`, `LGT.Z2.exists_chargeClass_gap`.
 -/
 
 open LGT.GroupElement (sgn)
@@ -65,6 +76,7 @@ def linkCharacter (j : 𝒞) : 𝒞 →* ℤˣ where
 
 theorem linkCharacter_apply (j g : 𝒞) : linkCharacter j g = ∏ e, signPairing (j e) (g e) := rfl
 
+/-- The character `g ↦ Π_{e : j_e = -1} g_e` is multiplicative in `j`. -/
 theorem linkCharacter_mul_left (j j' g : 𝒞) :
     linkCharacter (j * j') g = linkCharacter j g * linkCharacter j' g := by
   simp only [linkCharacter_apply, Pi.mul_apply, ← prod_mul_distrib]
@@ -93,6 +105,7 @@ theorem signOp_configBasis (j : 𝒞) (q : (ZMod L × ZMod L → Unit) × 𝒞) 
     signOp j (configBasis _ _ q) = ((linkCharacter j q.2 : ℤ) : ℂ) • configBasis _ _ q :=
   (configBasis _ _).constr_basis ℂ _ q
 
+/-- The operator `S_j` is its own inverse. -/
 theorem signOp_signOp (j : 𝒞) (φ : 𝓗) : signOp j (signOp j φ) = φ := by
   have h1 : signOp j ∘ₗ signOp j = LinearMap.id := (configBasis _ _).ext fun q ↦ by
     rw [LinearMap.comp_apply, signOp_configBasis, map_smul, signOp_configBasis, smul_smul,
@@ -115,11 +128,13 @@ theorem flipOp_signOp (j c : 𝒞) (φ : 𝓗) :
         one_mul]
   exact LinearMap.congr_fun h1 φ
 
+/-- `X_e S_j = j_e S_j X_e`. -/
 theorem linkEmb_flip_signOp (j : 𝒞) (e : (ZMod L × ZMod L) × Bool) (φ : 𝓗) :
     (latticeSystem (squareTorus L)).linkEmb e flip (signOp j φ) =
       ((j e : ℤ) : ℂ) • signOp j ((latticeSystem (squareTorus L)).linkEmb e flip φ) := by
   rw [← flipOp_mulSingle, flipOp_signOp, linkCharacter_mulSingle]
 
+/-- The Wilson loops commute with `S_j`. -/
 theorem wilsonLoop_signOp (j : 𝒞) {x : ZMod L × ZMod L} (q : (squareTorus L).Path x x) (φ : 𝓗) :
     (latticeSystem (squareTorus L)).wilsonLoop q (signOp j φ) =
       signOp j ((latticeSystem (squareTorus L)).wilsonLoop q φ) := by
@@ -141,6 +156,7 @@ theorem wilsonLoop_signOp (j : 𝒞) {x : ZMod L × ZMod L} (q : (squareTorus L)
 /-- The flips of the links at a vertex. -/
 def starConfig (v : ZMod L × ZMod L) : 𝒞 := gaugeAct (Λ := squareTorus L) (Pi.mulSingle v (-1)) 1
 
+/-- The operator `A_v` is the flip of the links with the configuration `starConfig v`. -/
 theorem starOperator_eq_flipOp (v : ZMod L × ZMod L) :
     starOperator L v = flipOp _ _ (starConfig v) := (configBasis _ _).ext fun p ↦ by
   obtain ⟨m, g⟩ := p
@@ -157,6 +173,8 @@ variable (L) in
 def chargeClass (s : ZMod L × ZMod L → ℤˣ) (w : ℤˣ × ℤˣ) : Submodule ℂ 𝓗 :=
   chargeSpace L s ⊓ ⨅ u, LinearMap.ker (tHooftLoop L u - ((sectorSign w u : ℤ) : ℂ) • 1)
 
+/-- A state lies in `chargeClass L s w` if and only if it is an eigenvector of all `A_v` with the
+eigenvalues `s_v` and of the 't Hooft loops with the values of the character `w`. -/
 theorem mem_chargeClass {s : ZMod L × ZMod L → ℤˣ} {w : ℤˣ × ℤˣ} {φ : 𝓗} :
     φ ∈ chargeClass L s w ↔ (∀ v, starOperator L v φ = ((s v : ℤ) : ℂ) • φ) ∧
       ∀ u, tHooftLoop L u φ = ((sectorSign w u : ℤ) : ℂ) • φ := by
@@ -219,7 +237,8 @@ theorem signOp_mem_chargeClass {j : 𝒞} {s s' : ZMod L × ZMod L → ℤˣ} {w
     push_cast
     rfl
 
-/-- The links at a vertex. -/
+/-- The value of the character of `j` at the star of `v` is the product of `j` over the four links
+at `v`. -/
 theorem linkCharacter_starConfig (j : 𝒞) (v : ZMod L × ZMod L) :
     linkCharacter j (starConfig v) =
       j (v, false) * j (v, true) * (j ((v.1 - 1, v.2), false) * j ((v.1, v.2 - 1), true)) := by
@@ -253,7 +272,8 @@ theorem linkCharacter_starConfig (j : 𝒞) (v : ZMod L × ZMod L) :
       rw [Prod.ext_iff, Prod.ext_iff, eq_sub_iff_add_eq]
   rw [h2, h3, mul_comm (j (v, true)), mul_comm (j ((v.1, v.2 - 1), true))]
 
-/-- The loops around the torus. -/
+/-- The values of the character of `j` at the two loops around the torus, as products of `j` along a
+column and a row of links. -/
 theorem linkCharacter_windingConfig (j : 𝒞) (u : ℤˣ × ℤˣ) :
     linkCharacter j (windingConfig u) =
       sectorSign (∏ y, j ((0, y), false), ∏ x, j ((x, 0), true)) u := by
@@ -322,6 +342,8 @@ def signedDualHamiltonian (j : 𝒞) (κ b : ℂ) : Module.End ℂ (DualSpace (Z
   κ • ∑ e, (1 - ((j e : ℤ) : ℂ) • dualBond (squareTorus L) (squareTorusPlaquettes L) e) -
     b • ∑ p, dualZ p
 
+/-- The dual model with signs preserves the states that are allowed by the constraint of the
+duality. -/
 theorem signedDualHamiltonian_mem (j : 𝒞) (κ b : ℂ) {x : DualSpace (ZMod L × ZMod L)}
     (hx : x ∈ dualConstraint L) : signedDualHamiltonian j κ b x ∈ dualConstraint L := by
   simp only [signedDualHamiltonian, LinearMap.sub_apply, LinearMap.smul_apply,
@@ -422,6 +444,8 @@ theorem exists_dual_of_mem_chargeClass_one {φ : 𝓗} (hφ : φ ∈ chargeClass
     · rw [ite_eq_left h]
     · rw [torusDualityMap_dualBasis_eq_zero 1 h, smul_zero, smul_zero]
 
+/-- The duality map for the trivial sector has its image in the states without charges in the
+trivial class. -/
 theorem torusDualityMap_one_mem (x : DualSpace (ZMod L × ZMod L)) :
     torusDualityMap 1 x ∈ chargeClass L 1 1 := by
   refine mem_chargeClass.2 ⟨fun v ↦ ?_, fun u ↦ ?_⟩
@@ -439,7 +463,9 @@ theorem toricCodeFieldHamiltonian_of_mem (κ b J : ℂ) {s : ZMod L × ZMod L �
   rw [toricCodeFieldHamiltonian, LinearMap.sub_apply, LinearMap.smul_apply, LinearMap.sum_apply,
     sum_congr rfl fun v _ ↦ mem_chargeSpace.1 hφ v, ← sum_smul, smul_smul]
 
-/-- **The spectrum in one class**, from that of the dual model. -/
+/-- **The spectrum in one class**: if `b > 0` and for all signs of the couplings the largest
+eigenvalue of the dual Ising model is separated by `c > 0` from the others, the lowest energy in the
+class is simple and the other ones are at least `c` higher. -/
 theorem chargeClass_gap {κ b c : ℝ} (hb : 0 < b) (hc : 0 < c)
     (hgap : ∀ (J : (Fin 2 → ZMod L) × Fin 2 → ℤˣ) (i₀ : (Fin 2 → ZMod L) → ℤ₂),
       (∀ i, (isHermitian_twistedMatrix J κ b).eigenvalues i ≤

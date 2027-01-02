@@ -7,12 +7,27 @@ import LGTLean.Reduction.MomentumSum
 import LGTLean.Reduction.BlochReturn
 
 /-!
-# Convergence to the Bloch density of states
+# Convergence of the energies on growing tori to the density of states
 
-Convergence of each level along converging grid points gives the
-limit for any bounded measurable test function continuous almost
-everywhere with respect to the density of states. Only the sum
-of the measures of the levels is needed in this hypothesis.
+Let `P i → ∞`, let `A i p j` be the level `j` at the momentum `gridMomentum p = 2π p / P i` of the
+torus of period `P i`, and let `F : ℝ^D → ℝⁿ` be continuous with `A i (p i) j → F k j` whenever
+`gridMomentum (p i) → k`. Let `ν = blochEnergyMeasure F` be the sum over the levels of the images of
+the Lebesgue measure on `[0, 2π]^D`. For every bounded measurable `f` that is continuous `ν`-almost
+everywhere,
+
+    (2π / P i)^D ∑_p ∑_j f (A i p j) → ∫ f dν.
+
+The condition on `f` concerns only the sum of the measures of the levels. The file also defines this
+type of convergence for arbitrary weighted lists of numbers and deduces the convergence of the
+numbers of entries in a set whose boundary is null.
+
+## Main definitions
+
+* `LGT.IsEnergyMeasureLimit`.
+
+## Main results
+
+* `LGT.tendsto_sum_blochEnergyMeasure`, `LGT.IsEnergyMeasureLimit.count`.
 -/
 
 open Filter MeasureTheory Real Set Topology
@@ -23,8 +38,10 @@ namespace LGT
 
 variable {D n : ℕ} {P : ℕ → ℕ} [∀ i, NeZero (P i)]
 
-/-- The factor on the finite sum is the volume of a momentum
-cell. Each level has total weight `(2π)^D`. -/
+/-- **Convergence to the density of states.** If the levels on the tori of period `P i → ∞` converge
+to the continuous levels `F` along converging momenta, then `(2π / P i)^D ∑_p ∑_j f (A i p j)`
+converges to the integral of `f` over `blochEnergyMeasure F`, for every bounded measurable `f` that
+is continuous almost everywhere for this measure. -/
 theorem tendsto_sum_blochEnergyMeasure (hP : Tendsto P atTop atTop)
     {A : ∀ i, (Fin D → Fin (P i)) → Fin n → ℝ} {F : (Fin D → ℝ) → Fin n → ℝ}
     (hF : Continuous F)
@@ -54,15 +71,17 @@ theorem tendsto_sum_blochEnergyMeasure (hP : Tendsto P atTop atTop)
   filter_upwards [ae_of_ae_map hmeas.aemeasurable hcont] with k hk
   exact fun p hp ↦ hk.tendsto.comp (ht k p hp j)
 
-/-- A finite measure obtained from energy lists by testing against bounded
-measurable functions whose discontinuity set is null for the limit. -/
+/-- The lists `E i` with the weights `w i` converge to the finite measure `ν`:
+`w i ∑_j f (E i j) → ∫ f dν` for every bounded measurable `f` that is continuous `ν`-almost
+everywhere. -/
 def IsEnergyMeasureLimit {m : ℕ → ℕ} (w : ℕ → ℝ) (E : ∀ i, Fin (m i) → ℝ)
     (ν : Measure ℝ) [IsFiniteMeasure ν] : Prop :=
   ∀ {f : ℝ → ℝ}, Measurable f → ∀ {C : ℝ}, (∀ x, ‖f x‖ ≤ C) →
     (∀ᵐ x ∂ν, ContinuousAt f x) →
       Tendsto (fun i ↦ w i * ∑ j, f (E i j)) atTop (𝓝 (∫ x, f x ∂ν))
 
-/-- The window may contain atoms in its interior. -/
+/-- If the boundary of the measurable set `s` is null for `ν`, the weighted number of entries in `s`
+converges to `ν s`. The set may contain atoms of `ν` in its interior. -/
 theorem IsEnergyMeasureLimit.count {m : ℕ → ℕ} {w : ℕ → ℝ} {E : ∀ i, Fin (m i) → ℝ}
     {ν : Measure ℝ} [IsFiniteMeasure ν] (h : IsEnergyMeasureLimit w E ν)
     {s : Set ℝ} (hs : MeasurableSet s) (h₀ : ν (frontier s) = 0) :

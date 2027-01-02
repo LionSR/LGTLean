@@ -6,11 +6,23 @@ Authors: LGTLean contributors
 import LGTLean.Realization.Ribbons.Elementary
 
 /-!
-# Realizing comparisons by a direct summand
+# Direct summands of finite abelian groups and multiplicities
 
-A bound on every primary multiplicity gives a split injection.
-The maps below act independently on the cyclic coordinates of the
-two groups.
+`Summand H G` says that the abelian group `H` is a direct summand of `G`: there are homomorphisms
+`i : H → G` and `r : G → H` with `r ∘ i = id`. Let `G` and `H` be decomposed into cyclic groups of
+prime power order (`LGT.Ribbons.Factors`). If for all primes `p` and all `k` the group `H` has at
+most as many factors of order `p^(k+1)` as `G`, then `H` is a direct summand of `G`.
+
+Proof: match the factors of `H` injectively with factors of `G` of the same order, and define `i`
+and `r` on the coordinates.
+
+## Main definitions
+
+* `LGT.Ribbons.Summand`.
+
+## Main results
+
+* `LGT.Ribbons.summand_of_mult_le`.
 -/
 
 open Matrix
@@ -22,7 +34,8 @@ namespace LGT.Ribbons
 variable {G : Type*} [AddCommGroup G]
 variable {H : Type*} [AddCommGroup H]
 
-/-- The input group `H` is a direct summand of the storage group `G`. -/
+/-- The group `H` is a direct summand of `G`: some homomorphism `H → G` has a left inverse that is
+a homomorphism. -/
 def Summand (H G : Type*) [AddCommGroup H] [AddCommGroup G] : Prop :=
   ∃ (i : H →+ G) (r : G →+ H), Function.LeftInverse r i
 
@@ -86,6 +99,8 @@ private lemma coordinate_summand {α β : Type} [Finite β]
     exact Pi.single_eq_of_ne (fun h => hl (e.injective h.symm)) _
   · simp
 
+/-- If, for every prime `p` and every `k`, `H` has at most as many cyclic factors of order
+`p^(k+1)` as `G`, then `H` is a direct summand of `G`. -/
 theorem summand_of_mult_le (A : Factors G) (B : Factors H)
     (h : ∀ p, Nat.Prime p → ∀ k, B.mult p k ≤ A.mult p k) : Summand H G := by
   obtain ⟨e, he⟩ := A.embedding B h

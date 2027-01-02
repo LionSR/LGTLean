@@ -7,12 +7,40 @@ import LGTLean.Examples.AbelianFlow.CircuitCover
 import LGTLean.Examples.AbelianFlow.Rectangles
 
 /-!
-# A common three-layer encoder for the low band
+# A three-layer circuit from the ground space at zero field to a band
 
-Start in the zero-field ground space. The same block circuit works for every input
-in that space. In fact it approximates an exact intertwining unitary on the whole
-Hilbert space, so it works backwards too. The filter may be chosen separately at
-each precision. Both spaces are fixed before this choice.
+Let `G` be a finite abelian group. The links of the `L × L` torus are the pairs `(v, b)` of a base
+point `v ∈ ℤ_L × ℤ_L` and a direction, horizontal (`false`) or vertical (`true`). The Hilbert space
+has the orthonormal basis of all configurations `g : TorusLink L L → G`; no gauge constraint is
+imposed. The Hamiltonian is `twoFieldMatrix G L a b J h = a ∑ e, (1 - P_e) + b ∑ v, (1 - Q_v) + J ∑
+v, (1 - R_v) + h ∑ e, (1 - S_e)`. Here `P_e` averages over the group element on the link `e`, `Q_v`
+projects onto trivial flux through the plaquette at `v`, `R_v` averages over the gauge
+transformations at the vertex `v`, and `S_e` projects onto `g e = 1`. `HasDressedCode W a b J h g M`
+means that `W` is the span of `|G| ^ 2` orthonormal low-energy states of
+`twoFieldMatrix G L a b J h`, that along the whole ray `(t a, b, J, t h)`, `0 < t ≤ 1`, the
+Hamiltonian has `|G| ^ 2` levels in some interval `[e, e + g / 4]` and all others at least `e + g`
+(`HasRayGap` with `s = g / 4`), and that `|a| + |b| + |J| + |h| ≤ M`.
+
+The gates are arbitrary unitaries on sets of links of diameter at most `t`, each of cost one
+(`linkBlocks L t`). `HasDressing S W r ε` means that there is a unitary `U` with `U S = W` and a
+unitary circuit `c` of depth at most three, with gates of diameter at most `44 r` and at most
+`dressingGates L r` of them, such that `‖U - c.op‖ ≤ ε`. The relation is symmetric in `S` and `W`.
+
+Let `HasDressedCode W a b J h g M` and let `S` be the lowest eigenspace of
+`twoFieldMatrix G L 0 b J 0`. Then `HasDressing S W r ε` holds for every `ε > 0` and every
+`r ≥ dressingRadius (g / 4) M ε L`, a distance of order `log (L / ε) log log (L / ε)`. The estimate
+is in operator norm, so that one circuit works for all states of `S`. The unitary `U` may depend on
+`r`, while `S` and `W` do not.
+
+## Main definitions
+
+* `LGT.AbelianFields.HasDressing`: the existence of the circuit.
+
+## Main results
+
+* `LGT.AbelianFields.HasDressedCode.transport_from`: the spectral flow maps the lowest eigenspace
+  onto `W`.
+* `LGT.AbelianFields.HasDressedCode.dressing`: the circuit for every precision.
 -/
 
 open Finset Matrix ManyBody ManyBody.SpectralFlow ManyBody.SpectralFlow.Regional SpectralFilter
@@ -30,20 +58,23 @@ variable {G : Type} [CommGroup G] [Fintype G] [DecidableEq G] {L : ℕ} [NeZero 
 
 local notation "𝓚" => EuclideanSpace ℂ (TorusLink L L → G)
 
-/-- Exact unitary transport of subspaces with a uniform circuit approximation.
-The operator norm controls all inputs and remains valid with a reference system. -/
+/-- There is a unitary that maps `S` onto `W` and differs in norm by at most `ε` from a unitary
+circuit of depth at most three, with at most `dressingGates L r` gates of diameter at most
+`44 r`. -/
 def HasDressing (S W : Submodule ℂ 𝓚) (r : ℕ) (ε : ℝ) : Prop :=
   ∃ U ∈ unitary (LinkMatrix G L), S.map (toEuclideanLin U) = W ∧
     ∃ c : QuantumCircuit.UnitaryCircuit (linkBlocks L (44 * r)) (fun _ ↦ G),
       c.depth ≤ 3 ∧ c.gateCount ≤ dressingGates L r ∧ ‖U - c.op‖ ≤ ε
 
 omit [CommGroup G] in
+/-- The error `ε` may be increased. -/
 theorem HasDressing.mono {S : Submodule ℂ 𝓚} {ε' : ℝ}
     (h : HasDressing S W r ε) (he : ε ≤ ε') : HasDressing S W r ε' := by
   obtain ⟨U, hu, hU, c, hd, hn, h⟩ := h
   exact ⟨U, hu, hU, c, hd, hn, h.trans he⟩
 
 omit [CommGroup G] in
+/-- The adjoint circuit maps `W` to `S` with the same error, depth and gate count. -/
 theorem HasDressing.reverse {S : Submodule ℂ 𝓚}
     (h : HasDressing S W r ε) : HasDressing W S r ε := by
   obtain ⟨U, hu, hU, c, hd, hn, h⟩ := h
@@ -59,14 +90,17 @@ theorem HasDressing.reverse {S : Submodule ℂ 𝓚}
   · rw [QuantumCircuit.UnitaryCircuit.op_adjoint, ← star_eq_conjTranspose, ← star_sub, norm_star]
     exact h
 
+/-- The subspace `W` has dimension `|G| ^ 2`. -/
 theorem HasDressedCode.dimension (hW : HasDressedCode W a b J h g M) :
     Module.finrank ℂ W = Fintype.card G ^ 2 := by
   obtain ⟨w, hw, rfl⟩ := hW.path
   obtain ⟨_, hv⟩ := hw.1
   rw [finrank_span_eq_card hv.orthonormal.linearIndependent, Fintype.card_fin]
 
-/-- Exact transport onto the target band, at any filter index. The
-dimension count uses one zero-field orbit. -/
+/-- Let `HasDressedCode W a b J h g M`, and let `e` be a lower bound for the spectrum of
+`twoFieldMatrix G L 0 b J 0` whose eigenspace is nonzero. For every `p ≥ 1` there is a transport of
+the spectral flow with the index `p` and the bandwidth `g / 4`, along Hamiltonians with terms of
+range one and norm at most `M`, that maps this eigenspace onto `W`. -/
 theorem HasDressedCode.transport_from (H : HasDressedCode W a b J h g M)
     (he : ∀ x, e * ‖x‖ ^ 2 ≤ (⟪x, toEuclideanLin (twoFieldMatrix G L 0 b J 0) x⟫_ℂ).re)
     {x : 𝓚} (hx : x ∈ groundSpace (twoFieldMatrix G L 0 b J 0) e) (hn : x ≠ 0)
@@ -91,8 +125,8 @@ theorem HasDressedCode.transport_from (H : HasDressedCode W a b J h g M)
   rw [← hi]
   exact Submodule.map_mono (Submodule.span_le.2 (Set.range_subset_iff.2 hv0))
 
-/-- **Dressing at arbitrary scale.** The entire initial eigenspace maps onto the
-specified band. The map can vary by a change of basis as the precision changes. -/
+/-- Under the same hypotheses on `e`, for every `r ≥ 1` the eigenspace at `e` and `W` satisfy
+`HasDressing` with the error `2 L ^ 2 · dressingError (g / 4) M r`. -/
 theorem HasDressedCode.dressing_at (H : HasDressedCode W a b J h g M)
     (he : ∀ x, e * ‖x‖ ^ 2 ≤ (⟪x, toEuclideanLin (twoFieldMatrix G L 0 b J 0) x⟫_ℂ).re)
     {x : 𝓚} (hx : x ∈ groundSpace (twoFieldMatrix G L 0 b J 0) e) (hn : x ≠ 0)
@@ -104,9 +138,11 @@ theorem HasDressedCode.dressing_at (H : HasDressedCode W a b J h g M)
   have hg := H.gap_pos
   exact ⟨U, hU.1, hm, exists_link_circuit hr hU (by positivity) H.coupling_nonneg hY ht hB⟩
 
-/-- **All precisions, one and the same initial space.** With fixed gap and couplings
-the gate diameter grows like log(L/ε) log log(L/ε). For comparison radius r the gate
-count is at most max(1, 3 floor(L/(16r))²). -/
+/-- **A circuit for every precision.** Let `HasDressedCode W a b J h g M`. There is a real `e`, the
+lowest eigenvalue of `twoFieldMatrix G L 0 b J 0`, such that for every `ε > 0` and every
+`r ≥ dressingRadius (g / 4) M ε L` the eigenspace at `e` is mapped onto `W` by a unitary within `ε`
+of a circuit of depth at most three, with at most `dressingGates L r` gates of diameter at most
+`44 r`. -/
 theorem HasDressedCode.dressing (H : HasDressedCode W a b J h g M) :
     ∃ e : ℝ, (∀ x, e * ‖x‖ ^ 2 ≤ (⟪x, toEuclideanLin (twoFieldMatrix G L 0 b J 0) x⟫_ℂ).re) ∧
       (∃ x : 𝓚, x ∈ groundSpace (twoFieldMatrix G L 0 b J 0) e ∧ ‖x‖ = 1) ∧

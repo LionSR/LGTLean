@@ -9,11 +9,25 @@ import LGTLean.Reduction.BlochAtoms
 /-!
 # The null sets of the density of states of a Bloch matrix
 
-Take a periodic matrix holomorphic on the momentum strip, with a
-Lipschitz list of real ordered levels. Its density of states has the
-same null sets as Lebesgue measure on the union of the spectral
-intervals together with a point mass at each flat energy. This
-includes crossings and intervals reduced to a point.
+Let `A k`, `k ∈ ℝ^D`, be a `2π`-periodic family of matrices with the eigenvalues
+`E k 0 ≥ E k 1 ≥ …`, continuous in `k` and listed with multiplicity (`IsOrderedBlochSpectrum A E`),
+and let `blochEnergyMeasure E` be the sum over the levels of the images of the Lebesgue measure on
+`[0, 2π]^D`. The set `blochEnergies A` of all eigenvalues at real momenta is compact and carries
+this measure. If the levels are Lipschitz and `A` is the restriction of a family holomorphic in the
+strip `momentumStrip (1/16)`, then for a Borel set `s`
+
+    blochEnergyMeasure E s = 0  ↔  |s ∩ blochEnergies A| = 0 and s contains no flat energy,
+
+where a flat energy is a number that is an eigenvalue at every real momentum.
+
+## Main definitions
+
+* `LGT.blochEnergies`.
+
+## Main results
+
+* `LGT.IsOrderedBlochSpectrum.blochEnergyMeasure_eq_zero_iff`.
+* `LGT.IsOrderedBlochSpectrum.absolutelyContinuous_blochEnergyMeasure`.
 -/
 
 open Filter MeasureTheory Set
@@ -27,12 +41,11 @@ variable {D : ℕ} {Q : Type*} [Fintype Q] [DecidableEq Q]
   {A : (Fin D → ℝ) → Matrix Q Q ℂ}
   {E : (Fin D → ℝ) → Fin (Fintype.card Q) → ℝ}
 
-/-- The real energies present at some momentum. -/
+/-- The set of the real numbers that are eigenvalues of `A k` for some real momentum `k`. -/
 def blochEnergies (A : (Fin D → ℝ) → Matrix Q Q ℂ) : Set ℝ :=
   {z | ∃ k, (z : ℂ) ∈ spectrum ℂ (A k)}
 
-/-- These energies form a compact set if the ordered list is real,
-continuous and periodic. -/
+/-- For a periodic family with continuous real levels this set is compact. -/
 theorem IsOrderedBlochSpectrum.isCompact_blochEnergies (h : IsOrderedBlochSpectrum A E)
     (hp : ∀ k (n : Fin D → ℤ), A (fun i ↦ k i + 2 * Real.pi * n i) = A k) :
     IsCompact (blochEnergies A) := by
@@ -42,7 +55,7 @@ theorem IsOrderedBlochSpectrum.isCompact_blochEnergies (h : IsOrderedBlochSpectr
   rw [hh]
   exact isCompact_iUnion fun i ↦ isCompact_Icc
 
-/-- All of the momentum measure is carried by the spectral set. -/
+/-- The density of states is carried by the set of the eigenvalues. -/
 theorem IsOrderedBlochSpectrum.blochEnergyMeasure_inter (h : IsOrderedBlochSpectrum A E)
     (hp : ∀ k (n : Fin D → ℤ), A (fun i ↦ k i + 2 * Real.pi * n i) = A k)
     {s : Set ℝ} (hs : MeasurableSet s) :
@@ -56,8 +69,8 @@ theorem IsOrderedBlochSpectrum.blochEnergyMeasure_inter (h : IsOrderedBlochSpect
   rw [blochLevelMeasure, Measure.map_apply hm (hs.inter
     (h.isCompact_blochEnergies hp).measurableSet), he, Measure.map_apply hm hs]
 
-/-- Every subset of the spectral set with positive Lebesgue measure
-has positive density of states, even if the band has flat pieces. -/
+/-- For a `2π`-periodic family with Lipschitz levels, a set with density of states zero meets the
+set of the eigenvalues in a Lebesgue null set. -/
 theorem IsOrderedBlochSpectrum.absolutelyContinuous_blochEnergyMeasure
     (h : IsOrderedBlochSpectrum A E)
     (hp : ∀ k (n : Fin D → ℤ), A (fun i ↦ k i + 2 * Real.pi * n i) = A k)
@@ -83,9 +96,10 @@ theorem IsOrderedBlochSpectrum.absolutelyContinuous_blochEnergyMeasure
   obtain ⟨i, hi⟩ := (he z).1 hz.2
   exact mem_iUnion.2 ⟨i, hz.1, hi⟩
 
-/-- **The measure class of the Bloch density of states.** A Borel set
-is null precisely when it meets the union of the spectral intervals
-in a Lebesgue null set and contains no flat energy. -/
+/-- **The null sets of the density of states.** Let the family be `2π`-periodic and holomorphic in
+the strip `momentumStrip (1/16)`, with Lipschitz levels at real momenta. A Borel set is null for the
+density of states if and only if it meets `blochEnergies` in a Lebesgue null set and contains no
+flat energy. -/
 theorem IsOrderedBlochSpectrum.blochEnergyMeasure_eq_zero_iff
     {M : (Fin D → ℂ) → Matrix Q Q ℂ}
     (h : IsOrderedBlochSpectrum (fun k : Fin D → ℝ ↦ M fun i ↦ k i) E)

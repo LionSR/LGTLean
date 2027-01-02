@@ -7,11 +7,31 @@ import LGTLean.Examples.AbelianFlow.ChannelScale
 import LGTLean.Net.SpectralFlow.PolynomialPrecision
 
 /-!
-# Logarithmic width with a double logarithmic correction
+# The width of the readout cross is of order `log L log log L`
 
-The buffer contributes an additive sublinear loss to the range
-bound and a logarithm of this width to the binary depth bound.
-Both are independent of the group order.
+The depth bounds for noisy preparations of states of a band
+(`LGT.AbelianFields.HasUniformCodeBounds.minimum_reach`) contain the width `gridWidth s M L` of a
+thick cross on which the band can be decoded with the error `1 / (4 (1 + L) ^ 2)`. Here `s > 0` is
+the bandwidth of the filter, and `M ≥ 0` bounds the couplings. With `logScale x = 1 + log (1 + x)`
+and `nearLinear x = x / logScale x`,
+
+    gridWidth s M L + 1 ≤ gridFactor s M · logScale L · logScale (logScale L),
+
+which is of order `log L log log L`. Consequently the width is smaller than any fixed multiple of
+`L` for large `L`. Hence, if `2 θ < 1 - √(1 - F)`, then for all large `L` and every `n`,
+
+    ⌊(1 - √(1 - F)) L⌋ ≤ 2 n + gridWidth s M L    implies    θ L < n.
+
+In the applications `n` is the product of the depth and the diameter of the gates.
+
+## Main definitions
+
+* `LGT.AbelianFields.gridFactor`: the constant in the first bound.
+
+## Main results
+
+* `LGT.AbelianFields.gridWidth_le`, `LGT.AbelianFields.gridWidth_sublinear`,
+  `LGT.AbelianFields.exists_reach_cutoff`.
 -/
 
 open Finset Matrix ManyBody ManyBody.SpectralFlow ManyBody.SpectralFlow.Regional SpectralFilter
@@ -33,6 +53,7 @@ local notation "ℰ" => TorusLink L L
 local notation "𝕏" => (fun _ : ℰ ↦ G)
 local notation "𝓚" => EuclideanSpace ℂ (TorusLink L L → G)
 
+/-- The constant in the bound of `gridWidth s M L`, which depends only on `s` and `M`. -/
 def gridFactor (s M : ℝ) :=
   2 * bufferFactor (4 * flowAmplitude s M) (flowRate s M) 3
 
@@ -40,7 +61,8 @@ theorem gridFactor_pos (hs : 0 < s) (hM : 0 ≤ M) :
     0 < gridFactor s M :=
   mul_pos (by norm_num) (bufferFactor_pos (flowRate_pos hs hM) ..)
 
-/-- Explicit bound on the entire allowance, including the rounding unit. -/
+/-- For `s > 0`, `M ≥ 0` and `L ≥ 1`,
+`gridWidth s M L + 1 ≤ gridFactor s M · logScale L · logScale (logScale L)`. -/
 theorem gridWidth_le (hs : 0 < s) (hM : 0 ≤ M) (L : ℕ) [NeZero L] :
     gridWidth s M L + 1 ≤ gridFactor s M * logScale L * logScale (logScale L) := by
   have hl := NeZero.pos L
@@ -58,6 +80,7 @@ theorem gridWidth_le (hs : 0 < s) (hM : 0 ≤ M) (L : ℕ) [NeZero L] :
     Nat.cast_mul, Nat.cast_ofNat, gridFactor, mul_assoc, mul_assoc]
   simpa only [mul_assoc, flowBuffer] using mul_le_mul_of_nonneg_left h (by norm_num : (0 : ℝ) ≤ 2)
 
+/-- For `s, η > 0` and `M ≥ 0`, `gridWidth s M L + 1 ≤ η L` for all sufficiently large `L`. -/
 theorem gridWidth_sublinear (hs : 0 < s) (hM : 0 ≤ M) {η : ℝ} (hη : 0 < η) :
     ∃ L₀ : ℕ, ∀ L : ℕ, ∀ [NeZero L], L₀ ≤ L → gridWidth s M L + 1 ≤ η * L := by
   obtain ⟨L₀, h⟩ := log_product_sublinear (gridFactor_pos hs hM).le hη
@@ -65,7 +88,8 @@ theorem gridWidth_sublinear (hs : 0 < s) (hM : 0 ≤ M) {η : ℝ} (hη : 0 < η
 
 variable {θ : ℝ}
 
-/-- Asymptotic slope at any fixed requested weight. -/
+/-- Let `s > 0`, `M ≥ 0` and `2 θ < 1 - √(1 - F)`. There is an `L₀` such that for all `L ≥ L₀` and
+all natural `n`, the inequality `required L F ≤ 2 n + gridWidth s M L` implies `θ L < n`. -/
 theorem exists_reach_cutoff (hs : 0 < s) (hM : 0 ≤ M)
     (hθ : 2 * θ < 1 - Real.sqrt (1 - F)) :
     ∃ L₀ : ℕ, ∀ L : ℕ, ∀ [NeZero L], L₀ ≤ L →

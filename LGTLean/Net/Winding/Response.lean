@@ -6,12 +6,34 @@ Authors: LGTLean contributors
 import LGTLean.Net.Winding.PlaneMass
 
 /-!
-# Counting sensitive inputs
+# Fourier modes of spatial averages and their change under spin flips
 
-An odd local function need only change on a small average number of
-single-site flips. We bound the response of every Fourier coefficient
-using the probability of such a change and the fraction of translates
-that can involve a given site.
+Let `Ω` be a finite set of spin configurations, `ψ ∈ ℓ²(Ω)`, `τ_a` the single spin flips, and
+`B_{jk}`, `j, k ∈ ℤ/N`, functions on `Ω`, for instance the translates of a local observable. Let
+`spatialWindow n B` be the average of `B` over the squares of side `n`, and `planeMode` the
+Fourier transform in both indices. We prove three facts.
+
+* Suppose that `|B_i(τ_a x) - B_i(x)| ≤ c`, that for each flip a fraction at most `q` of the
+  indices `i` is affected, and that the expected number of flips that change a given `B_i` is at
+  most `m`. Then `∑_{a,x} |ψ(x)|² (E_i |B_i(τ_a x) - B_i(x)|)² ≤ c² q m`.
+* If this sum is at most `e` for the family `B_{jk}`, then
+  `∑_{a,x} |ψ(x)|² |f(τ_a x) - f(x)|² ≤ e` for every Fourier mode `f` of `spatialWindow n B`.
+* Let `|B_{jk}| ≤ 1`, let `ψ` be an invariant unit vector, `‖(spatialWindow n B)_{00} ψ‖² ≥ d`,
+  `0 < R ≤ N` and `R² ≤ d n² / 64`. Then some mode `p ∈ shortArc N R × shortArc N R` of
+  `spatialWindow n B` has squared norm at least `d R² / (32 N²)`.
+
+For the last statement, averages over squares of side `n` change by at most `2/n` under a
+translation by one, so that half of the weight is at small momenta (`LGT.Winding.mass_shortArc`),
+and there are at most `(4N/R)²` pairs of these.
+
+## Main definitions
+
+* `LGT.Winding.spatialWindow`: the average over squares.
+
+## Main results
+
+* `LGT.Winding.response_le_of_sensitive`, `LGT.Winding.planeMode_window_response`,
+  `LGT.Winding.exists_ordered_mode`: the three facts.
 -/
 
 open Finset
@@ -24,10 +46,10 @@ namespace LGT.Winding
 variable {Ω ι : Type*} [Fintype Ω] [Fintype ι]
   {ψ : EuclideanSpace ℂ Ω} {τ : ι → Ω → Ω} {c q m : ℝ}
 
-/-- Converting sensitivity counts into a bound for an averaged
-squared difference. Here q bounds the fraction of translates which
-can change, and m bounds the expected number of sensitive inputs for
-each individual translate. -/
+/-- Let a flip change `B_i` by at most `c`. Let `q` bound, for every flip and configuration, the
+fraction of the indices `i` for which `B_i` changes, and let `m` bound, for every `i`, the
+expected number of flips that change `B_i`, in the probability `|ψ|²`. Then
+`∑_{a,x} |ψ(x)|² (E_i |B_i(τ_a x) - B_i(x)|)² ≤ c² q m`. -/
 theorem response_le_of_sensitive {I : Type*} [Fintype I] [Nonempty I]
     (B : I → Ω → ℂ) (hq : 0 ≤ q)
     (hchange : ∀ i a x, ‖B i (τ a x) - B i x‖ ≤ c)
@@ -62,7 +84,7 @@ theorem response_le_of_sensitive {I : Type*} [Fintype I] [Nonempty I]
 variable {N n : ℕ} [NeZero N] {B : ZMod N → ZMod N → Ω → ℂ}
 
 omit [Fintype Ω] in
-/-- Average of a translated family over a spatial square of side n. -/
+/-- The average of the functions `B_{j+u₁, k+u₂}` over the square `0 ≤ u₁, u₂ < n`. -/
 def spatialWindow (n : ℕ) (B : ZMod N → ZMod N → Ω → ℂ)
     (j k : ZMod N) (x : Ω) : ℂ :=
   𝔼 u ∈ range n ×ˢ range n, B (j + u.1) (k + u.2) x
@@ -83,6 +105,8 @@ private theorem difference_interval (n : ℕ) (f : ZMod N → ℂ) (hf : ∀ i, 
     unfold g; linarith only [hf (j + n), hf (j + (0 : ℕ))])) (Nat.cast_nonneg _)
 
 omit [Fintype Ω] [NeZero N] in
+/-- If `|B_{jk}| ≤ 1`, the average over a square of side `n` changes by at most `2/n` under a unit
+translation in the first direction. -/
 theorem difference_window₁ (hn : 0 < n) (hb : ∀ j k x, ‖B j k x‖ ≤ 1) (j k x) :
     ‖spatialWindow n B (j + 1) k x - spatialWindow n B j k x‖ ≤ 2 / n := by
   rw [spatialWindow, spatialWindow, expect_product, expect_product,
@@ -93,6 +117,8 @@ theorem difference_window₁ (hn : 0 < n) (hb : ∀ j k x, ‖B j k x‖ ≤ 1) 
       difference_interval n (fun i ↦ B i (k + l) x) (fun _ ↦ hb _ _ _) j)
 
 omit [Fintype Ω] [NeZero N] in
+/-- If `|B_{jk}| ≤ 1`, the average over a square of side `n` changes by at most `2/n` under a unit
+translation in the second direction. -/
 theorem difference_window₂ (hn : 0 < n) (hb : ∀ j k x, ‖B j k x‖ ≤ 1) (j k x) :
     ‖spatialWindow n B j (k + 1) x - spatialWindow n B j k x‖ ≤ 2 / n := by
   rw [spatialWindow, spatialWindow, expect_product, expect_product, ← expect_sub_distrib]
@@ -118,8 +144,8 @@ private theorem mean_window_change (hn : 0 < n) (x y : Ω) :
       refine Fintype.expect_equiv (Equiv.addRight (u.1 : ZMod N)) _ _ fun j ↦ ?_
       exact Fintype.expect_equiv (Equiv.addRight (u.2 : ZMod N)) _ _ fun k ↦ rfl
 
-/-- Both smoothing over a window and taking the Fourier coefficient
-contract the averaged change under a flip. -/
+/-- If `∑_{a,x} |ψ(x)|² (E_{jk} |B_{jk}(τ_a x) - B_{jk}(x)|)² ≤ e`, then each Fourier mode `f` of
+the averages over squares satisfies `∑_{a,x} |ψ(x)|² |f(τ_a x) - f(x)|² ≤ e`. -/
 theorem planeMode_window_response (hn : 0 < n) (p : ZMod N × ZMod N) {e : ℝ}
     (h : ∑ a, ∑ x, ‖ψ x‖ ^ 2 * (𝔼 j, 𝔼 k, ‖B j k (τ a x) - B j k x‖) ^ 2 ≤ e) :
     let f := planeMode (spatialWindow n B) p
@@ -143,6 +169,8 @@ theorem window_translate₂ (n : ℕ) (h : ∀ j k x, B j k (S x) = B j (k + 1) 
   unfold spatialWindow
   exact expect_congr rfl fun u _ ↦ by rw [h, add_right_comm]
 
+/-- If `ψ` is invariant under `T`, which permutes the family `A_j`, a lower bound `d` for
+`‖A_0 ψ‖²` holds for all `‖A_j ψ‖²`. -/
 theorem ordered_shift {A : ZMod N → Ω → ℂ}
     (ht : ∀ x, ψ (T x) = ψ x) (h : ∀ j x, A j (T x) = A (j + 1) x)
     (ho : d ≤ ‖trial ψ (A 0)‖ ^ 2) (j : ZMod N) : d ≤ ‖trial ψ (A j)‖ ^ 2 := by
@@ -155,8 +183,10 @@ theorem ordered_shift {A : ZMod N → Ω → ℂ}
     rw [norm_trial_sq, norm_trial_sq, Nat.cast_succ]
     exact (Fintype.sum_equiv T _ _ (fun x ↦ by rw [ht, h])).symm
 
-/-- Order on a large square and boundedness of the local test give
-one Fourier coefficient of appreciable size. -/
+/-- Let `ψ` be a unit vector invariant under both translations, `|B_{jk}| ≤ 1`,
+`‖(spatialWindow n B)_{00} ψ‖² ≥ d`, `0 < R ≤ N` and `R² ≤ d n² / 64`. Then there is a pair `p` of
+momenta in `shortArc N R` for which the mode of `spatialWindow n B` has
+`‖f_p ψ‖² ≥ d R² / (32 N²)`. -/
 theorem exists_ordered_mode (hn : 0 < n) (hR : 0 < R) (hN : R ≤ N)
     (hsep : (R : ℝ) ^ 2 ≤ d * (n : ℝ) ^ 2 / 64)
     (hu : ‖ψ‖ = 1) (ht : ∀ x, ψ (T x) = ψ x) (hs : ∀ x, ψ (S x) = ψ x)

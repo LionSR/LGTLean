@@ -7,20 +7,38 @@ import LGTLean.Examples.Z2Square.ChargeMeans
 import LGTLean.Examples.Z2Square.PlaneLoops
 
 /-!
-# Distant static charges do not matter
+# The influence of distant static charges on the lowest states
 
-`H = κ Σ_e (1 - X_e) - 2|β| Σ_p W_p - J Σ_v A_v` for parameters at which the finite criterion holds.
-Let `ψ` and `ψ'` be lowest states with static charges `s`, `s'` on two tori
-(`LGT.Z2.IsLowestChargeState`). **If the charges agree in the box `|x_μ| ≤ m`, the means of the
-products of `Z_e` and `X_e` with links in the box `|x_μ| ≤ r` differ by at most
-`C (2 r + 3)⁴ e^{-κ (m - r - 1)}`** (`LGT.Z2.exists_inner_sub_le`). `C` and `κ > 0` do not depend on
-the tori, the charges, their number, the class of the 't Hooft loops, or `J`.
+Consider `H = κ Σ_e (1 - X_e) - 2|β| Σ_p W_p - J Σ_v A_v` on the states of the links of the
+`L × L` torus, where `A_v` is the product of the `X_e` at the vertex `v`. The operators `A_v`
+commute with `H`, and a distribution `s` of static charges is a choice of the eigenvalues
+`A_v = s_v = ±1`. Let the finite criterion for the exponential decay of the correlations of the
+dual Ising model hold (`LGT.GroupElement.HasFiniteCriterion`), as it does below the critical point
+of the `ℤ₂` gauge theory. Let `ψ` and `ψ'` be normalized states of lowest energy with static charges
+`s` and `s'` on two tori that are large, also compared with `m`. If the charges agree in the box
+`|x_μ| ≤ m`, the means in `ψ` and `ψ'` of every product `Π_{e ∈ G} Z_e Π_{e ∈ F} X_e` with links in
+the box `|x_μ| ≤ r < m` differ by at most
 
-*Proof.* If the set of the `Z_e` is not closed, both means are zero. Otherwise it is the boundary of
-a set of plaquettes (`LGT.Z2.exists_plaquettes`), and the means are convex combinations of means in
-Ising models with signs on the dual lattice (`LGT.Z2.IsLowestChargeEnergy.exists_weights`). The
-products of these signs around the dual plaquettes are the charges
-(`LGT.Z2.plaquetteProduct_dualSigns`), so `LGT.Ising.exists_two_tori_le` applies.
+`C (2r + 3)⁴ e^{-c (m - r - 1)}`.
+
+The constants `C` and `c > 0` do not depend on the tori, the charges and their number, the values
+of the 't Hooft loops, or `J`.
+
+If some vertex meets an odd number of links of `G`, both means are zero. Otherwise `G` is the
+boundary of a set of plaquettes (`LGT.Z2.exists_plaquettes`), and the means are convex
+combinations of means in Ising models with signs of the couplings on the dual lattice
+(`LGT.Z2.IsLowestChargeEnergy.exists_weights`). The products of these signs around the dual
+plaquettes are the charges (`LGT.Z2.plaquetteProduct_dualSigns`), and
+`LGT.Ising.exists_two_tori_le` applies.
+
+## Main definitions
+
+* `LGT.Z2.IsLowestChargeState`: a state of lowest energy with given static charges.
+* `LGT.Z2.HasSignedMeans`: states whose means are those of Ising models with signs.
+
+## Main results
+
+* `LGT.Z2.exists_inner_sub_le_of_hasSignedMeans`, `LGT.Z2.exists_inner_sub_le`.
 -/
 
 open Filter Finset ManyBody Matrix Topology
@@ -67,6 +85,7 @@ local notation "𝒞" => ((ZMod L × ZMod L) × Bool → ℤˣ)
 
 theorem intCast_centred (x : ZMod L) : ((centred L x : ℤ) : ZMod L) = x := ZMod.coe_valMinAbs x
 
+/-- A set of plaquettes in a box of the plane, placed on the dual lattice of a large torus. -/
 theorem map_boxDualVertices {m r : ℕ} (hrm : r ≤ m)
     (hι : Function.Injective (boxPoint L : BoxVertex m → _)) {S : Finset (ZMod L × ZMod L)}
     {S₀ : Finset (ℤ × ℤ)} (hS₀ : S₀ ⊆ boxVertices r) (hS : S.map (torusVertex L) = S₀) :
@@ -97,12 +116,16 @@ theorem map_boxDualVertices {m r : ℕ} (hrm : r ≤ m)
       · exact intCast_centred q.1
       · exact intCast_centred q.2
 
+/-- The dual link of the vertical link that starts at `(a, b)`. -/
 theorem dualLinkEquiv_true (a b : ZMod L) :
     dualLinkEquiv ((a, b), true) = (![a - 1, b], 0) := rfl
 
+/-- The dual link of the horizontal link that starts at `(a, b)`. -/
 theorem dualLinkEquiv_false (a b : ZMod L) :
     dualLinkEquiv ((a, b), false) = (![a, b - 1], 1) := rfl
 
+/-- The position on the torus of a link of the box on the dual lattice, in terms of the link that
+it crosses. -/
 theorem boxLinkPoint_eq {m : ℕ} (e : BoxLink m) :
     (boxLinkPoint L e : (Fin 2 → ZMod L) × Fin 2) = dualLinkEquiv
       ((((dualBoxLink e).1.1 : ZMod L), ((dualBoxLink e).1.2 : ZMod L)), (dualBoxLink e).2) := by
@@ -126,6 +149,8 @@ theorem boxLinkPoint_eq {m : ℕ} (e : BoxLink m) :
     · change ((p.1 1 : ℤ) : ZMod L) = ((p.1 1 + 1 : ℤ) : ZMod L) - 1
       push_cast; ring
 
+/-- Every link that starts in the box of size `r` crosses a link of the box of size `m ≥ r + 1` on
+the dual lattice. -/
 theorem exists_dualBoxLink_eq {m r : ℕ} (hrm : r + 1 ≤ m) {e : 𝔼} (he : e.1 ∈ boxVertices r) :
     ∃ e' : BoxLink m, dualBoxLink e' = e := by
   have hfin : ∀ μ : Fin 2, μ = 0 ∨ μ = 1 := by decide
@@ -155,6 +180,8 @@ theorem mem_dualLinks {F : Finset ((ZMod L × ZMod L) × Bool)} {v : (Fin 2 → 
   rw [dualLinks, Finset.mem_map]
   exact Iff.rfl
 
+/-- The dual links of a set of links in a box of the plane, placed on the dual lattice of a large
+torus. -/
 theorem map_boxDualLinks {m r : ℕ} (hrm : r + 1 ≤ m)
     (hφ : Function.Injective (boxLinkPoint L : BoxLink m → _))
     {F : Finset ((ZMod L × ZMod L) × Bool)} {F₀ : Finset 𝔼} (hF₀ : ∀ e ∈ F₀, e.1 ∈ boxVertices r)
@@ -180,6 +207,7 @@ theorem map_boxDualLinks {m r : ℕ} (hrm : r + 1 ≤ m)
     have h3 : boxLinkPoint L e = dualLinkEquiv q := by rw [boxLinkPoint_eq, he, hcast]
     exact Finset.mem_map.2 ⟨e, h2, h3.trans hqv⟩
 
+/-- The dual links of links in the box of size `r` have their ends in the box of size `r + 1`. -/
 theorem boxDualLinks_near {m r : ℕ} {F₀ : Finset 𝔼} (hF₀ : ∀ e ∈ F₀, e.1 ∈ boxVertices r) :
     ∀ e ∈ boxDualLinks m F₀, ∀ μ,
       ((boxSrc e).1 μ).natAbs ≤ r + 1 ∧ ((boxDst e).1 μ).natAbs ≤ r + 1 := by
@@ -266,6 +294,7 @@ theorem exists_map_torusLink {r : ℕ} (hL : 2 * r < L) {F₀ : Finset 𝔼}
     exact mem_torusWindow L (by omega) (by omega))
   exact ⟨F, hF.symm⟩
 
+/-- The vertices of the plane in a box are vertices of every large torus. -/
 theorem exists_map_torusVertex {r : ℕ} (hL : 2 * r < L) {S₀ : Finset (ℤ × ℤ)}
     (hS₀ : S₀ ⊆ boxVertices r) :
     ∃ S : Finset (ZMod L × ZMod L), S.map (torusVertex L) = S₀ := by
@@ -279,8 +308,8 @@ variable (L) in
 /-- **States whose means are those of Ising models with signs**: `ψ` has the charges `s` and the
 norm one, and the means of the products of plaquettes and of `X_e` are convex combinations of those
 in ground states of the dual Ising model, with signs that have the products `s` around the dual
-plaquettes. The lowest states with the charges `s` are of this kind, and the lowest states in each
-of the four classes. -/
+plaquettes. For `b > 0` the lowest states with the charges `s` are of this kind, and the lowest
+states in each of the four classes. -/
 structure HasSignedMeans (κ b : ℝ) (s : ZMod L × ZMod L → ℤˣ) (ψ : 𝓗) : Prop where
   /-- The charges. -/
   mem : ψ ∈ chargeSpace L s
@@ -294,6 +323,8 @@ structure HasSignedMeans (κ b : ℝ) (s : ZMod L × ZMod L → ℤˣ) (ψ : �
         stateInner L ψ (localProduct G F ψ) = ∑ w, (p w : ℂ) *
           signedLoopMean torusSrc torusDst (dualSigns (j w)) κ b (dualVertices S) (dualLinks F)
 
+/-- The states of lowest energy with given static charges have means given by Ising models with
+signs. -/
 theorem IsLowestChargeState.hasSignedMeans {κ b J : ℝ} (hb : 0 < b) {s : ZMod L × ZMod L → ℤˣ}
     {ψ : 𝓗} (h : IsLowestChargeState L κ b J s ψ) : HasSignedMeans L κ b s ψ := by
   obtain ⟨E, hE, hψE⟩ := h.energy
@@ -405,7 +436,11 @@ theorem exists_inner_sub_le_of_hasSignedMeans {a β : ℝ} (ha : 0 ≤ a) (hβ :
     rw [h2 L hm s ψ hψ, h2 L' hm' s' ψ' hψ', sub_zero, norm_zero]
     positivity
 
-/-- **The influence of distant charges on the lowest states**, for all values of `J`. -/
+/-- Let the finite criterion hold at `(a, β)`, `a ≥ 0`, `β < 0`. There are `C` and `c > 0` such
+that for states of lowest energy with static charges on two large tori, of sides at least `2m + 5`,
+whose charges agree in the box of size `m`, the means of every product
+`Π_{e ∈ G} Z_e Π_{e ∈ F} X_e` with links in the box of size `r < m` differ by at most
+`C (2r + 3)⁴ e^{-c (m - r - 1)}`, for all values of `J`. -/
 theorem exists_inner_sub_le {a β : ℝ} (ha : 0 ≤ a) (hβ : β < 0) (h : HasFiniteCriterion a β) :
     ∃ (C κ : ℝ) (L₀ : ℕ), 0 < C ∧ 0 < κ ∧ ∀ (L L' : ℕ) [NeZero L] [NeZero L'], L₀ ≤ L → L₀ ≤ L' →
       ∀ (m r : ℕ), 2 * m + 5 ≤ L → 2 * m + 5 ≤ L' → r + 1 ≤ m → ∀ (J J' : ℝ)

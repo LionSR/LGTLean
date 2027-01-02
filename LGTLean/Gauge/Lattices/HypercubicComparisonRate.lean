@@ -7,13 +7,29 @@ import LGTLean.Gauge.Lattices.HypercubicInternalSpectrum
 import Mathlib.Analysis.SpecialFunctions.Complex.CircleAddChar
 
 /-!
-# The leading coefficient in the torus comparison
+# The optimal constant in a comparison of plaquette fields on a torus
 
-Give a single coordinate a nontrivial phase `z` and put this phase on
-exactly the plaquette planes containing that coordinate. The angular
-variation and the incidence deficit have the same factor `‖1-z‖²`.
-Their quotient forces the leading constant `1/4`, even on a fixed torus
-and with all the internal labels coupled.
+Let `v` be a field on the pairs `μ < ν` of directions with internal labels in a finite set `R`, and
+`χ` a character of `(ℤ/L)^D` with the momentum `k`. Let `N_χ(v)` (`internalNeighbourForm` for the
+function `z ↦ χ(-z)`) be the sum of `|v_{q,i} - χ(-z) v_{q',j}|²` over all labels and all plaquettes
+`(z, q)`, `(0, q')` that are equal or have a common link. `plaquetteComparisonConstants L D R` is
+the set of the numbers `C` such that for all `χ` and `v`
+
+    (∑_μ (1 - cos k_μ)) ‖v‖² + ∑_{a,b} |v_a - v_b|² ≤ C · N_χ(v).
+
+For `L, D ≥ 3` and nonempty `R` the least such constant lies between `(D - 2)/4` and `D/4`,
+uniformly in `L` and `R`, so that it is `D/4 (1 + o(1))` as `D → ∞`. The upper bound comes from
+`LGT.energy_le_waveDeficit`. For the lower bound one takes a character that is nontrivial in one
+direction, with the phase `z`, and the field that is `z` on the planes containing this direction and
+`1` on the others.
+
+## Main definitions
+
+* `LGT.plaquetteComparisonConstants`.
+
+## Main results
+
+* `LGT.plaquetteComparisonConstants_bounds`, `LGT.tendsto_plaquetteComparisonConstants`.
 -/
 
 open Matrix Finset ManyBody
@@ -132,9 +148,10 @@ private theorem one_phase_deficit (μ : Fin D) {z : ℂ} (hz : ‖z‖ = 1)
   linear_combination 4 * ((D : ℝ) - 1) *
     two_mul_card_pairIndex_real (show 1 ≤ D from Nat.zero_lt_of_lt μ.isLt)
 
-/-- Constants valid simultaneously for every torus character and every
-plaquette field with internal labels in `R`. The comparison controls the
-phase cost plus the full pairwise variation. -/
+/-- The numbers `C` with `(∑_μ (1 - cos k_μ)) ‖v‖² + ∑_{a,b} |v_a - v_b|² ≤ C · N_χ(v)` for every
+character `χ` of the torus, with the momentum `k`, and every field `v` on the pairs of directions
+with labels in `R`. Here `N_χ(v)` is the sum of `|v_{q,i} - χ(-z) v_{q',j}|²` over the pairs of
+plaquettes `(z, q)`, `(0, q')` that are equal or have a common link, and over the labels. -/
 def plaquetteComparisonConstants (L D : ℕ) [NeZero L] (R : Type*) [Fintype R] : Set ℝ :=
   {C | ∀ (χ : AddChar (Fin D → ZMod L) ℂ) (k : Fin D → ℝ),
     (∀ i, χ (Pi.single i 1) = Complex.exp (Complex.I * k i)) →
@@ -146,14 +163,14 @@ section Bounds
 
 variable [NeZero L] {R : Type*} [Fintype R]
 
-/-- The upper estimate is uniform in the torus length and the label space. -/
+/-- For `L ≥ 3` the number `D/4` is an admissible constant, for every finite set of labels. -/
 theorem quarter_mem_plaquetteComparisonConstants (hL : 3 ≤ L) :
     (D : ℝ) / 4 ∈ plaquetteComparisonConstants L D R := by
   have : Fact (1 < L) := ⟨by omega⟩
   exact fun _ _ hk v ↦ sum_le_internalNeighbourForm_character hL hk v
 
-/-- Testing just one direction on just one character forces linear
-dimension dependence. This uses a constant field on each internal fibre. -/
+/-- For `L, D ≥ 3` and a nonempty set of labels every admissible constant is at least
+`(D - 1)(D - 2) / (2 (2D - 3))`. -/
 theorem plaquetteComparisonConstants_lower [Nonempty R] (hL : 3 ≤ L) (hD : 3 ≤ D)
     {C : ℝ} (hC : C ∈ plaquetteComparisonConstants L D R) :
     ((D : ℝ) - 1) * (D - 2) / (2 * (2 * D - 3)) ≤ C := by
@@ -193,8 +210,8 @@ theorem plaquetteComparisonConstants_lower [Nonempty R] (hL : 3 ≤ L) (hD : 3 �
   apply le_of_mul_le_mul_right _ hp
   linarith only [ht]
 
-/-- The optimal constant lies within half a unit of `D/4`, uniformly
-over all nonempty finite label spaces and all side lengths at least three. -/
+/-- For `L, D ≥ 3` and a nonempty set of labels the least admissible constant lies between
+`(D - 2)/4` and `D/4`. -/
 theorem plaquetteComparisonConstants_bounds [Nonempty R] (hL : 3 ≤ L) (hD : 3 ≤ D) :
     (D - 2 : ℝ) / 4 ≤ sInf (plaquetteComparisonConstants L D R) ∧
       sInf (plaquetteComparisonConstants L D R) ≤ D / (4 : ℝ) := by
@@ -211,8 +228,8 @@ end Bounds
 
 open Filter Topology
 
-/-- The sharp leading coefficient is `1/4` even if the torus and the
-number of internal labels change with the dimension. -/
+/-- The least admissible constant divided by `D` tends to `1/4` as `D → ∞`, where the side `l d ≥ 3`
+and the nonempty finite set of labels `R d` may depend on the dimension in any way. -/
 theorem tendsto_plaquetteComparisonConstants (l : ℕ → ℕ) [∀ d, NeZero (l d)]
     (hl : ∀ d, 3 ≤ l d) (R : ℕ → Type*) [∀ d, Fintype (R d)] [∀ d, Nonempty (R d)] :
     Tendsto (fun d ↦ sInf (plaquetteComparisonConstants (l d) d (R d)) / (d : ℝ))

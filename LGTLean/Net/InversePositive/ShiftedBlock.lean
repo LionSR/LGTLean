@@ -6,12 +6,27 @@ Authors: LGTLean contributors
 import LGTLean.Net.InversePositive.Energy
 
 /-!
-# A boundary test for multiplicity at most two
+# Eigenvectors of a product determined by two boundary values
 
-Remove the last row and the first column of each factor. If both
-remaining square blocks have energy strictly below minus `r`, an
-eigenvector of the product at magnitude at most `r²` is determined
-by one boundary entry at each stage of the product.
+For a real matrix `A` of order `n + 1` let `shifted A` be the `n × n` matrix obtained by deleting
+the last row and the first column. Suppose that `M = shifted A` satisfies
+`2 (r + M i i) + ∑ j ≠ i, |M i j + M j i| < 0` for every `i` (`NegativeEnergy M r`), with `r ≥ 0`,
+so that its symmetric part is smaller than `-r`, and suppose the same for `shifted B`. If `x 0 = 0`
+and `x ≠ 0`, then
+
+  `‖A x‖ > r ‖x‖`,
+
+since `∑ i < n, (A x) i * x (i+1) < -r ‖x‖²`; the same holds for `B`. Hence an eigenvector `x` of
+`A * B` at a real eigenvalue `l` with `|l| ≤ r²` vanishes if `x 0 = 0` and `(B x) 0 = 0`
+(`boundary_zero`). In particular the eigenspaces at such `l` have dimension at most two.
+
+## Main definitions
+
+* `ManyBody.InversePositive.shifted`.
+
+## Main results
+
+* `ManyBody.InversePositive.NegativeEnergy.expand`, `ManyBody.InversePositive.boundary_zero`.
 -/
 
 open Matrix Finset
@@ -23,15 +38,19 @@ namespace ManyBody.InversePositive
 variable {n : ℕ} {A B : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ}
   {x : Fin (n + 1) → ℝ} {y : Fin n → ℝ} {r : ℝ}
 
-/-- Delete the last row and first column. -/
+/-- The matrix `A` without its last row and its first column. -/
 def shifted (A : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ) : Matrix (Fin n) (Fin n) ℝ :=
   A.submatrix Fin.castSucc Fin.succ
 
+/-- If `x 0 = 0`, the matrix `shifted A` maps the other coordinates of `x` to all coordinates of
+`A x` but the last. -/
 theorem shifted_apply (A : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ) (hx : x 0 = 0)
     (i : Fin n) : (shifted A *ᵥ (fun j ↦ x j.succ)) i = (A *ᵥ x) i.castSucc := by
   simp only [mulVec, dotProduct, shifted, submatrix_apply]
   rw [Fin.sum_univ_succ (n := n) (fun j ↦ A i.castSucc j * x j), hx, mul_zero, zero_add]
 
+/-- If `shifted A` satisfies `NegativeEnergy` with `r ≥ 0`, and `x ≠ 0` has `x 0 = 0`, then
+`r² ‖x‖² < ‖A x‖²`. -/
 theorem NegativeEnergy.expand (h : NegativeEnergy (shifted A) r)
     (hr : 0 ≤ r) (hx : x 0 = 0) (hn : x ≠ 0) :
     r ^ 2 * (∑ i, x i ^ 2) < ∑ i, (A *ᵥ x) i ^ 2 := by
@@ -62,6 +81,8 @@ theorem NegativeEnergy.expand (h : NegativeEnergy (shifted A) r)
   rw [Fin.sum_univ_castSucc (n := n) (fun i ↦ (A *ᵥ x) i ^ 2)]
   exact le_add_of_nonneg_right (sq_nonneg _)
 
+/-- If `shifted A` and `shifted B` satisfy `NegativeEnergy` with `r ≥ 0` and `|l| ≤ r²`, an
+eigenvector `x` of `A * B` at `l` with `x 0 = 0` and `(B x) 0 = 0` vanishes. -/
 theorem boundary_zero (hA : NegativeEnergy (shifted A) r) (hB : NegativeEnergy (shifted B) r)
     (hr : 0 ≤ r) {l : ℝ} (hl : |l| ≤ r ^ 2) (hx : x 0 = 0) (hy : (B *ᵥ x) 0 = 0)
     (he : (A * B) *ᵥ x = l • x) : x = 0 := by

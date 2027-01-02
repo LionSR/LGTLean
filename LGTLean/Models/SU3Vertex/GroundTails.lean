@@ -7,12 +7,32 @@ import LGTLean.Models.SU3Vertex.GroundConcavity
 import LGTLean.Net.LogConcavity.Tails
 
 /-!
-# Length-dependent curvature and a Gaussian tail
+# Gaussian tails of the coefficients of the zero eigenvector
 
-At least one factor of each residual triple vanishes. Its
-contribution alone gives a uniform ratio bound depending only
-on the number of complete circuits, regardless of the remaining
-five nonnegative parameters.
+## Setting
+
+A loop chain `Q : LoopChain` is a pair of triples `x = Q.x`, `y = Q.y` in `ℕ³`, each with a zero
+entry. With a length `n` and an excess `t` it describes a sector of the trivalent `SU(3)` vertex of
+dimension `n + 1`, with the basis of naive kets `k_j`, `0 ≤ j ≤ n`, whose link quanta are
+`X = x + j` (`rise Q.x j`) on the links `12, 20, 01` between the legs `0, 1, 2`, and
+`Y = y + n - j` on the links `21, 02, 10`, and in which the determinant creator of one species
+occurs `t` times.
+
+On the sector of dimension `d = n + 2`, the zero eigenvector of the seventh Casimir operator is
+`Σ_i (-1)^i z_i k_i` with `z_i > 0` (`Q.amplitude n t i`).
+
+## Main results
+
+* `LGT.SU3Vertex.LoopChart.LoopChain.curvature`: `exp(2/(d + 1)) z_i z_{i+2} ≤ z_{i+1}²` for
+  `0 ≤ i < n`.
+* `LGT.SU3Vertex.LoopChart.LoopChain.ground_tail`: if `z_m` is a maximum, then
+
+    Σ_{|i - m| > k} z_i ≤ exp(-k(k + 1)/(d + 1)) Σ_i z_i.
+
+The bounds depend only on `d`, not on `x`, `y`, `t`. For the first, log-concavity holds with the
+additional factors `V(x + j + 1) / V(x + j)`, `j = i + 1`, and the analogue for `y`, where
+`V(x + j) = (x₀ + j)(x₁ + j)(x₂ + j)`. An entry of `x` is zero, which alone contributes the factor
+`(j + 1)/j`, and one of the two distances `i + 1`, `n - i` is at most `(n + 1)/2`.
 -/
 
 open MvPolynomial
@@ -28,7 +48,7 @@ variable (Q : LoopChain) (s : Bool) (n t : ℕ)
 
 open ManyBody.LogConcavity
 
-/-- A single zero residual count supplies this factor. -/
+/-- If an entry of `x` is zero, then `(j + 1) V(x + j) ≤ j V(x + j + 1)`. -/
 theorem volAt_step (x : Fin 3 → ℕ) (hz : ∃ i, x i = 0) (j : ℕ) :
     ((j : ℝ) + 1) * volAt x j ≤ j * volAt x (j + 1) := by
   obtain ⟨i, hi⟩ := hz
@@ -39,6 +59,7 @@ theorem volAt_step (x : Fin 3 → ℕ) (hz : ∃ i, x i = 0) (j : ℕ) :
     simp only [volAt, volume, counts, rise, h, zero_add, Nat.cast_add, Nat.cast_one] <;>
     ring_nf <;> positivity
 
+/-- `exp(2/(N + 2)) j ≤ j + 1` for `2j ≤ N`. -/
 private theorem exp_factor {N j : ℕ} (hj : 2 * j ≤ N) :
     Real.exp (2 * (1 / ((N : ℝ) + 2))) * j ≤ (j : ℝ) + 1 := by
   let a := 2 * (1 / ((N : ℝ) + 2))
@@ -55,7 +76,8 @@ private theorem exp_factor {N j : ℕ} (hj : 2 * j ≤ N) :
     rw [← mul_assoc]
     exact mul_le_of_le_one_left (by positivity) hm)
 
-/-- Uniform lower bound on the drop of each log ratio. -/
+/-- If an entry of `x` is zero, `j > 0` and `2j ≤ N`, then
+`exp(2/(N + 2)) V(x + j) ≤ V(x + j + 1)`. -/
 theorem volAt_exp (x : Fin 3 → ℕ) (hz : ∃ i, x i = 0) {N j : ℕ}
     (hj : 0 < j) (hle : 2 * j ≤ N) :
     Real.exp (2 * (1 / ((N : ℝ) + 2))) * volAt x j ≤ volAt x (j + 1) := by
@@ -64,6 +86,8 @@ theorem volAt_exp (x : Fin 3 → ℕ) (hz : ∃ i, x i = 0) {N j : ℕ}
   exact (mul_le_mul_of_nonneg_right (exp_factor hle) (volAt_pos x hj).le).trans
     (volAt_step x hz j)
 
+/-- **Uniform log-concavity.** `exp(2/(n + 3)) z_i z_{i+2} ≤ z_{i+1}²` for `i < n`, where `n + 2`
+is the dimension of the sector. -/
 theorem curvature :
     Curvature (n + 1) (1 / ((n + 1 : ℕ) + 2 : ℝ)) (Q.amplitude n t) where
   nonneg := by positivity
@@ -83,9 +107,11 @@ theorem curvature :
       exact (mul_le_mul_of_nonneg_right (volAt_exp Q.y Q.hy hj (N := n + 1) (by omega))
         hp.le).trans hy.le
 
-/-- Total relative error budget from keeping a radius k around a maximum. -/
+/-- The bound `exp(-k(k + 1)/(n + 3))` for the relative weight at distance more than `k` from a
+maximum, on a sector of dimension `n + 2`. -/
 def tailBudget (n k : ℕ) := Real.exp (-(k : ℝ) * (k + 1) / (n + 3))
 
+/-- The bound in the form with the constant `1/((n + 1) + 2)` of `curvature`. -/
 theorem tailBudget_eq (k : ℕ) : Real.exp (-(1 / ((n + 1 : ℕ) + 2 : ℝ)) * k * (k + 1)) =
     tailBudget n k := by
   unfold tailBudget
@@ -93,6 +119,8 @@ theorem tailBudget_eq (k : ℕ) : Real.exp (-(1 / ((n + 1 : ℕ) + 2 : ℝ)) * k
   push_cast
   ring
 
+/-- **Gaussian tail.** If `z_m` is a maximum of `z`, then
+`Σ_{|i - m| > k} z_i ≤ exp(-k(k + 1)/(n + 3)) Σ_i z_i` for every `k`. -/
 theorem ground_tail {m : ℕ} (hm : ManyBody.LogConcavity.Mode (n + 1) (Q.amplitude n t) m) (k : ℕ) :
     ∑ i ∈ (window (n + 1) m k)ᶜ, Q.amplitude n t i ≤
       tailBudget n k * ∑ i : Fin (n + 2), Q.amplitude n t i := by

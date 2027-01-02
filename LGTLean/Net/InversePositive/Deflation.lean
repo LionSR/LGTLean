@@ -6,12 +6,28 @@ Authors: LGTLean contributors
 import LGTLean.Net.InversePositive.DifferenceSpectrum
 
 /-!
-# Exact spectral deflation
+# Removing the smallest eigenvalue of a matrix
 
-Divide by a strictly positive bottom eigenvector before differencing.
-Every other eigenvalue is divided by the bottom eigenvalue. Each
-such eigenspace is carried bijectively onto the corresponding one
-on the shorter chain.
+Let `M` be a real matrix on `n + 1` sites with smallest positive eigenvalue `l`, whose eigenspace is
+spanned by a strictly positive vector `v` (`IsBottom M l v`). Write vectors as `x = v u` and divide
+`M` by `l`. The matrix `M i j v j / (l v i)` has row sums one and acts on the differences of
+neighbouring values of `u` as an `n × n` matrix `N`. For an eigenvector `M x = r x`, the vector
+
+  `project v x = (x (i+1) / v (i+1) - x i / v i)_i`
+
+satisfies `N (project v x) = (r / l) (project v x)`. The map `project v` is injective on the
+eigenspaces of `M` at `r ≠ l`. If one is not an eigenvalue of `N`, every eigenvector of `N` is the
+image of one of `M`. Thus `N` then has the real eigenvalues of `M` other than `l`, divided by `l`,
+and `project v` identifies the eigenspaces. These data are the structure `Deflation M l v N`.
+
+## Main definitions
+
+* `ManyBody.InversePositive.Deflation`, `ManyBody.InversePositive.project`.
+
+## Main results
+
+* `ManyBody.InversePositive.Deflation.map`, `ManyBody.InversePositive.Deflation.injective`,
+  `ManyBody.InversePositive.Deflation.lift`.
 -/
 
 open Matrix Finset
@@ -24,14 +40,19 @@ variable {n : ℕ} {M : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ}
   {N : Matrix (Fin n) (Fin n) ℝ} {v x : Fin (n + 1) → ℝ} {y : Fin n → ℝ}
   {l r : ℝ}
 
-/-- A reduction for which the deleted eigenvalue is absent in the quotient. -/
+/-- The matrix `N` is the action of `M / l` on the differences of the ratios `x / v`, where `v` is
+the positive eigenvector at the smallest positive eigenvalue `l` of `M`, and one is not an
+eigenvalue of `N`. -/
 structure Deflation (M : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ) (l : ℝ)
     (v : Fin (n + 1) → ℝ) (N : Matrix (Fin n) (Fin n) ℝ) : Prop where
+  /-- The number `l` is the smallest positive eigenvalue, with the positive eigenvector `v`. -/
   bottom : IsBottom M l v
+  /-- The matrix `N` is the action on differences. -/
   reduced : N = derivative (normalize M l v v)
+  /-- The number one is not an eigenvalue of `N`. -/
   separate : ∀ y : Fin n → ℝ, y ≠ 0 → N *ᵥ y ≠ y
 
-/-- Consecutive differences of ratios to the bottom eigenvector. -/
+/-- The differences of neighbouring values of `x / v`, as a linear map. -/
 def project (v : Fin (n + 1) → ℝ) :
     (Fin (n + 1) → ℝ) →ₗ[ℝ] (Fin n → ℝ) where
   toFun x := delta n (x / v)
@@ -47,9 +68,11 @@ theorem project_apply (i : Fin n) :
 
 namespace Deflation
 
+/-- The rescaled matrix has row sums one. -/
 theorem one (h : Deflation M l v N) : normalize M l v v *ᵥ 1 = 1 :=
   normalize_one h.bottom.eigen h.bottom.pos h.bottom.strict
 
+/-- The map `project v` takes solutions of `M x = r x` to solutions of `N y = (r / l) y`. -/
 theorem map (h : Deflation M l v N) (he : M *ᵥ x = r • x) :
     N *ᵥ project v x = (r / l) • project v x := by
   have hx : v * (x / v) = x := by
@@ -63,6 +86,7 @@ theorem map (h : Deflation M l v N) (he : M *ᵥ x = r • x) :
   change _ *ᵥ delta n (x / v) = _ • delta n (x / v)
   rw [derivative_delta h.one, hk, map_smul]
 
+/-- A vector `x` with `M x = r x`, `r ≠ l`, and `project v x = 0` vanishes. -/
 theorem injective (h : Deflation M l v N) (hr : r ≠ l) (he : M *ᵥ x = r • x)
     (hz : project v x = 0) : x = 0 := by
   have hx : x = (x / v) 0 • v := by
@@ -74,6 +98,7 @@ theorem injective (h : Deflation M l v N) (hr : r ≠ l) (he : M *ᵥ x = r • 
   exact (smul_eq_zero.mp (show (r - l) • x = 0 by
     rw [sub_smul, ← he, ← he', sub_self])).resolve_left (sub_ne_zero.mpr hr)
 
+/-- Every eigenvector `y` of `N` at `r` is `project v x` for an eigenvector `x` of `M` at `r l`. -/
 theorem lift (h : Deflation M l v N) (hy : y ≠ 0) (he : N *ᵥ y = r • y) :
     ∃ x, project v x = y ∧ M *ᵥ x = (r * l) • x := by
   have hn : r ≠ 1 := fun hr ↦ h.separate y hy (by rw [he, hr, one_smul])

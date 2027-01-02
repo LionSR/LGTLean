@@ -8,12 +8,36 @@ import LGTLean.Examples.IsingBoundary.TorusForm
 import LGTLean.Examples.IsingEvenGap
 
 /-!
-# The periodic Ising matrix in the two bases
+# The periodic Ising matrix in the basis of spin products
 
-The constant subtracted in LGT.Ising.periodicMatrix is included
-explicitly. This identity uses the matrix of the library, for arbitrary
-real couplings and all positive side lengths, including the two tori
-with loops or parallel bonds.
+Let `V = (ℤ/L)²` be the periodic square (`Fin 2 → ZMod L`), with `2L²` bonds joining each `x` to
+`x + e₁` and `x + e₂`. A spin configuration is `U : V → ℤ₂`, with signs `Z_x(U) = sgn (U x) = ±1`.
+The transverse-field Ising Hamiltonian is `H = a ∑_{⟨x,y⟩} (1 − Z_x Z_y) + b ∑_x (1 − X_x)`, where
+`X_x` flips the spin at `x`, `a` is the bond coupling and `b` the transverse field. The library
+works with the real symmetric matrix `M = −H`, `LGT.Ising.periodicMatrix L a b` (by definition
+`twistedMatrix (fun _ ↦ 1) a b`), so the ground states of `H` are the eigenvectors of `M` for its
+largest eigenvalue.
+
+The Fourier transform of a real function `f` of the spins is `amplitude f u = ∑_U chi u U * f U`,
+for subsets `u` of `V` (functions `V → ZMod 2`), where `chi u U = ∏_{u x = 1} Z_x(U)`. Under it
+multiplication by `Z_x Z_y` becomes translation by the pair `pairCharge x y = δ_x + δ_y`, and `X_x`
+becomes multiplication by `(−1)^{u x}`. `squareAction L a b` is the transform of `M + C`, where `C`
+is the constant `squareOffset L a b = 2L²a + L²b`: `(squareAction h) u = a ∑_{⟨x,y⟩} h (u + δ_x +
+δ_y) + b (∑_x (−1)^{u x}) h u`.
+
+Then `squareAction L a b (amplitude f) = amplitude (M f) + squareOffset L a b * amplitude f` for all
+real `a`, `b` and all `L ≥ 1`, including the squares of width one and two, which have loops or
+parallel bonds.
+
+## Main definitions
+
+* `LGT.Ising.Boundary.squareOffset`: the constant `2L²a + L²b`.
+
+## Main results
+
+* `LGT.Ising.Boundary.amplitude_flip`, `LGT.Ising.Boundary.amplitude_pair`: the transforms of a spin
+  flip and of a product of two spins.
+* `LGT.Ising.Boundary.amplitude_intertwine`: the identity above.
 -/
 
 open LGT.GroupElement (sgn)
@@ -49,19 +73,22 @@ private theorem chi_flip (u : 𝕊) (x : 𝕍) (U : 𝕌) :
   unfold c
   rw [flipSpin, Function.update_of_ne (mem_erase.mp hy).1]
 
+/-- Flipping the spin at `x` in the argument multiplies the amplitude at `u` by `(−1)^{u x}`. -/
 theorem amplitude_flip (u : 𝕊) (x : 𝕍) (f : 𝕌 → ℝ) :
     amplitude (fun U ↦ f (flipSpin x U)) u =
       (if u x = 0 then 1 else -1) * amplitude f u := by
   rw [amplitude_apply, ← sum_flipSpin x]
   simp only [flipSpin_flipSpin, chi_flip, amplitude_apply, mul_sum, mul_assoc]
 
+/-- Multiplication by `Z_x Z_y` translates the amplitude by the pair `{x, y}`. -/
 theorem amplitude_pair (u : 𝕊) (x y : 𝕍) (f : 𝕌 → ℝ) :
     amplitude (fun U ↦ sgn (U x) * sgn (U y) * f U) u =
       amplitude f (u + pairCharge x y) := by
   simp only [amplitude_apply, pairCharge, chi_add, chi_single, mul_assoc]
   rfl
 
-/-- The constant term removed from the unshifted spin Hamiltonian. -/
+/-- The constant `2L² a + L² b`, by which `a ∑ Z_x Z_y + b ∑ X_x` differs from the matrix `M = −H`.
+-/
 def squareOffset (L : ℕ) [NeZero L] (a b : ℝ) : ℝ :=
   (∑ _ : (Fin 2 → ZMod L) × Fin 2, a) + ∑ _ : Fin 2 → ZMod L, b
 
@@ -78,6 +105,7 @@ private theorem periodic_add (a b : ℝ) (f : 𝕌 → ℝ) (U : 𝕌) :
         ∑ e, sgn (U (tsrc L 2 e)) * sgn (U (tdst L 2 e)))) * f U + _ = _
   ring
 
+/-- The transform `amplitude` intertwines `M + squareOffset L a b` with `squareAction L a b`. -/
 theorem amplitude_intertwine (a b : ℝ) (f : 𝕌 → ℝ) :
     squareAction L a b (amplitude f) =
       amplitude (periodicMatrix L a b *ᵥ f) + squareOffset L a b • amplitude f := by

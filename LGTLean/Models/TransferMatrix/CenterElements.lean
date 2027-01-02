@@ -9,10 +9,16 @@ import Mathlib.LinearAlgebra.Matrix.Permutation
 /-!
 # The centre of `SU(N)` is finite
 
-A central element of `SU(N)` commutes with every unitary matrix, since a unitary matrix is a
-multiple of an element of `SU(N)`; so it is diagonal, with equal entries, and these are `N`-th roots
-of one (`LGT.TransferMatrix.finite_center`). Hence the central elements have a positive distance
-from each other (`LGT.TransferMatrix.exists_center_separation`).
+Let `z` be a central element of `SU(N)`. Every unitary matrix is a phase times an element of
+`SU(N)`, so `z` commutes with all unitary matrices, in particular with the diagonal and the
+permutation matrices. Hence `z = c · 1`, and `det z = 1` gives `c^N = 1`. So the centre is finite,
+and there is `δ > 0` such that `‖z w⁻¹ - 1‖ ≥ δ` for different central elements `z`, `w`, in the
+Frobenius norm (`dist1`).
+
+## Main results
+
+* `LGT.TransferMatrix.exists_eq_smul_one_of_mem_center`, `LGT.TransferMatrix.finite_center`,
+  `LGT.TransferMatrix.exists_center_separation`
 -/
 
 open Matrix MeasureTheory Set Filter Topology
@@ -57,7 +63,8 @@ theorem commute_of_mem_center [Nonempty n] {z : specialUnitaryGroup n ℂ}
   rw [Matrix.smul_mul, Matrix.mul_smul] at h2
   exact (smul_right_injective _ (inv_ne_zero hc0) h2).symm
 
-/-- **Central elements of `SU(N)` are multiples of one.** -/
+/-- **A central element of `SU(N)` is a multiple `c · 1` of the identity**, with `c^N = 1`, for
+`N ≥ 1`. -/
 theorem exists_eq_smul_one_of_mem_center [Nonempty n] {z : specialUnitaryGroup n ℂ}
     (hz : z ∈ Subgroup.center (specialUnitaryGroup n ℂ)) :
     ∃ c : ℂ, c ^ Fintype.card n = 1 ∧ (z : Matrix n n ℂ) = c • 1 := by
@@ -113,7 +120,8 @@ theorem finite_center : (Subgroup.center (specialUnitaryGroup n ℂ) :
       mul_one, mul_one] at h
     exact Subtype.ext (by rw [h1, h2, h])
 
-/-- **The central elements are separated.** -/
+/-- **The central elements are separated**: there is `δ > 0` with `‖z w⁻¹ - 1‖ ≥ δ` for all
+different central elements `z`, `w` of `SU(N)`. -/
 theorem exists_center_separation : ∃ δ : ℝ, 0 < δ ∧
     ∀ z ∈ Subgroup.center (specialUnitaryGroup n ℂ),
       ∀ w ∈ Subgroup.center (specialUnitaryGroup n ℂ), z ≠ w → δ ≤ dist1 (z * w⁻¹) := by

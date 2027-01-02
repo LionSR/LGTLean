@@ -7,11 +7,27 @@ import LGTLean.Net.SpectralFlow.Adaptive
 import LGTLean.Net.SpectralFlow.Dyadic
 
 /-!
-# Counting positions in the dyadic array
+# The size of a hierarchy of separations
 
-For buffers bounded by `R + S 2^n` at level `n`, the cost per symmetry is at most
-`1 + d + 2R + S l` at height `l`. In particular the largest buffer is paid only once.
-The loss is exponentially small in the number of array positions divided by this cost.
+The hierarchy of level `l` with the separations `D n` has the width `dyadicWidth D l`, defined by
+`w(0) = 1`, `w(n + 1) = 2 w(n) + D n`, and contains `2 ^ l` elements. The associated bound on a
+squared overlap is `dyadicLoss l = (19 / 20) exp (-2 ^ l / 20)`.
+
+Let `D n = d + 2 r_n` with `r_n ≤ R + S 2 ^ n`, `R, S ≥ 0`. Then `w(l) ≤ 2 ^ l (1 + d + 2 R + S l)`.
+Consequently for every `L ≥ 2` there is a level `l` with `2 w(l) ≤ L` and
+
+    dyadicLoss l ≤ exp (-L / (80 (1 + d + 2 R + 2 S (1 + log (1 + L))))).
+
+So the bound is exponential in `L` divided by the cost of one element, `siteCost L d R S`.
+
+## Main definitions
+
+* `ManyBody.SpectralFlow.siteCost`: the number `1 + d + 2 R + 2 S (1 + log (1 + L))`.
+
+## Main results
+
+* `ManyBody.SpectralFlow.dyadicWidth_le`: the bound on the width.
+* `ManyBody.SpectralFlow.exists_dyadic_packing`: the choice of the level for a given length.
 -/
 
 open SpectralFilter
@@ -22,11 +38,13 @@ namespace ManyBody.SpectralFlow
 
 variable {D : ℕ → ℕ} {l d L : ℕ} {R S : ℝ} {r : ℕ → ℕ}
 
+/-- The hierarchy of level `l` has width at least `2 ^ l`. -/
 theorem pow_le_dyadicWidth (D : ℕ → ℕ) (l : ℕ) : 2 ^ l ≤ dyadicWidth D l := by
   induction l with
   | zero => simp [dyadicWidth]
   | succ l ih => rw [dyadicWidth, pow_succ]; omega
 
+/-- Every separation below level `l` is at most the width of level `l`. -/
 theorem le_dyadicWidth (D : ℕ → ℕ) {n l : ℕ} (hn : n < l) : D n ≤ dyadicWidth D l := by
   induction l with
   | zero => omega
@@ -38,6 +56,8 @@ theorem le_dyadicWidth (D : ℕ → ℕ) {n l : ℕ} (hn : n < l) : D n ≤ dyad
     have := ih h
     omega
 
+/-- If `r n ≤ R + S 2 ^ n` with `R ≥ 0`, the hierarchy with the separations `d + 2 r n` has width at
+most `2 ^ l (1 + d + 2 R + S l)`. -/
 theorem dyadicWidth_le (hR : 0 ≤ R) (hr : ∀ n, (r n : ℝ) ≤ R + S * 2 ^ n) (d l : ℕ) :
     (dyadicWidth (fun n ↦ d + 2 * r n) l : ℝ) ≤ 2 ^ l * (1 + d + 2 * R + S * l) := by
   suffices (dyadicWidth (fun n ↦ d + 2 * r n) l : ℝ) + d + 2 * R ≤
@@ -78,7 +98,7 @@ private theorem height_le (hL : 2 * dyadicWidth D l ≤ L) :
   unfold logScale
   linarith [mul_le_mul_of_nonneg_left h2 (Nat.cast_nonneg (α := ℝ) (l + 1))]
 
-/-- Effective cost per symmetry. -/
+/-- The length `1 + d + 2 R + 2 S (1 + log (1 + L))` used per element of the hierarchy. -/
 def siteCost (L d : ℕ) (R S : ℝ) := 1 + (d : ℝ) + 2 * R + 2 * S * logScale L
 
 theorem siteCost_pos (L d : ℕ) (hR : 0 ≤ R) (hS : 0 ≤ S) : 0 < siteCost L d R S := by
@@ -86,7 +106,9 @@ theorem siteCost_pos (L d : ℕ) (hR : 0 ≤ R) (hS : 0 ≤ S) : 0 < siteCost L 
   unfold siteCost
   positivity
 
-/-- **Packing at all scales with an explicit fidelity loss.** -/
+/-- **A hierarchy that fits into a given length.** Let `L ≥ 2`, `R, S ≥ 0` and `r n ≤ R + S 2 ^ n`.
+There is a level `l` such that twice the width of the hierarchy with the separations `d + 2 r n` is
+at most `L`, `r n ≤ L` for `n < l`, and `dyadicLoss l ≤ exp (-L / (80 · siteCost L d R S))`. -/
 theorem exists_dyadic_packing (hL : 2 ≤ L) (hR : 0 ≤ R) (hS : 0 ≤ S)
     (hr : ∀ n, (r n : ℝ) ≤ R + S * 2 ^ n) (d : ℕ) :
     ∃ l, 2 * dyadicWidth (fun n ↦ d + 2 * r n) l ≤ L ∧

@@ -6,12 +6,32 @@ Authors: LGTLean contributors
 import LGTLean.Net.Pentadiagonal.Rates
 
 /-!
-# Elimination at a zero of a first difference
+# Inequalities excluding an equality of two consecutive values
 
-Suppose two consecutive values of the first sequence agree. Eliminate the next
-two differences using the equations and use the preceding rows to estimate the
-same combination in the opposite direction. These elementary inequalities will
-be used in the matrix criterion for the question in arXiv:2407.19181v2, lines 883–885.
+Let two sequences `x`, `y` satisfy coupled five-diagonal difference equations with coefficients `X`
+and `Y` and coupling `μ > 0`, and suppose that `x` has equal values at the positions `i` and
+`i + 1`. Write `x`, `y` for the values at `i` and `f` for the next difference `y (i+1) - y i`. Rows
+`i` and `i + 1` of the first equation and row `i` of the second one give two inequalities
+(`AtZero`):
+
+  `N x + h μ y ≤ b μ f`,  `a_Y f ≤ (s_Y + 2 c_Y) y + μ x`,
+
+where `h = a_X(i+1) - b_X(i)`, `N = a_X(i+1) s_X(i) - b_X(i) s_X(i+1)`, and the other coefficients
+are those of row `i`. Eliminating `f` bounds `y`, and then the combination
+`previous Y i y f = a_Y(i-1) y + b_Y(i-1) f`, by a multiple of `x`. The rows before `i` bound the
+same combination from below. Under the inequalities `Bounds n μ k X Y` on the coefficients the two
+bounds contradict each other, in each of the three cases `i = k`, `i = k + 1` and `i > k + 1`. Only
+the algebra of these inequalities is treated here. They are used in the matrix criterion for the
+question in arXiv:2407.19181v2, lines 883–885.
+
+## Main definitions
+
+* `ManyBody.Pentadiagonal.AtZero`, `ManyBody.Pentadiagonal.previous`.
+
+## Main results
+
+* `ManyBody.Pentadiagonal.AtZero.not_start`, `ManyBody.Pentadiagonal.AtZero.not_next`,
+  `ManyBody.Pentadiagonal.AtZero.not_later`: the three cases.
 -/
 
 namespace ManyBody.Pentadiagonal
@@ -20,16 +40,17 @@ open Test
 
 variable {n : ℕ} {k i : ℤ} {X Y : Rows} {μ x y f : ℝ}
 
-/-- The two inequalities from the rows at and immediately after a zero difference.
-Here `x,y` are the values at the given row and `f` is the next difference of the
-second sequence. -/
+/-- The two inequalities obtained at a position `i` where the first sequence has equal values at
+`i` and `i + 1`. Here `x`, `y` are the values of the two sequences at `i`, and `f` is the next
+difference of the second one. -/
 structure AtZero (X Y : Rows) (i : ℤ) (μ x y f : ℝ) : Prop where
   /-- Eliminate the second forward step in the first equation. -/
   first : N X i * x + h X i * μ * y ≤ (X i).b * μ * f
   /-- Discard the second forward step in the second equation. -/
   second : (Y i).a * f ≤ u Y i * y + μ * x
 
-/-- The combination of the companion sequence from the previous row. -/
+/-- The expression `a y + b f` with the coefficients of row `i - 1` of `Y`, which occurs in the
+equation of this row. -/
 def previous (Y : Rows) (i : ℤ) (y f : ℝ) := (Y (i - 1)).a * y + (Y (i - 1)).b * f
 
 namespace AtZero
@@ -39,6 +60,7 @@ variable (p : AtZero X Y i μ x y f) (xreg : IsRegular n X) (yreg : IsRegular n 
 
 include p xreg yreg hp hi hin
 
+/-- Elimination of `f`: `K μ y ≤ (b μ² - a_Y N) x`. -/
 theorem value :
     K X Y i * μ * y ≤ ((X i).b * μ ^ 2 - (Y i).a * N X i) * x := by
   have ha := yreg.a i (by omega) (by omega)
@@ -49,6 +71,7 @@ theorem value :
 
 include b
 
+/-- The inequalities at a zero difference exclude `x = y > 0`. -/
 theorem not_start (hx : 0 < x) (hxy : x = y) : False := by
   have h₁ := p.value xreg yreg hp hi hin
   rw [← hxy] at h₁
@@ -57,6 +80,7 @@ theorem not_start (hx : 0 < x) (hxy : x = y) : False := by
     (b.N i hi hin)) hx.le
   linarith only [h₁, h₂, h₃]
 
+/-- The upper bound `K μ * previous ≤ (T μ² - U) x`. -/
 theorem previous_le :
     K X Y i * μ * previous Y i y f ≤ (T X Y i * μ ^ 2 - U X Y i) * x := by
   have hy : 0 ≤ u Y i :=
@@ -70,6 +94,7 @@ theorem previous_le :
   linarith only [mul_le_mul_of_nonneg_left h₁ (yreg.a (i - 1) (by omega) (by omega)),
     mul_le_mul_of_nonneg_left h₂ (yreg.b (i - 1) (by omega) (by omega))]
 
+/-- The upper bound `K * previous ≤ T μ x`, for `x > 0`. -/
 theorem previous_weak (hx : 0 < x) :
     K X Y i * previous Y i y f ≤ T X Y i * μ * x := by
   have hy : 0 ≤ u Y i :=
@@ -80,14 +105,17 @@ theorem previous_weak (hx : 0 < x) :
   apply le_of_mul_le_mul_left _ hp
   linarith only [p.previous_le xreg yreg b hp hi hin, mul_nonneg hU hx.le]
 
+/-- The upper bound of `previous Y i y f` contradicts the lower bound
+`a (i-1) x ≤ 2 * previous Y i y f`, for `x > 0` and `i ≥ 1`. -/
 theorem not_next (hi' : 1 ≤ i) (hx : 0 < x)
     (hprev : (X (i - 1)).a * x ≤ 2 * previous Y i y f) : False := by
   have hK := (mul_nonneg hp.le (xreg.b i (by omega) (by omega))).trans (b.K i hi hin).le
   linarith only [mul_le_mul_of_nonneg_left hprev hK, p.previous_weak xreg yreg b hp hi hin hx,
     mul_lt_mul_of_pos_right (b.one i hi' hin) hx]
 
-/-- At later positions, `z` is the coupling times the preceding value of the first
-sequence, and `g` is the preceding difference of the second one. -/
+/-- For `i > k` the inequalities are contradictory if in addition `W μ x ≤ m z + μ² g` and
+`z + diag_Y(i-1) g ≤ previous Y i y f`. In the application `z` is `μ` times the preceding value of
+the first sequence, and `g` is the preceding difference of the second one. -/
 theorem not_later (hi' : 1 ≤ i) (hk : k < i) (hx : 0 < x)
     {z g : ℝ} (hz : 0 ≤ z) (hg : 0 ≤ g)
     (hxprev : W X i * μ * x ≤ m X i * z + μ ^ 2 * g)

@@ -6,11 +6,24 @@ Authors: LGTLean contributors
 import LGTLean.Net.Krylov.RatioError
 
 /-!
-# Local determination of ratios in long chains
+# Exponential decay of the influence of distant coefficients
 
-Two segments may have different lengths and origins. Matching
-coefficients on their common window give identical iterates there
-at the center, even if one segment reaches a free boundary first.
+Let `A` and `B` be two sets of coefficients for the equation
+`x i = (1 + a i / x (i-1)) / (1 + b i * x (i+1))`, on intervals of lengths `n` and `m`
+(`Interaction`). Suppose that around the site `i` of the first and the site `j` of the second the
+coefficients agree at all distances less than `k`, as far as both intervals contain the sites
+(`Agree A B i j k`). Then positive solutions `x`, `y` satisfy
+
+  `|x i - y j| ≤ (31/240)^k * (2/15)`,
+
+and the same for the reciprocals. Indeed the `k`th iterates at `i` and `j` coincide, since the
+update couples only neighbouring sites, and each solution is approximated by its `k`th iterate up
+to `(31/240)^k / 15`. The constants do not depend on `n` and `m`.
+
+## Main results
+
+* `ManyBody.FourTerm.Interaction.Agree.iterate_eq`: equality of the iterates.
+* `ManyBody.FourTerm.Interaction.Agree.stability`: the bound for the solutions.
 -/
 
 open Finset
@@ -24,13 +37,14 @@ namespace Interaction
 variable {n m : ℕ} {A : Interaction n} {B : Interaction m} {i j k : ℕ}
   {x y : ℕ → ℝ}
 
-/-- Compare the weights on a window of radius strictly less than k.
-A weight of zero at a missing position cuts the dependence on it. -/
+/-- The coefficients of `A` at `u` and of `B` at `v` agree whenever `u - i = v - j` has absolute
+value less than `k` and both sites exist. -/
 def Agree (A : Interaction n) (B : Interaction m) (i j k : ℕ) : Prop :=
   ∀ u ≤ n, ∀ v ≤ m, u + j = v + i → u < i + k → i < u + k →
     A.a u = B.a v ∧ A.b u = B.b v
 
-/-- At most `2*k - 1` weight pairs enter the `k`th approximation. -/
+/-- If the coefficients agree at distances less than `k`, the `k`th iterates at the two centres are
+equal. -/
 theorem Agree.iterate_eq (h : Agree A B i j k) (hi : i ≤ n) (hj : j ≤ m) :
     A.iterate k i = B.iterate k j := by
   induction k generalizing i j with
@@ -56,8 +70,8 @@ theorem Agree.iterate_eq (h : Agree A B i j k) (hi : i ≤ n) (hj : j ≤ m) :
         hb, ih he (by omega) (by omega)]
     rw [iterate, iterate, update, update, fraction, fraction, hl, hr]
 
-/-- Changing everything outside a window has exponentially small effect
-on its center, independently of the two chain lengths. -/
+/-- If the coefficients agree at distances less than `k`, positive solutions of the two equations
+differ at the centres by at most `(31/240)^k * (2/15)`, and so do their reciprocals. -/
 theorem Agree.stability (h : Agree A B i j k) (hi : i ≤ n) (hj : j ≤ m)
     (hx : A.Solves x) (hy : B.Solves y) :
     |x i - y j| ≤ (31 / 240) ^ k * (2 / 15) ∧ |(x i)⁻¹ - (y j)⁻¹| ≤ (31 / 240) ^ k * (2 / 15) := by

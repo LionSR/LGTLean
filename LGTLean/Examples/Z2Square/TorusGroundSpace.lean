@@ -10,9 +10,9 @@ import LGTLean.Gauge.Lattices.SquareTorusWindings
 # The four-fold ground-space degeneracy of the toric code on the torus
 
 The pure `ℤ₂` gauge theory on the `L × L` square torus at `κ = 0`, with Hamiltonian
-`-β Σ_p W_p`. Its gauge-invariant ground space for `β ≠ 0` consists of the gauge-invariant states
-fixed by every plaquette operator (`LGT.Z2.toricCode_ground_iff`), and has dimension four for
-every `L ≥ 1`.
+`-β Σ_p W_p`. For `β ≠ 0` the gauge-invariant states of energy `-β L²`, which is the ground energy
+for `β > 0`, are those fixed by every plaquette operator (`LGT.Z2.toricCode_ground_iff`). They form
+a space of dimension four for every `L ≥ 1`.
 
 The proof is the first homology of the torus with `ℤ₂` coefficients, made concrete. A
 configuration of signs on the links is flat when every plaquette holonomy is `1`. Its windings
@@ -20,11 +20,8 @@ are the holonomies along the row `y = 0` and along the column `x = 0`, the two n
 cycles; they are invariant under gauge transformations. A flat configuration with trivial
 windings is a pure gauge: the gauge transformation is the holonomy along the path from the
 origin up the column `x = 0` and then along a row, which closes up around the torus because the
-flatness carries the trivial winding of the row `y = 0` to every row. This integration is
-stated once for a rectangular torus `ZMod w × ZMod h` (`LGT.Z2.torus_exists_eq_mul_of_flat`); it
-mentions no gauge theory and lives, with the windings and the cycles of the torus, in
-`LGTLean/Gauge/Lattices/SquareTorusWindings.lean`; it also serves the checkerboard torus of
-`LGTLean/Examples/PEPS/ToricCodeTorusDimension.lean`. Consequently every flat
+flatness carries the trivial winding of the row `y = 0` to every row
+(`LGT.Z2.torus_exists_eq_mul_of_flat`). Consequently every flat
 configuration is gauge equivalent to exactly one of the four configurations
 `LGT.Z2.windingConfig w`, which carry the sign `w.1` on the horizontal links of the column
 `x = 0` and the sign `w.2` on the vertical links of the row `y = 0`. A gauge-invariant ground
@@ -65,7 +62,7 @@ quantum double of a general finite group is treated in
 * `LGT.Z2.mem_toricCodeGroundSpace_iff` — the ground states are the wave functions supported on
   flat configurations and constant on gauge orbits.
 * `LGT.Z2.finrank_toricCodeGroundSpace`, `LGT.Z2.finrank_physical_inf_eigenspace` — the
-  gauge-invariant ground space of `-β Σ_p W_p` on the torus has dimension four.
+  gauge-invariant eigenspace of `-β Σ_p W_p` for `-β L²` has dimension four, `β ≠ 0`.
 -/
 
 open scoped TensorProduct
@@ -86,6 +83,7 @@ theorem fluxMap_torus (g : (ZMod L × ZMod L) × Bool → ℤˣ) (v : ZMod L × 
     fluxMap (squareTorus L) (squareTorusPlaquettes L) g v = plaquetteSign g v := by
   simp only [fluxMap, holonomy_squarePlaquette, Int.units_inv_eq_self, plaquetteSign]
 
+/-- The plaquette holonomies are multiplicative in the configuration. -/
 theorem plaquetteSign_mul (g g' : (ZMod L × ZMod L) × Bool → ℤˣ) (v : ZMod L × ZMod L) :
     plaquetteSign (g * g') v = plaquetteSign g v * plaquetteSign g' v := by
   rw [← fluxMap_torus, ← fluxMap_torus, ← fluxMap_torus, fluxMap_mul, Pi.mul_apply]
@@ -115,6 +113,7 @@ theorem winding_gaugeAct (k : ZMod L × ZMod L → ℤˣ) (g : (ZMod L × ZMod L
   rw [gaugeAct_eq_mul, winding_mul, winding_gaugeAct_one, one_mul]
 
 omit [NeZero L] in
+/-- The configurations `windingConfig w` are flat. -/
 theorem plaquetteSign_windingConfig (w : ℤˣ × ℤˣ) (v : ZMod L × ZMod L) :
     plaquetteSign (windingConfig w) v = 1 := by
   obtain ⟨a, b⟩ := w
@@ -187,6 +186,8 @@ def toricCodeGroundSpace :
   (system (L := L)).physical ⊓
     ⨅ v, LinearMap.ker ((system (L := L)).wilsonLoop (squarePlaquette v) - 1)
 
+/-- A state is in the gauge-invariant ground space if and only if it is gauge invariant and fixed
+by every plaquette operator. -/
 theorem mem_toricCodeGroundSpace_iff'
     (ψ : StateSpace (ZMod L × ZMod L) ((ZMod L × ZMod L) × Bool)) :
     ψ ∈ toricCodeGroundSpace L ↔ ψ ∈ (system (L := L)).physical ∧
@@ -195,7 +196,8 @@ theorem mem_toricCodeGroundSpace_iff'
     LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
 
 /-- **The ground space of the toric-code limit is the gauge-invariant eigenspace of the ground
-energy** `-β L²` of `-β Σ_p W_p`, for `β ≠ 0`. Source: arXiv:1409.3085v2, lines 601–603. -/
+energy** `-β L²` of `-β Σ_p W_p`, for `β ≠ 0`; it is the lowest energy if `β > 0`. Source:
+arXiv:1409.3085v2, lines 601–603. -/
 theorem toricCodeGroundSpace_eq {β : ℂ} (hβ : β ≠ 0) :
     toricCodeGroundSpace L = (system (L := L)).physical ⊓
       Module.End.eigenspace (couplings (L := L) 0 β).interaction.hamiltonian
@@ -242,6 +244,8 @@ theorem configBasis_repr_equivFun_symm (c : (ZMod L × ZMod L → Unit) ×
     (configBasis _ _).repr ((configBasis _ _).equivFun.symm c) p = c p := by
   rw [← Module.Basis.coord_apply, Module.Basis.coord_equivFun_symm]
 
+/-- For every function `f` of the windings, the state `Σ_{g flat} f(winding g) |g⟩` is in the
+gauge-invariant ground space. -/
 theorem equivFun_symm_groundCoeff_mem (f : ℤˣ × ℤˣ → ℂ) :
     (configBasis _ _).equivFun.symm (groundCoeff (L := L) f) ∈ toricCodeGroundSpace L := by
   rw [mem_toricCodeGroundSpace_iff]
@@ -291,7 +295,7 @@ theorem finrank_toricCodeGroundSpace : Module.finrank ℂ (toricCodeGroundSpace 
     Fintype.card_units_int]
 
 /-- **The four-fold degeneracy of the toric code on the torus**: for `β ≠ 0` the gauge-invariant
-eigenspace of `-β Σ_p W_p` at the ground energy `-β L²` has dimension four. -/
+eigenspace of `-β Σ_p W_p` at the energy `-β L²`, the lowest one if `β > 0`, has dimension four. -/
 theorem finrank_physical_inf_eigenspace {β : ℂ} (hβ : β ≠ 0) :
     Module.finrank ℂ ↥((system (L := L)).physical ⊓
       Module.End.eigenspace (couplings (L := L) 0 β).interaction.hamiltonian
@@ -304,6 +308,8 @@ variable (L) in
 def toricCodeGroundBasis : Module.Basis (ℤˣ × ℤˣ) ℂ (toricCodeGroundSpace L) :=
   (Pi.basisFun ℂ (ℤˣ × ℤˣ)).map (toricCodeGroundEquiv L).symm
 
+/-- The coefficients of the basis state of winding `w`: one at the flat configurations with
+winding `w` and zero otherwise. -/
 theorem configBasis_repr_toricCodeGroundBasis (w : ℤˣ × ℤˣ)
     (p : (ZMod L × ZMod L → Unit) × ((ZMod L × ZMod L) × Bool → ℤˣ)) :
     (configBasis _ _).repr (toricCodeGroundBasis L w : StateSpace (ZMod L × ZMod L)

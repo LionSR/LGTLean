@@ -6,11 +6,27 @@ Authors: LGTLean contributors
 import LGTLean.Net.Visibility.Reject
 
 /-!
-# Averaging the visibility of a changed site
+# Averaging tests for a changed site
 
-If every site is examined at least `m` times, then each nonreference
-configuration fails at least `m` tests. The bound is linear in the
-total mass, regardless of the number of changed sites.
+Let `a` be a configuration in the product basis `Config X` of a system with finite set of sites
+`V`. For a set `S` of sites and a vector `v`, `loss a S v` is the total weight `∑ ‖v x‖ ^ 2` of
+the configurations `x` with `x i ≠ a i` for some `i ∈ S`.
+
+Let `R j`, for `j` in a finite type `I`, be sets of sites such that every site lies in at least
+`m` of them. A configuration `x ≠ a` differs from `a` at some site, so it is counted by at least
+`m` of the tests `loss a (R j)`. Hence, for a vector `v` with `v a = 0`,
+
+    m ‖v‖ ^ 2 ≤ ∑ j, loss a (R j) v.
+
+Now let `v` and `w` be unit vectors with `w a = 0` whose tests are related by
+`loss a (R j) w ≤ loss a (R j) v + δ j`. Since `loss a (R j) v ≤ 1 - ‖v a‖ ^ 2`, one gets
+`m ≤ |I| (1 - ‖v a‖ ^ 2) + ∑ j, δ j`. So if the tests cannot tell `v` from a vector without the
+component `a`, the vector `v` itself has little weight on `a`.
+
+## Main results
+
+* `ManyBody.Visibility.average_lower`: the lower bound for a vector without the component `a`.
+* `ManyBody.Visibility.average`: the comparison of two vectors.
 -/
 
 open Finset Matrix ManyBody.SpectralFlow
@@ -32,6 +48,8 @@ local notation "ℋ" => EuclideanSpace ℂ (Config X)
 variable {R : I → Finset V}
 
 omit [∀ v, DecidableEq (X v)] in
+/-- If every site lies in at least `m` of the sets `R j` and `v a = 0`, then the weights
+`loss a (R j) v` add up to at least `m ‖v‖ ^ 2`. -/
 theorem average_lower (hc : ∀ i, m ≤ (univ.filter fun j ↦ i ∈ R j).card)
     (h : v a = 0) :
     m * ‖v‖ ^ 2 ≤ ∑ j, loss a (R j) v := by
@@ -51,6 +69,9 @@ theorem average_lower (hc : ∀ i, m ≤ (univ.filter fun j ↦ i ∈ R j).card)
   exact mul_le_mul_of_nonneg_right (by exact_mod_cast hh) (sq_nonneg _)
 
 omit [∀ v, DecidableEq (X v)] in
+/-- Let every site lie in at least `m` of the sets `R j`, `j ∈ I`. If `v` and `w` are unit
+vectors, `w a = 0` and `loss a (R j) w ≤ loss a (R j) v + δ j` for every `j`, then
+`m ≤ |I| (1 - ‖v a‖ ^ 2) + ∑ j, δ j`. -/
 theorem average (hc : ∀ i, m ≤ (univ.filter fun j ↦ i ∈ R j).card)
     (hv : ‖v‖ = 1) (hw : ‖w‖ = 1) (ha : w a = 0) (δ : I → ℝ)
     (hd : ∀ j, loss a (R j) w ≤ loss a (R j) v + δ j) :

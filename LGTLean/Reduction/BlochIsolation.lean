@@ -9,12 +9,25 @@ import LGTLean.Reduction.BlochRestVector
 import LGTLean.Reduction.SignedRayleigh
 
 /-!
-# Separation from a state at rest on the torus
+# Lower bounds on eigenvalues above the state at momentum zero
 
-A nonzero momentum costs at least half the first positive Laplacian energy times the
-comparison constant. At zero momentum orthogonality to the chosen state
-forces a zero signed sum of the internal components. If a symmetry gives
-this cancellation at every momentum the bound is independent of the period.
+Let `Φ (x, q)`, `x ∈ (ℤ/L)^D`, `q ∈ Q`, be orthonormal vectors of `ℓ²(X)` on which `H = d + T` acts
+by a Hermitian translation invariant matrix `t`, and let `s : Q → {1, -1}` and `δ ≥ 0`. Suppose that
+at every torus momentum `k` the form of the matrix with the entries `s i s j (blochMatrix t k) i j`
+is at least `(e + δ momentumWeight k) ‖v‖² + δ ∑_{i,j} |v_i - v_j|²`, where
+`momentumWeight k = ∑_μ (1 - cos k_μ)`. Let `w` be an eigenvector of `H` in the span of `Φ` with the
+eigenvalue `e'`.
+
+* If `w` is orthogonal to `∑_{x,i} s i • Φ (x, i)`, then `e' ≥ e + δ (1 - cos (2π/L))`.
+* If for every character the signed sum of the components of `w` vanishes, then `e' ≥ e + 2 |Q| δ`.
+  This holds if `U w = -a w` for a symmetry with `U Φ (x, i) = Φ (x, ρ i)` and `s i a = s (ρ i)`.
+
+At a nonzero momentum the first bound follows from `momentumWeight k ≥ 1 - cos (2π/L)`, and at zero
+from the sum of squares and `1 - cos (2π/L) ≤ 2 ≤ 2 |Q|`.
+
+## Main results
+
+* `LGT.bloch_eigenvalue_separation`, `LGT.sum_blochComponent_eq_zero`.
 -/
 
 open Matrix
@@ -26,6 +39,8 @@ namespace LGT
 
 variable {A Q X : Type*} [Fintype Q] [AddCommGroup A] [Fintype A]
 
+/-- The signed sum of the components of `w` at the trivial character is the scalar product with the
+vector `∑_{x,i} s i • Φ (x, i)`. -/
 theorem sum_blochComponent_one (Φ : A × Q → ℓ²(X, ℂ)) (s : Q → ℝ) (w : ℓ²(X, ℂ)) :
     ∑ i, (s i : ℂ) * blochComponent Φ 1 w i =
       ⟪restVector Φ (fun i ↦ (s i : ℂ)), w⟫_ℂ := by
@@ -33,7 +48,8 @@ theorem sum_blochComponent_one (Φ : A × Q → ℓ²(X, ℂ)) (s : Q → ℝ) (
     inner_smul_left, Complex.conj_ofReal, Fintype.sum_prod_type, Finset.mul_sum]
   exact Finset.sum_comm
 
-/-- Opposite symmetry eigenvalues imply orthogonality at every character. -/
+/-- Let the isometry `U` permute the internal indices of `Φ` by `ρ`, with `s i a = s (ρ i)`. If
+`U w = -a w`, the signed sum of the components of `w` vanishes at every character. -/
 theorem sum_blochComponent_eq_zero {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     {Φ : A × Q → H} {U : H →L[ℂ] H} (hU : ∀ v w, ⟪U v, U w⟫_ℂ = ⟪v, w⟫_ℂ)
     (ρ : Equiv.Perm Q) (hΦ : ∀ x i, U (Φ (x, i)) = Φ (x, ρ i))
@@ -55,6 +71,11 @@ theorem sum_blochComponent_eq_zero {H : Type*} [NormedAddCommGroup H] [InnerProd
 
 variable {L D : ℕ} [NeZero L]
 
+/-- **Lower bounds on the eigenvalues in the span of a translated basis.** Under the bounds
+`HasRayleighBounds` of the signed Bloch matrices with the constants `e + δ * momentumWeight k` and
+`δ ≥ 0`, an eigenvalue `e'` of `H` is at least `e + δ * firstMomentumWeight L` if its eigenvector is
+orthogonal to the signed sum of the basis, and at least `e + 2 |Q| δ` if the signed sum of its
+components vanishes at every character. -/
 theorem bloch_eigenvalue_separation
     {Φ : (Fin D → ZMod L) × Q → ℓ²(X, ℂ)}
     {t : Matrix ((Fin D → ZMod L) × Q) ((Fin D → ZMod L) × Q) ℂ}

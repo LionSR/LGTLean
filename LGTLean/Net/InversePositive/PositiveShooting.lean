@@ -7,11 +7,33 @@ import LGTLean.Net.InversePositive.Contact
 import LGTLean.Net.InversePositive.Shooting
 
 /-!
-# Positive shooting from local inequalities
+# Positive solutions of two coupled equations from inequalities on the entries
 
-An initial inequality and a four-site exclusion must hold in each
-order of the factors. They can depend on the upper endpoint of
-the coupling interval.
+Let `A`, `B` be five-diagonal Z-matrices with positive column sums and entries above the diagonal
+given by `v`, `p` and `v`, `q` (`RightBand`: `A i (i+1) = -v (i+1) p (i+1)`,
+`A i (i+2) = -v (i+2) v (i+1)`, and the same for `B` with `q`), and consider the system
+
+  `A x + σ y = 0`,  `B y + σ x = 0`   at the sites `i < k`,
+  `x 0 = a`,  `y 0 = b`,  `x i = y i = 0` for `i > k`.
+
+Let `T > 0`, and let `w > 0` be a vector such that the blocks `M` of the rescaled matrices
+`(A i j w j / w i)`, `(B i j w j / w i)` without the last row and the first column satisfy
+`2 (T² + M i i) + ∑ j ≠ i, |M i j + M j i| < 0` for every `i` (`NegativeEnergy M (T ^ 2)`), so that
+the system is uniquely solvable for `0 ≤ σ ≤ T²`. If the coefficients exclude a first zero of `x`
+and of `y`, the system has a nonnegative solution for `a, b > 0` (`positive_shoot`). The exclusion
+consists of two conditions, each required also with `A`, `p`, `a` and `B`, `q`, `b` exchanged:
+
+* `StartBound`: for the first site, `a ≤ b` or `σ² ≤ p 2 * q 1 * A 0 0`;
+* `Excludes`: `B 0 0 + σ < p 2 * q 1`, and for every four consecutive sites up to `k` the linear
+  inequalities `Contact` of a first zero have no solution for couplings up to `σ`.
+
+## Main definitions
+
+* `ManyBody.InversePositive.Excludes`, `ManyBody.InversePositive.StartBound`.
+
+## Main results
+
+* `ManyBody.InversePositive.positive_shoot`.
 -/
 
 open Matrix Finset
@@ -25,17 +47,21 @@ variable {n : ℕ} {A B : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ}
 variable {k : Fin (n + 1)}
 variable {v p q : Fin (n + 1) → ℝ} {o i j l : Fin (n + 1)}
 
-/-- Exclusions in one order of the two equations on the retained section. -/
+/-- Conditions on the coefficients which, together with `StartBound`, exclude a first zero of the
+solution of the first equation at the sites `1, …, k - 1`, for all couplings up to `σ`. -/
 structure Excludes (A B : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ)
     (v p q : Fin (n + 1) → ℝ) (k : Fin (n + 1)) (σ : ℝ) : Prop where
+  /-- The condition for the site `1`, used together with `StartBound`. -/
   start : ∀ j l : Fin (n + 1), 1 = j.val → j.val + 1 = l.val → B 0 0 + σ < p l * q j
+  /-- For four consecutive sites `o, i, j, l ≤ k`, the inequalities of a first zero at `j` have no
+  solution for `r ≤ σ²`. -/
   inner : ∀ o i j l : Fin (n + 1), o.val + 1 = i.val → i.val + 1 = j.val →
     j.val + 1 = l.val → l ≤ k → ∀ t ≤ σ ^ 2, ∀ a b c d e,
       ¬Contact (p l) (q j) (p i) (q i + v o) (A i i) (B i i) (A o o) (v i) (v o)
         (B o o - backwardMass B o) t a b c d e
 
-/-- One side can start arbitrarily close to zero if the other
-diagonal and the first two jumps dominate the squared coupling. -/
+/-- The condition on the boundary values `a` of the first and `b` of the second solution: `a ≤ b`,
+or `σ² ≤ p 2 * q 1 * A 0 0`. -/
 def StartBound (A : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ)
     (p q : Fin (n + 1) → ℝ) (σ a b : ℝ) : Prop :=
   a ≤ b ∨ ∀ j l : Fin (n + 1), 1 = j.val → j.val + 1 = l.val →
@@ -91,6 +117,10 @@ private theorem next_positive {a b : ℝ} (ha : RightBand A v p) (hb : RightBand
   exact hAB.inner o i j l h₀ h₁ h₂ (by omega) _
     (pow_le_pow_left₀ ht.le ht' 2) _ _ _ _ _ (ha.contact hb hx hy h h' h₀ h₁ h₂ he e.symm ht hm)
 
+/-- Suppose that the shifted blocks of the rescaled matrices satisfy `NegativeEnergy` with the
+constant `T²`. If `Excludes` and `StartBound` hold for both orders of the equations, the system on
+the sites up to `k` with boundary values `a, b > 0` and coupling `0 ≤ σ ≤ T²` has a nonnegative
+solution. -/
 theorem positive_shoot {T a b : ℝ} (hw : ∀ i, 0 < w i) (hT : 0 < T)
     (hA : NegativeEnergy (shifted (scaled A w)) (T ^ 2))
     (hB : NegativeEnergy (shifted (scaled B w)) (T ^ 2))

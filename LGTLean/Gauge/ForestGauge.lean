@@ -10,11 +10,17 @@ import LGTLean.Gauge.Forest
 /-!
 # Gauge fixing on a forest of links
 
-One can simultaneously make all links in a forest equal to the
-identity, for an arbitrary group and without choosing a spanning
-tree of the ambient lattice. The graph need not be connected.
+Let `s` be a set of links of a lattice without cycles (`(Λ.sublattice s id).IsForest`), and let
+`u : E → G` be a configuration with values in an arbitrary group. Then there is a gauge
+transformation `g` with `(g (src e))⁻¹ u e g (dst e) = 1` for all `e ∈ s`. The lattice need not be
+connected, and no spanning tree is chosen. The condition on `s` is used in the form that every
+closed path in `s` has the flow zero, that is, follows each link equally often in both directions.
 The action on configurations follows arXiv:1409.3085v2, lines
 356–362.
+
+## Main results
+
+* `LGT.Lattice.exists_gauge_one_of_isForest`, `LGT.Lattice.exists_potential_of_flow_eq_zero`.
 -/
 
 open Finset
@@ -23,6 +29,7 @@ namespace LGT.Lattice
 
 variable {V E G : Type*} [DecidableEq E] {Λ : Lattice V E} {s : Finset E}
 
+/-- A closed path with links in a forest follows each link equally often forwards and backwards. -/
 theorem flow_eq_zero_of_links_subset [Finite V] (hf : (Λ.sublattice s id).IsForest)
     {x : V} (p : Λ.Path x x) (hp : p.links ⊆ s) : p.flow = 0 := by
   have he := hf.flow_eq_zero x (p.toSublattice s id hp)
@@ -34,9 +41,8 @@ theorem flow_eq_zero_of_links_subset [Finite V] (hf : (Λ.sublattice s id).IsFor
 
 variable [Group G]
 
-/-- Every assignment on a set of links with no closed path of
-nonzero flow is a difference of vertex variables, in multiplicative
-notation. No commutativity is required. -/
+/-- If every closed path in `s` has the flow zero, every function `u` with values in a group has the
+form `u e = g (src e) (g (dst e))⁻¹` on `s`. The group need not be commutative. -/
 theorem exists_potential_of_flow_eq_zero
     (hf : ∀ x (p : Λ.Path x x), p.links ⊆ s → p.flow = 0) (u : E → G) :
     ∃ g : V → G, ∀ e ∈ s, g (Λ.src e) = u e * g (Λ.dst e) := by
@@ -65,7 +71,8 @@ theorem exists_potential_of_flow_eq_zero
     simp only [hi a ha, hg a ha]
     split <;> simp only [mul_assoc]
 
-/-- A gauge transformation trivializes any prescribed forest. -/
+/-- **Gauge fixing on a forest.** For every configuration some gauge transformation makes all links
+of the forest equal to `1`. -/
 theorem exists_gauge_one_of_isForest [Finite V] (hf : (Λ.sublattice s id).IsForest)
     (u : E → G) :
     ∃ g : V → G, ∀ e ∈ s, (g (Λ.src e))⁻¹ * u e * g (Λ.dst e) = 1 := by
@@ -73,6 +80,7 @@ theorem exists_gauge_one_of_isForest [Finite V] (hf : (Λ.sublattice s id).IsFor
     (fun _ p hp ↦ flow_eq_zero_of_links_subset hf p hp) u
   exact ⟨g, fun e he ↦ by rw [mul_assoc, ← hg e he, inv_mul_cancel]⟩
 
+/-- The holonomy of a path depends only on the values on its links. -/
 theorem Path.holonomy_eq_of_eq_on_links
     {u v : E → G} : ∀ {x y : V} (p : Λ.Path x y),
     (∀ e ∈ p.links, u e = v e) → p.holonomy u = p.holonomy v

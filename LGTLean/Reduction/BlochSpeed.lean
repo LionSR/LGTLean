@@ -8,12 +8,26 @@ import LGTLean.Reduction.EigenvalueMatching
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 
 /-!
-# The variation of a Bloch matrix with momentum
+# Lipschitz bounds on Bloch matrices and their eigenvalues
 
-Only hopping between distinct sites affects this variation. The on-site
-matrix may be arbitrarily large, and its eigenvalues can coincide. A
-bound on the first spatial moment of the hopping gives a Lipschitz
-bound at every real momentum, including the boundary of the zone.
+Let `t` be a matrix indexed by `(ℤ/L)^D × Q` that is invariant under the translations of `(ℤ/L)^D`.
+Its Bloch matrix is the `Q × Q` matrix `blochMatrix t k`, with the entries
+`∑_z e^{-ik·z} t (z, q) (0, q')` at the momenta of the torus, those with `e^{i L k_μ} = 1`
+(`IsTorusMomentum L k`).
+
+If the entries between different sites satisfy `|t (z, i) (0, j)| ≤ M e^{-|z|/4}`, where `|z|` is
+the distance from `0` in the graph `hypercubicNeighbours L D`, `L ≥ 2`, then at real momenta
+
+    |blochMatrix t k i j - blochMatrix t k' i j| ≤ 8 D · distanceSum D (1/8) · M ‖k - k'‖.
+
+The entries with `z = 0` do not depend on `k` and are not restricted. By Weyl's inequality the
+ordered eigenvalues of Hermitian matrices with such entries are Lipschitz with this constant times
+`|Q|`, also where they cross.
+
+## Main results
+
+* `LGT.norm_blochMatrix_sub_blochMatrix_le`: the bound of the entries.
+* `LGT.exists_orderedBlochSpectrum_of_lipschitz`: Lipschitz ordered eigenvalues.
 -/
 
 open Matrix
@@ -33,8 +47,8 @@ private theorem norm_phase_sub_phase_le (x y : ℝ) :
   rw [he, norm_mul, Complex.norm_exp_I_mul_ofReal, mul_one, ← Real.norm_eq_abs]
   exact Real.norm_exp_I_mul_ofReal_sub_one_le
 
-/-- The factor multiplying a hop of graph length `r` has Lipschitz
-constant at most `D r` for the maximum norm on momentum. -/
+/-- The phases `blochPhase k z`, which at the torus momenta are `e^{-ik·z}`, satisfy
+`|blochPhase k z - blochPhase k' z| ≤ D ‖k - k'‖ |z|` at all real momenta, for `L ≥ 2`. -/
 theorem norm_blochPhase_sub_le [NeZero L] [Fact (1 < L)] (k k' : Fin D → ℝ)
     (z : Fin D → ZMod L) :
     ‖blochPhase (fun i ↦ k i) z - blochPhase (fun i ↦ k' i) z‖ ≤
@@ -81,9 +95,9 @@ private theorem mul_exp_quarter_le (r : ℝ) :
 
 variable {Q : Type*}
 
-/-- **A velocity bound from the off-site hopping.** The value of the
-matrix on a single site is unrestricted. Here `M` bounds its off-site
-entries after multiplication by the weight `exp(dist/4)`. -/
+/-- **A Lipschitz bound of the Bloch matrices.** If `‖t (z, i) (0, j)‖ ≤ M e^{-|z|/4}` for `z ≠ 0`,
+the entries of the Bloch matrices at real momenta are Lipschitz with the constant
+`8 D · distanceSum D (1/8) · M`. -/
 theorem norm_blochMatrix_sub_blochMatrix_le [NeZero L] [Fact (1 < L)]
     {t : Matrix ((Fin D → ZMod L) × Q) ((Fin D → ZMod L) × Q) ℂ} {M : ℝ} (hM : 0 ≤ M)
     (ht : ∀ (z : Fin D → ZMod L), z ≠ 0 → ∀ i j, ‖t (z, i) (0, j)‖ ≤
@@ -122,7 +136,8 @@ section Ordered
 
 variable [Fintype Q] [DecidableEq Q]
 
-/-- Weyl's estimate in terms of an entrywise difference bound. -/
+/-- If the entries of two Hermitian matrices differ by at most `δ`, their ordered eigenvalues differ
+by at most `|Q| δ`. -/
 theorem abs_eigenvalues₀_sub_le {A B : Matrix Q Q ℂ}
     (hA : A.IsHermitian) (hB : B.IsHermitian) {δ : ℝ} (hδ : 0 ≤ δ)
     (hd : ∀ i j, ‖A i j - B i j‖ ≤ δ) (i : Fin (Fintype.card Q)) :
@@ -139,8 +154,8 @@ theorem abs_eigenvalues₀_sub_le {A B : Matrix Q Q ℂ}
     simpa [nsmul_eq_mul] using
       Finset.sum_le_sum (s := Finset.univ) (fun k _ ↦ hd k j)
 
-/-- For a Hermitian family with uniformly Lipschitz entries, all
-ordered energies have a common Lipschitz constant. -/
+/-- A family of Hermitian matrices whose entries are Lipschitz with the constant `A` has continuous
+ordered eigenvalues, each Lipschitz with the constant `|Q| A`. -/
 theorem exists_orderedBlochSpectrum_of_lipschitz {P : Type*} [PseudoMetricSpace P]
     {M : P → Matrix Q Q ℂ} (hm : ∀ p, (M p).IsHermitian) {A : ℝ} (hA : 0 ≤ A)
     (hd : ∀ p q i j, ‖M p i j - M q i j‖ ≤ A * dist p q) :
@@ -155,8 +170,9 @@ theorem exists_orderedBlochSpectrum_of_lipschitz {P : Type*} [PseudoMetricSpace 
   apply LipschitzWith.continuous (K := ⟨Fintype.card Q * A, by positivity⟩)
   exact lipschitzWith_iff_dist_le_mul.2 fun p q ↦ by rw [Real.dist_eq]; exact he p q i
 
-/-- Compare ordered levels at two momenta by comparing Hermitian
-representatives there. No choice of representatives elsewhere is needed. -/
+/-- Let `A` and `B` be Hermitian matrices with the characteristic polynomials of `M k` and `M k'`.
+If their entries differ by at most `δ`, the ordered eigenvalues of `M k` and `M k'` differ by at
+most `|Q| δ`. -/
 theorem IsOrderedBlochSpectrum.abs_sub_le_of_hermitian
     {P : Type*} [TopologicalSpace P] {M : P → Matrix Q Q ℂ}
     {E : P → Fin (Fintype.card Q) → ℝ} (h : IsOrderedBlochSpectrum M E)

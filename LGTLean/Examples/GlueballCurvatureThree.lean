@@ -7,10 +7,26 @@ import LGTLean.Examples.GlueballCurvature
 import LGTLean.Examples.GlueballEdgeCountThree
 
 /-!
-# Measuring the SU(3) curvature on growing tori
+# The curvature of the `SU(3)` glueball dispersion relation from finite tori
 
-The three-colour case of `exists_glueball_curvature` has positive `x`
-for a plaquette coefficient `-x`. We retain the original normalization.
+Let `H = a ∑_e E_e² - x ∑_p (tr U_p + h.c.)` be the Kogut–Susskind Hamiltonian of pure `SU(3)`
+gauge theory on `ℤ^D`, `D ≥ 2`, with `a > 0` and `0 < x ≤ x₀ a`, in the gauge-invariant sector of
+the Hilbert space of the vacuum, whose energy is `0`. The energies near `16 a / 3`, the electric
+energy of one plaquette loop, form the first band: at real momentum `k` they are the `D (D - 1)`
+eigenvalues of a matrix `M(k)` (`IsLinkBasis.IsInfiniteBlochMatrix`). Let `E(k)` be the least of
+them.
+
+On the torus of side `L` let `G_L(k)` be the least energy of the band at an allowed momentum `k`,
+above the vacuum. Then `G_L(0)` is the mass gap of the torus and converges to `E(0)`. If
+`r_L → 0⁺`, `u_L → v` and `r_L u_L` is an allowed momentum, then
+
+    (G_L(r_L u_L) - G_L(0)) / r_L² → ½ ∂²E(0)[v, v].
+
+This is the case `N = 3`, `x > 0` of `exists_glueball_curvature`.
+
+## Main results
+
+* `LGT.YangMills.exists_glueball_curvature_three`.
 -/
 
 open Filter Topology Matrix ManyBody MeasureTheory LGT.CompactGroup LGT.FluxTail LGT.PatternGap
@@ -22,13 +38,12 @@ namespace LGT.YangMills
 
 open MatterSites
 
-/-- **Quadratic dispersion at the physical SU(3) mass.**
-For small `x/a > 0` with plaquette coefficient `-x` the last
-ordered level `j` at rest realizes the variational gap on every
-torus of side at least five. Each list `G i k` is the ordered
-spectrum in the physical first band at momentum `k` whenever
-that momentum is allowed. Subtract the gap on the same torus
-before rescaling the energy. -/
+/-- **The curvature at the `SU(3)` mass from finite tori.** Let `D ≥ 2` and `0 < x ≤ x₀ a`. Let
+`G i k` be the energies above the vacuum of the band on the torus of side `i + 5` at momentum `k`,
+in nonincreasing order, and `j` the last index. Then `m i = G i 0 j` is the mass gap of the torus
+and converges to the mass gap `E 0` of the infinite lattice. If `r i → 0⁺`, `u i → v` and the
+momenta `r i • u i` are allowed, then `(G i (r i • u i) j - m i) / (r i)²` tends to half the second
+derivative of `E` at `0` in the direction `v`. -/
 theorem exists_glueball_curvature_three (μ : Measure (specialUnitaryGroup (Fin 3) ℂ))
     [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant] {ι : Type*} {d : ι → Type*}
     [∀ J, Fintype (d J)] [∀ J, DecidableEq (d J)]

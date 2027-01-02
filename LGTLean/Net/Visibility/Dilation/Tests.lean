@@ -7,11 +7,37 @@ import LGTLean.Net.Visibility.Dilation.Privacy
 import LGTLean.Net.Visibility.Dilation.Adjoint
 
 /-!
-# Visibility for a unitary dilation
+# The weight of a circuit output with environment in a hidden subspace
 
-A nonadaptive circuit can discard arbitrary registers and change
-wire dimensions. The same average of input tests still controls
-the observable weight of the physical target.
+Let `V` be a finite set of sites. Let `c` be a circuit of unitary gates that takes a system with
+configurations `Config B` to a system whose site `i` carries a label in `X i` and an environment
+label in `F i`. Let `u` be its output on the basis state `a`, and let `W` be a subspace of the
+Hilbert space with basis `Config X`. The weight of `u` in `W`, after the environment is discarded,
+is `mass (pair X F) W u`, the sum of `‖P_W u_r‖ ^ 2` over the components `u_r` of `u` along the
+environment basis.
+
+Let `A j`, for `j` in a finite type `I`, be sets of sites, called readouts, with
+`Private X W (A j) (δ j)`: joint vectors with components in `W` and equal reduced states on the
+environment are not distinguished, beyond an advantage `δ j`, by observables of norm at most one
+acting on the system outside `A j` and arbitrarily on the environment. Suppose that the forward
+light cone of every input site is disjoint from at least `m ≤ |I|` of the readouts, that
+`dim W ≥ 2`, and that `δ j ≥ 0`. Then
+
+    m ≤ |I| (1 - mass (pair X F) W u) + ∑ j, δ j.
+
+Proof: choose unit vectors `v` and `w` with components in `W` and equal reduced states on the
+environment, with `‖⟪u, v⟫‖ ^ 2` equal to the weight of `u` and `⟪u, w⟫ = 0`. For each `j` test on
+the input side whether the configuration differs from `a` at a site whose cone misses `A j`, and
+compare the results for `v` and `w`.
+
+## Main definitions
+
+* `ManyBody.Visibility.Dilation.checked`: the input sites whose light cone misses a readout.
+
+## Main results
+
+* `ManyBody.Visibility.Dilation.tests`: the bound for the overlap with one of two partners.
+* `ManyBody.Visibility.Dilation.weight`: the displayed bound.
 -/
 
 open Finset Matrix QuantumCircuit ManyBody.SpectralFlow
@@ -39,12 +65,15 @@ local notation "ℰ" => EuclideanSpace ℂ 𝕋
 local notation "𝒟" => Circuit Γ KrausGate B (fun i ↦ X i × F i)
 
 open scoped Classical in
+/-- The input sites whose forward light cone along the branch `p` is disjoint from the readout
+`A j`. -/
 def checked (c : 𝒟) (p : c.Index) (A : I → Finset V) (j : I) :=
   univ.filter fun i ↦ Disjoint (forward c p {i}) (A j)
 
 omit [Fintype I] [∀ i, Fintype (X i)] [∀ i, DecidableEq (X i)]
   [∀ i, Fintype (F i)] [∀ i, DecidableEq (F i)]
   [∀ i, Fintype (B i)] [∀ i, DecidableEq (B i)] in
+/-- The forward light cone of the set of all sites whose cones miss `A j` is disjoint from `A j`. -/
 theorem away (c : 𝒟) (p : c.Index) (A : I → Finset V) (j : I) :
     Disjoint (forward c p (checked c p A j)) (A j) := by
   refine disjoint_left.2 fun x hx ha ↦ ?_
@@ -52,6 +81,10 @@ theorem away (c : 𝒟) (p : c.Index) (A : I → Finset V) (j : I) :
   exact disjoint_left.1 (mem_filter.1 hi).2 he ha
 
 omit [∀ i, DecidableEq (F i)] in
+/-- Let `u` be the output of a circuit of unitary gates on the basis state `a`, and let the light
+cone of every input site miss at least `m` of the readouts `A j`, `j ∈ I`, which satisfy
+`Private X W (A j) (δ j)`. Let `v` and `w` be unit vectors with components in `W` and equal
+reduced states on the environment. If `⟪u, w⟫ = 0`, then `m ≤ |I| (1 - ‖⟪u, v⟫‖ ^ 2) + ∑ j, δ j`. -/
 theorem tests (c : 𝒟) (h : c.Forall KrausGate.ev KrausFamily.IsUnitary)
     (p : c.Index) (a : 𝔹) (ht : ∀ i, m ≤ (missed A (forward c p {i})).card)
     (ha : ∀ j, Private X W (A j) (δ j)) {v w : ℰ}
@@ -78,8 +111,11 @@ theorem tests (c : 𝒟) (h : c.Forall KrausGate.ev KrausFamily.IsUnitary)
     (supported c h p (reject_mem _ _)) (away c p A j)
 
 omit [∀ i, DecidableEq (F i)] in
-/-- **Marginal code weight bound.** The charge is the sum of
-the advantages for joint tests. -/
+/-- **Few accessible readouts bound the weight of the reduced state.** Let `W` have dimension at
+least two, let the readouts `A j`, `j ∈ I`, satisfy `Private X W (A j) (δ j)` with `δ j ≥ 0`, and
+let the forward light cone of every input site miss at least `m ≤ |I|` of them. For the output `u`
+of a circuit of unitary gates on a basis state, `m ≤ |I| (1 - mass (pair X F) W u) + ∑ j, δ j`,
+where the mass is the weight in `W` after the environment is discarded. -/
 theorem weight (hW : 1 < Module.finrank ℂ W) (hm : m ≤ Fintype.card I)
     (hδ : ∀ j, 0 ≤ δ j) (ha : ∀ j, Private X W (A j) (δ j))
     (c : 𝒟) (h : c.Forall KrausGate.ev KrausFamily.IsUnitary) (p : c.Index)

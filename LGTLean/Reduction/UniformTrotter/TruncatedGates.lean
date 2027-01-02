@@ -39,7 +39,7 @@ differs from the circuit of the exact ones on `φ` by at most
 
 ## Main results
 
-* `LGT.UniformTrotter.norm_cut_prod_cellGate_le` — the fluxes created by the gates.
+* `LGT.UniformTrotter.norm_cut_cellGates_le` — the fluxes created by the gates.
 * `LGT.UniformTrotter.norm_truncGate_sub_le` — the error of one truncated gate.
 * `LGT.UniformTrotter.norm_prod_truncGate_sub_le` — **the error of a circuit of truncated gates**.
 * `LGT.UniformTrotter.commute_cut_truncStep` — the circuit acts on the register.

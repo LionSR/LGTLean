@@ -6,12 +6,36 @@ Authors: LGTLean contributors
 import LGTLean.Models.TransferMatrix.TransferForm
 
 /-!
-# The energy form of the transfer matrix on fixed functions
+# The energy form of the transfer matrix and its limit on a fixed function
 
-The energy form of the transfer matrix and the Kogut–Susskind form are quadratic forms
-(`LGT.TransferMatrix.isQuadratic_transferEnergy`, `LGT.TransferMatrix.isQuadratic_ksForm`), and for
-a fixed `C¹` function of the links the first converges to the second as the time step tends to zero
-(`LGT.TransferMatrix.tendsto_transferEnergy`).
+Setting: real functions `f` on `SU(N)^L`, for a finite set `L` of links, with the normalized Haar
+measure, a continuous potential `S ≥ 0` and a temporal weight `w τ`, a probability density on
+`SU(N)` concentrated at the identity on the scale `√τ` (`IsTemporalWeight`). The transfer matrix
+`T` with the time step `τ` has the kernel `e^{-τ S(U')/2} ∏_l w τ (U'_l U_l⁻¹) e^{-τ S(U)/2}`. The
+quadratic form of `(1 - T) / τ` is
+
+`transferEnergy(f) = ∫ ((1 - e^{-τ S}) / τ) f² + Q_τ(e^{-τ S/2} f)`,
+
+with the kinetic form `Q_τ` of `LGTLean/Models/TransferMatrix/LinkWeights.lean`. The
+Kogut–Susskind form of a `C¹` function `φ` is `ksForm(φ) = ∫ (½ |grad φ|² + S φ²)`, with the
+gradient along the group (`groupGrad`).
+
+The file proves that both are quadratic forms, with explicit bilinear forms, on the
+gauge-invariant square-integrable functions and on the `C¹` functions respectively, and that
+`transferEnergy(φ) → ksForm(φ)` as `τ → 0⁺` for every fixed `C¹` function `φ`.
+
+*Idea of the proof.* By the expansion of `φ` to first order and the moments of `w τ` the kinetic
+form converges to `½ ∫ |grad φ|²`. For a bounded potential the factor `e^{-τ S/2}` changes `f` by
+`O(τ)` in `L²`, and `Q_τ ≤ 2 ‖·‖² / τ`, so its effect on the kinetic form vanishes in the limit.
+
+## Main definitions
+
+* `LGT.TransferMatrix.IsL2`, `LGT.TransferMatrix.transferBilin`, `LGT.TransferMatrix.ksBilin`
+
+## Main results
+
+* `LGT.TransferMatrix.isQuadratic_transferEnergy`, `LGT.TransferMatrix.isQuadratic_ksForm`,
+  `LGT.TransferMatrix.tendsto_transferEnergy`
 -/
 
 open Matrix MeasureTheory Set Filter Topology
@@ -27,6 +51,7 @@ namespace LGT.TransferMatrix
 
 open Orbifold Digitization
 
+/-- `a² ≤ (1 + θ) b² + (1 + 1/θ) (a - b)²` for `θ > 0`. -/
 theorem sq_le_add_mul_sq (a b : ℝ) {θ : ℝ} (hθ : 0 < θ) :
     a ^ 2 ≤ (1 + θ) * b ^ 2 + (1 + 1 / θ) * (a - b) ^ 2 := by
   have e : (1 + θ) * b ^ 2 + (1 + 1 / θ) * (a - b) ^ 2 - a ^ 2 = (θ * b - (a - b)) ^ 2 / θ := by
@@ -50,7 +75,9 @@ variable {n : Type*} [Fintype n] [DecidableEq n] {L : Type*} [Fintype L] [Decida
 
 /-- Measurable square-integrable functions of the links. -/
 structure IsL2 (f : (L → specialUnitaryGroup n ℂ) → ℝ) : Prop where
+  /-- The function is measurable. -/
   measurable : Measurable f
+  /-- Its square is integrable. -/
   integrable : Integrable (fun U ↦ f U ^ 2) (haarLinks ν L)
 
 variable {ν} {f g : (L → specialUnitaryGroup n ℂ) → ℝ} {τ : ℝ}
@@ -80,6 +107,7 @@ theorem IsL2.halfStep (hf : IsL2 ν f) (hS : ∀ Y, 0 ≤ S Y) (hSc : Continuous
 theorem linkNorm_nonneg (f : (L → specialUnitaryGroup n ℂ) → ℝ) : 0 ≤ linkNorm ν f :=
   integral_nonneg fun _ ↦ sq_nonneg _
 
+/-- `‖f‖² ≤ (1 + θ) ‖g‖² + (1 + 1/θ) ‖f - g‖²` in `L²(SU(N)^L)`, for `θ > 0`. -/
 theorem linkNorm_le_add (hf : IsL2 ν f) (hg : IsL2 ν g) {θ : ℝ} (hθ : 0 < θ) :
     linkNorm ν f ≤ (1 + θ) * linkNorm ν g + (1 + 1 / θ) * linkNorm ν fun U ↦ f U - g U := by
   have h := (hf.sub hg).integrable
@@ -104,6 +132,7 @@ theorem integrable_weights_shiftSq (hw : IsTemporalWeight ν w) (hτ : 0 < τ) (
   integrable_weights_mul hw hτ (measurable_shiftSq hf.measurable) fun V ↦ by
     rw [abs_of_nonneg (shiftSq_nonneg V)]; exact shiftSq_le_linkNorm hf V
 
+/-- The kinetic form is bounded by the norm, `Q_τ(f) ≤ (2/τ) ‖f‖²`. -/
 theorem kineticForm_le (hw : IsTemporalWeight ν w) (hτ : 0 < τ) (hf : IsL2 ν f) :
     kineticForm ν w τ f ≤ 2 / τ * linkNorm ν f := by
   have h : ∫ V, linkWeights w τ V * shiftSq (haarLinks ν L) f V ∂(haarLinks ν L) ≤
@@ -131,6 +160,7 @@ theorem shiftSq_le_add (hf : IsL2 ν f) (hg : IsL2 ν g) {θ : ℝ} (hθ : 0 < �
   have e : f (V * U) - f U - (g (V * U) - g U) = f (V * U) - g (V * U) - (f U - g U) := by ring
   rwa [e] at h
 
+/-- `Q_τ(f) ≤ (1 + θ) Q_τ(g) + (1 + 1/θ) Q_τ(f - g)` for `θ > 0`. -/
 theorem kineticForm_le_add (hw : IsTemporalWeight ν w) (hτ : 0 < τ) (hf : IsL2 ν f)
     (hg : IsL2 ν g) {θ : ℝ} (hθ : 0 < θ) : kineticForm ν w τ f ≤
       (1 + θ) * kineticForm ν w τ g + (1 + 1 / θ) * kineticForm ν w τ fun U ↦ f U - g U := by
@@ -147,13 +177,14 @@ theorem kineticForm_le_add (hw : IsTemporalWeight ν w) (hτ : 0 < τ) (hf : IsL
   calc _ ≤ (2 * τ)⁻¹ * _ := mul_le_mul_of_nonneg_left h (by positivity)
     _ = _ := by rw [kineticForm, kineticForm]; ring
 
+/-- A continuous potential is bounded above on the compact group `SU(N)^L`. -/
 theorem exists_potential_bound (hSc : Continuous S) :
     ∃ B : ℝ, 0 ≤ B ∧ ∀ U : L → specialUnitaryGroup n ℂ, S (coeLinks U) ≤ B := by
   obtain ⟨B, hB⟩ := (HasCompactSupport.of_compactSpace _).exists_bound_of_continuous
     (hSc.comp (continuous_coeLinks (n := n) (L := L)))
   exact ⟨B, (norm_nonneg _).trans (hB 1), fun U ↦ (le_abs_self _).trans (hB U)⟩
 
-/-- The multiplication by `exp (-τ S / 2)` is close to the identity. -/
+/-- If `0 ≤ S ≤ B` on the group, then `‖e^{-τ S/2} f - f‖² ≤ (τ B / 2)² ‖f‖²`. -/
 theorem linkNorm_halfStep_sub_le (hS : ∀ Y, 0 ≤ S Y) (hSc : Continuous S) {B : ℝ}
     (hB : ∀ U : L → specialUnitaryGroup n ℂ, S (coeLinks U) ≤ B) (hτ : 0 < τ) (hf : IsL2 ν f) :
     linkNorm ν (fun U ↦ halfStep S τ f U - f U) ≤ (τ / 2 * B) ^ 2 * linkNorm ν f := by
@@ -176,6 +207,7 @@ variable (ν) {V : Type*} [Fintype V] (Γ : Lattice V L)
 
 theorem isL2_of_mem (hf : f ∈ gaugeL2 ν Γ) : IsL2 ν f := ⟨hf.1, hf.2.1⟩
 
+/-- The squared norm is a quadratic form on the gauge-invariant functions in `L²`. -/
 theorem isQuadratic_linkNorm : IsQuadratic (gaugeL2 ν Γ) (linkNorm ν)
     fun f g ↦ ∫ U, f U * g U ∂(haarLinks ν L) where
   nonneg f := linkNorm_nonneg f
@@ -185,6 +217,8 @@ theorem isQuadratic_linkNorm : IsQuadratic (gaugeL2 ν Γ) (linkNorm ν)
   combo c f hf := integral_combo_sq _ c (fun U ↦ combo_sq c f U) fun i j ↦
     (isL2_of_mem ν Γ (hf i)).integrable_mul (isL2_of_mem ν Γ (hf j))
 
+/-- The potential part `∫ ((1 - e^{-τ S}) / τ) f²` of the energy form is a quadratic form on the
+gauge-invariant functions in `L²`. -/
 theorem isQuadratic_stepPotentialForm (hS : ∀ Y, 0 ≤ S Y) (hSc : Continuous S) (hτ : 0 < τ) :
     IsQuadratic (gaugeL2 ν Γ) (stepPotentialForm ν S τ)
       fun f g ↦ ∫ U, stepPotential S τ U * (f U * g U) ∂(haarLinks ν L) where
@@ -203,7 +237,8 @@ theorem isQuadratic_stepPotentialForm (hS : ∀ Y, 0 ≤ S Y) (hSc : Continuous 
     rw [Finset.mul_sum]
     exact Finset.sum_congr rfl fun j _ ↦ by ring
 
-/-- The bilinear form of the modulus of continuity. -/
+/-- The bilinear form `∫ (f(V U) - f(U)) (g(V U) - g(U)) dU`, for which the quadratic form is the
+squared modulus of continuity `shiftSq`. -/
 def shiftBilin (f g : (L → specialUnitaryGroup n ℂ) → ℝ) (V : L → specialUnitaryGroup n ℂ) : ℝ :=
   ∫ U, (f (V * U) - f U) * (g (V * U) - g U) ∂(haarLinks ν L)
 
@@ -234,6 +269,8 @@ theorem measurable_shiftBilin (hf : Measurable f) (hg : Measurable g) :
       ((hg.comp measurable_mul).sub (hg.comp measurable_snd))
   exact (h.stronglyMeasurable.integral_prod_right' (ν := haarLinks ν L)).measurable
 
+/-- The kinetic part `Q_τ(e^{-τ S/2} f)` of the energy form is a quadratic form on the
+gauge-invariant functions in `L²`. -/
 theorem isQuadratic_kinetic (hw : IsTemporalWeight ν w) (hS : ∀ Y, 0 ≤ S Y) (hSc : Continuous S)
     (hτ : 0 < τ) : IsQuadratic (gaugeL2 ν Γ) (fun f ↦ kineticForm ν w τ (halfStep S τ f))
       fun f g ↦ (2 * τ)⁻¹ * ∫ V, linkWeights w τ V *
@@ -339,7 +376,8 @@ theorem ksBilin_comm (φ ψ : (L → Matrix n n ℂ) → ℝ) : ksBilin ν S φ 
 
 variable {ν}
 
-/-- The electric part of the Kogut–Susskind form. -/
+/-- The kinetic form of a fixed `C¹` function `φ` converges to its electric energy `½ ∫ |grad φ|²`
+as `τ → 0⁺`. -/
 theorem tendsto_kineticForm [Nonempty n] (hw : IsTemporalWeight ν w)
     {φ : (L → Matrix n n ℂ) → ℝ} (hφ : ContDiff ℝ 1 φ) :
     Tendsto (fun τ ↦ kineticForm ν w τ fun U ↦ φ (coeLinks U)) (𝓝[>] 0)
@@ -374,7 +412,7 @@ theorem tendsto_mul_self_nhdsGT (C : ℝ) : Tendsto (fun τ : ℝ ↦ C * τ) (�
   simp only [mul_zero] at h
   exact h.mono_left nhdsWithin_le_nhds
 
-/-- The multiplication by `exp (-τ S / 2)` does not change the limit of the kinetic form. -/
+/-- If `0 ≤ S ≤ B` on the group, then `Q_τ(e^{-τ S/2} f - f) ≤ (B²/2) ‖f‖² τ`. -/
 theorem kineticForm_halfStep_sub_le (hw : IsTemporalWeight ν w) (hS : ∀ Y, 0 ≤ S Y)
     (hSc : Continuous S) {B : ℝ} (hB : ∀ U : L → specialUnitaryGroup n ℂ, S (coeLinks U) ≤ B)
     (hτ : 0 < τ) (hf : IsL2 ν f) :
@@ -391,6 +429,8 @@ theorem kineticForm_sub_comm (f g : (L → specialUnitaryGroup n ℂ) → ℝ) :
     integral_congr_ae (Eventually.of_forall fun U ↦ by simp only; ring)
   simp only [kineticForm, h]
 
+/-- The kinetic form of `e^{-τ S/2} φ`, for a fixed `C¹` function `φ`, converges to
+`½ ∫ |grad φ|²` as `τ → 0⁺`. -/
 theorem tendsto_kineticForm_halfStep [Nonempty n] (hw : IsTemporalWeight ν w) (hS : ∀ Y, 0 ≤ S Y)
     (hSc : Continuous S) {φ : (L → Matrix n n ℂ) → ℝ} (hφ : ContDiff ℝ 1 φ) :
     Tendsto (fun τ ↦ kineticForm ν w τ (halfStep S τ fun U ↦ φ (coeLinks U))) (𝓝[>] 0)
@@ -443,7 +483,8 @@ theorem tendsto_kineticForm_halfStep [Nonempty n] (hw : IsTemporalWeight ν w) (
   rw [Real.dist_eq, abs_lt]
   constructor <;> linarith
 
-/-- The potential part of the energy form is close to the potential energy. -/
+/-- If `0 ≤ S ≤ B` on the group, then the potential part of the energy form lies between
+`∫ S f² - (B²/2) ‖f‖² τ` and `∫ S f²`. -/
 theorem abs_stepPotentialForm_sub_le (hS : ∀ Y, 0 ≤ S Y) (hSc : Continuous S) {B : ℝ}
     (hB : ∀ U : L → specialUnitaryGroup n ℂ, S (coeLinks U) ≤ B) (hτ : 0 < τ) (hf : IsL2 ν f) :
     stepPotentialForm ν S τ f ≤ ∫ U, S (coeLinks U) * f U ^ 2 ∂(haarLinks ν L) ∧
@@ -482,8 +523,9 @@ theorem abs_stepPotentialForm_sub_le (hS : ∀ Y, 0 ≤ S Y) (hSc : Continuous S
   have h5 := mul_le_mul_of_nonneg_left h4 hτ.le
   linarith
 
-/-- **The energy form of the transfer matrix converges to the Kogut–Susskind form** on a fixed `C¹`
-function. -/
+/-- **The energy form of the transfer matrix converges to the Kogut–Susskind form** on every fixed
+`C¹` function `φ`: `transferEnergy(φ) → ∫ (½ |grad φ|² + S φ²)` as `τ → 0⁺`, for a continuous
+potential `S ≥ 0`. -/
 theorem tendsto_transferEnergy [Nonempty n] (hw : IsTemporalWeight ν w) (hS : ∀ Y, 0 ≤ S Y)
     (hSc : Continuous S) {φ : (L → Matrix n n ℂ) → ℝ} (hφ : ContDiff ℝ 1 φ) :
     Tendsto (fun τ ↦ transferEnergy ν w S τ fun U ↦ φ (coeLinks U)) (𝓝[>] 0)

@@ -8,11 +8,38 @@ import LGTLean.Models.PureGauge.Double.Forest.Confidence
 import LGTLean.Models.PureGauge.Double.Annulus.Energy
 
 /-!
-# From noisy success to a deterministic low-energy circuit
+# From low energy with small probability to low energy with certainty
 
-Compare a nonadaptive channel of any local dimensions with a new
-unitary circuit on the physical links alone. This is a comparison
-of attainable probabilities, with no access to the channel output.
+The links of the `L × L` torus `LGT.squareTorus L` are the horizontal ones `((x, y), false)` from
+`(x, y)` to `(x + 1, y)` and the vertical ones `((x, y), true)` from `(x, y)` to `(x, y + 1)`,
+`x, y : ZMod L`. The Hamiltonian `twoFieldHamiltonian Λ plaq 0 1 1 0` counts violated constraints:
+it is the sum of `1 - Q_p` over the plaquettes, `Q_p` the projection onto trivial holonomy, and of
+`1 - R_v` over the vertices, `R_v` the average over the gauge transformations at `v`. Here `G` is a
+nontrivial finite group.
+
+`Achieves Γ X Y F d` (`ManyBody.Visibility.Dilation.Achieves`) says that a protocol of depth at most
+`d`, a circuit of trace-preserving maps on the cells of `Γ` without feedforward and with arbitrary
+auxiliary registers, turns some mixture of product states into a state of weight at least `F` in the
+subspace `Y`. `Attains Γ X Y F d` (`ManyBody.Visibility.Attains`) is the same for a unitary circuit
+on the link registers alone.
+
+Let the cells of `Γ` have diameter at most `t`, `t ≥ 1`. If a protocol of depth `d` gives an energy
+at most `k` with probability at least `2 ^ (-(n + 1))`, then a unitary circuit of depth
+`192 d + 42`, whose gates act on sets of links of diameter at most `t`, prepares from product states
+a state in the spectral subspace of energies at most `k + n`. For probability `1 / 2` one has
+`n = 0`. The statement compares what can be prepared; the circuit does not use the output of the
+protocol.
+
+By `LGT.QuantumDouble.Annular.low_energy` the hypothesis bounds the number of tiles of side
+`8 t d + 5` by `4 (k + n + 1)`. At the larger depth a forest with at most `k + n` rectangles, or
+with a single one, can be used, and the energy of the state prepared with it is at most the number
+of rectangles, and zero for a single one.
+
+## Main results
+
+* `LGT.QuantumDouble.Forest.confidence`: the bound on the number of tiles.
+* `LGT.QuantumDouble.Forest.boost`: the circuit.
+* `LGT.QuantumDouble.Forest.median`: the case of probability `1 / 2`.
 -/
 
 open Finset Matrix ManyBody ManyBody.Reversible LGT.GroupElement LGT.AbelianDuality
@@ -47,8 +74,8 @@ local notation "q" => Fintype.card G
 local notation "𝕄" => blocks (linkGeometry L) t
 local notation "ℙ" => (fun j : ℕ ↦ spectralSubspace 𝓗 (Set.Iic (j : ℝ)))
 
-/-- The footprint of nonadaptive success at any energy threshold.
-Every extra bit of confidence trades against one unit of energy. -/
+/-- If a protocol of depth `d` and range `t` reaches a weight `F ≥ 2 ^ (-(n + 1))` in the spectral
+subspace of energies at most `k`, then `areaCount L (t * d) < 4 (k + n + 1)`. -/
 theorem confidence (hΓ : RangeBound Γ (linkGeometry L) t)
     (h : Achieves Γ 𝕏 (ℙ k) F d) (hf : (2 : ℝ)⁻¹ ^ (n + 1) ≤ F) :
     areaCount L (t * d) < 4 * (k + n + 1) := by
@@ -56,24 +83,29 @@ theorem confidence (hΓ : RangeBound Γ (linkGeometry L) t)
   | protocol hc hp hn hF =>
     exact half_bound (hf.trans (hF.trans (low_energy hΓ hc hp hn k)))
 
-/-- A concrete forest achieving the deterministic cutoff at the larger depth. -/
+/-- Under the hypotheses of `confidence` and `t ≥ 1`, the number of rectangles for circuits of depth
+`overhead 4 d` and range `t` is at most `1` or at most `k + n`. -/
 theorem boosted_grid (ht : 0 < t) (hΓ : RangeBound Γ (linkGeometry L) t)
     (h : Achieves Γ 𝕏 (ℙ k) F d) (hf : (2 : ℝ)⁻¹ ^ (n + 1) ≤ F) :
     let r := spacing t (overhead 4 d)
     chunks L r ^ 2 ≤ 1 ∨ chunks L r ^ 2 ≤ k + n :=
   compare_median (spacing_overhead ht 4 d) (by omega) (confidence hΓ h hf)
 
-/-- **Deterministic energy amplification.** Probability at least
-`2^(-n-1)` of energy at most `k` implies the existence of a physical
-unitary preparation with energy at most `k+n` with certainty.
-The new depth is at most `192*d+42`, at the original range. -/
+/-- **Low energy with certainty.** Let `t ≥ 1`. If a protocol of depth `d` with gates of diameter at
+most `t` reaches a weight `F ≥ 2 ^ (-(n + 1))` in the spectral subspace of energies at most `k`,
+then a unitary circuit on the links with gates of diameter at most `t`, of depth
+`overhead 4 d = 192 d + 42`, reaches weight `1` in the spectral subspace of energies at most
+`k + n`. -/
 theorem boost (ht : 0 < t) (hΓ : RangeBound Γ (linkGeometry L) t)
     (h : Achieves Γ 𝕏 (ℙ k) F d) (hf : (2 : ℝ)⁻¹ ^ (n + 1) ≤ F) :
     Attains 𝕄 𝕏 (ℙ (k + n)) 1 (overhead 4 d) :=
   certain (spacing_pos t (overhead_two _ _)) (within ht (overhead_two _ _) (hasBlocks _ _))
     (boosted_grid ht hΓ h hf)
 
-/-- A median bound becomes a hard cutoff with no loss of energy. -/
+/-- Let `t ≥ 1`. If a protocol of depth `d` with gates of diameter at most `t` reaches a weight
+`F ≥ 1 / 2` in the spectral subspace of energies at most `k`, then a unitary circuit on the
+links with gates of diameter at most `t`, of depth `192 d + 42`, reaches weight `1` in the
+same subspace. -/
 theorem median (ht : 0 < t) (hΓ : RangeBound Γ (linkGeometry L) t)
     (h : Achieves Γ 𝕏 (ℙ k) F d) (hf : 1 / 2 ≤ F) :
     Attains 𝕄 𝕏 (ℙ k) 1 (192 * d + 42) := by

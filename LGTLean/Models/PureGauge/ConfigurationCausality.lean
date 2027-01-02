@@ -7,10 +7,27 @@ import LGTLean.Models.PureGauge.ConfigurationSupport
 import LGTLean.Net.SpectralFlow.Causality
 
 /-!
-# The light cone from forward propagation of link generators
+# A bound on propagation from the evolution of single-link observables
 
-A test on translations and a separating diagonal suffices to bound the inverse
-propagation of every many-link observable, without assumptions on a circuit decomposition.
+Setting: a finite group `G`, a finite set `V` of links with a distance in `ℕ` whose balls of radius
+`s` have at most `D (1 + s)^m` points (`Geometry V D m`), and a unitary matrix `U` on the functions
+of the configurations `V → G`. It has *causal radius* `r` (`HasCausalRadius`) if for every region
+`S` and every `A` supported in `S` the operator `U* A U` is supported in the points at distance at
+most `r` from `S`.
+
+The file proves that it suffices to know the opposite evolution `A ↦ U A U*` of a few observables
+of single links: the multiplication by `f(g_v)`, for one injective function `f : G → ℂ`, and the
+translations of `g_v` by the elements of `G`. If for every link `v` they are mapped into the ball
+of radius `r` about `v`, then `U` has causal radius `r`.
+
+*Idea of the proof.* Let `A` be supported in `S` and let `v` have distance more than `r` from `S`.
+Then `A` commutes with the images under `U · U*` of the observables of `v`, so `U* A U` commutes
+with these observables, and the criterion `LGT.GroupElement.mem_supportedOperators_of_commuting`
+applies.
+
+## Main results
+
+* `LGT.GroupElement.hasCausalRadius_of_generators`
 -/
 
 open Matrix ManyBody ManyBody.SpectralFlow Finset
@@ -23,7 +40,10 @@ namespace LGT.GroupElement
 variable {G V : Type} [Group G] [Fintype G] [DecidableEq G] [Fintype V] [DecidableEq V]
   {U : Matrix (V → G) (V → G) ℂ} {m r : ℕ} {D : ℝ} {g : Geometry V D m}
 
-/-- **Forward tests imply the full backwards support bound.** -/
+/-- **Causal radius from single-link observables.** Let `U` be unitary and `f : G → ℂ` injective.
+If for every link `v` the operators `U f(g_v) U*` and `U λ_v(a) U*`, with `λ_v(a)` the translation
+of the coordinate `v` by `a ∈ G`, are supported in the ball of radius `r` about `v`, then `U* A U`
+is supported within distance `r` of `S` for every region `S` and every `A` supported in `S`. -/
 theorem hasCausalRadius_of_generators (hU : U ∈ unitary _) {f : G → ℂ}
     (hf : Function.Injective f)
     (hd : ∀ v, U * (diagonal fun x ↦ f (x v)) * star U ∈

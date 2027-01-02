@@ -7,10 +7,26 @@ import LGTLean.Net.Krylov.RatioSolution
 import LGTLean.Net.Krylov.PositiveContinuants
 
 /-!
-# Reconstructing a positive vector from the balanced data
+# Existence of a positive solution of the four-term equations
 
-The smallness test on the ratio equation is stronger than
-the local dominance needed for the exact continuants.
+Let `D : RatioData n` be coefficients `X, Y, p, q`, positive except for `X 0 = Y (n+1) = 0`, with
+`16 X (i+1) q i ≤ p (i+1) p i` and `16 Y (i+1) p (i+1) ≤ q i q (i+1)`. The `n + 1` equations
+
+  `Y i Y (i-1) z (i-1) + Y i p i z i = X (i+1) q i z (i+1) + X (i+1) X (i+2) z (i+2)`
+
+for `0 ≤ i ≤ n`, with `n + 2` unknowns, where the first term is absent for `i = 0` and the last one
+for `i = n`, form a four-term system `D.row`. Its kernel vector `D.vector`, computed by two passes
+over the rows without division, is strictly positive: the smallness conditions imply
+`Y (i+1) X (i+1) < q (i+1) p i`, which is the criterion `Dominates` for positivity.
+
+## Main definitions
+
+* `ManyBody.FourTerm.RatioData.row`: the rows of the system.
+* `ManyBody.FourTerm.RatioData.vector`: its kernel vector.
+
+## Main results
+
+* `ManyBody.FourTerm.RatioData.fits`: `D.vector` is a positive solution.
 -/
 
 open Finset
@@ -23,11 +39,13 @@ namespace RatioData
 
 variable {n : ℕ} (D : RatioData n)
 
-/-- The rectangular four-term equations with zero boundary entries. -/
+/-- The coefficients of the equation in row `i`, with the outer terms at the two ends set to
+zero. -/
 def row (i : ℕ) : Row ℝ :=
   ⟨if i = 0 then 0 else D.y i * D.y (i - 1), D.y i * D.p i, D.x (i + 1) * D.q i,
     if i = n then 0 else D.x (i + 1) * D.x (i + 2)⟩
 
+/-- The inner coefficients of two consecutive rows dominate the outer ones. -/
 theorem inner_gap {i : ℕ} (hi : i < n) :
     D.y (i + 1) * D.x (i + 1) < D.q (i + 1) * D.p i := by
   have hx := D.xp i hi.le
@@ -40,6 +58,7 @@ theorem inner_gap {i : ℕ} (hi : i < n) :
   have ht := mul_pos (mul_pos hp hq) (mul_pos hy hx)
   linarith only [ht, hm]
 
+/-- The rows satisfy the criterion for a positive kernel vector. -/
 theorem dominates : Dominates D.row (n + 1) where
   a i hi := by
     simp only [row]
@@ -59,9 +78,10 @@ theorem dominates : Dominates D.row (n + 1) where
       (mul_pos (D.yp i (by omega)) (D.xp (i + 1) (by omega)))
     linarith only [hh]
 
-/-- Two three-component sweeps without a division. -/
+/-- The kernel vector of the system, computed by two passes over the rows without division. -/
 def vector := coefficient D.row (n + 1)
 
+/-- The vector `D.vector` is positive and solves the four-term equations. -/
 theorem fits : D.Fits D.vector where
   pos := D.dominates.positive
   equation _ hi := ManyBody.FourTerm.equation _ _ (by simp [row]) (by simp [row])

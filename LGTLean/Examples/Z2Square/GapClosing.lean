@@ -35,6 +35,10 @@ point of `S` could have the distance `δ`.
 **What is not proved here.** The point in the first statement may depend on `L`. The second
 statement excludes these two uniform structures near `r`; it does not say that the gap closes at `r`
 in the limit `L → ∞`, nor that the energy of the ground state is singular there.
+
+## Main definitions
+
+* `LGT.Z2.pointMatrix`, `LGT.Z2.HasOneLevel`.
 -/
 
 open Set Filter Topology
@@ -126,6 +130,8 @@ def HasOneLevel (L : ℕ) [NeZero L] (κ b J h g : ℝ) : Prop :=
     ∀ φ, φ ≠ 0 → ∀ μ : ℂ, twoFieldHamiltonian L κ b J h φ = μ • φ →
       ∃ x : ℝ, μ = x ∧ (φ ∈ Submodule.span ℂ {Ω} ∨ E₀ + g ≤ x)
 
+/-- If there is one ground state with a gap `g > 0`, the distance of the two lowest energies is at
+least `g`. -/
 theorem HasOneLevel.le_firstGap {L : ℕ} [NeZero L] {κ b J h g δ : ℝ}
     (H : HasOneLevel L κ b J h g) (hg : 0 < g)
     (hδ : HasFirstGap ⊤ (twoFieldHamiltonian L κ b J h) δ) : g ≤ δ := by
@@ -201,8 +207,11 @@ theorem exists_firstGap_eq {b J : ℝ} (hb : 0 ≤ b) (hJ : 0 ≤ J) {S : Set (�
   obtain ⟨r, hr, hrδ⟩ := hS.intermediate_value hp hq hf.continuousOn ⟨h2, h3⟩
   exact ⟨r, hr, hrδ ▸ hgap r⟩
 
-/-- **The uniform gap structure breaks on every compact path from the topological order to the
-strong fields.** See the module docstring, also for what this does not say. -/
+/-- Let `S` be a compact connected set of parameters with a point with topological order and a
+point with `√(q₁² + q₂²) > 96 e (b + J)`. There is a point `r ∈ S` such that for all `C`,
+`c, g > 0` and `L₀` there are points of `S` arbitrarily near to `r` and sizes `L ≥ L₀` at which
+there are neither four levels within `C e^{-cL}` with a gap `g` above them nor one ground state
+with a gap `g`. -/
 theorem exists_not_uniform {b J : ℝ} (hb : 0 ≤ b) (hJ : 0 ≤ J) {S : Set (ℝ × ℝ)}
     (hS : IsPreconnected S) (hScomp : IsCompact S) {p q : ℝ × ℝ} (hp : p ∈ S) (hq : q ∈ S)
     (hord : HasTwoFieldOrder p.1 b J p.2)

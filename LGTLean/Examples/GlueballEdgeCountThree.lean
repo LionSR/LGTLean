@@ -7,10 +7,25 @@ import LGTLean.Examples.GlueballEdgeCount
 import LGTLean.Examples.GlueballEdgeThree
 
 /-!
-# Counting physical levels above the SU(3) vacuum
+# Counting `SU(3)` glueball energies near the mass on large tori
 
-The three-colour case of `exists_glueball_edge_count` has positive `x`
-for a plaquette coefficient `-x`. We retain the original normalization.
+Let `H = a ∑_e E_e² - x ∑_p (tr U_p + h.c.)` be the Kogut–Susskind Hamiltonian of pure `SU(3)`
+gauge theory on `ℤ^D`, `D ≥ 2`, with `a > 0` and `0 < x ≤ x₀ a`, in the gauge-invariant sector of
+the Hilbert space of the vacuum, whose energy is `0`. The energies near `16 a / 3`, the electric
+energy of one plaquette loop, form the first band: at real momentum `k` they are the `D (D - 1)`
+eigenvalues of a matrix `M(k)` (`IsLinkBasis.IsInfiniteBlochMatrix`). Let `E(k)` be the least of
+them. The mass gap is `m = E(0)`, and `u = E(π, …, π)`.
+
+On the torus of side `L` let `Z_j` be the energies of the band above the vacuum, with
+multiplicity. For `z < u` the weighted number `(2π / L)^D #{j : Z_j ≤ z}` converges, as `L → ∞`,
+to the integrated density of states at `z`. At `z = m + r²` the limit is asymptotic to `V r^D` as
+`r → 0⁺`, where `V = blochEdgeVolume E` is the volume of `{v : ½ ∂²E(0)[v, v] ≤ 1}`.
+
+This is the case `N = 3`, `x > 0` of `exists_glueball_edge_count`.
+
+## Main results
+
+* `LGT.YangMills.exists_glueball_edge_count_three`.
 -/
 
 open Filter Topology Matrix ManyBody MeasureTheory LGT.CompactGroup LGT.FluxTail LGT.PatternGap
@@ -22,12 +37,11 @@ namespace LGT.YangMills
 
 open MatterSites
 
-/-- **Physical counts at the SU(3) mass.** The list on side
-`i + 5` counts the first band with multiplicity. Subtract the
-vacuum energy on that torus from every excitation energy.
-After the volume limit, the weighted count up to excess
-energy `r²` above the mass is asymptotic to the volume of the
-curvature ellipsoid times `r^D`. -/
+/-- **The number of `SU(3)` glueball energies near the mass.** Let `D ≥ 2` and `0 < x ≤ x₀ a`. Let
+`Z i` be the energies of the band above the vacuum on the torus of side `i + 5`, with multiplicity,
+and `w i = (2π / (i + 5))^D`. For `z < E(π, …, π)`, `w i · #{j : Z i j ≤ z}` converges to the
+integrated density of states at `z`. At `z = m + r²`, `m = E(0)` the mass gap, the limit divided by
+`r^D` tends to `blochEdgeVolume E > 0` as `r → 0⁺`. -/
 theorem exists_glueball_edge_count_three (μ : Measure (specialUnitaryGroup (Fin 3) ℂ))
     [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant] {ι : Type*} {d : ι → Type*}
     [∀ J, Fintype (d J)] [∀ J, DecidableEq (d J)]

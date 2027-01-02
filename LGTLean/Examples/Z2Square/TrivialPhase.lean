@@ -34,6 +34,12 @@ product of `X_e` over the four links at every vertex; `LGT.QubitField.exists_gap
 
 **Not proved here.** The constant `96 e` is not optimal, and nothing is said about the region
 between this one and that with topological order (`LGT.Z2.exists_twoFieldPhases`).
+
+## Main definitions
+
+* `LGT.Z2.plaquetteSet`, `LGT.Z2.starSet` — the links of a plaquette and of a vertex.
+* `LGT.Z2.HasUniqueGap` — one ground state and a gap on every torus.
+* `LGT.Z2.linkEquiv` — states as functions of the signs of the links.
 -/
 
 open Finset Matrix
@@ -96,6 +102,8 @@ theorem prod_symmDiff_units {α : Type*} [DecidableEq α] (s t : Finset α) (g :
   rw [← h2, ← h3, mul_mul_mul_comm, h1, mul_one, symmDiff_def,
     prod_union (disjoint_sdiff_sdiff)]
 
+/-- The product of the signs on the links of `plaquetteSet L v` is the holonomy of the plaquette
+at `v`. -/
 theorem prod_plaquetteSet (g : 𝒞) (v : ZMod L × ZMod L) :
     ∏ e ∈ plaquetteSet L v, g e = plaquetteSign g v := by
   simp only [plaquetteSet, prod_symmDiff_units, prod_singleton, plaquetteSign]
@@ -158,6 +166,7 @@ theorem gaugeAct_mulSingle (v : ZMod L × ZMod L) (g : 𝒞) (e : ℰ) :
 
 /-! ### The matrix of the Hamiltonian -/
 
+/-- The matrix of the product of the operators `Z_e` over `e ∈ S`. -/
 theorem tens_signZ {E : Type*} [Fintype E] [DecidableEq E] (S : Finset E) (g g' : E → ℤˣ) :
     QubitField.tens (QubitField.onSites S QubitField.signZ) g g' =
       if g' = g then (((∏ e ∈ S, g e : ℤˣ) : ℤ) : ℝ) else 0 := by
@@ -175,6 +184,7 @@ theorem tens_signZ {E : Type*} [Fintype E] [DecidableEq E] (S : Finset E) (g g' 
     · exact diagonal_apply_ne _ he
     · exact Matrix.one_apply_ne he
 
+/-- The matrix of the product of the operators `X_e` over `e ∈ S`. -/
 theorem tens_flipX {E : Type*} [Fintype E] [DecidableEq E] (S : Finset E) (g g' : E → ℤˣ) :
     QubitField.tens (QubitField.onSites S QubitField.flipX) g g' =
       if g' = fun e ↦ if e ∈ S then -g e else g e then 1 else (0 : ℝ) := by

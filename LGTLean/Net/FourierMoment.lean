@@ -8,13 +8,29 @@ import Mathlib.Analysis.Calculus.ParametricIntegral
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 
 /-!
-# Second moment of a freely evolving packet on a lattice
+# The second moment of a freely evolving particle on a lattice
 
-For a real dispersion `E`, a packet initially at one site has transform
-`exp(-i u E)` at time `u`. Its second moment in direction `j` is exactly
-`u² ∫ (∂ⱼ E)²` in angular momentum coordinates. Differentiate a translated
-Fourier coefficient, then use Parseval. This avoids applying an unbounded
-position operator before its domain is known.
+Let `E` be a real function on the momentum torus `(ℝ/ℤ)^D`, the dispersion relation of a particle on
+`ℤ^D`. A particle that starts at the site `0` has at the time `u` the wave function in momentum
+space `e^{-i u E}`, and its amplitude at the site `z` is the Fourier coefficient
+
+`ψ_u(z) = ∫ e^{2π i z·t} e^{-i u E(t)} dt` (`LGT.siteAmplitude`).
+
+Let `v` be the derivative of `E` with respect to the angle `2π t_j`, assumed to exist everywhere
+along the circles in the direction `j`, and to be bounded and measurable
+(`LGT.IsGroupVelocity E j v`). Then, for every `u`,
+
+`∑_z (z_j)² |ψ_u(z)|² = u² ∫ v(t)² dt`.
+
+The sum converges, and no approximation for large `u` is involved. Differentiating the Fourier
+coefficient of a translated function gives the coefficient `-i z_j ψ_u(z)` of the derivative, and
+the result is Parseval's identity for this derivative.
+
+## Main results
+
+* `LGT.hasSum_siteAmplitude`: Parseval's identity.
+* `LGT.siteAmplitude_deriv`: the Fourier coefficients of a derivative.
+* `LGT.IsGroupVelocity.hasSum_secondMoment`: the second moment.
 -/
 
 open Filter ManyBody MeasureTheory Topology UnitAddTorus
@@ -25,10 +41,13 @@ namespace LGT
 
 variable {D : ℕ}
 
-/-- Inverse Fourier coefficient at lattice site `z`. -/
+/-- The amplitude `∫ e^{2π i z·t} f t dt` at the site `z ∈ ℤ^D` of the function `f` on the momentum
+torus. -/
 def siteAmplitude (f : UnitAddTorus (Fin D) → ℂ) (z : Fin D → ℤ) : ℂ :=
   ∫ t, mFourier z t * f t ∂momentumMeasure D
 
+/-- Translating `f` by the angle `r` in the direction `j` multiplies the amplitude at `z` by
+`e^{-i r z_j}`. -/
 theorem siteAmplitude_shift (f : UnitAddTorus (Fin D) → ℂ) (z : Fin D → ℤ) (j : Fin D) (r : ℝ) :
     siteAmplitude (fun t ↦ f (t + momentumShift j r)) z =
       Complex.exp (-Complex.I * z j * r) * siteAmplitude f z := by
@@ -39,6 +58,8 @@ theorem siteAmplitude_shift (f : UnitAddTorus (Fin D) → ℂ) (z : Fin D → �
   rw [mFourier_add_shift, neg_mul, neg_mul, Complex.exp_neg]
   field_simp
 
+/-- **Parseval's identity**: `∑_z |ψ z|² = ∫ |f|²` for the amplitudes `ψ` of a square-integrable
+function `f`. -/
 theorem hasSum_siteAmplitude {f : UnitAddTorus (Fin D) → ℂ}
     (hf : MemLp f 2 (momentumMeasure D)) :
     HasSum (fun z ↦ ‖siteAmplitude f z‖ ^ 2) (∫ t, ‖f t‖ ^ 2 ∂momentumMeasure D) := by
@@ -54,9 +75,9 @@ theorem hasSum_siteAmplitude {f : UnitAddTorus (Fin D) → ℂ}
   rw [← hi]
   exact h.congr_fun fun z ↦ by simp [he]
 
-/-- Fourier differentiation with respect to one angle for bounded functions
-with bounded derivative along that circle. No choice of a boundary value on
-the real fundamental domain is necessary. -/
+/-- Let `f` and `g` be bounded and measurable, and let `g` be the derivative of `f` with respect to
+the angle in the direction `j`, at every point. Then the amplitude of `g` at `z` is `-i z_j` times
+that of `f`. -/
 theorem siteAmplitude_deriv {f g : UnitAddTorus (Fin D) → ℂ}
     (hf : Measurable f) (hg : Measurable g)
     {B C : ℝ} (hB : ∀ t, ‖f t‖ ≤ B) (hC : ∀ t, ‖g t‖ ≤ C) {j : Fin D}
@@ -90,16 +111,21 @@ theorem siteAmplitude_deriv {f g : UnitAddTorus (Fin D) → ℂ}
     (-Complex.I * z j)).cexp.mul_const (siteAmplitude f z)
   simpa using h₁.unique h₂
 
-/-- A bounded measurable angular derivative of the dispersion. -/
+/-- `v` is the derivative of the dispersion relation `E` with respect to the angle in the direction
+`j`, and it is bounded and measurable. -/
 structure IsGroupVelocity (E : UnitAddTorus (Fin D) → ℝ) (j : Fin D)
     (v : UnitAddTorus (Fin D) → ℝ) : Prop where
+  /-- `E` is measurable. -/
   measurable : Measurable E
+  /-- `v` is measurable. -/
   measurable_deriv : Measurable v
+  /-- `v` is bounded. -/
   bound : ∃ C, ∀ t, |v t| ≤ C
+  /-- `v` is the derivative of `E` along every circle in the direction `j`. -/
   deriv : ∀ t r, HasDerivAt (fun s ↦ E (t + momentumShift j s)) (v (t + momentumShift j r)) r
 
-/-- **The exact ballistic second moment** at every time `u`. The normalization is
-that of the initially localized packet with constant Fourier transform one. -/
+/-- **The second moment of the position**: for the amplitudes `ψ_u` of `e^{-i u E}`, and every real
+`u`, `∑_z (z_j)² |ψ_u(z)|² = u² ∫ v²`. At `u = 0` the particle is at the site `0`. -/
 theorem IsGroupVelocity.hasSum_secondMoment {E v : UnitAddTorus (Fin D) → ℝ} {j : Fin D}
     (h : IsGroupVelocity E j v) (u : ℝ) :
     HasSum (fun z ↦ (z j : ℝ) ^ 2 *

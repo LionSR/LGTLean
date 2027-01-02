@@ -8,14 +8,38 @@ import LGTLean.Examples.Z2Square.FrustrationCost
 import LGTLean.Net.SectorMaximum
 
 /-!
-# Frustration in a static charge sector
+# The cost of a reversed plaquette sign at fixed static charges
 
-Fix electric charges of product one and both winding numbers on the
-square torus. What does it cost to change the product of the plaquette
-signs from `+1` to `-1`? The two ground energies exist. Their difference
-is the odd gap of a dual Ising model with possibly frustrated bonds.
-The two-copy inequality gives a lower bound independent of the electric
-data, namely the cost in the neutral, untwisted model.
+Consider on the states of the links of the `L × L` torus the Hamiltonian
+
+`H_r = a Σ_e (1 - X_e) - b Σ_p r_p W_p`, `a ≥ 0`, `b > 0`, `r_p = ±1`.
+
+Fix static charges `s` with `Π_v s_v = 1`, that is the eigenvalues of the products `A_v` of the
+`X_e` at the vertices, and the values `w` of the two 't Hooft loops. The lowest energy of `H_r` at
+fixed `(s, w)` depends on `r` only through `Π_p r_p`. Let `E` be its value for `Π_p r_p = 1` and
+`E + D` its value for `Π_p r_p = -1`. We prove
+
+`D(1, 1) ≤ D(s, w) ≤ 2 b`,
+
+where the lower bound `D(1, 1)` is the cost without charges and with trivial 't Hooft loops,
+`LGT.Z2.frustrationCost L a b`.
+
+*Proof.* By duality (`LGT.Z2.signedEigenspaceEquiv`), `D` is the difference of the largest
+eigenvalues on the even and on the odd functions of the spins in an Ising model in a transverse
+field, whose couplings have signs determined by `(s, w)`. A correlation inequality for two copies
+of the model compares this difference with that of the model without signs. Multiplication of an
+even eigenfunction by one spin gives the upper bound.
+
+## Main definitions
+
+* `LGT.Z2.IsClassMinimum`: the lowest eigenvalue at fixed charges and 't Hooft loops.
+* `LGT.Z2.IsParityMaximum`: the largest eigenvalue of the dual model on functions of given parity.
+
+## Main results
+
+* `LGT.Z2.exists_isClassMinimum`: the lowest eigenvalue exists.
+* `LGT.Z2.exists_class_frustration`: the two bounds for `D`.
+* `LGT.Z2.exists_trivial_class_frustration`: equality without charges and with trivial loops.
 -/
 
 open LGT.GroupElement (sgn)
@@ -38,7 +62,8 @@ local notation "𝕁" => (Fin 2 → ZMod L) × Fin 2 → ℤˣ
 
 variable {a b : ℝ} {s : ZMod L × ZMod L → ℤˣ} {w : ℤˣ × ℤˣ}
 
-/-- The minimum is attained, and every eigenvalue in the class is real. -/
+/-- `E` is the lowest eigenvalue of `A` at the static charges `s` and the values `w` of the 't
+Hooft loops: it is an eigenvalue there, and all eigenvalues there are real and at least `E`. -/
 def IsClassMinimum (A : Module.End ℂ 𝓗) (s : 𝕍 → ℤˣ) (w : ℤˣ × ℤˣ) (E : ℝ) : Prop :=
   HasClassEigenvalue A s w E ∧
   ∀ z : ℂ, HasClassEigenvalue A s w z → ∃ t : ℝ, z = t ∧ E ≤ t
@@ -51,13 +76,16 @@ theorem IsClassMinimum.unique {A : Module.End ℂ 𝓗} {E F : ℝ}
   rw [← Complex.ofReal_injective hu] at h2
   exact le_antisymm h1 h2
 
-/-- The largest Rayleigh quotient among real spin functions of parity `ε`. -/
+/-- `v` is the largest eigenvalue of the matrix of the Ising model with the signs `J` of the
+couplings on the real functions of the spins of parity `ε`: it is an eigenvalue with such an
+eigenfunction, and it bounds the quadratic form on all such functions. -/
 def IsParityMaximum (J : 𝕁) (a b : ℝ) (ε : ℤˣ) (v : ℝ) : Prop :=
   (∃ f : 𝕌 → ℝ, f ≠ 0 ∧ (∀ U, f (flipAll U) = ((ε : ℤ) : ℝ) * f U) ∧
     twistedMatrix J a b *ᵥ f = v • f) ∧
   ∀ f : 𝕌 → ℝ, (∀ U, f (flipAll U) = ((ε : ℤ) : ℝ) * f U) →
     form (twistedMatrix J a b) f ≤ v * ∑ U, f U ^ 2
 
+/-- The largest eigenvalue on the functions of given parity exists. -/
 theorem exists_isParityMaximum (J : 𝕁) (a b : ℝ) (ε : ℤˣ) :
     ∃ v, IsParityMaximum J a b ε v := by
   let P (f : 𝕌 → ℝ) := ∀ U, f (flipAll U) = ((ε : ℤ) : ℝ) * f U
@@ -81,6 +109,10 @@ theorem exists_isParityMaximum (J : 𝕁) (a b : ℝ) (ε : ℤˣ) :
   obtain ⟨v, g, hg, hg0, he, hu⟩ := exists_max_on (isHermitian_twistedMatrix J a b) hp hf hn
   exact ⟨v, ⟨g, hg0, hg, he⟩, hu⟩
 
+/-- Let `j` be signs on the links whose products at the vertices are `s` and along the two loops
+are given by `w`. If `v` is the largest eigenvalue of the dual model with the signs `j` on the
+functions of parity `Π_p r_p`, the lowest energy of the gauge theory with the plaquette signs `r` is
+`-v - b L²`. -/
 theorem IsParityMaximum.isClassMinimum {j : 𝒞}
     (h1 : ∀ v, linkCharacter j (starConfig v) = s v)
     (h2 : ∀ u, linkCharacter j (windingConfig u) = sectorSign w u)
@@ -111,14 +143,16 @@ theorem IsParityMaximum.isClassMinimum {j : 𝒞}
     push_cast at ht ⊢
     linear_combination -ht
 
-/-- Attainment for every admissible class, for either product and real couplings
-of either sign, including zero. -/
+/-- For static charges of product one, all values of the 't Hooft loops, all plaquette signs and
+all real couplings `a`, `b` the lowest eigenvalue exists. -/
 theorem exists_isClassMinimum (hs : ∏ v, s v = 1) (w : ℤˣ × ℤˣ) (r : 𝕍 → ℤˣ) (a b : ℝ) :
     ∃ E, IsClassMinimum (plaquetteHamiltonian a (fun p ↦ b * ((r p : ℤ) : ℂ))) s w E := by
   obtain ⟨j, h1, h2⟩ := exists_linkSigns hs w
   obtain ⟨v, hv⟩ := exists_isParityMaximum (dualSigns j) a b (∏ p, r p)
   exact ⟨_, hv.isClassMinimum h1 h2 r⟩
 
+/-- For `b > 0` the largest eigenvalue on the even functions is the largest one of the whole
+matrix. -/
 theorem IsParityMaximum.even_isGreatest {J : 𝕁} {v : ℝ} (hb : 0 < b)
     (hv : IsParityMaximum J a b 1 v) :
     IsGreatest (Set.range (isHermitian_twistedMatrix J a b).eigenvalues) v := by
@@ -138,8 +172,9 @@ theorem IsParityMaximum.even_isGreatest {J : 𝕁} {v : ℝ} (hb : 0 < b)
     exact sum_le_sum fun k _ ↦ mul_le_mul_of_nonneg_right (hi k) (sq_nonneg _)
   exact ⟨⟨i, le_antisymm hle hge⟩, by rintro _ ⟨k, rfl⟩; exact (hi k).trans hle⟩
 
-/-- The gap of the periodic ferromagnet bounds the odd gap from below,
-even when the second model has frustrated bonds. -/
+/-- For `a ≥ 0` and `b > 0` and all signs of the couplings, the difference of the largest
+eigenvalues on the even and on the odd functions is at least `frustrationCost L a b`, its value
+for the model without signs. -/
 theorem IsParityMaximum.sub_le {J : 𝕁} {u v : ℝ}
     (ha : 0 ≤ a) (hb : 0 < b) (hu : IsParityMaximum J a b 1 u)
     (hv : IsParityMaximum J a b (-1) v) : v ≤ u - frustrationCost L a b := by
@@ -152,7 +187,8 @@ theorem IsParityMaximum.sub_le {J : 𝕁} {u v : ℝ}
   exact le_of_form_le hn he (signed_odd_bound hb (isGreatest_frustrationCost L ha hb).1
     (abs_of_nonneg ha).le le_rfl J hall f (by simpa using hp))
 
-/-- The lower bound is attained with no frustrated bonds. -/
+/-- Without signs of the couplings the difference of the largest eigenvalues on the even and on
+the odd functions is `frustrationCost L a b`. -/
 theorem IsParityMaximum.periodic_eq {u v : ℝ} (ha : 0 ≤ a) (hb : 0 < b)
     (hu : IsParityMaximum (L := L) (fun _ ↦ 1) a b 1 u)
     (hv : IsParityMaximum (L := L) (fun _ ↦ 1) a b (-1) v) :
@@ -162,8 +198,8 @@ theorem IsParityMaximum.periodic_eq {u v : ℝ} (ha : 0 ≤ a) (hb : 0 < b)
   rw [hΛ.unique (hu.even_isGreatest hb), sub_sub_cancel]
   exact hv.2 f (by simpa using hf)
 
-/-- Multiplication by one spin changes parity. Its cost is at most twice
-the transverse field, whatever the signs on the bonds. -/
+/-- For all signs of the couplings the largest eigenvalues on the even and on the odd functions
+differ by at most `2 b`, since multiplication by one spin changes the parity. -/
 theorem IsParityMaximum.sub_le_two_mul {J : 𝕁} {u v : ℝ} (hb : 0 ≤ b)
     (hu : IsParityMaximum J a b 1 u) (hv : IsParityMaximum J a b (-1) v) :
     u - v ≤ 2 * b := by
@@ -214,9 +250,10 @@ theorem IsParityMaximum.sub_le_two_mul {J : 𝕁} {u v : ℝ} (hb : 0 ≤ b)
     le_of_form_le hn he (by rw [add_mul]; exact hl.trans (add_le_add_left hg _))
   linarith
 
-/-- **Cost of magnetic frustration at fixed electric data.**
-The same two energies work for all patterns of the indicated product.
-The lower bound equals the full physical cost of one reversal. -/
+/-- **The cost of a reversed plaquette sign at fixed static charges.** For `a ≥ 0`, `b > 0` and
+charges of product one there are `E` and `D` with `frustrationCost L a b ≤ D ≤ 2 b` such that the
+lowest energy is `E` for all plaquette signs of product one and `E + D` for all plaquette signs of
+product minus one. -/
 theorem exists_class_frustration (ha : 0 ≤ a) (hb : 0 < b)
     (hs : ∏ v, s v = 1) (w : ℤˣ × ℤˣ) :
     ∃ E D : ℝ, frustrationCost L a b ≤ D ∧ D ≤ 2 * b ∧
@@ -234,8 +271,8 @@ theorem exists_class_frustration (ha : 0 ≤ a) (hb : 0 < b)
     exact IsParityMaximum.isClassMinimum h1 h2 r (by rwa [hr])
 
 variable (L) in
-/-- **Sharpness.** In the trivial electric sector the lower bound is an equality
-for every size and at all nonnegative electric couplings. -/
+/-- **The lower bound is attained**: without charges and with trivial 't Hooft loops the cost of
+an odd number of reversed plaquette signs is equal to `frustrationCost L a b`. -/
 theorem exists_trivial_class_frustration (ha : 0 ≤ a) (hb : 0 < b) :
     ∃ E : ℝ, (∀ r : 𝕍 → ℤˣ, ∏ p, r p = 1 →
       IsClassMinimum (plaquetteHamiltonian a (fun p ↦ b * ((r p : ℤ) : ℂ))) 1 1 E) ∧

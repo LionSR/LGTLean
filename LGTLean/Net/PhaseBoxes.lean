@@ -6,11 +6,33 @@ Authors: LGTLean contributors
 import LGTLean.Net.PhaseWired
 
 /-!
-# Free and wired bounds on local observables in the two phases
+# Local means in the two phases of a Potts model on a torus
 
-The short-cluster and bad-chain comparisons use the same box in both directions.
-The same mixed-event probability controls all four errors, for observables in
-a cell box whose radius may grow linearly in the side of the torus.
+Consider the random cluster model of a two-dimensional quantum Potts model with colours in a finite
+abelian group `K`, on the space-time torus with `M × M` sites and `M r` time steps (`r` steps in a
+unit of time). The configurations are the sets `O` of open bonds. A cell is a site together with one
+unit of time, that is, `r` time steps; its first vertex is the site at the first of these steps.
+Given a nontrivial twist `(γ, k)`, where `γ` are two spatial twists and `k` a temporal twist, call
+`O` compatible if spins that are constant along open bonds exist with these twisted boundary
+conditions, that is, if `LGT.SpaceTime.slitSpins` is nonempty for this twist and `O`.
+
+Let `f` be an increasing function, `0 ≤ f ≤ 1`, of the bonds in the cells within distance `ℓ` of a
+cell `x`, where `ℓ + 3 < R`. This file compares the joint means `E[f; compatible]` and
+`E[f; not compatible]` with the mean of `f` in a box of radius `R + n` around `x` with free,
+respectively wired, boundary conditions, times the probability of the event. The error is the
+probability `ε` of the mixed event: some open cluster reaches the distance `n`, and some chain of
+bad cells (`IsBadCell`: some bond in time of the cell is closed, or for some neighbouring site in
+space all bonds to it in the cell are closed) reaches the distance `m`. No lower bound of the
+probability of either event is needed.
+
+## Main definitions
+
+* `LGT.SpaceTime.radialBox`: the bonds that meet the open ball of radius `R` around a cell.
+* `LGT.SpaceTime.PhaseBounds`: the four inequalities with the error `ε`.
+
+## Main results
+
+* `LGT.SpaceTime.phaseBounds_of_mixed`: they hold if the mixed event has probability at most `ε`.
 -/
 
 open Filter Finset LGT.Clusters LGT.HomogeneousClusters LGT.BadChains LGT.DecisionTree
@@ -27,22 +49,26 @@ local notation "E" => Bond 2 M (M * r)
 local notation "Y" => Vertex 2 M M
 local notation "V" => Vertex 2 M (M * r)
 
-/-- The corner of the time slab, at the site of the cell. -/
+/-- The vertex of the space-time torus at the site of the cell `x` and at the first time step of its
+slab. -/
 def slabOrigin (r : ℕ) [NeZero r] (x : Y) : Vertex 2 M (M * r) := (x.1, slabTime r x.2 0)
 
 open scoped Classical in
-/-- Include all bonds incident to the open metric ball. -/
+/-- The bonds with an end at distance less than `R` from the first vertex of the cell `x`. In the
+distance `r` time steps have length one. -/
 def radialBox (r : ℕ) [NeZero r] (x : Y) (R : ℕ) : Finset (Bond 2 M (M * r)) :=
   univ.filter fun e ↦ ∃ v ∈ ends e, dist r (slabOrigin r x) v < R
 
 theorem mem_radialBox {x : Y} {R : ℕ} {e : E} : e ∈ radialBox r x R ↔
     ∃ v ∈ ends e, dist r (slabOrigin r x) v < R := by simp [radialBox]
 
+/-- An end of a bond outside the box of radius `R` has distance at least `R` from its centre. -/
 theorem outside_radialBox {x : Y} {R : ℕ} {v : V} (hv : v ∈ outerEnds (radialBox r x R)) :
     (R : ℝ) ≤ dist r (slabOrigin r x) v := by
   obtain ⟨e, he, hv⟩ := mem_biUnion.mp hv
   exact le_of_not_gt fun h ↦ mem_compl.mp he (mem_radialBox.mpr ⟨v, hv, h⟩)
 
+/-- Two ends of bonds of the box of radius `R` have distance at most `2 (R + 1)`. -/
 theorem diameter_radialBox (x : Y) (R : ℕ) : HasDiameterLE (radialBox r x R) (2 * (R + 1)) := by
   have hr : (1 : ℝ) ≤ r := Nat.one_le_cast.mpr (NeZero.pos r)
   have h (e) (he : e ∈ radialBox r x R) (u) (hu : u ∈ ends e) :
@@ -57,6 +83,8 @@ theorem diameter_radialBox (x : Y) (R : ℕ) : HasDiameterLE (radialBox r x R) (
   rw [two_mul]
   exact add_le_add (h i hi u hu) (h j hj v hv)
 
+/-- The ends of the bonds of the cells within distance `ℓ` of `x` have distance at most `ℓ + 3` from
+the first vertex of `x`. -/
 theorem dist_of_mem_cellBox {x : Y} {ℓ : ℕ} {e : E} (he : e ∈ cellBox r x ℓ)
     {v : V} (hv : v ∈ ends e) : dist r (slabOrigin r x) v ≤ (ℓ : ℝ) + 3 := by
   obtain ⟨z, hz, hez⟩ := mem_biUnion.mp he
@@ -76,8 +104,11 @@ theorem dist_of_mem_cellBox {x : Y} {ℓ : ℕ} {e : E} (he : e ∈ cellBox r x 
     (by linarith only [h1, dist_ends_le hr e w hw v hv])
 
 
-/-- Local comparison of both phases with a single box. The two phase masses are
-kept as factors so that the estimate also applies when one phase is rare. -/
+/-- For all nontrivial twists `(γ, k)`, cells `x`, distances `ℓ` with `ℓ + 3 < R`, and increasing
+functions `0 ≤ f ≤ 1` of the bonds of the cells within distance `ℓ` of `x`: the mean of `f` in the
+box of radius `R + n` with free boundary conditions, times the probability that the open bonds allow
+the twist, differs by at most `ε` from the joint mean of `f` and this event. The same holds for
+wired boundary conditions and the complementary event. -/
 def PhaseBounds (K : Type*) [CommGroup K] [Fintype K] (M r : ℕ) [NeZero M] [NeZero r]
     (q a b : ℝ) (R n : ℕ) (ε : ℝ) : Prop :=
   ∀ (γ : Fin 2 → K) (k : K), (γ ≠ 1 ∨ k ≠ 1) → ∀ (x : Vertex 2 M M) (ℓ : ℕ), ℓ + 3 < R →
@@ -95,8 +126,10 @@ def PhaseBounds (K : Type*) [CommGroup K] [Fintype K] (M r : ℕ) [NeZero M] [Ne
     (W (R + n) * prob K q a b r A ≤ restrictedMean μ A f + ε ∧
       restrictedMean μ A f ≤ W (R + n) * prob K q a b r A + ε)
 
-/-- **Two phase comparisons from one mixed-event estimate.** Neither a lower
-bound on a phase mass nor any box decay assumption is required. -/
+/-- **Comparison of both phases with boxes.** Let `a, b, q > 0`, `m ≤ n` and
+`2 (2 n + 2 (R + n + 1)) < M`. If the event that an open cluster reaches the distance `n` and a
+chain of bad cells reaches the distance `m` has probability at most `ε`, then
+`PhaseBounds K M r q a b R n ε`. -/
 theorem phaseBounds_of_mixed {K : Type*} [CommGroup K] [Fintype K]
     {a b q ε : ℝ} (ha : 0 < a) (hb : 0 < b) (hq : 0 < q)
     {R n m : ℕ} (hsize : 2 * (2 * n + 2 * (R + n + 1)) < M) (hm : m ≤ n)

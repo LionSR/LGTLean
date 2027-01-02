@@ -11,7 +11,7 @@ import LGTLean.Reduction.SpinHalfChainCharge
 The states `LGT.SpinHalfChain.state` of the paths without a negative spin do not vanish
 (`LGT.SpinHalfChain.state_ne_zero`), and every vector of the first `n` vertices and of the bosons
 without total charge and with the degree `d` is a combination of the states of the paths that end at
-the spin `d / 2` (`LGT.SpinHalfChain.mem_span_state`).
+the spin `d / 2` (`LGT.SpinHalfChain.mem_pathSpan`).
 
 The proof removes one vertex after the other. The operators that remove a vertex are the operators
 that add it, for particles and holes exchanged (`LGT.SpinHalfChain.Relations.swap`).

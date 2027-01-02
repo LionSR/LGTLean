@@ -8,12 +8,42 @@ import LGTLean.Models.SU3Vertex.UniversalBand
 import LGTLean.Net.Krylov.SimplexReconstruction
 
 /-!
-# A calibration set using at most five kets per sector
+# Columns of the seventh Casimir matrices in sectors of dimension at most five
 
-The integer simplex of order twelve has six link exponents and one triple
-exponent. Translate the triple exponent by one to avoid every zero denominator.
-A complete forward or reverse cycle uses three link exponents. Thus even the
-largest sector touched by the simplex has dimension at most five.
+The kets `chainKet s t a b c d e f i`, `0 ≤ i ≤ min d (min e f)`, of a sector of a trivalent `SU(3)`
+vertex have the powers `a + i, b + i, c + i` of the links `L†₀₁, L†₁₂, L†₂₀`, the powers
+`d - i, e - i, f - i` of `L†₁₀, L†₂₁, L†₀₂`, and `t` unpaired determinants of the species `s`
+(`false` for `T_A†`, `true` for `T_B†`), where `a b c = 0`. We write `u_i` (`columnPowers`) for
+these seven numbers. The sector has dimension `n = min d (min e f) + 1`.
+
+The seventh Casimir operator `C_T = (T_A T_B)† T_A T_B` (`seventhCasimir`) acts by a rational matrix
+`A`, `C_T ket_i = ∑ l, A_{li} ket_l`, with `A_{li} = 0` for `|l - i| > 4` and `A_{li} ≠ 0` for
+`|l - i| = 4` (`IsCasimirBand`).
+
+Let `m_I(u)` be the number of bosons on leg `I`, and `D(u) = ∏ I, m_I (m_I + 1)` (`ketDenom`). The
+`m_I` and `D` are the same for all kets of a sector.
+
+A calibration node `p` consists of seven natural numbers with sum at most `12`. We associate with
+it the ket with the powers `u(p)`, equal to `p` except that the number of determinants is raised
+by one (`calibrationPowers`). So every leg carries a boson, and `D(u(p)) ≠ 0`. Since a complete
+circuit of links uses three of the numbers, such a ket lies in a sector of dimension at most five.
+
+This file proves that the nine entries `A_{li}`, `|l - i| ≤ 4`, of the column of such a ket
+determine the values at `u(p)` of the nine polynomials `R_k` that give the matrix in all sectors
+(`InterpolateBand.lean`): `R_k(u(p)) = D(u(p)) y_k`, where `y_k` is the entry with
+`l - i + 4 = k`, or zero if there is no such row. Since a polynomial of degree at most `12` in
+seven variables is determined by its values at these nodes, the matrices of dimension at most five
+determine all others (`SmallSectorFormula.lean`).
+
+## Main definitions
+
+* `LGT.SU3Vertex.CalibrationNode`, `LGT.SU3Vertex.calibrationPowers` — the nodes and their kets.
+* `LGT.SU3Vertex.IsSmallColumn` — a column of a matrix of order at most five.
+
+## Main results
+
+* `LGT.SU3Vertex.exists_smallColumn` — every node gives such a column.
+* `LGT.SU3Vertex.IsSmallColumn.eval` — the values of the polynomials.
 -/
 
 open MvPolynomial
@@ -25,28 +55,35 @@ namespace LGT.SU3Vertex
 
 open ManyBody.Simplex
 
-/-- Seven nonnegative integers of total weight at most twelve. -/
+/-- Seven natural numbers with sum at most twelve. -/
 abbrev CalibrationNode := Node (Fin 7) 12
 
+/-- The powers of the ket of a node: the seven numbers, with the number of determinants raised by
+one. -/
 def calibrationPowers (a : CalibrationNode) : KetPowers :=
   fun i ↦ a.val i + if i = 6 then 1 else 0
 
+/-- The sum of the powers of the ket of a node is at most `13`. -/
 theorem calibrationPowers_sum (a : CalibrationNode) :
     ∑ i, calibrationPowers a i ≤ 13 := by
   simpa [calibrationPowers, Finset.sum_add_distrib] using Nat.succ_le_succ (sum_le a)
 
+/-- Every leg of the ket of a node carries a boson. -/
 theorem calibrationPowers_pos (a : CalibrationNode) (I : Fin 3) :
     0 < legSize (calibrationPowers a) I := by
   fin_cases I <;> simp [legSize, calibrationPowers]
 
-/-- A single column, stored in offset order and padded with zeros, of a
-sector matrix of order at most five. -/
+/-- The vector `y` of nine numbers is the column of the ket with powers `u` in the matrix of the
+seventh Casimir operator in a sector of dimension at most five: `y_k` is the entry in row `l` for
+`k = l - i + 4`, where `i` is the index of the ket, and `0` if there is no such row. -/
 def IsSmallColumn (s : Bool) (u : KetPowers) (y : Fin 9 → ℚ) : Prop :=
   ∃ (t a b c d e f : ℕ) (i : Fin (chainLength d e f + 1)), ∃ A,
     a * b * c = 0 ∧ chainLength d e f + 1 ≤ 5 ∧ columnPowers t a b c d e f i = u ∧
     IsCasimirBand s t a b c d e f A ∧
     ∀ k, y k = ∑ l ∈ casimirWindow i, if k = bandOffset i l then A l i else 0
 
+/-- The ket of every node lies in a sector of dimension at most five, so it has such a column `y`.
+-/
 theorem exists_smallColumn (s : Bool) (p : CalibrationNode) :
     ∃ y, IsSmallColumn s (calibrationPowers p) y := by
   let u := calibrationPowers p
@@ -73,8 +110,8 @@ theorem exists_smallColumn (s : Bool) (p : CalibrationNode) :
   funext j
   fin_cases j <;> simp [columnPowers, i, d, e, f, m]
 
-/-- The polynomial value at a calibration node is the recorded local entry
-times the denominator for that node. This includes zeros outside the chain. -/
+/-- The value of the polynomial `R_k` at the ket of a node is `D(u(p)) y_k`, for every `k`,
+including those without a row of the matrix. -/
 theorem IsSmallColumn.eval {s : Bool} {p : CalibrationNode} {y : Fin 9 → ℚ}
     (hy : IsSmallColumn s (calibrationPowers p) y) {P : Fin 9 → KetPolynomial}
     (hP : ∀ j, IsSample s (samplePoint j) (P j)) (k : Fin 9) :

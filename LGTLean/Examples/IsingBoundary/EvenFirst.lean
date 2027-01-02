@@ -6,13 +6,28 @@ Authors: LGTLean contributors
 import LGTLean.Examples.IsingEvenGap
 
 /-!
-# Attainment of the first even spacing
+# The even gap is attained
 
-The spectral theorem in the ambient space may choose a basis which
-mixes parities inside a degenerate eigenspace. Keep every eigenvalue
-whose eigenfunction has a nonzero even part. At width at least two
-the constant and a product of two spins show that the even subspace
-has dimension at least two.
+Let `V = (ℤ/L)²` be the periodic square (`Fin 2 → ZMod L`), with `2L²` bonds joining each `x` to
+`x + e₁` and `x + e₂`. A spin configuration is `U : V → ℤ₂`, with signs `Z_x(U) = sgn (U x) = ±1`.
+The transverse-field Ising Hamiltonian is `H = a ∑_{⟨x,y⟩} (1 − Z_x Z_y) + b ∑_x (1 − X_x)`, where
+`X_x` flips the spin at `x`, `a` is the bond coupling and `b` the transverse field. The library
+works with the real symmetric matrix `M = −H`, `LGT.Ising.periodicMatrix L a b` (by definition
+`twistedMatrix (fun _ ↦ 1) a b`), so the ground states of `H` are the eigenvectors of `M` for its
+largest eigenvalue. `HasEvenGap L a b d` means that `⟨f, M f⟩ ≤ (Λ − d) ‖f‖²` for every real
+function `f` that is even, i.e. invariant under the flip `Z2.flipAll` of all spins, and orthogonal
+to an eigenvector for the largest eigenvalue `Λ` of `M`.
+
+For `b > 0` and `L ≥ 2` there is a largest constant `d` for which `HasEvenGap L a b d` holds. It is
+positive, and `Λ − d` is the eigenvalue of a nonzero even eigenfunction. The eigenbasis of `M`
+provided by the spectral theorem may mix parities in a degenerate eigenspace, so one considers all
+its vectors, other than the ground state, with a nonzero even part. There is such a vector, since
+for `L ≥ 2` the constant function and a product of two spins are linearly independent even
+functions. The even part is then itself an eigenfunction.
+
+## Main results
+
+* `LGT.Ising.Boundary.exists_even_first`: existence of the first even excitation.
 -/
 
 open Filter Matrix Finset
@@ -79,8 +94,9 @@ private theorem even_other (a b : ℝ) (hl : 2 ≤ L) (i : 𝕌) :
   have := sq_pairSign p q U
   simp [hz] at this
 
-/-- Attainment by a nonzero even eigenfunction, together with the
-variational bound for the full even subspace. -/
+/-- Let `b > 0` and `L ≥ 2`, and let `Λ` be the largest eigenvalue of `M`. There is `d > 0` such
+that `HasEvenGap L a b d` holds and `Λ − d` is an eigenvalue of `M` with a nonzero eigenfunction
+that is even under the flip of all spins. -/
 theorem exists_even_first (hb : 0 < b) (hl : 2 ≤ L) {i : 𝕌}
     (hi : ∀ k, (𝕄).eigenvalues k ≤ (𝕄).eigenvalues i) :
     ∃ d : ℝ, 0 < d ∧ HasEvenGap L a b d ∧

@@ -7,11 +7,18 @@ import LGTLean.Net.RayleighSeparation
 import LGTLean.Reduction.BlochSign
 
 /-!
-# An energy bound for vectors orthogonal to the sign vector
+# Eigenvalues of a matrix whose form is bounded after a change of signs
 
-For a Hermitian hopping matrix, a lower bound involving the variance after
-a change of signs gives an extra term for an eigenvector whose signed
-components sum to zero. The estimate uses the unnormalised variance.
+Let `M` be a complex `Q × Q` matrix, `s : Q → {1, -1}`, and `signedMatrix s M` the matrix with the
+entries `s i s j M i j`. Suppose that the form of `signedMatrix s M` is at least
+`l ‖v‖² + δ ∑_{i,j} |v_i - v_j|²` with `δ ≥ 0` (part of `HasRayleighBounds`). Then every real
+eigenvalue `e` of `M` is at least `l`, and if its eigenvector `w` satisfies `∑_i s i w_i = 0`, then
+`e ≥ l + 2 |Q| δ`. The second bound uses that the sum of the squared differences is `2 |Q| ‖v‖²` for
+a vector with the sum zero.
+
+## Main results
+
+* `LGT.HasRayleighBounds.signed_eigenvalue`.
 -/
 
 open Matrix
@@ -22,8 +29,8 @@ namespace LGT
 
 variable {Q : Type*} [Fintype Q] {M : Matrix Q Q ℂ} {s : Q → ℝ} {w : Q → ℂ}
 
-/-- Changing the signs of both rows and columns changes the coordinates
-of each eigenvector by the same signs. -/
+/-- If `w` is an eigenvector of `M`, then `(s i w_i)_i` is an eigenvector of `signedMatrix s M` with
+the same eigenvalue. -/
 theorem signedMatrix_mulVec_of_eigen (hs : ∀ i, s i * s i = 1) {e : ℂ}
     (hw : M *ᵥ w = e • w) :
     signedMatrix s M *ᵥ (fun i ↦ (s i : ℂ) * w i) =
@@ -37,6 +44,9 @@ theorem signedMatrix_mulVec_of_eigen (hs : ∀ i, s i * s i = 1) {e : ℂ}
   have h : (s j : ℂ) * (s j : ℂ) = 1 := by exact_mod_cast hs j
   linear_combination ((s i : ℂ) * M i j * w j) * h
 
+/-- If the matrix with the signs `s` satisfies `HasRayleighBounds` with the lower constants `l` and
+`δ ≥ 0`, every real eigenvalue `e` of `M` satisfies `l ≤ e`, and `l + 2 |Q| δ ≤ e` if the
+eigenvector is orthogonal to `s`. -/
 theorem HasRayleighBounds.signed_eigenvalue {l u δ e : ℝ}
     (h : HasRayleighBounds (signedMatrix s M) l u δ) (hs : ∀ i, s i * s i = 1)
     (hδ : 0 ≤ δ) (hw : M *ᵥ w = (e : ℂ) • w) (hne : w ≠ 0) :

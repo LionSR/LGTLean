@@ -6,11 +6,19 @@ Authors: LGTLean contributors
 import LGTLean.Net.ConfigurationSpace
 
 /-!
-# Relabelling a local operator
+# Relabelling the sites of a local operator
 
-Only the permutation on the support matters. This allows one to compare operations on
-the infinite lattice and periodic boundary conditions in a finite box. The permutation
-on sites outside the support may differ even if the local operators agree.
+For a bijection `e : E ≃ E'` of sets of sites, possibly infinite, `ManyBody.relabelOperator e` maps
+a bounded operator `O` on `ℓ²(E → κ)` to the operator on `ℓ²(E' → κ)` that acts in the same way
+after the relabelling. If `O` is an operator on the finite region `A ⊆ E`, that is, `O` belongs to
+the region `A` of the net `ManyBody.configNet E κ`, then the result depends only on the restriction
+of `e` to `A`. Hence a translation of an infinite lattice and one of a finite box with periodic
+boundary conditions give the same operator whenever they agree on `A`.
+
+## Main results
+
+* `ManyBody.relabelOperator_eq_of_eqOn`: the dependence on the restriction to `A` only.
+* `ManyBody.relabelOperator_trans`, `ManyBody.relabelOperator_refl`: functoriality.
 -/
 
 open scoped lp
@@ -21,7 +29,8 @@ namespace ManyBody
 
 variable {E E' E'' κ : Type*} {A : Finset E} {O : ConfigL2 E κ →L[ℂ] ConfigL2 E κ}
 
-/-- Relabellings agreeing on the support give the same operator. -/
+/-- If `O` is an operator on the region `A` and the bijections `e` and `f` agree on `A`, then
+relabelling by `e` and by `f` gives the same operator. -/
 theorem relabelOperator_eq_of_eqOn {e f : E ≃ E'} (h : ∀ a ∈ A, e a = f a)
     (hO : O ∈ (configNet E κ).region A) : relabelOperator e O = relabelOperator f O := by
   rw [mem_configNet_region_iff] at hO
@@ -43,6 +52,7 @@ theorem relabelOperator_eq_of_eqOn {e f : E ≃ E'} (h : ∀ a ∈ A, e a = f a)
     rw [hO.1 _ _ ⟨e.symm t, hn, by simpa using hxy⟩,
       hO.1 _ _ ⟨f.symm t, hn', by simpa using hxy⟩]
 
+/-- Relabelling by a composition is the composition of the relabellings. -/
 theorem relabelOperator_trans (e : E ≃ E') (f : E' ≃ E'') (O : ConfigL2 E κ →L[ℂ] ConfigL2 E κ) :
     relabelOperator (e.trans f) O = relabelOperator f (relabelOperator e O) := by
   refine ext_ketL2 fun y ↦ ?_
@@ -50,6 +60,7 @@ theorem relabelOperator_trans (e : E ≃ E') (f : E' ≃ E'') (O : ConfigL2 E κ
   rw [relabelOperator_ketL2_apply, relabelOperator_ketL2_apply, relabelOperator_ketL2_apply]
   rfl
 
+/-- Relabelling by the identity changes nothing. -/
 theorem relabelOperator_refl (O : ConfigL2 E κ →L[ℂ] ConfigL2 E κ) :
     relabelOperator (Equiv.refl E) O = O := by
   refine ext_ketL2 fun y ↦ ?_

@@ -12,11 +12,20 @@ import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
 import Mathlib.Algebra.Polynomial.FieldDivision
 
 /-!
-# A simple root of a characteristic polynomial depends analytically on the matrix
+# A simple eigenvalue is an analytic function of the matrix
 
-We take the entries of the matrix as independent complex variables. The implicit
-function theorem gives both a branch of the spectrum and local uniqueness among
-all nearby roots. No normality assumption on the matrix is needed.
+Let `A` be a complex square matrix and `z` an eigenvalue of `A` that is a simple root of the
+characteristic polynomial. Then there is a function `f`, complex analytic at `A` in the entries of
+the matrix, with `f A = z`, such that `f B` is an eigenvalue of `B` for all `B` near `A`, and for
+`(B, w)` near `(A, z)` the number `w` is an eigenvalue of `B` if and only if `w = f B`. The matrix
+`A` need not be normal. The proof is the implicit function theorem for `(B, w) ↦ charpoly B (w)`,
+whose derivative in `w` does not vanish at a simple root.
+
+## Main results
+
+* `LGT.contDiff_eval_charpoly`: the value of the characteristic polynomial is analytic in the
+  entries of the matrix and the variable.
+* `LGT.exists_analytic_eigenvalue`: the statement above.
 -/
 
 open Filter Matrix Topology
@@ -54,8 +63,9 @@ private theorem invertible_of_one_ne_zero (T : ℂ →L[ℂ] ℂ) (h : T 1 ≠ 0
     rw [he z]
     field_simp
 
-/-- Near a simple eigenvalue `z` of `A` the spectral equation is exactly the graph
-of an analytic function of the entries. -/
+/-- **Analyticity of a simple eigenvalue.** Near an eigenvalue `z` of `A` that is a simple root of
+the characteristic polynomial, the pairs of a matrix `B` and an eigenvalue `w` of `B` are the graph
+`w = f B` of a function `f` that is analytic at `A`. -/
 theorem exists_analytic_eigenvalue {A : Matrix Q Q ℂ} {z : ℂ}
     (hz : z ∈ spectrum ℂ A) (hs : Polynomial.rootMultiplicity z A.charpoly = 1) :
     ∃ f : (Q → Q → ℂ) → ℂ, AnalyticAt ℂ f A ∧ f A = z ∧

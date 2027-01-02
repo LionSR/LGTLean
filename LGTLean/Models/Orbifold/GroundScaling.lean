@@ -8,11 +8,28 @@ import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
 import Mathlib.Analysis.Calculus.LocalExtr.Basic
 
 /-!
-# The ground energy of the scalars grows at most linearly
+# The ground energy of the orbifold potential grows at most linearly
 
-The ground energy of `-½ Δ + t² ∑_l (‖Y_l Y_lᴴ - 1‖² + κ |det Y_l - 1|²)` is at most `C t`
-(`LGT.Orbifold.exists_groundEnergy_le`), as a trial function concentrated at `Y = 1` on the scale
-`t^(-1/2)` shows.
+For complex `N × N` matrices `Y_l` on finitely many links let
+`massPotential κ Y = ∑_l (‖Y_l Y_lᴴ - 1‖² + κ |det Y_l - 1|²)`, and let `groundEnergy μ W` be the
+infimum of the Rayleigh quotients of `-½ Δ + W` over the compactly supported real `C¹` functions
+that are not zero in `L²(μ)`, for an additive Haar measure `μ` on the families of matrices
+(`HamiltonianForm.lean`). For `κ ≥ 0` there is a constant `C` with
+
+  `groundEnergy μ (t² massPotential κ) ≤ C t` for all `t ≥ 1`.
+
+*Proof.* The potential is at most `B ‖Y - 1‖²` for `‖Y - 1‖ ≤ 1`. Take a smooth function supported
+in the ball of radius one and rescale it to `Y ↦ ψ(√t (Y - 1))`: both the kinetic and the potential
+energy are then `O(t)`.
+
+## Main definitions
+
+* `LGT.Orbifold.bump`, `LGT.Orbifold.rescale`: a smooth bump function and the rescaled function.
+
+## Main results
+
+* `LGT.Orbifold.exists_massPotential_le_sq`: the quadratic bound of the potential near `1`.
+* `LGT.Orbifold.exists_groundEnergy_le`: the bound of the ground energy.
 -/
 
 open Matrix MeasureTheory Set Filter Topology
@@ -42,7 +59,8 @@ theorem isTest_bump (c : L → Matrix n n ℂ) {r : ℝ} (hr : 0 < r) :
   contDiff := (bump c hr).contDiff
   hasCompactSupport := (bump c hr).hasCompactSupport
 
-/-- The mass potential grows at most quadratically near the identity. -/
+/-- For `κ ≥ 0` there is `B ≥ 0` with `∑_l V(Y_l) ≤ B ‖Y - 1‖²` whenever `‖Y - 1‖ ≤ 1`, in the
+supremum norm over the links. -/
 theorem exists_massPotential_le_sq {κ : ℝ} (hκ : 0 ≤ κ) : ∃ B : ℝ, 0 ≤ B ∧
     ∀ Y : L → Matrix n n ℂ, ‖Y - fun _ ↦ 1‖ ≤ 1 →
       massPotential κ Y ≤ B * ‖Y - fun _ ↦ 1‖ ^ 2 := by
@@ -82,6 +100,7 @@ theorem isTest_rescale {ψ : (L → Matrix n n ℂ) → ℝ} (h : IsTest ψ) {r 
     have h1 := h.hasCompactSupport.comp_homeomorph (Homeomorph.smulOfNeZero r hr)
     exact h1.comp_homeomorph (Homeomorph.subRight (fun _ : L ↦ (1 : Matrix n n ℂ)))
 
+/-- The gradient of `Y ↦ ψ(r (Y - 1))` is `r (∇ψ)(r (Y - 1))`. -/
 theorem grad_rescale {ψ : (L → Matrix n n ℂ) → ℝ} (h : ContDiff ℝ 1 ψ) (r : ℝ)
     (Y : L → Matrix n n ℂ) :
     grad (rescale r ψ) Y = r • grad ψ (r • (Y - fun _ ↦ 1)) := by
@@ -97,13 +116,17 @@ theorem grad_rescale {ψ : (L → Matrix n n ℂ) → ℝ} (h : ContDiff ℝ 1 �
   simp only [grad, Pi.smul_apply]
   rw [h3, map_smul, map_smul]
 
+/-- Substitution: `∫ g(r (Y - 1)) dμ(Y) = r^{-d} ∫ g dμ` for `r > 0`, where `d` is the real
+dimension of the space of the links. -/
 theorem integral_rescale (g : (L → Matrix n n ℂ) → ℝ) {r : ℝ} (hr : 0 < r) :
     ∫ Y, g (r • (Y - fun _ ↦ 1)) ∂μ =
       (r ^ Module.finrank ℝ (L → Matrix n n ℂ))⁻¹ * ∫ Y, g Y ∂μ := by
   rw [integral_sub_right_eq_self (fun Y ↦ g (r • Y)) (fun _ : L ↦ (1 : Matrix n n ℂ)),
     Measure.integral_comp_smul_of_nonneg μ g r (hR := hr.le), smul_eq_mul]
 
-/-- **The ground energy of the scalars is `O(t)`**, and there are test functions. -/
+/-- **The ground energy is `O(t)`**: for `κ ≥ 0` there is a compactly supported `C¹` function with
+positive `L²` norm, and there is `C ≥ 0` such that the ground energy of `-½ Δ + t² massPotential κ`
+is at most `C t` for all `t ≥ 1`. -/
 theorem exists_groundEnergy_le {κ : ℝ} (hκ : 0 ≤ κ) :
     (∃ ψ : (L → Matrix n n ℂ) → ℝ, IsTest ψ ∧ 0 < normSqF μ ψ) ∧
       ∃ C : ℝ, 0 ≤ C ∧ ∀ t : ℝ, 1 ≤ t →

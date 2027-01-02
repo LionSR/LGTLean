@@ -6,12 +6,24 @@ Authors: LGTLean contributors
 import LGTLean.Net.StoneTheorem
 
 /-!
-# Resolvent approximations to a unitary group
+# The implicit Euler method for a unitary group
 
-An implicit Euler step is a contraction. For a state with two
-derivatives the error of `n` such steps of size `t/n` is at most
-`t²/n` times the norm of the second derivative. The estimate uses
-no spectral cutoff and holds in either direction of time.
+Let `V t = e^{-itA}` be a strongly continuous unitary group on a complex Hilbert space, with a
+self-adjoint generator `A` that may be unbounded (`ManyBody.UnitaryFlow`). An implicit Euler step of
+size `h ≠ 0` is the operator `(1 + i h A)⁻¹` (`ManyBody.UnitaryFlow.implicitStep`), which is a
+contraction. Let `x` be in the domain of `A²`, with the second derivative `w = -A² x` of the orbit
+`V t x` at `t = 0`. Then, for every `t ≠ 0` and `n ≥ 1`,
+
+`‖(1 + i (t/n) A)⁻ⁿ x - V t x‖ ≤ t² ‖w‖ / n`.
+
+In the statements the domain is expressed by pairs: `(x, v) ∈ V.generatorGraph` says that `v` is the
+derivative of `V t x` at `t = 0`.
+
+## Main results
+
+* `ManyBody.UnitaryFlow.norm_implicitStep_le`: an implicit step is a contraction.
+* `ManyBody.UnitaryFlow.norm_implicitStep_sub_le`: the error `h² ‖w‖` of one step.
+* `ManyBody.UnitaryFlow.norm_implicitEuler_sub_le`: the bound above.
 -/
 
 open Filter Topology
@@ -22,6 +34,8 @@ namespace ManyBody.UnitaryFlow
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E] {V : UnitaryFlow E}
 
+/-- If `v` and `w` are the first and the second derivative of `V t x` at `t = 0`, then
+`‖V t x - (x + t v)‖ ≤ t² ‖w‖`. -/
 theorem norm_sub_linear_le {x v w : E} (hx : (x, v) ∈ V.generatorGraph)
     (hv : (v, w) ∈ V.generatorGraph) (t : ℝ) :
     ‖V t x - (x + t • v)‖ ≤ t ^ 2 * ‖w‖ := by
@@ -41,16 +55,19 @@ theorem norm_sub_linear_le {x v w : E} (hx : (x, v) ∈ V.generatorGraph)
 
 variable [CompleteSpace E] {h : ℝ}
 
-/-- The backward Euler operator `(1 + ihA)⁻¹` for `V(t) = exp(-itA)`. -/
+/-- The implicit Euler step `(1 + i h A)⁻¹` for the group `V t = e^{-itA}` and `h ≠ 0`. -/
 def implicitStep (V : UnitaryFlow E) (hh : h ≠ 0) : E →L[ℂ] E :=
   (((-h⁻¹ : ℝ) : ℂ) * Complex.I) •
     V.isSelfAdjoint_generator.resolventI (neg_ne_zero.mpr (inv_ne_zero hh))
 
+/-- An implicit Euler step is a contraction. -/
 theorem norm_implicitStep_le (hh : h ≠ 0) (x : E) : ‖V.implicitStep hh x‖ ≤ ‖x‖ := by
   rw [implicitStep, _root_.smul_apply, norm_smul, norm_mul, Complex.norm_I,
     mul_one, Complex.norm_real, Real.norm_eq_abs]
   exact V.isSelfAdjoint_generator.mul_norm_resolventI_le _ _
 
+/-- If `v` is the derivative of `V t x` at `t = 0`, then the implicit Euler step maps `x - h v` to
+`x`. -/
 theorem implicitStep_apply_sub (hh : h ≠ 0) {x v : E} (hx : (x, v) ∈ V.generatorGraph) :
     V.implicitStep hh (x - h • v) = x := by
   rw [implicitStep, _root_.smul_apply, ← map_smul]
@@ -64,6 +81,7 @@ theorem implicitStep_apply_sub (hh : h ≠ 0) {x v : E} (hx : (x, v) ∈ V.gener
   rw [e]
   exact V.isSelfAdjoint_generator.resolventI_apply_add _ (V.mem_generatorGraph_iff_generator.mp hx)
 
+/-- An implicit Euler step commutes with the unitary group. -/
 theorem implicitStep_apply (hh : h ≠ 0) (t : ℝ) (x : E) :
     V.implicitStep hh (V t x) = V t (V.implicitStep hh x) := by
   simp only [implicitStep, _root_.smul_apply, map_smul]
@@ -74,7 +92,8 @@ theorem implicitStep_apply (hh : h ≠ 0) (t : ℝ) (x : E) :
   rw [← map_smul]
   exact V.isSelfAdjoint_generator.resolventI_mapsTo _ hab
 
-/-- Error after one backward Euler step. -/
+/-- The error of one step is at most `h² ‖w‖`, where `w` is the second derivative of `V t x` at
+`t = 0`. -/
 theorem norm_implicitStep_sub_le (hh : h ≠ 0) {x v w : E} (hx : (x, v) ∈ V.generatorGraph)
     (hv : (v, w) ∈ V.generatorGraph) : ‖V.implicitStep hh x - V h x‖ ≤ h ^ 2 * ‖w‖ := by
   have h₁ := norm_implicitStep_le (V := V) hh (V (-h) x - (x - h • v))
@@ -99,6 +118,8 @@ theorem norm_iterate_implicitStep_sub_le (hh : h ≠ 0) {x v w : E}
     have h₁ := (norm_implicitStep_le (V := V) hh _).trans ih
     linarith [norm_implicitStep_sub_le hh hx hv]
 
+/-- **The error of the implicit Euler method**: with `n ≥ 1` steps of size `t / n` it is at most
+`t² ‖w‖ / n`, where `w` is the second derivative of `V t x` at `t = 0`. -/
 theorem norm_implicitEuler_sub_le {t : ℝ} (ht : t ≠ 0) {n : ℕ} (hn : 0 < n)
     {x v w : E} (hx : (x, v) ∈ V.generatorGraph) (hv : (v, w) ∈ V.generatorGraph) :
     ‖(V.implicitStep (div_ne_zero ht (Nat.cast_ne_zero.mpr hn.ne')))^[n] x - V t x‖ ≤

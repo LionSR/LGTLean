@@ -7,11 +7,24 @@ import LGTLean.Models.SU3Vertex.CubicPhases
 import LGTLean.Net.SpectralOverlaps
 
 /-!
-# Strict checkerboard sign of the Gram matrix
+# The Gram matrix of the signed naive kets has positive entries
 
-Resolve the identity in the cubic eigenbasis. The sign result
-for each level rules out cancellation between the terms. No
-determinant inequalities or bounds on the quanta are required.
+## Setting
+
+The naive kets `k_i` (`chainKet`), `0 ≤ i ≤ N = min(d, e, f)` (`chainLength`), of a sector of the
+trivalent `SU(3)` vertex have `a + i, b + i, c + i` quanta of the link operators on the links
+`01, 12, 20` and `d - i, e - i, f - i` on `10, 21, 02`, and `t` factors `T_A†` or `T_B†`; the
+assumption `a b c = 0` says that the chain starts at its first ket. The kets are linearly
+independent but not orthogonal for the Fock inner product. The signed kets are `e_i = (-1)^i k_i`.
+Every nonzero sector has such a chain (`exists_chain`).
+
+## Main results
+
+* `LGT.SU3Vertex.signed_gram_positive`: `⟨e_i, e_j⟩ > 0` for all `i, j`.
+* `LGT.SU3Vertex.chainKet_gram_sign`: the real number `⟨k_i, k_j⟩` has the sign `(-1)^{i+j}`.
+
+The cubic operator is symmetric on the sector, so there is an orthonormal basis of eigenvectors
+`v`, and `⟨e_i, e_j⟩ = Σ_v ⟨e_i, v⟩ ⟨v, e_j⟩`. By `cubic_overlap_positive` every term is positive.
 -/
 
 open MvPolynomial
@@ -27,8 +40,9 @@ variable (s : Bool) (t : ℕ) {a b c : ℕ} (d e f : ℕ) (h0 : a * b * c = 0)
 
 include h0
 
-/-- **Every entry of the signed Gram matrix is strictly positive** in every
-nonzero sector. See `exists_chain` for the sector parameters. -/
+/-- **Positive Gram matrix.** If `a b c = 0`, then `⟨e_i, e_j⟩ > 0` for any two signed kets
+`e_i = (-1)^i k_i` of the chain, `i, j ≤ N`. See `exists_chain` for the chain of a given nonzero
+sector. -/
 theorem signed_gram_positive {i j : ℕ} (hi : i ≤ chainLength d e f)
     (hj : j ≤ chainLength d e f) :
     ∃ r : ℝ, 0 < r ∧
@@ -43,8 +57,8 @@ theorem signed_gram_positive {i j : ℕ} (hi : i ≤ chainLength d e f)
   rw [finrank_sector _ _ _ _ _ h0]
   exact Nat.succ_pos _
 
-/-- Neighbouring naive kets have negative real overlap. More generally
-the sign is the parity of the difference of their indices. -/
+/-- If `a b c = 0`, then `(-1)^{i+j} ⟨k_i, k_j⟩ > 0` for all naive kets of the chain. In particular
+neighbouring naive kets have negative overlap. -/
 theorem chainKet_gram_sign {i j : ℕ} (hi : i ≤ chainLength d e f)
     (hj : j ≤ chainLength d e f) :
     ∃ r : ℝ, 0 < r ∧

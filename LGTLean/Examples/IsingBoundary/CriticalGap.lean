@@ -8,17 +8,49 @@ import LGTLean.Examples.IsingBoundary.OddGap
 import LGTLean.Examples.Z2Square.CriticalPoint
 
 /-!
-# An inverse-polynomial lower bound at and above the sharp transition
+# Inverse polynomial gaps in both parity sectors at and above the transition
 
-The two estimates are inside the even and the odd spin subspaces of
-the untwisted periodic quantum Ising matrix. No lower bound is claimed
-for the separation between the two lowest energies of opposite parity.
-The side length can have either parity.
+Let `V = (ℤ/L)²` be the periodic square (`Fin 2 → ZMod L`), with `2L²` bonds joining each `x` to
+`x + e₁` and `x + e₂`. A spin configuration is `U : V → ℤ₂`, with signs `Z_x(U) = sgn (U x) = ±1`.
+The transverse-field Ising Hamiltonian is `H = a ∑_{⟨x,y⟩} (1 − Z_x Z_y) + b ∑_x (1 − X_x)`, where
+`X_x` flips the spin at `x`, `a` is the bond coupling and `b` the transverse field. The library
+works with the real symmetric matrix `M = −H`, `LGT.Ising.periodicMatrix L a b` (by definition
+`twistedMatrix (fun _ ↦ 1) a b`), so the ground states of `H` are the eigenvectors of `M` for its
+largest eigenvalue. `HasEvenGap L a b d` means that `⟨f, M f⟩ ≤ (Λ − d) ‖f‖²` for every real
+function `f` that is even, i.e. invariant under the flip `Z2.flipAll` of all spins, and orthogonal
+to an eigenvector for the largest eigenvalue `Λ` of `M`. `HasGapAboveOdd L a b d` means that the
+functions that are odd under the flip of all spins have a lowest state `q` of `H` and that
+`⟨f, M f⟩ ≤ (s − d) ‖f‖²` for all odd `f` orthogonal to `q`, where `s` is the eigenvalue of `M` at
+`q`.
 
-The exponent 38 comes from a lower bound of order L⁻¹⁶ at a free
-temporal face, the two powers of this bound in the routing comparison,
-and the remaining factor L⁶. This argument uses only finite-volume
-estimates and the sharp threshold proved in LGTLean.
+This model is dual to the ℤ₂ lattice gauge theory with electric coupling `a` and magnetic coupling
+`b`. `HasTopologicalOrder a b` says that this theory has on the `L × L` torus four lowest levels,
+one in each winding sector, with exponentially small splittings and a gap above them that is uniform
+in `L`. For `a > 0` and `b = 2|β| > 0` it holds if and only if `a < ℓ |β|`, for a number `ℓ > 0`.
+
+The finite criterion `HasFiniteCriterion a β`, with `b = −2β`, is a condition on the classical Ising
+model on a space-time box that approximates the imaginary-time evolution with time step `1/(m+1)`:
+for some fixed box sizes and infinitely many `m`, some set of vertices has a point whose
+correlations to the boundary of the set, weighted with the parameters of the bonds leaving the set,
+add up to at most `1/2`. It implies exponential decay of correlations.
+
+For `a ≥ ℓ |β|`, `b = 2|β|`, there is `c > 0` such that on every periodic square both the even gap
+and the gap above the lowest odd state are at least `c/L³⁸`. This includes the transition
+`a = ℓ |β|`, and `L` may be odd. The bounds are inside each sector; nothing is asserted about the
+distance of the lowest energies of the two sectors. The constant is explicit if the criterion fails
+at every coupling larger than `a`.
+
+The exponent is `38 = 2 · 16 + 6`: the amplitudes of the ground state at axial pairs are at least of
+order `L⁻¹⁶`, they enter with the square, and the Poincaré inequality on the torus contributes
+`L⁻⁶`.
+
+## Main results
+
+* `LGT.Ising.Boundary.both_gaps_of_boundary`: the gaps from a lower bound on amplitudes.
+* `LGT.Ising.Boundary.both_gaps_of_failure_above`: the explicit bound.
+* `LGT.Ising.Boundary.gaps_without_topological_order`,
+  `LGT.Ising.Boundary.exists_sharp_internal_gaps`: the bounds outside the topologically ordered
+  phase.
 -/
 
 open Matrix Finset
@@ -31,8 +63,9 @@ open GroupElement (HasFiniteCriterion pairCharge)
 
 variable {a β : ℝ}
 
-/-- A lower bound on even axial separations at a free temporal face
-gives both internal spacings, on one torus at a time. -/
+/-- Let `a, b > 0` and `0 ≤ c ≤ 1`. If the normalized amplitude of the ground state at the pair
+`{0, 2r e₁}` is at least `c/L¹⁶` for all `r ≥ 1` with `4r + 1 ≤ L`, then the even gap and the gap
+above the lowest odd state are both at least `a (a/(a + 4b)) (c (a/(a + 4b))²)² / (24 L³⁸)`. -/
 theorem both_gaps_of_boundary {L : ℕ} [NeZero L] {b c : ℝ} (ha : 0 < a) (hb : 0 < b)
     (hc : 0 ≤ c) (hc' : c ≤ 1)
     {i : (Fin 2 → ZMod L) → Multiplicative (ZMod 2)}
@@ -58,8 +91,9 @@ theorem both_gaps_of_boundary {L : ℕ} [NeZero L] {b c : ℝ} (ha : 0 < a) (hb 
   exact ⟨hasEvenGap_of_axis ha hb (by positivity) hi hp,
     hasGapAboveOdd_of_axis ha hb (by positivity) hi hp⟩
 
-/-- Explicit bound using only failure of the criterion at every larger
-electric coupling. This also covers the critical point itself. -/
+/-- Let `a > 0`, `b = −2β > 0`, and suppose that the finite criterion fails at every coupling larger
+than `a`. Then on every square the even gap and the gap above the lowest odd state are at least
+`a (a/(a + 4b)) (c (a/(a + 4b))²)² / (24 L³⁸)` with `c = 1/(65536 (8 (1025 + a))²)`. -/
 theorem both_gaps_of_failure_above (ha : 0 < a) (hβ : β < 0)
     (hno : ∀ y, a < y → ¬ HasFiniteCriterion y β) (L : ℕ) [NeZero L] :
     let b := -(2 * β)
@@ -81,8 +115,9 @@ theorem both_gaps_of_failure_above (ha : 0 < a) (hβ : β < 0)
   rw [div_div]
   simpa only [Nat.cast_mul, Nat.cast_ofNat] using critical_face ha hβ (lt_add_one a) hno hi hr hr'
 
-/-- On the complement of the topologically ordered regime, including
-the transition, both parity-restricted spacings are inverse polynomial. -/
+/-- If the gauge theory with `a > 0` and `b = 2|β|`, `β < 0`, has no topological order, then there
+is `c > 0` such that for every `L ≥ 1` the even gap and the gap above the lowest odd state are at
+least `c/L³⁸`. -/
 theorem gaps_without_topological_order (ha : 0 < a) (hβ : β < 0)
     (h : ¬ Z2.HasTopologicalOrder a (2 * |β|)) :
     ∃ c : ℝ, 0 < c ∧ ∀ (L : ℕ) [NeZero L],
@@ -98,8 +133,10 @@ theorem gaps_without_topological_order (ha : 0 < a) (hβ : β < 0)
   have hb : 0 < -(2 * β) := by linarith
   positivity
 
-/-- The parameter locating both internal estimates is the parameter
-of the sharp topological-order theorem, with the same normalization. -/
+/-- **Gaps inside both parity sectors.** There is `ℓ > 0` such that for `a > 0` and `β < 0` the
+gauge theory has topological order at `(a, 2|β|)` if and only if `a < ℓ |β|`, and such that for
+`a ≥ ℓ |β|` the even gap and the gap above the lowest odd state are at least `c/L³⁸` for every
+`L ≥ 1`, with a constant `c > 0` that depends on `a` and `β`. -/
 theorem exists_sharp_internal_gaps : ∃ l : ℝ, 0 < l ∧ ∀ {a β : ℝ}, 0 < a → β < 0 →
     (Z2.HasTopologicalOrder a (2 * |β|) ↔ a < l * |β|) ∧
     (l * |β| ≤ a → ∃ c : ℝ, 0 < c ∧ ∀ (L : ℕ) [NeZero L],

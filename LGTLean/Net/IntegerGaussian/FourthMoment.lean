@@ -6,18 +6,27 @@ Authors: LGTLean contributors
 import LGTLean.Net.IntegerGaussian.CovarianceMinimum
 
 /-!
-# Fourth moments of two electric probes
+# Lower bounds on fourth moments of the integer Gaussian
 
-For two linear measurements of a centred integer Gaussian, the
-covariance of their squares is at least twice the square of their
-covariance. In particular every projection has fourth moment at least
-three times the square of its second moment.
+Let `A` be a positive definite real matrix on `ℝ^ι`, `ι` finite, let `M` be a subgroup of `ℤ^ι`,
+and let `E` be the mean under the law on `M` proportional to `exp (-π k·Ak)` (`offsetMean M A 0`).
+For real vectors `u`, `v` put `X = k·u` and `Y = k·v`. Then
 
-We prove the estimate of Regev and Stephens-Davidowitz,
-arXiv:1502.04796v3, lines 623–671. We vary the source of the second
-measurement in the variance comparison for the first.
+`E[X²] E[Y²] + 2 E[XY]² ≤ E[X² Y²]`.
 
-The interface for joint tilts is unsettled.
+For real Gaussian variables this is an equality. For `X = Y` it reads `3 E[X²]² ≤ E[X⁴]`.
+
+This is the estimate of Regev and Stephens-Davidowitz, arXiv:1502.04796v3, lines 623–671. The
+variance of `X` under the law tilted by `exp (t Y)` is at least its value at `t = 0`, because the
+tilt amounts to a displacement (`ManyBody.IntegerGaussian.offsetMean_sq_le_variance`). The second
+derivative of this variance at `t = 0` is therefore nonnegative, and this is the assertion. The
+statements mention no gauge field; they are kept here while the interface for joint tilts is
+unsettled.
+
+## Main results
+
+* `ManyBody.IntegerGaussian.offsetMean_sq_mul_sq_ge`: the inequality for two linear functions.
+* `ManyBody.IntegerGaussian.offsetMean_pow_four_ge`: the case of one linear function.
 -/
 
 open Matrix
@@ -54,7 +63,7 @@ private theorem fourth_of_second {P Q R P' Q' R' : ℝ → ℝ} {a b d c : ℝ}
 variable {ι : Type*} [Fintype ι] {A : Matrix ι ι ℝ}
     (M : AddSubgroup (ι → ℤ))
 
-/-- Vary the second source while retaining any power of the first probe. -/
+/-- The weight `(k·u)^p exp (-π k·Ak)` on the subgroup `M`. -/
 private def mixedWeight (A : Matrix ι ι ℝ) (u : ι → ℝ) (p : ℕ) (k : M) : ℝ :=
   (embed k.val ⬝ᵥ u) ^ p * wt A k.val
 
@@ -103,8 +112,8 @@ private theorem mixed_bound (hA : A.PosDef) (u v : ι → ℝ) (t : ℝ) :
     (sub_nonneg.mpr (offsetMean_sq_le_variance M hA (t • y) u))
   exact h.trans_eq (by ring)
 
-/-- The fourth moment of two projections, arXiv:1502.04796v3, lines 629–636.
-Both directions are arbitrary. -/
+/-- For real vectors `u`, `v` and the centred Gaussian on a subgroup, with `X = k·u` and
+`Y = k·v`, `E[X²] E[Y²] + 2 E[XY]² ≤ E[X² Y²]`. See arXiv:1502.04796v3, lines 629–636. -/
 theorem offsetMean_sq_mul_sq_ge (hA : A.PosDef) (u v : ι → ℝ) :
     offsetMean M A 0 (fun k ↦ (embed k ⬝ᵥ u) ^ 2) *
         offsetMean M A 0 (fun k ↦ (embed k ⬝ᵥ v) ^ 2) +
@@ -128,8 +137,8 @@ theorem offsetMean_sq_mul_sq_ge (hA : A.PosDef) (u v : ι → ℝ) :
   apply le_of_mul_le_mul_left _ (pow_pos hp 2)
   convert h using 1 <;> ring
 
-/-- In particular, the fourth moment of a linear probe is at least three
-times its squared second moment. See arXiv:1502.04796v3, lines 623–636. -/
+/-- For a linear function `X = k·u` of the centred Gaussian on a subgroup, `3 E[X²]² ≤ E[X⁴]`. See
+arXiv:1502.04796v3, lines 623–636. -/
 theorem offsetMean_pow_four_ge (hA : A.PosDef) (u : ι → ℝ) :
     3 * offsetMean M A 0 (fun k ↦ (embed k ⬝ᵥ u) ^ 2) ^ 2 ≤
       offsetMean M A 0 (fun k ↦ (embed k ⬝ᵥ u) ^ 4) := by

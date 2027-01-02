@@ -9,14 +9,37 @@ import LGTLean.Examples.ClusteringGap
 import LGTLean.Examples.IsingOddLevel
 
 /-!
-# The signed transverse-field Ising model
+# The transverse-field Ising model with signs on the bonds
 
-The matrix in LGTLean is minus the Hamiltonian, with the conventional
-additive constant. In this file the operator used to measure energy is
-its negative. We verify the ground state, simplicity, the flip form and
-the volume-independent comparison of neighbouring ground state amplitudes
-for arbitrary bond signs. The last estimate uses the four bonds incident
-on one vertex, counted with their multiplicities.
+On the torus `(ℤ/L)²` with signs `J_e = ±1` on the nearest-neighbour bonds consider the
+Hamiltonian on the functions of the spin configurations `x`, with spins `σ_p = ±1`,
+
+`H = a ∑_e (1 - J_e σ_p σ_q) + b ∑_p (1 - X_p)`, `e = {p, q}`,
+
+where `X_p` flips the spin at `p`, `a ≥ 0` and `b > 0`. Spins take values in the multiplicative
+group of order two and `sgn` maps it to `±1`. The real matrix of `-H` is `twistedMatrix J a b`,
+and `isingPotential J a = -a ∑_e (1 - J_e σ_p σ_q)` is the potential in it. Let `ψ` be a
+normalized eigenvector for the largest eigenvalue of `-H`, the ground state.
+
+We verify that `H` has the properties required in the general estimates for low energy states of
+spin systems (`LGT.Winding.IsFlipHamiltonian`): it is symmetric and commutes with the global flip,
+the ground state is simple and invariant under it, and the energy of `f ψ` above the ground state
+is at most `(b/2) ∑_{p,x} |ψ(x)| |ψ(x^p)| |f(x^p) - f(x)|²`, with `x^p` the configuration flipped
+at `p`. We also prove
+
+`|ψ(x^p)| ≤ (1 + 8a/b) |ψ(x)|`.
+
+One flip changes the four bonds at `p`, hence the potential by at most `8a`, and the bound follows
+from `LGT.Winding.amplitude_ratio_le`. The signs `J` are arbitrary and no constant depends on `L`.
+
+## Main definitions
+
+* `LGT.Ising.twistedEigenstate`: an eigenvector of `-H` as a complex vector.
+
+## Main results
+
+* `LGT.Ising.twistedEigenstate_ratio_le`: the bound for neighbouring amplitudes.
+* `LGT.Ising.isFlipHamiltonian_twistedMatrix`: the general properties.
 -/
 
 open LGT.GroupElement (sgn)
@@ -35,7 +58,8 @@ variable {L : ℕ} [NeZero L]
 local notation "𝕍" => Fin 2 → ZMod L
 local notation "𝒮" => (Fin 2 → ZMod L) → ℤ₂
 
-/-- The real eigenfunction, regarded as a vector in the complex spin basis. -/
+/-- The `i`-th normalized real eigenvector of `twistedMatrix J a b`, as a vector in the complex
+space `ℓ²` of the spin configurations. -/
 def twistedEigenstate (J : (Fin 2 → ZMod L) × Fin 2 → ℤˣ) (a b : ℝ)
     (i : 𝒮) : EuclideanSpace ℂ 𝒮 :=
   WithLp.toLp 2 fun x ↦ ((isHermitian_twistedMatrix J a b).eigenfunction i x : ℂ)
@@ -58,7 +82,8 @@ private theorem spin_comm (p q : 𝕍) (x : 𝒮) :
   simp only [flipSpin, Function.update_of_ne h, Function.update_of_ne (Ne.symm h)]
   exact Function.update_comm (Ne.symm h) _ _ _
 
-/-- Changing one spin changes the diagonal energy by at most 8a. -/
+/-- Flipping one spin increases the diagonal part `-a ∑_e (1 - J_e σ_p σ_q)` of the matrix by at
+most `8a`, for `a ≥ 0`. -/
 theorem potential_flip_le (J : (Fin 2 → ZMod L) × Fin 2 → ℤˣ) {a : ℝ} (ha : 0 ≤ a)
     (p : 𝕍) (x : 𝒮) : isingPotential J a (flipSpin p x) - isingPotential J a x ≤ 8 * a := by
   let G (x : 𝒮) (e : (𝕍) × Fin 2) :=
@@ -97,7 +122,9 @@ theorem potential_flip_le (J : (Fin 2 → ZMod L) × Fin 2 → ℤˣ) {a : ℝ} 
 variable {J : (Fin 2 → ZMod L) × Fin 2 → ℤˣ} {a b : ℝ}
   {i : (Fin 2 → ZMod L) → ℤ₂}
 
-/-- A volume-independent bound on the ratio, uniform in all bond signs. -/
+/-- For `a ≥ 0` and `b > 0`, the values of the ground state at two configurations which differ by
+one flip have quotient at most `1 + 8a/b` in absolute value, for all signs on the bonds and all
+`L`. -/
 theorem twistedEigenstate_ratio_le (ha : 0 ≤ a) (hb : 0 < b)
     (hi : ∀ j, (isHermitian_twistedMatrix J a b).eigenvalues j ≤
       (isHermitian_twistedMatrix J a b).eigenvalues i)
@@ -126,9 +153,9 @@ theorem twistedEigenstate_ratio_le (ha : 0 ≤ a) (hb : 0 < b)
     (V := fun x ↦ -isingPotential J a x) hV hw hg p x
 
 
-/-- The signed transverse-field Ising model meets all spectral and form
-requirements of the winding estimate. In particular these facts do not
-depend on an order or finite-size hypothesis. -/
+/-- For `b > 0` the Hamiltonian `-(twistedMatrix J a b)` with the ground state
+`twistedEigenstate J a b i` has the properties `LGT.Winding.IsFlipHamiltonian` for the global flip
+and the single spin flips, with the coefficient `b/2` of the quadratic form. -/
 theorem isFlipHamiltonian_twistedMatrix (hb : 0 < b)
     (hi : ∀ j, (isHermitian_twistedMatrix J a b).eigenvalues j ≤
       (isHermitian_twistedMatrix J a b).eigenvalues i) :

@@ -7,12 +7,32 @@ import LGTLean.Net.PhaseBoxes
 import LGTLean.Net.CutBoxes
 
 /-!
-# Mesh-independent estimates for local bond counts
+# Second moments of the number of open bonds, and local counts in the two phases
 
-A slab contains arbitrarily many time steps. Summing a fixed error for each
-spatial bond would destroy the continuous-time limit. Instead first bound the
-second moment and truncate the whole sum. The same argument applies to
-closed time bonds by using insertion in place of deletion.
+In a random cluster model with odds `a_e` the number `N_F` of open bonds in a finite set `F`
+satisfies, for every boundary condition,
+
+`E[N_F²] ≤ s (1 + s)` with `s = ∑_{e ∈ F} a_e`,
+
+the second moment of a Poisson variable with parameter `s`. The corresponding bound for the number
+of closed bonds has `Q / a_e` in place of `a_e`, if the spin subgroups of the bonds have index at
+most `Q`. These bounds follow by deleting, respectively inserting, one bond at a time.
+
+The second moment is used to extend the comparison of local means with boxes
+(`LGT.SpaceTime.PhaseBounds`, for functions `0 ≤ f ≤ 1` with the error `ε`) to the unbounded
+function `N_I`: applied to `min(1, N_I / T)` it gives the error `T ε + s (1 + s) / T`. This depends
+on the number of bonds only through the sum `s` of their odds. Hence it is uniform in the number `r`
+of time steps per unit of time, although the number of bonds in `I` grows with `r`.
+
+## Main definitions
+
+* `LGT.RandomCluster.openCount`: the number of open bonds in a finite set.
+
+## Main results
+
+* `LGT.RandomCluster.mean_openCount_sq_le`, `LGT.RandomCluster.mean_closedCount_sq_le`: the second
+  moments.
+* `LGT.SpaceTime.PhaseBounds.count`: the comparison with boxes for the number of open bonds.
 -/
 
 open Filter Finset LGT.DecisionTree
@@ -24,7 +44,7 @@ namespace LGT.RandomCluster
 variable {E : Type*} [Fintype E] [DecidableEq E] {G : Type*} [CommGroup G] [Finite G]
   {K : E → Subgroup G} {D : Subgroup G} {a : E → ℝ}
 
-/-- The number of open bonds in a specified family. -/
+/-- The number of bonds of `F` that belong to the set `O` of open bonds, as a real number. -/
 def openCount (F O : Finset E) : ℝ := #(O ∩ F)
 
 omit [Fintype E] in
@@ -32,6 +52,7 @@ theorem openCount_mono (F : Finset E) : Monotone (openCount F) :=
   fun _ _ h ↦ Nat.cast_le.mpr (card_le_card (inter_subset_inter_right h))
 
 omit [Fintype E] in
+/-- The number of open bonds of `F` is the sum over `e ∈ F` of the indicator of `e ∈ O`. -/
 theorem openCount_eq_sum (F O : Finset E) :
     openCount F O = ∑ e ∈ F, if e ∈ O then 1 else 0 := by
   rw [openCount, sum_boole, inter_comm, filter_mem_eq_inter]
@@ -84,8 +105,8 @@ private theorem mean_openCount_sq_le_of_erase {μ : Finset E → ℝ} (hp : ∀ 
     (h3.trans_le (add_le_add_right hfirst _)) (ha e))
 
 
-/-- A second moment bound with the first two moments of a Poisson variable of
-parameter equal to the sum of the odds. It applies for any boundary subgroup. -/
+/-- For positive odds `a` and every boundary condition `D`, the number of open bonds in `F` has the
+second moment at most `s (1 + s)`, where `s = ∑ e ∈ F, a e`. -/
 theorem mean_openCount_sq_le (ha : ∀ e, 0 < a e) (F : Finset E) :
     mean (weight K a D) (fun O ↦ openCount F O ^ 2) ≤ (∑ e ∈ F, a e) * (1 + ∑ e ∈ F, a e) := by
   refine mean_openCount_sq_le_of_erase (weight_pos ha) (fun e ↦ (ha e).le) F
@@ -95,8 +116,8 @@ theorem mean_openCount_sq_le (ha : ∀ e, 0 < a e) (F : Finset E) :
     (Nat.cast_le.mpr (Subgroup.card_le_of_le (comp_mono le_rfl (erase_subset e O))))
     (prod_nonneg fun i _ ↦ (ha i).le)) (ha e).le
 
-/-- The closed-bond counterpart for time derivatives. For each absent
-bond insertion costs at most its index divided by its odds. -/
+/-- For positive odds `a` and subgroups `K e` of index at most `Q`, the number of closed bonds in
+`F` has the second moment at most `s (1 + s)`, where `s = ∑ e ∈ F, Q / a e`. -/
 theorem mean_closedCount_sq_le (ha : ∀ e, 0 < a e) {Q : ℕ} (hidx : ∀ e, (K e).index ≤ Q)
     (F : Finset E) :
     mean (weight K a D) (fun O ↦ openCount F Oᶜ ^ 2) ≤
@@ -194,9 +215,12 @@ variable {M r : ℕ} [NeZero M] [NeZero r] {K : Type*} [CommGroup K] [Fintype K]
 local notation "E" => Bond 2 M (M * r)
 local notation "Y" => Vertex 2 M M
 
-/-- The box comparison for the *untruncated* open count on local bonds of total
-odds at most `s`. Its error depends on the total odds and is independent of the
-number of bonds. -/
+/-- Let `q, a, b > 0`, suppose `PhaseBounds K M r q a b R n ε`, and let `I` be a set of bonds of the
+cells within distance `ℓ` of `x`, `ℓ + 3 < R`, with the sum of odds at most `s`. For a nontrivial
+twist `(γ, k)`, the joint mean of the number of open bonds in `I` and the event that the twist is
+admitted differs from the free box mean times the probability of this event by at most
+`T ε + s (1 + s) / T`, for every `T > 0`. The same holds for the complementary event and wired
+boundary conditions. -/
 theorem PhaseBounds.count {q a b ε T s : ℝ} {R n : ℕ} (H : PhaseBounds K M r q a b R n ε)
     (hq : 0 < q) (ha : 0 < a) (hb : 0 < b) (hT : 0 < T)
     {γ : Fin 2 → K} {k : K} (h : γ ≠ 1 ∨ k ≠ 1)

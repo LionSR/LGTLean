@@ -14,11 +14,32 @@ import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
 # The mass potential of an orbifold link
 
 The orbifold lattice of arXiv:2506.00755v4 replaces a unitary link by a complex `N × N` matrix `Z`
-with the potential of `eq:deltaS_orbifold`. In units where the zero set is the unitary group this is
+with the potential of `eq:deltaS_orbifold`. In units where the zero set consists of unitary matrices
+this is
 
-  `V₁(Z) + κ V₂(Z)`,  `V₁(Z) = ‖Z Zᴴ - 1‖²`,  `V₂(Z) = |det Z - 1|²`,
+  `V(Z) = V₁(Z) + κ V₂(Z)`,  `V₁(Z) = ‖Z Zᴴ - 1‖²`,  `V₂(Z) = |det Z - 1|²`,
 
-with the Frobenius norm. This file computes the derivatives of the two terms.
+with the Frobenius norm. For `κ > 0` its zero set is `SU(N)`, and for `κ = 0` it is `U(N)`. This
+file introduces the real inner product `⟨A, B⟩ = Re Tr (Aᴴ B)` of matrices, for which
+`⟨A, A⟩ = ‖A‖²`, and computes the derivatives of the two terms:
+
+  `DV₁(Z)[Y] = 4 ⟨(Z Zᴴ - 1) Z, Y⟩`,  `DV₂(Z)[Y] = 2 Re ((det Z - 1)‾ · D det(Z)[Y])`.
+
+The derivative of the determinant satisfies `D det(Z)[Z Y] = det Z · Tr Y`, and `D det(Z)[Y]`
+differs from `Tr (Zᴴ Y)` by at most `(|det Z - 1| ‖Z‖ + ‖D det(Z)‖ ‖Z Zᴴ - 1‖) ‖Y‖`.
+
+## Main definitions
+
+* `LGT.Orbifold.inn`: the real inner product of matrices.
+* `LGT.Orbifold.sharp`: the matrix that represents a real linear functional.
+* `LGT.Orbifold.defect`: the matrix `Z Zᴴ - 1`.
+* `LGT.Orbifold.linkPotential`: the potential `V`.
+
+## Main results
+
+* `LGT.Orbifold.fderiv_norm_defect_sq`, `LGT.Orbifold.fderiv_norm_det_sub_one_sq`: the derivatives
+  of `V₁` and `V₂`.
+* `LGT.Orbifold.norm_fderiv_det_sub_le`: the derivative of the determinant near the unitary group.
 -/
 
 open Matrix
@@ -51,12 +72,14 @@ theorem inn_comm (A B : Matrix n n ℂ) : inn A B = inn B A := by
     rw [← trace_conjTranspose, conjTranspose_mul, conjTranspose_conjTranspose]
   simp [inn, this]
 
+/-- The real inner product induces the Frobenius norm. -/
 theorem inn_self (A : Matrix n n ℂ) : inn A A = ‖A‖ ^ 2 := by
   have h := frobenius_norm_sq_eq_trace A
   rw [trace_mul_comm] at h
   rw [inn, ← h]
   norm_cast
 
+/-- The Cauchy–Schwarz inequality for the real inner product of matrices. -/
 theorem abs_inn_le (A B : Matrix n n ℂ) : |inn A B| ≤ ‖A‖ * ‖B‖ :=
   (Complex.abs_re_le_norm _).trans
     ((norm_trace_mul_le_frobenius_norm _ _).trans_eq (by rw [frobenius_norm_conjTranspose]))
@@ -73,7 +96,8 @@ theorem norm_mul_unitary {U : Matrix n n ℂ} (hU : U * Uᴴ = 1) (A : Matrix n 
   rw [← frobenius_norm_conjTranspose, conjTranspose_mul, norm_unitary_mul (by simpa using hU),
     frobenius_norm_conjTranspose]
 
-/-- The matrix that represents a real linear functional. -/
+/-- The matrix `φ♯` with `Re Tr ((φ♯)ᴴ Y) = φ(Y)` for a real linear functional `φ` on the complex
+matrices, as a continuous linear function of `φ`. -/
 def sharp : (Matrix n n ℂ →L[ℝ] ℝ) →L[ℝ] Matrix n n ℂ :=
   LinearMap.toContinuousLinearMap
     { toFun := fun φ ↦ Matrix.of fun i j ↦
@@ -81,6 +105,7 @@ def sharp : (Matrix n n ℂ →L[ℝ] ℝ) →L[ℝ] Matrix n n ℂ :=
       map_add' := fun φ ψ ↦ by ext i j; simp; ring
       map_smul' := fun r φ ↦ by ext i j; simp; ring }
 
+/-- The defining property `Re Tr ((φ♯)ᴴ Y) = φ(Y)` of the matrix `φ♯ = sharp φ`. -/
 theorem inn_sharp (φ : Matrix n n ℂ →L[ℝ] ℝ) (Y : Matrix n n ℂ) : inn (sharp φ) Y = φ Y := by
   have h1 : ∀ i j, single i j (Y i j) =
       (Y i j).re • single i j (1 : ℂ) + (Y i j).im • single i j Complex.I := by
@@ -117,7 +142,7 @@ def reTraceL : Matrix n n ℂ →L[ℝ] ℝ :=
       map_add' := fun A B ↦ by simp
       map_smul' := fun r A ↦ by simp }
 
-/-- An entry as a continuous real linear map. -/
+/-- The entry `A ↦ A i j` as a continuous real linear map. -/
 def entryL (i j : n) : Matrix n n ℂ →L[ℝ] ℂ :=
   LinearMap.toContinuousLinearMap
     { toFun := fun A ↦ A i j
@@ -180,7 +205,7 @@ theorem contDiff_linkPotential (κ : ℝ) : ContDiff ℝ m (linkPotential (n := 
 theorem defect_conjTranspose (Z : Matrix n n ℂ) : (defect Z)ᴴ = defect Z := by
   simp [defect, conjTranspose_sub, conjTranspose_mul]
 
-/-- The value of a derivative is a derivative along a line. -/
+/-- If `f` is `C¹` and `s ↦ f(x + s y)` has the derivative `c` at `s = 0`, then `Df(x)[y] = c`. -/
 theorem fderiv_eq_of_hasDerivAt {E G : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [NormedAddCommGroup G] [NormedSpace ℝ G] {f : E → G} (hf : ContDiff ℝ 1 f) {x y : E} {c : G}
     (h : HasDerivAt (fun s : ℝ ↦ f (x + s • y)) c 0) : fderiv ℝ f x y = c :=
@@ -254,7 +279,8 @@ theorem fderiv_det_mul (Z Y : Matrix n n ℂ) :
   simp
 
 set_option backward.isDefEq.respectTransparency false in
-/-- Near the unitary group the derivative of the determinant is close to `Y ↦ Tr (Zᴴ Y)`. -/
+/-- The derivative of the determinant differs from `Y ↦ Tr (Zᴴ Y)` by at most
+`(|det Z - 1| ‖Z‖ + ‖D det(Z)‖ ‖Z Zᴴ - 1‖) ‖Y‖`. On the special unitary group the two are equal. -/
 theorem norm_fderiv_det_sub_le (Z Y : Matrix n n ℂ) :
     ‖fderiv ℝ (det : Matrix n n ℂ → ℂ) Z Y - trace (Zᴴ * Y)‖ ≤
       (‖Z.det - 1‖ * ‖Z‖ + ‖fderiv ℝ (det : Matrix n n ℂ → ℂ) Z‖ * ‖defect Z‖) * ‖Y‖ := by
@@ -276,7 +302,7 @@ theorem norm_fderiv_det_sub_le (Z Y : Matrix n n ℂ) :
     _ = _ := by ring
 
 set_option backward.isDefEq.respectTransparency false in
-/-- The derivative of `|det Z - 1|²`. -/
+/-- The derivative of `|det Z - 1|²` in the direction `Y` is `2 Re ((det Z - 1)‾ · D det(Z)[Y])`. -/
 theorem fderiv_norm_det_sub_one_sq (Z Y : Matrix n n ℂ) :
     fderiv ℝ (fun Z : Matrix n n ℂ ↦ ‖Z.det - 1‖ ^ 2) Z Y =
       2 * (star (Z.det - 1) * fderiv ℝ (det : Matrix n n ℂ → ℂ) Z Y).re := by

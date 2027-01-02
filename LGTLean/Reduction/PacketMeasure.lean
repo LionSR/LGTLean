@@ -7,11 +7,32 @@ import LGTLean.Reduction.PacketWeights
 import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 
 /-!
-# The energy distribution of a packet in a band of finite multiplicity
+# The energy distribution of a packet
 
-Push each weight forward by its own energy, then add. The resulting
-measure has the correct total mass and gives the matrix element of
-every power of the restricted Hamiltonian.
+Let `H t = e^{-ith}` be a unitary group on a Hilbert space `K`, and
+`R : LGT.OneParticleBand H M s e δ γ c C F` an isolated spectral subspace `R.space` of `h` in the
+sector `M ⊆ K` (`LGTLean/Reduction/OneParticleBand.lean`). The unitary `R.fourier` maps `R.space`
+onto `L²(𝕋^D; ℂ^Q)`, where `h` is multiplication by a Hermitian matrix `R.matrix t`, similar to
+`F t` for almost every `t`. A packet is a vector of `R.space`. Here `F = A ∘ physicalMomentum`, with
+`t ∈ 𝕋^D` read as a momentum in `[0, 2π)^D`, and `IsOrderedBlochSpectrum A E` says that the
+continuous functions `E k 0 ≥ E k 1 ≥ …` list the eigenvalues of `A k` with their multiplicities.
+
+For a packet `x` let `w_i(t) = R.packetWeight E x t i` be the squared norm of the component of
+`R.fourier x t` in the eigenspace of the `i`-th eigenvalue, divided by its multiplicity, and write
+`k(t) ∈ [0, 2π)^D` for the momentum of `t`. The energy distribution of `x` is the measure
+
+    R.packetMeasure E x = ∑_i (image of w_i(t) dt under t ↦ E (k(t)) i)
+
+on `ℝ`. Its total mass is `‖x‖²` and its moments are `∫ zⁿ dμ(z) = ⟪x, hⁿ x⟫`.
+
+## Main definitions
+
+* `LGT.OneParticleBand.packetMeasure`.
+
+## Main results
+
+* `LGT.OneParticleBand.packetMeasure_moment`, `LGT.OneParticleBand.packetMeasure_univ`.
+* `LGT.OneParticleBand.integral_packetMeasure`: integrals as integrals over the momenta.
 -/
 
 open Filter ManyBody Matrix MeasureTheory UnitAddTorus
@@ -38,7 +59,8 @@ theorem integrable_packetWeight (hE : IsOrderedBlochSpectrum A E) (x : R.space) 
   rw [Real.norm_of_nonneg (R.packetWeight_nonneg x t i), ← ht]
   exact Finset.single_le_sum (fun j _ ↦ R.packetWeight_nonneg x t j) (Finset.mem_univ _)
 
-/-- Energy distribution in the state `x`. -/
+/-- The energy distribution of the packet `x`: the sum over the levels `i` of the images, under the
+energy `E · i`, of the Haar measure with the density `R.packetWeight E x · i`. -/
 def packetMeasure (E : (Fin D → ℝ) → Fin (Fintype.card Q) → ℝ) (x : R.space) : Measure ℝ :=
   ∑ i, Measure.map (fun t ↦ E (physicalMomentum t) i)
     ((momentumMeasure D).withDensity (fun t ↦ ENNReal.ofReal (R.packetWeight E x t i)))
@@ -50,6 +72,8 @@ theorem isFiniteMeasure_packetMeasure (hE : IsOrderedBlochSpectrum A E) (x : R.s
   unfold packetMeasure
   infer_instance
 
+/-- A measurable function is integrable for the energy distribution if and only if its composition
+with each level, times the weight of the level, is integrable over the momenta. -/
 theorem integrable_packetMeasure_iff (hE : IsOrderedBlochSpectrum A E) (x : R.space)
     {φ : ℝ → ℂ} (hφ : Measurable φ) :
     Integrable φ (R.packetMeasure E x) ↔ ∀ i, Integrable
@@ -67,6 +91,8 @@ theorem integrable_packetMeasure_iff (hE : IsOrderedBlochSpectrum A E) (x : R.sp
   simp only [ENNReal.toReal_ofReal (R.packetWeight_nonneg x _ i), Complex.real_smul,
     Function.comp_apply]
 
+/-- The integral of `φ` over the energy distribution is the integral over the momenta of
+`∑_i w_i(t) φ(E (k(t)) i)`. -/
 theorem integral_packetMeasure (hE : IsOrderedBlochSpectrum A E) (x : R.space)
     {φ : ℝ → ℂ} (hφ : Measurable φ) (hf : Integrable φ (R.packetMeasure E x)) :
     ∫ u, φ u ∂R.packetMeasure E x = ∫ t, ∑ i,
@@ -83,6 +109,7 @@ theorem integral_packetMeasure (hE : IsOrderedBlochSpectrum A E) (x : R.space)
       (Eventually.of_forall fun _ ↦ ENNReal.ofReal_lt_top)]
   simp only [ENNReal.toReal_ofReal (R.packetWeight_nonneg x _ i), Complex.real_smul]
 
+/-- Every continuous function is integrable for the energy distribution. -/
 theorem integrable_packetMeasure (hE : IsOrderedBlochSpectrum A E) (x : R.space)
     {φ : ℝ → ℂ} (hφ : Continuous φ) : Integrable φ (R.packetMeasure E x) := by
   rw [packetMeasure, integrable_finsetSum_measure]
@@ -102,7 +129,8 @@ theorem integrable_packetMeasure (hE : IsOrderedBlochSpectrum A E) (x : R.space)
   exact mul_le_of_le_one_right (by positivity : 0 ≤ 2 * Real.pi)
     (by simpa using (AddCircle.equivIco 1 0 (t j)).property.2.le)
 
-/-- Every moment is the corresponding matrix element of the Hamiltonian. -/
+/-- The moments of the energy distribution are the matrix elements `⟪x, hⁿ x⟫` of the powers of the
+Hamiltonian in the band. -/
 theorem packetMeasure_moment (hE : IsOrderedBlochSpectrum A E) (x : R.space) (n : ℕ) :
     ∫ u, (u : ℂ) ^ n ∂R.packetMeasure E x = ⟪x, (R.energy ^ n) x⟫_ℂ := by
   have hc : Continuous (fun u : ℝ ↦ (u : ℂ) ^ n) := by fun_prop
@@ -110,6 +138,7 @@ theorem packetMeasure_moment (hE : IsOrderedBlochSpectrum A E) (x : R.space) (n 
     ← R.fourier.inner_map_map, L2.inner_def]
   exact integral_congr_ae (R.packetWeight_moment hE x n)
 
+/-- The total mass of the energy distribution is `‖x‖²`. -/
 theorem packetMeasure_univ (hE : IsOrderedBlochSpectrum A E) (x : R.space) :
     R.packetMeasure E x Set.univ = ENNReal.ofReal (‖x‖ ^ 2) := by
   have := R.isFiniteMeasure_packetMeasure hE x

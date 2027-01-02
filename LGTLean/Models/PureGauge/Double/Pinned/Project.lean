@@ -6,10 +6,35 @@ Authors: LGTLean contributors
 import LGTLean.Models.PureGauge.Double.Pinned.Star
 
 /-!
-# Projection by releasing a set of pins
+# The projection of a pinned state to a space that is invariant at some of the pins
 
-A subspace may impose further tests beyond the released stars,
-provided it contains the wave after the release.
+Let `Λ` be a lattice with finitely many vertices and links in which any two vertices are joined by a
+path, and `G` a finite group. For a set `S` of vertices, the pins, `Pinned.state G Λ S` is the
+normalized uniform superposition of the configurations that arise from the constant `1` by a gauge
+transformation equal to `1` on `S`, and `Pinned.density G Λ S` the projection onto it. Let
+`wave G Λ S` be the sum of these basis vectors without normalization.
+
+Let `T` and `R` be disjoint sets of vertices, and `W` a subspace whose vectors are fixed by the
+averages over the gauge transformations at the vertices of `T`. If `W` contains `wave G Λ R`, then
+the orthogonal projection onto `W` maps
+
+    wave G Λ (T ∪ R)  to  |G| ^ (-n) * wave G Λ R,
+
+where `n = |T|` if `R` is not empty and `n = |T| - 1`, or `0` for `T = ∅`, if `R` is empty
+(`debit R T`). Further constraints on `W` do not matter.
+
+The proof computes the inner product with a vector of `W` by removing the vertices of `T` one after
+the other (`LGT.QuantumDouble.Pinned.release`). If `R` is empty, the last pin can be removed without
+a factor.
+
+## Main definitions
+
+* `LGT.QuantumDouble.Pinned.debit`: the exponent `n`.
+
+## Main results
+
+* `LGT.QuantumDouble.Pinned.against`: the inner products.
+* `LGT.QuantumDouble.Pinned.project`: the projection.
 -/
 
 open Matrix Finset LGT.GroupElement ManyBody ManyBody.Syndrome
@@ -29,11 +54,11 @@ variable [DecidableEq V] [DecidableEq E] [Fintype E]
 local notation "ℋ" => EuclideanSpace ℂ (E → G)
 local notation "q" => Fintype.card G
 
-/-- Number of independent pins released. An empty residual pin set
-gives the global gauge redundancy back. -/
+/-- The exponent `|T|` if `R` is not empty, and `|T| - 1`, or `0` if `T` is empty, otherwise. -/
 def debit (R T : Finset V) := T.card - if R = ∅ then 1 else 0
 
 omit [DecidableEq E] [Fintype E] [Fintype G] in
+/-- If `T ∪ R` is not empty and `v ∉ T`, then adding `v` to `T` increases the exponent by one. -/
 theorem debit_succ (hv : v ∉ T) (h : (T ∪ R).Nonempty) :
     debit R (insert v T) = debit R T + 1 := by
   rw [debit, debit, card_insert_of_notMem hv]
@@ -45,6 +70,9 @@ theorem debit_succ (hv : v ∉ T) (h : (T ∪ R).Nonempty) :
   rw [ite_eq_right hr]
   omega
 
+/-- Let any two vertices be joined by a path, and let `T` and `R` be disjoint. If `z` is fixed
+by the averages at the vertices of `T`, then
+`⟨z, wave (T ∪ R)⟩ = |G| ^ (-debit R T) * ⟨z, wave R⟩`. -/
 theorem against [Finite V] (hΛ : ∀ i j, Nonempty (Λ.Path i j)) (hd : Disjoint T R)
     (hz : ∀ v ∈ T, vertexAverage Λ v z = z) :
     ⟪z, wave G Λ (T ∪ R)⟫_ℂ =
@@ -65,7 +93,9 @@ theorem against [Finite V] (hΛ : ∀ i j, Nonempty (Λ.Path i j)) (hd : Disjoin
       inner_smul_right, he] at ha
     rw [ha, debit_succ hv hs, pow_succ', mul_assoc]
 
-/-- Exact projection as a vector, before normalization. -/
+/-- Let any two vertices be joined by a path, and let `T` and `R` be disjoint. If all vectors of
+`W` are fixed by the averages at the vertices of `T` and `W` contains `wave G Λ R`, then the
+projection of `wave G Λ (T ∪ R)` onto `W` is `|G| ^ (-debit R T) * wave G Λ R`. -/
 theorem project [Finite V] (hΛ : ∀ i j, Nonempty (Λ.Path i j)) (hd : Disjoint T R)
     (hW : ∀ v ∈ T, ∀ u ∈ W, vertexAverage Λ v u = u) (hw : wave G Λ R ∈ W) :
     W.starProjection (wave G Λ (T ∪ R)) =

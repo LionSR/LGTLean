@@ -7,11 +7,21 @@ import LGTLean.Net.PairCommutant
 import LGTLean.Net.PairPolynomial
 
 /-!
-# Dimension reduction for the permutation-invariant even block
+# The characteristic polynomial of the even block on pairs, by reduction to the points
 
-For `D` vertices, adding a constant matrix to the unsigned Gram matrix does not increase its factor
-width. Absorb the constant in one factor, use the rectangular determinant identity and take a
-rank-one determinant in dimension `D`.
+Let `I` be a finite ordered set with `d` elements and let `M` be the matrix with
+`(M v)(a, b) = v a + v b` on the pairs `a < b` (`ManyBody.pairIncidence I`). The matrix
+`x + y M Mᴴ + z J`, where `J` has all entries `1`, is `ManyBody.pairEven I x y z`. Since every row
+of `M` has the sum `2`, `J` is `M` times an `I × pairs` matrix with equal entries. So the matrix can
+be written as `x + M N` with an `I × pairs` matrix `N`. By the identity
+`X^d det(X - M N) = X^{#pairs} det(X - N M)` its characteristic polynomial follows from that of
+`x + N M`, a matrix on `I` that is a scalar plus a multiple of the matrix of ones.
+
+## Main results
+
+* `ManyBody.card_pairIndex`: the number of pairs is `d (d - 1) / 2`.
+* `ManyBody.charpoly_constant_shift`: the polynomial of a scalar plus a multiple of ones.
+* `ManyBody.charpoly_pairEven_dual`: the polynomial of the even block, up to a power of `X - x`.
 -/
 
 open Matrix Finset Polynomial
@@ -22,6 +32,7 @@ namespace ManyBody
 
 variable {I : Type*} [LinearOrder I] [Fintype I]
 
+/-- The number of pairs `a < b` in `I` is the binomial coefficient of `|I|` over `2`. -/
 theorem card_pairIndex (I : Type*) [LinearOrder I] [Fintype I] :
     Fintype.card (PairIndex I) = (Fintype.card I).choose 2 := by
   let f (i : I) (p : PairIndex I) : ℕ := if i = p.val.1 ∨ i = p.val.2 then 1 else 0
@@ -77,6 +88,8 @@ private theorem pair_dual (x y z : ℝ) :
   · simp [hij, normSqSum, vecMulVec]
 
 omit [LinearOrder I] in
+/-- For nonempty `I` and the matrix `J` of ones, the characteristic polynomial of `w + a J` is
+`(X - (w + |I| a)) (X - w) ^ (|I| - 1)`. -/
 theorem charpoly_constant_shift [DecidableEq I] (w a : ℂ) (h : 1 ≤ Fintype.card I) :
     (w • (1 : Matrix I I ℂ) + vecMulVec (fun _ ↦ a) (fun _ ↦ 1)).charpoly =
       (X - C (w + Fintype.card I * a)) * (X - C w) ^ (Fintype.card I - 1) := by
@@ -88,8 +101,9 @@ theorem charpoly_constant_shift [DecidableEq I] (w a : ℂ) (h : 1 ≤ Fintype.c
     Polynomial.X_pow_comp, map_add]
   ring
 
-/-- A polynomial identity that is also valid when there are fewer
-pairs than vertices. -/
+/-- For `d = |I| ≥ 1`, `(X - x) ^ d` times the characteristic polynomial of `x + y M Mᴴ + z J` is
+`(X - x) ^ (d(d-1)/2) (X - (x + 2 (d - 1) y + d (d - 1) z / 2)) (X - (x + (d - 2) y)) ^ (d - 1)`.
+The factor on the left is needed because there are fewer pairs than elements for `d ≤ 2`. -/
 theorem charpoly_pairEven_dual (x y z : ℝ) (h : 1 ≤ Fintype.card I) :
     let d := Fintype.card I
     (X - C (x : ℂ)) ^ d * (pairEven I x y z).charpoly =

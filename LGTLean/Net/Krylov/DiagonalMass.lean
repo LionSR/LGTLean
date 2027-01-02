@@ -6,11 +6,25 @@ Authors: LGTLean contributors
 import LGTLean.Net.Krylov.ResidualBand
 
 /-!
-# Separation of a three-term diagonal controls Gram mass
+# Concentration of a Gram matrix on the diagonal
 
-Self-adjointness gives a discrete commutator identity. Sum it
-along one row after multiplying by positive weights. The bound
-uses the two shift estimates and costs no factor of the dimension.
+Let `G i j ≥ 0`, `0 ≤ i, j ≤ N`, be a matrix whose weighted row sums `∑ j, x j * G i j = C` do not
+depend on `i`, and which satisfies
+
+  `(d i - d j) G i j = a j G i (j-1) - b j G i (j+1) - a i G (i-1) j + b i G (i+1) j`.
+
+This identity holds for the Gram matrix `G i j = ⟪e i, e j⟫` of real vectors on which a self-adjoint
+operator `T` acts by `T (e i) = d i • e i + a i • e (i-1) - b i • e (i+1)`: compare `T` in the two
+arguments. The data are the structure `GramIdentity`.
+
+Suppose that the diagonal coefficients are separated, `d i - d (i + 1) ≥ Δ ≥ 0`, that `x i > 0`,
+`0 ≤ a i, b i ≤ R`, `a 0 = b N = 0`, and that `a (i + 1) * x (i + 1) ≤ R * x i` and
+`b i * x i ≤ R * x (i + 1)` (`ResidualBand N a b x R`). Then
+
+  `Δ * C ≤ Δ * (x i * G i i) + 4 * R * C`.
+
+For `Δ > 0` the part of the row sum off the diagonal is therefore at most the fraction `4R/Δ` of
+`C`, for every `N`. The result is `ManyBody.ThreeTerm.GramIdentity.diagonal`.
 -/
 
 open Finset
@@ -19,11 +33,15 @@ noncomputable section
 
 namespace ManyBody.ThreeTerm
 
-/-- The entrywise self-adjointness identity and the common
-weighted row sum. -/
+/-- A nonnegative matrix `G` on `0, …, N` with common weighted row sum `C` that satisfies the
+identity expressing the self-adjointness of a three-term relation with coefficients `a, b, d`. -/
 structure GramIdentity (N : ℕ) (a b x d : ℕ → ℝ) (G : ℕ → ℕ → ℝ) (C : ℝ) : Prop where
+  /-- The entries are nonnegative. -/
   nn : ∀ i, i ≤ N → ∀ j, j ≤ N → 0 ≤ G i j
+  /-- The row sums with the weights `x` are all equal to `C`. -/
   row : ∀ i, i ≤ N → ∑ j ∈ range (N + 1), x j * G i j = C
+  /-- The difference `d i - d j` times `G i j` is the difference of the off-diagonal terms in the
+  two indices. -/
   pair : ∀ i, i ≤ N → ∀ j, j ≤ N →
     (d i - d j) * G i j =
       a j * G i (j - 1) - b j * G i (j + 1) - a i * G (i - 1) j + b i * G (i + 1) j
@@ -43,6 +61,7 @@ private theorem gap (hij : i < j) (hj : j ≤ N) :
 
 include g h
 
+/-- The common row sum is nonnegative. -/
 theorem common_nonneg : 0 ≤ C := by
   rw [← g.row 0 (by omega)]
   exact sum_nonneg fun j hj ↦ mul_nonneg (h.pos _ (by simp at hj; omega)).le
@@ -79,7 +98,9 @@ private theorem single (hi : i ≤ N) (hj : j ≤ N) :
   · rw [ite_eq_right hlt.ne']
     linarith only [mul_le_mul_of_nonneg_right (gap hd hp hlt hi) hg, he, h₁, h₄]
 
-/-- The entire mass off the diagonal costs at most 4R/Δ. -/
+/-- If consecutive diagonal coefficients differ by at least `Δ ≥ 0` and the off-diagonal ones are
+bounded by `R` in the sense of `ResidualBand`, the mass of row `i` off the diagonal, times `Δ`, is
+at most `4 * R * C`. -/
 theorem diagonal (hi : i ≤ N) :
     Δ * C ≤ Δ * (x i * G i i) + 4 * R * C := by
   have hu := sum_le_sum (s := range (N + 1)) fun j hj ↦ mul_le_mul_of_nonneg_left

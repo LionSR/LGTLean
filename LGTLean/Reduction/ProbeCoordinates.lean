@@ -6,12 +6,28 @@ Authors: LGTLean contributors
 import LGTLean.Reduction.OneParticleBand
 
 /-!
-# Riesz bounds in each momentum fibre
+# Bounds of the change of basis at each momentum
 
-The original local excitations give a basis of the band after projection.
-This basis need not be orthogonal. Its two norm bounds pass unchanged to
-the change of basis at almost every momentum, including the adjoint
-change that gives the overlaps against the original probes.
+Let `H t = e^{-ith}` be a unitary group on a Hilbert space `K`, and
+`R : LGT.OneParticleBand H M s e δ γ c C F` an isolated spectral subspace `R.space` of `h` in the
+sector `M ⊆ K` (`LGTLean/Reduction/OneParticleBand.lean`). The unitary `R.fourier` maps `R.space`
+onto `L²(𝕋^D; ℂ^Q)`, where `h` is multiplication by a Hermitian matrix `R.matrix t`, similar to
+`F t` for almost every `t`. A packet is a vector of `R.space`.
+
+The vectors `s (n, q)`, `n ∈ ℤ^D`, are given vectors of `K`, and their orthogonal projections
+`R.projection (n, q)` onto `R.space` are a Riesz basis with the constants `0 < c ≤ C`: `c ∑ |a_p|² ≤
+‖∑ a_p R.projection p‖² ≤ C ∑ |a_p|²`. In general they are not orthogonal. At almost every `t` the
+matrix `R.change t` takes the coefficients in this basis to the orthonormal coordinates `R.fourier`.
+This file proves that the constants pass to each momentum: `‖R.change t‖ ≤ √C`,
+`‖(R.change t)⁻¹‖ ≤ 1/√c`, and the same two-sided bound for the adjoint matrix.
+
+## Main definitions
+
+* `LGT.OneParticleBand.probePacket`: the projection of `s p` as a vector of the band.
+
+## Main results
+
+* `LGT.OneParticleBand.change_bounds`, `LGT.OneParticleBand.adjoint_change_bounds`.
 -/
 
 open Filter ManyBody Matrix MeasureTheory Set Topology UnitAddTorus
@@ -26,15 +42,15 @@ variable {D : ℕ} {Q K : Type*} [NormedAddCommGroup K] [InnerProductSpace ℂ K
   {s : (Fin D → ℤ) × Q → K} {e δ γ c C : ℝ}
   {F : UnitAddTorus (Fin D) → Matrix Q Q ℂ} (R : OneParticleBand H M s e δ γ c C F)
 
-/-- The band component of a local excitation, as a vector in the band. -/
+/-- The orthogonal projection of the vector `s p` onto the band, as an element of `R.space`. -/
 def probePacket (p : (Fin D → ℤ) × Q) : R.space := ⟨R.projection p, R.frame.mem p⟩
 
 @[simp] theorem coefficients_probePacket (p : (Fin D → ℤ) × Q) :
     R.coefficients (R.probePacket p) = BlochSpace.wave p :=
   R.coordinates.wave p
 
-/-- The constants in the finite linear combinations of the projected
-local states also bound the full change of coordinates. -/
+/-- The bounds `c ‖a‖² ≤ ‖x‖² ≤ C ‖a‖²` for the coefficients `a` of any vector `x` of the band in
+the Riesz basis. -/
 theorem norm_sq_of_coefficients (x : R.space) :
     c * ‖R.coefficients x‖ ^ 2 ≤ ‖x‖ ^ 2 ∧ ‖x‖ ^ 2 ≤ C * ‖R.coefficients x‖ ^ 2 := by
   let b := BlochSpace.basis (D := D) (Q := Q)
@@ -57,8 +73,8 @@ theorem norm_sq_of_coefficients (x : R.space) :
 
 local notation "𝓜" => toEuclideanCLM (n := Q) (𝕜 := ℂ)
 
-/-- The change of basis and its inverse are uniformly bounded in almost
-every momentum fibre. -/
+/-- At almost every momentum the change of basis has norm at most `√C` and its inverse at most
+`1/√c`. -/
 theorem change_bounds :
     ∀ᵐ t ∂momentumMeasure D, ‖𝓜 (R.change t)‖ ≤ √C ∧
       ‖𝓜 (R.change t)⁻¹‖ ≤ (√c)⁻¹ := by
@@ -90,8 +106,8 @@ theorem change_bounds :
     exact le_of_sq_le_sq (by rw [mul_pow, Real.sq_sqrt hc.le]; exact h) (norm_nonneg _)
   exact (hT.opNorm_le (by positivity) h₁).and (hW.opNorm_le (by positivity) h₂)
 
-/-- The squared overlaps with the columns of the original probes at
-fixed momentum lie between the same two frame bounds. -/
+/-- At almost every momentum `c ‖v‖² ≤ ‖(R.change t)ᴴ v‖² ≤ C ‖v‖²` for all `v`. The components of
+`(R.change t)ᴴ v` are the scalar products of `v` with the columns of the change of basis. -/
 theorem adjoint_change_bounds :
     ∀ᵐ t ∂momentumMeasure D, ∀ v : EuclideanSpace ℂ Q,
       c * ‖v‖ ^ 2 ≤ ‖𝓜 ((R.change t)ᴴ) v‖ ^ 2 ∧

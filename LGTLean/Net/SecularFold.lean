@@ -9,10 +9,22 @@ import Mathlib.Data.Finset.Basic
 import Mathlib.Data.Fintype.Basic
 
 /-!
-# Linear work for a secular polynomial
+# Evaluating the characteristic polynomial of a rank-one update in one pass
 
-Evaluate a diagonal-plus-rank-one determinant using two running scalars. The identity holds over a
-commutative ring, with no division, including at poles of the rational secular equation.
+For vectors `d` and `w` over a commutative ring, `ManyBody.secular d w` is the polynomial
+`∏ i, (X - d i) - ∑ i, w i ∏_{j ≠ i} (X - d j)`, the characteristic polynomial of `diag d + x yᵀ` if
+`w i = x i y i`. Its value at `z` is computed by going once through the list of the indices, with
+two numbers `(a, b)` that start as `(1, 0)` and are replaced by
+
+`(a (z - d i), b (z - d i) + a w i)`
+
+at the index `i`. At the end `a = ∏ i, (z - d i)` and `b = ∑ i, w i ∏_{j ≠ i} (z - d j)`, and the
+value is `a - b`. No division occurs, so that `z = d i` is allowed.
+
+## Main results
+
+* `ManyBody.secularFold_eq`: the values of `a` and `b` after a list of distinct indices.
+* `ManyBody.secularValue_eq`: the value of the polynomial.
 -/
 
 open Matrix Finset Polynomial
@@ -23,18 +35,20 @@ namespace ManyBody
 
 variable {I R : Type*} [CommRing R]
 
-/-- One step takes three multiplications, an addition and a subtraction. -/
+/-- One step: the pair `(a, b)` is replaced by `(a (z - d i), b (z - d i) + a w i)`. -/
 def secularStep (d w : I → R) (z : R) (v : R × R) (i : I) : R × R :=
   let x := z - d i
   (v.1 * x, v.2 * x + v.1 * w i)
 
-/-- A left fold, with no stored prefixes or suffixes. -/
+/-- The difference `a - b` of the two numbers after the steps for all indices in the list `l`. -/
 def secularValue (d w : I → R) (z : R) (l : List I) : R :=
   let v := l.foldl (secularStep d w z) (1, 0)
   v.1 - v.2
 
 variable [DecidableEq I]
 
+/-- After the steps for a list of distinct indices, the two numbers are `∏ i, (z - d i)` and
+`∑ i, w i ∏_{j ≠ i} (z - d j)`, with products and sums over the indices of the list. -/
 theorem secularFold_eq (d w : I → R) (z : R) {l : List I} (h : l.Nodup) :
     l.foldl (secularStep d w z) (1, 0) =
       (∏ i ∈ l.toFinset, (z - d i),
@@ -56,8 +70,8 @@ theorem secularFold_eq (d w : I → R) (z : R) {l : List I} (h : l.Nodup) :
     rw [erase_insert_of_ne hai, prod_insert (fun h ↦ ha' (mem_of_mem_erase h))]
     ring
 
-/-- **One pass through the diagonal** suffices to evaluate the whole
-polynomial at a scalar, with multiplicities and repeated poles allowed. -/
+/-- **One pass through all indices computes the value of `secular d w` at `z`**, for every `z` and
+for `d i` that need not be distinct. -/
 theorem secularValue_eq [Fintype I] (d w : I → R) (z : R) {l : List I} (h : l.Nodup)
     (hall : ∀ i, i ∈ l) : secularValue d w z l = (secular d w).eval z := by
   have h₁ : l.toFinset = univ := by ext; simp [hall]

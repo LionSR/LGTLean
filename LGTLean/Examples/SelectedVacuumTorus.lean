@@ -162,7 +162,7 @@ include hb hT hTh ha₀ ha₁ hB hΔ hε hθ
 /-- **The area law for a selected vacuum on the torus.** For all bounds `0 < a₀ ≤ a₁`, `B`, `M₁`,
 `Δ > 0`, `q`, `n₀`, `R₀`, `ε > 0`, `ε_E` and `θ > 0` there are `C ≥ 0`, `J₀`, `N` and `δ₀ > 0` with
 the following property. Let `L ≥ 2`, and let the couplings and the matter be as in
-`LGT.YangMills.MatterLattice.IsLinkBasis.exists_fermionEntropy_le_add_torus`. Let
+`LGT.YangMills.IsLinkBasis.exists_fermionEntropy_le_add_torus`. Let
 
 * `H` have a gap `Δ` on the gauge-invariant states above at most `q` states `Ψ_j` with energies in
   `[E₀, E₀ + δ]`, `δ ≤ δ₀`, and let `W` be their span;

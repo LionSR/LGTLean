@@ -8,11 +8,27 @@ import LGTLean.Net.SpectralFlow.Geometry
 import Mathlib.Data.ZMod.ValMinAbs
 
 /-!
-# Distances on the periodic square lattice
+# The `ℓ¹` distance on the periodic square lattice
 
-The one-norm on the base torus gives a pseudometric on oriented links. Each ball
-counts at most two link orientations per point. These are the same distances for
-spectral estimates and for the circuit geometry.
+The distance of two residues `a`, `b` modulo `M` is the smallest absolute value of an integer
+congruent to `a - b` (`LGT.AbelianDuality.cycleDist`). The sum over the two coordinates is the `ℓ¹`
+distance on the torus `ZMod M × ZMod N` (`LGT.AbelianDuality.torusDist`). On the `L × L` torus each
+vertex has two links that start there, and the distance of two links is that of their starting
+points. It is zero also for the two links at the same vertex, hence only a pseudometric. A ball of
+radius `r` has at most `8 (1 + r)²` links, and this growth bound together with the axioms of a
+distance is the structure `ManyBody.SpectralFlow.Geometry`, with the constant `8` and the dimension
+`2` (`LGT.AbelianDuality.linkGeometry`).
+
+## Main definitions
+
+* `LGT.AbelianDuality.cycleDist` — the distance on a cycle.
+* `LGT.AbelianDuality.torusDist` — the `ℓ¹` distance on a torus.
+* `LGT.AbelianDuality.linkGeometry` — the distance of links with its growth bound.
+
+## Main results
+
+* `LGT.AbelianDuality.cycleDist_triangle` — the triangle inequality on a cycle.
+* `LGT.AbelianDuality.cycleDist_half` — the distance `⌊M / 2⌋` is attained.
 -/
 
 open Finset ManyBody.SpectralFlow
@@ -23,7 +39,8 @@ namespace LGT.AbelianDuality
 
 variable {M N : ℕ}
 
-/-- The distance of two residues on the cycle. -/
+/-- The distance of two residues on the cycle of length `M`: the smallest absolute value of an
+integer congruent to `a - b`. -/
 def cycleDist (a b : ZMod M) : ℕ := (a - b).valMinAbs.natAbs
 
 theorem cycleDist_self (a : ZMod M) : cycleDist a a = 0 := by simp [cycleDist]
@@ -34,12 +51,14 @@ theorem cycleDist_comm (a b : ZMod M) : cycleDist a b = cycleDist b a := by
 variable [NeZero M] [NeZero N]
 
 omit [NeZero M] [NeZero N] in
+/-- The triangle inequality on the cycle. -/
 theorem cycleDist_triangle (a b c : ZMod M) : cycleDist a c ≤ cycleDist a b + cycleDist b c := by
   have h := ZMod.natAbs_valMinAbs_add_le (a - b) (b - c)
   rw [sub_add_sub_cancel] at h
   exact h.trans (Int.natAbs_add_le _ _)
 
 omit [NeZero N] in
+/-- Consecutive residues have distance at most one. -/
 theorem cycleDist_add_one_le (a : ZMod M) : cycleDist (a + 1) a ≤ 1 := by
   rw [cycleDist, add_sub_cancel_left]
   rcases Nat.lt_or_ge M 2 with h | h
@@ -52,11 +71,12 @@ theorem cycleDist_add_one_le (a : ZMod M) : cycleDist (a + 1) a ≤ 1 := by
     rfl
 
 omit [NeZero M] [NeZero N] in
+/-- Two residues that differ by `⌊M / 2⌋` have this distance. -/
 theorem cycleDist_half (a : ZMod M) : cycleDist a (a + (M / 2 : ℕ)) = M / 2 := by
   rw [cycleDist_comm, cycleDist, add_sub_cancel_left, ZMod.valMinAbs_natCast_of_le_half le_rfl]
   rfl
 
-/-- The distance of two plaquettes of the torus. -/
+/-- The `ℓ¹` distance of two points of the torus `ZMod M × ZMod N`. -/
 def torusDist (p q : ZMod M × ZMod N) : ℕ := cycleDist p.1 q.1 + cycleDist p.2 q.2
 
 variable {L : ℕ} [NeZero L]
@@ -84,7 +104,8 @@ private theorem card_torus_ball_le (x : TorusLink L L) (r : ℕ) :
   push_cast
   nlinarith [Nat.cast_nonneg (α := ℝ) r]
 
-/-- The existing torus distance, on link base points. -/
+/-- The distance of two links of the `L × L` torus, defined as the `ℓ¹` distance of their starting
+points. A ball of radius `r` has at most `8 (1 + r)²` links. -/
 def linkGeometry (L : ℕ) [NeZero L] : Geometry (TorusLink L L) 8 2 where
   dist x y := torusDist x.1 y.1
   refl x := by simp [torusDist, cycleDist_self]

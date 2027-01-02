@@ -19,7 +19,7 @@ The matrix elements of the magnetic energy between the states `χ_{p, s}` are in
 of three of these functions. If the three plaquettes are not all equal, then one of them has a link
 that the two others do not have, since two different plaquettes have at most one common link, and
 the integral vanishes. For three equal plaquettes it is the integral of the characters over the
-group (`LGT.YangMills.integral_plaquetteTrace`). So
+group (`LGT.YangMills.integral_plaquetteTrace_self`). So
 
 `⟨χ_{p, s}, (Σ_r β_r tr U_r + h.c.) χ_{q, s'}⟩ = δ_{pq} ∫ conj(χ_s) (β_p χ + β̄_p χ̄) χ_{s'}`
 

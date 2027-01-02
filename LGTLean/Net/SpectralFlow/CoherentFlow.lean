@@ -8,12 +8,38 @@ import LGTLean.Net.MatrixNet
 import QICLean.ManyBody.Sites.Placement.Basic
 
 /-!
-# Spectral flow on all subsystems in one limit
+# Local unitaries approximating the spectral flow on every region
 
-Take a single subsequence in a finite product, indexed by regions. The resulting
-unitaries propagate tails in both directions. The omission estimate works for any
-second restriction, with constants independent of the first region. In particular the
-same unitaries allow different spatial weights on successive cuts.
+Let `V` be a finite set of sites and `X v` the finite set of basis labels at `v`. The Hilbert space
+has the orthonormal basis `Config X = ∏ v, X v`, and `supportedOperators X S` is the algebra of the
+operators that act as the identity outside `S ⊆ V`. `HasTail 𝔄 ω C O` means
+`‖[Q, O]‖ ≤ C ‖Q‖ ∑ x ∈ Z, ω x` for every finite region `Z` and every `Q` in the algebra of `Z`;
+here `𝔄 = matrixNet X` consists of the algebras `supportedOperators X S`.
+
+For Hermitian matrices `H t`, a direction `F`, a filter index `p` and a bandwidth `s`,
+`IsTransport p s H F U` says that the unitary `U` is a limit, along uniform subdivisions of `[0, 1]`
+with mesh tending to zero, of the ordered products of the exponentials `exp (i δ K_t)`. Here
+`K_t = generator p s (H t) F` is the filtered generator of the spectral flow. Assume `p ≥ 1`,
+`s > 0`, and that `F` and the `H t`, `0 ≤ t < 1`, are sums of terms of range one and norm at most
+`M`, one for each site, for the distance of a `Geometry V D m`, in which a ball of radius `r` has at
+most `D (1 + r) ^ m` points. Then there is a family of unitaries `W R`, indexed by the regions
+`R ⊆ V`, with `W univ = U` and `W R` supported in `R`, such that for every admissible weight `ω` of
+strength `J` (`IsShellWeight`) and every `O` with the tail `C ω`, `C ≥ 0`:
+
+* `W R O (W R)*` and `(W R)* O W R` have the tail `e^{2 J} C ω`;
+* `‖W (R ∩ K) O (W (R ∩ K))* - W R O (W R)*‖ ≤ e^{2 J} C J ∑ x ∉ K, ω x`.
+
+The constants do not depend on `R` and `K`. The unitaries `W R` are limits, along one common
+subsequence, of the ordered products of the exponentials of the restricted generators
+(`IsCutGenerator`). The limit exists by compactness of the unitary group.
+
+## Main definitions
+
+* `ManyBody.SpectralFlow.IsRegionalFlow`: a family `W` with these properties.
+
+## Main results
+
+* `ManyBody.SpectralFlow.IsTransport.exists_regionalFlow`: existence of the family.
 -/
 
 open Filter Finset Matrix SpectralFilter Topology
@@ -28,12 +54,18 @@ variable {V : Type*} [Fintype V] [DecidableEq V] {X : V → Type*}
   {p m : ℕ} {D s M : ℝ} {g : Geometry V D m}
   {H : ℝ → Matrix (Config X) (Config X) ℂ} {F U : Matrix (Config X) (Config X) ℂ}
 
-/-- A family of regional unitaries with two-sided locality and stable under further cuts.
-The entry at the full region is prescribed separately. -/
+/-- A family of unitaries `W R` supported in the regions `R`, which propagate tails in both
+directions and change little under further restriction, with constants independent of the regions.
+The value at the whole system is not prescribed here. -/
 structure IsRegionalFlow (g : Geometry V D m) (p : ℕ) (s M : ℝ)
     (W : Finset V → Matrix (Config X) (Config X) ℂ) : Prop where
+  /-- The unitary `W R` is supported in `R`. -/
   mem : ∀ R, W R ∈ supportedOperators X R
+  /-- Every `W R` is unitary. -/
   isUnitary : ∀ R, W R ∈ unitary (Matrix (Config X) (Config X) ℂ)
+  /-- For an admissible weight `ω` of strength `J` and `O` with the tail `C ω`, conjugation by `W R`
+  or by its adjoint gives the tail `e^{2 J} C ω`, and replacing `W R` by `W (R ∩ K)` changes
+  `W R O (W R)*` by at most `e^{2 J} C J ∑ x ∉ K, ω x`. -/
   transfer : ∀ {ω J}, IsShellWeight (Matrix (Config X) (Config X) ℂ) g p s M ω J →
     ∀ R K {C : ℝ} {O : Matrix (Config X) (Config X) ℂ}, 0 ≤ C → HasTail (matrixNet X) ω C O →
     HasTail (matrixNet X) ω (Real.exp (2 * J) * C) (W R * O * star (W R)) ∧
@@ -69,8 +101,10 @@ private theorem exists_regional_limit (φ : ℕ → ℕ)
       tendsto_nhds_unique ((hlim R).mul (hlim R).star) (tendsto_const_nhds.congr fun k ↦
         (Unitary.mul_star_self_of_mem (hu (τ k) R)).symm)⟩
 
-/-- **All cuts of an exact transport, with scale-independent comparison.** No continuity
-of the chosen shell decomposition, nor uniqueness of a restricted limit, is needed. -/
+/-- **Regional versions of a transport.** Let `U` be a transport of the spectral flow along
+Hermitian `H t` in the direction `F`, where `F` and the `H t`, `0 ≤ t < 1`, are sums of terms of
+range one and norm at most `M`, and let `p ≥ 1`, `s > 0`. There is a family `W` with `W univ = U`
+and the properties `IsRegionalFlow g p s M W`. -/
 theorem IsTransport.exists_regionalFlow (hU : IsTransport p s H F U)
     (hp : 1 ≤ p) (hs : 0 < s) (hD : 0 ≤ D) (hM : 0 ≤ M)
     (hH : ∀ t, (H t).IsHermitian)

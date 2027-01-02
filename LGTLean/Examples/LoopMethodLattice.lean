@@ -11,52 +11,29 @@ import Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional
 
 The loop method of Zohar, Cirac and Reznik (arXiv:1503.02312, lines 2367–2379) obtains the
 plaquette interaction of a lattice gauge theory from the fourth order of perturbation theory in
-the hopping of ancillas, which are confined energetically to special vertices and go around a
-plaquette virtually. `LGT.LoopMethodBound` describes one ancilla on one plaquette. This file
-treats a finite family `ι` of plaquettes, each with its own ancilla, on a common Hilbert space
-`E` of any dimension:
-```
-H₀ = Σᵢ Δ (1 - p₀ⁱ),    V = Σᵢ εᵢ (Sᵢ + Sᵢ⁻¹),    K = ⋂ᵢ ran p₀ⁱ.
-```
+the hopping of ancillas, auxiliary particles which are confined energetically to special vertices
+and go around a plaquette virtually. `LGT.LoopMethodBound` describes one ancilla on one plaquette.
+This file treats a finite family `ι` of plaquettes, each with its own ancilla, on a common Hilbert
+space `E`. With the projection `p₀ⁱ` on the ancilla `i` at its special vertex and its hop `Sᵢ`,
 
-## The arrangement of the ancillas
+    H₀ = Σᵢ Δ (1 - p₀ⁱ),    V = Σᵢ εᵢ (Sᵢ + Sᵢ⁻¹),    K = ⋂ᵢ ran p₀ⁱ.
 
-The source does not write the ancillas out. The caption of the figure `loopfig` (lines
-2403–2412) speaks of heavy ancillary fermions of two types, constrained energetically to occupy
-certain vertices, whose virtual loops around a plaquette produce the plaquette term; the details
-are deferred to [AngMom] (Zohar, Cirac and Reznik, Phys. Rev. A 88, 023617 (2013),
-arXiv:1303.5040v3, lines 1031–1139). Here every plaquette carries one ancilla that hops only
-around its own plaquette, and the ancillas of different plaquettes are independent: the
-structure `Lattice` assumes that their projections and hops commute. This holds when the link
-operators of a shared link are commuting multiplication operators and the hop of each ancilla is
-an even fermion bilinear; the two fermion species of [AngMom] on one plaquette are such a `Lattice`
-(`LGT.LoopMethodFermion.FermionPlaquette.toLattice`), and one ancilla on one plaquette is a
-`Lattice` with one member (`LGT.LoopMethodLattice.Lattice.single`).
+The source does not write the ancillas out. The caption of the figure `loopfig` (lines 2403–2412)
+speaks of two types of fermions; the details are in [AngMom] (Zohar, Cirac and Reznik, Phys. Rev.
+A 88, 023617 (2013), arXiv:1303.5040v3, lines 1031–1139). Here the projections and hops of
+different ancillas commute by assumption. The two fermion species of [AngMom] on one plaquette
+satisfy this (`LGT.LoopMethodFermion.FermionPlaquette.toLattice`).
 
-## The odd orders
+A product of hops in which some ancilla hops an odd number of times has no component on `K`, by
+the parity of that ancilla. The parities commute with `H₀`, so the same holds for the products
+`P V R V ⋯ R V P` of perturbation theory, `R` the reduced resolvent of `H₀`. The effective
+Hamiltonian is computed in `LGTLean.Examples.LoopMethodEffective`, and the bounds on the spectrum
+are in `LGTLean.Examples.LoopMethodSpectrum`.
 
-A word of hops in which the ancilla of some plaquette hops an odd number of times has no component
-on `K`, by the parity of that ancilla; so the odd orders vanish ancilla by ancilla. The parities
-commute with `H₀`, hence with its reduced resolvent `R`, so this also holds for the words
-`P V R V ⋯ R V P` of perturbation theory (`starProjection_word_eq_zero`).
-
-The effective Hamiltonian is computed in `LGTLean.Examples.LoopMethodEffective`, and the bounds on
-the spectrum are in `LGTLean.Examples.LoopMethodSpectrum`.
-
-Source: Zohar, Cirac and Reznik, arXiv:1503.02312, lines 2367–2379 and the figure `loopfig`
-(lines 2403–2412).
-
-## Main definitions
-
-* `LGT.LoopMethodLattice.Lattice`: one ancilla on each plaquette of a finite family, with
-  commuting projections and hops.
-* `LGT.LoopMethodLattice.Lattice.penalty`, `LGT.LoopMethodLattice.Lattice.hopping`: `H₀`, `V`.
-* `LGT.LoopMethodLattice.Lattice.plaquette`: `Σᵢ εᵢ⁴ (U_□ᵢ + U_□ᵢ†)` on `K`.
-
-## Main results
-
-* `LGT.LoopMethodLattice.Lattice.starProjection_word_eq_zero`: the odd orders vanish.
-* `LGT.LoopMethodLattice.Lattice.gap_penalty`: `H₀ ≥ Δ` on `Kᗮ`.
+Main definitions: `LGT.LoopMethodLattice.Lattice`, and in this namespace `Lattice.penalty` (`H₀`),
+`Lattice.hopping` (`V`) and `Lattice.plaquette`, the operator `Σᵢ εᵢ⁴ (U_□ᵢ + U_□ᵢ†)` on `K`.
+Main results: `Lattice.starProjection_word_eq_zero` (the odd orders vanish), and
+`Lattice.gap_penalty` (`H₀ ≥ Δ` on `Kᗮ`).
 
 **Scope restriction (independent ancillas):** the ancillas are abstract and independent, one for
 each plaquette, rather than the two fermion species of [AngMom], for which the orders of the

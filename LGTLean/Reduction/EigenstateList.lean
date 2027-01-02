@@ -7,13 +7,18 @@ import LGTLean.Reduction.EigenstateCount
 import LGTLean.Reduction.BlochLevels
 
 /-!
-# Energy lists in a finite span
+# Lists of eigenvalues on a finite-dimensional span
 
-An orthonormal family of eigenvectors in the span of as many
-orthonormal eigenvectors has the same energies with multiplicity.
-After subtracting a scalar energy, a list of roots for a Hermitian
-matrix can be replaced by its ordered eigenvalues shifted by the
-same scalar.
+Let `H = d + T` on `ℓ²(X)`, with the multiplication by a function `d`, possibly unbounded, and a
+bounded operator `T`. If two orthonormal families of eigenvectors of `H` have the same number of
+elements, and the second lies in the span of the first, then their eigenvalues agree as multisets.
+The second statement of this file concerns matrices: if the numbers `e i` list the roots of the
+characteristic polynomial of `A`, and `A - r` is Hermitian, then the numbers `e i - r` are the
+eigenvalues of `A - r` with multiplicity.
+
+## Main results
+
+* `LGT.energies_eq_of_mem_span_eigen`, `LGT.sum_shifted_of_roots`.
 -/
 
 open Matrix Polynomial
@@ -23,8 +28,8 @@ noncomputable section
 
 namespace LGT
 
-/-- Two lists of real energies agree as multisets. A single
-inclusion of spans suffices when the sizes agree. -/
+/-- Two orthonormal families `Ψ`, `w` of eigenvectors of `d + T`, of the same finite size and with
+every `w j` in the span of `Ψ`, have the same multiset of eigenvalues. -/
 theorem energies_eq_of_mem_span_eigen {X I J : Type*} [Fintype I] [Fintype J]
     {d : X → ℂ} {T : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)}
     {Ψ : I → ℓ²(X, ℂ)} {E : I → ℝ} {w : J → ℓ²(X, ℂ)} {e : J → ℝ}
@@ -54,7 +59,9 @@ theorem energies_eq_of_mem_span_eigen {X I J : Type*} [Fintype I] [Fintype J]
   rw [Multiset.count_map, Multiset.count_map]
   exact h₃
 
-/-- Subtracting the vacuum energy preserves multiplicity. -/
+/-- If the numbers `e i` are the roots of the characteristic polynomial of `A` with multiplicity,
+and `A - r` is Hermitian, then `∑_i f (e i - r)` is the sum of `f` over the eigenvalues of `A - r`,
+for every function `f`. -/
 theorem sum_shifted_of_roots {Q I : Type*} [Fintype Q] [DecidableEq Q] [Fintype I]
     {A : Matrix Q Q ℂ} {e : I → ℝ}
     (he : A.charpoly.roots = Multiset.map (fun q ↦ (e q : ℂ)) Finset.univ.val)

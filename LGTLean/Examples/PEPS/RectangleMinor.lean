@@ -14,7 +14,7 @@ A strip of `l` plaquettes on the torus has `l` bottom links and `l` top links. I
 `a_𝒢(z)² = det(1 - z²N)` in principal minors of `N`, a set of `2l` directed links that contains
 each of these links once, in one of its directions and with one of the two colours, gives a product
 of two tridiagonal determinants, one for the steps from the bottom to the top and one for the steps
-back (`LGT.RectangleMinor.det_bridge_stripMode`).
+back (`LGT.RectangleMinor.det_bridge_stripModes`).
 
 Source of the loop expansion: Zohar, Wahl, Burrello and Cirac, arXiv:1607.08115, lines 1584–1586.
 -/

@@ -8,10 +8,30 @@ import Mathlib.Data.Finset.NoncommProd
 import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
-# Simultaneous success of commuting tests
+# Products of commuting projections
 
-Use unordered products, so the order of the tests can be chosen again
-when estimating the error for each symmetry.
+Let `P i`, `i ∈ ι`, be pairwise commuting orthogonal projections on a finite-dimensional Hilbert
+space (`Tests ι n`). For a finite set `I` of indices let `P_I = p.joint I` be their product, which
+does not depend on the order; it is the projection for the event that all measurements `P i`,
+`i ∈ I`, succeed.
+
+For a matrix `U` the predicate `p.Decays U I` says that in each nonempty `J ⊆ I` there is a `j`
+with
+
+    ‖[P j, U]‖ ≤ 4^(-|J|) / 64.
+
+When the `P j` act on regions in space and `U` is localized near one point, a region far from the
+point provides such a `j`, with room for more distant regions as `J` grows.
+
+## Main definitions
+
+* `ManyBody.Crossing.Tests`, `ManyBody.Crossing.Tests.joint`, `ManyBody.Crossing.Tests.Decays`.
+
+## Main results
+
+* `ManyBody.Crossing.Tests.joint_proj`: the product is an orthogonal projection.
+* `ManyBody.Crossing.Tests.joint_erase`, `ManyBody.Crossing.Tests.joint_erase_right`: any factor
+  can be split off on the left or on the right.
 -/
 
 open Matrix Finset
@@ -21,10 +41,13 @@ noncomputable section
 
 namespace ManyBody.Crossing
 
-/-- A family of compatible projective tests. -/
+/-- A family of pairwise commuting orthogonal projections, indexed by `ι`. -/
 structure Tests (ι n : Type*) [Fintype n] where
+  /-- The projections. -/
   P : ι → Matrix n n ℂ
+  /-- Each `P i` is an orthogonal projection. -/
   proj : ∀ i, IsStarProjection (P i)
+  /-- The projections commute with one another. -/
   commute : ∀ i j, Commute (P i) (P j)
 
 namespace Tests
@@ -34,7 +57,7 @@ variable {ι n : Type*} [Fintype n] [DecidableEq n]
 
 variable (p : Tests ι n)
 
-/-- The outcome where all of the tests indexed by the set succeed. -/
+/-- The product of the projections `P i` over a finite set `I` of indices. -/
 def joint (I : Finset ι) : Matrix n n ℂ :=
   I.noncommProd p.P fun i _ j _ _ ↦ p.commute i j
 
@@ -52,6 +75,7 @@ theorem joint_erase_right [DecidableEq ι] {i : ι} (hi : i ∈ I) :
     p.joint I = p.joint (I.erase i) * p.P i :=
   (noncommProd_erase_mul I hi _ (fun j _ k _ _ ↦ p.commute j k)).symm
 
+/-- The product of commuting projections is an orthogonal projection. -/
 theorem joint_proj (I : Finset ι) : IsStarProjection (p.joint I) := by
   classical
   induction I using Finset.induction_on with
@@ -60,6 +84,7 @@ theorem joint_proj (I : Finset ι) : IsStarProjection (p.joint I) := by
     rw [joint_insert p hi]
     exact (p.proj i).mul ih (noncommProd_commute _ _ _ _ fun j _ ↦ p.commute i j)
 
+/-- A vector fixed by every `P i`, `i ∈ I`, is fixed by their product. -/
 theorem joint_fix {x : EuclideanSpace ℂ n} (h : ∀ i ∈ I, toEuclideanLin (p.P i) x = x) :
     toEuclideanLin (p.joint I) x = x := by
   classical
@@ -71,8 +96,7 @@ theorem joint_fix {x : EuclideanSpace ℂ n} (h : ∀ i ∈ I, toEuclideanLin (p
     rw [joint_insert p hi, toEuclideanLin_mul_apply, ih (fun j hj ↦ h j (mem_insert_of_mem hj)),
       h i (mem_insert_self ..)]
 
-/-- Within each nonempty subfamily at least one test is far enough
-from the symmetry to have this small commutator. -/
+/-- Every nonempty `J ⊆ I` contains a `j` with `‖[P j, U]‖ ≤ 4^(-|J|) / 64`. -/
 def Decays (U : Matrix n n ℂ) (I : Finset ι) : Prop :=
   ∀ J ⊆ I, J.Nonempty → ∃ j ∈ J, ‖p.P j * U - U * p.P j‖ ≤ (1 / 4 : ℝ) ^ J.card / 64
 

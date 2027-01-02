@@ -6,12 +6,42 @@ Authors: LGTLean contributors
 import LGTLean.Examples.AbelianFlow.BranchFidelity
 
 /-!
-# Lower bounds on gate work along a successful branch
+# Lower bounds on the gates used along one branch
 
-Every cell is charged the lesser of two bounds, one depending on its
-number of sites and the other on its diameter. A branch may be selected
-with arbitrarily small probability. The resource obstruction concerns
-what must actually happen along that branch.
+Let `G` be a finite abelian group. The links of the `L × L` torus are the pairs `(v, b)` of a base
+point `v ∈ ℤ_L × ℤ_L` and a direction, horizontal (`false`) or vertical (`true`). The Hilbert space
+has the orthonormal basis of all configurations `g : TorusLink L L → G`; no gauge constraint is
+imposed, and `G` is nontrivial in the main results. `HasDressedCode W a b J h g M` means that `W` is
+the span of `|G| ^ 2` orthonormal low-energy states of `twoFieldMatrix G L a b J h`, that along the
+whole ray `(t a, b, J, t h)`, `0 < t ≤ 1`, the Hamiltonian has `|G| ^ 2` levels in some interval
+`[e, e + g / 4]` and all others at least `e + g` (`HasRayGap` with `s = g / 4`), and that
+`|a| + |b| + |J| + |h| ≤ M`.
+
+Consider an adaptive circuit on the links, possibly with larger input spaces, and a sequence `z` of
+measurement outcomes. Let the unit vector `u` be a multiple of the vector that this branch produces
+from a product state. Suppose that `|⟨u, v⟩| ^ 2 ≥ F > 0` for some unit vector `v ∈ W`. With
+`r ≥ testRadius (g / 4) M` and `B = purityBudget |G| (g / 4) M r F` we prove
+
+    2 L ^ 2 < ∑ (gates of the branch) cutCharge r S + B L,
+
+where `S` is the set of links of the gate and `cutCharge r S` is the smaller of `8 |S| (1 + r) ^ 2`
+and `8 (1 + r + diam S) ^ 2`, or zero for gates on one link. In particular the total number of links
+entering the gates, counted with multiplicity, is at least of order `L ^ 2`. The probability of the
+branch does not enter, and it may be arbitrarily small.
+
+For gates of diameter at most `t` and positive cost the output is a product across all balls of
+radius `r` with at most `8 (1 + r + t) ^ 2` exceptions for each gate.
+
+## Main definitions
+
+* `LGT.AbelianFields.branchCharge`: the sum over the gates of a branch.
+
+## Main results
+
+* `LGT.AbelianFields.HasDressedCode.branch_work`, `LGT.AbelianFields.HasDressedCode.wire_work`: the
+  lower bounds.
+* `LGT.AbelianFields.pureExcept_gates`, `LGT.AbelianFields.pureExcept_unitary`: the number of
+  exceptions in terms of the gate count.
 -/
 
 open Finset Matrix ManyBody ManyBody.SpectralFlow ManyBody.SpectralFlow.Regional SpectralFilter
@@ -36,15 +66,18 @@ variable {Γ : QuantumCircuit.Geometry (TorusLink L L)}
   {u v : EuclideanSpace ℂ (TorusLink L L → G)} {F : ℝ}
   {w : Config X → ℂ} {E : Finset (TorusLink L L)}
 
-/-- Work needed to account for all affected centres on this branch. -/
+/-- The sum of `cutCharge r S` over the gates along the branch `z`, where `S` is the set of links on
+which the gate acts. -/
 def branchCharge (r : ℕ) (c : QuantumCircuit.Circuit Γ K X (fun _ ↦ G)) (z : c.Index) : ℕ :=
   work (fun b ↦ cutCharge r (Γ.cell b)) c z
 
 variable [Nontrivial G]
 
-/-- **A joint arity and diameter lower bound.** A product input allows
-the exception set E to be empty. The cells may mix arbitrary diameters
-on every branch. No assumption on the user's gate pricing is necessary. -/
+/-- **A lower bound in terms of the size and the diameter of the gates.** Let `G` be nontrivial,
+`HasDressedCode W a b J h g M` and `r ≥ testRadius (g / 4) M`. Let the unit vector `u` be a multiple
+of the output of the branch `z` for an input that is a product across the boundary of the ball of
+radius `r` about every link outside `E`. If `|⟨u, v⟩| ^ 2 ≥ F > 0` for a unit vector `v ∈ W`, then
+`2 L ^ 2 < |E| + branchCharge r c z + purityBudget |G| (g / 4) M r F * L`. -/
 theorem HasDressedCode.branch_work (H : HasDressedCode W a b J h g M)
     (hr : testRadius (g / 4) M ≤ r)
     (ev : QuantumCircuit.Interpretation K) (c : QuantumCircuit.Circuit Γ K X (fun _ ↦ G))
@@ -59,8 +92,10 @@ theorem HasDressedCode.branch_work (H : HasDressedCode W a b J h g M)
   exact ((pureExcept_branch ev c z α hw hE).mono (Nat.add_le_add_left h1 E.card)).necessary
     H hr hu hv hv' hF he
 
-/-- Diameter-independent lower bound on the total number of inputs to
-gates, counting repeated participation. -/
+/-- **A lower bound on the number of gate inputs.** Under the same hypotheses, for a product input,
+let `N` be the sum over the gates of the branch of the numbers of links on which they act. Then
+`2 L ^ 2 < 8 (1 + r) ^ 2 N + purityBudget |G| (g / 4) M r F * L`, whatever the diameters of the
+gates. -/
 theorem HasDressedCode.wire_work (H : HasDressedCode W a b J h g M)
     (hr : testRadius (g / 4) M ≤ r)
     (ev : QuantumCircuit.Interpretation K) (c : QuantumCircuit.Circuit Γ K X (fun _ ↦ G))
@@ -77,6 +112,9 @@ theorem HasDressedCode.wire_work (H : HasDressedCode W a b J h g M)
   exact ((pureExcept_product_branch ev c z α f hw r).mono h1).necessary H hr hu hv hv' hF he
 
 omit [Nontrivial G] in
+/-- Let all gates have positive cost and diameter at most `t`. The normalized output of any branch
+of an adaptive circuit for a product input is pinned on all balls of radius `r` with at most
+`8 (1 + r + t) ^ 2` exceptions for each gate. -/
 theorem pureExcept_gates (hp : ∀ b, 0 < Γ.cost b) (hd : CellDiameterLE (linkGeometry L) Γ t)
     (ev : QuantumCircuit.Interpretation K) (c : QuantumCircuit.Circuit Γ K X (fun _ ↦ G))
     (z : c.Index) (α : ℂ) (f : ∀ i, X i → ℂ)
@@ -86,6 +124,7 @@ theorem pureExcept_gates (hp : ∀ b, 0 < Γ.cost b) (hd : CellDiameterLE (linkG
     (covered_gateCount_le (crossed_cost hp hd r) c z)
 
 omit [Nontrivial G] in
+/-- The same bound for the output of a unitary circuit on the links. -/
 theorem pureExcept_unitary (hp : ∀ b, 0 < Γ.cost b) (hd : CellDiameterLE (linkGeometry L) Γ t)
     (c : QuantumCircuit.UnitaryCircuit Γ (fun _ ↦ G)) (f : TorusLink L L → G → ℂ)
     (hw : u.ofLp = c.op *ᵥ fun y ↦ ∏ i, f i (y i)) (r : ℕ) :

@@ -6,11 +6,25 @@ Authors: LGTLean contributors
 import LGTLean.Net.Crossing.OrbitBound
 
 /-!
-# A product fidelity bound from conditional support
+# Overlap with a product vector from the support of a state
 
-Weight each row by its probability. For a fixed column, the total
-weight of compatible rows controls product overlap. There is no
-assumption of equal row weights or independence.
+Let `T ≃ A × B` be the basis of a bipartite space and `x : T → ℂ` a vector whose support lies in a
+relation `P ⊆ A × B`. Suppose that for some `r ≥ 0` and every `b`
+
+    r ∑ over t = (a, b') with P a b, |x t|² ≤ ‖x‖².
+
+Thus, for the distribution `|x|² / ‖x‖²`, the component in `A` is compatible with any given `b`
+with probability at most `1/r`. Then every product vector `y = f ⊗ g` satisfies
+
+    r |⟨y, x⟩|² ≤ ‖y‖² ‖x‖².
+
+Proof: apply the Cauchy–Schwarz inequality in `B` to each row `x(a, ·)`, restricted to the `b`
+compatible with `a`, then in `A`, and exchange the sums. Norms are written with
+`ManyBody.normSqSum`, the sum of the squared absolute values.
+
+## Main results
+
+* `ManyBody.Crossing.support_bound`.
 -/
 
 open Matrix Finset
@@ -54,7 +68,9 @@ private theorem conditional_bound (u : A → B → ℂ) (g : B → ℂ)
 
 omit [Fintype A] [Fintype B] in
 variable [Finite A] [Finite B] in
-/-- Only the marginal weights of compatible rows are needed. -/
+/-- Let `y t = f a * g b` with `t ↔ (a, b)`, let `x` be supported in the relation `P`, and let
+`0 ≤ r`. If for every `b` the weight `∑ |x t|²` over the `t` whose first component is compatible
+with `b` is at most `‖x‖² / r`, in the form `r * ∑ ≤ ‖x‖²`, then `r |⟨y, x⟩|² ≤ ‖y‖² ‖x‖²`. -/
 theorem support_bound (e : T ≃ A × B) (f : A → ℂ) (g : B → ℂ)
     (hy : ∀ t, y t = f (e t).1 * g (e t).2)
     (P : A → B → Prop) [∀ a, DecidablePred (P a)]

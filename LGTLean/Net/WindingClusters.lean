@@ -7,23 +7,35 @@ import LGTLean.Net.PottsClusters
 import LGTLean.Net.SpaceTimePeierls
 
 /-!
-# Clusters that do not fit to a twist
+# Random clusters that are incompatible with a twist
 
-The random clusters of the quantum Potts model on the torus `(ℤ/M)^d` in space with `T` time steps
-(`LGTLean/Net/PottsClusters.lean`).
+Consider the random clusters of the quantum Potts model with spins in a finite abelian group `K`
+on the space-time torus `(ℤ/M)^d × ℤ/T`, with `r` time steps in a unit of time
+(`LGTLean/Net/PottsClusters.lean`). A cluster configuration is a set `O` of open bonds. A twist is
+a choice `γ_1, …, γ_d ∈ K` of multipliers for the bonds that cross the seams of the spatial torus.
+The set `O` is compatible with the twist (`LGT.SpaceTime.IsCompatible`) if there are spins `g`
+with `g_w = g_v γ_e` for every open bond `e` from `v` to `w`, where `γ_e` is the multiplier of the
+bond. Otherwise a cluster winds around the torus.
 
-* `LGT.SpaceTime.exists_reach_of_not_isCompatible`: if the clusters do not fit to a twist, then a
-  vertex is joined to the distance `n`, for every `n` with `2n < M`.
-* `LGT.SpaceTime.not_isCompatible_le`: **with `T = k r` time steps, `r` in a unit of time, the
-  probability of this is at most `k M^d e^β θ_{n-1}`**, `θ_n` the probability of a connection to the
-  distance `n` with a wired boundary at `2n`. This is uniform in `r`.
+* If `O` is not compatible with a twist and `2n < M`, then some vertex is joined by open bonds to
+  a vertex at distance at least `n`.
+* For `T = k r` time steps and every `n` with `2(n + 1) < M`, the probability that `O` is not
+  compatible with a given twist is at most `k M^d e^β θ`, where `θ` bounds the probability that a
+  vertex is joined to the distance `n` with a wired boundary at the distance `2n`. This is uniform
+  in `r`.
 
-*Proof.* A cluster in which all vertices have a distance less than `n` from one of them can be
-lifted to `ℤ^d`, and there the spins are the powers of the twists that count the crossings of the
-seam. For the second statement, one cannot sum over all vertices, since their number is
-proportional to `r`. But a column of the length one is open with at least the probability `e^{-β}`,
-and by positive association also if one of its vertices is joined to the distance `n`; then its
-lowest vertex is joined to the distance `n - 1`.
+*Proof.* A cluster all of whose vertices have distance less than `n` from one of them can be
+lifted to `ℤ^d`, and there the spins are the products of the multipliers that count the crossings
+of the seams. For the second statement one cannot sum over all vertices, since their number is
+proportional to `r`. But the `r` consecutive bonds in the direction of time above a vertex are all
+open with probability at least `e^{-β}`, and by positive association also under the condition that
+one of their vertices is joined to the distance `n + 1`; then the lowest vertex is joined to the
+distance `n`.
+
+## Main results
+
+* `LGT.SpaceTime.exists_reach_of_not_isCompatible`: a long connection.
+* `LGT.SpaceTime.not_isCompatible_le`: the bound for the probability.
 -/
 
 open Finset LGT.Clusters LGT.DecisionTree LGT.RandomCluster LGT.HomogeneousClusters
@@ -191,6 +203,8 @@ theorem exists_isTwisted (γ : Fin d → K) {O : Finset (Bond d M T)} {n : ℕ} 
     · rw [zpow_one, mul_right_comm]
     · rw [zpow_zero, mul_one, mul_one]
 
+/-- If the open bonds `O` are not compatible with the twist `γ` and `2n < M`, then some vertex is
+joined by open bonds to a vertex at distance at least `n`. -/
 theorem exists_reach_of_not_isCompatible {γ : Fin d → K} {O : Finset (Bond d M T)} {n : ℕ} {τ : ℝ}
     (hM : 2 * n < M) (h : ¬IsCompatible γ O) : ∃ x, Reach ends O (far (dist τ) x n) x := by
   by_contra! hx
@@ -199,11 +213,14 @@ theorem exists_reach_of_not_isCompatible {γ : Fin d → K} {O : Finset (Bond d 
 
 /-! ### The probability of long clusters -/
 
+/-- The mean of a finite sum of functions of the configuration is the sum of the means. -/
 theorem mean_sum {E ι : Type*} [Fintype E] [DecidableEq E] {μ : Finset E → ℝ} (s : Finset ι)
     (f : ι → Finset E → ℝ) : mean μ (fun O ↦ ∑ i ∈ s, f i O) = ∑ i ∈ s, mean μ (f i) := by
   simp only [mean, sum_mul]
   rw [sum_comm, sum_div]
 
+/-- A vertex and its translate by `i` time steps have distance at most `i/τ`, for `τ` time steps
+in a unit of time. -/
 theorem dist_time_le {τ : ℝ} (hτ : 0 < τ) (y : Fin d → ZMod M) (t : ZMod T) (i : ℕ) :
     dist τ ((y, t) : Vertex d M T) (y, t + i) ≤ i / τ := by
   have h1 : ((y, t + i) : Vertex d M T) - (y, t) = (0, (i : ZMod T)) := by
@@ -219,10 +236,12 @@ theorem dist_time_le {τ : ℝ} (hτ : 0 < τ) (y : Fin d → ZMod M) (t : ZMod 
     omega
   · exact (natAbs_valMinAbs_natCast_le i h).le
 
-/-- The bonds of a column of the length `r`. -/
+/-- The `r` bonds in the direction of time starting at the vertices `(y, t), …, (y, t + r - 1)`. -/
 def column (r : ℕ) (y : Fin d → ZMod M) (t : ZMod T) : Finset (Bond d M T) :=
   (range r).image fun i ↦ ((y, t + (i : ℕ)), none)
 
+/-- If the bonds of a column are open and one of its vertices is joined to a set, so is the first
+vertex of the column. -/
 theorem reach_column_start {r : ℕ} {y : Fin d → ZMod M} {t : ZMod T} {O : Finset (Bond d M T)}
     (h : column r y t ⊆ O) {b : Finset (Vertex d M T)} {i : ℕ} (hi : i < r)
     (hr : Reach ends O b (y, t + i)) : Reach ends O b (y, t) := by
@@ -236,7 +255,8 @@ theorem reach_column_start {r : ℕ} {y : Fin d → ZMod M} {t : ZMod T} {O : Fi
     · simp [step, add_assoc]
 
 open scoped Classical in
-/-- **A column of the length one is open** with at least the probability `e^{-β}`. -/
+/-- The `r` bonds of a column, which has the length of one unit of time, are all open with
+probability at least `e^{-β}`. -/
 theorem exp_neg_le_mean_column {α β : ℝ} (hα : 0 < α) (hβ : 0 < β) {r : ℕ} (hr : 0 < r)
     (y : Fin d → ZMod M) (t : ZMod T) :
     Real.exp (-β) ≤ mean (clusterWeight K ends (odds (Fintype.card K) α β r) ∅)
@@ -277,7 +297,9 @@ theorem exp_neg_le_mean_column {α β : ℝ} (hα : 0 < α) (hβ : 0 < β) {r : 
   field_simp
 
 open scoped Classical in
-/-- **A long connection of a vertex in a column**, against one of its lowest vertex. -/
+/-- The probability that some vertex of a column of length one is joined to the distance `n + 1`
+is at most `e^β` times the probability that its lowest vertex is joined to the distance `n`, with
+a wired boundary at the distance `2n`. -/
 theorem mean_column_le {α β : ℝ} (hα : 0 < α) (hβ : 0 < β) {r : ℕ} (hr : 0 < r)
     (y : Fin d → ZMod M) (t : ZMod T) (n : ℕ) :
     mean (clusterWeight K ends (odds (Fintype.card K) α β r) ∅) (fun O ↦ if ∃ i < r,
@@ -345,8 +367,9 @@ theorem mean_column_le {α β : ℝ} (hα : 0 < α) (hβ : 0 < β) {r : ℕ} (hr
   linarith
 
 open scoped Classical in
-/-- **That any vertex is joined to a large distance** is improbable if this is so for a given one,
-uniformly in the number `r` of the time steps in a unit of time. -/
+/-- If every vertex is joined to the distance `n`, with a wired boundary at the distance `2n`,
+with probability at most `θ`, then the probability that any vertex of the torus with `k r` time
+steps is joined to the distance `n + 1` is at most `M^d k e^β θ`, uniformly in `r`. -/
 theorem exists_reach_le {k r : ℕ} [NeZero (k * r)] {α β θ : ℝ} (hα : 0 < α)
     (hβ : 0 < β) (hr : 0 < r) {n : ℕ}
     (hθ : ∀ x : Vertex d M (k * r), radiusProb K ends (dist (r : ℝ))
@@ -392,8 +415,10 @@ theorem exists_reach_le {k r : ℕ} [NeZero (k * r)] {α β θ : ℝ} (hα : 0 <
   ring
 
 open scoped Classical in
-/-- **Clusters that do not fit to a twist** are improbable if long connections are, uniformly in the
-number `r` of the time steps in a unit of time. -/
+/-- Let `2(n + 1) < M`, and let every vertex be joined to the distance `n`, with a wired boundary
+at the distance `2n`, with probability at most `θ`. Then the probability that the clusters are not
+compatible with the twist `γ` is at most `M^d k e^β θ` on the torus with `k r` time steps,
+uniformly in `r`. -/
 theorem not_isCompatible_le {k r : ℕ} [NeZero (k * r)] (γ : Fin d → K) {α β θ : ℝ} (hα : 0 < α)
     (hβ : 0 < β) (hr : 0 < r) {n : ℕ} (hM : 2 * (n + 1) < M)
     (hθ : ∀ x : Vertex d M (k * r), radiusProb K ends (dist (r : ℝ))

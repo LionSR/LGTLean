@@ -7,12 +7,32 @@ import LGTLean.Realization.Ribbons.Compression
 import LGTLean.Realization.Ribbons.Elementary
 
 /-!
-# The two windings of a finite abelian gauge theory
+# Elementary divisors and winding observables of a torus
 
-The horizontal basis is indexed by a holonomy and a character of the
-other holonomy. Their canonical pairing is perfect. Readouts on the
-pairs with `n = p^k` and `d = p^(k+1)` therefore count two copies of
-each cyclic factor of order `p^(k+1)`.
+For an abelian group `G` let `Double G = G × Ĝ`, with `Ĝ` the group of characters, and let
+
+    torus G : ((a, χ), (x, ψ)) ↦ χ(x) ψ(a),
+
+a symmetric pairing of `Double G` with itself, perfect if `G` is finite. In a gauge theory with
+the finite abelian group `G` on a torus, `Double G` labels a basis of the space of ground states,
+by the holonomy of one cycle and a character of the holonomy of the other.
+
+For a prime `p` the number of labels counted by `count (torus G) (p^k) (p^(k+1))` is `p^(2m)`,
+where `m` is the number of cyclic factors of `G` of order `p^(k+1)`. The factor two is due to
+`Ĝ ≅ G`.
+
+Consequently, let `V ≠ 0` be a matrix from `ℂ^(Double H)` to `ℂ^(Double G)` such that `M ↦ V* M V`
+preserves the commutation conditions `Seen` for the pairs `(0, p^(k+1))` and `(p^k, p^(k+1))`.
+Then `H` has at most as many cyclic factors of order `p^(k+1)` as `G`.
+
+## Main definitions
+
+* `LGT.Ribbons.Double`, `LGT.Ribbons.torus`.
+
+## Main results
+
+* `LGT.Ribbons.torus_bijective`: the pairing is perfect for finite `G`.
+* `LGT.Ribbons.torus_count`, `LGT.Ribbons.mult_le`.
 -/
 
 open Matrix
@@ -23,10 +43,11 @@ namespace LGT.Ribbons
 
 variable {G : Type*} [AddCommGroup G]
 
-/-- Horizontal labels in a Fourier basis for the second holonomy. -/
+/-- The product of `G` with its group of characters. -/
 abbrev Double (G : Type*) [AddCommGroup G] := G × AddChar G ℂ
 
-/-- The symmetric pairing by evaluation between group and dual coordinates. -/
+/-- The symmetric pairing `((a, χ), (x, ψ)) ↦ χ(x) ψ(a)` of `G × Ĝ` with itself, as a homomorphism
+to the characters. -/
 def torus (G : Type*) [AddCommGroup G] : Double G →+ AddChar (Double G) ℂ where
   toFun a := a.2.compAddMonoidHom (AddMonoidHom.fst _ _) +
     (AddChar.doubleDualEmb a.1).compAddMonoidHom (AddMonoidHom.snd _ _)
@@ -42,6 +63,7 @@ section
 
 variable [Finite G]
 
+/-- For a finite group `G`, the pairing identifies `G × Ĝ` with its group of characters. -/
 theorem torus_bijective : Function.Bijective (torus G) := by
   let _ := Fintype.ofFinite G
   rw [Fintype.bijective_iff_injective_and_card, AddChar.card_eq, injective_iff_map_eq_zero]
@@ -106,7 +128,8 @@ private lemma fourier_bijective : Function.Bijective F.fourier := by
 
 end Factors
 
-/-- The readout count for a torus isolates one elementary divisor. -/
+/-- For a prime `p`, `count (torus G) (p^k) (p^(k+1)) = p^(2m)`, where `m` is the number of cyclic
+factors of `G` of order `p^(k+1)`. -/
 theorem torus_count (F : Factors G) {p : ℕ} (hp : Nat.Prime p) (k : ℕ) :
     count (torus G) (p ^ k) (p ^ (k + 1)) = p ^ (2 * F.mult p k) := by
   refine (count_eq_order (AddEquiv.ofBijective (torus G) torus_bijective) _ _).trans ?_
@@ -115,8 +138,9 @@ theorem torus_count (F : Factors G) {p : ℕ} (hp : Nat.Prime p) (k : ℕ) :
 
 end
 
-/-- Each primary multiplicity is an obstruction, even to a nonisometric,
-nonzero compression preserving both indicated algebras. -/
+/-- Let `p` be prime. If a nonzero matrix `V`, not necessarily an isometry, respects the pairs
+`(0, p^(k+1))` and `(p^k, p^(k+1))`, then `H` has at most as many cyclic factors of order
+`p^(k+1)` as `G`. -/
 theorem mult_le {H : Type*} [AddCommGroup H] [Fintype G] [Fintype H]
     [DecidableEq (Double G)] [DecidableEq (Double H)] (A : Factors G) (B : Factors H)
     {p : ℕ} (hp : Nat.Prime p) (k : ℕ) {V : Matrix (Double G) (Double H) ℂ} (hV : V ≠ 0)

@@ -7,11 +7,16 @@ import LGTLean.Net.MomentumShift
 import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
 
 /-!
-# The angular momentum cube
+# The Haar measure of the momentum torus in angular coordinates
 
-The Fourier transform uses probability Haar measure. In angular
-coordinates this becomes Lebesgue measure divided by the volume
-of the Brillouin zone.
+The Haar probability measure of the torus `(ℝ/ℤ)^D` (`ManyBody.momentumMeasure D`) has as its image
+under the coordinates `k = 2π t` (`LGT.physicalMomentum`) the Lebesgue measure on the cube
+`[0, 2π]^D` divided by the volume `(2π)^D`. Integrals over momenta can therefore be written as
+`(2π)^{-D} ∫_{[0, 2π]^D} dk`.
+
+## Main results
+
+* `LGT.map_physicalMomentum`: the image measure.
 -/
 
 open Filter ManyBody MeasureTheory Set UnitAddTorus
@@ -36,8 +41,8 @@ private theorem map_unit_coordinate :
     exact AddCircle.equivIco_coe_of_mem hy
   rw [Measure.map_id, Measure.restrict_congr_set Ico_ae_eq_Icc, zero_add]
 
-/-- Probability Haar measure in angular coordinates, with the normalization
-shown explicitly. The faces of the cube have measure zero. -/
+/-- The image of the Haar probability measure on `(ℝ/ℤ)^D` under `t ↦ 2π t ∈ [0, 2π)^D` is
+`(2π)^{-D}` times the Lebesgue measure on the cube `[0, 2π]^D`. -/
 theorem map_physicalMomentum (D : ℕ) :
     (momentumMeasure D).map physicalMomentum =
       ENNReal.ofReal ((2 * Real.pi) ^ D)⁻¹ •

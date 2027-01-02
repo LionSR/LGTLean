@@ -8,8 +8,11 @@ import LGTLean.Examples.Z2Square.VolumeLimit
 /-!
 # The toric code in two fields: exponential clustering in the limit of large volumes
 
-`ω(P, Q)` is the limit of the expectations of `Π_{e ∈ P} Z_e Π_{e ∈ Q} X_e` in the four low states
-of the toric code in two fields (`LGT.Z2.limitMean`, `LGT.Z2.exists_limitExpectation`).
+For the toric code in two fields, `κ Σ_e (1 - X_e) - b Σ_p W_p - J Σ_v A_v - h Σ_e Z_e`, in the
+phase with topological order, and for finite sets `P`, `Q` of links, called patterns, let
+`ω(P, Q)` be the limit `L → ∞` of the expectations of `Π_{e ∈ P} Z_e Π_{e ∈ Q} X_e` on the `L × L`
+torus, which is common to the four low states (`LGT.Z2.limitMean`,
+`LGT.Z2.exists_limitExpectation`).
 
 * `LGT.Z2.exists_limitMean_clustering`: **for two patterns in squares of side `r` at the distance
   `D`, the limit of the product differs from the product of the limits by at most
@@ -47,6 +50,7 @@ def shiftPattern (x : ℕ × ℕ) (P : Finset ((ℕ × ℕ) × Bool)) : Finset (
 def shiftVertex {L : ℕ} (v : ZMod L × ZMod L) (x : ℕ × ℕ) : ZMod L × ZMod L :=
   (v.1 + (x.1 : ZMod L), v.2 + (x.2 : ZMod L))
 
+/-- Placing the pattern shifted by `x` at `v` is the same as placing the pattern at `v + x`. -/
 theorem image_shiftPattern {L : ℕ} (v : ZMod L × ZMod L) (x : ℕ × ℕ)
     (P : Finset ((ℕ × ℕ) × Bool)) :
     (shiftPattern x P).image (linkAt v) = P.image (linkAt (shiftVertex v x)) := by

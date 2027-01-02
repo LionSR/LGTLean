@@ -7,10 +7,25 @@ import LGTLean.Examples.Z2Square.CircuitConversion
 import LGTLean.Examples.Z2Square.GateProduct
 
 /-!
-# Two-sided resource estimates in the original signed-link model
+# Bounds for the number of gates and the depth needed to prepare low states
 
-The upper bound uses disjoint gates within a layer. Both lower bounds
-allow arbitrary overlapping commuting gates in each layer.
+Consider the toric code in two fields on the `L × L` torus and four low states whose span
+satisfies the estimates `LGT.AbelianFields.HasDressedCode`, on local indistinguishability and on
+the preparation by circuits, with the gap `g` and the bound `M` for the couplings. Circuits
+consist of layers of commuting gates on squares of side `s` and act on product states of the
+links. Two statements are proved for a unit vector `χ` of the span.
+
+* Lower bound: a circuit with `n` gates, of any depth, with `8 n (1 + r + 2s)² ≤ L²`, where `r` is
+  a constant depending on `g` and `M`, has squared overlap with `χ` at most
+  `gateLoss 2 (g/4) M r L`, which tends to zero almost exponentially in `L`.
+* Upper bound: if `s ≤ L` is larger than a threshold of order at most `log L · log log L`, which
+  depends on `ε`, there is one circuit with depth `D ≤ 68 L/s` and number of gates
+  `N ≤ 848 (L/s)²` whose output differs from `χ` by at most `ε` in norm.
+
+## Main results
+
+* `LGT.Z2.UsesGates.fidelity`: the lower bound.
+* `LGT.Z2.prepare_band`: the circuit.
 -/
 
 open Finset Matrix ManyBody ManyBody.SpectralFlow SpectralFilter
@@ -35,8 +50,10 @@ variable {ψ : Fin 4 → StateSpace (ZMod L × ZMod L) ((ZMod L × ZMod L) × Bo
   {χ Ω : StateSpace (ZMod L × ZMod L) ((ZMod L × ZMod L) × Bool)}
   {ε F : ℝ}
 
-/-- Even with unlimited depth, a short gate list has very small
-squared overlap with every superposition in the band. -/
+/-- Let the span of four low states satisfy `HasDressedCode`. If a circuit with at most `n` gates
+on squares of side `s` satisfies `8 n (1 + r + 2s)² ≤ L²` for some `r ≥ testRadius (g/4) M`, then
+its output on any product state has squared overlap at most `gateLoss 2 (g/4) M r L` with every
+unit vector of the span. The depth is not restricted. -/
 theorem UsesGates.fidelity
     (H : HasDressedCode (linkCode ψ) (2 * κ) (2 * b) (2 * J) (2 * h) g M)
     {U : 𝓗 ≃ₗ[ℂ] 𝓗} (hu : UsesGates s d n U) (hs : 0 < s) (hΩ : IsProductState Ω)
@@ -54,8 +71,10 @@ theorem UsesGates.fidelity
   exact H.gate_fidelity hr (fun _ ↦ Nat.zero_lt_one) (blocks_diameter _ (2 * s)) c
     ((Nat.mul_le_mul_right _ hc).trans hk) p hv hw (mem_linkCode hχ) (link_norm hn)
 
-/-- One circuit realizes both bounds, with error measured in the norm
-of the original state space. -/
+/-- For every unit vector `χ` in the span of four low states with `HasDressedCode`, every `ε > 0`
+and every `s ≤ L` greater than `88 dressingRadius (g/4) M ε L` there are a product state `Ω` and a
+circuit `U` with gates on squares of side `s`, of depth `D` with `D s ≤ 68 L` and with `N` gates,
+`N s² ≤ 848 L²`, such that `‖χ - U Ω‖ ≤ ε`. -/
 theorem prepare_band
     (H : HasDressedCode (linkCode ψ) (2 * κ) (2 * b) (2 * J) (2 * h) g M)
     (hχ : χ ∈ Submodule.span ℂ (Set.range ψ)) (hn : ∑ u, ‖linkFun χ u‖ ^ 2 = 1)

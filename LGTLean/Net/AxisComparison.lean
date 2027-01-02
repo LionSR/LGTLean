@@ -8,13 +8,33 @@ import LGTLean.Net.StableRate
 import LGTLean.Net.RejoinedDecay
 
 /-!
-# Comparing pressure increments on different tori
+# Differences of the pressure of a Potts model on two tori
 
-Use the mean value theorem on the original linear couplings, including
-the axis as a continuous endpoint. The electric slope uses the common
-free box. The magnetic slope uses a single time bond with that bond
-removed from the connectivity test. Both comparisons are independent
-of the time mesh.
+For the quantum Potts model on the `M × M` torus with the matrix `H = a B + b S`, where `B` is the
+sum over the bonds and `S` the sum over the sites (`LGT.SpaceTime.pottsMatrix`), let
+`P_M(a, b) = M⁻³ log tr e^{M H}` be the pressure per cell of space-time (`cellPressure K M a b`).
+This file bounds the difference of the increments of `P_M` and `P_N` along either coupling, from the
+axis `a = 0` or `b = 0` to a positive value:
+
+* `|(P_M(a, b) - P_M(0, b)) - (P_N(a, b) - P_N(0, b))| ≤ 2 a v`, if for all `t ∈ (0, a)` the mean
+  numbers of open spatial bonds per cell on both tori are within `t v` of those in the same box of
+  radius `R > 3` with a free boundary, `M, N > 2 (R + 1)`;
+* `|(P_M(a, b) - P_M(a, 0)) - (P_N(a, b) - P_N(a, 0))| ≤ 27 b v`, if at the couplings `(a, b)` a
+  chain of bad cells (a cell is a site with one unit of time; it is bad if one of its bonds in time
+  is closed or all its bonds to one neighbouring site are closed) reaches the distance `n` from a
+  given cell with probability at most `v` on both tori, `M, N ≥ 2 (n + 1) + 7`.
+
+Both follow from the mean value theorem, since the derivatives of the pressure are local means. In
+the second case the probability of the event decreases when `b` is reduced, so the assumption at the
+endpoint suffices. All assumptions are for all large numbers `r` of time steps per unit of time.
+
+## Main definitions
+
+* `LGT.SpaceTime.siteDensity`: the derivative of the pressure with respect to `b`.
+
+## Main results
+
+* `LGT.SpaceTime.electric_increment_le`, `LGT.SpaceTime.magnetic_increment_le`: the two bounds.
 -/
 
 open Filter Topology Finset Matrix
@@ -29,7 +49,7 @@ open PottsTrace TraceSpectrum
 variable {K : Type*} [CommGroup K] [Fintype K] [DecidableEq K]
     {M N R n : ℕ} [NeZero M] [NeZero N] {a b v : ℝ}
 
-/-- The untwisted trace is the partition function on the spin space. -/
+/-- The pressure is `M⁻³ log tr e^{M H}` with the Potts matrix `H` without twists. -/
 theorem cellPressure_eq (K : Type*) [CommGroup K] [Fintype K] [DecidableEq K]
     (M : ℕ) [NeZero M] (a b : ℝ) :
     cellPressure K M a b = Real.log (NormedSpace.exp ((M : ℝ) •
@@ -50,6 +70,8 @@ private theorem continuous_electric (K : Type*) [CommGroup K] [Fintype K] [Decid
   rw [← pottsMatrix_one_eq]
   exact (trace_exp_pottsMatrix_pos _ _ _ _).ne'
 
+/-- For `a > 0`, the derivative of the pressure with respect to `a` is `referenceSlope K M a b / a`,
+where `referenceSlope` is the derivative with respect to `log a`. -/
 theorem hasDerivAt_electric_pressure (K : Type*) [CommGroup K] [Fintype K]
     [DecidableEq K] (M : ℕ) [NeZero M] (ha : 0 < a) (b : ℝ) :
     HasDerivAt (fun x ↦ cellPressure K M x b) (referenceSlope K M a b / a) a := by
@@ -77,8 +99,10 @@ private theorem change_le {f g f' g' : ℝ → ℝ} {x ε : ℝ} (hx : 0 < x)
   rw [he, abs_div, abs_of_pos hx, div_le_iff₀ hx] at h1
   rwa [show f x - f 0 - (g x - g 0) = f x - g x - (f 0 - g 0) by ring, mul_comm x]
 
-/-- The error in the open count is proportional to the electric coefficient.
-This cancels the denominator at positive couplings. -/
+/-- Let `a, b > 0`, `3 < R` and `2 (R + 1) < M, N`. If for every `t ∈ (0, a)` the numbers of open
+spatial bonds on both tori at the couplings `(t, b)` agree with those in free boxes of radius `R` up
+to the error `t v` per cell, then the increments of the pressure from `(0, b)` to `(a, b)` on the
+two tori differ by at most `2 a v`. -/
 theorem electric_increment_le (ha : 0 < a) (hb : 0 < b)
     (hR : 3 < R) (hM : 2 * (R + 1) < M) (hN : 2 * (R + 1) < N)
     (h : ∀ t ∈ Set.Ioo 0 a, NearBoxRate K M t b R true (t * v) ∧
@@ -97,11 +121,14 @@ theorem electric_increment_le (ha : 0 < a) (hb : 0 < b)
   exact (add_le_add ((hF.slope hM).2 _ (h t ht).1) ((hF.slope hN).2 _ (h t ht).2)).trans_eq
     (by ring)
 
-/-- Derivative in the magnetic coupling, per spatial site. -/
+/-- The thermal mean of the sum over the sites of the one-spin averages, per site, at the inverse
+temperature `M`. It is the derivative of the pressure with respect to `b`. -/
 def siteDensity (K : Type*) [CommGroup K] [Fintype K] [DecidableEq K]
     (M : ℕ) [NeZero M] (a b : ℝ) : ℝ :=
   perturbedMean (a • bondMatrix (M := M) (1 : Fin 2 → K)) (siteSum _ K) M b / M ^ 2
 
+/-- The derivative of the pressure with respect to `b` is `siteDensity K M a b`, for all real `a`
+and `b`. -/
 theorem hasDerivAt_magnetic_pressure (K : Type*) [CommGroup K] [Fintype K]
     [DecidableEq K] (M : ℕ) [NeZero M] (a b : ℝ) :
     HasDerivAt (cellPressure K M a) (siteDensity K M a b) b := by
@@ -149,8 +176,9 @@ private theorem average_sites {f : (Fin 2 → ZMod M) → ℝ} {g : (Fin 2 → Z
   simp only [card_space, Nat.cast_pow] at h₁ h₂
   exact abs_sub_le_iff.mpr ⟨sub_le_iff_le_add'.mpr h₁, sub_le_iff_le_add'.mpr h₂⟩
 
-/-- A bound on local bad chains on two tori controls the change of
-the mean magnetic term per site, including tori with different space sides. -/
+/-- Let `K` be nontrivial, `a, b > 0` and `2 (n + 1) + 7 ≤ M, N`. If, for all large numbers of time
+steps, a chain of bad cells reaches the distance `n` from each cell with probability at most `v` on
+both tori, then the means `siteDensity` of the two tori differ by at most `27 v`. -/
 theorem abs_siteDensity_sub_le [Nontrivial K] (ha : 0 < a) (hb : 0 < b)
     (hv : 0 ≤ v) (hM : 2 * (n + 1) + 7 ≤ M) (hN : 2 * (n + 1) + 7 ≤ N)
     (h : ∀ᶠ r : ℕ in atTop, ∀ [NeZero r],
@@ -185,8 +213,10 @@ theorem abs_siteDensity_sub_le [Nontrivial K] (ha : 0 < a) (hb : 0 < b)
   rw [abs_le]
   constructor <;> linarith only [hu, hd]
 
-/-- Compare all the way to the magnetic axis using bad chains at just the
-upper endpoint. Decreasing `b` makes the event less probable. -/
+/-- Let `K` be nontrivial, `a, b > 0` and `2 (n + 1) + 7 ≤ M, N`. If at the couplings `(a, b)`, for
+all large numbers of time steps, a chain of bad cells reaches the distance `n` from each cell with
+probability at most `v` on both tori, then the increments of the pressure from `(a, 0)` to `(a, b)`
+on the two tori differ by at most `27 b v`. -/
 theorem magnetic_increment_le [Nontrivial K] (ha : 0 < a) (hb : 0 < b)
     (hv : 0 ≤ v) (hM : 2 * (n + 1) + 7 ≤ M) (hN : 2 * (n + 1) + 7 ≤ N)
     (h : ∀ᶠ r : ℕ in atTop, ∀ [NeZero r],

@@ -7,10 +7,26 @@ import LGTLean.Net.Visibility.Dilation.Column
 import LGTLean.Net.Routing.Terminal
 
 /-!
-# Lifting a bound on basis inputs to all separable preparations
+# From basis states to mixtures of product states for protocols
 
-Model each product component by free local rotations followed by
-the prescribed protocol, and charge the component by its trace.
+Let `Γ` be a circuit geometry on a finite set of sites. A protocol of depth at most `d`
+(`IsProtocol Γ d Φ`) is a circuit of trace preserving local maps in which no gate depends on an
+earlier outcome. Let `Y` be a subspace of the output space, and suppose that
+`Re tr (P_Y Ψ(|e_a⟩⟨e_a|)) ≤ b` for every protocol `Ψ` of depth at most `d` and every basis
+configuration `a`.
+
+Then `Re tr (P_Y Φ(ρ)) ≤ b` for every protocol `Φ` of depth at most `d` and every normalized
+finite mixture `ρ` of product states (`ProductMixture B ρ`). Indeed a product vector is a multiple
+of the image of a basis vector under single-site unitaries, which have depth zero and can be made
+part of the protocol. The inequality `Re tr (P_Y σ) ≤ b Re tr σ` (`BandWeightLE Y b σ`) for each
+summand is then added up.
+
+## Main results
+
+* `ManyBody.Visibility.Dilation.unitary_protocol`: a unitary circuit is a protocol.
+* `ManyBody.Visibility.Dilation.basis_to_product`: the inequality for one product vector, which
+  need not be normalized.
+* `ManyBody.Visibility.Dilation.basis_to_mixture`: the statement for mixtures.
 -/
 
 open Finset Matrix QuantumCircuit ManyBody.SpectralFlow
@@ -50,10 +66,14 @@ private theorem charge {ρ : Matrix 𝓧 𝓧 ℂ} (hb : BandWeightLE W b ρ) (z
     Complex.ofReal_re, Complex.ofReal_im, zero_mul, zero_mul, sub_zero, sub_zero, mul_left_comm b]
   exact mul_le_mul_of_nonneg_left hb (Complex.normSq_nonneg _)
 
+/-- A unitary circuit of depth at most `d` defines a protocol of depth at most `d`. -/
 theorem unitary_protocol (c : UnitaryCircuit Γ B) (hd : c.depth ≤ d) :
     IsProtocol Γ d (c.toCircuit.map KrausGate.ev) :=
   ⟨_, c.forall_isTP, hd, rfl, c.isUnbranched⟩
 
+/-- Suppose that on the basis configuration `a` every protocol of depth at most `d` has output
+weight at most `b` in `Y`. Then for a protocol `Φ` of depth at most `d` and a multiple `x` of a
+product vector, `Re tr (P_Y Φ(|x⟩⟨x|)) ≤ b Re tr Φ(|x⟩⟨x|)`. -/
 theorem basis_to_product (h : IsProtocol Γ d Φ) (a : 𝔹)
     (hh : ∀ Ψ : Matrix 𝔹 𝔹 ℂ →ₗ[ℂ] Matrix 𝓧 𝓧 ℂ, IsProtocol Γ d Ψ →
       (Y.starProjectionMatrix * Ψ (atom a)).trace.re ≤ b)
@@ -72,6 +92,8 @@ theorem basis_to_product (h : IsProtocol Γ d Φ) (a : 𝔹)
   rw [hz, smul_smul, star_smul, smul_vecMulVec, vecMulVec_smul, smul_smul, map_smul]
   exact charge hb _
 
+/-- If every protocol of depth at most `d` has output weight at most `b` in `Y` on every basis
+state, then the same holds on every normalized finite mixture of product states. -/
 theorem basis_to_mixture [∀ i, Nonempty (B i)] (h : IsProtocol Γ d Φ)
     (hp : ProductMixture B ρ) (hn : ρ.trace = 1)
     (hh : ∀ (Ψ : Matrix 𝔹 𝔹 ℂ →ₗ[ℂ] Matrix 𝓧 𝓧 ℂ), IsProtocol Γ d Ψ →

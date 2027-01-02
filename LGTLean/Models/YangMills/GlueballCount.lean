@@ -8,12 +8,40 @@ import LGTLean.Reduction.BlochGrid
 import LGTLean.Reduction.EigenstateCount
 
 /-!
-# Counting physical levels by distinct momenta
+# Counting the glueball levels in an energy window
 
-Each character of translations whose Bloch matrix has an energy in
-a given set supplies one physical state in that set. Even when the
-energies coincide, the states are orthogonal. We count the entries
-of the original finite list of energies with multiplicity.
+*Setting.* On the torus `(ℤ/L)^D` let `H = a ∑_e E_e² + ∑_p (β tr U_p + h.c.)`, for a compact gauge
+group, act on the square-summable functions of the labels of the links, for an eigenbasis of `E²` on
+one link with the gap `c` (`IsLinkBasis`). `IsLinkBasis.IsCovariantBand` (`GlueballDispersion.lean`)
+describes the lowest levels at strong coupling: a vacuum `Ψ_0` of energy `E_0`; orthonormal
+gauge-invariant eigenvectors `Ψ_1, …, Ψ_m`, the band of one glueball, with
+`|E_k - E_0 - 4 a c| ≤ K θ`; no other gauge-invariant state below `E_0 + (1 - K θ / a) a (4 c + g)`;
+and an orthonormal basis `Φ_{x,q}` of the band, permuted by the translations, in which `H` has the
+matrix `t`. The index `q ∈ Q` gives the plane and the orientation of a plaquette, and
+`t(k) = blochMatrix t k` is the `Q × Q` matrix of `H` at the momentum `k`. Here the coupling `β` may
+depend on the plane of the plaquette.
+
+An eigenvalue of `t(k)` at a momentum `k` of the torus is the energy of a gauge-invariant eigenstate
+on which the translations act by the corresponding character (`HasMomentumLevel`). Since states with
+different characters are orthogonal, if `t(k)` has an eigenvalue in a set `s` for `n` different
+momenta, at least `n` of the levels `E_1, …, E_m`, counted with multiplicity, lie in `s`.
+
+Let `F(k)` be an eigenvalue of `t(k)` for every real `k`, with the Lipschitz constant `H > 0` and
+`F(π, …, π) - F(0) ≥ 4 δ`. Then every window of width `w ≥ 4 π H / L` in `[e₀ + δ, e₀ + 3 δ]`, where
+`e₀ = F(0)`, contains at least
+
+  `(δ / (4 π H))^(D-1) · (w / (8 π H)) · L^D`
+
+levels, a fixed fraction of the volume.
+
+## Main definitions
+
+* `LGT.YangMills.IsLinkBasis.HasWindowCount`: the lower bound on the number of levels.
+
+## Main results
+
+* `LGT.YangMills.IsLinkBasis.IsCovariantBand.card_le_of_momenta`: counting by momenta.
+* `LGT.YangMills.IsLinkBasis.IsCovariantBand.hasWindowCount`: the bound for a dispersing eigenvalue.
 -/
 
 open Matrix ManyBody MeasureTheory LGT.CompactGroup LGT.FluxTail LGT.PatternGap
@@ -41,8 +69,9 @@ variable {G : Type*} [Group G] {n : Type*} [Fintype n] [DecidableEq n] {D₀ : G
   {Φ : (Fin D → ZMod L) × Q → ConfigL2 ((Fin D → ZMod L) × Fin D) κ}
   {t : Matrix ((Fin D → ZMod L) × Q) ((Fin D → ZMod L) × Q) ℂ} {lam : (Fin D → ZMod L) → ℂ}
 
-/-- A root of the Bloch polynomial at a torus momentum supplies a
-normalised gauge invariant eigenstate of that energy. -/
+/-- An eigenvalue `e` of `t(k)` at a momentum `k` of the torus, with the character `χ`, is the
+energy of a normalized gauge-invariant eigenstate in the band on which the translations act by
+`χ`. -/
 theorem IsLinkBasis.IsCovariantBand.hasMomentumLevel [DecidableEq Q]
     (h : hb.IsCovariantBand dir ori β a θ K g Ψ E Φ t lam)
     {χ : AddChar (Fin D → ZMod L) ℂ} {k : Fin D → ℝ}
@@ -57,8 +86,9 @@ theorem IsLinkBasis.IsCovariantBand.hasMomentumLevel [DecidableEq Q]
   rw [← Complex.ofReal_injective hi]
   exact ⟨w i, hw.1 i, hm i, hx, hy, heig i⟩
 
-/-- For translation eigenvectors with a common vacuum phase,
-only vectors with the same character need an orthogonality check. -/
+/-- Let normalized vectors `w_j` satisfy `T_v w_j = λ_v χ_j(-v) w_j` for all translations `T_v`,
+with common phases `λ_v`. If the vectors with equal characters are orthogonal, then all of them are
+orthonormal. -/
 theorem orthonormal_of_characters {J : Type*}
     (χ : J → AddChar (Fin D → ZMod L) ℂ)
     {w : J → ConfigL2 ((Fin D → ZMod L) × Fin D) κ}
@@ -82,8 +112,9 @@ theorem orthonormal_of_characters {J : Type*}
   have hs : starRingEnd ℂ (lam (-v) * χ i v) ≠ 0 := left_ne_zero_of_mul_eq_one h₂
   exact mul_left_cancel₀ hl' (mul_left_cancel₀ hs (h₂.trans h₁.symm))
 
-/-- **Distinct translation characters count with multiplicity.**
-The set of allowed energies need not be an interval. -/
+/-- If a set `s` of energies contains for every character of a finite family of distinct characters
+the energy of an eigenstate of the band with this character, then at least as many of the levels
+`E_1, …, E_m`, with multiplicity, lie in `s`. -/
 theorem IsLinkBasis.IsCovariantBand.card_le_of_momenta
     (h : hb.IsCovariantBand dir ori β a θ K g Ψ E Φ t lam)
     {J : Type*} [Fintype J] (χ : J ↪ AddChar (Fin D → ZMod L) ℂ)
@@ -113,9 +144,10 @@ theorem IsLinkBasis.IsCovariantBand.card_le_of_momenta
   rw [Complex.ofReal_injective hi]
   exact hs j
 
-/-- A quantitative count of physical levels relative to a fixed level
-at rest. The window can be chosen after the anchor energy. The
-cardinality counts entries of the band list, including repetitions. -/
+/-- There is a level `e₀` at momentum zero such that every window `[u, u + w]` inside
+`[e₀ + δ, e₀ + 3 δ]` with `L w ≥ 4 π H` contains the energies of eigenstates with `n` different
+characters, where `n ≥ (δ / (4 π H))^(D-1) (w / (8 π H)) L^D`. Hence at least `n` of the levels
+`E_1, …, E_m` lie in the window. -/
 def IsLinkBasis.HasWindowCount (hb : IsLinkBasis μ hD hU T b ev o c)
     (β : Plane D → ℂ) (a : ℝ)
     (Ψ : Fin (m + 1) → ConfigL2 ((Fin D → ZMod L) × Fin D) κ)
@@ -127,7 +159,9 @@ def IsLinkBasis.HasWindowCount (hb : IsLinkBasis μ hD hU T b ev o c)
         n ≤ {i : Fin m | E i.succ ∈ Set.Icc u (u + w)}.ncard ∧
         ∀ j, ∃ e ∈ Set.Icc u (u + w), hb.HasMomentumLevel β a Ψ lam (χ j) e
 
-/-- One dispersive energy suffices for the count, even if it crosses other levels. -/
+/-- One eigenvalue `F(k)` of `t(k)`, for every real `k`, with the Lipschitz constant `H` and
+`F(π, …, π) - F(0) ≥ 4 δ`, gives the lower bound on the number of levels in windows, even if it
+crosses other eigenvalues. -/
 theorem IsLinkBasis.IsCovariantBand.hasWindowCount [DecidableEq Q] [NeZero D]
     (h : hb.IsCovariantBand dir ori β a θ K g Ψ E Φ t lam)
     {F : (Fin D → ℝ) → ℝ} (hF : ∀ k, (F k : ℂ) ∈ spectrum ℂ (blochMatrix t fun ν ↦ k ν))
@@ -141,8 +175,8 @@ theorem IsLinkBasis.IsCovariantBand.hasWindowCount [DecidableEq Q] [NeZero D]
     exact ⟨F k, hk, h.hasMomentumLevel hp (hF k)⟩
   exact ⟨n, χ, hn, by simpa only [Fintype.card_fin] using h.card_le_of_momenta χ he, he⟩
 
-/-- A fixed fraction of the volume fits in the full interval as
-soon as `L o ≥ 2π V`. Here `r` is the energy scale. -/
+/-- The count for the whole interval: if the bound holds with `δ = o' r` and `H = V r`, and
+`L o' ≥ 2 π V`, then at least `(o' / (4 π V))^D L^D` levels lie in `[e₀ + o' r, e₀ + 3 o' r]`. -/
 theorem IsLinkBasis.HasWindowCount.full_interval [NeZero D] {o' V r : ℝ}
     (h : hb.HasWindowCount β a Ψ E lam (o' * r) (V * r))
     (hr : 0 < r) (hV : 0 < V) (hL : 2 * Real.pi * V ≤ L * o') :

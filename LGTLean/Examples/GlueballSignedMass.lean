@@ -8,12 +8,27 @@ import LGTLean.Models.YangMills.ThresholdThree
 import LGTLean.Net.RealSpectrumLimit
 
 /-!
-# The mass gap of the pure SU(3) gauge theory through second order
+# The mass gap of `SU(3)` lattice gauge theory through second order, for both signs of the coupling
 
-For real magnetic coupling, the bottom of the physical spectrum above
-the vacuum is within a cubic error of the smaller of the even and odd
-thresholds at rest. This determines the quadratic coefficient on both
-sides of zero. It does not assert an exact minimizing momentum.
+Let `H = a ∑_e E_e² + β ∑_p (tr U_p + h.c.)` be the Hamiltonian of pure `SU(3)` gauge theory on
+`ℤ^D`, `D ≥ 2`, with `β` real, in the gauge-invariant sector of the Hilbert space of the vacuum.
+For `|β| ≤ θ ≤ x₀ a` the spectrum consists of `0` and of energies at least `m`, the mass gap,
+which belongs to the spectrum, and
+
+    m = (16 / 3) a - |β| + c β² / a + O(θ³ / a²).
+
+Here `c = massCoefficientThree D` for `β ≤ 0`, where the lightest state is even under charge
+conjugation, and `c = oddCoefficient D` for `β > 0`, where it is odd. No statement is made on the
+momentum at which the minimum is attained. The lattice spacing is fixed.
+
+The proof uses `IsGlueballSpectrumThree` (in `LGTLean/Examples/GlueballInfiniteThree.lean`): all
+spectral values below `a (16 / 3 + g / 2)` other than `0` are eigenvalues of matrices `M(k)`, and
+these are matched with the eigenvalues of the explicit second-order matrix `blochThree a β k`.
+
+## Main results
+
+* `LGT.YangMills.exists_mass_gap_three_second_order`: the theorem above.
+* `LGT.YangMills.IsGlueballSpectrumThree.gap`: the gap from the description of the spectrum.
 -/
 
 open Matrix ManyBody MeasureTheory LGT.CompactGroup LGT.RepFunctions
@@ -38,6 +53,8 @@ namespace IsGlueballSpectrumThree
 variable {a β g δ : ℝ} {σ : Set ℂ}
   {M : (Fin D → ℂ) → Matrix (Plane D × Bool) (Plane D × Bool) ℂ}
 
+/-- Every eigenvalue `r` of the second-order matrix at momentum `0` has an eigenvalue `e` of `M(0)`
+with `|e - r| ≤ δ`; it lies in the spectrum `σ` and in `[a, a (16 / 3 + g / 4)]`. -/
 theorem at_rest (h : IsGlueballSpectrumThree a β g δ σ M) {r : ℝ}
     (hr : (r : ℂ) ∈ spectrum ℂ (blochThree a β (0 : Fin D → ℂ))) :
     ∃ e : ℝ, (e : ℂ) ∈ spectrum ℂ (M 0) ∧ (e : ℂ) ∈ σ ∧ a ≤ e ∧
@@ -50,8 +67,10 @@ theorem at_rest (h : IsGlueballSpectrumThree a β g δ σ M) {r : ℝ}
   obtain ⟨heσ, -, h3, h4⟩ := h2 _ he
   exact ⟨e, he, heσ, h3, h4, he'⟩
 
-/-- Extract the gap from the full spectrum, including the exclusion of
-higher states. The minimizing momentum need not be chosen continuously. -/
+/-- Let `A` be self-adjoint, with a spectrum described by `IsGlueballSpectrumThree a β g δ`, and let
+`D ≥ 2` and `|β| D ≤ a`. Then there is an `m ≥ a` in the spectrum of `A` such that every other
+spectral value is `0` or real and at least `m`. This `m` is an eigenvalue of `M(k)` for some real
+`k`, and `|m - signedMassThree D a β| ≤ δ`. -/
 theorem gap {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
     {A : H →ₗ.[ℂ] H} (h : IsGlueballSpectrumThree a β g δ (spectrumSet A) M)
     (hA : IsSelfAdjoint A) (hD : 2 ≤ D) (ha : 0 < a) (hg : 0 < g) (hβ : |β| * D ≤ a) :
@@ -99,12 +118,11 @@ variable (μ : Measure G₃) [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant]
   (R : IrrepFamily G₃ d) {κ : Type*} [Fintype κ] [DecidableEq κ]
   {T : κ → lieAlgebra D₃} (hT : IsColourBasis T)
 
-/-- **The mass gap through second order on the infinite lattice ℤ^D,
-D ≥ 2, for pure SU(3) with real uniform coupling**. With the Hamiltonian
-`a Σ E² + β Σ (tr U + h.c.)` and fixed lattice spacing, the coefficient
-of `β² / a` is `massCoefficientThree D` for negative β and `oddCoefficient D`
-for positive β. The error is bounded uniformly by `K θ³ / a²`, so one
-can take `θ = |β|` whenever `β ≠ 0`. -/
+/-- **The mass gap of pure `SU(3)` gauge theory on `ℤ^D`, `D ≥ 2`, through second order.** For the
+Hamiltonian `a ∑_e E_e² + β ∑_p (tr U_p + h.c.)` with `|β| ≤ θ ≤ x₀ a`, the gauge-invariant spectrum
+has the least nonzero point `m ≥ a`, and `|m - signedMassThree D a β| ≤ K θ³ / a²`. The coefficient
+of `β² / a` in `signedMassThree` is `massCoefficientThree D` for `β ≤ 0` and `oddCoefficient D` for
+`β > 0`. -/
 theorem exists_mass_gap_three_second_order (hD : 2 ≤ D) :
     ∃ (b : Module.Basis (Σ J, d J × d J) ℂ (Space D₃)) (C : ι → ℝ)
       (o : Σ J, d J × d J) (hb : IsLinkBasis μ continuous_specialUnitaryHom

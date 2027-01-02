@@ -6,12 +6,26 @@ Authors: LGTLean contributors
 import LGTLean.Net.SamplingLaw
 
 /-!
-# An energy bound for orthogonal time translates
+# The energy distribution of a vector with orthonormal time samples
 
-If translates at step `2π / w` are orthonormal, then the energy law
-has density at most `1 / w`. It must occupy a set of Lebesgue measure
-at least `w`, even when its support is disconnected. In the case
-of equality the law is uniform on the set.
+Let `U t = e^{-itH}` be a strongly continuous unitary group and `x` a vector with the energy
+distribution `μ`, `⟨x, U t x⟩ = ∫ e^{-ite} dμ(e)`. Let `w > 0` and let the vectors `U (2π n / w) x`,
+`n ∈ ℤ`, be orthonormal. Then `μ(A) ≤ |A| / w` for every set `A`, where `|A|` is the Lebesgue
+measure. So a set that carries `μ` has at least the measure `w`, whether or not it is an interval;
+in the case of equality `μ` is the uniform distribution on this set. In terms of the time step
+`τ = 2π / w`: a vector whose translates by `τ` are orthonormal, with an energy distribution carried
+by a set `A` of finite measure, satisfies `τ |A| ≥ 2π`.
+
+By `LGTLean/Net/SamplingLaw.lean` the reduction of `μ` modulo `w` is the Haar measure of the circle,
+which gives the bound on every interval of length `w`.
+
+## Main results
+
+* `ManyBody.UnitaryFlow.law_le_of_orthonormal_samples`: `μ ≤ w⁻¹ · (Lebesgue measure)`.
+* `ManyBody.UnitaryFlow.law_eq_of_orthonormal_samples`: the case of equality.
+* `ManyBody.UnitaryFlow.isIntervalPacket_iff_orthonormal_samples`: for an energy distribution on
+  `[a, a + w]`, the samples are orthonormal if and only if it is uniform.
+* `ManyBody.UnitaryFlow.time_mul_volume_of_orthonormal_samples`: `τ |A| ≥ 2π`.
 -/
 
 open Filter MeasureTheory Set Topology
@@ -54,6 +68,8 @@ private theorem restrict_le_intervalLaw
   rw [show μ.map q = (intervalLaw a w).map q from h.trans (map_intervalLaw a).symm] at hm
   simpa only [he _ (ae_restrict_mem measurableSet_Ioc), he _ hi] using Measure.map_mono hm hr
 
+/-- If the image of `μ` in the circle `ℝ / wℤ` is the normalized Haar measure, then
+`μ ≤ w⁻¹ · (Lebesgue measure)`. -/
 theorem le_volume_of_map_circle
     (h : μ.map (fun x : ℝ ↦ (x : AddCircle w)) = AddCircle.haarAddCircle) :
     μ ≤ (ENNReal.ofReal w)⁻¹ • volume := by
@@ -77,7 +93,8 @@ end Circle
 variable {K : Type*} [NormedAddCommGroup K] [InnerProductSpace ℂ K]
   {U : UnitaryFlow K} {x : K} [IsFiniteMeasure μ]
 
-/-- Every energy set carries at most its length divided by `w` in probability. -/
+/-- If the samples `U (2π n / w) x` are orthonormal, the energy distribution of `x` is at most `w⁻¹`
+times the Lebesgue measure. -/
 theorem law_le_of_orthonormal_samples (hw : 0 < w)
     (hμ : ∀ t, ⟪x, U t x⟫_ℂ = charFun μ (-t))
     (h : Orthonormal ℂ (fun n : ℤ ↦ U (n * (2 * π / w)) x)) :
@@ -85,8 +102,8 @@ theorem law_le_of_orthonormal_samples (hw : 0 < w)
   have : Fact (0 < w) := ⟨hw⟩
   exact le_volume_of_map_circle ((orthonormal_samples_iff hμ).mp h)
 
-/-- The probability of any energy set, multiplied by `w`, is at most
-its Lebesgue measure. The set need not contain the whole distribution. -/
+/-- If the samples `U (2π n / w) x` are orthonormal, `w μ(s) ≤ |s|` for every set `s` of
+energies. -/
 theorem volume_bound_of_orthonormal_samples (hw : 0 < w)
     (hμ : ∀ t, ⟪x, U t x⟫_ℂ = charFun μ (-t))
     (h : Orthonormal ℂ (fun n : ℤ ↦ U (n * (2 * π / w)) x)) (s : Set ℝ) :
@@ -97,8 +114,8 @@ theorem volume_bound_of_orthonormal_samples (hw : 0 < w)
   rw [← mul_assoc, ENNReal.mul_inv_cancel (ENNReal.ofReal_pos.mpr hw).ne'
     ENNReal.ofReal_ne_top, one_mul]
 
-/-- At the least possible occupied length, the density is constant
-on the entire occupied set, up to null sets. -/
+/-- If the samples `U (2π n / w) x` are orthonormal and the energy distribution is carried by a set
+`s` with the Lebesgue measure `w`, then it is the uniform distribution on `s`. -/
 theorem law_eq_of_orthonormal_samples (hw : 0 < w)
     (hμ : ∀ t, ⟪x, U t x⟫_ℂ = charFun μ (-t))
     (h : Orthonormal ℂ (fun n : ℤ ↦ U (n * (2 * π / w)) x))
@@ -113,8 +130,9 @@ theorem law_eq_of_orthonormal_samples (hw : 0 < w)
   rw [hu, _root_.smul_apply, Measure.restrict_apply_univ, hv, smul_eq_mul,
     ENNReal.inv_mul_cancel (ENNReal.ofReal_pos.mpr hw).ne' ENNReal.ofReal_ne_top]
 
-/-- At the limiting spacing in a closed interval, even the endpoint
-masses are determined. Both vanish. -/
+/-- Let the energy distribution of `x` be carried by the closed interval `[a, a + w]`. It is the
+uniform distribution if and only if the samples `U (2π n / w) x` are orthonormal. In particular the
+end points then have the mass zero. -/
 theorem isIntervalPacket_iff_orthonormal_samples {a : ℝ} (hw : 0 < w)
     (hμ : ∀ t, ⟪x, U t x⟫_ℂ = charFun μ (-t))
     (hs : ∀ᵐ z ∂μ, z ∈ Icc a (a + w)) :
@@ -125,9 +143,9 @@ theorem isIntervalPacket_iff_orthonormal_samples {a : ℝ} (hw : 0 < w)
     exact law_eq_of_orthonormal_samples hw hμ h hs (by rw [Real.volume_Icc, add_sub_cancel_left])
   exact he ▸ hμ
 
-/-- **Speed limit for a sequence of mutually orthogonal states.**
-If the spectral law is carried by a set of finite Lebesgue measure,
-the time step times that measure is at least `2π`. -/
+/-- **A speed limit for a sequence of orthonormal states.** If the vectors `U (n τ) x`, `n ∈ ℤ`, are
+orthonormal and the energy distribution of `x` is carried by a set `s` of finite Lebesgue measure,
+then `τ |s| ≥ 2π`. -/
 theorem time_mul_volume_of_orthonormal_samples {τ : ℝ} (hτ : 0 < τ)
     (hμ : ∀ t, ⟪x, U t x⟫_ℂ = charFun μ (-t))
     (h : Orthonormal ℂ (fun n : ℤ ↦ U (n * τ) x))

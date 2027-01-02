@@ -10,13 +10,27 @@ import LGTLean.Reduction.ResolventForms
 import LGTLean.Reduction.GroundStateSectorOn
 
 /-!
-# Resolvent at one square of SU(N)
+# The resolvent of two loops around the same plaquette of `SU(N)`
 
-For the second-order dispersion problem of `mission.yaml`, the matrix
-elements on a single square are determined by three integrals. The
-first two describe return with and without a reversal. The third, a
-transition between the two orientations of a doubled square, survives
-in SU(4). Its entire weight is in the alternating channel.
+On the torus `(ℤ/L)^D` with gauge group `SU(N)`, `N ≥ 2`, let `|i, j⟩ = tr U_i tr U_j |0⟩` be the
+state of two oriented plaquette loops (`hb.twoSquares i j`) on the vacuum `|0⟩` of the electric
+energy `H₀ = a ∑_e E_e²`, and let `ε₀ = 4 a C_F` be the energy of one loop. Second-order
+perturbation theory for one glueball needs the matrix elements `⟨φ, (H₀ - ε₀)⁻¹ ψ⟩`
+(`resolventForm`, which omits the states with energy `ε₀`). This file computes them if both loops
+go around the same plaquette `i`. Let `ī` be the reversed loop.
+
+* `⟨i, i| (H₀ - ε₀)⁻¹ |i, i⟩ = parallelReturn N / a`. On each link there are the antisymmetric and
+  the symmetric tensors of rank two, each of weight one.
+* `⟨i, ī| (H₀ - ε₀)⁻¹ |i, ī⟩ = neutralReturn N / a`, with the trivial representation, of energy
+  `0 < ε₀`, and the adjoint one.
+* For `N = 4`, `⟨ī, ī| (H₀ - ε₀)⁻¹ |i, i⟩ = 2 / (5 a)`: the antisymmetric tensors of rank two are
+  self-dual.
+
+## Main results
+
+* `LGT.YangMills.IsLinkBasis.resolventForm_self`,
+  `LGT.YangMills.IsLinkBasis.resolventForm_neutral`,
+  `LGT.YangMills.IsLinkBasis.resolventForm_reversal`.
 -/
 
 open Matrix ManyBody MeasureTheory LGT.CompactGroup LGT.FluxTail LGT.PatternGap
@@ -59,8 +73,7 @@ private theorem IsLinkBasis.inner_square_twice (hN : 2 ≤ N)
   · simp only [↓reduceIte, steps_orientedPath] at h
     exact h
 
-/-- Two copies of the loop have squared norm two, also when the second
-loop is reversed. -/
+/-- For `N ≥ 2` the states `|i, i⟩` and `|i, ī⟩` have the squared norm `2`. -/
 theorem IsLinkBasis.inner_twoSquares_repeated (hN : 2 ≤ N)
     (i : PlaquetteIndex L D × Bool) :
     ⟪hb.twoSquares i i, hb.twoSquares i i⟫_ℂ = 2 ∧
@@ -72,8 +85,8 @@ variable [DecidableEq ι'] (hT : IsColourBasis T)
 
 include hT
 
-/-- The diagonal and determinant contractions both have weight one
-after projection to the alternating representation. -/
+/-- The part of `|i, i⟩` in which a link `e` of the plaquette is in the antisymmetric representation
+of rank two has the scalar product `1` with `|i, i⟩`, and for `N = 4` also with `|ī, ī⟩`. -/
 theorem IsLinkBasis.inner_cut_twice (hN : 2 ≤ N) (i : PlaquetteIndex L D × Bool)
     {e : (Fin D → ZMod L) × Fin D} (he : e ∈ (hypercubicSquares L D i.1).2.links)
     (s : Bool) (h4 : s = false → N = 4) :
@@ -122,16 +135,16 @@ private theorem IsLinkBasis.resolventForm_twice (hN : 2 ≤ N)
     dsimp only [A, C]
     ring
 
-/-- Resolvent of a repeated square, including the zero weight convention
-if one representation lies on the reference shell. -/
+/-- For `N ≥ 2`, `⟨i, i| (H₀ - ε₀)⁻¹ |i, i⟩ = parallelReturn N / a`, where a representation of
+energy `ε₀` contributes `0`. -/
 theorem IsLinkBasis.resolventForm_self (hN : 2 ≤ N)
     (i : PlaquetteIndex L D × Bool) (a : ℝ) :
     resolventForm (fun x ↦ ∑ e, a * ev (x e)) (a * (4 * fundamentalCasimir (Fin N)))
       (hb.twoSquares i i) (hb.twoSquares i i) = ((parallelReturn N * a⁻¹ : ℝ) : ℂ) :=
   hb.resolventForm_twice hT hN i a true (by simp)
 
-/-- In SU(4), reversal selects the six-dimensional representation. Its
-energy exceeds the reference energy by five halves in electric units. -/
+/-- For `N = 4`, `⟨ī, ī| (H₀ - ε₀)⁻¹ |i, i⟩ = 2 / (5 a)`. Only the six-dimensional representation
+contributes, with the energy `ε₀ + 5 a / 2`. -/
 theorem IsLinkBasis.resolventForm_reversal (h4 : N = 4)
     (i : PlaquetteIndex L D × Bool) (a : ℝ) :
     resolventForm (fun x ↦ ∑ e, a * ev (x e)) (a * (4 * fundamentalCasimir (Fin N)))
@@ -141,9 +154,8 @@ theorem IsLinkBasis.resolventForm_reversal (h4 : N = 4)
   norm_num [h4, antisymmetricCasimir, fundamentalCasimir] at h ⊢
   exact h
 
-/-- For opposite orientations the vacuum denominator has negative
-sign. The adjoint contributes the only positive denominator when the
-electric coupling is positive. -/
+/-- For `N ≥ 2`, `⟨i, ī| (H₀ - ε₀)⁻¹ |i, ī⟩ = neutralReturn N / a`. The trivial representation
+contributes `-1 / ε₀`, and the adjoint one the other term. -/
 theorem IsLinkBasis.resolventForm_neutral (hN : 2 ≤ N)
     (i : PlaquetteIndex L D × Bool) (a : ℝ) :
     resolventForm (fun x ↦ ∑ e, a * ev (x e)) (a * (4 * fundamentalCasimir (Fin N)))

@@ -7,11 +7,30 @@ import LGTLean.Gauge.Lattices.Tile.Layout
 import LGTLean.Gauge.Sweep.Root
 
 /-!
-# Every block boundary is internally connected
+# The boundary of a tile is connected
 
-Use unmarked links alone. Follow a horizontal or vertical side to
-its first coordinate, then the corresponding adjacent side to the
-lower left corner.
+The `L × L` torus `LGT.squareTorus L` has the vertices `(x, y)`, `x, y : ZMod L`, and at each
+vertex the horizontal link `((x, y), false)` to `(x + 1, y)` and the vertical link `((x, y), true)`
+to `(x, y + 1)`. Coordinates are represented by `0, …, L - 1`. For `r ≥ 1` this range is cut into
+intervals of `r` points, the last one possibly shorter, with the numbers `0, …, m`,
+`m = (L - 1) / r` rounded down (`LGT.SquareTorus.Tile.index`). Products of two intervals are the
+tiles. The boundary vertices are those with a coordinate that is the first or the last point of its
+interval (`LGT.SquareTorus.Tile.Side`).
+
+The layout `LGT.SquareTorus.Tile.tiles L r` records this structure for the computation of the
+values `k (src e) * c (mark e) * (k (dst e))⁻¹` of all links from a gauge transformation `k` with
+`k (0, 0) = 1` and two group elements `c false`, `c true`, the winding values. A link that crosses
+the periodic seam has a mark, `false` for a horizontal and `true` for a vertical link; on a link
+without a mark the middle factor is absent.
+
+The main result `LGT.SquareTorus.Tile.connected` says that the boundary vertices of each tile are
+connected by links inside the tile between boundary vertices, without links across the seam. A
+vertex on a horizontal side is joined along this side to the left side, and a vertex on a vertical
+side along it to the lower side; hence every boundary vertex is joined to the lower left corner.
+
+## Main results
+
+* `LGT.SquareTorus.Tile.connected` — the boundary of each tile is connected by unmarked links.
 -/
 
 open Finset LGT.GaugeSweep ManyBody.Routing
@@ -27,6 +46,9 @@ local notation "ℰ" => (ZMod L × ZMod L) × Bool
 local notation "𝓘" => Axis L r × Axis L r
 local notation "ℓ" => tiles L r
 
+/-- For `r ≥ 1`, a property that holds at one boundary vertex of a tile, and that is preserved
+along the unmarked links between boundary vertices inside the tile, holds at all boundary vertices
+of the tile. -/
 theorem connected (hr : 0 < r) : (ℓ).Connected := by
   intro i P hp h
   have row (x y : ZMod L) (hx : index r x = i.1) (hy : index r y = i.2)

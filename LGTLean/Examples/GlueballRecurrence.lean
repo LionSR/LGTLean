@@ -8,13 +8,33 @@ import LGTLean.Models.YangMills.GlueballList
 import LGTLean.Reduction.FiniteBandTrace
 
 /-!
-# The order of the volume and time limits for glueball traces
+# Recurrence of the glueball traces: large volume and large time do not commute
 
-At fixed volume all phases in the first band return together
-arbitrarily close to their starting values. At fixed time the
-weighted finite trace converges to the characteristic function
-of the Bloch density of states. Only flat energies can recur
-after taking this volume limit.
+Let `H = a ∑_e E_e² + x ∑_p (tr U_p + h.c.)` be the Kogut–Susskind Hamiltonian of pure `SU(N)` gauge
+theory on `ℤ^D`, with `a > 0` and `x` real of either sign, in the gauge-invariant sector of the
+Hilbert space of the vacuum (`hb.gaugeInvariantFlow`; the vacuum has energy `0`). For small
+`|x| / a` the energies near `4 a C_F`, the electric energy of one plaquette loop with
+`C_F = (N² - 1) / (2 N)`, form the first band: at real momentum `k` they are the `D (D - 1)`
+eigenvalues of a matrix `M(k)` whose indices are the coordinate planes with an orientation
+(`IsLinkBasis.IsInfiniteBlochMatrix`).
+
+On the torus of side `L` let `Y_j` be the energies of the band above the vacuum, and put
+`T_L(t) = (2π / L)^D ∑_j e^{i t Y_j}`. Let `ν` be the sum of the distributions of the eigenvalues
+of `M(k)` under Lebesgue measure on one momentum cube (`blochEnergyMeasure`), and `f` the number
+of flat energies, that is, those independent of `k`, with multiplicity. For `N ≥ 3`, `D ≥ 2` and
+`0 < |x| ≤ x₀ a`:
+
+* for fixed `t`, `T_L(t) → ν̂(t) = ∫ e^{i t y} dν(y)` as `L → ∞`;
+* for fixed `L`, `limsup_{t → ∞} |T_L(t)| = D (D - 1) (2 π)^D`, since finitely many phases return
+  close to `1`;
+* `limsup_{t → ∞} |ν̂(t)| = f (2 π)^D`, and `f < D (D - 1)`.
+
+So the convergence is not uniform in `t`.
+
+## Main results
+
+* `LGT.YangMills.limsup_norm_torusTrace`: the second statement.
+* `LGT.YangMills.exists_glueball_recurrence`: all three.
 -/
 
 open Filter Matrix ManyBody MeasureTheory Topology LGT.CompactGroup LGT.FluxTail
@@ -27,7 +47,8 @@ namespace LGT.YangMills
 
 open MatterSites
 
-/-- Full return on each torus with the momentum cell normalization. -/
+/-- For any list `E` of `L^D D (D - 1)` real energies,
+`limsup_{t → ∞} |(2π / L)^D ∑_j e^{i t E_j}| = D (D - 1) (2 π)^D`. -/
 theorem limsup_norm_torusTrace {L D m : ℕ} (hL : 0 < L)
     (hc : m = L ^ D * Fintype.card (Plane D × Bool)) (E : Fin m → ℝ) :
     limsup (fun t ↦ ‖finiteBandTrace ((2 * Real.pi / L) ^ D) E t‖) atTop =
@@ -36,13 +57,12 @@ theorem limsup_norm_torusTrace {L D m : ℕ} (hL : 0 < L)
     Nat.cast_mul, Nat.cast_pow, div_pow]
   field_simp
 
-/-- **The thermodynamic limit and recurrence for SU(N).**
-For either sign of the nonzero magnetic coupling at strong
-coupling, the late-time limit superior of the trace modulus
-drops by at least one full momentum cube after taking the volume
-limit. In particular the finite traces cannot converge uniformly
-over all positive times. Here `j.succ` excludes the vacuum from
-the finite sum. -/
+/-- **The limits of large volume and large time do not commute.** Let `N ≥ 3`, `D ≥ 2` and
+`0 < |x| ≤ x₀ a`. The weighted traces `T i` of the band on the tori of side `i + 5` converge at each
+time to the characteristic function of the energy measure `ν` of the infinite lattice. At fixed `i`
+the limit superior of `|T i t|` as `t → ∞` is `D (D - 1) (2 π)^D`, and that of the limit is
+`f (2 π)^D`, with the number `f < D (D - 1)` of flat energies. So for every `i` and every
+`δ < (2 π)^D` the difference exceeds `δ` at arbitrarily large times. -/
 theorem exists_glueball_recurrence {N : ℕ} (hN : 3 ≤ N)
     [MeasurableSpace (specialUnitaryGroup (Fin N) ℂ)] [BorelSpace (specialUnitaryGroup (Fin N) ℂ)]
     (μ : Measure (specialUnitaryGroup (Fin N) ℂ)) [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant]

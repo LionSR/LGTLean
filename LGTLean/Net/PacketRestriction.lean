@@ -6,12 +6,29 @@ Authors: LGTLean contributors
 import LGTLean.Net.IntervalPacket
 
 /-!
-# Restricting the energy of a uniform packet
+# Restricting a vector with a uniform energy distribution
 
-Starting with one given packet, retain only the lower part of its interval.
-The omitted squared norm is the fraction of the interval removed.
-The resulting states after normalization have the narrower uniform law at
-all times. No extra choice of packet from the band is needed.
+Let `U_t = e^{-itH}` be a strongly continuous unitary group. A unit vector `x` has the uniform
+energy distribution on `(a, a + w]` if `⟪x, U_t x⟫ = w⁻¹ ∫_a^{a+w} e^{-ite} de` for all `t`
+(`ManyBody.UnitaryFlow.IsIntervalPacket U x a w`). From such a vector this file produces, for
+`0 < r ≤ 1`, a vector `y` with the uniform distribution on `(a, a + r w]` and
+
+`‖U_t x - √r U_t y‖² = 1 - r` for all `t`.
+
+Up to the factor `√r`, `y` is the spectral projection of `x` to the lower part of the interval.
+Spectral theory for unbounded operators is not used: in the space `L²` of the circle of length `w`,
+which represents the interval, the functions `e ↦ e^{-ite}` restricted to `e ≤ a + b`
+(`intervalPart a w b t`) have explicit inner products, and the isometry from the closed span of the
+full functions to the orbit of `x` transports them.
+
+## Main definitions
+
+* `ManyBody.UnitaryFlow.intervalPart`: the restricted function in `L²`.
+
+## Main results
+
+* `ManyBody.UnitaryFlow.inner_intervalPart`: the inner products of the restricted functions.
+* `ManyBody.UnitaryFlow.IsIntervalPacket.exists_restriction`: the vector `y`.
 -/
 
 open Filter MeasureTheory Set Topology
@@ -32,7 +49,8 @@ private theorem measurableSet_slice (b : ℝ) : MeasurableSet (slice a w b) :=
   measurableSet_le (measurable_subtypeVal.comp (AddCircle.measurableEquivIoc w a).measurable)
     measurable_const
 
-/-- The phase on an initial subinterval, extended by zero to the full circle. -/
+/-- The function `e ↦ e^{-ite}` for `a < e ≤ a + b` and zero for the other energies of `(a, a + w]`,
+in `L²` of the circle of length `w` with its normalized measure. -/
 def intervalPart (b t : ℝ) : Lp ℂ 2 (@AddCircle.haarAddCircle w hw) :=
   ((memLp_intervalPhase a w t).indicator (measurableSet_slice a w b).nullMeasurableSet).toLp _
 
@@ -41,6 +59,8 @@ private theorem coe_intervalPart (b t : ℝ) :
       (slice a w b).indicator (intervalPhase a w t) :=
   ((memLp_intervalPhase a w t).indicator (measurableSet_slice a w b).nullMeasurableSet).coeFn_toLp
 
+/-- For `b = w` nothing is cut off: `intervalPart a w w t` is the full function
+`intervalWave a w t`. -/
 theorem intervalPart_self (t : ℝ) : intervalPart a w w t = intervalWave a w t := by
   apply Lp.ext
   filter_upwards [coe_intervalPart a w w t, coe_intervalWave a w t] with z h₁ h₂
@@ -56,6 +76,9 @@ private theorem intervalPart_eval {e : ℝ} (he : e ∈ Ioc a (a + w)) (b t : �
   · rw [ite_eq_right hb, indicator_of_notMem]
     simpa [slice, AddCircle.equivIoc_coe_eq he] using hb
 
+/-- For `0 < b ≤ c` and `b ≤ w`, the inner product of the function at the time `s` cut off at
+`a + c` and that at the time `t` cut off at `a + b` is `(b / w)` times the characteristic function
+at `s - t` of the uniform distribution on `(a, a + b]`. -/
 theorem inner_intervalPart {b c : ℝ} (hb : 0 < b) (hbc : b ≤ c) (hbw : b ≤ w) (s t : ℝ) :
     ⟪intervalPart a w c s, intervalPart a w b t⟫_ℂ =
       (↑(b / w) : ℂ) * charFun (intervalLaw a b) (s - t) := by
@@ -98,9 +121,9 @@ end Phase
 variable {K : Type*} [NormedAddCommGroup K] [InnerProductSpace ℂ K]
   {U : UnitaryFlow K} {x : K} {a w : ℝ}
 
-/-- For a retained fraction `r` of the energy interval one can split the trajectory
-of a given packet into a multiple of a normalized trajectory of width `r * w` and
-a uniform squared error `1 - r`. -/
+/-- Let `x` have the uniform energy distribution on `(a, a + w]` under the flow `U`, and let
+`0 < r ≤ 1`. There is a vector `y` with the uniform energy distribution on `(a, a + r w]` and
+`‖U_t x - √r U_t y‖² = 1 - r` for all `t`. -/
 theorem IsIntervalPacket.exists_restriction [CompleteSpace K] (hx : U.IsIntervalPacket x a w)
     {r : ℝ} (hr : 0 < r) (hr' : r ≤ 1) :
     ∃ y : K, U.IsIntervalPacket y a (r * w) ∧

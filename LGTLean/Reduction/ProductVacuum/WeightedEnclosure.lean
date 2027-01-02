@@ -7,11 +7,23 @@ Authors: LGTLean contributors
 import LGTLean.Reduction.ProductVacuum.Symmetry
 
 /-!
-# Spectral enclosure with a weighted block norm
+# Enclosing an eigenvalue by weighted block norms
 
-A positive weight on each excitation set can favor transitions in one direction.
-The diagonal energy is unchanged by this similarity transformation. The bound on
-the residual is needed only for the separate input blocks of the given vector.
+On the configurations `x ∈ ∏_e X e` let `o` be a reference configuration and `excited o x` the set
+of sites where `x` differs from `o`. The part `part o I f` of a function `f` is its restriction to
+the configurations with the excited set `I`, and `blockNorm p o f = ∑_I ‖part o I f‖_p`. A weight
+`W I > 0` multiplies the part `I` of `f` by `W I` (`weigh o W f`).
+
+Suppose `D f = ∑_I g I` for functions `D`, `f ≠ 0` and `g I` with
+`‖W g I‖ ≤ r I · W I · ‖part o I f‖` in the block norm. Then there is a configuration `x` with
+`f x ≠ 0` and `|D x| ≤ r (excited o x)`. In the application `D x` is the difference of the energy of
+`x` and an eigenvalue with the eigenvector `f`, and `g I` is the image of the part `I` of `f` under
+the off-diagonal terms. The weights correspond to a similarity transformation by a diagonal matrix.
+
+## Main results
+
+* `LGT.ProductVacuum.exists_norm_le_of_weighted_blocks`,
+  `LGT.ProductVacuum.blockNorm_weigh_le_of_split`.
 -/
 
 open ManyBody Finset
@@ -32,6 +44,8 @@ theorem weigh_sum {ι : Type*} (w : Finset E → ℝ) (s : Finset ι) (f : ι �
   | empty => simp [show weigh o w 0 = 0 by ext; simp [weigh]]
   | @insert i s hi ih => rw [sum_insert hi, sum_insert hi, weigh_add, ih]
 
+/-- If `W ≤ c` at the excited sets of the support of `f`, the weighted block norm of `f` is at most
+`c` times the block norm. -/
 theorem blockNorm_weigh_le_of_support {W : Finset E → ℝ} (hW : ∀ I, 0 ≤ W I)
     {c : ℝ} (hc : 0 ≤ c) {f : Config X → ℂ} (h : ∀ x, f x ≠ 0 → W (excited o x) ≤ c) :
     blockNorm p o (weigh o W f) ≤ c * blockNorm p o f := by
@@ -43,8 +57,10 @@ theorem blockNorm_weigh_le_of_support {W : Finset E → ℝ} (hW : ∀ I, 0 ≤ 
   · simp [hx]
   exact mul_le_mul_of_nonneg_right (h x hx) (norm_nonneg _)
 
-/-- Every block can have a different allowance `r`. The weights must be positive,
-but no lower bound on them occurs in the conclusion. -/
+/-- If `f ≠ 0`, `D f = ∑_I g I`, and the weighted block norm of each `g I` is at most `r I · W I`
+times the block norm of the part `I` of `f`, then some configuration `x` in the support of `f`
+satisfies `‖D x‖ ≤ r (excited o x)`. The weights `W` are positive, and their size does not enter the
+conclusion. -/
 theorem exists_norm_le_of_weighted_blocks {W r : Finset E → ℝ} (hW : ∀ I, 0 < W I)
     (hr : ∀ I, 0 ≤ r I) {f D : Config X → ℂ} (hf : f ≠ 0) (g : Finset E → Config X → ℂ)
     (heq : (fun x ↦ D x * f x) = ∑ I, g I)
@@ -70,8 +86,8 @@ theorem exists_norm_le_of_weighted_blocks {W r : Finset E → ℝ} (hW : ∀ I, 
   obtain ⟨x, hx, hx'⟩ := exists_norm_le_of_blockNorm_le_weigh hf' hr hb
   exact ⟨x, right_ne_zero_of_mul hx, hx'⟩
 
-/-- A block-dependent reference ratio can be applied to the leading part and
-to the remainder separately. -/
+/-- If `W ≤ a` on the support of `f` and `W ≤ b ≤ a` on the support of `f - g`, the weighted block
+norm of `f` is at most `b ‖f - g‖ + a ‖g‖` in the block norm. -/
 theorem blockNorm_weigh_le_of_split {W : Finset E → ℝ} (hW : ∀ I, 0 ≤ W I)
     {a b : ℝ} (hb : 0 ≤ b) (hba : b ≤ a) (f g : Config X → ℂ)
     (hf : ∀ x, f x ≠ 0 → W (excited o x) ≤ a)

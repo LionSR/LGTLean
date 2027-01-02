@@ -8,11 +8,21 @@ import Mathlib.Analysis.CStarAlgebra.Matrix
 import Mathlib.Analysis.CStarAlgebra.Projection
 
 /-!
-# Central idempotents in permutation representations
+# Central idempotents of the group algebra in permutation representations
 
-The images of central idempotents are orthogonal projections. This gives
-Parseval's identity for a resolution of the identity, and a reality criterion
-for coefficients via the regular representation.
+Let a finite group `G` act on a finite set `X` by `φ : G →* Equiv.Perm X`. The group algebra `ℂ[G]`
+then acts on `ℂ^X` by `groupAlgebraRep φ`, where `g ∈ G` acts as the permutation matrix of `φ g`.
+Let `p ∈ ℂ[G]` be a central idempotent. The matrices of the group elements are unitary, so the image
+of `p` is normal as well as idempotent, hence an orthogonal projection. Two consequences are proved:
+Parseval's identity for a family of central idempotents with sum `1`, and the reality of the
+coefficient of `p` at every `g` that is conjugate to its inverse, by means of the regular
+representation.
+
+## Main results
+
+* `PermutationRepresentation.central_selfAdjoint`: the image of `p` is self-adjoint.
+* `PermutationRepresentation.central_coeff_conj`: the coefficient at `g ~ g⁻¹` is real.
+* `PermutationRepresentation.sum_norm_sq_central`: `∑ i, ‖p_i v‖² = ‖v‖²`.
 -/
 
 open Matrix Finset
@@ -24,7 +34,8 @@ variable {G X ι : Type*} [Group G] [Fintype X] [Fintype ι]
 
 variable [DecidableEq X] [Finite G]
 
-/-- A central idempotent acts as an orthogonal projection. -/
+/-- The matrix of a central idempotent `p` of `ℂ[G]` in a permutation representation is
+self-adjoint. -/
 theorem central_selfAdjoint (φ : G →* Equiv.Perm X)
     (p : MonoidAlgebra ℂ G) (hc : ∀ a, Commute p a) (hi : p * p = p) :
     (groupAlgebraRep φ p)ᴴ = groupAlgebraRep φ p := by
@@ -38,7 +49,7 @@ theorem central_selfAdjoint (φ : G →* Equiv.Perm X)
   exact ⟨h⟩
 
 omit [Finite G] in
-/-- Central coefficients are class functions. -/
+/-- A central element of `ℂ[G]` has equal coefficients at conjugate group elements. -/
 theorem central_coeff_eq (p : MonoidAlgebra ℂ G)
     (hc : ∀ a, Commute p a) {g h : G} (hg : IsConj g h) :
     p.coeff g = p.coeff h := by
@@ -49,8 +60,8 @@ theorem central_coeff_eq (p : MonoidAlgebra ℂ G)
     inv_mul_cancel_left, mul_one, one_mul] at h'
   exact h'.symm
 
-/-- Coefficients are real on any conjugacy class closed under inversion.
-Apply self-adjointness to the left regular representation. -/
+/-- The coefficient of a central idempotent of `ℂ[G]` at `g` is real if `g` is conjugate to `g⁻¹`.
+-/
 theorem central_coeff_conj (p : MonoidAlgebra ℂ G)
     (hc : ∀ a, Commute p a) (hi : p * p = p) {g : G} (hg : IsConj g g⁻¹) :
     (starRingEnd ℂ) (p.coeff g) = p.coeff g := by
@@ -67,7 +78,9 @@ theorem central_coeff_conj (p : MonoidAlgebra ℂ G)
   simp only [conjTranspose_apply, he, inv_one, mul_one, one_mul] at h
   exact h.trans (central_coeff_eq p hc hg).symm
 
-/-- Parseval's identity for a central resolution. -/
+/-- **Parseval's identity.** If `p_i` are central idempotents of `ℂ[G]` with `∑ i, p_i = 1`, then
+`∑ i, ‖p_i v‖² = ‖v‖²` for every `v : X → ℂ`, where `p_i` acts through the permutation
+representation `φ`. -/
 theorem sum_norm_sq_central (φ : G →* Equiv.Perm X)
     (p : ι → MonoidAlgebra ℂ G) (hc : ∀ i a, Commute (p i) a)
     (hi : ∀ i, p i * p i = p i) (hs : ∑ i, p i = 1)

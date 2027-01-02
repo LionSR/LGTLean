@@ -6,11 +6,26 @@ Authors: LGTLean contributors
 import LGTLean.Models.YangMills.PlaquetteContractions
 
 /-!
-# Electric energy of two circuits of one square
+# The electric energy of a square traversed twice
 
-The two circuits belong to the same channel on all four links. This
-observation reduces the calculation in the second-order problem of
-`mission.yaml` to a projection on any one of the four links.
+*Setting.* A compact gauge group acts through its defining representation `D₀`, by unitary `N × N`
+matrices. On the torus `(ℤ/L)^D` the states are the square-summable functions of the labels of the
+links, for an eigenbasis `b` of the electric energy `E²` of one link with the eigenvalues `ev` and
+the constant function `b o` (`IsLinkBasis`). For an oriented square `i = (p, s)`, a plaquette `p`
+with an orientation `s`, `W_i = hb.loopOperator (orientedSteps p s)` is the trace of the link
+variables around it, and `twoSquares i r = W_i W_r 1`, where `1` is the state without flux.
+
+Let the group have the Lie algebra of `SU(N)`, and let the colour matrices be normalized by
+`tr (T_a T_b) = δ_ab / 2`. For the same square twice, every configuration in the support of
+`W_i W_i 1` has the same electric energy on all four links of the square: either the value
+`A = (N + 1) (N - 2) / N` of the antisymmetric or the value `A + 2` of the symmetric tensors of rank
+two. The total energy `a ∑_e E_e²` is therefore `4 a A` or `4 a (A + 2)`, and is determined by the
+value on any one link of the square.
+
+## Main results
+
+* `LGT.YangMills.IsLinkBasis.inner_twoSquares_flipDir`: `‖W_i W_i† 1‖ = ‖W_i W_i 1‖`.
+* `LGT.YangMills.IsLinkBasis.energy_twoSquares_repeated`: the electric energy.
 -/
 
 open Matrix ManyBody MeasureTheory LGT.CompactGroup LGT.FluxTail LGT.PatternGap
@@ -35,8 +50,7 @@ variable {L D : ℕ}
 
 include hb
 
-/-- The products with and without reversal have the same norm, by
-normality of the Wilson loop. -/
+/-- The states `W_i W_i† 1` and `W_i W_i 1` have the same norm, since `W_i` is a normal operator. -/
 theorem IsLinkBasis.inner_twoSquares_flipDir (i : PlaquetteIndex L D × Bool) :
     ⟪hb.twoSquares i (flipDir i), hb.twoSquares i (flipDir i)⟫_ℂ =
       ⟪hb.twoSquares i i, hb.twoSquares i i⟫_ℂ := by
@@ -58,8 +72,8 @@ variable [Nonempty n] [DecidableEq ι'] (hT : IsColourBasis T)
 
 include hT hD0
 
-/-- The value at any one of the four edges determines the entire
-electric energy of a repeated circuit. -/
+/-- On the support of `W_i W_i 1` the electric energy `a ∑_f E_f²` is `4 a A` if the link `e` of the
+square has the energy `A = (N + 1) (N - 2) / N`, and `4 a (A + 2)` otherwise. -/
 theorem IsLinkBasis.energy_twoSquares_repeated [Fact (1 < L)] {i : PlaquetteIndex L D × Bool}
     {e : (Fin D → ZMod L) × Fin D} (he : e ∈ (hypercubicSquares L D i.1).2.links)
     {x : (Fin D → ZMod L) × Fin D → κ} (hx : hb.twoSquares i i x ≠ 0) (a : ℝ) :

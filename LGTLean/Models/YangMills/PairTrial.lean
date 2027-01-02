@@ -21,9 +21,9 @@ and its energy `Σ_{ij} ⟨Φ_{ij}, H Φ_{ij}⟩`, so that
 
 `E(x, y) Σ_{ij} ‖Φ_{ij}‖² ≤ Σ_{ij} ⟨Φ_{ij}, H Φ_{ij}⟩`
 
-(`LGT.YangMills.minMaxValue_pair_mul_le`). Examples of such families are `W(p)_{ij} Ψ` for a
+(`LGT.YangMills.pairEnergy_mul_le`). Examples of such families are `W(p)_{ij} Ψ` for a
 gauge-invariant `Ψ` and a path `p` from `x` to `y`, and the products of a hole and a fermion joined
-to the static charges by strings, see `LGTLean/Models/YangMills/StringBreaking.lean`.
+to the static charges by strings, see `LGTLean/Models/YangMills/BrokenString.lean`.
 -/
 
 open Finset ManyBody Matrix MeasureTheory

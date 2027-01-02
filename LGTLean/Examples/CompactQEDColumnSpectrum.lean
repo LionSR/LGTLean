@@ -7,13 +7,32 @@ Authors: LGTLean contributors
 import LGTLean.Examples.CompactQEDWindingCost
 
 /-!
-# Low energies in the presence of column charges
+# Low energies of compact QED in the presence of charges constant along columns
 
-Let `σ` be a lower bound for the energy per unit of horizontal winding.
-When `g² |∑ u| < σ`, the column charges add the same scalar to every
-level below `σ - g² |∑ u|` above the vacuum. The threshold is independent
-of the squared norm of the field `u`. We work with the untruncated
-Hamiltonian of arXiv:1503.02312v2, line 726, in finite volume.
+Let `H` be the untruncated Hamiltonian of arXiv:1503.02312v2, line 726, on an `M × N` torus:
+`(g²/2) ∑_e l_e²` on the integer fluxes `l` of the links, plus the shifts of `l` by the plaquette
+boundaries with the coefficient `-1/(2 g²)`. Let `E₀` be its ground-state energy. For
+`u : ℤ/M → ℤ` put the static charge `u(x) - u(x - 1)` on every site of the column `x`
+(`columnCharge`).
+
+Let `σ |r|` be a lower bound of the energy cost of a horizontal flux `-r` around the torus
+(`windingCost`), and let `g² |∑_x u(x)| ≤ σ`. Then
+
+* the least energy with these charges exceeds `E₀` by the classical energy
+  `V = g² N ∑_x u(x)² / 2` of the field `u`;
+* the min–max values with these charges, minus `V`, agree with those without charges, as far as
+  they are below `E₀ + σ - g² |∑_x u(x)|`.
+
+No bound on `∑ u(x)²` is needed. The proof translates the flux by `u` (see
+`LGTLean/Examples/CompactQEDColumns.lean`), which changes the energy in the sector of horizontal
+flux `-r` by `V - g² r ∑_x u(x)`.
+
+## Main results
+
+* `LGT.CompactQED.columnPotential_of_windingCost`: the first statement.
+* `LGT.CompactQED.mem_minMaxBounds_column_low_iff`, `LGT.CompactQED.minMaxValue_column_low`: the
+  second statement.
+* `LGT.CompactQED.windingCost_abs`: at every coupling one can take `σ = g² M / (2 N)`.
 -/
 
 open Finset
@@ -47,8 +66,9 @@ private theorem windingCost_margin
   simp only [columnShift, Int.cast_zero]
   linarith only [hc, hb, hw r]
 
-/-- At or below the threshold the charged energy is exactly the
-classical energy of the column field. -/
+/-- Suppose that the cost of the horizontal flux `-r` is at least `σ |r|` for all `r`, and that
+`g² |∑_x u(x)| ≤ σ`. Then the least energy with the column charges of `u` exceeds the ground-state
+energy by `g² N ∑_x u(x)² / 2`. -/
 theorem columnPotential_of_windingCost (hg : g ≠ 0)
     (hw : ∀ r : ℤ, σ * |(r : ℝ)| ≤ windingCost M N g r) (u : ZMod M → ℤ)
     (hu : g ^ 2 * |∑ i, (u i : ℝ)| ≤ σ) :
@@ -81,9 +101,10 @@ private theorem mem_minMaxBounds_column_fiber
     linarith only [ha, hh]
   simpa only [columnSector, r, sub_sub_cancel] using he
 
-/-- All variational bounds below the first possible change of winding
-agree after subtracting the static energy. No bound on the magnitude
-or number of the column charges is needed. -/
+/-- Suppose that the cost of the horizontal flux `-r` is at least `σ |r|` for all `r`, and that
+`g² |∑_x u(x)| ≤ σ`. Let `a < E₀ + σ - g² |∑_x u(x)|`, `E₀` the ground-state energy, and
+`V = columnPotential N g u`. Then `a + V` bounds the form of `H` on some `(k + 1)`-dimensional space
+of states with the column charges if and only if `a` does without charges. -/
 theorem mem_minMaxBounds_column_low_iff (hg : g ≠ 0)
     (hw : ∀ r : ℤ, σ * |(r : ℝ)| ≤ windingCost M N g r) (u : ZMod M → ℤ)
     (hu : g ^ 2 * |∑ i, (u i : ℝ)| ≤ σ) (k : ℕ) {a : ℝ}
@@ -103,8 +124,8 @@ theorem mem_minMaxBounds_column_low_iff (hg : g ≠ 0)
     zero_div, add_zero] at hn hc
   exact hc.trans hn.symm
 
-/-- At every coupling the cost per unit of winding is at least
-`g² M / (2 N)`, by integrality. -/
+/-- For every `g ≠ 0` the cost of the horizontal flux `-r` around the `M × N` torus is at least
+`g² M |r| / (2 N)`. -/
 theorem windingCost_abs (M N : ℕ) [NeZero M] [NeZero N] (hg : g ≠ 0) (r : ℤ) :
     g ^ 2 * M / (2 * N) * |(r : ℝ)| ≤ windingCost M N g r := by
   refine le_trans (mul_le_mul_of_nonneg_left ?_ (by positivity)) (windingCost_lower M N hg r)
@@ -113,8 +134,8 @@ theorem windingCost_abs (M N : ℕ) [NeZero M] [NeZero N] (hg : g ≠ 0) (r : �
     exact Int.le_self_sq _
   exact_mod_cast h
 
-/-- Every min–max index occurs in a column charge sector since all
-horizontal windings are possible. -/
+/-- The sector with the column charges of `u` is infinite dimensional: for every `k` some
+`(k + 1)`-dimensional space of finitely supported states has a bounded form. -/
 theorem minMaxBounds_column_nonempty (u : ZMod M → ℤ) (k : ℕ) :
     (minMaxBounds K {l | ∀ v, (T).divergence l v = columnCharge N u v} k).Nonempty := by
   choose x hx using columnSector_nonempty N u
@@ -130,9 +151,10 @@ theorem minMaxBounds_column_nonempty (u : ZMod M → ℤ) (k : ℕ) :
   obtain ⟨r, rfl⟩ := hs hl
   exact (hx r).1
 
-/-- After subtracting the static energy and capping the levels at the
-threshold, the two ordered lists agree term by term. Thus a gap below
-the threshold survives the charges with its exact value. -/
+/-- Suppose that the cost of the horizontal flux `-r` is at least `σ |r|` for all `r`, and that
+`g² |∑_x u(x)| ≤ σ`. Let `a = E₀ + σ - g² |∑_x u(x)|`. For every `k`, the `k`-th min–max value with
+the column charges minus the static energy `columnPotential N g u`, and the one without charges,
+have the same minimum with `a`. -/
 theorem minMaxValue_column_low (hg : g ≠ 0)
     (hw : ∀ r : ℤ, σ * |(r : ℝ)| ≤ windingCost M N g r) (u : ZMod M → ℤ)
     (hu : g ^ 2 * |∑ i, (u i : ℝ)| ≤ σ) (k : ℕ) :

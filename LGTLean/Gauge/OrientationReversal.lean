@@ -7,11 +7,13 @@ import LGTLean.Gauge.PathVertices
 import LGTLean.Gauge.WilsonLine
 
 /-!
-# Families of closed paths listed in both orientations
+# Families of plaquettes listed in both orientations
 
-The magnetic energy `Σ_□ (λ_□ Tr U_□ + h.c.)` of a lattice gauge theory is a sum `Σ_p β_p W(p)`
-over the plaquettes in both orientations, with conjugate couplings
-(`LGT.GaugeSystem.IsOrientationReversal`).
+The magnetic energy `Σ_□ (λ_□ Tr U_□ + h.c.)` of a lattice gauge theory can be written as a sum
+`Σ_p β_p W(p)` over a list of closed paths that contains every plaquette in both orientations, with
+complex conjugate couplings. This file defines this property of a list `plaq` of closed paths with
+the couplings `β` in a gauge system `S` (`LGT.GaugeSystem`, `LGTLean/Gauge/System.lean`): an
+involution `ρ` of the labels exchanges the two orientations.
 
 ## Main definitions
 

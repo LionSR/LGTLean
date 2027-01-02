@@ -7,11 +7,30 @@ import LGTLean.Net.Visibility.Cover
 import LGTLean.Net.Visibility.Product
 
 /-!
-# The readout obstruction for product-state preparation
+# A bound on the weight of a circuit output in an unresolved subspace
 
-No restriction on the local dimensions, dilation factor in the
-input amplitudes, or the number of logical labels. The bound is
-for the squared norm of the entire code projection.
+Let `V` be a finite set of sites with product basis `Config X`, let `W` be a subspace of dimension
+at least two, and let `A j`, for `j` in a finite type `I`, be sets of sites, called readouts.
+Assume `Family X W A δ`: an operator of norm at most one supported away from `A j` compresses on
+`W` to a scalar up to the error `δ j`.
+
+Let `v` be a unit vector proportional to the output of a unitary circuit `c` on a product vector.
+Assume that for every unitary circuit of the same depth as `c` the forward light cone of every
+single site is disjoint from at least `m` of the readouts. Then
+
+    m ≤ |I| (1 - ‖P_W v‖ ^ 2) + 2 ∑ j, δ j,
+
+where `P_W` is the orthogonal projection onto `W`. In words, the weight of `v` outside `W` is at
+least the fraction `m / |I|` of readouts missed by a cone, less twice the mean error. There is no
+restriction on the local dimensions or on the dimension of `W`.
+
+The product input is replaced by a basis state with a layer of single-site unitaries, which have
+depth zero, and the bound for single vectors of `W` is applied to the one in the direction of
+`P_W v`.
+
+## Main results
+
+* `ManyBody.Visibility.Family.projection`: the displayed bound.
 -/
 
 open Finset Matrix ManyBody.SpectralFlow
@@ -53,9 +72,11 @@ private theorem best (W : Submodule ℂ ℋ) (hd : 1 < Module.finrank ℂ W) (v 
   simp only [a, norm_inv, Complex.norm_real, Real.norm_of_nonneg (norm_nonneg _)]
   rw [sq, ← mul_assoc, inv_mul_cancel₀ (norm_ne_zero_iff.2 hx), one_mul]
 
-/-- **Readout coverage bound.** Every input cone must miss at least
-`m` possible readouts. Then squared infidelity is at least the
-missed fraction, less twice the mean compression error. -/
+/-- **Few accessible readouts bound the weight in the subspace.** Let `W` have dimension at least
+two and satisfy `Family X W A δ` for the readouts `A j`, `j ∈ I`. Suppose that for every unitary
+circuit of the depth of `c` the light cone of each site misses at least `m` readouts. If the unit
+vector `v` is a multiple of the output of `c` on a product vector, then
+`m ≤ |I| (1 - ‖P_W v‖ ^ 2) + 2 ∑ j, δ j`. -/
 theorem Family.projection (h : Family X W A δ) (hW : 1 < Module.finrank ℂ W)
     (c : UnitaryCircuit Γ X)
     (hc : ∀ d : UnitaryCircuit Γ X, d.depth = c.depth →

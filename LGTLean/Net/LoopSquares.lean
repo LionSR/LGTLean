@@ -6,11 +6,30 @@ Authors: LGTLean contributors
 import LGTLean.Net.LoopPolynomial
 
 /-!
-# Squared norms of matching tensors
+# Sums of squares of contractions as polynomials in the number of colours
 
-For each first channel multiply by `N²-1`, and for each traceless one by `1`. This clears a common
-denominator before taking the sum of squares. We compute that sum as an integer polynomial, with the
-same elementary coefficient test as for a single contraction.
+The setting is that of `LGTLean/Net/LoopPolynomial.lean`. Let `T` be a finite set of indices with
+values `c : T → Fin N`, `N ≥ 2`. For `i = 1, …, n` let `A i` be a product of two Kronecker deltas
+and `B i`, possibly, a second one (`LGT.LoopPolynomial.Choices`). A bit `s i` selects the tensor
+`A i` or `N B i - A i`, and the contraction `W s` is the sum over `c` of the product of the selected
+tensors. Let
+
+`F i s = N² - 1` for `s = false`, `F i s = 1` for `s = true` if `B i` exists, and `0` otherwise
+
+(`LGT.LoopPolynomial.factor`). These are the weights in the squared norm of the tensor with the
+components `W s`, multiplied by the common denominator `N² - 1`. The sum
+`∑_s (∏_i F i (s i)) (W s)²` is a polynomial in `N` with integer coefficients, which are computed
+from the pairs of indices. So an upper bound by another such polynomial holds for all `N ≥ 2` if the
+difference has nonnegative coefficients in powers of `N - 2`.
+
+## Main definitions
+
+* `LGT.LoopPolynomial.checkSquares l k m`: the test of the coefficients for the bound below.
+
+## Main results
+
+* `LGT.LoopPolynomial.sum_squares_le`: if `|T| = 2 n` and the test succeeds, then
+  `∑_s (∏_i F i (s i)) (W s)² ≤ (N² - 1)^n 2^k N^m` for every `N ≥ 2`.
 -/
 
 namespace LGT.LoopPolynomial
@@ -56,7 +75,9 @@ private def sumTreeSquares : List (Choices T) → PolyTree → List ℤ
     | some _, .branch t₁ t₂ => plus (timesD (sumTreeSquares l t₁)) (sumTreeSquares l t₂)
     | _, _ => []
 
-/-- The channel weight in the squared norm with a common denominator cleared. -/
+/-- The weight `F` of a selected tensor in the squared norm, multiplied by `N² - 1`: it is `N² - 1`
+for the first tensor, `1` for the second one, and `0` for the bit `true` if there is no second
+tensor. -/
 noncomputable def factor (N : ℕ) (x : Choices T) (s : Bool) : ℂ :=
   if s then if x.other.isSome then 1 else 0 else (N : ℂ) ^ 2 - 1
 
@@ -96,12 +117,16 @@ private theorem eval_powerD (N k : ℕ) (p : List ℤ) :
   | zero => simp [powerD]
   | succ k ih => rw [powerD, eval_timesD, ih, pow_succ' _ k, mul_assoc]
 
-/-- Certificate for an upper bound of the form `(N²-1)^n 2^k N^m`. -/
+/-- The polynomial `(N² - 1)^n 2^k N^m - ∑_s (∏_i F i (s i)) (W s)²`, `n` the length of `l`, has
+nonnegative coefficients in powers of `N - 2`. -/
 def checkSquares (l : List (Choices T)) (k m : ℕ) : Bool :=
   positiveCoeffs (diff (powerD l.length ((monomial m).map (((2 : ℤ) ^ k) * ·)))
     (sumTreeSquares l (allPolys l [])))
 
-/-- Check the squared norm of the tensor after summing the colors. -/
+/-- **An upper bound for the squared norm.** If the products of deltas contain as many pairs as
+there are indices and `checkSquares` succeeds, then
+`∑_s (∏_i F i (s i)) (W s)² ≤ (N² - 1)^n 2^k N^m` for every `N ≥ 2`, where `W s` is the contraction
+of the tensors selected by `s`. -/
 theorem sum_squares_le [Fintype T] (hN : 2 ≤ N) {n k m : ℕ} (f : Fin n → Choices T)
     (hlen : 2 * n = Fintype.card T) (hc : checkSquares (List.ofFn f) k m) :
     ∑ s : Fin n → Bool, (∏ i, factor N (f i) (s i)) *

@@ -7,11 +7,23 @@ import LGTLean.Examples.Z2Square.LinkGate
 import LGTLean.Net.CommutingLayers
 
 /-!
-# Counting the gates of a commuting circuit
+# The number of gates of a circuit with commuting layers
 
-Every layer has precisely the meaning used in `IsLayer`, allowing
-overlapping commuting gates. We retain its list to count gates as
-well as layers.
+On the states of the links of the `L × L` torus a circuit of depth `d` with gates of side `s` is a
+product of `d` layers, each a product of pairwise commuting unitary gates on squares of side `s`
+(`LGT.Z2.IsCircuit`); the squares of one layer may overlap. The relation `UsesGates s d n U`
+expresses that `U` is such a circuit with at most `n` gates in total. We show that layers of
+commuting unitary matrices, each on a set of links of diameter at most `t`, give circuits with the
+same numbers of layers and gates for every `s > 2t`.
+
+## Main definitions
+
+* `LGT.Z2.UsesGates`: a circuit with given depth and number of gates.
+* `LGT.Z2.gateMatrix`: the matrix of a unitary operator, as a homomorphism.
+
+## Main results
+
+* `LGT.Z2.lift_layers`: from layers of matrices to a circuit.
 -/
 
 open Finset Matrix ManyBody ManyBody.SpectralFlow SpectralFilter
@@ -32,11 +44,13 @@ local notation "𝒞" => (ZMod L × ZMod L) × Bool → ℤˣ
 local notation "𝓚" => EuclideanSpace ℂ ((ZMod L × ZMod L) × Bool → ℤˣ)
 local notation "𝓜" => Matrix (TorusLink L L → ℤˣ) (TorusLink L L → ℤˣ) ℂ
 
-/-- An explicit list of lists witnessing the original circuit definition. -/
+/-- The operator `U` is a product of `d` layers, each a product of pairwise commuting gates on
+squares of side `s`, with at most `n` gates in total. -/
 def UsesGates (s d n : ℕ) (U : 𝓗 ≃ₗ[ℂ] 𝓗) : Prop :=
   ∃ ls : List (List (𝓗 ≃ₗ[ℂ] 𝓗)), ls.length = d ∧ (ls.map List.length).sum ≤ n ∧
     (∀ l ∈ ls, (∀ G ∈ l, IsGate s G) ∧ l.Pairwise Commute) ∧ (ls.map List.prod).prod = U
 
+/-- An operator with `UsesGates s d n U` is a circuit of depth `d` with gates of side `s`. -/
 theorem UsesGates.isCircuit {U : 𝓗 ≃ₗ[ℂ] 𝓗} (h : UsesGates s d n U) : IsCircuit s d U := by
   obtain ⟨ls, rfl, -, h, rfl⟩ := h
   induction ls with
@@ -45,7 +59,8 @@ theorem UsesGates.isCircuit {U : 𝓗 ≃ₗ[ℂ] 𝓗} (h : UsesGates s d n U) 
     obtain ⟨h1, h2⟩ := h l List.mem_cons_self
     exact .mul ⟨l, h1, h2, rfl⟩ (ih fun l' hl' ↦ h l' (List.mem_cons_of_mem l hl'))
 
-/-- Matrix representation of products of gates. -/
+/-- The matrix, in the basis of the link configurations, of an invertible operator on the states;
+this is a homomorphism of monoids. -/
 def gateMatrix (L : ℕ) [NeZero L] :
     (StateSpace (ZMod L × ZMod L) ((ZMod L × ZMod L) × Bool) ≃ₗ[ℂ]
       StateSpace (ZMod L × ZMod L) ((ZMod L × ZMod L) × Bool)) →*
@@ -54,6 +69,7 @@ def gateMatrix (L : ℕ) [NeZero L] :
   map_one' := map_one (coordinateMatrix (linkEquiv L))
   map_mul' U V := map_mul (coordinateMatrix (linkEquiv L)) U.toLinearMap V.toLinearMap
 
+/-- An invertible operator is determined by its matrix. -/
 theorem gateMatrix_injective : Function.Injective (gateMatrix L) := by
   intro U V h
   have he : U.toLinearMap = V.toLinearMap := (coordinateMatrix (linkEquiv L)).injective h
@@ -76,6 +92,9 @@ private theorem lift_layer (hs : 2 * t < s) {l : List 𝓜}
     exact h1.imp fun {A B} hab ↦ gateMatrix_injective
       ((map_mul _ _ _).trans (hab.eq.trans (map_mul _ _ _).symm))
 
+/-- Let `2t < s`. A product of layers of commuting unitary matrices, each supported on a set of
+links of diameter at most `t`, is the matrix of a circuit with gates of side `s` and the same
+numbers of layers and of gates. -/
 theorem lift_layers (hs : 2 * t < s) (ls : List (List 𝓜))
     (h : ∀ l ∈ ls, CommutingLayer (linkBlocks L t) (fun _ ↦ ℤˣ) l) :
     ∃ U : 𝓗 ≃ₗ[ℂ] 𝓗, UsesGates s ls.length (ls.map List.length).sum U ∧

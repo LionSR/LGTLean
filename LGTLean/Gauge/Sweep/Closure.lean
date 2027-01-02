@@ -6,12 +6,37 @@ Authors: LGTLean contributors
 import LGTLean.Gauge.Sweep.Compile
 
 /-!
-# Single-register boundary closure
+# A single block: one gate for every link but one
 
-When there is just one block, its buffer can be converted to the
-last batch of outputs by a free one-site permutation. Only the
-larger of the two records must fit. Each other site participates
-in exactly one attachment in the abstract schedule.
+The setting is a layout `l : LGT.GaugeSweep.Layout V E I M`: a directed graph with vertices `V`,
+links `E` and a root vertex, in which a link may carry a mark `m : M`; a division of the vertices
+into blocks `i : I`; a finite set `l.core` of vertices, called boundary vertices here; and one
+chosen link for every block, its pivot. For a group `G`, an input `x = (k, c)` consists of a gauge
+transformation `k : V → G` with `k root = 1` and of a control value `c m : G` for every mark. The
+value of the link `e` is
+
+  `u e = k (src e) * c (mark e) * (k (dst e))⁻¹`   (`LGT.GaugeSweep.Layout.result`),
+
+without the middle factor if `e` has no mark. A link with both ends at boundary vertices is a
+boundary link, every other link an interior link. The home block is the block of the root.
+
+A timing `t : l.Timing` orders the interior links by a number `t.score`. Each interior vertex `v`
+has among its links a strictly first one, `t.down v`, which enters `v`, and a strictly last one,
+`t.up v`, which leaves `v`. At the start the site of `t.down v` stores `k v`. The links are then
+computed one by one: the site of the pivot of a block is a buffer for the gauges `k v` in use, and
+after the links `S` are done it holds the boundary vertices of the block and the vertices `v` with
+`t.down v ∈ S` and `t.up v ∉ S`.
+
+This file treats layouts with only one block. After the interior sweep, the single buffer stores
+the gauges at the boundary vertices and the control values still needed. These data and the values
+of all boundary links determine each other, provided that the root is a boundary vertex, the
+boundary vertices are connected by unmarked boundary links, and each mark occurs on some link.
+Hence the boundary stage is a change of the record at one site and costs nothing. With one gate for
+each interior link and one for each boundary link other than the pivot, the total is `|E| - 1`.
+
+## Main results
+
+* `LGT.GaugeSweep.Layout.Timing.route_one` — all link values for `|E| - 1` two-site gates.
 -/
 
 open Finset ManyBody.Routing
@@ -65,7 +90,10 @@ private theorem closure (hr : l.root ∈ l.core) (hc : l.Connected)
 
 variable (G)
 
-/-- A single pass at the connectivity limit. -/
+/-- **One block.** Let all vertices belong to one block. If the layout is valid, the root is a
+boundary vertex, the boundary is connected by unmarked links, each mark occurs on some link,
+`t.Width b` with `b ≥ 1`, and the values of all boundary links are determined by `b` group
+elements, then a program of cost `|E| - 1` computes the value of each link at its site. -/
 theorem route_one (hl : l.Valid) (hw : t.Width b) (hb : 0 < b)
     (hr : l.root ∈ l.core) (hc : l.Connected) (hm : ∀ m, ∃ e, l.mark e = some m)
     (ho : ∀ i, l.Small b (l.readyLinks i)) :

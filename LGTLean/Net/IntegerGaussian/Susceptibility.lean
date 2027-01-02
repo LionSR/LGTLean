@@ -6,19 +6,36 @@ Authors: LGTLean contributors
 import LGTLean.Net.IntegerGaussian.Green
 
 /-!
-# Uniform susceptibility of integer heights in three dimensions
+# Bounded susceptibility of the integer Gaussian free field in three dimensions
 
-The energy is `β` times the sum over nearest-neighbour bonds of squared
-differences of the heights, with zero exterior heights on all six faces.
-The box may have arbitrary side lengths. For every fixed `β > 0` the
-variance of each linear combination is bounded by an explicit multiple
-of the squared Euclidean norm of its coefficients, independently of
-the side lengths. The proof uses the matrix version of the variance
-identity in arXiv:2012.01400v3, (5.11), and two sizes of translations
-of the dual charges.
+To every site of the box `Sites l m n = Fin l × Fin m × Fin n` attach an integer height `x_i`. The
+weight of a configuration is
 
-This is a statement on the Euclidean lattice. A bound for the
-continuous-time Hamiltonian would require control of the time mesh.
+`weight β x = exp (-β · energy x x)`,
+
+where `energy x x` is the sum of the squared differences of the heights over nearest-neighbour
+bonds, with zero heights outside the box on all six faces. For every `β > 0` and every real vector
+`v`,
+
+`E[(∑_i v_i x_i)²] ≤ boundAt β · ∑_i v_i²`,
+
+with an explicit constant `boundAt β` which does not depend on the side lengths. In particular the
+second moment of the total height grows at most like the volume.
+
+The weight is that of an integer Gaussian `exp (-π x·Ax)` with `A = (β/π)(-Δ)`, and the fourth and
+fifth powers of the entries of `A⁻¹` are summable along rows uniformly in the box
+(`ManyBody.IntegerGaussian.Box.green_fifth_le`). The bound is then
+`ManyBody.IntegerGaussian.moment_le_of_fifth`, which rests on the matrix version of the variance
+identity in arXiv:2012.01400v3, (5.11), and on translations of the dual variables by one and two
+units.
+
+This is a statement on the Euclidean lattice. A bound for the continuous-time Hamiltonian would
+require control of the time mesh.
+
+## Main results
+
+* `ManyBody.IntegerGaussian.Box.uniform_susceptibility`: the bound for every linear function.
+* `ManyBody.IntegerGaussian.Box.total_height`: the case of the total height.
 -/
 
 open Matrix Finset
@@ -30,11 +47,13 @@ namespace ManyBody.IntegerGaussian.Box
 
 variable {l m n : ℕ}
 
-/-- An explicit bound. No side length occurs. -/
+/-- The constant `2¹⁴ (2π)³ exp (8πC) C⁵` with `C = 128 π/β` of the variance bound. It does not
+depend on the side lengths of the box. -/
 def boundAt (β : ℝ) : ℝ :=
   16384 * (2 * π) ^ 3 * Real.exp (8 * π * (128 / (β / π))) * (128 / (β / π)) ^ 5
 
-/-- Boltzmann weight of a height configuration on a three-dimensional box. -/
+/-- The Boltzmann weight `exp (-β · energy x x)` of an integer height configuration on the box
+with zero heights outside. -/
 def weight (β : ℝ) (x : Sites l m n → ℤ) : ℝ :=
   Real.exp (-β * energy (embed x) (embed x))
 
@@ -55,9 +74,9 @@ theorem weight_sum_pos {β : ℝ} (hβ : 0 < β) (l m n : ℕ) :
   rw [weight_eq]
   exact mass_pos (precision_pos (div_pos hβ Real.pi_pos) _ _ _)
 
-/-- Covariance in quadratic-form order for the integer-valued Gaussian
-free field at every positive inverse temperature. Both series converge,
-and the denominator is strictly positive even for a box of zero volume. -/
+/-- For `β > 0` and every real vector `v`, the series `∑_x (x·v)² weight β x` converges and its
+quotient by `∑_x weight β x` is at most `boundAt β · ∑_i v_i²`. The constant does not depend on
+the side lengths, and a box without sites is allowed. -/
 theorem uniform_susceptibility {β : ℝ} (hβ : 0 < β) (v : Sites l m n → ℝ) :
     Summable (fun x ↦ (embed x ⬝ᵥ v) ^ 2 * weight β x) ∧
     (∑' x, (embed x ⬝ᵥ v) ^ 2 * weight β x) /
@@ -68,7 +87,8 @@ theorem uniform_susceptibility {β : ℝ} (hβ : 0 < β) (v : Sites l m n → �
   exact ⟨summable_square_wt hA v,
     moment_le_of_fifth hA v (abs_green_le ha) (green_fifth_le ha)⟩
 
-/-- The expected squared total height grows at most as the volume. -/
+/-- For `β > 0` the second moment of the total height `∑_i x_i` is at most `boundAt β` times the
+number `l m n` of sites. -/
 theorem total_height {β : ℝ} (hβ : 0 < β) (l m n : ℕ) :
     (∑' x : Sites l m n → ℤ, (∑ i, (x i : ℝ)) ^ 2 * weight β x) /
         (∑' x : Sites l m n → ℤ, weight β x) ≤ boundAt β * (l * (m * (n : ℝ))) := by

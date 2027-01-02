@@ -8,12 +8,27 @@ import LGTLean.Models.PureGauge.Double.GroundWave
 import LGTLean.Models.PureGauge.TorusFlux
 
 /-!
-# The identity fibre detects dual cycles
+# Flat configurations supported on a set of links, for a commutative group
 
-If no nontrivial flat field is supported on a given set, the fluxes
-of fields on any subset determine all the link values there. Their
-product is one. Thus there are strictly more adjacent plaquettes than
-links, even after passing to any nonempty subset.
+The links of the `L × L` torus `LGT.squareTorus L` are the horizontal ones `((x, y), false)` from
+`(x, y)` to `(x + 1, y)` and the vertical ones `((x, y), true)` from `(x, y)` to `(x, y + 1)`,
+`x, y : ZMod L`. The dual lattice `LGT.squareDual L` has the plaquettes as vertices and the same
+links, where a link joins the two plaquettes on its sides.
+
+Let `A` be a nontrivial finite commutative group and `D` a set of links. Suppose that the constant
+configuration `1` is the only flat configuration with values in `A` that equals `1` outside `D`.
+Then `D` contains no cycle of the dual lattice.
+
+Proof. Let `S ⊆ D` be nonempty. The holonomies around the plaquettes determine a configuration that
+is `1` outside `S`, because the quotient of two such configurations with the same holonomies is
+flat. The holonomies are `1` except at the plaquettes with a side in `S`, and their product over all
+plaquettes is `1`. So `|A| ^ |S|` is at most `|A| ^ (n - 1)`, where `n` is the number of these
+plaquettes, and `|S| < n`. This inequality for all nonempty `S ⊆ D` characterizes forests.
+
+## Main results
+
+* `LGT.QuantumDouble.flux_outside`: the holonomy around a plaquette without a side in `D`.
+* `LGT.QuantumDouble.dual_forest_of_no_flat`: the theorem.
 -/
 
 open Finset LGT.GroupElement LGT.SquareDual LGT.AbelianDuality
@@ -30,6 +45,8 @@ local notation "ℰ" => (ZMod L × ZMod L) × Bool
 variable [NeZero L] {A : Type*} [CommGroup A] {D : Finset ((ZMod L × ZMod L) × Bool)}
 
 omit [NeZero L] in
+/-- If `x` equals `1` outside `D` and the plaquette `v` has no side in `D`, then the holonomy of `x`
+around `v` is `1`. -/
 theorem flux_outside {v : 𝒱} (hv : v ∉ (squareDual L).endpoints D)
     (x : ℰ → A) (hx : ∀ e ∉ D, x e = 1) : flux (torusPlaquettes L L) x v = 1 := by
   have h (s d : Bool) : x (side v s d) = 1 := by
@@ -41,6 +58,9 @@ theorem flux_outside {v : 𝒱} (hv : v ∉ (squareDual L).endpoints D)
   rw [h1, h, h, h, h]
   simp
 
+/-- Let `A` be a nontrivial finite commutative group. If the constant configuration `1` is the
+only flat configuration with values in `A` that equals `1` outside `D`, then `D` is a forest
+of the dual lattice. -/
 theorem dual_forest_of_no_flat [Finite A] [Nontrivial A]
     (h : ∀ x : ℰ → A, IsFlat (squareTorusPlaquettes L) x → (∀ e ∉ D, x e = 1) → x = 1) :
     (squareDual L).ForestOn D := by

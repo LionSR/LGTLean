@@ -7,11 +7,12 @@ import LGTLean.Net.Krylov.SegmentCost
 import Mathlib.Tactic.IntervalCases
 
 /-!
-# A uniform square-root bound on the full search
+# An explicit bound on the cost of the bisection
 
-Probing uses O(log² d) sites, including repeated reads. For an
-explicit all-dimension bound we absorb this in the cost of a
-window of order √d.
+The bisection for the maximum of a positive solution of a four-term system with `n + 2` unknowns
+uses `⌈log₂ (n+1)⌉` comparisons, each with a local system of at most
+`comparisonSize n = min (n + 2) (2 ⌈log₇ (n+1)⌉ + 2)` unknowns. The product is of order `(log n)²`.
+For use in a bound valid for every `n` it is estimated here by `10 √(n+1)` (`search_bound`).
 -/
 
 open Finset
@@ -60,6 +61,8 @@ private theorem power_bound (n : ℕ) : 2 ^ Nat.clog 2 (n + 1) ≤ 2 * (n + 1) :
       _ ≤ _ := by omega
   · rw [show n = 0 by omega]; decide
 
+/-- The comparisons of the bisection use local systems with together at most `10 √(n+1)`
+unknowns. -/
 theorem search_bound (n : ℕ) :
     (Nat.clog 2 (n + 1) * comparisonSize n : ℝ) ≤ 10 * Real.sqrt (n + 1) := by
   have h : (Nat.clog 2 (n + 1) * comparisonSize n) ^ 2 ≤ 100 * (n + 1) := by

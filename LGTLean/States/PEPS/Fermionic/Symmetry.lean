@@ -20,10 +20,10 @@ modes with second quantization `Λ(W)`. Suppose that, up to scalars,
 
 Then the states in a background field satisfy `Λ(W) |ψ(𝒢)⟩ = c |ψ'(φ𝒢)⟩` with
 `c = ∏_x a(x) ∏_e b(e)`, where `φ𝒢` has the value `α(𝒢(e))` on `φ e`, inverted where `φ` reverses
-`e` (`LGT.FermionicPEPS.secondQ_backgroundState`). If `W` does not mix physical and virtual modes,
-its physical part alone maps the state with the virtual modes projected out to the corresponding
-one (`LGT.FermionicPEPS.secondQ_projectedState`), and the ungauged states are the case of the
-trivial background field.
+`e` (`LGT.FermionicPEPS.IsSymmetry.secondQ_backgroundState`). If `W` does not mix physical and
+virtual modes, its physical part alone maps the state with the virtual modes projected out to the
+corresponding one (`LGT.FermionicPEPS.IsSymmetry.secondQ_projectedState`), and the ungauged states
+are the case of the trivial background field.
 
 For a reversed link the gauging operator is carried to the other end of the link, and the bond
 operator, which absorbs the same group element at both ends, moves it back. This is the step from

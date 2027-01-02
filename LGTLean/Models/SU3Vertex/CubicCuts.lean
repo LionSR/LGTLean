@@ -7,13 +7,48 @@ import LGTLean.Models.SU3Vertex.CubicBands
 import LGTLean.Net.CommutingPencil.InvariantSets
 
 /-!
-# No invariant subset of cubic modes
+# The companion of the cubic matrix mixes all eigenvectors
 
-For the stronger seventh Casimir problem in `docs/conjectures/seventh_casimir.md`,
-combine the signs in the inverse basis with the five-diagonal calculation.
-Every nonempty proper subset of the cubic modes has a nonzero matrix element
-of the companion to its complement. Thus if its off-diagonal entries are
-nonnegative, the double commutator forces them to be positive.
+For real numbers `a, b, c, d ≥ 0` (a term `s : Excess`) put `A(x) = x (x + a) (x + b)` and
+`B(x) = (n - x) (n - x + c) (n - x + d)`. Let `C = s.cubic n ζ ρ` be the tridiagonal matrix of order
+`n + 1` with the entries `C_{jj} = ζ (B(j) - A(j)) - ρ j`, `C_{j+1,j} = ζ B(j)` and
+`C_{j-1,j} = -ζ A(j)`. For `ζ = 1` and `ρ = s.rho n t = (t + 1) (w + t + 2)`,
+`w = 3 n + a + b + c + d`, the matrix `4 C` plus a constant is that of the cubic operator
+(`cubicOperator`) in the `n + 1` naive kets of a sector of a trivalent `SU(3)` vertex with `t`
+unpaired determinants.
+
+Let `y_j = p + j`, `p = (a + b - 3 n - c - d) / 6`, be the centred coordinates of the sites,
+`K = s.K n` the diagonal matrix of the `y_j`, and `H(t) = s.H n t` the matrix `C` for these `ζ, ρ`
+minus the constant term `s.scalar n t` of its diagonal as a polynomial in `y_j`. With
+`u = w + 2 t + 3` (`s.ratioGap n t`) and `β = s.bias n` let
+`J(t) = (1 + u)/2 • K H + (1 - u)/2 • H K + (u² - 1)/2 • K² + β • K` (`s.J n t`), called the
+companion of `H`.
+
+Let `V = V_n(t) = s.basis n 1 (s.rho n t)` be the matrix of the eigenvectors of `C`, in decreasing
+order of the eigenvalue and normalised by `∑ i, (-1)^i V_{ij} = (-1)^j`, and let
+`Y(t) = V⁻¹ J(t) V` be the matrix of the companion in this basis (`s.partner n t`).
+
+Main result: for `t ≥ 0` and every nonempty proper set `S` of indices there are `j ∈ S` and
+`i ∉ S` with `Y_{ij} ≠ 0` (`ManyBody.CommutingPencil.Crosses`). So no such set of eigenvectors of
+`H` spans a subspace invariant under `J`. As a consequence, if all off-diagonal entries of `Y` are
+nonnegative, they are positive: by the double commutator `[H, [H, J]] = 6 J² + …`, a zero entry
+`Y_{ij}` forces `Y_{ik} Y_{kj} = 0` for all other `k`, which gives an invariant set.
+
+Idea of the proof. The matrix `M = s.bands n t` of `CubicBands.lean` has the same off-diagonal
+entries as `J` in the eigenbasis, up to a positive factor. In the naive basis, after conjugation
+with alternating signs, it has vanishing column sums, nonpositive off-diagonal entries, and no
+zeros at distance one from the diagonal. For such a matrix a null vector with a positive entry is
+positive everywhere. Since the entry `(i, j)` of `V⁻¹` has the strict sign `(-1)^(i+j)`, the
+property passes to the eigenbasis.
+
+Motivation: the stronger question in `docs/conjectures/seventh_casimir.md`.
+
+## Main results
+
+* `LGT.SU3Vertex.Excess.bands_null` — the alternating row annihilates `M`.
+* `LGT.SU3Vertex.Excess.partner_crosses` — no proper nonempty set of eigenvectors is invariant.
+* `LGT.SU3Vertex.Excess.partner_pos_of_nonneg` — nonnegative off-diagonal entries of `Y` are
+  positive.
 -/
 
 open Matrix ManyBody.ThreeTerm ManyBody.CommutingPencil
@@ -24,7 +59,8 @@ namespace LGT.SU3Vertex.Excess
 
 variable (s : Excess) (n : ℕ) (t : ℝ)
 
-/-- Test the five bands on the alternating row, extended off the interval. -/
+/-- The row with entries `(-1)^i` annihilates the five-diagonal matrix `M = s.bands n t` from the
+left. -/
 theorem bands_null :
     (fun i : Fin (n + 1) ↦ (-1 : ℝ) ^ i.val) ᵥ* s.bands n t = 0 := by
   let z : Test := fun x ↦ (-1 : ℝ) ^ ⌊x - s.origin n⌋
@@ -75,6 +111,8 @@ private theorem bands_entry (i j : Fin (n + 1)) (hij : i ≠ j) :
 private theorem parity (i : ℕ) :
     (-1 : ℝ) ^ i * (-1 : ℝ) ^ i = 1 := by rw [← mul_pow]; simp
 
+/-- For `t ≥ 0` and `i ≠ j` the entry `(-1)^(i+j) M_{ij}` of the five-diagonal matrix is
+nonpositive, and `M_{ij} ≠ 0` if `|i - j| ≤ 2`. -/
 theorem bands_sign (ht : 0 ≤ t) (i j : Fin (n + 1)) (hij : i ≠ j) :
     (-1 : ℝ) ^ i.val * (-1 : ℝ) ^ j.val * s.bands n t i j ≤ 0 ∧
     (i.val + 1 = j.val ∨ j.val + 1 = i.val ∨ i.val + 2 = j.val ∨ j.val + 2 = i.val →
@@ -112,8 +150,9 @@ theorem bands_sign (ht : 0 ≤ t) (i j : Fin (n + 1)) (hij : i ≠ j) :
 
 variable {t}
 
-/-- No proper nonempty set of the ordered modes spans an invariant
-subspace of the companion. -/
+/-- For `t ≥ 0` every nonempty proper set `S` of indices has `j ∈ S` and `i ∉ S` with
+`Y_{ij} ≠ 0`, where `Y = s.partner n t` is the companion in the ordered eigenbasis of the cubic
+matrix. -/
 theorem partner_crosses (ht : 0 ≤ t) : Crosses (s.partner n t) := by
   let V := s.basis n 1 (s.rho n t)
   have hv : IsUnit V := s.basis_isUnit n zero_le_one (s.rho_pos n ht)
@@ -141,6 +180,8 @@ theorem partner_crosses (ht : 0 ≤ t) : Crosses (s.partner n t) := by
     hh, Matrix.add_apply, Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul, diagonal_mul,
     diagonal_apply_ne _ hij, Matrix.one_apply_ne hij, h, mul_zero, add_zero, sub_zero]
 
+/-- If `t ≥ 0` and all off-diagonal entries of `Y = s.partner n t` are nonnegative, then they are
+positive. -/
 theorem partner_pos_of_nonneg (ht : 0 ≤ t)
     (ha : ∀ i j, i ≠ j → 0 ≤ s.partner n t i j) :
     ∀ i j, i ≠ j → 0 < s.partner n t i j :=

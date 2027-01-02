@@ -61,6 +61,7 @@ def signChar : ℤˣ →* ℂˣ :=
 abbrev sign : ℤˣ →* Matrix Unit Unit ℂ :=
   AbelianFlux.charRep signChar
 
+/-- The sign representation of `u = ±1` is multiplication by `u`. -/
 @[simp]
 theorem sign_apply (u : ℤˣ) (i j : Unit) : sign u i j = ((u : ℤ) : ℂ) :=
   rfl

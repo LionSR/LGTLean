@@ -6,12 +6,33 @@ Authors: LGTLean contributors
 import LGTLean.Net.IntegerGaussian.Line
 
 /-!
-# A uniform Sobolev inequality in a rectangular box
+# The Sobolev inequality in a three-dimensional box with zero boundary values
 
-Apply the line estimate to the three directions. Two applications of
-Cauchy–Schwarz give the three-dimensional Loomis–Whitney inequality.
-The resulting bound on the sixth power uses the unnormalized counting
-measure and the Dirichlet energy.
+The box is `Sites l m n = Fin l × Fin m × Fin n`. For real functions `f, g` on the box, extended
+by zero outside, `energy f g` is the sum of `(f(y) - f(x)) (g(y) - g(x))` over the
+nearest-neighbour bonds `{x, y}` with at least one end in the box. We prove
+
+`∑_x f(x)⁶ ≤ 8⁶ (energy f f)³`,
+
+with a constant that does not depend on the side lengths.
+
+On each line parallel to an axis, `f(x)⁴` is bounded by `8` times the square roots of the energy
+on that line and of the sum of `f⁶` over that line
+(`ManyBody.IntegerGaussian.Box.fourth_le_line`). Multiplying the bounds for the three directions
+bounds `f(x)⁶` by the product of the square roots of three functions, each independent of one
+coordinate. The discrete Loomis–Whitney inequality `ManyBody.IntegerGaussian.Box.loom` sums this
+product. The result is `M² ≤ (8 Q^{1/2} M^{1/2})³` with `M = ∑ f⁶` and `Q` the energy, which is
+solved for `M`.
+
+## Main definitions
+
+* `ManyBody.IntegerGaussian.Box.Sites`: the sites of the box.
+* `ManyBody.IntegerGaussian.Box.energy`: the bilinear form of the Dirichlet Laplacian.
+
+## Main results
+
+* `ManyBody.IntegerGaussian.Box.loom`: the Loomis–Whitney inequality for finite sums.
+* `ManyBody.IntegerGaussian.Box.sobolev`: the Sobolev inequality.
 -/
 
 open Finset
@@ -25,7 +46,9 @@ section
 
 variable {X Y Z : Type*} [Fintype X] [Fintype Y] [Fintype Z]
 
-/-- Three nonnegative functions, each missing one coordinate. -/
+/-- **The Loomis–Whitney inequality for finite sums.** For nonnegative functions `a(y, z)`,
+`b(x, z)` and `c(x, y)`, the sum of `(a b c)^{1/2}` over all `(x, y, z)` is at most
+`(∑ c)^{1/2} ((∑ b) (∑ a))^{1/2}`. -/
 theorem loom (a : Y → Z → ℝ) (b : X → Z → ℝ) (c : X → Y → ℝ)
     (ha : ∀ y z, 0 ≤ a y z) (hb : ∀ x z, 0 ≤ b x z) (hc : ∀ x y, 0 ≤ c x y) :
     (∑ x, ∑ y, ∑ z, √(c x y) * (√(a y z) * √(b x z))) ≤
@@ -48,10 +71,12 @@ end
 
 variable {l m n : ℕ}
 
-/-- A rectangular array. A side may have length one. -/
+/-- The sites of the box with side lengths `l`, `m` and `n`. -/
 abbrev Sites (l m n : ℕ) := Fin l × Fin m × Fin n
 
-/-- Bilinear form of the Dirichlet Laplacian. -/
+/-- The bilinear form of the Dirichlet Laplacian on the box: the sum of
+`(f(y) - f(x)) (g(y) - g(x))` over the nearest-neighbour bonds with at least one end in the box,
+where `f` and `g` are extended by zero. -/
 def energy (f g : Sites l m n → ℝ) : ℝ :=
   (∑ y, ∑ z, line (fun x ↦ f (x, y, z)) (fun x ↦ g (x, y, z))) +
   (∑ x, ∑ z, line (fun y ↦ f (x, y, z)) (fun y ↦ g (x, y, z))) +
@@ -98,7 +123,8 @@ private theorem eliminate {Q M : ℝ} (hQ : 0 ≤ Q) (hM : 0 ≤ M)
     _ = ((8 : ℝ) ^ 2 * √Q ^ 2 * √M ^ 2) ^ 3 := by ring
     _ = _ := by rw [Real.sq_sqrt hQ, Real.sq_sqrt hM.le]; ring
 
-/-- The box Sobolev inequality with zero boundary heights. -/
+/-- **The Sobolev inequality with zero boundary values**: `∑_x f(x)⁶ ≤ 8⁶ (energy f f)³` for every
+real function `f` on a box, with no dependence on the side lengths. -/
 theorem sobolev (f : Sites l m n → ℝ) :
     ∑ i, f i ^ 6 ≤ 8 ^ 6 * energy f f ^ 3 := by
   let a y z := bound (fun x ↦ f (x, y, z))

@@ -6,12 +6,33 @@ Authors: LGTLean contributors
 import LGTLean.Reduction.PacketReturn
 
 /-!
-# Recovering the density of states from one orthonormal cell
+# The density of states from the packets of one cell
 
-The sum of the packet measures of the internal states of one cell
-gives the density of states divided by the volume of the momentum
-cube. Consequently the density of states has a null set exactly
-when every packet has that null set.
+Let `H t = e^{-ith}` be a unitary group on a Hilbert space `K`, and
+`R : LGT.OneParticleBand H M s e δ γ c C F` an isolated spectral subspace `R.space` of `h` in the
+sector `M ⊆ K` (`LGTLean/Reduction/OneParticleBand.lean`). The unitary `R.fourier` maps `R.space`
+onto `L²(𝕋^D; ℂ^Q)`, where `h` is multiplication by a Hermitian matrix `R.matrix t`, similar to
+`F t` for almost every `t`. A packet is a vector of `R.space`. Here `F = A ∘ physicalMomentum`, with
+`t ∈ 𝕋^D` read as a momentum in `[0, 2π)^D`, and `IsOrderedBlochSpectrum A E` says that the
+continuous functions `E k 0 ≥ E k 1 ≥ …` list the eigenvalues of `A k` with their multiplicities.
+
+The packets `R.cellPacket q`, `q ∈ Q`, are the vectors with constant Fourier transform `e_q`; their
+translates are an orthonormal basis of `R.space`. With `μ_x = R.packetMeasure E x` the energy
+distribution of a packet, and `blochEnergyMeasure E` the sum over the levels of the images of the
+Lebesgue measure on `[0, 2π]^D`, the file proves
+
+    ∑_q μ_{cellPacket q} = (2π)^{-D} blochEnergyMeasure E.
+
+So a set of energies is null for `blochEnergyMeasure E` exactly if it is null for all packets. For a
+holomorphic matrix the sum `∑_q limsup_t |⟪x_q, H t x_q⟫|`, `x_q = cellPacket q`, is the number of
+flat levels `hE.flatCount`: the energies that are eigenvalues at every momentum, counted with their
+least multiplicity.
+
+## Main results
+
+* `LGT.OneParticleBand.sum_cellPacket_measure`.
+* `LGT.OneParticleBand.blochEnergyMeasure_null_iff`.
+* `LGT.OneParticleBand.sum_limsup_norm_survival`.
 -/
 
 open Filter ManyBody Matrix MeasureTheory UnitAddTorus
@@ -27,8 +48,8 @@ variable {D : ℕ} {Q K : Type*} [NormedAddCommGroup K] [InnerProductSpace ℂ K
   (R : OneParticleBand H M s e δ γ c C (A ∘ physicalMomentum))
   {E : (Fin D → ℝ) → Fin (Fintype.card Q) → ℝ}
 
-/-- Sum the packet measures over one cell. Each level contributes its
-full momentum measure, with all multiplicities retained. -/
+/-- The energy distributions of the orthonormal packets of one cell add up to the density of states
+`(2π)^{-D} blochEnergyMeasure E`. -/
 theorem sum_cellPacket_measure (hE : IsOrderedBlochSpectrum A E) :
     ∑ q, R.packetMeasure E (R.cellPacket q) =
       ENNReal.ofReal ((2 * Real.pi) ^ D)⁻¹ • blochEnergyMeasure E := by
@@ -56,8 +77,8 @@ theorem sum_cellPacket_measure (hE : IsOrderedBlochSpectrum A E) :
   rw [← ENNReal.ofReal_sum_of_nonneg (fun q _ ↦ R.packetWeight_nonneg _ _ _), ht,
     ENNReal.ofReal_one]
 
-/-- A set of energies is null for all packets if and only if it is
-null for the density of states. It suffices to test one cell. -/
+/-- A set of energies has density of states zero if and only if it has probability zero in every
+packet. -/
 theorem blochEnergyMeasure_null_iff (hE : IsOrderedBlochSpectrum A E) (s : Set ℝ) :
     blochEnergyMeasure E s = 0 ↔ ∀ x : R.space, R.packetMeasure E x s = 0 := by
   refine ⟨fun h x ↦ R.packetMeasure_absolutelyContinuous hE x h, fun h ↦ ?_⟩
@@ -74,9 +95,9 @@ variable {B : (Fin D → ℂ) → Matrix Q Q ℂ}
   [CompleteSpace K]
 
 include hB in
-/-- The sum of the recurring amplitudes of one orthonormal cell is
-an integer. It counts the common energy levels with their minimum
-multiplicities over the momentum cube for periodic dispersions. -/
+/-- For a holomorphic matrix, `∑_q limsup_t |⟪x_q, H t x_q⟫|` over the orthonormal packets of one
+cell is the integer `hE.flatCount`, the number of the flat energies counted with their least
+multiplicity over the momenta. -/
 theorem sum_limsup_norm_survival :
     ∑ q, limsup (fun u : ℝ ↦ ‖⟪(S.cellPacket q : K), H u (S.cellPacket q)⟫_ℂ‖) atTop =
       (hE.flatCount : ℝ) := by

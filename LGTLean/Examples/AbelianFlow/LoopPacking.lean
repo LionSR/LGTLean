@@ -7,13 +7,38 @@ import LGTLean.Examples.AbelianFlow.Crossing
 import LGTLean.Net.SpectralFlow.Dyadic
 
 /-!
-# Amplification on a torus
+# Short-range correlated states have small overlap with the eigenspaces at zero field
 
-Pack `k` parallel loops of separation greater than the correlation range `d`. On any state,
-one of the two orientations has small expectations. In that orientation the loops give an
-orbit with exponentially small average absolute Gram entries, up to the correlation error.
-This bounds overlap with **any** zero-field eigenspace in terms of its dimension. A
-second placement uses different correlation bounds at every level of a dyadic tree.
+Let `G` be a finite abelian group. The links of the `L × L` torus are the pairs `(v, b)` of a base
+point `v ∈ ℤ_L × ℤ_L` and a direction, horizontal (`false`) or vertical (`true`). The Hilbert space
+has the orthonormal basis of all configurations `g : TorusLink L L → G`; no gauge constraint is
+imposed, and `G` is nontrivial in the main results. Let `S` be an eigenspace of the Hamiltonian at
+zero fields, `twoFieldMatrix G L 0 b J 0`, which contains only the plaquette and the vertex terms.
+The signs of the couplings are arbitrary. `ClustersAt (linkGeometry L) x d η` means
+`|⟨x, A B x⟩ - ⟨x, A x⟩ ⟨x, B x⟩| ≤ η` for all contractions `A`, `B` supported in regions at
+distance more than `d`, where the distance `linkGeometry L` of two links is the sum of the two
+cyclic distances of their base points.
+
+* If the unit vector `x` satisfies `ClustersAt (linkGeometry L) x d η`, `η ≥ 0`, and
+  `k (d + 1) ≤ L`, then for every unit vector `y ∈ S`
+
+      |⟨x, y⟩| ^ 2 ≤ dim S · ((9 / 10) ^ k + 5 η).
+
+* Let `D n` be a sequence of distances such that the correlations of `x` beyond distance `D n` are
+  at most `dyadicError n` for all `n < l`, and let twice the width of the hierarchy of level `l`
+  with the separations `D n` be at most `L` (`dyadicWidth D l`). Then
+  `|⟨x, y⟩| ^ 2 ≤ dim S · dyadicLoss l`, where `dyadicLoss l = (19 / 20) exp (-2 ^ l / 20)`.
+
+In both cases one of two families of parallel loop operators, which preserve `S`, has expectation
+values of modulus at most `4 / 5` in `x` (`exists_parallel_loops_map`). Loops at a distance larger
+than the correlation range are nearly independent, and each of them contributes a constant factor to
+the bound.
+
+## Main results
+
+* `LGT.AbelianFields.exists_parallel_loops_map`: the loop operators.
+* `LGT.AbelianFields.zeroField_overlap`: equally spaced loops.
+* `LGT.AbelianFields.zeroField_dyadic`: loops in a hierarchy of separations.
 -/
 
 open Finset Matrix ManyBody ManyBody.SpectralFlow
@@ -23,7 +48,8 @@ noncomputable section
 
 namespace LGT.AbelianDuality
 
-/-- Equally spaced points with the last gap allowed to be larger. -/
+/-- If `k (d + 1) ≤ L`, there are `k` points on the cycle `ℤ_L` with pairwise distances larger than
+`d`. -/
 theorem exists_cycle_packing {L d k : ℕ} (hk : k * (d + 1) ≤ L) :
     ∃ z : ℕ → ZMod L, ∀ i ∈ range k, ∀ j ∈ range k, i ≠ j → d < cycleDist (z i) (z j) := by
   let z := fun i : ℕ ↦ ((i * (d + 1) : ℕ) : ZMod L)
@@ -81,8 +107,11 @@ private theorem overlap_of_parallel_loops (R : ZMod L → Finset (TorusLink L L)
   refine ⟨disjoint_left.2 fun u hu hv ↦ ?_, hc _ _ h⟩
   exact (Nat.not_lt_zero d) ((h u hu u hv).trans_eq ((linkGeometry L).refl _))
 
-/-- Physical loop operators whose expectations are small in the represented state.
-The invariant space in this statement is on the physical links. -/
+/-- Let `G` be nontrivial and let `π` be a unital *-representation of the link operators on `ℂⁿ`
+with a unit vector `z`. For every eigenspace `S` at zero fields there are unitaries `U i`,
+`i ∈ ℤ_L`, preserving `S` and supported on sets `R i` of links, such that `|⟨z, π (U i) z⟩| ≤ 4 / 5`
+for all `i`, and such that links of `R i` and `R j` have distance at least the cyclic distance of
+`i` and `j`. -/
 theorem exists_parallel_loops_map [CommGroup G] [Nontrivial G] {n : Type*}
     [Fintype n] [DecidableEq n] (π : LinkMatrix G L →⋆ₐ[ℂ] Matrix n n ℂ)
     (b J E : ℝ) {z : EuclideanSpace ℂ n} (hz : ‖z‖ = 1) :
@@ -110,8 +139,9 @@ theorem exists_parallel_loops_map [CommGroup G] [Nontrivial G] {n : Type*}
     obtain ⟨_, -, rfl⟩ := mem_image.1 hv
     exact Nat.le_add_right ..
 
-/-- **Overlap with a whole eigenspace, controlled by correlation range.** For a cluster
-error `η` beyond distance `d`, take `k = ⌊L / (d+1)⌋`. No hypothesis on either coupling. -/
+/-- **Overlap and correlation range.** Let `G` be nontrivial and let the unit vector `x` have
+correlations at most `η ≥ 0` beyond distance `d`. If `k (d + 1) ≤ L`, then every unit vector `y` of
+an eigenspace `S` at zero fields satisfies `|⟨x, y⟩| ^ 2 ≤ dim S · ((9 / 10) ^ k + 5 η)`. -/
 theorem zeroField_overlap [CommGroup G] [Nontrivial G] {b J E : ℝ}
     (hx : ‖x‖ = 1) (hy : y ∈ groundSpace (twoFieldMatrix G L 0 b J 0) E)
     (hy' : ‖y‖ = 1) (hc : ClustersAt (X := fun _ ↦ G) (linkGeometry L) x d η)
@@ -122,8 +152,12 @@ theorem zeroField_overlap [CommGroup G] [Nontrivial G] {b J E : ℝ}
     exists_parallel_loops_map (StarAlgHom.id ℂ (LinkMatrix G L)) b J E hx
   exact overlap_of_parallel_loops R U hu hw hs he hd hx hy hy' hc hη hk
 
-/-- Fit the hierarchically separated supports on a semicircle. The local
-dimension is immaterial, and the operators need only preserve the chosen space. -/
+/-- Let `U i`, `i ∈ ℤ_L`, be unitaries that map a subspace `W` into itself and are supported on sets
+`R i` of links whose distances are at least the cyclic distances of the indices, and let
+`|⟨x, U i x⟩| ≤ 4 / 5` for the unit vector `x`. The links may carry arbitrary finite sets of basis
+labels. If the correlations of `x` beyond distance `D n` are at most `dyadicError n` for `n < l`,
+and `2 · dyadicWidth D l ≤ L`, then `|⟨x, y⟩| ^ 2 ≤ dim W · dyadicLoss l` for every unit vector
+`y ∈ W`. -/
 theorem dyadic_overlap_of_parallel_loops {Z : TorusLink L L → Type*}
     [∀ v, Fintype (Z v)] [∀ v, DecidableEq (Z v)]
     {W : Submodule ℂ (EuclideanSpace ℂ (Config Z))}
@@ -143,8 +177,10 @@ theorem dyadic_overlap_of_parallel_loops {Z : TorusLink L L → Type*}
   rw [cycleDist_comm, ← cycleDist_add_nat (L := L) (i : ZMod L)
     (by omega : 2 * (j - i) ≤ L), Nat.cast_sub hij, add_sub_cancel]
 
-/-- **Dyadic amplification on a semicircle.** Only the largest split needs the full
-correlation accuracy of the conclusion. -/
+/-- **Overlap bound from a hierarchy of separations.** Let `G` be nontrivial and let the unit vector
+`x` have correlations at most `dyadicError n` beyond distance `D n` for every `n < l`. If
+`2 · dyadicWidth D l ≤ L`, then every unit vector `y` of an eigenspace `S` at zero fields satisfies
+`|⟨x, y⟩| ^ 2 ≤ dim S · dyadicLoss l`. -/
 theorem zeroField_dyadic [CommGroup G] [Nontrivial G] {b J E : ℝ} {l : ℕ} {D : ℕ → ℕ}
     (hx : ‖x‖ = 1) (hy : y ∈ groundSpace (twoFieldMatrix G L 0 b J 0) E)
     (hy' : ‖y‖ = 1) (hc : ∀ n < l, ClustersAt (X := fun _ ↦ G)

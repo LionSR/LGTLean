@@ -7,12 +7,29 @@ import LGTLean.Examples.Winding.Block
 import LGTLean.Examples.Winding.Infrared
 
 /-!
-# Propagation of order by doubling the square
+# From order on one square to order on larger squares
 
-On the four corners of a square the variance with uniform mass is at
-most one eighth of the sum of the four squared edge differences. Apply
-this to the four smaller averages and use translation invariance in the
-chosen chart. The estimates on successive scales form two geometric sums.
+Let `ψ` be the normalized ground state of the transverse-field Ising model on the torus `(ℤ/L)²`
+with coupling `a > 0`, field `b > 0` and periodic or antiperiodic boundary conditions, and let
+`q(n) = blockSecondMoment ψ n` be the second moment of the average of the spins over a square of
+side `n`. For `2n ≤ L` and every integer `D ≥ 1` we prove
+
+`q(n) - q(2n) ≤ C_D / (2n) + 448 n²/L`, `C_D = 16/D + bD/(2a)`.
+
+Summing over `n, 2n, 4n, …` gives: if `q(n) ≥ d + C_D/n` and `512 (2^k n)² ≤ dL`, then
+`q(2^k n) ≥ d/2`. A lower bound for the order on one finite square thus implies order on all
+dyadic multiples up to a side of order `L^{1/2}`. The side `L` may be odd.
+
+The average over the square of side `2n` is the mean of the averages over four squares of side
+`n`. The variance of four numbers is at most one eighth of the sum of the squared differences
+along the four edges of a square, and each of these is bounded by
+`LGT.Ising.signed_average_sub_sq_le` with `r = Dn`.
+
+## Main results
+
+* `LGT.Ising.blockSecondMoment_double`, `LGT.Ising.blockSecondMoment_dyadic`: the loss in one and
+  in `k` doublings.
+* `LGT.Ising.signed_block_order`: order on larger squares.
 -/
 
 open LGT.GroupElement (sgn)
@@ -43,6 +60,8 @@ variable {i : (Fin 2 → ZMod L) → ℤ₂}
 
 include ha hb hi
 
+/-- For `0 < 2n ≤ L` and `D ≥ 1`, doubling the side of the square decreases the second moment of
+the average of the spins in the ground state by at most `(16/D + bD/(2a)) / (2n) + 448 n²/L`. -/
 theorem blockSecondMoment_double (hn : 0 < n) (hL : 2 * n ≤ L) (hD : 0 < D) :
     let ψ := (isHermitian_twistedMatrix (torusSign s) a b).eigenfunction i
     blockSecondMoment ψ n - blockSecondMoment ψ (2 * n) ≤
@@ -108,8 +127,8 @@ theorem blockSecondMoment_double (hn : 0 < n) (hL : 2 * n ≤ L) (hD : 0 < D) :
   change blockSecondMoment ψ n - blockSecondMoment ψ (2 * n) ≤ _
   linarith only [h, he₁, he₂, he₃, he₄, hE]
 
-/-- Summing the dyadic losses. The two errors are controlled by the
-smallest and largest scales, respectively. -/
+/-- For `2^k n ≤ L` and `D ≥ 1`, the second moments on the squares of sides `n` and `m = 2^k n`
+satisfy `q(n) - q(m) ≤ (16/D + bD/(2a)) (1/n - 1/m) + (448/(3L)) (m² - n²)`. -/
 theorem blockSecondMoment_dyadic (hn : 0 < n) (hD : 0 < D) (k : ℕ) (hL : 2 ^ k * n ≤ L) :
     let ψ := (isHermitian_twistedMatrix (torusSign s) a b).eigenfunction i
     blockSecondMoment ψ n - blockSecondMoment ψ (2 ^ k * n) ≤
@@ -137,9 +156,9 @@ theorem blockSecondMoment_dyadic (hn : 0 < n) (hD : 0 < D) (k : ℕ) (hL : 2 ^ k
     unfold m at h₃ h₂ ⊢
     linarith only [h₁, h₂, h₃]
 
-/-- **From order on one square to order on growing squares.** The input
-at side n, the lower bound on n and the upper bound on the final side
-are all explicit. There is no parity assumption on the torus. -/
+/-- Let `a, b > 0`, `n, D ≥ 1`. If the second moment on the square of side `n` is at least
+`d + (16/D + bD/(2a))/n` and `512 (2^k n)² ≤ dL`, then the second moment on the square of side
+`2^k n` is at least `d/2`. The signs at the seams and the parity of `L` are arbitrary. -/
 theorem signed_block_order (hn : 0 < n) (hD : 0 < D)
     (hbase : d + (16 / (D : ℝ) + b * D / (2 * a)) / n ≤ blockSecondMoment
       ((isHermitian_twistedMatrix (torusSign s) a b).eigenfunction i) n)

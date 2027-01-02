@@ -16,7 +16,9 @@ noncomputable section
 
 namespace LGT.QubitField
 
-/-- The angle: half of the direction of the field. -/
+/-- For all real `a` and `h` there are `c` and `s` with `c² + s² = 1`, `h = √(a² + h²) (c² - s²)`
+and `a = √(a² + h²) · 2 c s`. One takes the cosine and the sine of half the argument of
+`h + i a`. -/
 theorem exists_rotation (a h : ℝ) : ∃ c s : ℝ, c ^ 2 + s ^ 2 = 1 ∧
     h = √(a ^ 2 + h ^ 2) * (c ^ 2 - s ^ 2) ∧ a = √(a ^ 2 + h ^ 2) * (2 * c * s) := by
   set z : ℂ := ⟨h, a⟩ with hz

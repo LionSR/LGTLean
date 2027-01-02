@@ -10,17 +10,33 @@ import LGTLean.Gauge.Sublattice
 import LGTLean.Net.HeatBathBarrier
 
 /-!
-# Routing auxiliary phase updates through physical paths
+# Replacing auxiliary links by paths for densities of phases
 
-Give each auxiliary link a path in the physical lattice. Multiplying
-along the path with the signs of its flow preserves the prescribed
-divergences. The original link variables are still present, so projection
-to the physical lattice also preserves the reference Haar law.
+Let `Λ` and `Γ` be finite graphs on the same vertices with phases in `U(1)` on their links, and let
+`p f` be a path in `Λ` between the ends of each link `f` of `Γ`. The map `routePhase p` sends a
+configuration `x` of `Γ` to `e ↦ ∏_f (x f)^{flow of p f through e}` and preserves the phases
+`φ v = Q v ∏ x_out / ∏ x_in` at the vertices. Applied to `Λ.sum Γ`, which has the links of both
+graphs, with the links of `Λ` kept, it maps the product of Haar measures to the product of Haar
+measures, and the density `∏_v w (φ v)` of the sum to that of `Λ`. So the inequality
+`Ent F ≤ K ∑_i E Ent_{D i} F` (`BlockEntropy`) for `Λ.sum Γ` implies the same inequality for `Λ`,
+with each set `D i` replaced by the links of the paths of its elements. Connected sets remain
+connected.
 
-Connected patches project to connected patches, with size controlled by
-route length and overlap by congestion. Thus a block entropy inequality
-on the larger system can be used on the original one, including for
-densities that depend on the full configuration.
+This is applied to a chain: if the vertices are numbered such that consecutive ones are joined by
+paths of length at most three, and no link is in more than two of them (`SpanningOrder`), then
+`Γ = O.chain` joins consecutive vertices, and the sizes of the sets and the number of sets
+containing a link grow by at most the factor three.
+
+## Main definitions
+
+* `LGT.Lattice.routePhase`, `LGT.Lattice.routed`, `LGT.Lattice.SpanningOrder.chain`,
+  `LGT.Lattice.SpanningOrder.augmented`.
+
+## Main results
+
+* `LGT.Lattice.phaseField_routePhase`, `LGT.Lattice.mean_routePhase`,
+  `LGT.Lattice.blockEntropy_routePhase`.
+* `LGT.Lattice.SpanningOrder.transfer`.
 -/
 
 noncomputable section
@@ -59,19 +75,22 @@ theorem along (p : Λ.Path x y) (hp : p.links ⊆ T) {e : E} (he : e ∈ p.links
 
 end Linked
 
-/-- Links used to realize a set of updates. -/
+/-- The links of the paths `p f` with `f ∈ B`. -/
 def routed (p : ∀ e, Λ.Path (Γ.src e) (Γ.dst e)) (B : Finset F) : Finset E :=
   B.biUnion fun e ↦ (p e).links
 
 theorem links_subset_routed (p : ∀ e, Λ.Path (Γ.src e) (Γ.dst e)) {f : F} (hf : f ∈ B) :
     (p f).links ⊆ routed p B := fun _ he ↦ mem_biUnion.mpr ⟨f, hf, he⟩
 
+/-- If the paths have length at most `k`, their union over `B` has at most `|B| k` links. -/
 theorem card_routed_le (p : ∀ e, Λ.Path (Γ.src e) (Γ.dst e)) {k : ℕ}
     (hk : ∀ f ∈ B, (p f).length ≤ k) : #(routed p B) ≤ #B * k := by
   refine card_biUnion_le.trans ((sum_le_sum fun f hf ↦
     (p f).card_links_le_length.trans (hk f hf)).trans ?_)
   rw [sum_const, smul_eq_mul]
 
+/-- If each link is in at most `k` of the paths and each `f` in at most `d` of the sets `D i`, then
+each link is in at most `k d` of the sets `routed p (D i)`. -/
 theorem overlap_routed_le [Fintype F] [DecidableEq F] {ι : Type*}
     (p : ∀ e, Λ.Path (Γ.src e) (Γ.dst e)) {I : Finset ι} {D : ι → Finset F} {k d : ℕ}
     (hp : ∀ e, #{f | e ∈ (p f).links} ≤ k) (hd : ∀ f, #{i ∈ I | f ∈ D i} ≤ d) (e : E) :
@@ -89,6 +108,7 @@ theorem overlap_routed_le [Fintype F] [DecidableEq F] {ι : Type*}
 
 variable [DecidableEq F]
 
+/-- Vertices connected in `B` are connected by the links of the corresponding paths. -/
 theorem Linked.routed_path (h : Γ.Linked B x y) (p : ∀ e, Λ.Path (Γ.src e) (Γ.dst e)) :
     Λ.Linked (routed p B) x y := by
   obtain ⟨q, hq⟩ := h
@@ -105,7 +125,8 @@ theorem Linked.routed_path (h : Γ.Linked B x y) (p : ∀ e, Λ.Path (Γ.src e) 
 
 variable [DecidableEq V]
 
-/-- Include any intermediate vertices of the physical paths. -/
+/-- If `B` connects the vertices of `S`, the links of its paths connect `S` together with all
+vertices on these paths. -/
 theorem Patch.routed_patch (h : Γ.Patch S B) (p : ∀ e, Λ.Path (Γ.src e) (Γ.dst e)) :
     Λ.Patch (S ∪ Λ.endpoints (routed p B)) (routed p B) := by
   let U := routed p B
@@ -135,7 +156,9 @@ section Transport
 
 variable [DecidableEq E] [Fintype F]
 
-/-- Push the link phases forward by the integer flows of the paths. -/
+/-- The continuous map from the phases on the links of `Γ` to phases on the links of `Λ` that
+multiplies, at each link `e`, the phases `x f` with the exponents given by the flow of `p f` through
+`e`. -/
 def routePhase (p : ∀ f, Λ.Path (Γ.src f) (Γ.dst f)) : C(F → Circle, E → Circle) where
   toFun x := ∏ f, fun e ↦ x f ^ (p f).flow e
   continuous_toFun := by
@@ -146,6 +169,7 @@ theorem routePhase_apply (p : ∀ f, Λ.Path (Γ.src f) (Γ.dst f)) (x : F → C
     routePhase p x e = ∏ f, x f ^ (p f).flow e := by
   simp [routePhase]
 
+/-- The value at `e` does not depend on the links `f ∈ B` if `e` is on none of the paths of `B`. -/
 theorem routePhase_local (p : ∀ f, Λ.Path (Γ.src f) (Γ.dst f)) (x y : F → Circle)
     (h : ∀ f ∉ B, x f = y f) (e : E) (he : e ∉ routed p B) :
     routePhase p x e = routePhase p y e := by
@@ -167,7 +191,7 @@ private theorem divergence_path_power (p : Λ.Path x y) (a : Circle) (v : V) :
     one_smul, zero_smul]
   simp [apply_ite Additive.toMul]
 
-/-- Conservation of all phase observables under routing. -/
+/-- The phases at the vertices are preserved by `routePhase`. -/
 theorem phaseField_routePhase (p : ∀ f, Λ.Path (Γ.src f) (Γ.dst f))
     (Q : V → Circle) (x : F → Circle) :
     Λ.phaseField Q (routePhase p x) = Γ.phaseField Q x := by
@@ -177,8 +201,8 @@ theorem phaseField_routePhase (p : ∀ f, Λ.Path (Γ.src f) (Γ.dst f))
 
 end Transport
 
-/-- Realize every original link by itself, and each auxiliary link
-by the specified physical path. -/
+/-- The paths for the links of `Λ.sum Γ`: a link of `Λ` is replaced by itself and a link `f` of `Γ`
+by the path `p f`. -/
 def extendedRoutes (p : ∀ f, Λ.Path (Γ.src f) (Γ.dst f)) :
     ∀ z, Λ.Path ((Λ.sum Γ).src z) ((Λ.sum Γ).dst z)
   | .inl e => .forward e (.nil _)
@@ -208,7 +232,9 @@ private theorem routePhase_slice (x : E ⊕ F → Circle) (y : E → Circle) :
 
 variable (ν : Measure Circle) [ν.IsHaarMeasure] [IsProbabilityMeasure ν]
 
-/-- The raw links alone provide the full Haar law. -/
+/-- For the paths `extendedRoutes p`, the map `routePhase` sends the product of Haar measures on the
+links of `Λ.sum Γ` to that on the links of `Λ`. The factors of the links of `Λ` alone suffice for
+this. -/
 theorem mean_routePhase (f : C(E → Circle, ℝ)) :
     mean (fun _ ↦ ν) (f.comp (routePhase (extendedRoutes p))) = mean (fun _ ↦ ν) f := by
   classical
@@ -223,8 +249,8 @@ theorem mean_routePhase (f : C(E → Circle, ℝ)) :
   rw [← mean_resample _ A, he, map_smul]
   simp [mean]
 
-/-- Project any entropy factorization from the augmented graph to
-physical patches made from the paths of its updated links. -/
+/-- If the density on `Λ.sum Γ` satisfies `BlockEntropy` for the sets `D i` with the constant `K`,
+then the density on `Λ` satisfies it for the links of the paths of `D i`, with the same constant. -/
 theorem blockEntropy_routePhase [DecidableEq V] [Fintype V] [DecidableEq F]
     {ι : Type*} {I : Finset ι} {D : ι → Finset (E ⊕ F)} {K : ℝ}
     {Q : V → Circle} {a : C(Circle, ℝ)} {w : Circle → ℝ} {β B : ℝ}
@@ -250,7 +276,8 @@ variable [DecidableEq V] [Fintype V] [Fintype F]
   (ν : Measure Circle) [ν.IsHaarMeasure] [IsProbabilityMeasure ν]
   {a : C(Circle, ℝ)} {w : Circle → ℝ} {β b : ℝ}
 
-/-- The integral depends on the background only through its product. -/
+/-- On a connected graph the integral of `∏_v w (φ v)` depends on the phases `Q v` only through
+their product. -/
 theorem mean_phase_eq (p : ∀ v, Γ.Path v x) (hw : PhaseBounds a w β b)
     {Q R : V → Circle} (h : ∏ v, Q v = ∏ v, R v) :
     mean (fun _ ↦ ν) (hw.density Γ Q).val = mean (fun _ ↦ ν) (hw.density Γ R).val := by
@@ -264,8 +291,9 @@ theorem mean_phase_eq (p : ∀ v, Γ.Path v x) (hw : PhaseBounds a w β b)
 
 variable [DecidableEq E] [Fintype E]
 
-/-- Integrating the links of a connected spanning subgraph removes all
-dependence on the remaining links. -/
+/-- If the links `j f` of `Λ` form a connected graph `Γ` on all vertices, the average of the density
+of `Λ` over these links does not depend on the other links; it is the integral of the density of
+`Γ`. -/
 theorem resample_spanning {j : F ↪ E}
     (h : Λ.Subgraph Γ (Function.Embedding.refl V) j) (p : ∀ v, Γ.Path v x)
     (Q : V → Circle) (hw : PhaseBounds a w β b) (z : E → Circle) :
@@ -284,11 +312,11 @@ namespace SpanningOrder
 
 variable [Fintype V] [DecidableEq E] (O : Λ.SpanningOrder)
 
-/-- The auxiliary chain, with the closing path omitted. -/
+/-- The chain of the numbered vertices, with a link from each vertex to the next. -/
 def chain : Lattice V (Fin (Fintype.card V - 1)) :=
   ⟨fun i ↦ O.vertex i.val, fun i ↦ O.vertex (i.val + 1)⟩
 
-/-- The augmented lattice keeps every physical link. -/
+/-- The lattice with the links of `Λ` and of the chain. -/
 abbrev augmented := Λ.sum O.chain
 
 private def back : ∀ k : ℕ, k < Fintype.card V → O.chain.Path (O.vertex k) (O.vertex 0)
@@ -296,13 +324,15 @@ private def back : ∀ k : ℕ, k < Fintype.card V → O.chain.Path (O.vertex k)
   | k + 1, h => .backward (⟨k, by omega⟩ : Fin (Fintype.card V - 1))
       (back k (by omega))
 
+/-- The path in the chain from the vertex `v` to the first vertex. -/
 def chainPath (v : V) : O.chain.Path v (O.vertex 0) :=
   (O.back (O.rank v) (O.lt v)).cast (O.vertex_rank v) rfl
 
-/-- The physical realization of every augmented link. -/
+/-- The paths in `Λ` for all links of the augmented lattice. -/
 def paths : ∀ z, Λ.Path (O.augmented.src z) (O.augmented.dst z) :=
   extendedRoutes (Γ := O.chain) O.step
 
+/-- These paths have length at most three. -/
 theorem path_length (z) : (O.paths z).length ≤ 3 := by
   cases z with
   | inl e => exact (by decide : 1 ≤ 3)
@@ -310,6 +340,7 @@ theorem path_length (z) : (O.paths z).length ≤ 3 := by
 
 variable [Fintype E]
 
+/-- Each link of `Λ` is in at most three of these paths. -/
 theorem path_load (e : E) : #{z | e ∈ (O.paths z).links} ≤ 3 := by
   rw [card_filter, Fintype.sum_sum_type]
   have he : (∑ i : E, if e ∈ (O.paths (.inl i)).links then 1 else 0 : ℕ) = 1 := by
@@ -322,7 +353,8 @@ theorem path_load (e : E) : #{z | e ∈ (O.paths z).links} ≤ 3 := by
 variable [DecidableEq V] {a : C(Circle, ℝ)} {w : Circle → ℝ} {β b : ℝ}
   (ν : Measure Circle) [ν.IsHaarMeasure] [IsProbabilityMeasure ν]
 
-/-- In the auxiliary system the raw configuration has a flat marginal. -/
+/-- For the density on the augmented lattice, the average over the links of the chain does not
+depend on the links of `Λ`. -/
 theorem flat (Q : V → Circle) (hw : PhaseBounds a w β b)
     (A : Finset (E ⊕ Fin (Fintype.card V - 1))) :
     Off A (resample (fun _ ↦ ν) (univ.image Sum.inr)
@@ -335,8 +367,11 @@ theorem flat (Q : V → Circle) (hw : PhaseBounds a w β b)
   exact (resample_spanning ν h O.chainPath Q hw x).trans
     (resample_spanning ν h O.chainPath Q hw y).symm
 
-/-- Project the entire family with simultaneous control of patch size,
-connectivity and overlap, independently of the physical graph size. -/
+/-- **From the augmented lattice to `Λ`.** Let the density on the augmented lattice satisfy
+`BlockEntropy` with the constant `K` for sets `D i`, each link being in at most `d` of them, where
+`D i` has at most `M` links and connects at least `k` and at most `N` vertices. Then the density on
+`Λ` satisfies it with the same constant for sets of at most `3M` links that connect at least `k` and
+at most `N + 6M` vertices, each link being in at most `3d` of them. -/
 theorem transfer {ι : Type*} {I : Finset ι}
     {D : ι → Finset (E ⊕ Fin (Fintype.card V - 1))} {K : ℝ} {d k N M : ℕ}
     {Q : V → Circle} {hw : PhaseBounds a w β b} (hK : 0 ≤ K)

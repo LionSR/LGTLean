@@ -7,11 +7,27 @@ import LGTLean.Net.Wiring.Diagram
 import Mathlib.Data.Fintype.Sum
 
 /-!
-# Prepend a partition of the wires to a circuit graph
+# Adding a first layer to the wiring graph of a circuit
 
-Each new node consumes its input ends and sends one segment to the
-next layer for each such end. The number of ports at all old nodes
-is unchanged.
+Let `d` be a wiring graph on the wires `V` (`QuantumCircuit.Wiring.Diagram`), with an input node
+for every wire, and let `f : V → A` be surjective. The fibers of `f` are the gates of a further
+layer applied before the circuit; a wire on which no gate acts is a fiber of its own. The graph
+`d.prepend hf` has the nodes `A` in addition to those of `d`, and for every wire `v` a new edge
+from `f v` to the old input node of `v`. The wire `v` now enters at `f v`.
+
+A labeling of the new graph splits the edges of `d` that it split before and the new edges of the
+wires whose new and old input nodes have different labels. The degrees of the old nodes do not
+change, and a new node has twice as many ends as its gate has wires. If `|V| = |A| + n`, the
+number `w` with `(edges) + |V| = (nodes) + w` grows by `n`.
+
+## Main definitions
+
+* `QuantumCircuit.Wiring.Diagram.prepend`.
+
+## Main results
+
+* `QuantumCircuit.Wiring.Diagram.splits_prepend`: the number of split edges.
+* `QuantumCircuit.Wiring.Diagram.Budget.prepend`: the count of nodes, edges and degrees.
 -/
 
 open Finset
@@ -23,7 +39,8 @@ namespace QuantumCircuit.Wiring.Diagram
 variable {V A : Type} [Fintype V] [DecidableEq V] [Fintype A] [DecidableEq A]
   (d : Diagram V) {f : V → A} (hf : Function.Surjective f)
 
-/-- Add a layer whose gates are the parts of a partition. -/
+/-- The graph `d` with a new node for every `a : A` and a new edge, for every wire `v`, from the
+node `f v` to the former input node of `v`. -/
 abbrev prepend (d : Diagram V) {f : V → A} (hf : Function.Surjective f) : Diagram V where
   Node := A ⊕ d.Node
   Edge := V ⊕ d.Edge
@@ -38,7 +55,8 @@ abbrev prepend (d : Diagram V) {f : V → A} (hf : Function.Surjective f) : Diag
       exact (he (.inl v)).trans (hh _)
     exact hh n
 
-/-- Crossing edges consist of old crossings and the wires that must switch sides. -/
+/-- A labeling of the new graph splits the old edges that its restriction splits, and one new edge
+for each wire whose new and old input nodes have different labels. -/
 theorem splits_prepend (p : A ⊕ d.Node → Bool) :
     splits (d.prepend hf).ends p =
       (univ.filter (fun v ↦ p (.inl (f v)) ≠ p (.inr (d.input v)))).card +
@@ -49,12 +67,14 @@ theorem splits_prepend (p : A ⊕ d.Node → Bool) :
   change (∑ v, if p (.inl (f v)) = p (.inr (d.input v)) then 0 else 1) = _
   simp only [← ite_not (p _ = p _) 1 0, sum_boole, Nat.cast_id]
 
+/-- Old nodes keep their degree: an input wire is replaced by the end of an edge. -/
 theorem degree_old (n : d.Node) :
     (d.prepend hf).degree (Sum.inr n) = d.degree n := by
   simp only [degree, load, prepend, Fintype.sum_sum_type, Sum.elim_inl, Sum.elim_inr,
     Sum.inr.injEq, reduceCtorEq, ↓reduceIte, sum_const_zero, zero_add, add_zero]
   omega
 
+/-- The degree of a new node is twice the number of its wires. -/
 theorem degree_new (a : A) :
     (d.prepend hf).degree (Sum.inl a) = 2 * load f a := by
   simp only [degree, load, prepend, Fintype.sum_sum_type, Sum.elim_inl, Sum.elim_inr,
@@ -62,6 +82,8 @@ theorem degree_new (a : A) :
 
 variable {d} {a w n : ℕ}
 
+/-- If `d.Budget a w`, `|V| = |A| + n` and every fiber of `f` has at most `a` elements, then the
+new graph satisfies `Budget a (n + w)`. -/
 theorem Budget.prepend (h : d.Budget a w) (he : Fintype.card V = Fintype.card A + n)
     (hc : ∀ i, load f i ≤ a) :
     (d.prepend hf).Budget a (n + w) := by

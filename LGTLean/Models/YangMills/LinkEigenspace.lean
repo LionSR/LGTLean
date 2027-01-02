@@ -9,13 +9,31 @@ import LGTLean.Realization.ConfigurationValue
 import LGTLean.Realization.EigenProducts
 
 /-!
-# Specifying the electric energy on every link of a string
+# Vectors with a given electric energy on every link
 
-The joint eigenspace in this file fixes the energy on each link,
-before imposing Gauss' law. The prescription can be tested on
-products of functions. It yields the energy for arbitrary
-link-dependent couplings, as well as the usual common coupling
-of arXiv:1503.02312v2, lines 1127–1157.
+*Setting.* For a compact group `G` with the defining representation `D` the states are the vectors
+of `(⨂_v MM v) ⊗ (⨂_e Space D)`: static matter at the vertices and representative functions on the
+links. Such a vector `ψ` has at a configuration `u : E → G` the value `value u ψ` in the matter
+space. The gauge-invariant vectors are `(system Λ matter).physical`, and `casimir T` is the electric
+energy `E²` of a link (`Models/YangMills/Defs.lean`).
+
+For an operator `K` on the functions of one link, in the applications `E²`,
+`linkEigenspace Λ matter K ξ` is the space of the vectors with `K_e ψ = ξ_e ψ` for every link `e`.
+Gauge invariance is not imposed. On this space the electric Hamiltonian `∑_e w_e K_e` is the number
+`∑_e w_e ξ_e` for arbitrary link-dependent couplings `w`, in particular for the common coupling of
+arXiv:1503.02312v2, lines 1127–1157. If `ξ_e = c` on a set `s` of links and `0` elsewhere, the
+energy is `c ∑_{e ∈ s} w_e`. If `K 1 = 0`, such vectors are obtained from the sums of products of
+eigenfunctions of `K` with the eigenvalue `c` on the links of `s` (`eigenProducts`).
+
+## Main definitions
+
+* `LGT.YangMills.linkEigenspace`: the joint eigenspace.
+
+## Main results
+
+* `LGT.YangMills.electric_of_mem_linkEigenspace`, `LGT.YangMills.electric_of_mem_linkEigenspace_on`:
+  the electric energy.
+* `LGT.YangMills.exists_mem_linkEigenspace`: a vector with given values and link energies.
 -/
 
 open Matrix ManyBody LGT.RepFunctions
@@ -34,7 +52,8 @@ variable {V : Type*} [DecidableEq V] [DecidableEq E] {Λ : Lattice V E}
   {ψ : (⨂[ℂ] v, MM v) ⊗[ℂ] (⨂[ℂ] _ : E, Space D)}
   {s : Finset E}
 
-/-- The joint eigenspace with prescribed eigenvalue on each link. -/
+/-- The vectors `ψ` with `K_e ψ = ξ e • ψ` for every link `e`, where `K_e` is the operator `K`
+acting on the link `e`. -/
 def linkEigenspace (Λ : Lattice V E) (matter : ∀ v, Matter D (Module.End ℂ (MM v)))
     (K : Module.End ℂ (Space D)) (ξ : E → ℂ) :
     Submodule ℂ ((⨂[ℂ] v, MM v) ⊗[ℂ] (⨂[ℂ] _ : E, Space D)) where
@@ -48,7 +67,8 @@ theorem mem_linkEigenspace_iff {ξ : E → ℂ} : ψ ∈ linkEigenspace Λ matte
 
 variable [Fintype E]
 
-/-- Every weighted electric sum has the specified eigenvalue. -/
+/-- On the joint eigenspace with the eigenvalues `ξ` the operator `∑_e w_e K_e` has the eigenvalue
+`∑_e w_e ξ_e`. -/
 theorem electric_of_mem_linkEigenspace {ξ : E → ℂ}
     (hψ : ψ ∈ linkEigenspace Λ matter K ξ) (w : E → ℂ) :
     (system Λ matter).electric (fun e ↦ w e • K) ψ = (∑ e, w e * ξ e) • ψ := by
@@ -56,17 +76,18 @@ theorem electric_of_mem_linkEigenspace {ξ : E → ℂ}
   exact Finset.sum_congr rfl fun e _ ↦ by
     rw [map_smul, LinearMap.smul_apply, mem_linkEigenspace_iff.mp hψ e, smul_smul]
 
-/-- If the occupied links are precisely `s` and carry a common
-Casimir, only the sum of their weights matters. -/
+/-- If `K_e ψ = c ψ` for the links of `s` and `K_e ψ = 0` for all others, then
+`∑_e w_e K_e ψ = (∑_{e ∈ s} w_e) c ψ`. -/
 theorem electric_of_mem_linkEigenspace_on
     (hψ : ψ ∈ linkEigenspace Λ matter K (fun e ↦ if e ∈ s then c else 0)) (w : E → ℂ) :
     (system Λ matter).electric (fun e ↦ w e • K) ψ = ((∑ e ∈ s, w e) * c) • ψ := by
   rw [electric_of_mem_linkEigenspace hψ, Finset.sum_mul]
   simp only [mul_ite_zero, ← Finset.sum_filter, Finset.filter_mem_eq_inter, Finset.univ_inter]
 
-/-- Lift a sum of products to the original link space with the
-chosen matter vector. Both its value at every configuration and
-every link energy are prescribed. -/
+/-- Let `K 1 = 0` and let `F` be a linear combination of products of eigenfunctions of `K` with the
+eigenvalue `c` on the links of `s`. For every product vector `m₀` of the matter there is a vector of
+the joint eigenspace, with the eigenvalue `c` on `s` and `0` elsewhere, whose value at every
+configuration `u` is `F u • m₀`. -/
 theorem exists_mem_linkEigenspace (Λ : Lattice V E)
     (matter : ∀ v, Matter D (Module.End ℂ (MM v))) (m₀ : ∀ v, MM v)
     (hK : K 1 = 0) {F : (E → G) → ℂ} (hF : F ∈ eigenProducts K c s) :

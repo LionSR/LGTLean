@@ -7,13 +7,19 @@ import LGTLean.Net.IncidentPairs
 import LGTLean.Net.AffineGram
 
 /-!
-# Gram reduction on pairs
+# The Gram matrix of pair sums
 
-For an amplitude `u` on each of `n` endpoints, form a rectangular
-matrix with two entries per unordered pair, equal to the amplitudes
-at the opposite endpoints. The second entry can be taken with either
-sign. Its right Gram matrix is diagonal plus rank one, and in the
-antisymmetric case even the diagonal is scalar.
+Let `I` be a finite linearly ordered set, `u : I → ℂ` and `s = ±1`. The matrix
+`F = ManyBody.pairFactor s u` has a row for every pair `q = (i, j)` with `i < j`
+(`ManyBody.PairIndex I`). This row has the entry `u j` at `i`, the entry `s u i` at `j`, and zeros
+elsewhere. For `s = -1` and up to a sign it is the matrix of `v ↦ u ∧ v`, and for `s = 1` and
+`u = 1` it is the incidence matrix of the complete graph. Then
+
+`Fᴴ F = diag (‖u‖² - (1 + s) |u i|²) + s u uᴴ`,
+
+a diagonal matrix plus a matrix of rank one (`ManyBody.pairFactor_gram`). For `s = -1` it is
+`‖u‖² - u uᴴ`. So the nonzero eigenvalues of the `n (n - 1) / 2`-dimensional matrix `F Fᴴ` are those
+of an `n × n` matrix.
 -/
 
 open Matrix Finset
@@ -24,11 +30,13 @@ namespace ManyBody
 
 variable {I : Type*} [Fintype I] [LinearOrder I]
 
-/-- Ordered representatives of the unordered pairs of distinct elements. -/
+/-- The unordered pairs of distinct elements of `I`, represented by the pairs `(i, j)` with
+`i < j`. -/
 abbrev PairIndex (I : Type*) [LinearOrder I] := {p : I × I // p.1 < p.2}
 
 omit [Fintype I] in
-/-- Pair sums (`s = 1`) and exterior multiplication up to sign (`s = -1`). -/
+/-- The matrix whose row at the pair `(i, j)`, `i < j`, is `u j` at `i`, `s u i` at `j` and zero
+elsewhere. -/
 def pairFactor (s : ℂ) (u : I → ℂ) : Matrix (PairIndex I) I ℂ := Matrix.of fun q i ↦
   (if i = q.val.1 then u q.val.2 else 0) + if i = q.val.2 then s * u q.val.1 else 0
 
@@ -64,8 +72,8 @@ private theorem pair_product {s : ℂ} (hs : s = 1 ∨ s = -1) (u : I → ℂ)
         · simp [hi, hj, hj', Ne.symm hj]
     · simp [hi, hi']
 
-/-- **Compression to a diagonal plus rank one**. For `s = -1`, the
-right side is the scalar `‖u‖²` times the identity minus `u u†`. -/
+/-- **The Gram matrix of `F = pairFactor s u`** for `s = ±1`:
+`Fᴴ F = diag (‖u‖² - (1 + s) |u i|²) + s u uᴴ`. For `s = -1` this is `‖u‖² - u uᴴ`. -/
 theorem pairFactor_gram {s : ℂ} (hs : s = 1 ∨ s = -1) (u : I → ℂ) :
     (pairFactor s u)ᴴ * pairFactor s u =
       diagonal (fun i ↦ (normSqSum u : ℂ) - (1 + s) * ((‖u i‖ ^ 2 : ℝ) : ℂ)) +

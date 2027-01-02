@@ -6,12 +6,35 @@ Authors: LGTLean contributors
 import LGTLean.Models.YangMills.GlueballInfiniteMatrix
 
 /-!
-# The change in the sum of energies in the thermodynamic limit
+# The sum of the glueball energies at a momentum as a limit from tori
 
-At two different momenta the limiting matrices can require different
-changes of basis on every torus. Taking traces removes both changes of
-basis. Subtracting the traces then eliminates the ground energy before
-passing to the limit.
+*Setting.* On the torus `(ℤ/L)^D` let `H = a ∑_e E_e² + ∑_p (β tr U_p + h.c.)`, for a compact gauge
+group, act on the square-summable functions of the labels of the links, for an eigenbasis of `E²` on
+one link with the gap `c` (`IsLinkBasis`). `IsLinkBasis.IsCovariantBand` (`GlueballDispersion.lean`)
+describes the lowest levels at strong coupling: a vacuum `Ψ_0` of energy `E_0`; orthonormal
+gauge-invariant eigenvectors `Ψ_1, …, Ψ_m`, the band of one glueball, with
+`|E_k - E_0 - 4 a c| ≤ K θ`; no other gauge-invariant state below `E_0 + (1 - K θ / a) a (4 c + g)`;
+and an orthonormal basis `Φ_{x,q}` of the band, permuted by the translations, in which `H` has the
+matrix `t`. The index `q ∈ Q` gives the plane and the orientation of a plaquette, and
+`t(k) = blochMatrix t k` is the `Q × Q` matrix of `H` at the momentum `k`.
+
+In infinite volume the glueball has the matrix `M(k)` (`IsLinkBasis.IsInfiniteBlochMatrix`): it is
+holomorphic in a strip, `2π`-periodic, and, up to similarity, the limit of `t(k) - E_0` on large
+tori. Its eigenvalues at real `k`, with multiplicity, are `F k 0 ≥ F k 1 ≥ …`
+(`IsOrderedBlochSpectrum`).
+
+For bands on tori of periods tending to infinity and every real `k` there are momenta `k_i` of the
+tori with `k_i → k` and
+
+  `tr t(k_i) - tr t(0) → tr M(k) - tr M(0)`.
+
+The matrices converge only after changes of basis that depend on the torus and on the momentum. The
+trace does not depend on the basis, and the difference of two traces does not contain the vacuum
+energy.
+
+## Main results
+
+* `LGT.YangMills.IsLinkBasis.IsInfiniteBlochMatrix.exists_tendsto_trace_sub`: the limit above.
 -/
 
 open Filter Topology
@@ -38,9 +61,8 @@ variable {G : Type*} [Group G] {n : Type*} [Fintype n] [DecidableEq n] {D₀ : G
   {Q : Type*} [Fintype Q] [DecidableEq Q] {dir : Q → Plane D} {ori : Q → Bool}
   {β : ℂ} {a θ K g K' : ℝ} {M : (Fin D → ℂ) → Matrix Q Q ℂ}
 
-/-- **Trace dispersion as a limit of physical trace differences.** For
-any family of bands with periods tending to infinity the momenta can
-be chosen from the respective reciprocal lattices. -/
+/-- For periods `P_i → ∞`, `P_i ≥ 5`, and every real `k` there are momenta `k_i → k` of the tori
+such that `Re tr t_i(k_i) - Re tr t_i(0)` converges to `Re tr M(k) - Re tr M(0)`. -/
 theorem IsLinkBasis.IsInfiniteBlochMatrix.exists_tendsto_trace_sub
     (hM : hb.IsInfiniteBlochMatrix dir ori β a θ K g K' M)
     {I : Type*} {l : Filter I} {P : I → ℕ}

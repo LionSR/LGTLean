@@ -8,12 +8,41 @@ import LGTLean.Net.SpectralFlow.AdaptiveCircuit
 import LGTLean.Net.SpectralFlow.ThreeColours
 
 /-!
-# Three layers on the original torus links
+# Three circuit layers for the spectral flow on the torus
 
-There are two wires per base point. A step of range r in the comparison theorem
-requires blocks of diameter at most 44r, measured in the torus one-norm. The number
-of blocks is at most three times the square of floor(L/(16r)). If the entire system
-fits in one block, implement the exact transport with a single gate.
+Let `G` be a finite abelian group. The links of the `L × L` torus are the pairs `(v, b)` of a base
+point `v ∈ ℤ_L × ℤ_L` and a direction, horizontal (`false`) or vertical (`true`). The Hilbert space
+has the orthonormal basis of all configurations `g : TorusLink L L → G`; no gauge constraint is
+imposed; in this file the group structure of `G` is not used. The distance of two links is the sum
+of the two cyclic distances of their base points (`linkGeometry L`). The gates are arbitrary
+unitaries on sets of links of diameter at most `t`, each of cost one (`linkBlocks L t`).
+
+For Hermitian matrices `H t`, a direction `F`, a filter index `p` and a bandwidth `s`,
+`IsTransport p s H F U` says that the unitary `U` is a limit, along uniform subdivisions of `[0, 1]`
+with mesh tending to zero, of the ordered products of the exponentials `exp (i δ K_t)`. Here
+`K_t = generator p s (H t) F` is the filtered generator of the spectral flow. Assume that `F` and
+the `H t`, `0 ≤ t < 1`, are sums of terms of range one and norm at most `M`, one for each link, that
+`s > 0`, and that the filter index is `p = ⌊log (1 + r)⌋ + 1` for a radius `r ≥ 1`. Then there is a
+unitary circuit `c` of depth at most three, with gates of diameter at most `44 r`, such that
+
+    ‖U - c.op‖ ≤ 2 L ^ 2 · dressingError s M r,
+
+where `dressingError s M r = C exp (-κ r / (1 + log (1 + r)))` with constants depending only on `s`
+and `M`. The number of gates is at most `3 ⌊L / (16 r)⌋ ^ 2`, or one if `L ≤ 44 r`, when a single
+gate acts on the whole torus. The circuit acts on the links only, without additional registers. For
+the error `ε` a radius `r` of order `log (L / ε) log log (L / ε)` suffices.
+
+## Main definitions
+
+* `LGT.AbelianFields.linkBlocks`: the circuit geometry.
+* `LGT.AbelianFields.dressingGates`, `LGT.AbelianFields.dressingError`,
+  `LGT.AbelianFields.dressingRadius`: the number of gates, the error per link, and the radius for a
+  given error.
+
+## Main results
+
+* `LGT.AbelianFields.link_cover`: the torus has an ordered cover by three batches of blocks.
+* `LGT.AbelianFields.exists_link_circuit`: the circuit.
 -/
 
 open Finset Matrix ManyBody ManyBody.SpectralFlow ManyBody.SpectralFlow.Regional SpectralFilter
@@ -27,11 +56,11 @@ open AbelianDuality
 
 variable {L : ℕ} [NeZero L] {r : ℕ}
 
-/-- Geometry of the circuit gates. All gates are unit cost on nonempty blocks with
-the displayed diameter bound. -/
+/-- The circuit geometry on the links of the `L × L` torus whose gates act on nonempty sets of links
+of diameter at most `t`, each of cost one. -/
 abbrev linkBlocks (L t : ℕ) [NeZero L] := blocks (linkGeometry L) t
 
-/-- Number of block gates for the transformation between zero and nonzero fields. -/
+/-- The bound on the number of gates: one if `L ≤ 44 r`, and `3 ⌊L / (16 r)⌋ ^ 2` otherwise. -/
 def dressingGates (L r : ℕ) : ℕ := if L ≤ 44 * r then 1 else 3 * (L / (16 * r)) ^ 2
 
 theorem dressingGates_le (L r : ℕ) :
@@ -40,12 +69,14 @@ theorem dressingGates_le (L r : ℕ) :
   split
   exacts [le_max_left .., le_max_right ..]
 
+/-- The `L × L` torus has `2 L ^ 2` links. -/
 theorem link_card (L : ℕ) [NeZero L] :
     Fintype.card (TorusLink L L) = 2 * L ^ 2 := by
   simp only [TorusLink, Fintype.card_prod, Fintype.card_bool, ZMod.card]
   ring
 
-/-- A schedule of depth three for the periodic square with both link directions. -/
+/-- For `r > 0` the set of all links has an ordered cover, for the balls of radius `r`, by three
+batches with `3 (gridCount L (8 r)) ^ 2` blocks of diameter at most `44 r`. -/
 theorem link_cover (L : ℕ) [NeZero L] (hr : 0 < r) :
     BlockCover (fun x ↦ (linkGeometry L).ball x r) (Small (linkGeometry L) (44 * r)) univ
       3 (3 * gridCount L (8 * r) ^ 2) := by
@@ -61,16 +92,19 @@ theorem link_cover (L : ℕ) [NeZero L] (hr : 0 < r) :
       omega
   exact hc.three Fintype.card_bool hr
 
-/-- Error per link at comparison radius `r`. -/
+/-- The error of the circuit divided by the number `2 L ^ 2` of links. -/
 def dressingError (s M : ℝ) (r : ℕ) : ℝ :=
   circuitAmplitude 3 s 8 2 M * Real.exp (-(adaptiveRate (rateBase s 8 2 M) * nearLinear r))
 
-/-- Radius sufficient for the prescribed precision on the entire torus. -/
+/-- A radius from which on the error of the circuit on the `L × L` torus is at most `ε`. -/
 def dressingRadius (s M ε : ℝ) (L : ℕ) : ℕ := circuitRadius 3 s 8 2 M (2 * L ^ 2) ε
 
 theorem dressingRadius_pos (s M ε : ℝ) (L : ℕ) : 1 ≤ dressingRadius s M ε L :=
   circuitRadius_pos ..
 
+/-- For `s > 0` and `M ≥ 0`, the radius is at most `1 + 4 x (1 + log (1 + x))`, where `x` is
+`max 0 (log ((1 + 2 C L ^ 2) / ε))` divided by `adaptiveRate (rateBase s 8 2 M)`, and
+`C = circuitAmplitude 3 s 8 2 M`. -/
 theorem dressingRadius_le {s M : ℝ} (hs : 0 < s) (hM : 0 ≤ M) (ε : ℝ) (L : ℕ) :
     let x := max 0 (Real.log ((1 + circuitAmplitude 3 s 8 2 M * (2 * (L : ℝ) ^ 2)) / ε)) /
       adaptiveRate (rateBase s 8 2 M)
@@ -81,6 +115,8 @@ theorem dressingRadius_le {s M : ℝ} (hs : 0 < s) (hM : 0 ≤ M) (ε : ℝ) (L 
   exact h
 
 omit [NeZero L] in
+/-- For `s, ε > 0`, `M ≥ 0` and `r ≥ dressingRadius s M ε L`,
+`2 L ^ 2 · dressingError s M r ≤ ε`. -/
 theorem dressingRadius_spec {s M ε : ℝ} (hs : 0 < s) (hM : 0 ≤ M)
     (hε : 0 < ε) (hr : dressingRadius s M ε L ≤ r) :
     2 * (L : ℝ) ^ 2 * dressingError s M r ≤ ε := by
@@ -95,8 +131,11 @@ variable {G : Type} [Fintype G] [DecidableEq G] [Nonempty G] {s M : ℝ}
   {H : ℝ → Matrix (TorusLink L L → G) (TorusLink L L → G) ℂ}
   {F U : Matrix (TorusLink L L → G) (TorusLink L L → G) ℂ}
 
-/-- **Three layers, no ancillary registers and an operator-norm estimate.**
-A block of any shape is a single gate if it has sufficiently small diameter. -/
+/-- **Three layers for the spectral flow.** Let `r > 0`, and let `U` be a transport with the filter
+index `⌊log (1 + r)⌋ + 1` and bandwidth `s > 0` along Hermitian `H t` in the direction `F`, where
+`F` and the `H t`, `0 ≤ t < 1`, are sums of terms of range one and norm at most `M`. There is a
+unitary circuit `c` with gates of diameter at most `44 r`, of depth at most three with at most
+`dressingGates L r` gates, such that `‖U - c.op‖ ≤ 2 L ^ 2 · dressingError s M r`. -/
 theorem exists_link_circuit (hr : 0 < r)
     (hU : IsTransport (adaptiveIndex r) s H F U) (hs : 0 < s) (hM : 0 ≤ M)
     (hH : ∀ t, (H t).IsHermitian)

@@ -9,13 +9,28 @@ import LGTLean.Examples.TorusSeam
 import LGTLean.Net.KernelTorusOrder
 
 /-!
-# The cost of the seams in a variational estimate
+# The energy cost of antiperiodic boundary conditions
 
-For the periodic score, a maximizer of the signed Ising matrix has a
-deficit of at most 8aL. The bound is valid for arbitrary choices of the
-two seams. The constant 8 allows for both comparisons of signed and
-periodic potentials. No regularity of the ground energy in either
-coupling is needed.
+Consider the transverse-field Ising model on the torus `(ℤ/L)²` with coupling `a ≥ 0` and field
+`b`, periodic or with signs `-1` on the bonds that cross a seam (`LGT.torusSign s`). For a real
+wave function `ψ` let `score ψ 0` be the expectation of minus the periodic Hamiltonian up to a
+constant (`LGT.Winding.score`, without shifts of the differences). If `ψ` is the normalized ground
+state for the signs `s`, then
+
+`B - score ψ 0 ≤ 8aL`, where `score φ 0 ≤ B ‖φ‖²` for all `φ`
+
+and `B` is a suitable constant. In other words the ground state of the twisted model is an
+approximate ground state of the periodic one with an error proportional to the length of the
+seams. At most `2L` bonds cross a seam, so that the two potentials differ by at most `4aL`, and
+the comparison is used twice.
+
+We also show that on a torus of even side every link joins the two halves of a reflection, which
+is the hypothesis of Gaussian domination (`LGT.Winding.score_le_zero_field`).
+
+## Main results
+
+* `LGT.Ising.torus_reflection_cut`: reflections of the torus.
+* `LGT.Ising.signed_score_deficit`: the bound `8aL`.
 -/
 
 open LGT.GroupElement (sgn)
@@ -35,6 +50,7 @@ local notation "ℰ" => (Fin 2 → ZMod L) × Fin 2
 local notation "𝒮" => (Fin 2 → ZMod L) → ℤ₂
 local notation "τ" => (fun g : ℤ₂ ↦ Multiplicative.ofAdd 1 * g)
 
+/-- On the torus `(ℤ/L)²` with `L` even, every link joins the two halves of some link reflection. -/
 theorem torus_reflection_cut (hL : Even L) (e : ℰ) :
     ∃ (R : Equiv.Perm 𝕍) (ρ : Equiv.Perm ℰ) (H : (𝕍) → Prop),
       IsLinkReflection torusSrc torusDst R ρ H ∧ ¬ (H (torusSrc e) ↔ H (torusDst e)) := by
@@ -52,6 +68,7 @@ theorem torus_reflection_cut (hL : Even L) (e : ℰ) :
   rw [he, h.exchange]
   tauto
 
+/-- At most `2L` bonds of the torus `(ℤ/L)²` have the sign `-1`. -/
 theorem card_negative_torusSign (s : Fin 2 → ℤˣ) :
     #{e : ℰ | torusSign s e = -1} ≤ 2 * L := by
   let F (i : Fin 2 × ZMod L) : ℰ :=
@@ -73,6 +90,8 @@ theorem card_negative_torusSign (s : Fin 2 → ℤˣ) :
     rw [Function.update_of_ne hj, h₂]
   exact (card_le_card he).trans (card_image_le.trans_eq (by simp [Fintype.card_prod, ZMod.card]))
 
+/-- The Ising potentials with periodic boundary conditions and with the signs of the seams differ
+by at most `4aL`. -/
 theorem abs_potential_sub_le (s : Fin 2 → ℤˣ) {a : ℝ} (ha : 0 ≤ a) (x : 𝒮) :
     |isingPotential (fun _ ↦ 1) a x - isingPotential (torusSign s) a x| ≤ 4 * a * L := by
   let f (e : ℰ) := sgn (x (torusSrc e)) * sgn (x (torusDst e))
@@ -129,9 +148,9 @@ private theorem score_eval (a b : ℝ) (ψ : 𝒮 → ℝ) :
   unfold flipSpin
   ring
 
-/-- **Surface energy as the sole variational loss.** The sign pattern
-is arbitrary. The right side in the second conclusion contains no
-volume term. -/
+/-- Let `ψ` be the ground state of the transverse-field Ising model with any signs at the two
+seams, and `a ≥ 0`. There is a number `B` with `score φ 0 ≤ B ‖φ‖²` for all real wave functions
+`φ` and `B - score ψ 0 ≤ 8aL`, where `score` is that of the periodic model. -/
 theorem signed_score_deficit (s : Fin 2 → ℤˣ) {a b : ℝ} (ha : 0 ≤ a)
     {i : 𝒮} (hi : ∀ j, (isHermitian_twistedMatrix (l := L) (torusSign s) a b).eigenvalues j ≤
       (isHermitian_twistedMatrix (torusSign s) a b).eigenvalues i) :

@@ -7,12 +7,31 @@ import LGTLean.Examples.IsingBoundary.SlabExit
 import LGTLean.Examples.IsingBoundary.SlabLong
 
 /-!
-# A finite criterion for lower bounds on both edges of a spatial diameter
+# A polynomial lower bound on free face correlations when the exit test fails
 
-Use a temporal length of order L⁵ in physical units. If all the free
-end responses up to that length are large, the layer comparison
-suffices. Otherwise the criterion forces a spatial exit at the first
-balanced time. A reflection and two attachments then suffice.
+The slab is the classical Ising model on `(ℤ/L)² × {0, …, N−1}`, periodic in space and free at the
+two ends of the time direction, with bond parameter `τ` on spatial bonds and `w` on temporal bonds
+(`slabCoupling L N w τ`). `pt L N p s` is the vertex at position `p` and time `s`, and
+`slabPair L N w τ x y = ⟨σ_x σ_y⟩` is the two-point function. The correlation with the spin at the
+origin of the free face is `faceResponse L N w τ s p = ⟨σ_{(0,0)} σ_{(p,s)}⟩`.
+
+On the space-time torus `(ℤ/L)² × ℤ/N` with the same bond parameters, the exit weight
+`exitWeight _ _ U x` is the sum, over the bonds `e` leaving the set `U`, of the parameter of `e`
+times the correlation of the spins at `x` and at the end of `e` in `U`, in the model restricted to
+`U`. Assume that all exit weights of sets that avoid the coordinate planes through the origin
+(`walls`) are larger than `1/2`. If `1/2 ≤ w < 1`, `0 < τ < 1`, `S ≥ 128 L⁵ (1 + τ)²/τ`,
+`2S + 2 < N`, `N τ ≤ C L⁵` with `C ≥ 1`, and `2 (r + 1) ≤ L`, then for one of the two directions `i`
+the correlation on the free face of the spins at `0` and `2r e_i` is at least `1/(65536 C² L¹⁶)`.
+
+Let `m(s)` be the sum of the correlations of a boundary spin with the slice at time `s`. If
+`m(s) ≥ 1/8` up to time `S`, the infrared bound gives the result. Otherwise take the first time `t`
+with `m(t) ≤ 1/8`. The temporal faces of a box of temporal radius `t` contribute at most `1/4` to
+its exit weight, so some correlation with a spatial face is large. A reflection gives a pair at
+distance `2r` at time `t`, and two correlations of size `1/(16 L²)` join it to the free face.
+
+## Main results
+
+* `LGT.Ising.Boundary.slab_bound`: the lower bound.
 -/
 
 open Finset
@@ -71,9 +90,10 @@ private theorem face_internal (hk : r < K) (hl : 2 * K ≤ L) (hn : 2 * t + 2 < 
   rw [hv]
   exact ⟨Nat.le_add_right _ _, Nat.le_add_right _ _⟩
 
-/-- A polynomial lower bound for a boundary pair on one of the two axes.
-All hypotheses are finite. The only assumption on the phase is failure
-of the 1/2 test at the chosen mesh. -/
+/-- Let `1/2 ≤ w < 1`, `0 < τ < 1`, `r < K`, `2K ≤ L`, `128 L⁵ (1 + τ)²/τ ≤ S`, `2S + 2 < N`,
+`C ≥ 1` and `N τ ≤ C L⁵`. If no set that avoids the coordinate planes through the origin has an exit
+weight at most `1/2`, then there is a direction `i` such that the correlation of the spins at `0`
+and `2r e_i` on the free face is at least `1/(65536 C² L¹⁶)`. -/
 theorem slab_bound (hw : 1 / 2 ≤ w) (hw' : w < 1) (ht : 0 < τ) (ht' : τ < 1)
     (hk : r < K) (hl : 2 * K ≤ L) (hn : 2 * S + 2 < N)
     (hs : 128 * (L : ℝ) ^ 5 * ((1 + τ) ^ 2 / τ) ≤ S)

@@ -6,10 +6,22 @@ Authors: LGTLean contributors
 import LGTLean.Models.PureGauge.Double.Checks
 
 /-!
-# Fixed points of regional gauge averaging
+# Invariance under gauge transformations from the averages at single vertices
 
-The Gauss constraint at every vertex of a set implies invariance
-under all gauges supported there.
+Let `G` be a finite group and `z` a complex function of the configurations `E → G` of the links of a
+lattice. The operator `LGT.GroupElement.vertexAverage Λ v` averages `z` over the gauge
+transformations that are `1` at all vertices except `v`. If `z` is fixed by the averages at all
+vertices of a finite set `D`, then `z` is invariant under all gauge transformations that are `1`
+outside `D`.
+
+Similarly, if `z` is fixed by the projection `LGT.GroupElement.flatPart Λ p` onto trivial holonomy
+along the closed path `p`, then `z` vanishes on the configurations with nontrivial holonomy along
+`p`.
+
+## Main results
+
+* `LGT.QuantumDouble.gauge_fixed`: invariance under gauge transformations supported in `D`.
+* `LGT.QuantumDouble.flat_fixed`: support on trivial holonomy.
 -/
 
 open Matrix Finset LGT.GroupElement ManyBody.Syndrome
@@ -26,6 +38,8 @@ variable {V E P : Type*} [DecidableEq V] [DecidableEq E] [Fintype V] [Fintype E]
 local notation "ℋ" => EuclideanSpace ℂ (E → G)
 
 omit [Fintype V] [Fintype E] [DecidableEq E] [DecidableEq G] in
+/-- If `z` is fixed by the average at the vertex `v`, then `z` is invariant under the gauge
+transformation with the value `g` at `v` and `1` elsewhere. -/
 theorem vertex_fixed (hz : vertexAverage Λ v z = z) (g : G) (x : E → G) :
     z (gaugeAct (Λ := Λ) (Pi.mulSingle v g) x) = z x := by
   rw [← hz]
@@ -38,6 +52,8 @@ theorem vertex_fixed (hz : vertexAverage Λ v z = z) (g : G) (x : E → G) :
   rfl
 
 omit [Fintype V] [Fintype E] [DecidableEq E] [DecidableEq G] in
+/-- If `z` is fixed by the averages at all vertices of `D`, then `z` is invariant under the gauge
+transformations that are `1` outside `D`. -/
 theorem gauge_fixed (hz : ∀ v ∈ D, vertexAverage Λ v z = z)
     (k : V → G) (hk : ∀ v ∉ D, k v = 1) (x : E → G) :
     z (gaugeAct (Λ := Λ) k x) = z x := by
@@ -56,6 +72,8 @@ theorem gauge_fixed (hz : ∀ v ∈ D, vertexAverage Λ v z = z)
     exact ih (fun w hw ↦ hz w (mem_insert_of_mem hw)) _ hu
 
 omit [Fintype V] [Fintype E] [Fintype G] [DecidableEq E] [DecidableEq V] in
+/-- If `z` is fixed by the projection onto trivial holonomy along `p`, then `p` has trivial
+holonomy in every configuration `x` with `z x ≠ 0`. -/
 theorem flat_fixed {p : Λ.Path v v} (hz : flatPart Λ p z = z) (x : E → G)
     (hx : z x ≠ 0) : p.holonomy x = 1 := by
   by_contra ne

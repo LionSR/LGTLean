@@ -10,11 +10,25 @@ import LGTLean.Models.YangMills.LinkOrthogonality
 /-!
 # Norm, orthogonality and energy of exterior strings
 
-The norm and the energy use two different numbers, the dimension
-of the exterior power and its quadratic Casimir. Even degenerate
-strings are orthogonal whenever their sets of links differ. This
-refines the electric calculation of arXiv:1503.02312v2, lines
-1127–1157.
+*Setting.* On a finite lattice with `SU(N)` link variables there are two static charges, in the
+`a`-th exterior power of the defining representation at the vertex `x` and its conjugate at `y`
+(`staticPair`), for a residue `a ∈ ℤ/N`. The electric energy is `∑_e w_e E_e²`, where `E²` has the
+value `fluxCost a = (N + 1) a (N - a) / (2 N)` on the exterior power. For a path `p` from `x` to `y`
+that visits no link twice, `exteriorString a p` is the state of the two charges joined by the Wilson
+line along `p` in this representation (`String.lean`).
+
+These states are eigenvectors of the electric energy, `∑_e w_e E_e²` having the value
+`fluxCost a · ∑_{e ∈ p} w_e`; this refines the electric calculation of arXiv:1503.02312v2, lines
+1127–1157. Their squared norm, for `x ≠ y`, is the dimension `binom(N, a)` of the exterior power,
+independently of the length and of the orientations of the links. For `a ≠ 0` the states of two
+paths with different sets of links are orthogonal, also if their energies are equal.
+
+## Main results
+
+* `LGT.YangMills.electric_exteriorString`, `LGT.YangMills.electric_exteriorString_const`: the
+  energy.
+* `LGT.YangMills.latticeInner_exteriorString_self`,
+  `LGT.YangMills.latticeInner_exteriorString_eq_zero`: norm and orthogonality.
 -/
 
 open MeasureTheory
@@ -34,8 +48,8 @@ local notation "G₀" => specialUnitaryGroup (Fin N) ℂ
 
 variable [Fintype V] [Fintype E]
 
-/-- At arbitrary link weights the energy is the sum of the weights
-on the string times the Casimir of its exterior power. -/
+/-- For arbitrary link weights the string along `p` is an eigenvector of `∑_e w_e E_e²` with the
+eigenvalue `(∑_{e ∈ p} w_e) · fluxCost a`. -/
 theorem electric_exteriorString (a : ZMod N) (hT : IsColourBasis T)
     (p : Λ.Path x y) (hp : p.links.card = p.length) (w : E → ℝ) :
     (system Λ (staticPair D₀ (exteriorHom N a.val) x y)).electric
@@ -45,8 +59,8 @@ theorem electric_exteriorString (a : ZMod N) (hT : IsColourBasis T)
   push_cast
   rfl
 
-/-- With the usual common coupling, every path with no repeated
-link has electric energy proportional to its length. -/
+/-- For the common coupling `g² / 2` the string along `p` has the electric energy
+`(g² / 2) · length p · fluxCost a`. -/
 theorem electric_exteriorString_const (a : ZMod N) (hT : IsColourBasis T)
     (p : Λ.Path x y) (hp : p.links.card = p.length) (g2 : ℝ) :
     (system Λ (staticPair D₀ (exteriorHom N a.val) x y)).electric
@@ -60,8 +74,8 @@ variable [MeasurableSpace (specialUnitaryGroup (Fin N) ℂ)]
   [BorelSpace (specialUnitaryGroup (Fin N) ℂ)] (μ : Measure (specialUnitaryGroup (Fin N) ℂ))
   [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant]
 
-/-- The squared norm is the binomial coefficient, independent of
-the length and of the orientations of the links. -/
+/-- For `x ≠ y` the squared norm of the string is the binomial coefficient `binom(N, a)`, the
+dimension of the charge, independently of the path. -/
 theorem latticeInner_exteriorString_self [μ.IsOpenPosMeasure]
     (a : ZMod N) (hxy : x ≠ y) (p : Λ.Path x y) (hp : p.links.card = p.length) :
     latticeInner (pairBasis (CompoundIndex N a.val) x y) μ
@@ -71,8 +85,8 @@ theorem latticeInner_exteriorString_self [μ.IsOpenPosMeasure]
   rw [latticeInner_staticPair μ continuous_specialUnitaryHom hc exteriorHom_unitary hxy p
     (value_exteriorString a p hp), card_compoundIndex]
 
-/-- Strings of nonzero centre character with distinct link supports
-are orthogonal in the physical Haar inner product. -/
+/-- For `a ≠ 0` the strings along two paths with different sets of links are orthogonal in the inner
+product of the Haar measure. -/
 theorem latticeInner_exteriorString_eq_zero {a : ZMod N} (ha : a ≠ 0)
     (p q : Λ.Path x y) (hp : p.links.card = p.length) (hq : q.links.card = q.length)
     (hne : p.links ≠ q.links) :

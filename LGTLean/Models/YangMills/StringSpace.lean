@@ -20,7 +20,7 @@ arbitrary. The condition on the colours does not follow from the Gauss law, sinc
 `Π_X` is the projection on `K_X` (`LGT.YangMills.MatterSites.stringProj`). For an even
 gauge-invariant operator `T` on `X`:
 
-* `LGT.YangMills.MatterSites.stringProj_mem`: `Π_X` is itself an even operator on `X`;
+* `LGT.YangMills.MatterSites.stringProj_mem_evenNet`: `Π_X` is itself an even operator on `X`;
 * `LGT.YangMills.MatterSites.exists_stringProj_mul_mul`: **`Π_X T Π_X = c Π_X`**;
 * `LGT.YangMills.MatterSites.labels_of_sub_ne_zero`: **a vector in the range of `(1 - Π_X) T Π_X`
   has in `X` other labels than those of the reference**, and if the only flux in `X` is on the links

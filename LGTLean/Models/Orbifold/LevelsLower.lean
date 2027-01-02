@@ -17,7 +17,7 @@ scalars. Its image under `LGT.Orbifold.localize` has almost the norm of `ψ`, an
 energy above the ground energy of the scalars (`LGT.Orbifold.exists_transfer`). The image depends
 linearly on `ψ`, so every level of the orbifold form, minus the ground energy of the scalars, is
 asymptotically at least the level of the Kogut–Susskind form
-(`LGT.Orbifold.eventually_le_orbifoldLevel_sub`).
+(`LGT.Orbifold.eventually_ksLevel_le_of_isTrial`).
 -/
 
 open Matrix MeasureTheory Set Filter Topology

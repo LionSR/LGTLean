@@ -7,13 +7,46 @@ import LGTLean.Models.SU3Vertex.SpectralState
 import LGTLean.Net.Krylov.DualVector
 
 /-!
-# Physical matrix elements without an overlap matrix
+# Projections onto eigenvectors of the seventh Casimir operator without overlaps of kets
 
-Compute one state from the forward band recurrence, and the
-normalized left eigenvector from the reflected recurrence.
-Their pairing gives normalized matrix elements in the original
-Fock space. In particular it replaces every entry of the Gram
-matrix by two passes of fixed width and a dot product.
+A `LoopChain` `Q` consists of two triples `Q.x`, `Q.y` of natural numbers, each with a zero. Ket `j`
+of its chain of `n + 1` naive kets has, on the edge opposite the leg `i` of a trivalent `SU(3)`
+vertex, `Q.x i + j` links of one cyclic orientation and `Q.y i + n - j` of the other, and `t`
+unpaired determinants, `T_A†` for `s = false` and `T_B†` for `s = true`. The chain spans
+`sector (Q.weight n t s)`, and every nonzero sector is of this form.
+
+Let `C_T = (T_A T_B)† T_A T_B` (`seventhCasimir`) and `e_j = (-1)^j ket_j`, and consider the sector
+with `n + 2` kets. In its basis `e_0 - e_1, …, e_n - e_{n+1}, e_{n+1}` (`Q.assemble s n t`), after a
+diagonal change of coordinates (`Q.encode`), the operator `N • C_T`, `N = Q.totalScale n t > 0`, has
+an integer matrix `M = Q.completeMat n t` of order `n + 2`, with at most four nonzero diagonals on
+each side and the entries `1` on the outermost upper one. We call `z ∈ ℂ` a root if `z - M`
+(`Q.fullPencil n t z`) is singular. This is the equation `Q.localDet n t (Int.castRingHom ℂ) z = 0`,
+where `localDet` is, up to sign, `z` times a determinant of order at most four. The eigenvalues of
+`C_T` in the sector are the numbers `z / N` for the roots `z`.
+
+Let `k = 0` if `∑ Q.x ≤ ∑ Q.y` and `k = n` otherwise (`Q.sampleEnd n`). For a root `z` the vector
+`ψ(z) ∈ ℂ^(n+2)` (`Q.stateVector n t z`) is the unique solution of `M ψ = z ψ` with `ψ_k = 1`, and
+`Ψ(z)` (`Q.spectralState s n t z`) is the corresponding vector of the sector.
+
+Let `decode` (`Q.decode s n t`) be the isomorphism from `ℂ^(n+2)` to the sector that sends
+coefficients in the integer coordinates to vectors. The file defines a row `δ(z) ∈ ℂ^(n+2)`
+(`Q.dualState n t z`) by the same kind of recurrence, applied to the transpose of `z - M`, and
+proves for every root `z` and every `v`
+
+  `δ(z) · v = ⟨Ψ(z), decode v⟩ / ⟨Ψ(z), Ψ(z)⟩`.
+
+This is the coefficient of `decode v` along `Ψ(z)` in the orthogonal decomposition into
+eigenspaces, with the inner product of the Fock space. Its computation uses no inner products of
+kets. The proof uses only that `C_T` is symmetric, and that the left null vectors of `z - M` form
+a line.
+
+## Main definitions
+
+* `LGT.SU3Vertex.LoopChart.LoopChain.decode`, `LGT.SU3Vertex.LoopChart.LoopChain.dualState`.
+
+## Main results
+
+* `LGT.SU3Vertex.LoopChart.LoopChain.dualState_spec` — the formula.
 -/
 
 open MvPolynomial
@@ -30,7 +63,8 @@ variable (Q : LoopChain) (s : Bool) (n t : ℕ)
 open ManyBody.Band
 open scoped ComplexOrder
 
-/-- Overall coordinate conversion to the physical space. -/
+/-- The linear map from `ℂ^(n+2)` to the Fock space that sends the coefficients in the integer
+coordinates to the vector of the sector. -/
 def decode : (Fin (n + 2) → ℂ) →ₗ[ℂ] Fock :=
   (Q.assemble s n t).comp ({
     toFun := Q.restore (n + 1)
@@ -60,11 +94,13 @@ theorem decode_mem (v : Fin (n + 2) → ℂ) :
 theorem decode_state (z : ℂ) : Q.decode s n t (Q.stateVector n t z) =
     Q.spectralState s n t z := rfl
 
+/-- The integer matrix `M` represents the operator `N • C_T` in the coordinates `decode`. -/
 theorem decode_action (v : Fin (n + 2) → ℂ) :
     Q.decode s n t ((Q.completeMat n t).map (Int.castRingHom ℂ) *ᵥ v) =
       (Q.totalScale n t : ℂ) • seventhCasimir (Q.decode s n t v) := by
   rw [← Q.encode_restore (n + 1) v, complete_action, decode_encode, decode_encode, assemble_action]
 
+/-- The image of `(z - M) v` is `z • decode v - N • C_T (decode v)`. -/
 theorem decode_pencil (z : ℂ) (v : Fin (n + 2) → ℂ) :
     Q.decode s n t (Q.fullPencil n t z *ᵥ v) =
       z • Q.decode s n t v - (Q.totalScale n t : ℂ) • seventhCasimir (Q.decode s n t v) := by
@@ -73,6 +109,7 @@ theorem decode_pencil (z : ℂ) (v : Fin (n + 2) → ℂ) :
     exact funext (mulVec_diagonal _ _)
   rw [fullPencil, sub_mulVec, map_sub, h, map_smul, decode_action]
 
+/-- For a root `z` the matrix `z - M` is symmetric for the inner product of the Fock space. -/
 theorem fullPencil_symmetric {z : ℂ} (h : Q.localDet n t (Int.castRingHom ℂ) z = 0)
     (u v : Fin (n + 2) → ℂ) :
     ⟪Q.decode s n t (Q.fullPencil n t z *ᵥ u), Q.decode s n t v⟫_ℂ =
@@ -84,13 +121,13 @@ theorem fullPencil_symmetric {z : ℂ} (h : Q.localDet n t (Int.castRingHom ℂ)
     symmetric_seventhCasimir (Q.decode_mem s n t u) (Q.decode_mem s n t v)]
   simp
 
-/-- Coefficients of the normalized linear functional, in input order. -/
+/-- The row `δ(z)`, computed from the transpose of `z - M` and normalised by `δ(z) · ψ(z) = 1`. -/
 def dualState (z : ℂ) :=
   dualVector (splitLength (n + 2) 4) (Q.fullPencil n t z) (fun _ _ ↦ -1)
     (Q.stateVector n t z)
 
-/-- **Two band solves give the physical projection amplitude.**
-The input is any coefficient vector in the integer gauge. -/
+/-- **The projection onto an eigenvector.** For a root `z` and every coefficient vector `v`,
+`δ(z) · v = ⟨Ψ(z), decode v⟩ / ⟨Ψ(z), Ψ(z)⟩` with the inner product of the Fock space. -/
 theorem dualState_spec {z : ℂ} (h : Q.localDet n t (Int.castRingHom ℂ) z = 0)
     (v : Fin (n + 2) → ℂ) :
     Q.dualState n t z ⬝ᵥ v =

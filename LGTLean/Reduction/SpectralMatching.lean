@@ -6,10 +6,24 @@ Authors: LGTLean contributors
 import LGTLean.Reduction.EigenvalueMatching
 
 /-!
-# Matching an exact spectrum to a Hermitian approximation
+# Matching the eigenvalues of a matrix with those of a Hermitian matrix
 
-An infinite-volume limit may identify only a characteristic polynomial. Matching its roots with
-multiplicities suffices, without a global choice of a basis of eigenvectors, even at a crossing.
+Let `M` and `S` be complex matrices of the same size, with `S` Hermitian, and let `R` be a relation
+on `ℝ`. `SpectralMatching M S R` says that for every enumeration `e` of the eigenvalues of `S` with
+multiplicity there is an enumeration `E` of the roots of the characteristic polynomial of `M` with
+`R (E i) (e i)` for all `i`. Only the characteristic polynomial of `M` enters. If it is that of a
+Hermitian matrix `A`, a comparison of the ordered eigenvalues of `A` and `S` gives a matching; for
+`R x y = (|x - y| ≤ δ)` a bound `|I| ε ≤ δ` with `‖(A - S) i j‖ ≤ ε` suffices.
+
+## Main definitions
+
+* `LGT.SpectralMatching`, and `LGT.MatchesSpectrum M S δ` for the relation `|x - y| ≤ δ`.
+
+## Main results
+
+* `LGT.SpectralMatching.of_eigenvalues`: a matching from the ordered eigenvalues.
+* `LGT.SpectralMatching.label`: enumerations by another finite index type.
+* `LGT.MatchesSpectrum.of_close`: a matching from a bound of the entries.
 -/
 
 open Matrix Polynomial
@@ -20,13 +34,18 @@ namespace LGT
 
 variable {I : Type*} [Fintype I] [DecidableEq I] {M A S : Matrix I I ℂ} {δ ε : ℝ}
 
-/-- Every real labeling of the roots of the Hermitian model `S` admits a
-labeling of the exact roots paired by the relation `R`, counting multiplicity. -/
+/-- The matrix `S` is Hermitian, and for every enumeration `e` of its eigenvalues with multiplicity
+the characteristic polynomial of `M` has an enumeration `E` of its roots, all real, with
+`R (E i) (e i)` for every `i`. -/
 structure SpectralMatching (M S : Matrix I I ℂ) (R : ℝ → ℝ → Prop) : Prop where
+  /-- The comparison matrix is Hermitian. -/
   hermitian : S.IsHermitian
+  /-- Every enumeration of the eigenvalues of `S` is matched by one of the roots of `M`. -/
   match_roots : ∀ {e : I → ℝ}, S.charpoly = ∏ i, (X - C (e i : ℂ)) →
     ∃ E : I → ℝ, M.charpoly = ∏ i, (X - C (E i : ℂ)) ∧ ∀ i, R (E i) (e i)
 
+/-- If the characteristic polynomial of `M` is `∏_j (X - e j)`, the spectrum of `M` is the set of
+the numbers `e j`. -/
 theorem mem_spectrum_of_product_iff {J : Type*} [Fintype J] {e : J → ℝ}
     (h : M.charpoly = ∏ j, (X - C (e j : ℂ))) {z : ℂ} :
     z ∈ spectrum ℂ M ↔ ∃ i, z = (e i : ℂ) := by
@@ -38,7 +57,9 @@ namespace SpectralMatching
 
 variable {R : ℝ → ℝ → Prop}
 
-/-- A pointwise comparison of the sorted eigenvalues transfers to any labeling. -/
+/-- If `M` has the characteristic polynomial of the Hermitian matrix `A`, and the ordered
+eigenvalues of `A` and `S` satisfy the relation `R` index by index, then the eigenvalues of `M`
+match those of `S`. -/
 theorem of_eigenvalues (hM : A.charpoly = M.charpoly) (hA : A.IsHermitian) (hS : S.IsHermitian)
     (h : ∀ i, R (hA.eigenvalues i) (hS.eigenvalues i)) : SpectralMatching M S R := by
   refine ⟨hS, fun {e} he ↦ ?_⟩
@@ -53,8 +74,7 @@ theorem mono {R' : ℝ → ℝ → Prop} (h : SpectralMatching M S R)
   obtain ⟨E, hE, hδ⟩ := h.match_roots he
   exact ⟨E, hE, fun i ↦ f _ _ (hδ i)⟩
 
-/-- Label by a different finite set, for instance a disjoint union of
-mode families of known multiplicities. The size follows from the degree. -/
+/-- A matching also holds for enumerations of the eigenvalues of `S` by any finite type `J`. -/
 theorem label (h : SpectralMatching M S R) {J : Type*} [Fintype J] {e : J → ℝ}
     (he : S.charpoly = ∏ j, (X - C (e j : ℂ))) :
     ∃ E : J → ℝ, M.charpoly = ∏ j, (X - C (E j : ℂ)) ∧ ∀ j, R (E j) (e j) := by
@@ -67,12 +87,14 @@ theorem label (h : SpectralMatching M S R) {J : Type*} [Fintype J] {e : J → �
   refine ⟨fun j ↦ E (f.symm j), hE.trans (Equiv.prod_comp f.symm _).symm, fun j ↦ ?_⟩
   simpa using hδ (f.symm j)
 
+/-- Every eigenvalue `z` of `S` has a partner: a real eigenvalue `E` of `M` with `R E z`. -/
 theorem exact_near (h : SpectralMatching M S R) {z : ℂ} (hz : z ∈ spectrum ℂ S) :
     ∃ E : ℝ, (E : ℂ) ∈ spectrum ℂ M ∧ R E z.re := by
   obtain ⟨E, hE, hδ⟩ := h.match_roots h.hermitian.charpoly_eq
   obtain ⟨i, rfl⟩ := (mem_spectrum_of_product_iff h.hermitian.charpoly_eq).1 hz
   exact ⟨_, (mem_spectrum_of_product_iff hE).2 ⟨i, rfl⟩, hδ i⟩
 
+/-- Every eigenvalue `z` of `M` has a partner: an eigenvalue `e` of `S` with `R z e`. -/
 theorem model_near (h : SpectralMatching M S R) {z : ℂ} (hz : z ∈ spectrum ℂ M) :
     ∃ e : ℝ, (e : ℂ) ∈ spectrum ℂ S ∧ R z.re e := by
   obtain ⟨E, hE, hδ⟩ := h.match_roots h.hermitian.charpoly_eq
@@ -81,12 +103,15 @@ theorem model_near (h : SpectralMatching M S R) {z : ℂ} (hz : z ∈ spectrum �
 
 end SpectralMatching
 
-/-- Absolute matching. Coincident roots of `S` can split within the error window. -/
+/-- The eigenvalues of `M` and `S` can be enumerated, with multiplicity, such that they differ by at
+most `δ`. -/
 abbrev MatchesSpectrum (M S : Matrix I I ℂ) (δ : ℝ) :=
   SpectralMatching M S fun x y ↦ |x - y| ≤ δ
 
 namespace MatchesSpectrum
 
+/-- If `M` has the characteristic polynomial of a Hermitian matrix `A` with `‖(A - S) i j‖ ≤ ε` for
+all entries, then the eigenvalues of `M` match those of `S` up to `δ ≥ |I| ε`. -/
 theorem of_close (hM : A.charpoly = M.charpoly) (hA : A.IsHermitian) (hS : S.IsHermitian)
     (hε : 0 ≤ ε) (h : ∀ i j, ‖(A - S) i j‖ ≤ ε) (hd : Fintype.card I * ε ≤ δ) :
     MatchesSpectrum M S δ := by

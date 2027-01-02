@@ -6,11 +6,24 @@ Authors: LGTLean contributors
 import LGTLean.Net.VectorForms
 
 /-!
-# Fourier forms measured relative to the constant state
+# The quadratic form of a hopping matrix in terms of differences
 
-The phases need only have modulus one. A real kernel with a Hermitian zero-momentum matrix and a
-constant rest eigenvector gives an exact identity in squared differences. All conclusions hold for
-signed kernels.
+Consider a translation-invariant hopping matrix with the real amplitudes `τ z i j` from the internal
+state `j` to `i` along the displacement `z`. At the momentum `k` it acts on the internal states by
+`B i j = ∑ z, χ z * τ z i j`, where `χ z = e^{ik·z}`; at `k = 0` it is `A i j = ∑ z, τ z i j`. If
+every row and every column of `A` has the sum `e`, then
+
+`Re ⟪v, B v⟫ = e ‖v‖² - (1/2) ∑_{z,i,j} τ z i j |v i - χ z v j|²`.
+
+Only `|χ z| = 1` is used, and the amplitudes may have either sign. For nonnegative `τ` the form is
+at most `e ‖v‖²`. If `A` is Hermitian and the constant vector is an eigenvector of `A` with the
+eigenvalue `e`, both conditions on the sums hold. The notation `ManyBody.formRe B v` stands for
+`Re ⟪v, B v⟫` and `ManyBody.normSqSum v` for `‖v‖²`.
+
+## Main results
+
+* `LGT.re_form_eq_sub`: the identity, for given row and column sums.
+* `LGT.formRe_fourier`: the identity, for a Hermitian `A` with a constant eigenvector.
 -/
 
 open Matrix Finset ManyBody
@@ -31,7 +44,10 @@ private theorem norm_sub_mul_sq (x y w : ℂ) (hw : ‖w‖ = 1) :
     Complex.conj_re, Complex.conj_im]
   ring
 
-/-- **The quadratic form of a hopping matrix with constant sums.** -/
+/-- **The quadratic form of a hopping matrix with constant sums.** Let `∑ z, ∑ q', τ z q q' = e` for
+every `q`, `∑ z, ∑ q, τ z q q' = e` for every `q'`, and `|χ z| = 1`. Then the matrix
+`∑ z, χ z * τ z q q'` has the quadratic form
+`e ∑ q, |v q|² - (1/2) ∑ z, ∑ q, ∑ q', τ z q q' |v q - χ z v q'|²` (real part). -/
 theorem re_form_eq_sub {τ : A → Q → Q → ℝ} {e : ℝ} (hrow : ∀ q, ∑ z, ∑ q', τ z q q' = e)
     (hcol : ∀ q', ∑ z, ∑ q, τ z q q' = e) {χ : A → ℂ} (hχ : ∀ z, ‖χ z‖ = 1) (v : Q → ℂ) :
     (∑ q, starRingEnd ℂ (v q) * ∑ q', (∑ z, χ z * (τ z q q' : ℂ)) * v q').re =
@@ -75,8 +91,9 @@ end Identity
 
 variable {Z I : Type*} [Fintype Z] [Fintype I]
 
-/-- The zero-momentum eigenvector supplies both sum conditions in
-`re_form_eq_sub`. This version uses matrix data at just two momenta. -/
+/-- Let `A i j = ∑ z, τ z i j` be Hermitian with `A 1 = e 1` for the constant vector `1`, and let
+`B i j = ∑ z, χ z * τ z i j` with `|χ z| = 1`. Then
+`Re ⟪v, B v⟫ = e ‖v‖² - (1/2) ∑ z, ∑ i, ∑ j, τ z i j |v i - χ z v j|²` for all `v`. -/
 theorem formRe_fourier {A B : Matrix I I ℂ} {e : ℝ} {χ : Z → ℂ} {τ : Z → I → I → ℝ}
     (hA : A.IsHermitian) (he : A *ᵥ (fun _ ↦ 1) = (e : ℂ) • (fun _ ↦ 1))
     (h0 : ∀ i j, A i j = ∑ z, (τ z i j : ℂ))

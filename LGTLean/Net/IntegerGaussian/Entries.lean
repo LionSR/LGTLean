@@ -6,11 +6,22 @@ Authors: LGTLean contributors
 import LGTLean.Net.IntegerGaussian.Dirichlet
 
 /-!
-# Entries of the Dirichlet Laplacian
+# The entries of the Dirichlet Laplacian in a three-dimensional box
 
-In one direction the diagonal entry is two, including at the boundary.
-This convention makes translated boxes principal submatrices of the
-precision on any larger box containing them.
+The matrix `precision a l m n` is defined by `f·(precision a l m n) g = a · energy f g`, where
+`energy f g` is the sum of products of differences of `f` and `g` over the nearest-neighbour bonds
+of the box `Fin l × Fin m × Fin n`, both functions being zero outside. We compute its entries. In
+one dimension they are `2` on the diagonal, `-1` between neighbours and `0` otherwise, and the
+matrix of the box is `a` times the sum of the one-dimensional matrices over the three directions.
+The diagonal entries are the same at the boundary as in the interior, so that the matrix of a box
+is the principal submatrix of that of any larger box. For `a ≥ 0` the off-diagonal entries are
+nonpositive, which is the ferromagnetic condition of the correlation inequalities for the
+associated height field.
+
+## Main results
+
+* `ManyBody.IntegerGaussian.Box.precision_entry`: the entries.
+* `ManyBody.IntegerGaussian.Box.precision_off_diag`: the sign of the off-diagonal entries.
 -/
 
 open Finset Matrix
@@ -38,11 +49,14 @@ theorem line_single_left (i : Fin n) (g : Fin n → ℝ) :
     Nat.succ_lt_succ i.isLt, ite_true, pad_val]
   ring
 
-/-- Entries of the one-dimensional Dirichlet Laplacian. -/
+/-- The entry `(i, j)` of the one-dimensional Dirichlet Laplacian: `2` if `i = j`, `-1` if `i` and
+`j` are neighbours, and `0` otherwise. -/
 def entry (i j : Fin n) : ℝ :=
   (if i = j then 2 else 0) - (if i.val + 1 = j.val then 1 else 0) -
     (if j.val + 1 = i.val then 1 else 0)
 
+/-- The bilinear form of the line, evaluated on two unit vectors, is the matrix entry `entry i j`.
+-/
 theorem line_single (i j : Fin n) :
     line (Pi.single i 1) (Pi.single j 1) = entry i j := by
   rw [line_single_left, Pi.single_apply, pad_single, pad_single, entry]
@@ -72,6 +86,8 @@ private theorem single_lines {S : Type} [DecidableEq S]
     simp only [hb, false_and, and_false, ite_false, line_zero, sum_const_zero]
   simp
 
+/-- The entry of `precision a l m n` at two sites is `a` times the sum over the three directions
+of the one-dimensional entries, each present when the other two coordinates agree. -/
 theorem precision_entry (a : ℝ) (i j : Sites l m n) :
     precision a l m n i j =
       a * ((if i.2.1 = j.2.1 ∧ i.2.2 = j.2.2 then entry i.1 j.1 else 0) +
@@ -90,6 +106,7 @@ theorem entry_nonpos {i j : Fin n} (h : i ≠ j) : entry i j ≤ 0 := by
   rw [entry, ite_eq_right h]
   split_ifs <;> norm_num
 
+/-- For `a ≥ 0` the off-diagonal entries of `precision a l m n` are nonpositive. -/
 theorem precision_off_diag {a : ℝ} (ha : 0 ≤ a) (i j : Sites l m n) (h : i ≠ j) :
     precision a l m n i j ≤ 0 := by
   rw [precision_entry]

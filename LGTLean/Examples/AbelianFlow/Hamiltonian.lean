@@ -6,11 +6,31 @@ Authors: LGTLean contributors
 import LGTLean.Examples.AbelianFlow.Projections
 
 /-!
-# A locally bounded path for the two-field Hamiltonian
+# The gauge model with two fields as a sum of local terms
 
-The four sums in the configuration basis have local strengths at most their respective
-coupling magnitudes. The straight path turning on both fields has a volume-independent
-bound on the Hamiltonian terms and the tangent terms, even as the spectral band splits.
+Let `G` be a finite abelian group. The links of the `L × L` torus are the pairs `(v, b)` of a base
+point `v ∈ ℤ_L × ℤ_L` and a direction, horizontal (`false`) or vertical (`true`). The Hilbert space
+has the orthonormal basis of all configurations `g : TorusLink L L → G`; no gauge constraint is
+imposed. The Hamiltonian is `twoFieldMatrix G L a b J h = a ∑ e, (1 - P_e) + b ∑ v, (1 - Q_v) + J ∑
+v, (1 - R_v) + h ∑ e, (1 - S_e)`. Here `P_e` averages over the group element on the link `e`, `Q_v`
+projects onto trivial flux through the plaquette at `v`, `R_v` averages over the gauge
+transformations at the vertex `v`, and `S_e` projects onto `g e = 1`. All of these are orthogonal
+projections supported in balls of radius one.
+
+Consequently the Hamiltonian is a sum of terms of range one, one for each link, of norm at most
+`|a| + |b| + |J| + |h|` (`HasTerms`). This also holds for the direction `twoFieldMatrix G L a 0 0 h`
+of the affine path `t ↦ twoFieldMatrix G L (t a) b J (t h)`, with the bound `|a| + |h|`. These are
+the locality hypotheses of the spectral flow, with a bound that does not depend on `L`.
+
+## Main definitions
+
+* `LGT.AbelianFields.twoFieldMatrix`: the Hamiltonian.
+
+## Main results
+
+* `LGT.AbelianFields.twoFieldMatrix_hasTerms`: the decomposition into local terms.
+* `LGT.AbelianFields.twoFieldMatrix_hermitian`, `LGT.AbelianFields.twoFieldMatrix_path`.
+* `LGT.AbelianFields.twoFieldMatrix_mulVec`: the action on functions of the configurations.
 -/
 
 open Finset Matrix ManyBody ManyBody.SpectralFlow
@@ -24,7 +44,9 @@ open AbelianDuality GroupElement
 
 variable {G : Type*} [CommGroup G] [Fintype G] [DecidableEq G] {L : ℕ} [NeZero L]
 
-/-- The matrix of `twoFieldOperator`, written as a sum of local projections. -/
+/-- The Hamiltonian `a ∑ e, (1 - P_e) + b ∑ v, (1 - Q_v) + J ∑ v, (1 - R_v) + h ∑ e, (1 - S_e)` on
+the configurations of the links, with the electric means `P_e`, the flatness tests `Q_v`, the
+averages `R_v` over gauge transformations and the tests `S_e` for the identity on a link. -/
 def twoFieldMatrix (G : Type*) [CommGroup G] [Fintype G] [DecidableEq G] (L : ℕ) [NeZero L]
     (a b J h : ℝ) : LinkMatrix G L :=
   a • (∑ e : TorusLink L L, (1 - electricMean G e)) +
@@ -33,6 +55,8 @@ def twoFieldMatrix (G : Type*) [CommGroup G] [Fintype G] [DecidableEq G] (L : �
     h • (∑ e : TorusLink L L, (1 - unitTest G e))
 
 variable (G L) in
+/-- The Hamiltonian is a sum of self-adjoint terms of range one, one for each link, of norm at most
+`|a| + |b| + |J| + |h|`. -/
 theorem twoFieldMatrix_hasTerms (a b J h : ℝ) :
     HasTerms (linkNet G L) (linkGeometry L) (|a| + |b| + |J| + |h|)
       (twoFieldMatrix G L a b J h) := by
@@ -51,16 +75,21 @@ theorem twoFieldMatrix_hasTerms (a b J h : ℝ) :
   exact H
 
 variable (G L) in
+/-- The Hamiltonian is Hermitian. -/
 theorem twoFieldMatrix_hermitian (a b J h : ℝ) : (twoFieldMatrix G L a b J h).IsHermitian :=
   (twoFieldMatrix_hasTerms G L a b J h).selfAdjoint
 
 variable (G L) in
+/-- The path `t ↦ twoFieldMatrix G L (t a) b J (t h)` is affine with the direction
+`twoFieldMatrix G L a 0 0 h`. -/
 theorem twoFieldMatrix_path (a b J h t d : ℝ) :
     twoFieldMatrix G L ((t + d) * a) b J ((t + d) * h) =
       twoFieldMatrix G L (t * a) b J (t * h) + d • twoFieldMatrix G L a 0 0 h := by
   simp only [twoFieldMatrix, add_mul, add_smul, zero_smul, smul_add, mul_smul, smul_zero]
   abel
 
+/-- The electric mean replaces `f g` by the average of `f` over the values of `g` at the link
+`e`. -/
 theorem electricMean_mulVec (e : TorusLink L L) (f : (TorusLink L L → G) → ℂ)
     (g : TorusLink L L → G) :
     (electricMean G e *ᵥ f) g = (Fintype.card G : ℂ)⁻¹ * ∑ x, f (Function.update g e x) := by
@@ -74,6 +103,8 @@ theorem electricMean_mulVec (e : TorusLink L L) (f : (TorusLink L L → G) → �
   simp only [h1]
   exact congrArg _ (Equiv.sum_comp (Equiv.mulRight (g e)) fun x ↦ f (Function.update g e x))
 
+/-- The star mean replaces `f g` by the average of `f` over the gauge transforms of `g` at the
+vertex `v`. -/
 theorem starMean_mulVec (v : ZMod L × ZMod L) (f : (TorusLink L L → G) → ℂ)
     (g : TorusLink L L → G) :
     (starMean G v *ᵥ f) g = (Fintype.card G : ℂ)⁻¹ *
@@ -81,7 +112,8 @@ theorem starMean_mulVec (v : ZMod L × ZMod L) (f : (TorusLink L L → G) → �
   rw [starMean, meanTranslation_mulVec (starShift_inv _)]
   simp only [AbelianPotts.gaugeAct_eq_mul _ g, starShift]
 
-/-- The configuration-space action, with the normalization of the electric and star means. -/
+/-- The action of the Hamiltonian on a function `f` of the configurations, written out with the
+averages and the tests. -/
 theorem twoFieldMatrix_mulVec (a b J h : ℝ) (f : (TorusLink L L → G) → ℂ)
     (g : TorusLink L L → G) :
     (twoFieldMatrix G L a b J h *ᵥ f) g =

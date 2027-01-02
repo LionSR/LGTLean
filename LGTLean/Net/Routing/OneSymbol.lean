@@ -6,10 +6,22 @@ Authors: LGTLean contributors
 import LGTLean.Net.Routing.Preparation
 
 /-!
-# One-symbol reversible preparation
+# Preparation by a unitary circuit on the original registers
 
-A unitary on the physical links directly witnesses both adaptive
-work budgets. There is no workspace or final discard.
+Let `S` be a finite set of sites and `G` a finite alphabet, and let `W` be a subspace of the
+Hilbert space with orthonormal basis `S → G`. The proposition `CanReach W b F post w` says that a
+circuit of trace preserving gates on at most two sites prepares, from a mixture of product states,
+a state of weight at least `F` in `W` at cost `w`, with at most `b` symbols of memory at each
+site; if `post` is true, a set of outcomes of positive probability may be selected.
+
+If a unitary circuit of at most `w` two-site gates on the registers `G` themselves maps a product
+vector to a unit vector of `W`, then `CanReach W b F post w` holds for every `b ≥ 1`, every
+`F ≤ 1` and both values of `post`. No auxiliary register and no partial trace is used.
+
+## Main results
+
+* `ManyBody.Routing.physical_fits`: gates and dimensions of such a circuit.
+* `ManyBody.Routing.CanReach.of_unitary`: the statement above.
 -/
 
 open Finset Matrix QuantumCircuit ManyBody.Reversible
@@ -26,6 +38,8 @@ variable {S G : Type} [Fintype S] [DecidableEq S] [Fintype G] [DecidableEq G]
 local notation "𝕏" => (fun _ : S ↦ G)
 
 omit [Fintype S] in
+/-- For `b ≥ 1`, a circuit of two-site unitaries on the registers `G` has gates on at most two
+sites and dimension at most `|G| ^ b` at every site after each layer. -/
 theorem physical_fits (hb : 0 < b) (c : UnitaryCircuit (pairs S) 𝕏) :
     ∀ z, Fits 2 (Fintype.card G ^ b) c.toCircuit z := by
   unfold UnitaryCircuit.toCircuit
@@ -37,7 +51,9 @@ theorem physical_fits (hb : 0 < b) (c : UnitaryCircuit (pairs S) 𝕏) :
     intro z
     exact ⟨fun i _ ↦ pairs_size i, fun _ ↦ Nat.le_self_pow hb.ne' _, ih z.2⟩
 
-/-- Exact preparation from product states on the original wires. -/
+/-- If a unitary circuit of at most `w` two-site gates maps a product vector to a unit vector
+`v ∈ W`, then the weight `F` in `W` is reached at cost `w` for every `F ≤ 1` and every memory
+bound `b ≥ 1`, with and without the selection of outcomes. -/
 theorem CanReach.of_unitary (hb : 0 < b) (hF : F ≤ 1)
     {c : UnitaryCircuit (pairs S) 𝕏} (hc : c.gateCount ≤ w)
     {v : EuclideanSpace ℂ (S → G)} (hv : v ∈ W) (hn : ‖v‖ = 1)

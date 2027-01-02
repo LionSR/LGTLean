@@ -8,12 +8,39 @@ import LGTLean.Examples.QuarkWall.WallResolution
 import LGTLean.Examples.QuarkMatterWallBand
 
 /-!
-# A localized basis for the half-baryon band on a ring
+# The low states with one wall for `SU(N)` with staggered quarks on a ring
 
-The normalization of mass, hopping, Casimir and chemical potential is that of
-`LGTLean.Examples.QuarkMatterWallBand`. In particular the onset is independent
-of the ring size. The profile is a statement on the physical Hilbert space in
-the site representation, as for the alternating crystal on even sublattices.
+Consider `SU(N)` lattice gauge theory, `N ≥ 3`, with one species of staggered quarks on the ring
+`ℤ/L`, without truncation of the links. The masses are `±M`, the hopping amplitudes have modulus
+`τ` and are invariant under translation by two sites, and the electric energy of a link is `a₀`
+times the Casimir operator, with value `a₀ C_F` in the fundamental representation. The chemical
+potential `μ` is measured by `h = N (μ - M - κ₁/N)`, where `κ₁` is the energy of one filled vertex
+of positive mass. Put `Δ = min (a₀ C_F, M)` and
+`W = (2N/(a₀ C_F + 2M)³ + N/(a₀ C_F (a₀ C_F + 2M)²)) τ⁴` (`repulsion`), the repulsion of two such
+vertices next to each other.
+
+At strong coupling the vertices of negative mass are filled. Those of positive mass, called free,
+are alternately full and empty; if `L ≡ 2` modulo `4` their number `L/2` is odd, and there is a
+wall, a pair of neighbouring free vertices `(v, v+2)` that are both empty for `0 < h < W` and both
+full for `W < h < 2W`. We prove for every `ε < 1/2` and `β₀ > 0`, with a constant `x` that depends
+on `N`, `ε`, `β₀` and the link basis only, for `τ ≤ xΔ`, `τ⁵/Δ⁴ ≤ xW`, `L > 4` with
+`8 L e^{-L/4} ≤ ε β₀`, and `g ≥ β₀ W`, where `g = min (h, W - h)` or `g = min (h - W, 2W - h)`:
+
+the Hamiltonian on the physical states has exactly `L/2` eigenvalues below `E₀ + (1 - ε) g`; they
+lie in `[E₀, E₀ + εg]`, belong to the quark number `3NL/4 ∓ N/2`, and their eigenspace has an
+orthonormal basis labelled by the positions of the wall. In this basis measurements of quark
+numbers on a set `S` of vertices have the classical values up to `ε² |S|/2 + 3ε`.
+
+The states are represented by functions of the configurations of sites and links, and the
+normalization is that of `LGTLean.Examples.QuarkMatterWallBand`.
+
+## Main definitions
+
+* `LGT.YangMills.HasResolvedWall`: the conclusion for a given quark number and gap.
+
+## Main results
+
+* `LGT.YangMills.IsQuarkLinkBasis.exists_resolved_ring`: the theorem.
 -/
 
 open ManyBody MeasureTheory LGT.FluxTail LGT.LocalCutoff LGT.PatternGap
@@ -28,9 +55,12 @@ namespace LGT.YangMills
 
 open RepFunctions GaugeSystem MatterSites FermionFock
 
-/-- An isolated band with a basis of the indicated profiles, for a given quark number.
-The index of a vector is the first of the two consecutive empty or full free sites.
-The basis that locates the wall need not diagonalize the Hamiltonian within the band. -/
+/-- For every free vertex `v` (`s v = false`) there is an eigenvector of `d + T` in `K`,
+orthonormal and with quark number `Q`, with energies in `[E₀, E₀ + εg]`, such that the energies on
+the orthogonal complement in `K` are at least `E₀ + (1 - ε) g`; and the span of these eigenvectors
+has an orthonormal basis `φ_v` with the occupation numbers of a wall at `(v, σ v)`, full for
+`b = true` and empty for `b = false`, up to the errors `ε²/2` for each vertex and `3ε`. The
+vectors `φ_v` need not be eigenvectors. -/
 def HasResolvedWall {V E κ n : Type*} [Fintype V] [Fintype E] [Fintype n] [DecidableEq V]
     (s : V → Bool) (σ : V → V) (b : Bool) (Q : ℕ) (g ε E₀ : ℝ)
     (K : Submodule ℂ (ConfigL2 (E ⊕ V) (κ × Finset n))) (d : (E ⊕ V → κ × Finset n) → ℝ)
@@ -43,8 +73,7 @@ def HasResolvedWall {V E κ n : Type*} [Fintype V] [Fintype E] [Fintype n] [Deci
 variable {N : ℕ} {ι : Type*} [Fintype ι] [DecidableEq ι]
   {T : ι → lieAlgebra (specialUnitaryHom (Fin N))}
 
-/-- The size of the first transformation can be chosen independently of the mass,
-the electric coupling and the circumference. -/
+/-- For `N ≥ 1` and `K, K', a > 0` there is `x ∈ (0, 1]` below five given positive bounds. -/
 private theorem choose_wall_scale (N : ℝ) (hN : 1 ≤ N) {K K' a : ℝ}
     (hK : 0 < K) (hK' : 0 < K') (ha : 0 < a) :
     ∃ x : ℝ, 0 < x ∧ x ≤ 1 ∧ x ≤ a / (4 * K') ∧ x ≤ a / (208 * K) ∧
@@ -55,9 +84,13 @@ private theorem choose_wall_scale (N : ℝ) (hN : 1 ≤ N) {K K' a : ℝ}
   simp only [← le_min_iff]
   exact le_rfl
 
-/-- The site-space form of the wall theorem. The error for a number measurement
-supported on `S` is bounded by `ε² |S| / 2 + 3 ε` in the band, including off-diagonal
-matrix elements of arbitrary normalized superpositions. -/
+/-- **The low states on a ring with `L ≡ 2` modulo `4`.** Let `N ≥ 3`, `0 < ε < 1/2` and `β₀ > 0`.
+There is `x > 0` such that for all `L > 4`, `L ≡ 2` modulo `4`, with `8 L e^{-L/4} ≤ ε β₀`, all
+couplings with `τ ≤ x min (a₀ C_F, M)` and `τ⁵ / min (a₀ C_F, M)⁴ ≤ xW`, hopping amplitudes
+invariant under translation by two sites, and all `h ≠ W` with `g ≥ β₀ W`, where
+`g = min (h, W - h)` for `h < W` and `g = min (h - W, 2W - h)` for `h > W`: the `L/2` low states
+are described by the position of a wall in the sense of `HasResolvedWall`, with quark number
+`3NL/4 - N/2` and an empty wall for `h < W`, and with `3NL/4 + N/2` and a full wall for `h > W`. -/
 theorem IsQuarkLinkBasis.exists_resolved_ring (hN : 3 ≤ N) (hT : IsColourBasis T)
     [MeasurableSpace (specialUnitaryGroup (Fin N) ℂ)] [BorelSpace (specialUnitaryGroup (Fin N) ℂ)]
     {μ : Measure (specialUnitaryGroup (Fin N) ℂ)} [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant]

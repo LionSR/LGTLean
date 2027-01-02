@@ -7,10 +7,31 @@ import LGTLean.Models.PureGauge.Double.Pinned.Probability
 import LGTLean.Net.Syndrome.Support
 
 /-!
-# Which checks have support on the pinned state?
+# The constraints that are violated by a pinned state
 
-All faces and all the unpinned stars are clean. Prescribing any
-additional set of clean stars simply releases the corresponding pins.
+Let `Λ` be a lattice with finitely many vertices and links, and `G` a finite group. For a set `S` of
+vertices, the pins, `Pinned.state G Λ S` is the normalized uniform superposition of the
+configurations that arise from the constant `1` by a gauge transformation equal to `1` on `S`, and
+`Pinned.density G Λ S` the projection onto it.
+
+The checks of the quantum double, `LGT.QuantumDouble.check`, are commuting projections: for each
+vertex the average over the gauge transformations there, and for each plaquette the projection onto
+trivial holonomy. The plaquettes are any family `plaq` of closed paths. The pinned state is fixed by
+all checks except possibly those at the vertices of `S`. The Hamiltonian
+`twoFieldHamiltonian Λ plaq 0 1 1 0` counts violated constraints: it is the sum of `1 - Q_p` over
+the plaquettes, `Q_p` the projection onto trivial holonomy, and of `1 - R_v` over the vertices,
+`R_v` the average over the gauge transformations at `v`. Therefore the state lies in the spectral
+subspace of energies at most `|S|`.
+
+If any two vertices are joined by a path, then for `T ⊆ S` the probability that the checks at all
+vertices of `T` are satisfied is `|G| ^ (-|T|)` for `T ≠ S`, and `|G| ^ (-(|S| - 1))` for
+`T = S ≠ ∅`.
+
+## Main results
+
+* `LGT.QuantumDouble.Pinned.off`: the checks that fix the state.
+* `LGT.QuantumDouble.Pinned.joint`: the probability that the checks in `T` are satisfied.
+* `LGT.QuantumDouble.Pinned.supported`: the bound on the energy.
 -/
 
 open Matrix Finset LGT.GroupElement ManyBody ManyBody.Syndrome
@@ -36,6 +57,8 @@ local notation "Q" => (check G plaq)
 local notation "sites" => (Sum.inl : V → V ⊕ P)
 
 omit [Fintype V] in
+/-- The state with the pins `S` is fixed by the checks at all plaquettes and at all vertices outside
+`S`. -/
 theorem off {j : V ⊕ P} (hj : j ∉ S.image sites) :
     Q j (state G Λ S) = state G Λ S := by
   rw [state, map_smul]
@@ -45,6 +68,9 @@ theorem off {j : V ⊕ P} (hj : j ∉ S.image sites) :
   exact flat _
 
 omit [Fintype V] in
+/-- Let any two vertices be joined by a path, and `T ⊆ S`. The weight of the state with the pins
+`S` in the space of the vectors that satisfy the checks at all vertices of `T` is
+`|G| ^ (-debit (S \ T) T)`. -/
 theorem joint [Finite V] (hΛ : ∀ i j, Nonempty (Λ.Path i j)) (h : T ⊆ S) :
     ((clean Q (T.image sites)).starProjectionMatrix * density G Λ S).trace.re =
       (q : ℝ)⁻¹ ^ debit (S \ T) T := by
@@ -64,8 +90,8 @@ theorem joint [Finite V] (hΛ : ∀ i j, Nonempty (Λ.Path i j)) (h : T ⊆ S) :
 variable [Fintype P]
 
 omit [DecidableEq P] in
-/-- Regardless of the geometry and connectedness, the state is supported
-in energies no greater than the number of pins. -/
+/-- The state with the pins `S` lies in the spectral subspace of energies at most `|S|` of the
+Hamiltonian that counts the violated checks. The lattice need not be connected. -/
 theorem supported (G : Type*) [Group G] [Fintype G] [DecidableEq G]
     (plaq : P → Σ v : V, Λ.Path v v) (S : Finset V) :
     state G Λ S ∈ spectralSubspace (twoFieldHamiltonian Λ plaq 0 1 1 0) (Set.Iic (S.card : ℝ)) := by

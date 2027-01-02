@@ -6,10 +6,26 @@ Authors: LGTLean contributors
 import LGTLean.Net.PairOrbits
 
 /-!
-# Symmetries of directed pairs with coloured endpoints
+# Permutations acting on directed edges with coloured vertices
 
-The colour is an arbitrary vertex label. Permutations preserving colours act transitively on the
-directed pairs of each ordered pair of colours.
+Let `I` be a linearly ordered set. The elements of `ManyBody.ArrowPair I` are the directed edges of
+the complete graph on `I`; the initial and the end point of `p` are `ManyBody.ArrowPair.src p` and
+`ManyBody.ArrowPair.dst p`. A permutation `σ` of `I` acts on them by `(x, y) ↦ (σ x, σ y)`
+(`ManyBody.ArrowPair.relabel`). Let `f : I → C` be any colouring of the vertices. Two directed edges
+whose initial points have the same colour and whose end points have the same colour are related by a
+permutation that preserves all colours.
+
+## Main definitions
+
+* `ManyBody.ArrowPair.colors f p`: the colours of the initial and the end point of `p`.
+* `ManyBody.IsColoredPairMatrix A f`: the matrix `A` on the directed edges is invariant under all
+  permutations of `I` that preserve the colouring `f`.
+
+## Main results
+
+* `ManyBody.ArrowPair.exists_relabel`: the transitivity of the action on the edges with given
+  colours.
+* `ManyBody.IsColoredPairMatrix.refine`: invariance passes to finer colourings.
 -/
 
 open Matrix Finset
@@ -22,7 +38,7 @@ variable {I C : Type*} [LinearOrder I]
 
 namespace ArrowPair
 
-/-- Order the two endpoints, remembering the direction. -/
+/-- The directed edge from `x` to `y`, for `x ≠ y`. -/
 def directed (x y : I) (h : x ≠ y) : ArrowPair I :=
   if e : x < y then (⟨(x, y), e⟩, false)
   else (⟨(y, x), lt_of_le_of_ne (not_lt.mp e) h.symm⟩, true)
@@ -35,7 +51,8 @@ def directed (x y : I) (h : x ≠ y) : ArrowPair I :=
   unfold directed
   split <;> rfl
 
-/-- Permute endpoints, keeping the order of traversal. -/
+/-- The action of a permutation `σ` of the vertices on the directed edges: the edge from `x` to `y`
+goes to the edge from `σ x` to `σ y`. -/
 def relabel (σ : Equiv.Perm I) : Equiv.Perm (ArrowPair I) where
   toFun p := directed (σ (src p)) (σ (dst p)) (σ.injective.ne (src_ne_dst p))
   invFun p := directed (σ.symm (src p)) (σ.symm (dst p)) (σ.symm.injective.ne (src_ne_dst p))
@@ -48,7 +65,7 @@ def relabel (σ : Equiv.Perm I) : Equiv.Perm (ArrowPair I) where
 @[simp] theorem dst_relabel (σ : Equiv.Perm I) (p : ArrowPair I) :
     dst (relabel σ p) = σ (dst p) := dst_directed _ _ (σ.injective.ne (src_ne_dst p))
 
-/-- Ordered vertex colours at the two ends. -/
+/-- The colours of the initial point and of the end point of a directed edge. -/
 def colors (f : I → C) (p : ArrowPair I) : C × C := (f (src p), f (dst p))
 
 theorem colors_relabel {f : I → C} {σ : Equiv.Perm I} (h : ∀ x, f (σ x) = f x)
@@ -62,7 +79,9 @@ private theorem swap_color {f : I → C} {x y : I} (h : f x = f y) (i : I) :
   · simp [h2, h]
   rw [Equiv.swap_apply_of_ne_of_ne h1 h2]
 
-/-- Same colour data imply equivalence, even if an endpoint colour repeats. -/
+/-- If the initial points of `p` and `q` have the same colour and so have their end points, then a
+permutation of the vertices that preserves all colours maps `p` to `q`. The colours of the two ends
+may be equal. -/
 theorem exists_relabel {f : I → C} {p q : ArrowPair I} (h : colors f p = colors f q) :
     ∃ σ : Equiv.Perm I, (∀ x, f (σ x) = f x) ∧ relabel σ p = q := by
   obtain ⟨h₁, h₂⟩ := Prod.mk.inj h
@@ -80,12 +99,13 @@ end ArrowPair
 
 open ArrowPair
 
-/-- A matrix on directed pairs invariant under relabelling vertices
-within each colour. -/
+/-- The matrix `A` on the directed edges is invariant under every permutation `σ` of the vertices
+that preserves the colouring `f`: `A (σ p) (σ q) = A p q`. -/
 def IsColoredPairMatrix {K : Type*} (A : Matrix (ArrowPair I) (ArrowPair I) K)
     (f : I → C) : Prop :=
   ∀ σ : Equiv.Perm I, (∀ i, f (σ i) = f i) → ∀ p q, A (relabel σ p) (relabel σ q) = A p q
 
+/-- If `A` is invariant for the colouring `f`, it is invariant for every finer colouring `g`. -/
 theorem IsColoredPairMatrix.refine {K C' : Type*} {A : Matrix (ArrowPair I) (ArrowPair I) K}
     {f : I → C} (h : IsColoredPairMatrix A f) (g : I → C')
     (hg : ∀ i j, g i = g j → f i = f j) : IsColoredPairMatrix A g :=

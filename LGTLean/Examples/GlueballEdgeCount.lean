@@ -8,13 +8,29 @@ import LGTLean.Models.YangMills.GlueballList
 import LGTLean.Reduction.EnergyCount
 
 /-!
-# Counting physical levels above the SU(N) vacuum
+# Counting glueball energies near the mass on large tori
 
-At each fixed threshold strictly below the corner energy, the
-number of excited states up to that threshold, multiplied by one
-momentum cell, converges to the corresponding integrated density
-of states. Shrinking the energy window to the infinite volume mass
-after this limit gives a power law with an explicit coefficient.
+Let `H = a ∑_e E_e² - x ∑_p (tr U_p + h.c.)` be the Kogut–Susskind Hamiltonian of pure `SU(N)`
+gauge theory on `ℤ^D`, with `a > 0` and `x` real, in the gauge-invariant sector of the Hilbert
+space of the vacuum (`hb.gaugeInvariantFlow`; the vacuum has energy `0`). For small `|x| / a` the
+energies near `4 a C_F`, the electric energy of one plaquette loop with `C_F = (N² - 1) / (2 N)`,
+form the first band: at real momentum `k` they are the `D (D - 1)` eigenvalues of a matrix `M(k)`
+whose indices are the coordinate planes with an orientation (`IsLinkBasis.IsInfiniteBlochMatrix`).
+Let `N ≥ 3`, `D ≥ 2` and `0 < |x| ≤ x₀ a`, with `x > 0` if `N = 3`, and let `E(k)` be the least
+eigenvalue of `M(k)`, `m = E(0)` the mass gap and `u = E(π, …, π)`.
+
+On the torus of side `L` let `Z_j` be the energies of the band above the vacuum, with
+multiplicity, and let `ν` be the sum of the distributions of the eigenvalues of `M(k)` under
+Lebesgue measure on a momentum cube (`blochEnergyMeasure`). Then, for `z < u`,
+
+    (2π / L)^D #{j : Z_j ≤ z} → ν((-∞, z])    as L → ∞,
+
+and the limit at `z = m + r²` is asymptotic to `V r^D` as `r → 0`. Here `V = blochEdgeVolume E` is
+the volume of the ellipsoid `{v : ½ ∂²E(0)[v, v] ≤ 1}`.
+
+## Main results
+
+* `LGT.YangMills.exists_glueball_edge_count`.
 -/
 
 open Filter Topology Matrix ManyBody MeasureTheory LGT.CompactGroup LGT.FluxTail LGT.PatternGap
@@ -26,12 +42,11 @@ namespace LGT.YangMills
 
 open MatterSites
 
-/-- **Physical counts at the SU(N) mass.** The list on side
-`i + 5` counts the first band with multiplicity. Subtract the
-vacuum energy on that torus from every excitation energy.
-After the volume limit, the weighted count up to excess
-energy `r²` above the mass is asymptotic to the volume of the
-curvature ellipsoid times `r^D`. -/
+/-- **The number of glueball energies near the mass.** Let `N ≥ 3`, `D ≥ 2` and `0 < |x| ≤ x₀ a`,
+with `x > 0` if `N = 3`. Let `Z i` be the energies of the band above the vacuum on the torus of side
+`i + 5`, with multiplicity, and `w i = (2π / (i + 5))^D`. For `z < E(π, …, π)`, the weighted number
+`w i · #{j : Z i j ≤ z}` converges to the integrated density of states at `z`. At `z = m + r²`,
+`m = E(0)` the mass gap, the limit divided by `r^D` tends to `blochEdgeVolume E > 0` as `r → 0`. -/
 theorem exists_glueball_edge_count {N : ℕ} (hN : 3 ≤ N)
     [MeasurableSpace (specialUnitaryGroup (Fin N) ℂ)]
     [BorelSpace (specialUnitaryGroup (Fin N) ℂ)] (μ : Measure (specialUnitaryGroup (Fin N) ℂ))

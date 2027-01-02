@@ -37,7 +37,7 @@ Source: Bratteli and Robinson, *Operator Algebras and Quantum Statistical Mechan
 
 ## Main results
 
-* `ManyBody.LocalNet.mem_quasiLocal_iff` — approximation by local operators.
+* `ManyBody.LocalNet.coe_quasiLocal` — approximation by local operators.
 * `ManyBody.exists_tendsto_of_mem_closure`, `ManyBody.ConjConverges.of_dense` — convergence on a
   dense set suffices.
 * `ManyBody.ConjConverges.mul` — products.

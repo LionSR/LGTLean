@@ -7,10 +7,34 @@ import LGTLean.Examples.IsingBoundary.Poincare
 import LGTLean.Examples.IsingBoundary.Switching
 
 /-!
-# Poincaré comparison for the terminal spin correlations of an Ising graph
+# The Poincaré inequality for the spin correlations of an Ising graph
 
-The extra source b is fixed and need not be supported on the terminals.
-There is no restriction on the number of other vertices. Zero couplings are allowed.
+Consider the zero-field Ising model on a finite graph with vertex set `V`, edges `e` from `src e` to
+`dst e` and bond parameters `t e ≥ 0` (the hyperbolic tangents of the usual couplings): a
+configuration `σ : V → {±1}` has the weight `∏_e (1 + t_e σ_{src e} σ_{dst e})`, and
+`mean src dst t` is the normalized expectation. A set of vertices is encoded by its indicator
+function `u : V → ZMod 2`, so that symmetric difference is addition. The spin product over `u` is
+`chi u σ = ∏_{u x = 1} σ_x`, and `pairCharge x y = δ_x + δ_y` is the set `{x, y}` (empty if
+`x = y`). In the high-temperature expansion, `⟨chi u⟩ = loopSum u / loopSum 0`, where
+`loopSum src dst t u` is the sum of `∏_{e ∈ F} t_e` over the edge sets `F` with boundary
+`bdry F = u`, and the boundary of `F` is the set of vertices of odd degree in `F`.
+
+Let `P` be a set of vertices, called terminals, and `b` a fixed set of further sources, which need
+not lie in `P`. The function `terminalMoment P b u = ⟨chi (u + b)⟩` for `u ⊆ P`, set to zero for the
+other `u`, has an expansion over edge sets with switchable weights (`Histories`). Hence the
+unnormalized variance `spread h f = ∑_{u,v} h(u)² h(v)² ‖f(u) − f(v)‖²` of this function `h`
+satisfies `spread h f ≤ 12 #P mass h ∑_{x,y ∈ P} edgeEnergy h f x y`, where `mass h = ∑_u h(u)²` and
+`edgeEnergy h f x y = ∑_u min (h(u)², h(u + δ_x + δ_y)²) ‖f(u) − f(u + δ_x + δ_y)‖²`. The constant
+does not depend on the number of the other vertices, and bond parameters may be zero.
+
+## Main definitions
+
+* `LGT.Ising.Boundary.terminalMoment`: the correlations of the terminals with an extra source.
+
+## Main results
+
+* `LGT.Ising.Boundary.terminal_weighted`: the bound by pair energies weighted by their loads.
+* `LGT.Ising.Boundary.terminal_poincare`: the inequality above.
 -/
 
 open Finset
@@ -27,14 +51,15 @@ variable {src dst : E → V} {P : Finset V} {t : E → ℝ} {w : Finset E → (V
   {h : (V → ZMod 2) → ℝ}
 
 omit [Fintype V] [DecidableEq V] in
+/-- If `a` is contained in `P`, then `u + a` is contained in `P` if and only if `u` is. -/
 theorem Supported.translate {a : 𝕊} (ha : Supported P a) (u : 𝕊) :
     Supported P (u + a) ↔ Supported P u := by
   refine ⟨fun h₁ ↦ ?_, fun h₁ ↦ h₁.add ha⟩
   simpa only [cancel_pair] using h₁.add ha
 
 open Classical in
-/-- The moment of the spin product with sources u+b. It is zeroed
-outside P, where the boundary comparison does not call for any data. -/
+/-- The correlation `⟨∏_{x ∈ u + b} σ_x⟩` of an Ising graph, for sets `u` of terminals and a fixed
+extra source set `b`. It is set to zero if `u` is not contained in `P`. -/
 def terminalMoment (src dst : E → V) (t : E → ℝ) (P : Finset V) (b u : 𝕊) : ℝ :=
   if Supported P u then loopSum src dst t (u + b) / loopSum src dst t 0 else 0
 
@@ -55,6 +80,7 @@ theorem terminalMoment_nonneg (ht : ∀ e, 0 ≤ t e) (b u : 𝕊) :
   exact le_rfl
 
 omit [DecidableEq E] in
+/-- If `terminalMoment` is nonzero at `u` and at `u + a`, then `a` is contained in `P`. -/
 theorem terminalMoment_support {a b u : 𝕊}
     (hne : terminalMoment src dst t P b u * terminalMoment src dst t P b (u + a) ≠ 0) :
     Supported P a := by
@@ -96,6 +122,9 @@ private theorem ising_histories (ht : ∀ e, 0 ≤ t e) (b : 𝕊) :
     simp only [switchedWeight, haP.translate, add_right_comm u a b, ha.invariant]
 
 omit [DecidableEq E] in
+/-- For bond parameters `t ≥ 0` and `h = terminalMoment src dst t P b`,
+`spread h f ≤ 4 * weightedPairs P h f`: the sum of the pair energies with the loads
+`pairLoad P h x y`. -/
 theorem terminal_weighted (ht : ∀ e, 0 ≤ t e) (P : Finset V) (b : 𝕊) (f : 𝕊 → X) :
     spread (terminalMoment src dst t P b) f ≤
       4 * weightedPairs P (terminalMoment src dst t P b) f := by
@@ -103,8 +132,10 @@ theorem terminal_weighted (ht : ∀ e, 0 ≤ t e) (P : Finset V) (b : 𝕊) (f :
   exact (ising_histories ht b).weighted f
 
 omit [DecidableEq E] in
-/-- **The endpoint estimate.** The sum
-uses the smaller of the two weights for each ordered pair move. -/
+/-- **Poincaré inequality for an Ising graph.** For bond parameters `t ≥ 0` and
+`h = terminalMoment src dst t P b`, the spread of `f` is at most
+`12 #P * mass h * pairEnergy P h f`, in which each ordered pair move has the smaller of its two
+weights. -/
 theorem terminal_poincare (ht : ∀ e, 0 ≤ t e) (P : Finset V) (b : 𝕊) (f : 𝕊 → X) :
     spread (terminalMoment src dst t P b) f ≤
       12 * (#P : ℝ) * mass (terminalMoment src dst t P b) *

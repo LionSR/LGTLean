@@ -7,11 +7,28 @@ import LGTLean.Models.PureGauge.Double.Pinned.State
 import LGTLean.Models.PureGauge.Double.VertexGauge
 
 /-!
-# Removing one pin by a star projection
+# Averaging over the gauge transformations at a pin
 
-For a fixed position on the smaller orbit, exactly one term in
-the group average obeys an extra pin when there is already an anchor.
-This is where connectedness is used.
+Let `Λ` be a lattice with vertices `V`, and `G` a finite group. For a set `S` of vertices, the pins,
+`Pinned.state G Λ S` is the normalized uniform superposition of the configurations that arise from
+the constant `1` by a gauge transformation equal to `1` on `S`, and `Pinned.density G Λ S` the
+projection onto it. Let `wave G Λ S` be the sum of these basis vectors without normalization. The
+operator `LGT.GroupElement.vertexAverage Λ v` averages over the gauge transformations at the vertex
+`v`.
+
+* For `v ∉ S` the average at `v` leaves `wave G Λ S` unchanged.
+* If `S` is not empty, `v ∉ S`, and any two vertices are joined by a path, then the average at `v`
+  maps `wave G Λ (S ∪ {v})` to `|G|⁻¹ * wave G Λ S`.
+* The projection onto trivial holonomy along any closed path leaves `wave G Λ S` unchanged.
+
+For the second statement, the average at a configuration allowed by `S` is a sum over `|G|`
+configurations, of which exactly one is allowed by `S ∪ {v}`. This uses that the gauge
+transformation is determined by the configuration, and hence connectedness and a further pin.
+
+## Main results
+
+* `LGT.QuantumDouble.Pinned.fixed`, `LGT.QuantumDouble.Pinned.release`,
+  `LGT.QuantumDouble.Pinned.flat`: the three statements.
 -/
 
 open Matrix Finset LGT.GroupElement ManyBody
@@ -26,6 +43,7 @@ variable {V E P : Type*} {G : Type*} [Group G] {Λ : Lattice V E}
 
 variable [DecidableEq V] [Fintype G]
 
+/-- The average over the gauge transformations at a vertex `v ∉ S` leaves `wave G Λ S` unchanged. -/
 theorem fixed (hv : v ∉ S) : vertexAverage Λ v (wave G Λ S) = wave G Λ S := by
   classical
   ext x
@@ -52,8 +70,9 @@ private theorem sum_at (hΛ : ∀ i j, Nonempty (Λ.Path i j)) (hs : S.Nonempty)
   · exact wave_eq ((hh _).2 rfl)
   exact fun g _ hg ↦ wave_zero ((hh g).not.2 hg)
 
-/-- The group average on the unnormalized wave. This formula is the
-same for abelian groups and groups with no one-dimensional charges. -/
+/-- Suppose that any two vertices are joined by a path, that `S` is not empty and `v ∉ S`. The
+average over the gauge transformations at `v` maps `wave G Λ (insert v S)` to
+`|G|⁻¹ * wave G Λ S`. -/
 theorem release (hΛ : ∀ i j, Nonempty (Λ.Path i j)) (hs : S.Nonempty) (hv : v ∉ S) :
     vertexAverage Λ v (wave G Λ (insert v S)) = (Fintype.card G : ℂ)⁻¹ • wave G Λ S := by
   ext x
@@ -69,6 +88,7 @@ theorem release (hΛ : ∀ i j, Nonempty (Λ.Path i j)) (hs : S.Nonempty) (hv : 
     hx ((single_off hv g).1 (hy.restrict (subset_insert ..)))
 
 omit [DecidableEq V] [Fintype G] in
+/-- The projection onto trivial holonomy along a closed path leaves `wave G Λ S` unchanged. -/
 theorem flat [DecidableEq G] (p : Λ.Path v v) : flatPart Λ p (wave G Λ S) = wave G Λ S := by
   ext x
   change (if p.holonomy x = 1 then wave G Λ S x else 0) = _

@@ -7,13 +7,28 @@ import LGTLean.Net.PhaseTraceRates
 import LGTLean.Net.PhaseNormalization
 
 /-!
-# Comparing the phase traces to a reference pressure
+# Comparing twisted Potts traces with the pressure on another torus
 
-For side `M` multiply both phases by the untwisted trace on side `N` raised
-to `-(M/N)^3`. Its logarithmic derivative is between the free and wired
-box rates. Both one-sided estimates thus hold even across coexistence.
-For the reverse estimates it suffices to control the unconditioned local
-mean on the reference torus.
+The setting is the quantum Potts model with spins in a finite commutative group `K` on `(ℤ/M)²`, at
+the couplings `(a e^t, b)` and the inverse temperature `M`. For a twist `(γ, k)`, `D(t)` is the
+trace with this twist and `A(t)` the trace without twist minus `D(t)` (`LGT.SpaceTime.phaseTrace`
+with `u = true` and `u = false`). Let `Z_N(t)` be the trace without twist on the torus of side `N`
+and `p_N = log Z_N / N³` (`LGT.SpaceTime.cellPressure`). This file multiplies `D` and `A` by
+`e^{-M³ p_N(t)}` (`LGT.SpaceTime.normalizedPhase`) and bounds their derivatives.
+
+By `LGTLean/Net/PhaseTraceRates.lean` there are numbers `F` and `W` for the free and the wired
+boundary with `D' ≈ M³ F D` and `A' ≈ M³ W A` on every large torus, and `M³ F ≤ (log Z_M)' ≤ M³ W`
+(`LGT.SpaceTime.ReferenceRate`). So the normalized `D` is nearly nonincreasing and the normalized
+`A` nearly nondecreasing, also where the two boundary conditions have different rates. If, in
+addition, the torus of side `N` has nearly the rate of the corresponding box
+(`LGT.SpaceTime.NearBoxRate`), the normalized trace is nearly constant.
+
+## Main results
+
+* `LGT.SpaceTime.hasDerivAt_normalizedPhase`: the derivative of a normalized trace.
+* `LGT.SpaceTime.ReferenceRate.slope`: the comparison of `p_N'` with the numbers `F` and `W`.
+* `LGT.SpaceTime.normalizedPhase_deriv`: with `δ = 2 M³ η (D + A)` for the normalized traces,
+  `D' ≤ δ` and `A' ≥ -δ`; under the additional hypothesis `|D'| ≤ δ`, respectively `|A'| ≤ δ`.
 -/
 
 open Filter Topology Finset LGT.Clusters LGT.HomogeneousClusters LGT.DecisionTree
@@ -27,11 +42,14 @@ open PottsTrace
 variable {K : Type*} [CommGroup K] [Fintype K] [DecidableEq K]
   {M N R : ℕ} [NeZero M] [NeZero N] {a b η : ℝ} {γ : Fin 2 → K} {k : K}
 
+/-- The trace at the parameter `t + h` is the trace at the parameter `h` with `a e^t` in place of
+`a`. -/
 theorem phaseTrace_shift (M : ℕ) [NeZero M] (γ : Fin 2 → K) (k : K)
     (u : Bool) (a b t h : ℝ) :
     phaseTrace M γ k u a b (t + h) = phaseTrace M γ k u (a * Real.exp t) b h := by
   simp only [phaseTrace, Real.exp_add, mul_assoc]
 
+/-- The derivative of the trace at `t` is its derivative at zero with `a e^t` in place of `a`. -/
 theorem hasDerivAt_phaseTrace (M : ℕ) [NeZero M] (γ : Fin 2 → K) (k : K)
     (u : Bool) (a b t : ℝ) :
     HasDerivAt (phaseTrace M γ k u a b)
@@ -44,6 +62,8 @@ theorem hasDerivAt_phaseTrace (M : ℕ) [NeZero M] (γ : Fin 2 → K) (k : K)
     rw [Function.comp_apply, ← phaseTrace_shift, show t + (z - t) = z by ring]
   simpa only [he, mul_one, sub_self] using h
 
+/-- For `a, b > 0`, the trace with a twist and the trace without twist minus the trace with a twist
+are nonnegative. -/
 theorem phaseTrace_nonneg (M : ℕ) [NeZero M] (γ : Fin 2 → K) (k : K)
     (u : Bool) (ha : 0 < a) (hb : 0 < b) (t : ℝ) :
     0 ≤ phaseTrace M γ k u a b t := by
@@ -55,6 +75,7 @@ theorem phaseTrace_nonneg (M : ℕ) [NeZero M] (γ : Fin 2 → K) (k : K)
   · exact (clusterWeight_pos (odds_pos hq (by positivity) hb (by positivity)) ∅ _).le
   · exact le_rfl
 
+/-- The trace without twist is positive. -/
 theorem phaseTrace_one_pos (K : Type*) [CommGroup K] [Fintype K] [DecidableEq K]
     (M : ℕ) [NeZero M] (a b t : ℝ) : 0 < phaseTrace M (1 : Fin 2 → K) 1 true a b t := by
   have hu : shiftOperator (fun _ ↦ 1) (fun _ : Fin 2 → ZMod M ↦ (1 : K)) = 1 := by
@@ -63,22 +84,26 @@ theorem phaseTrace_one_pos (K : Type*) [CommGroup K] [Fintype K] [DecidableEq K]
   simp only [phaseTrace, ite_true, twistedTrace, hu, one_mul]
   exact trace_exp_pottsMatrix_pos _ _ _ _
 
-/-- Finite-volume pressure per spacetime cell. -/
+/-- The pressure of the torus of side `N` for each of the `N³` cells of space and time:
+`log Z_N(a, b) / N³`, where `Z_N` is the trace without twist. -/
 def cellPressure (K : Type*) [CommGroup K] [Fintype K] [DecidableEq K]
     (N : ℕ) [NeZero N] (a b : ℝ) : ℝ :=
   Real.log (twistedTrace N (1 : Fin 2 → K) 1 a b) / N ^ 3
 
-/-- Multiply one phase by the exponential of minus the reference pressure
-times the number of cells. -/
+/-- The trace `phaseTrace M γ k u a b t` times `e^{-M³ p_N}`, where `p_N` is the pressure of the
+torus of side `N` at the couplings `(a e^t, b)`. -/
 def normalizedPhase (M N : ℕ) [NeZero M] [NeZero N] (γ : Fin 2 → K) (k : K)
     (u : Bool) (a b t : ℝ) : ℝ :=
   Real.exp (-((M : ℝ) ^ 3) * cellPressure K N (a * Real.exp t) b) * phaseTrace M γ k u a b t
 
+/-- The derivative of the pressure of the torus of side `N` with respect to `log a`. -/
 def referenceSlope (K : Type*) [CommGroup K] [Fintype K] [DecidableEq K]
     (N : ℕ) [NeZero N] (a b : ℝ) : ℝ :=
   let T := phaseTrace N (1 : Fin 2 → K) 1 true a b
   deriv T 0 / (N ^ 3 * T 0)
 
+/-- The derivative of the normalized trace: with `a' = a e^t`, it is `e^{-M³ p_N} (D' - M³ p_N' D)`,
+where `D` is the trace and the derivatives are with respect to `log a'`. -/
 theorem hasDerivAt_normalizedPhase (M N : ℕ) [NeZero M] [NeZero N]
     (γ : Fin 2 → K) (k : K) (u : Bool) (a b t : ℝ) :
     let a' := a * Real.exp t
@@ -95,9 +120,10 @@ theorem hasDerivAt_normalizedPhase (M N : ℕ) [NeZero M] [NeZero N]
   simp only [D, z, cellPressure, referenceSlope, phaseTrace, Real.exp_zero, mul_one, a', ite_true]
   ring
 
-/-- Compare the normalizing derivative with the same coefficient used for
-the restricted sum. The second assertion costs only a local estimate in
-the ordinary, unconditioned reference ensemble. -/
+/-- Let `F` be a rate for the free boundary (`u = true`) or the wired boundary (`u = false`) in the
+sense of `LGT.SpaceTime.ReferenceRate`, and `N > 2 (R + 1)`. Then the derivative of the pressure of
+the torus of side `N` is at least `F`, respectively at most `F`. It is within `ε` of `F` if the
+torus has the rate of the box up to `ε`. -/
 theorem ReferenceRate.slope {u : Bool} {F : ℝ} (H : ReferenceRate K a b R u F)
     (hN : 2 * (R + 1) < N) :
     (if u then F ≤ referenceSlope K N a b else referenceSlope K N a b ≤ F) ∧
@@ -137,8 +163,11 @@ private theorem scale_error {E D Z P B F S η ε : ℝ}
     exact mul_le_mul_of_nonneg_left
       (by linarith only [(abs_le.mp hE).1, h1, h _ hx]) hP.le
 
-/-- Both one-sided estimates on the entire interval, and the reverse
-inequality wherever the corresponding reference-box estimate holds. -/
+/-- Let `a, b > 0`, `η ≥ 0`, `R > 3` and `M, N > 2 (R + 1)`. Let `D` and `A` be the normalized
+traces with a twist `(γ, k) ≠ 1` and with its complement, and `δ = 2 M³ η (D + A)`. If the
+inequalities `PhaseRates` hold for all large numbers of time steps with the error `M³ η`, then
+`D' ≤ δ` and `A' ≥ -δ`. If the torus of side `N` has the rate of the free, respectively the wired
+box up to `η`, then `|D'| ≤ δ`, respectively `|A'| ≤ δ`. -/
 theorem normalizedPhase_deriv (ha : 0 < a) (hb : 0 < b) (t : ℝ)
     (hM : 2 * (R + 1) < M) (hN : 2 * (R + 1) < N) (hR : 3 < R)
     (h : γ ≠ 1 ∨ k ≠ 1) (u : Bool) (hη : 0 ≤ η)

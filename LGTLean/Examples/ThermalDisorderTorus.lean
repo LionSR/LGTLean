@@ -271,9 +271,10 @@ theorem IsLinkBasis.exists_covariance_le_torus {G : Type*} [Group G] {n : Type*}
 /-- **Decay of correlations at high temperature for quarks with any masses.** The masses `M_v` are
 arbitrary real numbers, for example a staggered mass `M (-1)^v` of any size, and do not enter the
 constants. The states of a vertex with a negative mass are labelled by the holes
-(`LGT.YangMills.holeMatter`), so that the energies are `|M_v|` times the number of particles or
-holes. As on the odd sublattice of staggered fermions, a vertex with a negative mass has the inverse
-determinant as a background charge; for matrices of determinant one there is none. -/
+(`LGT.YangMills.MatterSites.holeMatter`), so that the energies are `|M_v|` times the number of
+particles or holes. As on the odd sublattice of staggered fermions, a vertex with a negative mass
+has the inverse determinant as a background charge; for matrices of determinant one there is none.
+-/
 theorem IsLinkBasis.exists_covariance_le_torus_mass {G : Type*} [Group G] {n : Type*} [Fintype n]
     [LinearOrder n] {D : G →* Matrix n n ℂ} {κ ι : Type*} [Fintype ι] [DecidableEq ι]
     [DecidableEq κ] [TopologicalSpace G] [CompactSpace G] [MeasurableSpace G] [BorelSpace G]

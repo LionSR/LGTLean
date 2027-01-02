@@ -8,11 +8,28 @@ import LGTLean.Reduction.BlochLimit
 import LGTLean.Reduction.CubeGradient
 
 /-!
-# Cancellation at the bottom of a translation-invariant band
+# Comparison of two hopping matrices relative to the energy at rest
 
-Compare two real kernels after subtracting each constant-mode energy. The error now vanishes on a
-constant state at rest. Only off-diagonal hopping errors contribute, and the estimate is uniform in
-the torus period.
+Let `t` be a real Hermitian translation invariant matrix on `(ℤ/L)^D × Q` with a transitive symmetry
+on the internal indices (`IsTransitiveHopping`), and let `τ` be a real function on the torus with
+the Fourier transform `S k`, such that `|t (z, q) (0, q') - τ z q q'| ≤ M e^{-dist/4}` off the
+diagonal. The constant vector is an eigenvector of `blochMatrix t 0 - u` with an eigenvalue `m`, and
+of `S 0` with an eigenvalue `r` by assumption. With `⟪v, A v⟫` for the real part of the form, this
+file proves at every torus momentum
+
+    |(⟪v, (blochMatrix t k - u) v⟫ - m ‖v‖²) - (⟪v, S k v⟫ - r ‖v‖²)| ≤ (M/2) blochVariation k v,
+
+where `blochVariation k v` (`LGTLean/Reduction/CubeGradient.lean`) vanishes for `k = 0` and constant
+`v`, and does not depend on `L`. Both forms are written as sums of squared differences by
+`LGTLean/Reduction/BlochTransitive.lean`, in which the diagonal entries cancel.
+
+## Main definitions
+
+* `LGT.IsTransitiveHopping`.
+
+## Main results
+
+* `LGT.IsTransitiveHopping.exists_relative_form`.
 -/
 
 open Matrix ManyBody Finset
@@ -23,13 +40,18 @@ namespace LGT
 
 variable {L D : ℕ} [NeZero L] {Q : Type*} [Fintype Q]
 
-/-- A translation-invariant real hopping matrix whose symmetries act
-transitively on the internal labels at one site. -/
+/-- The matrix `t` is Hermitian, real and translation invariant, and the permutations of the indices
+that preserve its entries act transitively on the internal indices at the origin. -/
 structure IsTransitiveHopping
     (t : Matrix ((Fin D → ZMod L) × Q) ((Fin D → ZMod L) × Q) ℂ) : Prop where
+  /-- The matrix is Hermitian. -/
   isHermitian : t.IsHermitian
+  /-- The entries are real. -/
   im_eq_zero : ∀ p q, (t p q).im = 0
+  /-- The matrix is translation invariant. -/
   shift_matrix : ∀ v x q y q', t (x + v, q) (y + v, q') = t (x, q) (y, q')
+  /-- Any internal index at the origin is mapped to any other by a permutation that preserves the
+  entries. -/
   transitive : ∀ q q', ∃ π : Equiv.Perm ((Fin D → ZMod L) × Q), π (0, q) = (0, q') ∧
     ∀ i j, t (π i) (π j) = t i j
 
@@ -57,8 +79,10 @@ private theorem weighted_gradient_error (hM : 0 ≤ M)
   rw [← sub_mul, abs_mul, abs_of_nonneg (sq_nonneg ‖v q - χ (-z) * v q'‖), ← mul_assoc]
   exact mul_le_mul_of_nonneg_right (ht z q q' h) (sq_nonneg _)
 
-/-- **A uniform estimate relative to the rest energy**. Neither the
-diagonal entries nor the extensive energy subtraction need a bound. -/
+/-- **Comparison relative to the energy at rest.** If the off-diagonal entries of `t` and `τ` differ
+by at most `M e^{-dist/4}`, the forms of `blochMatrix t k - u` and of the Fourier transform `S k` of
+`τ`, each minus its eigenvalue at rest times `‖v‖²`, differ by at most `(M/2) blochVariation k v`.
+No bound on the diagonal entries or on `u` is needed. -/
 theorem IsTransitiveHopping.exists_relative_form [DecidableEq Q] (h : IsTransitiveHopping t)
     (u : ℝ) (hM : 0 ≤ M) (ht : ∀ z q q', (z, q) ≠ (0, q') →
       |(t (z, q) (0, q')).re - τ z q q'| ≤

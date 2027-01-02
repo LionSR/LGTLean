@@ -6,11 +6,20 @@ Authors: LGTLean contributors
 import LGTLean.Net.PottsMeans
 
 /-!
-# The random clusters depend on the number of colours only
+# Random clusters depend only on the number of colours
 
-* `LGT.HomogeneousClusters.clusterWeight_congr`: the weight of the random clusters is the same for
-  two groups with the same number of elements.
-* `LGT.SpaceTime.HasDecay.congr_card`: so is the exponential decay on the space-time torus.
+In the random cluster representation of a Potts model whose colours form a finite abelian group `G`,
+a set `O` of open edges has a weight that contains the factor `|G|` to the number of clusters
+(`LGT.HomogeneousClusters.clusterWeight G S a B`, where `S e` are the vertices of the edge `e`,
+`a e` its odds and `B` a set of vertices that are connected from outside). The definition is by sums
+over `G`. This file shows that the weight is the same for two groups with the same number of
+elements, and therefore so is the exponential decay of the radius of a cluster on the space-time
+torus (`LGT.SpaceTime.HasDecay`).
+
+## Main results
+
+* `LGT.HomogeneousClusters.clusterWeight_congr`: equality of the weights.
+* `LGT.SpaceTime.HasDecay.congr_card`: transfer of the exponential decay.
 -/
 
 open Finset LGT.RandomCluster
@@ -26,7 +35,8 @@ variable {V E : Type*} [Fintype V] [Fintype E] [DecidableEq E]
   {G G' : Type*} [CommGroup G] [Finite G] [CommGroup G'] [Finite G'] (S : E → Finset V)
 
 omit [Fintype V] [Fintype E] [DecidableEq E] in
-/-- **The weight of the clusters** depends on the number of colours only. -/
+/-- If the finite abelian groups `G` and `G'` have the same number of elements, the weights of the
+random clusters for `G` and `G'` are equal. -/
 theorem clusterWeight_congr (h : Nat.card G = Nat.card G') (a : E → ℝ) (B : Finset V) :
     clusterWeight G S a B = clusterWeight G' S a B := by
   have φ : G ≃ G' := (Finite.equivFinOfCardEq h).trans (Finite.equivFinOfCardEq rfl).symm
@@ -44,7 +54,8 @@ end LGT.HomogeneousClusters
 
 namespace LGT.SpaceTime
 
-/-- **The decay of the clusters** depends on the number of colours only. -/
+/-- If `K` and `K'` have the same number of elements, exponential decay of the clusters for `K` with
+the couplings `α`, `β` and the rate `c` implies the same for `K'`. -/
 theorem HasDecay.congr_card {K K' : Type*} [CommGroup K] [Fintype K] [DecidableEq K] [CommGroup K']
     [Fintype K'] [DecidableEq K'] {d : ℕ} {α β c : ℝ} (h : Fintype.card K = Fintype.card K')
     (H : HasDecay K d α β c) : HasDecay K' d α β c := by

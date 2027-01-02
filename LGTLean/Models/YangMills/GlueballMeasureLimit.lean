@@ -7,11 +7,36 @@ import LGTLean.Models.YangMills.GlueballLevelLimit
 import LGTLean.Reduction.BlochMeasureLimit
 
 /-!
-# The limit of the physical energy lists
+# The density of states of the glueball band as a limit of the energies on tori
 
-The Bloch density of states counts the actual first-band energies
-on growing tori in the limit. The list excludes the vacuum and
-energy is measured from the vacuum on the same torus.
+*Setting.* On the torus `(ℤ/L)^D` let `H = a ∑_e E_e² + ∑_p (β tr U_p + h.c.)`, for a compact gauge
+group, act on the square-summable functions of the labels of the links, for an eigenbasis of `E²` on
+one link with the gap `c` (`IsLinkBasis`). `IsLinkBasis.IsCovariantBand` (`GlueballDispersion.lean`)
+describes the lowest levels at strong coupling: a vacuum `Ψ_0` of energy `E_0`; orthonormal
+gauge-invariant eigenvectors `Ψ_1, …, Ψ_m`, the band of one glueball, with
+`|E_k - E_0 - 4 a c| ≤ K θ`; no other gauge-invariant state below `E_0 + (1 - K θ / a) a (4 c + g)`;
+and an orthonormal basis `Φ_{x,q}` of the band, permuted by the translations, in which `H` has the
+matrix `t`. The index `q ∈ Q` gives the plane and the orientation of a plaquette, and
+`t(k) = blochMatrix t k` is the `Q × Q` matrix of `H` at the momentum `k`.
+
+In infinite volume the glueball has the matrix `M(k)` (`IsLinkBasis.IsInfiniteBlochMatrix`): it is
+holomorphic in a strip, `2π`-periodic, and, up to similarity, the limit of `t(k) - E_0` on large
+tori. Its eigenvalues at real `k`, with multiplicity, are `F k 0 ≥ F k 1 ≥ …`
+(`IsOrderedBlochSpectrum`).
+
+The density of states is the measure `∑_i F_i (dk)` (`blochEnergyMeasure F`), the sum over the
+branches of the image under `F_i` of Lebesgue measure on `[0, 2π]^D`. For tori of periods `P_i → ∞`,
+`P_i ≥ 5`, and a bounded measurable function `f` that is continuous almost everywhere for this
+measure, the theorem states
+
+  `(2π / P_i)^D ∑_{j=1}^{m_i} f(E_j - E_0) → ∑_j ∫_{[0,2π]^D} f(F k j) dk`.
+
+*Proof.* On every torus the sum over the band is a Riemann sum over the allowed momenta
+(`GlueballGrid.lean`), and the ordered eigenvalues converge (`GlueballLevelLimit.lean`).
+
+## Main results
+
+* `LGT.YangMills.IsLinkBasis.IsInfiniteBlochMatrix.isEnergyMeasureLimit`: the limit above.
 -/
 
 open Filter Topology
@@ -38,9 +63,11 @@ variable {G : Type*} [Group G] {n : Type*} [Fintype n] [DecidableEq n] {D₀ : G
   {Q : Type*} [Fintype Q] [DecidableEq Q] {dir : Q → Plane D} {ori : Q → Bool}
   {β : ℂ} {a θ K g K' : ℝ} {M : (Fin D → ℂ) → Matrix Q Q ℂ}
 
-/-- Any sequence of covariant bands for the same infinite Bloch
-matrix gives the same limiting density of states. Each physical
-level contributes one grid cell to the measure. -/
+/-- **The density of states is the limit of the energies on tori.** For bands on tori of periods
+`P_i → ∞`, `P_i ≥ 5`, with the same infinite-volume matrix `M`, the measures
+`(2π / P_i)^D ∑_j δ(E_j - E_0)`, over the levels of the band above the vacuum, converge to
+`blochEnergyMeasure F`, tested against bounded measurable functions that are continuous almost
+everywhere for the limit. -/
 theorem IsLinkBasis.IsInfiniteBlochMatrix.isEnergyMeasureLimit
     (hM : hb.IsInfiniteBlochMatrix dir ori β a θ K g K' M)
     {P : ℕ → ℕ} [∀ i, NeZero (P i)] (hP : Tendsto P atTop atTop)

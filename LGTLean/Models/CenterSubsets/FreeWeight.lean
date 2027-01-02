@@ -6,24 +6,42 @@ Authors: LGTLean contributors
 import LGTLean.Models.CenterSubsets.Counterexample
 
 /-!
-# The subset weight without spatial hopping
+# The weight of a center subset without spatial hopping
 
-On the `4 × 2 × 2` lattice with all links equal to `1` the spatial hopping cancels, and the weight
-of the center subset is `(20 + X + X⁻¹)⁴` with `X = e^{12 μ}` (`sum_det_scalarDirac_zero`). It is
-positive (`freeReal_pos`). It is the weight of the additional planes in
+Setting: staggered fermions with the gauge group `SU(3)` on the lattice with `4` time slices and
+spatial extents `2 × 2`, at mass zero and chemical potential `μ`. The weight of a *center subset*
+is the mean of the fermion determinant over the independent multiplication of all temporal links
+by the centre `{1, ω, ω²}`, `ω = e^{2πi/3}`. If all links are `1`, then on the directions of
+extent two the two hopping terms between neighbours cancel, and only the hopping in time remains.
+
+The file proves that the weight of this configuration is `(20 + X + X⁻¹)⁴` with `X = e^{12 μ}`,
+which is positive. The determinant over the three colours is the cube of the determinant of the
+matrix `scalarDirac` on the `16` sites. The sum over the `3^16` choices of central elements is
+done with the Laurent polynomials of `LGTLean/Models/CenterSubsets/PhasePolynomial.lean`, by
+evaluation in the kernel. It is the weight of the additional planes in
 `LGTLean/Models/CenterSubsets/AllLattices.lean`.
+
+## Main definitions
+
+* `LGT.CenterSubsets.freeReal`
+
+## Main results
+
+* `LGT.CenterSubsets.sum_det_scalarDirac_zero`, `LGT.CenterSubsets.freeReal_pos`
 -/
 
 open Finset Matrix
 
 namespace LGT.CenterSubsets
 
-/-- The weight without spatial hopping as a polynomial in `e^μ`. -/
+/-- The expansion of `(20 + X + X⁻¹)⁴`, `X = q^12`, as a list of monomials in `q = e^μ`. -/
 def freePoly : PPoly :=
   [⟨1, 0, -48, []⟩, ⟨80, 0, -36, []⟩, ⟨2404, 0, -24, []⟩, ⟨32240, 0, -12, []⟩,
     ⟨164806, 0, 0, []⟩, ⟨32240, 0, 12, []⟩, ⟨2404, 0, 24, []⟩, ⟨80, 0, 36, []⟩, ⟨1, 0, 48, []⟩]
 
-/-- The evaluation in the kernel for spatial links equal to one. -/
+/-- For spatial links equal to one, the part of the cubed determinant that survives the sum over
+the central elements is `freePoly`. The first two statements say that all monomials have `16`
+exponents, one for each temporal link. Proved by evaluation in the kernel. -/
 theorem neutralPart_cube_zero :
     (∀ m ∈ cube (evenPoly fun _ _ ↦ 0), m.e.length = 16) ∧
       (∀ m ∈ cube (oddPoly fun _ _ ↦ 0), m.e.length = 16) ∧
@@ -31,11 +49,14 @@ theorem neutralPart_cube_zero :
         (cube (oddPoly fun _ _ ↦ 0)) ++ PPoly.smul (-1) freePoly) = [] := by
   decide +kernel
 
-/-- The weight without spatial hopping. -/
+/-- The weight `(20 + e^{12 μ} + e^{-12 μ})⁴` without spatial hopping. -/
 noncomputable def freeReal (μ : ℝ) : ℝ := (20 + Real.exp (12 * μ) + Real.exp (-(12 * μ))) ^ 4
 
 theorem freeReal_pos (μ : ℝ) : 0 < freeReal μ := by unfold freeReal; positivity
 
+/-- **The weight without spatial hopping**: the sum over the central factors `k` of the `16`
+temporal links of `det(scalarDirac)³`, with spatial links equal to one, is
+`3^16 (20 + e^{12 μ} + e^{-12 μ})⁴`. -/
 theorem sum_det_scalarDirac_zero (μ : ℝ) :
     ∑ k : S422 → Fin 3, (scalarDirac (fun _ _ ↦ 0) μ k).det ^ 3 =
       3 ^ 16 * (freeReal μ : ℂ) := by

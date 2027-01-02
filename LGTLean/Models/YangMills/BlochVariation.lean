@@ -7,13 +7,29 @@ import LGTLean.Models.YangMills.GlueballInfiniteMatrix
 import LGTLean.Reduction.BlochSpeed
 
 /-!
-# Comparing physical energies at two limiting momenta
+# A modulus of continuity for the one-glueball energies in infinite volume
 
-The finite-volume matrices in the orthonormal coordinates can have
-different changes of basis at the two momenta. Pass to limits for the
-two Hermitian matrices along nested filters. Their characteristic
-polynomials determine the ordered energies, and the original bound
-on differences of entries still holds for this pair of representatives.
+Setting: lattice gauge theory with a compact gauge group at strong coupling, with coupling `β` of
+all plaquettes. On the torus of period `L` the Hamiltonian between the one-glueball states of
+momentum `k` is a matrix `ε_L(k)` with rows indexed by a finite set `Q` (`blochMatrix t k`, for a
+band in the sense of `IsLinkBasis.IsCovariantBand`). For `L → ∞` these matrices converge, up to
+similarity and after the subtraction of the vacuum energy, to a matrix `M(k)`
+(`IsLinkBasis.IsInfiniteBlochMatrix`), whose eigenvalues at real `k` are real. Let
+`F_1(k) ≥ F_2(k) ≥ …` be these eigenvalues, repeated by multiplicity (`IsOrderedBlochSpectrum`).
+
+If on every torus with `L ≥ 5` there is a band whose matrices satisfy
+`|ε_L(k) - ε_L(k')| ≤ ω(k, k')` entry by entry, for the momenta `k`, `k'` of this torus and a
+continuous function `ω ≥ 0`, then `|F_i(k) - F_i(k')| ≤ |Q| ω(k, k')` for all real momenta.
+
+*Idea of the proof.* The similarities may differ at `k` and `k'`, so `M(k) - M(k')` itself is not
+controlled. Instead one passes to a common subsequence along which the two Hermitian matrices
+`ε_L(k_L)` and `ε_L(k'_L)` converge. The limits have the characteristic polynomials of `M(k)` and
+`M(k')` and still satisfy the bound on the entries, and the ordered eigenvalues of Hermitian
+matrices differ by at most the norm of the difference.
+
+## Main results
+
+* `LGT.YangMills.IsLinkBasis.IsInfiniteBlochMatrix.abs_sub_le_of_modulus`
 -/
 
 open Filter Topology
@@ -40,8 +56,11 @@ variable {G : Type*} [Group G] {n : Type*} [Fintype n] [DecidableEq n] {D₀ : G
   {Q : Type*} [Fintype Q] [DecidableEq Q] {dir : Q → Plane D} {ori : Q → Bool}
   {β : ℂ} {a θ K g K' : ℝ} {M : (Fin D → ℂ) → Matrix Q Q ℂ}
 
-/-- A uniform modulus on the physical torus matrices passes to each
-ordered energy of the infinite-volume Bloch matrix. -/
+/-- **A bound on the matrices of the tori gives a bound on the energies in infinite volume.** Let
+`ω ≥ 0` be continuous, and let every torus of period `L ≥ 5` have a one-glueball band whose
+matrices satisfy `|ε_L(k)_{ij} - ε_L(k')_{ij}| ≤ ω(k, k')` at its momenta. Then the ordered
+eigenvalues `F_i` of the infinite-volume matrix satisfy `|F_i(k) - F_i(k')| ≤ |Q| ω(k, k')` for
+all `k, k' ∈ ℝ^D`. -/
 theorem IsLinkBasis.IsInfiniteBlochMatrix.abs_sub_le_of_modulus
     (hM : hb.IsInfiniteBlochMatrix dir ori β a θ K g K' M)
     {F : (Fin D → ℝ) → Fin (Fintype.card Q) → ℝ}

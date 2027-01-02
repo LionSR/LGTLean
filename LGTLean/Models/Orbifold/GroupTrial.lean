@@ -8,10 +8,31 @@ import LGTLean.Models.Orbifold.GroundScaling
 /-!
 # Extending a function on the group without a normal derivative
 
-A `C¹` function `φ` near `SU(N)^L` is replaced by `φ ∘ P`, where `P(Z) = Z - displacement Z` moves
-`Z` towards the group. At points of the group the derivative of `P` is the projection onto the
-tangent space, so that the squared gradient of `φ ∘ P` there is the electric energy density of `φ`
-(`LGT.Orbifold.sqF_grad_extension`).
+A field on finitely many links `l ∈ L` with complex `N × N` matrices `Y_l` has the real gradient
+`grad φ`, a family of matrices, and the squared norm `sqF X = ∑_l ‖X_l‖²` (Frobenius norm,
+`HamiltonianForm.lean`). At a family `u` of elements of `SU(N)` (`coeLinks u` as matrices) the
+electric energy density of `φ` is `sqF (groupGrad φ u)`, where `groupGrad φ u` has the components
+`q(∇_l φ(u) u_lᴴ)` and `q = lieProj` is the orthogonal projection onto the traceless skew-Hermitian
+matrices (`GroupGradient.lean`). In general `sqF (grad φ u)` is larger, because `φ` may vary in the
+directions normal to the group.
+
+The function `φ` is therefore replaced by `b · (φ ∘ P)`, where `P(Z) = Z - displacement Z` acts on
+every link and `b` is a compactly supported cutoff. Here
+`displacement Z = ½ (Z Zᴴ - 1) Z + (Im det Z / N) i Z` approximates the displacement of `Z` from
+`SU(N)` (`PolarEstimate.lean`). The map `P` fixes `SU(N)`, and its derivative at `U ∈ SU(N)` is the
+projection `X ↦ q(X Uᴴ) U` onto the tangent space. Hence, if `φ` is `C¹` and `b = 1` near `u`, then
+
+  `sqF (grad (b · (φ ∘ P)) u) = sqF (groupGrad φ u)`.
+
+## Main definitions
+
+* `LGT.Orbifold.towards`: the map `P`.
+* `LGT.Orbifold.extension`: the function `b · (φ ∘ P)`.
+
+## Main results
+
+* `LGT.Orbifold.fderiv_towards`: the derivative of `P` at a special unitary matrix.
+* `LGT.Orbifold.sqF_grad_extension`: the squared gradient of the extension on the group.
 -/
 
 open Matrix MeasureTheory Set Filter Topology
@@ -28,7 +49,8 @@ namespace LGT.Orbifold
 
 variable {n : Type*} [Fintype n] [DecidableEq n] {L : Type*} [Fintype L] [DecidableEq L]
 
-/-- The inner product with an element of the Lie algebra sees only the projection. -/
+/-- The inner product `Re Tr (Aᴴ T)` with a traceless skew-Hermitian matrix `T` depends only on the
+projection of `A` onto the traceless skew-Hermitian matrices. -/
 theorem inn_lie [Nonempty n] (A T : Matrix n n ℂ) (hT : Tᴴ = -T) (ht : trace T = 0) :
     inn A T = inn (lieProj A) T := by
   have h1 : inn Aᴴ T = -inn A T := by
@@ -50,17 +72,21 @@ theorem inn_lie [Nonempty n] (A T : Matrix n n ℂ) (hT : Tᴴ = -T) (ht : trace
     inn_smul_right, inn_comm T, inn_comm T, inn_comm T, h1, h2]
   ring
 
+/-- The projection `lieProj` onto the Lie algebra of `SU(N)` is symmetric for the real inner product
+`Re Tr (Aᴴ B)`. -/
 theorem inn_lieProj_comm [Nonempty n] (A B : Matrix n n ℂ) :
     inn A (lieProj B) = inn (lieProj A) B := by
   rw [inn_lie A _ (conjTranspose_lieProj B) (trace_lieProj B), inn_comm (lieProj A) B,
     inn_lie B _ (conjTranspose_lieProj A) (trace_lieProj A), inn_comm]
 
-/-- The map that moves a matrix towards the special unitary group. -/
+/-- The map `P(Z) = Z - ½ (Z Zᴴ - 1) Z - (Im det Z / N) i Z`, which fixes the special unitary
+matrices and, to first order, projects nearby matrices onto them. -/
 def towards (Z : Matrix n n ℂ) : Matrix n n ℂ := Z - displacement Z
 
 theorem contDiff_towards : ContDiff ℝ 1 (towards (n := n)) :=
   contDiff_id.sub contDiff_displacement
 
+/-- The map `towards` fixes every special unitary matrix. -/
 theorem towards_eq {U : Matrix n n ℂ} (hU : U * Uᴴ = 1) (hd : U.det = 1) : towards U = U := by
   have h1 : defect U = 0 := by rw [defect, hU, sub_self]
   rw [towards, displacement, h1, hd]
@@ -124,13 +150,16 @@ theorem det_coeLinks (u : L → specialUnitaryGroup n ℂ) (l : L) : (coeLinks u
 
 /-! ### The extension -/
 
-/-- The function `φ ∘ P`, cut off by a smooth function `b`. -/
+/-- The function `Y ↦ b(Y) φ(P(Y_l)_l)` of the links, for the map `P = towards` on every link and a
+cutoff function `b`. -/
 def extension (b φ : (L → Matrix n n ℂ) → ℝ) (Y : L → Matrix n n ℂ) : ℝ :=
   b Y * φ fun l ↦ towards (Y l)
 
 theorem contDiff_towardsF : ContDiff ℝ 1 fun (Y : L → Matrix n n ℂ) l ↦ towards (Y l) :=
   contDiff_pi.2 fun l ↦ contDiff_towards.comp (Laplace.contDiff_factor l)
 
+/-- If `b` is a compactly supported `C¹` function and `φ` is `C¹`, then the extension is a compactly
+supported `C¹` function. -/
 theorem isTest_extension {b φ : (L → Matrix n n ℂ) → ℝ} (hb : IsTest b) (hφ : ContDiff ℝ 1 φ) :
     IsTest (extension b φ) where
   contDiff := hb.contDiff.mul (hφ.comp contDiff_towardsF)
@@ -144,6 +173,8 @@ theorem extension_coeLinks {b φ : (L → Matrix n n ℂ) → ℝ}
   funext l
   exact towards_eq (unitary_right (u l)) (mem_specialUnitaryGroup_iff.1 (u l).property).2
 
+/-- At special unitary links `u` the derivative of `Y ↦ (P(Y_l))_l` in the direction `X` is the
+family `q(X_l u_lᴴ) u_l`, for the projection `q = lieProj`. -/
 theorem fderiv_towardsF (u : L → specialUnitaryGroup n ℂ) (X : L → Matrix n n ℂ) :
     fderiv ℝ (fun (Y : L → Matrix n n ℂ) l ↦ towards (Y l)) (coeLinks u) X =
       fun l ↦ lieProj (X l * (coeLinks u l)ᴴ) * coeLinks u l := by
@@ -159,7 +190,9 @@ theorem fderiv_towardsF (u : L → specialUnitaryGroup n ℂ) (X : L → Matrix 
   rw [fderiv_towards (coeLinks_right u l) (det_coeLinks u l)] at h3
   exact h3
 
-/-- **On the group the squared gradient of the extension is the electric energy density.** -/
+/-- **On the group the squared gradient of the extension is the electric energy density**: if `φ` is
+`C¹` and `b = 1` near the special unitary links `u`, then
+`∑_l ‖∇_l (b · (φ ∘ P))(u)‖² = ∑_l ‖q(∇_l φ(u) u_lᴴ)‖²`. -/
 theorem sqF_grad_extension [Nonempty n] {b φ : (L → Matrix n n ℂ) → ℝ} (hφ : ContDiff ℝ 1 φ)
     {u : L → specialUnitaryGroup n ℂ} (hb : ∀ᶠ Y in 𝓝 (coeLinks u), b Y = 1) :
     sqF (grad (extension b φ) (coeLinks u)) = sqF (groupGrad φ (coeLinks u)) := by

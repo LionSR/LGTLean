@@ -6,17 +6,32 @@ Authors: LGTLean contributors
 import LGTLean.Net.IntegerGaussian.Observation
 
 /-!
-# The Gaussian bound for a displaced integer sum
+# The ratio of a displaced and a centred Gaussian sum with a positive multiplier
 
-The ratio of displaced and centred sums is controlled by an
-observation of a real Gaussian modulo one. A finite positive measure
-on the torus supplies the nonnegative Fourier multiplier, which may
-have zeros on the lattice.
+Let `A` be a positive definite real matrix on `ℝ^ι`, `ι` finite, and
+`offset A f k = exp (-π (k-f)·A(k-f))` for `k ∈ ℤ^ι`. Let `w_k ≥ 0`, with `w_0 > 0`, be the
+Fourier coefficients `∫ exp (2πi k·x) dμ(x)` of a finite measure `μ` on the torus `(ℝ/ℤ)^ι`. Some
+of the `w_k` may vanish. We prove for every real vector `f`
 
-For the Gaussian sums with a single Fourier character in compact
-electrodynamics see arXiv:2006.10038v2, lines 229–233 and 275–278.
-Here the sum runs over the full integer lattice. The bound on the
-ratio requires nonnegative coefficients.
+`(∑_k offset A f k · w_k) / (∑_k offset A 0 k · w_k) ≤ affinity (wrapped A⁻¹) (2f)`.
+
+The right side does not depend on `w`. Here `wrapped B` is the density of the real Gaussian with
+covariance `B/(2π)` taken modulo `ℤ^ι`, and `affinity p y = ∫ p(x)^{1/2} p(x + y)^{1/2} dx`. The
+proof integrates the bound `ManyBody.IntegerGaussian.mode_affinity` for a single character against
+`μ`.
+
+The affinity is bounded in terms of the common mass of the two densities:
+
+`affinity (wrapped A) y² ≤ 2 ∫ min (wrapped A (x)) (wrapped A (x + y)) dx`.
+
+For the Gaussian sums with a single Fourier character in compact electrodynamics see
+arXiv:2006.10038v2, lines 229–233 and 275–278. Here the sum runs over the full integer lattice,
+and the bound on the ratio requires nonnegative coefficients.
+
+## Main results
+
+* `ManyBody.IntegerGaussian.sheet_affinity`: the bound on the ratio.
+* `ManyBody.IntegerGaussian.wrapped_affinity_sq`: the bound on the affinity.
 -/
 
 open MeasureTheory UnitAddTorus Matrix ManyBody.GaussianSum
@@ -29,6 +44,8 @@ variable {ι : Type*} [Fintype ι] {A : Matrix ι ι ℝ}
 
 variable {w : (ι → ℤ) → ℝ} {μ : Measure (UnitAddTorus ι)} [IsFiniteMeasure μ]
 
+/-- If `w_k = ∫ exp (2πi k·x) dμ(x)`, the series `∑_k offset A f k · w_k` converges to the
+integral against `μ` of the Fourier series with coefficients `offset A f k`. -/
 theorem hasSum_multiplier (hA : A.PosDef) (f : ι → ℝ)
     (hw : ∀ k, (∫ x, mFourier k x ∂μ) = (w k : ℂ)) :
     HasSum (fun k ↦ ↑(offset A f k * w k))
@@ -49,6 +66,8 @@ theorem hasSum_multiplier (hA : A.PosDef) (f : ι → ℝ)
   simp_rw [amplitude_apply (Complex.summable_ofReal.mpr (summable_offset hA f))]
   exact ht
 
+/-- The integral against `μ` of the Fourier series with coefficients `offset A f k` is
+`∑_k offset A f k · w_k`. -/
 theorem integral_multiplier (hA : A.PosDef) (f : ι → ℝ)
     (hw : ∀ k, (∫ x, mFourier k x ∂μ) = (w k : ℂ)) :
     (∫ x, amplitude (fun k ↦ (offset A f k : ℂ)) x ∂μ) =
@@ -56,10 +75,9 @@ theorem integral_multiplier (hA : A.PosDef) (f : ι → ℝ)
   rw [Complex.ofReal_tsum]
   exact (hasSum_multiplier hA f hw).tsum_eq.symm
 
-/-- The ratio of two sums with the same nonnegative Fourier
-multiplier is at most the affinity of two translates of the wrapped
-real Gaussian. The displacement is doubled and the Fourier multiplier
-has disappeared from the bound. -/
+/-- Let `w_k ≥ 0` be the Fourier coefficients of a finite measure on the torus, with `w_0 > 0`.
+For every real displacement `f`,
+`(∑_k offset A f k · w_k) / (∑_k wt A k · w_k) ≤ affinity (wrapped A⁻¹) (2f)`. -/
 theorem sheet_affinity [DecidableEq ι] (hA : A.PosDef) (f : ι → ℝ)
     (hw : ∀ k, (∫ x, mFourier k x ∂μ) = (w k : ℂ))
     (hw₀ : 0 < w 0) (hw₁ : ∀ k, 0 ≤ w k) :
@@ -93,6 +111,7 @@ theorem sheet_affinity [DecidableEq ι] (hA : A.PosDef) (f : ι → ℝ)
     Complex.norm_real, Real.norm_eq_abs, mul_comm _ b] at h
   exact (div_le_iff₀ hp).mpr ((le_abs_self _).trans h)
 
+/-- The density `wrapped A` has integral one over the torus. -/
 theorem integral_wrapped (hA : A.PosDef) :
     (∫ x, wrapped A x ∂torusMeasure ι) = 1 := by
   have hc := pairing_amplitude_char (Complex.summable_ofReal.mpr (summable_wt hA)) 0
@@ -113,7 +132,8 @@ private theorem min_young {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (t : ℝ) :
     nlinarith [sq_nonneg (2 * √b - t * √a), Real.sq_sqrt ha, Real.sq_sqrt hb,
       mul_nonneg (sq_nonneg t) hb, congrArg (fun u ↦ t ^ 2 * u) (Real.sq_sqrt ha)]
 
-/-- The squared affinity is at most twice the common mass. -/
+/-- The square of the affinity of `wrapped A` and its translate by `y` is at most twice the
+integral of their minimum. -/
 theorem wrapped_affinity_sq (hA : A.PosDef) (y : UnitAddTorus ι) :
     affinity (wrapped A) y ^ 2 ≤
       2 * ∫ x, min (wrapped A x) (wrapped A (x + y)) ∂torusMeasure ι := by

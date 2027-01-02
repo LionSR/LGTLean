@@ -6,11 +6,32 @@ Authors: LGTLean contributors
 import LGTLean.Net.IntegerGaussian.FifthPower
 
 /-!
-# A Dirichlet estimate on a line
+# An interpolation inequality on an interval with zero boundary values
 
-The one-dimensional fundamental theorem applied to `f ^ 4` is the
-input for the box Sobolev inequality. Both endpoints outside the
-interval carry height zero. No constant depends on the interval length.
+Let `f : {0, …, n-1} → ℝ`, extended by zero to the two neighbouring sites. In the numbering of
+`pad f` the sites are `1, …, n` and the two boundary sites are `0` and `n + 1`. The discrete
+Dirichlet energy is the sum of the squared differences over the `n + 1` bonds,
+
+`line f f = ∑_{i=0}^{n} (pad f (i+1) - pad f i)²`.
+
+We prove that for every site `k`
+
+`f(k)⁴ ≤ 8 (line f f)^{1/2} (∑_i f(i)⁶)^{1/2}`,
+
+with a constant that does not depend on `n`. The proof writes `f(k)⁴` as the sum of the
+differences of `f⁴` from the left boundary up to `k`, bounds `|x⁴ - y⁴|` by
+`4 |x - y| (|x|³ + |y|³)`, and applies the Cauchy–Schwarz inequality. It is the one-dimensional
+step of the Sobolev inequality in a three-dimensional box
+(`ManyBody.IntegerGaussian.Box.sobolev`).
+
+## Main definitions
+
+* `ManyBody.IntegerGaussian.Box.pad`: the extension by zero.
+* `ManyBody.IntegerGaussian.Box.line`: the bilinear form of the Dirichlet energy.
+
+## Main results
+
+* `ManyBody.IntegerGaussian.Box.fourth_le_line`: the inequality above.
 -/
 
 open Finset
@@ -22,7 +43,8 @@ namespace ManyBody.IntegerGaussian.Box
 
 variable {n : ℕ}
 
-/-- Extension by zero, with the first site at 1. -/
+/-- The extension of `f : Fin n → ℝ` by zero to the natural numbers, shifted by one:
+`pad f (i + 1) = f i` for `i < n`, and `pad f` vanishes at `0` and beyond `n`. -/
 def pad (f : Fin n → ℝ) : ℕ → ℝ
   | 0 => 0
   | k + 1 => if h : k < n then f ⟨k, h⟩ else 0
@@ -40,7 +62,8 @@ def pad (f : Fin n → ℝ) : ℕ → ℝ
   · simp only [pad]
     split <;> simp [hk]
 
-/-- Bilinear form of the line with two zero endpoints. -/
+/-- The bilinear form `∑_{i=0}^{n} (f(i+1) - f(i)) (g(i+1) - g(i))` of the Dirichlet energy on an
+interval of `n` sites, where `f` and `g` are extended by zero to the two neighbouring sites. -/
 def line (f g : Fin n → ℝ) : ℝ :=
   ∑ i ∈ range (n + 1), (pad f (i + 1) - pad f i) * (pad g (i + 1) - pad g i)
 
@@ -73,6 +96,8 @@ private theorem sixth_le (x y : ℝ) :
     ← Even.pow_abs (show Even 6 from ⟨3, rfl⟩) y]
   nlinarith [sq_nonneg (|x|^3 - |y|^3)]
 
+/-- For every site `k`, `f(k)⁴ ≤ 8 (line f f)^{1/2} (∑_i f(i)⁶)^{1/2}`, with a constant
+independent of the length `n`. -/
 theorem fourth_le_line (f : Fin n → ℝ) (k : Fin n) :
     f k ^ 4 ≤ 8 * √(line f f) * √(∑ i, f i ^ 6) := by
   let h (i : ℕ) := pad f i

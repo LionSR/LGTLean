@@ -27,9 +27,9 @@ every link `e`, the mean of `Z_e` in the state `e^{-u H_s}` is the same at the i
 
 * `LGT.Z2.hasTwoFieldOrder_of_timeStability` — if the finite criterion for the decay of the
   correlations of the dual spins holds, which is the case for every `a < l |β|`, the estimate
-  implies that `H` has four linearly independent eigenvectors with energies within `C e^{-c L}` of
-  each other, and that every eigenvector outside their span has an energy that is higher by at
-  least `g > 0`, uniformly in `L`.
+  implies that `H` has four linearly independent eigenvectors with energies within `C e^{-c L}` of a
+  number `E₀`, and that every eigenvector outside their span has an energy of at least `E₀ + g`,
+  `g > 0`, uniformly in `L`.
 * `LGT.Z2.exists_hasFourLevels_of_timeStability` — the constants are the same for all fields in
   `[0, h]`.
 * `LGT.Z2.exists_twoFieldOrder_of_timeStability` — the same with the critical value `l` of the
@@ -40,6 +40,19 @@ exponentially small relative error: from above by `LGT.Z2.trace_chargedMatrix_le
 for the dual Ising models, from below by the four levels of the gauge theory. The estimate carries
 this to `h` (`LGT.TraceSpectrum.exists_levels_of_mean`), without a bound of the second field by the
 energy.
+
+## Main definitions
+
+* `LGT.Z2.linkZ`, `LGT.Z2.twoFieldHamiltonian`, `LGT.Z2.fieldMatrix` — the operator `Z_e`, the
+  Hamiltonian, and the matrix of `-H`.
+* `LGT.Z2.HasFourLevels`, `LGT.Z2.HasTwoFieldOrder` — four levels on one torus, and uniformly in
+  `L`.
+* `LGT.Z2.linkMean`, `LGT.Z2.HasTimeStability` — the mean of `Z_e`, and the hypothesis on it.
+
+## Main results
+
+* `LGT.Z2.exists_trace_estimate`, `LGT.Z2.exists_matrixLevels_of_timeStability`,
+  `LGT.Z2.exists_hasFourLevels_of_timeStability`, `LGT.Z2.exists_twoFieldOrder_of_timeStability`.
 -/
 
 open Finset Matrix
@@ -69,6 +82,8 @@ theorem eigenvalue_eq_of_coefficient_ne_zero {f : X → ℂ} {z : ℂ}
 /-- An eigenvector as a complex function. -/
 def complexEigenfunction (i : X) : X → ℂ := fun U ↦ (hM.eigenfunction i U : ℂ)
 
+/-- A function whose coefficients vanish outside of `S` is a linear combination of the
+eigenfunctions in `S`. -/
 theorem mem_span_of_coefficient {f : X → ℂ} {S : Finset X}
     (h : ∀ i ∉ S, hM.coefficient f i = 0) :
     f ∈ Submodule.span ℂ (Set.range fun i : S ↦ hM.complexEigenfunction i) := by
@@ -81,6 +96,7 @@ theorem mem_span_of_coefficient {f : X → ℂ} {S : Finset X}
   rw [h1]
   exact Submodule.sum_mem _ fun i hi ↦ Submodule.smul_mem _ _ (Submodule.subset_span ⟨⟨i, hi⟩, rfl⟩)
 
+/-- The eigenvalue equation for `complexEigenfunction`. -/
 theorem mulVec_complexEigenfunction (i : X) : M.map ((↑) : ℝ → ℂ) *ᵥ hM.complexEigenfunction i =
     (hM.eigenvalues i : ℂ) • hM.complexEigenfunction i := by
   funext U
@@ -91,6 +107,7 @@ theorem mulVec_complexEigenfunction (i : X) : M.map ((↑) : ℝ → ℂ) *ᵥ h
     complexEigenfunction]
   exact h1
 
+/-- The eigenfunctions are linearly independent over `ℂ`. -/
 theorem linearIndependent_complexEigenfunction : LinearIndependent ℂ hM.complexEigenfunction := by
   rw [Fintype.linearIndependent_iff]
   intro c hc i
@@ -214,6 +231,7 @@ theorem isHermitian_chargedMatrix (κ b J : ℝ) : (chargedMatrix (L := L) κ b 
 theorem isHermitian_sum_linkZMatrix : (∑ e, linkZMatrix (L := L) e).IsHermitian :=
   isSelfAdjoint_sum _ fun e _ ↦ isHermitian_linkZMatrix e
 
+/-- The operator `A_v` on the wave functions is the gauge transformation by `-1` at `v`. -/
 theorem linkFun_starOperator (v : ZMod L × ZMod L) (φ : 𝓗) (g : 𝒞) :
     linkFun (starOperator L v φ) g =
       linkFun φ (gaugeAct (Λ := squareTorus L) (Pi.mulSingle v (-1)) g) := by
@@ -226,6 +244,7 @@ theorem linkFun_starOperator (v : ZMod L × ZMod L) (φ : 𝓗) (g : 𝒞) :
   rw [gaugeAct_gaugeAct, hkk, gaugeAct_one] at h
   exact h
 
+/-- The operator `Z_e` on the wave functions is multiplication by the sign of the link `e`. -/
 theorem linkFun_linkZ (e : (ZMod L × ZMod L) × Bool) (φ : 𝓗) (g : 𝒞) :
     linkFun (linkZ L e φ) g = ((g e : ℤ) : ℂ) * linkFun φ g :=
   (configBasis _ _).repr_apply_eq_mul_of_apply_eq_smul (linkZ L e)
@@ -277,6 +296,8 @@ theorem linkFun_twoFieldHamiltonian (κ b J h : ℝ) (φ : 𝓗) :
   simp only [linkFun_starOperator, linkFun_linkZ]
   ring
 
+/-- A state is an eigenvector of the Hamiltonian with eigenvalue `μ` if and only if its wave
+function is an eigenvector of the matrix of `-H` with eigenvalue `-μ`. -/
 theorem twoFieldHamiltonian_iff (κ b J h : ℝ) (φ : 𝓗) (μ : ℂ) :
     twoFieldHamiltonian L κ b J h φ = μ • φ ↔
       (chargedMatrix (L := L) κ b J + h • ∑ e, linkZMatrix e).map ((↑) : ℝ → ℂ) *ᵥ linkFun φ =
@@ -288,7 +309,8 @@ theorem twoFieldHamiltonian_iff (κ b J h : ℝ) (φ : 𝓗) (μ : ℂ) :
 
 /-! ### The traces at `h = 0` -/
 
-/-- The partition functions of the four Ising models at a long time. -/
+/-- The partition functions of the four Ising models at a long time `T` are at most
+`exp (T Λ + C l² e^{-c T})`, `Λ` the largest eigenvalue with periodic boundary conditions. -/
 theorem exists_twistedTrace_le {a β : ℝ} (ha : 0 ≤ a) (hβ : β < 0) (h : HasFiniteCriterion a β) :
     ∃ (C c : ℝ) (M : ℕ), 0 ≤ C ∧ 0 < c ∧ ∀ (l : ℕ) [NeZero l], M ≤ l → ∀ (T : ℕ) [NeZero T],
       M ≤ T → ∀ Λ : ℝ, IsGreatest (Set.range
@@ -500,6 +522,7 @@ theorem exists_pow_mul_exp_le (A : ℝ) {c ν : ℝ} (hc : 0 < c) (hν : 0 < ν)
   rw [h4, ← mul_assoc]
   exact mul_le_mul_of_nonneg_right h6 (Real.exp_pos _).le
 
+/-- The mean of `Σ_e Z_e` in the state `e^{-uH_s}` is the sum of the means of the `Z_e`. -/
 theorem perturbedMean_sum_linkZMatrix (κ b J u s : ℝ) :
     perturbedMean (chargedMatrix (L := L) κ b J) (∑ e, linkZMatrix e) u s =
       ∑ e : (ZMod L × ZMod L) × Bool, linkMean κ b J u s e := by

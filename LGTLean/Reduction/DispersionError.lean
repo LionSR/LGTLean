@@ -7,12 +7,26 @@ import Mathlib.Analysis.Complex.Schwarz
 import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
 
 /-!
-# A bound on the velocity error from finite-volume hopping
+# A Lipschitz bound on the deviation of a dispersion relation from two cosines
 
-A bound on an entire error in the strip controls its increments on the
-real plane. Increments cancel arbitrary volume-dependent energy offsets.
-This estimate passes to a limit even when the approximants are known to
-converge only on increasingly fine grids of real momenta.
+Let `F` be a function of two complex momenta, and for `h ∈ ℝ` let `hoppingRemainder F h k = Re F(k)
++ 2h (cos k₀ + cos k₁)` at real `k`. Suppose that `F` is the limit at real momenta of entire
+functions `ε i` such that `|ε i(k) - (m i - 2h (cos k₀ + cos k₁))| ≤ C` for
+`|Im k₀| + |Im k₁| ≤ 1/8`, with arbitrary constants `m i`. Then
+
+    |hoppingRemainder F h x - hoppingRemainder F h y| ≤ 32 C ‖x - y‖
+
+at real `x`, `y`. The constants `m i` cancel in the increments. The limit is needed only along some
+sequence of momenta for each `k`, as on a sequence of growing tori. The factor comes from Schwarz's
+lemma on a polydisc of radius `1/16`.
+
+## Main definitions
+
+* `LGT.hoppingRemainder`.
+
+## Main results
+
+* `LGT.hoppingRemainder_le_of_limit`.
 -/
 
 open Filter Metric Set Topology
@@ -21,8 +35,8 @@ noncomputable section
 
 namespace LGT
 
-/-- A product ball of radius `1/16` around a real momentum fits in the strip
-of width `1/8` in two dimensions. Schwarz's lemma bounds the derivative. -/
+/-- An entire function of two variables bounded by `C` for `|Im k₀| + |Im k₁| ≤ 1/8` satisfies
+`|f x - f y| ≤ 32 C ‖x - y‖` at real points, in the maximum norm. -/
 theorem norm_increment_le_of_strip {f : (Fin 2 → ℂ) → ℂ} (hf : Differentiable ℂ f)
     {C : ℝ} (hC : 0 ≤ C) (hb : ∀ k : Fin 2 → ℂ, ∑ i, |(k i).im| ≤ 1 / 8 → ‖f k‖ ≤ C)
     (x y : Fin 2 → ℝ) :
@@ -56,12 +70,14 @@ theorem norm_increment_le_of_strip {f : (Fin 2 → ℂ) → ℂ} (hf : Different
   rw [Pi.sub_apply, ← Complex.ofReal_sub, Complex.norm_real]
   exact norm_le_pi_norm (x - y) j
 
-/-- Remove the nearest-neighbour term from the dispersion at real momenta. -/
+/-- The function `Re F(k) + 2h (cos k₀ + cos k₁)` of two real momenta, the deviation of `F` from the
+nearest-neighbour dispersion `-2h (cos k₀ + cos k₁)`. -/
 def hoppingRemainder (F : (Fin 2 → ℂ) → ℂ) (h : ℝ) (k : Fin 2 → ℝ) : ℝ :=
   (F fun j ↦ k j).re + 2 * h * (Real.cos (k 0) + Real.cos (k 1))
 
-/-- A bound on the complex hopping remainder gives a Lipschitz bound on
-the real limiting remainder, insensitive to the choice of energy offsets. -/
+/-- If `F` is the limit of entire functions `ε i` with `|ε i - (m i - 2h (cos k₀ + cos k₁))| ≤ C`
+for `|Im k₀| + |Im k₁| ≤ 1/8`, then `hoppingRemainder F h` is Lipschitz at real momenta with the
+constant `32 C`, for any constants `m i`. -/
 theorem hoppingRemainder_le_of_limit {I : Type*} {l : Filter I} [l.NeBot]
     {ε : I → (Fin 2 → ℂ) → ℂ} {F : (Fin 2 → ℂ) → ℂ}
     (hε : ∀ i, Differentiable ℂ (ε i)) {m : I → ℂ} {h C : ℝ} (hC : 0 ≤ C)

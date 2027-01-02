@@ -7,12 +7,29 @@ import LGTLean.Net.EnergySamples
 import Mathlib.MeasureTheory.Measure.CharacteristicFunction.TaylorExpansion
 
 /-!
-# Approximation by a finite interval of samples
+# Approximating a time orbit by equally spaced samples
 
-All times in `[0,T]` can be handled by equally spaced samples
-with a bounded number of extra grid points at either end. The number
-of extra points can depend on the accuracy. First approximate phases
-on one compact period, then translate that approximation to each period.
+Let `μ` be a finite measure on `ℝ` carried by an interval `[a, a + w)`, and let `y : ℝ → K` be a
+curve in a complex Hilbert space with `⟨y s, y t⟩ = ∫ e^{i (s - t) e} dμ(e)`, the characteristic
+function of `μ` at `s - t`. An example is the orbit `y t = e^{-itH} x` of a vector whose energy
+distribution is `μ`. Put `h = 2π / w`. For every `ε > 0` there is an integer `B ≥ 0` such that for
+all `T ≥ 0` and all `t ∈ [0, T]`
+
+`dist (y t, span {y (i h) : -B ≤ i ≤ ⌊T / h⌋ + B}) < ε`.
+
+The number `B` of additional samples at either end depends on `μ` and `ε`, but not on `T`. Hence the
+orbit up to the time `T` is within `ε` of a space of dimension at most `T w / (2π) + C`.
+
+On one period `0 ≤ t ≤ h` finitely many samples suffice by compactness, since the span of all
+samples is dense in the span of the orbit. This approximation is then translated by multiples of
+`h`.
+
+## Main results
+
+* `ManyBody.UnitaryFlow.finite_samples_of_ae_interval`: the approximation by samples.
+* `ManyBody.UnitaryFlow.exists_span_of_ae_interval`: the bound on the dimension.
+* `ManyBody.UnitaryFlow.finite_interval_samples`, `ManyBody.UnitaryFlow.exists_interval_span`: the
+  case of the uniform distribution on the interval (`ManyBody.UnitaryFlow.intervalLaw`).
 -/
 
 open Filter MeasureTheory Set Topology
@@ -25,6 +42,8 @@ namespace ManyBody.UnitaryFlow
 variable {K : Type*} [NormedAddCommGroup K] [InnerProductSpace ℂ K]
   {a w : ℝ} {μ : Measure ℝ} [IsFiniteMeasure μ]
 
+/-- A curve whose inner products are `⟨y s, y t⟩ = ∫ e^{i (s - t) e} dμ(e)` for a finite measure `μ`
+is continuous in norm. -/
 theorem continuous_of_energyLaw {y : ℝ → K}
     (hy : ∀ s t, ⟪y s, y t⟫_ℂ = charFun μ (s - t)) : Continuous y := by
   have h (s t : ℝ) : ‖y s - y t‖ ^ 2 = 2 * μ.real univ - 2 * (charFun μ (s - t)).re := by
@@ -43,6 +62,7 @@ theorem continuous_of_energyLaw {y : ℝ → K}
     fun_prop
   simpa [Real.sqrt_sq (norm_nonneg _)] using hc.sqrt.continuousAt (x := t) |>.tendsto
 
+/-- The curve `t ↦ intervalWave a w t` of phases on the circle is continuous in `L²`. -/
 theorem continuous_intervalWave (a w : ℝ) [hw : Fact (0 < w)] :
     Continuous (intervalWave a w) := by
   have := intervalLaw_probability a hw.out
@@ -79,8 +99,9 @@ private theorem finite_interval_approximation (hw : 0 < w)
   exact ⟨s, c, fun i hi ↦ hB (Finset.mem_image_of_mem _
     (Finset.mem_biUnion.mpr ⟨s, hsF, hi⟩)), hc⟩
 
-/-- For every positive error there is a fixed buffer of extra samples at each
-end of the observation interval. No dependence on `T` is hidden in this buffer. -/
+/-- Let `μ` be carried by `[a, a + w)` and `⟨y s, y t⟩ = ∫ e^{i (s - t) e} dμ(e)`. For every `ε > 0`
+there is `B ≥ 0`, independent of `T`, such that for `0 ≤ t ≤ T` the vector `y t` is within `ε` of
+the span of the samples `y (i h)`, `-B ≤ i ≤ ⌊T / h⌋ + B`, where `h = 2π / w`. -/
 theorem finite_samples_of_ae_interval [CompleteSpace K] {y : ℝ → K} (hw : 0 < w)
     (hμ : ∀ᵐ e ∂μ, e ∈ Ico a (a + w))
     (hy : ∀ s t, ⟪y s, y t⟫_ℂ = charFun μ (s - t))
@@ -123,8 +144,9 @@ theorem finite_samples_of_ae_interval [CompleteSpace K] {y : ℝ → K} (hw : 0 
     rw [map_sub, hVy, show r + k * h = t by unfold r; ring] at hb'
     exact hb'
 
-/-- At any fixed positive accuracy the dimension is bounded above by
-`T w / (2π) + C`. A smaller space can suffice for a nonuniform law. -/
+/-- Under the same hypotheses, for every `ε > 0` there is a constant `C` such that for every `T ≥ 0`
+a single subspace of dimension at most `T w / (2π) + C` contains a vector at a distance less than
+`ε` from `y t`, for every `t ∈ [0, T]`. -/
 theorem exists_span_of_ae_interval [CompleteSpace K] {y : ℝ → K} (hw : 0 < w)
     (hμ : ∀ᵐ e ∂μ, e ∈ Ico a (a + w))
     (hy : ∀ s t, ⟪y s, y t⟫_ℂ = charFun μ (s - t))
@@ -153,7 +175,8 @@ theorem exists_span_of_ae_interval [CompleteSpace K] {y : ℝ → K} (hw : 0 < w
     linarith [Int.floor_le (T / d)]
   · simpa only [s, Finset.coe_image, Finset.coe_Icc, d] using h T hT
 
-/-- The uniform interval law is a special case. -/
+/-- The approximation `ManyBody.UnitaryFlow.finite_samples_of_ae_interval` for the uniform
+distribution of the energy on an interval of width `w`. -/
 theorem finite_interval_samples [CompleteSpace K] {y : ℝ → K} (hw : 0 < w)
     (hy : ∀ s t, ⟪y s, y t⟫_ℂ = charFun (intervalLaw a w) (s - t))
     {ε : ℝ} (hε : 0 < ε) :
@@ -164,7 +187,8 @@ theorem finite_interval_samples [CompleteSpace K] {y : ℝ → K} (hw : 0 < w)
   have := intervalLaw_probability a hw
   exact finite_samples_of_ae_interval hw (ae_intervalLaw a w) hy hε
 
-/-- The uniform interval law is a special case. -/
+/-- The bound `T w / (2π) + C` of `ManyBody.UnitaryFlow.exists_span_of_ae_interval` for the uniform
+distribution of the energy on an interval of width `w`. -/
 theorem exists_interval_span [CompleteSpace K] {y : ℝ → K} (hw : 0 < w)
     (hy : ∀ s t, ⟪y s, y t⟫_ℂ = charFun (intervalLaw a w) (s - t))
     {ε : ℝ} (hε : 0 < ε) :

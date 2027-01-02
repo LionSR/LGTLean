@@ -7,10 +7,18 @@ import LGTLean.Net.PairModes
 import LGTLean.Net.AnalyticLevel
 
 /-!
-# Analytic labels for the branches of the pair algebra
+# Analyticity of the eigenvalues of permutation-invariant matrices on directed edges
 
-The sample chosen in each orbit can be fixed once and for all. Analytic entries give analytic energy
-branches even at degeneracies of arbitrarily high multiplicity.
+Let `A` be a matrix on the directed edges of the complete graph on a finite set
+(`ManyBody.ArrowPair I`) whose entry at `(p, q)` is a real number that only depends on the numbers
+of equal ends of the same and of opposite kind. Such a matrix has five parameters, and its
+eigenvalues are five linear functions of them, which belong to fixed representations of the
+permutation group (`ManyBody.PairMode`, `ManyBody.PairMode.energy`). The parameters are linear
+functions of at most five entries of `A`, at places that do not depend on `A`
+(`ManyBody.pairCoefficients`).
+
+If the entries of `A = F x` are real analytic functions of `x`, each of the five eigenvalues is
+therefore analytic (`ManyBody.analyticAt_pair_energy`), also where several of them coincide.
 -/
 
 open Matrix Finset
@@ -21,11 +29,13 @@ namespace ManyBody
 
 variable {I : Type*} [LinearOrder I]
 
-/-- Extract the incidence coefficients from at most five entries. -/
+/-- The five parameters of a matrix on the directed edges, computed from the real parts of one entry
+for each pair of numbers of equal ends. -/
 def pairCoefficients (A : Matrix (ArrowPair I) (ArrowPair I) ℂ) : PairCoefficients :=
   pairCoefficientsOfEntries (ArrowPair.sample A)
 
-/-- Along an analytic curve through the pair algebra, every label is analytic. -/
+/-- If the entries of `F x` are real analytic at `t`, then so is, for each of the five types `j` and
+every `d`, the eigenvalue formula `PairMode.energy d (pairCoefficients (F x)) j`. -/
 theorem analyticAt_pair_energy {F : ℝ → Matrix (ArrowPair I) (ArrowPair I) ℂ}
     {t : ℝ} (h : ∀ i j, AnalyticAt ℝ (fun x ↦ F x i j) t) (d : ℕ) (j : PairMode) :
     AnalyticAt ℝ (fun x ↦ PairMode.energy d (pairCoefficients (F x)) j) t := by

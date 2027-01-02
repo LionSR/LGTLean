@@ -6,12 +6,23 @@ Authors: LGTLean contributors
 import LGTLean.Net.InversePositive.Difference
 
 /-!
-# Eigenvectors on a chain modulo the constants
+# Eigenvectors of the action on differences
 
-A normalized connected Z-matrix cannot have a nonconstant
-subsolution at level one. The same holds for a product. This rules
-out a resonance when lifting from the quotient, even if the product
-has no known self-adjoint realization.
+Let `A` be a real matrix on `n + 1` sites with row sums one and `derivative A` its action on the
+differences `δ x = (x (i+1) - x i)_i`. An eigenvector of `derivative A` at `r ≠ 1` is the vector of
+differences of an eigenvector of `A` at `r` (`derivative_lift`). For `r = 1` this may fail, because
+of the constant vectors. For a product of two irreducible Z-matrices (`ConnectedZ`) `A` and `B` with
+row sums one this case does not occur: by the maximum principle a vector `x` with `A B x ≤ x` is
+constant, so the number one is not an eigenvalue of `derivative (A * B)`. For one such matrix `A`
+all real eigenvalues of `derivative A` are positive.
+
+## Main results
+
+* `ManyBody.InversePositive.derivative_lift`: eigenvectors at `r ≠ 1`.
+* `ManyBody.InversePositive.ConnectedZ.derivative_roots`: the real eigenvalues of `derivative A` are
+  positive.
+* `ManyBody.InversePositive.ConnectedZ.no_resonance`: one is not an eigenvalue of
+  `derivative (A * B)`.
 -/
 
 open Matrix Finset
@@ -23,11 +34,15 @@ namespace ManyBody.InversePositive
 variable {n : ℕ} {A B : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ}
   {x : Fin (n + 1) → ℝ} {y : Fin n → ℝ} {r : ℝ}
 
+/-- If `y` is an eigenvector of `derivative A` at `r`, then `A x - r x` is constant for the vector
+`x` with differences `y` and first value zero. -/
 theorem derivative_preimage (he : derivative A *ᵥ y = r • y) :
     ∃ c : ℝ, A *ᵥ primitive y - r • primitive y = c • (1 : Fin (n + 1) → ℝ) := by
   refine ⟨_, delta_eq_zero ?_⟩
   rw [map_sub, map_smul, delta_primitive, ← derivative_mulVec, he, sub_self]
 
+/-- If `A` has row sums one, every eigenvector of `derivative A` at `r ≠ 1` consists of the
+differences of an eigenvector of `A` at `r`. -/
 theorem derivative_lift (h₁ : A *ᵥ 1 = 1) (he : derivative A *ᵥ y = r • y) (hr : r ≠ 1) :
     ∃ x, delta n x = y ∧ A *ᵥ x = r • x := by
   obtain ⟨c, hc⟩ := derivative_preimage he
@@ -39,6 +54,8 @@ theorem derivative_lift (h₁ : A *ᵥ 1 = 1) (he : derivative A *ᵥ y = r • 
     rw [show c - (a - r * a) = 0 from sub_eq_zero.mpr
       (by rw [← one_sub_mul, mul_div_cancel₀ _ (sub_ne_zero.mpr (Ne.symm hr))]), zero_smul]
 
+/-- For an irreducible Z-matrix with row sums one, all real eigenvalues of `derivative A` are
+positive. -/
 theorem ConnectedZ.derivative_roots (h : ConnectedZ A) (h₁ : A *ᵥ 1 = 1) :
     PositiveRoots (derivative A) := by
   intro r y hy he
@@ -66,6 +83,8 @@ theorem ConnectedZ.derivative_roots (h : ConnectedZ A) (h₁ : A *ᵥ 1 = 1) :
     smul_eq_mul, Pi.one_apply, mul_one] at hlow hupp
   exact pos_of_mul_pos_left (b := z j - z i) (by linarith) (sub_pos.mpr hlt).le
 
+/-- If `A` and `B` are irreducible Z-matrices with row sums one, a vector `x` with `A B x ≤ x` is
+constant. -/
 theorem ConnectedZ.subsolution (hA : ConnectedZ A) (hB : ConnectedZ B)
     (h₁ : A *ᵥ 1 = 1) (h₂ : B *ᵥ 1 = 1) (hs : (A * B) *ᵥ x ≤ x) : delta n x = 0 := by
   obtain ⟨i, hi⟩ := Finite.exists_max x
@@ -81,6 +100,8 @@ theorem ConnectedZ.subsolution (hA : ConnectedZ A) (hB : ConnectedZ B)
     exact (hB.strong h₀ hn (fun j _ ↦ hp j) i).ne (by simp [z])
   rw [← sub_eq_zero.mp he, map_smul, delta_one, smul_zero]
 
+/-- If `A` and `B` are irreducible Z-matrices with row sums one, the number one is not an
+eigenvalue of `derivative (A * B)`. -/
 theorem ConnectedZ.no_resonance (hA : ConnectedZ A) (hB : ConnectedZ B)
     (h₁ : A *ᵥ 1 = 1) (h₂ : B *ᵥ 1 = 1) (hy : y ≠ 0)
     (he : derivative (A * B) *ᵥ y = r • y) : r ≠ 1 := by

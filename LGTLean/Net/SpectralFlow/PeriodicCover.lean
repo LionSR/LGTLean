@@ -6,12 +6,38 @@ Authors: LGTLean contributors
 import LGTLean.Net.SpectralFlow.CyclicGrid
 
 /-!
-# One more layer than the number of cyclic coordinates
+# Circuit schedules for systems with cyclic coordinates
 
-Use the same translated grid in every direction. Each coordinate can rule out at most
-one colour, even on tori whose side is not divisible by the grid spacing. The shift and
-the radius required for each colour can be chosen independently. The coordinate map
-need not be injective, so multiple links or spins at one site pose no problem.
+`g : Geometry V D m` is a pseudodistance `g.dist` with natural values on the finite set `V` of
+sites, such that every closed ball of radius `r` has at most `D (1 + r) ^ m` points. Suppose that
+the sites have `q` cyclic coordinates `π x i ∈ ℤ_L`, each of them 1-Lipschitz, such that sites whose
+coordinates all differ by less than `3 w - 2 r` have distance at most `t` (`Coordinates g π w r t`).
+Several sites may have the same coordinates, as for the links of a periodic lattice.
+
+Let `0 < 2 r ≤ w`. If `L ≥ 4 w`, cut each cycle into intervals with lengths between `2 w` and `3 w`,
+translated by an amount depending on a colour `c`, and shortened by `r` sites at each end. Products
+of these intervals define blocks of diameter at most `t`, and no ball of radius `r` meets two blocks
+of the same colour. In a single coordinate, a point is near a cut for at most one colour, if the
+translations are chosen so that the exceptional windows are disjoint (`Shifts`). Hence with more
+than `q` colours, every point has a colour for which it is far from the cuts in all coordinates, and
+the ball of the required radius is contained in one block of this colour. For `L < 4 w` the whole
+cycle is one block.
+
+With `q' > q` colours and `w = 4 q' r`, the system therefore has an ordered cover with `q'` batches
+(`BlockCover`), each of `(gridCount L w) ^ q` blocks. So `q + 1` circuit layers suffice for `q`
+cyclic coordinates. The length `L` need not be divisible by the spacing.
+
+## Main definitions
+
+* `ManyBody.SpectralFlow.Regional.gridCount`: the number of intervals in each direction.
+* `ManyBody.SpectralFlow.Regional.Shifts`: translations with disjoint windows.
+* `ManyBody.SpectralFlow.Regional.Coordinates`: the condition on the coordinates.
+* `ManyBody.SpectralFlow.Regional.uniformShifts`: equally spaced translations.
+
+## Main results
+
+* `ManyBody.SpectralFlow.Regional.Coordinates.batches`: the coloured blocks.
+* `ManyBody.SpectralFlow.Regional.Coordinates.cover`: the ordered cover.
 -/
 
 open Finset
@@ -24,20 +50,27 @@ namespace ManyBody.SpectralFlow.Regional
 variable {V ι κ : Type} [Fintype V] [DecidableEq V] [Fintype ι] [Fintype κ]
   {D : ℝ} {m r t w L : ℕ} [NeZero L] {g : Geometry V D m}
 
-/-- Number of periods per direction. Use one block for small tori. -/
+/-- The number `max 1 ⌊L / (2 w)⌋` of intervals into which a cycle of length `L` is cut. -/
 def gridCount (L w : ℕ) : ℕ := max 1 (L / (2 * w))
 
-/-- Intervals of length `2(r + pad c)` packed into one period. -/
+/-- Windows `[start c, start c + 2 (r + pad c))`, one for each colour `c`, that are pairwise
+disjoint and contained in `[0, 2 w]`. Here `pad c` is the radius of the balls that the blocks of
+colour `c` have to contain. -/
 structure Shifts (κ : Type) (r w : ℕ) (pad : κ → ℕ) where
+  /-- The left end of the window of the colour. -/
   start : κ → ℕ
+  /-- Every window ends at or before `2 w`. -/
   end_le : ∀ c, start c + 2 * (r + pad c) ≤ 2 * w
+  /-- The windows of two different colours do not overlap. -/
   disjoint : ∀ c d, c ≠ d →
     start c + 2 * (r + pad c) ≤ start d ∨ start d + 2 * (r + pad d) ≤ start c
 
-/-- Each coordinate is nonexpanding. A common bound on the coordinate distances
-implies the stated bound on the block diameter. -/
+/-- The functions `x ↦ π x i` with values in `ℤ_L` are 1-Lipschitz, and sites whose coordinates
+differ by less than `3 w - 2 r` in every direction have distance at most `t`. -/
 structure Coordinates (g : Geometry V D m) (π : V → ι → ZMod L) (w r t : ℕ) : Prop where
+  /-- Each coordinate is 1-Lipschitz for the distance on the cycle. -/
   lower : ∀ x y i, (π x i - π y i).valMinAbs.natAbs ≤ g.dist x y
+  /-- Sites whose coordinates all differ by less than `3 w - 2 r` have distance at most `t`. -/
   upper : ∀ x y, (∀ i, (π x i - π y i).valMinAbs.natAbs + 2 * r < 3 * w) → g.dist x y ≤ t
 
 variable {π : V → ι → ZMod L} {pad : κ → ℕ}
@@ -58,9 +91,11 @@ private theorem good_colour {k : ℕ} (h : Fintype.card ι < Fintype.card κ)
   · exact G.window_disjoint hdc (F.end_le c) (hf d) hc
 
 open scoped Classical in
-/-- **Staggered rectangular blocks.** Separate pieces of a single colour by more
-than two test radii in some coordinate. One colour contains the required ball at
-each centre. Every colour has the same bounded number of blocks. -/
+/-- **Coloured blocks.** Let `0 < 2 r ≤ w`, and let there be more colours than coordinates, with
+windows `Shifts κ r w pad`. Then there are blocks `T c i`, where `i` assigns one of `gridCount L w`
+intervals to each coordinate, such that no ball of radius `r` meets two blocks of the same colour,
+all blocks have diameter at most `t`, and for every `x` there is a colour `c` whose blocks cover the
+ball of radius `pad c` about `x`. -/
 theorem Coordinates.batches (hp : Coordinates g π w r t) (hr : 0 < r) (hw : 2 * r ≤ w)
     (F : Shifts κ r w pad) (hcard : Fintype.card ι < Fintype.card κ) :
     ∃ T : κ → (ι → Fin (gridCount L w)) → Finset V,
@@ -106,7 +141,8 @@ theorem Coordinates.batches (hp : Coordinates g π w r t) (hr : 0 < r) (hw : 2 *
     · obtain ⟨c⟩ := ‹Nonempty κ›
       exact fun _ ↦ ⟨c, fun y _ ↦ mem_biUnion.2 ⟨fun _ ↦ 0, mem_univ _, mem_univ y⟩⟩
 
-/-- Equal shifts, for any number of cyclic coordinates. -/
+/-- The windows `[8 i r, 8 i r + 8 r)` for `q` colours, with balls of radius `3 r` and
+`w = 4 q r`. -/
 def uniformShifts (q r : ℕ) : Shifts (Fin q) r (4 * q * r) (fun _ ↦ 3 * r) where
   start i := 8 * i.val * r
   end_le i := by nlinarith [Nat.mul_le_mul_right r i.isLt]
@@ -117,7 +153,11 @@ def uniformShifts (q r : ℕ) : Shifts (Fin q) r (4 * q * r) (fun _ ↦ 3 * r) w
     · right
       nlinarith [Nat.mul_le_mul_right r (show j.val + 1 ≤ i.val from h)]
 
-/-- **A cover in d + 1 layers for d cyclic coordinates.** -/
+/-- **A cover with one batch more than coordinates.** Let `q` be larger than the number of
+coordinates, and let the coordinate condition hold with `w = 4 q r`, `r > 0`. Then the set of all
+sites has an ordered cover for the balls of radius `r` by `q` batches of
+`(gridCount L (4 q r)) ^ |ι|` blocks each, of diameter at most `t`, where `|ι|` is the number of
+coordinates. -/
 theorem Coordinates.cover {q : ℕ} (hcard : Fintype.card ι < q)
     (hp : Coordinates g π (4 * q * r) r t) (hr : 0 < r) :
     BlockCover (fun x ↦ g.ball x r) (Small g t) univ q

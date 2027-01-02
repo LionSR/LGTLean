@@ -7,17 +7,25 @@ import LGTLean.Net.Winding.Tower
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 /-!
-# Power laws from increasing squares
+# The number of low levels as a power of the circumference
 
-If the square has side ⌊L^α⌋, the number of excited levels grows at least
-as L^γ in a window of width O(L^(-2α)), provided 0 < γ ≤ α and α + 3γ ≤ 1.
-For α ≤ 1/4 one can therefore take γ = α. For α ≤ 1/3 one can always take
-γ = 2α/3.
-On prime or dyadic side lengths the restriction γ ≤ α disappears. In
-particular, increasing n very slowly already yields exponents γ close
-to 1/3 on these sequences.
-The constants are uniform in the Hamiltonian and in the orbit, once the
-ground state ratio, second moment and flip coefficient are fixed.
+Consider a finite spin system with the hypotheses of `LGT.Winding.exists_tower_of_square`: a
+Hamiltonian with simple ground state `ψ` and energy `E`, a translation whose `L`-th power is the
+global spin flip `U`, and the averages of the spins over squares of side `n`, with second moment
+at least `d` in the state `ψ`. We choose `n = ⌊L^α⌋`. Let `α > 0`, `γ > 0`, `α + 3γ ≤ 1`, and let
+either `γ ≤ α`, or `L` be a prime or a power of two. Then, for all `L` beyond a threshold that
+depends only on `α`, `γ` and `d`, there are at least
+
+`(d/256) L^γ` orthonormal excited eigenstates invariant under `U`, with energies at most
+`E + (128 b r / d²) L^{-2α}`.
+
+For `α ≤ 1/4` one may take `γ = α`. For primes and powers of two the restriction `γ ≤ α` is
+absent, and for small `α` the exponent `γ` can be taken close to `1/3`. The Hamiltonian, the
+configuration space and the constants `b`, `r` may vary with `L`.
+
+## Main results
+
+* `LGT.Winding.eventually_tower_of_square`: the statement above.
 -/
 
 open Filter Finset
@@ -90,10 +98,12 @@ private theorem eventually_sizes {α γ d : ℝ} (hγ : 0 < γ) (hα : 0 < α)
   · change d / 256 * y + 1 ≤ _
     linarith only [hm₁, hy₁]
 
-/-- **A growing tower of even excitations.** The conclusion is pointwise
-for every Hamiltonian satisfying the stated finite estimates, once L exceeds
-a threshold depending only on the exponent and the lower second moment.
-The sector label and the local Hilbert space may vary with L. -/
+/-- Let `α, γ, d > 0` with `α + 3γ ≤ 1`. For all sufficiently large `L`, with `n = ⌊L^α⌋`: every
+Hamiltonian with the properties `IsFlipHamiltonian` and every twisted orbit with the bounds of an
+average over a square of side `n` has at least `(d/256) L^γ` orthonormal excited eigenstates
+invariant under the global flip, with energies at most `E + (128 b r / d²) L^{-2α}`, provided
+`γ ≤ α` or `L` is a prime or a power of two. The threshold for `L` depends only on `α`, `γ` and
+`d`. -/
 theorem eventually_tower_of_square {α γ d : ℝ} (hγ : 0 < γ) (hα : 0 < α)
     (hα' : α + 3 * γ ≤ 1)
     (hd : 0 < d) :

@@ -6,13 +6,30 @@ Authors: LGTLean contributors
 import LGTLean.Net.Band.TransportMeasurements
 
 /-!
-# Geometric estimate for the propagation of measurements
+# Distinguishing states by local measurements after a local transport
 
-The function `d` grows by at most one across the support of a generator.
-A weight `exp (1 - d)` bounds the initial commutant distances. Two
-overlapping supports have weights in ratio at most `exp 2` at their
-anchors. This is the weighted Lieb–Robinson argument in the setting of
-arXiv:1102.0842, Theorem 4.5.
+Let `W 0, …, W N` be subspaces of a finite quantum system with sites `V`. For every `j < N` let a
+unitary `exp (i ∑ i, D i)` map `W j` into `W (j + 1)` up to the relative error `ε`
+(`LGT.Transfers`). Here the `D i` are Hermitian, supported on regions `S i ∋ i`, and of norm at most
+`b`. At most `a` of the regions meet any given one (`ManyBody.near`). Let `d : V → ℕ` vary by at
+most one in every `S i`, vanish on a region `X`, and let the region `Y` contain all sites with
+`d ≤ r`.
+
+Say that observables on a region distinguish the states of `W` by at most `η` if
+`⟨x, B x⟩ - ⟨y, B y⟩ ≤ 2 η` for all unit vectors `x, y ∈ W` and all Hermitian `B` on this region
+with `‖B‖ ≤ 1` (`ManyBody.HasDistinguishabilityLE`). If this holds for `W N`, `Y` and `η`, and
+`N ε < 1`, then it holds for `W 0` and `X` with
+
+`η + 2 |V| exp (2 a b e² N - r) + 4 N ε`.
+
+The proof is the Lieb–Robinson argument of `LGTLean/Net/Band/TransportPropagation.lean` with the
+weights `e^{1 - d i}`. Two sites whose regions meet have weights with a ratio of at most `e²`.
+Compare arXiv:1102.0842, Theorem 4.5.
+
+## Main results
+
+* `LGT.weighted_near_sum_le`: the sum of the weights over the regions that meet `S i`.
+* `LGT.distinguishability_le_of_transport_distance`: the bound above.
 -/
 
 open Matrix ManyBody Finset
@@ -29,6 +46,8 @@ variable {V : Type*} [Fintype V] [DecidableEq V]
 local notation "Mat" => Matrix (Config σ) (Config σ) ℂ
 
 omit [Fintype V] [DecidableEq V] in
+/-- If `d` varies by at most one in every region and at most `a` regions meet `S i`, then
+`∑ b e^{1 - d j} ≤ a b e² e^{1 - d i}`, the sum over the `j` for which `S j` meets `S i`. -/
 theorem weighted_near_sum_le [Finite V] (hS : ∀ i, i ∈ S i)
     (hd : ∀ i, ∀ x ∈ S i, ∀ y ∈ S i, d x ≤ d y + 1)
     (ha : ∀ i, (near S i).card ≤ a) (hb : 0 ≤ b) (i : V) :
@@ -51,8 +70,10 @@ theorem weighted_near_sum_le [Finite V] (hS : ∀ i, i ∈ S i)
   gcongr
   exact ha i
 
-/-- Distinguishability at the end of a circuit of local transfers.
-The radius `r` is measured in units of the enlarged supports. -/
+/-- **Distinguishability after a transport with local generators.** Under the assumptions of this
+file, with `N ε < 1`, `d = 0` on `X`, and `Y` containing all sites with `d ≤ r`: if the states of
+`W N` are distinguished by observables on `Y` by at most `η`, then the states of `W 0` are
+distinguished by observables on `X` by at most `η + 2 |V| exp (2 a b e² N - r) + 4 N ε`. -/
 theorem distinguishability_le_of_transport_distance
     {N r : ℕ} {ε η : ℝ} {X Y : Finset V}
     {W : ℕ → Submodule ℂ (EuclideanSpace ℂ (Config σ))}

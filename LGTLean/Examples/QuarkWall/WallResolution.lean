@@ -8,15 +8,43 @@ import LGTLean.Examples.QuarkWall.NumberProfile
 import LGTLean.Examples.FreeVertexWallBand
 
 /-!
-# Resolving the low states of a ring of staggered fermions
+# The low states of fermions on a ring, in terms of the position of a wall
 
-The relative form estimate controls the high-level weight even though no approximate
-eigenvector estimate is given at a positive wall energy. We keep the locality estimate
-at each of the two scales. All wall positions are resolved in a common basis.
+Let `G` be a compact gauge group with an `n`-dimensional unitary representation of determinant
+one, `|n| ≥ 3`, whose centre contains a primitive `|n|`-th root of unity. Consider fermions in
+this representation on a ring of free and filled vertices, in strong coupling: the electric energy
+and the masses have the scale `J`, the hopping terms are small compared to it, and the energy of
+the fillings of the free vertices is, up to a constant, the sum over their bonds of `h/2`, `0` or
+`W - h/2` for two empty, one full and two full ends (`wallSum`). For an odd number of free
+vertices the lowest fillings have one bond, the wall, whose ends are both empty or both full;
+there is one for each position, and the others have an energy greater by at least `g`
+(`IsOneWallFamily`). Let `J₂ = min (h/2, W - h/2)`.
 
-The link basis, local subspaces and wall energy are those of
-`LGTLean.Examples.FreeVertexWallTerms`. The spectral comparison uses
-`LGT.PatternGap.IsTransform.exists_isGappedGroundSpaceOn_level`.
+Given `ρ > 0` and a bound for the number of links at a vertex, there are constants such that for
+couplings below them, and for `ρ ≤ ε < 1/2` with `2ρ J₂ + 6 J₂ m e^{-p/2} ≤ εg`, where `m` is the
+number of sites and links and `p` that of the free vertices, the Hamiltonian on the physical states
+has as many eigenvalues in an interval `[E₀, E₀ + εg]` as there are positions of the wall, and its
+remaining spectrum is above `E₀ + (1 - ε) g`. The corresponding eigenspace has an orthonormal basis
+`φ` in which all measurements of fermion numbers on a set `S` agree with the classical fillings up
+to
+
+`2ρ |S| + 3 wallLeakage ρ J₂ g`
+
+(`LGT.YangMills.MatterSites.IsNumberProfile`). Here `wallLeakage` is the quotient of a bound for
+the width of the group of low eigenvalues by the gap; it is at most `2ε`. The vectors `φ` need not
+be eigenvectors.
+
+The spectral statement is `LGT.PatternGap.IsTransform.exists_isGappedGroundSpaceOn_level`; the
+link basis and the local terms are those of `LGTLean.Examples.FreeVertexWallTerms`.
+
+## Main definitions
+
+* `LGT.YangMills.MatterSites.wallLeakage`: the quotient of width and gap.
+
+## Main results
+
+* `LGT.YangMills.MatterSites.exists_wall_profiles_leakage`: the theorem with this error.
+* `LGT.YangMills.MatterSites.exists_wall_profiles`: the theorem with the error `2ρ |S| + 6ε`.
 -/
 
 open Filter ManyBody MeasureTheory LGT.FluxTail LGT.LocalCutoff LGT.PatternGap LGT.ProductVacuum
@@ -29,7 +57,8 @@ namespace LGT.YangMills.MatterSites
 
 open RepFunctions GaugeSystem
 
-/-- On a proper subset of the free sites, the wall can be placed outside the set. -/
+/-- For a set `X` of links and vertices with fewer elements than there are free vertices, there is
+a filling `ν` that alternates on every bond `(v, σ v)` of free vertices with both ends in `X`. -/
 theorem IsOneWallFamily.avoid {V E : Type*} [Fintype V] [DecidableEq V] [Fintype E]
     {Λ : Lattice V E} {s : V → Bool} {σ : Equiv.Perm V} {h W g : ℝ} {M : ℕ}
     {p : {v // s v = false} → V → Bool} (hp : IsOneWallFamily Λ s σ h W g M p)
@@ -47,14 +76,14 @@ theorem IsOneWallFamily.avoid {V E : Type*} [Fintype V] [DecidableEq V] [Fintype
     exact ⟨p i, fun _ v hv hvX _ ↦ hp.alternating i v hv fun he ↦ hi (he ▸ hvX)⟩
   · exact ⟨fun _ ↦ false, fun h ↦ False.elim (hx h)⟩
 
-/-- Bound on the probability of leaving the trial level. Keep the actual
-width divided by the lower bound on the gap until the ring parameters are set.
-Here `m` counts the sites and links, `p` the positive-mass sites. -/
+/-- The number `(2ρ J₂ + 6 J₂ m e^{-p/2}) / ((1 - ρ) g)`: a bound for the width of the group of
+low eigenvalues divided by a lower bound for the gap. Here `m` is the number of sites and links
+and `p` the number of free vertices. -/
 def wallLeakage (ρ J₂ g : ℝ) (m p : ℕ) : ℝ :=
   (2 * ρ * J₂ + 2 * (3 * J₂ * m * Real.exp (-(1 / 2 * p)))) / ((1 - ρ) * g)
 
-/-- The former profile error `6 * ε` follows from the width hypothesis alone.
-Use this bound with `IsNumberProfile.mono` when the actual width is unavailable. -/
+/-- If `g > 0`, `0 ≤ ε < 1/2`, `ρ ≤ ε` and `2ρ J₂ + 6 J₂ m e^{-p/2} ≤ εg`, then
+`wallLeakage ρ J₂ g m p ≤ 2ε`. -/
 theorem wallLeakage_le_two_mul {ρ J₂ g ε : ℝ} {m p : ℕ} (hg : 0 < g)
     (h₀ : 0 ≤ ε) (hρε : ρ ≤ ε) (hε : ε < 1 / 2)
     (hwidth : 2 * ρ * J₂ + 2 * (3 * J₂ * m * Real.exp (-(1 / 2 * p))) ≤ ε * g) :
@@ -63,10 +92,17 @@ theorem wallLeakage_le_two_mul {ρ J₂ g ε : ℝ} {m p : ℕ} (hg : 0 < g)
   refine hwidth.trans ?_
   linarith only [mul_nonneg (mul_nonneg h₀ hg.le) (show 0 ≤ 1 - 2 * ρ by linarith)]
 
-/-- Inside either open wall interval, a narrow band of width `ε g`, separated from the
-other energies by a threshold `(1-ε) g` above its lower bound, carries the individual wall
-profiles. Only the small relative error `ρ` and the fixed degree enter the choice of
-the coupling constants. The error keeps the actual width divided by the gap. -/
+/-- **The low states and the position of the wall.** For `ρ > 0` and a bound `q` for the number of
+links at a vertex there are constants `a₁ > 0` and `c₀` with the following property. Consider a
+ring with couplings of relative size `a ≤ a₁`, for which the energies of the fillings are those of
+the walls with parameters `h` and `W`, `0 < J₂ = min (h/2, W - h/2) ≤ a₁ J`, `a⁵ J ≤ a₁ J₂`, a
+chemical potential `ξ` with `|n| |ξ| ≤ a₁ J`, and a family of fillings with one wall and the
+classical gap `g`, `J₂ + g ≤ J`. If `ρ ≤ ε < 1/2` and `2ρ J₂ + 6 J₂ m e^{-p/2} ≤ εg`, with `m` the
+number of sites and links and `p` that of the free vertices, then the Hamiltonian on the physical
+states has `p` orthonormal eigenvectors with energies in `[E₀, E₀ + εg]` and the quark number of the
+fillings, and its energies on the orthogonal complement are at least `E₀ + (1 - ε) g`. Their span
+has an orthonormal basis whose occupation numbers are those of the fillings, with the errors `2ρ`
+for each vertex and `3 wallLeakage ρ J₂ g m p`. -/
 theorem exists_wall_profiles_leakage {G : Type*} [Group G] {n : Type*} [Fintype n] [LinearOrder n]
     [Nonempty n] {D : G →* Matrix n n ℂ} {κ ι : Type*} [Fintype ι] [DecidableEq ι]
     [TopologicalSpace G] [CompactSpace G] [MeasurableSpace G] [BorelSpace G]
@@ -264,9 +300,9 @@ theorem exists_wall_profiles_leakage {G : Type*} [Group G] {n : Type*} [Fintype 
       (hE'.gap y hy hf h0)⟩, fun i ↦ ((hUF F hFc hFf).2 _ (hΨF i)).2, φ,
     numberProfile_of_filling hφ⟩
 
-/-- **Width-only version of `exists_wall_profiles_leakage`.** The same
-basis works with additive error `6 ε` independently of the volume and
-the energy scales in `wallLeakage`. -/
+/-- The theorem `exists_wall_profiles_leakage` with the additive error `6ε` in place of
+`3 wallLeakage ρ J₂ g m p`; this error depends neither on the size of the ring nor on the energies
+`J₂` and `g`. -/
 theorem exists_wall_profiles {G : Type*} [Group G] {n : Type*} [Fintype n] [LinearOrder n]
     [Nonempty n] {D : G →* Matrix n n ℂ} {κ ι : Type*} [Fintype ι] [DecidableEq ι]
     [TopologicalSpace G] [CompactSpace G] [MeasurableSpace G] [BorelSpace G]

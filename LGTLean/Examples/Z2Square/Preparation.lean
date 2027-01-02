@@ -6,11 +6,21 @@ Authors: LGTLean contributors
 import LGTLean.Examples.Z2Square.PreparationScales
 
 /-!
-# Matching upper and lower bounds across both signed rectangles
+# The cost of preparing low states in a rectangle of fields
 
-This includes the row and column axes and is uniform over every choice
-of the spectral basis. The fidelity threshold can be arbitrarily small
-or arbitrarily close to one.
+Consider the toric code in two fields, `κ Σ_e (1 - X_e) - b Σ_p W_p - J Σ_v A_v - h Σ_e Z_e`,
+`b, J > 0`, on the `L × L` torus. Let `l` be the number for which the `ℤ₂` gauge theory has
+topological order if and only if `κ < l b / 2`. For every `κ₀ < l b / 2` there is `h₀ > 0` such
+that for all `|κ| ≤ κ₀`, `|h| ≤ h₀`, every `0 < F < 1` and all large `L` there are four low states
+for which the preparation of any superposition with squared overlap `F` from a product state, by
+layers of commuting gates on squares of side `s`, requires and allows depth of the order `L/s` and
+a number of gates of the order `(L/s)²` (`LGT.Z2.OptimalCircuits`). This holds for all `s` between
+a threshold of order at most `log L · log log L` and `L`. The same constants apply at the
+couplings `(h, J, b, κ)`.
+
+## Main results
+
+* `LGT.Z2.exists_optimalCircuits`.
 -/
 
 open Finset Matrix ManyBody ManyBody.SpectralFlow SpectralFilter
@@ -52,11 +62,11 @@ private theorem cost_cutoff (hg : 0 < g) (hM : 0 ≤ M) {F : ℝ} (hF : 0 < F) (
     exact lt_of_le_of_lt (adaptiveBuffer_spec (crossingPrefactor_pos (by decide : 0 < 2))
       (gateRate_pos (g / 4) M r) (half_pos hF) (show B ≤ L by omega)) (half_lt_self hF)
 
-/-- **Optimal preparation of the four low states and all their superpositions.**
-For square gates of side `s` above the logarithmic overhead one needs and
-suffices to use depth of order `L/s` and gate count of order `(L/s)²`.
-The same cutoff works on the dual rectangle. See `OptimalCircuits` for the
-constants and `encodingDiameter_poly` for the threshold. -/
+/-- **The cost of preparing low states.** Let `l` be the critical value of the `ℤ₂` gauge theory
+and `κ₀ < l b / 2`, `b, J > 0`. There are `h₀ > 0` and constants such that for every `0 < F < 1`,
+all large `L` and all `|κ| ≤ κ₀`, `|h| ≤ h₀` there are four low states with the property
+`OptimalCircuits ψ g M F`, at the couplings `(κ, b, J, h)` and at `(h, J, b, κ)`. The threshold
+for the side of the gates is at most `L/2`; see `encodingDiameter_poly` for its growth. -/
 theorem exists_optimalCircuits : ∃ l : ℝ, 0 < l ∧
     (∀ {κ b : ℝ}, 0 < κ → 0 < b → (HasTopologicalOrder κ b ↔ κ < l * b / 2)) ∧
     ∀ {b J κ₀ : ℝ}, 0 < b → 0 < J → κ₀ < l * b / 2 →

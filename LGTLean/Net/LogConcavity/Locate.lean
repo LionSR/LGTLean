@@ -7,11 +7,26 @@ import LGTLean.Net.LogConcavity.RelativeRatios
 import Mathlib.Data.Nat.Log
 
 /-!
-# Locating a mode with inexact local comparisons
+# Finding the maximum of a log-concave sequence from approximate ratios
 
-At the two edges next to a mode either answer is allowed.
-Farther away the curvature dominates the error in a log ratio.
-The bracket shrinks to at most three consecutive sites.
+Let `x 0, …, x N` be positive with `exp (2c) x i x (i+2) ≤ x (i+1)²` (`Curvature N c x`) and
+maximal at `m`. Suppose that for each edge `i < N` a sequence `Y i` is given whose ratio at `i`
+agrees with that of `x` up to a factor in `[exp (-e), exp e]`, where `e < 2c`. The sign of
+`Y i (i+1) - Y i i` can differ from that of `x (i+1) - x i` only at the edges next to `m`. Thus a
+rising comparison shows `i ≤ m`, and a falling one shows `m ≤ i + 1`.
+
+The bisection `locate` keeps an interval containing `m`, halves it with one comparison, and stops
+when at most three indices are left. With `⌈log₂ N⌉` comparisons it returns an index `j` with
+`|j - m| ≤ 1`.
+
+## Main definitions
+
+* `ManyBody.LogConcavity.locate`: the bisection for a given test `up : ℕ → Bool`.
+
+## Main results
+
+* `ManyBody.LogConcavity.locate_spec`: correctness for a test that may err next to `m`.
+* `ManyBody.LogConcavity.locate_near`: the result for approximate ratios.
 -/
 
 open Finset
@@ -22,7 +37,8 @@ namespace ManyBody.LogConcavity
 
 variable {N i m : ℕ} {c e : ℝ} {x y : ℕ → ℝ}
 
-/-- The maximum is not strictly to the left of a weakly rising comparison. -/
+/-- If the ratio of `y` at `i` agrees with that of `x` up to `exp (±e)`, `e < 2c`, and
+`y i ≤ y (i+1)`, then every mode `m` of `x` satisfies `i ≤ m`. -/
 theorem Edge.rising (h : Edge e x y i) (hc : Curvature N c x) (hm : Mode N x m)
     (hi : i < N) (he : e < 2 * c) (hu : y i ≤ y (i + 1)) : i ≤ m := by
   by_contra! hn
@@ -44,6 +60,8 @@ theorem Edge.rising (h : Edge e x y i) (hc : Curvature N c x) (hm : Mode N x m)
   exact (mul_lt_mul_of_pos_right hh h.left).not_ge
     (by rw [mul_comm (x i)]; exact (mul_le_mul_of_nonneg_right hu (hc.pos _ hi.le).le).trans h')
 
+/-- If the ratio of `y` at `i` agrees with that of `x` up to `exp (±e)`, `e < 2c`, and
+`y (i+1) ≤ y i`, then every mode `m` of `x` satisfies `m ≤ i + 1`. -/
 theorem Edge.falling (h : Edge e x y i) (hc : Curvature N c x) (hm : Mode N x m)
     (hi : i < N) (he : e < 2 * c) (hu : y (i + 1) ≤ y i) : m ≤ i + 1 := by
   let j := N - (i + 1)
@@ -61,8 +79,9 @@ theorem Edge.falling (h : Edge e x y i) (hc : Curvature N c x) (hm : Mode N x m)
   have hj := hh.rising hc.reflect hm.reflect (by omega) he (by rwa [hb, ha])
   omega
 
-/-- One comparison per round. The two candidate intervals
-overlap by the tested edge. -/
+/-- Bisection of the interval from `a` to `b` with at most `k` tests. If the test at the middle
+edge `i` is true the search continues from `i` to `b`, otherwise from `a` to `i + 1`. It stops when
+`b ≤ a + 2` and returns the midpoint. -/
 def locate (up : ℕ → Bool) : ℕ → ℕ → ℕ → ℕ
   | 0, a, b => (a + b) / 2
   | k + 1, a, b =>
@@ -71,6 +90,9 @@ def locate (up : ℕ → Bool) : ℕ → ℕ → ℕ → ℕ
       let i := (a + b - 1) / 2
       if up i then locate up k i b else locate up k a (i + 1)
 
+/-- Suppose a true test at `i` implies `i ≤ m` and a false one `m ≤ i + 1`. If `a ≤ m ≤ b ≤ N` and
+`b ≤ a + 2^k + 1`, the bisection with `k` tests returns an index in `[a, b]` within distance one of
+`m`. -/
 theorem locate_spec (up : ℕ → Bool)
     (ht : ∀ i, i < N → if up i then i ≤ m else m ≤ i + 1)
     {a b k : ℕ} (ha : a ≤ m) (hb : m ≤ b) (hn : b ≤ N) (hk : b ≤ a + 2 ^ k + 1) :
@@ -98,6 +120,9 @@ theorem locate_spec (up : ℕ → Bool)
       dsimp only [i] at *
       omega
 
+/-- For a sequence `x` with curvature `c` and approximations `Y i` of its ratios with error
+`e < 2c`, the bisection with `⌈log₂ N⌉` comparisons returns an index within distance one of every
+mode of `x`. -/
 theorem locate_near (hc : Curvature N c x) (hm : Mode N x m) (he : e < 2 * c)
     (Y : ℕ → ℕ → ℝ) (h : ∀ i, i < N → Edge e x (Y i) i) :
     let j := locate (fun i ↦ decide (Y i i ≤ Y i (i + 1))) (Nat.clog 2 N) 0 N

@@ -14,12 +14,21 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 /-!
 # A Poincaré inequality on balls
 
-For a `C¹` function `φ` on a ball of radius `r` of a normed space of dimension `D`, whose derivative
-satisfies `(Dφ(z) w)² ≤ ‖w‖² k(z)`,
+Let `E` be a real normed space of finite dimension `D` with a Haar measure `μ`, `φ : E → ℝ` a `C¹`
+function and `k ≥ 0` a continuous function with `(Dφ(z) w)² ≤ ‖w‖² k(z)` for all `z` and `w`. Then,
+for every closed ball `B` of radius `r`,
 
-  `∫_B ∫_B (φ x - φ y)² ≤ 2 ^ D (2 r)² μ(B) ∫_B k`
+`∫_B ∫_B (φ x - φ y)² ≤ 2 ^ D (2 r)² μ(B) ∫_B k`.
 
-(`Laplace.integral_sq_sub_le`). The constant is not optimal.
+The constant is not optimal. The increment `φ x - φ y` is the integral of the derivative along the
+segment from `y` to `x`. On the half of the segment that is closer to `x`, the map
+`x ↦ y + s (x - y)`, `1/2 ≤ s ≤ 1`, maps the ball into itself and changes volumes by at most the
+factor `2 ^ D`; the other half is the same with `x` and `y` exchanged.
+
+## Main results
+
+* `Laplace.sq_sub_le_integral`: the bound for the increment along a segment.
+* `Laplace.integral_sq_sub_le`: the inequality above.
 -/
 
 open MeasureTheory Set Filter Topology
@@ -30,7 +39,7 @@ namespace Laplace
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
-/-- The inequality of Cauchy and Schwarz on the unit interval. -/
+/-- `(∫₀¹ h)² ≤ ∫₀¹ h²` for a continuous function `h`. -/
 theorem sq_intervalIntegral_le {h : ℝ → ℝ} (hh : Continuous h) :
     (∫ s in (0 : ℝ)..1, h s) ^ 2 ≤ ∫ s in (0 : ℝ)..1, h s ^ 2 := by
   set I := ∫ s in (0 : ℝ)..1, h s with hI
@@ -47,7 +56,8 @@ theorem sq_intervalIntegral_le {h : ℝ → ℝ} (hh : Continuous h) :
   rw [h2] at h1
   nlinarith
 
-/-- The increment of `φ` along a segment. -/
+/-- If `(Dφ(z) w)² ≤ ‖w‖² k(z)` for all `z, w`, then
+`(φ x - φ y)² ≤ ‖x - y‖² ∫₀¹ k (y + s (x - y)) ds`. -/
 theorem sq_sub_le_integral {φ k : E → ℝ} (hφ : ContDiff ℝ 1 φ) (hk : Continuous k)
     (hb : ∀ z w, fderiv ℝ φ z w ^ 2 ≤ ‖w‖ ^ 2 * k z) (x y : E) :
     (φ x - φ y) ^ 2 ≤ ‖x - y‖ ^ 2 * ∫ s in (0 : ℝ)..1, k (y + s • (x - y)) := by
@@ -71,7 +81,8 @@ theorem sq_sub_le_integral {φ k : E → ℝ} (hφ : ContDiff ℝ 1 φ) (hk : Co
 variable [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] (μ : Measure E)
   [μ.IsAddHaarMeasure]
 
-/-- Contraction of a ball towards one of its points. -/
+/-- Let `k ≥ 0` be continuous, `B` a closed ball, `y ∈ B` and `1/2 ≤ s ≤ 1`. Then
+`∫_B k (y + s (x - y)) dx ≤ 2 ^ D ∫_B k`, where `D` is the dimension. -/
 theorem setIntegral_contract_le {k : E → ℝ} (hk : Continuous k) (hk0 : ∀ z, 0 ≤ k z) (x₀ : E)
     (r : ℝ) {y : E} (hy : y ∈ Metric.closedBall x₀ r) {s : ℝ} (hs : 1 / 2 ≤ s) (hs1 : s ≤ 1) :
     ∫ x in Metric.closedBall x₀ r, k (y + s • (x - y)) ∂μ ≤
@@ -107,7 +118,8 @@ theorem setIntegral_contract_le {k : E → ℝ} (hk : Continuous k) (hk0 : ∀ z
   rw [inv_le_comm₀ hs0 two_pos]
   linarith
 
-/-- **A Poincaré inequality on a ball**, in terms of differences. -/
+/-- **A Poincaré inequality on a ball `B` of radius `r`**: if `(Dφ(z) w)² ≤ ‖w‖² k(z)` for all
+`z, w`, then `∫_B ∫_B (φ x - φ y)² ≤ 2 ^ D (2 r)² μ(B) ∫_B k`. -/
 theorem integral_sq_sub_le {φ k : E → ℝ} (hφ : ContDiff ℝ 1 φ) (hk : Continuous k)
     (hk0 : ∀ z, 0 ≤ k z) (hb : ∀ z w, fderiv ℝ φ z w ^ 2 ≤ ‖w‖ ^ 2 * k z) (x₀ : E)
     (r : ℝ) :

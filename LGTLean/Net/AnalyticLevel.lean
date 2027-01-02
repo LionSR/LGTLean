@@ -10,12 +10,20 @@ import Mathlib.Analysis.Calculus.Deriv.Polynomial
 import Mathlib.Analysis.Complex.CauchyIntegral
 
 /-!
-# Analyticity of an isolated real eigenvalue
+# Analyticity of a simple real eigenvalue
 
-A continuous real root of a complex characteristic polynomial is real analytic wherever it is simple
-and the entries are real analytic. The equation for the real implicit function theorem is obtained
-by projecting along the complex derivative. Thus the matrix need not be Hermitian in the analytic
-frame.
+Let `A(y)` be a complex square matrix whose entries are real analytic functions of a parameter `y`
+in a real Banach space, and let `E(y)` be a real eigenvalue of `A(y)` that is continuous at `x` and
+defined near `x`. If `E(x)` is a simple root of the characteristic polynomial of `A(x)`, then `E` is
+real analytic at `x`. The matrices need not be Hermitian.
+
+The complex equation `χ_{A(y)}(E) = 0` is divided by the nonzero derivative `χ'_{A(x)}(E(x))`; its
+real part is then a real equation whose derivative with respect to `E` is one, and the analytic
+implicit function theorem applies.
+
+## Main results
+
+* `LGT.analyticAt_simple_eigenvalue`: the statement above.
 -/
 
 open Filter Matrix Polynomial Finset
@@ -36,8 +44,10 @@ private theorem analyticAt_det_entries {A : V → Matrix I I ℂ} {x : V}
   exact Finset.analyticAt_fun_sum _ fun σ _ ↦ analyticAt_const.mul
     (Finset.analyticAt_fun_prod _ fun i _ ↦ h (σ i) i)
 
-/-- Continuity and simplicity promote an eigenvalue to a jointly
-analytic function of all parameters. -/
+/-- **Analyticity of a simple eigenvalue.** Let the entries of `A(y)` be real analytic at `x`, let
+the real function `E` be continuous at `x`, and suppose that `E(y)` is an eigenvalue of `A(y)` for
+all `y` near `x` and that `E(x)` is a simple root of the characteristic polynomial of `A(x)`. Then
+`E` is real analytic at `x`. -/
 theorem analyticAt_simple_eigenvalue [CompleteSpace V] {A : V → Matrix I I ℂ} {x : V}
     (h : ∀ i j, AnalyticAt ℝ (fun y ↦ A y i j) x) {E : V → ℝ} (hc : ContinuousAt E x)
     (he : ∀ᶠ y in 𝓝 x, (E y : ℂ) ∈ spectrum ℂ (A y))

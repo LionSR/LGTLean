@@ -9,12 +9,29 @@ import LGTLean.Examples.GlueballDispersion
 import LGTLean.Models.YangMills.GlueballIsolated
 
 /-!
-# The SU(3) one-glueball band in infinite volume through second order
+# The first band of `SU(3)` lattice gauge theory on `ℤ^D` through second order
 
-All multiplicities are retained, including degeneracies at special
-momenta. The error bound applies to each eigenvalue. The gauge-invariant
-Hamiltonian is the generator in the vacuum representation on ℤ^D.
-The coupling is uniform and real, of either sign.
+Let `H = a ∑_e E_e² + β ∑_p (tr U_p + h.c.)` be the Hamiltonian of pure `SU(3)` gauge theory on
+`ℤ^D`, with `β` real of either sign, in the gauge-invariant sector of the Hilbert space of the
+vacuum. For `|β| ≤ θ ≤ x₀ a` there are matrices `M(k)`, with one index for each coordinate plane
+with an orientation, such that
+
+* the spectrum of `H` consists of `0`, of the eigenvalues of `M(k)` at real `k`, which lie in
+  `[a, a (16/3 + g/4)]`, and of numbers at least `a (16/3 + g/2)`;
+* the eigenvalues of `M(k)`, with multiplicity, can be matched with those of the explicit
+  second-order matrix `blochThree a β k`, up to an error of order `θ³ / a²` uniform in `k`.
+
+The number `16 a / 3` is the electric energy of one plaquette loop. The bands of the tori of side
+`L ≥ 5` have the same constants.
+
+## Main definitions
+
+* `LGT.YangMills.IsGlueballSpectrumThree`: the two properties above.
+* `LGT.YangMills.absoluteConstantThree`: the constant of the error.
+
+## Main results
+
+* `LGT.YangMills.exists_glueball_dispersion_three`.
 -/
 
 open Matrix ManyBody MeasureTheory LGT.CompactGroup LGT.RepFunctions
@@ -34,8 +51,9 @@ variable {L D : ℕ} {p q r w : PlaquetteIndex L D} {s t : Bool}
 open FluxTail PatternGap ProductVacuum
 open scoped TensorProduct
 
-/-- From a pointwise exponential error to an eigenvalue error, with
-the full decay exponent and the dimension of the orientation space. -/
+/-- The constant of the error of the eigenvalues, if the entries of the hopping matrix have the
+error `K u e^{-dist / 4}`: `max 1 (D (D - 1)) · K · cubeMass D (1 / 4)`, where `cubeMass D (1 / 4)`
+bounds the sum of the exponential over the lattice. -/
 def absoluteConstantThree (D : ℕ) (K : ℝ) :=
   max 1 (Fintype.card (Plane D × Bool) : ℝ) * (K * cubeMass D (1 / 4))
 
@@ -43,6 +61,8 @@ theorem absoluteConstantThree_pos (D : ℕ) {K : ℝ} (hK : 0 < K) :
     0 < absoluteConstantThree D K :=
   mul_pos (lt_of_lt_of_le zero_lt_one (le_max_left _ _)) (mul_pos hK (cubeMass_pos _ (by norm_num)))
 
+/-- For `K > 0` and `u ≥ 0`, `D (D - 1) · K u cubeMass D (1 / 4) ≤ absoluteConstantThree D K · u`.
+-/
 theorem absoluteConstantThree_bound (D : ℕ) {K u : ℝ} (hK : 0 < K) (hu : 0 ≤ u) :
     Fintype.card (Plane D × Bool) * (K * u * cubeMass D (1 / 4)) ≤
       absoluteConstantThree D K * u := by
@@ -51,12 +71,18 @@ theorem absoluteConstantThree_bound (D : ℕ) {K u : ℝ} (hK : 0 < K) (hu : 0 �
   exact le_trans (mul_le_mul_of_nonneg_right (le_max_right 1 _) (by positivity))
     (le_of_eq (by ring))
 
-/-- The entire low spectrum, in units with fixed lattice spacing. -/
+/-- The set `σ` is the spectrum of a Hamiltonian with vacuum energy `0` whose excitations below
+`a (16 / 3 + g / 2)` are the eigenvalues of the matrices `M(k)`, and these agree with the
+second-order matrices `blochThree a β k` up to `δ`. -/
 structure IsGlueballSpectrumThree (a β g δ : ℝ) (σ : Set ℂ)
     (M : (Fin D → ℂ) → Matrix (Plane D × Bool) (Plane D × Bool) ℂ) : Prop where
+  /-- At every real momentum the eigenvalues of `M(k)`, with multiplicity, can be paired with those
+  of `blochThree a β k` such that the members of each pair differ by at most `δ`. -/
   matched : ∀ k : Fin D → ℝ, MatchesSpectrum (M fun μ ↦ k μ) (blochThree a β fun μ ↦ k μ) δ
+  /-- The eigenvalues of `M(k)` belong to `σ` and are real numbers in `[a, a (16 / 3 + g / 4)]`. -/
   band : ∀ k : Fin D → ℝ, ∀ z ∈ spectrum ℂ (M fun μ ↦ k μ),
     z ∈ σ ∧ z.im = 0 ∧ a ≤ z.re ∧ z.re ≤ a * (16 / 3 + g / 4)
+  /-- Every other point of `σ` is `0` or a real number at least `a (16 / 3 + g / 2)`. -/
   rest : ∀ z ∈ σ, z = 0 ∨ (∃ k : Fin D → ℝ, z ∈ spectrum ℂ (M fun μ ↦ k μ)) ∨
     ∃ e : ℝ, z = e ∧ a * (16 / 3 + g / 2) ≤ e
 
@@ -65,13 +91,12 @@ variable (μ : Measure G₃) [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant]
   (R : IrrepFamily G₃ d) {κ : Type*} [Fintype κ] [DecidableEq κ]
   {T : κ → lieAlgebra D₃} (hT : IsColourBasis T)
 
-/-- **Infinite-volume SU(3) dispersion with a cubic remainder**.
-There is a single strong-coupling interval for all real momenta. For
-`|β| ≤ θ ≤ x₀ a` every root, with multiplicity, of the explicit two-block
-polynomial `charpoly_blochThree` matches a physical energy within
-`absoluteConstantThree D K * θ³ / a²`. The other non-vacuum spectrum is separated by at least
-`a g / 4`. No electric truncation, fixed finite volume or order of the
-multiplicities is assumed. -/
+/-- **The first band of `SU(3)` in infinite volume, with a cubic error.** There are `x₀, K, g > 0`
+such that for `|β| ≤ θ ≤ x₀ a` the gauge-invariant spectrum below `a (16 / 3 + g / 2)` consists of
+`0` and of the eigenvalues of matrices `M(k)`, `k` real. These eigenvalues are matched, with
+multiplicity, with those of the explicit matrix `blochThree a β k`, up to
+`absoluteConstantThree D K · θ³ / a²`. The matrices `M(k)` are the limits of those of the tori of
+side `L ≥ 5`, whose bands have the same constants. -/
 theorem exists_glueball_dispersion_three (D : ℕ) :
     ∃ (b : Module.Basis (Σ J, d J × d J) ℂ (Space D₃)) (C : ι → ℝ)
       (o : Σ J, d J × d J) (hb : IsLinkBasis μ continuous_specialUnitaryHom

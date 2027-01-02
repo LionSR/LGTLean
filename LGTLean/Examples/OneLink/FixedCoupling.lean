@@ -21,8 +21,8 @@ There is no restriction on `h`: for `x > 0` no transition occurs in `H_N`.
 
 The recurrences `LGT.OneLink.realV_mul` and `LGT.OneLink.one_sub_realV_mul` hold along `n = N`,
 `N ± 1`, and are monotone in the unknowns. Every limit point of `β_n / n` therefore lies between a
-subsolution and a supersolution of the limiting equation, whose solution is unique
-(`LGT.OneLink.tendsto_beta`). Then `v_n` converges, and `(θ log H_n)' = v_n`,
+subsolution and a supersolution of the limiting equation, whose solution is unique. So `β_n / n`
+and `v_n` converge (`LGT.OneLink.tendsto_beta_and_v`), and `(θ log H_n)' = v_n`,
 `t (log H_n)' = θ log H_n` are integrated twice by dominated convergence, with `0 ≤ v_n < 1`.
 -/
 

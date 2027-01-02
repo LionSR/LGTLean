@@ -8,9 +8,30 @@ import LGTLean.Net.ThreeRegions.Paths
 /-!
 # The three-region inequality
 
-The two routes need only agree on the vector being tested. The
-third region separates the two sectors. Empty triple intersection
-is enough, with no requirement on any pairwise intersection.
+Let `a` be a configuration of a finite system and `Π_K = pin a K` the projection onto the
+configurations agreeing with `a` on the region `K`. Let `U₁`, `U₂` be unitaries and `Q` an
+orthogonal projection, each within operator-norm distance `ε` of an operator on the region `M`,
+`N`, `K` respectively, where no site lies in all three regions: `M ∩ N ∩ K = ∅`. Suppose that
+`‖z‖ ≤ s` and, up to errors of norm at most `ε s`,
+
+    Q z = z,    U₂ z = U₁ z,    Q U₁ z = 0.
+
+Then `‖Π_K z‖² ≤ (2/3 + 6ε) s²`. Pairwise intersections of the regions are unrestricted, and the
+unitaries have to agree on `z` only.
+
+Proof. Put `y = U₁ z` and let `p`, `q` be the squared norms of `Π_K z` and `Π_K y`, with `ε = 0`
+and `s = 1`. The unitary `U₁` does not touch `K \ M`, so `p ≤ ‖Π_(K \ M) y‖²`; the unitary `U₂`
+does not touch `K ∩ M` and gives `p ≤ ‖Π_(K ∩ M) y‖²`. By inclusion–exclusion the right sides sum
+to at most `q + 1`. The projection `Q` separates `z` from `y`, so `p + q ≤ 1`. Adding gives
+`3p ≤ 2`.
+
+## Main definitions
+
+* `ManyBody.ThreeRegions.Near`: an operator is within `ε` of an operator on a given region.
+
+## Main results
+
+* `ManyBody.ThreeRegions.triangle`: the three-region inequality.
 -/
 
 open Finset Matrix ManyBody.SpectralFlow ManyBody.Crossing
@@ -28,21 +49,25 @@ variable {V : Type*} [Fintype V] [DecidableEq V] {X : V → Type*}
 local notation "𝓧" => Config X
 local notation "ℋ" => EuclideanSpace ℂ (Config X)
 
-/-- Distance at most `ε` from some operator in the region. -/
+/-- The operator `A` is at operator-norm distance at most `ε` from some operator acting on the
+sites of `S` only. -/
 def Near (X : V → Type*) [∀ i, Fintype (X i)] [∀ i, DecidableEq (X i)]
     (S : Finset V) (A : Matrix (Config X) (Config X) ℂ) (ε : ℝ) : Prop :=
   ∃ C ∈ supportedOperators X S, ‖A - C‖ ≤ ε
 
+/-- An operator on `S` is within `0` of an operator on `S`. -/
 theorem Near.exact (h : A ∈ supportedOperators X S) : Near X S A 0 :=
   ⟨A, h, by rw [sub_self, norm_zero]⟩
 
+/-- The region in `Near` may be enlarged. -/
 theorem Near.mono (h : Near X S A ε) (hle : S ⊆ T) : Near X T A ε := by
   obtain ⟨C, hc, hd⟩ := h
   exact ⟨C, supportedOperators_mono hle hc, hd⟩
 
-/-- **Single-patch contraction with errors.** The bounds concern
-absolute vector errors at common scale `s`. In particular the result
-remains usable after conditioning on other disjoint regions. -/
+/-- **The three-region inequality.** Let `A`, `A'` be unitaries and `B` an orthogonal projection,
+within `ε` of operators on `M`, `N` and `K`, where `(M ∩ N) ∩ K = ∅`. Suppose `‖z‖ ≤ s`,
+`‖z - B z‖ ≤ ε s`, `‖A' z - A z‖ ≤ ε s` and `‖B A z‖ ≤ ε s`. Then the projection `Π_K` onto the
+configurations agreeing with `a` on `K` satisfies `‖Π_K z‖² ≤ (2/3 + 6ε) s²`. -/
 theorem triangle (a : 𝓧) (hd : Disjoint (M ∩ N) K)
     (hu : A ∈ unitary (Matrix 𝓧 𝓧 ℂ)) (hv : A' ∈ unitary (Matrix 𝓧 𝓧 ℂ))
     (hb : IsStarProjection B)

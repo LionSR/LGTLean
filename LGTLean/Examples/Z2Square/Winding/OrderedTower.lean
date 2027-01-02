@@ -8,16 +8,34 @@ import LGTLean.Examples.Z2Square.Winding.PlaneGauge
 import LGTLean.Net.Winding.Mesoscopic
 
 /-!
-# A winding tower from a fixed scale
+# At least `c √L` momenta within `C / L` of the lowest energy at strong coupling
 
-For positive a,b one fixed square suffices if its second moment exceeds
-an explicit multiple of the inverse side. At 32 b < a the square of
-side one suffices, and no order assumption is needed.
+Consider the `ℤ₂` gauge theory `a Σ_e (1 - X_e) - b Σ_p W_p` on the gauge-invariant states of the
+`L × L` torus, in a sector `s ≠ 1` of the values of the two 't Hooft loops. We prove that for
+`a > 32 b > 0` and all large `L` every such sector contains excited states with at least
 
-In each nontrivial winding sector there are at least c√L distinct pairs
-of physical momenta, each with a state of energy strictly above the
-sector minimum and within C/L of it.
-The estimates apply in both parities of the circumference.
+`d √L / 2¹⁴` different momenta, with energies of at most `2³³ b / (d³ L)` above the lowest energy
+of the sector, `d = 1/2 - 16 b / a`.
+
+There is no further hypothesis, and `L` may be even or odd.
+
+More generally, let `m₂(n)` be the second moment of the mean of the spins over a square of side
+`n` in the ground state of the dual Ising model with the signs `s`. The same conclusion holds for
+all `a, b > 0` if for one fixed `n` and one integer `D ≥ 1`
+
+`m₂(n) ≥ d + (16 / D + b D / (2 a)) / n`.
+
+*Proof.* An inequality that compares `m₂(2n)` with `m₂(n)` propagates the lower bound from the
+side `n` to sides proportional to `√L`. There `LGT.Z2.hasSectorMomenta_of_square` applies. For
+`n = 1` we have `m₂ = 1`, and `D` can be chosen such that the condition holds with
+`d = 1/2 - 16 b / a`.
+
+## Main results
+
+* `LGT.Z2.hasSectorMomenta_of_fixed_square`, `LGT.Z2.eventually_hasSectorMomenta_of_fixed_square`:
+  the criterion on one square.
+* `LGT.Z2.hasSectorMomenta_strong`, `LGT.Z2.eventually_hasSectorMomenta_inverse_linear`: strong
+  coupling.
 -/
 
 open Matrix Finset Filter
@@ -47,9 +65,11 @@ private theorem energy_rescale {M : ℕ} (hb : 0 < b) (hd : 0 < d) (hd' : d ≤ 
     _ ≤ 64 * b / (d ^ 3 * L) * (1 + 64 * 1024 ^ 2) := by gcongr
     _ ≤ _ := by field_simp; norm_num
 
-/-- **Tower criterion on one fixed square.** The integers n and D are
-the initial side and the number of binary readings per unit of length.
-The threshold in L depends only on n,d. -/
+/-- **A criterion on one square.** Let `a, b, d > 0`, `s ≠ 1`, `n, D ≥ 1`, `512 n² ≤ d L` and
+`512 ≤ d √L`. If the second moment of the mean of the spins over a square of side `n`, in the
+ground state of the dual model with the signs `s`, is at least `d + (16 / D + b D / (2 a)) / n`,
+then the sector `s` contains excited states with at least `d √L / 2¹⁴` different momenta and with
+energies of at most `2³³ b / (d³ L)` above the lowest one. -/
 theorem hasSectorMomenta_of_fixed_square (hn : 0 < n) (hd : 0 < d)
     (h₁ : 512 * (n : ℝ) ^ 2 ≤ d * L) (h₂ : 512 ≤ d * Real.sqrt L)
     (ha : 0 < a) (hb : 0 < b) (hne : s ≠ 1)
@@ -70,8 +90,8 @@ theorem hasSectorMomenta_of_fixed_square (hn : 0 < n) (hd : 0 < d)
   exact hasSectorMomenta_of_square ha.le hb (half_pos hd) hne hm hL le_rfl hM
     hsep hk (energy_rescale hb hd hd' hl hu) hi ho
 
-/-- The criterion is uniform over all couplings obeying its two
-inequalities. The initial square and its lower bound may be fixed first. -/
+/-- For fixed `n` and `d` the criterion `LGT.Z2.hasSectorMomenta_of_fixed_square` holds for all
+sufficiently large `L`, and the bound for `L` does not depend on the couplings, on `s` or on `D`. -/
 theorem eventually_hasSectorMomenta_of_fixed_square (hn : 0 < n) (hd : 0 < d) :
     ∀ᶠ L : ℕ in atTop, ∀ [NeZero L] {a b : ℝ} (s : ℤˣ × ℤˣ), 0 < a → 0 < b → s ≠ 1 →
       ∀ D : ℕ, 0 < D →
@@ -92,10 +112,9 @@ theorem eventually_hasSectorMomenta_of_fixed_square (hn : 0 < n) (hd : 0 < d) :
     (by simpa only [mul_comm, Function.comp_apply] using (div_le_iff₀ hd).mp h₂)
     ha hb hne hD hi hbase
 
-/-- **Physical winding excitations at fixed strong coupling.**
-Taking a single spin for the initial square leaves a surplus of
-1/2 − 16 b/a. Any positive lower bound d for this surplus suffices.
-The constants are uniform in the winding and in both couplings. -/
+/-- **Strong coupling.** If `d + 16 b / a ≤ 1/2`, `d > 0`, and `512 ≤ d √L`, every sector `s ≠ 1`
+contains excited states with at least `d √L / 2¹⁴` different momenta and with energies of at most
+`2³³ b / (d³ L)` above the lowest one. -/
 theorem hasSectorMomenta_strong (hd : 0 < d) (hb : 0 < b) (ha : 0 < a)
     (h : d + 16 * b / a ≤ 1 / 2) (hL : 512 ≤ d * Real.sqrt L) (hne : s ≠ 1) :
     HasSectorMomenta L a b s (d * Real.sqrt L / 2 ^ 14) (2 ^ 33 * b / (d ^ 3 * L)) := by
@@ -114,9 +133,9 @@ theorem hasSectorMomenta_strong (hd : 0 < d) (hb : 0 < b) (ha : 0 < a)
   field_simp at h ⊢
   linarith
 
-/-- At every fixed ratio a/b > 32 at least a constant times √L
-different momenta occur strictly above the minimum in each nontrivial
-sector, with energy increment at most a constant times 1/L. -/
+/-- For `a > 32 b > 0` and `d = 1/2 - 16 b / a`, for all sufficiently large `L`, every sector
+`s ≠ 1` contains excited states with at least `d √L / 2¹⁴` different momenta and with energies of
+at most `2³³ b / (d³ L)` above the lowest one. -/
 theorem eventually_hasSectorMomenta_inverse_linear (hb : 0 < b) (ha : 32 * b < a) :
     let d := 1 / 2 - 16 * b / a
     0 < d ∧ ∀ᶠ L : ℕ in atTop, ∀ [NeZero L] (s : ℤˣ × ℤˣ), s ≠ 1 →

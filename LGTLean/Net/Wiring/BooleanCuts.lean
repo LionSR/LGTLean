@@ -8,11 +8,25 @@ import Mathlib.Data.Fintype.Pi
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 
 /-!
-# Passing a wire bound from binary cuts to partitions
+# From two-colorings to labelings with several values
 
-A uniformly random two-coloring splits exactly half of the pairs
-with distinct labels. Consequently the additive slack doubles but
-the coefficient of the number of wires is unchanged.
+Let `a`, `b` be two finite families of pairs of elements of `N`. For a labeling `p` of `N` let
+`splits a p` be the number of pairs of the family `a` whose two elements have different labels. If
+
+    c · splits a p ≤ k + m · splits b p
+
+for every labeling `p` with two values, then `c · splits a g ≤ 2k + m · splits b g` for every
+labeling `g` with values in a finite set `A`.
+
+Proof: compose `g` with a uniformly random function `A → Bool`. Two different labels receive
+different colors with probability `1/2`, so the expected number of split pairs is half of
+`splits a g`, and likewise for `b`. Averaging the hypothesis and multiplying by two doubles the
+additive constant only.
+
+## Main results
+
+* `QuantumCircuit.Wiring.split_sum`: the average over the functions `A → Bool`.
+* `QuantumCircuit.Wiring.split_bound`: the inequality for labelings with several values.
 -/
 
 open Finset
@@ -44,6 +58,8 @@ private theorem half (x y : A) :
   change (∑ p, (f p + f (flip p))) = _
   simp [hf, he]
 
+/-- Twice the sum of `splits a (p ∘ g)` over all `p : A → Bool` is the number of such `p` times
+`splits a g`. -/
 theorem split_sum (a : E → N × N) (g : N → A) :
     2 * (∑ p : A → Bool, splits a (p ∘ g)) = Fintype.card (A → Bool) * splits a g := by
   unfold splits
@@ -52,6 +68,8 @@ theorem split_sum (a : E → N × N) (g : N → A) :
 
 omit [Fintype A] in
 variable [Finite A] in
+/-- If `c · splits a p ≤ k + m · splits b p` for all `p : N → Bool`, then
+`c · splits a g ≤ 2k + m · splits b g` for every `g : N → A` with `A` finite. -/
 theorem split_bound (a : I → N × N) (b : E → N × N)
     {c k m : ℕ} (h : ∀ p : N → Bool, c * splits a p ≤ k + m * splits b p)
     (g : N → A) : c * splits a g ≤ 2 * k + m * splits b g := by

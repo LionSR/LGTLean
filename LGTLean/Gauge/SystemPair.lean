@@ -7,17 +7,29 @@ import LGTLean.Gauge.JordanWigner
 import LGTLean.Gauge.SystemMap
 
 /-!
-# Pairs of gauge systems
+# Pairs of gauge systems with the same links and matter
 
-The strings and the hopping terms of the image of a gauge system under a homomorphism of algebras
-(`LGT.GaugeSystem.map`) are the images (`LGT.GaugeSystem.map_fermionHopping`).
+A gauge system `S` on a lattice `Λ` embeds the algebras of the links and of the matter sites into an
+algebra `𝒜` of observables (`LGT.GaugeSystem`, `LGTLean/Gauge/System.lean`). A homomorphism
+`φ : 𝒜 → ℬ` gives the system `S.map φ`, whose Wilson loops and hopping terms are the images of those
+of `S`.
 
-Two gauge systems with the same links and the same matter, in two algebras `𝒜` and `ℬ`, can be
-compared by a subalgebra `R` of `𝒜 × ℬ`: if `R` contains the pairs of the operators of every link
-and of every vertex, it contains the pairs of the hopping terms, of the Wilson loops and of the
-gauge transformations (`LGT.GaugeSystem.fermionHopping_mem_of_pair`,
-`LGT.GaugeSystem.wilsonLoop_mem_of_pair`, `LGT.GaugeSystem.gauge_mem_of_pair`). An example of `R`
-are the pairs of operators that a linear map between two spaces of states intertwines.
+Let `S` and `S'` have the same links and the same matter, in the algebras `𝒜` and `ℬ`, and let `R`
+be a subalgebra of `𝒜 × ℬ`. If `R` contains the pairs of the operators of every link and of every
+vertex, it contains the pairs of the hopping terms, of the Wilson loops and of the gauge
+transformations of the two systems. An example of `R` is the set of the pairs of operators that a
+linear map between two spaces of states intertwines. The proof considers the gauge system
+`pair S S'` in `R`, whose images under the two projections are `S` and `S'`.
+
+## Main definitions
+
+* `LGT.GaugeSystem.pair`.
+
+## Main results
+
+* `LGT.GaugeSystem.map_wilsonLoop`, `LGT.GaugeSystem.map_fermionHopping`.
+* `LGT.GaugeSystem.wilsonLoop_mem_of_pair`, `LGT.GaugeSystem.fermionHopping_mem_of_pair`,
+  `LGT.GaugeSystem.gauge_mem_of_pair`.
 -/
 
 open Matrix
@@ -40,10 +52,12 @@ theorem map_wilsonLoop {x : V} (p : Λ.Path x x) : (S.map φ).wilsonLoop p = φ 
   simp only [wilsonLoop, Matrix.trace, Matrix.diag_apply, map_sum, map_wilsonLine,
     AlgHom.mapMatrix_apply, Matrix.map_apply]
 
+/-- The Jordan–Wigner strings of the image system are the images of the original ones. -/
 theorem map_jwStringOn (τ : ∀ v, AM v) (s : Finset V) :
     (S.map φ).jwStringOn τ s = φ (S.jwStringOn τ s) :=
   (Finset.map_noncommProd s _ _ φ).symm
 
+/-- The fermionic hopping terms of the image system are the images of the original ones. -/
 theorem map_fermionHopping [LinearOrder V] [Fintype V] (τ : ∀ v, AM v) {x y : V}
     (p : Λ.Path x y) : (S.map φ).fermionHopping τ p = φ (S.fermionHopping τ p) := by
   simp only [fermionHopping, dotProduct, Matrix.mulVec, jwCreation, jwAnnihilation, jwString,
@@ -82,6 +96,8 @@ variable {S S'} (hl : S'.link = S.link) (hm : S'.matter = S.matter)
 
 include hR₁ hR₂ hl hm
 
+/-- If `R` contains the pairs of the link and matter operators of two systems, it contains the pairs
+of their Wilson loops. -/
 theorem wilsonLoop_mem_of_pair {x : V} (p : Λ.Path x x) :
     (S.wilsonLoop p, S'.wilsonLoop p) ∈ R := by
   have h1 := map_wilsonLoop (pair S S' hR₁ hR₂) ((AlgHom.fst 𝕜 𝒜 ℬ).comp R.val) p
@@ -91,6 +107,8 @@ theorem wilsonLoop_mem_of_pair {x : V} (p : Λ.Path x x) :
   rw [h1, h2]
   exact Subtype.property _
 
+/-- If `R` contains the pairs of the link and matter operators of two systems, it contains the pairs
+of their fermionic hopping terms along every path. -/
 theorem fermionHopping_mem_of_pair [LinearOrder V] [Fintype V] (τ : ∀ v, AM v) {x y : V}
     (p : Λ.Path x y) :
     (S.fermionHopping τ p, S'.fermionHopping τ p) ∈ R := by
@@ -101,6 +119,8 @@ theorem fermionHopping_mem_of_pair [LinearOrder V] [Fintype V] (τ : ∀ v, AM v
   rw [h1, h2]
   exact Subtype.property _
 
+/-- If `R` contains the pairs of the link and matter operators of two systems, it contains the pairs
+of their gauge transformations. -/
 theorem gauge_mem_of_pair [Fintype V] [Fintype E] (g : V → G) :
     ((S.gauge g : 𝒜), (S'.gauge g : ℬ)) ∈ R := by
   have h1 := coe_map_gauge (pair S S' hR₁ hR₂) ((AlgHom.fst 𝕜 𝒜 ℬ).comp R.val) g

@@ -7,11 +7,27 @@ import LGTLean.Examples.IsingBoundary.JointBounds
 import LGTLean.Examples.IsingBoundary.MomentAction
 
 /-!
-# Acting on the even and odd columns of the same graph
+# Small steps of the Ising evolution acting on both columns
 
-An operation confined to the original sites acts identically on the
-two columns. We renormalize them separately to keep a nonzero odd
-column in the limit.
+Let `J` be a finite set and add to it one auxiliary vertex `∗`. In a finite zero-field ferromagnetic
+Ising model that contains `J` and `∗`, let `h(u) = ⟨∏_{x ∈ u} σ_x⟩` and let `g(u)` be the multiple
+of `⟨σ_∗ ∏_{x ∈ u} σ_x⟩` with `∑_u g(u) = 1`, for subsets `u` of `J`, written as functions
+`J → ZMod 2`. Then `h` vanishes at sets with an odd number of elements and `g` at sets with an even
+number; they are called the even and the odd column. `Joint h g` says that `h` and `g` arise in this
+way, which requires the unnormalized `g` to be nonzero.
+
+Minus the transverse-field Ising Hamiltonian is, in the basis of spin products, a combination of the
+translations `(shiftStep p f) u = f (u + p)` by pairs `p = {x, y}` and of the multiplications
+`(signStep x f) u = (−1)^{u x} f u`. For `0 < s < 1` and `G` one of these operators, `1 + s G` is
+realized by adding a bond to the graph. This changes `h` and `g` in the same graph, so the pair
+`(h + s G h, g + s G g)` consists of multiples of the two columns of a new pair. This is the
+hypothesis of the theorem that gives a simultaneous pair of eigenvectors.
+
+## Main results
+
+* `LGT.Ising.Boundary.Joint.nonempty`: there are pairs of columns if `J` is nonempty.
+* `LGT.Ising.Boundary.Joint.shift`, `LGT.Ising.Boundary.Joint.sign`: stability under the two kinds
+  of steps.
 -/
 
 open Filter Finset
@@ -32,6 +48,7 @@ private theorem normalize (hr : Realized H) (hc : 0 < ∑ u, H (mark 1 u)) :
   refine ⟨?_, H, _, hr, hc, fun _ ↦ rfl, fun _ ↦ (mul_div_cancel₀ _ hc.ne').symm⟩
   rw [← sum_div, div_self hc.ne']
 
+/-- For a nonempty set `J` there is a pair of an even and an odd column. -/
 theorem Joint.nonempty [Nonempty J] :
     {z : (𝕁 → ℝ) × (𝕁 → ℝ) | Joint z.1 z.2}.Nonempty := by
   let x : J := Classical.arbitrary _
@@ -79,6 +96,8 @@ private theorem Joint.step (hj : Joint h g) (G : Module.End ℝ (𝕁 → ℝ))
   rw [div_mul_eq_mul_div, eq_div_iff hrp.ne']
   linarith only [ht, congrArg (c * ·) hd]
 
+/-- For `0 < s < 1` and a pair `p = {x, y}`, the functions `u ↦ h(u) + s h(u + p)` and
+`u ↦ g(u) + s g(u + p)` are multiples of the two columns of one Ising graph. -/
 theorem Joint.shift (hj : Joint h g) (x y : J) (hs : 0 < s) (hs' : s < 1) :
     let G := shiftStep (pairCharge x y)
     ∃ h' g', Joint h' g' ∧ ∃ c d : ℝ, h + s • G h = c • h' ∧ g + s • G g = d • g' := by
@@ -99,6 +118,8 @@ theorem Joint.shift (hj : Joint h g) (x y : J) (hs : 0 < s) (hs' : s < 1) :
   rw [← mark_pair, mark_add, add_zero] at ht
   exact ht
 
+/-- For `0 < s < 1` and `x ∈ J`, the functions `u ↦ (1 + s (−1)^{u x}) h(u)` and
+`u ↦ (1 + s (−1)^{u x}) g(u)` are multiples of the two columns of one Ising graph. -/
 theorem Joint.sign (hj : Joint h g) (x : J) (hs : 0 < s) (hs' : s < 1) :
     let G := signStep x
     ∃ h' g', Joint h' g' ∧ ∃ c d : ℝ, h + s • G h = c • h' ∧ g + s • G g = d • g' := by

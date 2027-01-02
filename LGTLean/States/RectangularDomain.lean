@@ -7,11 +7,20 @@ import QICLean.ManyBody.Sites.Lattice.IntegerRectangle
 import QICLean.ManyBody.Sites.Lattice.RectangleColumns
 
 /-!
-# The square lattice is connected
+# A rectangle of the square lattice is a connected graph
 
-The graph of the `L × L` square in the plane is connected
-(`LGT.PlanarLinks.preconnected_rectangularDomain`), and so is its part in every rectangle
-(`LGT.PlanarLinks.iff_of_mem_rect`).
+The graph has as vertices the points of an `L × L` square in `ℤ²` (`rectangularDomain L L`), and
+as edges the pairs of points at distance one (`planeDomainGraph`). This file proves that it is
+connected, and so is the part of it in any rectangle `Q`. The second statement is formulated for
+properties `P` of the vertices: if `P u ↔ P v` for all adjacent `u`, `v` in `Q`, then `P` holds
+for all vertices in `Q` or for none.
+
+*Idea of the proof.* Two vertices of the intersection of the square with `Q` are joined by a
+horizontal and a vertical segment in it.
+
+## Main results
+
+* `LGT.PlanarLinks.iff_of_mem_rect`, `LGT.PlanarLinks.preconnected_rectangularDomain`
 -/
 
 open ManyBody
@@ -22,9 +31,9 @@ namespace PlanarLinks
 
 variable {L : ℕ}
 
-/-- **The part of the lattice in a rectangle is connected**: a property that two adjacent vertices
-in the rectangle have or do not have together, holds for all vertices in the rectangle or for
-none. -/
+/-- **The part of the square lattice in a rectangle `Q` is connected**: if `P u ↔ P v` for any two
+adjacent vertices `u`, `v` of the `L × L` square that lie in `Q`, then `P u ↔ P v` for any two
+vertices of the square in `Q`. -/
 theorem iff_of_mem_rect {P : ↥(rectangularDomain L L) → Prop} {Q : IntRect}
     (h : ∀ u v, (planeDomainGraph (rectangularDomain L L)).Adj u v → u.val ∈ Q.toFinset →
       v.val ∈ Q.toFinset → (P u ↔ P v))
@@ -89,7 +98,7 @@ theorem iff_of_mem_rect {P : ↥(rectangularDomain L L) → Prop} {Q : IntRect}
   · exact hy (v.val.2 - u.val.2).toNat w v hw hv (by simp only [w]; omega) rfl
   · exact (hy (u.val.2 - v.val.2).toNat v w hv hw (by simp only [w]; omega) rfl).symm
 
-/-- **The graph of the vertices is connected.** -/
+/-- **The graph of the `L × L` square is connected**, or empty for `L = 0`. -/
 theorem preconnected_rectangularDomain (L : ℕ) :
     (planeDomainGraph (rectangularDomain L L)).Preconnected := by
   intro u v

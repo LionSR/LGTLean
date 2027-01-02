@@ -7,10 +7,26 @@ import LGTLean.Net.Crossing.Pin
 import LGTLean.Net.SpectralFlow.SectorOrbit
 
 /-!
-# Pinning a region to a given configuration
+# The projection onto a configuration of a region is pinning
 
-The matrix element of a supported observable between two fixed copies
-of the specified configuration is supported outside the region.
+Consider a finite system with sites `V` and a finite alphabet `X v` at each site. For a
+configuration `a` of a region `D` let `basisPin a` be the diagonal projection onto the basis
+vectors whose configuration on `D` is `a`, that is `|a⟩⟨a| ⊗ 1`. This file proves that it is a
+pinning projection (`ManyBody.Crossing.IsPin`): for an operator `A` on a region `S`,
+
+    P A P = Y P,
+
+with an operator `Y` on `S \ D`. If the configurations `x`, `y` agree on `D`, then `Y x y` is the
+matrix element of `A` between the configurations obtained from `x` and `y` by replacing their part
+in `D` by `a`. If they do not agree on `D`, then `Y x y = 0`.
+
+## Main definitions
+
+* `ManyBody.Crossing.basisPin`.
+
+## Main results
+
+* `ManyBody.Crossing.basisPin_isPin`.
 -/
 
 open Matrix Finset
@@ -26,7 +42,7 @@ variable {V : Type*} [Fintype V] [DecidableEq V] {X : V → Type*}
 
 open SpectralFlow
 
-/-- The diagonal test for one configuration on a region. -/
+/-- The diagonal projection onto the basis vectors whose configuration on the region `D` is `a`. -/
 def basisPin (a : RegionConfig X D) : Matrix (Config X) (Config X) ℂ :=
   labelTest (fun (x : Config X) (i : D) ↦ x i) a
 
@@ -77,6 +93,7 @@ private theorem slice_mem (a : RegionConfig X D) (h : A ∈ supportedOperators X
     exact h.2 _ _ _ _ (setBlock_pair hx) (setBlock_pair hy)
       (setBlock_outside h1) (setBlock_outside h2)
 
+/-- The projection onto a configuration of `D` is a pinning projection for `D`. -/
 theorem basisPin_isPin (a : RegionConfig X D) : IsPin X D (basisPin a) := by
   refine ⟨labelTest_projection _ _, ?_, fun S A h ↦ ⟨slice a A, slice_mem a h, ?_⟩⟩
   · refine diagonal_mem_supportedOperators fun x y h ↦ ?_

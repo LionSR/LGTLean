@@ -7,11 +7,27 @@ Authors: LGTLean contributors
 import LGTLean.Models.SU3Vertex.KetNumbers
 
 /-!
-# Polynomial dependence on all seven ket powers
+# Functions of the ket exponents that are polynomials up to a fixed factor
 
-We keep a common exponential factor outside a polynomial of bounded total
-degree. All polynomial coefficients live in ℚ, even for complex evaluations
-of the Fock polynomials.
+## Setting
+
+A product of pairings `N_{IJ}` and of a power of a determinant in the Fock space of the trivalent
+`SU(3)` vertex has seven exponents `u : Fin 7 → ℕ` (`KetPowers`): six for the links and one for the
+determinant. Values of such products and of their derivatives at a point of the space of bosons are
+functions of `u` of the form `v(u) P(u)`, with an exponential factor `v` and a polynomial `P`.
+
+## Main definitions
+
+* `LGT.SU3Vertex.HasParam`: `HasParam v d x` says that there is one polynomial `P` in seven
+  variables with rational coefficients and total degree at most `d` with `x(u) = v(u) P(u)` for all
+  `u ∈ ℕ⁷`.
+
+## Main results
+
+The property is closed under sums with the same factor (`HasParam.add`, `HasParam.sub`,
+`HasParam.sum`), and under products, in which the factors are multiplied and the degrees are added
+(`HasParam.mul`). Each exponent, and the number of bosons on a leg (`HasParam.leg`), has degree
+one.
 -/
 
 open MvPolynomial
@@ -21,14 +37,14 @@ noncomputable section
 
 namespace LGT.SU3Vertex
 
-/-- A rational polynomial in the seven exponents. -/
+/-- Polynomials with rational coefficients in the seven exponents. -/
 abbrev KetPolynomial := MvPolynomial (Fin 7) ℚ
 
-/-- Evaluation of a label polynomial. -/
+/-- The value of a polynomial at the exponents `u`. -/
 def atPowers (u : KetPowers) : KetPolynomial →+* ℚ := eval fun i ↦ (u i : ℚ)
 
-/-- The dependence on the powers, after extracting a fixed factor, is given
-by one polynomial over ℚ of bounded total degree. -/
+/-- There is a polynomial `P` with rational coefficients and total degree at most `d` such that
+`x(u) = v(u) P(u)` for all exponents `u`. -/
 def HasParam (v : KetPowers → ℂ) (d : ℕ) (x : KetPowers → ℂ) : Prop :=
   ∃ P : KetPolynomial, P.totalDegree ≤ d ∧ ∀ u, x u = v u * (atPowers u P : ℂ)
 
@@ -40,12 +56,14 @@ theorem mono (h : HasParam v d x) (hle : d ≤ e) : HasParam v e x := by
   obtain ⟨p, hp, he⟩ := h
   exact ⟨p, hp.trans hle, he⟩
 
+/-- A constant rational multiple of the factor `v` has degree zero. -/
 theorem const (v : KetPowers → ℂ) (c : ℚ) : HasParam v 0 (fun u ↦ v u * (c : ℂ)) :=
   ⟨C c, (totalDegree_C c).le, fun u ↦ by simp [atPowers]⟩
 
 theorem constant (c : ℚ) : HasParam (fun _ ↦ 1) 0 (fun _ ↦ (c : ℂ)) := by
   simpa using const (fun _ ↦ 1) c
 
+/-- Each exponent is a polynomial of degree one. -/
 theorem variableParam (i : Fin 7) : HasParam (fun _ ↦ 1) 1 (fun u ↦ (u i : ℂ)) :=
   ⟨X i, (totalDegree_X i).le, fun u ↦ by simp [atPowers]⟩
 
@@ -56,6 +74,7 @@ theorem add (hx : HasParam v d x) (hy : HasParam v d y) :
   refine ⟨p + q, (totalDegree_add _ _).trans (max_le hp hq), fun u ↦ ?_⟩
   rw [map_add, Rat.cast_add, mul_add, ← he, ← hf]
 
+/-- Products: the factors are multiplied and the degrees are added. -/
 theorem mul (hx : HasParam v d x) (hy : HasParam w e y) :
     HasParam (fun u ↦ v u * w u) (d + e) (fun u ↦ x u * y u) := by
   obtain ⟨p, hp, he⟩ := hx
@@ -82,6 +101,7 @@ theorem sum {ι : Type*} (S : Finset ι) {f : ι → KetPowers → ℂ}
     simp only [Finset.sum_insert hi]
     exact (h i).add ih
 
+/-- The number of bosons `ℓ_I(u)` on a leg is a polynomial of degree one in the exponents. -/
 theorem leg (I : Fin 3) : HasParam (fun _ ↦ 1) 1 (fun u ↦ (legSize u I : ℂ)) := by
   have h (i j k l : Fin 7) : HasParam (fun _ ↦ 1) 1
       (fun u ↦ ((u i + u j + u k + u l + u 6 : ℕ) : ℂ)) := by

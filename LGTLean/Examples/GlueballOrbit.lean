@@ -7,13 +7,30 @@ import LGTLean.Examples.GlueballPackets
 import LGTLean.Reduction.PacketOrbit
 
 /-!
-# Linear growth of the approximation dimension in a glueball cell
+# The time evolution of a glueball localized in one cell
 
-Use the orthonormal cell packets of the first infinite-volume band.
-The norm error is uniform over the observation interval. The subspace
-can lie in the entire vacuum Hilbert space. The statement concerns the
-orthonormal Bloch coordinates and makes no identification of these
-packets with individual Wilson loops.
+Let `H = a ∑_e E_e² + x ∑_p (tr U_p + h.c.)` be the Kogut–Susskind Hamiltonian of pure `SU(N)` gauge
+theory on `ℤ^D`, with `a > 0` and `x` real of either sign, in the gauge-invariant sector of the
+Hilbert space of the vacuum (`hb.gaugeInvariantFlow`; the vacuum has energy `0`). For small
+`|x| / a` the energies near `4 a C_F`, the electric energy of one plaquette loop with
+`C_F = (N² - 1) / (2 N)`, form the first band: at real momentum `k` they are the `D (D - 1)`
+eigenvalues of a matrix `M(k)` whose indices are the coordinate planes with an orientation
+(`IsLinkBasis.IsInfiniteBlochMatrix`).
+
+Let `v_q`, `q` a plane with an orientation, be the orthonormal states of the band at the site `0`
+in the Bloch coordinates (`OneParticleBand.cellPacket`). They are not claimed to be the states
+created by single Wilson loops. For a state `v`, `T > 0` and `ε > 0`, let `d(v, T, ε)` be the
+least dimension of a subspace of the vacuum Hilbert space that approximates `e^{itH} v` with norm
+error `ε` for all times `t ∈ [0, T]` (`UnitaryFlow.orbitDimension`).
+
+Let `f` be the number of flat energies of `M(k)`, that is, those independent of `k`, with
+multiplicity (`flatCount`). Then `f < D (D - 1)`, and for at least `D (D - 1) - f` indices `q` and
+every `ε > 0` with `ε² (f + 1) < 1` the quotient `d(v_q, T, ε) / T` has a positive limit as
+`T → ∞`. In particular this holds for at least one `q` if `ε² < 1 / (D (D - 1))`.
+
+## Main results
+
+* `LGT.YangMills.exists_glueball_cell_rates`.
 -/
 
 open Filter Matrix ManyBody MeasureTheory Topology LGT.CompactGroup LGT.FluxTail
@@ -26,11 +43,11 @@ namespace LGT.YangMills
 
 open MatterSites
 
-/-- **Cost of the first glueball cell.** At either sign of a sufficiently
-small nonzero magnetic coefficient, at least one normalized cell packet
-requires dimension growing linearly in time for each positive squared error
-below `1 / (D (D - 1))`. More precisely, the common flat multiplicity
-bounds how many cell packets could escape the stated positive rates. -/
+/-- **Linear growth of the approximating dimension.** Let `N ≥ 3`, `D ≥ 2` and `0 < |x| ≤ x₀ a`, and
+let `f < D (D - 1)` be the number of flat energies of the band. For at least `D (D - 1) - f` of the
+states `v_q` at the site `0`, and every `ε > 0` with `ε² (f + 1) < 1`, the least dimension of a
+subspace approximating `e^{itH} v_q` with error `ε` for `0 ≤ t ≤ T` is asymptotic to `v T` with some
+`v > 0`. -/
 theorem exists_glueball_cell_rates {N : ℕ} (hN : 3 ≤ N)
     [MeasurableSpace (specialUnitaryGroup (Fin N) ℂ)] [BorelSpace (specialUnitaryGroup (Fin N) ℂ)]
     (μ : Measure (specialUnitaryGroup (Fin N) ℂ)) [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant]

@@ -7,11 +7,28 @@ import LGTLean.Models.YangMills.OrientationFlip
 import LGTLean.Models.YangMills.AxisReflection
 
 /-!
-# An axis reflection acts on an oriented hopping matrix
+# The action of an axis reflection on oriented plaquettes
 
-A plaquette containing the reflected axis changes both its orientation
-and its base point. This dependence on the plane survives the Fourier
-transform as a change of basis. The group need not have a real trace.
+On the torus `(ℤ/L)^D` the reflection `x_i ↦ -x_i` maps a plaquette at the corner `x` in the plane
+`q` to a plaquette in the same plane. If `q` contains the axis `i`, the corner of the image is the
+reflected point shifted by `-î` and the orientation is reversed; otherwise the corner is the
+reflected point and the orientation is unchanged. `LGT.YangMills.reflectOriented L i` is this
+permutation of the oriented plaquettes, and `LGT.YangMills.reflectionPair i` its action on the
+planes with orientation.
+
+For one real coupling `β` of all plaquettes and a faithful defining representation, the matrix `t`
+of the Hamiltonian in the covariant basis of the glueball band (`IsCovariantBand`,
+`GlueballDispersion.lean`) is invariant: `t (R p) (R q) = t p q` for `R = reflectOriented L i`. The
+trace of the group need not be real.
+
+## Main definitions
+
+* `LGT.YangMills.reflectionPair`, `LGT.YangMills.reflectOriented`: the permutations.
+
+## Main results
+
+* `LGT.YangMills.plaquetteTrace_reflect`: the trace of a plaquette in the reflected configuration.
+* `LGT.YangMills.IsLinkBasis.IsCovariantBand.oriented_reflection`: the invariance of `t`.
 -/
 
 open Matrix ManyBody MeasureTheory LGT.CompactGroup LGT.RepFunctions
@@ -25,15 +42,18 @@ open scoped InnerProductSpace lp
 
 variable {L D : ℕ}
 
-/-- The induced permutation of the two orientations in a fixed plane. -/
+/-- The action of the reflection of the axis `i` on the orientation of a plaquette in the plane `q`:
+reversal if `q` contains the axis `i`, and the identity otherwise. -/
 def plaquetteReversalAt (i : Fin D) (q : Plane D) : Equiv.Perm Bool :=
   if i = q.val.1 ∨ i = q.val.2 then Equiv.boolNot else Equiv.refl _
 
-/-- Internal action, forgetting the translation of the corners. -/
+/-- The action of the reflection of the axis `i` on the pairs of a plane and an orientation, without
+the corner. -/
 def reflectionPair (i : Fin D) : Equiv.Perm (Plane D × Bool) :=
   Equiv.prodCongrRight (plaquetteReversalAt i)
 
-/-- The full action on oriented plaquettes. -/
+/-- The action of the reflection of the axis `i` on the oriented plaquettes of the torus, given by
+the corner, the plane and the orientation. -/
 def reflectOriented (L : ℕ) (i : Fin D) : Equiv.Perm (OrientedIndex L D) where
   toFun p := (reflectCorner L i p.2.1 p.1, reflectionPair i p.2)
   invFun p := (reflectCorner L i p.2.1 p.1, reflectionPair i p.2)
@@ -48,6 +68,8 @@ def reflectOriented (L : ℕ) (i : Fin D) : Equiv.Perm (OrientedIndex L D) where
     unfold plaquetteReversalAt
     split <;> simp
 
+/-- The trace of an oriented plaquette in the configuration reflected along the axis `i` is the
+trace of the reflected oriented plaquette in the original configuration. -/
 theorem plaquetteTrace_reflect {G : Type*} [Group G] {n : Type*} [Fintype n] [DecidableEq n]
     (D₀ : G →* Matrix n n ℂ) (i : Fin D) (p : PlaquetteIndex L D) (s : Bool)
     (u : TorusEdge L D → G) :
@@ -73,7 +95,9 @@ variable {a θ K g : ℝ} {m : ℕ}
   {Φ : OrientedIndex L D → ConfigL2 (TorusEdge L D) κ}
   {t : Matrix (OrientedIndex L D) (OrientedIndex L D) ℂ} {lam : (Fin D → ZMod L) → ℂ}
 
-/-- **Reflection covariance for the two orientations**. -/
+/-- **Invariance under reflections**: for a real coupling and a faithful defining representation,
+the matrix `t` of the Hamiltonian in the covariant basis of the band, for plaquettes of both
+orientations, satisfies `t (R p) (R q) = t p q` for the reflection `R` of every axis. -/
 theorem IsLinkBasis.IsCovariantBand.oriented_reflection {β : ℂ}
     (h : hb.IsCovariantBand Prod.fst Prod.snd (fun _ ↦ β) a θ K g Ψ E Φ t lam)
     (hT : IsColourBasis T) (hinj : Function.Injective D₀) (hβ : star β = β) (i : Fin D)

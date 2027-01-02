@@ -8,15 +8,35 @@ import LGTLean.Net.Krylov.JacobiSigns
 import Mathlib.Topology.Order.IntermediateValue
 
 /-!
-# Signs in the ordered cubic eigenbasis
+# Signs of the eigenvectors of the cubic matrix
 
-For the real matrices in the stronger seventh Casimir question, the right
-eigenbasis has positive entries and its inverse has alternating signs.
-The diagonal entries of both matrices have sign fixed by continuity at
-the limit where the cubic terms vanish. The decreasing diagonal then
-determines each column of signs, using the three-term recurrence from
-both ends. The application is the missing-label problem of
-arXiv:2407.19181v2, lines 687–691.
+For real numbers `a, b, c, d ≥ 0` (a term `s : Excess`) put `A(x) = x (x + a) (x + b)` and
+`B(x) = (n - x) (n - x + c) (n - x + d)`. Let `C = s.cubic n ζ ρ` be the tridiagonal matrix of
+order `n + 1` with the entries `C_{jj} = ζ (B(j) - A(j)) - ρ j`, `C_{j+1,j} = ζ B(j)` and
+`C_{j-1,j} = -ζ A(j)`.
+
+For `ζ ≥ 0`, `ρ > 0` let `V = s.basis n ζ ρ` be the matrix of its eigenvectors, in decreasing
+order of the eigenvalue and normalised by `∑ i, (-1)^i V_{ij} = (-1)^j`. The results are, for
+`ζ, ρ > 0`,
+
+  `V_{ij} > 0`   and   `(-1)^(i+j) (V⁻¹)_{ij} > 0`   for all `i, j`.
+
+For `ζ = 1` and the value of `ρ` in `CubicExcess.lean` the first one says that the eigenvectors of
+the cubic operator of a trivalent `SU(3)` vertex have positive coefficients in the naive kets.
+
+The proof. The diagonal of `C` is strictly decreasing and the two entries `C_{j+1,j}`, `C_{j,j+1}`
+have opposite signs. Applying the three-term recurrence from both ends of the chain shows that all
+entries of an eigenvector have the same strict sign, and that the entries of a left eigenvector
+alternate. So the diagonal entries of `V` and `V⁻¹` never vanish for `ζ > 0`. At `ζ = 0` they are
+`1`, and by continuity they are positive for all `ζ`.
+
+The application is the missing-label problem of arXiv:2407.19181v2, lines 687–691.
+
+## Main results
+
+* `LGT.SU3Vertex.Excess.basis_pos` — the entries of `V` are positive.
+* `LGT.SU3Vertex.Excess.inverse_pos` — the signs of the entries of `V⁻¹` are `(-1)^(i+j)`.
+* `LGT.SU3Vertex.Excess.diagonalAt_dec` — the diagonal of `C` is strictly decreasing.
 -/
 
 open Matrix ManyBody.ThreeTerm
@@ -27,6 +47,7 @@ namespace LGT.SU3Vertex.Excess
 
 variable (s : Excess) (n : ℕ) {ζ ρ : ℝ}
 
+/-- For `ζ ≥ 0` and `ρ > 0` the diagonal entries of the cubic matrix are strictly decreasing. -/
 theorem diagonalAt_dec (hζ : 0 ≤ ζ) (hρ : 0 < ρ) (i : ℕ) (hi : i < n) :
     s.diagonalAt n ζ ρ ((i + 1 : ℕ) : ℝ) < s.diagonalAt n ζ ρ i := by
   have ha := s.ha
@@ -45,6 +66,7 @@ theorem diagonalAt_dec (hζ : 0 ≤ ζ) (hρ : 0 < ρ) (i : ℕ) (hi : i < n) :
   rw [Nat.cast_add_one, diagonalAt, diagonalAt]
   linarith only [mul_le_mul_of_nonneg_left (sub_le_sub hf he) hζ, hρ]
 
+/-- The rows of `V⁻¹` are left eigenvectors: `V⁻¹ C = diag(values) V⁻¹`, for `ζ ≥ 0`, `ρ > 0`. -/
 theorem inverse_cubic (hζ : 0 ≤ ζ) (hρ : 0 < ρ) :
     (s.basis n ζ ρ)⁻¹ * s.cubic n ζ ρ = diagonal (s.values n ζ ρ) * (s.basis n ζ ρ)⁻¹ := by
   have hu := s.basis_isUnit n hζ hρ
@@ -83,7 +105,8 @@ private theorem positive_of_start {f : ℝ → ℝ} (hc : Continuous (fun t ↦ 
   · simp [← he, h0] at ht
   · exact hn _ he ht
 
-/-- All entries are strictly positive for every positive cubic coefficient. -/
+/-- For `ζ, ρ > 0` all entries of the matrix `V` of normalised eigenvectors of the cubic matrix
+are positive. -/
 theorem basis_pos (hζ : 0 < ζ) (hρ : 0 < ρ) (i j : Fin (n + 1)) :
     0 < s.basis n ζ ρ i j := by
   have hd : 0 < s.basis n ζ ρ j j := by
@@ -96,7 +119,7 @@ theorem basis_pos (hζ : 0 < ζ) (hρ : 0 < ρ) (i j : Fin (n + 1)) :
       simp [h] at hh
   exact pos_of_mul_pos_left (s.column_sign n hζ hρ i j) hd.le
 
-/-- The diagonal of the inverse is positive and its signs alternate on each row. -/
+/-- For `ζ, ρ > 0` the entry `(i, j)` of `V⁻¹` has the strict sign `(-1)^(i+j)`. -/
 theorem inverse_pos (hζ : 0 < ζ) (hρ : 0 < ρ) (i j : Fin (n + 1)) :
     0 < (-1 : ℝ) ^ (i.val + j.val) * (s.basis n ζ ρ)⁻¹ i j := by
   have hd : 0 < (s.basis n ζ ρ)⁻¹ i i := by

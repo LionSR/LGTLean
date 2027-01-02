@@ -7,11 +7,22 @@ import LGTLean.Reduction.CoarseHeight
 import LGTLean.Reduction.SiteTerms
 
 /-!
-# A planar Hamiltonian with additional terms
+# A planar Hamiltonian with additional bounded terms
 
-A Hamiltonian in the plane (`LGT.LocalCutoff.IsPlanarHamiltonian`) stays one if bounded local terms
-are added: the bounds of the norms, of the number of terms at a site and of the diameters are the
-only ones that change (`LGT.LocalCutoff.IsPlanarHamiltonian.sumElim`).
+`IsPlanarHamiltonian D pos T S f u o` (`LGTLean/Reduction/LocalHamiltonian.lean`) collects the
+hypotheses on a Hamiltonian `∑_e u_e + ∑_p T_p` on a region of the plane: the terms `T_p` have norm
+at most `τ`, at most `n` of them act on a site, their supports have diameter at most `R`, they raise
+the height `f` of a site by at most one, and the energies `u_e` grow with the height. If bounded
+terms with the same properties and the constants `τ'`, `n'`, `R'` are added, the hypotheses hold
+with the constants `max τ τ'`, `n + n'`, `max R R'`, and the same bounds on `u_e`.
+
+## Main definitions
+
+* `LGT.LocalCutoff.PlanarBounds.addTerms`: the new constants.
+
+## Main results
+
+* `LGT.LocalCutoff.IsPlanarHamiltonian.sumElim`.
 -/
 
 open ManyBody LGT.FluxTail
@@ -32,7 +43,8 @@ def PlanarBounds.addTerms (D : PlanarBounds) (τ' : ℝ) (n' R' : ℕ) : PlanarB
     R := max D.R R'
     τ_nonneg := D.τ_nonneg.trans (le_max_left _ _) }
 
-/-- A term made of operators on single sites, for the coarser height `⌊f / (K + 1)⌋`. -/
+/-- A term made of operators on single sites that raises the height `f` by at most one also raises
+the coarser height `⌊f / (K + 1)⌋` by at most one. -/
 theorem IsSiteTerm.coarsen {𝔼 κ : Type*} [Fintype 𝔼] {f : κ → ℕ} {S : Finset 𝔼}
     {X X' : Module.End ℂ ((𝔼 → κ) →₀ ℂ)} {C : ℝ} {N : ℕ} (h : IsSiteTerm f S X X' C N) (K : ℕ) :
     IsSiteTerm (fun l ↦ f l / (K + 1)) S X X' C N :=
@@ -43,7 +55,9 @@ theorem IsSiteTerm.coarsen {𝔼 κ : Type*} [Fintype 𝔼] {f : κ → ℕ} {S 
     raisesBy := fun s k j hj ↦ key (h.raisesBy s k j hj)
     raisesBy_adjoint := fun s k j hj ↦ key (h.raisesBy_adjoint s k j hj) }
 
-/-- **Additional bounded local terms.** -/
+/-- **Additional bounded local terms.** If terms `T'` with the bounds `τ'`, `n'` and supports of
+diameter at most `R'` are added to a planar Hamiltonian with the bounds `D`, the result is a planar
+Hamiltonian with the bounds `D.addTerms τ' n' R'`. -/
 theorem IsPlanarHamiltonian.sumElim {𝔼 κ P P' : Type*} [Fintype 𝔼] [DecidableEq 𝔼] [Fintype P]
     [Fintype P'] {D : PlanarBounds} {Λ : Finset (ℤ × ℤ)} {pos : 𝔼 → ↥Λ}
     {T : P → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ} {S : P → Finset 𝔼} {f : κ → ℕ} {u : 𝔼 → κ → ℝ}

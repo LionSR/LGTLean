@@ -7,12 +7,23 @@ import LGTLean.Examples.Winding.Translation
 import LGTLean.Net.BlockShift
 
 /-!
-# Translation inside the chosen square of the torus
+# Translation invariance of the distribution of spins away from the seams
 
-A signed translation modifies a spin only when the spin crosses the
-seam. Thus an arbitrary joint expectation in two squares, fixed in
-relative position, is unchanged by any translation keeping both squares
-in the chosen coordinate rectangle.
+Consider the ground state `ψ` of the transverse-field Ising model on the torus `(ℤ/L)²` with field
+`b > 0` and periodic or antiperiodic boundary conditions in each direction. In an antiperiodic
+direction the invariant translations flip the spins that cross the seam. As long as the
+coordinates `0 ≤ p_μ < L` of the sites considered do not pass `L - 1`, no sign occurs. We prove:
+for every `q` there is a permutation `T` of the configurations which preserves `ψ`, with
+`(T x)_p = x_{p+q}` for all sites `p` with `p_μ + q_μ < L`.
+
+Hence the joint distribution under `ψ²` of the averages of the spins over two squares of side `n`,
+at `q` and at `q + y`, is the same as at `0` and at `y`, provided `q_μ + y_μ + n ≤ L` in both
+directions.
+
+## Main results
+
+* `LGT.Ising.exists_unwrapped_translate`: the permutation `T`.
+* `LGT.Ising.sum_average_translate`: invariance of the joint distribution of two averages.
 -/
 
 open LGT.GroupElement (sgn)
@@ -30,6 +41,8 @@ variable {L n : ℕ} [NeZero L] {s : Fin 2 → ℤˣ} {a b : ℝ}
 local notation "𝕍" => Fin 2 → ZMod L
 local notation "𝒮" => (Fin 2 → ZMod L) → ℤ₂
 
+/-- Let the powers `T^k`, `k < L`, of a permutation translate the spins on the line `p_μ = 0`
+without a sign. Then `(T^n x)_p = x_{p + n e_μ}` for every site with `p_μ + n < L`. -/
 theorem nowrap_of_axis (μ : Fin 2) {T : Equiv.Perm 𝒮}
     (haxis : ∀ (z : 𝒮) (p : 𝕍), p μ = 0 → ∀ {k : ℕ}, k < L →
       T^[k] z p = z (p + Pi.single μ (k : ZMod L)))
@@ -43,11 +56,15 @@ theorem nowrap_of_axis (μ : Fin 2) {T : Equiv.Perm 𝒮}
     show q + Pi.single μ (p μ) = p from sub_add_cancel _ _] at h
   exact h
 
+/-- The `n`-th power of the signed translation in the direction `μ` acts without a sign at the
+sites `p` with `p_μ + n < L`. -/
 theorem signedTranslation_nowrap (μ : Fin 2) (x : 𝒮) (p : 𝕍)
     (hp : (p μ).val + n < L) :
     (signedTranslation L μ)^[n] x p = x (p + Pi.single μ (n : ZMod L)) :=
   nowrap_of_axis μ (signedTranslation_axis μ) x p hp
 
+/-- If the boundary condition in the direction `μ` is periodic, the ordinary translations in this
+direction leave the matrix of the Hamiltonian invariant. -/
 theorem plain_translate (μ : Fin 2) (hs : s μ ≠ -1) (t : ZMod L) :
     ∃ T : Equiv.Perm 𝒮, (∀ x p, T x p = x (p + Pi.single μ t)) ∧
       ∀ x y, twistedMatrix (torusSign s) a b (T x) (T y) =
@@ -112,6 +129,9 @@ private theorem axis_translate (μ : Fin 2) (m : ℕ) :
   exact (isHermitian_twistedMatrix (l := L) (torusSign s) a b).top_comp_eq
     (twistedMatrix_top _ a hb hi).1 (twistedMatrix_nonneg _ a hb.le) _ hm
 
+/-- For every `q` there is a permutation `T` of the spin configurations that preserves the ground
+state and satisfies `(T x)_p = x_{p+q}` for all sites `p` with `p_μ + q_μ < L` in both directions.
+-/
 theorem exists_unwrapped_translate (q : 𝕍) :
     ∃ T : Equiv.Perm 𝒮,
       (∀ x, (isHermitian_twistedMatrix (torusSign s) a b).eigenfunction i (T x) =
@@ -127,8 +147,9 @@ theorem exists_unwrapped_translate (q : 𝕍) :
   funext μ
   fin_cases μ <;> simp
 
-/-- A common translation of two squares which stay in the coordinate
-rectangle preserves their joint distribution. -/
+/-- Let `q_μ + y_μ + n ≤ L` in both directions. Then the averages of the spins over the squares of
+side `n` at `q` and `q + y` have the same joint distribution in the ground state as those at `0`
+and `y`. -/
 theorem sum_average_translate (q y : 𝕍)
     (h : ∀ μ, (q μ).val + (y μ).val + n ≤ L) (F : ℝ → ℝ → ℝ) :
     ∑ x, (isHermitian_twistedMatrix (torusSign s) a b).eigenfunction i x ^ 2 *

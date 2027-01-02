@@ -6,12 +6,30 @@ Authors: LGTLean contributors
 import LGTLean.Net.Crossing.BandProjection
 
 /-!
-# Band probability for unnormalized inputs
+# The weight of a positive matrix on a subspace
 
-Convert a bound on squared overlaps with arbitrary normalized band
-vectors to a trace estimate. The estimate is linear in the input
-density matrix and homogeneous in its trace, so it can be summed over
-selected outcomes before normalization.
+Let `W` be a subspace of a finite-dimensional Hilbert space with orthogonal projection `P_W`, and
+`b` a real number. The predicate `BandWeightLE W b ρ` says
+
+    Re Tr (P_W ρ) ≤ b · Re Tr ρ.
+
+For a density matrix `ρ` this bounds the probability of finding the state in `W` by `b`. As both
+sides are linear in `ρ`, the condition passes to sums, and it is meaningful for the unnormalized
+states that belong to the outcomes of a measurement.
+
+For a vector `x` and `b ≥ 0` the condition on `ρ = |x⟩⟨x|` follows from a bound on overlaps: if the
+normalized multiples `u` of `x` satisfy `|⟨u, y⟩|² ≤ b` for all unit vectors `y ∈ W`, then the
+normalized projection of `x` to `W` is such a `y`, and `‖P_W x‖² ≤ b ‖x‖²`.
+
+## Main definitions
+
+* `ManyBody.Crossing.BandWeightLE`.
+
+## Main results
+
+* `ManyBody.Crossing.projection_le_of_overlap`: from overlaps to the norm of the projection.
+* `ManyBody.Crossing.BandWeightLE.sum`, `ManyBody.Crossing.BandWeightLE.pure`,
+  `ManyBody.Crossing.BandWeightLE.branch`: sums, rank-one matrices, and their images `K ρ K*`.
 -/
 
 open Matrix Finset
@@ -36,6 +54,7 @@ private theorem normalize {x : EuclideanSpace ℂ n} (h : x ≠ 0) : ‖(↑‖x
   simp [norm_smul, h]
 
 omit [DecidableEq n] in
+/-- If `0 ≤ b` and `|⟨x, y⟩|² ≤ b` for all unit vectors `y ∈ W`, then `‖P_W x‖² ≤ b`. -/
 theorem projection_le_of_overlap (hb : 0 ≤ b)
     (h : ∀ y ∈ W, ‖y‖ = 1 → ‖⟪x, y⟫_ℂ‖ ^ 2 ≤ b) :
     ‖W.starProjection x‖ ^ 2 ≤ b := by
@@ -52,16 +71,19 @@ theorem projection_le_of_overlap (hb : 0 ≤ b)
   rw [he] at h'
   exact h'
 
-/-- Probability of the band is at most b times the total probability.
-The input may have trace different from one. -/
+/-- `Re Tr (P_W ρ) ≤ b · Re Tr ρ`, where `P_W` is the orthogonal projection onto `W`. The matrix
+`ρ` is not assumed normalized. -/
 def BandWeightLE (W : Submodule ℂ (EuclideanSpace ℂ n)) (b : ℝ) (ρ : Matrix n n ℂ) : Prop :=
   (W.starProjectionMatrix * ρ).trace.re ≤ b * ρ.trace.re
 
+/-- A finite sum of matrices with `BandWeightLE W b` has the same property. -/
 theorem BandWeightLE.sum {S : Finset ι} {ρ : ι → Matrix n n ℂ}
     (h : ∀ i ∈ S, BandWeightLE W b (ρ i)) : BandWeightLE W b (∑ i ∈ S, ρ i) := by
   rw [BandWeightLE, Matrix.mul_sum, trace_sum, trace_sum, Complex.re_sum, Complex.re_sum, mul_sum]
   exact sum_le_sum h
 
+/-- Let `0 ≤ b`. If every unit multiple `z x` of `x` satisfies `|⟨z x, y⟩|² ≤ b` for all unit
+vectors `y ∈ W`, then `BandWeightLE W b` holds for `|x⟩⟨x|`. -/
 theorem BandWeightLE.pure (hb : 0 ≤ b)
     (h : ∀ z : ℂ, ‖z • x‖ = 1 → ∀ y ∈ W, ‖y‖ = 1 → ‖⟪z • x, y⟫_ℂ‖ ^ 2 ≤ b) :
     BandWeightLE W b (vecMulVec x.ofLp (star x.ofLp)) := by
@@ -79,6 +101,8 @@ theorem BandWeightLE.pure (hb : 0 ≤ b)
     mul_pow, inv_pow, inv_mul_le_iff₀ (by positivity)] at h1
   exact h1.trans_eq (mul_comm ..)
 
+/-- Let `0 ≤ b`. If every unit multiple of `K u` has squared overlap at most `b` with all unit
+vectors of `W`, then `BandWeightLE W b` holds for `K |u⟩⟨u| K*`. -/
 theorem BandWeightLE.branch {K : Matrix n m ℂ} {u : m → ℂ} (hb : 0 ≤ b)
     (h : ∀ z : ℂ, ‖z • WithLp.toLp 2 (K *ᵥ u)‖ = 1 →
       ∀ y ∈ W, ‖y‖ = 1 → ‖⟪z • WithLp.toLp 2 (K *ᵥ u), y⟫_ℂ‖ ^ 2 ≤ b) :

@@ -8,12 +8,36 @@ import LGTLean.Net.ExponentialTails
 import LGTLean.Reduction.PacketVelocity
 
 /-!
-# Sharp propagation speed of a Wannier packet
+# The speed of a packet that starts at one lattice site
 
-The essential supremum of the absolute group velocity is a threshold.
-Beyond every faster cone the probability is exponentially small. Every
-slower cone misses a positive fraction even in the limit. The upper bound
-also controls distances of order the cube root of time from the front.
+Let `H t = e^{-ith}` be a unitary group on a Hilbert space `K`, and
+`R : LGT.OneParticleBand H M s e δ γ c C F` an isolated spectral subspace `R.space` of `h` in the
+sector `M ⊆ K` (`LGTLean/Reduction/OneParticleBand.lean`). The unitary `R.fourier` maps `R.space`
+onto `L²(𝕋^D; ℂ^Q)`, where `h` is multiplication by a Hermitian matrix `R.matrix t`, similar to
+`F t` for almost every `t`. A packet is a vector of `R.space`.
+
+Let `Q` have one element, so that `F t` is a real function of the momentum with the angular
+derivative `v` in the direction `j`. The vectors `R.wannier z`, `z ∈ ℤ^D`, are the translates of the
+vector with constant Fourier transform and form an orthonormal basis of the band. `R.wannierLaw j u`
+is the distribution of `z_j / u` for the coefficients of `H u (R.wannier 0)` in this basis. Let
+`V = frontSpeed v` be the essential supremum of `|v|`, and suppose that `V > 0`. If `F` has an
+analytic continuation in `k_j` to the disc of radius `r`, with increments at most `B > 0`, then with
+`L = 4B / r³`, for all `u, d > 0`,
+
+    P(|z_j| ≥ V u + d) ≤ 2 exp(-d min(r/4, √(d / (2 L u)))),
+
+and for every `b < V` the probability of `|z_j| > b u` stays bounded below by a positive number as
+`u → ∞`. The first bound follows from the exponential moments `∑_z e^{2 a z_j} |⟪z, H u 0⟫|² = ∫
+e^{2u Im F(k + i a)} dk` by optimizing over `a`.
+
+## Main definitions
+
+* `LGT.frontSpeed`, `LGT.OneParticleBand.wannierLaw`, `LGT.OneParticleBand.IsSharpFront`.
+
+## Main results
+
+* `LGT.OneParticleBand.isSharpFront`: both statements.
+* `LGT.OneParticleBand.hasSum_wannier_exponential`: the exponential moments.
 -/
 
 open Filter ManyBody Matrix MeasureTheory Set Topology UnitAddTorus
@@ -25,10 +49,11 @@ namespace LGT
 
 variable {D : ℕ} {E v : UnitAddTorus (Fin D) → ℝ} {j : Fin D}
 
-/-- Essential maximum of the absolute angular group velocity. -/
+/-- The essential supremum of `|v|` with respect to the Haar measure on the torus of momenta. -/
 def frontSpeed (v : UnitAddTorus (Fin D) → ℝ) : ℝ :=
   essSup (fun t ↦ |v t|) (momentumMeasure D)
 
+/-- Almost everywhere the modulus of the velocity is at most `frontSpeed v`. -/
 theorem IsGroupVelocity.ae_le_frontSpeed (hv : IsGroupVelocity E j v) :
     ∀ᵐ t ∂momentumMeasure D, |v t| ≤ frontSpeed v := by
   obtain ⟨C, hC⟩ := hv.bound
@@ -38,8 +63,7 @@ theorem frontSpeed_le {b : ℝ} (h : ∀ᵐ t ∂momentumMeasure D, |v t| ≤ b)
     frontSpeed v ≤ b :=
   essSup_le_of_ae_le b h (isCoboundedUnder_le_of_le _ (fun _ ↦ abs_nonneg _))
 
-/-- An almost everywhere bound on the speed controls the maximum of the
-approximating sine, by following a countable dense set of rotations. -/
+/-- If `|v - a sin k_j| ≤ C` everywhere and `a ≥ 0`, then `|frontSpeed v - a| ≤ C`. -/
 theorem IsGroupVelocity.abs_frontSpeed_sub_le (hv : IsGroupVelocity E j v)
     {a C : ℝ} (ha : 0 ≤ a)
     (he : ∀ t, |v t - a * Real.sin (physicalMomentum t j)| ≤ C) : |frontSpeed v - a| ≤ C := by
@@ -72,6 +96,8 @@ variable {Q K : Type*} [NormedAddCommGroup K] [InnerProductSpace ℂ K]
   {s : (Fin D → ℤ) × Q → K} {e δ γ c C : ℝ} {F : UnitAddTorus (Fin D) → Matrix Q Q ℂ}
   (R : OneParticleBand H M s e δ γ c C F)
 
+/-- In the state `R.wannier 0` the momentum is uniformly distributed, so its velocity has the
+distribution of `v` under the Haar measure. -/
 theorem velocityLaw_wannier {v : UnitAddTorus (Fin D) → ℝ} (hm : Measurable v) :
     (R.velocityLaw (R.wannier.orthonormal.norm_eq_one 0) hm : Measure ℝ) =
       (momentumMeasure D).map v := by
@@ -85,12 +111,13 @@ theorem velocityLaw_wannier {v : UnitAddTorus (Fin D) → ℝ} (hm : Measurable 
 
 variable [CompleteSpace K]
 
-/-- Law of `zⱼ/u` at time `u` for the initially localized state at the origin. -/
+/-- The distribution of `z_j / u` at the time `u`, where `z` has the probability
+`|⟪R.wannier z, H u (R.wannier 0)⟫|²`. -/
 def wannierLaw (j : Fin D) (u : ℝ) : ProbabilityMeasure ℝ :=
   R.scaledPositionLaw (R.wannier.orthonormal.norm_eq_one 0) j u
 
-/-- Every cone strictly slower than the essential maximum misses a positive
-fraction of the probability for all sufficiently large times. -/
+/-- For every `b < frontSpeed v` the probability of `|z_j / u| > b` has a positive limit inferior as
+`u → ∞`. -/
 theorem positive_liminf_outside
     (hv : IsGroupVelocity (fun t ↦ (F t default default).re) j v) {b : ℝ}
     (hb : b < frontSpeed v) :
@@ -104,8 +131,9 @@ theorem positive_liminf_outside
   rw [ae_iff]
   simpa only [not_le, Set.preimage_ofPred_eq] using nonpos_iff_eq_zero.mp hz
 
-/-- The exponential moment of position in the Wannier basis is an integral
-of the analytically continued energy. -/
+/-- The exponential moment of the position: for `|a| < r/2` and `u ≥ 0`, `∑_z e^{2 a z_j}
+|⟪R.wannier z, H u (R.wannier 0)⟫|²` is the integral of `e^{2 u Im A t (i a)}` over the torus, with
+`A` the analytic continuation of the energy. -/
 theorem hasSum_wannier_exponential {r B : ℝ} {A : UnitAddTorus (Fin D) → ℂ → ℂ}
     (ha : IsAnalyticShift (fun t ↦ (F t default default).re) j r B A)
     {u a : ℝ} (hu : 0 ≤ u) (hab : |a| < r / 2) :
@@ -118,7 +146,8 @@ theorem hasSum_wannier_exponential {r B : ℝ} {A : UnitAddTorus (Fin D) → ℂ
   change ⟪R.wannier z, R.evolve u (R.wannier 0)⟫_ℂ = _ at he
   rw [he]
 
-/-- Exponential tails above the front, uniformly for every time and distance. -/
+/-- If `Im A t (i s) - s v(t) ≤ L |s|³` for `|s| < r/2`, then for all `u, d > 0` the probability of
+`|z_j / u| ≥ V + d/u`, `V = frontSpeed v`, is at most `2 exp(-d min(r/4, √(d / (2 L u))))`. -/
 theorem wannierLaw_le_exp (hv : IsGroupVelocity (fun t ↦ (F t default default).re) j v)
     {r B : ℝ} {A : UnitAddTorus (Fin D) → ℂ → ℂ}
     (ha : IsAnalyticShift (fun t ↦ (F t default default).re) j r B A)
@@ -137,21 +166,27 @@ theorem wannierLaw_le_exp (hv : IsGroupVelocity (fun t ↦ (F t default default)
   exact ⟨_, R.hasSum_wannier_exponential ha hu.le hab,
     IsAnalyticShift.exponential_le hv.ae_le_frontSpeed hu.le (fun t ↦ hc t a hab)⟩
 
-/-- The sharp speed `V` for a packet started at one site. The first estimate
-also applies to a distance `d` growing sublinearly with time. -/
+/-- The number `V > 0` is the speed of the packet that starts in `R.wannier 0`: the probability of
+`|z_j| ≥ V u + d` is at most `2 exp(-d min(r/4, √(d / (2 L u))))` for all `u, d > 0`, and for
+`b < V` the probability of `|z_j| > b u` has a positive limit inferior as `u → ∞`. -/
 structure IsSharpFront (j : Fin D) (V r L : ℝ) : Prop where
+  /-- The speed is positive. -/
   speed_pos : 0 < V
+  /-- The radius of analyticity is positive. -/
   radius_pos : 0 < r
+  /-- The cubic constant is positive. -/
   cubic_pos : 0 < L
+  /-- The probability beyond the distance `d` from the front at `V u`. -/
   tail : ∀ {u d : ℝ}, 0 < u → 0 < d →
     (R.wannierLaw j u : Measure ℝ) {x | V + d / u ≤ |x|} ≤
       ENNReal.ofReal (2 * Real.exp (-d * min (r / 4)
         (Real.sqrt (d / (2 * L * u)))))
+  /-- The probability outside a slower cone does not tend to zero. -/
   lower : ∀ {b : ℝ}, b < V →
     0 < liminf (fun u ↦ (R.wannierLaw j u : Measure ℝ) {x | b < |x|}) atTop
 
-/-- Every strictly faster cone has an exponential bound with a positive
-rate and prefactor two for all positive times. -/
+/-- For `b > V` there is `a > 0` such that the probability of `|z_j| ≥ b u` is at most `2 e^{-a u}`
+for all `u > 0`. -/
 theorem IsSharpFront.faster {R : OneParticleBand H M s e δ γ c C F}
     {V r L b : ℝ} (h : R.IsSharpFront j V r L) (hb : V < b) :
     ∃ a > 0, ∀ u : ℝ, 0 < u → (R.wannierLaw j u : Measure ℝ) {x | b ≤ |x|} ≤
@@ -165,6 +200,10 @@ theorem IsSharpFront.faster {R : OneParticleBand H M s e δ γ c C F}
   rw [mul_div_cancel_right₀ _ hu.ne', add_sub_cancel, mul_div_mul_right _ _ hu.ne'] at ht
   exact ht.trans_eq (by congr 3; ring)
 
+/-- **The speed of a packet that starts at one site.** If the energy has an analytic continuation in
+`k_j` to the disc of radius `r` with increments at most `B > 0`, and `frontSpeed v > 0`, then
+`frontSpeed v` is the speed of the packet in the sense of `IsSharpFront`, with the cubic constant
+`4B / r³`. -/
 theorem isSharpFront (hv : IsGroupVelocity (fun t ↦ (F t default default).re) j v)
     {r B : ℝ} {A : UnitAddTorus (Fin D) → ℂ → ℂ}
     (ha : IsAnalyticShift (fun t ↦ (F t default default).re) j r B A)

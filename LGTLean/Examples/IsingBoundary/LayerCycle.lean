@@ -6,12 +6,21 @@ Authors: LGTLean contributors
 import LGTLean.Examples.IsingBoundary.LayerKernel
 
 /-!
-# Reflection through a bond of a spatial cycle
+# The infrared bound for neighbouring variables on a cycle
 
-After a bond is removed, the two end configurations are coupled by
-the matrix (D K)ⁿ D. This is positive semidefinite for every n.
-In particular, no restriction on the parity of the side length enters
-the single-bond estimate.
+Let `u_0, …, u_{L−1}` be variables in a finite set `S`, arranged on a cycle, with the weight
+`∏_j d(u_j) K(u_j, u_{j+1})`, where `d ≥ 0` and `K(x, y) = ∑_s κ(x, s) κ(y, s) ≥ 0`. Assume
+`LGT.IsLinearKernel K κ φ ζ Λ`: for the weights `κ(x, s) κ(y, s)` on `s`, the function `ζ(s)` has
+the mean `φ(x) + φ(y)` and a variance at most `Λ`. Then for every `L` and every `z` the average of
+`(φ(u_z) − φ(u_{z+1}))²` is at most `Λ`.
+
+After the bond between `z` and `z + 1` is cut, the sum over the other variables is an entry of the
+matrix `(D K)ⁿ D` with `n = L − 1` and `D = diag d`. This matrix is positive semidefinite for every
+`n`, so `L` may be odd.
+
+## Main results
+
+* `LGT.IsLinearKernel.cycle_bound`: the bound for one bond of a cycle.
 -/
 
 open Matrix Finset
@@ -111,7 +120,9 @@ namespace LGT.IsLinearKernel
 variable {S U : Type*} [Fintype S] [Fintype U]
   {K : S → S → ℝ} {κ : S → U → ℝ} {φ : S → ℝ} {ζ : U → ℝ} {Λ : ℝ} {d : S → ℝ}
 
-/-- The single-bond infrared estimate on a cycle. -/
+/-- **Infrared bound for one bond.** On a cycle of any length `L`, with the weight
+`∏_j d(u_j) K(u_j, u_{j+1})` and `d ≥ 0`, the average of `(φ(u_z) − φ(u_{z+1}))²` is at most `Λ`.
+The bound is stated without division by the total weight. -/
 theorem cycle_bound (hK : IsLinearKernel K κ φ ζ Λ) (hd : ∀ x, 0 ≤ d x)
     {L : ℕ} [NeZero L] (z : ZMod L) :
     (∑ u : ZMod L → S, (φ (u z) - φ (u (z + 1))) ^ 2 *

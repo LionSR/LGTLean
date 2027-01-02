@@ -7,11 +7,26 @@ import LGTLean.Examples.AbelianFlow.Multiplicity
 import LGTLean.Examples.AbelianFlow.CountAlgorithm
 
 /-!
-# Dimensions of energy windows on the original link Hilbert space
+# The number of eigenvalues at zero field in a set of energies
 
-The same counting formula works for a single eigenvalue, a cumulative
-count and the rank of an arbitrary spectral interval. It counts states
-before any gauge projection.
+Let `G` be a finite abelian group. The links of the `L × L` torus are the pairs `(v, b)` of a base
+point `v ∈ ℤ_L × ℤ_L` and a direction, horizontal (`false`) or vertical (`true`). The Hilbert space
+has the orthonormal basis of all configurations `g : TorusLink L L → G`; no gauge constraint is
+imposed. For the Hamiltonian at zero fields, `twoFieldMatrix G L 0 b J 0` with real couplings of any
+sign, let `E(S)` be the span of the eigenvectors with eigenvalue in a set `S` of real numbers
+(`spectralSubspace`). With `q = |G|` and `n = L ^ 2`,
+
+    dim E(S) = ∑ {(k, l) | k b + l J ∈ S}, ways q n k · ways q n l,    0 ≤ k, l ≤ n,
+
+where `ways q n k = (n choose k) ((q - 1) ^ k + (-1) ^ k (q - 1))`. If `S` contains with every
+number all smaller ones, this is the result of the algorithm `cumulative`. The dimension of a single
+eigenspace is the result of `levelCount`.
+
+## Main results
+
+* `LGT.AbelianFields.FourierTree.spectral_count`: the formula for any set of energies.
+* `LGT.AbelianFields.FourierTree.cumulative_finrank`,
+  `LGT.AbelianFields.FourierTree.levelCount_finrank`: correctness of the algorithms.
 -/
 
 open Finset Matrix ManyBody ManyBody.SpectralFlow ManyBody.SpectralFlow.Regional SpectralFilter
@@ -29,6 +44,9 @@ local notation "𝒱" => ZMod L × ZMod L
 local notation "ℰ" => TorusLink L L
 local notation "𝒲" => TorusLink L L → G
 
+/-- For every set `S` of real numbers, the span of the eigenvectors of `twoFieldMatrix G L 0 b J 0`
+with eigenvalue in `S` has the dimension `∑ ways |G| (L ^ 2) k · ways |G| (L ^ 2) l`, the sum over
+the pairs `k, l ≤ L ^ 2` with `k b + l J ∈ S`. -/
 theorem spectral_count (b J : ℝ) (S : Set ℝ) [DecidablePred (· ∈ S)] :
     Module.finrank ℂ
       (spectralSubspace (toEuclideanLin (twoFieldMatrix G L 0 b J 0)) S) =
@@ -43,8 +61,9 @@ theorem spectral_count (b J : ℝ) (S : Set ℝ) [DecidablePred (· ∈ S)] :
     ways_cast Fintype.card_pos, mul_ite, mul_one, mul_zero, ← sum_filter, sum_const,
     nsmul_eq_mul] using h
 
-/-- **Certified running count.** Any lower set of energies works, including
-strict and nonstrict cuts and either sign of the couplings. -/
+/-- **The cumulative count is a dimension.** If `S` contains with every number all smaller ones,
+then `cumulative |G| (L ^ 2) b J (· ∈ S)` is the dimension of the span of the eigenvectors of
+`twoFieldMatrix G L 0 b J 0` with eigenvalue in `S`. -/
 theorem cumulative_finrank (b J : ℝ) (S : Set ℝ) [DecidablePred (· ∈ S)]
     (hS : IsLowerSet S) :
     cumulative (Fintype.card G) (L ^ 2) b J (· ∈ S) =
@@ -53,8 +72,8 @@ theorem cumulative_finrank (b J : ℝ) (S : Set ℝ) [DecidablePred (· ∈ S)]
     (fun _ _ h ↦ hS h),
     spectral_count]
 
-/-- **Certified energy multiplicity.** The abstract real-input version is
-convenient for mathematical statements. -/
+/-- **The level count is a multiplicity.** For real `b`, `J`, `e`, `levelCount |G| (L ^ 2) b J e` is
+the dimension of the eigenspace of `twoFieldMatrix G L 0 b J 0` at `e`. -/
 theorem levelCount_finrank (b J e : ℝ) :
     levelCount (Fintype.card G) (L ^ 2) b J e =
       Module.finrank ℂ (groundSpace (twoFieldMatrix G L 0 b J 0) e) := by

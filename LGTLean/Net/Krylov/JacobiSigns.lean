@@ -8,14 +8,22 @@ import LGTLean.Net.Krylov.MonotoneDiagonal
 import Mathlib.LinearAlgebra.Matrix.Diagonal
 
 /-!
-# Signs of the two eigenvectors of a decreasing tridiagonal matrix
+# Signs of eigenvectors of tridiagonal matrices with decreasing diagonal
 
-Suppose the subdiagonal is positive, the superdiagonal negative and the
-diagonal strictly decreasing. For a real eigenvalue all entries of a
-nonzero right eigenvector have
-the same sign. The left eigenvector alternates in sign. We give both
-statements in finite matrix coordinates for the missing-label problem
-of arXiv:2407.19181v2, lines 687–691.
+Let `tri n l d r` be the real tridiagonal matrix of order `n + 1` with subdiagonal `l`, diagonal
+`d` and superdiagonal `r`. Suppose `l i > 0` and `r i < 0` for `i < n`, and `d` strictly
+decreasing. For every real eigenvalue, all entries of a nonzero right eigenvector are nonzero and
+have the same sign, while the entries of a nonzero left eigenvector alternate in sign.
+
+The first statement is the propagation of phases in the three-term recurrence. The second follows
+by transposition and conjugation with `diagonal ((-1) ^ i)`, which changes the signs of both
+off-diagonals. The matrices of the missing-label problem of arXiv:2407.19181v2, lines 687–691, are
+the application.
+
+## Main results
+
+* `ManyBody.ThreeTerm.tri_same_sign`: right eigenvectors.
+* `ManyBody.ThreeTerm.tri_left_sign`: left eigenvectors.
 -/
 
 open Matrix
@@ -26,6 +34,8 @@ namespace ManyBody.ThreeTerm
 
 variable {n : ℕ} {l d r : ℕ → ℝ} {μ : ℝ} {v : Fin (n + 1) → ℝ}
 
+/-- For `l > 0`, `r < 0` and strictly decreasing `d`, any two entries of a nonzero real eigenvector
+of `tri n l d r` have a positive product. -/
 theorem tri_same_sign (hl : ∀ i < n, 0 < l i) (hr : ∀ i < n, r i < 0)
     (hd : ∀ i < n, d (i + 1) < d i) (he : tri n l d r *ᵥ v = μ • v)
     (hne : v ≠ 0) (i j : Fin (n + 1)) : 0 < v i * v j := by
@@ -58,6 +68,7 @@ theorem tri_same_sign (hl : ∀ i < n, 0 < l i) (hr : ∀ i < n, r i < 0)
   rw [ea, eb, mul_mul_mul_comm]
   exact mul_pos (mul_pos ha hb) (mul_self_pos.mpr hn)
 
+/-- Conjugation by `diagonal ((-1) ^ i)` changes the signs of both off-diagonals. -/
 theorem tri_alternate (n : ℕ) (l d r : ℕ → ℝ) :
     tri n (-l) d (-r) * diagonal (fun i ↦ (-1 : ℝ) ^ i.val) =
       diagonal (fun i ↦ (-1 : ℝ) ^ i.val) * tri n l d r := by
@@ -76,6 +87,8 @@ theorem tri_alternate (n : ℕ) (l d r : ℕ → ℝ) :
     ring
   · ring
 
+/-- For `l > 0`, `r < 0` and strictly decreasing `d`, the entries of a nonzero real left
+eigenvector, multiplied by `(-1) ^ i`, are nonzero and have a common sign. -/
 theorem tri_left_sign (hl : ∀ i < n, 0 < l i) (hr : ∀ i < n, r i < 0)
     (hd : ∀ i < n, d (i + 1) < d i) (he : (tri n l d r)ᵀ *ᵥ v = μ • v)
     (hne : v ≠ 0) (i j : Fin (n + 1)) :

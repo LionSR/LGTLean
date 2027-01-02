@@ -7,22 +7,39 @@ import LGTLean.Examples.GlueballRestComparison
 import LGTLean.Reduction.BlochFirstMomentum
 
 /-!
-# Uniform constants for separation from the glueball mass
+# Constants for the separation of the glueball energies above the mass
 
-Use a coefficient that fits below the threshold for the complement
-of the band and below the lower Bloch comparison coefficient.
-The parameter `g` here is the electric separation of bands.
+On a torus of side `L`, the energy of the first glueball band of `SU(N)` at momentum `k` exceeds
+the mass by at least `orientedLower N D a x · ∑_μ (1 - cos k_μ)`, and by at most
+`2 tailConstant D · x² / a · (1 - cos (2 π / L))` at the least nonzero momentum. The rest of the
+spectrum is higher by at least `a g / 4`. This file combines these bounds into multiples of
+`x² / a` and of `x² / (a L²)`.
+
+Here `g` is the constant of the gap above the band, `firstMomentumWeight L = 1 - cos (2 π / L)`,
+and `orientedLower` is a multiple of `x² / a` defined in
+`LGTLean/Examples/GlueballRestComparison.lean`.
+
+## Main definitions
+
+* `LGT.YangMills.glueballSeparationConstant`: the coefficient of the lower bounds.
+* `LGT.YangMills.glueballSeparationUpper`: the coefficient of the upper bound.
+
+## Main results
+
+* `LGT.YangMills.glueball_separation_scale`: the inequalities between the constants.
 -/
 
 noncomputable section
 
 namespace LGT.YangMills
 
-/-- A common positive coefficient for the two lower energy estimates. -/
+/-- The coefficient `min (orientedLower N D 1 1) (g / 4)` of `x² / a` in the lower bounds on the
+energies above the mass. -/
 def glueballSeparationConstant (N D : ℕ) (g : ℝ) : ℝ :=
   min (orientedLower N D 1 1) (g / 4)
 
-/-- A coefficient for testing the upper estimate on a single axis. -/
+/-- The coefficient `(1 + 2 tailConstant D) · 2 π²` of `x² / (a L²)` in the upper bound on the
+energy at the least nonzero momentum. -/
 def glueballSeparationUpper (D : ℕ) : ℝ :=
   (1 + 2 * tailConstant D) * (2 * Real.pi ^ 2)
 
@@ -35,6 +52,10 @@ theorem glueballSeparationUpper_pos (D : ℕ) : 0 < glueballSeparationUpper D :=
   unfold glueballSeparationUpper
   positivity
 
+/-- Let `b = glueballSeparationConstant N D g · x² / a` and `δ = orientedLower N D a x`, with
+`N ≥ 3`, `D ≥ 2`, `L ≥ 2`, `x ≠ 0`, `|x| ≤ a`, `g > 0` and `q ≥ 1`. Then `0 < b / L² ≤ b`,
+`b / L² ≤ δ (1 - cos (2 π / L))`, `b ≤ 2 q δ` and `b ≤ a g / 4`. Moreover `2 tailConstant D (x² / a)
+(1 - cos (2 π / L)) ≤ glueballSeparationUpper D · x² / (a L²)`. -/
 theorem glueball_separation_scale {N D L : ℕ} (hN : 3 ≤ N) (hD : 2 ≤ D) (hL : 2 ≤ L)
     {a x g : ℝ} (ha : 0 < a) (hx : x ≠ 0) (hg : 0 < g) (hxa : |x| ≤ a)
     {q : ℕ} (hq : 0 < q) :

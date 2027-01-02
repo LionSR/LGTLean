@@ -7,10 +7,16 @@ import LGTLean.Examples.SeamBox
 import LGTLean.Examples.IsingMixing
 
 /-!
-# Summing the decay estimate in external fields
+# Summing an exponential decay over a space-time torus
 
-Distances in time have to be divided by m+1. Consequently a single
-row sum is of order m+1 uniformly in the torus and its time period.
+On the torus `(ℤ/L)² × ℤ/N` with time step `1/(m+1)`, a correlation that decays exponentially in
+physical distance is bounded by `2 exp (−κ (d₀/(m+1) + d₁ + d₂))`, where `d₀` is the distance in
+time and `d₁`, `d₂` are the distances of the two spatial coordinates on their cycles (`torusDist`).
+The sum of this bound over all points is at most `2 (2 (1+κ)/κ)³ (m+1)`, for all `L` and `N`.
+
+## Main results
+
+* `LGT.Ising.Boundary.row_decay`: the bound on the sum.
 -/
 
 open Filter Finset
@@ -41,6 +47,9 @@ private theorem geometric (hκ : 0 < κ) (u : ZMod L) (m : ℕ) :
   field_simp
   linarith only [mul_nonneg hκ.le (Nat.cast_nonneg m)]
 
+/-- For `κ > 0` and every point `x` of the torus `(ℤ/L)² × ℤ/N`, the sum over `z` of
+`2 exp (−κ (d₀/(m+1) + d₁ + d₂))`, with `d₀` the distance of `x` and `z` in time and `d₁`, `d₂`
+their distances in the spatial coordinates, is at most `2 (2 (1+κ)/κ)³ (m+1)`. -/
 theorem row_decay (hκ : 0 < κ) (x : Box (sides L N)) (m : ℕ) :
     (∑ z : Box (sides L N), 2 * Real.exp (-(κ * (torusDist (x none) (z none) / (m + 1) +
         ∑ μ : Fin 2, (torusDist (x (some μ)) (z (some μ)) : ℝ))))) ≤

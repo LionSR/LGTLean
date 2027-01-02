@@ -6,10 +6,41 @@ Authors: LGTLean contributors
 import LGTLean.Models.SU3Vertex.LoopRescaling
 
 /-!
-# Backward coefficients in the weighted recurrence
+# The entries below the diagonal after the change of basis
 
-Every backward jump terminating at a given row is controlled by the
-unweighted nearest coefficient terminating at that same row.
+## Setting
+
+A loop chain `Q : LoopChain` is a pair of triples `x = Q.x`, `y = Q.y` in `ℕ³`, each with a zero
+entry. With a length `n` and an excess `t` it describes a sector of the trivalent `SU(3)` vertex of
+dimension `n + 1`, with the basis of naive kets `k_j`, `0 ≤ j ≤ n`, whose link quanta are
+`X = x + j` (`rise Q.x j`) on the links `12, 20, 01` between the legs `0, 1, 2`, and
+`Y = y + n - j` on the links `21, 02, 10`, and in which the determinant creator of one species
+occurs `t` times.
+
+The nonzero spectrum of the seventh Casimir operator `C_T = (T_A T_B)† T_A T_B` on the sector with
+`n + 2` kets is that of `M_A M_B / (H_A H_B)`. Here `M_s = Q.mat s n t`, of order `n + 1`, is the
+matrix of `T_s T_s†` in the signed kets `(-1)^j k_j` (`s = false` for `A`, `true` for `B`),
+multiplied by the number `H_s = Q.scale s n t` that clears the denominators. Put `V(X) = X₀ X₁ X₂`
+(`volume`), `d_s = center s`, `p_s = adjacent s`. The nonzero entries of column `j`, where
+`X = x + j` and `Y = y + n - j`, are
+
+    row j: d_s(X, Y),   row j - 1: -V(X) p_s(X, Y),   row j - 2: -V(X) V(X - 1),
+                        row j + 1: -V(Y) p_s(Y, X),   row j + 2: -V(Y) V(Y - 1).
+
+Let `T = H_B/2` (`Q.stepScale n t`), `w_0 = 1`, `w_{i+1} = T w_i / V(x + i + 1)`, and let `M̃_s`
+(`Q.weighted s n t`) have the entries `M_s(i, j) w_j / w_i`.
+
+## Main result
+
+`LGT.SU3Vertex.LoopChart.LoopChain.back_bound`: for `i < j ≤ i + 2`, the entry of `M̃_s` in row `j`
+and column `i` satisfies `|M̃_s(j, i)| ≤ b_{j-1}/4`, where
+
+    b_k = V(y + n - k) p_s(y + n - k, x + k)     (`Q.back s n t k`)
+
+is the magnitude of the entry of `M_s` in row `k + 1` and column `k`. So both entries of row `j`
+below the diagonal are bounded by the same number. The factor `1/4` is the bound for `w_i / w_j`
+(`weight_ratio`), and the entry of `M_s` at distance two is compared with the neighbouring one
+(`back_two`).
 -/
 
 open MvPolynomial
@@ -23,6 +54,7 @@ open Matrix ManyBody.InversePositive
 
 variable (Q : LoopChain) (s : Bool) (n t : ℕ)
 
+/-- `w_i / w_j ≤ 1/4` for `j = i + 1` and `j = i + 2`. -/
 theorem weight_ratio (i j : Fin (n + 1)) (h : i.val + 1 = j.val ∨ i.val + 2 = j.val) :
     Q.weights n t i / Q.weights n t j ≤ 1 / 4 := by
   rcases h with h | h
@@ -36,10 +68,15 @@ theorem weight_ratio (i j : Fin (n + 1)) (h : i.val + 1 = j.val ∨ i.val + 2 = 
       ((Q.shrink_le n t (show k.val ≤ n by omega)).trans (by norm_num))).trans
         (Q.shrink_le _ _ (by omega))
 
+/-- The magnitude `b_k = V(y + n - k) p_s(y + n - k, x + k)` of the entry of `M_s` in row `k + 1`
+and column `k`. -/
 def back (k : ℕ) : ℝ := firstEntry s (rise Q.y (n - k)) (rise Q.x k) t
 
+/-- `b_k ≥ 0`. -/
 theorem back_nonneg (k) : 0 ≤ Q.back s n t k := firstEntry_nonneg _ _ _ _
 
+/-- For `j = i + 2`, the magnitude `V(y + n - i) V(y + n - i - 1)` of the entry of `M_s` in row `j`
+and column `i` is at most `b_{j-1}`. -/
 theorem back_two (i j : Fin (n + 1)) (h : i.val + 2 = j.val) :
     (secondSize (rise Q.y (n - i.val)) : ℝ) ≤ Q.back s n t (j.val - 1) := by
   have hp : 0 < n - i.val := by omega
@@ -52,6 +89,7 @@ theorem back_two (i j : Fin (n + 1)) (h : i.val + 2 = j.val) :
     firstEntry]
   exact mul_le_mul_of_nonneg_right hl (volume_nonneg _)
 
+/-- **Entries below the diagonal.** `|M̃_s(j, i)| ≤ b_{j-1}/4` for `j = i + 1` and `j = i + 2`. -/
 theorem back_bound (i j : Fin (n + 1)) (h : i.val + 1 = j.val ∨ i.val + 2 = j.val) :
     |Q.weighted s n t j i| ≤ Q.back s n t (j.val - 1) / 4 := by
   have hm : |(Q.mat s n t j i : ℝ)| ≤ Q.back s n t (j.val - 1) := by

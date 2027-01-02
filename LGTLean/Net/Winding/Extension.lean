@@ -7,14 +7,28 @@ import LGTLean.Net.Winding.Domination
 import LGTLean.Net.SpinRatio
 
 /-!
-# Changing the graph in Gaussian domination
+# Gaussian domination for a graph embedded in a reflection symmetric graph
 
-Embed the sites of one graph in a second graph admitting enough
-reflections. Keep the bonds for which both endpoints match, and set
-all other shifts on the second graph to zero. A missing bond costs at
-most 2a for spins in [-1,1]. An added spin costs nothing in the
-transverse term because the constant wave function on that spin has
-zero Dirichlet energy.
+Let `score ψ f` be the expectation in a real wave function `ψ` of minus the Hamiltonian of a spin
+system on a finite graph with sites `V` and links `E`,
+`b ∑_v k_v - (a/2) ∑_e (s_{src e} - s_{dst e} - f_e)²`, with a real field `f` on the links
+(`LGT.Winding.score`). Here `|s| ≤ 1`, `k` is an involution of the spin values and `a, b ≥ 0`. If
+the graph has enough reflections, a bound `score ψ 0 ≤ B ‖ψ‖²` for all `ψ` extends to all fields
+`f` by `LGT.Winding.score_le_zero_field`. We treat a graph without reflections.
+
+Let the sites and links be embedded in those of a second graph with links `D`, in which every link
+joins the two halves of a reflection, and let `A ⊆ E` be a set of links for which the embedding
+respects the ends. Then `score ψ 0 ≤ B ‖ψ‖²` for all `ψ` implies, for all `ψ` and `f`,
+
+`score ψ f ≤ (B + 2a (|E| + |D| - 2|A|)) ‖ψ‖²`.
+
+Each link outside `A`, on either graph, costs at most `2a`, and the sites of the second graph
+outside the image of `V` cost nothing, since the wave function may be taken constant in their
+spins.
+
+## Main results
+
+* `LGT.Winding.score_bound_of_extension`: the bound above.
 -/
 
 open Finset
@@ -158,9 +172,11 @@ private theorem extension_lower (ha : 0 ≤ a) (hb : 0 ≤ b) (hs : ∀ g, |s g|
 
 omit [Fintype W] [DecidableEq W] in
 include h₁ h₂ in
-/-- **Gaussian domination through an embedding.** The bonds in the
-common set A incur no loss. Every remaining bond, on either
-graph, contributes at most 2a to the error. -/
+/-- **Gaussian domination through an embedding.** Let `a, b ≥ 0`, `|s| ≤ 1`, and `k` an
+involution. Embed the graph with links `E` in a graph with links `D` in which every link joins the
+two halves of a link reflection, such that the links in `A ⊆ E` keep their ends. If
+`score ψ 0 ≤ B ‖ψ‖²` for all `ψ`, then `score ψ f ≤ (B + 2a (|E| + |D| - 2|A|)) ‖ψ‖²` for all `ψ`
+and all fields `f`. -/
 theorem score_bound_of_extension [Finite W] [Nonempty S] (ha : 0 ≤ a) (hb : 0 ≤ b)
     (hs : ∀ g, |s g| ≤ 1) (hk : Function.Involutive k)
     (href : ∀ e, ∃ (R : Equiv.Perm W) (ρ : Equiv.Perm D) (H : W → Prop),

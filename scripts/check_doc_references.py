@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check the declarations and files that the documentation names.
+"""Check the declarations and files that the documentation and the docstrings name.
 
     lake env lean --run scripts/declarations.lean LGTLean QICLean TNLean > declarations.tsv
     python3 scripts/check_doc_references.py declarations.tsv
@@ -8,6 +8,9 @@ Every quoted name that begins with a root namespace of the library (`LGT.Foo.bar
 declaration or a namespace of LGTLean or of a library it uses, and every quoted path `Dir/File.lean` must be a file. Braces abbreviate
 several names, as in `Gauge/{Link,Matter}.lean`. Files of QICLean, TNLean and Mathlib are looked up in
 `.lake/packages/`. Sections with "in QICLean" in the heading are not checked. Without an argument only the paths are checked.
+
+In Lean files every quoted `LGT.foo` in a comment, and every quoted module `LGTLean.Foo`, must exist. Files
+with the entry `quoted-name` in `scripts/style_exceptions.txt` are left out.
 """
 
 from __future__ import annotations
@@ -24,7 +27,10 @@ PACKAGES = ROOT / ".lake" / "packages"
 BASES = [ROOT, ROOT / "LGTLean", *(PACKAGES / x for x in (
     "qiclean", "qiclean/QICLean", "TNLean", "TNLean/TNLean", "TNLean/TNLean/PEPS/AreaLaw",
     "TNLean/TNLean/PEPS/Approximation", "mathlib"))]
-NAME = re.compile(r"`((?:LGT|ManyBody)\.[^`\s]*)`")
+NAME = re.compile(r"`(?!LGT\.tex`)((?:LGT|ManyBody)\.[^`\s]*)`")
+COMMENT = re.compile(r"/-.*?-/", re.S)
+MODULE = re.compile(r"`LGTLean([./][\w./]+)`")
+EXCEPTIONS = ROOT / "scripts" / "style_exceptions.txt"
 DECLARED = re.compile(r"\b(?:theorem|lemma|def|abbrev|structure|class|inductive|instance) (?:[\w'!?]+\.)*([\w'!?]+)")
 PATH = re.compile(r"`((?:LGTLean/)?[A-Z][\w{},/*]*\.lean)`")
 
@@ -66,6 +72,26 @@ def main() -> int:
                             continue
                         if name.startswith("LGT.") or name.rsplit(".", 1)[-1] not in unimported:
                             errors.append(f"{where}: no declaration {name}")
+    exempt = {x.split(" ", 1)[1] for x in EXCEPTIONS.read_text().splitlines()
+              if x.startswith("quoted-name ")}
+    for source in sorted((ROOT / "LGTLean").rglob("*.lean")):
+        name = str(source.relative_to(ROOT))
+        text = source.read_text(encoding="utf-8")
+        for comment in COMMENT.finditer(text):
+            missing = []
+            for m in MODULE.finditer(comment[0]):
+                path = m[1].strip("/.") if m[1].endswith((".lean", ".md")) else m[1].strip("/.").replace(".", "/")
+                target = ROOT / "LGTLean" / path
+                if not target.exists() and not target.with_suffix(".lean").exists():
+                    missing.append((m, "file"))
+            for m in NAME.finditer(comment[0]) if declared is not None else ():
+                if m[1] not in declared and (m[1].startswith("LGT.")
+                                             or m[1].rsplit(".", 1)[-1] not in unimported):
+                    missing.append((m, "declaration"))
+            for m, kind in missing:
+                if name not in exempt:
+                    line = text.count("\n", 0, comment.start() + m.start()) + 1
+                    errors.append(f"{name}:{line}: no {kind} {m[0]}")
     print("\n".join(errors))
     print(f"{len(DOCS)} documents, {len(errors)} problems")
     return 1 if errors else 0

@@ -9,11 +9,34 @@ import LGTLean.Net.Crossing.Untouched
 import LGTLean.Net.Crossing.RankOne
 
 /-!
-# A second exponent for small work budgets
+# The overlap with the ground space for a small number of gates
 
-Average over simultaneous trees. Any subcut of untouched wires
-contained in such a tree has a maximally mixed marginal and must
-factor off on the branch. At zero work this is sharp.
+The links of the `L × L` torus `LGT.squareTorus L` are the horizontal ones `((x, y), false)` from
+`(x, y)` to `(x + 1, y)` and the vertical ones `((x, y), true)` from `(x, y)` to `(x, y + 1)`,
+`x, y : ZMod L`. The ground space of the quantum double of a finite group `G`
+(`LGT.GroupElement.doubleCode`) consists of the functions of the configurations `links → G` that are
+gauge invariant and vanish unless the product around every plaquette is `1`.
+
+In a branch of an adaptive circuit, given by a sequence of outcomes, the join count
+`work (joinCost Γ) c z` is the sum of `|b| - 1` over the cells `b` used. Let `u` be the normalized
+output of the branch on a product vector, and `v` a normalized ground state. If the join count is at
+most `w`, then
+
+    |⟨u, v⟩|² ≤ |G| ^ (-(L² - max 1 w)),
+
+with the exponent `0` for `w ≥ L²`. For `w = 0` this is the exact maximum for product vectors
+(`LGT.QuantumDouble.best_product`). For small `w` it is stronger than the bound
+`LGT.QuantumDouble.join_weight`.
+
+At least `2 (L² - w)` links are not touched by a gate on two or more registers. By averaging over
+the sets `D` that are spanning trees of the torus and of its dual lattice, some `D` contains at
+least `L² - max 1 w` of them. The state `u` is a product across this set of links, while every
+ground state has the largest possible Schmidt rank across it, with equal Schmidt coefficients
+(`LGT.SquareTorus.TwoForests.rank_bound`).
+
+## Main results
+
+* `LGT.QuantumDouble.untouched_weight`.
 -/
 
 open Finset Matrix ManyBody LGT.GroupElement LGT.SquareTorus
@@ -58,6 +81,9 @@ private theorem rounded_average {n w i d : ℕ} (hn : 0 < n)
   have hh : w + d ≤ a := by omega
   nlinarith [Nat.mul_le_mul_left (a + 1) hh, Nat.pos_of_ne_zero hw]
 
+/-- Let a branch of an adaptive circuit with join count at most `w` map a product vector to a
+multiple of the unit vector `u`. Then `|⟨u, v⟩|² ≤ |G| ^ (-(L² - max 1 w))` for every
+normalized ground state `v`, where the exponent is `0` if `w ≥ L²`. -/
 theorem untouched_weight (ev : Interpretation K) (c : Circuit Γ K X 𝕏) (z : c.Index)
     (hw : work (joinCost Γ) c z ≤ w) (α : ℂ) (f : ∀ i, X i → ℂ)
     (he : u.ofLp = α • (c.kraus ev z *ᵥ fun x ↦ ∏ i, f i (x i))) (hu : ‖u‖ = 1)

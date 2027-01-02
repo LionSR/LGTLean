@@ -6,19 +6,41 @@ Authors: LGTLean contributors
 import LGTLean.Net.Winding.Periods
 
 /-!
-# A finite counting inequality for a twisted orbit
+# A lower bound for the number of low energy states of a twisted orbit
 
-A permutation T advancing a bounded order parameter by one step eventually
-reverses its sign. Let v list the even states in an energy window of width
-u starting at the ground energy. Only a quadratic form estimate on the
-orthogonal complement of this window is needed.
+Let `Ω` be the finite set of configurations of a spin system, `U` the global spin flip, `T` a
+translation with `T^L = U`, `τ_a` the flips of single spins, and `ψ ∈ ℓ²(Ω)` a unit vector with
+`ψ ∘ T = ψ`. Let `B_j`, `j ∈ ℤ/N`, be functions bounded by one with `B_j ∘ T = B_{j+1}` and
+`B_j ∘ U = -B_j`, the translates of an order parameter. The structure `TwistedOrbit` collects
+these properties and the following bounds, for all `j`, `a`, `x`:
 
-If no Fourier coefficient at small momentum carries substantial weight,
-products of two translates witness a large dimension of the window. The
-entire contribution of large momenta is bounded by the first difference,
-before estimating the number of levels. If a small nonzero momentum has large
-weight, its first several even powers have distinct momenta and again
-witness a large dimension.
+* `‖B_0 ψ‖² ≥ d`, `|B_{j+1} - B_j| ≤ s`, and `|ψ(τ_a x)| ≤ r |ψ(x)|`;
+* `∑_a |B_j(τ_a x) - B_j(x)|² ≤ e`, and `∑_a (E_j |B_j(τ_a x) - B_j(x)|)² ≤ e'`, with `E_j` the
+  mean over `j`.
+
+Let `v_i`, `i ∈ J`, be an orthonormal family such that every `f` with `f ∘ U = f` satisfies
+`u (‖f ψ‖² - ∑_i |⟨v_i, f ψ⟩|²) ≤ b flipForm ψ τ f` (`WindowTest`). For a Hamiltonian this holds
+for an orthonormal basis of the eigenstates invariant under `U` with energy at most `u` above the
+ground state. We prove lower bounds for the number `|J|`. If `q` is a threshold for the weight of
+a Fourier mode, if `(R s)² ≤ d²/4`, if the energies of the trial states below are at most half of
+`u`, and if every divisor `k > 2R` of `L` with `L/k` odd satisfies `M ≤ k`, then
+
+`d² ≤ 4 |J| q` or `M ≤ 2 |J|`.
+
+If no Fourier mode of small momentum `p`, `R |exp (2πi p / N) - 1| < 1`, has weight above `q`, the
+products `B_i B_j ψ`, which are invariant under `U`, have small overlap with any fixed vector, and
+the first alternative holds. If a mode `f` of small momentum has weight above `q`, its powers
+`f², f⁴, …, f^{2M}` have different momenta, hence are orthogonal, and the second holds.
+
+## Main definitions
+
+* `LGT.Winding.TwistedOrbit`, `LGT.Winding.WindowTest`.
+
+## Main results
+
+* `LGT.Winding.TwistedOrbit.product_count_of_inner_bound`, `LGT.Winding.TwistedOrbit.power_count`:
+  the two cases.
+* `LGT.Winding.TwistedOrbit.count`: the alternative above.
 -/
 
 open Finset AddChar
@@ -33,33 +55,52 @@ variable {L N : ℕ} [NeZero N] {Ω ι J : Type*} [Fintype Ω] [Fintype ι] [Fin
   {B : ZMod N → Ω → ℂ} {τ : ι → Ω → Ω}
   {v : J → EuclideanSpace ℂ Ω} {b r e e' s d q u R : ℝ} {M : ℕ}
 
-/-- The order parameter and its translates. The shift need not be faithful.
-The last two estimates are the sums of squared changes on all single flips,
-for a translate and for its mean absolute change over translations. -/
+/-- A unit vector `ψ` invariant under the translation `T`, with `T^L` the global flip `U`, and a
+family `B_j` of functions bounded by one, odd under `U` and permuted by `T`, with the bounds `r`,
+`e`, `e'`, `s` and `d` listed in the fields. The period `N` of the index `j` need not be the order
+of `T`. -/
 structure TwistedOrbit (ψ : EuclideanSpace ℂ Ω) (T : Equiv.Perm Ω) (U : Ω → Ω)
     (B : ZMod N → Ω → ℂ) (τ : ι → Ω → Ω) (L : ℕ) (r e e' s d : ℝ) : Prop where
+  /-- The vector `ψ` is normalized. -/
   unit : ‖ψ‖ = 1
+  /-- The translation `T` leaves `ψ` invariant. -/
   invariant : ∀ x, ψ (T x) = ψ x
+  /-- The `L`-th power of the translation is the global flip. -/
   twist : ∀ x, T^[L] x = U x
+  /-- The translation maps `B_j` to `B_{j+1}`. -/
   translate : ∀ j x, B j (T x) = B (j + 1) x
+  /-- Every `B_j` changes sign under the global flip. -/
   odd : ∀ j x, B j (U x) = - B j x
+  /-- Every `B_j` is bounded by one. -/
   bounded : ∀ j x, ‖B j x‖ ≤ 1
+  /-- The second moment of the order parameter is at least `d`. -/
   ordered : d ≤ ‖trial ψ (B 0)‖ ^ 2
+  /-- Neighbouring translates differ by at most `s`. -/
   step : ∀ j x, ‖B (j + 1) x - B j x‖ ≤ s
+  /-- Every flip is an involution. -/
   flips : ∀ a, Function.Involutive (τ a)
+  /-- Amplitudes of `ψ` at configurations that differ by one flip have quotient at most `r`. -/
   ratio : ∀ a x, ‖ψ (τ a x)‖ ≤ r * ‖ψ x‖
+  /-- The squared changes of each translate under all single flips add up to at most `e`. -/
   variation : ∀ j x, ∑ a, ‖B j (τ a x) - B j x‖ ^ 2 ≤ e
+  /-- The same for the change averaged over the translates, with the bound `e'`. -/
   average_variation : ∀ x, ∑ a, (𝔼 j, ‖B j (τ a x) - B j x‖) ^ 2 ≤ e'
 
-/-- The lower estimate given by the spectral theorem. In the application,
-v is an orthonormal basis of the even spectral subspace up to energy u
-above the minimum. The counting argument only uses the two properties below. -/
+/-- An orthonormal family `v` such that every function `f` invariant under `U` satisfies
+`u (‖f ψ‖² - ∑_i |⟨v_i, f ψ⟩|²) ≤ b flipForm ψ τ f`. By the spectral theorem this holds if `v` is
+an orthonormal basis of the spectral subspace of a Hamiltonian, restricted to the vectors
+invariant under `U`, for energies up to `u` above the ground state. -/
 structure WindowTest (ψ : EuclideanSpace ℂ Ω) (U : Ω → Ω) (τ : ι → Ω → Ω)
     (b u : ℝ) (v : J → EuclideanSpace ℂ Ω) : Prop where
+  /-- The family is orthonormal. -/
   orthonormal : Orthonormal ℂ v
+  /-- For functions invariant under the global flip, the part of `f ψ` orthogonal to the family is
+  bounded by the form `flipForm`. -/
   lower : ∀ f : Ω → ℂ, (∀ x, f (U x) = f x) →
     u * (‖trial ψ f‖ ^ 2 - ∑ i, ‖⟪v i, trial ψ f⟫_ℂ‖ ^ 2) ≤ b * flipForm ψ τ f
 
+/-- Let `w_1, …, w_M` be nonzero orthogonal vectors and `v_i`, `i ∈ J`, unit vectors with
+`‖w‖² ≤ 2 ∑_i |⟨v_i, w⟩|²` for each `w = w_j`. Then `M ≤ 2 |J|`. -/
 theorem count_orthogonal {w : Fin M → EuclideanSpace ℂ Ω}
     (ho : Pairwise fun i j ↦ ⟪w i, w j⟫_ℂ = 0)
     (hn : ∀ i, 0 < ‖w i‖ ^ 2) (hv : ∀ j, ‖v j‖ = 1)
@@ -95,6 +136,7 @@ namespace TwistedOrbit
 variable (P : TwistedOrbit ψ T U B τ L r e e' s d)
 
 include P in
+/-- Every translate `B_j` of the order parameter has second moment at least `d`. -/
 theorem ordered_translate (j : ZMod N) : d ≤ ‖trial ψ (B j)‖ ^ 2 := by
   suffices ∀ n : ℕ, d ≤ ‖trial ψ (B n)‖ ^ 2 by simpa using this j.val
   intro n
@@ -126,8 +168,10 @@ private theorem ordered_product {I : Type*} [Fintype I] [Nonempty I]
         ← mul_expect, ← expect_mul, D]
       simp only [sq]
 
-/-- The product estimate only requires a covariance bound with a
-controlled error. The set of translates may have any finite shape. -/
+/-- The bound from products of two translates. Let the `B_i`, `i` in a finite set, be odd and
+bounded by one with `‖B_i ψ‖² ≥ d`, let the energy of the products satisfy `4 b r e ≤ u d²/2`, and
+suppose that the mean over `i` of `|⟨y, B_i ψ⟩|²` is at most `q ‖y‖²` plus `R²` times a mean
+squared difference, for every `y`, with `(R s)² ≤ d²/4`. Then `d² ≤ 4 |J| q`. -/
 theorem product_count_of_inner_bound {I : Type*} [Fintype I] [Nonempty I]
     {B : I → Ω → ℂ} {step : I → I}
     (W : WindowTest ψ U τ b u v)
@@ -196,6 +240,7 @@ theorem product_count_of_inner_bound {I : Type*} [Fintype I] [Nonempty I]
   linarith
 
 include P in
+/-- If the mode of momentum `p` does not vanish on `ψ`, then `exp (2πi p / N)^L = -1`. -/
 theorem momentum_twisted (p : ZMod N)
     (hpos : 0 < ‖trial ψ (mode B p)‖ ^ 2) : ZMod.stdAddChar p ^ L = -1 := by
   let f := mode B p
@@ -215,7 +260,9 @@ theorem momentum_twisted (p : ZMod N)
   exact mul_right_cancel₀ hx (by rw [← h, neg_one_mul])
 
 include P in
-/-- Each admissible even power has at least half its weight in the window. -/
+/-- If the mode `f` of momentum `p` has `‖f ψ‖² ≥ q` and `8 b r e' M² ≤ u q / 2`, then for
+`1 ≤ t ≤ M` at least half of the squared norm of `f^{2t} ψ` is carried by the span of the family
+`v`. -/
 theorem projected_power (W : WindowTest ψ U τ b u v)
     (hu : 0 < u) (hb : 0 ≤ b) (hr : 0 ≤ r) (he : 0 ≤ e')
     (hpow : b * (2 * r * e' * (2 * (M : ℝ)) ^ 2) ≤ u * q / 2)
@@ -252,6 +299,9 @@ theorem projected_power (W : WindowTest ψ U τ b u v)
   linarith only [hl, hu']
 
 include P in
+/-- The bound from powers of one mode. Suppose that a mode of momentum `p` with
+`R |exp (2πi p / N) - 1| < 1` has weight greater than `q`, that `8 b r e' M² ≤ u q / 2`, and that
+every divisor `k > 2R` of `L` with odd cofactor satisfies `M ≤ k`. Then `M ≤ 2 |J|`. -/
 theorem power_count (W : WindowTest ψ U τ b u v)
     (hu : 0 < u) (hb : 0 ≤ b) (hr : 0 ≤ r) (he : 0 ≤ e')
     (hq : 0 ≤ q) (hL : 0 < L) (hR : 0 ≤ R)
@@ -278,9 +328,9 @@ theorem power_count (W : WindowTest ψ U τ b u v)
   exact P.projected_power W hu hb hr he hpow p hm.le (Nat.succ_pos i.val) i.isLt
 
 include P in
-/-- **The twisted-orbit counting inequality.** The product and power
-energy estimates hold at the same window width u. Each of the two lower
-bounds is independent of the dimension of the full configuration space. -/
+/-- **Counting the states in a window.** Let `(R s)² ≤ d²/4`, `4 b r e ≤ u d²/2` and
+`8 b r e' M² ≤ u q / 2`, and let every divisor `k > 2R` of `L` with odd cofactor satisfy `M ≤ k`.
+Then `d² ≤ 4 |J| q` or `M ≤ 2 |J|`. The number of configurations does not enter. -/
 theorem count (W : WindowTest ψ U τ b u v)
     (hd : 0 ≤ d) (hu : 0 < u) (hb : 0 ≤ b) (hr : 0 ≤ r) (he : 0 ≤ e')
     (hq : 0 ≤ q) (hL : 0 < L) (hR : 0 ≤ R) (hs : (R * s) ^ 2 ≤ d ^ 2 / 4)

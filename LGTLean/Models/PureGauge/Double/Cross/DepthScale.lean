@@ -7,14 +7,38 @@ import LGTLean.Models.PureGauge.Double.Cross.DepthBound
 import LGTLean.Models.PureGauge.Double.DepthUpper
 
 /-!
-# Matching depth laws at fixed nonzero weight
+# The least depth of the preparation of ground states
 
-For weight at least one half the bounds below are absolute. The
-necessity argument counts recoverable crosses and applies to every
-separable input, even for nonadaptive channels and changing local
-register dimensions. The two optima are channel depth and unitary
-depth on the physical registers. The matching upper bound comes from the reversible
-parallel scan and prepares with weight one.
+The links of the `L × L` torus `LGT.squareTorus L` are the horizontal ones `((x, y), false)` from
+`(x, y)` to `(x + 1, y)` and the vertical ones `((x, y), true)` from `(x, y)` to `(x, y + 1)`,
+`x, y : ZMod L`. The ground space of the quantum double of a finite group `G`
+(`LGT.GroupElement.doubleCode`) consists of the functions of the configurations `links → G` that are
+gauge invariant and vanish unless the product around every plaquette is `1`.
+
+`Achieves Γ X Y F d` (`ManyBody.Visibility.Dilation.Achieves`) says that a protocol of depth at most
+`d`, a circuit of trace-preserving maps on the cells of `Γ` without feedforward and with arbitrary
+auxiliary registers, turns some mixture of product states into a state of weight at least `F` in the
+subspace `Y`. `Attains Γ X Y F d` (`ManyBody.Visibility.Attains`) is the same for a unitary circuit
+on the link registers alone.
+
+Let `G` be a nontrivial finite group, `W ≠ 0` a subspace of the ground space, and `1 / 2 ≤ F ≤ 1`.
+Let the gates act on pairs of links with starting points at distance at most `t`, `t ≥ 2`, and let
+`d` and `u` be the least depths of a protocol and of a unitary circuit that reach the weight `F` in
+`W`. For `L ≥ 4` and
+
+    D = ⌊log₂ min(L, t)⌋ + ⌊(L - 1) / t⌋ + 1    (`LGT.QuantumDouble.depthScale L t`)
+
+one has `D ≤ 9 d`, `d ≤ u` and `u ≤ 6 D + 2`. For gates on arbitrary pairs, `⌊log₂ L⌋ ≤ d + 1`,
+`d ≤ u` and `u ≤ 6 ⌊log₂ L⌋ + 8`. The constants do not depend on `G`, `W`, `L`, `t` or `F`.
+
+The lower bounds are those of `LGT.QuantumDouble.Cross.both` for `F ≥ 1 / 2`, and the upper bounds
+come from the unitary circuits of `LGTLean.Models.PureGauge.Double.DepthUpper`, which reach weight
+one.
+
+## Main results
+
+* `LGT.QuantumDouble.Cross.optimum_depth`: gates of range `t`.
+* `LGT.QuantumDouble.Cross.optimum_log`: gates of arbitrary range.
 -/
 
 open Finset Matrix ManyBody ManyBody.Reversible LGT.GroupElement LGT.AbelianDuality
@@ -39,7 +63,8 @@ local notation "𝓦" => doubleCode G (squareTorusPlaquettes L)
 variable [Fintype G] [DecidableEq G] [Nontrivial G] {a m d : ℕ} {F : ℝ}
   {W : Submodule ℂ (EuclideanSpace ℂ (((ZMod L × ZMod L) × Bool) → G))}
 
-/-- Log depth is necessary already for half the mass in the code. -/
+/-- If a protocol of depth `d` with gates on at most two links reaches a weight `F ≥ 1 / 2` in a
+subspace of the ground space, then `⌊log₂ L⌋ ≤ d + 1`. -/
 theorem log_lower (h : Fan Γ 2) (hw : W ≤ 𝓦)
     (hl : 1 / 2 ≤ F) (hf : Achieves Γ 𝕏 W F d) : Nat.log 2 L ≤ d + 1 := by
   have hc := (arity h hw hf).half hl
@@ -47,6 +72,8 @@ theorem log_lower (h : Fan Γ 2) (hw : W ≤ 𝓦)
   exact Nat.le_of_lt_succ (Nat.log_lt_of_lt_pow (NeZero.ne _) hx)
 
 omit [NeZero L] in
+/-- For `L ≥ 4` and `t ≥ 2`, the inequalities `2 L < 7 * 2 ^ d` and `2 L < 7 (2 t d + 1)` imply
+`depthScale L t ≤ 9 d`. -/
 theorem combine (hL : 4 ≤ L) (ht : 2 ≤ t)
     (ha : 2 * L < 7 * (2 ^ d)) (hr : 2 * L < 7 * (2 * (t * d) + 1)) :
     depthScale L t ≤ 9 * d := by
@@ -70,9 +97,11 @@ theorem combine (hL : 4 ≤ L) (ht : 2 ≤ t)
     omega
   omega
 
-/-- **Optimal depth up to constants, uniformly in the interaction
-range**. The target may be any single ground state, a degenerate
-subspace, or the full code. -/
+/-- **The least depth up to constant factors, for gates of range `t`.** Let `L ≥ 4`, `t ≥ 2`,
+`1 / 2 ≤ F ≤ 1`, and let `W ≠ 0` be a subspace of the ground space of a nontrivial finite group.
+With gates on pairs of links at distance at most `t`, the least depth `d` of a protocol and the
+least depth `u` of a unitary circuit that reach the weight `F` in `W` exist, and
+`depthScale L t ≤ 9 d`, `d ≤ u ≤ 6 * depthScale L t + 2`. -/
 theorem optimum_depth (hW : W ≤ 𝓦) (hne : W ≠ ⊥) (hL : 4 ≤ L) (ht : 2 ≤ t)
     (hl : 1 / 2 ≤ F) (hF : F ≤ 1) :
     ∃ d u, IsLeast {k | Achieves (couplings (near t)) 𝕏 W F k} d ∧
@@ -86,8 +115,10 @@ theorem optimum_depth (hW : W ≤ 𝓦) (hne : W ≠ ⊥) (hL : 4 ≤ L) (ht : 2
   obtain ⟨ha, hr⟩ := both hW hf
   exact combine hL ht (ha.half hl) (hr.half hl)
 
-/-- Unlimited-range binary gates. The lower bound loses just one
-layer relative to the floor logarithm even for approximate preparation. -/
+/-- Let `1 / 2 ≤ F ≤ 1`, and let `W ≠ 0` be a subspace of the ground space of a nontrivial
+finite group. With gates on arbitrary pairs of links, the least depth `d` of a protocol and
+the least depth `u` of a unitary circuit that reach the weight `F` in `W` exist, and
+`⌊log₂ L⌋ ≤ d + 1`, `d ≤ u ≤ 6 ⌊log₂ L⌋ + 8`. -/
 theorem optimum_log (hW : W ≤ 𝓦) (hne : W ≠ ⊥) (hl : 1 / 2 ≤ F) (hF : F ≤ 1) :
     ∃ d u, IsLeast {k | Achieves (pairs ℰ) 𝕏 W F k} d ∧
       IsLeast {k | Attains (pairs ℰ) 𝕏 W F k} u ∧

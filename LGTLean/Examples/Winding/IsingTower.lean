@@ -7,14 +7,29 @@ import LGTLean.Examples.Winding.Variation
 import LGTLean.Net.Winding.Scales
 
 /-!
-# Many low levels of the even twisted Ising Hamiltonian
+# Low energy states of the transverse-field Ising model with a twist
 
-The only assumption beyond the couplings and the negative seam is the
-second moment on one initial square. For exponent α = 1/1200 the same
-choice of γ gives order L^(1/1200) excited eigenstates within
-O(L^(-1/600)) of the minimum, at fixed couplings and order.
-The estimate holds for every nontrivial choice of seam signs.
-For prime or dyadic side lengths one may take γ = 1199/3600 instead.
+Consider the transverse-field Ising Hamiltonian on the torus `(ℤ/L)²` with coupling `a ≥ 0`, field
+`b > 0` and antiperiodic boundary conditions in at least one direction; it is minus the matrix
+`twistedMatrix (torusSign s) a b`. Let `ψ` be the ground state with energy `E`, and let the
+average of the spins over the square of side `⌊L^α⌋` have second moment at least `d > 0` in `ψ`.
+Let `α, γ > 0` with `α + 3γ ≤ 1`, and let `γ ≤ α` or `L` be a prime or a power of two. For all `L`
+beyond a threshold depending only on `α`, `γ`, `d`, there are at least
+
+`(d/256) L^γ`
+
+orthonormal excited eigenstates, invariant under the global spin flip, with energies at most
+`E + 64 (b + 8a) d⁻² L^{-2α}`. For example `α = γ = 1/1200` gives a number of states of order
+`L^{1/1200}` in a window of width of order `L^{-1/600}`. Order is a hypothesis.
+
+The signed translates of the average over the square form a family with the properties
+`LGT.Winding.TwistedOrbit`, and the general theorem `LGT.Winding.eventually_tower_of_square`
+applies.
+
+## Main results
+
+* `LGT.Ising.twistedOrbit_squareSpinMean`: the properties of the translates.
+* `LGT.Ising.eventually_twistedMatrix_tower`: the excited states.
 -/
 
 open Matrix Finset Filter
@@ -31,8 +46,12 @@ variable {L n : ℕ} [NeZero L] {s : Fin 2 → ℤˣ} {a b d : ℝ}
 local notation "𝕍" => Fin 2 → ZMod L
 local notation "𝒮" => (Fin 2 → ZMod L) → ℤ₂
 
-/-- All the local estimates of the spectral test, with no numerical
-constants left unspecified. -/
+/-- Let `a ≥ 0`, `b > 0`, `s_μ = -1` and `0 < n ≤ L`, and let the average of the spins over the
+square of side `n` have second moment at least `d` in the ground state. Then its signed translates
+in the direction `μ` form a twisted orbit: neighbouring amplitudes of the ground state have
+quotient at most `1 + 8a/b`, the squared changes under single flips add up to at most `4/n²` for
+one translate and to `4/(Ln)` for the averaged change, and neighbouring translates differ by at
+most `2/n`. -/
 theorem twistedOrbit_squareSpinMean (ha : 0 ≤ a) (hb : 0 < b) (μ : Fin 2) (hs : s μ = -1)
     (hn : 0 < n) (hL : n ≤ L) {i : 𝒮}
     (hi : ∀ j, (isHermitian_twistedMatrix (l := L) (torusSign s) a b).eigenvalues j ≤
@@ -54,10 +73,13 @@ theorem twistedOrbit_squareSpinMean (ha : 0 ≤ a) (hb : 0 < b) (μ : Fin 2) (hs
   variation := translatedMean_variation μ hn hL
   average_variation := translatedMean_average_variation μ hn hL
 
-/-- **The winding tower in the even spin space.** The transverse field b
-enters the form with coefficient b/2. For every side length the eigenvalues
-here are those of minus the real matrix of LGTLean, extended to complex
-scalars. The scalar shift to the gauge Hamiltonian is handled separately. -/
+/-- **Low energy states of the twisted Ising model.** Let `α, γ, d > 0` with `α + 3γ ≤ 1`. For all
+sufficiently large `L`, depending only on `α`, `γ`, `d`, and all `a ≥ 0`, `b > 0`: if the boundary
+condition is antiperiodic in some direction, `γ ≤ α` or `L` is a prime or a power of two, and the
+average over the square of side `⌊L^α⌋` has second moment at least `d` in the ground state, then
+the Hamiltonian `-(twistedMatrix (torusSign s) a b)` has at least `(d/256) L^γ` orthonormal
+excited eigenvectors, invariant under the global flip, with energies at most
+`64 (b + 8a) d⁻² L^{-2α}` above the ground state energy. -/
 theorem eventually_twistedMatrix_tower {α γ : ℝ} (hγ : 0 < γ) (hα : 0 < α)
     (hα' : α + 3 * γ ≤ 1)
     (hd : 0 < d) :

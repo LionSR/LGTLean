@@ -6,13 +6,40 @@ Authors: LGTLean contributors
 import LGTLean.Examples.AbelianFlow.BranchWork
 
 /-!
-# Nearly exponential fidelity loss at low gate count
+# A small number of gates gives small overlap with a band, at any depth
 
-At every fixed positive fidelity and at arbitrary circuit depth, a
-diameter budget t necessitates order L²/(1+t)² gates. If the number
-of gates is below a fixed fraction of this scale the squared fidelity
-is at most a constant times exp(-c L / (1 + log(1+L))).
-The argument includes postselection on any nonzero branch.
+Let `G` be a finite abelian group. The links of the `L × L` torus are the pairs `(v, b)` of a base
+point `v ∈ ℤ_L × ℤ_L` and a direction, horizontal (`false`) or vertical (`true`). The Hilbert space
+has the orthonormal basis of all configurations `g : TorusLink L L → G`; no gauge constraint is
+imposed, and `G` is nontrivial in the main results. `HasDressedCode W a b J h g M` means that `W` is
+the span of `|G| ^ 2` orthonormal low-energy states of `twoFieldMatrix G L a b J h`, that along the
+whole ray `(t a, b, J, t h)`, `0 < t ≤ 1`, the Hamiltonian has `|G| ^ 2` levels in some interval
+`[e, e + g / 4]` and all others at least `e + g` (`HasRayGap` with `s = g / 4`), and that
+`|a| + |b| + |J| + |h| ≤ M`. A circuit geometry `Γ : QuantumCircuit.Geometry V` lists the cells,
+that is, the sets of sites on which a single gate may act, and the cost of each. The depth of a
+circuit is the number of layers with a gate of positive cost, and its gate count is the sum of the
+costs of its gates.
+
+Let all gates have positive cost and diameter at most `t`, let `r ≥ testRadius (g / 4) M`, and let
+`N` be the gate count of a circuit with `8 N (1 + r + t) ^ 2 ≤ L ^ 2`. Then every unit vector `u`
+obtained from a product state satisfies, for every unit vector `v ∈ W`,
+
+    |⟨u, v⟩| ^ 2 ≤ C exp (-c L / (1 + log (1 + L))) = gateLoss |G| (g / 4) M r L.
+
+So any fixed squared overlap requires at least of order `L ^ 2 / (1 + t) ^ 2` gates for large `L`,
+without any assumption on the depth. The statement holds for unitary circuits and for every branch
+of an adaptive circuit with measurements, after normalization, whatever its probability and the
+dimensions of the input spaces.
+
+## Main definitions
+
+* `LGT.AbelianFields.gateRate`, `LGT.AbelianFields.gateLoss`: the rate `c` and the bound.
+
+## Main results
+
+* `LGT.AbelianFields.HasDressedCode.postselection`: the bound for one branch.
+* `LGT.AbelianFields.HasDressedCode.gate_fidelity`: the bound for unitary circuits.
+* `LGT.AbelianFields.HasDressedCode.gate_count`: the lower bound on the number of gates.
 -/
 
 open Finset Matrix ManyBody ManyBody.SpectralFlow ManyBody.SpectralFlow.Regional SpectralFilter
@@ -37,13 +64,14 @@ variable {Γ : QuantumCircuit.Geometry (TorusLink L L)}
   {u v : EuclideanSpace ℂ (TorusLink L L → G)} {F : ℝ}
   {w : Config X → ℂ} {E : Finset (TorusLink L L)}
 
-/-- Positive rate depending on the spectral and interaction bounds and the test radius. -/
+/-- The rate `crossingRate / packingCost s M r`. -/
 def gateRate (s M : ℝ) (r : ℕ) := crossingRate / packingCost s M r
 
 theorem gateRate_pos (s M : ℝ) (r : ℕ) : 0 < gateRate s M r :=
   div_pos crossingRate_pos (by exact_mod_cast packingCost_pos s M r)
 
-/-- Size-dependent upper bound on squared fidelity below the gate threshold. -/
+/-- The bound `crossingPrefactor q * exp (-gateRate s M r * L / (1 + log (1 + L)))`, where
+`q = |G|`. -/
 def gateLoss (q : ℕ) (s M : ℝ) (r L : ℕ) :=
   crossingPrefactor q * Real.exp (-(gateRate s M r * nearLinear L))
 
@@ -64,6 +92,9 @@ private theorem gateLoss_le (q : ℕ) (s M : ℝ) (r L : ℕ) :
 
 variable [Nontrivial G]
 
+/-- Let `G` be nontrivial, `HasDressedCode W a b J h g M` and `r ≥ testRadius (g / 4) M`. If the
+unit vector `u` is pinned on the balls of radius `r` about all links with at most `L ^ 2`
+exceptions, then `|⟨u, v⟩| ^ 2 ≤ gateLoss |G| (g / 4) M r L` for every unit vector `v ∈ W`. -/
 theorem PureExcept.gate_loss (hP : PureExcept u r n) (H : HasDressedCode W a b J h g M)
     (hr : testRadius (g / 4) M ≤ r) (hn : n ≤ L ^ 2)
     (hu : ‖u‖ = 1) (hv : v ∈ W) (hv' : ‖v‖ = 1) :
@@ -73,8 +104,11 @@ theorem PureExcept.gate_loss (hP : PureExcept u r n) (H : HasDressedCode W a b J
   rw [mul_comm _ (L : ℝ), mul_assoc, mul_div_cancel₀ _ h.ne']
   linarith only [show (n : ℝ) ≤ (L : ℝ) ^ 2 by exact_mod_cast hn]
 
-/-- No ancilla-size or branch-probability dependence. The input may be
-on arbitrary sites of larger local dimension, with the same gate geometry. -/
+/-- **One branch of an adaptive circuit.** Let `G` be nontrivial, `HasDressedCode W a b J h g M` and
+`r ≥ testRadius (g / 4) M`. Let the gates have positive cost and diameter at most `t`, and let the
+gate count `N` of the circuit satisfy `8 N (1 + r + t) ^ 2 ≤ L ^ 2`. If the unit vector `u` is a
+multiple of the output of some branch for a product input, then
+`|⟨u, v⟩| ^ 2 ≤ gateLoss |G| (g / 4) M r L` for every unit vector `v ∈ W`. -/
 theorem HasDressedCode.postselection (H : HasDressedCode W a b J h g M)
     (hr : testRadius (g / 4) M ≤ r)
     (hp : ∀ b, 0 < Γ.cost b) (hd : CellDiameterLE (linkGeometry L) Γ t)
@@ -86,8 +120,9 @@ theorem HasDressedCode.postselection (H : HasDressedCode W a b J h g M)
     ‖⟪u, v⟫_ℂ‖ ^ 2 ≤ gateLoss (Fintype.card G) (g / 4) M r L :=
   (pureExcept_gates hp hd ev c z α f hw r).gate_loss H hr hn hu hv hv'
 
-/-- **Unitary circuits of any depth.** Normalized superpositions in the
-band are included, with one common threshold for all of them. -/
+/-- **Unitary circuits of any depth.** Under the same hypotheses on the gates and the gate count,
+the unit vector `u` prepared from a product state by a unitary circuit satisfies
+`|⟨u, v⟩| ^ 2 ≤ gateLoss |G| (g / 4) M r L` for every unit vector `v ∈ W`. -/
 theorem HasDressedCode.gate_fidelity (H : HasDressedCode W a b J h g M)
     (hr : testRadius (g / 4) M ≤ r)
     (hp : ∀ b, 0 < Γ.cost b) (hd : CellDiameterLE (linkGeometry L) Γ t)
@@ -98,7 +133,11 @@ theorem HasDressedCode.gate_fidelity (H : HasDressedCode W a b J h g M)
     ‖⟪u, v⟫_ℂ‖ ^ 2 ≤ gateLoss (Fintype.card G) (g / 4) M r L :=
   (pureExcept_unitary hp hd c f hw r).gate_loss H hr hn hu hv hv'
 
-/-- Fixed-overlap version with an explicit finite-size condition. -/
+/-- **A lower bound on the number of gates.** Let `G` be nontrivial, `HasDressedCode W a b J h g M`,
+`r ≥ testRadius (g / 4) M` and `purityBudget |G| (g / 4) M r F ≤ L`. Let the gates have positive
+cost and diameter at most `t`. If a unitary circuit with the gate count `N` prepares from a product
+state a unit vector with squared overlap at least `F > 0` with some unit vector of `W`, then
+`L ^ 2 < 8 N (1 + r + t) ^ 2`. -/
 theorem HasDressedCode.gate_count (H : HasDressedCode W a b J h g M)
     (hr : testRadius (g / 4) M ≤ r)
     (hL : purityBudget (Fintype.card G) (g / 4) M r F ≤ L)

@@ -8,11 +8,25 @@ import Mathlib.Data.Int.Interval
 import Mathlib.Data.Finset.Max
 
 /-!
-# The part of a solution before the prescribed coordinate
+# Solutions before the position of comparison
 
-The coupling dominates the diagonal entries in this part of the interval. At zero
-deformation parameter a maximum principle applies. At positive parameters the only
-additional term to estimate comes from the step from `k - 1` to `k + 1`.
+Let `x`, `y` satisfy the coupled five-diagonal equations with coefficients `X`, `Y` and coupling
+`μ > 0` in the rows `0, …, n - 1`, and let `0 ≤ k < n` be a position. Suppose, if `k ≠ 0`, that
+`12 diag i < μ` for the diagonal entries of both matrices in the rows `0 ≤ i ≤ k`. In row `i < k`
+the equation then expresses `y i` by values of `x` at indices at most `i + 2`, with small
+coefficients. This gives two statements with `x k = y k`.
+
+* At the deformation parameter `θ = 0`, where the value `x (i+2)` does not occur, `2 |x i| ≤ x k`
+  for all `i < k` if `x k ≥ 0` (`left_of_zero`). This follows from a maximum principle for the two
+  sequences.
+* For every `θ ∈ [0, 1]`, if `x` is increasing in the weak sense of `Rising n k` and `x k > 0`, then
+  `2 |y i| < x k` for `0 ≤ i < k` (`before_strict`). Here the value `x (k+1)` occurs in row `k - 1`
+  and has to be estimated.
+
+## Main results
+
+* `ManyBody.Pentadiagonal.PartialSolution.left_of_zero`,
+  `ManyBody.Pentadiagonal.PartialSolution.before_strict`.
 -/
 
 namespace ManyBody.Pentadiagonal
@@ -24,6 +38,8 @@ private theorem abs_mul_bound {r z : ℝ} (hr : 0 ≤ r) (hz : |z| ≤ M) :
   rw [← abs_le, abs_mul, abs_of_nonneg hr]
   exact mul_le_mul_of_nonneg_left hz hr
 
+/-- If `|x j| ≤ M` for `j ≤ i + 1` and the term with `x (i+2)` is at most `θ b M + B`, then
+`μ |y i| ≤ 2 diag i * M + B`. -/
 theorem Holds.bound (e : Holds X μ θ x y i) (hX : IsRegular n X) (hi : 0 ≤ i) (hin : i < n)
     (hp : 0 < μ) (ht : 0 ≤ θ) (ht' : θ ≤ 1) (hm : 0 ≤ M)
     (hb : ∀ j, j ≤ i + 1 → |x j| ≤ M)
@@ -54,6 +70,7 @@ variable (hX : IsRegular n X) (p : PartialSolution n μ θ X x y) (hk : 0 ≤ k)
 include hX p hk hkn hp early
 
 omit hk in
+/-- At `θ = 0`, if `|x j| ≤ M` for all `j ≤ k`, then `2 |y i| ≤ M` for `0 ≤ i < k`. -/
 theorem before_zero (ht : θ = 0) (hm : 0 ≤ M) (hb : ∀ j, j ≤ k → |x j| ≤ M)
     (hi : 0 ≤ i) (hi' : i < k) : 2 * |y i| ≤ M := by
   have hv := (p.row i hi (by omega)).bound hX hi (by omega) hp
@@ -62,6 +79,8 @@ theorem before_zero (ht : θ = 0) (hm : 0 ≤ M) (hb : ∀ j, j ≤ k → |x j| 
   linarith only [hv, mul_le_mul_of_nonneg_right (early (by omega) i hi hi'.le).le hm,
     mul_nonneg (hX.diag hi (by omega)).le hm]
 
+/-- For `θ ∈ [0, 1]`, if `x` is increasing in the sense of `Rising n k` and `x k = y k > 0`, then
+`2 |y i| < x k` for `0 ≤ i < k`. -/
 theorem before_strict (ht : 0 ≤ θ) (ht' : θ ≤ 1) (r : Rising n k x)
     (hxy : x k = y k) (hpos : 0 < x k) (hi₀ : 0 ≤ i) (hi : i < k) : 2 * |y i| < x k := by
   have hb (j : ℤ) (hj : j ≤ k) : |x j| ≤ x k := by
@@ -90,6 +109,8 @@ theorem before_strict (ht : 0 ≤ θ) (ht' : θ ≤ 1) (r : Rising n k x)
   linarith only [hv, mul_lt_mul_of_pos_right (early hk' i hi₀ hi.le) hpos,
     mul_lt_mul_of_pos_right (early hk' k hk le_rfl) hpos, mul_pos hp hpos]
 
+/-- At `θ = 0`, two coupled solutions with `x k = y k ≥ 0` satisfy `2 |x i| ≤ x k` for all
+`i < k`. -/
 theorem left_of_zero (hY : IsRegular n Y) (q : PartialSolution n μ θ Y y x)
     (early' : k ≠ 0 → ∀ i, 0 ≤ i → i ≤ k → 12 * (Y i).diag < μ)
     (ht : θ = 0) (hxy : x k = y k) (hpos : 0 ≤ x k) :

@@ -7,12 +7,31 @@ import LGTLean.Net.PhaseExploration
 import LGTLean.Net.WiredTori
 
 /-!
-# The wired phase on a torus, with its probability retained
+# A lower bound for local means by the wired box
 
-Keep an increasing phase restriction when exploring bad chains from the outside.
-The contribution from a failed exploration is bounded by the mass of that
-restriction *and* failure. In particular it is bounded by the mixed event in
-the phase incompatible with a nontrivial twist.
+Consider random clusters on the space-time torus with `M r` time steps, `r` in each unit of time,
+and spins in a finite abelian group. Let `f ≥ 0` be an increasing function of the bonds in a finite
+set `I`. In one phase of the model the mean of `f` is close to that in a box with wired boundary
+conditions, where all boundary vertices are identified. This file proves the lower bound for the
+joint mean of `f` and an increasing event `A`:
+
+`(wired mean of f) · P(A and G) ≤ E[f; A]`,
+
+where `G` is the event that no chain of bad cells reaches the neighbourhood of `I` from outside. To
+prove it one explores, from the outside, the chains of bad cells. On `G` the unexplored region
+contains `I` and is surrounded by open bonds that connect its boundary, so there the conditional law
+dominates the wired one.
+
+For `A`, the event that the open bonds do not allow a given nontrivial twist `(γ, k)` of the
+boundary conditions, the failure of `G` within `A` implies the mixed event that an open cluster and
+a chain of bad cells are both long. Hence `(wired mean) · P(A) ≤ E[f; A] + P(mixed event)` for
+`0 ≤ f ≤ 1`; the probability of `A` may be small.
+
+## Main results
+
+* `LGT.RandomCluster.wired_le_restrictedMean`: the exploration argument for general clusters.
+* `LGT.SpaceTime.wired_mul_good_le`: the bound on the space-time torus.
+* `LGT.SpaceTime.wired_le_restrictedMean_twist`: the bound for the event `A` of a twist.
 -/
 
 open Filter Finset LGT.Clusters LGT.HomogeneousClusters LGT.BadChains LGT.DecisionTree
@@ -24,7 +43,11 @@ namespace LGT.RandomCluster
 variable {E : Type*} [Fintype E] [DecidableEq E] {G : Type*} [CommGroup G] [Finite G]
   {K : E → Subgroup G} {D D' : Subgroup G} {a : E → ℝ}
 
-/-- Retaining an increasing event throughout a wired exploration. -/
+/-- Let the odds be positive, `f ≥ 0`, and let `f` and the event `A` be increasing. Suppose that the
+set `R O` of explored bonds is determined by the open bonds in it, and that on the event `Good` the
+connections among the explored bonds have at least those of the boundary condition `D'` and `f` does
+not depend on the explored bonds. Then the mean of `f` with the boundary condition `D'`, times the
+weight of `A ∧ Good` under `D`, is at most the joint mean of `f` and `A` under `D`. -/
 theorem wired_le_restrictedMean (ha : ∀ e, 0 < a e) {A : Finset E → Prop} (hA : Monotone A)
     {f : Finset E → ℝ} (h0 : ∀ O, 0 ≤ f O) (hf : Monotone f) {R : Finset E → Finset E}
     {P : Finset E → Finset E → Prop} {Good : Finset E → Prop} (hself : ∀ O, P O O)
@@ -66,8 +89,12 @@ open RandomCluster
 variable {d M N r n ℓ : ℕ} [NeZero M] [NeZero N] [NeZero r]
   {G : Type*} [CommGroup G] [Finite G] {x₀ : Vertex d M N}
 
-/-- The wired mean bounds the restricted joint mean from below if no chain of
-bad cells reaches the support. -/
+/-- Let the odds be positive, `d ≥ 1` and `2 n + 2 ≤ M, N`. Let `f ≥ 0` be increasing and only
+depend on a set `I` of bonds of the cells within distance `ℓ` of `x₀`, let `A` be increasing, and
+let `B` have no vertex in the cells within distance `n` of `x₀`. Then the mean of `f` with the
+vertices `B` identified, times the probability that `A` holds and that no chain of bad cells from
+distance `n` reaches the cells within distance `ℓ` (`AllFree`), is at most the joint mean of `f` and
+`A`. -/
 theorem wired_mul_good_le {a : Bond d M (N * r) → ℝ}
     (ha : ∀ e, 0 < a e) (hd : 1 ≤ d) (hM : 2 * n + 2 ≤ M) (hN : 2 * n + 2 ≤ N)
     {B : Finset (Vertex d M (N * r))}
@@ -116,8 +143,13 @@ variable {K : Type*} [CommGroup K] [Fintype K]
 
 local notation "E" => Bond 2 M (M * r)
 
-/-- On the phase incompatible with the twist, the wired mean in the outer box is
-a lower bound for increasing local means, with the mixed-event error. -/
+/-- Let `a, b, q > 0`, and let `0 ≤ f ≤ 1` be increasing and only depend on a set `I ⊆ J` of bonds
+of the cells within distance `ℓ` of `x`, where the vertices outside the box `J` are not in cells
+within distance `m + ℓ + 1` of `x`, and let `2 n < M` and `2 (m + ℓ + 1) + 2 ≤ M`. Let `A` be the
+event that the open bonds do not allow the twist `(γ, k)`. Then the wired mean of `f` in `J` times
+`P(A)` is at most `E[f; A]` plus the probability that an open cluster reaches the distance `n` and a
+chain of bad cells the distance `m`.
+-/
 theorem wired_le_restrictedMean_twist {γ : Fin 2 → K} {k : K}
     {m : ℕ} (hn : 2 * n < M) (hm : 2 * (m + (ℓ + 1)) + 2 ≤ M)
     {I J : Finset E} (hIJ : I ⊆ J) {x : Vertex 2 M M}
