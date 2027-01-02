@@ -30,7 +30,8 @@ Let `G` be a finite group with `q` elements, on any finite lattice with plaquett
 * `LGT.GroupElement.finrank_le_two`: **if the weight of the chains of bad cells is small as in
   `LGT.EventHistory.ChainBound`, then a space of states with energies below `E₀ + g/2` has dimension
   at most two**, `E₀` the lowest energy. This holds for any connected lattice; the bound on the
-  weight is a hypothesis.
+  weight is a hypothesis. On the square torus it is proved for groups of large order in
+  `LGTLean/Examples/TwoFieldChains.lean`.
 -/
 
 open Finset Matrix
