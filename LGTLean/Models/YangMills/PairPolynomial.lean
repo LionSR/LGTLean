@@ -3,9 +3,8 @@ Copyright (c) 2027 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Models.YangMills.GaugeRemoval
+import LGTLean.Models.YangMills.WaveGauge
 import LGTLean.Models.YangMills.WilsonInsertion
-import LGTLean.Realization.GroupElementGauge
 
 /-!
 # Wilson polynomials with the charges of a static pair
@@ -43,18 +42,6 @@ def HasPairPolynomial (x y : V) (d : E → ℕ) : Prop :=
     ∀ φ ∈ (system Λ (noMatter V D)).physical, ∀ (g : V → G) i j,
         ((system Λ (noMatter V D)).gauge g).val (A i j φ) =
           ∑ a, ∑ b, (D (g x)⁻¹ i a * D (g y) b j) • A a b φ
-
-theorem wave_gauge (g : V → G) (φ : (⨂[ℂ] _ : V, ℂ) ⊗[ℂ] (⨂[ℂ] _ : E, Space D))
-    (u : E → G) :
-    wave (((system Λ (noMatter V D)).gauge g).val φ) u =
-      wave φ (GroupElement.gaugeAct (Λ := Λ) g⁻¹ u) := by
-  have h : GroupElement.gaugeAct (Λ := Λ) g⁻¹ u =
-      fun e ↦ (g (Λ.src e))⁻¹ * u e * g (Λ.dst e) := by
-    funext e
-    rw [GroupElement.gaugeAct, Pi.inv_apply, Pi.inv_apply, inv_inv]
-  rw [h, wave_eq, wave_eq, value_gauge, coe_gauge_matterSystem]
-  congr 1
-  exact LinearMap.congr_fun (PiTensorProduct.map_id (R := ℂ) (s := fun _ : V ↦ ℂ)) _
 
 /-- It suffices to check covariance and nonvanishing of the multipliers. -/
 theorem hasPairPolynomial_of_wave [TopologicalSpace G] [CompactSpace G] [IsTopologicalGroup G]
