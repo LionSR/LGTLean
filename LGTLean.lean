@@ -2654,6 +2654,7 @@ import LGTLean.Models.YangMills.TransverseString
 import LGTLean.Models.YangMills.TwistOperator
 import LGTLean.Models.YangMills.TwoColours
 import LGTLean.Models.YangMills.TwoLegs
+import LGTLean.Models.YangMills.UniqueVacuum
 import LGTLean.Models.YangMills.UnitaryStrongCoupling
 import LGTLean.Models.YangMills.VacuumCorrelation
 import LGTLean.Models.YangMills.VacuumCorrelationCircuit
@@ -2669,6 +2670,7 @@ import LGTLean.Models.YangMills.VertexLegs
 import LGTLean.Models.YangMills.VertexRelabelling
 import LGTLean.Models.YangMills.VertexRotation
 import LGTLean.Models.YangMills.WaveConjugation
+import LGTLean.Models.YangMills.WaveGauge
 import LGTLean.Models.YangMills.WilsonCommutator
 import LGTLean.Models.YangMills.WilsonConjugation
 import LGTLean.Models.YangMills.WilsonElectric
@@ -3580,7 +3582,9 @@ import LGTLean.Net.PolynomialCertificate.WeightedGrid
 import LGTLean.Net.PolynomialFock
 import LGTLean.Net.PositiveEigenvector
 import LGTLean.Net.PositiveExpansion
+import LGTLean.Net.PositiveGroundState
 import LGTLean.Net.PositiveLower
+import LGTLean.Net.PositivityPreserving
 import LGTLean.Net.PottsCharges
 import LGTLean.Net.PottsClusters
 import LGTLean.Net.PottsCounting
