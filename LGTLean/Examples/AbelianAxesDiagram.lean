@@ -82,8 +82,8 @@ theorem HasOneLevel.of_mul {L : ℕ} [NeZero L] {a b J h g r : ℝ} (hr : 0 < r)
 theorem HasOneLevel.of_dual {L : ℕ} [NeZero L] {a b J h g : ℝ}
     (H : HasOneLevel (Dual G) L h J b a g) : HasOneLevel G L a b J h g := by
   refine HasOneLevelGap.map H (fourierEquiv G L).symm fun f ↦ (fourierEquiv G L).injective ?_
-  rw [twoFieldEnd_apply, twoFieldEnd_apply, fourier_twoFieldOperator, LinearEquiv.apply_symm_apply,
-    LinearEquiv.apply_symm_apply]
+  rw [twoFieldEnd_apply, twoFieldEnd_apply, fourierEquiv_apply, fourier_twoFieldOperator,
+    ← fourierEquiv_apply, LinearEquiv.apply_symm_apply, LinearEquiv.apply_symm_apply]
 
 /-! ### Above the critical coupling -/
 
