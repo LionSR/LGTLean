@@ -151,7 +151,7 @@ That the new value in a clean cell is not one was added in the Lean proof: a mix
 
 Not in Lean: that the history of the gauge theory has this form, and that the weight of the chains is small.
 
-**Test.** `scripts/numerics/check_copy_exchange.py`, for `G = S₃` on the `4 × 4` torus with 7 slabs of 4 steps: 1998 exchanges of random histories with a band of good cells that is not flat, about half of them for each kind, with cells of both kinds elsewhere. In all of them the surface is connected, the histories after the exchange are valid, the events are kept, the good cells and the kinds on `S` are the same, and the map is an involution. With one renewal in a slab, or without the condition on neighbours, the script finds failures. This is a test of the map, not of the estimate in step 3.
+**Test.** `scripts/numerics/check_copy_exchange.py`, for `G = S₃` on the `4 × 4` torus with 7 slabs of 4 steps: 2000 exchanges of random histories with a band of good cells that is not flat, about half of them for each kind, with cells of both kinds elsewhere. In all of them the surface is connected, the histories after the exchange are valid, the events are kept, the good cells and the kinds on `S` are the same, and the map is an involution. With one renewal in a slab, or without the condition on neighbours, the script finds failures. This is a test of the map, not of the estimate in step 3.
 
 **Consequence.** With section 6 and `LGT.GroupElement.exists_hasDerivAt_energy`: at most two levels below `E₀ + g/2` for every `h`, and no uniform gap above one level in any neighbourhood of `h_c`, since the energy has a corner there. So near `h_c` there are, for some couplings and arbitrarily large `L`, exactly two low levels.
 

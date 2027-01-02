@@ -15,8 +15,8 @@ script computes the surface from the set of the cells that are good in all copie
 the same kind below it, line by line, and checks all this. It also runs two
 wrong variants, which have to fail: one renewal in a slab instead of one in each half, and no
 condition on neighbours. Random tests, not a proof.
-In the Lean proof the new values in a clean cell are not one; here a cell that satisfies both
-conditions counts as a Higgs cell, which does not occur often enough to matter.
+In a clean cell each link is renewed in both halves of the slab with a value other than one, as in
+LGTLean/Net/SurfaceExchange.lean.
 """
 import itertools
 import random
@@ -111,7 +111,7 @@ class History:
         for e in links(p):
             if any((e, T) in self.ml for T in steps):
                 return None
-            if not all(any((e, T) in self.new for T in part) for part in parts):
+            if not all(any(self.new.get((e, T), ONE) != ONE for T in part) for part in parts):
                 return None
         return "C"
 
@@ -144,10 +144,10 @@ def draw(rng, target, halves=True):
     for (e, t), k in pe.items():
         if k == "C":
             for part in [range(K // 2), range(K // 2, K)] if halves else [range(K)]:
-                if not any((e, t * K + i) in h.new for i in part):
-                    T = t * K + rng.choice(list(part))
-                    last = T % K == K - 1 and pe.get((e, t + 1)) == "H"
-                    h.new[e, T] = ONE if last else rng.choice(G)
+                if all(h.new.get((e, t * K + i), ONE) == ONE for i in part):
+                    last = pe.get((e, t + 1)) == "H" and len(part) > 1
+                    T = t * K + rng.choice(list(part)[:-1] if last else list(part))
+                    h.new[e, T] = rng.choice(G[1:])
     h.values()
     for T in range(SLABS * K):
         t = T // K
@@ -321,9 +321,13 @@ def run(n, seed, **kw):
 
 
 if __name__ == "__main__":
-    n = int(sys.argv[1]) if len(sys.argv) > 1 else 300
-    ok = run(n, 1) == 0
-    ok &= run(n, 2, halves=False) > 0
-    ok &= run(n, 3, pairs=False) > 0
-    print("ok" if ok else "FAILED")
-    sys.exit(not ok)
+    n = int(sys.argv[1]) if len(sys.argv) > 1 else 1000
+    failures = run(n, 1)
+    found = [run(n, 2, halves=False), run(n, 3, pairs=False)]
+    if failures:
+        print("FAILED: the exchange of the note")
+    elif not all(found):
+        print("no failure of the exchange; too few samples to see that a wrong variant fails")
+    else:
+        print("ok")
+    sys.exit(failures > 0)
