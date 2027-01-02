@@ -21,7 +21,7 @@ be cut off at finitely many labels with a large weight outside
 `LGT.mem_closure_span_of_tendsto_inner`: **such an approximation passes to a limit** in which only
 the scalar products of the vectors converge.
 
-`LGT.abs_norm_sum_sq_sub_le`: the bounds of a frame of almost orthogonal vectors.
+`LGT.linearIndependent_of_norm_sum`: vectors with the bounds of a frame are linearly independent.
 -/
 
 open Filter Topology
@@ -163,59 +163,8 @@ section Bessel
 
 variable {𝓗 : Type*} [NormedAddCommGroup 𝓗] [InnerProductSpace ℂ 𝓗]
 
-/-- **Almost orthogonal vectors.** If `⟨x_i, x_j⟩` is `z δ_{i j}` up to `κ w_{i j}`, with symmetric
-weights and column sums at most `W`, then `‖Σ c_i x_i‖²` is `z Σ |c_i|²` up to `κ W Σ |c_i|²`. -/
-theorem abs_norm_sum_sq_sub_le {J : Type*} [DecidableEq J] {x : J → 𝓗} {z κ W : ℝ} (hκ : 0 ≤ κ)
-    {w : J → J → ℝ} (hw : ∀ i j, 0 ≤ w i j) (hws : ∀ i j, w i j = w j i)
-    (hx : ∀ i j, ‖⟪x i, x j⟫_ℂ - if i = j then (z : ℂ) else 0‖ ≤ κ * w i j) (S : Finset J)
-    (hW : ∀ i, ∑ j ∈ S, w i j ≤ W) (c : J → ℂ) :
-    |‖∑ i ∈ S, c i • x i‖ ^ 2 - z * ∑ i ∈ S, ‖c i‖ ^ 2| ≤ κ * W * ∑ i ∈ S, ‖c i‖ ^ 2 := by
-  have h1 : ((‖∑ i ∈ S, c i • x i‖ ^ 2 - z * ∑ i ∈ S, ‖c i‖ ^ 2 : ℝ) : ℂ) =
-      ∑ i ∈ S, ∑ j ∈ S, starRingEnd ℂ (c i) * c j *
-        (⟪x i, x j⟫_ℂ - if i = j then (z : ℂ) else 0) := by
-    have h2 := inner_self_eq_norm_sq_to_K (𝕜 := ℂ) (∑ i ∈ S, c i • x i)
-    push_cast
-    refine (congrArg₂ (· - ·) h2.symm rfl).trans ?_
-    simp only [sum_inner, inner_sum, inner_smul_left, inner_smul_right, mul_sub,
-      Finset.sum_sub_distrib, mul_ite, mul_zero, Finset.sum_ite_eq]
-    congr 1
-    · rw [Finset.sum_comm]
-      refine Finset.sum_congr rfl fun i _ ↦ ?_
-      rw [Finset.mul_sum]
-      exact Finset.sum_congr rfl fun j _ ↦ by ring
-    · rw [Finset.mul_sum]
-      refine Finset.sum_congr rfl fun i hi ↦ ?_
-      rw [ite_eq_left hi, Complex.conj_mul']
-      ring
-  rw [← Real.norm_eq_abs, ← Complex.norm_real, h1]
-  have h3 : ∀ i j, ‖starRingEnd ℂ (c i) * c j * (⟪x i, x j⟫_ℂ - if i = j then (z : ℂ) else 0)‖ ≤
-      κ / 2 * (w i j * ‖c i‖ ^ 2) + κ / 2 * (w i j * ‖c j‖ ^ 2) := fun i j ↦ by
-    rw [norm_mul, norm_mul, RCLike.norm_conj]
-    calc _ ≤ ‖c i‖ * ‖c j‖ * (κ * w i j) := by gcongr; exact hx i j
-      _ = κ * w i j * (‖c i‖ * ‖c j‖) := by ring
-      _ ≤ κ * w i j * ((‖c i‖ ^ 2 + ‖c j‖ ^ 2) / 2) :=
-          mul_le_mul_of_nonneg_left (by nlinarith [sq_nonneg (‖c i‖ - ‖c j‖)])
-            (mul_nonneg hκ (hw i j))
-      _ = _ := by ring
-  have h4 : ∑ i ∈ S, ∑ j ∈ S, w i j * ‖c i‖ ^ 2 ≤ W * ∑ i ∈ S, ‖c i‖ ^ 2 := by
-    rw [Finset.mul_sum]
-    refine Finset.sum_le_sum fun i _ ↦ ?_
-    rw [← Finset.sum_mul]
-    exact mul_le_mul_of_nonneg_right (hW i) (sq_nonneg _)
-  have h5 : ∑ i ∈ S, ∑ j ∈ S, w i j * ‖c j‖ ^ 2 = ∑ i ∈ S, ∑ j ∈ S, w i j * ‖c i‖ ^ 2 := by
-    rw [Finset.sum_comm]
-    exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ by rw [hws]
-  calc _ ≤ ∑ i ∈ S, ∑ j ∈ S, (κ / 2 * (w i j * ‖c i‖ ^ 2) + κ / 2 * (w i j * ‖c j‖ ^ 2)) :=
-        (norm_sum_le _ _).trans (Finset.sum_le_sum fun i _ ↦ (norm_sum_le _ _).trans
-          (Finset.sum_le_sum fun j _ ↦ h3 i j))
-    _ = κ * ∑ i ∈ S, ∑ j ∈ S, w i j * ‖c i‖ ^ 2 := by
-        simp only [Finset.sum_add_distrib, ← Finset.mul_sum]
-        rw [h5]
-        ring
-    _ ≤ κ * (W * ∑ i ∈ S, ‖c i‖ ^ 2) := mul_le_mul_of_nonneg_left h4 hκ
-    _ = _ := by ring
-
-/-- Vectors with such bounds are linearly independent. -/
+/-- **Vectors with the bounds of a frame for finite sums** are linearly independent
+(`LGT.abs_norm_sum_sq_sub_le` gives such bounds). -/
 theorem linearIndependent_of_norm_sum {J : Type*} {x : J → 𝓗} {z W : ℝ} (hW : W < z)
     (h : ∀ (S : Finset J) (c : J → ℂ),
       |‖∑ i ∈ S, c i • x i‖ ^ 2 - z * ∑ i ∈ S, ‖c i‖ ^ 2| ≤ W * ∑ i ∈ S, ‖c i‖ ^ 2) :

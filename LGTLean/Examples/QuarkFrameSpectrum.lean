@@ -5,6 +5,7 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Examples.QuarkFrameSequence
 import LGTLean.Reduction.LimitBand
+import LGTLean.Reduction.WavePacket
 
 /-!
 # The band of quarks at half filling in infinite volume is spanned by the states of one hop
@@ -21,9 +22,8 @@ place. Let `ω` be the limit of the ground states of the tori
 * `LGT.YangMills.MatterSites.IsQuarkSector.IsLimitState.hasFrameSpectrum`: **the limit state has
   this property**, if the bands of all tori have a frame by the states of one hop
   (`LGT.YangMills.MatterSites.HasHopFrame`).
-* `LGT.YangMills.MatterSites.IsQuarkSector.HasFrameSpectrum.exists_bounds`,
-  `LGT.YangMills.MatterSites.IsQuarkSector.HasFrameSpectrum.not_finiteDimensional`: the bounds of
-  the frame, and **the band has an infinite dimension**.
+* `LGT.YangMills.MatterSites.IsQuarkSector.HasFrameSpectrum.hasFrame`: the vectors are linearly
+  independent, with the bounds of a frame, and **the band has an infinite dimension**.
 -/
 
 open Filter ManyBody MeasureTheory LGT.FluxTail LGT.LocalCutoff LGT.PatternGap LGT.ProductVacuum
@@ -359,50 +359,56 @@ theorem sum_links_exp_cubeNorm_le (S : Finset ((Fin d → ZMod 0) × Fin d))
 variable {H} {hβ : ∀ p, ‖β p‖ ≤ θ} {ht : ∀ l, ‖t l‖ ≤ θ}
   {ω : starQuasiLocal (H.isCommutantNet (r := r)) →ₚ[ℂ] ℂ} {ε : ℝ}
 
-/-- **The bounds of the frame.** The vectors `P h_l Ω` of
-`LGT.YangMills.MatterSites.IsQuarkSector.HasFrameSpectrum` satisfy
-`|‖Σ a_l P h_l Ω‖² - z Σ |a_l|²| ≤ ε S Σ |a_l|²`, where `S` is the sum of `e^{-|l| / 8}` over the
-links (`LGT.YangMills.MatterSites.linkMass`) and `n / 4 ≤ z ≤ n`. -/
-theorem HasFrameSpectrum.exists_bounds (h : H.HasFrameSpectrum c hr hβ ht ω lam δ γ ε)
-    (hε : 0 ≤ ε) :
-    ∃ (hω : IsStateFlow ω fun s ↦ (StarAlgHom.ofClass (limitDynamics H.isCommutantNet
-        (H.isUniform_infiniteInteraction hr β t hβ ht) (H.hasLocalParts c).isOnSite s) :
-          starQuasiLocal (H.isCommutantNet (r := r)) →⋆ₐ[ℂ] _).toAlgHom.toLinearMap)
-      (M : Submodule ℂ ω.GNS) (_ : M.HasOrthogonalProjection) (z : ℝ),
-      IsBandSubspace hω.unitaryFlow M lam δ γ ∧
-      (Submodule.span ℂ (Set.range fun l ↦
-        M.starProjection (gnsVector ω (H.hopElement hr l)))).topologicalClosure = M ∧
-      (Fintype.card n : ℝ) / 4 ≤ z ∧ z ≤ Fintype.card n ∧
-      ∀ (S : Finset ((Fin d → ZMod 0) × Fin d)) (a : (Fin d → ZMod 0) × Fin d → ℂ),
-        |‖∑ l ∈ S, a l • M.starProjection (gnsVector ω (H.hopElement hr l))‖ ^ 2 -
-          z * ∑ l ∈ S, ‖a l‖ ^ 2| ≤ ε * linkMass d * ∑ l ∈ S, ‖a l‖ ^ 2 := by
-  obtain ⟨hω, M, hM, z, h1, h2, h3, h4, h5⟩ := h
-  refine ⟨hω, M, hM, z, h1, h2, h3, h4, fun S a ↦ ?_⟩
-  refine abs_norm_sum_sq_sub_le (x := fun l ↦ M.starProjection (gnsVector ω (H.hopElement hr l)))
-    hε (fun _ _ ↦ (Real.exp_pos _).le) (fun l l' ↦ ?_) h5 S
-      (sum_links_exp_cubeNorm_le S) a
-  rw [← cubeNorm_neg, neg_sub]
+variable (H) in
+/-- **A frame of the band in infinite volume.** The generator of the dynamics in the Hilbert space
+of `ω` has a spectral subspace `M` for the interval `[λ - δ, λ + δ]`, and the rest of its spectrum
+is in `{0} ∪ [γ, ∞)`. Let `P` be the projection on `M`, `h_l` the hop along the link `l` and `Ω` the
+vacuum. The vectors `P h_l Ω`, one for each link, have the closed span `M` and are linearly
+independent, `|‖Σ a_l P h_l Ω‖² - z Σ |a_l|²| ≤ ε Σ |a_l|²` for finite sums, where
+`n / 4 ≤ z ≤ n`, and **`M` has an infinite dimension**. -/
+def HasFrame (hβ : ∀ p, ‖β p‖ ≤ θ) (ht : ∀ l, ‖t l‖ ≤ θ)
+    (ω : starQuasiLocal (H.isCommutantNet (r := r)) →ₚ[ℂ] ℂ) (lam δ γ ε : ℝ) : Prop :=
+  ∃ (hω : IsStateFlow ω fun s ↦ (StarAlgHom.ofClass (limitDynamics H.isCommutantNet
+      (H.isUniform_infiniteInteraction hr β t hβ ht) (H.hasLocalParts c).isOnSite s) :
+        starQuasiLocal (H.isCommutantNet (r := r)) →⋆ₐ[ℂ] _).toAlgHom.toLinearMap)
+    (M : Submodule ℂ ω.GNS) (_ : M.HasOrthogonalProjection) (z : ℝ),
+    IsBandSubspace hω.unitaryFlow M lam δ γ ∧
+    (Submodule.span ℂ (Set.range fun l ↦
+      M.starProjection (gnsVector ω (H.hopElement hr l)))).topologicalClosure = M ∧
+    LinearIndependent ℂ (fun l ↦ M.starProjection (gnsVector ω (H.hopElement hr l))) ∧
+    (Fintype.card n : ℝ) / 4 ≤ z ∧ z ≤ Fintype.card n ∧
+    (∀ (S : Finset ((Fin d → ZMod 0) × Fin d)) (a : (Fin d → ZMod 0) × Fin d → ℂ),
+      |‖∑ l ∈ S, a l • M.starProjection (gnsVector ω (H.hopElement hr l))‖ ^ 2 -
+        z * ∑ l ∈ S, ‖a l‖ ^ 2| ≤ ε * ∑ l ∈ S, ‖a l‖ ^ 2) ∧
+    ¬FiniteDimensional ℂ M
 
-/-- **The band in infinite volume has an infinite dimension**, and the vectors `P h_l Ω`, one for
-each link, are linearly independent, if the constants are small. -/
-theorem HasFrameSpectrum.not_finiteDimensional (h : H.HasFrameSpectrum c hr hβ ht ω lam δ γ ε)
-    (hε : 0 ≤ ε) (hd : 0 < d) (hs : ε * linkMass d < (Fintype.card n : ℝ) / 4) :
-    ∃ (hω : IsStateFlow ω fun s ↦ (StarAlgHom.ofClass (limitDynamics H.isCommutantNet
-        (H.isUniform_infiniteInteraction hr β t hβ ht) (H.hasLocalParts c).isOnSite s) :
-          starQuasiLocal (H.isCommutantNet (r := r)) →⋆ₐ[ℂ] _).toAlgHom.toLinearMap)
-      (M : Submodule ℂ ω.GNS) (_ : M.HasOrthogonalProjection),
-      IsBandSubspace hω.unitaryFlow M lam δ γ ∧
-      (Submodule.span ℂ (Set.range fun l ↦
-        M.starProjection (gnsVector ω (H.hopElement hr l)))).topologicalClosure = M ∧
-      LinearIndependent ℂ (fun l ↦ M.starProjection (gnsVector ω (H.hopElement hr l))) ∧
-      ¬FiniteDimensional ℂ M := by
-  obtain ⟨hω, M, hM, z, h1, h2, h3, -, h5⟩ := h.exists_bounds c hr hε
+/-- **The bounds of the frame.** Almost orthogonality up to `ε e^{-|l - l'| / 8}` gives a frame, if
+`ε S ≤ ε' < n / 4`, where `S` is the sum of `e^{-|l| / 8}` over the links
+(`LGT.YangMills.MatterSites.IsQuarkSector.linkMass`). -/
+theorem HasFrameSpectrum.hasFrame (h : H.HasFrameSpectrum c hr hβ ht ω lam δ γ ε) (hε : 0 ≤ ε)
+    (hd : 0 < d) {ε' : ℝ} (hε' : ε * linkMass d ≤ ε') (hs : ε' < (Fintype.card n : ℝ) / 4) :
+    H.HasFrame c hr hβ ht ω lam δ γ ε' := by
+  obtain ⟨hω, M, hM, z, h1, h2, h3, h4, h5⟩ := h
+  have h6 : ∀ (S : Finset ((Fin d → ZMod 0) × Fin d)) (a : (Fin d → ZMod 0) × Fin d → ℂ),
+      |‖∑ l ∈ S, a l • M.starProjection (gnsVector ω (H.hopElement hr l))‖ ^ 2 -
+        z * ∑ l ∈ S, ‖a l‖ ^ 2| ≤ ε' * ∑ l ∈ S, ‖a l‖ ^ 2 := fun S a ↦ by
+    classical
+    rw [← Finset.sum_coe_sort S fun l ↦ a l • M.starProjection (gnsVector ω (H.hopElement hr l)),
+      ← Finset.sum_coe_sort S fun l ↦ ‖a l‖ ^ 2]
+    refine abs_norm_sum_sq_sub_le (I := S)
+      (g := fun l ↦ M.starProjection (gnsVector ω (H.hopElement hr l.val)))
+      (k := fun l l' ↦ ε * Real.exp (-(cubeNorm (l'.val.1 - l.val.1) / 8 : ℝ)))
+      (fun l l' ↦ ?_) (fun l l' ↦ by rw [← cubeNorm_neg, neg_sub]) (fun l ↦ ?_) fun l ↦ a l.val
+    · simpa only [Subtype.ext_iff] using h5 l.val l'.val
+    · rw [← Finset.mul_sum, Finset.sum_coe_sort S fun l' ↦
+        Real.exp (-(cubeNorm (l'.1 - l.val.1) / 8 : ℝ))]
+      exact (mul_le_mul_of_nonneg_left (sum_links_exp_cubeNorm_le S l.val) hε).trans hε'
   have : Nonempty (Fin d) := ⟨⟨0, hd⟩⟩
   have h9 : Infinite (Fin d → ZMod 0) :=
     Infinite.of_injective (fun (z : ℤ) (_ : Fin d) ↦ (show ZMod 0 from z)) fun z z' hz ↦
       congrFun hz ⟨0, hd⟩
-  have h6 := linearIndependent_of_norm_sum (hs.trans_le h3) h5
-  exact ⟨hω, M, hM, h1, h2, h6, not_finiteDimensional_of_linearIndependent h6 fun _ ↦
+  have h7 := linearIndependent_of_norm_sum (hs.trans_le h3) h6
+  exact ⟨hω, M, hM, z, h1, h2, h7, h3, h4, h6, not_finiteDimensional_of_linearIndependent h7 fun _ ↦
     M.starProjection_apply_mem _⟩
 
 end IsQuarkSector

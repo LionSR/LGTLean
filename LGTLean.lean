@@ -609,6 +609,7 @@ import LGTLean.Examples.LoopMethodSeries
 import LGTLean.Examples.LoopMethodSpectrum
 import LGTLean.Examples.LoopMethodTorus
 import LGTLean.Examples.LoopMethodUniform
+import LGTLean.Examples.LowOperators
 import LGTLean.Examples.MPS.ClebschGordan
 import LGTLean.Examples.MPS.D10
 import LGTLean.Examples.MPS.GlobalSymmCounterexample
@@ -643,6 +644,8 @@ import LGTLean.Examples.MatterReflections
 import LGTLean.Examples.MesonBand
 import LGTLean.Examples.MesonEnergies
 import LGTLean.Examples.MesonFlatBand
+import LGTLean.Examples.MesonFrame
+import LGTLean.Examples.MesonFrameSpectrum
 import LGTLean.Examples.MesonGap
 import LGTLean.Examples.MesonHopping
 import LGTLean.Examples.MesonLabels
@@ -4946,6 +4949,7 @@ import LGTLean.Reduction.ProductVacuum.Expectation
 import LGTLean.Reduction.ProductVacuum.FermionMatrixNet
 import LGTLean.Reduction.ProductVacuum.FermionNet
 import LGTLean.Reduction.ProductVacuum.FermionNetDynamics
+import LGTLean.Reduction.ProductVacuum.FermionNetOrder
 import LGTLean.Reduction.ProductVacuum.FermionOperatorEntropy
 import LGTLean.Reduction.ProductVacuum.FermionicCut
 import LGTLean.Reduction.ProductVacuum.FillingBound

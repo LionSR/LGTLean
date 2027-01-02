@@ -406,6 +406,16 @@ theorem HasCreatedStates.mono {𝔼 κ B ι : Type*} [Fintype 𝔼] [DecidableEq
     (H X hX hX' T hT hTs hTm α hα hc i).trans ?_⟩
   gcongr
 
+/-- The same states, for a smaller bound of the operators. -/
+theorem HasCreatedStates.mono_norm {𝔼 κ B ι : Type*} [Fintype 𝔼] [DecidableEq 𝔼] [Fintype B]
+    {h : B → (𝔼 → κ) → ℝ} {I : B → Finset 𝔼} {J : ℝ} {𝒮 : Set (Finset 𝔼)}
+    {𝒞 : Finset 𝔼 → Submodule ℂ (ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ)} {κ₀ a K m m' : ℝ} {p : 𝔼 → κ}
+    {u Φ : ι → ConfigL2 𝔼 κ} {A : ι → Finset 𝔼} {Ω : ConfigL2 𝔼 κ}
+    (hc : HasCreatedStates h I J 𝒮 𝒞 κ₀ a K m p u Φ A Ω) (hm : m' ≤ m) :
+    HasCreatedStates h I J 𝒮 𝒞 κ₀ a K m' p u Φ A Ω := by
+  obtain ⟨ζ, h1, h2, H⟩ := hc
+  exact ⟨ζ, h1, h2, fun X hX hX' T hT hTs hTm ↦ H X hX hX' T hT hTs (hTm.trans hm)⟩
+
 /-- **The frame of a band without a first order.** The matrix elements of the Hamiltonian `k` of the
 band are those of a number, up to the second order, and the second order is
 `LGT.PatternGap.secondForm`, up to the third. -/
@@ -534,6 +544,16 @@ theorem exists_silent_frame {κ₀ : ℝ} (hκ : 0 < κ₀) {y δ : ℝ} (hy : 0
   calc _ = (K₀ + C₂ * ((y + 1) * Λ ^ 2)) * (J * a ^ 2) * bandDecay 𝒮 κ₀ A i j := by ring
     _ ≤ _ := by linarith
 
+/-- A statement without the choice, taken out of the choice. -/
+private theorem and_forall_of_forall_exists {α β : Type*} {P : α → β → Prop} {A : Prop}
+    {Q : ℝ → α → β → Prop} (h : ∀ m : ℝ, 0 ≤ m → ∃ x y, P x y ∧ A ∧ Q m x y) :
+    A ∧ ∀ m : ℝ, 0 ≤ m → ∃ x y, P x y ∧ Q m x y := by
+  refine ⟨?_, fun m hm ↦ ?_⟩
+  · obtain ⟨-, -, -, h1, -⟩ := h 0 le_rfl
+    exact h1
+  · obtain ⟨x, y, h1, -, h2⟩ := h m hm
+    exact ⟨x, y, h1, h2⟩
+
 /-- **An isolated band without a first order.** Let `V` be a local interaction of the size `a` above
 the pattern `p`, on the subspace `F` (`LGT.PatternGap.IsLocalInteraction`). Let `d'` tend to
 infinity and agree with `H₀ = ∑_b h_b` on a set of configurations that supports the functions in
@@ -545,11 +565,11 @@ none in the state `1_p`. For `a ≤ a₁` there is an isolated band
 `|E_k - E_0 - J y| ≤ K J a²` for `k = 1, …, m`. The matrix of `H` in the band is `E_0 + J y` up to
 elements of the size `K J a²` with an exponential decay, and these are the second order
 `LGT.PatternGap.secondForm` up to `K J a³`. The numbers `a₁` and `K` depend on `κ₀`,
-`y`, `g`, `δ` and `S` only. -/
+`y`, `g`, `δ` and `S` only. The eigenvectors do not depend on the bound `m₀` of the local operators,
+but the frame `Φ` may. -/
 theorem exists_band_of_first_order_eq_zero {κ₀ : ℝ} (hκ : 0 < κ₀) {y g δ S : ℝ} (hy : 0 < y)
     (hg : 0 < g) (hδ : 0 < δ) (hS : 0 ≤ S) :
-    ∃ a₁ K : ℝ, 0 < a₁ ∧ 0 < K ∧ ∀ m₀ : ℝ, 0 ≤ m₀ →
-      ∀ {𝔼 κ B : Type*} [Fintype 𝔼] [DecidableEq 𝔼]
+    ∃ a₁ K : ℝ, 0 < a₁ ∧ 0 < K ∧ ∀ {𝔼 κ B : Type*} [Fintype 𝔼] [DecidableEq 𝔼]
       [Fintype B] {h : B → (𝔼 → κ) → ℝ} {I : B → Finset 𝔼} {J : ℝ} {𝒮 : Set (Finset 𝔼)}
       {𝒞 : Finset 𝔼 → Submodule ℂ (ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ)}
       {V : Finset 𝔼 → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ} {v : Finset 𝔼 → ℝ} {a : ℝ} {p : 𝔼 → κ}
@@ -560,11 +580,11 @@ theorem exists_band_of_first_order_eq_zero {κ₀ : ℝ} (hκ : 0 < κ₀) {y g 
       ∀ {ι : Type*} [Fintype ι] [DecidableEq ι] {m : ℕ} {u : ι → ConfigL2 𝔼 κ} {A : ι → Finset 𝔼},
       Fintype.card ι = m → IsUnperturbedBand F (fun x ↦ ∑ b, h b x) p u (J * y) (J * (y + g)) →
       IsSilent (∑ X, V X) p u A → (∀ i, ∑ j, bandDecay 𝒮 κ₀ A i j ≤ S) →
-      ∃ (Ψ : Fin (m + 1) → ConfigL2 𝔼 κ) (E : Fin (m + 1) → ℝ) (Φ : ι → ConfigL2 𝔼 κ)
-        (t : Matrix ι ι ℂ),
+      ∃ (Ψ : Fin (m + 1) → ConfigL2 𝔼 κ) (E : Fin (m + 1) → ℝ),
+        (∀ k, k ≠ 0 → |E k - (E 0 + J * y)| ≤ K * (J * a ^ 2)) ∧ ∀ m₀ : ℝ, 0 ≤ m₀ →
+        ∃ (Φ : ι → ConfigL2 𝔼 κ) (t : Matrix ι ι ℂ),
         IsIsolatedBand F (fun x ↦ ∑ b, h b x) (∑ X, V X) Ψ E Φ t
           (E 0 + (1 - K * a) * (J * (y + g))) ∧
-        (∀ k, k ≠ 0 → |E k - (E 0 + J * y)| ≤ K * (J * a ^ 2)) ∧
         ((∀ x, (∀ b, h b x = 0) → x = p) →
           HasCreatedStates h I J 𝒮 𝒞 κ₀ a K m₀ p u Φ A (Ψ 0)) ∧
         ∀ i j, ‖t i j - if i = j then ((E 0 + J * y : ℝ) : ℂ) else 0‖ ≤
@@ -581,7 +601,7 @@ theorem exists_band_of_first_order_eq_zero {κ₀ : ℝ} (hκ : 0 < κ₀) {y g 
   set K : ℝ := K₂ * (S + 1) + C' with hK
   refine ⟨min (min a₂ a₀') (min 1 (min y g / (2 * (1 + 4 * (y + 1) * C + C' * (y + g))))), K,
     by positivity, by positivity, ?_⟩
-  intro m₀ hm₀ 𝔼 κ B _ _ _ h I J 𝒮 𝒞 V v a p F d' Sc hV ha hd' hdd hFS hgap ι _ _ m u A
+  intro 𝔼 κ B _ _ _ h I J 𝒮 𝒞 V v a p F d' Sc hV ha hd' hdd hFS hgap ι _ _ m u A
     hm hu hA hsum
   have hJ := hV.pos
   have ha0 := hV.size_pos
@@ -589,7 +609,7 @@ theorem exists_band_of_first_order_eq_zero {κ₀ : ℝ} (hκ : 0 < κ₀) {y g 
   have hal' : a ≤ a₀' := ha.trans ((min_le_left _ _).trans (min_le_right _ _))
   obtain ⟨n1, n2, n3⟩ := silent_band_bounds hy hg hJ hC hC' ha0 ha1
     (ha.trans ((min_le_right _ _).trans (min_le_right _ _)))
-  obtain ⟨Z, k, E₁, hZ, hk, hZF, hkF, hH, hE₁, hkn, hcr, hks⟩ :=
+  have HZ := fun m₀ hm₀ ↦
     H m₀ hm₀ hV (ha.trans ((min_le_left _ _).trans (min_le_left _ _))) ha1 hgap hu hA
   have hlev := fun k ↦ H' hJ hV.eq_zero_or_le hV.nonempty hV.isPatternSpace hV.bounded
     hV.isSelfAdjoint hV.weight ha0.le hal' hV.vacuum hV.isClosed hu.vacuum_mem hV.apply_mem k
@@ -636,6 +656,8 @@ theorem exists_band_of_first_order_eq_zero {κ₀ : ℝ} (hκ : 0 < κ₀) {y g 
     change level _ _ _ 0 + _ ≤ _
     linarith
   -- the frame
+  refine ⟨Ψ, E, and_forall_of_forall_exists fun m₀ hm₀ ↦ ?_⟩
+  obtain ⟨Z, k, E₁, hZ, hk, hZF, hkF, hH, hE₁, hkn, hcr, hks⟩ := HZ m₀ hm₀
   set Q := bandCut d (J * y) with hQ
   have hQu : ∀ i, Q (u i) = u i := fun i ↦ lp.ext (funext fun x ↦ by
     rw [hQ, bandCut_apply]
@@ -710,7 +732,7 @@ theorem exists_band_of_first_order_eq_zero {κ₀ : ℝ} (hκ : 0 < κ₀) {y g 
   have hK₂K : K₂ ≤ K := by
     rw [hK]
     nlinarith
-  refine ⟨Ψ, E, fun i ↦ Z (u i), _,
+  refine ⟨fun i ↦ Z (u i), _,
     { mem := hΨF
       orthonormal := hΨ
       eigen := hΨE

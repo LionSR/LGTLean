@@ -351,7 +351,7 @@ theorem norm_overlap_cube_le (hη : 0 ≤ η) {l l' : (Fin d → ZMod 0) × Fin 
     have h5 : (cubeNorm (l'.1 - l.1) : ℝ) ≤
         (hypercubicNeighbours L d).dist (castLink L l).1 (castLink L l').1 := by exact_mod_cast h4
     linarith
-  · have hS : 0 ≤ linkMass d := mul_nonneg (Nat.cast_nonneg d) (cubeMass_pos d (by norm_num)).le
+  · have hS : 0 ≤ linkMass d := linkMass_nonneg d
     positivity
 
 end Torus

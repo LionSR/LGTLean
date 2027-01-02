@@ -3,7 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Examples.MesonBand
+import LGTLean.Examples.MesonFrame
 import LGTLean.Examples.QuarkBandSpectrum
 
 /-!
@@ -17,7 +17,7 @@ electric energy, and may depend on the place.
 
 * `LGT.YangMills.IsMesonLink.exists_isQuarkSector`: the gap of the ground state on the neutral
   gauge-invariant states is at least **`(2 ρ + C_F) a - K θ² / a`**, for all tori of even period,
-  with the band of the mesons above it.
+  with the band of the mesons above it and its frame (`LGT.YangMills.MatterSites.HasHopFrame`).
 * `LGT.YangMills.exists_meson_limitState`: in every dimension `D ≥ 1` **the ground states of the
   tori of even period converge to one state of the infinite lattice**, without the choice of a
   subsequence, on the gauge-invariant local operators that conserve the number of quarks. The error
@@ -115,23 +115,6 @@ variable {N : ℕ} [MeasurableSpace (specialUnitaryGroup (Fin N) ℂ)]
   {κ : Type} {b : Module.Basis κ ℂ (Space (specialUnitaryHom (Fin N)))} {ev : κ → ℝ} {o : κ}
   {u₀ : κ → ℝ} {f : κ → ℕ}
 
-omit [MeasurableSpace (specialUnitaryGroup (Fin N) ℂ)]
-  [BorelSpace (specialUnitaryGroup (Fin N) ℂ)] in
-/-- The energies of the sites have the sum of the energies of quarks, holes, flux and idle
-factors. -/
-theorem sum_siteEnergies_eq_quarkHoleTotal {L D : ℕ} [NeZero L] (s : (Fin D → ZMod L) → Bool)
-    (ρ a : ℝ) (x : (Fin D → ZMod L) × Fin D ⊕ (Fin D → ZMod L) → κ × Finset (Fin N)) :
-    ∑ c, siteEnergies o (fun k ↦ a * ev k) s (ρ * a) (a * idleNumber N ρ) c (x c) =
-      quarkHoleTotal N ev o u₀ s ρ a x := by
-  classical
-  rw [quarkHoleTotal, sum_quarkHoleEnergy (ev := ev) (a₀ := a) fun e k ↦ by
-    simp only [MatterSites.splitEnergy, Bool.false_eq_true, ite_false, ite_true]; ring]
-  simp only [Fintype.sum_sum_type, siteEnergies, Sum.elim_inl, Sum.elim_inr, idleValue_inl_eq_one,
-    idleValue_inr_eq_one, Finset.sum_add_distrib]
-  have h1 : ∀ p q r s : ℝ, p + q + (r + s) = p + (r + (q + s)) := fun p q r s ↦ by ring
-  refine (h1 _ _ _ _).trans ?_
-  congr!
-
 variable [μ.IsMulLeftInvariant] [DecidableEq ι]
 
 /-- **The gap of `SU(N)` with heavy quarks at half filling**, for all tori of even period and all
@@ -147,46 +130,38 @@ theorem IsMesonLink.exists_isQuarkSector (hN : 2 ≤ N) (hT : IsColourBasis T)
         ((2 * ρ + fundamentalCasimir (Fin N)) * a - K * (θ ^ 2 / a)) ∧
       HasHopBand b D o (fun k ↦ a * ev k) (ρ * a) (a * idleNumber N ρ) θ
         ((2 * ρ + fundamentalCasimir (Fin N)) * a) (K * (θ ^ 2 / a))
-        ((2 * ρ + fundamentalCasimir (Fin N)) * a + g * a) (1 / 4) := by
+        ((2 * ρ + fundamentalCasimir (Fin N)) * a + g * a) (1 / 4) ∧
+      K * (θ / a) * (IsQuarkSector.linkMass D + 1) ≤ 1 / 10 ∧
+      ∃ C : ℕ → ℝ → ℝ → ℝ, (∀ q M' m₀, 0 ≤ C q M' m₀) ∧
+        HasHopFrame b D o (fun k ↦ a * ev k) (ρ * a) (a * idleNumber N ρ) θ
+          ((2 * ρ + fundamentalCasimir (Fin N)) * a) (K * (θ ^ 2 / a))
+          ((2 * ρ + fundamentalCasimir (Fin N)) * a + g * a) (K * (θ / a)) C := by
   classical
   have : NeZero N := ⟨by omega⟩
   have : Nontrivial (Fin N) := Fin.nontrivial_iff_two_le.2 hN
   have hρ0 : 0 < ρ := lt_trans (by positivity) hρ
   have hC : 0 < fundamentalCasimir (Fin N) := fundamentalCasimir_pos
   have hU := specialUnitaryHom_mem (n := Fin N)
-  obtain ⟨x₀, K, g, hx₀, hK, hg, H⟩ := hl.exists_band hN hT hD hρ hρ'
+  obtain ⟨x₀', K, g, hx₀', hK, hg, H⟩ := hl.exists_hopFrame hN hT hD hρ hρ'
+  have hS : 0 ≤ IsQuarkSector.linkMass D := IsQuarkSector.linkMass_nonneg D
+  set x₀ := min x₀' (1 / (10 * K * (IsQuarkSector.linkMass D + 1))) with hx₀def
+  have hx₀ : 0 < x₀ := by positivity
   obtain ⟨x₁, hx₁, hx₁₀, hx⟩ := exists_sector_bound hx₀ hK
     (by positivity : 0 < 2 * ρ + fundamentalCasimir (Fin N)) hg N
   refine ⟨x₁, K, g, hx₁, hK, hg, fun {a θ} ha hθ hle ↦ ?_⟩
   obtain ⟨h1, h2, h3, h4⟩ := hx ha hθ hle
   have hY : 0 < (2 * ρ + fundamentalCasimir (Fin N)) * a := by positivity
+  obtain ⟨hband₀, hframe⟩ := H ha hθ (hle.trans (mul_le_mul_of_nonneg_right
+    (hx₁₀.trans (min_le_left _ _)) ha.le))
   have hband : HasHopBand b D o (fun k ↦ a * ev k) (ρ * a) (a * idleNumber N ρ) θ
       ((2 * ρ + fundamentalCasimir (Fin N)) * a) (K * (θ ^ 2 / a))
-      ((2 * ρ + fundamentalCasimir (Fin N)) * a + g * a) (1 / 4) := by
-    intro L _ hL3 hL c r β t hβ ht
-    obtain ⟨-, -, Ψ, E, Φ, t', hI, hE, ⟨ζ, hζ, -, hhop⟩, -⟩ := H hL3 r ha hθ
-      (hle.trans (mul_le_mul_of_nonneg_right hx₁₀ ha.le)) (staggering_dst hL c) hβ ht
-    refine ⟨_, Ψ, E, Φ, t', ?_, fun k ↦ ?_, fun l ↦ ?_⟩
-    · simp only [latticeTerm_eq_quarkTerm]
-      rw [show (fun x ↦ ∑ c', siteEnergies o (fun k ↦ a * ev k) (staggering hL c) (ρ * a)
-        (a * idleNumber N ρ) c' (x c')) = quarkHoleTotal N ev o u₀ (staggering hL c) ρ a from
-          funext fun x ↦ sum_siteEnergies_eq_quarkHoleTotal _ ρ a x, ← add_assoc]
-      exact hI
-    · have h5 := hE k.succ (Fin.succ_ne_zero k)
-      rwa [← sub_sub] at h5
-    · have h5 := hhop l l
-      rw [ite_eq_left rfl, SimpleGraph.dist_self, Nat.cast_zero, zero_div, neg_zero, Real.exp_zero,
-        mul_one] at h5
-      have h6 : 1 / 2 ≤ ‖ζ * ((Real.sqrt N : ℝ) : ℂ)‖ := by
-        rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg (Real.sqrt_nonneg _)]
-        have h7 : 1 ≤ Real.sqrt N := Real.one_le_sqrt.2 (by exact_mod_cast (by omega : 1 ≤ N))
-        nlinarith
-      have h7 := norm_sub_norm_le (ζ * ((Real.sqrt N : ℝ) : ℂ)) ⟪Φ l, unitHop b r l (Ψ 0)⟫_ℂ
-      rw [norm_sub_rev] at h7
-      rw [linkHop, latticeTerm_eq_quarkTerm]
-      change 1 / 4 ≤ ‖⟪Φ l, unitHop b r l (Ψ 0)⟫_ℂ‖
-      linarith
-  refine ⟨h1, h4, ?_, hband⟩
+      ((2 * ρ + fundamentalCasimir (Fin N)) * a + g * a) (1 / 4) := hband₀ h3
+  have hsmall : K * (θ / a) * (IsQuarkSector.linkMass D + 1) ≤ 1 / 10 := by
+    have h5 : θ / a ≤ 1 / (10 * K * (IsQuarkSector.linkMass D + 1)) :=
+      ((div_le_iff₀ ha).2 hle).trans (hx₁₀.trans (min_le_right _ _))
+    rw [le_div_iff₀ (by positivity)] at h5
+    linarith
+  refine ⟨h1, h4, ?_, hband, hsmall, hframe⟩
   exact
     { det := fun g ↦ (Matrix.mem_specialUnitaryGroup_iff.1 g.property).2
       unitary := hU
@@ -259,7 +234,7 @@ theorem exists_meson_limitState {N : ℕ} (hN : 2 ≤ N)
   have : Countable κ := countable_of_finite_levels hl.basis.finite
   have : NeZero N := ⟨by omega⟩
   refine ⟨κ, b, ev, o, f, hl.basis, x₀, K, g, hx₀, hK, hg, fun {a θ} ha hθ hle ↦ ?_⟩
-  obtain ⟨h1, h2, h3, h4⟩ := H ha hθ hle
+  obtain ⟨h1, h2, h3, h4, -⟩ := H ha hθ hle
   have h5 : 0 < K * (θ ^ 2 / a) := by positivity
   have h6 : 0 < g * a := by positivity
   have hN1 : (1 : ℝ) ≤ N := by exact_mod_cast (by omega : 1 ≤ N)

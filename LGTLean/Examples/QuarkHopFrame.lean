@@ -176,6 +176,9 @@ theorem isLowOperator_toTorus {L : ℕ} [NeZero L] (H : IsQuarkSector b d f o e 
 /-- The sum of the decay factors over the links. -/
 def linkMass (d : ℕ) : ℝ := d * cubeMass d (1 / 8)
 
+theorem linkMass_nonneg (d : ℕ) : 0 ≤ linkMass d :=
+  mul_nonneg (Nat.cast_nonneg d) (cubeMass_pos d (by norm_num)).le
+
 theorem sum_links_exp_le {L : ℕ} [NeZero L] [Fact (1 < L)] (x : Fin d → ZMod L) :
     ∑ e' : (Fin d → ZMod L) × Fin d, Real.exp (-((hypercubicNeighbours L d).dist x e'.1 / 8)) ≤
       linkMass d := by
@@ -240,7 +243,7 @@ theorem exists_hop_combination [Nonempty n] (hη : 0 ≤ η)
   have hn : 1 ≤ Real.sqrt (Fintype.card n) :=
     Real.one_le_sqrt.2 (by exact_mod_cast Fintype.card_pos (α := n))
   have hm : 0 < Real.sqrt (Fintype.card n) / 2 := by positivity
-  have hS : 0 ≤ linkMass d := mul_nonneg (Nat.cast_nonneg d) (cubeMass_pos d (by norm_num)).le
+  have hS : 0 ≤ linkMass d := linkMass_nonneg d
   have hA : 2 * (C * linkMass d) / (Real.sqrt (Fintype.card n) / 2) ≤ 4 * (C * linkMass d) := by
     rw [div_le_iff₀ hm]
     nlinarith [mul_nonneg hC hS]
@@ -297,7 +300,7 @@ theorem norm_inner_hop_sub_le (hη : 0 ≤ η) (l l' : (Fin d → ZMod L) × Fin
     (2 * Real.sqrt (Fintype.card n) + η * linkMass d) * η *
       Real.exp (-((hypercubicNeighbours L d).dist l.1 l'.1 / 8)) := by
   classical
-  have hS : 0 ≤ linkMass d := mul_nonneg (Nat.cast_nonneg d) (cubeMass_pos d (by norm_num)).le
+  have hS : 0 ≤ linkMass d := linkMass_nonneg d
   have hn0 := Real.sqrt_nonneg (Fintype.card n : ℝ)
   set X := fun e' l ↦ ⟪Φ e', linkHop b L d r l Ω⟫_ℂ with hX
   set ε := fun e' l ↦ X e' l - if e' = l then z else 0 with hε
