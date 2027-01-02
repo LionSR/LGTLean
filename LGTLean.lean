@@ -429,6 +429,7 @@ import LGTLean.Examples.GlueballWindows
 import LGTLean.Examples.GraphFermionNetwork
 import LGTLean.Examples.GroupChargeEnergy
 import LGTLean.Examples.GroupChargeGap
+import LGTLean.Examples.GroupLattice.Clustering
 import LGTLean.Examples.GroupLattice.LimitStates
 import LGTLean.Examples.GroupLattice.ShiftLattice
 import LGTLean.Examples.GroupLattice.TwoStates
@@ -1934,6 +1935,7 @@ import LGTLean.Models.PureGauge.TreeCircuit
 import LGTLean.Models.PureGauge.TreePacking
 import LGTLean.Models.PureGauge.TreeRegisters
 import LGTLean.Models.PureGauge.TreeSchedule
+import LGTLean.Models.PureGauge.TwoFieldClustering
 import LGTLean.Models.PureGauge.TwoFieldCurvature
 import LGTLean.Models.PureGauge.TwoFieldCut
 import LGTLean.Models.PureGauge.TwoFieldHamiltonian
@@ -3665,6 +3667,7 @@ import LGTLean.Net.PhaseTraceRates
 import LGTLean.Net.PhaseTransport
 import LGTLean.Net.PhaseWired
 import LGTLean.Net.PingPongCount
+import LGTLean.Net.PlacedMatrices
 import LGTLean.Net.PlacedStates
 import LGTLean.Net.PlanarClusters
 import LGTLean.Net.PlaneContours
