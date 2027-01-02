@@ -1452,6 +1452,7 @@ import LGTLean.Models.BilayerDimer.Windows
 import LGTLean.Models.BilayerDimer.WordCount
 import LGTLean.Models.BoseMatter.Defs
 import LGTLean.Models.BoseMatter.Dynamics
+import LGTLean.Models.BoseMatter.Leakage
 import LGTLean.Models.BoseMatter.SelfAdjoint
 import LGTLean.Models.BoseMatter.StrongCoupling
 import LGTLean.Models.BosonPauli.PauliCount
@@ -1467,8 +1468,10 @@ import LGTLean.Models.ChargedScalar.Bogoliubov
 import LGTLean.Models.ChargedScalar.Bounds
 import LGTLean.Models.ChargedScalar.Defs
 import LGTLean.Models.ChargedScalar.Dynamics
+import LGTLean.Models.ChargedScalar.EnergyLeakage
 import LGTLean.Models.ChargedScalar.GroundState
 import LGTLean.Models.ChargedScalar.HiggsPotential
+import LGTLean.Models.ChargedScalar.Leakage
 import LGTLean.Models.ChargedScalar.Quartic
 import LGTLean.Models.ChargedScalar.QuarticDynamics
 import LGTLean.Models.ChargedScalar.QuarticSpectrum
@@ -3289,6 +3292,7 @@ import LGTLean.Net.Leakage.DrivenDiagonal
 import LGTLean.Net.Leakage.Dyson
 import LGTLean.Net.Leakage.DysonSum
 import LGTLean.Net.Leakage.Eigenstate
+import LGTLean.Net.Leakage.Energy
 import LGTLean.Net.Leakage.EnergyBound
 import LGTLean.Net.Leakage.Evolution
 import LGTLean.Net.Leakage.Existence
@@ -3297,9 +3301,11 @@ import LGTLean.Net.Leakage.FirstOrderResonance
 import LGTLean.Net.Leakage.Generator
 import LGTLean.Net.Leakage.Isometry
 import LGTLean.Net.Leakage.KickedResonance
+import LGTLean.Net.Leakage.LatticeWeight
 import LGTLean.Net.Leakage.LightConeSimulation
 import LGTLean.Net.Leakage.LightConeTruncation
 import LGTLean.Net.Leakage.LightConeUnbounded
+import LGTLean.Net.Leakage.LinearMonomial
 import LGTLean.Net.Leakage.LinearRate
 import LGTLean.Net.Leakage.LinearTruncation
 import LGTLean.Net.Leakage.LocalObservable
@@ -3318,6 +3324,7 @@ import LGTLean.Net.Leakage.ShiftDecomposition
 import LGTLean.Net.Leakage.StepHeight
 import LGTLean.Net.Leakage.StrongLimit
 import LGTLean.Net.Leakage.Sublinear
+import LGTLean.Net.Leakage.SublinearRate
 import LGTLean.Net.Leakage.TotalError
 import LGTLean.Net.Leakage.Truncation
 import LGTLean.Net.Leakage.UnboundedObservable
