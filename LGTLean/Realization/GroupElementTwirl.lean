@@ -31,11 +31,16 @@ with `𝒫_Γ` the twirl over the gauge transformations supported in `Γ`
 
 With the orthonormal basis `{|g⟩}` and the normalized counting measure, the source's identities
 `𝒢_Γ[O] ⊗|1⟩ = ⊗|1⟩ ⊗ ∫dg U_Γ(g) O U_Γ(g)†`, `G O = 𝒢_Γ[O] G` and
-`tr_g[𝒢_Γ[O] ⊗|1⟩⟨1|] = O` all hold up to the factor `|G|^{|Γ|-1}`, and only for a region `Γ`
-connected through its own links: on a disconnected region the average is over one group element
-for every component. This is the **Local fix (normalization and connectedness)** of
-`docs/paper-gaps/hvscv15_gauging_normalization.tex`, carried by the theorems of this file that
-take the connectedness hypothesis `hs`.
+`tr_g[𝒢_Γ[O] ⊗|1⟩⟨1|] = O` all hold up to the factor `|G|^{|Γ|-1}` (`|G|^{-|Γ|} Σ_g =
+|G|^{1-|Γ|} ∫ dg`), and only for a region `Γ` connected through its own links: on a disconnected
+region the average is over one group element for every component.
+**Local fix (normalization and connectedness):** applies to
+`LGT.GroupElement.operatorGauging_tmul_vacuum_of_connected`,
+`LGT.GroupElement.operatorGauging_tmul_vacuum_of_commute`,
+`LGT.GroupElement.gaugingMap_apply_eq_operatorGauging`, and
+`LGT.GroupElement.ungauge_operatorGauging_tmul_vacuum`, which carry the connectedness hypothesis
+`hs` and the explicit `|G|^{±(|Γ|-1)}` factors. Documented in
+`docs/paper-gaps/hvscv15_gauging_normalization.tex`.
 
 The partial trace of the source, `tr_g[X (1 ⊗ ⊗_{e ∈ Γ} |1⟩⟨1|_e)]`, is the compression
 `J† X J` of `X` along `J ψ = ψ ⊗ ⊗_e |1⟩_e` when `X` acts as the identity on the links outside
@@ -240,13 +245,7 @@ theorem eq_of_path_of_internal {s : Finset V} {K : V → G}
 
 /-- **The gauged operator on `φ ⊗ ⊗_e |1⟩_e`, for a connected region**: the conjugation
 average `|G|^{-|s|} Σ_g U_s(g) O U_s(g)⁻¹ φ ⊗ ⊗_e |1⟩_e`.
-Source: arXiv:1407.1025v2, lines 129–132.
-
-**Local fix (normalization and connectedness):** the source states
-`𝒢_Γ[O] ⊗|1⟩ = ⊗|1⟩ ⊗ ∫dg U_Γ(g) O U_Γ(g)†` with no hypothesis on `Γ`; with the orthonormal
-group-element basis the factor is `|G|^{1-|Γ|}` (`|G|^{-|Γ|} Σ_g = |G|^{1-|Γ|} ∫ dg`), and the
-region must be connected through its own links. Documented in
-`docs/paper-gaps/hvscv15_gauging_normalization.tex`. -/
+Source: arXiv:1407.1025v2, lines 129–132. -/
 theorem operatorGauging_tmul_vacuum_of_connected {s : Finset V} (hne : s.Nonempty)
     (hs : ∀ x ∈ s, ∀ y ∈ s, ∃ p : Λ.Path x y, ∀ e ∈ p.links, Λ.src e ∈ s ∧ Λ.dst e ∈ s)
     (O : Module.End 𝕜 (⨂[𝕜] v, MM v)) (φ : ⨂[𝕜] v, MM v) :
@@ -283,9 +282,7 @@ theorem operatorGauging_tmul_vacuum_of_connected {s : Finset V} (hne : s.Nonempt
 
 /-- **The gauged operator of a symmetric operator on `φ ⊗ ⊗_e |1⟩_e`**: on a connected region,
 `𝒢_s[O] (φ ⊗ ⊗_e |1⟩_e) = |G|^{1-|s|} O φ ⊗ ⊗_e |1⟩_e` when `O` commutes with `U_s`.
-Source: arXiv:1407.1025v2, lines 129–133; carries the **Local fix** of
-`LGT.GroupElement.operatorGauging_tmul_vacuum_of_connected`
-(`docs/paper-gaps/hvscv15_gauging_normalization.tex`). -/
+Source: arXiv:1407.1025v2, lines 129–133. -/
 theorem operatorGauging_tmul_vacuum_of_commute {s : Finset V} (hne : s.Nonempty)
     (hs : ∀ x ∈ s, ∀ y ∈ s, ∃ p : Λ.Path x y, ∀ e ∈ p.links, Λ.src e ∈ s ∧ Λ.dst e ∈ s)
     {O : Module.End 𝕜 (⨂[𝕜] v, MM v)} (hsym : ∀ g, Commute (regionAction matter s g) O)
@@ -305,9 +302,7 @@ theorem operatorGauging_tmul_vacuum_of_commute {s : Finset V} (hne : s.Nonempty)
 /-- **Gauging intertwines a symmetric operator with its gauged operator**: on a region connected
 through its own links, for a matter operator `O` of the region (commuting with the
 transformations that are the identity on `s`) symmetric under `U_s`,
-`G (O φ) = |G|^{|s|-1} 𝒢_s[O] (G φ)`. Source: arXiv:1407.1025v2, line 133; carries the
-**Local fix** of `LGT.GroupElement.operatorGauging_tmul_vacuum_of_connected`
-(`docs/paper-gaps/hvscv15_gauging_normalization.tex`): the source has no factor. -/
+`G (O φ) = |G|^{|s|-1} 𝒢_s[O] (G φ)`. Source: arXiv:1407.1025v2, line 133. -/
 theorem gaugingMap_apply_eq_operatorGauging {s : Finset V} (hne : s.Nonempty)
     (hs : ∀ x ∈ s, ∀ y ∈ s, ∃ p : Λ.Path x y, ∀ e ∈ p.links, Λ.src e ∈ s ∧ Λ.dst e ∈ s)
     {O : Module.End 𝕜 (⨂[𝕜] v, MM v)}
@@ -341,9 +336,7 @@ theorem gaugingMap_apply_eq_operatorGauging_univ [Nonempty V]
 /-- **Ungauging the gauged operator**: projecting the links of `𝒢_s[O] (φ ⊗ ⊗_e |1⟩_e)` onto
 `|1⟩` gives `|G|^{1-|s|} O φ` for `O` symmetric under `U_s`, on a connected region. This is the
 partial-trace inverse `tr_g[𝒢_Γ[O] ⊗_{e ∈ Γ} |1⟩⟨1|_e] = O` of the source in the form `J† 𝒢_Γ[O] J`
-(see the module docstring). Source: arXiv:1407.1025v2, lines 133–137; carries the **Local fix** of
-`LGT.GroupElement.operatorGauging_tmul_vacuum_of_connected`
-(`docs/paper-gaps/hvscv15_gauging_normalization.tex`). -/
+(see the module docstring). Source: arXiv:1407.1025v2, lines 133–137. -/
 theorem ungauge_operatorGauging_tmul_vacuum {s : Finset V} (hne : s.Nonempty)
     (hs : ∀ x ∈ s, ∀ y ∈ s, ∃ p : Λ.Path x y, ∀ e ∈ p.links, Λ.src e ∈ s ∧ Λ.dst e ∈ s)
     {O : Module.End 𝕜 (⨂[𝕜] v, MM v)} (hsym : ∀ g, Commute (regionAction matter s g) O)

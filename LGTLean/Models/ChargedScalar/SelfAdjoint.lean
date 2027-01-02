@@ -85,65 +85,103 @@ theorem abs_totalOcc_hopCfg_sub_le {e : E} (he : Λ.src e ≠ Λ.dst e) {j : Boo
   obtain ⟨d, σ, τ⟩ := j
   cases σ <;> cases τ <;> norm_num [sgn]
 
+/-! ### The monomial terms of the Hamiltonian -/
+
+section Flow
+
+/-- One operator of each adjoint pair: the four monomials of a link in one orientation, the creation
+of a pair at a vertex and the closed path `plaq p`, with their couplings. -/
+def flowOp : (E × Bool × Bool) ⊕ (V ⊕ P) → Module.End ℂ (StateSpace Bool F V E) :=
+  Sum.elim (fun j ↦ orient (t j.1) true • hopTerm χ u hc Λ s j.1 (true, j.2))
+    (Sum.elim (fun v ↦ (r v : ℂ) •
+        (system χ u hc Λ s).matterEmb v (Boson.cr true * Boson.cr false))
+      fun p ↦ β p • (system χ u hc Λ s).wilsonLoop (plaq p).2)
+
+/-- The adjoints of `LGT.ChargedScalar.flowOp`. -/
+def flowOpAdj : (E × Bool × Bool) ⊕ (V ⊕ P) → Module.End ℂ (StateSpace Bool F V E) :=
+  Sum.elim (fun j ↦ orient (t j.1) false • hopTerm χ u hc Λ s j.1 (false, j.2.2, j.2.1))
+    (Sum.elim (fun v ↦ star (r v : ℂ) •
+        (system χ u hc Λ s).matterEmb v (Boson.an false * Boson.an true))
+      fun p ↦ star (β p) • (system χ u hc Λ s).wilsonLoop (plaq p).2.reverse)
+
+/-- The coefficients of `LGT.ChargedScalar.flowOp`. -/
+def flowAmp : (E × Bool × Bool) ⊕ (V ⊕ P) → Config Bool F V E → ℂ :=
+  Sum.elim (fun j q ↦ orient (t j.1) true * hopAmp Λ j.1 (true, j.2) q)
+    (Sum.elim (fun v q ↦ (r v : ℂ) * (Boson.sq (q.1 v false + 1) * Boson.sq (q.1 v true + 1)))
+      fun p _ ↦ β p * 1)
+
+/-- The coefficients of `LGT.ChargedScalar.flowOpAdj`. -/
+def flowAmpAdj : (E × Bool × Bool) ⊕ (V ⊕ P) → Config Bool F V E → ℂ :=
+  Sum.elim (fun j q ↦ orient (t j.1) false * hopAmp Λ j.1 (false, j.2.2, j.2.1) q)
+    (Sum.elim (fun v q ↦ star (r v : ℂ) * (Boson.sq (q.1 v true) * Boson.sq (q.1 v false)))
+      fun p _ ↦ star (β p) * 1)
+
+/-- The configuration after `LGT.ChargedScalar.flowOp`. -/
+def flowCfg : (E × Bool × Bool) ⊕ (V ⊕ P) → Config Bool F V E → Config Bool F V E :=
+  Sum.elim (fun j ↦ hopCfg u Λ j.1 (true, j.2))
+    (Sum.elim
+      (fun v q ↦ (Function.update q.1 v (q.1 v + Boson.e false + Boson.e true), q.2))
+      fun p q ↦ (q.1, fun e ↦ q.2 e + (plaq p).2.flow e • u))
+
+/-- The configuration after `LGT.ChargedScalar.flowOpAdj`. -/
+def flowCfgAdj : (E × Bool × Bool) ⊕ (V ⊕ P) → Config Bool F V E → Config Bool F V E :=
+  Sum.elim (fun j ↦ hopCfg u Λ j.1 (false, j.2.2, j.2.1))
+    (Sum.elim
+      (fun v q ↦ (Function.update q.1 v (q.1 v - Boson.e true - Boson.e false), q.2))
+      fun p q ↦ (q.1, fun e ↦ q.2 e - (plaq p).2.flow e • u))
+
+omit [Fintype V] [Fintype E] [Fintype P] in
+/-- **The hopping, pair and magnetic terms are adjoint pairs of monomial operators.** -/
+theorem isAdjointPair_flowOp [Finite V] [Finite E] (hloop : ∀ e, Λ.src e ≠ Λ.dst e) :
+    ∀ j : (E × Bool × Bool) ⊕ (V ⊕ P), IsAdjointPair (configBasis Bool F V E)
+      (flowOp χ u hc Λ s plaq β r t j) (flowOpAdj χ u hc Λ s plaq β r t j) (flowAmp Λ β r t j)
+      (flowAmpAdj Λ β r t j) (flowCfg u Λ plaq j) (flowCfgAdj u Λ plaq j)
+  | .inl (e, σ, τ) => isAdjointPair_orient_hopTerm χ u hc Λ s (hloop e) (t e) (true, σ, τ)
+  | .inr (.inl v) => isAdjointPair_matterEmb_pair χ u hc Λ s v (r v : ℂ)
+  | .inr (.inr p) => (isAdjointPair_wilsonLoop χ u hc Λ (fun v ↦ matter c (s v)) (plaq p).2).smul
+      (β p)
+
+/-- **The Hamiltonian is a diagonal operator plus adjoint pairs of monomial operators.** -/
+theorem hermitianHamiltonian_eq_flowOp :
+    hermitianHamiltonian χ u hc Λ s plaq β f W r t =
+      diagonalEnd (configBasis Bool F V E) (fun q ↦ (diagEnergy f W q : ℂ)) +
+        ∑ j, (flowOp χ u hc Λ s plaq β r t j + flowOpAdj χ u hc Λ s plaq β r t j) := by
+  rw [hermitianHamiltonian_eq]
+  refine congrArg _ ?_
+  rw [Fintype.sum_sum_type, Fintype.sum_sum_type fun j ↦
+    flowOp χ u hc Λ s plaq β r t j + flowOpAdj χ u hc Λ s plaq β r t j]
+  refine congrArg₂ (· + ·) ?_ (Finset.sum_congr rfl fun j _ ↦ by rcases j with v | p <;> rfl)
+  rw [Fintype.sum_prod_type]
+  refine Finset.sum_congr rfl fun e _ ↦ ?_
+  simp only [flowTerms, flowOp, flowOpAdj, Sum.elim_inl, Fintype.sum_prod_type, Fintype.sum_bool]
+  abel
+
+end Flow
+
 /-- **The off-diagonal elements of the Hamiltonian grow at most linearly** in the occupations. -/
 theorem hasGrowth_hermitianHamiltonian (hloop : ∀ e, Λ.src e ≠ Λ.dst e) :
     HasGrowth (configBasis Bool F V E) (fun q e ↦ AddCommGroup.cyclicCoset u (q.2 e))
       (fockWeight u) 1 (hermitianHamiltonian χ u hc Λ s plaq β f W r t) := by
-  -- one operator of each adjoint pair: the hops in one orientation, the pair creation, the loops
-  let A : (E × Bool × Bool) ⊕ (V ⊕ P) → Module.End ℂ (StateSpace Bool F V E) :=
-    Sum.elim (fun j ↦ orient (t j.1) true • hopTerm χ u hc Λ s j.1 (true, j.2))
-      (Sum.elim (fun v ↦ (r v : ℂ) •
-          (system χ u hc Λ s).matterEmb v (Boson.cr true * Boson.cr false))
-        fun p ↦ β p • (system χ u hc Λ s).wilsonLoop (plaq p).2)
-  let A' : (E × Bool × Bool) ⊕ (V ⊕ P) → Module.End ℂ (StateSpace Bool F V E) :=
-    Sum.elim (fun j ↦ orient (t j.1) false • hopTerm χ u hc Λ s j.1 (false, j.2.2, j.2.1))
-      (Sum.elim (fun v ↦ star (r v : ℂ) •
-          (system χ u hc Λ s).matterEmb v (Boson.an false * Boson.an true))
-        fun p ↦ star (β p) • (system χ u hc Λ s).wilsonLoop (plaq p).2.reverse)
-  have hsum : ∑ a, flowTerms χ u hc Λ s plaq β r t a = ∑ j, (A j + A' j) := by
-    rw [Fintype.sum_sum_type, Fintype.sum_sum_type (fun j ↦ A j + A' j)]
-    refine congrArg₂ (· + ·) ?_ (Finset.sum_congr rfl fun j _ ↦ by rcases j with v | p <;> rfl)
-    rw [Fintype.sum_prod_type]
-    refine Finset.sum_congr rfl fun e _ ↦ ?_
-    simp only [flowTerms, A, A', Sum.elim_inl, Fintype.sum_prod_type, Fintype.sum_bool]
-    abel
-  rw [hermitianHamiltonian_eq, hsum]
-  refine hasGrowth_fock u (diagEnergy f W)
-    (a := Sum.elim (fun j q ↦ orient (t j.1) true * hopAmp Λ j.1 (true, j.2) q)
-      (Sum.elim (fun v q ↦ (r v : ℂ) * (Boson.sq (q.1 v false + 1) * Boson.sq (q.1 v true + 1)))
-        fun p _ ↦ β p * 1))
-    (a' := Sum.elim (fun j q ↦ orient (t j.1) false * hopAmp Λ j.1 (false, j.2.2, j.2.1) q)
-      (Sum.elim (fun v q ↦ star (r v : ℂ) * (Boson.sq (q.1 v true) * Boson.sq (q.1 v false)))
-        fun p _ ↦ star (β p) * 1))
-    (σ := Sum.elim (fun j ↦ hopCfg u Λ j.1 (true, j.2))
-      (Sum.elim
-        (fun v q ↦ (Function.update q.1 v (q.1 v + Boson.e false + Boson.e true), q.2))
-        fun p q ↦ (q.1, fun e ↦ q.2 e + (plaq p).2.flow e • u)))
-    (σ' := Sum.elim (fun j ↦ hopCfg u Λ j.1 (false, j.2.2, j.2.1))
-      (Sum.elim
-        (fun v q ↦ (Function.update q.1 v (q.1 v - Boson.e true - Boson.e false), q.2))
-        fun p q ↦ (q.1, fun e ↦ q.2 e - (plaq p).2.flow e • u)))
-    ?_ (m := Sum.elim (fun j ↦ Pi.single j.1 1) (Sum.elim (fun _ ↦ 0) fun p ↦ (plaq p).2.flow)) ?_
+  rw [hermitianHamiltonian_eq_flowOp]
+  refine hasGrowth_fock u (diagEnergy f W) (isAdjointPair_flowOp χ u hc Λ s plaq β r t hloop)
+    (m := Sum.elim (fun j ↦ Pi.single j.1 1) (Sum.elim (fun _ ↦ 0) fun p ↦ (plaq p).2.flow)) ?_
     (d := fun _ ↦ 2) ?_
     (c := Sum.elim (fun j ↦ ‖t j.1‖) (Sum.elim (fun v ↦ ‖(r v : ℂ)‖) fun p ↦ ‖β p‖)) ?_
-  · rintro (⟨e, σ, τ⟩ | v | p)
-    · exact isAdjointPair_orient_hopTerm χ u hc Λ s (hloop e) (t e) (true, σ, τ)
-    · exact isAdjointPair_matterEmb_pair χ u hc Λ s v (r v : ℂ)
-    · exact (isAdjointPair_wilsonLoop χ u hc Λ (fun v ↦ matter c (s v)) (plaq p).2).smul (β p)
   · rintro (⟨e, σ, τ⟩ | v | p) q -
     · exact update_add_eq u q.2 e
-    · simp
+    · simp [flowCfg]
     · rfl
   · rintro (⟨e, σ, τ⟩ | v | p) q hq
     · exact abs_totalOcc_hopCfg_sub_le u Λ (hloop e) (right_ne_zero_of_mul hq)
     · refine le_of_eq ?_
-      simp only [Sum.elim_inr, Sum.elim_inl, totalOcc_update, Fintype.sum_bool, Pi.add_apply]
+      simp only [flowCfg, Sum.elim_inr, Sum.elim_inl, totalOcc_update, Fintype.sum_bool,
+        Pi.add_apply]
       simp [Boson.e]
       ring_nf
       norm_num
-    · simp
+    · simp [flowCfg]
   · rintro (⟨e, σ, τ⟩ | v | p) q <;> rw [pow_one]
-    · rw [Sum.elim_inl, Sum.elim_inl, norm_mul]
+    · rw [flowAmp, Sum.elim_inl, Sum.elim_inl, norm_mul]
       refine mul_le_mul_of_nonneg_left ?_ (norm_nonneg _)
       refine (norm_hopAmp_le Λ e (true, σ, τ) q).trans ?_
       have h1 := upSq_le σ (q.1 (headVertex Λ e true))
@@ -152,8 +190,8 @@ theorem hasGrowth_hermitianHamiltonian (hloop : ∀ e, Λ.src e ≠ Λ.dst e) :
       have h4 := occ_le_totalOcc q.1 (headVertex Λ e !true)
       simp only at h1 h2 h3 h4 ⊢
       linarith
-    · rw [Sum.elim_inr, Sum.elim_inl, Sum.elim_inr, Sum.elim_inl, norm_mul, norm_mul, norm_bosonSq,
-        norm_bosonSq]
+    · rw [flowAmp, Sum.elim_inr, Sum.elim_inl, Sum.elim_inr, Sum.elim_inl, norm_mul, norm_mul,
+        norm_bosonSq, norm_bosonSq]
       refine mul_le_mul_of_nonneg_left ?_ (norm_nonneg _)
       have h1 := Real.sq_sqrt (Nat.cast_nonneg (α := ℝ) (q.1 v false + 1))
       have h2 := Real.sq_sqrt (Nat.cast_nonneg (α := ℝ) (q.1 v true + 1))
@@ -162,7 +200,7 @@ theorem hasGrowth_hermitianHamiltonian (hloop : ∀ e, Λ.src e ≠ Λ.dst e) :
       push_cast at h1 h2 ⊢
       nlinarith [sq_nonneg (√((q.1 v false : ℝ) + 1) - √((q.1 v true : ℝ) + 1)),
         (Nat.cast_nonneg (q.1 v false) : (0 : ℝ) ≤ _), (Nat.cast_nonneg (q.1 v true) : (0 : ℝ) ≤ _)]
-    · simp only [Sum.elim_inr, mul_one]
+    · simp only [flowAmp, Sum.elim_inr, mul_one]
       exact le_mul_of_one_le_right (norm_nonneg _) (by linarith [totalOcc_nonneg q.1])
 
 /-- **The Hamiltonian with a charged scalar field is essentially self-adjoint** on the finite

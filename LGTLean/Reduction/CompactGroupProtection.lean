@@ -3,11 +3,9 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Gauge.OrientationReversal
-import LGTLean.Reduction.ContractiveLinkNorms
+import LGTLean.Reduction.ContractiveFermionSystem
 import LGTLean.Reduction.GaussPenaltyColouring
 import LGTLean.Reduction.GaussPenaltyEffective
-import LGTLean.Reduction.GaussPenaltyLinkHopping
 import LGTLean.Rep.CompactGaussProjector
 
 /-!
@@ -96,14 +94,9 @@ variable {G : Type*} [Group G] {n : Type*} [Fintype n] [DecidableEq n] {V E : Ty
 unitarily, the reverse link variables are the adjoints, the link variables are contractions as
 matrices of observables, `ψ†` is the adjoint of `ψ`, of norm at most one, and the string elements
 `τ_v` are self-adjoint. -/
-structure IsUnitaryFermionSystem (S : GaugeSystem Λ D AL AM 𝒜) (τ : ∀ v, AM v) : Prop where
+structure IsUnitaryFermionSystem (S : GaugeSystem Λ D AL AM 𝒜) (τ : ∀ v, AM v) : Prop
+    extends S.IsContractiveFermionSystem τ where
   isUnitaryAction : S.IsUnitaryAction
-  isAdjointLink : S.IsAdjointLink
-  isContraction_U : ∀ e, (S.U e).IsContraction
-  isJWString : ∀ v, (S.matter v).IsJWString (τ v)
-  isSelfAdjointString : IsSelfAdjointString S τ
-  isAdjointMatter : IsAdjointMatter S
-  norm_ψ_le_one : ∀ v a, ‖S.matterEmb v ((S.matter v).ψ a)‖ ≤ 1
 
 variable [LinearOrder V] [Fintype V] [Fintype E] {S : GaugeSystem Λ D AL AM 𝒜} {τ : ∀ v, AM v}
   (hS : S.IsUnitaryFermionSystem τ) {elec : ∀ e, AL e}
@@ -117,60 +110,9 @@ local notation "𝕂" =>
 
 namespace IsUnitaryFermionSystem
 
-section Bounds
-
-variable {J : Type*} [Fintype J] {T : J → Finset V} {W : J → 𝒜} {g p s b r : ℕ}
-  {ε μ β₀ t₀ δ : ℝ≥0} (hg : ∀ x, #{e | x ∈ Λ.linkEnds e} ≤ g)
-  (hp : ∀ x, #{q | x ∈ (plaq q).2.vertices} ≤ p) (hsz : ∀ q, #(plaq q).2.vertices ≤ s)
-  (hb : ∀ x, #{j | x ∈ T j} ≤ b) (hr : ∀ j, #(T j) ≤ r) (hε : ∀ e, ‖S.linkEmb e (elec e)‖ ≤ ε)
-  (hμ : ∀ v, ‖S.matterEmb v (mass v)‖ ≤ μ) (hβ : ∀ q, ‖β q‖ ≤ β₀) (ht : ∀ e, ‖t e‖ ≤ t₀)
-  (hδ : ∀ j, ‖W j‖ ≤ δ)
-
-variable (elec helec mass hmass plaq β t T W) in
-include hS hg hp hsz hb hr hε hμ hβ ht hδ in
-/-- **The numbers and the strengths of the terms** of the Hamiltonian, from the degree of the
-lattice and the couplings: a plaquette and a hop have norm at most the dimension of the
-representation times the coupling. -/
-def termBounds : (𝕂).TermBounds ((𝕂).fermionicTerm τ) T W :=
-  KogutSusskind.linkHoppingTermBounds τ elec helec mass hmass plaq β t (fun e ↦ star (t e)) T W hg
-    hp hsz hb hr hε hμ hβ ht (fun e ↦ (norm_star _).trans_le (ht e)) hδ
-    (fun _ ↦ norm_wilsonLoop_le_card hS.isAdjointLink hS.isContraction_U _)
-    (fun _ ↦ norm_fermionHopping_le_card hS.isAdjointLink hS.isContraction_U
-      (fun v ↦ (hS.isJWString v).mul_self) hS.isSelfAdjointString hS.isAdjointMatter
-      hS.norm_ψ_le_one _)
-    fun _ ↦ norm_fermionHopping_le_card hS.isAdjointLink hS.isContraction_U
-      (fun v ↦ (hS.isJWString v).mul_self) hS.isSelfAdjointString hS.isAdjointMatter
-      hS.norm_ψ_le_one _
-
-theorem strength_termBounds (κ : ℝ) :
-    (termBounds hS elec helec mass hmass plaq β t T W hg hp hsz hb hr hε hμ hβ ht hδ).strength κ =
-      couplingStrength g p s b r (Fintype.card n) ε μ β₀ t₀ δ κ :=
-  KogutSusskind.strength_linkHoppingTermBounds _ _ _ _ _ _ _ _ _ _ _ _ _ _ κ
-
-end Bounds
+open IsContractiveFermionSystem (strength_termBounds)
 
 include hS
-
-section Swap
-
-variable (hel : ∀ e, IsSelfAdjoint (S.linkEmb e (elec e)))
-  (hma : ∀ v, IsSelfAdjoint (S.matterEmb v (mass v))) {ρ : P → P}
-  (hρ : S.IsOrientationReversal plaq β ρ)
-include hel hma hρ
-
-/-- **The potential of the Hamiltonian is self-adjoint**: every term is sent to its adjoint by the
-exchange of the two directions of every link and of the two orientations of every plaquette. -/
-theorem star_gather_linkHopping :
-    star (gather (𝕂).vertexSupport ((𝕂).fermionicTerm τ)) =
-      gather (𝕂).vertexSupport ((𝕂).fermionicTerm τ) :=
-  KogutSusskind.star_gather_linkHopping hρ.involutive hρ.vertices <|
-    KogutSusskind.fermionicTerm_linkHoppingSwap _ _ _ _ _ _ _ _ _ hel hma hρ.coupling
-      (fun q ↦ (hρ.wilsonLoop q).trans (star_wilsonLoop hS.isAdjointLink _).symm)
-      (fun _ ↦ rfl)
-      fun _ ↦ star_fermionHopping hS.isSelfAdjointString hS.isAdjointMatter _ _
-        fun a b ↦ star_wilsonLine hS.isAdjointLink _ a b
-
-end Swap
 
 /-! ### The Gauss laws of a compact group -/
 

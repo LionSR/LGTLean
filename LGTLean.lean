@@ -1170,6 +1170,7 @@ import LGTLean.Gauge.DiracSea
 import LGTLean.Gauge.Divergence
 import LGTLean.Gauge.DivergenceFree
 import LGTLean.Gauge.DoubledSign
+import LGTLean.Gauge.FermionExchange
 import LGTLean.Gauge.FermionicKogutSusskind
 import LGTLean.Gauge.FiniteFlow
 import LGTLean.Gauge.FlowDecomposition
@@ -1451,6 +1452,7 @@ import LGTLean.Models.BilayerDimer.Windows
 import LGTLean.Models.BilayerDimer.WordCount
 import LGTLean.Models.BoseMatter.Defs
 import LGTLean.Models.BoseMatter.Dynamics
+import LGTLean.Models.BoseMatter.Leakage
 import LGTLean.Models.BoseMatter.SelfAdjoint
 import LGTLean.Models.BoseMatter.StrongCoupling
 import LGTLean.Models.BosonPauli.PauliCount
@@ -1466,8 +1468,10 @@ import LGTLean.Models.ChargedScalar.Bogoliubov
 import LGTLean.Models.ChargedScalar.Bounds
 import LGTLean.Models.ChargedScalar.Defs
 import LGTLean.Models.ChargedScalar.Dynamics
+import LGTLean.Models.ChargedScalar.EnergyLeakage
 import LGTLean.Models.ChargedScalar.GroundState
 import LGTLean.Models.ChargedScalar.HiggsPotential
+import LGTLean.Models.ChargedScalar.Leakage
 import LGTLean.Models.ChargedScalar.Quartic
 import LGTLean.Models.ChargedScalar.QuarticDynamics
 import LGTLean.Models.ChargedScalar.QuarticSpectrum
@@ -2288,12 +2292,14 @@ import LGTLean.Models.TransferMatrix.TransferQuadratic
 import LGTLean.Models.TransferMatrix.TranslateMean
 import LGTLean.Models.TransferMatrix.TranslationModulus
 import LGTLean.Models.TruncatedU1.Defs
+import LGTLean.Models.TruncatedU1.FlavourExchange
 import LGTLean.Models.TruncatedU1.GaussProtection
 import LGTLean.Models.TruncatedU1.GaussProtectionHypercubic
 import LGTLean.Models.TruncatedU1.GaussRotation
 import LGTLean.Models.TruncatedU1.PowerProtection
 import LGTLean.Models.TruncatedU1.StrongCouplingEffective
 import LGTLean.Models.TruncatedU1.StrongCouplingSecondOrder
+import LGTLean.Models.YangMills.AdiabaticRamp
 import LGTLean.Models.YangMills.AxialHeight
 import LGTLean.Models.YangMills.AxisPermutation
 import LGTLean.Models.YangMills.AxisReflection
@@ -2642,6 +2648,7 @@ import LGTLean.Models.YangMills.TransverseString
 import LGTLean.Models.YangMills.TwistOperator
 import LGTLean.Models.YangMills.TwoColours
 import LGTLean.Models.YangMills.TwoLegs
+import LGTLean.Models.YangMills.UniqueVacuum
 import LGTLean.Models.YangMills.UnitaryStrongCoupling
 import LGTLean.Models.YangMills.VacuumCorrelation
 import LGTLean.Models.YangMills.VacuumCorrelationCircuit
@@ -2657,6 +2664,7 @@ import LGTLean.Models.YangMills.VertexLegs
 import LGTLean.Models.YangMills.VertexRelabelling
 import LGTLean.Models.YangMills.VertexRotation
 import LGTLean.Models.YangMills.WaveConjugation
+import LGTLean.Models.YangMills.WaveGauge
 import LGTLean.Models.YangMills.WilsonCommutator
 import LGTLean.Models.YangMills.WilsonConjugation
 import LGTLean.Models.YangMills.WilsonElectric
@@ -2702,6 +2710,9 @@ import LGTLean.Models.Z2Stark.ProductState
 import LGTLean.Models.Z2Stark.Resonance
 import LGTLean.Models.Z2Stark.TranslationLimit
 import LGTLean.Net.ActivationStability
+import LGTLean.Net.Adiabatic.DiagonalOperator
+import LGTLean.Net.Adiabatic.Evolution
+import LGTLean.Net.Adiabatic.SpectralProjection
 import LGTLean.Net.Adjoint
 import LGTLean.Net.AffineGram
 import LGTLean.Net.AffinePolynomial
@@ -2987,6 +2998,7 @@ import LGTLean.Net.FirstGap
 import LGTLean.Net.FirstGapFamily
 import LGTLean.Net.FixedProjection
 import LGTLean.Net.FlatGradient
+import LGTLean.Net.FlavourExchange
 import LGTLean.Net.FlipCost
 import LGTLean.Net.FlowComparison
 import LGTLean.Net.FlowConvergence
@@ -3282,6 +3294,7 @@ import LGTLean.Net.Leakage.DrivenDiagonal
 import LGTLean.Net.Leakage.Dyson
 import LGTLean.Net.Leakage.DysonSum
 import LGTLean.Net.Leakage.Eigenstate
+import LGTLean.Net.Leakage.Energy
 import LGTLean.Net.Leakage.EnergyBound
 import LGTLean.Net.Leakage.Evolution
 import LGTLean.Net.Leakage.Existence
@@ -3290,9 +3303,11 @@ import LGTLean.Net.Leakage.FirstOrderResonance
 import LGTLean.Net.Leakage.Generator
 import LGTLean.Net.Leakage.Isometry
 import LGTLean.Net.Leakage.KickedResonance
+import LGTLean.Net.Leakage.LatticeWeight
 import LGTLean.Net.Leakage.LightConeSimulation
 import LGTLean.Net.Leakage.LightConeTruncation
 import LGTLean.Net.Leakage.LightConeUnbounded
+import LGTLean.Net.Leakage.LinearMonomial
 import LGTLean.Net.Leakage.LinearRate
 import LGTLean.Net.Leakage.LinearTruncation
 import LGTLean.Net.Leakage.LocalObservable
@@ -3311,6 +3326,7 @@ import LGTLean.Net.Leakage.ShiftDecomposition
 import LGTLean.Net.Leakage.StepHeight
 import LGTLean.Net.Leakage.StrongLimit
 import LGTLean.Net.Leakage.Sublinear
+import LGTLean.Net.Leakage.SublinearRate
 import LGTLean.Net.Leakage.TotalError
 import LGTLean.Net.Leakage.Truncation
 import LGTLean.Net.Leakage.UnboundedObservable
@@ -3560,7 +3576,9 @@ import LGTLean.Net.PolynomialCertificate.WeightedGrid
 import LGTLean.Net.PolynomialFock
 import LGTLean.Net.PositiveEigenvector
 import LGTLean.Net.PositiveExpansion
+import LGTLean.Net.PositiveGroundState
 import LGTLean.Net.PositiveLower
+import LGTLean.Net.PositivityPreserving
 import LGTLean.Net.PottsCharges
 import LGTLean.Net.PottsClusters
 import LGTLean.Net.PottsCounting
@@ -4416,6 +4434,8 @@ import LGTLean.Realization.VertexComparison
 import LGTLean.Realization.WeightGap
 import LGTLean.Realization.WilsonLoopAlgebra
 import LGTLean.Reduction.AddedTerms
+import LGTLean.Reduction.AdiabaticGroundState
+import LGTLean.Reduction.AdiabaticRamp
 import LGTLean.Reduction.AffineBands
 import LGTLean.Reduction.AffineBloch
 import LGTLean.Reduction.AnalyticBand
@@ -4528,6 +4548,7 @@ import LGTLean.Reduction.ConfigLimitState
 import LGTLean.Reduction.ConjugationBound
 import LGTLean.Reduction.ConnectedLinks
 import LGTLean.Reduction.ConstrainedGap
+import LGTLean.Reduction.ContractiveFermionSystem
 import LGTLean.Reduction.ContractiveLinkNorms
 import LGTLean.Reduction.ControlledPermutation
 import LGTLean.Reduction.CosineFront

@@ -33,12 +33,17 @@ need not keep it injective, and without the hypothesis `thm:1` and `thm:2` are f
 `LGT.PEPS.FarRegion.not_forall_exists_gaugeAction` (`LGTLean.Examples.PEPS.FarRegionCounterexample`)
 give a nonzero gauge-invariant state of the Klein four-group on two vertices joined by two links,
 with injective link tensors and invertible neighbourhoods, for which both conclusions fail. The
-statements here, with the hypothesis, are the corrected ones. See
+corrected statements here—`LGT.PEPS.exists_mul_linkTensor_of_gaugeOp_eq_of_lri`,
+`LGT.PEPS.exists_linkTensor_mul_of_gaugeOp_eq_of_lri`,
+`LGT.PEPS.exists_rep_mul_linkTensor_of_gaugeOp_eq_of_lri`,
+`LGT.PEPS.exists_rep_linkTensor_mul_of_gaugeOp_eq_of_lri`, and
+`LGT.PEPS.exists_gaugeAction_vertexTensor_of_gaugeOp_eq`—carry the far-region hypothesis. See
 `docs/paper-gaps/bgmpzc24_invertible_neighbourhoods.tex`.
 
-**Local fix (nonzero state):** as in `LGT.PEPS.exists_mul_linkTensor_of_gaugeOp_eq`, the state
-is assumed nonzero. It also gives the nonempty virtual alphabets that `lem:union-injective`
-needs (`LGT.PEPS.nonempty_of_gpeps_ne_zero`). Same note.
+**Local fix (nonzero state):** the state is assumed nonzero (unlike the unstated convention of
+`thm:1` and `thm:2`), which also gives the nonempty virtual alphabets that `lem:union-injective`
+needs (`LGT.PEPS.nonempty_of_gpeps_ne_zero`). Applies to the same five theorems. See
+`docs/paper-gaps/bgmpzc24_invertible_neighbourhoods.tex`.
 
 ## Main results
 
@@ -209,12 +214,7 @@ disjoint injective regions containing the target and the source of `e₀` but no
 injective tensors and lie outside `Ro`. If the state is nonzero and invariant under the gauge
 transformation by `g` at the target of `e₀`, then `Σ_τ' Rk(g)_{ττ'} B(τ') = W B(τ)` for one matrix
 `W`. Source: arXiv:2410.18947, `thm:1` (lines 853–870), `def:inj-nbhd` (lines 836–852), and the
-proof (lines 871–938), where the links at the target are added to `Rt` by `lem:injective`.
-
-**Corrected (false-source, far region):** `Ro` contains no link at the target of `e₀`. The
-source removes such links from `Ro` "without loss of generality" (lines 872–876); without the
-hypothesis the theorem is false (`LGT.PEPS.FarRegion.not_forall_exists_linkTensor`). See
-`docs/paper-gaps/bgmpzc24_invertible_neighbourhoods.tex`. -/
+proof (lines 871–938), where the links at the target are added to `Rt` by `lem:injective`. -/
 theorem exists_mul_linkTensor_of_gaugeOp_eq_of_lri
     {A : (v : V) → LocalConfig Λ.src Λ.dst D v → P v → ℂ}
     {B : (e : E) → K e → Matrix (D e) (D e) ℂ} (Q : (v : V) → G →* Matrix (P v) (P v) ℂ)
@@ -240,12 +240,7 @@ injective tensors and lie outside `Rt`. If the state is nonzero and invariant un
 transformation by `g` at the source of `e₀`, then `Σ_τ' Lk(g)_{ττ'} B(τ') = B(τ) W` for one
 matrix `W`. Source: arXiv:2410.18947, `thm:1` (lines 853–870), `def:inj-nbhd` (lines 836–852),
 and the proof (lines 871–938), where the links at the source are added to `Ro` by
-`lem:injective`.
-
-**Corrected (false-source, far region):** `Rt` contains no link at the source of `e₀`; without
-it the theorem is false, by the counterexample to `exists_mul_linkTensor_of_gaugeOp_eq_of_lri`
-with the links reversed (`LGT.PEPS.FarRegion.not_forall_exists_linkTensor`). See
-`docs/paper-gaps/bgmpzc24_invertible_neighbourhoods.tex`. -/
+`lem:injective`. -/
 theorem exists_linkTensor_mul_of_gaugeOp_eq_of_lri
     {A : (v : V) → LocalConfig Λ.src Λ.dst D v → P v → ℂ}
     {B : (e : E) → K e → Matrix (D e) (D e) ℂ} (Q : (v : V) → G →* Matrix (P v) (P v) ℂ)
@@ -394,13 +389,7 @@ of the incoming links and `ρo e` on the source legs of the outgoing links, give
 the relation `U_{v₀}(g) A_{v₀} = A_{v₀} ∘ (⊗ V_{f^o}(g)⁻¹ ⊗ ⊗ V_{e^t}(g))` of `eq:13`. This is
 the converse of `LGT.PEPS.gaugeOp_gpeps` at one vertex. Source: arXiv:2410.18947, `thm:2` (lines
 955–971) and its proof (lines 972–997), with `lem:union-injective` (lines 740–746) for the region
-`Λ_{v₀}` and `lem:injective` (lines 245–269) for the links at `v₀`.
-
-**Corrected (false-source, far region):** the far region of each link at `v₀` contains no link
-at `v₀`, as in `exists_mul_linkTensor_of_gaugeOp_eq_of_lri`; without it `eq:13` can fail for
-every choice of representations (`LGT.PEPS.FarRegion.not_forall_exists_gaugeAction`). See
-`docs/paper-gaps/bgmpzc24_invertible_neighbourhoods.tex`.
-The state is assumed nonzero, as explained in the module docstring. -/
+`Λ_{v₀}` and `lem:injective` (lines 245–269) for the links at `v₀`. -/
 theorem exists_gaugeAction_vertexTensor_of_gaugeOp_eq [∀ e, DecidableEq (D e)]
     {A : (v : V) → LocalConfig Λ.src Λ.dst D v → P v → ℂ}
     {B : (e : E) → K e → Matrix (D e) (D e) ℂ} (Q : (v : V) → G →* Matrix (P v) (P v) ℂ)
