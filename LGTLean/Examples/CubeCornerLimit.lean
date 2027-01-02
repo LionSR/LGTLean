@@ -15,8 +15,8 @@ The theorems on the corners of the lowest energy per vertex on the tori `(ℤ/L)
 about every function `e` whose values are the limits of the energy per vertex. Here the function is
 given, so these theorems hold for it without a hypothesis.
 
-* `LGT.Hypercubic.exists_energyDensity`: for every finite group and every `d ≠ 0` there is a function
-  `e a b J h` of the couplings `≥ 0` with these limits, for the theory with a matter field.
+* `LGT.Hypercubic.exists_energyDensity`: for every finite group and every `d ≠ 0` there is a
+  function `e a b J h` of the couplings `≥ 0` with these limits, for the theory with a matter field.
 * `LGT.Hypercubic.exists_pureEnergyDensity`: the same for the gauge-invariant ground states of the
   pure theory, `a > 0`, `b ≥ 0`.
 

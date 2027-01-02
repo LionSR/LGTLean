@@ -10,8 +10,8 @@ import LGTLean.Examples.TwoFieldOneLevel
 # The line of first-order transitions, with a gap on both sides and an end
 
 `H = a Σ_e (1 - P_e) + b Σ_p (1 - Q_p) + J Σ_v (1 - R_v) + h Σ_e (1 - P'_e)` on all states of the
-links of the `L × L` torus, for a finite group with `q` elements, abelian or not. Let `m = max(b, J)`
-and let `m ≤ a ≤ K m`.
+links of the `L × L` torus, for a finite group with `q` elements, abelian or not. Let
+`m = max(b, J)` and let `m ≤ a ≤ K m`.
 
 * `LGT.GroupElement.exists_transition_line`: for a group of large order there is a curve
   `a ↦ h_c(a)`, Lipschitz continuous and near the line `h = (2a + J - b) / 2`. On it the slope of
@@ -25,7 +25,8 @@ and let `m ≤ a ≤ K m`.
 
 **What is not proved.** Where the curve ends, and what happens at the end. The gap off the curve is
 for tori of even size from a size on that depends on the point, and may grow near the curve; on the
-curve the number of the ground states is not determined. Smaller corners, with a jump of the slope
+curve the number of the ground states is not determined. For other dimensions see
+`LGTLean/Examples/TransitionLineDimensions.lean`. Smaller corners, with a jump of the slope
 by at most `2 ε`, are not excluded at the points with a gap that are not in the region of the path.
 The order of the group is not computed, and it is enormous.
 -/
@@ -240,8 +241,8 @@ energy per vertex.
   joined by a path in `W`.
 * At every point of `W` there is one ground state with a gap of at least `128 e m` on every torus
   with `L ≥ 2`, and `e` is differentiable in every direction.
-* For every `p ∈ W` the expectations of all local operators in the lowest states of the tori converge
-  to numbers `ω p B A`, which are Lipschitz continuous in `p`. -/
+* For every `p ∈ W` the expectations of all local operators in the lowest states of the tori
+  converge to numbers `ω p B A`, which are Lipschitz continuous in `p`. -/
 theorem exists_transition_line {K ε : ℝ} (hK : 2 * (480 * Real.exp 1) < K) (hε : 0 < ε)
     (hε4 : ε ≤ 1 / 4) : ∃ q₀ : ℕ,
     ∀ (G : Type) [Group G] [Fintype G] [DecidableEq G], q₀ ≤ Fintype.card G →

@@ -208,10 +208,10 @@ theorem exists_gap_of_corner {G : Type*} [Group G] [Fintype G] [DecidableEq G] {
     have h12 := mul_le_mul_of_nonneg_right hsl hV.le
     linarith
 
-/-- **The corner of the energy and the gap.** The lowest energy per vertex has a limit `e h` with one
-corner `h_c`: its slopes are at least `2 (1 - 1/128)` before `h_c` and at most `2/128` after it. At
-every field `h ≠ h_c` there is one ground state with the gap `s / (2 ^ 22 K)` on all tori of large
-even size. For every `g > 0` there are fields near `h_c` and large tori without a gap `g`. -/
+/-- **The corner of the energy and the gap.** The lowest energy per vertex has a limit `e h` with
+one corner `h_c`: its slopes are at least `2 (1 - 1/128)` before `h_c` and at most `2/128` after it.
+At every field `h ≠ h_c` there is one ground state with the gap `s / (2 ^ 22 K)` on all tori of
+large even size. For every `g > 0` there are fields near `h_c` and large tori without a gap `g`. -/
 theorem exists_corner_gap {K : ℝ} (hK : 1 ≤ K) : ∃ q₀ : ℕ,
     ∀ (G : Type*) [Group G] [Fintype G] [DecidableEq G], q₀ ≤ Fintype.card G →
     ∀ s a b J : ℝ, 0 < s → s ≤ a → s ≤ b → s ≤ J → a ≤ K * s → J ≤ K * s → s ≤ K * (2 * a - b) →

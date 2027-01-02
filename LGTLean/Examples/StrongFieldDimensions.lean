@@ -22,9 +22,9 @@ links of the torus `(ℤ/L)^d`, `d ≥ 2`, for a finite group with `q` elements,
   densities of the plaquettes with nontrivial holonomy and of the links with `g_e ≠ 1`, uniformly in
   `L`.
 * `LGT.GroupElement.exists_line_ends_dimensions`, **for groups of large order**: on the segment from
-  `(a, a/2)` to `(a, 2a)`, `a = K m`, `K > 2 C_d`, the density of the links with `g_e ≠ 1` jumps from
-  nearly one to nearly zero, and the two ends of the segment are joined by a path in `W`, on which
-  all of the above holds. So the transition can be avoided.
+  `(a, a/2)` to `(a, 2a)`, `a = K m`, `K > 2 C_d`, the density of the links with `g_e ≠ 1` jumps
+  from nearly one to nearly zero, and the two ends of the segment are joined by a path in `W`, on
+  which all of the above holds. So the transition can be avoided.
 
 **What is not proved.** The order of the group from which on there is a jump is not given, and it is
 enormous. The constants are far from optimal. Loops that grow with the system and static charges are
@@ -50,6 +50,16 @@ theorem dimensionConstant_eq (d : ℕ) :
   rw [dimensionConstant, expansionConstant, pow_mul, Real.sq_sqrt zero_le_two]
   push_cast
   ring
+
+theorem two_mul_le_dimensionConstant (d : ℕ) : 2 * d ≤ dimensionConstant d := by
+  have h1 := Real.one_le_exp zero_le_one
+  have h2 : (1 : ℝ) ≤ 2 ^ d := one_le_pow₀ one_le_two
+  have h3 : 1 ≤ Real.exp 1 * 2 ^ d := one_le_mul_of_one_le_of_one_le h1 h2
+  have h4 : (0 : ℝ) ≤ d := d.cast_nonneg
+  have h5 := mul_le_mul_of_nonneg_right h3
+    (by positivity : (0 : ℝ) ≤ 4 * ((2 * d + 1) * (2 * d + 2)))
+  rw [dimensionConstant_eq]
+  nlinarith
 
 variable (G) in
 /-- **The region of strong fields** in dimension `d`. -/
@@ -190,8 +200,8 @@ and all `b, J > 0` with `max(b, J) ≤ K min(b, J)` the following holds with `a 
 * There is `h_c` between `a/2` and `2a` such that in all lowest states at `(a, h)` of large tori the
   density of the links with `g_e ≠ 1` is at least `1 - ε` for `h < h_c` (confinement), and at most
   `ε` for `h > h_c` (the Higgs regime).
-* The points `(a, a/2)` and `(a, 2a)` are joined by a path in the region `W`, where all statements of
-  `LGT.GroupElement.strong_region_dimensions` hold: a uniform gap, a differentiable energy, and
+* The points `(a, a/2)` and `(a, 2a)` are joined by a path in the region `W`, where all statements
+  of `LGT.GroupElement.strong_region_dimensions` hold: a uniform gap, a differentiable energy, and
   local expectations that are Lipschitz continuous. -/
 theorem exists_line_ends_dimensions (hd : 2 ≤ d) {K ε : ℝ} (hK : 2 * dimensionConstant d < K)
     (hε : 0 < ε) : ∃ q₀ : ℕ,
@@ -203,15 +213,7 @@ theorem exists_line_ends_dimensions (hd : 2 ≤ d) {K ε : ℝ} (hK : 2 * dimens
         IsLowestTwoField (hypercubicTorus L d) (hypercubicSquares L d) a b J h E₀ f →
           (h < h_c → 1 - ε ≤ fieldMean f) ∧ (h_c < h → fieldMean f ≤ ε)) ∧
     JoinedIn (dimensionRegion G d b J) (a, a / 2) (a, 2 * a) := by
-  have h0 : 2 * d ≤ dimensionConstant d := by
-    have h1 := Real.one_le_exp zero_le_one
-    have h2 : (1 : ℝ) ≤ 2 ^ d := one_le_pow₀ one_le_two
-    have h3 : 1 ≤ Real.exp 1 * 2 ^ d := one_le_mul_of_one_le_of_one_le h1 h2
-    have h4 : (0 : ℝ) ≤ d := d.cast_nonneg
-    have h5 := mul_le_mul_of_nonneg_right h3
-      (by positivity : (0 : ℝ) ≤ 4 * ((2 * d + 1) * (2 * d + 2)))
-    rw [dimensionConstant_eq]
-    nlinarith
+  have h0 := two_mul_le_dimensionConstant d
   have hd0 : (0 : ℝ) ≤ d := d.cast_nonneg
   obtain ⟨q₀, h⟩ := Hypercubic.exists_corner_field_large hd (K := K) (by linarith) hε
   refine ⟨q₀, fun G _ _ _ hG b J hb hJ hbJ ↦ ?_⟩

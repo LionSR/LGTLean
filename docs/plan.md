@@ -3435,7 +3435,10 @@ Stage 16, started:
   (`Examples/{CubePhaseDiagram,CubeCornerLimit,StrongFieldDimensions}.lean`; section 3.10 of `docs/conjectures/large_group_quantum_transition.md`).
   **One ground state with a uniform gap for every `h ≠ h_c`** on all large tori of even size, in every dimension `d ≥ 2`:
   `LGT.Hypercubic.exists_gap_of_jump` (`Examples/{CubeOneLevel,CubeStuck,CubeTilt,CubeLayerPaths}.lean`,
-  `Net/LayerSums.lean`), part of `LGT.Hypercubic.exists_phase_diagram`.
+  `Net/LayerSums.lean`), part of `LGT.Hypercubic.exists_phase_diagram`. The densities of the plaquettes and of the links
+  jump together (`Examples/CubeDensities.lean`). **The curve `a ↦ h_c(a)` of these transitions, with a way around its
+  end**: `LGT.Hypercubic.exists_transition_line` (`Examples/TransitionLineDimensions.lean`), and for `d = 2`
+  `LGT.GroupElement.exists_transition_line` (`Examples/TransitionLine.lean`).
   **One ground state with a gap on both sides of the line, in every dimension `d ≥ 2`**, for `d a > d (d - 1) / 2 b` and
   outside of a window `|h - h*| < s |G|^(-1/10)`, uniformly in the size of the torus: `LGT.Hypercubic.exists_gap`, and at
   most two low levels for every `h ≥ 0`, `LGT.Hypercubic.exists_two_levels` (`Examples/CubeLevels.lean`,
