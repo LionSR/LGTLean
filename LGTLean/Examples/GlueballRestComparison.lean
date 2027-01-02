@@ -9,12 +9,33 @@ import LGTLean.Examples.GlueballRestForm
 import LGTLean.Models.YangMills.GlueballTorusMass
 
 /-!
-# Comparing the two calculations of the first mass
+# The first mass on a torus: second-order value and minimum at rest, for `N ≥ 3`
 
-The quadratic matrix gives the least energy through second order,
-whereas the translating basis locates its momentum. The two bases need
-not agree. Isolation of the band identifies their least excitation
-energies on the same physical Hilbert space.
+Let `H = a ∑_e E_e² - x ∑_p (tr U_p + h.c.)` be the Kogut–Susskind Hamiltonian of pure `SU(N)`
+gauge theory on the torus `(ℤ/L)^D`, acting on gauge-invariant states. Its first band consists of
+the states near the electric energy `4 a C_F` of one plaquette loop above the vacuum,
+`C_F = (N² - 1) / (2 N)`. Two descriptions of the band are used. `IsLinkBasis.IsOrientedBand`
+contains its energies through second order, in a basis of oriented plaquettes.
+`IsLinkBasis.IsCovariantBand` has a basis permuted by the translations, and therefore a matrix
+`t(k)` at each momentum `k`. The bases can be different, but the band is separated from the rest
+of the spectrum, so the two families of energies have the same least element.
+
+The file combines the two for `N ≥ 3`, with the restriction `x > 0` for `N = 3`:
+
+* the least energy above the vacuum is `orientedMass N D a x + O(θ³ / a²)`;
+* for `|x| ≤ orientedRestScale N D K · a`, after multiplication of one orientation by a sign, the
+  constant vector is an eigenvector of `t(0)`, with eigenvalue `e`, and
+  `t(k) ≥ e + orientedLower N D a x · ∑_μ (1 - cos k_μ)`. So the least energy is that at momentum
+  `0`.
+
+## Main definitions
+
+* `LGT.YangMills.orientedMass`, `LGT.YangMills.orientedLower`, `LGT.YangMills.orientedRestScale`.
+
+## Main results
+
+* `LGT.YangMills.IsLinkBasis.IsCovariantBand.mass_oriented`: the first statement.
+* `LGT.YangMills.IsLinkBasis.IsCovariantBand.exists_oriented_rest`: the second statement.
 -/
 
 open Filter Topology
@@ -47,14 +68,13 @@ variable {N : ℕ} [MeasurableSpace (specialUnitaryGroup (Fin N) ℂ)]
   {Φ' : PlaquetteIndex L D × Bool → ConfigL2 ((Fin D → ZMod L) × Fin D) κ}
   {t' : Matrix (PlaquetteIndex L D × Bool) (PlaquetteIndex L D × Bool) ℂ}
 
-/-- The expansion through second order of the mass in a band
-with two orientations per square. The three-colour formula uses
-the sign `x > 0`. -/
+/-- The mass gap through second order at the coupling `-x` of all plaquettes: `massThree D a x` for
+`N = 3`, where `x > 0` is meant, and `massSecond N D a x` for `N ≥ 4`. -/
 def orientedMass (N D : ℕ) (a x : ℝ) : ℝ :=
   if N = 3 then massThree D a x else massSecond N D a x
 
-/-- Coefficient of the lower estimate in the momentum variable,
-including the factor `x² / a`. -/
+/-- The coefficient of `∑_μ (1 - cos k_μ)` in the lower bound of the energy at momentum `k` above
+that at momentum `0`. It is a positive multiple of `x² / a` that depends on `N` and `D`. -/
 def orientedLower (N D : ℕ) (a x : ℝ) : ℝ :=
   if N = 3 then x ^ 2 / a / (576 * orientedNeighbourConstant D)
   else (x ^ 2 / a * glueballCoercivity N D) / (4 * orientedNeighbourConstant D)
@@ -72,6 +92,9 @@ theorem orientedLower_pos (hN : 3 ≤ N) (hD : 2 ≤ D) (ha : 0 < a) (hx : x ≠
   positivity
 
 omit [μ.IsMulLeftInvariant] in
+/-- For `N ≥ 3`, `D ≥ 2`, `L ≥ 5` and `|x| ≤ a`, with `x > 0` if `N = 3`, the least energy `E' k`,
+`k ≠ 0`, of the band satisfies `|E' k - E' 0 - orientedMass N D a x| ≤ K (θ³ / a²) S`, with
+`S = plaquetteSum D (D (D - 1))`. -/
 theorem IsLinkBasis.IsOrientedBand.minimum_oriented
     (h : hb.IsOrientedBand (fun _ ↦ -(x : ℂ)) (4 * fundamentalCasimir (Fin N)) a θ K g Ψ' E' Φ' t')
     (hN : 3 ≤ N) (hD : 2 ≤ D) (hL : 5 ≤ L) (ha : 0 < a)
@@ -88,6 +111,10 @@ theorem IsLinkBasis.IsOrientedBand.minimum_oriented
   exact h.minimum (by omega) hD hL ha hK hθ
 
 omit [μ.IsMulLeftInvariant] in
+/-- Given both descriptions of the band for the same Hamiltonian, with `N ≥ 3`, `D ≥ 2`, `L ≥ 5`,
+`x > 0` if `N = 3`, and small coupling, the least energy `E k`, `k ≠ 0`, in the translating
+description satisfies `|E k - E 0 - orientedMass N D a x| ≤ K' (θ³ / a²) S`, with
+`S = plaquetteSum D (D (D - 1))`. -/
 theorem IsLinkBasis.IsCovariantBand.mass_oriented
     (h : hb.IsCovariantBand Prod.fst Prod.snd (fun _ ↦ -(x : ℂ)) a θ K g Ψ E Φ t lam)
     (h' : hb.IsOrientedBand (fun _ ↦ -(x : ℂ)) (4 * fundamentalCasimir (Fin N))
@@ -113,8 +140,8 @@ theorem IsLinkBasis.IsCovariantBand.mass_oriented
 
 end Comparison
 
-/-- A bound on the coupling ratio sufficient for the cubic
-remainder to preserve the lower bound above rest. -/
+/-- If `0 < x ≤ a / (576 C (T + 1) K)`, with `C = neighbourConstantThree D` and
+`T = tailConstant D`, then the cubic error satisfies `576 C (T + 1) K x³ / a² ≤ x² / a`. -/
 theorem rest_small_three {D : ℕ} {a x K : ℝ} (ha : 0 < a) (hx : 0 < x)
     (hK : 0 < K) (h : x ≤ (576 * neighbourConstantThree D * (tailConstant D + 1) * K)⁻¹ * a) :
     576 * neighbourConstantThree D * (tailConstant D + 1) * (K * (x ^ 3 / a ^ 2)) ≤ x ^ 2 / a := by
@@ -125,8 +152,8 @@ theorem rest_small_three {D : ℕ} {a x K : ℝ} (ha : 0 < a) (hx : 0 < x)
   field_simp
   linarith only [h]
 
-/-- A sufficient bound on the ratio for the two estimates on the
-oriented form, at either sign for four or more colours. -/
+/-- The bound on `|x| / a` under which the third-order errors, with constant `K`, are smaller than
+the second-order lower bound of the energy above that at rest. -/
 def orientedRestScale (N D : ℕ) (K : ℝ) : ℝ :=
   if N = 3 then (576 * orientedNeighbourConstant D * (tailConstant D + 1) * K)⁻¹
   else min K⁻¹ (glueballCoercivity N D /
@@ -174,6 +201,12 @@ variable {N : ℕ} [MeasurableSpace (specialUnitaryGroup (Fin N) ℂ)]
     {t : Matrix ((Fin D → ZMod L) × Plane D × Bool)
       ((Fin D → ZMod L) × Plane D × Bool) ℂ} {lam : (Fin D → ZMod L) → ℂ}
 
+/-- Let `N ≥ 3`, `D ≥ 2`, `L ≥ 5`, `x ≠ 0`, `x > 0` if `N = 3`, `|x| ≤ a` and
+`|x| ≤ orientedRestScale N D K · a`. After conjugation with the signs `lightSign N D`, the constant
+vector is an eigenvector of the matrix `t(0)`, with a real eigenvalue `e`. At every momentum `k` of
+the torus the conjugated matrix has the lower bound `e + c₁ ∑_μ (1 - cos k_μ)`, and its constant
+vector the upper bound `e + c₂ ∑_μ (1 - cos k_μ)`, where `c₁ = orientedLower N D a x` and
+`c₂ = 2 tailConstant D · x² / a`. -/
 theorem IsLinkBasis.IsCovariantBand.exists_oriented_rest (hT : IsColourBasis T)
     (h : hb.IsCovariantBand Prod.fst Prod.snd (fun _ ↦ -(x : ℂ)) a |x| K g Ψ E Φ t lam)
     (hN : 3 ≤ N) (hD : 2 ≤ D) (hL : 5 ≤ L) (ha : 0 < a) (hx : x ≠ 0)

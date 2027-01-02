@@ -10,12 +10,31 @@ import LGTLean.Examples.CriticalTwists
 import LGTLean.Net.PhasePressure
 
 /-!
-# Spin pressure from the physical energy
+# The pressure of the dual Potts model from the ground-state energy of the gauge theory
 
-The top untwisted spin eigenvalue is exactly the complement of the physical
-ground energy. The two inequalities use invariance in opposite directions.
-This saves a factor of two in the entropy bound. No phase or order threshold
-is needed.
+Let `G` be a finite abelian group of order `q`, and `H = a ∑_e (1 - P_e) + b ∑_p (1 - Q_p)` the
+Hamiltonian of its pure gauge theory on the `M × M` torus, with the projections `P_e` on zero
+electric flux and `Q_p` on trivial holonomy. Let `E` be its gauge-invariant ground-state energy.
+By duality the largest eigenvalue of the Potts matrix `S` (`pottsMatrix`, spins in the dual group)
+is `(2 a + b) M² - E`.
+
+Hence the pressure `P_M(a, b) = M⁻³ log tr e^{M S}` (`cellPressure`) satisfies, for `a > 0` and
+`b, c ≥ 0`,
+
+    0 ≤ P_M(c a, c b) - c (2 a + b - E / M²) ≤ log q / M.
+
+Let `e(b)` be the limit of the energy per plaquette (`IsBulkEnergy`). Then `P_M(c a e^t, c b)`
+converges to `c e^t (2 a + b e^{-t} - e(b e^{-t}))` uniformly in `t ∈ ℝ`, with an error at most
+`(2 c b + log q) / M`. The limit is continuous in `t`, also at a corner of `e`.
+
+## Main definitions
+
+* `LGT.AbelianPotts.electricPressure`: the limit.
+
+## Main results
+
+* `LGT.AbelianPotts.isGreatest_spin_of_ground`, `LGT.AbelianPotts.cellPressure_mem_of_ground`,
+  `LGT.AbelianPotts.abs_cellPressure_sub_le`, `LGT.AbelianPotts.tendstoUniformly_cellPressure`.
 -/
 
 open Filter Topology Finset Matrix
@@ -30,7 +49,8 @@ open SpaceTime HistoryCells AbelianDuality GroupElement TwistedPotts
 variable {G : Type*} [CommGroup G] [Fintype G] [DecidableEq G] {M : ℕ} [NeZero M]
   {a b E c : ℝ} {φ : TorusState G M M} {e : ℝ → ℝ}
 
-/-- Exact maximum, including the scalar in the projection Hamiltonian. -/
+/-- If `E` is the gauge-invariant ground-state energy on the `M × M` torus at the couplings `a > 0`,
+`b ≥ 0`, then the largest eigenvalue of the untwisted Potts matrix is `(2 a + b) M² - E`. -/
 theorem isGreatest_spin_of_ground (ha : 0 < a) (hb : 0 ≤ b)
     (h : IsGroundState a b E φ) :
     IsGreatest (Set.range (isHermitian_pottsMatrix (M := M)
@@ -51,8 +71,8 @@ theorem isGreatest_spin_of_ground (ha : 0 < a) (hb : 0 ≤ b)
     rw [Complex.ofReal_inj] at hx
     exact (hmax i).trans (by linarith only [hx, hx'])
 
-/-- Spin entropy per spacetime cell is at most log(q)/M, even after
-rescaling both coefficients by the same nonnegative number. -/
+/-- With the same `E` and `c ≥ 0`, put `p = c (2 a + b - E / M²)`. The pressure at the couplings
+`c a`, `c b` lies between `p` and `p + log q / M`. -/
 theorem cellPressure_mem_of_ground (ha : 0 < a) (hb : 0 ≤ b)
     (h : IsGroundState a b E φ) (hc : 0 ≤ c) :
     let p := c * (2 * a + b - E / M ^ 2)
@@ -88,8 +108,8 @@ theorem cellPressure_mem_of_ground (ha : 0 < a) (hb : 0 ≤ b)
   field_simp
   ring
 
-/-- The pressure along the electric path, in units of the original energy
-function. The factor `c` can represent any multiple of the inverse temperature. -/
+/-- The limit `c e^t (2 a + b e^{-t} - e(b e^{-t}))` of the pressure at the couplings `c a e^t` and
+`c b`, where `e` is the energy per plaquette at the electric coupling `a`. -/
 def electricPressure (a b c : ℝ) (e : ℝ → ℝ) (t : ℝ) : ℝ :=
   c * Real.exp t * (2 * a + b / Real.exp t - e (b / Real.exp t))
 
@@ -97,8 +117,8 @@ def electricPressure (a b c : ℝ) (e : ℝ → ℝ) (t : ℝ) : ℝ :=
     electricPressure a b c e 0 = c * (2 * a + b - e b) := by
   simp [electricPressure]
 
-/-- The surface term is independent of the electric coefficient. In particular
-the estimate is uniform over the entire electric path. -/
+/-- For `M ≥ 2`, `a > 0`, `b, c ≥ 0` and all `t`, the pressure at `c a e^t`, `c b` differs from its
+limit by at most `(2 c b + log q) / M`. -/
 theorem abs_cellPressure_sub_le (h : IsBulkEnergy G a e) (ha : 0 < a) (hb : 0 ≤ b)
     (hc : 0 ≤ c) (hM : 2 ≤ M) (t : ℝ) :
     |cellPressure (Dual G) M (c * a * Real.exp t) (c * b) - electricPressure a b c e t| ≤
@@ -133,8 +153,8 @@ theorem abs_cellPressure_sub_le (h : IsBulkEnergy G a e) (ha : 0 < a) (hb : 0 �
   constructor <;> linarith only [h₁, h₂, (abs_le.mp h3).1, (abs_le.mp h3).2,
     div_nonneg h4 (Nat.cast_nonneg M)]
 
-/-- Uniform convergence on the logarithmic electric path, for any sides
-tending to infinity. -/
+/-- Along any sides `L n → ∞` the pressure at `c a e^t`, `c b` converges to
+`electricPressure a b c e t` uniformly in `t ∈ ℝ`. -/
 theorem tendstoUniformly_cellPressure (h : IsBulkEnergy G a e) (ha : 0 < a) (hb : 0 ≤ b)
     (hc : 0 ≤ c) {L : ℕ → ℕ} [∀ n, NeZero (L n)] (hL : Tendsto L atTop atTop) :
     TendstoUniformly (fun n t ↦ cellPressure (Dual G) (L n) (c * a * Real.exp t) (c * b))
@@ -148,7 +168,8 @@ theorem tendstoUniformly_cellPressure (h : IsBulkEnergy G a e) (ha : 0 < a) (hb 
   rw [Real.dist_eq, abs_sub_comm]
   exact (abs_cellPressure_sub_le h ha hb hc hn t).trans_lt h₁
 
-/-- Continuity through the corner needs no differentiability of the bulk energy. -/
+/-- The limiting pressure is continuous in `t`. Differentiability of the energy `e` is not assumed.
+-/
 theorem continuous_electricPressure (h : IsBulkEnergy G a e) (ha : 0 < a) (hb : 0 ≤ b)
     (hc : 0 ≤ c) : Continuous (electricPressure a b c e) := by
   apply (tendstoUniformly_cellPressure h ha hb hc (tendsto_add_atTop_nat 1)).continuous

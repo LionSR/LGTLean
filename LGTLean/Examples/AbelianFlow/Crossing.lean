@@ -7,13 +7,39 @@ import LGTLean.Examples.AbelianFlow.WindingStrip
 import LGTLean.Net.SpectralFlow.Uncertainty
 
 /-!
-# Crossing a character loop and a winding translation
+# Parallel loop operators with small expectation values
 
-Any nonidentity winding translation has a character that detects it with a phase whose
-real part is nonpositive. Thus every state has small absolute expectation on an entire
-family of parallel loops. All loops preserve every zero-field eigenspace on the full
-link space. We use the existing row holonomy and the character convention of
-`LGT.AbelianPotts`.
+Let `G` be a finite abelian group. The links of the `L × L` torus are the pairs `(v, b)` of a base
+point `v ∈ ℤ_L × ℤ_L` and a direction, horizontal (`false`) or vertical (`true`). The Hilbert space
+has the orthonormal basis of all configurations `g : TorusLink L L → G`; no gauge constraint is
+imposed. Two kinds of loop operators commute with the Hamiltonian at zero fields,
+`twoFieldMatrix G L 0 b J 0`, which contains only the plaquette and the vertex terms:
+
+* `rowCharacter y χ`, multiplication by the value of the character `χ` on the holonomy of the row
+  `y`;
+* `windingShift (z, 0) (a, 1)`, multiplication of the horizontal links in the column `z` by `a ∈ G`.
+
+A row and a column meet in one horizontal link, and the two operators commute up to the phase
+`χ(a)`. For `G ≠ 1` and `a ≠ 1` one can choose `χ` such that `2 ≤ (2 + |1 - χ(a)|) (4 / 5) ^ 2`. By
+the uncertainty relation for unitaries that commute up to a phase
+(`ManyBody.SpectralFlow.crossing_dichotomy`), for every unit vector `x` one of the following holds:
+there is a `χ` with `|⟨x, rowCharacter y χ x⟩| ≤ 4 / 5` for all rows `y`, or there is an `a` with
+`|⟨x, windingShift (z, 0) (a, 1) x⟩| ≤ 4 / 5` for all columns `z`. The vector `x` need not be an
+eigenvector of any Hamiltonian.
+
+The same is true in every unital *-representation of the algebra of the link operators, in
+particular for joint states of the links and further registers.
+
+## Main definitions
+
+* `LGT.AbelianFields.windingRow`: the horizontal links of a row.
+* `LGT.AbelianFields.rowCharacter`: the character of a row holonomy.
+
+## Main results
+
+* `LGT.AbelianFields.rowCharacter_mul_windingShift`: the commutation relation.
+* `LGT.AbelianFields.parallel_loop_dichotomy_map`, `LGT.AbelianFields.parallel_loop_dichotomy`: the
+  alternative above.
 -/
 
 open Finset Matrix ManyBody ManyBody.SpectralFlow
@@ -28,6 +54,8 @@ open AbelianDuality AbelianPotts GroupElement
 variable {G : Type*} [CommGroup G] [Fintype G] [DecidableEq G] {L : ℕ} [NeZero L]
 
 omit [DecidableEq G] [Fintype G] in
+/-- For every `a ≠ 1` in a finite abelian group there is a character `χ` with
+`2 ≤ (2 + |1 - χ(a)|) (4 / 5) ^ 2`. -/
 theorem exists_crossing_character [Finite G] {a : G} (ha : a ≠ 1) :
     ∃ χ : Dual G, 2 ≤ (2 + ‖1 - chr χ a‖) * (4 / 5 : ℝ) ^ 2 := by
   classical
@@ -46,19 +74,22 @@ theorem exists_crossing_character [Finite G] {a : G} (ha : a ≠ 1) :
     linarith
   nlinarith [norm_nonneg (1 - chr χ a)]
 
-/-- Horizontal links based on one row. -/
+/-- The horizontal links whose base point lies in the row `y`. -/
 def windingRow (y : ZMod L) : Finset (TorusLink L L) :=
   univ.image fun x ↦ ((x, y), false)
 
-/-- Character of a horizontal holonomy as a diagonal observable. -/
+/-- The diagonal operator with the entries `χ(∏ x, g ((x, y), false))`: the character `χ` of the
+holonomy of the row `y`. -/
 def rowCharacter (y : ZMod L) (χ : Dual G) : LinkMatrix G L :=
   diagonal fun g ↦ chr χ (rowHolonomy y g)
 
+/-- The operator `rowCharacter y χ` is supported on the horizontal links of the row `y`. -/
 theorem rowCharacter_mem (y : ZMod L) (χ : Dual G) :
     rowCharacter y χ ∈ (linkNet G L).region (windingRow y) := by
   refine diagonal_mem_supportedOperators fun g k h ↦ congrArg (chr χ) ?_
   exact prod_congr rfl fun x _ ↦ h ((x, y), false) (mem_image.2 ⟨x, mem_univ _, rfl⟩)
 
+/-- The operator `rowCharacter y χ` is unitary. -/
 theorem rowCharacter_unitary (y : ZMod L) (χ : Dual G) :
     rowCharacter y χ ∈ unitary (LinkMatrix G L) := by
   rw [mem_unitaryGroup_iff, rowCharacter, star_eq_conjTranspose,
@@ -69,6 +100,7 @@ theorem rowCharacter_unitary (y : ZMod L) (χ : Dual G) :
   change chr χ a * (starRingEnd ℂ) (chr χ a) = 1
   rw [conj_chr, chr_mul_chr_inv]
 
+/-- The operator `rowCharacter y χ` commutes with the Hamiltonian at zero fields. -/
 theorem commute_zeroField_rowCharacter (b J : ℝ) (y : ZMod L) (χ : Dual G) :
     Commute (twoFieldMatrix G L 0 b J 0) (rowCharacter y χ) := by
   have he : rowCharacter y χ =
@@ -86,7 +118,8 @@ theorem commute_zeroField_rowCharacter (b J : ℝ) (y : ZMod L) (χ : Dual G) :
   exact Commute.sum_right _ _ _ fun i _ ↦
     (commute_zeroField_labelTest b J (0, y) i).smul_right _
 
-/-- A single intersection contributes exactly one character value. -/
+/-- The character of a row holonomy and the winding shift by `a` in a column commute up to the phase
+`χ(a)`. -/
 theorem rowCharacter_mul_windingShift (y x : ZMod L) (χ : Dual G) (a : G) :
     rowCharacter y χ * windingShift (x, 0) (a, 1) =
       chr χ a • (windingShift (x, 0) (a, 1) * rowCharacter y χ) := by
@@ -97,8 +130,11 @@ theorem rowCharacter_mul_windingShift (y x : ZMod L) (χ : Dual G) (a : G) :
     ring
   · simp [windingShift, regularRep, h]
 
-/-- The crossing argument in any unital star representation. In particular
-the joint state of the links and auxiliary registers can be arbitrary. -/
+/-- Let `G` be nontrivial and let `π` be a unital *-representation of the link operators on `ℂⁿ`.
+For every unit vector `x`, either there is a character `χ` such that the images of
+`rowCharacter y χ` have expectation values of modulus at most `4 / 5` for all rows `y`, or there is
+an `a ∈ G` such that the images of `windingShift (z, 0) (a, 1)` have this property for all columns
+`z`. -/
 theorem parallel_loop_dichotomy_map [Nontrivial G] {n : Type*} [Fintype n] [DecidableEq n]
     (π : LinkMatrix G L →⋆ₐ[ℂ] Matrix n n ℂ) {x : EuclideanSpace ℂ n} (hx : ‖x‖ = 1) :
     (∃ χ : Dual G, ∀ y : ZMod L, ‖expect x (π (rowCharacter y χ))‖ ≤ 4 / 5) ∨
@@ -116,8 +152,10 @@ theorem parallel_loop_dichotomy_map [Nontrivial G] {n : Type*} [Fintype n] [Deci
     (fun z ↦ Unitary.map_mem π (hu z)) hn he (by norm_num) hχ).imp
     (fun h ↦ ⟨χ, h⟩) (fun h ↦ ⟨a, h⟩)
 
-/-- **One family of parallel loops has small expectation everywhere.** The constant
-is uniform over all nontrivial finite abelian groups. -/
+/-- **Small expectation values for a whole family of parallel loops.** Let `G` be nontrivial. For
+every unit vector `x` of the link space, either `|⟨x, rowCharacter y χ x⟩| ≤ 4 / 5` for one
+character `χ` and all rows `y`, or `|⟨x, windingShift (z, 0) (a, 1) x⟩| ≤ 4 / 5` for one `a ∈ G` and
+all columns `z`. -/
 theorem parallel_loop_dichotomy [Nontrivial G] {x : EuclideanSpace ℂ (TorusLink L L → G)}
     (hx : ‖x‖ = 1) :
     (∃ χ : Dual G, ∀ y : ZMod L, ‖expect x (rowCharacter y χ)‖ ≤ 4 / 5) ∨

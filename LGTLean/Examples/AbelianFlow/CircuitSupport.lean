@@ -7,12 +7,31 @@ import LGTLean.Net.Crossing.BranchState
 import LGTLean.Examples.AbelianFlow.CircuitCover
 
 /-!
-# The number of local purity tests a gate can affect
+# The number of balls cut by a gate
 
-One estimate uses the number of wires of the gate, irrespective of the
-distance between them. A second uses its diameter. We may charge the
-lesser of the two separately at each gate, including on adaptive paths.
-Empty and single-wire cells never affect these tests.
+The distance of two links is the sum of the two cyclic distances of their base points
+(`linkGeometry L`), so that a ball of radius `r` has at most `8 (1 + r) ^ 2` links. Let a gate act
+on a set `S` of links, and consider the balls of radius `r` about all links. The gate cuts a ball if
+`S` is neither contained in it nor disjoint from it (`QuantumCircuit.Cut.crossed`). We bound the
+number of cut balls in two ways:
+
+* by `8 |S| (1 + r) ^ 2`, whatever the distances between the links of `S`;
+* by `8 (1 + r + t) ^ 2` if `S` has diameter at most `t`, whatever the number of its links.
+
+A gate on at most one link cuts no ball. The smaller of the two bounds is `cutCharge r S`. These
+counts are used for lower bounds on the number of gates: a ball that is cut by no gate of a circuit
+keeps the product structure of the input.
+
+## Main definitions
+
+* `LGT.AbelianFields.testBlock`: the ball about a link.
+* `LGT.AbelianFields.blockDiameter`: the diameter of a set of links.
+* `LGT.AbelianFields.cutCharge`: the bound on the number of cut balls.
+
+## Main results
+
+* `LGT.AbelianFields.crossed_sites`, `LGT.AbelianFields.crossed_diameter`,
+  `LGT.AbelianFields.crossed_le_charge`.
 -/
 
 open Finset ManyBody.SpectralFlow ManyBody.SpectralFlow.Regional
@@ -25,22 +44,24 @@ open AbelianDuality QuantumCircuit.Cut
 
 variable {L r t : ℕ} [NeZero L] {S : Finset (TorusLink L L)}
 
-/-- All test blocks, one for each possible centre. -/
+/-- The ball of radius `r` about the link `o`. -/
 def testBlock (L r : ℕ) [NeZero L] (o : TorusLink L L) := (linkGeometry L).ball o r
 
-/-- Diameter measured in the original link geometry. -/
+/-- The largest distance of two links of `S`. -/
 def blockDiameter (S : Finset (TorusLink L L)) : ℕ :=
   S.sup fun x ↦ S.sup fun y ↦ (linkGeometry L).dist x y
 
 theorem blockDiameter_le (h : Small (linkGeometry L) t S) : blockDiameter S ≤ t :=
   Finset.sup_le fun x hx ↦ Finset.sup_le fun y hy ↦ h x hx y hy
 
+/-- Any two links of `S` have distance at most the diameter of `S`. -/
 theorem small_blockDiameter (S : Finset (TorusLink L L)) :
     Small (linkGeometry L) (blockDiameter S) S := by
   intro x hx y hy
   exact (le_sup (f := fun y ↦ (linkGeometry L).dist x y) hy).trans
     (le_sup (f := fun x ↦ S.sup fun y ↦ (linkGeometry L).dist x y) hx)
 
+/-- A ball of radius `r` has at most `8 (1 + r) ^ 2` links. -/
 theorem testBlock_card (L r : ℕ) [NeZero L] (o : TorusLink L L) :
     (testBlock L r o).card ≤ 8 * (1 + r) ^ 2 := by
   have h := (linkGeometry L).card_ball o r
@@ -54,6 +75,7 @@ private theorem hit (h : o ∈ crossed (testBlock L r) S) :
   obtain ⟨x, hx, he⟩ := not_disjoint_iff.1 ((not_or.1 (mem_crossed.1 h)).2)
   exact ⟨x, hx, by rw [(linkGeometry L).symm]; exact (linkGeometry L).mem_ball.1 he⟩
 
+/-- A gate on the set `S` cuts at most `8 |S| (1 + r) ^ 2` of the balls of radius `r`. -/
 theorem crossed_sites (r : ℕ) (S : Finset (TorusLink L L)) :
     (crossed (testBlock L r) S).card ≤ S.card * (8 * (1 + r) ^ 2) := by
   refine (card_le_card ?_).trans (card_biUnion_le_card_mul S (testBlock L r) _
@@ -62,6 +84,7 @@ theorem crossed_sites (r : ℕ) (S : Finset (TorusLink L L)) :
   obtain ⟨x, hx, he⟩ := hit ho
   exact mem_biUnion.2 ⟨x, hx, (linkGeometry L).mem_ball.2 he⟩
 
+/-- A gate of diameter at most `t` cuts at most `8 (1 + r + t) ^ 2` of the balls of radius `r`. -/
 theorem crossed_diameter (r : ℕ) (h : Small (linkGeometry L) t S) :
     (crossed (testBlock L r) S).card ≤ 8 * (1 + (r + t)) ^ 2 := by
   rcases S.eq_empty_or_nonempty with rfl | ⟨x, hx⟩
@@ -82,11 +105,13 @@ private theorem crossed_zero (r : ℕ) (h : S.card ≤ 1) :
   rw [card_le_one.1 h y hy x hx]
   exact (linkGeometry L).mem_ball.2 (by rwa [(linkGeometry L).symm])
 
-/-- Gate-by-gate bound on affected centres. -/
+/-- Zero if `S` has at most one link, and otherwise the smaller of `8 |S| (1 + r) ^ 2` and
+`8 (1 + r + t) ^ 2`, where `t` is the diameter of `S`. -/
 def cutCharge (r : ℕ) (S : Finset (TorusLink L L)) : ℕ :=
   if S.card ≤ 1 then 0 else min (S.card * (8 * (1 + r) ^ 2))
     (8 * (1 + (r + blockDiameter S)) ^ 2)
 
+/-- A gate on the set `S` cuts at most `cutCharge r S` of the balls of radius `r`. -/
 theorem crossed_le_charge (r : ℕ) (S : Finset (TorusLink L L)) :
     (crossed (testBlock L r) S).card ≤ cutCharge r S := by
   rw [cutCharge]
@@ -94,12 +119,14 @@ theorem crossed_le_charge (r : ℕ) (S : Finset (TorusLink L L)) :
   · next h => rw [crossed_zero r h, card_empty]
   · exact le_min (crossed_sites ..) (crossed_diameter r (small_blockDiameter _))
 
+/-- The number `cutCharge r S` is at most `8 |S| (1 + r) ^ 2`. -/
 theorem cutCharge_le_sites (r : ℕ) (S : Finset (TorusLink L L)) :
     cutCharge r S ≤ S.card * (8 * (1 + r) ^ 2) := by
   rw [cutCharge]
   split
   exacts [Nat.zero_le _, min_le_left _ _]
 
+/-- If `S` has diameter at most `t`, then `cutCharge r S ≤ 8 (1 + r + t) ^ 2`. -/
 theorem cutCharge_le_diameter (r : ℕ) (h : Small (linkGeometry L) t S) :
     cutCharge r S ≤ 8 * (1 + (r + t)) ^ 2 := by
   rw [cutCharge]
@@ -109,6 +136,8 @@ theorem cutCharge_le_diameter (r : ℕ) (h : Small (linkGeometry L) t S) :
     have := blockDiameter_le h
     gcongr
 
+/-- If all gates of a circuit geometry have positive cost and diameter at most `t`, each gate cuts
+at most its cost times `8 (1 + r + t) ^ 2` of the balls of radius `r`. -/
 theorem crossed_cost {Γ : QuantumCircuit.Geometry (TorusLink L L)}
     (hp : ∀ b, 0 < Γ.cost b) (hd : CellDiameterLE (linkGeometry L) Γ t)
     (r : ℕ) (b : Γ.Cell) :

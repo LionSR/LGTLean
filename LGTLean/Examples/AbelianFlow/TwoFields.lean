@@ -10,21 +10,43 @@ import LGTLean.Examples.AbelianLocalOrder
 /-!
 # Macroscopic topological order in two fields for all finite abelian groups
 
-This strengthens the local-order result in `AbelianLocalOrder` in the direction asked
-for in `docs/conjectures/z2_two_fields.md`, §§9–10, and its finite abelian analogue.
-The spectral input is `exists_twoFieldOrder` from this library. We close the rectangle
-at the first-field axis and transport from the commuting model along its radii.
+Let `G` be a finite abelian group. The links of the `L × L` torus are the pairs `(v, b)` of a base
+point `v ∈ ℤ_L × ℤ_L` and a direction, horizontal (`false`) or vertical (`true`). The Hilbert space
+has the orthonormal basis of all configurations `g : TorusLink L L → G`; no gauge constraint is
+imposed, and `G` is nontrivial in the main results. The Hamiltonian is `twoFieldMatrix G L a b J h =
+a ∑ e, (1 - P_e) + b ∑ v, (1 - Q_v) + J ∑ v, (1 - R_v) + h ∑ e, (1 - S_e)`. Here `P_e` averages over
+the group element on the link `e`, `Q_v` projects onto trivial flux through the plaquette at `v`,
+`R_v` averages over the gauge transformations at the vertex `v`, and `S_e` projects onto `g e = 1`.
 
-* `exists_twoFieldWindows` gives a uniform spectral rectangle, including both axes.
-* `exists_twoFieldCodes` gives the same critical ratio and the same exponential
-  level splitting. Every orthonormal choice of the low eigenstates has all the bounds
-  in `HasUniformCodeBounds`. In particular, the old small-support estimate and
-  the new macroscopic estimates apply to the same states at positive first field.
-* `HasCodeLevels.macroscopic` expresses the almost exponential estimate in the
-  original configuration coordinates. The small matrix can be any contraction.
+Let `λ > 0` be the critical ratio at `h = 0`: for `a, b > 0` there is topological order on the
+gauge-invariant states for `a < λ b`, and none for `a > λ b` (`AbelianPotts.HasTopologicalOrder`).
+Let `b, J > 0` and `0 < a' < λ b`. We prove that there are `h₀, C, c, g > 0` and `L₀` such that for
+all `L ≥ L₀`, `0 ≤ a ≤ a'` and `0 ≤ h ≤ h₀`:
 
-The second-field threshold is existential. No statement at the critical ratio or for
-negative fields of general groups is required.
+* the Hamiltonian has `|G| ^ 2` eigenvalues within `C e^{-c L}` of some number `e`, and all others
+  are at least `e + g`;
+* the span `W` of any `|G| ^ 2` orthonormal low eigenfunctions satisfies
+  `HasDressedCode W a b J h g M` with `M = a' + |b| + |J| + h₀`. In particular operators on squares
+  of side `(1 - η) L` act on `W` as scalars, up to errors almost exponentially small in `L`, and
+  states of `W` cannot be prepared by circuits of small depth.
+
+The spectral input for `0 < a ≤ a'` is `exists_twoFieldOrder` from
+`LGTLean/Examples/AbelianLocalOrder.lean`. The axis `a = 0` is reached by continuity of the
+eigenvalues, and the other statements follow by spectral flow along the rays from `(0, b, J, 0)`.
+The threshold `h₀` is not explicit, and nothing is claimed at the critical ratio or for negative
+fields. The questions for the group with two elements are formulated in
+`docs/conjectures/z2_two_fields.md`, §§9–10.
+
+## Main definitions
+
+* `LGT.AbelianFields.HasCodeLevels`: low eigenfunctions exist, and every choice of them spans a
+  code.
+
+## Main results
+
+* `LGT.AbelianFields.exists_twoFieldWindows`: the spectral statement, including both axes.
+* `LGT.AbelianFields.exists_twoFieldCodes`: the codes.
+* `LGT.AbelianFields.HasCodeLevels.macroscopic`: the matrix elements of operators on large squares.
 -/
 
 open Matrix ManyBody.SpectralFlow SpectralFilter
@@ -40,11 +62,14 @@ variable {G : Type} [CommGroup G] [Fintype G] [DecidableEq G] {L : ℕ} [NeZero 
   {a b J h C c g e M : ℝ} {E : Fin (Fintype.card G ^ 2) → ℝ}
   {ψ : Fin (Fintype.card G ^ 2) → (TorusLink L L → G) → ℂ}
 
-/-- The complex matrix used for transport acts by the original two-field Hamiltonian. -/
+/-- The matrix `twoFieldMatrix G L a b J h` acts on functions of the configurations as
+`twoFieldOperator G L a b J h`. -/
 theorem twoFieldMatrix_mulVec_eq_operator (a b J h : ℝ) (f : (TorusLink L L → G) → ℂ) :
     twoFieldMatrix G L a b J h *ᵥ f = twoFieldOperator G L a b J h f :=
   funext (twoFieldMatrix_mulVec a b J h f)
 
+/-- Orthonormal low levels in the sense of `AreLowLevels` form a low family of the matrix
+`twoFieldMatrix G L a b J h`, with the splitting `C e^{-c L}` and the gap `g`. -/
 theorem AreLowLevels.isLowFamily (hl : AreLowLevels G L a b J h C c g e E ψ)
     (ho : ∀ i j, dot (ψ i) (ψ j) = if i = j then 1 else 0) :
     IsLowFamily (twoFieldMatrix G L a b J h) ψ e (C * Real.exp (-(c * L))) g := by
@@ -54,6 +79,9 @@ theorem AreLowLevels.isLowFamily (hl : AreLowLevels G L a b J h C c g e E ψ)
   · simp only [twoFieldMatrix_mulVec_eq_operator]
     exact hl.2.2
 
+/-- If the Hamiltonian has ordered levels with the constants `C`, `c`, `g`, and `C e^{-c L} < g`,
+then it has `|G| ^ 2` eigenvalues within `C e^{-c L}` of some `e`, and all others are at least
+`e + g`. -/
 theorem HasOrderedLevels.window (hl : HasOrderedLevels G L a b J h C c g)
     (hsmall : C * Real.exp (-(c * L)) < g) :
     HasFieldWindow G L a b J h (C * Real.exp (-(c * L))) g := by
@@ -61,8 +89,12 @@ theorem HasOrderedLevels.window (hl : HasOrderedLevels G L a b J h C c g)
   exact (h1.isLowFamily ho).window (twoFieldMatrix_hermitian G L ..) hsmall
 
 variable (G) in
-/-- **A closed rectangle of spectral windows below the critical ratio.** The original
-fixed-support bound continues to hold at positive first field. -/
+/-- **Low-energy bands in a closed rectangle of fields.** Let `G` be nontrivial. There is a `λ > 0`,
+the critical ratio of the topological order at `h = 0`, with the following property. For all
+`b, J > 0` and `0 < a' < λ b` there are `h₀, C, c, g > 0` and `L₀` such that for all `L ≥ L₀`,
+`a ∈ [0, a']` and `h ∈ [0, h₀]` the Hamiltonian has `|G| ^ 2` eigenvalues within
+`C e^{-c L} ≤ g / 8` of some `e`, all others being at least `e + g`. For `a > 0` it also has ordered
+levels (`HasOrderedLevels`) with the same constants. -/
 theorem exists_twoFieldWindows [Nontrivial G] : ∃ lam : ℝ, 0 < lam ∧ ∀ b : ℝ, 0 < b →
     (∀ a, 0 < a → (a < lam * b → AbelianPotts.HasTopologicalOrder G a b) ∧
       (lam * b < a → ¬AbelianPotts.HasTopologicalOrder G a b)) ∧
@@ -82,7 +114,8 @@ theorem exists_twoFieldWindows [Nontrivial G] : ∃ lam : ℝ, 0 < lam ∧ ∀ b
   exact HasFieldWindow.close_left ha' (fun u hu ↦ (h2.2 u hu h hh).window h2.1) _ ha
 
 variable (G L) in
-/-- Orthonormal low eigenstates exist, and the code estimates hold for every such choice. -/
+/-- The Hamiltonian has `|G| ^ 2` orthonormal low eigenfunctions with the splitting `C e^{-c L}` and
+the gap `g`, and the span of every such family satisfies `HasDressedCode` with `g` and `M`. -/
 def HasCodeLevels (a b J h C c g M : ℝ) : Prop :=
   (∃ e E ψ, (∀ i j, dot (ψ i) (ψ j) = if i = j then 1 else 0) ∧
     AreLowLevels G L a b J h C c g e E ψ) ∧
@@ -91,9 +124,12 @@ def HasCodeLevels (a b J h C c g M : ℝ) : Prop :=
       HasDressedCode (Submodule.span ℂ (Set.range fun i ↦ WithLp.toLp 2 (ψ i))) a b J h g M
 
 variable (G) in
-/-- **Uniform codes along the entire ordered part of the first-field axis.** Below
-any fixed subcritical cutoff, the second-field interval, splitting, gap and locality
-constants are uniform in both fields and in volume. -/
+/-- **Codes in a closed rectangle of fields.** Let `G` be nontrivial, and let `λ > 0` be the
+critical ratio of the topological order at `h = 0`. For all `b, J > 0` and `0 < a' < λ b` there are
+`h₀, C, c, g > 0` and `L₀` such that for all `L ≥ L₀`, `a ∈ [0, a']` and `h ∈ [0, h₀]`, orthonormal
+low eigenfunctions exist, and the span of every such family satisfies `HasDressedCode` with the gap
+`g` and `M = a' + |b| + |J| + h₀`. For `a > 0` the Hamiltonian also has ordered levels
+(`HasOrderedLevels`) with the same constants. -/
 theorem exists_twoFieldCodes [Nontrivial G] : ∃ lam : ℝ, 0 < lam ∧ ∀ b : ℝ, 0 < b →
     (∀ a, 0 < a → (a < lam * b → AbelianPotts.HasTopologicalOrder G a b) ∧
       (lam * b < a → ¬AbelianPotts.HasTopologicalOrder G a b)) ∧
@@ -117,7 +153,12 @@ theorem exists_twoFieldCodes [Nontrivial G] : ∃ lam : ℝ, 0 < lam ∧ ∀ b :
     exact dressedCode_of_rectangle (hl.isLowFamily ho) (by positivity) hsmall hg
       (fun u hu v hv ↦ (hw u hu v hv).1) ha hh
 
-/-- Macroscopic order with the norm of the original local operator. -/
+/-- **Operators on large squares do not distinguish the low levels.** Let the Hamiltonian satisfy
+`HasCodeLevels`, and let the `ψ i` be orthonormal low eigenfunctions. Let `0 < η ≤ 1`, `η L ≥ 8`,
+`k + η L ≤ L`, and let the links of `R` have base points in `v + {0, …, k}²`. For every matrix `A`
+on the configurations of `R` there is a number `m` such that the matrix elements of
+`localOperator R A` between `ψ i` and `ψ j` differ from `m δ_{ij}` by at most
+`regionCost (g / 4) M η * exp (-regionRate (g / 4) M η * L / (1 + log (1 + L))) * ‖A‖`. -/
 theorem HasCodeLevels.macroscopic (H : HasCodeLevels G L a b J h C c g M)
     (hl : AreLowLevels G L a b J h C c g e E ψ)
     (ho : ∀ i j, dot (ψ i) (ψ j) = if i = j then 1 else 0)

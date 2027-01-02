@@ -7,11 +7,31 @@ import LGTLean.Examples.Winding.Translation
 import LGTLean.Net.BlockShift
 
 /-!
-# The square order parameter and its signed translates
+# The average of Ising spins over a square and its translates
 
-The initial square starts at the origin and uses no bond across a seam.
-Translating the square by one replaces a row of n spins. Expressing the
-translation on the configurations keeps track of the signs at the seam.
+On the torus `(ℤ/L)²` let `squareSpinMean n x` be the average of the spins `±1` of the
+configuration `x` over the square of side `n` at the origin. In the presence of antiperiodic
+boundary conditions in the direction `μ` we use the translation `signedTranslation L μ`, which
+flips a spin that crosses the seam and whose `L`-th power is the global flip. Thus the translates
+
+`translatedMean μ n j = squareSpinMean n ∘ (signedTranslation L μ)^j`
+
+are indexed by `j ∈ ℤ/2L`. They are bounded by one, odd under the global flip, and for `n ≤ L`
+neighbouring translates differ by at most `2/n`, since one row of `n` spins is replaced by
+another.
+
+For a real wave function `ψ` the number
+`blockSecondMoment ψ n = ∑_x ψ(x)² (average of the spins over the square)²` measures the order on
+the scale `n`. It is at most one for a normalized `ψ`, and equal to one for `n = 1`.
+
+## Main definitions
+
+* `LGT.Ising.squareSpinMean`, `LGT.Ising.translatedMean`, `LGT.Ising.blockSecondMoment`.
+
+## Main results
+
+* `LGT.Ising.translatedMean_translate`, `LGT.Ising.translatedMean_odd`,
+  `LGT.Ising.translatedMean_step`: the properties of the translates.
 -/
 
 open LGT.GroupElement (sgn)
@@ -29,10 +49,11 @@ variable {L n : ℕ} [NeZero L]
 local notation "𝕍" => Fin 2 → ZMod L
 local notation "𝒮" => (Fin 2 → ZMod L) → ℤ₂
 
-/-- The block observable from LGTLean as a complex diagonal. -/
+/-- The average of the spins over the square of side `n` at the origin, as a complex number. -/
 def squareSpinMean (n : ℕ) (x : 𝒮) : ℂ := Block.average n 0 (sgn ∘ x)
 
-/-- The order parameter followed round the double cover. -/
+/-- The average over the square of side `n`, evaluated on the `j`-th signed translate of the
+configuration in the direction `μ`, for `j ∈ ℤ/2L`. -/
 def translatedMean (μ : Fin 2) (n : ℕ) (j : ZMod (2 * L)) (x : 𝒮) : ℂ :=
   squareSpinMean n ((signedTranslation L μ)^[j.val] x)
 
@@ -48,6 +69,7 @@ theorem transverse_ne : μ ≠ μ + 1 := by revert μ; decide
 theorem norm_signR_complex (g : ℤ₂) : ‖(sgn g : ℂ)‖ = 1 := by
   rcases GroupElement.sgn_eq g with h | h <;> simp [h]
 
+/-- The average over the square as a double sum along the direction `μ` and the other one. -/
 omit [NeZero L] in
 theorem squareSpinMean_apply (n : ℕ) (x : 𝒮) :
     squareSpinMean n x =
@@ -66,6 +88,7 @@ theorem squareSpinMean_apply (n : ℕ) (x : 𝒮) :
   rw [h, show (1 : Fin 2) + 1 = 0 by decide]
   simp only [add_comm (Pi.single 1 _ : 𝕍)]
 
+/-- Composition with the signed translation maps the `j`-th translate to the `(j+1)`-st. -/
 theorem translatedMean_translate (n : ℕ) (j : ZMod (2 * L)) (x : 𝒮) :
     translatedMean μ n j (signedTranslation L μ x) = translatedMean μ n (j + 1) x := by
   rw [translatedMean, translatedMean, ← Function.iterate_succ_apply]
@@ -77,12 +100,14 @@ theorem translatedMean_translate (n : ℕ) (j : ZMod (2 * L)) (x : 𝒮) :
   have hlt : j.val + 1 < 2 * L := by have := j.val_lt; omega
   rw [h, ZMod.val_natCast_of_lt hlt]
 
+/-- The translates of the average change sign under the global flip. -/
 theorem translatedMean_odd (n : ℕ) (j : ZMod (2 * L)) (x : 𝒮) :
     translatedMean μ n j (flipAll x) = - translatedMean μ n j x := by
   have hf (x : 𝒮) (p : 𝕍) : sgn (flipAll x p) = -sgn (x p) := signR_ofAdd_mul _
   simp only [translatedMean, signedTranslation_even, squareSpinMean_apply 0, hf, Complex.ofReal_neg,
     sum_neg_distrib, neg_div]
 
+/-- For `n > 0` the translates of the average are bounded by one. -/
 theorem norm_translatedMean_le (hn : 0 < n) (j : ZMod (2 * L)) (x : 𝒮) :
     ‖translatedMean μ n j x‖ ≤ 1 := by
   rw [translatedMean, squareSpinMean_apply 0, norm_div, norm_pow, Complex.norm_natCast,
@@ -94,6 +119,9 @@ theorem norm_translatedMean_le (hn : 0 < n) (j : ZMod (2 * L)) (x : 𝒮) :
         (norm_signR_complex _).le)
     _ = _ := by simp [sq]
 
+/-- Let `T` be a permutation of the configurations whose powers `T^k`, `k < L`, translate the
+spins on the line `p_μ = 0` without a sign. Then for `0 < n ≤ L` the average over the square
+changes by at most `2/n` under `T`. -/
 omit [NeZero L] in
 theorem squareSpinMean_step {T : Equiv.Perm 𝒮} (hn : 0 < n) (hL : n ≤ L)
     (haxis : ∀ (z : 𝒮) (p : 𝕍), p μ = 0 → ∀ {k : ℕ}, k < L →
@@ -126,6 +154,7 @@ theorem squareSpinMean_step {T : Equiv.Perm 𝒮} (hn : 0 < n) (hL : n ≤ L)
   exact (mul_le_mul_of_nonneg_right ((norm_sum_le _ _).trans hsum) (Nat.cast_nonneg n)).trans_eq
     (by simp; ring)
 
+/-- For `0 < n ≤ L` neighbouring translates of the average differ by at most `2/n`. -/
 theorem translatedMean_step (hn : 0 < n) (hL : n ≤ L) (j : ZMod (2 * L)) (x : 𝒮) :
     ‖translatedMean μ n (j + 1) x - translatedMean μ n j x‖ ≤ 2 / n := by
   let T := signedTranslation L μ
@@ -139,11 +168,12 @@ theorem translatedMean_step (hn : 0 < n) (hL : n ≤ L) (j : ZMod (2 * L)) (x : 
 
 open Block
 
-/-- Second moment of the mean of a square at the origin. A real wave
-function ψ is used for both periodic and signed boundary conditions. -/
+/-- The second moment `∑_x ψ(x)² (average over the square of side n at the origin)²` in the real
+wave function `ψ`. -/
 def blockSecondMoment (ψ : 𝒮 → ℝ) (n : ℕ) :=
   ∑ x, ψ x ^ 2 * average n 0 (sgn ∘ x) ^ 2
 
+/-- In a normalized state the second moment of the average is at most one. -/
 theorem blockSecondMoment_le_one (ψ : 𝒮 → ℝ) (hψ : ∑ x, ψ x ^ 2 = 1) (hn : 0 < n) :
     blockSecondMoment ψ n ≤ 1 := by
   refine le_trans (sum_le_sum (s := univ) (fun x _ ↦ mul_le_of_le_one_right
@@ -153,6 +183,7 @@ theorem blockSecondMoment_le_one (ψ : 𝒮 → ℝ) (hψ : ∑ x, ψ x ^ 2 = 1)
   simpa only [translatedMean_zero, squareSpinMean, Complex.norm_real, Real.norm_eq_abs]
     using norm_translatedMean_le 0 hn 0 x
 
+/-- In a normalized state the second moment of a single spin is one. -/
 theorem blockSecondMoment_one (ψ : 𝒮 → ℝ) (hψ : ∑ x, ψ x ^ 2 = 1) :
     blockSecondMoment ψ 1 = 1 := by
   refine Eq.trans (sum_congr rfl fun x _ ↦ ?_) hψ

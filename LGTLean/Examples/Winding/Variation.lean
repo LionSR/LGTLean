@@ -6,12 +6,31 @@ Authors: LGTLean contributors
 import LGTLean.Examples.Winding.Block
 
 /-!
-# Single-flip differences of translated square means
+# The change of averages over squares under single spin flips
 
-Each translated square contains n² sites. A fixed site occurs in at
-most n translates in a period, and every occurrence contributes at most
-2/n². The same count on the double cover gives the averaged squared
-variation 4/(Ln), with all signs included.
+On the torus `(ℤ/L)²` let `A_j = translatedMean μ n j`, `j ∈ ℤ/2L`, be the signed translates in
+the direction `μ` of the average of the Ising spins over a square of side `n ≤ L`
+(`LGT.Ising.translatedMean`). Let `x^p` be the configuration `x` with the spin at `p` flipped. For
+every `x`,
+
+`∑_p |A_j(x^p) - A_j(x)|² ≤ 4/n²` and `∑_p (E_j |A_j(x^p) - A_j(x)|)² ≤ 4/(Ln)`,
+
+with `E_j` the mean over `j`. If one also averages over `2L` translations in the other direction,
+the bound becomes `4/L²`. Indeed a flip at `p` changes `A_j` by `2/n²` if `p` lies in the `j`-th
+translate of the square and by zero otherwise, and a given site lies in a fraction `n/L` of the
+translates, or is covered by none of them.
+
+These are the constants that enter the counting of low energy states in
+`LGT.Winding.TwistedOrbit`.
+
+## Main definitions
+
+* `LGT.Ising.mask`: the indicator function of an interval.
+
+## Main results
+
+* `LGT.Ising.translatedMean_variation`, `LGT.Ising.translatedMean_average_variation`,
+  `LGT.Ising.translatedMean_plane_variation`: the three bounds.
 -/
 
 open Matrix Finset
@@ -29,6 +48,8 @@ variable {L n : ℕ} [NeZero L]
 local notation "𝕍" => Fin 2 → ZMod L
 local notation "𝒮" => (Fin 2 → ZMod L) → ℤ₂
 
+/-- The number of `k < n` with `u = k` in `ℤ/L`; for `n ≤ L` this is the indicator function of
+`{0, …, n-1}`. -/
 def mask (n : ℕ) (u : ZMod L) : ℝ :=
   ∑ k ∈ range n, if u = (k : ZMod L) then (1 : ℝ) else 0
 
@@ -36,6 +57,7 @@ omit [NeZero L] in
 theorem mask_nonneg (n : ℕ) (u : ZMod L) : 0 ≤ mask n u :=
   sum_nonneg fun _ _ ↦ by split <;> simp
 
+/-- For `n ≤ L` the function `mask n` is one on the representatives less than `n`. -/
 theorem mask_eq_one {u : ZMod L} (h : u.val < n) (hn : n ≤ L) : mask n u = 1 := by
   refine sum_eq_single_of_mem u.val (mem_range.mpr h) ?_ |>.trans ?_
   · intro k hk hne
@@ -56,6 +78,7 @@ private theorem sum_mask (n : ℕ) : ∑ u : ZMod L, mask n u = n := by
   rw [sum_comm]
   simp
 
+/-- The mean over `j ∈ ℤ/2L` of `mask n (u - j)` is `n/L`. -/
 theorem expect_mask (n : ℕ) (u : ZMod L) :
     (𝔼 j : ZMod (2 * L), mask n (u - (j.val : ZMod L))) = (n : ℝ) / L := by
   let g (t : ZMod L) := mask n (u - t)
@@ -137,6 +160,8 @@ private theorem variation_sum (hn : 0 < n) (j : ZMod (2 * L)) (x : 𝒮) :
   simp only [mul_assoc, ← mul_sum, sum_mask_prod]
   field_simp
 
+/-- For `0 < n ≤ L` the squared changes of one translate of the average under all single flips add
+up to at most `4/n²`. -/
 theorem translatedMean_variation (hn : 0 < n) (hL : n ≤ L) (j : ZMod (2 * L)) (x : 𝒮) :
     ∑ p, ‖translatedMean μ n j (flipSpin p x) - translatedMean μ n j x‖ ^ 2 ≤
       4 / (n : ℝ) ^ 2 := by
@@ -155,6 +180,8 @@ theorem translatedMean_variation (hn : 0 < n) (hL : n ≤ L) (j : ZMod (2 * L)) 
       exact (mul_le_mul_of_nonneg_right (variation_sum μ hn j x) (by positivity :
         0 ≤ 2 / (n : ℝ) ^ 2)).trans_eq (by ring)
 
+/-- For `0 < n ≤ L` let `c_p` be the mean over the translates `j ∈ ℤ/2L` of the absolute changes
+under the flip at `p`. Then `∑_p c_p² ≤ 4/(Ln)`. -/
 theorem translatedMean_average_variation (hn : 0 < n) (hL : n ≤ L) (x : 𝒮) :
     ∑ p, (𝔼 j, ‖translatedMean μ n j (flipSpin p x) - translatedMean μ n j x‖) ^ 2 ≤
       4 / ((L : ℝ) * n) := by
@@ -178,9 +205,10 @@ theorem translatedMean_average_variation (hn : 0 < n) (hL : n ≤ L) (x : 𝒮) 
       exact (mul_le_mul_of_nonneg_right hs (by positivity : 0 ≤ 2 / ((L : ℝ) * n))).trans_eq
         (by ring)
 
-/-- Translating also across the strip lowers the squared variation of
-a Fourier coefficient to 4/L². The transverse translation need only
-carry a one-site flip to the translated site. -/
+/-- Let `S` be a permutation of the configurations whose powers carry the flip at a site to the
+flip at the site translated in the direction transverse to `μ`. Let `c_p` be the mean over `2L`
+translates in both directions of the absolute changes under the flip at `p`. Then
+`∑_p c_p² ≤ 4/L²`. -/
 theorem translatedMean_plane_variation (hn : 0 < n) {S : Equiv.Perm 𝒮}
     (hs : ∀ (x : 𝒮) (p : 𝕍) (k : ℕ),
       S^[k] (flipSpin (p + Pi.single (μ + 1) (k : ZMod L)) x) = flipSpin p (S^[k] x))

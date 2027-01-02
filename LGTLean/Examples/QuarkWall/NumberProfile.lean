@@ -7,10 +7,36 @@ import LGTLean.Reduction.LevelFrame
 import LGTLean.Examples.FreeVertexOrder
 
 /-!
-# Number measurements in a band of fermion states
+# Bases of a space of fermion states with given vertex occupations
 
-A single basis identifies each local number measurement, as an operator on the band,
-with the diagonal matrix obtained by reading a list of classical occupations.
+Consider lattice fermions with colours in a finite set `n` at the vertices `V` of a lattice with
+links `E`. In the site representation a state is a square-summable function of the configurations,
+which assign a set of colours to every vertex and a basis label `κ` to every link. Let `k_v ≤ |n|`
+be the number of fermions at the vertex `v`.
+
+Let `Ψ_i` and `φ_i`, `i ∈ α`, be finite families of states and `c_i : V → ℕ` lists of occupation
+numbers. The property `IsNumberProfile c Ψ φ u v` says that the `φ_i` are orthonormal, lie in the
+span of the `Ψ_i`, and behave in all measurements of the numbers of fermions as states with the
+occupations `c_i`: for every set `S` of vertices, every function `f` of the numbers on `S` with
+`|f| ≤ 1`, and all unit vectors `a`, `b` of coefficients,
+
+`|⟨∑_i a_i φ_i, f ∑_i b_i φ_i⟩ - ∑_i conj a_i b_i f(c_i)| ≤ u |S| + v`.
+
+This includes the matrix elements between different `φ_i`. We show that such a basis arises from a
+family with the property `LGT.PatternGap.IsDiagonalBasis`, the corresponding statement, with the
+error `a |S| + 3q`, for the diagonal observables, `|f| ≤ 1`, that commute with the local operators
+away from a set `S` of links and vertices. Its labels are fillings of the vertices.
+
+## Main definitions
+
+* `LGT.YangMills.MatterSites.IsNumberProfile`: the property above.
+* `LGT.YangMills.MatterSites.occupationTable`: the occupations of a filling with full or empty
+  vertices.
+
+## Main results
+
+* `LGT.YangMills.MatterSites.numberProfile_of_filling`: the construction of such a basis.
+* `LGT.YangMills.MatterSites.IsNumberProfile.entry`: the matrix elements of a single observable.
 -/
 
 open ManyBody MeasureTheory LGT.FluxTail LGT.LocalCutoff LGT.PatternGap
@@ -24,12 +50,17 @@ open RepFunctions GaugeSystem
 
 variable {V E κ n α : Type*} [Fintype α] [Fintype n]
 
-/-- Every bounded function of the quark numbers on `S` gives the corresponding
-classical diagonal matrix to accuracy `u |S| + v`. -/
+/-- The `φ_i` are an orthonormal family in the span of the `Ψ_i`, and every function `f` of the
+numbers of fermions on a set `S` of vertices, `|f| ≤ 1`, acts on their span as the diagonal matrix
+with entries `f(c_i)`, up to an error `u |S| + v` in operator norm. -/
 structure IsNumberProfile (c : α → V → ℕ)
     (Ψ φ : α → ConfigL2 (E ⊕ V) (κ × Finset n)) (u v : ℝ) : Prop where
+  /-- The family `φ` is orthonormal. -/
   orthonormal : Orthonormal ℂ φ
+  /-- Every `φ_i` is a linear combination of the `Ψ_j`. -/
   mem_span : ∀ i, φ i ∈ Submodule.span ℂ (Set.range Ψ)
+  /-- The bound `u |S| + v` for the matrix elements of a function of the numbers on `S` between
+  unit vectors of the span. -/
   near : ∀ (S : Finset V) (f : (V → ℕ) → ℝ),
     (∀ k, (∀ z, k z ≤ Fintype.card n) → |f k| ≤ 1) →
     (∀ k k' : V → ℕ, (∀ z ∈ S, k z = k' z) → f k = f k') →
@@ -39,7 +70,7 @@ structure IsNumberProfile (c : α → V → ℕ)
       ‖⟪∑ i, a i • φ i, A (∑ i, b i • φ i)⟫_ℂ -
         ∑ i, starRingEnd ℂ (a i) * (b i * f (c i))‖ ≤ u * S.card + v
 
-/-- Relax either part of the error bound without changing the basis. -/
+/-- The property `IsNumberProfile` is preserved if the error constants `u` and `v` are increased. -/
 theorem IsNumberProfile.mono {c : α → V → ℕ}
     {Ψ φ : α → ConfigL2 (E ⊕ V) (κ × Finset n)} {u v u' v' : ℝ}
     (h : IsNumberProfile c Ψ φ u v) (hu : u ≤ u') (hv : v ≤ v') :
@@ -48,7 +79,7 @@ theorem IsNumberProfile.mono {c : α → V → ℕ}
     (h.near S f hf hl A hA a b ha hb).trans
       (add_le_add (mul_le_mul_of_nonneg_right hu (Nat.cast_nonneg _)) hv)⟩
 
-/-- In particular, the basis has the same span as the given orthonormal family. -/
+/-- If the `Ψ_i` are orthonormal as well, the families `φ` and `Ψ` have the same span. -/
 theorem IsNumberProfile.span_eq {c : α → V → ℕ}
     {Ψ φ : α → ConfigL2 (E ⊕ V) (κ × Finset n)} {u v : ℝ}
     (h : IsNumberProfile c Ψ φ u v) (ho : Orthonormal ℂ Ψ) :
@@ -60,7 +91,8 @@ theorem IsNumberProfile.span_eq {c : α → V → ℕ}
   · rw [finrank_span_eq_card h.orthonormal.linearIndependent,
       finrank_span_eq_card ho.linearIndependent]
 
-/-- The matrix elements in the localized basis, including the off-diagonal ones. -/
+/-- For a function `f` of the numbers on `S` with `|f| ≤ 1`, the matrix element between `φ_i` and
+`φ_j` differs from `f(c_i)` if `i = j`, and from zero if `i ≠ j`, by at most `u |S| + v`. -/
 theorem IsNumberProfile.entry [DecidableEq α] {c : α → V → ℕ}
     {Ψ φ : α → ConfigL2 (E ⊕ V) (κ × Finset n)} {u v : ℝ}
     (h : IsNumberProfile c Ψ φ u v) (S : Finset V) (f : (V → ℕ) → ℝ)
@@ -78,12 +110,14 @@ theorem IsNumberProfile.entry [DecidableEq α] {c : α → V → ℕ}
   rw [he, he, Finset.sum_eq_single i (by intro k _ hk; simp [d, hk]) (by simp)] at h1
   simpa [d, ite_mul] using h1
 
-/-- Full negative-mass sites and an arbitrary filling on the free sublattice. -/
+/-- The occupation numbers of a filling: `N` at the vertices with `s v = true` and at those with
+`p i v = true`, and `0` at the others. -/
 def occupationTable (N : ℕ) (s : V → Bool) (p : α → V → Bool) (i : α) (v : V) : ℕ :=
   if s v || p i v then N else 0
 
-/-- Restricting the estimate for a diagonal observable to measurements of the
-numbers of quarks. -/
+/-- A family `φ` with the property `IsDiagonalBasis` with errors `a` and `q`, labelled by the
+fillings `p i` of the vertices with `s v = false`, has the occupation numbers of these fillings in
+the sense of `IsNumberProfile`, with errors `a` and `3q`. -/
 theorem numberProfile_of_filling {G : Type*} [Group G] [LinearOrder n]
     [DecidableEq V] [DecidableEq E] [Fintype V] [Fintype E] {D : G →* Matrix n n ℂ}
     {b : Module.Basis κ ℂ (Space D)} {Λ : Lattice V E} {o : κ} {u : Bool → E → κ → ℝ}

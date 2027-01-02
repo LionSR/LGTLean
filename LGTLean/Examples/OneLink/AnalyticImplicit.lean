@@ -10,7 +10,7 @@ import LGTLean.Net.AnalyticImplicit
 
 If `G(p, x)` is real analytic, `G(p, X(p)) = 0` near `p₀` for a function `X` continuous at `p₀`, and
 `∂G/∂x ≠ 0` at `(p₀, X(p₀))`, then `X` is analytic at `p₀`
-(`LGT.OneLink.analyticAt_of_implicit`). Continuity holds for the solution of an equation that is
+(`LGT.analyticAt_of_implicit`). Continuity holds for the solution of an equation that is
 strictly increasing in `x` (`LGT.OneLink.continuousAt_of_strictMonoOn`).
 
 Nothing here mentions a gauge theory; it belongs in a general library.

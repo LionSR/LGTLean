@@ -9,13 +9,26 @@ import Mathlib.Tactic.Linarith
 /-!
 # Partition of a cycle into blocks of length two and three
 
-`block M : ℤ/L → ℤ/M` sends the residue of `t < L` to `min (t / 2) (M - 1)`, for `2 M ≤ L ≤ 2 M +
-1`: the blocks have length two, except the last one, of length two or three.
+Let `M ≥ 2` and `2 M ≤ L ≤ 2 M + 1`. The map `block M : ℤ/L → ℤ/M` sends the residue of `t < L` to
+`min (⌊t / 2⌋, M - 1)`. It divides the cycle `ℤ/L` into `M` consecutive blocks of length two,
+except for the last one, whose length is two or three. The lemmas compare steps and distances in
+`ℤ/L` with those of the blocks. They are used to compare a lattice with a coarser one of half the
+extent.
+
+## Main definitions
+
+* `LGT.WegnerDual.block`.
+
+## Main results
+
+* `LGT.WegnerDual.block_succ`: one step changes the block by `0` or `1`.
+* `LGT.WegnerDual.block_next`, `LGT.WegnerDual.block_same`: distances of sites in consecutive and
+  in equal blocks.
 -/
 
 namespace LGT.WegnerDual
 
-/-- The block of a site of a cycle. -/
+/-- The block `min (⌊t / 2⌋, M - 1) ∈ ℤ/M` of the site `t ∈ {0, …, L - 1}` of the cycle `ℤ/L`. -/
 def block {L : ℕ} (M : ℕ) (t : ZMod L) : ZMod M := ((min (t.val / 2) (M - 1) : ℕ) : ZMod M)
 
 variable {L M : ℕ}
@@ -52,7 +65,7 @@ lemma exists_block_same (hL : 2 * M ≤ L) (hM : 2 ≤ M) (a : ZMod M) :
   · rw [block_natCast (by omega)]; congr 1; omega
   · rw [← Nat.cast_succ, block_natCast (by omega)]; congr 1; omega
 
-/-- Every block has a last site. -/
+/-- Every block contains a site whose successor lies in the next block. -/
 lemma exists_block_last (hL : 2 * M ≤ L) (hM : 2 ≤ M) (a : ZMod M) :
     ∃ t : ZMod L, block M t = a ∧ block M (t + 1) = a + 1 := by
   have : NeZero M := ⟨by omega⟩
@@ -69,7 +82,8 @@ lemma exists_block_last (hL : 2 * M ≤ L) (hM : 2 ≤ M) (a : ZMod M) :
         block_natCast (by omega)]
       simp
 
-/-- Sites of consecutive blocks have a distance between one and five. -/
+/-- If the block of `t` follows that of `s`, then `t` is reached from `s` by one to five steps
+forward. -/
 lemma block_next (hL : 2 * M ≤ L) (hL' : L ≤ 2 * M + 1) (hM : 2 ≤ M) {t s : ZMod L}
     (h : block M t = block M s + 1) : ∃ i : ℕ, i < 5 ∧ t = s + ((i + 1 : ℕ) : ZMod L) := by
   have : NeZero L := ⟨by omega⟩
@@ -85,7 +99,8 @@ lemma block_next (hL : 2 * M ≤ L) (hL' : L ≤ 2 * M + 1) (hM : 2 ≤ M) {t s 
     refine ⟨t + L - s - 1, by omega, ?_⟩
     rw [← Nat.cast_add, show s + (t + L - s - 1 + 1) = t + L by omega]; simp
 
-/-- Sites of the same block have a distance of at most two. -/
+/-- If `t` and `s` are in the same block, then `t + 2 = s + i` with `0 ≤ i ≤ 4`, so their distance
+is at most two. -/
 lemma block_same (hL : 2 * M ≤ L) (hL' : L ≤ 2 * M + 1) (hM : 2 ≤ M) {t s : ZMod L}
     (h : block M t = block M s) : ∃ i : ℕ, i < 5 ∧ t + 2 = s + (i : ZMod L) := by
   have : NeZero L := ⟨by omega⟩

@@ -7,12 +7,39 @@ import LGTLean.Examples.HistoryTilt
 import LGTLean.Examples.LargeGroupGap
 
 /-!
-# Tilting in a window of width inverse to the side
+# The density of flat plaquettes at a distance `O(1/L)` from the transition
 
-The magnetic coupling may now depend on the side. The surface estimate on
-the eigenvalue and the entropy of the time trace both cost order `L²` in
-the log partition sum. A tilt of order `1/L` across the density gap pays for
-both. Only the threshold for the time mesh depends on the individual torus.
+Let `G` be a finite group of order `q`, and let `H = a ∑_e (1 - P_e) + b ∑_p (1 - Q_p)` be the
+Hamiltonian of the pure gauge theory on a square torus, where `P_e` projects the link `e` on zero
+electric flux and `Q_p` projects the plaquette `p` on trivial holonomy. The trace `tr e^{-2ℓ H}`
+on the torus of side `2 ℓ` is approximated by a sum over histories: the values `g : Site ℓ r → G`
+of all links at the `2 ℓ r` times of a closed time circle, with `r` steps in a unit of time. The
+weight of a history at the magnetic coupling `b` is `tilted (a / (r q)) b g`, and its flat density
+`Y` is the fraction of the pairs (plaquette, time) with trivial holonomy (`flatDensity`). Let
+`e(b)` be the limit of the ground-state energy per plaquette (`IsBulkEnergy`).
+
+Write `L = 2 ℓ`, `Z_b` for the sum of the weights, and let `a > 0` and `0 ≤ b, c ≤ B`. For all large
+`r`
+
+    Z_c ≤ exp (((c - b) - (e(c) - e(b))) L³ + 4 (B + log q) L² + 2) Z_b.
+
+Here the finite-size corrections of the energy and the number of states cost only terms of order
+`L²`. Hence, if `e` has a slope at most `1/4` between `c` and `b > c`, and
+`(b - c) L ≥ 32 (B + log q + 1)`, then the histories with `Y ≤ 1/4` have at most the fraction
+`e^{-L²}` of the weight at the couplings in `[b, 2 b - c]`. Likewise, if `e` has a slope at least
+`3/4` between `b` and `c > b`, and `c - b` satisfies the same condition, the histories with
+`Y ≥ 3/4` have at most this fraction at the couplings in `[b - (c - b) / 2, b]`. Thus the distance
+of the coupling from a corner of `e` can be as small as a constant divided by `L`. The bound on `r`
+depends on `ℓ`.
+
+## Main definitions
+
+* `LGT.HistoryCells.IsBulkEnergy`: the energy per plaquette.
+
+## Main results
+
+* `LGT.HistoryCells.IsBulkEnergy.sum_le`, `LGT.HistoryCells.IsBulkEnergy.low_le`,
+  `LGT.HistoryCells.IsBulkEnergy.high_le`.
 -/
 
 open Filter Topology LGT.LinkPotential
@@ -26,14 +53,16 @@ open GroupElement TorusDensity
 variable {G : Type*} [Group G] [Fintype G] [DecidableEq G] {ℓ : ℕ} [NeZero ℓ]
   {a b c B : ℝ} {e : ℝ → ℝ}
 
-/-- The limiting physical ground energy per plaquette. -/
+/-- For every `b ≥ 0`, `e b` is the limit, as `M → ∞`, of the gauge-invariant ground-state energy at
+the couplings `a`, `b` on the `M × M` torus, divided by the number `M²` of plaquettes. -/
 def IsBulkEnergy (G : Type*) [Group G] [Fintype G] [DecidableEq G] (a : ℝ)
     (e : ℝ → ℝ) : Prop :=
   ∀ b, 0 ≤ b → ∀ E : ℕ → ℝ, (∀ (M : ℕ) [NeZero M], 2 ≤ M →
     ∃ φ, IsGroundState (G := G) (L := M) a b (E M) φ) →
     Tendsto (fun M ↦ E M / (M : ℝ) ^ 2) atTop (𝓝 (e b))
 
-/-- Uniform surface correction for the ratio of two history sums. -/
+/-- For `b, c ∈ [0, B]` and all sufficiently large `r`, the sum of the weights at `c` is at most
+`exp (((c - b) - (e c - e b)) (2 ℓ)³ + 4 (B + log q) (2 ℓ)² + 2)` times that at `b`. -/
 theorem IsBulkEnergy.sum_le (he : IsBulkEnergy G a e) (ha : 0 < a)
     (hb : b ∈ Set.Icc 0 B) (hc : c ∈ Set.Icc 0 B) (ℓ : ℕ) [NeZero ℓ] :
     ∀ᶠ r : ℕ in atTop, ∀ [NeZero r],
@@ -71,7 +100,10 @@ private theorem pay_surface {L d u : ℝ} (hL : 1 ≤ L) (hd : 32 * (u + 1) ≤ 
     mul_nonneg hu (sq_nonneg L), one_le_pow₀ hL (n := 2)]
 
 open scoped Classical in
-/-- On the high magnetic side the histories with few flat plaquettes are rare. -/
+/-- **Few flat plaquettes are improbable above an interval of small slope.** Let `c < b` in `[0, B]`
+with `e b - e c ≤ (b - c) / 4` and `32 (B + log q + 1) ≤ (b - c) 2 ℓ`. For all sufficiently large
+`r` and all couplings `b₁ ∈ [b, 2 b - c]`, the histories of flat density at most `1/4` have at most
+the fraction `e^{-(2 ℓ)²}` of the total weight. -/
 theorem IsBulkEnergy.low_le (he : IsBulkEnergy G a e) (ha : 0 < a)
     (hb : b ∈ Set.Icc 0 B) (hc : c ∈ Set.Icc 0 B) (hcb : c < b)
     (hs : e b - e c ≤ 1 / 4 * (b - c))
@@ -97,7 +129,10 @@ theorem IsBulkEnergy.low_le (he : IsBulkEnergy G a e) (ha : 0 < a)
     mul_le_mul_of_nonneg_right h9 hcub]
 
 open scoped Classical in
-/-- On the low magnetic side the histories with many flat plaquettes are rare. -/
+/-- **Many flat plaquettes are improbable below an interval of large slope.** Let `b < c` in
+`[0, B]` with `e c - e b ≥ (3/4) (c - b)` and `32 (B + log q + 1) ≤ (c - b) 2 ℓ`. For all
+sufficiently large `r` and all couplings `b₁ ∈ [b - (c - b) / 2, b]`, the histories of flat density
+at least `3/4` have at most the fraction `e^{-(2 ℓ)²}` of the total weight. -/
 theorem IsBulkEnergy.high_le (he : IsBulkEnergy G a e) (ha : 0 < a)
     (hb : b ∈ Set.Icc 0 B) (hc : c ∈ Set.Icc 0 B) (hbc : b < c)
     (hs : 3 / 4 * (c - b) ≤ e c - e b)

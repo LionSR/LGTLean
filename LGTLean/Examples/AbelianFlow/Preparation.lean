@@ -7,13 +7,43 @@ import LGTLean.Examples.AbelianFlow.LoopPacking
 import LGTLean.Net.SpectralFlow.Circuit
 
 /-!
-# Preparation bounds for a two-field band
+# Short-range correlated states have small overlap with a low-energy band
 
-The squared overlap of a state of correlation range `d` with the band is bounded by
-a geometric term in the number of separated strips, plus a stretched exponential in
-the strip width. The test includes all normalized superpositions in the band and all
-states prepared from product inputs by finite-depth local circuits. The argument uses
-only the gap along the ray, without a gap assumption at its starting point.
+Let `G` be a finite abelian group. The links of the `L × L` torus are the pairs `(v, b)` of a base
+point `v ∈ ℤ_L × ℤ_L` and a direction, horizontal (`false`) or vertical (`true`). The Hilbert space
+has the orthonormal basis of all configurations `g : TorusLink L L → G`; no gauge constraint is
+imposed, and `G` is nontrivial in the main result. `HasRayGap w a b J h s` means that
+`twoFieldMatrix G L a b J h` has the low-energy band spanned by the `|G| ^ 2` orthonormal vectors
+`w i`, and that for `0 < t < 1` the Hamiltonian with the couplings `(t a, b, J, t h)` has some band
+of `|G| ^ 2` levels. Each band is contained in an interval `[e, e + s]`, and the energies on its
+orthogonal complement are at least `e + 4 s`. Nothing is assumed about a gap at `t = 0`. Assume this
+with `s > 0` and `|a| + |b| + |J| + |h| ≤ M`, let `p ≥ 1`, and let `W` be the span of the `w i`.
+
+`ClustersAt (linkGeometry L) x d η` means `|⟨x, A B x⟩ - ⟨x, A x⟩ ⟨x, B x⟩| ≤ η` for all
+contractions `A`, `B` supported in regions at distance more than `d`. Let `x` be a unit vector with
+`ClustersAt (linkGeometry L) x d η`, `η ≥ 0`, and let `k (d + 2 r + 1) ≤ L`. Then for every unit
+vector `y ∈ W`
+
+    |⟨x, y⟩| ^ 2 ≤ |G| ^ 2 ((9 / 10) ^ k + 5 η + A L ^ 2 exp (-κ r ^ (p / (p + 1)))),
+
+with `A = 40 · localizationCost p s 8 2 M` and `κ = rate p s 8 2 M / 2` (`HasPreparationBound`). A
+second bound (`HasDyadicPreparation`) uses a hierarchy of separations `d + 2 r_n` in place of `k`
+equally spaced strips. In particular these are bounds on the fidelity with which a circuit of finite
+depth can prepare a state of `W` from a product state.
+
+For the proof, the inverse of the spectral flow maps `W` into an eigenspace at zero fields and
+enlarges the correlation range of `x` by `2 r`, up to the last term of the bound. Then the results
+of `LGT.AbelianFields.zeroField_overlap` apply.
+
+## Main definitions
+
+* `LGT.AbelianFields.HasPreparationBound`, `LGT.AbelianFields.HasDyadicPreparation`: the two bounds,
+  for given constants.
+
+## Main results
+
+* `LGT.AbelianFields.HasRayGap.preparation`: both bounds for a band with a gap along the ray.
+* `LGT.AbelianFields.HasPreparationBound.circuit`: the bound for states prepared by circuits.
 -/
 
 open Finset Matrix ManyBody ManyBody.SpectralFlow SpectralFilter
@@ -28,8 +58,9 @@ open AbelianDuality
 variable {G : Type*} [Fintype G] [DecidableEq G] {L : ℕ} [NeZero L]
   {W : Submodule ℂ (EuclideanSpace ℂ (TorusLink L L → G))} {A c α : ℝ}
 
-/-- The tradeoff between the number of strips, the buffer and the correlation length.
-The additive `5 η` permits an initial uniform correlation error. -/
+/-- For every unit vector `x` with correlations at most `η ≥ 0` beyond distance `d`, all `r`, `k`
+with `k (d + 2 r + 1) ≤ L`, and every unit vector `y ∈ W`,
+`|⟨x, y⟩| ^ 2 ≤ |G| ^ 2 ((9 / 10) ^ k + 5 η + A L ^ 2 exp (-c r ^ α))`. -/
 def HasPreparationBound (W : Submodule ℂ (EuclideanSpace ℂ (TorusLink L L → G)))
     (A c α : ℝ) : Prop :=
   ∀ (x : EuclideanSpace ℂ (TorusLink L L → G)), ‖x‖ = 1 → ∀ (d : ℕ) (η : ℝ), 0 ≤ η →
@@ -38,13 +69,17 @@ def HasPreparationBound (W : Submodule ℂ (EuclideanSpace ℂ (TorusLink L L �
       ‖⟪x, y⟫_ℂ‖ ^ 2 ≤ (Fintype.card G : ℝ) ^ 2 *
         ((9 / 10 : ℝ) ^ k + 5 * η + A * L ^ 2 * Real.exp (-(c * (r : ℝ) ^ α)))
 
+/-- The constant `A` in the bound may be increased. -/
 theorem HasPreparationBound.mono (h : HasPreparationBound W A c α)
     {A' : ℝ} (hA : A ≤ A') : HasPreparationBound W A' c α := by
   intro x hx d η hη hcl r k hk y hy hy'
   refine (h x hx d η hη hcl r k hk y hy hy').trans ?_
   gcongr
 
-/-- The same preparation test with one separation and accuracy per level. -/
+/-- For every unit vector `x` with correlations at most `η` beyond distance `d`, and every level `l`
+with distances `r n` such that the hierarchy with the separations `d + 2 r n` fits twice into `L`
+and `η + A L ^ 2 exp (-c (r n) ^ α) ≤ dyadicError n` for `n < l`, every unit vector `y ∈ W`
+satisfies `|⟨x, y⟩| ^ 2 ≤ |G| ^ 2 · dyadicLoss l`. -/
 def HasDyadicPreparation (W : Submodule ℂ (EuclideanSpace ℂ (TorusLink L L → G)))
     (A c α : ℝ) : Prop :=
   ∀ (x : EuclideanSpace ℂ (TorusLink L L → G)), ‖x‖ = 1 → ∀ (d : ℕ) (η : ℝ),
@@ -53,6 +88,7 @@ def HasDyadicPreparation (W : Submodule ℂ (EuclideanSpace ℂ (TorusLink L L �
       (∀ n < l, η + A * L ^ 2 * Real.exp (-(c * (r n : ℝ) ^ α)) ≤ dyadicError n) →
       ∀ y ∈ W, ‖y‖ = 1 → ‖⟪x, y⟫_ℂ‖ ^ 2 ≤ (Fintype.card G : ℝ) ^ 2 * dyadicLoss l
 
+/-- The constant `A` in the bound may be increased. -/
 theorem HasDyadicPreparation.mono (h : HasDyadicPreparation W A c α)
     {A' : ℝ} (hA : A ≤ A') : HasDyadicPreparation W A' c α := by
   intro x hx d η hcl l r hL hr
@@ -66,8 +102,10 @@ private theorem inverse_apply {n : Type*} [Fintype n] [DecidableEq n]
   apply WithLp.ofLp_injective 2
   exact one_mulVec _
 
-/-- The inverse transport takes every vector of the specified band into one
-zero-field eigenspace. The dimension is counted on the original links. -/
+/-- Let `G` be nontrivial, `HasRayGap w a b J h s` with `s > 0`, `|a| + |b| + |J| + |h| ≤ M` and
+`p ≥ 1`. There are a transport `U` of the spectral flow, along Hamiltonians with terms of range one
+and norm at most `M`, and an eigenspace of dimension `|G| ^ 2` at zero fields such that `U*` maps
+the span of the `w i` into it. -/
 theorem HasRayGap.exists_inverse_transport [CommGroup G] [Nontrivial G] {a b J h s M : ℝ} {p : ℕ}
     {w : Fin (Fintype.card G ^ 2) → EuclideanSpace ℂ (TorusLink L L → G)}
     (hgap : HasRayGap w a b J h s) (hp : 1 ≤ p) (hs : 0 < s)
@@ -101,8 +139,11 @@ theorem HasRayGap.exists_inverse_transport [CommGroup G] [Nontrivial G] {a b J h
     rw [heq, finrank_span_eq_card hv.linearIndependent, Fintype.card_prod, sq]
   exact ⟨H, B, U, e, hH, hT, hB, hU, fun y hy ↦ hS (hinv y hy), hdim⟩
 
-/-- **Many parallel strips obstruct short-range preparation throughout the gapped region.**
-The dimension factor is the number of low levels, uniform in the volume. -/
+/-- **Bounds on the overlap with short-range correlated states.** Let `G` be nontrivial,
+`HasRayGap w a b J h s` with `s > 0`, `|a| + |b| + |J| + |h| ≤ M` and `p ≥ 1`. The span of the `w i`
+satisfies `HasPreparationBound` with the prefactor `40 · localizationCost p s 8 2 M` and
+`HasDyadicPreparation` with the prefactor `8 · localizationCost p s 8 2 M`, both with the rate
+`rate p s 8 2 M / 2` and the exponent `p / (p + 1)`. -/
 theorem HasRayGap.preparation [CommGroup G] [Nontrivial G] {a b J h s M : ℝ} {p : ℕ}
     {w : Fin (Fintype.card G ^ 2) → EuclideanSpace ℂ (TorusLink L L → G)}
     (hgap : HasRayGap w a b J h s) (hp : 1 ≤ p) (hs : 0 < s)
@@ -143,8 +184,10 @@ theorem HasRayGap.preparation [CommGroup G] [Nontrivial G] {a b J h s M : ℝ} {
     rw [inner_unitary (Unitary.star_mem hU.1), hdim, Nat.cast_pow] at h1
     exact h1
 
-/-- **Depth, gate diameter and fidelity.** The input may be any product vector in the
-sense of QICLean's unitary circuit model. -/
+/-- **Fidelity of states prepared by a circuit.** Let the gates have diameter at most `s` and
+positive cost, and let the unit vector `x` be prepared from a product vector by a unitary circuit of
+depth at most `t`. If `k (2 t s + 2 r + 1) ≤ L`, then every unit vector `y ∈ W` satisfies
+`|⟨x, y⟩| ^ 2 ≤ |G| ^ 2 ((9 / 10) ^ k + A L ^ 2 exp (-c r ^ α))`. -/
 theorem HasPreparationBound.circuit {G : Type} [Fintype G] [DecidableEq G]
     {W : Submodule ℂ (EuclideanSpace ℂ (TorusLink L L → G))}
     (h : HasPreparationBound W A c α) {Γ : QuantumCircuit.Geometry (TorusLink L L)}

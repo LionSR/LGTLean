@@ -6,16 +6,30 @@ Authors: LGTLean contributors
 import LGTLean.Examples.OneLink.FixedCoupling
 
 /-!
-# Absolute convergence of the planar series at a small coupling
+# Absolute convergence of the planar series of the one-link integral
 
-`LGTLean.Examples.OneLink.FixedCoupling` gives the limit of `N⁻² log H_N(h, q)` for every real `h`
-in terms of a parameter `K`. To identify it with the series `h² / 4 - P(x)` of arXiv:2008.00773,
-equations `Hfunct_res` and `Px_def`, this file sums double series in `x` and `s = h² / 4`. The
-series `u` and `W` of `LGTLean.Examples.OneLink.ClosedForm` converge absolutely if
-`x ≤ y³`, `0 < y < 1` and `4 s < (1 - y)³` (`LGT.OneLink.Region`, by the bound
-`LGT.OneLink.omega_le`), so that the polynomial relations `LGT.OneLink.Param.W_relation` and
-`LGT.OneLink.Param.u_relation` hold for their sums. The conclusion is in
-`LGTLean.Examples.OneLink.SmallCouplingLimit`.
+`LGTLean.Examples.OneLink.FixedCoupling` gives the limit of `N⁻² log H_N(h, q)` of the one-link
+integral `H_N` of `SU(N)` for every real source `h`, in terms of a parameter `K`. To identify it
+with the series `h² / 4 - P(x)` of arXiv:2008.00773, equations `Hfunct_res` and `Px_def`, this
+file sums double series in `x` and `s = h² / 4`.
+
+The formal solution `LGT.OneLink.Param` of `LGTLean.Examples.OneLink.ClosedForm` contains two
+series `u` and `W` with coefficients expressed by the numbers `Ω(k, m)` (`omega`). They converge
+absolutely if `0 ≤ x ≤ y³`, `0 < y < 1` and `4 s < (1 - y)³` (`LGT.OneLink.Region`). This follows
+from the bound `LGT.OneLink.omega_le` of `Ω` by binomial coefficients. So the polynomial relations
+`LGT.OneLink.Param.W_relation` and `LGT.OneLink.Param.u_relation` between the formal series hold
+for their sums. The conclusion is in `LGTLean.Examples.OneLink.SmallCouplingLimit`.
+
+## Main definitions
+
+* `LGT.OneLink.AbsConv`, `LGT.OneLink.AbsConv₂`: absolute convergence of a series in one and in
+  two variables at a point. `LGT.OneLink.eval₂`: the sum of a double series.
+* `LGT.OneLink.Region`: the region of convergence.
+
+## Main results
+
+* `LGT.OneLink.Region.conv_W`, `LGT.OneLink.Region.conv_u`: absolute convergence in the region.
+* `LGT.OneLink.AbsConv₂.mul`: the sum of a product is the product of the sums.
 -/
 
 open Finset PowerSeries
@@ -43,6 +57,8 @@ theorem AbsConv.norm (hx : 0 ≤ x) (hf : AbsConv x f) :
     Summable fun n ↦ ‖coeff n f * x ^ n‖ :=
   hf.congr fun n ↦ by rw [norm_mul, Real.norm_eq_abs, Real.norm_of_nonneg (by positivity)]
 
+/-- The sum of two series which converge absolutely at `x ≥ 0` converges absolutely, and the sum of
+absolute values is subadditive. -/
 theorem AbsConv.add (hx : 0 ≤ x) (hf : AbsConv x f) (hg : AbsConv x g) :
     AbsConv x (f + g) ∧ absSum x (f + g) ≤ absSum x f + absSum x g := by
   have h (n : ℕ) : |coeff n (f + g)| * x ^ n ≤ |coeff n f| * x ^ n + |coeff n g| * x ^ n := by
@@ -52,6 +68,8 @@ theorem AbsConv.add (hx : 0 ≤ x) (hf : AbsConv x f) (hg : AbsConv x g) :
     Summable.of_nonneg_of_le (fun _ ↦ by positivity) h (Summable.add hf hg)
   exact ⟨hs, (hs.tsum_le_tsum h (Summable.add hf hg)).trans_eq (Summable.tsum_add hf hg)⟩
 
+/-- The product of two series which converge absolutely at `x ≥ 0` converges absolutely, and the sum
+of absolute values is submultiplicative. -/
 theorem AbsConv.mul (hx : 0 ≤ x) (hf : AbsConv x f) (hg : AbsConv x g) :
     AbsConv x (f * g) ∧ absSum x (f * g) ≤ absSum x f * absSum x g := by
   have hf' : Summable fun n ↦ ‖|coeff n f| * x ^ n‖ := Summable.norm hf
@@ -78,6 +96,7 @@ theorem abs_evalR_le (hx : 0 ≤ x) (hf : AbsConv x f) : |evalR f x| ≤ absSum 
   refine this.trans_eq (tsum_congr fun n ↦ ?_)
   rw [norm_mul, Real.norm_eq_abs, Real.norm_of_nonneg (by positivity)]
 
+/-- Evaluation at `x ≥ 0` is multiplicative on absolutely convergent series. -/
 theorem AbsConv.evalR_mul (hx : 0 ≤ x) (hf : AbsConv x f) (hg : AbsConv x g) :
     evalR (f * g) x = evalR f x * evalR g x := by
   rw [evalR, evalR, evalR,
@@ -142,6 +161,7 @@ theorem AbsConv₂.norm (hx : 0 ≤ x) (hs : 0 ≤ s) (hF : AbsConv₂ x s F) :
   rw [norm_mul, Real.norm_eq_abs, Real.norm_of_nonneg (by positivity)]
   exact mul_le_mul_of_nonneg_right (abs_evalR_le hx (hF.1 n)) (by positivity)
 
+/-- Sums of absolutely convergent double series converge absolutely, and evaluation is additive. -/
 theorem AbsConv₂.add (hx : 0 ≤ x) (hs : 0 ≤ s) (hF : AbsConv₂ x s F) (hG : AbsConv₂ x s G) :
     AbsConv₂ x s (F + G) ∧ eval₂ x s (F + G) = eval₂ x s F + eval₂ x s G := by
   have h (n : ℕ) := (hF.1 n).add hx (hG.1 n)
@@ -154,6 +174,8 @@ theorem AbsConv₂.add (hx : 0 ≤ x) (hs : 0 ≤ s) (hF : AbsConv₂ x s F) (hG
     rw [← (hF.norm hx hs).of_norm.tsum_add (hG.norm hx hs).of_norm]
     exact tsum_congr fun n ↦ by rw [(hF.1 n).evalR_add hx (hG.1 n), add_mul]
 
+/-- Products of absolutely convergent double series converge absolutely, and evaluation is
+multiplicative. -/
 theorem AbsConv₂.mul (hx : 0 ≤ x) (hs : 0 ≤ s) (hF : AbsConv₂ x s F) (hG : AbsConv₂ x s G) :
     AbsConv₂ x s (F * G) ∧ eval₂ x s (F * G) = eval₂ x s F * eval₂ x s G := by
   have hm (p : ℕ × ℕ) := (hF.1 p.1).mul hx (hG.1 p.2)
@@ -252,6 +274,7 @@ theorem omega_nonneg (k j : ℕ) : 0 ≤ omega k (j + 1) := by
   have : (0 : ℝ) ≤ ∏ i ∈ range k, ((j + 3 : ℝ) / 2 + i) := prod_nonneg fun _ _ ↦ by positivity
   positivity
 
+/-- `C(k + i, i) y^i ≤ (1 - y)^{-(k + 1)}` for `0 ≤ y < 1`. -/
 theorem choose_mul_pow_le {y : ℝ} (h0 : 0 ≤ y) (h1 : y < 1) (k i : ℕ) :
     ((k + i).choose i : ℝ) * y ^ i ≤ 1 / (1 - y) ^ (k + 1) := by
   have h := hasSum_choose_mul_geometric_of_norm_lt_one k
@@ -281,7 +304,8 @@ theorem omega_mul_pow_le {x y : ℝ} (hx : 0 ≤ x) (hy0 : 0 < y) (hy1 : y < 1) 
         have e : 3 * k + 3 = k + 1 + (2 * k + 1 + 1) := by ring
         rw [one_div_mul_one_div, ← pow_add, e]
 
-/-- A criterion for the convergence of a double series. -/
+/-- If the coefficients of `F` satisfy `|F_{n m}| x^m ≤ D R^n y^m` with `0 ≤ y < 1` and `R s < 1`,
+then `F` converges absolutely at `(x, s)`. -/
 theorem absConv₂_of_le {x s y D R : ℝ} {F : Biv} (hx : 0 ≤ x) (hs : 0 ≤ s) (hy0 : 0 ≤ y)
     (hy1 : y < 1) (hR : 0 ≤ R) (hRs : R * s < 1)
     (h : ∀ n m, |coeff m (coeff n F)| * x ^ m ≤ D * R ^ n * y ^ m) : AbsConv₂ x s F := by
@@ -302,17 +326,24 @@ theorem absConv₂_of_le {x s y D R : ℝ} {F : Biv} (hx : 0 ≤ x) (hs : 0 ≤ 
 
 /-- The region of convergence: `x ≤ y³`, `0 < y < 1` and `4 s < (1 - y)³`. -/
 structure Region (x y s : ℝ) : Prop where
+  /-- `x ≥ 0`. -/
   hx : 0 ≤ x
+  /-- `y > 0`. -/
   hy0 : 0 < y
+  /-- `y < 1`. -/
   hy1 : y < 1
+  /-- `x ≤ y³`. -/
   hxy : x ≤ y ^ 3
+  /-- `s ≥ 0`. -/
   hs : 0 ≤ s
+  /-- `4 s < (1 - y)³`. -/
   hsy : 4 * s < (1 - y) ^ 3
 
 namespace Region
 
 variable {x y s : ℝ}
 
+/-- The region contains with `s` every `s' ∈ [0, s]`. -/
 theorem mono (r : Region x y s) {s' : ℝ} (h0 : 0 ≤ s') (h : s' ≤ s) : Region x y s' :=
   ⟨r.hx, r.hy0, r.hy1, r.hxy, h0, by linarith [r.hsy]⟩
 
@@ -338,6 +369,7 @@ private theorem bound_eq (r : Region x y s) (k : ℕ) : 4 ^ k * (1 / (1 - y) ^ (
   rw [div_pow, ← pow_mul, pow_add]
   field_simp
 
+/-- The series `W` converges absolutely in the region. -/
 theorem conv_W (r : Region x y s) (P : Param) : AbsConv₂ x s P.W := by
   have h0 : 0 < 1 - y := sub_pos.mpr r.hy1
   have hx := r.hx
@@ -361,6 +393,7 @@ theorem conv_W (r : Region x y s) (P : Param) : AbsConv₂ x s P.W := by
       pow_le_pow_right₀ r.one_le_ratio (Nat.le_succ k)
     gcongr
 
+/-- The series `u` converges absolutely in the region. -/
 theorem conv_u (r : Region x y s) (P : Param) : AbsConv₂ x s P.u := by
   have h0 : 0 < 1 - y := sub_pos.mpr r.hy1
   have hx := r.hx
@@ -416,6 +449,8 @@ theorem one_add_two_W : 1 + 2 * P.W = (1 + P.K) * P.p := by
 theorem one_add_xx_mul : 1 + xx * (1 + 2 * P.W) = ((1 - P.K) + xx * (1 + P.K)) * P.p := by
   rw [one_add_two_W]; linear_combination -P.hp
 
+/-- With `w = 1 + 2 W`, the formal series satisfy `4 T w² = (w² - 1) (1 + x w)²`, where `T` is the
+second variable. -/
 theorem W_relation : 4 * X * (1 + 2 * P.W) ^ 2 =
     ((1 + 2 * P.W) ^ 2 - 1) * (1 + xx * (1 + 2 * P.W)) ^ 2 := by
   rw [one_add_xx_mul, one_add_two_W]
@@ -426,6 +461,7 @@ theorem W_relation : 4 * X * (1 + 2 * P.W) ^ 2 =
   rw [h1]
   linear_combination -4 * P.p ^ 4 * P.eq - 4 * X * (1 + P.K) ^ 2 * P.p ^ 2 * h2
 
+/-- The formal series satisfy `u (1 + x (1 + 2 W)) = 1`. -/
 theorem u_relation : P.u * (1 + xx * (1 + 2 * P.W)) = 1 := by
   rw [one_add_xx_mul, u]
   linear_combination P.r * ((1 - P.K) + xx * (1 + P.K)) * P.hp + P.hr

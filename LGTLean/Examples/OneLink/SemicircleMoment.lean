@@ -9,15 +9,26 @@ import Mathlib.Combinatorics.Enumerative.Catalan.Basic
 /-!
 # The moments of the semicircle law
 
-The semicircle density on `[a, b]` is `LGT.OneLink.semicircle a b`. Its moments about the centre,
-in the variable `(z - (a + b) / 2) / 2`, are the Catalan numbers times powers of `(b - a)² / 64`
-(`LGT.OneLink.integral_semicircle_even`, `LGT.OneLink.integral_semicircle_odd`).
+The semicircle law on `[a, b]` has the density `8 / (π (b - a)²) √((b - z)(z - a))`
+(`LGT.OneLink.semicircle a b`). In the variable `u = (z - (a + b) / 2) / 2`, measured from the
+centre, its moments for `a < b` are
+
+    ∫ u^{2k} = C_k ((b - a)² / 64)^k,    ∫ u^{2k+1} = 0,
+
+with the Catalan numbers `C_k`. The proof uses the recursion `(i + 4) m_{i+2} = (i + 1) m_i` for
+the integrals `m_i` of `√(1 - x²) x^i` over `[-1, 1]`.
+
+## Main results
+
+* `LGT.OneLink.integral_semicircle_even`, `LGT.OneLink.integral_semicircle_odd`: the moments.
+* `LGT.OneLink.integral_semicircle`: the total mass is `1`.
 -/
 
 open MeasureTheory Set
 
 namespace LGT.OneLink
 
+/-- The odd moments of `√(1 - x²)` on `[-1, 1]` vanish. -/
 theorem integral_sqrt_mul_pow_odd (k : ℕ) :
     ∫ x in (-1 : ℝ)..1, √(1 - x ^ 2) * x ^ (2 * k + 1) = 0 := by
   have h := intervalIntegral.integral_comp_neg (a := (-1 : ℝ)) (b := 1)
@@ -28,6 +39,7 @@ theorem integral_sqrt_mul_pow_odd (k : ℕ) :
   simp only [h2, intervalIntegral.integral_neg, neg_neg] at h
   linarith
 
+/-- The moments `m_i = ∫_{-1}^{1} √(1 - x²) x^i dx` satisfy `(i + 4) m_{i+2} = (i + 1) m_i`. -/
 theorem integral_sqrt_mul_pow_rec (i : ℕ) :
     ((i : ℝ) + 4) * ∫ x in (-1 : ℝ)..1, √(1 - x ^ 2) * x ^ (i + 2) =
       (i + 1) * ∫ x in (-1 : ℝ)..1, √(1 - x ^ 2) * x ^ i := by
@@ -60,6 +72,7 @@ theorem integral_sqrt_mul_pow_rec (i : ℕ) :
   norm_num at h
   linarith
 
+/-- `∫_{-1}^{1} √(1 - x²) x^{2k} dx = (π / 2) C_k / 4^k`, with the Catalan number `C_k`. -/
 theorem integral_sqrt_mul_pow_even (k : ℕ) :
     ∫ x in (-1 : ℝ)..1, √(1 - x ^ 2) * x ^ (2 * k) = Real.pi / 2 * (catalan k / 4 ^ k) := by
   induction k with
@@ -96,6 +109,8 @@ theorem semicircle_nonneg (a b z : ℝ) : 0 ≤ semicircle a b z := by
 theorem continuous_semicircle (a b : ℝ) : Continuous (semicircle a b) := by
   unfold semicircle; fun_prop
 
+/-- The substitution `z = (a + b) / 2 + (b - a) x / 2` for the moments of the semicircle law of
+`[a, b]`. -/
 theorem integral_semicircle_mul_pow {a b : ℝ} (hab : a < b) (n : ℕ) :
     ∫ z in a..b, semicircle a b z * ((z - (a + b) / 2) / 2) ^ n =
       2 / Real.pi * ((b - a) / 4) ^ n * ∫ x in (-1 : ℝ)..1, √(1 - x ^ 2) * x ^ n := by
@@ -116,10 +131,13 @@ theorem integral_semicircle_mul_pow {a b : ℝ} (hab : a < b) (n : ℕ) :
   field_simp
   ring
 
+/-- The odd moments of the semicircle law of `[a, b]` about the centre vanish. -/
 theorem integral_semicircle_odd {a b : ℝ} (hab : a < b) (k : ℕ) :
     ∫ z in a..b, semicircle a b z * ((z - (a + b) / 2) / 2) ^ (2 * k + 1) = 0 := by
   rw [integral_semicircle_mul_pow hab, integral_sqrt_mul_pow_odd, mul_zero]
 
+/-- The moment of order `2 k` of the semicircle law of `[a, b]`, in the variable
+`(z - (a + b) / 2) / 2`, is `C_k ((b - a)² / 64)^k`, with the Catalan number `C_k`. -/
 theorem integral_semicircle_even {a b : ℝ} (hab : a < b) (k : ℕ) :
     ∫ z in a..b, semicircle a b z * ((z - (a + b) / 2) / 2) ^ (2 * k) =
       catalan k * ((b - a) ^ 2 / 64) ^ k := by
@@ -128,6 +146,7 @@ theorem integral_semicircle_even {a b : ℝ} (hab : a < b) (k : ℕ) :
   have := Real.pi_ne_zero
   field_simp
 
+/-- The semicircle law of `[a, b]`, `a < b`, has the total mass `1`. -/
 theorem integral_semicircle {a b : ℝ} (hab : a < b) : ∫ z in a..b, semicircle a b z = 1 := by
   simpa using integral_semicircle_even hab 0
 

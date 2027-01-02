@@ -7,11 +7,24 @@ import LGTLean.Examples.QuarkStringBreaking
 import LGTLean.Examples.QuarkWall.WallArc
 
 /-!
-# Quark matter on a ring, reading an entire arc from its endpoints
+# Arcs on the ring of staggered fermions
 
-For every staggered mass the step by two visits distinct positive-mass vertices
-for `L / 2` steps. Thus the two-site test applies to all arc lengths up to a full
-turn, including arcs crossing the periodic boundary.
+On the ring `ℤ/L`, `L` even, let the masses be `±M`, with opposite signs at neighbouring vertices
+(`LGT.YangMills.IsStaggeredMass`). The vertices of positive mass are mapped into each other by the
+translation by two sites, and starting from one of them the first `L/2` translates are distinct.
+Hence every arc of `d ≤ L/2` steps satisfies `LGT.YangMills.MatterSites.IsWallArc`, including
+those that pass the point `0` and the full turn.
+
+Consequently, for an orthonormal family `φ_i` of states with a wall at the vertex `i`, that is, a
+bond `(i, i+2)` whose ends are both full or both empty in an otherwise alternating filling, with
+the errors `ε²/2` and `3ε` in the occupation numbers, the projection onto the states with the wall
+in a given arc is determined by the two occupation numbers at the ends of the arc, up to
+`ε²/2 + 3ε/2` in operator norm.
+
+## Main results
+
+* `LGT.YangMills.IsStaggeredMass.isWallArc`: arcs on the ring.
+* `LGT.YangMills.MatterSites.IsWallShape.arc_le_ring`: the estimate for the projection.
 -/
 
 open ManyBody Finset
@@ -26,7 +39,8 @@ open MatterSites
 variable {L : ℕ} {M : ℝ} {m : (Fin 1 → ZMod L) → ℝ}
   {v : Fin 1 → ZMod L} {d : ℕ}
 
-/-- The first `d ≤ L / 2` bonds form a simple arc, also across the origin. -/
+/-- For a staggered mass on the ring `ℤ/L`, a vertex `v` of positive mass and `d ≤ L/2`, the
+vertices `v, v+2, …, v+2(d-1)` have positive mass and are distinct. -/
 theorem IsStaggeredMass.isWallArc (hm : IsStaggeredMass L 1 M m)
     {s : (Fin 1 → ZMod L) → Bool} (hs : ∀ v, m v = if s v then -M else M)
     (hM : 0 < M) (hv : 0 < m v) (hd : d ≤ L / 2) :
@@ -81,8 +95,12 @@ variable [NeZero L] {N : ℕ} {κ : Type*} {a : Bool} {s : (Fin 1 → ZMod L) �
   {Ψ φ : {v // s v = false} → ConfigL2 ((Fin 1 → ZMod L) × Fin 1 ⊕ (Fin 1 → ZMod L))
     (κ × Finset (Fin N))} {ε : ℝ}
 
-/-- **Two endpoints suffice for any arc, up to a full turn.** The profiles in
-`exists_resolved_wall` give an error independent of the length and circumference. -/
+/-- **Locating the wall in an arc from its two ends.** On the ring `ℤ/L` with a staggered mass,
+let the family `φ` have the occupation numbers of a wall with errors `ε²/2` and `3ε`. For every
+arc of `d ≤ L/2` steps of length two from a vertex of positive mass, and between unit vectors
+`∑ u_i φ_i` and `∑ w_i φ_i`, the matrix element of the projection for the event `arcEvent` at the
+two ends differs from the sum of `conj u_i w_i` over the positions in the arc by at most
+`ε²/2 + 3ε/2`, independently of `d` and `L`. -/
 theorem MatterSites.IsWallShape.arc_le_ring
     (h : IsWallShape N s (fun w ↦ w + fun _ ↦ 2) a c) (hN : 0 < N)
     (hm : IsStaggeredMass L 1 M m) (hs : ∀ v, m v = if s v then -M else M) (hM : 0 < M)

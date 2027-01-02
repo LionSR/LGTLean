@@ -7,13 +7,40 @@ import LGTLean.Examples.QuarkWall.WallConfigurations
 import LGTLean.Examples.QuarkWall.NumberProfile
 
 /-!
-# The local half-baryon charge
+# The fractional charge of a wall
 
-On a positive-mass site `x` label the cell from `x` to the next positive site `σ x`
-by its left endpoint. Count the intervening negative site in full and the two
-endpoints with weight one half. Subtract the crystal density of three halves of a
-baryon per cell. In an ideal wall configuration the only nonzero excess is on the
-exceptional cell, and equals plus or minus one half.
+On a ring let the vertices with `s v = true` be filled with `N` fermions, and let the vertices
+with `s v = false`, called free, have `0` or `N` fermions, alternating along the ring except at
+one bond `(i, σ i)`, whose ends are both empty or both full. Here `σ` maps a free vertex to the
+next one. This is the wall at the position `i`, and `IsWallShape` describes the occupation numbers
+`c i`.
+
+To a cell, consisting of a free vertex `x`, the filled vertex `z` after it and the next free
+vertex `y = σ x`, assign the charge
+
+`(k_x + 2 k_z + k_y - 3N) / (2N)`.
+
+It is the excess of the baryon number over that of the alternating filling, with weight one half
+for the two end vertices, and with `N` fermions counted as one baryon. In the configuration `c i`
+it is `±1/2` in the cell of the wall, `+` for a full and `-` for an empty wall, and zero in every
+other cell.
+
+Let `φ_i` be an orthonormal family of quantum states which has these occupation numbers up to
+small errors `u ≥ 0` and `v` (`LGT.YangMills.MatterSites.IsNumberProfile`). Then the operator of the
+cell charge at `j` acts on the span of the `φ_i` as `±1/2` times the projection onto `φ_j`, up to
+an error `3u + v` in norm.
+
+## Main definitions
+
+* `LGT.YangMills.MatterSites.IsWallShape`: the occupation numbers.
+* `LGT.YangMills.MatterSites.cellCharge`, `LGT.YangMills.MatterSites.cellChargeOp`: the charge of
+  a cell.
+
+## Main results
+
+* `LGT.YangMills.MatterSites.IsWallShape.charge`: the charge in the classical configurations.
+* `LGT.YangMills.MatterSites.IsNumberProfile.cell_matrix`,
+  `LGT.YangMills.MatterSites.IsNumberProfile.cell`: the charge in the quantum states.
 -/
 
 open ManyBody LGT.FluxTail LGT.LocalCutoff
@@ -26,16 +53,22 @@ namespace LGT.YangMills.MatterSites
 variable {V E κ n : Type*} [DecidableEq V] {s : V → Bool} {σ : Equiv.Perm V}
   {N : ℕ} {b : Bool} {c : {v // s v = false} → V → ℕ}
 
-/-- The ideal occupation numbers for a wall at any specified free bond.
-The parameter `b` records whether the two exceptional sites are full. -/
+/-- The occupation numbers `c i` with a wall at the free vertex `i`: `N` at the vertices with
+`s v = true`, and `0` or `N` at the free ones, alternating along `σ` except that `i` and `σ i` are
+both full if `b = true` and both empty if `b = false`. -/
 structure IsWallShape (N : ℕ) (s : V → Bool) (σ : V → V) (b : Bool)
     (c : {v // s v = false} → V → ℕ) : Prop where
+  /-- The vertices with `s v = true` have occupation `N`. -/
   full : ∀ i v, s v = true → c i v = N
+  /-- Every occupation number is `0` or `N`. -/
   values : ∀ i v, c i v = 0 ∨ c i v = N
+  /-- The two vertices `i` and `σ i` are both full or both empty. -/
   defect : ∀ i, c i i = (if b then N else 0) ∧ c i (σ i) = (if b then N else 0)
+  /-- At every other free vertex `v`, exactly one of `v` and `σ v` is full. -/
   elsewhere : ∀ i v, s v = false → v ≠ i.val → c i v + c i (σ v) = N
 
-/-- The order table of the energy-minimizing fillings has the wall at its label. -/
+/-- The occupation numbers of a family of fillings with one wall, `IsOneWallFamily`, have the form
+`IsWallShape`, with a full wall for `h > W` and an empty one for `h < W`. -/
 theorem IsOneWallFamily.shape [Fintype V] [Fintype E] {Λ : Lattice V E}
     {h W g : ℝ} {M : ℕ} {p : {v // s v = false} → V → Bool}
     (hp : IsOneWallFamily Λ s σ h W g M p) (hσ : ∀ x, s (σ x) = s x) (N : ℕ) :
@@ -50,11 +83,13 @@ theorem IsOneWallFamily.shape [Fintype V] [Fintype E] {Λ : Lattice V E}
   · simp only [occupationTable, hσ, hx, Bool.false_or, hp.alternating i x hx hne]
     cases p i x <;> simp
 
-/-- Baryon excess in a cell, with half weights at the left and right sites. -/
+/-- The excess of the baryon number in the cell with the free ends `x`, `y` and the vertex `z`
+between them: `(k_x + 2 k_z + k_y - 3N) / (2N)`. -/
 def cellCharge (N : ℕ) (x z y : V) (k : V → ℕ) : ℝ :=
   ((k x : ℝ) + 2 * k z + k y - 3 * N) / (2 * N)
 
-/-- The classical cell charge is supported on just one bond. -/
+/-- In the configuration with the wall at `i`, the charge of the cell at `j` is `1/2` (full wall)
+or `-1/2` (empty wall) for `i = j` and zero for `i ≠ j`. -/
 theorem IsWallShape.charge {σ : V → V} (hc : IsWallShape N s σ b c) (hN : 0 < N)
     (i j : {v // s v = false}) {z : V} (hz : s z = true) :
     cellCharge N j.val z (σ j) (c i) = if i = j then (if b then 1 / 2 else -1 / 2) else 0 := by
@@ -86,7 +121,8 @@ private theorem centered_cellCharge_le (x z y : V) {k : V → ℕ} (hk : ∀ i, 
   · rw [← le_sub_iff_add_le, div_le_iff₀ (by positivity)]
     linarith [hle x, hle z, hle y]
 
-/-- The diagonal observable of the excess baryon number in a cell. -/
+/-- The cell charge as a multiplication operator on the square-summable functions of the
+configurations. -/
 def cellChargeOp [Fintype n] (x z y : V) :
     ConfigL2 (E ⊕ V) (κ × Finset n) →L[ℂ] ConfigL2 (E ⊕ V) (κ × Finset n) :=
   mulOp (fun a ↦ cellCharge (Fintype.card n) x z y fun w ↦ (a (.inr w)).2.card) 2 fun a ↦ by
@@ -96,9 +132,10 @@ def cellChargeOp [Fintype n] (x z y : V) :
     constructor <;> linarith
 
 omit [DecidableEq V] in
-/-- The cell charge compresses to the signed half of a rank-one projection.
-The estimate is uniform over the two wave packets and the ring length.
-Adding one half to the observable brings its values into `[-1, 1]`. -/
+/-- Let the orthonormal family `φ` have the occupation numbers `c i` of a wall, with errors `u ≥ 0`
+and `v`. For unit vectors `a`, `d` of coefficients, the matrix element of the cell charge at `j`
+between `∑_i a_i φ_i` and `∑_i d_i φ_i` differs from `±(1/2) conj a_j d_j` by at most `3u + v`,
+with the sign `+` for a full and `-` for an empty wall. -/
 theorem IsNumberProfile.cell_matrix [Fintype V] [Fintype n] {σ : V → V}
     {Ψ φ : {v // s v = false} → ConfigL2 (E ⊕ V) (κ × Finset n)} {u v : ℝ}
     (h : IsNumberProfile c Ψ φ u v) (hc : IsWallShape (Fintype.card n) s σ b c)
@@ -153,8 +190,8 @@ theorem IsNumberProfile.cell_matrix [Fintype V] [Fintype n] {σ : V → V}
   exact h1.trans hs
 
 omit [DecidableEq V] in
-/-- The mean excess charge is half the probability of finding the wall at
-this cell, with the sign determined by which pair of sites is exceptional. -/
+/-- Under the same hypotheses the mean of the cell charge at `j` in the state `∑_i a_i φ_i`
+differs by at most `3u + v` from `±1/2` times the probability `|a_j|²` of the wall at `j`. -/
 theorem IsNumberProfile.cell [Fintype V] [Fintype n] {σ : V → V}
     {Ψ φ : {v // s v = false} → ConfigL2 (E ⊕ V) (κ × Finset n)} {u v : ℝ}
     (h : IsNumberProfile c Ψ φ u v) (hc : IsWallShape (Fintype.card n) s σ b c)

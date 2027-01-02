@@ -12,8 +12,8 @@ import LGTLean.Net.RegionOperator
 For a finite abelian group `G` let `(T f)(g) = Π_e χ_e(g_e) f(g u)`, for characters `χ_e` and a
 configuration `u` that are trivial outside of a set of links.
 
-* `ManyBody.region_le_span_characterShift`: on any set of sites, finite or not, **these operators
-  span the operators on finitely many sites** (`LGT.AbelianPotts.characterShift`).
+* `LGT.AbelianPotts.region_le_span_characterShift`: on any set of sites, finite or not,
+  **these operators span the operators on finitely many sites** (`LGT.AbelianPotts.characterShift`).
 * `LGT.AbelianPotts.linkShift_dualMap`: on the `L × L` torus, if `χ_e` is the ratio of `t` at the
   two ends of the dual link, `T` maps the image of `φ` under the duality map to that of
   `(s t) ↦ φ(s) p(s)`, where `p(s)` is the product of the characters `s` at `u`. So

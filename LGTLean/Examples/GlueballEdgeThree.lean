@@ -7,10 +7,28 @@ import LGTLean.Examples.GlueballEdge
 import LGTLean.Examples.GlueballMassThree
 
 /-!
-# The integrated density of states at the SU(3) mass
+# The density of states at the `SU(3)` mass
 
-The three-colour case of `exists_glueball_edge` has positive `x`
-for a plaquette coefficient `-x`. We retain the original normalization.
+Let `H = a ∑_e E_e² - x ∑_p (tr U_p + h.c.)` be the Kogut–Susskind Hamiltonian of pure `SU(3)`
+gauge theory on `ℤ^D`, `D ≥ 2`, with `a > 0` and `0 < x ≤ x₀ a`, in the gauge-invariant sector of
+the Hilbert space of the vacuum, whose energy is `0`. The energies near `16 a / 3`, the electric
+energy of one plaquette loop, form the first band: at real momentum `k` they are the `D (D - 1)`
+eigenvalues of a matrix `M(k)` (`IsLinkBasis.IsInfiniteBlochMatrix`). Let `E(k)` be the least of
+them. The mass gap is `m = E(0)`, and `u = E(π, …, π) > m`.
+
+Let `ν` be the sum of the distributions of the eigenvalues of `M(k)` under Lebesgue measure on a
+momentum cube, of total mass `D (D - 1) (2 π)^D` (`blochEnergyMeasure`). Then `[m, u]` belongs to
+the spectrum, `ν` is absolutely continuous on `(-∞, u)`, and
+
+    ν((-∞, m + r²]) / r^D → V    as r → 0⁺,
+
+where `V = blochEdgeVolume E > 0` is the volume of the ellipsoid `{v : ½ ∂²E(0)[v, v] ≤ 1}`.
+
+This is the case `N = 3`, `x > 0` of `exists_glueball_edge`.
+
+## Main results
+
+* `LGT.YangMills.exists_glueball_edge_three`.
 -/
 
 open Filter Topology Matrix ManyBody MeasureTheory LGT.CompactGroup LGT.FluxTail LGT.PatternGap
@@ -22,11 +40,11 @@ namespace LGT.YangMills
 
 open MatterSites
 
-/-- **The lower edge for SU(3).** For every dimension `D ≥ 2`
-and small positive `x/a` with coefficient `-x` for each trace
-and its conjugate, the integrated density of states in the
-first band has the sharp power law at the physical mass.
-One period cube has measure `(2π)^D` per level. -/
+/-- **The density of states at the `SU(3)` mass.** Let `D ≥ 2` and `0 < x ≤ x₀ a`. The mass gap is
+`m = E(0)`, the interval from `m` to `u = E(π, …, π)` belongs to the gauge-invariant spectrum, and
+the density of states of the first band is absolutely continuous below `u`. Its integral up to
+`m + r²` divided by `r^D` tends to `blochEdgeVolume E > 0` as `r → 0⁺`, where each level has the
+total weight `(2π)^D`. -/
 theorem exists_glueball_edge_three (μ : Measure (specialUnitaryGroup (Fin 3) ℂ))
     [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant] {ι : Type*} {d : ι → Type*}
     [∀ J, Fintype (d J)] [∀ J, DecidableEq (d J)]

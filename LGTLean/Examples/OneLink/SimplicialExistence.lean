@@ -10,15 +10,29 @@ import Mathlib.Topology.MetricSpace.Contracting
 /-!
 # Critical densities of the simplicial chiral models exist for large `d`
 
-hep-th/9508015 and hep-lat/9609003 find numerically, for `d` between `4.4` and `250`, that the
-large-`N` critical equation of the simplicial chiral models has its solution at `β = 1/d`. Here it
-is solved for all large `d` (`LGT.OneLink.exists_isCriticalDensity`).
+The simplicial chiral model with parameter `d` consists of `d` unitary matrices, every pair of
+which is coupled with the strength `β`. hep-th/9508015 and hep-lat/9609003 find numerically, for
+`d` between `4.4` and `250`, that its large-`N` critical equation has its solution at `β = 1/d`.
+This is an integral equation for a density `ρ` on an interval `[a, b]`, stated in
+`LGT.OneLink.IsCriticalDensity`. Here it is solved for all `d ≥ 400000²`
+(`LGT.OneLink.exists_isCriticalDensity`).
 
-A density on `[c (1 - r), c (1 + r)]` is written as a function `G` on `[-1, 1]` times the density of
-the semicircle law, and `r = 4 t / √d`. The constraint `∫ ρ(z)/z = 1` gives `c`, the critical
-equation and the normalization give `G` and `t`. The resulting map of `(G, t)` is a contraction with
-constant `1/2` once `1/√d ≤ 1/400000` (`LGT.OneLink.CritMap.dist_map_le`), since the kernels differ
-from `1` by `O(r)`. The bound on `d` is not optimal.
+A density on `[c (1 - r), c (1 + r)]` is written as a function `G` on `[-1, 1]` times the density
+of the semicircle law, and `r = 4 t / √d`. The constraint `∫ ρ(z)/z = 1` gives `c`, the critical
+equation and the normalization give `G` and `t`. The resulting map of `(G, t)` is a contraction
+with constant `1/2` once `1/√d ≤ 1/400000` (`LGT.OneLink.CritMap.dist_map_le`), since the kernels
+differ from `1` by `O(r)`. The bound on `d` is not optimal. Below, `ε = 1/√d`.
+
+## Main definitions
+
+* `LGT.OneLink.CritMap.ker`, `LGT.OneLink.CritMap.recip`: the two kernels in scaled variables.
+* `LGT.OneLink.CritMap.sc`: the mean with respect to the semicircle law of `[-1, 1]`.
+* `LGT.OneLink.CritMap.map`, `LGT.OneLink.CritMap.ball`: the map and its domain.
+
+## Main results
+
+* `LGT.OneLink.exists_isCriticalDensity`, `LGT.OneLink.exists_isCriticalDensity_of_le`: existence,
+  in terms of `ε` and of `d`.
 -/
 
 open MeasureTheory Set
@@ -27,11 +41,14 @@ namespace LGT.OneLink
 
 namespace CritMap
 
-/-- The kernel in the scaled variables, extended continuously. -/
+/-- The kernel `1 / ((1 + r (x + y) / 2) √((1 + r y / 2)² - r² / 4))` of the critical equation in
+the scaled variables `x, y ∈ [-1, 1]`. The two factors are cut off from below, at `1/2` and under
+the root at `1/4`, so that it is continuous for all arguments. -/
 noncomputable def ker (r x y : ℝ) : ℝ :=
   (max (1 / 2) (1 + r * (x + y) / 2))⁻¹ * (√(max (1 / 4) ((1 + r * y / 2) ^ 2 - r ^ 2 / 4)))⁻¹
 
-/-- The function `1/z` in the scaled variables, extended continuously. -/
+/-- The function `1 / z`, `z = 1 + r y`, in the scaled variable `y ∈ [-1, 1]`, with `z` replaced by
+`1/2` if it is smaller. -/
 noncomputable def recip (r y : ℝ) : ℝ := (max (1 / 2) (1 + r * y))⁻¹
 
 theorem inv_sub_inv_le {x y : ℝ} (hx : 1 / 2 ≤ x) (hy : 1 / 2 ≤ y) : |x⁻¹ - y⁻¹| ≤ 4 * |x - y| := by
@@ -65,6 +82,7 @@ theorem rec_zero (y : ℝ) : recip 0 y = 1 := by simp [recip]; norm_num
 theorem ker_zero (x y : ℝ) : ker 0 x y = 1 := by
   simp [ker]; norm_num
 
+/-- The function `recip r y` is Lipschitz in `r` with the constant `24`, for `|y| ≤ 1`. -/
 theorem rec_lipschitz {r r' y : ℝ} (hy : |y| ≤ 1) : |recip r y - recip r' y| ≤ 24 * |r - r'| := by
   have h1 := inv_sub_inv_le (le_max_left (1 / 2) (1 + r * y)) (le_max_left (1 / 2) (1 + r' * y))
   have h2 := abs_max_sub_max_le_abs (1 + r * y) (1 + r' * y) (1 / 2)
@@ -74,6 +92,7 @@ theorem rec_lipschitz {r r' y : ℝ} (hy : |y| ≤ 1) : |recip r y - recip r' y|
   unfold recip
   linarith [abs_nonneg (r - r')]
 
+/-- The kernel is Lipschitz in `r` with the constant `24`, for `|x|, |y|, |r| ≤ 1`. -/
 theorem ker_lipschitz {r r' x y : ℝ} (hx : |x| ≤ 1) (hy : |y| ≤ 1) (hr : |r| ≤ 1) (hr' : |r'| ≤ 1) :
     |ker r x y - ker r' x y| ≤ 24 * |r - r'| := by
   have h0 := abs_nonneg (r - r')
@@ -146,7 +165,7 @@ theorem continuous_rec (r : ℝ) : Continuous (recip r) := by
 
 /-! ### Integration against the semicircle law of `[-1, 1]` -/
 
-/-- The integral against the semicircle law of `[-1, 1]`. -/
+/-- The mean `∫ f(y) dσ(y)` with respect to the semicircle law `σ` of `[-1, 1]`. -/
 noncomputable def sc (f : ℝ → ℝ) : ℝ := ∫ y in (-1 : ℝ)..1, semicircle (-1) 1 y * f y
 
 theorem sc_const (k : ℝ) : sc (fun _ ↦ k) = k := by
@@ -174,6 +193,8 @@ theorem sc_congr {f f' : ℝ → ℝ} (h : ∀ y ∈ Icc (-1 : ℝ) 1, f y = f' 
   rw [uIcc_of_le (by norm_num)] at hy
   simp only [h y hy]
 
+/-- If `|f| ≤ C` on `[-1, 1]`, its mean with respect to the semicircle law is at most `C` in
+absolute value. -/
 theorem abs_sc_le {f : ℝ → ℝ} {C : ℝ} (h : ∀ y ∈ Icc (-1 : ℝ) 1, |f y| ≤ C) : |sc f| ≤ C := by
   have := intervalIntegral.norm_integral_le_of_norm_le (μ := volume)
     (g := fun z ↦ semicircle (-1) 1 z * C) (f := fun z ↦ semicircle (-1) 1 z * f z)
@@ -203,11 +224,12 @@ theorem integral_semicircle_comp {c R : ℝ} (hR : 0 < R) (f : ℝ → ℝ) :
 
 /-! ### The contraction -/
 
-/-- The densities relative to the semicircle law, with the half-width in units of
-`4 (a + b) / 2 / √d`. -/
+/-- The space of the unknowns `(G, t)`: the density relative to the semicircle law, as a continuous
+function on `[-1, 1]`, and the half-width `2 · (a + b) t / √d` of the interval `[a, b]`, expressed
+by the number `t`. -/
 abbrev Space := C(Icc (-1 : ℝ) 1, ℝ) × ℝ
 
-/-- The extension of the relative density to the line. -/
+/-- The extension of a function on `[-1, 1]` to `ℝ` which is constant on both sides. -/
 noncomputable def ext (G : C(Icc (-1 : ℝ) 1, ℝ)) : ℝ → ℝ := IccExtend (by norm_num) G
 
 @[fun_prop]
@@ -246,16 +268,18 @@ theorem abs_sc_ext_sub_le {G G' : C(Icc (-1 : ℝ) 1, ℝ)} (hG' : ‖G'‖ ≤ 
 
 variable (ε : ℝ)
 
-/-- `∫ ρ / z` in units of the inverse centre, minus one. -/
+/-- The mean of `G(y) (1 / z - 1)` over the semicircle law, `z = 1 + 4 ε t y`. For a normalized
+density this is `c ∫ ρ(z) / z - 1`, with the centre `c` of the interval. -/
 noncomputable def α (x : Space) : ℝ := sc fun y ↦ ext x.1 y * (recip (4 * ε * x.2) y - 1)
 
-/-- The integral of the kernel, minus one. -/
+/-- The mean of `G(y) (k(v, y) - 1)` over the semicircle law, where `k` is the kernel `ker (4 ε t)`.
+-/
 noncomputable def B (x : Space) (v : ℝ) : ℝ := sc fun y ↦ ext x.1 y * (ker (4 * ε * x.2) v y - 1)
 
-/-- The numerator of the scaled critical equation. -/
+/-- The numerator `2 (1 + α)² - (1 - 2 ε²) (1 + β)` of the scaled critical equation. -/
 noncomputable def num (α β : ℝ) : ℝ := 2 * (1 + α) ^ 2 - (1 - 2 * ε ^ 2) * (1 + β)
 
-/-- The normalization of the scaled critical equation. -/
+/-- The mean of the numerator over the semicircle law, by which the density is normalized. -/
 noncomputable def den (x : Space) : ℝ := num ε (α ε x) (sc (B ε x))
 
 theorem continuous_B (x : Space) : Continuous (B ε x) := by
@@ -267,13 +291,14 @@ theorem continuous_B (x : Space) : Continuous (B ε x) := by
   have h2 := (continuous_ext x.1).comp (continuous_snd (X := ℝ) (Y := ℝ))
   exact h1.mul (h2.mul (h.sub continuous_const))
 
-/-- The scaled critical equation as a map. -/
+/-- The scaled critical equation as a map of `(G, t)`: the new function is the numerator divided by
+its mean, and the new number `t` is the inverse square root of that mean. -/
 noncomputable def map (x : Space) : Space :=
   (⟨fun v ↦ num ε (α ε x) (B ε x v) / den ε x, by
     have := continuous_B ε x
     unfold num; fun_prop⟩, (√(den ε x))⁻¹)
 
-/-- The domain of the contraction. -/
+/-- The set of all `(G, t)` with `‖G‖ ≤ 2` and `0 ≤ t ≤ 2`, on which the map is a contraction. -/
 def ball : Set Space := {x | ‖x.1‖ ≤ 2 ∧ 0 ≤ x.2 ∧ x.2 ≤ 2}
 
 variable {ε}
@@ -409,6 +434,7 @@ theorem abs_quot_sub_le {n n' D D' κ : ℝ} (hn' : |n' - 1| ≤ 1 / 100)
   have h4 : 9 / 10 ≤ D * D' := by nlinarith
   nlinarith
 
+/-- For `0 ≤ ε ≤ 1/400000` the map sends the set `ball` into itself. -/
 theorem mapsTo_ball : MapsTo (map ε) ball ball := by
   intro x hx
   have hD := abs_den_sub_one_le h0 h1 hx
@@ -425,6 +451,7 @@ theorem mapsTo_ball : MapsTo (map ε) ball ball := by
     rw [inv_le_comm₀ (by linarith) (by norm_num)]
     linarith
 
+/-- For `0 ≤ ε ≤ 1/400000` the map is a contraction on `ball`, with the constant `1/2`. -/
 theorem dist_map_le {x x' : Space} (hx : x ∈ ball) (hx' : x' ∈ ball) :
     dist (map ε x) (map ε x') ≤ 1 / 2 * dist x x' := by
   have hd := dist_nonneg (x := x) (y := x')
@@ -444,6 +471,7 @@ theorem dist_map_le {x x' : Space} (hx : x ∈ ball) (hx' : x' ∈ ball) :
     simp only [map, Real.dist_eq]
     linarith
 
+/-- For `0 ≤ ε ≤ 1/400000` the map has a fixed point in `ball`. -/
 theorem exists_fixedPoint : ∃ x ∈ ball, map ε x = x := by
   have hc : IsClosed ball := by
     refine (isClosed_le (continuous_fst.norm) continuous_const).inter
@@ -593,7 +621,8 @@ theorem exists_isCriticalDensity {ε : ℝ} (h0 : 0 < ε) (h1 : ε ≤ 1 / 40000
   · have : c ≤ 2 := by linarith
     nlinarith
 
-/-- The same in terms of `d`. -/
+/-- For every real `d ≥ 400000²` the critical equation at `β = 1/d` has a normalized solution with
+`∫ ρ(z) / z = 1`, on an interval of length at most `32 / √d`. -/
 theorem exists_isCriticalDensity_of_le {d : ℝ} (hd : 400000 ^ 2 ≤ d) :
     ∃ a b : ℝ, ∃ ρ : ℝ → ℝ, IsCriticalDensity d a b ρ ∧ b - a ≤ 32 / √d := by
   have hd0 : 0 < d := lt_of_lt_of_le (by norm_num) hd

@@ -7,12 +7,34 @@ import LGTLean.Examples.GlueballDiagonalThree
 import LGTLean.Net.CosineSlope
 
 /-!
-# Group velocities and within-parity splitting
+# Group velocities and splittings of the `SU(3)` band on the momentum diagonal
 
-On the momentum diagonal the model energies are affine in `1 - cos t`.
-The secant estimate fixes the sign of every nonzero model slope.
-Using the exact degeneracies, it also controls each within-parity
-splitting *relative to the size of that splitting*.
+For pure `SU(3)` gauge theory on `ℤ^D` with Hamiltonian `a ∑_e E_e² + β ∑_p (tr U_p + h.c.)`,
+`β < 0` and `|β| D ≤ a`, let `M(k)` be the matrix of the first band of energies at momentum `k`,
+whose indices are the coordinate planes with an orientation. At the diagonal momenta
+`k = (t, …, t)` the lattice symmetries split its characteristic polynomial into five factors,
+`∏_j (X - F_j(t))^{d_j}`. The labels `j : PairMode` are `evenUniform`, `evenStandard`,
+`evenResidual`, `oddStandard` and `oddResidual`, where even and odd refer to charge conjugation,
+and `d_j = PairMode.multiplicity D j`. The structure `IsDiagonalThree a β m δ η M F` (in
+`LGTLean/Examples/GlueballDiagonalThree.lean`) compares the `F_j` with the second-order model,
+with relative error `η ≤ 1/32`. Write `w = (11 / 612) β² / a` (`weightThree`).
+
+In the second-order model each branch is an affine function of `1 - cos t` with the slope `s_j w`,
+where `s_j = diagonalSlope D j`. The branches `F_j` themselves satisfy, for `d_j > 0`,
+
+    |F_j'(t) - s_j w sin t| ≤ 4 η D w |sin t|.
+
+The errors of the differences of two branches of the same parity contain the same factor as the
+differences: `1 - cos t` for the odd branches, which meet at `t = 0`, and `1 + cos t` for the even
+ones, which meet at `t = π`.
+
+## Main results
+
+* `LGT.YangMills.IsDiagonalThree.velocity`: the group velocity.
+* `LGT.YangMills.IsDiagonalThree.increasing`: the branches `evenUniform`, `evenStandard` and
+  `oddStandard` are strictly increasing on `[0, π]`.
+* `LGT.YangMills.IsDiagonalThree.odd_splitting`, `LGT.YangMills.IsDiagonalThree.even_splitting`:
+  the differences of branches.
 -/
 
 open Matrix ManyBody ManyBody.PairMode Finset
@@ -31,23 +53,29 @@ variable {m : ℝ} (h : IsDiagonalThree a β m δ η M F)
 
 include h
 
+/-- For `d_j > 0`, all `s`, `t` satisfy
+`|F_j(s) - F_j(t) - s_j w (cos t - cos s)| ≤ 4 η D w |cos s - cos t|`. -/
 theorem slope {j : PairMode} (hj : 0 < PairMode.multiplicity D j) :
     HasCosineSlope (F j) (diagonalSlope D j * weightThree a β)
       (4 * η * D * weightThree a β) := by
   intro x y
   exact (h.difference j hj x y).trans_eq (by ring)
 
-/-- **Group velocities** with error vanishing at both endpoints. -/
+/-- The derivative of a branch of positive multiplicity satisfies
+`|F_j'(t) - s_j w sin t| ≤ 4 η D w |sin t|`. -/
 theorem velocity {j : PairMode} (hj : 0 < PairMode.multiplicity D j) (t : ℝ) :
     |deriv (F j) t - diagonalSlope D j * weightThree a β * Real.sin t| ≤
       4 * η * D * weightThree a β * |Real.sin t| :=
   (h.slope hj).deriv_bound (h.analytic _ _).differentiableAt
 
+/-- The energy scale `w` is positive. -/
 theorem weight_pos : 0 < weightThree a β := weightThree_pos h.weak.1 h.weak.2.1.ne
 
 private theorem scaled_error : 4 * η * D ≤ (D : ℝ) / 8 := by
   linarith [mul_le_mul_of_nonneg_right h.small (Nat.cast_nonneg (α := ℝ) D)]
 
+/-- For the branches other than `evenResidual` and `oddResidual`, of positive multiplicity, the
+slope `s_j` exceeds the error `4 η D`. -/
 theorem nonflat {j : PairMode} (hj : 0 < PairMode.multiplicity D j)
     (h₁ : j ≠ .evenResidual) (h₂ : j ≠ .oddResidual) : 4 * η * D < diagonalSlope D j := by
   have hd : 2 ≤ (D : ℝ) := by exact_mod_cast h.dim
@@ -66,17 +94,19 @@ theorem nonflat {j : PairMode} (hj : 0 < PairMode.multiplicity D j)
   | oddResidual => exact (h₂ rfl).elim
   | _ => rw [diagonalSlope]; linarith
 
-/-- The three moving labels increase strictly from rest to the corner. -/
+/-- The branches of positive multiplicity other than `evenResidual` and `oddResidual` are strictly
+increasing on `[0, π]`. -/
 theorem increasing {j : PairMode} (hj : 0 < PairMode.multiplicity D j)
     (h₁ : j ≠ .evenResidual) (h₂ : j ≠ .oddResidual) :
     StrictMonoOn (F j) (Set.Icc 0 Real.pi) :=
   (h.slope hj).strictMonoOn (mul_lt_mul_of_pos_right (h.nonflat hj h₁ h₂) h.weight_pos)
 
-/-- All active labels are even, including the stationary model labels. -/
+/-- The branches of positive multiplicity are even functions of `t`. -/
 theorem even {j : PairMode} (hj : 0 < PairMode.multiplicity D j) (t : ℝ) :
     F j (-t) = F j t := (h.slope hj).eq (Real.cos_neg t)
 
-/-- The exact odd splitting has a factor of `1 - cos t`. -/
+/-- If `oddResidual` has positive multiplicity, `F_oddStandard(t) - F_oddResidual(t)` differs from
+`(5 / 11) D w (1 - cos t)` by at most `8 η D w (1 - cos t)`. -/
 theorem odd_splitting (h₁ : 0 < PairMode.multiplicity D .oddResidual) (t : ℝ) :
     |F .oddStandard t - F .oddResidual t -
       5 / 11 * D * weightThree a β * (1 - Real.cos t)| ≤
@@ -92,8 +122,8 @@ theorem odd_splitting (h₁ : 0 < PairMode.multiplicity D .oddResidual) (t : ℝ
   simp only [diagonalSlope, zero_mul, sub_zero] at h₃
   exact h₃.trans_eq (by ring)
 
-/-- Any two even labels have an exact factor of `1 + cos t` in
-their splitting. The error has the same factor. -/
+/-- For two branches `i`, `j` of positive multiplicity which agree at `t = π`, `F_j(t) - F_i(t)`
+differs from `(s_i - s_j) w (1 + cos t)` by at most `8 η D w (1 + cos t)`. -/
 theorem even_splitting {i j : PairMode}
     (hi : 0 < PairMode.multiplicity D i) (hj : 0 < PairMode.multiplicity D j)
     (he : F i Real.pi = F j Real.pi) (t : ℝ) :

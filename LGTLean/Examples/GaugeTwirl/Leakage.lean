@@ -23,14 +23,14 @@ leaking into unphysical irrep subspaces at any time scale" (line 417).
 **Corrected (false-source, leakage):** see `docs/paper-gaps/lc26_gauge_twirl.tex`. This file
 considers the exact average over the gauge group `U(1)ⁿ` at each insertion.
 
-* `average_leak`: the averaged probability of leaving the physical sector is the sum of the
-  probabilities over all sequences of sectors.
-* `average_leak_eq_zero_iff`: it vanishes only if no choice of the angles gives any leakage. So the
-  average does not prevent leakage.
-* `leak_zero_le`: the leakage without insertions is at most `K ^ m` times the average, for `K`
-  sectors and `m` insertions, that is `m + 1` layers.
-* `leak_isBigO_average`: so the average is never of higher order in the time than the leakage
-  without insertions.
+* `LGT.GaugeTwirl.Sectors.average_leak`: the averaged probability of leaving the physical sector
+  is the sum of the probabilities over all sequences of sectors.
+* `LGT.GaugeTwirl.Sectors.average_leak_eq_zero_iff`: it vanishes only if no choice of the angles
+  gives any leakage. So the average does not prevent leakage.
+* `LGT.GaugeTwirl.Sectors.plainLeak_le`: the leakage without insertions is at most `K ^ m` times
+  the average, for `K` sectors and `m` insertions, that is `m + 1` layers.
+* `LGT.GaugeTwirl.Sectors.plainLeak_isBigO`: so the average is never of higher order in the time
+  than the leakage without insertions.
 
 `LGTLean.Examples.GaugeTwirl.Angles` treats the discrete set of angles.
 -/

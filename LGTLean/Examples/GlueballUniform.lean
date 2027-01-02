@@ -8,13 +8,29 @@ import LGTLean.Examples.GlueballSecondOrderMatrix
 import LGTLean.Models.YangMills.GlueballMatrixThree
 
 /-!
-# The oriented square matrix at a uniform real coupling
+# The second-order matrix of the first glueball band at a uniform real coupling
 
-Every square has `8 D - 12` neighbours. When all the magnetic coefficients
-are `-x`, the diagonal is constant and the hopping between two different
-squares depends only on how they traverse their common link. This is
-the uniform case of the general-colour extension of the first band in
-`mission.yaml`.
+On the torus `(ℤ/L)^D` let `H = a ∑_e E_e² + ∑_p (β_p tr U_p + h.c.)` be the Hamiltonian of pure
+`SU(N)` gauge theory. The energy of one oriented plaquette loop to second order in `β`, relative
+to the vacuum and to the electric energy of the loop, is given by the matrix
+`glueballMatrix N a β`, indexed by oriented plaquettes `(p, s)`
+(`LGTLean/Examples/GlueballForm.lean`). Its diagonal contains `diagonalShift`, and its entries
+between different plaquettes come from a common link.
+
+This file evaluates the matrix at `β_p = -x` with `x` real and `L ≥ 3`. Every plaquette then has
+`8 D - 12` neighbours with a common link, and the matrix is `x² / a` times
+
+* `σ - (8 D - 12) (p_N + o_N)` on the diagonal, with `σ = singleSquareShift N`,
+  `p_N = parallelExchange N` and `o_N = oppositeExchange N`;
+* `orientationShift N` between the two orientations of one plaquette;
+* `-squareExchange N i j` between different plaquettes, which is `-p_N` or `-o_N` according to
+  whether they traverse a common link in the same or in the opposite direction, and `0` without a
+  common link.
+
+## Main results
+
+* `LGT.YangMills.glueballMatrix_const_neg`: this formula.
+* `LGT.YangMills.glueballMatrix_flip`: invariance under the reversal of all orientations.
 -/
 
 open Matrix ManyBody LGT.CompactGroup LGT.FluxTail LGT.PatternGap
@@ -28,6 +44,8 @@ open MatterSites
 
 variable {L D : ℕ} [NeZero L]
 
+/-- At `β_p = -x` for all `p`, and for `L ≥ 3`, the diagonal second-order energy of a plaquette is
+`(singleSquareShift N - (8 D - 12) (parallelExchange N + oppositeExchange N)) x²`. -/
 theorem diagonalShift_const (hL : 3 ≤ L) (N : ℕ) (p : PlaquetteIndex L D) (x : ℝ) :
     diagonalShift N (fun _ ↦ -(x : ℂ)) p =
       (singleSquareShift N - (8 * D - 12) * (parallelExchange N + oppositeExchange N)) *
@@ -36,6 +54,9 @@ theorem diagonalShift_const (hL : 3 ≤ L) (N : ℕ) (p : PlaquetteIndex L D) (x
   rw [← Finset.sum_mul, sum_card_inter_links hL]
   ring
 
+/-- The entries of the second-order matrix at `β_p = -x` for all `p`, with `x` real and `L ≥ 3`: one
+value on the diagonal, one between the two orientations of a plaquette, and
+`-squareExchange N i j · x² / a` between different plaquettes. -/
 theorem glueballMatrix_const_neg (hL : 3 ≤ L) (N : ℕ) (a x : ℝ)
     (i j : PlaquetteIndex L D × Bool) :
     glueballMatrix N a (fun _ ↦ -(x : ℂ)) i j =
@@ -50,7 +71,8 @@ theorem glueballMatrix_const_neg (hL : 3 ≤ L) (N : ℕ) (a x : ℝ)
   split_ifs <;> simp only [Complex.star_def, Complex.conj_ofReal, div_eq_mul_inv] <;>
     push_cast <;> ring
 
-/-- Reversing both orientations leaves the correction unchanged. -/
+/-- At a uniform real coupling the second-order matrix does not change if both orientations are
+reversed. -/
 theorem glueballMatrix_flip (hL : 3 ≤ L) (N : ℕ) (a x : ℝ)
     (p : PlaquetteIndex L D) (s : Bool) (q : PlaquetteIndex L D) (s' : Bool) :
     glueballMatrix N a (fun _ ↦ -(x : ℂ)) (p, !s) (q, !s') =

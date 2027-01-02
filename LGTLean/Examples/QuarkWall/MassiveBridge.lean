@@ -10,17 +10,35 @@ import LGTLean.Reduction.GroundStateGap
 import LGTLean.Reduction.SiteVacuumEnergy
 
 /-!
-# The Hamiltonian of massive fermions in the two models
+# The Hamiltonian of massive fermions in two representations
 
-`LGTLean/Models/YangMills/SiteBridge.lean` maps the tensor product of the matter and the links to
-the functions of the configurations of the sites. Here the gauge transformations, the plaquettes and
-the hopping terms are transferred to the square-summable functions
-(`LGT.YangMills.MatterSites.gaugeL2_modelL2`,
-`LGT.YangMills.MatterSites.fermionCoupling_modelL2`), and the Hamiltonian of fermions with masses
-of either sign has the same energies in the two models
-(`LGT.YangMills.MatterSites.energyForm_modelL2_massive`). A lower bound of the energies in the
-tensor product is one in the other model
-(`LGT.YangMills.MatterSites.isFormBound_of_modelL2`).
+A lattice gauge theory with fermions can be described on the tensor product of the Fock spaces at
+the vertices and the spaces of the links, or on the square-summable functions of the
+configurations of the links and vertices. The map `modelL2` of
+`LGTLean/Models/YangMills/SiteBridge.lean` sends a vector of the tensor product to its coefficient
+function with respect to a product basis. We show that under this map
+
+* the gauge transformations correspond to each other;
+* the plaquette terms `β_p W_p + conj β_p W_p*` and the hopping terms correspond to each other;
+* for the Hamiltonian with electric couplings `a_e`, masses `m_v` of either sign, plaquettes and
+  hopping, the expectation values agree.
+
+Therefore a lower bound of the energy for the vectors of the tensor product holds for all
+square-summable functions of finite energy whose unused factors (the link labels at vertices and
+the matter labels at links) are in the reference state. By the tensor product we mean the
+algebraic one; its image consists of finitely supported functions.
+
+## Main definitions
+
+* `LGT.YangMills.MatterSites.tensorCoupling`: the plaquette and hopping terms on the tensor
+  product.
+
+## Main results
+
+* `LGT.YangMills.MatterSites.gaugeL2_modelL2`: gauge transformations.
+* `LGT.YangMills.MatterSites.fermionCoupling_modelL2`: plaquettes and hopping terms.
+* `LGT.YangMills.MatterSites.energyForm_modelL2_massive`: the energies.
+* `LGT.YangMills.MatterSites.isFormBound_of_modelL2`: lower bounds of the energy.
 -/
 
 open Matrix ManyBody LGT.FluxTail LGT.LocalCutoff
@@ -45,7 +63,9 @@ variable {G : Type*} [Group G] {n : Type*} [Fintype n] [DecidableEq n] {D : G �
   {Λ : Lattice V E} {matter : V → Matter D (Module.End ℂ Mm)} {τ : V → Module.End ℂ Mm}
   {q : V → m → ℂ} {f : κ → ℕ} {plaq : P → Σ x : V, Λ.Path x x} {β : P → ℂ} {t : E → ℂ}
 
-/-- **The gauge transformations correspond**, for the square-summable functions. -/
+/-- If the left and right translations of the links are unitary in the basis `b`, and so is the
+action on the matter in the basis `bm`, the map `modelL2` from the tensor product to the
+square-summable functions intertwines the gauge transformations. -/
 theorem gaugeL2_modelL2 (hl : ∀ g, IsAdjoint b (leftHom D g) (leftHom D g⁻¹))
     (hr : ∀ g, IsAdjoint b (rightHom D g) (rightHom D g⁻¹))
     (hM : ∀ v, IsUnitaryMatter bm (matter v)) (g : V → G)
@@ -56,7 +76,9 @@ theorem gaugeL2_modelL2 (hl : ∀ g, IsAdjoint b (leftHom D g) (leftHom D g⁻¹
   exact extendL2_toL2 (isL2Bounded_gauge hl hr hM g) _
 
 variable (Λ matter τ plaq β t) in
-/-- The plaquettes and the hopping terms in the tensor product. -/
+/-- The operators on the tensor product of matter and links indexed by plaquettes and links:
+`β_p W_p + conj β_p W_p*` for a plaquette `p`, and `t_e` times the hopping along the link `e` plus
+the conjugate term. -/
 def tensorCoupling (r : V ↪ ℕ) :
     P ⊕ E → Module.End ℂ ((⨂[ℂ] _ : V, Mm) ⊗[ℂ] (⨂[ℂ] _ : E, Space D)) :=
   letI := rankOrder r
@@ -65,7 +87,8 @@ def tensorCoupling (r : V ↪ ℕ) :
     fun e ↦ t e • (system Λ matter).fermionHopping τ (.forward e (.nil _)) +
       star (t e) • (system Λ matter).fermionHopping τ (.backward e (.nil _))
 
-/-- **The plaquettes and the hopping terms correspond.** -/
+/-- For fermions at the vertices and a unitary link matrix in the basis `b`, the map `modelL2`
+intertwines the plaquette and hopping terms of the two representations. -/
 theorem fermionCoupling_modelL2 (hF : IsFermionMatter bm matter τ q)
     (hU : IsUnitaryLink b f (linkU D) (linkUrev D)) (r : V ↪ ℕ) (p : P ⊕ E)
     (x : (⨂[ℂ] _ : V, Mm) ⊗[ℂ] (⨂[ℂ] _ : E, Space D)) :
@@ -81,8 +104,9 @@ theorem fermionCoupling_modelL2 (hF : IsFermionMatter bm matter τ q)
       map_smul, modelMap_fermionHopping]
     rfl
 
-/-- **A lower bound of the energy of the vectors of the tensor product** is one for all
-square-summable functions with the idle factors in their idle states and a finite energy. -/
+/-- If the energy form of `d + A` is at least `E₀ ‖·‖²` on the image of the tensor product, it is
+so on all square-summable functions of finite energy that vanish unless the unused factors are in
+the reference state. -/
 theorem isFormBound_of_modelL2 {d : (E ⊕ V → κ × m) → ℝ}
     {A : ConfigL2 (E ⊕ V) (κ × m) →L[ℂ] ConfigL2 (E ⊕ V) (κ × m)} {E₀ : ℝ}
     (h : ∀ x : (⨂[ℂ] _ : V, Mm) ⊗[ℂ] (⨂[ℂ] _ : E, Space D),
@@ -128,8 +152,9 @@ variable {G : Type*} [Group G] {n : Type*} [Fintype n] [LinearOrder n] {D : G �
   {plaq : P → Σ x : V, Λ.Path x x} {β : P → ℂ} {t : E → ℂ} {ι : Type*} [Fintype ι] [DecidableEq ι]
   {T : ι → lieAlgebra D} {ev : κ → ℝ} {a : E → ℝ} {m : V → ℝ}
 
-/-- The Hamiltonian of the tensor product as the energies of the links and vertices and the
-plaquettes and hopping terms. -/
+/-- For a representation of determinant one the Hamiltonian with masses on the tensor product is the
+sum of the electric energies `a_e` times the Casimir operator, the mass terms `m_v` times the number
+of fermions, and the plaquette and hopping terms `tensorCoupling`. -/
 theorem massiveHamiltonian_eq_add (hT : IsColourBasis T) (hdet : ∀ g, (D g).det = 1) (r : V ↪ ℕ) :
     letI := rankOrder r
     massiveHamiltonian hT β plaq t a m =
@@ -145,7 +170,9 @@ theorem massiveHamiltonian_eq_add (hT : IsColourBasis T) (hdet : ∀ g, (D g).de
   rw [← add_assoc]
   rfl
 
-/-- **The energies of the two models agree.** -/
+/-- For a unitary representation of determinant one and an eigenbasis of the Casimir operator, the
+energy of `modelL2 x` in the representation by functions equals the real part of `⟨x, H x⟩` for
+the Hamiltonian `massiveHamiltonian` on the tensor product, for masses of either sign. -/
 theorem energyForm_modelL2_massive (hT : IsColourBasis T) (hdet : ∀ g, (D g).det = 1)
     (hU : ∀ g, D g ∈ Matrix.unitaryGroup n ℂ) (hUl : IsUnitaryLink b f (linkU D) (linkUrev D))
     (hev : ∀ k, casimir T (b k) = (ev k : ℂ) • b k) (r : V ↪ ℕ)

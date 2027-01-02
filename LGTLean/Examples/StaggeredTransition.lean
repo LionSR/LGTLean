@@ -458,7 +458,7 @@ electric energy of a link of `SU(N)`, such that for every dimension `D ≥ 1` an
 `0 < ε < 1` there is `x₀ > 0` with the following property. Fix `a > 0`, `0 < θ ≤ x₀ a`, a mass
 `m ≠ 0` with `|m| ≤ x₀ θ`, and `δ > 0`. Then for all large even `L` the Hamiltonian `H(m)` on the
 torus `(ℤ/L)^D`, as in `LGT.YangMills.exists_staggeredDensity_torus`, has one ground state on the
-gauge-invariant states, with the gap `(1 - ε) 2 D N θ²/(a C_F)`, and
+gauge-invariant states, with a gap of at least `(1 - ε) 2 D N θ²/(a C_F)`, and
 
 * the staggered density in the ground state is at least `1 - ε` at every vertex if `m > 0`, and at
   most `-(1 - ε)` if `m < 0`;

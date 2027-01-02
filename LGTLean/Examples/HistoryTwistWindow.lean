@@ -7,12 +7,37 @@ import LGTLean.Examples.HistoryWindow
 import LGTLean.Examples.CriticalTwists
 
 /-!
-# Opposite twist probabilities on two sides of the corner
+# Twisted traces at a distance `O(1/L)` from the transition
 
-A calm sea precludes long open paths, and a wild sea precludes long chains
-of bad cells. On either side of the corner the density tilt selects the
-appropriate sea. The two comparisons may be made as close as `O(1/L)` to
-the corner, at a fixed spatial size before the continuum time limit.
+Let `G` be a finite abelian group of order `q`, and `H = a ∑_e (1 - P_e) + b ∑_p (1 - Q_p)` the
+Hamiltonian of its pure gauge theory on a square torus of side `2 ℓ`, with the projections `P_e`
+on zero electric flux and `Q_p` on trivial holonomy. The dual description is a Potts model with
+spins in the dual group; its trace with a spatial twist `γ` and a twist `k` in time is
+`twistedTrace (2 ℓ) γ k a b`, and `spinTrace` is the trace without twists. In discrete time with
+`r` steps per unit, the Potts model is a sum over random sets `O` of open bonds of the space-time
+torus (`SpaceTime.prob`).
+
+The quotient `twistedTrace / spinTrace` is the limit `r → ∞` of the probability that `O` admits a
+spin configuration, constant on the bonds of `O` up to the twists. For a nontrivial twist this
+forces a long chain of bad cells, that is, of unit cells of space-time in which some required
+bonds are closed. If it fails, `O` has a long open path. The space-time cells fall into two
+phases, calm cells (flat plaquettes) and wild ones, with a small probability to belong to neither.
+A set of cells is a sea with cutoff `K` if its complement is enclosed by contours with at most `K`
+faces (`IsSea`). A calm sea excludes long open paths, and a wild sea excludes long chains of bad
+cells.
+
+Let `e(b)` be the energy per plaquette (`IsBulkEnergy`). Below an interval of slope at least `3/4`
+of `e` the calm cells are improbable, and so the quotient is small. Above an interval of slope at
+most `1/4` it is close to `1`. Both errors are `mixedBound q (2 ℓ) K`, and the lengths of the
+intervals may be of order `1 / ℓ`. The coupling is assumed to satisfy `MeshControl G ℓ r a b` for
+all large `r`: the two phases have the properties `IsTwoPhase`, and the mean of any nonnegative
+function of `O` is at most `4 q³` times its mean in the representation by histories.
+
+## Main results
+
+* `LGT.HistoryCells.ratio_limit`: the quotient as a limit of probabilities.
+* `LGT.HistoryCells.IsBulkEnergy.twist_le`: the quotient is small below the transition.
+* `LGT.HistoryCells.IsBulkEnergy.one_sub_twist_le`: it is close to `1` above.
 -/
 
 open Filter Topology Finset LGT.Clusters LGT.ContourField LGT.DecisionTree
@@ -27,6 +52,10 @@ variable {G : Type*} [CommGroup G] [Fintype G] [DecidableEq G] {ℓ r K : ℕ}
     [NeZero ℓ] [NeZero r] {a b c B : ℝ} {e : ℝ → ℝ}
 
 open scoped Classical in
+/-- Let `A ω`, `D ω` be the two phases of a random configuration `ω` (`IsTwoPhase`), `1 ≤ K ≤ ℓ` and
+`2 ℓ ≤ 4000 K²`. If `D` contains at least three quarters of the cells with a probability at most
+`ε + e^{-(2 ℓ)²}`, then `A` fails to be a sea with cutoff `K` with a probability at most `ε` plus
+the stated error, which is the one in `mixedBound`. -/
 theorem not_sea_le_window {x w ε : ℝ}
     {A D : Data G ℓ r → Set (TorusSite 3 (2 * ℓ))}
     (h : IsTwoPhase (law G ℓ r x w) A D spoiled) (h1 : 1 ≤ K) (hK : K ≤ ℓ)
@@ -75,6 +104,8 @@ private theorem historyMean_le_sea {x w ε : ℝ}
   · rw [Set.indicator_of_notMem (show ω ∉ {ω | P (openBonds ω.2.1 ω.2.2)} from hm)]
     exact Set.indicator_nonneg (fun ω _ ↦ h.nonneg ω) ω
 
+/-- For `b > 0` the weight `exp (meshCoupling r b / (4 r))` of a flat plaquette in one time step is
+at least `1`. -/
 theorem meshWeight_one_le (r : ℕ) [NeZero r] (hb : 0 < b) :
     1 ≤ Real.exp ((r : ℝ)⁻¹ * meshCoupling r b / 4) := by
   have hl : 0 ≤ Real.log (1 + b / r) := Real.log_nonneg (by simp [div_nonneg hb.le])
@@ -94,6 +125,9 @@ private theorem prob_compl (ha : 0 < a) (hb : 0 < b) (P : Finset (TBond ℓ r) �
   funext O
   by_cases h : P O <;> simp [h]
 
+/-- For `b > 0`, `twistedTrace (2 ℓ) γ k a b / spinTrace G (2 ℓ) a b` is the limit, as the number
+`r` of time steps per unit tends to infinity, of the probability that the set of open bonds admits a
+spin configuration with the twists `γ` and `k`. The first coupling is called `ha` here. -/
 theorem ratio_limit {γ : Fin 2 → Dual G} {k : Dual G} (ha : ℝ) (hb : 0 < b) :
     Tendsto (fun r : ℕ ↦ if h : r = 0 then 0 else
         let _ : NeZero r := ⟨h⟩
@@ -115,6 +149,10 @@ private theorem MeshControl.prob_le (hm : MeshControl G ℓ r a b)
     (mul_le_mul_of_nonneg_left h (by positivity))
 
 open scoped Classical in
+/-- Let `r` satisfy the comparison `MeshControl`, let the twist be nontrivial, `1 ≤ K`,
+`4 (K + 1) ≤ ℓ` and `2 ℓ ≤ 4000 K²`. If the histories of flat density at least `3/4` have at most
+the fraction `ε + e^{-(2 ℓ)²}` of the weight, then the open bonds admit a spin configuration with
+this twist with a probability at most `4 q³ ε + mixedBound q (2 ℓ) K`. -/
 theorem MeshControl.compatible_le (hm : MeshControl G ℓ r a b) (ha : 0 < a) (hb : 0 < b)
     (h1 : 1 ≤ K) (hK : 4 * (K + 1) ≤ ℓ) (hL : (2 * ℓ : ℝ) ≤ 4000 * (K : ℝ) ^ 2)
     {γ : Fin 2 → Dual G} {k : Dual G} (h : γ ≠ 1 ∨ k ≠ 1) {ε : ℝ}
@@ -135,6 +173,10 @@ theorem MeshControl.compatible_le (hm : MeshControl G ℓ r a b) (ha : 0 < a) (h
   exact (hm.prob_le P H).trans_eq (mul_add _ _ _)
 
 open scoped Classical in
+/-- Let `r` satisfy the comparison `MeshControl`, `1 ≤ K`, `2 (4 (K + 1) + 4) < 2 ℓ` and
+`2 ℓ ≤ 4000 K²`. If the histories of flat density at most `1/4` have at most the fraction
+`ε + e^{-(2 ℓ)²}` of the weight, then, for any twist, the open bonds admit no spin configuration
+with this twist with a probability at most `4 q³ ε + mixedBound q (2 ℓ) K`. -/
 theorem MeshControl.incompatible_le (hm : MeshControl G ℓ r a b) (ha : 0 < a) (hb : 0 < b)
     (h1 : 1 ≤ K) (hn : 2 * (4 * (K + 1) + 4) < 2 * ℓ) (hL : (2 * ℓ : ℝ) ≤ 4000 * (K : ℝ) ^ 2)
     (γ : Fin 2 → Dual G) (k : Dual G) {ε : ℝ}
@@ -157,7 +199,11 @@ theorem MeshControl.incompatible_le (hm : MeshControl G ℓ r a b) (ha : 0 < a) 
   exact (hm.prob_le P H).trans_eq (mul_add _ _ _)
 
 open scoped Classical in
-/-- Compatible twists are rare below the corner. -/
+/-- **Nontrivial twists are suppressed below the transition.** Let `b < c` in `[0, B]` with
+`e c - e b ≥ (3/4) (c - b)` and `32 (B + log q + 1) ≤ (c - b) 2 ℓ`, and let
+`b - (c - b) / 2 < u < b`, `u > 0`, be a coupling at which `MeshControl` holds for all large `r`.
+For `1 ≤ K`, `4 (K + 1) ≤ ℓ`, `2 ℓ ≤ 4000 K²` and a nontrivial twist, the twisted trace at `u` is at
+most `mixedBound q (2 ℓ) K` times the untwisted one. -/
 theorem IsBulkEnergy.twist_le (he : IsBulkEnergy G a e) (ha : 0 < a)
     (hb : b ∈ Set.Icc 0 B) (hc : c ∈ Set.Icc 0 B) (hbc : b < c)
     (hs : 3 / 4 * (c - b) ≤ e c - e b)
@@ -181,7 +227,11 @@ theorem IsBulkEnergy.twist_le (he : IsBulkEnergy G a e) (ha : 0 < a)
     (by simpa only [zero_add] using ht')
 
 open scoped Classical in
-/-- Incompatible twists are rare above the corner. -/
+/-- **All twists agree above the transition.** Let `c < b` in `[0, B]` with
+`e b - e c ≤ (b - c) / 4` and `32 (B + log q + 1) ≤ (b - c) 2 ℓ`, and let `b < u < 2 b - c`,
+`u > 0`, be a coupling at which `MeshControl` holds for all large `r`. For `1 ≤ K`,
+`2 (4 (K + 1) + 4) < 2 ℓ` and `2 ℓ ≤ 4000 K²`, the quotient of any twisted trace at `u` by the
+untwisted one is at least `1 - mixedBound q (2 ℓ) K`. -/
 theorem IsBulkEnergy.one_sub_twist_le (he : IsBulkEnergy G a e) (ha : 0 < a)
     (hb : b ∈ Set.Icc 0 B) (hc : c ∈ Set.Icc 0 B) (hcb : c < b)
     (hs : e b - e c ≤ 1 / 4 * (b - c))

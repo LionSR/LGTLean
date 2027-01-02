@@ -6,11 +6,29 @@ Authors: LGTLean contributors
 import LGTLean.Examples.AbelianFlow.Sparse
 
 /-!
-# Points separated in both torus coordinates
+# Choosing links that are separated in both coordinates
 
-Greedy selection loses at most two strips of candidates per accepted
-centre. Conversely, any k separated coordinates other than a given one
-include a coordinate at distance at least proportional to k.
+The cross at `z = (z₁, z₂)` consists of all links with base point in the column `z₁` or in the row
+`z₂` (`windingCuts z`), and `clearance z e` is the smaller of the two cyclic distances of the base
+point of `e` from that column and that row. A set `I` of links is called separated with distance `d`
+(`SeparatedPoints I d`) if for any two different links of `I` both cyclic distances of their base
+points are at least `d`.
+
+* If a set `S` of links has at least `8 d n L` elements, `d > 0`, then it contains `n` links
+  separated with distance `d`. One chooses them one after another: each chosen link excludes at most
+  `8 d L` others.
+* Let `f i ∈ ℤ_L` be points with pairwise distances at least `2 d`. For every point `f i` and every
+  nonempty set `J` of other indices, some `j ∈ J` satisfies `d |J| ≤ 3 dist (f i) (f j)`. So the
+  largest distance grows linearly in `|J|`.
+
+## Main definitions
+
+* `LGT.AbelianDuality.SeparatedPoints`: separation in both coordinates.
+
+## Main results
+
+* `LGT.AbelianDuality.exists_far_coordinate`: the second statement.
+* `LGT.AbelianDuality.exists_separated_points`: the first statement.
 -/
 
 open Finset ManyBody.SpectralFlow
@@ -39,7 +57,9 @@ private theorem shifted_injective {f : ι → ZMod L}
   rw [he, hb] at ha
   exact Prod.ext rfl (Fin.ext ha.symm)
 
-/-- A separated subset on the cycle cannot have many points near a given point. -/
+/-- Let the points `f i` of the cycle `ℤ_L` have pairwise distances at least `2 d`. If `J` is a
+nonempty set of indices with `i ∉ J`, there is a `j ∈ J` such that the distance of `f i` and `f j`
+is at least `d |J| / 3`. -/
 theorem exists_far_coordinate {f : ι → ZMod L} {i : ι} {J : Finset ι}
     (h : ∀ i j, i ≠ j → 2 * d ≤ cycleDist (f i) (f j))
     (hi : i ∉ J) (hj : J.Nonempty) :
@@ -62,6 +82,7 @@ theorem exists_far_coordinate {f : ι → ZMod L} {i : ι} {J : Finset ι}
   omega
 
 omit [NeZero L] in
+/-- The smaller of the two cyclic distances of the base points of two links is symmetric. -/
 theorem clearance_comm (x y : TorusLink L L) : clearance x.1 y = clearance y.1 x := by
   rw [clearance, clearance, cycleDist_comm, cycleDist_comm x.1.2]
 
@@ -78,12 +99,13 @@ private theorem strip_union (x : TorusLink L L) (d : ℕ) :
   exact (Nat.add_le_add (Nat.mul_le_mul_right 2 (Nat.mul_le_mul_right L (hc _)))
     (Nat.mul_le_mul_right 2 (Nat.mul_le_mul_left L (hc _)))).trans_eq (by ring)
 
-/-- Pairwise separation simultaneously along both axes. -/
+/-- For any two different links of `I`, the base points have distance at least `d` in both
+coordinates. -/
 def SeparatedPoints (I : Finset (TorusLink L L)) (d : ℕ) : Prop :=
   ∀ i ∈ I, ∀ j ∈ I, i ≠ j → d ≤ clearance i.1 j
 
-/-- Select exactly the requested number of points, with neither regularity
-nor connectedness hypotheses on the admissible set. -/
+/-- If `d > 0` and `S` has at least `8 d n L` elements, then `S` contains a set of exactly `n` links
+separated with distance `d` in both coordinates. -/
 theorem exists_separated_points (S : Finset (TorusLink L L)) (hd : 0 < d)
     (hn : n * (8 * d * L) ≤ S.card) :
     ∃ I ⊆ S, I.card = n ∧ SeparatedPoints I d := by

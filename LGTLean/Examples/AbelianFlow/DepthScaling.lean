@@ -6,16 +6,35 @@ Authors: LGTLean contributors
 import LGTLean.Examples.AbelianFlow.Preparation
 
 /-!
-# Scaling of the obstruction to short-range preparation
+# Exponentially small overlap with short-range correlated states
 
-Balance a buffer of width `L^(1/(1+α))` against the number of parallel strips. With
-`β = α/(1+α)`, the resulting squared overlap is bounded by a constant times
+Let `W` be a subspace of the space of states on the links of the `L × L` torus, with a finite set
+`G` of values on each link, and suppose `HasPreparationBound W A c α`: a unit vector `x` with
+correlations at most `η` beyond distance `d` satisfies
+`|⟨x, y⟩| ^ 2 ≤ |G| ^ 2 ((9 / 10) ^ k + 5 η + A L ^ 2 exp (-c r ^ α))` for unit vectors `y ∈ W`,
+whenever `k (d + 2 r + 1) ≤ L`. This holds for low-energy bands of the abelian gauge model
+(`LGT.AbelianFields.HasRayGap.preparation`).
 
-`exp(-c' min(L/(d+1), L^β))`
+Choosing `r` of the order `L ^ (1 / (1 + α))` gives, for `A, c, α > 0`,
 
-for states whose correlations vanish beyond distance `d`. The estimate is uniform in the
-depth, the circuit and the normalized vector in the band. In particular any fixed positive
-squared overlap requires linear depth at bounded gate diameter.
+    |⟨x, y⟩| ^ 2 ≤ |G| ^ 2 (A' exp (-c' min (L / (d + 1)) (L ^ (α / (1 + α)))) + 5 η).
+
+Hence for every `ε > 0` there is a `θ > 0` such that, for large `L`, a state prepared from a product
+state by a unitary circuit of depth `t` with gates of positive cost and diameter at most `s` has
+squared overlap less than `ε` with every unit vector of `W`, unless `t s > θ L`.
+
+## Main definitions
+
+* `LGT.AbelianFields.preparationExponent`: the exponent `α / (1 + α)`.
+* `LGT.AbelianFields.preparationScale`: the minimum in the exponent.
+* `LGT.AbelianFields.preparationRate`, `LGT.AbelianFields.preparationPrefactor`: the constants `c'`
+  and `A'`.
+* `LGT.AbelianFields.preparationLoss`: the bound for `η = 0`.
+
+## Main results
+
+* `LGT.AbelianFields.HasPreparationBound.optimized`: the bound above.
+* `LGT.AbelianFields.exists_depth_threshold`: the lower bound on the depth.
 -/
 
 open Filter Finset ManyBody ManyBody.SpectralFlow
@@ -29,25 +48,25 @@ open AbelianDuality
 
 variable {L d k r : ℕ} {A c α : ℝ}
 
-/-- Exponent obtained by balancing strip count and localization error. -/
+/-- The exponent `α / (1 + α)`. -/
 def preparationExponent (α : ℝ) := α / (1 + α)
 
 theorem preparationExponent_pos (hα : 0 < α) : 0 < preparationExponent α := by
   unfold preparationExponent
   positivity
 
-/-- Effective number of separated strips, up to a fixed numerical factor. -/
+/-- The number `min (L / (d + 1)) (L ^ (α / (1 + α)))`. -/
 def preparationScale (α : ℝ) (L d : ℕ) : ℝ :=
   min ((L : ℝ) / (d + 1 : ℝ)) ((L : ℝ) ^ preparationExponent α)
 
-/-- The exponential rate, allowing for rounding and space between strips. -/
+/-- The rate `min (-log (9 / 10)) (c / 2) / 8` in the optimized bound. -/
 def preparationRate (c : ℝ) := min (-Real.log (9 / 10)) (c / 2) / 8
 
 theorem preparationRate_pos (hc : 0 < c) : 0 < preparationRate c :=
   div_pos (lt_min (neg_pos.2 (Real.log_neg (by norm_num) (by norm_num))) (half_pos hc))
     (by norm_num)
 
-/-- Dimension-independent part of the finite-volume preparation estimate. -/
+/-- The prefactor in the optimized bound, independent of `L` and `d`. -/
 def preparationPrefactor (A c α : ℝ) : ℝ :=
   (1 + A * Real.stretchedPolynomialBound (c / 2) (preparationExponent α) 2) *
     Real.exp (8 * preparationRate c)
@@ -140,8 +159,11 @@ variable {G : Type*} [Fintype G] [DecidableEq G] [NeZero L]
   {W : Submodule ℂ (EuclideanSpace ℂ (TorusLink L L → G))}
   {x y : EuclideanSpace ℂ (TorusLink L L → G)}
 
-/-- **Optimized preparation bound.** Exponential in the lesser of `L / (d+1)` and
-`L^(α/(1+α))`, with an additive term for the initial correlation error. -/
+/-- **The optimized overlap bound.** Let `HasPreparationBound W A c α` with `A, c, α > 0`. If the
+unit vector `x` has correlations at most `η ≥ 0` beyond distance `d`, then for every unit vector
+`y ∈ W` the number `|⟨x, y⟩| ^ 2` is at most
+`|G| ^ 2 (A' exp (-c' · preparationScale α L d) + 5 η)`, with `A' = preparationPrefactor A c α` and
+`c' = preparationRate c`. -/
 theorem HasPreparationBound.optimized (h : HasPreparationBound W A c α)
     (hA : 0 < A) (hc : 0 < c) (hα : 0 < α) (hx : ‖x‖ = 1) (hy : y ∈ W) (hy' : ‖y‖ = 1)
     {η : ℝ} (hη : 0 ≤ η) (hcl : ClustersAt (X := fun _ ↦ G) (linkGeometry L) x d η) :
@@ -152,11 +174,14 @@ theorem HasPreparationBound.optimized (h : HasPreparationBound W A c α)
   refine (h x hx d η hη hcl r k hk y hy hy').trans (mul_le_mul_of_nonneg_left ?_ (by positivity))
   linarith [strip_errors_le hA hc hα h1 h2 h3]
 
-/-- Uniform squared-overlap bound for exact clustering. -/
+/-- The bound `q ^ 2 A' exp (-c' · preparationScale α L d)` of the squared overlap for states
+without correlations beyond distance `d`, where `q = |G|`. -/
 def preparationLoss (q : ℕ) (A c α : ℝ) (L d : ℕ) : ℝ :=
   (q : ℝ) ^ 2 * (preparationPrefactor A c α *
     Real.exp (-(preparationRate c * preparationScale α L d)))
 
+/-- If the unit vector `x` has no correlations beyond distance `d`, then
+`|⟨x, y⟩| ^ 2 ≤ preparationLoss |G| A c α L d` for every unit vector `y ∈ W`. -/
 theorem HasPreparationBound.shortRange (h : HasPreparationBound W A c α)
     (hA : 0 < A) (hc : 0 < c) (hα : 0 < α) (hx : ‖x‖ = 1) (hy : y ∈ W) (hy' : ‖y‖ = 1)
     (hcl : ClustersAt (X := fun _ ↦ G) (linkGeometry L) x d 0) :
@@ -164,8 +189,8 @@ theorem HasPreparationBound.shortRange (h : HasPreparationBound W A c α)
   simpa only [preparationLoss, mul_zero, add_zero] using
     h.optimized hA hc hα hx hy hy' le_rfl hcl
 
-/-- For **every fixed target fidelity**, sufficiently short linear correlation range
-forces the squared overlap to lie below the target, uniformly in the system size. -/
+/-- For every `ε > 0` there is a `θ > 0` such that, for all sufficiently large `L` and all
+`d ≤ θ L`, the bound `preparationLoss q A c α L d` is less than `ε`. -/
 theorem exists_preparation_threshold (q : ℕ) (hA : 0 < A) (hc : 0 < c) (hα : 0 < α)
     {ε : ℝ} (hε : 0 < ε) :
     ∃ θ : ℝ, 0 < θ ∧ ∀ᶠ L : ℕ in atTop, ∀ d : ℕ, (d : ℝ) ≤ θ * L →
@@ -194,9 +219,11 @@ theorem exists_preparation_threshold (q : ℕ) (hA : 0 < A) (hc : 0 < c) (hα : 
   exact lt_of_le_of_lt (mul_le_mul_of_nonneg_left
     (Real.exp_le_exp.2 (neg_le_neg (mul_le_mul_of_nonneg_left h1 ha.le))) hb) he
 
-/-- **Robust linear depth obstruction.** Once the squared overlap with even one
-normalized vector in the band exceeds the given threshold, the product of depth and
-gate diameter exceeds a fixed fraction of the side length. -/
+/-- **A lower bound on the depth, linear in `L`.** Let `A, c, α, ε > 0`. There is a `θ > 0` such
+that for all sufficiently large `L` and every subspace `W` with `HasPreparationBound W A c α` the
+following holds. If the unit vector `x` is prepared from a product vector by a unitary circuit of
+depth at most `t`, whose gates have positive cost and diameter at most `s`, and `|⟨x, y⟩| ^ 2 ≥ ε`
+for some unit vector `y ∈ W`, then `t s > θ L`. -/
 theorem exists_depth_threshold (G : Type) [Fintype G] [DecidableEq G]
     (hA : 0 < A) (hc : 0 < c) (hα : 0 < α) {ε : ℝ} (hε : 0 < ε) :
     ∃ θ : ℝ, 0 < θ ∧ ∀ᶠ L : ℕ in atTop, ∀ [NeZero L]

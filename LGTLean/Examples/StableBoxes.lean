@@ -7,11 +7,36 @@ import LGTLean.Examples.HistoryLocalTails
 import LGTLean.Examples.CriticalBoundaries
 
 /-!
-# Stable boxes in the open phases
+# Local comparison of the dual Potts model in the two phases
 
-Compare first at one off-critical coupling, then extend by monotonicity
-towards the corresponding axis. Only the threshold on the ambient side
-depends on the distance to coexistence.
+Let `G` be a finite abelian group of order `q`, and `H = a ∑_e (1 - P_e) + b ∑_p (1 - Q_p)` the
+Hamiltonian of its pure gauge theory on a square torus of side `2 ℓ`, with the projections `P_e`
+on zero electric flux and `Q_p` on trivial holonomy. The dual description is a Potts model with
+spins in the dual group; its trace with a spatial twist `γ` and a twist `k` in time is
+`twistedTrace (2 ℓ) γ k a b`, and `spinTrace` is the trace without twists. In discrete time with
+`r` steps per unit, the Potts model is a sum over random sets `O` of open bonds of the space-time
+torus (`SpaceTime.prob`).
+
+Let `localError q M = (1 + 3000 q³) e^{-M / 64}`. Two conditions describe a torus of side `2 ℓ`
+away from the transition.
+
+* `FreeSide G ℓ a b`, for small `a / b`: open paths of length of order `M ≤ 2 ℓ` have a
+  probability at most `3 localError q M`, and all twisted traces equal the untwisted one up to the
+  relative error `e^{-2 ℓ / 64}`.
+* `WiredSide G ℓ a b`, for large `a / b`: chains of bad cells (unit cells with required bonds
+  closed) of length of order `M` have a probability at most `localError q M`, and the quotients of
+  the nontrivially twisted traces by the untwisted one are at most `e^{-2 ℓ / 64}`.
+
+Each condition implies that the expected number of open spatial bonds at one site agrees with that
+in a box of radius `comparisonRadius M` with a free (respectively wired) boundary, up to an error
+of order `localError q M`, and by monotonicity also for smaller (respectively larger) electric
+couplings. For groups of large order the energy per plaquette `e(b)` has slopes at least `3/4`
+below and at most `1/4` above a transition at `a = λ b` (`HasCornerSlopes`). Then the conditions
+hold for all large `ℓ` on both sides of it.
+
+## Main results
+
+* `LGT.HistoryCells.HasCornerSlopes.path`, `LGT.HistoryCells.CriticalPath.stableBoxes`.
 -/
 
 open Filter Topology Set
@@ -25,6 +50,9 @@ open SpaceTime AbelianPotts
 variable {G : Type*} [CommGroup G] [Fintype G] [DecidableEq G] {ℓ M : ℕ} [NeZero ℓ]
   {a b c p lam l r : ℝ} {e : ℝ → ℝ}
 
+/-- On the torus of side `2 ℓ`, for all fine meshes and all `M ≤ 2 ℓ`, an open path from a given
+point reaches the distance `longPath M` with a probability at most `3 localError q M`. Moreover the
+quotient of every twisted trace by the untwisted one is at least `1 - e^{-2 ℓ / 64}`. -/
 def FreeSide (G : Type*) [CommGroup G] [Fintype G] [DecidableEq G]
     (ℓ : ℕ) [NeZero ℓ] (a b : ℝ) : Prop :=
   (∀ᶠ m : ℕ in atTop, ∀ [NeZero m], ∀ M ≤ 2 * ℓ, TorusOpenBound (Dual G)
@@ -33,6 +61,9 @@ def FreeSide (G : Type*) [CommGroup G] [Fintype G] [DecidableEq G]
       1 - twistedTrace (2 * ℓ) γ k a b / spinTrace G (2 * ℓ) a b ≤
         Real.exp (-((2 * ℓ : ℕ) : ℝ) / 64)
 
+/-- On the torus of side `2 ℓ`, for all fine meshes and all `M ≤ 2 ℓ`, a chain of bad cells from a
+given cell reaches the distance `longChain M` with a probability at most `localError q M`. Moreover
+the quotient of every nontrivially twisted trace by the untwisted one is at most `e^{-2 ℓ / 64}`. -/
 def WiredSide (G : Type*) [CommGroup G] [Fintype G] [DecidableEq G]
     (ℓ : ℕ) [NeZero ℓ] (a b : ℝ) : Prop :=
   (∀ᶠ m : ℕ in atTop, ∀ [NeZero m], ∀ M ≤ 2 * ℓ,
@@ -56,6 +87,9 @@ private theorem cutoff_sq (h : 32 ≤ ℓ) :
   exact_mod_cast hu.trans (by nlinarith [Nat.le_self_pow (by decide : 2 ≠ 0) (2 * ℓ / 32)] :
     64 * (2 * ℓ / 32) ≤ 4000 * (2 * ℓ / 32) ^ 2)
 
+/-- Let `0 < c < b`, `0 < a < b`, and let the energy per plaquette `e` have slopes at most `1/4` on
+`(c, ∞)`. If the order `q` of the group satisfies `IsLargeOrderFor q p` and
+`4 log q ≤ a ≤ 4 p log q`, then `FreeSide G ℓ a b` holds for all large `ℓ`. -/
 theorem IsBulkEnergy.eventually_freeSide (he : IsBulkEnergy G a e)
     (ha : 0 < a) (hab : a < b) (hc : 0 < c) (hcb : c < b)
     (hs : ∀ x y, c < x → x < y → e y - e x ≤ 1 / 4 * (y - x))
@@ -85,6 +119,9 @@ theorem IsBulkEnergy.eventually_freeSide (he : IsBulkEnergy G a e)
   exact (he.one_sub_twist_le ha h1 h2 hy (hs z y hz hy) hd hb hu hm (by omega)
     (by omega) (cutoff_sq hsize) γ k).trans hε
 
+/-- Let `0 < a < b < c`, and let the energy per plaquette `e` have slopes at least `3/4` on
+`[0, c)`. If the order `q` of the group satisfies `IsLargeOrderFor q p` and
+`4 log q ≤ a ≤ 4 p log q`, then `WiredSide G ℓ a b` holds for all large `ℓ`. -/
 theorem IsBulkEnergy.eventually_wiredSide (he : IsBulkEnergy G a e)
     (ha : 0 < a) (hab : a < b) (hbc : b < c)
     (hs : ∀ x y, 0 ≤ x → x < y → y < c → 3 / 4 * (y - x) ≤ e y - e x)
@@ -114,6 +151,9 @@ theorem IsBulkEnergy.eventually_wiredSide (he : IsBulkEnergy G a e)
   exact (he.twist_le ha h1 h2 hy (hs y z h1.1 hy hz) hd hb hu hm (by omega)
     (by omega) (cutoff_sq hsize) h).trans hε
 
+/-- Suppose `FreeSide G ℓ a b`, `256 ≤ M ≤ 2 ℓ` and `0 < s ≤ a`. At the couplings `s`, `b` the
+expected number of open spatial bonds on the torus of side `2 ℓ` agrees with that in boxes of radius
+`comparisonRadius M` with a free boundary, up to `(2 ℓ)³ η`, for every `η ≥ 36 s localError q M`. -/
 theorem FreeSide.near (H : FreeSide G ℓ a b) (hb : 0 < b) (hM : 256 ≤ M)
     (hle : M ≤ 2 * ℓ) {s η : ℝ} (hs : 0 < s) (hsa : s ≤ a)
     (hη : 36 * s * localError (Fintype.card G) M ≤ η) :
@@ -130,6 +170,10 @@ theorem FreeSide.near (H : FreeSide G ℓ a b) (hb : 0 < b) (hM : 256 ≤ M)
     hR).trans (add_le_add_right (mul_le_mul_of_nonneg_left ?_ (by positivity)) _)
   linarith only [hη]
 
+/-- Suppose `WiredSide G ℓ a b`, `256 ≤ M ≤ 2 ℓ` and `s ≥ a`. At the couplings `s`, `b` the expected
+number of open spatial bonds on the torus of side `2 ℓ` agrees with that in boxes of radius
+`comparisonRadius M` with a wired boundary, up to `(2 ℓ)³ η`, for every `η ≥ 162 s localError q M`.
+-/
 theorem WiredSide.near (H : WiredSide G ℓ a b) (ha : 0 < a) (hb : 0 < b)
     (hM : 256 ≤ M) (hle : M ≤ 2 * ℓ) {s η : ℝ} (has : a ≤ s)
     (hη : 162 * s * localError (Fintype.card G) M ≤ η) :
@@ -147,22 +191,33 @@ theorem WiredSide.near (H : WiredSide G ℓ a b) (ha : 0 < a) (hb : 0 < b)
   exact (h.rate (by positivity) hs hb (localError_pos _ _).le hR hR').trans
     (add_le_add_right (mul_le_mul_of_nonneg_left hη (by positivity)) _)
 
-/-- The two slope bounds from the large group transition, at every electric scale. -/
+/-- For every electric coupling `a > 0` the energy per plaquette `e(b)` exists and has slopes at
+least `3/4` on `[0, a / lam)` and at most `1/4` on `(a / lam, ∞)`. -/
 def HasCornerSlopes (G : Type*) [CommGroup G] [Fintype G] [DecidableEq G] (lam : ℝ) : Prop :=
   ∀ a : ℝ, 0 < a → ∃ e : ℝ → ℝ, IsBulkEnergy G a e ∧
     (∀ x y, 0 ≤ x → x < y → y < a / lam → 3 / 4 * (y - x) ≤ e y - e x) ∧
     (∀ x y, a / lam < x → x < y → e y - e x ≤ 1 / 4 * (y - x))
 
-/-- An electric path passing through coexistence at zero. -/
+/-- On the path of couplings `(a e^x, b)`, `l ≤ x ≤ r`, with `l < 0 < r`, the condition `FreeSide`
+holds for `x < 0` and `WiredSide` for `x > 0`, on all tori whose side is large, depending on `x`. -/
 structure CriticalPath (G : Type*) [CommGroup G] [Fintype G] [DecidableEq G]
     (a b l r : ℝ) : Prop where
+  /-- The electric coupling at `x = 0` is positive. -/
   pos : 0 < a
+  /-- The left end of the path is negative. -/
   left : l < 0
+  /-- The right end of the path is positive. -/
   right : 0 < r
+  /-- The electric coupling stays below `b`. -/
   upper : a * Real.exp r < b
+  /-- For `l ≤ x < 0` the torus of side `2 n` satisfies `FreeSide` if `n` is large. -/
   free : ∀ x ∈ Ico l 0, ∀ᶠ n : ℕ in atTop, ∀ [NeZero n], FreeSide G n (a * Real.exp x) b
+  /-- For `0 < x ≤ r` the torus of side `2 n` satisfies `WiredSide` if `n` is large. -/
   wired : ∀ x ∈ Ioc 0 r, ∀ᶠ n : ℕ in atTop, ∀ [NeZero n], WiredSide G n (a * Real.exp x) b
 
+/-- Let the energy have a corner at `a = lam b` (`HasCornerSlopes`), and let `l < 0 < r`. If the
+order `q` satisfies `IsLargeOrderFor q p`, and the electric couplings `a e^l` and `a e^r` lie in
+`[4 log q, 4 p log q]`, with `a e^r < b`, then the path `(a e^x, b)` is a `CriticalPath`. -/
 theorem HasCornerSlopes.path (h : HasCornerSlopes G lam) (hlam : 0 < lam)
     (ha : 0 < a) (hcrit : a = lam * b) (hl : l < 0) (hr : 0 < r)
     (hp : 1 ≤ p) (hG : IsLargeOrderFor (Fintype.card G) p)
@@ -188,9 +243,10 @@ theorem HasCornerSlopes.path (h : HasCornerSlopes G lam) (hlam : 0 < lam)
     rw [lt_div_iff₀ hlam, mul_comm b, ← hcrit]
     exact lt_mul_of_one_lt_right ha (Real.one_lt_exp_iff.mpr hx.1)
 
-/-- The spatial threshold may depend on `x`, but the radius and error
-are independent of `x`. Fix both sides and the coupling before choosing
-the mesh threshold. Take the mesh limit before the reference-side limit. -/
+/-- Along a critical path, for `M ≥ 256` and `η ≥ 162 b localError q M`, the comparison with boxes
+of the fixed radius `comparisonRadius M` holds with the error `η`: with free boundaries on `[l, x]`,
+`x < 0`, and with wired ones on `[x, r]`, `x > 0`, for all large tori. Only the bound on the side of
+the torus depends on `x`. -/
 theorem CriticalPath.stableBoxes (H : CriticalPath G a b l r) (hM : 256 ≤ M)
     {η : ℝ} (hη : 162 * b * localError (Fintype.card G) M ≤ η) :
     StableBoxes (Dual G) a b l r (comparisonRadius M) η := by

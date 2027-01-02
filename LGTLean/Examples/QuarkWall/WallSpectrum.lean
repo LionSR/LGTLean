@@ -6,11 +6,38 @@ Authors: LGTLean contributors
 import LGTLean.Examples.QuarkWall.QuarkNumbers
 
 /-!
-# Exact charge selection for the closed Hamiltonian
+# The change of the quark number of the ground state on a ring
 
-At the crossing, two sectors differing by one baryon attain the same minimum.
-No third sector can compete in the interval under consideration. The estimate
-on the common complement also counts the levels in the central subinterval.
+Consider `SU(N)`, `N ≥ 3`, with staggered quarks of mass `±M` on the ring `ℤ/L`, `L ≡ 2` modulo
+`4`, `L > 4`, at strong coupling, with hopping amplitudes of modulus `τ` invariant under
+translation by two sites. Let `μ₀` be the threshold `LGT.YangMills.quarkOnset` of the chemical
+potential at which a vertex of positive mass is filled, `W` the repulsion of two neighbouring
+filled vertices, and let the chemical potential be `μ₀ + (1/2 + u) W/N`, `0 ≤ u ≤ 1`
+(`LGT.YangMills.wallPotential`). Let `F(n, u)` be the lowest energy among the gauge-invariant
+states with `n` quarks.
+
+With `Q = 3NL/4 - N/2` and some `c`, `|c - 1/2| ≤ ε`, we prove for sufficiently small `τ`,
+uniformly in `L` under the condition `8 L e^{-L/4} ≤ ε/2`:
+
+* `F(Q, u) - F(Q + N, u) = (u - c) W`, so that the ground state has `Q` quarks for `u < c` and
+  `Q + N` quarks, one baryon more, for `u > c`;
+* every other quark number has lowest energy at least `(1/4 - ε) W` above
+  `min (F(Q, u), F(Q + N, u))`;
+* the closed Hamiltonian has `L` eigenvalues within `εW/2 + |u - c| W` above this minimum, and its
+  remaining spectrum is at least `(1/4 - ε) W` above it. For `ε < 1/32` and `|u - 1/2| ≤ 1/8` the
+  first bound is less than the second by at least `W/32`.
+
+The `L` states are two families of `L/2` states, with two neighbouring empty or two neighbouring
+full vertices at one place of an otherwise alternating filling (`LGT.YangMills.HasWallPair`).
+
+## Main definitions
+
+* `LGT.YangMills.HasWallSpectrum`: the three statements.
+
+## Main results
+
+* `LGT.YangMills.HasWallPair.spectrum`: they follow from the description of the `L` states.
+* `LGT.YangMills.exists_wall_crossing_spectrum`: the theorem.
 -/
 
 open ManyBody MeasureTheory LGT.FluxTail LGT.LocalCutoff
@@ -39,8 +66,11 @@ private theorem wall_line {a b μ₀ W c t : ℝ} {Q N : ℕ}
   simp only [div_eq_mul_inv] at h ⊢
   linarith only [h]
 
-/-- The two nonempty quark sectors, the affine difference of their exact energies
-and the spectral estimate for the closed operator, throughout the interval. -/
+/-- There are physical states with `Q` and with `Q + N` quarks, and for the chemical potentials
+`μ₀ + (1/2 + u) W/N`, `0 ≤ u ≤ 1`: the lowest energies with `Q` and `Q + N` quarks differ by
+`(u - c) W`; the closed Hamiltonian has `L` eigenvalues within `εW/2 + |u - c| W` above the
+smaller of the two and its remaining spectrum is at least `(1/4 - ε) W` above it; and so are the
+lowest energies for all other quark numbers that occur. -/
 def HasWallSpectrum [μ.IsOpenPosMeasure] {L : ℕ} [NeZero L] [Fact (1 < L)]
     [LinearOrder (Fin 1 → ZMod L)] (a₀ : ℝ) (m : (Fin 1 → ZMod L) → ℝ)
     (β : (Fin 1 → ZMod L) × {μν : Fin 1 × Fin 1 // μν.1 < μν.2} → ℂ)
@@ -63,10 +93,10 @@ def HasWallSpectrum [μ.IsOpenPosMeasure] {L : ℕ} [NeZero L] [Fact (1 < L)]
           numberSector (specialUnitaryHom (Fin N)) (hypercubicTorus L 1) m n ≠ ⊥ →
           g + (1 / 4 - ε) * W ≤ F n u
 
-/-- At every chemical potential in the interval the sector minima cross with
-exact slope difference `W`. All other quark numbers cost at least `(1/4-ε)W`
-above the lower minimum. On the central quarter the width bound is smaller
-than this threshold by at least `W/32` when `ε < 1/32`. -/
+/-- Let `ε < 1/4` and `W > 0`. If the low states satisfy `HasWallPair`, in the representation by
+functions of the configurations and for the chemical potentials `wallPotential N μ₀ W u`, then the
+closed Hamiltonian and the lowest energies for given quark number satisfy `HasWallSpectrum` with
+the same `Q`, `ε` and `c`. -/
 theorem HasWallPair.spectrum
     [μ.IsOpenPosMeasure] [Nontrivial (Fin N)]
     {κ : Type} {b : Module.Basis κ ℂ (Space (specialUnitaryHom (Fin N)))} {ev : κ → ℝ} {o : κ}
@@ -136,10 +166,12 @@ theorem HasWallPair.spectrum
     rw [hg] at hb
     exact hb
 
-/-- **The crossing of the two half-baryon bands on a ring.** For one interval of
-hoppings independent of length, the ground sector changes exactly once in the
-window `W/2 ≤ N (μ - quarkOnset) ≤ 3W/2`. For `ε < 1/32` the central quarter
-contains the crossing and has an isolated band of `L` levels. -/
+/-- **The change of the quark number on a ring.** Let `N ≥ 3` and `0 < ε < 1/32`. There is `x > 0`
+such that for `τ ≤ x min (a₀ C_F, M)`, `τ⁵ / min (a₀ C_F, M)⁴ ≤ xW`, `L > 4`, `L ≡ 2` modulo `4`,
+`8 L e^{-L/4} ≤ ε/2`, staggered masses `±M`, and hopping amplitudes of modulus `τ` invariant under
+translation by two sites, `HasWallSpectrum` holds with `μ₀ = quarkOnset`, `Q = 3NL/4 - N/2` and
+some `c` with `|c - 1/2| ≤ ε`. So in the window `W/2 ≤ N (μ - μ₀) ≤ 3W/2` the quark number of the
+ground state changes once, by `N`. -/
 theorem exists_wall_crossing_spectrum [μ.IsOpenPosMeasure] (hN : 3 ≤ N) {ε : ℝ}
     (hε : 0 < ε) (hε' : ε < 1 / 32) :
     ∃ x : ℝ, 0 < x ∧ ∀ {a₀ M τ W : ℝ}, 0 < a₀ → 0 < M → 0 < τ →

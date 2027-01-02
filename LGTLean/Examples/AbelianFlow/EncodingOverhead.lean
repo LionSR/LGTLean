@@ -7,10 +7,25 @@ import LGTLean.Examples.AbelianFlow.MatchingBounds
 import LGTLean.Net.SpectralFlow.PolynomialPrecision
 
 /-!
-# Diameter overhead for polynomial accuracy
+# The least gate diameter for polynomially small errors
 
-The prefactor is independent of the state, couplings within the rectangle,
-volume and selected accuracy above the given power law.
+The bounds on the preparation of a low-energy band of the abelian gauge model on the `L × L` torus
+hold for gates of diameter at least `encodingDiameter s M ε L`, where `ε` is the error, `s > 0` the
+bandwidth of the filter and `M ≥ 0` a bound on the couplings. Put `logScale x = 1 + log (1 + x)` and
+`nearLinear x = x / logScale x`. If `ε ≥ δ / (1 + L) ^ k` with `δ > 0`, then
+
+    encodingDiameter s M ε L ≤ diameterFactor s M δ k · logScale L · logScale (logScale L),
+
+which is of order `log L log log L`. In particular, for every `ρ > 0` and all large `L` the least
+diameter is at most `ρ L`, uniformly in these `ε`.
+
+## Main definitions
+
+* `LGT.AbelianFields.diameterFactor`: the constant in the bound.
+
+## Main results
+
+* `LGT.AbelianFields.encodingDiameter_poly`, `LGT.AbelianFields.encodingDiameter_sublinear`.
 -/
 
 open Finset Matrix ManyBody ManyBody.SpectralFlow ManyBody.SpectralFlow.Regional SpectralFilter
@@ -24,13 +39,15 @@ open AbelianDuality
 
 variable {s M ε δ ρ : ℝ} {L k : ℕ}
 
-/-- Constant in the bound on the block diameter. -/
+/-- The constant in `encodingDiameter_poly`, which depends on `s`, `M`, `δ` and `k`. -/
 def diameterFactor (s M δ : ℝ) (k : ℕ) : ℝ :=
   max (1 + testRadius s M : ℝ)
     (44 * bufferFactor ((1 + 2 * circuitAmplitude 3 s 8 2 M) / δ)
       (adaptiveRate (rateBase s 8 2 M)) (k + 2))
 
-/-- **Accuracy down to any inverse power.** -/
+/-- **The diameter for polynomially small errors.** For `s, δ > 0`, `M ≥ 0` and
+`ε ≥ δ / (1 + L) ^ k`, `encodingDiameter s M ε L` is at most
+`diameterFactor s M δ k · logScale L · logScale (logScale L)`. -/
 theorem encodingDiameter_poly (hs : 0 < s) (hM : 0 ≤ M) (hδ : 0 < δ)
     (hε : δ / (1 + L : ℝ) ^ k ≤ ε) :
     (encodingDiameter s M ε L : ℝ) ≤
@@ -62,6 +79,8 @@ theorem encodingDiameter_poly (hs : 0 < s) (hM : 0 ≤ M) (hδ : 0 < δ)
     gcongr
     exact le_max_right ..
 
+/-- For `s, δ, ρ > 0` and `M ≥ 0` there is an `L₀` such that `encodingDiameter s M ε L ≤ ρ L` for
+all `L ≥ L₀` and all `ε ≥ δ / (1 + L) ^ k`. -/
 theorem encodingDiameter_sublinear (hs : 0 < s) (hM : 0 ≤ M) (hδ : 0 < δ)
     (k : ℕ) (hρ : 0 < ρ) :
     ∃ L₀ : ℕ, ∀ L : ℕ, L₀ ≤ L → ∀ ε : ℝ, δ / (1 + L : ℝ) ^ k ≤ ε →

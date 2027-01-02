@@ -90,8 +90,8 @@ theorem exists_gapped_slab (L : ℕ) (μ : Fin 2) :
           cut_apply_of_notMem (mt hl.mp hl')]⟩
 
 /-- The gap and all charge magnitudes are bounded uniformly in the square, but
-a central link has a prescribed, arbitrarily large flux with probability at
-least `99/100`. A dipole of unit charges at its ends can release energy linear
+some link has a prescribed, arbitrarily large flux with probability at least
+`99/100`. A dipole of unit charges at its ends can release energy linear
 in the side length. -/
 theorem exists_gapped_large_flux (m : ℕ) (hm : 0 < m) :
     let Λ := hypercubicOpen (2 * m) 2

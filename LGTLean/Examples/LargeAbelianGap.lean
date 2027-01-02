@@ -7,11 +7,24 @@ import LGTLean.Examples.LargeGroupGap
 import LGTLean.Examples.LargeAbelianOrder
 
 /-!
-# The small gap near the end of topological order is in the zero-flux sector
+# Near the end of topological order the gap closes inside the zero-flux sector
 
-For large abelian groups the two levels obtained from the corner lie in the same sector,
-`fluxSector L L 1`. The usual small splitting between sectors on the topologically ordered
-side cannot account for this pair.
+Let `G` be a finite abelian group of order `q`, and `H = a ∑_e (1 - P_e) + b ∑_p (1 - Q_p)`,
+`a, b > 0`, the Hamiltonian of its pure gauge theory on the `L × L` torus, where `P_e` projects
+the link `e` on zero electric flux and `Q_p` projects the plaquette `p` on trivial holonomy. The
+gauge-invariant states decompose into `q²` electric flux sectors (`fluxSector`). In the phase with
+topological order each sector has one low level, and these `q²` levels are exponentially close.
+
+For `q ≥ q₀` there is a `λ` with `|2 λ - 1| ≤ 4 / √q` such that topological order holds for
+`a < λ b` and fails for `a > λ b`. For every `a > 0` and `L > 32` there is a coupling `b` with
+`|b - a / λ| < 32 a / (λ L)` at which the sector of zero flux contains the ground state and an
+eigenstate with an energy higher by less than `√(2048 a² / (λ L))`. So this small gap is not the
+splitting between the sectors. The theorem does not say whether `a < λ b` or `a > λ b` at this
+coupling.
+
+## Main results
+
+* `LGT.AbelianPotts.exists_trivialSector_pair_near_end`.
 -/
 
 open Filter Topology
@@ -24,7 +37,8 @@ open GroupElement AbelianDuality
 
 variable {G : Type*} [CommGroup G] [Fintype G] [DecidableEq G] {L : ℕ} [NeZero L]
 
-/-- Invariance under flat central fields includes both winding loops. -/
+/-- A gauge-invariant state which is invariant under multiplication by all flat fields with values
+in the centre belongs to the sector of zero flux. -/
 theorem mem_trivialSector_of_centerInvariant {φ : TorusState G L L}
     (hφ : φ ∈ torusPhysical G L) (hf : IsCenterInvariant φ) :
     groupFun G _ _ φ ∈ fluxSector L L 1 := by
@@ -36,7 +50,9 @@ theorem mem_trivialSector_of_centerInvariant {φ : TorusState G L L}
   simp only [Prod.fst_one, Prod.snd_one, one_chr, one_mul]
   exact hf _ (fun _ _ ↦ Commute.all _ _) hw g
 
-/-- Both eigenvalues, in the notation of the flux-sector decomposition. -/
+/-- If there is an eigenstate above the ground state, invariant under flat central fields and with a
+squared energy difference less than `r` (`HasLowExcitation`), then both states belong to the sector
+of zero flux. -/
 theorem exists_trivialSector_pair {a b r : ℝ} (h : HasLowExcitation G L a b r) :
     ∃ (E₀ E₁ : ℝ) (φ ψ : TorusState G L L), IsGroundState a b E₀ φ ∧ ψ ≠ 0 ∧
       groupFun G _ _ φ ∈ fluxSector L L 1 ∧ groupFun G _ _ ψ ∈ fluxSector L L 1 ∧
@@ -46,9 +62,12 @@ theorem exists_trivialSector_pair {a b r : ℝ} (h : HasLowExcitation G L a b r)
   exact ⟨E₀, E₁, φ, ψ, hφ, hψ0, mem_trivialSector_of_centerInvariant hφ.mem hφ',
     mem_trivialSector_of_centerInvariant hψ hψ', hE, hlt, hr⟩
 
-/-- **A collision within the trivial winding sector near the end of topological order.**
-The threshold is the very same one as in `exists_corner_eq_end`. There is no assertion
-about which side of the threshold contains the finite-volume pair. -/
+/-- **Two close levels with zero flux near the end of topological order.** There is a `q₀` such that
+every finite abelian group `G` of order `q ≥ q₀` has a `lam > 0` with `|2 lam - 1| ≤ 4 / √q` and
+these properties. Topological order holds for `a < lam b`; for `a > lam b` neither topological order
+nor its `q²` levels with a gap exist. For all `a > 0` and `L > 32` there is a `b` with
+`|b - a / lam| < 32 a / (lam L)` at which the zero-flux sector contains a ground state with energy
+`E₀` and an eigenstate with energy `E₁ > E₀`, `(E₁ - E₀)² < 2048 a² / (lam L)`. -/
 theorem exists_trivialSector_pair_near_end : ∃ q₀ : ℕ,
     ∀ (G : Type*) [CommGroup G] [Fintype G] [DecidableEq G], q₀ ≤ Fintype.card G →
     ∃ lam : ℝ, 0 < lam ∧ |2 * lam - 1| ≤ 4 / √(Fintype.card G) ∧

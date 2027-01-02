@@ -7,11 +7,37 @@ import LGTLean.Examples.HistoryTwistWindow
 import LGTLean.Net.StableRate
 
 /-!
-# Local estimates at a much smaller scale than the torus
+# Exponential tails of open paths and of chains of bad cells on large tori
 
-The cutoff of the sea is chosen from the ambient side. The contour
-near the specified starting point has a separate minimum size. Thus the
-bound is uniform over larger tori, even at a fixed comparison radius.
+Let `G` be a finite abelian group of order `q`, and `H = a ∑_e (1 - P_e) + b ∑_p (1 - Q_p)` the
+Hamiltonian of its pure gauge theory on a square torus of side `2 ℓ`, with the projections `P_e`
+on zero electric flux and `Q_p` on trivial holonomy. The dual description is a Potts model with
+spins in the dual group; its trace with a spatial twist `γ` and a twist `k` in time is
+`twistedTrace (2 ℓ) γ k a b`, and `spinTrace` is the trace without twists. In discrete time with
+`r` steps per unit, the Potts model is a sum over random sets `O` of open bonds of the space-time
+torus (`SpaceTime.prob`).
+
+Away from the transition one of two kinds of long connections is rare. Let `M ≤ 2 ℓ` and `ℓ ≥ 32`.
+
+* If histories of flat density at most `1/4` are improbable, then from any given point an open
+  path reaches the distance `longPath M = 4 (⌊M / 64⌋ + 1) + 4` with a probability at most
+  `3 localError q M`.
+* If histories of flat density at least `3/4` are improbable, then from any given cell a chain of
+  bad cells (unit cells of space-time in which some required bonds are closed) reaches the
+  distance `longChain M = 4 (⌊M / 64⌋ + 1)` with a probability at most `localError q M`.
+
+Here `localError q M = (1 + 3000 q³) e^{-M / 64}` depends on the distance and not on the side
+`2 ℓ` of the torus. In the proof one phase of cells is a sea whose holes are enclosed by contours
+of at most `2 ℓ / 32` faces. A long connection at a given point needs a contour of at least order
+`M` faces near that point.
+
+## Main definitions
+
+* `LGT.HistoryCells.localError`, `LGT.HistoryCells.longPath`, `LGT.HistoryCells.longChain`.
+
+## Main results
+
+* `LGT.HistoryCells.MeshControl.open_bound`, `LGT.HistoryCells.MeshControl.bad_bound`.
 -/
 
 open Filter Topology Finset LGT.Clusters LGT.ContourField LGT.DecisionTree
@@ -25,13 +51,16 @@ open SpaceTime AbelianPotts BadChains HomogeneousClusters
 variable {G : Type*} [CommGroup G] [Fintype G] [DecidableEq G] {ℓ r M : ℕ}
     [NeZero ℓ] [NeZero r] {a b x w : ℝ} {e : ℝ → ℝ}
 
+/-- The error `(1 + 3000 q³) e^{-M / 64}` at the distance scale `M`, for a group of order `q`. -/
 def localError (q M : ℕ) : ℝ :=
   (1 + 4 * (q : ℝ) ^ 3 * 750) * Real.exp (-(M : ℝ) / 64)
 
 theorem localError_pos (q M : ℕ) : 0 < localError q M := by unfold localError; positivity
 
+/-- The distance `4 (⌊M / 64⌋ + 1) + 4` in the estimate for open paths. -/
 def longPath (M : ℕ) := 4 * (M / 64 + 1) + 4
 
+/-- The distance `4 (⌊M / 64⌋ + 1)` in the estimate for chains of bad cells. -/
 def longChain (M : ℕ) := 4 * (M / 64 + 1)
 
 private theorem near_error (M : ℕ) :
@@ -95,6 +124,10 @@ private theorem local_chain_le
     gcongr
 
 open scoped Classical in
+/-- Let `r` satisfy the comparison `MeshControl`, `ℓ ≥ 32`, `M ≤ 2 ℓ` and
+`mixedBound q (2 ℓ) (2 ℓ / 32) ≤ e^{-2 ℓ / 64}`. If the histories of flat density at most `1/4` have
+at most the fraction `e^{-(2 ℓ)²}` of the weight, then an open path from a given point reaches the
+distance `longPath M` with a probability at most `3 localError q M`. -/
 theorem MeshControl.open_bound (hm : MeshControl G ℓ r a b) (ha : 0 < a) (hb : 0 < b)
     (hsize : 32 ≤ ℓ) (hM : M ≤ 2 * ℓ)
     (he : mixedBound (Fintype.card G) (2 * ℓ) (2 * ℓ / 32) ≤ Real.exp (-((2 * ℓ : ℕ) : ℝ) / 64))
@@ -130,6 +163,10 @@ theorem MeshControl.open_bound (hm : MeshControl G ℓ r a b) (ha : 0 < a) (hb :
   rw [mul_left_comm, mul_div_cancel₀ _ hq.ne']
 
 open scoped Classical in
+/-- Let `r` satisfy the comparison `MeshControl`, `ℓ ≥ 32`, `M ≤ 2 ℓ` and
+`mixedBound q (2 ℓ) (2 ℓ / 32) ≤ e^{-2 ℓ / 64}`. If the histories of flat density at least `3/4`
+have at most the fraction `e^{-(2 ℓ)²}` of the weight, then a chain of bad cells from a given cell
+reaches the distance `longChain M` with a probability at most `localError q M`. -/
 theorem MeshControl.bad_bound (hm : MeshControl G ℓ r a b) (ha : 0 < a) (hb : 0 < b)
     (hsize : 32 ≤ ℓ) (hM : M ≤ 2 * ℓ)
     (he : mixedBound (Fintype.card G) (2 * ℓ) (2 * ℓ / 32) ≤ Real.exp (-((2 * ℓ : ℕ) : ℝ) / 64))

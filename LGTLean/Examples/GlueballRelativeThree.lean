@@ -9,12 +9,30 @@ import LGTLean.Reduction.BlochDifference
 import LGTLean.Models.YangMills.OrientedBandSymmetry
 
 /-!
-# A relative remainder for the SU(3) dispersion
+# The `SU(3)` dispersion relation with an error relative to the energy above rest
 
-For negative real coupling the even constant vector has the lowest
-model energy. Subtract its actual energy in the interacting band.
-The error is now small compared with the model excitation above
-rest, even arbitrarily close to zero momentum.
+Let `H = a ∑_e E_e² + β ∑_p (tr U_p + h.c.)`, `β < 0`, be the Hamiltonian of pure `SU(3)` gauge
+theory on the torus `(ℤ/L)^D`, and let `t(k)` be the matrix of its first band at the momentum `k`,
+minus the vacuum energy (`IsLinkBasis.IsCovariantBand`, `blochMatrix`). Its indices are the
+coordinate planes with an orientation. Let `m₀` be the eigenvalue of `t(0)` on the constant
+vector, and `q_k(v) ≥ 0` the quadratic form of the second-order matrix `blochThree a β k` minus
+its least value `evenThreshold D a β · |v|²` (`modelExcessThree`). Then for `D ≥ 2`, `L ≥ 5` and
+`|β| D ≤ a`
+
+    |Re ⟨v, t(k) v⟩ - m₀ |v|² - q_k(v)| ≤ C (|β| / a) q_k(v).
+
+So the error is small compared with the energy above rest, also for momenta close to `0`.
+
+The proof uses the lattice symmetries and charge conjugation, by which the third-order remainder
+is a Dirichlet form and vanishes on constant vectors at `k = 0`.
+
+## Main definitions
+
+* `LGT.YangMills.relativeConstantThree`: the constant `C`.
+
+## Main results
+
+* `LGT.YangMills.IsLinkBasis.IsCovariantBand.exists_relative_three`.
 -/
 
 open Matrix ManyBody MeasureTheory LGT.CompactGroup LGT.RepFunctions
@@ -44,8 +62,9 @@ variable {a θ K g : ℝ} {m : ℕ}
 
 variable {β : ℝ}
 
-/-- Geometric cost of the relative error, including the reciprocal
-of twice the even hopping coefficient. -/
+/-- The constant `C` of the relative error, if the third-order error of the hopping matrix has the
+constant `K`. The factor `306 / 11` is half the inverse of the hopping coefficient `11 / 612` of the
+even states, and `waveCost` compares the remainder with the quadratic form of the model. -/
 def relativeConstantThree (D : ℕ) (K : ℝ) :=
   K * (306 / 11) * waveCost D (Fintype.card (Plane D × Bool)) (D - 1)
 
@@ -73,8 +92,12 @@ private theorem glueballMatrixThree_real (hL : 3 ≤ L) (a β : ℝ) (i j : Plaq
   rw [show (fun _ : PlaquetteIndex L D ↦ (β : ℂ)) = (fun _ ↦ -((-β : ℝ) : ℂ)) by simp,
     glueballMatrixThree_const_neg hL, Complex.ofReal_re]
 
-/-- **Finite-volume comparison relative to rest**, uniform in both period and momentum.
-The scalar `m₀` is the exact energy at rest in the constant internal direction. -/
+/-- Let `D ≥ 2`, `L ≥ 5`, `β < 0` and `|β| D ≤ a`. There is an eigenvalue `m₀` of the band matrix at
+momentum `0`, for the constant vector and relative to the vacuum, such that at every momentum `k` of
+the torus the form of the band matrix minus `m₀ |v|²` differs from the energy `q_k(v)` of the model
+above its threshold by at most `relativeConstantThree D K · (|β| / a) q_k(v)`. Moreover, the
+difference between the band matrix and the model varies with the momentum by at most the stated
+multiple of `|β|³ / a²` (`ControlsDifference`). -/
 theorem IsLinkBasis.IsCovariantBand.exists_relative_three
     (h : hb.IsCovariantBand Prod.fst Prod.snd (fun _ ↦ (β : ℂ)) a |β| K g Ψ E Φ t lam)
     (hT : IsColourBasis T) (hL : 5 ≤ L) (hD : 2 ≤ D)

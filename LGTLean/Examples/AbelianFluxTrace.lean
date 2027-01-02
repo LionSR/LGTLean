@@ -7,11 +7,32 @@ import LGTLean.Examples.CriticalTwists
 import LGTLean.Net.FiniteInvariantTrace
 
 /-!
-# Power sums in individual physical winding sectors
+# The heat trace of an abelian gauge theory in each electric flux sector
 
-For each sector, the invariant dual spins give a complete orthogonal eigenbasis of
-the physical Hamiltonian in that sector. We retain the exact normalization of its
-heat trace as the average of space-time twists.
+Let `G` be a finite abelian group of order `q`, and `H = a ∑_e (1 - P_e) + b ∑_p (1 - Q_p)` the
+Hamiltonian of its pure gauge theory on the `L × L` torus. The gauge-invariant states decompose
+into `q²` sectors, labelled by a pair `γ` of characters: on the sector `fluxSector L L γ` the
+translations by flat fields along the two cycles act by `γ`.
+
+For every `γ` there is an orthogonal basis of eigenvectors of `H` in the sector, with energies
+`E_i`, such that for all real `u`
+
+    ∑_i exp (L u ((2 a + b) L² - E_i)) = q⁻¹ ∑_k twistedTrace L (spaceTwists γ) k (u a) (u b).
+
+On the right are traces of the dual Potts model, whose spins are characters of `G`, with the twists
+`spaceTwists γ = (γ₂, γ₁⁻¹)` in the two directions of space and the twist `k` in time. The sum over
+`k` projects on the spin functions invariant under global multiplication, which are dual to the
+gauge-invariant states.
+
+## Main definitions
+
+* `LGT.AbelianPotts.FluxSpectrum`: an orthogonal eigenbasis of one sector.
+
+## Main results
+
+* `LGT.AbelianPotts.exists_fluxSpectrum`: the trace identity.
+* `LGT.AbelianPotts.FluxSpectrum.physical_basis`: the bases of all sectors together form a basis
+  of the gauge-invariant states.
 -/
 
 open Filter Finset Matrix ManyBody
@@ -95,7 +116,6 @@ private theorem fixed_basis (γ : Fin 2 → K) (a b : ℝ) :
     rw [pottsMatrix_mul]
     rfl
 
-
 private theorem sum_exp_fixed {J : Type*} [Fintype J] {φ : J → X → ℂ} {ω : J → ℝ}
     {a b : ℝ} {γ : Fin 2 → K}
     (h : IsFixedEigenbasis (Pi.basisFun ℂ X) (shift K L)
@@ -120,22 +140,26 @@ private theorem sum_exp_fixed {J : Type*} [Fintype J] {φ : J → X → ℂ} {ω
 
 end Spins
 
-
 local notation "Y" => ((Fin 2 → ZMod L) → Dual G)
 
-/-- A full orthogonal energy basis in winding sector `γ`. The common squared norm
-is the normalization in `dot_dualMap`. The energy includes both scalar terms. -/
+/-- The vectors `ψ i` are an orthogonal basis of the flux sector `γ` on the `L × L` torus, each with
+the squared norm `q^(n + 1)`, `n` the number of links, and `ψ i` is an eigenvector of
+`H = a ∑_e (1 - P_e) + b ∑_p (1 - Q_p)` with the energy `E i`. -/
 structure FluxSpectrum (L : ℕ) [NeZero L] (γ : Dual G × Dual G) (a b : ℝ)
     {J : Type*} (ψ : J → TorusState G L L) (E : J → ℝ) : Prop where
+  /-- The vectors are orthogonal, with the squared norm `q^(n + 1)`, as functions on the
+  configurations of the `n` links. -/
   orthogonal : ∀ i j, dot (groupFun G _ _ (ψ i)) (groupFun G _ _ (ψ j)) =
     open scoped Classical in
       if i = j then (Fintype.card G : ℂ) ^ (Fintype.card (TorusLink L L) + 1) else 0
+  /-- `H ψ_i = E_i ψ_i`. -/
   eigen : ∀ i, projectionHamiltonian G (rectangularTorus L L)
     (AbelianDuality.torusPlaquettes L L) a b (ψ i) = (E i : ℂ) • ψ i
+  /-- The vectors span the sector `γ`. -/
   complete : Submodule.span ℂ (Set.range fun i ↦ groupFun G _ _ (ψ i)) = fluxSector L L γ
 
-/-- Combining orthogonal flux spectra gives one linearly independent family
-spanning exactly the physical subspace in the group representation. -/
+/-- Given an orthogonal eigenbasis of every flux sector, all these vectors together are linearly
+independent, and a state is gauge invariant if and only if it lies in their span. -/
 theorem FluxSpectrum.physical_basis {M : ℕ} [NeZero M] {a b : ℝ}
     {J : Dual G × Dual G → Finset ((Fin 2 → ZMod M) → Dual G)}
     {ψ : ∀ γ, J γ → TorusState G M M} {E : ∀ γ, J γ → ℝ}
@@ -182,8 +206,9 @@ theorem FluxSpectrum.physical_basis {M : ℕ} [NeZero M] {a b : ℝ}
   exact (mul_eq_zero.mp h.symm).resolve_right (pow_ne_zero _
     (Nat.cast_ne_zero.mpr Fintype.card_ne_zero))
 
-/-- **Physical sector trace identity with multiplicity.** The factor `u` rescales
-the inverse temperature. All identities use one basis independent of `u`. -/
+/-- **The heat trace of a flux sector.** For every `γ` and all real `a`, `b` there is an orthogonal
+eigenbasis of the sector with energies `E i` such that `∑_i exp (L u ((2 a + b) L² - E i))` is equal
+to `q⁻¹ ∑_k twistedTrace L (spaceTwists γ) k (u a) (u b)` for all real `u`. -/
 theorem exists_fluxSpectrum (γ : Dual G × Dual G) (a b : ℝ) :
     ∃ (J : Finset Y) (ψ : J → TorusState G L L) (E : J → ℝ), FluxSpectrum L γ a b ψ E ∧
       ∀ u : ℝ, ∑ i, Real.exp (L * (u * ((2 * a + b) * L ^ 2 - E i))) =

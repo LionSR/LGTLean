@@ -11,13 +11,31 @@ import LGTLean.Examples.GlueballDispersion
 import LGTLean.Models.YangMills.GlueballMassLimit
 
 /-!
-# The mass of a glueball at rest for three or more colours
+# The infinite-volume mass is the energy of a glueball at rest, for `N ≥ 3`
 
-For the uniform Wilson coefficient `-x` the first mass is the
-bottom of a dispersive branch. The sign of `x` is unrestricted when
-`N ≥ 4`. At three colours the first-order splitting is used with
-`x > 0`. All statements are at fixed lattice spacing, without a
-cutoff on electric energy.
+Let `H = a ∑_e E_e² - x ∑_p (tr U_p + h.c.)` be the Kogut–Susskind Hamiltonian of pure `SU(N)`
+gauge theory on `ℤ^D`, with `a > 0` and `x` real, in the gauge-invariant sector of the Hilbert
+space of the vacuum (`hb.gaugeInvariantFlow`; the vacuum has energy `0`). For small `|x| / a` the
+energies near `4 a C_F`, the electric energy of one plaquette loop with `C_F = (N² - 1) / (2 N)`,
+form the first band: at real momentum `k` they are the `D (D - 1)` eigenvalues of a matrix `M(k)`
+whose indices are the coordinate planes with an orientation (`IsLinkBasis.IsInfiniteBlochMatrix`).
+
+Let `N ≥ 3`, `D ≥ 2` and `0 < |x| ≤ x₀ a`, with `x > 0` if `N = 3`. Let `F(k)` be the least
+eigenvalue of `M(k)`. Then `r = F(0)` is the mass gap, that is, the least nonzero point of the
+spectrum of `H`, and
+
+    c₁ ∑_μ (1 - cos k_μ) ≤ F(k) - F(0) ≤ c₂ ∑_μ (1 - cos k_μ),    c₁, c₂ of order x² / a.
+
+So the minimum is attained at momentum `0` only, up to `2 π ℤ^D`, and there the eigenvalue is
+simple. The mass gaps of the tori of side `L ≥ 5` converge to `r`, and all of them differ from the
+explicit second-order expression `orientedMass N D a x` by at most `B |x|³ / a²`. No normalizable
+eigenstate with energy `r` is asserted. The lattice spacing is fixed, and there is no cutoff on
+the electric energy.
+
+## Main results
+
+* `LGT.YangMills.exists_oriented_mass_at_rest`: the theorem above.
+* `LGT.YangMills.exists_glueball_mass`: for `N ≥ 4`, the gap and its expansion only.
 -/
 
 open Filter Topology
@@ -39,14 +57,13 @@ private theorem tail_pos (D : ℕ) : 0 < tailConstant D := by
   rw [tailConstant]
   positivity
 
-/-- **The infinite-volume mass is the energy of a glueball at rest.**
-The lowest Bloch energy `F` has a unique minimum modulo reciprocal
-lattice vectors. Its increase is comparable with `(x²/a) ∑ μ, (1 - cos k_μ)`
-and the root is simple in a neighbourhood of zero. It gives the least
-nonzero physical spectral point. The same cubic error bound in the
-mass formula applies on every torus of side at least five and in
-the limit. No normalizable eigenstate at the edge of the continuous
-spectrum is asserted. -/
+/-- **The infinite-volume mass is the energy of a glueball at rest.** Let `N ≥ 3`, `D ≥ 2` and
+`0 < |x| ≤ x₀ a`, with `x > 0` if `N = 3`. The least eigenvalue `F(k)` of the band matrix `M(k)` has
+a quadratic minimum at `k = 0` (`HasQuadraticMinimum`), with constants of order `x² / a`. The value
+`r = F(0) > 0` is the least nonzero point of the gauge-invariant spectrum; the spectrum outside of
+the band and `0` lies above `a (4 C_F + g / 2)`. The mass gaps `u i` of the tori of side `i + 5`
+converge to `r`, and `r` and all `u i` differ from `orientedMass N D a x` by at most `B |x|³ / a²`.
+-/
 theorem exists_oriented_mass_at_rest {N : ℕ} (hN : 3 ≤ N)
     [MeasurableSpace (specialUnitaryGroup (Fin N) ℂ)]
     [BorelSpace (specialUnitaryGroup (Fin N) ℂ)] (μ : Measure (specialUnitaryGroup (Fin N) ℂ))
@@ -195,11 +212,10 @@ theorem exists_oriented_mass_at_rest {N : ℕ} (hN : 3 ≤ N)
   exact ⟨hs, r, u, M, F, hM, hband, hF, hrF, hspec, hN₀, hout, hr, hm, hleast, htor, hu, herr,
     le_of_tendsto ((hu.sub_const _).abs) (Eventually.of_forall herr)⟩
 
-/-- **The physical mass through second order for four or more colours.**
-The coefficient of `x² / a` in `massSecond` is the odd row sum for
-`D = 2` and `N ≥ 5` and the even row sum otherwise. This corollary
-records the infinite-volume gap and the convergence of torus masses
-without choosing a basis for a momentum fibre. -/
+/-- **The mass gap of `SU(N)` on `ℤ^D` through second order, for `N ≥ 4` and `D ≥ 2`.** For
+`0 < |x| ≤ x₀ a` the gauge-invariant spectrum has a least nonzero point `r > 0`. The mass gaps `u i`
+of the tori of side `i + 5` converge to `r`, and `r` and all `u i` differ from `massSecond N D a x`
+by at most `B |x|³ / a²`. -/
 theorem exists_glueball_mass {N : ℕ} (hN : 4 ≤ N)
     [MeasurableSpace (specialUnitaryGroup (Fin N) ℂ)]
     [BorelSpace (specialUnitaryGroup (Fin N) ℂ)] (μ : Measure (specialUnitaryGroup (Fin N) ℂ))

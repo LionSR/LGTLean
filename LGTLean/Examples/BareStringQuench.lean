@@ -211,7 +211,7 @@ number of links without flux is at most
 
 `(L + 1) / a · ((4 π + 192 π² N) θ² / M + 32 J (1 + 3 J |t|) e^{-M / (400 J)})`.
 
-So the mean fraction of broken links is of the order `t₀² / (a M)`, up to times that are
+So the mean fraction of broken links is at most of the order `t₀² / (a M)`, up to times that are
 exponentially long in `M / J`, for every length of the string. The initial state is the bare string,
 and no transformation is applied to it.
 

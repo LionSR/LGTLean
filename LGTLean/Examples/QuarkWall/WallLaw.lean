@@ -6,12 +6,35 @@ Authors: LGTLean contributors
 import LGTLean.Examples.QuarkWall.WallCrossing
 
 /-!
-# Wall profiles on both sides of the transition
+# The states with one wall for all chemical potentials between the two regimes
 
-The origin of the chemical potential is the size-independent `quarkOnset` of
-`LGTLean.Examples.QuarkMatterOnsetRing`. The hypotheses on the hopping, the
-repulsion and the circumference are as in `LGT.YangMills.exists_wall_spectrum`.
-The conclusion also covers the interval between the two plateaus.
+Consider `SU(N)`, `N ≥ 3`, with staggered quarks of mass `±M` on the ring `ℤ/L`, `L ≡ 2` modulo
+`4`, at strong coupling: hopping amplitudes of modulus `τ`, invariant under translation by two
+sites, electric energy `a₀ C_F` of a flux line. Let `W > 0` be the repulsion of two neighbouring
+filled vertices of positive mass, of order `τ⁴`, and let `h = N (μ - μ₀)` for the chemical
+potential `μ`, where `μ₀` is the threshold `LGT.YangMills.quarkOnset`, independent of `L`, at
+which a single vertex of positive mass is filled.
+
+For a given tolerance `ε < 1/2` and `0 < η ≤ 1/2` there is a smallness constant `x`, independent
+of the ring and of the couplings, such that for `τ ≤ x min (a₀ C_F, M)`,
+`τ⁵ / min (a₀ C_F, M)⁴ ≤ xW` and `8 L e^{-L/4} ≤ εη`:
+
+* for `ηW ≤ h ≤ (1 - η) W` and for `(1 + η) W ≤ h ≤ (2 - η) W` the `L/2` lowest states are
+  described by the position of an empty and of a full wall, respectively
+  (`LGT.YangMills.HasResolvedWall`);
+* for `W/2 ≤ h ≤ 3W/2` the two families of `L/2` states together are separated from the other
+  states, and their minima cross once, near `h = W` (`LGT.YangMills.HasWallPair`).
+
+Here a wall is a pair of neighbouring vertices of positive mass that are both empty or both full,
+in a filling which alternates elsewhere.
+
+## Main definitions
+
+* `LGT.YangMills.wallPotential`: the chemical potential `μ₀ + (1/2 + u) W/N`.
+
+## Main results
+
+* `LGT.YangMills.exists_resolved_wall`: the theorem.
 -/
 
 open ManyBody MeasureTheory LGT.FluxTail LGT.LocalCutoff
@@ -31,12 +54,17 @@ variable {N : ℕ} {ι : Type*} [Fintype ι] [DecidableEq ι]
   (hT : IsColourBasis T) (μ : Measure (specialUnitaryGroup (Fin N) ℂ))
   [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant]
 
-/-- Chemical potential at interpolation parameter `u`. -/
+/-- The chemical potential `μ₀ + (1/2 + u) W/N`, for which `N (μ - μ₀) = (1/2 + u) W`. The
+interval `0 ≤ u ≤ 1` corresponds to `W/2 ≤ N (μ - μ₀) ≤ 3W/2`. -/
 def wallPotential (N : ℕ) (μ₀ W u : ℝ) : ℝ := μ₀ + (1 / 2 + u) * W / N
 
-/-- The two plateaus and the transition between them. The estimates hold for one
-choice of link basis for all circumferences and couplings. The two profiles in
-`HasWallPair` continue through the crossing without changing the basis. -/
+/-- **The states with one wall on a ring.** Let `N ≥ 3`, `0 < ε < 1/2` and `0 < η ≤ 1/2`. There
+are a basis of the link states and a constant `x > 0` such that for all couplings with
+`τ ≤ x min (a₀ C_F, M)` and `τ⁵ / min (a₀ C_F, M)⁴ ≤ xW`, all `L > 4`, `L ≡ 2` modulo `4`, with
+`8 L e^{-L/4} ≤ εη`, staggered masses `±M`, and hopping amplitudes of modulus `τ` invariant under
+translation by two sites: with `h = N (μ - μ₀)`, the low states satisfy `HasResolvedWall` with gap
+`g = min (h, W - h)` for `h < W` and `g = min (h - W, 2W - h)` for `h > W`, whenever `g ≥ ηW`; and
+they satisfy `HasWallPair` on the interval `W/2 ≤ h ≤ 3W/2`. -/
 theorem exists_resolved_wall (hN : 3 ≤ N) {ε η : ℝ}
     (hε : 0 < ε) (hε' : ε < 1 / 2) (hη : 0 < η) (hη' : η ≤ 1 / 2) :
     ∃ (κ : Type) (b : Module.Basis κ ℂ (Space (specialUnitaryHom (Fin N))))

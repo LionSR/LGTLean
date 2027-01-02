@@ -8,13 +8,36 @@ import LGTLean.Examples.GlueballSeparationScale
 import LGTLean.Models.YangMills.GlueballRestLine
 
 /-!
-# Uniqueness and separation at the mass of a glueball
+# The lightest glueball on a torus is unique, and the next energies
 
-Take a physical mass pair with the vacuum in a covariant band. The
-excitation belongs to the signed line at rest. The cost of another
-orthogonal excitation is of order `x² / (a L²)`, while changing the
-charge conjugation eigenvalue costs at least a constant times `x² / a`.
-In each case the competing states must be orthogonal to the vacuum.
+Let `H = a ∑_e E_e² - x ∑_p (tr U_p + h.c.)` be the Kogut–Susskind Hamiltonian of pure `SU(N)`
+gauge theory on the torus `(ℤ/L)^D`, acting on gauge-invariant states. Its first band consists of
+the states near the electric energy `4 a C_F` of one plaquette loop above the vacuum,
+`C_F = (N² - 1) / (2 N)`. `IsLinkBasis.IsCovariantBand` (in
+`LGTLean/Models/YangMills/GlueballDispersion.lean`) contains the vacuum `Ψ 0`, the other
+eigenstates `Ψ k` of the band with energies `E k`, an orthonormal basis `Φ (z, q)` of their span
+which the translations permute up to a phase, and the matrix `t` of `H` in this basis; `z` is a
+site and `q` a coordinate plane with an orientation. The constants `K` and `g` control the error
+terms and the gap above the band. Charge conjugation `U` exchanges the basis vectors with opposite
+orientations.
+
+Let `N ≥ 3`, `D ≥ 2`, `L ≥ 5`, `x ≠ 0`, `x > 0` if `N = 3`, and let `|x| / a` be small. Let `φ` be
+a normalized gauge-invariant eigenstate orthogonal to the vacuum with the least energy
+`e = E 0 + r`. Then, with positive constants `c`, `C` independent of `L`:
+
+* a state orthogonal to the vacuum and to `φ` has at least the energy `e + c x² / (a L²)`, so `φ`
+  is unique up to a phase;
+* some eigenstate orthogonal to both has an energy at most `e + C x² / (a L²)`;
+* a state orthogonal to the vacuum whose parity under `U` is opposite to that of `φ` has at least
+  the energy `e + c x² / a`.
+
+The states in these statements are all gauge-invariant states in the domain of `H`, and not only
+those of the band.
+
+## Main results
+
+* `LGT.YangMills.IsLinkBasis.IsCovariantBand.glueball_separation`, in terms of
+  `IsLinkBasis.HasTorusExcitationBounds`.
 -/
 
 open Matrix ManyBody MeasureTheory LGT.CompactGroup LGT.FluxTail LGT.PatternGap
@@ -46,6 +69,12 @@ variable {N : ℕ} [MeasurableSpace (specialUnitaryGroup (Fin N) ℂ)]
 variable {U : ConfigL2 ((Fin D → ZMod L) × Fin D) κ →L[ℂ]
     ConfigL2 ((Fin D → ZMod L) × Fin D) κ}
 
+/-- Let `N ≥ 3`, `D ≥ 2`, `L ≥ 5`, `x ≠ 0`, `x > 0` if `N = 3`, and let `|x| / a` be small as
+stated. Let `φ` attain the mass gap `r` above the vacuum `Ψ 0`, and let
+`b' = glueballSeparationConstant N D g · x² / a`. Every state orthogonal to `Ψ 0` and `φ` has an
+energy at least `E 0 + r + b' / L²`, and one eigenstate has at most
+`E 0 + r + glueballSeparationUpper D · x² / (a L²)`. Every state orthogonal to `Ψ 0` with parity
+opposite to `lightParity N D` has an energy at least `E 0 + r + b'`. -/
 theorem IsLinkBasis.IsCovariantBand.glueball_separation (hT : IsColourBasis T)
     (h : hb.IsCovariantBand Prod.fst Prod.snd (fun _ ↦ -(x : ℂ)) a |x| K g Ψ E Φ t (fun _ ↦ 1))
     (hN : 3 ≤ N) (hD : 2 ≤ D) (hL : 5 ≤ L) (ha : 0 < a) (hx : x ≠ 0)

@@ -10,12 +10,24 @@ import Mathlib.Tactic.Module
 import Mathlib.Tactic.NoncommRing
 
 /-!
-# Bilinears of Majorana fermions
+# Commutators of bilinears in Majorana operators
 
-For Majorana operators, `γ_x γ_y + γ_y γ_x = 2 δ_{xy}`, the bilinears
-`bilinear γ X = (1/4) ∑ X_{xy} γ_x γ_y` of antisymmetric matrices satisfy
-`[bilinear X, bilinear Y] = bilinear (X Y - Y X)`. A charge `(i/4) ∑ X_{xy} γ_x γ_y` is therefore
-represented faithfully, as far as commutators are concerned, by its antisymmetric matrix `X`.
+Let `γ_x` be Majorana operators in a real algebra, `γ_x γ_y + γ_y γ_x = 2 δ_{xy}`, with indices
+`x` in a finite set. For a real matrix `X` put `bilinear γ X = (1/4) ∑ X_{xy} γ_x γ_y`. If `X` is
+antisymmetric, then
+
+    [bilinear γ X, γ_z] = ∑_x X_{xz} γ_x,    [bilinear γ X, bilinear γ Y] = bilinear γ (X Y - Y X).
+
+So the commutator of two charges `(i/4) ∑ X_{xy} γ_x γ_y` is computed from their antisymmetric
+matrices.
+
+## Main definitions
+
+* `LGT.StaggeredOnsager.bilinear`.
+
+## Main results
+
+* `LGT.StaggeredOnsager.bilinear_commutator`, `LGT.StaggeredOnsager.bilinear_lie`.
 -/
 
 open Finset Matrix
@@ -30,7 +42,8 @@ noncomputable def bilinear (γ : ι → A) (X : Matrix ι ι ℝ) : A :=
 
 variable {γ : ι → A}
 
-/-- A bilinear rotates the Majorana operators by its matrix. -/
+/-- For Majorana operators `γ` and an antisymmetric matrix `X`,
+`[bilinear γ X, γ_z] = ∑_x X_{xz} γ_x`. -/
 lemma bilinear_commutator (hγ : ∀ x y, γ x * γ y + γ y * γ x = if x = y then 2 else 0)
     {X : Matrix ι ι ℝ} (hX : Xᵀ = -X) (z : ι) :
     bilinear γ X * γ z - γ z * bilinear γ X = ∑ x, X x z • γ x := by
@@ -50,7 +63,8 @@ lemma bilinear_commutator (hγ : ∀ x y, γ x * γ y + γ y * γ x = if x = y t
   rw [hX' x z]
   module
 
-/-- **Commutators of bilinears are bilinears of commutators.** -/
+/-- For Majorana operators `γ`, an antisymmetric matrix `X` and any matrix `Y`,
+`[bilinear γ X, bilinear γ Y] = bilinear γ (X Y - Y X)`. -/
 theorem bilinear_lie (hγ : ∀ x y, γ x * γ y + γ y * γ x = if x = y then 2 else 0)
     {X : Matrix ι ι ℝ} (hX : Xᵀ = -X) (Y : Matrix ι ι ℝ) :
     bilinear γ X * bilinear γ Y - bilinear γ Y * bilinear γ X = bilinear γ (X * Y - Y * X) := by

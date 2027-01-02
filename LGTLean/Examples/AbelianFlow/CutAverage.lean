@@ -7,12 +7,42 @@ import LGTLean.Examples.AbelianFlow.Sparse
 import LGTLean.Net.SpectralFlow.PairBound
 
 /-!
-# Averaging the location of the cuts
+# Indistinguishability with an error proportional to the number of links
 
-A link belongs to at most two crosses `(z,z)` as `z` runs around the torus. After excluding
-crosses within distance `r` of the error support, average the remaining commutator weights.
-This changes the prefactor from `L` to `|R| / L`. In particular the number of arbitrarily
-placed errors tolerated at a fixed accuracy is proportional to `L`.
+Let `G` be a finite abelian group. The links of the `L × L` torus are the pairs `(v, b)` of a base
+point `v ∈ ℤ_L × ℤ_L` and a direction, horizontal (`false`) or vertical (`true`). The Hilbert space
+has the orthonormal basis of all configurations `g : TorusLink L L → G`; no gauge constraint is
+imposed. The cross at `z = (z₁, z₂)` consists of all links with base point in the column `z₁` or in
+the row `z₂` (`windingCuts z`), and `clearance z e` is the smaller of the two cyclic distances of
+the base point of `e` from that column and that row. `ScalarCompression W O ε` means that there is a
+number `m` with `|⟨x, O y⟩ - m ⟨x, y⟩| ≤ ε ‖x‖ ‖y‖` for all `x, y ∈ W`.
+
+`HasRayGap w a b J h s` means that `twoFieldMatrix G L a b J h` has the low-energy band spanned by
+the `|G| ^ 2` orthonormal vectors `w i`, and that for `0 < t < 1` the Hamiltonian with the couplings
+`(t a, b, J, t h)` has some band of `|G| ^ 2` levels. Each band is contained in an interval
+`[e, e + s]`, and the energies on its orthogonal complement are at least `e + 4 s`. Nothing is
+assumed about a gap at `t = 0`. Assume this with `s > 0` and `|a| + |b| + |J| + |h| ≤ M`, let
+`p ≥ 1`, and let `W` be the span of the `w i`. If `R` is a set of links and `4 |R| (2 r - 1) ≤ L`,
+then every operator `O` supported on `R` satisfies
+
+    ScalarCompression W O (A (|R| / L) exp (-κ r ^ (p / (p + 1))) ‖O‖)
+
+with `A = 4 · localizationCost p s 8 2 M` and `κ = rate p s 8 2 M / 2`
+(`HasSparseOrder W A κ (p / (p + 1))`). For `r = 0` there is no condition on `R`, and the error is
+at most `A |R| / L`.
+
+The bound for a single cross has the factor `L` instead of `|R| / L`. The improvement comes from
+averaging over the crosses at `(z, z)`, `z ∈ ℤ_L`: every link belongs to at most two of them, and at
+least half of them have clearance `r` from `R`.
+
+## Main definitions
+
+* `LGT.AbelianFields.HasSparseOrder`: the estimate, for given constants.
+
+## Main results
+
+* `LGT.AbelianDuality.exists_cut_weight_le`: a cross with a small sum of weights.
+* `LGT.AbelianFields.HasRayGap.sparseOrder`: the estimate for a band with a gap along the ray.
 -/
 
 open Finset Matrix ManyBody ManyBody.SpectralFlow SpectralFilter
@@ -63,8 +93,10 @@ private theorem sum_cuts_le (T : Finset (ZMod L)) (F : TorusLink L L → ℝ)
     (card_insert_le _ _).trans (by simp)
   exact mul_le_mul_of_nonneg_right (by exact_mod_cast (card_le_card h3).trans h4) (hF y)
 
-/-- **A cut with small total pair weight.** All that matters about `R` is its cardinality.
-The estimate also holds at `r = 0` for every support. -/
+/-- **A cross with a small total weight.** Let `a, α > 0` and `4 |R| (2 r - 1) ≤ L`. There is a `z`
+such that all links of `R` have clearance at least `r` from the cross at `(z, z)`, and the sum over
+the links `y` of this cross and `x ∈ R` of `exp (-a (dist y x) ^ α)` is at most
+`4 (|R| / L) · weightMass 8 2 (a / 2) α · exp (-(a / 2) r ^ α)`. -/
 theorem exists_cut_weight_le {a α : ℝ} (ha : 0 < a) (hα : 0 < α)
     (h : 4 * (R.card * (2 * r - 1)) ≤ L) :
     ∃ z : ZMod L, (∀ e ∈ R, r ≤ clearance (z, z) e) ∧
@@ -110,18 +142,18 @@ open AbelianDuality
 
 variable {G : Type*} [Fintype G] [DecidableEq G] {L : ℕ} [NeZero L]
 
-/-- Scalar compression for arbitrary supports, counting only the number of affected links.
-In comparison with the single-cut estimate this pays an extra constant in the clearance
-condition and gains a factor `R.card / L²` in front of the exponential. -/
+/-- For every set `R` of links with `4 |R| (2 r - 1) ≤ L`, every operator `O` supported on `R` is
+scalar on `W` up to the error `A (|R| / L) exp (-c r ^ α) ‖O‖`. -/
 def HasSparseOrder (W : Submodule ℂ (EuclideanSpace ℂ (TorusLink L L → G)))
     (A c α : ℝ) : Prop :=
   ∀ (R : Finset (TorusLink L L)) (r : ℕ), 4 * (R.card * (2 * r - 1)) ≤ L →
     ∀ O ∈ (linkNet G L).region R, ScalarCompression W O
       (A * (R.card / (L : ℝ)) * Real.exp (-(c * (r : ℝ) ^ α)) * ‖O‖)
 
-/-- **A linear number of arbitrarily placed errors at fixed accuracy.** The estimate
-remains valid at `r = 0`, so the worst-case compression error is at most a constant times
-the number of disturbed links divided by the side length. -/
+/-- **Error proportional to the number of links.** Let `HasRayGap w a b J h s` hold with `s > 0` and
+`|a| + |b| + |J| + |h| ≤ M`, and let `p ≥ 1`. Then the span of the `w i` has the property
+`HasSparseOrder` with the constants `A = 4 · localizationCost p s 8 2 M`, `c = rate p s 8 2 M / 2`
+and `α = p / (p + 1)`. -/
 theorem HasRayGap.sparseOrder [CommGroup G] {a b J h s M : ℝ} {p : ℕ}
     {w : Fin (Fintype.card G ^ 2) → EuclideanSpace ℂ (TorusLink L L → G)}
     (hgap : HasRayGap w a b J h s) (hp : 1 ≤ p) (hs : 0 < s)

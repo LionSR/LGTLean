@@ -8,13 +8,40 @@ import LGTLean.Examples.CriticalPhaseMeans
 import LGTLean.Net.PhaseIntegration
 
 /-!
-# A two-boundary criterion for the critical spectrum
+# The traces at the transition from their values at two other couplings
 
-The inputs are bulk pressure convergence, two off-critical endpoint estimates
-and ordinary local comparisons on closed subintervals of the open phases.
-The two restricted traces in the interior, in particular both absolute
-normalizations at the corner, are conclusions. This file does not establish
-the off-critical inputs.
+Let `G` be a finite abelian group of order `q`, and `H = a ∑_e (1 - P_e) + b ∑_p (1 - Q_p)` the
+Hamiltonian of its pure gauge theory on a square torus of side `2 ℓ`, with the projections `P_e`
+on zero electric flux and `Q_p` on trivial holonomy. The dual description is a Potts model with
+spins in the dual group; its trace with a spatial twist `γ` and a twist `k` in time is
+`twistedTrace (2 ℓ) γ k a b`, and `spinTrace` is the trace without twists. In discrete time with
+`r` steps per unit, the Potts model is a sum over random sets `O` of open bonds of the space-time
+torus (`SpaceTime.prob`).
+
+Consider a path of couplings `(a e^t, b)`, `l ≤ t ≤ r`, which crosses the transition at `t = 0`,
+and a nontrivial twist. Write `T(t)` for the twisted trace and `W(t)` for the untwisted one minus
+`T(t)`. With the limiting pressure `p(t)` and the side `M = 2 ℓ`, suppose that
+
+* `e^{-M³ p(l)} T(l) = 1` and `e^{-M³ p(r)} W(r) = q` up to `ε`;
+* away from `t = 0` the density of open spatial bonds on large tori agrees with that in boxes of a
+  fixed radius, with a free boundary for `t < 0` and a wired one for `t > 0`, up to `η`
+  (`StableBoxes`).
+
+Then `e^{-M³ p(0)} T(0) = 1` and `e^{-M³ p(0)} W(0) = q`, up to an error linear in `ε` and `M³ η`.
+The logarithmic derivative of `T` in `t` is the box density with a free boundary on the whole
+path, and for `t < 0` this is also the derivative of `M³ p`; similarly for `W` with a wired
+boundary. The hypotheses are not proved in this file; see
+`LGTLean/Examples/CriticalEndpoints.lean`.
+
+## Main definitions
+
+* `LGT.AbelianPotts.BoundaryData`: the hypotheses. `LGT.AbelianPotts.comparisonRadius`: the
+  radius.
+
+## Main results
+
+* `LGT.AbelianPotts.twoTraces_of_boundaries`,
+  `LGT.AbelianPotts.eventually_twoTraces_of_boundaries`.
 -/
 
 open Filter Topology Set
@@ -41,24 +68,34 @@ private theorem rates_mono {K : Type*} [CommGroup K] [Fintype K] {M m R : ℕ}
   exact ⟨⟨h₁.trans (add_le_add_right hg _), h₂.trans (add_le_add_right hg _)⟩,
     h₃.trans (add_le_add_right hg _), h₄.trans (add_le_add_right hg _)⟩
 
-/-- Radius shared with `CriticalMeans`. -/
+/-- The radius `⌊M / 32⌋ + 4 (⌊M / 64⌋ + 1) + 4` of the boxes used on the torus of side `M`. -/
 def comparisonRadius (L : ℕ) := L / 32 + (4 * (L / 64 + 1) + 4)
 
-/-- The off-critical data for a fixed twist. The factor `p` is the limiting
-pressure of the unconditioned spin model along the electric path. -/
+/-- The hypotheses at the two ends of the path `(a e^t, b)`, `l ≤ t ≤ r`, for one twist `(γ, k)` on
+the torus of side `M`, with the limiting pressure `p`, the local error `η` and the error `ε` at the
+ends. -/
 structure BoundaryData (G : Type*) [CommGroup G] [Fintype G] [DecidableEq G]
     (M : ℕ) [NeZero M] (γ : Fin 2 → Dual G) (k : Dual G)
     (a b l r η ε : ℝ) (p : ℝ → ℝ) : Prop where
+  /-- The limiting pressure is continuous at the transition `t = 0`. -/
   continuous : ContinuousAt p 0
+  /-- The pressure on the tori of side `2 (n + 1)` converges to `p t`. -/
   pressure : ∀ t ∈ Icc l r, Tendsto (fun n : ℕ ↦
     cellPressure (Dual G) (2 * (n + 1)) (a * Real.exp t) b) atTop (𝓝 (p t))
+  /-- The density of open spatial bonds agrees with that in boxes of radius `comparisonRadius M`,
+  with a free boundary for `t < 0` and a wired one for `t > 0`, up to `η`. -/
   localMeans : StableBoxes (Dual G) a b l r (comparisonRadius M) η
+  /-- At `t = l` the twisted trace times `e^{-M³ p(l)}` is within `ε` of `1`. -/
   left : |bulkPhase M γ k true a b p l - 1| ≤ ε
+  /-- At `t = r` the untwisted trace minus the twisted one, times `e^{-M³ p(r)}`, is within `ε` of
+  `q`. -/
   right : |bulkPhase M γ k false a b p r - (Fintype.card G : ℝ)| ≤ ε
 
-/-- **Absolute critical trace estimates from the two boundaries.** All
-nontrivial twists are allowed. The local estimates in `BoundaryData` involve
-no twisted or restricted measures. -/
+/-- **The traces at the transition from two boundary values.** Let the twist be nontrivial,
+`l < 0 < r`, `ℓ ≥ 128`, and let `BoundaryData` hold on the torus of side `M = 2 ℓ` with errors `η`
+and `ε < 1`. Suppose that the local estimates `PhaseMeansAt` hold on the path, that `η` is at least
+`(1 + 6 b (1 + 6 b)) e^{-M / 128}`, and that `2 M³ η (r - l) ≤ 1/2`. Then `TwoTraces` holds at `a`,
+`b` with the factor `e^{-M³ p(0)}` and the error `2 ε + 8 M³ η (q + 1) (r - l)`. -/
 theorem twoTraces_of_boundaries {p : ℝ → ℝ}
     (h : γ ≠ 1 ∨ k ≠ 1) (ha : 0 < a) (hl : l < 0) (hr : 0 < r)
     (hsize : 128 ≤ ℓ)
@@ -108,8 +145,10 @@ theorem twoTraces_of_boundaries {p : ℝ → ℝ}
     constructor <;> linarith only [(abs_le.mp hs).1, (abs_le.mp hs).2]
   · linarith only [hε0, mul_nonneg hC hr.le]
 
-/-- The uniform large-order criterion. Here `x` controls the longest slab
-and the two boundary couplings stay strictly in the indicated interval. -/
+/-- For a group whose order satisfies `IsLargeOrderFor q x`, and a path with `4 log q ≤ a e^l` and
+`a e^r ≤ 4 x log q`, `a e^r < b`, the local estimates hold on all large tori. So on the torus of
+side `M = 2 j`, `j` large, `BoundaryData` with small errors `η` and `ε` implies `TwoTraces` at `a`,
+`b` with the factor `e^{-M³ p(0)}` and the error `2 ε + 8 M³ η (q + 1) (r - l)`. -/
 theorem eventually_twoTraces_of_boundaries {x : ℝ} (hx : 1 ≤ x)
     (hG : IsLargeOrderFor (Fintype.card G) x)
     (ha : 0 < a) (hl : l < 0) (hr : 0 < r)

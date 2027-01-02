@@ -7,12 +7,32 @@ import LGTLean.Examples.QuarkWall.WallDensity
 import LGTLean.Models.YangMills.NumberTest
 
 /-!
-# Detecting a wall inside an arc using only its endpoints
+# Locating a wall inside an arc from the occupations at its two ends
 
-Compare the filling at the last vertex with the one predicted by alternation
-from the first. On a simple arc they disagree exactly when the unique exceptional
-bond is inside the arc. The compressed test is therefore a projection onto a
-whole set of wall positions up to the *two-site* error, for every arc length.
+On a ring let `σ` map a free vertex (one with `s v = false`) to the next one, and let the free
+vertices be alternately full (`N` fermions) and empty, except at one bond `(i, σ i)` whose ends
+are both full or both empty. This bond is the wall (`LGT.YangMills.MatterSites.IsWallShape`).
+Consider the arc of `d` bonds from `v` to `σ^d v`. If the wall is not in the arc, the occupation
+at `σ^d v` is obtained from that at `v` by `d` alternations; if it is, the opposite occurs. So the
+event `arcEvent N σ v d`, which depends only on the numbers of fermions at the two ends, is
+equivalent to the wall being in the arc.
+
+Let `φ_i` be an orthonormal family of quantum states with the occupation numbers of a wall at `i`
+up to errors `δ₁`, `δ₂` (`LGT.YangMills.MatterSites.IsNumberProfile`). The projection onto the
+states with this event, compressed to the span of the `φ_i`, differs in norm by at most
+`δ₁ + δ₂/2` from the projection onto the `φ_i` with `i` in the arc. The bound does not depend on
+the length `d`.
+
+## Main definitions
+
+* `LGT.YangMills.MatterSites.IsWallArc`, `LGT.YangMills.MatterSites.wallArc`: an arc, and the
+  positions in it.
+* `LGT.YangMills.MatterSites.arcEvent`: the event at the two ends.
+
+## Main results
+
+* `LGT.YangMills.MatterSites.IsWallShape.arcEvent_iff`: the classical statement.
+* `LGT.YangMills.MatterSites.IsWallShape.arc_le`: the estimate for the quantum states.
 -/
 
 open ManyBody Finset LGT.FluxTail
@@ -31,7 +51,10 @@ section Test
 variable {ι : Type*} [Fintype ι] {c : ι → V → ℕ}
   {Ψ φ : ι → ConfigL2 (E ⊕ V) (κ × Finset n)}
 
-/-- Uniform estimate for a number event between arbitrary vectors in the band. -/
+/-- Let the family `φ` have the occupation numbers `c i` with errors `δ₁`, `δ₂`, and let `P` be a
+condition on the numbers of fermions on `S`. Between unit vectors `∑ a_i φ_i` and `∑ b_i φ_i`, the
+matrix element of the projection onto the configurations with `P` differs from the sum of
+`conj a_i b_i` over the `i` with `P (c i)` by at most `(δ₁ |S| + δ₂)/2`. -/
 theorem IsNumberProfile.test (h : IsNumberProfile c Ψ φ δ₁ δ₂) (S : Finset V)
     (P : (V → ℕ) → Prop) [DecidablePred P]
     (hl : ∀ k k', (∀ v ∈ S, k v = k' v) → (P k ↔ P k'))
@@ -67,17 +90,22 @@ end Test
 variable {N : ℕ} {s : V → Bool} {σ : V → V} {a : Bool}
   {c : {v // s v = false} → V → ℕ} {v : V} {d : ℕ}
 
-/-- An arc with `d` different bond starts on the positive-mass sublattice.
-The last endpoint may coincide with the first one for a complete turn. -/
+/-- The vertices `v, σ v, …, σ^{d-1} v` are free and distinct. The end `σ^d v` of the arc of `d`
+bonds may coincide with `v`. -/
 structure IsWallArc (s : V → Bool) (σ : V → V) (v : V) (d : ℕ) : Prop where
+  /-- The first `d` vertices of the arc are free. -/
   free : ∀ j < d, s (σ^[j] v) = false
+  /-- The first `d` vertices of the arc are distinct. -/
   distinct : ∀ j k, j < k → k < d → σ^[j] v ≠ σ^[k] v
 
-/-- The two counts at the endpoints disagree with perfect alternation. -/
+/-- The occupation at `σ^d v` is not the one obtained from the occupation at `v` by `d`
+alternations between full and empty. -/
 def arcEvent (N : ℕ) (σ : V → V) (v : V) (d : ℕ) (k : V → ℕ) : Prop :=
   decide (k (σ^[d] v) = N) ≠ Bool.not^[d] (decide (k v = N))
 
-/-- The endpoint test recognizes a wall even when it is far from both measured sites. -/
+/-- Let `c i` be the occupation numbers with the wall at `i`, and `N > 0`. On an arc of `d` bonds
+from `v` the event `arcEvent` holds for `c i` if and only if the wall is one of the bonds of the
+arc. -/
 theorem IsWallShape.arcEvent_iff (h : IsWallShape N s σ a c)
     (hN : 0 < N) (ha : IsWallArc s σ v d) (i : {v // s v = false}) :
     arcEvent N σ v d (c i) ↔ ∃ j < d, σ^[j] v = i.val := by
@@ -113,11 +141,15 @@ theorem IsWallShape.arcEvent_iff (h : IsWallShape N s σ a c)
 variable [Fintype V] [DecidableEq V]
 
 open scoped Classical in
-/-- Wall positions on the half-open arc of `d` bonds starting at `v`. -/
+/-- The free vertices `i` among `v, σ v, …, σ^{d-1} v`, which are the positions of a wall in the
+arc. -/
 def wallArc (s : V → Bool) (σ : V → V) (v : V) (d : ℕ) : Finset {v // s v = false} :=
   univ.filter fun i ↦ ∃ j < d, σ^[j] v = i.val
 
-/-- An operator-norm estimate using two sites regardless of the arc length. -/
+/-- Let `φ` have the occupation numbers of a wall with errors `δ₁ ≥ 0`, `δ₂`. Between unit vectors
+`∑ u_i φ_i` and `∑ w_i φ_i`, the matrix element of the projection for the event `arcEvent` differs
+from the sum of `conj u_i w_i` over the positions `i` in the arc by at most `δ₁ + δ₂/2`,
+independently of the length of the arc. -/
 theorem IsWallShape.arc_le {Ψ φ : {v // s v = false} → ConfigL2 (E ⊕ V) (κ × Finset n)}
     (h : IsWallShape (Fintype.card n) s σ a c) (hn : 0 < Fintype.card n)
     (hφ : IsNumberProfile c Ψ φ δ₁ δ₂) (h₁ : 0 ≤ δ₁) (ha : IsWallArc s σ v d)

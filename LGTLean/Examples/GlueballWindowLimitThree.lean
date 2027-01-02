@@ -7,10 +7,31 @@ import LGTLean.Examples.GlueballWindowLimit
 import LGTLean.Examples.GlueballCurvatureThree
 
 /-!
-# Counting SU(3) glueballs in shrinking energy windows
+# `SU(3)` glueball energies near the mass on large tori
 
-The three-colour case of `exists_glueball_scaling_limits` has positive `x`
-for a plaquette coefficient `-x`. We retain the original normalization.
+Let `H = a ∑_e E_e² - x ∑_p (tr U_p + h.c.)` be the Kogut–Susskind Hamiltonian of pure `SU(3)`
+gauge theory on `ℤ^D`, `D ≥ 2`, with `a > 0` and `0 < x ≤ x₀ a`, in the gauge-invariant sector of
+the Hilbert space of the vacuum, whose energy is `0`. The energies near `16 a / 3`, the electric
+energy of one plaquette loop, form the first band: at real momentum `k` they are the `D (D - 1)`
+eigenvalues of a matrix `M(k)` (`IsLinkBasis.IsInfiniteBlochMatrix`). Let `E(k)` be the least of
+them.
+
+On the torus of side `L` let `Z_j` be the energies of the band above the vacuum, `m_L` the least
+of them, and `Q(v) = ½ ∂²E(0)[v, v]`. This file contains two limits as `L → ∞`:
+
+* the numbers `(Z_j - m_L) / (2π / L)²` converge to the values `Q(z)`, `z ∈ ℤ^D`, with
+  multiplicity (`IsLatticeEnergyLimit`);
+* if `r_L → 0⁺` and `L r_L → ∞`, the numbers `(Z_j - m_L) / r_L²`, each with the weight
+  `(2π / (L r_L))^D`, converge to the image of Lebesgue measure on `ℝ^D` under `Q`
+  (`IsLocalEnergyLimit`). In particular the weighted number of energies `Z_j ≤ m_L + r_L²`
+  converges to the volume `blochEdgeVolume E` of `{Q ≤ 1}`.
+
+They are the case `N = 3`, `x > 0` of `exists_glueball_scaling_limits`.
+
+## Main results
+
+* `LGT.YangMills.exists_glueball_scaling_limits_three`: both limits.
+* `LGT.YangMills.exists_glueball_window_limit_three`: the second limit alone.
 -/
 
 open Filter Topology Matrix ManyBody MeasureTheory LGT.CompactGroup LGT.FluxTail LGT.PatternGap
@@ -22,13 +43,12 @@ namespace LGT.YangMills
 
 open MatterSites
 
-/-- **The discrete and continuous limits for the same physical lists.**
-At scale `(2π/L)²` the energies relative to the torus mass converge
-to the curvature on `ℤᴰ`. Apply `IsLatticeEnergyLimit.heat` for
-the heat trace, or `IsLatticeEnergyLimit.count_of_radius` for
-the eventual exact count when `L r` tends to a finite limit off
-the thresholds. At scale `r²` with `L r → ∞` the limiting measure
-is given by the same curvature on `ℝᴰ`. -/
+/-- **Two limits of the `SU(3)` energies near the mass.** Let `D ≥ 2` and `0 < x ≤ x₀ a`. On the
+tori of side `i + 5` the energies of the band above the mass gap `m i` of the torus, divided by
+`(2π / (i + 5))²`, converge to the values of `Q(z) = ½ ∂²E(0)[z, z]` at the integer vectors `z`. If
+`r i → 0⁺` and `(i + 5) r i → ∞`, the same energies divided by `(r i)²`, with the weights
+`(2π / ((i + 5) r i))^D`, converge to the distribution of `Q` under Lebesgue measure on `ℝ^D`, and
+the weighted number of those at most `1` converges to `blochEdgeVolume E`. -/
 theorem exists_glueball_scaling_limits_three (μ : Measure (specialUnitaryGroup (Fin 3) ℂ))
     [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant] {ι : Type*} {d : ι → Type*}
     [∀ J, Fintype (d J)] [∀ J, DecidableEq (d J)]
@@ -74,12 +94,12 @@ theorem exists_glueball_scaling_limits_three (μ : Measure (specialUnitaryGroup 
   rw [abs_of_pos hx] at h
   exact h
 
-/-- **Joint limit of the physical lists at the SU(3) mass.**
-For every small positive `x/a` with plaquette coefficient `-x`,
-one family of lists works for all shrinking windows containing
-asymptotically many momentum cells. The local limit tests all
-bounded functions vanishing above some energy with discontinuities
-of zero limiting weight. It includes the sharp sublevel count. -/
+/-- **The energies in shrinking windows above the `SU(3)` mass.** Let `D ≥ 2` and `0 < x ≤ x₀ a`.
+One choice of lists of the band energies on the tori of side `i + 5` has the following property for
+all `r i → 0⁺` with `(i + 5) r i → ∞`. The energies above the mass gap `m i`, divided by `(r i)²`
+and with the weights `(2π / ((i + 5) r i))^D`, converge to the distribution of `½ ∂²E(0)[v, v]`
+under Lebesgue measure on `ℝ^D`, and the weighted number of those at most `1` converges to
+`blochEdgeVolume E`. -/
 theorem exists_glueball_window_limit_three (μ : Measure (specialUnitaryGroup (Fin 3) ℂ))
     [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant] {ι : Type*} {d : ι → Type*}
     [∀ J, Fintype (d J)] [∀ J, DecidableEq (d J)]

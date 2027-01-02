@@ -8,12 +8,23 @@ import LGTLean.Examples.QuarkWall.RingArc
 import LGTLean.Examples.QuarkWall.WallReadout
 
 /-!
-# The optimal number of fixed observation sites for the one-wall band
+# The least number of vertices that determine the position of a wall on a ring
 
-For a ring of length `L = 4r + 2`, install `r + 1` number detectors on
-alternate sites of the free sublattice. Each wall position can be recognized
-by a two-site event. Fewer installed sites always leave two wall positions
-indistinguishable by such events with error strictly below one half.
+On a ring with an odd number `p > 1` of free vertices let `φ_i` be an orthonormal family of states
+with a wall at the free vertex `i`: in these states the free vertices are alternately full and
+empty, except that `i` and the next free vertex are both full or both empty, up to small errors
+(`IsWallShape`, `IsNumberProfile`). Let `HasWallReadout φ S` mean that each position can be
+identified, with errors less than one half, from the numbers of fermions at at most two vertices
+of the fixed set `S`. The least number of elements of such a set is `(p + 1)/2`, because `S` must
+contain an end of every bond of a cycle of odd length `p` (`IsWallShape.readout_iff`).
+
+For a staggered mass on the ring `ℤ/L` with `L ≡ 2` modulo `4` and `L > 4`, the free vertices are
+the `L/2` vertices of positive mass, and the number is `L/4 + 1`, with the integral part of `L/4`.
+
+## Main results
+
+* `LGT.YangMills.MatterSites.IsWallShape.readout_cost`: the general statement.
+* `LGT.YangMills.MatterSites.IsWallShape.readout_cost_ring`: the ring of staggered fermions.
 -/
 
 open ManyBody Finset LGT.FluxTail
@@ -30,7 +41,9 @@ variable {V E κ n : Type*} [Fintype V] [DecidableEq V] [Fintype n]
   {c : {v // s v = false} → V → ℕ} {δ₁ δ₂ : ℝ}
   {Ψ φ : {v // s v = false} → ConfigL2 (E ⊕ V) (κ × Finset n)}
 
-/-- A simple arc covering the odd free sublattice gives an optimal layout. -/
+/-- Let the free vertices of a ring form one cycle of odd length `p > 1` under `σ`, and let `φ` have
+the occupation numbers of a wall with errors `δ₁ ≥ 0`, `δ₂`, `δ₁ + δ₂/2 < 1/2`. The least number
+of elements of a set `S` with `HasWallReadout φ S` is `(p + 1)/2`. -/
 theorem IsWallShape.readout_cost (h : IsWallShape (Fintype.card n) s σ b c)
     (hn : 0 < Fintype.card n) (hs : ∀ x, s (σ x) = s x)
     (hm : ∀ x, s x = false → σ x ≠ x)
@@ -84,8 +97,9 @@ variable {L N : ℕ} [NeZero L] {M ε : ℝ} {κ : Type*} {a : Bool}
   {Ψ φ : {v // s v = false} → ConfigL2 ((Fin 1 → ZMod L) × Fin 1 ⊕ (Fin 1 → ZMod L))
     (κ × Finset (Fin N))}
 
-/-- In either localized basis supplied by `exists_resolved_wall`, the minimum
-number of sites from which to draw all the two-site tests is `L / 4 + 1`. -/
+/-- On the ring `ℤ/L`, `L ≡ 2` modulo `4`, `L > 4`, with a staggered mass, let `φ` have the
+occupation numbers of a wall with errors `ε²/2` and `3ε`, `ε²/2 + 3ε/2 < 1/2`. The least number of
+elements of a set `S` with `HasWallReadout φ S` is `L/4 + 1`, where `L/4` is the integral part. -/
 theorem IsWallShape.readout_cost_ring
     (h : IsWallShape N s (fun w ↦ w + fun _ ↦ 2) a c) (hN : 0 < N)
     (hL : 4 < L) (hodd : L % 4 = 2) (hm : IsStaggeredMass L 1 M m)

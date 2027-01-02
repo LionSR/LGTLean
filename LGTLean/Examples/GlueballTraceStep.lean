@@ -7,13 +7,24 @@ import LGTLean.Examples.GlueballExchange
 import LGTLean.Gauge.Lattices.HypercubicNeighbourCount
 
 /-!
-# Translated copies of one circuit
+# Hopping between translates of one oriented plaquette
 
-In the trace of the Bloch matrix only copies of the same plane and
-orientation enter. Two such circuits traverse a common link oppositely.
-Exactly two orientations of each of the `D - 1` planes containing a
-given direction can contribute to the coefficient of a unit translation.
-This computes the spatial factor in the dispersion problem of `mission.yaml`.
+To second order in the magnetic coupling, the hopping amplitude between two different oriented
+plaquettes `i`, `j` of the torus `(ℤ/L)^D` is proportional to `squareExchange N i j`. This number
+is the sum over their common links of `parallelExchange N` or `oppositeExchange N`, according to
+whether they traverse the link in the same or in the opposite direction.
+
+The trace of the band matrix at momentum `k` contains only the amplitudes between translates of
+the same plaquette with the same orientation. Two different translates with a common link always
+traverse it in opposite directions, and they differ by a unit vector in the plane of the
+plaquette. Hence, for `L ≥ 3` and `x ≠ y`, the sum over all planes and both orientations of the
+amplitude from `y` to `x` is `2 (D - 1) oppositeExchange N` if `x - y = ± e_μ` for some `μ`, and
+`0` otherwise.
+
+## Main results
+
+* `LGT.YangMills.squareExchange_translate`: the amplitude between two translates.
+* `LGT.YangMills.sum_squareExchange_translate`: the sum over the planes and orientations.
 -/
 
 open Matrix ManyBody MeasureTheory LGT.CompactGroup LGT.FluxTail LGT.PatternGap
@@ -49,7 +60,9 @@ private theorem eq_of_shared_step {x y : Fin D → ZMod L} {q : Plane D} {s r : 
       | exact absurd (h.symm.trans h') hn
       | exact absurd (h'.symm.trans h) hn
 
-/-- At fixed plane and orientation, only the opposite exchange occurs. -/
+/-- Let `L ≥ 3` and `x ≠ y`. For the plaquettes at `x` and `y` in the same plane `q` with the same
+orientation, the coefficient is `oppositeExchange N` if `x - y` is plus or minus a unit vector of
+the plane `q`, and `0` otherwise. -/
 theorem squareExchange_translate (hL : 3 ≤ L) (N : ℕ) {x y : Fin D → ZMod L} (hxy : x ≠ y)
     (q : Plane D) (s : Bool) :
     squareExchange N ((x, q), s) ((y, q), s) =
@@ -88,8 +101,9 @@ private theorem axis_eq_of_step [Fact (1 < L)] {x y : Fin D → ZMod L} {μ ν :
     · simpa [hn] using (congrFun h μ).symm
   rcases hμ with h | h <;> simpa [he] using congrFun h μ
 
-/-- The sum over all planes and both orientations. Every nonzero displacement
-other than a unit step has zero coefficient. -/
+/-- Let `L ≥ 3` and `x ≠ y`. The sum of the coefficients between the plaquettes at `x` and `y` over
+all planes and both orientations is `2 (D - 1) oppositeExchange N` if `x - y` is plus or minus a
+unit vector, and `0` otherwise. -/
 theorem sum_squareExchange_translate (hL : 3 ≤ L) (N : ℕ) {x y : Fin D → ZMod L}
     (hxy : x ≠ y) :
     (∑ q : Plane D × Bool, squareExchange N ((x, q.1), q.2) ((y, q.1), q.2)) =

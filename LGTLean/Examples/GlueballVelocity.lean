@@ -9,12 +9,31 @@ import LGTLean.Reduction.ComplexDispersion
 import LGTLean.Reduction.GroupVelocity
 
 /-!
-# The speed of a glueball in two dimensions
+# The group velocity of the `SU(2)` glueball on the square lattice
 
-The second-order hopping amplitude controls the group velocity to third
-order, uniformly over the real Brillouin zone. We use the complex strip
-estimate on each finite torus before taking the limit. The volume-dependent
-constant in the dispersion cancels when we take a difference.
+Let `H = a ∑_e E_e² + ∑_p (β tr U_p + h.c.)` be the Hamiltonian of pure `SU(2)` gauge theory on
+`ℤ²` at strong coupling, `|β| ≤ θ`. The energy of one glueball at momentum `k`, above the vacuum,
+is a function `F(k)` (`IsLinkBasis.IsInfiniteDispersion`), the limit of the corresponding energies
+on the tori of side `L`. Through second order its dependence on `k` is `-2 h (cos k_1 + cos k_2)`,
+with `h = (2 Re β)² / (21 a)` (`glueballHopping`).
+
+This file shows that the group velocity satisfies, uniformly in real `k`,
+
+    |∂F/∂k_j - 2 h sin k_j| ≤ C θ³ / a²,
+
+and that its root mean square over the momenta differs from `√2 h` by at most the same bound.
+
+The derivative is controlled by the holomorphic extension of `F` to a complex strip, on which the
+finite-volume functions are close to their second-order part up to a constant depending on `L`.
+The constant cancels in differences.
+
+## Main definitions
+
+* `LGT.YangMills.HasGlueballVelocity`: the two estimates, and the corresponding one in the strip.
+
+## Main results
+
+* `LGT.YangMills.IsLinkBasis.IsInfiniteBlochMatrix.dispersion_and_velocity`.
 -/
 
 open Filter Matrix ManyBody MeasureTheory Topology LGT.CompactGroup LGT.FluxTail LGT.PatternGap
@@ -27,8 +46,10 @@ namespace LGT.YangMills
 
 open MatterSites
 
-/-- Error bounds on the angular derivative, its root mean square and the
-analytic variation after subtracting the hopping term. -/
+/-- With `h = glueballHopping β a` and `ε = dispersionConstant K / 8 · θ³ / a²`, for each direction
+`j` the function `Re F` has a bounded partial derivative `v` with `|v - 2 h sin k_j| ≤ ε`. The root
+mean square `s` of `v` over the momenta satisfies `|s - √2 h| ≤ ε`. The variation of `Re F` along
+`k_j` in a complex strip is that of `-2 h cos k_j` up to `ε / 16` (`HasCosineShift`). -/
 def HasGlueballVelocity (F : (Fin 2 → ℂ) → ℂ) (β : ℂ) (a θ K : ℝ) : Prop :=
   ∀ j : Fin 2, ∃ (v : UnitAddTorus (Fin 2) → ℝ) (s : ℝ),
     IsGroupVelocity (fun t ↦ (F fun i ↦ physicalMomentum t i).re) j v ∧
@@ -50,7 +71,10 @@ variable {μ : Measure (specialUnitaryGroup (Fin 2) ℂ)}
     (fun k ↦ C k.1) o c}
 
 omit [μ.IsMulLeftInvariant] [DecidableEq ι'] [∀ J, Fintype (d J)] [∀ J, DecidableEq (d J)] in
-/-- The finite-volume estimates imply a uniform velocity bound in infinite volume. -/
+/-- Let `M(k)` be the matrix of the first band of `SU(2)` in infinite volume for `D = 2`, and
+suppose that the tori of side `L ≥ 5` have bands with the same constants. Then the entry of `M(k)`
+is the dispersion relation of one glueball, and its group velocity satisfies the bounds of
+`HasGlueballVelocity`. -/
 theorem IsLinkBasis.IsInfiniteBlochMatrix.dispersion_and_velocity
     {M : (Fin 2 → ℂ) → Matrix (Plane 2) (Plane 2) ℂ}
     (hM : hb.IsInfiniteBlochMatrix id (fun _ ↦ false) β a θ K g (blochConstant K 2) M)

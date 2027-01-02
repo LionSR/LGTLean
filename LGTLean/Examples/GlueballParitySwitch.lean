@@ -6,12 +6,27 @@ Authors: LGTLean contributors
 import LGTLean.Examples.GlueballChargeMass
 
 /-!
-# Changing the sign of the magnetic coefficient at three colours
+# The parity of the lightest glueball of `SU(3)` changes with the sign of the coupling
 
-For a uniform real coefficient `-x` the two charge thresholds have
-opposite slopes at zero. At three colours each sign of `x` therefore
-selects a different parity. The argument for negative `x` does not
-locate the minimum in momentum space.
+Let `H = a ∑_e E_e² - x ∑_p (tr U_p + h.c.)` be the Hamiltonian of pure `SU(3)` gauge theory on
+the torus `(ℤ/L)^D`, acting on gauge-invariant states, and let `U` be charge conjugation. Let
+`r false` and `r true` be the least energies above the vacuum of the states which are even and odd
+under `U`. For `D ≥ 2`, `L ≥ 5` and `0 < |x| ≤ x₀ a`,
+
+    r true - r false = 2 x + ((880 D - 1879) / 6120) x² / a + O(|x|³ / a²),
+
+uniformly in `L`. So the lightest glueball is even for `x > 0` and odd for `x < 0`, and the other
+parity is heavier by at least `|x|`. The linear term exists because `SU(3)` has the invariant
+tensor `ε_{ijk}`, by which the magnetic term couples the two orientations of a plaquette at first
+order. For `x < 0` nothing is said about the momentum of the lightest state.
+
+## Main definitions
+
+* `LGT.YangMills.chargeDifferenceThree`: the coefficient `(880 D - 1879) / 6120`.
+
+## Main results
+
+* `LGT.YangMills.exists_glueball_parity_switch`.
 -/
 
 open Filter Topology
@@ -25,10 +40,12 @@ namespace LGT.YangMills
 
 open MatterSites
 
-/-- The coefficient of the quadratic term in the odd energy less the
-even energy at three colours. -/
+/-- The coefficient `(880 D - 1879) / 6120` of `x² / a` in the least odd energy minus the least even
+energy of `SU(3)`. -/
 def chargeDifferenceThree (D : ℕ) : ℝ := (880 * D - 1879 : ℝ) / 6120
 
+/-- For `N = 3` the second-order thresholds of the odd and the even sector differ by
+`2 x + chargeDifferenceThree D · x² / a`. -/
 theorem parityThreshold_three_sub (D : ℕ) (a x : ℝ) :
     parityThreshold 3 D a x true - parityThreshold 3 D a x false =
       2 * x + chargeDifferenceThree D * (x ^ 2 / a) := by
@@ -70,8 +87,12 @@ private theorem abs_charge_difference_three {D : ℕ} {a x K e : ℝ} {r : Bool 
           field_simp
           nlinarith [mul_le_mul_of_nonneg_left hs (abs_nonneg x)]
 
-/-- **The sign of the coefficient selects the charge of a mass state.**
-The quantitative separation is uniform in the period of the torus. -/
+/-- **The sign of the coupling determines the parity of the lightest state.** For `N = 3` and
+`D ≥ 2` there are `x₀, K' > 0` such that for `0 < |x| ≤ x₀ a` and all `L ≥ 5` the least energies
+`r s` of the two parities `s` (`true` means odd) are attained, differ from
+`4 a C_F + parityThreshold N D a x s` by at most `K' |x|³ / a²`, and satisfy: if `x > 0`, then
+`r true - r false ≥ x` and the mass gap is `r false`; if `x < 0`, then `r false - r true ≥ -x` and
+the mass gap is `r true`. -/
 theorem exists_glueball_parity_switch {N : ℕ} (hN : N = 3)
     [MeasurableSpace (specialUnitaryGroup (Fin N) ℂ)]
     [BorelSpace (specialUnitaryGroup (Fin N) ℂ)] (μ : Measure (specialUnitaryGroup (Fin N) ℂ))

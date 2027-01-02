@@ -6,12 +6,30 @@ Authors: LGTLean contributors
 import LGTLean.Examples.TorusTopologicalDegeneracy
 
 /-!
-# Winding cuts and distances on the square torus
+# Distances on the links of the square torus and crosses of a row and a column
 
-Both link orientations at a vertex have the distance of their base points. The two cycles
-measuring holonomy and the two cuts changing it are contained in the links based on a row
-or a column. Their total size is at most `4 L`, however much of the rest of the torus is
-used by an observable.
+The links of the `L × L` torus are the pairs of a base point in `ℤ_L × ℤ_L` and a direction. The
+distance of two links is the sum of the two cyclic distances of their base points
+(`linkGeometry L`). The cross at `z = (z₁, z₂)` consists of all links with base point in the column
+`z₁` or in the row `z₂` (`windingCuts z`), and `clearance z e` is the smaller of the two cyclic
+distances of the base point of `e` from that column and that row.
+
+Every cross has at most `4 L` links. Both winding holonomies can be measured, and both can be
+changed, by operators supported on one cross; see `LGT.AbelianFields.labelTest_holonomies_mem` and
+`LGT.AbelianFields.windingShift_mem`. So an operator that has to be independent of the winding
+should be far from some cross. We show that links with base points in a square of side `k + 1` have
+clearance at least `r` from some cross if `2 r + k + 2 ≤ L`.
+
+## Main definitions
+
+* `LGT.AbelianDuality.windingCuts`: the cross.
+* `LGT.AbelianDuality.clearance`: the smaller distance from its column and its row.
+
+## Main results
+
+* `LGT.AbelianDuality.card_windingCuts_le`: the number of links of a cross.
+* `LGT.AbelianDuality.isDistance_clearance`: the distance coordinate used for observables.
+* `LGT.AbelianDuality.exists_clearance_of_square`: a cross far from a given square.
 -/
 
 open Finset ManyBody.SpectralFlow
@@ -22,15 +40,19 @@ namespace LGT.AbelianDuality
 
 variable {L : ℕ} [NeZero L]
 
-/-- Both orientations of links based on a fixed row or column. -/
+/-- The cross at `z`: the links of both directions whose base point lies in the column `z.1` or in
+the row `z.2`. -/
 def windingCuts (z : ZMod L × ZMod L) : Finset (TorusLink L L) :=
   (univ.image (fun x ↦ (x, z.2)) ∪ univ.image (fun y ↦ (z.1, y))) ×ˢ univ
 
+/-- A link belongs to the cross at `z` if and only if its base point lies in the column `z.1` or in
+the row `z.2`. -/
 theorem mem_windingCuts {z : ZMod L × ZMod L} {e : TorusLink L L} :
     e ∈ windingCuts z ↔ e.1.1 = z.1 ∨ e.1.2 = z.2 := by
   obtain ⟨⟨x, y⟩, b⟩ := e
   simp [windingCuts, or_comm, eq_comm]
 
+/-- A cross has at most `4 L` links. -/
 theorem card_windingCuts_le (z : ZMod L × ZMod L) : (windingCuts z).card ≤ 4 * L := by
   rw [windingCuts, card_product, card_univ, Fintype.card_bool]
   have h := card_union_le (univ.image fun x : ZMod L ↦ (x, z.2))
@@ -39,14 +61,18 @@ theorem card_windingCuts_le (z : ZMod L × ZMod L) : (windingCuts z).card ≤ 4 
   rw [card_univ, ZMod.card] at h1
   omega
 
-/-- Distance to the union of the winding cuts. -/
+/-- The smaller of the cyclic distances of the base point of the link `e` from the column `z.1` and
+from the row `z.2`. -/
 def clearance (z : ZMod L × ZMod L) (e : TorusLink L L) : ℕ :=
   min (cycleDist e.1.1 z.1) (cycleDist e.1.2 z.2)
 
+/-- The links of the cross have clearance zero. -/
 theorem clearance_eq_zero {z : ZMod L × ZMod L} {e : TorusLink L L} (he : e ∈ windingCuts z) :
     clearance z e = 0 := by
   rcases mem_windingCuts.1 he with he | he <;> simp [clearance, he, cycleDist_self]
 
+/-- The function `e ↦ r - clearance z e`, cut off at zero, is 1-Lipschitz. It vanishes on the links
+with clearance at least `r`, and has the value `r` on the cross. -/
 theorem isDistance_clearance (z : ZMod L × ZMod L) (r : ℕ) :
     (linkGeometry L).IsDistance (fun e ↦ r - clearance z e) := by
   intro x y
@@ -59,13 +85,15 @@ theorem isDistance_clearance (z : ZMod L × ZMod L) (r : ℕ) :
   omega
 
 omit [NeZero L] in
+/-- On the cycle `ℤ_L` the points `a + i` and `a` have distance `i`, if `2 i ≤ L`. -/
 theorem cycleDist_add_nat (a : ZMod L) {i : ℕ} (hi : 2 * i ≤ L) :
     cycleDist (a + (i : ZMod L)) a = i := by
   rw [cycleDist, add_sub_cancel_left, ZMod.valMinAbs_natCast_of_le_half (by omega : i ≤ L / 2)]
   rfl
 
 omit [NeZero L] in
-/-- A square of side `k+1` leaves a buffer of width about `(L-k)/2` around a pair of cuts. -/
+/-- If `2 r + k + 2 ≤ L`, there is a cross from which all links with base points in the square
+`v + {0, …, k}²` have clearance at least `r`. -/
 theorem exists_clearance_of_square (v : ZMod L × ZMod L) {k r : ℕ} (h : 2 * r + k + 2 ≤ L) :
     ∃ z : ZMod L × ZMod L, ∀ e : TorusLink L L,
       (∃ i j : ℕ, i ≤ k ∧ j ≤ k ∧ e.1 = (v.1 + (i : ZMod L), v.2 + (j : ZMod L))) →

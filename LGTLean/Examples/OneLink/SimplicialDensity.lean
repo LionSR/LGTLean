@@ -9,13 +9,30 @@ import Mathlib.MeasureTheory.Integral.DominatedConvergence
 /-!
 # The critical eigenvalue density of the simplicial chiral models
 
-`LGT.OneLink.IsCriticalDensity d a b ρ` is the integral equation of the simplicial chiral model at
-`β = 1/d` for a density on `[a, b]`, `0 < a < b`, in the form of hep-th/9508015,
-Eq. (s4e12a), with the normalization (s4e4) and the strong-coupling constraint (s4e5).
+The simplicial chiral model with parameter `d` consists of `d` unitary matrices, every pair of
+which is coupled with the strength `β`. In the limit of large matrices it is described by a
+density `ρ` on an interval `[a, b]`, `0 < a < b`. At `β = 1/d` the saddle-point equation is, in
+the form of hep-th/9508015, Eq. (s4e12a),
+
+    ρ(z) = √((b - z)(z - a)) / π · (d / 4 - (d - 2) / 2 ∫ ρ(y) dy / ((y + z) √((b + y)(y + a)))),
+
+with the normalization (s4e4) and the strong-coupling constraint (s4e5), `∫ ρ(z) / z = 1`. This is
+`LGT.OneLink.IsCriticalDensity d a b ρ`. Existence for large `d` is proved in
+`LGTLean/Examples/OneLink/SimplicialExistence.lean`.
 
 In the variables `u = (z - c) / 2`, `u' = (y - c) / 2`, `c = (a + b) / 2`, the equation says that
 the integral against `ρ` is the integral against the semicircle law of `[a, b]` with a weight
 (`LGT.OneLink.IsCriticalDensity.moment_eq`), expressed by the functional `LGT.OneLink.pairing`.
+The constraints imply `a ≤ 1 ≤ b`.
+
+## Main definitions
+
+* `LGT.OneLink.IsCriticalDensity`, `LGT.OneLink.pairing`, `LGT.OneLink.critKernel`.
+
+## Main results
+
+* `LGT.OneLink.IsCriticalDensity.moment_eq`: the equation for the moments of `ρ`.
+* `LGT.OneLink.IsCriticalDensity.abs_pairing_le`: a bound of the functional.
 -/
 
 open MeasureTheory Set
@@ -26,13 +43,20 @@ namespace LGT.OneLink
 hep-th/9508015, Eq. (s4e12a) at `β = 1/d`, the normalization (s4e4) and the constraint (s4e5),
 which holds with equality on the critical line. -/
 structure IsCriticalDensity (d a b : ℝ) (ρ : ℝ → ℝ) : Prop where
+  /-- The interval is contained in the positive numbers. -/
   pos : 0 < a
+  /-- The interval has positive length. -/
   lt : a < b
+  /-- The density is continuous on `[a, b]`. -/
   continuousOn : ContinuousOn ρ (Icc a b)
+  /-- The density is nonnegative on `[a, b]`. -/
   nonneg : ∀ z ∈ Icc a b, 0 ≤ ρ z
+  /-- The saddle-point equation at `β = 1/d`. -/
   eq : ∀ z ∈ Icc a b, ρ z = √((b - z) * (z - a)) / Real.pi *
     (d / 4 - (d - 2) / 2 * ∫ y in a..b, ρ y / ((y + z) * √((b + y) * (y + a))))
+  /-- The density is normalized. -/
   norm : ∫ z in a..b, ρ z = 1
+  /-- The strong-coupling constraint holds with equality. -/
   inv : ∫ z in a..b, ρ z / z = 1
 
 /-- The integral of `F u u'` against the semicircle law of `[a, b]` in `u` and `ρ` in `u'`, both
@@ -41,7 +65,8 @@ noncomputable def pairing (a b : ℝ) (ρ : ℝ → ℝ) (F : ℝ → ℝ → �
   ∫ z in a..b, semicircle a b z *
     ∫ y in a..b, ρ y * F ((z - (a + b) / 2) / 2) ((y - (a + b) / 2) / 2)
 
-/-- The kernel of the critical equation in the variables of `pairing`. -/
+/-- The kernel `1 / ((y + z) √((b + y)(y + a)))` of the critical equation, as a function of
+`u = (z - c) / 2` and `u' = (y - c) / 2`, `c = (a + b) / 2`, up to a factor `4`. -/
 noncomputable def critKernel (a b u u' : ℝ) : ℝ :=
   ((a + b) / 2 + u + u')⁻¹ * (√(((a + b) / 2 + u') ^ 2 - 4 * ((b - a) ^ 2 / 64)))⁻¹
 
@@ -85,6 +110,7 @@ theorem continuousOn_inner {F : ℝ → ℝ → ℝ}
   rw [uIcc_of_le hab] at hy
   simp only [hπe z hz, hπe y hy]
 
+/-- The functional `pairing a b ρ` is additive on continuous functions of `(u, u')`. -/
 theorem pairing_add {F G : ℝ → ℝ → ℝ}
     (hF : ContinuousOn (fun x : ℝ × ℝ ↦ F x.1 x.2)
       (Icc (-((b - a) / 4)) ((b - a) / 4) ×ˢ Icc (-((b - a) / 4)) ((b - a) / 4)))
@@ -125,6 +151,8 @@ theorem pairing_congr {F G : ℝ → ℝ → ℝ}
   rw [uIcc_of_le hab] at hy
   simp only [hFG _ (mem_Icc_centre hz) _ (mem_Icc_centre hy)]
 
+/-- If `|F| ≤ C` on the square of all `(u, u')`, then `|pairing a b ρ F| ≤ C`, since both measures
+are probability measures. -/
 theorem abs_pairing_le {F : ℝ → ℝ → ℝ} {C : ℝ}
     (hF : ∀ u ∈ Icc (-((b - a) / 4)) ((b - a) / 4), ∀ v ∈ Icc (-((b - a) / 4)) ((b - a) / 4),
       |F u v| ≤ C) : |pairing a b ρ F| ≤ C := by
@@ -233,6 +261,7 @@ theorem moment_eq (hd : 0 < d) {f : ℝ → ℝ} (hf : Continuous f) :
   · exact (((hs.mul hfc.continuousOn).mul hK).const_mul _ |>.const_mul _).intervalIntegrable_of_Icc
       hab
 
+/-- The interval of a critical density starts at most at `1`. -/
 theorem le_one : a ≤ 1 := by
   have hab := h.lt.le
   have ha := h.pos
@@ -245,6 +274,7 @@ theorem le_one : a ≤ 1 := by
   rw [h.inv, intervalIntegral.integral_mul_const, h.norm, one_mul] at h1
   exact (one_le_inv₀ ha).1 h1
 
+/-- The interval of a critical density ends at least at `1`. -/
 theorem one_le : 1 ≤ b := by
   have hab := h.lt.le
   have ha := h.pos

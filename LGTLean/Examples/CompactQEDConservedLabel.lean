@@ -9,12 +9,27 @@ import LGTLean.Examples.StrongCouplingUntruncated
 import LGTLean.Net.ConservedLabel
 
 /-!
-# Resolving the ground energy by an additive conserved flux
+# Ground energies of compact QED in the sectors of a conserved additive flux
 
-For the untruncated Hamiltonian of arXiv:1503.02312v2, line 726, an
-additive function of the electric flux is conserved if it vanishes on
-every plaquette boundary. A lower bound for each nonempty fiber of
-such an observable is a lower bound before fixing that observable.
+Let `H` be the untruncated Hamiltonian of arXiv:1503.02312v2, line 726, on a finite lattice: on
+functions of the integer fluxes `l : E → ℤ` of the links it is `(g²/2) ∑_e l_e²` plus, for every
+plaquette and with the coefficient `-1/(2 g²)`, the shifts of `l` by its boundary in both
+directions (`hamiltonianKS`; `hopData` contains the same data). For a set `S` of fluxes,
+`groundEnergy S` is the infimum of the Rayleigh quotients of the finitely supported functions on
+`S`.
+
+Let `χ : (E → ℤ) → G` be a homomorphism to an abelian group which vanishes on the boundaries of
+all plaquettes, for example a divergence or a winding. Then `H` does not change the value of `χ`,
+and:
+
+* a common lower bound of the ground energies on the nonempty sets `S ∩ {χ = c}` is a lower bound
+  of the ground energy on `S`;
+* below the ground energies of all `S ∩ {χ = c}` with `c ≠ c₀`, the min–max values on `S` are
+  those on `S ∩ {χ = c₀}`, with multiplicity.
+
+## Main results
+
+* `LGT.CompactQED.le_groundEnergy_of_fibers`, `LGT.CompactQED.mem_minMaxBounds_fiber_iff`.
 -/
 
 open Finset ManyBody
@@ -35,8 +50,9 @@ private theorem filter_conserved [DecidableEq G] (hχ : ∀ p, χ (pl p).2.flow 
     ite_true]
 
 omit [Fintype V] [DecidableEq V] in
-/-- A common lower bound in all nonempty fibers of a conserved
-quantity is a lower bound without the constraint. -/
+/-- Let `χ` vanish on the boundaries of all plaquettes and let `S` be nonempty. If `a` is at most
+the ground energy on `S ∩ {χ = c}` for every `c` for which this set is nonempty, then `a` is at most
+the ground energy on `S`. -/
 theorem le_groundEnergy_of_fibers [Finite V] (hχ : ∀ p, χ (pl p).2.flow = 0)
     (hs : S.Nonempty) {a : ℝ}
     (h : ∀ c, (S ∩ {l | χ l = c}).Nonempty →
@@ -70,8 +86,10 @@ theorem le_groundEnergy_of_fibers [Finite V] (hχ : ∀ p, χ (pl p).2.flow = 0)
   rw [re_basisInner_self]
   exact (mul_le_mul_of_nonneg_right he (sq_nonneg _)).trans (minMaxValueOn_mul_le (hb _) hx)
 
-/-- Below the bottom of every other fiber, restricting to the chosen
-fiber preserves all min–max bounds, including their multiplicities. -/
+/-- Let `χ` vanish on the boundaries of all plaquettes, and let `a` be less than the ground energies
+on all nonempty sets `S ∩ {χ = c}`, `c ≠ c₀`. Then `a` bounds the form of `H` on some
+`(k + 1)`-dimensional space of functions on `S` if and only if it does on one of functions on
+`S ∩ {χ = c₀}`. -/
 theorem mem_minMaxBounds_fiber_iff (hχ : ∀ p, χ (pl p).2.flow = 0)
     {a : ℝ} {k : ℕ} {c₀ : G}
     (h : ∀ c, c ≠ c₀ → (S ∩ {l | χ l = c}).Nonempty →

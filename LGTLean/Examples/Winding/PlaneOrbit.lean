@@ -8,11 +8,24 @@ import LGTLean.Examples.Winding.Unwrapped
 import LGTLean.Net.Winding.Equivariance
 
 /-!
-# The two translation directions
+# Translations of the twisted Ising model in both directions
 
-A second translation, with its own seam sign, commutes with the first
-and preserves the amplitude of the ground state. Its every iterate
-reindexes the flips and so gives the same one-dimensional orbit bounds.
+Consider the transverse-field Ising model on the torus `(ℤ/L)²` with field `b > 0`, antiperiodic
+boundary conditions in the direction `μ`, and either periodic or antiperiodic ones in the other
+direction. The translation `spinTranslation L s ν` in a direction `ν` flips the spins that cross
+the seam if `s_ν = -1`, and is the ordinary translation otherwise. We show that the translation
+`S` in the direction transverse to `μ` preserves the ground state and the Hamiltonian, commutes
+with the signed translation in the direction `μ`, has period dividing `2L`, carries the flip of
+one spin to the flip of the translated one, and acts without a sign on the spins that do not cross
+the seam. These facts allow a Fourier analysis in both momenta.
+
+## Main definitions
+
+* `LGT.Ising.spinTranslation`: the translation adapted to the boundary condition.
+
+## Main results
+
+* `LGT.Ising.exists_transverse_shift`: the properties of the transverse translation.
 -/
 
 open Matrix Finset
@@ -30,15 +43,19 @@ variable {L n : ℕ} [NeZero L] {s : Fin 2 → ℤˣ} {a b d : ℝ}
 local notation "𝕍" => Fin 2 → ZMod L
 local notation "𝒮" => (Fin 2 → ZMod L) → ℤ₂
 
-/-- Translation on the double cover in direction μ. The seam contributes
-the global spin sign on completing a circuit if the boundary is twisted. -/
+/-- The translation of the spins by one lattice spacing in the direction `μ`, with a flip of the
+spins that cross the seam if `s_μ = -1`. In this case its `L`-th power is the global flip;
+otherwise it is the identity. -/
 def spinTranslation (L : ℕ) [NeZero L] (s : Fin 2 → ℤˣ) (μ : Fin 2) :
     Equiv.Perm ((Fin 2 → ZMod L) → ℤ₂) :=
   if s μ = -1 then signedTranslation L μ
   else (Equiv.addRight (Pi.single μ (1 : ZMod L))).symm.arrowCongr (Equiv.refl ℤ₂)
 
-/-- A transverse translation suitable for Fourier analysis, whether
-or not the transverse boundary sign is negative. -/
+/-- Let `b > 0`. The translation `S` in the direction transverse to `μ` preserves the ground state
+and the matrix of the Hamiltonian, commutes with the signed translation in the direction `μ`,
+satisfies `S^{2L} = 1`, and its `k`-th power carries the flip at `p + k e` to the flip at `p`. For
+`k < L` its `k`-th power acts on the spins with transverse coordinate zero as `x_p ↦ x_{p + k e}`,
+without a sign. -/
 theorem exists_transverse_shift (μ : Fin 2) (hb : 0 < b) {i : 𝒮}
     (hi : ∀ j, (isHermitian_twistedMatrix (l := L) (torusSign s) a b).eigenvalues j ≤
       (isHermitian_twistedMatrix (torusSign s) a b).eigenvalues i) :
