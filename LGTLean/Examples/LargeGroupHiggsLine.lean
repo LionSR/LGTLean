@@ -532,10 +532,10 @@ theorem exists_corner_field {ε : ℝ} (hε : 0 < ε) (hε4 : ε ≤ 1 / 4) : �
 /-- **A corner of the energy in the coupling `b` of the plaquettes**, for all finite groups of large
 order, at fixed `a, J > 0` and `h ≥ 0`. Let `b* = min (2a + 2h) (2a + J) - 2h > 0`, that is `2a` for
 `2h ≤ J` and `2a + J - 2h` for `2h ≥ J`, and let `a` and `J` be at most `q^(1/200)` times
-the least of `a`, `J`, `b*`. There is one `b_c` with
-`|b_c - b*| ≤ 2 min (2a + 2h) (2a + J) / √q` such that the slopes of the energy per
-vertex as a function of `b ≥ 0` are at least `1 - ε` before `b_c` and at most `ε` after it, and so is the density of the plaquettes with nontrivial holonomy in every lowest state of
-a large torus, up to every `δ > 0`.
+the least of `a`, `J`, `b*`. There is one `b_c` with `|b_c - b*| ≤ 2 min (2a + 2h) (2a + J) / √q`
+such that the slopes of the energy per vertex as a function of `b ≥ 0` are at least `1 - ε` before
+`b_c` and at most `ε` after it, and so is the density of the plaquettes with nontrivial holonomy in
+every lowest state of a large torus, up to every `δ > 0`.
 
 For small `b` this is confinement, and for large `b` topological order if `2h < J` and the Higgs
 regime if `2h > J`. -/
@@ -727,11 +727,11 @@ theorem eventually_abs_vortex_sub_field_le {G : Type*} [Group G] [Fintype G] [De
       linarith
 
 /-- **A first-order transition between confinement and the Higgs regime**, for all finite groups of
-large order, in the sense of a corner of the energy. Let `2a > b`, and let `ε` and the
-couplings be as in `LGT.GroupElement.exists_corner_field`: `max a J ≤ q^(1/200) min a b J`. Then the
-energy per vertex as a function of `h` has one corner `h_c`, with
-`|h_c - h*| ≤ (2a + J) / √q`, `h* = (2a + J - b) / 2`: all slopes before it are at least `2 (1 - ε)`, and all after it at most `2 ε`. And for `0 < s ≤ b, J, 2a - b` with
-`r = (2a + J) / (√q s)`,
+large order, in the sense of a corner of the energy. Let `2a > b`, and let `ε` and the couplings be
+as in `LGT.GroupElement.exists_corner_field`: `max a J ≤ q^(1/200) min a b J`. Then the energy per
+vertex as a function of `h` has one corner `h_c`, with `|h_c - h*| ≤ (2a + J) / √q`,
+`h* = (2a + J - b) / 2`: all slopes before it are at least `2 (1 - ε)`, and all after it at most
+`2 ε`. And for `0 < s ≤ b, J, 2a - b` with `r = (2a + J) / (√q s)`,
 
 * for **every** `h < h_c` in every lowest state of a large torus the densities of the plaquettes
   with nontrivial holonomy and of the links with `g_e ≠ 1` are at least `1 - ε - r - δ`, and for
