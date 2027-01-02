@@ -231,17 +231,13 @@ theorem exists_eq_smul_of_same_box {X₁ X₂ : Type*} {d₁ : X₁ → ℝ} {d�
 /-! ### The sector of a box in another system -/
 
 /-- The components of the adjoint of the extension. -/
-theorem adjoint_embedL2_apply (j : Z ↪ X) (ψ : ℓ²(X, ℂ)) (z : Z) :
+theorem adjoint_embedL2_component (j : Z ↪ X) (ψ : ℓ²(X, ℂ)) (z : Z) :
     ContinuousLinearMap.adjoint (embedL2 j).toContinuousLinearMap ψ z = ψ (j z) := by
   have h1 := ContinuousLinearMap.adjoint_inner_right (embedL2 j).toContinuousLinearMap (ketL2 z) ψ
   rw [inner_ketL2] at h1
   rw [h1]
   change inner ℂ (embedL2 j (ketL2 z)) ψ = _
   rw [embedL2_ketL2, inner_ketL2]
-
-theorem adjoint_embedL2_embedL2 (j : Z ↪ X) (χ : ℓ²(Z, ℂ)) :
-    ContinuousLinearMap.adjoint (embedL2 j).toContinuousLinearMap (embedL2 j χ) = χ :=
-  lp.ext (funext fun z ↦ by rw [adjoint_embedL2_apply, embedL2_apply_map])
 
 /-- **The projection on the extensions of the range of a projection `R`** of the box. -/
 def extendProj (j : Z ↪ X) (R : ℓ²(Z, ℂ) →L[ℂ] ℓ²(Z, ℂ)) : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ) :=
@@ -254,7 +250,7 @@ theorem extendProj_apply (j : Z ↪ X) (R : ℓ²(Z, ℂ) →L[ℂ] ℓ²(Z, ℂ
 
 theorem extendProj_embedL2 (j : Z ↪ X) (R : ℓ²(Z, ℂ) →L[ℂ] ℓ²(Z, ℂ)) (χ : ℓ²(Z, ℂ)) :
     extendProj j R (embedL2 j χ) = embedL2 j (R χ) := by
-  rw [extendProj_apply, adjoint_embedL2_embedL2]
+  rw [extendProj_apply, ManyBody.adjoint_embedL2_apply]
 
 variable {R : ℓ²(Z, ℂ) →L[ℂ] ℓ²(Z, ℂ)}
 
@@ -280,8 +276,8 @@ theorem IsSector.extendProj (hR : IsSector R dZ) {a : ℝ} (hd : ∀ z, d (j z) 
         Complex.exp (((-(t * a) : ℝ) : ℂ) * Complex.I) • phase dZ t
           (ContinuousLinearMap.adjoint (embedL2 j).toContinuousLinearMap ψ) := fun ψ ↦
       lp.ext (funext fun z ↦ by
-        rw [adjoint_embedL2_apply, phase_apply, lp.coeFn_smul, Pi.smul_apply, smul_eq_mul,
-          phase_apply, adjoint_embedL2_apply, ← mul_assoc, ← Complex.exp_add, hd]
+        rw [adjoint_embedL2_component, phase_apply, lp.coeFn_smul, Pi.smul_apply, smul_eq_mul,
+          phase_apply, adjoint_embedL2_component, ← mul_assoc, ← Complex.exp_add, hd]
         congr 2
         push_cast
         ring)
@@ -313,23 +309,27 @@ theorem isSelfAdjoint_of_embedL2 (hV : IsSelfAdjoint V)
   rw [h, h, (embedL2 j).inner_map_map, (embedL2 j).inner_map_map] at h1
   exact h1
 
+/-- The adjoint of the extension intertwines the operator of the system and that of the box. -/
+theorem adjoint_embedL2_intertwine (hV : IsSelfAdjoint V)
+    (h : ∀ φ, V (embedL2 j φ) = embedL2 j (W φ)) (ψ : ℓ²(X, ℂ)) :
+    ContinuousLinearMap.adjoint (embedL2 j).toContinuousLinearMap (V ψ) =
+      W (ContinuousLinearMap.adjoint (embedL2 j).toContinuousLinearMap ψ) := by
+  refine ext_inner_left ℂ fun χ ↦ ?_
+  have hV' := ContinuousLinearMap.isSelfAdjoint_iff_isSymmetric.1 hV (embedL2 j χ) ψ
+  have hW' := ContinuousLinearMap.isSelfAdjoint_iff_isSymmetric.1 (isSelfAdjoint_of_embedL2 hV h) χ
+    (ContinuousLinearMap.adjoint (embedL2 j).toContinuousLinearMap ψ)
+  rw [ContinuousLinearMap.adjoint_inner_right]
+  refine Eq.trans hV'.symm (Eq.trans ?_ hW')
+  rw [ContinuousLinearMap.adjoint_inner_right]
+  exact congrArg (fun v ↦ (inner ℂ v ψ : ℂ)) (h χ)
+
 /-- It commutes with an operator that maps the extended states as an operator of the box that
 commutes with `R`. -/
-theorem commute_extendProj (hV : IsSelfAdjoint V) (hW : IsSelfAdjoint W) (hRW : Commute R W)
+theorem commute_extendProj (hV : IsSelfAdjoint V) (hRW : Commute R W)
     (h : ∀ φ, V (embedL2 j φ) = embedL2 j (W φ)) : Commute (extendProj j R) V := by
-  have h1 : ∀ ψ, ContinuousLinearMap.adjoint (embedL2 j).toContinuousLinearMap (V ψ) =
-      W (ContinuousLinearMap.adjoint (embedL2 j).toContinuousLinearMap ψ) := fun ψ ↦ by
-    refine ext_inner_left ℂ fun χ ↦ ?_
-    have hV' := ContinuousLinearMap.isSelfAdjoint_iff_isSymmetric.1 hV (embedL2 j χ) ψ
-    have hW' := ContinuousLinearMap.isSelfAdjoint_iff_isSymmetric.1 hW χ
-      (ContinuousLinearMap.adjoint (embedL2 j).toContinuousLinearMap ψ)
-    rw [ContinuousLinearMap.adjoint_inner_right]
-    refine Eq.trans hV'.symm (Eq.trans ?_ hW')
-    rw [ContinuousLinearMap.adjoint_inner_right]
-    exact congrArg (fun v ↦ (inner ℂ v ψ : ℂ)) (h χ)
   refine ContinuousLinearMap.ext fun ψ ↦ ?_
   change extendProj j R (V ψ) = V (extendProj j R ψ)
-  rw [extendProj_apply, extendProj_apply, h1, h]
+  rw [extendProj_apply, extendProj_apply, adjoint_embedL2_intertwine hV h, h]
   exact congrArg _ (DFunLike.congr_fun hRW.eq _)
 
 /-- **The gap of a sector passes from one system to another** that contains the same box, for the

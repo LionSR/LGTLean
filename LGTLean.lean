@@ -864,6 +864,7 @@ import LGTLean.Examples.QKogutSusskindGap
 import LGTLean.Examples.QKogutSusskindLimit
 import LGTLean.Examples.QKogutSusskindRate
 import LGTLean.Examples.QuantumLinkFlip
+import LGTLean.Examples.QuarkBandSpectrum
 import LGTLean.Examples.QuarkEnergyBridge
 import LGTLean.Examples.QuarkHoleEnergies
 import LGTLean.Examples.QuarkLimitState
@@ -4120,6 +4121,7 @@ import LGTLean.Net.UnitaryEquivalence
 import LGTLean.Net.UnitaryTransport
 import LGTLean.Net.UpdateSchedule
 import LGTLean.Net.VacuumLimit
+import LGTLean.Net.VacuumLimitFullSpectrum
 import LGTLean.Net.VacuumLimitSpectrum
 import LGTLean.Net.VacuumPenalty
 import LGTLean.Net.ValenceBondCubic
@@ -4516,6 +4518,7 @@ import LGTLean.Reduction.BandSeparation
 import LGTLean.Reduction.BandSpan
 import LGTLean.Reduction.BandSubspaceMinimum
 import LGTLean.Reduction.BandTorusSeparation
+import LGTLean.Reduction.BandTransfer
 import LGTLean.Reduction.BlochAtoms
 import LGTLean.Reduction.BlochBasis
 import LGTLean.Reduction.BlochComponent
