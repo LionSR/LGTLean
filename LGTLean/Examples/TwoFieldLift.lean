@@ -16,7 +16,8 @@ For a finite group `G` on the `L × L` torus, `L = 2 ℓ`, a history of events
 gauge transformations at the vertices, and marks. Write the links as `u_e = φ_x⁻¹ g_e φ_y`
 (`LGT.MatterCells.dress`), with `φ = 1` at the beginning. A gauge transformation at a vertex changes
 `φ` there, and a renewal changes `g_e`. So the history gives a path of the links `g` and the matter
-variables `φ` in which every variable changes alone (`LGT.MatterCells.liftStep`).
+variables `φ` in which every variable changes alone (`LGT.MatterCells.liftStep`,
+`LGT.MatterCells.eventPath`).
 
 * `LGT.MatterCells.sum_step`: the weights of the steps from one configuration to another one add up
   to the product of the factors of the variables and of the constraints.
@@ -90,6 +91,11 @@ theorem dress_liftStep (s : Step ((ZMod L × ZMod L) × Bool) (ZMod L × ZMod L)
   cases s.2.1 e with
   | none => simp only [liftLink, Option.elim_none, liftVertex, Option.getD_none]; group
   | some y => simp only [liftLink, Option.elim_some, Option.getD_some]; group
+
+/-- **The path of the links and the matter variables** of a history of events. -/
+abbrev eventPath {n : ℕ}
+    (h : History ((ZMod L × ZMod L) × Bool) (ZMod L × ZMod L) (Con L) G G n) :
+    ℕ → Var L → G := EventHistory.path bare liftStep h
 
 theorem sat_iff_dress (c : Con L) (U : Var L → G) :
     Sat c U ↔ twoFieldSat (squareTorus L) (squareTorusPlaquettes L) c (dress U) := by
@@ -342,10 +348,6 @@ section Closed
 variable {G : Type*} [Group G] [Fintype G] [DecidableEq G] {ℓ m r n : ℕ} [NeZero ℓ] [NeZero m]
   [NeZero r]
 
-/-- **The path of the links and the matter variables** of a history of events. -/
-def liftPath (h : History ((ZMod (2 * ℓ) × ZMod (2 * ℓ)) × Bool) (ZMod (2 * ℓ) × ZMod (2 * ℓ))
-    (Con (2 * ℓ)) G G n) : ℕ → Var (2 * ℓ) → G := path bare liftStep h
-
 /-- The weight of a closed history as a product of matrix elements. -/
 theorem prod_expKernel (x y b n : ℝ) (s : ZMod (2 * m * r) → Var (2 * ℓ) → G) :
     ∏ t, expKernel x y b n (s t) (s (t + 1)) =
@@ -368,7 +370,7 @@ theorem sum_weight_le_closed {δ a b J h : ℝ} (hδ : 0 ≤ δ) (ha : 0 ≤ a) 
           (twoFieldSat (squareTorus (2 * ℓ)) (squareTorusPlaquettes (2 * ℓ)))
           (((twoFieldRates G (ZMod (2 * ℓ) × ZMod (2 * ℓ)) ((ZMod (2 * ℓ) × ZMod (2 * ℓ)) × Bool)
             (ZMod (2 * ℓ) × ZMod (2 * ℓ)) a b J h).factors δ).toFactors n) x *
-              Φ (fun T ↦ liftPath x T) ≤
+              Φ (fun T ↦ eventPath x T) ≤
       ∑ g : LongHist G ℓ m r, circleWeight (δ * (a * (Fintype.card G : ℝ)⁻¹))
         (δ * (J * (Fintype.card G : ℝ)⁻¹)) (Real.exp (δ * b / 2)) (Real.exp (δ * h / 4)) g *
           Φ (fun T ↦ conf g ((T : ℕ) : ZMod (2 * m * r))) := by
