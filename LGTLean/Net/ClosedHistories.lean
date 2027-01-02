@@ -170,9 +170,9 @@ theorem isBadCellAt_toPath (𝒮 : System I ℓ bd flat var con kinds x γ) {g :
 open scoped Classical in
 /-- **The weight of the histories for which all cells are bad.** -/
 theorem sum_all_bad_le (𝒮 : System I ℓ bd flat var con kinds x γ) {D ξ : E → ℝ} {M : E → ℕ}
-    {k v : ℕ} {Λ w η z θ : ℝ} (hD : ∀ e, D e = 1 + x e * Fintype.card X)
+    {κ k v : ℕ} {Λ w η z θ : ℝ} (hD : ∀ e, D e = 1 + x e * Fintype.card X)
     (H : RunConstraints.IsControlled bd flat var con kinds (fun U ↦ ∏ p, conFactor flat γ U p) D ξ
-      M k r Λ w η z) (hθ0 : 0 ≤ θ) (hθ1 : θ ≤ 1) (hθ : ∀ e, (D e ^ r)⁻¹ ≤ θ ^ M e)
+      M κ k r Λ w η z) (hθ0 : 0 ≤ θ) (hθ1 : θ ≤ 1) (hθ : ∀ e, (D e ^ r)⁻¹ ≤ θ ^ M e)
     (hv : ∀ y, #(var y) ≤ v) :
     ∑ g : History E X m r, (if ∀ b : SpaceTime I ℓ m,
         IsBad bd flat var con kinds r (space b) (slab g (b none)) then weight flat x γ g else 0) ≤

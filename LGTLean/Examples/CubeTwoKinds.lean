@@ -298,7 +298,7 @@ theorem lower_le_sum (τ : Phase) (hx : 0 ≤ x) (hy : 0 ≤ y) (hβ : 1 ≤ β)
       have h2 : ∀ p, conFactor (squares (2 * ℓ) d).Sat (byType β η) U (.inl p) = β := fun p ↦
         ite_eq_left (by
           have h3 : ∀ e, U (.inl e) = 1 := fun e ↦ hU _ (mem_map_of_mem _ (mem_univ e))
-          simp only [Squares.Sat, Squares.Flat, h3])
+          simp only [Squares.Sat, Squares.flat_iff_mul, h3])
       rw [Fintype.prod_sum_type]
       simp only [h2, prod_const, card_univ, card_squares, conPart]
       rw [← pow_mul, mul_comm (Fintype.card (Plane d))]
@@ -306,8 +306,8 @@ theorem lower_le_sum (τ : Phase) (hx : 0 ≤ x) (hy : 0 ≤ y) (hβ : 1 ≤ β)
     | higgs =>
       have h3 : ∀ u, U u = 1 := fun u ↦ hU u (mem_univ u)
       refine le_of_eq (prod_con_phase (fun p ↦ ?_) fun e ↦ ?_).symm
-      · exact iff_of_true (by simp only [Squares.Flat, h3]) (by simp)
-      · exact iff_of_true (by simp only [Squares.Aligned, h3, one_mul]) rfl
+      · exact iff_of_true (by simp only [Squares.flat_iff_mul, h3]) (by simp)
+      · exact iff_of_true (by simp only [Squares.aligned_iff_mul, h3, one_mul]) rfl
 
 open scoped Classical in
 /-- **Cubes in the phase `τ` are improbable**, if its weight is smaller than that of a phase

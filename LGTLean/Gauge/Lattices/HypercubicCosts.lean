@@ -20,6 +20,9 @@ that for `K ^ 8 ≤ c₀ q`, `0 < μ ≤ a, b, J` and `a, J ≤ K μ`, `h ≥ 0`
 hypotheses of the estimate hold and the cost of a bad cube is at most `v`**, for large tori and
 short steps. The length of the slab does not depend on `q` or `K`.
 
+`LGT.Hypercubic.exists_costsFor`: the same for values that are not in a group, if the part `κ/q` of
+the values that a constraint allows is small.
+
 `LGT.Hypercubic.exists_costs_rate`: **with slabs of the length `T / μ`, `T` a multiple of `log q`,
 the cost is at most `C q ^ (-1 / (6 · 2 ^ d))`**, `C` a number that depends on `d` only.
 
@@ -92,13 +95,13 @@ theorem le_expo (hd : 2 ≤ d) :
     nlinarith
 
 /-- **The hypotheses for given couplings.** -/
-theorem costs_of (hd : 2 ≤ d) (hr : 0 < r) (hq : 0 < q) (hμ : 0 < μ) (ha : μ ≤ a) (hb : μ ≤ b)
-    (hJ : μ ≤ J) (hh : 0 ≤ h) (hτ : 0 < τ) (hra : τ * a ≤ r) (hrJ : τ * J ≤ r) (hε0 : 0 ≤ ε)
+theorem costs_of {κ : ℕ} (hd : 2 ≤ d) (hr : 0 < r) (hq : 0 < q) (hμ : 0 < μ) (ha : μ ≤ a)
+    (hb : μ ≤ b) (hJ : μ ≤ J) (hh : 0 ≤ h) (hτ : 0 < τ) (hra : τ * a ≤ r) (hrJ : τ * J ≤ r) (hε0 : 0 ≤ ε)
     (hε1 : ε ≤ 1) (hz0 : 0 ≤ z) (hz1 : z ≤ 1)
-    (hflat : 1 / q ≤ ((z * ε ^ 2 ^ (d - 1)) ^ 2 / 2 ^ (2 * d + 1)) ^ 4)
-    (haligned : 1 / q ≤ (z * ε ^ 2 ^ (d - 1)) ^ 2 / 2 ^ (2 * d + 1) *
+    (hflat : κ / q ≤ ((z * ε ^ 2 ^ (d - 1)) ^ 2 / 2 ^ (2 * d + 1)) ^ 4)
+    (haligned : κ / q ≤ (z * ε ^ 2 ^ (d - 1)) ^ 2 / 2 ^ (2 * d + 1) *
       ((z * ε ^ 2 ^ d) ^ 2 / 2 ^ (2 * d + 1)) ^ 2) :
-    ∃ A B Λ : ℝ, Costs q d r (τ * a / (r * q)) (τ * J / (r * q)) (Real.exp (τ * b / r))
+    ∃ A B Λ : ℝ, CostsFor κ q d r (τ * a / (r * q)) (τ * J / (r * q)) (Real.exp (τ * b / r))
       (Real.exp (τ * h / (r * linkDegree d))) A B Λ (Real.exp (τ * μ / (expo d * r))) ε z
       (Real.exp (-(τ * μ / expo d))) ((z * ε ^ 2 ^ (d - 1)) ^ 2 / 2 ^ (2 * d + 1))
       ((z * ε ^ 2 ^ d) ^ 2 / 2 ^ (2 * d + 1)) ∧
@@ -207,11 +210,11 @@ def payment (d : ℕ) (z ε : ℝ) : ℝ :=
 
 /-- **The cost of a bad cube** for slabs of the length `T / μ`, if `1/q` is small enough for the
 cost `ε` of a cube next to a bound run. -/
-theorem costs_le (hd : 2 ≤ d) {K T ε : ℝ} (hT : 0 < T) (hε0 : 0 < ε) (hε1 : ε ≤ 1) {q : ℕ}
-    (hq : 0 < q) (hqc : 1 / (q : ℝ) ≤ payment d (placeCost d K T) ε) {μ a b J h : ℝ} (hμ : 0 < μ)
+theorem costs_le (hd : 2 ≤ d) {K T ε : ℝ} (hT : 0 < T) (hε0 : 0 < ε) (hε1 : ε ≤ 1) {κ q : ℕ}
+    (hq : 0 < q) (hqc : κ / (q : ℝ) ≤ payment d (placeCost d K T) ε) {μ a b J h : ℝ} (hμ : 0 < μ)
     (ha : μ ≤ a) (hb : μ ≤ b) (hJ : μ ≤ J) (haK : a ≤ K * μ) (hJK : J ≤ K * μ) (hh : 0 ≤ h) :
     ∀ᶠ ℓ : ℕ in atTop, ∀ᶠ r : ℕ in atTop, ∃ A B Λ w ε' z θ ξl ξv : ℝ,
-      Costs q d r (T / μ * a / (r * q)) (T / μ * J / (r * q)) (Real.exp (T / μ * b / r))
+      CostsFor κ q d r (T / μ * a / (r * q)) (T / μ * J / (r * q)) (Real.exp (T / μ * b / r))
         (Real.exp (T / μ * h / (r * linkDegree d))) A B Λ w ε' z θ ξl ξv ∧
       (Λ = Real.exp (T / μ * b / r) * B ^ 4 ∨ Λ = A ^ 4 * B ^ 4 ∨
         Λ = Real.exp (T / μ * b / r) * Real.exp (T / μ * h / (r * linkDegree d)) ^ 4) ∧
@@ -306,13 +309,14 @@ theorem payment_div_le (d : ℕ) {K T ε : ℝ} (hK : 1 ≤ K) (hT : 0 < T) (hε
     exact div_le_div_of_nonneg_left (by positivity) (by positivity)
       (pow_le_pow_right₀ hK (by norm_num))
 
-/-- **The cost of a bad cube is small** for groups of large order. See the module docstring. -/
-theorem exists_costs (hd : 2 ≤ d) {v : ℝ} (hv : 0 < v) (T₀ : ℝ) :
+/-- **The cost of a bad cube is small** if the part `κ/q` of the values that a constraint allows is
+small, for any number `q` of values. -/
+theorem exists_costsFor (hd : 2 ≤ d) {v : ℝ} (hv : 0 < v) (T₀ : ℝ) :
     ∃ T : ℝ, 0 < T ∧ T₀ ≤ T ∧ ∃ c₀ : ℝ, 0 < c₀ ∧
-    ∀ (q : ℕ) (K : ℝ), 0 < q → 1 ≤ K → K ^ 8 ≤ c₀ * q → ∀ {μ a b J h : ℝ},
+    ∀ (κ q : ℕ) (K : ℝ), 0 < q → 1 ≤ K → κ * K ^ 8 ≤ c₀ * q → ∀ {μ a b J h : ℝ},
       0 < μ → μ ≤ a → μ ≤ b → μ ≤ J → a ≤ K * μ → J ≤ K * μ →
       0 ≤ h → ∀ᶠ ℓ : ℕ in atTop, ∀ᶠ r : ℕ in atTop, ∃ A B Λ w ε z θ ξl ξv : ℝ,
-        Costs q d r (T / μ * a / (r * q)) (T / μ * J / (r * q)) (Real.exp (T / μ * b / r))
+        CostsFor κ q d r (T / μ * a / (r * q)) (T / μ * J / (r * q)) (Real.exp (T / μ * b / r))
           (Real.exp (T / μ * h / (r * linkDegree d))) A B Λ w ε z θ ξl ξv ∧
         (Λ = Real.exp (T / μ * b / r) * B ^ 4 ∨ Λ = A ^ 4 * B ^ 4 ∨
           Λ = Real.exp (T / μ * b / r) * Real.exp (T / μ * h / (r * linkDegree d)) ^ 4) ∧
@@ -337,11 +341,11 @@ theorem exists_costs (hd : 2 ≤ d) {v : ℝ} (hv : 0 < v) (T₀ : ℝ) :
   have hz0 := placeCost_pos d 1 hT1
   set c := payment d (placeCost d 1 T) ε with hc
   have hc0 : 0 < c := lt_min (by positivity) (by positivity)
-  refine ⟨T, hT1, hT₀, c, hc0, fun q K hq0 hK hKq μ a b J h hμ ha hb hJ haK hJK hh ↦ ?_⟩
+  refine ⟨T, hT1, hT₀, c, hc0, fun κ q K hq0 hK hKq μ a b J h hμ ha hb hJ haK hJK hh ↦ ?_⟩
   have hq1 : (0 : ℝ) < q := Nat.cast_pos.2 hq0
-  have hqc : 1 / (q : ℝ) ≤ payment d (placeCost d K T) ε := by
+  have hqc : κ / (q : ℝ) ≤ payment d (placeCost d K T) ε := by
     refine le_trans ?_ (payment_div_le d hK hT1 hε0.le)
-    rw [div_le_div_iff₀ hq1 (by positivity), one_mul]
+    rw [div_le_div_iff₀ hq1 (by positivity)]
     exact hKq
   filter_upwards [costs_le hd hT1 hε0 (min_le_left _ _) hq0 hqc hμ ha hb hJ haK hJK hh] with ℓ h1
   filter_upwards [h1] with r ⟨A, B, Λ, w, ε', z, θ, ξl, ξv, H, hΛ, h2⟩
@@ -349,6 +353,20 @@ theorem exists_costs (hd : 2 ≤ d) {v : ℝ} (hv : 0 < v) (T₀ : ℝ) :
   calc _ ≤ 2 * Real.exp 1 * (s₀ + s₀) := mul_le_mul_of_nonneg_left
         (add_le_add (min_le_right _ _) hT) (by positivity)
     _ = v := by rw [hs₀]; field_simp; ring
+
+/-- **The cost of a bad cube is small** for groups of large order. See the module docstring. -/
+theorem exists_costs (hd : 2 ≤ d) {v : ℝ} (hv : 0 < v) (T₀ : ℝ) :
+    ∃ T : ℝ, 0 < T ∧ T₀ ≤ T ∧ ∃ c₀ : ℝ, 0 < c₀ ∧
+    ∀ (q : ℕ) (K : ℝ), 0 < q → 1 ≤ K → K ^ 8 ≤ c₀ * q → ∀ {μ a b J h : ℝ},
+      0 < μ → μ ≤ a → μ ≤ b → μ ≤ J → a ≤ K * μ → J ≤ K * μ →
+      0 ≤ h → ∀ᶠ ℓ : ℕ in atTop, ∀ᶠ r : ℕ in atTop, ∃ A B Λ w ε z θ ξl ξv : ℝ,
+        Costs q d r (T / μ * a / (r * q)) (T / μ * J / (r * q)) (Real.exp (T / μ * b / r))
+          (Real.exp (T / μ * h / (r * linkDegree d))) A B Λ w ε z θ ξl ξv ∧
+        (Λ = Real.exp (T / μ * b / r) * B ^ 4 ∨ Λ = A ^ 4 * B ^ 4 ∨
+          Λ = Real.exp (T / μ * b / r) * Real.exp (T / μ * h / (r * linkDegree d)) ^ 4) ∧
+        badCost q d ℓ r (T / μ * a / (r * q)) (T / μ * J / (r * q)) w ε z θ ≤ v := by
+  obtain ⟨T, hT, hT₀, c₀, hc₀, H⟩ := exists_costsFor hd hv T₀
+  exact ⟨T, hT, hT₀, c₀, hc₀, fun q K hq hK hKq ↦ H 1 q K hq hK (by rwa [Nat.cast_one, one_mul])⟩
 
 /-- The condition on `q = X ^ 12`, with `z = 1 / y` and `ε ^ (2 ^ (d - 1)) = 1 / X`. -/
 theorem le_payment (hd : 2 ≤ d) {X y ε : ℝ} (hX : 1 ≤ X) (hy : 1 ≤ y)
@@ -452,8 +470,8 @@ theorem exists_costs_rate (hd : 2 ≤ d) (K : ℝ) : ∃ C : ℝ, 0 < C ∧ ∃ 
     rw [hκ, costExponent, hn]
     field_simp
     norm_num
-  have hqc : 1 / (q : ℝ) ≤ payment d (placeCost d K T) ε := by
-    rw [hz]
+  have hqc : ((1 : ℕ) : ℝ) / (q : ℝ) ≤ payment d (placeCost d K T) ε := by
+    rw [hz, Nat.cast_one]
     have h1 : (q : ℝ) = ((q : ℝ) ^ (1 / 12 : ℝ)) ^ 12 := by
       rw [← Real.rpow_natCast, ← Real.rpow_mul hq0.le]
       norm_num

@@ -313,7 +313,8 @@ theorem exists_offBound {d : ℕ} (hd : 2 ≤ d) {t : ℝ} (ht : 0 < t) (ht1 : t
     rw [← Real.exp_natCast_mul]
     congr 1
     field_simp
-  have hbad := fun S ↦ sum_bad_le (G := G) (ℓ := ℓ) (m := m) hd H hΛ S
+  have hbad := fun S ↦ sum_bad_le (G := G) (ℓ := ℓ) (m := m)
+    (SquareValues.isBounded_group G) hd H hΛ S
   rw [hη] at hbad
   have h0 : 0 ≤ badCost (Fintype.card G) d m r (T / μ * a / (r * Fintype.card G))
       (T / μ * J / (r * Fintype.card G)) w ε z θ := by

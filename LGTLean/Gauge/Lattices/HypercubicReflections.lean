@@ -57,9 +57,10 @@ def flipSquare (p : Square L d) : Square L d :=
 def flipVar : Link L d ⊕ (Fin d → ZMod L) → Link L d ⊕ (Fin d → ZMod L) :=
   Sum.map (flipLink μ c) (flipVertex μ c)
 
-/-- The reflection of the values: a link that is reversed is inverted. -/
-def flipValue {G : Type*} [Group G] : Link L d ⊕ (Fin d → ZMod L) → G → G :=
-  Sum.elim (fun e a ↦ if e.2 = μ then a⁻¹ else a) fun _ a ↦ a
+/-- The reflection of the values: a link that is reversed has the reversed value, in a group the
+inverse one. -/
+def flipValue {G : Type*} [SquareValues G] : Link L d ⊕ (Fin d → ZMod L) → G → G :=
+  Sum.elim (fun e a ↦ if e.2 = μ then SquareValues.rev a else a) fun _ a ↦ a
 
 /-- The reflection of the constraints. -/
 def flipCon : Square L d ⊕ Link L d → Square L d ⊕ Link L d :=
@@ -260,14 +261,15 @@ theorem flipLink_ends (e : Link (2 * ℓ) d) :
         flipVertex μ c (e.1 + unit (2 * ℓ) e.2)
       rw [if_neg h, flipVertex, flip_add_unit_of_ne _ _ _ h]
 
-variable {G : Type*} [Group G]
+variable {G : Type*} [SquareValues G]
 
 /-- The configuration after the reflection, at a reflected link. -/
 theorem act_flipLink (U : Link (2 * ℓ) d ⊕ (Fin d → ZMod (2 * ℓ)) → G) (e : Link (2 * ℓ) d) :
     act (flipVar μ c) (flipValue μ) U (.inl (flipLink μ c e)) =
-      if e.2 = μ then (U (.inl e))⁻¹ else U (.inl e) := by
-  change (if (flipLink μ c e).2 = μ then (U (.inl (flipLink μ c (flipLink μ c e))))⁻¹
-    else U (.inl (flipLink μ c (flipLink μ c e)))) = _
+      if e.2 = μ then SquareValues.rev (U (.inl e)) else U (.inl e) := by
+  change (if (flipLink μ c e).2 = μ then
+    SquareValues.rev (U (.inl (flipLink μ c (flipLink μ c e))))
+      else U (.inl (flipLink μ c (flipLink μ c e)))) = _
   rw [flipLink_flipLink]
   rfl
 
@@ -295,9 +297,9 @@ theorem flat_flip (p : Square (2 * ℓ) d) (U : Link (2 * ℓ) d ⊕ (Fin d → 
     have k3 := key 3
     rw [flipLink_link_first h1] at k0 k1 k2 k3
     simp only [hd, h1, h2, ite_true, ite_false] at k0 k1 k2 k3
-    change _ * _ = _ * _ ↔ _ * _ = _ * _
-    erw [k0, k3, k1, k2]
-    rw [inv_mul_eq_iff_eq_mul, ← mul_assoc, eq_mul_inv_iff_mul_eq, eq_comm]
+    change SquareValues.flat _ _ _ _ ↔ SquareValues.flat _ _ _ _
+    erw [k0, k3, k2, k1]
+    exact SquareValues.flat_first _ _ _ _
   by_cases h2 : p.2.val.2 = μ
   · have k0 := key 0
     have k1 := key 1
@@ -305,9 +307,9 @@ theorem flat_flip (p : Square (2 * ℓ) d) (U : Link (2 * ℓ) d ⊕ (Fin d → 
     have k3 := key 3
     rw [flipLink_link_second h2] at k0 k1 k2 k3
     simp only [hd, h1, h2, ite_true, ite_false] at k0 k1 k2 k3
-    change _ * _ = _ * _ ↔ _ * _ = _ * _
-    erw [k2, k1, k3, k0]
-    rw [mul_inv_eq_iff_eq_mul, mul_assoc, eq_inv_mul_iff_mul_eq, eq_comm]
+    change SquareValues.flat _ _ _ _ ↔ SquareValues.flat _ _ _ _
+    erw [k2, k1, k0, k3]
+    exact SquareValues.flat_second _ _ _ _
   · have k : ∀ i, act (flipVar μ c) (flipValue μ) U
         (.inl ((squares (2 * ℓ) d).link (flipSquare μ c p) i)) =
           U (.inl ((squares (2 * ℓ) d).link p i)) := fun i ↦ by
@@ -322,7 +324,7 @@ theorem aligned_flip (e : Link (2 * ℓ) d) (U : Link (2 * ℓ) d ⊕ (Fin d →
       (squares (2 * ℓ) d).Aligned e U := by
   rw [Squares.Aligned, Squares.Aligned, act_flipLink]
   rcases flipLink_ends (μ := μ) (c := c) e with ⟨h, h1, h2⟩ | ⟨h, h1, h2⟩
-  · rw [if_pos h, h1, h2, act_flipVertex, act_flipVertex, inv_mul_eq_iff_eq_mul, eq_comm]
+  · rw [if_pos h, h1, h2, act_flipVertex, act_flipVertex, SquareValues.aligned_rev]
   · rw [if_neg h, h1, h2, act_flipVertex, act_flipVertex]
 
 /-! ### The system -/
@@ -400,8 +402,10 @@ def reflection (hd : 2 ≤ d) (μ : Fin d) (c : ZMod (2 * ℓ)) :
   cell_cell := flipCube_flipCube
   value_value x a := by
     rcases x with e | z
-    · change (if e.2 = μ then (if e.2 = μ then a⁻¹ else a)⁻¹ else if e.2 = μ then a⁻¹ else a) = a
-      split_ifs <;> simp
+    · change (if e.2 = μ then SquareValues.rev (if e.2 = μ then SquareValues.rev a else a)
+        else if e.2 = μ then SquareValues.rev a else a) = a
+      split_ifs
+      exacts [SquareValues.rev_rev a, rfl]
     · rfl
   var_mem _ _ h := flipVar_mem h
   con_mem _ k h := by
@@ -456,7 +460,7 @@ def system (ℓ : ℕ) [NeZero ℓ] (hd : 2 ≤ d) {x y β η : ℝ} (hx : 0 ≤
       refine ⟨congrArg Sum.inl (Prod.ext ?_ rfl), fun a ↦ ?_⟩
       · change flip μ (if e.2 = μ then 2 * c + 1 else 2 * (c + 1)) e.1 = e.1
         rw [if_neg h3, h4]
-      · change (if e.2 = μ then a⁻¹ else a) = a
+      · change (if e.2 = μ then SquareValues.rev a else a) = a
         rw [if_neg h3]
     · exact ⟨congrArg Sum.inr (flip_eq_self (inr_mem_var.1 h μ) (inr_mem_var.1 h' μ) hb hb'),
         fun _ ↦ rfl⟩

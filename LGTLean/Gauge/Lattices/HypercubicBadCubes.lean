@@ -37,8 +37,8 @@ namespace LGT.Hypercubic
 
 open ReflectedCells
 
-variable {G : Type*} [Group G] [Fintype G] [DecidableEq G] {d ℓ m r : ℕ} [NeZero ℓ] [NeZero m]
-  [NeZero r]
+variable {G : Type*} [SquareValues G] [Fintype G] [DecidableEq G] {κ d ℓ m r : ℕ} [NeZero ℓ]
+  [NeZero m] [NeZero r]
 
 /-- The number of the plaquettes at a link. -/
 def linkDegree (d : ℕ) : ℕ := 2 * (d - 1)
@@ -46,8 +46,9 @@ def linkDegree (d : ℕ) : ℕ := 2 * (d - 1)
 /-- The number of the plaquettes at a vertex. -/
 def vertexDegree (d : ℕ) : ℕ := 2 * (d * (d - 1))
 
-/-- **The parameters of the estimate of bad cubes.** -/
-structure Costs (q : ℝ) (d r : ℕ) (x y β η A B Λ w ε z θ ξl ξv : ℝ) : Prop where
+/-- **The parameters of the estimate of bad cubes**, for values of which each constraint allows at
+most `κ`. -/
+structure CostsFor (κ : ℕ) (q : ℝ) (d r : ℕ) (x y β η A B Λ w ε z θ ξl ξv : ℝ) : Prop where
   x_nonneg : 0 ≤ x
   y_nonneg : 0 ≤ y
   one_le_β : 1 ≤ β
@@ -71,16 +72,21 @@ structure Costs (q : ℝ) (d r : ℕ) (x y β η A B Λ w ε z θ ξl ξv : ℝ)
   ξv_nonneg : 0 ≤ ξv
   ξv_le : ξv ≤ 1
   /-- A flat plaquette pays for its four links. -/
-  flat_pays : 1 / q ≤ ξl ^ 4
+  flat_pays : κ / q ≤ ξl ^ 4
   /-- An aligned link pays for the link and its two ends. -/
-  aligned_pays : 1 / q ≤ ξl * ξv ^ 2
-  return_pays : 1 / q ≤ ξv ^ 2
+  aligned_pays : κ / q ≤ ξl * ξv ^ 2
+  return_pays : κ / q ≤ ξv ^ 2
   cost_link : 2 ^ (2 * d + 1) * ξl ≤ (z * ε ^ 2 ^ (d - 1)) ^ 2
   cost_vertex : 2 ^ (2 * d + 1) * ξv ≤ (z * ε ^ 2 ^ d) ^ 2
   θ_nonneg : 0 ≤ θ
   θ_le : θ ≤ 1
   θ_link : ((1 + x * q) ^ r)⁻¹ ≤ θ ^ 2 ^ (d - 1)
   θ_vertex : ((1 + y * q) ^ r)⁻¹ ≤ θ ^ 2 ^ d
+
+/-- The parameters for the values in a group, where a constraint determines each of its
+variables. -/
+abbrev Costs (q : ℝ) (d r : ℕ) (x y β η A B Λ w ε z θ ξl ξv : ℝ) : Prop :=
+  CostsFor 1 q d r x y β η A B Λ w ε z θ ξl ξv
 
 open scoped Classical in
 /-- The number of the constraints at a variable. -/
@@ -130,14 +136,14 @@ theorem prod_conFactor (β η : ℝ) (U : Link (2 * ℓ) d ⊕ (Fin d → ZMod (
 
 variable {x y β η A B Λ w ε z θ ξl ξv : ℝ}
 
-theorem isControlled (hd : 2 ≤ d)
-    (H : Costs (Fintype.card G) d r x y β η A B Λ w ε z θ ξl ξv) :
+theorem isControlled (hG : SquareValues.IsBounded G κ) (hd : 2 ≤ d)
+    (H : CostsFor κ (Fintype.card G) d r x y β η A B Λ w ε z θ ξl ξv) :
     RunConstraints.IsControlled (squares (2 * ℓ) d).bd (squares (2 * ℓ) d).Sat
       (cubes (2 * ℓ) hd).var (cubes (2 * ℓ) hd).con (cubes (2 * ℓ) hd).kinds
       (fun U : Link (2 * ℓ) d ⊕ (Fin d → ZMod (2 * ℓ)) → G ↦
         ∏ k, conFactor (squares (2 * ℓ) d).Sat (byType β (η ^ linkDegree d)) U k)
       (byType (1 + x * Fintype.card G) (1 + y * Fintype.card G)) (byType ξl ξv)
-      (multiplicity (2 * ℓ) d) (2 * d) r (Λ ^ Fintype.card (Square (2 * ℓ) d)) w ε z where
+      (multiplicity (2 * ℓ) d) κ (2 * d) r (Λ ^ Fintype.card (Square (2 * ℓ) d)) w ε z where
   steps_pos := NeZero.pos r
   one_le_D u := by
     have hx := H.x_nonneg
@@ -175,7 +181,8 @@ theorem isControlled (hd : 2 ≤ d)
     · exact H.return_pays
   cost u := by rcases u with e | v; exacts [H.cost_link, H.cost_vertex]
   congr := (squares (2 * ℓ) d).sat_congr
-  unique k u hu U a a' := (squares (2 * ℓ) d).sat_unique k u hu U a a'
+  one_le_card := hG.one_le
+  card_values k u hu U := by convert (squares (2 * ℓ) d).card_sat_le hG k u hu U
   con_subset := (cubes (2 * ℓ) hd).bd_subset
   weight_nonneg U := by
     have h1 := H.one_le_β
@@ -208,7 +215,7 @@ def histWeight (x y β η : ℝ) (g : Hist G d ℓ m r) : ℝ :=
 
 open scoped Classical in
 /-- **The best of the three phases is a lower bound** for the total weight. -/
-theorem le_sum_histWeight (H : Costs (Fintype.card G) d r x y β η A B Λ w ε z θ ξl ξv)
+theorem le_sum_histWeight (H : CostsFor κ (Fintype.card G) d r x y β η A B Λ w ε z θ ξl ξv)
     (hΛ : Λ = β * B ^ 4 ∨ Λ = A ^ 4 * B ^ 4 ∨ Λ = β * η ^ 4) :
     (Λ ^ Fintype.card (Square (2 * ℓ) d)) ^ (2 * m * r) ≤
       ∑ g : Hist G d ℓ m r, histWeight x y β (η ^ linkDegree d) g := by
@@ -231,7 +238,8 @@ theorem le_sum_histWeight (H : Costs (Fintype.card G) d r x y β η A B Λ w ε 
     rfl
   rcases hΛ with rfl | rfl | rfl
   · -- the links are constant
-    refine le_trans (le_of_eq ?_) (le_sum_weight hx hγ (univ.map Embedding.inl) (fun _ ↦ 1)
+    refine le_trans (le_of_eq ?_) (le_sum_weight hx hγ (univ.map Embedding.inl)
+      (fun _ ↦ SquareValues.one)
       (w₀ := β ^ Fintype.card (Square (2 * ℓ) d)) (by positivity) fun U hU ↦ ?_)
     · have h1 : ((univ : Finset (Link (2 * ℓ) d)).map
           (Embedding.inl (β := Fin d → ZMod (2 * ℓ))))ᶜ = univ.map Embedding.inr := by
@@ -242,14 +250,16 @@ theorem le_sum_histWeight (H : Costs (Fintype.card G) d r x y β η A B Λ w ε 
       rw [hv, mul_pow]
     · rw [prod_conFactor, Squares.weight]
       have h1 : ∀ p, (squares (2 * ℓ) d).Flat p U := fun p ↦ by
-        have h2 : ∀ e, U (.inl e) = 1 := fun e ↦ hU _ (mem_map_of_mem _ (mem_univ e))
+        have h2 : ∀ e, U (.inl e) = SquareValues.one := fun e ↦ hU _ (mem_map_of_mem _ (mem_univ e))
         simp only [Squares.Flat, h2]
+        exact SquareValues.flat_one
       refine le_trans (le_of_eq ?_) (le_mul_of_one_le_right (prod_nonneg fun p _ ↦ ?_)
         (one_le_prod₀ fun e _ ↦ hone (one_le_pow₀ hη)))
       · rw [prod_congr rfl fun p _ ↦ if_pos (h1 p), prod_const, card_univ]
       · exact zero_le_one.trans (hone hβ)
   · -- all variables are free
-    refine le_trans (le_of_eq ?_) (le_sum_weight hx hγ ∅ (fun _ ↦ 1) (w₀ := 1) zero_le_one
+    refine le_trans (le_of_eq ?_) (le_sum_weight hx hγ ∅
+      (fun _ ↦ SquareValues.one) (w₀ := 1) zero_le_one
       fun U _ ↦ ?_)
     · rw [compl_empty, Fintype.prod_sum_type]
       simp only [byType, Sum.elim_inl, Sum.elim_inr]
@@ -258,13 +268,17 @@ theorem le_sum_histWeight (H : Costs (Fintype.card G) d r x y β η A B Λ w ε 
       exact one_le_mul_of_one_le_of_one_le (one_le_prod₀ fun p _ ↦ hone hβ)
         (one_le_prod₀ fun e _ ↦ hone (one_le_pow₀ hη))
   · -- all variables are constant
-    refine le_trans (le_of_eq ?_) (le_sum_weight hx hγ univ (fun _ ↦ 1)
+    refine le_trans (le_of_eq ?_) (le_sum_weight hx hγ univ (fun _ ↦ SquareValues.one)
       (w₀ := (β * η ^ 4) ^ Fintype.card (Square (2 * ℓ) d)) (by positivity) fun U hU ↦ ?_)
     · rw [compl_univ, prod_empty, mul_one]
-    · have h2 : ∀ u, U u = 1 := fun u ↦ hU u (mem_univ u)
+    · have h2 : ∀ u, U u = SquareValues.one := fun u ↦ hU u (mem_univ u)
       rw [prod_conFactor, Squares.weight,
-        prod_congr rfl fun p _ ↦ if_pos (by simp only [Squares.Flat, h2]),
-        prod_congr rfl fun e _ ↦ if_pos (by simp only [Squares.Aligned, h2, one_mul])]
+        prod_congr rfl fun p _ ↦ if_pos (by
+          simp only [Squares.Flat, h2]
+          exact SquareValues.flat_one),
+        prod_congr rfl fun e _ ↦ if_pos (by
+          simp only [Squares.Aligned, h2]
+          exact SquareValues.aligned_one)]
       rw [prod_const, prod_const, card_univ, card_univ, mul_pow, ← pow_mul, ← pow_mul, hQ.card_link]
       rfl
 
@@ -279,7 +293,7 @@ def badCost (q : ℝ) (d m r : ℕ) (x y w ε z θ : ℝ) : ℝ :=
     (ε + (w ^ r)⁻¹ + cubeSize d * θ)
 
 /-- The values at the beginning and the choice of the places of the bound runs. -/
-theorem prod_growth_le (H : Costs (Fintype.card G) d r x y β η A B Λ w ε z θ ξl ξv) :
+theorem prod_growth_le (H : CostsFor κ (Fintype.card G) d r x y β η A B Λ w ε z θ ξl ξv) :
     ∏ u : Link (2 * ℓ) d ⊕ (Fin d → ZMod (2 * ℓ)), (2 * (Fintype.card G : ℝ) *
       (1 + 2 * (byType (1 + x * Fintype.card G) (1 + y * Fintype.card G) u - 1) * z) ^
         (2 * m * r)) ≤
@@ -343,7 +357,8 @@ theorem prod_growth_le (H : Costs (Fintype.card G) d r x y β η A B Λ w ε z �
 open scoped Classical in
 /-- **Bad cubes are improbable**: the part of the histories for which all cubes of a set `S` of
 cubes in the slabs are bad is at most `u ^ #S`, `u` the cost of a bad cube. -/
-theorem sum_bad_le (hd : 2 ≤ d) (H : Costs (Fintype.card G) d r x y β η A B Λ w ε z θ ξl ξv)
+theorem sum_bad_le (hG : SquareValues.IsBounded G κ) (hd : 2 ≤ d)
+    (H : CostsFor κ (Fintype.card G) d r x y β η A B Λ w ε z θ ξl ξv)
     (hΛ : Λ = β * B ^ 4 ∨ Λ = A ^ 4 * B ^ 4 ∨ Λ = β * η ^ 4)
     (S : Finset (SpaceTime (Fin d) ℓ m)) :
     ∑ g : Hist G d ℓ m r, (if ∀ b ∈ S, IsBad (squares (2 * ℓ) d).bd (squares (2 * ℓ) d).Sat
@@ -369,7 +384,7 @@ theorem sum_bad_le (hd : 2 ≤ d) (H : Costs (Fintype.card G) d r x y β η A B 
   have h1 := sum_all_bad_le (m := m) (system G ℓ hd hx hy (zero_le_one.trans hβ)
     (pow_nonneg (zero_le_one.trans hη) (linkDegree d)))
     (D := byType (1 + x * Fintype.card G) (1 + y * Fintype.card G))
-    (fun u ↦ by rcases u with e | v <;> rfl) (isControlled hd H) H.θ_nonneg H.θ_le
+    (fun u ↦ by rcases u with e | v <;> rfl) (isControlled hG hd H) H.θ_nonneg H.θ_le
     (fun u ↦ by rcases u with e | v; exacts [H.θ_link, H.θ_vertex]) (card_var_le hd)
   refine h1.trans ?_
   have hcard : Fintype.card (SpaceTime (Fin d) ℓ m) = (2 * ℓ) ^ d * (2 * m) := by

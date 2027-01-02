@@ -17,7 +17,12 @@ values in a group `G`; those on the vertices are matter variables. The constrain
 * a plaquette is *flat*: its holonomy is one;
 * a link `e` from `x` to `y` is *aligned*: `U_e U_y = U_x`.
 
-Each of them determines any of its variables (`LGT.Squares.sat_unique`). The *cells* are sets of
+Each of them determines any of its variables. More generally the values are in a set with two such
+conditions and an involution for the reversed links (`LGT.SquareValues`), and each condition allows
+at most `κ` values of each of its variables (`LGT.Squares.card_sat_le`). A group is the case
+`κ = 1`. Another one are finitely many labels for the elements of a compact group, with the
+conditions that the holonomy, or `U_e U_y U_x⁻¹`, is in a set that is invariant under conjugation
+and inversion (`LGTLean/Models/PureGauge/GroupLabels.lean`). In this case a plaquette with four aligned links need not be flat. The *cells* are sets of
 plaquettes that hang together (`LGT.Squares.Cells`), for example single plaquettes or the cubes of a
 lattice. They have three kinds of good states: all links constant and no vertex; nothing constant;
 all links and vertices constant.
@@ -41,6 +46,67 @@ noncomputable section
 
 namespace LGT
 
+/-- **The values of links and matter variables**, with the conditions of a flat plaquette and of an
+aligned link. -/
+class SquareValues (X : Type*) where
+  /-- The plaquette with the values `a` from corner 0 to 1, `b` from 1 to 2, `c` from 3 to 2 and `d`
+  from 0 to 3 is flat. -/
+  flat : X → X → X → X → Prop
+  /-- The link with the value `a` and the matter variables `x` at its beginning and `y` at its end
+  is aligned. -/
+  aligned : X → X → X → Prop
+  /-- The value of a reversed link. -/
+  rev : X → X
+  /-- A value with which all conditions hold. -/
+  one : X
+  rev_rev : ∀ a, rev (rev a) = a
+  flat_first : ∀ a b c d, flat (rev a) d (rev c) b ↔ flat a b c d
+  flat_second : ∀ a b c d, flat c (rev b) a (rev d) ↔ flat a b c d
+  aligned_rev : ∀ a x y, aligned (rev a) y x ↔ aligned a x y
+  flat_one : flat one one one one
+  aligned_one : aligned one one one
+
+instance (priority := 50) SquareValues.nonempty (X : Type*) [SquareValues X] : Nonempty X :=
+  ⟨SquareValues.one⟩
+
+/-- **The values in a group**: the holonomy is one, or `a y = x`. -/
+instance (priority := 100) Group.squareValues (G : Type*) [Group G] : SquareValues G where
+  flat a b c d := a * b = d * c
+  aligned a x y := a * y = x
+  rev a := a⁻¹
+  one := 1
+  rev_rev := inv_inv
+  flat_first a b c d := by
+    rw [inv_mul_eq_iff_eq_mul, ← mul_assoc, eq_mul_inv_iff_mul_eq, eq_comm]
+  flat_second a b c d := by
+    rw [mul_inv_eq_iff_eq_mul, mul_assoc, eq_inv_mul_iff_mul_eq, eq_comm]
+  aligned_rev a x y := by rw [inv_mul_eq_iff_eq_mul, eq_comm]
+  flat_one := rfl
+  aligned_one := one_mul 1
+
+open scoped Classical in
+/-- **Each condition allows at most `κ` values of each of its variables** for given values of the
+others. -/
+structure SquareValues.IsBounded (X : Type*) [SquareValues X] [Fintype X] (κ : ℕ) : Prop where
+  one_le : 1 ≤ κ
+  flat_zero : ∀ b c d : X, #(univ.filter fun a ↦ flat a b c d) ≤ κ
+  flat_one : ∀ a c d : X, #(univ.filter fun b ↦ flat a b c d) ≤ κ
+  flat_two : ∀ a b d : X, #(univ.filter fun c ↦ flat a b c d) ≤ κ
+  flat_three : ∀ a b c : X, #(univ.filter fun d ↦ flat a b c d) ≤ κ
+  aligned_link : ∀ x y : X, #(univ.filter fun a ↦ aligned a x y) ≤ κ
+  aligned_src : ∀ a y : X, #(univ.filter fun x ↦ aligned a x y) ≤ κ
+  aligned_dst : ∀ a x : X, #(univ.filter fun y ↦ aligned a x y) ≤ κ
+
+/-- In a group each condition determines each of its variables. -/
+theorem SquareValues.isBounded_group (G : Type*) [Group G] [Fintype G] : IsBounded G 1 := by
+  classical
+  refine ⟨le_rfl, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> intros <;>
+    refine card_le_one.2 fun z hz z' hz' ↦ ?_ <;> replace hz := (mem_filter.1 hz).2 <;>
+      replace hz' := (mem_filter.1 hz').2
+  exacts [mul_right_cancel (hz.trans hz'.symm), mul_left_cancel (hz.trans hz'.symm),
+    mul_left_cancel (hz.symm.trans hz'), mul_right_cancel (hz.symm.trans hz'),
+    mul_right_cancel (hz.trans hz'.symm), hz.symm.trans hz', mul_left_cancel (hz.trans hz'.symm)]
+
 /-- **A graph with square plaquettes.** The links of `p` go from corner 0 to 1, 1 to 2, 3 to 2 and
 0 to 3. -/
 structure Squares (V E P : Type*) where
@@ -62,16 +128,29 @@ structure Squares (V E P : Type*) where
 
 namespace Squares
 
-variable {V E P G : Type*} [DecidableEq V] [DecidableEq E] (Q : Squares V E P) [Group G]
+variable {V E P G : Type*} [DecidableEq V] [DecidableEq E] (Q : Squares V E P) [SquareValues G]
 
 /-! ### Constraints -/
 
 /-- **A plaquette is flat.** -/
 def Flat (p : P) (U : E ⊕ V → G) : Prop :=
-  U (.inl (Q.link p 0)) * U (.inl (Q.link p 1)) = U (.inl (Q.link p 3)) * U (.inl (Q.link p 2))
+  SquareValues.flat (U (.inl (Q.link p 0))) (U (.inl (Q.link p 1))) (U (.inl (Q.link p 2)))
+    (U (.inl (Q.link p 3)))
 
 /-- **A link is aligned** with the matter variables at its ends. -/
-def Aligned (e : E) (U : E ⊕ V → G) : Prop := U (.inl e) * U (.inr (Q.dst e)) = U (.inr (Q.src e))
+def Aligned (e : E) (U : E ⊕ V → G) : Prop :=
+  SquareValues.aligned (U (.inl e)) (U (.inr (Q.src e))) (U (.inr (Q.dst e)))
+
+omit [DecidableEq V] [DecidableEq E] in
+/-- A plaquette is flat for the values in a group. -/
+theorem flat_iff_mul {G : Type*} [Group G] {p : P} {U : E ⊕ V → G} : Q.Flat p U ↔
+    U (.inl (Q.link p 0)) * U (.inl (Q.link p 1)) = U (.inl (Q.link p 3)) * U (.inl (Q.link p 2)) :=
+  Iff.rfl
+
+omit [DecidableEq V] [DecidableEq E] in
+/-- A link is aligned for the values in a group. -/
+theorem aligned_iff_mul {G : Type*} [Group G] {e : E} {U : E ⊕ V → G} :
+    Q.Aligned e U ↔ U (.inl e) * U (.inr (Q.dst e)) = U (.inr (Q.src e)) := Iff.rfl
 
 /-- The variables of a constraint: the links of a plaquette, or a link and its ends. -/
 def bd : P ⊕ E → Finset (E ⊕ V)
@@ -92,35 +171,28 @@ theorem sat_congr (c : P ⊕ E) (U U' : E ⊕ V → G) (h : ∀ x ∈ Q.bd c, U 
   · simp only [bd, mem_insert, mem_singleton, forall_eq_or_imp, forall_eq] at h
     simp only [Sat, Aligned, h.1, h.2.1, h.2.2, imp_self]
 
-/-- **A satisfied constraint determines each of its variables.** -/
-theorem sat_unique (c : P ⊕ E) (x : E ⊕ V) (hx : x ∈ Q.bd c) (U : E ⊕ V → G) (a a' : G)
-    (h : Q.Sat c (update U x a)) (h' : Q.Sat c (update U x a')) : a = a' := by
+open scoped Classical in
+/-- **A constraint allows few values of each of its variables.** -/
+theorem card_sat_le [Fintype G] {κ : ℕ} (hG : SquareValues.IsBounded G κ) (c : P ⊕ E) (x : E ⊕ V)
+    (hx : x ∈ Q.bd c) (U : E ⊕ V → G) : #(univ.filter fun a ↦ Q.Sat c (update U x a)) ≤ κ := by
   rcases c with p | e
   · obtain ⟨i, -, rfl⟩ := mem_image.1 hx
     have hij : ∀ (i j : Fin 4) (a : G), update U (.inl (Q.link p i)) a (.inl (Q.link p j)) =
         if j = i then a else U (.inl (Q.link p j)) := fun i j a ↦ by
       by_cases h : j = i
       · subst h; simp
-      · rw [if_neg h, update_of_ne fun h1 ↦ h (Q.link_injective p (Sum.inl_injective h1))]
-    simp only [Sat, Flat, hij] at h h'
-    fin_cases i <;> simp at h h'
-    · exact mul_right_cancel (h.trans h'.symm)
-    · exact mul_left_cancel (h.trans h'.symm)
-    · exact mul_left_cancel (h.symm.trans h')
-    · exact mul_right_cancel (h.symm.trans h')
+      · rw [ite_eq_right h, update_of_ne fun h1 ↦ h (Q.link_injective p (Sum.inl_injective h1))]
+    simp only [Sat, Flat, hij]
+    fin_cases i
+    exacts [hG.flat_zero _ _ _, hG.flat_one _ _ _, hG.flat_two _ _ _, hG.flat_three _ _ _]
   · have h0 : (.inr (Q.dst e) : E ⊕ V) ≠ .inr (Q.src e) := fun h ↦
       Q.src_ne_dst e (Sum.inr_injective h).symm
     simp only [bd, mem_insert, mem_singleton] at hx
-    simp only [Sat, Aligned] at h h'
+    simp only [Sat, Aligned]
     rcases hx with rfl | rfl | rfl
-    · simp only [update_self, ne_eq, reduceCtorEq, not_false_eq_true, update_of_ne] at h h'
-      exact mul_right_cancel (h.trans h'.symm)
-    · simp only [update_self, ne_eq, reduceCtorEq, not_false_eq_true, update_of_ne,
-        update_of_ne h0] at h h'
-      exact h.symm.trans h'
-    · simp only [update_self, ne_eq, reduceCtorEq, not_false_eq_true, update_of_ne,
-        update_of_ne h0.symm] at h h'
-      exact mul_left_cancel (h.trans h'.symm)
+    · simpa using hG.aligned_link _ _
+    · simpa [update_of_ne h0] using hG.aligned_src _ _
+    · simpa [update_of_ne h0.symm] using hG.aligned_dst _ _
 
 /-! ### Cells -/
 
@@ -300,24 +372,14 @@ def share (Q : Squares V E P) (β η A B : ℝ) (S : Finset (E ⊕ V)) (U : E �
 
 variable {β η A B Λ w : ℝ} {S : Finset (E ⊕ V)} {U : E ⊕ V → G}
 
-/-- If the links of a plaquette are aligned, it is flat. -/
-theorem flat_of_aligned {p : P} (h : ∀ i, Q.Aligned (Q.link p i) U) : Q.Flat p U := by
-  have a0 := h 0
-  have a1 := h 1
-  have a2 := h 2
-  have a3 := h 3
-  simp only [Aligned, Q.ends_zero p, Q.ends_one p, Q.ends_two p, Q.ends_three p] at a0 a1 a2 a3
-  refine mul_right_cancel (b := U (.inr (Q.vert p 2))) ?_
-  rw [mul_assoc, a1, a0, mul_assoc, a2, a3]
-
 /-- **A plaquette with equal types is not costly**: with no bound vertex, if all links are bound and
-it is flat or no link is bound; or with bound vertices and aligned links. -/
+it is flat or no link is bound; or with bound vertices and aligned links, if it is flat. -/
 theorem not_costly_single {p : P}
     (h : ((∀ i, (.inr (Q.vert p i) : E ⊕ V) ∉ S) ∧
         ((Q.Flat p U ∧ ∀ i, (.inl (Q.link p i) : E ⊕ V) ∈ S) ∨
           ∀ i, (.inl (Q.link p i) : E ⊕ V) ∉ S)) ∨
       (∀ i, (.inr (Q.vert p i) : E ⊕ V) ∈ S) ∧ (∀ i, (.inl (Q.link p i) : E ⊕ V) ∈ S) ∧
-        ∀ i, Q.Aligned (Q.link p i) U) : ¬ Q.single.Costly p S U := by
+        (∀ i, Q.Aligned (Q.link p i) U) ∧ Q.Flat p U) : ¬ Q.single.Costly p S U := by
   have hcon : ∀ c ∈ Q.single.con p, c = .inl p ∨ ∃ i, c = .inr (Q.link p i) := fun c hc ↦ by
     obtain ⟨p', hp', h1⟩ := mem_biUnion.1 hc
     rw [mem_singleton.1 hp'] at h1
@@ -353,9 +415,9 @@ theorem not_costly_single {p : P}
       · obtain ⟨i, rfl⟩ := Q.inr_mem_square.1 hx
         exact hv i
   · rcases hcon c hc with rfl | ⟨i, rfl⟩
-    · rcases h with ⟨-, ⟨h3, -⟩ | hl⟩ | ⟨-, -, ha⟩
-      exacts [h2 h3, hl 0 (h1 hzero), h2 (flat_of_aligned ha)]
-    · rcases h with ⟨hv, -⟩ | ⟨-, -, ha⟩
+    · rcases h with ⟨-, ⟨h3, -⟩ | hl⟩ | ⟨-, -, -, h3⟩
+      exacts [h2 h3, hl 0 (h1 hzero), h2 h3]
+    · rcases h with ⟨hv, -⟩ | ⟨-, -, ha, -⟩
       · obtain ⟨j, hj⟩ := (Q.exists_ends p i).1
         exact hv j (hj ▸ h1 (hsrc i))
       · exact h2 (ha i)
@@ -446,7 +508,12 @@ theorem share_mul_le (hβ : 1 ≤ β) (hη : 1 ≤ η) (hA : 1 ≤ A) (hB : 1 �
       have := hno1 (if_neg h)
       omega
   · have hal : ∀ k, Q.Aligned (Q.link p k) U := hall l1 l2 l3 l4
-    exact .inr ⟨hall v1 v2 v3 v4, fun k ↦ (ha k (hal k)).1, hal⟩
+    have hl : ∀ k, (.inl (Q.link p k) : E ⊕ V) ∈ S := fun k ↦ (ha k (hal k)).1
+    refine .inr ⟨hall v1 v2 v3 v4, hl, hal, ?_⟩
+    by_contra h
+    have h5 := hno1 (ite_eq_right h)
+    have h6 := hi4 hl
+    omega
 
 /-! ### The weight of a configuration -/
 

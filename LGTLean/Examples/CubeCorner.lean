@@ -206,8 +206,9 @@ theorem exists_densities (hd : 2 ≤ d) (K : ℝ) : ∃ C : ℝ, 0 < C ∧ ∃ q
   have h3 : ∀ S : ℝ, 0 ≤ S → 2 * (peierls d * u * S) ≤ η ^ 2 / 2 * S := fun S hS ↦ by
     calc _ = 2 * (peierls d * u) * S := by ring
       _ ≤ _ := mul_le_mul_of_nonneg_right hu2 hS
-  exact ⟨(aligned_density_le hd H hΛ hu0.le hu1 hcost').trans (h3 _ hnn),
-    (flat_density_le hd H hΛ hu0.le hu1 hcost').trans (h3 _ hnn)⟩
+  have hG := SquareValues.isBounded_group G
+  exact ⟨(aligned_density_le hG hd H hΛ hu0.le hu1 hcost').trans (h3 _ hnn),
+    (flat_density_le hG hd H hΛ hu0.le hu1 hcost').trans (h3 _ hnn)⟩
 
 end LGT.Hypercubic
 
