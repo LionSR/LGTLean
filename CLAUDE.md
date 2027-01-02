@@ -152,6 +152,15 @@ It lists statements and definitions that occur more than once, statements that
 QICLean or TNLean already prove, and private declarations without use. Keep the
 proof in the lowest layer, make it public there, and delete the others.
 
+### Documents
+
+- `README.md` is an introduction. It holds no list of results.
+- A new result goes into the page of its subject under `docs/results/`, in the
+  format described in `docs/results/README.md`. A theorem that generalizes an
+  entry replaces the entry. No dates, pull requests or branches: git has them.
+- A longer account of one result is a note in `docs/notes/`. A claim of the
+  literature that is proved or refuted goes into `docs/conjectures/`.
+
 ### General rules
 
 - Prefer minimal diffs.

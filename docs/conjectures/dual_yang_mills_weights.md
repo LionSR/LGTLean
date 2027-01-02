@@ -4,7 +4,7 @@
 volume at every fixed positive coupling for both `SU(N)` and `U(N)` after contraction in `d ≥ 4`
 and with representation labels in `d ≥ 3`.
 In three dimensions every outward boundary of a set of cubes has a strictly positive
-contracted `SU(N)` weight. See [the bounds and proofs](../new-results/dual_weight_bounds.md).
+contracted `SU(N)` weight. See [the bounds and proofs](../notes/dual_weight_bounds.md).
 
 | Statement | Declaration in `LGTLean/Models/DualWeights/` |
 |---|---|
@@ -80,7 +80,7 @@ For `U(N)`, `N ≥ 2`, take instead `n̄ = 2` on a disc `D` of `F ≥ 2` plaquet
 
 `W = N^{1 - |S|} (d_2^{1-F} - d_{11}^{1-F}) < 0`, `d_2 = N(N+1)/2`, `d_{11} = N(N-1)/2`,
 
-since `tr(C²) = s_2 - s_{11}` and `d_2 > d_{11}`. The [two-plaquette construction](../new-results/dual_weight_bounds.md)
+since `tr(C²) = s_2 - s_{11}` and `d_2 > d_{11}`. The [two-plaquette construction](../notes/dual_weight_bounds.md)
 realizes this proposal for `F = 2` in Lean. It uses a new sheet with 26 faces in place of
 the 34-face one. Both the charge cancellation and the full weight are verified, and
 the result holds for `SU(N)` too. Replacing one layer of the filling by two caps gives
@@ -144,7 +144,7 @@ combination of two pairings, so `W` is a contraction of tensors with bonds of di
 floating point, without sampling error. An annealing search that lowers `W` relative to the contraction with
 absolute values met only `W > 0`: 54 000 steps on `2³` cubes, 15 000 on `3³` and 13 000 on `4³`, repeated visits
 included. In 20 random sets of cubes in the `4³` box `W` was a power of two within rounding. This is not general:
-for the checkerboard of 32 cubes `W ≈ 2^{-127.927}`. The [positive two-state contraction](../new-results/dual_weight_bounds.md)
+for the checkerboard of 32 cubes `W ≈ 2^{-127.927}`. The [positive two-state contraction](../notes/dual_weight_bounds.md)
 now proves strict positivity for that entire class of cubical boundaries, at every rank for
 outward orientations, and at rank two for arbitrary orientations.
 
