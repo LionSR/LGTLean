@@ -2808,6 +2808,7 @@ import LGTLean.Net.CellHistories
 import LGTLean.Net.CellHistorySum
 import LGTLean.Net.CellLadder
 import LGTLean.Net.CenteredPrimitive
+import LGTLean.Net.ChainCount
 import LGTLean.Net.ChainDecay
 import LGTLean.Net.ChainEntropy
 import LGTLean.Net.ChainHeatBath
@@ -3080,6 +3081,7 @@ import LGTLean.Net.HeightMoves
 import LGTLean.Net.HeightRecursion
 import LGTLean.Net.HermitianNorm
 import LGTLean.Net.HistoryLevels
+import LGTLean.Net.HistoryPaths
 import LGTLean.Net.HistorySum
 import LGTLean.Net.HomogeneousClusters
 import LGTLean.Net.HopRepresentation
