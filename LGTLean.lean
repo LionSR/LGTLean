@@ -1006,6 +1006,7 @@ import LGTLean.Examples.TwistedIsingTrace
 import LGTLean.Examples.TwoColourDensity
 import LGTLean.Examples.TwoFieldChains
 import LGTLean.Examples.TwoFieldGoodCells
+import LGTLean.Examples.TwoFieldLevels
 import LGTLean.Examples.TwoFieldLift
 import LGTLean.Examples.U1Square
 import LGTLean.Examples.UnitaryGauge
