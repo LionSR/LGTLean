@@ -5,7 +5,7 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Net.Leakage.Adjoint
 import LGTLean.Net.Leakage.DiagonalEnd
-import LGTLean.Net.StoneTheorem
+import LGTLean.Net.SelfAdjointPerturbation
 
 /-!
 # Symmetries of the dynamics on configurations
@@ -35,14 +35,8 @@ variable {κ M : Type*} [AddCommGroup M] [Module ℂ M] {b : Module.Basis κ ℂ
   {H : Module.End ℂ M} {V : UnitaryFlow ℓ²(κ, ℂ)}
 
 theorem mem_graph_closure_toL2 (x : M) :
-    (toL2 b x, toL2 b (H x)) ∈ (operatorOn (toL2 b) H).closure.graph := by
-  have h1 : (operatorOn (toL2 b) H).graph = LinearMap.range ((toL2 b).prod (toL2 b ∘ₗ H)) :=
-    Submodule.toLinearPMap_graph_eq _ (by
-      rintro _ ⟨y, rfl⟩ hy
-      have h2 : y = 0 := toL2_injective b ((show toL2 b y = 0 from hy).trans (map_zero _).symm)
-      change toL2 b (H y) = 0
-      rw [h2, map_zero, map_zero])
-  exact LinearPMap.le_graph_of_le (LinearPMap.le_closure _) (h1 ▸ ⟨x, rfl⟩)
+    (toL2 b x, toL2 b (H x)) ∈ (operatorOn (toL2 b) H).closure.graph :=
+  mem_graph_closure_operatorOn_of_injective (toL2_injective b) x
 
 /-- **The time evolution** of a Hamiltonian with self-adjoint closure. -/
 theorem isGeneratedBy_ofSelfAdjoint (h : IsSelfAdjoint (operatorOn (toL2 b) H).closure) :
@@ -54,7 +48,7 @@ theorem isGeneratedBy_ofSelfAdjoint (h : IsSelfAdjoint (operatorOn (toL2 b) H).c
 theorem basisInner_symm_of_isSelfAdjoint (h : IsSelfAdjoint (operatorOn (toL2 b) H).closure)
     (x y : M) : basisInner b (H x) y = basisInner b x (H y) := by
   rw [← inner_toL2, ← inner_toL2]
-  exact inner_symm_of_mem_generatorGraph (isGeneratedBy_ofSelfAdjoint h) x y
+  exact inner_symm_operatorOn_of_isSelfAdjoint (toL2_injective b) h x y
 
 /-- The time evolution of a Hamiltonian with self-adjoint closure is unique. -/
 theorem IsGeneratedBy.eq_ofSelfAdjoint (h : IsSelfAdjoint (operatorOn (toL2 b) H).closure)

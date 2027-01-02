@@ -170,6 +170,15 @@ theorem isSelfAdjoint_mass (v : V) :
   conjTranspose_configurationSystem_matterEmb _ _ _ v fun o o' ↦ by
     cases o <;> cases o' <;> simp [number]
 
+variable {m} in
+theorem norm_mass_le {μ : ℝ≥0} (hμ : ∀ v, |m v| ≤ μ) (v : V) :
+    ‖(system c Λ F s).matterEmb v ((m v : ℂ) • number ℂ)‖ ≤ μ := by
+  rw [map_smul, norm_smul, number, configurationSystem_matterEmb_diagEnd, l2_opNorm_diagonal,
+    Complex.norm_real, Real.norm_eq_abs]
+  refine (mul_le_mul (hμ v) ((pi_norm_le_iff_of_nonneg zero_le_one).mpr fun q ↦ ?_)
+    (norm_nonneg _) μ.coe_nonneg).trans_eq (mul_one _)
+  split_ifs <;> simp
+
 end Hamiltonian
 
 /-! ### Self-adjointness -/
@@ -231,12 +240,7 @@ def termBounds : (model c Λ F s h m plaq β t).TermBounds
   KogutSusskind.linkHoppingTermBounds (u := 1) (fun _ ↦ parity ℂ) _ _ _ _ plaq β t _ T W hg hp
     hsz hb hr
     (fun e ↦ norm_linkEmb_diagEnd_le c Λ s e ε.coe_nonneg fun x ↦ by simpa using hε e x)
-    (fun v ↦ by
-      rw [map_smul, norm_smul, number, configurationSystem_matterEmb_diagEnd, l2_opNorm_diagonal,
-        Complex.norm_real, Real.norm_eq_abs]
-      refine (mul_le_mul (hμ v) ((pi_norm_le_iff_of_nonneg zero_le_one).mpr fun q ↦ ?_)
-        (norm_nonneg _) μ.coe_nonneg).trans_eq (mul_one _)
-      split_ifs <;> simp)
+    (norm_mass_le c Λ F s hμ)
     hβ ht (fun e ↦ (norm_star _).trans_le (ht e)) hδ
     (fun _ ↦ (norm_wilsonLoop_le_one (isAdjointLink c Λ F s) (norm_U_le_one c Λ s hF)
       _).trans_eq Nat.cast_one.symm)

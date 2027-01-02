@@ -103,8 +103,8 @@ Note: the elimination of the flux needs only the Gauss law and the value at the 
 **Suspected.**
 - **S1211.1, decided: false as printed; corrected** in `zcr12c_flux_bound.tex`, `\gapnote{false-source}{resolved}`. Lines 316–321, 490–496. Printed: the flux never exceeds `j = ½` under `H_β`, so the simulation is exact to all orders. Lean (`Examples/SU2FluxBound.lean`, on `Models/SU2Prepotential/*`): on every finite lattice with three consecutive links between four vertices, alternately empty and doubly occupied, the flux `j = 1` occurs in `H_β^4|vac⟩`, and `H_β^4|vac⟩ ≠ H_KS^4|vac⟩`; the open chain with at least four sites is an instance. Corrected: `H_β^k|vac⟩ = H_KS^k|vac⟩` for `k ≤ 3` on every lattice without loops and parallel links, and for all `k` as long as the flux is at most `½`; `2j ≤ 1 + K + Σ2j'` at every vertex with a static charge of spin at most `K/2`.
 - Slip: 96 "three different integer quantum numbers `j, m, m'`"; half-integers occur.
-**Open (looks right).** `W_LW_L† = N_L + 1`, `W_R†W_R = N_R + 1`; the second-order Hamiltonian as `−λ⁻¹PV²P` with the ancilla vacuum; the counterterm `γ = ε²/(√2λ)`.
-**Verdict.** S1211.1 done. Open: the exact second-order statement by `Feshbach.lean`.
+**Proved.** `W_LW_L† = N_L + 1`, `W_R†W_R = N_R + 1` (`Models/SU2Prepotential/Cutoff.lean`, without and with a cutoff of the bosons); the second-order Hamiltonian on the ancilla vacuum with the counterterm `γ = ε²/(√2λ)` and an error per site, for bounded operators on any finite lattice (`Net/HeavyFermions.lean`, `Reduction/LinkAncillas.lean`), and its `SU(2)` instance below a cutoff (`Models/SU2Prepotential/Ancillas.lean`). The printed coefficients are correct; on an open chain a potential `+γ` is left at the two end vertices, which the source does not mention (`zcr12c_ancilla_cutoff.tex`).
+**Verdict.** S1211.1 and the second order done, the latter with a cutoff of the bosons. Open: the second order for the untruncated bosons.
 
 ## 7. arXiv:1407.4995 (Kühn, Cirac, Bañuls), key `kcb14`
 
@@ -204,6 +204,6 @@ Review of tensor network results. Hamiltonians `eq:schwinger`, `eq:schwinger-mul
 
 ## C. What is open
 
-Theory: T8; T9; T7; the blocks of section 3; the massless gap (S1407.3); the second-order Hamiltonian of 1211.2241; the bosonic loop method with S1702.1.
+Theory: T8; T9; T7; the blocks of section 3; the massless gap (S1407.3); the second-order Hamiltonian of 1211.2241 without a cutoff of the bosons; the bosonic loop method with S1702.1.
 Undecided, and decidable by short identities (no note yet): S1505.1, S1505.2, S1811.1–3, S1407.1, S1407.2, S1911.1–3, S1412.1, S1607.1, S1607.2.
 Numerical or experimental, no target: 1412.0596, 1511.00794, 1611.01458, 1611.04791, 2104.08170, 1810.12838; the preparation and noise parts of 1407.4995; the step from atoms to the exchange in 1204.6574.

@@ -71,15 +71,6 @@ private theorem toLin_single_apply {X : Type*} [Fintype X] [DecidableEq X] (M : 
   rw [h, Matrix.toLinAlgEquiv_self]
   simp [Finsupp.finsetSum_apply, Finsupp.single_apply]
 
-/-- In a C⋆-algebra an operator with `T² = 0` and `T T† + T† T = 1` has norm at most one. -/
-private theorem norm_le_one_of_car {𝒜 : Type*} [CStarAlgebra 𝒜] {T : 𝒜} (h0 : T * T = 0)
-    (h1 : T * star T + star T * T = 1) : ‖T‖ ≤ 1 := by
-  refine norm_le_one_of_star_mul_self rfl ?_
-  calc star T * T * (star T * T) = star T * (T * star T) * T := by simp only [mul_assoc]
-    _ = _ := by
-      rw [eq_sub_of_add_eq h1, mul_sub, sub_mul, mul_one, mul_assoc _ _ T, mul_assoc _ _ T, h0,
-        mul_zero, mul_zero, sub_zero]
-
 /-- The operators of a link given by their matrices, as a `*`-homomorphism. -/
 private def linkMatrixHom (Λ : Lattice V E) (link : ∀ e, GaugeLink D (Module.End ℂ (XL e →₀ ℂ)))
     (matter : ∀ v, Matter D (Module.End ℂ (XM v →₀ ℂ))) (e : E) :
@@ -122,18 +113,21 @@ private theorem isContraction_aux (hl : ∀ e, (link e).IsUnitaryLink) (e : E) :
   rw [h]
   exact isContraction_of_blocks _ (hl e).norm_U_le_one
 
-private theorem norm_ψ_aux {τ : ∀ v, Module.End ℂ (XM v →₀ ℂ)} (v : V)
-    (hm : FermionFock.IsFermionSite (matter v) (τ v)) (a : n) :
+/-- **The annihilation operators of canonical fermions in an orthonormal basis have norm at most
+one.** -/
+theorem norm_matterEmb_ψ_le_one {v : V} (hc : (matter v).IsCAR)
+    (hd : ∀ a o o', (matter v).ψdag a (Finsupp.single o' 1) o =
+      star ((matter v).ψ a (Finsupp.single o 1) o')) (a : n) :
     ‖(configurationSystem Λ link matter).matterEmb v ((matter v).ψ a)‖ ≤ 1 := by
   have h1 : star ((configurationSystem Λ link matter).matterEmb v ((matter v).ψ a)) =
       (configurationSystem Λ link matter).matterEmb v ((matter v).ψdag a) :=
-    conjTranspose_configurationSystem_matterEmb Λ link matter v (hm.ψdag a)
+    conjTranspose_configurationSystem_matterEmb Λ link matter v (hd a)
   have h2 : (matter v).ψ a * (matter v).ψ a = 0 := by
-    have h := hm.isCAR.ψ_ψ a a
+    have h := hc.ψ_ψ a a
     rwa [← two_smul ℂ, smul_eq_zero_iff_right two_ne_zero] at h
   refine norm_le_one_of_car ?_ ?_
   · rw [← map_mul, h2, map_zero]
-  · rw [h1, ← map_mul, ← map_mul, ← map_add, hm.isCAR.ψ_ψdag, ite_eq_left rfl, map_one]
+  · rw [h1, ← map_mul, ← map_mul, ← map_add, hc.ψ_ψdag, ite_eq_left rfl, map_one]
 
 /-- **A gauge system with truncated unitary links and canonical fermions satisfies the hypotheses of
 the protection of the Gauss law**, on any finite lattice. -/
@@ -150,7 +144,7 @@ theorem isUnitaryFermionSystem_configurationSystem (hl : ∀ e, (link e).IsUnita
     conjTranspose_configurationSystem_matterEmb Λ link matter v (hm v).string
   isAdjointMatter v a :=
     conjTranspose_configurationSystem_matterEmb Λ link matter v ((hm v).ψdag a)
-  norm_ψ_le_one v := norm_ψ_aux v (hm v)
+  norm_ψ_le_one v := norm_matterEmb_ψ_le_one (hm v).isCAR (hm v).ψdag
 
 /-- **The gauge group acts continuously** if the matrix elements of the translations of the links
 and of the action on the matter are continuous functions of the group element. -/
