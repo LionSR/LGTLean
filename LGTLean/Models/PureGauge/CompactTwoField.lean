@@ -400,24 +400,29 @@ theorem lowestEnergy_pure_mem [Nonempty P] [Nonempty V] (hB : MeasurableSet B) (
 /-! ### Small sets -/
 
 omit [IsProbabilityMeasure μ] [SecondCountableTopology G] in
+/-- The Haar measure of an infinite compact group has no weight at one. -/
+theorem measure_one_eq_zero [T1Space G] [Infinite G] [IsProbabilityMeasure μ] :
+    μ {(1 : G)} = 0 := by
+  by_contra h
+  have h2 : ∀ g : G, μ {g} = μ {(1 : G)} := fun g ↦ by
+    have h3 := measure_preimage_mul μ g⁻¹ {(1 : G)}
+    rw [← h3]
+    congr 1
+    ext x
+    simp [eq_comm]
+  have h4 := Measure.finite_const_le_meas_of_disjoint_iUnion μ (pos_iff_ne_zero.2 h)
+    (As := fun g : G ↦ {g}) (fun g ↦ measurableSet_singleton g)
+    (fun g g' hg ↦ Set.disjoint_singleton.2 hg) (measure_ne_top _ _)
+  refine Set.infinite_univ (h4.subset fun g _ ↦ ?_)
+  exact (h2 g).ge
+
+omit [IsProbabilityMeasure μ] [SecondCountableTopology G] in
 /-- **Small neighbourhoods of `1` that are invariant under conjugation** in an infinite compact
 group. -/
 theorem exists_small_neighbourhood [T1Space G] [Infinite G] [IsProbabilityMeasure μ] {ε : ℝ}
     (hε : 0 < ε) : ∃ B : Set G, MeasurableSet B ∧ B ∈ nhds 1 ∧ (∀ k, ∀ g ∈ B, k * g * k⁻¹ ∈ B) ∧
       μ.real B < ε := by
-  have h1 : μ {(1 : G)} = 0 := by
-    by_contra h
-    have h2 : ∀ g : G, μ {g} = μ {(1 : G)} := fun g ↦ by
-      have h3 := measure_preimage_mul μ g⁻¹ {(1 : G)}
-      rw [← h3]
-      congr 1
-      ext x
-      simp [eq_comm]
-    have h4 := Measure.finite_const_le_meas_of_disjoint_iUnion μ (pos_iff_ne_zero.2 h)
-      (As := fun g : G ↦ {g}) (fun g ↦ measurableSet_singleton g)
-      (fun g g' hg ↦ Set.disjoint_singleton.2 hg) (measure_ne_top _ _)
-    refine Set.infinite_univ (h4.subset fun g _ ↦ ?_)
-    exact (h2 g).ge
+  have h1 : μ {(1 : G)} = 0 := measure_one_eq_zero
   obtain ⟨U, hU, hUo, hUε⟩ := Set.exists_isOpen_lt_of_lt {(1 : G)} (ENNReal.ofReal ε)
     (by rw [h1]; exact ENNReal.ofReal_pos.2 hε)
   set B : Set G := {g | ∀ k : G, k * g * k⁻¹ ∈ U} with hB

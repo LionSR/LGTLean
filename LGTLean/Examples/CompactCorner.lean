@@ -108,9 +108,14 @@ theorem IsCompactDensity.bounds {x : ℝ} (hx : IsCompactDensity μ B d a b J h 
     le_of_tendsto hx.tendsto (h1.mono fun _ h ↦ h.2)⟩
 
 omit [SecondCountableTopology G] in
-/-- The energy per vertex is concave in `h`. -/
-theorem concaveOn_density {e : ℝ → ℝ} (he : ∀ h, 0 ≤ h → IsCompactDensity μ B d a b J h (e h))
-    (ha : 0 ≤ a) (hb : 0 ≤ b) (hJ : 0 ≤ J) : ConcaveOn ℝ (Set.Ici 0) e := by
+/-- The energy per vertex is concave in a parameter on which the couplings `b` and `h` depend in an
+affine way. -/
+theorem concaveOn_density {e b h : ℝ → ℝ}
+    (he : ∀ x, 0 ≤ x → IsCompactDensity μ B d a (b x) J (h x) (e x)) (ha : 0 ≤ a)
+    (hb : ∀ x, 0 ≤ x → 0 ≤ b x) (hJ : 0 ≤ J) (hh : ∀ x, 0 ≤ x → 0 ≤ h x)
+    (hb' : ∀ x y s s' : ℝ, s + s' = 1 → b (s * x + s' * y) = s * b x + s' * b y)
+    (hh' : ∀ x y s s' : ℝ, s + s' = 1 → h (s * x + s' * y) = s * h x + s' * h y) :
+    ConcaveOn ℝ (Set.Ici 0) e := by
   refine ⟨convex_Ici 0, fun x hx y hy s s' hs hs' hss ↦ ?_⟩
   have hx0 : 0 ≤ x := hx
   have hy0 : 0 ≤ y := hy
@@ -125,16 +130,18 @@ theorem concaveOn_density {e : ℝ → ℝ} (he : ∀ h, 0 ≤ h → IsCompactDe
   rw [torusEnergy_eq, torusEnergy_eq, torusEnergy_eq]
   refine le_lowestValue (exists_ne_zero (μ := μ) (d := d) L) fun f _ ↦ ?_
   have h3 := lowestValue_mul_le (W := ⊤) (twoFieldForm_nonneg (μ := μ) (B := B)
-    (Λ := hypercubicTorus L d) (plaq := hypercubicSquares L d) ha hb hJ hx0) (f := f) trivial
+    (Λ := hypercubicTorus L d) (plaq := hypercubicSquares L d) ha (hb x hx) hJ (hh x hx))
+      (f := f) trivial
   have h4 := lowestValue_mul_le (W := ⊤) (twoFieldForm_nonneg (μ := μ) (B := B)
-    (Λ := hypercubicTorus L d) (plaq := hypercubicSquares L d) ha hb hJ hy0) (f := f) trivial
+    (Λ := hypercubicTorus L d) (plaq := hypercubicSquares L d) ha (hb y hy) hJ (hh y hy))
+      (f := f) trivial
   have h5 := add_le_add (mul_le_mul_of_nonneg_left h3 hs) (mul_le_mul_of_nonneg_left h4 hs')
   refine (le_of_eq ?_).trans (h5.trans (le_of_eq ?_))
   · simp only [lowestEnergy]; ring
   · simp only [twoFieldForm]
-    linear_combination (a * excitedForm (fluxFree μ) f + b * excitedForm (nearlyFlat μ
-      (hypercubicTorus L d) (hypercubicSquares L d) B) f + J * excitedForm
-        (chargeFree μ (hypercubicTorus L d)) f) * hss
+    rw [hb' x y s s' hss, hh' x y s s' hss]
+    linear_combination (a * excitedForm (fluxFree μ) f + J * excitedForm
+      (chargeFree μ (hypercubicTorus L d)) f) * hss
 
 /-! ### The energies of the labels -/
 
@@ -261,76 +268,71 @@ theorem tendsto_label_limits (hd : 2 ≤ d) (hB : IsBall B) {Y : ℕ → Labels 
 
 /-! ### The corner -/
 
-/-- **The jump of the slope between `0` and `A`**, if the densities of the labels are nearly zero or
-nearly one. -/
-theorem exists_compact_jump (hd : 2 ≤ d) (hB : IsBall B) (ha : 0 < a) (hb : 0 ≤ b) (hJ : 0 < J)
-    {η τ A : ℝ} (hη : 0 < η) (hη1 : η < 1 / 2) (hτ : 0 < τ) (hA : 0 < A) {e : ℝ → ℝ}
-    (he : ∀ h, 0 ≤ h → IsCompactDensity μ B d a b J h (e h))
-    (hdens : ∀ (X : Type) [SquareValues X] [Fintype X] [DecidableEq X] (κ : ℕ),
-      SquareValues.IsBounded X κ → (κ : ℝ) ≤ μ.real B * Fintype.card X → ∀ h, 0 ≤ h →
-        ∀ᶠ m : ℕ in atTop, ∀ᶠ r : ℕ in atTop, ∀ [NeZero r],
-          ∑ g : Hist X d (m + 1) (m + 1) r, CircleLaw.slabLaw τ (Squares.rate a J)
-              (labelPot (2 * (m + 1)) d b h) r g *
-            (CircleLaw.density (squares (2 * (m + 1)) d).Aligned g *
-              (1 - CircleLaw.density (squares (2 * (m + 1)) d).Aligned g)) ≤
-            η ^ 2 / 2 * ∑ g : Hist X d (m + 1) (m + 1) r, CircleLaw.slabLaw τ (Squares.rate a J)
-              (labelPot (2 * (m + 1)) d b h) r g) :
-    ∃ c ∈ Set.Icc 0 A, (∀ x y, 0 < x → x < y → y < c → d * (1 - η) * (y - x) ≤ e y - e x) ∧
-      ∀ x y, c < x → x < y → y < A → e y - e x ≤ d * η * (y - x) := by
+/-- **From the labels to the compact group.** The couplings `b x` and `h x` depend on a parameter
+`x` and the sum of all couplings for a vertex grows by `w` for each unit of `x`. If the limits
+of the
+largest eigenvalues have one jump of the slope for all systems of labels, the energy has one. -/
+theorem exists_jump_of_labels (hd : 2 ≤ d) (hB : IsBall B) (ha : 0 < a) (hJ : 0 < J)
+    {b h : ℝ → ℝ} {A A' w η : ℝ} (hA : 0 ≤ A) (hb : ∀ x, 0 ≤ x → 0 ≤ b x)
+    (hh : ∀ x, 0 ≤ x → 0 ≤ h x)
+    (hw : ∀ x y, vertexWeight d a (b y) J (h y) - vertexWeight d a (b x) J (h x) = w * (y - x))
+    {e : ℝ → ℝ} (he : ∀ x, 0 ≤ x → IsCompactDensity μ B d a (b x) J (h x) (e x))
+    (hjump : ∀ (X : Type) [SquareValues X] [Fintype X] [DecidableEq X] (κ : ℕ),
+      SquareValues.IsBounded X κ → (κ : ℝ) ≤ μ.real B * Fintype.card X →
+      ∀ (l : ℝ → ℕ → ℝ), (∀ x m, ∃ φ, VariableRates.IsTop (Squares.rate a J)
+        (labelPot (X := X) (2 * (m + 1)) d (b x) (h x)) (l x m) φ) → ∀ t : ℝ → ℝ,
+      (∀ x ∈ Set.Ioo A A', Tendsto (fun m : ℕ ↦ l x m / ((2 * (m + 1) : ℕ) : ℝ) ^ d)
+        (hyperfilter ℕ) (𝓝 (t x))) →
+      ∃ c ∈ Set.Icc A A', (∀ x y, A < x → x < y → y < c → t y - t x ≤ w * η * (y - x)) ∧
+        ∀ x y, c < x → x < y → y < A' → w * (1 - η) * (y - x) ≤ t y - t x) :
+    ∃ c ∈ Set.Icc A A', (∀ x y, A < x → x < y → y < c → w * (1 - η) * (y - x) ≤ e y - e x) ∧
+      ∀ x y, c < x → x < y → y < A' → e y - e x ≤ w * η * (y - x) := by
   obtain ⟨Y, hY, hfine⟩ := exists_fine_labels μ hB
   have hBm := hB.isOpen.measurableSet
   have hF : (hyperfilter ℕ : Filter ℕ) ≤ atTop := Nat.hyperfilter_le_atTop
   -- the eigenvalues and their limits
-  choose l hl using fun (k : ℕ) (h : ℝ) ↦
-    @exists_label_tops a J d (Y k).X ((Y k).values hB (hY k)) _ ha hJ b h
-  have hlim : ∀ (k : ℕ) (h : ℝ), ∃ t : ℝ, 0 ≤ h →
-      Tendsto (fun m : ℕ ↦ l k h m / ((2 * (m + 1) : ℕ) : ℝ) ^ d) (hyperfilter ℕ) (𝓝 t) :=
-    fun k h ↦ by
-      by_cases hh : 0 ≤ h
+  choose l hl using fun (k : ℕ) (x : ℝ) ↦
+    @exists_label_tops a J d (Y k).X ((Y k).values hB (hY k)) _ ha hJ (b x) (h x)
+  have hlim : ∀ (k : ℕ) (x : ℝ), ∃ t : ℝ, 0 ≤ x →
+      Tendsto (fun m : ℕ ↦ l k x m / ((2 * (m + 1) : ℕ) : ℝ) ^ d) (hyperfilter ℕ) (𝓝 t) :=
+    fun k x ↦ by
+      by_cases hx : 0 ≤ x
       swap
-      · exact ⟨0, fun h1 ↦ absurd h1 hh⟩
+      · exact ⟨0, fun h1 ↦ absurd h1 hx⟩
       let := (Y k).values hB (hY k)
-      have h1 : ∀ m : ℕ, l k h m / ((2 * (m + 1) : ℕ) : ℝ) ^ d ∈
-          Set.Icc 0 (vertexWeight d a b J h) := fun m ↦ by
-        obtain ⟨φ, hφ⟩ := hl k h m
-        refine ⟨div_nonneg (top_nonneg ha.le hb hJ.le hh hφ) (by positivity),
-          (label_top_le hd hB (Y k) (hY k) ha.le hb hJ.le hh hφ).trans (sub_le_self _ ?_)⟩
+      have h1 : ∀ m : ℕ, l k x m / ((2 * (m + 1) : ℕ) : ℝ) ^ d ∈
+          Set.Icc 0 (vertexWeight d a (b x) J (h x)) := fun m ↦ by
+        obtain ⟨φ, hφ⟩ := hl k x m
+        refine ⟨div_nonneg (top_nonneg ha.le (hb x hx) hJ.le (hh x hx) hφ) (by positivity),
+          (label_top_le hd hB (Y k) (hY k) ha.le (hb x hx) hJ.le (hh x hx) hφ).trans
+            (sub_le_self _ ?_)⟩
         rw [torusEnergy_eq]
-        exact div_nonneg (lowestValue_nonneg (twoFieldForm_nonneg ha.le hb hJ.le hh))
+        exact div_nonneg (lowestValue_nonneg (twoFieldForm_nonneg ha.le (hb x hx) hJ.le (hh x hx)))
           (by positivity)
       obtain ⟨t, -, ht⟩ := isCompact_Icc.ultrafilter_le_nhds'
-        ((hyperfilter ℕ).map fun m : ℕ ↦ l k h m / ((2 * (m + 1) : ℕ) : ℝ) ^ d)
+        ((hyperfilter ℕ).map fun m : ℕ ↦ l k x m / ((2 * (m + 1) : ℕ) : ℝ) ^ d)
         (Ultrafilter.mem_map.2 (univ_mem' h1))
       exact ⟨t, fun _ ↦ ht⟩
   choose t ht using hlim
-  -- the jump for each system of labels
-  have hjump : ∀ k, ∃ c ∈ Set.Icc 0 A,
-      (∀ x y, 0 < x → x < y → y < c → t k y - t k x ≤ d * η * (y - x)) ∧
-        ∀ x y, c < x → x < y → y < A → d * (1 - η) * (y - x) ≤ t k y - t k x := fun k ↦ by
+  choose c hc hc1 hc2 using fun k ↦ by
     let := (Y k).values hB (hY k)
-    refine exists_jump_label (X := (Y k).X) hd hF ha.le hJ.le hη hη1 hτ hA
-      (fun h hh ↦ hdens (Y k).X _ ((Y k).isBounded B hBm hB.conj hB.inv (hY k).flat (hY k).aligned)
-        ?_ h hh.1.le) (l := l k) (hl k) fun h hh ↦ ht k h hh.1.le
-    rw [mul_comm]
-    exact Nat.floor_le (mul_nonneg measureReal_nonneg (Nat.cast_nonneg _))
-  choose c hc hc1 hc2 using hjump
+    exact hjump (Y k).X _ ((Y k).isBounded B hBm hB.conj hB.inv (hY k).flat (hY k).aligned)
+      (by rw [mul_comm]; exact Nat.floor_le (mul_nonneg measureReal_nonneg (Nat.cast_nonneg _)))
+      (l k) (hl k) (t k) fun x hx ↦ ht k x (hA.trans hx.1.le)
   obtain ⟨c₀, hc₀, ψ, hψ, hcψ⟩ := isCompact_Icc.tendsto_subseq hc
-  have hconv : ∀ h, 0 ≤ h → Tendsto (fun n ↦ t (ψ n) h) atTop
-      (𝓝 (vertexWeight d a b J h - e h)) := fun h hh ↦
-    (tendsto_label_limits hd hB hY hfine ha hb hJ hh (he h hh) hF (l := fun k ↦ l k h)
-      (fun k m ↦ hl k h m) fun k ↦ ht k h hh).comp hψ.tendsto_atTop
-  have hw : ∀ x y, vertexWeight d a b J y - e y - (vertexWeight d a b J x - e x) =
-      d * (y - x) - (e y - e x) := fun x y ↦ by unfold vertexWeight; ring
+  have hconv : ∀ x, 0 ≤ x → Tendsto (fun n ↦ t (ψ n) x) atTop
+      (𝓝 (vertexWeight d a (b x) J (h x) - e x)) := fun x hx ↦
+    (tendsto_label_limits hd hB hY hfine ha (hb x hx) hJ (hh x hx) (he x hx) hF
+      (l := fun k ↦ l k x) (fun k m ↦ hl k x m) fun k ↦ ht k x hx).comp hψ.tendsto_atTop
   refine ⟨c₀, hc₀, fun x y hx hxy hy ↦ ?_, fun x y hx hxy hy ↦ ?_⟩
-  · have h1 := le_of_tendsto ((hconv y (hx.trans hxy).le).sub (hconv x hx.le))
+  · have hx0 : 0 ≤ x := hA.trans hx.le
+    have h1 := le_of_tendsto ((hconv y (hx0.trans hxy.le)).sub (hconv x hx0))
       ((hcψ.eventually (lt_mem_nhds hy)).mono fun n hn ↦ hc1 (ψ n) x y hx hxy hn)
-    rw [hw] at h1
-    linarith
-  · have hx0 : 0 ≤ x := hc₀.1.trans hx.le
+    linarith [hw x y]
+  · have hx0 : 0 ≤ x := (hA.trans hc₀.1).trans hx.le
     have h1 := ge_of_tendsto ((hconv y (hx0.trans hxy.le)).sub (hconv x hx0))
       ((hcψ.eventually (gt_mem_nhds hx)).mono fun n hn ↦ hc2 (ψ n) x y hn hxy hy)
-    rw [hw] at h1
-    linarith
+    linarith [hw x y]
 
 /-- **A corner of the energy for a compact gauge group.** Let `d ≥ 2`, `0 < ε ≤ 1/4`, and let `K`
 bound `a` and `J` by the least of `a`, `b`, `J`. There is `θ > 0` such that for every compact group
@@ -380,13 +382,18 @@ theorem exists_compact_corner (hd : 2 ≤ d) (K : ℝ) {ε : ℝ} (hε : 0 < ε)
     (by linarith [min_le_left (d * a) (squaresPerVertex d * b)]) hd0.le
   have hp : 2 * θ * m₁ / d < J / d := div_lt_div_of_pos_right (by linarith) hd0
   have hp0 : 0 ≤ 2 * θ * m₁ / d := by positivity
-  obtain ⟨c, hc, hj1, hj2⟩ := exists_compact_jump hd hB ha hb.le hJ hε (by linarith)
-    (div_pos hT hm0) (A := (m₁ - m₀) / d + 2 * θ * m₁ / d + 1) (by linarith) he
-    fun X _ _ _ κ hX hκ h hh ↦ H X κ hX (hκ.trans (mul_le_mul_of_nonneg_right
-      (hμB.trans (min_le_left _ _)) (Nat.cast_nonneg _))) hm0
-      ((min_le_left _ _).trans (min_le_left _ _)) ((min_le_left _ _).trans (min_le_right _ _)) hmJ
-      ((le_max_left _ _).trans hK') ((le_max_right _ _).trans hK') hh
-  obtain ⟨p1, p2, p3⟩ := corner_of_jump (concaveOn_density he ha.le hb.le hJ.le) hd0 hθ0 hm₁0.le hε4
+  obtain ⟨c, hc, hj1, hj2⟩ := exists_jump_of_labels (b := fun _ ↦ b) (h := fun h ↦ h) (A := 0)
+    (A' := (m₁ - m₀) / d + 2 * θ * m₁ / d + 1) (w := d) (η := ε) hd hB ha hJ le_rfl
+    (fun _ _ ↦ hb.le) (fun _ hh ↦ hh) (fun x y ↦ by unfold vertexWeight; ring) he
+    fun X _ _ _ κ hX hκ l hl t ht ↦ exists_jump_label hd Nat.hyperfilter_le_atTop ha.le hJ.le hε
+      (by linarith) (div_pos hT hm0) (by linarith) (fun h hh ↦ (H X κ hX (hκ.trans
+        (mul_le_mul_of_nonneg_right (hμB.trans (min_le_left _ _)) (Nat.cast_nonneg _))) hm0
+        ((min_le_left _ _).trans (min_le_left _ _)) ((min_le_left _ _).trans (min_le_right _ _)) hmJ
+        ((le_max_left _ _).trans hK') ((le_max_right _ _).trans hK') hh.1.le).mono
+          fun m hm ↦ hm.mono fun r hr _ ↦ hr.1) hl ht
+  obtain ⟨p1, p2, p3⟩ := corner_of_jump (concaveOn_density (b := fun _ ↦ b) (h := fun h ↦ h)
+    he ha.le (fun _ _ ↦ hb.le) hJ.le (fun _ hh ↦ hh)
+      (fun x y s s' h ↦ by rw [← add_mul, h, one_mul]) fun _ _ _ _ _ ↦ rfl) hd0 hθ0 hm₁0.le hε4
     (m₀ := m₀) (m₁ := m₁) (fun x hx ↦ by
       have h1 := (he x hx).bounds hB hd ha.le hb.le hJ.le hx
       rwa [leastOfThree_eq_field] at h1) le_rfl (by linarith) (by linarith) hc hj1 hj2

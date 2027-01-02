@@ -136,6 +136,8 @@ import LGTLean.Examples.ClusterDuality.SelfDual
 import LGTLean.Examples.ClusterDuality.TwistedAlgebra
 import LGTLean.Examples.ClusteringGap
 import LGTLean.Examples.CompactCorner
+import LGTLean.Examples.CompactCornerPure
+import LGTLean.Examples.CompactDensities
 import LGTLean.Examples.CompactEnergy
 import LGTLean.Examples.CompactEnergyDensity
 import LGTLean.Examples.CompactGroupAreaLaw
@@ -966,6 +968,7 @@ import LGTLean.Examples.SpaceTimeOrder
 import LGTLean.Examples.SpatialAreaLaw
 import LGTLean.Examples.SpatialAreaLawAllTemperatures
 import LGTLean.Examples.SpatialAreaLawTorus
+import LGTLean.Examples.SpecialUnitaryCorner
 import LGTLean.Examples.SpecialUnitaryFermionThermal
 import LGTLean.Examples.SpecialUnitaryFermionicNetwork
 import LGTLean.Examples.SpecialUnitaryFermions
@@ -1798,6 +1801,7 @@ import LGTLean.Models.PureGauge.ChargeComparison
 import LGTLean.Models.PureGauge.ClassDensity
 import LGTLean.Models.PureGauge.CompactGain
 import LGTLean.Models.PureGauge.CompactMatter
+import LGTLean.Models.PureGauge.CompactPure
 import LGTLean.Models.PureGauge.CompactTwoField
 import LGTLean.Models.PureGauge.ConfigurationCausality
 import LGTLean.Models.PureGauge.ConfigurationMatrices
