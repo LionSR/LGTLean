@@ -161,6 +161,28 @@ Not in Lean: **that the weight of the chains is small** (`LGT.EventHistory.Chain
 
 **Consequence.** With section 6 and `LGT.GroupElement.exists_hasDerivAt_energy`: at most two levels below `E₀ + g/2` for every `h`, and no uniform gap above one level in any neighbourhood of `h_c`, since the energy has a corner there. So near `h_c` there are, for some couplings and arbitrarily large `L`, exactly two low levels.
 
+### Step 3 as a list of inequalities
+
+For the square torus with `L = 2ℓ`. The list is a plan; the last column says what is in Lean. `ℓ` is fixed and the time goes to infinity, so constants may depend on `L`, but the rate must not. Divide each slab of the surface argument into two halves, and call a plaquette in a half slab a *box*. A box is *value-good* if in `(g, φ)` it is in the confinement or in the Higgs regime, as in section 3, and *value-bad* otherwise; the boxes with topological order are value-bad here.
+
+| | statement | in Lean |
+|---|---|---|
+| A1 | **Energy.** A configuration with the types of the variables has at most the weight `Λ^{L²} w^{-k}`, `k` the number of the plaquettes of the wrong type. | yes, with topological order as a good type: `LGT.MatterCells.weight_mul_le`. To do: as a wrong type, if `β B w ≤ Λ`; this is where `2a > b` enters |
+| A2 | **Counting, open in time.** The weight of the histories that are value-bad in a family of boxes without common variables. | yes, for any kinds of good cells: `LGT.LinkHistory.sum_badCells_le` |
+| A3 | **Reflections.** The factors of the boxes are reflection positive in space and time. | yes: `LGT.MatterCells.isReflective`. To do: for two kinds |
+| A4 | **Chessboard, closed in time.** `P(all boxes in S are value-bad) ≤ u^{#S}`. | on cubes `L × L × L`: `LGT.CellChessboard.total_le_pow_mul`, `LGT.MatterCells.total_true_le_pow`. To do: on `L × L × 2m`, for all `m ≥ m₀` and every even `L` |
+| B1 | **Events and values.** If a plaquette is in the confinement regime in both halves of a slab, the cell of each of its constraints is clean; if it is in the Higgs regime in both halves, the cell is fixed. | no |
+| B2 | **Not good means value-bad nearby.** If a cell is not good for three copies, then in one copy there is a value-bad box at a bounded distance. | no; neighbours of two value-good boxes: `LGT.MatterCells.phase_eq` |
+| B3 | **Lift.** The links `u` with moves at the vertices, as links `g` and matter `φ` that are renewed alone. The weight is the same, and the sum over the events for given values is the weight of the closed histories. | for the operators: `LGT.MatterCells.op_dress` |
+| C1 | **Chains.** A chain of cells that are not good over `M₀` slabs gives a self-avoiding chain of at least `M₀/κ` pairs (copy, value-bad box) with bounded steps. | no |
+| C2 | **Sum over the chains**, for three independent copies: at most `C_L (Δu)^{M₀/κ}`. | no |
+| D1 | **From open to closed.** One more slab joins the end with the beginning with a weight of at least `c₀ > 0`, for all short steps; `c₀` may depend on `L`, `q`. | no; the limit of short steps: `LGT.EventHistory.Rates.tendsto_matrix_pow` |
+| D2 | **The total weight** of the closed histories of the length `t` is at most `C_L e^{tl}`, with `l` the largest eigenvalue. | no; `l` is the same with and without `φ`: `LGT.MatterCells.exists_positive` |
+
+With them `LGT.EventHistory.ChainBound` holds with `g = log(1/(Δu))/(κτ)`. By A4 `u` is a power of `1/q`, and `τ` is a multiple of `K log q/min(a, b, J)`. So `g` is a constant times `min(a, b, J)/K`, independent of `L`, `q` and `h`.
+
+A cube is not enough in A4, since the time has to be long for a fixed `L`. A version for the trace of closed histories of the length `L` fails: without a Gauss law the Higgs regime has nearly `q^{L²}` states with almost the same energy, one for each gauge copy, and the trace counts them.
+
 ### The constants of part A
 
 **The counting lemma (in Lean).** Let runs be the time intervals in which a line keeps its value, and let the constraints that are satisfied at some time be conditions on the values of the runs. Each constraint determines the value of any one of its runs from the others. *If `ξ_x ≤ 1` are numbers for the runs with `1/q ≤ Π_{x in c} ξ_x` for each constraint `c` of a family, then the part of the values that satisfy the family is at most `Π_x ξ_x`, over all runs that occur in it* (`LGT.ConstraintCount.card_sat_le`). So a cluster of constraints is never worse than one constraint. *Proof.* Add the constraints one after the other; one with a new run costs a factor `1/q`, and its new runs are paid for by this. ∎ The order is not the order in time: one value may satisfy three constraints at once, and the count in section 5, with up to 9 new runs for one special value, allows this. This is why it has the exponent `1/72`.
