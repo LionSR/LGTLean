@@ -3420,7 +3420,12 @@ Stage 16, started:
 - [x] **a corner of the ground-state energy per plaquette for every finite group of large order**, abelian or not, in `d = 2`:
   `LGT.GroupElement.exists_corner_large_group` (`Examples/LargeGroupTransition.lean`), and **two ground states of the
   infinite plane at `b_c`**: `LGT.GroupPlane.exists_two_groundStates` (`Examples/LargeGroupPlaneStates.lean`,
-  `Net/LimitGroundState.lean`); open for groups that are not abelian: gaps and string tension on the two sides; `d ≥ 3`.
+  `Net/LimitGroundState.lean`); open for groups that are not abelian: gaps and string tension on the two sides.
+  In every dimension `d ≥ 2` the two-sided bound of the energy, with and without the matter field, and the crossover of the
+  densities: `LGT.GroupElement.exists_groundEnergy_dimensions`, `LGT.GroupElement.crossover_dimensions`,
+  `LGT.GroupElement.exists_groundEnergy_two_fields_dimensions` (`Examples/LargeGroupDimensions.lean`,
+  `Models/PureGauge/LargeGroupEnergy.lean`). The corner for `d ≥ 3` is on paper only (section 3.10 of
+  `docs/conjectures/large_group_quantum_transition.md`). Next: reflection positivity for cubes as cells.
   For abelian groups the corner is the end of topological order, with order at every `b > b_c` and at no
   `b < b_c`: `LGT.AbelianPotts.exists_corner_eq_end`, `LGT.AbelianPotts.exists_corner_eq_critical`
   (`Examples/{LargeAbelianOrder,LargeAbelianPhases}.lean`), and at every `b < b_c` there are one ground state, a gap,
