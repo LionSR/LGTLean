@@ -27,7 +27,8 @@ links of the torus `(ℤ/L)^d`, `d ≥ 2`, for a finite group with `q` elements,
   which all of the above holds. So the transition can be avoided.
 
 **What is not proved.** The jump is a hypothesis here. For `d = 2` it is proved, for groups of large
-order, in `LGTLean/Examples/LargeGroupLineEnds.lean`; for `d ≥ 3` it is not proved in this library.
+order, in `LGTLean/Examples/LargeGroupLineEnds.lean`, and for every `d ≥ 2` in
+`LGTLean/Examples/CubePhaseDiagram.lean`, with the theorem without this hypothesis.
 The constants are far from optimal. Loops that grow with the system and static charges are not
 covered. The limits are those of the ground states of the tori.
 -/

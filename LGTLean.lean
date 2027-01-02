@@ -242,6 +242,7 @@ import LGTLean.Examples.CubeCorner
 import LGTLean.Examples.CubeCornerPure
 import LGTLean.Examples.CubeGoodCells
 import LGTLean.Examples.CubeLevels
+import LGTLean.Examples.CubePhaseDiagram
 import LGTLean.Examples.CubePhases
 import LGTLean.Examples.CubeTerms
 import LGTLean.Examples.CubeTwoKinds

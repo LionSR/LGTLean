@@ -22,8 +22,8 @@ gauge-invariant states of the torus `(ℤ/L)^d`, `d ≥ 2`.
 `LGT.Hypercubic.exists_corner_plaquette`.
 
 The error is at most `C |G| ^ (-1 / (48 · 2 ^ d))` (`LGT.Hypercubic.exists_corner_pure_rate`).
-That the limit of the energy per vertex exists is a hypothesis. For `d = 2` it is a theorem, see
-`LGT.GroupElement.exists_corner_large_group`.
+That the limit of the energy per vertex exists is a hypothesis; without it the theorem is
+`LGT.Hypercubic.exists_energy_corner_pure`.
 
 **What is not proved.** Nothing on gaps, on the number of the ground states, or on a string tension,
 and the order of the group is not computed.

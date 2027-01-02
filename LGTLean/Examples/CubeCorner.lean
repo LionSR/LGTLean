@@ -38,7 +38,8 @@ Gauss law (`LGT.MatterVariables.lowest_eq`). In its histories in time bad cubes 
 (`LGT.CircleLaw.exists_jump`). The two-sided bound of the energy gives the place.
 
 The limit of the lowest energy per vertex is a hypothesis
-(`LGT.Hypercubic.IsEnergyDensity`): that it exists is not proved in this file.
+(`LGT.Hypercubic.IsEnergyDensity`). That it exists, and the theorems without this hypothesis, are in
+`LGTLean/Examples/CubePhaseDiagram.lean`.
 
 **What is not proved.** Nothing on gaps, on the number of the low levels, or on a string tension.
 The quotients of the couplings are bounded by `K`, and the order `q₀` is not computed.

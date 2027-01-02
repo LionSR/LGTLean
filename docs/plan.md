@@ -3429,8 +3429,11 @@ Stage 16, started:
   and with the matter field in `b` and in `h`, `LGT.Hypercubic.exists_corner_plaquette`,
   `LGT.Hypercubic.exists_corner_field` (`Examples/{CubeCorner,CubePhases,CircleJump}.lean`,
   `Gauge/Lattices/Hypercubic{Cells,Reflections,BadCubes,Costs}.lean`, `Models/PureGauge/{MatterVariables,PureInMatter}.lean`),
-  under the hypothesis that the lowest energy per vertex converges for `L → ∞` (section 3.10 of
-  `docs/conjectures/large_group_quantum_transition.md`). Next: that this limit exists for `d ≥ 3`.
+  and with the convergence of the energy per vertex `LGT.GroupElement.exists_energyDensity_dimensions`
+  (`Examples/LargeGroupEnergyDensity.lean`) without a hypothesis: `LGT.Hypercubic.exists_energy_corner_pure`,
+  `LGT.Hypercubic.exists_phase_diagram`; the line of transitions ends, `LGT.Hypercubic.exists_line_ends`
+  (`Examples/CubePhaseDiagram.lean`; section 3.10 of `docs/conjectures/large_group_quantum_transition.md`). Next: one level
+  for every `h ≠ h_c` for `d ≥ 3`.
   **One ground state with a gap on both sides of the line, in every dimension `d ≥ 2`**, for `d a > d (d - 1) / 2 b` and
   outside of a window `|h - h*| < s |G|^(-1/10)`, uniformly in the size of the torus: `LGT.Hypercubic.exists_gap`, and at
   most two low levels for every `h ≥ 0`, `LGT.Hypercubic.exists_two_levels` (`Examples/CubeLevels.lean`,

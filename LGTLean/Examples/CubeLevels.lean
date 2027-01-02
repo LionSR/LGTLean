@@ -5,6 +5,7 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Examples.CubeChains
 import LGTLean.Models.PureGauge.PureInMatter
+import LGTLean.Models.PureGauge.TwoFieldCurvature
 import LGTLean.Net.GapOfLevels
 
 /-!
@@ -461,12 +462,9 @@ theorem exists_gap {d : ℕ} (hd : 2 ≤ d) : ∃ c : ℝ, 0 < c ∧ ∀ K : ℝ
     ∀ s a b J : ℝ, 0 < s → s ≤ a → s ≤ b → s ≤ J → a ≤ K * s → J ≤ K * s →
     s ≤ K * (d * a - squaresPerVertex d * b) → ∀ h : ℝ, 0 ≤ h →
     s / (Fintype.card G : ℝ) ^ (1 / 10 : ℝ) ≤ |h - (d * a + J - squaresPerVertex d * b) / d| →
-    ∀ (ℓ : ℕ) [NeZero ℓ], ∃ (E₀ : ℝ) (f : EuclideanSpace ℂ (Link (2 * ℓ) d → G)),
-      IsLowestTwoField (hypercubicTorus (2 * ℓ) d) (hypercubicSquares (2 * ℓ) d) a b J h E₀ f ∧
-      ∀ f' : EuclideanSpace ℂ (Link (2 * ℓ) d → G), ⟪f, f'⟫_ℂ = 0 →
-        (E₀ + c * min (s / K) |h - (d * a + J - squaresPerVertex d * b) / d|) * ‖f'‖ ^ 2 ≤
-          RCLike.re ⟪f', twoFieldHamiltonian (hypercubicTorus (2 * ℓ) d)
-            (hypercubicSquares (2 * ℓ) d) a b J h f'⟫_ℂ := by
+    ∀ (ℓ : ℕ) [NeZero ℓ], HasGapTwoField G (hypercubicTorus (2 * ℓ) d)
+      (hypercubicSquares (2 * ℓ) d) a b J h
+        (c * min (s / K) |h - (d * a + J - squaresPerVertex d * b) / d|) := by
   obtain ⟨c, hc, c₀, hc₀, H⟩ := exists_levels hd
   refine ⟨c, hc, fun K hK ↦ ?_⟩
   obtain ⟨q₀, hq₀⟩ := exists_order_window hc₀ K
