@@ -4143,11 +4143,13 @@ import LGTLean.Net.TimeDecay
 import LGTLean.Net.TimeTwist
 import LGTLean.Net.TorusBoundary
 import LGTLean.Net.TorusCellDegree
+import LGTLean.Net.TorusClusters
 import LGTLean.Net.TorusFlow
 import LGTLean.Net.TorusFold
 import LGTLean.Net.TorusGroupClusters
 import LGTLean.Net.TorusInsertion
 import LGTLean.Net.TorusPeierls
+import LGTLean.Net.TorusPotential
 import LGTLean.Net.TorusReflection
 import LGTLean.Net.TorusTwistComparison
 import LGTLean.Net.TraceIntertwiner

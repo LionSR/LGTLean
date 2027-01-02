@@ -63,8 +63,8 @@ theorem exists_rounding (hd : 2 ≤ d) : ∃ c : ℝ, 0 < c ∧ ∀ K : ℝ, 1 �
         ∃ W : Submodule ℂ (EuclideanSpace ℂ (Link (2 * ℓ) d → G)), Module.finrank ℂ W = 2 ∧
           ∀ f ∈ W, RCLike.re ⟪f, twoFieldHamiltonian (hypercubicTorus (2 * ℓ) d)
             (hypercubicSquares (2 * ℓ) d) a b J h_L f⟫_ℂ ≤
-              (E₀ + 6 * (d * a + squaresPerVertex d * b + J + d * h_L) * (2 * ℓ) ^ (2 * d + 2) *
-                Real.exp (-(2 * ℓ / 8))) * ‖f‖ ^ 2 := by
+              (E₀ + 6 * (d * a + squaresPerVertex d * b + J + d * h_L) * (2 * ℓ) ^ (2 * d) *
+                Real.exp (-((2 * ℓ) ^ (d - 1) / 16))) * ‖f‖ ^ 2 := by
   obtain ⟨c, hc, H⟩ := exists_gap_of_slope hd
   refine ⟨c, hc, fun K hK ↦ ?_⟩
   obtain ⟨q₁, hq₁⟩ := H K hK
@@ -84,9 +84,9 @@ theorem exists_rounding (hd : 2 ≤ d) : ∃ c : ℝ, 0 < c ∧ ∀ K : ℝ, 1 �
   -- the cost of a cut for all fields up to `h_c + s`
   set R := d * a + squaresPerVertex d * b + J + d * (h_c + s) with hR
   obtain ⟨ℓ₀, hℓ₀⟩ := eventually_atTop.1
-    (((tendsto_cost (2 * d + 2) (by norm_num : 0 < 64) (3 * R)).eventually
+    (((tendsto_cost hd (2 * d) (by norm_num : 0 < 64) (3 * R)).eventually
       (gt_mem_nhds (by positivity : 0 < g / 5))).and
-        ((tendsto_cost (d + 2) (by norm_num : 0 < 64) 3).eventually
+        ((tendsto_cost hd d (by norm_num : 0 < 64) 3).eventually
           (gt_mem_nhds (by norm_num : (0 : ℝ) < 1 / 500))))
   refine ⟨max L₁ (max (2 * ℓ₀) 4), fun ℓ _ hℓ ↦ ?_⟩
   simp only [max_le_iff] at hℓ
@@ -111,7 +111,7 @@ theorem exists_rounding (hd : 2 ≤ d) : ∃ c : ℝ, 0 < c ∧ ∀ K : ℝ, 1 �
     (Λ := hypercubicTorus (2 * ℓ) d) (plaq := hypercubicSquares (2 * ℓ) d) (D := 2 * d)
     (w := windowPart d ℓ 64) ha hb hJ hh hL0 (by omega) (fun v ↦ by convert card_ends_le ℓ v)
     (four_mul_le_card hd hℓ3) hg0 (fun h hh l Ω hΩ hl ↦ hq₂ G hG2 s a b J hs hsa hsb hsJ haK hJK hab
-      64 (by norm_num) le_rfl ℓ h hh l Ω hΩ hl) (by rw [windowPart_eq]; exact hw2.le) (by
+      64 (by norm_num) le_rfl ℓ h hh l Ω hΩ hl) hw2.le (by
       rw [cost_eq hd]
       refine le_trans ?_ hw1.le
       have h2 : d * a + squaresPerVertex d * b + J + d * ((h + h_L) / 2) ≤ R := by

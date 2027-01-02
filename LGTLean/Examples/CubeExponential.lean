@@ -13,17 +13,19 @@ import LGTLean.Models.PureGauge.TwoFieldCut
 The theory in two fields of a finite group of large order on the torus `(ℤ/L)^d`, `L = 2 ℓ`,
 `d ≥ 2`, as in `LGTLean/Examples/CubeLevels.lean`.
 
+* `LGT.Hypercubic.exists_windowBound`: the densities between `1/(2 N)` and `1 - 1/(2 N)` have at
+  most the part `3 L ^ d e^{- L ^ (d - 1) / (8 N)}` in the ground state.
 * `LGT.Hypercubic.exists_close_levels`: **if the density of the links with `g_e ≠ 1` in the lowest
   states of large tori is at least `3/4` below the field `h_c` and at most `1/4` above it, and if at
-  every other field there is one ground state with a gap `g > 0` on large tori, then for every
-  `δ > 0` and every large even `L` there is a field `h` with `|h - h_c| < δ` at which two levels are
-  at most `E₀ + 6 (d a + D b + J + d h) L ^ (2 d + 2) e^{-L/8}`**, `D = d (d - 1) / 2`.
+  every other field there is one ground state with a gap `g > 0` on large tori, then for every `δ >
+  0` and every large even `L` there is a field `h` with `|h - h_c| < δ` at which two levels are at
+  most `E₀ + 6 (d a + D b + J + d h) L ^ (2 d) e^{- L ^ (d - 1) / 16}`**, `D = d (d - 1) / 2`. The
+  exponent is proportional to the area of a wall between the two phases.
 
 The hypotheses hold for groups of large order: see `LGTLean/Examples/CubePhaseDiagram.lean`.
 
 **What is not proved.** A lower bound for the distance of the two levels, and that `h_c` itself is
-such a field. For `d ≥ 3` a distance of the order `e^{-c L ^ (d - 1)}` is expected, since a wall
-between the two phases has the area `L ^ (d - 1)`.
+such a field. The number `1/16` in the exponent is not the tension of a wall.
 -/
 
 open Finset Function Filter Topology
@@ -37,16 +39,7 @@ open GroupElement MatterVariables CutLevels
 
 variable {d : ℕ}
 
-/-- The part of the intermediate densities in the ground state. -/
-def windowPart (d ℓ N : ℕ) : ℝ :=
-  (2 * ℓ) ^ d * (3 * (2 * ℓ) ^ 2 * Real.exp (-(ℓ / (2 * N))))
-
 theorem windowPart_nonneg (d ℓ N : ℕ) : 0 ≤ windowPart d ℓ N := by unfold windowPart; positivity
-
-theorem windowPart_eq (d ℓ N : ℕ) :
-    windowPart d ℓ N = 3 * (2 * (ℓ : ℝ)) ^ (d + 2) * Real.exp (-(ℓ / (2 * N))) := by
-  unfold windowPart
-  ring
 
 /-- The number of the couplings. -/
 theorem totalCoupling_torus (hd : 2 ≤ d) (ℓ : ℕ) [NeZero ℓ] (a b J h : ℝ) :
@@ -61,30 +54,42 @@ theorem totalCoupling_torus (hd : 2 ≤ d) (ℓ : ℕ) [NeZero ℓ] (a b J h : �
 theorem cost_eq (hd : 2 ≤ d) (ℓ N : ℕ) [NeZero ℓ] (a b J h : ℝ) :
     totalCoupling (Fin d → ZMod (2 * ℓ)) (Link (2 * ℓ) d) (Square (2 * ℓ) d) a b J h *
       windowPart d ℓ N = 3 * (d * a + squaresPerVertex d * b + J + d * h) *
-        (2 * ℓ) ^ (2 * d + 2) * Real.exp (-(ℓ / (2 * N))) := by
+        (2 * ℓ) ^ (2 * d) * Real.exp (-((2 * ℓ) ^ (d - 1) / (8 * N))) := by
   rw [totalCoupling_torus hd, windowPart]
   ring
 
 theorem two_mul_cost (hd : 2 ≤ d) (ℓ : ℕ) [NeZero ℓ] (a b J h : ℝ) :
     2 * (totalCoupling (Fin d → ZMod (2 * ℓ)) (Link (2 * ℓ) d) (Square (2 * ℓ) d) a b J h *
       windowPart d ℓ 2) = 6 * (d * a + squaresPerVertex d * b + J + d * h) *
-        (2 * ℓ) ^ (2 * d + 2) * Real.exp (-(2 * ℓ / 8)) := by
-  rw [cost_eq hd, show -((ℓ : ℝ) / (2 * (2 : ℕ))) = -(2 * ℓ / 8) by push_cast; ring]
+        (2 * ℓ) ^ (2 * d) * Real.exp (-((2 * ℓ) ^ (d - 1) / 16)) := by
+  rw [cost_eq hd, show (8 * ((2 : ℕ) : ℝ)) = 16 by norm_num]
   ring
 
 /-- The costs vanish for a large torus. -/
-theorem tendsto_cost (k : ℕ) {N : ℕ} (hN : 0 < N) (C : ℝ) :
-    Tendsto (fun ℓ : ℕ ↦ C * (2 * (ℓ : ℝ)) ^ k * Real.exp (-(ℓ / (2 * N)))) atTop (𝓝 0) := by
-  have hN0 : (0 : ℝ) < 2 * N := by positivity
+theorem tendsto_cost (hd : 2 ≤ d) (k : ℕ) {N : ℕ} (hN : 0 < N) (C : ℝ) :
+    Tendsto (fun ℓ : ℕ ↦ C * (2 * (ℓ : ℝ)) ^ k * Real.exp (-((2 * ℓ) ^ (d - 1) / (8 * N)))) atTop
+      (𝓝 0) := by
+  have hN0 : (0 : ℝ) < 4 * N := by positivity
   have h1 := (Real.tendsto_pow_mul_exp_neg_atTop_nhds_zero k).comp
     ((tendsto_natCast_atTop_atTop (R := ℝ)).atTop_div_const hN0)
-  have h2 := h1.const_mul (C * (4 * N) ^ k)
+  have h2 := h1.const_mul (|C| * (8 * N) ^ k)
   rw [mul_zero] at h2
-  refine h2.congr fun ℓ ↦ ?_
+  refine squeeze_zero_norm' ?_ h2
+  filter_upwards [eventually_ge_atTop 1] with ℓ hℓ
+  have hℓ1 : (1 : ℝ) ≤ 2 * ℓ := by
+    have : (1 : ℝ) ≤ ℓ := by exact_mod_cast hℓ
+    linarith
   simp only [Function.comp_apply]
-  rw [show (2 * (ℓ : ℝ)) ^ k = (4 * N) ^ k * (ℓ / (2 * N)) ^ k by
-    rw [← mul_pow]; congr 1; field_simp; ring]
-  ring
+  have h3 : |C| * (8 * N) ^ k * ((ℓ / (4 * N)) ^ k * Real.exp (-(ℓ / (4 * N)))) =
+      |C| * (2 * ℓ) ^ k * Real.exp (-(2 * ℓ / (8 * N))) := by
+    rw [show (2 * (ℓ : ℝ)) ^ k = (8 * N) ^ k * (ℓ / (4 * N)) ^ k by
+      rw [← mul_pow]; congr 1; field_simp; ring,
+      show 2 * (ℓ : ℝ) / (8 * N) = ℓ / (4 * N) by field_simp; ring]
+    ring
+  rw [h3, Real.norm_eq_abs, abs_mul, abs_mul, Real.abs_exp, abs_of_nonneg (by positivity :
+    (0 : ℝ) ≤ (2 * ℓ) ^ k)]
+  have h4 : 2 * (ℓ : ℝ) ≤ (2 * ℓ) ^ (d - 1) := le_self_pow₀ hℓ1 (by omega)
+  gcongr
 
 theorem card_link (ℓ : ℕ) [NeZero ℓ] : Fintype.card (Link (2 * ℓ) d) = d * (2 * ℓ) ^ d := by
   rw [Fintype.card_prod, Fintype.card_fun, ZMod.card, Fintype.card_fin, mul_comm]
@@ -116,8 +121,11 @@ theorem exists_windowBound (hd : 2 ≤ d) {K : ℝ} (hK : 1 ≤ K) : ∃ q₀ : 
       eventMatrix (hypercubicTorus (2 * ℓ) d) (hypercubicSquares (2 * ℓ) d) a b J h *ᵥ Ω = l • Ω →
         ∑ g with g ∈ TwoFieldCut.middle G (Link (2 * ℓ) d) (2 * N), Ω g ^ 2 ≤
           windowPart d ℓ N * ∑ g, Ω g ^ 2 := by
-  obtain ⟨T, hT, c₀, hc₀, H⟩ := exists_offBound hd (by norm_num : (0 : ℝ) < 1 / 2 ^ 23)
-    (by norm_num)
+  set C := TorusClusters.largeness d 1 with hC
+  have hC0 : 0 ≤ C := by rw [hC]; unfold TorusClusters.largeness; positivity
+  obtain ⟨T, hT, c₀, hc₀, H⟩ := exists_offBound hd (by positivity : 0 < 1 / (8192 * (C + 1))) (by
+    rw [div_le_one (by positivity)]
+    linarith)
   refine ⟨⌈(K * K) ^ 8 / c₀⌉₊, fun G _ _ _ hG s a b J hs hsa hsb hsJ haK hJK hab N hN hN64 ℓ _ h hh
     l Ω hΩ hl ↦ ?_⟩
   have hK0 : 0 < K := by linarith
@@ -140,7 +148,16 @@ theorem exists_windowBound (hd : 2 ≤ d) {K : ℝ} (hK : 1 ≤ K) : ∃ q₀ : 
   have hN64' : (N : ℝ) ≤ 64 := by exact_mod_cast hN64
   refine le_trans (le_of_eq ?_) (window_le (hd := hd) (N := N) (div_pos hT hμ) (hs.trans_le hsa)
     (hs.trans_le hsJ) (by positivity) (hoff.mono fun m hm _ ↦ hm.mono fun r hr _ ↦ hr) hN
-      (by norm_num; linarith) hΩ hl)
+      (by
+        have h1 : TorusClusters.largeness d (8 * (1 / (8192 * (C + 1)))) =
+            C * (8 * (1 / (8192 * (C + 1)))) := by
+          rw [hC]
+          unfold TorusClusters.largeness
+          ring
+        rw [h1]
+        calc 16 * N * (C * (8 * (1 / (8192 * (C + 1))))) ≤
+              16 * 64 * ((C + 1) * (8 * (1 / (8192 * (C + 1))))) := by gcongr; linarith
+          _ = 1 := by field_simp; norm_num) hΩ hl)
   refine sum_congr (filter_congr fun g _ ↦ ?_) fun _ _ ↦ rfl
   simp only [IsIntermediate, ← card_link]
   exact Iff.rfl
@@ -168,8 +185,8 @@ theorem exists_close_levels (hd : 2 ≤ d) {K : ℝ} (hK : 1 ≤ K) : ∃ q₀ :
         ∃ W : Submodule ℂ (EuclideanSpace ℂ (Link (2 * ℓ) d → G)), Module.finrank ℂ W = 2 ∧
           ∀ f ∈ W, RCLike.re ⟪f, twoFieldHamiltonian (hypercubicTorus (2 * ℓ) d)
             (hypercubicSquares (2 * ℓ) d) a b J h f⟫_ℂ ≤
-              (E₀ + 6 * (d * a + squaresPerVertex d * b + J + d * h) * (2 * ℓ) ^ (2 * d + 2) *
-                Real.exp (-(2 * ℓ / 8))) * ‖f‖ ^ 2 := by
+              (E₀ + 6 * (d * a + squaresPerVertex d * b + J + d * h) * (2 * ℓ) ^ (2 * d) *
+                Real.exp (-((2 * ℓ) ^ (d - 1) / 16))) * ‖f‖ ^ 2 := by
   obtain ⟨q₀, hq₀⟩ := exists_windowBound hd hK
   refine ⟨max 2 q₀, fun G _ _ _ hG s a b J hs hsa hsb hsJ haK hJK hab h_c g hc0
     hg0 hden hgap δ hδ ↦ ?_⟩
@@ -186,7 +203,7 @@ theorem exists_close_levels (hd : 2 ≤ d) {K : ℝ} (hK : 1 ≤ K) : ∃ q₀ :
   obtain ⟨L₁, hL₁⟩ := hgap _ hh₁ (by linarith)
   obtain ⟨L₂, hL₂⟩ := hgap _ hh₂ (by linarith)
   obtain ⟨L₃, hL₃⟩ := eventually_atTop.1 ((hden _ hh₁).and (hden _ hh₂))
-  obtain ⟨ℓ₀, hℓ₀⟩ := eventually_atTop.1 ((tendsto_cost (2 * d + 2) two_pos
+  obtain ⟨ℓ₀, hℓ₀⟩ := eventually_atTop.1 ((tendsto_cost hd (2 * d) two_pos
     (2 * (3 * (d * a + squaresPerVertex d * b + J + d * (h_c + δ'))))).eventually
       (gt_mem_nhds hg0))
   refine ⟨max (max L₁ L₂) (max L₃ (max (2 * ℓ₀) 4)), fun ℓ _ hℓ ↦ ?_⟩

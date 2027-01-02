@@ -5,7 +5,7 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Examples.CircleState
 import LGTLean.Examples.CubeChains
-import LGTLean.Net.PlanarClusters
+import LGTLean.Net.TorusClusters
 
 /-!
 # The density of the aligned links is not intermediate, in every dimension
@@ -14,20 +14,14 @@ The theory in two fields of a finite group on the torus `(ℤ/L)^d`, `L = 2 ℓ`
 phases allowed, confinement and the Higgs phase. Consider the cubes in one half slab. Two cubes with
 a common vertex that are not off are in the same phase.
 
-* `LGT.Hypercubic.not_window`: **if the components of the cubes that are off are small in each
-  two-dimensional plane of cubes**, then the density of the aligned links is nearly zero or nearly
-  one.
+* `LGT.Hypercubic.not_window`: **if the components of the cubes that are off are small**, then the
+  density of the aligned links is nearly zero or nearly one.
 * `LGT.Hypercubic.sum_window_le`: **intermediate densities have at most the part
-  `3 L ^ (d + 2) e^{-L/(4 N)}` of the weight of the closed histories.**
+  `3 L ^ d e^{- L ^ (d - 1) / (8 N)}` of the weight of the closed histories.** The exponent is
+  proportional to the area of a wall between the two phases.
 * `LGT.Hypercubic.window_le`: **the same for the square of the ground state.**
 
-*Proof.* In one plane this is the planar argument `LGT.PlanarClusters.exists_sea`: up to a small
-part the plane is in one phase. If two planes next to each other were in different phases, then some
-cube of the first one would be confined and the cube next to it in the second one in the Higgs
-phase, which is impossible. So all planes are in the same phase.
-
-The exponent is proportional to `L`. For `d ≥ 3` a wall between the two phases has the area
-`L ^ (d - 1)`, so an exponent proportional to this area is expected; this is not proved here.
+The estimate for the components is in `LGTLean/Net/TorusClusters.lean`.
 -/
 
 open Finset Function Filter Topology
@@ -37,94 +31,9 @@ noncomputable section
 
 namespace LGT.Hypercubic
 
-open GroupElement MatterVariables ReflectedCells RandomClusters PlanarClusters
+open GroupElement MatterVariables ReflectedCells RandomClusters TorusClusters
 
 variable {d ℓ : ℕ} [NeZero ℓ]
-
-/-! ### Planes of cubes -/
-
-/-- The cube with the first two coordinates `p` and the other ones those of `y`. -/
-def inPlane (hd : 2 ≤ d) (y : Fin d → ZMod (2 * ℓ)) (p : ZMod (2 * ℓ) × ZMod (2 * ℓ)) :
-    Fin d → ZMod (2 * ℓ) :=
-  fun i ↦ if i = ⟨0, by omega⟩ then p.1 else if i = ⟨1, by omega⟩ then p.2 else y i
-
-omit [NeZero ℓ] in
-/-- Two cubes of a plane in one square have a common vertex. -/
-theorem exists_vertex_of_box (hd : 2 ≤ d) (y : Fin d → ZMod (2 * ℓ))
-    {p a b : ZMod (2 * ℓ) × ZMod (2 * ℓ)} (ha : a ∈ box p) (hb : b ∈ box p) :
-    ∃ v, VertexIn (inPlane hd y a) v ∧ VertexIn (inPlane hd y b) v := by
-  have key : ∀ a ∈ box p, VertexIn (inPlane hd y a) (inPlane hd y (p.1 + 1, p.2 + 1)) :=
-    fun a ha i ↦ by
-      obtain ⟨m, n, hm, hn, rfl⟩ := mem_box.1 ha
-      simp only [inPlane]
-      split_ifs
-      · interval_cases m <;> simp [Near]
-      · interval_cases n <;> simp [Near]
-      · exact near_self _
-  exact ⟨_, key a ha, key b hb⟩
-
-omit [NeZero ℓ] in
-/-- Cubes next to each other in two planes have a common vertex. -/
-theorem exists_vertex_of_unit (hd : 2 ≤ d) (y : Fin d → ZMod (2 * ℓ)) (μ : Fin d)
-    (p : ZMod (2 * ℓ) × ZMod (2 * ℓ)) : ∃ v, VertexIn (inPlane hd y p) v ∧
-      VertexIn (inPlane hd (y + unit (2 * ℓ) μ) p) v := by
-  refine ⟨inPlane hd (y + unit (2 * ℓ) μ) p, fun i ↦ ?_, fun i ↦ near_self _⟩
-  simp only [inPlane]
-  split_ifs
-  · exact near_self _
-  · exact near_self _
-  · by_cases h : i = μ
-    · subst h
-      simp [Near]
-    · simp [Near, unit_of_ne h]
-
-/-- Each cube is counted once for each point of a plane. -/
-theorem sum_inPlane (hd : 2 ≤ d) (f : (Fin d → ZMod (2 * ℓ)) → ℕ) :
-    ∑ y : Fin d → ZMod (2 * ℓ), ∑ p, f (inPlane hd y p) = (2 * ℓ) ^ 2 * ∑ b, f b := by
-  let i₀ : Fin d := ⟨0, by omega⟩
-  let i₁ : Fin d := ⟨1, by omega⟩
-  let F : (Fin d → ZMod (2 * ℓ)) × (ZMod (2 * ℓ) × ZMod (2 * ℓ)) →
-      (Fin d → ZMod (2 * ℓ)) × (ZMod (2 * ℓ) × ZMod (2 * ℓ)) := fun x ↦
-    (inPlane hd x.1 x.2, (x.1 i₀, x.1 i₁))
-  have hF : Involutive F := fun ⟨y, p⟩ ↦ by
-    refine Prod.ext (funext fun i ↦ ?_) (Prod.ext ?_ ?_)
-    · change (if i = i₀ then y i₀ else if i = i₁ then y i₁ else
-        if i = i₀ then p.1 else if i = i₁ then p.2 else y i) = y i
-      split_ifs with h1 h2
-      · rw [h1]
-      · rw [h2]
-      · rfl
-    · simp [F, inPlane, i₀]
-    · simp [F, inPlane, i₁]
-  have h1 : ∑ x : (Fin d → ZMod (2 * ℓ)) × (ZMod (2 * ℓ) × ZMod (2 * ℓ)), f (inPlane hd x.1 x.2) =
-      ∑ x : (Fin d → ZMod (2 * ℓ)) × (ZMod (2 * ℓ) × ZMod (2 * ℓ)), f x.1 :=
-    hF.bijective.sum_comp fun x ↦ f x.1
-  rw [← Fintype.sum_prod_type', h1, Fintype.sum_prod_type]
-  simp only [sum_const, card_univ, Fintype.card_prod, ZMod.card, smul_eq_mul, ← mul_sum]
-  ring
-
-/-- A property that is kept by all steps holds everywhere. -/
-theorem forall_of_unit {P : (Fin d → ZMod (2 * ℓ)) → Prop}
-    (h : ∀ y μ, P y → P (y + unit (2 * ℓ) μ)) {y : Fin d → ZMod (2 * ℓ)} (hy : P y)
-    (y' : Fin d → ZMod (2 * ℓ)) : P y' := by
-  have h1 : ∀ (n : ℕ) (y) (μ : Fin d), P y → P (y + n • unit (2 * ℓ) μ) := fun n ↦ by
-    induction n with
-    | zero => exact fun y μ hy ↦ by simpa using hy
-    | succ n ih =>
-      intro y μ hy
-      rw [succ_nsmul, ← add_assoc]
-      exact h _ μ (ih y μ hy)
-  have h2 : ∀ S : Finset (Fin d), P (y + ∑ μ ∈ S, (y' μ - y μ).val • unit (2 * ℓ) μ) := fun S ↦ by
-    induction S using Finset.induction_on with
-    | empty => simpa using hy
-    | insert μ S hμ ih =>
-      rw [sum_insert hμ, add_comm (_ • _), ← add_assoc]
-      exact h1 _ _ μ ih
-  convert h2 univ using 1
-  funext i
-  rw [Pi.add_apply, Finset.sum_apply, sum_eq_single i (fun μ _ hμ ↦ by
-    simp [unit_of_ne hμ.symm]) (by simp)]
-  simp
 
 /-! ### One half slab -/
 
@@ -133,45 +42,58 @@ section Slab
 variable {G : Type*} [Group G] {hd : 2 ≤ d} {r N : ℕ}
   {s : ℕ → Link (2 * ℓ) d ⊕ (Fin d → ZMod (2 * ℓ)) → G}
 
-open scoped Classical in
-/-- The cubes of a plane that are off. -/
-def offPlane (hd : 2 ≤ d) (r : ℕ) (s : ℕ → Link (2 * ℓ) d ⊕ (Fin d → ZMod (2 * ℓ)) → G)
-    (y : Fin d → ZMod (2 * ℓ)) : Finset (ZMod (2 * ℓ) × ZMod (2 * ℓ)) :=
-  {p | IsOff (fun _ ↦ True) hd r (inPlane hd y p) s}
+omit [NeZero ℓ] in
+/-- Two cells of one box have a common vertex, as cubes. -/
+theorem exists_vertex_of_inBox {p a b : Fin d → ZMod (2 * ℓ)} (ha : TorusClusters.InBox p a)
+    (hb : TorusClusters.InBox p b) :
+    ∃ v, VertexIn a v ∧ VertexIn b v := by
+  have key : ∀ a, TorusClusters.InBox p a → VertexIn a fun i ↦ p i + 1 :=
+    fun a ha i ↦ by
+      rcases ha i with h | h
+      · exact .inr (by rw [h])
+      · exact .inl h.symm
+  exact ⟨_, key a ha, key b hb⟩
 
 open scoped Classical in
-/-- Nearly all cubes of a plane are in the Higgs phase, or nearly none. -/
-theorem plane_pure (y : Fin d → ZMod (2 * ℓ))
-    (hL : ∀ γ ∈ clusters (boxGraph (2 * ℓ)) (offPlane hd r s y), 2 * #γ < 2 * ℓ)
-    (hT : 4 * N * ∑ γ ∈ clusters (boxGraph (2 * ℓ)) (offPlane hd r s y), #γ ^ 2 < (2 * ℓ) ^ 2) :
-    4 * N * #(offPlane hd r s y) < (2 * ℓ) ^ 2 ∧
-      (4 * N * #{p | InPhase hd r (phaseOf true) (inPlane hd y p) s} < (2 * ℓ) ^ 2 ∨
-        4 * N * #{p | ¬ InPhase hd r (phaseOf true) (inPlane hd y p) s} < (2 * ℓ) ^ 2) := by
-  set K := offPlane hd r s y with hK
-  set κ : ZMod (2 * ℓ) × ZMod (2 * ℓ) → ZMod 2 := fun p ↦
-    if InPhase hd r (phaseOf true) (inPlane hd y p) s then 1 else 0 with hκd
-  have hph : ∀ p ∉ K, ∃ κ', InPhase hd r (phaseOf κ') (inPlane hd y p) s := fun p hp ↦ by
-    obtain ⟨κ', -, h⟩ := exists_phaseOf fun h ↦ hp (mem_filter.2 ⟨mem_univ _, h⟩)
+/-- The cubes that are off. -/
+def offCubes (hd : 2 ≤ d) (r : ℕ) (s : ℕ → Link (2 * ℓ) d ⊕ (Fin d → ZMod (2 * ℓ)) → G) :
+    Finset (Fin d → ZMod (2 * ℓ)) := {b | IsOff (fun _ ↦ True) hd r b s}
+
+open scoped Classical in
+/-- Nearly all cubes are in the Higgs phase, or nearly none. -/
+theorem cubes_pure
+    (hL : ∀ γ ∈ clusters (boxGraph (2 * ℓ) d) (offCubes hd r s), 2 * ℓ * #γ < (2 * ℓ) ^ d)
+    (hT : 4 * N * ∑ γ ∈ clusters (boxGraph (2 * ℓ) d) (offCubes hd r s), enclosed (2 * ℓ) d #γ <
+      (2 * ℓ) ^ d) :
+    4 * N * #(offCubes hd r s) < (2 * ℓ) ^ d ∧
+      (4 * N * #{b | InPhase hd r (phaseOf true) b s} < (2 * ℓ) ^ d ∨
+        4 * N * #{b | ¬ InPhase hd r (phaseOf true) b s} < (2 * ℓ) ^ d) := by
+  set K := offCubes hd r s with hK
+  set κ : (Fin d → ZMod (2 * ℓ)) → ZMod 2 := fun b ↦
+    if InPhase hd r (phaseOf true) b s then 1 else 0 with hκd
+  have hph : ∀ b ∉ K, ∃ κ', InPhase hd r (phaseOf κ') b s := fun b hb ↦ by
+    obtain ⟨κ', -, h⟩ := exists_phaseOf fun h ↦ hb (mem_filter.2 ⟨mem_univ _, h⟩)
     exact ⟨κ', h⟩
-  have hκ : ∀ p, ∀ a ∈ box p, ∀ b ∈ box p, a ∉ K → b ∉ K → κ a = κ b := fun p a ha b hb hak hbk ↦ by
-    obtain ⟨v, hv, hv'⟩ := exists_vertex_of_box hd y ha hb
-    obtain ⟨κ₁, h3⟩ := hph a hak
-    obtain ⟨κ₂, h4⟩ := hph b hbk
-    have h5 : InPhase hd r (phaseOf true) (inPlane hd y a) s ↔
-        InPhase hd r (phaseOf true) (inPlane hd y b) s := by
-      obtain rfl := phaseOf_eq_space h3 h4 hv hv'
-      refine ⟨fun h ↦ ?_, fun h ↦ ?_⟩
-      · obtain rfl := phaseOf_eq_space h h4 hv hv'
-        exact h4
-      · obtain rfl := phaseOf_eq_space h3 h hv hv'
-        exact h3
-    simp only [hκd, h5]
-  obtain ⟨c, hc⟩ := exists_sea hκ hL
-  set T := ∑ γ ∈ clusters (boxGraph (2 * ℓ)) K, #γ ^ 2 with hTd
+  have hκ : ∀ p a b, TorusClusters.InBox p a → TorusClusters.InBox p b → a ∉ K → b ∉ K →
+      κ a = κ b :=
+    fun p a b ha hb hak hbk ↦ by
+      obtain ⟨v, hv, hv'⟩ := exists_vertex_of_inBox ha hb
+      obtain ⟨κ₁, h3⟩ := hph a hak
+      obtain ⟨κ₂, h4⟩ := hph b hbk
+      have h5 : InPhase hd r (phaseOf true) a s ↔ InPhase hd r (phaseOf true) b s := by
+        obtain rfl := phaseOf_eq_space h3 h4 hv hv'
+        refine ⟨fun h ↦ ?_, fun h ↦ ?_⟩
+        · obtain rfl := phaseOf_eq_space h h4 hv hv'
+          exact h4
+        · obtain rfl := phaseOf_eq_space h3 h hv hv'
+          exact h3
+      simp only [hκd, h5]
+  obtain ⟨c, hc⟩ := exists_sea hd hκ hL
+  set T := ∑ γ ∈ clusters (boxGraph (2 * ℓ) d) K, enclosed (2 * ℓ) d #γ with hTd
   have hoff : #K ≤ T := by
-    rw [← sum_card_clusters (G := boxGraph (2 * ℓ)) (K := K)]
-    exact sum_le_sum fun γ _ ↦ Nat.le_self_pow two_ne_zero _
-  have hlt : ∀ {n : ℕ}, n ≤ T → 4 * N * n < (2 * ℓ) ^ 2 := fun h ↦
+    rw [← sum_card_clusters (G := boxGraph (2 * ℓ) d) (K := K)]
+    exact sum_le_sum fun γ _ ↦ le_enclosed (NeZero.pos _) hd _
+  have hlt : ∀ {n : ℕ}, n ≤ T → 4 * N * n < (2 * ℓ) ^ d := fun h ↦
     (Nat.mul_le_mul_left _ h).trans_lt hT
   refine ⟨hlt hoff, ?_⟩
   have h01 : ∀ c : ZMod 2, c = 0 ∨ c = 1 := by decide
@@ -182,35 +104,6 @@ theorem plane_pure (y : Fin d → ZMod (2 * ℓ))
   · refine .inr (hlt (le_trans (card_le_card fun p hp ↦ mem_filter.2 ⟨mem_univ _, ?_⟩) hc))
     simp only [hκd, (mem_filter.1 hp).2, ite_false]
     decide
-
-open scoped Classical in
-/-- **Planes next to each other are in the same phase.** -/
-theorem not_planes (hN : 1 ≤ N) {y y' : Fin d → ZMod (2 * ℓ)}
-    (hv : ∀ p, ∃ v, VertexIn (inPlane hd y p) v ∧ VertexIn (inPlane hd y' p) v)
-    (h0 : 4 * N * #(offPlane hd r s y) < (2 * ℓ) ^ 2)
-    (h1 : 4 * N * #{p | InPhase hd r (phaseOf true) (inPlane hd y p) s} < (2 * ℓ) ^ 2)
-    (h2 : 4 * N * #{p | ¬ InPhase hd r (phaseOf true) (inPlane hd y' p) s} < (2 * ℓ) ^ 2) :
-    False := by
-  have h3 : ∀ {n : ℕ}, 4 * N * n < (2 * ℓ) ^ 2 → 4 * n < (2 * ℓ) ^ 2 := fun {n} h ↦ by
-    refine lt_of_le_of_lt ?_ h
-    exact Nat.mul_le_mul_right _ (by omega)
-  have h4 : #(offPlane hd r s y ∪
-      (({p | InPhase hd r (phaseOf true) (inPlane hd y p) s} : Finset _) ∪
-        ({p | ¬ InPhase hd r (phaseOf true) (inPlane hd y' p) s} : Finset _))) <
-      #(univ : Finset (ZMod (2 * ℓ) × ZMod (2 * ℓ))) := by
-    rw [card_univ, Fintype.card_prod, ZMod.card, ← sq]
-    refine lt_of_le_of_lt ((card_union_le _ _).trans (Nat.add_le_add_left (card_union_le _ _) _)) ?_
-    have := h3 h0
-    have := h3 h1
-    have := h3 h2
-    omega
-  obtain ⟨p, -, hp⟩ := exists_mem_notMem_of_card_lt_card h4
-  simp only [mem_union, mem_filter, mem_univ, true_and, not_or, not_not, offPlane] at hp
-  obtain ⟨h5, h6, h7⟩ := hp
-  obtain ⟨κ, -, h8⟩ := exists_phaseOf h5
-  obtain ⟨v, hv1, hv2⟩ := hv p
-  obtain rfl := phaseOf_eq_space h8 h7 hv1 hv2
-  exact h6 h8
 
 open scoped Classical in
 /-- The number of the aligned links. -/
@@ -226,30 +119,18 @@ theorem card_links_le {P : Link (2 * ℓ) d → Prop} {B : Finset (Fin d → ZMo
   rw [card_product, card_univ, Fintype.card_fin, mul_comm]
 
 open scoped Classical in
-/-- **If the components of the cubes that are off are small in each plane, then the density of the
-aligned links is not intermediate.** -/
-theorem not_window (hN : 1 ≤ N)
-    (hL : ∀ y, ∀ γ ∈ clusters (boxGraph (2 * ℓ)) (offPlane hd r s y), 2 * #γ < 2 * ℓ)
-    (hT : ∀ y, 4 * N * ∑ γ ∈ clusters (boxGraph (2 * ℓ)) (offPlane hd r s y), #γ ^ 2 <
-      (2 * ℓ) ^ 2) :
+/-- **If the components of the cubes that are off are small, then the density of the aligned links
+is not intermediate.** -/
+theorem not_window
+    (hL : ∀ γ ∈ clusters (boxGraph (2 * ℓ) d) (offCubes hd r s), 2 * ℓ * #γ < (2 * ℓ) ^ d)
+    (hT : 4 * N * ∑ γ ∈ clusters (boxGraph (2 * ℓ) d) (offCubes hd r s), enclosed (2 * ℓ) d #γ <
+      (2 * ℓ) ^ d) :
     ¬ (d * (2 * ℓ) ^ d ≤ 2 * N * alignedCard (s 0) ∧
       2 * N * alignedCard (s 0) + d * (2 * ℓ) ^ d ≤ 2 * N * (d * (2 * ℓ) ^ d)) := by
-  have h1 := fun y ↦ plane_pure (N := N) (s := s) (hd := hd) y (hL y) (hT y)
+  obtain ⟨h3, h1⟩ := cubes_pure (N := N) hL hT
   set V := (2 * ℓ) ^ d with hV
-  have hℓ : 0 < 2 * ℓ := by have := NeZero.pos ℓ; omega
   have hcard : Fintype.card (Fin d → ZMod (2 * ℓ)) = V := by
     rw [Fintype.card_fun, ZMod.card, Fintype.card_fin]
-  -- from the planes to the torus
-  have h2 : ∀ P : (Fin d → ZMod (2 * ℓ)) → Prop,
-      (∀ y, 4 * N * #{p | P (inPlane hd y p)} < (2 * ℓ) ^ 2) → 4 * N * #{b | P b} < V :=
-    fun P h ↦ by
-      have h3 := sum_inPlane hd fun b ↦ if P b then 1 else 0
-      have h4 := sum_lt_sum_of_nonempty (s := univ) univ_nonempty fun y _ ↦ h y
-      simp only [← card_filter] at h3
-      rw [← mul_sum, h3, sum_const, card_univ, hcard, smul_eq_mul] at h4
-      have h5 : (2 * ℓ) ^ 2 * (4 * N * #{b | P b}) < (2 * ℓ) ^ 2 * V := by linarith
-      exact lt_of_mul_lt_mul_left h5 (Nat.zero_le _)
-  have h3 := h2 (fun b ↦ IsOff (fun _ ↦ True) hd r b s) fun y ↦ (h1 y).1
   have hal : ∀ {e : Link (2 * ℓ) d} {κ}, InPhase hd r (phaseOf κ) e.1 s →
       ((squares (2 * ℓ) d).Aligned e (s 0) ↔ κ = true) := fun {e κ} h ↦ by
     refine (aligned_iff_phase h (e := e) ⟨rfl, fun _ _ ↦ near_self _⟩ (Nat.zero_le r)).trans ?_
@@ -257,21 +138,13 @@ theorem not_window (hN : 1 ≤ N)
   have hE : alignedCard (s 0) + #{e | ¬ (squares (2 * ℓ) d).Aligned e (s 0)} = d * V := by
     rw [alignedCard, card_filter_add_card_filter_not, card_univ, Fintype.card_prod, hcard,
       Fintype.card_fin, mul_comm]
-  have hdV : 0 < d * V := by positivity
   rintro ⟨h4, h5⟩
-  by_cases h6 : ∃ y, 4 * N * #{p | InPhase hd r (phaseOf true) (inPlane hd y p) s} < (2 * ℓ) ^ 2
-  · -- all planes are confined
-    obtain ⟨y₀, hy₀⟩ := h6
-    have h7 := forall_of_unit (P := fun y ↦
-      4 * N * #{p | InPhase hd r (phaseOf true) (inPlane hd y p) s} < (2 * ℓ) ^ 2)
-        (fun y μ hy ↦ (h1 _).2.resolve_right fun h ↦
-          not_planes hN (exists_vertex_of_unit hd y μ) (h1 y).1 hy h) hy₀
-    have h8 := h2 (fun b ↦ InPhase hd r (phaseOf true) b s) h7
+  rcases h1 with h8 | h8
+  · -- the torus is confined
     have h9 : alignedCard (s 0) ≤ d * (#{b | InPhase hd r (phaseOf true) b s} +
-        #{b | IsOff (fun _ ↦ True) hd r b s}) := by
+        #(offCubes hd r s)) := by
       refine (card_links_le (B := ({b | InPhase hd r (phaseOf true) b s} : Finset _) ∪
-        ({b | IsOff (fun _ ↦ True) hd r b s} : Finset _)) fun e he ↦ ?_).trans
-          (Nat.mul_le_mul_left _ (card_union_le _ _))
+        offCubes hd r s) fun e he ↦ ?_).trans (Nat.mul_le_mul_left _ (card_union_le _ _))
       by_cases h10 : IsOff (fun _ ↦ True) hd r e.1 s
       · exact mem_union_right _ (mem_filter.2 ⟨mem_univ _, h10⟩)
       · obtain ⟨κ, -, h11⟩ := exists_phaseOf h10
@@ -279,14 +152,10 @@ theorem not_window (hN : 1 ≤ N)
         exact mem_union_left _ (mem_filter.2 ⟨mem_univ _, h11⟩)
     have h10 := Nat.mul_le_mul_left (2 * N) h9
     have h11 : d * (4 * N * #{b | InPhase hd r (phaseOf true) b s} +
-        4 * N * #{b | IsOff (fun _ ↦ True) hd r b s}) < d * (V + V) :=
+        4 * N * #(offCubes hd r s)) < d * (V + V) :=
       Nat.mul_lt_mul_of_pos_left (by omega) (by omega)
     linarith
-  · push Not at h6
-    have h8 : 4 * N * #{b | ¬ InPhase hd r (phaseOf true) b s} < V := by
-      convert h2 (fun b ↦ ¬ InPhase hd r (phaseOf true) b s) fun y ↦ ?_
-      convert (h1 y).2.resolve_left (not_lt.2 (h6 y))
-    have h9 : #{e | ¬ (squares (2 * ℓ) d).Aligned e (s 0)} ≤
+  · have h9 : #{e | ¬ (squares (2 * ℓ) d).Aligned e (s 0)} ≤
         d * #{b | ¬ InPhase hd r (phaseOf true) b s} := by
       convert card_links_le (P := fun e ↦ ¬ (squares (2 * ℓ) d).Aligned e (s 0))
         (B := {b | ¬ InPhase hd r (phaseOf true) b s}) fun e he ↦
@@ -308,74 +177,53 @@ variable {G : Type*} [Group G] [Fintype G]
 def IsIntermediate (d ℓ N n : ℕ) : Prop :=
   d * (2 * ℓ) ^ d ≤ 2 * N * n ∧ 2 * N * n + d * (2 * ℓ) ^ d ≤ 2 * N * (d * (2 * ℓ) ^ d)
 
+/-- The part of the intermediate densities. -/
+def windowPart (d ℓ N : ℕ) : ℝ :=
+  3 * (2 * ℓ) ^ d * Real.exp (-((2 * ℓ) ^ (d - 1) / (8 * N)))
+
 open scoped Classical in
 /-- **Intermediate densities are improbable** in the closed histories. -/
 theorem sum_window_le {hd : 2 ≤ d} {σ a b J h u : ℝ} (hσ : 0 ≤ σ) (ha : 0 ≤ a) (hJ : 0 ≤ J)
     (hu : 0 ≤ u) {m r : ℕ} [NeZero m] [NeZero r]
     (H : OffBound G ℓ (fun _ ↦ True) hd σ a b J h u m r) {N : ℕ} (hN : 1 ≤ N)
-    (hsmall : 2 ^ 14 * N * u ≤ 1) :
+    (hsmall : 16 * N * largeness d u ≤ 1) :
     (∑ g : Hist G d ℓ m r, if IsIntermediate d ℓ N (alignedCard (ReflectedCells.conf g 0)) then
       slabWeight σ a b J h g else 0) ≤
-      (2 * ℓ) ^ d * (3 * (2 * ℓ) ^ 2 * Real.exp (-(ℓ / (2 * N)))) *
-        ∑ g : Hist G d ℓ m r, slabWeight σ a b J h g := by
+      windowPart d ℓ N * ∑ g : Hist G d ℓ m r, slabWeight σ a b J h g := by
   classical
   have hW0 := fun g : Hist G d ℓ m r ↦ slabWeight_nonneg (b := b) (h := h) hσ ha hJ g
-  set Z := ∑ g : Hist G d ℓ m r, slabWeight σ a b J h g with hZ
-  have hZ0 : 0 ≤ Z := sum_nonneg fun g _ ↦ hW0 g
-  set R : (Fin d → ZMod (2 * ℓ)) → Hist G d ℓ m r → Finset (ZMod (2 * ℓ) × ZMod (2 * ℓ)) :=
-    fun y g ↦ offPlane hd r (ReflectedCells.slab g 0) y with hR
+  have hZ0 : 0 ≤ ∑ g : Hist G d ℓ m r, slabWeight σ a b J h g := sum_nonneg fun g _ ↦ hW0 g
   have h0 : ∀ g : Hist G d ℓ m r, ReflectedCells.slab g 0 0 = ReflectedCells.conf g 0 := fun g ↦ by
     funext e
     simp [ReflectedCells.slab, ReflectedCells.conf]
-  -- the cubes of a plane in the first slab
-  have hbad : ∀ y A, (∑ g, if A ⊆ R y g then slabWeight σ a b J h g else 0) ≤ Z * u ^ #A :=
-    fun y A ↦ by
-      let f : ZMod (2 * ℓ) × ZMod (2 * ℓ) → SpaceTime (Fin d) ℓ m := fun p i ↦ match i with
-        | none => 0
-        | some i => inPlane hd y p i
-      have hf : Injective f := fun p p' h ↦ by
-        have h1 : inPlane hd y p ⟨0, by omega⟩ = inPlane hd y p' ⟨0, by omega⟩ :=
-          congrFun h (some ⟨0, by omega⟩)
-        have h2 : inPlane hd y p ⟨1, by omega⟩ = inPlane hd y p' ⟨1, by omega⟩ :=
-          congrFun h (some ⟨1, by omega⟩)
-        exact Prod.ext (by simpa [inPlane] using h1) (by simpa [inPlane] using h2)
-      have h1 := H (A.map ⟨f, hf⟩)
-      rw [card_map] at h1
-      refine le_trans (le_of_eq (sum_congr rfl fun g _ ↦ ?_)) h1
-      have h2 : A ⊆ R y g ↔ ∀ b ∈ A.map ⟨f, hf⟩,
-          IsOff (fun _ ↦ True) hd r (space b) (ReflectedCells.slab g (b none)) := by
-        refine ⟨fun h c hc ↦ ?_, fun h p hp ↦ mem_filter.2 ⟨mem_univ _, ?_⟩⟩
-        · obtain ⟨p, hp, rfl⟩ := Finset.mem_map.1 hc
-          exact (mem_filter.1 (h hp)).2
-        · exact h (f p) (Finset.mem_map.2 ⟨p, hp, rfl⟩)
-      simp only [h2]
-  have h1 := fun y ↦ sum_bad_plane_le hW0 hZ0 hu (hbad y) hN hsmall
-  calc _ ≤ ∑ g, ∑ y, (if (∀ γ ∈ clusters (boxGraph (2 * ℓ)) (R y g), 2 * #γ < 2 * ℓ) ∧
-        4 * N * ∑ γ ∈ clusters (boxGraph (2 * ℓ)) (R y g), #γ ^ 2 < (2 * ℓ) ^ 2 then 0 else
-          slabWeight σ a b J h g) := sum_le_sum fun g _ ↦ by
-        have g0 : ∀ y, 0 ≤ if (∀ γ ∈ clusters (boxGraph (2 * ℓ)) (R y g), 2 * #γ < 2 * ℓ) ∧
-            4 * N * ∑ γ ∈ clusters (boxGraph (2 * ℓ)) (R y g), #γ ^ 2 < (2 * ℓ) ^ 2 then 0 else
-              slabWeight σ a b J h g := fun y ↦ by
-          split_ifs
-          exacts [le_rfl, hW0 g]
-        split_ifs with h2
-        swap
-        · exact sum_nonneg fun y _ ↦ g0 y
-        by_contra h3
-        refine not_window (s := ReflectedCells.slab g 0) (hd := hd) (r := r) hN (fun y ↦ ?_)
-          (fun y ↦ ?_) (by rw [h0]; exact h2)
-        all_goals
-          have h4 := (single_le_sum (fun y _ ↦ g0 y) (mem_univ y)).trans_lt (not_le.1 h3)
-          by_contra h5
-          rw [ite_eq_right fun h ↦ h5 (by first | exact h.1 | exact h.2)] at h4
-          exact lt_irrefl _ h4
-    _ = ∑ y, ∑ g, _ := sum_comm
-    _ ≤ ∑ _y : Fin d → ZMod (2 * ℓ), 3 * (2 * ℓ) ^ 2 * Real.exp (-(ℓ / (2 * N))) * Z :=
-        sum_le_sum fun y _ ↦ h1 y
-    _ = _ := by
-        rw [sum_const, card_univ, Fintype.card_fun, ZMod.card, Fintype.card_fin, nsmul_eq_mul]
-        push_cast
-        ring
+  -- the cubes in the first slab
+  have hbad : ∀ A, (∑ g, if A ⊆ offCubes hd r (ReflectedCells.slab g 0) then
+      slabWeight σ a b J h g else 0) ≤
+        (∑ g : Hist G d ℓ m r, slabWeight σ a b J h g) * u ^ #A := fun A ↦ by
+    let f : (Fin d → ZMod (2 * ℓ)) → SpaceTime (Fin d) ℓ m := fun y i ↦ match i with
+      | none => 0
+      | some i => y i
+    have hf : Injective f := fun y y' h ↦ funext fun i ↦ congrFun h (some i)
+    have h1 := H (A.map ⟨f, hf⟩)
+    rw [card_map] at h1
+    refine le_trans (le_of_eq (sum_congr rfl fun g _ ↦ ?_)) h1
+    have h2 : A ⊆ offCubes hd r (ReflectedCells.slab g 0) ↔ ∀ b ∈ A.map ⟨f, hf⟩,
+        IsOff (fun _ ↦ True) hd r (space b) (ReflectedCells.slab g (b none)) := by
+      refine ⟨fun h c hc ↦ ?_, fun h y hy ↦ mem_filter.2 ⟨mem_univ _, ?_⟩⟩
+      · obtain ⟨y, hy, rfl⟩ := Finset.mem_map.1 hc
+        exact (mem_filter.1 (h hy)).2
+      · exact h (f y) (Finset.mem_map.2 ⟨y, hy, rfl⟩)
+    simp only [h2]
+  have h1 := TorusClusters.sum_bad_le hd hW0 hZ0 hu hbad hN hsmall
+  push_cast at h1
+  refine (sum_le_sum fun g _ ↦ ?_).trans h1
+  by_cases h2 : IsIntermediate d ℓ N (alignedCard (ReflectedCells.conf g 0))
+  · rw [ite_eq_left h2, ite_eq_right fun h3 ↦ ?_]
+    exact not_window (s := ReflectedCells.slab g 0) (hd := hd) (r := r) h3.1 h3.2
+      (by rw [h0]; exact h2)
+  · rw [ite_eq_right h2]
+    split_ifs
+    exacts [le_rfl, hW0 g]
 
 /-! ### The ground state -/
 
@@ -403,13 +251,12 @@ links. -/
 theorem window_le [DecidableEq G] {hd : 2 ≤ d} {σ a b J h u l : ℝ} (hσ : 0 < σ) (ha : 0 < a)
     (hJ : 0 < J) (hu : 0 ≤ u) (H : ∀ᶠ m : ℕ in atTop, ∀ [NeZero m], ∀ᶠ r : ℕ in atTop, ∀ [NeZero r],
       OffBound G ℓ (fun _ ↦ True) hd σ a b J h u m r) {N : ℕ} (hN : 1 ≤ N)
-    (hsmall : 2 ^ 14 * N * u ≤ 1) {Ω : (Link (2 * ℓ) d → G) → ℝ} (hΩ : ∀ g, 0 < Ω g)
+    (hsmall : 16 * N * largeness d u ≤ 1) {Ω : (Link (2 * ℓ) d → G) → ℝ} (hΩ : ∀ g, 0 < Ω g)
     (hl : eventMatrix (hypercubicTorus (2 * ℓ) d) (hypercubicSquares (2 * ℓ) d) a b J h *ᵥ Ω =
       l • Ω) :
     ∑ g with IsIntermediate d ℓ N #{e | g e = 1}, Ω g ^ 2 ≤
-      (2 * ℓ) ^ d * (3 * (2 * ℓ) ^ 2 * Real.exp (-(ℓ / (2 * N)))) * ∑ g, Ω g ^ 2 := by
+      windowPart d ℓ N * ∑ g, Ω g ^ 2 := by
   set Λ := hypercubicTorus (2 * ℓ) d with hΛ
-  set ε : ℝ := (2 * ℓ) ^ d * (3 * (2 * ℓ) ^ 2 * Real.exp (-(ℓ / (2 * N)))) with hε
   set Q : (Link (2 * ℓ) d → G) → Prop := fun g ↦ IsIntermediate d ℓ N #{e | g e = 1} with hQ
   have h0 : ∀ U : Link (2 * ℓ) d ⊕ (Fin d → ZMod (2 * ℓ)) → G,
       alignedCard U = #{e | MatterVariables.dress Λ U e = 1} := fun U ↦ by
@@ -423,7 +270,7 @@ theorem window_le [DecidableEq G] {hd : 2 ≤ d} {σ a b J h u l : ℝ} (hσ : 0
     (a := fun e : Link (2 * ℓ) d ⊕ (Fin d → ZMod (2 * ℓ)) ↦ σ * Squares.rate a J e)
     (fun e ↦ mul_pos hσ (by rcases e with e | v; exacts [ha, hJ]))
       ((isTop_dress (hypercubicSquares (2 * ℓ) d) hΩ hl).scale σ)
-        (fun U ↦ Q (MatterVariables.dress Λ U)) (m₀ := m₀) (ε := ε) fun m hm _ ↦ by
+        (fun U ↦ Q (MatterVariables.dress Λ U)) (m₀ := m₀) (ε := windowPart d ℓ N) fun m hm _ ↦ by
       filter_upwards [hm₀ m hm] with r hr _
       have h2 := sum_window_le hσ.le ha.le hJ.le hu hr hN hsmall
       have h4 : ∀ g : Hist G d ℓ m r, CircleLaw.law
