@@ -1212,6 +1212,7 @@ import LGTLean.Gauge.LatticeIsoConfig
 import LGTLean.Gauge.LatticeSum
 import LGTLean.Gauge.Lattices.FourLinks
 import LGTLean.Gauge.Lattices.Girth
+import LGTLean.Gauge.Lattices.HypercubicBadCubes
 import LGTLean.Gauge.Lattices.HypercubicBlocks
 import LGTLean.Gauge.Lattices.HypercubicBoxes
 import LGTLean.Gauge.Lattices.HypercubicCells
@@ -1236,6 +1237,7 @@ import LGTLean.Gauge.Lattices.HypercubicOpenSquareCount
 import LGTLean.Gauge.Lattices.HypercubicOverlapBound
 import LGTLean.Gauge.Lattices.HypercubicParallelPlanes
 import LGTLean.Gauge.Lattices.HypercubicPlaquettePairs
+import LGTLean.Gauge.Lattices.HypercubicReflections
 import LGTLean.Gauge.Lattices.HypercubicShortLoops
 import LGTLean.Gauge.Lattices.HypercubicSquareCount
 import LGTLean.Gauge.Lattices.HypercubicTermBalls
@@ -2830,6 +2832,8 @@ import LGTLean.Net.CircuitControl
 import LGTLean.Net.CircuitSubspace
 import LGTLean.Net.ClassHeatKernel
 import LGTLean.Net.ClassKernelOrder
+import LGTLean.Net.ClosedHistories
+import LGTLean.Net.ClosedSums
 import LGTLean.Net.ClusterBoundary
 import LGTLean.Net.ClusterBounds
 import LGTLean.Net.ClusterCardinality
@@ -3717,6 +3721,7 @@ import LGTLean.Net.Readout.TraceError
 import LGTLean.Net.RealRotation
 import LGTLean.Net.RealSpectrumLimit
 import LGTLean.Net.RedundantInformation
+import LGTLean.Net.ReflectedCells
 import LGTLean.Net.ReflectedProducts
 import LGTLean.Net.ReflectionMaximum
 import LGTLean.Net.ReflectionPositivity

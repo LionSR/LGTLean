@@ -21,9 +21,10 @@ The weight of a closed history, with `2 m` slabs of `r` steps, is a product over
 `∏_e (x e + 1{the value of e does not change}) · ∏_p (γ p if p is satisfied)`.
 
 * `LGT.ReflectedCells.System.geometry`: the cells in the slabs, as a geometry in the sense of
-  `LGTLean/Net/SlabChessboard.lean`. The number of the slabs is independent of the side of the torus.
-* `LGT.ReflectedCells.prod_cellWeight`: **the weight is a product over the cells in the slabs.** Each
-  variable gives an equal part of its factor, in the sense of roots, to each cell that it is in, and
+  `LGTLean/Net/SlabChessboard.lean`. The number of the slabs is independent of the side of the
+  torus.
+* `LGT.ReflectedCells.prod_cellWeight`: **the weight is a product over the cells in the slabs.**
+  Each variable gives an equal part of its factor, in the sense of roots, to each cell that it is in, and
   each constraint half of it at the beginning and half of it at the end of a step.
 * `LGT.ReflectedCells.System.isInvariant_bad`, `LGT.ReflectedCells.System.isInvariant_weight`:
   the property to be bad and the weight of a cell are invariant.

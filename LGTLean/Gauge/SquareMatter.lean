@@ -465,6 +465,19 @@ structure IsUniform (Q : Squares V E P) (k n : ℕ) : Prop where
   link : ∀ e, #(univ.filter fun x : P × Fin 4 ↦ Q.link x.1 x.2 = e) = k
   vert : ∀ v, #(univ.filter fun x : P × Fin 4 ↦ Q.vert x.1 x.2 = v) = n
 
+theorem sum_card_fibres {ι κ : Type*} [Fintype ι] [Fintype κ] [DecidableEq κ] {φ : ι → κ} {k : ℕ}
+    (h : ∀ y, #(univ.filter fun x ↦ φ x = y) = k) : Fintype.card ι = k * Fintype.card κ := by
+  rw [← card_univ, card_eq_sum_card_fiberwise (f := φ) (t := univ) fun _ _ ↦ mem_univ _,
+    sum_congr rfl fun y _ ↦ h y, sum_const, smul_eq_mul, mul_comm, card_univ]
+
+theorem IsUniform.card_link {k n : ℕ} (h : Q.IsUniform k n) :
+    4 * Fintype.card P = k * Fintype.card E := by
+  rw [← sum_card_fibres h.link, Fintype.card_prod, Fintype.card_fin, mul_comm]
+
+theorem IsUniform.card_vert {k n : ℕ} (h : Q.IsUniform k n) :
+    4 * Fintype.card P = n * Fintype.card V := by
+  rw [← sum_card_fibres h.vert, Fintype.card_prod, Fintype.card_fin, mul_comm]
+
 theorem prod_fibres {ι κ : Type*} [Fintype ι] [Fintype κ] [DecidableEq κ] {φ : ι → κ} {k : ℕ}
     (h : ∀ y, #(univ.filter fun x ↦ φ x = y) = k) (f : κ → ℝ) : ∏ x, f (φ x) = ∏ y, f y ^ k := by
   rw [← prod_fiberwise univ φ]

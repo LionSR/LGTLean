@@ -3,6 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import LGTLean.Net.ClosedSums
 import LGTLean.Net.ReflectedCells
 import LGTLean.Net.RunSum
 
@@ -13,13 +14,15 @@ The cells and reflections are those of `LGTLean/Net/ReflectedCells.lean`. A clos
 value to each variable at each of the times `ℤ/(2 m r)`, in `2 m` slabs of `r` steps
 (`LGT.ReflectedCells.History`), and has the weight `LGT.ReflectedCells.weight`.
 
-* `LGT.ReflectedCells.System.prod_cellWeight`: the weight is the product of those of the cells in the
-  slabs.
+* `LGT.ReflectedCells.System.prod_cellWeight`: the weight is the product of those of the cells in
+  the slabs.
 * `LGT.ReflectedCells.sum_all_bad_le`: the bound of `LGT.RunConstraints.sum_bad_le` for the
   histories for which all cells are bad.
+* `LGT.ReflectedCells.le_sum_weight`: the total weight from below, by the histories for which some
+  variables are constant.
 * `LGT.ReflectedCells.System.sum_bad_le`: **if this bound is at most the part `u ^ N` of a lower
-  bound `Z₀` of the total weight, `N` the number of the cells, then for every set `A` of cells in the
-  slabs the histories for which all cells in `A` are bad have at most the part `u ^ #A` of the total
+  bound `Z₀` of the total weight, `N` the number of the cells, then for every set `A` of cells in
+  the slabs the histories for which all cells in `A` are bad have at most the part `u ^ #A` of the total
   weight.** The number of the slabs is independent of the side of the torus.
 -/
 
@@ -243,6 +246,63 @@ theorem System.sum_bad_le (𝒮 : System I ℓ bd flat var con kinds x γ) {u : 
   refine le_trans (le_of_eq ?_) (h2.trans_eq ?_)
   · exact sum_congr rfl fun g _ ↦ if_congr Iff.rfl (h1 g).symm rfl
   · exact congrArg (· * _) (sum_congr rfl fun g _ ↦ h1 g)
+
+/-! ### The total weight from below -/
+
+omit [Fintype I] [DecidableEq I] [NeZero ℓ] [DecidableEq P] in
+/-- **The histories for which the variables in `T` are constant.** If the constraints have a weight
+of at least `w₀` for these values, whatever the other variables are, then the total weight is at
+least that of independent free variables. -/
+theorem le_sum_weight (hx : ∀ e, 0 ≤ x e) (hγ : ∀ p, 0 ≤ γ p) (T : Finset E) (a : E → X) {w₀ : ℝ}
+    (hw₀ : 0 ≤ w₀) (h : ∀ U : E → X, (∀ e ∈ T, U e = a e) → w₀ ≤ ∏ p, conFactor flat γ U p) :
+    (w₀ * ∏ e ∈ Tᶜ, (1 + Fintype.card X * x e)) ^ (2 * m * r) ≤
+      ∑ g : History E X m r, weight flat x γ g := by
+  classical
+  set V := {e // e ∈ Tᶜ} with hV
+  set φ : (V × ZMod (2 * m * r) → X) → History E X m r := fun g y ↦
+    if h : y.1 ∈ Tᶜ then g (⟨y.1, h⟩, y.2) else a y.1 with hφ
+  have hinj : Injective φ := fun g g' h ↦ funext fun ⟨v, t⟩ ↦ by
+    have h1 := congrFun h (v.val, t)
+    simpa only [hφ, dif_pos v.property] using h1
+  have h1 := MatterCells.le_sum_steps (G := X) (V := V) (2 * m * r) (z := fun v ↦ x v.val)
+    fun v ↦ hx _
+  have h2 : ∀ g, w₀ ^ (2 * m * r) *
+      ∏ t, ∏ v : V, (x v.val + if g (v, t + 1) = g (v, t) then 1 else 0) ≤
+        weight flat x γ (φ g) := fun g ↦ by
+    have h3 : w₀ ^ (2 * m * r) = ∏ _t : ZMod (2 * m * r), w₀ := by
+      rw [prod_const, card_univ, ZMod.card]
+    rw [h3, ← prod_mul_distrib, weight]
+    have hstep : ∀ t, 0 ≤ ∏ v : V, (x v.val + if g (v, t + 1) = g (v, t) then (1 : ℝ) else 0) :=
+      fun t ↦ prod_nonneg fun v _ ↦ by
+        have := hx v.val
+        split_ifs <;> positivity
+    refine prod_le_prod₀ (fun t _ ↦ mul_nonneg hw₀ (hstep t)) fun t _ ↦ ?_
+    rw [mul_comm]
+    refine mul_le_mul ?_ (h _ fun e he ↦ ?_) hw₀
+      (prod_nonneg fun e _ ↦ stepFactor_nonneg hx _ _ e)
+    · rw [← prod_mul_prod_compl T]
+      have h4 : ∏ e ∈ Tᶜ, stepFactor x (conf (φ g) t) (conf (φ g) (t + 1)) e =
+          ∏ v : V, (x v.val + if g (v, t + 1) = g (v, t) then 1 else 0) := by
+        rw [← prod_coe_sort Tᶜ]
+        refine prod_congr rfl fun v _ ↦ ?_
+        have h5 : ∀ t, conf (φ g) t v.val = g (v, t) := fun t ↦ dif_pos v.property
+        simp only [stepFactor, h5]
+      rw [h4]
+      refine le_mul_of_one_le_left (hstep t) (one_le_prod₀ fun e he ↦ ?_)
+      have h5 : ∀ t, conf (φ g) t e = a e := fun t ↦ dif_neg fun h ↦ (mem_compl.1 h) he
+      rw [stepFactor, h5, h5, if_pos rfl]
+      exact le_add_of_nonneg_left (hx e)
+    · exact dif_neg fun h ↦ (mem_compl.1 h) he
+  calc _ = w₀ ^ (2 * m * r) * ∏ v : V, (1 + Fintype.card X * x v.val) ^ (2 * m * r) := by
+        rw [mul_pow, ← prod_pow, ← prod_coe_sort Tᶜ]
+    _ ≤ w₀ ^ (2 * m * r) * ∑ g : V × ZMod (2 * m * r) → X,
+          ∏ t, ∏ v : V, (x v.val + if g (v, t + 1) = g (v, t) then 1 else 0) :=
+        mul_le_mul_of_nonneg_left h1 (pow_nonneg hw₀ _)
+    _ ≤ ∑ g, weight flat x γ (φ g) := by
+        rw [mul_sum]
+        exact sum_le_sum fun g _ ↦ h2 g
+    _ = ∑ g ∈ univ.image φ, weight flat x γ g := (sum_image fun g _ g' _ h ↦ hinj h).symm
+    _ ≤ _ := sum_le_sum_of_subset_of_nonneg (subset_univ _) fun g _ _ ↦ weight_nonneg hx hγ g
 
 end LGT.ReflectedCells
 
