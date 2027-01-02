@@ -16,15 +16,15 @@ maximal interval of times without a cut of `e`; it is given by `e` and its first
 with the cuts `c` is a function on the runs (`LGT.RunConstraints.hist`).
 
 Let `p ∈ P` be constraints on the values of the variables in `bd p` at one time, each of which
-determines any of its variables from the others. A constraint that is satisfied at some time is a
-condition on the values of the runs at this time. A second kind of condition is that a variable has
+allows at most `κ` values of any of its variables for given values of the others. A constraint that
+is satisfied at some time is a condition on the values of the runs at this time. A second kind of condition is that a variable has
 the same value in a run as at the beginning of the slab of `r` steps in which the run begins. Call a
 run *bound* if it is in a condition that is satisfied (`LGT.RunConstraints.bound`).
 
 * `LGT.RunConstraints.mem_bound_of_flat`, `LGT.RunConstraints.mem_bound_of_return`: the runs in
   satisfied conditions are bound.
-* `LGT.RunConstraints.sum_bound_le`: **if `ξ e > 0` are numbers with `1/q ≤ ∏_{e ∈ bd p} ξ e` for
-  every `p`, `1/q ≤ (ξ e)²` and `ξ e ≤ 1`, then for every `F ≥ 0`**
+* `LGT.RunConstraints.sum_bound_le`: **if `ξ e > 0` are numbers with `κ/q ≤ ∏_{e ∈ bd p} ξ e` for
+  every `p`, `κ/q ≤ (ξ e)²` and `ξ e ≤ 1`, then for every `F ≥ 0`**
 
   `Σ_u F (bound u) ≤ q ^ #runs · Σ_S F S · ∏_{(e, s) ∈ S} (2 ^ (m + 1) ξ e)`,
 
@@ -183,9 +183,11 @@ def Holds : Cond P c → (Run c → X) → Prop
 
 variable {bd flat r}
 
-theorem determines (hflat : ∀ p g g', (∀ e ∈ bd p, g e = g' e) → flat p g → flat p g')
-    (huniq : ∀ p, ∀ e ∈ bd p, ∀ g x x', flat p (update g e x) → flat p (update g e x') → x = x') :
-    ConstraintCount.Determines (condRuns (c := c) bd r) (Holds flat r) where
+open scoped Classical in
+theorem determines [Fintype X] (hflat : ∀ p g g', (∀ e ∈ bd p, g e = g' e) → flat p g → flat p g')
+    {κ : ℕ} (hκ : 1 ≤ κ)
+    (hcard : ∀ p, ∀ e ∈ bd p, ∀ g, #(univ.filter fun x ↦ flat p (update g e x)) ≤ κ) :
+    ConstraintCount.Determines (condRuns (c := c) bd r) (Holds flat r) κ where
   congr k u u' h hk := by
     rcases k with ⟨x, p⟩ | x
     · exact hflat p _ _ (fun e he ↦ h _ (mem_image_of_mem _ he)) hk
@@ -196,7 +198,7 @@ theorem determines (hflat : ∀ p g g', (∀ e ∈ bd p, g e = g' e) → flat p 
         · simp only [condRuns, h0, ite_false, mem_insert, mem_singleton, forall_eq_or_imp,
             forall_eq] at h
           exact .inr (h.1 ▸ h.2 ▸ hk)
-  unique k z hz u y y' hy hy' := by
+  card_le k z hz u := by
     rcases k with ⟨x, p⟩ | x
     · obtain ⟨e, he, rfl⟩ := mem_image.1 hz
       have h1 : ∀ y, hist (update u (run c e x.val.2) y) x.val.2 = update (hist u x.val.2) e y :=
@@ -206,9 +208,12 @@ theorem determines (hflat : ∀ p g g', (∀ e ∈ bd p, g e = g' e) → flat p 
             simp [hist]
           · have h2 : run c f x.val.2 ≠ run c e x.val.2 := fun h ↦ hf (run_eq_iff.1 h).1
             simp [hist, hf, h2]
-      simp only [Holds, h1] at hy hy'
-      exact huniq p e he _ _ _ hy hy'
-    · by_cases h0 : x.val.2 = 0
+      simp only [Holds, h1]
+      exact hcard p e he _
+    · refine le_trans (card_le_one.2 fun y hy y' hy' ↦ ?_) hκ
+      have hy := (mem_filter.1 hy).2
+      have hy' := (mem_filter.1 hy').2
+      by_cases h0 : x.val.2 = 0
       · simp [condRuns, h0] at hz
       have h2 : run c x.val.1 (slabOf r x.val.2) ≠ x := fun h ↦ by
         have h3 := (first_le c x.val.1 (slabOf r x.val.2)).trans_lt (slabOf_lt r h0)
@@ -291,12 +296,14 @@ theorem card_conds_le {m : ℕ} (hm : ∀ e, #(univ.filter fun p ↦ e ∈ bd p)
 
 variable [Fintype X] [DecidableEq X] [Nonempty X]
 
+open scoped Classical in
 /-- **The sum over the values of the runs**, by the set of the bound ones. -/
 theorem sum_bound_le (hflat : ∀ p g g', (∀ e ∈ bd p, g e = g' e) → flat p g → flat p g')
-    (huniq : ∀ p, ∀ e ∈ bd p, ∀ g x x', flat p (update g e x) → flat p (update g e x') → x = x')
+    {κ : ℕ} (hκ : 1 ≤ κ)
+    (hval : ∀ p, ∀ e ∈ bd p, ∀ g, #(univ.filter fun x ↦ flat p (update g e x)) ≤ κ)
     {m : ℕ} (hm : ∀ e, #(univ.filter fun p ↦ e ∈ bd p) ≤ m) {ξ : E → ℝ} (h0 : ∀ e, 0 ≤ ξ e)
-    (h1 : ∀ e, ξ e ≤ 1) (hξ : ∀ p, 1 / (Fintype.card X : ℝ) ≤ ∏ e ∈ bd p, ξ e)
-    (hξ2 : ∀ e, 1 / (Fintype.card X : ℝ) ≤ ξ e ^ 2) {F : Finset (Run c) → ℝ} (hF : ∀ S, 0 ≤ F S) :
+    (h1 : ∀ e, ξ e ≤ 1) (hξ : ∀ p, κ / (Fintype.card X : ℝ) ≤ ∏ e ∈ bd p, ξ e)
+    (hξ2 : ∀ e, κ / (Fintype.card X : ℝ) ≤ ξ e ^ 2) {F : Finset (Run c) → ℝ} (hF : ∀ S, 0 ≤ F S) :
     ∑ u : Run c → X, F (bound bd flat r u) ≤
       (Fintype.card X : ℝ) ^ (Fintype.card E + #c) *
         ∑ S, F S * ∏ x ∈ S, (2 ^ (m + 1) * ξ x.val.1) := by
@@ -305,7 +312,7 @@ theorem sum_bound_le (hflat : ∀ p g g', (∀ e ∈ bd p, g e = g' e) → flat 
   have hcard : Fintype.card (Run c) = Fintype.card E + #c := by
     rw [Fintype.card_coe, card_starts]
   -- each condition alone pays for its runs
-  have hpay : ∀ k ∈ conds bd c, 1 / q ≤ ∏ x ∈ condRuns bd r k, ξ x.val.1 := fun k hk ↦ by
+  have hpay : ∀ k ∈ conds bd c, κ / q ≤ ∏ x ∈ condRuns bd r k, ξ x.val.1 := fun k hk ↦ by
     have hk := (mem_filter.1 hk).2
     rcases k with ⟨x, p⟩ | x
     · rw [condRuns, prod_image fun e _ f _ h ↦ (run_eq_iff.1 h).1]
@@ -332,7 +339,7 @@ theorem sum_bound_le (hflat : ∀ p g g', (∀ e ∈ bd p, g e = g' e) → flat 
       ConstraintCount.mem_solutions.2 fun k hk ↦ by
         rw [← (mem_filter.1 hu).2] at hk
         exact (mem_filter.1 hk).2
-    have h5 := ConstraintCount.card_sat_le (determines (c := c) (r := r) hflat huniq)
+    have h5 := ConstraintCount.card_sat_le (determines (c := c) (r := r) hflat hκ hval)
       (ξ := fun x ↦ ξ x.val.1) (fun x ↦ h0 _) (fun x ↦ h1 _) 𝒞 fun k hk ↦
         hpay k (mem_powerset.1 h𝒞 hk)
     rw [hcard] at h5

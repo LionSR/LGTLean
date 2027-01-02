@@ -135,20 +135,22 @@ theorem abs_log_sub_le {τ M ι κ lg Z l : ℝ} (hτ : 0 < τ) (hM : 0 < M) (h�
   have h2 : 0 ≤ τ * (2 * M) * (ι - 1) := mul_nonneg (by positivity) (by linarith)
   linarith
 
-/-- **The jump of the slope.** `V m` are the variables and `Q m` the events of the system `m`, which
-has `2 (m + 1)` slabs, and `c` is the coupling of the events. -/
-theorem exists_jump (Q : ∀ m, ι m → (V m → X) → Prop) {a : ∀ m, V m → ℝ} (ha : ∀ m e, 0 ≤ a m e)
+/-- **The jump of the slope along a filter.** `V m` are the variables and `Q m` the events of the
+system `m`, which has `2 (m + 1)` slabs, and `c` is the coupling of the events. The sizes `m` go to infinity along
+the filter `F`, for instance an ultrafilter. -/
+theorem exists_jump_of_filter {F : Filter ℕ} [F.NeBot] (hF : F ≤ atTop)
+    (Q : ∀ m, ι m → (V m → X) → Prop) {a : ∀ m, V m → ℝ} (ha : ∀ m e, 0 ≤ a m e)
     (p₀ : ∀ m, (V m → X) → ℝ) {κ : ℝ} (hι : ∀ m, 0 < Fintype.card (ι m))
     (hV : ∀ m, (Fintype.card (V m) : ℝ) ≤ κ * Fintype.card (ι m)) {A B τ η : ℝ} (hAB : A < B)
     (hτ : 0 < τ) (hη : 0 < η) (hη1 : η < 1 / 2)
-    (hdens : ∀ c ∈ Set.Ioo A B, ∀ᶠ m : ℕ in atTop, ∀ᶠ r : ℕ in atTop, ∀ [NeZero r],
+    (hdens : ∀ c ∈ Set.Ioo A B, ∀ᶠ m : ℕ in F, ∀ᶠ r : ℕ in atTop, ∀ [NeZero r],
       ∑ g : V m × ZMod (2 * (m + 1) * r) → X, slabLaw τ (a m) (fun U ↦ p₀ m U + c * count (Q m) U) r
         g * (density (Q m) g * (1 - density (Q m) g)) ≤
       η ^ 2 / 2 * ∑ g : V m × ZMod (2 * (m + 1) * r) → X,
         slabLaw τ (a m) (fun U ↦ p₀ m U + c * count (Q m) U) r g)
     {g : ℝ → ℝ} {l : ℝ → ℕ → ℝ} (hl : ∀ c m, ∃ φ,
       VariableRates.IsTop (a m) (fun U ↦ p₀ m U + c * count (Q m) U) (l c m) φ)
-    (hg : ∀ c ∈ Set.Ioo A B, Tendsto (fun m : ℕ ↦ l c m / Fintype.card (ι m)) atTop (𝓝 (g c))) :
+    (hg : ∀ c ∈ Set.Ioo A B, Tendsto (fun m : ℕ ↦ l c m / Fintype.card (ι m)) F (𝓝 (g c))) :
     ∃ c ∈ Set.Icc A B, (∀ x y, A < x → x < y → y < c → g y - g x ≤ η * (y - x)) ∧
       ∀ x y, c < x → x < y → y < B → (1 - η) * (y - x) ≤ g y - g x := by
   set lg := Real.log (Fintype.card X) with hlg
@@ -191,18 +193,22 @@ theorem exists_jump (Q : ∀ m, ι m → (V m → X) → Prop) {a : ∀ m, V m �
   have hNle : ∀ n : ℕ × ℕ, τ * (2 * ((n.1 + 1 : ℕ) : ℝ)) ≤ N n := fun n ↦
     mul_le_mul_of_nonneg_left (le_mul_of_one_le_right (by positivity) (hιr _)) hτ.le
   have hvol := (hsize.const_mul_atTop (two_pos : (0 : ℝ) < 2)).const_mul_atTop hτ
-  have hV1 : Tendsto N iterated atTop := by
-    refine tendsto_atTop.2 fun M ↦ eventually_iterated.2 ?_
-    filter_upwards [hvol.eventually (eventually_ge_atTop M)] with m hm
+  have hV1 : Tendsto N (F.curry atTop) atTop := by
+    refine tendsto_atTop.2 fun M ↦ eventually_curry_iff.2 ?_
+    filter_upwards [(hvol.mono_left hF).eventually (eventually_ge_atTop M)] with m hm
     exact .of_forall fun i ↦ hm.trans (hNle (m, i))
-  refine PressureJump.exists_jump (F := iterated)
+  have hne : (F.curry (atTop : Filter ℕ)).NeBot := ⟨fun h ↦ by
+    have h1 : ∀ᶠ n in F.curry (atTop : Filter ℕ), False := by rw [h]; exact eventually_bot
+    rw [eventually_curry_iff] at h1
+    exact h1.exists.elim fun _ hm ↦ hm.exists.elim fun _ h ↦ h⟩
+  refine PressureJump.exists_jump (F := F.curry atTop)
     (ν := fun n ↦ densityLaw (Q n.1) (n.1 + 1) (n.2 + 1) (z n) (W n)) (V := N)
     (fun n ↦ densityLaw_mem _ _ _) (fun n ↦ densityLaw_ne_zero _ (hz0 n) (hW0 n)) hV1 hη hη1 hAB
     (fun c hc ↦ ?_) fun c hc ↦ ?_
   · -- the limit of the pressure
-    refine Metric.tendsto_nhds.2 fun ε hε ↦ eventually_iterated.2 ?_
+    refine Metric.tendsto_nhds.2 fun ε hε ↦ eventually_curry_iff.2 ?_
     have hV2 := hvol.const_div_atTop (1 + κ * lg)
-    filter_upwards [hV2.eventually (gt_mem_nhds (half_pos hε)),
+    filter_upwards [(hV2.mono_left hF).eventually (gt_mem_nhds (half_pos hε)),
       (hg c hc).eventually (Metric.ball_mem_nhds _ (half_pos hε))] with m h6 h7
     obtain ⟨φ, hφ⟩ := hl c m
     have h8 := hstep (eventually_log_sum (ℓ := m + 1)
@@ -224,7 +230,7 @@ theorem exists_jump (Q : ∀ m, ι m → (V m → X) → Prop) {a : ∀ m, V m �
       _ ≤ _ := abs_add_le _ _
       _ < ε := by linarith
   · -- the density is nearly zero or nearly one
-    refine eventually_iterated.2 ?_
+    refine eventually_curry_iff.2 ?_
     filter_upwards [hdens c hc] with m hm
     filter_upwards [hstep hm] with i hi
     rw [integral_densityLaw (ℓ := m + 1) (r := i + 1) (Q m) (hz0 (m, i)) (hW0 (m, i)),
@@ -232,6 +238,24 @@ theorem exists_jump (Q : ∀ m, ι m → (V m → X) → Prop) {a : ∀ m, V m �
     refine (le_of_eq (sum_congr rfl fun g _ ↦ ?_)).trans hi
     rw [← hlaw (m, i) c, hVc (m, i), law_mul_exp (Q m) (z (m, i)) (W (m, i)) (τ * c) g]
     ring
+
+/-- **The jump of the slope.** `V m` are the variables and `Q m` the events of the system `m`, which
+has `2 (m + 1)` slabs, and `c` is the coupling of the events. -/
+theorem exists_jump (Q : ∀ m, ι m → (V m → X) → Prop) {a : ∀ m, V m → ℝ} (ha : ∀ m e, 0 ≤ a m e)
+    (p₀ : ∀ m, (V m → X) → ℝ) {κ : ℝ} (hι : ∀ m, 0 < Fintype.card (ι m))
+    (hV : ∀ m, (Fintype.card (V m) : ℝ) ≤ κ * Fintype.card (ι m)) {A B τ η : ℝ} (hAB : A < B)
+    (hτ : 0 < τ) (hη : 0 < η) (hη1 : η < 1 / 2)
+    (hdens : ∀ c ∈ Set.Ioo A B, ∀ᶠ m : ℕ in atTop, ∀ᶠ r : ℕ in atTop, ∀ [NeZero r],
+      ∑ g : V m × ZMod (2 * (m + 1) * r) → X, slabLaw τ (a m) (fun U ↦ p₀ m U + c * count (Q m) U) r
+        g * (density (Q m) g * (1 - density (Q m) g)) ≤
+      η ^ 2 / 2 * ∑ g : V m × ZMod (2 * (m + 1) * r) → X,
+        slabLaw τ (a m) (fun U ↦ p₀ m U + c * count (Q m) U) r g)
+    {g : ℝ → ℝ} {l : ℝ → ℕ → ℝ} (hl : ∀ c m, ∃ φ,
+      VariableRates.IsTop (a m) (fun U ↦ p₀ m U + c * count (Q m) U) (l c m) φ)
+    (hg : ∀ c ∈ Set.Ioo A B, Tendsto (fun m : ℕ ↦ l c m / Fintype.card (ι m)) atTop (𝓝 (g c))) :
+    ∃ c ∈ Set.Icc A B, (∀ x y, A < x → x < y → y < c → g y - g x ≤ η * (y - x)) ∧
+      ∀ x y, c < x → x < y → y < B → (1 - η) * (y - x) ≤ g y - g x :=
+  exists_jump_of_filter le_rfl Q ha p₀ hι hV hAB hτ hη hη1 hdens hl hg
 
 end Jump
 
