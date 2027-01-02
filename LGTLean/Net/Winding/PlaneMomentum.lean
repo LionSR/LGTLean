@@ -36,9 +36,9 @@ namespace LGT.Winding
 variable {N M : ℕ} [NeZero N] [NeZero M] {Ω : Type*}
   {B : ZMod N → ZMod M → Ω → ℂ} {T S : Equiv.Perm Ω}
 
+omit [NeZero N] in
 /-- The Fourier transform in the second index commutes with the translation `T` in the first
 direction. -/
-omit [NeZero N] in
 theorem transverse_translate (h : ∀ j k x, B j k (T x) = B (j + 1) k x)
     (q : ZMod M) (j : ZMod N) (x : Ω) :
     mode (B j) q (T x) = mode (B (j + 1)) q x := by simp only [mode, h]

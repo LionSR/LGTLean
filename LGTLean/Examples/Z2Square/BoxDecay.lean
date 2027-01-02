@@ -188,8 +188,8 @@ def cellWeight (n : Fin 3 → ℕ) (tp tl : Fin 3 → ℝ) (i : BoxPlaq n ⊕ Bo
 
 variable (hp : ∀ k, 0 ≤ tp k) (hp1 : ∀ k, tp k ≤ 1) (hl : ∀ i, 0 ≤ tl i) (hl1 : ∀ i, tl i ≤ 1)
 
-/-- The couplings with free links at the boundary are at most those with fixed links. -/
 include hl1 in
+/-- The couplings with free links at the boundary are at most those with fixed links. -/
 theorem freeCoupling_le_fixed (i : BoxPlaq n ⊕ BoxLink n) :
     freeCoupling n tp tl i ≤ fixedCoupling n tp tl i := by
   rcases i with p | l

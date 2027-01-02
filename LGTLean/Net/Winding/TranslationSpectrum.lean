@@ -146,8 +146,8 @@ theorem IsFlipHamiltonian.exists_momentum_state
   exact A.exists_state_in hT hz (translationSpace T z) hH le_rfl
     (fun t ↦ by simp [hf, hT, mul_assoc]) hn he
 
-/-- If `v ∘ T = z v`, then `v ∘ T^m = z^m v`. -/
 omit [Fintype Ω] in
+/-- If `v ∘ T = z v`, then `v ∘ T^m = z^m v`. -/
 theorem perm_iterate {v : Ω → ℂ} (hv : ∀ x, v (T x) = z * v x) (m : ℕ) (x : Ω) :
     v (T^[m] x) = z ^ m * v x := by
   induction m with

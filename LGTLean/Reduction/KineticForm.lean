@@ -80,7 +80,7 @@ theorem congr_energy (h : IsQuadraticBand M E w η) {x y : Fin D → ℝ}
 /-- **Relative bound on the kinetic form.** The quadratic form `B` of the expansion of `E` at zero
 differs from `w (2 - 2/D) |v|²` by at most the relative error `η`, for every direction `v`. -/
 theorem kinetic_bound (h : IsQuadraticBand M E w η)
-    {B : (Fin D → ℝ) [×2] → L[ℝ] ℝ} (hB : HasQuadraticExpansion E B) (v : Fin D → ℝ) :
+    {B : (Fin D → ℝ) [×2]→L[ℝ] ℝ} (hB : HasQuadraticExpansion E B) (v : Fin D → ℝ) :
     |B (fun _ ↦ v) - w * waveSlope D * ∑ i, (v i) ^ 2| ≤
       η * (w * waveSlope D * ∑ i, (v i) ^ 2) := by
   have hL := laplaceWave_scaled_limit v

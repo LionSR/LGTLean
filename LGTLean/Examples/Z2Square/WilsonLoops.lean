@@ -75,8 +75,8 @@ theorem flipSign_negSet (g : E → ℤˣ) : signOn (negSet g) = g := funext fun 
 /-- The characters `∏_{e : s_e = -1} g_e` of the group of signs. -/
 def character (s g : E → ℤˣ) : ℤˣ := signs (negSet s) g
 
-/-- The pairing `∏_{e : s_e = -1} g_e` is symmetric in `s` and `g`. -/
 omit [DecidableEq E] in
+/-- The pairing `∏_{e : s_e = -1} g_e` is symmetric in `s` and `g`. -/
 theorem character_comm (s g : E → ℤˣ) : character s g = character g s := by
   classical
   have h : ∀ s g : E → ℤˣ, character s g = (-1) ^ (negSet s ∩ negSet g).card := fun s g ↦ by
@@ -204,9 +204,9 @@ def plaqLinks (p : P) : Finset E := pathLinks Λ (plaq p).2
 /-- The plaquettes at a link. -/
 def linkPlaqs (e : E) : Finset P := univ.filter fun p ↦ pathFlux Λ (plaq p).2 e
 
+omit [DecidableEq V] [Fintype V] in
 /-- The holonomy of a path is the product of the signs on the links that it follows an odd number
 of times. -/
-omit [DecidableEq V] [Fintype V] in
 theorem holonomy_eq_signs {x y : V} (q : Λ.Path x y) (g : E → ℤˣ) :
     q.holonomy g = signs (pathLinks Λ q) g := by
   have h1 : ∀ s : Finset E, q.holonomy (∏ e ∈ s, Pi.mulSingle e (g e)) =
@@ -291,8 +291,8 @@ theorem linkFun_flip (e : E) (ψ : StateSpace V E) (g : E → ℤˣ) :
 abbrev gaugeHam (κ β : ℝ) : Module.End ℂ (StateSpace V E) :=
   (κ : ℂ) • electricHamiltonian Λ - (β : ℂ) • magneticHamiltonian Λ plaq
 
-/-- The Hamiltonian as an operator on the wave functions of the signs on the links. -/
 omit [DecidableEq P] in
+/-- The Hamiltonian as an operator on the wave functions of the signs on the links. -/
 theorem linkFun_gaugeHam (κ β : ℝ) (ψ : StateSpace V E) (g : E → ℤˣ) :
     linkFun (gaugeHam Λ plaq κ β ψ) g =
       κ * ∑ e, (linkFun ψ g - linkFun ψ (g * signOn {e})) -

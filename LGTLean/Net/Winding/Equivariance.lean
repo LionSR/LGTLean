@@ -68,9 +68,9 @@ theorem TwistedOrbit.reindex (P : TwistedOrbit ψ T U B τ L r e e' s d)
   simp_rw [hf]
   exact P.average_variation (S x)
 
+omit [Fintype Ω] in
 /-- If `S^N` is the identity, the powers of `S` indexed by representatives of `k ∈ ℤ/N` satisfy
 `S^k ∘ S = S^{k+1}`. -/
-omit [Fintype Ω] in
 theorem iterate_periodic_shift {S : Equiv.Perm Ω} (hs : ∀ x, S^[N] x = x)
     (k : ZMod N) (x : Ω) : S^[k.val] (S x) = S^[(k + 1).val] x := by
   rw [← Function.iterate_succ_apply, show k + 1 = ((k.val + 1 : ℕ) : ZMod N) by simp]

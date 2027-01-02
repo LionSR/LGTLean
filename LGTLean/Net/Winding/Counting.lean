@@ -135,8 +135,8 @@ namespace TwistedOrbit
 
 variable (P : TwistedOrbit ψ T U B τ L r e e' s d)
 
-/-- Every translate `B_j` of the order parameter has second moment at least `d`. -/
 include P in
+/-- Every translate `B_j` of the order parameter has second moment at least `d`. -/
 theorem ordered_translate (j : ZMod N) : d ≤ ‖trial ψ (B j)‖ ^ 2 := by
   suffices ∀ n : ℕ, d ≤ ‖trial ψ (B n)‖ ^ 2 by simpa using this j.val
   intro n
@@ -239,8 +239,8 @@ theorem product_count_of_inner_bound {I : Type*} [Fintype I] [Nonempty I]
     exact add_le_add_right (hproj i) _
   linarith
 
-/-- If the mode of momentum `p` does not vanish on `ψ`, then `exp (2πi p / N)^L = -1`. -/
 include P in
+/-- If the mode of momentum `p` does not vanish on `ψ`, then `exp (2πi p / N)^L = -1`. -/
 theorem momentum_twisted (p : ZMod N)
     (hpos : 0 < ‖trial ψ (mode B p)‖ ^ 2) : ZMod.stdAddChar p ^ L = -1 := by
   let f := mode B p
@@ -298,10 +298,10 @@ theorem projected_power (W : WindowTest ψ U τ b u v)
   apply (mul_le_mul_iff_right₀ hu).mp
   linarith only [hl, hu']
 
+include P in
 /-- The bound from powers of one mode. Suppose that a mode of momentum `p` with
 `R |exp (2πi p / N) - 1| < 1` has weight greater than `q`, that `8 b r e' M² ≤ u q / 2`, and that
 every divisor `k > 2R` of `L` with odd cofactor satisfies `M ≤ k`. Then `M ≤ 2 |J|`. -/
-include P in
 theorem power_count (W : WindowTest ψ U τ b u v)
     (hu : 0 < u) (hb : 0 ≤ b) (hr : 0 ≤ r) (he : 0 ≤ e')
     (hq : 0 ≤ q) (hL : 0 < L) (hR : 0 ≤ R)
