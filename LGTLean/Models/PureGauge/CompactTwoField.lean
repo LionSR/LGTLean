@@ -399,13 +399,11 @@ theorem lowestEnergy_pure_mem [Nonempty P] [Nonempty V] (hB : MeasurableSet B) (
 
 /-! ### Small sets -/
 
-omit [IsProbabilityMeasure μ] [SecondCountableTopology G] in
-/-- **Small neighbourhoods of `1` that are invariant under conjugation** in an infinite compact
-group. -/
-theorem exists_small_neighbourhood [T1Space G] [Infinite G] [IsProbabilityMeasure μ] {ε : ℝ}
-    (hε : 0 < ε) : ∃ B : Set G, MeasurableSet B ∧ B ∈ nhds 1 ∧ (∀ k, ∀ g ∈ B, k * g * k⁻¹ ∈ B) ∧
-      μ.real B < ε := by
-  have h1 : μ {(1 : G)} = 0 := by
+omit [IsProbabilityMeasure μ] [CompactSpace G] [SecondCountableTopology G] in
+/-- **A point has measure zero** in an infinite compact group. -/
+theorem measure_singleton_eq_zero [T1Space G] [Infinite G] [IsProbabilityMeasure μ] (g : G) :
+    μ {g} = 0 := by
+  have hone : μ {(1 : G)} = 0 := by
     by_contra h
     have h2 : ∀ g : G, μ {g} = μ {(1 : G)} := fun g ↦ by
       have h3 := measure_preimage_mul μ g⁻¹ {(1 : G)}
@@ -418,6 +416,19 @@ theorem exists_small_neighbourhood [T1Space G] [Infinite G] [IsProbabilityMeasur
       (fun g g' hg ↦ Set.disjoint_singleton.2 hg) (measure_ne_top _ _)
     refine Set.infinite_univ (h4.subset fun g _ ↦ ?_)
     exact (h2 g).ge
+  have h3 := measure_preimage_mul μ g⁻¹ {(1 : G)}
+  rw [← hone, ← h3]
+  congr 1
+  ext x
+  simp [eq_comm]
+
+omit [IsProbabilityMeasure μ] [SecondCountableTopology G] in
+/-- **Small neighbourhoods of `1` that are invariant under conjugation** in an infinite compact
+group. -/
+theorem exists_small_neighbourhood [T1Space G] [Infinite G] [IsProbabilityMeasure μ] {ε : ℝ}
+    (hε : 0 < ε) : ∃ B : Set G, MeasurableSet B ∧ B ∈ nhds 1 ∧ (∀ k, ∀ g ∈ B, k * g * k⁻¹ ∈ B) ∧
+      μ.real B < ε := by
+  have h1 := measure_singleton_eq_zero (μ := μ) 1
   obtain ⟨U, hU, hUo, hUε⟩ := Set.exists_isOpen_lt_of_lt {(1 : G)} (ENNReal.ofReal ε)
     (by rw [h1]; exact ENNReal.ofReal_pos.2 hε)
   set B : Set G := {g | ∀ k : G, k * g * k⁻¹ ∈ U} with hB

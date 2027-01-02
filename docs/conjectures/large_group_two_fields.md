@@ -400,7 +400,7 @@ Let `Λ` be a space-time torus with sides of the order `L`, also in time, and `Z
 
 *Consequences, on paper.* For `h < h_c` all these limit states are related by quasi-local automorphisms, and the same for `h > h_c`. The argument does not show that the limit is the only ground state of `ℤ^d`, or the only translation invariant one: the transport starts from the limit of the tori. The gap is the same number for all `h ≠ h_c`. So the derivative in `h` of the mean of a local operator in the limit states is bounded up to `h_c`, and these states converge for `h → h_c` from each side. Therefore the two states at `h_c` do not depend on the sequence `h_n`, if `L_n` grows fast enough with `n`.
 
-### Part G: a fixed compact group, and a bound for the gap from above (paper, not in Lean)
+### Part G: a fixed compact group, and a bound for the gap from above
 
 For a compact group the condition `g = 1` is replaced by `g ∈ B`, and a finite group by labels for which a condition allows the part `κ/q` of the values (`Gauge/SquareMatter.lean`). The question is which constants of the gap above depend on the order `q`.
 
@@ -417,6 +417,8 @@ In the Higgs regime the right side is small. A function with values of `g_e` in 
 `gap ≤ (a + 2J) (√μ(B) + √ε)²`,
 
 and `ε → 0` for `μ(B) → 0`. So *for `h > h_c` there is no lower bound of the gap that holds for all small `μ(B)`*, in contrast to finite groups with the condition `g = 1`, where the value one has a probability near one. The small energies belong to changes of the wave function of a link within `B`. A smoother kernel in place of `P_e` does not help if its density is at most `M`: then `M μ(B)` takes the place of `μ(B)`.
+
+*In Lean*: `Models/PureGauge/CompactGapBound.lean`, `Net/SignChange.lean`. For an infinite compact group the infimum `E₀` of the energy need not be an eigenvalue, so the statements are on vectors. `LGT.CompactGroup.exists_orthogonal_le`: for every `f` and every link there is `f'` orthogonal to `f`, of the same norm, with at most the energy of `f` plus `a ‖P_e f‖² + J (‖R_v f‖² + ‖R_{v'} f‖²)`. `LGT.CompactGroup.exists_low_plane`: if there are unit vectors with energies as near to `E₀` as one wants in which the mean of `1 - P'_e` over the links is at most `ε`, then for every `δ > 0` there is a space of dimension two with all energies at most `E₀ + (a + 2J) (√μ(B) + √ε)² + δ`. That `ε` is small for `h > h_c` on large tori is a hypothesis there.
 
 *Numbers.* For a ring of three links with values in `ℤ_q`, `a = b = J = 1`, `h = 6`, the gap is `5.85` for `κ = 1` and `q = 15`, and `0.460`, `0.461`, `0.459` for `κ/q = 1/5` and `q = 15, 25, 45`. For `h = 0.3` it is `2.25` in the last three cases (`scripts/numerics/two_field_ball_gap.py`).
 

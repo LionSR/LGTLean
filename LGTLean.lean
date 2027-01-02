@@ -1798,6 +1798,7 @@ import LGTLean.Models.PureGauge.AbelianDuality
 import LGTLean.Models.PureGauge.ChargeComparison
 import LGTLean.Models.PureGauge.ClassDensity
 import LGTLean.Models.PureGauge.CompactGain
+import LGTLean.Models.PureGauge.CompactGapBound
 import LGTLean.Models.PureGauge.CompactMatter
 import LGTLean.Models.PureGauge.CompactTwoField
 import LGTLean.Models.PureGauge.ConfigurationCausality
@@ -4000,6 +4001,7 @@ import LGTLean.Net.ShellInsertion
 import LGTLean.Net.ShellIteration
 import LGTLean.Net.ShellScales
 import LGTLean.Net.ShrinkingWindows
+import LGTLean.Net.SignChange
 import LGTLean.Net.SignFlip
 import LGTLean.Net.SignedInfluence
 import LGTLean.Net.SignedIsing

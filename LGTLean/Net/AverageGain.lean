@@ -233,9 +233,10 @@ theorem averageGain_le_sq_norm_projection [IsProbabilityMeasure ν] [SFinite π]
   · refine pow_le_pow_left₀ h0.le ?_ 2
     exact le_of_mul_le_mul_left (by rwa [← sq]) h0
 
-/-- **The projection on the functions with support in `S`.** -/
-theorem sq_norm_projection_supportedL2 {S : Set X} (hS : MeasurableSet S) (f : Lp ℂ 2 π) :
-    ENNReal.ofReal (‖(supportedL2 π S).starProjection f‖ ^ 2) = ∫⁻ x in S, ‖f x‖ₑ ^ 2 ∂π := by
+/-- **The projection on the functions with support in `S`** is the multiplication by the indicator
+of `S`. -/
+theorem coeFn_starProjection_supportedL2 {S : Set X} (hS : MeasurableSet S) (f : Lp ℂ 2 π) :
+    (supportedL2 π S).starProjection f =ᵐ[π] S.indicator f := by
   have hmem : MemLp (S.indicator f) 2 π := (Lp.memLp f).indicator hS.nullMeasurableSet
   set g : Lp ℂ 2 π := hmem.toLp _ with hg
   have hge : g =ᵐ[π] S.indicator f := hmem.coeFn_toLp
@@ -251,9 +252,15 @@ theorem sq_norm_projection_supportedL2 {S : Set X} (hS : MeasurableSet S) (f : L
       by_cases h4 : x ∈ S
       · simp [h4]
       · simp [h2 h4]
-  rw [h1, ofReal_sq_norm_L2, ← lintegral_indicator hS]
+  rw [h1]
+  exact hge
+
+/-- The norm of this projection. -/
+theorem sq_norm_projection_supportedL2 {S : Set X} (hS : MeasurableSet S) (f : Lp ℂ 2 π) :
+    ENNReal.ofReal (‖(supportedL2 π S).starProjection f‖ ^ 2) = ∫⁻ x in S, ‖f x‖ₑ ^ 2 ∂π := by
+  rw [ofReal_sq_norm_L2, ← lintegral_indicator hS]
   refine lintegral_congr_ae ?_
-  filter_upwards [hge] with x hx
+  filter_upwards [coeFn_starProjection_supportedL2 hS f] with x hx
   rw [hx]
   by_cases h4 : x ∈ S <;> simp [h4]
 

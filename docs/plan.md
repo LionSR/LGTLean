@@ -3450,7 +3450,9 @@ Stage 16, started:
   **The two states at `h_c` are pure, with a gap and with exponentially decaying correlations**, and at every other field there is such a state,
   all with the same gap: `LGT.Hypercubic.IsTransition.exists_pure_phases` (`Examples/GroupLattice/PureStates.lean`). In general, a uniform gap of finite systems is a
   gap of the limit state, `ManyBody.ConvergesTermwise.hasGap` (`Net/LimitGap.lean`), and a state with a gap is pure, `ManyBody.HasGap.mem_extremePoints`
-  (`Net/GappedPure.lean`). Uniqueness of the limit for `h ≠ h_c` is a paper argument (`docs/conjectures/large_group_two_fields.md`, section 9, part F). **The curve `a ↦ h_c(a)` of these transitions, with a way around its
+  (`Net/GappedPure.lean`). Uniqueness of the limit for `h ≠ h_c` is a paper argument (`docs/conjectures/large_group_two_fields.md`, section 9, part F).
+  For an infinite compact group and a condition `U_e ∈ B` there is no such uniform gap in the Higgs regime: a bound from above that
+  vanishes with `μ(B)` and the density of the links outside of `B`, `LGT.CompactGroup.exists_low_plane` (`Models/PureGauge/CompactGapBound.lean`, `Net/SignChange.lean`). **The curve `a ↦ h_c(a)` of these transitions, with a way around its
   end**: `LGT.Hypercubic.exists_transition_line` (`Examples/TransitionLineDimensions.lean`), and for `d = 2`
   `LGT.GroupElement.exists_transition_line` (`Examples/TransitionLine.lean`).
   **One ground state with a gap on both sides of the line, in every dimension `d ≥ 2`**, for `d a > d (d - 1) / 2 b` and
