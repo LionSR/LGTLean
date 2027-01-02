@@ -3,8 +3,9 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import LGTLean.Examples.CircleState
 import LGTLean.Examples.CubeChains
-import LGTLean.Examples.TwoFieldDensity
+import LGTLean.Net.PlanarClusters
 
 /-!
 # The density of the aligned links is not intermediate, in every dimension
@@ -298,81 +299,6 @@ theorem not_window (hN : 1 ≤ N)
     linarith
 
 end Slab
-
-/-! ### The weight of one plane -/
-
-open scoped Classical in
-/-- **Large components in one plane are improbable.** -/
-theorem sum_bad_plane_le {Ω : Type*} [Fintype Ω] {W : Ω → ℝ} (hW : ∀ ω, 0 ≤ W ω)
-    {R : Ω → Finset (ZMod (2 * ℓ) × ZMod (2 * ℓ))} {Z u : ℝ} (hZ : 0 ≤ Z) (hu : 0 ≤ u)
-    (hbad : ∀ A, (∑ ω, if A ⊆ R ω then W ω else 0) ≤ Z * u ^ #A) {N : ℕ} (hN : 1 ≤ N)
-    (hsmall : 2 ^ 14 * N * u ≤ 1) :
-    (∑ ω, if (∀ γ ∈ clusters (boxGraph (2 * ℓ)) (R ω), 2 * #γ < 2 * ℓ) ∧
-        4 * N * ∑ γ ∈ clusters (boxGraph (2 * ℓ)) (R ω), #γ ^ 2 < (2 * ℓ) ^ 2 then 0 else W ω) ≤
-      3 * (2 * ℓ) ^ 2 * Real.exp (-(ℓ / (2 * N))) * Z := by
-  have hdeg : ∀ v, (boxGraph (2 * ℓ)).degree v ≤ 9 := fun v ↦ by
-    convert degree_boxGraph_le v
-  have he : Real.exp 1 ≤ 3 := Real.exp_one_lt_three.le
-  have hℓ : 0 < ℓ := NeZero.pos ℓ
-  have hℓ0 : (0 : ℝ) < ℓ := Nat.cast_pos.2 hℓ
-  have hN0 : (1 : ℝ) ≤ N := Nat.one_le_cast.2 hN
-  have hx : ((9 : ℕ) : ℝ) ^ 2 * u ≤ 1 / (200 * N) := by
-    rw [le_div_iff₀ (by positivity)]
-    push_cast
-    linarith [mul_nonneg hu (by linarith : (0 : ℝ) ≤ N)]
-  have hx2 : ((9 : ℕ) : ℝ) ^ 2 * u ≤ 1 / 200 :=
-    hx.trans (div_le_div_of_nonneg_left one_pos.le (by norm_num) (by linarith))
-  have hx0 : 0 ≤ ((9 : ℕ) : ℝ) ^ 2 * u := by positivity
-  have h1 := sum_large_cluster_le (G := boxGraph (2 * ℓ)) hW hZ hu (fun A ↦ by convert hbad A)
-    (fun v ↦ by convert hdeg v) (by norm_num) (by linarith) ℓ
-  have h2 := sum_sq_clusters_le (G := boxGraph (2 * ℓ)) hW hZ hu (fun A ↦ by convert hbad A)
-    (fun v ↦ by convert hdeg v) (by norm_num) (by nlinarith) hℓ ((2 * ℓ) ^ 2 / (4 * N))
-  have hcard : (Fintype.card (ZMod (2 * ℓ) × ZMod (2 * ℓ)) : ℝ) = (2 * ℓ) ^ 2 := by
-    rw [Fintype.card_prod, ZMod.card]
-    push_cast
-    ring
-  rw [hcard] at h1 h2
-  have hV : (1 : ℝ) ≤ (2 * ℓ) ^ 2 := by
-    have : (1 : ℝ) ≤ ℓ := Nat.one_le_cast.2 hℓ
-    nlinarith
-  have h3 : ∀ ω, (if (∀ γ ∈ clusters (boxGraph (2 * ℓ)) (R ω), 2 * #γ < 2 * ℓ) ∧
-      4 * N * ∑ γ ∈ clusters (boxGraph (2 * ℓ)) (R ω), #γ ^ 2 < (2 * ℓ) ^ 2 then 0 else W ω) ≤
-      (if ∃ γ ∈ clusters (boxGraph (2 * ℓ)) (R ω), ℓ ≤ #γ then W ω else 0) +
-      (if (∀ γ ∈ clusters (boxGraph (2 * ℓ)) (R ω), #γ ≤ ℓ) ∧ ((2 * ℓ : ℝ) ^ 2 / (4 * N)) ≤
-        ∑ γ ∈ clusters (boxGraph (2 * ℓ)) (R ω), (#γ : ℝ) ^ 2 then W ω else 0) := fun ω ↦ by
-    have g0 : ∀ (P : Prop) [Decidable P], 0 ≤ if P then W ω else 0 := fun P _ ↦ by
-      split_ifs
-      exacts [hW ω, le_rfl]
-    by_cases h4 : (∀ γ ∈ clusters (boxGraph (2 * ℓ)) (R ω), 2 * #γ < 2 * ℓ) ∧
-      4 * N * ∑ γ ∈ clusters (boxGraph (2 * ℓ)) (R ω), #γ ^ 2 < (2 * ℓ) ^ 2
-    · rw [ite_eq_left h4]
-      exact add_nonneg (g0 _) (g0 _)
-    · rw [ite_eq_right h4]
-      by_cases h5 : ∃ γ ∈ clusters (boxGraph (2 * ℓ)) (R ω), ℓ ≤ #γ
-      · rw [ite_eq_left h5]
-        exact le_add_of_nonneg_right (g0 _)
-      · push Not at h5
-        have h6 : (2 * ℓ) ^ 2 ≤ 4 * N * ∑ γ ∈ clusters (boxGraph (2 * ℓ)) (R ω), #γ ^ 2 :=
-          not_lt.1 fun h ↦ h4 ⟨fun γ hγ ↦ by have := h5 γ hγ; omega, h⟩
-        have h7 : (2 * ℓ : ℝ) ^ 2 ≤
-            4 * N * ∑ γ ∈ clusters (boxGraph (2 * ℓ)) (R ω), (#γ : ℝ) ^ 2 := by exact_mod_cast h6
-        have h8 : (∀ γ ∈ clusters (boxGraph (2 * ℓ)) (R ω), #γ ≤ ℓ) ∧
-            ((2 * ℓ : ℝ) ^ 2 / (4 * N)) ≤
-              ∑ γ ∈ clusters (boxGraph (2 * ℓ)) (R ω), (#γ : ℝ) ^ 2 :=
-          ⟨fun γ hγ ↦ (h5 γ hγ).le, by
-            rw [div_le_iff₀' (by positivity)]
-            exact h7⟩
-        rw [ite_eq_left h8]
-        exact le_add_of_nonneg_left (g0 _)
-  obtain ⟨h4, h5⟩ := MatterCells.window_numbers_le hℓ0 hN hx0 hx
-  calc _ ≤ _ := sum_le_sum fun ω _ ↦ h3 ω
-    _ ≤ 2 * (2 * ℓ) ^ 2 * Z * Real.exp (-(ℓ / (2 * N))) + Z * Real.exp (-(ℓ / (2 * N))) := by
-        rw [sum_add_distrib]
-        exact add_le_add (h1.trans (mul_le_mul_of_nonneg_left h4 (by positivity)))
-          (h2.trans (mul_le_mul_of_nonneg_left h5 hZ))
-    _ ≤ _ := by
-        have h6 : 0 ≤ Z * Real.exp (-(ℓ / (2 * N))) := by positivity
-        nlinarith
 
 /-! ### The closed histories -/
 

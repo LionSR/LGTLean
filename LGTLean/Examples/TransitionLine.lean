@@ -5,6 +5,7 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Examples.LargeGroupSmoothPath
 import LGTLean.Examples.TwoFieldOneLevel
+import LGTLean.Net.SlopeJump
 
 /-!
 # The line of first-order transitions, with a gap on both sides and an end
@@ -20,8 +21,6 @@ links of the `L × L` torus, for a finite group with `q` elements, abelian or no
   ground state with a gap that depends neither on the point nor on the size of the torus. The two
   sides are joined by a path around the end of the curve, in a region with a uniform gap, where the
   energy is differentiable and the local expectations are Lipschitz continuous.
-* `LGT.GroupElement.abs_corner_sub_le`: the corner of a function of two variables with bounded
-  slopes in the first one depends on it in a Lipschitz continuous way.
 
 **What is not proved.** Where the curve ends, and what happens at the end. The gap off the curve is
 for tori of even size from a size on that depends on the point, and may grow near the curve; on the
@@ -40,36 +39,6 @@ namespace LGT.GroupElement
 
 open ProductVacuum
 open AbelianDuality (TorusLink)
-
-/-- **Two functions with one corner each**, with slopes at least `A` before it and at most `B < A`
-after it. If they differ by at most `D`, the corners differ by at most `2 D / (A - B)`. -/
-theorem corner_sub_le {e e' : ℝ → ℝ} {c c' A B D : ℝ} (hAB : B < A) (hc : 0 ≤ c)
-    (h1 : ∀ x y, c < x → x < y → e y - e x ≤ B * (y - x))
-    (h2 : ∀ x y, 0 ≤ x → x < y → y < c' → A * (y - x) ≤ e' y - e' x)
-    (hD : ∀ x, 0 ≤ x → |e' x - e x| ≤ D) : c' - c ≤ 2 * D / (A - B) := by
-  have hAB' : 0 < A - B := sub_pos.2 hAB
-  have hD0 : 0 ≤ D := (abs_nonneg _).trans (hD 0 le_rfl)
-  refine le_of_forall_pos_le_add fun η hη ↦ ?_
-  by_contra! h
-  have h3 : 0 ≤ 2 * D / (A - B) := by positivity
-  have h4 := h1 (c + η / 3) (c' - η / 3) (by linarith) (by linarith)
-  have h5 := h2 (c + η / 3) (c' - η / 3) (by linarith) (by linarith) (by linarith)
-  have h6 := abs_le.1 (hD (c + η / 3) (by linarith))
-  have h7 := abs_le.1 (hD (c' - η / 3) (by linarith))
-  have h8 : (A - B) * (c' - η / 3 - (c + η / 3)) ≤ 2 * D := by linarith [h6.1, h7.2]
-  have h9 := (le_div_iff₀' hAB').2 h8
-  linarith
-
-/-- The corners of two functions that are near each other are near each other. -/
-theorem abs_corner_sub_le {e e' : ℝ → ℝ} {c c' A B D : ℝ} (hAB : B < A) (hc : 0 ≤ c) (hc' : 0 ≤ c')
-    (h1 : ∀ x y, 0 ≤ x → x < y → y < c → A * (y - x) ≤ e y - e x)
-    (h2 : ∀ x y, c < x → x < y → e y - e x ≤ B * (y - x))
-    (h1' : ∀ x y, 0 ≤ x → x < y → y < c' → A * (y - x) ≤ e' y - e' x)
-    (h2' : ∀ x y, c' < x → x < y → e' y - e' x ≤ B * (y - x))
-    (hD : ∀ x, 0 ≤ x → |e' x - e x| ≤ D) : |c' - c| ≤ 2 * D / (A - B) :=
-  abs_le.2 ⟨by
-    have := corner_sub_le hAB hc' h2' h1 fun x hx ↦ (abs_sub_comm _ _).trans_le (hD x hx)
-    linarith, corner_sub_le hAB hc h2 h1' hD⟩
 
 section Energy
 
@@ -193,7 +162,7 @@ theorem exists_isTransition {K ε : ℝ} (hK : 1 ≤ K) (hε : 0 < ε) (hε4 : �
     exact this.trans (mul_le_mul_of_nonneg_right (by linarith) (by linarith))
   have hcc : c₂ = c := by
     have h9 : |c₂ - c| ≤ 2 * 0 / (2 * (1 - 1 / 4) - 2 * (1 / 4)) := by
-      refine abs_corner_sub_le (e := e) (e' := e) (by norm_num) h3.le k4.le
+      refine SlopeJump.abs_corner_sub_le (e := e) (e' := e) (by norm_num) h3.le k4.le
         (fun x y hx hxy hy ↦ (mul_le_mul_of_nonneg_right (by linarith) (by linarith)).trans
           (s1 x y hx hxy hy))
         (fun x y hx hxy ↦ (s2 x y hx hxy).trans
@@ -298,8 +267,8 @@ theorem exists_transition_line {K ε : ℝ} (hK : 2 * (480 * Real.exp 1) < K) (h
     hdiff p (hsub p hp)⟩, hω⟩
   · have h1 := hc a ha
     have h2 := hc a' ha'
-    refine (abs_corner_sub_le (by linarith) h1.pos.le h2.pos.le h1.slope_before h1.slope_after
-      h2.slope_before h2.slope_after fun x hx ↦ abs_energy_sub_le (hm.trans_le ha.1)
+    refine (SlopeJump.abs_corner_sub_le (by linarith) h1.pos.le h2.pos.le h1.slope_before
+      h1.slope_after h2.slope_before h2.slope_after fun x hx ↦ abs_energy_sub_le (hm.trans_le ha.1)
         (hm.trans_le ha'.1) hb.le hJ hx (he a x (hm.trans_le ha.1) hx)
           (he a' x (hm.trans_le ha'.1) hx)).trans_eq ?_
     rw [show 2 * (1 - ε) - 2 * ε = 2 * (1 - 2 * ε) by ring, mul_div_mul_left _ _ two_ne_zero]

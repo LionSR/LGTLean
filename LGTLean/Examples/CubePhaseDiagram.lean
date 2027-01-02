@@ -6,7 +6,7 @@ Authors: LGTLean contributors
 import LGTLean.Examples.CubeCornerLimit
 import LGTLean.Examples.CubeDensities
 import LGTLean.Examples.CubeRounding
-import LGTLean.Examples.TwoFieldLevels
+import LGTLean.Net.SlopeJump
 
 /-!
 # Confinement and the Higgs regime in every space dimension, for groups of large order
@@ -121,7 +121,8 @@ theorem exists_not_hasGap_of_jump (hd : 2 ≤ d) {a b J h_c ε : ℝ} {e : ℝ �
         have := (abs_lt.1 ht).1
         have := min_le_right r h_c
         linarith)
-  refine not_hasDerivAt_of_jump hc0 (mul_lt_mul_of_pos_left (by linarith : ε < 1 - ε) hd0) hj1 hj2
+  refine SlopeJump.not_hasDerivAt_of_jump hc0
+    (mul_lt_mul_of_pos_left (by linarith : ε < 1 - ε) hd0) hj1 hj2
     (e' := e') ?_
   have h2 := HasDerivAt.comp_sub_const (x := h_c) (a := h_c) (f := fun t ↦ e (h_c + t))
     (f' := e') (by rwa [sub_self])

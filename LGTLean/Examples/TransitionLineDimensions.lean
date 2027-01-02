@@ -5,7 +5,7 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Examples.CubePhaseDiagram
 import LGTLean.Examples.StrongFieldDimensions
-import LGTLean.Examples.TransitionLine
+import LGTLean.Net.SlopeJump
 
 /-!
 # The line of first-order transitions in every space dimension
@@ -154,7 +154,8 @@ theorem exists_transition_line (hd : 2 ≤ d) : ∃ c : ℝ, 0 < c ∧ ∀ K ε 
   refine ⟨e, h_c, he', hh_c, fun a ha a' ha' ↦ ?_, ?_, fun p hp ↦ ⟨hgap p hp, hdiff p hp⟩, hω⟩
   · have h1 := hh_c a ha
     have h2 := hh_c a' ha'
-    refine (abs_corner_sub_le (mul_lt_mul_of_pos_left (by linarith : ε < 1 - ε) hd0) h1.pos.le
+    refine (SlopeJump.abs_corner_sub_le
+      (mul_lt_mul_of_pos_left (by linarith : ε < 1 - ε) hd0) h1.pos.le
       h2.pos.le h1.slope_before h1.slope_after h2.slope_before h2.slope_after fun x hx ↦
         IsEnergyDensity.abs_sub_le hd (hpos a ha) (hpos a' ha') hb.le hJ.le hx
           (he' a x (hpos a ha) hx) (he' a' x (hpos a' ha') hx)).trans_eq ?_

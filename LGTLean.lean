@@ -3960,6 +3960,7 @@ import LGTLean.Net.SiteResolution
 import LGTLean.Net.SiteTail
 import LGTLean.Net.SlabChessboard
 import LGTLean.Net.SlabTimes
+import LGTLean.Net.SlopeJump
 import LGTLean.Net.SlitLocal
 import LGTLean.Net.SlitPattern
 import LGTLean.Net.SmallClusters
