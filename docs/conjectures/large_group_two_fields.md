@@ -428,6 +428,16 @@ and `ε → 0` for `μ(B) → 0`. So *for `h > h_c` there is no lower bound of t
 2. *Higgs regime*: a gap of the order of `μ(B)` times the couplings is possible, and the numbers above are of this kind. The estimates here do not give it, since they see times of the order `1/s` only.
 3. *A term for the links with one state.* Replace the multiplication with the indicator of `B` in the field term by the projection on one normalized function `1_B/√μ(B)` of each link. Then a change within `B` costs the energy `h`, and the bound above does not apply. The kernel is still positive. It is another model, and the cells would need a new definition.
 
+### Part H: two ground states of `ℤ^d` at `h_c` for a fixed compact group (plan)
+
+**Aim.** Let `G` be an infinite compact group and `B` a ball of small measure. At the corner `h_c` of the energy the dynamics of `ℤ^d` has two different translation invariant ground states: in the first one a link is outside of `B` with a probability of at least `1 - dε`, in the second one with at most `dε`. Nothing is claimed on gaps or purity; part G excludes a uniform gap in the second one.
+
+*Proved*, for any dimension of the states at a site: `ManyBody.ConvergesTermwise.isApproximateGroundState` and `ManyBody.IsApproximateGroundState.exists_isGroundState` (`Net/NearlyLowestStates.lean`, `Net/ApproximateGroundStates.lean`). *Let finite systems converge term by term to an infinite one, and let `ψ_{n,k}` be unit vectors with `‖H_n ψ_{n,k} - e_n ψ_{n,k}‖ ≤ δ_n → 0`, `e_n` a lower bound of the energy. Then the means of their states over `k` have a limit along an ultrafilter, and every such limit is a ground state of the infinite system.* No finite system needs a ground state. Such vectors exist if `e_n` is the infimum of the energy, since `‖(H - e) ψ‖² ≤ ‖H - e‖ ⟨ψ, (H - e) ψ⟩`. The mean over `k` can be that over the translations of a torus.
+
+*Missing*: the operators of the theory on `L²(G)` at each link as operators of the net on `ℤ^d`, for a Hilbert basis of `L²(G)`; the densities of all vectors with nearly the lowest energy on large tori for `h ≠ h_c`; the assembly.
+
+*Two limits of the statement.* The algebra of the quasi-local operators is not separable, so the limit is along an ultrafilter and not along a subsequence. The limit states are states of this algebra; it is not shown that they are given by density matrices on finite sets of links.
+
 ## 10. Earlier work
 
 The picture is not new; what is added is a proof, for every finite group of large order and in the Hamiltonian formulation.

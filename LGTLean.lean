@@ -2854,6 +2854,7 @@ import LGTLean.Net.AngularGradient
 import LGTLean.Net.AngularSupports
 import LGTLean.Net.AnisotropicWalk
 import LGTLean.Net.ApproximateEigenvector
+import LGTLean.Net.ApproximateGroundStates
 import LGTLean.Net.AssociatedSpins
 import LGTLean.Net.AtomicOrbit
 import LGTLean.Net.AverageGain
@@ -3601,6 +3602,7 @@ import LGTLean.Net.MonotoneSweep
 import LGTLean.Net.MultiplierFormBound
 import LGTLean.Net.NearProductState
 import LGTLean.Net.NearlyInvariantVectors
+import LGTLean.Net.NearlyLowestStates
 import LGTLean.Net.NearlyOrthogonal
 import LGTLean.Net.NearlyRankOne
 import LGTLean.Net.NeutralGap
