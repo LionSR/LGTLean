@@ -1,14 +1,15 @@
 # The trivalent `SU(3)` vertex and scars of quantum link models
 
 This page covers two finite-dimensional problems: the operators that label the states of a trivalent
-`SU(3)` vertex, and exact scar eigenstates of `U(1)` quantum link models. A *sector* of the vertex is
-the space with the six numbers of quanta (the irreducible representations of the three legs) fixed.
+`SU(3)` vertex, and exact scar eigenstates of `U(1)` quantum link models. A *sector* of the vertex
+is the space with the six numbers of quanta (the irreducible representations of the three legs)
+fixed.
 
 ## The trivalent `SU(3)` vertex
 
 Each of the three legs carries irreducible Schwinger bosons. The *naive kets* of a sector are
 products of loop-string-hadron creation operators applied to the vacuum; they form a chain. `T_A`
-and `T_B` are the two determinant operators, and the seventh Casimir operator is
+and `T_B` are the two determinant annihilation operators, and the seventh Casimir operator is
 `C_T = (T_A T_B)† T_A T_B`.
 
 ### The naive kets are linearly independent
@@ -25,8 +26,8 @@ Let `E₁`, `E₂` be the electric fields of two legs and
 `X = tr E₁E₁E₂ + tr E₂E₁E₁ − tr E₁E₂E₂ − tr E₂E₂E₁`. This operator is Hermitian.
 
 - `X` maps a naive ket to a combination of itself and its two neighbours in the chain, with explicit
-  coefficients. A combination of naive kets whose coefficients satisfy the resulting three-term
-  recurrence is an eigenvector.
+  coefficients. A nonzero combination of naive kets whose coefficients satisfy the resulting
+  three-term recurrence is an eigenvector.
 - In every sector each eigenspace of `X` has dimension at most one.
 - Every sector has an orthonormal basis of eigenvectors of `X` with distinct real eigenvalues.
 
@@ -94,7 +95,8 @@ Source: arXiv:2407.19181v2, Eq. (67). Note:
 Let `d ≥ 2` be the dimension of the sector and `b ≥ 1`.
 
 - An integer algorithm returns a nonzero vector in the sector with squared fidelity at least
-  `1 − 2⁻ᵇ` with the ground state, using `O(√(db) + b)` table entries. Its support has at most
+  `1 − 2⁻ᵇ` with the ground state. The sizes of the local systems that it evaluates, counted with
+  repetition in the search, add up to `O(√(db) + b)`. Its support has at most
   `min(d, 2r + 3)` naive kets, with `r = O(√(db))` explicit.
 - For `b ≥ 3`, suppose that `s` naive kets, chosen for each sector, suffice for squared fidelity
   `1 − 2⁻ᵇ` in all sectors of dimension `d`, with arbitrary complex coefficients. Then the support

@@ -214,7 +214,7 @@ only hypothesis on the ground state. The theorem is proved
 - for every compact matrix group, and separately for groups with a parity element;
 - for `SU(N)`, every `N ≥ 2` and `g ≠ 0`, with `|m_v| ≤ m₁` and `|t_e| ≤ t₀`;
 - for `SU(N)` with several flavours, staggered masses `(-1)^v M_f` and chemical potentials `μ_f`,
-  `L` even.
+  `L` even and `ℓ = 2`.
 
 The mean of `E_e²` in such a ground state is at most `2 ℓ² (M₁ + 6 N B)/a₀`. Not proved: tensor
 networks on the torus.
@@ -386,11 +386,12 @@ For `SU(N)`, every `N ≥ 2`, on the `L × L` torus, let the masses, of either s
 
 Then there is a gauge-invariant ground state with the gap `(3/4) M₀` on all states, and its entropy
 on every `a × b` rectangle is at most `C (a + b)`; `C` depends on `g`, `t₀`, `M₀`, `m₁`, `ℓ`, `N`.
-In particular, for every `t₀` and `δ > 0` there is `g₀` such that `M₀ = δ t₀` is allowed for all
+In particular, for all `t₀, δ > 0` there is `g₀` such that `M₀ = δ t₀` is allowed for all
 `g ≥ g₀`; at fixed `t₀` and large `g` the smallest allowed mass is of the order
-`max(t₀²/g², t₀/g)`. The gap holds on every finite lattice in any dimension and for every compact
-matrix group whose representation has no invariant vectors. Not covered here: smaller masses. The
-constants are not sharp.
+`max(t₀²/g², t₀/g)`. On finite lattices in any dimension whose plaquettes have four different links
+there is such a gap for every compact matrix group with `c > 0` whose representation has no
+invariant vectors, under conditions that contain the number of terms at a site. Not covered here:
+smaller masses. The constants are not sharp.
 
 Lean: `LGT.YangMills.exists_fermionEntropy_le_torus_lightQuarks`,
 `LGT.YangMills.exists_forall_hasTorusAreaLaw`,
@@ -601,7 +602,7 @@ orthonormal gauge-invariant eigenvectors whose energies differ by at most
 `M M' (4|λ| + 2) · 8 (M + M')(1 + 5r) e^{−r/2}`, `1 ≤ r ≤ min(⌊M/2⌋, ⌊M'/2⌋) − 2`.
 
 Every gauge-invariant eigenvector outside their span lies at least `4Δ_N/3` above one of them; if
-the splitting is less than `4Δ_N/3`, as on large tori, the number of the low levels is exactly `N²`.
+this bound is less than `4Δ_N/3`, as on large tori, the number of the low levels is exactly `N²`.
 An operator on a region at a distance greater than `r` from one row and one column has zero matrix
 elements between two of them, and its expectation values in them agree up to a term of order
 `e^{−r/2}`. For every finite abelian group `G` there are `|G|²` states, one for each pair of values
@@ -622,7 +623,8 @@ For the pure theory of a compact matrix group on the `L × L` square lattice, `L
 couplings and a gap `Δ` on the gauge-invariant states, a gauge-invariant unit vector within `3/(2L)`
 of the ground state is a multiple of a PEPS with bond dimensions at most `A L^w`, on the states of
 the links with `E_e² ≤ C ⌈log(L + h₀)⌉²`. The gap is a hypothesis; for `SU(N)` with
-`20 N ≤ g⁴ C_F` it is proved. The exponent is a very large number, `w ≥ 6.8 · 10¹⁷`, so that an
+`20 N ≤ g⁴ C_F` it is proved. The theorem states only that `A` and `w` exist. The exponent of
+the proof is a very large number, `w ≥ 6.8 · 10¹⁷`, so that by an estimate that is not in Lean an
 exact network is smaller until `L` is of the order `10⁸`: the statement is asymptotic.
 
 Lean: `LGT.YangMills.IsLinkBasis.exists_hasInvariantPEPS_of_physical_gap`,
@@ -843,9 +845,10 @@ Gibbs state of `H` on the gauge-invariant states exists, has finite entropy, and
 for every set `A` of vertices, taken with all links that touch it; `∂A` are the plaquettes and
 hopping terms and `F_A` the links across the cut. `C` depends on `N, d, ℓ, g, β, m₀, t₀` only, and
 there is no hypothesis on the state. The same holds for several flavours with staggered masses and
-chemical potentials, `L` even, and for compact matrix groups with `c > 0` on finite lattices with
-enough symmetries. The translations enter through the mean electric energy of a link; without them
-the bound contains the entropy of the cut links: `I(A : Aᶜ) ≤ 4 β N B |∂A| + 2 S(ρ_{F_A})`.
+chemical potentials, `L` even and `ℓ = 2`, and for compact matrix groups with `c > 0` on finite
+lattices with enough symmetries. The translations enter through the mean electric energy of a link;
+without them the bound contains the entropy of the cut links:
+`I(A : Aᶜ) ≤ 4 β N B |∂A| + 2 S(ρ_{F_A})`.
 
 Lean: `LGT.YangMills.exists_physicalThermalState_specialUnitary`
 (`Examples/SpecialUnitaryPhysicalThermal.lean`),

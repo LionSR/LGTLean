@@ -1,8 +1,8 @@
 # Claims of the literature that are settled here
 
 Statements that a paper conjectures, argues for or takes as plausible, and that a theorem of the
-library proves or refutes. The exact statements with their sources, the hypotheses and what stays open
-are in the register [`docs/conjectures/README.md`](../conjectures/README.md).
+library proves or refutes. The exact statements with their sources, the hypotheses and what stays
+open are in the register [`docs/conjectures/README.md`](../conjectures/README.md).
 
 * The average of the staggered determinants over the `ℤ₃` rotations of all temporal links is
   positive on every lattice (arXiv:1508.03522). **False** on the `4 × 2 × 2` lattice at `m = 0`,
@@ -10,10 +10,13 @@ are in the register [`docs/conjectures/README.md`](../conjectures/README.md).
   `LGT.CenterSubsets.not_centerSubsetPositivity`,
   `LGT.CenterSubsets.isOpen_nonempty_subsetWeight_neg`.
 * Pseudogenerators with a noncompliant sequence protect a `ℤ₂` gauge theory from generic initial
-  states (arXiv:2108.02203). **False** for every `L ≥ 3`, for an initial state in the target sector
-  at times of the order `V`: `LGT.Z2Pseudogenerator.exists_le_violation`.
+  states (arXiv:2108.02203). **False** for the sequence of the source and every `L ≥ 3`, for an
+  initial state in the target sector with any even number `2 ≤ N < L` of bosons, at times of the
+  order `V`, if the parameters of the error satisfy explicit inequations:
+  `LGT.Z2Pseudogenerator.exists_le_violation`.
 * Staircase prethermalization "regardless of what initial state" (arXiv:2004.07254). The sentence
-  **fails** for `L = 4`: `LGT.Z2Staircase.exists_one_add_le_violation`.
+  **fails** for `L = 4` at times of the order `1/λ`, if two explicit frequencies differ:
+  `LGT.Z2Staircase.exists_one_add_le_violation`.
 * The linearization identity of two-dimensional gauge theory does not hold for `S⁷` or `S²`
   (arXiv:2012.02591). `S⁷`: **proved**,
   `LGT.Euclidean.OrientedTriangulation.octonion_linearization_fails`; `S²`: depends on the reading,
@@ -23,16 +26,18 @@ are in the register [`docs/conjectures/README.md`](../conjectures/README.md).
   `LGT.QDeformed.SpinNetworkLattice.tendsto_minMaxValue_qHamiltonian`.
 * The levels of `ℤ_N` gauge theories converge to those of `U(1)` (arXiv:1503.04340,
   arXiv:1705.11047). **Proved** for the pure theory on a fixed finite lattice, every level with the
-  error `O(1/N²)`: `LGT.ZNLimit.isBigO_minMaxValue_hamiltonianZN_gauss_sub`; without a rate in the
-  form of the source: `LGT.Digitization.tendsto_gridLevel`.
+  error `O(1/N²)`, `g ≠ 0`: `LGT.ZNLimit.isBigO_minMaxValue_hamiltonianZN_gauss_sub`; without a rate
+  in the form of the source, on a lattice with a closed loop:
+  `LGT.Digitization.tendsto_gridLevel`.
 * The one-loop splitting of the torelon polarizations is positive for all `N ≥ 2`
   (arXiv:2612.00849). **Proved** from the one-loop formula of the source:
   `LGT.Torelon.splitting_pos`.
 * Pure Yang–Mills theory in the dual representation of the strong coupling expansion "is sign
   problem free after contracting the tensor network" (arXiv:1811.02817, arXiv:1911.08389). **False**
   for `d ≥ 4`, every `N ≥ 2` and extent `L ≥ 3`: a nonorientable surface of 34 plaquettes has the
-  weight `-N^{-33}`, `LGT.DualWeights.not_weight_nonneg`; for `SU(2)` a single term is negative from
-  `d = 3` on, `LGT.DualWeights.exists_resolvedWeight_neg_three`.
+  weight `-N^{-33}`, `LGT.DualWeights.weight_occupation`, `LGT.DualWeights.not_weight_nonneg`; for
+  `SU(2)` a single term is negative from `d = 3` on,
+  `LGT.DualWeights.exists_resolvedWeight_neg_three`.
 * `SU(2)` quantum link models recover the Kogut–Susskind theory for large representations
   (arXiv:2602.23213). **Depends on the family**: proved for the symmetric family with an error
   `O(1/n²)`, `LGT.QuantumLinkSU2.abs_symmetricLevel_sub_le`; false for every family of irreducible
@@ -40,7 +45,9 @@ are in the register [`docs/conjectures/README.md`](../conjectures/README.md).
   `LGT.QuantumLinkSU2.not_forall_tendsto_groundEnergy_of_isAsymmetric`.
 * Stark gauge protection stabilizes the local symmetry for all accessible times (arXiv:2203.01338).
   The local symmetry is **not conserved** at times of the order `V` in the cases proved, see the
-  register; bounded weights `1, -2, 3` protect every state for longer times,
+  register: `LGT.Z2Stark.exists_le_leaving_domainWall`, `LGT.Z2Stark.exists_le_leaving_twoBosons`.
+  On the open chain the bounded weights `1, -2, 3` protect every state of the target sector, with a
+  violation of at most `C (1/V + |t|/V²)²`:
   `LGT.Z2Pseudogenerator.exists_violation_le_periodicWeight`.
 * All cells whose inner sites form a polygon have the local independence property for valence bond
   states (arXiv:1101.1621). **Proved** for every `n ≥ 3`:
@@ -59,15 +66,16 @@ are in the register [`docs/conjectures/README.md`](../conjectures/README.md).
 * Two-flavour QCD at strong coupling in continuous time has no sign problem at nonzero baryon
   chemical potential (arXiv:2212.11328, arXiv:2112.11875). **False** at nonzero baryon number, in a
   model of the site states that is derived from the action on paper:
-  `LGT.StrongCoupling.weight_exchanges`, `LGT.StrongCoupling.summedWeight_neg`. For three flavours a
-  negative weight occurs without baryons.
+  `LGT.StrongCoupling.weight_exchanges`; summed over the baryon numbers of two sites a weight is
+  negative for `10/9 ≤ e^{μ_B/T} ≤ 39`: `LGT.StrongCoupling.summedWeight_neg`. For three flavours a
+  negative weight occurs without baryons: `LGT.StrongCoupling.strangeWeight_exchanges`.
 * Qubit embedding algebras of all antisymmetric representations of `SU(N)`: `SU(binom(2N,N) − 1)`
   (arXiv:2112.02090). **True for odd `N ≥ 3`, false for even `N`**, where the algebra is orthogonal:
   `LGT.QubitEmbedding.nonempty_embeddingAlgebra_equiv_sl`,
   `LGT.QubitEmbedding.nonempty_embeddingAlgebra_equiv_so_minorSpace`.
 * All configurations of the pair-flip model on the square lattice with a dimer are connected
-  (arXiv:2108.10324). **Proved** on rectangles for each value of the conserved charges:
-  `LGT.PairFlip.rectangle_reachable_iff`.
+  (arXiv:2108.10324). **Proved** on `a × b` rectangles, `a, b ≥ 2`, for each value of the conserved
+  charges: `LGT.PairFlip.rectangle_reachable_iff`.
 * The frozen sites of the particle-conserving East model vanish for `n > 1/2` and appear
   continuously below, with exponent one (arXiv:2307.01993). **Proved**, with the exact fraction
   `max(0, 1 − ((r+1) n)²)` for the range `r`: `LGT.EastModel.tendsto_frozenFraction`.
@@ -79,8 +87,8 @@ are in the register [`docs/conjectures/README.md`](../conjectures/README.md).
   `h > 1` ("we have no analytic proof") (arXiv:hep-lat/0701004). **Proved** for every `h ≥ 1` and
   every Higgs field: `LGT.MirrorFermion.exists_det_mirrorMatrix_eq_ofReal`.
 * The character expansion of the Itzykson–Zuber pair correlator, proposed from known cases
-  (arXiv:2611.34829). **Proved** for every `N`: `LGT.OneLink.hasSum_pairTerm`. A proof was claimed
-  in a preprint that has been removed.
+  (arXiv:2611.34829). **Proved** for every `N`, with one index corrected:
+  `LGT.OneLink.hasSum_pairTerm`. A proof was claimed in a preprint that has been removed.
 * The flavour symmetries generated by the Onsager charges of Hamiltonian staggered fermions are
   `U(2^n)` for `d = 2n` and `U(2^n) × U(2^n)` for `d = 2n + 1`, "a conjecture, extrapolated" from
   `d ≤ 4` (arXiv:2612.10180). **Proved** for every `d`, as Lie algebras, on the zero modes and for

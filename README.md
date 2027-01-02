@@ -46,7 +46,8 @@ declaration and the source.
 * [docs/mass_gap.md](docs/mass_gap.md): the gap theorems, what they assume, and what is open.
 * [docs/notes](docs/notes/README.md): longer accounts of single results.
 * [docs/plan.md](docs/plan.md): architecture, conventions (section 2.4) and open tasks.
-* [comparator](comparator/README.md): nine theorems stated in terms of Mathlib alone.
+* [comparator](comparator/README.md): the main theorems of nine results, stated in terms of Mathlib
+  alone.
 
 **What is not claimed.** The gap theorems hold at a fixed lattice spacing, and most of them at strong
 coupling. The mass gap of the four-dimensional continuum theory is open.

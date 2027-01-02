@@ -163,7 +163,7 @@ Source: as in the previous entry.
 ### A uniform gap with an arbitrarily large flux on one link
 
 On the open `2m × 2m` square at `g = 5` there are charges of magnitude one at every vertex whose
-sector has a gap greater than 48 above one ground state, while a central link has the flux `m` with
+sector has a gap greater than 48 above one ground state, while some link has the flux `m` with
 a probability of at least 0.99. Moving one unit of charge across this link lowers the ground state
 energy by at least `25(2m − 1)/2`. In the same way, every link has the classical flux of the charge
 pattern with a probability of at least 0.99.
