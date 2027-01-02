@@ -3,7 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Examples.IsingOddLevel
+import LGTLean.Examples.IsingSpinMoments
 import LGTLean.Net.ColumnInfrared
 import LGTLean.Net.KernelTorusOrder
 
@@ -13,14 +13,19 @@ import LGTLean.Net.KernelTorusOrder
 `H = a Σ_e (1 - σ_e σ_e') + b Σ_p (1 - F_p)`, `a, b > 0`, on the torus `(ℤ/L)²`, `L` even, with the
 ground state `ψ`. For a function `f` of the links let `A = Σ_e f_e (σ_e - σ_e') = Σ_p μ_p σ_p`. Then
 
-`⟨ψ, A² ψ⟩² ≤ (8 b/a) Σ_e f_e² Σ_p μ_p²` (`LGT.Ising.infrared_ground`).
+`a ⟨ψ, A² ψ⟩² ≤ b Σ_e f_e² Σ_p μ_p² ⟨F_p⟩` (`LGT.Ising.infrared_weightedSpin`).
+
+We keep the leading constant in the time step and the exact first moment
+of `A ψ`. A version with the factor `8` and without the transverse spins,
+`LGT.Ising.infrared_ground`, is retained for the block estimates. The sharper
+inequality is used in Section 1 of `docs/conjectures/z2_phase_diagram.md`.
 
 *Proof.* The classical model on `(ℤ/L)² × ℤ/N` is reflection positive for the reflections of space.
 With the columns in time as letters the infrared bound `LGT.IsLinearKernel.infrared_bound` gives a
 bound for the mean square of the sum of `A` over all times. In the limit of small time steps this
 is an upper bound for the trace in the field `h A`, so a bound for `⟨A ψ, (H - E₀)⁻¹ A ψ⟩`. The
-energy `⟨A ψ, (H - E₀) A ψ⟩` is at most `2 b Σ μ²` by the sum rule, and the inequality of Cauchy and
-Schwarz gives the claim (`LGT.FieldResponse.sq_sum_sq_le`).
+energy `⟨A ψ, (H - E₀) A ψ⟩` is `2 b Σ μ_p² ⟨F_p⟩` by the sum rule. The inequality of Cauchy
+and Schwarz gives the claim (`LGT.FieldResponse.sq_sum_sq_le`).
 
 Infrared bounds from reflection positivity are due to J. Fröhlich, B. Simon and T. Spencer; the
 combination with a double commutator for quantum systems to F. J. Dyson, E. H. Lieb and B. Simon.
@@ -442,11 +447,12 @@ theorem pathSum_field_le (hl : Even l) (n : ℕ) {w y : ℝ} (hw : 0 ≤ w) (hw1
   refine (add_le_add_right h4 _).trans (le_of_eq ?_)
   ring
 
-/-- **The trace in the field `h A`.** -/
-theorem trace_gradField_le (hl : Even l) {a b : ℝ} (ha : 0 < a) (hb : 0 < b)
+/-- The trace in the field `h A`, with the coefficient from the limit of vanishing
+step size. See `docs/conjectures/z2_phase_diagram.md`, Section 1. -/
+theorem trace_gradField_sharp (hl : Even l) {a b : ℝ} (ha : 0 < a) (hb : 0 < b)
     (f : (Fin 2 → ZMod l) × Fin 2 → ℝ) (T : ℕ) (hT : 0 < T) (h : ℝ) (hh : 0 ≤ h) :
     (NormedSpace.exp ((T : ℝ) • addField (periodicMatrix l a b) (gradSpin f) h)).trace ≤
-      (1 + (4 * ∑ e, f e ^ 2) / a * T * h ^ 2 * Real.cosh (h * T * ∑ e, 2 * |f e|)) *
+      (1 + (∑ e, f e ^ 2) / (2 * a) * T * h ^ 2 * Real.cosh (h * T * ∑ e, 2 * |f e|)) *
         (NormedSpace.exp ((T : ℝ) • periodicMatrix l a b)).trace := by
   have h1 := tendsto_stepPath (l := l) a b h (fun _ ↦ 1) (gradSpin f) hT
   have h2 := tendsto_stepPath (l := l) a b 0 (fun _ ↦ 1) (gradSpin f) hT
@@ -458,38 +464,29 @@ theorem trace_gradField_le (hl : Even l) {a b : ℝ} (ha : 0 < a) (hb : 0 < b)
     rw [fieldTrace, diagonal_one, one_mul, addField, zero_smul, add_zero]
   rw [e1] at h1
   rw [e2] at h2
-  refine le_of_tendsto_of_tendsto h1 (h2.const_mul _) ?_
-  obtain ⟨m₀, hm₀⟩ := exists_nat_gt a
-  filter_upwards [eventually_ge_atTop m₀] with m hm
+  -- Pass to the limit before estimating the hyperbolic functions by constants.
+  have ht : Tendsto (fun m : ℕ ↦ (m : ℝ) + 1) atTop atTop :=
+    tendsto_atTop_add_const_right _ _ tendsto_natCast_atTop_atTop
+  have he : Tendsto (fun m : ℕ ↦ Real.exp (a / (m + 1)) ^ 2) atTop (𝓝 1) := by
+    simpa only [Function.comp_def, Real.exp_zero, one_pow] using
+      ((Real.continuous_exp.tendsto _).comp (ht.const_div_atTop a)).pow 2
+  let c := (∑ e, f e ^ 2) / (2 * a) * T * h ^ 2 * Real.cosh (h * T * ∑ e, 2 * |f e|)
+  have hh' := ((he.mul_const c).const_add 1).mul h2
+  rw [one_mul] at hh'
+  refine le_of_tendsto_of_tendsto h1 hh' (Eventually.of_forall fun m ↦ ?_)
   have hm0 : (0 : ℝ) < m + 1 := by positivity
-  have hT0 : (0 : ℝ) < T := Nat.cast_pos.2 hT
+  have hT0 : (0 : ℝ) < T := Nat.cast_pos.mpr hT
   set y := a / ((m : ℝ) + 1) with hy
   have hy0 : 0 < y := by positivity
-  have hy1 : y ≤ 1 := by
-    rw [hy, div_le_one hm0]
-    have : (m₀ : ℝ) ≤ m := Nat.cast_le.2 hm
-    linarith
-  have hτ : y / 2 ≤ Real.tanh y := by
-    rw [Real.tanh_eq_sinh_div_cosh, le_div_iff₀ (Real.cosh_pos y)]
-    have h3 := Real.self_le_sinh_iff.2 hy0.le
-    have h4 : Real.cosh y ≤ 2 := by
-      have h5 := Real.cosh_le_exp_half_sq y
-      have h6 : Real.exp (y ^ 2 / 2) ≤ Real.exp (1 / 2) := Real.exp_le_exp.2 (by nlinarith)
-      have h7 : Real.exp (1 / 2) ≤ 2 := by
-        have h8 : Real.exp (1 / 2) ^ 2 = Real.exp 1 := by
-          rw [← Real.exp_natCast_mul]
-          norm_num
-        nlinarith [Real.exp_pos (1 / 2), Real.exp_one_lt_d9]
-      linarith
-    nlinarith
-  have hτ0 : 0 < Real.tanh y := lt_of_lt_of_le (by positivity) hτ
-  have hq : (1 + Real.tanh y) ^ 2 / Real.tanh y ≤ 8 / y := by
-    rw [div_le_div_iff₀ hτ0 hy0]
-    have h3 := Real.tanh_lt_one y
-    have h4 : (1 + Real.tanh y) ^ 2 ≤ 4 := by nlinarith
-    calc (1 + Real.tanh y) ^ 2 * y ≤ 4 * (2 * Real.tanh y) :=
-          mul_le_mul h4 (by linarith) hy0.le (by norm_num)
-      _ = _ := by ring
+  have hq : (1 + Real.tanh y) ^ 2 / Real.tanh y ≤ Real.exp y ^ 2 / y := by
+    have hc := Real.cosh_pos y
+    have hs := Real.sinh_pos_iff.mpr hy0
+    have hl := Real.self_le_sinh_iff.mpr hy0.le
+    have hcs : y ≤ Real.cosh y * Real.sinh y :=
+      hl.trans (le_mul_of_one_le_left hs.le (Real.one_le_cosh y))
+    refine le_trans (le_of_eq ?_) (div_le_div_of_nonneg_left (sq_nonneg _) hy0 hcs)
+    rw [Real.tanh_eq_sinh_div_cosh, ← Real.cosh_add_sinh]
+    field_simp
   have h3 := pathSum_field_le hl (T * (m + 1) - 1) (stepTime_pos b m).le (stepTime_lt_one hb m) hy0
     (h / (m + 1)) f
   have hN : ((T * (m + 1) - 1 + 1 : ℕ) : ℝ) = T * (m + 1) := by rw [time_eq hT]; push_cast; rfl
@@ -500,9 +497,10 @@ theorem trace_gradField_le (hl : Even l) {a b : ℝ} (ha : 0 < a) (hb : 0 < b)
   have hF : 0 ≤ ∑ e, f e ^ 2 := sum_nonneg fun _ _ ↦ sq_nonneg _
   have h5 : (h / ((m : ℝ) + 1)) ^ 2 / 2 * (T * (m + 1) *
       ((1 + Real.tanh y) ^ 2 / Real.tanh y) * ∑ e, f e ^ 2) ≤
-        (4 * ∑ e, f e ^ 2) / a * T * h ^ 2 := by
-    calc _ ≤ (h / ((m : ℝ) + 1)) ^ 2 / 2 * (T * (m + 1) * (8 / y) * ∑ e, f e ^ 2) := by gcongr
-      _ = _ := by rw [hy]; field_simp; ring
+        Real.exp y ^ 2 * ((∑ e, f e ^ 2) / (2 * a) * T * h ^ 2) := by
+    calc _ ≤ (h / ((m : ℝ) + 1)) ^ 2 / 2 *
+          (T * (m + 1) * (Real.exp y ^ 2 / y) * ∑ e, f e ^ 2) := by gcongr
+      _ = _ := by rw [hy]; field_simp
   have hP : 0 ≤ pathSum l (T * (m + 1) - 1) (stepTime b m) y 0 (fun _ ↦ 1) (gradSpin f) :=
     sum_nonneg fun ω _ ↦ mul_nonneg (pathWeight_nonneg' _ (stepTime_pos b m).le
       (stepTime_lt_one hb m) hy0.le ω) (by positivity)
@@ -510,11 +508,64 @@ theorem trace_gradField_le (hl : Even l) {a b : ℝ} (ha : 0 < a) (hb : 0 < b)
     (mul_le_mul_of_nonneg_right h5 (Real.cosh_pos _).le) 1) hP)
   have h7 := mul_le_mul_of_nonneg_left h6
     (pow_nonneg (stepFactor_pos (l := l) y).le (T * (m + 1) - 1 + 1))
-  rw [stepPath, stepPath, zero_div]
+  simp only [c, stepPath, zero_div, ← hy]
   refine h7.trans (le_of_eq ?_)
   ring
 
+/-- **The trace in the field `h A`.** -/
+theorem trace_gradField_le (hl : Even l) {a b : ℝ} (ha : 0 < a) (hb : 0 < b)
+    (f : (Fin 2 → ZMod l) × Fin 2 → ℝ) (T : ℕ) (hT : 0 < T) (h : ℝ) (hh : 0 ≤ h) :
+    (NormedSpace.exp ((T : ℝ) • addField (periodicMatrix l a b) (gradSpin f) h)).trace ≤
+      (1 + (4 * ∑ e, f e ^ 2) / a * T * h ^ 2 * Real.cosh (h * T * ∑ e, 2 * |f e|)) *
+        (NormedSpace.exp ((T : ℝ) • periodicMatrix l a b)).trace := by
+  refine (trace_gradField_sharp hl ha hb f T hT h hh).trans ?_
+  have hM := isHermitian_twistedMatrix (l := l) (fun _ ↦ 1) a b
+  have ht : 0 ≤ (NormedSpace.exp ((T : ℝ) • periodicMatrix l a b)).trace := by
+    rw [hM.trace_exp_smul]
+    exact sum_nonneg fun _ _ ↦ (Real.exp_pos _).le
+  have hf : 0 ≤ ∑ e, f e ^ 2 := sum_nonneg fun _ _ ↦ sq_nonneg _
+  have hq : (∑ e, f e ^ 2) / (2 * a) ≤ (4 * ∑ e, f e ^ 2) / a := by
+    field_simp
+    linarith
+  gcongr
+
 /-! ### The ground state -/
+
+/-- The infrared bound retaining the exact transverse spin at each site.
+Use the equality `gradSpin f = weightedSpin μ` to specify the divergence.
+See `docs/conjectures/z2_phase_diagram.md`, Section 1. -/
+theorem infrared_weightedSpin (hl : Even l) {a b : ℝ} (ha : 0 < a) (hb : 0 < b)
+    {i₀ : (Fin 2 → ZMod l) → ℤ₂}
+    (hi₀ : ∀ i, (isHermitian_twistedMatrix (l := l) (fun _ ↦ 1) a b).eigenvalues i ≤
+      (isHermitian_twistedMatrix (l := l) (fun _ ↦ 1) a b).eigenvalues i₀)
+    (f : (Fin 2 → ZMod l) × Fin 2 → ℝ) (μ : (Fin 2 → ZMod l) → ℝ)
+    (hμ : gradSpin f = weightedSpin μ) :
+    let v := (isHermitian_twistedMatrix (l := l) (fun _ ↦ 1) a b).eigenfunction i₀
+    a * (∑ U, (weightedSpin μ U * v U) ^ 2) ^ 2 ≤
+      b * (∑ e, f e ^ 2) * ∑ p, μ p ^ 2 * transverseMean v p := by
+  intro v
+  have hM := isHermitian_twistedMatrix (l := l) (fun _ ↦ 1) a b
+  obtain ⟨hlt, heven⟩ := twistedMatrix_top (l := l) (fun _ ↦ 1) a hb hi₀
+  obtain ⟨G, hG0, hG⟩ : ∃ G : ℝ, 0 < G ∧ ∀ i, i ≠ i₀ →
+      hM.eigenvalues i ≤ hM.eigenvalues i₀ - G := by
+    by_cases hne : (univ.erase i₀).Nonempty
+    · obtain ⟨j, hj, hmax⟩ := exists_max_image (univ.erase i₀) hM.eigenvalues hne
+      refine ⟨_, sub_pos.2 (hlt j (ne_of_mem_erase hj)), fun i hi ↦ ?_⟩
+      rw [sub_sub_cancel]
+      exact hmax i (mem_erase.2 ⟨hi, mem_univ i⟩)
+    · exact ⟨1, one_pos, fun i hi ↦ (hne ⟨i, mem_erase.2 ⟨hi, mem_univ i⟩⟩).elim⟩
+  have hD := energy_weightedSpin (hM.mulVec_eigenfunction i₀) μ
+  have hn := form_le_top (l := l) (a := a) (b := b) (Λ := hM.eigenvalues i₀)
+    ⟨⟨i₀, rfl⟩, by rintro _ ⟨i, rfl⟩; exact hi₀ i⟩ (fun U ↦ weightedSpin μ U * v U)
+  have hnn : 0 ≤ 2 * b * ∑ p, μ p ^ 2 * transverseMean v p :=
+    hD ▸ sub_nonneg.mpr hn
+  have htr := trace_gradField_sharp hl ha hb f
+  have hodd := gradSpin_flipAll f
+  rw [hμ] at htr hodd
+  have he := sq_sum_sq_le hM rfl hG0 hG (π := flipAll) heven hodd
+    (s := ∑ e, 2 * |f e|) (F := (∑ e, f e ^ 2) / (2 * a)) hnn hD.le htr
+  refine (mul_le_mul_of_nonneg_left he ha.le).trans_eq ?_
+  field_simp
 
 /-- **The infrared bound for the ground state**: `A = Σ_e f_e (σ_e - σ_e') = Σ_p μ_p σ_p`. -/
 theorem infrared_ground (hl : Even l) {a b : ℝ} (ha : 0 < a) (hb : 0 < b)
@@ -527,40 +578,22 @@ theorem infrared_ground (hl : Even l) {a b : ℝ} (ha : 0 < a) (hb : 0 < b)
       b).eigenfunction i₀ U) ^ 2) ^ 2 ≤ 8 * b / a * (∑ e, f e ^ 2) * ∑ p, μ p ^ 2 := by
   classical
   have hM := isHermitian_twistedMatrix (l := l) (fun _ ↦ 1) a b
-  obtain ⟨hlt, heven⟩ := twistedMatrix_top (l := l) (fun _ ↦ 1) a hb hi₀
-  obtain ⟨G, hG0, hG⟩ : ∃ G : ℝ, 0 < G ∧ ∀ i, i ≠ i₀ →
-      hM.eigenvalues i ≤ hM.eigenvalues i₀ - G := by
-    by_cases hne : (univ.erase i₀).Nonempty
-    · obtain ⟨j, hj, hmax⟩ := exists_max_image (univ.erase i₀) hM.eigenvalues hne
-      refine ⟨_, sub_pos.2 (hlt j (ne_of_mem_erase hj)), fun i hi ↦ ?_⟩
-      rw [sub_sub_cancel]
-      exact hmax i (mem_erase.2 ⟨hi, mem_univ i⟩)
-    · exact ⟨1, one_pos, fun i hi ↦ (hne ⟨i, mem_erase.2 ⟨hi, mem_univ i⟩⟩).elim⟩
   have hv1 : ∑ U, hM.eigenfunction i₀ U ^ 2 = 1 := by
     have h1 := hM.sum_eigenfunction_mul i₀ i₀
     rw [ite_eq_left rfl] at h1
     rw [← h1]
     exact sum_congr rfl fun U _ ↦ sq _
-  have hstep : ∀ p U, (gradSpin f U - gradSpin f (flipSpin p U)) ^ 2 ≤ 4 * μ p ^ 2 := fun p U ↦ by
-    have h1 : gradSpin f U - gradSpin f (flipSpin p U) = 2 * μ p * sgn (U p) := by
-      rw [hμ, hμ, ← sum_sub_distrib, sum_eq_single p]
-      · rw [flipSpin, Function.update_self, signR_ofAdd_mul]
-        ring
-      · intro q _ hq
-        rw [flipSpin, Function.update_of_ne hq, sub_self]
-      · exact fun h ↦ (h (mem_univ _)).elim
-    rw [h1]
-    refine le_of_eq ?_
-    rcases GroupElement.sgn_eq (U p) with h | h <;> rw [h] <;> ring
-  have hD := sum_rule_of_le a hb.le (hM.mulVec_eigenfunction i₀) hv1 (gradSpin f)
-    (fun p ↦ 4 * μ p ^ 2) hstep
-  rw [← mul_sum] at hD
-  have h1 := sq_sum_sq_le hM rfl hG0 hG (π := flipAll) heven (gradSpin_flipAll f)
-    (s := ∑ e, 2 * |f e|) (F := (4 * ∑ e, f e ^ 2) / a) (D := b / 2 * (4 * ∑ p, μ p ^ 2))
-    (by positivity) hD (trace_gradField_le hl ha hb f)
-  refine h1.trans (le_of_eq ?_)
+  have he : gradSpin f = weightedSpin μ := funext hμ
+  have h := infrared_weightedSpin hl ha hb hi₀ f μ he
+  rw [he]
+  apply le_of_mul_le_mul_left _ ha
+  refine h.trans ?_
+  have hbound : ∑ p, μ p ^ 2 * transverseMean (hM.eigenfunction i₀) p ≤ ∑ p, μ p ^ 2 :=
+    sum_le_sum fun p _ ↦ mul_le_of_le_one_right (sq_nonneg _) (transverseMean_le_one hv1 p)
+  have hc : 0 ≤ b * ∑ e, f e ^ 2 := by positivity
+  refine (mul_le_mul_of_nonneg_left hbound hc).trans ?_
   field_simp
-  ring
+  linarith only [show 0 ≤ (∑ e, f e ^ 2) * ∑ p, μ p ^ 2 by positivity]
 
 end LGT.Ising
 

@@ -37,6 +37,18 @@ def depthOffset (s M : ℝ) (L : ℕ) : ℝ :=
 theorem depthOffset_pos (hs : 0 < s) (hM : 0 ≤ M) (L : ℕ) : 0 < depthOffset s M L :=
   packingOffset_pos (torusScale_nonneg hs hM) (half_pos (rateBase_pos hs 8 2 hM)) _ _
 
+omit [NeZero L] in
+/-- Convert an upper bound on the fidelity into a lower bound on the range.
+The threshold can be any positive real number. -/
+theorem range_of_fidelity {q r : ℝ} (hd : 0 < r) (hε : 0 < ε)
+    (he : ε ≤ q * Real.exp (-(L / (80 * ((d : ℝ) + r))))) :
+    (L : ℝ) ≤ 80 * Real.log (q / ε) * (d + r) := by
+  rw [Real.exp_neg, ← div_eq_mul_inv, le_div_iff₀ (Real.exp_pos _), mul_comm ε,
+    ← le_div_iff₀ hε] at he
+  have h := Real.log_le_log (Real.exp_pos _) he
+  rw [Real.log_exp, div_le_iff₀ (by positivity)] at h
+  exact h.trans_eq (by ring)
+
 namespace HasUniformCodeBounds
 
 /-- **Dyadic amplification for exact finite correlation range.** This is a bound on
@@ -64,13 +76,8 @@ theorem correlation_length (h : HasUniformCodeBounds W g M) (hL : 2 ≤ L)
     (hε : 0 < ε) (he : ε ≤ ‖⟪x, y⟫_ℂ‖ ^ 2) :
     (L : ℝ) ≤ 80 * Real.log ((Fintype.card G : ℝ) ^ 2 / ε) *
       (d + depthOffset (g / 4) M L) := by
-  have h1 := he.trans (h.fidelity hL hx hy hy' hc)
-  have hd := depthOffset_pos h.scale_pos h.coupling_nonneg L
-  rw [Real.exp_neg, ← div_eq_mul_inv, le_div_iff₀ (Real.exp_pos _), mul_comm ε,
-    ← le_div_iff₀ hε] at h1
-  have h2 := Real.log_le_log (Real.exp_pos _) h1
-  rw [Real.log_exp, div_le_iff₀ (by positivity)] at h2
-  exact h2.trans_eq (by ring)
+  exact range_of_fidelity (depthOffset_pos h.scale_pos h.coupling_nonneg L) hε
+    (he.trans (h.fidelity hL hx hy hy' hc))
 
 /-- **Circuit diameter times depth** from any product input, in the QICLean model.
 There is no assumption on the shape of each gate cell beyond its diameter. -/
