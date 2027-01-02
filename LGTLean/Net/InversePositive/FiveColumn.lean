@@ -9,11 +9,10 @@ import LGTLean.Net.InversePositive.FiveBand
 /-!
 # Absolute column sums of a five-diagonal matrix
 
-A boundary entry is allowed to vanish. Only a bound on the column is
-needed, so the same proof applies without any endpoint hypotheses.
-
-Move this matrix result to QICLean once the interface for products
-of nonsymmetric factors has settled.
+Column `j` of the five-diagonal matrix `fiveBand d b c a e` has the diagonal entry `d`, the entries
+`-b`, `-c` above and `-a`, `-e` below it. If these five numbers are nonnegative, the sum of the
+absolute values of the entries in the rows `0, …, n` is at most `d + b + c + a + e`
+(`abs_column_le`). Near the ends some entries are absent; the inequality still holds.
 -/
 
 open Matrix Finset
@@ -24,11 +23,12 @@ namespace ManyBody.InversePositive
 
 variable {n : ℕ}
 
+/-- A sum with at most one nonzero term `u ≥ 0` is at most `u`. -/
 theorem sum_if_unique (f : Fin n → Prop) [DecidablePred f] (u : ℝ) (hu : 0 ≤ u)
     (hs : ∀ i k, f i → f k → i = k) :
     ∑ i, (if f i then u else 0) ≤ u := by
   by_cases h : ∃ i, f i
-  · obtain ⟨i,hi⟩ := h
+  · obtain ⟨i, hi⟩ := h
     rw [sum_eq_single i, ite_eq_left hi]
     · intro k _ hk
       exact ite_eq_right fun h' ↦ hk (hs k i h' hi)
@@ -36,6 +36,8 @@ theorem sum_if_unique (f : Fin n → Prop) [DecidablePred f] (u : ℝ) (hu : 0 �
   · push Not at h
     simpa [h] using hu
 
+/-- The sum of the absolute values in column `j` of a five-diagonal matrix with coefficients
+`d, b, c, a, e ≥ 0` is at most the sum of these coefficients. -/
 theorem abs_column_le (j : Fin (n + 1)) {d b c a e : ℝ}
     (hd : 0 ≤ d) (hb : 0 ≤ b) (hc : 0 ≤ c) (ha : 0 ≤ a) (he : 0 ≤ e) :
     ∑ i : Fin (n + 1), |fiveBand d b c a e i.val j.val| ≤ d + (b + c) + (a + e) := by

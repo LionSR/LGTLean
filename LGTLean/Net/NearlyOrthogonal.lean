@@ -24,8 +24,6 @@ For the mean densities of the excitations of such projections: `LGT.norm_sq_add_
 pair, `LGT.le_chain` for the least energy of a chain of four kinds of projections where neighbours
 are nearly orthogonal, and `LGT.chain_regimes`, `LGT.pair_regimes` for the densities in a state of
 low energy.
-
-The file mentions no gauge theory.
 -/
 
 open Finset

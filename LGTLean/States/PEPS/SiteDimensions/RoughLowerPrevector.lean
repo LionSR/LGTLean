@@ -35,11 +35,11 @@ The gap of `H` is a hypothesis. The energy `E` has its own labels `ι`, differen
 of the constraints of the scan, and enters only through the hypothesis `∑ i, E.term i = H ⊗ 1`;
 neither the supports of its terms nor a bound of the dimensions is used.
 
-The statements and proofs are those of TNLean for one dimension at all sites and the truncated
-terms of a finite-range interaction
-(`TNLean/PEPS/AreaLaw/CollarEntropy/NormComparisons/ActualRoughLowerPrevector.lean`). The file
-belongs in TNLean, in place of it. The comparison is that of OpenAI, *A two-dimensional area law
-from a global spectral gap*, `07-comparators.tex` and `08-scanner.tex`, as cited there.
+The statements and proofs are those of TNLean for one dimension at all sites and the truncated terms
+of a finite-range interaction
+(`TNLean/PEPS/AreaLaw/CollarEntropy/NormComparisons/ActualRoughLowerPrevector.lean`). The comparison
+is that of OpenAI, *A two-dimensional area law from a global spectral gap*, `07-comparators.tex` and
+`08-scanner.tex`, as cited there.
 -/
 
 noncomputable section

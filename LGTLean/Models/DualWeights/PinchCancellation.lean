@@ -7,11 +7,29 @@ import LGTLean.Models.DualWeights.PinchGluing
 import LGTLean.Models.DualWeights.UnitaryBalance
 
 /-!
-# Cancellation at a single link, for both unitary groups
+# Cancellation between the two terms of a surface, for `SU(N)` and `U(N)`
 
-The occupation on the five cubes is balanced. Its resolved terms are the
-same for `SU(N)` and `U(N)`. There are at most two labels and the sum of
-absolute values is exactly `N` times the positive full contraction.
+Setting: take the five unit cubes at the sites `(0,0,0)`, `(0,0,1)`, `(0,1,0)`, `(1,0,1)`,
+`(1,1,0)` of the box `{0, 1, 2}³`. Their boundary consists of `22` plaquettes, oriented outward.
+Four of them meet at the link from `(1,1,1)` to `(2,1,1)`, called `contact`; at every other link
+of the surface there are two. Place the box in the torus `(ℤ/L)^d`, `d ≥ 3`, `L ≥ 3`, and let `n`
+be the occupation of each of the `22` plaquettes once (`occupation`)
+(`LGTLean/Models/DualWeights/PinchedSurface.lean`).
+
+Its weight `W(n) = N^{-20}` in the strong coupling expansion is a sum over labels `r`, an
+irreducible representation at every link (`resolved`). There are at most two labels, and the one
+with the sign representation has the negative term `-(N(N-1)/2) N^{-21}`. So for every `N ≥ 2` the
+sum of the absolute values is
+
+`∑_r |W(n, r)| = N^{-20} + 2 (N(N-1)/2) N^{-21} = N^{-19}`,
+
+which is `N` times the weight. Every link occurs in the traces as often with `U_e` as with its
+conjugate (the occupation is `Balanced`), and therefore the terms for the gauge group `U(N)` are
+the same as for `SU(N)`.
+
+## Main results
+
+* `LGT.DualWeights.Pinch.sum_norm_resolved`, `LGT.DualWeights.Pinch.exists_negative`
 -/
 
 open MeasureTheory Finset
@@ -23,6 +41,7 @@ namespace LGT.DualWeights.Pinch
 
 variable {N d L : ℕ} [NeZero L]
 
+/-- Every link occurs as often with `U_e` as with its conjugate in the traces of the surface. -/
 theorem balanced (hd : 3 ≤ d) (L : ℕ) [NeZero L] : Balanced (occupation hd L) := by
   intro z
   unfold charge
@@ -52,6 +71,7 @@ theorem balanced (hd : 3 ≤ d) (L : ℕ) [NeZero L] : Balanced (occupation hd L
   change (z e : ℂ) * (starRingEnd ℂ) (z e) = 1
   rw [Complex.mul_conj, Circle.normSq_coe]; simp
 
+/-- The terms of the surface for `U(N)` and `SU(N)` are equal, for `N ≥ 2`. -/
 theorem unitary_eq (hN : 2 ≤ N) (hd : 3 ≤ d) (L : ℕ) [NeZero L]
     (r : labelsOf (occupation hd L)) :
     unitaryResolvedWeight N (fun p ↦ occupation hd L (p, true))
@@ -69,8 +89,8 @@ private theorem norm_sum_small {X : Type*} (s : Finset X) (h : #s ≤ 1) (f : X 
       fun hy ↦ mem_singleton.mp hy ▸ hx⟩
   simp [he]
 
-/-- **Exact cancellation factor `N`.** The sum of absolute block weights
-is `N^(-19)`, whereas the full occupation has weight `N^(-20)`. -/
+/-- **The sum of the absolute values of the terms** is `N^{-19}`, which is `N` times the weight
+`N^{-20}`, for `N ≥ 2`, `d ≥ 3` and `L ≥ 3`. -/
 theorem sum_norm_resolved (hN : 2 ≤ N) (hd : 3 ≤ d) (hL : 3 ≤ L) :
     (∑ r, ‖resolved N (occupation hd L) r‖) = (N : ℝ)⁻¹ ^ 19 := by
   classical
@@ -94,8 +114,9 @@ theorem sum_norm_resolved (hN : 2 ≤ N) (hd : 3 ≤ d) (hL : 3 ≤ L) :
   field_simp
   ring
 
-/-- **One negative block in every rank, in both groups.** Only the sign
-representation at one link needs to be specified. -/
+/-- **A negative term for every `N ≥ 2`, for `SU(N)` and `U(N)`**, in every dimension `d ≥ 3` with
+`L ≥ 3`: there are occupation numbers with `n_p + n̄_p ≤ 1` and labels `r` whose terms for the two
+groups are equal to `-(N(N-1)/2) N^{-21}`. -/
 theorem exists_negative (hN : 2 ≤ N) (hd : 3 ≤ d) (hL : 3 ≤ L) :
     ∃ (n nbar : Plaquette d L → ℕ) (r : Labels n nbar),
       (∀ p, n p + nbar p ≤ 1) ∧

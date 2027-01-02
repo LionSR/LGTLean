@@ -34,8 +34,6 @@ the bound `m ≥ 1` only.
 `Σ_{x excited at e} |supp x| |T(x)| ≤ m τ` into themselves, since then `Σ |T(x)| ≤ τ` at every site.
 For a term with `e ∉ S_i` the excitation at `e` comes from one creation operator `a`, and `a² = 0`,
 so that the part of `e^{-T} A_i e^T |o⟩` excited at `e` is that of a commutator with `a`.
-
-This file mentions no gauge theory; it belongs in QICLean, with the files on product vacua.
 -/
 
 open ManyBody

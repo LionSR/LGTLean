@@ -6,12 +6,29 @@ Authors: LGTLean contributors
 import LGTLean.Net.HoppingBranch
 
 /-!
-# Signed complement and the missing central direction
+# Hopping on a bipartite graph commutes with a particle–hole transformation
 
-On a bipartite graph the full Lie algebra commutes with the signed particle-hole
-map. Its trace against that map vanishes, even when the map squares to minus one.
-These intrinsic equations will also be sufficient in the branching case.
-Move with HoppingGraph to QICLean once the interface is settled.
+Let `G` be a graph on a finite set `V` with a proper two-colouring `f`. On the configurations
+`S ⊆ V` of particles consider the linear map `C` with `C e_S = (-1)^{#{x ∈ S : f x}} e_{Sᶜ}`, which
+exchanges particles and holes. The hopping matrices `T_{ij} = σ⁺_i σ⁻_j - σ⁻_i σ⁺_j` on the edges of
+`G` commute with `C`, hence so does every element `A` of the real Lie algebra `algebra G` that they
+generate. If `V` has at least three elements, then also `∑_S (-1)^{#{x ∈ S : f x}} A_{S, Sᶜ} = 0`,
+which is the trace of `A` against `C`. The square of `C` is the sign `(-1)^{#{x : f x}}`. If it is
+`-1`, then `C` acts as an imaginary unit, and the condition on the trace excludes a central element.
+
+`LGTLean/Net/HoppingClassification.lean` shows that for connected graphs with a vertex of degree at
+least three these conditions, together with antisymmetry and the conservation of the particle
+number, characterize the algebra.
+
+## Main definitions
+
+* `ManyBody.Hopping.Respects`: commutation with `C`.
+* `ManyBody.Hopping.twist`: the trace against `C`.
+
+## Main results
+
+* `ManyBody.Hopping.respects_pair`: a hopping matrix between two colours commutes with `C`.
+* `ManyBody.Hopping.upper`: both conditions hold on the hopping algebra of a bipartite graph.
 -/
 
 attribute [local instance 100] LieRing.ofAssociativeRing
@@ -33,29 +50,31 @@ omit [Fintype V] [DecidableEq V] in
 theorem phase_ne_zero (f : V → Bool) (S : Finset V) : phase f S ≠ 0 :=
   fun h ↦ by simpa [h] using phase_sq f S
 
-/-- The factor on a complement pair is independent of the pair. -/
+/-- The product of the signs of a configuration and of its complement is the sign of the full set.
+-/
 theorem phase_compl (f : V → Bool) (S : Finset V) :
     phase f S * phase f Sᶜ = phase f Finset.univ := Finset.prod_mul_prod_compl _ _
 
 omit [DecidableEq V] in
-/-- The sign for the square of signed complement. -/
+/-- The sign of the full set is `(-1)` to the number of sites with `f i = true`. -/
 theorem phase_univ (f : V → Bool) :
     phase f Finset.univ = (-1 : ℝ) ^ (Finset.univ.filter fun i ↦ f i).card := by
   simp [phase, oddSign, ← Finset.prod_filter]
 
-/-- Commutation with the operator taking `e_S` to `phase f S • e_{Sᶜ}`. -/
+/-- The matrix `A` commutes with the map `C : e_S ↦ phase f S • e_{Sᶜ}`; in terms of entries,
+`A_{Sᶜ, Tᶜ} = phase f S * phase f T * A_{S, T}`. -/
 def Respects (f : V → Bool) (A : Matrix (Finset V) (Finset V) ℝ) : Prop :=
   ∀ S T, A Sᶜ Tᶜ = phase f S * phase f T * A S T
 
-/-- Real trace against signed complement, supported on the middle sector
-for number-conserving matrices. -/
+/-- The trace `∑ S, phase f S * A_{S, Sᶜ}` of `A` against the particle–hole map. -/
 def twist (f : V → Bool) (A : Matrix (Finset V) (Finset V) ℝ) : ℝ :=
   ∑ S, phase f S * A S Sᶜ
 
-/-- Complement as a permutation of all configurations. -/
+/-- The map `S ↦ Sᶜ` as a permutation of the configurations. -/
 def holes (V : Type*) [Fintype V] [DecidableEq V] : Equiv.Perm (Finset V) :=
   ⟨fun S ↦ Sᶜ, fun S ↦ Sᶜ, compl_compl, compl_compl⟩
 
+/-- The matrices that commute with the particle–hole map are closed under multiplication. -/
 theorem Respects.mul (hA : Respects f A) (hB : Respects f B) : Respects f (A * B) := by
   intro S T
   rw [Matrix.mul_apply, Matrix.mul_apply, Finset.mul_sum, ← Equiv.sum_comp (holes V)
@@ -67,6 +86,8 @@ theorem Respects.mul (hA : Respects f A) (hB : Respects f B) : Respects f (A * B
     _ = phase f U * phase f U * (phase f S * phase f T * (A S U * B U T)) := by ring
     _ = _ := by rw [phase_sq, one_mul]
 
+/-- If `A` commutes with the particle–hole map, then `twist f (A B) = twist f (B A)` for every `B`.
+-/
 theorem Respects.cyclic (hA : Respects f A) (B : Matrix (Finset V) (Finset V) ℝ) :
     twist f (A * B) = twist f (B * A) := by
   simp only [twist, Matrix.mul_apply, Finset.mul_sum]
@@ -80,7 +101,8 @@ theorem Respects.cyclic (hA : Respects f A) (B : Matrix (Finset V) (Finset V) �
     _ = phase f T * phase f T * (phase f S * (A S T * B T Sᶜ)) := by rw [phase_sq, one_mul]
     _ = _ := by ring
 
-/-- A nonzero exchange entry has two common spectator sets and opposite colours. -/
+/-- If `f i ≠ f j` and the hopping matrix `T_{ij}` has a nonzero entry at `(S, T)`, then the signs
+of `S` and `T` are opposite. -/
 theorem phase_pair {S T : Finset V} (h : f i ≠ f j) (p : pairRot i j S T ≠ 0) :
     phase f S * phase f T = -1 := by
   have hij : i ≠ j := fun e ↦ h (congrArg f e)
@@ -98,6 +120,7 @@ theorem phase_pair {S T : Finset V} (h : f i ≠ f j) (p : pairRot i j S T ≠ 0
   · exact aux h.symm (by grind) (by grind) (by grind)
   simp at p
 
+/-- If `f i ≠ f j`, the hopping matrix `T_{ij}` commutes with the particle–hole map. -/
 theorem respects_pair (h : f i ≠ f j) : Respects f (pairRot i j) := by
   have hij : i ≠ j := fun e ↦ h (congrArg f e)
   intro S T
@@ -113,7 +136,8 @@ theorem respects_pair (h : f i ≠ f j) : Respects f (pairRot i j) := by
   · rw [p, neg_zero, mul_zero]
   rw [phase_pair h p, neg_one_mul]
 
-/-- No exchange connects complementary configurations with three or more sites. -/
+/-- For at least three sites, the hopping matrix `T_{ij}` has no nonzero entry between a
+configuration and its complement. -/
 theorem pair_compl_zero (hn : 3 ≤ Fintype.card V) (hij : i ≠ j) (S : Finset V) :
     pairRot i j S Sᶜ = 0 := by
   have h : ¬ (Finset.univ : Finset V) ⊆ {i, j} := by
@@ -128,8 +152,8 @@ theorem pair_compl_zero (hn : 3 ≤ Fintype.card V) (hij : i ≠ j) (S : Finset 
     simp [Finset.mem_sdiff, hk] at this
   simp [pairRot_apply hij, ne]
 
-/-- Upper bound for all two-colourable graphs. The twist condition removes the
-central imaginary scalar when signed complement squares to minus one. -/
+/-- Let `f` be a proper two-colouring of `G` and let `V` have at least three elements. Every element
+of the hopping algebra of `G` commutes with the particle–hole map and has trace zero against it. -/
 theorem upper (hn : 3 ≤ Fintype.card V) (hf : ∀ ⦃i j⦄, G.Adj i j → f i ≠ f j)
     (h : A ∈ algebra G) : Respects f A ∧ twist f A = 0 := by
   induction h using LieSubalgebra.lieSpan_induction with

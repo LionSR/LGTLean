@@ -7,13 +7,31 @@ import LGTLean.Net.Crossing.Commutator
 import LGTLean.Net.Crossing.BandProjection
 
 /-!
-# Exponential suppression by many compatible tests
+# Exponential decay under many commuting projections
 
-For each test use two symmetries of the same subspace. They need not
-preserve individual vectors. We need no independence assumption on
-the outcomes and no scalar compression estimate on unions of regions.
+Let `P i`, `i ∈ ι`, be pairwise commuting orthogonal projections on a finite-dimensional Hilbert
+space and `W` a subspace with orthogonal projection `R = P_W`. Suppose that for every `i` there
+are two unitaries `U`, `V` such that
 
-This belongs with the finite-dimensional subspace tools in QICLean.
+* `U` and `V` commute with `R` and satisfy `U V = z V U` with `|1 - z| ≥ 1`;
+* `U` and `V` are within `1/32` of contractions whose compressions by `P i` commute;
+* in every nonempty finite set `J` not containing `i` there is, for each of `U` and `V`, a `j ∈ J`
+  whose `P j` has commutator at most `4^(-|J|) / 64` with it.
+
+This is the predicate `HasWitnesses`. Then, in Hilbert–Schmidt norm `hs` and with `σ = 127/128`,
+
+    hs (P_I R) ≤ σ ^ |I| hs R
+
+for the product `P_I` over a finite set `I`. Since `hs R² = dim W`, a unit vector `x` fixed by all
+`P i`, `i ∈ I`, satisfies `|⟨x, y⟩|² ≤ dim W · σ ^ (2 |I|)` for every unit vector `y ∈ W`.
+
+## Main definitions
+
+* `ManyBody.Crossing.Tests.HasWitnesses`.
+
+## Main results
+
+* `ManyBody.Crossing.Tests.HasWitnesses.contract`, `ManyBody.Crossing.Tests.HasWitnesses.overlap`.
 -/
 
 open Matrix Finset
@@ -29,14 +47,15 @@ variable {ι n : Type*} [Fintype n] [DecidableEq n]
   {R U V : Matrix n n ℂ} {I J S : Finset ι}
   {p : Tests ι n}
 
-/-- Each test has its own pair of symmetries. They must satisfy the
-commutator estimate on arbitrary subfamilies of the other tests. -/
+/-- For every index `i` there are unitaries `U`, `V` with `Witness R (P i) U V`: they commute with
+`R`, commute with each other up to a phase away from one, and have approximations commuting after
+compression by `P i`. Both satisfy `Decays` on every finite set of other indices. -/
 def HasWitnesses (p : Tests ι n) (R : Matrix n n ℂ) : Prop :=
   ∀ i, ∃ U V, Witness R (p.P i) U V ∧
     ∀ I : Finset ι, i ∉ I → p.Decays U I ∧ p.Decays V I
 
-/-- **Multiplicative amplification.** Every additional compatible test
-removes a fixed fraction from the bound on the surviving weight. -/
+/-- **Exponential decay.** If `p.HasWitnesses R`, then `hs (P_I R) ≤ σ ^ |I| hs R` for every
+finite set `I` of indices, where `P_I` is the product of the projections and `σ = 127/128`. -/
 theorem HasWitnesses.contract (h : p.HasWitnesses R) (I : Finset ι) :
     hs (p.joint I * R) ≤ survival ^ I.card * hs R := by
   classical
@@ -51,9 +70,9 @@ theorem HasWitnesses.contract (h : p.HasWitnesses R) (I : Finset ι) :
     rw [joint_erase p hi, ← card_erase_add_one hi, pow_succ', mul_assoc survival]
     exact hw.contract (p.proj _) (hp _ Subset.rfl) (hu.drift_le hp) (hv.drift_le hp)
 
-/-- **Overlap with the full band.** An input passing the indicated tests
-has small overlap with every vector of the subspace. There is just one
-prefactor for the dimension of the subspace. -/
+/-- **Overlap with a subspace.** Let `p.HasWitnesses P_W` for the projection `P_W` onto `W`. If
+`x` is a unit vector fixed by `P i` for all `i ∈ I`, and `y ∈ W` is a unit vector, then
+`|⟨x, y⟩|² ≤ dim W · (σ²) ^ |I|` with `σ = 127/128`. -/
 theorem HasWitnesses.overlap {W : Submodule ℂ (EuclideanSpace ℂ n)}
     (h : p.HasWitnesses W.starProjectionMatrix) (I : Finset ι)
     {x y : EuclideanSpace ℂ n} (hx : ‖x‖ = 1) (hy : y ∈ W) (hy' : ‖y‖ = 1)

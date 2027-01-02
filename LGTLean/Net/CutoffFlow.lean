@@ -22,8 +22,6 @@ the configurations in the set.
   bounded intervals (`ManyBody.tendstoUniformlyOn_cutoffFlow`). This holds also for truncations with
   unbounded `p_n H p_n` that have a dynamics (`ManyBody.tendstoUniformlyOn_cutoff`), such as a
   truncation of the fluxes alone. No rate of convergence is given.
-
-This file mentions no gauge theory and belongs in QICLean.
 -/
 
 open Filter Topology LGT

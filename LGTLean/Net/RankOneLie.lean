@@ -25,8 +25,6 @@ which `M` separates from them, that no proper subspace invariant under these ope
 
 This is a criterion for the controllability of a quantum system; it replaces the
 classification of the irreducible Lie algebras that contain an operator of rank one.
-
-The file mentions no gauge theory and is to be moved to QICLean.
 -/
 
 attribute [local instance 100] LieRing.ofAssociativeRing

@@ -9,13 +9,22 @@ import LGTLean.Examples.ReindexSpectrum
 import LGTLean.Examples.StrongCouplingUntruncated
 
 /-!
-# Translating a flux sector at constant electric cost
+# Translations of the electric flux shift the spectrum by a constant
 
-The plaquette shifts commute with any integer translation of the link
-variables. Thus on a set of configurations where the electric term
-changes by a constant, all Rayleigh bounds shift by that constant.
-This applies to the Hamiltonian of arXiv:1503.02312v2, line 726, with
-no cutoff. The set may specify a winding as well as a Gauss charge.
+Let `H` be the untruncated Hamiltonian of arXiv:1503.02312v2, line 726, on a finite lattice: on
+functions of the integer fluxes `l : E → ℤ` of the links it is the electric energy
+`d(l) = (g²/2) ∑_e l_e²` plus, for every plaquette, the shifts of `l` by its boundary in both
+directions with the coefficient `-1/(2 g²)` (`hamiltonianKS`; `hopData` contains the same data).
+
+The plaquette terms commute with the translation `l ↦ l + w` by any fixed flux `w : E → ℤ`. Let
+`S` and `S' = S + w` be sets of fluxes, and suppose that `d(l + w) = d(l) + c` for all `l ∈ S`.
+Then all min–max values of `H` on the functions on `S'` are those on `S` plus `c`. The set `S` can
+prescribe charges and a winding.
+
+## Main results
+
+* `LGT.CompactQED.minMaxValue_translate`: the min–max values.
+* `LGT.CompactQED.groundEnergy_translate`: the ground energy.
 -/
 
 open Finset
@@ -30,7 +39,8 @@ variable {V E P : Type*} [Fintype E] [DecidableEq E] [Fintype P]
   {Λ : Lattice V E} {pl : P → Σ v, Λ.Path v v} {g : ℝ} {w : E → ℤ}
   {S S' : Set (E → ℤ)} {c : ℝ} {k : ℕ}
 
-/-- A translation costs exactly the change in the electric term. -/
+/-- For a function `y` of the fluxes, `(H y)(l + w)` is `(H y(· + w))(l) + c y(l + w)`, if the
+electric energy changes by `c` from `l` to `l + w` or `y(l + w) = 0`. -/
 theorem act_translate (y : (E → ℤ) → ℂ) (l : E → ℤ)
     (he : y (l + w) ≠ 0 → (hopData Λ pl g).diag (l + w) = (hopData Λ pl g).diag l + c) :
     (hopData Λ pl g).act y (l + w) =
@@ -63,8 +73,9 @@ private theorem hamiltonian_translate
   rw [hamiltonianKS_apply, hamiltonianKS_apply, act_translate y l he, hy,
     show (fun i ↦ y (i + w)) = ⇑x from funext hy]
 
-/-- Every min–max bound, including the absence of trial subspaces
-at a given dimension, is transported by the translation. -/
+/-- Let `S' = S + w`, and let the electric energy of `l + w` exceed that of `l` by `c` for all
+`l ∈ S`. Then `a + c` bounds the form of `H` on some `(k + 1)`-dimensional space of functions on
+`S'` if and only if `a` does on one of functions on `S`. -/
 theorem mem_minMaxBounds_translate_iff (hs : ∀ l, l + w ∈ S' ↔ l ∈ S)
     (hd : ∀ l ∈ S, (hopData Λ pl g).diag (l + w) = (hopData Λ pl g).diag l + c) (a : ℝ) :
     a + c ∈ minMaxBounds (hamiltonianKS Λ pl g) S' k ↔
@@ -81,7 +92,9 @@ theorem mem_minMaxBounds_translate_iff (hs : ∀ l, l + w ∈ S' ↔ l ∈ S)
     (show Set.MapsTo _ S' S from fun {l} ↦ hb l) (hamiltonian_translate he) h
   rwa [add_neg_cancel_right] at h'
 
-/-- The translation law for each min–max index that occurs. -/
+/-- Let `S' = S + w`, and let the electric energy of `l + w` exceed that of `l` by `c` for all
+`l ∈ S`. If `S` carries a `(k + 1)`-dimensional space of functions, the `k`-th min–max value on `S'`
+is that on `S` plus `c`. -/
 theorem minMaxValue_translate (hs : ∀ l, l + w ∈ S' ↔ l ∈ S)
     (hd : ∀ l ∈ S, (hopData Λ pl g).diag (l + w) = (hopData Λ pl g).diag l + c)
     (hne : (minMaxBounds (hamiltonianKS Λ pl g) S k).Nonempty) :
@@ -97,7 +110,8 @@ theorem minMaxValue_translate (hs : ∀ l, l + w ∈ S' ↔ l ∈ S)
   exact (mem_minMaxBounds_translate_iff hs hd _).mp (by rwa [sub_add_cancel])
 
 omit [Fintype V] [DecidableEq V] in
-/-- Translation of the ground energy in any nonempty constrained sector. -/
+/-- Let `S' = S + w`, `S` nonempty, and let the electric energy of `l + w` exceed that of `l` by `c`
+for all `l ∈ S`. Then the ground energy on `S'` is that on `S` plus `c`. -/
 theorem groundEnergy_translate [Finite V] (hs : ∀ l, l + w ∈ S' ↔ l ∈ S)
     (hd : ∀ l ∈ S, (hopData Λ pl g).diag (l + w) = (hopData Λ pl g).diag l + c)
     (hne : S.Nonempty) :

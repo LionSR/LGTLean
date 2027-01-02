@@ -15,8 +15,6 @@ same trace pairing as `X` with every matrix that commutes with `H`
 for `X = Y` and conserved Hermitian matrices `I_a` that are orthogonal in the trace pairing, the
 limit is at least `Σ_a tr (X I_a)² / tr (I_a²)` (`ManyBody.exists_tendsto_mean_trace`). This is
 Mazur's inequality. No hypothesis on the degeneracies of `H` is made.
-
-This file mentions no gauge theory and belongs in QICLean.
 -/
 
 open LGT LGT.PeriodicAverage Matrix NormedSpace ProductFormula Filter Topology

@@ -6,13 +6,27 @@ Authors: LGTLean contributors
 import LGTLean.Net.Syndrome.Simultaneous
 
 /-!
-# Subspaces satisfying selected checks
+# The subspace on which selected checks are satisfied
 
-No requirement is made on the checks outside the selected set.
-The event is the disjointness of that set and the observed defects.
+Let `P q`, `q : ι`, be pairwise commuting orthogonal projections on `ℂⁿ` (`Checks P`). A vector
+satisfies the check `q` if `P q v = v`. For a finite set `R` of checks, `clean P R` is the
+subspace of the vectors that satisfy all checks in `R`; nothing is required of the other checks.
 
-These finite-system lemmas belong with measurement in QICLean once
-the subspace and weight interfaces settle.
+Let `a : Outcomes P` be an orthonormal basis of common eigenvectors, where `a.bad i` is the set of
+the checks failed by the `i`-th vector and `prob a.U ρ i` is the probability of this vector in the
+state `ρ`. The main result is
+
+    Re tr (P_{clean P R} ρ) = ∑ prob a.U ρ i,   over the i with R ∩ a.bad i = ∅.
+
+Indeed a basis vector that fails a check in `R` is orthogonal to `clean P R`.
+
+## Main definitions
+
+* `ManyBody.Syndrome.clean`: the common fixed space of the checks in `R`.
+
+## Main results
+
+* `ManyBody.Syndrome.Outcomes.clean_weight`: the formula above.
 -/
 
 open Finset Matrix
@@ -29,14 +43,17 @@ local notation "ℋ" => EuclideanSpace ℂ n
 
 variable {P : ι → Module.End ℂ (EuclideanSpace ℂ n)} {q : ι} {R : Finset ι}
 
-/-- Satisfy the specified checks. -/
+/-- The subspace of the vectors `v` with `P q v = v` for all `q ∈ R`. -/
 def clean (P : ι → Module.End ℂ ℋ) (R : Finset ι) : Submodule ℂ ℋ :=
   ⨅ q ∈ R, LinearMap.ker (P q - 1)
 
 omit [Fintype n] [DecidableEq n] in
+/-- A vector lies in `clean P R` exactly when it is fixed by every `P q` with `q ∈ R`. -/
 theorem mem_clean : v ∈ clean P R ↔ ∀ q ∈ R, P q v = v := by
   simp [clean, Submodule.mem_iInf, LinearMap.mem_ker, sub_eq_zero]
 
+/-- The weight `Re tr (P_W ρ)` of the subspace `W = clean P R` is the sum of the probabilities of
+the basis vectors that fail no check in `R`. -/
 theorem Outcomes.clean_weight [DecidableEq ι] (h : Checks P) (a : Outcomes P)
     (ρ : Matrix n n ℂ) (R : Finset ι) :
     ((clean P R).starProjectionMatrix * ρ).trace.re =

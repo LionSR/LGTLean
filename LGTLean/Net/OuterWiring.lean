@@ -21,8 +21,6 @@ probabilities of the bonds may be zero or one.
 * `LGT.HomogeneousClusters.mean_reach_le_add`: **let `η` be open bonds outside of `I`, with all
   their ends in `T`. The probability that `x` and `y` are joined is at most the one without `η`,
   plus the probability that `x` is joined to `T` in `I`, if `T` is wired.**
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open Finset

@@ -30,8 +30,6 @@ For `n = 0` this is the convergence of the ground vector:
 *Proof.* Let `c_ij = ⟨v_i, x_j⟩` and `t_i = ∑_{j ≤ n} |c_ij|² ≤ 1`. The expansion of the energies in
 the eigenbasis gives `∑_j a_j ≥ ∑_i μ_i t_i + (μ_n + δ) (n + 1 - ∑_i t_i)`, sums over `i ≤ n`, hence
 `δ (n + 1 - ∑_i t_i) ≤ ∑_j (a_j - μ_j)`, and `‖P - P'‖² ≤ 2 (n + 1 - ∑_i t_i)`.
-
-This file mentions no gauge theory and belongs in QICLean.
 -/
 
 open Filter Topology LGT

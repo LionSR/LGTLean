@@ -24,8 +24,6 @@ The charges of this net are integer functions `q` of the configuration. If `q` t
 values on the window, its restriction has integer spectrum, and the functions of `q` are polynomials
 in it (`exists_aeval_diagonalL2`).
 
-This file mentions no gauge theory and belongs in QICLean.
-
 ## Main definitions
 
 * `ManyBody.windowOp` — the bounded operator on the window of an operator that is bounded there.

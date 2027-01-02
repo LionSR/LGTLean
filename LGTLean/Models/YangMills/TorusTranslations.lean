@@ -7,12 +7,31 @@ import LGTLean.Models.YangMills.GlueballProbes
 import LGTLean.Models.YangMills.LatticeTranslations
 
 /-!
-# Translating states on tori and on the infinite lattice
+# Translations on tori and on the infinite lattice
 
-Each torus is represented by a box with the origin near its center. A translation by a
-fixed lattice vector eventually agrees on every fixed finite set of links. Consequently
-any family of translates with the phase of the vacuum converges, if it has local limits,
-to translates by the physical unitary on the infinite lattice.
+The torus of period `P` is represented by a box of `ℤ^D` with the origin near its centre. A
+translation by a fixed `z ∈ ℤ^D` of the torus then agrees with the translation of `ℤ^D` on every
+fixed link, for large `P`. Let `Ω_i` be the vacua of tori of periods `P_i → ∞`, multiplied by phases
+`λ_i(v)` under the translations, such that `‖X Ω_i‖ → ‖X Ω‖` for all local operators `X`, where `Ω`
+is the vacuum of the infinite lattice.
+
+The main theorem gives unitary operators `U_z` on the vacuum representation with
+`U_z (X Ω) = (τ_z X) Ω`. Moreover, let `w_i (x, q)` be vectors on the tori that the translations
+permute, with the phases of the vacuum, and that converge locally to `g (x, q)`. Then
+`U_z (g (x, q)) = g (x + z, q)`.
+
+The other lemmas relate the two descriptions of states on a torus, with and without the label of the
+empty matter (`linkFunctions`), and show that vectors expanded in a covariant basis are covariant.
+
+## Main definitions
+
+* `LGT.YangMills.liftTorusVector`: a function of the links as a state of the lattice, times a phase.
+
+## Main results
+
+* `LGT.YangMills.eventually_torusDisplacement`: translations of large tori and of `ℤ^D` agree
+  locally.
+* `LGT.YangMills.IsLinkBasis.exists_torusTranslations`: the unitary translations.
 -/
 
 open Filter ManyBody MeasureTheory Topology
@@ -26,6 +45,8 @@ open ProductVacuum RepFunctions
 
 variable {D L : ℕ} {κ Q : Type*} {V E : Type*}
 
+/-- A permutation of the links acts in the same way on the states with and without the label of the
+empty matter. -/
 theorem linkFunctions_latticeRelabel (o : κ) (σ : Equiv.Perm E)
     (w : ℓ²((V → Unit) × (E → κ), ℂ)) :
     linkFunctions o V E (latticeRelabel V σ w) = relabelL2 σ (linkFunctions o V E w) := by
@@ -36,6 +57,8 @@ theorem linkFunctions_latticeRelabel (o : κ) (σ : Equiv.Perm E)
   simp only [Function.Embedding.trans_apply, placeLinks_refl]
   rfl
 
+/-- If two states correspond to the functions `z φ` and `z φ'` of the links, and a permutation of
+the links maps `φ` to `u φ'`, then it maps the first state to `u` times the second. -/
 theorem latticeRelabel_of_linkFunctions {o : κ} {σ : Equiv.Perm E}
     {w w' : ℓ²((V → Unit) × (E → κ), ℂ)} {φ φ' : ConfigL2 E κ} {u z : ℂ}
     (hw : linkFunctions o V E w = z • φ) (hw' : linkFunctions o V E w' = z • φ')
@@ -43,7 +66,8 @@ theorem latticeRelabel_of_linkFunctions {o : κ} {σ : Equiv.Perm E}
   apply (linkFunctions o V E).injective
   rw [linkFunctions_latticeRelabel, hw, map_smul, hφ, map_smul, hw', smul_comm]
 
-/-- Transport a function of the links to a vector with the phase of the chosen vacuum. -/
+/-- The state of the torus with empty matter that corresponds to the function `w` of the labels of
+the links, multiplied by the number `z`. -/
 def liftTorusVector (o : κ) (z : ℂ) (w : ConfigL2 ((Fin D → ZMod L) × Fin D) κ) :=
   z • (linkEquiv o (Fin D → ZMod L) _).symm w
 
@@ -52,7 +76,9 @@ theorem linkFunctions_liftTorusVector (o : κ) (z : ℂ)
     linkFunctions o (Fin D → ZMod L) _ (liftTorusVector o z w) = z • w := by
   rw [liftTorusVector, map_smul, linkFunctions_symm]
 
-/-- A translation-invariant expansion inherits the phase of the translated basis. -/
+/-- Let the translations permute the vectors `Φ (x, q)` up to phases `λ_v`, and let
+`w (x, q') = ∑_{y,q} f(y)_{q q'} Φ (y + x, q)`. Then they permute the vectors `w (x, q)` with the
+same phases. -/
 theorem latticeRelabel_of_expansion [NeZero L] [Fintype Q] (o : κ) (z : ℂ)
     {Φ w : (Fin D → ZMod L) × Q → ConfigL2 ((Fin D → ZMod L) × Fin D) κ}
     {lam : (Fin D → ZMod L) → ℂ} (hΦ : ∀ v x q,
@@ -67,6 +93,8 @@ theorem latticeRelabel_of_expansion [NeZero L] [Fintype Q] (o : κ) (z : ℂ)
   simp only [hf, map_sum, map_smul, hΦ, Finset.smul_sum, add_assoc]
   exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ smul_comm _ _ _
 
+/-- The point of the torus that represents `x + z ∈ ℤ^D` is the translate of the point representing
+`x`. -/
 theorem torusPoint_add (L : ℕ) (x z : Fin D → ℤ) :
     torusPoint L (x + z) = torusPoint L x + torusDisplacement L z := by
   ext j
@@ -75,6 +103,8 @@ theorem torusPoint_add (L : ℕ) (x z : Fin D → ℤ) :
 
 variable {I : Type*} {l : Filter I} {P : I → ℕ} [∀ i, NeZero (P i)]
 
+/-- For periods tending to infinity, every link `t` of `ℤ^D` is eventually in the box of the torus,
+and the translation by `z` on the torus and on `ℤ^D` agree on it. -/
 theorem eventually_torusDisplacement (hP : Tendsto P l atTop) (z : Fin D → ℤ) (t : IntLink D) :
     ∀ᶠ i in l, ∃ e, torusLinkEmb (torusCorner (P i) D) (P i) e = t ∧
       torusLinkEmb (torusCorner (P i) D) (P i) (torusLinkShift (torusDisplacement (P i) z) e) =
@@ -93,7 +123,11 @@ variable {G : Type*} [Group G] {n : Type*} [Fintype n] [DecidableEq n] {D₀ : G
   {b : Module.Basis κ ℂ (Space D₀)} {ev : κ → ℝ} {o : κ} {c a ρ : ℝ} {β : ℂ}
   (hb : IsLinkBasis μ hD hU T b ev o c) (hs : IsUniformStrongCoupling (Fintype.card n) D c a β ρ)
 
-/-- The physical shifts of all locally convergent covariant families of torus states. -/
+/-- **The translations of the vacuum representation as limits from tori.** For periods `P_i → ∞` let
+the vectors `Ω_i` be multiplied by phases under the translations and satisfy `‖X Ω_i‖ → ‖X Ω‖` for
+all local `X`. Then there are unitary operators `U_z`, `z ∈ ℤ^D`, with `U_z (X Ω) = (τ_z X) Ω`, and
+with `U_z (g (x, q)) = g (x + z, q)` for the local limits `g` of every family of vectors that the
+translations of the tori permute with the phases of `Ω_i`. -/
 theorem IsLinkBasis.exists_torusTranslations [l.NeBot] (hP : Tendsto P l atTop)
     {Ω : ∀ i, ℓ²(((Fin D → ZMod (P i)) → Unit) × ((Fin D → ZMod (P i)) × Fin D → κ), ℂ)}
     {lam : ∀ i, (Fin D → ZMod (P i)) → ℂ}

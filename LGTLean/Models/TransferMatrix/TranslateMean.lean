@@ -13,8 +13,6 @@ bounded probability density `p`. It differs from `h` in `L²` by at most the mod
 `h` on the support of `p` (`LGT.TransferMatrix.integral_sq_translateMean_sub_le`), and it does not
 raise the quadratic form `∫ W(V) shiftSq h V` if `W` is a class function
 (`LGT.TransferMatrix.integral_mul_shiftSq_translateMean_le`).
-
-The statements mention no gauge theory; they are to be moved to QICLean.
 -/
 
 open MeasureTheory Filter

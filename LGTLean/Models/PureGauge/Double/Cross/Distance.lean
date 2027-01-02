@@ -7,11 +7,32 @@ import LGTLean.Models.PureGauge.Double.Cross.Detector
 import LGTLean.Models.PureGauge.Double.Cross.Sparse
 
 /-!
-# Exact distance at every nontrivial tolerance
+# The code distance of the quantum double on the torus is `L`
 
-A sign test supported on one cycle has norm one and both eigenvalues
-on the code. It is maximally far from scalar. Below that cardinality
-every compression is exactly scalar.
+The links of the `L × L` torus `LGT.squareTorus L` are the horizontal ones `((x, y), false)` from
+`(x, y)` to `(x + 1, y)` and the vertical ones `((x, y), true)` from `(x, y)` to `(x, y + 1)`,
+`x, y : ZMod L`. The ground space of the quantum double of a finite group `G`
+(`LGT.GroupElement.doubleCode`) consists of the functions of the configurations `links → G` that are
+gauge invariant and vanish unless the product around every plaquette is `1`.
+
+For a subspace `W` and a tolerance `ε`, the distance `ManyBody.SpectralFlow.detectionDistance` is
+the smallest number of links that support an operator `O` with `‖O‖ ≤ 1` for which there is no
+scalar `c` with
+
+    |⟨x, O y⟩ - c ⟨x, y⟩| ≤ ε ‖x‖ ‖y‖   for all x, y in W.
+
+For the ground space of the quantum double of a nontrivial finite group, commutative or not, it
+equals `L` for every `0 ≤ ε < 1`.
+
+An operator on fewer than `L` links is exactly a scalar on the ground space
+(`LGT.QuantumDouble.Cross.sparse_detection`). On the `L` links of a row or a column, the sign that
+is `1` if the holonomy is trivial and `-1` otherwise has both eigenvalues on the ground space, so
+that the best scalar is `c = 0` with error `1`.
+
+## Main results
+
+* `LGT.QuantumDouble.Cross.signs`: orthogonal ground states with the eigenvalues `1` and `-1`.
+* `LGT.QuantumDouble.Cross.distance`: the distance is `L`.
 -/
 
 open Finset Matrix ManyBody ManyBody.Reversible LGT.GroupElement LGT.AbelianDuality
@@ -39,7 +60,8 @@ variable [Fintype G] [DecidableEq G]
 variable [Nontrivial G] {ε : ℝ}
 
 variable (G) in
-/-- The two outcomes have nonzero orthogonal sectors. -/
+/-- For a nontrivial finite group there are orthogonal unit vectors `v`, `w` in the ground space
+with `test G b a v = v` and `test G b a w = -w`. -/
 theorem signs (b : Bool) (a : ZMod L) :
     ∃ v ∈ 𝓦, ‖v‖ = 1 ∧ toEuclideanLin (test G b a) v = v ∧
       ∃ w ∈ 𝓦, ‖w‖ = 1 ∧ toEuclideanLin (test G b a) w = -w ∧ ⟪v, w⟫_ℂ = 0 := by
@@ -60,6 +82,8 @@ theorem signs (b : Bool) (a : ZMod L) :
   linear_combination -he / 2
 
 variable (G) in
+/-- For a nontrivial finite group and `ε < 1`, the operator `test G b a` is not a scalar on the
+ground space up to the error `ε`. -/
 theorem test_fails (b : Bool) (a : ZMod L) (hε : ε < 1) :
     ¬ScalarCompression 𝓦 (test G b a) ε := by
   obtain ⟨v, hv, vn, ev, w, hw, wn, ew, _⟩ := signs G b a
@@ -75,8 +99,9 @@ theorem test_fails (b : Bool) (a : ZMod L) (hε : ε < 1) :
   linarith
 
 variable (G L) in
-/-- **Distance exactly `L`**, including for nonabelian groups and
-for every accuracy parameter in `[0,1)`. -/
+/-- **The distance is `L`.** For a nontrivial finite group `G` and `0 ≤ ε < 1`, the smallest
+number of links that support an operator of norm at most `1` which is not a scalar on the
+ground space up to the error `ε` is `L`. -/
 theorem distance (hε : 0 ≤ ε) (hε' : ε < 1) : detectionDistance 𝕏 𝓦 ε = L := by
   have h : L ∈ failureSizes 𝕏 𝓦 ε :=
     ⟨_, card_cycle false 0, _, test_mem G false 0,

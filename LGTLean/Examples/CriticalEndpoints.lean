@@ -8,12 +8,39 @@ import LGTLean.Examples.AbelianPressure
 import LGTLean.Net.AxisPressure
 
 /-!
-# Absolute normalization of the two endpoint traces
+# The two traces at the ends of a path across the transition
 
-Take the mesh limit with both sizes fixed. Compare pressure increments
-from the axes, then let the larger side tend to infinity. The per-site
-integrand bounds hold up to the open end of each segment. Continuity
-at zero suffices for the mean value theorem.
+Let `G` be a finite abelian group of order `q`, and `H = a ∑_e (1 - P_e) + b ∑_p (1 - Q_p)` the
+Hamiltonian of its pure gauge theory on a square torus of side `2 ℓ`, with the projections `P_e`
+on zero electric flux and `Q_p` on trivial holonomy. The dual description is a Potts model with
+spins in the dual group; its trace with a spatial twist `γ` and a twist `k` in time is
+`twistedTrace (2 ℓ) γ k a b`, and `spinTrace` is the trace without twists. In discrete time with
+`r` steps per unit, the Potts model is a sum over random sets `O` of open bonds of the space-time
+torus (`SpaceTime.prob`). Let `P_M(a, b) = M⁻³ log tr e^{M S}` be the pressure of the Potts matrix
+`S` on the torus of side `M` (`cellPressure`).
+
+Consider a path of couplings `(a e^t, b)`, `l ≤ t ≤ r`, which crosses the transition at `t = 0`.
+`CriticalPath G a b l r` says that `a > 0`, `l < 0 < r` and `a e^r < b`, and that on all large tori
+of even side `FreeSide` holds for `t < 0` (long open paths are improbable, and all twisted traces
+nearly agree with the untwisted one) and `WiredSide` for `t > 0` (long chains of closed bonds are
+improbable, and the nontrivially twisted traces are small compared with the untwisted one). Let
+`b ≥ 1` and `a e^r ≥ 1`, and let `P(t)` be the limit of the pressure, continuous at `t = 0`. With
+`M = 2 j` and a nontrivial twist, for all large `j` and up to the error `e^{-M / 256}`:
+
+* `e^{-M³ P(l)} · twistedTrace = 1` at `t = l`;
+* `e^{-M³ P(r)} · (spinTrace - twistedTrace) = q` at `t = r`.
+
+On the coordinate axes the traces are explicit. The increment of the pressure from an axis to an
+end of the path is nearly the same for two sizes of the torus, since it is the integral of an
+expectation value that is determined locally. Letting the larger size tend to infinity gives the
+difference from the limiting pressure.
+
+## Main results
+
+* `LGT.AbelianPotts.eventually_boundaries`: the two values, together with the comparisons needed
+  in `LGTLean/Examples/CriticalBoundaries.lean`.
+* `LGT.HistoryCells.FreeSide.increment`, `LGT.HistoryCells.WiredSide.increment`: the increments
+  from the axes.
 -/
 
 open Filter Topology Set
@@ -27,7 +54,9 @@ open SpaceTime AbelianPotts
 variable {G : Type*} [CommGroup G] [Fintype G] [DecidableEq G] {j k : ℕ} [NeZero j] [NeZero k]
   {a b : ℝ}
 
-/-- Compare two spatial sizes at the same physical couplings. -/
+/-- Suppose `FreeSide` at `a`, `b` on the tori of sides `2 j ≤ 2 k`, `j ≥ 128`. The increments of
+the pressure from `(0, b)` to `(a, b)` for the two sides differ by at most
+`72 a localError q (2 j)`. -/
 theorem FreeSide.increment (H : FreeSide G j a b) (H' : FreeSide G k a b)
     (ha : 0 < a) (hb : 0 < b) (hj : 128 ≤ j) (hjk : j ≤ k) :
     |(cellPressure (Dual G) (2 * j) a b - cellPressure (Dual G) (2 * j) 0 b) -
@@ -40,6 +69,9 @@ theorem FreeSide.increment (H : FreeSide G j a b) (H' : FreeSide G k a b)
   exact ⟨H.near hb (by omega) le_rfl ht.1 ht.2.le (by exact le_of_eq (by ring)),
     H'.near hb (by omega) (by omega) ht.1 ht.2.le (le_of_eq (by ring))⟩
 
+/-- Suppose `WiredSide` at `a`, `b` on the tori of sides `2 j ≤ 2 k`, `j ≥ 128`. The increments of
+the pressure from `(a, 0)` to `(a, b)` for the two sides differ by at most
+`27 b localError q (2 j)`. -/
 theorem WiredSide.increment [Nontrivial (Dual G)] (H : WiredSide G j a b)
     (H' : WiredSide G k a b) (ha : 0 < a) (hb : 0 < b) (hj : 128 ≤ j) (hjk : j ≤ k) :
     |(cellPressure (Dual G) (2 * j) a b - cellPressure (Dual G) (2 * j) a 0) -
@@ -127,9 +159,10 @@ private theorem eventually_transport (h : AxisEstimate (Dual G) a₀ b₀ p₀ z
   constructor <;> linarith only [h5, h6, (abs_le.mp h7).1, (abs_le.mp h7).2,
     (abs_le.mp h8).1, (abs_le.mp h8).2]
 
-/-- The two absolute boundary values and the ordinary reference comparisons
-for every nontrivial space-time twist. No rate of convergence of the
-reference pressure is required. -/
+/-- Let `(a e^t, b)`, `l ≤ t ≤ r`, be a critical path with `b ≥ 1` and `a e^r ≥ 1`, and suppose that
+the pressure converges for every `t` to a limit `P t`, continuous at `t = 0`. For all large `j` and
+all nontrivial twists, the data `BoundaryData` on the torus of side `2 j` hold with both errors
+`e^{-2 j / 256}`. -/
 theorem eventually_boundaries [Nontrivial (Dual G)] (H : CriticalPath G a b l r)
     (h1 : 1 ≤ b) (h2 : 1 ≤ a * Real.exp r) {P : ℝ → ℝ} (hc : ContinuousAt P 0)
     (hp : ∀ t, Tendsto (fun n : ℕ ↦

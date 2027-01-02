@@ -17,8 +17,6 @@ links and relative to the surface.
 * `LGT.CubicCells.boundary_eq_zero_iff_of_inner`: a set of plaquettes without boundary at the links
   that are not in the surface is, at the plaquettes that are not in the surface, the surface of a
   set of cubes.
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open Finset LGT.Ising LGT.Linking

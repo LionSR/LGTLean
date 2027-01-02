@@ -6,14 +6,38 @@ Authors: LGTLean contributors
 import LGTLean.Net.Routing.Halving
 
 /-!
-# Depth versus interaction length for in-place scans
+# Depth and number of gates of difference maps along chains
 
-Each extra halving level doubles the maximum stride and adds at most
-two parallel layers around the smaller problem. The total number of
-gates is at most twice the number of edges, even at full recursion.
-The adjoint implements a parallel prefix computation.
+Let `V` be a finite set of sites with a finite set `G` of labels at each site, and let
+`a i 0, …, a i (m i)`, for `i` in a finite type `I`, be disjoint chains of sites of length
+`m i ≤ n`. Let pairs of sites at distance at most `2 ^ k` along a chain be cells of cost at most
+one of the circuit geometry `Γ`. Let `D : Difference G` consist of operations `sub` and `cut`,
+injective in the second argument, with `cut (sub x y) (sub x z) = sub y z`, such as `x⁻¹ y` in a
+group. The map
 
-This finite-register construction belongs with the unitary circuit model in QICLean.
+    x (a i (j + 1)) ↦ sub (x (a i j)) (x (a i (j + 1)))   for all edges j < m i,
+
+with the left argument replaced by its image under `B i` at `j = 0`, is realized by a unitary
+circuit with
+
+    depth ≤ n / 2 ^ k + 2 k,   number of gates ≤ ∑ i, (2 m i - m i / 2 ^ k),
+
+where the quotients are those of natural numbers. So gates of longer range reduce the depth, and
+the number of gates is at most twice the number of edges. No additional sites are used. The
+inverse map computes partial products along the chains, with the same depth and number of gates.
+
+The proof is an induction on `k`. For `k = 0` the edges are updated one after the other from the
+end of the chain. One halving step adds a layer before and a layer after the difference map on the
+even positions.
+
+## Main definitions
+
+* `ManyBody.Reversible.Chain.depth`, `ManyBody.Reversible.Chain.work`: the two bounds.
+
+## Main results
+
+* `ManyBody.Reversible.Chain.Segments.parallel`: chains of different lengths.
+* `ManyBody.Reversible.Chain.Fits.scan`: chains of equal length.
 -/
 
 open Finset Matrix QuantumCircuit ManyBody.Reversible ManyBody.Routing
@@ -33,11 +57,12 @@ variable {a : I → ℕ → V} {m : I → ℕ} {T : I → Finset ℕ}
   {F H K : Config (fun _ : V ↦ G) →
   Config (fun _ : V ↦ G)} {f : I → ℕ → G → G → G}
 
-/-- Wall depth for `n` edges, with `k` rounds of halving. -/
+/-- The bound `n / 2 ^ k + 2 k` on the depth for chains with `n` edges and `k` halving steps, with
+the quotient of natural numbers. -/
 def depth (n k : ℕ) : ℕ := n / 2 ^ k + 2 * k
 
-/-- A bound obtained by summing the shrinking chain lengths,
-exact at `k = 0` and for `2^k ∣ n`. -/
+/-- The bound `2 n - n / 2 ^ k` on the number of gates for one chain with `n` edges and `k`
+halving steps, with the quotient of natural numbers. -/
 def work (n k : ℕ) : ℕ := 2 * n - n / 2 ^ k
 
 @[simp] theorem depth_zero (n : ℕ) : depth n 0 = n := by simp [depth]
@@ -46,6 +71,7 @@ def work (n k : ℕ) : ℕ := 2 * n - n / 2 ^ k
   simp only [work, pow_zero, Nat.div_one]
   omega
 
+/-- The bound on the number of gates is at most twice the number of edges. -/
 theorem work_le (n k : ℕ) : work n k ≤ 2 * n := Nat.sub_le _ _
 
 private theorem sum_work (n k : ℕ) :
@@ -56,8 +82,12 @@ private theorem sum_work (n k : ℕ) :
   have := Nat.div_le_self (n / 2) (2 ^ k)
   omega
 
-/-- In-place differences on chains of any lengths up to `n`, in parallel.
-Each chain pays only for its own length, with no padding or garbage. -/
+/-- **Difference maps on chains of different lengths.** Let the disjoint chains
+`a i 0, …, a i (m i)` have length at most `n`, and let pairs at distance at most `2 ^ k` along a
+chain be cells of cost at most one. Then the map that replaces the label at every `a i (j + 1)`
+with `j < m i` by its difference from the label at `a i j`, with the boundary map `B i` at the
+first edge, is realized in depth `n / 2 ^ k + 2 k` with at most `∑ i, (2 m i - m i / 2 ^ k)`
+gates. -/
 theorem Segments.parallel (hfit : Segments a m k A) (hn : ∀ i, m i ≤ n)
     (hΓ : HasBlocks Γ (Pair A)) (D : Difference G) (B : I → G → G) :
     ∃ F : Config 𝕏 → Config 𝕏, Costed Γ (depth n k) (∑ i, work (m i) k) F ∧
@@ -91,7 +121,9 @@ theorem Segments.parallel (hfit : Segments a m k A) (hn : ∀ i, m i ≤ n)
     rw [← sum_add_distrib, ← sum_add_distrib]
     exact sum_le_sum fun _ _ ↦ sum_work _ _
 
-/-- Equal-length chains. No divisibility conditions are needed. -/
+/-- For disjoint chains `a i 0, …, a i n` of equal length, on which pairs at distance at most
+`2 ^ k` are cells of cost at most one, the difference map with the boundary maps `B i` at the first
+edges is realized in depth `n / 2 ^ k + 2 k` with at most `|I| (2 n - n / 2 ^ k)` gates. -/
 theorem Fits.scan (hfit : Fits a n k A) (hΓ : HasBlocks Γ (Pair A))
     (D : Difference G) (B : I → G → G) :
     ∃ F : Config 𝕏 → Config 𝕏,

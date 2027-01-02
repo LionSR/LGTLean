@@ -30,9 +30,6 @@ its random clusters in space and time (`LGT.HomogeneousClusters.clusterWeight` w
 `K`. With such an operator between two steps in time, the condition at the bond from `(y, -1)` to
 `(y, 0)` is changed by `g`. For `g ≠ 1` it cannot be satisfied if this bond is open and its ends are
 joined by the others, and otherwise the number of the spins is not changed.
-
-This file mentions no gauge theory. It moves to QICLean together with
-`LGTLean/Net/RandomCluster.lean`.
 -/
 
 open Finset Filter Matrix LGT.Clusters LGT.DecisionTree LGT.RandomCluster LGT.HomogeneousClusters

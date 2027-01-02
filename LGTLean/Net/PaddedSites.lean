@@ -29,8 +29,6 @@ we consider the **padded vector** `Ω' = Ω ⊗ |y₀⟩` (`ManyBody.paddedVecto
   (`ManyBody.IsNearProduct.of_paddedVector`).
 
 This makes the dimensions of all sites equal, without a change of any of these quantities.
-
-This file mentions no gauge theory and belongs in QICLean.
 -/
 
 set_option linter.unusedDecidableInType false

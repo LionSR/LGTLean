@@ -8,11 +8,35 @@ import LGTLean.Gauge.Sweep.Root
 import LGTLean.Gauge.Sweep.ControlRelease
 
 /-!
-# Traversing the blocks and reading back the seam symbols
+# Reaching all tiles from the tile of the origin
 
-A monotone crossing towards the root never uses a periodic seam.
-Only the two special links entering the origin are needed to
-remove the last copies of the two controls.
+The `L × L` torus `LGT.squareTorus L` has the vertices `(x, y)`, `x, y : ZMod L`, and at each
+vertex the horizontal link `((x, y), false)` to `(x + 1, y)` and the vertical link `((x, y), true)`
+to `(x, y + 1)`. Coordinates are represented by `0, …, L - 1`. For `r ≥ 1` this range is cut into
+intervals of `r` points, the last one possibly shorter, with the numbers `0, …, m`,
+`m = (L - 1) / r` rounded down (`LGT.SquareTorus.Tile.index`). Products of two intervals are the
+tiles. The boundary vertices are those with a coordinate that is the first or the last point of its
+interval (`LGT.SquareTorus.Tile.Side`).
+
+The layout `LGT.SquareTorus.Tile.tiles L r` records this structure for the computation of the
+values `k (src e) * c (mark e) * (k (dst e))⁻¹` of all links from a gauge transformation `k` with
+`k (0, 0) = 1` and two group elements `c false`, `c true`, the winding values. A link that crosses
+the periodic seam has a mark, `false` for a horizontal and `true` for a vertical link; on a link
+without a mark the middle factor is absent.
+
+This file verifies two hypotheses of the programs in `LGTLean.Gauge.Sweep`. First, each tile
+`(i, j) ≠ (0, 0)` is entered by a link between boundary vertices that does not cross the seam and
+comes from a tile with a smaller sum of the numbers `i + j`. Second, each of the two marks occurs
+on a link that ends at the origin, namely on `((-1, 0), false)` and on `((0, -1), true)`.
+
+## Main definitions
+
+* `LGT.SquareTorus.Tile.level` — the sum of the two numbers of a tile.
+
+## Main results
+
+* `LGT.SquareTorus.Tile.rooted` — the tiles are reached from the home tile.
+* `LGT.SquareTorus.Tile.readable` — both marks occur on links into the home tile.
 -/
 
 open Finset LGT.GaugeSweep ManyBody.Routing
@@ -28,8 +52,11 @@ local notation "ℰ" => (ZMod L × ZMod L) × Bool
 local notation "𝓘" => Axis L r × Axis L r
 local notation "ℓ" => tiles L r
 
+/-- The sum `i + j` of the two numbers of the tile `(i, j)`. -/
 def level (i : 𝓘) := i.1.val + i.2.val
 
+/-- The origin is a boundary vertex, and each other tile is entered by an unmarked link between
+boundary vertices from a tile of smaller level. -/
 theorem rooted (hr : 0 < r) : (ℓ).Rooted level := by
   refine ⟨core.2 (.inl side_zero), ?_⟩
   rintro ⟨i, j⟩ h
@@ -54,6 +81,7 @@ theorem rooted (hr : 0 < r) : (ℓ).Rooted level := by
   rw [low_index hr]
   exact Nat.add_lt_add_right ht _
 
+/-- Each of the two marks occurs on a link between boundary vertices that ends in the home tile. -/
 theorem readable : (ℓ).Readable := by
   rintro (_ | _)
   · exact ⟨((-1, 0), false), ⟨core.2 (.inr side_zero), core.2 (.inr side_zero)⟩,

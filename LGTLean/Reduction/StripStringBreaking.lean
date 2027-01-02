@@ -20,8 +20,6 @@ stays for all times (`LGT.StripString.survival_ge`).
 The hops are bounded as a form: a hop has the norm at most `N` (`LGT.StripString.HopBound`), and it
 vanishes on the chains without quarks at one end of its link. For the fermions the bound follows
 from the canonical relations (`LGT.StripString.hopBound`).
-
-The statements mention no gauge theory; the file moves to QICLean.
 -/
 
 open Finset ManyBody

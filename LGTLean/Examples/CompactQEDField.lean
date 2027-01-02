@@ -13,7 +13,7 @@ For the periodic Gaussian states on the `L × L` torus the source prints as the 
 on the link above which the plaquette `p` lies, with `q = p - e₂` the plaquette below it,
 `ε_p - ε_q + ⟨M_q - M_p⟩'`, where `⟨·⟩'` is the dual average
 (`LGT.CompactQED.dualMean`). This is the curl of the function `ε_p - ⟨M_p⟩'` on the plaquettes
-(`LGT.CompactQED.transversalField_horizontal`). It has therefore no divergence and is the
+(`LGT.CompactQED.transversalField_eq_curl`). It has therefore no divergence and is the
 transversal part of the field only: in the presence of static charges it differs from every field
 that satisfies the Gauss law (`LGT.CompactQED.exists_transversalField_ne`). The whole field is
 obtained by adding the Coulomb field and the constant field of the string between the charges; the

@@ -6,15 +6,34 @@ Authors: LGTLean contributors
 import LGTLean.Net.IntegerGaussian.PinnedOffset
 
 /-!
-# Correlations of two cosines in the integer Gaussian
+# Two cosines are positively correlated under the integer Gaussian
 
-Regev and Stephens-Davidowitz, arXiv:1502.04796v3, Corollary 2.2,
-equations (4d) and (4e). The stronger comparison retains the square of
-the sine correlation. We use the Poisson formula in lattice coordinates
-to express each cosine mean as a ratio at the inverse precision.
+Let `A` be a positive definite real matrix on `ℝ^ι`, `ι` finite, and let `mean A f` be the mean of
+`f` under the law on `ℤ^ι` proportional to `exp (-π k·Ak)`. For `x ∈ ℝ^ι` put
+`cosProbe x k = cos (2π k·x)` and `sinProbe x k = sin (2π k·x)`. We prove for all real vectors `x`
+and `y`
 
-The choice of real or complex character means is unsettled. Move this
-to QICLean when the real probes are integrated with `IntegerGaussian.Fourier`.
+`E[cos_x]² E[cos_y]² ≤ E[cos_x cos_y]² - E[sin_x sin_y]²`, and hence
+`E[cos_x] E[cos_y] ≤ E[cos_x cos_y]`.
+
+By Poisson summation `E[cos_x]` is the quotient `f(x)` of the Gaussian sums with precision `A⁻¹`
+displaced by `x` and centred; in particular it is positive. The first inequality is
+`f(x)² f(y)² ≤ f(x+y) f(x-y)` (`ManyBody.IntegerGaussian.subgroupRatio_mul_sq_le`), combined with
+the addition formulas for the cosine.
+
+These are equations (4d) and (4e) of Regev and Stephens-Davidowitz, arXiv:1502.04796v3, Corollary
+2.2. The statements mention no gauge field; they are kept here while the choice of real or complex
+character means is unsettled.
+
+## Main definitions
+
+* `ManyBody.IntegerGaussian.mean`: the mean under the integer Gaussian.
+
+## Main results
+
+* `ManyBody.IntegerGaussian.mean_cosProbe`: the mean of a cosine as a quotient of Gaussian sums.
+* `ManyBody.IntegerGaussian.mean_cosProbe_mul_sq_le`,
+  `ManyBody.IntegerGaussian.mean_cosProbe_mul_le`: the two inequalities.
 -/
 
 open Matrix
@@ -26,14 +45,15 @@ namespace ManyBody.IntegerGaussian
 
 variable {ι : Type*} [Fintype ι] {A : Matrix ι ι ℝ}
 
-/-- The mean of a real probe under the centred integer Gaussian. -/
+/-- The mean of a real function `f` on `ℤ^ι` under the integer Gaussian with weight
+`exp (-π k·Ak)`. -/
 def mean (A : Matrix ι ι ℝ) (f : (ι → ℤ) → ℝ) : ℝ :=
   (∑' k, f k * wt A k) / mass A
 
-/-- Cosine of the character in arXiv:1502.04796v3, lines 518–522. -/
+/-- The function `k ↦ cos (2π k·x)`; see arXiv:1502.04796v3, lines 518–522. -/
 def cosProbe (x : ι → ℝ) (k : ι → ℤ) := Real.cos (2 * π * (embed k ⬝ᵥ x))
 
-/-- Sine of the same character. -/
+/-- The function `k ↦ sin (2π k·x)`. -/
 def sinProbe (x : ι → ℝ) (k : ι → ℤ) := Real.sin (2 * π * (embed k ⬝ᵥ x))
 
 private theorem sum_cosProbe [DecidableEq ι] (hA : A.PosDef) (x : ι → ℝ) :
@@ -50,8 +70,9 @@ private theorem sum_cosProbe [DecidableEq ι] (hA : A.PosDef) (x : ι → ℝ) :
       ↑(2 * π * (embed k ⬝ᵥ x) : ℝ) * Complex.I := by push_cast; ring
   rw [hp, Complex.exp_ofReal_mul_I_re, cosProbe, mul_comm]
 
-/-- Poisson summation in the proof of arXiv:1502.04796v3, lines 527–536.
-The normalization cancels the determinant. -/
+/-- The mean of `cos (2π k·x)` under the integer Gaussian of precision `A` is the quotient of the
+Gaussian sums over `ℤ^ι` with precision `A⁻¹` and displacements `x` and `0`. Poisson summation in
+the proof of arXiv:1502.04796v3, lines 527–536. -/
 theorem mean_cosProbe [DecidableEq ι] (hA : A.PosDef) (x : ι → ℝ) :
     mean A (cosProbe x) = subgroupRatio ⊤ A⁻¹ x := by
   have h0 := sum_cosProbe hA 0
@@ -67,7 +88,7 @@ private theorem summable_probe_pair (hA : A.PosDef) {f g : (ι → ℤ) → ℝ}
   exact mul_le_of_le_one_left (wt_pos _ _).le
     ((mul_le_of_le_one_left (abs_nonneg _) (hf k)).trans (hg k))
 
-/-- The two addition formulas for the normalized averages in
+/-- The addition formulas for `cos (2π k·(x ± y))`, averaged over the integer Gaussian; see
 arXiv:1502.04796v3, lines 527–536. -/
 theorem mean_cosProbe_add_sub (hA : A.PosDef) (x y : ι → ℝ) :
     mean A (cosProbe (x + y)) =
@@ -85,7 +106,8 @@ theorem mean_cosProbe_add_sub (hA : A.PosDef) (x y : ι → ℝ) :
   · rw [← add_div, ← hc.tsum_add hs]
     simp only [cosProbe, sinProbe, dotProduct_sub, mul_sub, Real.cos_sub, add_mul, Pi.mul_apply]
 
-/-- Equation (4d) of arXiv:1502.04796v3. -/
+/-- Equation (4d) of arXiv:1502.04796v3:
+`E[cos_x]² E[cos_y]² ≤ E[cos_x cos_y]² - E[sin_x sin_y]²`. -/
 theorem mean_cosProbe_mul_sq_le (hA : A.PosDef) (x y : ι → ℝ) :
     mean A (cosProbe x) ^ 2 * mean A (cosProbe y) ^ 2 ≤
       mean A (cosProbe x * cosProbe y) ^ 2 - mean A (sinProbe x * sinProbe y) ^ 2 := by
@@ -96,8 +118,8 @@ theorem mean_cosProbe_mul_sq_le (hA : A.PosDef) (x y : ι → ℝ) :
   rw [sq_sub_sq, ← hp, ← hm, mul_comm (mean A (cosProbe (x - y)))]
   exact h
 
-/-- Equation (4e) of arXiv:1502.04796v3. Two cosine probes have
-nonnegative covariance, for any frequencies and precision matrix. -/
+/-- Equation (4e) of arXiv:1502.04796v3: `E[cos_x] E[cos_y] ≤ E[cos_x cos_y]` for all real vectors
+`x`, `y` and every positive definite precision. -/
 theorem mean_cosProbe_mul_le (hA : A.PosDef) (x y : ι → ℝ) :
     mean A (cosProbe x) * mean A (cosProbe y) ≤ mean A (cosProbe x * cosProbe y) := by
   classical

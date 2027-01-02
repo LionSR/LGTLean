@@ -9,9 +9,10 @@ import Mathlib.Analysis.CStarAlgebra.Matrix
 # The special unitary group is a compact topological group
 
 The instances `Matrix.specialUnitaryGroup.instIsTopologicalGroup` and
-`Matrix.specialUnitaryGroup.instCompactSpace` for `SU(n)`, with the topology of the entries. They
-mention no gauge theory and belong in Mathlib or QICLean, next to the corresponding instances for
-the unitary group.
+`Matrix.specialUnitaryGroup.instCompactSpace` for the group `SU(n)` of unitary complex matrices
+with determinant one, with the topology of the matrix entries. The inverse is the conjugate
+transpose, hence continuous. The group is compact because it is a closed set of matrices whose
+entries have absolute value at most one.
 -/
 
 namespace Matrix.specialUnitaryGroup

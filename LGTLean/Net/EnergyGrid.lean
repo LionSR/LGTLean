@@ -7,11 +7,17 @@ import LGTLean.Net.EnergyWidth
 import Mathlib.Topology.MetricSpace.Thickening
 
 /-!
-# Approximating an energy set by finitely many intervals
+# Finite unions of grid cells carry almost all of an energy distribution
 
-A strict margin in the omitted mass permits passage to a compact subset.
-Cover it by the cells of a sufficiently fine grid. The cells lie in an
-open set whose length can be arbitrarily close to the desired width.
+Let `μ` be a finite measure on `ℝ` and `w(η)` the infimum of the Lebesgue measures of the measurable
+sets that leave less than the mass `η` outside (`ManyBody.UnitaryFlow.energyWidth μ η`). If
+`w(η) < r` with `η > 0`, then finitely many of the intervals `[i w, i w + w)`, `i ∈ ℤ`, for some
+mesh `w > 0`, have a total length less than `r` and leave less than `η` outside
+(`ManyBody.UnitaryFlow.exists_energyGrid`).
+
+A set that is nearly optimal contains a compact set with nearly the same mass. The compact set lies
+in an open set of nearly the same length, and for a small mesh the cells that meet the compact set
+lie in this open set.
 -/
 
 open Filter MeasureTheory Set Topology
@@ -21,18 +27,19 @@ noncomputable section
 
 namespace ManyBody.UnitaryFlow
 
-/-- A half-open cell. Its endpoints are assigned consistently even when the
-energy distribution has atoms on the grid. -/
+/-- The half-open interval `[i w, i w + w)`. -/
 def energyCell (w : ℝ) (i : ℤ) := Ico (i * w) (i * w + w)
 
 theorem measurableSet_energyCell (w : ℝ) (i : ℤ) : MeasurableSet (energyCell w i) :=
   measurableSet_Ico
 
+/-- Every real number `e` lies in the cell with the number `⌊e / w⌋`. -/
 theorem mem_energyCell_floor {w : ℝ} (hw : 0 < w) (e : ℝ) :
     e ∈ energyCell w ⌊e / w⌋ := by
   refine ⟨(le_div_iff₀ hw).mp (Int.floor_le _), ?_⟩
   simpa only [add_mul, one_mul] using (div_lt_iff₀ hw).mp (Int.lt_floor_add_one (e / w))
 
+/-- Different cells of one grid are disjoint. -/
 theorem energyCell_pairwiseDisjoint {w : ℝ} (hw : 0 < w) :
     Pairwise (Function.onFun Disjoint (energyCell w)) := by
   have h (i j : ℤ) (hij : i < j) : Disjoint (energyCell w i) (energyCell w j) := by
@@ -67,8 +74,8 @@ private theorem finite_energyGrid {K : Set ℝ} (hk : IsCompact K) {w : ℝ} (hw
     rw [Real.dist_eq, abs_lt]
     constructor <;> linarith [hy.1, hy.2, he.1, he.2]
 
-/-- Width may be tested using finite unions of cells of a common mesh.
-Their total length is the mesh times the number of cells. -/
+/-- If the width of `μ` at the loss `η > 0` is less than `r`, then there are a mesh `w > 0` and a
+finite set `s` of cells with `|s| w < r` that leave less than the mass `η` outside. -/
 theorem exists_energyGrid {μ : Measure ℝ} [IsFiniteMeasure μ] {η r : ℝ} (hη : 0 < η)
     (h : energyWidth μ η < r) :
     ∃ (s : Finset ℤ) (w : ℝ), 0 < w ∧ s.card * w < r ∧

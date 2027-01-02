@@ -8,14 +8,22 @@ import QICLean.ManyBody.Hamiltonian.GroundSpace
 import Mathlib.Analysis.Normed.Algebra.MatrixExponential
 
 /-!
-# Spectral labels without sorting the eigenvalues
+# Spectral subspaces and exponentials from a diagonalization
 
-Given a diagonalizing unitary with known column labels, read an entire
-energy eigenspace, with multiplicity, off the labels. Equal energies need
-not be grouped or ordered. A single formula gives the trace of every
-complex-time exponential.
+Let `H` be a complex matrix, `U` a unitary matrix and `E : I → ℝ` with `H U = U diag(E)`, so that
+the columns of `U` are an orthonormal basis of eigenvectors with the eigenvalues `E i`
+(`ManyBody.SpectralLabels H U E`). The eigenvalues may be listed in any order and with repetitions.
+A vector `x` lies in the span of the eigenvectors with eigenvalues in a set `S ⊆ ℝ`
+(`LGT.spectralSubspace`) if and only if `(Uᴴ x) i = 0` for all `i` with `E i ∉ S`.
 
-These basis calculations are independent of gauge theory and belong in QICLean.
+## Main results
+
+* `ManyBody.SpectralLabels.mem_iff`, `ManyBody.SpectralLabels.spectral_iff`: the criterion, for one
+  eigenvalue and for a set.
+* `ManyBody.SpectralLabels.spectral_dimension`, `ManyBody.SpectralLabels.multiplicity`: the
+  dimension is the number of the `i` with `E i ∈ S`, respectively `E i = e`.
+* `ManyBody.SpectralLabels.exp`, `ManyBody.SpectralLabels.trace_exp`: `e^{t H} = U diag(e^{t E}) Uᴴ`
+  and `tr e^{t H} = ∑ i, e^{t E i}` for complex `t`.
 -/
 
 open Finset Matrix LGT
@@ -28,22 +36,28 @@ namespace ManyBody
 variable {I : Type*} [Fintype I] [DecidableEq I]
   {H U : Matrix I I ℂ} {E : I → ℝ} {e : ℝ}
 
-/-- The columns of `U` are an orthonormal eigenbasis with real labels `E`. -/
+/-- The columns of `U` are an orthonormal basis of eigenvectors of `H` with the real eigenvalues
+`E i`. -/
 structure SpectralLabels (H U : Matrix I I ℂ) (E : I → ℝ) : Prop where
+  /-- `U` is unitary. -/
   unitary : U ∈ unitaryGroup I ℂ
+  /-- `H U = U diag(E)`. -/
   eigen : H * U = U * diagonal (fun i ↦ (E i : ℂ))
 
 namespace SpectralLabels
 
+/-- `H = U diag(E) Uᴴ`. -/
 theorem reconstruct (h : SpectralLabels H U E) :
     H = U * diagonal (fun i ↦ (E i : ℂ)) * Uᴴ := by
   rw [← h.eigen, Matrix.mul_assoc, show U * Uᴴ = 1 from h.unitary.2, Matrix.mul_one]
 
+/-- `Uᴴ H = diag(E) Uᴴ`. -/
 theorem analysis (h : SpectralLabels H U E) :
     Uᴴ * H = diagonal (fun i ↦ (E i : ℂ)) * Uᴴ := by
   rw [h.reconstruct, ← Matrix.mul_assoc, ← Matrix.mul_assoc, show Uᴴ * U = 1 from h.unitary.1,
     Matrix.one_mul]
 
+/-- `H x = e x` if and only if `E i = e` for every `i` with `(Uᴴ x) i ≠ 0`. -/
 theorem mem_iff (h : SpectralLabels H U E) {x : EuclideanSpace ℂ I} :
     x ∈ groundSpace H e ↔ ∀ i, (Uᴴ *ᵥ x.ofLp) i ≠ 0 → E i = e := by
   rw [mem_groundSpace_iff_mulVec]
@@ -59,10 +73,13 @@ theorem mem_iff (h : SpectralLabels H U E) {x : EuclideanSpace ℂ I} :
       · rw [hi, mul_zero, mul_zero]
       · rw [he hi]⟩
 
+/-- `U a` is an eigenvector of `H` with the eigenvalue `e`, or zero, if and only if `E i = e` for
+every `i` with `a i ≠ 0`. -/
 theorem synthesize_iff (h : SpectralLabels H U E) (a : I → ℂ) :
     WithLp.toLp 2 (U *ᵥ a) ∈ groundSpace H e ↔ ∀ i, a i ≠ 0 → E i = e := by
   rw [h.mem_iff, WithLp.ofLp_toLp, mulVec_mulVec, show Uᴴ * U = 1 from h.unitary.1, one_mulVec]
 
+/-- Every eigenvalue `e` of `H` is one of the `E i`. -/
 theorem exists_label (h : SpectralLabels H U E) {x : EuclideanSpace ℂ I}
     (hx : x ∈ groundSpace H e) (hn : x ≠ 0) : ∃ i, E i = e := by
   by_contra! he
@@ -73,6 +90,8 @@ theorem exists_label (h : SpectralLabels H U E) {x : EuclideanSpace ℂ I}
   have h' := congrArg U.mulVec hz
   rwa [mulVec_mulVec, show U * Uᴴ = 1 from h.unitary.2, one_mulVec, mulVec_zero] at h'
 
+/-- `x` lies in the span of the eigenvectors with eigenvalues in `S` if and only if `E i ∈ S` for
+every `i` with `(Uᴴ x) i ≠ 0`. -/
 theorem spectral_iff (h : SpectralLabels H U E) (S : Set ℝ) {x : EuclideanSpace ℂ I} :
     x ∈ spectralSubspace (toEuclideanLin H) S ↔ ∀ i, (Uᴴ *ᵥ x.ofLp) i ≠ 0 → E i ∈ S := by
   constructor
@@ -101,13 +120,16 @@ theorem spectral_iff (h : SpectralLabels H U E) (S : Set ℝ) {x : EuclideanSpac
     by_contra hne
     exact hj (Pi.single_eq_of_ne (ne_of_apply_ne E hne) _)
 
-/-- Analysis in just the coordinates with energies in a given set. -/
+/-- The linear map `x ↦ ((Uᴴ x) i)`, `E i ∈ S`, on the span of the eigenvectors with eigenvalues in
+`S`. -/
 def restrict (H U : Matrix I I ℂ) (E : I → ℝ) (S : Set ℝ) :
     spectralSubspace (toEuclideanLin H) S →ₗ[ℂ] ({i // E i ∈ S} → ℂ) where
   toFun x i := (Uᴴ *ᵥ x.val.ofLp) i
   map_add' x y := by ext i; simp [mulVec_add]
   map_smul' a x := by ext i; simp [mulVec_smul]
 
+/-- The coordinates `(Uᴴ x) i` with `E i ∈ S` identify the span of the eigenvectors with eigenvalues
+in `S` with the functions on `{i | E i ∈ S}`. -/
 theorem restrict_bijective (h : SpectralLabels H U E) (S : Set ℝ) :
     Function.Bijective (restrict H U E S) := by
   constructor
@@ -134,12 +156,14 @@ theorem restrict_bijective (h : SpectralLabels H U E) (S : Set ℝ) :
     rw [mulVec_mulVec, show Uᴴ * U = 1 from h.unitary.1, one_mulVec]
     simp [b, i.property]
 
+/-- The span of the eigenvectors with eigenvalues in `S` has the dimension `|{i | E i ∈ S}|`. -/
 theorem spectral_dimension (h : SpectralLabels H U E) (S : Set ℝ) :
     Module.finrank ℂ (spectralSubspace (toEuclideanLin H) S) = Nat.card {i // E i ∈ S} := by
   classical
   rw [(LinearEquiv.ofBijective _ (h.restrict_bijective S)).finrank_eq, Module.finrank_pi,
     Nat.card_eq_fintype_card]
 
+/-- The multiplicity of the eigenvalue `e` of `H` is the number of the `i` with `E i = e`. -/
 theorem multiplicity (h : SpectralLabels H U E) (e : ℝ) :
     Module.finrank ℂ (groundSpace H e) = Nat.card {i // E i = e} := by
   have he : spectralSubspace (toEuclideanLin H) {e} = groundSpace H e := by
@@ -149,6 +173,7 @@ theorem multiplicity (h : SpectralLabels H U E) (e : ℝ) :
   rw [← he, h.spectral_dimension]
   rfl
 
+/-- `e^{t H} = U diag(e^{t E}) Uᴴ` for every complex number `t`. -/
 theorem exp (h : SpectralLabels H U E) (t : ℂ) :
     NormedSpace.exp (t • H) = U * diagonal (fun i ↦ Complex.exp (t * E i)) * Uᴴ := by
   let u : (Matrix I I ℂ)ˣ := ⟨U, Uᴴ, h.unitary.2, h.unitary.1⟩
@@ -158,6 +183,7 @@ theorem exp (h : SpectralLabels H U E) (t : ℂ) :
   rw [he, Matrix.exp_units_conj u, Matrix.exp_diagonal, Pi.exp_def, Complex.exp_eq_exp_ℂ]
   rfl
 
+/-- `tr e^{t H} = ∑ i, e^{t E i}` for every complex number `t`. -/
 theorem trace_exp (h : SpectralLabels H U E) (t : ℂ) :
     (NormedSpace.exp (t • H)).trace = ∑ i, Complex.exp (t * E i) := by
   rw [h.exp, trace_mul_cycle, show Uᴴ * U = 1 from h.unitary.1, Matrix.one_mul, trace_diagonal]

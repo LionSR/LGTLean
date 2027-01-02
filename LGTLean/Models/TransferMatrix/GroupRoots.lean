@@ -10,9 +10,17 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 /-!
 # Roots of special unitary matrices near the identity
 
-A special unitary matrix `U` near the identity is the `m`-th power of a special unitary matrix at
-distance at most `(π / 2) ‖U - 1‖ / m` from the identity, in the Frobenius norm
-(`LGT.TransferMatrix.exists_pow_eq`).
+Let `U ∈ SU(N)` with `N ‖U - 1‖ < 4` in the Frobenius norm, and let `m ≥ 1`. This file proves that
+there is `W ∈ SU(N)` with `W^m = U` and `‖W - 1‖ ≤ (π/2) ‖U - 1‖ / m`.
+
+*Idea of the proof.* Diagonalize `U` with eigenvalues `e^{i x_j}`, `|x_j| ≤ π`, and let `W` have
+the same eigenvectors and the eigenvalues `e^{i x_j / m}`. Since `|x| ≤ (π/2) |e^{i x} - 1|`, the
+sum of the `x_j` has absolute value at most `(π/2) N ‖U - 1‖ < 2π`. It is a multiple of `2π`
+because `det U = 1`, so it vanishes, and `det W = 1`.
+
+## Main results
+
+* `LGT.TransferMatrix.exists_pow_eq`
 -/
 
 open Matrix
@@ -26,11 +34,12 @@ open Orbifold
 
 variable {n : Type*} [Fintype n] [DecidableEq n]
 
+/-- `|e^{i x} - 1| ≤ |x|` for real `x`. -/
 theorem norm_exp_mul_I_sub_one_le (x : ℝ) : ‖Complex.exp (x * Complex.I) - 1‖ ≤ |x| := by
   have h := Real.norm_exp_I_mul_ofReal_sub_one_le (x := x)
   rwa [mul_comm, Real.norm_eq_abs] at h
 
-/-- The angle of a unit complex number is at most `π / 2` times its distance from `1`. -/
+/-- `|x| ≤ (π/2) |e^{i x} - 1|` for `|x| ≤ π`. -/
 theorem abs_le_norm_exp_sub_one {x : ℝ} (hx : |x| ≤ Real.pi) :
     |x| ≤ Real.pi / 2 * ‖Complex.exp (x * Complex.I) - 1‖ := by
   have h1 : ‖Complex.exp (x * Complex.I) - 1‖ = 2 * |Real.sin (x / 2)| := by
@@ -45,6 +54,7 @@ theorem abs_le_norm_exp_sub_one {x : ℝ} (hx : |x| ≤ Real.pi) :
     _ ≤ Real.pi * |Real.sin (x / 2)| := mul_le_mul_of_nonneg_left h2 hpi.le
     _ = _ := by ring
 
+/-- The squared Frobenius norm of a diagonal matrix is `∑_i |z_i|²`. -/
 theorem norm_diagonal_sq (z : n → ℂ) : ‖diagonal z‖ ^ 2 = ∑ i, ‖z i‖ ^ 2 := by
   rw [← inn_self, inn, diagonal_conjTranspose, diagonal_mul_diagonal, trace_diagonal,
     Complex.re_sum]
@@ -52,7 +62,8 @@ theorem norm_diagonal_sq (z : n → ℂ) : ‖diagonal z‖ ^ 2 = ∑ i, ‖z i�
   rw [Pi.star_apply, Complex.star_def, Complex.conj_mul']
   norm_cast
 
-/-- **Roots near the identity.** -/
+/-- **Roots near the identity.** If `U ∈ SU(N)` satisfies `N ‖U - 1‖ < 4` in the Frobenius norm,
+then for every `m ≥ 1` there is `W ∈ SU(N)` with `W^m = U` and `‖W - 1‖ ≤ (π/2) ‖U - 1‖ / m`. -/
 theorem exists_pow_eq (U : specialUnitaryGroup n ℂ)
     (hU : Fintype.card n * ‖(U : Matrix n n ℂ) - 1‖ < 4) {m : ℕ} (hm : 0 < m) :
     ∃ W : specialUnitaryGroup n ℂ, W ^ m = U ∧

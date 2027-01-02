@@ -31,8 +31,7 @@ values in `ℂ^q` is mapped to a plane wave by the symbol
 
 Characters are written additively, as in Mathlib: `-χ` is the momentum opposite to `χ`.
 
-Nothing in this file mentions gauge theory or fermions. It belongs in QICLean, next to the
-discrete Fourier transform, and is here until its interface is settled.
+Nothing in this file mentions gauge theory or fermions.
 
 Source: the discrete Fourier transform that block-diagonalizes the covariance matrices of
 translation-invariant states in Zohar, Burrello, Wahl and Cirac, arXiv:1507.08837, `U1PEPS.tex`,

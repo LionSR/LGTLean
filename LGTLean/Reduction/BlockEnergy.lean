@@ -33,8 +33,6 @@ These are the subadditivity and superadditivity from which the energy density in
 obtained; for a sequence of real numbers with these properties the limit is
 `LGT.FluxTail.exists_tendsto_div_pow`.
 
-The statements mention no gauge theory; the file moves to QICLean with `LGT.FluxTail`.
-
 ## Main definitions
 
 * `LGT.FluxTail.IsFluxSystem` — the Hamiltonians considered.

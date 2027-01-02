@@ -7,14 +7,31 @@ import LGTLean.Net.CommutingLayers
 import LGTLean.Net.SpectralFlow.Causality
 
 /-!
-# Propagation through layers of commuting gates
+# Circuits whose layers consist of commuting gates
 
-One layer enlarges the support of an observable by at most one cell diameter.
-An arbitrary number of gates may overlap within a layer. Gates meeting
-the original support may be moved to one side by commutation, so the other
-gates drop out of the conjugation.
+`g : Geometry V D m` is a pseudodistance `g.dist` with natural values on the finite set `V` of
+sites, such that every closed ball of radius `r` has at most `D (1 + r) ^ m` points. Let the cells
+of a circuit geometry `Γ` have diameter at most `s` (`CellDiameterLE g Γ s`). A commuting layer
+(`CommutingLayer Γ X l`) is a list of pairwise commuting unitaries, each supported in a cell. The
+cells may overlap.
 
-This belongs with the circuit geometry of QICLean.
+Conjugation by one such layer enlarges the support of an operator by at most the distance `s`: the
+gates that do not meet the support commute with the operator and can be moved to one side, where
+they cancel. Hence a product of `t` commuting layers has the causal radius `t s`
+(`HasCausalRadius`). `ClustersAt g x d η` means `|⟨x, A B x⟩ - ⟨x, A x⟩ ⟨x, B x⟩| ≤ η` for all
+contractions `A`, `B` supported in regions at distance more than `d`. If a unit vector is obtained
+from a product vector by `t` commuting layers, then it satisfies `ClustersAt g z (2 t s) 0`.
+
+## Main definitions
+
+* `ManyBody.SpectralFlow.PreparedByCommutingLayers`: vectors obtained from a product vector by a
+  given number of commuting layers.
+
+## Main results
+
+* `ManyBody.SpectralFlow.causalRadius_layer`, `ManyBody.SpectralFlow.causalRadius_layers`: the
+  causal radius.
+* `ManyBody.SpectralFlow.PreparedByCommutingLayers.clustersAt`: exact clustering.
 -/
 
 open Matrix Finset QuantumCircuit.UnitaryCircuit
@@ -30,6 +47,7 @@ variable {V : Type} [Fintype V] [DecidableEq V] {X : V → Type}
 
 local notation "𝓜" => Matrix (Config X) (Config X) ℂ
 
+/-- The identity has the causal radius zero. -/
 theorem HasCausalRadius.one (X : V → Type) [∀ v, Fintype (X v)] [∀ v, DecidableEq (X v)]
     (g : Geometry V D m) : HasCausalRadius X g 0 1 := by
   intro S A hA
@@ -37,6 +55,7 @@ theorem HasCausalRadius.one (X : V → Type) [∀ v, Fintype (X v)] [∀ v, Deci
   refine supportedOperators_mono (fun v hv ↦ mem_biUnion.mpr ⟨v, hv, g.mem_ball.mpr ?_⟩) hA
   exact (g.refl v).le
 
+/-- The causal radius of a product is at most the sum of the causal radii of the factors. -/
 theorem HasCausalRadius.mul {U W : 𝓜} (hU : HasCausalRadius X g r U)
     (hW : HasCausalRadius X g s W) : HasCausalRadius X g (r + s) (U * W) := by
   intro S A hA
@@ -50,7 +69,8 @@ theorem HasCausalRadius.mul {U W : 𝓜} (hU : HasCausalRadius X g r U)
   exact mem_biUnion.mpr ⟨k, hk, g.mem_ball.mpr ((g.triangle k j i).trans
     (Nat.add_le_add (g.mem_ball.mp hkj) (g.mem_ball.mp hji)))⟩
 
-/-- Commutation suffices even for gates whose cells meet. -/
+/-- If the cells have diameter at most `s`, the product of a layer of commuting gates has the causal
+radius `s`. -/
 theorem causalRadius_layer (hd : CellDiameterLE g Γ s)
     {l : List 𝓜} (hl : CommutingLayer Γ X l) : HasCausalRadius X g s l.prod := by
   intro S A hA
@@ -77,8 +97,8 @@ theorem causalRadius_layer (hd : CellDiameterLE g Γ s)
       rw [(Commute.list_prod_right l U hc).eq, star_mul]
       simpa only [mul_assoc] using mul_mem (mul_mem (star_mem hm) hh) hm
 
-/-- A circuit of depth `ls.length` has radius at most the sum of the
-diameters of its layers. Here `s` bounds all the diameters. -/
+/-- If the cells have diameter at most `s`, the product of `t` commuting layers is unitary with the
+causal radius `t s`. -/
 theorem causalRadius_layers (hd : CellDiameterLE g Γ s)
     {ls : List (List 𝓜)} (hl : ∀ l ∈ ls, CommutingLayer Γ X l) :
     (ls.map List.prod).prod ∈ unitary _ ∧
@@ -95,16 +115,17 @@ theorem causalRadius_layers (hd : CellDiameterLE g Γ s)
       (fun _ _ h1 h2 ↦ mul_mem h1 h2) (one_mem _) fun U hU ↦ (h.2 U hU).1) hu,
       (causalRadius_layer hd h).mul hc⟩
 
-/-- Preparation from a unit product input by a sequence of commuting layers.
-The rightmost layer in the matrix product acts first. -/
+/-- The vector `z` is obtained from a product vector of norm one by the product of `t` commuting
+layers. The rightmost factor of the product acts first. -/
 def PreparedByCommutingLayers (Γ : QuantumCircuit.Geometry V) (t : ℕ)
     (z : EuclideanSpace ℂ (Config X)) : Prop :=
   ∃ (ls : List (List 𝓜)) (x : EuclideanSpace ℂ (Config X)) (v : (i : V) → X i → ℂ),
     ls.length = t ∧ (∀ l ∈ ls, CommutingLayer Γ X l) ∧ ‖x‖ = 1 ∧
     x.ofLp = QuantumCircuit.productVector v ∧ z = toEuclideanLin (ls.map List.prod).prod x
 
-/-- All pairs of regions more than twice the circuit radius apart have
-factorizing correlations in the joint output. -/
+/-- Let the cells have diameter at most `s`, and let `z` be obtained from a unit product vector by
+`r` commuting layers. Then `‖z‖ = 1`, and the connected correlations of `z` beyond distance `2 r s`
+vanish. -/
 theorem PreparedByCommutingLayers.clustersAt {z : EuclideanSpace ℂ (Config X)}
     (hp : PreparedByCommutingLayers (X := X) Γ r z) (hd : CellDiameterLE g Γ s) :
     ‖z‖ = 1 ∧ ClustersAt (X := X) g z (2 * (r * s)) 0 := by

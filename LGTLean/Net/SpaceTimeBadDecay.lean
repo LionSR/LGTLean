@@ -18,9 +18,6 @@ torus.
 (`LGT.SpaceTime.badProb_le_of_torus`), which gives a small number at one distance. In the rest this
 number gives exponential decay (`LGT.BadChains.exists_farProb_decay_of_half`). The hypothesis is
 used at two values of `ε` only, on one torus for each.
-
-This file mentions no gauge theory. It moves to QICLean together with
-`LGTLean/Net/SpaceTimeTorus.lean`.
 -/
 
 open Finset Filter LGT.HomogeneousClusters LGT.BadChains LGT.DecisionTree LGT.RandomCluster

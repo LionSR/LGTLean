@@ -23,8 +23,6 @@ group (`LGT.exists_isFixedEigenbasis`).
 
 The exponential of a sum of operators of single sites is a product
 (`LGT.exp_sum_oneSite`).
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open ManyBody Matrix Finset

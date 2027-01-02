@@ -17,8 +17,7 @@ This is the algebraic part of the screening question in arXiv:1701.06941, §4.2,
 lines 1757–1768. That discussion asks for a mechanism for larger odd groups and does
 not state the identity below.
 
-The argument uses `Matrix.detTensor`. It belongs with the determinant tensor when
-`Rep.SpecialUnitaryInvariants` moves to QICLean.
+The argument uses `Matrix.detTensor`.
 -/
 
 open Matrix Equiv

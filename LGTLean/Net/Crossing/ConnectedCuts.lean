@@ -7,13 +7,26 @@ import LGTLean.Net.Crossing.Coloring
 import LGTLean.Net.Crossing.JoinCost
 
 /-!
-# Many simultaneous separated pairs across a product cut
+# A product cut separating many pairs of sites
 
-For the actual path through an adaptive circuit, separate sites
-according to a two-coloring which is constant on every gate that
-occurred. The pair tests can be chosen independently of the circuit.
+Let `c` be an adaptive circuit on the finite set of sites `V` and `z` one of its branches, a
+sequence of outcomes. Let `m` be the sum of `|b| - 1` over the cells `b` used in the branch
+(`QuantumCircuit.Cut.work (QuantumCircuit.Cut.joinCost Γ) c z`). Let `a i`, `i ∈ ι`, be pairs of
+sites that connect `V`: a function `V → Bool` constant on each pair is constant. Then there are a
+set of sites `D` and a set `S` of indices with
 
-This belongs with the circuit model in QICLean.
+    |V| ≤ m + 1 + |S|
+
+such that `D` separates the two sites of `a i` for each `i ∈ S`, and the output of the branch on
+any product input is a product between `D` and the other sites. The pairs need have no relation to
+the circuit.
+
+The set `D` is one color class of a two-coloring constant on every cell of the branch, obtained
+from `QuantumCircuit.Cut.many_disagreements`.
+
+## Main results
+
+* `QuantumCircuit.Cut.product_cut`.
 -/
 
 open Finset Matrix ManyBody
@@ -25,7 +38,11 @@ namespace QuantumCircuit.Cut
 variable {V : Type} [Fintype V] [DecidableEq V] {D S : Finset V} {X Y Z : V → Type}
   {Γ : Geometry V} {G : Finset V → (V → Type) → (V → Type) → Type 1} [GateFamily G]
 
-/-- Separate many comparisons at once while keeping a product across the cut. -/
+/-- Let the pairs `a i` connect `V`. For every branch `z` of a circuit there are a set `D` of
+sites and a set `S` of indices with `|V| ≤ work (joinCost Γ) c z + 1 + |S|` such that `D` contains
+exactly one site of each pair `a i`, `i ∈ S`, and every multiple of the output of the branch on a
+product input factors across `D`. Here `D` and `S` do not depend on the input or on the matrices
+of the gates. -/
 theorem product_cut {ι : Type*} (o : V) (a : ι → V × V)
     (ha : ∀ p : V → Bool, (∀ i, p (a i).1 = p (a i).2) → ∀ v, p v = p o)
     (c : Circuit Γ G X Z) (z : c.Index) :

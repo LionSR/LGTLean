@@ -6,12 +6,24 @@ Authors: LGTLean contributors
 import LGTLean.Reduction.BlochMeasureLimit
 
 /-!
-# Recurrence of a finite energy list
+# The trace of the evolution for a finite list of energies
 
-A finite trace is a sum of phases that simultaneously return
-arbitrarily close to one. If the weighted lists have a limiting
-energy measure, the same traces at a fixed time converge to its
-characteristic function.
+For a finite list `E` of real numbers and a weight `w ≥ 0` let `f(t) = w ∑_j e^{i t E j}`. The
+phases return simultaneously close to one at arbitrarily late times, so
+`limsup_{t → ∞} |f(t)| = w m`, with `m` the number of entries. If weighted lists converge to a
+finite measure `ν` (`IsEnergyMeasureLimit`, `LGTLean/Reduction/BlochMeasureLimit.lean`), then at
+each fixed `t` the functions converge to the characteristic function of `ν`. If the limit superior
+of its modulus is smaller than the numbers `w m` of all lists by a fixed amount, the convergence is
+not uniform in `t`.
+
+## Main definitions
+
+* `LGT.finiteBandTrace`.
+
+## Main results
+
+* `LGT.limsup_norm_finiteBandTrace`, `LGT.IsEnergyMeasureLimit.tendsto_trace`,
+  `LGT.frequently_lt_norm_sub_charFun`.
 -/
 
 open Filter MeasureTheory Topology
@@ -20,11 +32,11 @@ noncomputable section
 
 namespace LGT
 
-/-- Each entry of the list contributes its phase with weight `w`. -/
+/-- The function `t ↦ w ∑_j e^{i t E j}` of a finite list `E` of energies. -/
 def finiteBandTrace {m : ℕ} (w : ℝ) (E : Fin m → ℝ) (t : ℝ) : ℂ :=
   w • ∑ j, Complex.exp (t * E j * Complex.I)
 
-/-- The late-time limit superior at fixed volume is the full weight. -/
+/-- For a list of `m` energies and `w ≥ 0`, `limsup_{t → ∞} |w ∑_j e^{i t E j}| = w m`. -/
 theorem limsup_norm_finiteBandTrace {m : ℕ} {w : ℝ} (hw : 0 ≤ w) (E : Fin m → ℝ) :
     limsup (fun t ↦ ‖finiteBandTrace w E t‖) atTop = w * m := by
   have hb (t) : ‖finiteBandTrace w E t‖ ≤ w * m := by
@@ -46,7 +58,8 @@ theorem limsup_norm_finiteBandTrace {m : ℕ} {w : ℝ} (hw : 0 ≤ w) (E : Fin 
   have hv := le_of_tendsto ht.norm ((tendsto_natCast_atTop_atTop.comp hr).eventually hc)
   simpa [norm_smul, Real.norm_eq_abs, abs_of_nonneg hw] using hv
 
-/-- Convergence at every fixed time. -/
+/-- If the weighted lists converge to the measure `ν`, then at every fixed `t` their traces converge
+to the characteristic function `∫ e^{itz} dν(z)`. -/
 theorem IsEnergyMeasureLimit.tendsto_trace {m : ℕ → ℕ} {w : ℕ → ℝ} {E : ∀ i, Fin (m i) → ℝ}
     {ν : Measure ℝ} [IsFiniteMeasure ν] (h : IsEnergyMeasureLimit w E ν) (t : ℝ) :
     Tendsto (fun i ↦ finiteBandTrace (w i) (E i) t) atTop (𝓝 (charFun ν t)) := by
@@ -67,9 +80,8 @@ theorem IsEnergyMeasureLimit.tendsto_trace {m : ℕ → ℕ} {w : ℕ → ℝ} {
   simpa only [Complex.reCLM_apply, Complex.imCLM_apply, Complex.re_add_im]
     using hre.ofReal.add (him.ofReal.mul_const Complex.I)
 
-/-- If the limiting recurring weight is smaller, the finite
-trace and the limiting trace differ by more than any prescribed
-amount below the deficit at arbitrarily late times. -/
+/-- If `limsup |T t| = a` and `limsup |∫ e^{itz} dν(z)| = b` with `b + d < a`, then the two
+functions differ by more than `d` at arbitrarily late times. -/
 theorem frequently_lt_norm_sub_charFun {ν : Measure ℝ} [IsFiniteMeasure ν]
     {T : ℝ → ℂ} {a b d : ℝ} (hT : limsup (fun t ↦ ‖T t‖) atTop = a)
     (hν : limsup (fun t ↦ ‖charFun ν t‖) atTop = b) (hd : b + d < a) :

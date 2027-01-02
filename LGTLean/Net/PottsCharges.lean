@@ -17,8 +17,6 @@ For the weight `b^k`, `b ≥ 1`, `k` the number of the links with equal spins (`
   links at `x` does not contribute.
 * The probability that a link is ordered depends on its direction only
   (`LGT.Potts.sum_link_translate`).
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open Finset Function

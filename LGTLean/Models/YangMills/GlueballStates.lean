@@ -10,10 +10,25 @@ import LGTLean.Models.YangMills.OrientedGeometry
 /-!
 # The states of one plaquette on the torus
 
-In the setting of `LGT.YangMills.electric_levels_torus` the states `tr U_p 1` of the plaquettes, for
-one or both orientations, are an orthonormal basis of the gauge-invariant states with the electric
-energy `4 a c` (`LGT.YangMills.plaquetteState_basis`), if their number is right and the two
-orientations give orthogonal states.
+At strong coupling the lowest excited states of a lattice gauge theory on the torus `(ℤ/L)^D` are
+the states `tr U_p 1`, where `1` is the state without flux. Let `E²` have the value `c` on the
+defining representation `A` and its conjugate `A'`, and at least `c + g` on all other nontrivial
+representations. By `LGT.YangMills.electric_levels_torus` (`GlueballLevels.lean`) the electric
+energy `a ∑_e E_e²` has on the gauge-invariant states the levels `0`, then `4 a c`, with the
+multiplicity `|{plaquettes}| · |{A, A'}|`, and then at least `a (4 c + g)`.
+
+Here it is shown, for `L ≥ 5`, `a > 0` and `0 < g ≤ c`, that the states `tr U_p 1`, for one or both
+orientations, are an orthonormal basis of the level `4 a c`, if their number is this multiplicity,
+they have norm one, and the two orientations of one plaquette give orthogonal states.
+
+*Proof.* On the support of `tr U_p 1` exactly the links of `p` are excited, so that different
+plaquettes give orthogonal states. They span the level because their number is its dimension.
+
+## Main results
+
+* `LGT.YangMills.IsLinkBasis.loopOperator_orientedSteps`: a plaquette operator as a combination of
+  two self-adjoint magnetic operators.
+* `LGT.YangMills.plaquetteState_basis`: the basis of the level `4 a c`.
 -/
 
 open Finset Matrix ManyBody MeasureTheory LGT.CompactGroup LGT.FluxTail LGT.PatternGap
@@ -73,11 +88,14 @@ variable {ι : Type*} {d : ι → Type*} [∀ J, Fintype (d J)] [∀ J, Decidabl
   {b : Module.Basis (Σ J, d J × d J) ℂ (Space D₀)} {C : ι → ℝ} {o : Σ J, d J × d J} {c : ℝ}
 
 open Classical in
-/-- **The states `tr U_p 1` are an orthonormal basis of the unperturbed band.** In the setting of
-`LGT.YangMills.electric_levels_torus` let the defining representation have the least energy `c`, let
-`q ∈ Q` label the plaquettes at a point with an orientation, as many as there are pairs of
-directions and members of `{A, A'}`, let the states `tr U_p 1` have norm one, and let those of
-different orientations of one plaquette be orthogonal. -/
+/-- **The states `tr U_p 1` are an orthonormal basis of the lowest excited electric level.** On a
+torus of period `L ≥ 5` let the defining representation have the least nonzero energy `c`, let only
+the trivial representation, `A` and its conjugate `A'` have an energy below `c + g`, where
+`0 < g ≤ c`. Let `q ∈ Q` label plaquettes at a point with an orientation, as many as there are pairs
+of a plane and a member of `{A, A'}`, let the states `tr U_p 1` have norm one, and let those of
+different labels with the same plaquette be orthogonal. Then these states are gauge invariant,
+orthonormal, have the electric energy `4 a c`, are excited exactly on the links of the plaquette,
+and a gauge-invariant state of energy `4 a c` orthogonal to all of them is zero. -/
 theorem plaquetteState_basis {L D : ℕ} [NeZero L] (hL : 5 ≤ L) (hc : 0 < c) (hR : IsIrrepBasis R b)
     (hb : IsLinkBasis μ hD hU T b (fun x ↦ C x.1) o c) (hO : IsTrivialIrrep R o.1) {A A' : ι}
     (hA : IsConjugate R A A') {g : ℝ} (hg0 : 0 < g) (hg : g ≤ c)

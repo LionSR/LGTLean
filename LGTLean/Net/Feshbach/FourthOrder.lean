@@ -27,8 +27,6 @@ most the square of the residual over the gap; the part of the residual which is 
 `T - c` applied to `φ + ½ N φ`, and is removed by passing to `(1 - η (T - c)) (φ + ½ N φ)`.
 `P V P = 0` is no loss of generality: a nonzero `P V P` is part of `D` if it commutes with `H₀`.
 
-This file states no gauge theory, and belongs in QICLean.
-
 ## Main results
 
 * `LGT.Feshbach.abs_level_sub_level_fourthOrder_add_le` — the comparison.

@@ -7,11 +7,23 @@ import LGTLean.Reduction.BlochMinimum
 import LGTLean.Reduction.BlochMatrix
 
 /-!
-# A real band with a transitive symmetry on the internal states
+# The form of the Bloch matrices of a real hopping matrix with a transitive symmetry
 
-A permutation preserving the entries can send any internal index at the origin to any other
-one. Translation covariance and Hermiticity then give constant row and column sums. For a real
-matrix the Bloch form minus the energy of the constant state is a weighted sum of squares.
+Let `t` be a matrix indexed by `(ℤ/L)^D × Q` that is invariant under the translations of `(ℤ/L)^D`.
+Its Bloch matrix is the `Q × Q` matrix `blochMatrix t k`, with the entries
+`∑_z e^{-ik·z} t (z, q) (0, q')` at the momenta of the torus, those with `e^{i L k_μ} = 1`
+(`IsTorusMomentum L k`).
+
+Suppose that `t` is Hermitian and that for all `q`, `q'` some permutation of the indices that
+preserves the entries of `t` maps `(0, q)` to `(0, q')`. Then all rows and columns have the same sum
+`e` of the real parts. If the entries are real, the constant vector is an eigenvector of
+`blochMatrix t 0` with the eigenvalue `e`, and for the momentum `k` of a character `χ`
+
+    ⟪v, blochMatrix t k v⟫ = e ‖v‖² - (1/2) ∑_z ∑_{q,q'} t (z, q) (0, q') |v_q - χ(-z) v_{q'}|².
+
+## Main results
+
+* `LGT.exists_bloch_sum_eq`, `LGT.exists_bloch_form_eq`.
 -/
 
 open Matrix
@@ -23,7 +35,8 @@ namespace LGT
 variable {L D : ℕ} [NeZero L] {Q : Type*} [Fintype Q]
     {t : Matrix ((Fin D → ZMod L) × Q) ((Fin D → ZMod L) × Q) ℂ}
 
-/-- The real parts of the rows and columns have the same sum. -/
+/-- For a Hermitian translation invariant matrix with a transitive symmetry on the internal indices,
+there is a number `e` that is the sum of the real parts of every row and of every column. -/
 theorem exists_bloch_sum_eq (hherm : t.IsHermitian)
     (hshift : ∀ v x q y q', t (x + v, q) (y + v, q') = t (x, q) (y, q'))
     (htrans : ∀ q q', ∃ π : Equiv.Perm ((Fin D → ZMod L) × Q),
@@ -49,7 +62,10 @@ theorem exists_bloch_sum_eq (hherm : t.IsHermitian)
   rw [Equiv.neg_apply, ← h2, ← hherm.apply]
   exact Complex.conj_re _
 
-/-- Energy of the constant state and the exact sum of squares relative to it. -/
+/-- **The form as a sum of squares.** If the entries of `t` are real and all rows and columns have
+the sum `e`, the constant vector is an eigenvector of `blochMatrix t 0` with the eigenvalue `e`, and
+the form of `blochMatrix t k` is `e ‖v‖²` minus half the sum of
+`t (z, q) (0, q') |v_q - χ(-z) v_{q'}|²`. -/
 theorem exists_bloch_form_eq (him : ∀ i j, (t i j).im = 0)
     (hsum : ∃ e : ℝ, (∀ q, ∑ z, ∑ q', (t (z, q) (0, q')).re = e) ∧
       ∀ q', ∑ z, ∑ q, (t (z, q) (0, q')).re = e) :

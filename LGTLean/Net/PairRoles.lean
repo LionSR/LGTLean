@@ -6,12 +6,27 @@ Authors: LGTLean contributors
 import LGTLean.Net.PairCounts
 
 /-!
-# Seven ways to meet a directed pair
+# Counting points by their position relative to an ordered pair
 
-Relative to a fixed row, a column endpoint can be the row source, the
-row destination, or a different vertex. The two repeated singleton
-patterns are impossible. The refined counts require only the original
-vertex counts and the two row colours. This file belongs in QICLean.
+Fix an ordered pair `p` of distinct elements of `I` and a colouring `f : I → C`. A point `i ∈ I` is
+the source of `p`, its target, or neither of them; this is its role `ArrowPair.role p i`. For a
+second ordered pair `q` the roles of its source and target form one of seven patterns: of the nine
+pairs of roles, the two in which both points are the source of `p`, or both its target, cannot occur
+because the points of `q` are distinct.
+
+The number of points with a given colour and role depends only on the number of points of each
+colour (`vertexCount f`) and on the two colours of `p`. These counts are used to evaluate sums over
+the pairs `q` of functions that depend only on colours and roles.
+
+## Main definitions
+
+* `ManyBody.ArrowPair.role`, `ManyBody.ArrowPair.patterns`: the roles and the seven patterns.
+* `ManyBody.ArrowPair.roleCount`: the number of points with a colour and a role.
+
+## Main results
+
+* `ManyBody.ArrowPair.mem_patterns`: the roles of a second pair form one of the seven patterns.
+* `ManyBody.ArrowPair.vertexCount_role`: the formula for the counts.
 -/
 
 open Matrix Finset
@@ -24,7 +39,8 @@ variable {I C : Type*} [LinearOrder I]
 
 namespace ArrowPair
 
-/-- `none` for a fresh vertex, `some false` and `some true` for the two row endpoints. -/
+/-- The role of the point `i` relative to the ordered pair `p`: `some false` for the source,
+`some true` for the target, and `none` for any other point. -/
 def role (p : ArrowPair I) (i : I) : Option Bool :=
   if i = src p then some false else if i = dst p then some true else none
 
@@ -41,12 +57,16 @@ def role (p : ArrowPair I) (i : I) : Option Bool :=
   unfold role
   split_ifs <;> simp_all
 
-/-- Column patterns, ignoring the actual colours. -/
+/-- The pairs of roles that the source and the target of an ordered pair can have: all pairs except
+`(some false, some false)` and `(some true, some true)`. -/
 def patterns : Finset (Option Bool × Option Bool) :=
   univ.filter fun x ↦ x.1 = none ∨ x.1 ≠ x.2
 
+/-- There are seven patterns. -/
 theorem card_patterns : #patterns = 7 := by decide
 
+/-- The roles relative to `p` of the source and the target of any ordered pair `q` form one of the
+seven patterns. -/
 theorem mem_patterns (p q : ArrowPair I) : colors (role p) q ∈ patterns := by
   simp only [patterns, mem_filter, mem_univ, true_and, colors]
   by_cases h : role p (src q) = none
@@ -61,7 +81,8 @@ theorem mem_patterns (p q : ArrowPair I) : colors (role p) q ∈ patterns := by
 
 variable [DecidableEq C]
 
-/-- Refine a histogram using the colours of the row. -/
+/-- The number of points with the colour and role `a`, as a function of the number `n` of points of
+each colour and of the colours `k` of the source and the target. -/
 def roleCount (n : C → ℕ) (k : C × C) (a : C × Option Bool) : ℕ :=
   match a.2 with
   | some false => if k.1 = a.1 then 1 else 0
@@ -74,14 +95,16 @@ private theorem erase_count (s : Finset I) (x : I) :
   next h => exact card_erase_of_mem h
   next h => rw [erase_eq_of_notMem h, Nat.sub_zero]
 
+/-- For a colouring `f` and an ordered pair `p`, the number of points with each colour and role is
+`roleCount` of the numbers of points of each colour and the colours of `p`. -/
 theorem vertexCount_role [Fintype I] (f : I → C) (p : ArrowPair I) :
     vertexCount (fun i ↦ (f i, role p i)) =
       roleCount (vertexCount f) (colors f p) := by
-  funext ⟨a,t⟩
+  funext ⟨a, t⟩
   let s := univ.filter (fun i ↦ f i = a)
   cases t with
   | none =>
-    have he : univ.filter (fun i ↦ (f i, role p i) = (a,none)) =
+    have he : univ.filter (fun i ↦ (f i, role p i) = (a, none)) =
         (s.erase (src p)).erase (dst p) := by
       ext
       simp [s]

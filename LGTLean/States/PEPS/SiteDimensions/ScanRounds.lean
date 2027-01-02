@@ -20,10 +20,6 @@ the scan runs over the constraints near a set, the energy contains all terms.
   `CollarScan.chargeScanRound_energySum`: the fields of the rounds in terms of the transport data.
 * `CollarScan.fillScanRound_eq_actual`, `CollarScan.chargeScanRound_eq_actual`,
   `CollarScan.chargeEntropyDefect_eq_actual`: for `ι = I` they are the definitions of TNLean.
-
-The file belongs in TNLean, where the definitions of
-`TNLean/PEPS/AreaLaw/Scanner/Rounds/ActualScanMeasures.lean` and `ActualEntropySampling.lean` can
-take `ι` in place of `I`; the proofs are those of TNLean.
 -/
 
 open scoped Matrix.Norms.L2Operator BigOperators Matrix

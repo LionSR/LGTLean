@@ -6,12 +6,33 @@ Authors: LGTLean contributors
 import LGTLean.Models.YangMills.ExteriorFlux.Characters
 
 /-!
-# A transverse cut through an electric string
+# The electric energy of the links through a cut
 
-At fixed total character the excess electric energy controls the number
-of nonminimal labels and the splitting of the flux across the cut. The
-cut is a finite list of representations. No extension across the lattice
-is assumed. The units are those of arXiv:hep-lat/0107007v2, (56)–(59).
+*Setting.* The irreducible representations `J` of `SU(N)` have the quadratic Casimir `C J` and the
+residue `q J ∈ ℤ/N` by which the centre acts. In the class of a residue `x` there is a unique
+representation `A x` of least Casimir, the exterior power of degree `k`, `0 ≤ k < N` the
+representative of `x`, with the Casimir `fluxCost x = (N + 1) k (N - k) / (2 N)`. These facts, with
+a gap to the other representations of the class, are collected in `IsFluxMinimum C q A`
+(`Characters.lean`).
+
+A cut is here a finite set `s` of links with representations `J e` whose residues have the sum `x`;
+no extension to the lattice is assumed. Its energy `∑_{e ∈ s} C (J e)` is at least `fluxCost x`. Let
+`splittingGap x` be the distance from `fluxCost x` to the least energy of two or more nonzero
+residues of sum `x` (`Realization/ExteriorFlux/Splitting.lean`), and let `linkPrice N` be
+`(N + 1) / N` for `N ≠ 2` and `3/4` for `N = 2`.
+
+* If the energy is below `fluxCost x + splittingGap x`, then for `x ≠ 0` one link has the
+  representation `A x` and all others the trivial one; for `x = 0` all are trivial.
+* For `N ≥ 2` the energy is at least `fluxCost x + linkPrice N · (n - 1)`, where `n` is the number
+  of nontrivial representations and `n - 1` is replaced by `n` if `x = 0`.
+
+The units are those of arXiv:hep-lat/0107007v2, (56)–(59).
+
+## Main results
+
+* `LGT.RepFunctions.IsFluxMinimum.one_link`, `LGT.RepFunctions.IsFluxMinimum.neutral`: the first
+  statement.
+* `LGT.RepFunctions.IsFluxMinimum.count`: the second statement.
 -/
 
 open Finset
@@ -22,6 +43,7 @@ namespace LGT.RepFunctions
 variable {N : ℕ} [NeZero N] {ι E : Type*}
   {C : ι → ℝ} {q : ι → ZMod N} {A : ZMod N → ι}
 
+/-- The least Casimir of a nonzero residue is positive. -/
 theorem fluxCost_pos {x : ZMod N} (hx : x ≠ 0) : 0 < fluxCost x := by
   have h : (0 : ℝ) < x.val := by
     exact_mod_cast Nat.pos_of_ne_zero (mt (ZMod.val_eq_zero x).mp hx)
@@ -34,6 +56,7 @@ theorem fluxCost_nonneg (x : ZMod N) : 0 ≤ fluxCost x := by
   · rw [hx, fluxCost_zero]
   exact (fluxCost_pos hx).le
 
+/-- Opposite residues have the same least Casimir, that of conjugate representations. -/
 theorem fluxCost_neg (x : ZMod N) : fluxCost (-x) = fluxCost x := by
   by_cases hx : x = 0
   · simp [hx]
@@ -48,6 +71,7 @@ variable (h : IsFluxMinimum C q A)
 include h
 
 omit [NeZero N] in
+/-- The Casimir of a representation is at least the minimum of its residue class. -/
 theorem le (J : ι) : fluxCost (q J) ≤ C J := by
   by_cases hj : J = A (q J)
   · exact (h.minimum (q J)).symm.le.trans (congrArg C hj).symm.le
@@ -55,12 +79,16 @@ theorem le (J : ι) : fluxCost (q J) ≤ C J := by
 
 theorem nonneg (J : ι) : 0 ≤ C J := (fluxCost_nonneg _).trans (h.le J)
 
+/-- The energy of a family of representations is at least the least Casimir of the sum of their
+residues. -/
 theorem le_sum (s : Finset E) (J : E → ι) :
     fluxCost (∑ e ∈ s, q (J e)) ≤ ∑ e ∈ s, C (J e) :=
   (fluxCost_sum_le s (fun e ↦ q (J e))).trans (sum_le_sum fun _ _ ↦ h.le _)
 
+/-- The representation of least Casimir with the residue zero has the Casimir zero. -/
 theorem zero : C (A 0) = 0 := (h.minimum _).trans (fluxCost_zero N)
 
+/-- Only the trivial representation has the Casimir zero. -/
 theorem zero_iff {J : ι} : C J = 0 ↔ J = A 0 := by
   refine ⟨fun hj ↦ ?_, fun hJ ↦ hJ ▸ h.zero⟩
   have hq : q J = 0 := by
@@ -72,8 +100,9 @@ theorem zero_iff {J : ι} : C J = 0 ↔ J = A 0 := by
     by exact_mod_cast exteriorSeparation_ge_two (q J).val_lt
   linarith only [hv, hs, hj, fluxCost_nonneg (q J)]
 
-/-- Below the splitting threshold, every label is minimal at its own
-residue and at most one residue is nonzero. -/
+/-- Let the residues of the representations on `s` have the sum `x` and let the energy be below
+`fluxCost x + splittingGap x`. Then every representation is the one of least Casimir in its class,
+and at most one of them has a nonzero residue. -/
 theorem labels_below_gap {s : Finset E} {J : E → ι} {x : ZMod N}
     (hs : ∑ e ∈ s, q (J e) = x)
     (hc : ∑ e ∈ s, C (J e) < fluxCost x + splittingGap x) :
@@ -106,8 +135,9 @@ theorem labels_below_gap {s : Finset E} {J : E → ι} {x : ZMod N}
     rw [hs] at hd
     exact hc.not_ge (hd.trans (sum_le_sum fun _ _ ↦ h.le _))
 
-/-- Below the splitting threshold a single exterior label carries
-the nonzero flux, independently of the size of the cut. -/
+/-- If the residues have the sum `x ≠ 0` and the energy is below `fluxCost x + splittingGap x`, then
+one link has the representation `A x` and all other links have the trivial representation, for any
+number of links. -/
 theorem one_link {s : Finset E} {J : E → ι} {x : ZMod N}
     (hs : ∑ e ∈ s, q (J e) = x) (hx : x ≠ 0)
     (hc : ∑ e ∈ s, C (J e) < fluxCost x + splittingGap x) :
@@ -119,8 +149,8 @@ theorem one_link {s : Finset E} {J : E → ι} {x : ZMod N}
   rw [sum_eq_single_of_mem e he hz] at hs
   exact ⟨e, he, by rw [hl e he, hs], fun i hi hne ↦ by rw [hl i hi, hz i hi hne]⟩
 
-/-- A neutral cut below threshold is empty, even if a link could
-carry a nontrivial representation with trivial central action. -/
+/-- If the residues have the sum zero and the energy is below `splittingGap 0`, then all
+representations are trivial, including those on which the centre acts trivially. -/
 theorem neutral {s : Finset E} {J : E → ι} (hs : ∑ e ∈ s, q (J e) = 0)
     (hc : ∑ e ∈ s, C (J e) < splittingGap (0 : ZMod N)) :
     ∀ e ∈ s, J e = A 0 := by
@@ -134,8 +164,9 @@ theorem neutral {s : Finset E} {J : E → ι} (hs : ∑ e ∈ s, q (J e) = 0)
   rw [sum_eq_single_of_mem e he hz] at hs
   contradiction
 
-/-- The order-independent estimate for all cuts, including neutral cuts.
-An occupied label here means any label other than the vacuum. -/
+/-- For `N ≥ 2` and residues of sum `x` the energy is at least `fluxCost x + linkPrice N · (n - 1)`,
+and at least `linkPrice N · n` if `x = 0`, where `n` is the number of links with a nontrivial
+representation. -/
 theorem count [DecidableEq ι] (hN : 2 ≤ N) (s : Finset E) (J : E → ι) {x : ZMod N}
     (hs : ∑ e ∈ s, q (J e) = x) :
     fluxCost x + linkPrice N * ((s.filter fun e ↦ J e ≠ A 0).card -

@@ -7,11 +7,28 @@ import LGTLean.Net.Pentadiagonal.Elimination
 import LGTLean.Net.Pentadiagonal.Increasing
 
 /-!
-# A zero difference in the increasing interval
+# Increasing solutions are strictly increasing
 
-Two successive rows at a zero of a first difference give inequalities for the
-companion sequence. We also obtain inequalities in the opposite direction
-from the preceding two rows.
+Let `x`, `y` satisfy the coupled five-diagonal equations with coefficients `X`, `Y`, coupling
+`μ > 0` and deformation parameter `θ ∈ [0, 1]` in the rows `0, …, n - 1` (`PartialSolution`).
+Suppose that both are increasing in the weak sense of `Rising n k` (`2 |x i| ≤ x k` for `i < k`, and
+`x` does not decrease from `k` to `n`), with the same value `x k = y k > 0` at the position `k ≥ 0`.
+Suppose also that the coefficients satisfy the inequalities `Bounds n μ k X Y` and, if `k ≠ 0`, that
+the diagonal entry of `X` in row `k` is smaller than `μ / 12`. Then `x (i+1) > x i` for `k ≤ i < n`
+(`strict_step`).
+
+If `x (i+1) = x i`, then rows `i` and `i + 1` give an upper bound for the combination
+`previous Y i (y i) (y (i+1) - y i)`, and the equations in the rows `i - 1` and `i - 2` give a lower
+bound for it, which are contradictory by the elimination results for `AtZero`. The positions `i = k`
+and `i = k + 1` are treated separately, since the values before `k` may have either sign.
+
+## Main definitions
+
+* `ManyBody.Pentadiagonal.PartialSolution`.
+
+## Main results
+
+* `ManyBody.Pentadiagonal.PartialSolution.strict_step`.
 -/
 
 namespace ManyBody.Pentadiagonal
@@ -20,7 +37,8 @@ open Test
 
 variable {n : ℕ} {k i : ℤ} {X Y : Rows} {μ θ : ℝ} {x y : ℤ → ℝ}
 
-/-- The equations before the last row, including the zero extension on the left. -/
+/-- The sequence `x` vanishes at negative indices and satisfies the difference equation with the
+other sequence `y` in the rows `0, …, n - 1`. The last row `n` is omitted. -/
 structure PartialSolution (n : ℕ) (μ θ : ℝ) (X : Rows) (x y : ℤ → ℝ) : Prop where
   /-- Entries strictly to the left of the interval are zero. -/
   left : ∀ i, i < 0 → x i = 0
@@ -34,6 +52,7 @@ variable (hX : IsRegular n X) (p : PartialSolution n μ θ X x y) (r : Rising n 
 
 include hX p r ht ht' hi₀ hi hin
 
+/-- If `x (i+1) = x i` for an increasing solution, then `N x i + h μ y i ≤ b μ (y (i+1) - y i)`. -/
 theorem at_zero_first (b : Bounds n μ k X Y) (hz : diff x (i + 1) = 0) :
     N X i * x i + h X i * μ * y i ≤ (X i).b * μ * diff y (i + 1) := by
   have he := p.row i hi₀ (by omega)
@@ -65,6 +84,7 @@ theorem at_zero_first (b : Bounds n μ k X Y) (hz : diff x (i + 1) = 0) :
     mul_le_mul_of_nonneg_left hx' hb]
 
 omit ht ht' hi₀ hi in
+/-- If `x (i+1) = x i`, row `i - 1` bounds `a (i-1) x i` by the values of `x` and `y` at `i - 1`. -/
 theorem previous_value (h : 1 ≤ i) (him : k ≤ i - 1) (hz : diff x (i + 1) = 0)
     (hx : 0 ≤ x (i - 2)) :
     (X (i - 1)).a * x i ≤ ((X (i - 1)).diag + (X (i - 1)).d) * x (i - 1) +
@@ -80,6 +100,8 @@ theorem previous_value (h : 1 ≤ i) (him : k ≤ i - 1) (hz : diff x (i + 1) = 
   linarith only [he, mul_nonneg hc hx, mul_le_mul_of_nonneg_left hearly hd]
 
 omit ht hi₀ hi in
+/-- Row `i - 1` of the equation gives
+`μ y (i-1) + diag (i-1) (x (i-1) - x (i-2)) ≤ previous X i (x i) (x (i+1) - x i)`. -/
 theorem previous_diff (h : 1 ≤ i) (him : k ≤ i - 1) (hx : 0 ≤ x (i - 2))
     (hf : 0 ≤ diff x (i - 2)) :
     μ * y (i - 1) + (X (i - 1)).diag * diff x (i - 1) ≤ previous X i (x i) (diff x (i + 1)) := by
@@ -101,6 +123,7 @@ theorem previous_diff (h : 1 ≤ i) (him : k ≤ i - 1) (hx : 0 ≤ x (i - 2))
   linarith only [he, hfar, hd, hs]
 
 omit ht hi hi₀ in
+/-- Row `i - 2` of the equation bounds `μ y (i-2)` by `a (i-2) x (i-1) + b (i-2) x i`. -/
 theorem two_back (hk : 0 ≤ k) (h : 1 ≤ i) (hprev : k ≤ i - 2 ∨ (k = 0 ∧ i = 1))
     (hy : y (-1) = 0) :
     μ * y (i - 2) ≤ (X (i - 2)).a * x (i - 1) + (X (i - 2)).b * x i := by
@@ -129,6 +152,8 @@ theorem two_back (hk : 0 ≤ k) (h : 1 ≤ i) (hprev : k ≤ i - 2 ∨ (k = 0 �
     exact add_nonneg (mul_nonneg ha hx₀) (mul_nonneg hb hx₁)
 
 omit ht hi hi₀ in
+/-- If `x (i+1) = x i`, the rows `i - 1` and `i - 2` give
+`W μ x i ≤ m (μ x (i-1)) + μ² (y (i-1) - y (i-2))`. -/
 theorem earlier_rows (hk : 0 ≤ k) (h : 1 ≤ i) (hprev : k ≤ i - 2 ∨ (k = 0 ∧ i = 1))
     (hy : y (-1) = 0) (hp : 0 < μ) (hz : diff x (i + 1) = 0) :
     W X i * μ * x i ≤ m X i * (μ * x (i - 1)) + μ ^ 2 * diff y (i - 1) := by
@@ -143,6 +168,7 @@ theorem earlier_rows (hk : 0 ≤ k) (h : 1 ≤ i) (hprev : k ≤ i - 2 ∨ (k = 
   linarith only [mul_le_mul_of_nonneg_left he hp.le, mul_le_mul_of_nonneg_left hf hp.le]
 
 omit ht' hi₀ hi hin in
+/-- If `x k = y k`, then `a k * x (k+1) ≤ (2 diag k + μ) x k`. -/
 theorem next_bound (hk : 0 ≤ k) (hkn : k < n) (hxy : x k = y k) :
     (X k).a * x (k + 1) ≤ (2 * (X k).diag + μ) * x k := by
   have he := r.step_upper hX ht le_rfl hk hkn (p.row k hk hkn)
@@ -153,6 +179,7 @@ theorem next_bound (hk : 0 ≤ k) (hkn : k < n) (hxy : x k = y k) :
     mul_nonneg (hX.s k hk hkn.le).le r.nonneg]
 
 omit ht hi₀ hi hin in
+/-- Row `k` gives `μ y k ≤ previous X (k+1) (x (k+1)) (x (k+2) - x (k+1))`. -/
 theorem starts_below (hk : 0 ≤ k) (hkn : k + 1 < n) :
     μ * y k ≤ previous X (k + 1) (x (k + 1)) (diff x (k + 1 + 1)) := by
   have he := p.row k hk (by omega)
@@ -167,6 +194,9 @@ theorem starts_below (hk : 0 ≤ k) (hkn : k + 1 < n) :
     mul_nonneg (hX.s k hk (by omega)).le r.nonneg]
 
 omit hin in
+/-- For `θ ∈ [0, 1]`, if both sequences are increasing in the sense of `Rising`, with a common value
+`x k = y k > 0`, and the coefficients satisfy the inequalities `Bounds`, then `x (i+1) > x i` for
+`k ≤ i < n`. If `k ≠ 0`, the inequality `12 diag k < μ` is assumed. -/
 theorem strict_step (hY : IsRegular n Y) (q : PartialSolution n μ θ Y y x)
     (ry : Rising n k y) (b : Bounds n μ k X Y) (hp : 0 < μ) (hk : 0 ≤ k)
     (hearly : k ≠ 0 → 12 * (X k).diag < μ) (hxy : x k = y k)

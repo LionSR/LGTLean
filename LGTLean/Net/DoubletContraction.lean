@@ -18,9 +18,8 @@ traceless matrix, with the antisymmetric contraction `X_0 Y_1 - X_1 Y_0` of two 
 two dual ones.
 These are the infinitesimal invariants of `GL(n)` and `SL(2)` in products of two multiplets.
 
-The algebra is a semiring, and the minus sign is written `(-1) •`, so that the statements apply
-to endomorphisms of modules whose additive structure is given only as a monoid.
-The statements mention no gauge theory; they belong in QICLean.
+The algebra is a semiring, and the minus sign is written `(-1) •`, so that the statements apply to
+endomorphisms of modules whose additive structure is given only as a monoid.
 
 ## Main results
 

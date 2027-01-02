@@ -6,11 +6,20 @@ Authors: LGTLean contributors
 import LGTLean.Net.VectorForms
 
 /-!
-# Rayleigh bounds using a trial vector in the smaller space
+# Bounds for eigenvalues from quadratic forms and trial vectors
 
-A right trial vector for a rectangular factor gives a left trial
-vector, including when the factor vanishes. This file belongs in
-QICLean.
+Let `A` be a complex square matrix, `Re ⟪v, A v⟫` its quadratic form (`ManyBody.formRe A v`) and
+`‖v‖² = ∑ i, |v i|²` (`ManyBody.normSqSum v`).
+
+* If `Re ⟪v, A v⟫ ≥ c ‖v‖²` for all `v`, every eigenvalue has real part at least `c`.
+* If `A` is Hermitian and `Re ⟪v, A v⟫ ≤ c ‖v‖²` for one `v ≠ 0`, some eigenvalue is at most `c`.
+* For a rectangular matrix `B`, with at least one row, a vector `u` with `‖B u‖² ≥ c ‖u‖²`, `u ≠ 0`
+  if `c > 0`, gives a vector `v ≠ 0` with `‖Bᴴ v‖² ≥ c ‖v‖²`. For `c > 0` one takes `v = B u`. So a
+  trial vector for `Bᴴ B` gives one for `B Bᴴ`, which may act on a much larger space.
+
+## Main results
+
+* `LGT.exists_adjoint_trial`, `LGT.le_re_spectrum_form`, `LGT.exists_mem_spectrum_le_form`.
 -/
 
 open Matrix Finset ManyBody
@@ -21,8 +30,8 @@ namespace LGT
 
 variable {I J : Type*} [Fintype I] [Fintype J]
 
-/-- A lower bound on the squared gain on a right vector yields
-the same lower bound for a trial vector of the adjoint. -/
+/-- Let `I` be nonempty and `‖B u‖² ≥ c ‖u‖²`, where `u ≠ 0` if `c > 0`. Then `‖Bᴴ v‖² ≥ c ‖v‖²` for
+some `v ≠ 0`. -/
 theorem exists_adjoint_trial [Nonempty I] (B : Matrix I J ℂ) (u : J → ℂ) {c : ℝ}
     (hu : 0 < c → 0 < normSqSum u)
     (h : c * normSqSum u ≤ normSqSum (B *ᵥ u)) :
@@ -41,7 +50,8 @@ theorem exists_adjoint_trial [Nonempty I] (B : Matrix I J ℂ) (u : J → ℂ) {
   intro he
   simp [he, normSqSum] at h3
 
-/-- A uniform lower bound for the form applies to every spectral value. -/
+/-- If `Re ⟪v, A v⟫ ≥ c ‖v‖²` for all `v`, then every point of the spectrum of `A` has real part at
+least `c`. -/
 theorem le_re_spectrum_form [DecidableEq I] {A : Matrix I I ℂ} {z : ℂ} {c : ℝ}
     (h : ∀ v : I → ℂ, c * normSqSum v ≤ formRe A v) (hz : z ∈ spectrum ℂ A) :
     c ≤ z.re := by
@@ -51,7 +61,8 @@ theorem le_re_spectrum_form [DecidableEq I] {A : Matrix I I ℂ} {z : ℂ} {c : 
   simpa using sub_le_re_of_mulVec_eq (S := A) (c := c) (le_refl 0)
     (fun _ _ ↦ by simp) h hv hv'
 
-/-- A single trial vector yields a spectral upper bound. -/
+/-- If `A` is Hermitian and `Re ⟪v, A v⟫ ≤ c ‖v‖²` for some `v ≠ 0`, then `A` has a real eigenvalue
+`x ≤ c`. -/
 theorem exists_mem_spectrum_le_form [DecidableEq I] {A : Matrix I I ℂ} {c : ℝ}
     (hA : A.IsHermitian) {v : I → ℂ} (hv : v ≠ 0) (h : formRe A v ≤ c * normSqSum v) :
     ∃ x : ℝ, (x : ℂ) ∈ spectrum ℂ A ∧ x ≤ c := by

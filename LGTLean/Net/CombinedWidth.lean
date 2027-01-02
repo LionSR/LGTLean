@@ -6,12 +6,23 @@ Authors: LGTLean contributors
 import LGTLean.Net.EnergyWidth
 
 /-!
-# Width of a family of spectral measures
+# The energy width of a finite sum of measures
 
-Each member may keep a different set of energies. The union of these
-sets loses at most the sum of the allowed losses. Thus a density bound
-for the combined law gives a lower bound for the sum of the individual
-widths, without any control of how the weight is split among the probes.
+For a finite measure `μ` on `ℝ` and `η > 0`, the energy width `ManyBody.UnitaryFlow.energyWidth μ η`
+is the infimum of the lengths `|A|` of the measurable sets `A` of finite length with `μ(Aᶜ) < η`. In
+the applications `μ` is the spectral measure of a vector.
+
+For finitely many finite measures `μ_q`, `q ∈ Q`, the union of sets that almost carry the members
+almost carries the sum, hence `energyWidth (∑ μ_q) (∑ η_q) ≤ ∑ energyWidth μ_q η_q`. Conversely, if
+`μ` dominates a multiple of the length on a set `I`, then `energyWidth μ η` is bounded below. The
+combination gives a lower bound for the width of at least one `μ_q` from a density bound on the sum
+alone, with no information on how the mass is distributed over the members.
+
+## Main results
+
+* `ManyBody.UnitaryFlow.energyWidth_sum_le`: subadditivity of the width.
+* `ManyBody.UnitaryFlow.density_le_loss_add_width`: a lower density bound bounds the width below.
+* `ManyBody.UnitaryFlow.exists_energyWidth_lower_of_density`: some member has a large width.
 -/
 
 open Filter MeasureTheory Set Topology
@@ -23,8 +34,8 @@ namespace ManyBody.UnitaryFlow
 
 variable {Q : Type*} [Fintype Q] [Nonempty Q]
 
-/-- The subadditivity inequality permits different losses for the
-different members. -/
+/-- For finite measures `μ q` and losses `η q > 0`,
+`energyWidth (∑ q, μ q) (∑ q, η q) ≤ ∑ q, energyWidth (μ q) (η q)`. -/
 theorem energyWidth_sum_le (μ : Q → Measure ℝ) [∀ q, IsFiniteMeasure (μ q)]
     (η : Q → ℝ) (hη : ∀ q, 0 < η q) :
     energyWidth (∑ q, μ q) (∑ q, η q) ≤ ∑ q, energyWidth (μ q) (η q) := by
@@ -50,9 +61,8 @@ theorem energyWidth_sum_le (μ : Q → Measure ℝ) [∀ q, IsFiniteMeasure (μ 
     show Fintype.card Q * δ = _ from mul_div_cancel₀ _ hn.ne'] at ht
   linarith
 
-/-- A lower density bound on a finite-length set forces the corresponding
-lower bound on the width. The constants are left on opposite sides so that
-the energy scale can be cancelled in applications. -/
+/-- Let `I` have finite length, `a > 0`, `b ≥ 0`, `η > 0`, and suppose `a |A ∩ I| ≤ b μ(A)` for all
+measurable `A`. Then `a |I| ≤ b η + a energyWidth μ η`. -/
 theorem density_le_loss_add_width {μ : Measure ℝ} [IsFiniteMeasure μ]
     {I : Set ℝ} (hf : volume I ≠ ∞) {a b η : ℝ} (ha : 0 < a) (hb : 0 ≤ b)
     (hη : 0 < η) (h : ∀ A : Set ℝ, MeasurableSet A → a * volume.real (A ∩ I) ≤ b * μ.real A) :
@@ -69,8 +79,9 @@ theorem density_le_loss_add_width {μ : Measure ℝ} [IsFiniteMeasure μ]
   linarith [mul_le_mul_of_nonneg_left ht ha.le, (lt_div_iff₀ ha).mp hw,
     congrArg (fun r ↦ a * r) hd]
 
-/-- If the combined density supplies at least twice the error budget on
-an interval, some member must retain at least its share of half the length. -/
+/-- Let `I` have finite length `|I| ≥ 2 w`, and suppose `a |A ∩ I| ≤ b ∑ q, μ q A` for all
+measurable `A`, where `a > 0` and `b ≥ 0`. If `b |Q| η ≤ a w` with `η > 0`, then
+`energyWidth (μ q) η ≥ w / |Q|` for some `q`. -/
 theorem exists_energyWidth_lower_of_density (μ : Q → Measure ℝ)
     [∀ q, IsFiniteMeasure (μ q)] {I : Set ℝ} (hf : volume I ≠ ∞)
     {w a b η : ℝ} (ha : 0 < a) (hb : 0 ≤ b) (hη : 0 < η) (hw : 2 * w ≤ volume.real I)

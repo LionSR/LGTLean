@@ -11,8 +11,6 @@ import LGTLean.Net.EntanglementEntropy
 If the coefficients `M x y` of a vector on two index sets vanish unless `x` and `y` lie in the
 ranges of two injective maps `i` and `j`, the entanglement entropy of `M` is that of `M ∘ (i, j)`
 (`LGT.SiteEntropy.entanglementEntropy_comp`). In words: states that do not occur may be left out.
-
-The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open Matrix
@@ -27,7 +25,8 @@ namespace SiteEntropy
 variable {m m' n n' : Type*} [Fintype m] [DecidableEq m] [Fintype m'] [DecidableEq m'] [Fintype n]
   [Fintype n']
 
-/-- Zero rows do not change the weighted entropy. -/
+/-- If all rows of `M` outside of the range of the injective map `f` are zero, leaving them out does
+not change the weighted entropy. -/
 theorem weightedEntropy_submatrix_left_eq (M : Matrix m n ℂ) {f : m' → m}
     (hf : Function.Injective f) (h : ∀ a, a ∉ Set.range f → ∀ b, M a b = 0) :
     weightedEntropy (M.submatrix f id) = weightedEntropy M := by
@@ -44,7 +43,8 @@ theorem weightedEntropy_submatrix_left_eq (M : Matrix m n ℂ) {f : m' → m}
   unfold weightedEntropy
   rw [vonNeumannEntropy_congr h1, h1]
 
-/-- Zero rows and columns do not change the weighted entropy. -/
+/-- If all rows of `M` outside of the range of `f` and all columns outside of the range of `g` are
+zero, for injective maps `f` and `g`, leaving them out does not change the weighted entropy. -/
 theorem weightedEntropy_submatrix_eq (M : Matrix m n ℂ) {f : m' → m} {g : n' → n}
     (hf : Function.Injective f) (hg : Function.Injective g)
     (h : ∀ a, a ∉ Set.range f → ∀ b, M a b = 0) (h' : ∀ b, b ∉ Set.range g → ∀ a, M a b = 0) :
@@ -57,7 +57,9 @@ theorem weightedEntropy_submatrix_eq (M : Matrix m n ℂ) {f : m' → m} {g : n'
     weightedEntropy_submatrix_left_eq Mᴴ hg fun b hb a ↦ by rw [conjTranspose_apply, h' b hb a,
       star_zero], weightedEntropy_conjTranspose]
 
-/-- **States that do not occur do not change the entanglement entropy.** -/
+/-- **States that do not occur do not change the entanglement entropy.** Let `i` and `j` be
+injective and `M x y = 0` unless `x` is in the range of `i` and `y` in the range of `j`. Then the
+coefficients `M (i x) (j y)` have the same entanglement entropy as `M`. -/
 theorem entanglementEntropy_comp {X Y X' Y' : Type*} (M : X → Y → ℂ) {i : X' → X} {j : Y' → Y}
     (hi : Function.Injective i) (hj : Function.Injective j)
     (h : ∀ x, x ∉ Set.range i → ∀ y, M x y = 0) (h' : ∀ y, y ∉ Set.range j → ∀ x, M x y = 0) :

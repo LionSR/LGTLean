@@ -9,12 +9,17 @@ import LGTLean.Net.IsolatedLevels
 /-!
 # The least positive point of the spectrum of a self-adjoint operator
 
-A limit of real points of the spectrum of a self-adjoint operator is a point of the spectrum
-(`ManyBody.mem_spectrumSet_of_real_approx`). So if the spectrum has a point other than `0`, and all
-such points are at least `c > 0`, then there is a least one, the gap above `0`
-(`ManyBody.exists_least_mem_spectrumSet`).
+Let `A` be a self-adjoint operator on a Hilbert space, possibly unbounded, with the spectrum
+`ManyBody.spectrumSet A`. A limit of real points of the spectrum is a point of the spectrum: near a
+point `x` of the spectrum of a self-adjoint operator there are approximate eigenvectors, and these
+are approximate eigenvectors for the limit. Consequently, if the spectrum has a real point other
+than `0` and all points other than `0` have real part at least `c > 0`, then the infimum of these
+points, the gap above `0`, belongs to the spectrum.
 
-This file mentions no gauge theory and belongs in QICLean, with `ManyBody.spectrumSet`.
+## Main results
+
+* `ManyBody.mem_spectrumSet_of_real_approx`: limits of points of the spectrum.
+* `ManyBody.exists_least_mem_spectrumSet`: the least point of the spectrum above `0`.
 -/
 
 noncomputable section
@@ -24,7 +29,8 @@ namespace ManyBody
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E] [CompleteSpace E]
   {A : E →ₗ.[ℂ] E}
 
-/-- A limit of real points of the spectrum is a point of the spectrum. -/
+/-- Let `A` be self-adjoint and `m` real. If for every `ε > 0` the spectrum of `A` contains a real
+`x` with `|x - m| ≤ ε`, then it contains `m`. -/
 theorem mem_spectrumSet_of_real_approx (hA : IsSelfAdjoint A) {m : ℝ}
     (h : ∀ ε > 0, ∃ x : ℝ, (x : ℂ) ∈ spectrumSet A ∧ |x - m| ≤ ε) : (m : ℂ) ∈ spectrumSet A := by
   refine mem_spectrumSet_of_approx hA.isClosed fun ε hε ↦ ?_
@@ -44,7 +50,10 @@ theorem mem_spectrumSet_of_real_approx (hA : IsSelfAdjoint A) {m : ℝ}
     rw [norm_smul, Complex.norm_real, Real.norm_eq_abs]
     linarith [mul_le_mul_of_nonneg_right hxm (norm_nonneg u)]
 
-/-- **The gap above `0` is a point of the spectrum.** -/
+/-- **The gap above `0` is a point of the spectrum.** Let `A` be self-adjoint, and suppose that
+every `z` in its spectrum is `0` or has real part at least `c > 0`. If the spectrum contains a real
+`x ≠ 0`, it contains a real `m` with `c ≤ m ≤ x` such that every `z` in it is `0` or has real part
+at least `m`. -/
 theorem exists_least_mem_spectrumSet (hA : IsSelfAdjoint A) {c : ℝ} (hc : 0 < c)
     (h : ∀ z ∈ spectrumSet A, z = 0 ∨ c ≤ z.re) {x : ℝ} (hx : (x : ℂ) ∈ spectrumSet A)
     (hx0 : x ≠ 0) : ∃ m : ℝ, (m : ℂ) ∈ spectrumSet A ∧ c ≤ m ∧ m ≤ x ∧

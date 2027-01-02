@@ -10,12 +10,16 @@ import Mathlib.Algebra.Order.Chebyshev
 /-!
 # The Schur test for a symmetric operator
 
-If the sums of the absolute values of the entries in the columns of a symmetric operator are at most
-`c` (`ManyBody.IsColumnBounded`), the operator is bounded by `c` in the inner product in which the
-basis is orthonormal (`ManyBody.IsColumnBounded.isL2Bounded`).
+Let `M` be a complex vector space with a basis `b`, possibly infinite, and give it the inner product
+in which `b` is orthonormal. Let `A` be a linear operator on `M` that is symmetric for this inner
+product and whose matrix elements satisfy `∑_x |A_{xy}| ≤ c`, `c ≥ 0`, for every column `y`
+(`ManyBody.IsColumnBounded b A c`). Then `‖A v‖ ≤ c ‖v‖` for all `v` (`ManyBody.IsL2Bounded b A c`).
+By symmetry the rows satisfy the same bound, and the Cauchy–Schwarz inequality gives
+`|(A v)_x|² ≤ c ∑_y |A_{xy}| |v_y|²`, which is summed over `x`.
 
-This file mentions no gauge theory and belongs in QICLean. It moves there with
-`ManyBody.basisInner` (`LGTLean/Net/BasisInner.lean`).
+## Main results
+
+* `ManyBody.IsColumnBounded.isL2Bounded`: the statement above.
 -/
 
 open LGT
@@ -26,8 +30,9 @@ namespace ManyBody
 
 variable {X M : Type*} [AddCommGroup M] [Module ℂ M] {b : Module.Basis X ℂ M}
 
-/-- **The Schur test**: a symmetric operator whose columns have sums of absolute values at most `c`
-is bounded by `c`. -/
+/-- **The Schur test.** Let `c ≥ 0`. If `A` is symmetric for the inner product in which the basis
+`b` is orthonormal, and the sum of the absolute values in each column of its matrix is at most `c`,
+then `A` has norm at most `c`. -/
 theorem IsColumnBounded.isL2Bounded {A : Module.End ℂ M} {c : ℝ} (hc : 0 ≤ c)
     (h : IsColumnBounded b A c) (hA : IsAdjoint b A A) : IsL2Bounded b A c := fun y ↦ by
   refine le_of_sq_le_sq ?_ (by positivity)

@@ -23,8 +23,6 @@ It follows that the lowest min–max value is the least point of the spectrum
 (`ManyBody.IsGroundEnergy`, `ManyBody.IsCompactResolvent.isGroundEnergy`), and that a lower bound
 on the second min–max value is a gap in the spectrum of `H` above a simple lowest eigenvalue
 (`ManyBody.IsGappedOperator`, `ManyBody.IsCompactResolvent.isGappedOperator`).
-
-This file mentions no gauge theory and belongs in QICLean.
 -/
 
 open scoped InnerProductSpace

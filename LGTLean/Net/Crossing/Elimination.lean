@@ -7,14 +7,26 @@ import Mathlib.Data.Fintype.BigOperators
 import Mathlib.Data.Finset.Prod
 
 /-!
-# Selecting a triangular subsystem of local equations
+# Choosing many variables determined by the others
 
-If each of several tests determines one variable from at most `s-1`
-others, with at most `t` tests per variable, one can eliminate at
-least a fraction `1/(s t)` of the number of tests in variables.
-Dependency sets can overlap.
+Let `V` be a set of variables, `I` a finite set, and `S` a finite set of pairs `(v, i)`. The pair
+`(v, i)` stands for a test that determines the variable `v` from the other variables of a finite
+set `W (v, i)` containing `v`. If each `W (v, i)` has at most `s` elements, there is a set `T` of
+variables with
 
-This belongs with local constraint systems in QICLean.
+    |S| ≤ s |I| |T|
+
+such that the variables outside `T` determine all of them. Determination is expressed by a
+predicate `P` on variables, for example equality of the values of two solutions: if `P` holds
+outside `T` and each test in `S` propagates it, from `W (v, i)` without `v` to `v`, then `P` holds
+everywhere.
+
+The set `T` is chosen greedily. Having taken a pair `(v, i)`, discard all pairs whose variable
+lies in `W (v, i)`; these are at most `s |I|`.
+
+## Main results
+
+* `ManyBody.Crossing.triangular`.
 -/
 
 open Finset
@@ -25,8 +37,10 @@ namespace ManyBody.Crossing
 
 variable {V I : Type*} [DecidableEq V] [Fintype I]
 
-/-- Pick variables whose values are determined by all the others.
-The predicate in the conclusion can be agreement of any two solutions. -/
+/-- Let `S` be a finite set of pairs `(v, i)` and `W (v, i)` finite sets containing `v` with at
+most `s` elements. There is a set `T` of first components of `S` with `|S| ≤ s |I| |T|` such that
+every predicate `P` holds everywhere if it holds outside `T` and if, for each `(v, i) ∈ S`, it
+holds at `v` whenever it holds at the other elements of `W (v, i)`. -/
 theorem triangular (S : Finset (V × I)) (W : V × I → Finset V) {s : ℕ}
     (hm : ∀ i, i.1 ∈ W i) (hc : ∀ i, (W i).card ≤ s) :
     ∃ T : Finset V, T ⊆ S.image Prod.fst ∧ S.card ≤ s * Fintype.card I * T.card ∧

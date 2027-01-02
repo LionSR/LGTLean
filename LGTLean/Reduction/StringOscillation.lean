@@ -26,8 +26,6 @@ Both bounds of `Ω` are of the order `k` in the hopping amplitude. The lower one
 the order `k a`, in the place of the energy `a` of one link in the upper one. The upper
 bound with the mass needs more structure: `LGT.PairChain.exists_oscillation` for one colour and
 `LGT.StripString.exists_oscillation` for any number of colours.
-
-The statements mention no gauge theory; the file moves to QICLean.
 -/
 
 open Finset Matrix

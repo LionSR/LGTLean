@@ -6,13 +6,31 @@ Authors: LGTLean contributors
 import LGTLean.Net.ThreeRegions.Ordering
 
 /-!
-# The local obstruction after earlier projections
+# The three-region inequality after earlier projections
 
-Even when those projections do not preserve the code, their
-commutators with the paths suffice to control the defect in all
-three operator identities.
+Let `U₁`, `U₂` be unitaries and `Q` an orthogonal projection with `Q z = z`, `U₂ z = U₁ z` and
+`Q U₁ z = 0` (`ManyBody.ThreeRegions.Paths`). Let them be within `2ε`, in operator norm, of
+operators on regions `M`, `N`, `K` respectively, with `M ∩ N ∩ K = ∅`
+(`ManyBody.ThreeRegions.Compatible`). If a further operator `T` is applied to `z`, the three
+identities hold for `T z` up to the commutators of `T` with `U₁`, `U₂`, `Q` and `Q U₁` on `z`. When
+these are at most `ε s` and `‖T z‖ ≤ s`, the three-region inequality gives
 
-These finite-register lemmas belong with site placement and channels in QICLean.
+    ‖Π_K T z‖² ≤ (2/3 + 12ε) s²,
+
+where `Π_K` is the projection onto the configurations agreeing with a fixed configuration `a` on
+`K`.
+
+For a family of regions `D i` and a finite set `R` of indices let `Π_R` be the projection onto
+agreement with `a` on `D j` for all `j ∈ R`. Let `i ∉ R`, `K = D i` and `T = Π_R`, and suppose that
+`0 ≤ ε`, `1/2 ≤ ρ`, `2/3 + 12ε ≤ ρ²`, that `‖Π_H z‖ ≤ ρ ^ |H|` for all `H ⊆ R`, and that each `A`
+among `U₁`, `U₂`, `Q`, `Q U₁` satisfies `Remote D a i ε A`: every nonempty finite set `H` of indices
+other than `i` contains a `j` with `‖[Π_j, A]‖ ≤ ε 4^(-|H|)`. Then
+`ManyBody.ThreeRegions.Remote.bound` controls the commutators, and `‖Π_i Π_R z‖ ≤ ρ ^ (|R| + 1)`.
+
+## Main results
+
+* `ManyBody.ThreeRegions.conditioned`: the inequality for `T z`.
+* `ManyBody.ThreeRegions.additional`: one more region costs one more factor `ρ`.
 -/
 
 open Finset Matrix ManyBody.SpectralFlow ManyBody.Crossing
@@ -32,11 +50,17 @@ local notation "ℋ" => EuclideanSpace ℂ (Config X)
 
 variable {I : Type*} {D : I → Finset V} {i : I} {R H : Finset I} {ρ : ℝ}
 
+/-- `‖[A, B] z‖ = ‖A B z - B A z‖`. -/
 theorem error_eq (A B : Matrix 𝓧 𝓧 ℂ) (z : ℋ) :
     error A B z = ‖toEuclideanLin A (toEuclideanLin B z) -
       toEuclideanLin B (toEuclideanLin A z)‖ := by
   rw [error, map_sub, LinearMap.sub_apply, toEuclideanLin_mul_apply, toEuclideanLin_mul_apply]
 
+/-- Let `p` be two unitaries and a projection with the three identities of `Paths.Valid` at `z`,
+each within `2ε` of an operator on its region, the regions having no common site and `K` being the
+region of the projection. Let `T` be any operator, the argument `Q` of the theorem, with `‖T z‖ ≤ s`
+whose commutators with the four operators of `Paths.Controls`, applied to `z`, have norm at most
+`ε s`. Then `‖Π_K T z‖² ≤ (2/3 + 12ε) s²`. -/
 theorem conditioned (p : Paths 𝓧) (hv : p.Valid z)
     (hc : Compatible X p K (2 * ε)) (a : 𝓧) (Q : Matrix 𝓧 𝓧 ℂ)
     (hQ : p.Controls fun U ↦ error Q U z ≤ ε * s)
@@ -58,6 +82,9 @@ theorem conditioned (p : Paths 𝓧) (hv : p.Valid z)
   rw [two_mul, add_mul]
   exact (norm_sub_le_norm_sub_add_norm_sub _ _ _).trans (add_le_add hb ha)
 
+/-- Let `i ∉ R` and `‖Π_H z‖ ≤ ρ ^ |H|` for all `H ⊆ R`, where `1/2 ≤ ρ` and `2/3 + 12ε ≤ ρ²`,
+`0 ≤ ε`. If `p` satisfies the three identities at `z`, is compatible with the region `D i` up to
+`2ε`, and its four operators satisfy `Remote D a i ε`, then `‖Π_i Π_R z‖ ≤ ρ ^ (|R| + 1)`. -/
 theorem additional (p : Paths 𝓧) (hv : p.Valid z)
     (hc : Compatible X p (D i) (2 * ε)) (hr : p.Controls (Remote D a i ε))
     (hε : 0 ≤ ε) (hρ : 1 / 2 ≤ ρ) (hb : 2 / 3 + 12 * ε ≤ ρ ^ 2)

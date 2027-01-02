@@ -13,17 +13,16 @@ Let `H` be a real symmetric matrix with nonpositive elements outside the diagona
 others, up to a perturbation that is bounded as a form. Let `φ` and `φ'` be the two lowest
 eigenvectors, with the energies `E ≤ E'`.
 
-* `LGT.TwoLevel.outside_le`: **the weights outside are of the second order**, whatever the
-  difference of the two diagonal elements is, by the sum of the two lowest eigenvalues.
-* `LGT.TwoLevel.detuning_sub_le`: the detuning of the two levels is the difference of the diagonal
-  elements up to the second order.
-* `LGT.TwoLevel.abs_transition_sub_le`, `LGT.TwoLevel.abs_return_sub_le`: **the formula of Rabi**
-  for all times. The time does not enter the error, since the evolution between two sites is that of
-  the two eigenvectors up to the weight of the sites outside them (`LGT.TwoLevel.norm_exp_sub_le`).
+* `LGT.TwoLevel.IsTwoLevel.outside_le`: **the weights outside are of the second order**, whatever
+  the difference of the two diagonal elements is, by the sum of the two lowest eigenvalues.
+* `LGT.TwoLevel.IsTwoLevel.detuning_sub_le`: the detuning of the two levels is the difference of the
+  diagonal elements up to the second order.
+* `LGT.TwoLevel.IsTwoLevel.abs_transition_sub_le`, `LGT.TwoLevel.IsTwoLevel.abs_return_sub_le`:
+  **the formula of Rabi** for all times. The time does not enter the error, since the evolution
+  between two sites is that of the two eigenvectors up to the weight of the sites outside them
+  (`LGT.TwoLevel.norm_exp_sub_le`).
 * `LGT.TwoLevel.splitting_le`: **an upper bound of the splitting** by the flow of the ground state
   through the middle between `S` and `B`.
-
-The statements mention no gauge theory; the file moves to QICLean.
 -/
 
 open Finset Matrix WithLp

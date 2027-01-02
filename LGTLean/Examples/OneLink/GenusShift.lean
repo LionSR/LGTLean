@@ -15,10 +15,21 @@ import Mathlib.Tactic.LinearCombination
 
 The coefficients of the genus expansion of the Gross–Witten–Wadia model in the gapped phase are
 Laurent polynomials in `s = √(1 - ξ)`, `ξ = 1/g`. On these `d/dξ` is the derivation
-`LGT.OneLink.Genus.dxi`, `s^k ↦ -(k/2) s^{k-2}`. The shift `ξ ↦ ξ + c h` of a formal power series in
-`h` is the ring homomorphism `LGT.OneLink.Genus.shiftHom c`, given by Taylor's formula.
+`LGT.OneLink.Genus.dxi`, `s^k ↦ -(k/2) s^{k-2}`. A formal genus expansion is a power series
+`f(ξ, h)` in `h` with such coefficients. Its shift `f(ξ + c h, h)`, `c` a real number, is defined
+by Taylor's formula, `∑_j (c h)^j / j! ∂_ξ^j f`.
 
-The module mentions no gauge theory; it moves to QICLean when its interface is settled.
+## Main definitions
+
+* `LGT.OneLink.Genus.Lau`, `LGT.OneLink.Genus.Ser`: the coefficients and the formal series.
+* `LGT.OneLink.Genus.dxi`: the derivation `d/dξ`.
+* `LGT.OneLink.Genus.shiftHom`: the shift, as a ring homomorphism.
+
+## Main results
+
+* `LGT.OneLink.Genus.dxi_mul`: Leibniz's rule.
+* `LGT.OneLink.Genus.shiftHom_shiftHom`: the shifts by `c h` and `c' h` compose to that by
+  `(c + c') h`.
 -/
 
 open Finset
@@ -49,7 +60,7 @@ theorem dxi_T (k : ℤ) : dxi (T k) = LaurentPolynomial.C (-(k : ℝ) / 2) * T (
   have h := dxi_C_mul_T 1 k
   rwa [map_one, one_mul, one_mul] at h
 
-/-- Leibniz's rule. -/
+/-- Leibniz's rule for `d/dξ`. -/
 theorem dxi_mul (f g : Lau) : dxi (f * g) = dxi f * g + f * dxi g := by
   induction f using LaurentPolynomial.induction_on' with
   | add p q hp hq => rw [add_mul, map_add, hp, hq, map_add]; ring
@@ -71,7 +82,7 @@ theorem dxi_mul (f g : Lau) : dxi (f * g) = dxi f * g + f * dxi g := by
       rw [e4, map_add, map_mul, map_mul LaurentPolynomial.C r (t * _)]
       ring
 
-/-- The Taylor coefficient `c^j / j! d^j/dξ^j`. -/
+/-- The Taylor coefficient `c^j / j! · d^j/dξ^j`, as a linear map on Laurent polynomials in `s`. -/
 noncomputable def taylor (c : ℝ) (j : ℕ) : Lau →ₗ[ℝ] Lau := (c ^ j / j !) • dxi ^ j
 
 theorem taylor_zero (c : ℝ) (f : Lau) : taylor c 0 f = f := by simp [taylor]
@@ -86,6 +97,7 @@ theorem taylor_succ (c : ℝ) (j : ℕ) (f : Lau) :
   push_cast
   field_simp
 
+/-- Leibniz's rule for the Taylor coefficients: `T_j(f g) = ∑_{i + k = j} T_i(f) T_k(g)`. -/
 theorem taylor_mul (c : ℝ) (j : ℕ) (f g : Lau) :
     taylor c j (f * g) = ∑ p ∈ antidiagonal j, taylor c p.1 f * taylor c p.2 g := by
   induction j with
@@ -123,7 +135,8 @@ open PowerSeries (coeff X)
 /-- Formal power series in `h` with coefficients in the Laurent polynomials in `s`. -/
 abbrev Ser : Type := PowerSeries Lau
 
-/-- The shift `ξ ↦ ξ + c h`, as an additive map. -/
+/-- The shift `f(ξ, h) ↦ f(ξ + c h, h)`, as an additive map: the coefficient of `h^m` is
+`∑_{j + i = m} c^j / j! · d^j f_i / dξ^j`. -/
 noncomputable def shiftAdd (c : ℝ) : Ser →+ Ser where
   toFun f := PowerSeries.mk fun m ↦ ∑ p ∈ antidiagonal m, taylor c p.1 (coeff p.2 f)
   map_zero' := by ext m : 1; simp
@@ -143,7 +156,8 @@ theorem shiftAdd_X_mul (c : ℝ) (f : Ser) : shiftAdd c (X * f) = X * shiftAdd c
       Finset.Nat.sum_antidiagonal_succ']
     simp [PowerSeries.coeff_succ_X_mul]
 
-/-- Additive maps that commute with `h` are determined by their values on constants. -/
+/-- Two additive maps on the formal series which commute with the multiplication by `h` and agree on
+constant series are equal. -/
 theorem ext_of_X {Φ Ψ : Ser → Ser} (aΦ : ∀ f g, Φ (f + g) = Φ f + Φ g)
     (aΨ : ∀ f g, Ψ (f + g) = Ψ f + Ψ g) (hΦ : ∀ f, Φ (X * f) = X * Φ f)
     (hΨ : ∀ f, Ψ (X * f) = X * Ψ f)
@@ -173,6 +187,7 @@ theorem coeff_shiftAdd_C (c : ℝ) (m : ℕ) (a : Lau) :
     simp [PowerSeries.coeff_C, this]
   · simp
 
+/-- The shift is multiplicative. -/
 theorem shiftAdd_mul (c : ℝ) (f g : Ser) : shiftAdd c (f * g) = shiftAdd c f * shiftAdd c g := by
   -- constants
   have h1 : ∀ a b : Lau, shiftAdd c (PowerSeries.C a * PowerSeries.C b) =
@@ -218,6 +233,7 @@ theorem coeff_shiftHom (c : ℝ) (m : ℕ) (f : Ser) :
 theorem shiftHom_X_mul (c : ℝ) (f : Ser) : shiftHom c (X * f) = X * shiftHom c f :=
   shiftAdd_X_mul c f
 
+/-- The shifts by `c' h` and `c h` compose to the shift by `(c + c') h`. -/
 theorem shiftHom_shiftHom (c c' : ℝ) (f : Ser) :
     shiftHom c (shiftHom c' f) = shiftHom (c + c') f := by
   refine ext_of_X (Φ := fun f ↦ shiftAdd c (shiftAdd c' f)) (Ψ := shiftAdd (c + c'))
@@ -244,6 +260,7 @@ theorem shiftHom_shiftHom (c c' : ℝ) (f : Ser) :
     field_simp
     linear_combination -(c ^ p.1 * c' ^ p.2) * h5
 
+/-- The shift by `0` is the identity. -/
 theorem shiftHom_zero (f : Ser) : shiftHom 0 f = f := by
   ext m : 1
   rw [coeff_shiftHom, sum_eq_single (0, m)]

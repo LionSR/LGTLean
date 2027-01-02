@@ -25,8 +25,7 @@ inequality with the current retained. If only polynomials in `|ψ|²` are admitt
 the same holds up to a factor `1 + δ` for a polynomial `Q(|ψ|²)` close to `|ψ|`
 (`ManyBody.exists_polynomial_sq_near`, `ManyBody.modulus_kinetic_le`).
 
-It is used in `LGTLean/Models/YangMills/ModulusEnergy.lean`. The statements mention no gauge
-theory and move to QICLean with the variational principle of `LGTLean/Net/MinMaxValue.lean`.
+It is used in `LGTLean/Models/YangMills/ModulusEnergy.lean`.
 
 *Source.* The diamagnetic inequality is standard, for instance Lieb and Loss, *Analysis*, Theorem
 7.21. The form with a polynomial is ours.

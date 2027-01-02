@@ -30,8 +30,6 @@ low configurations inside `X`.
 * `LGT.PatternGap.IsVacuumSpace.exists_parts`: a local operator is the sum of a constant, a multiple
   `d P_q` of the projection on `q`, a remainder on at least `n₀` sites, creators and their adjoints,
   and an operator that vanishes on the low configurations.
-
-The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open ManyBody LGT.FluxTail LGT.ProductVacuum Filter Topology

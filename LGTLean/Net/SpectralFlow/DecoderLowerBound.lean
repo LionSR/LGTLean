@@ -6,13 +6,25 @@ Authors: LGTLean contributors
 import LGTLean.Net.SpectralFlow.Decoder
 
 /-!
-# A converse to local decoding
+# Local decoding implies a nonscalar local operator
 
-If a region supports a coherent decoder of error `ε`, it supports a contraction with
-an off-diagonal matrix element of modulus at least `1 - 2 ε²`. Consequently the accuracy
-of erasure detection on the same region places a lower bound on decoding error.
+Let `w i`, for `i` in a finite type `ι`, be orthonormal vectors in `ℂⁿ` spanning `W`. A coherent
+decoder with error `ε` (`Decodes w D z ε`) is a family of matrices `D i` with `∑ i, (D i)* D i = 1`
+and a unit vector `z` such that, for all coefficients `c`,
+`∑ i, ‖D i (∑ j, c j • w j) - c i • z‖ ^ 2 ≤ ε ^ 2 ∑ j, |c j| ^ 2`. `HasDecoder X ι W K ε` says that
+there is such a decoder for some orthonormal basis `w` of `W`, with all `D i` supported in the
+region `K`.
 
-This belongs with quantum channels on finite systems in QICLean once its interface settles.
+For a decoder the contraction `(D i)* D j` has a matrix element of modulus at least `1 - 2 ε ^ 2`
+between `w i` and `w j`. `ScalarCompression W O ε` means that there is a number `z` with
+`|⟨x, O y⟩ - z ⟨x, y⟩| ≤ ε ‖x‖ ‖y‖` for all `x, y ∈ W`. Hence, if `|ι| ≥ 2` and every contraction
+supported in `K` satisfies `ScalarCompression W O δ`, then every decoder on `K` has
+`1 - 2 ε ^ 2 ≤ δ`.
+
+## Main results
+
+* `ManyBody.SpectralFlow.Decodes.off_diagonal`: the large matrix element.
+* `ManyBody.SpectralFlow.HasDecoder.lower_bound`: the lower bound on the error.
 -/
 
 open Matrix Finset
@@ -25,6 +37,7 @@ namespace ManyBody.SpectralFlow
 variable {n ι : Type*} [Fintype n] [DecidableEq n] [Fintype ι]
   {D : ι → Matrix n n ℂ} {w : ι → EuclideanSpace ℂ n} {z : EuclideanSpace ℂ n} {ε δ : ℝ}
 
+/-- The matrices `D i` of a decoder have norm at most one. -/
 theorem Decodes.norm_le (h : Decodes w D z ε) (i : ι) : ‖D i‖ ≤ 1 := by
   let L := toEuclideanCLM (n := n) (𝕜 := ℂ)
   refine (L (D i)).opNorm_le_bound zero_le_one fun x ↦ ?_
@@ -54,7 +67,8 @@ private theorem Decodes.component (h : Decodes w D z ε) (i : ι) :
   change 2 - ε ^ 2 ≤ 2 * (⟪u i, z⟫_ℂ).re
   linarith
 
-/-- The pullback of a logical matrix unit has a large matrix element on the code. -/
+/-- For a decoder of the orthonormal family `w` with error `ε`, the operator `(D i)* D j` satisfies
+`1 - 2 ε ^ 2 ≤ |⟨w i, (D i)* D j (w j)⟩|` for all `i`, `j`. -/
 theorem Decodes.off_diagonal (h : Decodes w D z ε) (i j : ι) :
     1 - 2 * ε ^ 2 ≤ ‖⟪w i, toEuclideanLin (star (D i) * D j) (w j)⟫_ℂ‖ := by
   let a := toEuclideanLin (D i) (w i)
@@ -77,7 +91,9 @@ variable {V : Type*} [Fintype V] [DecidableEq V] {X : V → Type*}
   [∀ v, Fintype (X v)] [∀ v, DecidableEq (X v)]
   {W : Submodule ℂ (EuclideanSpace ℂ (Config X))} {K : Finset V}
 
-/-- **A decoder must act on a region which fails scalar compression.** -/
+/-- **Regions whose operators are nearly scalar on `W` cannot decode.** Let `W` have a decoder on
+`K` with error `ε` and a label type `ι` with at least two elements. If every operator `O` supported
+in `K` with `‖O‖ ≤ 1` satisfies `ScalarCompression W O δ`, then `1 - 2 ε ^ 2 ≤ δ`. -/
 theorem HasDecoder.lower_bound [Nontrivial ι] (h : HasDecoder X ι W K ε)
     (hs : ∀ O ∈ supportedOperators X K, ‖O‖ ≤ 1 → ScalarCompression W O δ) :
     1 - 2 * ε ^ 2 ≤ δ := by

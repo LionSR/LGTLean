@@ -7,14 +7,40 @@ import LGTLean.Net.SpectralFlow.LocalPolar
 import LGTLean.Net.SpectralFlow.Restriction
 
 /-!
-# Splitting spectral transport into two local unitaries
+# Factorizing the spectral flow into two local unitaries
 
-Given a core `S` inside a larger set `K`, split transport into a unitary on `K` times
-one on the complement of `S`. Only the buffer is shared. The approximation is in operator
-norm on the full Hilbert space. It therefore gives a single approximation valid on
-superpositions, without decomposing a local observable into matrix elements.
+Let `V` be a finite set of sites and `X v` the finite set of basis labels at `v`. The Hilbert space
+has the orthonormal basis `Config X = ∏ v, X v`, and `supportedOperators X S` is the algebra of the
+operators that act as the identity outside `S ⊆ V`. For Hermitian matrices `H t`, a direction `F`, a
+filter index `p` and a bandwidth `s`, `IsTransport p s H F U` says that the unitary `U` is a limit,
+along uniform subdivisions of `[0, 1]` with mesh tending to zero, of the ordered products of the
+exponentials `exp (i δ K_t)`. Here `K_t = generator p s (H t) F` is the filtered generator of the
+spectral flow. Assume that `H t` for `0 ≤ t < 1` and `F` are sums of terms of range one and norm at
+most `M`, one for each site (`HasTerms`), and let `p ≥ 1`, `s > 0`. Distances are those of a
+`Geometry V D m`: a ball of radius `r` has at most `D (1 + r) ^ m` points.
 
-This belongs with spectral flow in QICLean once the net interface settles.
+Let `S ⊆ V` and let `K` be a region such that every site outside `K` has distance at least `d` from
+every site of `S`. Then there are unitaries `W` supported in `K` and `Y` supported in the complement
+of `S` with, for `d ≥ 0`,
+
+    ‖U - W Y‖ ≤ C |S| exp (-(κ / (2 p)) d ^ (p / (p + 1))),
+
+where `C = factorizationCost p s D m M` and `κ = rateBase s D m M > 0`. Only the sites of `K`
+outside `S` belong to both supports. The estimate is in operator norm on the whole Hilbert space.
+
+For the proof let `W` be the restriction of the flow to `K` (`IsTransport.exists_restriction`). Then
+`W* U` nearly commutes with every operator on a site of `S`, and hence is close to a unitary
+supported outside `S` (`exists_local_unitary`).
+
+## Main definitions
+
+* `ManyBody.SpectralFlow.factorizationCost`: the constant `C`.
+
+## Main results
+
+* `ManyBody.SpectralFlow.IsTransport.factor_pairs`: the error as a sum over pairs of sites, for
+  arbitrary `K` and `S`.
+* `ManyBody.SpectralFlow.IsTransport.factor`: the bound in terms of the distance.
 -/
 
 open Finset Matrix SpectralFilter
@@ -24,6 +50,7 @@ noncomputable section
 
 namespace ManyBody.SpectralFlow
 
+/-- For unitaries `U`, `W`, `‖[W* U, O]‖ = ‖W O W* - U O U*‖`. -/
 theorem norm_commutator_relative {A : Type*} [CStarAlgebra A]
     {U W : A} (hU : U ∈ unitary A) (hW : W ∈ unitary A) (O : A) :
     ‖star W * U * O - O * (star W * U)‖ = ‖W * O * star W - U * O * star U‖ := by
@@ -35,7 +62,8 @@ theorem norm_commutator_relative {A : Type*} [CStarAlgebra A]
   rw [norm_sub_rev (W * _ * _), ← he, CStarRing.norm_mul_mem_unitary _ (Unitary.star_mem hU),
     CStarRing.norm_mem_unitary_mul _ hW]
 
-/-- Cost per original site in the two-unitary factorization. -/
+/-- The constant in `IsTransport.factor`, independent of the number of sites and of the local
+dimensions. -/
 def factorizationCost (p : ℕ) (s D : ℝ) (m : ℕ) (M : ℝ) :=
   3 * generatorStrength s D m M * localizationCost p s D m M
 
@@ -44,8 +72,13 @@ variable {V : Type*} [Fintype V] [DecidableEq V] {X : V → Type*}
   {p m : ℕ} {D s M d : ℝ} {g : Geometry V D m}
   {H : ℝ → Matrix (Config X) (Config X) ℂ} {F U : Matrix (Config X) (Config X) ℂ}
 
-/-- **Splitting with a sum over pairs.** The factor on `K` works simultaneously for
-all choices of the core. No disjointness or separation assumption is needed here. -/
+/-- **Factorization with an error summed over pairs.** Let `U` be a transport along Hermitian `H t`
+in the direction `F`, where `F` and the `H t`, `0 ≤ t < 1`, are sums of terms of range one and norm
+at most `M`, and let `p ≥ 1`, `s > 0`. For every region `K` there is a unitary `W` supported in `K`
+such that for every `S` there is a unitary `Y` supported in the complement of `S` with
+`‖U - W Y‖ ≤ 6 J e^{2 J} ∑ x ∈ S, ∑ y ∉ K, exp (-(κ / p) (dist x y) ^ (p / (p + 1)))`, where
+`J = generatorStrength s D m M` and `κ = rateBase s D m M`. The unitary `W` does not depend on `S`.
+-/
 theorem IsTransport.factor_pairs (hU : IsTransport p s H F U)
     (hp : 1 ≤ p) (hs : 0 < s) (hD : 0 ≤ D) (hM : 0 ≤ M)
     (hH : ∀ t, (H t).IsHermitian)
@@ -83,9 +116,12 @@ theorem IsTransport.factor_pairs (hU : IsTransport p s H F U)
   unfold J
   ring
 
-/-- **Two-unitary factorization of spectral flow.** If the distance from the core to
-the exterior is at least `d`, the error is linear in the size of the core and stretched
-exponentially small in `d`. -/
+/-- **Factorization of the spectral flow.** Let `U` be a transport along Hermitian `H t` in the
+direction `F`, where `F` and the `H t`, `0 ≤ t < 1`, are sums of terms of range one and norm at most
+`M`. Let `p ≥ 1`, `s > 0`, and let every site outside `K` have distance at least `d ≥ 0` from every
+site of `S`. There are unitaries `W` supported in `K` and `Y` supported in the complement of `S`
+with `‖U - W Y‖ ≤ C |S| exp (-(κ / (2 p)) d ^ (p / (p + 1)))`, where
+`C = factorizationCost p s D m M` and `κ = rateBase s D m M`. -/
 theorem IsTransport.factor (hU : IsTransport p s H F U)
     (hp : 1 ≤ p) (hs : 0 < s) (hD : 0 ≤ D) (hM : 0 ≤ M)
     (hH : ∀ t, (H t).IsHermitian)

@@ -9,15 +9,36 @@ import LGTLean.Net.PeriodicAverage
 import LGTLean.Net.LocalNet
 
 /-!
-# A Lieb–Robinson estimate that composes
+# A Lieb–Robinson bound for observables with tails
 
-An observable may already have tails. If `‖[X,O]‖ ≤ C ‖X‖ ∑_{x∈Z} ω(x)` for every test `X`
-in a region `Z`, evolution multiplies `C` by at most `exp(2 J |t|)`. Only the weighted sum
-of interaction strengths at each site enters `J`. This lets us change Hamiltonians at every
-step without paying for the number of steps. The comparison uses only the commutators with
-the terms themselves and one extra test, with no supremum over any local algebra.
+A `LocalNet ℂ V A` assigns to every finite region of sites a subalgebra of `A`, increasing with the
+region, such that the algebras of disjoint regions commute. For a weight `ω : V → ℝ`, `ω ≥ 0`, say
+that `O` has the tail `C ω` (`HasTail 𝔄 ω C O`) if
 
-This belongs in QICLean together with the local nets.
+    ‖[X, O]‖ ≤ C ‖X‖ ∑ x ∈ Z, ω x
+
+for every finite region `Z` and every `X` in the algebra of `Z`. An observable supported on `S` has
+the tail `2 ‖O‖ ω` for every weight that is at least one on `S`.
+
+Let `H = ∑ i, T i` be a finite sum of self-adjoint terms with `T i` in the algebra of `S i`, and
+suppose that `∑ {i | x ∈ S i}, ‖T i‖ ∑ y ∈ S i, ω y ≤ J ω x` for every site `x`
+(`HasStrength ω J S T`). If `O` has the tail `C ω`, `C ≥ 0`, then the evolved observable
+`flow H t O = exp (i t H) O exp (-i t H)` has the tail `exp (2 J |t|) C ω`.
+
+Since hypothesis and conclusion have the same form, the estimate can be applied to successive
+evolutions with different Hamiltonians, and the exponents add. The proof applies Grönwall's
+inequality in integral form to the finitely many commutators of the evolved observable with the
+terms `T i` and with one more test operator.
+
+## Main definitions
+
+* `ManyBody.SpectralFlow.HasTail`: the commutator bound above.
+* `ManyBody.SpectralFlow.HasStrength`: the condition on the interaction.
+
+## Main results
+
+* `ManyBody.SpectralFlow.HasTail.flow`: evolution multiplies the constant of the tail by at most
+  `exp (2 J |t|)`.
 -/
 
 open Finset NormedSpace ProductFormula LGT.PeriodicAverage
@@ -29,10 +50,13 @@ namespace ManyBody.SpectralFlow
 variable {A ι V : Type*} [CStarAlgebra A] {𝔄 : LocalNet ℂ V A}
   {ω : V → ℝ} {C J : ℝ} {O : A}
 
-/-- A bound on all local tests that can be propagated through successive evolutions. -/
+/-- The observable `O` has the tail `C ω`: `‖[X, O]‖ ≤ C ‖X‖ ∑ x ∈ Z, ω x` for every finite region
+`Z` and every operator `X` in the algebra of `Z`. -/
 def HasTail (𝔄 : LocalNet ℂ V A) (ω : V → ℝ) (C : ℝ) (O : A) : Prop :=
   ∀ (Z : Finset V) (X : A), X ∈ 𝔄.region Z → ‖⁅X, O⁆‖ ≤ C * ‖X‖ * ∑ x ∈ Z, ω x
 
+/-- If `ω ≥ 0`, `ω ≥ 1` on `S`, and `O` lies in the algebra of `S`, then `O` has the tail
+`2 ‖O‖ ω`. -/
 theorem hasTail_of_mem (hω : ∀ x, 0 ≤ ω x) {S : Finset V} (hS : ∀ x ∈ S, 1 ≤ ω x)
     (hO : O ∈ 𝔄.region S) : HasTail 𝔄 ω (2 * ‖O‖) O := by
   intro Z X hX
@@ -46,7 +70,8 @@ theorem hasTail_of_mem (hω : ∀ x, 0 ≤ ω x) {S : Finset V} (hS : ∀ x ∈ 
 
 variable [Fintype ι]
 
-/-- Bound a commutator after evolving by `R + T`, when the test commutes with `R`. -/
+/-- If the test operator `X` commutes with `R`, its commutator with the observable evolved by
+`R + T` grows at most by the time integral of the commutators with `T`. -/
 private theorem flow_step {R T : A} (hR : IsSelfAdjoint R) (X : A) (hX : Commute X R)
     (O : A) (θ : ℝ) {t : ℝ} (ht : 0 ≤ t) :
     ‖⁅X, flow (R + T) (θ * t) O⁆‖ ≤ ‖⁅X, O⁆‖ + 2 * ‖X‖ * (|θ| *
@@ -62,8 +87,10 @@ private theorem flow_step {R T : A} (hR : IsSelfAdjoint R) (X : A) (hX : Commute
   simp only [← smul_add, h1, h2, smul_lie', norm_smul, norm_neg, Complex.norm_I, one_mul] at h
   exact h
 
-/-- A finite collection of tests. At index `a` the terms with `rel a b` contain all the
-terms that may fail to commute with the test. The term of an additional test may be zero. -/
+/-- Let the test operators `X a` commute with the term `T b` unless `rel a b`, in which case
+`T b = X b`. If `‖[X a, O]‖ ≤ u a` and `‖X a‖ ∑ {b | rel a b}, u b ≤ J u a` for all `a`, the
+commutators with the evolved observable are at most `exp (2 J |θ|) u a`. An additional test, whose
+term is zero, is allowed. -/
 private theorem bound_tests (T X : ι → A) (rel : ι → ι → Prop) [DecidableRel rel]
     (hT : ∀ b, IsSelfAdjoint (T b)) (hfar : ∀ a b, ¬rel a b → Commute (X a) (T b))
     (hnear : ∀ a b, rel a b → T b = X b)
@@ -102,12 +129,16 @@ private theorem bound_tests (T X : ι → A) (rel : ι → ι → Prop) [Decidab
     rw [← mul_assoc (2 * ‖X i‖) |θ|]
     exact mul_le_mul_of_nonneg_left h2 (by positivity)
 
-/-- A site-wise interaction bound. Different terms can have the same support. -/
+/-- The interaction with the terms `T i` on the regions `S i` has strength at most `J` for the
+weight `ω`: `∑ {i | x ∈ S i}, ‖T i‖ ∑ y ∈ S i, ω y ≤ J ω x` for every site `x`. Several terms may
+have the same region. -/
 def HasStrength [DecidableEq V] (ω : V → ℝ) (J : ℝ) (S : ι → Finset V) (T : ι → A) : Prop :=
   ∀ x, ∑ i with x ∈ S i, ‖T i‖ * ∑ y ∈ S i, ω y ≤ J * ω x
 
 variable [DecidableEq V] {S : ι → Finset V} {T : ι → A}
 
+/-- If the interaction has strength `J` for the weight `ω ≥ 0`, then the terms whose regions meet
+`Z` satisfy `∑ i, ‖T i‖ ∑ y ∈ S i, ω y ≤ J ∑ x ∈ Z, ω x`. -/
 theorem HasStrength.region (h : HasStrength ω J S T) (hω : ∀ x, 0 ≤ ω x) (Z : Finset V) :
     ∑ i with ¬Disjoint (S i) Z, ‖T i‖ * ∑ y ∈ S i, ω y ≤ J * ∑ x ∈ Z, ω x := by
   let f := fun i ↦ ‖T i‖ * ∑ y ∈ S i, ω y
@@ -125,8 +156,10 @@ theorem HasStrength.region (h : HasStrength ω J S T) (hω : ∀ x, 0 ≤ ω x) 
   · obtain ⟨x, hx, hx'⟩ := not_disjoint_iff.1 hi
     simpa only [ite_eq_left hx, f] using single_le_sum hn' hx'
 
-/-- **Propagation preserves a weighted bound**, with a loss depending only on elapsed time and
-the weighted strength of the interaction. -/
+/-- **Evolution preserves weighted tails.** Let `O` have the tail `C ω` with `C ≥ 0` and `ω ≥ 0`,
+and let the self-adjoint terms `T i`, localized in `S i`, have strength at most `J` for `ω`. Then
+for every real `t` the observable `exp (i t H) O exp (-i t H)`, `H = ∑ i, T i`, has the tail
+`exp (2 J |t|) C ω`. -/
 theorem HasTail.flow (h : HasTail 𝔄 ω C O) (hC : 0 ≤ C) (hω : ∀ x, 0 ≤ ω x)
     (hJ : HasStrength ω J S T) (hT : ∀ i, IsSelfAdjoint (T i)) (hloc : ∀ i, T i ∈ 𝔄.region (S i))
     (t : ℝ) : HasTail 𝔄 ω (Real.exp (2 * J * |t|) * C) (flow (∑ i, T i) t O) := by

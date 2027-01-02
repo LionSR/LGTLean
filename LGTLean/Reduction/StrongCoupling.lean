@@ -34,8 +34,7 @@ of `LGTLean/Reduction/ClusterEquation.lean` applies with constants that do not d
 (`LGT.FluxTail.IsFluxSystem.groundEnergy_sector_le`): the trial states are a state of the sector
 `D = 0` translated by `x`, and its reflection `l ↦ -l` translated by `x`.
 
-The statements and constants are the library's own. The file mentions no gauge theory and moves to
-QICLean with `LGT.FluxTail`.
+The statements and constants are the library's own.
 
 ## Main definitions
 

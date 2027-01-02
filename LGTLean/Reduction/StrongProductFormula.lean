@@ -20,8 +20,6 @@ for every `f` (`LGT.tendsto_product_formula`). No commutator is used and no rate
 *Proof.* On an eigenvector `ψ` of `H` the function `u ψ = λ ψ - T ψ` is square summable, so
 `A(h) B(h) ψ = e^{-h λ} ψ + o(h)`. The errors of `n` steps add up to `o(1)`. The products are
 bounded uniformly in `n`, and the span of the eigenvectors is dense.
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open Filter Topology LGT.FluxTail

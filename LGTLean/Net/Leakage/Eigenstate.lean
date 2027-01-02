@@ -42,8 +42,6 @@ filter of the time evolution. Here the eigenvalue may be degenerate, the mean is
 eigenstate is multiplied by a weight that increases with the quantum number, constant beyond the
 cutoff; the commutator of `H` with the weight is small compared with `δ`, and the gap bounds the
 weighted vector. No time evolution enters.
-
-This file mentions no gauge theory and belongs in QICLean.
 -/
 
 open scoped InnerProductSpace

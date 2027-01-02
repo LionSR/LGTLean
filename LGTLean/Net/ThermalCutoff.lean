@@ -27,8 +27,6 @@ partition function is at most the full one. By Jensen's inequality for the distr
 in `Q ψ_k`, where `⟨Q ψ_k, (H - λ_k) Q ψ_k⟩ = -⟨Q ψ_k, T (1 - Q) ψ_k⟩`, the sum `S` is at least
 `(1 - t - (β/2) ‖T‖ t^{1/2}) ∑_k e^{-β λ_k}`. This bounds the overlap of the square roots of the two
 states from below, and `LGTLean/Net/SquareRootDistance.lean` applies.
-
-This file mentions no gauge theory and belongs in QICLean.
 -/
 
 open ManyBody

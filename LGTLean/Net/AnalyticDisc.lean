@@ -7,13 +7,23 @@ import Mathlib.Analysis.Complex.Schwarz
 import Mathlib.Analysis.Complex.RealDeriv
 
 /-!
-# Bounds on a holomorphic function from a real diameter
+# Bounds for holomorphic functions from their values on a real diameter
 
-Schwarz's lemma bounds a divided difference also at its removable singularity.
-Iterate it to transfer convergence on the diameter to a smaller complex disc,
-and to bound the imaginary part of a function real on the diameter. The
-quadratic Taylor coefficient is real, so the error in the latter bound is
-cubic in the imaginary shift.
+Two consequences of Schwarz's lemma for holomorphic functions on the disc `|z| < R`.
+
+* If `f` is real on the real axis and `|f(w) - f(0)| ≤ B` in the disc, then for real `|s| < R`
+  `|Im f(i s) - s f'(0)| ≤ 4 B (|s| / R)³`. The term of second order does not occur because the
+  second Taylor coefficient is real.
+* If functions `F_i` with `|F_i| ≤ B` in the disc tend to zero at every point of the real diameter,
+  they tend to zero at every point with `|z| < R / 2`.
+
+Both proofs apply Schwarz's lemma repeatedly to the divided difference `(f(z) - f(0)) / z`, whose
+values at `0` are the derivatives. Each step in the second proof gains a factor `2 |z| / R`.
+
+## Main results
+
+* `ManyBody.abs_im_sub_le_cube`: the bound of the imaginary part.
+* `ManyBody.tendsto_zero_on_halfDisc`: the convergence in the half-disc.
 -/
 
 open Filter Metric Set Topology
@@ -38,8 +48,8 @@ private theorem im_deriv_zero (hd : DifferentiableAt ℂ f 0)
   simp_rw [he] at h₁
   exact congrArg Complex.im (h.comp_ofReal.unique h₁)
 
-/-- The imaginary part differs from the slope times the shift by at most
-`4 B (|s|/R)³` when the variation from the centre is bounded by `B`. -/
+/-- Let `f` be holomorphic for `|z| < R`, real at all real points, and `|f(w) - f(0)| ≤ B` for
+`|w| < R`. Then `|Im f(i s) - s Re f'(0)| ≤ 4 B (|s| / R)³` for real `|s| < R`. -/
 theorem abs_im_sub_le_cube (hR : 0 < R) (hd : DifferentiableOn ℂ f (ball 0 R))
     (hb : ∀ w ∈ ball (0 : ℂ) R, ‖f w - f 0‖ ≤ B) (hr : ∀ x : ℝ, (f x).im = 0)
     {s : ℝ} (hs : |s| < R) :
@@ -157,8 +167,8 @@ private theorem eventually_norm_le_pow (hR : 0 < R)
         rw [mul_add]
         exact (add_le_add (add_le_add (le_refl _) h₂) (le_refl _)).trans_eq (by ring)
 
-/-- Uniformly bounded holomorphic functions tending to zero on a real
-diameter tend to zero at every complex point in the concentric half-disc. -/
+/-- Let `F_i` be holomorphic with `|F_i| ≤ B` for `|z| < R`, and let `F_i(x) → 0` for all real
+`|x| < R`. Then `F_i(z) → 0` for every complex `z` with `|z| < R / 2`. -/
 theorem tendsto_zero_on_halfDisc (hR : 0 < R)
     (hd : ∀ i, DifferentiableOn ℂ (F i) (ball 0 R))
     (hb : ∀ i w, w ∈ ball (0 : ℂ) R → ‖F i w‖ ≤ B)

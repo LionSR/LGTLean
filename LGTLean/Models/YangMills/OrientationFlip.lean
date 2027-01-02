@@ -8,11 +8,31 @@ import LGTLean.Models.YangMills.GlueballDispersion
 import LGTLean.Models.YangMills.OrientedGeometry
 
 /-!
-# Charge conjugation on the hopping matrix
+# Charge conjugation symmetry of the matrix of the one-glueball band
 
-For real plaquette coefficients the phase of the ground state cancels
-in each matrix element. Thus simultaneous reversal is a symmetry of
-the matrix even before identifying the vacuum phase.
+Setting: lattice gauge theory on the torus `(ℤ/L)^D` with a compact gauge group `G`, a unitary
+matrix representation `D₀` of it and the Hamiltonian
+
+`H = a ∑_e E_e² + ∑_p (β_p tr U_p + β̄_p tr U_p†)`.
+
+An oriented plaquette is a triple `(x, q, s)` of a corner `x`, a pair `q` of directions and an
+orientation `s` (`LGT.YangMills.OrientedIndex`). The structure `IsLinkBasis.IsCovariantBand`
+(`LGTLean/Models/YangMills/GlueballDispersion.lean`) describes the states of one glueball at
+strong coupling: the ground state `Ψ_0`, the excited states `Ψ_1, …, Ψ_m`, an orthonormal basis
+`Φ_i` of their span, indexed by the oriented plaquettes and covariant under translations, and the
+matrix `t` of `H` in this basis.
+
+Suppose that `G` has an endomorphism `σ`, continuous and surjective, with `D₀(σ g) = (D₀(g)⁻¹)ᵀ`
+(`IsDualHom`); for `SU(N)` this is complex conjugation. The substitution `U ↦ σ U` of the links
+exchanges `tr U_p` and `tr U_p†`. If all `β_p` are real it commutes with `H`, and if `D₀` is
+injective, the matrix `t` does not change when the orientations of both plaquettes are reversed.
+
+*Idea of the proof.* The substitution multiplies the ground state by a phase. Both vectors of a
+matrix element carry this phase, so it cancels and need not be computed.
+
+## Main results
+
+* `LGT.YangMills.IsLinkBasis.IsCovariantBand.flip`: `t(rev i, rev j) = t(i, j)`.
 -/
 
 open Matrix ManyBody MeasureTheory LGT.CompactGroup LGT.RepFunctions
@@ -40,7 +60,10 @@ variable {a θ K g : ℝ} {m : ℕ}
   {Φ : OrientedIndex L D → ConfigL2 (TorusEdge L D) κ}
   {t : Matrix (OrientedIndex L D) (OrientedIndex L D) ℂ} {lam : (Fin D → ZMod L) → ℂ}
 
-/-- The dual homomorphism exchanges the two orientations. -/
+/-- **Charge conjugation.** Let `σ` be a continuous surjective endomorphism of `G` with
+`D₀(σ g) = (D₀(g)⁻¹)ᵀ`, let `D₀` be injective, and let the plaquette coefficients `β_q` be real.
+Then the matrix `t` of the Hamiltonian on the one-glueball band is invariant under the
+simultaneous reversal of both orientations: `t(rev i, rev j) = t(i, j)`. -/
 theorem IsLinkBasis.IsCovariantBand.flip {β : Plane D → ℂ}
     (h : hb.IsCovariantBand Prod.fst Prod.snd β a θ K g Ψ E Φ t lam)
     (hT : IsColourBasis T) (hinj : Function.Injective D₀)

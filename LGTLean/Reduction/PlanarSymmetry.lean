@@ -32,8 +32,6 @@ be a normalized invariant ground state with a gap `Δ` on the invariant function
 the heights above the cutoff are small, the Hamiltonian with the cutoff has an invariant eigenvector
 close to `Ω`, with a gap `Δ/2` on the invariant functions. **The energy of the functions that are
 not invariant does not enter**, neither as a hypothesis nor in a constant.
-
-The statements mention no gauge theory; the file moves to QICLean with `LGT.FluxTail`.
 -/
 
 open Matrix ManyBody LGT.FluxTail

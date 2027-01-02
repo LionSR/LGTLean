@@ -7,14 +7,30 @@ import LGTLean.Net.AnalyticMultiplicity
 import LGTLean.Reduction.BlochContinuousPart
 
 /-!
-# Atoms of the Bloch density of states
+# The atoms of the density of states of a Bloch matrix
 
-Sum the momentum measures of all ordered levels, counting
-multiplicity. At each energy the mass in units of one momentum
-cube is the minimum algebraic multiplicity over all momenta.
-In particular the atoms are precisely the flat energies, even
-if they change index at crossings. The rest of the measure
-is absolutely continuous.
+Let `A k`, `k ∈ ℝ^D`, be a family of matrices with the eigenvalues `E k 0 ≥ E k 1 ≥ …`, continuous
+in `k` and listed with multiplicity (`IsOrderedBlochSpectrum A E`). Its density of states, without
+normalization, is the measure `blochEnergyMeasure E`, the sum over the levels of the images of the
+Lebesgue measure on `[0, 2π]^D`. If `A` is the restriction of a family `M` holomorphic in the strip
+`momentumStrip (1/16)`, this file proves
+
+    blochEnergyMeasure E {z} = (2π)^D · min_k (multiplicity of z as an eigenvalue of A k),
+
+so the atoms are the flat energies, the numbers that are eigenvalues at every real momentum. Outside
+the flat energies the measure is absolutely continuous. The multiplicity of `z` takes its least
+value at almost every `k`, because the derivatives of the characteristic polynomial at `z` are
+analytic in `k`.
+
+## Main definitions
+
+* `LGT.blochEnergyMeasure`.
+
+## Main results
+
+* `LGT.IsOrderedBlochSpectrum.blochEnergyMeasure_singleton`.
+* `LGT.IsOrderedBlochSpectrum.blochEnergyMeasure_singleton_pos_iff`.
+* `LGT.IsOrderedBlochSpectrum.blochEnergyMeasure_absolutelyContinuous`.
 -/
 
 open Filter MeasureTheory Polynomial Set
@@ -26,14 +42,17 @@ namespace LGT
 
 variable {D : ℕ} {Q : Type*} [Fintype Q] [DecidableEq Q]
 
-/-- The sum of the momentum measures, with multiplicity and with
-one momentum cube of volume `(2π)^D` for each measurable level. -/
+/-- The density of states of the levels `E k i`, without normalization: the sum over `i` of the
+images of the Lebesgue measure on `[0, 2π]^D` under `k ↦ E k i`. For measurable levels its total
+mass is `n (2π)^D`. -/
 def blochEnergyMeasure {n : ℕ} (E : (Fin D → ℝ) → Fin n → ℝ) : Measure ℝ :=
   ∑ i, blochLevelMeasure (fun k ↦ E k i)
 
 variable {A : (Fin D → ℝ) → Matrix Q Q ℂ}
   {E : (Fin D → ℝ) → Fin (Fintype.card Q) → ℝ}
 
+/-- The multiplicity of `z` as a root of the characteristic polynomial of `A k` is the number of the
+levels with `E k i = z`. -/
 theorem IsOrderedBlochSpectrum.rootMultiplicity_eq_sum (h : IsOrderedBlochSpectrum A E)
     (k : Fin D → ℝ) (z : ℝ) :
     rootMultiplicity (z : ℂ) (A k).charpoly = ∑ i, if E k i = z then 1 else 0 := by
@@ -43,6 +62,7 @@ theorem IsOrderedBlochSpectrum.rootMultiplicity_eq_sum (h : IsOrderedBlochSpectr
   rw [Finset.card_filter]
   simp only [Complex.ofReal_inj, eq_comm (a := z)]
 
+/-- The multiplicity of a fixed number `z` is a measurable function of the momentum. -/
 theorem IsOrderedBlochSpectrum.measurable_rootMultiplicity (h : IsOrderedBlochSpectrum A E)
     (z : ℝ) : Measurable (fun k ↦ rootMultiplicity (z : ℂ) (A k).charpoly) := by
   simp_rw [h.rootMultiplicity_eq_sum]
@@ -50,8 +70,8 @@ theorem IsOrderedBlochSpectrum.measurable_rootMultiplicity (h : IsOrderedBlochSp
     (measurableSet_eq_fun ((continuous_apply i).comp h.continuous).measurable measurable_const)
     measurable_const measurable_const
 
-/-- At each energy, sum the weights of that singleton over all the
-levels by integrating its algebraic multiplicity. -/
+/-- The mass of `{z}` is the integral over `[0, 2π]^D` of the multiplicity of `z` as an eigenvalue.
+-/
 theorem IsOrderedBlochSpectrum.blochEnergyMeasure_singleton_eq_integral
     (h : IsOrderedBlochSpectrum A E) (z : ℝ) :
     blochEnergyMeasure E {z} =
@@ -73,8 +93,8 @@ theorem IsOrderedBlochSpectrum.blochEnergyMeasure_singleton_eq_integral
 
 variable {M : (Fin D → ℂ) → Matrix Q Q ℂ}
 
-/-- For each fixed energy almost every momentum gives the minimum
-multiplicity. The exceptional set can depend on the energy. -/
+/-- For a holomorphic family and a fixed `z`, the multiplicity of `z` takes its least value over all
+real momenta at almost every momentum. The exceptional null set may depend on `z`. -/
 theorem IsOrderedBlochSpectrum.ae_rootMultiplicity
     (h : IsOrderedBlochSpectrum (fun k : Fin D → ℝ ↦ M fun i ↦ k i) E)
     (hM : ∀ i j, DifferentiableOn ℂ (fun k ↦ M k i j) (momentumStrip (1 / 16)))
@@ -85,8 +105,8 @@ theorem IsOrderedBlochSpectrum.ae_rootMultiplicity
     (analyticAt_bloch_charpoly hM) (fun _ ↦ Matrix.charpoly_monic _ |>.ne_zero) z
     (h.measurable_rootMultiplicity z)
 
-/-- **The weight of a Bloch atom.** Dividing by the volume of the
-momentum cube gives the minimum multiplicity of the energy. -/
+/-- **The mass of an atom.** For a holomorphic family the mass of `{z}` is `(2π)^D` times the least
+multiplicity of `z` as an eigenvalue over the real momenta. -/
 theorem IsOrderedBlochSpectrum.blochEnergyMeasure_singleton
     (h : IsOrderedBlochSpectrum (fun k : Fin D → ℝ ↦ M fun i ↦ k i) E)
     (hM : ∀ i j, DifferentiableOn ℂ (fun k ↦ M k i j) (momentumStrip (1 / 16)))
@@ -100,7 +120,8 @@ theorem IsOrderedBlochSpectrum.blochEnergyMeasure_singleton
   rw [setLIntegral_const]
   simp [Real.volume_Icc_pi]
 
-/-- The sum over all levels has an atom precisely at the flat energies. -/
+/-- For a holomorphic family the density of states has an atom at `z` if and only if `z` is an
+eigenvalue at every real momentum. -/
 theorem IsOrderedBlochSpectrum.blochEnergyMeasure_singleton_pos_iff
     (h : IsOrderedBlochSpectrum (fun k : Fin D → ℝ ↦ M fun i ↦ k i) E)
     (hM : ∀ i j, DifferentiableOn ℂ (fun k ↦ M k i j) (momentumStrip (1 / 16)))
@@ -124,9 +145,8 @@ theorem IsOrderedBlochSpectrum.blochEnergyMeasure_singleton_pos_iff
     have hr : 0 < sInf (range m) := hq ▸ (he q).2 (hz q)
     exact ENNReal.mul_pos (Nat.cast_pos.2 hr).ne' (by positivity)
 
-/-- The restriction to the complement of the flat energies is
-absolutely continuous. Together with the singleton formula this
-describes the entire singular part of the density of states. -/
+/-- For a holomorphic family the density of states is absolutely continuous with respect to the
+Lebesgue measure outside the flat energies. -/
 theorem IsOrderedBlochSpectrum.blochEnergyMeasure_absolutelyContinuous
     (h : IsOrderedBlochSpectrum (fun k : Fin D → ℝ ↦ M fun i ↦ k i) E)
     (hM : ∀ i j, DifferentiableOn ℂ (fun k ↦ M k i j) (momentumStrip (1 / 16))) :

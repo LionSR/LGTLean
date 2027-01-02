@@ -26,8 +26,6 @@ This is the point where a sum `S` of local terms of a large system can be used: 
 grows with the number of terms, but the norms of the commutators are bounded by the number of terms
 times a constant, see `LGTLean.Net.SchriefferWolff.LocalTerms`.
 
-This file mentions no gauge theory and belongs in QICLean.
-
 Source: Bravyi, DiVincenzo and Loss, Ann. Phys. 326 (2011) 2793, arXiv:1105.0675,
 `longSWpaper_v5.tex`, `HtransfT` (line 1831), where all orders of the expansion are kept and `H₀`
 is a matrix.

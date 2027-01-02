@@ -32,8 +32,6 @@ of the band in which `H` is a hopping matrix with exponential decay, of the seco
 *Proof.* The second order of perturbation theory is quadratic in the interaction. With the
 interaction enlarged to the largest admissible size it is bounded by
 `LGT.PatternGap.exists_local_band`, with the decay; so it is of the order `a²`.
-
-The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open ManyBody LGT.FluxTail LGT.LocalCutoff LGT.ProductVacuum Filter

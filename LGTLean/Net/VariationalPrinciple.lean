@@ -43,8 +43,6 @@ the Gram matrix `G_{kl} = ⟨ℙ v_k, ℙ v_l⟩ / ⟨ψ, ψ⟩`:
 The operator may be unbounded: the curve has to be differentiable in the norm of the space, and
 `H u(t)` has to be continuous.
 
-The file states no gauge theory and belongs in QICLean.
-
 Source: Bender, Emonts, Zohar and Cirac, arXiv:2006.10038v2, lines 489–500, where the equations of
 motion are used in this form; the general case of Kähler manifolds is cited there from Hackl,
 Guaita, Shi, Haegeman, Demler and Cirac (2020).

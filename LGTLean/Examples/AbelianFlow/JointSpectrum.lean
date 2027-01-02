@@ -6,11 +6,36 @@ Authors: LGTLean contributors
 import LGTLean.Examples.AbelianFlow.TreeFourier
 
 /-!
-# A common spectral resolution, including inhomogeneous couplings
+# Simultaneous diagonalization of the plaquette and vertex projections
 
-The basis diagonalizes each plaquette test and star average separately.
-There is no sign, translation-invariance or nondegeneracy assumption on
-the weights of the individual projectors.
+Let `G` be a finite abelian group. The links of the `L × L` torus are the pairs `(v, b)` of a base
+point `v ∈ ℤ_L × ℤ_L` and a direction, horizontal (`false`) or vertical (`true`). The Hilbert space
+has the orthonormal basis of all configurations `g : TorusLink L L → G`; no gauge constraint is
+imposed. Let `Q_v = flatTest G v` be the projection onto trivial flux through the plaquette at `v`,
+and `R_v = starMean G v` the average over the gauge transformations at `v`. The columns of the
+unitary matrix `synthesis`, labelled by configurations `z`, have the fluxes `magnetic z` and the
+charges `electric z`. Hence they are common eigenvectors:
+
+    Q_v ψ_z = [magnetic z v = 1] ψ_z,    R_v ψ_z = [electric z v = 1] ψ_z.
+
+For arbitrary real weights `b v` and `J v` the matrix
+`weighted G b J = ∑ v, b v (1 - Q_v) + ∑ v, J v (1 - R_v)` has the eigenvectors `ψ_z` with the
+eigenvalues
+
+    energy b J z = ∑ {v | magnetic z v ≠ 1}, b v + ∑ {v | electric z v ≠ 1}, J v.
+
+For constant weights it is the Hamiltonian at zero fields, `twoFieldMatrix G L 0 b J 0`.
+
+## Main definitions
+
+* `LGT.AbelianFields.FourierTree.weighted`: the Hamiltonian with weights.
+* `LGT.AbelianFields.FourierTree.cost`, `LGT.AbelianFields.FourierTree.energy`: the eigenvalues.
+
+## Main results
+
+* `LGT.AbelianFields.FourierTree.flat_synthesis`, `LGT.AbelianFields.FourierTree.star_synthesis`:
+  the eigenvalues of the projections.
+* `LGT.AbelianFields.FourierTree.weighted_synthesis`: the eigenvalues of the Hamiltonian.
 -/
 
 open Finset Matrix ManyBody ManyBody.SpectralFlow ManyBody.SpectralFlow.Regional SpectralFilter
@@ -29,7 +54,7 @@ local notation "ℰ" => TorusLink L L
 local notation "𝒲" => TorusLink L L → G
 
 open scoped Classical in
-/-- Eigenvalue of the test for the trivial label. -/
+/-- The number one if `x = 1`, and zero otherwise. -/
 def test {A : Type} [One A] (x : A) : ℂ := if x = 1 then 1 else 0
 
 theorem flat_entry (v : 𝒱) (g z : 𝒲) :
@@ -52,27 +77,32 @@ theorem star_entry (v : 𝒱) (g z : 𝒲) :
   · rw [← mul_assoc, inv_mul_cancel₀ (by exact_mod_cast Fintype.card_ne_zero), one_mul, mul_one]
   · rw [zero_mul, mul_zero, mul_zero]
 
+/-- The column `z` of `synthesis` is an eigenvector of `flatTest G v`, with the eigenvalue one if
+the flux `magnetic z v` is trivial and zero otherwise. -/
 theorem flat_synthesis (v : 𝒱) :
     flatTest G v * synthesis = synthesis * diagonal (fun z ↦ test (magnetic z v)) := by
   ext g z
   rw [flat_entry, mul_diagonal]
 
+/-- The column `z` of `synthesis` is an eigenvector of `starMean G v`, with the eigenvalue one if
+the charge `electric z v` is trivial and zero otherwise. -/
 theorem star_synthesis (v : 𝒱) :
     starMean G v * synthesis = synthesis * diagonal (fun z ↦ test (electric z v)) := by
   ext g z
   rw [star_entry, mul_diagonal]
 
-/-- Allow arbitrary real plaquette weights `b` and vertex weights `J`. -/
+/-- The Hamiltonian `∑ v, b v (1 - Q_v) + ∑ v, J v (1 - R_v)` with arbitrary real weights. -/
 def weighted (G : Type) [CommGroup G] [Fintype G] [DecidableEq G]
     (b J : 𝒱 → ℝ) : LinkMatrix G L :=
   (∑ v, b v • (1 - flatTest G v)) + ∑ v, J v • (1 - starMean G v)
 
 open scoped Classical in
-/-- Total weight of nonidentity labels. -/
+/-- The sum of the weights `b i` over the indices with `s i ≠ 1`. -/
 def cost {I A : Type} [Fintype I] [One A] (b : I → ℝ) (s : I → A) : ℝ :=
   ∑ i, if s i = 1 then 0 else b i
 
-/-- The energy of one basis label. -/
+/-- The eigenvalue of the column `z`: the weights `b v` of the nontrivial fluxes plus the weights
+`J v` of the nontrivial charges. -/
 def energy (b J : 𝒱 → ℝ) (z : 𝒲) : ℝ :=
   cost b (magnetic z) + cost J (electric z)
 
@@ -83,7 +113,8 @@ private theorem cost_mul {I A : Type} [Fintype I] [One A] (b : I → ℝ)
   refine sum_congr rfl fun i _ ↦ ?_
   by_cases h : s i = 1 <;> simp [test, h, mul_comm]
 
-/-- **Exact simultaneous diagonalization** of the weighted zero-field family. -/
+/-- **Diagonalization for arbitrary weights.** The column `z` of `synthesis` is an eigenvector of
+`weighted G b J` with the eigenvalue `energy b J z`. -/
 theorem weighted_synthesis (b J : 𝒱 → ℝ) :
     weighted G b J * synthesis = synthesis * diagonal (fun z ↦ (energy b J z : ℂ)) := by
   ext g z
@@ -92,10 +123,13 @@ theorem weighted_synthesis (b J : 𝒱 → ℝ) :
     Complex.real_smul, flat_entry, star_entry, mul_diagonal, energy, Complex.ofReal_add]
   rw [cost_mul b (magnetic z), cost_mul J (electric z), mul_add]
 
+/-- For constant weights the Hamiltonian is `twoFieldMatrix G L 0 b J 0`. -/
 theorem weighted_const (G : Type) [CommGroup G] [Fintype G] [DecidableEq G] (b J : ℝ) :
     weighted G (fun _ : 𝒱 ↦ b) (fun _ ↦ J) = twoFieldMatrix G L 0 b J 0 := by
   simp only [weighted, ← Finset.smul_sum, twoFieldMatrix, zero_smul, zero_add, add_zero]
 
+/-- The column `z` of `synthesis` is an eigenvector of `twoFieldMatrix G L 0 b J 0` with the
+eigenvalue `energy b J z` for constant weights. -/
 theorem zeroField_synthesis (b J : ℝ) :
     twoFieldMatrix G L 0 b J 0 * synthesis =
       synthesis * diagonal (fun z ↦ (energy (fun _ ↦ b) (fun _ ↦ J) z : ℂ)) := by

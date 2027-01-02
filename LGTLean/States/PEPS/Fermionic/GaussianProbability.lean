@@ -35,7 +35,7 @@ this gives
   projected onto their vacuum;
 * the covariance matrix of the physical modes in the background field `𝒢` is
   `M_A + M_B (M_D + Γ_in(𝒢))⁻¹ M_Bᵀ`
-  (`LGT.FermionicPEPS.covMajorana_contract_gaussian`).
+  (`LGT.FermionicPEPS.covSplit_gaussian_backgroundState`).
 
 All matrices are explicit: `M` and `Γ_in(𝒢)` are the direct sums of the covariance matrices of the
 vertices and of the links, and those of a pairing state are given by

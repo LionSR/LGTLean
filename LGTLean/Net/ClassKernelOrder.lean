@@ -20,8 +20,6 @@ has the weight `a (|G|/a)^D / |G| ≤ |G|^{D-1} / 2` per vertex and a central el
 This is where `D ≥ 2` is needed. So the noncentral classes are excluded by
 `LGT.IsLinkKernel.sum_mem_le`, although their weight per vertex can be as large as one half of that
 of a central element.
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open MeasureTheory Finset Function Filter

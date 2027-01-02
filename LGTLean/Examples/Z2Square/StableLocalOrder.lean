@@ -35,6 +35,14 @@ The links of a square of side `r` are the `2 r²` links that start at its `r²` 
 **Limits.** The constants `C_r`, `c_r` and the smallest `L` depend on the side `r`, without a bound,
 so this is not a statement for regions that grow with `L`, as in the condition of arXiv:1001.0344.
 No value of `h₀` is given.
+
+## Main definitions
+
+* `LGT.Z2.HasUniformLocalOrder` — the property above for all `|h| ≤ h₀`, with the same constants.
+
+## Main results
+
+* `LGT.Z2.exists_hasUniformLocalOrder`, `LGT.Z2.exists_stableLocalOrder`.
 -/
 
 open Finset Matrix Filter

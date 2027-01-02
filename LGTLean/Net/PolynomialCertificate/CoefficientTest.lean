@@ -8,14 +8,18 @@ import LGTLean.Net.PolynomialCertificate.GuardBits
 import Mathlib.Basic.Real.Basic
 
 /-!
-# Coefficient comparison by two integer evaluations
+# Comparing the coefficients of two polynomials by evaluations
 
-First evaluate each polynomial at the all-ones vector to bound
-every digit. The evaluations at the Kronecker grid then certify
-pointwise domination of all coefficients.
+Let `P` and `M` be polynomials with natural coefficients in `k` variables, of total degree smaller
+than `q`, with `P (1, …, 1) < 2^h` and `M (1, …, 1) < 2^h`; then all coefficients are smaller than
+`2^h`. The values of `P` and `M` at the point `(b^(q^i))_i`, `b = 2^(h+1)`, contain the coefficients
+as base-`b` digits. If the bitwise test `guards` succeeds for these two values, every coefficient of
+`M` is at most that of `P`. It follows that `M x ≤ P x` for all `x ≥ 0` in an ordered semiring.
 
-Move the calculation to QICLean once the coefficient certificate
-interface has been tested on the vertex inequalities.
+## Main results
+
+* `ManyBody.PolynomialCertificate.coeff_le_of_guards`: the comparison of coefficients.
+* `ManyBody.PolynomialCertificate.eval_le_of_coeff_le`: the inequality for the values.
 -/
 
 open Finset MvPolynomial
@@ -26,8 +30,9 @@ namespace ManyBody.PolynomialCertificate
 
 variable {k q h : ℕ} {P M : MvPolynomial (Fin k) ℕ}
 
-/-- Comparing two evaluations suffices when the coefficient and
-exponent radix conditions hold. -/
+/-- If `P` and `M` have total degree smaller than `q` and values smaller than `2^h` at `(1, …, 1)`,
+and the test `guards` succeeds for their values at the point `(2^((h+1) q^i))_i`, then every
+coefficient of `M` is at most that of `P`. -/
 theorem coeff_le_of_guards (hp : P.totalDegree < q) (hm : M.totalDegree < q)
     (hap : eval (fun _ ↦ 1) P < 2 ^ h) (ham : eval (fun _ ↦ 1) M < 2 ^ h)
     (hg : guards h (q ^ k)
@@ -43,6 +48,8 @@ theorem coeff_le_of_guards (hp : P.totalDegree < q) (hm : M.totalDegree < q)
   · rw [notMem_support_iff.mp hs]
     exact Nat.zero_le _
 
+/-- If every coefficient of `M` is at most that of `P`, then `M x ≤ P x` at every point with
+nonnegative coordinates. -/
 theorem eval_le_of_coeff_le {R : Type*} [CommSemiring R] [LinearOrder R] [IsStrictOrderedRing R]
     {x : Fin k → R} (hx : ∀ i, 0 ≤ x i) (hf : ∀ m, M.coeff m ≤ P.coeff m) :
     eval₂ (Nat.castRingHom R) x M ≤ eval₂ (Nat.castRingHom R) x P := by

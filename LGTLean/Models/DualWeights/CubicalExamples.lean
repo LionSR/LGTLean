@@ -6,12 +6,35 @@ Authors: LGTLean contributors
 import LGTLean.Models.DualWeights.CubicalLowerBound
 
 /-!
-# Periodic families attaining both area exponents
+# Cubical surfaces for which the bounds by the area are equalities
 
-For even extent, choose cubes with at most one odd coordinate. Every vertex of
-the interface carries a single hexagon and every link has two strands. Choosing
-only the cubes with no odd coordinate gives disjoint cubes and triangles at
-all the vertices. Both have area proportional to the lattice volume.
+Setting: choose a subset `h` of the unit cubes of the torus `(ℤ/L)³` (`Region L`). A plaquette is
+*active* if exactly one of the two cubes next to it is chosen; the active plaquettes, oriented
+from the chosen to the other cube, form the boundary surface of `h`. Its weight is the integral
+`W(h) = ∫ ∏_p tr U_p^{±1} dU` over `SU(N)`-valued link variables with the normalized Haar measure,
+the product running over the active plaquettes with their orientations. With `A` active
+plaquettes, of which never more than two meet at a link, the general bounds are
+`N^{-4A/3} ≤ W(h) ≤ N^{-2A/3}`.
+
+For every even `L` and every `N ≥ 2` this file gives two sets of cubes, periodic with period two:
+
+* `hexagons`: the cubes with at most one odd coordinate. Here `A = 3 L³/2` and
+  `W = N^{-2 L³} = N^{-4A/3}`, so the lower bound is attained. At every site the active plaquettes
+  form one hexagon around it.
+* `isolatedCubes`: the cubes with no odd coordinate, which do not touch. Here `A = 3 L³/4` and
+  `W = N^{-L³/2} = N^{-2A/3}`, so the upper bound is attained.
+
+*Idea of the proof.* If at most two active plaquettes meet at every link, the integral over the
+links has a single term, and `W` is a power of `N` whose exponent is found by counting at the
+eight sites of one period.
+
+## Main definitions
+
+* `LGT.DualWeights.Cubical.hexagons`, `LGT.DualWeights.Cubical.isolatedCubes`
+
+## Main results
+
+* `LGT.DualWeights.Cubical.weight_hexagons`, `LGT.DualWeights.Cubical.weight_isolatedCubes`
 -/
 
 open Finset
@@ -28,10 +51,10 @@ private def parity (hL : 2 ∣ L) (v : TorusSite 3 L) : TorusSite 3 2 :=
 
 private def evenCube (v : TorusSite 3 2) : Bool := decide (v = 0)
 
-/-- Isolated cubes, one per two-by-two-by-two cell. -/
+/-- The cubes with three even coordinates, one in every block of `2 × 2 × 2` cubes. -/
 def isolatedCubes (hL : 2 ∣ L) : Region L := evenCube ∘ parity hL
 
-/-- The period-two region with at most one odd coordinate. -/
+/-- The cubes with at most one odd coordinate, a set of period two. -/
 def hexagons (hL : 2 ∣ L) : Region L := majority ∘ parity hL
 
 omit [NeZero L] in
@@ -68,7 +91,8 @@ private theorem periodic_counts (hL : 2 ∣ L) {b : Region 2} {k a : ℕ} (hu : 
   · simp only [firstPower, atSite_parity, (hu _).1, sum_const, card_univ, card_sites, smul_eq_mul]
   · exact sum_eq_zero fun e _ ↦ by rw [ringColors, atSite_parity]; exact (hu _).2.2 _
 
-/-- If no link is singular, the first smoothing is exact. -/
+/-- If no four active plaquettes meet at a link, then `W(h) = N^{firstPower h - normalPower h}`,
+for `N ≥ 2`. -/
 theorem weight_regular (hN : 2 ≤ N) (h : Region L) (hs : singularLinks h = 0) :
     (N : ℂ) ^ normalPower h * weight N (boundary h true) (boundary h false) =
       (N : ℂ) ^ firstPower h := by
@@ -97,12 +121,13 @@ private theorem hexagon_counts (hL : 2 ∣ L) :
       singularLinks (hexagons hL) = 0 :=
   periodic_counts hL (by decide +kernel : uniform majority 7 6)
 
-/-- Three faces for every two sites. -/
+/-- The surface of `hexagons` has `3 L³ / 2` plaquettes. -/
 theorem area_hexagons (hL : 2 ∣ L) : 2 * area (hexagons hL) = 3 * L ^ 3 := by
   have := (hexagon_counts hL).1
   omega
 
-/-- **Lower bound equality at every even extent**, with weight `N^(-2 L³)`. -/
+/-- **The lower bound by the area is attained** for every even `L`: the surface of `hexagons`, of
+area `A = 3 L³ / 2`, has the weight `N^{-2 L³} = N^{-4A/3}`. -/
 theorem weight_hexagons (hN : 2 ≤ N) (hL : 2 ∣ L) :
     (N : ℂ) ^ (2 * L ^ 3) *
       weight N (boundary (hexagons hL) true) (boundary (hexagons hL) false) = 1 := by
@@ -112,13 +137,15 @@ theorem weight_hexagons (hN : 2 ≤ N) (hL : 2 ∣ L) :
   rw [card_sites] at this
   omega
 
-/-- Three faces per four sites, and no singular link. -/
+/-- The surface of `isolatedCubes` has `3 L³ / 4` plaquettes, its colour sums give `N^{10 L³}`,
+and no four plaquettes meet at a link. -/
 theorem isolated_counts (hL : 2 ∣ L) :
     4 * area (isolatedCubes hL) = L ^ 3 * 3 ∧ firstPower (isolatedCubes hL) = L ^ 3 * 10 ∧
       singularLinks (isolatedCubes hL) = 0 :=
   periodic_counts hL (by decide +kernel : uniform evenCube 10 3)
 
-/-- **Upper bound equality at every even extent**, with weight `N^(-L³/2)`. -/
+/-- **The upper bound by the area is attained** for every even `L`: the surface of
+`isolatedCubes`, of area `A = 3 L³ / 4`, has the weight `N^{-L³/2} = N^{-2A/3}`. -/
 theorem weight_isolatedCubes (hN : 2 ≤ N) (hL : 2 ∣ L) :
     (N : ℂ) ^ (L ^ 3 / 2) *
       weight N (boundary (isolatedCubes hL) true) (boundary (isolatedCubes hL) false) = 1 := by

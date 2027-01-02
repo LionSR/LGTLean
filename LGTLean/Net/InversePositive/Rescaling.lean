@@ -7,14 +7,23 @@ import LGTLean.Net.InversePositive.LocalEnergy
 import LGTLean.Net.InversePositive.Complex
 
 /-!
-# Boundary data in a weighted basis
+# Eigenvectors determined by two boundary values, in rescaled coordinates
 
-A common positive change of coordinates on both factors suffices.
-The conclusion on the original coordinates applies also to complex
-eigenvectors at a real spectral value.
+Let `A`, `B` be real matrices of order `n + 1` and `w > 0` a vector. Rescaling the basis by `w`
+replaces `A` by `scaled A w = (A i j * w j / w i)`. Suppose that for the rescaled matrices the
+blocks `M` without the last row and the first column satisfy
+`2 (r + M i i) + ∑ j ≠ i, |M i j + M j i| < 0` for every `i`, with a constant `r ≥ 0`
+(`NegativeEnergy M r`). Then an eigenvector `x` of `A * B` at a real eigenvalue `l` with `|l| ≤ r²`
+vanishes if `x 0 = 0` and `(B x) 0 = 0`. The conclusion is stated for real vectors in the original
+coordinates, and also for complex ones.
 
-Move this matrix result to QICLean once the interface for products
-of nonsymmetric factors has settled.
+## Main definitions
+
+* `ManyBody.InversePositive.scaled`.
+
+## Main results
+
+* `ManyBody.InversePositive.scaled_boundary`, `ManyBody.InversePositive.complex_boundary`.
 -/
 
 open Matrix Finset
@@ -27,20 +36,24 @@ variable {n : ℕ} {A B : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ}
   {x : Fin (n + 1) → ℝ} {y : Fin n → ℝ} {r : ℝ}
 variable {w : Fin (n + 1) → ℝ}
 
-/-- Simultaneous diagonal change of basis. -/
+/-- The matrix `A` in the basis rescaled by `w`, with entries `A i j * w j / w i`. -/
 def scaled (A : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ) (w : Fin (n + 1) → ℝ) :=
   normalize A 1 w w
 
 theorem scaled_apply (A : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ)
     (w : Fin (n + 1) → ℝ) (i j) : scaled A w i j = A i j * w j / w i := by
-  simp [scaled,normalize]
+  simp [scaled, normalize]
 
+/-- The rescaled matrix maps `x / w` to `(A x) / w`. -/
 theorem scaled_action (A : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ) (hw : ∀ i, 0 < w i)
     (x : Fin (n + 1) → ℝ) : scaled A w *ᵥ (x / w) = (A *ᵥ x) / w := by
   have he : w * (x / w) = x := funext fun i ↦ mul_div_cancel₀ _ (hw i).ne'
   ext i
   rw [scaled, normalize_mulVec, he, one_mul, Pi.div_apply]
 
+/-- If the shifted blocks of the matrices rescaled by `w > 0` satisfy `NegativeEnergy` with
+`r ≥ 0`, and `|l| ≤ r²`, a real eigenvector `x` of `A * B` at `l` with `x 0 = 0` and `(B x) 0 = 0`
+vanishes. -/
 theorem scaled_boundary (hw : ∀ i, 0 < w i)
     (hA : NegativeEnergy (shifted (scaled A w)) r)
     (hB : NegativeEnergy (shifted (scaled B w)) r) (hr : 0 ≤ r)
@@ -54,6 +67,8 @@ theorem scaled_boundary (hw : ∀ i, 0 < w i)
   funext i
   exact (div_eq_zero_iff.mp (congrFun h i)).resolve_right (hw i).ne'
 
+/-- The same statement for complex eigenvectors `v` at a real eigenvalue `l`. The bound `|l| ≤ r²`
+is only required if `l` is an eigenvalue on real vectors. -/
 theorem complex_boundary (hw : ∀ i, 0 < w i)
     (hA : NegativeEnergy (shifted (scaled A w)) r)
     (hB : NegativeEnergy (shifted (scaled B w)) r) (hr : 0 ≤ r)
@@ -64,7 +79,7 @@ theorem complex_boundary (hw : ∀ i, 0 < w i)
       (h₁ : (B *ᵥ z) 0 = 0) : z = 0 := by
     by_contra hn
     exact hn (scaled_boundary hw hA hB hr (hl _ hn hz) h₀ h₁ hz)
-  obtain ⟨hu,ht⟩ := split_eigen he
+  obtain ⟨hu, ht⟩ := split_eigen he
   have h₁ := aux _ hu (by simp [hx]) (by
     simpa [mulVec, dotProduct, Complex.re_sum] using congrArg Complex.re hy)
   have h₂ := aux _ ht (by simp [hx]) (by

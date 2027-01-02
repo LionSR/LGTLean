@@ -17,8 +17,6 @@ idempotent, and `P x = x` if and only if `Θ(g) x = x` for all `g`: it projects 
 elements. It commutes with everything that commutes with all `Θ(g)`. In a C⋆-algebra it is
 self-adjoint if the `Θ(g)` are unitary, so that it is an orthogonal projection.
 
-The file states no gauge theory; it belongs in QICLean.
-
 ## Main definitions
 
 * `ManyBody.haarMean` — the mean `∫ Θ(g) dμ`.

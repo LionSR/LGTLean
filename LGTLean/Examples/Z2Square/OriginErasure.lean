@@ -9,21 +9,35 @@ import LGTLean.Net.Band.Amplification
 import LGTLean.Examples.Z2Square.ToricGeometry
 
 /-!
-# Exact local indistinguishability at the toric-code origin
+# Exact local indistinguishability for the toric code without fields
 
-The Hamiltonian is `-fieldMatrix L 0 b J 0` on all link configurations.
-Let `D` be a set of links whose tails miss a row and a column. The Wilson
-loops on that row and column supply four labels. The flat twists on the dual
-cycles translate these labels. A matrix supported on `D` preserves the
-labels and commutes with the twists, as does the Hamiltonian. By
-`LGT.IsGappedVacua.scalar_of_sector_permutations` it acts as a scalar
-between the vectors of any isolated band of four lowest states.
+Consider the toric code `-b Σ_p W_p - J Σ_v A_v` on the link configurations of the `L × L` torus;
+its matrix is `-fieldMatrix L 0 b J 0`. Let `W` be the span of four lowest eigenvectors, separated
+by a gap from the others. Let `D` be a set of links for which there are a row and a column of
+vertices that contain no starting point of a link of `D`. We prove that every operator `B`
+supported on `D` satisfies, for some number `c`,
 
-This gives TQO-1 of Bravyi, Hastings and Michalakis, arXiv:1001.0344,
-§§2.2 and 2.4, for the toric code. The two outgoing links of each vertex
-form one site in the convention of their squares. The logical loops avoid the
-measured links. The argument in the configuration basis works for any
-choice of band basis.
+`⟨u, B z⟩ = c ⟨u, z⟩` for all `u, z ∈ W`.
+
+In particular all unit vectors of `W` have the same means for operators on a square of side less
+than `L`. The two links that start at a vertex form one site, and the square consists of the links
+that start at its vertices.
+
+The Wilson loops along the row and the column take four pairs of values on the configurations, and
+the flat configurations along the dual cycles permute them. An operator on `D` and the Hamiltonian
+commute with the multiplication by these Wilson loops and with these translations. The statement
+then follows from `LGT.IsGappedVacua.scalar_of_sector_permutations`, for every choice of the basis
+of `W`.
+
+This is TQO-1 of Bravyi, Hastings and Michalakis, arXiv:1001.0344, §§2.2 and 2.4, for the toric
+code.
+
+## Main results
+
+* `LGT.Z2.scalar_origin_of_avoids`, `LGT.Z2.scalar_origin_of_square`: the identity, for sets that
+  avoid a row and a column and for squares.
+* `LGT.Z2.exists_erasure_buffer_origin`: a neighbourhood of a square for which it holds.
+* `LGT.Z2.exists_erasure_origin`: the statement for all large tori.
 -/
 
 open Matrix Finset ManyBody
@@ -99,10 +113,10 @@ variable {v : Fin 4 → EuclideanSpace ℂ ((ZMod L × ZMod L) × Bool → ℤˣ
 
 local notation "W" => Submodule.span ℂ (Set.range v)
 
-/-- **Erasure away from a row and a column.** The compression of every
-operator supported on the remaining links is scalar. This is the toric-code
-case of TQO-1 in arXiv:1001.0344, §2.2, with logical loops chosen to
-avoid the measured links. -/
+/-- Let `W` be the span of four lowest eigenvectors of the toric code without fields, with a gap,
+and let no link of `D` start in the column `x` or in the row `y`. For every operator `B` supported
+on `D` there is a number `c` with `⟨u, B z⟩ = c ⟨u, z⟩` for all `u, z ∈ W`. This is the toric-code
+case of TQO-1 in arXiv:1001.0344, §2.2. -/
 theorem scalar_origin_of_avoids
     (h : IsGappedVacua (-((fieldMatrix L 0 b J 0).map ((↑) : ℝ → ℂ))) v E₀ δ Δ)
     (hδ : δ < Δ) {x y : ZMod L} (hD : ∀ e ∈ D, e.1.1 ≠ x ∧ e.1.2 ≠ y)
@@ -139,7 +153,8 @@ theorem scalar_origin_of_avoids
     · exact ite_eq_right (hD _ he).1
     · exact ite_eq_right (hD _ he).2
 
-/-- All unit vectors in the band give the same local means off the two cuts. -/
+/-- If no link of `D` starts in the column `x` or in the row `y`, all unit vectors of the span of
+the four lowest eigenvectors have the same means for the operators on `D`. -/
 theorem distinguishability_origin_of_avoids
     (h : IsGappedVacua (-((fieldMatrix L 0 b J 0).map ((↑) : ℝ → ℂ))) v E₀ δ Δ)
     (hδ : δ < Δ) {x y : ZMod L} (hD : ∀ e ∈ D, e.1.1 ≠ x ∧ e.1.2 ≠ y) :
@@ -185,9 +200,9 @@ private theorem exists_index_of_cycleDist_le {a b : ZMod L} {i r d : ℕ}
   abel
 
 omit [NeZero L] in
-/-- Enlarging a square by `d` on all four sides covers every tail within
-torus distance `d` of the original square. No choice of a lift of the
-square to the plane is needed. -/
+/-- If a link starts in a square of side `r` and another one starts at distance at most `d` from
+it, the latter starts in the square enlarged by `d` on all four sides. The square may meet the
+seams of the torus. -/
 theorem InSquare.of_torusDist_le {a : ZMod L × ZMod L} {r d : ℕ} {e f : ℰ}
     (he : InSquare a r e) (hd : AbelianDuality.torusDist e.1 f.1 ≤ d) :
     InSquare (a.1 - (d : ZMod L), a.2 - (d : ZMod L)) (r + 2 * d) f := by
@@ -207,9 +222,8 @@ private theorem cycleDist_from_cut (a : ZMod L) {r d i : ℕ} (hi : i < r)
     ZMod.val_natCast_of_lt (by omega : r + d - i < L)]
   omega
 
-/-- The two cuts can be kept more than `d` lattice spacings from all the
-tails of a square of side `r`, whenever the enlarged square has side less
-than `L`. The corner of the original square may straddle either seam. -/
+/-- If `r + 2d < L`, there are a column and a row whose distance from all starting points of the
+links of a given square of side `r` is greater than `d`. -/
 theorem exists_cuts_far_from_square (a : ZMod L × ZMod L) {r d : ℕ}
     (hr : r + 2 * d < L) :
     ∃ x y : ZMod L, ∀ e : ℰ, InSquare a r e →
@@ -233,8 +247,9 @@ private theorem exists_cuts_avoiding {a : ZMod L × ZMod L} {r : ℕ} (hr : r < 
     rw [hn, AbelianDuality.cycleDist_self] at hy
     exact (lt_irrefl _ hy)
 
-/-- The compression statement for arbitrary operators, including products of
-local errors with support in the same square. -/
+/-- For `r < L` and every operator `B` supported on the links of a square of side `r` there is a
+number `c` with `⟨u, B z⟩ = c ⟨u, z⟩` for all `u, z` in the span of the four lowest eigenvectors
+of the toric code without fields. -/
 theorem scalar_origin_of_square
     (h : IsGappedVacua (-((fieldMatrix L 0 b J 0).map ((↑) : ℝ → ℂ))) v E₀ δ Δ)
     (hδ : δ < Δ) {a : ZMod L × ZMod L} {r : ℕ} (hr : r < L)
@@ -243,9 +258,9 @@ theorem scalar_origin_of_square
   obtain ⟨x, y, hxy⟩ := exists_cuts_avoiding hr hD
   exact scalar_origin_of_avoids h hδ hxy hB
 
-/-- **Exact erasure of any square of side strictly less than `L`.** This
-uses the two outgoing links of each vertex of the square and realizes
-TQO-1 of arXiv:1001.0344, §§2.2 and 2.4, up to side `L - 1`. -/
+/-- For `r < L` all unit vectors of the span of the four lowest eigenvectors have the same means
+for the operators on a square of side `r`. This is TQO-1 of arXiv:1001.0344, §§2.2 and 2.4, up to
+side `L - 1`. -/
 theorem distinguishability_origin_of_square
     (h : IsGappedVacua (-((fieldMatrix L 0 b J 0).map ((↑) : ℝ → ℂ))) v E₀ δ Δ)
     (hδ : δ < Δ) {a : ZMod L × ZMod L} {r : ℕ} (hr : r < L)
@@ -254,10 +269,9 @@ theorem distinguishability_origin_of_square
   obtain ⟨x, y, hxy⟩ := exists_cuts_avoiding hr hD
   exact distinguishability_origin_of_avoids h hδ hxy
 
-/-- **Room for propagation.** The region `R` is exactly erasable and
-contains the closed `d`-neighbourhood of the square of side `r`, measured
-in the torus distance between link tails. In particular both `r` and `d`
-can be `L / 4`. -/
+/-- If `r + 2d < L`, there is a set `R` of links that contains all links whose starting points
+have distance at most `d` from those of a given square of side `r`, and such that the unit vectors
+of the span of the four lowest eigenvectors have equal means for the operators on `R`. -/
 theorem exists_erasure_neighbourhood_origin
     (h : IsGappedVacua (-((fieldMatrix L 0 b J 0).map ((↑) : ℝ → ℂ))) v E₀ δ Δ)
     (hδ : δ < Δ) (a : ZMod L × ZMod L) {r d : ℕ} (hr : r + 2 * d < L) :
@@ -279,9 +293,10 @@ theorem exists_erasure_neighbourhood_origin
   · rw [heq] at hle
     omega
 
-/-- **The propagation distance at the origin.** A square of side `r`
-admits an erasable neighbourhood of width `s` in the distance used by
-`ManyBody.exists_truncation_on_buffer`, provided `r + 4 * s < L`. -/
+/-- If `r + 4s < L`, a square of side `r` has a neighbourhood `R` with the same property that
+contains all links at distance at most `s`, in the integer distance used in
+`ManyBody.exists_truncation_on_buffer`, which changes by at most one on the support of every term
+of the Hamiltonian. -/
 theorem exists_erasure_buffer_origin
     (h : IsGappedVacua (-((fieldMatrix L 0 b J 0).map ((↑) : ℝ → ℂ))) v E₀ δ Δ)
     (hδ : δ < Δ) {a : ZMod L × ZMod L} {r s : ℕ} (hr : r + 4 * s < L)
@@ -296,9 +311,10 @@ theorem exists_erasure_buffer_origin
     AbelianFields.exists_distance_termSupport (X := D) fun e he ↦ hR e (hD e he)
   exact ⟨R, d, hd, hD', hR', hzero⟩
 
-/-- For every positive pair of plaquette and star couplings, the uniform
-band theorem gives a band on all sufficiently large tori. Every square of
-side strictly smaller than the torus is exactly erasable in this band. -/
+/-- For `b, J > 0` there is `c > 0` such that for all large `L` the toric code without fields has
+four lowest eigenvectors with exponentially small spread of the energies and the gap `c`, and for
+every square of side `r < L` the unit vectors of their span have equal means for all operators on
+the square. -/
 theorem exists_erasure_origin {b J : ℝ} (hb : 0 < b) (hJ : 0 < J) :
     ∃ c > 0, ∃ L₀ : ℕ, ∀ (L : ℕ) [NeZero L], L₀ ≤ L →
       ∃ (E₀ : ℝ) (v : Fin 4 → EuclideanSpace ℂ ((ZMod L × ZMod L) × Bool → ℤˣ)),

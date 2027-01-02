@@ -38,8 +38,6 @@ ground states of the argument of Peierls. It is used in `LGTLean/Reduction/Local
 bound the probability of a local excitation in the ground state, and the energy of sectors in which
 every configuration has a cluster.
 
-The statements are the library's own and mention no gauge theory; the file moves to QICLean.
-
 ## Main definitions
 
 * `LGT.FluxTail.shiftData` — the Hamiltonian above.

@@ -13,8 +13,6 @@ the coefficients `c(g) = δ_{g,1} Σ_u w(u) - w(g)` (`LGT.ClassHeat.laplace`). T
 bi-invariant operators with `h 1 = 0` and nonpositive coefficients off the identity. If the elements
 with `w(g) ≠ 0` generate the group, `h` has a gap above the constants
 (`LGT.ClassHeat.exists_isGappedKernel_laplace`).
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open Finset ManyBody

@@ -37,6 +37,17 @@ Others are expected, with a single charge that no local operator creates; they w
 of the four levels. The Hamiltonian is the generator of the dynamics, a self-adjoint extension of
 `O Ω ↦ [H, O] Ω`; that the local vectors are a core is not proved here. Nothing is said about the
 spectrum above `g`, or about the value of `g`.
+
+## Main definitions
+
+* `LGT.Z2.torusState` — a state of the torus as a state of the links of the plane.
+* `LGT.Z2.planeProduct` — a product of operators `Z_e` and `X_e` on the plane.
+
+## Main results
+
+* `LGT.Z2.exists_isGappedState` — a gapped state of the plane from four locally indistinguishable
+  levels.
+* `LGT.Z2.exists_planeState` — the theorem for the toric code in two fields.
 -/
 
 open Finset Filter ManyBody Topology
@@ -154,10 +165,12 @@ local notation "𝓗" => StateSpace (ZMod L × ZMod L) ((ZMod L × ZMod L) × Bo
 the links outside of the square. -/
 def torusState (φ : 𝓗) : ConfigL2 𝔼 ℤˣ := placeState (torusLink L) (linkFun φ)
 
+/-- The map of the states of the torus to states on the plane preserves the inner product. -/
 theorem inner_torusState (φ φ' : 𝓗) :
     ⟪torusState L φ, torusState L φ'⟫_ℂ = stateInner L φ φ' := by
   rw [torusState, torusState, inner_placeState, stateInner_eq_sum]
 
+/-- The map of the states of the torus to states on the plane preserves the norm. -/
 theorem norm_torusState_sq (φ : 𝓗) : ‖torusState L φ‖ ^ 2 = ∑ U, ‖linkFun φ U‖ ^ 2 := by
   have h1 := inner_self_eq_norm_sq_to_K (𝕜 := ℂ) (torusState L φ)
   rw [inner_torusState, stateInner_eq_sum] at h1
@@ -180,6 +193,8 @@ theorem mem_torusSpace {x : ConfigL2 𝔼 ℤˣ} : x ∈ torusSpace L ↔ ∃ φ
   · rintro ⟨φ, rfl⟩
     exact ⟨_, rfl⟩
 
+/-- A product of operators `Z_e` and `X_e` on links of the torus corresponds to the product on the
+links of the plane. -/
 theorem signFlip_torusState (G F : Finset ((ZMod L × ZMod L) × Bool)) (φ : 𝓗) :
     signFlip (G.map (torusLink L)) (F.map (torusLink L)) (torusState L φ) =
       torusState L (localProduct G F φ) := by
@@ -192,6 +207,8 @@ theorem signFlip_torusState (G F : Finset ((ZMod L × ZMod L) × Bool)) (φ : �
   push_cast
   exact prod_congr rfl fun e _ ↦ by rw [Ising.sgnR]; push_cast; rfl
 
+/-- For `L ≥ 2` the operator of the potential `torusPotential` in the square corresponds to the
+Hamiltonian of the torus. -/
 theorem totalOn_torusState (hL : 2 ≤ L) (κ b J h : ℝ) (φ : 𝓗) :
     Potential.totalOn (torusWindow L) (torusPotential L κ b J h) (torusState L φ) =
       torusState L (twoFieldHamiltonian L κ b J h φ) :=
@@ -299,7 +316,9 @@ theorem tendsto_mul_exp (hL : Tendsto L atTop atTop) {a : ℝ} (ha : 0 < a) (B :
     Real.tendsto_exp_neg_atTop_nhds_zero.comp h2
   simpa using h3.const_mul B
 
-/-- The matrix elements of the products on the plane converge along a sequence of tori. -/
+/-- If on the tori the products of `Z_e` and `X_e` are `ω₀(P, Q)` times the identity between the
+four states, up to exponentially small errors, their matrix elements on the plane converge to these
+values along a sequence of tori. -/
 theorem tendsto_inner_planeProduct (hL : Tendsto L atTop atTop) {C' c' : ℕ → ℝ} {L' : ℕ → ℕ}
     (hc' : ∀ r, 0 < c' r)
     (hloc : ∀ n r, L' r ≤ L n → ∀ (v : ZMod (L n) × ZMod (L n)) (P Q : Finset ((ℕ × ℕ) × Bool)),
@@ -322,7 +341,8 @@ theorem tendsto_inner_planeProduct (hL : Tendsto L atTop atTop) {C' c' : ℕ →
   rw [inner_planeProduct (L n) hPQ ((le_max_right _ _).trans hn)]
   exact hloc n r ((le_max_left _ _).trans hn) _ P Q hPQ k k'
 
-/-- The gap of the tori on the plane. -/
+/-- For every `Δ' < g` and all large tori of the sequence, `⟨x, H x⟩ ≥ (E_k + Δ') ‖x‖²` for the
+states `x` of the torus, placed on the plane, that are orthogonal to the four low states. -/
 theorem eventually_gap (hL : Tendsto L atTop atTop) (hL2 : ∀ n, 2 ≤ L n) (hc : 0 < c)
     {E : ∀ _ : ℕ, Fin 4 → ℝ}
     (hgap : ∀ n, ∀ φ, (∀ k, stateInner (L n) (ψ n k) φ = 0) → ∀ k,
@@ -440,6 +460,7 @@ theorem exists_isGappedState {κ b J h C c g : ℝ} (hc : 0 < c) (hg : 0 < g) {L
 /-- The distance of two vertices of the plane. -/
 def planeDist (z z' : ℤ × ℤ) : ℕ := max (z.1 - z'.1).natAbs (z.2 - z'.2).natAbs
 
+/-- Placing the pattern shifted by `x` at `z` is the same as placing the pattern at `z + x`. -/
 theorem image_shiftPattern_plane (z : ℤ × ℤ) (x : ℕ × ℕ) (P : Finset ((ℕ × ℕ) × Bool)) :
     (shiftPattern x P).image (planeLink z) = P.image (planeLink (z.1 + x.1, z.2 + x.2)) := by
   rw [shiftPattern, image_image]
@@ -485,6 +506,7 @@ theorem planeProduct_mul {z : ℤ × ℤ} {x y : ℕ × ℕ} {r : ℕ} (hxy : r 
     (disjoint_image_planeLink hz hQ hP'), image_union, image_union]
   simp only [image_shiftPattern_plane]
 
+/-- A product of operators `Z_e` and `X_e` on the plane has norm at most one. -/
 theorem norm_planeProduct_le (z : ℤ × ℤ) (P Q : Finset ((ℕ × ℕ) × Bool)) :
     ‖planeProduct z P Q‖ ≤ 1 := norm_signFlip_le _ _
 

@@ -17,7 +17,6 @@ For matrices preserving the symmetric bilinear form and the volume tensor, contr
 the latter gives such a vector provided that the contraction is nonzero somewhere.
 
 These definitions use the determinant tensor interface of `Rep.SpecialUnitaryInvariants`.
-When this is transferred to QICLean they can move with it.
 -/
 
 open Matrix

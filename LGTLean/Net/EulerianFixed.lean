@@ -30,8 +30,6 @@ vanishes on `P` as well.
 A single fixed arrow is not enough: `1 + s_e(S)` is a relation between the states with a fixed
 direction of the edge `e`.
 
-The file mentions no gauge theory and is to be moved to QICLean.
-
 ## Main results
 
 * `ManyBody.EulerianState.linearIndependent_ket_of_fixed`.

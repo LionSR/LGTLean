@@ -7,12 +7,24 @@ import LGTLean.Examples.GlueballSplitting
 import LGTLean.Models.YangMills.LoopContractions
 
 /-!
-# The two circuits of one square in SU(3)
+# Two loops around one plaquette in `SU(3)`
 
-The product of two fundamental characters on the same square has squared norm
-two. If the directions agree, its antisymmetric part is the opposite circuit.
-These are the matrix elements at a single square used in the second order
-of the energy of a glueball in `mission.yaml`.
+For `g ∈ SU(3)` the exterior square of the defining representation is its dual, that is
+
+    (tr g)² - tr g² = 2 tr g⁻¹.
+
+Hence, for the Wilson loop operator `W_p` of a closed path `p`, the antisymmetric combination of
+two loops, `(W_p W_p - W_{p p}) / 2`, is `W_p†`. Moreover `∫ |tr g|⁴ dg = 2`, so the state of two
+loops around one plaquette of the torus `(ℤ/L)^D` on the electric vacuum has the squared norm `2`,
+for all four choices of the two orientations. These facts are used in the second-order calculation
+of the energy of an `SU(3)` glueball.
+
+## Main results
+
+* `LGT.YangMills.trace_square_three`, `LGT.YangMills.integral_trace_four_three`: the two
+  identities for the trace.
+* `LGT.YangMills.IsLinkBasis.loopOperator_twice_three`: the identity for loop operators.
+* `LGT.YangMills.IsLinkBasis.inner_pair_self_three`: the squared norm of two loops.
 -/
 
 open Matrix ManyBody MeasureTheory LGT.CompactGroup LGT.FluxTail LGT.PatternGap
@@ -28,7 +40,8 @@ open MatterSites
 open Finset
 open scoped Kronecker
 
-/-- The two partitions of two give the fourth moment of the fundamental trace. -/
+/-- The sum of the squares of the dimensions of the irreducible representations of the symmetric
+group on two letters is `2` (`OneLink.coeffQ 3 2 0`). -/
 theorem coeffQ_three_two : OneLink.coeffQ 3 2 0 = 2 := by
   classical
   have h1 : (Finset.piAntidiag (univ : Finset (Fin 3)) 2).filter Antitone =
@@ -63,7 +76,7 @@ theorem coeffQ_three_two : OneLink.coeffQ 3 2 0 = 2 := by
   rw [OneLink.coeffQ, h1, Finset.sum_pair hn]
   norm_num [OneLink.dimSym, Fin.sum_univ_three, Fin.prod_univ_three, h2, h3, h4, Nat.factorial]
 
-/-- The exterior square of the defining representation is its dual. -/
+/-- For `g ∈ SU(3)`, `(tr g)² - tr g² = 2 tr g⁻¹`. -/
 theorem trace_square_three (g : specialUnitaryGroup (Fin 3) ℂ) :
     (specialUnitaryHom (Fin 3) g).trace ^ 2 -
       (specialUnitaryHom (Fin 3) (g * g)).trace =
@@ -81,7 +94,7 @@ theorem trace_square_three (g : specialUnitaryGroup (Fin 3) ℂ) :
   simp [Matrix.trace_fin_three, Matrix.mul_apply, Fin.sum_univ_three]
   ring
 
-/-- The fourth moment, with Haar probability measure. -/
+/-- For the Haar probability measure of `SU(3)`, `∫ |tr g|⁴ dg = 2`. -/
 theorem integral_trace_four_three [MeasurableSpace (specialUnitaryGroup (Fin 3) ℂ)]
     [BorelSpace (specialUnitaryGroup (Fin 3) ℂ)] (μ : Measure (specialUnitaryGroup (Fin 3) ℂ))
     [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant] :
@@ -103,7 +116,8 @@ variable [MeasurableSpace (specialUnitaryGroup (Fin 3) ℂ)]
 include hb
 
 omit hb in
-/-- Fourth moment of the trace of the holonomy of a square. -/
+/-- For independent Haar distributed links of the torus `(ℤ/L)^D`, `L ≥ 2`, the trace of the
+holonomy of a plaquette has the absolute fourth moment `2`. -/
 theorem integral_plaquette_four_three [Fact (1 < L)] (μ : Measure (specialUnitaryGroup (Fin 3) ℂ))
     [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant] (p : PlaquetteIndex L D) :
     ∫ u, plaquetteTrace (specialUnitaryHom (Fin 3)) p false u ^ 2 *
@@ -134,8 +148,8 @@ theorem integral_plaquette_four_three [Fact (1 < L)] (μ : Measure (specialUnita
   simp only [hh] at hi
   exact hi.trans (integral_trace_four_three μ)
 
-/-- The antisymmetric contraction of the two circuits around a loop is the
-opposite Wilson loop. This is an operator identity on every state. -/
+/-- For a closed path `p` and every state `ψ` of `SU(3)` links,
+`(W_p W_p ψ - W_{p p} ψ) / 2 = W_p† ψ`, where `p p` goes around the path twice. -/
 theorem IsLinkBasis.loopOperator_twice_three {V E : Type*} [Fintype V] [Fintype E]
     (Λ : Lattice V E) {v : V} (p : Λ.Path v v)
     (ψ : ConfigL2 E κ) :
@@ -161,7 +175,8 @@ theorem IsLinkBasis.loopOperator_twice_three {V E : Type*} [Fintype V] [Fintype 
     Lattice.Path.holonomy_append, Lattice.Path.holonomy_reverse]
   linear_combination J ψ u / 2 * trace_square_three (p.holonomy u)
 
-/-- Two circuits of a single square have squared norm two in all four orientations. -/
+/-- The state of two loops around a plaquette `p`, with orientations `s` and `t`, on the electric
+vacuum has the squared norm `2`. -/
 theorem IsLinkBasis.inner_pair_self_three [Fact (1 < L)] (p : PlaquetteIndex L D) (s t : Bool) :
     let ψ := hb.loopOperator (orientedSteps p s)
       (hb.loopOperator (orientedSteps p t) (ketL2 fun _ ↦ o))

@@ -7,12 +7,35 @@ import LGTLean.Models.DualWeights.DoubleDisc
 import LGTLean.Models.DualWeights.UnitaryBalance
 
 /-!
-# Negative contracted weights for every unitary group
+# Negative weights in the expansions of `SU(N)` and `U(N)` gauge theory
 
-The surface here has no net link charge. Its negative coefficient in
-arXiv:1811.02817, equation `Yang_exp`, therefore survives summing *all*
-representation labels for `U(N)` as well as `SU(N)`. Even with the restriction
-to binary occupations there is a common witness in a box of three sites per axis.
+Setting: `SU(N)` lattice gauge theory on the torus `(ℤ/L)^d`, with `U_p` the product of the link
+variables around the plaquette `p`. In the expansion of the Wilson weight in powers of `tr U_p`
+and `tr U_p†`, the occupation numbers `n_p`, `n̄_p` have the weight
+`W(n, n̄) = ∫ ∏_p (tr U_p)^{n_p} (tr U_p†)^{n̄_p} dU` (`weight`), with the normalized Haar measure
+on the links, as in arXiv:1811.02817, equation `Yang_exp`; for the gauge group `U(N)` the weight
+is `unitaryWeight`. For `U(N)` the weight vanishes unless every link occurs as often forwards as
+backwards in the traces; such occupations are called balanced (`Balanced`).
+
+For `d ≥ 4`, `L ≥ 3` and every `N ≥ 2` the file gives two balanced occupations with negative
+weight, of the plaquettes in the box `{0, 1, 2}⁴` constructed in
+`LGTLean/Models/DualWeights/DoubleDisc.lean`:
+
+* `30` plaquettes counted with multiplicity, two of them occupied twice, with the weight
+  `-4 N^{-25} / (N (N² - 1))`;
+* `38` different plaquettes, with the weight `-4 N^{-33} / (N (N² - 1))`.
+
+Since they are balanced, the weights for `SU(N)` and `U(N)` are equal. So a sum over
+representation labels at the links does not make the terms of the expansion nonnegative.
+
+## Main definitions
+
+* `LGT.DualWeights.DoubleDisc.occupation`
+
+## Main results
+
+* `LGT.DualWeights.DoubleDisc.weight_faces`, `LGT.DualWeights.DoubleDisc.weight_binary`,
+  `LGT.DualWeights.DoubleDisc.exists_negative`
 -/
 
 open Finset MeasureTheory Matrix
@@ -26,19 +49,25 @@ variable {N d L : ℕ} [NeZero L]
 
 namespace DoubleDisc
 
+/-- The oriented plaquette of the torus `(ℤ/L)^d`, `d ≥ 4`, that corresponds to a plaquette of the
+box `{0, 1, 2}⁴`. -/
 def embed (hd : 4 ≤ d) (L : ℕ) (f : Face) : Oriented d L :=
   (plaquette hd L (f.1, f.2.1), f.2.2)
 
+/-- The occupation of the torus given by a list of plaquettes of the box: the number of times that
+a plaquette occurs in the list. -/
 def occupation (hd : 4 ≤ d) (L : ℕ) (s : List Face) : Occupations d L :=
   fun q ↦ (s.map (embed hd L)).count q
 
+/-- All four corners of the plaquettes in the list lie in the box `{0, 1, 2}⁴`. -/
 def InBox (s : List Face) : Prop :=
   ∀ f ∈ s, digit f.1 f.2.1.val.1 < 2 ∧ digit f.1 f.2.1.val.2 < 2
 
 theorem in_box : InBox faces := by unfold InBox; decide +kernel
 theorem binary_in_box : InBox binary := by unfold InBox; decide +kernel
 
-/-- The occupied links with a given orientation, including repetitions. -/
+/-- The links traversed forwards (`b = true`) or backwards (`b = false`) by the boundaries of the
+plaquettes in the list, with repetitions. -/
 def pathLinks (s : List Face) (b : Bool) : List Edge :=
   s.flatMap fun f ↦ ((boundary f).filter fun e ↦ e.2 == b).map Prod.fst
 
@@ -77,9 +106,11 @@ private theorem balanced_of_paths (hd : 4 ≤ d) {s : List Face} (hs : InBox s)
   change (z (link hd L e) : ℂ) * (starRingEnd ℂ) (z (link hd L e)) = 1
   rw [Complex.mul_conj, Circle.normSq_coe]; simp
 
+/-- The occupation of the 30 plaquettes is balanced. -/
 theorem balanced (hd : 4 ≤ d) (L : ℕ) [NeZero L] : Balanced (occupation hd L faces) :=
   balanced_of_paths hd in_box (by decide +kernel)
 
+/-- The occupation of the 38 plaquettes is balanced. -/
 theorem binary_balanced (hd : 4 ≤ d) (L : ℕ) [NeZero L] : Balanced (occupation hd L binary) :=
   balanced_of_paths hd binary_in_box (by decide +kernel)
 
@@ -89,12 +120,15 @@ private theorem weight_eq (N : ℕ) (hd : 4 ≤ d) {s : List Face} (hs : InBox s
   simp only [moment, List.map_map]
   exact integral_congr_ae (Filter.Eventually.of_forall fun U ↦ (prod_loop_boundary hd U s hs).symm)
 
-/-- **A negative term at order 30**, independent of the rank. -/
+/-- **A negative weight of order 30**: the occupation by the 30 plaquettes `faces` has the weight
+`-4 N^{-25} / (N (N² - 1))`, for `N ≥ 2`, `d ≥ 4` and `L ≥ 3`. -/
 theorem weight_faces (hN : 2 ≤ N) (hd : 4 ≤ d) (hL : 3 ≤ L) :
     weight N (fun p ↦ occupation hd L faces (p, true)) (fun p ↦ occupation hd L faces (p, false)) =
       (N : ℂ)⁻¹ ^ 25 * -(4 / ((N : ℂ) * (N ^ 2 - 1))) :=
   (weight_eq N hd in_box).trans (moment_faces hN (link_injective hd hL))
 
+/-- The occupation by the 38 plaquettes `binary` has the weight `-4 N^{-33} / (N (N² - 1))`, for
+`N ≥ 2`, `d ≥ 4` and `L ≥ 3`. -/
 theorem weight_binary (hN : 2 ≤ N) (hd : 4 ≤ d) (hL : 3 ≤ L) :
     weight N (fun p ↦ occupation hd L binary (p, true))
       (fun p ↦ occupation hd L binary (p, false)) =
@@ -104,7 +138,7 @@ theorem weight_binary (hN : 2 ≤ N) (hd : 4 ≤ d) (hL : 3 ≤ L) :
 private theorem nodup : (binary.map fun f ↦ (f.1, f.2.1)).Nodup := by decide +kernel
 
 omit [NeZero L] in
-/-- Each unoriented plaquette occurs at most once. -/
+/-- In the occupation by `binary` every plaquette occurs at most once, in either orientation. -/
 theorem total_le (hd : 4 ≤ d) (hL : 3 ≤ L) (p : Plaquette d L) :
     occupation hd L binary (p, true) + occupation hd L binary (p, false) ≤ 1 := by
   have hn : ((binary.map (embed hd L)).map Prod.fst).Nodup := by
@@ -112,8 +146,9 @@ theorem total_le (hd : 4 ≤ d) (hL : 3 ≤ L) (p : Plaquette d L) :
       nodup.map (plaquette_injective hd hL)
   exact total_count_le hn p
 
-/-- **Both unitary groups have a strictly negative fully contracted weight
-already with occupation numbers zero and one.** -/
+/-- **A negative weight with occupation numbers zero and one.** For `N ≥ 2`, `d ≥ 4` and `L ≥ 3`
+there are `n`, `n̄` with `n_p + n̄_p ≤ 1` for all plaquettes `p`, for which the weights of `SU(N)`
+and `U(N)` are equal and negative, with the value `-4 N^{-33} / (N (N² - 1))`. -/
 theorem exists_negative (hN : 2 ≤ N) (hd : 4 ≤ d) (hL : 3 ≤ L) :
     ∃ n nbar : Plaquette d L → ℕ, (∀ p, n p + nbar p ≤ 1) ∧
       unitaryWeight N n nbar = weight N n nbar ∧

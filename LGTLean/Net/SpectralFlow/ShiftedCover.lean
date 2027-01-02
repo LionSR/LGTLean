@@ -6,15 +6,32 @@ Authors: LGTLean contributors
 import LGTLean.Net.SpectralFlow.BlockCircuit
 
 /-!
-# Turning a coloured cover into a circuit schedule
+# Circuit schedules from coloured covers
 
-A ball of radius three times the test radius must be covered by a single colour.
-Overlaps of multiple colours need no special treatment. Remove from the old region
-every test ball that still needs the last colour. A test seeing any removed point is
-within two radii of such a ball's centre and so is covered by the last colour.
-All pieces can only shrink, with no change in layer count or gate diameter.
+`g : Geometry V D m` is a pseudodistance `g.dist` with natural values on the finite set `V` of
+sites, such that every closed ball of radius `r` has at most `D (1 + r) ^ m` points. We construct
+ordered covers of a region `K` by batches of blocks for the balls of a radius `r` (`BlockCover`). In
+such a cover the blocks of a batch are separated, that is, no ball of radius `r` meets two of them.
+When a batch with the union `T` is added to a region `S`, then `S` and `T` lie in the new region
+`R`, and the intersection of `R` with every ball of radius `r` lies in `S` or in `T`. Each batch
+becomes one layer of a circuit.
 
-This belongs with spectral flow in QICLean once the local net interface settles.
+Let `I` be a finite set of colours, and let each colour `i` have separated blocks `T i j`,
+`j ∈ J i`, of diameter at most `t`. Blocks of different colours may overlap. Suppose that for every
+ball of radius `r` that meets `K`, the concentric ball of radius `3 r` is covered by the blocks of a
+single colour. Then `K` has an ordered cover with `|I|` batches and `∑ i ∈ I, |J i|` blocks of
+diameter at most `t`.
+
+For the proof add the colours one at a time. Before the last colour, remove from `K` all balls of
+radius `r` that are not covered with the margin by the earlier colours. A ball that meets both the
+removed part and `K` is within distance `3 r` of the centre of a removed ball, and is hence covered
+by the last colour. With only two colours the margin is not needed.
+
+## Main results
+
+* `ManyBody.SpectralFlow.Regional.BlockCover.two`: two colours, without a margin.
+* `ManyBody.SpectralFlow.Regional.BlockCover.add_colour`: adding one colour.
+* `ManyBody.SpectralFlow.Regional.BlockCover.of_colours`: the statement above.
 -/
 
 open Finset
@@ -29,6 +46,7 @@ variable {V ι κ : Type} [Fintype V] [DecidableEq V]
   {I : Finset κ} {J : κ → Finset ι} {T : κ → ι → Finset V} {K : Finset V}
 
 omit [DecidableEq V] in
+/-- A subset of a set of diameter at most `t` has diameter at most `t`. -/
 theorem Small.mono {S R : Finset V} (h : Small g t S) (hs : R ⊆ S) : Small g t R :=
   fun x hx y hy ↦ h x (hs hx) y (hs hy)
 
@@ -49,8 +67,9 @@ private theorem restrict_blocks {J : Finset ι} {U : ι → Finset V}
     obtain ⟨i, hi, hyi⟩ := mem_biUnion.1 hy'
     exact mem_biUnion.2 ⟨i, hi, mem_inter.2 ⟨hyi, hy⟩⟩
 
-/-- For the first two colours, a comparison ball itself suffices. Later colours
-can use the more general extension step below. -/
+/-- Let `U j` and `W j`, `j ∈ J`, be two families of separated blocks of diameter at most `t`. If
+every ball of radius `r` that meets `K` is contained in `⋃ U j` or in `⋃ W j`, then `K` has an
+ordered cover by two batches with `2 |J|` blocks. -/
 theorem BlockCover.two {J : Finset ι} {U W : ι → Finset V}
     (hU : Separated (fun x ↦ g.ball x r) J U) (hu : ∀ i ∈ J, Small g t (U i))
     (hW : Separated (fun x ↦ g.ball x r) J W) (hw : ∀ i ∈ J, Small g t (W i))
@@ -70,8 +89,11 @@ theorem BlockCover.two {J : Finset ι} {U W : ι → Finset V}
     (fun h y hy ↦ h1 y (mem_inter.1 hy).1 (h (mem_inter.1 hy).2))
     (fun h y hy ↦ h2 y (mem_inter.1 hy).1 (h (mem_inter.1 hy).2))
 
-/-- Add a colour without assuming any alignment between the intersecting pieces.
-The preceding schedule is needed only on regions where `good` holds. -/
+/-- Let `good` be a set of centres such that every region which meets only balls of radius `r` with
+centres in `good` has an ordered cover by `d` batches with `n` blocks. Let `U j`, `j ∈ J`, be
+separated blocks of diameter at most `t`. If for every ball of radius `r` that meets `K` either its
+centre is in `good` or the concentric ball of radius `3 r` is contained in `⋃ U j`, then `K` has an
+ordered cover by `d + 1` batches with `n + |J|` blocks. -/
 theorem BlockCover.add_colour {J : Finset ι} {U : ι → Finset V} {d n : ℕ} {good : V → Prop}
     (hsep : Separated (fun x ↦ g.ball x r) J U)
     (hsmall : ∀ i ∈ J, Small g t (U i))
@@ -107,9 +129,10 @@ theorem BlockCover.add_colour {J : Finset ι} {U : ι → Finset V} {d n : ℕ} 
     obtain ⟨hy', hy''⟩ := mem_inter.1 hy
     exact (mem_filter.1 hy').2 x hy''
 
-/-- **One layer per colour.** It is enough for each comparison ball to be covered
-with a buffer by a single colour, which may depend on the centre. The error
-analysis needs no sum over block boundaries. -/
+/-- **One batch for each colour.** For every colour `i ∈ I` let `T i j`, `j ∈ J i`, be separated
+blocks of diameter at most `t`. Suppose that for every `x` whose ball of radius `r` meets `K` there
+is a colour whose blocks cover the ball of radius `3 r` about `x`. Then `K` has an ordered cover by
+`|I|` batches with `∑ i ∈ I, |J i|` blocks. -/
 theorem BlockCover.of_colours
     (hsep : ∀ i ∈ I, Separated (fun x ↦ g.ball x r) (J i) (T i))
     (hsmall : ∀ i ∈ I, ∀ j ∈ J i, Small g t (T i j))
@@ -139,7 +162,8 @@ theorem BlockCover.of_colours
     · exact Or.inr h3
     · exact Or.inl ⟨k, hk, h3⟩
 
-/-- A rectangular array with the same number of blocks of each colour. -/
+/-- The case of `BlockCover.of_colours` in which all colours have the same index set `J` of blocks
+and `K` is the set of all sites: the cover has `|I|` batches and `|I| |J|` blocks. -/
 theorem BlockCover.uniform {J : Finset ι}
     (hsep : ∀ i ∈ I, Separated (fun x ↦ g.ball x r) J (T i))
     (hsmall : ∀ i ∈ I, ∀ j ∈ J, Small g t (T i j))

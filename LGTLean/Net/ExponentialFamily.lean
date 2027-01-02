@@ -28,8 +28,6 @@ vector `x ↦ u(x) e^{-Σ_c y_c w_c(x)}` in the norm of `ℓ²` (`ManyBody.ExpFa
 a lattice and the `w_c` are quadratic and linear functions, these are Gaussian vectors and theta
 functions.
 
-The file states no gauge theory and belongs in QICLean.
-
 ## Main definitions
 
 * `ManyBody.ExpFamily.IsPolyBounded` — bounded by a polynomial in `W`.

@@ -24,9 +24,6 @@ says: "we conjecture our particular implementation yields an invertible `M`". Th
 and the columns each contain every word once: the first is the lexicographic order and the second
 the reflected order. The theorem holds for any two such orders.
 
-The statement mentions no gauge theory. It belongs in the circuit layer of QICLean and is stated
-here until the circuits for the plaquette terms are.
-
 ## Main results
 
 * `LGT.isUnit_uniformControl` — `M` is invertible.

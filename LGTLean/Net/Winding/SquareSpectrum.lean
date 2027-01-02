@@ -7,13 +7,32 @@ import LGTLean.Net.Winding.AngularSpectrum
 import LGTLean.Net.Winding.Response
 
 /-!
-# Many distinct momenta from one second moment
+# Many excited states with distinct momenta from long-range order
 
-If a translated test has a large mean square on a box, its Fourier
-weight is concentrated near the origin in both directions. The mean
-response to local flips controls every mode. By distributing the
-angular powers according to their squared norms we obtain many
-distinct excited momenta even if each individual mode is small.
+Let `H` be a Hamiltonian on `ℓ²(Ω)`, `Ω` a finite set of spin configurations, with simple ground
+state `ψ` and energy `E` (`LGT.Winding.IsFlipHamiltonian`), which commutes with two translations
+`T` and `S`, and let `T^L` be the global spin flip `U`. Let `B_{jk}`, `j, k ∈ ℤ/N`, be functions
+bounded by one, odd under `U` and permuted by the translations, and let `e` bound the sum over the
+flips of `∑_x |ψ(x)|² (E_{jk} |B_{jk}(τ_a x) - B_{jk}(x)|)²`. Suppose that the average of `B` over
+a square of side `n` has second moment at least `d > 0` in the state `ψ`. If `M ≤ R ≤ N`,
+`R² ≤ d n² / 64` and
+
+`(16 b e / d) (M² + (4N/R)²) ≤ u`,
+
+then `H` has at least `M/14` orthonormal excited eigenstates, invariant under `U`, with distinct
+pairs of momenta and energies in `(E, E + u]`.
+
+Half of the second moment is carried by Fourier modes with small momenta
+(`LGT.Winding.mass_shortArc`). The mode `p` contributes its angular powers up to a number whose
+square is proportional to its weight (`LGT.Winding.exists_lengths`), and the resulting momenta are
+counted in `LGT.Winding.IsFlipHamiltonian.exists_angular_spectrum`. No single mode needs to be
+large.
+
+## Main results
+
+* `LGT.Winding.IsFlipHamiltonian.exists_square_spectrum`: the statement for a slowly varying
+  family.
+* `LGT.Winding.IsFlipHamiltonian.exists_window_spectrum`: the statement for averages over squares.
 -/
 
 open Finset AddChar
@@ -30,18 +49,22 @@ variable {Ω ι : Type*} [Fintype Ω] [Fintype ι]
   {B : ZMod N → ZMod N → Ω → ℂ}
   {n M R : ℕ} {e d s : ℝ}
 
+/-- The property of having at least `C` states with distinct momenta is monotone in `C`. -/
 theorem HasMomentumStates.mono {C C' : ℝ} (h : HasMomentumStates H U T S E C u)
     (hle : C' ≤ C) : HasMomentumStates H U T S E C' u := by
-  obtain ⟨m,v,l,z,w,hm,ho,hi,hs⟩ := h
-  exact ⟨m,v,l,z,w,hle.trans hm,ho,hi,hs⟩
+  obtain ⟨m, v, l, z, w, hm, ho, hi, hs⟩ := h
+  exact ⟨m, v, l, z, w, hle.trans hm, ho, hi, hs⟩
 
 private theorem shortArc_mono {k : ℕ} (h : k ≤ R) : shortArc N R ⊆ shortArc N k := by
   intro p hp
   rw [mem_shortArc] at hp ⊢
   exact lt_of_le_of_lt (by gcongr) hp
 
-/-- Order, first differences and a bound on the response of each
-Fourier mode give resolved excited eigenstates. -/
+/-- Let `B_{jk}` be odd under `U`, permuted by both translations, with second moment at least
+`d > 0` and differences at most `s` in both directions, and let `response ψ τ f ≤ e` for each
+Fourier mode `f` of `B`. If `M ≤ R ≤ N`, `0 < R`, `2 (2Rs)² ≤ d/2` and
+`(16 b e / d) (M² + (4N/R)²) ≤ u`, then `H` has at least `M/14` orthonormal eigenstates, invariant
+under `U`, with distinct pairs of momenta and energies in `(E, E + u]`. -/
 theorem IsFlipHamiltonian.exists_square_spectrum
     (A : IsFlipHamiltonian H ψ U τ b E)
     (hT : ∀ x, ψ (T x) = ψ x) (hS : ∀ x, ψ (S x) = ψ x)
@@ -63,12 +86,12 @@ theorem IsFlipHamiltonian.exists_square_spectrum
   have hc := mass_shortArc hn ha hs hs' hcut
   let c := 4 * ((M : ℝ) ^ 2 + (4 * (N : ℝ) / R) ^ 2) / d
   have hcp : 0 ≤ c := by unfold c; positivity
-  obtain ⟨I,K,hK,hI⟩ := exists_lengths (fun p ↦ ‖trial ψ (planeMode B p)‖ ^ 2)
+  obtain ⟨I, K, hK, hI⟩ := exists_lengths (fun p ↦ ‖trial ψ (planeMode B p)‖ ^ 2)
     hR hN (fun _ ↦ sq_nonneg _) hc hcp (by unfold c; rw [div_mul_cancel₀ _ hd.ne'])
   refine HasMomentumStates.mono (A.exists_angular_spectrum hT hS ht hHT hHS hτ hb h₁ h₂ ho
     I K ?_ (fun p hp ↦ (hI p hp).2.1) ?_) ?_
   · intro p hp
-    obtain ⟨hx,hy⟩ := mem_product.mp (hI p hp).1
+    obtain ⟨hx, hy⟩ := mem_product.mp (hI p hp).1
     have hsub := shortArc_mono (N := N) ((hI p hp).2.2.1.trans hM)
     exact mem_product.mpr ⟨hsub hx, hsub hy⟩
   · intro p hp
@@ -81,9 +104,11 @@ theorem IsFlipHamiltonian.exists_square_spectrum
       _ ≤ _ := mul_le_mul_of_nonneg_right hu (sq_nonneg _)
   exact div_le_div_of_nonneg_right (Real.le_sqrt_of_sq_le hK) (by norm_num)
 
-/-- A single test of order in one window suffices. Here the estimate
-on the mean squared change of the original observable is averaged over
-translations and over the ground state, before choosing a momentum. -/
+/-- Let `|B_{jk}| ≤ 1` be odd under `U` and permuted by both translations, with the average over a
+square of side `n` of second moment at least `d > 0`, and let
+`∑_{a,x} |ψ(x)|² (E_{jk} |B_{jk}(τ_a x) - B_{jk}(x)|)² ≤ e`. If `M ≤ R ≤ N`, `0 < R`,
+`R² ≤ d n² / 64` and `(16 b e / d) (M² + (4N/R)²) ≤ u`, then `H` has at least `M/14` orthonormal
+eigenstates, invariant under `U`, with distinct pairs of momenta and energies in `(E, E + u]`. -/
 theorem IsFlipHamiltonian.exists_window_spectrum
     (A : IsFlipHamiltonian H ψ U τ b E)
     (hT : ∀ x, ψ (T x) = ψ x) (hS : ∀ x, ψ (S x) = ψ x)

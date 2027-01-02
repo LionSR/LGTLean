@@ -6,11 +6,36 @@ Authors: LGTLean contributors
 import LGTLean.Examples.AbelianFlow.DecodedCharge
 
 /-!
-# A complete set of unconstrained link labels
+# Fluxes, charges and windings as independent labels
 
-Change labels from individual registers to neutral fluxes, neutral charges
-and a free pair of group elements. Prescribing the two fields leaves
-precisely two free, adjacent registers. This also covers the one-cell lattice.
+Let `G` be a finite abelian group. The links of the `L × L` torus are the pairs `(v, b)` of a base
+point `v ∈ ℤ_L × ℤ_L` and a direction, horizontal (`false`) or vertical (`true`). The Hilbert space
+has the orthonormal basis of all configurations `g : TorusLink L L → G`; no gauge constraint is
+imposed. Fix the spanning tree `squareTorusTreeLinks` of the torus, with root `0`: the horizontal
+links except those based in the column `L - 1`, and the vertical links of the column `0` except the
+last one. The map `decode` is a bijective change of variables on configurations. It stores the gauge
+transformation to tree gauge on the links of the tree, and the remaining variables on the other
+links; the two links based at the corner `(-1, -1)` (`controls L`) store the two windings. With
+`magnetic z v ∈ G` the flux at the plaquette `v` and `electric z v` the charge at the vertex `v`, a
+character of `G`, both determined by the label `z`, and with the two values `pair z` at the corner
+links, the map
+
+    z ↦ (magnetic z, electric z, pair z)
+
+is a bijection from the configurations onto the triples of a family of fluxes with product one, a
+family of charges with product one, and an element of `G × G`. In particular every allowed pair of
+fluxes and charges belongs to exactly `|G| ^ 2` labels `z`. The case `L = 1` is included.
+
+## Main definitions
+
+* `LGT.AbelianFields.FourierTree.Neutral`: families with product one.
+* `LGT.AbelianFields.FourierTree.labels`, `LGT.AbelianFields.FourierTree.labelEquiv`: the map and
+  the bijection.
+
+## Main results
+
+* `LGT.AbelianFields.FourierTree.fields_eq_iff`: fluxes and charges determine `z` outside the
+  corner.
 -/
 
 open Finset Matrix ManyBody ManyBody.SpectralFlow ManyBody.SpectralFlow.Regional SpectralFilter
@@ -28,10 +53,13 @@ local notation "𝒱" => ZMod L × ZMod L
 local notation "ℰ" => TorusLink L L
 local notation "𝒲" => TorusLink L L → G
 
-/-- An assignment of total product one. -/
+/-- The families of elements of a commutative group `A`, indexed by a finite set, with product
+one. -/
 abbrev Neutral (I A : Type) [Fintype I] [CommGroup A] := {f : I → A // ∏ i, f i = 1}
 
 omit [DecidableEq G] in
+/-- Two configurations have the same fluxes and the same charges if and only if they agree on all
+links except the two at the corner. -/
 theorem fields_eq_iff (z w : 𝒲) :
     magnetic z = magnetic w ∧ electric z = electric w ↔
       ∀ e ∈ (controls L)ᶜ, z e = w e := by
@@ -45,6 +73,8 @@ theorem fields_eq_iff (z w : 𝒲) :
       fun e ht ↦ h e (mem_compl.2 fun h ↦ controls_not_tree h ht)⟩
 
 omit [CommGroup G] [Fintype G] [DecidableEq G] [NeZero L] in
+/-- The values at the corner links agree for two configurations if and only if the configurations
+agree on these links. -/
 theorem pair_eq_iff (z w : 𝒲) : pair z = pair w ↔ ∀ e ∈ controls L, z e = w e := by
   constructor
   · intro h e he
@@ -55,7 +85,7 @@ theorem pair_eq_iff (z w : 𝒲) : pair z = pair w ↔ ∀ e ∈ controls L, z e
   · exact fun h ↦ Prod.ext (h _ (mem_insert_self ..))
       (h _ (mem_insert_of_mem (mem_singleton_self _)))
 
-/-- Spectral labels, with the two corner registers unchanged. -/
+/-- The fluxes, the charges and the two corner values of a configuration. -/
 def labels (z : 𝒲) : Neutral 𝒱 G × Neutral 𝒱 (Dual G) × G × G :=
   (⟨magnetic z, magnetic_neutral z⟩, ⟨electric z, electric_neutral z⟩, pair z)
 
@@ -93,8 +123,9 @@ theorem labels_surjective : Function.Surjective (labels (L := L) (G := G)) := by
   exact ⟨z, Prod.ext (Subtype.ext (hm.trans hw))
     (Prod.ext (Subtype.ext he) (hp.trans (pair_pins i)))⟩
 
-/-- **Exact counting, including the constraints.** No gauge copy is lost and there
-are no redundant labels. -/
+/-- **The labels are free except for the two product constraints.** The bijection between
+configurations and triples of fluxes with product one, charges with product one, and two group
+elements. -/
 def labelEquiv : (𝒲) ≃ Neutral 𝒱 G × Neutral 𝒱 (Dual G) × G × G :=
   Equiv.ofBijective labels ⟨labels_injective, labels_surjective⟩
 

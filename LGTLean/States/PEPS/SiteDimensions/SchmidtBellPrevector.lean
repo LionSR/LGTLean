@@ -24,9 +24,8 @@ auxiliary sites of dimension `|E|`,
 The statement and proof are those of QICLean for one dimension at all sites
 (`ManyBody.exists_global_schmidtBellPrevector`,
 `QICLean/ManyBody/Replica/LowDefect/GlobalSchmidtBell.lean`), where the construction of the labels
-is already stated for one arbitrary space. The file belongs in QICLean, in place of that theorem.
-The source is OpenAI, *A two-dimensional area law from a global spectral gap*,
-`07-comparators.tex`, as cited there.
+is already stated for one arbitrary space. The source is OpenAI, *A two-dimensional area law from a
+global spectral gap*, `07-comparators.tex`, as cited there.
 -/
 
 noncomputable section

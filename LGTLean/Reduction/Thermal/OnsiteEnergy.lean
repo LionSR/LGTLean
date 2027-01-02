@@ -21,8 +21,6 @@ size of `ε`, so it is uniform in a cutoff on the electric flux.
 
 If the sum over the basis vectors is a product over the sites, the bound is a sum over the sites:
 `LGT.Thermal.log_sum_exp_neg_sum`.
-
-The file mentions no gauge theory and moves to QICLean with the other files on Gibbs states.
 -/
 
 open scoped Matrix ComplexOrder MatrixOrder Matrix.Norms.L2Operator

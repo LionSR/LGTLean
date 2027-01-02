@@ -32,8 +32,6 @@ used in the source: for `‖p - p₀‖ < 1` the element `v = u(p₀, p) p` is t
 is invertible in `p A p`. The product of the elements for `p` and `q` has these properties for
 `p q`.
 
-The file states no gauge theory and belongs in QICLean.
-
 Source: Bravyi, DiVincenzo and Loss, Ann. Phys. 326 (2011) 2793, arXiv:1105.0675,
 `longSWpaper_v5.tex`, section `subs:mult`: `prop:ABclose` (line 709) and `lemma:mult` (line 743),
 for tensor products of finite-dimensional spaces and without the quantitative bound.

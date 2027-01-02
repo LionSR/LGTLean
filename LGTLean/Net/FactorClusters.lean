@@ -27,8 +27,6 @@ abelian group that satisfy the constraints of the open elements
 
 The proofs are described in `LGTLean/Net/{SpinClusters,ShellComparison,ProductDomination}.lean`,
 where these are the theorems for spins `±1`.
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open Finset

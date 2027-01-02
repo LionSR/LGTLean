@@ -22,8 +22,6 @@ depend on the finite part of the lattice.
   site `v` the terms that act on `v` and on a site at distance more than `R` have norms with sum at
   most `J R^{-β}`, `β > 1`, then the terms that reach across the shell of width `ℓ` around a ball of
   radius `s ≤ L` have norms with sum at most `12 d^{3/2} (3 L)^{d-1} J β / (β - 1) ℓ^{-(β - 1)}`.
-
-The statements mention no gauge theory and belong in QICLean.
 -/
 
 open Finset

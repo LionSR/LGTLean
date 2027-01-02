@@ -31,8 +31,8 @@ of the matrix `H` is a hypothesis. The energy has its own labels `ι`.
 The proofs are those of TNLean for one dimension at all sites
 (`TNLean/PEPS/AreaLaw/CollarEntropy/NormComparisons/ActualSharpComparison.lean`); its lemmas on
 numbers, `sharp_comparison_subtraction` and `sharpSmallness_le_moment_radius`, are used as they are.
-The file belongs in TNLean, in place of it. The comparison is that of OpenAI, *A two-dimensional
-area law from a global spectral gap*, `08-scanner.tex`, as cited there.
+The comparison is that of OpenAI, *A two-dimensional area law from a global spectral gap*,
+`08-scanner.tex`, as cited there.
 -/
 
 open scoped Matrix.Norms.L2Operator

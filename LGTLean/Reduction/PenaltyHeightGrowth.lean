@@ -20,8 +20,6 @@ at all sites of `Z`, and `h (1 - Q) = c (1 - Q)` with a real `c`. An example is 
 
 *Proof.* On the range of `1 - Q` the term `h` is a number and does not contribute. On the range of
 `Q` the weight is between `1` and `e^{s M₀}`.
-
-The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open ManyBody LGT.FluxTail LGT.UniformTrotter LGT.Propagator

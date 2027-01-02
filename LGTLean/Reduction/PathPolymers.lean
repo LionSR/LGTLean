@@ -27,8 +27,6 @@ with an absolute constant `C` (`LGT.IsPathWeight.norm_integral_charges_le`).
 (`LGT.IsPathWeight.pathWeight_eq_sum`). With small multiples of `φ` and `ψ` as sources this is a
 polymer expansion with two sources (`LGT.ProductVacuum.norm_sourceSum_mul_sub_le`). The terms with
 one charge vanish.
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open Finset MeasureTheory ManyBody

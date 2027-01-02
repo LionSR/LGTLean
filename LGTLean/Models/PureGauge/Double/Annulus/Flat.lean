@@ -7,11 +7,33 @@ import LGTLean.Gauge.Lattices.SquarePatch.Regions
 import LGTLean.Models.PureGauge.TorusVortices
 
 /-!
-# A potential from only the plaquettes of one square
+# Flat configurations on a square are pure gauge
 
-Use the existing tree gauge up the column and along each row.
-The argument is local, including for a nonabelian group. No condition
-on either torus winding is needed.
+The links of the `L × L` torus `LGT.squareTorus L` are the horizontal ones `((x, y), false)` from
+`(x, y)` to `(x + 1, y)` and the vertical ones `((x, y), true)` from `(x, y)` to `(x, y + 1)`,
+`x, y : ZMod L`. Fix a vertex `o` and `s ≥ 1` with `4 s + 1 ≤ L` (`LGT.SquarePatch.Fits L s`), and
+let `(i, j)` be the coordinates of a vertex relative to `o`, with representatives `0, …, L - 1`. The
+set `LGT.SquarePatch.core o s` consists of the links with both ends in the square
+`0 ≤ i, j ≤ 3 s + 1`.
+
+Let `x` be a configuration with values in an arbitrary group `G` such that the product around each
+of the `(3 s + 1)²` plaquettes inside this square is `1`. Then there is a function `k` from the
+vertices to `G` with
+
+    x e = k (src e) * (k (dst e))⁻¹   for every link e of the square.
+
+Nothing is assumed about `x` outside the square. The function `(k v)⁻¹` is the product of `x` along
+the path from `o` up the column `i = 0` and then along the row to `v`
+(`LGT.QuantumDouble.treeGauge`). For a horizontal link the formula holds by definition, and for a
+vertical link it follows from the plaquettes to its left.
+
+## Main definitions
+
+* `LGT.QuantumDouble.Annular.faces`: the plaquettes inside the square.
+
+## Main results
+
+* `LGT.QuantumDouble.Annular.potential`: the function `k`.
 -/
 
 open LGT.SquareTorus (pos)
@@ -31,7 +53,7 @@ variable {G : Type} [Group G] {x : ((ZMod L × ZMod L) × Bool) → G}
 local notation "𝕏" => (fun _ : ℰ ↦ G)
 local notation "𝕐" => (ℰ → G)
 
-/-- Plaquettes internal to the square. -/
+/-- The plaquettes inside the square of side `3 s + 1` with lower left corner `o`. -/
 def faces (o : 𝒱) (s : ℕ) :=
   univ.filter fun v : 𝒱 ↦ col o v < 3 * s + 1 ∧ row o v < 3 * s + 1
 
@@ -79,7 +101,8 @@ private theorem local_step (h : Fits L s)
     ZMod.val_natCast_of_lt (show d + 1 < L by omega), colHol_succ]
   rw [mul_assoc, rowHol_mul_vertical _ _ hf, ← mul_assoc, Nat.cast_succ]
 
-/-- Flatness inside the square gives a potential on all its links. -/
+/-- If the product of `x` around every plaquette inside the square is `1`, then on the links of the
+square `x` has the form `x e = k (src e) * (k (dst e))⁻¹`. -/
 theorem potential (h : Fits L s) (hx : ∀ v ∈ faces o s, (squarePlaquette v).holonomy x = 1) :
     ∃ k, (squareTorus L).PotentialOn (core o s) x k := by
   refine ⟨fun v ↦ (treeGauge (translate o x) (v - o))⁻¹, ?_⟩

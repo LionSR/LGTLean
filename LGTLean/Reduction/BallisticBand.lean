@@ -7,12 +7,31 @@ import LGTLean.Net.FourierMoment
 import LGTLean.Reduction.BandEvolution
 
 /-!
-# From a scalar dispersion to lattice transport
+# The Wannier basis of a band with one level and its second moment
 
-The inverse transform of the constant function is a unit vector. Its translates
-are the Wannier basis of the chosen Fourier representation. In this basis the
-position probability distribution of a packet started at the origin has an exact
-second moment, with coefficient the mean squared group velocity.
+Let `H t = e^{-ith}` be a unitary group on a Hilbert space `K`, and
+`R : LGT.OneParticleBand H M s e δ γ c C F` an isolated spectral subspace `R.space` of `h` in the
+sector `M ⊆ K` (`LGTLean/Reduction/OneParticleBand.lean`). The unitary `R.fourier` maps `R.space`
+onto `L²(𝕋^D; ℂ^Q)`, where `h` is multiplication by a Hermitian matrix `R.matrix t`, similar to
+`F t` for almost every `t`. A packet is a vector of `R.space`.
+
+Let `Q` have one element, so that `F t` is a real function of the momentum with the derivative `v`
+in the direction `j`. The vector `R.wannier z`, `z ∈ ℤ^D`, has the character `-z` as its Fourier
+transform; these vectors are an orthonormal basis of the band and are translates of each other. For
+the evolution of `R.wannier 0` the file proves at every time `u`
+
+    ∑_z z_j² |⟪R.wannier z, H u (R.wannier 0)⟫|² = u² ∫ v².
+
+Here `∫` is over the Haar probability measure. The coefficient at `z` is a Fourier coefficient of
+`e^{-iuF}`, and the identity is Parseval's formula for its derivative.
+
+## Main definitions
+
+* `LGT.OneParticleBand.wannier`.
+
+## Main results
+
+* `LGT.OneParticleBand.hasSum_position_sq`.
 -/
 
 open Filter ManyBody Matrix MeasureTheory Topology UnitAddTorus
@@ -27,7 +46,8 @@ variable {D : ℕ} {Q K : Type*} [NormedAddCommGroup K] [InnerProductSpace ℂ K
   {s : (Fin D → ℤ) × Q → K} {e δ γ c C : ℝ} {F : UnitAddTorus (Fin D) → Matrix Q Q ℂ}
   (R : OneParticleBand H M s e δ γ c C F)
 
-/-- The orthonormal basis indexed by lattice sites in a scalar band. -/
+/-- The orthonormal basis of a band with one level whose vector at the site `z` has the character
+`-z` as its Fourier transform. -/
 def wannier : HilbertBasis (Fin D → ℤ) ℂ R.space :=
   .ofRepr (R.scalarFourier.trans (mFourierBasis.reindex (Equiv.neg _)).repr)
 
@@ -51,7 +71,8 @@ theorem translate_wannier (w z : Fin D → ℤ) :
     coeFn_mFourierLp 2 (-(z + w))] with t ht hz hw
   rw [ht, R.scalarFourier_wannier, R.scalarFourier_wannier, hz, hw, neg_add_rev, mFourier_add]
 
-/-- Coordinates of a packet in the Wannier basis are inverse Fourier coefficients. -/
+/-- The coefficient of `x` at the site `z` is the inverse Fourier coefficient at `z` of the Fourier
+transform of `x`. -/
 theorem inner_wannier (z : Fin D → ℤ) (x : R.space) :
     ⟪R.wannier z, x⟫_ℂ = siteAmplitude (R.scalarFourier x) z := by
   rw [← R.scalarFourier.inner_map_map, R.scalarFourier_wannier, L2.inner_def, siteAmplitude]
@@ -61,6 +82,8 @@ theorem inner_wannier (z : Fin D → ℤ) (x : R.space) :
 
 variable [CompleteSpace K]
 
+/-- The coefficient of `H u (R.wannier 0)` at the site `z` is the inverse Fourier coefficient at `z`
+of `e^{-iuF}`. -/
 theorem inner_wannier_evolve (u : ℝ) (z : Fin D → ℤ) :
     ⟪(R.wannier z : K), H u (R.wannier 0)⟫_ℂ =
       siteAmplitude (fun t ↦ Complex.exp (-Complex.I * u * (F t default default).re)) z := by
@@ -71,8 +94,8 @@ theorem inner_wannier_evolve (u : ℝ) (z : Fin D → ℤ) :
   filter_upwards [R.scalar_evolve u (R.wannier 0), coeFn_mFourierLp 2 (0 : Fin D → ℤ)] with t ht h0
   rw [ht, R.scalarFourier_wannier, neg_zero, h0, mFourier_zero, one_apply, mul_one]
 
-/-- **Ballistic transport at all times.** The left hand side involves only
-matrix elements of the physical evolution between orthonormal translates. -/
+/-- **The second moment of the position.** For the initial vector `R.wannier 0` the sum of
+`z_j² |⟪R.wannier z, H u (R.wannier 0)⟫|²` over the sites is `u² ∫ v²`, at every time `u`. -/
 theorem hasSum_position_sq {v : UnitAddTorus (Fin D) → ℝ} {j : Fin D}
     (h : IsGroupVelocity (fun t ↦ (F t default default).re) j v) (u : ℝ) :
     HasSum (fun z : Fin D → ℤ ↦ (z j : ℝ) ^ 2 *

@@ -137,7 +137,7 @@ Villain weight with principal Gaussian `exp(−β t²/2)`, let both the number
 of plaquettes and `β` tend to infinity. The logarithmic rates divided by
 `β` tend to `−π²/4` for resampling and `−π²/2` for angular motion, at
 any aspect ratio. The result covers both the gaps and entropy rates.
-See [the activation note](new-results/activation.md) for fixed-size
+See [the activation note](notes/activation.md) for fixed-size
 formulas, hypotheses, normalization and the comparison with earlier work.
 
 ### 2.2 Independent two-region estimate for finite groups
@@ -219,7 +219,7 @@ Euclidean theory, Yarotsky for perturbed classical lattice systems).
 `QICLean/ManyBody/Hamiltonian/GroundPerturbation.lean` did not suffice: it uses
 the norm of the whole perturbation, which grows with the volume.
 
-At fixed lattice spacing the [`SU(3)` expansion](new-results/su3_glueballs.md)
+At fixed lattice spacing the [`SU(3)` expansion](notes/su3_glueballs.md)
 gives the infinite-volume mass through order $\beta^2/a$ at either sign
 of the uniform real plaquette coefficient. At negative coupling the
 remainder in the energy above the mass is bounded relative to the

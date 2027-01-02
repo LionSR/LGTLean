@@ -29,8 +29,6 @@ on `W` differ from `m` by at least `ε`. Let `h` be a bounded self-adjoint opera
   those in `v`, up to a small number.
 
 The Hamiltonian has a ground state on `K` because its diagonal part tends to infinity there.
-
-The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open Filter ManyBody Topology LGT.LocalCutoff LGT.UniformTrotter

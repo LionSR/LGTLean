@@ -8,18 +8,40 @@ import LGTLean.Examples.AbelianFlow.LoopSpectators
 import LGTLean.Net.SpectralFlow.Spectators
 
 /-!
-# Preparation of a dressed abelian code with auxiliary registers
+# Preparing a state of a band with the help of registers
 
-A unitary circuit starts in a product over links. Each link carries
-both the physical degree of freedom and a register of arbitrary finite
-dimension. Test the physical output against any normalized vector of
-the band. The squared fidelity bound is the same as for a circuit
-on the original links.
+Let `G` be a finite abelian group. The links of the `L × L` torus are the pairs `(v, b)` of a base
+point `v ∈ ℤ_L × ℤ_L` and a direction, horizontal (`false`) or vertical (`true`). The Hilbert space
+has the orthonormal basis of all configurations `g : TorusLink L L → G`; no gauge constraint is
+imposed, and `G` is nontrivial. Let every link `v` carry in addition a register with a finite set
+`Y v` of basis labels, so that the labels of both together are `Z v ≃ G × Y v`. For a vector `z` of
+the joint system and a vector `x` of the links, `fidelityAfterDiscard e z x` is the squared fidelity
+of the pure state `x` with the state that remains of `z` after discarding the registers.
 
-The proof also applies to a joint state with finite correlation range,
-whether or not a preparation circuit is given. The inverse spectral flow
-acts on the physical links. In the zero-field problem one may now use
-parallel loops and take the supremum over all register vectors.
+`HasDressedCode W a b J h g M` means that `W` is the span of `|G| ^ 2` orthonormal low-energy states
+of `twoFieldMatrix G L a b J h`, that along the whole ray `(t a, b, J, t h)`, `0 < t ≤ 1`, the
+Hamiltonian has `|G| ^ 2` levels in some interval `[e, e + g / 4]` and all others at least `e + g`
+(`HasRayGap` with `s = g / 4`), and that `|a| + |b| + |J| + |h| ≤ M`.
+`ClustersAt (linkGeometry L) x d η` means `|⟨x, A B x⟩ - ⟨x, A x⟩ ⟨x, B x⟩| ≤ η` for all
+contractions `A`, `B` supported in regions at distance more than `d`, where the distance
+`linkGeometry L` of two links is the sum of the two cyclic distances of their base points. If
+`L ≥ 2` and the unit vector `z` has no correlations beyond distance `d`, for operators on links and
+registers, then for every unit vector `x ∈ W`
+
+    fidelityAfterDiscard e z x ≤ |G| ^ 2 exp (-L / (80 (d + Δ))),    Δ = depthOffset (g / 4) M L.
+
+This is the bound that holds without registers, whose dimensions do not enter. In particular, a
+circuit of depth `t` on links and registers, with gates of diameter at most `s`, that reaches the
+squared fidelity `ε` from a product over the links satisfies `L ≤ 80 log (|G| ^ 2 / ε) (2 t s + Δ)`.
+
+For the proof, the inverse spectral flow acts on the links only, and reduces the statement to the
+eigenspaces at zero fields (`LGT.AbelianFields.zeroField_dyadic_aux`).
+
+## Main results
+
+* `LGT.AbelianFields.HasDressedCode.fidelity_aux`: the upper bound on the fidelity.
+* `LGT.AbelianFields.HasDressedCode.correlation_length_aux`,
+  `LGT.AbelianFields.HasDressedCode.circuit_depth_aux`: the necessary correlation range and depth.
 -/
 
 open Matrix ManyBody ManyBody.SpectralFlow SpectralFilter
@@ -43,8 +65,13 @@ local notation "𝓩" => Config Z
 variable {a b J h g s M η : ℝ} {d : ℕ}
 
 omit [∀ v, DecidableEq (Y v)] in
-/-- **Dyadic amplification with auxiliary registers.** At each scale the sum of
-the input error and the transport error must fit the specified tolerance. -/
+/-- Let `G` be nontrivial, `HasRayGap w a b J h s` with `s > 0`, `|a| + |b| + |J| + |h| ≤ M` and
+`p ≥ 1`. Let the unit vector `z` of the links with registers have correlations at most `η` beyond
+distance `d`. Let the hierarchy of level `l` with the separations `d + 2 r n` fit twice into `L`,
+and let `η + 8 C L ^ 2 exp (-(κ / 2) (r n) ^ (p / (p + 1))) ≤ dyadicError n` for `n < l`, where
+`C = localizationCost p s 8 2 M` and `κ = rate p s 8 2 M`. Then the squared fidelity of every unit
+vector `x` in the span of the `w i` with the state of the links is at most
+`|G| ^ 2 · dyadicLoss l`. -/
 theorem HasRayGap.dyadic_aux {p l : ℕ} {r : ℕ → ℕ}
     {w : Fin (Fintype.card G ^ 2) → EuclideanSpace ℂ 𝓧}
     (hgap : HasRayGap w a b J h s) (hp : 1 ≤ p) (hs : 0 < s)
@@ -77,8 +104,10 @@ theorem HasRayGap.dyadic_aux {p l : ℕ} {r : ℕ → ℕ}
   exact he
 
 omit [∀ v, DecidableEq (Y v)] in
-/-- **Fidelity after discarding all the registers.** Neither the prefactor nor
-the additive correction to the correlation length depends on their dimensions. -/
+/-- **Fidelity after discarding the registers.** Let `G` be nontrivial,
+`HasDressedCode W a b J h g M` and `L ≥ 2`. If the unit vector `z` of the links with registers has
+no correlations beyond distance `d`, then the squared fidelity of every unit vector `x ∈ W` with the
+state of the links is at most `|G| ^ 2 exp (-L / (80 (d + depthOffset (g / 4) M L)))`. -/
 theorem HasDressedCode.fidelity_aux {W : Submodule ℂ (EuclideanSpace ℂ 𝓧)}
     (H : HasDressedCode W a b J h g M) (hL : 2 ≤ L)
     {x : EuclideanSpace ℂ 𝓧} {z : EuclideanSpace ℂ 𝓩}
@@ -106,7 +135,8 @@ theorem HasDressedCode.fidelity_aux {W : Submodule ℂ (EuclideanSpace ℂ 𝓧)
   linarith [orderPrefactor_pos (g / 4) M]
 
 omit [∀ v, DecidableEq (Y v)] in
-/-- **Necessary correlation range at fixed fidelity**, uniform in the registers. -/
+/-- **The necessary correlation range with registers.** Under the same hypotheses, if the squared
+fidelity is at least `ε > 0`, then `L ≤ 80 log (|G| ^ 2 / ε) (d + depthOffset (g / 4) M L)`. -/
 theorem HasDressedCode.correlation_length_aux {W : Submodule ℂ (EuclideanSpace ℂ 𝓧)}
     (H : HasDressedCode W a b J h g M) (hL : 2 ≤ L)
     {x : EuclideanSpace ℂ 𝓧} {z : EuclideanSpace ℂ 𝓩} (hz : ‖z‖ = 1)
@@ -119,8 +149,11 @@ theorem HasDressedCode.correlation_length_aux {W : Submodule ℂ (EuclideanSpace
     hε (he.trans (H.fidelity_aux e hL hz hx hx' hc))
 
 omit [∀ v, DecidableEq (Y v)] in
-/-- **Depth times gate diameter with auxiliary registers.** Cells may have
-arbitrary shape. The product assumption concerns the input across links. -/
+/-- **The necessary depth with registers.** Let `G` be nontrivial, `HasDressedCode W a b J h g M`
+and `L ≥ 2`. Let the unit vector `z` of the links with registers be prepared, from a product over
+the links, by a unitary circuit of depth at most `t` whose gates have positive cost and diameter at
+most `s`. If the squared fidelity of a unit vector `x ∈ W` with the state of the links is at least
+`ε > 0`, then `L ≤ 80 log (|G| ^ 2 / ε) (2 t s + depthOffset (g / 4) M L)`. -/
 theorem HasDressedCode.circuit_depth_aux {Z : TorusLink L L → Type}
     [∀ v, Fintype (Z v)] [∀ v, DecidableEq (Z v)] (e : ∀ v, Z v ≃ G × Y v)
     {W : Submodule ℂ (EuclideanSpace ℂ 𝓧)} (H : HasDressedCode W a b J h g M) (hL : 2 ≤ L)

@@ -39,8 +39,6 @@ other outside a larger concentric ball, `ManyBody.exists_isGapInverse` provides 
 most `(125 / 8) ‖ε V‖³ / Δ²`. For two parts in general position
 `ManyBody.exists_isGapInverse_of_hasSpectralGap` provides `L` with `κ = π / (2 Δ)`.
 
-The file states no gauge theory and belongs in QICLean.
-
 Source: Bravyi, DiVincenzo and Loss, Ann. Phys. 326 (2011) 2793, arXiv:1105.0675,
 `longSWpaper_v5.tex`, lines 768–1090 (the section `sec:SW` and the perturbative expansion), in
 finite dimension and for an interval. The source treats the series as formal and proves

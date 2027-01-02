@@ -39,8 +39,6 @@ self-adjoint extension.
 *Proof of self-adjointness.* The generator is closed and symmetric. If `ψ` is orthogonal to the
 range of `A + i μ`, then `⟨V(t) x, ψ⟩ = e^{-μ t} ⟨x, ψ⟩` for `x` in the domain. The left side is
 bounded in `t`, so `ψ` is orthogonal to the domain, which is dense.
-
-This file mentions no gauge theory and belongs in QICLean.
 -/
 
 open Filter Topology MeasureTheory

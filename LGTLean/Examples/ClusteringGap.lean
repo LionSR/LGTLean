@@ -25,8 +25,6 @@ most `Λ - g` (`LGT.exists_fixedMean_le`).
 
 *Proof.* For `T → ∞` the difference tends to `e^{K (M - Λ)}(x, y) v_x v_y - v_x² v_y²`. Multiply by
 `φ_x φ_y / (v_x v_y)`, `φ` the other eigenvector, and sum.
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open Finset Matrix Filter LGT.FieldResponse

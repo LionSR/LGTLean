@@ -29,8 +29,6 @@ transform like a basis of `D^{J'}`, `J' ≠ J` (`LGT.CompactGroup.isotypicProj_a
 If `K` has finite dimension, all but finitely many `P_J` vanish
 (`ManyBody.IsProjectionFamily.finite_setOf_ne_zero`).
 
-This file mentions no gauge theory; it belongs in QICLean, with the Peter–Weyl theorem.
-
 ## Main definitions
 
 * `LGT.CompactGroup.IsUnitaryRep` — a strongly continuous unitary representation.

@@ -12,20 +12,33 @@ import LGTLean.Net.CubicOscillation
 # The toric code in two fields: local operators in the classical model
 
 `O = Π_{e ∈ G} Z_e Π_{e ∈ F} X_e` as a matrix on the configurations of the links
-(`LGT.Z2.localMatrix`). In the classical model of `LGTLean/Examples/Z2Square/ClassicalModel.lean`
-with the step `S = e^{D} e^{B}`, `D` diagonal and `B` the part with the flips, a factor `Z_e` is the
-spin of a link in space, and a factor `X_e` between two time slices reverses the sign of the
-coupling of the plaquette above `e`.
+(`LGT.Z2.localMatrix`). The toric code in two fields,
+`H = κ Σ_e (1 - X_e) - b Σ_p W_p - J Σ_v A_v - s Σ_e Z_e` on the links of the `L × L` torus, is
+the limit of small time steps of a classical model of spins `±1` on the links of a cubic lattice
+in space and time; see `LGTLean/Examples/Z2Square/ClassicalModel.lean`. In this model with the
+step `S = e^{D} e^{B}`, `D` diagonal and `B` the part with the flips, a factor `Z_e` is the spin
+of a link in space, and a factor `X_e` between two time slices reverses the sign of the coupling
+of the plaquette above `e`.
 
 * `LGT.Z2.trace_insertions`: the trace of a product of steps with factors `Z_e` in some slices and
   flips `X_e` in some slabs is a sum over the spins with some couplings reversed.
-* `LGT.Z2.trace_word`: for two operators at the distance `n` in a time of `2 n` steps.
-* `LGT.Z2.mean_insertion_eq`: so by `LGT.SpinClusters.mean_insertion` it is a mean of the random
-  clusters of a product of functions of single cells, `LGT.Z2.localInsertion`, whose mean absolute
-  value is bounded uniformly in the time step (`LGT.Z2.mean_abs_localInsertion_le`).
+* `LGT.Z2.mean_insertion_eq`: for two operators the quotient of the traces with and without the
+  factors is, by `LGT.SpinClusters.mean_insertion`, a mean of the random clusters of a product of
+  functions of single cells, `LGT.Z2.localInsertion`, whose mean absolute value is bounded uniformly
+  in the time step (`LGT.Z2.mean_abs_localInsertion_le`).
+* `LGT.Z2.mean_localInsertion_eq`: the case of two operators at the distance of `N` steps in a time
+  of `2 N` steps.
 * `LGT.Z2.variance_le`: in the limit of small time steps the variance of `O` and `Oᵀ` at two times
-  in the state `e^{-2 T H}` is at most any bound for the covariance of the two insertions that holds
-  for infinitely many time steps.
+  in the state `e^{-2 T H}` is at most any bound for the covariance of the two insertions that
+  holds for infinitely many time steps.
+
+## Main definitions
+
+* `LGT.Z2.localMatrix`, `LGT.Z2.stepMatrix`, `LGT.Z2.fineStep` — the operator `O`, one step of the
+  transfer matrix, and the step `1/(m + 1)`.
+* `LGT.Z2.slabCell`, `LGT.Z2.spaceCell` — the plaquette above a link and the link itself, as cells
+  of the cubic lattice.
+* `LGT.Z2.localInsertion` — the function of the random clusters that represents `O`.
 -/
 
 open Finset Matrix Filter LGT.Ising LGT.SpinClusters LGT.CubicCells
@@ -77,6 +90,7 @@ def spaceCell (z : Fin (n + 1)) (e : (ZMod L × ZMod L) × Bool) :
     (TorusVertex (timeSides L n) × Fin 3) ⊕ TorusLink (timeSides L n) :=
   .inr (atTime e.1 z, linkDirection e.2)
 
+/-- A vertex of the space-time torus determines its position in space and its time. -/
 theorem atTime_injective {v v' : ZMod L × ZMod L} {z z' : Fin (n + 1)}
     (h : atTime v z = atTime v' z') : v = v' ∧ z = z' :=
   ⟨Prod.ext (congrFun h 0) (congrFun h 1), congrFun h 2⟩
@@ -97,12 +111,15 @@ theorem spaceCell_injective {z z' : Fin (n + 1)} {e e' : (ZMod L × ZMod L) × B
   revert h2
   cases e.2 <;> cases e'.2 <;> simp [linkDirection]
 
+/-- The spin of a link in space at the time `z`. -/
 theorem spin_spaceCell (z : Fin (n + 1)) (e : (ZMod L × ZMod L) × Bool)
     (σ : TorusLink (timeSides L n) → ℤˣ) :
     spin (torusSet (timeSides L n) (spaceCell z e)) σ = sgnR (spacePart σ z e) := by
   rw [spaceCell, torusSet, spin, prod_singleton]
   rfl
 
+/-- The product of the spins around the plaquette above the link `e` in the slab after the time
+`z`. -/
 theorem spin_slabCell (hL : 1 < L) (hn : 0 < n) (z : Fin (n + 1))
     (e : (ZMod L × ZMod L) × Bool) (σ : TorusLink (timeSides L n) → ℤˣ) :
     spin (torusSet (timeSides L n) (slabCell z e)) σ =
@@ -149,9 +166,12 @@ theorem stepMatrix_mul_flip_apply (κ b J s : ℝ) (c g g' : 𝒞) :
       mul_zero]
   · exact fun h ↦ (h (mem_univ _)).elim
 
-/-- The factor of a reversed coupling. -/
+/-- The factor `(1 - t x)/(1 + t x)` by which a weight changes if its coupling `t` to the spin `x`
+is reversed. -/
 def reversal (t x : ℝ) : ℝ := (1 - t * x) / (1 + t * x)
 
+/-- A flip of the links in `F` after a step multiplies its weight by the factors `reversal` of the
+plaquettes above these links. -/
 theorem stepWeight_mul_flip {κ b J s : ℝ} (hκ : 0 < κ) (g g' : 𝒞) (k : 𝒢)
     (F : Finset ((ZMod L × ZMod L) × Bool)) :
     stepWeight κ b J s g (g' * flipOn F) k = stepWeight κ b J s g g' k *
@@ -212,6 +232,7 @@ theorem trace_insertions (hL : 1 < L) (hn : 0 < n) {κ : ℝ} (hκ : 0 < κ) (b 
 
 /-! ### Two operators -/
 
+/-- A product of `a + b + 3` factors that are equal to `S` except at three places. -/
 theorem prod_range_word {M : Type*} [Monoid M] (P Q R S : M) (a b : ℕ) {A : ℕ → M} (h0 : A 0 = P)
     (h1 : A (a + 1) = Q) (h2 : A (a + 2) = R) (h : ∀ i, i ≠ 0 → i ≠ a + 1 → i ≠ a + 2 → A i = S) :
     ((List.range (a + b + 3)).map A).prod = P * S ^ a * Q * R * S ^ b := by
@@ -249,6 +270,7 @@ def flipCells (F₀ F₁ : Finset ((ZMod L × ZMod L) × Bool)) (z z' : Fin (n +
     Finset ((TorusVertex (timeSides L n) × Fin 3) ⊕ TorusLink (timeSides L n)) :=
   F₀.image (slabCell z) ∪ F₁.image (slabCell z')
 
+/-- A product over the links of two operators at different times factorizes. -/
 theorem prod_signCells {G₀ G₁ : Finset ((ZMod L × ZMod L) × Bool)} {z z' : Fin (n + 1)}
     (h : z ≠ z') (f : (TorusVertex (timeSides L n) × Fin 3) ⊕ TorusLink (timeSides L n) → ℝ) :
     ∏ e ∈ signCells G₀ G₁ z z', f e =
@@ -260,6 +282,7 @@ theorem prod_signCells {G₀ G₁ : Finset ((ZMod L × ZMod L) × Bool)} {z z' :
   obtain ⟨e', -, h'⟩ := mem_image.1 hx'
   exact h (spaceCell_injective h').1.symm
 
+/-- A product over the plaquettes of the flips of two operators at different times factorizes. -/
 theorem prod_flipCells {F₀ F₁ : Finset ((ZMod L × ZMod L) × Bool)} {z z' : Fin (n + 1)}
     (h : z ≠ z') (f : (TorusVertex (timeSides L n) × Fin 3) ⊕ TorusLink (timeSides L n) → ℝ) :
     ∏ e ∈ flipCells F₀ F₁ z z', f e =
@@ -376,6 +399,7 @@ theorem transpose_flipMatrix (c : 𝒞) : (flipMatrix c)ᵀ = flipMatrix c := by
   have hc : c * c = 1 := funext fun _ ↦ Int.units_mul_self _
   refine if_congr ⟨?_, ?_⟩ rfl rfl <;> rintro rfl <;> rw [mul_assoc, hc, mul_one]
 
+/-- The transpose of `Π_{e ∈ G} Z_e Π_{e ∈ F} X_e` is `Π_{e ∈ F} X_e Π_{e ∈ G} Z_e`. -/
 theorem transpose_localMatrix (G F : Finset ((ZMod L × ZMod L) × Bool)) :
     (localMatrix G F)ᵀ = flipMatrix (flipOn F) * diagonal (signProduct G) := by
   rw [localMatrix, transpose_mul, diagonal_transpose, transpose_flipMatrix]
@@ -386,6 +410,8 @@ def fineStep (L : ℕ) [NeZero L] (κ b J s : ℝ) (m : ℕ) :
   stepMatrix L (1 / ((m : ℝ) + 1) * κ) (1 / ((m : ℝ) + 1) * b) (1 / ((m : ℝ) + 1) * J)
     (1 / ((m : ℝ) + 1) * s)
 
+/-- The step with time `1/(m + 1)` as a product of the exponentials of the diagonal part and of
+the part with the flips. -/
 theorem fineStep_eq (κ b J s : ℝ) (m : ℕ) : fineStep L κ b J s m =
     NormedSpace.exp ((1 / ((m : ℝ) + 1)) • (diagonal (diagonalPart b s) : Matrix 𝒞 𝒞 ℝ)) *
       NormedSpace.exp ((1 / ((m : ℝ) + 1)) • flipPart κ J) := by
@@ -416,7 +442,8 @@ theorem tendsto_fineStep (κ b J s : ℝ) :
   rw [mul_one] at h2
   exact h2.congr fun m ↦ (fineStep_eq κ b J s m).symm
 
-/-- The steps of the time `T`. -/
+/-- The product of the `T (m + 1)` steps of the time `T` tends to the exponential of `-T H`, up to a
+constant in `H`. -/
 theorem tendsto_fineStep_pow (κ b J s : ℝ) (T : ℕ) :
     Tendsto (fun m ↦ fineStep L κ b J s m ^ (T * (m + 1))) atTop
       (𝓝 (NormedSpace.exp ((T : ℝ) • (diagonal (diagonalPart b s) + flipPart (L := L) κ J)))) := by
@@ -427,7 +454,7 @@ theorem tendsto_fineStep_pow (κ b J s : ℝ) (T : ℕ) :
   rw [h2] at h1
   exact h1.congr fun m ↦ by rw [← pow_mul, mul_comm, fineStep_eq]
 
-/-- A few steps less do not matter. -/
+/-- The limit is the same for `T (m + 1) - j` steps, `j` fixed and `T > 0`. -/
 theorem tendsto_fineStep_pow_sub (κ b J s : ℝ) {T : ℕ} (hT : 0 < T) (j : ℕ) :
     Tendsto (fun m ↦ fineStep L κ b J s m ^ (T * (m + 1) - j)) atTop
       (𝓝 (NormedSpace.exp ((T : ℝ) • (diagonal (diagonalPart b s) + flipPart (L := L) κ J)))) := by
@@ -539,6 +566,8 @@ def localInsertion (t : (TorusVertex (timeSides L n) × Fin 3) ⊕ TorusLink (ti
     Finset ((TorusVertex (timeSides L n) × Fin 3) ⊕ TorusLink (timeSides L n)) → ℝ :=
   insertion t (G.image (spaceCell z)) (F.image (slabCell y))
 
+/-- The function that represents two operators at different times is the product of the two
+functions `localInsertion`. -/
 theorem insertion_eq_mul
     (t : (TorusVertex (timeSides L n) × Fin 3) ⊕ TorusLink (timeSides L n) → ℝ)
     (G₀ F₀ G₁ F₁ : Finset ((ZMod L × ZMod L) × Bool)) {z z' y y' : Fin (n + 1)} (hz : z ≠ z')

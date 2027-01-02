@@ -19,8 +19,6 @@ import LGTLean.Net.ShellBlocks
   plaquettes outside of the sub-box is constant outside, since the outside is connected.
 * `LGT.Clusters.IsBad.collapse` — a bad shell stays bad if vertices of the first kind are
   identified.
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open Finset LGT.Ising

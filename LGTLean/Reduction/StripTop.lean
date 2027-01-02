@@ -14,8 +14,6 @@ chains of which these strips do not decrease (`LGT.StripPaths.nested_of_ne_zero`
 are the columns of the diagram after them, so they are determined by it
 (`LGT.StripPaths.Nested.eq_of_count`). For all strips only one chain is left, the one with the full
 columns first (`LGT.StripPaths.eq_topChain`).
-
-The statements mention no gauge theory; the file moves to QICLean.
 -/
 
 open Finset

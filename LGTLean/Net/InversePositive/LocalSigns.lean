@@ -7,14 +7,33 @@ import LGTLean.Net.InversePositive.Product
 import Mathlib.Tactic.FieldSimp
 
 /-!
-# A local criterion for preserving the signs under differencing
+# Five-diagonal Z-matrices and a comparison of their off-diagonal entries
 
-The criterion compares a two-step jump with two successive nearest
-jumps in different factors. It is unchanged by positive diagonal
-rescaling of the input, intermediate and output coordinates.
+`FiveZ A` says that the real `n × n` matrix `A` has nonpositive off-diagonal entries, negative
+entries at distance one from the diagonal, and zero entries at distance more than two. For two such
+matrices consider the condition `Cross A B`:
 
-Move this matrix result to QICLean once the interface for products
-of nonsymmetric factors has settled.
+  `0 < A i j * B j k + A i i * B i k`
+
+for three consecutive indices `i, j, k` in increasing or decreasing order. The first term is
+positive, and the second is the product of a diagonal entry with the entry `B i k ≤ 0` at distance
+two; so the condition bounds the entries of `B` at distance two by products of entries at distance
+one. It is used to show that a passage to differences preserves the sign pattern.
+
+Both conditions are invariant under positive rescalings of the bases,
+`normalize A a v w = (A i j * w j / (a * v i))`, where the scale `w` between the two factors is the
+same. If `A w = a v`, the rescaled matrix has row sums one.
+
+## Main definitions
+
+* `ManyBody.InversePositive.FiveZ`, `ManyBody.InversePositive.Cross`,
+  `ManyBody.InversePositive.normalize`.
+
+## Main results
+
+* `ManyBody.InversePositive.FiveZ.normalize`, `ManyBody.InversePositive.Cross.normalize`:
+  invariance under rescaling.
+* `ManyBody.InversePositive.normalize_one`: row sums of the rescaled matrix.
 -/
 
 open Matrix Finset
@@ -25,29 +44,37 @@ namespace ManyBody.InversePositive
 
 variable {n : ℕ} {A B : Matrix (Fin n) (Fin n) ℝ}
 
-/-- A five-diagonal Z-matrix with strict nearest entries. -/
+/-- A matrix with nonpositive off-diagonal entries, negative entries at distance one from the
+diagonal, and zero entries at distance more than two. -/
 structure FiveZ (A : Matrix (Fin n) (Fin n) ℝ) : Prop where
+  /-- The off-diagonal entries are nonpositive. -/
   off : ∀ i j, i ≠ j → A i j ≤ 0
+  /-- The entries at distance one from the diagonal are negative. -/
   edge : ∀ i j : Fin n, i.val + 1 = j.val ∨ j.val + 1 = i.val → A i j < 0
+  /-- The entries at distance more than two from the diagonal vanish. -/
   far : ∀ i j : Fin n, i.val + 2 < j.val ∨ j.val + 2 < i.val → A i j = 0
 
+/-- A five-diagonal Z-matrix with negative entries at distance one from the diagonal is
+irreducible. -/
 theorem FiveZ.connected (h : FiveZ A) : ConnectedZ A := connectedZ_fin h.off h.edge
 
-/-- A directed run of three consecutive indices, in either direction. -/
+/-- The indices `i, j, k` are consecutive, in increasing or in decreasing order. -/
 def Run (i j k : Fin n) :=
   (i.val + 1 = j.val ∧ j.val + 1 = k.val) ∨ (k.val + 1 = j.val ∧ j.val + 1 = i.val)
 
-/-- The contribution via the intermediate site dominates the direct one. -/
+/-- For three consecutive indices `i, j, k`, in either order, `0 < A i j * B j k + A i i * B i k`.
+If `A i i ≥ 0` and `B i k ≤ 0`, this says that the term of `(A B) i k` passing through `j` is larger
+than the absolute value of the one with the diagonal entry of `A`. -/
 def Cross (A B : Matrix (Fin n) (Fin n) ℝ) :=
   ∀ i j k, Run i j k → 0 < A i j * B j k + A i i * B i k
 
 variable {v w : Fin n → ℝ} {a b : ℝ}
 
-/-- Divide the output and input basis vectors by their respective
-reference scales. -/
+/-- The matrix `A` in rescaled bases: `A i j * w j / (a * v i)`. -/
 def normalize (A : Matrix (Fin n) (Fin n) ℝ) (a : ℝ) (v w : Fin n → ℝ) :=
   Matrix.of fun i j ↦ A i j * w j / (a * v i)
 
+/-- Rescaling by positive vectors and a positive number preserves the sign pattern `FiveZ`. -/
 theorem FiveZ.normalize (h : FiveZ A) (ha : 0 < a)
     (hv : ∀ i, 0 < v i) (hw : ∀ i, 0 < w i) :
     FiveZ (InversePositive.normalize A a v w) := by
@@ -59,6 +86,8 @@ theorem FiveZ.normalize (h : FiveZ A) (ha : 0 < a)
   · intro i j he
     simp [InversePositive.normalize, h.far i j he]
 
+/-- The condition `Cross` is preserved if the output of `B` and the input of `A` are rescaled by
+the same positive vector. -/
 theorem Cross.normalize (h : Cross A B) (ha : 0 < a) (hb : 0 < b)
     (hv : ∀ i, 0 < v i) (hw : ∀ i, 0 < w i) :
     Cross (InversePositive.normalize A a v w) (InversePositive.normalize B b w v) := by
@@ -72,12 +101,14 @@ theorem Cross.normalize (h : Cross A B) (ha : 0 < a) (hb : 0 < b)
   have hj := (hw j).ne'
   field_simp
 
+/-- The action of the rescaled matrix on a vector. -/
 theorem normalize_mulVec (A : Matrix (Fin n) (Fin n) ℝ) (a : ℝ) (v w x : Fin n → ℝ) (i) :
     (normalize A a v w *ᵥ x) i = (A *ᵥ (w * x)) i / (a * v i) := by
   simp only [mulVec, dotProduct, normalize, Matrix.of_apply, Pi.mul_apply,
     div_eq_mul_inv, Finset.sum_mul]
   exact sum_congr rfl fun _ _ ↦ by ring
 
+/-- If `A w = a v`, the rescaled matrix has row sums one. -/
 theorem normalize_one (he : A *ᵥ w = a • v) (ha : 0 < a) (hv : ∀ i, 0 < v i) :
     normalize A a v w *ᵥ 1 = 1 := by
   funext i

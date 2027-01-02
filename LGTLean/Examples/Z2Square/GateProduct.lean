@@ -7,10 +7,21 @@ import LGTLean.Examples.Z2Square.CommutingLayers
 import LGTLean.Gauge.Lattices.LevelCuts
 
 /-!
-# From square gates back to a circuit of bounded gate count
+# Circuits with commuting layers as products of a bounded number of gates
 
-No disjointness condition is imposed. Serializing overlapping gates
-preserves total work, which suffices for the count obstruction.
+On the links of the `L × L` torus, a circuit with layers of commuting gates on squares of side
+`s > 0` and at most `n` gates in total (`LGT.Z2.UsesGates`) is a product of at most `n` unitary
+matrices, each supported on a set of links of diameter at most `2s` in the `ℓ¹` distance of the
+torus. The gates of one layer may overlap. In this form the lower bounds on the number of gates of
+the general theory apply, which do not use the depth.
+
+## Main definitions
+
+* `LGT.Z2.squareCells`: the squares of side `s` as the sets on which gates act.
+
+## Main results
+
+* `LGT.Z2.squareCells_diameter`, `LGT.Z2.UsesGates.gate_product`.
 -/
 
 open Finset Matrix ManyBody ManyBody.SpectralFlow SpectralFilter
@@ -38,8 +49,8 @@ private theorem cycle_pair (v : ZMod L) {i j : ℕ} (hi : i < s) (hj : j < s) :
   rw [cycleDist, add_sub_add_left_eq_sub]
   omega
 
-/-- Gates on precisely the squares of the commuting-layer model. Each cell
-contains both links based at every site of the square. -/
+/-- The circuit geometry whose gates act on the squares of side `s`, each of cost one. A square
+consists of the two links starting at each of its vertices. -/
 def squareCells (L s : ℕ) [NeZero L] : QuantumCircuit.Geometry (TorusLink L L) where
   Cell := ZMod L × ZMod L
   cell v := by
@@ -47,11 +58,14 @@ def squareCells (L s : ℕ) [NeZero L] : QuantumCircuit.Geometry (TorusLink L L)
     exact univ.filter (InSquare v s)
   cost _ := 1
 
+/-- A link belongs to the cell of `v` if and only if it lies in the square with the corner `v` and
+the side `s`. -/
 theorem mem_squareCells (v : 𝒱) (e : ℰ) :
     e ∈ (squareCells L s).cell v ↔ InSquare v s e := by
   classical
   simp [squareCells]
 
+/-- The links of a square of side `s` have distance at most `2s` from each other. -/
 theorem squareCells_diameter (L s : ℕ) [NeZero L] :
     CellDiameterLE (linkGeometry L) (squareCells L s) (2 * s) := by
   intro v x hx y hy
@@ -67,6 +81,8 @@ private theorem square_block (hs : 0 < s) (v : 𝒱) :
   have hne : R.Nonempty := ⟨(v, false), (mem_squareCells _ _).2 (inSquare_self _ hs)⟩
   exact ⟨⟨R, hne, squareCells_diameter L s v⟩, fun e ↦ (mem_squareCells _ _).2⟩
 
+/-- A gate on a square of side `s > 0` is one unitary matrix supported on a set of links of
+diameter at most `2s`. -/
 theorem IsGate.gate_product {U : 𝓗 ≃ₗ[ℂ] 𝓗} (h : IsGate s U) (hs : 0 < s) :
     QuantumCircuit.IsGateProduct (X := fun _ ↦ ℤˣ) (linkBlocks L (2 * s)) 1
       (gateMatrix L U) := by
@@ -78,6 +94,8 @@ theorem IsGate.gate_product {U : 𝓗 ≃ₗ[ℂ] 𝓗} (h : IsGate s U) (hs : 0
   exact QuantumCircuit.IsGateProduct.of_mem_supportedOperators (b := b)
     hU (coordinateMatrix_supported (S := {e | InSquare v s e}) hb hv)
 
+/-- A circuit with at most `n` gates on squares of side `s > 0` is a product of at most `n`
+unitary matrices, each supported on a set of links of diameter at most `2s`. -/
 theorem UsesGates.gate_product {U : 𝓗 ≃ₗ[ℂ] 𝓗} (h : UsesGates s d n U) (hs : 0 < s) :
     QuantumCircuit.IsGateProduct (X := fun _ ↦ ℤˣ) (linkBlocks L (2 * s)) n
       (gateMatrix L U) := by

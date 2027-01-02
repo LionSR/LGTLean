@@ -7,12 +7,30 @@ import LGTLean.Reduction.SilentBand
 import LGTLean.Reduction.CouplingPhase
 
 /-!
-# Comparing two descriptions of an isolated band
+# The least excitation energy of an isolated band
 
-The eigenvalues of two families of eigenstates with the same span agree
-as sets. There is also a comparison that needs no comparison of the
-spans. Two complete isolated low bands of the same Hamiltonian on the
-same subspace have the same least excitation energy.
+Let `H = d + T` on `ℓ²(X)`, with `d` the multiplication by a real function, possibly unbounded, and
+`T` bounded and self-adjoint. `IsIsolatedBand F d T Ψ E Φ t γ` (`LGTLean/Reduction/SilentBand.lean`)
+says that `Ψ 0, …, Ψ m` are orthonormal eigenvectors of `H` in the subspace `F` with the eigenvalues
+`E k`, that `H ≥ γ` on the vectors of `F` orthogonal to all of them, and that `Φ` is another
+orthonormal basis of the span of `Ψ 1, …, Ψ m` (the band), in which `H` has the matrix `t`.
+
+This file shows that the energies of the band do not depend on the choices in this description. Two
+orthonormal families of eigenvectors with the same span have the same set of eigenvalues. If the
+least level `E k`, `k ≠ 0`, is at most `γ`, then `E k - E 0` is the minimum of `⟪w, H w⟫ - E 0` over
+the unit vectors `w ∈ F` in the domain of `H` orthogonal to `Ψ 0`. Two isolated bands of the same
+`H` on the same `F`, possibly with different numbers of levels and different `γ`, therefore have the
+same ground state energy and the same least excited energy, if in both `E 0` is strictly below the
+other levels and the least of these is at most `γ`.
+
+## Main definitions
+
+* `LGT.PatternGap.IsIsolatedBand.excitationEnergies`.
+
+## Main results
+
+* `LGT.PatternGap.IsIsolatedBand.isLeast_excitationEnergies`.
+* `LGT.PatternGap.IsIsolatedBand.compare_minima`.
 -/
 
 open Matrix ManyBody LGT.FluxTail
@@ -24,6 +42,7 @@ namespace LGT.PatternGap
 
 variable {X I J : Type*} {d : X → ℝ} {T : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)}
 
+/-- Eigenvectors of `d + T` with different real eigenvalues are orthogonal. -/
 theorem inner_eq_zero_of_energy_ne (hT : IsSelfAdjoint T)
     {ψ φ : ℓ²(X, ℂ)} {e e' : ℝ} (hne : e ≠ e')
     (hψ : ∀ x, (d x : ℂ) * ψ x + T ψ x = e * ψ x)
@@ -33,6 +52,8 @@ theorem inner_eq_zero_of_energy_ne (hT : IsSelfAdjoint T)
   rw [inner_smul_left, inner_smul_right, Complex.conj_ofReal, ← sub_eq_zero, ← sub_mul] at h
   exact (mul_eq_zero.mp h).resolve_left (sub_ne_zero.2 (Complex.ofReal_injective.ne hne))
 
+/-- An eigenvector in the span of eigenvectors `Φ i` with the eigenvalues `E i` has one of these
+eigenvalues. -/
 theorem energy_mem_range_of_mem_span (hT : IsSelfAdjoint T)
     {ψ : ℓ²(X, ℂ)} {e : ℝ} (hne : ψ ≠ 0) (hψ : ∀ x, (d x : ℂ) * ψ x + T ψ x = e * ψ x)
     {Φ : I → ℓ²(X, ℂ)} {E : I → ℝ}
@@ -50,6 +71,8 @@ theorem energy_mem_range_of_mem_span (hT : IsSelfAdjoint T)
     | smul z v _ hv => rw [inner_smul_right, hv, mul_zero]
   exact hne (inner_self_eq_zero.1 (ho ψ hm))
 
+/-- Two orthonormal families of eigenvectors of `d + T` with the same span have the same set of
+eigenvalues. -/
 theorem range_energy_eq_of_span_eq (hT : IsSelfAdjoint T)
     {ψ : I → ℓ²(X, ℂ)} {φ : J → ℓ²(X, ℂ)} {e : I → ℝ} {e' : J → ℝ}
     (hψ : Orthonormal ℂ ψ) (hφ : Orthonormal ℂ φ)
@@ -73,15 +96,15 @@ variable {F : Submodule ℂ ℓ²(X, ℂ)} [Fintype I] [Fintype J] {m n : ℕ}
     {t : Matrix I I ℂ} {γ : ℝ} {Ψ' : Fin (n + 1) → ℓ²(X, ℂ)} {E' : Fin (n + 1) → ℝ}
     {Φ' : J → ℓ²(X, ℂ)} {t' : Matrix J J ℂ} {γ' : ℝ}
 
-/-- Energy differences measured in normalized physical vectors in
-the operator domain orthogonal to the given vacuum. -/
+/-- The numbers `⟪w, H w⟫ - e` for the unit vectors `w ∈ F` in the domain of `H = d + T` orthogonal
+to `Ω`. -/
 def excitationEnergies (F : Submodule ℂ ℓ²(X, ℂ)) (d : X → ℝ)
     (T : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)) (Ω : ℓ²(X, ℂ)) (e : ℝ) : Set ℝ :=
   {u | ∃ w ∈ F, ‖w‖ = 1 ∧ ⟪Ω, w⟫_ℂ = 0 ∧ ∃ z : ℓ²(X, ℂ),
     (∀ x, z x = (d x : ℂ) * w x + T w x) ∧ u = (⟪w, z⟫_ℂ).re - e}
 
-/-- The least energy relative to the vacuum is attained by a vector
-of the band if the least excited level is below the cutoff. -/
+/-- If `E k` is the least of the levels with a nonzero index and `E k ≤ γ`, then `E k - E 0` is the
+least excitation energy, and it is attained. -/
 theorem isLeast_excitationEnergies (h : IsIsolatedBand F d T Ψ E Φ t γ)
     (hT : IsSelfAdjoint T) {k : Fin (m + 1)} (hk : k ≠ 0)
     (hle : ∀ l, l ≠ 0 → E k ≤ E l) (hγ : E k ≤ γ) :
@@ -98,6 +121,8 @@ theorem isLeast_excitationEnergies (h : IsIsolatedBand F d T Ψ E Φ t γ)
   gcongr
   simpa [hw1] using he
 
+/-- The eigenvalue of a unit eigenvector in `F` is one of the levels `E k`, or it is at least `γ`.
+-/
 theorem mem_range_or_le (h : IsIsolatedBand F d T Ψ E Φ t γ) (hT : IsSelfAdjoint T)
     {ψ : ℓ²(X, ℂ)} {e : ℝ} (hm : ψ ∈ F) (hn : ‖ψ‖ = 1)
     (he : ∀ x, (d x : ℂ) * ψ x + T ψ x = e * ψ x) : e ∈ Set.range E ∨ γ ≤ e := by
@@ -110,6 +135,7 @@ theorem mem_range_or_le (h : IsIsolatedBand F d T Ψ E Φ t γ) (hT : IsSelfAdjo
   rw [inner_smul_right, inner_self_eq_norm_sq_to_K] at h1
   simpa [hn] using h1
 
+/-- If `E 0` is the least level and `E 0 ≤ γ`, every eigenvalue of `H` in `F` is at least `E 0`. -/
 theorem ground_le (h : IsIsolatedBand F d T Ψ E Φ t γ) (hT : IsSelfAdjoint T)
     (hE : ∀ k, E 0 ≤ E k) (hγ : E 0 ≤ γ) {ψ : ℓ²(X, ℂ)} {e : ℝ}
     (hm : ψ ∈ F) (hn : ‖ψ‖ = 1)
@@ -118,6 +144,8 @@ theorem ground_le (h : IsIsolatedBand F d T Ψ E Φ t γ) (hT : IsSelfAdjoint T)
   · exact hE k
   · exact hγ.trans he'
 
+/-- If `E k` is the least of the levels with a nonzero index and `E k ≤ γ`, every eigenvalue of `H`
+in `F` other than `E 0` is at least `E k`. -/
 theorem first_le (h : IsIsolatedBand F d T Ψ E Φ t γ) (hT : IsSelfAdjoint T)
     {k : Fin (m + 1)} (hle : ∀ l, l ≠ 0 → E k ≤ E l) (hγ : E k ≤ γ)
     {ψ : ℓ²(X, ℂ)} {e : ℝ} (hm : ψ ∈ F) (hn : ‖ψ‖ = 1)
@@ -126,9 +154,10 @@ theorem first_le (h : IsIsolatedBand F d T Ψ E Φ t γ) (hT : IsSelfAdjoint T)
   · exact hle l (fun h ↦ h0 (congrArg E h))
   · exact hγ.trans he'
 
-/-- The two bands may have different cardinalities or different upper
-cutoffs. For this comparison each must contain the ground state and
-at least one excitation below its own cutoff. -/
+/-- **Two isolated bands of the same operator** on the same subspace `F` have the same lowest level
+and the same least excited level, if in both the lowest level is strictly below the others and the
+least excited level is at most the bound of the complement. The numbers of levels and the bounds
+`γ`, `γ'` may differ. -/
 theorem compare_minima (h : IsIsolatedBand F d T Ψ E Φ t γ)
     (h' : IsIsolatedBand F d T Ψ' E' Φ' t' γ') (hT : IsSelfAdjoint T)
     (he : ∀ j, j ≠ 0 → E 0 < E j) (he' : ∀ j, j ≠ 0 → E' 0 < E' j)

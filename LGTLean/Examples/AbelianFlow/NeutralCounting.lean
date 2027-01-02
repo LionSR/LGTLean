@@ -7,12 +7,27 @@ import LGTLean.Examples.AbelianFlow.DecodedLabels
 import Mathlib.Data.Nat.Choose.Sum
 
 /-!
-# Summing a function of a neutral excitation pattern
+# Counting families of group elements with product one by their support
 
-A single character sum enforces the global product constraint. There are
-only two contributions, from the trivial character and all the others.
-In particular the answer is independent of the structure of the group
-at fixed order. The proof includes the empty pattern and trivial group.
+Let `G` be a finite abelian group with `q` elements, `I` a finite set, and let `excited s` be the
+set of the indices with `s i ≠ 1`, for a family `s : I → G`. For a function `F` of subsets of `I`,
+
+    q ∑ (s with product one) F (excited s) = ∑ S ⊆ I, N(|S|) F(S),
+    N(k) = (q - 1) ^ k + (q - 1) (-1) ^ k.
+
+Thus `N(k) / q` is the number of `k`-tuples of nontrivial elements of `G` with product one. It
+depends only on the order of `G`. For the proof, expand the constraint in characters of `G`: for a
+set `S` of size `k`, the trivial character gives `(q - 1) ^ k` and every other one gives `(-1) ^ k`.
+The cases `I = ∅` and `q = 1` are included.
+
+## Main definitions
+
+* `LGT.AbelianFields.FourierTree.excited`: the support of a family.
+* `LGT.AbelianFields.FourierTree.patternCount`: the number `N(k)`.
+
+## Main results
+
+* `LGT.AbelianFields.FourierTree.neutral_sum`: the formula above.
 -/
 
 open Finset LGT.AbelianPotts
@@ -24,7 +39,7 @@ namespace LGT.AbelianFields.FourierTree
 variable {I G : Type} [Fintype I] [CommGroup G] [Fintype G]
 
 open scoped Classical in
-/-- The sites carrying nontrivial labels. -/
+/-- The set of the indices `i` with `s i ≠ 1`. -/
 def excited (s : I → G) : Finset I := univ.filter fun i ↦ s i ≠ 1
 
 open scoped Classical in
@@ -66,11 +81,13 @@ private theorem charged_pattern [DecidableEq I] (S : Finset I) (χ : Dual G) :
   rw [← Fintype.prod_sum (κ := fun _ : I ↦ G) (pick S χ)]
   simp only [sum_pick, ← prod_filter, filter_mem_eq_inter, univ_inter, prod_const]
 
-/-- `q` times the number of ways to assign nontrivial labels to `k` fixed
-sites with total product one. Kept division-free for the two-field trace. -/
+/-- The number `(q - 1) ^ k + (q - 1) (-1) ^ k`: `q` times the number of `k`-tuples of nontrivial
+elements with product one in an abelian group of order `q`. -/
 def patternCount (q k : ℕ) : ℂ := ((q : ℂ) - 1) ^ k + (q - 1) * (-1) ^ k
 
 open scoped Classical in
+/-- The sum over all characters `χ` of `G` and all families `s` with support `S` of `χ(∏ i, s i)` is
+`patternCount |G| |S|`. -/
 theorem sum_pattern [DecidableEq I] (S : Finset I) :
     ∑ χ : Dual G, ∑ s : I → G, (if S = excited s then chr χ (∏ i, s i) else 0) =
       patternCount (Fintype.card G) S.card := by
@@ -84,6 +101,8 @@ theorem sum_pattern [DecidableEq I] (S : Finset I) :
   ring
 
 open scoped Classical in
+/-- **Sums over families with product one.** `|G|` times the sum of `F (excited s)` over the
+families `s` with product one is the sum over all subsets `S` of `patternCount |G| |S| · F S`. -/
 theorem neutral_sum [DecidableEq I] [DecidableEq G] (F : Finset I → ℂ) :
     (Fintype.card G : ℂ) * ∑ s : Neutral I G, F (excited s.val) =
       ∑ S : Finset I, patternCount (Fintype.card G) S.card * F S := by

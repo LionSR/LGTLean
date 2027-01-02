@@ -8,14 +8,41 @@ import LGTLean.Examples.AbelianFlow.Preparation
 import LGTLean.Net.SpectralFlow.Distance
 
 /-!
-# Two-sided bounds on the detection distance
+# The number of links that distinguish the states of a band
 
-At fixed accuracy the smallest support on which a contraction acts nonscalarly on the band
-has size between a constant times `L` and a constant times `L log(L)^(1/α)`. The lower bound
-is uniform over arbitrary supports. For the upper bound a thin winding strip suffices. At the
-same time squares occupying any fixed fraction below one of the side are protected with
-stretched-exponential accuracy. The same band also obeys a preparation bound for arbitrary
-states of short correlation range.
+Let `G` be a finite abelian group. The links of the `L × L` torus are the pairs `(v, b)` of a base
+point `v ∈ ℤ_L × ℤ_L` and a direction, horizontal (`false`) or vertical (`true`). The Hilbert space
+has the orthonormal basis of all configurations `g : TorusLink L L → G`; no gauge constraint is
+imposed, and `G` is nontrivial in the main result. `HasRayGap w a b J h s` means that
+`twoFieldMatrix G L a b J h` has the low-energy band spanned by the `|G| ^ 2` orthonormal vectors
+`w i`, and that for `0 < t < 1` the Hamiltonian with the couplings `(t a, b, J, t h)` has some band
+of `|G| ^ 2` levels. Each band is contained in an interval `[e, e + s]`, and the energies on its
+orthogonal complement are at least `e + 4 s`. Nothing is assumed about a gap at `t = 0`. Assume this
+with `s > 0` and `|a| + |b| + |J| + |h| ≤ M`, let `p ≥ 1`, and let `W` be the span of the `w i`.
+
+`ScalarCompression W O ε` means that there is a number `z` with `|⟨x, O y⟩ - z ⟨x, y⟩| ≤ ε ‖x‖ ‖y‖`
+for all `x, y ∈ W`. The detection distance `d(ε)` is the smallest number of links that support an
+operator `O`, `‖O‖ ≤ 1`, for which `ScalarCompression W O ε` fails. For `0 < ε < 1 / 2` we show
+
+    (ε / A) L < d(ε) ≤ 2 L (2 r - 1),    r = ⌈(max 0 (log (A L / ε)) / c) ^ (1 / α)⌉,
+
+with `A = codePrefactor p s M`, `c = rate p s 8 2 M / 2`, `α = p / (p + 1)`. So for fixed `ε` the
+distance is linear in `L` up to a power of `log L`. The lower bound is the estimate `A |R| / L` for
+operators on a set `R` of links, and the upper bound comes from an operator on a strip of width
+`2 r - 1` which nearly maps a state of `W` to an orthogonal one.
+
+The structure `HasCodeBounds W A c α` collects these facts with the bounds on the preparation of
+states of `W`, all with the same constants.
+
+## Main definitions
+
+* `LGT.AbelianFields.HasCodeBounds`: the collection of the estimates.
+* `LGT.AbelianFields.codePrefactor`: the constant `A`.
+
+## Main results
+
+* `LGT.AbelianFields.HasRayGap.codeBounds`: the estimates for a band with a gap along the ray.
+* `LGT.AbelianFields.HasCodeBounds.distance`: the bounds on the detection distance.
 -/
 
 open Finset ManyBody.SpectralFlow SpectralFilter
@@ -30,22 +57,38 @@ open AbelianDuality
 variable {G : Type*} [Fintype G] [DecidableEq G] {L : ℕ} [NeZero L]
   {W : Submodule ℂ (EuclideanSpace ℂ (TorusLink L L → G))} {A c α ε : ℝ}
 
-/-- Detection, winding transitions and preparation using common locality constants. -/
+/-- Estimates for a subspace `W` of the link space with common constants `A`, `c`, `α`: local
+operators are nearly scalar on `W`, operators on strips connect orthogonal states of `W`, and states
+with short-range correlations have small overlap with `W`. -/
 structure HasCodeBounds (W : Submodule ℂ (EuclideanSpace ℂ (TorusLink L L → G)))
     (A c α : ℝ) : Prop where
+  /-- The prefactor `A` is positive. -/
   prefactor_pos : 0 < A
+  /-- The rate `c` is positive. -/
   rate_pos : 0 < c
+  /-- The exponent `α` is positive. -/
   exponent_pos : 0 < α
+  /-- Operators at clearance `r` from a cross are scalar on `W` up to `A L exp (-c r ^ α) ‖O‖`. -/
   buffered : HasBufferedOrder W A c α
+  /-- Operators on a set `R` of links with `4 |R| (2 r - 1) ≤ L` are scalar on `W` up to
+  `A (|R| / L) exp (-c r ^ α) ‖O‖`. -/
   sparse : HasSparseOrder W A c α
+  /-- On every strip of radius `r` about a column there is a contraction that maps a unit vector of
+  `W` to an orthogonal unit vector of `W`, up to the error `A L exp (-c r ^ α)`. -/
   strip : HasStripTransition W A c α
+  /-- The overlap bound for short-range correlated states with equally spaced strips. -/
   preparation : HasPreparationBound W A c α
+  /-- The overlap bound for short-range correlated states with a hierarchy of separations. -/
   dyadic : HasDyadicPreparation W A c α
 
-/-- Joint prefactor including the two localization errors in a connected correlation. -/
+/-- The constant `orderPrefactor s M + 40 · localizationCost p s 8 2 M`, which is large enough for
+all estimates in `HasCodeBounds`. -/
 def codePrefactor (p : ℕ) (s M : ℝ) : ℝ := orderPrefactor s M + 40 * localizationCost p s 8 2 M
 
-/-- **From a gap along the ray to both sides of the distance estimate.** -/
+/-- **All estimates from a gap along the ray.** Let `G` be nontrivial, `HasRayGap w a b J h s` with
+`s > 0`, `|a| + |b| + |J| + |h| ≤ M` and `p ≥ 1`. The span of the `w i` satisfies `HasCodeBounds`
+with the prefactor `codePrefactor p s M`, the rate `rate p s 8 2 M / 2` and the exponent
+`p / (p + 1)`. -/
 theorem HasRayGap.codeBounds [CommGroup G] [Nontrivial G] {a b J h s M : ℝ} {p : ℕ}
     {w : Fin (Fintype.card G ^ 2) → EuclideanSpace ℂ (TorusLink L L → G)}
     (hgap : HasRayGap w a b J h s) (hp : 1 ≤ p) (hs : 0 < s)
@@ -82,7 +125,8 @@ theorem HasRayGap.codeBounds [CommGroup G] [Nontrivial G] {a b J h s M : ℝ} {p
 
 namespace HasCodeBounds
 
-/-- Every support of `m` links has compression error at most `A m / L`. -/
+/-- Every operator `O` with `‖O‖ ≤ 1` supported on a set `R` of links is scalar on `W` up to the
+error `A |R| / L`. -/
 theorem linear (h : HasCodeBounds W A c α) (R : Finset (TorusLink L L))
     (O : LinkMatrix G L) (hO : O ∈ (linkNet G L).region R) (hn : ‖O‖ ≤ 1) :
     ScalarCompression W O (A / L * R.card) := by
@@ -92,9 +136,9 @@ theorem linear (h : HasCodeBounds W A c α) (R : Finset (TorusLink L L))
   have := h.prefactor_pos
   exact h1.mono ((mul_le_of_le_one_right (by positivity) hn).trans_eq (by ring))
 
-/-- **An explicit two-sided estimate at any tolerance below one half.** The lower bound
-is linear in the side length for each fixed tolerance. The upper bound is the area of a
-strip with the explicit logarithmic-power buffer. -/
+/-- **Two-sided bound on the detection distance.** Let `HasCodeBounds W A c α` and `0 < ε < 1 / 2`.
+The smallest number `d` of links supporting a contraction that is not scalar on `W` up to `ε`
+satisfies `(ε / A) L < d ≤ 2 L (2 r - 1)` with `r = requiredBuffer A c α ε L`. -/
 theorem distance (h : HasCodeBounds W A c α) (hε : 0 < ε) (hε' : 2 * ε < 1) :
     let d := detectionDistance (fun _ : TorusLink L L ↦ G) W ε
     ε / A * L < d ∧ d ≤ (2 * requiredBuffer A c α ε L - 1) * L * 2 := by

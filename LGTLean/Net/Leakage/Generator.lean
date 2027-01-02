@@ -26,8 +26,6 @@ Bounds in the `ℓ²` norm of operators on `M` (`ManyBody.IsL2Bounded`) add, and
 sends basis vectors to multiples of basis vectors, distinct ones to distinct ones, is bounded by
 its largest coefficient (`ManyBody.isL2Bounded_of_basis`).
 
-This file mentions no gauge theory and belongs in QICLean.
-
 ## Main definitions
 
 * `ManyBody.IsL2Bounded`, `ManyBody.extendL2` — boundedness and the extension to `ℓ²(κ, ℂ)`.

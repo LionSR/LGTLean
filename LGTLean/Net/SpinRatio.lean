@@ -25,8 +25,6 @@ conditions, divided by the number of those that satisfy the plain ones.
 
 This is used for the mean of a local operator given the clusters: it depends only on the clusters
 that touch the region of the operator.
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open Finset

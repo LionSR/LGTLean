@@ -23,9 +23,6 @@ some extent in time of at least `L` units.
 *Proof.* `L / 2k` translates of a connection by `2k` along an axis make a loop; here it is used that
 the bound for the loops is exponentially small. The rest is `LGT.SpaceTime.prob_far_le` and
 `LGT.SpaceTime.decays_of_freeProb`. The uniqueness of an infinite cluster is not used.
-
-This file mentions no gauge theory. It moves to QICLean together with
-`LGTLean/Net/RandomCluster.lean`.
 -/
 
 open Finset Filter LGT.Clusters LGT.DecisionTree LGT.RandomCluster LGT.HomogeneousClusters

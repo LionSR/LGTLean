@@ -28,8 +28,6 @@ volume, in which the operators and their domains cannot be compared. No core of 
 
 *Proof of the criterion.* The integral is `⟨y, x⟩` with `x = (1 + i(A - Δ))⁻¹ y`, and
 `Im ⟨y, x⟩ = Δ ‖x‖² - ⟨x, A x⟩`.
-
-This file mentions no gauge theory and belongs in QICLean.
 -/
 
 open Filter MeasureTheory Set Topology

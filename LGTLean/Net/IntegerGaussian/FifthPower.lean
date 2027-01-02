@@ -6,13 +6,27 @@ Authors: LGTLean contributors
 import LGTLean.Net.IntegerGaussian.Cancellation
 
 /-!
-# An integrable fifth-power bound on the covariance of integer heights
+# A variance bound from fifth powers of the inverse precision
 
-If the inverse precision has bounded row sums of fifth powers in absolute
-value, all normalized linear probes of the integer Gaussian have bounded
-variance. This allows inverse-distance decay in three dimensions. In
-particular, uniform bounds do not require a fixed positive lower bound
-on the least eigenvalue of the precision matrices.
+Let `A` be a positive definite real matrix on `ℝ^ι`, `ι` finite, and let `moment A v` be the mean
+of `(x·v)²` under the integer Gaussian with weight `exp (-π x·Ax)` on `ℤ^ι`. If `|A⁻¹_{ij}| ≤ C`
+for all `i, j` and `∑_j |A⁻¹_{ij}|⁵ ≤ S` for all `i`, then
+
+`moment A v ≤ 2¹⁴ (2π)³ exp (8πC) S ∑_i v_i²`.
+
+Hence the variance of a normalized linear function is bounded uniformly in any family of matrices
+for which `C` and `S` can be chosen uniformly, although the least eigenvalue of `A` may tend to
+zero. In three dimensions the inverse-distance decay of the Green function suffices.
+
+The proof starts from `(2π)² moment A v ≤ ∑_{i,j} v_i v_j R(2π A⁻¹_{ij})`
+(`ManyBody.IntegerGaussian.moment_le_remainder`), where the function `R = remainder` is an
+explicit combination of exponentials whose power series begins in degree five. Thus
+`|R(x)| ≤ 2¹⁴ |x|⁵ exp (4|x|)`, and the quadratic form is bounded by the largest row sum.
+
+## Main results
+
+* `ManyBody.IntegerGaussian.abs_remainder`: the bound on `R`.
+* `ManyBody.IntegerGaussian.moment_le_of_fifth`: the bound on the variance.
 -/
 
 open Matrix Finset
@@ -22,7 +36,7 @@ noncomputable section
 
 namespace ManyBody.IntegerGaussian
 
-private def poly (x : ℝ) : ℝ := 1 + x + x^2/2 + x^3/6 + x^4/24
+private def poly (x : ℝ) : ℝ := 1 + x + x ^ 2 / 2 + x ^ 3 / 6 + x ^ 4 / 24
 
 private theorem abs_exp_sub_poly (x : ℝ) :
     |Real.exp x - poly x| ≤ |x| ^ 5 * Real.exp |x| := by
@@ -38,7 +52,7 @@ private theorem cancel (x : ℝ) :
   norm_num [Fin.sum_univ_succ, step, coeff, poly]
   ring
 
-/-- All terms below fifth order cancel. -/
+/-- `|remainder x| ≤ 16384 |x|⁵ exp (4|x|)` for every real `x`. -/
 theorem abs_remainder (x : ℝ) :
     |remainder x| ≤ 16384 * |x| ^ 5 * Real.exp (4 * |x|) := by
   let t (r s : Fin 4) := (step r : ℝ) * step s * x
@@ -67,6 +81,8 @@ theorem abs_remainder (x : ℝ) :
 
 variable {ι : Type*} [Fintype ι]
 
+/-- A symmetric kernel `R` whose rows satisfy `∑_j |R i j| ≤ M` obeys
+`∑_{i,j} v_i v_j R i j ≤ M ∑_i v_i²`. -/
 theorem quadratic_le_of_row (R : ι → ι → ℝ) (v : ι → ℝ) {M : ℝ}
     (hs : ∀ i j, R i j = R j i) (hrow : ∀ i, ∑ j, |R i j| ≤ M) :
     ∑ i, ∑ j, v i * v j * R i j ≤ M * ∑ i, v i ^ 2 := by
@@ -93,9 +109,9 @@ theorem quadratic_le_of_row (R : ι → ι → ℝ) (v : ι → ℝ) {M : ℝ}
 
 variable [DecidableEq ι] {A : Matrix ι ι ℝ}
 
-/-- Susceptibility bound. A uniform bound on the fifth powers of the
-rows of the inverse precision suffices for covariance in operator norm.
-There is no lower cutoff on the elastic eigenvalues. -/
+/-- If `A` is positive definite, `|A⁻¹_{ij}| ≤ C` for all `i, j`, and `∑_j |A⁻¹_{ij}|⁵ ≤ S` for
+all `i`, then `moment A v ≤ 16384 (2π)³ exp (8πC) S ∑_i v_i²`. No lower bound on the eigenvalues
+of `A` is assumed. -/
 theorem moment_le_of_fifth (hA : A.PosDef) (v : ι → ℝ) {C S : ℝ}
     (hC : ∀ i j, |A⁻¹ i j| ≤ C) (hS : ∀ i, ∑ j, |A⁻¹ i j| ^ 5 ≤ S) :
     moment A v ≤ 16384 * (2 * π) ^ 3 * Real.exp (8 * π * C) * S * ∑ i, v i ^ 2 := by

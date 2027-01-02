@@ -6,15 +6,30 @@ Authors: LGTLean contributors
 import QICLean.Spectral.Filter.FilterLocality
 
 /-!
-# A filter rate uniform in the Gevrey index
+# A decay rate of order `1 / p` for the spectral filters of Gevrey type
 
-We sharpen the dependence on `p` in QICLean's proof of Lemma 4.2 of *A two-dimensional
-area law from a global spectral gap*, `03-quasilocal.tex`, lines 156–158 and 186–197.
-That proof takes derivatives in blocks of `p`. Rounding only the auxiliary factorial index
-gives a rate bounded below by a constant times `1/p`. This matters when choosing the
-filter as a function of distance.
+For `p ≥ 1` and `s > 0` let `spectralCutoff p s` be the function
+`χ(y) = e exp (-(1 - (y / s) ^ 2) ^ (-p))` for `|y| < s`, and zero otherwise. Its Fourier transform
+is the kernel `spectralKernel p s t = (2 π)⁻¹ ∫ χ(y) cos (t y) dy`. We prove
 
-This refinement belongs in QICLean with the spectral filter estimates.
+    |spectralKernel p s t| ≤ C exp (-(c / p) |t| ^ (p / (p + 1)))
+
+with `C = kernelDecayConst s = 2 s e / π` and `c = decayScale s = log 2 · min 1 (s / 96)`, neither
+of which depends on `p`. The exponent `p / (p + 1)` is `kernelExponent p`. The dependence of the
+rate on `p` matters when the filter is chosen as a function of the distance.
+
+We sharpen the dependence on `p` in QICLean's proof of Lemma 4.2 of *A two-dimensional area law from
+a global spectral gap*, `03-quasilocal.tex`, lines 156–158 and 186–197. That proof takes derivatives
+in blocks of `p`. Here only the auxiliary index of a factorial is rounded to a multiple of `p`,
+which gives a rate bounded below by a constant times `1 / p`.
+
+## Main definitions
+
+* `SpectralFilter.decayScale`: the constant `c`.
+
+## Main results
+
+* `SpectralFilter.abs_kernel_le_uniform`: the bound above.
 -/
 
 open Real
@@ -26,12 +41,13 @@ namespace SpectralFilter
 
 variable {p n : ℕ} {s : ℝ}
 
-/-- Exact reciprocal of the kernel exponent. -/
+/-- The reciprocal of `kernelExponent p = p / (p + 1)` is `1 + 1 / p`, for `p ≥ 1`. -/
 theorem kernelExponent_inv (hp : 1 ≤ p) : (kernelExponent p)⁻¹ = 1 + 1 / (p : ℝ) := by
   have : (0 : ℝ) < p := by exact_mod_cast hp
   rw [kernelExponent, inv_div]
   field_simp
 
+/-- `1 / 2 ≤ p / (p + 1)` for `p ≥ 1`. -/
 theorem half_le_kernelExponent (hp : 1 ≤ p) : 1 / 2 ≤ kernelExponent p := by
   have : (1 : ℝ) ≤ p := by exact_mod_cast hp
   rw [kernelExponent, le_div_iff₀ (by positivity)]
@@ -99,13 +115,16 @@ private theorem abs_kernel_step (hp : 1 ≤ p) (hs : 0 < s) (t : ℝ)
     ← mul_pow, show s⁻¹ * (s * |t| / 2) = |t| * (1 / 2) by field_simp, mul_pow]
   ring
 
-/-- Part of the improved decay rate independent of the index. -/
+/-- The constant `log 2 · min 1 (s / 96)`. The decay rate of the kernel of index `p` is this number
+divided by `p`. -/
 def decayScale (s : ℝ) : ℝ := log 2 * min 1 (s / 96)
 
 theorem decayScale_pos (hs : 0 < s) : 0 < decayScale s :=
   mul_pos (Real.log_pos one_lt_two) (lt_min one_pos (by positivity))
 
-/-- **Uniform rate of order `1/p`.** The prefactor does not depend on `p`. -/
+/-- **Decay with a rate of order `1 / p`.** For `p ≥ 1`, `s > 0` and every real `t`, the kernel
+satisfies `|f(t)| ≤ kernelDecayConst s * exp (-(decayScale s / p) |t| ^ (p / (p + 1)))`. The
+prefactor does not depend on `p`. -/
 theorem abs_kernel_le_uniform (hp : 1 ≤ p) (hs : 0 < s) (t : ℝ) :
     |spectralKernel p s t| ≤ kernelDecayConst s *
       exp (-(decayScale s / p * |t| ^ kernelExponent p)) := by

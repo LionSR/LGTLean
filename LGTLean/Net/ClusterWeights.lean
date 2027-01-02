@@ -27,8 +27,6 @@ probabilities `p = a/(1 + a)`.
 
   the mean in the Ising model with the couplings `t = a/(2 + a)`. A block that is long in one
   direction with couplings close to one costs only a bounded factor.
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open Finset LGT.Ising LGT.Clusters

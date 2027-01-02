@@ -26,8 +26,7 @@ of all functions (`LGT.HomogeneousClusters.colourWeight`).
   of bonds**: the probability that they are joined to each other is at most that for one vertex of
   each, up to the factor for these bonds.
 
-For two colours this is `LGTLean/Net/ClusterWeights.lean`. This file mentions no gauge theory; it
-belongs in QICLean.
+For two colours this is `LGTLean/Net/ClusterWeights.lean`.
 -/
 
 open Finset

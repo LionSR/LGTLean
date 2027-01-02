@@ -30,8 +30,6 @@ of `H₀` may be infinite. For `Y = p Y (1 - p)` the factor `exp(-i t H₀) (1 -
 finite sums `Σ_j exp(-i t y_j) u_j(H₀)` from a partition of unity; for each term the integral is a
 function of `H₀` on the left of `Y`, computed by the Fourier transform of `G`.
 
-The file states no gauge theory and belongs in QICLean.
-
 Source: Bravyi, DiVincenzo and Loss, Ann. Phys. 326 (2011) 2793, arXiv:1105.0675,
 `longSWpaper_v5.tex`, `L0inv` (line 928), for the operator; Bhatia, Davis and McIntosh, Linear
 Algebra Appl. 52–53 (1983) 45, for the kernel and the constant.

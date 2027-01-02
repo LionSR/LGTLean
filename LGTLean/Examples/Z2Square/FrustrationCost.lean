@@ -8,17 +8,35 @@ import LGTLean.Examples.IsingBoundary.ParityGap
 import LGTLean.Examples.Z2Square.PhaseDiagram
 
 /-!
-# The cost of reversing one plaquette
+# The energy cost of reversing the sign of one plaquette
 
-In the square `ℤ₂` gauge theory on the torus, change the magnetic term
-`-b W_p` to `b W_p`. The difference between the two physical ground energies
-is exactly the first odd excitation energy of the periodic Ising model. In
-particular, minimizing over all four winding sectors cannot improve the answer.
+Consider the `ℤ₂` gauge theory `H = a Σ_e (1 - X_e) - b Σ_p W_p`, `a ≥ 0`, `b > 0`, on the
+gauge-invariant states of the `L × L` torus, with lowest energy `E₀`. Replace `-b W_p` by `+b W_p`
+at one plaquette (`LGT.Z2.frustratedHamiltonian`). The increase of the lowest energy is called
+`frustrationCost L a b`. It does not depend on the plaquette, and it equals the energy of the
+lowest state of the periodic dual Ising model that is odd under the flip of all spins, measured
+from the ground state. So the minimum over the four sectors of the 't Hooft loops is attained in
+the sector with periodic boundary conditions.
 
-For `0 < b < a` we bound this cost from both sides by exponentials in the
-number of plaquettes. The exponents have the same leading term `log(a/b)`
-per plaquette as `b/a` tends to zero. The internal gap for a fixed choice of
-the signs is a separate observable.
+We prove `frustrationCost L a b ≤ 2b` and, for `0 < b ≤ a`, exponential bounds in the area from
+both sides:
+
+`2a (b / (5e a))^{L²} ≤ frustrationCost L a b ≤ 2a (b/a)^{L²}`.
+
+Hence `L⁻² log (2a / frustrationCost L a b)` lies between `log (a/b)` and `log (a/b) + log 5 + 1`,
+and its quotient by `log (a/b)` tends to one as `a/b → ∞`, uniformly in `L`. The upper bound comes
+from comparison with an open chain of `L²` spins. The gap between the lowest two levels for a
+given choice of the signs is a different quantity and is not considered.
+
+## Main definitions
+
+* `LGT.Z2.frustrationCost`: the energy cost.
+
+## Main results
+
+* `LGT.Z2.hasOddGap_iff_frustrated`, `LGT.Z2.exists_lowest_reversed`: the relation to the dual
+  model and to physical ground states.
+* `LGT.Z2.frustrationCost_area`, `LGT.Z2.tendsto_log_frustrationCost`: the bounds in the area.
 -/
 
 open LGT.GroupElement (sgn)
@@ -37,8 +55,10 @@ local notation "ℋ" => StateSpace (ZMod L × ZMod L) ((ZMod L × ZMod L) × Boo
 local notation "𝕌" => (Fin 2 → ZMod L) → Multiplicative (ZMod 2)
 local notation "𝕄" => isHermitian_twistedMatrix (l := L) (fun _ ↦ 1) a b
 
-/-- At each boundary twist the odd energies lie at least `m` above the
-lowest energy at that twist, whenever `m` is an odd gap of the ferromagnet. -/
+/-- Let all states of the periodic Ising model that are odd under the flip of all spins have
+energy at least `m` above the ground state. Then for arbitrary signs `J` on the bonds the
+eigenvalues of `-H_J` on odd functions are at most `v - m`, where `v` is any upper bound of the
+eigenvalues of `-H_J`. -/
 theorem signed_odd_eigenvalue_le (ha : 0 ≤ a) (hb : 0 < b) (h : HasOddGap L a b m)
     (J : (Fin 2 → ZMod L) × Fin 2 → ℤˣ) {v : ℝ}
     (hv : ∀ i, (isHermitian_twistedMatrix J a b).eigenvalues i ≤ v)
@@ -53,9 +73,10 @@ theorem signed_odd_eigenvalue_le (ha : 0 ≤ a) (hb : 0 < b) (h : HasOddGap L a 
     signed_odd_bound hb h (abs_of_nonneg ha).le le_rfl J ht g
       (by simpa only [neg_one_mul] using hg)) hf (by simpa using ho) he
 
-/-- **The exact finite-volume criterion.** A lower bound on the cost of a
-single reversal is equivalent to the same lower bound on the periodic odd gap.
-Every winding sector is included on the gauge side. -/
+/-- Let `E₀` be the lowest energy of the gauge theory. The odd states of the periodic dual Ising
+model have energy at least `m` above the ground state if and only if, with the sign of the
+plaquette `p` reversed, every gauge-invariant eigenvalue of the gauge theory is at least `E₀ + m`.
+All four sectors of the 't Hooft loops are included. -/
 theorem hasOddGap_iff_frustrated (ha : 0 ≤ a) (hb : 0 < b) (hE : IsLowestEnergy L a b E₀)
     (p : 𝕍) : HasOddGap L a b m ↔
       ∀ φ ∈ (system (L := L)).physical, φ ≠ 0 → ∀ μ : ℂ,
@@ -108,9 +129,10 @@ private theorem odd_le (hb : 0 < b) (h : HasOddGap L a b m) : m ≤ 2 * b := by
   rw [hu] at hh ht
   linarith
 
-/-- The energy cost of changing the sign at a single plaquette. We define it
-by the optimal periodic odd gap, then exhibit physical ground states realizing
-the energy difference for every choice of the plaquette. -/
+/-- The energy cost of reversing the sign of one plaquette, defined as the supremum of the lower
+bounds `m` for the energy of the odd states of the periodic dual Ising model above its ground
+state. By `exists_lowest_reversed` it is the difference of the lowest gauge-invariant energies
+with and without the reversed sign. -/
 def frustrationCost (L : ℕ) [NeZero L] (a b : ℝ) : ℝ :=
   sSup {m | HasOddGap L a b m}
 
@@ -147,7 +169,7 @@ private theorem cost_eq (ha : 0 ≤ a) (hb : 0 < b) (hE : IsLowestEnergy L a b E
     linarith only [hle, Complex.ofReal_injective hy]
   exact ⟨ht.csSup_eq, ht⟩
 
-/-- The supremum defining the cost is attained. -/
+/-- For `a ≥ 0` and `b > 0` the supremum in the definition of `frustrationCost` is a maximum. -/
 theorem isGreatest_frustrationCost (L : ℕ) [NeZero L] (ha : 0 ≤ a) (hb : 0 < b) :
     IsGreatest {m | HasOddGap L a b m} (frustrationCost L a b) := by
   obtain ⟨E₀, hE⟩ := exists_isLowestEnergy L ha hb
@@ -155,8 +177,9 @@ theorem isGreatest_frustrationCost (L : ℕ) [NeZero L] (ha : 0 ≤ a) (hb : 0 <
   obtain ⟨hc, ht⟩ := cost_eq ha hb hE 0 hφ hn he hx
   rwa [hc]
 
-/-- **Physical realization.** The same energy difference works for every plaquette.
-Both ground energies are attained and the minimum includes all physical states. -/
+/-- For `a ≥ 0` and `b > 0` let `E₀` be the lowest gauge-invariant energy. For every plaquette `p`
+the lowest gauge-invariant energy with the reversed sign at `p` is `E₀ + frustrationCost L a b`,
+and it is attained. -/
 theorem exists_lowest_reversed (L : ℕ) [NeZero L] (ha : 0 ≤ a) (hb : 0 < b) :
     ∃ E₀, IsLowestEnergy L a b E₀ ∧ ∀ p : ZMod L × ZMod L,
       let E := E₀ + frustrationCost L a b
@@ -172,22 +195,22 @@ theorem exists_lowest_reversed (L : ℕ) [NeZero L] (ha : 0 ≤ a) (hb : 0 < b) 
   refine ⟨φ, hφ, hn, ?_⟩
   rwa [hc, add_sub_cancel]
 
-/-- A lower bound at every coupling and the cost of the one-spin trial state. -/
+/-- For `a ≥ 0` and `b > 0`, `2 (b + 4a) (b / (e (b + 4a)))^{L²} ≤ frustrationCost L a b ≤ 2b`. -/
 theorem frustrationCost_bounds (L : ℕ) [NeZero L] (ha : 0 ≤ a) (hb : 0 < b) :
     2 * (b + 4 * a) * (b / (Real.exp 1 * (b + 4 * a))) ^ (L ^ 2) ≤ frustrationCost L a b ∧
       frustrationCost L a b ≤ 2 * b := by
   have ht := isGreatest_frustrationCost L ha hb
   exact ⟨ht.2 (hasOddGap_exp L ha hb), odd_le hb ht.1⟩
 
-/-- The bound with the exact geometric normalization of the open-chain mode. -/
+/-- For `a, b > 0`, `frustrationCost L a b` multiplied by `(Σ_{j < L²} (b/a)^{2j})^{1/2}` is at
+most `2b (b/a)^{L² - 1}`. -/
 theorem frustrationCost_mul_norm_le (L : ℕ) [NeZero L] (ha : 0 < a) (hb : 0 < b) :
     frustrationCost L a b * √(∑ j ∈ range (L ^ 2), ((b / a) ^ 2) ^ j) ≤
       2 * b * (b / a) ^ (L ^ 2 - 1) :=
   oddGap_mul_norm_le ha hb (isGreatest_frustrationCost L ha.le hb).1
 
-/-- **Both exponential bounds in the same normalization.** For `b < a`, the cost
-of one reversal is exponentially small in the area. The two bounds differ by
-at most a fixed factor per plaquette, uniformly down to `b = 0` from above. -/
+/-- **The cost is exponentially small in the area.** For `0 < b ≤ a`,
+`2a (b / (5e a))^{L²} ≤ frustrationCost L a b ≤ 2a (b/a)^{L²}`. -/
 theorem frustrationCost_area (L : ℕ) [NeZero L] (hb : 0 < b) (hba : b ≤ a) :
     2 * a * (b / (5 * Real.exp 1 * a)) ^ (L ^ 2) ≤ frustrationCost L a b ∧
       frustrationCost L a b ≤ 2 * a * (b / a) ^ (L ^ 2) := by
@@ -213,9 +236,8 @@ theorem frustrationCost_area (L : ℕ) [NeZero L] (hb : 0 < b) (hba : b ≤ a) :
       rw [← pow_succ, Nat.sub_add_cancel hp]]
     field_simp
 
-/-- **The logarithmic cost per plaquette.** The error is independent of the
-couplings and the side length. In particular, division by `log(a/b)` gives
-a quotient tending to one as `a/b` tends to infinity, uniformly in `L`. -/
+/-- For `0 < b ≤ a` the number `L⁻² log (2a / frustrationCost L a b)` lies between `log (a/b)` and
+`log (a/b) + log 5 + 1`, uniformly in `L` and the couplings. -/
 theorem log_frustrationCost (L : ℕ) [NeZero L] (hb : 0 < b) (hba : b ≤ a) :
     Real.log (a / b) ≤ Real.log (2 * a / frustrationCost L a b) / (L : ℝ) ^ 2 ∧
       Real.log (2 * a / frustrationCost L a b) / (L : ℝ) ^ 2 ≤
@@ -244,8 +266,8 @@ theorem log_frustrationCost (L : ℕ) [NeZero L] (hb : 0 < b) (hba : b ≤ a) :
 
 open Filter Topology
 
-/-- The area exponent at strong electric coupling. The side lengths can grow
-at any rate, or stay bounded. -/
+/-- If `a/b → ∞`, then `log (2a / frustrationCost L a b) / (L² log (a/b)) → 1`, for arbitrary side
+lengths `L`, which may vary or stay bounded. -/
 theorem tendsto_log_frustrationCost {ι : Type*} {l : Filter ι} (L : ι → ℕ)
     [∀ i, NeZero (L i)] {a b : ι → ℝ} (hb : ∀ᶠ i in l, 0 < b i)
     (ht : Tendsto (fun i ↦ a i / b i) l atTop) :

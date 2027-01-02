@@ -22,8 +22,6 @@ with the gap `δ` **on all vectors** (`ManyBody.IsInvariantGroundState.exists_pe
 vectors. Their norm is `lam`, which grows with the volume here. So the new Hamiltonian is useful
 where the norm of the additional terms does not matter, as in
 `LGTLean/States/PEPS/InformationReset.lean`.
-
-The statements mention no gauge theory and belong in QICLean.
 -/
 
 open Matrix

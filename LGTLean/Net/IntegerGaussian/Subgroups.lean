@@ -6,17 +6,31 @@ Authors: LGTLean contributors
 import LGTLean.Net.IntegerGaussian.Parity
 
 /-!
-# Releasing linear constraints on integer Gaussian fields
+# Normalized Gaussian sums increase with the group of summation
 
-Dividing a displaced sum by its centred value is essential. For these
-ratios, enlarging the group of allowed configurations can only increase
-the answer. We sum the displacement inequality over cosets, including
-the case of infinite index.
+Let `A` be a positive definite real matrix on `ℝ^ι`, `ι` finite. For a subgroup `M` of `ℤ^ι` and
+`x ∈ ℝ^ι` let `subgroupMass M A x = ∑_{k ∈ M} exp (-π (k-x)·A(k-x))` and
+`subgroupRatio M A x = subgroupMass M A x / subgroupMass M A 0`. We prove:
 
-See Regev and Stephens-Davidowitz, arXiv:1502.04796v3, lines 954–1002.
+* if `M ≤ N`, then `subgroupRatio M A x ≤ subgroupRatio N A x` for every `x`;
+* for two subgroups `M, N`, the centred sums `ρ` satisfy `ρ(M) ρ(N) ≤ ρ(M ∩ N) ρ(M + N)`.
+  Equivalently, for `M, N` contained in `L`, the events `k ∈ M` and `k ∈ N` are positively
+  correlated under the centred Gaussian on `L`.
 
-This part of the constraint interface is unsettled. It moves to QICLean
-with `Parity` once the subgroup sums have a common interface.
+The sum over `M + N` is split into the cosets of `M`, with representatives `b ∈ N`, and each
+representative is used together with its opposite. On each pair of cosets one applies
+`f(x) f(y) ≤ (f(x+y) + f(x-y)) / 2` for `f = subgroupRatio M A`
+(`ManyBody.IntegerGaussian.subgroupRatio_mul_le`). The index may be infinite. Without the
+normalization by the centred sum the first statement is trivial, since all terms are positive.
+
+See Regev and Stephens-Davidowitz, arXiv:1502.04796v3, lines 954–1002. The statements mention no
+gauge field; they are kept here while the interface for additive constraints is unsettled.
+
+## Main results
+
+* `ManyBody.IntegerGaussian.subgroupRatio_mono`: monotonicity in the group.
+* `ManyBody.IntegerGaussian.subgroupMass_mul_le_inf_sup`,
+  `ManyBody.IntegerGaussian.subgroupMass_correlation`: positive correlation of two subgroups.
 -/
 
 open Matrix
@@ -28,9 +42,8 @@ namespace ManyBody.IntegerGaussian
 variable {ι : Type*}
     (M N : AddSubgroup (ι → ℤ))
 
-/-- The cosets represented in `N` when summing over `M ⊔ N` modulo `M`.
-This is the indexing set for the last two sums in arXiv:1502.04796v3,
-lines 993–1000. -/
+/-- The cosets of `M` in `M ⊔ N`, indexed by the quotient of `N` by `M ∩ N`. This is the indexing
+set for the last two sums in arXiv:1502.04796v3, lines 993–1000. -/
 abbrev CosetIndex := N ⧸ M.addSubgroupOf N
 
 private def cosetPair (p : CosetIndex M N × M) : ↥(M ⊔ N) :=
@@ -68,6 +81,7 @@ private theorem cosetPair_bijective : Function.Bijective (cosetPair M N) := by
 
 variable [Fintype ι] {A : Matrix ι ι ℝ}
 
+/-- The displaced sum over a subgroup is an even function of the displacement. -/
 theorem subgroupMass_neg (A : Matrix ι ι ℝ) (x : ι → ℝ) :
     subgroupMass M A (-x) = subgroupMass M A x := by
   unfold subgroupMass
@@ -100,8 +114,9 @@ private theorem offset_shift (A : Matrix ι ι ℝ) (x : ι → ℝ) (a b : ι �
     ring
   simp only [offset, e]
 
-/-- Sum over the cosets of `M` in `M ⊔ N`, choosing representatives in `N`.
-See arXiv:1502.04796v3, lines 963–970 and 993–1000. -/
+/-- The sum over `M ⊔ N` displaced by `x` is the sum over the cosets of `M` of the sums over `M`
+displaced by `x - b`, with representatives `b ∈ N`. See arXiv:1502.04796v3, lines 963–970 and
+993–1000. -/
 theorem hasSum_subgroupMass_sub (hA : A.PosDef) (x : ι → ℝ) :
     HasSum (fun c : CosetIndex M N ↦ subgroupMass M A (x - embed c.out))
       (subgroupMass (M ⊔ N) A x) := by
@@ -117,8 +132,8 @@ theorem hasSum_subgroupMass_sub (hA : A.PosDef) (x : ι → ℝ) :
   rw [he]
   exact offset_shift A x k.val c.out.val
 
-/-- The opposite representatives in the coset sum of arXiv:1502.04796v3,
-lines 963–970. -/
+/-- The decomposition of the sum over `M ⊔ N` into cosets of `M` with the opposite
+representatives, hence with displacements `x + b`. See arXiv:1502.04796v3, lines 963–970. -/
 theorem hasSum_subgroupMass_add (hA : A.PosDef) (x : ι → ℝ) :
     HasSum (fun c : CosetIndex M N ↦ subgroupMass M A (x + embed c.out))
       (subgroupMass (M ⊔ N) A x) := by
@@ -126,16 +141,17 @@ theorem hasSum_subgroupMass_add (hA : A.PosDef) (x : ι → ℝ) :
   have he (y : ι → ℝ) : -x - y = -(x + y) := by abel
   simpa only [he, subgroupMass_neg] using h
 
-/-- The centred sum on a larger group as a sum of normalized displacements.
-See arXiv:1502.04796v3, lines 993–1000. -/
+/-- The sum of `subgroupRatio M A b` over representatives `b ∈ N` of the cosets of `M` in `M ⊔ N`
+is the quotient of the centred sums over `M ⊔ N` and over `M`. See arXiv:1502.04796v3,
+lines 993–1000. -/
 theorem hasSum_subgroupRatio (hA : A.PosDef) :
     HasSum (fun c : CosetIndex M N ↦ subgroupRatio M A (embed c.out))
       (subgroupMass (M ⊔ N) A 0 / subgroupMass M A 0) := by
   simpa only [zero_add, subgroupRatio] using
     (hasSum_subgroupMass_add M N hA 0).div_const (subgroupMass M A 0)
 
-/-- Releasing linear constraints increases the normalized displaced sum.
-Regev and Stephens-Davidowitz, arXiv:1502.04796v3, lines 954–971. -/
+/-- **Monotonicity in the group.** If `M ≤ N`, then `subgroupRatio M A x ≤ subgroupRatio N A x`
+for every displacement `x`. Regev and Stephens-Davidowitz, arXiv:1502.04796v3, lines 954–971. -/
 theorem subgroupRatio_mono {M N : AddSubgroup (ι → ℤ)}
     (hA : A.PosDef) (h : M ≤ N) (x : ι → ℝ) :
     subgroupRatio M A x ≤ subgroupRatio N A x := by
@@ -151,8 +167,8 @@ theorem subgroupRatio_mono {M N : AddSubgroup (ι → ℤ)}
   rw [← mul_div_assoc, div_le_div_iff_of_pos_right hM] at hx
   exact (le_div_iff₀ hN).mpr hx
 
-/-- The comparison of coset sums in arXiv:1502.04796v3, lines 993–1000,
-using `M ⊔ N` as the ambient group. -/
+/-- For two subgroups, the product of the centred sums over `M` and `N` is at most the product of
+the centred sums over `M ⊓ N` and `M ⊔ N`. See arXiv:1502.04796v3, lines 993–1000. -/
 theorem subgroupMass_mul_le_inf_sup (hA : A.PosDef) :
     subgroupMass M A 0 * subgroupMass N A 0 ≤
       subgroupMass (M ⊓ N) A 0 * subgroupMass (M ⊔ N) A 0 := by
@@ -168,15 +184,16 @@ theorem subgroupMass_mul_le_inf_sup (hA : A.PosDef) :
   rw [div_le_div_iff₀ (subgroupMass_pos _ hA 0) (subgroupMass_pos _ hA 0)] at hle
   rwa [mul_comm (subgroupMass M A 0), mul_comm (subgroupMass (M ⊓ N) A 0)]
 
+/-- If `M ≤ N`, the displaced sum over `M` is at most the one over `N`. -/
 theorem subgroupMass_mono {M N : AddSubgroup (ι → ℤ)} (hA : A.PosDef)
     (h : M ≤ N) (x : ι → ℝ) : subgroupMass M A x ≤ subgroupMass N A x :=
   Summable.tsum_le_tsum_of_inj (AddSubgroup.inclusion h)
     (AddSubgroup.inclusion_injective h) (fun k _ ↦ (offset_pos A x k).le)
     (fun _ ↦ le_rfl) (summable_subgroupOffset M hA x) (summable_subgroupOffset N hA x)
 
-/-- Two additive restrictions on a centred integer Gaussian are positively
-correlated. Regev and Stephens-Davidowitz, arXiv:1502.04796v3, lines 980–1002.
-All three groups are expressed in the same ambient lattice coordinates. -/
+/-- For subgroups `M, N ≤ L` of `ℤ^ι`, the events `k ∈ M` and `k ∈ N` are positively correlated
+under the centred Gaussian on `L`. Regev and Stephens-Davidowitz, arXiv:1502.04796v3,
+lines 980–1002. -/
 theorem subgroupMass_correlation (hA : A.PosDef) {L : AddSubgroup (ι → ℤ)}
     (hM : M ≤ L) (hN : N ≤ L) :
     subgroupMass M A 0 / subgroupMass L A 0 * (subgroupMass N A 0 / subgroupMass L A 0) ≤

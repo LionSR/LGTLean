@@ -24,8 +24,6 @@ the formula for one variable of Mathlib (`Complex.tsum_exp_neg_quadratic`), the 
 exchanged, and the remaining sum has the Schur complement of the first variable in place of `A`. The
 sums also converge absolutely with any exponential factor `e^{C Σ_i |n_i|}`
 (`ManyBody.GaussianSum.IsGaussian.summable_wave_mul_exp`).
-
-This file mentions no gauge theory and belongs in QICLean.
 -/
 
 open Complex Matrix

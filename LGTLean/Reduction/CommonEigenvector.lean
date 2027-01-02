@@ -12,14 +12,13 @@ A finite family of pairwise commuting symmetric operators on a finite-dimensiona
 product space has a common eigenvector, with real eigenvalues, in every nonzero subspace that each
 operator of the family preserves. This is the form of simultaneous diagonalization used to split
 the Hamiltonian of the loop method into commuting terms, one for each plaquette
-(`LGT.LoopMethodUniform`): it gives a common eigenvector inside an eigenspace of the whole
-Hamiltonian, or inside a subspace cut out by projections commuting with the family.
+(`LGTLean/Examples/LoopMethodUniform.lean`): it gives a common eigenvector inside an
+eigenspace of the whole Hamiltonian, or inside a subspace cut out by projections commuting with the
+family.
 
-Mathlib states simultaneous diagonalization as
-`LinearMap.IsSymmetric.iSup_iInf_eq_top_of_commute`, for the whole space; the statement here is
-for an invariant subspace and returns one vector, and the proof is a direct induction on the
-family. Nothing here mentions gauge theory: the file moves to QICLean once the interface is
-settled, next to the joint eigenspaces of commuting operators.
+Mathlib states simultaneous diagonalization as `LinearMap.IsSymmetric.iSup_iInf_eq_top_of_commute`,
+for the whole space; the statement here is for an invariant subspace and returns one vector, and the
+proof is a direct induction on the family.
 
 ## Main results
 

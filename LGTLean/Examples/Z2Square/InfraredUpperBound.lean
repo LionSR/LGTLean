@@ -8,31 +8,44 @@ import LGTLean.Examples.Z2Square.FrustrationCost
 import LGTLean.Examples.Z2Square.WalkLowerBound
 
 /-!
-# An interval for the critical ratio of the square `ℤ₂` theory
+# No topological order of the `ℤ₂` gauge theory for `2b ≤ 5a`
 
-For `2 b ≤ 5 a` the cost of reversing any one plaquette on a large even
-torus is at most `6000 b/L²`. On the other hand, throughout the phase
-with topological order this cost is bounded below by a positive constant.
-Thus the critical ratio of `a` to `|β| = b/2` is at most `4/5`.
-The walk argument gives the other endpoint of the interval.
+Consider the `ℤ₂` gauge theory `H = a Σ_e (1 - X_e) - b Σ_p W_p`, `b > 0`, on the gauge-invariant
+states of the `L × L` torus. Let `frustrationCost L a b` be the increase of the lowest energy if
+the sign of the term of one plaquette is reversed (`LGT.Z2.frustrationCost`). We prove for
+`2b ≤ 5a` and even `L ≥ 50000`
 
-This proves bounds for Section 1 of `docs/conjectures/z2_phase_diagram.md`.
-The reversed plaquette changes the parity in the dual Ising model. Its
-energy gives no upper bound here on the even gap of that model.
+`frustrationCost L a b ≤ 6000 b / L²`.
+
+In the dual Ising model this is the energy of the lowest state that is odd under the flip of all
+spins, and it is small because the infrared bound gives long-range order. With topological order
+the cost is bounded below uniformly in `L`. Hence there is no topological order
+(`LGT.Z2.HasTopologicalOrder`) for `2b ≤ 5a`, and the critical ratio `l`, for which topological
+order at `b = 2|β|` is equivalent to `a < l |β|`, lies in `[344/625, 4/5]`. The lower end is
+`LGT.Z2.walk_le_criticalRatio`.
+
+These are bounds for Section 1 of `docs/conjectures/z2_phase_diagram.md`. No upper bound is
+obtained for the gap of the states of the dual model that are even under the flip.
+
+## Main results
+
+* `LGT.Z2.frustrationCost_mul_sq_le`, `LGT.Z2.not_hasTopologicalOrder_of_infrared`,
+  `LGT.Z2.exists_topologicalOrder_iff_infrared`.
 -/
 
 namespace LGT.Z2
 
 open GroupElement
 
-/-- At these couplings, reversing a plaquette costs at most a constant
-times the reciprocal of the number of plaquettes. -/
+/-- For `b > 0`, `2b ≤ 5a` and even `L ≥ 50000`, reversing the sign of one plaquette raises the
+lowest energy on the `L × L` torus by at most `6000 b / L²`. -/
 theorem frustrationCost_mul_sq_le {L : ℕ} [NeZero L] (hl : Even L) (hL : 50000 ≤ L)
     {a b : ℝ} (hb : 0 < b) (hba : 2 * b ≤ 5 * a) :
     frustrationCost L a b * (L : ℝ) ^ 2 ≤ 6000 * b :=
   Ising.oddGap_mul_sq_le hl hL hb hba (isGreatest_frustrationCost L (by linarith) hb).1
 
-/-- A uniform positive cost of a single reversal is impossible for `2 b ≤ 5 a`. -/
+/-- For `b > 0` and `2b ≤ 5a` the energy cost of reversing one plaquette has no positive lower
+bound that is uniform in `L`. -/
 theorem not_hasFrustrationGap_of_infrared {a b : ℝ} (hb : 0 < b) (hba : 2 * b ≤ 5 * a) :
     ¬ HasFrustrationGap a b := by
   rintro ⟨g, hg, L₀, hg'⟩
@@ -52,7 +65,7 @@ theorem not_hasFrustrationGap_of_infrared {a b : ℝ} (hb : 0 < b) (hba : 2 * b 
   rw [div_lt_iff₀ hg] at hk
   linarith only [hk, h, mul_le_mul_of_nonneg_left hkL hg.le]
 
-/-- At `2 b = 5 a` and beyond there cannot be topological order. -/
+/-- For `b > 0` and `2b ≤ 5a` the `ℤ₂` gauge theory has no topological order on the torus. -/
 theorem not_hasTopologicalOrder_of_infrared {a b : ℝ} (hb : 0 < b) (hba : 2 * b ≤ 5 * a) :
     ¬ HasTopologicalOrder a b := by
   have hβ : -(b / 2) < 0 := by linarith
@@ -61,8 +74,8 @@ theorem not_hasTopologicalOrder_of_infrared {a b : ℝ} (hb : 0 < b) (hba : 2 * 
   rw [show 2 * |-(b / 2)| = b by rw [abs_of_neg hβ]; ring] at ht
   exact fun ho ↦ not_hasFrustrationGap_of_infrared hb hba (ht.2.1 (ht.1.mp ho)).1
 
-/-- The upper bound from Section 1 of `docs/conjectures/z2_phase_diagram.md`
-for any ratio characterized by the topological phase. -/
+/-- If topological order at `(a, 2|β|)` is equivalent to `a < l |β|` for all `a > 0`, `β < 0`,
+then `l ≤ 4/5`. See Section 1 of `docs/conjectures/z2_phase_diagram.md`. -/
 theorem criticalRatio_le_four_fifths {l : ℝ}
     (h : ∀ {a β : ℝ}, 0 < a → β < 0 →
       (HasTopologicalOrder a (2 * |β|) ↔ a < l * |β|)) : l ≤ 4 / 5 := by
@@ -71,8 +84,11 @@ theorem criticalRatio_le_four_fifths {l : ℝ}
   exact le_of_not_gt fun hlt ↦
     not_hasTopologicalOrder_of_infrared (by norm_num) (by norm_num) (ht.mpr hlt)
 
-/-- The two phases and an interval for their common boundary.
-See Section 1 of `docs/conjectures/z2_phase_diagram.md`. -/
+/-- There is a number `l ∈ [344/625, 4/5]` such that for all `a > 0`, `β < 0`, with magnetic
+coupling `2|β|`: topological order holds if and only if `a < l |β|`; for `a < l |β|` a reversed
+plaquette costs a uniform energy and two static charges have bounded energy; for `a > l |β|` the
+electric flux around the torus has an energy proportional to its length and static charges are
+linearly confined. See Section 1 of `docs/conjectures/z2_phase_diagram.md`. -/
 theorem exists_topologicalOrder_iff_infrared :
     ∃ l : ℝ, 344 / 625 ≤ l ∧ l ≤ 4 / 5 ∧
       ∀ {a β : ℝ}, 0 < a → β < 0 →
@@ -82,7 +98,9 @@ theorem exists_topologicalOrder_iff_infrared :
   obtain ⟨l, hl, _, h⟩ := exists_topologicalOrder_iff_walk
   exact ⟨l, hl, criticalRatio_le_four_fifths (fun ha hβ ↦ (h ha hβ).1), h⟩
 
-/-- An explicit range of electric flux tension and linear confinement. -/
+/-- For `β < 0` and `(4/5)|β| < a`, with magnetic coupling `2|β|`, the electric flux around tori
+of large even side has an energy proportional to the side, and static charges are linearly
+confined on large tori. -/
 theorem tension_and_confinement_of_infrared {a β : ℝ} (hβ : β < 0) (hba : 4 / 5 * |β| < a) :
     HasFluxTension a (2 * |β|) ∧ HasLinearEnergyLimit a β := by
   obtain ⟨l, _, hl, h⟩ := exists_topologicalOrder_iff_infrared

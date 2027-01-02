@@ -16,9 +16,6 @@ is **column bounded** by `C` if `Σ_k |(A x)_k| ≤ C Σ_k |x_k|` for all `x`
 `C` (`ManyBody.IsColumnBounded.of_basis`, `ManyBody.IsColumnBounded.sum_norm_repr_le`). The bounds
 are multiplicative and additive, and need no finiteness of the space.
 
-This file mentions no gauge theory and belongs in QICLean; it is stated here until its interface
-is settled by the bounds on Wilson loops (`LGTLean/Gauge/WilsonColumnSum.lean`).
-
 ## Main definitions
 
 * `ManyBody.coeffNorm` — the sum of the absolute values of the coefficients of a vector.

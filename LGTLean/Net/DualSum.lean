@@ -18,8 +18,6 @@ plaquettes in `D` has no boundary exactly when it is a cut of the graph.
 * `LGT.SpinClusters.mean_eq_dual` — **if only the elements of `D` can be open, the mean of a
   function of the open plaquettes is the mean over the closed plaquettes `ω ⊆ D` with the weight
   `LGT.SpinClusters.clusterWeight` of the random clusters of the graph**, `a = 2 (1 - p)/p`.
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open Finset LGT.Ising LGT.Clusters

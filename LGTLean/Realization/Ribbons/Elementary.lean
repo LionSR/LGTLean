@@ -6,13 +6,30 @@ Authors: LGTLean contributors
 import LGTLean.Realization.Ribbons.Torsion
 
 /-!
-# Detecting individual cyclic factors
+# Detecting one cyclic factor of a finite abelian group
 
-Take the intersection numbers `p^k` and `p^(k+1)`, with `p` prime.
-On one cyclic primary factor the order of the readout is one, except
-for the factor of order exactly `p^(k+1)`, on which the order is `p`.
-Thus counting readouts detects one primary multiplicity at a time,
-before doubling by the group of characters.
+For an abelian group `G` let `order G n d` be the number of classes in `G / dG` of the elements
+`n a` with `d a = 0`. Take `n = p^k` and `d = p^(k+1)` with `p` prime. For a cyclic group of prime
+power order,
+
+    order (ZMod (q^l)) (p^k) (p^(k+1)) = p if q = p and l = k + 1, and 1 otherwise.
+
+A finite abelian group is a product of such groups. A decomposition is given by the structure
+`Factors G`, whose factor `i` has order `p i ^ (k i + 1)`. As `order` is multiplicative,
+
+    order G (p^k) (p^(k+1)) = p ^ m,
+
+where `m = F.mult p k` is the number of factors of order `p^(k+1)`. So these two integers detect
+the multiplicity of one elementary divisor.
+
+## Main definitions
+
+* `LGT.Ribbons.Factors`: a decomposition into cyclic groups of prime power order.
+* `LGT.Ribbons.Factors.mult`: the multiplicity of a given order.
+
+## Main results
+
+* `LGT.Ribbons.order_cyclic`, `LGT.Ribbons.Factors.order_eq`.
 -/
 
 open Matrix
@@ -23,6 +40,7 @@ namespace LGT.Ribbons
 
 variable {G : Type*} [AddCommGroup G]
 
+/-- If `n a ∈ dG` for every `a` with `d a = 0`, then `order G n d = 1`. -/
 lemma order_one (n d : ℕ) (h : ∀ a : Torsion G d, ∃ z, d • z = n • a.val) :
     order G n d = 1 := by
   apply Nat.card_eq_one_iff_exists.mpr
@@ -89,6 +107,8 @@ private lemma order_cyclic_long (hp : Nat.Prime p) {k l : ℕ} (h : k + 1 < l) :
     rw [nsmul_eq_mul, ← Nat.cast_mul, ← ht, ZMod.natCast_zmod_val]
   exact ⟨t, by rw [he, ← mul_smul, pow_succ]⟩
 
+/-- For primes `p`, `q`, `order (ZMod (q^l)) (p^k) (p^(k+1))` is `p` if `q = p` and `l = k + 1`,
+and `1` otherwise. -/
 theorem order_cyclic (hp : Nat.Prime p) (hq : Nat.Prime q) (k l : ℕ) :
     order (ZMod (q ^ l)) (p ^ k) (p ^ (k + 1)) =
       if q = p ∧ l = k + 1 then p else 1 := by
@@ -100,13 +120,19 @@ theorem order_cyclic (hp : Nat.Prime p) (hq : Nat.Prime q) (k l : ℕ) :
     · rw [ite_eq_right (fun h => hl.ne' h.2), order_cyclic_long hp hl]
   rw [ite_eq_right (fun he => h he.1), order_cyclic_different hp hq h]
 
-/-- A list of nontrivial primary factors. The exponent in entry `i` is `k i + 1`. -/
+/-- An isomorphism of `G` with a finite product of nontrivial cyclic groups of prime power order. -/
 structure Factors (G : Type*) [AddCommGroup G] where
+  /-- The index set of the factors. -/
   ι : Type
+  /-- There are finitely many factors. -/
   fin : Fintype ι
+  /-- The prime of a factor. -/
   p : ι → ℕ
+  /-- The exponent of a factor minus one. -/
   k : ι → ℕ
+  /-- Each `p i` is prime. -/
   prime : ∀ i, Nat.Prime (p i)
+  /-- The isomorphism with the product of the groups `ZMod (p i ^ (k i + 1))`. -/
   form : G ≃+ ∀ i, ZMod (p i ^ (k i + 1))
 
 attribute [instance] Factors.fin
@@ -139,10 +165,12 @@ instance [Finite G] : Nonempty (Factors G) := by
   dsimp only [A]
   rw [Nat.sub_add_cancel (Nat.pos_of_ne_zero i.property)]
 
-/-- Multiplicity of the cyclic factor of order `p^(k+1)`. -/
+/-- The number of factors of order `p^(k+1)`. -/
 def Factors.mult (F : Factors G) (p k : ℕ) : ℕ :=
   (Finset.univ.filter fun i => F.p i = p ∧ F.k i = k).card
 
+/-- For a prime `p`, `order G (p^k) (p^(k+1))` is `p` to the number of factors of order
+`p^(k+1)`. -/
 theorem Factors.order_eq (F : Factors G) (hp : Nat.Prime p) (k : ℕ) :
     order G (p ^ k) (p ^ (k + 1)) = p ^ F.mult p k := by
   rw [order_congr F.form, order_pi]

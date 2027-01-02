@@ -18,6 +18,23 @@ link, with `S` the plaquette terms.
 
 All statements are variational; no self-adjoint operator is constructed. Real functions suffice for
 the infimum.
+
+## Main definitions
+
+* `LGT.Orbifold.grad`: the gradient, one matrix for every link, with the squared norm
+  `LGT.Orbifold.sqF` and the inner product `LGT.Orbifold.innF` of families of matrices.
+* `LGT.Orbifold.massPotential`: the sum over the links of `‖Y_l Y_lᴴ - 1‖² + κ |det Y_l - 1|²`.
+* `LGT.Orbifold.IsTest`: the compactly supported real `C¹` functions.
+* `LGT.Orbifold.formOf`, `LGT.Orbifold.normSqF`: the form of `-½ Δ + W` and the squared `L²` norm.
+* `LGT.Orbifold.groundEnergy`: the infimum of their quotient.
+
+## Main results
+
+* `LGT.Orbifold.groundEnergy_mul_le`, `LGT.Orbifold.le_groundEnergy`: the infimum is a lower bound
+  of the Rayleigh quotients for `W ≥ 0`, and the largest one if a test function of positive norm
+  exists.
+* `LGT.Orbifold.mul_groundEnergy_le`: `s groundEnergy W ≤ groundEnergy (s W)` for `0 ≤ s ≤ 1` and a
+  continuous potential `W ≥ 0`.
 -/
 
 open Matrix MeasureTheory Set Filter Topology
@@ -36,19 +53,22 @@ variable {n : Type*} [Fintype n] [DecidableEq n] {L : Type*} [Fintype L] [Decida
 
 /-! ### Gradients -/
 
-/-- The gradient of a real function of the links, a family of matrices. -/
+/-- The gradient `(∇_l ψ(Y))_l` of a real function of the links, the family of matrices with
+`Dψ(Y)[X] = ∑_l Re Tr ((∇_l ψ(Y))ᴴ X_l)`. -/
 def grad (ψ : (L → Matrix n n ℂ) → ℝ) (Y : L → Matrix n n ℂ) (l : L) : Matrix n n ℂ :=
   sharp (Laplace.restrictFactor (Matrix n n ℂ) l (fderiv ℝ ψ Y))
 
-/-- The real inner product of families of matrices. -/
+/-- The real inner product `∑_l Re Tr (X_lᴴ Y_l)` of families of matrices. -/
 def innF (X Y : L → Matrix n n ℂ) : ℝ := ∑ l, inn (X l) (Y l)
 
+/-- The defining property of the gradient: its inner product with `X` is the derivative in the
+direction `X`. -/
 theorem innF_grad (ψ : (L → Matrix n n ℂ) → ℝ) (Y X : L → Matrix n n ℂ) :
     innF (grad ψ Y) X = fderiv ℝ ψ Y X := by
   simp only [innF, grad, inn_sharp, Laplace.restrictFactor_apply]
   rw [← map_sum, Finset.univ_sum_single]
 
-/-- The squared norm of a family of matrices. -/
+/-- The squared norm `∑_l ‖X_l‖²` of a family of matrices. -/
 def sqF (X : L → Matrix n n ℂ) : ℝ := ∑ l, ‖X l‖ ^ 2
 
 theorem innF_self (X : L → Matrix n n ℂ) : innF X X = sqF X :=
@@ -105,25 +125,28 @@ theorem hasCompactSupport_sqF_grad {ψ : (L → Matrix n n ℂ) → ℝ} (hs : H
 
 /-! ### The form -/
 
-/-- The mass potential of all links. -/
+/-- The mass potential of all links, `∑_l (‖Y_l Y_lᴴ - 1‖² + κ |det Y_l - 1|²)`. -/
 def massPotential (κ : ℝ) (Y : L → Matrix n n ℂ) : ℝ :=
   Laplace.sumPotential L (linkPotential κ) Y
 
 /-- Compactly supported real `C¹` functions of the links. -/
 structure IsTest (ψ : (L → Matrix n n ℂ) → ℝ) : Prop where
+  /-- The function is continuously differentiable. -/
   contDiff : ContDiff ℝ 1 ψ
+  /-- The function has compact support. -/
   hasCompactSupport : HasCompactSupport ψ
 
 variable (μ : Measure (L → Matrix n n ℂ))
 
-/-- The quadratic form of `-½ Δ + W` for a potential `W`. -/
+/-- The quadratic form `∫ (½ |∇ψ|² + W ψ²) dμ` of `-½ Δ + W`. -/
 def formOf (W : (L → Matrix n n ℂ) → ℝ) (ψ : (L → Matrix n n ℂ) → ℝ) : ℝ :=
   ∫ Y, (1 / 2 * sqF (grad ψ Y) + W Y * ψ Y ^ 2) ∂μ
 
 /-- The squared `L²` norm. -/
 def normSqF (ψ : (L → Matrix n n ℂ) → ℝ) : ℝ := ∫ Y, ψ Y ^ 2 ∂μ
 
-/-- The infimum of the Rayleigh quotients of `-½ Δ + W`. -/
+/-- The infimum of the Rayleigh quotients of `-½ Δ + W` over the compactly supported `C¹` functions
+of positive norm. -/
 def groundEnergy (W : (L → Matrix n n ℂ) → ℝ) : ℝ :=
   sInf {e | ∃ ψ, IsTest ψ ∧ 0 < normSqF μ ψ ∧ e = formOf μ W ψ / normSqF μ ψ}
 
@@ -141,6 +164,8 @@ theorem groundEnergy_nonneg (hW : ∀ Y, 0 ≤ W Y) : 0 ≤ groundEnergy μ W :=
   rintro e ⟨φ, -, hφ, rfl⟩
   exact div_nonneg (formOf_nonneg hW _) hφ.le
 
+/-- For `W ≥ 0` the ground energy is a lower bound of the form:
+`groundEnergy W · ‖ψ‖² ≤ ⟨ψ, (-½ Δ + W) ψ⟩`. -/
 theorem groundEnergy_mul_le (hW : ∀ Y, 0 ≤ W Y) (hψ : IsTest ψ) :
     groundEnergy μ W * normSqF μ ψ ≤ formOf μ W ψ := by
   rcases (normSqF_nonneg (μ := μ) ψ).eq_or_lt with h | h
@@ -150,10 +175,14 @@ theorem groundEnergy_mul_le (hW : ∀ Y, 0 ≤ W Y) (hψ : IsTest ψ) :
     rintro e ⟨φ, -, hφ, rfl⟩
     exact div_nonneg (formOf_nonneg hW _) hφ.le
 
+/-- For `W ≥ 0` a test function with `⟨ψ, (-½ Δ + W) ψ⟩ ≤ b ‖ψ‖²` and `‖ψ‖ > 0` shows
+`groundEnergy W ≤ b`. -/
 theorem groundEnergy_le (hW : ∀ Y, 0 ≤ W Y) (hψ : IsTest ψ) (h : 0 < normSqF μ ψ) {b : ℝ}
     (hb : formOf μ W ψ ≤ b * normSqF μ ψ) : groundEnergy μ W ≤ b :=
   le_of_mul_le_mul_right ((groundEnergy_mul_le hW hψ).trans hb) h
 
+/-- A lower bound `b` of all Rayleigh quotients is a lower bound of the ground energy, provided that
+some test function has positive norm. -/
 theorem le_groundEnergy {b : ℝ} (hne : ∃ ψ, IsTest ψ ∧ 0 < normSqF μ ψ)
     (hb : ∀ ψ, IsTest ψ → b * normSqF μ ψ ≤ formOf μ W ψ) : b ≤ groundEnergy μ W := by
   obtain ⟨φ, hφ, hφ0⟩ := hne
@@ -162,6 +191,8 @@ theorem le_groundEnergy {b : ℝ} (hne : ∃ ψ, IsTest ψ ∧ 0 < normSqF μ ψ
   rw [le_div_iff₀ h]
   exact hb ψ hψ
 
+/-- For every `ε > 0` there is a test function of positive norm with a Rayleigh quotient at most
+`groundEnergy W + ε`. -/
 theorem exists_test_le (hne : ∃ ψ, IsTest ψ ∧ 0 < normSqF μ ψ)
     (W : (L → Matrix n n ℂ) → ℝ) {ε : ℝ} (hε : 0 < ε) :
     ∃ ψ, IsTest ψ ∧ 0 < normSqF μ ψ ∧ formOf μ W ψ ≤ (groundEnergy μ W + ε) * normSqF μ ψ := by
@@ -189,7 +220,8 @@ theorem IsTest.integrable_form (hψ : IsTest ψ) (hW : Continuous W) :
     Integrable (fun Y ↦ 1 / 2 * sqF (grad ψ Y) + W Y * ψ Y ^ 2) μ :=
   (hψ.integrable_grad.const_mul _).add (hψ.integrable_mul_sq hW)
 
-/-- Multiplying the potential by `s ≤ 1` lowers the ground energy at most by the factor `s`. -/
+/-- Multiplying a continuous potential `W ≥ 0` by `0 ≤ s ≤ 1` lowers the ground energy at most by
+the factor `s`: `s groundEnergy W ≤ groundEnergy (s W)`, if some test function has positive norm. -/
 theorem mul_groundEnergy_le (hne : ∃ ψ, IsTest ψ ∧ 0 < normSqF μ ψ) (hW : ∀ Y, 0 ≤ W Y)
     (hWc : Continuous W) {s : ℝ} (hs0 : 0 ≤ s) (hs1 : s ≤ 1) :
     s * groundEnergy μ W ≤ groundEnergy μ fun Y ↦ s * W Y := by

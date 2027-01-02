@@ -17,8 +17,6 @@ Let a Hilbert space be identified with `L²(ρ)` by `J`, for a finite measure `�
   (`LGT.Dominated.map_of_posCone`).
 * If `Re ⟨1_S, A 1_S⟩ ≥ 0` for all measurable sets `S`, for a trace class operator `A`, then
   `Re Tr A ≥ 0` (`LGT.re_tsum_inner_nonneg_of_indicator`).
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open MeasureTheory

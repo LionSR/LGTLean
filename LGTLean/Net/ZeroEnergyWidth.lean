@@ -7,12 +7,20 @@ import LGTLean.Net.EnergyWidth
 import Mathlib.MeasureTheory.Measure.Decomposition.RadonNikodym
 
 /-!
-# When the width vanishes
+# Measures of energy width zero
 
-At positive loss the width is zero precisely when the entire absolutely
-continuous part of the law can be omitted. The equality case matters
-since the sets defining the width are required to miss strictly less
-mass than the specified loss.
+For a finite measure `μ` on `ℝ` and `η > 0`, `energyWidth μ η` is the infimum of the lengths of the
+measurable sets `A` of finite length with `μ(Aᶜ) < η`. It vanishes if and only if every measure
+`ν ≤ μ` that is absolutely continuous with respect to the length has total mass at most `η`, that
+is, if the absolutely continuous part of `μ` has at most this mass. The singular part need not
+consist of atoms. The case of equality is included although the definition requires `μ(Aᶜ) < η`,
+because a set of small positive length may carry a part of the mass. If `μ` is absolutely continuous
+outside a null set `F`, the condition is `μ(Fᶜ) ≤ η`.
+
+## Main results
+
+* `ManyBody.UnitaryFlow.energyWidth_eq_zero_iff`: the criterion.
+* `ManyBody.UnitaryFlow.energyWidth_eq_zero_iff_of_restrict`: the criterion with a null set `F`.
 -/
 
 open Filter MeasureTheory Set Topology
@@ -24,8 +32,8 @@ namespace ManyBody.UnitaryFlow
 
 variable {μ ν : Measure ℝ} [IsFiniteMeasure μ] [IsFiniteMeasure ν] {η : ℝ}
 
-/-- No absolutely continuous part of mass greater than the loss can be
-concentrated on sets of arbitrarily small Lebesgue measure. -/
+/-- If `energyWidth μ η = 0` with `η > 0`, then every absolutely continuous measure `ν ≤ μ` has
+total mass at most `η`. -/
 theorem mass_le_of_energyWidth_eq_zero (hη : 0 < η) (h : energyWidth μ η = 0)
     (hν : ν ≤ μ) (ha : ν ≪ volume) :
     ν.real univ ≤ η := by
@@ -47,7 +55,8 @@ theorem mass_le_of_energyWidth_eq_zero (hη : 0 < η) (h : energyWidth μ η = 0
   rw [measureReal_compl hA] at he'
   linarith
 
-/-- This test does not require the singular component to be atomic. -/
+/-- For `η > 0`, `energyWidth μ η = 0` if and only if every absolutely continuous measure `ν ≤ μ`
+has total mass at most `η`. -/
 theorem energyWidth_eq_zero_iff (hη : 0 < η) :
     energyWidth μ η = 0 ↔
       ∀ ν : Measure ℝ, IsFiniteMeasure ν → ν ≤ μ → ν ≪ volume → ν.real univ ≤ η := by
@@ -62,8 +71,8 @@ theorem energyWidth_eq_zero_iff (hη : 0 < η) :
     exact Measure.absolutelyContinuous_restrict.smul_left _
   linarith [H ν hf hν ha, mul_pos hc hr]
 
-/-- For a measure absolutely continuous outside a null set, the threshold
-is simply the mass outside that set. -/
+/-- Let `μ` be absolutely continuous outside a measurable null set `F`. For `η > 0`,
+`energyWidth μ η = 0` if and only if `μ(Fᶜ) ≤ η`. -/
 theorem energyWidth_eq_zero_iff_of_restrict {F : Set ℝ} (hη : 0 < η)
     (hf : MeasurableSet F) (h₀ : volume F = 0) (ha : μ.restrict Fᶜ ≪ volume) :
     energyWidth μ η = 0 ↔ μ.real Fᶜ ≤ η := by

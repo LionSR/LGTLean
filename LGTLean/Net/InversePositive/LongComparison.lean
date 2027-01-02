@@ -6,13 +6,29 @@ Authors: LGTLean contributors
 import LGTLean.Net.InversePositive.DifferenceSigns
 
 /-!
-# Four sites suffice for a second reduction
+# A condition on four consecutive indices
 
-The three-edge comparison is homogeneous under diagonal normalization.
-It ensures that the two-edge condition passes to the quotient.
+Let `A` and `B` be five-diagonal Z-matrices (`FiveZ`). For four consecutive indices `i, j, k, l`, in
+increasing or decreasing order, consider the inequality
 
-Move this matrix result to QICLean once the interface for products
-of nonsymmetric factors has settled.
+  `B i i * (A i k * B k l + A i j * B j l) < (A j k * B k l + A j j * B j l) * (-B i j)`,
+
+denoted `LongCross A B`. It compares products of entries of `B`, `A`, `B`; the first one on the
+right is the product along the path through all four indices. It is invariant under positive
+rescalings of the two bases. If `B` has row sums one, it implies
+
+  `0 < (A j k - A i k) * B k l + (A j j - A i j) * B j l`,
+
+which is the inequality needed for the entries of the actions of `A` and `B` on differences of
+neighbouring values.
+
+## Main definitions
+
+* `ManyBody.InversePositive.LongCross`.
+
+## Main results
+
+* `ManyBody.InversePositive.LongCross.normalize`, `ManyBody.InversePositive.LongCross.step`.
 -/
 
 open Matrix Finset
@@ -23,19 +39,20 @@ namespace ManyBody.InversePositive
 
 variable {n : ℕ} {A B : Matrix (Fin n) (Fin n) ℝ}
 
-/-- Four consecutive sites in either order. -/
+/-- The indices `i, j, k, l` are consecutive, in increasing or in decreasing order. -/
 def Path (i j k l : Fin n) :=
   (i.val + 1 = j.val ∧ j.val + 1 = k.val ∧ k.val + 1 = l.val) ∨
   (l.val + 1 = k.val ∧ k.val + 1 = j.val ∧ j.val + 1 = i.val)
 
-/-- An inequality between paths through alternating factors. It compares
-the route consisting of three nearest steps with the three ways of
-using a diagonal entry, a nearest step and a two-step jump. -/
+/-- For four consecutive indices in either order,
+`B i i * (A i k * B k l + A i j * B j l) < (A j k * B k l + A j j * B j l) * (-B i j)`. -/
 def LongCross (A B : Matrix (Fin n) (Fin n) ℝ) :=
   ∀ i j k l, Path i j k l →
     B i i * (A i k * B k l + A i j * B j l) <
       (A j k * B k l + A j j * B j l) * (-B i j)
 
+/-- The condition is preserved if the output of `B` and the input of `A` are rescaled by the same
+positive vector, and the output of `A` and the input of `B` by another one. -/
 theorem LongCross.normalize (h : LongCross A B) {v w : Fin n → ℝ} {a b : ℝ}
     (ha : 0 < a) (hb : 0 < b) (hv : ∀ i, 0 < v i) (hw : ∀ i, 0 < w i) :
     LongCross (InversePositive.normalize A a v w) (InversePositive.normalize B b w v) := by
@@ -51,6 +68,8 @@ theorem LongCross.normalize (h : LongCross A B) {v w : Fin n → ℝ} {a b : ℝ
   have hwk := (hw k).ne'
   field_simp
 
+/-- If `B` has row sums one, then `0 < (A j k - A i k) * B k l + (A j j - A i j) * B j l` for four
+consecutive indices. -/
 theorem LongCross.step (h : LongCross A B) (hA : FiveZ A) (hB : FiveZ B)
     (h₂ : B *ᵥ 1 = 1) (i j k l : Fin n) (hp : Path i j k l) :
     0 < (A j k - A i k) * B k l + (A j j - A i j) * B j l := by

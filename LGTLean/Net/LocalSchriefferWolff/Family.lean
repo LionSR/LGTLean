@@ -18,8 +18,6 @@ and a class of terms with at most `s` sites, at most `g` of them at a site, and 
 contributes `g e^{κ s} w` to the sum. This gives `‖Φ‖_κ` in terms of the strengths, the sizes and
 the number of the terms, for terms of bounded range independently of the number of sites.
 
-This file mentions no gauge theory and belongs in QICLean.
-
 ## Main definitions
 
 * `ManyBody.Potential.gather` — the potential of a family of terms.

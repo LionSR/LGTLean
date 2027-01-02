@@ -7,13 +7,27 @@ import LGTLean.Examples.GlueballMinimumThree
 import LGTLean.Examples.GlueballGap
 
 /-!
-# The first excitation of SU(3) on a torus
+# The mass gap of `SU(3)` lattice gauge theory on a torus through second order
 
-On tori of any dimension at least two the lowest energy above the
-vacuum has a second order expansion with a uniform cubic remainder.
-We work with the same physical subspace and electric operator domain
-as in `GlueballBandThree`. We retain the bounds for every other
-state in the band and for its orthogonal complement.
+Let `H = a ∑_e E_e² - x ∑_p (tr U_p + h.c.)` be the Hamiltonian of pure `SU(3)` gauge theory on
+the torus `(ℤ/L)^D`, acting on gauge-invariant states, with `D ≥ 2`, `L ≥ 5` and `0 < x ≤ x₀ a`.
+The least energy above the vacuum of a state orthogonal to the vacuum is
+
+    (16 / 3) a - x + c_D x² / a + O(x³ / a²),    c_D = massCoefficientThree D,
+
+with an error constant independent of `L`, and it is attained at an eigenstate. The right side
+without the error is `massThree D a x`. The linear term occurs for `SU(3)` only: there the
+magnetic energy couples the two orientations of a plaquette at first order.
+
+The states near the energy `16 a / 3` of one plaquette loop form a band, described by
+`IsLinkBasis.IsGlueballBandThree`: the vacuum `Ψ 0`, the other eigenstates `Ψ k` with energies
+`E k`, and the matrix `t` of `H` in a basis of oriented plaquettes, known to second order. The
+proof uses the least eigenvalue of the second-order matrix, which belongs to the constant vector.
+
+## Main results
+
+* `LGT.YangMills.exists_glueball_gap_torus_three`: the theorem above.
+* `LGT.YangMills.IsLinkBasis.IsGlueballBandThree.minimum_three`: the least energy of the band.
 -/
 
 open Matrix ManyBody MeasureTheory LGT.CompactGroup LGT.FluxTail LGT.PatternGap
@@ -42,9 +56,8 @@ variable {a x θ K g : ℝ} {m : ℕ}
     {t : Matrix (PlaquetteIndex L D × Bool) (PlaquetteIndex L D × Bool) ℂ}
 
 omit [μ.IsMulLeftInvariant] in
-/-- There is an excited state of least energy. It agrees with the
-constant row sum to third order, with the same error bound as for the
-ordered eigenvalues. -/
+/-- For `D ≥ 2`, `L ≥ 5` and `0 ≤ x ≤ a`, the least energy `E k`, `k ≠ 0`, of the band satisfies
+`|E k - E 0 - massThree D a x| ≤ K (θ³ / a²) S`, with `S = plaquetteSum D (D (D - 1))`. -/
 theorem IsLinkBasis.IsGlueballBandThree.minimum_three
     (h : hb.IsGlueballBandThree (fun _ ↦ -(x : ℂ)) a θ K g Ψ E Φ t)
     (hD : 2 ≤ D) (hL : 5 ≤ L) (ha : 0 < a) (hx : 0 ≤ x) (hxa : x ≤ a)
@@ -56,6 +69,7 @@ theorem IsLinkBasis.IsGlueballBandThree.minimum_three
     (isLeast_glueballShiftsThree (L := L) hD (by omega) ha hx hxa)
 
 omit [μ.IsMulLeftInvariant] in
+/-- If `g ≤ 2 / 3`, every energy of the band satisfies `E 0 < E k ≤ E 0 + a (16 / 3 + g)`. -/
 theorem IsLinkBasis.IsGlueballBandThree.window
     {β : PlaquetteIndex L D → ℂ} (h : hb.IsGlueballBandThree β a θ K g Ψ E Φ t)
     (ha : 0 < a) (hg' : g ≤ 2 / 3) {k : Fin (m + 1)} (hk : k ≠ 0) :
@@ -64,12 +78,10 @@ theorem IsLinkBasis.IsGlueballBandThree.window
 
 end Band
 
-/-- **The SU(3) mass gap on the torus to second order.**
-The coefficient of each trace and its conjugate is `-x`. The lowest
-energy in the orthogonal complement of the vacuum, measured from the
-vacuum, is `16 a / 3 - x + massCoefficientThree D * x² / a` up to a
-uniform cubic error. The minimum is over the operator domain in the
-physical Hilbert space, and is attained by an eigenstate. -/
+/-- **The mass gap of `SU(3)` on a torus through second order.** Let `D ≥ 2`. There are `x₀, K' > 0`
+such that for all `L ≥ 5`, `a > 0` and `0 < x ≤ x₀ a`, the least energy above the vacuum of a
+gauge-invariant state orthogonal to it is attained at an eigenstate of the band and differs from
+`massThree D a x = 16 a / 3 - x + massCoefficientThree D · x² / a` by at most `K' x³ / a²`. -/
 theorem exists_glueball_gap_torus_three [MeasurableSpace (specialUnitaryGroup (Fin 3) ℂ)]
     [BorelSpace (specialUnitaryGroup (Fin 3) ℂ)] (μ : Measure (specialUnitaryGroup (Fin 3) ℂ))
     [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant] {ι : Type*} {d : ι → Type*}

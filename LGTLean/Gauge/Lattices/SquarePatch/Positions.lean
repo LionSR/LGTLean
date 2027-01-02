@@ -8,11 +8,23 @@ import LGTLean.Gauge.RegionalPaths
 import LGTLean.Gauge.Lattices.SquareTorusBox
 
 /-!
-# Coordinates in a translated square
+# Local coordinates on the square torus
 
-The parameter `s` is the minimum clearance between the paths and
-the opposite sides. A pitch of `4 * s + 1` includes space to separate
-different patches. Coordinates count forward from the corner.
+On the torus `LGT.squareTorus L` with the vertices `(x, y)`, `x, y : ZMod L`, fix a vertex `o`. The
+local coordinates of a vertex `v` are the representatives in `{0, …, L - 1}` of `v.1 - o.1`
+(`LGT.SquarePatch.col`) and of `v.2 - o.2` (`LGT.SquarePatch.row`). They are inverse to
+`LGT.SquareTorus.pos o i j = o + (i, j)`. Along a link `e` in the positive direction each local
+coordinate stays the same, grows by one, or passes from `L - 1` to `0` (`LGT.SquarePatch.col_step`,
+`LGT.SquarePatch.row_step`).
+
+## Main definitions
+
+* `LGT.SquarePatch.col`, `LGT.SquarePatch.row` — the local coordinates with origin `o`.
+
+## Main results
+
+* `LGT.SquarePatch.pos_coord` — the vertex with given local coordinates.
+* `LGT.SquarePatch.col_step`, `LGT.SquarePatch.row_step` — the local coordinates along a link.
 -/
 
 open LGT.SquareTorus (pos)
@@ -28,29 +40,34 @@ variable {L s r i j m n w : ℕ} [NeZero L] {u v : ZMod L × ZMod L}
 local notation "𝒱" => ZMod L × ZMod L
 local notation "ℰ" => (ZMod L × ZMod L) × Bool
 
-/-- First local coordinate. -/
+/-- The first local coordinate of `v` with respect to `o`, in `{0, …, L - 1}`. -/
 def col (o v : 𝒱) : ℕ := ZMod.val (v.1 - o.1)
 
-/-- Second local coordinate. -/
+/-- The second local coordinate of `v` with respect to `o`, in `{0, …, L - 1}`. -/
 def row (o v : 𝒱) : ℕ := ZMod.val (v.2 - o.2)
 
+/-- A vertex is determined by its local coordinates. -/
 theorem pos_coord (o v : 𝒱) : pos o (col o v) (row o v) = v := by
   simp [pos, col, row]
 
 omit [NeZero L] in
+/-- The vertex `o + (i, j)` with `i < L` has the first local coordinate `i`. -/
 theorem col_pos (hi : i < L) : col o (pos o i j) = i := by
   simp [pos, col, ZMod.val_natCast_of_lt hi]
 
 omit [NeZero L] in
+/-- The vertex `o + (i, j)` with `j < L` has the second local coordinate `j`. -/
 theorem row_pos (hj : j < L) : row o (pos o i j) = j := by
   simp [pos, row, ZMod.val_natCast_of_lt hj]
 
 omit [NeZero L] in
+/-- The horizontal link at `o + (i, j)` ends at `o + (i + 1, j)`. -/
 theorem dst_east (o : 𝒱) (i j : ℕ) :
     (squareTorus L).dst (pos o i j, false) = pos o (i + 1) j := by
   simp [pos, add_assoc]
 
 omit [NeZero L] in
+/-- The vertical link at `o + (i, j)` ends at `o + (i, j + 1)`. -/
 theorem dst_north (o : 𝒱) (i j : ℕ) :
     (squareTorus L).dst (pos o i j, true) = pos o i (j + 1) := by
   simp [pos, add_assoc]
@@ -68,7 +85,8 @@ private theorem step (x y : ZMod L) :
   left
   exact Nat.mod_eq_of_lt he
 
-/-- Away from wraparound the coordinates change by zero or one. -/
+/-- Along a link the first local coordinate stays the same, grows by one, or passes from `L - 1` to
+`0`. -/
 theorem col_step (o : 𝒱) (e : ℰ) :
     col o ((squareTorus L).dst e) = col o e.1 ∨ col o ((squareTorus L).dst e) = col o e.1 + 1 ∨
       (col o ((squareTorus L).dst e) = 0 ∧ col o e.1 + 1 = L) := by
@@ -76,6 +94,8 @@ theorem col_step (o : 𝒱) (e : ℰ) :
   · exact .inr (step _ _)
   exact .inl rfl
 
+/-- Along a link the second local coordinate stays the same, grows by one, or passes from `L - 1` to
+`0`. -/
 theorem row_step (o : 𝒱) (e : ℰ) :
     row o ((squareTorus L).dst e) = row o e.1 ∨ row o ((squareTorus L).dst e) = row o e.1 + 1 ∨
       (row o ((squareTorus L).dst e) = 0 ∧ row o e.1 + 1 = L) := by

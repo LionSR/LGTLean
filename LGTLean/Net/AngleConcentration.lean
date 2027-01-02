@@ -9,12 +9,32 @@ import Mathlib.MeasureTheory.Group.Circle
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
 
 /-!
-# Concentration of cosine interactions
+# Exponential moments of cosine interactions on a compact commutative group
 
-Consider a product of weights `exp(β Re χ)` for circle characters on a
-compact commutative group. Deleting any set of factors has a bounded cost by
-Ginibre's inequality. This controls the exponential moment of the action on
-an arbitrary subset, even with relations between the characters.
+Let `Γ` be a compact commutative group with its normalized Haar measure, and `χ i : Γ → U(1)`
+continuous characters. For a finite set `I` and `β ≥ 0` let
+
+`w_I(x) = ∏_{i ∈ I} e^{β Re χ_i(x)}` (`LGT.AngleModel.weight`), `c(β) = π e √(β + 1)`
+(`LGT.AngleModel.cost`).
+
+The characters may satisfy arbitrary relations, as the plaquette variables of a lattice gauge theory
+do. Let `D ⊆ I`. If the characters in `D` are onto and every element of `Γ` is a square, then
+
+`∫ w_I e^{β ∑_{i ∈ D} (1 - Re χ_i)} ≤ c(β)^{|D|} ∫ w_I`.
+
+So the action of `D` has an exponential moment that does not depend on `I`. The left side is
+`e^{β |D|} ∫ w_{I \ D}`. By Ginibre's inequality `∫ w_{I \ D} ∫ w_D ≤ ∫ w_I`, and `∫ w_D` is at
+least the product of the integrals over the single characters, each of which is at least
+`e^β / c(β)`.
+
+## Main results
+
+* `LGT.AngleModel.exp_le_cost_mul_integral`: `e^β ≤ c(β) ∫ e^{β Re z} dz` on the circle.
+* `LGT.AngleModel.exp_moment`: the exponential moment above.
+* `LGT.AngleModel.flip_moment`: `∫ w_I e^{-2 β ∑_{i ∈ D} Re χ_i} ≤ ∫ w_I`, for all continuous
+  characters.
+* `LGT.AngleModel.weight_shift_sq_le`: `w_I(x)² ≤ e^{2 β B} w_I(x r) w_I(x r⁻¹)` if
+  `∑_{i ∈ I} (1 - Re χ_i(r)) ≤ B`.
 -/
 
 noncomputable section
@@ -25,7 +45,8 @@ namespace LGT
 
 variable (ν : Measure Circle) [ν.IsHaarMeasure] [IsProbabilityMeasure ν]
 
-/-- Integrate against normalized Haar measure using the angle from any basepoint. -/
+/-- The integral of a continuous function `f` on the circle with respect to the normalized Haar
+measure, in the angle from any point `z`: `∫_{-π}^{π} f (e^{it} z) dt = 2π ∫ f`. -/
 theorem integral_circle_angle {f : Circle → ℝ} (hf : Continuous f) (z : Circle) :
     (∫ t in -π..π, f (Circle.exp t * z)) = (2 * π) * ∫ x, f x ∂ν := by
   let F (t : ℝ) (y : Circle) := f (Circle.exp t * y)
@@ -56,7 +77,7 @@ namespace AngleModel
 
 variable {β : ℝ}
 
-/-- The cost of deleting one interaction, on the scale where its maximum is one. -/
+/-- The constant `π e √(β + 1)`, the factor for removing one interaction from the weight. -/
 def cost (β : ℝ) := π * Real.exp 1 * √(β + 1)
 
 theorem cost_pos (hβ : 0 ≤ β) : 0 < cost β := by unfold cost; positivity
@@ -71,7 +92,8 @@ theorem cost_sq (hβ : 0 ≤ β) : cost β ^ 2 = (π * Real.exp 1) ^ 2 * (β + 1
   unfold cost
   rw [mul_pow, Real.sq_sqrt (by positivity)]
 
-/-- Integrating over one interval of length `2 / √(β + 1)` suffices. -/
+/-- `e^β ≤ π e √(β + 1) ∫ e^{β Re z} dz` for the normalized Haar measure on the circle and `β ≥ 0`.
+It suffices to integrate over an arc of length of order `1 / √(β + 1)` around `z = 1`. -/
 theorem exp_le_cost_mul_integral (hβ : 0 ≤ β) :
     Real.exp β ≤ cost β * ∫ x : Circle, Real.exp (β * (x : ℂ).re) ∂ν := by
   let f (z : Circle) := Real.exp (β * (z : ℂ).re)
@@ -116,7 +138,7 @@ variable {Γ ι : Type*} [CommGroup Γ] [TopologicalSpace Γ] [IsTopologicalGrou
   [CompactSpace Γ] [SecondCountableTopology Γ] [MeasurableSpace Γ] [BorelSpace Γ]
   (μ : Measure Γ) [μ.IsHaarMeasure] [IsProbabilityMeasure μ] (χ : ι → Γ →* Circle)
 
-/-- Product of cosine interactions on a finite set of characters. -/
+/-- The product `∏_{i ∈ I} e^{β Re χ_i(x)}` of cosine interactions. -/
 def weight (β : ℝ) (I : Finset ι) (x : Γ) : ℝ :=
   ∏ i ∈ I, Real.exp (β * (χ i x : ℂ).re)
 
@@ -166,8 +188,10 @@ private theorem integral_ge (hsq : ∀ z : Γ, ∃ w, w * w = z)
     exact mul_le_mul_of_nonneg_left h₃ (by positivity)
 
 include ν in
-/-- **A local exponential moment, independent of the surrounding interactions.**
-All the characters may be dependent. Only the ones in `D` need to be onto. -/
+/-- **An exponential moment that does not depend on the other interactions.** Let `β ≥ 0`, let every
+element of `Γ` be a square, and let the characters `χ i`, `i ∈ D`, be onto. For `D ⊆ I`,
+`∫ w_I e^{β ∑_{i ∈ D} (1 - Re χ_i)} ≤ (π e √(β + 1))^{|D|} ∫ w_I`. The characters may satisfy
+relations. -/
 theorem exp_moment (hsq : ∀ z : Γ, ∃ w, w * w = z)
     (hc : ∀ i, Continuous (χ i)) (hβ : 0 ≤ β)
     {I D : Finset ι} (hd : D ⊆ I) (hs : ∀ i ∈ D, Function.Surjective (χ i)) :
@@ -212,10 +236,9 @@ private theorem haar_nonneg {f : Γ → ℝ} (hc : Continuous f)
     (HasCompactSupport.of_compactSpace _))] at hi
   simpa only [hv, integral_const, probReal_univ, one_smul] using hi
 
-/-- **Reversing signs cannot increase the partition function.** This gives
-an exponential moment near the antipode without the square-root prefactor
-of deleting a character. The characters may obey arbitrary relations.
-No surjectivity of the characters or of the squaring map is used. -/
+/-- **Reversing signs cannot increase the partition function**: for `D ⊆ I` and `β ≥ 0`,
+`∫ w_I e^{-2 β ∑_{i ∈ D} Re χ_i} ≤ ∫ w_I`. The characters need not be onto and may satisfy
+relations. -/
 theorem flip_moment (hc : ∀ i, Continuous (χ i)) (hβ : 0 ≤ β)
     {I D : Finset ι} (hd : D ⊆ I) :
     (∫ x, weight χ β I x * Real.exp (-(2 * β * ∑ i ∈ D, (χ i x : ℂ).re)) ∂μ) ≤
@@ -254,8 +277,8 @@ theorem flip_moment (hc : ∀ i, Continuous (χ i)) (hβ : 0 ≤ β)
 
 omit [TopologicalSpace Γ] [IsTopologicalGroup Γ] [CompactSpace Γ]
   [SecondCountableTopology Γ] [MeasurableSpace Γ] [BorelSpace Γ] in
-/-- Translating by a fixed increment and by its inverse cancels the first-order
-cost of all interactions at once. Only the action of the increment remains. -/
+/-- If `∑_{i ∈ I} (1 - Re χ_i(r)) ≤ B`, then `w_I(x)² ≤ e^{2 β B} w_I(x r) w_I(x r⁻¹)`. In the
+product of the two translates the terms of first order in `r` cancel. -/
 theorem weight_shift_sq_le (I : Finset ι) (hβ : 0 ≤ β) (x r : Γ) {B : ℝ}
     (hr : ∑ i ∈ I, (1 - (χ i r : ℂ).re) ≤ B) :
     weight χ β I x ^ 2 ≤ Real.exp (β * B) ^ 2 *
@@ -276,6 +299,8 @@ theorem weight_shift_sq_le (I : Finset ι) (hβ : 0 ≤ β) (x r : Γ) {B : ℝ}
 
 omit [TopologicalSpace Γ] [IsTopologicalGroup Γ] [CompactSpace Γ]
   [SecondCountableTopology Γ] [MeasurableSpace Γ] [BorelSpace Γ] in
+/-- If `∑_{i ∈ I} (1 - Re χ_i(r)) ≤ B`, then `w_I(x)` is at most `e^{β B}` times `w_I(x r)` or at
+most `e^{β B}` times `w_I(x r⁻¹)`. -/
 theorem weight_shift_or_inv (I : Finset ι) (hβ : 0 ≤ β) (x r : Γ) {B : ℝ}
     (hr : ∑ i ∈ I, (1 - (χ i r : ℂ).re) ≤ B) :
     weight χ β I x ≤ Real.exp (β * B) * weight χ β I (x * r) ∨

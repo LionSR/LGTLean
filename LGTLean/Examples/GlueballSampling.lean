@@ -7,12 +7,29 @@ import LGTLean.Examples.GlueballContinuousEdge
 import LGTLean.Reduction.PacketSampling
 
 /-!
-# Orthogonal time samples of a physical SU(N) glueball
+# Glueball states with orthogonal time translates
 
-Take a packet uniformly distributed in energy on a subinterval of the
-continuum starting at the mass. Its time translates at step `2π / w`
-are orthonormal, where `w` is the width. The width available at the
-mass is bounded below explicitly at order `x² / a`.
+Let `H = a ∑_e E_e² - x ∑_p (tr U_p + h.c.)` be the Kogut–Susskind Hamiltonian of pure `SU(N)`
+gauge theory on `ℤ^D`, with `a > 0` and `x` real, in the gauge-invariant sector of the Hilbert
+space of the vacuum (`hb.gaugeInvariantFlow`; the vacuum has energy `0`). For small `|x| / a` the
+energies near `4 a C_F`, the electric energy of one plaquette loop with `C_F = (N² - 1) / (2 N)`,
+form the first band: at real momentum `k` they are the `D (D - 1)` eigenvalues of a matrix `M(k)`
+whose indices are the coordinate planes with an orientation (`IsLinkBasis.IsInfiniteBlochMatrix`).
+
+Let `N ≥ 3`, `D ≥ 2` and `0 < |x| ≤ x₀ a`, with `x > 0` if `N = 3`. Let `E(k)` be the least
+eigenvalue of `M(k)`, `m = E(0)` the mass gap and `u = E(π, …, π)`. The whole interval `[m, u]`
+belongs to the spectrum of `H`, and its length is at least `2 D orientedLower N D a x`, which is
+of order `x² / a`.
+
+For every subinterval `[l, l + w]` of `[m, u]`, `w > 0`, there is a unit vector `ψ` in the band
+whose energy is uniformly distributed on `[l, l + w]`. The states `e^{i n (2π / w) H} ψ`, `n ∈ ℤ`,
+are orthonormal. For `0 < ε < 1`, the least dimension of a subspace that approximates `e^{itH} ψ`
+with error `ε` for `0 ≤ t ≤ T` is asymptotic to `(1 - ε²) w T / (2 π)`. This property of `[m, u]`
+is `OneParticleBand.HasIntervalSamples`.
+
+## Main results
+
+* `LGT.YangMills.exists_glueball_sampling`.
 -/
 
 open Matrix ManyBody MeasureTheory LGT.CompactGroup LGT.FluxTail
@@ -24,10 +41,12 @@ namespace LGT.YangMills
 
 open MatterSites
 
-/-- At sufficiently small nonzero coupling with `N ≥ 4`, or sufficiently
-small positive coupling with `N = 3`, a single normalized physical packet
-realizes both orthogonal sampling and the sharp linear approximation rate
-of `OneParticleBand.HasIntervalSamples`. The links are untruncated. -/
+/-- Let `N ≥ 3`, `D ≥ 2` and `0 < |x| ≤ x₀ a`, with `x > 0` if `N = 3`. Let `m = E(0)` be the mass
+gap and `u = E(π, …, π)`, for the least eigenvalue `E(k)` of the band matrix. Then `[m, u]` lies in
+the gauge-invariant spectrum, `u - m ≥ 2 D orientedLower N D a x > 0`, and every subinterval of
+positive length carries a unit vector with uniform energy distribution. Its time translates by
+multiples of `2 π / w`, `w` the length, are orthonormal, and its approximating dimensions grow at
+the rate `(1 - ε²) w / (2 π)`. -/
 theorem exists_glueball_sampling {N : ℕ} (hN : 3 ≤ N)
     [MeasurableSpace (specialUnitaryGroup (Fin N) ℂ)]
     [BorelSpace (specialUnitaryGroup (Fin N) ℂ)] (μ : Measure (specialUnitaryGroup (Fin N) ℂ))

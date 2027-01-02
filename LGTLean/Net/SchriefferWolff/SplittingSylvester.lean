@@ -23,9 +23,8 @@ or be infinite.
 
 Mathlib has no holomorphic functional calculus, so that the Riesz projections are a hypothesis.
 
-The file states no gauge theory and belongs in QICLean. The sources, arXiv:1105.0675 for two blocks
-of a self-adjoint `H₀` and arXiv:1205.5440 for the kernel of a diagonalizable generator, do not
-contain the statement.
+The sources, arXiv:1105.0675 for two blocks of a self-adjoint `H₀` and arXiv:1205.5440 for the
+kernel of a diagonalizable generator, do not contain the statement.
 
 ## Main results
 

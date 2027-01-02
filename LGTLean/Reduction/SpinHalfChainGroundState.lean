@@ -17,8 +17,6 @@ number of fermions and with given numbers at the vertices outside the interval, 
 end, the lowest state is unique, is separated by a gap, and has a nonzero overlap with the states of
 all paths (`LGT.SpinHalfChain.exists_unique_groundState`). There is no assumption about the size of
 `A` or about the signs and phases of the amplitudes.
-
-The statements mention no gauge theory; the file moves to QICLean.
 -/
 
 open ManyBody

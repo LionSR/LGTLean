@@ -8,12 +8,30 @@ import LGTLean.Models.SU3Vertex.EvaluationJet
 import LGTLean.Models.SU3Vertex.RationalOverlaps
 
 /-!
-# Jets of variable powers
+# Derivatives of a power as functions of the exponent
 
-A derivative either hits a remaining copy of the base or differentiates
-the fixed multiplier. Both cases have the same degree budget. We use falling
-factorials so the formulas include all boundary cases, even exponents below
-the order of differentiation.
+## Setting
+
+Let `p` be a polynomial with rational coefficients (`ratPoly`) in the Fock space of the trivalent
+`SU(3)` vertex, and let `E = evalChain s r` be the evaluation at the following point: the bosons of
+species `s` form the identity matrix, and the matrix of the other species has zero diagonal and
+entries one, except for the entry `r` that belongs to the pairing `N_{01}`. Let `u : Fin 7 → ℕ` be
+the exponents of a product of pairings and of a determinant.
+
+## Main definitions
+
+* `LGT.SU3Vertex.fallingPower`: `n (n - 1) ⋯ (n - k + 1) p^{n - k}`, which is zero for `k > n`.
+
+## Main result
+
+`LGT.SU3Vertex.jet_power`: if `r` is rational and `E p ≠ 0`, then for every exponent `u_i` and
+every list `l` of `k` variables, `E (∂_l p^{u_i}) = (E p)^{u_i} P(u)`, with a polynomial `P` with
+rational coefficients of degree at most `k`. In the notation of `EvaluationJet.lean` the powers
+satisfy `HasJet E v 0` with `v(u) = (E p)^{u_i}`.
+
+The proof is an induction on `l` for products of `fallingPower p u_i k` with a fixed polynomial: a
+derivative either increases `k` or acts on the fixed factor. The falling factorials include the
+case in which the exponent is smaller than the number of derivatives.
 -/
 
 open MvPolynomial
@@ -23,10 +41,12 @@ noncomputable section
 
 namespace LGT.SU3Vertex
 
-/-- A power with `k` factors marked and removed. -/
+/-- `n (n - 1) ⋯ (n - k + 1) p^{n - k}`, the `k`-th derivative of the power `x ↦ x^n` at `p`. -/
 def fallingPower (p : Fock) (n k : ℕ) : Fock :=
   (n.descFactorial k : Fock) * p ^ (n - k)
 
+/-- The derivative of `fallingPower p n k` is `fallingPower p n (k + 1)` times the derivative of
+`p`. -/
 theorem pderiv_fallingPower (m : Mode) (p : Fock) (n k : ℕ) :
     pderiv m (fallingPower p n k) = fallingPower p n (k + 1) * pderiv m p := by
   rw [fallingPower, fallingPower, Derivation.leibniz, pderiv_pow,
@@ -35,6 +55,7 @@ theorem pderiv_fallingPower (m : Mode) (p : Fock) (n k : ℕ) :
     Nat.cast_mul, Nat.sub_sub]
   ac_rfl
 
+/-- `E (fallingPower p n (k + 1)) = (E p)⁻¹ (n - k) E (fallingPower p n k)` if `E p ≠ 0`. -/
 theorem eval_fallingPower_succ (E : Fock →ₐ[ℂ] ℂ) {p : Fock} (hp : E p ≠ 0) (n k : ℕ) :
     E (fallingPower p n (k + 1)) =
       (E p)⁻¹ * ((n - k : ℂ) * E (fallingPower p n k)) := by
@@ -48,6 +69,8 @@ theorem eval_fallingPower_succ (E : Fock →ₐ[ℂ] ℂ) {p : Fock} (hp : E p �
       (show n < k + 1 by omega)]
     simp
 
+/-- The evaluation at the point with rational parameter `r` maps polynomials with rational
+coefficients to rational numbers. -/
 theorem evalChain_rat (s : Bool) (r : ℚ) {p : Fock} (hp : p ∈ ratPoly) :
     ∃ t : ℚ, evalChain s r p = (t : ℂ) := by
   obtain ⟨q, rfl⟩ := hp
@@ -68,6 +91,8 @@ theorem evalChain_rat (s : Bool) (r : ℚ) {p : Fock} (hp : p ∈ ratPoly) :
 
 variable {s : Bool} {r : ℚ} {p : Fock}
 
+/-- `E (fallingPower p u_i k)` is `(E p)^{u_i}` times a polynomial in `u` with rational
+coefficients of degree at most `k`. -/
 theorem fallingPower_param (hp : p ∈ ratPoly) (h0 : evalChain s r p ≠ 0)
     (i : Fin 7) (k : ℕ) :
     HasParam (fun u ↦ evalChain s r p ^ u i) k
@@ -83,6 +108,8 @@ theorem fallingPower_param (hp : p ∈ ratPoly) (h0 : evalChain s r p ≠ 0)
     simpa only [hz, Rat.cast_inv, Rat.cast_natCast, one_mul, Nat.add_comm 1]
       using he.scale z⁻¹
 
+/-- For a fixed polynomial `q` with rational coefficients, `E (∂_l (fallingPower p u_i k · q))` is
+`(E p)^{u_i}` times a polynomial in `u` with rational coefficients of degree at most `k + |l|`. -/
 theorem fallingPower_mul_param (hp : p ∈ ratPoly) (h0 : evalChain s r p ≠ 0)
     (i : Fin 7) (k : ℕ) {q : Fock} (hq : q ∈ ratPoly) (l : List Mode) :
     HasParam (fun u ↦ evalChain s r p ^ u i) (k + l.length)
@@ -101,6 +128,9 @@ theorem fallingPower_mul_param (hp : p ∈ ratPoly) (h0 : evalChain s r p ≠ 0)
       smul_eq_mul, map_add, mul_left_comm q (fallingPower _ _ _)]
     exact h1.add h2
 
+/-- **Derivatives of a power.** If `p` has rational coefficients, `r` is rational and `E p ≠ 0`,
+then `E (∂_l p^{u_i})` is `(E p)^{u_i}` times a polynomial in `u` with rational coefficients of
+degree at most `|l|`, for every list `l`. -/
 theorem jet_power (hp : p ∈ ratPoly) (h0 : evalChain s r p ≠ 0) (i : Fin 7) :
     HasJet (evalChain s r) (fun u ↦ evalChain s r p ^ u i) 0 (fun u ↦ p ^ u i) := by
   intro l

@@ -14,8 +14,6 @@ The norm and the `InnerProductSpace` structure of the inner product `LGT.Fermion
 the Fock space `Λ(ℂⁿ)`, as scoped instances: `open scoped LGT.FermionFock` makes them available.
 The space is finite-dimensional, hence complete, and all of its operators are bounded. The second
 quantization `Λ(M)` is continuous in `M` (`LGT.FermionFock.continuous_secondQ_apply`).
-
-This file mentions no gauge theory; it belongs in QICLean, with the Fock space.
 -/
 
 open Matrix

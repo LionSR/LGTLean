@@ -8,10 +8,27 @@ import LGTLean.Net.PairNorm
 /-!
 # A Poincaré inequality on the pairs of a finite set
 
-The constant vector has squared singular value 2(n−1) for unsigned
-incidence. On its orthogonal complement the bound is n−2. This
-dimension gap follows from the smaller, endpoint Gram matrix, without
-counting paths between pairs. These estimates belong in QICLean.
+Let `I` be a finite linearly ordered set with `n` elements. The unordered pairs of distinct
+elements, the edges of the complete graph on `I`, are represented by `ManyBody.PairIndex I`, the
+pairs `(i, j)` with `i < j`. Let `B` be the unsigned incidence matrix of the complete graph,
+`B q i = 1` if `i ∈ q` and `0` otherwise (`ManyBody.pairIncidence`). For a function `v` on the
+edges, `‖v‖²` is `ManyBody.normSqSum v` and `∑_{p,q} |v p - v q|²` is `ManyBody.spreadSq v`.
+
+The constant function is an eigenvector of `B Bᴴ` with the eigenvalue `2 (n - 1)`. On the functions
+with sum zero the quadratic form of `B Bᴴ` is at most `n - 2`, and this is attained for `n ≥ 3`.
+Together, with `N = n (n - 1) / 2` edges,
+
+`n ∑_{p,q} |v p - v q|² ≤ 2 N (2 (n - 1) ‖v‖² - ‖Bᴴ v‖²)`.
+
+The proof of the bound `n - 2` passes from `B Bᴴ` to the `n × n` matrix `Bᴴ B`, which is a multiple
+of the identity plus a matrix of rank one (`ManyBody.pairFactor_gram`).
+
+## Main results
+
+* `ManyBody.pairIncidence_top`: the eigenvalue `2 (n - 1)` of the constant function.
+* `ManyBody.pairIncidence_gap`, `ManyBody.pairIncidence_gap_attained`: the bound `n - 2` on the
+  functions with sum zero, and its optimality.
+* `ManyBody.pairIncidence_spread`: the Poincaré inequality.
 -/
 
 open Matrix Finset
@@ -22,15 +39,18 @@ namespace ManyBody
 
 variable {I : Type*} [Fintype I] [LinearOrder I]
 
-/-- Unsigned incidence of the complete graph. -/
+/-- The unsigned incidence matrix of the complete graph on `I`: the entry at the edge `q` and the
+vertex `i` is `1` if `i ∈ q` and `0` otherwise. -/
 def pairIncidence (I : Type*) [LinearOrder I] : Matrix (PairIndex I) I ℂ :=
   pairFactor 1 fun _ ↦ 1
 
+/-- Every edge has two ends: `B 1 = 2`. -/
 theorem pairIncidence_rows :
     pairIncidence I *ᵥ (fun _ ↦ (1 : ℂ)) = fun _ ↦ 2 := by
   ext q : 1
   simp [mulVec, dotProduct, pairIncidence, pairFactor, sum_add_distrib, one_add_one_eq_two]
 
+/-- Every vertex belongs to `n - 1` edges: `Bᴴ 1 = n - 1`. -/
 theorem pairIncidence_cols [Nonempty I] :
     (pairIncidence I)ᴴ *ᵥ (fun _ ↦ (1 : ℂ)) =
       fun _ ↦ ((Fintype.card I : ℂ) - 1) := by
@@ -44,6 +64,7 @@ theorem pairIncidence_cols [Nonempty I] :
   have hc := sum_incident_pairs i (fun _ ↦ (1 : ℂ))
   simpa [card_erase_of_mem, Nat.cast_sub (Fintype.card_pos (α := I))] using hc
 
+/-- The constant function is an eigenvector of `B Bᴴ` with the eigenvalue `2 (n - 1)`. -/
 theorem pairIncidence_top [Nonempty I] :
     (pairIncidence I * (pairIncidence I)ᴴ) *ᵥ (fun _ ↦ (1 : ℂ)) =
       ((2 * (Fintype.card I - 1) : ℝ) : ℂ) • (fun _ ↦ (1 : ℂ)) := by
@@ -54,7 +75,7 @@ theorem pairIncidence_top [Nonempty I] :
   ext i : 1
   simp [mul_comm]
 
-/-- On zero-sum edge data the squared norm is at most n−2. -/
+/-- If `∑ q, v q = 0` and `n ≥ 2`, then `‖Bᴴ v‖² ≤ (n - 2) ‖v‖²`. -/
 theorem pairIncidence_gap (h : 2 ≤ Fintype.card I) {v : PairIndex I → ℂ}
     (hv : ∑ q, v q = 0) : normSqSum ((pairIncidence I)ᴴ *ᵥ v) ≤
       (Fintype.card I - 2 : ℝ) * normSqSum v := by
@@ -69,7 +90,8 @@ theorem pairIncidence_gap (h : 2 ≤ Fintype.card I) {v : PairIndex I → ℂ}
   rw [pairFactor_normSqSum, hw]
   simp [normSqSum, sub_mul]
 
-/-- The Poincaré inequality, with no division by a cardinality. -/
+/-- **The Poincaré inequality on the edges of the complete graph**: for `n ≥ 2` and with `N` the
+number of edges, `n ∑_{p,q} |v p - v q|² ≤ 2 N (2 (n - 1) ‖v‖² - ‖Bᴴ v‖²)`. -/
 theorem pairIncidence_spread (h : 2 ≤ Fintype.card I) (v : PairIndex I → ℂ) :
     Fintype.card I * spreadSq v ≤ 2 * Fintype.card (PairIndex I) *
       (2 * (Fintype.card I - 1 : ℝ) * normSqSum v - normSqSum ((pairIncidence I)ᴴ *ᵥ v)) := by
@@ -87,8 +109,8 @@ theorem pairIncidence_spread (h : 2 ≤ Fintype.card I) (v : PairIndex I → ℂ
   rw [hf]
   linarith [pairIncidence_gap h hw]
 
-/-- A difference of vertex indicators lifted to the edges attains the
-transverse bound. It is nonzero as soon as there are three vertices. -/
+/-- For `n ≥ 3` there is a nonzero `v` with sum zero and `‖Bᴴ v‖² = (n - 2) ‖v‖²`, so that the
+constant in `ManyBody.pairIncidence_gap` is optimal. -/
 theorem pairIncidence_gap_attained (h : 3 ≤ Fintype.card I) :
     ∃ v : PairIndex I → ℂ, v ≠ 0 ∧ ∑ q, v q = 0 ∧
       normSqSum ((pairIncidence I)ᴴ *ᵥ v) = (Fintype.card I - 2 : ℝ) * normSqSum v := by

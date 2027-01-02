@@ -7,13 +7,29 @@ import LGTLean.Gauge.ForestTrail
 import LGTLean.Models.YangMills.ExteriorFlux.StringBand
 
 /-!
-# Multiplicities as path counts
+# The multiplicity of the low electric levels of two charges is a number of paths
 
-The path itself can serve as an index, since its set of links is
-acyclic throughout the specified window. In particular, at unit
-weights the ground multiplicity is the number of shortest paths.
-This concerns the electric strings of arXiv:1503.02312v2,
+*Setting.* On a finite lattice with `SU(N)` link variables there are two static charges, in the
+`a`-th exterior power of the defining representation at the vertex `x` and its conjugate at `y`
+(`staticPair`), for a residue `a ∈ ℤ/N`. The electric energy is `∑_e w_e E_e²`, where `E²` has the
+value `fluxCost a = (N + 1) a (N - a) / (2 N)` on the exterior power. For a path `p` from `x` to `y`
+that visits no link twice, `exteriorString a p` is the state of the two charges joined by the Wilson
+line along `p` in this representation (`String.lean`).
+
+Let `a ≠ 0`, `x ≠ y` and `w_e ≥ δ > 0`, and let `I` be a set of energies below
+`E_min + linkPrice N · δ`, where `E_min` is the least electric energy for the central charges
+(`centralMinimum`). Then a path without repeated links whose string has an energy in `I` has no
+cycle among its links, and it is determined by its set of links. Hence the gauge-invariant states of
+the two charges with an energy in `I` (`pairBand`) have as dimension the number of these paths. In
+particular the multiplicity of the least energy is the number of paths of minimal weight, and of
+shortest paths for unit weights. This concerns the electric strings of arXiv:1503.02312v2,
 lines 1127–1157.
+
+## Main results
+
+* `LGT.YangMills.bijective_lowPathSupport`: paths and their sets of links.
+* `LGT.YangMills.finrank_pairBand_eq_card_paths`: the dimension of the low levels.
+* `LGT.YangMills.finrank_exteriorPair_ground_eq_card_paths`: the multiplicity of the least energy.
 -/
 
 open Matrix LGT.QubitEmbedding LGT.RepFunctions
@@ -34,7 +50,8 @@ variable [Fintype E]
 
 variable {w : E → ℝ} {I : Set ℝ}
 
-/-- A trail in the low window has acyclic support. -/
+/-- For energies below `centralMinimum + linkPrice N · δ` the set of links of a path without
+repeated links whose string has an energy in `I` contains no cycle. -/
 theorem isForest_of_stringSupports (ha : a ≠ 0)
     {δ : ℝ} (hδ : 0 < δ) (hw : ∀ e, δ ≤ w e)
     (hI : ∀ t ∈ I, t < centralMinimum Λ w (Lattice.pairCharge x y (-a)) + linkPrice N * δ)
@@ -51,8 +68,9 @@ theorem isForest_of_stringSupports (ha : a ≠ 0)
   rw [support_fluxCost, support_path (neg_ne_zero.mpr ha) p hp] at hf
   exact hf
 
-/-- In a low window the paths without repeated links are in bijection
-with the sets of links of the strings. -/
+/-- For energies below `centralMinimum + linkPrice N · δ` a path without repeated links is
+determined by its set of links: the map from these paths to the sets in `stringSupports` is a
+bijection. -/
 theorem bijective_lowPathSupport [Finite V] (ha : a ≠ 0)
     {δ : ℝ} (hδ : 0 < δ) (hw : ∀ e, δ ≤ w e)
     (hI : ∀ t ∈ I, t < centralMinimum Λ w (Lattice.pairCharge x y (-a)) + linkPrice N * δ) :
@@ -72,6 +90,10 @@ theorem bijective_lowPathSupport [Finite V] (ha : a ≠ 0)
 
 variable [Fintype V]
 
+/-- Let `a ≠ 0`, `x ≠ y`, `w_e ≥ δ > 0`, and let all energies in `I` be below
+`centralMinimum + linkPrice N · δ`. Then the dimension of the space of the gauge-invariant electric
+states with energies in `I` is the number of the paths `p` from `x` to `y` without repeated links
+with `(∑_{e ∈ p} w_e) · fluxCost a ∈ I`. -/
 theorem finrank_pairBand_eq_card_paths (ha : a ≠ 0) (hT : IsColourBasis T) (hxy : x ≠ y)
     {δ : ℝ} (hδ : 0 < δ) (hw : ∀ e, δ ≤ w e)
     (hI : ∀ t ∈ I, t < centralMinimum Λ w (Lattice.pairCharge x y (-a)) + linkPrice N * δ) :
@@ -80,8 +102,8 @@ theorem finrank_pairBand_eq_card_paths (ha : a ≠ 0) (hT : IsColourBasis T) (hx
   rw [finrank_pairBand ha hT hxy hδ hw hI]
   exact (Nat.card_congr (Equiv.ofBijective _ (bijective_lowPathSupport ha hδ hw hI))).symm
 
-/-- The ground multiplicity counts minimum-weight paths, with no
-further quotient of the set of paths. -/
+/-- **The multiplicity of the least electric energy** of two charges `a ≠ 0` at `x ≠ y`, for
+positive link weights, is the number of paths of minimal weight from `x` to `y`. -/
 theorem finrank_exteriorPair_ground_eq_card_paths (ha : a ≠ 0) (hT : IsColourBasis T)
     (hxy : x ≠ y) (hw : ∀ e, 0 < w e) {p : Λ.Path x y} (hp : p.IsMinWeight w) :
     Module.finrank ℂ ↥((system Λ (staticPair D₀ (exteriorHom N a.val) x y)).physical ⊓

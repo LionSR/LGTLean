@@ -20,8 +20,6 @@ The norm is relative to the initial energy, and a sum over the values of the fin
 amount has bounds with the energy as a weight (`LGT.PatternGap.HasRaise.enlarge`). Together they
 bound the products (`LGT.PatternGap.HasEnergyColumn.mul_raise`,
 `LGT.PatternGap.HasEnergyColumn.raise_mul`), with constants that do not depend on the size of `X`.
-
-The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open ManyBody LGT.FluxTail LGT.ProductVacuum

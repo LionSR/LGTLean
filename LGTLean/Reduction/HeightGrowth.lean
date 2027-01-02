@@ -28,8 +28,6 @@ A bound of this kind for hopping amplitudes that grow with the height is in
 `LGTLean/Net/Leakage/ExponentialWeight.lean`, for Hamiltonians given on finite combinations of
 configurations. The form here is for the terms and the evolution of
 `LGTLean/Reduction/HeightConcentration.lean`.
-
-The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open ManyBody LGT.FluxTail LGT.UniformTrotter LGT.Propagator

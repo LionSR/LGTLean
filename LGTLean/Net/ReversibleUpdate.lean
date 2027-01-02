@@ -7,14 +7,32 @@ import LGTLean.Net.SpectralFlow.BlockGates
 import QICLean.ManyBody.Sites.PairSwapPermutation
 
 /-!
-# Reversible local updates and their block gates
+# Updating several sites of a register by one gate
 
-A triangular classical map can update any subset of its outputs in one reversible
-operation. This uses only inputs read by that subset. The circuit acts coherently on
-arbitrary inputs. No clean work register, measurement or postselection is used.
+Let `V` be a finite set of sites and `X v` the finite set of basis labels at `v`; the Hilbert space
+has the basis `Config X = ∏ v, X v`. Let `F` be a map of the configurations. For a set `S` of sites,
+`ManyBody.Reversible.write F S` replaces the labels `x v`, `v ∈ S`, by `F x v`, all computed from
+the same `x`. Assume
 
-This belongs with the unitary circuit model in QICLean once its block gate
-interface settles.
+* `ManyBody.Reversible.Reads F D`: the label `F x v` only depends on `x` in a set `D v ∋ v`;
+* `ManyBody.Reversible.Triangular F rank`: `x v` is determined by `F x v` and the labels of `x` at
+  the sites of smaller rank.
+
+Then `write F S` is a bijection of the configurations for every `S`, and its permutation matrix is
+supported in `⋃_{v ∈ S} D v`. So it is a single gate, if the gates of the circuit may act on this
+region. The gate acts on superpositions of the basis vectors without phases, and no auxiliary sites
+or measurements occur.
+
+## Main definitions
+
+* `ManyBody.Reversible.Implements U F`: the matrix `U` maps the basis vector `e_y` to `e_{F y}`.
+
+## Main results
+
+* `ManyBody.Reversible.Triangular.injective_write`: `write F S` is injective.
+* `ManyBody.Reversible.Reads.write_union`: updates of two sets are done one after the other, if the
+  sites updated last do not read those updated first.
+* `ManyBody.Reversible.Reads.gate`: `write F S` is implemented by a circuit of depth at most one.
 -/
 
 open Finset Matrix QuantumCircuit QuantumCircuit.UnitaryCircuit
@@ -29,7 +47,8 @@ section Action
 variable {n : Type*} [Fintype n] [DecidableEq n]
   {U W : Matrix n n ℂ} {F H : n → n}
 
-/-- The basis label `y` goes to `F y`, with no phases. -/
+/-- The matrix `U` maps the basis vector `e_y` to `e_{F y}`, without phases, written as
+`Uᴴ f = f ∘ F` for all functions `f`. -/
 def Implements (U : Matrix n n ℂ) (F : n → n) : Prop :=
   ∀ f : n → ℂ, Uᴴ *ᵥ f = f ∘ F
 
@@ -38,18 +57,21 @@ theorem implements_one : Implements (1 : Matrix n n ℂ) id := by
   simp
 
 omit [DecidableEq n] in
+/-- If `U` implements `F` and `W` implements `H`, then `U W` implements `F ∘ H`. -/
 theorem Implements.mul (hU : Implements U F) (hW : Implements W H) :
     Implements (U * W) (F ∘ H) := by
   intro f
   rw [conjTranspose_mul, ← mulVec_mulVec, hU f, hW]
   rfl
 
+/-- If the unitary matrix `U` implements `F`, then `(U f) (F y) = f y`. -/
 theorem Implements.apply (hU : Implements U F) (hu : U ∈ unitaryGroup n ℂ)
     (f : n → ℂ) (y : n) : (U *ᵥ f) (F y) = f y := by
   have h := hU (U *ᵥ f)
   rw [mulVec_mulVec, show Uᴴ * U = 1 from hu.1, one_mulVec] at h
   exact congrFun h.symm y
 
+/-- A map that is implemented by a unitary matrix is a bijection. -/
 theorem Implements.bijective (hU : Implements U F) (hu : U ∈ unitaryGroup n ℂ) :
     Function.Bijective F := by
   suffices h : Function.Injective F from ⟨h, Finite.surjective_of_injective h⟩
@@ -59,6 +81,8 @@ theorem Implements.bijective (hU : Implements U F) (hu : U ∈ unitaryGroup n �
   by_contra hxy
   simp [f, Ne.symm hxy] at he
 
+/-- If the unitary matrix `U` implements `F` and `H` is a left inverse of `F`, then `Uᴴ` implements
+`H`. -/
 theorem Implements.adjoint (hU : Implements U F) (hu : U ∈ unitaryGroup n ℂ)
     (h : Function.LeftInverse H F) : Implements Uᴴ H := by
   intro f
@@ -73,21 +97,25 @@ variable {V : Type} [Fintype V] [DecidableEq V] {X : V → Type}
   [∀ v, Fintype (X v)] [∀ v, DecidableEq (X v)] {Γ : QuantumCircuit.Geometry V}
   {F : Config X → Config X} {R S T : Finset V} {D : V → Finset V}
 
-/-- Replace the coordinates in `S` by their new values, all computed from the same input. -/
+/-- The configuration `x` with the labels at the sites `v ∈ S` replaced by `F x v`, all computed
+from the same `x`. -/
 def write (F : Config X → Config X) (S : Finset V) (x : Config X) : Config X :=
   fun v ↦ if v ∈ S then F x v else x v
 
-/-- `D v` contains the output site and all the inputs needed to compute that output. -/
+/-- The label `F x v` only depends on the labels of `x` at the sites of `D v`, and `v ∈ D v`. -/
 structure Reads (F : Config X → Config X) (D : V → Finset V) : Prop where
+  /-- A site belongs to its own set. -/
   self : ∀ v, v ∈ D v
+  /-- Two configurations that agree on `D v` have the same new label at `v`. -/
   congr : ∀ (v : V) (x y : Config X), (∀ u ∈ D v, x u = y u) → F x v = F y v
 
-/-- Every input can be recovered given its output and inputs of strictly smaller rank.
-The rank concerns invertibility, independent of the order used in a circuit. -/
+/-- The label `x v` is determined by the new label `F x v` and the labels of `x` at the sites of
+rank smaller than that of `v`. The rank has no relation to the order of the gates in a circuit. -/
 def Triangular (F : Config X → Config X) (rank : V → ℕ) : Prop :=
   ∀ (v : V) (x y : Config X), (∀ u, rank u < rank v → x u = y u) → F x v = F y v → x v = y v
 
 omit [Fintype V] [∀ v, Fintype (X v)] [∀ v, DecidableEq (X v)] in
+/-- For a triangular map `F` and every set `S`, the map `write F S` is injective. -/
 theorem Triangular.injective_write {rank : V → ℕ} (hF : Triangular F rank) (S : Finset V) :
     Function.Injective (write F S) := by
   intro x y he
@@ -102,6 +130,8 @@ theorem Triangular.injective_write {rank : V → ℕ} (hF : Triangular F rank) (
   exact funext fun v ↦ h (rank v + 1) v (Nat.lt_succ_self _)
 
 omit [Fintype V] [∀ v, Fintype (X v)] [∀ v, DecidableEq (X v)] in
+/-- If no site of `T` reads a site of `S`, then updating `S ∪ T` is updating first `S` and then
+`T`. -/
 theorem Reads.write_union (hF : Reads F D) (h : ∀ v ∈ T, Disjoint (D v) S) :
     write F (S ∪ T) = write F T ∘ write F S := by
   funext x v
@@ -111,8 +141,8 @@ theorem Reads.write_union (hF : Reads F D) (h : ∀ v ∈ T, Disjoint (D v) S) :
     simp only [Function.comp_apply, write, mem_union, hv, or_true, ↓reduceIte, he]
   · simp [write, hv]
 
-/-- A permutation acting identically outside a region, with outputs inside depending
-only on the inputs there, has a supported permutation matrix. -/
+/-- Let the permutation `e` of the configurations change no label outside of `R`, and let the new
+labels in `R` only depend on the labels in `R`. Then its permutation matrix is supported in `R`. -/
 theorem perm_supported (e : Equiv.Perm (Config X)) (R : Finset V)
     (hfix : ∀ v ∉ R, ∀ x, e x v = x v)
     (hloc : ∀ (v : V), v ∈ R → ∀ x y, (∀ u ∈ R, x u = y u) → e x v = e y v) :
@@ -138,6 +168,8 @@ theorem perm_supported (e : Equiv.Perm (Config X)) (R : Finset V)
       · rw [hfix v hv x, hc v hv]
   simp only [ha, he]
 
+/-- If `write F S` is a permutation of the configurations, its matrix is supported in
+`⋃_{v ∈ S} D v`. -/
 theorem Reads.write_supported (hD : Reads F D) (e : Equiv.Perm (Config X))
     (he : ∀ x, e x = write F S x) :
     (e.permMatrix ℂ)ᴴ ∈ supportedOperators X (S.biUnion D) := by
@@ -156,7 +188,9 @@ theorem Reads.write_supported (hD : Reads F D) (e : Equiv.Perm (Config X))
 
 variable [∀ v, Nonempty (X v)] {P : Finset V → Prop} {rank : V → ℕ}
 
-/-- One block of simultaneous updates. The empty block costs nothing. -/
+/-- Let `F` be triangular, and let the circuit geometry `Γ` allow a gate of cost at most one on
+every nonempty region with the property `P`. If `⋃_{v ∈ S} D v` has this property, then `write F S`
+is implemented by a circuit on this region with depth and gate count at most one. -/
 theorem Reads.gate (hD : Reads F D) (hF : Triangular F rank) (hΓ : HasBlocks Γ P)
     (hs : P (S.biUnion D)) :
     ∃ c : UnitaryCircuit Γ X, c.IsIn (S.biUnion D) ∧ c.depth ≤ 1 ∧ c.gateCount ≤ 1 ∧

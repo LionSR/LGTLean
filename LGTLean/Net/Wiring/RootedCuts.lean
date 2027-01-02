@@ -8,14 +8,29 @@ import LGTLean.Net.Crossing.Coloring
 import Mathlib.Data.Fintype.Sum
 
 /-!
-# Counting components from terminal comparisons
+# Bounding the number of nodes of a wiring graph
 
-The selected edges already force agreement on all internal wires.
-Adding all the terminal comparisons then forces a constant binary
-coloring. Hence the number of components is at most one more than
-the largest number of simultaneous terminal disagreements.
+Let `d` be the wiring graph of a circuit branch on the wires `V`
+(`QuantumCircuit.Wiring.Diagram`): a finite graph with one output node for every wire and an
+output node in every component. Suppose that
 
-This graph argument belongs with the circuit estimates in QICLean.
+* `F` is a set of edges such that a two-coloring of the nodes constant on the edges of `F` is
+  constant on every edge, for example a spanning forest;
+* `a i`, `i ∈ I`, are pairs of wires that connect `V`: a two-coloring of `V` constant on each pair
+  is constant;
+* every two-coloring of the nodes that is constant on every edge separates the output nodes of at
+  most `k` of the pairs `a i`.
+
+Then the graph has at most `|F| + 1 + k` nodes. For a spanning forest `F` the number of nodes minus
+`|F|` is the number of components of the graph, which is therefore at most `k + 1`.
+
+The edges of `F` and the pairs of output nodes together connect the graph, so by
+`QuantumCircuit.Cut.many_disagreements` some coloring constant on `F` separates at least
+`|Node| - |F| - 1` of the pairs.
+
+## Main results
+
+* `QuantumCircuit.Wiring.components`.
 -/
 
 open Finset
@@ -26,6 +41,10 @@ namespace QuantumCircuit.Wiring
 
 variable {V I : Type} [Fintype I] (d : Diagram V)
 
+/-- Let the edges in `F` force every two-coloring to be constant on all edges, let the pairs `a i`
+connect the wires, and suppose that a two-coloring of the nodes splitting no edge separates at
+most `k` of the pairs `a i` at the output nodes. Then the number of nodes is at most
+`|F| + 1 + k`. -/
 theorem components (F : Finset d.Edge)
     (hf : ∀ p : d.Node → Bool, (∀ e ∈ F, p (d.ends e).1 = p (d.ends e).2) →
       ∀ e, p (d.ends e).1 = p (d.ends e).2)

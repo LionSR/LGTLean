@@ -6,14 +6,25 @@ Authors: LGTLean contributors
 import LGTLean.Models.YangMills.ExteriorFlux.Cuts
 
 /-!
-# Sharpness of the electric splitting threshold
+# The splitting threshold of a residue is attained
 
-A cut with three available links suffices to attain the threshold. In
-SU(2) with odd character, three are necessary. In all other cases two
-suffice. This concerns the energy of the cut alone. Additional links
-elsewhere may be required to join it to the external charges.
+For a residue `x ∈ ℤ/N` let `fluxCost x = (N + 1) k (N - k) / (2 N)`, `0 ≤ k < N` the representative
+of `x`, be the least Casimir of a representation of `SU(N)` on which the centre acts by `x`. Any two
+or more nonzero residues of sum `x` have a total cost of at least `fluxCost x + splittingGap x`
+(`Realization/ExteriorFlux/Splitting.lean`). This file shows, for `N ≥ 2`, that the bound is
+attained:
 
-The electric normalization is that of arXiv:hep-lat/0107007v2, (56)–(59).
+* by two nonzero residues, unless `N = 2` and `x ≠ 0`;
+* by three residues, of which at least two are not zero, in all cases. For `N = 2` and `x ≠ 0` all
+  three are needed.
+
+Only the cost of the links through a cut is considered; to join them to the charges on a lattice,
+further links may be necessary. The electric normalization is that of arXiv:hep-lat/0107007v2,
+(56)–(59).
+
+## Main results
+
+* `LGT.RepFunctions.exists_pair_splitting`, `LGT.RepFunctions.exists_three_splitting`
 -/
 
 noncomputable section
@@ -48,8 +59,8 @@ private theorem split_pair {m : ℕ} (hm : 2 ≤ m) (hm' : m ≤ N) :
   push_cast
   ring
 
-/-- The gap to other cuts is attained by two nonzero residues, with
-a single exception. -/
+/-- For `N ≥ 2`, and `x = 0` if `N = 2`, there are two nonzero residues `a + b = x` of the total
+cost `fluxCost x + splittingGap x`. -/
 theorem exists_pair_splitting (hN : 2 ≤ N) (x : ZMod N) (h : N ≠ 2 ∨ x = 0) :
     ∃ a b : ZMod N, a ≠ 0 ∧ b ≠ 0 ∧ a + b = x ∧
       fluxCost a + fluxCost b = fluxCost x + splittingGap x := by
@@ -72,6 +83,8 @@ theorem exists_pair_splitting (hN : 2 ≤ N) (x : ZMod N) (h : N ≠ 2 ∨ x = 0
     · rw [← neg_add, he, hh, neg_neg]
     rw [fluxCost_neg, fluxCost_neg, hc, hh, fluxCost_neg]
 
+/-- For `N ≥ 2` and every `x` there are residues `a + b + c = x` with `a, b ≠ 0` of the total cost
+`fluxCost x + splittingGap x`. -/
 theorem exists_three_splitting (hN : 2 ≤ N) (x : ZMod N) :
     ∃ a b c : ZMod N, a ≠ 0 ∧ b ≠ 0 ∧ a + b + c = x ∧
       fluxCost a + fluxCost b + fluxCost c = fluxCost x + splittingGap x := by

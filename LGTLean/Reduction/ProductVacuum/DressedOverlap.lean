@@ -29,8 +29,6 @@ then
 
 (`LGT.ProductVacuum.exp_neg_mul_le_norm_overlap`): the overlap is small only through the
 configurations in which `T` and `T'` differ, and the number of sites does not enter.
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open ManyBody

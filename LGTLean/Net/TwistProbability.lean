@@ -23,8 +23,7 @@ slabs of `r` time steps.
   probability `(M^d Δ^s v^{s+1})^m`**, `Δ = (4 R + 1)^d` and `R = 4n + 2`, if there are at least
   `m R` slabs and `4 R (s + 1) ≤ M`. This is an exponential of the area `m M`.
 
-The number `r` of the time steps in a slab enters only by `v`. This file mentions no gauge theory.
-It moves to QICLean together with `LGTLean/Net/RandomCluster.lean`.
+The number `r` of the time steps in a slab enters only by `v`.
 -/
 
 open Finset LGT.DecisionTree LGT.RandomCluster LGT.HomogeneousClusters LGT.BadChains

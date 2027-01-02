@@ -9,12 +9,41 @@ import LGTLean.Reduction.BlochDifferenceLimit
 import LGTLean.Models.YangMills.PlaquetteSymmetry
 
 /-!
-# Relative band errors in the infinite lattice
+# Comparison of the infinite-volume glueball matrix with a model matrix
 
-Use a common limit of hopping amplitudes at every displacement,
-so a single scalar is subtracted for all real momenta.
-An absolute and a relative bound survive with the same labelling,
-including at crossings. No continuous choice of eigenbasis is needed.
+*Setting.* On the torus `(ℤ/L)^D` let `H = a ∑_e E_e² + ∑_p (β tr U_p + h.c.)`, for a compact gauge
+group, act on the square-summable functions of the labels of the links, for an eigenbasis of `E²` on
+one link with the gap `c` (`IsLinkBasis`). `IsLinkBasis.IsCovariantBand` (`GlueballDispersion.lean`)
+describes the lowest levels at strong coupling: a vacuum `Ψ_0` of energy `E_0`; orthonormal
+gauge-invariant eigenvectors `Ψ_1, …, Ψ_m`, the band of one glueball, with
+`|E_k - E_0 - 4 a c| ≤ K θ`; no other gauge-invariant state below `E_0 + (1 - K θ / a) a (4 c + g)`;
+and an orthonormal basis `Φ_{x,q}` of the band, permuted by the translations, in which `H` has the
+matrix `t`. The index `q ∈ Q` gives the plane and the orientation of a plaquette, and
+`t(k) = blochMatrix t k` is the `Q × Q` matrix of `H` at the momentum `k`.
+
+In infinite volume the glueball has the matrix `M(k)` (`IsLinkBasis.IsInfiniteBlochMatrix`): it is
+holomorphic in a strip, `2π`-periodic, and, up to similarity, the limit of `t(k) - E_0` on large
+tori. Its eigenvalues at real `k`, with multiplicity, are `F k 0 ≥ F k 1 ≥ …`
+(`IsOrderedBlochSpectrum`).
+
+Let `S(k)` be a continuous model matrix. Suppose that on every torus of period `L ≥ 5` there is a
+band whose matrix `t` is invariant under the point group and orientation reversal, such that at the
+momenta of the torus `R(k) = t(k) - E_0 - S(k)` has entries at most `ε`, its differences between two
+momenta are controlled by a constant `B` (`ControlsDifference`), the constant vector is an
+eigenvector of `t(0) - E_0` with an eigenvalue `m₀`, and
+`|⟨v, (t(k) - E_0 - m₀) v⟩ - ⟨v, (S(k) - r) v⟩| ≤ η ⟨v, (S(k) - r) v⟩`. Then the three estimates
+hold at all real momenta, with one number `m` for `m₀`, for a matrix `N(k)` in place of `t(k) - E_0`
+that is analytic, covariant under the point group, Hermitian at real `k`, and has there the
+characteristic polynomial of `M(k)` (`IsBlochRepresentative M N`).
+
+The bound relative to the rest energy gives the energies near `k = 0` with a small relative error.
+Since it is a bound on quadratic forms, no choice of eigenvectors is needed at crossings. The number
+`m` is the same for all momenta because one limit of the hopping amplitudes is taken, at every
+displacement.
+
+## Main results
+
+* `LGT.YangMills.IsLinkBasis.IsInfiniteBlochMatrix.exists_relative`: the statement above.
 -/
 
 open Filter Matrix ManyBody MeasureTheory Topology LGT.CompactGroup LGT.RepFunctions
@@ -39,9 +68,15 @@ variable {G : Type*} [Group G] {n : Type*} [Fintype n] [DecidableEq n] {D₀ : G
   {Q : Type*} [Fintype Q] [DecidableEq Q] {dir : Q → Plane D} {ori : Q → Bool}
   {β : ℂ} {a θ K g K' : ℝ} {M : (Fin D → ℂ) → Matrix Q Q ℂ}
 
-/-- **Joint comparison relative to a common rest energy**. It suffices
-that a specified vector be an eigenvector at rest on every torus.
-The resulting analytic symbol retains the full point group action. -/
+/-- **Comparison with a model matrix relative to the rest energy.** Suppose that every torus of
+period `L ≥ 5` has a band whose matrix `t` is invariant under the point group and orientation
+reversal and satisfies, at the momenta of the torus: `t(k) - E_0 - S(k)` has entries at most `ε`;
+its differences between two momenta are bounded with the constant `B`; the constant vector is an
+eigenvector of `t(0) - E_0`, with an eigenvalue `m₀`; and the forms of `t(k) - E_0 - m₀` and
+`S(k) - r` differ by at most `η` times the latter. Then there are a number `m` and a Hermitian
+analytic representative `N` of `M`, covariant under the point group, such that for all real momenta
+the differences of `N - S` are controlled by `B`, and `N(k)` is `δ`-close to `S(k)`, where
+`δ ≥ |Q| ε`, and close relative to the energies `m` and `r` with the constant `η`. -/
 theorem IsLinkBasis.IsInfiniteBlochMatrix.exists_relative [Nonempty Q]
     (hM : hb.IsInfiniteBlochMatrix dir ori β a θ K g K' M)
     {ρ : Equiv.Perm (Fin D) → Equiv.Perm Q} {τ : Fin D → Equiv.Perm Q} {rev : Equiv.Perm Q}

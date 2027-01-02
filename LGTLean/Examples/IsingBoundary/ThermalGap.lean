@@ -8,17 +8,40 @@ import LGTLean.Examples.IsingCriticalFlux
 import LGTLean.Examples.IsingBoundary.Homogeneity
 
 /-!
-# An even gap from the thermal mean in the square-lattice Ising model
+# An even gap from the mean excitation energy at positive temperature
 
-The preliminary gap `d` may depend on the circumference. One first
-uses nonnegativity of the thermal trace of global spin reversal. A level
-other than the ground level closer than `d` must be odd. Combining the trace
-and the mean excitation energy shows that at most two levels lie in a
-specified smaller energy window.
+Let `V = (ℤ/L)²` be the periodic square (`Fin 2 → ZMod L`), with `2L²` bonds joining each `x` to
+`x + e₁` and `x + e₂`. A spin configuration is `U : V → ℤ₂`, with signs `Z_x(U) = sgn (U x) = ±1`.
+The transverse-field Ising Hamiltonian is `H = a ∑_{⟨x,y⟩} (1 − Z_x Z_y) + b ∑_x (1 − X_x)`, where
+`X_x` flips the spin at `x`, `a` is the bond coupling and `b` the transverse field. The library
+works with the real symmetric matrix `M = −H`, `LGT.Ising.periodicMatrix L a b` (by definition
+`twistedMatrix (fun _ ↦ 1) a b`), so the ground states of `H` are the eigenvectors of `M` for its
+largest eigenvalue. `HasEvenGap L a b d` means that `⟨f, M f⟩ ≤ (Λ − d) ‖f‖²` for every real
+function `f` that is even, i.e. invariant under the flip `Z2.flipAll` of all spins, and orthogonal
+to an eigenvector for the largest eigenvalue `Λ` of `M`.
 
-The polynomial preliminary gap holds for every nonnegative coupling.
-The exponentially accurate estimate on the mean energy is an explicit
-hypothesis.
+`HasMeanExcessLE L a b T ε` says that the thermal expectation of `H` at inverse temperature `T`
+exceeds the ground state energy by at most `ε`. Suppose that `ε` is exponentially small for `T` of
+the order of `L`, and that an even gap `d`, possibly small, is already known. Then the even gap is
+at least a fixed `g`: under `16 ε ≤ d e^{−Tg}` and `16 T ε ≤ e^{−Tg}` there are at most two levels
+with an excitation energy less than `g`, and the second one is odd, since the even levels lie at
+least `d` above the ground state and this level is closer. Here the thermal trace of the flip of all
+spins, which is nonnegative, excludes further odd levels.
+
+The initial gap `c b/L³⁸` is known for all `a ≥ 0` and `b > 0`. So a bound `C L² e^{−cL}` on the
+mean excitation energy at inverse temperature `L` implies an even gap at least `g` on all large
+squares, for each `g < c`. The bound on the mean excitation energy is a hypothesis.
+
+## Main definitions
+
+* `LGT.Ising.HasMeanExcessLE`: a bound on the mean excitation energy.
+
+## Main results
+
+* `LGT.Ising.HasEvenGap.isolate`: at most two levels below `g`.
+* `LGT.Ising.HasEvenGap.improve`: the improved even gap on one square.
+* `LGT.Ising.eventually_evenGap_of_meanExcess`, `LGT.Ising.eventually_evenGap_of_thermal`: a gap
+  uniform in `L`.
 -/
 
 open Matrix Finset Filter LGT.FieldResponse LGT.TraceSpectrum
@@ -32,15 +55,18 @@ open Z2
 local notation "ℤ₂" => Multiplicative (ZMod 2)
 variable {l : ℕ} [NeZero l] {a b d T ε g : ℝ}
 
-/-- Mean excitation energy at inverse temperature `T` bounded by `ε`.
-The parameter `a` is the coupling of neighbouring spins and `b` the flip rate. -/
+/-- At inverse temperature `T` the thermal expectation of the Hamiltonian `H = −M` exceeds its
+lowest eigenvalue by at most `ε`. Here `a` is the coupling of neighbouring spins and `b` the
+transverse field. -/
 def HasMeanExcessLE (l : ℕ) [NeZero l] (a b T ε : ℝ) : Prop :=
   let hM := isHermitian_twistedMatrix (l := l) (fun _ ↦ 1) a b
   ∀ i₀, (∀ i, hM.eigenvalues i ≤ hM.eigenvalues i₀) →
     meanExcess (periodicMatrix l a b) (hM.eigenvalues i₀) T ≤ ε
 
-/-- At most one odd level can accompany the even ground level in the
-smaller spectral window. No assumption on the parity of `l` is needed. -/
+/-- Let `b, d > 0` and `T, g, ε ≥ 0`, let the even gap be at least `d`, and let the mean excitation
+energy at inverse temperature `T` be at most `ε`. If `16 ε ≤ d e^{−Tg}` and `16 T ε ≤ e^{−Tg}`, then
+every level with an excitation energy less than `g` has an excitation energy less than `d` and at
+most `3 ε e^{Tg}`, and there are at most two such levels, including the ground state. -/
 theorem HasEvenGap.isolate (h : HasEvenGap l a b d) (hb : 0 < b)
     (hT : 0 ≤ T) (hg : 0 ≤ g) (hd : 0 < d) (he : 0 ≤ ε)
     (he₁ : 16 * ε ≤ d * Real.exp (-(T * g)))
@@ -70,7 +96,9 @@ theorem HasEvenGap.isolate (h : HasEvenGap l a b d) (hb : 0 < b)
   unfold permutationMean
   linarith
 
-/-- Upgrade a preliminary even gap to `g` by one thermal estimate. -/
+/-- Let `b, d > 0` and `T, g, ε ≥ 0`, let the even gap be at least `d`, and let the mean excitation
+energy at inverse temperature `T` be at most `ε`. If `16 ε ≤ d e^{−Tg}` and `16 T ε ≤ e^{−Tg}`, then
+the even gap is at least `g`. -/
 theorem HasEvenGap.improve (h : HasEvenGap l a b d) (hb : 0 < b)
     (hT : 0 ≤ T) (hg : 0 ≤ g) (hd : 0 < d) (he : 0 ≤ ε)
     (he₁ : 16 * ε ≤ d * Real.exp (-(T * g)))
@@ -92,9 +120,9 @@ theorem HasEvenGap.improve (h : HasEvenGap l a b d) (hb : 0 < b)
   have hsmall := (hiso i (by linarith)).1
   linarith
 
-/-- A polynomial preliminary gap and exponentially accurate thermal energy
-density on a time circle of length `L` imply a fixed even gap on all
-sufficiently large tori. Any positive rate smaller than `c` works. -/
+/-- Let `b, d, C > 0` and `0 < g < c`. For all sufficiently large `L`, if the even gap is at least
+`d/L^m` and the mean excitation energy at inverse temperature `L` is at most `C L² e^{−cL}`, then
+the even gap is at least `g`. -/
 theorem eventually_evenGap_of_meanExcess {C c : ℝ} (m : ℕ)
     (hb : 0 < b) (hd : 0 < d) (hC : 0 < C) (hg : 0 < g) (hgc : g < c) :
     ∀ᶠ L : ℕ in atTop, ∀ [NeZero L],
@@ -125,9 +153,9 @@ theorem eventually_evenGap_of_meanExcess {C c : ℝ} (m : ℕ)
     rw [lt_div_iff₀ (by positivity)] at h₂
     linarith
 
-/-- At every ferromagnetic coupling, control of the mean excitation
-energy at inverse temperature `L` alone suffices. The polynomial preliminary
-spacing follows from `Boundary.uniform_even`. -/
+/-- **An even gap from the mean energy.** Let `a ≥ 0`, `b, C > 0` and `0 < g < c`. For all
+sufficiently large `L`, if the mean excitation energy at inverse temperature `L` is at most
+`C L² e^{−cL}`, then the even gap is at least `g`. -/
 theorem eventually_evenGap_of_thermal {C c : ℝ} (ha : 0 ≤ a)
     (hb : 0 < b) (hC : 0 < C) (hg : 0 < g) (hgc : g < c) :
     ∀ᶠ L : ℕ in atTop, ∀ [NeZero L],

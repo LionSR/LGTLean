@@ -23,8 +23,6 @@ that the symmetries permute, and the hopping matrix in it is invariant and decay
 
 If the symmetries are translations, the plane waves reduce the Hamiltonian to a matrix for every
 momentum (`LGT.energy_planeWave`).
-
-The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open ManyBody LGT.FluxTail Filter Topology

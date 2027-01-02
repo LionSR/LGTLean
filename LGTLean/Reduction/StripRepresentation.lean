@@ -18,8 +18,6 @@ vector that the hops annihilate, with `N` particles at each of the first `k` ver
 the others, has an orthonormal basis of chains of diagrams, with nonnegative elements of the hops
 (`LGT.StripPaths.exists_family`). It is the basis of Gelfand and Tsetlin, for the diagrams that
 occur here; the Serre relations are not used.
-
-The statements mention no gauge theory; the file moves to QICLean.
 -/
 
 open Finset ManyBody

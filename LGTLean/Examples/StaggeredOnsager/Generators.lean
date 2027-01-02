@@ -9,16 +9,25 @@ import Mathlib.LinearAlgebra.Matrix.ConjTranspose
 import Mathlib.Logic.Equiv.Fin.Basic
 
 /-!
-# Hermitian generators of size `2ⁿ`
+# Anticommuting Hermitian matrices of size `2ⁿ`
 
-There are `2n + 1` anticommuting Hermitian involutions of size `2ⁿ`
-(`exists_generators`), built by the recursion `γ ↦ (σ_z ⊗ 1, σ_y ⊗ 1, σ_x ⊗ γ)`.
+There are `2n + 1` Hermitian matrices `γ_i` of size `2ⁿ` with `γ_i² = 1` and `γ_i γ_j = -γ_j γ_i`
+for `i ≠ j`. They are built by the recursion
+
+    γ ↦ (σ_z ⊗ 1, σ_y ⊗ 1, σ_x ⊗ γ)
+
+with the Pauli matrices, starting from the matrix `1` of size one.
+
+## Main results
+
+* `LGT.StaggeredOnsager.exists_generators`.
 -/
 
 open Finset Matrix
 
 namespace LGT.StaggeredOnsager
 
+/-- For every `n` there are `2n + 1` pairwise anticommuting Hermitian involutions of size `2ⁿ`. -/
 lemma exists_generators (n : ℕ) :
     ∃ e : Fin (2 * n + 1) → Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) ℂ,
       IsClifford e ∧ ∀ i, star (e i) = e i := by

@@ -17,8 +17,6 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 * Let every state `a` of a site have a height `f a`, and let `Σ_a z^{f a} ≤ Z`, `0 < z ≤ 1`. The
   number of the configurations on at most `m` sites of total height at most `H` is at most
   `Z^m / z^H` (`ManyBody.card_height_le`).
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open Finset

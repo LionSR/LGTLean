@@ -19,8 +19,6 @@ set `Q` of sites of `S` let `O_Q` be the part of `O` that changes the parity exa
   `|Q|`, and **the product of `O_Q` with the parities of the sites outside `S` that come after an
   odd number of sites of `Q` is an operator on the tensor factors of `S`**
   (`LGT.ProductVacuum.signOp_mul_parityPart_mem`): the strings of `O_Q` are this product.
-
-The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open ManyBody

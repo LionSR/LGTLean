@@ -23,8 +23,6 @@ intertwines the two: `τ'_t ∘ α = α ∘ τ_t`.
 Potentials with a finite norm are an example; see
 `LGTLean.Net.LocalSchriefferWolff.InfiniteDynamics`.
 
-This file mentions no gauge theory and belongs in QICLean.
-
 ## Main definitions
 
 * `ManyBody.HasDynamics`, `ManyBody.HasDynamics.dynamics`.

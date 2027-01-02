@@ -14,16 +14,26 @@ import Mathlib.Tactic.Ring
 /-!
 # A discrete maximum principle with exponential decay
 
-If `2 λ u_n ≤ u_{n+1} + u_{n-1} + η` for `0 < n < M`, `λ > 1`, `u_0 ≤ 0` and `u_M ≤ B`, then
-`u_n ≤ η / (2 (λ - 1)) + B λ^n / λ^M` for `n ≤ M`.
+Let `λ > 1`, `η, B ≥ 0`, and let real numbers `u_0, …, u_M` satisfy `u_0 ≤ 0`, `u_M ≤ B` and
 
-The module mentions no gauge theory; it moves to QICLean when its interface is settled.
+    2 λ u_n ≤ u_{n+1} + u_{n-1} + η    for 0 < n < M.
+
+Then `u_n ≤ η / (2 (λ - 1)) + B λ^n / λ^M` for `n ≤ M`.
+
+The right side `v_n` satisfies the reversed inequality `2 λ v_n ≥ v_{n+1} + v_{n-1} + η`, because
+`2 λ² ≥ λ² + 1`. At a positive maximum of `u_n - v_n` the two inequalities contradict each other.
+
+## Main results
+
+* `LGT.OneLink.le_of_two_mul_le`.
 -/
 
 open Finset
 
 namespace LGT.OneLink
 
+/-- Let `λ > 1`, `η, B ≥ 0`, `u_0 ≤ 0`, `u_M ≤ B`, and `2 λ u_n ≤ u_{n+1} + u_{n-1} + η` for
+`0 < n < M`. Then `u_n ≤ η / (2 (λ - 1)) + B λ^n / λ^M` for all `n ≤ M`. -/
 theorem le_of_two_mul_le {u : ℕ → ℝ} {lam η B : ℝ} {M : ℕ} (hl : 1 < lam) (hη : 0 ≤ η) (hB : 0 ≤ B)
     (h0 : u 0 ≤ 0) (hM : u M ≤ B)
     (h : ∀ n, n + 1 < M → 2 * lam * u (n + 1) ≤ u (n + 2) + u n + η) {n : ℕ} (hn : n ≤ M) :

@@ -6,17 +6,31 @@ Authors: LGTLean contributors
 import LGTLean.Examples.QuarkWall.WallArc
 
 /-!
-# Which fixed observation sites suffice to locate a quark wall?
+# The sets of vertices whose occupations determine the position of a wall
 
-Install number detectors on a fixed set of sites. For each candidate bond,
-a separate yes/no test may use at most two installed detectors. Such tests
-identify the localized basis vectors with error below one half exactly
-when the installed sites cover all free bonds.
+On a ring let `σ` map a free vertex (one with `s v = false`) to the next one, and let `φ_i` be an
+orthonormal family of states in which the free vertices are alternately full and empty except at
+the wall `(i, σ i)`, whose ends are both full or both empty, with small errors `δ₁`, `δ₂` in the
+occupation numbers, `δ₁ + δ₂/2 < 1/2` (`IsWallShape`, `IsNumberProfile`).
 
-The necessity is local. Moving the defect two bonds changes the ideal
-number table only at the two intervening sites. For sufficiency, one
-can skip an unobserved endpoint and use the next site instead. The known
-charge of the defect distinguishes the two bonds in that gap.
+Let the numbers of fermions be measurable only at the vertices of a fixed set `S`. The property
+`HasWallReadout φ S` says that for every position `i` there is a yes or no question on the numbers
+at at most two vertices of `S`, which is answered positively with probability greater than one
+half in the state `φ_i` and less than one half in every other `φ_j`. We prove that it holds if and
+only if `S` contains at least one end of every bond `(x, σ x)` of free vertices.
+
+Necessity: moving the wall by two bonds changes the occupation numbers only at the two vertices
+`σ i` and `σ² i`, so that one of them has to be in `S`. Sufficiency: if an end of the wall is not
+in `S`, take the next vertex instead. It is known whether the wall is full or empty, and this
+distinguishes the two bonds in question.
+
+## Main definitions
+
+* `LGT.YangMills.MatterSites.HasWallReadout`: the property above.
+
+## Main results
+
+* `LGT.YangMills.MatterSites.IsWallShape.readout_iff`: the characterization of the sets `S`.
 -/
 
 open ManyBody Finset LGT.FluxTail
@@ -33,8 +47,8 @@ private theorem defect_ne (hN : 0 < N) (b : Bool) :
     (if b then N else 0) + (if b then N else 0) ≠ N := by
   split <;> omega
 
-/-- Two walls two bonds apart agree at every site except possibly the
-two between their bond starts. Both signs of the wall obey this rule. -/
+/-- The occupation numbers with the wall at `i` and at `σ² i` are equal except at the vertices
+`σ i` and `σ² i`. -/
 theorem IsWallShape.agree_off_pair (h : IsWallShape N s σ b c) (hN : 0 < N)
     (hs : ∀ x, s (σ x) = s x) (hm : ∀ x, s x = false → σ x ≠ x)
     (ht : ∀ x y, s x = false → s y = false → ∃ k : ℕ, σ^[k] x = y)
@@ -78,8 +92,9 @@ theorem IsWallShape.agree_off_pair (h : IsWallShape N s σ b c) (hN : 0 < N)
         have h₅ := ih hx hn' hk
         omega
 
-/-- For each proposed position, agreement on at most two selected sites
-already forces equality of the two wall positions. -/
+/-- Let `S` contain an end of every bond `(x, σ x)` of free vertices. For every position `i` there
+is a set of at most two vertices of `S` such that only the wall at `i` has the occupation numbers
+of `c i` on this set. -/
 theorem IsWallShape.isolate_pair (h : IsWallShape N s σ b c) (hN : 0 < N)
     (hs : ∀ x, s (σ x) = s x) (hm : ∀ x, s x = false → σ x ≠ x)
     {S : Finset V} (hS : ∀ x, s x = false → x ∈ S ∨ σ x ∈ S)
@@ -132,9 +147,9 @@ theorem IsWallShape.isolate_pair (h : IsWallShape N s σ b c) (hN : 0 < N)
 variable [Fintype V] [DecidableEq V] {E κ n : Type*} [Fintype n] {δ₁ δ₂ : ℝ}
   {Ψ φ : {v // s v = false} → ConfigL2 (E ⊕ V) (κ × Finset n)}
 
-/-- Each wall label has a test of at most two number counts from `S`,
-chosen independently of the state. The test accepts its own localized
-state with probability above one half and all others below one half. -/
+/-- For every position `i` there is a condition on the numbers of fermions at at most two vertices
+of `S` which holds with probability greater than one half in the state `φ_i` and less than one
+half in every other state of the family. -/
 def HasWallReadout (φ : {v // s v = false} → ConfigL2 (E ⊕ V) (κ × Finset n))
     (S : Finset V) : Prop :=
   ∀ i, ∃ T ⊆ S, T.card ≤ 2 ∧ ∃ P : (V → ℕ) → Prop,
@@ -173,8 +188,10 @@ private theorem test_iff {ι : Type*} [Fintype ι] [DecidableEq ι] {c : ι → 
   · refine ⟨fun hp ↦ ?_, fun h' ↦ (hij h').elim⟩
     norm_num [hp, hij] at hlt
 
-/-- The readout condition on the actual band is exactly the vertex cover
-condition on the free sublattice. -/
+/-- Let `φ` have the occupation numbers of a wall with errors `δ₁ ≥ 0`, `δ₂`, `δ₁ + δ₂/2 < 1/2`,
+on a ring whose free vertices are permuted transitively by `σ` without fixed point. Then
+`HasWallReadout φ S` holds if and only if `S` contains an end of every bond `(x, σ x)` of free
+vertices. -/
 theorem IsWallShape.readout_iff (h : IsWallShape (Fintype.card n) s σ b c)
     (hn : 0 < Fintype.card n) (hs : ∀ x, s (σ x) = s x)
     (hm : ∀ x, s x = false → σ x ≠ x)

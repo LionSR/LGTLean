@@ -37,8 +37,6 @@ Statements on `T` are in terms of its graph: `(x, y) ∈ T.graph` says that `x` 
 `T x = y`. A bounded operator is the case of the full domain, where the derivation is
 `ManyBody.innerDerivation` (`ManyBody.operatorDerivation_toPMap`).
 
-The file states no gauge theory and belongs in QICLean.
-
 Source: Bravyi, DiVincenzo and Loss, Ann. Phys. 326 (2011) 2793, arXiv:1105.0675,
 `longSWpaper_v5.tex`, lines 768–1090, for finite matrices. The extension to unbounded `H₀` is not
 in the source.

@@ -15,8 +15,6 @@ than four edges, the graph has a set `X` of vertices with a cut of four edges th
 ends of exactly one of the two pairs. Two such sets for different pairings contradict the
 submodularity of the number of edges in a cut.
 
-The file mentions no gauge theory and is to be moved to QICLean.
-
 ## Main results
 
 * `ManyBody.EulerianState.exists_admissible`.

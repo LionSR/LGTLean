@@ -47,8 +47,6 @@ most `ε ‖x‖` if
 Hamiltonian; the total error is their sum by the triangle inequality, and further errors, such as
 the violation of a conservation law, are added in the same way.
 
-These statements mention no gauge theory and belong in QICLean.
-
 *Unbounded diagonal terms.* No boundedness of the `D_i` is assumed, not even within the cutoff. The
 estimate is first proved for bounded ones
 (`ManyBody.ChargeTerms.norm_sub_formula_pow_le_of_bounded`), then for the `D_i` clipped to

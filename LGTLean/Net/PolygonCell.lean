@@ -34,8 +34,6 @@ of the edges outside of the matching and different at the ends of its edges; onl
 contained in the given one remain. For a single edge the spinors are chosen differently. The proof
 allows some coincidences of the outer sites, which `LGTLean/Net/ValenceBondCubic.lean` uses.
 
-The file mentions no gauge theory and is to be moved to QICLean.
-
 ## Main results
 
 * `ManyBody.PolygonCell.eq_zero_of_sum_eq_zero`: the independence for amplitudes.

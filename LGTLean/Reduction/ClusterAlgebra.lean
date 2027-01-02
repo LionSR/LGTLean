@@ -26,8 +26,6 @@ with `s(0) = 0`; `s(l)` is the connected part of the amplitude of `l`. A functio
 configurations that is additive over the excitations acts on the algebra by a derivation
 (`LGT.ClusterAlgebra.weight`), so that `w exp s = (w s) ⋆ exp s`.
 
-The statements mention no gauge theory; the file moves to QICLean.
-
 ## Main definitions
 
 * `LGT.excited`, `LGT.restrict` — the excited sites and the restriction of a configuration.

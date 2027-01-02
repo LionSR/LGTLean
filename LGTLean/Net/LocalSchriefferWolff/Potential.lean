@@ -64,8 +64,6 @@ relation, potentials supported on connected regions are preserved by the commuta
 there is such a `C`. The bounds are proved for `NormLE`. The corollaries for `localNorm` need finite
 norms; on a finite set of sites this hypothesis is filled in automatically.
 
-This file mentions no gauge theory and belongs in QICLean.
-
 Source: Abanin, De Roeck, Ho and Huveneers, arXiv:1509.05386
 (`slowheating_nonperturbative_submitted.tex`), §"Locality and potentials", lines 656–673, for a
 finite system and `u = 1`. The commutator bound is implicit there; the source expands all orders at

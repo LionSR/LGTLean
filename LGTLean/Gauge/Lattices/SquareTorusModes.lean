@@ -9,11 +9,24 @@ import LGTLean.Net.InfraredMoments
 /-!
 # Real Fourier modes of the square torus
 
-To test a real quadratic form at momentum `k`, sum its values on the two
-real components of `wave k`. This convention works also at `k = -k`,
-where one component vanishes. It gives the same normalization for the
-spectral moments at all momenta, as needed in Section 1 of
+For a momentum `k ∈ (ℤ/L)²` let `mode k r x` be the real part (`r = false`) or the imaginary part
+(`r = true`) of the character `wave k x = e^{2πi k·x/L}`. Both are eigenfunctions of minus the
+lattice Laplacian with the eigenvalue `symbol k = 4 - 2 cos(2π k₁/L) - 2 cos(2π k₂/L)`. Sums over
+both components have the same normalization for all `k`, also for `k = -k`, where the imaginary part
+vanishes: `∑_r ∑_x (mode k r x)² = L²`, and `∑_k ∑_r (∑_x mode k r x f x)² = L² ∑_x (f x)²`.
+
+The last theorem is a lower bound for the zero mode: if nonnegative numbers `X k`, `Y k` have the
+sum `L⁴`, `X k Y k ≥ M²`, and `a symbol(k) (X k)² ≤ b L² M`, with `b > 0`, `2b ≤ 5a` and `L ≥ 50000`
+even, then `X 0 ≥ L⁴ / 3000`. It is used for the spectral moments in Section 1 of
 `docs/conjectures/z2_phase_diagram.md`.
+
+## Main definitions
+
+* `LGT.SquareTorus.mode`.
+
+## Main results
+
+* `LGT.SquareTorus.sum_mode_transform_sq`, `LGT.SquareTorus.zero_mode_lower_bound`.
 -/
 
 open Finset
@@ -25,19 +38,21 @@ namespace LGT.SquareTorus
 
 variable {L : ℕ} [NeZero L]
 
-/-- The two real components of the unnormalized character `wave k`. -/
+/-- The real part (`r = false`) or the imaginary part (`r = true`) of the character `wave k`. -/
 def mode (k : ZMod L × ZMod L) (r : Bool) (x : ZMod L × ZMod L) : ℝ :=
   if r then (wave k x).im else (wave k x).re
 
 @[simp] theorem mode_zero (r : Bool) (x : ZMod L × ZMod L) :
     mode 0 r x = if r then 0 else 1 := by simp [mode, wave]
 
+/-- Both components are eigenfunctions of minus the Laplacian with the eigenvalue `symbol k`. -/
 theorem neg_laplacian_mode (k : ZMod L × ZMod L) (r : Bool) (x : ZMod L × ZMod L) :
     -laplacian (mode k r) x = symbol k * mode k r x := by
   cases r
   · simpa [mode, laplacian] using congrArg Complex.re (neg_laplacian_wave k x)
   · simpa [mode, laplacian] using congrArg Complex.im (neg_laplacian_wave k x)
 
+/-- `∑_r mode k r x · mode k r y = Re wave k (x - y)`. -/
 theorem sum_mode_mul (k x y : ZMod L × ZMod L) :
     ∑ r, mode k r x * mode k r y = (wave k (x - y)).re := by
   have hn : wave k (-y) = conj (wave k y) := by
@@ -56,14 +71,15 @@ theorem sum_sum_mode_sq (k : ZMod L × ZMod L) :
   simp only [sum_mode_sq, sum_const, card_univ, Fintype.card_prod, ZMod.card]
   simp [sq]
 
-/-- Rayleigh's identity for each real Fourier mode. -/
+/-- The sum over the links of the squared differences of a mode is `symbol k` times the sum over the
+vertices of its squares. -/
 theorem sum_coulombField_mode_sq (k : ZMod L × ZMod L) (r : Bool) :
     ∑ e, coulombField (mode k r) e ^ 2 = symbol k * ∑ x, mode k r x ^ 2 := by
   simp only [sq, sum_coulombField_mul, divergence_coulombField, neg_laplacian_mode]
   rw [mul_sum]
   exact sum_congr rfl fun x _ ↦ mul_left_comm _ _ _
 
-/-- Parseval for the two real components together. -/
+/-- Parseval's identity: `∑_k ∑_r (∑_x mode k r x · f x)² = L² ∑_x (f x)²`. -/
 theorem sum_mode_transform_sq (f : ZMod L × ZMod L → ℝ) :
     ∑ k, ∑ r, (∑ x, mode k r x * f x) ^ 2 = (L : ℝ) ^ 2 * ∑ x, f x ^ 2 := by
   have hp : ∀ x y, ∑ k : ZMod L × ZMod L, ∑ r, mode k r x * mode k r y =
@@ -85,10 +101,10 @@ theorem sum_mode_transform_sq (f : ZMod L × ZMod L → ℝ) :
     rw [← sum_mul, Fintype.sum_prod_type, hp]
   simp only [h, ite_mul, zero_mul, sum_ite_eq, mem_univ, ite_true, sq]
 
-/-- A sufficient condition for order from two spectral moments.
-Both `X` and `Y` are normalized to sum to the square of the volume. In the
-Ising application, `M` is the transverse magnetization summed over all sites.
-The constant `1/3000` is uniform in the indicated range of couplings. -/
+/-- **A lower bound for the zero mode from two spectral moments.** Let `X k, Y k ≥ 0` have the sum
+`(L²)²` over the momenta, and let `X k · Y k ≥ M²` and `a (frequency k · X k)² ≤ b L² M`, where
+`frequency k = √(symbol k)`, `b > 0` and `2b ≤ 5a`. If `L ≥ 50000` is even, then `X 0 ≥ L⁴ / 3000`.
+In the application to the Ising model `M` is the transverse magnetization summed over all sites. -/
 theorem zero_mode_lower_bound (he : Even L) (hL : 50000 ≤ L)
     {X Y : ZMod L × ZMod L → ℝ} {a b M : ℝ} (hb : 0 < b) (hba : 2 * b ≤ 5 * a)
     (hX : ∀ i, 0 ≤ X i) (hY : ∀ i, 0 ≤ Y i) (hXsum : ∑ i, X i = ((L : ℝ) ^ 2) ^ 2)

@@ -6,14 +6,35 @@ Authors: LGTLean contributors
 import LGTLean.Net.SpectralFlow.ForwardTail
 
 /-!
-# Localization in two transverse cones
+# Localizing transported observables in cones
 
-Near the crossing keep a whole ball. Further away the allowed width
-grows linearly with distance from the intersection. Summing the error
-now costs one fixed weight mass, irrespective of the lengths of the
-operators.
+`g : Geometry V D m` is a pseudodistance `g.dist` with natural values on the finite set `V` of
+sites, such that every closed ball of radius `r` has at most `D (1 + r) ^ m` points. Let `ρ : V → ℕ`
+be a function, for instance the distance to the support of an operator, and `o ∈ V`. The cone at `o`
+with radius `r` is
 
-This belongs with spectral flow in QICLean once the local net interface settles.
+    cone o ρ r = {x | dist o x ≤ r} ∪ {x | 2 ρ x < dist o x}.
+
+It contains a full ball at its tip, and far from `o` its width grows linearly in the distance to
+`o`. If `dist o x ≤ ρ x + σ x` for all `x`, as for two lines crossing at `o`, then the cones of `ρ`
+and `σ` intersect only in the ball of radius `r` about `o`.
+
+Outside the cone `ρ x ≥ dist o x / 2`. Hence the sum of the weight `exp (-a ρ ^ α)` over the
+complement of the cone is bounded independently of the number of sites and decays in `r`. It follows
+that a contraction `A` with the two tails of `HasTwoTails` is approximated by a contraction
+supported in the cone with an error at most `C exp (-(κ / 8) r ^ (1 / 2))`, where
+`κ = rateBase s D m M` and `C = coneAmplitude s D m M`. Neither constant depends on the filter index
+`p`, and no assumption is made on the size of the zero set of `ρ`.
+
+## Main definitions
+
+* `ManyBody.SpectralFlow.Geometry.cone`: the cone.
+* `ManyBody.SpectralFlow.coneAmplitude`: the constant `C`.
+
+## Main results
+
+* `ManyBody.SpectralFlow.Geometry.cone_inter_subset`: the intersection of two cones.
+* `ManyBody.SpectralFlow.HasTwoTails.cone`: approximation by operators supported in a cone.
 -/
 
 open Finset Matrix SpectralFilter
@@ -31,10 +52,13 @@ variable {V : Type*} [Fintype V] [DecidableEq V] {X : V → Type*}
 
 namespace Geometry
 
-/-- A cone around the zero set of `ρ`, with a full ball at its tip. -/
+/-- The set of the points at distance at most `r` from `o`, together with the points `x` such that
+`2 ρ x < dist o x`. -/
 def cone (g : Geometry V D m) (o : V) (ρ : V → ℕ) (r : ℕ) : Finset V :=
   g.ball o r ∪ univ.filter fun x ↦ 2 * ρ x < g.dist o x
 
+/-- If `dist o x ≤ ρ x + σ x` for all `x`, the cones of `ρ` and `σ` at `o` intersect only in the
+ball of radius `r` about `o`. -/
 theorem cone_inter_subset (g : Geometry V D m) {o : V} {σ : V → ℕ}
     (h : ∀ x, g.dist o x ≤ ρ x + σ x) (r : ℕ) :
     g.cone o ρ r ∩ g.cone o σ r ⊆ g.ball o r := by
@@ -45,6 +69,9 @@ theorem cone_inter_subset (g : Geometry V D m) {o : V} {σ : V → ℕ}
   have := h x
   omega
 
+/-- For `a > 0` and `0 < α ≤ 1`, the sum of `exp (-a ρ ^ α)` over the points outside the cone is at
+most `weightMass D m (a / 4) α * exp (-(a / 4) r ^ α)`, where `weightMass` is a convergent sum
+independent of the number of points. -/
 theorem sum_outside_cone (g : Geometry V D m) (hD : 0 ≤ D) (ha : 0 < a)
     (hα : 0 < α) (hα' : α ≤ 1) (o : V) (ρ : V → ℕ) (r : ℕ) :
     ∑ y ∈ (g.cone o ρ r)ᶜ, weight ρ a α y ≤
@@ -69,7 +96,8 @@ theorem sum_outside_cone (g : Geometry V D m) (hD : 0 ≤ D) (ha : 0 < a)
 
 end Geometry
 
-/-- Constants depending only on the geometry, spectral gap and coupling bound. -/
+/-- The prefactor in the error of the approximation on a cone. It depends only on the growth
+constants `D`, `m`, the bandwidth `s` and the bound `M` on the terms. -/
 def coneAmplitude (s D : ℝ) (m : ℕ) (M : ℝ) : ℝ :=
   Real.exp (2 * coarseStrength s D m M) * 2 *
     weightMass D m (rateBase s D m M / 8) (kernelExponent 1)
@@ -78,6 +106,9 @@ theorem coneAmplitude_nonneg (s : ℝ) (hD : 0 ≤ D) (m : ℕ) (M : ℝ) :
     0 ≤ coneAmplitude s D m M :=
   mul_nonneg (by positivity) (mul_nonneg hD (tsum_nonneg fun _ ↦ by positivity))
 
+/-- Let `A` have the two tails of `HasTwoTails` in `ρ`. For every `o` and `r` there is a contraction
+`Y` supported in the cone of `ρ` at `o` with radius `r` such that
+`‖A - Y‖ ≤ coneAmplitude s D m M * exp (-(κ / 8) r ^ (1 / 2))`, `κ = rateBase s D m M`. -/
 theorem HasTwoTails.cone (h : HasTwoTails X ρ p s D m M A)
     (g : Geometry V D m) (hs : 0 < s) (hD : 0 ≤ D) (hM : 0 ≤ M) (o : V) (r : ℕ) :
     ∃ Y ∈ supportedOperators X (g.cone o ρ r), ‖Y‖ ≤ 1 ∧

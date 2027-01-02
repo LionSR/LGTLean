@@ -25,8 +25,7 @@ between the spectral projections of `β` and `F` (`LGTLean.Net.SchriefferWolff.D
 
 No condition is put on `T` beyond these. For `T` bounded,
 `LGTLean.Net.SchriefferWolff.FoldyWouthuysen` gives `S` in closed form. The statements and proofs
-are not taken from a source. The file mentions no gauge theory; it belongs in QICLean, beside the
-Schrieffer–Wolff transformation.
+are not taken from a source.
 
 ## Main results
 

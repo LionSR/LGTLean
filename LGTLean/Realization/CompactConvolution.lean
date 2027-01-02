@@ -36,8 +36,6 @@ with `ψ(y⁻¹) = conj ψ(y)`, so `f` is orthogonal to all continuous functions
 No countability or separability is assumed: the Haar measure of a compact group is regular, and
 Fubini's theorem is used for continuous functions only.
 
-This file mentions no gauge theory; it belongs in QICLean or Mathlib.
-
 ## Main definitions
 
 * `LGT.CompactGroup.innerMap` — the operator `f ↦ (x ↦ ⟨Φ x, f⟩)` of a continuous family of vectors.

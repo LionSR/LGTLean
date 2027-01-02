@@ -29,9 +29,6 @@ following.
   unitary operators (`Unitary.linearIsometryEquiv`). They commute
   (`LGT.CompactGroup.leftRegular_rightRegular`).
 
-This file mentions no gauge theory; it belongs in QICLean or Mathlib and moves to QICLean with the
-Peter–Weyl theorem of `LGTLean/Realization/CompactPeterWeyl.lean`.
-
 ## Main definitions
 
 * `LGT.CompactGroup.leftTranslate`, `LGT.CompactGroup.rightTranslate` — the translations of

@@ -21,8 +21,6 @@ and `Qⱼ` are invariant under the `i`-th algebra for `i ≠ j`, then
 Hamiltonians, each compared with its unperturbed one, has the unperturbed dimension, whatever the
 number of terms.
 
-The file states no gauge theory and belongs in QICLean.
-
 ## Main definitions
 
 * `LGT.spectralSubspace` — the span of the eigenvectors with eigenvalue in a set.

@@ -22,8 +22,7 @@ weak operator topology. If `Θ_B S = S Θ_A` then `e^{Θ_B} S = S e^{Θ_A}`, and
 the ancilla to `|v⟩` and leaves the system evolved.
 
 The finite-dimensional statements over an arbitrary commutative ring, for matrices, are those of
-`LGTLean.Reduction.Digital.Stator`, and are what the lattice constructions use. Nothing here
-mentions a gauge theory, and this module moves to QICLean with that one.
+`LGTLean.Reduction.Digital.Stator`, and are what the lattice constructions use.
 
 Source: Zohar, Farace, Reznik and Cirac, arXiv:1607.08121, `DigSimLong_Final.tex`, section
 "Stators", lines 455–499. The relation `H' S = S H` with `H'` Hermitian (line 479) is used

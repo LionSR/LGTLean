@@ -8,13 +8,28 @@ import LGTLean.Examples.CompactQEDColumnSpectrum
 import LGTLean.Examples.StrongCouplingU1Spectrum
 
 /-!
-# An energy per unit of winding, uniform in the aspect ratio
+# The energy of an electric flux around the torus in compact QED at strong coupling
 
-For the untruncated Hamiltonian of arXiv:1503.02312v2, line 726, at
-`g⁴ > 48 exp(1)`, every unit of horizontal winding costs at least
-`M (g²/2 - 4 exp(1)/g²)`. We retain the winding along with the divergence
-when applying the strong coupling estimate. The same constant per link
-bounds the first gap in the neutral sector from below.
+Let `H` be the untruncated Hamiltonian of compact QED, arXiv:1503.02312v2, line 726, on an `M × N`
+torus: `(g²/2) ∑_e l_e²` on the integer fluxes `l` of the links, plus the shifts of `l` by the
+plaquette boundaries with the coefficient `-1/(2 g²)`. Put `δ = g²/2 - 4 e / g²`, `e = exp 1`,
+which is positive for `g⁴ > 8 e`.
+
+Let `windingCost M N g r` be the least energy of the states without charges and with the flux `-r`
+around the torus in the horizontal direction, minus the ground-state energy. For `g⁴ > 48 e`
+
+    windingCost M N g r ≥ M δ |r|,
+
+an energy per unit length independent of `M` and `N`.
+
+As a consequence, in the presence of static charges `u(x) - u(x - 1)` on all sites of the columns
+`x`, with `g² |∑_x u(x)| < M δ`, the Hamiltonian has a unique ground state and a gap of at least
+`min (δ, M δ - g² |∑_x u(x)|)`. The number of charges can be proportional to the volume.
+
+## Main results
+
+* `LGT.CompactQED.windingCost_strong`: the bound of the winding cost.
+* `LGT.CompactQED.isGappedOperator_columns`: the gap with charges.
 -/
 
 open Finset
@@ -62,8 +77,8 @@ private theorem winding_length {l : TorusLink M N → ℤ} {r : ℤ}
   exact sum_le_sum fun x _ ↦ (hx x).trans (sum_le_sum fun y _ ↦ Nat.le_add_left _ _)
 
 variable (M N) in
-/-- The horizontal winding has a positive energy per unit length at
-strong coupling, independent of both side lengths. -/
+/-- For `g⁴ > 48 e` the least energy with horizontal flux `-r` around the `M × N` torus exceeds the
+ground-state energy by at least `M (g²/2 - 4 e / g²) |r|`, `e = exp 1`. -/
 theorem windingCost_strong (hg : g ≠ 0)
     (hs : 48 * Real.exp 1 < g ^ 4) (r : ℤ) :
     (M : ℝ) * (g ^ 2 / 2 - 4 * Real.exp 1 / g ^ 2) * |(r : ℝ)| ≤
@@ -138,9 +153,10 @@ private theorem neutral_gap (hg : g ≠ 0) (hs : 48 * Real.exp 1 < g ^ 4) :
   push_cast at h
   rwa [mul_one, show 2 * Real.exp 1 * 2 = 4 * Real.exp 1 by ring] at h
 
-/-- A gap in a column charge sector of the self-adjoint Hamiltonian.
-The condition involves only the sum of the column field. It allows
-a number of unit charges proportional to the volume. -/
+/-- Let `g⁴ > 48 e`, `δ = g²/2 - 4 e / g²`, and let `g² |∑_x u(x)| < M δ`. In the sector with the
+charges `u(x) - u(x - 1)` at all sites of the column `x`, the self-adjoint Hamiltonian has a simple
+lowest eigenvalue, and the rest of its spectrum is higher by at least
+`min (δ, M δ - g² |∑_x u(x)|)`. -/
 theorem isGappedOperator_columns (hg : g ≠ 0) (hs : 48 * Real.exp 1 < g ^ 4)
     (u : ZMod M → ℤ)
     (hu : g ^ 2 * |∑ i, (u i : ℝ)| < M * (g ^ 2 / 2 - 4 * Real.exp 1 / g ^ 2)) :

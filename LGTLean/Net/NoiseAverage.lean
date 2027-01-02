@@ -32,8 +32,6 @@ with `-i κ² Σ G²` for the coupling `√(2κ) Σ ξ G` of line 995. No normal
 independent of `κ` gives this (`ManyBody.noise_rate_ne_sq`). See
 `docs/paper-gaps/qtflag19_noise_rate.tex`.
 
-This file mentions no gauge theory and belongs in QICLean.
-
 ## Main definitions
 
 * `ManyBody.noiseLaw` — the law of the integrated noises.

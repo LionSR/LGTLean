@@ -32,9 +32,6 @@ the sector of charge zero. This gives the main result, `LGT.IsWeaklyCoupled.add_
 with Euler's number `e` and the number `|l|` of excited sites. No constant depends on the number of
 sites or on the set of labels.
 
-The statements mention no gauge theory; the file moves to QICLean with
-`LGTLean/Reduction/ClusterEquation.lean`.
-
 ## Main definitions
 
 * `LGT.IsWeaklyCoupled`.

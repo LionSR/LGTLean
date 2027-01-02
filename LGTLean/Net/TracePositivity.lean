@@ -20,8 +20,6 @@ measurable set `S`, then `Tr A = ∑_k w_k ⟨χ_k, ψ_k⟩ ≥ 0`
 the functions that are constant on the sets. `Tr (P A) = ∑_i ⟨1_i, A 1_i⟩ / ρ(S_i) ≥ 0`. For any
 finite number of the vectors `ψ_k` there is a partition with `P ψ_k` close to `ψ_k`, since the
 simple functions are dense, and the other terms are small.
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open MeasureTheory

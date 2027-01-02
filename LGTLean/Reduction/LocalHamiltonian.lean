@@ -38,8 +38,6 @@ field. It enters only through the initial bound of the entropy of a rectangle.
 * `LGT.LocalCutoff.IsPlanarHamiltonian.finite_height_le` — finitely many states below a height.
 * `LGT.LocalCutoff.IsPlanarHamiltonian.log_card_states_le` — the logarithm of their number is at
   most `log Z + β c (1 + M)^a`.
-
-The statements mention no gauge theory; the file moves to QICLean with `LGT.FluxTail`.
 -/
 
 open ManyBody Filter

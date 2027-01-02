@@ -7,15 +7,25 @@ import LGTLean.Net.Krylov.BandKernel
 import Mathlib.LinearAlgebra.Matrix.DotProduct
 
 /-!
-# One normalized kernel vector from a small linear system
+# A normalized kernel vector of a band matrix
 
-Augment the residual by a single row, the value of a linear
-functional on the extended seeds. If that functional distinguishes
-kernel vectors, the normal matrix is invertible at *every* shift
-where the hypothesis holds, including eigenvalues. Only the
-`w × w` system is inverted.
+Let `M` be an `n × n` matrix over a field `K`, of bandwidth `w` and with invertible outermost upper
+diagonal (`IsBand w M d`), and `f` a linear functional on `K^n` that vanishes on no nonzero vector
+of `ker M`. In particular the kernel has dimension at most one. If it is not zero, the unique
+`v ∈ ker M` with `f v = 1` is found as follows.
 
-This can move to QICLean with the band solver once its interface settles.
+A vector of the kernel is `extend h M d z`, with `z` its first `w` coordinates, and it is in the
+kernel when `shoot h M d *ᵥ z = 0`. Add to this `w × w` system the single equation
+`f (extend h M d z) = 1`. This gives a `(w + 1) × w` matrix `A` (`augmented`) with trivial kernel,
+so `Aᴴ A` is invertible, and `z = (Aᴴ A)⁻¹ Aᴴ (0, …, 0, 1)`. Only a matrix of order `w` is
+inverted. The field carries a star operation for which `Aᴴ A` has the kernel of `A`, for instance
+`ℝ` or `ℂ`.
+
+## Main results
+
+* `ManyBody.Band.IsBand.normalize`: `f v • normalized h M d f = v` for every `v` in the kernel.
+* `ManyBody.Band.IsBand.normalized_spec`: if the kernel is nonzero, `normalized h M d f` lies in it
+  and `f` takes the value one there.
 -/
 
 open Matrix Finset
@@ -28,7 +38,8 @@ variable {K : Type*} [Field K] {n m w : ℕ} (h : n = m + w)
   (M : Matrix (Fin n) (Fin n) K) (d : Fin n → Fin n → K)
   (f : (Fin n → K) →ₗ[K] K)
 
-/-- The last row fixes the normalization, not an extra boundary condition. -/
+/-- The `(w + 1) × w` matrix of `z ↦ (shoot h M d *ᵥ z, f (extend h M d z))`: the residuals of the
+last `w` equations and the value of `f`. -/
 def augmented : Matrix (Fin w ⊕ Unit) (Fin w) K := LinearMap.toMatrix' {
   toFun := fun z ↦ Sum.elim (shoot h M d *ᵥ z) (fun _ ↦ f (extendLin h M d z))
   map_add' := by
@@ -46,13 +57,15 @@ theorem augmented_apply (z : Fin w → K) :
   rw [augmented, LinearMap.toMatrix'_mulVec]
   rfl
 
-/-- Target of the augmented equations. -/
+/-- The right-hand side `(0, …, 0, 1)` of the augmented system. -/
 def target (K : Type*) [Field K] (w : ℕ) : Fin w ⊕ Unit → K :=
   Sum.elim (0 : Fin w → K) fun _ ↦ 1
 
 variable [StarRing K]
 
-/-- Unconditional formula, used at parameters with a nonzero kernel. -/
+/-- The vector `extend h M d ((Aᴴ A)⁻¹ Aᴴ (0, …, 0, 1))`, with `A = augmented h M d f`. The formula
+is defined for all `M`; it is a normalized kernel vector when `ker M` is nonzero and `f` is
+injective on it. -/
 def normalized : Fin n → K :=
   let A := augmented h M d f
   extend h M d ((Aᴴ * A)⁻¹ *ᵥ Aᴴ *ᵥ target K w)
@@ -64,6 +77,8 @@ namespace IsBand
 variable (hM : IsBand w M d) (hf : ∀ v, M *ᵥ v = 0 → f v = 0 → v = 0)
 include hM hf
 
+/-- If `f` vanishes on no nonzero vector of `ker M`, then `Aᴴ A` is invertible for the augmented
+matrix `A`. -/
 theorem normal_unit :
     IsUnit ((augmented h M d f)ᴴ * augmented h M d f).det := by
   rw [← Matrix.isUnit_iff_isUnit_det, ← Matrix.mulVec_injective_iff_isUnit]
@@ -77,8 +92,7 @@ theorem normal_unit :
   rw [← seed_extend h M d (x - y), hx]
   rfl
 
-/-- Every solution is recovered from the same vector by multiplying
-by the observed scalar. -/
+/-- Every `v` in the kernel of `M` is the multiple `f v` of the vector `normalized h M d f`. -/
 theorem normalize {v : Fin n → K} (hv : M *ᵥ v = 0) :
     f v • normalized h M d f = v := by
   let A := augmented h M d f
@@ -93,9 +107,11 @@ theorem normalize {v : Fin n → K} (hv : M *ᵥ v = 0) :
     mulVec_mulVec, Matrix.nonsing_inv_mul _ hu, one_mulVec]
   exact hM.recover h hv
 
+/-- If `ker M ≠ 0` and `f` vanishes on no nonzero vector of it, then `normalized h M d f` lies in
+`ker M` and `f` takes the value one on it. -/
 theorem normalized_spec (hk : ∃ v, v ≠ 0 ∧ M *ᵥ v = 0) :
     M *ᵥ normalized h M d f = 0 ∧ f (normalized h M d f) = 1 := by
-  obtain ⟨v,hn,hv⟩ := hk
+  obtain ⟨v, hn, hv⟩ := hk
   have hn' : f v ≠ 0 := fun hl ↦ hn (hf v hv hl)
   have he := hM.normalize h hf hv
   constructor

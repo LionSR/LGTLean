@@ -9,22 +9,34 @@ import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
 /-!
 # Overlaps of the naive kets and the lowest eigenvector of the seventh Casimir operator
 
-The overlaps of the naive kets are rational. A vector of a sector is annihilated by
-`C_T = (T_A T_B)† T_A T_B` if its overlaps with the kets of the chain are `1, -1, 1, …`, and every
-vector of the kernel is a multiple of this one. So the lowest eigenvector of `C_T` has rational
-coefficients in the naive basis, in every sector. Kadam, Naskar, Raychowdhury and Stryker observe
-this in their examples (arXiv:2407.19181v2, line 1043).
+The naive ket `ket n s t` is the harmonic polynomial that agrees modulo `traceIdeal` with
+`∏_{I ≠ J} N_IJ ^ n_IJ * T_s ^ t`, where `N_IJ` is the pairing of the bosons `a` of the leg `I` with
+the bosons `b` of the leg `J`, and `T_s` the determinant of the nine bosons of species `s`. It has
+`n_IJ` directed links `I → J` and `t` unpaired determinants of species `s`. The sector `sector w` is
+the span of the kets with `w (false, I)` bosons `a` and `w (true, I)` bosons `b` on each leg `I`.
+The kets of a sector form a chain `chainKet s t a b c d e f i`, `0 ≤ i ≤ min(d, e, f)`, in which one
+step replaces a circuit of links `1 → 0 → 2 → 1` by the circuit `0 → 1 → 2 → 0`.
 
-The symmetry of the cubic operator gives a recurrence for the overlaps, by which those with the
-first ket of the chain determine all others.
+The overlaps of the naive kets are rational. A vector of a sector is annihilated by the seventh
+Casimir operator `C_T = (T_A T_B)† T_A T_B` if and only if its overlaps with the kets of the chain
+are a multiple of `1, -1, 1, …`. So the lowest eigenvector of `C_T`, which is unique up to a factor,
+has rational coefficients in the naive basis, in every sector. Kadam, Naskar, Raychowdhury and
+Stryker observe this in their examples (arXiv:2407.19181v2, line 1043).
+
+The symmetry of the cubic operator (`cubicOperator`), which is tridiagonal on the chain, gives a
+recurrence for the overlaps, by which those with the first ket of the chain determine all others.
+
+## Main definitions
+
+* `LGT.SU3Vertex.ratPoly`: the polynomials with rational coefficients.
 
 ## Main results
 
-* `LGT.SU3Vertex.exists_rat_inner_ket` — the overlaps are rational.
-* `LGT.SU3Vertex.seventhCasimir_eq_zero_iff_inner` — the kernel in terms of overlaps.
-* `LGT.SU3Vertex.exists_rat_seventhCasimir_eq_zero` — **the lowest eigenvector of `C_T` has
-  rational coefficients.**
-* `LGT.SU3Vertex.chainUpper_mul_inner_chainKet` — the recurrence for the overlaps.
+* `LGT.SU3Vertex.exists_rat_inner_ket`: the overlaps are rational.
+* `LGT.SU3Vertex.seventhCasimir_eq_zero_iff_inner`: the kernel in terms of overlaps.
+* `LGT.SU3Vertex.exists_rat_seventhCasimir_eq_zero`: **the lowest eigenvector of `C_T` has rational
+  coefficients.**
+* `LGT.SU3Vertex.chainUpper_mul_inner_chainKet`: the recurrence for the overlaps.
 -/
 
 open MvPolynomial
@@ -38,7 +50,7 @@ namespace SU3Vertex
 
 /-! ### Rational polynomials -/
 
-/-- The polynomials with rational coefficients. -/
+/-- The subring of the polynomials with rational coefficients in the Fock space. -/
 def ratPoly : Subring Fock :=
   (MvPolynomial.map (algebraMap ℚ ℂ) : MvPolynomial Mode ℚ →+* Fock).range
 
@@ -88,6 +100,7 @@ theorem pow_apply_mem_ratPoly {T : Module.End ℂ Fock} (hT : ∀ p ∈ ratPoly,
     rw [pow_succ', mul_apply_eq_comp]
     exact hT _ ih
 
+/-- The naive kets are polynomials with rational coefficients. -/
 theorem ket_mem_ratPoly (n : Fin 3 → Fin 3 → ℕ) (s : Bool) (t : ℕ) : ket n s t ∈ ratPoly := by
   have h := fun I J m p (hp : p ∈ ratPoly) ↦
     pow_apply_mem_ratPoly (T := linkCreate I J) (fun _ ↦ linkCreate_mem_ratPoly I J) m hp
@@ -95,6 +108,7 @@ theorem ket_mem_ratPoly (n : Fin 3 → Fin 3 → ℕ) (s : Bool) (t : ℕ) : ket
   exact h _ _ _ _ <| h _ _ _ _ <| h _ _ _ _ <| h _ _ _ _ <| h _ _ _ _ <| h _ _ _ _ <|
     pow_apply_mem_ratPoly (fun _ ↦ tripleCreate_mem_ratPoly s) t (one_mem _)
 
+/-- The overlap of two polynomials with rational coefficients is rational. -/
 theorem exists_rat_inner {p q : Fock} (hp : p ∈ ratPoly) (hq : q ∈ ratPoly) :
     ∃ r : ℚ, ⟪p, q⟫_ℂ = r := by
   obtain ⟨p, rfl⟩ := hp
@@ -134,6 +148,7 @@ theorem inner_chainKet_of_seventhCasimir_eq_zero {v : Fock} (hv : v ∈ harmonic
     rw [eq_neg_of_add_eq_zero_left h1, h2, pow_succ]
     ring
 
+/-- A vector of a sector that is orthogonal to all kets of the chain vanishes. -/
 theorem eq_zero_of_inner_chain {s : Bool} {t a b c d e f : ℕ} (h0 : a * b * c = 0) {v : Fock}
     (hv : v ∈ sector (label (quanta a b c d e f) s t))
     (h : ∀ i ≤ chainLength d e f, ⟪chainKet s t a b c d e f i, v⟫_ℂ = 0) : v = 0 := by
@@ -220,8 +235,8 @@ theorem exists_rat_seventhCasimir_eq_zero (s : Bool) (t : ℕ) {a b c : ℕ} (d 
 /-! ### The recurrence for the overlaps -/
 
 /-- **The recurrence for the overlaps of the kets of a chain.** With `x i j = ⟪ket_i, ket_j⟫` it
-expresses `x (i+2) j` by the overlaps of the two preceding kets, so the overlaps with the first
-ket of the chain determine all others. -/
+expresses `x (i+2) (j+1)` by the overlaps of the kets `i` and `i + 1` with the kets `j`, `j + 1`,
+`j + 2`, so the overlaps with the first ket of the chain determine all others. -/
 theorem chainUpper_mul_inner_chainKet (s : Bool) (t a b c d e f : ℕ) {i j : ℕ}
     (hi : i + 1 ≤ chainLength d e f) (hj : j + 1 ≤ chainLength d e f) :
     chainUpper d e f (i + 1) *

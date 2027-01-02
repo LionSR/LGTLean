@@ -28,8 +28,6 @@ empty set.
   events that occur in distinct clusters; it does not need independent elements.
 * `LGT.Clusters.successive_of_pairwise` — clusters such that each one is apart from the sets of the
   list before it give a list of successive events.
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open Finset

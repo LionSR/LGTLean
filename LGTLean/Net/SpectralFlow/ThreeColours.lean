@@ -6,13 +6,29 @@ Authors: LGTLean contributors
 import LGTLean.Net.SpectralFlow.PeriodicCover
 
 /-!
-# A three-layer schedule on a torus
+# Three circuit layers for two cyclic coordinates
 
-The first two colours only need the original test radius. Choose windows of lengths
-4r, 4r and 8r so a period of 16r suffices. Each surviving coordinate interval has
-diameter strictly less than 22r, including the remainder of an uneven division.
+`g : Geometry V D m` is a pseudodistance `g.dist` with natural values on the finite set `V` of
+sites, such that every closed ball of radius `r` has at most `D (1 + r) ^ m` points. Suppose that
+the sites have two cyclic coordinates with values in `ℤ_L`, each of them 1-Lipschitz, such that
+sites whose coordinates differ by less than `22 r` have distance at most `t`
+(`Coordinates g π (8 r) r t`). Then the set of all sites has an ordered cover for the balls of
+radius `r` by three batches of separated blocks of diameter at most `t` (`BlockCover`), with
+`3 (gridCount L (8 r)) ^ 2` blocks in total. Each batch becomes one layer of a circuit.
 
-This belongs with spectral flow in QICLean once the local net interface settles.
+The general construction (`Coordinates.cover`) cuts the cycles into intervals with lengths between
+`24 r` and `36 r` in this case. Here lengths between `16 r` and `24 r` suffice, since the first two
+batches only have to contain balls of radius `r` and not `3 r`. The exceptional windows for the
+three colours have the lengths `4 r`, `4 r` and `8 r`, which add up to `16 r`.
+
+## Main definitions
+
+* `ManyBody.SpectralFlow.Regional.threePads`: the radii of the balls for the three colours.
+* `ManyBody.SpectralFlow.Regional.threeShifts`: the positions of the three windows.
+
+## Main results
+
+* `ManyBody.SpectralFlow.Regional.Coordinates.three`: the cover.
 -/
 
 open Finset
@@ -22,10 +38,11 @@ noncomputable section
 
 namespace ManyBody.SpectralFlow.Regional
 
-/-- The first two batches use the test radius. Only the third needs a triple buffer. -/
+/-- The radius of the balls that the blocks of each colour have to contain: `r` for the first two
+colours and `3 r` for the third. -/
 def threePads (r : ℕ) (i : Fin 3) := if i = 2 then 3 * r else r
 
-/-- Offsets for the three batches. -/
+/-- The windows `[0, 4 r)`, `[4 r, 8 r)` and `[8 r, 16 r)` for the three colours. -/
 def threeShifts (r : ℕ) : Shifts (Fin 3) r (8 * r) (threePads r) where
   start i := 4 * i.val * r
   end_le i := by fin_cases i <;> norm_num [threePads] <;> omega
@@ -34,8 +51,10 @@ def threeShifts (r : ℕ) : Shifts (Fin 3) r (8 * r) (threePads r) where
 variable {V ι : Type} [Fintype V] [DecidableEq V] [Fintype ι]
   {D : ℝ} {m r t L : ℕ} [NeZero L] {g : Geometry V D m} {π : V → ι → ZMod L}
 
-/-- **Three layers in two cyclic coordinates.** This applies to arbitrary site fibres
-of a torus, and to sides with no divisibility assumption. -/
+/-- **Three batches for two cyclic coordinates.** Let the sites have two cyclic coordinates
+satisfying `Coordinates g π (8 r) r t` with `r > 0`. Then the set of all sites has an ordered cover
+for the balls of radius `r` by three batches with `3 (gridCount L (8 r)) ^ 2` blocks of diameter at
+most `t`. The length `L` need not be divisible by `16 r`. -/
 theorem Coordinates.three (hcard : Fintype.card ι = 2)
     (hp : Coordinates g π (8 * r) r t) (hr : 0 < r) :
     BlockCover (fun x ↦ g.ball x r) (Small g t) univ 3 (3 * gridCount L (8 * r) ^ 2) := by

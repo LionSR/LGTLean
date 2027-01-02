@@ -35,8 +35,6 @@ link is bad there if and only if the symbols of the two spins do not agree or on
 *The number of bad links.* For a given set of bad links one direction is integrated exactly, line by
 line, except for one link of every line; at least half of the bad links are in the other directions.
 No configurations with a period have to be considered.
-
-The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open MeasureTheory Finset Function

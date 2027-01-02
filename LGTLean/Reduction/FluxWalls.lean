@@ -23,8 +23,6 @@ smaller unit `J₂` (`LGT.PatternGap.exists_wall_form`): if the terms have the s
 `7 a + 5 r² a J₁/J₂ + d/J₁`, `r = 1100 a/δ`,
 
 relative to `J₂`. For `a ∼ x` and `J₂/J₁ ∼ x²` this is of order `x`.
-
-The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open ManyBody LGT.FluxTail LGT.ProductVacuum

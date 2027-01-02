@@ -7,12 +7,28 @@ import LGTLean.Net.Visibility.Dilation.Tests
 import LGTLean.Net.Visibility.Attains
 
 /-!
-# Reading the weight through partial trace
+# Weights after discarding the environment
 
-The projected mass of the joint pure state is exactly the Born
-probability of the physical projection after discarding the environment.
+Let `V` be a finite set of sites, where the site `i` carries a system label in `X i` and an
+environment label in `F i`. A joint pure state `u` has components `u_r` along the environment
+basis, and for a subspace `Y` of the system `mass (pair X F) Y u = ∑ r, ‖P_Y u_r‖ ^ 2`. The
+circuit `traceCircuit Γ X F` discards the environment at every site. The main identity is
 
-These finite-register lemmas belong with site placement and channels in QICLean.
+    Re tr (P_Y tr_F |u⟩⟨u|) = mass (pair X F) Y u.
+
+The file also treats the preparation of inputs. The matrix `atom a = |e_a⟩⟨e_a|` is the pure state
+of a basis vector, and the circuit `prepareCircuit Γ e`, which adjoins the environment in the
+basis configuration `e`, maps `atom a` to the pure state of the combined configuration.
+
+## Main definitions
+
+* `ManyBody.Visibility.Dilation.atom`: the projection onto a basis vector.
+
+## Main results
+
+* `ManyBody.Visibility.Dilation.mass_eq`: the weight of the reduced state.
+* `ManyBody.Visibility.Dilation.mass_mono`: monotonicity in the subspace.
+* `ManyBody.Visibility.Dilation.atom_prepare`: adjoining a basis state of the environment.
 -/
 
 open Finset Matrix QuantumCircuit ManyBody.SpectralFlow
@@ -43,10 +59,12 @@ variable {Y : Submodule ℂ (EuclideanSpace ℂ (Config X))}
   {Φ : Matrix (Config B) (Config B) ℂ →ₗ[ℂ] Matrix (Config X) (Config X) ℂ}
   {ρ : Matrix (Config B) (Config B) ℂ} {b f : ℝ}
 
-/-- Computational basis input. -/
+/-- The projection `|e_a⟩⟨e_a|` onto the basis vector with label `a`. -/
 def atom {T : Type} [DecidableEq T] (a : T) :=
   vecMulVec (Pi.single a (1 : ℂ)) (star (Pi.single a (1 : ℂ)))
 
+/-- Adjoining the environment in the configuration `e` maps the projection onto the basis vector
+`a` to the projection onto the basis vector of the combined configuration. -/
 theorem atom_prepare (Γ : QuantumCircuit.Geometry V) (e : Config F) (a : 𝓧) :
     (prepareCircuit Γ e).map KrausGate.ev (atom a) = atom (pair X F (a, e)) := by
   have he (x : 𝕋) : x = pair X F (a, e) ↔ (fun i ↦ (x i).2) = e ∧ (fun i ↦ (x i).1) = a := by
@@ -58,11 +76,14 @@ theorem atom_prepare (Γ : QuantumCircuit.Geometry V) (e : Config F) (a : 𝓧) 
   split_ifs <;> simp_all
 
 omit [∀ i, DecidableEq (X i)] [∀ i, DecidableEq (F i)] in
+/-- If `Y ≤ W`, the weight of a joint vector in `Y` is at most its weight in `W`. -/
 theorem mass_mono (hY : Y ≤ W) (u : ℰ) :
     mass (pair X F) Y u ≤ mass (pair X F) W u := by
   refine sum_le_sum fun i _ ↦ Crossing.projection_le_of_overlap (sq_nonneg _) ?_
   exact fun _ hv hn ↦ overlap (hY hv) hn _
 
+/-- The weight of the subspace `Y` in the reduced state of the joint vector `u` on the system is
+the sum of `‖P_Y u_r‖ ^ 2` over the components of `u` along the environment basis. -/
 theorem mass_eq (Γ : QuantumCircuit.Geometry V) (Y : Submodule ℂ ℋ) (u : ℰ) :
     (Y.starProjectionMatrix * (traceCircuit Γ X F).map KrausGate.ev
       (vecMulVec u.ofLp (star u.ofLp))).trace.re = mass (pair X F) Y u := by

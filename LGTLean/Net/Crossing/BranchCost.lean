@@ -6,13 +6,29 @@ Authors: LGTLean contributors
 import LGTLean.Net.Crossing.LayerCut
 
 /-!
-# A cut bound for adaptive circuit branches
+# The cuts crossed along one branch of an adaptive circuit
 
-Count the cuts crossed on the actual path of outcomes. Every other
-factorization is preserved. Both the additive cell work on that path
-and the circuit's worst-case cost give upper bounds.
+In a circuit each layer may depend on the outcomes of the earlier ones. A branch `z` is a complete
+sequence of outcomes; it determines the layers that are applied and a Kraus matrix `K_z`. Let
+`C i`, `i ∈ ι`, be sets of sites, each viewed as a cut. This file follows the cuts along a branch.
 
-This belongs with the circuit model in QICLean.
+* `covered C c z` is the set of cuts crossed by some gate of the branch. A vector that is a
+  product across a cut not in this set is mapped by `K_z` to a product across the same cut. No
+  hypothesis on the gates is made: they may change dimensions and need not preserve the trace.
+* `work w c z` is the sum of a cost `w b` over the cells `b` used in the branch. If each cell
+  crosses at most `w b` of the cuts, then `|covered C c z| ≤ work w c z`. If also
+  `w b ≤ t · cost b`, this is at most `t` times the gate count of the circuit, which is the cost
+  of its most expensive branch.
+
+## Main definitions
+
+* `QuantumCircuit.Cut.covered`, `QuantumCircuit.Cut.work`.
+
+## Main results
+
+* `QuantumCircuit.Cut.covered_card_le`, `QuantumCircuit.Cut.work_le_gateCount`,
+  `QuantumCircuit.Cut.covered_gateCount_le`: the counting bounds.
+* `QuantumCircuit.Cut.factors_branch`: uncrossed product cuts stay product cuts.
 -/
 
 open Matrix Finset ManyBody
@@ -26,18 +42,19 @@ variable {V : Type} [Fintype V] [DecidableEq V] {D S : Finset V} {X Y Z : V → 
   {ι : Type*} [Fintype ι] {C : ι → Finset V} {i : ι} {u : Config X → ℂ}
 
 open scoped Classical in
-/-- Union of cuts crossed along a particular branch. -/
+/-- The indices of the cuts crossed by some cell used in the branch `z` of the circuit. -/
 def covered (C : ι → Finset V) :
     {X Z : V → Type} → (c : Circuit Γ G X Z) → c.Index → Finset ι
   | _, _, Circuit.done _, _ => ∅
   | _, _, Circuit.step L next, z => layer C L ∪ covered C (next z.1) z.2
 
-/-- Sum of arbitrary cell costs along the selected branch. -/
+/-- The sum of the costs `w b` over all layers of the branch `z` and all cells `b` used in them. -/
 def work (w : Γ.Cell → ℕ) : {X Z : V → Type} → (c : Circuit Γ G X Z) → c.Index → ℕ
   | _, _, Circuit.done _, _ => 0
   | _, _, Circuit.step L next, z => (∑ b ∈ L.cells, w b) + work w (next z.1) z.2
 
 omit [Fintype V] in
+/-- Multiplying the cost of every cell by `t` multiplies the cost of the branch by `t`. -/
 theorem work_mul (w : Γ.Cell → ℕ) (t : ℕ) :
     {X Z : V → Type} → (c : Circuit Γ G X Z) → ∀ z,
       work (fun b ↦ w b * t) c z = work w c z * t
@@ -53,6 +70,8 @@ private theorem layer_card_le {w : Γ.Cell → ℕ} (L : Layer Γ G X Y)
   exact card_biUnion_le.trans (sum_le_sum fun b _ ↦ h b)
 
 omit [Fintype V] in
+/-- If each cell `b` crosses at most `w b` of the cuts, a branch crosses at most `work w c z` of
+them. -/
 theorem covered_card_le {w : Γ.Cell → ℕ} (h : ∀ b, (crossed C (Γ.cell b)).card ≤ w b) :
     {X Z : V → Type} → (c : Circuit Γ G X Z) → ∀ z, (covered C c z).card ≤ work w c z
   | _, _, Circuit.done _, _ => le_rfl
@@ -61,6 +80,8 @@ theorem covered_card_le {w : Γ.Cell → ℕ} (h : ∀ b, (crossed C (Γ.cell b)
     exact (card_union_le _ _).trans
       (Nat.add_le_add (layer_card_le L h) (covered_card_le h (next z.1) z.2))
 
+/-- If `w b ≤ cost b · t` for every cell, the cost of each branch is at most `t` times the gate
+count of the circuit. -/
 theorem work_le_gateCount {w : Γ.Cell → ℕ} {t : ℕ} (h : ∀ b, w b ≤ Γ.cost b * t) :
     {X Z : V → Type} → (c : Circuit Γ G X Z) → ∀ z, work w c z ≤ c.gateCount * t
   | _, _, Circuit.done _, _ => by simp [work, Circuit.gateCount]
@@ -74,14 +95,15 @@ theorem work_le_gateCount {w : Γ.Cell → ℕ} {t : ℕ} (h : ∀ b, w b ≤ Γ
     rw [Nat.add_mul]
     exact Nat.add_le_add h1 ((work_le_gateCount h (next z.1) z.2).trans (Nat.mul_le_mul_right _ h2))
 
-/-- The estimate charges no operations on individual sites. -/
+/-- If each cell crosses at most `cost b · t` of the cuts, every branch crosses at most `t` times
+the gate count of them. -/
 theorem covered_gateCount_le {t : ℕ}
     (h : ∀ b, (crossed C (Γ.cell b)).card ≤ Γ.cost b * t) (c : Circuit Γ G X Z) (z : c.Index) :
     (covered C c z).card ≤ c.gateCount * t :=
   (covered_card_le h c z).trans (work_le_gateCount (fun _ ↦ le_rfl) c z)
 
-/-- No assumption on the branch probability, classical control, intermediate
-dimensions or unitarity. Normalization can be done after selecting the branch. -/
+/-- If no gate of the branch `z` crosses the cut `C i` and `u` factors across `C i`, then the
+image of `u` under the Kraus matrix of `z` factors across `C i`. -/
 theorem factors_branch (ev : Interpretation G) :
     {X Z : V → Type} → [∀ s, Fintype (X s)] → [∀ s, DecidableEq (X s)] →
       (c : Circuit Γ G X Z) → ∀ z, i ∉ covered C c z →

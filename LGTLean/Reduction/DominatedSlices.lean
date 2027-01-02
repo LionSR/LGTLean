@@ -22,8 +22,6 @@ are not negative, let `P_{ab}`, `a, b ∈ K`, `|K| = k`, and `P₀` be operators
 
 So an estimate for one short time gives a rate for all longer times. For the traces with
 `U(t) = e^{-tH}` see `LGT.IsThermalFamily.norm_twistedPartition_le_of_opDominated`.
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open MeasureTheory Filter Topology LGT.FluxTail

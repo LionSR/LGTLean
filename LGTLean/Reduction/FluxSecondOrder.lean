@@ -16,9 +16,7 @@ without energy inside `X`,
 
 `-∑_{i : s_i = X} ε_i⁻¹ P_X t_i² P_X`
 
-(`LGT.PatternGap.patternPart_commFamily_termFamily`).
-
-The file mentions no gauge theory and belongs in QICLean.
+(`LGT.PatternGap.IsCreatorFamily.patternPart_commFamily_termFamily`).
 -/
 
 open ManyBody LGT.FluxTail LGT.ProductVacuum

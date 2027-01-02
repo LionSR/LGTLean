@@ -19,8 +19,6 @@ the sites within distance `2 r₀` enter their balls. So the two bounds are need
 and dimension at most `e^λ` of a site within distance `2 r₀`. The number of constraints and the
 dimensions may grow away from `B`, as they do for a cutoff that grows with the distance.
 
-The statements mention no gauge theory and belong in QICLean.
-
 ## Main results
 
 * `LGT.ProductTerms.card_crossingTerms_le` — the number of constraints that cross a cut.

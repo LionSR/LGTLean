@@ -8,11 +8,24 @@ import LGTLean.Reduction.JointMode
 import LGTLean.Reduction.BlochMatrixLimit
 
 /-!
-# Comparison in each of the five pair sectors
+# Eigenvalues of pair matrices by symmetry type
 
-Apply the same characteristic polynomial to a pencil of invariant
-matrices. This proves the error estimate for each symmetry type
-without any separation hypothesis. This file belongs in QICLean.
+Let `I` be a finite ordered set with `d ≥ 2` elements. The matrices indexed by the ordered pairs of
+distinct elements of `I` that are built from the incidence relations of the pairs form a
+five-parameter family `pairOperator I p`, with the coefficients `p : PairCoefficients`; all of them
+are diagonal in the same decomposition into five subspaces (`PairMode`), with the eigenvalues
+`energy d p j` (`LGTLean/Net/PairModes.lean`). If the forms of `pairOperator I p` and
+`pairOperator I q` satisfy `IsFormComparison` with the constants `m r δ η`, then for every `j` whose
+subspace is not zero the eigenvalues `x = energy d p j` and `y = energy d q j` satisfy
+
+    |x - y| ≤ δ,    |(x - m) - (y - r)| ≤ η (y - r).
+
+The eigenvalue of every combination `a p + b q` is `a x + b y`, so `(x, y)` is a joint mode
+(`LGTLean/Reduction/JointMode.lean`). No separation of the eigenvalues is needed.
+
+## Main results
+
+* `LGT.IsFormComparison.pair_mode`, `LGT.pair_mode_difference`.
 -/
 
 open Matrix ManyBody ManyBody.PairMode
@@ -38,6 +51,8 @@ private theorem mix_operator (a b : ℝ) (p q : PairCoefficients) :
     Matrix.of_apply, parityMix, pairEven_apply, pairOdd_apply, mix]
   split_ifs <;> push_cast <;> ring
 
+/-- The eigenvalues of two pair matrices on the same symmetry type, if it occurs, satisfy the
+absolute and the relative bound of the comparison of their forms. -/
 theorem IsFormComparison.pair_mode (hd : 2 ≤ Fintype.card I) {p q : PairCoefficients}
     (h : IsFormComparison (pairOperator I p) (pairOperator I q) m r δ η)
     {j : PairMode} (hj : 0 < multiplicity (Fintype.card I) j) :
@@ -63,8 +78,10 @@ private theorem real_entry (c : PairCoefficients) (i j : ArrowPair I) :
   simp only [pairOperator, parityLift, Matrix.of_apply, parityMix, pairEven_apply, pairOdd_apply]
   split_ifs <;> simp
 
-/-- Compare the *changes* in a labelled energy. Only real entries need
-to be controlled. The cancelled constant can be arbitrarily large. -/
+/-- Let `p`, `q`, `p'`, `q'` be coefficients such that the entries of `P - Q` and `P' - Q'`, for the
+corresponding matrices, differ by at most `δ` divided by the number of ordered pairs. Then the
+differences `x - y` and `x' - y'` of the eigenvalues on each symmetry type that occurs differ by at
+most `δ`. -/
 theorem pair_mode_difference [Nonempty (ArrowPair I)] (hd : 2 ≤ Fintype.card I)
     {p q p' q' : PairCoefficients} {j : PairMode} (hj : 0 < multiplicity (Fintype.card I) j)
     (h : ∀ i k, Fintype.card (ArrowPair I) * |((pairOperator I p - pairOperator I q) i k).re -

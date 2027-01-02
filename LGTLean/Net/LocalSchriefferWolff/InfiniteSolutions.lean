@@ -30,8 +30,6 @@ The constants are
   (`ManyBody.LocalBlockSplitting.gapOn`), and for `P` the class of all regions
   `ManyBody.CommutatorSolution.gapNet`.
 
-This file mentions no gauge theory and belongs in QICLean.
-
 Source: arXiv:1509.05386, lines 1256–1284, for finite systems and an integer spectrum.
 
 ## Main definitions

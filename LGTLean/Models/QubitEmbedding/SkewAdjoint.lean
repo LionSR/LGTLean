@@ -23,8 +23,6 @@ such a form is isomorphic to `sl(D)` with `d ≤ D` and `2 ≤ D`
 `x ∧ y = J(y, ·) x - J(x, ·) y` (`LGT.QubitEmbedding.skewAdjoint_le_of_wedge_mem`), and over an
 algebraically closed field it is the Lie algebra of the antisymmetric `d × d` matrices
 (`LGT.QubitEmbedding.nonempty_equiv_so`).
-
-These statements mention no gauge theory and belong in QICLean or Mathlib.
 -/
 
 open Module

@@ -26,9 +26,8 @@ energy of the other states is.
 *Proof.* That of QICLean. The gap is used there once, for the tilted vector
 `ρ^{-u/2} Ψ / ‖ρ^{-u/2} Ψ‖`.
 
-The statements mention no gauge theory and belong in QICLean, where they contain those with a gap
-on all states. For a cut of a system of sites, with no bound of the terms that do not cross the
-cut, see `LGT.CrossingTerms.surprisalTail_cut_le_of_marginalGap`.
+For a cut of a system of sites, with no bound of the terms that do not cross the cut, see
+`LGT.CrossingTerms.surprisalTail_cut_le_of_marginalGap`.
 
 ## References
 

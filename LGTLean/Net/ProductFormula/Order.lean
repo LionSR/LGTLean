@@ -19,8 +19,6 @@ e^{tX}` of exponentials along a list the file proves
 * that a curve with `𝒮(t) 𝒮(-t) = 1` of odd order `p` has order `p + 1`;
 * that Suzuki's formula `𝒮_{2k}` has order `2k`.
 
-These statements mention no gauge theory and belong in QICLean.
-
 Source: Childs, Su, Tran, Wiebe and Zhu, "A Theory of Trotter Error", arXiv:1912.08854:
 `order.tex`, line 13 (the conditions on the derivatives) and line 76 (rules for order
 conditions); `theory.tex`, lines 57–82 (the three types of error) and 103–120 (the equivalent order

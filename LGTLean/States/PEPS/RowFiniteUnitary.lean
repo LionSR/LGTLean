@@ -27,10 +27,6 @@ finite products of index sets.
 A vector space with a basis indexed by `X` is a dense subspace of `ℓ²(X, ℂ)` by `LGT.toL2` of
 `LGTLean/Net/SquareSummable.lean`.
 
-Nothing here mentions gauge theory. The file belongs in QICLean, together with
-`LGTLean/States/PEPS/FinsumMatrix.lean`, and stays here until the interface of that file is used by
-a second consumer.
-
 ## Main definitions
 
 * `LGT.RowFiniteUnitary` — the group of unitary matrices with finite rows and columns.

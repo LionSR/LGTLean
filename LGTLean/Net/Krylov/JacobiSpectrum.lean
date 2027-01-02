@@ -7,17 +7,29 @@ import LGTLean.Net.Krylov.Jacobi
 import QICLean.Analysis.Order.WeylMonotonicity
 
 /-!
-# Eigenvalues of a Jacobi matrix in decreasing order
+# Ordered eigenvalues of real symmetric and tridiagonal matrices
 
-For a path of real symmetric matrices, the ordered eigenvalues are continuous.
-For a Jacobi matrix, one nonzero off-diagonal suffices at each step of the
-three-term recurrence to determine the eigenvector from its first coordinate.
-This proves simplicity when all the successive couplings are nonzero.
+For a real symmetric `n × n` matrix `A`, `ordered hA : Fin n → ℝ` lists the eigenvalues in
+decreasing order with multiplicity. Each of them depends continuously on `A`, and for a diagonal
+matrix with decreasing entries they are the diagonal entries in the given order.
 
-The application to the missing-label problem of arXiv:2407.19181v2,
-lines 687–691, also needs the endpoint of the path, where the symmetric
-matrix becomes diagonal. Its
-spectrum there is read off in the order in which the diagonal is written.
+Let `tri n l d r` be the tridiagonal matrix with diagonal `d`, subdiagonal `l` and superdiagonal
+`r`. If it is symmetric and no `r i`, `i < n`, vanishes, its eigenvalues are simple, so their list
+is strictly decreasing: by the three-term recurrence an eigenvector is determined by its first
+coordinate.
+
+The application to the missing-label problem of arXiv:2407.19181v2, lines 687–691, also needs the
+endpoint of a path of such matrices, where the matrix becomes diagonal.
+
+## Main definitions
+
+* `ManyBody.ThreeTerm.ordered`: the eigenvalues in decreasing order.
+
+## Main results
+
+* `ManyBody.ThreeTerm.continuous_ordered`: continuity of each ordered eigenvalue.
+* `ManyBody.ThreeTerm.ordered_diagonal`: diagonal matrices.
+* `ManyBody.ThreeTerm.ordered_strictAnti`: simplicity for tridiagonal matrices.
 -/
 
 open Matrix Finset Filter Topology
@@ -32,7 +44,8 @@ section Symmetric
 
 variable {A : Matrix (Fin n) (Fin n) ℝ}
 
-/-- The ordered eigenvalues with the indices of the matrix. -/
+/-- The eigenvalues of a real symmetric matrix in decreasing order, with multiplicity, indexed by
+`Fin n`. -/
 def ordered (hA : A.IsHermitian) (i : Fin n) : ℝ :=
   hA.eigenvalues₀ (Fin.cast (Fintype.card_fin _).symm i)
 
@@ -51,6 +64,8 @@ private theorem complexify_values (hA : A.IsHermitian) :
       Complex.ofReal_injective, Multiset.map_map]
   rfl
 
+/-- Along a continuous family of real symmetric matrices, the `i`th eigenvalue in decreasing order
+is continuous. -/
 theorem continuous_ordered {α : Type*} [TopologicalSpace α]
     {M : α → Matrix (Fin n) (Fin n) ℝ} (hM : ∀ s, (M s).IsHermitian)
     (hc : Continuous M) (i : Fin n) : Continuous fun s ↦ ordered (hM s) i := by
@@ -62,6 +77,8 @@ theorem continuous_ordered {α : Type*} [TopologicalSpace α]
   exact IsHermitian.eigenvalues₀_tendsto (fun u ↦ complexify (hM u)) (complexify (hM s))
       hc'.continuousAt (Fin.cast (Fintype.card_fin _).symm i)
 
+/-- The ordered eigenvalues of a diagonal matrix with decreasing entries are its entries in the
+given order. -/
 theorem ordered_diagonal {d : Fin n → ℝ} (hd : Antitone d) :
     ordered (isHermitian_diagonal d) = d := by
   have he : (diagonal d).charpoly.roots = univ.val.map d := by
@@ -82,6 +99,7 @@ private theorem position_val (hA : A.IsHermitian) (i : Fin n) :
     hA.eigenvalues (position n i) = ordered hA i := by
   simp [IsHermitian.eigenvalues, position, ordered]
 
+/-- Each ordered eigenvalue has a nonzero eigenvector. -/
 theorem ordered_eigen (hA : A.IsHermitian) (i : Fin n) :
     ∃ v : Fin n → ℝ, A *ᵥ v = ordered hA i • v ∧ v ≠ 0 := by
   rw [← position_val]
@@ -92,9 +110,12 @@ end Symmetric
 
 variable {l d r : ℕ → ℝ}
 
+/-- A tridiagonal matrix with equal off-diagonals is symmetric. -/
 theorem tri_symm (n : ℕ) (c d : ℕ → ℝ) : (tri n c d c).IsHermitian := by
   rw [IsHermitian, conjTranspose_eq_transpose_of_trivial, tri_transpose]
 
+/-- The ordered eigenvalues of a symmetric tridiagonal matrix with no zero on the superdiagonal are
+strictly decreasing. -/
 theorem ordered_strictAnti (hA : (tri n l d r).IsHermitian) (hr : ∀ i < n, r i ≠ 0) :
     StrictAnti (ordered hA) := by
   intro i j hij

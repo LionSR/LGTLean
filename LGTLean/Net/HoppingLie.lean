@@ -28,8 +28,6 @@ with the same number of sites. The main steps are:
   (`ManyBody.IsFullOn.triangle`);
 * if it is full on `K`, with at least three sites, and contains the rotation on a pair `r ∈ K`,
   `x ∉ K`, then it is full on `insert x K` (`ManyBody.IsFullOn.add_site`).
-
-The file mentions no gauge theory and is to be moved to QICLean.
 -/
 
 attribute [local instance 100] LieRing.ofAssociativeRing

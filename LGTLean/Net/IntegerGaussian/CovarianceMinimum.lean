@@ -8,19 +8,31 @@ import LGTLean.Net.IntegerGaussian.Subgroups
 import LGTLean.Net.IntegerGaussian.Translations
 
 /-!
-# The covariance minimum of an integer Gaussian
+# The variance of a linear function is minimal for the centred integer Gaussian
 
-For every linear probe, displacing the centre can only increase the
-variance. This is the quadratic form version of Regev and
-Stephens-Davidowitz, arXiv:1502.04796v3, Corollary 3.2. The group of
-allowed configurations can be a proper additive subgroup. As in the
-parity formula, a positive definite precision is the metric in lattice
-coordinates. Subtracting the displacement from the random vector
-leaves its variance unchanged.
+Let `A` be a positive definite real matrix on `ℝ^ι`, `ι` finite, and `M` a subgroup of `ℤ^ι`. For
+`x ∈ ℝ^ι` let `offsetMean M A x f` be the mean of `f` under the law on `M` proportional to
+`exp (-π (k-x)·A(k-x))`. For every real vector `u` we prove
 
-The interface for the tilt and displacement is unsettled. Move this
-to QICLean with `SecondVariation` and the Gaussian partition sums once
-the common exponential moment interface is fixed.
+`E_0[(k·u)²] ≤ E_x[(k·u)²] - E_x[k·u]²`.
+
+At `x = 0` the mean of `k·u` is zero, so that the left side is the variance at zero displacement.
+Writing `u = 2π A y`, the tilt by `exp (t k·u)` changes the displacement `x` into `x + t y`, up to
+a constant factor. The inequality `ρ(x)² ρ(ty)² ≤ ρ(0)² ρ(x+ty) ρ(x-ty)` for the displaced sums
+`ρ` (`ManyBody.IntegerGaussian.subgroupMass_mul_sq_le`) is then the hypothesis of the comparison
+of variances `ManyBody.IntegerGaussian.tiltedVariance_le_of_mul`.
+
+This is the quadratic form version of Regev and Stephens-Davidowitz, arXiv:1502.04796v3, Corollary
+3.2. The statements mention no gauge field; they are kept here while the interface for the tilt
+and displacement is unsettled.
+
+## Main definitions
+
+* `ManyBody.IntegerGaussian.offsetMean`: the mean under the displaced Gaussian on a subgroup.
+
+## Main results
+
+* `ManyBody.IntegerGaussian.offsetMean_sq_le_variance`: the inequality above.
 -/
 
 open Matrix
@@ -33,7 +45,7 @@ namespace ManyBody.IntegerGaussian
 variable {ι : Type*} [Fintype ι] {A : Matrix ι ι ℝ}
     (M : AddSubgroup (ι → ℤ))
 
-/-- A linear probe can be represented by a translation in the precision metric. -/
+/-- For positive definite `A` every real vector `u` is of the form `2π A y`. -/
 theorem exists_gaussian_direction (hA : A.PosDef) (u : ι → ℝ) :
     ∃ y : ι → ℝ, (2 * π) • (A *ᵥ y) = u := by
   classical
@@ -41,7 +53,9 @@ theorem exists_gaussian_direction (hA : A.PosDef) (u : ι → ℝ) :
   rw [mulVec_mulVec, mul_nonsing_inv _ (isUnit_iff_ne_zero.mpr hA.det_pos.ne'), one_mulVec,
     smul_inv_smul₀ (by positivity)]
 
-/-- Completion of the square for a linear probe. -/
+/-- Completion of the square: multiplying the Gaussian weight displaced by `x` with
+`exp (2πt k·Ay)` gives the weight displaced by `x + t y`, up to a factor that does not depend on
+`k`. -/
 theorem tilt_eq_offset (hA : A.PosDef) (x y : ι → ℝ) (t : ℝ) (k : ι → ℤ) :
     offset A x k * Real.exp (t * (embed k ⬝ᵥ ((2 * π) • (A *ᵥ y)))) =
       Real.exp (π * (t ^ 2 * (y ⬝ᵥ A *ᵥ y) + 2 * t * (x ⬝ᵥ A *ᵥ y))) *
@@ -53,9 +67,8 @@ theorem tilt_eq_offset (hA : A.PosDef) (x y : ι → ℝ) (t : ℝ) (k : ι → 
     smul_eq_mul, swap hA y x, swap hA y (embed k), swap hA x (embed k)]
   ring
 
-/-- Linear probes have exponential moments of every order under the
-shifted weight. This justifies the source derivatives in the proof
-of arXiv:1502.04796v3, lines 555–603. -/
+/-- Linear functions have exponential moments of every order under the displaced weight on a
+subgroup; see arXiv:1502.04796v3, lines 555–603. -/
 theorem hasExponentialMoments_offset (hA : A.PosDef) (x u : ι → ℝ) :
     HasExponentialMoments (fun k : M ↦ offset A x k) (fun k ↦ embed k.val ⬝ᵥ u) := by
   obtain ⟨y, rfl⟩ := exists_gaussian_direction hA u
@@ -79,8 +92,8 @@ private theorem tilt_at_zero (A : Matrix ι ι ℝ) (x : ι → ℝ) (X : M → 
     tiltedMoment (fun k : M ↦ offset A x k) X 0 0 = subgroupMass M A x := by
   simp [tiltedMoment, subgroupMass]
 
-/-- Comparison of variances for every linear probe, before expanding
-the moments at zero field. See arXiv:1502.04796v3, lines 555–603. -/
+/-- The variance of `k ↦ k·u` under the centred Gaussian on `M` is at most its variance under the
+Gaussian displaced by `x`, in terms of `tiltedVariance`. See arXiv:1502.04796v3, lines 555–603. -/
 theorem tiltedVariance_zero_le_offset (hA : A.PosDef) (x u : ι → ℝ) :
     let X := fun k : M ↦ embed k.val ⬝ᵥ u
     tiltedVariance (fun k : M ↦ offset A 0 k) X 0 ≤
@@ -96,7 +109,7 @@ theorem tiltedVariance_zero_le_offset (hA : A.PosDef) (x u : ι → ℝ) :
     (Real.exp_pos (2 * π * t ^ 2 * (y ⬝ᵥ A *ᵥ y))).le
   convert h using 1 <;> ring
 
-/-- Mean under a displaced weight, on the given subgroup. -/
+/-- The mean of `f` under the law on the subgroup `M` proportional to `exp (-π (k-x)·A(k-x))`. -/
 def offsetMean (A : Matrix ι ι ℝ) (x : ι → ℝ) (f : (ι → ℤ) → ℝ) : ℝ :=
   (∑' k : M, f k.val * offset A x k) / subgroupMass M A x
 
@@ -112,6 +125,7 @@ theorem summable_pow_mul_offset (hA : A.PosDef) (x u : ι → ℝ) (n : ℕ) :
   simpa only [zero_mul, Real.exp_zero, mul_one] using
     (hasExponentialMoments_offset M hA x u).summable n 0
 
+/-- Linear functions have mean zero under the centred Gaussian on a subgroup. -/
 theorem offsetMean_zero_linear (hA : A.PosDef) (u : ι → ℝ) :
     offsetMean M A 0 (fun k ↦ embed k ⬝ᵥ u) = 0 := by
   have hs : Summable fun k : M ↦ (embed k.val ⬝ᵥ u) * wt A k :=
@@ -124,10 +138,9 @@ theorem offsetMean_zero_linear (hA : A.PosDef) (u : ι → ℝ) :
   have hz : (∑' k : M, (embed k.val ⬝ᵥ u) * wt A k) = 0 := by linarith
   rw [hz, zero_div]
 
-/-- Corollary 3.2 of Regev and Stephens-Davidowitz, arXiv:1502.04796v3,
-lines 589–603. For every linear probe the centred second moment is bounded
-by the variance at an arbitrary displacement. Subtracting the displacement
-itself adds a constant to the probe and does not change this comparison. -/
+/-- Corollary 3.2 of Regev and Stephens-Davidowitz, arXiv:1502.04796v3, lines 589–603: for every
+real vector `u`, the second moment of `k·u` at zero displacement is at most its variance at an
+arbitrary displacement `x`. -/
 theorem offsetMean_sq_le_variance (hA : A.PosDef) (x u : ι → ℝ) :
     offsetMean M A 0 (fun k ↦ (embed k ⬝ᵥ u) ^ 2) ≤
       offsetMean M A x (fun k ↦ (embed k ⬝ᵥ u) ^ 2) -

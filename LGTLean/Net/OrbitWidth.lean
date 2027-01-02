@@ -7,10 +7,19 @@ import LGTLean.Net.BesselSamples
 import LGTLean.Net.EnergyWidth
 
 /-!
-# Width as a lower bound at every time horizon
+# The dimension of a time orbit and the width of the energy distribution
 
-The dual description of the width removes both the density cutoff and
-the bounded interval from the count of Bessel samples.
+Let `U t = e^{-itH}` be a strongly continuous unitary group on a complex Hilbert space, `x` a
+vector, and `μ` its energy distribution, `⟨x, U t x⟩ = ∫ e^{-ite} dμ(e)`. Let `d(T, ε)` be the
+smallest dimension of a subspace that contains, for every `t ∈ [0, T]`, a vector within `ε` of
+`U t x` (`ManyBody.UnitaryFlow.orbitDimension`). Let `w(η)` be the infimum of the Lebesgue measures
+of the sets that leave less than the mass `η` of `μ` outside (`ManyBody.UnitaryFlow.energyWidth`).
+Then `T w(ε²) ≤ 2π d(T, ε)` for all `T ≥ 0` and `ε > 0`
+(`ManyBody.UnitaryFlow.orbitDimension_lower_of_energyWidth`).
+
+The corresponding bound for a part of `μ` with a bounded density on a bounded interval is in
+`LGTLean/Net/BesselSamples.lean`; the dual description of `w` in `LGTLean/Net/EnergyWidth.lean`
+gives the general case.
 -/
 
 open Filter MeasureTheory Set Topology
@@ -23,8 +32,9 @@ namespace ManyBody.UnitaryFlow
 variable {K : Type*} [NormedAddCommGroup K] [InnerProductSpace ℂ K] [CompleteSpace K]
   {μ : Measure ℝ} [IsFiniteMeasure μ] {U : UnitaryFlow K} {x : K} {T ε : ℝ}
 
-/-- The length of time times the least energy width at loss `ε²` is at
-most `2π` times the minimum dimension, even before taking a limit. -/
+/-- **`T w(ε²) ≤ 2π d(T, ε)`** for every `T ≥ 0` and `ε > 0`: the time times the width of the energy
+distribution at the loss `ε²` is at most `2π` times the dimension that is necessary to approximate
+the orbit on `[0, T]` up to `ε`. -/
 theorem orbitDimension_lower_of_energyWidth
     (hx : ∀ t, ⟪x, U t x⟫_ℂ = charFun μ (-t)) (hε : 0 < ε) (hT : 0 ≤ T) :
     T * energyWidth μ (ε ^ 2) ≤ 2 * π * U.orbitDimension x T ε := by

@@ -30,8 +30,6 @@ The first statement is proved with the Fourier series of the triangle wave: on `
 function `x` is a combination of functions `cos(φ_n - τ_n x)` with nonnegative coefficients of sum
 `δ` (`ManyBody.exists_hasSum_cos`), and the operator with the matrix elements
 `cos(φ_n - τ_n (f_j - f_k)) T_{jk}` is the mean of two unitary conjugates of `T`, up to phases.
-
-This file mentions no gauge theory and belongs in QICLean.
 -/
 
 open LGT

@@ -7,12 +7,26 @@ import LGTLean.Gauge.Lattices.PairWaves
 import LGTLean.Net.PairPolynomial
 
 /-!
-# The two incidence spectra of the coordinate planes
+# Characteristic polynomials of the incidence matrices of planes
 
-For arbitrary real shift and scale the oriented spectrum requires only
-the lattice Laplacian. The unsigned spectrum requires a secular polynomial
-of degree D for D ≥ 3. Both formulas include all algebraic multiplicities,
-also at degenerate momenta and at scale zero.
+For `k : Fin D → ℝ` let `u_μ = 1 + exp (i k_μ)` (`LGT.plusWave k`) and `w_μ = 1 - exp (i k_μ)`
+(`LGT.minusWave k`), and let `Δ = ∑_μ (2 - 2 cos k_μ)` be the Fourier symbol of the lattice
+Laplacian (`LGT.laplaceWave k`). Two matrices have the rows `q = (μ, ν)`, `μ < ν`, and the columns
+the directions: `B₊` with the entries `u_ν` in the column `μ` and `u_μ` in the column `ν`, and `B₋`
+with the entries `w_ν` in the column `μ` and `-w_μ` in the column `ν` (`ManyBody.pairFactor`). They
+are the Fourier symbols of the incidence of plaquettes and links without and with signs. For real
+`x`, `y` this file computes the characteristic polynomials of `x + y B Bᴴ`
+(`ManyBody.affineGram x y B`), with all multiplicities:
+
+* for `B₋` and `D ≥ 2`, `(X - x)^(C(D, 2) - (D - 1)) (X - x - y Δ)^(D - 1)`;
+* for `B₊` and `D ≥ 3`, `(X - x)^(C(D, 2) - D)` times a polynomial of degree `D`, the
+  characteristic polynomial of a diagonal matrix plus a matrix of rank one (`ManyBody.secular`);
+* for `B₊` and `D = 2`, `X - x - y (8 - Δ)`.
+
+## Main results
+
+* `LGT.charpoly_minusWave` — the incidence with signs.
+* `LGT.charpoly_plusWave`, `LGT.charpoly_plusWave_two` — the incidence without signs.
 -/
 
 open Matrix ManyBody Polynomial
@@ -23,13 +37,15 @@ namespace LGT
 
 variable {D : ℕ}
 
+/-- There are `D (D - 1) / 2` pairs of directions `μ < ν`. -/
 theorem card_pairIndex_fin (D : ℕ) : Fintype.card (PairIndex (Fin D)) = D.choose 2 := by
   unfold PairIndex
   rw [Nat.choose_two_right, ← two_mul_card_lt_pairs]
   omega
 
-/-- The oriented wave has a single dispersive energy of multiplicity
-D − 1. It meets the other branch at zero momentum. -/
+/-- For `D ≥ 2` the matrix `x + y B₋ B₋ᴴ` has the eigenvalue `x + y Δ` with multiplicity `D - 1`
+and the eigenvalue `x` with multiplicity `C(D, 2) - (D - 1)`, where `Δ = ∑_μ (2 - 2 cos k_μ)`. For
+`y Δ = 0` the two coincide. -/
 theorem charpoly_minusWave (hD : 2 ≤ D) (x y : ℝ) (k : Fin D → ℝ) :
     (affineGram x y (pairFactor (-1) (minusWave k))).charpoly =
       (X - C (x : ℂ)) ^ (D.choose 2 - (D - 1)) *
@@ -42,7 +58,9 @@ theorem charpoly_minusWave (hD : 2 ≤ D) (x y : ℝ) (k : Fin D → ℝ) :
     (by rw [card_pairIndex_fin, Fintype.card_fin]; exact hp), card_pairIndex_fin,
     Fintype.card_fin, normSqSum_minusWave]
 
-/-- The nonconstant factor has one degree per coordinate direction. -/
+/-- For `D ≥ 3` the characteristic polynomial of `x + y B₊ B₊ᴴ` is `(X - x)^(C(D, 2) - D)` times
+the secular polynomial `∏_μ (X - d_μ) - ∑_μ y |u_μ|² ∏_{ν ≠ μ} (X - d_ν)`, where
+`u_μ = 1 + exp (i k_μ)` and `d_μ = x + y (∑_ν |u_ν|² - 2 |u_μ|²)`. -/
 theorem charpoly_plusWave (hD : 3 ≤ D) (x y : ℝ) (k : Fin D → ℝ) :
     (affineGram x y (pairFactor 1 (plusWave k))).charpoly =
       (X - C (x : ℂ)) ^ (D.choose 2 - D) *
@@ -54,7 +72,8 @@ theorem charpoly_plusWave (hD : 3 ≤ D) (x y : ℝ) (k : Fin D → ℝ) :
   rw [charpoly_pair_sum _ _ _ (by rw [card_pairIndex_fin, Fintype.card_fin]; exact hp),
     card_pairIndex_fin, Fintype.card_fin]
 
-/-- In dimension two the unsigned wave has just one energy. -/
+/-- For `D = 2` there is one plane, and the only entry of `x + y B₊ B₊ᴴ` is `x + y (8 - Δ)`,
+`Δ = ∑_μ (2 - 2 cos k_μ)`. -/
 theorem charpoly_plusWave_two (x y : ℝ) (k : Fin 2 → ℝ) :
     (affineGram x y (pairFactor 1 (plusWave k))).charpoly =
       X - C ((x + y * (8 - laplaceWave k) : ℝ) : ℂ) := by

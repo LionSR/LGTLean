@@ -12,19 +12,40 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
 /-!
-# Translates of an observable in a finite spin system
+# Fourier modes of the translates of an observable
 
-Let a cyclic group act on a finite sample space by a permutation preserving a
-unit vector. For an orbit of diagonal observables applied to this vector,
-the Fourier coefficients are mutually orthogonal. Their squared norms control
-the mean squared overlap with every test vector. A large Fourier coefficient
-must lie at small momentum if two successive translates differ little.
+Let `Ω` be a finite set, the configurations of a spin system, and `ψ` a vector in `ℓ²(Ω)`. A
+bounded function `f` on `Ω` acts on `ψ` as a multiplication operator; the resulting vector
+`x ↦ f(x) ψ(x)` is `trial ψ f`. Let `T` be a permutation of `Ω`, a lattice translation, with
+`ψ ∘ T = ψ`, and let `B_j`, `j ∈ ℤ/N`, be functions with `B_j ∘ T = B_{j+1}`. Their Fourier modes
+are
 
-The application to a winding string uses twice the period of the spatial
-torus. A translation around the torus once reverses all the spins. The modules
-here use the finite spin representation of the signed Ising dual. The
-abstract translation statements can move to QICLean when the interface
-with its finite-group Fourier transform is fixed.
+`mode B p = N⁻¹ ∑_j exp (-2πi j p / N) B_j`, `p ∈ ℤ/N`,
+
+and `mode B p ∘ T = exp (2πi p / N) · mode B p`. The vectors `trial ψ (mode B p)` with different
+momenta `p` are orthogonal.
+
+The main estimate concerns a vector `y`. Suppose that `‖trial ψ (mode B p)‖² ≤ q` for every `p`
+with `R |exp (2πi p / N) - 1| < 1`, that is, for small momenta. Then
+
+`E_j |⟨y, B_j ψ⟩|² ≤ q ‖y‖² + R² E_j |⟨y, B_{j+1} ψ⟩ - ⟨y, B_j ψ⟩|²`,
+
+where `E_j` is the mean over `j ∈ ℤ/N`. By Parseval's identity the left side is a sum over
+momenta. For the small ones one uses Bessel's inequality, and the other ones are bounded by the
+first difference, since there `1 ≤ R |exp (2πi p / N) - 1|`.
+
+In the application to a winding string, `N` is twice the length of the spatial torus, as a
+translation once around the torus reverses all spins of the signed Ising dual.
+
+## Main definitions
+
+* `LGT.Winding.trial`: a multiplication operator applied to a vector.
+* `LGT.Winding.mode`: the Fourier modes of a family of functions.
+
+## Main results
+
+* `LGT.Winding.inner_trial_eq_zero`: orthogonality of different momenta.
+* `LGT.Winding.mean_inner_sq_le`: the estimate displayed above.
 -/
 
 open Finset AddChar
@@ -36,6 +57,7 @@ namespace LGT.Winding
 
 variable {N : ℕ} [NeZero N] {Ω : Type*}
 
+/-- Parseval's identity on `ℤ/N`, with the normalized mean on both sides of the transform. -/
 theorem parseval (f : ZMod N → ℂ) :
     (𝔼 j, ‖f j‖ ^ 2) = ∑ p, ‖𝔼 j, ZMod.stdAddChar (-(j * p)) * f j‖ ^ 2 := by
   let χ : AddChar (ZMod N) ℂ := ZMod.stdAddChar
@@ -78,7 +100,7 @@ private theorem bessel {E ι : Type*} [NormedAddCommGroup E] [InnerProductSpace 
     · simp
   have hn : ‖w‖ ^ 2 = ∑ i, ‖⟪x, v i⟫_ℂ‖ ^ 2 * ‖v i‖ ^ 2 := by
     apply Complex.ofReal_injective
-    rw [Complex.ofReal_pow, ← show ⟪w, w⟫_ℂ = (‖w‖ : ℂ)^2 from inner_self_eq_norm_sq_to_K _,
+    rw [Complex.ofReal_pow, ← show ⟪w, w⟫_ℂ = (‖w‖ : ℂ) ^ 2 from inner_self_eq_norm_sq_to_K _,
       Complex.ofReal_sum]
     conv_lhs => lhs; change ∑ i, ⟪v i, x⟫_ℂ • v i
     rw [sum_inner]
@@ -111,11 +133,12 @@ private theorem bessel {E ι : Type*} [NormedAddCommGroup E] [InnerProductSpace 
   exact hs'.le.trans (mul_nonneg ((sq_nonneg _).trans (hm i)) (sq_nonneg _))
 
 
-/-- Fourier coefficient of a family of complex diagonal observables. -/
+/-- The Fourier mode `N⁻¹ ∑_j exp (-2πi j p / N) B_j` of a family `B` of functions indexed by
+`ℤ/N`. -/
 def mode (B : ZMod N → Ω → ℂ) (p : ZMod N) (x : Ω) : ℂ :=
   𝔼 j, ZMod.stdAddChar (-(j * p)) * B j x
 
-/-- The state obtained by applying the diagonal observable f. -/
+/-- The vector `x ↦ f(x) ψ(x)`, obtained by applying the multiplication operator of `f` to `ψ`. -/
 def trial (ψ : EuclideanSpace ℂ Ω) (f : Ω → ℂ) : EuclideanSpace ℂ Ω :=
   WithLp.toLp 2 fun x ↦ f x * ψ x
 
@@ -124,6 +147,8 @@ def trial (ψ : EuclideanSpace ℂ Ω) (f : Ω → ℂ) : EuclideanSpace ℂ Ω 
 
 variable {B : ZMod N → Ω → ℂ} {T : Equiv.Perm Ω} {U : Ω → Ω}
 
+/-- If `B_j ∘ T = B_{j+1}`, the mode of momentum `p` is multiplied by `exp (2πi p / N)` under `T`.
+-/
 theorem mode_translate (h : ∀ j x, B j (T x) = B (j + 1) x) (p : ZMod N) (x : Ω) :
     mode B p (T x) = ZMod.stdAddChar p * mode B p x := by
   rw [mode, mode, mul_expect]
@@ -136,12 +161,16 @@ theorem mode_odd (h : ∀ j x, B j (U x) = -B j x) (p : ZMod N) (x : Ω) :
     mode B p (U x) = - mode B p x := by
   simp only [mode, h, mul_neg, expect_neg_distrib]
 
+/-- The change of a Fourier mode between two configurations is at most the mean over `j` of the
+change of `B_j`. -/
 theorem norm_mode_sub_le (p : ZMod N) (x y : Ω) :
     ‖mode B p x - mode B p y‖ ≤ 𝔼 j, ‖B j x - B j y‖ := by
   simp only [mode, ← expect_sub_distrib, ← mul_sub]
   exact (RCLike.norm_expect_le (K := ℂ)).trans (expect_le_expect fun j _ ↦ by
     rw [norm_mul, AddChar.norm_apply, one_mul])
 
+/-- Parseval's identity for the first difference `f(j+1) - f(j)` on `ℤ/N`: each mode is multiplied
+by `exp (2πi p / N) - 1`. -/
 theorem parseval_step (f : ZMod N → ℂ) :
     (𝔼 j, ‖f (j + 1) - f j‖ ^ 2) = ∑ p,
       ‖(ZMod.stdAddChar p - 1) * (𝔼 j, ZMod.stdAddChar (-(j * p)) * f j)‖ ^ 2 := by
@@ -158,11 +187,14 @@ theorem parseval_step (f : ZMod N → ℂ) :
 
 variable [Fintype Ω] {ψ : EuclideanSpace ℂ Ω}
 
+/-- `‖trial ψ f‖² = ∑_x |ψ(x)|² |f(x)|²`. -/
 theorem norm_trial_sq (ψ : EuclideanSpace ℂ Ω) (f : Ω → ℂ) :
     ‖trial ψ f‖ ^ 2 = ∑ x, ‖ψ x‖ ^ 2 * ‖f x‖ ^ 2 := by
   rw [EuclideanSpace.norm_sq_eq]
   exact sum_congr rfl fun x _ ↦ by rw [trial_apply, norm_mul, mul_pow, mul_comm]
 
+/-- Let `ψ` be invariant under `T`, and let `f` and `g` be multiplied by `z` and `w` under `T`,
+with `|z| = 1` and `z ≠ w`. Then `trial ψ f` and `trial ψ g` are orthogonal. -/
 theorem inner_trial_eq_zero (hT : ∀ x, ψ (T x) = ψ x)
     {f g : Ω → ℂ} {z w : ℂ} (hf : ∀ x, f (T x) = z * f x)
     (hg : ∀ x, g (T x) = w * g x) (hz : ‖z‖ = 1) (hne : z ≠ w) :
@@ -181,6 +213,7 @@ theorem inner_trial_eq_zero (hT : ∀ x, ψ (T x) = ψ x)
   exact (mul_eq_zero.mp (show (z - w) * c = 0 by rw [sub_mul, he, sub_self])).resolve_left
     (sub_ne_zero.mpr hne)
 
+/-- The Fourier mode of the numbers `⟨y, B_j ψ⟩` is `⟨y, (mode B p) ψ⟩`. -/
 theorem inner_mode (y : EuclideanSpace ℂ Ω) (p : ZMod N) :
       (𝔼 j, ZMod.stdAddChar (-(j * p)) * ⟪y, trial ψ (B j)⟫_ℂ) =
         ⟪y, trial ψ (mode B p)⟫_ℂ := by
@@ -188,8 +221,8 @@ theorem inner_mode (y : EuclideanSpace ℂ Ω) (p : ZMod N) :
     refine sum_congr rfl fun x _ ↦ ?_
     simp only [expect_mul, mul_assoc]
 
-/-- Separate two parts of an orthogonal family. On one use an upper
-bound on each squared norm, on the other a weighted sum. -/
+/-- Let `v_p` be finitely many orthogonal vectors and `z_p` complex numbers, with `‖v_p‖² ≤ q`
+whenever `R |z_p| < 1`. Then `∑_p |⟨y, v_p⟩|² ≤ q ‖y‖² + R² ∑_p |z_p ⟨y, v_p⟩|²`. -/
 theorem orthogonal_low_sum {K : Type*} [Fintype K] [Nonempty K]
     {v : K → EuclideanSpace ℂ Ω} (z : K → ℂ)
     (ho : Pairwise fun p q ↦ ⟪v p, v q⟫_ℂ = 0)
@@ -218,10 +251,9 @@ theorem orthogonal_low_sum {K : Type*} [Fintype K] [Nonempty K]
   exact le_mul_of_one_le_left (sq_nonneg _)
     (one_le_pow₀ (not_lt.mp h))
 
-/-- Only the Fourier coefficients at small momenta need an individual
-upper bound. All remaining coefficients are controlled together by the
-mean squared first difference. After summing over an orthonormal family
-the second term costs no factor of the dimension of that family. -/
+/-- Let `ψ` be invariant under `T`, `B_j ∘ T = B_{j+1}`, and `‖(mode B p) ψ‖² ≤ q` for every `p`
+with `R |exp (2πi p / N) - 1| < 1`. Then for every vector `y` the mean over `j` of `|⟨y, B_j ψ⟩|²`
+is at most `q ‖y‖²` plus `R²` times the mean of `|⟨y, B_{j+1} ψ⟩ - ⟨y, B_j ψ⟩|²`. -/
 theorem mean_inner_sq_le (hT : ∀ x, ψ (T x) = ψ x)
     (hB : ∀ j x, B j (T x) = B (j + 1) x) {R q : ℝ} (hq : 0 ≤ q)
     (hm : ∀ p, R * ‖ZMod.stdAddChar p - 1‖ < 1 → ‖trial ψ (mode B p)‖ ^ 2 ≤ q)

@@ -34,8 +34,7 @@ Two elements of `SU(2)` suffice.
   for `j > j'` the first row of `A` vanishes by the weights, and comparing the first rows gives
   `A = 0`. The case `j < j'` follows by transposition, since `D^j(gᵀ) = D^j(g)ᵀ`.
 
-No integration and no Lie algebra is needed. Like the rest of `LGT.SU2Irreps` this file mentions
-no gauge theory and moves to QICLean with it (`docs/paper-gaps/su2_monomial_coupling.tex`).
+No integration and no Lie algebra is needed.
 
 ## Main definitions
 

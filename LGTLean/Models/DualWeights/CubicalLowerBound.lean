@@ -7,12 +7,30 @@ import LGTLean.Models.DualWeights.CubicalCounts
 import LGTLean.Models.DualWeights.WilsonExpansion
 
 /-!
-# A sharp lower bound in terms of area
+# A lower bound on the weight of a cubical surface by its area
 
-Keep just the first smoothing in the positive expansion. Do this for *both*
-colors of the cubes: reversing all the orientations leaves the real weight
-unchanged. Multiplying the two estimates gives `W³ N^(4A) ≥ 1`, where `A` is
-the number of faces. A second estimate is `W N^(4C) ≥ 1` for `C` chosen cubes.
+Setting: choose a subset `h` of the unit cubes of the torus `(ℤ/L)³` (`Region L`). A plaquette is
+*active* if exactly one of the two cubes next to it is chosen; the active plaquettes, oriented
+from the chosen to the other cube, form the boundary surface of `h`. Its weight is the integral
+`W(h) = ∫ ∏_p tr U_p^{±1} dU` over `SU(N)`-valued link variables with the normalized Haar measure,
+the product running over the active plaquettes with their orientations. Let `A` be the number of
+active plaquettes (`area`) and `C` the number of chosen cubes (`cubeCount`).
+
+For all `N ≥ 2`, `L ≥ 1` and all `h` this file proves `W(h)³ N^{4A} ≥ 1` and `W(h) N^{4C} ≥ 1`.
+
+*Idea of the proof.* The weight is a sum of nonnegative terms, one for each choice of a channel at
+every link (`LGTLean/Models/DualWeights/CubicalBoundary.lean`). The term with the first channel
+everywhere is a power of `N` whose exponent counts the closed colour loops; the inequalities of
+`LGTLean/Models/DualWeights/CubicalCounts.lean` bound this number in terms of `C` and, for `h` and
+its complement together, in terms of `A`. The complement has the same surface with the opposite
+orientation, hence the same weight.
+
+The bound by the area is attained, see `LGTLean/Models/DualWeights/CubicalExamples.lean`.
+
+## Main results
+
+* `LGT.DualWeights.Cubical.weight_lower_area`: `W³ N^{4A} ≥ 1`.
+* `LGT.DualWeights.Cubical.weight_lower_cubes`: `W N^{4C} ≥ 1`.
 -/
 
 open MeasureTheory Finset
@@ -24,6 +42,7 @@ namespace LGT.DualWeights.Cubical
 
 variable {L N : ℕ} [NeZero L]
 
+/-- The complementary set of cubes has the same weight, for `N ≥ 2`. -/
 theorem weight_opposite (hN : 2 ≤ N) (h : Region L) :
     weight N (boundary (opposite h) true) (boundary (opposite h) false) =
       weight N (boundary h true) (boundary h false) := by
@@ -50,6 +69,7 @@ theorem prod_coefficient_first (N : ℕ) (h : Region L) :
   refine prod_congr rfl fun e _ ↦ ?_
   cases pattern (ringColors h e) <;> simp [coefficient, pairs]
 
+/-- The term with the first channel at every link is `N^{firstPower h - normalPower h}`. -/
 theorem channelWeight_first (hN : 2 ≤ N) (h : Region L) :
     (N : ℂ) ^ normalPower h * channelWeight N h (fun _ ↦ false) = (N : ℂ) ^ firstPower h := by
   have hn : (N : ℂ) ≠ 0 := by exact_mod_cast (show N ≠ 0 by omega)
@@ -58,8 +78,8 @@ theorem channelWeight_first (hN : 2 ≤ N) (h : Region L) :
     prod_pow_eq_pow_sum, normalPower, firstPower, pow_add]
   field_simp
 
-/-- Keeping the first smoothing gives a concrete lower bound before estimating
-the number of color loops. -/
+/-- The weight is at least the term with the first channel at every link:
+`N^{firstPower h} ≤ N^{normalPower h} W(h)`. -/
 theorem firstPower_le (hN : 2 ≤ N) (h : Region L) :
     (N : ℝ) ^ firstPower h ≤ (N : ℝ) ^ normalPower h *
       (weight N (boundary h true) (boundary h false)).re := by
@@ -70,8 +90,9 @@ theorem firstPower_le (hN : 2 ≤ N) (h : Region L) :
   exact mul_le_mul_of_nonneg_left
     (single_le_sum (fun s _ ↦ channelWeight_nonneg hN h s) (mem_univ _)) (by positivity)
 
-/-- The boundary weight is at least the product of the individual elementary
-cube weights `N^(-4)`, even if the cubes touch or share faces. -/
+/-- **Lower bound by the number of cubes**: `W(h) ≥ N^{-4C}` for `C` chosen cubes and `N ≥ 2`. The
+right side is the product of the weights `N^{-4}` of single cubes; the cubes of `h` may touch or
+share faces. -/
 theorem weight_lower_cubes (hN : 2 ≤ N) (h : Region L) :
     1 ≤ (N : ℝ) ^ (4 * cubeCount h) * (weight N (boundary h true) (boundary h false)).re := by
   have hn : (1 : ℝ) ≤ N := by exact_mod_cast (show 1 ≤ N by omega)
@@ -82,8 +103,8 @@ theorem weight_lower_cubes (hN : 2 ≤ N) (h : Region L) :
   rw [pow_add, mul_comm, mul_left_comm]
   exact mul_le_mul_of_nonneg_left (firstPower_le hN h) (by positivity)
 
-/-- **The area exponent `4/3`** for outward cubical boundaries, uniformly in
-the rank, the region, and the extent. The integral is unnormalized in color. -/
+/-- **Lower bound by the area**: `W(h)³ N^{4A} ≥ 1`, that is `W(h) ≥ N^{-4A/3}`, for a surface of
+`A` plaquettes, `N ≥ 2` and every period `L`. The traces in `W` are not divided by `N`. -/
 theorem weight_lower_area (hN : 2 ≤ N) (h : Region L) :
     1 ≤ (N : ℝ) ^ (4 * area h) * (weight N (boundary h true) (boundary h false)).re ^ 3 := by
   have hn : (1 : ℝ) ≤ N := by exact_mod_cast (show 1 ≤ N by omega)

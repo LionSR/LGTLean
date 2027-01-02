@@ -7,14 +7,39 @@ import LGTLean.Net.SpectralFlow.Decoder
 import LGTLean.Net.SpectralFlow.SectorOrbit
 
 /-!
-# Recovering a transported orbit of sectors
+# Decoding a label after a transport that factorizes
 
-Undo the near factor of the transport, coherently read the sector label and undo its
-shift. The far factor commutes with the label and its shifts, so it acts on the residual
-state alone. The decoding error is bounded by the factorization error in operator norm.
-No explicit formula for the initial wavefunction is used.
+Let `V` be a finite set of sites and `X v` the finite set of basis labels at `v`. The Hilbert space
+has the orthonormal basis `Config X = ∏ v, X v`, and `supportedOperators X S` is the algebra of the
+operators that act as the identity outside `S ⊆ V`. Let configurations carry a label `q` in a finite
+group `ι`. Let the projections `P_a = labelTest q a` onto the label `a`, and unitaries `A i`
+shifting the label by `i` (`P_{i a} A i = A i P_a`), be supported in a region `S` and commute with
+`H`. An eigenspace of `H` that is not zero contains vectors `A i y`, orthonormal for `i ∈ ι`, where
+`y` has the label `a`.
 
-This belongs with the matrix subspace tools in QICLean once their interface settles.
+Let the unitary `U` map this eigenspace into a subspace `W` of dimension at most `|ι|`, and let
+`‖U - B F‖ ≤ ε` with unitaries `B` supported in `K ⊇ S` and `F` supported outside `S`. Then the
+matrices
+
+    D i = (A i)* P_{i a} B*
+
+recover the label from the vectors `w i = U A i y`, which form an orthonormal basis of `W`: they
+satisfy `∑ i, (D i)* D i = 1` and, with the unit vector `z = F y`, for all coefficients `c`
+
+    ∑ i, ‖D i (∑ j, c j • w j) - c i • z‖ ^ 2 ≤ ε ^ 2 ∑ j, |c j| ^ 2.
+
+Indeed `B*` undoes the first factor, and `F` commutes with `P_a` and `A i`. All `D i` are supported
+in `K`. The existence of such `w`, `D` and `z` is the property `HasDecoder X ι W K ε`: `W` has a
+coherent decoder on `K` with error `ε`.
+
+## Main definitions
+
+* `ManyBody.SpectralFlow.sectorRow`: the matrices `D i`.
+
+## Main results
+
+* `ManyBody.SpectralFlow.sectorRow_isTP`: `∑ i, (D i)* D i = 1`.
+* `ManyBody.SpectralFlow.hasDecoder_of_factor`: the decoder.
 -/
 
 open Finset Matrix LGT
@@ -27,12 +52,13 @@ namespace ManyBody.SpectralFlow
 variable {n ι : Type*} [Fintype n] [DecidableEq n] [Fintype ι] [DecidableEq ι] [Group ι]
   {q : n → ι} {A : ι → Matrix n n ℂ} {U B F : Matrix n n ℂ} {a : ι}
 
-/-- Read the shifted label in the output register and return the physical system
-to the sector labelled by `a`, after undoing `B`. -/
+/-- The matrix `(A i)* P_{i a} B*`. For unitary `B` and unitary `A i` that shift the label by `i`,
+it undoes `B`, projects onto the label `i a`, and shifts the label back to `a`. -/
 def sectorRow (q : n → ι) (A : ι → Matrix n n ℂ) (B : Matrix n n ℂ) (a i : ι) :=
   star (A i) * labelTest q (i * a) * star B
 
 omit [Group ι] [Fintype n] in
+/-- The label projections add up to the identity. -/
 theorem sum_labelTest (q : n → ι) : ∑ i, labelTest q i = 1 := by
   ext x y
   rw [Matrix.sum_apply]
@@ -41,6 +67,8 @@ theorem sum_labelTest (q : n → ι) : ∑ i, labelTest q i = 1 := by
     simp [labelTest]
   · simp [labelTest, diagonal_apply_ne _ hxy, Matrix.one_apply_ne hxy]
 
+/-- For unitary `A i` and `B`, the matrices `D i = sectorRow q A B a i` satisfy
+`∑ i, (D i)* D i = 1`. -/
 theorem sectorRow_isTP (q : n → ι) (a : ι)
     (hu : ∀ i, A i ∈ unitary (Matrix n n ℂ)) (hB : B ∈ unitary (Matrix n n ℂ)) :
     Kraus.IsTP (sectorRow q A B a) := by
@@ -59,6 +87,9 @@ theorem sectorRow_isTP (q : n → ι) (a : ι)
     Unitary.mul_star_self_of_mem hB]
 
 omit [Fintype ι] in
+/-- Let the unitaries `A i` shift the label by `i`, and let `B` be unitary. Let `F` commute with the
+`A j` and with the projection onto the label `a`, and let `y` have the label `a`. Then
+`D i (B F (A j y))` is `F y` if `i = j`, and zero otherwise. -/
 theorem sectorRow_apply (hu : ∀ i, A i ∈ unitary (Matrix n n ℂ))
     (hshift : ∀ i b, labelTest q (i * b) * A i = A i * labelTest q b)
     (hB : B ∈ unitary (Matrix n n ℂ)) (hc : ∀ j, Commute F (A j))
@@ -92,8 +123,12 @@ variable {V κ : Type*} [Fintype V] [DecidableEq V] [Fintype κ]
   {q : Config X → ι} {A : ι → Matrix (Config X) (Config X) ℂ}
   {x : EuclideanSpace ℂ (Config X)} {w : κ → EuclideanSpace ℂ (Config X)}
 
-/-- **Local decoder from a factorized transport.** The core `S` supports the tests and
-shifts. The decoder acts only on `K`, and its error has no dependence on either dimension. -/
+/-- **A local decoder from a factorization.** Let the label projections and the unitary shifts
+`A i`, supported in `S`, commute with `H`, and let the eigenspace of `H` at `e` be nonzero. Let the
+unitary `U` map this eigenspace into the span `W` of an orthonormal family with at most `|ι|`
+members, and let `‖U - B F‖ ≤ ε` with unitaries `B` supported in `K ⊇ S` and `F` supported outside
+`S`. Then `W` has a coherent decoder supported in `K`, with the label group `ι` and the error
+`ε`. -/
 theorem hasDecoder_of_factor (hQ : ∀ a, Commute H (labelTest q a))
     (hA : ∀ i, Commute H (A i)) (hu : ∀ i, A i ∈ unitary (Matrix (Config X) (Config X) ℂ))
     (hshift : ∀ i a, labelTest q (i * a) * A i = A i * labelTest q a)

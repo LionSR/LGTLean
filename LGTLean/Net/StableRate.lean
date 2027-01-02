@@ -7,12 +7,29 @@ import LGTLean.Net.PhaseTraceRates
 import LGTLean.Net.ClusterBounds
 
 /-!
-# Local tails suffice for ordinary box rates
+# Box rates and the torus rate under bounds for long connections
 
-For each bond separately, the event that either endpoint touches the
-exterior is independent of whether that bond is included in the set.
-This lets us charge the error against its odds and sum over a slab,
-with no loss in the mesh or in the exponential rate.
+The setting is that of `LGTLean/Net/PhaseDerivative.lean`: random clusters on the torus `(ℤ/M)²`
+with `M r` time steps, `r` of them in a unit of time. `LGT.SpaceTime.torusRate` is the mean number
+of open spatial bonds on the torus, and `freeRate`, `wiredRate` are its versions in boxes of radius
+`R` around the `M³` cells. Two events are assumed to have a probability of at most `v`:
+
+* `LGT.SpaceTime.TorusOpenBound`: a given vertex is connected to the distance `n` by open bonds;
+* `LGT.SpaceTime.TorusBadBound`: a chain of cells that are not open (`LGT.SpaceTime.IsBadCell`)
+  leads from a given cell to the distance `n`.
+
+Under the first bound `torusRate ≤ freeRate + 12 a v M³`, under the second
+`wiredRate ≤ torusRate + 162 a v M³`. Here `R > n + 3`, and `2 R ≤ M` for the second bound. The
+constants do not depend on `r`. The reason is that the event that the outside of the box is
+connected to an end of a bond `e` does not depend on whether `e` is open. So the error for `e` is at
+most `v` times the odds of `e`, and the odds of the spatial bonds of a cell have a sum of order `a`.
+
+## Main results
+
+* `LGT.HomogeneousClusters.mean_open_le_free_of_touching`: the error for a single bond.
+* `LGT.SpaceTime.TorusOpenBound.rate`, `LGT.SpaceTime.TorusBadBound.rate`: the two bounds.
+* `LGT.SpaceTime.TorusOpenBound.mono`, `LGT.SpaceTime.TorusBadBound.mono_odds`: the hypotheses are
+  monotone in the couplings.
 -/
 
 open Filter Finset LGT.Clusters LGT.HomogeneousClusters LGT.BadChains LGT.DecisionTree
@@ -26,6 +43,8 @@ open RandomCluster
 variable {V E : Type*} [Finite V] [Fintype E] [DecidableEq E]
   {K : Type*} [CommGroup K] [Finite K] {S : E → Finset V} {a : E → ℝ} {B : Finset V}
 
+/-- The event that an end of `e` is connected to `B` by open bonds does not depend on whether `e` is
+open. -/
 theorem isFree_touching (S : E → Finset V) (B : Finset V) (e : E) :
     IsFree (fun O ↦ e ∈ touching S B O) e := by
   let := Fintype.ofFinite V
@@ -44,6 +63,9 @@ theorem isFree_touching (S : E → Finset V) (B : Finset V) (e : E) :
     exact mem_touching.mpr ⟨v, hv, hr.mono (subset_insert _ _)⟩
 
 open scoped Classical in
+/-- Let every bond outside of `J` have an end in `B`, and let `e ∈ J` have the odds `a e`. The
+probability that `e` is open is at most that in `J` with a free boundary, plus `a e` times the
+probability that an end of `e` is connected to `B`. -/
 theorem mean_open_le_free_of_touching (ha : ∀ e, 0 < a e) {J : Finset E}
     (hB : ∀ e ∉ J, ∃ v ∈ S e, v ∈ B) {e : E} (he : e ∈ J) :
     let μ := clusterWeight K S a ∅
@@ -98,7 +120,8 @@ local notation "E" => Bond 2 M (M * r)
 local notation "Y" => Vertex 2 M M
 
 open scoped Classical in
-/-- Connections to distance `n` in the ordinary periodic law, for each starting vertex. -/
+/-- For every vertex `y` of the torus, the probability that `y` is connected by open bonds to a
+vertex at a distance of at least `n` is at most `v`. -/
 def TorusOpenBound (K : Type*) [CommGroup K] [Finite K] (M r : ℕ) [NeZero M] [NeZero r]
     (q a b : ℝ) (n : ℕ) (v : ℝ) : Prop :=
   ∀ y : Vertex 2 M (M * r), prob K q a b r (fun O ↦ Reach ends O (far (dist r) y n) y) ≤ v
@@ -115,6 +138,8 @@ private theorem sum_error {f g : Y → ℝ} {ε : ℝ} (h : ∀ x, f x ≤ g x +
   have hy : Fintype.card Y = M ^ 3 := by simp [Vertex, ZMod.card, pow_succ]
   rwa [sum_add_distrib, sum_const, card_univ, hy, nsmul_eq_mul, Nat.cast_pow] at he
 
+/-- If connections to the distance `n` have a probability of at most `v` and `R > n + 3`, then
+`torusRate ≤ freeRate + 12 a v M³` for the boxes of radius `R`. -/
 theorem TorusOpenBound.rate (H : TorusOpenBound K M r q a b n v) (hq : 0 < q)
     (ha : 0 < a) (hb : 0 < b) (hv : 0 ≤ v) (hR : n + 3 < R) :
     torusRate K M r q a b ≤ freeRate K M r q a b R + M ^ 3 * (12 * a * v) := by
@@ -175,6 +200,8 @@ theorem TorusOpenBound.rate (H : TorusOpenBound K M r q a b n v) (hq : 0 < q)
   exact hg.trans (add_le_add_right ((mul_le_mul_of_nonneg_right
     (sum_spatialColumn_le ha q b x) (by positivity : 0 ≤ 2 * v)).trans_eq (by ring)) _)
 
+/-- If chains of bad cells to the distance `n` have a probability of at most `v` and
+`n + 3 < R ≤ M / 2`, then `wiredRate ≤ torusRate + 162 a v M³` for the boxes of radius `R`. -/
 theorem TorusBadBound.rate (H : TorusBadBound K (odds q a b r : E → ℝ) n v)
     (hq : 0 < q) (ha : 0 < a) (hb : 0 < b) (hv : 0 ≤ v)
     (hR : n + 3 < R) (hM : 2 * R ≤ M) :
@@ -225,6 +252,8 @@ theorem TorusBadBound.rate (H : TorusBadBound K (odds q a b r : E → ℝ) n v)
 
 variable {K : Type*} [CommGroup K] [Finite K]
 
+/-- The bound for connections by open bonds passes from `a` to every smaller spatial coupling
+`s > 0`. -/
 theorem TorusOpenBound.mono (H : TorusOpenBound K M r q a b n v)
     {s : ℝ} (hq : 0 < q) (hs : 0 < s) (hb : 0 < b) (hsa : s ≤ a) :
     TorusOpenBound K M r q s b n v := by
@@ -236,6 +265,8 @@ theorem TorusOpenBound.mono (H : TorusOpenBound K M r q a b n v)
   unfold odds
   split <;> gcongr
 
+/-- The bound for chains of bad cells passes from `(a, b)` to `(s, t)` with `s ≥ a` and `0 < t ≤ b`,
+where all bonds have larger odds. -/
 theorem TorusBadBound.mono_odds (H : TorusBadBound K (odds q a b r : E → ℝ) n v)
     {s t : ℝ} (hq : 0 < q) (ha : 0 < a) (ht : 0 < t) (has : a ≤ s) (htb : t ≤ b) :
     TorusBadBound K (odds q s t r : E → ℝ) n v := by

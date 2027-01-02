@@ -6,14 +6,34 @@ Authors: LGTLean contributors
 import LGTLean.Net.Routing.Difference
 
 /-!
-# Recursive halving without extra sites
+# One halving step for difference maps along chains
 
-Compute the short differences into odd slots. Now only the even
-slots are needed for the coarse pass. A final parallel cancellation
-gives every missing short difference. The argument works in either
-multiplication order, without commuting any factors.
+Let `a i 0, …, a i (m i)` be disjoint chains of sites, each site with a label in `G`. Let `sub`
+and `cut` be operations on `G` with `cut (sub x y) (sub x z) = sub y z` (`Difference G`); in a
+group one may take `x⁻¹ y` for both. The aim is the map that replaces the label `x (j + 1)` by
+`sub (x j) (x (j + 1))` for every edge `j` of every chain, where at the first edge the left
+argument is replaced by its image under a boundary map `B i`. It is the composition of three
+simpler maps:
 
-This finite-register construction belongs with the unitary circuit model in QICLean.
+* `F` computes the differences on the even edges `j = 2 t`, whose ends are the odd positions;
+* `H` computes the differences on the coarse chain of the even positions `a i (2 t)`, so the
+  position `2 t + 2` receives `sub (x (2 t)) (x (2 t + 2))`;
+* `K` applies `cut` on the odd edges `j = 2 t + 1`, which turns this label and
+  `sub (x (2 t)) (x (2 t + 1))` at the position `2 t + 1` into `sub (x (2 t + 1)) (x (2 t + 2))`.
+
+The sequence uses no additional sites, and no commutativity. If pairs of positions at distance at
+most `2 ^ (k + 1)` are allowed on the chains, then pairs at distance at most `2 ^ k` are allowed
+on the coarse chains.
+
+## Main definitions
+
+* `ManyBody.Reversible.Chain.first`, `ManyBody.Reversible.Chain.last`: the even and the odd edges.
+* `ManyBody.Reversible.Chain.halve`: the coarse chain.
+
+## Main results
+
+* `ManyBody.Reversible.Chain.merge`: the composition `K ∘ H ∘ F` is the difference map on all
+  edges.
 -/
 
 open Finset Matrix QuantumCircuit ManyBody.Reversible ManyBody.Routing
@@ -35,13 +55,19 @@ variable {a : I → ℕ → V} {m : I → ℕ} {T : I → Finset ℕ}
 
 variable {B : I → G → G} {D : Difference G}
 
+/-- The even numbers smaller than `n`: the edges updated in the first pass. -/
 def first (n : ℕ) := (range n).filter fun j ↦ j % 2 = 0
 
+/-- The odd numbers smaller than `n`: the edges updated in the last pass. -/
 def last (n : ℕ) := (range n).filter fun j ↦ ¬ j % 2 = 0
 
+/-- The chain of the even positions `a i (2 j)`. -/
 def halve (a : I → ℕ → V) (i : I) (j : ℕ) : V := a i (2 * j)
 
 omit [Fintype V] [DecidableEq V] [Fintype I] in
+/-- If pairs of positions at distance at most `2 ^ (k + 1)` are allowed on disjoint chains of
+lengths `m i`, then the chains of the even positions are disjoint, have lengths `m i / 2`, and
+allow pairs at distance at most `2 ^ k`. -/
 theorem Segments.halve (h : Segments a m (k + 1) A) :
     Segments (halve a) (fun i ↦ m i / 2) k A where
   inj {i j u v} hu hv eq := by
@@ -53,6 +79,9 @@ theorem Segments.halve (h : Segments a m (k + 1) A) :
     omega
 
 omit [Fintype V] [DecidableEq V] [Fintype G] [DecidableEq G] [Nonempty G] [Fintype I] in
+/-- Let `F` write the differences on the even edges, `H` the differences on the chains of even
+positions, and let `K` apply `cut` on the odd edges. Then `K ∘ H ∘ F` writes the differences on
+all edges, with the boundary map `B i` at the first edge of each chain. -/
 theorem merge (hfit : Segments a m (k + 1) A)
     (hF : Edits a (fun i ↦ first (m i)) (D.edge B) F)
     (hH : Edits (halve a) (fun i ↦ range (m i / 2)) (D.edge B) H)

@@ -48,7 +48,7 @@ and `gUh`, lines 452–454 (`U` diagonal in the group elements).
 ## Main results
 
 * `LGT.RepFunctions.gaugeLink_isInvertible` — the link is untruncated.
-* `LGT.RepFunctions.star_coeff`, `LGT.RepFunctions.star_mem` — closure under conjugation for a
+* `LGT.RepFunctions.conj_coeff`, `LGT.RepFunctions.star_mem` — closure under conjugation for a
   unitary representation.
 -/
 

@@ -18,8 +18,6 @@ U(t)* B U(t) - τ_t(B) = i ∫₀ᵗ U(s)* [K(s) - D, τ_{t-s}(B)] U(s) ds ,
 so that `‖U(t)* B U(t) - τ_t(B)‖ ≤ |t| sup_s ‖[K(s) - D, τ_s(B)]‖`: only the commutator with the
 evolved observable enters, not the norm of `K - D`.
 
-This file mentions no gauge theory and belongs in QICLean.
-
 Source: arXiv:1509.05386, `eq: start lr`, line 1188. There the integrand is printed as
 `W(s)* [V̂(s), τ_s(O)] W(s)` with `W(s) = U(s)⁻¹ U(t)`; the times are to be read as above. This
 does not change the bound.

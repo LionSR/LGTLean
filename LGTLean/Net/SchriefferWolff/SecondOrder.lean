@@ -18,8 +18,6 @@ with error at most `(125 / 8) ‖V‖³ / Δ²` for `5 ‖V‖ ≤ Δ` when one 
 ball and the other outside the concentric ball of radius larger by `Δ`, and at most
 `(125 π² / 32) ‖V‖³ / Δ²` for `5 π ‖V‖ ≤ 2 Δ` for two parts in general position at distance `Δ`.
 
-The file states no gauge theory and belongs in QICLean.
-
 Source: Bravyi, DiVincenzo and Loss, Ann. Phys. 326 (2011) 2793, arXiv:1105.0675,
 `longSWpaper_v5.tex`, `Heff` and `H1`, lines 981 and 1003, where no error bound is given.
 

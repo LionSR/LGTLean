@@ -6,12 +6,21 @@ Authors: LGTLean contributors
 import LGTLean.Net.Routing.Path
 
 /-!
-# Embedding a reversible program into a larger set of registers
+# Running a rearrangement of records inside a larger set of sites
 
-Site inclusion preserves the charge for a pair update. All other
-positions retain their data throughout the program.
+Let `Path fit same n A B` say that the assignment `A : S → T` of records to sites can be changed
+into `B` by reversible steps of total cost at most `n`, where a step acts on two sites, preserves
+their joint information and the condition `fit` that a record is small enough for one site, and
+costs one (zero if the two sites coincide).
 
-This finite-register construction belongs with the unitary circuit model in QICLean.
+Let `p : S → I` be a map to another set of sites, and let `f` extend assignments on `S` to
+assignments on `I`, so that `f A (p i) = A i` and `f A e` does not depend on `A` at the sites `e`
+outside the range of `p`. Then a sequence from `A` to `B` gives one from `f A` to `f B` of the
+same cost: the steps are performed at the images of the sites, and all other records stay fixed.
+
+## Main results
+
+* `ManyBody.Routing.Path.place`: the statement above.
 -/
 
 open Finset
@@ -23,6 +32,9 @@ namespace ManyBody.Routing
 variable {S T Ω I : Type*} {A B C : S → T} {i j : S} {n m : ℕ}
   {fit : T → Prop} {same : T → Ω → Ω → Prop}
 
+/-- Let `f` extend assignments of records from `S` to `I` along `p : S → I`, with values outside
+the range of `p` independent of the assignment. Then a sequence of reversible steps from `A` to
+`B` gives a sequence of the same cost from `f A` to `f B`. -/
 theorem Path.place (h : Path fit same n A B) (p : S → I)
     (f : (S → T) → I → T) (hp : ∀ A i, f A (p i) = A i)
     (hf : ∀ A B e, (∀ i, p i ≠ e) → f A e = f B e) :

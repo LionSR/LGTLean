@@ -6,12 +6,24 @@ Authors: LGTLean contributors
 import LGTLean.Net.SpectralFlow.AdaptiveBuffer
 
 /-!
-# Logarithmic buffers for polynomial precision
+# The distance needed for polynomially small errors
 
-If the prefactor divided by the target error grows only polynomially
-with size, the required width grows at most like log L times log log L.
+Put `logScale x = 1 + log (1 + x)`, `nearLinear x = x / logScale x`. The number
+`r = adaptiveBuffer B a ε` is a distance with `B exp (-a · nearLinear r) ≤ ε`. If the quotient grows
+at most polynomially, `B / ε ≤ C (1 + x) ^ k` with `x ≥ 0`, then
 
-This belongs with spectral flow in QICLean once the local net interface settles.
+    adaptiveBuffer B a ε ≤ c · logScale x · logScale (logScale x),    c = bufferFactor C a k,
+
+which is of order `log x log log x`. This is eventually smaller than any positive multiple of `x`.
+
+## Main definitions
+
+* `SpectralFilter.bufferFactor`: the constant `c`.
+
+## Main results
+
+* `SpectralFilter.adaptiveBuffer_poly`: the bound of the distance.
+* `SpectralFilter.log_product_sublinear`: comparison with a linear function.
 -/
 
 open Real
@@ -23,6 +35,7 @@ namespace SpectralFilter
 
 variable {x y a B C ε : ℝ}
 
+/-- For `x, y ≥ 0`, `1 + log (1 + x y) ≤ (1 + log (1 + x)) (1 + log (1 + y))`. -/
 theorem logScale_mul_le (hx : 0 ≤ x) (hy : 0 ≤ y) :
     logScale (x * y) ≤ logScale x * logScale y := by
   have h := Real.log_le_log (show 0 < 1 + x * y by positivity)
@@ -32,7 +45,7 @@ theorem logScale_mul_le (hx : 0 ≤ x) (hy : 0 ≤ y) :
   linarith only [h, mul_nonneg (Real.log_nonneg (by linarith : 1 ≤ 1 + x))
     (Real.log_nonneg (by linarith : 1 ≤ 1 + y))]
 
-/-- Coefficient in the width bound for B/ε ≤ C(1+x)^k. -/
+/-- The constant in `adaptiveBuffer_poly`, which depends on `C`, `a` and `k` only. -/
 def bufferFactor (C a : ℝ) (k : ℕ) : ℝ :=
   let u := (max 0 (Real.log C) + k) / a
   1 + 4 * u * logScale u
@@ -42,6 +55,8 @@ theorem bufferFactor_pos (ha : 0 < a) (C : ℝ) (k : ℕ) : 0 < bufferFactor C a
   unfold bufferFactor
   positivity
 
+/-- Let `a, B, ε > 0`, `x ≥ 0` and `B / ε ≤ C (1 + x) ^ k`. Then `adaptiveBuffer B a ε` is at most
+`bufferFactor C a k * logScale x * logScale (logScale x)`. -/
 theorem adaptiveBuffer_poly (ha : 0 < a) (hB : 0 < B) (hε : 0 < ε)
     (hx : 0 ≤ x) {k : ℕ} (h : B / ε ≤ C * (1 + x) ^ k) :
     (adaptiveBuffer B a ε : ℝ) ≤ bufferFactor C a k * logScale x * logScale (logScale x) := by
@@ -69,7 +84,8 @@ theorem adaptiveBuffer_poly (ha : 0 < a) (hB : 0 < B) (hε : 0 < ε)
   change _ = (1 + 4 * u * logScale u) * logScale x * logScale (logScale x)
   ring
 
-/-- For every positive slope, the double logarithm bound eventually fits. -/
+/-- For `C ≥ 0` and `a > 0` there is an `L₀` such that
+`C · logScale L · logScale (logScale L) ≤ a L` for all `L ≥ L₀`. -/
 theorem log_product_sublinear (hC : 0 ≤ C) (ha : 0 < a) :
     ∃ L₀ : ℕ, ∀ L : ℕ, L₀ ≤ L → C * logScale L * logScale (logScale L) ≤ a * L := by
   let b := a / 2

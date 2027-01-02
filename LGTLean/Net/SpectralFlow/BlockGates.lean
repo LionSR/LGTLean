@@ -7,14 +7,33 @@ import LGTLean.Net.SpectralFlow.LocalComparison
 import QICLean.Circuit.Model.UnitaryRegion
 
 /-!
-# A layer of separated block gates
+# One circuit layer for a region made of separated blocks
 
-The comparison ball of each site meets at most one block. Cancel the gate on that
-block. The remaining unitary lives entirely outside the comparison ball. This gives
-one weighted tail estimate for the entire layer, irrespective of the number of gates.
-Depth, phases and gate count are those of QICLean's unitary circuits.
+Let `V` be a finite set of sites and `X v` the finite set of basis labels at `v`. The Hilbert space
+has the orthonormal basis `Config X = ∏ v, X v`, and `supportedOperators X S` is the algebra of the
+operators that act as the identity outside `S ⊆ V`. Let `W R` be unitaries supported in the regions
+`R`, with `IsLocalAction B ω E δ W`: for an observable `O` with the tail `C (ω x)`, replacing `W R`
+by `W (R ∩ B x)` changes `W R O (W R)*` by at most `δ C`. Let `x ∈ B x` and `∑ y ∉ B x, ω x y ≤ τ`
+for every site `x`.
 
-This belongs with spectral flow in QICLean once the local net interface settles.
+Let `T i`, `i ∈ I`, be blocks such that no set `B x` meets two of them (`Separated B I T`), each of
+them empty or a cell of cost at most one. Then the product of the gates `W (T i)` is a circuit of
+depth at most one with at most `|I|` gates, whose action on `O` is within `(τ + δ) C` of the action
+of `W (⋃ T i ∩ B x)`. The error does not depend on the number of blocks: seen from `x`, only one of
+the gates matters, and the product of the others is supported outside `B x`.
+
+A circuit geometry `Γ : QuantumCircuit.Geometry V` lists the cells, that is, the sets of sites on
+which a single gate may act, and the cost of each. The depth of a circuit is the number of layers
+with a gate of positive cost, and its gate count is the sum of the costs of its gates.
+
+## Main definitions
+
+* `ManyBody.SpectralFlow.Regional.Separated`: blocks of which no set `B x` meets two.
+* `ManyBody.SpectralFlow.Regional.HasBlocks`: a circuit geometry with enough gates.
+
+## Main results
+
+* `ManyBody.SpectralFlow.Regional.batch`: the circuit layer.
 -/
 
 open Finset Matrix QuantumCircuit QuantumCircuit.UnitaryCircuit
@@ -26,14 +45,16 @@ namespace ManyBody.SpectralFlow.Regional
 
 variable {V : Type} [DecidableEq V] {ι : Type}
 
-/-- No comparison ball can meet two pieces of this partition. -/
+/-- No set `B x` meets two different blocks `T i`, `i ∈ I`. -/
 def Separated (B : V → Finset V) (I : Finset ι) (T : ι → Finset V) : Prop :=
   ∀ i ∈ I, ∀ j ∈ I, i ≠ j → ∀ x, Disjoint (T i) (B x) ∨ Disjoint (T j) (B x)
 
-/-- The circuit geometry has nonempty cells and supplies all the allowed nonempty
-blocks as single gates of cost at most one. -/
+/-- Every cell of the circuit geometry `Γ` is nonempty, and every nonempty set of sites with the
+property `P` is a cell of cost at most one. -/
 structure HasBlocks (Γ : QuantumCircuit.Geometry V) (P : Finset V → Prop) : Prop where
+  /-- Every cell contains a site. -/
   nonempty : ∀ b, (Γ.cell b).Nonempty
+  /-- Every nonempty set with the property `P` is a cell of cost at most one. -/
   gate : ∀ S, P S → S.Nonempty → ∃ b, Γ.cell b = S ∧ Γ.cost b ≤ 1
 
 variable [Fintype V] {X : V → Type} [∀ v, Fintype (X v)] [∀ v, DecidableEq (X v)]
@@ -41,7 +62,8 @@ variable [Fintype V] {X : V → Type} [∀ v, Fintype (X v)] [∀ v, DecidableEq
   {B : V → Finset V} {ω : V → V → ℝ} {E δ τ : ℝ} {P : Finset V → Prop}
   {W : Finset V → Matrix (Config X) (Config X) ℂ}
 
-/-- Implement any unitary supported on one nonempty block. -/
+/-- A unitary supported in a nonempty set `S` with the property `P` is a circuit inside `S` of depth
+and gate count at most one. -/
 theorem HasBlocks.single (hΓ : HasBlocks Γ P) {S : Finset V} (hS : P S) (hne : S.Nonempty)
     {U : Matrix (Config X) (Config X) ℂ} (hu : U ∈ supportedOperators X S)
     (hU : U ∈ unitary (Matrix (Config X) (Config X) ℂ)) :
@@ -105,7 +127,11 @@ private theorem batch_aux (hΓ : HasBlocks Γ P) (hB : ∀ x, x ∈ B x)
     · rw [not_nonempty_iff_eq_empty.1 he, empty_union]
       exact ⟨c, hc, hd, hg.trans (Nat.le_succ _), hl⟩
 
-/-- **Parallel approximation with one charge for the entire layer.** -/
+/-- **One layer for separated blocks.** Let `W` act locally with the constants `E` and `δ`, let
+`x ∈ B x` and `∑ y ∉ B x, ω x y ≤ τ` for every `x`, and let the blocks `T i`, `i ∈ I`, be separated
+and have the property `P`. There is a circuit `c` inside `⋃ T i`, of depth at most one with at most
+`|I|` gates, such that for every `x` and every `O` with the tail `C (ω x)`, `C ≥ 0`, the conjugates
+of `O` by `c` and by `W (⋃ T i ∩ B x)` differ by at most `(τ + δ) C`. -/
 theorem batch (hΓ : HasBlocks Γ P) (hB : ∀ x, x ∈ B x)
     (ht : ∀ x, ∑ y ∈ (B x)ᶜ, ω x y ≤ τ) (h : IsLocalAction B ω E δ W)
     {I : Finset ι} {T : ι → Finset V} (hS : Separated B I T) (hT : ∀ i ∈ I, P (T i)) :

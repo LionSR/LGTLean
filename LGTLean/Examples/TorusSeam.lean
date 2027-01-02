@@ -19,8 +19,6 @@ each step in time (`LGT.Ising.exp_mul_le_torusSeam`).
 *Proof.* `LGT.Ising.prod_mul_sum_weight_le_signed`, with the square of the side `2 d + 1` around a
 link of the seam, at all times. In it the signs are trivial, since the square does not close around
 the torus. See section 3 of `docs/conjectures/toric_code_critical_point.md`.
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open Finset

@@ -8,14 +8,25 @@ import Mathlib.Data.ZMod.Basic
 import Mathlib.Tactic.Ring
 
 /-!
-# Cycles and surfaces in a box of the cubic lattice
+# Cycles and surfaces in a box of the cubic lattice, modulo two
 
-Modulo-two specialization (`A = ZMod 2`) of `LGTLean/Net/OrientedBox.lean`. Every chain type
-unfolds directly to `LGT.OrientedBox` and the three box-homology theorems (`exists_boundary_eq`,
-`exists_volume_eq`, `exists_volume_interior`) are derived directly from `LGT.OrientedBox` via
-`a - b = a + b` in `ZMod 2`.
+Chains of links, plaquettes and cubes of `ℤ³` with coefficients in `ZMod 2`. A link is given by its
+first vertex `(i, j, l)` and its direction, a plaquette by its lowest vertex and the directions of
+its plane, a cube by its lowest vertex. A box is a product of three intervals (`LGT.Box.Region`).
+The boundary of a chain of plaquettes is `LGT.Box.boundary S`, and the surface of a chain `V` of
+cubes is `LGT.Box.surface V`. A chain of links is a cycle if at every vertex the sum of the
+coefficients of its six links is zero (`LGT.Box.IsCycle`). Every cycle in a box is a boundary and
+every closed surface in a box bounds a volume, with chains in the same box.
 
-The statements mention no gauge theory; the file moves to QICLean.
+The definitions are the case `A = ZMod 2` of those in `LGTLean/Net/OrientedBox.lean`, where the
+signs can be dropped, and the theorems follow from the ones there.
+
+## Main results
+
+* `LGT.Box.exists_boundary_eq`: a cycle in a box is the boundary of a surface in the same box.
+* `LGT.Box.exists_volume_eq`: a closed surface in a box is the surface of a volume in the same box.
+* `LGT.Box.exists_volume_interior`: if the boundary of a chain of plaquettes has no link in the
+  interior of a box, then in the interior of the box the chain is the surface of a volume.
 -/
 
 open Finset
@@ -32,13 +43,15 @@ local notation "𝔽" => ZMod 2
 /-- A chain of links: the coefficients of the links in the three directions. -/
 abbrev Links := OrientedBox.Links 𝔽
 
-/-- A chain of plaquettes: `yz` has the normal direction `x`, and so on. -/
+/-- A chain of plaquettes: `yz` are the coefficients of the plaquettes in the `y`-`z`-plane, whose
+normal direction is `x`, and so on. -/
 abbrev Plaquettes := OrientedBox.Plaquettes 𝔽
 
 private theorem sub_eq_add_zmod2 (u v : 𝔽) : u - v = u + v := by
   revert u v; decide
 
-/-- The boundary of a chain of plaquettes. -/
+/-- The boundary of a chain of plaquettes, modulo two: the coefficient of a link is the sum of those
+of the four plaquettes that contain it. -/
 def boundary (S : Plaquettes) : Links where
   x i j l := S.xy i j l + S.xy i (j - 1) l + S.xz i j l + S.xz i j (l - 1)
   y i j l := S.xy i j l + S.xy (i - 1) j l + S.yz i j l + S.yz i j (l - 1)
@@ -48,7 +61,8 @@ theorem boundary_eq_oriented (S : Plaquettes) : boundary S = OrientedBox.boundar
   refine OrientedBox.Links.ext ?_ ?_ ?_ <;> funext i j l <;>
     simp only [boundary, OrientedBox.boundary, sub_eq_add_zmod2] <;> ring
 
-/-- The surface of a chain of cubes. -/
+/-- The surface of a chain of cubes, modulo two: the coefficient of a plaquette is the sum of those
+of the two cubes that contain it. -/
 def surface (V : ℤ → ℤ → ℤ → 𝔽) : Plaquettes where
   yz i j l := V i j l + V (i - 1) j l
   xz i j l := V i j l + V i (j - 1) l
@@ -78,7 +92,7 @@ abbrev Plaquettes.On (B : Region) (S : Plaquettes) : Prop := OrientedBox.Plaquet
 /-- The chain only has cubes of the box. -/
 abbrev CubesOn (B : Region) (V : ℤ → ℤ → ℤ → 𝔽) : Prop := OrientedBox.CubesOn B V
 
-/-- The sum of the values above `l`. -/
+/-- The sum of the values `f t` with `l < t ≤ n`. -/
 abbrev above (f : ℤ → 𝔽) (n l : ℤ) : 𝔽 := OrientedBox.above f n l
 
 /-- The differences of the sums above are the values. -/
@@ -91,7 +105,8 @@ theorem above_ne_zero {f : ℤ → 𝔽} {n l : ℤ} (h : above f n l ≠ 0) :
     ∃ t, l < t ∧ t ≤ n ∧ f t ≠ 0 :=
   OrientedBox.above_ne_zero h
 
-/-- A function that is constant from step to step above `n₀` and vanishes far above is zero. -/
+/-- If `f t + f (t - 1) = 0` for `t > n₀` and `f` vanishes far above, then `f t = 0` for `t ≥ n₀`.
+-/
 theorem eq_zero_of_steps {f : ℤ → 𝔽} {n₀ n : ℤ} (hf : ∀ t, n < t → f t = 0)
     (h : ∀ t, n₀ < t → f t + f (t - 1) = 0) : ∀ t, n₀ ≤ t → f t = 0 :=
   OrientedBox.eq_zero_of_steps hf fun t ht ↦ by
@@ -148,7 +163,7 @@ theorem exists_volume_eq {S : Plaquettes} (hS : S.On B) (hc : boundary S = ⟨0,
   obtain ⟨V, hV, hsf⟩ := OrientedBox.exists_volume_eq hS hc
   exact ⟨V, hV, (surface_eq_oriented V).trans hsf⟩
 
-/-- The sum of the values above `n` up to `l`. -/
+/-- The sum of the values `f t` with `n < t ≤ l`. -/
 abbrev upTo (f : ℤ → 𝔽) (n l : ℤ) : 𝔽 := OrientedBox.upTo f n l
 
 theorem upTo_self (f : ℤ → 𝔽) (n : ℤ) : upTo f n n = 0 :=
@@ -159,7 +174,7 @@ theorem upTo_add_upTo {f : ℤ → 𝔽} {n l : ℤ} (h : n < l) :
   rw [← sub_eq_add_zmod2]
   exact OrientedBox.upTo_sub_upTo h
 
-/-- A function that is constant from step to step and vanishes in the beginning is zero. -/
+/-- If `f n = 0` and `f t + f (t - 1) = 0` for `n < t ≤ m`, then `f t = 0` for `n ≤ t ≤ m`. -/
 theorem eq_zero_of_steps_up {f : ℤ → 𝔽} {n m : ℤ} (h0 : f n = 0)
     (h : ∀ t, n < t → t ≤ m → f t + f (t - 1) = 0) (t : ℤ) (ht : n ≤ t) : t ≤ m → f t = 0 :=
   OrientedBox.eq_zero_of_steps_up h0 (fun t ht hm ↦ by
@@ -167,8 +182,9 @@ theorem eq_zero_of_steps_up {f : ℤ → 𝔽} {n m : ℤ} (h0 : f n = 0)
     rw [← sub_eq_add_zmod2] at h1
     exact sub_eq_zero.1 h1) t ht
 
-/-- **A surface with its boundary in the surface of the box** can be changed by a volume such that
-it is in the surface of the box. -/
+/-- Let the boundary of the chain `S` of plaquettes vanish at all links in the interior of the box
+`B`. Then there is a volume in `B` whose surface agrees with `S` at all plaquettes in the interior
+of `B`. So `S` plus this surface has no plaquette in the interior. -/
 theorem exists_volume_interior {S : Plaquettes}
     (hx : ∀ i j l, B.a ≤ i ∧ i < B.a' → B.b < j ∧ j < B.b' → B.c < l ∧ l < B.c' →
       (boundary S).x i j l = 0)

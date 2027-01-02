@@ -6,10 +6,35 @@ Authors: LGTLean contributors
 import LGTLean.Models.PureGauge.Double.Forest.Median
 
 /-!
-# Inverse-square law without floors
+# The lowest energy at depth `d` is of the order `(L / (t d)) ^ 2`
 
-The comparison allows finite-size saturation when the propagation
-length reaches the system size. No asymptotic convention is needed.
+The links of the `L × L` torus `LGT.squareTorus L` are the horizontal ones `((x, y), false)` from
+`(x, y)` to `(x + 1, y)` and the vertical ones `((x, y), true)` from `(x, y)` to `(x, y + 1)`,
+`x, y : ZMod L`. The Hamiltonian `twoFieldHamiltonian Λ plaq 0 1 1 0` counts violated constraints:
+it is the sum of `1 - Q_p` over the plaquettes, `Q_p` the projection onto trivial holonomy, and of
+`1 - R_v` over the vertices, `R_v` the average over the gauge transformations at `v`. Here `G` is a
+nontrivial finite group.
+
+`Achieves Γ X Y F d` (`ManyBody.Visibility.Dilation.Achieves`) says that a protocol of depth at most
+`d`, a circuit of trace-preserving maps on the cells of `Γ` without feedforward and with arbitrary
+auxiliary registers, turns some mixture of product states into a state of weight at least `F` in the
+subspace `Y`. `Attains Γ X Y F d` (`ManyBody.Visibility.Attains`) is the same for a unitary circuit
+on the link registers alone. The cells of `Γ` are all nonempty sets of links of diameter at most
+`t`, `t ≥ 1`.
+
+Let `1 / 2 ≤ F ≤ 1` and `d ≥ 2`. Let `k` be the least number such that a protocol of depth `d` gives
+an energy at most `k` with probability at least `F`, and `u` the least number such that a unitary
+circuit of depth `d` gives an energy at most `u` with certainty. Then
+
+    L ^ 2 < 9 (k + 1) (8 t d + 5) ^ 2,   k ≤ u,   u (t d) ^ 2 < (9 L + t d) ^ 2.
+
+So both are of the order `(L / (t d)) ^ 2`, up to constants and additive terms of order one. The
+constants do not depend on `L`, `G`, `t`, `d` or `F`. This is
+`LGT.QuantumDouble.Forest.optimum_cutoff` without rounding.
+
+## Main results
+
+* `LGT.QuantumDouble.Forest.inverse_square`.
 -/
 
 open Finset Matrix ManyBody ManyBody.Reversible LGT.GroupElement LGT.AbelianDuality
@@ -45,6 +70,7 @@ local notation "𝕄" => blocks (linkGeometry L) t
 local notation "ℙ" => (fun j : ℕ ↦ spectralSubspace 𝓗 (Set.Iic (j : ℝ)))
 
 omit [NeZero L] in
+/-- If `⌊L / (8 t d + 5)⌋ ^ 2 < 4 (k + 1)`, then `L ^ 2 < 9 (k + 1) (8 t d + 5) ^ 2`. -/
 theorem lower_area (h : areaCount L (t * d) < 4 * (k + 1)) :
     L ^ 2 < 9 * (k + 1) * (8 * (t * d) + 5) ^ 2 := by
   let a := 8 * (t * d) + 5
@@ -62,6 +88,8 @@ theorem lower_area (h : areaCount L (t * d) < 4 * (k + 1)) :
   rw [mul_pow] at hh
   exact hh.trans_le (Nat.mul_le_mul_right _ hu)
 
+/-- Let `t ≥ 1` and `d ≥ 2`. If `k ≤ chunks L (spacing t d) ^ 2`, then
+`k (t d) ^ 2 < (9 L + t d) ^ 2`. -/
 theorem upper_area (ht : 0 < t) (hd : 2 ≤ d) (h : k ≤ chunks L (spacing t d) ^ 2) :
     k * (t * d) ^ 2 < (9 * L + t * d) ^ 2 := by
   refine (Nat.mul_le_mul_right _ h).trans_lt ?_
@@ -74,10 +102,12 @@ theorem upper_area (ht : 0 < t) (hd : 2 ≤ d) (h : k ≤ chunks L (spacing t d)
   have := NeZero.pos L
   omega
 
-/-- **Inverse-square law, uniformly in lattice size, group order and range.**
-`k` is the smallest quantile achievable by any nonadaptive channel.
-`u` is the smallest hard cutoff achievable by physical unitaries.
-The additive one in the lower bound permits zero energy. -/
+/-- **The lowest energy at a given depth.** Let `t ≥ 1`, `d ≥ 2` and `1 / 2 ≤ F ≤ 1`, with gates of
+diameter at most `t`, and let `G` be a nontrivial finite group. Let `k` be the least number such
+that a protocol of depth `d` reaches the weight `F` in the spectral subspace of energies at most
+`k`, and `u` the least number such that a unitary circuit of depth `d` reaches the weight `1` in the
+one of energies at most `u`. Both exist, and `L ^ 2 < 9 (k + 1) (8 t d + 5) ^ 2`, `k ≤ u`, and
+`u (t d) ^ 2 < (9 L + t d) ^ 2`. -/
 theorem inverse_square (ht : 0 < t) (hd : 2 ≤ d) (hf : 1 / 2 ≤ F) (hf' : F ≤ 1) :
     ∃ k u, IsLeast {j | Achieves 𝕄 𝕏 (ℙ j) F d} k ∧
       IsLeast {j | Attains 𝕄 𝕏 (ℙ j) 1 d} u ∧

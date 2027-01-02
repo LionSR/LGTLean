@@ -27,8 +27,6 @@ four others.
 * `LGT.Clusters.time_factor_le` — for the time step `δ ≤ 1` and the probabilities
   `pt = 1 - tanh (δ J)`, `ps ≤ 2 δ s` the condition holds with `β = e^{κ δ}` if
   `24 α s (1 + J - κ) ≤ J - κ`. So the bound is uniform in the time step.
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open Finset

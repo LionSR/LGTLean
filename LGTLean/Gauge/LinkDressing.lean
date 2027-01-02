@@ -44,8 +44,6 @@ the state `a`
 the relation `[E_c, U_{ab}] = -Σ_k (τ_c)_{ak} U_{kb}` (arXiv:1409.3085v2, `generators`, lines
 123–129) and the invertibility of the link variable are used.
 
-The first part mentions no gauge theory and moves to QICLean once its interface is settled.
-
 ## Main definitions
 
 * `LGT.dress` — `X ↦ U (X ⊗ 1) U'`.

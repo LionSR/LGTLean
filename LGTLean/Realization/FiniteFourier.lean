@@ -62,10 +62,6 @@ once; it is formalized with the sum over an orthonormal basis of the intertwiner
 multiplicity-free case (`LGT.FiniteFourier.fourierAdjoint_U_fourier_single_eq_mul`). Recorded in
 `docs/paper-gaps/zb14_finite_fourier_scope.tex`.
 
-The great orthogonality theorem, Burnside's theorem for a family, and the unitarization mention
-no gauge theory and belong in QICLean next to `IrrepLabel`; they are stated here until the
-Fourier transform of a finite group moves there together with the Peter–Weyl theorem.
-
 ## Main definitions
 
 * `LGT.FiniteFourier.groupAlgebraMap` — `a ↦ (Σ_g a(g) D_J(g))_J`.

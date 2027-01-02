@@ -24,8 +24,6 @@ torus and are disjoint, and the chessboard estimate holds for them. If all cubes
 satisfy the condition with a probability of at most `q^{(L/2)^D}`, `q ≤ 1`, then for *every* set `T`
 of vertices the probability `P` that `B n x` holds for all `x ∈ T` satisfies `P^{2^D} ≤ q^{|T|}`
 (`LGT.IsTorusReflectionPositive.sum_cubes_pow_le`).
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open Finset Function ReflectionMaximum

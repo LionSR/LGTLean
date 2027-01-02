@@ -7,13 +7,35 @@ import LGTLean.Models.DualWeights.DoubleTrace
 import LGTLean.Models.DualWeights.NegativeWeight
 
 /-!
-# A balanced negative surface in four dimensions
+# A surface of 30 plaquettes with a negative weight
 
-Twenty-six plaquettes glue to a word running twice around two adjacent plaquettes.
-The latter, each traversed twice in the opposite direction, restore zero charge
-at every link. This gives an order-30 negative weight for both unitary groups,
-independent of rank. Replacing one copy of each filling face by a five-face cap
-also gives a binary example.
+Setting: link variables in `SU(N)`, `N ≥ 2`, on the box `{0, 1, 2}⁴`, whose sites have the labels
+`∑ x_i 3^i < 81`. A plaquette with an orientation (`Face`) has a boundary word of four links, each
+with a direction (`boundary`), and `moment N φ s` is the integral of the product of the traces of
+a list `s` of words; `φ` is an injective map of the links of the box into those of a lattice.
+Integrating a link variable that occurs in one trace and with its inverse in another merges the
+two traces into one and gives a factor `1/N` (*gluing* of the two words).
+
+The list `faces` consists of
+
+* `sheet`: `26` plaquettes, given by a first one and `25` `steps`, each a plaquette with the link
+  along which it is glued. They glue to a single word that runs twice around a rectangle of two
+  adjacent plaquettes `left` and `right` (`circuit`);
+* `filling`: these two plaquettes, each twice, with the opposite orientation.
+
+Hence `moment N φ (faces) = N^{-25} ∫∫ tr(ABAB) (tr A⁻¹)² (tr B⁻¹)² = -4 N^{-25} / (N (N² - 1))`.
+In a second example, `binary`, one copy of `left` and one of `right` are replaced by the other
+five faces of a cube next to it. No plaquette then occurs twice, and the integral is multiplied by
+`N^{-8}`. The combinatorics of the gluing is verified by evaluation in the kernel.
+
+## Main definitions
+
+* `LGT.DualWeights.DoubleDisc.moment`, `LGT.DualWeights.DoubleDisc.faces`,
+  `LGT.DualWeights.DoubleDisc.binary`
+
+## Main results
+
+* `LGT.DualWeights.DoubleDisc.moment_faces`, `LGT.DualWeights.DoubleDisc.moment_binary`
 -/
 
 open MeasureTheory
@@ -22,20 +44,30 @@ noncomputable section
 
 namespace LGT.DualWeights.DoubleDisc
 
+/-- A link of the box: the label of its first site and its direction. -/
 abbrev Edge := Label × Fin 4
+/-- A path, as a list of links with `true` if the link is traversed forwards. -/
 abbrev Word := List (Edge × Bool)
+/-- A plaquette to be glued, with the link along which it is glued and the direction of this link
+in the word obtained before. -/
 abbrev Step := Face × Edge × Bool
 
+/-- The first of the two adjacent plaquettes, with the orientation opposite to that of `circuit`.
+-/
 def left : Face := (39, ⟨(0, 1), by decide⟩, false)
+/-- The second of the two adjacent plaquettes, with the orientation opposite to that of `circuit`.
+-/
 def right : Face := (40, ⟨(0, 1), by decide⟩, false)
 
-/-- A circuit of the rectangle of two plaquettes. -/
+/-- The closed path around the rectangle formed by the two adjacent plaquettes. -/
 def circuit : Word :=
   [((42, 0), false), ((39, 1), false), ((39, 0), true),
    ((40, 0), true), ((41, 1), true), ((43, 0), false)]
 
+/-- The first plaquette of the gluing. -/
 def start : Face := (9, ⟨(1, 3), by decide⟩, true)
 
+/-- The other 25 plaquettes of `sheet`, in the order of the gluing. -/
 def steps : List Step :=
   [((12, ⟨(1, 3), by decide⟩, true), ((12, 3), true)),
     ((9, ⟨(0, 1), by decide⟩, true), ((9, 1), true)),
@@ -63,23 +95,33 @@ def steps : List Step :=
     ((33, ⟨(0, 2), by decide⟩, true), ((33, 2), true)),
     ((34, ⟨(0, 2), by decide⟩, true), ((34, 2), true))]
 
+/-- The 26 plaquettes that glue to a word running twice around `circuit`. -/
 def sheet := start :: steps.map Prod.fst
+/-- The two adjacent plaquettes, each of them twice. -/
 def filling := [left, right, left, right]
+/-- The 30 plaquettes of the first example. -/
 def faces := sheet ++ filling
 
 variable {N : ℕ} {E : Type*} [Fintype E] {φ : Edge → E}
 
-/-- Integral of an explicit word list before or after gluing. -/
+/-- The integral `∫ ∏_w tr U(w) dU` over `SU(N)` link variables, for a list `s` of words `w` in
+the links of the box, with `U(w)` the ordered product along `w`. -/
 def moment (N : ℕ) (φ : Edge → E) (s : List Word) : ℂ :=
   ∫ U, (s.map (loop (U ∘ φ))).prod ∂linkMeasure N E
 
+/-- The integral does not depend on the order of the words. -/
 theorem perm (N : ℕ) (φ : Edge → E) {s t : List Word} (h : s.Perm t) :
     moment N φ s = moment N φ t :=
   integral_congr_ae (Filter.Eventually.of_forall fun U ↦ (h.map (loop (U ∘ φ))).prod_eq)
 
+/-- The boundary words of the plaquettes of a list of steps, with the links of the gluing. -/
 def joins (P : List Step) : List (Word × Edge × Bool) :=
   P.map fun p ↦ (boundary p.1, p.2)
 
+/-- **Gluing a list of plaquettes.** If the boundary of `w` and those of the plaquettes of the
+steps `P` glue, in this order, to the word `target`, along links that do not occur in the
+remaining plaquettes `R`, then the integral for all plaquettes is `N^{-|P|}` times the integral
+for `target` and `R`. -/
 theorem glue (hN : 2 ≤ N) (hφ : φ.Injective) (target : Word) (w : Face) (P : List Step)
     (R : List Face) (h : gluesTo target ((R.map boundary).flatten.map Prod.fst)
       (boundary w) (joins P) = true) :
@@ -154,13 +196,15 @@ private theorem glues_sheet : gluesTo (circuit ++ circuit)
     ((filling.map boundary).flatten.map Prod.fst) (boundary start) (joins steps) = true := by
   decide +kernel
 
+/-- **The integral for the 30 plaquettes** is `-4 N^{-25} / (N (N² - 1))`, for `N ≥ 2`. -/
 theorem moment_faces (hN : 2 ≤ N) (hφ : φ.Injective) :
     moment N φ (faces.map boundary) =
       (N : ℂ)⁻¹ ^ 25 * -(4 / ((N : ℂ) * (N ^ 2 - 1))) := by
   rw [faces, sheet, glue hN hφ _ _ _ _ glues_sheet, terminal hN hφ]
   rfl
 
-/-- Five faces of the cube extending the left filling plaquette along axis 2. -/
+/-- The five other faces of the cube over `left` in the direction `2`, as a first plaquette and
+four steps that glue to the boundary of `left`. -/
 def leftCap : Face × List Step :=
   ((48, ⟨(0, 1), by decide⟩, false),
   [((39, ⟨(1, 2), by decide⟩, true), ((48, 1), true)),
@@ -168,7 +212,8 @@ def leftCap : Face × List Step :=
     ((42, ⟨(0, 2), by decide⟩, true), ((43, 2), false)),
     ((39, ⟨(0, 2), by decide⟩, false), ((39, 2), false))])
 
-/-- Five faces of the cube extending the right filling plaquette along axis 3. -/
+/-- The five other faces of the cube over `right` in the direction `3`, as a first plaquette and
+four steps that glue to the boundary of `right`. -/
 def rightCap : Face × List Step :=
   ((67, ⟨(0, 1), by decide⟩, false),
   [((40, ⟨(1, 3), by decide⟩, true), ((67, 1), true)),
@@ -176,8 +221,11 @@ def rightCap : Face × List Step :=
     ((43, ⟨(0, 3), by decide⟩, true), ((44, 3), false)),
     ((40, ⟨(0, 3), by decide⟩, false), ((40, 3), false))])
 
+/-- The plaquettes of a first plaquette with a list of steps. -/
 def capFaces (c : Face × List Step) := c.1 :: c.2.map Prod.fst
 
+/-- The 38 plaquettes of the second example: one copy each of `left` and `right` in `faces` is
+replaced by five faces of a cube. -/
 def binary := capFaces leftCap ++ (capFaces rightCap ++ [left, right] ++ sheet)
 
 private theorem cap_left : gluesTo (boundary left)
@@ -188,8 +236,8 @@ private theorem cap_right : gluesTo (boundary right)
     (((left :: left :: right :: sheet).map boundary).flatten.map Prod.fst)
       (boundary rightCap.1) (joins rightCap.2) = true := by decide +kernel
 
-/-- One copy of each repeated plaquette can be pushed into the two transverse axes.
-The weight picks up a factor `N^(-8)`. -/
+/-- **The integral for the 38 plaquettes** of `binary` is `-4 N^{-33} / (N (N² - 1))`, for
+`N ≥ 2`. -/
 theorem moment_binary (hN : 2 ≤ N) (hφ : φ.Injective) :
     moment N φ (binary.map boundary) =
       (N : ℂ)⁻¹ ^ 33 * -(4 / ((N : ℂ) * (N ^ 2 - 1))) := by

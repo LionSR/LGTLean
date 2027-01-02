@@ -39,8 +39,6 @@ for every initial state in the domain. Every state on whose support the diagonal
 lies in the domain (`LGT.FluxTail.HopData.exists_act_of_bounded`), in particular every finitely
 supported one.
 
-The statements mention no gauge theory; the file moves to QICLean with `LGT.FluxTail`.
-
 ## Main definitions
 
 * `LGT.propagator` — the unitary operator `U(t) = e^{-i t (d + V)}`.

@@ -6,12 +6,28 @@ Authors: LGTLean contributors
 import LGTLean.Net.Pentadiagonal.Complex
 
 /-!
-# One set of inequalities for a spectral interval
+# Simple eigenvalues in an interval from one set of inequalities
 
-The inequalities below refer only to the two matrices and an upper bound `M²`.
-The position at which to compare the two eigenvector entries may depend on the
-eigenvalue. We take the largest position up to which the coupling dominates the
-two diagonals, or zero when no positive position has this property.
+Consider the product of two real five-diagonal matrices of order `n + 1` with coefficients
+`P false`, `P true`. The criterion `Certificate n μ k P` for a one-dimensional eigenspace at `μ²`
+involves `μ` and a position `k`. Here both are eliminated: the conditions `IntervalBounds n M P` are
+inequalities between the coefficients and a number `M`, and they imply that every eigenvalue in
+`(0, M²]` has an eigenspace of dimension at most one.
+
+For given `μ ≤ M`, the position `k` is the largest one such that `12` times the diagonal entries of
+both matrices are smaller than `μ` in all rows up to `k`, or zero if there is no positive position
+of this kind. For a row `i > k` with `i < n`, some diagonal entry in the rows `0, …, i` is then at
+least `μ / 12`. This is used for the rows in which an inequality of the criterion fails with `M` in
+place of `μ`.
+
+## Main definitions
+
+* `ManyBody.Pentadiagonal.IntervalBounds`.
+
+## Main results
+
+* `ManyBody.Pentadiagonal.IntervalBounds.exists_certificate`.
+* `ManyBody.Pentadiagonal.IntervalBounds.finrank_eigenspace_le_one`.
 -/
 
 open Module
@@ -24,11 +40,13 @@ open Test
 
 variable {n : ℕ} {k i : ℤ} {μ M : ℝ} {P : Bool → Rows} {X Y : Rows}
 
+/-- The coefficient `T` of `μ²` in the local inequalities is nonnegative. -/
 theorem Test.T_nonneg (hX : IsRegular n X) (hY : IsRegular n Y)
     (b : LocalBounds n M X Y) (hi : 0 ≤ i) (hin : i + 2 ≤ n) : 0 ≤ T X Y i :=
   add_nonneg (mul_nonneg (hX.b i (by omega) (by omega)) (hY.a _ (by omega) (by omega)))
     (mul_nonneg (hY.b _ (by omega) (by omega)) (b.h i hi hin).le)
 
+/-- The local inequalities for `M` imply those for every `μ ≤ M`. -/
 theorem LocalBounds.mono (b : LocalBounds n M X Y) (hX : IsRegular n X) (hY : IsRegular n Y)
     (hu : μ ≤ M) : LocalBounds n μ X Y where
   h := b.h
@@ -42,9 +60,8 @@ theorem LocalBounds.mono (b : LocalBounds n M X Y) (hX : IsRegular n X) (hY : Is
     (b.one i hi hin)
   first := b.first
 
-/-- Conditions for an interval of positive eigenvalues. The disjunction permits
-some rows to fail the bound with `M`, provided they satisfy a bound using the
-preceding diagonals instead. -/
+/-- Conditions for the eigenvalues in `(0, M²]`. A row `i` may fail the bound `T M² < S` if it
+satisfies `T (12 D)² < S` for all diagonal entries `D` of both matrices in the rows `0, …, i`. -/
 structure IntervalBounds (n : ℕ) (M : ℝ) (P : Bool → Rows) : Prop where
   /-- All rows have the required signs and endpoints. -/
   regular : ∀ b, IsRegular n (P b)
@@ -61,7 +78,8 @@ namespace IntervalBounds
 variable (h : IntervalBounds n M P)
 include h
 
-/-- Find a common position for both orders of the recurrence. -/
+/-- For `0 < μ ≤ M` and `n > 0` there is a position `k` for which the coefficients satisfy
+`Certificate n μ k P`. -/
 theorem exists_certificate (hn : 0 < n) (hp : 0 < μ) (hu : μ ≤ M) :
     ∃ k, Certificate n μ k P := by
   classical
@@ -89,8 +107,8 @@ theorem exists_certificate (hn : 0 < n) (hp : 0 < μ) (hu : μ ≤ M) :
   exact hi.not_ge (Finset.le_max' I i
     (Finset.mem_filter.mpr ⟨Finset.mem_Ico.mpr ⟨by omega, by omega⟩, hi'⟩))
 
-/-- All positive real eigenvalues up to `M²` have geometric multiplicity at most one.
-The statement also holds in dimension one, without a prescribed position. -/
+/-- For `0 < μ ≤ M`, the eigenspace at `μ²` of the product of the two matrices has dimension at most
+one. The case `n = 0` is included. -/
 theorem finrank_eigenspace_le_one (hp : 0 < μ) (hu : μ ≤ M) :
     finrank ℝ (End.eigenspace (operator n (P true) * operator n (P false)) (μ ^ 2)) ≤ 1 := by
   by_cases hn : 0 < n

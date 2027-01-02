@@ -14,8 +14,6 @@ and have a unique ground state in `K` with the gap `δ` (`ManyBody.HasGroundStat
 vector `φ ∈ K` whose energy exceeds the least one by at most `η` has the overlap
 `δ (1 - |⟨Ω, φ⟩|²) ≤ η` with the ground state
 (`ManyBody.HasGroundStateGap.exists_groundVector`).
-
-The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open scoped InnerProductSpace

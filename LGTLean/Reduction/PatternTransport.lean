@@ -25,8 +25,6 @@ example from `LGT.PatternGap.exists_isGappedGroundSpaceOn`. This file returns to
 The bound of the second kind is local: it contains neither the total energy nor the number of sites.
 With `J` the energy of a flux and `r` of the order of the coupling it says that every link has a
 small electric energy.
-
-The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open ManyBody LGT.FluxTail LGT.LocalCutoff LGT.UniformTrotter Filter Topology

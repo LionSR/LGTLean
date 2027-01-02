@@ -28,8 +28,6 @@ phases of `LGTLean.Net.ProductFormula.QuadraticPhases` it is small for every `θ
 
 *Proof.* Summation by parts, in the form of a corrector
 (`ManyBody.norm_conjIsometry_stepProd_sub_le_of_corrector`).
-
-This file mentions no gauge theory and belongs in QICLean.
 -/
 
 open Finset

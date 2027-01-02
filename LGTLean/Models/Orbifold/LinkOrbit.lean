@@ -10,11 +10,36 @@ import Mathlib.MeasureTheory.Measure.Haar.Unique
 import Mathlib.Analysis.Matrix.MeasurableSpace
 
 /-!
-# Families of orbifold links: integrability and the action of the group
+# Families of orbifold links: integrability and concentration on the group
 
-For finitely many links the total potential dominates `∑ ‖Z_l‖²`, so that every continuous function
-of Gaussian growth is integrable with the weight `exp (-t V)` for large `t`. Left multiplication of
-each link by a unitary matrix is an isometry that preserves the potential and the flat measure.
+One orbifold link is a complex `N × N` matrix `Z` with the potential
+`V(Z) = ‖Z Zᴴ - 1‖² + κ |det Z - 1|²` (`linkPotential κ`, Frobenius norm, `LinkPotential.lean`). For
+finitely many links `x = (x_l)` the potential is the sum `W(x) = ∑_l V(x_l)`
+(`Laplace.sumPotential`).
+
+* *Integrability.* For `κ ≥ 0`, `2 ‖Z‖² ≤ 3 N + V(Z)`. Hence `exp (-W)` is integrable, and a
+  continuous function bounded by `C exp (b ∑ ‖x_l‖²)` is integrable with the weight `exp (-t W)` for
+  large `t`; the predicate for this is `Laplace.IsTame`.
+* *Symmetry.* For a homomorphism `ι` of a group `G` to the unitary matrices, `x_l ↦ ι(u_l) x_l` is a
+  linear isometry that preserves the flat measure, and `V` if `κ = 0` or `det ι = 1`.
+* *Concentration.* Let `G` be compact, let `V` be invariant under `ι(G)` and grow quadratically away
+  from `ι(G)` in the sense of `Laplace.Certificate`, with an equivariant displacement field. Then,
+  for `κ ≥ 0`, a tame `C²` function `f` and a right-invariant probability measure `η` on the
+  families of elements of `G`, the mean of `f` with the weight `exp (-t W)` is
+  `∫ f(ι ∘ u) dη(u) + O(1 / t)`.
+
+The general Laplace estimate is in `Net/LaplaceZeroSet.lean` and `Net/LaplaceProduct.lean`.
+
+## Main definitions
+
+* `LGT.Orbifold.IsUnitaryHom`, `LGT.Orbifold.linkAction`: the representation and the action on
+  links.
+
+## Main results
+
+* `LGT.Orbifold.isTame_of_gaussian_growth`: integrability of functions of Gaussian growth.
+* `LGT.Orbifold.measurePreserving_linearIsometryEquiv`: isometries preserve the flat measure.
+* `LGT.Orbifold.isBigOInv_sub_haar_aux`: concentration on the group with the rate `1 / t`.
 -/
 
 open Matrix MeasureTheory Set
@@ -49,7 +74,8 @@ theorem integrable_exp_neg_norm_sq {E : Type*} [NormedAddCommGroup E] [NormedSpa
   rw [div_le_iff₀ (by positivity), Real.exp_add] at h2
   linarith
 
-/-- The potential of a link dominates `2 ‖Z‖²`. -/
+/-- The potential of a link dominates the norm: `2 ‖Z‖² ≤ 3 ‖1‖² + V(Z)` for `κ ≥ 0`, where
+`‖1‖² = N`. -/
 theorem two_mul_norm_sq_le {κ : ℝ} (hκ : 0 ≤ κ) (Z : Matrix n n ℂ) :
     2 * ‖Z‖ ^ 2 ≤ 3 * ‖(1 : Matrix n n ℂ)‖ ^ 2 + linkPotential κ Z := by
   have h1 := norm_sq_le Z
@@ -76,6 +102,8 @@ theorem continuous_sumPotential (κ : ℝ) :
     Continuous (Laplace.sumPotential L (linkPotential (n := n) κ)) :=
   (Laplace.contDiff_sumPotential (contDiff_linkPotential (m := 1) κ)).continuous
 
+/-- For `κ ≥ 0` the function `exp (-∑_l V(x_l))` is integrable with respect to a Haar measure on the
+families of matrices. -/
 theorem integrable_exp_neg_sumPotential {κ : ℝ} (hκ : 0 ≤ κ) :
     Integrable (fun x ↦ Real.exp (-Laplace.sumPotential L (linkPotential κ) x)) μ := by
   refine ((integrable_exp_neg_norm_sq μ).const_mul
@@ -89,8 +117,8 @@ theorem integrable_exp_neg_sumPotential {κ : ℝ} (hκ : 0 ≤ κ) :
   have h3 := sq_nonneg ‖x‖
   linarith
 
-/-- A continuous function of Gaussian growth is integrable with the weight `exp (-t V)` for
-large `t`. -/
+/-- A continuous function with `|f(x)| ≤ C exp (b ∑_l ‖x_l‖²)`, `b ≥ 0`, is integrable with the
+weight `exp (-t ∑_l V(x_l))` for some `t`. -/
 theorem isTame_of_gaussian_growth {κ : ℝ} (hκ : 0 ≤ κ) {f : (L → Matrix n n ℂ) → ℝ}
     (hf : Continuous f) {C b : ℝ} (hb : 0 ≤ b)
     (hfb : ∀ x, |f x| ≤ C * Real.exp (b * ∑ l, ‖x l‖ ^ 2)) :
@@ -116,8 +144,10 @@ theorem isTame_of_gaussian_growth {κ : ℝ} (hκ : 0 ≤ κ) {f : (L → Matrix
 
 /-! ### The action of the group -/
 
-/-- A unitary representation of a group on `ℂ^n`, as a homomorphism to matrices. -/
+/-- A homomorphism `ι` of a group to the `N × N` matrices with unitary values: a unitary
+representation on `ℂ^N`. -/
 structure IsUnitaryHom {G : Type*} [Group G] (ι : G →* Matrix n n ℂ) : Prop where
+  /-- The matrices `ι g` are unitary. -/
   conjTranspose_mul_self : ∀ g, (ι g)ᴴ * ι g = 1
 
 variable {G : Type*} [Group G] {ι : G →* Matrix n n ℂ}
@@ -125,7 +155,8 @@ variable {G : Type*} [Group G] {ι : G →* Matrix n n ℂ}
 theorem IsUnitaryHom.mul_conjTranspose_self (hι : IsUnitaryHom ι) (g : G) :
     ι g * (ι g)ᴴ = 1 := mul_eq_one_comm.1 (hι.conjTranspose_mul_self g)
 
-/-- Left multiplication of a matrix by a unitary matrix, as a linear isometry. -/
+/-- Left multiplication `Z ↦ ι(g) Z` by a unitary matrix, as a linear isometry of the matrices with
+the Frobenius norm. -/
 def mulLeftIsometry (hι : IsUnitaryHom ι) (g : G) :
     Matrix n n ℂ ≃ₗᵢ[ℝ] Matrix n n ℂ where
   toFun Z := ι g * Z
@@ -140,7 +171,8 @@ def mulLeftIsometry (hι : IsUnitaryHom ι) (g : G) :
     rw [← Matrix.mul_assoc, ← map_mul, mul_inv_cancel, map_one, Matrix.one_mul]
   norm_map' Z := norm_unitary_mul (hι.conjTranspose_mul_self g) Z
 
-/-- A family of linear isometries acts on families as a linear isometry. -/
+/-- Linear isometries `e_l` of `E` act on the families `(x_l)` with values in `E`, with the supremum
+norm, by the linear isometry `(x_l) ↦ (e_l x_l)`. -/
 def familyIsometry {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (e : L → E ≃ₗᵢ[ℝ] E) : (L → E) ≃ₗᵢ[ℝ] (L → E) where
   toLinearEquiv := LinearEquiv.piCongrRight fun l ↦ (e l).toLinearEquiv
@@ -150,7 +182,8 @@ def familyIsometry {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     exact Finset.sup_congr rfl fun l _ ↦ (e l).nnNorm_map (x l)
 
 variable (L) in
-/-- Left multiplication of every link by an element of the group. -/
+/-- The action of the families `u` of group elements on the links, `(u · x)_l = ι(u_l) x_l`, as a
+homomorphism to the linear isometries. -/
 def linkAction (hι : IsUnitaryHom ι) :
     (L → G) →* ((L → Matrix n n ℂ) ≃ₗᵢ[ℝ] (L → Matrix n n ℂ)) where
   toFun u := familyIsometry fun l ↦ mulLeftIsometry hι (u l)
@@ -171,7 +204,8 @@ theorem continuous_linkAction [TopologicalSpace G] (hι : IsUnitaryHom ι) (hc :
   continuous_pi fun l ↦ ((hc.comp ((continuous_apply l).comp continuous_fst))).mul
     ((continuous_apply l).comp continuous_snd)
 
-/-- A linear isometry preserves every translation-invariant measure. -/
+/-- A linear isometry of a finite-dimensional real normed space preserves every additive Haar
+measure. -/
 theorem measurePreserving_linearIsometryEquiv {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
     (μ : Measure E) [μ.IsAddHaarMeasure] (e : E ≃ₗᵢ[ℝ] E) : MeasurePreserving e μ μ := by
@@ -194,8 +228,8 @@ theorem measurePreserving_linearIsometryEquiv {E : Type*} [NormedAddCommGroup E]
   have h5 : c = 1 := by exact_mod_cast h4
   rw [h5, one_smul]
 
-/-- The potential of a link is invariant under left multiplication by unitary matrices that have
-determinant one, or by all unitary matrices when `κ = 0`. -/
+/-- Left multiplication by a unitary matrix conjugates the defect `Z Zᴴ - 1`:
+`(U Z) (U Z)ᴴ - 1 = U (Z Zᴴ - 1) Uᴴ`. -/
 theorem defect_unitary_mul {U : Matrix n n ℂ} (hU : U * Uᴴ = 1) (Z : Matrix n n ℂ) :
     defect (U * Z) = U * defect Z * Uᴴ := by
   rw [defect, defect, conjTranspose_mul, Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_one, hU]
@@ -218,6 +252,8 @@ theorem displacement_unitary_mul {U : Matrix n n ℂ} (hU : U * Uᴴ = 1) (hd : 
   rw [displacement, displacement, defect_unitary_mul_mul hU, det_mul, hd, one_mul, Matrix.mul_add,
     Matrix.mul_smul, Matrix.mul_smul, Matrix.mul_smul]
 
+/-- The potential of a link is invariant under left multiplication by a unitary matrix `U` if
+`κ = 0` or `det U = 1`. -/
 theorem linkPotential_unitary_mul {κ : ℝ} {U : Matrix n n ℂ} (hU : U * Uᴴ = 1)
     (hd : κ = 0 ∨ U.det = 1) (Z : Matrix n n ℂ) :
     linkPotential κ (U * Z) = linkPotential κ Z := by
@@ -232,6 +268,7 @@ variable [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G]
   [MeasurableSpace (L → G)] [BorelSpace (L → G)] (η : Measure (L → G)) [IsProbabilityMeasure η]
   [η.IsMulRightInvariant]
 
+/-- For `κ ≥ 0` the sublevel sets of the potential of a link are compact. -/
 theorem isCompact_linkPotential_le {κ : ℝ} (hκ : 0 ≤ κ) (δ : ℝ) :
     IsCompact {Z : Matrix n n ℂ | linkPotential κ Z ≤ δ} := by
   refine (isCompact_closedBall (0 : Matrix n n ℂ)
@@ -250,6 +287,7 @@ theorem linkAction_one (hι : IsUnitaryHom ι) (u : L → G) :
 
 omit [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G]
   [MeasurableSpace (L → G)] [BorelSpace (L → G)] in
+/-- The families of elements of `ι(G)` are the orbit of the family of identity matrices. -/
 theorem pi_range_eq_range (hι : IsUnitaryHom ι) :
     (univ.pi fun _ : L ↦ range ι) = range fun u ↦ linkAction L hι u (fun _ ↦ 1) := by
   simp only [linkAction_one]
@@ -261,7 +299,10 @@ theorem pi_range_eq_range (hι : IsUnitaryHom ι) :
   · rintro ⟨u, rfl⟩ l -
     exact ⟨u l, rfl⟩
 
-/-- **Concentration on the group, with a rate**, for a potential with a certificate. -/
+/-- **Concentration on the group with a rate.** Let the potential of a link be invariant under
+`ι(G)`, vanish at `1` and have a certificate of quadratic growth with the zero set `ι(G)` whose
+displacement field `c.Q` is equivariant. Then for a tame `C²` function `f` of the links the mean of
+`f - ∫ f(ι ∘ u) dη(u)` with the weight `exp (-t ∑_l V(x_l))` is `O(1 / t)`. -/
 theorem isBigOInv_sub_haar_aux {κ : ℝ} (hκ : 0 ≤ κ) (hι : IsUnitaryHom ι) (hc : Continuous ι)
     (c : Laplace.Certificate (linkPotential (n := n) κ) (range ι))
     (hV : ∀ g Z, linkPotential κ (ι g * Z) = linkPotential κ Z)

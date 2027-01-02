@@ -6,11 +6,36 @@ Authors: LGTLean contributors
 import LGTLean.Models.PureGauge.Double.WireCosts
 
 /-!
-# A fidelity exponent above the connectivity threshold
+# The overlap with the ground space for registers of bounded size
 
-At exactly `N-1` joins, with `N = 2 L²`, the exponent is
-`ceil(N / (1200 a b²))`. Every six additional joins can save at
-most one unit of this exponent.
+The links of the `L × L` torus `LGT.squareTorus L` are the horizontal ones `((x, y), false)` from
+`(x, y)` to `(x + 1, y)` and the vertical ones `((x, y), true)` from `(x, y)` to `(x, y + 1)`,
+`x, y : ZMod L`. The ground space of the quantum double of a finite group `G`
+(`LGT.GroupElement.doubleCode`) consists of the functions of the configurations `links → G` that are
+gauge invariant and vanish unless the product around every plaquette is `1`.
+
+In a branch of an adaptive circuit, given by a sequence of outcomes, the join count
+`work (joinCost Γ) c z` is the sum of `|b| - 1` over the cells `b` used. Let `u` be the normalized
+output of the branch on a product vector, and `v` a normalized ground state. Suppose that all gates
+of the branch act on at most `a ≥ 1` registers, that all intermediate registers have dimension at
+most `|G| ^ b`, `b ≥ 1`, and that `L ≥ 40 a b`. Let `N = 2 L²` be the number of links and
+
+    M = N + ⌈N / (200 a b ^ 2)⌉    (`memoryThreshold L a b`).
+
+If the join count of the branch is at most `w`, then
+
+    |⟨u, v⟩|² ≤ |G| ^ (-⌈(M - 1 - w) / 6⌉),
+
+with the exponent `0` for `w ≥ M - 1`. For `w = N - 1`, the number needed to connect all registers,
+the exponent is `⌈N / (1200 a b ^ 2)⌉`. This restates `LGT.QuantumDouble.memory_work`.
+
+## Main definitions
+
+* `LGT.QuantumDouble.memoryThreshold`, `LGT.QuantumDouble.memoryExponent`.
+
+## Main results
+
+* `LGT.QuantumDouble.memory_weight`: the bound on the overlap.
 -/
 
 open Finset Matrix ManyBody LGT.GroupElement LGT.SquareTorus
@@ -40,11 +65,15 @@ variable {Γ : QuantumCircuit.Geometry ((ZMod L × ZMod L) × Bool)}
 
 variable {a b k : ℕ}
 
-/-- Minimum number of joins plus one above inverse group order fidelity. -/
+/-- The number `2 L² + ⌈2 L² / (200 a b ^ 2)⌉`. For gates on at most `a` registers and registers of
+dimension at most `|G| ^ b`, with `40 a b ≤ L`, an overlap larger than `1 / |G|` with a ground state
+requires a join count of at least this number minus one. -/
 def memoryThreshold (L a b : ℕ) : ℕ :=
   2 * L ^ 2 + (2 * L ^ 2 + blockCost a b - 1) / blockCost a b
 
 omit [NeZero L] in
+/-- For `a, b ≥ 1` the threshold is at most `w` if and only if `(B + 1) * 2 L² ≤ B w` with
+`B = 200 a b ^ 2`. -/
 theorem memoryThreshold_le (ha : 0 < a) (hb : 0 < b) :
     memoryThreshold L a b ≤ w ↔
       (blockCost a b + 1) * (2 * L ^ 2) ≤ blockCost a b * w := by
@@ -66,16 +95,21 @@ theorem memoryThreshold_le (ha : 0 < a) (hb : 0 < b) :
   rw [add_mul, one_mul] at h
   omega
 
-/-- Extra work due to the wire bound, in units of squared fidelity. -/
+/-- The exponent `⌈(M - 1 - w) / 6⌉` with `M = memoryThreshold L a b`, or `0` if `w ≥ M - 1`. -/
 def memoryExponent (L a b w : ℕ) : ℕ :=
   (memoryThreshold L a b - (w + 1) + 5) / 6
 
 omit [NeZero L] in
+/-- The exponent is at most `k` if and only if `memoryThreshold L a b ≤ w + 1 + 6 k`. -/
 theorem memoryExponent_le :
     memoryExponent L a b w ≤ k ↔ memoryThreshold L a b ≤ w + 1 + 6 * k := by
   unfold memoryExponent
   omega
 
+/-- Let `a, b ≥ 1` and `40 a b ≤ L`. Let a branch of an adaptive circuit, with gates on at most `a`
+registers, intermediate registers of dimension at most `|G| ^ b` and join count at most `w`, map a
+product vector to a multiple of the unit vector `u`. Then
+`|⟨u, v⟩|² ≤ |G| ^ (-memoryExponent L a b w)` for every normalized ground state `v`. -/
 theorem memory_weight (ha : 0 < a) (hb : 0 < b) (hL : 40 * a * b ≤ L)
     (ev : Interpretation K) (c : Circuit Γ K X 𝕏) (z : c.Index)
     (hc : Fits a (Fintype.card G ^ b) c z) (hw : work (joinCost Γ) c z ≤ w)

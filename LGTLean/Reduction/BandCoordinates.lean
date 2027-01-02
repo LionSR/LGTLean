@@ -7,12 +7,28 @@ import LGTLean.Net.BlochGram
 import LGTLean.Reduction.BandRepresentation
 
 /-!
-# Identification of the matrix in a local basis
+# The matrix of an operator in a Riesz basis of translates
 
-The Hermitian matrix in orthonormal coordinates and the matrix in the basis of local
-projections need not agree entry by entry. They are similar almost everywhere. The
-similarity is given by the columns of the projections in the unitary representation.
-The only matrix equation to check involves scalar products of translates.
+Let `B` be a spectral subspace of an operator `A'` on `K`, with the vectors `g (n, q)`, `n ∈ ℤ^D`,
+`q ∈ Q`, as a Riesz basis (`IsLocalBandBasis`, `LGTLean/Reduction/LocalBandBasis.lean`) and
+`y (n, q) = A' g (n, q)`. Let `U` be a unitary from `B` onto `L²(𝕋^D; ℂ^Q)` in which the
+translations act by characters and `A'` is the multiplication by a Hermitian matrix `S`
+(`IsBandRepresentation`). Write `Ĝ`, `Ŷ` for the Fourier series of the tables `⟪g (0, i), g (n, j)⟫`
+and `⟪g (0, i), y (n, j)⟫`.
+
+If the translations permute the `g (n, q)` and the `y (n, q)`, the two tables are summable and `F`
+solves `Ĝ(t) F(t) = Ŷ(t)` at every `t`, there is an isomorphism `W` of `B` onto `L²(𝕋^D; ℂ^Q)` that
+sends `g (n, q)` to the plane wave of `(n, q)` and in which `A'` is the multiplication by `F`. At
+almost every `t` the two coordinates are related by an invertible matrix `P t`, so that `S P = P F`.
+
+## Main definitions
+
+* `LGT.bandCorrelation`: the table of scalar products.
+* `LGT.IsBandCoordinates`: the properties of `W` and `P`.
+
+## Main results
+
+* `LGT.IsLocalBandBasis.exists_coordinates`: the existence of `W` and `P`.
 -/
 
 open Filter ManyBody Matrix MeasureTheory UnitAddTorus
@@ -24,7 +40,7 @@ namespace LGT
 
 variable {D : ℕ} {Q K : Type*} [NormedAddCommGroup K] [InnerProductSpace ℂ K]
 
-/-- Scalar products with a vector of the reference cell. -/
+/-- The table `⟪g (0, i), w (n, j)⟫` of the scalar products with the vectors `g` at the origin. -/
 def bandCorrelation (g w : (Fin D → ℤ) × Q → K) (i j : Q) (n : Fin D → ℤ) : ℂ :=
   ⟪g (0, i), w (n, j)⟫_ℂ
 
@@ -33,15 +49,22 @@ variable {A' : K →ₗ.[ℂ] K} {M B : Submodule ℂ K} {δ γ c C : ℝ}
   {V : (Fin D → ℤ) → K ≃ₗᵢ[ℂ] K} {A : B →L[ℂ] B} {U : B ≃ₗᵢ[ℂ] BlochSpace D Q}
   {S F : UnitAddTorus (Fin D) → Matrix Q Q ℂ}
 
-/-- **Momentum coordinates in the original local basis.** `W` sends the projections
-themselves to the Fourier waves. `P` converts to orthonormal coordinates. -/
+/-- **Momentum coordinates in a basis of translates.** The isomorphism `W` of `B` onto
+`L²(𝕋^D; ℂ^Q)` sends the vectors `p j` to the plane waves and turns `A` into multiplication by `F`;
+the matrices `P t` change from the coordinates `W` to the unitary coordinates `U`, in which `A` is
+the multiplication by `S`. -/
 structure IsBandCoordinates (A : B →L[ℂ] B) (U : B ≃ₗᵢ[ℂ] BlochSpace D Q)
     (S F : UnitAddTorus (Fin D) → Matrix Q Q ℂ) (p : (Fin D → ℤ) × Q → B)
     (W : B ≃L[ℂ] BlochSpace D Q) (P : UnitAddTorus (Fin D) → Matrix Q Q ℂ) : Prop where
+  /-- The basis vectors become the plane waves. -/
   wave : ∀ j, W (p j) = BlochSpace.wave j
+  /-- The entries of the change of coordinates are measurable. -/
   measurable : ∀ i j, AEMeasurable (fun t ↦ P t i j) (momentumMeasure D)
+  /-- At almost every momentum `P t` is invertible and `S P = P F`. -/
   similar : ∀ᵐ t ∂momentumMeasure D, IsUnit (P t).det ∧ S t * P t = P t * F t
+  /-- At almost every momentum `U x = P · W x`. -/
   change : ∀ x, ∀ᵐ t ∂momentumMeasure D, (U x t).ofLp = P t *ᵥ (W x t).ofLp
+  /-- At almost every momentum `W (A x) = F · W x`. -/
   multiply : ∀ x, ∀ᵐ t ∂momentumMeasure D, (W (A x) t).ofLp = F t *ᵥ (W x t).ofLp
 
 variable [CompleteSpace K]
@@ -60,9 +83,11 @@ private theorem IsLocalBandBasis.exists_wave_map (h : IsLocalBandBasis A' M B s 
     lp.single_apply_self, one_smul] at h₁
   exact h₁.symm
 
-/-- **The same band in two coordinate systems.** A matrix `F` solving the Gram
-equation represents the Hamiltonian in the basis of projected excitations. In the
-unitary coordinates the Hermitian matrix is similar to `F` almost everywhere. -/
+/-- **The operator in the coordinates of a Riesz basis.** Let the translations `V` permute `g` and
+`y`, and let the two tables of scalar products be summable. If `F t` solves the Gram equation
+`Ĝ(t) F(t) = Ŷ(t)` at every `t`, then the operator is the multiplication by `F` in the coordinates
+in which the vectors `g` are the plane waves, and `F` is similar to the Hermitian matrix `S` at
+almost every momentum. -/
 theorem IsLocalBandBasis.exists_coordinates (h : IsLocalBandBasis A' M B s g y δ γ c C)
     (hr : IsBandRepresentation A' B δ V A U S)
     (hg : ∀ z x q, V z (g (x, q)) = g (x + z, q))

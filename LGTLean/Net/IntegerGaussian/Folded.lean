@@ -6,11 +6,28 @@ Authors: LGTLean contributors
 import LGTLean.Net.IntegerGaussian.Fourier
 
 /-!
-# Doubling a Fourier observation
+# The image of a squared Fourier series under doubling on the torus
 
-The pushforward by multiplication by two depends only on the even
-correlations of the sequence of amplitudes. This gives a variational
-bound on the overlap of a Fourier amplitude with its translate.
+Let `T = (ℝ/ℤ)^ι` be the torus with probability Haar measure, `ι` finite, let `c : ℤ^ι → ℂ` be
+absolutely summable, and let `v = amplitude c = ∑_k c_k exp (2πi k·x)`. We consider the image of
+the measure `|v(x)|² dx` under the map `x ↦ 2x`. Its Fourier coefficients are
+
+`∫ exp (2πi l·(2x)) |v(x)|² dx = ∑_k c_{k-2l} conj c_k`.
+
+If for every `l` the right side equals `t a_l`, with a real `t` and real absolutely summable
+numbers `a_l`, then the image measure has the density `t p`, where `p = ∑_l a_l exp (2πi l·x)`.
+This property of `v`, `p` and `t` is called `HasDoubledDensity v p t`. If it holds, the image of
+`|v(x + y)|² dx` under doubling has the density `t p(x + 2y)`.
+
+## Main definitions
+
+* `ManyBody.IntegerGaussian.doubled`: integration of `F(2x)` against `|v(x)|²`.
+* `ManyBody.IntegerGaussian.HasDoubledDensity`: the image measure has density `t p`.
+
+## Main results
+
+* `ManyBody.IntegerGaussian.hasDensity_of_even`: the criterion by Fourier coefficients.
+* `ManyBody.IntegerGaussian.HasDoubledDensity.translate`: the effect of a translation.
 -/
 
 open MeasureTheory UnitAddTorus Matrix ManyBody.GaussianSum
@@ -21,7 +38,7 @@ namespace ManyBody.IntegerGaussian
 
 variable {ι : Type*} [Fintype ι] {A : Matrix ι ι ℝ}
 
-/-- Integration at the doubled argument against the squared amplitude. -/
+/-- The functional `F ↦ ∫ F(2x) |v(x)|² dx` on the continuous functions on the torus. -/
 def doubled (v : C(UnitAddTorus ι, ℂ)) : C(UnitAddTorus ι, ℂ) →L[ℂ] ℂ :=
   let D : C(UnitAddTorus ι, UnitAddTorus ι) := ⟨fun x ↦ x + x, by fun_prop⟩
   (pairing v).comp ((ContinuousLinearMap.mul ℂ _ v).comp (ContinuousMap.compCLM ℂ ℂ D))
@@ -37,6 +54,8 @@ theorem doubled_apply (v F : C(UnitAddTorus ι, ℂ)) :
 
 variable {c : (ι → ℤ) → ℂ}
 
+/-- For absolutely summable `c`, the integral of `exp (2πi l·(2x))` against `|amplitude c|²` is
+`∑_k c_{k-2l} conj c_k`. -/
 theorem doubled_char (hc : Summable c) (l : ι → ℤ) :
     doubled (amplitude c) (mFourier l) =
       ∑' k, c (k - (l + l)) * conj (c k) := by
@@ -50,6 +69,8 @@ theorem doubled_char (hc : Summable c) (l : ι → ℤ) :
   change pairing _ (_ * (mFourier l).comp _) = _
   rw [h, mul_comm]
 
+/-- If `∑_k c_{k-2l} conj c_k = t a_l` for every `l`, the functional `doubled (amplitude c)` is
+`t` times the integration against the Fourier series with coefficients `a`. -/
 theorem doubled_of_even {t : ℝ} {a : (ι → ℤ) → ℝ}
     (hc : Summable c) (ha : Summable a)
     (he : ∀ l, ∑' k, c (k - (l + l)) * conj (c k) = (t : ℂ) * (a l : ℂ)) :
@@ -61,12 +82,16 @@ theorem doubled_of_even {t : ℝ} {a : (ι → ℤ) → ℝ}
     pairing_right_char, pairing_amplitude_char (Complex.summable_ofReal.mpr ha),
     Complex.conj_ofReal]
 
-/-- The density of the image of the squared amplitude under doubling. -/
+/-- The image of the measure `|v(x)|² dx` under `x ↦ 2x` has the density `t p`:
+`∫ F(2x) |v(x)|² dx = t ∫ F p` for every continuous real function `F`. -/
 def HasDoubledDensity (v : C(UnitAddTorus ι, ℂ)) (p : UnitAddTorus ι → ℝ) (t : ℝ) : Prop :=
   ∀ F : UnitAddTorus ι → ℝ, Continuous F →
     (∫ x, F (x + x) * ‖v x‖ ^ 2 ∂torusMeasure ι) =
       t * ∫ x, F x * p x ∂torusMeasure ι
 
+/-- Let `c` and `a` be absolutely summable with `∑_k c_{k-2l} conj c_k = t a_l` for every `l`, and
+let the Fourier series with coefficients `a` be a real function `p`. Then the image of
+`|amplitude c|²` under doubling has the density `t p`. -/
 theorem hasDensity_of_even {t : ℝ} {a : (ι → ℤ) → ℝ}
     (hc : Summable c) (ha : Summable a)
     (he : ∀ l, ∑' k, c (k - (l + l)) * conj (c k) = (t : ℂ) * (a l : ℂ))
@@ -81,6 +106,8 @@ theorem hasDensity_of_even {t : ℝ} {a : (ι → ℤ) → ℝ}
     Complex.ofReal_inj] at h
   exact h
 
+/-- If the image of `|v|²` under doubling has the density `t p`, the image of `|v(· + y)|²` has
+the density `t p(· + 2y)`. -/
 theorem HasDoubledDensity.translate {v : C(UnitAddTorus ι, ℂ)} {p : UnitAddTorus ι → ℝ}
     {t : ℝ} (h : HasDoubledDensity v p t) (y : UnitAddTorus ι)
     (F : UnitAddTorus ι → ℝ) (hF : Continuous F) :

@@ -8,12 +8,33 @@ import LGTLean.Models.YangMills.TorusVectors
 import LGTLean.Reduction.OneParticleBand
 
 /-!
-# The infinite Bloch matrix in the basis of projected plaquettes
+# The glueball band in infinite volume and its matrix in the plaquette basis
 
-The unitaries here implement translations of actual local observables. The matrix in
-the coordinates of the projected plaquettes is the same holomorphic matrix `M` that
-describes the limit of the energies of the tori. In the orthonormal coordinates the
-matrix is Hermitian and similar to `M` almost everywhere.
+On the infinite lattice `ℤ^D` at strong coupling, the vacuum representation is the Hilbert space of
+the vectors `X Ω` of local operators `X` and the vacuum `Ω` (`localVacuumVector`). The traces of
+oriented plaquettes create the vectors `tr U_p Ω` (`IsLinkBasis.plaquetteVector`). A
+`GlueballRepresentation` is the structure `OneParticleBand` for these vectors: the whole isolated
+band of the Hamiltonian near `4 a c` in the gauge-invariant sector, the projections of the vectors
+`tr U_p Ω` on it as a Riesz basis, the unitary translations, and a Fourier representation in which
+the Hamiltonian is multiplication by the matrix `M(k)` in the coordinates of the projected
+plaquettes, and by a Hermitian matrix similar to `M(k)`, for almost every `k`, in orthonormal
+coordinates. Here `M` is the holomorphic matrix that describes the limits of the energies on tori
+(`IsInfiniteBlochMatrix`, `GlueballInfiniteMatrix.lean`).
+
+The main theorem constructs such a representation from a sequence of tori on which the vacua, the
+projections `g'_p` of the states `tr U_p Ψ_0` on the band of the torus, and
+`y_p = (H - E_0 - 4 a c) g'_p` converge locally.
+
+## Main definitions
+
+* `LGT.YangMills.IsLinkBasis.plaquetteVector`: the vectors `tr U_p Ω`.
+* `LGT.YangMills.IsLinkBasis.GlueballRepresentation`: the band in infinite volume.
+
+## Main results
+
+* `LGT.YangMills.IsLinkBasis.IsInfiniteBlochMatrix.gram_equation`: `S(k) (M(k) - 4 a c) = Y(k)` for
+  the Fourier series of the limits of `⟨g'_p, g'_q⟩` and `⟨g'_p, y_q⟩`.
+* `LGT.YangMills.IsLinkBasis.IsInfiniteBlochMatrix.exists_of_localBasis`: the construction.
 -/
 
 open Filter Matrix ManyBody MeasureTheory Topology LGT.CompactGroup LGT.ProductVacuum
@@ -38,15 +59,19 @@ variable {G : Type*} [Group G] {n : Type*} [Fintype n] [DecidableEq n] {D₀ : G
   {β : ℂ} {a θ K K' g : ℝ} {M : (Fin D → ℂ) → Matrix Q Q ℂ}
 
 variable (hb dir ori) in
-/-- The vector created by an oriented plaquette on the infinite lattice. -/
+/-- The vector `tr U_p Ω` created from the vacuum of the infinite lattice by the plaquette at the
+point `k.1` with the plane `dir k.2` and the orientation `ori k.2`. -/
 def IsLinkBasis.plaquetteVector
     (hs : IsUniformStrongCoupling (Fintype.card n) D c a β (1 / 2))
     (k : (Fin D → ℤ) × Q) : (hb.infiniteVolumeFunctional hs).GNS :=
   hb.localVacuumVector hs (hb.localPlaquette k.1 (dir k.2) (ori k.2))
 
 variable (hb dir ori) in
-/-- The whole isolated band in the gauge-invariant sector, its projected
-plaquettes, and the Hamiltonian in two momentum representations. -/
+/-- The band of one glueball in infinite volume: the isolated band of the Hamiltonian within `K θ`
+of `4 a c` in the gauge-invariant sector, while the rest of this sector has at least the distance
+`bandGap a c g = a min (4 c, g / 2)` from `4 a c`; the projections of the plaquette vectors as a
+Riesz basis; and the Hamiltonian in momentum space, with the matrix `M(k)` in the coordinates of
+this basis. -/
 abbrev IsLinkBasis.GlueballRepresentation
     (hs : IsUniformStrongCoupling (Fintype.card n) D c a β (1 / 2))
     (θ K g : ℝ) (M : (Fin D → ℂ) → Matrix Q Q ℂ) :=
@@ -66,7 +91,10 @@ variable {I : Type*} {l : Filter I} [l.NeBot] {P : I → ℕ} [∀ i, NeZero (P 
     ((Fin D → ZMod (P i)) × Fin D → Σ J, d J × d J), ℂ)}
 
 omit [μ.IsMulLeftInvariant] [DecidableEq ι'] [∀ J, Fintype (d J)] [∀ J, DecidableEq (d J)] in
-/-- The equation determining the matrix on the local basis, now at all real momenta. -/
+/-- Let `S` and `Y` be the limits of the scalar products `⟨g'_p, g'_q⟩` and `⟨g'_p, y_q⟩` on tori of
+periods tending to infinity, where `g'_p` are the projected plaquette states and
+`y_p = (H - E_0 - 4 a c) g'_p`. Then their Fourier series satisfy `S(k) (M(k) - 4 a c) = Y(k)` at
+every real momentum. -/
 theorem IsLinkBasis.IsInfiniteBlochMatrix.gram_equation
     (hM : hb.IsInfiniteBlochMatrix dir ori β a θ K g K' M)
     (hP : Tendsto P l atTop) (h5 : ∀ i, 5 ≤ P i)
@@ -88,9 +116,13 @@ theorem IsLinkBasis.IsInfiniteBlochMatrix.gram_equation
   exact ⟨_, torusSum_mul_eq hχ hA, ha⟩
 
 omit [DecidableEq ι'] [∀ J, Fintype (d J)] [∀ J, DecidableEq (d J)] in
-/-- **Identify the physical representation from locally converging band vectors.**
-The finite phase of the vacuum is removed from both the shifts and the comparison
-of scalar products. -/
+/-- **The infinite-volume band from locally convergent band vectors.** At uniform strong coupling,
+with `K θ < bandGap a c g` and `|Q| K (θ / a) ∑_r (2 r + 1)^D e^{-r / 8} ≤ 1 / 8`, suppose that on
+tori of periods tending to infinity `‖X Ω_i‖ → ‖X Ω‖` for all local operators `X`, and that the
+projected plaquette states and their images under `H - E_0 - 4 a c`, with the phase of the vacuum
+removed, converge locally to vectors `p` and `w` that form a local basis of an isolated band. Then
+there is a `GlueballRepresentation` with the matrix `M`, and its translations map `X Ω` to the
+vector of the translated operator. -/
 theorem IsLinkBasis.IsInfiniteBlochMatrix.exists_of_localBasis
     (hM : hb.IsInfiniteBlochMatrix dir ori β a θ K g K' M)
     (hP : Tendsto P l atTop) (h5 : ∀ i, 5 ≤ P i)

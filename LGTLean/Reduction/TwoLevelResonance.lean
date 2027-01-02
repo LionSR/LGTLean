@@ -32,8 +32,6 @@ each step of the path at most by the factor `θ / R`, and for an eigenvector `φ
 `E'`
 
 `2 (E' - E) = Σ_{x, y} (-H_xy) φ_x φ_y (φ'_x / φ_x - φ'_y / φ_y)²`.
-
-The statements mention no gauge theory; the file moves to QICLean.
 -/
 
 open Finset Matrix NormedSpace WithLp

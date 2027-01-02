@@ -17,8 +17,6 @@ part and of the matrix of `T` (`LGT.FluxTail.boxMatrix_eq_add_compressMatrix`).
 An operator that commutes with the cutoff to the box acts on the box through its matrix
 (`LGT.apply_boxIncl_of_cut`), and its matrix commutes with those of the operators with which it
 commutes (`LGT.commute_compressMatrix`).
-
-The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open ManyBody Matrix LGT.FluxTail

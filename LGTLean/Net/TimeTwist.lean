@@ -29,9 +29,6 @@ the open bonds fit the twist `k` in time (`LGT.SpaceTime.slitSum_one_div`). Such
 cluster of bad cells across the torus in a direction of space
 (`LGT.SpaceTime.exists_bad_cluster`, for the cells of space and time). There are `M^{d+1}` cells in
 which it can start.
-
-This file mentions no gauge theory. It moves to QICLean together with
-`LGTLean/Net/RandomCluster.lean`.
 -/
 
 open Finset Filter Matrix LGT.DecisionTree LGT.RandomCluster LGT.HomogeneousClusters LGT.BadChains

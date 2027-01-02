@@ -15,8 +15,6 @@ function. If the energy of every odd function is at least `m > 0` below `Λ`, th
 raises `Λ` by at most `2 h² ‖S v‖²/m` (`LGT.FieldResponse.energy_add_le`). So a lower bound
 `(1 + T h² χ) tr e^{T M} ≤ tr e^{T (M + h S)}` for all `h` and all large `T` gives
 `χ ≤ 4 ‖S v‖²/m` (`LGT.FieldResponse.response_le`).
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open Finset Matrix Filter

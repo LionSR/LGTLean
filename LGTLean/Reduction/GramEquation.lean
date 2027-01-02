@@ -8,12 +8,28 @@ import LGTLean.Net.MomentumShift
 import LGTLean.Reduction.BlochMatrixLimit
 
 /-!
-# Passing the equation for the Gram matrix to real momenta
+# The Gram equation at all real momenta from the equation on tori
 
-The finite matrix equation holds on the momentum grids of the tori. For a fixed
-momentum choose grid points converging to it. Uniform decay of the kernels gives
-convergence of the two Fourier sums there. The inverse of the finite Gram matrix
-then identifies the limit with the given continuous matrix.
+Let `P i → ∞`, and let `s i`, `h i` be matrix-valued functions of the displacement on the torus of
+period `P i`, bounded by `C e^{-|z|/8}`, that converge at every fixed displacement to functions
+`s₀`, `h₀` on `ℤ^D` (`IsKernelLimit`). Write `ŝ_i(k)` for the Fourier sum on the torus and `ŝ₀(k)`
+for the Fourier series. In the application `s i` and `h i` are the tables of the scalar products of
+a basis of translates with itself and with its image under the Hamiltonian. Suppose that the matrix
+`ŝ_i(k)` is invertible at every real `k`, that `N_i(k)` solves `ŝ_i(k) N_i(k) = ĥ_i(k)` at the torus
+momenta, and that `N_i - F → 0` uniformly with `F` continuous. Then
+
+    ŝ₀(k) F(k) = ĥ₀(k)
+
+at every real `k`. One chooses torus momenta converging to `k`; the uniform decay gives the
+convergence of the Fourier sums.
+
+## Main definitions
+
+* `LGT.IsKernelLimit`, `LGT.torusSeries`.
+
+## Main results
+
+* `LGT.series_mul_eq_of_torus`.
 -/
 
 open Filter ManyBody Matrix Topology UnitAddTorus
@@ -24,6 +40,8 @@ namespace LGT
 
 variable {D : ℕ} {Q I : Type*} {l : Filter I} [l.NeBot] {P : I → ℕ} [∀ i, NeZero (P i)]
 
+/-- The character `z` of the torus `𝕋^D` at the point `t` is `e^{i k·z}` with the momentum
+`k = physicalMomentum t`. -/
 theorem mFourier_eq_exp_intPairing (t : UnitAddTorus (Fin D)) (z : Fin D → ℤ) :
     mFourier z t = Complex.exp (Complex.I * intPairing (fun j ↦ physicalMomentum t j) z) := by
   rw [mFourier, ContinuousMap.coe_mk, intPairing, Finset.mul_sum, Complex.exp_sum]
@@ -34,22 +52,29 @@ theorem mFourier_eq_exp_intPairing (t : UnitAddTorus (Fin D)) (z : Fin D → ℤ
   congr 1
   ring
 
+/-- The Fourier series `BlochSpace.series` on `𝕋^D` is the sum `latticeSum` at the momentum
+`physicalMomentum t`. -/
 theorem series_eq_latticeSum (s : Q → Q → (Fin D → ℤ) → ℂ)
     (t : UnitAddTorus (Fin D)) : BlochSpace.series s t =
       Matrix.of fun i j ↦ latticeSum (s i j) (fun μ ↦ physicalMomentum t μ) := by
   ext i j
   exact tsum_congr fun z ↦ congrArg (· * s i j z) (mFourier_eq_exp_intPairing t z)
 
-/-- Exponential decay on the representatives and convergence at any fixed displacement. -/
+/-- The functions `s i` on the tori of period `P i` are bounded by `C e^{-|z|/8}`, uniformly in `i`,
+where `z` is the representative of the least absolute value, and converge to `s₀` at every fixed
+`z ∈ ℤ^D`. -/
 structure IsKernelLimit (l : Filter I) (P : I → ℕ) (s : I → Q → Q → (Fin D → ℤ) → ℂ)
     (s₀ : Q → Q → (Fin D → ℤ) → ℂ) : Prop where
+  /-- The uniform exponential bound. -/
   decay : ∃ C : ℝ, 0 ≤ C ∧ ∀ i r q (w : Fin D → ZMod (P i)),
     ‖s i r q (minRep w)‖ ≤ C * Real.exp (-(1 / 8 * intNorm (minRep w)))
+  /-- The convergence at every fixed displacement. -/
   limit : ∀ r q z, Tendsto (fun i ↦ s i r q z) l (𝓝 (s₀ r q z))
 
 variable {s h : I → Q → Q → (Fin D → ℤ) → ℂ} {s₀ h₀ : Q → Q → (Fin D → ℤ) → ℂ}
 
 omit [∀ i, NeZero (P i)] in
+/-- The limiting function is summable. -/
 theorem IsKernelLimit.summable (hs : IsKernelLimit l P s s₀) (hP : Tendsto P l atTop) (r q : Q) :
     Summable (s₀ r q) := by
   obtain ⟨C, -, hC⟩ := hs.decay
@@ -57,10 +82,12 @@ theorem IsKernelLimit.summable (hs : IsKernelLimit l P s s₀) (hP : Tendsto P l
     ((summable_exp_neg_intNorm (by norm_num : (0 : ℝ) < 1 / 8)).mul_left C)
     (norm_le_of_tendsto_decay hP (fun i ↦ hC i r q) (hs.limit r q))
 
-/-- The finite Fourier sums evaluated at moving real momenta. -/
+/-- The matrix of the Fourier sums on the torus of period `P` at a real momentum. -/
 def torusSeries (P : ℕ) [NeZero P] (s : Q → Q → (Fin D → ℤ) → ℂ) (k : Fin D → ℝ) :
     Matrix Q Q ℂ := Matrix.of fun i j ↦ torusSum (P := P) (s i j) fun μ ↦ k μ
 
+/-- The Fourier sums on the tori converge to the Fourier series of the limit along converging
+momenta. -/
 theorem IsKernelLimit.tendsto (hs : IsKernelLimit l P s s₀) (hP : Tendsto P l atTop)
     {t : UnitAddTorus (Fin D)} {k : I → Fin D → ℝ} (hk : Tendsto k l (𝓝 (physicalMomentum t))) :
     Tendsto (fun i ↦ torusSeries (P i) (s i) (k i)) l (𝓝 (BlochSpace.series s₀ t)) := by
@@ -84,8 +111,10 @@ theorem IsKernelLimit.tendsto (hs : IsKernelLimit l P s s₀) (hP : Tendsto P l 
 
 variable [Fintype Q] [DecidableEq Q]
 
-/-- **The infinite Gram equation at every real momentum.** `F` is the limit of
-matrices that solve the equation at the momenta allowed on each finite torus. -/
+/-- **The Gram equation at every real momentum.** Let `s i → s₀` and `h i → h₀` in the sense of
+`IsKernelLimit`, and let `ŝ_i(k)` be invertible at every real `k`. If `N_i(k)` solves
+`ŝ_i(k) N_i(k) = ĥ_i(k)` at the torus momenta and differs from a continuous `F` by an error that
+tends to zero uniformly, then `ŝ₀(k) F(k) = ĥ₀(k)` at every real momentum. -/
 theorem series_mul_eq_of_torus (hP : Tendsto P l atTop) (hs : IsKernelLimit l P s s₀)
     (hh : IsKernelLimit l P h h₀) {F : (Fin D → ℝ) → Matrix Q Q ℂ} (hF : Continuous F)
     (hu : ∀ i k, IsUnit (torusSeries (P i) (s i) k).det)

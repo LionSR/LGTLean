@@ -16,8 +16,6 @@ all chains with the same strips outside (`LGT.StripPaths.eq_of_closed`).
 
 If at most one strip lies outside at each end, the numbers of the boxes of the strips outside
 determine these strips (`LGT.StripPaths.eq_of_card`).
-
-The statements mention no gauge theory; the file moves to QICLean.
 -/
 
 open Finset

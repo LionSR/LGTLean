@@ -23,8 +23,6 @@ This is the variational argument of Lieb, Schultz and Mattis: for a system on a 
 with a `U(1)` symmetry the twist `W` by the angle `2π x/L` changes the energy by `O(1/L)`, and `S`
 is the translation. The twists `W` and `W*` are used together, so that no current of the ground
 state has to vanish.
-
-The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open ManyBody LGT.FluxTail LGT.LocalCutoff LGT.UniformTrotter Filter Topology

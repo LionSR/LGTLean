@@ -7,14 +7,29 @@ import LGTLean.Net.SpectralFlow.Cones
 import LGTLean.Net.Crossing.LocalTests
 
 /-!
-# A bounded pinning radius for transverse symmetries
+# Two transported symmetries that cross at a point
 
-Two distance coordinates control a crossing if their sum bounds the
-distance to its centre. The radius depends on the gap, strength and
-geometry alone. It is independent of the length of the symmetry operators
-and of the filter index.
+Let `V` be a finite set of sites and `X v` the finite set of basis labels at `v`. The Hilbert space
+has the orthonormal basis `Config X = ∏ v, X v`, and `supportedOperators X S` is the algebra of the
+operators that act as the identity outside `S ⊆ V`. Let `A` and `B` be unitaries with `A B = z B A`
+and `|1 - z| ≥ 1`, which commute with a matrix `R`, typically the projection onto a low-energy
+subspace. Suppose that `A` has the two tails of `HasTwoTails` in a function `ρ` and `B` has them in
+`σ`, as for observables transported from two lines, and that `dist o x ≤ ρ x + σ x` for all sites
+`x`.
 
-This belongs with spectral flow in QICLean once the local net interface settles.
+Then for every `r ≥ coneRadius s D m M` the unitaries `A` and `B` are within `1 / 32` of
+contractions supported in sets that intersect only inside the ball of radius `r` about `o`. This is
+the property `ManyBody.Crossing.Crosses X R (ball o r) A B`. The radius `coneRadius` depends only on
+the growth constants `D`, `m`, the bandwidth `s` and the bound `M` on the terms, not on the filter
+index or on the lengths of the lines.
+
+## Main definitions
+
+* `ManyBody.SpectralFlow.coneRadius`: the radius.
+
+## Main results
+
+* `ManyBody.SpectralFlow.crosses_ball`: the statement above.
 -/
 
 open Finset Matrix SpectralFilter
@@ -26,7 +41,7 @@ namespace ManyBody.SpectralFlow
 
 open Crossing
 
-/-- Radius ensuring accuracy 1/32 for each cone approximation. -/
+/-- A radius from which the approximation of `HasTwoTails.cone` has an error at most `1 / 32`. -/
 def coneRadius (s D : ℝ) (m : ℕ) (M : ℝ) : ℕ :=
   ⌈(Real.log (1 + 32 * coneAmplitude s D m M) / (rateBase s D m M / 8)) ^ 2⌉₊
 
@@ -48,6 +63,8 @@ variable {V : Type} [Fintype V] [DecidableEq V] {X : V → Type}
   {W : Finset V → Matrix (Config X) (Config X) ℂ} {A O : Matrix (Config X) (Config X) ℂ}
   {R B : Matrix (Config X) (Config X) ℂ} {o : V} {r : ℕ}
 
+/-- For `r ≥ coneRadius s D m M`, a contraction with the two tails in `ρ` is within `1 / 32` of a
+contraction supported in the cone of `ρ` at `o` with radius `r`. -/
 theorem HasTwoTails.cone_at_radius (h : HasTwoTails X ρ p s D m M A)
     (g : Geometry V D m) (hs : 0 < s) (hD : 0 ≤ D) (hM : 0 ≤ M)
     (hr : coneRadius s D m M ≤ r) (o : V) :
@@ -56,7 +73,10 @@ theorem HasTwoTails.cone_at_radius (h : HasTwoTails X ρ p s D m M A)
   have ha := rateBase_pos hs D m hM
   exact ⟨Y, hY, hn, he.trans (radius_estimate (by positivity) (coneAmplitude_nonneg _ hD _ _) hr)⟩
 
-/-- Local obstruction at the intersection of dressed symmetries. -/
+/-- **Two transported symmetries crossing at `o`.** Let the unitaries `A`, `B` commute with `R` and
+satisfy `A B = z B A` with `|1 - z| ≥ 1`. Let `A` have the two tails in `ρ` and `B` in `σ`, where
+`dist o x ≤ ρ x + σ x` for all `x`. For `r ≥ coneRadius s D m M` both are within `1 / 32` of
+contractions whose supports intersect only in the ball of radius `r` about `o`. -/
 theorem crosses_ball {σ : V → ℕ}
     (hA : HasTwoTails X ρ p s D m M A) (hB : HasTwoTails X σ p s D m M B)
     (hs : 0 < s) (hD : 0 ≤ D) (hM : 0 ≤ M) (hr : coneRadius s D m M ≤ r)

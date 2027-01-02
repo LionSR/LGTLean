@@ -6,20 +6,44 @@ Authors: LGTLean contributors
 import LGTLean.Realization.Ribbons.Storage
 
 /-!
-# Prices for the elementary divisors at one prime
+# A cost function on multiplicities of elementary divisors
 
-The entries `i` start at zero, so the cyclic order is `p^(i+1)`.
-The input to the recursion is input minus storage multiplicity.
-Prices are in base-`p` digits. The real variables allow averages over phases.
+Fix a prime `p`. For finite abelian groups `H` (to be stored) and `G` (the storage), let `b i` be
+the number of cyclic factors of order `p^(i+1)` of `H` minus that of `G`. This file studies a
+function `cost n b` of finitely many real numbers `b 0, …, b (n-1)`. Put `demand t = max t (2t)`,
+so that a missing factor counts twice and a spare one once, and
 
-There are three descriptions of the number. At each depth one may count
-unfilled digits in increasing order of length, or take the largest cumulative
-shortfall over an initial interval. After summing in depth, one gets the
-maximum value of the linear price functionals. At zero its meaning for
-winding observations follows from the exact theorem without extra memory.
+    shortfall n b = max over k ≤ n of ∑ i < k, demand (b i),
+    cost n b = ∑ i < n, shortfall (n - i) (b i, b (i+1), …).
 
-Only the zero-cost comparison is proved operationally here, in the
-algebraic sense of `Stores`. A positive value is an arithmetic quantity.
+The same number is the maximum of a linear functional: call `x` admissible if there are heights
+`z 0 = 0, z 1, …` with `0 ≤ z (i+1) ≤ z i + 1` and `z (i+1) ≤ x i ≤ 2 z (i+1)`. Then
+
+    cost n b = max over admissible x of ∑ i < n, x i · b i.
+
+It follows that `cost` is subadditive and satisfies a triangle inequality for three groups. It is
+nonnegative, and zero if and only if `b i ≤ 0` for all `i < n`. By the theorem on `Stores`, the
+storage `G` carries the winding observables of `H` if and only if the cost is zero for all primes
+and all `n`.
+
+Real arguments allow averages. A positive value of the cost is an arithmetic quantity here; no
+statement on the additional memory needed to store `H` is proved.
+
+The maximum formula is proved by induction on `n`, with an arbitrary initial height `z 0 = u ≥ 0`:
+the maximum is then `cost n b + u · shortfall n b`.
+
+## Main definitions
+
+* `LGT.Ribbons.Prices.demand`, `LGT.Ribbons.Prices.shortfall`, `LGT.Ribbons.Prices.cost`,
+  `LGT.Ribbons.Prices.unfilled`, `LGT.Ribbons.Prices.Allowed`, `LGT.Ribbons.Prices.prices`.
+
+## Main results
+
+* `LGT.Ribbons.Prices.dual`: the maximum formula.
+* `LGT.Ribbons.Prices.subadditive`, `LGT.Ribbons.Prices.triangle`,
+  `LGT.Ribbons.Prices.cost_eq_zero`.
+* `LGT.Ribbons.Prices.stores_iff_free`, `LGT.Ribbons.Prices.stores_iff_free_finite`: zero cost and
+  `Stores`.
 -/
 
 open Finset
@@ -27,25 +51,26 @@ noncomputable section
 
 namespace LGT.Ribbons.Prices
 
-/-- Two places are needed per unmatched input factor. Each spare shorter
-factor fills one place. -/
+/-- `max b (2b)`: twice a positive number, and a nonpositive number itself. -/
 def demand (b : ℝ) : ℝ := max b (2 * b)
 
-/-- Discard the shortest length. -/
+/-- The sequence without its first term. -/
 def tail (b : ℕ → ℝ) : ℕ → ℝ := fun i => b (i + 1)
 
-/-- The largest initial shortfall, with the empty interval allowed. -/
+/-- The maximum over `k ≤ n` of `∑ i < k, demand (b i)`, defined by recursion; the empty sum makes
+it nonnegative. -/
 def shortfall : ℕ → (ℕ → ℝ) → ℝ
   | 0, _ => 0
   | n + 1, b => max 0 (demand (b 0) + shortfall n (tail b))
 
-/-- The sum of the unfilled lengths, in base-`p` digits. -/
+/-- The sum over `i < n` of the `shortfall` of the sequence `b i, …, b (n-1)`. -/
 def cost : ℕ → (ℕ → ℝ) → ℝ
   | 0, _ => 0
   | n + 1, b => shortfall (n + 1) b + cost n (tail b)
 
-/-- At one depth, use all available factors of sufficient length before
-using a shorter one. The last argument is the initial supply. -/
+/-- Run through the demands of `b 0, …, b (n-1)` with an initial supply `s`. Each demand is met
+from the supply as far as possible, and a negative demand adds to it. The value is the total
+amount that could not be met. -/
 def unfilled : ℕ → (ℕ → ℝ) → ℝ → ℝ
   | 0, _, _ => 0
   | n + 1, b, s => max 0 (demand (b 0) - s) +
@@ -53,11 +78,13 @@ def unfilled : ℕ → (ℕ → ℝ) → ℝ → ℝ
 
 variable {n : ℕ} {b : ℕ → ℝ}
 
+/-- `shortfall` is nonnegative. -/
 theorem shortfall_nonneg (n : ℕ) (b : ℕ → ℝ) : 0 ≤ shortfall n b := by
   cases n
   · exact le_rfl
   · exact le_max_left _ _
 
+/-- For an initial supply `s ≥ 0`, the total unmet demand is `max 0 (shortfall n b - s)`. -/
 theorem unfilled_eq (n : ℕ) (b : ℕ → ℝ) {s : ℝ} (hs : 0 ≤ s) :
     unfilled n b s = max 0 (shortfall n b - s) := by
   induction n generalizing b s with
@@ -78,7 +105,7 @@ theorem unfilled_eq (n : ℕ) (b : ℕ → ℝ) {s : ℝ} (hs : 0 ≤ s) :
     congr 1
     ring
 
-/-- The largest cumulative shortfall in an initial interval. -/
+/-- `shortfall n b` is the largest of the sums `∑ i < k, demand (b i)`, `k ≤ n`. -/
 theorem shortfall_isGreatest (n : ℕ) (b : ℕ → ℝ) :
     IsGreatest {v | ∃ k ≤ n, ∑ i ∈ range k, demand (b i) = v} (shortfall n b) := by
   induction n generalizing b with
@@ -104,6 +131,7 @@ theorem shortfall_isGreatest (n : ℕ) (b : ℕ → ℝ) :
       exact le_max_of_le_right (add_le_add_right
         ((ih (tail b)).2 ⟨k, Nat.le_of_succ_le_succ hk, rfl⟩) _)
 
+/-- `cost n b = ∑ i < n, shortfall (n - i) (b i, b (i+1), …)`. -/
 theorem cost_sum (n : ℕ) (b : ℕ → ℝ) :
     cost n b = ∑ i ∈ range n, shortfall (n - i) (fun j => b (j + i)) := by
   induction n generalizing b with
@@ -112,12 +140,14 @@ theorem cost_sum (n : ℕ) (b : ℕ → ℝ) :
     rw [cost, ih, sum_range_succ', add_comm]
     simp only [Nat.succ_sub_succ_eq_sub, Nat.sub_zero, Nat.add_zero, tail, Nat.add_assoc]
 
-/-- The admissible prices, starting from an arbitrary previous height.
-The factors `log p` are absorbed by using base-`p` digits. -/
+/-- The coefficients `x 0, …, x (n-1)` are admissible for the initial height `u`: there are
+heights `z 0 = u, z 1, …` with `0 ≤ z (i+1) ≤ z i + 1` and `z (i+1) ≤ x i ≤ 2 z (i+1)` for
+`i < n`. -/
 def Allowed (n : ℕ) (u : ℝ) (x : ℕ → ℝ) : Prop :=
   ∃ z : ℕ → ℝ, z 0 = u ∧ ∀ i < n,
     0 ≤ z (i + 1) ∧ z (i + 1) ≤ z i + 1 ∧ z (i + 1) ≤ x i ∧ x i ≤ 2 * z (i + 1)
 
+/-- The set of values `∑ i < n, x i · b i` over the admissible coefficients `x`. -/
 def prices (n : ℕ) (u : ℝ) (b : ℕ → ℝ) : Set ℝ :=
   {v | ∃ x, Allowed n u x ∧ ∑ i ∈ range n, x i * b i = v}
 
@@ -137,7 +167,7 @@ private theorem prices_succ {u v : ℝ} :
       (sum_range_succ' (fun i => x i * b i) n).symm⟩
   rintro ⟨z, x, _, hz₀, hz₁, hl, hr, ⟨f, ⟨g, rfl, hg⟩, rfl⟩, rfl⟩
   refine ⟨prepend x f, ⟨prepend u g, rfl, ?_⟩, ?_⟩
-  · rintro (_|i) hi
+  · rintro (_ | i) hi
     · exact ⟨hz₀, hz₁, hl, hr⟩
     exact hg i (Nat.lt_of_succ_lt_succ hi)
   rw [sum_range_succ']
@@ -169,8 +199,8 @@ private theorem restart (v : ℝ) {u : ℝ} (hu : 0 ≤ u) :
   rintro w ⟨z, -, hz, rfl⟩
   exact mul_le_mul_of_nonneg_right hz hv
 
-/-- The extra value of starting at height `u` is exactly `u` times
-the largest initial shortfall. In particular a maximizing price exists. -/
+/-- For an initial height `u ≥ 0`, the maximum of `∑ i < n, x i · b i` over the admissible `x` is
+attained and equals `cost n b + u · shortfall n b`. -/
 theorem dual_from (n : ℕ) (b : ℕ → ℝ) {u : ℝ} (hu : 0 ≤ u) :
     IsGreatest (prices n u b) (cost n b + u * shortfall n b) := by
   induction n generalizing b u with
@@ -194,16 +224,18 @@ theorem dual_from (n : ℕ) (b : ℕ → ℝ) {u : ℝ} (hu : 0 ≤ u) :
     have hu₃ := h.2 ⟨z, hz, hz', rfl⟩
     linarith
 
-/-- The total shortfall is the maximum over all admissible prices. -/
+/-- `cost n b` is the maximum of `∑ i < n, x i · b i` over the admissible `x` for the initial
+height `0`. -/
 theorem dual (n : ℕ) (b : ℕ → ℝ) :
     IsGreatest (prices n 0 b) (cost n b) := by
   simpa only [zero_mul, add_zero] using dual_from n b (le_refl (0 : ℝ))
 
+/-- The cost is nonnegative. -/
 theorem cost_nonneg (n : ℕ) (b : ℕ → ℝ) : 0 ≤ cost n b := by
   rw [cost_sum]
   exact sum_nonneg fun _ _ => shortfall_nonneg _ _
 
-/-- Zero price is equivalent to the absence of every elementary deficit. -/
+/-- The cost is zero if and only if `b i ≤ 0` for all `i < n`. -/
 theorem cost_eq_zero : cost n b = 0 ↔ ∀ i < n, b i ≤ 0 := by
   induction n generalizing b with
   | zero => simp [cost]
@@ -214,7 +246,7 @@ theorem cost_eq_zero : cost n b = 0 ↔ ∀ i < n, b i ≤ 0 := by
       have h₁ := shortfall_nonneg (n + 1) b
       have h₂ := cost_nonneg n (tail b)
       have ht := (ih (b := tail b)).mp (by linarith)
-      rintro (_|i) hi
+      rintro (_ | i) hi
       · have hb := le_max_right (0 : ℝ) (demand (b 0) + shortfall n (tail b))
         rw [shortfall] at h
         exact le_trans (le_max_left (b 0) (2 * b 0) : b 0 ≤ demand (b 0))
@@ -233,7 +265,7 @@ theorem cost_eq_zero : cost n b = 0 ↔ ∀ i < n, b i ≤ 0 := by
     rw [ht, add_zero, shortfall, hz, add_zero, max_eq_left]
     exact max_le h₀ (by linarith)
 
-/-- The subadditivity that allows joint storage of two stacks to be cheaper. -/
+/-- `cost n (b + c) ≤ cost n b + cost n c`. -/
 theorem subadditive (n : ℕ) (b c : ℕ → ℝ) :
     cost n (fun i => b i + c i) ≤ cost n b + cost n c := by
   obtain ⟨x, hx, h⟩ := (dual n (fun i => b i + c i)).1
@@ -241,7 +273,7 @@ theorem subadditive (n : ℕ) (b c : ℕ → ℝ) :
   simp only [mul_add, sum_add_distrib]
   exact add_le_add ((dual n b).2 ⟨x, hx, rfl⟩) ((dual n c).2 ⟨x, hx, rfl⟩)
 
-/-- Cost of taking an intermediate storage group. -/
+/-- `cost n (c - a) ≤ cost n (b - a) + cost n (c - b)`. -/
 theorem triangle (n : ℕ) (a b c : ℕ → ℝ) :
     cost n (fun i => c i - a i) ≤
     cost n (fun i => b i - a i) + cost n (fun i => c i - b i) := by
@@ -252,20 +284,22 @@ theorem triangle (n : ℕ) (a b c : ℕ → ℝ) :
 
 variable {G H : Type*} [AddCommGroup G] [AddCommGroup H]
 
-/-- The multiplicity difference for factors of order `p^(k+1)`. -/
+/-- The number of cyclic factors of order `p^(k+1)` of `H` minus that of `G`. -/
 def difference (A : Factors G) (B : Factors H) (p k : ℕ) : ℝ :=
   (B.mult p k : ℝ) - A.mult p k
 
 variable [Fintype G] [Fintype H] [DecidableEq (Double G)] [DecidableEq (Double H)]
 
+/-- `Stores G H` holds if and only if the cost of the multiplicity differences is zero for every
+prime `p` and every `n`. -/
 theorem stores_iff_free (A : Factors G) (B : Factors H) :
     Stores G H ↔ ∀ p, Nat.Prime p → ∀ n, cost n (difference A B p) = 0 := by
   rw [stores_iff_mult_le A B]
   simp only [cost_eq_zero, difference, sub_nonpos, Nat.cast_le]
   exact ⟨fun h p hp _ i _ => h p hp i, fun h p hp k => h p hp _ k (Nat.lt_succ_self k)⟩
 
-/-- The arithmetic criterion needs only primes and lengths in the input.
-The upper cutoff here is a convenient finite bound on all of its lengths. -/
+/-- In `stores_iff_free` it suffices to consider the primes of the cyclic factors of `H` and one
+length `n`, the sum of all their exponents. -/
 theorem stores_iff_free_finite (A : Factors G) (B : Factors H) :
     Stores G H ↔ ∀ i : B.ι,
       cost (∑ j, (B.k j + 1)) (difference A B (B.p i)) = 0 := by

@@ -7,12 +7,23 @@ import LGTLean.Net.UniformMarginal.BellChannel
 import QICLean.ManyBody.Sites.RegionState
 
 /-!
-# A register with a common spectator state
+# Adjoining a fixed vector of a second subsystem
 
-No product assumption is made inside the spectator region.
-The insertion matrix is an isometry when the spectator is normalized.
+Let the basis labels of a system be identified with pairs by `e : T ≃ A × B`, and let `z` be a
+vector of `ℂᴮ`. The matrix `insertKet e z` maps a vector `f` of `ℂᴬ` to `f ⊗ z`, with coordinates
+`f a * z b` at the label `e.symm (a, b)`. If `z` is a unit vector, it is an isometry. It maps a
+matrix `X` on `A` to `X ⊗ |z⟩⟨z|` by conjugation. The subsystem `B` may itself consist of many
+sites, and `z` is an arbitrary, possibly entangled, vector.
 
-These finite-register lemmas belong with site placement and channels in QICLean.
+## Main definitions
+
+* `ManyBody.Registers.insertKet`.
+
+## Main results
+
+* `ManyBody.Registers.insertKet_mulVec`, `ManyBody.Registers.insertKet_density`: the action on
+  vectors and on matrices.
+* `ManyBody.Registers.insertKet_isometry`: the isometry property.
 -/
 
 open Finset Matrix
@@ -28,21 +39,26 @@ variable {T A B : Type} (e : T ≃ A × B) [Fintype T] [DecidableEq T]
 
 local notation "𝑴 " X:max => Matrix X X ℂ
 
-/-- Adjoin a fixed vector in the second subsystem. -/
+/-- The matrix of the map `f ↦ f ⊗ z` that adjoins the fixed vector `z` of the second subsystem,
+in the basis labels `T ≃ A × B`. -/
 def insertKet (z : EuclideanSpace ℂ B) : Matrix T A ℂ :=
   Matrix.of fun x i ↦ if (e x).1 = i then z (e x).2 else 0
 
 omit [Fintype T] [DecidableEq T] [Fintype A] [Fintype B] [DecidableEq B] in
+/-- The entry of `insertKet e z` at the row `(a, b)` and the column `i` is `z b` if `a = i`, and
+zero otherwise. -/
 theorem insertKet_apply (a i : A) (b : B) :
     insertKet e z (e.symm (a, b)) i = if a = i then z b else 0 := by
   simp [insertKet]
 
 omit [Fintype T] [DecidableEq T] [Fintype B] [DecidableEq B] in
+/-- The vector `f ⊗ z` has the coordinate `f a * z b` at the label with components `a` and `b`. -/
 theorem insertKet_mulVec (f : A → ℂ) (x : T) :
     (insertKet e z *ᵥ f) x = f (e x).1 * z (e x).2 := by
   simp [insertKet, mulVec, dotProduct, mul_comm]
 
 omit [DecidableEq T] [Fintype A] [DecidableEq B] in
+/-- If `‖z‖ = 1`, then `f ↦ f ⊗ z` is an isometry: `(insertKet e z)ᴴ * insertKet e z = 1`. -/
 theorem insertKet_isometry [Finite A] (hz : ‖z‖ = 1) :
     (insertKet e z)ᴴ * insertKet e z = 1 := by
   let _ := Fintype.ofFinite A
@@ -61,6 +77,7 @@ theorem insertKet_isometry [Finite A] (hz : ‖z‖ = 1) :
   split_ifs <;> simp_all
 
 omit [Fintype T] [DecidableEq T] [Fintype B] [DecidableEq B] in
+/-- Conjugation with `insertKet e z` maps a matrix `X` on the first subsystem to `X ⊗ |z⟩⟨z|`. -/
 theorem insertKet_density (X : 𝑴 A) (a c : A) (b d : B) :
     (insertKet e z * X * (insertKet e z)ᴴ) (e.symm (a, b)) (e.symm (c, d)) =
       X a c * (star (z d) * z b) := by

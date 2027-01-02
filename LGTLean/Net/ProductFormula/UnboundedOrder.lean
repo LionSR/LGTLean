@@ -35,8 +35,6 @@ factor `e` along the steps, and can always be satisfied by adding a constant to 
 of the `E_i` do not enter. The general case is the limit of clipped energies, which satisfy the
 hypotheses with the same weights.
 
-These statements mention no gauge theory and belong in QICLean.
-
 *Sources.* The commutator expansion is that of Childs, Su, Tran, Wiebe and Zhu, arXiv:1912.08854,
 `theory.tex`, `thm:trotter_error_comm_scaling`, for bounded operators. The error of product formulas
 on states with moments, for unbounded operators, is not in the sources of this directory.

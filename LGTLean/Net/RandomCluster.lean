@@ -30,8 +30,6 @@ that are fixed at a boundary. The number of clusters is not needed.
   increasing function is at least as large for `D'`. This is Holley's inequality of Mathlib, with
   `|H| |H'| ≤ |H ∩ H'| |K|` for subgroups `H, H' ≤ K` (`LGT.RandomCluster.card_mul_card_le`).
 * The sum over the sets with and without a link (`LGT.RandomCluster.sum_mul_weight_eq`).
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open Finset

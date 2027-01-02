@@ -7,11 +7,32 @@ import LGTLean.Reduction.BandEdge
 import LGTLean.Gauge.Lattices.PairWaveTrial
 
 /-!
-# A simple quadratic band edge on the infinite momentum torus
+# A level with a quadratic minimum, from a comparison with a model
 
-Together the lower and upper estimates determine the quadratic
-coefficient to relative accuracy η. The upper correction is fourth
-order in momentum and zero for equal directional cosines.
+Let `M k`, `k ∈ ℝ^D`, be a family of matrices, `D ≥ 2`, and `E k` its lowest eigenvalue. With
+`Δ(k) = laplaceWave k = ∑_μ (2 - 2 cos k_μ)`, `waveSlope D = 2 - 2/D`, and `p(k) = wavePenalty k`, a
+nonnegative function of fourth order at zero that vanishes if all `cos k_μ` are equal,
+`IsQuadraticBand M E w η` says that `0 < w`, `0 ≤ η < 1`,
+
+    (1 - η) w (2 - 2/D) Δ(k) ≤ E k - E 0 ≤ (1 + η) w ((2 - 2/D) Δ(k) + p(k)),
+
+that `E k` is the least eigenvalue, and that it is simple and the other eigenvalues are at least
+`E 0 + (1 - η) 2Dw`, wherever `E k` is below this number.
+
+This is proved for a family `M` whose eigenvalues match those of Hermitian matrices `S k` with the
+relative error `η` (`MatchesRelative`, `LGTLean/Reduction/BandEdge.lean`), from bounds on `S k`: a
+lower bound of its form, one low eigenvalue, and a lower bound `2Dw` of the form on the vectors with
+the sum zero.
+
+## Main definitions
+
+* `LGT.IsQuadraticBand`.
+
+## Main results
+
+* `LGT.exists_quadratic_band`: the criterion.
+* `LGT.IsQuadraticBand.rest`, `LGT.IsQuadraticBand.simple_of_small`: simplicity near zero.
+* `LGT.IsQuadraticBand.upper_quadratic`: the upper bound with `Δ² / (2D)` in place of `p`.
 -/
 
 open Matrix Finset ManyBody
@@ -23,18 +44,28 @@ namespace LGT
 variable {D : ℕ} {I : Type*} [Fintype I] [DecidableEq I]
   {M : (Fin D → ℂ) → Matrix I I ℂ} {E : (Fin D → ℝ) → ℝ} {w η : ℝ}
 
-/-- A dispersion relation with a certified global minimum, finite-momentum
-bounds and a simple isolated branch on a neighbourhood of zero. -/
+/-- **A quadratic band edge at zero momentum.** `E k` is the least eigenvalue of `M k`, it lies
+between quadratic bounds with the coefficient `w (2 - 2/D)` and the relative error `η`, and where it
+is below `E 0 + (1 - η) 2Dw` it is simple and the other eigenvalues are at least this number. -/
 structure IsQuadraticBand (M : (Fin D → ℂ) → Matrix I I ℂ)
     (E : (Fin D → ℝ) → ℝ) (w η : ℝ) : Prop where
+  /-- The dimension is at least two. -/
   dim : 2 ≤ D
+  /-- The energy unit is positive. -/
   pos : 0 < w
+  /-- The relative error is nonnegative. -/
   nonneg : 0 ≤ η
+  /-- The relative error is below one. -/
   small : η < 1
+  /-- `E k` is an eigenvalue. -/
   mem : ∀ k, (E k : ℂ) ∈ spectrum ℂ (M fun μ ↦ k μ)
+  /-- `E k` is the least real part of an eigenvalue. -/
   least : ∀ k, ∀ z ∈ spectrum ℂ (M fun μ ↦ k μ), E k ≤ z.re
+  /-- The quadratic lower bound. -/
   lower : ∀ k, (1 - η) * (w * (waveSlope D * laplaceWave k)) ≤ E k - E 0
+  /-- The quadratic upper bound, with a term of fourth order. -/
   upper : ∀ k, E k - E 0 ≤ (1 + η) * (w * (waveSlope D * laplaceWave k + wavePenalty k))
+  /-- Below `E 0 + (1 - η) 2Dw` the level is simple and separated from the others. -/
   simple : ∀ k, E k - E 0 < (1 - η) * (2 * D * w) →
     IsSimpleBottom (M fun μ ↦ k μ) (E k) (E 0 + (1 - η) * (2 * D * w))
 
@@ -43,6 +74,7 @@ namespace IsQuadraticBand
 variable (h : IsQuadraticBand M E w η)
 include h
 
+/-- The level has its minimum at zero. -/
 theorem minimum (k : Fin D → ℝ) : E 0 ≤ E k := by
   have h1 := sub_pos.mpr h.small
   have h2 := h.pos
@@ -50,32 +82,36 @@ theorem minimum (k : Fin D → ℝ) : E 0 ≤ E k := by
   have h4 := laplaceWave_nonneg k
   exact sub_nonneg.mp (le_trans (by positivity) (h.lower k))
 
+/-- The level is above its minimum wherever `Δ(k) > 0`. -/
 theorem strict (k : Fin D → ℝ) (hk : 0 < laplaceWave k) : E 0 < E k := by
   have h1 := sub_pos.mpr h.small
   have h2 := h.pos
   have h3 := zero_lt_one.trans_le (waveSlope_ge h.dim)
   exact sub_pos.mp (lt_of_lt_of_le (by positivity) (h.lower k))
 
-/-- A global upper bound independent of D in units of the hopping and Laplacian. -/
+/-- `E k - E 0 ≤ (1 + η) 2w Δ(k)`, with a constant that does not depend on the dimension. -/
 theorem upper_linear (k : Fin D → ℝ) : E k - E 0 ≤ (1 + η) * (w * (2 * laplaceWave k)) :=
   (h.upper k).trans (mul_le_mul_of_nonneg_left
     (mul_le_mul_of_nonneg_left (waveSlope_add_penalty_le h.dim k) h.pos.le)
       (add_nonneg zero_le_one h.nonneg))
 
-/-- The correction to the leading slope is at most `r²/(2D)` in these units. -/
+/-- `E k - E 0 ≤ (1 + η) w ((2 - 2/D) Δ(k) + Δ(k)² / (2D))`. -/
 theorem upper_quadratic (k : Fin D → ℝ) :
     E k - E 0 ≤ (1 + η) * (w * (waveSlope D * laplaceWave k + (laplaceWave k) ^ 2 / (2 * D))) :=
   (h.upper k).trans (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left
     (add_le_add_right (wavePenalty_quadratic (by have := h.dim; omega) k) _) h.pos.le)
       (add_nonneg zero_le_one h.nonneg))
 
+/-- Where `(1 + η) Δ(k) < (1 - η) D`, the level is simple and the other eigenvalues are at least
+`E 0 + (1 - η) 2Dw`. -/
 theorem simple_of_small (k : Fin D → ℝ)
     (hk : (1 + η) * laplaceWave k < (1 - η) * D) :
     IsSimpleBottom (M fun μ ↦ k μ) (E k) (E 0 + (1 - η) * (2 * D * w)) := by
   refine h.simple k ((h.upper_linear k).trans_lt ?_)
   linarith [mul_lt_mul_of_pos_right hk h.pos]
 
-/-- The lowest root of the matrix at zero is algebraically simple. -/
+/-- At zero momentum the level is simple and the other eigenvalues are at least `E 0 + (1 - η) 2Dw`.
+-/
 theorem rest : IsSimpleBottom (M 0) (E 0) (E 0 + (1 - η) * (2 * D * w)) := by
   have hd : 0 < D := by have := h.dim; omega
   have h1 := h.simple_of_small 0 (by
@@ -96,9 +132,12 @@ private theorem exists_lowest_of_match {A S : Matrix I I ℂ} {R : ℝ → ℝ �
   obtain ⟨l, rfl⟩ := (mem_spectrum_of_product_iff hE).mp hz
   exact hi l (mem_univ _)
 
-/-- **Construct an exact dispersion from a model comparison**. The
-hypotheses on the model are just lower and upper Rayleigh estimates
-and a separate estimate on the mean-zero subspace. -/
+/-- **A quadratic band edge from a model.** Let `D ≥ 2` and `w > 0`, and let the eigenvalues of
+`M k` match those of `S k` with the reference energies `m`, `r` and the relative error `η`,
+`0 ≤ η < 1`. Suppose that the form of `S k - r` is at least `w (2 - 2/D) Δ(k) ‖v‖²`, and at least
+`2Dw ‖v‖²` if `∑_i v_i = 0`, and that `S k` has an eigenvalue of at most
+`r + w ((2 - 2/D) Δ(k) + p(k))`. Then `M` has a lowest level `E` with `E 0 = m` and a quadratic band
+edge with the constants `w` and `η`. -/
 theorem exists_quadratic_band (hD : 2 ≤ D) (hw : 0 < w) (hη : 0 ≤ η) (hη' : η < 1)
     {S : (Fin D → ℝ) → Matrix I I ℂ} {m r δ : ℝ}
     (h : ∀ k : Fin D → ℝ, MatchesRelative (M fun μ ↦ k μ) (S k) m r δ η)

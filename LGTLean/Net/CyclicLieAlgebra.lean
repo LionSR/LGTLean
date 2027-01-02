@@ -22,8 +22,6 @@ line 444). For two generators these are `ManyBody.cyclicSubspace` and `ManyBody.
 `ManyBody.nonempty_equiv_cyclicLie` identifies it with a Lie algebra `L` from a representation of
 `L` on an auxiliary space, which is mapped to the space of the system by a map that intertwines
 the generators on an invariant subspace and is injective there.
-
-The file mentions no gauge theory and is to be moved to QICLean.
 -/
 
 attribute [local instance 100] LieRing.ofAssociativeRing

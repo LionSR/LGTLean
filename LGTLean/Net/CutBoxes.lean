@@ -22,8 +22,7 @@ are the *walls*. If the walls are removed, the system consists of `J` with a fre
   are independent**; so an event in one of them does not see the others.
 
 No boundary has to be wired, and its cost is not computed: given the open bonds of the walls, each
-of them is one constraint. This file mentions no gauge theory. It moves to QICLean together with
-`LGTLean/Net/RandomCluster.lean`.
+of them is one constraint.
 -/
 
 open Finset LGT.DecisionTree LGT.RandomCluster

@@ -17,8 +17,6 @@ the size `C a³`. All bounds are uniform in the number of sites.
 
 The first step is `LGT.PatternGap.IsStage.exists_next_second`. After it the terms that create energy
 have the size `a²`, and the other steps change the interaction by terms of the size `a · a²`.
-
-The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open ManyBody LGT.FluxTail LGT.ProductVacuum

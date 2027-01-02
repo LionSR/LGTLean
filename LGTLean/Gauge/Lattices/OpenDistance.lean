@@ -8,9 +8,21 @@ import LGTLean.Gauge.Lattices.LevelCuts
 /-!
 # The distance on the open hypercubic lattice
 
-On `{0, …, L - 1}^d` a path from `x` to `y` has at least `|x - y|₁ = Σ_i |x_i - y_i|` links
-(`LGT.segmentSum_le_length`), and there is a path with exactly this number of links
-(`LGT.exists_length_eq_segmentSum`).
+The open hypercubic lattice `LGT.hypercubicOpen L d` has the vertices `{0, …, L - 1}^d` and the
+links from `x` to `x + e_μ`, for `x_μ < L - 1`. A path may pass links in both directions. Each link
+changes one coordinate by one, so a path from `x` to `y` has at least `|x - y|₁ = ∑_i |x_i - y_i|`
+links. Conversely there is a path with exactly this number of links, which changes a coordinate
+with `x_i ≠ y_i` towards `y_i` in each step. So `|x - y|₁` is the distance of `x` and `y` in the
+lattice.
+
+## Main definitions
+
+* `LGT.segmentSum` — the distance `|x - y|₁`.
+
+## Main results
+
+* `LGT.segmentSum_le_length` — a path from `x` to `y` has at least `|x - y|₁` links.
+* `LGT.exists_length_eq_segmentSum` — some path has exactly `|x - y|₁` links.
 -/
 
 namespace LGT
@@ -24,7 +36,8 @@ def segmentSum (x y : Fin d → Fin L) : ℕ :=
 theorem segmentSum_comm (x y : Fin d → Fin L) : segmentSum x y = segmentSum y x :=
   Finset.sum_congr rfl fun i _ ↦ by simp only [segmentDist]; omega
 
-/-- The two ends of a link: only the coordinate of its direction changes. -/
+/-- Along a link `e` in the direction `i`, from `x` to `x + e_i`, only the term of `i` in the
+distance from `y` changes: `|x + e_i - y|₁ + |y_i - x_i| = |x - y|₁ + |y_i - (x_i + 1)|`. -/
 theorem segmentSum_step (y : Fin d → Fin L) (e : HypercubicOpenLink L d) :
     segmentSum ((hypercubicOpen L d).dst e) y + ((y e.val.2 : ℤ) - e.val.1 e.val.2).natAbs =
       segmentSum ((hypercubicOpen L d).src e) y +

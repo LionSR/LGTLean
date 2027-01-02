@@ -28,8 +28,6 @@ susceptibility for a field that couples to `S` is at most of the order of `L² b
 (`LGT.FieldResponse.response_le`). If the criterion fails, it is at least of the order of `L³`
 (`LGT.Ising.exists_le_susceptibility`). At the critical point the bound follows from those for
 larger `a`, since for fixed `L` the levels are continuous in `a` (`LGT.Ising.HasOddGap.mono`).
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open LGT.GroupElement (sgn)

@@ -38,8 +38,6 @@ No condition such as `τ ‖K‖ ≤ 1` is needed.
 These bounds are for the norm of the whole evolution, and `V` is of the order of the volume for a
 lattice system.
 
-This file mentions no gauge theory and belongs in QICLean.
-
 Source: Tran, Su, Carney and Taylor, arXiv:2006.16248, `main-arxiv.tex`: the framework, lines
 247–280; the cancellation of the first order, lines 282–315; `thm:Zeno2`, lines 1284–1294, for the
 powers of one unitary with `m` distinct eigenvalues, with the bound

@@ -21,8 +21,6 @@ for the lattices that can be covered by such cells, under the conjecture that is
 `LGTLean/Net/PolygonCell.lean`. The argument is the one of the source: a relation between the states
 holds separately for the coverings that agree on a cell.
 
-The file mentions no gauge theory and is to be moved to QICLean.
-
 ## Main definitions
 
 * `ManyBody.ValenceBond.Covering`: a dimer covering, as the map to the partner of a site.

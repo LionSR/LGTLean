@@ -19,17 +19,16 @@ for which all cubes `2 b + τ + {0, 1}^D` of one class are mixed have a probabil
 
 `P(b ordered and b' disordered) ≤ (256 e D + 2) u`
 
-(`LGT.Potts.ordered_disordered_le`), uniformly in `L`. So up to this probability either nearly all
-links are ordered or nearly all are disordered. By `LGTLean/Net/PottsCounting.lean` the hypothesis
-holds for the Potts model with many colours at every temperature.
+(`LGT.Potts.HasFewMixedCubes.ordered_disordered_le`), uniformly in `L`. So up to this probability
+either nearly all links are ordered or nearly all are disordered. By
+`LGTLean/Net/PottsCounting.lean` the hypothesis holds for the Potts model with many colours at every
+temperature.
 
 *Proof.* The chessboard estimate for cubes (`LGT.IsTorusReflectionPositive.sum_cubes_pow_le`) gives
 a probability of at most `u^{4 |T|}` that all cubes of a set `T` are mixed. A cube that is not mixed
 is ordered or disordered. Neighbouring cubes have a common link, so between an ordered cube and one
 that is not there is a mixed cube, and Peierls' bound in the coordinate planes applies
 (`LGT.sum_separated_le`).
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open Finset Function MeasureTheory

@@ -31,8 +31,6 @@ that approach the limit from two sides, may have different limits.
 *Proof.* The norm distance of the evolutions in a ball and in the infinite system is bounded by the
 constants only, and in a ball they depend continuously on the terms. In the finite system
 `⟨X ψ, e^{it(H - e)} X ψ⟩` is a sum of exponentials `e^{ita}` with `a ≥ 0`.
-
-This file mentions no gauge theory and belongs in QICLean.
 -/
 
 open Filter Topology MeasureTheory LGT PeriodicAverage

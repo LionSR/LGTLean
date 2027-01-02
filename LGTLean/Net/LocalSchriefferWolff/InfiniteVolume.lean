@@ -26,8 +26,6 @@ The constants are those of a finite system, and nothing new has to be estimated:
 finite regions are uniform and pass to the limit. For a finite set of sites `α` is the conjugation
 with `Y`.
 
-This file mentions no gauge theory and belongs in QICLean.
-
 Source: arXiv:1509.05386, `thm: mainstatic`, lines 795–811, for finite systems; the infinite system
 is not treated there.
 

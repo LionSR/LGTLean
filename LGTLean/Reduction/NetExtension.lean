@@ -17,8 +17,6 @@ regions unchanged, so do those of the larger net (`LGT.FluxTail.IsSiteNet.extend
 This is for the odd operators of fermions. They are not in the net of the even operators, and two of
 them anticommute at a distance. But `B` commutes with `X Π`, `Π` the total parity, so the net can be
 extended by this pair, and bounds for nets apply to `B` and `X Π`.
-
-The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open ManyBody LGT.ProductVacuum

@@ -27,9 +27,6 @@ in the free box with the radius `2 N` around `x`.
 
 So if `Δ v` is small for one `N`, long bad chains in many layers have a probability that is
 exponentially small in the product of their length and the number of the layers.
-
-This file mentions no gauge theory. It moves to QICLean together with
-`LGTLean/Net/DecisionTree.lean`.
 -/
 
 open Finset LGT.DecisionTree LGT.RandomCluster

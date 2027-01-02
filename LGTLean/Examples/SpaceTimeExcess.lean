@@ -22,8 +22,6 @@ mean of `χ` of the spins `+1` on the hyperplanes through the origin (`LGT.Ising
   (`LGT.GroupElement.mean_box_add`).
 
 *Proof.* `LGT.Ising.excess_ladder_le` for the links in the direction `μ` at `K` successive times.
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open Finset

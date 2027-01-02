@@ -18,8 +18,6 @@ gap `Δ` on the invariant vectors (`LGT.ProductTerms.isInvariantGroundState_pad`
 *Proof.* With commuting local terms that vanish on the invariant vectors the gap is one on all
 vectors (`ManyBody.IsInvariantGroundState.exists_penalty`), and the theorem for a gap on all vectors
 applies (`LGT.ProductTerms.isGapped_padInteraction`).
-
-The statements mention no gauge theory and belong in QICLean.
 -/
 
 open Matrix ManyBody

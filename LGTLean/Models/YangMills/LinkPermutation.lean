@@ -10,7 +10,7 @@ import LGTLean.Net.SiteRelabelling
 # Permutations of the links in the pure gauge theory
 
 The unitary operator `(S ψ)(k) = ψ(k ∘ τ)` of a permutation `τ` of the links
-(`LGT.relabelL2`) maps the Wilson loop along a list of steps to that along the image of the
+(`ManyBody.relabelL2`) maps the Wilson loop along a list of steps to that along the image of the
 list (`LGT.YangMills.IsLinkBasis.relabelL2_loopOperator`). If `τ` belongs to a symmetry of the
 lattice, it preserves the gauge-invariant states
 (`LGT.YangMills.relabelL2_mem_invariantLinks`).

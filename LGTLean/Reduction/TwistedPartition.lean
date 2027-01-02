@@ -17,8 +17,6 @@ bounded operator `Γ`,
 If `Σ_k e^{-β λ_k} < ∞` the sum converges (`LGT.IsThermalFamily.summable_twistedPartition`), and for
 two complete families it is the same (`LGT.IsThermalFamily.twistedPartition_eq`). For a gauge theory
 with a gauge transformation `Γ = Γ(g)` it is the weight of the Polyakov loops `g`.
-
-The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open ManyBody

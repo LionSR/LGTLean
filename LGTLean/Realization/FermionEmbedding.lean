@@ -21,8 +21,6 @@ modes of one cell of a lattice is placed at every other cell.
 * It preserves the normalized trace `ntr X = tr X / tr 1` (`LGT.FermionFock.normTrace_embedModes`).
 * The normalized trace of a product of operators of disjoint sets of modes is the product of the
   normalized traces, also for odd operators (`LGT.FermionFock.normTrace_mul_of_disjoint`).
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open Matrix ManyBody

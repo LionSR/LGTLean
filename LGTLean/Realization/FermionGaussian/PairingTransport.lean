@@ -17,8 +17,7 @@ for the adjoints and for the projectors onto the states `V |Ω⟩`
 (`LGT.FermionFock.secondQ_mul_bond`).
 
 The case `a = a'` of a matrix that is the identity off these modes is in
-`LGTLean/Realization/FermionGaussian/PairingAdjoint.lean`. This file mentions no gauge theory; it
-belongs in QICLean with the Fock space.
+`LGTLean/Realization/FermionGaussian/PairingAdjoint.lean`.
 
 Source: Zohar, Burrello, Wahl and Cirac, arXiv:1507.08837, `U1PEPS.tex`, lines 460–535, where `W`
 is a rotation of the modes.

@@ -9,12 +9,37 @@ import LGTLean.Net.SpectralFlow.SparseSymmetries
 import LGTLean.Net.Crossing.Transport
 
 /-!
-# A crossing of two dressed winding symmetries at each site
+# Two symmetries of a band crossing at a given link
 
-The two logical operators are a character of the horizontal holonomy
-and a shift of that holonomy. One transport identifies all these pairs
-on the target band. Their exact commutation phases coexist with
-approximations on cones that share only a ball of fixed radius.
+Let `G` be a finite abelian group. The links of the `L × L` torus are the pairs `(v, b)` of a base
+point `v ∈ ℤ_L × ℤ_L` and a direction, horizontal (`false`) or vertical (`true`). The Hilbert space
+has the orthonormal basis of all configurations `g : TorusLink L L → G`; no gauge constraint is
+imposed, and `G` is nontrivial in the main result. `HasDressedCode W a b J h g M` means that `W` is
+the span of `|G| ^ 2` orthonormal low-energy states of `twoFieldMatrix G L a b J h`, that along the
+whole ray `(t a, b, J, t h)`, `0 < t ≤ 1`, the Hamiltonian has `|G| ^ 2` levels in some interval
+`[e, e + g / 4]` and all others at least `e + g` (`HasRayGap` with `s = g / 4`), and that
+`|a| + |b| + |J| + |h| ≤ M`.
+
+For every link `o` and every filter index `p ≥ 1` we construct two unitaries `A` and `B` on the link
+space that commute with the projection onto `W` and satisfy `A B = z B A` with `|1 - z| ≥ 1`. The
+operator `A` decays in the distance from the row through `o`, and `B` in the distance from the
+column through `o`, with the constants of `ManyBody.SpectralFlow.HasTwoTails`. For
+`r ≥ testRadius (g / 4) M` both are within `1 / 32` of contractions whose supports intersect only in
+the ball of radius `r` about `o` (`ManyBody.Crossing.Crosses`). The radius `testRadius` does not
+depend on `L`, `|G|` or `p`.
+
+The operators are the images under the spectral flow of the character of a row holonomy and of a
+winding shift in a column, which commute with the Hamiltonian at zero fields.
+
+## Main definitions
+
+* `LGT.AbelianFields.testRadius`: the radius.
+
+## Main results
+
+* `LGT.AbelianFields.HasDressedCode.regional`: the spectral flow onto `W` and its restrictions to
+  regions.
+* `LGT.AbelianFields.HasDressedCode.loop_symmetries`: the operators `A` and `B`.
 -/
 
 open Finset Matrix ManyBody ManyBody.SpectralFlow ManyBody.SpectralFlow.Regional SpectralFilter
@@ -32,6 +57,9 @@ variable {G : Type} [CommGroup G] [Fintype G] [DecidableEq G] {L : ℕ} [NeZero 
 
 local notation "𝓚" => EuclideanSpace ℂ (TorusLink L L → G)
 
+/-- Let `HasDressedCode W a b J h g M` and `p ≥ 1`. There are a real `e` and a family `Y` of
+unitaries supported in regions, with the properties `IsRegionalFlow`, such that the member for the
+whole torus maps the eigenspace of `twoFieldMatrix G L 0 b J 0` at `e` onto `W`. -/
 theorem HasDressedCode.regional (H : HasDressedCode W a b J h g M) (hp : 1 ≤ p) :
     ∃ (e : ℝ) (Y : Finset (TorusLink L L) → LinkMatrix G L),
       IsRegionalFlow (X := fun _ ↦ G) (linkGeometry L) p (g / 4) M Y ∧
@@ -46,11 +74,18 @@ theorem HasDressedCode.regional (H : HasDressedCode W a b J h g M) (hp : 1 ≤ p
     hp (by positivity) (by norm_num) H.coupling_nonneg ht ht' hb
   exact ⟨e, Y, hY, by rw [hy, hm]⟩
 
-/-- A uniform test radius along the ray, independent of L and the group order. -/
+/-- The radius `coneRadius s 8 2 M`, which depends only on the bandwidth `s` and the bound `M` on
+the couplings. -/
 def testRadius (s M : ℝ) := coneRadius s 8 2 M
 
 variable [Nontrivial G]
 
+/-- **Two crossing symmetries at every link.** Let `G` be nontrivial,
+`HasDressedCode W a b J h g M`, `p ≥ 1` and `r ≥ testRadius (g / 4) M`. For every link `o` there are
+unitaries `A`, `B` commuting with the projection onto `W`, which commute with each other up to a
+phase `z` with `|1 - z| ≥ 1` and are within `1 / 32` of contractions with supports intersecting only
+in the ball of radius `r` about `o`. They have the two tails `HasTwoTails` in the distances from the
+row and from the column through `o`. -/
 theorem HasDressedCode.loop_symmetries (H : HasDressedCode W a b J h g M)
     (hp : 1 ≤ p) (hr : testRadius (g / 4) M ≤ r) :
     ∀ o : TorusLink L L, ∃ A B : LinkMatrix G L,

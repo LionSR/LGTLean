@@ -6,13 +6,17 @@ Authors: LGTLean contributors
 import LGTLean.Net.Krylov.FourTerms
 
 /-!
-# Reversal of the rectangular kernel
+# Reversal of a four-term system
 
-Interchanging the two sweeps reverses the coefficients with
-no change in normalization.
+The kernel vector `coefficient w N`, `0 ≤ i ≤ N`, of a system of `N` four-term equations is
+computed from a pass over the rows from the left and one from the right. If the positions are
+numbered from the other end, row `j` becomes row `N - 1 - j` with its four coefficients in opposite
+order (`Row.flip`). The two passes are exchanged, and the kernel vector is reversed, with the same
+normalization: `coefficient u N (N - i) = coefficient w N i` for the reversed system `u`.
 
-Move this ratio calculation to QICLean once the interface for the
-four-term equations has settled.
+## Main results
+
+* `ManyBody.FourTerm.coefficient_flip`.
 -/
 
 open Finset
@@ -27,16 +31,18 @@ private theorem equal_left (h : ∀ j, j < N → u j = w j) {i : ℕ} (hi : i �
     left u i = left w i := by
   induction i with
   | zero => rfl
-  | succ i ih => rw [left,left,h i hi,ih (by omega)]
+  | succ i ih => rw [left, left, h i hi, ih (by omega)]
 
+/-- If `u` is the system `w` read from the other end, the kernel vector of `u` at `N - i` equals
+that of `w` at `i`. -/
 theorem coefficient_flip (h : ∀ j, j < N → u j = (w (N - 1 - j)).flip)
     {i : ℕ} (hi : i ≤ N) : coefficient u N (N - i) = coefficient w N i := by
   have hh : ∀ j, j < N → reverse u N j = w j := by
     intro j hj
-    rw [reverse,h _ (by omega),show N - 1 - (N - 1 - j) = j by omega]
+    rw [reverse, h _ (by omega), show N - 1 - (N - 1 - j) = j by omega]
     rfl
-  rw [coefficient,coefficient,right,right,Nat.sub_sub_self hi,
-    equal_left hh hi,equal_left (w := reverse w N) h (Nat.sub_le N i)]
+  rw [coefficient, coefficient, right, right, Nat.sub_sub_self hi,
+    equal_left hh hi, equal_left (w := reverse w N) h (Nat.sub_le N i)]
   unfold cut
   ring
 

@@ -20,8 +20,7 @@ vector is `φ - X φ`, with the amplitude `X = R V - R V R V` in `Kᗮ`; its nor
 `‖φ‖² + ⟨φ, N φ⟩` with `N = X* X`, close to `A`, and its energy is computed exactly in
 `LGT.Feshbach.re_inner_trial`. The products of `A` and `B` in `H_eff` come from the normalization.
 
-This file states no gauge theory, and belongs in QICLean. For the sources see
-`LGTLean.Net.Feshbach.FourthOrder`.
+For the sources see `LGTLean.Net.Feshbach.FourthOrder`.
 -/
 
 namespace LGT

@@ -25,8 +25,6 @@ d/ds (U_n(-s) R_n V(s) R ψ) = i U_n(-s) (R - R_n) V(s) ψ ,
 ```
 and the right side tends to zero uniformly for `s` in a bounded interval, because the vectors
 `V(s) ψ` form a compact set. Hence `U_n(t) χ → V(t) χ` for `χ = R² ψ`, and these vectors are dense.
-
-This file mentions no gauge theory and belongs in QICLean.
 -/
 
 open Filter Topology

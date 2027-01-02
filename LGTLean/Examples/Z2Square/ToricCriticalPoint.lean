@@ -7,17 +7,35 @@ import LGTLean.Examples.Z2Square.InfraredUpperBound
 import LGTLean.Examples.Z2Square.ToricChargeEnergy
 
 /-!
-# The critical ratio on the full toric-code Hilbert space
+# The critical ratio of the toric code in a field on the whole Hilbert space
 
-The corollary in §1 of `docs/conjectures/toric_code_critical_point.md`
-gives four low levels at positive star coupling on one side of the
-critical point. Here we prove the converse for every star coupling and
-extend the forward implication to a range containing zero. In particular
-one obtains the same critical ratio with or without a Gauss-law penalty.
+Consider `H = κ Σ_e (1 - X_e) - b Σ_p W_p - J Σ_v A_v` on all states of the links of the `L × L`
+torus, where `A_v` is the product of the `X_e` at the vertex `v`. The gauge theory is the
+restriction to the states with `A_v = 1` for all `v`. Topological order on the whole space
+(`LGT.Z2.HasToricCodeOrder`) and in the gauge theory (`LGT.Z2.HasTopologicalOrder`) mean that
+there are four nearly equal lowest levels, one for each pair of values of the two 't Hooft loops,
+with a gap above them that does not depend on `L`. For `κ > 0`, `b ≥ 0` and
 
-Topological order here includes the star and winding labels in
-`HasToricCodeOrder`. We make no claim that a general four-dimensional
-low-energy space must carry these labels.
+`J > -J_*`, `J_* = (κ / 8) (κ / (κ + 4 b))³`,
+
+the two properties are equivalent. Therefore there is one number `l`, `0.5504 ≤ l ≤ 0.8`, such
+that for `b = 2|β|` and all these `J`, in particular for `J = 0`, the toric code in a field has
+topological order on the whole space if and only if `κ < l |β|`.
+
+*Proof.* Every eigenvector with energy below `E₀ - J L² + 4 (J + J_*)`, `E₀` the lowest energy of
+the gauge theory, satisfies `A_v = 1` for all `v` (`LGT.Z2.physical_of_lt_starThreshold`). So a
+gap `g` of the gauge theory gives the gap `min(g, 4 (J + J_*))` on the whole space. The converse
+holds for every `J`, since the four levels lie in the gauge theory.
+
+See §1 of `docs/conjectures/toric_code_critical_point.md` for the corollary for `J > 0`. The
+definition of topological order contains the condition that the four states have `A_v = 1` and
+given values of the 't Hooft loops. It is not claimed that every four-dimensional space of low
+energy has this form.
+
+## Main results
+
+* `LGT.Z2.toricCodeOrder_iff_topologicalOrder`: the equivalence.
+* `LGT.Z2.exists_toricCodeOrder_iff`: the common critical ratio.
 -/
 
 noncomputable section
@@ -28,8 +46,8 @@ open GroupElement
 
 variable {κ b J : ℝ}
 
-/-- **Restriction to the physical space.** The four star-invariant levels
-and the gap above them survive the restriction, for every sign of `J`. -/
+/-- **Restriction to the gauge theory.** If the toric code in a field has topological order on the
+whole space, for some `J` of either sign, then so has the gauge theory. -/
 theorem HasToricCodeOrder.hasTopologicalOrder (h : HasToricCodeOrder κ b J) :
     HasTopologicalOrder κ b := by
   obtain ⟨C, c, g, hc, hg, L₀, h⟩ := h
@@ -49,9 +67,10 @@ theorem HasToricCodeOrder.hasTopologicalOrder (h : HasToricCodeOrder κ b J) :
     exact ⟨x + J * L ^ 2, by rw [Complex.ofReal_add, ← hx, sub_add_cancel], by linarith,
       fun hlt ↦ hspan (by linarith)⟩
 
-/-- **Lifting to all link states.** If the physical levels have a gap `g`
-above them, the proof gives the smaller of `g` and `4 (J + starThreshold κ b)`
-as a gap on the full space. -/
+/-- **From the gauge theory to all states.** For `κ > 0`, `b ≥ 0` and `J > -J_*`, topological
+order of the gauge theory implies that of the toric code in a field on the whole space. If the
+gauge theory has the gap `g`, the proof gives the smaller one of `g` and
+`4 (J + starThreshold κ b)`. -/
 theorem HasTopologicalOrder.hasToricCodeOrder (h : HasTopologicalOrder κ b)
     (hκ : 0 < κ) (hb : 0 ≤ b) (hJ : -starThreshold κ b < J) :
     HasToricCodeOrder κ b J := by
@@ -83,15 +102,16 @@ theorem HasTopologicalOrder.hasToricCodeOrder (h : HasTopologicalOrder κ b)
       have he := Complex.ofReal_injective hy
       exact hspan (by linarith [hlt.1])
 
-/-- The order on the whole Hilbert space is equivalent to the physical
-order when the charge reward is sufficiently small. -/
+/-- For `κ > 0`, `b ≥ 0` and `J > -J_*` the toric code in a field has topological order on the
+whole Hilbert space if and only if the gauge theory has. -/
 theorem toricCodeOrder_iff_topologicalOrder (hκ : 0 < κ) (hb : 0 ≤ b)
     (hJ : -starThreshold κ b < J) : HasToricCodeOrder κ b J ↔ HasTopologicalOrder κ b :=
   ⟨HasToricCodeOrder.hasTopologicalOrder, fun h ↦ h.hasToricCodeOrder hκ hb hJ⟩
 
-/-- **A common critical point**, including the unpenalized Hamiltonian.
-The critical ratio and its enclosure are those of the gauge theory.
-See §1 of `docs/conjectures/toric_code_critical_point.md`. -/
+/-- **A common critical point.** There is `l` with `344/625 ≤ l ≤ 4/5` such that for `a > 0`,
+`β < 0` and `b = 2|β|` the gauge theory has topological order if and only if `a < l |β|`, and the
+same holds for the toric code in a field on the whole space for every `J > -J_*`, in particular
+for `J = 0`. See §1 of `docs/conjectures/toric_code_critical_point.md`. -/
 theorem exists_toricCodeOrder_iff :
     ∃ l : ℝ, 344 / 625 ≤ l ∧ l ≤ 4 / 5 ∧
       ∀ {a β : ℝ}, 0 < a → β < 0 →

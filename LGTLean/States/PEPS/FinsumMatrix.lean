@@ -23,9 +23,6 @@ For finite index sets the products defined here are the matrix products of Mathl
 (`LGT.finMul_eq_mul`, `LGT.sandwich_eq_mul`) and every finiteness condition holds
 (`LGT.RowFinite.of_finite`).
 
-Nothing here mentions gauge theory. The file belongs in QICLean, and stays here until its
-interface is used by a second consumer.
-
 ## Main definitions
 
 * `LGT.RowFinite` — every row has finitely many nonzero entries.

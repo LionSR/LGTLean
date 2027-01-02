@@ -13,8 +13,6 @@ the finite criterion (`LGTLean/Examples/AnisotropicIsing.lean`). If all spins ou
 `+1`, the mean of a spin inside is at most `2^{-n}` if its distance to the boundary of the box is at
 least `n (M_i + 1)` in every direction `i` (`LGT.Ising.plusMean_box_le`). For a hyperplane in place
 of the outside of the box this is `LGT.Ising.plusMean_slice_le`.
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open Finset LGT.RandomCluster

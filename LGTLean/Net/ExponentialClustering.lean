@@ -37,8 +37,6 @@ arXiv:math-ph/0506030, whose use of a Gaussian filter is followed here. The form
 the functions `t ↦ ω(A τ_t(B))`, with no Hamiltonian, so that it applies to an infinite system and
 to unbounded terms, and the constants are the library's own. The rate is not optimal.
 
-The statements mention no gauge theory; the file moves to QICLean with `ManyBody.LocalNet`.
-
 ## Main results
 
 * `ManyBody.norm_le_of_forall_integral_le` — the bound for two functions of the time.

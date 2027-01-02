@@ -6,11 +6,46 @@ Authors: LGTLean contributors
 import LGTLean.Examples.AbelianFlow.LoopSymmetries
 
 /-!
-# Crossing families on a periodic square
+# Crossing symmetries of a band at many links
 
-Each centre uses its own two winding lines. The estimates only involve
-the constant needed for testing one ball and the number of centres.
-No global fidelity or system-size factor enters the choice of filter.
+Let `G` be a finite abelian group. The links of the `L × L` torus are the pairs `(v, b)` of a base
+point `v ∈ ℤ_L × ℤ_L` and a direction, horizontal (`false`) or vertical (`true`). The Hilbert space
+has the orthonormal basis of all configurations `g : TorusLink L L → G`; no gauge constraint is
+imposed, and `G` is nontrivial in the main results. `HasDressedCode W a b J h g M` means that `W` is
+the span of `|G| ^ 2` orthonormal low-energy states of `twoFieldMatrix G L a b J h`, that along the
+whole ray `(t a, b, J, t h)`, `0 < t ≤ 1`, the Hamiltonian has `|G| ^ 2` levels in some interval
+`[e, e + g / 4]` and all others at least `e + g` (`HasRayGap` with `s = g / 4`), and that
+`|a| + |b| + |J| + |h| ≤ M`. A vector `u` is pinned on a set `D` of links (`Pinned X D u`) if
+`P u = u` for a projection `P` supported in `D` such that, for every operator `A` supported in `S`,
+`P A P = Y P` with some `Y` supported in `S \ D`. This holds if `u` is a product of a vector on `D`
+and one on the complement.
+
+Let `o` run over links of the torus, and consider the balls of radius `r ≥ testRadius (g / 4) M`
+about them. At every `o` there are two unitaries commuting with the projection onto `W`, with a
+commutation phase `z`, `|1 - z| ≥ 1`, which are within `1 / 32` of contractions whose supports
+intersect only inside this ball (`HasDressedCode.loop_symmetries`). If for `n` balls the links have
+pairwise distances, in both coordinates, of order `log n`, then the symmetries at one ball nearly
+commute with all operators in the others (`ManyBody.Crossing.HasCrossings`). A state that is pinned
+on all these balls therefore has small overlap with `W`.
+
+In quantitative form, let `S` be a set of links and `n` a number with `p n ≤ x`,
+`p = ⌊log (1 + x)⌋ + 1`, and `|S| ≥ n p L · packingCost (g / 4) M r`. If the unit vector `u` is
+pinned on the ball of radius `r` about every `o ∈ S`, then for every unit vector `v ∈ W`
+
+    |⟨u, v⟩| ^ 2 ≤ |G| ^ 2 (127 / 128) ^ (2 n).
+
+The balls about the links of `S` may overlap; among them `n` are selected that are separated in both
+coordinates.
+
+## Main definitions
+
+* `LGT.AbelianFields.testPitch`, `LGT.AbelianFields.packingCost`: the required separation divided by
+  the filter index `p`, and the number of links per selected ball divided by `p L`.
+
+## Main results
+
+* `LGT.AbelianFields.HasDressedCode.crossings`: the symmetries at separated balls.
+* `LGT.AbelianFields.HasDressedCode.pinned`: the bound on the overlap.
 -/
 
 open Finset Matrix ManyBody ManyBody.SpectralFlow ManyBody.SpectralFlow.Regional SpectralFilter
@@ -28,7 +63,8 @@ variable {G : Type} [CommGroup G] [Fintype G] [DecidableEq G] {L : ℕ} [NeZero 
 
 local notation "𝓚" => EuclideanSpace ℂ (TorusLink L L → G)
 
-/-- Length per test in one direction before the logarithmic index. -/
+/-- The number `6 (r + ballStep s 8 2 M r)`. Multiplied by the filter index, it is the required
+distance in each coordinate between the centres of two balls of radius `r`. -/
 def testPitch (s M : ℝ) (r : ℕ) := pitch r (ballStep s 8 2 M r)
 
 theorem testPitch_pos (s M : ℝ) (r : ℕ) : 0 < testPitch s M r := by
@@ -38,6 +74,11 @@ theorem testPitch_pos (s M : ℝ) (r : ℕ) : 0 < testPitch s M r := by
 
 variable [Nontrivial G]
 
+/-- Let `G` be nontrivial, `HasDressedCode W a b J h g M`, `r ≥ testRadius (g / 4) M` and
+`p = ⌊log (1 + x)⌋ + 1`. Let `I` be a set of links, `p |I| ≤ x`, separated with distance
+`p · testPitch (g / 4) M r` in both coordinates. Then the balls of radius `r` about the links of `I`
+are disjoint, and at each of them there are two symmetries of `W` that cross in this ball and nearly
+commute with the operators in the other balls (`HasCrossings`). -/
 theorem HasDressedCode.crossings (H : HasDressedCode W a b J h g M)
     (hr : testRadius (g / 4) M ≤ r) (hx : (adaptiveIndex x : ℝ) * I.card ≤ x)
     (hI : SeparatedPoints I (testPitch (g / 4) M r * adaptiveIndex x)) :
@@ -53,16 +94,18 @@ theorem HasDressedCode.crossings (H : HasDressedCode W a b J h g M)
     hc (hI.far hp true i), hB.avoids hs (by norm_num) H.coupling_nonneg
       (isDistance_lineDist false i.val) hc (hI.far hp false i)⟩
 
-/-- Cost in candidate centres per test, divided by the lattice side and
-the filter index. -/
+/-- The number `8 · testPitch s M r`. Multiplied by the filter index and by `L`, it is the number of
+links needed for each selected ball. -/
 def packingCost (s M : ℝ) (r : ℕ) := 8 * testPitch s M r
 
 theorem packingCost_pos (s M : ℝ) (r : ℕ) : 0 < packingCost s M r :=
   Nat.mul_pos (by decide) (testPitch_pos ..)
 
-/-- **Any family of pure blocks.** The blocks in the hypothesis may
-overlap arbitrarily. Every surviving subfamily selected by the packing
-argument uses both directions at the same time. -/
+/-- **States pinned on many balls have small overlap with the band.** Let `G` be nontrivial,
+`HasDressedCode W a b J h g M`, `r ≥ testRadius (g / 4) M` and `p = ⌊log (1 + x)⌋ + 1`. Let `S` be a
+set of links and `p n ≤ x`, `n p L · packingCost (g / 4) M r ≤ |S|`. If the unit vector `u` is
+pinned on the ball of radius `r` about every link of `S`, then
+`|⟨u, v⟩| ^ 2 ≤ |G| ^ 2 (127 / 128) ^ (2 n)` for every unit vector `v ∈ W`. -/
 theorem HasDressedCode.pinned (H : HasDressedCode W a b J h g M)
     (hr : testRadius (g / 4) M ≤ r) (S : Finset (TorusLink L L))
     (hx : (adaptiveIndex x : ℝ) * n ≤ x)

@@ -26,8 +26,6 @@ theorem on the gap above several patterns (`LGT.PatternGap.exists_gap`), if
 *Proof.* A matrix element between `p₀` and `p₁` on `X` does not depend on the configuration outside
 `X`, up to a sign. If the latter is `p₀`, the element changes an energy that is not inside `X`, so
 it vanishes. The diagonal elements at `p₀` and `p₁` agree because of `C`.
-
-The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open ManyBody LGT.FluxTail LGT.ProductVacuum

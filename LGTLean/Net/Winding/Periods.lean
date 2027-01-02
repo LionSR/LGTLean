@@ -6,12 +6,21 @@ Authors: LGTLean contributors
 import LGTLean.Net.Winding.Power
 
 /-!
-# Periods of the even powers
+# The order of the square of a root of `-1`
 
-For a twisted translation eigenvalue z, the order k of its square divides
-the circumference L and L/k is odd. Moreover |1-z| ≥ 2/k. A low momentum
-therefore rules out every small divisor at once. If L is a power of two,
-then k = L. If L is prime, one only has to exclude k = 1.
+Let `z ∈ ℂ` with `z^L = -1`, `L ≥ 1`. In the applications `z` is the eigenvalue of a translation
+whose `L`-th power reverses all spins. The order `k` of `z²` divides `L`, and `L/k` is odd.
+Moreover `|z - 1| ≥ 2/k`. Hence, if `R |z - 1| < 1`, then `k > 2R`.
+
+It follows that the powers `z², z⁴, …, z^{2M}` are distinct as soon as every divisor `k > 2R` of
+`L` with `L/k` odd satisfies `k ≥ M`. If `L` is a power of two or a prime, the only divisor
+`k > 1` of `L` with odd cofactor is `L` itself.
+
+## Main results
+
+* `LGT.Winding.exists_period`: the order of `z²`.
+* `LGT.Winding.powers_injective_of_period`: distinct even powers.
+* `LGT.Winding.eq_of_odd_cofactor`: the cases of a prime and of a power of two.
 -/
 
 open Finset
@@ -22,8 +31,8 @@ namespace LGT.Winding
 
 variable {L M : ℕ} {R : ℝ} {z : ℂ}
 
-/-- The exact restrictions on the period of the even powers of a twisted
-Fourier coefficient, together with a lower bound from its first difference. -/
+/-- Let `|z| = 1`, `z^L = -1`, `R ≥ 0` and `R |z - 1| < 1`. Then `z²` is a primitive root of unity
+of an order `k` which divides `L`, with `L/k` odd and `k > 2R`. -/
 theorem exists_period (hL : 0 < L) (hz : ‖z‖ = 1) (ht : z ^ L = -1)
     (hR : 0 ≤ R) (h : R * ‖z - 1‖ < 1) :
     ∃ k : ℕ, k ∣ L ∧ Odd (L / k) ∧ 2 * R < k ∧ IsPrimitiveRoot (z ^ 2) k := by
@@ -54,8 +63,8 @@ theorem exists_period (hL : 0 < L) (hz : ‖z‖ = 1) (ht : z ^ L = -1)
   have hk₀ : 0 < (k : ℝ) := by exact_mod_cast hk'
   linarith only [mul_le_mul_of_nonneg_left hb hR, mul_lt_mul_of_pos_left h hk₀]
 
-/-- The arithmetic condition which guarantees distinct momenta for M
-even powers. -/
+/-- Let `|z| = 1`, `z^L = -1` and `R |z - 1| < 1`. If every divisor `k > 2R` of `L` with `L/k` odd
+satisfies `M ≤ k`, then `z², z⁴, …, z^{2M}` are distinct. -/
 theorem powers_injective_of_period (hL : 0 < L) (hz : ‖z‖ = 1) (ht : z ^ L = -1)
     (hR : 0 ≤ R) (h : R * ‖z - 1‖ < 1)
     (hsep : ∀ k : ℕ, k ∣ L → Odd (L / k) → 2 * R < k → M ≤ k) :
@@ -68,8 +77,7 @@ theorem powers_injective_of_period (hL : 0 < L) (hz : ‖z‖ = 1) (ht : z ^ L =
   exact Fin.ext (hp.pow_inj (i.isLt.trans_le hm) (j.isLt.trans_le hm)
     (mul_right_cancel₀ (pow_ne_zero 2 hz') he))
 
-/-- For prime and dyadic circumferences only the full period can occur
-once k = 1 has been excluded. -/
+/-- If `L` is a prime or a power of two, a divisor `k > 1` of `L` with `L/k` odd equals `L`. -/
 theorem eq_of_odd_cofactor (hL : Nat.Prime L ∨ ∃ n : ℕ, L = 2 ^ n) {k : ℕ}
     (hk : k ∣ L) (ho : Odd (L / k)) (hk' : 1 < k) : k = L := by
   rcases hL with hL | ⟨n, rfl⟩

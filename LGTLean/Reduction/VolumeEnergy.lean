@@ -32,8 +32,7 @@ terms that do not act on `Y₁` has the sum of their energies, up to `2c` for ev
 `ψ` the terms that do not act on `Y₁` have at least their least energy, and the terms in `D` have
 mean values of at least `-2c`. The difference is the second bound; the first is the variational
 principle. This is the usual proof that the energy density of the ground state is that of the
-thermodynamic limit. The statements mention no gauge theory; the file moves to QICLean with
-`LGT.FluxTail`. The formulation and the constants are the library's own.
+thermodynamic limit. The formulation and the constants are the library's own.
 
 ## Main definitions
 

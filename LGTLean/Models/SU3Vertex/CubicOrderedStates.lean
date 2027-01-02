@@ -7,15 +7,38 @@ import LGTLean.Models.SU3Vertex.CubicExcess
 import LGTLean.Models.SU3Vertex.CubicSigns
 
 /-!
-# Ordered cubic eigenvectors on the Fock space
+# Ordered eigenvectors of the cubic operator with positive coefficients in the naive kets
 
-For every chain of naive kets we give an ordered basis of the sector,
-diagonalizing the cubic operator of `CubicSpectrum.lean`. Its coefficients
-in the kets are real and strictly positive. In column `j` their alternating
-sum is `(-1)^j`. This fixes scale as well as sign.
+A nonzero sector of a trivalent `SU(3)` vertex is spanned by a chain of `n + 1` naive kets
+`chainKet σ t a b c d e f i`, `0 ≤ i ≤ n`: the powers of the six links are `a + i, b + i, c + i`
+and `d - i, e - i, f - i`, and there are `t` unpaired determinants of the species `σ`. The cubic
+operator `X = tr E₀E₀E₁ + tr E₁E₀E₀ - tr E₀E₁E₁ - tr E₁E₁E₀` (`cubicOperator`) acts on the kets by
+a tridiagonal matrix `4 C + const`, where `C = s.cubic n 1 (s.rho n t)` depends only on `n`, `t`
+and four nonnegative numbers `s : Excess` (the hypothesis `s.IsChain n a b c d e f`, see
+`CubicExcess.lean`).
+
+Let `V = s.basis n 1 (s.rho n t)` be the matrix of eigenvectors of `C` with decreasing eigenvalues
+and `∑ i, (-1)^i V_{ij} = (-1)^j`. Its entries are positive (`Excess.basis_pos`). This file
+transfers the eigenbasis to the Fock space: the vectors
+
+  `ψ_j = ∑ i, V_{ij} • chainKet σ t a b c d e f i`,   `j = 0, …, n`,
+
+form a basis of the sector, and `X ψ_j = E_j ψ_j` with real `E_0 > E_1 > … > E_n`.
 
 This concerns the missing-label problem of arXiv:2407.19181v2, lines
 687–691, and the stronger question in `docs/conjectures/seventh_casimir.md`.
+
+## Main definitions
+
+* `LGT.SU3Vertex.Excess.state` — the vector `ψ_j`.
+* `LGT.SU3Vertex.Excess.energy` — the eigenvalue `E_j`.
+
+## Main results
+
+* `LGT.SU3Vertex.Excess.IsChain.cubic_state` — `X ψ_j = E_j ψ_j`.
+* `LGT.SU3Vertex.Excess.energy_strictAnti` — the eigenvalues strictly decrease.
+* `LGT.SU3Vertex.Excess.IsChain.state_independent`, `LGT.SU3Vertex.Excess.IsChain.span_state` —
+  the `ψ_j` are a basis of the sector.
 -/
 
 open Matrix MvPolynomial ManyBody.ThreeTerm
@@ -27,15 +50,18 @@ namespace LGT.SU3Vertex.Excess
 
 variable (s : Excess) (σ : Bool) (n t a b c d e f : ℕ)
 
-/-- Column `j` expressed in the naive kets. -/
+/-- The eigenvector `ψ_j = ∑ i, V_{ij} • chainKet σ t a b c d e f i` of the cubic operator, where
+`V = s.basis n 1 (s.rho n t)`. -/
 def state (j : Fin (n + 1)) : Fock :=
   ∑ i : Fin (n + 1), ((s.basis n 1 (s.rho n t) i j : ℝ) : ℂ) •
     chainKet σ t a b c d e f i
 
-/-- The eigenvalue including the scalar and the factor of four. -/
+/-- The eigenvalue `E_j` of the cubic operator on `ψ_j`: the constant `offset` plus four times the
+`j`-th eigenvalue of `C`. -/
 def energy (j : Fin (n + 1)) : ℝ :=
   s.offset n t a b c d e f + 4 * s.values n 1 (s.rho n t) j
 
+/-- The eigenvalues `E_j` of the cubic operator are strictly decreasing in `j`. -/
 theorem energy_strictAnti : StrictAnti (s.energy n t a b c d e f) := by
   intro i j hij
   exact add_lt_add_right (mul_lt_mul_of_pos_left
@@ -65,11 +91,13 @@ variable {s n a b c d e f} (h : s.IsChain n a b c d e f)
 
 include h
 
+/-- The vector `ψ_j` lies in the sector of the chain. -/
 theorem IsChain.state_mem (j : Fin (n + 1)) :
     s.state σ n t a b c d e f j ∈ sector (label (quanta a b c d e f) σ t) :=
   Submodule.sum_mem _ fun i _ ↦ Submodule.smul_mem _ _
     (chainKet_mem_sector σ t a b c d e f (h.length.symm ▸ Nat.le_of_lt_succ i.isLt))
 
+/-- The vector `ψ_j` is not zero. -/
 theorem IsChain.state_ne_zero (j : Fin (n + 1)) : s.state σ n t a b c d e f j ≠ 0 := by
   obtain rfl := h.length
   intro he
@@ -79,6 +107,7 @@ theorem IsChain.state_ne_zero (j : Fin (n + 1)) : s.state σ n t a b c d e f j �
   exact Complex.ofReal_ne_zero.mpr
     (s.basis_pos _ one_pos (s.rho_pos _ (Nat.cast_nonneg t)) j j).ne' hz
 
+/-- The eigenvalue equation `X ψ_j = E_j ψ_j` of the cubic operator. -/
 theorem IsChain.cubic_state (j : Fin (n + 1)) :
     cubicOperator (s.state σ n t a b c d e f j) =
       (s.energy n t a b c d e f j : ℂ) • s.state σ n t a b c d e f j := by
@@ -112,6 +141,7 @@ theorem IsChain.cubic_state (j : Fin (n + 1)) :
     push_cast at hh ⊢
     linear_combination 4 * hh
 
+/-- The vectors `ψ_0, …, ψ_n` are linearly independent. -/
 theorem IsChain.state_independent : LinearIndependent ℂ (s.state σ n t a b c d e f) := by
   apply Module.End.eigenvectors_linearIndependent' cubicOperator
     (fun j ↦ (s.energy n t a b c d e f j : ℂ))
@@ -119,6 +149,7 @@ theorem IsChain.state_independent : LinearIndependent ℂ (s.state σ n t a b c 
   intro j
   exact ⟨Module.End.mem_eigenspace_iff.mpr (h.cubic_state σ t j), h.state_ne_zero σ t j⟩
 
+/-- The vectors `ψ_0, …, ψ_n` span the sector. -/
 theorem IsChain.span_state :
     Submodule.span ℂ (Set.range (s.state σ n t a b c d e f)) =
       sector (label (quanta a b c d e f) σ t) := by

@@ -16,8 +16,6 @@ are multiplied by `d²`** (`LGT.PEPS.exists_tensor_mulVec`).
 
 *Proof.* The operator is expanded in the matrix units of the sites in `N`. The label of a matrix
 unit, a pair of states, is carried by the edge to `h`.
-
-The statement mentions no gauge theory and belongs in TNLean.
 -/
 
 open Matrix ManyBody TNLean.PEPS

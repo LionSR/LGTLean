@@ -27,9 +27,6 @@ joined is stated as: all spins that fit these bonds are equal at them (`LGT.Spac
 `LGTLean/Net/InnerCells.lean`. The spins that fit the revealed open bonds have one value `c` next to
 the revealed cells that are joined to `x₀`. So they are the product of spins that are equal to `c`
 at all revealed vertices, and of spins that are trivial near `x₀`.
-
-This file mentions no gauge theory. It moves to QICLean together with
-`LGTLean/Net/SpaceTimeTorus.lean`.
 -/
 
 open Finset LGT.DecisionTree LGT.RandomCluster LGT.HomogeneousClusters LGT.BadChains Relation

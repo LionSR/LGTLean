@@ -6,10 +6,21 @@ Authors: LGTLean contributors
 import LGTLean.Examples.AbelianFlow.Fidelity
 
 /-!
-# Disposing of the sublinear term in the circuit bound
+# The additive term in the depth bound is negligible for large systems
 
-The slope can be taken arbitrarily close to the limiting value given
-by the dyadic packing estimate.
+On the `L × L` torus, `L ≥ 2`, a state without correlations beyond distance `d` whose squared
+overlap with some unit vector of a low-energy band is at least `ε > 0` satisfies `L ≤ A (d + Δ)`
+with `A = 80 log (|G| ^ 2 / ε)` and `Δ = depthOffset s M L`, which is of order `(log L) ^ 2`
+(`LGT.AbelianFields.HasUniformCodeBounds.correlation_length`). To obtain `d > θ L` from this, we
+show: if `A θ < 1`, then for all large `L` and all `0 ≤ d ≤ θ L`
+
+    A (d + depthOffset s M L) < L.
+
+So for `A > 0` every slope `θ < 1 / A` is a lower bound for `d / L` when `L` is large.
+
+## Main results
+
+* `LGT.AbelianFields.exists_depth_cutoff`: the statement above.
 -/
 
 open ManyBody.SpectralFlow SpectralFilter
@@ -18,7 +29,8 @@ noncomputable section
 
 namespace LGT.AbelianFields
 
-/-- Uniform cutoff for all ranges below the given slope. -/
+/-- Let `s > 0`, `M ≥ 0` and `A θ < 1`. There is an `L₀` such that `A (d + depthOffset s M L) < L`
+for all `L ≥ L₀` and all real `d` with `0 ≤ d ≤ θ L`. -/
 theorem exists_depth_cutoff {s M A θ : ℝ} (hs : 0 < s) (hM : 0 ≤ M) (hθ : A * θ < 1) :
     ∃ L₀ : ℕ, ∀ L : ℕ, L₀ ≤ L → ∀ d : ℝ, 0 ≤ d → d ≤ θ * L →
       A * (d + depthOffset s M L) < L := by

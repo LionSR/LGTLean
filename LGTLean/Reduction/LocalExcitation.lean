@@ -38,8 +38,6 @@ set `S₀`. Then the least energies satisfy
 and the energy of the remaining states is at least the least energy
 (`LGTLean/Reduction/ClusterRemoval.lean`). No expansion is used.
 
-The statements are the library's own and mention no gauge theory; the file moves to QICLean.
-
 ## Main definitions
 
 * `LGT.FluxTail.clusterAt` — the excited sites that are connected with a set of sites.

@@ -24,8 +24,8 @@ and for families of them indexed by a group:
   those in a sector have the dimension of its invariants (`LGT.SectorBasis.finrank_inf_sector`);
 * a linear operator `O` has a block `⟨j, a| O |j', a'⟩` for every pair of sectors
   (`LGT.SectorBasis.block`), and commutes with `θ` exactly when every block intertwines,
-  `S j M_{j j'} = M_{j j'} S j'` (`LGT.SectorBasis.commute_iff_block`); this holds for every
-  linear operator, finite in its blocks or not;
+  `S j M_{j j'} = M_{j j'} S j'` (`LGT.SectorBasis.IsSectorAction.commute_iff_block`); this holds
+  for every linear operator, finite in its blocks or not;
 * the operators with finitely many nonzero blocks (`LGT.SectorBasis.finiteBlockOperators`) are
   the finite sums of the operators of their blocks (`LGT.SectorBasis.eq_sum_sectorOp`), and
   those commuting with every `θ_g` are spanned by the operators of spanning families of the

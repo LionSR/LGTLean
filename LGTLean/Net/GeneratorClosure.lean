@@ -24,8 +24,6 @@ group `U` with `d/dt U(t) x = -i H x` at `t = 0` for `x` in `M`
 The eigenvalues of `D` may have any multiplicity and any accumulation points; no resolvent is
 compact here. For an operator with compact resolvent on any Hilbert space see
 `LGTLean/Net/ResolventFlow.lean`.
-
-This file mentions no gauge theory and belongs in QICLean.
 -/
 
 open Filter Topology LGT

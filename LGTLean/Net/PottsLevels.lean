@@ -24,9 +24,6 @@ the twists `γ`, `X_γ = α Σ_e 1{s_{src e} c_e = s_{dst e}} + β Σ_y E_y`, `�
 those of one level. The mean of the first term depends little on the time, for all smaller `α` too,
 so this remains true (`LGT.TraceSpectrum.exists_levels_of_mean`). The traces with a twist are nearly
 the same.
-
-This file mentions no gauge theory. It moves to QICLean together with
-`LGTLean/Net/RandomCluster.lean`.
 -/
 
 open Finset Filter Matrix LGT.PottsTrace

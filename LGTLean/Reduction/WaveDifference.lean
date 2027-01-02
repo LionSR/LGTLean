@@ -6,12 +6,29 @@ Authors: LGTLean contributors
 import LGTLean.Reduction.CubeGradient
 
 /-!
-# Two-momentum estimates without loss at the zone boundary
+# A bound on differences of characters at two momenta
 
-The real parts of two phases satisfy an exact product identity.
-Use the two characters for the sum and difference of momenta, so no
-half-momentum needs to be a torus momentum. Weighted Cauchy--Schwarz
-then uses the same cube moment as the comparison at rest.
+Let `k`, `l` be momenta of the torus `(ℤ/L)^D` with the characters `χ`, `ψ`, and
+`Δ(k) = laplaceWave k = ∑_μ (2 - 2 cos k_μ)`. This file proves for `L ≥ 2` and every `c > 0`
+
+    ∑_z e^{-c |z|} |Re χ(-z) - Re ψ(-z)| ≤ cubeMoment D c * √(Δ(k + l) Δ(k - l)) / 2,
+
+where `|z|` is the distance from `0` in the graph `hypercubicNeighbours L D`, in which two vertices
+are adjacent if their coordinates differ by at most one, and `cubeMoment D c` is a constant
+independent of `L`.
+
+The proof uses `(Re χ - Re ψ)² = (1 - Re χψ) (1 - Re χψ⁻¹)` and the Cauchy–Schwarz inequality, so
+that only the characters of `k + l` and `k - l` occur, and not their square roots, which need not be
+characters of the torus.
+
+## Main definitions
+
+* `LGT.waveDifference`: the function `√(Δ(k + l) Δ(k - l)) / 2`.
+
+## Main results
+
+* `LGT.sum_exp_re_sub_le`: the bound.
+* `LGT.waveDifference_diagonal`: the value `D |cos x - cos y|` at `k = (x, …, x)`, `l = (y, …, y)`.
 -/
 
 open Finset
@@ -22,7 +39,8 @@ namespace LGT
 
 variable {D L : ℕ}
 
-/-- Two-point control of the even part of a Fourier series. -/
+/-- The function `√(Δ(k + l) Δ(k - l)) / 2` of two momenta, with `Δ(k) = ∑_μ (2 - 2 cos k_μ)`. It
+bounds the differences of the real parts of the characters of `k` and `l`. -/
 def waveDifference (k l : Fin D → ℝ) :=
   Real.sqrt (laplaceWave (k + l) * laplaceWave (k - l)) / 2
 
@@ -36,7 +54,7 @@ private theorem square_difference (a b c d : ℝ) (h : a ^ 2 = 1 - c ^ 2)
     (c - d) ^ 2 = (1 - (c * d - a * b)) * (1 - (c * d + a * b)) := by
   linear_combination b ^ 2 * h + (1 - c ^ 2) * g
 
-/-- The exact modulus on a diagonal of the Brillouin zone. -/
+/-- On the diagonal of the Brillouin zone the function is `D |cos x - cos y|`. -/
 theorem waveDifference_diagonal (D : ℕ) (x y : ℝ) :
     waveDifference (fun _ : Fin D ↦ x) (fun _ ↦ y) = D * |Real.cos x - Real.cos y| := by
   have h1 := square_difference (Real.sin x) (Real.sin y) (Real.cos x) (Real.cos y)
@@ -61,7 +79,9 @@ private theorem re_sq (z : Fin D → ZMod L) :
   · rw [← Complex.sq_norm_sub_sq_re, AddChar.norm_apply, one_pow]
   · rw [← Complex.sq_norm_sub_sq_re, AddChar.norm_apply, one_pow]
 
-/-- **Two-momentum comparison for a whole cube sum**. -/
+/-- **Comparison of two momenta.** For the characters `χ`, `ψ` of two torus momenta `k`, `l` and
+`c > 0`, the sum of `e^{-c |z|} |Re χ(-z) - Re ψ(-z)|` over the torus is at most
+`cubeMoment D c * waveDifference k l`. -/
 theorem sum_exp_re_sub_le
     (hk : ∀ μ, χ (Pi.single μ 1) = Complex.exp (Complex.I * k μ))
     (hl : ∀ μ, ψ (Pi.single μ 1) = Complex.exp (Complex.I * l μ)) (hc : 0 < c) :

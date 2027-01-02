@@ -22,8 +22,6 @@ constant `|P|/g²`, which makes both terms nonnegative. The flux `x_e` has the b
 `[A, B] = g² Σ_e J_e x_e + (g²/2) Σ_e [x_e, J_e]`
 (`LGT.UniformTrotter.IsFlux.isMul_magneticEnergy`).
 
-The statements mention no gauge theory; the file moves to QICLean with `LGT.FluxTail`.
-
 ## Main definitions
 
 * `LGT.UniformTrotter.FluxSpace` — configurations with integer fluxes and their translations.

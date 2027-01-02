@@ -11,11 +11,17 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# The staggered density
+# The staggered density of a bipartite lattice
 
-For a number `k ∈ {0, …, N}` at a site `v` with the colour `s v` the staggered density is
-`± (2 k / N - 1)`, with the sign `+` for `s v = true`. It is `1` for the configuration that is full
-on the sites with `s v` and empty on the others, and `-1` for the opposite one.
+Let every site `v` of a lattice with the two-colouring `s` carry `k ∈ {0, …, N}` particles, `N ≥ 1`.
+The staggered density at `v` is `2 k / N - 1` if `s v = true` and `1 - 2 k / N` otherwise. It lies
+in `[-1, 1]`; it is `1` at every site for the configuration that is full on the sites with
+`s v = true` and empty on the others, and `-1` for the opposite one. It changes sign when `k` is
+replaced by `N - k` and when the two colours are exchanged.
+
+## Main definitions
+
+* `LGT.staggeredDensity`: the staggered density.
 -/
 
 namespace LGT
@@ -27,11 +33,13 @@ others. -/
 noncomputable def staggeredDensity (N : ℕ) (s : V → Bool) (v : V) (k : ℕ) : ℝ :=
   if s v then 2 * k / N - 1 else 1 - 2 * k / N
 
+/-- The exchange of the two colours changes the sign of the staggered density. -/
 theorem staggeredDensity_not (v : V) (k : ℕ) :
     staggeredDensity N (fun v ↦ !s v) v k = -staggeredDensity N s v k := by
   rw [staggeredDensity, staggeredDensity]
   cases s v <;> simp
 
+/-- For `0 ≤ k ≤ N` and `N ≥ 1` the staggered density has modulus at most one. -/
 theorem abs_staggeredDensity_le (hN : 1 ≤ N) (v : V) {k : ℕ} (hk : k ≤ N) :
     |staggeredDensity N s v k| ≤ 1 := by
   have hN : (0 : ℝ) < N := by exact_mod_cast hN
@@ -43,7 +51,7 @@ theorem abs_staggeredDensity_le (hN : 1 ≤ N) (v : V) {k : ℕ} (hk : k ≤ N) 
   rw [staggeredDensity, abs_le]
   split_ifs <;> constructor <;> linarith
 
-/-- The exchange of particles and holes changes the sign. -/
+/-- If `k + k' = N`, the staggered densities of `k` and `k'` particles at a site are opposite. -/
 theorem staggeredDensity_of_add_eq (hN : 1 ≤ N) (v : V) {k k' : ℕ} (h : k + k' = N) :
     staggeredDensity N s v k = -staggeredDensity N s v k' := by
   have hN' : (N : ℝ) ≠ 0 := by exact_mod_cast (by omega : N ≠ 0)
@@ -53,7 +61,8 @@ theorem staggeredDensity_of_add_eq (hN : 1 ≤ N) (v : V) {k k' : ℕ} (h : k + 
   rw [staggeredDensity, staggeredDensity, h1]
   split_ifs <;> field_simp <;> ring
 
-/-- The difference of two staggered densities at one site. -/
+/-- The difference of the staggered densities of `k` and `k'` particles at a site is
+`± 2 (k - k') / N`. -/
 theorem staggeredDensity_sub (v : V) (k k' : ℕ) :
     staggeredDensity N s v k - staggeredDensity N s v k' =
       (if s v then 1 else -1) * (2 / N * ((k : ℝ) - k')) := by

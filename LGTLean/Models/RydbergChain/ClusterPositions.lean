@@ -8,14 +8,37 @@ import LGTLean.Models.RydbergChain.StrongFragmentation
 import Mathlib.Data.Set.Finite.List
 
 /-!
-# The positions of the clusters: splitting off the first block
+# The positions of the clusters of the Rydberg chain
 
-`clusterStart l k` is the number of atoms before the cluster with the index `k`, for a configuration
-given by its list `l` of runs. A configuration with more than `k + 1` clusters is a block, that is,
-a cluster with the vacuum behind it, followed by a shorter configuration with more than `k`
-clusters. So sums over configurations of functions of `clusterStart` satisfy a recursion in `k`
-(`sum_longRunLists_succ`). The number of configurations with `T` atoms, times `φ^{-T}`, lies between
-two positive constants for `T ≥ 3` (`mul_card_runLists_le`, `le_mul_card_runLists`). -/
+Setting: a configuration of `N` atoms without neighbouring excited atoms, padded with two
+ground-state atoms at each end and followed by an excited atom, is a list `l = [m_1, …, m_r]` of
+*runs*: `m_i` atoms in the ground state followed by an excited atom, for `i = 1, …, r`. So
+`T = ∑ (m_i + 1) = N + 5` (`runLength`), all `m_i ≥ 1`, and `m_1, m_r ≥ 2` (`IsRunList`). A run
+with `m_i ≥ 2` is a *cluster*, and `pattern l` has one letter for every cluster. This file defines
+`clusterStart l k`, the number of atoms before the cluster with the index `k = 0, 1, …`.
+
+A configuration with more than `k + 1` clusters consists of its first cluster, of `m + 2` atoms,
+then `v` runs of one atom, and then a shorter configuration with more than `k` clusters. The first
+two parts are called the first block; it has `B(m, v) = m + 3 + 2 v` atoms. Hence for every
+function `f`
+
+`∑_{l : T atoms} f(clusterStart l (k + 1)) = ∑_{m, v} ∑_{l' : T - B(m, v) atoms} f(B(m, v) +
+clusterStart l' k)`,
+
+where `l` has more than `k + 1` and `l'` more than `k` clusters. The number of all configurations
+with `T = N + 5` atoms is the Fibonacci number `F_{N+2}`, and with the golden ratio `φ`,
+`φ⁻⁵ ≤ φ^{-T} #{l : T atoms} ≤ 1` for `T ≥ 3`; the upper bound holds for all `T`.
+
+## Main definitions
+
+* `LGT.RydbergChain.clusterStart`, `LGT.RydbergChain.runLists`, `LGT.RydbergChain.longRunLists`
+
+## Main results
+
+* `LGT.RydbergChain.sum_longRunLists_succ`: the recursion in `k`.
+* `LGT.RydbergChain.mul_card_runLists_le`, `LGT.RydbergChain.le_mul_card_runLists`: the number of
+  configurations.
+-/
 
 open Finset
 open scoped goldenRatio
@@ -24,7 +47,9 @@ namespace LGT.RydbergChain
 
 variable {N : ℕ}
 
-/-- The number of atoms before the cluster with the index `k`, for a list of runs. -/
+/-- The number of atoms before the cluster with the index `k`, for a list of runs: the sum of
+`m + 1` over the runs before it. The value is the total number of atoms if there are at most `k`
+clusters. -/
 def clusterStart : List ℕ → ℕ → ℕ
   | [], _ => 0
   | m :: l, 0 => if 2 ≤ m then 0 else m + 1 + clusterStart l 0
@@ -43,8 +68,8 @@ theorem clusterStart_replicate_append (v : ℕ) (l : List ℕ) (k : ℕ) :
     rw [clusterStart_one_cons, ih]
     ring
 
-/-- The lists of runs of the configurations with `T` atoms, with the padding and the final excited
-atom included. -/
+/-- The lists `l` of runs of the configurations with `T` atoms, where `T` includes the two padding
+atoms at each end and the final excited atom. -/
 noncomputable def runLists (T : ℕ) : Finset (List ℕ) :=
   (show {l : List ℕ | l ≠ [] ∧ IsRunList l ∧ runLength l = T}.Finite from
     Set.Finite.of_finite_image ((List.finite_length_eq Bool T).subset (by
@@ -55,7 +80,7 @@ theorem mem_runLists {T : ℕ} {l : List ℕ} :
     l ∈ runLists T ↔ l ≠ [] ∧ IsRunList l ∧ runLength l = T := by
   simp [runLists]
 
-/-- The lists of runs with more than `k` clusters. -/
+/-- The lists of runs with `T` atoms and more than `k` clusters. -/
 noncomputable def longRunLists (k T : ℕ) : Finset (List ℕ) :=
   {l ∈ runLists T | k < (pattern l).length}
 
@@ -63,6 +88,7 @@ theorem mem_longRunLists {k T : ℕ} {l : List ℕ} :
     l ∈ longRunLists k T ↔ l ≠ [] ∧ IsRunList l ∧ runLength l = T ∧ k < (pattern l).length := by
   simp [longRunLists, mem_runLists, and_assoc]
 
+/-- Every configuration has a cluster, since the first run has at least two atoms. -/
 theorem longRunLists_zero (T : ℕ) : longRunLists 0 T = runLists T := by
   ext l
   rw [mem_longRunLists, mem_runLists]
@@ -74,16 +100,20 @@ theorem longRunLists_zero (T : ℕ) : longRunLists 0 T = runLists T := by
     obtain ⟨m, l, rfl⟩ := List.exists_cons_of_ne_nil h0
     simp [pattern_cons (isRunList_cons_iff.1 h1).1]
 
+/-- The first cluster starts at the first atom. -/
 theorem clusterStart_zero {T : ℕ} {l : List ℕ} (hl : l ∈ runLists T) : clusterStart l 0 = 0 := by
   obtain ⟨h0, h1, -⟩ := mem_runLists.1 hl
   obtain ⟨m, l, rfl⟩ := List.exists_cons_of_ne_nil h0
   simp [clusterStart, (isRunList_cons_iff.1 h1).1]
 
-/-- The number of atoms of a block: a cluster of `p.1 + 2` atoms, `p.2` further runs of one atom,
-and the excited atoms after each run. -/
+/-- The number `p.1 + 3 + 2 p.2` of atoms of a block: a cluster of `p.1 + 2` atoms and `p.2` runs
+of one atom, each followed by an excited atom. -/
 def blockLength (p : ℕ × ℕ) : ℕ := p.1 + 3 + 2 * p.2
 
-/-- Split off the first block. -/
+/-- **Splitting off the first block.** The sum of `f(clusterStart l (k + 1))` over the
+configurations `l` with `T` atoms and more than `k + 1` clusters is the sum over the first blocks
+`p` and over the configurations `l'` with `T - blockLength p` atoms and more than `k` clusters of
+`f(blockLength p + clusterStart l' k)`. -/
 theorem sum_longRunLists_succ (k T : ℕ) (f : ℕ → ℝ) :
     ∑ l ∈ longRunLists (k + 1) T, f (clusterStart l (k + 1)) =
       ∑ p ∈ range T ×ˢ range T, ∑ l ∈ longRunLists k (T - blockLength p),
@@ -144,6 +174,7 @@ theorem sum_longRunLists_succ (k T : ℕ) (f : ℕ → ℝ) :
 
 /-! ### The number of configurations -/
 
+/-- There is no configuration with `T < 3` atoms. -/
 theorem runLists_eq_empty {T : ℕ} (hT : T < 3) : runLists T = ∅ := by
   rw [Finset.eq_empty_iff_forall_notMem]
   intro l hl
@@ -153,6 +184,7 @@ theorem runLists_eq_empty {T : ℕ} (hT : T < 3) : runLists T = ∅ := by
   rw [runLength_cons] at h2
   omega
 
+/-- For `T = 3` and `T = 4` atoms the only configuration is a single run. -/
 theorem runLists_eq_singleton {m : ℕ} (hm : 2 ≤ m) (hm' : m < 4) : runLists (m + 1) = {[m]} := by
   ext l
   rw [mem_runLists, mem_singleton]
@@ -169,7 +201,8 @@ theorem runLists_eq_singleton {m : ℕ} (hm : 2 ≤ m) (hm' : m < 4) : runLists 
   · rintro rfl
     exact ⟨by simp, isRunList_cons_iff.2 ⟨hm, by simp, by simp⟩, by simp⟩
 
-/-- The configurations of `N` atoms are the lists of runs with the length `N + 5`. -/
+/-- The lists of runs of the configurations of `N` atoms are the lists of runs with `N + 5` atoms.
+-/
 theorem image_runs_univ (N : ℕ) : runs '' (Set.univ : Set (Config N)) = runLists (N + 5) := by
   ext l
   rw [mem_coe, mem_runLists]
@@ -183,6 +216,8 @@ theorem image_runs_univ (N : ℕ) : runs '' (Set.univ : Set (Config N)) = runLis
     obtain ⟨c, hc⟩ := exists_config h1 h2
     exact ⟨c, trivial, hc⟩
 
+/-- The number of configurations with `N + 5` atoms, including the padding, is the Fibonacci
+number `F_{N+2}`. -/
 theorem card_runLists (N : ℕ) : (runLists (N + 5)).card = Nat.fib (N + 2) := by
   rw [← card_config, ← Set.ncard_coe_finset, ← image_runs_univ,
     Set.ncard_image_of_injective _ runs_injective, Set.ncard_univ]
@@ -190,6 +225,7 @@ theorem card_runLists (N : ℕ) : (runLists (N + 5)).card = Nat.fib (N + 2) := b
 theorem golden_inv_mul (n : ℕ) : φ⁻¹ ^ n * φ ^ n = 1 := by
   rw [← mul_pow, inv_mul_cancel₀ Real.goldenRatio_ne_zero, one_pow]
 
+/-- `F_{N+2} ≤ φ^{N+1}`. -/
 theorem fib_le_goldenRatio_pow (N : ℕ) : (Nat.fib (N + 2) : ℝ) ≤ φ ^ (N + 1) := by
   have h := Real.goldenRatio_mul_fib_succ_add_fib (N + 1)
   have h0 : (0 : ℝ) ≤ Nat.fib (N + 1) := Nat.cast_nonneg _
@@ -197,6 +233,7 @@ theorem fib_le_goldenRatio_pow (N : ℕ) : (Nat.fib (N + 2) : ℝ) ≤ φ ^ (N +
     rw [← pow_succ', ← h]; linarith
   exact le_of_mul_le_mul_left h1 Real.goldenRatio_pos
 
+/-- The number of configurations with `T` atoms is at most `φ^T`. -/
 theorem mul_card_runLists_le (T : ℕ) : φ⁻¹ ^ T * (runLists T).card ≤ 1 := by
   have h0 := golden_inv_pos
   have h1 := golden_inv_lt_one
@@ -213,6 +250,7 @@ theorem mul_card_runLists_le (T : ℕ) : φ⁻¹ ^ T * (runLists T).card ≤ 1 :
         _ = φ⁻¹ ^ 4 * (φ⁻¹ ^ (N + 1) * φ ^ (N + 1)) := by ring
         _ ≤ 1 := by rw [golden_inv_mul, mul_one]; exact pow_le_one₀ h0.le h1.le
 
+/-- The number of configurations with `T ≥ 3` atoms is at least `φ^{T-5}`. -/
 theorem le_mul_card_runLists {T : ℕ} (hT : 3 ≤ T) : φ⁻¹ ^ 5 ≤ φ⁻¹ ^ T * (runLists T).card := by
   have h0 := golden_inv_pos
   have h1 := golden_inv_lt_one

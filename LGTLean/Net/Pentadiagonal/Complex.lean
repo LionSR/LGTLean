@@ -9,11 +9,20 @@ import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 import Mathlib.LinearAlgebra.Matrix.Rank
 
 /-!
-# Complex eigenvectors in the column convention
+# The criterion for the transposed product on complex vectors
 
-The coupled equations use a real matrix acting on the values of a sequence.
-The corresponding statement for its transpose over the complex numbers
-is convenient for actions given on a basis of kets.
+Let `A` be a real square matrix and `u` a real number. The eigenspace of `A` at `u` on complex
+vectors has at most the dimension of the one on real vectors, and the eigenspaces of `A` and of its
+transpose have the same dimension. Consequently, if the coefficients of two real five-diagonal
+matrices satisfy the inequalities `Certificate n μ k P`, the transpose of their product has an
+eigenspace of dimension at most one at `μ²` on complex vectors. The transpose occurs if the action
+of an operator is given on a basis, in columns.
+
+## Main results
+
+* `ManyBody.Pentadiagonal.finrank_eigenspace_ofReal_le`,
+  `ManyBody.Pentadiagonal.finrank_eigenspace_transpose`.
+* `ManyBody.Pentadiagonal.Certificate.finrank_complex_transpose_le_one`.
 -/
 
 open Module Matrix
@@ -35,8 +44,8 @@ private theorem restrict_eigenvector (A : Matrix ι ι ℝ) (u : ℝ)
     smul_eq_mul, map_sum] at he ⊢
   simpa only [← Complex.real_smul, map_smul, smul_eq_mul] using he
 
-/-- Extending scalars to the complex numbers, then taking the eigenspace
-at the same real eigenvalue, gives at most the original dimension. -/
+/-- At a real eigenvalue, the eigenspace of a real matrix on complex vectors has at most the
+dimension of the eigenspace on real vectors. -/
 theorem finrank_eigenspace_ofReal_le (A : Matrix ι ι ℝ) (u : ℝ) :
     finrank ℂ (End.eigenspace (A.map (↑)).mulVecLin (u : ℂ)) ≤
       finrank ℝ (End.eigenspace A.mulVecLin u) := by
@@ -59,7 +68,7 @@ theorem finrank_eigenspace_ofReal_le (A : Matrix ι ι ℝ) (u : ℝ) :
   change finrank ℂ E ≤ finrank ℝ F
   omega
 
-/-- The transpose has the same geometric multiplicities. -/
+/-- The eigenspaces of a matrix and of its transpose at the same scalar have the same dimension. -/
 theorem finrank_eigenspace_transpose {K : Type*} [Field K] (A : Matrix ι ι K) (u : K) :
     finrank K (End.eigenspace Aᵀ.mulVecLin u) =
       finrank K (End.eigenspace A.mulVecLin u) := by
@@ -77,7 +86,8 @@ theorem finrank_eigenspace_transpose {K : Type*} [Field K] (A : Matrix ι ι K) 
   rw [End.eigenspace_def, End.eigenspace_def]
   exact he
 
-/-- Complex form of the criterion for the transpose of the product. -/
+/-- Under the inequalities `Certificate n μ k P`, the eigenspace at `μ²` of the transpose of the
+product of the two five-diagonal matrices, on complex vectors, has dimension at most one. -/
 theorem Certificate.finrank_complex_transpose_le_one {n : ℕ} {k : ℤ} {μ : ℝ} {P : Bool → Rows}
     (c : Certificate n μ k P) :
     finrank ℂ (End.eigenspace

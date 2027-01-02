@@ -13,11 +13,23 @@ import Mathlib.Data.Nat.Choose.Sum
 /-!
 # The convolution ring of absolutely summable sequences on `ℤ`
 
-`LGT.OneLink.Wiener` is the commutative ring of the absolutely summable `a : ℤ → ℂ` under
-convolution, that is the ring of absolutely convergent Fourier series. The coefficients of
-`exp (u z)` and of `exp (u / z)` are `LGT.OneLink.Wiener.up u` and `LGT.OneLink.Wiener.dn u`.
+`LGT.OneLink.Wiener` is the commutative ring of the absolutely summable sequences `a : ℤ → ℂ`
+under the convolution `(a b)_n = ∑_k a_k b_{n-k}`, that is, the ring of absolutely convergent
+Fourier series `∑ a_n z^n`, `|z| = 1`. The coefficients of `exp (u z)` and of `exp (u / z)` are
+`LGT.OneLink.Wiener.up u` and `LGT.OneLink.Wiener.dn u`.
 
-The module mentions no gauge theory; it moves to QICLean when its interface is settled.
+## Main definitions
+
+* `LGT.OneLink.Wiener`: the ring.
+* `LGT.OneLink.Wiener.restrict`, `LGT.OneLink.Wiener.refl`, `LGT.OneLink.Wiener.cj`: restriction
+  to a set of indices, reflection `n ↦ -n` and complex conjugation.
+* `LGT.OneLink.Wiener.up`, `LGT.OneLink.Wiener.dn`: the two exponentials.
+
+## Main results
+
+* `LGT.OneLink.Wiener.up_mul`, `LGT.OneLink.Wiener.dn_mul`:
+  `exp (u z) exp (v z) = exp ((u + v) z)`, and the same for `1 / z`.
+* `LGT.OneLink.Wiener.tsum_sq_up_mul_dn`: Parseval's identity for `exp (u z + v / z)`.
 -/
 
 open Finset
@@ -26,7 +38,7 @@ open scoped Nat ComplexConjugate
 
 namespace LGT.OneLink
 
-/-- The absolutely summable sequences. -/
+/-- The additive group of the absolutely summable sequences `ℤ → ℂ`. -/
 def wienerGroup : AddSubgroup (ℤ → ℂ) where
   carrier := {a | Summable fun n ↦ ‖a n‖}
   zero_mem' := by simp [summable_zero]
@@ -65,6 +77,7 @@ theorem summable_prod (a b : Wiener) :
     fun _ ↦ norm_nonneg _).congr fun p ↦ ?_
   simp [shear]
 
+/-- The series `∑_k a_k b_{n-k}` of the convolution converges absolutely. -/
 theorem summable_mul (a b : Wiener) (n : ℤ) : Summable fun k ↦ ‖a k * b (n - k)‖ :=
   (summable_prod a b).prod_symm.prod_factor n
 
@@ -173,6 +186,7 @@ def refl (a : Wiener) : Wiener :=
 
 @[simp] theorem refl_apply (a : Wiener) (n : ℤ) : a.refl n = a (-n) := rfl
 
+/-- The reflection `n ↦ -n` is multiplicative. -/
 theorem refl_mul (a b : Wiener) : (a * b).refl = a.refl * b.refl := by
   ext n
   rw [refl_apply, mul_apply, mul_apply, ← (Equiv.neg ℤ).tsum_eq]
@@ -188,6 +202,7 @@ noncomputable def cj (a : Wiener) : Wiener :=
 
 @[simp] theorem cj_apply (a : Wiener) (n : ℤ) : a.cj n = conj (a n) := rfl
 
+/-- Complex conjugation of the entries is multiplicative. -/
 theorem cj_mul (a b : Wiener) : (a * b).cj = a.cj * b.cj := by
   ext n
   rw [cj_apply, mul_apply, mul_apply, Complex.conj_tsum]
@@ -230,6 +245,7 @@ noncomputable def dn (u : ℂ) : Wiener := (up u).refl
 @[simp] theorem up_apply (u : ℂ) (n : ℤ) : up u n = expCoeff u n := rfl
 @[simp] theorem dn_apply (u : ℂ) (n : ℤ) : dn u n = expCoeff u (-n) := rfl
 
+/-- `exp (u z) exp (v z) = exp ((u + v) z)`. -/
 theorem up_mul (u v : ℂ) : up u * up v = up (u + v) := by
   ext n
   rw [mul_apply]
@@ -253,6 +269,7 @@ theorem up_mul (u v : ℂ) : up u * up v = up (u + v) := by
     have h3 : ((n - k)! : ℂ) ≠ 0 := by exact_mod_cast (n - k).factorial_ne_zero
     field_simp
 
+/-- `exp (u / z) exp (v / z) = exp ((u + v) / z)`. -/
 theorem dn_mul (u v : ℂ) : dn u * dn v = dn (u + v) := by
   rw [dn, dn, ← refl_mul, up_mul, dn]
 
@@ -284,7 +301,8 @@ theorem cj_dn (u : ℂ) : (dn u).cj = dn (conj u) := by
   have := congrArg (fun a : Wiener ↦ a (-n)) (cj_up u)
   simpa using this
 
-/-- The coefficients of `exp (u z + v / z)`. -/
+/-- The coefficient of `z^n` in `exp (u z + v / z)` is `∑_k u^{k+n} v^k / ((k + n)! k!)`, over the
+`k ≥ 0` with `k + n ≥ 0`. -/
 theorem up_mul_dn_apply (u v : ℂ) (n : ℤ) :
     (up u * dn v) n = ∑' k : ℕ, expCoeff u (k + n) * (v ^ k / k !) := by
   rw [mul_apply, ← (Equiv.addRight n).tsum_eq]
@@ -294,8 +312,8 @@ theorem up_mul_dn_apply (u v : ℂ) (n : ℤ) :
   refine tsum_congr fun k ↦ ?_
   rw [show -(n - ((k : ℤ) + n)) = k by ring, expCoeff_natCast]
 
-/-- **Parseval's identity** for `exp (u z + v / z)`: the sum of the squares of the coefficients is
-a Bessel function of `|u + conj v|`. -/
+/-- **Parseval's identity** for `exp (u z + v / z)`: the sum of the absolute squares of the
+coefficients is `∑_k (|u + v̄|^k / k!)²`, the value of a modified Bessel function of order zero. -/
 theorem tsum_sq_up_mul_dn (u v : ℂ) :
     ∑' n, ‖(up u * dn v) n‖ ^ 2 = ∑' k : ℕ, (‖u + conj v‖ ^ k / k !) ^ 2 := by
   set c := up u * dn v with hc

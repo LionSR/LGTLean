@@ -7,13 +7,28 @@ import QICLean.Circuit.Compile.GateSubstitution
 import QICLean.ManyBody.Sites.PairSwap
 
 /-!
-# Separating free operations from charged gates
+# Collecting the one-site unitaries of a circuit at the input
 
-Push the onsite changes of basis to the input by conjugating the intervening
-gates. Every charged layer remains a list of commuting supported unitaries.
-The construction has no dependence on the number of zero-depth layers.
+A unitary circuit on a finite set of sites consists of layers, and each layer contains gates on
+disjoint cells and unitaries on the single remaining sites. In the count of depth and gates
+(`QuantumCircuit.UnitaryCircuit.depth`, `gateCount`) the one-site unitaries are free. This file
+moves all of them to the input: if every cell of the geometry `Γ` has positive cost, the operator of
+a circuit `c` is
 
-The abstract circuit statement belongs in QICLean.
+`phase · (∏ U ∈ l₁, U) ⋯ (∏ U ∈ l_k, U) · ⨂_s u_s`
+
+with one-site unitaries `u_s` and `k ≤ c.depth` lists `l_j` of commuting unitaries, each supported
+on one cell, whose total length is at most the number of gates of `c`. To pass a gate `U` across a
+product `W` of one-site unitaries it is replaced by `W U W⁻¹`, which has the same support.
+
+## Main definitions
+
+* `QuantumCircuit.UnitaryCircuit.CommutingLayer`: a list of commuting unitaries on single cells.
+
+## Main results
+
+* `QuantumCircuit.UnitaryCircuit.split_onsite`: the step for one layer.
+* `QuantumCircuit.UnitaryCircuit.commuting_layers`: the normal form of a circuit.
 -/
 
 open Matrix Finset ManyBody
@@ -27,13 +42,17 @@ variable {S : Type} [Fintype S] [DecidableEq S] {X : S → Type}
 
 local notation "𝓜" => Matrix (Config X) (Config X) ℂ
 
-/-- A product of commuting unitaries, each on a single cell. -/
+/-- The matrices in the list `l` commute pairwise, and each is unitary and supported on one cell of
+`Γ`. -/
 def CommutingLayer (Γ : Geometry S) (X : S → Type) [∀ s, Fintype (X s)]
     [∀ s, DecidableEq (X s)] (l : List (Matrix (Config X) (Config X) ℂ)) : Prop :=
   l.Pairwise Commute ∧ ∀ U ∈ l,
     U ∈ unitaryGroup _ ℂ ∧ ∃ b, U ∈ supportedOperators X (Γ.cell b)
 
-/-- Split a layer following an arbitrary onsite change of basis. -/
+/-- Let every cell have positive cost, let `L` be a unitary layer with the operator `K`, and let
+`u s` be one-site unitaries. Then `(⨂ u s) K = (∏ U ∈ l, U) (⨂ v s)` with one-site unitaries `v s`
+and a list `l` of commuting unitaries on single cells, whose length is at most the number of gates
+of `L`, and which is empty if `L` has depth zero. -/
 theorem split_onsite (hp : ∀ b, 0 < Γ.cost b)
     {L : Layer Γ KrausGate X X} (hL : L.Forall KrausGate.ev KrausFamily.IsUnitary)
     (i : L.Index) {u : (s : S) → Matrix (X s) (X s) ℂ} (hu : ∀ s, u s ∈ unitaryGroup _ ℂ) :
@@ -82,9 +101,10 @@ theorem split_onsite (hp : ∀ b, 0 < Γ.cost b)
     change piKronecker u * ((l.map f).prod * piKronecker (L.onsiteOp i)) = _
     simp only [mul_assoc, ← mul_assoc (star (piKronecker u)), hU.1, Matrix.one_mul]
 
-/-- **Normal form with both resource bounds.** The only free operations
-are one change of basis at the input and the global phase. The lists use
-matrix order, so the rightmost layer is applied first. -/
+/-- **Normal form of a circuit.** If every cell has positive cost, the operator of a unitary circuit
+`c` is its phase times a product of at most `c.depth` commuting layers times a tensor product of
+one-site unitaries. The layers contain at most `c.gateCount` matrices in total. The lists are in the
+order of the matrix product, so the last layer acts first, directly after the one-site unitaries. -/
 theorem commuting_layers (hp : ∀ b, 0 < Γ.cost b) (c : UnitaryCircuit Γ X) :
     ∃ (ls : List (List 𝓜)) (u : (s : S) → Matrix (X s) (X s) ℂ),
       (∀ l ∈ ls, CommutingLayer Γ X l) ∧ ls.length ≤ c.depth ∧

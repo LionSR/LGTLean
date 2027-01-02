@@ -36,8 +36,7 @@ are even. The reason is that a unitary operator on the right half maps `± i A F
 
 These are the arguments of Dyson, Lieb and Simon for spins and of Jaffe and Pedrocchi,
 arXiv:1305.1792, for Majorana operators; here the trace is taken over finitely many states, and the
-operators of one half are arbitrary matrices. The file mentions no gauge theory and belongs in
-QICLean.
+operators of one half are arbitrary matrices.
 -/
 
 open Matrix Filter Topology NormedSpace

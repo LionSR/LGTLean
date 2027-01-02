@@ -34,8 +34,6 @@ the two is bounded below by `LGT.ProductVacuum.exp_neg_mul_le_norm_overlap` in t
 `|T(x)| e^{2 |x|}` over the configurations with `m(x) ≠ 1`. Such an `x`, excited at `e`, has
 `T(x) = 0` if the shells of terms around `e` are switched off before a term of `B` is reached, so
 the Schwarz lemma gives the factor `ρ^n`, with `n` the distance of `e` from `B`.
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open ManyBody Metric

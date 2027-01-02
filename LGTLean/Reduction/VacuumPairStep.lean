@@ -14,8 +14,6 @@ import LGTLean.Reduction.VacuumStage
   `n₀` sites are large, that is, if the false vacuum has a high energy inside them.
 * `LGT.PatternGap.IsPairStage.exists_next`: one step.
 * `LGT.PatternGap.IsPairStage.exists_iterate`: finitely many steps.
-
-The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open ManyBody LGT.FluxTail LGT.ProductVacuum Filter Topology NormedSpace

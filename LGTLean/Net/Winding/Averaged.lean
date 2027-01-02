@@ -7,14 +7,29 @@ import LGTLean.Net.Winding.Domination
 import LGTLean.Net.Winding.Probe
 
 /-!
-# An averaged infrared estimate for approximate ground states
+# An infrared bound for many modes at once
 
-Suppose a real wave function has energy only c above the periodic
-minimum. Test a family of gradients simultaneously using the finite
-measurements from Probe. The sum of the second moments costs an additive
-term 2c/a, once for the entire family. This is the point of using the
-measurement. Applying a one-dimensional bound separately to each member
-would count the same energy error once for each gradient.
+Let `score ψ f` be the expectation in a real wave function `ψ` of minus the Hamiltonian of a spin
+system on a finite graph, `b ∑_v k_v - (a/2) ∑_e (s_{src e} - s_{dst e} - f_e)²`, with a field `f`
+on the links, `a, b ≥ 0` (`LGT.Winding.score`), and suppose `score φ f ≤ B ‖φ‖²` for all `φ` and
+all `f`. By Gaussian domination `B` may be the optimal constant at `f = 0` if the graph has enough
+reflections. Let `A_i`, `i ∈ I`, be functions with `|A_i| ≤ 2` which are represented by gradients:
+for coefficients `u_i` there is a field `F(u)` with
+
+`∑_i (u_i A_i - u_i²/2) ≤ ∑_e (F(u)_e (s_{src e} - s_{dst e}) - F(u)_e²/2)`.
+
+Let `G` bound the sum of the squared changes of all `A_i` under all single site changes. Then for
+a unit vector `ψ` and every `r ≥ 1`
+
+`a ((1/2) ∑_i ⟨A_i²⟩_ψ - 8 |I| / r) ≤ B - score ψ 0 + b r G / 64`.
+
+The excess energy `B - score ψ 0` of `ψ` enters once, for the whole family, and not once for each
+`A_i`. To obtain this, measure all `A_i` simultaneously with little disturbance
+(`LGT.Winding.exists_probe`) and choose the field `F` according to the outcome.
+
+## Main results
+
+* `LGT.Winding.sum_moment_le`: the bound above.
 -/
 
 open Finset
@@ -51,13 +66,13 @@ private theorem flip_sum (ψ : (V → S) → ℝ) {w : Z → (V → S) → ℝ}
   let D (x : V → S) := ∑ z, (w z x - w z (T x)) ^ 2
   have hd (x) : 0 ≤ D x := sum_nonneg fun _ _ ↦ sq_nonneg _
   have hs (x) : D (T x) = D x := by
-    simp only [D,ht x]
+    simp only [D, ht x]
     exact sum_congr rfl fun _ _ ↦ by rw [sub_sq_comm]
   have h₁ : ∑ x, ψ x ^ 2 * D x = ∑ x, ψ (T x) ^ 2 * D x := by
     refine Fintype.sum_bijective T ht.bijective _ _ (fun x ↦ ?_)
-    rw [ht,hs]
+    rw [ht, hs]
   have h₂ (x) : D x = 2 - 2 * ∑ z, w z x * w z (T x) := by
-    simp only [D,sub_sq,sum_sub_distrib,sum_add_distrib,hw,mul_assoc (2 : ℝ), ← mul_sum]
+    simp only [D, sub_sq, sum_sub_distrib, sum_add_distrib, hw, mul_assoc (2 : ℝ), ← mul_sum]
     ring
   unfold flipScore
   change (∑ x, ψ x * ψ (T x)) - 1 / 2 * (∑ x, ψ x ^ 2 * D x) ≤
@@ -106,12 +121,11 @@ private theorem score_sum (s : S → ℝ) (ψ : (V → S) → ℝ) {w : Z → (V
   simp only [Pi.zero_apply, h₂]
   linarith only [mul_le_mul_of_nonneg_left h₁ hb]
 
-/-- **Summed infrared bound.** Take r independent samples per observable.
-Here B bounds the variational score of all norm-one states in all
-fields. On a lattice admitting link reflections one may take the exact
-zero-field optimum by Gaussian domination. The hypothesis on the fields F is the
-usual linear representation by gradients with an upper bound one on
-the squared norm of the map from coefficients to fields. -/
+/-- **An infrared bound for a family of observables.** Let `a, b ≥ 0`, `k` an involution, and
+`score φ f ≤ B ‖φ‖²` for all `φ` and `f`. Let `|A_i| ≤ 2`, let the squared changes of all `A_i`
+under all single site changes add up to at most `G`, and let every `u ∈ ℝ^I` have a field `F(u)`
+with `∑_i (u_i A_i - u_i²/2) ≤ ∑_e (F(u)_e (s_{src e} - s_{dst e}) - F(u)_e²/2)`. Then for every
+unit vector `ψ` and `r ≥ 1`, `a ((1/2) ∑_i ⟨A_i²⟩_ψ - 8 |I| / r) ≤ B - score ψ 0 + b r G / 64`. -/
 theorem sum_moment_le {B G : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b)
     (hk : Function.Involutive k)
     (hB : ∀ φ f, score src dst s k a b φ f ≤ B * ∑ x, φ x ^ 2)
@@ -125,7 +139,7 @@ theorem sum_moment_le {B G : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b)
     a * ((∑ i, ∑ x, ψ x ^ 2 * A i x ^ 2) / 2 - Fintype.card I * (8 / (r : ℝ))) ≤
       B - score src dst s k a b ψ 0 + b / 2 * ((r : ℝ) / 32 * G) := by
   classical
-  obtain ⟨w,q,hw,hq,hw'⟩ := exists_probe A hA hr
+  obtain ⟨w, q, hw, hq, hw'⟩ := exists_probe A hA hr
   let W z x := ψ x * w z x
   have hd (x) : ∑ v, ∑ z, (w z x - w z (Function.update x v (k (x v)))) ^ 2 ≤
       (r : ℝ) / 32 * G := by

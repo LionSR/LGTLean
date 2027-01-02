@@ -16,8 +16,6 @@ ball, then the correlation functions `ω(A τ_t(B))` of local operators are thos
 to `‖A‖ ‖B‖ (3 δ₁ + 2 δ₂ + η)`, with the tail `δ₁` of the Lieb–Robinson bound and the error `δ₂` of
 the cutoff (`ManyBody.IsFiniteRange.norm_correlation_sub_register_le`). The adjoint of `A` has to
 raise the heights by a bounded number; there is no such condition on `B`.
-
-This file mentions no gauge theory and belongs in QICLean.
 -/
 
 open LGT

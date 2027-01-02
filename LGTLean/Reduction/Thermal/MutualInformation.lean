@@ -28,8 +28,7 @@ common value `q` as label.
 
 Without a constraint the last bound is that of Wolf, Verstraete, Hastings and Cirac,
 arXiv:0704.3906. The version with a constraint, where the upper and the lower bound differ by
-`2 ‖W‖`, is the library's own. This file mentions no gauge theory and moves to QICLean with
-`LGTLean.Reduction.Thermal.GibbsState`.
+`2 ‖W‖`, is the library's own.
 -/
 
 open scoped Matrix ComplexOrder MatrixOrder Kronecker Matrix.Norms.L2Operator

@@ -18,7 +18,7 @@ broken symmetry. What tells the two apart are the matrix elements of local opera
 four states.
 
 * `LGT.Z2.IsLowStates`: `ψ_1, …, ψ_4` are orthonormal eigenvectors with energies within `C e^{-c L}`
-  of each other, and all eigenvectors outside of their span are higher by at least `g`.
+  of a number `E₀`, and all eigenvectors outside of their span have an energy of at least `E₀ + g`.
 * `LGT.Z2.IsNearlyScalar`: `⟨ψ_i, O ψ_j⟩ = z δ_{ij}` up to `ε`, for a number `z`. So `O` neither
   splits the four levels nor distinguishes the states in their span.
 * `LGT.Z2.exists_lowStates_link`: **for all `|h| ≤ h₀`, all large `L` and every link `e`,
@@ -31,6 +31,14 @@ four states.
 (`LGT.Z2.linkPair_sub_sq_le`).
 
 **Limits.** This is for one operator `Z_e`, not for products or for `X_e`, `W_p`, `A_v`.
+
+## Main definitions
+
+* `LGT.Z2.IsLowStates`, `LGT.Z2.IsNearlyScalar`.
+
+## Main results
+
+* `LGT.Z2.exists_element_link_le`, `LGT.Z2.exists_lowStates_link`.
 -/
 
 open Finset Matrix Filter
@@ -75,6 +83,8 @@ def IsLowStates (κ b J h C c g : ℝ) (ψ : Fin 4 → 𝓗) : Prop :=
 def IsNearlyScalar (ψ : Fin 4 → 𝓗) (O : Module.End ℂ 𝓗) (ε : ℝ) : Prop :=
   ∃ z : ℂ, ∀ i j, ‖stateInner L (ψ i) (O (ψ j)) - if i = j then z else 0‖ ≤ ε
 
+/-- The states given by an orthonormal eigenbasis of the matrix of the Hamiltonian are
+orthonormal. -/
 theorem stateInner_eigenstates {κ b J h : ℝ} {Ψ : 𝒞 → 𝓗}
     (hΨ : ∀ i, linkFun (Ψ i) = (isHermitian_fieldMatrix κ b J h).complexEigenfunction i)
     (i j : 𝒞) : stateInner L (Ψ i) (Ψ j) = if i = j then 1 else 0 := by
@@ -87,6 +97,8 @@ theorem stateInner_eigenstates {κ b J h : ℝ} {Ψ : 𝒞 → 𝓗}
   rw [IsHermitian.complexEigenfunction, IsHermitian.complexEigenfunction, ← starRingEnd_apply,
     Complex.conj_ofReal]
 
+/-- The matrix elements of `Z_e` between eigenstates are those of its matrix between the
+eigenfunctions. -/
 theorem stateInner_linkZ_eigenstates {κ b J h : ℝ} {Ψ : 𝒞 → 𝓗}
     (hΨ : ∀ i, linkFun (Ψ i) = (isHermitian_fieldMatrix κ b J h).complexEigenfunction i)
     (e : (ZMod L × ZMod L) × Bool) (i j : 𝒞) : stateInner L (Ψ i) (linkZ L e (Ψ j)) =
@@ -99,7 +111,10 @@ theorem stateInner_linkZ_eigenstates {κ b J h : ℝ} {Ψ : 𝒞 → 𝓗}
   push_cast
   rfl
 
-/-- **The matrix elements of `Z_e` between the four levels**, for the matrix of the Hamiltonian. -/
+/-- **The matrix elements of `Z_e` between the lowest levels**, for the matrix `M` of minus the
+Hamiltonian: let `w_i = e^{L λ_i - Λ}` for its eigenvalues `λ_i`, and `Σ_i w_i² ≤ 5`. Between the
+eigenvectors with `w_i ≥ 1/2` the matrix of `Z_e` is a multiple of the identity up to
+`C e^{-c L}`, with the same constants for all `h ∈ [0, h₀]`, `L ≥ L₀` and `e`. -/
 theorem exists_element_link_le {κ b J h₀ : ℝ} (hκ : 0 ≤ κ) (hb : 0 ≤ b) (hJ : 0 ≤ J)
     (hbox : HasBoxDecay κ b J h₀) : ∃ C c : ℝ, 0 ≤ C ∧ 0 < c ∧ ∃ L₀ : ℕ, ∀ (L : ℕ) [NeZero L],
       L₀ ≤ L → ∀ h ∈ Set.Icc 0 h₀, ∀ (Λ : ℝ), ∑ i, Real.exp
@@ -138,6 +153,7 @@ theorem stateInner_flipLinks (φ φ' : 𝓗) :
   refine sum_congr rfl fun g _ ↦ ?_
   rw [linkFun_flipLinks, linkFun_flipLinks, Equiv.neg_apply, neg_neg]
 
+/-- The product of all `X_e` changes the sign of `Z_e`. -/
 theorem linkZ_flipLinks (e : (ZMod L × ZMod L) × Bool) (φ : 𝓗) :
     linkZ L e (flipLinks φ) = -flipLinks (linkZ L e φ) := by
   refine linkFun_injective (funext fun g ↦ ?_)

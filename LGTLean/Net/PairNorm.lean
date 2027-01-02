@@ -6,12 +6,22 @@ Authors: LGTLean contributors
 import LGTLean.Net.PairGram
 
 /-!
-# The sharp norm bound for the symmetric pair factor
+# The norm of the symmetric pair matrix
 
-For n ≥ 2 the right Gram matrix has norm at most
-`(2 − 2/n) ∑ |uᵢ|²`. The factor is attained at constant amplitude.
-The saving of `2/n` gives the correct zero of the energy at rest.
-This finite-dimensional result belongs in QICLean.
+Let `I` be a finite ordered set with `n` elements and `u : I → ℂ`. The matrix `B = pairFactor 1 u`
+maps `w : I → ℂ` to the function `(a, b) ↦ u b * w a + u a * w b` on the pairs `a < b`. This file
+computes
+
+`‖B w‖² = ‖u‖² ‖w‖² - 2 ∑ i, |u i w i|² + |⟪u, w⟫|²`
+
+and deduces `‖B w‖² ≤ (2 - 2/n) ‖u‖² ‖w‖²` for `n ≥ 2`, by the Cauchy–Schwarz inequalities
+`|⟪u, w⟫|² ≤ n ∑ i, |u i w i|²` and `|⟪u, w⟫|² ≤ ‖u‖² ‖w‖²`. The same bound holds for `Bᴴ`. For
+constant `u = w` there is equality. The squared norm `‖w‖²` is `ManyBody.normSqSum w`.
+
+## Main results
+
+* `ManyBody.pairFactor_normSqSum`: the formula for `‖B w‖²`.
+* `ManyBody.pairFactor_bound`, `ManyBody.pairFactor_adjoint_bound`: the bounds for `B` and `Bᴴ`.
 -/
 
 open Matrix Finset
@@ -22,6 +32,7 @@ namespace ManyBody
 
 variable {I : Type*} [Fintype I]
 
+/-- The form of a real diagonal matrix: `Re ⟪v, diag(d) v⟫ = ∑ i, d i |v i|²`. -/
 theorem formRe_diagonal (d : I → ℝ) [DecidableEq I] (v : I → ℂ) :
     formRe (diagonal (fun i ↦ (d i : ℂ))) v = ∑ i, d i * ‖v i‖ ^ 2 := by
   rw [formRe, dotProduct, Complex.re_sum]
@@ -29,6 +40,7 @@ theorem formRe_diagonal (d : I → ℝ) [DecidableEq I] (v : I → ℂ) :
   rw [mulVec_diagonal, Pi.star_apply, mul_left_comm, Complex.star_def, Complex.conj_mul',
     ← Complex.ofReal_pow, ← Complex.ofReal_mul, Complex.ofReal_re]
 
+/-- The form of the rank-one matrix `u uᴴ`: `Re ⟪v, u uᴴ v⟫ = |⟪u, v⟫|²`. -/
 theorem formRe_rank_one (u v : I → ℂ) :
     formRe (vecMulVec u (star u)) v = ‖star u ⬝ᵥ v‖ ^ 2 := by
   have h : vecMulVec u (star u) *ᵥ v = (star u ⬝ᵥ v) • u := by
@@ -40,6 +52,7 @@ theorem formRe_rank_one (u v : I → ℂ) :
 
 variable [LinearOrder I]
 
+/-- For `B = pairFactor 1 u`, `‖B w‖² = ‖u‖² ‖w‖² - 2 ∑ i, |u i w i|² + |⟪u, w⟫|²`. -/
 theorem pairFactor_normSqSum (u w : I → ℂ) :
     normSqSum (pairFactor 1 u *ᵥ w) =
       normSqSum u * normSqSum w - 2 * normSqSum (u * w) + ‖star u ⬝ᵥ w‖ ^ 2 := by
@@ -53,13 +66,14 @@ theorem pairFactor_normSqSum (u w : I → ℂ) :
     mul_assoc]
 
 omit [LinearOrder I] in
+/-- `|⟪u, w⟫|² ≤ |I| ∑ i, |u i w i|²`. -/
 theorem norm_dot_sq_le_diagonal (u w : I → ℂ) :
     ‖star u ⬝ᵥ w‖ ^ 2 ≤ Fintype.card I * normSqSum (u * w) := by
   refine (pow_le_pow_left₀ (norm_nonneg _) (norm_sum_le _ _) 2).trans
     (sq_sum_le_card_mul_sum_sq.trans_eq ?_)
   simp [normSqSum]
 
-/-- Sharp upper bound, in terms of total squared amplitude only. -/
+/-- For `B = pairFactor 1 u` and `n = |I| ≥ 2`, `‖B w‖² ≤ (2 - 2/n) ‖u‖² ‖w‖²`. -/
 theorem pairFactor_bound (h : 2 ≤ Fintype.card I) (u w : I → ℂ) :
     normSqSum (pairFactor 1 u *ᵥ w) ≤
       (2 - 2 / Fintype.card I) * normSqSum u * normSqSum w := by
@@ -74,6 +88,7 @@ theorem pairFactor_bound (h : 2 ≤ Fintype.card I) (u w : I → ℂ) :
   rw [pairFactor_normSqSum]
   linarith
 
+/-- For `B = pairFactor 1 u` and `n = |I| ≥ 2`, `‖Bᴴ v‖² ≤ (2 - 2/n) ‖u‖² ‖v‖²`. -/
 theorem pairFactor_adjoint_bound (h : 2 ≤ Fintype.card I) (u : I → ℂ) (v : PairIndex I → ℂ) :
     normSqSum ((pairFactor 1 u)ᴴ *ᵥ v) ≤
       (2 - 2 / Fintype.card I) * normSqSum u * normSqSum v := by

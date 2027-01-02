@@ -6,11 +6,35 @@ Authors: LGTLean contributors
 import LGTLean.Net.SpectralFlow.Localization
 
 /-!
-# A support-sensitive estimate for inverse transport
+# Omitting a region after inverse transport, with an error summed over pairs
 
-Rather than multiply a worst-case bound by the size of a test region, retain the sum of
-the decaying weights over pairs of sites. This form can be averaged over many representatives
-of a logical observable. It belongs with spectral flow in QICLean when the net interface settles.
+Let `V` be a finite set of sites and `X v` the finite set of basis labels at `v`. The Hilbert space
+has the orthonormal basis `Config X = ∏ v, X v`, and `supportedOperators X S` is the algebra of the
+operators that act as the identity outside `S ⊆ V`. For Hermitian matrices `H t`, a direction `F`, a
+filter index `p` and a bandwidth `s`, `IsTransport p s H F U` says that the unitary `U` is a limit,
+along uniform subdivisions of `[0, 1]` with mesh tending to zero, of the ordered products of the
+exponentials `exp (i δ K_t)`. Here `K_t = generator p s (H t) F` is the filtered generator of the
+spectral flow. Assume that `H t` for `0 ≤ t < 1` and `F` are sums of terms of range one and norm at
+most `M`, one for each site (`HasTerms`), and let `p ≥ 1`, `s > 0`. Distances are those of a
+`Geometry V D m`: a ball of radius `r` has at most `D (1 + r) ^ m` points.
+
+Let `O` be supported in `S` and let `Z` be a region. Let `E_Z` be the conditional expectation onto
+the operators supported outside `Z`, the normalized partial trace over the sites of `Z`
+(`regionExpectation Zᶜ`). We prove
+
+    ‖U* O U - E_Z (U* O U)‖
+      ≤ 2 e^{2 J} ‖O‖ ∑ y ∈ Z, ∑ x ∈ S, exp (-(κ / p) (dist y x) ^ (p / (p + 1))),
+
+with `J = generatorStrength s D m M` and `κ = rateBase s D m M`. Keeping the sum over pairs, instead
+of the largest term times the number of sites, allows averaging over the position of `Z`.
+
+## Main definitions
+
+* `ManyBody.SpectralFlow.Geometry.distanceTo`: the distance to a nonempty finite set.
+
+## Main results
+
+* `ManyBody.SpectralFlow.IsTransport.norm_sub_le_pairs`: the bound above.
 -/
 
 open Matrix Finset SpectralFilter
@@ -22,7 +46,7 @@ namespace ManyBody.SpectralFlow
 
 variable {V : Type*} [Fintype V] {D : ℝ} {m : ℕ} {S Z : Finset V} {g : Geometry V D m}
 
-/-- Distance to a nonempty support. -/
+/-- The distance from `x` to the nonempty finite set `S`, the minimum of `dist x y` over `y ∈ S`. -/
 def Geometry.distanceTo (g : Geometry V D m) (hS : S.Nonempty) (x : V) : ℕ :=
   S.inf' hS (g.dist x)
 
@@ -30,6 +54,7 @@ theorem Geometry.distanceTo_eq_zero (g : Geometry V D m) (hS : S.Nonempty) {x : 
     g.distanceTo hS x = 0 :=
   Nat.eq_zero_of_le_zero ((inf'_le (g.dist x) hx).trans_eq (g.refl x))
 
+/-- The distance to a nonempty set is a distance coordinate, that is, 1-Lipschitz. -/
 theorem Geometry.isDistance_distanceTo (g : Geometry V D m) (hS : S.Nonempty) :
     g.IsDistance (g.distanceTo hS) := by
   intro x y
@@ -38,6 +63,8 @@ theorem Geometry.isDistance_distanceTo (g : Geometry V D m) (hS : S.Nonempty) :
   rw [he]
   exact (inf'_le (g.dist x) hz).trans (g.triangle x y z)
 
+/-- The weight of the distance to `S` is at most the sum over `y ∈ S` of the weights of the
+distances to `y`. -/
 theorem Geometry.weight_distanceTo_le (g : Geometry V D m) (hS : S.Nonempty) (a α : ℝ)
     (x : V) : weight (g.distanceTo hS) a α x ≤ ∑ y ∈ S, weight (g.dist x) a α y := by
   obtain ⟨y, hy, he⟩ := exists_mem_eq_inf' hS (g.dist x)
@@ -49,7 +76,7 @@ variable [DecidableEq V] {X : V → Type*} [∀ v, Fintype (X v)] [∀ v, Decida
   {p : ℕ} {s M : ℝ}
   {H : ℝ → Matrix (Config X) (Config X) ℂ} {F U O : Matrix (Config X) (Config X) ℂ}
 
-/-- The local algebra at the empty support consists of scalars. -/
+/-- An operator supported in the empty region is a multiple of the identity. -/
 theorem scalar_of_empty_support (hO : O ∈ supportedOperators X ∅) [Nonempty (Config X)] :
     ∃ z : ℂ, O = z • (1 : Matrix (Config X) (Config X) ℂ) := by
   obtain ⟨x⟩ := ‹Nonempty (Config X)›
@@ -65,8 +92,11 @@ theorem scalar_of_empty_support (hO : O ∈ supportedOperators X ∅) [Nonempty 
     rw [ite_eq_right hy, mul_zero]
     exact h1 _ _ ⟨v, notMem_empty _, hv⟩
 
-/-- The operator-norm error when dropping a region `Z` after inverse transport is bounded
-by the sum over pairs of sites in `S × Z`. -/
+/-- Let `U` be a transport along Hermitian `H t` in the direction `F`, where `F` and the `H t`,
+`0 ≤ t < 1`, are sums of terms of range one and norm at most `M`, `p ≥ 1`, `s > 0`, and let `O` be
+supported in `S`. The normalized partial trace over `Z` changes `U* O U` in norm by at most
+`2 e^{2 J} ‖O‖ ∑ y ∈ Z, ∑ x ∈ S, exp (-(κ / p) (dist y x) ^ (p / (p + 1)))`, where
+`J = generatorStrength s D m M` and `κ = rateBase s D m M`. -/
 theorem IsTransport.norm_sub_le_pairs [Nonempty (Config X)] (hU : IsTransport p s H F U)
     (hp : 1 ≤ p) (hs : 0 < s) (hD : 0 ≤ D) (hM : 0 ≤ M)
     (hH : ∀ t, (H t).IsHermitian)

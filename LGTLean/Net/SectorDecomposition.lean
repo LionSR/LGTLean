@@ -25,8 +25,6 @@ representations, `d_k` is their dimension and `M_k` counts the multiplicity.
 * `LGT.sectorLift` — the operator `1 ⊗ S` on one sector.
 * `LGT.IsSectorSum.exists_sectorLift_rankOne` — **the minimal projections of the algebra of the
   operators `⨁_k 1 ⊗ T_k` are the operators `1 ⊗ |x⟩⟨x|` on one sector.**
-
-The statements mention no gauge theory and belong in QICLean.
 -/
 
 open scoped InnerProductSpace lp

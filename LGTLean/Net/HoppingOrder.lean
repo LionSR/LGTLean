@@ -6,26 +6,44 @@ Authors: LGTLean contributors
 import LGTLean.Net.HoppingBranch
 
 /-!
-# The low-degree alternative
+# A connected graph without a vertex of degree three is a path or a cycle
 
-Order a longest simple path. No vertex can be left out, since the interior
-vertices have exhausted their degree and the ends cannot be extended.
-The only possible extra edge closes the cycle. Move to QICLean with HoppingGraph.
+Let `G` be a connected simple graph on a finite set `V` in which no vertex has three distinct
+neighbours (the negation of `ManyBody.Hopping.Branching`). Then the vertices can be ordered such
+that every edge joins two consecutive vertices, except possibly one edge, which joins the first to
+the last vertex. Such an order is `ManyBody.Hopping.Layout G`; it describes a path, or a cycle if
+the additional edge exists (`ManyBody.Hopping.Layout.Closed`).
+
+The order is given by a longest simple path. An interior vertex of the path has its two neighbours
+on the path, and an end has no neighbour outside of it, since the path could then be extended. As
+`G` is connected, every vertex is on the path.
+
+## Main results
+
+* `ManyBody.Hopping.exists_layout`: the existence of the order.
 -/
 
 namespace ManyBody.Hopping
 
 variable {V : Type*} {G : SimpleGraph V}
 
-/-- An ordering of a path or a cycle. The first position need not be zero. -/
+/-- An order of the vertices of `G` in which consecutive vertices are adjacent and every edge joins
+consecutive vertices or the first to the last one. The positions are consecutive natural numbers
+that need not begin with zero. -/
 structure Layout (G : SimpleGraph V) where
+  /-- The position of a vertex. -/
   pos : V → ℕ
+  /-- Different vertices have different positions. -/
   inj : Function.Injective pos
+  /-- A vertex that is not the last one is adjacent to the vertex at the next position. -/
   step : ∀ ⦃i j⦄, pos i < pos j → ∃ k, G.Adj i k ∧ pos k = pos i + 1
+  /-- An edge joins two consecutive positions, or all other vertices lie strictly between its
+  ends. -/
   edge : ∀ ⦃i j⦄, G.Adj i j → pos i < pos j →
     pos j = pos i + 1 ∨ ∀ k, k ≠ i → k ≠ j → pos i < pos k ∧ pos k < pos j
 
-/-- The extra edge joining the two ends of the order. -/
+/-- There is an edge between two vertices that are not consecutive; by the definition of a `Layout`
+it joins the first to the last vertex. -/
 def Layout.Closed (p : Layout G) : Prop :=
   ∃ i j, G.Adj i j ∧ p.pos i + 1 < p.pos j
 
@@ -56,7 +74,8 @@ private theorem longest (G : SimpleGraph V) [Nonempty V] :
   rw [e]
   exact Nat.le_findGreatest (P := P) hw.length_lt.le ⟨u, v, w, hw, rfl⟩
 
-/-- Exhaustiveness for arbitrary finite vertex types. -/
+/-- **A finite connected graph in which no vertex has three distinct neighbours is a path or a
+cycle**: its vertices have an order as in `ManyBody.Hopping.Layout`. -/
 theorem exists_layout (hG : G.Connected) (hB : ¬ Branching G) : Nonempty (Layout G) := by
   classical
   have := hG.nonempty

@@ -33,8 +33,6 @@ with the weight. The assumption bounds the mean of `Φ` in `ψ_s`, which is half
 `log ‖ψ_s‖²` with respect to `s`, and integration over `s` gives the claim. The integration is
 carried out in finite steps, by the inequality of Jensen, which avoids derivatives of infinite sums.
 
-The statements mention no gauge theory; the file moves to QICLean with `LGT.FluxTail`.
-
 ## Main results
 
 * `LGT.FluxTail.energy_tilted_le` — the energy of a tilted eigenstate.

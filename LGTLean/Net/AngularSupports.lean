@@ -27,7 +27,6 @@ If low sublevels are connected, uniqueness of lifts forces a sum of
 angles at low cost to depend only on the product.
 
 This analytic interface is still evolving with the phase models.
-Move it to QICLean when the support and product constraints stabilize.
 -/
 
 noncomputable section

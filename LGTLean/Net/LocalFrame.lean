@@ -19,8 +19,6 @@ The missing hypothesis in `LocalFrame.tendsto_sum_sq` is approximation by vector
 squared overlaps have a summable majorant, uniform in the volume. An upper bound on the
 *unprojected* probes controls the approximation error. This way the majorant only has to
 be proved for local vectors, with no estimate of the localization of the projection.
-
-This material belongs in QICLean once the interface for local limits is settled.
 -/
 
 open Filter Topology

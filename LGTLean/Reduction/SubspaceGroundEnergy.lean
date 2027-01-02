@@ -20,8 +20,6 @@ gauge-invariant states. On the whole space it is `LGT.FluxTail.groundEnergy` on 
   `H Ω = E Ω` with a unit vector `Ω` in `K`, then for a bounded function `g` the ground energy of
   `H + g` is at most `E + ⟨g⟩_Ω`;
 * `LGT.FluxTail.subspaceGroundEnergy_add_le`: it changes by at most `sup |g|`.
-
-The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open Filter ManyBody Topology LGT.LocalCutoff

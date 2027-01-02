@@ -23,8 +23,6 @@ constant. This lets one compare weights without introducing ratios of partition 
 `Weight.energy_le_scan` compares the form for a block to the forms for its parts by moving a cut
 from one end to the other. The estimate grows linearly with the number of parts and quadratically
 with the largest weight ratio across a cut. It needs no lower bound on the mass of a single spin.
-
-This interface belongs with the finite matrix heat baths in QICLean when the two move there.
 -/
 
 noncomputable section

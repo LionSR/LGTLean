@@ -23,8 +23,6 @@ if the numbers `z`, `z'` for two states are different:
 
 For `T_i` one can take the operators that measure the total charge in a large ball by operators on
 its boundary only.
-
-This file mentions no gauge theory and belongs in QICLean.
 -/
 
 open Filter Topology

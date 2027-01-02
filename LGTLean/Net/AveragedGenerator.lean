@@ -47,8 +47,7 @@ have jumps, and the order is two. The distance of the mean from the value at the
 middle of the interval is estimated in `ManyBody.norm_sub_stepMean_le`,
 `ManyBody.norm_midpoint_sub_stepMean_le` and `ManyBody.norm_midpoint_sub_stepMean_le_of_deriv`.
 
-These statements mention no gauge theory and belong in QICLean. The estimates are not taken from a
-source.
+The estimates are not taken from a source.
 -/
 
 open MeasureTheory Set AffineMap

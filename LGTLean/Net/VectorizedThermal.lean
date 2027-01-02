@@ -25,8 +25,6 @@ Source: Bañuls, Cichy, Cirac, Jansen and Saito, arXiv:1505.00279, lines 706–7
 `e^{-βH} = e^{-βH/2} 1 e^{-βH/2}` and the evolution with `H̃` of the vectorized identity. The source
 does not name the time of the evolution, and writes the product formula for `e^{-βH̃}`. See
 `docs/paper-gaps/bccjs15_purification_beta.tex`.
-
-This file mentions no gauge theory and belongs in QICLean.
 -/
 
 open Matrix NormedSpace

@@ -21,8 +21,6 @@ Let `W` be a reflection positive weight of the configurations `g : (ℤ/L)^D →
   then the probability of `g_x ∈ C` is small for large `L`. The vertices outside `C` are either a
   positive fraction, which is excluded by the first statement, or few, which is excluded by the
   volume.
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open MeasureTheory Finset Function

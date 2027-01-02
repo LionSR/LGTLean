@@ -18,8 +18,6 @@ fermions that maximize the square of the charge, and these are those of the full
 (`LGT.ColourChain.mem_span_of_killed`, `LGT.ColourChain.eq_of_extremal`). So the space has the basis
 of chains of diagrams of `LGT.StripPaths.exists_family`, in which the squares of the charges of all
 initial parts are diagonal (`LGT.ColourChain.exists_chainBasis`).
-
-The statements mention no gauge theory; the file moves to QICLean.
 -/
 
 open Finset ManyBody

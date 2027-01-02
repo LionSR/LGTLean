@@ -7,15 +7,31 @@ import LGTLean.Net.SpectralFlow.Overlap
 import LGTLean.Net.SpectralFlow.Uncertainty
 
 /-!
-# Amplifying a symmetry obstruction to state preparation
+# Many independent symmetries make the overlap exponentially small
 
-Take disjoint regions supporting unitaries that preserve a target subspace. Suppose
-a test state has small absolute expectation of each unitary and its correlations between
-any one region and the others are small. Appending a unitary doubles an orbit and reduces
-its average Gram row sum by a fixed factor, up to the correlation error. Iterating gives
-exponential decay in the number of regions, down to a multiple of that error.
+Let `V` be a finite set of sites and `X v` the finite set of basis labels at `v`. The Hilbert space
+has the orthonormal basis `Config X = ∏ v, X v`, and `supportedOperators X S` is the algebra of the
+operators that act as the identity outside `S ⊆ V`. Let `W` be a subspace, `x` a unit vector and
+`R i`, `i ∈ T`, pairwise disjoint regions with unitaries `U i` supported in `R i` that map `W` into
+itself. Suppose that `|⟨x, U i x⟩| ≤ ρ`, and that the connected correlations of `x` between `R i`
+and any union of the other regions are at most `δ` on contractions, where `δ ≤ (1 - ρ) C`. Then
 
-This belongs with the matrix subspace tools in QICLean once their interface settles.
+    |⟨x, y⟩| ^ 2 ≤ dim W · (((1 + ρ) / 2) ^ |T| + C)    for every unit vector `y ∈ W`.
+
+The correlation error is not multiplied by the number of regions. The proof considers the products
+of subfamilies of the `U i`. Adding one region doubles the family and multiplies the largest
+absolute row sum of the Gram matrix, divided by the size of the family, by `(1 + ρ) / 2`, up to
+`δ / 2`. Then `ManyBody.SpectralFlow.overlap_le_of_gram` applies.
+
+## Main definitions
+
+* `ManyBody.SpectralFlow.CorrelationBound`: a bound on the connected correlations of two regions.
+* `ManyBody.SpectralFlow.HasOrbitBound`: a finite family of unitaries in a region, preserving `W`,
+  with a bound on the normalized row sums of the Gram matrix.
+
+## Main results
+
+* `ManyBody.SpectralFlow.overlap_le_of_symmetries`: the bound above.
 -/
 
 open Finset Matrix
@@ -28,13 +44,15 @@ namespace ManyBody.SpectralFlow
 variable {V : Type*} [Fintype V] [DecidableEq V] {X : V → Type*}
   [∀ v, Fintype (X v)] [∀ v, DecidableEq (X v)]
 
-/-- Connected correlation bound on contractions in two regions. -/
+/-- The connected correlations of the vector `x` between the regions `R` and `S` are at most `δ`:
+`|⟨x, A B x⟩ - ⟨x, A x⟩ ⟨x, B x⟩| ≤ δ` for all contractions `A`, `B` supported in `R` and `S`. -/
 def CorrelationBound (x : EuclideanSpace ℂ (Config X)) (R S : Finset V) (δ : ℝ) : Prop :=
   ∀ A ∈ supportedOperators X R, ∀ B ∈ supportedOperators X S, ‖A‖ ≤ 1 → ‖B‖ ≤ 1 →
     ‖expect x (A * B) - expect x A * expect x B‖ ≤ δ
 
-/-- An orbit of unitaries supported in a region, preserving the subspace, with the
-absolute Gram row sum divided by the orbit size bounded by `r`. -/
+/-- There is a finite nonempty family of unitaries `U i`, supported in `S` and mapping `W` into
+itself, such that `∑ j, |⟨U i x, U j x⟩| ≤ n r` for every `i`, where `n` is the number of its
+members. -/
 def HasOrbitBound (x : EuclideanSpace ℂ (Config X))
     (W : Submodule ℂ (EuclideanSpace ℂ (Config X))) (S : Finset V) (r : ℝ) : Prop :=
   ∃ (ι : Type) (_ : Fintype ι) (_ : Nonempty ι) (U : ι → Matrix (Config X) (Config X) ℂ),
@@ -117,9 +135,11 @@ private theorem HasOrbitBound.step (hr : HasOrbitBound x W S r)
     refine (add_le_add_left hm _).trans ?_
     nlinarith [mul_le_mul_of_nonneg_left hle (Nat.cast_nonneg (α := ℝ) (Fintype.card ι))]
 
-/-- **Exponential amplification with a correlation floor.** The correlation assumption is
-only used to separate a single region from the union of a subset of the remaining regions.
-No factor of the number of regions multiplies the final correlation term. -/
+/-- **Exponential suppression of the overlap.** Let the unitaries `U i`, `i ∈ T`, be supported in
+`R i`, map `W` into itself and satisfy `|⟨x, U i x⟩| ≤ ρ`. For every `i ∈ T` and every `S ⊆ T` not
+containing `i`, let `R i` be disjoint from `⋃_{j ∈ S} R j`, with connected correlations of `x` at
+most `δ ≤ (1 - ρ) C`, `C ≥ 0`. Then `|⟨x, y⟩| ^ 2 ≤ dim W · (((1 + ρ) / 2) ^ |T| + C)` for unit
+vectors `x` and `y ∈ W`. -/
 theorem overlap_le_of_symmetries {ι : Type*} (T : Finset ι)
     (R : ι → Finset V) (U : ι → Matrix (Config X) (Config X) ℂ)
     (hu : ∀ i ∈ T, U i ∈ unitary (Matrix (Config X) (Config X) ℂ))

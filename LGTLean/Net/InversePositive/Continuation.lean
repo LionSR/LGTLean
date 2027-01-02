@@ -8,13 +8,21 @@ import Mathlib.Topology.Order.IntermediateValue
 import LGTLean.Net.InversePositive.Transmission
 
 /-!
-# Positivity along a continuous family of linear problems
+# Positivity along a continuous family of linear equations
 
-Only a first-zero exclusion on the closed orthant is needed.
-The family can be non-Hermitian.
+Let `F t`, `0 ≤ t ≤ σ`, be a continuous family of injective linear endomorphisms of `ℝ^ι`, `ι`
+finite, and `b ∈ ℝ^ι`. The equation `F t z = b` has a unique solution `z t`, which depends
+continuously on `t`. Let `P` be a set of coordinates such that
 
-Move this matrix result to QICLean once the interface for products
-of nonsymmetric factors has settled.
+* for `t = 0` the coordinates of the solution in `P` are positive, and
+* for every `t`, if the coordinates of the solution in `P` are nonnegative, they are positive.
+
+Then they are positive for `t = σ`: the set of parameters with positive coordinates is open and
+closed in the interval. No symmetry of `F t` is assumed.
+
+## Main results
+
+* `ManyBody.InversePositive.continuous_solve`, `ManyBody.InversePositive.continue_positive`.
 -/
 
 open Matrix Finset
@@ -25,7 +33,8 @@ namespace ManyBody.InversePositive
 
 variable {ι : Type*} [Finite ι] {σ : ℝ}
 
-/-- Solve a nonsingular family with a constant right-hand side. -/
+/-- A continuous family of injective linear maps and a fixed right-hand side have a continuous
+family of solutions. -/
 theorem continuous_solve {S : Type*} [TopologicalSpace S]
     (F : S → (ι → ℝ) →ₗ[ℝ] (ι → ℝ)) (b : ι → ℝ)
     (hc : ∀ z i, Continuous fun t ↦ F t z i)
@@ -48,9 +57,11 @@ theorem continuous_solve {S : Type*} [TopologicalSpace S]
   refine ⟨fun t ↦ (M t)⁻¹ *ᵥ b, hi.matrix_mulVec continuous_const, fun t ↦ ?_⟩
   rw [← LinearMap.toMatrix'_mulVec, mulVec_mulVec]
   change (M t * (M t)⁻¹) *ᵥ b = b
-  rw [mul_nonsing_inv _ (hu t),one_mulVec]
+  rw [mul_nonsing_inv _ (hu t), one_mulVec]
 
-/-- The selected coordinates stay positive all along a segment. -/
+/-- Let `F t`, `0 ≤ t ≤ σ`, be continuous and injective. If the coordinates in `p` of the solution
+of `F t z = b` are positive for `t = 0`, and for each `t` cannot be nonnegative without being
+positive, then they are positive for `t = σ`. -/
 theorem continue_positive (hs : 0 ≤ σ) (b : ι → ℝ)
     (F : ℝ → (ι → ℝ) →ₗ[ℝ] (ι → ℝ))
     (hc : ∀ z i, Continuous fun t ↦ F t z i)
@@ -62,7 +73,7 @@ theorem continue_positive (hs : 0 ≤ σ) (b : ι → ℝ)
     ∃ z, F σ z = b ∧ ∀ i, p i → 0 < z i := by
   let S := Set.Icc 0 σ
   have : PreconnectedSpace S := isPreconnected_iff_preconnectedSpace.mp isPreconnected_Icc
-  obtain ⟨z,hz,he⟩ := continuous_solve (fun t : S ↦ F t) b
+  obtain ⟨z, hz, he⟩ := continuous_solve (fun t : S ↦ F t) b
     (fun v i ↦ (hc v i).comp continuous_subtypeVal) (fun t ↦ hk t t.property)
   let U := {t : S | ∀ i, p i → 0 < z t i}
   have hu : IsClopen U := by
@@ -76,9 +87,9 @@ theorem continue_positive (hs : 0 ≤ σ) (b : ι → ℝ)
     · simp only [U, Set.ofPred_forall]
       exact isOpen_iInter_of_finite fun i ↦ isOpen_iInter_of_finite fun _ ↦
         isOpen_lt continuous_const (continuous_pi_iff.mp hz i)
-  have hv : U = Set.univ := hu.eq_univ ⟨⟨0,le_rfl,hs⟩,start _ (he ⟨0,le_rfl,hs⟩)⟩
-  let t : S := ⟨σ,hs,le_rfl⟩
-  exact ⟨z t,he t,show t ∈ U by rw [hv]; exact Set.mem_univ _⟩
+  have hv : U = Set.univ := hu.eq_univ ⟨⟨0, le_rfl, hs⟩, start _ (he ⟨0, le_rfl, hs⟩)⟩
+  let t : S := ⟨σ, hs, le_rfl⟩
+  exact ⟨z t, he t, show t ∈ U by rw [hv]; exact Set.mem_univ _⟩
 
 end ManyBody.InversePositive
 

@@ -6,15 +6,28 @@ Authors: LGTLean contributors
 import LGTLean.Rep.LoopPolynomial
 
 /-!
-# The polynomial degree needed for a free vector index
+# The degree of a polynomial in a holonomy that transforms as a vector
 
-For a diagonal sign matrix corrected by its determinant, a vector component picks up
-the product of the signs at all the *other* indices. A conjugated matrix entry only
-sees two signs. This gives the lower bound on the number of copies of a matrix needed
-for the odd orthogonal groups in the screening question of arXiv:1701.06941, §4.2.
+Setting: a group `G` with a representation `D` by complex `N × N` matrices. Consider functions
+`f = (f_i)` of one group element `h`, the holonomy of a loop, that transform as a vector,
+`f(g h g⁻¹) = D(g) f(h)`, and whose components are polynomials of degree at most `r` in the
+entries of `D(h)`. `HasLoopVector D r` says that there is such an `f ≠ 0`.
 
-The sign bound belongs with `LGT.HasLoopVector` when the determinant tensor interface
-moves to QICLean.
+Suppose that for all signs `s ∈ {±1}^N` the group contains an element represented by the diagonal
+matrix with the entries `(∏_j s_j) s_i`. For odd `N` these matrices belong to `SO(N)`. The file
+proves that then `N ≤ 2 r + 1`.
+
+*Idea of the proof.* Conjugation by such a diagonal matrix multiplies the entry `D(h)_{ij}` by
+`s_i s_j`, so a monomial of degree `r` is multiplied by a product of at most `2 r` signs. The
+component `f_i` has to be multiplied by `(∏_j s_j) s_i`, the product of the `N - 1` other signs.
+Averaging over `s` shows that `f = 0` if `2 r < N - 1`.
+
+This gives the lower bound on the number of copies of a matrix needed for the odd orthogonal
+groups in the screening question of arXiv:1701.06941, §4.2.
+
+## Main results
+
+* `LGT.LoopSign.card_le_of_hasLoopVector`
 -/
 
 open Matrix Finset
@@ -26,15 +39,17 @@ namespace LGT.LoopSign
 variable {G : Type*} [Group G] {n : Type*} [Fintype n] [DecidableEq n]
   {D : G →* Matrix n n ℂ}
 
-/-- The sign at a vertex of the binary cube. -/
+/-- The sign of a bit: `-1` for `true` and `1` for `false`. -/
 def bit (b : Bool) : ℂ := if b then -1 else 1
 
 @[simp] theorem bit_sq (b : Bool) : bit b * bit b = 1 := by cases b <;> simp [bit]
 
-/-- Diagonal entry of the sign matrix corrected by the product of all signs. -/
+/-- The diagonal entry `(∏_j s_j) s_i` of a sign matrix multiplied by the product of all signs,
+with `s_j = bit (w j)`. -/
 def entry (w : n → Bool) (i : n) : ℂ := (∏ j, bit (w j)) * bit (w i)
 
 omit [DecidableEq n] in
+/-- The product of two diagonal entries is `s_i s_j`: the common factor cancels. -/
 theorem entry_mul (w : n → Bool) (i j : n) :
     entry w i * entry w j = bit (w i) * bit (w j) := by
   rw [entry, entry, mul_mul_mul_comm, ← prod_mul_distrib]
@@ -94,7 +109,10 @@ private theorem sum_word_eq_zero {k : ℕ} (a b : Fin k → n) (i : n) (g : G)
   · simp
 
 include hz in
-/-- Each pair of holonomy indices can account for at most two of the signs. -/
+/-- **A lower bound on the degree.** Let `G` contain, for every choice of signs `s`, an element
+represented by the diagonal matrix with the entries `(∏_j s_j) s_i`. If a nonzero vector-valued
+polynomial of degree at most `r` in the entries of `D(h)` transforms under conjugation of `h` by
+the representation `D`, then `N ≤ 2 r + 1`. -/
 theorem card_le_of_hasLoopVector {r : ℕ} (hf : HasLoopVector D r) :
     Fintype.card n ≤ r + r + 1 := by
   by_contra! h

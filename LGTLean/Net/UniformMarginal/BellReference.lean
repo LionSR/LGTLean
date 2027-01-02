@@ -7,13 +7,24 @@ import LGTLean.Net.UniformMarginal.BellForm
 import QICLean.Algebra.Kronecker.TensorMap
 
 /-!
-# Stability of the decoder under an arbitrary reference
+# Recovery in the presence of a reference system
 
-The first theorem applies to a mixed logical input. The second checks
-preservation of coherences directly on a pair of physical wave functions
-entangled with a reference system.
+Let the basis labels of a system be triples, `T ≃ A × B` and `B ≃ A × I`. The channel `encode e d`
+maps a matrix `X` on `I` to `X ⊗ |Ω⟩⟨Ω|`, where `Ω` is the normalized maximally entangled vector
+of the two copies of `A`; `discard e` is the partial trace over the first copy, and `recover e d`
+discards the second copy and encodes again. On encoded matrices `recover e d ∘ discard e` is the
+identity.
 
-The tensor product arguments belong in QICLean with the cut interface.
+This file shows that the same holds when the system is entangled with a reference system `R` on
+which all maps act as the identity (`idTensorMap`). There are two forms of the statement: for the
+encoding of an arbitrary matrix on `R × I`, and for `|u⟩⟨v|`, where `u` and `v` are vectors of the
+reference and the system such that, for each label `r` of the reference, the component `u (r, ·)`
+is a product of an unnormalized maximally entangled pair of the two copies of `A` and a vector on
+`I` (`Form e d`).
+
+## Main results
+
+* `ManyBody.BellCut.recover_reference`, `ManyBody.BellCut.recover_entangled`.
 -/
 
 open Matrix Finset
@@ -29,16 +40,17 @@ local notation "𝒇" => Fin (Fintype.card A)
 
 variable [Fintype I] [DecidableEq I] [Nonempty A] {R : Type*}
 
-/-- The decoder corrects erasure on the whole encoded algebra,
-including an arbitrary reference register. -/
+/-- For every matrix `X` on a reference and the register `I`, encoding the register, discarding
+the first copy of `A` and applying the recovery map gives back the encoded matrix. -/
 theorem recover_reference (X : 𝑴 (R × I)) :
     idTensorMap (recover e d) (idTensorMap (discard e) (idTensorMap (encode e d) X)) =
       idTensorMap (encode e d) X := by
   ext ⟨r, x⟩ ⟨s, y⟩
   exact congrArg (fun Z : 𝑴 T ↦ Z x y) (recover_encode e d (bipartiteBlock X r s))
 
-/-- The reference may be entangled with the logical labels. Each
-conditional amplitude needs only satisfy the linear form condition. -/
+/-- Let `u` and `v` be vectors of a reference and the system whose components at every label of
+the reference are products of a maximally entangled pair of the two copies of `A` and a vector on
+`I`. Then the recovery map restores `|u⟩⟨v|` after the loss of the first copy of `A`. -/
 theorem recover_entangled [DecidableEq A] {u v : R × T → ℂ}
     (hu : ∀ r, ∃ f, Form e d (fun x ↦ u (r, x)) f)
     (hv : ∀ r, ∃ f, Form e d (fun x ↦ v (r, x)) f) :

@@ -31,8 +31,6 @@ links of a coordinate plane are bad with a probability of at most `r^{|Q|}`. Let
 the vertices at which `n_x` agrees with one of the two staggered configurations. Every wall of `A`
 is a bad link, so the bound of Peierls in a coordinate plane (`LGT.sum_separated_le`) applies to
 two vertices that differ in one coordinate, and `x` and `y` are connected by `D` such steps.
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open Finset Function ReflectionMaximum

@@ -7,17 +7,28 @@ import LGTLean.Net.IntegerGaussian.CovarianceMinimum
 import Mathlib.Analysis.InnerProductSpace.Positive
 
 /-!
-# Quadratic moments about a displaced centre
+# Quadratic moments about the centre of a displaced integer Gaussian
 
-For a nonnegative quadratic form, the mean of the form evaluated on
-the deviation from the prescribed centre is smallest when the centre
-is zero. We sum the one-dimensional second moment comparison of
-Regev and Stephens-Davidowitz, arXiv:1502.04796v3, Corollary 3.2,
-over a decomposition of the form into squares. This is the comparison
+Let `A` be a positive definite and `C` a positive semidefinite real matrix on `ℝ^ι`, `ι` finite,
+let `M` be a subgroup of `ℤ^ι`, and let `E_x` be the mean under the law on `M` proportional to
+`exp (-π (k-x)·A(k-x))`, `x ∈ ℝ^ι`. We prove
+
+`E_0[k·Ck] ≤ E_x[(k-x)·C(k-x)]`:
+
+the second moment about the centre `x`, in the form `C`, is smallest for `x = 0`. Write `C` as a
+finite sum of squares of linear functions. For each of them the second moment about any point is
+at least the variance, and the variance at `x` is at least the one at zero.
+
+The latter is Regev and Stephens-Davidowitz, arXiv:1502.04796v3, Corollary 3.2; the comparison is
 used in lines 940–951 for a change of metric.
 
-Move this to QICLean with `CovarianceMinimum` when the unsettled
-interface for quadratic and linear probes has been fixed.
+## Main definitions
+
+* `ManyBody.IntegerGaussian.quadraticProbe`: the function `k ↦ (k-x)·C(k-x)`.
+
+## Main results
+
+* `ManyBody.IntegerGaussian.offsetMean_quadraticProbe_le`: the inequality above.
 -/
 
 open Matrix
@@ -30,7 +41,8 @@ namespace ManyBody.IntegerGaussian
 variable {ι : Type*} [Fintype ι] {A C : Matrix ι ι ℝ}
     (M : AddSubgroup (ι → ℤ))
 
-/-- The energy increment, in units of π, when one adds `C` to the precision. -/
+/-- The quadratic function `k ↦ (k-x)·C(k-x)` on `ℤ^ι`. Adding `C` to the precision multiplies the
+displaced Gaussian weight of `k` by `exp (-π (k-x)·C(k-x))`. -/
 def quadraticProbe (C : Matrix ι ι ℝ) (x : ι → ℝ) (k : ι → ℤ) : ℝ :=
   (embed k - x) ⬝ᵥ C *ᵥ (embed k - x)
 
@@ -76,6 +88,8 @@ private theorem hasSum_probe (hA : A.PosDef) {m : ℕ} (v : Fin m → ι → ℝ
     hasSum_sq_sub M hA x (v i) (x ⬝ᵥ v i))).congr_fun fun k ↦ ?_
   simp only [hv, sub_dotProduct, Finset.sum_mul, Finset.sum_div]
 
+/-- The function `quadraticProbe C x` is summable against the Gaussian weight displaced by `x`, on
+every subgroup. -/
 theorem summable_quadraticProbe_mul_offset (hA : A.PosDef) (hC : C.PosSemidef)
     (x : ι → ℝ) :
     Summable fun k : M ↦ quadraticProbe C x k * offset A x k := by
@@ -83,9 +97,9 @@ theorem summable_quadraticProbe_mul_offset (hA : A.PosDef) (hC : C.PosSemidef)
   simpa only [div_mul_cancel₀ _ (subgroupMass_pos M hA x).ne'] using
     (hasSum_probe M hA v hv x).summable.mul_right (subgroupMass M A x)
 
-/-- In every nonnegative quadratic form, the second moment about the
-specified centre is minimal at zero. See arXiv:1502.04796v3, Corollary
-3.2 and lines 940–951. The form tested here can be singular. -/
+/-- For positive semidefinite `C`, the mean of `(k-x)·C(k-x)` under the Gaussian displaced by `x`
+is at least its value at `x = 0`. The matrix `C` may be singular. See arXiv:1502.04796v3,
+Corollary 3.2 and lines 940–951. -/
 theorem offsetMean_quadraticProbe_le (hA : A.PosDef) (hC : C.PosSemidef)
     (x : ι → ℝ) :
     offsetMean M A 0 (quadraticProbe C 0) ≤ offsetMean M A x (quadraticProbe C x) := by

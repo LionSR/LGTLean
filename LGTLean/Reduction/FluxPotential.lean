@@ -39,8 +39,6 @@ with the label `y` satisfies the constraint, which bounds the right part `H_B - 
 On the configurations with `x_l ≠ y_{l+1}` the term on the link vanishes, and the two bounds add to
 `E`; on the others nothing has changed (`LGT.FluxPotential.exists_potential`).
 
-The statements mention no gauge theory; the file moves to QICLean.
-
 ## Main definitions
 
 * `LGT.FluxPotential.form` — the real quadratic form of a matrix.

@@ -6,13 +6,30 @@ Authors: LGTLean contributors
 import LGTLean.Net.Routing.Costed
 
 /-!
-# Localized reversible computations
+# Basis permutations realized on a region with given depth and number of gates
 
-Track support as well as work and depth. Locality is checked directly
-on the classical function. Once certified it passes to the adjoint
-without any further analysis of the inverse map.
+Let `V` be a finite set of sites with basis labels `X v`, and let `F` map configurations to
+configurations. Suppose that a unitary circuit maps every basis state `|x⟩` to `|F x⟩`
+(`Implements`). If `F` does not change the labels outside a set `S` of sites, and the new labels
+in `S` depend only on the old labels in `S`, then the matrix of the circuit acts on the sites in
+`S` only.
 
-This belongs with the unitary circuit model and supported gates in QICLean.
+`Localized Γ S d n F` says that some circuit of depth at most `d` and gate count at most `n`
+realizes `F` and that its matrix is supported on `S`. Individual gates of the circuit may act
+outside `S`. The property passes to compositions and inverses.
+
+## Main definitions
+
+* `ManyBody.Reversible.Localized`.
+
+## Main results
+
+* `ManyBody.Reversible.Implements.support`: support of a permutation matrix from the underlying
+  map.
+* `ManyBody.Reversible.Costed.localize`: the same for a map realized with given depth and gate
+  count.
+* `ManyBody.Reversible.Localized.then_do`, `ManyBody.Reversible.Localized.inverse`: composition
+  and inverse.
 -/
 
 open Finset Matrix QuantumCircuit QuantumCircuit.UnitaryCircuit
@@ -28,6 +45,9 @@ variable {V : Type} [Fintype V] [DecidableEq V] {X : V → Type}
   [∀ v, Nonempty (X v)] {P : Finset V → Prop} {rank time : V → ℕ} {d n k m : ℕ}
 
 omit [∀ v, Nonempty (X v)] in
+/-- Let the unitary `U` map every basis state `|x⟩` to `|F x⟩`. If `F` fixes the labels outside
+`S`, and the labels of `F x` in `S` depend only on the labels of `x` in `S`, then `U` is supported
+on `S`. -/
 theorem Implements.support {U : Matrix (Config X) (Config X) ℂ}
     (he : Implements U F) (hu : U ∈ unitaryGroup _ ℂ)
     (hfix : ∀ v ∉ S, ∀ x, F x v = x v)
@@ -39,13 +59,18 @@ theorem Implements.support {U : Matrix (Config X) (Config X) ℂ}
   have hh := star_mem (perm_supported e S hfix hloc)
   rwa [← ho, star_eq_conjTranspose, conjTranspose_conjTranspose] at hh
 
-/-- One unitary does the computation, with the stated support and resources. -/
+/-- Some unitary circuit of depth at most `d` and gate count at most `n` maps the basis state of
+every configuration `x` to the basis state of `F x`, and its matrix acts only on the sites in `S`.
+-/
 def Localized (Γ : QuantumCircuit.Geometry V) (S : Finset V) (d n : ℕ)
     (F : Config X → Config X) :=
   ∃ c : UnitaryCircuit Γ X, c.depth ≤ d ∧ c.gateCount ≤ n ∧
     c.op ∈ supportedOperators X S ∧ Implements c.op F
 
 omit [∀ v, Nonempty (X v)] in
+/-- If `F` is realized in depth `d` with `n` gates, fixes the labels outside `S`, and computes the
+labels in `S` from the old labels in `S`, then the matrix of the same circuit is supported on `S`.
+-/
 theorem Costed.localize (h : Costed Γ d n F)
     (hfix : ∀ v ∉ S, ∀ x, F x v = x v)
     (hloc : ∀ v ∈ S, ∀ x y : Config X, (∀ u ∈ S, x u = y u) → F x v = F y v) :
@@ -54,6 +79,8 @@ theorem Costed.localize (h : Costed Γ d n F)
   exact ⟨c, hd, hw, he.support c.op_mem_unitaryGroup hfix hloc, he⟩
 
 omit [∀ v, Nonempty (X v)] in
+/-- Depths and gate counts add when the map `H` is applied after `F`, and the support stays in
+`S`. -/
 theorem Localized.then_do (h : Localized Γ S d n F) (h' : Localized Γ S k m H) :
     Localized Γ S (d + k) (n + m) (H ∘ F) := by
   obtain ⟨a, ha, ga, sa, ea⟩ := h
@@ -67,6 +94,8 @@ theorem Localized.then_do (h : Localized Γ S d n F) (h' : Localized Γ S k m H)
   exact ⟨mul_mem sb sa, eb.mul ea⟩
 
 omit [∀ v, Nonempty (X v)] in
+/-- A map realized on `S` in depth `d` with `n` gates has a left inverse that is realized with the
+same bounds. -/
 theorem Localized.inverse (h : Localized Γ S d n F) :
     ∃ H, Localized Γ S d n H ∧ Function.LeftInverse H F := by
   obtain ⟨c, hd, hn, hs, hc⟩ := h

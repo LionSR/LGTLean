@@ -18,7 +18,6 @@ potentials and blocks with the same `n₀ + n₁` the lowest levels are straight
 which cross at one point; a ground state changes from one block to the other there.
 
 Source: Bañuls, Cichy, Cirac, Jansen and Kühn, arXiv:1611.00705, supplement, lines 172–201.
-The file states no gauge theory and belongs in QICLean.
 
 ## Main definitions
 
@@ -31,7 +30,7 @@ The file states no gauge theory and belongs in QICLean.
 * `ManyBody.exists_isLeast_levels` — a symmetric operator has a lowest level in every nonzero
   invariant subspace.
 * `ManyBody.isLeast_levels_add_smul_iff` — **the lowest level of a block**.
-* `ManyBody.crossing_eq`, `ManyBody.lt_iff_lt_crossing` — **the crossing point**.
+* `ManyBody.blockEnergy_eq_iff`, `ManyBody.blockEnergy_lt_iff` — **the crossing point**.
 * `ManyBody.crossing_of_values` — the crossing point from one value in each block.
 * `ManyBody.abs_crossing_sub_le`, `ManyBody.exists_abs_crossing_sub_eq` — the error.
 -/

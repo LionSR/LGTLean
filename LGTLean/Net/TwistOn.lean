@@ -10,8 +10,6 @@ import Mathlib.MeasureTheory.Constructions.Pi
 
 `LGT.twistOn τ J` applies `τ` to the variables in `J` and leaves the others; it preserves a product
 measure if `τ` preserves each factor.
-
-This file mentions no gauge theory and belongs in QICLean.
 -/
 
 open MeasureTheory
@@ -24,6 +22,8 @@ variable {I X : Type*} [DecidableEq I] [MeasurableSpace X]
 def twistOn (τ : X → X) (J : Finset I) (x : I → X) : I → X :=
   fun i ↦ if i ∈ J then τ (x i) else x i
 
+/-- If `τ` preserves the finite measure `μ i` for every `i`, then the map `twistOn τ J` preserves
+the product measure. -/
 theorem measurePreserving_twistOn [Fintype I] {μ : I → Measure X} [∀ i, IsFiniteMeasure (μ i)]
     {τ : X → X} (hτ : ∀ i, MeasurePreserving τ (μ i) (μ i)) (J : Finset I) :
     MeasurePreserving (twistOn τ J) (Measure.pi μ) (Measure.pi μ) := by

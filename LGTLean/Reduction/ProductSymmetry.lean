@@ -21,8 +21,6 @@ restriction to the box `s^𝔼`, on which it acts as the product of the finite m
 (`LGT.LocalCutoff.IsProductSymmetry.compressMatrix_eq`). So if `W` commutes with the terms, **the
 truncation of the dressed vacuum of the box to clusters of bounded order is fixed by `W`**
 (`LGT.LocalCutoff.IsProductSymmetry.apply_truncatedVacuum`).
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open ManyBody Matrix LGT.ProductVacuum LGT.FluxTail

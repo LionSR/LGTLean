@@ -23,8 +23,6 @@ e^{-it(H₀ + λ H₁)} y = cos(ω λ t) y - i (sin(ω λ t) / ω) z + O(|λ| (1
 The proof compares the evolution with the dressed curve that is corrected by `-λ u` and `-λ w`
 (`ManyBody.norm_sub_exp_mulVec_le`).
 
-This file mentions no gauge theory and belongs in QICLean.
-
 ## Main results
 
 * `ManyBody.norm_sub_exp_mulVec_le`.

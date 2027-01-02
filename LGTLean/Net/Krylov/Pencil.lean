@@ -9,10 +9,27 @@ import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
 import Mathlib.Algebra.Polynomial.Eval.Defs
 
 /-!
-# A polynomial matrix of order the number of chains
+# The eigenvalue problem on a Krylov basis as a small polynomial matrix
 
-Only the coefficients of the terminal columns occur. Each column has as many
-powers below the leading diagonal term as the length of its own chain.
+Let `T` be symmetric on `W`, and let `W` have a basis of iterates `T ^ (j i) (x (a i))` of starting
+vectors `x r`, `r : κ`, with chains of lengths `m r` and with `c r i` the coefficients of
+`T ^ (m r) (x r)` (`IsShiftBasis`). Define the matrix of polynomials, with one row and column for
+each starting vector,
+
+  `reduced r s = δ_{rs} X ^ (m s) - ∑ i with a i = s, conj (c r i) X ^ (j i)`.
+
+For every `μ`, the overlaps `⟪x r, y⟫` with the starting vectors map the eigenspace of `T` in `W`
+at `μ` isomorphically onto the kernel of `reduced` evaluated at `μ`. In particular the geometric
+multiplicities agree, and `μ` is an eigenvalue if and only if `det reduced` vanishes at `μ`.
+
+## Main definitions
+
+* `ManyBody.Krylov.reduced`: the polynomial matrix.
+* `ManyBody.Krylov.IsShiftBasis.eigenEquiv`: the isomorphism of the eigenspace with the kernel.
+
+## Main results
+
+* `ManyBody.Krylov.IsShiftBasis.isRoot_iff`: the eigenvalues are the roots of `det reduced`.
 -/
 
 open Matrix Polynomial Finset
@@ -27,12 +44,14 @@ variable {H ι κ : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
 
 variable [DecidableEq κ] [Fintype κ]
 
-/-- Terminal equations, with one row and one column per chain. -/
+/-- The polynomial matrix `δ_{rs} X ^ (m s) - ∑ conj (c r i) X ^ (j i)`, the sum being over the
+basis vectors `i` in chain `s`, with one row and one column for each chain. -/
 def reduced (a : ι → κ) (j : ι → ℕ) (m : κ → ℕ) (c : κ → ι → ℂ) :
     Matrix κ κ ℂ[X] :=
   Matrix.of fun r s ↦ (if r = s then X ^ m s else 0) -
     ∑ i, if a i = s then C (star (c r i)) * X ^ j i else 0
 
+/-- The action of the polynomial matrix evaluated at `μ` on a vector. -/
 theorem reduced_mulVec (μ : ℂ) (u : κ → ℂ) (r : κ) :
     ((reduced a j m c).map (eval μ) *ᵥ u) r =
       μ ^ m r * u r - ∑ i, star (c r i) * (μ ^ j i * u (a i)) := by
@@ -42,6 +61,8 @@ theorem reduced_mulVec (μ : ℂ) (u : κ → ℂ) (r : κ) :
   rw [sum_comm (s := univ (α := κ)) (t := univ (α := ι))]
   simp [mul_assoc]
 
+/-- The kernel of the polynomial matrix at `μ` is the space of solutions of
+`Compatible a j m c μ`. -/
 theorem mem_ker_reduced {μ : ℂ} {u : κ → ℂ} :
     u ∈ LinearMap.ker ((reduced a j m c).map (eval μ)).mulVecLin ↔ Compatible a j m c μ u := by
   rw [LinearMap.mem_ker, Matrix.mulVecLin_apply, funext_iff]
@@ -52,8 +73,8 @@ namespace IsShiftBasis
 variable (h : IsShiftBasis W T b x a j m c)
 include h
 
-/-- The seed coordinates give a linear isomorphism onto the kernel of the
-small matrix. In particular the reduction keeps geometric multiplicities. -/
+/-- The overlaps with the starting vectors give a linear isomorphism from the eigenspace of `T` in
+`W` at `μ` onto the kernel of the polynomial matrix at `μ`. -/
 def eigenEquiv (μ : ℂ) :
     (W ⊓ Module.End.eigenspace T μ : Submodule ℂ H) ≃ₗ[ℂ]
       LinearMap.ker ((reduced a j m c).map (eval μ)).mulVecLin := by
@@ -65,6 +86,7 @@ def eigenEquiv (μ : ℂ) :
     obtain ⟨y, hy, he⟩ := h.exists_eigen (mem_ker_reduced.mp u.property)
     exact ⟨⟨y, hy⟩, Subtype.ext he⟩
 
+/-- The roots of `det reduced` are the eigenvalues of `T` on `W`. -/
 theorem isRoot_iff (μ : ℂ) :
     (reduced a j m c).det.IsRoot μ ↔ ∃ y ∈ W, y ≠ 0 ∧ T y = μ • y := by
   change evalRingHom μ (reduced a j m c).det = 0 ↔ _

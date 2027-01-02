@@ -17,8 +17,6 @@ import Mathlib.MeasureTheory.Group.Circle
 * **`p_s(x ȳ)` is a kernel of heat type** for the phase `x`, with `Λ = e^{2s}`
   (`LGT.isPhaseKernel_circleHeat`): with the square root `p_{s/2}`,
   `e^s ∫ p_{s/2}(x ū) p_{s/2}(y ū) u² du = x y p_s(x ȳ)`.
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open MeasureTheory

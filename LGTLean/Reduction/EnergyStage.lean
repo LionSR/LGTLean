@@ -13,8 +13,6 @@ size `A`, and creators `K_X` of size `u`. The step `LGT.PatternGap.IsStage.exist
 `H₀ + ∑_X (V_X + K_X + K_X^*)` with a unitary operator. Up to a constant and a remainder the result
 is a stage with the sizes `A + 100 u / δ²` and `4800 u² / δ²`, for a loss `3 δ` of the exponential
 weight.
-
-The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open ManyBody LGT.FluxTail LGT.ProductVacuum Filter Topology NormedSpace

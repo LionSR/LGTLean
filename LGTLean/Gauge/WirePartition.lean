@@ -8,11 +8,32 @@ import LGTLean.Gauge.ForestBasis
 import LGTLean.Net.Wiring.RootedCuts
 
 /-!
-# The cost of separating a branch into small output blocks
+# Cutting the wiring graph of a circuit into blocks with few outputs
 
-Choose a maximal forest of the wiring. Its cuts cost at most one
-edge per `t` terminals. All remaining wires are accounted for by
-the join count and the allowed number of independent components.
+The graph of the wires of a circuit (`QuantumCircuit.Wiring.Diagram`,
+`LGTLean/Net/Wiring/Diagram.lean`) has a node for each gate and an output node for each wire
+`v ∈ V`; the condition `d.Budget a w` says that `|Edge| + |V| = |Node| + w` and that every node has
+degree at most `2a`. For a map `g` of the nodes, its blocks are its fibres, `splits d.ends g` is the
+number of edges between different blocks, and `load (g ∘ d.output) x` is the number of outputs in
+the block of `x`.
+
+Let `b` be a family of pairs of wires that connects all of `V`, such that every two-colouring of the
+nodes constant along the edges separates at most `k` of these pairs. Then for `a > 0` and every
+`t > 0` there is a `g` such that each block has at most `2at` outputs, and
+
+    t (|V| + splits d.ends g) ≤ t (w + 1 + k) + |V|.
+
+One takes a maximal forest of the graph, which by the condition on `b` has at most `k + 1`
+components, and divides it with `LGT.Lattice.ForestOn.partition`; the edges outside the forest are
+counted by `w` and `k`.
+
+## Main definitions
+
+* `LGT.Lattice.Wiring.graph`: the diagram as a lattice.
+
+## Main results
+
+* `LGT.Lattice.Wiring.partition`.
 -/
 
 open Finset QuantumCircuit.Wiring
@@ -24,7 +45,8 @@ namespace LGT.Lattice.Wiring
 variable {V I : Type} [Fintype V] [Fintype I]
   (d : Diagram V) {a w k t : ℕ}
 
-/-- Orientations come from the order of circuit layers. -/
+/-- The wiring graph as a lattice: every edge is oriented from its first to its second end, in the
+order of the layers of the circuit. -/
 def graph (d : Diagram V) : Lattice d.Node d.Edge :=
   ⟨fun e ↦ (d.ends e).1, fun e ↦ (d.ends e).2⟩
 
@@ -57,6 +79,10 @@ private theorem chords (F : Finset d.Edge) (g : d.Node → d.Node) :
   have := card_le_univ F
   omega
 
+/-- **Blocks with few outputs.** Let `d` satisfy `Budget a w` with `a > 0`, let the pairs `b i`
+connect all wires to `o`, and let every two-colouring of the nodes that is constant along the edges
+separate at most `k` of the pairs. For `t > 0` the nodes can be grouped by a map `g` into blocks
+with at most `2at` outputs each, such that `t (|V| + splits d.ends g) ≤ t (w + 1 + k) + |V|`. -/
 theorem partition (ha : 0 < a) (ht : 0 < t) (h : d.Budget a w)
     (o : V) (b : I → V × V)
     (hc : ∀ p : V → Bool, (∀ i, p (b i).1 = p (b i).2) → ∀ v, p v = p o)

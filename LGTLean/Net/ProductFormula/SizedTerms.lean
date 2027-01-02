@@ -28,8 +28,6 @@ the next term is related to one of them, so that the sum over it gives a factor 
 `N` is absorbed by a part of the exponential, `N e^{θN} ≤ e^{(θ + δ)N} / (e δ)`. With `δ = κ / p`
 there are `p` such steps, and `(p / e)^p ≤ p!`.
 
-This file mentions no gauge theory and belongs in QICLean.
-
 *Source.* Norms with an exponential in the number of sites, and a bound with the loss of a part of
 the decay rate, are used in arXiv:1509.05386, lines 666–669 and `lem: main`, line 993, for the
 conjugation by the exponential of one potential; the sum over nested commutators is that of Childs,

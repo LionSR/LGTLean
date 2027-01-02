@@ -6,13 +6,27 @@ Authors: LGTLean contributors
 import LGTLean.Net.SpectralFlow.BandProduct
 
 /-!
-# Normalization of the product filter
+# Lower bounds for the integral of the product filter
 
-A single relative estimate, `kernel_zero_le_bandMass`, lets us use the first filter
-as a uniform integrable majorant for the product. A second absolute estimate on the
-normalization, costing only a linear factor in the index, controls the far tail.
+With `f_{p,s} = spectralKernel p s`, the Fourier transform of the cutoff `spectralCutoff p s`
+supported in `[-s, s]`, the product filter `bandProduct p s = f_{1, 2s/3} f_{p, s/3}` has the
+integral `bandMass p s`. To normalize it we need lower bounds on this integral. For `p ≥ 1` and
+`s > 0`,
 
-This belongs with the spectral filter bounds in QICLean.
+    e⁻¹ f_{p, s/3}(0) ≤ bandMass p s,    c(s) / p ≤ bandMass p s,
+
+with `c(s) = massFloor s > 0` independent of `p`. Since `|f_{p,s}(t)| ≤ f_{p,s}(0)`, the first bound
+shows that the normalized product is at most `e |f_{1, 2s/3}(t)|`, uniformly in `p`. The second one
+loses a factor `p` and is used for large times.
+
+## Main definitions
+
+* `SpectralFilter.massFloor`: the constant `c(s)`.
+
+## Main results
+
+* `SpectralFilter.kernel_zero_le_bandMass`: the first bound.
+* `SpectralFilter.massFloor_le`: the second bound.
 -/
 
 open MeasureTheory Real
@@ -46,6 +60,8 @@ private theorem cutoff_lower (hp : 1 ≤ p) (hs : 0 < s) (hy : |y| ≤ s / (2 * 
   simp only [one_div, inv_inv] at h6
   linarith
 
+/-- For `p ≥ 1` and `s > 0`, the kernel has its maximal absolute value at time zero:
+`|f_{p,s}(t)| ≤ f_{p,s}(0)`. -/
 theorem abs_spectralKernel_le_zero_time (hp : 1 ≤ p) (hs : 0 < s) (t : ℝ) :
     |spectralKernel p s t| ≤ spectralKernel p s 0 := by
   unfold spectralKernel
@@ -58,6 +74,7 @@ theorem abs_spectralKernel_le_zero_time (hp : 1 ≤ p) (hs : 0 < s) (t : ℝ) :
   rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg (spectralCutoff_nonneg ..)]
   exact mul_le_of_le_one_right (spectralCutoff_nonneg ..) (abs_cos_le_one _)
 
+/-- For `p ≥ 1` and `s > 0`, the integral of the product filter is at least `e⁻¹ f_{p, s/3}(0)`. -/
 theorem kernel_zero_le_bandMass (hp : 1 ≤ p) (hs : 0 < s) :
     exp (-1) * spectralKernel p (s / 3) 0 ≤ bandMass p s := by
   have h1 := continuous_spectralCutoff (p := 1) le_rfl (by positivity : 0 < 2 * s / 3)
@@ -93,11 +110,12 @@ private theorem kernel_zero_lower (hp : 1 ≤ p) (hs : 0 < s) :
   simpa only [spectralKernel, zero_mul, cos_zero, mul_one] using
     mul_le_mul_of_nonneg_left h (by positivity : 0 ≤ (2 * π)⁻¹)
 
-/-- A lower bound on the normalization after multiplying by the filter index. -/
+/-- The constant `e⁻¹ (2 π)⁻¹ (s / 3) e⁻¹`. Divided by `p` it bounds `bandMass p s` from below. -/
 def massFloor (s : ℝ) : ℝ := exp (-1) * ((2 * π)⁻¹ * (s / 3 * exp (-1)))
 
 theorem massFloor_pos (hs : 0 < s) : 0 < massFloor s := by unfold massFloor; positivity
 
+/-- For `p ≥ 1` and `s > 0`, `massFloor s / p ≤ bandMass p s`. -/
 theorem massFloor_le (hp : 1 ≤ p) (hs : 0 < s) :
     massFloor s / p ≤ bandMass p s := by
   refine le_trans ?_ (kernel_zero_le_bandMass hp hs)

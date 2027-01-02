@@ -25,10 +25,6 @@ let `χ_λ(U) = Tr(E^λ_{00} U^{⊗k})` be the character of its multiplicity spa
 
 The proof is Schur's: the average `∫ D(g)^{⊗k} X D(g)^{⊗k†}` commutes with the commutant of the copy
 permutations, under which the multiplicity space is irreducible.
-
-Nothing here mentions a gauge theory; it belongs in QICLean, next to
-`QICLean/Representation/Twirl/FiniteGroupUnitaryAverage.lean`, and moves there once a second
-use fixes its interface.
 -/
 
 open Finset Matrix PermutationRepresentation MeasureTheory

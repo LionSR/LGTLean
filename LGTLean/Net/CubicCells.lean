@@ -22,8 +22,6 @@ is between the cubes with the corners `x - e_k` and `x`.
 * `LGT.CubicCells.isBox` — a box with `n_j + 1 ≤ N_j` is contained in the torus, at any place.
 * `LGT.CubicCells.torus_mean_mem_Icc` — the mean of a link in the torus is between the means in
   the box with free links and with the links of the boundary fixed.
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open Finset LGT.Ising LGT.SpinClusters

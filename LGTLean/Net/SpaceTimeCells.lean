@@ -38,9 +38,6 @@ site in a slab, so the cells are the points of the torus `SpaceTime.Vertex d M N
 
 `BadDecays` is the counterpart of `LGT.SpaceTime.Decays`, for the side of the couplings where there
 is one infinite cluster. It is a definition; here it is not shown for any coupling.
-
-This file mentions no gauge theory. It moves to QICLean together with
-`LGTLean/Net/SpaceTimeTorus.lean`.
 -/
 
 open Finset Filter LGT.HomogeneousClusters LGT.BadChains

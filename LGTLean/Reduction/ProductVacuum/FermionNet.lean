@@ -32,8 +32,7 @@ on the tensor factors of `S`, and `O` commutes with the total parity.
 commute with the even operators of disjoint regions, and those of disjoint regions anticommute; so
 `O` commutes with `O' Π`, `Π` the total parity (`LGT.ProductVacuum.IsOddIn.commute_mul_parity`).
 
-The number of states of a site can be infinite. The file mentions no gauge theory and belongs in
-QICLean.
+The number of states of a site can be infinite.
 -/
 
 open ManyBody LGT.FluxTail

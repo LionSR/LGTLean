@@ -19,8 +19,6 @@ parity, `p(x_B) = p(x_A)`, and `σ_A(x_A, y_A) (-1)^{p(x_A) p(y_A)}` is the exch
 **opposite** order of `A`. So `σ` factorizes along the cut on the central configurations
 (`LGT.ProductVacuum.factorsAlong_fermionic`), and the trace norm across the cut has the properties
 on which the perturbation theory of a product vacuum rests.
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open ManyBody

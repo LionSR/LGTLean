@@ -29,8 +29,7 @@ conjugation by `1 - iβ`, which takes `i X` to `β X` for `X` odd. For `D` self-
 see `LGTLean.Net.SchriefferWolff.UnboundedFoldyWouthuysen`.
 
 No condition is put on the size of `D` relative to `m`. The statements and proofs are not taken from
-a source. The file mentions no gauge theory; it belongs in QICLean, beside the Schrieffer–Wolff
-transformation.
+a source.
 
 ## Main definitions
 

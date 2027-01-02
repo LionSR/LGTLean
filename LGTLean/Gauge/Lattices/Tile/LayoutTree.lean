@@ -7,11 +7,37 @@ import LGTLean.Gauge.Lattices.Tile.Seams
 import LGTLean.Gauge.Lattices.Tile.Cover
 
 /-!
-# Contacts in both directions between the grid and the torus
+# Neighbouring tiles and the steps of the grid
 
-Every forward nonwrapping step has a physical anchor. Conversely,
-if two blocks share a directed link they are either consecutive
-intervals or separated by a periodic seam.
+The `L × L` torus `LGT.squareTorus L` has the vertices `(x, y)`, `x, y : ZMod L`, and at each
+vertex the horizontal link `((x, y), false)` to `(x + 1, y)` and the vertical link `((x, y), true)`
+to `(x, y + 1)`. Coordinates are represented by `0, …, L - 1`. For `r ≥ 1` this range is cut into
+intervals of `r` points, the last one possibly shorter, with the numbers `0, …, m`,
+`m = (L - 1) / r` rounded down (`LGT.SquareTorus.Tile.index`). Products of two intervals are the
+tiles. The boundary vertices are those with a coordinate that is the first or the last point of its
+interval (`LGT.SquareTorus.Tile.Side`).
+
+The layout `LGT.SquareTorus.Tile.tiles L r` records this structure for the computation of the
+values `k (src e) * c (mark e) * (k (dst e))⁻¹` of all links from a gauge transformation `k` with
+`k (0, 0) = 1` and two group elements `c false`, `c true`, the winding values. A link that crosses
+the periodic seam has a mark, `false` for a horizontal and `true` for a vertical link; on a link
+without a mark the middle factor is absent.
+
+Let `m ≥ 1`. The pairs of different tiles joined by a link between boundary vertices are compared
+with the steps on the grid `{0, …, m}²`. Each step to the right or upwards without wrapping is
+realized by a link, for example the one that ends at the first point of the new interval
+(`LGT.SquareTorus.Tile.grid_tree`). Conversely a link between different tiles leads to the next
+interval in one coordinate or crosses the seam, hence its pair of tiles is a step of the grid. So
+each pair is a step of the program `LGT.SquareTorus.Tile.Grid.early`, which contains the steps that
+move the winding values, or leads from a parent to its child in the spanning tree of the tiles
+(`LGT.SquareTorus.Tile.contacts`).
+
+## Main results
+
+* `LGT.SquareTorus.Tile.successor` — a step to another interval leads to the next one.
+* `LGT.SquareTorus.Tile.grid_tree` — each step without wrapping is realized by a link.
+* `LGT.SquareTorus.Tile.contacts` — each pair of neighbouring tiles is a step of the program or of
+  the tree.
 -/
 
 open Finset LGT.GaugeSweep ManyBody.Routing
@@ -32,7 +58,8 @@ local notation "𝓂" => (L - 1) / r
 
 variable {x : ZMod L}
 
-/-- A link can only move to the immediately following interval. -/
+/-- If `x + 1 ≠ 0` and `x + 1` is in another interval than `x`, then the number of its interval is
+larger by one. -/
 theorem successor (hr : 0 < r) (hn : x + 1 ≠ 0)
     (hx : index r (x + 1) ≠ index r x) :
     (index r (x + 1)).val = (index r x).val + 1 := by
@@ -56,6 +83,9 @@ private theorem previous (hr : 0 < r) (i : Axis L r) (hi : 0 < i.val) :
   rw [sub_add_cancel, low_index hr] at hs
   exact hs.symm
 
+/-- If `r ≥ 1` and there are at least two intervals, then the tiles have the seams of a periodic
+grid, and each step to the right or upwards without wrapping is realized by a link between boundary
+vertices. -/
 theorem grid_tree (hr : 0 < r) (hm : 0 < 𝓂) : GridTree (ℓ) := by
   refine ⟨seams hr hm, ?_⟩
   rintro _ (⟨x, hx, y, hy, rfl⟩ | ⟨x, hx, y, hy, rfl⟩)
@@ -81,6 +111,8 @@ theorem grid_tree (hr : 0 < r) (hm : 0 < 𝓂) : GridTree (ℓ) := by
   exact (at_cell _ _ _ hx (by omega)).2 ⟨rfl, rfl⟩
 
 
+/-- Each ordered pair of different tiles joined by a link between boundary vertices is in `early m`
+or consists of a parent and its child. -/
 theorem contacts (hr : 0 < r) (hm : 0 < 𝓂) :
     (ℓ).bridges ⊆ early 𝓂 ∪ (grid_tree hr hm).tree.reserved := by
   intro z hz

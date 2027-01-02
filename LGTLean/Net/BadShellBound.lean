@@ -30,8 +30,6 @@ plaquettes with the normal direction `τ`.
 
 This is the hypothesis `hbad` of `LGT.SpinClusters.openProb_sub_le_exp`, up to the two hypotheses on
 the dual correlations.
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open Finset LGT.Ising LGT.Clusters LGT.SpinClusters

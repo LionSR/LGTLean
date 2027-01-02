@@ -26,8 +26,6 @@ operator it is `ManyBody.amplify` (`ManyBody.ampliation_eq_amplify`).
 * `ManyBody.ampliation_injective` — the homomorphism is injective if `Y` is not empty.
 * `ManyBody.ampliation_mem_region`, `ManyBody.exists_ampliation_eq` — **the operators on the sites
   of `B` are the operators `O ⊗ 1`**.
-
-The statements mention no gauge theory and belong in QICLean.
 -/
 
 open scoped InnerProductSpace lp ComplexConjugate

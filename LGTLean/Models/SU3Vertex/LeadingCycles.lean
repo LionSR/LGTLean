@@ -7,11 +7,28 @@ Authors: LGTLean contributors
 import LGTLean.Models.SU3Vertex.LinkNumbers
 
 /-!
-# The leading three-term action on a chain
+# The leading term of the seventh Casimir operator for a large number of determinants
 
-Multiply the answer by the sample variable to include the case of a missing
-forward factor. The two surviving cycles give the products of the three
-forward and the three reverse link numbers.
+For a number `r` let `ev_r` (`evalChain s r`) be the evaluation at a point where the species `s` is
+the identity matrix and `a(I)·b(J)` is `0` for `I = J`, `r` for the link `L†₀₁`, and `1` for the
+other five links. It maps a naive ket with the power `u 0` of `L†₀₁` to `r^(u 0)`.
+
+Let `Λ = N₀₁^a N₁₂^b N₂₀^c N₁₀^d N₂₁^e N₀₂^f` (`sixLinks`) be a product of links
+`N_{IJ} = a(I)·b(J)`. For kets with `t` unpaired determinants the operator `T_A T_B` is, after
+clearing denominators, a polynomial in `t`, whose top coefficient is the operator
+`topTriple s false ∘ topTriple s true` applied to `Λ` (`PowerSample.lean`). This file computes its
+evaluation:
+
+  `r · ev_r(topTriple s false (topTriple s true Λ)) = (a b c + r d e f) r^a`.
+
+The two summands come from the two cyclic permutations of the three legs: three derivatives in the
+links `N₀₁, N₁₂, N₂₀`, respectively `N₁₀, N₂₁, N₀₂`. The factor `r` on the left makes the formula
+valid for `a = 0`. Also `ev_r(T_A T_B) = 1 + r` for the product of the two determinants.
+
+## Main results
+
+* `LGT.SU3Vertex.evalChain_forward`, `LGT.SU3Vertex.evalChain_reverse` — the two cyclic terms.
+* `LGT.SU3Vertex.evalChain_top_double` — the leading term.
 -/
 
 open MvPolynomial
@@ -21,16 +38,21 @@ noncomputable section
 
 namespace LGT.SU3Vertex
 
+/-- The evaluation of the variable of the link `N_{IJ}`: `0` for `I = J`, `r` for `N₀₁`, and `1`
+otherwise. -/
 theorem evalChain_linkMode (s : Bool) (r : ℂ) (I J : Fin 3) :
     evalChain s r (X (linkMode s I J)) =
       if I = J then 0 else if (I, J) = (0, 1) then r else 1 := by
   rw [← identitySpecies_pair, evalChain_identitySpecies, evalChain_pair]
 
+/-- The evaluation of the product of links with powers `a, b, c, d, e, f` is `r^a`. -/
 theorem evalChain_sixLinks (s : Bool) (r : ℂ) (a b c d e f : ℕ) :
     evalChain s r (identitySpecies s (sixLinks a b c d e f)) = r ^ a := by
   rw [evalChain_identitySpecies]
   simp [sixLinks, ketProduct, quanta, evalChain_pair]
 
+/-- Three derivatives in the variables of the links `N₀₁, N₁₂, N₂₀`, applied to the product of
+links: `r` times the evaluation is `a b c r^a`. -/
 theorem evalChain_forward (s : Bool) (r : ℂ) (a b c d e f : ℕ) :
     r * evalChain s r (cycleDeriv s (if s then forwardPerm else forwardPerm.symm)
       (identitySpecies s (sixLinks a b c d e f))) = (a : ℂ) * b * c * r ^ a := by
@@ -44,6 +66,8 @@ theorem evalChain_forward (s : Bool) (r : ℂ) (a b c d e f : ℕ) :
     simpa [evalChain_linkMode, quanta, evalChain_sixLinks] using! h2
   · simpa [evalChain_linkMode, quanta, evalChain_sixLinks] using! h1
 
+/-- Three derivatives in the variables of the links `N₁₀, N₂₁, N₀₂`, applied to the product of
+links: the evaluation is `d e f r^a`. -/
 theorem evalChain_reverse (s : Bool) (r : ℂ) (a b c d e f : ℕ) :
     evalChain s r (cycleDeriv s (if s then forwardPerm.symm else forwardPerm)
       (identitySpecies s (sixLinks a b c d e f))) = (d : ℂ) * e * f * r ^ a := by
@@ -57,6 +81,8 @@ theorem evalChain_reverse (s : Bool) (r : ℂ) (a b c d e f : ℕ) :
   · rw [show (d : ℂ) * e * f = (f : ℂ) * d * e by ac_rfl]
     simpa [evalChain_linkMode, quanta, evalChain_sixLinks] using! h2
 
+/-- The leading coefficient of `T_A T_B` on a product of links: `r` times its evaluation is
+`(a b c + r d e f) r^a`. -/
 theorem evalChain_top_double (s : Bool) (r : ℂ) (a b c d e f : ℕ) :
     r * evalChain s r (topTriple s false (topTriple s true (sixLinks a b c d e f))) =
       ((a : ℂ) * b * c + r * d * e * f) * r ^ a := by
@@ -65,6 +91,7 @@ theorem evalChain_top_double (s : Bool) (r : ℂ) (a b c d e f : ℕ) :
   have h2 := evalChain_reverse s r a b c d e f
   cases s <;> simp only [Bool.false_eq_true, ↓reduceIte] at h1 h2 <;> rw [h1, h2] <;> ring
 
+/-- The evaluation of the product of the two determinants is `1 + r`. -/
 theorem evalChain_triples (s : Bool) (r : ℂ) :
     evalChain s r (triple true * triple false) = 1 + r := by
   rw [triple_eq, triple_eq]

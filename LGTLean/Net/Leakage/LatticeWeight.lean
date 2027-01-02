@@ -33,8 +33,7 @@ constants in the theorems on leakage contain only the sum `Σ_w k_w`, not the nu
 * `ManyBody.sum_mul_ends_le` — a sum over the links of the values at both ends, as a sum over the
   vertices.
 
-This file mentions no gauge theory and belongs in QICLean. The statements are not taken from a
-source.
+The statements are not taken from a source.
 -/
 
 open Finset

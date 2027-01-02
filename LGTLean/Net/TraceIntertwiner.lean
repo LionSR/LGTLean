@@ -24,8 +24,6 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Series
 
 *Proof of the first one.* `c tr (P e^{uM}) = tr (G e^{uN})` with `G = Kᵀ K`, and `G² = c v G`. So
 `H = c v - G` satisfies `H² = c v H`, and `c v tr (H e^{uN}) = tr (H² e^{uN})` is a sum of squares.
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open Finset Matrix

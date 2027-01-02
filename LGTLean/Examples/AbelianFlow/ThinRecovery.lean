@@ -7,12 +7,37 @@ import LGTLean.Examples.AbelianFlow.CutAverage
 import LGTLean.Examples.AbelianFlow.CutDecoder
 
 /-!
-# Recovering on a thin cross after scattered erasures
+# Decoders on thin crosses and after the loss of some links
 
-Thicken one row and one column. Their union costs at most `4 L (2 r - 1)` links.
-All the remaining links may be lost. Even if a further set of links is erased in
-arbitrary positions, choose the cross by averaging. The additional error is bounded
-by a constant times the number of extra erasures divided by `L`.
+The cross at `z = (z₁, z₂)` consists of all links with base point in the column `z₁` or in the row
+`z₂` (`windingCuts z`), and `clearance z e` is the smaller of the two cyclic distances of the base
+point of `e` from that column and that row. `HasDecoder X (G × G) W K ε` means that operators
+supported in `K` define an isometry that maps every unit vector of `W` to a state of a register of
+dimension `|G| ^ 2` times one fixed residual state, up to an error `ε` in norm. Let `W` be a
+subspace of the states on the links of the `L × L` torus with the property `HasCutDecoder W A a α`:
+for every region `K` containing a cross it has a decoder on `K` whose error is `A` times the sum of
+`exp (-a (dist x y) ^ α)` over the links `x` of the cross and `y ∉ K`.
+
+The thick cross of radius `r` consists of the links with clearance less than `r` from `z`, at most
+`4 L (2 r - 1)` of them. For `A ≥ 0`, `a, α > 0` and `C = recoveryCost A a α`:
+
+* `W` has a decoder on every thick cross of radius `r ≥ 1` with the error
+  `C L exp (-(a / 2) r ^ α)`.
+* Let `R` be a set of lost links with `4 |R| (2 t - 1) ≤ L`, `t ≥ 1`. Then there is a `u ∈ ℤ_L` such
+  that for every `r ≥ 1` the subspace `W` has a decoder on the thick cross at `(u, u)` without the
+  links of `R`, with the error `C (L exp (-(a / 2) r ^ α) + (|R| / L) exp (-(a / 2) t ^ α))`.
+
+In the second case the position of the cross is chosen by averaging.
+
+## Main definitions
+
+* `LGT.AbelianDuality.thickCross`: the thick cross.
+* `LGT.AbelianFields.recoveryCost`: the constant `C`.
+
+## Main results
+
+* `LGT.AbelianFields.HasCutDecoder.thin`, `LGT.AbelianFields.HasCutDecoder.avoiding`: the two
+  statements.
 -/
 
 open Finset Matrix ManyBody ManyBody.SpectralFlow
@@ -23,13 +48,14 @@ namespace LGT.AbelianDuality
 
 variable {L : ℕ} [NeZero L] {r : ℕ}
 
-/-- Horizontal and vertical strips of radius `r` about a winding cross. -/
+/-- The links whose clearance from the cross at `z` is less than `r`. -/
 def thickCross (z : ZMod L × ZMod L) (r : ℕ) : Finset (TorusLink L L) :=
   univ.filter fun e ↦ clearance z e < r
 
 theorem mem_thickCross {z : ZMod L × ZMod L} {e : TorusLink L L} :
     e ∈ thickCross z r ↔ clearance z e < r := by simp [thickCross]
 
+/-- The thick cross of radius `r` has at most `4 L (2 r - 1)` links. -/
 theorem card_thickCross_le (z : ZMod L × ZMod L) (r : ℕ) :
     (thickCross z r).card ≤ 4 * L * (2 * r - 1) := by
   let B (u : ZMod L) := univ.filter fun v ↦ cycleDist u v < r
@@ -45,6 +71,7 @@ theorem card_thickCross_le (z : ZMod L × ZMod L) (r : ℕ) :
     (Nat.mul_le_mul_left L (card_cycleDist_lt_le z.2 r))))).trans_eq ?_
   ring
 
+/-- For `r ≥ 1` the thick cross contains the cross. -/
 theorem windingCuts_subset_thickCross (z : ZMod L × ZMod L) (hr : 1 ≤ r) :
     windingCuts z ⊆ thickCross z r := fun _ he ↦
   mem_thickCross.2 (by rw [clearance_eq_zero he]; exact hr)
@@ -64,6 +91,9 @@ private theorem cut_distance (z : ZMod L × ZMod L) (r : ℕ)
   · rw [he]
     exact h.2.trans (Nat.le_add_left ..)
 
+/-- For `a, α > 0`, the sum of `exp (-a (dist x y) ^ α)` over the links `x` of the cross at `z` and
+the links `y` outside the thick cross of radius `r` is at most
+`4 L · weightMass 8 2 (a / 2) α · exp (-(a / 2) r ^ α)`. -/
 theorem sum_weights_outside_cross {a α : ℝ} (ha : 0 < a) (hα : 0 < α)
     (z : ZMod L × ZMod L) (r : ℕ) :
     ∑ x ∈ windingCuts z, ∑ y ∈ (thickCross z r)ᶜ, weight ((linkGeometry L).dist x) a α y ≤
@@ -88,11 +118,12 @@ variable {G : Type*} [Fintype G] [DecidableEq G] {L : ℕ} [NeZero L]
   {W : Submodule ℂ (EuclideanSpace ℂ (TorusLink L L → G))}
   {A a α : ℝ} {r t : ℕ} {R : Finset (TorusLink L L)}
 
-/-- Price per link of the winding and per extra erased fraction. -/
+/-- The constant `4 A · weightMass 8 2 (a / 2) α` in the error of the decoders. -/
 def recoveryCost (A a α : ℝ) := 4 * A * weightMass 8 2 (a / 2) α
 
-/-- **Universal readout on a thin cross.** One can discard every link outside the
-cross. The decoder does not depend on the encoded state or on the noise there. -/
+/-- **A decoder on a thin cross.** Let `HasCutDecoder W A a α` with `A ≥ 0` and `a, α > 0`. For
+every `z` and `r ≥ 1` the subspace `W` has a decoder on the thick cross of radius `r`, with the
+error `recoveryCost A a α * L * exp (-(a / 2) r ^ α)`. -/
 theorem HasCutDecoder.thin (h : HasCutDecoder W A a α)
     (hA : 0 ≤ A) (ha : 0 < a) (hα : 0 < α) (z : ZMod L × ZMod L) (hr : 1 ≤ r) :
     HasDecoder (fun _ ↦ G) (G × G) W (thickCross z r)
@@ -102,9 +133,11 @@ theorem HasCutDecoder.thin (h : HasCutDecoder W A a α)
   exact (mul_le_mul_of_nonneg_left (sum_weights_outside_cross ha hα z r) hA).trans_eq
     (by unfold recoveryCost; ring)
 
-/-- **A thin decoder avoiding arbitrary known erasures.** The cross can be chosen
-independently of its eventual width. With `t = 1` this allows any set of at most `L/4`
-extra erasures and pays at most a constant times `R.card / L` in additional error. -/
+/-- **A decoder that avoids given links.** Let `HasCutDecoder W A a α` with `A ≥ 0` and `a, α > 0`,
+and let `R` be a set of links with `4 |R| (2 t - 1) ≤ L`, `t ≥ 1`. There is a `u` such that for
+every `r ≥ 1` the subspace `W` has a decoder on the thick cross of radius `r` at `(u, u)` without
+the links of `R`, with the error `C (L exp (-(a / 2) r ^ α) + (|R| / L) exp (-(a / 2) t ^ α))`,
+`C = recoveryCost A a α`. -/
 theorem HasCutDecoder.avoiding (h : HasCutDecoder W A a α)
     (hA : 0 ≤ A) (ha : 0 < a) (hα : 0 < α) (ht : 1 ≤ t)
     (hR : 4 * (R.card * (2 * t - 1)) ≤ L) :

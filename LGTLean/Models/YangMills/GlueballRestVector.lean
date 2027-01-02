@@ -9,12 +9,35 @@ import LGTLean.Reduction.BlochRestVector
 import LGTLean.Net.RayleighBounds
 
 /-!
-# A state attaining the physical mass on a torus
+# A state at rest that attains the mass on a torus
 
-Suppose an internal state with amplitudes in `{1, -1}` is an eigenvector at
-zero momentum and the Bloch matrices are bounded below by its eigenvalue.
-The corresponding sum of translates then attains the variational gap on
-the full physical subspace.
+*Setting.* On the torus `(ℤ/L)^D` let `H = a ∑_e E_e² + ∑_p (β tr U_p + h.c.)`, for a compact gauge
+group, act on the square-summable functions of the labels of the links, for an eigenbasis of `E²` on
+one link with the gap `c` (`IsLinkBasis`). `IsLinkBasis.IsCovariantBand` (`GlueballDispersion.lean`)
+describes the lowest levels at strong coupling: a vacuum `Ψ_0` of energy `E_0`; orthonormal
+gauge-invariant eigenvectors `Ψ_1, …, Ψ_m`, the band of one glueball, with
+`|E_k - E_0 - 4 a c| ≤ K θ`; no other gauge-invariant state below `E_0 + (1 - K θ / a) a (4 c + g)`;
+and an orthonormal basis `Φ_{x,q}` of the band, permuted by the translations, in which `H` has the
+matrix `t`. The index `q ∈ Q` gives the plane and the orientation of a plaquette, and
+`t(k) = blochMatrix t k` is the `Q × Q` matrix of `H` at the momentum `k`.
+
+For amplitudes `v` on `Q`, `restVector Φ v = ∑_{x,q} v_q Φ_{x,q}` is the state of momentum zero with
+these amplitudes. For signs `s_i = ±1`, `signedMatrix s A` is the matrix `s_i s_j A_ij`, and
+`HasRayleighBounds A l u δ` says that `Re ⟨v, A v⟩ ≥ l ‖v‖² + δ ∑_{i,j} |v_i - v_j|²` for every
+vector `v` and `Re ⟨1, A 1⟩ ≤ u |Q|` for the constant vector.
+
+Let the signs `s` be an eigenvector of `t(0)` with the eigenvalue `e`, and let `s_i s_j t_ij(k)`
+have Rayleigh bounds with the lower bound `e + f(k)`, `f ≥ 0`, and the same `δ ≥ 0` at all momenta
+of the torus. If `a, c, g > 0`, `Q` is nonempty, `K (θ / a) (4 c + g) ≤ g / 2` and
+`4 K θ ≤ a min (4 c, g / 2)`, then `e - E_0 > 0` is the least energy above the vacuum in the whole
+gauge-invariant space orthogonal to the vacuum.
+
+## Main results
+
+* `LGT.YangMills.IsLinkBasis.IsCovariantBand.restVector_mem`: states at rest are gauge invariant and
+  orthogonal to the vacuum.
+* `LGT.YangMills.IsLinkBasis.IsCovariantBand.isLeast_of_signed_rest`: the identification of the
+  mass.
 -/
 
 open Matrix ManyBody MeasureTheory LGT.CompactGroup LGT.FluxTail LGT.PatternGap
@@ -41,6 +64,7 @@ variable {G : Type*} [Group G] {n : Type*} [Fintype n] [DecidableEq n] {D₀ : G
   {Φ : (Fin D → ZMod L) × Q → ConfigL2 ((Fin D → ZMod L) × Fin D) κ}
   {t : Matrix ((Fin D → ZMod L) × Q) ((Fin D → ZMod L) × Q) ℂ} {lam : (Fin D → ZMod L) → ℂ}
 
+/-- The states `∑_{x,q} v_q Φ_{x,q}` at rest are gauge invariant and orthogonal to the vacuum. -/
 theorem IsLinkBasis.IsCovariantBand.restVector_mem
     (h : hb.IsCovariantBand dir ori (fun _ ↦ β) a θ K g Ψ E Φ t lam) (v : Q → ℂ) :
     restVector Φ v ∈ invariantLinks b (hypercubicTorus L D) ∧
@@ -59,6 +83,8 @@ theorem IsLinkBasis.IsCovariantBand.restVector_mem
     | add w z _ _ hw hz => rw [inner_add_right, hw, hz, add_zero]
     | smul z w _ hw => rw [inner_smul_right, hw, mul_zero]
 
+/-- If the vacuum is invariant under translations, then so are the states `∑_{x,q} v_q Φ_{x,q}` at
+rest. -/
 theorem IsLinkBasis.IsCovariantBand.restVector_shift
     (h : hb.IsCovariantBand dir ori (fun _ ↦ β) a θ K g Ψ E Φ t (fun _ ↦ 1))
     (v : Q → ℂ) (w : Fin D → ZMod L) :
@@ -72,8 +98,11 @@ theorem IsLinkBasis.IsCovariantBand.restVector_shift
     (z := 1) (fun _ ↦ (one_mul _).symm)
   rwa [one_smul] at hh
 
-/-- A signed eigenvector at rest, together with a lower bound at every allowed
-momentum, suffices to identify the variational gap on the whole physical space. -/
+/-- **The mass from an eigenvector at rest.** Let the signs `s` form an eigenvector of `t(0)` with
+the eigenvalue `e`, and let the matrices `s_i s_j t_ij(k)` have Rayleigh bounds with the lower bound
+`e + f(k)`, `f ≥ 0`, at every momentum of the torus. Under the smallness conditions on `K θ` of the
+module docstring, `e - E_0` is positive and is the least energy above `E_0` of the normalized
+gauge-invariant vectors orthogonal to the vacuum. -/
 theorem IsLinkBasis.IsCovariantBand.isLeast_of_signed_rest [Nonempty Q]
     (h : hb.IsCovariantBand dir ori (fun _ ↦ β) a θ K g Ψ E Φ t lam)
     (ha : 0 < a) (hc : 0 < c) (hg : 0 < g)

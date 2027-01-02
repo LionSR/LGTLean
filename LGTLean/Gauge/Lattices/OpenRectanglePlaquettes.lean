@@ -36,9 +36,6 @@ abelian group the holonomies around the plaquettes therefore determine the holon
 closed path (`LGT.holonomy_eq_of_openRectanglePlaquette`), the hypothesis of
 `LGT.GaugeSystem.tmul_zString_mul_of_generates`.
 
-The statements mention no gauge theory; they belong with `LGT.Lattice.FundamentalGroup` in
-QICLean or Mathlib once the interface of lattices with plaquettes is settled there.
-
 ## Main definitions
 
 * `LGT.OpenRectanglePlaquette` — the bulk, boundary and corner plaquettes of Fig. 3a.

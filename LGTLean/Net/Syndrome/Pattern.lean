@@ -6,13 +6,27 @@ Authors: LGTLean contributors
 import LGTLean.Net.Syndrome.Neutral
 
 /-!
-# Exact probability of a specified defect pattern
+# The probability of a given set of defects under one global constraint
 
-One chosen sign per defective site performs the inclusion-exclusion
-inside a single product. No subset enumeration appears in the answer.
+Let `p` be weights on a finite type of outcomes and `bad i ⊆ S` the sets of defects, satisfying
+`Neutral p bad S q`: for `R ⊆ S` the weight of the outcomes without a defect in `R` is
+`q ^ (-|R|)` if `R ≠ S`, and `q ^ (1 - |S|)` if `R = S`. This is the distribution of the
+nontrivial charges of a random family in a group of order `q` with product one.
 
-These finite-system lemmas belong with measurement in QICLean once
-the subspace and weight interfaces settle.
+Then each `B ⊆ S` is the set of defects with weight `q ^ (-|S|) * pattern q |B|`, where
+`pattern q k = (q - 1) ^ k + (-1) ^ k (q - 1)`. In particular `pattern q 1 = 0`, so the outcomes
+with exactly one defect at a given site have total weight zero. For a function `f` of the number of
+defects, with `ways q n k = n.choose k * pattern q k`,
+
+    q ^ |S| * ∑ i, f |bad i| * p i = ∑ k ∈ {0, …, |S|}, ways q |S| k * f k.
+
+The first statement is the generating function `Neutral.product` with the factors `1` on the
+defects in `B` and the sites without a defect outside `B`, and `0` otherwise.
+
+## Main results
+
+* `ManyBody.Syndrome.Neutral.exact_set`: the weight of a given set of defects.
+* `ManyBody.Syndrome.Neutral.levels`: the mean of a function of the number of defects.
 -/
 
 open Finset
@@ -28,8 +42,9 @@ private theorem restrict_eq (h : Neutral p bad S q) (hB : B ⊆ S) (i : n) (hp :
   exact Subset.antisymm (fun j hj ↦ (he j (h.support i hp hj)).1 hj)
     (fun j hj ↦ (he j (hB hj)).2 hj)
 
-/-- The mass of a particular bad set depends only on its size.
-There can never be exactly one defect. -/
+/-- For `B ⊆ S`, the weight of the outcomes whose set of defects is exactly `B`, multiplied by
+`q ^ |S|`, is `pattern q |B|`. It depends only on the number of defects, and vanishes if there is
+exactly one. -/
 theorem Neutral.exact_set (h : Neutral p bad S q) (hB : B ⊆ S) :
     (q : ℝ) ^ S.card * (∑ i with bad i = B, p i) = pattern q B.card := by
   let a (j : J) : ℝ := if j ∈ B then 0 else 1
@@ -53,7 +68,8 @@ theorem Neutral.exact_set (h : Neutral p bad S q) (hB : B ⊆ S) :
     prod_const] at ht
   exact ht.trans (pattern_formula h.pos _).symm
 
-/-- Any statistic of the number of defects uses only `|S|+1` terms. -/
+/-- For every function `f`, `q ^ |S|` times the mean of `f` of the number of defects is the sum of
+`ways q |S| k * f k` over `0 ≤ k ≤ |S|`. -/
 theorem Neutral.levels (h : Neutral p bad S q) (f : ℕ → ℝ) :
     (q : ℝ) ^ S.card * ∑ i, f (bad i).card * p i =
       ∑ k ∈ range (S.card + 1), (ways q S.card k : ℝ) * f k := by

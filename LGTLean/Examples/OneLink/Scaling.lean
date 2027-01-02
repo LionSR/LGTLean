@@ -21,8 +21,7 @@ power series of `g`. It is closed under sums and products, and
   with a power of `1 + x` as denominator (`LGT.OneLink.HasSymbol.exists_rational`).
 
 `LGT.OneLink.Scales` is the same for functions of natural numbers that agree with such an `f` for
-all large `N`. Nothing here mentions a gauge theory; it belongs in QICLean once a second use fixes
-its interface.
+all large `N`.
 -/
 
 open Finset PowerSeries Filter

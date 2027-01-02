@@ -7,12 +7,25 @@ import LGTLean.Net.PhaseDerivative
 import LGTLean.Net.SpaceTimeBox
 
 /-!
-# Transport of phase observables between different tori
+# Box rates per cell do not depend on the torus
 
-Use points of the integer lattice for the common local graph. For a free
-boundary retain the ends just outside the box. For a wired boundary collapse
-them to one vertex. Either way the distinguished spatial bonds are those on
-the column with spatial coordinate zero in the first time slab.
+The setting is that of `LGTLean/Net/PhaseDerivative.lean`: random clusters on the torus `(ℤ/M)²`
+with `M r` time steps, `r` of them in a unit of time. `LGT.SpaceTime.freeRate K M r q a b R` and
+`LGT.SpaceTime.wiredRate K M r q a b R` are the sums over the `M³` cells of the mean number of open
+spatial bonds of the cell, in the box of radius `R` around it with a free or a wired boundary. If
+`R ≥ 1` and `2 (R + 1) < M`, such a box does not wrap around the torus. Then each of the means is
+that of a box in `ℤ² × ℤ`, and the two rates are `M³` times numbers that depend on `r` and `R` but
+not on `M`.
+
+For the proof, the box in the torus is the image of a box in `ℤ² × ℤ` (`LGT.SpaceTime.boxEmb`). With
+a free boundary the vertices next to the box are kept; with a wired boundary all vertices outside of
+the box are identified with one point.
+
+## Main results
+
+* `LGT.SpaceTime.outerEnds_radialBox`: the vertices that belong to a bond outside of the box of
+  radius `R` are those at a distance of at least `R`.
+* `LGT.SpaceTime.exists_box_rates`: the numbers per cell.
 -/
 
 open Finset LGT.Clusters LGT.HomogeneousClusters LGT.BadChains LGT.DecisionTree
@@ -30,8 +43,9 @@ local notation "V" => Vertex 2 M (M * r)
 local notation "Y" => Vertex 2 M M
 local notation "J" => BoxBond 2 (r : ℝ) (R : ℝ)
 
-/-- The exterior of the box is exactly the set of vertices a wired boundary
-identifies. An exterior vertex has an outgoing edge staying outside. -/
+/-- The vertices that belong to a bond outside of the box of radius `R` around a cell are exactly
+the vertices at a distance of at least `R` from its corner. These are the vertices that a wired
+boundary identifies. -/
 theorem outerEnds_radialBox (x : Y) (R : ℕ) :
     outerEnds (radialBox r x R) = far (dist r) (slabOrigin r x) R := by
   ext v
@@ -86,7 +100,8 @@ private theorem emb_bij (hr : 0 < (r : ℝ)) (hM : IsLarge M (M * r) r R) (x : Y
       (fun z hz ↦ h ⟨z, mem_univ _, hz⟩) hv
     exact hd.not_ge (mem_far.mp hu)
 
-/-- The spatial column in the common box coordinates. -/
+/-- The spatial bonds of the box in `ℤ² × ℤ` that start at the spatial coordinate `0` and at one of
+the times `0, …, r - 1`. -/
 def originColumn (r R : ℕ) [NeZero r] [Fintype (BoxBond 2 (r : ℝ) (R : ℝ))] :
     Finset (BoxBond 2 (r : ℝ) (R : ℝ)) := by
   classical
@@ -257,8 +272,8 @@ private theorem wired_eq (hr : 0 < (r : ℝ)) (hM : IsLarge M (M * r) r R) (hR :
 
 end Graph
 
-/-- **Common rate per cell.** At the same mesh and physical box radius, the
-two rates divided by the volume are exactly independent of the ambient torus. -/
+/-- **The free and the wired rate per cell.** For given couplings, `r` and `R ≥ 1` there are numbers
+`F` and `W` such that `freeRate = M³ F` and `wiredRate = M³ W` for every `M > 2 (R + 1)`. -/
 theorem exists_box_rates (K : Type*) [CommGroup K] [Fintype K] {q a b : ℝ}
     (hq : 0 < q) (ha : 0 < a) (hb : 0 < b) (r : ℕ) [NeZero r] (hR : 1 ≤ R) :
     ∃ F W : ℝ, ∀ (M : ℕ) [NeZero M], 2 * (R + 1) < M →

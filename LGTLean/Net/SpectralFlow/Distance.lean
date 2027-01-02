@@ -6,12 +6,34 @@ Authors: LGTLean contributors
 import LGTLean.Net.SpectralFlow.Correctability
 
 /-!
-# Distance at prescribed accuracy
+# The smallest support of an operator that is not scalar on a subspace
 
-We count the smallest support of a contraction whose compression is more than `ε` from every
-scalar in operator norm. This is a detection criterion on observables. In particular it does
-not require a choice of noise channel or recovery operation. These definitions belong with
-the matrix net in QICLean when the correctability interface settles.
+Let `V` be a finite set of sites and `X v` the finite set of basis labels at `v`. The Hilbert space
+has the orthonormal basis `Config X = ∏ v, X v`, and `supportedOperators X S` is the algebra of the
+operators that act as the identity outside `S ⊆ V`. Let `W` be a subspace of the Hilbert space.
+`ScalarCompression W O ε` means that there is a number `z` with `|⟨x, O y⟩ - z ⟨x, y⟩| ≤ ε ‖x‖ ‖y‖`
+for all `x, y ∈ W`. If this holds for all operators on a region, then the region carries no
+information about the state in `W`, up to the error `ε`.
+
+The detection distance `detectionDistance X W ε` is the smallest number of sites `|S|` such that
+some contraction `O` supported in `S` violates `ScalarCompression W O ε`. It is the code distance of
+`W` at the accuracy `ε`, for the detection of errors.
+
+* If every contraction supported in `S` satisfies `ScalarCompression W O (C |S|)`, and some
+  contraction on `k` sites violates the condition with `ε`, then the distance `d` satisfies
+  `ε < C d` and `d ≤ k`.
+* If `v, w ∈ W` are orthogonal unit vectors with `‖O v - w‖ ≤ δ` and `ε + δ < 1`, then `O` violates
+  the condition with `ε`.
+
+## Main definitions
+
+* `ManyBody.SpectralFlow.failureSizes`: the possible numbers `|S|`.
+* `ManyBody.SpectralFlow.detectionDistance`: the smallest of them.
+
+## Main results
+
+* `ManyBody.SpectralFlow.not_scalarCompression_of_transition`,
+  `ManyBody.SpectralFlow.detectionDistance_bounds`: the two statements.
 -/
 
 open Matrix
@@ -21,7 +43,8 @@ noncomputable section
 
 namespace ManyBody.SpectralFlow
 
-/-- A nearly perfect transition between orthogonal vectors obstructs scalar compression. -/
+/-- Let `v, w ∈ W` be orthogonal unit vectors with `‖O v - w‖ ≤ δ`. If `ε + δ < 1`, then `O` does
+not satisfy `ScalarCompression W O ε`. -/
 theorem not_scalarCompression_of_transition {n : Type*} [Fintype n] [DecidableEq n]
     {W : Submodule ℂ (EuclideanSpace ℂ n)} {O : Matrix n n ℂ}
     {v w : EuclideanSpace ℂ n} (hv : v ∈ W) (hw : w ∈ W)
@@ -43,18 +66,22 @@ variable {V : Type*} [Fintype V] [DecidableEq V] {X : V → Type*}
   [∀ i, Fintype (X i)] [∀ i, DecidableEq (X i)]
   {W : Submodule ℂ (EuclideanSpace ℂ (Config X))} {ε C : ℝ}
 
-/-- Sizes of supports admitting an observable of norm at most one that fails the test. -/
+/-- The numbers `|S|` of sites for which some operator `O` with `‖O‖ ≤ 1` supported in `S` does not
+satisfy `ScalarCompression W O ε`. -/
 def failureSizes (X : V → Type*) [∀ i, Fintype (X i)] [∀ i, DecidableEq (X i)]
     (W : Submodule ℂ (EuclideanSpace ℂ (Config X))) (ε : ℝ) : Set ℕ :=
   {k | ∃ S : Finset V, S.card = k ∧ ∃ O ∈ supportedOperators X S, ‖O‖ ≤ 1 ∧
     ¬ScalarCompression W O ε}
 
-/-- The smallest failing support size, or zero if no observable fails. The two-sided
-distance theorem supplies a failing observable, ruling out the empty-set convention. -/
+/-- The smallest number of sites that support an operator `O` with `‖O‖ ≤ 1` not satisfying
+`ScalarCompression W O ε`. By convention it is zero if there is no such operator. -/
 def detectionDistance (X : V → Type*) [∀ i, Fintype (X i)] [∀ i, DecidableEq (X i)]
     (W : Submodule ℂ (EuclideanSpace ℂ (Config X))) (ε : ℝ) : ℕ :=
   sInf (failureSizes X W ε)
 
+/-- Suppose that every contraction `O` supported in `S` satisfies `ScalarCompression W O (C |S|)`,
+for every `S`, and that some contraction on `k` sites violates the condition with the error `ε`.
+Then the detection distance `d` satisfies `ε < C d` and `d ≤ k`. -/
 theorem detectionDistance_bounds
     (hl : ∀ S : Finset V, ∀ O ∈ supportedOperators X S, ‖O‖ ≤ 1 →
       ScalarCompression W O (C * S.card))

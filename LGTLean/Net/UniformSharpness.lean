@@ -34,8 +34,6 @@ limit of small steps is taken before that of large boxes.
 inequality on `[t₀, t₂]` would make `θ m n t₀` smaller than every power of `n`. On `[t₂, t₁]` the
 derivative of `Σ_{i ≤ n} θ m i / i` is therefore at least about `c log n`, and this sum is at most
 `O(1) + θ m n₀ log n` for every fixed `n₀`.
-
-This file mentions no gauge theory and no clusters; it belongs in QICLean or Mathlib.
 -/
 
 open Finset Filter Set

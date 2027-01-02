@@ -27,8 +27,6 @@ physics literature. This file has
 No hypothesis is made on `X`, and the dimension of `H` is arbitrary. A family may vanish
 somewhere: `p` is zero there. If `Ψ = 0`, the averages and expectation values are all zero.
 
-This file mentions no gauge theory; it belongs in QICLean.
-
 Source: Zohar and Cirac, arXiv:1710.11013, `MC.tex`, `psibig` (lines 63–68), lines 184–206 and
 appendix `appe` (lines 525–587), where `X` is the set of gauge field configurations.
 -/

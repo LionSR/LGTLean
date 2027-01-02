@@ -35,8 +35,6 @@ piecewise constant one gives a product `𝒰 = e^{-iτX_{m-1}} ⋯ e^{-iτX_0}`
 (`ManyBody.IsEvolution.stages_apply`), so that a step may be a product formula of any order, whose
 error is then a part of `𝒰` and not an additional term.
 
-This file mentions no gauge theory and belongs in QICLean.
-
 ## Main definitions
 
 * `ManyBody.PeriodicFunction.interlaced` — the generator `K`.

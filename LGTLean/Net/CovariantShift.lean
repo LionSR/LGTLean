@@ -30,7 +30,7 @@ W_x = U_x U'_{x + e} U_{x + e'}⁻¹ U'_x⁻¹
 once with each orientation, although the walks start in `s` only: each plaquette has one corner in
 `s`. The third order vanishes.
 
-This file mentions no gauge theory and belongs in QICLean. The statement is ours.
+The statement is ours.
 
 ## Main definitions
 

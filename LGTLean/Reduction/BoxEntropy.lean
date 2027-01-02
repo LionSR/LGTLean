@@ -42,8 +42,6 @@ the logarithm of the dimension grows like a power of `j`, so the errors have a f
 entropies of `Ω_s` as the finite sets `s e` grow
 (`LGT.BoxEntropy.tendsto_regionEntropy_boxState`).
 
-This file mentions no gauge theory and belongs in QICLean.
-
 ## Main definitions
 
 * `LGT.BoxEntropy.boxState` — the normalized restriction to a box.

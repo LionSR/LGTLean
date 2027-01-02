@@ -26,10 +26,6 @@ matrix exponential. The proof: the matrix `V` with entries `V_{s,(a,t)} = (ψ†
 `Λ(e^q)` (`LGT.FermionFock.secondQ_mul_cdag`), and an operator is determined by this law and its
 value on the vacuum.
 
-The matrix statement `LGT.FermionFock.exp_mul_eq_of_mul_eq` (if `X C_a = C_a X + Σ_b q_{ba} C_b`
-then `e^X C_a = Σ_b (e^q)_{ba} C_b e^X`) mentions no fermions; it belongs beside
-`Matrix.exp_kronecker_sum` in QICLean and is stated here until it moves there.
-
 With `D(g) = e^{iq}` this writes the gauge transformation of the staggered site as the source
 does: `Θ_g = e^{iψ†qψ} det(D(g⁻¹))^N`
 (`LGT.FermionFock.toMatrixAlgEquiv_staggeredMatter_charge`).

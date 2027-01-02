@@ -16,8 +16,6 @@ For real vectors `A`, `B` with `⟨A, A⟩ = a`, `⟨B, B⟩ = h`, `⟨A, B⟩ =
 * `LGT.exists_gap_two_rankOne`: **the largest eigenvalue of `T` is `t = (a + h + δ) / 2`, it is
   simple, and all others are at most `t - δ`**: there is a unit vector `Ω` with `T Ω = t Ω` and
   `t - T ≥ δ (1 - |Ω⟩⟨Ω|)`.
-
-The statement mentions no gauge theory; the file belongs in QICLean.
 -/
 
 open Matrix

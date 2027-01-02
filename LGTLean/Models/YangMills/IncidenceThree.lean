@@ -6,13 +6,35 @@ Authors: LGTLean contributors
 import LGTLean.Models.YangMills.GlueballMatrixThree
 
 /-!
-# Matrix-free application of the SU(3) magnetic kernel
+# Application of the `SU(3)` glueball matrix in linear time
 
-Each face adds a record of one real and two complex numbers to each
-of its four incident links. A second pass reads these four records
-and applies a local two-by-two correction. The input may vary on
-every face. The incidence count below is for these two passes and
-assumes indexed access to the incidence lists and link records.
+For `SU(3)` on the torus `(ℤ/L)^D` with the Hamiltonian `a ∑_e E_e² + ∑_p (β_p tr U_p + h.c.)` the
+one-glueball states have, through the second order in `β`, the matrix `glueballMatrixThree a β` on
+the oriented plaquettes (`GlueballMatrixThree.lean`). The coefficients `β_p` may be different for
+all plaquettes. Two plaquettes `p ≠ q` have a nonzero matrix element only if they have a common
+link, hence a row has at most `2 (8 D - 11)` nonzero elements, for `L ≥ 3`.
+
+The product with a vector `v` is computed in two passes over the incidences of links and plaquettes.
+
+* *Scatter.* Every plaquette `q` adds to each of its four links a record of one real number,
+  `|β_q|²`, and two complex numbers, one for each direction on the link, built from `β_q` and the
+  two amplitudes `v (q, ·)`.
+* *Gather.* Every plaquette sums the records of its four links, and a `2 × 2` correction (`finish`)
+  removes the contribution of the plaquette to itself and adds the local terms.
+
+If `F` is the number of plaquettes, each pass visits `4 F` incidences (`incidence_count`), instead
+of the sum over all pairs of plaquettes.
+
+## Main definitions
+
+* `LGT.YangMills.MagneticThree.scatter`, `LGT.YangMills.MagneticThree.gather`,
+  `LGT.YangMills.MagneticThree.finish`: the two passes and the correction.
+* `LGT.YangMills.MagneticThree.applyKernel`: their composition.
+
+## Main results
+
+* `LGT.YangMills.glueballMatrixThree_row`: the number of nonzero elements of a row.
+* `LGT.YangMills.MagneticThree.applyKernel_eq_mulVec`: the composition is the matrix product.
 -/
 
 open Finset Matrix
@@ -23,7 +45,8 @@ namespace LGT.YangMills
 
 variable {L D : ℕ} [NeZero L]
 
-/-- Row support bounded independently of the number of lattice sites. -/
+/-- For `L ≥ 3` a row of the matrix has at most `2 (8 D - 11)` nonzero elements, independently of
+`L`. -/
 theorem glueballMatrixThree_row (hL : 3 ≤ L) (a : ℝ) (β : PlaquetteIndex L D → ℂ)
     (i : PlaquetteIndex L D × Bool) :
     #{j | glueballMatrixThree a β i j ≠ 0} ≤ 2 * (8 * D - 11) := by
@@ -50,25 +73,30 @@ theorem glueballMatrixThree_row (hL : 3 ≤ L) (a : ℝ) (β : PlaquetteIndex L 
 
 namespace MagneticThree
 
-/-- One real weight and one complex amplitude for each traversal. -/
+/-- The data stored at a link: a real number and a complex number for each of the two directions. -/
 abbrev Record := ℝ × (Bool → ℂ)
 
 variable (β : PlaquetteIndex L D → ℂ) (v : PlaquetteIndex L D × Bool → ℂ)
 
-/-- Contribution of face `q` to one of its four link records. -/
+/-- The contribution of the plaquette `q` to the record of its link `e`: the number `|β_q|²` and,
+for the direction `u`, the sum over the orientations `t` of `β̄_{(q,t)} v_{(q,t)}` with the weight
+`1/144` if `(q, t)` traverses `e` in the direction `u`, and `3/272` otherwise. -/
 def contribution (q : PlaquetteIndex L D) (e : TorusEdge L D) : Record :=
   (‖β q‖ ^ 2, fun u ↦ ∑ t, (if u = squareDirection (q, t) e then 1 / 144 else 3 / 272 : ℂ) *
     star (loopCoefficient β (q, t)) * v (q, t))
 
-/-- Pass one. Each summand is a single indexed update. -/
+/-- The first pass: the record of a link is the sum of the contributions of the plaquettes
+containing it, written as a sum of updates of one link each. -/
 def scatter : TorusEdge L D → Record :=
   ∑ q, ∑ e ∈ faceLinks q, Pi.single e (contribution β v q e)
 
-/-- Pass two. The two slots are read in the order of the traversals of `p`. -/
+/-- The second pass: the sum of the records of the four links of the plaquette `p`, in which the
+amplitude of the orientation `s` is read in the direction in which `(p, s)` traverses the link. -/
 def gather (B : TorusEdge L D → Record) (p : PlaquetteIndex L D) : Record :=
   ∑ e ∈ faceLinks p, ((B e).1, fun s ↦ (B e).2 (squareDirection (p, s) e))
 
-/-- The number of record updates, and also of reads, in a full pass. -/
+/-- The number of pairs of a plaquette and one of its links, and hence of the updates in each pass,
+is four times the number of plaquettes. -/
 theorem incidence_count [Fact (1 < L)] :
     (univ.sigma (fun q : PlaquetteIndex L D ↦ faceLinks q)).card =
       4 * Fintype.card (PlaquetteIndex L D) := by
@@ -80,6 +108,8 @@ theorem scatter_apply (e : TorusEdge L D) :
     scatter β v e = ∑ q, if e ∈ faceLinks q then contribution β v q e else 0 := by
   simp only [scatter, Finset.sum_apply, Pi.single_apply, sum_ite_eq]
 
+/-- The real part of the gathered record of `p` is `∑_q |p ∩ q| |β_q|²`, where `|p ∩ q|` is the
+number of common links. -/
 theorem gather_weight (p : PlaquetteIndex L D) :
     (gather (scatter β v) p).1 =
       ∑ q, ((faceLinks p ∩ faceLinks q).card : ℝ) * ‖β q‖ ^ 2 := by
@@ -89,6 +119,8 @@ theorem gather_weight (p : PlaquetteIndex L D) :
   simp only [contribution, Prod.fst_zero]
   rw [sum_ite_mem, sum_const, nsmul_eq_mul]
 
+/-- The gathered amplitude at the orientation `s` of `p` is the sum over the oriented plaquettes `j`
+of `sharedCorrection (p, s) j · β̄_j v_j`. -/
 theorem gather_amplitude (p : PlaquetteIndex L D) (s : Bool) :
     (gather (scatter β v) p).2 s = ∑ q, ∑ t,
       (sharedCorrection (p, s) (q, t) : ℂ) * star (loopCoefficient β (q, t)) * v (q, t) := by
@@ -101,6 +133,8 @@ theorem gather_amplitude (p : PlaquetteIndex L D) (s : Bool) :
   rw [← sum_mul, ← sum_mul, sharedCorrection_eq_sum, Complex.ofReal_sum]
   simp [apply_ite Complex.ofReal, faceLinks]
 
+/-- The term `q = p` separated from the gathered weight: `4 |β_p|²` plus the sum over the other
+plaquettes. -/
 theorem gather_weight_eq [Fact (1 < L)] (p : PlaquetteIndex L D) :
     (gather (scatter β v) p).1 = 4 * ‖β p‖ ^ 2 +
       ∑ q ∈ univ.erase p, ((faceLinks p ∩ faceLinks q).card : ℝ) * ‖β q‖ ^ 2 := by
@@ -108,7 +142,8 @@ theorem gather_weight_eq [Fact (1 < L)] (p : PlaquetteIndex L D) :
   simp only [faceLinks, card_links_hypercubicSquares, Nat.cast_ofNat]
 
 omit [NeZero L] in
-/-- The same face contributes four times, with an orientation-dependent weight. -/
+/-- For the same plaquette the sum of the exchange coefficients over its four links is `1/36` for
+equal and `3/68` for opposite orientations. -/
 theorem self_exchange [Fact (1 < L)] (p : PlaquetteIndex L D) (s t : Bool) :
     sharedCorrection (p, s) (p, t) = if s = t then 1 / 36 else 3 / 68 := by
   rw [sharedCorrection_eq_sum, inter_self]
@@ -126,8 +161,9 @@ theorem self_exchange [Fact (1 < L)] (p : PlaquetteIndex L D) (s t : Bool) :
   rw [Finset.sum_congr rfl fun e he ↦ ite_eq_right (hs e he), sum_const, hc]
   norm_num
 
-/-- Final local correction, applied to the two amplitudes of one face.
-The constants `1/36, 3/68` undo the self term of the link sums. -/
+/-- The local correction: from the coefficient `z = β_p`, the two amplitudes `x` of `p` and the
+gathered record `R` it computes the component `s` of the product. The constants `1/36` and `3/68`
+remove the contribution of `p` to its own links. -/
 def finish (a : ℝ) (z : ℂ) (x : Bool → ℂ) (R : Record) (s : Bool) : ℂ :=
   let w := if s then star z else z
   let d := (23 / 80 * ‖z‖ ^ 2 - 11 / 612 * (R.1 - 4 * ‖z‖ ^ 2) : ℝ)
@@ -135,7 +171,8 @@ def finish (a : ℝ) (z : ℂ) (x : Bool → ℂ) (R : Record) (s : Bool) : ℂ 
     (star w + (3 / 80 + 3 / 68) * w ^ 2 / a) * x (!s) -
     w / a * R.2 s
 
-/-- Matrix-free product, sharing a single array of link records among all rows. -/
+/-- The product of the glueball matrix with the vector `v`, computed from one array of link
+records. -/
 def applyKernel (a : ℝ) : PlaquetteIndex L D × Bool → ℂ :=
   let B := scatter β v
   fun i ↦ finish a (β i.1) (fun s ↦ v (i.1, s)) (gather B i.1) i.2
@@ -172,10 +209,8 @@ private theorem sum_off_face {I : Type*} [Fintype I] (i : I) (w : ℂ) (f g : I 
       h j (mem_erase.mp hj).1, sum_neg_distrib]
   ring
 
-/-- **Two passes over the incidence list suffice for the full product.**
-The `4F` updates and `4F` reads from `incidence_count` replace a sum over
-all pairs of faces. Each output orientation uses only a fixed scalar
-expression once these shared records are available. -/
+/-- **The two passes compute the matrix product**:
+`applyKernel β v a = glueballMatrixThree a β *ᵥ v` for `L ≥ 2`. -/
 theorem applyKernel_eq_mulVec [Fact (1 < L)] (a : ℝ) :
     applyKernel β v a = glueballMatrixThree a β *ᵥ v := by
   funext ⟨p, s⟩

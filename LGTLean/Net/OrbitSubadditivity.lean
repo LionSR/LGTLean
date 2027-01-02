@@ -6,12 +6,27 @@ Authors: LGTLean contributors
 import LGTLean.Net.OrbitRate
 
 /-!
-# Subadditivity of the dimension of a time orbit
+# The dimension of a time orbit per unit of time
 
-Translate an approximating space for one interval to the end of another.
-Subadditivity gives a rate for every vector of any strongly continuous
-unitary flow, without a spectral representation. This is useful when
-only a part of the spectrum is known.
+Let `U_t` be a strongly continuous unitary group on a complex inner product space, `x` a vector and
+`ε > 0`. `UnitaryFlow.orbitDimension x T ε` is the smallest dimension of a subspace that contains,
+for every `t ∈ [0, T]`, a vector within `ε` of `U_t x`. Since a subspace for `[0, L]` can be
+translated by `U_T`, this dimension is subadditive in `T`. Hence the limit
+
+`lim_{T → ∞} orbitDimension x T ε / T = inf_{T > 0} orbitDimension x T ε / T`
+
+exists for every vector; no spectral representation is used. A linear contraction that maps one
+orbit to another, time by time, does not increase the dimension or the limit.
+
+## Main definitions
+
+* `ManyBody.UnitaryFlow.orbitRate`: the infimum above.
+
+## Main results
+
+* `ManyBody.UnitaryFlow.orbitDimension_add_le`: subadditivity.
+* `ManyBody.UnitaryFlow.tendsto_orbitRate`: convergence to the infimum.
+* `ManyBody.UnitaryFlow.orbitRate_le_of_contraction`: monotonicity under contractions.
 -/
 
 open Filter Set Topology
@@ -25,6 +40,7 @@ variable {K H : Type*} [NormedAddCommGroup K] [InnerProductSpace ℂ K]
   [NormedAddCommGroup H] [InnerProductSpace ℂ H]
   {U : UnitaryFlow K} {x : K} {ε δ T L : ℝ}
 
+/-- For `ε > 0` the dimension is nondecreasing in the length of the time interval. -/
 theorem orbitDimension_mono (U : UnitaryFlow K) (x : K) (hε : 0 < ε)
     (h : T ≤ L) : U.orbitDimension x T ε ≤ U.orbitDimension x L ε := by
   obtain ⟨S, hS, hdim, hs⟩ := U.exists_orbitDimension x L hε
@@ -32,6 +48,7 @@ theorem orbitDimension_mono (U : UnitaryFlow K) (x : K) (hε : 0 < ε)
     fun t ht ↦ hs t ⟨ht.1, ht.2.trans h⟩
   exact ha.dimension_le.trans_eq hdim
 
+/-- The dimension is nonincreasing in the error `ε > 0`. -/
 theorem orbitDimension_antitone (U : UnitaryFlow K) (x : K) (T : ℝ)
     (hε : 0 < ε) (h : ε ≤ δ) : U.orbitDimension x T δ ≤ U.orbitDimension x T ε := by
   obtain ⟨S, hS, hdim, hs⟩ := U.exists_orbitDimension x T hε
@@ -41,6 +58,7 @@ theorem orbitDimension_antitone (U : UnitaryFlow K) (x : K) (T : ℝ)
     exact ⟨z, hz, he.trans h⟩
   exact ha.dimension_le.trans_eq hdim
 
+/-- For `ε > 0`, `orbitDimension x (T + L) ε ≤ orbitDimension x T ε + orbitDimension x L ε`. -/
 theorem orbitDimension_add_le (U : UnitaryFlow K) (x : K) (T L : ℝ) (hε : 0 < ε) :
     U.orbitDimension x (T + L) ε ≤ U.orbitDimension x T ε + U.orbitDimension x L ε := by
   obtain ⟨S, hS, hs, h⟩ := U.exists_orbitDimension x T hε
@@ -60,8 +78,9 @@ theorem orbitDimension_add_le (U : UnitaryFlow K) (x : K) (T L : ℝ) (hε : 0 <
   exact (S.finrank_add_le_finrank_add_finrank V).trans
     (Nat.add_le_add_left (Submodule.finrank_map_le _ _) _)
 
-/-- A contraction on the full orbit gives a lower bound through any part
-of the evolution accessible by this map. -/
+/-- If a linear map `A` with `‖A‖ ≤ 1` satisfies `A (U_t x) = V_t y` for all `t`, then the dimension
+for the orbit of `y` under `V` is at most that for the orbit of `x` under `U`, for every `T` and
+`ε > 0`. -/
 theorem orbitDimension_le_of_contraction {V : UnitaryFlow H} {y : H}
     (hε : 0 < ε) (A : K →L[ℂ] H) (hA : ‖A‖ ≤ 1) (h : ∀ t, A (U t x) = V t y) :
     V.orbitDimension y T ε ≤ U.orbitDimension x T ε := by
@@ -74,7 +93,7 @@ theorem orbitDimension_le_of_contraction {V : UnitaryFlow H} {y : H}
     exact (A.le_opNorm _).trans ((mul_le_of_le_one_left (norm_nonneg _) hA).trans he)
   exact ha.dimension_le.trans ((Submodule.finrank_map_le _ _).trans_eq hdim)
 
-/-- The infimum of dimension per unit time over positive horizons. -/
+/-- The infimum of `orbitDimension x T ε / T` over `T > 0`. -/
 def orbitRate (U : UnitaryFlow K) (x : K) (ε : ℝ) : ℝ :=
   sInf ((fun T : ℝ ↦ (U.orbitDimension x T ε : ℝ) / T) '' Ioi 0)
 
@@ -83,6 +102,7 @@ theorem orbitRate_nonneg (U : UnitaryFlow K) (x : K) (ε : ℝ) : 0 ≤ U.orbitR
   rintro _ ⟨T, hT, rfl⟩
   exact div_nonneg (Nat.cast_nonneg _) (le_of_lt hT)
 
+/-- The rate is at most `orbitDimension x T ε / T` for every `T > 0`. -/
 theorem orbitRate_le (U : UnitaryFlow K) (x : K) (ε : ℝ) (hT : 0 < T) :
     U.orbitRate x ε ≤ (U.orbitDimension x T ε : ℝ) / T := by
   refine csInf_le ⟨0, ?_⟩ (mem_image_of_mem _ hT)
@@ -108,8 +128,8 @@ private theorem orbitDimension_repeated (U : UnitaryFlow K) (x : K)
   exact add_le_add_left (mul_le_mul_of_nonneg_right
     (Nat.floor_le (div_nonneg hT hL.le)) (Nat.cast_nonneg _)) _
 
-/-- The dimension per unit time converges for every vector. No information
-about a spectral measure or a generator domain is needed. -/
+/-- For every vector `x` and `ε > 0`, `orbitDimension x T ε / T` converges to `orbitRate x ε` as
+`T → ∞`. -/
 theorem tendsto_orbitRate (U : UnitaryFlow K) (x : K) (hε : 0 < ε) :
     Tendsto (fun T : ℝ ↦ (U.orbitDimension x T ε : ℝ) / T) atTop (𝓝 (U.orbitRate x ε)) := by
   refine tendsto_order.mpr ⟨fun b hb ↦ ?_, fun b hb ↦ ?_⟩
@@ -126,6 +146,8 @@ theorem tendsto_orbitRate (U : UnitaryFlow K) (x : K) (hε : 0 < ε) :
     rw [add_div, mul_div_cancel_left₀ _ ht.ne']
     linarith
 
+/-- If a linear map `A` with `‖A‖ ≤ 1` satisfies `A (U_t x) = V_t y` for all `t`, then the rate of
+`y` under `V` is at most that of `x` under `U`. -/
 theorem orbitRate_le_of_contraction {V : UnitaryFlow H} {y : H}
     (hε : 0 < ε) (A : K →L[ℂ] H) (hA : ‖A‖ ≤ 1) (h : ∀ t, A (U t x) = V t y) :
     V.orbitRate y ε ≤ U.orbitRate x ε := by
@@ -134,6 +156,7 @@ theorem orbitRate_le_of_contraction {V : UnitaryFlow H} {y : H}
   exact div_le_div_of_nonneg_right (Nat.cast_le.mpr
     (orbitDimension_le_of_contraction hε A hA h)) ht.le
 
+/-- The rate is nonincreasing in the error `ε > 0`. -/
 theorem orbitRate_antitone (U : UnitaryFlow K) (x : K)
     (hε : 0 < ε) (h : ε ≤ δ) : U.orbitRate x δ ≤ U.orbitRate x ε := by
   apply le_of_tendsto_of_tendsto (U.tendsto_orbitRate x (hε.trans_le h))

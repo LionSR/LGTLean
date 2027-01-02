@@ -21,8 +21,6 @@ alone.
 
 If the levels are distinguished by a local observable, as in a phase with a broken symmetry, the
 hypothesis fails for the levels that are superpositions of the vacua.
-
-This file mentions no gauge theory and belongs in QICLean.
 -/
 
 open Filter Topology

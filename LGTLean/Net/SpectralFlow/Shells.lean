@@ -6,14 +6,30 @@ Authors: LGTLean contributors
 import LGTLean.Net.SpectralFlow.Geometry
 
 /-!
-# Summing interactions at all scales
+# The strength of an interaction with terms at all radii
 
-Use separate rates for the diameter of each support and the sum over all radii.
-The weight `exp(a d^α)` pays for propagation, while a fixed decay `exp(-2 b r^β)`
-pays for the polynomial number of centres and the volume of each support. The
-resulting bound is uniform in `a ≤ b`, `α ∈ (0,1]`, and the number of sites.
+`g : Geometry V D m` is a pseudodistance `g.dist` with natural values on the finite set `V` of
+sites, such that every closed ball of radius `r` has at most `D (1 + r) ^ m` points. Consider terms
+`T r x`, for a radius `r` and a centre `x ∈ V`, where `T r x` is assigned to the ball of radius
+`r + 1` about `x` and
 
-This belongs with the weighted propagation estimate in QICLean once local nets move there.
+    ‖T r x‖ ≤ P exp (-2 a r ^ α - 2 b r ^ β).
+
+Let `ρ` be a distance coordinate (`Geometry.IsDistance`) and let `D, P ≥ 0`, `0 < a ≤ b`,
+`0 < α ≤ 1` and `β > 0`. Then all terms with radius below `N` together have strength at most
+`totalStrength D m P b β` for the weight `exp (-a ρ ^ α)`, in the sense of
+`ManyBody.SpectralFlow.HasStrength`. The bound does not depend on `a`, `α`, `N` or the number of
+sites. The first exponential compensates the variation of the weight on a ball, and the second one
+makes the sum over `r` of the polynomial volume factors converge.
+
+## Main definitions
+
+* `ManyBody.SpectralFlow.shellBound`: the decay factor of the terms.
+* `ManyBody.SpectralFlow.totalStrength`: the bound of the strength.
+
+## Main results
+
+* `ManyBody.SpectralFlow.Geometry.IsDistance.hasStrength_shells`: the statement above.
 -/
 
 open Finset
@@ -24,12 +40,13 @@ namespace ManyBody.SpectralFlow
 
 variable {D P a α b β : ℝ} {m : ℕ}
 
-/-- A summable bound for the strength of all shells taken together. -/
+/-- The convergent sum that bounds the strength of the terms at all radii together. It depends on
+the growth constants `D`, `m`, the amplitude `P` and the rate `b` with the exponent `β`. -/
 def totalStrength (D : ℝ) (m : ℕ) (P b β : ℝ) : ℝ :=
   (D * 2 ^ m) ^ 2 * P * Real.exp (2 * b) *
     ∑' r : ℕ, (1 + (r : ℝ)) ^ (m * 2) * Real.exp (-(2 * b) * (r : ℝ) ^ β)
 
-/-- The product bound for one shell before inserting the weighted norm. -/
+/-- The decay factor `exp (-2 a r ^ α - 2 b r ^ β)` of a term at radius `r`. -/
 def shellBound (a α b β : ℝ) (r : ℕ) : ℝ :=
   Real.exp (-(2 * a * (r : ℝ) ^ α) - 2 * b * (r : ℝ) ^ β)
 
@@ -64,6 +81,9 @@ private theorem strength_le (hD : 0 ≤ D) (hP : 0 ≤ P) (ha : 0 < a) (hα : 0 
   · rw [pow_mul]
     ring
 
+/-- Let `D, P ≥ 0`, `0 < a ≤ b`, `0 < α ≤ 1` and `β > 0`. The sum over `r < N` of the strengths of
+the families of terms of norm at most `P · shellBound a α b β r` on balls of radius `r + 1` is at
+most `totalStrength D m P b β`. -/
 theorem sum_strength_le (hD : 0 ≤ D) (hP : 0 ≤ P) (ha : 0 < a) (hα : 0 < α)
     (hα' : α ≤ 1) (hab : a ≤ b) (hβ : 0 < β) (m N : ℕ) :
     (∑ r ∈ range N, strength D m (P * shellBound a α b β r) a α (r + 1)) ≤
@@ -78,7 +98,10 @@ theorem sum_strength_le (hD : 0 ≤ D) (hP : 0 ≤ P) (ha : 0 < a) (hα : 0 < α
 variable {V A : Type*} [Fintype V] [DecidableEq V] [CStarAlgebra A] {g : Geometry V D m}
   {ρ : V → ℕ}
 
-/-- **Bounded strength for the full family of shells**, including all centres and radii. -/
+/-- **Terms at all radii have bounded strength.** Let `ρ` be a distance coordinate, `D, P ≥ 0`,
+`0 < a ≤ b`, `0 < α ≤ 1` and `β > 0`, and let `‖T r x‖ ≤ P · shellBound a α b β r`. Then the terms
+`T r x`, `r < N`, on the balls of radius `r + 1` about `x` have strength at most
+`totalStrength D m P b β` for the weight `exp (-a ρ ^ α)`. -/
 theorem Geometry.IsDistance.hasStrength_shells (h : g.IsDistance ρ)
     (hD : 0 ≤ D) (hP : 0 ≤ P) (ha : 0 < a) (hα : 0 < α) (hα' : α ≤ 1)
     (hab : a ≤ b) (hβ : 0 < β) (N : ℕ) {T : ℕ → V → A}

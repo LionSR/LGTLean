@@ -19,8 +19,6 @@ accuracy `ε`, is at most
 with the cutoff of the link variables, and the bound shows that it enters the exponent through its
 logarithm only.
 
-The statement mentions no gauge theory; it moves to TNLean.
-
 ## Main results
 
 * `LGT.GroundStateMPS.areaLawBondDim_le_exp` — the bound.

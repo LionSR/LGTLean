@@ -21,9 +21,6 @@ says that they share a vertex or a link. The commutators of the parts in the bou
 The bounds `ν` are free: `2 w_a w_b` and `4 w_a w_b w_c` with `w_a = ‖f a‖` give the counts of
 overlapping terms, the constants of Appendix `App:error` of the source the sharp ones.
 
-These statements mention no gauge theory and move to QICLean with
-`LGTLean.Net.Trotter`.
-
 Source: Bender, Zohar, Farace and Cirac, arXiv:1804.02082, `main.tex`: `Firstorder` and
 `Secondorder` (lines 531–555) and the counts of Appendix `App:error` (lines 1099–1182).
 

@@ -40,8 +40,6 @@ The time is exponential in `ℓ` here. For a hopping Hamiltonian on a chain the 
 `t / ν`, the volume of the light cone; that example is given by hand in
 `docs/paper-gaps/adhh15_local_observables.tex`.
 
-This file mentions no gauge theory and belongs in QICLean.
-
 ## Main definitions
 
 * `ManyBody.QubitSystem` — self-adjoint involutions `Z_x`, `Y_x` that anticommute at one site and

@@ -24,8 +24,8 @@ with the adjoint, and an automorphism if the same holds for `U_i*`. For a closed
 preserved by the `U_i`, convergence on a dense set suffices, and the property is stable under
 products.
 
-This file mentions no gauge theory and belongs in QICLean. TNLean contains the quasi-local algebra
-of the spin chain `ℤ` as an inductive limit; here the ambient algebra is given.
+TNLean contains the quasi-local algebra of the spin chain `ℤ` as an inductive limit; here the
+ambient algebra is given.
 
 Source: Bratteli and Robinson, *Operator Algebras and Quantum Statistical Mechanics 2*, section 6.2.
 
@@ -37,7 +37,7 @@ Source: Bratteli and Robinson, *Operator Algebras and Quantum Statistical Mechan
 
 ## Main results
 
-* `ManyBody.LocalNet.mem_quasiLocal_iff` — approximation by local operators.
+* `ManyBody.LocalNet.coe_quasiLocal` — approximation by local operators.
 * `ManyBody.exists_tendsto_of_mem_closure`, `ManyBody.ConjConverges.of_dense` — convergence on a
   dense set suffices.
 * `ManyBody.ConjConverges.mul` — products.

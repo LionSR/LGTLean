@@ -6,12 +6,29 @@ Authors: LGTLean contributors
 import LGTLean.Reduction.ComplexDispersion
 
 /-!
-# Cubic growth at the edge of a perturbed cosine band
+# The cubic correction of a perturbed cosine at imaginary momentum
 
-At a velocity close to the maximal speed the imaginary part of the
-continued cosine is strictly larger than its linear approximation.
-A sufficiently small analytic perturbation preserves a two-sided cubic
-estimate. The lower bound will control the probability outside the cone.
+Let `E` be a real function on the torus `𝕋²` of momenta with the angular derivative `v` in the
+direction `j`, and let `A t (i s)` be its analytic continuation to the imaginary shift `s` of `k_j`.
+For `E = -2h cos k_j + const` one has `Im A t (i s) - s v(t) = 2h sin k_j (sinh s - s)`, which is of
+the order `s³`, with the sign of `s v`. This file proves that two cubic bounds persist for `h ≥ 0`
+and `E` close to the cosine: if the analytic continuation of the remainder `E + 2h cos k_j` has
+increments of at most `J / 16` in the disc of radius `1/32`, `|v - 2h sin k_j| ≤ J` and
+`8192 J ≤ h / 32`, then for `|s| < 1/64`
+
+    Im A t (i s) - s v(t) ≤ h |s|³,
+    Im A t (i s) - s v(t) ≥ (3h / 32) |s|³    if s v(t) ≥ (3h / 2) |s|.
+
+The first bound controls the probability of a packet outside its light cone from above, and the
+second from below. The remainder is estimated by Schwarz's lemma.
+
+## Main definitions
+
+* `LGT.HasCubicBounds`: the two inequalities.
+
+## Main results
+
+* `LGT.HasCosineShift.exists_cubic_bounds`.
 -/
 
 open Filter ManyBody MeasureTheory Metric Set Topology UnitAddTorus
@@ -97,9 +114,9 @@ private theorem cosine_correction {a : ℂ → ℂ} {k h v J s : ℝ}
   · congr 1; ring
   · ring
 
-/-- A two-sided cubic correction to `s v`. Only the upper bound is needed
-at arbitrary momenta. The lower bound applies in the direction of motion
-for momenta with sufficiently large velocity. -/
+/-- For all `t` and `|s| < 1/64`, `Im A t (i s) - s v(t)` is at most `h |s|³`, and it is at least
+`(3h/32) |s|³` if `s v(t) ≥ (3h/2) |s|`, that is, if the velocity has the sign of `s` and a modulus
+of at least `3h/2`. -/
 def HasCubicBounds {D : ℕ} (v : UnitAddTorus (Fin D) → ℝ)
     (A : UnitAddTorus (Fin D) → ℂ → ℂ) (h : ℝ) : Prop :=
   ∀ t, ∀ s : ℝ, |s| < 1 / 64 →
@@ -137,8 +154,10 @@ private theorem cubic_bounds_of_sinh {h J v k s d : ℝ} (hh : 0 ≤ h) (hJ : 81
         _ = _ := by rw [sq_abs]; ring
     linarith
 
-/-- A sufficiently small holomorphic perturbation of a cosine has a
-nonzero cubic correction close to each velocity extremum. -/
+/-- **Cubic bounds for a perturbed cosine.** Let `E + 2h cos k_j` have an analytic continuation in
+`k_j` to the disc of radius `1/32` with increments at most `J / 16`, and let the velocity satisfy
+`|v - 2h sin k_j| ≤ J`, where `h ≥ 0` and `8192 J ≤ h / 32`. Then the continuation of `E` satisfies
+`HasCubicBounds` with the constant `h`. -/
 theorem HasCosineShift.exists_cubic_bounds {E v : UnitAddTorus (Fin 2) → ℝ} {j : Fin 2}
     {h J : ℝ} (hc : HasCosineShift E j h (J / 16)) (hh : 0 ≤ h) (hJ : 8192 * J ≤ h / 32)
     (hv : IsGroupVelocity E j v) (he : ∀ t, |v t - 2 * h * Real.sin (physicalMomentum t j)| ≤ J) :

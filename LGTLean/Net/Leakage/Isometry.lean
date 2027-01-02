@@ -15,8 +15,6 @@ operators on `M` that preserve this inner product form a submonoid
 elements extend to operators of norm at most one on the completion `ℓ²`. The extension of an adjoint
 is the adjoint of the extension (`ManyBody.IsAdjoint.star_extendL2`), and the extensions of
 commuting bounded operators commute (`ManyBody.commute_extendL2`).
-
-This file mentions no gauge theory and belongs in QICLean.
 -/
 
 open LGT

@@ -42,8 +42,6 @@ of `𝒰`, with `U₁` on `B`. For an operator `O` on `B`,
 traced out. With `O = |x⟩⟨x| ⊗ 1` it follows that `ρ` commutes with `U₁`. So `ρ ⊗ 1` is in `𝒜_B`,
 and the general bound `ManyBody.algebraEntropy_le_entanglementEntropy` applies.
 
-The statements mention no gauge theory and belong in QICLean.
-
 ## Main definitions
 
 * `ManyBody.productUnitaries B` — the monoid of the products of a unitary operator on `B` and a

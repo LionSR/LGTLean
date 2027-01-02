@@ -40,8 +40,6 @@ be orthogonal to `Ω`, but `⟨1, Ω⟩ > 0`.
 
 **The gap is not quantitative.** It is the distance between the two lowest points of a discrete
 spectrum. No lower bound is given.
-
-This file mentions no gauge theory and belongs in QICLean.
 -/
 
 open LGT MeasureTheory

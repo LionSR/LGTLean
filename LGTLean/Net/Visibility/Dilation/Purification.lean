@@ -6,13 +6,35 @@ Authors: LGTLean contributors
 import LGTLean.Net.Visibility.Dilation.Slices
 
 /-!
-# Two comparisons for a joint circuit output
+# An orthogonal pair of joint vectors with the same environment state
 
-Project onto the entire target tensor the environment. The best
-vector attains the marginal weight. Its partner has zero overlap
-and the same marginal on the environment.
+Let `e : T × R ≃ Z` identify pairs of a system label and an environment label with joint labels,
+and write `slice e v r ∈ ℂᵀ` for the component of a joint vector `v` at the environment label `r`.
+For a subspace `W` of `ℂᵀ` the weight of `v` in `W ⊗ ℂᴿ` is
 
-These finite-register lemmas belong with site placement and channels in QICLean.
+    mass e W v = ∑ r, ‖P_W (slice e v r)‖ ^ 2,
+
+the probability of `W` in the reduced state of `v` on the system.
+
+If this weight is positive and `W` has dimension at least two, there are unit vectors `u` and `w`,
+with all components in `W` and with the same reduced state on the environment
+(`Partners e W u w`), such that `‖⟪v, u⟫‖ ^ 2 = mass e W v` and `⟪v, w⟫ = 0`. The reduced state of
+`v` on the system may be mixed, of any rank.
+
+The vector `u` is the normalized projection of `v` to `W ⊗ ℂᴿ`. The vector `w` is the image of `u`
+under a unitary of `W` with vanishing expectation in `u`, and a vector of `W ⊗ ℂᴿ` orthogonal to
+`u` is orthogonal to `v`.
+
+## Main definitions
+
+* `ManyBody.Visibility.Dilation.mass`: the weight in `W ⊗ ℂᴿ`.
+
+## Main results
+
+* `ManyBody.Visibility.Dilation.partner`: an orthogonal partner of a vector with components in
+  `W`.
+* `ManyBody.Visibility.Dilation.maximizer`: the normalized projection to `W ⊗ ℂᴿ`.
+* `ManyBody.Visibility.Dilation.witnesses`: the pair `u`, `w`.
 -/
 
 open Finset Matrix QuantumCircuit ManyBody.SpectralFlow
@@ -29,12 +51,15 @@ variable {T R Z : Type} [Fintype T] [Fintype R] [Fintype Z]
 local notation "ℍ" => EuclideanSpace ℂ T
 local notation "ℙ" => EuclideanSpace ℂ Z
 
-/-- Weight of the physical band after tracing out the environment. -/
+/-- The sum of `‖P_W (slice e v r)‖ ^ 2` over the environment labels `r`. For a unit vector `v` it
+is the probability of `W` in the reduced state on the system. -/
 def mass (e : T × R ≃ Z) (W : Submodule ℂ ℍ) (v : ℙ) :=
   ∑ r, ‖W.starProjection (slice e v r)‖ ^ 2
 
 omit [Fintype R] in
-/-- Orthogonal partner without enlarging the band. -/
+/-- Let `W` have dimension at least two and let all components of `v` lie in `W`. Then there is a
+vector `w`, orthogonal to `v`, with components in `W` and with the same reduced state on the
+environment. -/
 theorem partner [Finite R] (hd : 1 < Module.finrank ℂ W) (hv : ∀ i, slice e v i ∈ W) :
     ∃ w, Partners e W v w ∧ ⟪v, w⟫_ℂ = 0 := by
   let _ := Fintype.ofFinite R
@@ -58,9 +83,9 @@ private theorem normalize {v x : ℙ} (hx : x ≠ 0) (he : ⟪v, x⟫_ℂ = ⟪x
   rw [norm_inv, norm_pow, Complex.norm_real, Real.norm_of_nonneg (norm_nonneg _),
     sq, ← mul_assoc, inv_mul_cancel₀ (norm_ne_zero_iff.2 hx), one_mul]
 
-/-- Maximal overlap with the band tensored with the environment.
-Works also for a single target state. Orthogonality to the maximizing
-vector within that subspace implies orthogonality to the input. -/
+/-- If the weight of `v` in `W ⊗ ℂᴿ` is positive, there is a unit vector `u` with components in
+`W` and `‖⟪v, u⟫‖ ^ 2 = mass e W v`, such that every vector with components in `W` that is
+orthogonal to `u` is also orthogonal to `v`. The dimension of `W` may be one. -/
 theorem maximizer (hp : 0 < mass e W v) :
     ∃ u, (∀ r, slice e u r ∈ W) ∧ ‖u‖ = 1 ∧ ‖⟪v, u⟫_ℂ‖ ^ 2 = mass e W v ∧
       ∀ w, (∀ r, slice e w r ∈ W) → ⟪u, w⟫_ℂ = 0 → ⟪v, w⟫_ℂ = 0 := by
@@ -87,8 +112,9 @@ theorem maximizer (hp : 0 < mass e W v) :
   rw [show u = (‖x‖ : ℂ)⁻¹ • x from rfl, inner_smul_left, mul_eq_zero] at ho
   exact ho.resolve_left (by simp [hx])
 
-/-- **Purification witnesses at the actual code weight**, even if
-the physical marginal is mixed and has large rank. -/
+/-- Let `W` have dimension at least two and let the weight of `v` in `W ⊗ ℂᴿ` be positive. Then
+there are unit vectors `u` and `w` with components in `W` and the same reduced state on the
+environment, such that `‖⟪v, u⟫‖ ^ 2 = mass e W v` and `⟪v, w⟫ = 0`. -/
 theorem witnesses (hd : 1 < Module.finrank ℂ W) (hp : 0 < mass e W v) :
     ∃ u w, Partners e W u w ∧ ‖u‖ = 1 ∧ ‖w‖ = 1 ∧
       ‖⟪v, u⟫_ℂ‖ ^ 2 = mass e W v ∧ ⟪v, w⟫_ℂ = 0 := by

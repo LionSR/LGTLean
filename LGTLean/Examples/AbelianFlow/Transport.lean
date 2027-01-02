@@ -7,13 +7,48 @@ import LGTLean.Examples.AbelianFlow.ZeroField
 import LGTLean.Net.SpectralFlow.BandPath
 
 /-!
-# From a band gap along a ray to macroscopic local order
+# Local indistinguishability of the states of a band with a gap along a ray
 
-For the full finite abelian gauge model we only need a uniform gap above the low band on
-the **open** ray and at the terminal point. The conclusion controls every operator whose
-support leaves a buffer around two cuts. The region need not be a square or connected. The
-error is measured on the whole band, with prefactor linear in `L`, independent of the dimension
-of the operator algebra on the region.
+Let `G` be a finite abelian group. The links of the `L × L` torus are the pairs `(v, b)` of a base
+point `v ∈ ℤ_L × ℤ_L` and a direction, horizontal (`false`) or vertical (`true`). The Hilbert space
+has the orthonormal basis of all configurations `g : TorusLink L L → G`; no gauge constraint is
+imposed. The Hamiltonian is `twoFieldMatrix G L a b J h = a ∑ e, (1 - P_e) + b ∑ v, (1 - Q_v) + J ∑
+v, (1 - R_v) + h ∑ e, (1 - S_e)`. Here `P_e` averages over the group element on the link `e`, `Q_v`
+projects onto trivial flux through the plaquette at `v`, `R_v` averages over the gauge
+transformations at the vertex `v`, and `S_e` projects onto `g e = 1`. `HasRayGap w a b J h s` means
+that `twoFieldMatrix G L a b J h` has the low-energy band spanned by the `|G| ^ 2` orthonormal
+vectors `w i`, and that for `0 < t < 1` the Hamiltonian with the couplings `(t a, b, J, t h)` has
+some band of `|G| ^ 2` levels. Each band is contained in an interval `[e, e + s]`, and the energies
+on its orthogonal complement are at least `e + 4 s`. Nothing is assumed about a gap at `t = 0`.
+
+The cross at `z = (z₁, z₂)` consists of all links with base point in the column `z₁` or in the row
+`z₂` (`windingCuts z`), and `clearance z e` is the smaller of the two cyclic distances of the base
+point of `e` from that column and that row. `ScalarCompression W O ε` means that there is a number
+`m` with `|⟨x, O y⟩ - m ⟨x, y⟩| ≤ ε ‖x‖ ‖y‖` for all `x, y ∈ W`.
+
+Assume `HasRayGap w a b J h s` with `s > 0` and `|a| + |b| + |J| + |h| ≤ M`, and let `W` be the span
+of the `w i`. Then for every `p ≥ 1`, every `z`, and every operator `O` supported on links with
+clearance at least `r` from `z`,
+
+    ScalarCompression W O (A L exp (-κ r ^ (p / (p + 1))) ‖O‖)
+
+with `A = orderPrefactor s M` and `κ = rate p s 8 2 M > 0`, where `8` and `2` are the growth
+constants of the torus: a ball of radius `r` has at most `8 (1 + r) ^ 2` links. The constants do not
+depend on `L` or on the region. The factor `L` comes from the number of links of the cross.
+
+For the proof, the spectral flow along the ray gives a unitary `U` mapping the lowest eigenspace at
+`t = 0` into `W`. There the states with different windings cannot be distinguished away from the
+cross (`exists_zeroField_orbit`), and `U* O U` is nearly supported away from the cross.
+
+## Main definitions
+
+* `LGT.AbelianFields.HasRayGap`: the spectral hypothesis.
+* `LGT.AbelianFields.HasBufferedOrder`: the conclusion, for given constants.
+
+## Main results
+
+* `LGT.AbelianFields.HasRayGap.exists_transport`: the spectral flow for this path.
+* `LGT.AbelianFields.HasRayGap.bufferedOrder`: local indistinguishability.
 -/
 
 open Matrix ManyBody ManyBody.SpectralFlow SpectralFilter
@@ -28,22 +63,27 @@ open AbelianDuality
 variable {G : Type*} [CommGroup G] [Fintype G] [DecidableEq G] {L : ℕ} [NeZero L]
   {M s a b J h : ℝ} {p : ℕ}
 
-/-- Uniform scalar compression for any region at distance at least `r` from a winding cross. -/
+/-- For every cross `z`, every `r` and every operator `O` supported on links with clearance at least
+`r` from `z`, there is a number `m` with `|⟨x, O y⟩ - m ⟨x, y⟩| ≤ A L exp (-c r ^ α) ‖O‖ ‖x‖ ‖y‖`
+for all `x, y ∈ W`. -/
 def HasBufferedOrder (W : Submodule ℂ (EuclideanSpace ℂ (TorusLink L L → G)))
     (A c α : ℝ) : Prop :=
   ∀ (z : ZMod L × ZMod L) (r : ℕ) (R : Finset (TorusLink L L)),
     (∀ e ∈ R, r ≤ clearance z e) → ∀ O ∈ (linkNet G L).region R,
       ScalarCompression W O (A * L * Real.exp (-(c * (r : ℝ) ^ α)) * ‖O‖)
 
-/-- The price of the two cuts and the unit-length path. -/
+/-- The constant `8 exp (2 · generatorStrength s 8 2 M)`. A cross has at most `4 L` links, which
+accounts for a factor four. -/
 def orderPrefactor (s M : ℝ) : ℝ := 8 * Real.exp (2 * generatorStrength s 8 2 M)
 
 theorem orderPrefactor_pos (s M : ℝ) : 0 < orderPrefactor s M := by
   unfold orderPrefactor
   positivity
 
-/-- A band at the endpoint and a gap along the open segment. Intermediate bases and
-energy offsets can be chosen separately at every point. -/
+/-- The vectors `w i` span a band of `|G| ^ 2` levels of `twoFieldMatrix G L a b J h` with energies
+in some interval `[e, e + s]` and the other energies at least `e + 4 s`, and for every `0 < t < 1`
+the Hamiltonian with the couplings `(t a, b, J, t h)` has a band of `|G| ^ 2` levels with the same
+constants. -/
 def HasRayGap (w : Fin (Fintype.card G ^ 2) → EuclideanSpace ℂ (TorusLink L L → G))
     (a b J h s : ℝ) : Prop :=
   (∃ e, IsGappedVacua (twoFieldMatrix G L a b J h) w e s (4 * s)) ∧
@@ -53,8 +93,10 @@ def HasRayGap (w : Fin (Fintype.card G ^ 2) → EuclideanSpace ℂ (TorusLink L 
 
 variable {w : Fin (Fintype.card G ^ 2) → EuclideanSpace ℂ (TorusLink L L → G)}
 
-/-- Transport from a specified bottom energy at zero field. In particular the starting
-space can be chosen once for every circuit scale. -/
+/-- Let `HasRayGap w a b J h s` hold with `s > 0` and `|a| + |b| + |J| + |h| ≤ M`, let `p ≥ 1`, and
+let `e` be a lower bound for the spectrum at zero fields. There is a transport `U` of the spectral
+flow, along Hamiltonians with terms of range one and norm at most `M`, that maps the eigenspace at
+`e` of `twoFieldMatrix G L 0 b J 0` into the span of the `w i`. -/
 theorem HasRayGap.exists_transport_from {e : ℝ} (hgap : HasRayGap w a b J h s)
     (hp : 1 ≤ p) (hs : 0 < s) (hM : |a| + |b| + |J| + |h| ≤ M)
     (he : ∀ x, e * ‖x‖ ^ 2 ≤ (⟪x, toEuclideanLin (twoFieldMatrix G L 0 b J 0) x⟫_ℂ).re) :
@@ -85,7 +127,9 @@ theorem HasRayGap.exists_transport_from {e : ℝ} (hgap : HasRayGap w a b J h s)
     hmin hgap h1
   exact ⟨H, B, U, hH, hT, hB, hU, by simpa [H] using hmap⟩
 
-/-- The unitary transport used in both directions of the code-distance estimate. -/
+/-- Under the same hypotheses there are a transport `U` and a real `e` such that the eigenspace at
+`e` of `twoFieldMatrix G L 0 b J 0` contains a unit vector and is mapped by `U` into the span of the
+`w i`. -/
 theorem HasRayGap.exists_transport (hgap : HasRayGap w a b J h s)
     (hp : 1 ≤ p) (hs : 0 < s) (hM : |a| + |b| + |J| + |h| ≤ M) :
     ∃ (H : ℝ → LinkMatrix G L) (B U : LinkMatrix G L) (e : ℝ)
@@ -101,9 +145,10 @@ theorem HasRayGap.exists_transport (hgap : HasRayGap w a b J h s)
   obtain ⟨H, B, U, hH, hT, hB, hU, hm⟩ := hgap.exists_transport_from hp hs hM he
   exact ⟨H, B, U, e, x, hH, hT, hB, hU, (mem_groundSpace_iff.2 hxe), hx, hm⟩
 
-/-- **A local order criterion for both fields.** A gap above a band of `|G|²` states along
-the ray gives scalar compression with exponent `p/(p+1)` for any positive integer `p`.
-The constants depend on the local interaction bound, the gap scale and `p` alone. -/
+/-- **Local indistinguishability from a gap along the ray.** Let `HasRayGap w a b J h s` hold with
+`s > 0` and `|a| + |b| + |J| + |h| ≤ M`, and let `p ≥ 1`. Every operator `O` supported on links with
+clearance at least `r` from some cross is scalar on the span of the `w i`, up to the error
+`A L exp (-κ r ^ (p / (p + 1))) ‖O‖`, with `A = orderPrefactor s M` and `κ = rate p s 8 2 M`. -/
 theorem HasRayGap.bufferedOrder (hgap : HasRayGap w a b J h s)
     (hp : 1 ≤ p) (hs : 0 < s) (hM : |a| + |b| + |J| + |h| ≤ M) :
     HasBufferedOrder (Submodule.span ℂ (Set.range w)) (orderPrefactor s M)

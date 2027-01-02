@@ -32,7 +32,7 @@ Fock space (`LGT.FermionFock.oneBody`). In the modes of an orthonormal eigenbasi
   (`LGT.FermionFock.expect_oneBody_of_ground`).
 
 The statements hold for every Hermitian matrix, so for fermions on any lattice in any background
-gauge field. They are not taken from a source, mention no gauge theory and belong in QICLean.
+gauge field.
 -/
 
 open Matrix Module

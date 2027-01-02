@@ -23,8 +23,6 @@ with a function `u ≥ 0` that is not bounded and a bounded operator `T`
 
 *Proof of the first bound.* The entropy of `ρ` is `β tr(ρ H) + log z`, and at most
 `(β/2) tr(ρ u) + log Z`; and `-log z ≤ β ⟨χ, H χ⟩`.
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open ManyBody

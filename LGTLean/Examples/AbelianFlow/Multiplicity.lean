@@ -8,24 +8,41 @@ import LGTLean.Examples.AbelianFlow.ExcitationStream
 import LGTLean.Net.Syndrome.Signs
 
 /-!
-# Exact integer multiplicities for the full link space
+# The multiplicities of the energies at zero field
 
-There are at most (n + 1)² possible pairs of excitation counts, with
-n = L². The formula counts every contribution at an energy, for real
-couplings of any sign. The single-species counts add to |G|^n.
+Let `G` be a finite abelian group. The links of the `L × L` torus are the pairs `(v, b)` of a base
+point `v ∈ ℤ_L × ℤ_L` and a direction, horizontal (`false`) or vertical (`true`). The Hilbert space
+has the orthonormal basis of all configurations `g : TorusLink L L → G`; no gauge constraint is
+imposed. Let `q = |G|` and `n = L ^ 2`. The Hamiltonian at zero fields,
+`twoFieldMatrix G L 0 b J 0 = b ∑ v, (1 - Q_v) + J ∑ v, (1 - R_v)` with real `b`, `J` of any sign,
+has the eigenvalues `k b + l J`, where `k` is the number of nontrivial fluxes and `l` the number of
+nontrivial charges. The dimension of its eigenspace at a real number `e` is
+
+    ∑ {(k, l) | k b + l J = e}, ways q n k · ways q n l,    0 ≤ k, l ≤ n,
+
+with the natural numbers `ways q n k = (n choose k) ((q - 1) ^ k + (-1) ^ k (q - 1))`. These satisfy
+`∑ k, ways q n k = q ^ n`, so that all dimensions add up to `q ^ (2 n)`.
+
+## Main results
+
+* `LGT.AbelianFields.FourierTree.sum_ways`: the sum of the weights.
+* `LGT.AbelianFields.FourierTree.multiplicity`: the dimension of an eigenspace.
 -/
 
 open Finset Matrix ManyBody
 
 namespace LGT.AbelianFields.FourierTree
 
+/-- For `q ≥ 1`, the natural number `pattern q k` is `(q - 1) ^ k + (q - 1) (-1) ^ k`. -/
 theorem pattern_cast {q : ℕ} (hq : 0 < q) (k : ℕ) :
     (pattern q k : ℂ) = patternCount q k :=
   Syndrome.pattern_formula hq k
 
+/-- For `q ≥ 1`, the natural number `ways q n k` is the complex number `count q n k`. -/
 theorem ways_cast {q : ℕ} (hq : 0 < q) (n k : ℕ) : (ways q n k : ℂ) = count q n k := by
   rw [ways, Nat.cast_mul, pattern_cast hq, count]
 
+/-- For `q, n ≥ 1`, `∑ k ≤ n, ways q n k = q ^ n`. -/
 theorem sum_ways {q n : ℕ} (hq : 0 < q) (hn : 0 < n) :
     ∑ k ∈ range (n + 1), ways q n k = q ^ n := by
   apply Nat.cast_injective (R := ℂ)
@@ -42,8 +59,10 @@ theorem sum_ways {q n : ℕ} (hq : 0 < q) (hn : 0 < n) :
 
 variable {G : Type} [CommGroup G] [Fintype G] [DecidableEq G] {L : ℕ} [NeZero L]
 
-/-- **Full exact energy multiplicity.** Sign and accidental coincidences between
-the two contributions are unrestricted. -/
+/-- **The dimension of an eigenspace at zero fields.** For real `b`, `J`, `e`, the eigenspace of
+`twoFieldMatrix G L 0 b J 0` at `e` has the dimension
+`∑ k, l ≤ L ^ 2, ways |G| (L ^ 2) k · ways |G| (L ^ 2) l`, where the sum is over the pairs with
+`k b + l J = e`. -/
 theorem multiplicity (b J e : ℝ) :
     Module.finrank ℂ (groundSpace (twoFieldMatrix G L 0 b J 0) e) =
       ∑ k ∈ range (L ^ 2 + 1), ∑ l ∈ range (L ^ 2 + 1),

@@ -9,14 +9,23 @@ import Mathlib.Data.Fintype.Powerset
 import Mathlib.Data.Nat.Basic
 
 /-!
-# Colorings subject to circuit constraints
+# Two-colorings with many bichromatic pairs
 
-A finite set of equality constraints costs at most one bit per pair.
-If some freedom remains, any connected family of tests contains one
-that can still be flipped. Repeating this gives a single coloring
-with many simultaneous disagreements.
+Let `V` be a finite set and `R` a finite set of pairs of elements of `V`. Consider colorings
+`p : V → Bool` that are constant on each pair of `R`. Let `(a i).1, (a i).2`, `i ∈ ι`, be further
+pairs that connect all of `V`: a coloring constant on each of them is constant on `V`. Then some
+coloring that is constant on the pairs of `R` separates at least `|V| - |R| - 1` of the pairs
+`a i` at the same time.
 
-This belongs with the circuit model in QICLean.
+Each pair of `R` is one linear condition over the field of two elements, so a nonconstant coloring
+exists as long as `|R| + 1 < |V|`. Starting from a coloring that separates the pairs indexed by
+`S`, take a nonconstant coloring constant on `R` and on those pairs. It separates a new pair, and
+adding it to the first one modulo two, if necessary, separates the new pair in addition.
+
+## Main results
+
+* `QuantumCircuit.Cut.exists_free_color`: existence of a nonconstant coloring.
+* `QuantumCircuit.Cut.many_disagreements`: the simultaneous separation.
 -/
 
 open Finset
@@ -28,8 +37,8 @@ namespace QuantumCircuit.Cut
 variable {V : Type*} [Fintype V]
   {ι : Type*} {R : Finset (V × V)} {k : ℕ}
 
-/-- If fewer than `n - 1` pairs must agree on `n` sites, there is a
-nonconstant coloring agreeing on every specified pair. -/
+/-- If `|R| + 1 < |V|`, there is a coloring of `V` by two colors that is constant on each pair of
+`R` and not constant on `V`. -/
 theorem exists_free_color (o : V) (h : R.card + 1 < Fintype.card V) :
     ∃ d : V → Bool, (∀ e ∈ R, d e.1 = d e.2) ∧ ¬ ∀ v, d v = d o := by
   classical
@@ -46,7 +55,9 @@ theorem exists_free_color (o : V) (h : R.card + 1 < Fintype.card V) :
   exact (show ∀ p q r s : Bool, p = q → (r ^^ s) = (p ^^ q) → r = s
     by decide) _ _ _ _ ho (h v)
 
-/-- Select independent tests from any generating family of pair comparisons. -/
+/-- Suppose that a two-coloring constant on all pairs `a i` is constant on `V`, and let
+`k ≤ |V| - (|R| + 1)`. Then there are a two-coloring `p`, constant on each pair of `R`, and a set
+`S` of `k` indices such that `p` separates the pair `a i` for every `i ∈ S`. -/
 theorem many_disagreements (o : V) (a : ι → V × V)
     (ha : ∀ p : V → Bool, (∀ i, p (a i).1 = p (a i).2) → ∀ v, p v = p o)
     (hk : k ≤ Fintype.card V - (R.card + 1)) :

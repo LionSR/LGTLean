@@ -7,10 +7,21 @@ import LGTLean.Examples.Z2Square.LinkGeneration
 import LGTLean.Examples.AbelianFlow.CircuitCover
 
 /-!
-# Local matrix gates in the signed-link model
+# Unitary matrices on small sets of links as gates on squares
 
-The square containing a gate may wrap around both cycles. All gate
-actions, supports and commutation relations are preserved.
+A unitary matrix `U` on the configurations of the links of the `L × L` torus defines a unitary
+operator `linkGate U` on the space of states of the links. If `U` is supported on a set of links
+whose starting points have pairwise distance at most `t`, in the `ℓ¹` distance of the torus, and
+`2t < s`, then these links lie in a square of side `s`, and `linkGate U` is a gate of side `s` in
+the sense of `LGT.Z2.IsGate`. The square may meet the seams of the torus.
+
+## Main definitions
+
+* `LGT.Z2.linkGate`.
+
+## Main results
+
+* `LGT.Z2.linkGate_isGate`.
 -/
 
 open Finset Matrix ManyBody ManyBody.SpectralFlow SpectralFilter
@@ -43,6 +54,7 @@ private theorem centered {x y : ZMod L} (h : cycleDist x y ≤ t) (hs : 2 * t < 
   rw [Int.cast_add, ZMod.coe_valMinAbs, Int.cast_natCast]
   abel
 
+/-- A nonempty set of links of diameter at most `t` lies in a square of side `s` if `2t < s`. -/
 theorem inSquare_of_block (hs : 2 * t < s) (b : (linkBlocks L t).Cell) :
     ∃ v, ∀ e ∈ (linkBlocks L t).cell b, InSquare v s e := by
   obtain ⟨o, ho⟩ := b.property.1
@@ -52,7 +64,7 @@ theorem inSquare_of_block (hs : 2 * t < s) (b : (linkBlocks L t).Cell) :
   obtain ⟨j, hj, hy⟩ := centered (Nat.le_of_add_left_le h) hs
   exact ⟨i, j, hi, hj, Prod.ext hx hy⟩
 
-/-- Lift a link matrix through the existing basis equivalence. -/
+/-- The unitary operator on the states of the links with the unitary matrix `U`. -/
 def linkGate (U : 𝓜) (hU : U ∈ unitaryGroup _ ℂ) : 𝓗 ≃ₗ[ℂ] 𝓗 :=
   LinearEquiv.ofLinearMap ((coordinateMatrix (linkEquiv L)).symm U)
     ((coordinateMatrix (linkEquiv L)).symm (star U))
@@ -61,16 +73,20 @@ def linkGate (U : 𝓜) (hU : U ∈ unitaryGroup _ ℂ) : 𝓗 ≃ₗ[ℂ] 𝓗 
     (by change _ * _ = (1 : Module.End ℂ 𝓗)
         rw [← map_mul, hU.1, map_one])
 
+/-- The matrix of `linkGate U` is `U`. -/
 theorem linkGate_matrix {U : 𝓜} (hU : U ∈ unitaryGroup _ ℂ) :
     coordinateMatrix (linkEquiv L) (linkGate U hU).toLinearMap = U :=
   AlgEquiv.apply_symm_apply _ U
 
+/-- An operator with the matrix `U` acts on the wave functions by `U`. -/
 theorem linkFun_matrix {V : 𝓗 ≃ₗ[ℂ] 𝓗} {U : 𝓜}
     (h : coordinateMatrix (linkEquiv L) V.toLinearMap = U) (x : 𝓗) :
     linkFun (V x) = U *ᵥ linkFun x := by
   rw [← linkEquiv_apply, ← linkEquiv_apply x, ← h, coordinateMatrix_mulVec]
   rfl
 
+/-- If `2t < s` and the unitary matrix `U` is supported on a set of links of diameter at most `t`,
+then `linkGate U` is a gate on a square of side `s`. -/
 theorem linkGate_isGate (hs : 2 * t < s) {U : 𝓜} (hU : U ∈ unitaryGroup _ ℂ)
     (hb : ∃ b, U ∈ supportedOperators (fun _ : ℰ ↦ ℤˣ) ((linkBlocks L t).cell b)) :
     IsGate s (linkGate U hU) := by

@@ -7,10 +7,13 @@ import LGTLean.Gauge.Lattices.HypercubicOpen
 import LGTLean.Models.FluxMatter.StrongCouplingGap
 
 /-!
-# The links at a vertex of the open hypercubic lattice
+# The number of links at a vertex of the open hypercubic lattice
 
-The number of links at a vertex of the open hypercubic lattice, one of the constants of the theorems
-on `U(1)` gauge theory with fermions at strong coupling.
+`LGT.hypercubicOpen L d` is the lattice with the vertices `{0, …, L - 1}^d` and the links `(x, μ)`,
+from `x` to `x + μ̂`, for `x_μ < L - 1`. At most `2 d` links end at a vertex: one leaves and one
+enters in each of the `d` directions (`LGT.card_star_hypercubicOpen_le`). This number is one of the
+constants in the theorems on `U(1)` gauge theory with fermions at strong coupling
+(`Models/FluxMatter/StrongCouplingGap.lean`).
 -/
 
 open Finset

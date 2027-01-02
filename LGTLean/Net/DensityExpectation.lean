@@ -14,8 +14,6 @@ eigenvectors of `ρ` and `p_i > 0` the eigenvalues. For a bounded operator `O`
 `∑_i p_i ⟨u_i, O u_i⟩ = ∑_y ⟨ψ_y, O ψ_y⟩`
 
 (`LGT.IsEigenfamily.hasSum_expectation`): both are the trace of `ρ O`.
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open scoped InnerProductSpace
@@ -27,6 +25,8 @@ namespace LGT
 variable {𝓗 : Type*} [NormedAddCommGroup 𝓗] [InnerProductSpace ℂ 𝓗] [CompleteSpace 𝓗] {Y : Type*}
   {ψ : Y → 𝓗} {ι : Type*} {u : ι → 𝓗} {p : ι → ℝ}
 
+/-- If `∑_y ‖ψ_y‖² < ∞`, then `∑_y ⟨ψ_y, O ψ_y⟩` converges absolutely for every bounded operator
+`O`. -/
 theorem summable_inner_of_summable (hψ : Summable fun y ↦ ‖ψ y‖ ^ 2) (O : 𝓗 →L[ℂ] 𝓗) :
     Summable fun y ↦ ⟪ψ y, O (ψ y)⟫_ℂ := by
   refine Summable.of_norm_bounded (hψ.mul_left ‖O‖) fun y ↦ ?_
@@ -34,7 +34,8 @@ theorem summable_inner_of_summable (hψ : Summable fun y ↦ ‖ψ y‖ ^ 2) (O 
     _ ≤ ‖ψ y‖ * (‖O‖ * ‖ψ y‖) := by gcongr; exact O.le_opNorm _
     _ = _ := by ring
 
-/-- **The expectation value of a bounded operator** in the eigenvectors of a density operator. -/
+/-- **The expectation value of a bounded operator `O`** in the eigenvectors `u_i` of the density
+operator of a square-summable family `ψ_y`: `∑_i p_i ⟨u_i, O u_i⟩ = ∑_y ⟨ψ_y, O ψ_y⟩`. -/
 theorem IsEigenfamily.hasSum_expectation (h : IsEigenfamily ψ u p)
     (hψ : Summable fun y ↦ ‖ψ y‖ ^ 2) (O : 𝓗 →L[ℂ] 𝓗) :
     HasSum (fun i ↦ (p i : ℂ) * ⟪u i, O (u i)⟫_ℂ) (∑' y, ⟪ψ y, O (ψ y)⟫_ℂ) := by

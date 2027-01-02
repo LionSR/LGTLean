@@ -18,8 +18,6 @@ import Mathlib.Tactic.Linarith
 * `LGT.sum_updates_le`: the links `e ∈ A` of a configuration get new values one after the other.
   If for every link at most `k` values are *special*, given the values of the links before it, the
   sum over the new values with a factor `z` for every special one is at most `(|X| + k z) ^ |A|`.
-
-The statements mention no gauge theory; the file belongs in QICLean.
 -/
 
 open Finset Function

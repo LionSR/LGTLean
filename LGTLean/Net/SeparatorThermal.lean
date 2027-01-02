@@ -19,8 +19,6 @@ alone. Then
 (`LGT.IsThermalFamily.marginalEntropy_add_le_of_separator`). For a lattice gauge theory `F` is the
 set of the links from the first region to the second, so all terms on the right side but the first
 are of the size of the boundary. The entropy `S(ρ_F)` may be infinite in this statement.
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open ManyBody

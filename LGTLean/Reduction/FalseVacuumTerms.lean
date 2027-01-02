@@ -19,8 +19,6 @@ inside `X`, or `J` if this is larger, where `v_X` are the bounds of the stage. T
 with an exponential weight in the number of the sites, and so the operators on the sets that are not
 small are exponentially small in the least number of sites of such a set
 (`LGT.PatternGap.sum_norm_le_of_large`).
-
-The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open ManyBody LGT.FluxTail LGT.ProductVacuum

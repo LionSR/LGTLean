@@ -20,8 +20,6 @@ order `1/M² ≤ g²`. So the least energy of `A + B` is at most `|E|/2 + (3/2) 
 coupling, although the norm of `B` is of order `|P|/g²`. The same holds for every Hamiltonian that
 restricts to `A + B` on the configurations with one fixed state of further degrees of freedom, such
 as the empty state of a matter field (`LGT.UniformTrotter.lowerBound_add_le_of_embedding`).
-
-The statements mention no gauge theory; the file moves to QICLean with `LGT.FluxTail`.
 -/
 
 open scoped ComplexConjugate

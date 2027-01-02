@@ -7,13 +7,30 @@ import LGTLean.Net.Crossing.BasisPin
 import LGTLean.Net.RegisterStates
 
 /-!
-# Pure blocks give pinning tests
+# States that are pure on a region
 
-The state on the block and the state of the remaining sites can both
-be entangled internally. Applying any operator disjoint from the block
-preserves the outcome of the test.
+Consider a finite system with sites `V` and a region `D`. A pinning projection for `D`
+(`ManyBody.Crossing.IsPin`) is a projection `P` on `D` such that `P A P = Y P` with `Y` on `S \ D`
+for every operator `A` on a region `S`; the projection onto a pure state of `D` is an example. A
+vector `w` is `Pinned X D w` if some pinning projection for `D` fixes it. This holds for every
+product vector
 
-This belongs with the finite-dimensional subspace tools in QICLean.
+    w(x) = f(x on D) g(x off D),
+
+with arbitrary `f` and `g`, hence for a product over the sites. The property is preserved by every
+operator on a region disjoint from `D`, unitary or not, and by the unitaries on `D`.
+
+For a product vector one takes a unitary on `D` whose column at a basis configuration is
+proportional to `f`, and conjugates the projection onto that configuration.
+
+## Main definitions
+
+* `ManyBody.Crossing.Pinned`.
+
+## Main results
+
+* `ManyBody.Crossing.pinned_of_tensor`, `ManyBody.Crossing.pinned_product`: product vectors.
+* `ManyBody.Crossing.Pinned.outside`, `ManyBody.Crossing.Pinned.inside`: invariance.
 -/
 
 open Matrix Finset
@@ -28,17 +45,21 @@ variable {V : Type} [Fintype V] [DecidableEq V] {X : V → Type}
   {P U A B : Matrix (Config X) (Config X) ℂ}
   {w : Config X → ℂ}
 
-/-- The state passes a pinning test on the block with certainty. -/
+/-- Some pinning projection for the region `D` fixes the vector `w`. -/
 def Pinned (X : V → Type) [∀ v, Fintype (X v)] [∀ v, DecidableEq (X v)]
     (D : Finset V) (w : Config X → ℂ) : Prop :=
   ∃ P, IsPin X D P ∧ P *ᵥ w = w
 
+/-- If `w` is fixed by a pinning projection for `D` and `A` acts on a region disjoint from `D`,
+then `A w` is fixed by one. -/
 theorem Pinned.outside (h : Pinned X D w) (hA : A ∈ supportedOperators X S)
     (hd : Disjoint D S) : Pinned X D (A *ᵥ w) := by
   obtain ⟨P, hp, hw⟩ := h
   have hc := commute_of_mem_supportedOperators_of_disjoint hp.mem hA hd
   exact ⟨P, hp, by rw [mulVec_mulVec, hc.eq, ← mulVec_mulVec, hw]⟩
 
+/-- If `w` is fixed by a pinning projection for `D` and `U` is a unitary on `D`, then `U w` is
+fixed by one. -/
 theorem Pinned.inside (h : Pinned X D w) (hU : U ∈ supportedOperators X D)
     (hu : U ∈ unitary (Matrix (Config X) (Config X) ℂ)) : Pinned X D (U *ᵥ w) := by
   obtain ⟨P, hp, hw⟩ := h
@@ -60,7 +81,8 @@ private theorem place_tensorAt (C : Matrix (RegionConfig X D) (RegionConfig X D)
 
 variable [∀ v, Nonempty (X v)]
 
-/-- A pure tensor across the cut defines a test on the first factor. -/
+/-- A product `f(x on D) g(x off D)` of two arbitrary functions is fixed by a pinning projection
+for `D`. -/
 theorem pinned_of_tensor (D : Finset V) (f : RegionConfig X D → ℂ) (g : ComplConfig X D → ℂ) :
     Pinned X D (fun x ↦ f (fun i ↦ x i) * g (fun i ↦ x i)) := by
   obtain ⟨a⟩ := (inferInstance : Nonempty (RegionConfig X D))
@@ -76,7 +98,8 @@ theorem pinned_of_tensor (D : Finset V) (f : RegionConfig X D → ℂ) (g : Comp
   · rw [ite_eq_left h, one_mul]
   · simp only [tensorAt, ite_eq_right h, Pi.smul_apply, Pi.single_eq_of_ne h, smul_zero, zero_mul]
 
-/-- Every subset of an initial product state can be tested. -/
+/-- A product over the sites, `∏ i, p i (x i)`, is fixed by a pinning projection for every
+region. -/
 theorem pinned_product (D : Finset V) (p : ∀ v, X v → ℂ) :
     Pinned X D (fun x ↦ ∏ i, p i (x i)) := by
   have h := pinned_of_tensor (X := X) D (fun u ↦ ∏ i : {j // j ∈ D}, p i (u i))

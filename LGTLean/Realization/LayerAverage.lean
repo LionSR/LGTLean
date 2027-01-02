@@ -24,8 +24,6 @@ Then (`ManyBody.integral_layers_lines`)
 
 where `K_j` is the matrix with the entries `∫ k_j(g)_{yz} F_j(g)`: the operators of the layers that
 the lines cross act on the space with the index `I` of the lines adjoined.
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open MeasureTheory

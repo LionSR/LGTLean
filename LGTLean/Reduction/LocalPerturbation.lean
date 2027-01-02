@@ -42,8 +42,6 @@ Hamiltonians. Here no path is used, but the overlap of the two ground states, wh
 the terms are small compared with the gap and are added one by one. This argument, the statement for
 unbounded on-site terms and the constants are the library's own; the constants are not optimal.
 
-The statements mention no gauge theory; the file moves to QICLean with `LGT.FluxTail`.
-
 ## Main results
 
 * `LGT.FluxTail.IsGappedGroundState.norm_sub_mul_norm_inner_le` — the comparison of two ground

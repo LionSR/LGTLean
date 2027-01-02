@@ -27,9 +27,6 @@ Neither a gap nor the number of states of the site enters: for an on-site energy
 sum over the states is bounded uniformly in a cutoff. For a rotor with `f l = (g²/2) l²` it is a
 theta function.
 
-The statements mention no gauge theory. They belong in QICLean and are stated here while their form
-is unsettled.
-
 ## Main definitions
 
 * `LGT.SiteEntropy.moveSite` — the operator that moves a site from the state `a` to the state `o`.

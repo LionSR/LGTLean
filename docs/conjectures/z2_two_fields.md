@@ -227,7 +227,7 @@ With `i = e` and `w_e ≤ t_e` Proposition 9 gives (3.2). **This proves Theorem 
 
 ## 9. Local indistinguishability around both axes
 
-An independent [spectral flow construction](../new-results/macroscopic_order.md)
+An independent [spectral flow construction](../notes/macroscopic_order.md)
 gives one low band with bounds on sparse erasure, coherent recovery and
 preparation fidelity. It also works for finite abelian doubles. For the
 square estimate alone, Theorem E′ below gives a stronger rate.
@@ -377,7 +377,7 @@ Files are relative to `LGTLean/`. Names without the prefix `LGT` are in the name
 | Theorem E in the rectangle, corollary | `HasTwoFieldLocalOrder`, `exists_twoFieldLocalOrder_rectangle`, `exists_twoFieldLocalPhases` | `Examples/Z2Square/LocalOrderPhases.lean` |
 | Theorem E′ | `exists_macroscopicLocalOrder_axes`, `LGT.eventually_exponential_erasure` | `Examples/Z2Square/MacroscopicOrder.lean`, `Examples/Z2Square/TorusErasure.lean` |
 | Theorem F′ | `exists_higgsMacroscopicLocalOrder` | `Examples/Z2Square/HiggsMacroscopicOrder.lean` |
-| [Flow, readout and circuit depth](../new-results/macroscopic_order.md) | `exists_uniformMacroscopicOrder`, `exists_higgsMacroscopicOrder`, `exists_linearDepth` | `Examples/Z2Square/{CodeSquares,MacroscopicHiggs,LinearDepth}.lean` |
+| [Flow, readout and circuit depth](../notes/macroscopic_order.md) | `exists_uniformMacroscopicOrder`, `exists_higgsMacroscopicOrder`, `exists_linearDepth` | `Examples/Z2Square/{CodeSquares,MacroscopicHiggs,LinearDepth}.lean` |
 | Theorem G′ | `square_fidelity_bound`, `exists_linear_circuit_bound` | `Examples/Z2Square/LongRangeEntanglement.lean`, `Examples/Z2Square/CircuitFidelity.lean` |
 | Theorem F | `exists_higgsLocalPhases` | `Examples/Z2Square/HiggsLocalOrder.lean` |
 | Theorem G | `exists_lowStates_not_circuit`; light cone: `IsCircuit.spreads` | `Examples/Z2Square/LongRangeEntanglement.lean` |

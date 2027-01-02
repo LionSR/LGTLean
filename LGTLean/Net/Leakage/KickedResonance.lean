@@ -26,8 +26,6 @@ zero and the time `k τ` stays bounded.
 `e^{∓iθ} (cos x ± i (Δ / 2Ω) sin x)` on the diagonal, `x = Ω τ`, `Δ = ω_j - ω_i`. For some `x`
 between `0` and `π` they agree, and then the step is a rotation in this plane by an angle `β` with
 `sin β = (δ / Ω) sin x`, and `sin x ≥ |sin θ|`.
-
-This file mentions no gauge theory and belongs in QICLean.
 -/
 
 open LGT

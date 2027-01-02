@@ -55,8 +55,6 @@ needs only a condition of finite order. Its correction to the charge at short ti
 the one here for a Diophantine condition is `O(λ^{-1 / (τ + 1)})`. The constants of the source for
 the static case are not given.
 
-This file mentions no gauge theory and belongs in QICLean.
-
 ## Main definitions
 
 * `ManyBody.Potential.ofSites` — the potential of terms on single sites.

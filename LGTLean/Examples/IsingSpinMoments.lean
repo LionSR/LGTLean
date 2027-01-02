@@ -16,9 +16,6 @@ is skew symmetric. Its pairing with `Z_q v` vanishes for `q ≠ p`.
 Thus the first moment involves the transverse magnetization, and the second
 is the squared norm of a sum of signed flips. Neither identity requires
 translation invariance of the eigenvector.
-
-This argument for Section 1 of `docs/conjectures/z2_phase_diagram.md`
-belongs with `IsingOddLevel` when the quantum Ising model moves to QICLean.
 -/
 
 open Matrix Finset

@@ -25,8 +25,6 @@ window (`LGT.FluxTail.IsWindow.map`). A tail bound for the single coordinate `n`
 therefore a tail bound for the length `c` (`LGT.FluxTail.norm_sq_cut_le_of_symmetry`), and no
 bound for the other components is needed.
 
-The statements mention no gauge theory; the file moves to QICLean with `LGT.FluxTail`.
-
 ## Main definitions
 
 * `LGT.FluxTail.diagOp` — the diagonal operator of a real function.

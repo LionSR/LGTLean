@@ -71,7 +71,7 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E] [FiniteDim
 /-- **Local hops against a Gauss-law penalty.** The Gauss generators `G_n` are symmetric, commute
 and have integer eigenvalues; `V_k` shifts them by `δ_k ≠ 0`; the sum of the `V_k` is symmetric;
 `V_k` and `V_l` commute and shift different generators unless `l` is one of the at most `z`
-neighbours `nb k` of `k`; and `‖V_k‖ ≤ J`. -/
+neighbours `nb k` of `k`, among them `k` itself since `δ_k ≠ 0`; and `‖V_k‖ ≤ J`. -/
 structure LocalHops (G : ι → Module.End ℂ E) (V : κ → Module.End ℂ E) (δ : κ → ι → ℂ)
     (nb : κ → Finset κ) (z : ℕ) (J : ℝ) : Prop where
   /-- The generators are symmetric. -/

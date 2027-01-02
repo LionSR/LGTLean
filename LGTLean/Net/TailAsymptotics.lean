@@ -14,8 +14,6 @@ and the bound `θ_n = ∏_{j = m}^{n} χ / d_j` on the tail of one site. If the 
 linearly, `d_j ≥ a (j + 1)`, then `θ_n ≤ K A^n / n!` (`ManyBody.prod_div_le_pow_div_factorial`), and
 `N θ_n²` is small as soon as `n ≥ log N / log log N` and `N` is large
 (`ManyBody.eventually_mul_sq_le`).
-
-This file mentions no gauge theory and belongs in QICLean.
 -/
 
 open Filter Topology Real

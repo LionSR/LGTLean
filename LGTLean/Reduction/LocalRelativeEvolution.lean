@@ -34,8 +34,6 @@ map the ground state of `H + h` to a low state of `H`, if `F` contains all terms
   `(K_F - θ K_{F'}) ψ`, `|θ| ≤ 1`, is at most a constant times a bound of the norm of this
   operator**, for energies that grow at most like a power of the height. The number of states of a
   site is not bounded.
-
-The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open Filter ManyBody MeasureTheory SpectralFilter Topology

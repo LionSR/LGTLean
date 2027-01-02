@@ -20,8 +20,6 @@ Let `H` be an operator on the finite combinations of a basis of configurations w
   `V` preserves the space of the states supported on the configurations with given values of all
   `φ_i` (`ManyBody.IsGeneratedBy.preserves_cutoffSpace_of_commute`). This space is the closure of
   the finite combinations in it (`ManyBody.topologicalClosure_map_toL2`).
-
-This file mentions no gauge theory and belongs in QICLean.
 -/
 
 open LGT

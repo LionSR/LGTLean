@@ -20,8 +20,6 @@ import Mathlib.Analysis.Normed.Operator.BanachSteinhaus
   `0 ≤ q_{ij} ≤ 1` summable over `j` in the basis `w_j`, converge to the identity strongly. If
   `|Σ_j q_{ij} ⟨w_j, R_n Y w_j⟩| ≤ c Re Σ_j q_{ij} ⟨w_j, R_n Y' w_j⟩` for all `i` and `n`, then
   `|Σ_k p_k ⟨v_k, Y v_k⟩| ≤ c Re Σ_k p_k ⟨v_k, Y' v_k⟩`.
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open MeasureTheory Filter Topology

@@ -7,13 +7,27 @@ import LGTLean.Net.Visibility.Dilation.Trajectory
 import LGTLean.Net.Visibility.Basis
 
 /-!
-# Two-sided unitarity of the dilated branch
+# Circuits with one unitary Kraus operator per gate
 
-An internal layer may replace its wire alphabets. Its Kraus matrix
-need only be square up to relabeling. Applying the dual identity to
-the adjoint gives the other isometry identity and forward support.
+A circuit of Kraus gates may change the basis labels at the sites from layer to layer. Assume that
+every gate and every single-site operation is a unitary Kraus family: it consists of a single
+matrix `M`, possibly between different label sets, with `Mᴴ M = 1` and `M Mᴴ = 1`. Then the
+circuit has one branch, and its matrix `U = c.kraus KrausGate.ev p` on this branch satisfies
+`Uᴴ U = 1` and `U Uᴴ = 1`.
 
-These finite-register lemmas belong with site placement and channels in QICLean.
+If a matrix `O` on the input system acts only on the sites in `S`, then `U O Uᴴ` acts only on the
+sites in the forward light cone `forward c p S`, obtained by adding for each layer the cells that
+meet the set reached so far.
+
+The second identity and the support statement are proved layer by layer: conjugation by the matrix
+of a layer is the dual map of the adjoint layer, which is unital and enlarges supports by the
+light cone of the layer.
+
+## Main results
+
+* `ManyBody.Visibility.Dilation.isometry`, `ManyBody.Visibility.Dilation.coisometry`: the two
+  identities.
+* `ManyBody.Visibility.Dilation.supported`: the support of `U O Uᴴ`.
 -/
 
 open Finset Matrix QuantumCircuit ManyBody.SpectralFlow
@@ -49,6 +63,8 @@ private theorem push {l : Layer Γ KrausGate X Y}
     conjTranspose_conjTranspose]
 
 omit [∀ i, DecidableEq (Z i)] in
+/-- If all gates are unitary Kraus families, the matrix `U` of a branch of the circuit satisfies
+`Uᴴ U = 1`. -/
 theorem isometry (c : Circuit Γ KrausGate X Z)
     (h : c.Forall KrausGate.ev KrausFamily.IsUnitary) (p : c.Index) :
     (c.kraus KrausGate.ev p)ᴴ * c.kraus KrausGate.ev p = 1 := by
@@ -57,6 +73,8 @@ theorem isometry (c : Circuit Γ KrausGate X Z)
   have hh := c.dual_one_of_forall KrausGate.ev (h.mono fun _ h ↦ h.isTP)
   rwa [dual_eq_of_subsingleton _ _ p, Matrix.mul_one] at hh
 
+/-- If all gates are unitary Kraus families, the matrix `U` of a branch of the circuit satisfies
+`U Uᴴ = 1`. -/
 theorem coisometry : {X Z : V → Type} → [∀ i, Fintype (X i)] → [∀ i, DecidableEq (X i)] →
     [∀ i, DecidableEq (Z i)] → (c : Circuit Γ KrausGate X Z) →
     c.Forall KrausGate.ev KrausFamily.IsUnitary → (p : c.Index) →
@@ -71,6 +89,9 @@ theorem coisometry : {X Z : V → Type} → [∀ i, Fintype (X i)] → [∀ i, D
     rw [kraus, conjTranspose_mul, ← Matrix.mul_assoc, Matrix.mul_assoc _ _ (l.kraus _ _)ᴴ,
       he, Matrix.mul_one, coisometry (k p.1) (h.2 p.1) p.2]
 
+/-- If all gates are unitary Kraus families and `O` acts only on the sites in `S`, then `U O Uᴴ`
+acts only on the sites in the forward light cone of `S`, where `U` is the matrix of a branch of
+the circuit. -/
 theorem supported : {X Z : V → Type} → [∀ i, Fintype (X i)] → [∀ i, DecidableEq (X i)] →
     [∀ i, Fintype (Z i)] → [∀ i, DecidableEq (Z i)] → (c : Circuit Γ KrausGate X Z) →
     c.Forall KrausGate.ev KrausFamily.IsUnitary → (p : c.Index) →

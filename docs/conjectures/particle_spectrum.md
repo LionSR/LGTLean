@@ -172,7 +172,7 @@ The last condition is `θ/a < 8 (Re β/θ)² / (21 K')`. If `β` is imaginary, t
 
 8. *No other spectrum* (`Models/YangMills/GlueballIsolated.lean`, `LGT.YangMills.notMem_spectrumSet_gaugeInvariantFlow`, for all `D`). Let `e` have a distance of at least `δ` from the levels of all large tori. Then `δ ‖w‖ ≤ ‖(H - E_0 - e) w‖` for the gauge-invariant states `w` of the torus, and the bound passes to infinite volume by the resolvents (`LGT.le_norm_of_finite_volumes`). For this the vectors of the sector must be approximated by gauge-invariant vectors of the tori (`Models/YangMills/TorusGaugeInvariance.lean`). A local operator `Y` that is close to a gauge-invariant quasi-local operator almost commutes with all gauge transformations of `ℤ^2`; on a torus a gauge transformation acts on `Y Ω_L` through the links of `Y` only, as one of `ℤ^2` (`ManyBody.norm_commutator_productIsometry`); and a vector that all transformations of a group move by at most `δ` is at a distance of at most `δ` from an invariant vector, the vector of the smallest norm in the closed convex hull of the orbit (`ManyBody.exists_invariant_of_near`).
 
-**The full band** (`LGT.YangMills.exists_scalar_glueball_band`). In square-lattice `SU(2)` there is a unitary map of the whole isolated band onto `L²` of the momentum torus. The translations multiply by `exp(-i k·z)` and `H` multiplies by `F(k)`. Thus the multiplicity is one almost everywhere. For small nonzero real `β` the energy distribution of every packet is absolutely continuous. In the corresponding Wannier basis, the position along each axis divided by time converges in law to the respective component of the group velocity. The initially localized Wannier state has front speed `8 β²/(21a) + O(|β|³/a²)` and the logarithmic tail bounds beyond the front have matching power `3/2` in the excess speed. See [completeness and propagation](../new-results/glueball_completeness.md) and `LGT.YangMills.exists_propagating_glueball_band`.
+**The full band** (`LGT.YangMills.exists_scalar_glueball_band`). In square-lattice `SU(2)` there is a unitary map of the whole isolated band onto `L²` of the momentum torus. The translations multiply by `exp(-i k·z)` and `H` multiplies by `F(k)`. Thus the multiplicity is one almost everywhere. For small nonzero real `β` the energy distribution of every packet is absolutely continuous. In the corresponding Wannier basis, the position along each axis divided by time converges in law to the respective component of the group velocity. The initially localized Wannier state has front speed `8 β²/(21a) + O(|β|³/a²)` and the logarithmic tail bounds beyond the front have matching power `3/2` in the excess speed. See [completeness and propagation](../notes/glueball_completeness.md) and `LGT.YangMills.exists_propagating_glueball_band`.
 
 ## 8. All dimensions, and the mass gap of the infinite lattice
 
@@ -211,7 +211,7 @@ So the mass gap is the energy of a glueball at rest. The minimum of `E` is at `k
 
 A numerical check of the second-order matrix alone, on `24^D` momenta for `D = 2, 3` and `10^4` for `D = 4`: the ratio of `E(k) - E(0)` to `x Σ_μ (1 - cos k_μ)` is `2/21` for `D = 2` and lies between `0.127` and `0.190` for `D = 3`, and between `0.143` and `0.190` for `D = 4`. The constants of the theorem are much worse.
 
-**Multiplicity.** For every `D` the projected plaquettes form a Riesz basis for the band in infinite volume. The multiplicity of the translations at almost every momentum is `D(D-1)/2` for `SU(2)` and `D(D-1)` for `SU(N)` with `N ≥ 3` (`LGT.YangMills.exists_complete_glueball_band_specialUnitary`). In orthonormal coordinates the Hamiltonian acts by a Hermitian matrix similar to `M(k)` almost everywhere. See [the proof](../new-results/glueball_completeness.md).
+**Multiplicity.** For every `D` the projected plaquettes form a Riesz basis for the band in infinite volume. The multiplicity of the translations at almost every momentum is `D(D-1)/2` for `SU(2)` and `D(D-1)` for `SU(N)` with `N ≥ 3` (`LGT.YangMills.exists_complete_glueball_band_specialUnitary`). In orthonormal coordinates the Hamiltonian acts by a Hermitian matrix similar to `M(k)` almost everywhere. See [the proof](../notes/glueball_completeness.md).
 
 **Not shown.** The lattice spacing is fixed and the coupling strong; nothing follows for the continuum limit. For `SU(2)` in `D ≥ 3`, `exists_mass_gap_at_rest` does not yet package its lowest branch into `HasQuadraticMinimum`, though `Reduction/BlochCurvature.lean` now proves holomorphy near `0`, real analyticity on every ray, and strictly positive directional second derivatives from `HasQuadraticMinimum` (applied to `SU(3)` in section 10). For `N = 3` and all `N ≥ 3` trace dispersion / band width see section 10; for `N ≥ 4` the full on-site second-order matrix and the momentum of the lowest single branch are not yet proved in Lean.
 
@@ -293,14 +293,14 @@ sum. Each face has $8D-12$ neighbours and contributes one more copy of
 its variation on itself. The form is exactly the scalar form of the sums
 plus $8D-11$ times the sum of the internal variations. The raw comparison
 constant is at most $D/4$, rounded up to at least one in the mass bound.
-The [optimal leading coefficient](../new-results/su3_glueballs.md#the-cost-of-comparing-plaquette-forms)
+The [optimal leading coefficient](../notes/su3_glueballs.md#the-cost-of-comparing-plaquette-forms)
 is $1/4$ for every nonempty finite label space. The character bounds
 above use $L\ge 3$. For two or more labels the
 [rounded comparison](../../LGTLean/Gauge/Lattices/HypercubicFibreComparison.lean)
 also holds on the period-two torus. The glueball applications still take $L\ge 5$.
 
 **Both signs of the coupling and the relative dispersion.**
-[The calculation](../new-results/su3_glueballs.md) extends the mass polynomial
+[The calculation](../notes/su3_glueballs.md) extends the mass polynomial
 to $\beta>0$, controls the error relative to $E(k)-E(0)$ for $\beta<0$,
 and recovers the isotropic coefficient through second order. It also
 gives two reductions of the Bloch calculation. The second-order characteristic

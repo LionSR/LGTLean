@@ -7,15 +7,34 @@ import LGTLean.Net.SpectralFlow.ShiftedCover
 import Mathlib.Data.ZMod.ValMinAbs
 
 /-!
-# Evenly spaced grids on a cycle of arbitrary length
+# Cutting a cycle into intervals of nearly equal length
 
-Place k cuts around a cycle, k = floor(L/(2w)), and distribute the remainder among
-the intervals as evenly as possible. For k at least two their lengths are in [2w,3w].
-A translated grid leaves a gap of 2r sites at each cut. Its translation is chosen so
-that centres at which a ball of radius t might fail to fit fall in prescribed half-open
-windows of length 2(r+t).
+Let `L` and `w > 0` be natural numbers with `k = ⌊L / (2 w)⌋ ≥ 2`. The cycle `ℤ_L` is cut into `k`
+intervals with lengths between `2 w` and `3 w`, by cut points `0 = c_0 < c_1 < ⋯ < c_k = L`
+(`Grid L w k`). Translate the intervals by `a` and remove `r` sites at each end. The remaining
+pieces `inside r a i` have diameter less than `3 w - 2 r`, and different pieces have distance more
+than `2 r`. No divisibility of `L` is assumed.
 
-This belongs with spectral flow in QICLean once the local net interface settles.
+A ball of radius `t` may fail to be contained in a piece when its centre is near a translated cut.
+Such centres form a union of windows: `window a b` is the set of the `x` whose representative in
+`[0, L)` lies in some `[c_i + a, c_i + a + 2 b)`. If `r > 0` and `x` is not in `window a (r + t)`,
+where `a + 2 (r + t) ≤ 2 w`, then the ball of radius `t` about `x` is contained in a piece of the
+grid translated by `a + r + t`. Windows with disjoint ranges of offsets in `[0, 2 w)` are disjoint,
+so that a point lies in the window of at most one of several suitably chosen translations.
+
+## Main definitions
+
+* `ManyBody.SpectralFlow.Regional.Grid`: the cut points.
+* `ManyBody.SpectralFlow.Regional.Grid.balanced`: the grid with `⌊L / (2 w)⌋` intervals.
+* `ManyBody.SpectralFlow.Regional.Grid.inside`: the translated and shortened intervals.
+* `ManyBody.SpectralFlow.Regional.Grid.window`: the exceptional centres.
+
+## Main results
+
+* `ManyBody.SpectralFlow.Regional.Grid.diameter`, `ManyBody.SpectralFlow.Regional.Grid.separated`:
+  the diameter and the distance of the pieces.
+* `ManyBody.SpectralFlow.Regional.Grid.window_disjoint`: windows do not overlap.
+* `ManyBody.SpectralFlow.Regional.Grid.covers`: balls whose centre is outside the window.
 -/
 
 open Finset
@@ -25,19 +44,25 @@ noncomputable section
 
 namespace ManyBody.SpectralFlow.Regional
 
-/-- A partition of the cycle into intervals with controlled lengths. -/
+/-- Cut points `0 = cut 0 < cut 1 < ⋯ < cut k = L` whose consecutive distances lie between `2 w` and
+`3 w`. For convenience the sequence is continued beyond `k` with the same bounds. -/
 structure Grid (L w k : ℕ) where
+  /-- The sequence of the cut points. -/
   cut : ℕ → ℕ
+  /-- The first cut point is zero. -/
   zero : cut 0 = 0
+  /-- The cut point with index `k` is the length `L`. -/
   last : cut k = L
+  /-- Consecutive cut points have distance at least `2 w`. -/
   lower : ∀ i, cut i + 2 * w ≤ cut (i + 1)
+  /-- Consecutive cut points have distance at most `3 w`. -/
   upper : ∀ i, cut (i + 1) ≤ cut i + 3 * w
 
 namespace Grid
 
 variable {L w k r t a : ℕ}
 
-/-- Distribute the remainder among the first intervals. -/
+/-- The grid with `⌊L / (2 w)⌋ ≥ 2` intervals of nearly equal length. -/
 def balanced (hw : 0 < w) (hk : 2 ≤ L / (2 * w)) : Grid L w (L / (2 * w)) := by
   let n := L / (2 * w)
   have hn : 2 ≤ n := hk
@@ -63,12 +88,14 @@ theorem mono : Monotone G.cut := by
   have := G.lower i
   omega
 
+/-- For `i < j` the cut points satisfy `cut i + 2 w ≤ cut j`. -/
 theorem gap {i j : ℕ} (hij : i < j) : G.cut i + 2 * w ≤ G.cut j :=
   (G.lower i).trans (G.mono hij)
 
 theorem end_le (i : Fin k) : G.cut (i.val + 1) ≤ L :=
   (G.mono i.isLt).trans_eq G.last
 
+/-- Every natural number below `L` lies in one of the intervals `[cut i, cut (i + 1))`, `i < k`. -/
 theorem locate {x : ℕ} (hx : x < L) :
     ∃ i : Fin k, G.cut i.val ≤ x ∧ x < G.cut (i.val + 1) := by
   have h : ∃ j, x < G.cut j := ⟨k, G.last.symm ▸ hx⟩
@@ -84,7 +111,9 @@ theorem locate {x : ℕ} (hx : x < L) :
 
 variable [NeZero L]
 
-/-- The sites in interval `i` after translation by `a`, excluding `r` sites on each end. -/
+/-- The point `x` of the cycle lies in the interval `i` translated by `a`, at distance at least `r`
+from its ends: the representative `v` of `x - a` in `[0, L)` satisfies `cut i + r ≤ v` and
+`v + r < cut (i + 1)`. -/
 def inside (r a : ℕ) (i : Fin k) (x : ZMod L) : Prop :=
   G.cut i.val + r ≤ (x - a).val ∧ (x - a).val + r < G.cut (i.val + 1)
 
@@ -102,6 +131,7 @@ private theorem shifted_dist (x y : ZMod L) (a : ℕ) :
     (x - y).valMinAbs.natAbs = ((x - a) - (y - a)).valMinAbs.natAbs := by
   rw [sub_sub_sub_cancel_right]
 
+/-- Two points of the same shortened interval have a distance on the cycle less than `3 w - 2 r`. -/
 theorem diameter {i : Fin k} {x y : ZMod L} (hx : G.inside r a i x) (hy : G.inside r a i y) :
     (x - y).valMinAbs.natAbs + 2 * r < 3 * w := by
   rw [shifted_dist x y a, dist_val]
@@ -109,6 +139,7 @@ theorem diameter {i : Fin k} {x y : ZMod L} (hx : G.inside r a i x) (hy : G.insi
   have := G.upper i.val
   omega
 
+/-- Points of two different shortened intervals have a distance on the cycle larger than `2 r`. -/
 theorem separated {i j : Fin k} {x y : ZMod L} (hij : i ≠ j)
     (hx : G.inside r a i x) (hy : G.inside r a j y) :
     2 * r < (x - y).valMinAbs.natAbs := by
@@ -122,8 +153,8 @@ theorem separated {i j : Fin k} {x y : ZMod L} (hij : i ≠ j)
   · have := G.mono (show j.val + 1 ≤ i.val from h)
     omega
 
-/-- If the centre stays `t` sites further from each endpoint, its entire radius-`t`
-ball fits inside the interval. This includes balls meeting the residue seam. -/
+/-- If `x` lies in the interval `i` shortened by `r + t` sites at each end, then every `y` at
+distance at most `t` from `x` lies in the same interval shortened by `r` sites. -/
 theorem inside_of_dist {i : Fin k} {x y : ZMod L} (hx : G.inside (r + t) a i x)
     (hy : (x - y).valMinAbs.natAbs ≤ t) : G.inside r a i y := by
   rw [shifted_dist x y a, dist_val] at hy
@@ -132,13 +163,14 @@ theorem inside_of_dist {i : Fin k} {x y : ZMod L} (hx : G.inside (r + t) a i x)
   unfold inside at hx ⊢
   omega
 
-/-- Window containing those centres where a translated block can miss the requested ball.
-All endpoints are unshifted natural representatives. -/
+/-- The representative of `x` in `[0, L)` lies in `[cut i + a, cut i + a + 2 b)` for some
+`i < k`. -/
 def window (a b : ℕ) (x : ZMod L) : Prop :=
   ∃ i : Fin k, G.cut i.val + a ≤ x.val ∧ x.val < G.cut i.val + a + 2 * b
 
 omit [NeZero L] in
-/-- Two nonoverlapping windows in each period can never meet around the circle. -/
+/-- If `a + 2 b ≤ a'` and `a' + 2 b' ≤ 2 w`, no point lies in both `window a b` and
+`window a' b'`. -/
 theorem window_disjoint {a' b b' : ℕ} {x : ZMod L}
     (h : a + 2 * b ≤ a') (h' : a' + 2 * b' ≤ 2 * w)
     (hx : G.window a b x) (hx' : G.window a' b' x) : False := by
@@ -161,8 +193,8 @@ private theorem val_add_back (x : ZMod L) {v : ℕ} (hv : v < L) :
   · rw [Nat.mod_eq_sub_mod (le_of_not_gt h), Nat.mod_eq_of_lt (by omega)] at he
     omega
 
-/-- Locate a centre outside a window. Choosing the shift to be the centre of
-the omitted window also handles the last interval when it wraps to zero. -/
+/-- Let `b > 0` and `a + 2 b ≤ 2 w`. A point outside `window a b` lies in some interval of the grid
+translated by `a + b`, at distance at least `b` from its ends. -/
 theorem locate_of_not_window {b : ℕ} {x : ZMod L} (hb : 0 < b) (hw : a + 2 * b ≤ 2 * w)
     (hx : ¬G.window a b x) : ∃ i, G.inside b (a + b) i x := by
   obtain ⟨i, hi, hi'⟩ := G.locate (x - (↑(a + b) : ZMod L)).val_lt
@@ -185,7 +217,9 @@ theorem locate_of_not_window {b : ℕ} {x : ZMod L} (hb : 0 < b) (hw : a + 2 * b
       have he : G.cut (i.val + 1) = L := by rw [hj', G.last]
       exact ⟨⟨0, by omega⟩, by simp only [G.zero]; omega, by simp only [G.zero]; omega⟩
 
-/-- The `t`-ball of any centre outside the window fits in a surviving block. -/
+/-- Let `r > 0` and `a + 2 (r + t) ≤ 2 w`, and let `x` be outside `window a (r + t)`. Then the ball
+of radius `t` about `x` is contained in one of the intervals of the grid translated by `a + r + t`
+and shortened by `r` sites at each end. -/
 theorem covers {x : ZMod L} (hr : 0 < r) (hw : a + 2 * (r + t) ≤ 2 * w)
     (hx : ¬G.window a (r + t) x) :
     ∃ i, ∀ y : ZMod L, (x - y).valMinAbs.natAbs ≤ t → G.inside r (a + (r + t)) i y := by

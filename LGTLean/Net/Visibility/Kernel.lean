@@ -6,12 +6,17 @@ Authors: LGTLean contributors
 import LGTLean.Net.Visibility.Reject
 
 /-!
-# A missing amplitude in a multidimensional subspace
+# Unit vectors with a vanishing coordinate in a subspace
 
-We can choose one unit vector with zero overlap against a specified
-input column. This avoids paying a factor of the code dimension.
+Let `W` be a subspace of `ℂᵀ`, for a finite type `T`, of dimension at least two. A linear
+functional on `W` has a nonzero kernel, so for every matrix `M` and every index `a` there is a
+unit vector `y ∈ W` with `(M y) a = 0`. Conversely, two orthogonal unit vectors in `W` show that
+its dimension is at least two.
 
-These finite-register lemmas belong with site placement and channels in QICLean.
+## Main results
+
+* `ManyBody.Visibility.zero_coordinate`: the unit vector with a vanishing coordinate.
+* `ManyBody.Visibility.rank_of_pair`: the dimension bound from an orthogonal pair.
 -/
 
 open Finset Matrix
@@ -24,6 +29,7 @@ namespace ManyBody.Visibility
 variable {T : Type} [Fintype T] {W : Submodule ℂ (EuclideanSpace ℂ T)}
   {x y : EuclideanSpace ℂ T}
 
+/-- A subspace that contains two orthogonal unit vectors has dimension at least two. -/
 theorem rank_of_pair (hx : x ∈ W) (hy : y ∈ W) (hn : ‖x‖ = 1) (hm : ‖y‖ = 1)
     (ho : ⟪x, y⟫_ℂ = 0) : 1 < Module.finrank ℂ W := by
   by_contra! hh
@@ -39,6 +45,8 @@ theorem rank_of_pair (hx : x ∈ W) (hy : y ∈ W) (hn : ‖x‖ = 1) (hm : ‖y
   · simp [← hb, h] at hm
   · simp [← ha, inner_self_eq_zero.mp h] at hn
 
+/-- A subspace of dimension at least two contains a unit vector `y` for which the coordinate `a`
+of `M y` vanishes, for any given matrix `M` and index `a`. -/
 theorem zero_coordinate [DecidableEq T] (hd : 1 < Module.finrank ℂ W) (M : Matrix T T ℂ) (a : T) :
     ∃ y ∈ W, ‖y‖ = 1 ∧ (toEuclideanLin M y) a = 0 := by
   let f : W →ₗ[ℂ] ℂ :=

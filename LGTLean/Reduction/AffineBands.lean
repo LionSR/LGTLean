@@ -53,16 +53,16 @@ theorem IsGappedGroundSpaceOn.interpolated_gap
     {u : ℝ} (hu : 0 ≤ u) (hu' : u ≤ 1) (y : ℓ²(X, ℂ)) (hy : y ∈ K)
     (hfin : (Function.support y).Finite) (hp : ∀ i, ⟪ψ i, y⟫_ℂ = 0)
     (hq : ∀ j, ⟪φ j, y⟫_ℂ = 0) :
-    ((1-u)*e + u*f + Δ) * ‖y‖ ^ 2 ≤ energyForm (interpolate d₀ d₁ u) T y := by
+    ((1 - u) * e + u * f + Δ) * ‖y‖ ^ 2 ≤ energyForm (interpolate d₀ d₁ u) T y := by
   have he : energyForm (interpolate d₀ d₁ u) T y =
-      (1-u) * energyForm d₀ T y + u * energyForm d₁ T y := by
+      (1 - u) * energyForm d₀ T y + u * energyForm d₁ T y := by
     have hs : ∀ x, interpolate d₀ d₁ u x * ‖y x‖ ^ 2 =
-        (1-u) * (d₀ x * ‖y x‖ ^ 2) + u * (d₁ x * ‖y x‖ ^ 2) := fun x ↦ by
+        (1 - u) * (d₀ x * ‖y x‖ ^ 2) + u * (d₁ x * ‖y x‖ ^ 2) := fun x ↦ by
       unfold interpolate
       ring
     unfold energyForm
     simp only [hs]
-    rw [((summable_diag hfin d₀).mul_left (1-u)).tsum_add ((summable_diag hfin d₁).mul_left u),
+    rw [((summable_diag hfin d₀).mul_left (1 - u)).tsum_add ((summable_diag hfin d₁).mul_left u),
       tsum_mul_left, tsum_mul_left]
     ring
   rw [he, energyForm, energyForm]
@@ -72,7 +72,7 @@ theorem IsGappedGroundSpaceOn.interpolated_gap
 
 /-- The levels issuing from the two ends of the interval. -/
 def movedLevels (E : I → ℝ) (F : J → ℝ) (l r u : ℝ) : I ⊕ J → ℝ :=
-  Sum.elim (fun i ↦ E i + u*l) (fun j ↦ F j + (u-1)*r)
+  Sum.elim (fun i ↦ E i + u * l) (fun j ↦ F j + (u - 1) * r)
 
 private theorem separate_slopes {p q : ℓ²(X, ℂ)} (h : r < l)
     (hp : ∀ x, p x ≠ 0 → d₁ x - d₀ x = l)
@@ -89,7 +89,7 @@ private theorem separate_slopes {p q : ℓ²(X, ℂ)} (h : r < l)
 
 private theorem left_eigen (h₀ : IsGappedGroundSpaceOn K d₀ T ψ E e δ Δ)
     (hp : ∀ i x, ψ i x ≠ 0 → d₁ x - d₀ x = l) (u : ℝ) (i : I) (x : X) :
-    interpolate d₀ d₁ u x * ψ i x + T (ψ i) x = ↑(E i + u*l : ℝ) * ψ i x := by
+    interpolate d₀ d₁ u x * ψ i x + T (ψ i) x = ↑(E i + u * l : ℝ) * ψ i x := by
   have he := h₀.eigen i x
   by_cases hx : ψ i x = 0
   · simpa [hx] using he
@@ -100,7 +100,7 @@ private theorem left_eigen (h₀ : IsGappedGroundSpaceOn K d₀ T ψ E e δ Δ)
 
 private theorem right_eigen (h₁ : IsGappedGroundSpaceOn K d₁ T φ F f δ Δ)
     (hq : ∀ j x, φ j x ≠ 0 → d₁ x - d₀ x = r) (u : ℝ) (j : J) (x : X) :
-    interpolate d₀ d₁ u x * φ j x + T (φ j) x = ↑(F j + (u-1)*r : ℝ) * φ j x := by
+    interpolate d₀ d₁ u x * φ j x + T (φ j) x = ↑(F j + (u - 1) * r : ℝ) * φ j x := by
   have he := h₁.eigen j x
   by_cases hx : φ j x = 0
   · simpa [hx] using he
@@ -111,12 +111,12 @@ private theorem right_eigen (h₁ : IsGappedGroundSpaceOn K d₁ T φ F f δ Δ)
 
 private theorem below_chord {a b u : ℝ} (h : r < l) (ha : a ≤ e + δ) (hb : b ≤ f + δ)
     (hu : 0 ≤ u) (hu' : u ≤ 1) :
-    min (a + u*l) (b + (u-1)*r) + (Δ - δ - (l-r)/4) ≤ (1-u)*e + u*f + Δ := by
-  have h₀ := mul_le_mul_of_nonneg_left (min_le_left (a + u*l) (b + (u-1)*r))
+    min (a + u * l) (b + (u - 1) * r) + (Δ - δ - (l - r) / 4) ≤ (1 - u) * e + u * f + Δ := by
+  have h₀ := mul_le_mul_of_nonneg_left (min_le_left (a + u * l) (b + (u - 1) * r))
     (sub_nonneg.mpr hu')
-  have h₁ := mul_le_mul_of_nonneg_left (min_le_right (a + u*l) (b + (u-1)*r)) hu
+  have h₁ := mul_le_mul_of_nonneg_left (min_le_right (a + u * l) (b + (u - 1) * r)) hu
   linarith only [h₀, h₁, mul_le_mul_of_nonneg_left ha (sub_nonneg.mpr hu'),
-    mul_le_mul_of_nonneg_left hb hu, mul_nonneg (sq_nonneg (2*u-1)) (sub_nonneg.mpr h.le)]
+    mul_le_mul_of_nonneg_left hb hu, mul_nonneg (sq_nonneg (2 * u - 1)) (sub_nonneg.mpr h.le)]
 
 
 /-- Two affine families of exact eigenvalues enclose the entire bottom of the spectrum.
@@ -129,12 +129,13 @@ theorem IsGappedGroundSpaceOn.crossing [Finite I] [Nonempty I] [Finite J] [Nonem
     (hBK : ∀ n, ∀ z ∈ K, cut (B n) z ∈ K)
     (h : r < l) (hp : ∀ i x, ψ i x ≠ 0 → d₁ x - d₀ x = l)
     (hq : ∀ j x, φ j x ≠ 0 → d₁ x - d₀ x = r) :
-    ∃ (i : I) (j : J) (c : ℝ), Δ - δ ≤ c * (l-r) ∧ c * (l-r) ≤ l-r-Δ+δ ∧
-      (∀ u, E i + u*l - (F j + (u-1)*r) = (u-c)*(l-r)) ∧
+    ∃ (i : I) (j : J) (c : ℝ), Δ - δ ≤ c * (l - r) ∧ c * (l - r) ≤ l - r - Δ + δ ∧
+      (∀ u, E i + u * l - (F j + (u - 1) * r) = (u - c) * (l - r)) ∧
       (∀ k, E i ≤ E k) ∧ (∀ k, F j ≤ F k) ∧
       ∀ u, 0 ≤ u → u ≤ 1 →
         IsGappedGroundSpaceOn K (interpolate d₀ d₁ u) T (Sum.elim ψ φ) (movedLevels E F l r u)
-          (min (E i + u*l) (F j + (u-1)*r)) (δ + |(u-c)*(l-r)|) (Δ - δ - (l-r)/4) := by
+          (min (E i + u * l) (F j + (u - 1) * r)) (δ + |(u - c) * (l - r)|) (Δ - δ - (l - r) /
+            4) := by
   classical
   let := Fintype.ofFinite I
   let := Fintype.ofFinite J
@@ -151,9 +152,9 @@ theorem IsGappedGroundSpaceOn.crossing [Finite I] [Nonempty I] [Finite J] [Nonem
     h₁.threshold_le hB hmono hex hBK (h₀.mem i) (h₀.orthonormal.1 i)
       (fun a ↦ hor a i) fun x ↦ by
         simpa [interpolate] using left_eigen h₀ hp 1 i x
-  let c := (F j - r - E i) / (l-r)
-  have hc : c * (l-r) = F j - r - E i := div_mul_cancel₀ _ (sub_ne_zero.mpr h.ne')
-  have hd : ∀ u, E i + u*l - (F j + (u-1)*r) = (u-c)*(l-r) :=
+  let c := (F j - r - E i) / (l - r)
+  have hc : c * (l - r) = F j - r - E i := div_mul_cancel₀ _ (sub_ne_zero.mpr h.ne')
+  have hd : ∀ u, E i + u * l - (F j + (u - 1) * r) = (u - c) * (l - r) :=
     fun u ↦ by linarith only [hc]
   refine ⟨i, j, c, by linarith only [hx, hc, h₀.energy_le i],
     by linarith only [hy, hc, h₁.energy_le j], hd, fun k ↦ hi k (Finset.mem_univ _),
@@ -170,14 +171,14 @@ theorem IsGappedGroundSpaceOn.crossing [Finite I] [Nonempty I] [Finite J] [Nonem
   · rintro (k | k)
     · exact (min_le_left _ _).trans (add_le_add_left (hi k (Finset.mem_univ _)) _)
     · exact (min_le_right _ _).trans (add_le_add_left (hj k (Finset.mem_univ _)) _)
-  · have hL := le_abs_self ((u-c)*(l-r))
-    have hR := neg_le_abs ((u-c)*(l-r))
+  · have hL := le_abs_self ((u - c) * (l - r))
+    have hR := neg_le_abs ((u - c) * (l - r))
     rw [min_def]
     rintro (k | k) <;> simp only [movedLevels, Sum.elim_inl, Sum.elim_inr] <;> split
-    · linarith only [h₀.energy_le k, h₀.le_energy i, abs_nonneg ((u-c)*(l-r))]
+    · linarith only [h₀.energy_le k, h₀.le_energy i, abs_nonneg ((u - c) * (l - r))]
     · linarith only [h₀.energy_le k, h₀.le_energy i, hL, hd u]
     · linarith only [h₁.energy_le k, h₁.le_energy j, hR, hd u]
-    · linarith only [h₁.energy_le k, h₁.le_energy j, abs_nonneg ((u-c)*(l-r))]
+    · linarith only [h₁.energy_le k, h₁.le_energy j, abs_nonneg ((u - c) * (l - r))]
   · intro y hy hfin ho
     exact (mul_le_mul_of_nonneg_right
       (below_chord h (h₀.energy_le i) (h₁.energy_le j) hu hu') (sq_nonneg _)).trans
@@ -196,7 +197,7 @@ theorem IsGappedGroundSpaceOn.relabel (h : IsGappedGroundSpaceOn K d₀ T ψ E e
 /-- Use the true minimum as the origin of the band. -/
 theorem IsGappedGroundSpaceOn.sharpen (h : IsGappedGroundSpaceOn K d₀ T ψ E e δ Δ)
     {i : I} (hi : ∀ k, E i ≤ E k) :
-    IsGappedGroundSpaceOn K d₀ T ψ E (E i) δ (Δ-δ) where
+    IsGappedGroundSpaceOn K d₀ T ψ E (E i) δ (Δ - δ) where
   mem := h.mem
   orthonormal := h.orthonormal
   eigen := h.eigen

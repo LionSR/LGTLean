@@ -7,13 +7,34 @@ import LGTLean.Net.SpectralFlow.TwoRates
 import LGTLean.Net.SpectralFlow.UniformMoments
 
 /-!
-# Time weight in the generator
+# The filter in time and the decay in space
 
-The first moment is bounded by a constant times `1/s`, uniformly in the filter index.
-Two residual exponentials provide a fixed spatial rate for summation and a tunable
-rate for propagation.
+Let `w = balancedKernel p s` be the normalized filter of index `p ≥ 1` and bandwidth `s > 0`, and
+let `α_p = p / (p + 1)`. Two estimates prepare the proof that the generator of the spectral flow is
+local.
 
-This belongs with the spectral filters in QICLean once their interface settles.
+* The weight `|w(t)| |t|` is at most `timeProfile s t · R₁(s t) R_p(s t)`. Here
+  `∫ timeProfile s = timeScale s` is a constant times `1 / s`, independent of `p`, and
+  `R_p(z) = residual p z = exp (-(c₀ / (2 p)) |z| ^ α_p)`, with `c₀ = unitRate = log 2 / 288`, is
+  the decay that remains.
+* If a quantity is bounded by the light cone `min 2 (C exp (v |t| - c r))`, with `v, c > 0` and
+  `C, r ≥ 0`, then its product with `R₁(s t) R_p(s t)` is, uniformly in `t`, at most
+
+      (2 + C e^{c/2}) exp (-2 (κ / p) r ^ α_p - 2 κ r ^ α_1),    κ = spatialRate s v c.
+
+Here `κ = min (c / 2) ((c₀ / 2) · min 1 (c s / (2 v))) / 4`. The first exponential has the exponent
+`α_p` close to one, and the second one has a rate that does not depend on `p` and is used to sum
+over `r`.
+
+## Main definitions
+
+* `SpectralFilter.timeProfile`, `SpectralFilter.timeScale`, `SpectralFilter.residual`.
+* `SpectralFilter.coneRate`, `SpectralFilter.spatialRate`: decay rates in the distance `r`.
+
+## Main results
+
+* `SpectralFilter.first_moment_le`: the bound of `|w(t)| |t|`.
+* `SpectralFilter.paired_cone_le`: the bound of the light cone with both rates.
 -/
 
 open MeasureTheory
@@ -24,11 +45,13 @@ namespace SpectralFilter
 
 variable {p : ℕ} {s C v c r : ℝ}
 
-/-- Integrable envelope with the time variable scaled by the bandwidth. -/
+/-- A constant times `(1 + |s t|)⁻²`, integrable in `t` for `s > 0`. It bounds `|w(t)| |t|` for the
+filter `w` of bandwidth `s` and any index `p ≥ 1`. -/
 def timeProfile (s t : ℝ) : ℝ :=
   unitCost * scaleCost (unitRate / 2) 2 * (1 / (1 + |s * t|) ^ 2)
 
-/-- Bound on the first moment, with explicit inverse bandwidth dependence. -/
+/-- For `s > 0` the integral of `timeProfile s`: a constant times `1 / s`. It bounds the first
+absolute moment of the filter for every index `p ≥ 1`. -/
 def timeScale (s : ℝ) : ℝ :=
   (unitCost * scaleCost (unitRate / 2) 2 * ∫ t : ℝ, 1 / (1 + |t|) ^ 2) / s
 
@@ -52,7 +75,8 @@ theorem integral_timeProfile (hs : 0 < s) :
     abs_inv, abs_of_pos hs, smul_eq_mul]
   ring
 
-/-- The remaining time decay in the moment estimate. -/
+/-- The factor `exp (-(unitRate / (2 p)) |z| ^ (p / (p + 1)))`, which remains after half of the
+decay of the filter has been used for integration. -/
 def residual (p : ℕ) (z : ℝ) : ℝ :=
   Real.exp (-(unitRate / 2 / p * |z| ^ kernelExponent p))
 
@@ -62,6 +86,8 @@ theorem residual_le_one (p : ℕ) (z : ℝ) : residual p z ≤ 1 := by
   have := unitRate_pos
   exact Real.exp_le_one_iff.2 (neg_nonpos.2 (by positivity))
 
+/-- For `p ≥ 1`, `|w(t)| |t| ≤ timeProfile s t · residual 1 (s t) · residual p (s t)`, where
+`w = balancedKernel p s`. -/
 theorem first_moment_le (hp : 1 ≤ p) (s t : ℝ) :
     |balancedKernel p s t| * |t| ≤
       timeProfile s t * (residual 1 (s * t) * residual p (s * t)) := by
@@ -89,13 +115,16 @@ theorem first_moment_le (hp : 1 ≤ p) (s t : ℝ) :
   unfold timeProfile
   convert h4 using 1 <;> unfold z <;> ring
 
-/-- Spatial rate before division by the filter index. -/
+/-- The rate `min (c / 2) (decayScale s / 2 · min 1 (c / (2 v)))`. Divided by `p`, it is the decay
+rate in space obtained from a decay in time and a light cone of speed `v`. -/
 def coneRate (s v c : ℝ) : ℝ := min (c / 2) (decayScale s / 2 * min 1 (c / (2 * v)))
 
 theorem coneRate_pos (hs : 0 < s) (hv : 0 < v) (hc : 0 < c) : 0 < coneRate s v c :=
   lt_min (half_pos hc) (mul_pos (half_pos (decayScale_pos hs)) (lt_min one_pos (by positivity)))
 
-/-- Combining the temporal weight with a clipped exponential light cone. -/
+/-- Let `p ≥ 1`, `s, v, c > 0` and `C, r ≥ 0`. For every `t`, the product of
+`exp (-(decayScale s / (2 p)) |t| ^ α)` and `min 2 (C exp (v |t| - c r))` is at most
+`(2 + C e^{c/2}) exp (-(coneRate s v c / p) r ^ α)`, with `α = p / (p + 1)`. -/
 theorem cone_le (hp : 1 ≤ p) (hs : 0 < s) (hC : 0 ≤ C) (hv : 0 < v) (hc : 0 < c)
     (hr : 0 ≤ r) (t : ℝ) :
     Real.exp (-(decayScale s / 2 / p * |t| ^ kernelExponent p)) *
@@ -142,14 +171,18 @@ theorem cone_le (hp : 1 ≤ p) (hs : 0 < s) (hC : 0 ≤ C) (hv : 0 < v) (hc : 0 
     rw [mul_assoc, ← Real.exp_add]
     exact mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 (by linarith)) hC
 
-/-- Spatial rate after rescaling time by the bandwidth and splitting the two estimates. -/
+/-- The rate `coneRate (1 / 3) (v / s) c / 4 = min (c / 2) ((unitRate / 2) · min 1 (c / (2 v / s)))
+/ 4` of the decay in space, for a filter of bandwidth `s`, a light cone of speed `v` and a spatial
+decay rate `c`. -/
 def spatialRate (s v c : ℝ) : ℝ := coneRate (1 / 3) (v / s) c / 4
 
 theorem spatialRate_pos (hs : 0 < s) (hv : 0 < v) (hc : 0 < c) : 0 < spatialRate s v c :=
   div_pos (coneRate_pos (by norm_num) (div_pos hv hs) hc) (by norm_num)
 
-/-- **Spatial decay at both rates.** The smaller of the two bounds is no larger
-than their geometric mean, so both exponents survive with a factor of one half. -/
+/-- **Decay in space at two rates.** Let `p ≥ 1`, `s, v, c > 0`, `C, r ≥ 0` and
+`κ = spatialRate s v c`. For every `t`, the product of `residual 1 (s t)`, `residual p (s t)` and
+`min 2 (C exp (v |t| - c r))` is at most `(2 + C e^{c/2}) exp (-2 (κ / p) r ^ α_p - 2 κ r ^ α_1)`,
+where `α_p = p / (p + 1)`. -/
 theorem paired_cone_le (hp : 1 ≤ p) (hs : 0 < s) (hC : 0 ≤ C) (hv : 0 < v) (hc : 0 < c)
     (hr : 0 ≤ r) (t : ℝ) :
     residual 1 (s * t) * residual p (s * t) * min 2 (C * Real.exp (v * |t| - c * r)) ≤

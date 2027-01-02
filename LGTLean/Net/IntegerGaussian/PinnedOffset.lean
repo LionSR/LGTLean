@@ -7,20 +7,41 @@ import LGTLean.Net.IntegerGaussian.Subgroups
 import LGTLean.Net.IntegerGaussian.Pinning
 
 /-!
-# Displacements in a pinned Gaussian field
+# Gaussian sums over pinned height fields with a displacement on every link
 
-A real matrix `B` can record a weighted difference of heights in each
-row. The displacement may be prescribed separately on every row, even
-if it is not a difference of heights. We apply the comparison of
-Regev and Stephens-Davidowitz, arXiv:1502.04796v3, lines 954–971,
-in these coordinates. A pin fixes the underlying height to zero in
-both partition sums.
+Let `B` be a real matrix with rows indexed by a finite set `κ`, columns by a finite set `ι`, and
+linearly independent columns. In the applications a row is a link and `B k` is the vector of
+weighted height differences. For a real vector `r` on `κ` the weight of `k ∈ ℤ^ι` is
 
-The choice between pinned subgroups and eliminating the pinned
-coordinates is unsettled. Move the comparison to QICLean with
-`Pinning` when these representations are reconciled. A gradient
-with a constant zero mode requires removing a reference height before
-using the injective matrix formulation.
+`rowWeight B r k = exp (-π |B k - r|²)`.
+
+The vector `r` is prescribed link by link and need not be of the form `B x`. For subgroups `M ≤ N`
+of `ℤ^ι` we prove
+
+`∑_{k ∈ M} rowWeight B r k / ∑_{k ∈ M} rowWeight B 0 k ≤ ∑_{k ∈ N} rowWeight B r k / ∑_{k ∈ N}
+rowWeight B 0 k`.
+
+In particular this applies to the group `pinGroup D` of fields that vanish on a set `D`, which
+decreases when `D` grows. The component of `r` orthogonal to the columns of `B` contributes a
+constant factor at most one, and the remaining sums are Gaussian sums with precision `BᵀB` and a
+real displacement, to which `ManyBody.IntegerGaussian.subgroupRatio_mono` applies.
+
+The comparison is that of Regev and Stephens-Davidowitz, arXiv:1502.04796v3, lines 954–971. The
+statements mention no gauge field; they are kept here while the choice between pinned subgroups
+and eliminating the pinned coordinates is unsettled. If `B` is a discrete gradient that vanishes
+on constants, a reference height must be removed before these statements apply.
+
+## Main definitions
+
+* `ManyBody.IntegerGaussian.pinGroup`: the fields that vanish on `D`.
+* `ManyBody.IntegerGaussian.rowWeight`: the weight displayed above.
+
+## Main results
+
+* `ManyBody.IntegerGaussian.rowWeight_ratio_mono`,
+  `ManyBody.IntegerGaussian.pinned_rowWeight_ratio_le`: the comparison.
+* `ManyBody.IntegerGaussian.pinnedWeight_correlation`: pinning on `D` and on `E` are positively
+  correlated.
 -/
 
 open Matrix
@@ -32,7 +53,7 @@ namespace ManyBody.IntegerGaussian
 
 variable {ι κ : Type*}
 
-/-- The subgroup cut out by zero pins. -/
+/-- The subgroup of `ℤ^ι` of the height fields that vanish on `D`. -/
 def pinGroup (D : Finset ι) : AddSubgroup (ι → ℤ) where
   carrier := {x | Pinned D x}
   zero_mem' := fun _ _ ↦ rfl
@@ -51,6 +72,7 @@ theorem pinGroup_antitone : Antitone (pinGroup (ι := ι)) := by
   ext x
   exact iff_of_true (fun i hi ↦ (Finset.notMem_empty i hi).elim) (AddSubgroup.mem_top x)
 
+/-- Vanishing on `D ∪ E` means vanishing on `D` and on `E`. -/
 theorem pinGroup_union (D E : Finset ι) [DecidableEq ι] :
     pinGroup (D ∪ E) = pinGroup D ⊓ pinGroup E := by
   ext x
@@ -59,6 +81,8 @@ theorem pinGroup_union (D E : Finset ι) [DecidableEq ι] :
 
 variable [Fintype ι] {A : Matrix ι ι ℝ}
 
+/-- The centred Gaussian sum over `pinGroup D` is the sum of the weights restricted to the fields
+that vanish on `D`. -/
 theorem subgroupMass_pinGroup [DecidableEq ι] (A : Matrix ι ι ℝ) (D : Finset ι) :
     subgroupMass (pinGroup D) A 0 = ∑' k, pinnedWeight D A k := by
   unfold subgroupMass
@@ -69,9 +93,10 @@ theorem subgroupMass_pinGroup [DecidableEq ι] (A : Matrix ι ι ℝ) (D : Finse
     · rw [Set.indicator_of_mem h, pinnedWeight, ite_eq_left (show ∀ i ∈ D, k i = 0 from h)]
     · rw [Set.indicator_of_notMem h, pinnedWeight, ite_eq_right (show ¬ ∀ i ∈ D, k i = 0 from h)]
 
-/-- Joint probability of pinning two sets of heights to zero.
-This specialization of arXiv:1502.04796v3, lines 980–1002, needs
-no sign assumption on the off-diagonal entries of the precision. -/
+/-- Under the centred integer Gaussian of any positive definite precision, the events that the
+field vanishes on `D` and that it vanishes on `E` are positively correlated. This case of
+arXiv:1502.04796v3, lines 980–1002, needs no sign assumption on the off-diagonal entries of the
+precision. -/
 theorem pinnedWeight_correlation [DecidableEq ι] (hA : A.PosDef) (D E : Finset ι) :
     ((∑' k, pinnedWeight D A k) / mass A) * ((∑' k, pinnedWeight E A k) / mass A) ≤
       (∑' k, pinnedWeight (D ∪ E) A k) / mass A := by
@@ -82,19 +107,20 @@ theorem pinnedWeight_correlation [DecidableEq ι] (hA : A.PosDef) (D E : Finset 
 
 variable [Fintype κ] {B : Matrix κ ι ℝ}
 
-/-- The Gaussian with a separate real offset per row. In the notation
-of arXiv:1502.04796v3, lines 954–971, the group of lattice points is
-the image under `B` of the allowed configurations. -/
+/-- The weight `exp (-π |B k - r|²)` with a separate real displacement `r` for each row of `B`. In
+the notation of arXiv:1502.04796v3, lines 954–971, the group of lattice points is the image under
+`B` of the allowed configurations. -/
 def rowWeight (B : Matrix κ ι ℝ) (r : κ → ℝ) (k : ι → ℤ) : ℝ :=
   let v := B *ᵥ embed k - r
   Real.exp (-π * (v ⬝ᵥ v))
 
+/-- If the columns of `B` are linearly independent, `BᵀB` is positive definite. -/
 theorem gram_posDef_of_injective (hB : Function.Injective B.mulVec) :
     (Bᵀ * B).PosDef := by
   simpa only [conjTranspose_eq_transpose_of_trivial] using PosDef.conjTranspose_mul_self B hB
 
-/-- An offset orthogonal to the columns contributes the same scalar
-factor for every allowed height. -/
+/-- If `x` solves the normal equation `BᵀB x = Bᵀ r`, then `rowWeight B r k` is
+`exp (-π |B x - r|²)` times the Gaussian weight of `k` with precision `BᵀB` and displacement `x`. -/
 theorem rowWeight_eq (B : Matrix κ ι ℝ) {r : κ → ℝ} {x : ι → ℝ}
     (hx : (Bᵀ * B) *ᵥ x = Bᵀ *ᵥ r) (k : ι → ℤ) :
     rowWeight B r k = Real.exp (-π * ((B *ᵥ x - r) ⬝ᵥ (B *ᵥ x - r))) *
@@ -117,6 +143,8 @@ theorem rowWeight_eq (B : Matrix κ ι ℝ) {r : κ → ℝ} {x : ι → ℝ}
   rw [hxy, add_dotProduct, dotProduct_add, dotProduct_add,
     dotProduct_comm v (B *ᵥ y), hz, hg, zero_add, add_zero, mul_add, Real.exp_add]
 
+/-- If the columns of `B` are linearly independent, `rowWeight B r` is a positive multiple of a
+Gaussian weight with precision `BᵀB` and a real displacement. -/
 theorem exists_rowWeight_eq (hB : Function.Injective B.mulVec) (r : κ → ℝ) :
     ∃ (x : ι → ℝ) (c : ℝ), 0 < c ∧
       ∀ k, rowWeight B r k = c * offset (Bᵀ * B) x k := by
@@ -139,9 +167,10 @@ theorem sum_rowWeight_pos (M : AddSubgroup (ι → ℤ)) (hB : Function.Injectiv
   ((summable_rowWeight hB r).subtype (· ∈ M)).tsum_pos
     (fun _ ↦ (Real.exp_pos _).le) 0 (Real.exp_pos _)
 
-/-- The comparison in arXiv:1502.04796v3, lines 954–971, for the images
-of nested constraints under a real matrix with independent columns.
-The row displacement can have a component outside the column space. -/
+/-- Let the columns of `B` be linearly independent and `M ≤ N`. The quotient of the sums of
+`rowWeight B r` and `rowWeight B 0` over `M` is at most the same quotient over `N`, for every `r`.
+This is the comparison in arXiv:1502.04796v3, lines 954–971, for the images of `M` and `N` under
+`B`. -/
 theorem rowWeight_ratio_mono {M N : AddSubgroup (ι → ℤ)}
     (hB : Function.Injective B.mulVec) (h : M ≤ N) (r : κ → ℝ) :
     (∑' k : M, rowWeight B r k) / (∑' k : M, rowWeight B 0 k) ≤
@@ -153,9 +182,9 @@ theorem rowWeight_ratio_mono {M N : AddSubgroup (ι → ℤ)}
   simp_rw [he, h0, tsum_mul_left, mul_div_assoc]
   exact mul_le_mul_of_nonneg_left (subgroupRatio_mono (gram_posDef_of_injective hB) h x) hc.le
 
-/-- Releasing zero pins increases the ratio for arbitrary link offsets.
-See arXiv:1502.04796v3, lines 954–971, with the two subgroups given by
-the zero conditions. -/
+/-- For `D ⊆ E`, the quotient of the sums of `rowWeight B r` and `rowWeight B 0` over the fields
+that vanish on `E` is at most the same quotient over the fields that vanish on `D`. See
+arXiv:1502.04796v3, lines 954–971. -/
 theorem pinned_rowWeight_ratio_le (hB : Function.Injective B.mulVec)
     {D E : Finset ι} (h : D ⊆ E) (r : κ → ℝ) :
     (∑' k : pinGroup E, rowWeight B r k) / (∑' k : pinGroup E, rowWeight B 0 k) ≤

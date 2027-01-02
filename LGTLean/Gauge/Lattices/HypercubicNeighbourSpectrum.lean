@@ -9,12 +9,44 @@ import LGTLean.Gauge.Lattices.HypercubicNeighbourForm
 import LGTLean.Net.FourierForm
 
 /-!
-# Linear dimension dependence for the nearest-plaquette form
+# The form of neighbouring plaquettes for characters of the torus
 
-For torus characters the nearest-neighbour form is twice the loss of
-squared norm of the link incidence matrix. The endpoint comparison
-bounds the phase and internal variations by D/4 times this form. The
-estimate in `sum_le_neighbourForm` applies to more general phases.
+On the torus `(ℤ_L)^D`, `L ≥ 2`, a plaquette is a pair `(z, q)` of a vertex `z` and a pair of
+directions `q = (μ, ν)`, `μ < ν`, in Lean `q : ManyBody.PairIndex (Fin D)`. Two different
+plaquettes are neighbours if they have a common link (`LGT.IsNeighbour`). Let `k` be a vector of
+`D` real numbers and `χ` the character of `(ℤ_L)^D` with `χ (e_μ) = exp (i k_μ)` for the unit
+vectors `e_μ`.
+
+For `v : PairIndex (Fin D) → ℂ` let `P(v)` be the sum of `|v_q - χ(-z) v_{q'}|²` over all `z`, `q`,
+`q'` such that `(z, q)` and `(0, q')` are neighbours (`LGT.neighbourForm`).
+
+Let `B(k)` be the matrix with the rows `q = (μ, ν)` and the columns the directions, with the
+entries `1 + exp (i k_ν)` in the column `μ` and `1 + exp (i k_μ)` in the column `ν` and `0`
+elsewhere (`ManyBody.pairFactor 1 (LGT.plusWave k)`), and let `W(v) = 8 (D - 1) ‖v‖² - ‖B(k)ᴴ v‖²`
+(`LGT.waveDeficit k v`).
+
+The entry `(q, q')` of `B(k) B(k)ᴴ` is the sum over `z` of `χ(-z)` times the number of common links
+of `(z, q)` and `(0, q')`. For `D ≥ 2` it follows that `2 W(v)` is the sum over all `z`, `q`, `q'`
+of `|v_q - χ(-z) v_{q'}|²`, each term multiplied by the number of common links. For `L ≥ 3` two
+different plaquettes have at most one common link, and therefore `P(v) = 2 W(v)`. The bounds for `W`
+then give
+
+  `∑_μ (1 - cos k_μ) ‖v‖² + ∑_{q, q'} |v_q - v_{q'}|² ≤ (D / 4) P(v)`.
+
+The constant has to grow linearly in `D`: for `k = 0`, `D ≥ 3`, the best constant in
+`∑_{q, q'} |v_q - v_{q'}|² ≤ C P(v)` is `(D - 1) / 8`. For phases `χ` that are not characters there
+is the weaker estimate `LGT.sum_le_neighbourForm`.
+
+## Main definitions
+
+* `LGT.plaquetteOverlap` — the number of common links of two plaquettes.
+
+## Main results
+
+* `LGT.sum_plaquetteOverlap_eq` — the form weighted with the numbers of common links, `L ≥ 2`.
+* `LGT.neighbourForm_eq_waveDeficit` — `P(v) = 2 W(v)` for `L ≥ 3`.
+* `LGT.sum_le_neighbourForm_character` — the inequality with the constant `D / 4`.
+* `LGT.neighbourForm_one_optimal` — the best constant at `k = 0`.
 -/
 
 open Matrix Finset ManyBody
@@ -25,10 +57,13 @@ namespace LGT
 
 variable {D L : ℕ} [NeZero L] [Fact (1 < L)]
 
-/-- The number of shared links at displacement `z`. -/
+/-- The number of common links of the plaquettes `(z, q)` and `(0, q')`, as a real number. -/
 def plaquetteOverlap (z : Fin D → ZMod L) (q q' : PairIndex (Fin D)) : ℝ :=
   ((hypercubicSquares L D (0, q')).2.links ∩ (hypercubicSquares L D (z, q)).2.links).card
 
+/-- Let `χ` be a character of the torus with `χ (e_μ) = exp (i k_μ)`, and `L ≥ 2`. The entry
+`(q, q')` of `B(k) B(k)ᴴ`, with `B(k) = pairFactor 1 (plusWave k)`, is the sum over `z` of `χ(-z)`
+times the number of common links of `(z, q)` and `(0, q')`. -/
 theorem pair_wave_entry {χ : AddChar (Fin D → ZMod L) ℂ} {k : Fin D → ℝ}
     (hk : ∀ μ, χ (Pi.single μ 1) = Complex.exp (Complex.I * k μ))
     (q q' : PairIndex (Fin D)) :
@@ -40,6 +75,7 @@ theorem pair_wave_entry {χ : AddChar (Fin D → ZMod L) ℂ} {k : Fin D → ℝ
     pairFactor, plusWave, Matrix.of_apply, one_mul]
 
 omit [NeZero L] [Fact (1 < L)] in
+/-- For `D ≥ 2` and `k = 0`, each row of `B(0) B(0)ᴴ` has the sum `8 (D - 1)`. -/
 theorem pair_wave_row_zero (hD : 2 ≤ D) :
     (pairFactor 1 (plusWave (0 : Fin D → ℝ)) * (pairFactor 1 (plusWave (0 : Fin D → ℝ)))ᴴ) *ᵥ
       (fun _ ↦ 1) = ((8 * (D - 1) : ℝ) : ℂ) • (fun _ ↦ 1) := by
@@ -56,9 +92,10 @@ theorem pair_wave_row_zero (hD : 2 ≤ D) :
   simp
   ring
 
-/-- Counting links with multiplicity gives the incidence deficit for
-every period greater than one. Parallel squares can share two links at
-period two. -/
+/-- For `L ≥ 2`, `D ≥ 2` and a character `χ` with `χ (e_μ) = exp (i k_μ)`, the sum of
+`|v_q - χ(-z) v_{q'}|²` over all `z`, `q`, `q'`, each term multiplied by the number of common links
+of `(z, q)` and `(0, q')`, is `2 waveDeficit k v`. For `L = 2` parallel plaquettes can have two
+common links. -/
 theorem sum_plaquetteOverlap_eq (hD : 2 ≤ D)
     {χ : AddChar (Fin D → ZMod L) ℂ} {k : Fin D → ℝ}
     (hk : ∀ μ, χ (Pi.single μ 1) = Complex.exp (Complex.I * k μ)) (v : PairIndex (Fin D) → ℂ) :
@@ -74,7 +111,9 @@ theorem sum_plaquetteOverlap_eq (hD : 2 ≤ D)
   unfold waveDeficit
   linarith
 
-/-- **Exact Dirichlet form of the unsigned incidence symbol**. -/
+/-- **The form of the neighbouring plaquettes for characters.** For `L ≥ 3`, `D ≥ 2` and a
+character `χ` with `χ (e_μ) = exp (i k_μ)`, the sum of `|v_q - χ(-z) v_{q'}|²` over the
+neighbouring plaquettes `(z, q)`, `(0, q')` is `2 waveDeficit k v`. -/
 theorem neighbourForm_eq_waveDeficit (hL : 3 ≤ L) (hD : 2 ≤ D)
     {χ : AddChar (Fin D → ZMod L) ℂ} {k : Fin D → ℝ}
     (hk : ∀ μ, χ (Pi.single μ 1) = Complex.exp (Complex.I * k μ)) (v : PairIndex (Fin D) → ℂ) :
@@ -95,7 +134,9 @@ theorem neighbourForm_eq_waveDeficit (hL : 3 ≤ L) (hD : 2 ≤ D)
         simp [IsNeighbour, hd, hp, plaquetteOverlap, hc]
   rw [h1, sum_plaquetteOverlap_eq hD hk]
 
-/-- **Linear comparison constant** D/4 for all torus characters. -/
+/-- **Poincaré inequality for plaquettes, with a constant linear in `D`.** For `L ≥ 3` and a
+character `χ` with `χ (e_μ) = exp (i k_μ)`, the sum of `∑_μ (1 - cos k_μ) ∑_q |v_q|²` and
+`∑_{q, q'} |v_q - v_{q'}|²` is at most `D / 4` times the form of the neighbouring plaquettes. -/
 theorem sum_le_neighbourForm_character (hL : 3 ≤ L)
     {χ : AddChar (Fin D → ZMod L) ℂ} {k : Fin D → ℝ}
     (hk : ∀ μ, χ (Pi.single μ 1) = Complex.exp (Complex.I * k μ)) (v : PairIndex (Fin D) → ℂ) :
@@ -129,9 +170,10 @@ private theorem neighbourForm_one (hL : 3 ≤ L) (hD : 2 ≤ D)
   rw [hz, waveDeficit, hw, conjTranspose_smul, smul_mulVec, star_ofNat, hsq]
   ring
 
-/-- At zero momentum the **best** scalar constant is `(D-1)/8`. Thus
-even at fixed lattice size a comparison uniform in the torus character
-must grow linearly with the dimension. -/
+/-- **The best constant at `k = 0`.** For `L ≥ 3` and `D ≥ 3`, the smallest `C` with
+`∑_{q, q'} |v_q - v_{q'}|² ≤ C P(v)` for all `v`, where `P` is the form of the neighbouring
+plaquettes with all phases equal to `1`, is `(D - 1) / 8`. A constant valid for all characters
+therefore grows at least linearly in `D`. -/
 theorem neighbourForm_one_optimal (hL : 3 ≤ L) (hD : 3 ≤ D) :
     IsLeast {C : ℝ | ∀ v : PairIndex (Fin D) → ℂ,
       spreadSq v ≤ C * neighbourForm (fun _ : Fin D → ZMod L ↦ 1) v} ((D - 1) / 8) := by

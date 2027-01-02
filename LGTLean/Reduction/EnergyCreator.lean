@@ -16,8 +16,6 @@ Let `V` be an operator on `Y` that vanishes on the patterns of `Y`, with the nor
 the energy. Then `V O` on the patterns of `X ∪ Y` has the size `v ∑_b t_b`, where the sum is over
 the energies with `I_b ⊆ X ∩ Y` only (`LGT.PatternGap.IsCreator.hasColumn_mul`): **`V` acts only
 where `O` has created energy, and pays with that energy.**
-
-The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open ManyBody LGT.FluxTail LGT.ProductVacuum

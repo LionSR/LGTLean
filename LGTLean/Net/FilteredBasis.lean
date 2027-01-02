@@ -18,8 +18,6 @@ import Mathlib.Data.Sym.Card
   (`ManyBody.exists_orthonormal_eigenbasis_filtered`).
 * If `W` is the span of `m + 1` elements of a commutative algebra, the dimension of `W ^ h` is at
   most the binomial coefficient `(h + m)! / (h! m!)` (`ManyBody.finrank_pow_le`).
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open Finset

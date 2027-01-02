@@ -36,8 +36,6 @@ combinations of the products `σ_A = Π_{v ∈ A} σ_v` with nonnegative coeffic
 `(1 + t σ_S)(1 + t σ_S η_S) = 1 + t² η_S + t (1 + η_S) σ_S` has nonnegative coefficients in `σ` for
 every fixed `η`. For the third, `1 + t' x` is a positive multiple of `(1 + t x)(1 + r x)`,
 `r = (t' - t)/(1 - t t')`, for `x = ±1`. No derivative is used.
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open Finset

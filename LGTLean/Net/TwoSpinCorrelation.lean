@@ -7,11 +7,24 @@ Authors: LGTLean contributors
 import LGTLean.Net.AssociatedSpins
 
 /-!
-# The coefficient for singleton supports
+# The covariance of two Ising spins joined by one bond
 
-Two spins joined by one positive bond have positive covariance in every
-finite external field. The constant one in the covariance bound is optimal
-even with positive boundary conditions.
+For two Ising spins `σ₁, σ₂ ∈ {1, -1}` with the weight `(1 + t σ₁ σ₂) φ₁(σ₁) φ₂(σ₂)`, where
+`t = tanh β` and `φ₁, φ₂ > 0` are arbitrary site weights (external fields), the covariance is
+
+`c = 16 t φ₁(1) φ₁(-1) φ₂(1) φ₂(-1) / Z²`,
+
+with `Z` the sum of the four weights. It is positive for `0 < t < 1`. This shows that an upper bound
+of the covariance of the two single spins by `c / 4`, as the printed form of Lemma 1.2 of
+arXiv:1808.00439v2 gives for two sets with one element, is false.
+
+The covariance is `LGT.Ising.fieldCovariance` of `LGTLean/Net/AssociatedSpins.lean`, here for the
+graph with the vertices `true` and `false` and one edge.
+
+## Main results
+
+* `LGT.Ising.fieldCovariance.one_bond`: the formula for `c`.
+* `LGT.Ising.fieldCovariance.singleton_violation`: `c / 4 < c`.
 -/
 
 open Finset
@@ -43,8 +56,9 @@ variable {t : ℝ} {φ : Bool → ℤˣ → ℝ}
 
 local notation "Z" => ∑ σ, fieldWeight (fun _ : Unit ↦ true) (fun _ ↦ false) (fun _ ↦ t) φ σ
 
-/-- The covariance on one edge in the variables `t = tanh β` and the
-two positive site weights. -/
+/-- For two spins joined by one bond with `0 ≤ t < 1` and positive site weights `φ`, the covariance
+of the spins is `16 t φ₁(1) φ₁(-1) φ₂(1) φ₂(-1) / Z²`, where `Z` is the sum of the weights
+`(1 + t σ₁ σ₂) φ₁(σ₁) φ₂(σ₂)` over the four configurations. -/
 theorem one_bond (ht : 0 ≤ t) (ht1 : t < 1)
     (hφ : ∀ i x, 0 < φ i x) :
     fieldCovariance (fun _ : Unit ↦ true) (fun _ ↦ false) (fun _ ↦ t) φ
@@ -59,11 +73,11 @@ theorem one_bond (ht : 0 ≤ t) (ht1 : t < 1)
     val_one, val_neg]
   ring
 
-/-- **Corrected (false-source) coefficient** for the singleton instance of
-Duminil-Copin, Goswami and Raoufi, arXiv:1808.00439v2, Lemma 1.2, (1.6).
-The printed right side is a quarter of the covariance in this instance.
-The failure persists in arbitrary finite fields, including those induced
-by fixed plus neighbours. See `docs/paper-gaps/dgr18_singletons.tex`. -/
+/-- **Corrected (false-source) coefficient** for the instance with one-element sets of
+Duminil-Copin, Goswami and Raoufi, arXiv:1808.00439v2, Lemma 1.2, (1.6). For two spins joined by one
+bond with `0 < t < 1` and positive site weights, the covariance `c` satisfies `c / 4 < c`, while the
+printed right side is `c / 4` in this instance. The site weights are arbitrary, so this includes the
+fields induced by fixed plus neighbours. See `docs/paper-gaps/dgr18_singletons.tex`. -/
 theorem singleton_violation (ht : 0 < t) (ht1 : t < 1) (hφ : ∀ i x, 0 < φ i x) :
     let c := fieldCovariance (fun _ : Unit ↦ true) (fun _ ↦ false) (fun _ ↦ t) φ
       (fun σ ↦ sgnR (σ true)) (fun σ ↦ sgnR (σ false))

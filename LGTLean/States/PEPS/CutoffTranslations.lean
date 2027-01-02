@@ -17,9 +17,6 @@ act there by unitary matrices that depend continuously on the group element
 (`LGT.YangMills.IsLinkBasis.exists_cutoffTranslations`). With these matrices a gauge transformation
 of the vectors on `s` is that of `LGT.PEPS.gaugeOp`, which acts on the coefficients of a tensor
 network (`LGT.YangMills.IsLinkBasis.forall_gaugeOp_iff`).
-
-The matrices of a representation on an invariant set of basis vectors
-(`LGT.YangMills.exists_cutoffRep`) mention no gauge theory; they belong in QICLean.
 -/
 
 open ManyBody Matrix MeasureTheory LGT.FluxTail

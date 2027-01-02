@@ -34,8 +34,6 @@ operator `R X` is bounded as well, and `2 ‖S‖ ≤ (‖X R‖ ‖R X‖)^{1/2
 mean inequality, `LGTLean.Net.SchriefferWolff.PositiveSylvester`. The transformation is therefore
 bounded in the operator norm; no ideal norm is needed.
 
-The file states no gauge theory and belongs in QICLean.
-
 *Source.* The transformation that decouples the positive from the negative energies is that of
 L. L. Foldy and S. A. Wouthuysen, Phys. Rev. 78 (1950) 29–36, as described in arXiv:1105.0675,
 `longSWpaper_v5.tex`, line 207; the paper itself was not consulted. The convergence for relatively

@@ -18,8 +18,6 @@ restriction `ψ_B` of `ψ` to `B` satisfies
 (`LGT.FluxTail.energy_cut_le`): the energy grows by the weight of `ψ` at the boundary of `B` only,
 and to first order in the weight, not in its square root.
 
-The statement mentions no gauge theory; the file moves to QICLean with `LGT.FluxTail`.
-
 ## Main results
 
 * `LGT.FluxTail.energy_cut_le` — **the energy of a restricted eigenstate**.

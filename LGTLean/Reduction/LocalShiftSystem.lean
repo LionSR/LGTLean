@@ -35,8 +35,6 @@ coupled system of finitely many sites with finitely many states
 (`LGT.FluxTail.IsLocalShiftSystem.isClusterSystem`), whose gap is that of
 `LGTLean/Reduction/ClusterSystemGap.lean`. These gaps are uniform in the finite set.
 
-The statements are the library's own and mention no gauge theory; the file moves to QICLean.
-
 ## Main definitions
 
 * `LGT.mulFun`, `LGT.hopTerm` — multiplications and shifts with coefficients on a finite register.

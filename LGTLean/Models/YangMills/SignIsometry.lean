@@ -28,7 +28,7 @@ all `k` in the sector, the number `N` of the closed sets of links modulo two, an
 * `J` maps onto the functions that vanish unless `ε` obeys the Gauss law and do not change if a
   closed set of links is added to `ε` (`LGT.YangMills.MatterSites.signIsometry_signCoisometry`).
 * If `A'` covers `A`, with a shift whose boundary is the change of the parities, then `A' J = J A`
-  (`LGT.YangMills.MatterSites.extendL2_signIsometry`).
+  (`LGT.YangMills.MatterSites.Covers.extendL2_signIsometry`).
 
 This is the map `Ψ ↦ Σ_L e^{iπ n_L} Ψ ⊗ |L⟩` of arXiv:1805.05347, lines 414–444, in the basis in
 which the auxiliary electric field is diagonal, on the square-summable functions; for the algebraic

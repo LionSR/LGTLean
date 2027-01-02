@@ -21,8 +21,6 @@ touch the surface of the box.
   set, by that of the surface of the box.
 * `LGT.CubicCells.mean_not_hasCutoff_le`: the probability that a shell does not cut off, by the one
   in the box with free links and this influence.
-
-This file mentions no quantum model; it belongs in QICLean.
 -/
 
 open Finset

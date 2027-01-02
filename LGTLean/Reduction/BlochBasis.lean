@@ -7,13 +7,23 @@ import LGTLean.Reduction.BlochMatrix
 import LGTLean.Reduction.BandMatching
 
 /-!
-# The spectrum of a finite band at fixed momentum
+# The eigenvectors of a band at a fixed momentum
 
-For an orthonormal family permuted by translations up to a common phase,
-the plane waves of a fixed character span exactly the corresponding
-translation eigenspace within the band. Diagonalising the Bloch matrix
-therefore gives all energies at that momentum with their multiplicities.
-The diagonal electric term may be unbounded.
+Let `Φ (x, q)`, `x` in a finite abelian group `A` and `q ∈ Q`, be orthonormal vectors, and let
+isometries `U v` translate them up to a phase, `U v Φ (x, q) = lam v • Φ (x + v, q)`. For a
+character `χ` of `A` the plane waves are the vectors `∑_x χ(x) Φ (x, q)`. Their span is the set of
+the vectors `w` in the span of `Φ` with `U v w = lam v χ(-v) w` for all `v`. If `H = d + T`, where
+`d` may be unbounded, acts on the plane waves by a Hermitian matrix, diagonalizing this matrix gives
+an orthonormal eigenbasis of their span, with all eigenvalues and multiplicities at the given
+momentum.
+
+Two elementary facts on lists of eigenvalues are added: the trace is the sum of the roots of the
+characteristic polynomial, and if the sum of `|Q|` numbers rises by `s`, one of them rises by at
+least `s / |Q|`.
+
+## Main results
+
+* `LGT.mem_span_planeWave_iff`, `LGT.exists_eigenbasis_of_planeWaves`.
 -/
 
 open Matrix
@@ -29,8 +39,8 @@ variable {A Q H : Type*} [AddCommGroup A] [Fintype A] [Finite Q]
     [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     {Φ : A × Q → H} {U : A → H →L[ℂ] H} {lam : A → ℂ}
 
-/-- For coefficients `χ(x)`, translation by `v` has eigenvalue
-`lam v * χ (-v)`. -/
+/-- A vector is in the span of the plane waves of the character `χ` if and only if it is in the span
+of `Φ` and every translation `U v` multiplies it by `lam v * χ (-v)`. -/
 theorem mem_span_planeWave_iff (hΦ : Orthonormal ℂ Φ)
     (hU : ∀ v w z, ⟪U v w, U v z⟫_ℂ = ⟪w, z⟫_ℂ)
     (hl : ∀ v, ‖lam v‖ = 1) (hs : ∀ v x q, U v (Φ (x, q)) = lam v • Φ (x + v, q))
@@ -74,8 +84,9 @@ section Energies
 variable {Q X : Type*} [Fintype Q] [DecidableEq Q] {d : X → ℝ}
     {T : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)} {A : Matrix Q Q ℂ}
 
-/-- Diagonalisation inside an orthogonal family of plane waves with
-common square norm `V`. -/
+/-- Let `W i` be orthogonal vectors of the same squared norm `V > 0` on which `d + T` acts by the
+Hermitian matrix `A`. Their span has an orthonormal basis of eigenvectors of `d + T` with the
+eigenvalues of `A`. -/
 theorem exists_eigenbasis_of_planeWaves (hA : A.IsHermitian) {W : Q → ℓ²(X, ℂ)}
     {V : ℝ} (hV : 0 < V) (hW : ∀ i j, ⟪W i, W j⟫_ℂ = if i = j then (V : ℂ) else 0)
     (he : ∀ j x, (d x : ℂ) * W j x + T (W j) x = ∑ i, A i j * W i x) :
@@ -115,8 +126,8 @@ theorem exists_eigenbasis_of_planeWaves (hA : A.IsHermitian) {W : Q → ℓ²(X,
 
 end Energies
 
-/-- A lower bound on the change of the trace gives a lower bound
-on at least one change of level, for any matching of the two lists. -/
+/-- For two families `a`, `b` of real numbers indexed by `Q`, some index `i` satisfies
+`∑_j b j - ∑_j a j ≤ |Q| (b i - a i)`. -/
 theorem exists_le_card_mul_sub {Q : Type*} [Fintype Q] [Nonempty Q] {a b : Q → ℝ} :
     ∃ i : Q, ∑ j, b j - ∑ j, a j ≤ Fintype.card Q * (b i - a i) := by
   obtain ⟨i, _, hi⟩ := Finset.exists_max_image (Finset.univ : Finset Q)
@@ -125,7 +136,8 @@ theorem exists_le_card_mul_sub {Q : Type*} [Fintype Q] [Nonempty Q] {a b : Q →
   rw [← Finset.sum_sub_distrib]
   simpa only [Finset.sum_const, nsmul_eq_mul, Finset.card_univ] using Finset.sum_le_sum hi
 
-/-- A real list of all the roots gives the real part of the trace. -/
+/-- If the real numbers `e q` are the roots of the characteristic polynomial of `A` with
+multiplicity, then the real part of the trace of `A` is `∑_q e q`. -/
 theorem trace_re_eq_sum_of_roots {Q I : Type*} [Fintype Q] [DecidableEq Q] [Fintype I]
     {A : Matrix Q Q ℂ} {e : I → ℝ}
     (h : A.charpoly.roots = Multiset.map (fun q ↦ (e q : ℂ)) Finset.univ.val) :

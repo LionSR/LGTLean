@@ -7,13 +7,29 @@ import Mathlib.Basic.Real.Basic
 import Mathlib.Tactic
 
 /-!
-# The constants of the fourth-order comparison
+# The scalar inequalities for fourth-order perturbation theory
 
-The scalar inequalities behind the error of `LGTLean.Net.Feshbach.FourthOrder`. All quantities are
-in units of the gap: `w = ‖V‖ / Δ`, `δ = ‖D‖ / Δ`, `k` for the commutator of `D` and `V`, `t` for
-the third-order term, `e₃` and `e₅` for the two terms of fifth order, with `w + δ ≤ 1 / 4`.
+In `LGTLean/Net/Feshbach/FourthOrder.lean` the low eigenvalues of `H₀ + D + V`, where `H₀` has a gap
+`Δ` above its kernel, are compared with those of an effective operator of fourth order. This file
+contains the polynomial inequalities that turn the errors found there into the final bound. All
+quantities are nonnegative and in units of `Δ`: `w = ‖V‖ / Δ`, `δ = ‖D‖ / Δ`, `k` bounds the
+commutator of `D` and `V`, `t` the third-order term, and `e₃`, `e₅` two terms of the third and the
+fifth order in `V`. It is assumed that `w + δ ≤ 1/4`, `k ≤ 2 δ w` and `t ≤ w³`. The final error is
 
-This file states no gauge theory, and belongs in QICLean.
+`32 w⁶ + 16 δ w⁴ + 4 w k + 16 w² t + 4 w² e₃ + 2 e₅` (`LGT.Feshbach.FourthOrder.totalError`).
+
+## Main definitions
+
+* `LGT.Feshbach.FourthOrder.formError`, `LGT.Feshbach.FourthOrder.residualError`,
+  `LGT.Feshbach.FourthOrder.range`: bounds for the error of the energy of a trial vector, for its
+  residual, and for the norm of the effective operator minus an energy.
+
+## Main results
+
+* `LGT.Feshbach.FourthOrder.lower_error_le`: the error in the lower bound of the eigenvalues, the
+  error of the energy plus `8/3` times the square of the residual, is at most `totalError` up to a
+  normalization factor.
+* `LGT.Feshbach.FourthOrder.upper_error_le`: the error in the upper bound is at most `totalError`.
 -/
 
 namespace LGT
@@ -26,22 +42,24 @@ section Scalar
 
 variable {w δ k t e₃ e₅ : ℝ}
 
-/-- The error of the form at the trial vector, in units of the gap. -/
+/-- The bound for the error of the energy of the trial vector, in units of the gap. -/
 noncomputable def formError (w δ k t e₃ e₅ : ℝ) : ℝ :=
   (2 * δ + 11 / 8 * w ^ 2) * (25 / 16 * w ^ 2) ^ 2 / 4 + (2 * e₃ + w ^ 4) * w ^ 2 +
     25 / 16 * w ^ 2 * (t + w ^ 4) + (25 / 16 * w ^ 2) ^ 2 * (w ^ 2 + (t + w ^ 4)) / 4 +
     w ^ 2 * (25 / 16 * w ^ 2) * w ^ 2 + w ^ 2 * (25 / 16 * w ^ 2) ^ 2 * w ^ 2 / 4 +
     5 / 4 * w * (k * (1 + 2 * w)) + e₅
 
-/-- The residual of the trial vector, in units of the gap. -/
+/-- The bound for the norm of the residual of the trial vector, in units of the gap. -/
 noncomputable def residualError (w δ k t : ℝ) : ℝ :=
   w ^ 3 + k * (1 + 2 * w) + 5 / 4 * w * ((w ^ 2 + 2 * w ^ 4 + t) * (1 + 25 / 32 * w ^ 2) +
     (2 * δ + 11 / 8 * w ^ 2) * (25 / 32 * w ^ 2))
 
-/-- The norm of the effective Hamiltonian minus the energy, in units of the gap. -/
+/-- The bound `2 δ + 11/8 w² + (w² + 2 w⁴ + t)` for the norm of the effective operator minus an
+energy, in units of the gap. -/
 noncomputable def range (w δ t : ℝ) : ℝ := 2 * δ + 11 / 8 * w ^ 2 + (w ^ 2 + 2 * w ^ 4 + t)
 
-/-- The error of the levels, in units of the gap. -/
+/-- The bound `32 w⁶ + 16 δ w⁴ + 4 w k + 16 w² t + 4 w² e₃ + 2 e₅` for the error of the eigenvalues,
+in units of the gap. -/
 noncomputable def totalError (w δ k t e₃ e₅ : ℝ) : ℝ :=
   32 * w ^ 6 + 16 * (δ * w ^ 4) + 4 * (w * k) + 16 * (w ^ 2 * t) + 4 * (w ^ 2 * e₃) + 2 * e₅
 
@@ -49,6 +67,8 @@ variable (hw : 0 ≤ w) (hδ : 0 ≤ δ) (hwδ : w + δ ≤ 1 / 4) (hk : 0 ≤ k
   (ht : 0 ≤ t) (htw : t ≤ w ^ 3)
 include hw hδ hwδ ht
 
+/-- `formError ≤ 57/10 w⁶ + 5/4 δ w⁴ + 11/5 w² t + 5/4 w k (1 + 2 w) + 2 w² e₃ + e₅`, for
+`w + δ ≤ 1/4`. -/
 theorem formError_le : formError w δ k t e₃ e₅ ≤ 57 / 10 * w ^ 6 + 5 / 4 * (δ * w ^ 4) +
     11 / 5 * (w ^ 2 * t) + 5 / 4 * (w * k * (1 + 2 * w)) + 2 * (w ^ 2 * e₃) + e₅ := by
   have h2 : w ^ 2 ≤ 1 / 16 := by nlinarith
@@ -62,6 +82,8 @@ theorem formError_le : formError w δ k t e₃ e₅ ≤ 57 / 10 * w ^ 6 + 5 / 4 
 
 include hk hkδ htw
 
+/-- An upper bound for the square of `residualError` by a sum of terms of the kinds that occur in
+`totalError`. -/
 theorem residual_sq_le : residualError w δ k t ^ 2 ≤ 656 / 100 * w ^ 6 + 7 / 10 * (δ * w ^ 4) +
     186 / 100 * (w ^ 2 * t) + w * k * ((1 + 2 * w) * (w ^ 2 * (128 / 25 + 98 / 25 * δ)) +
       2 * δ * (1 + 2 * w) ^ 2) := by
@@ -113,6 +135,7 @@ theorem residual_sq_le : residualError w δ k t ^ 2 ≤ 656 / 100 * w ^ 6 + 7 / 
   linarith
 
 omit ht in
+/-- `25/2 w² · range ≤ 27/200`. -/
 theorem range_le : 25 / 2 * w ^ 2 * range w δ t ≤ 27 / 200 := by
   have h1 : 0 ≤ 1 / 4 - w := by linarith
   have h2 : 2 * δ ≤ 2 * (1 / 4 - w) := by linarith
@@ -131,7 +154,8 @@ theorem range_le : 25 / 2 * w ^ 2 * range w δ t ≤ 27 / 200 := by
       (by norm_num))
   nlinarith only [h6, h7]
 
-/-- The error of the effective Hamiltonian, in units of the gap. -/
+/-- The error in the lower bound of the eigenvalues:
+`formError + 8/3 residualError² ≤ (1 - 25/2 w² · range)² · totalError`. -/
 theorem lower_error_le (he₃ : 0 ≤ e₃) (he₅ : 0 ≤ e₅) :
     formError w δ k t e₃ e₅ + 8 / 3 * residualError w δ k t ^ 2 ≤
       (1 - 25 / 2 * w ^ 2 * range w δ t) ^ 2 * totalError w δ k t e₃ e₅ := by
@@ -164,6 +188,8 @@ theorem lower_error_le (he₃ : 0 ≤ e₃) (he₅ : 0 ≤ e₅) :
   linarith
 
 omit htw in
+/-- The error in the upper bound of the eigenvalues: with `n = 25/16 w²`, the sum of `formError` and
+`10/9 · range · (n² / 2 + n⁴ / 16)` is at most `totalError`. -/
 theorem upper_error_le (he₃ : 0 ≤ e₃) (he₅ : 0 ≤ e₅) :
     formError w δ k t e₃ e₅ + 10 / 9 * (range w δ t * ((25 / 16 * w ^ 2) ^ 2 / 2 +
       (25 / 16 * w ^ 2) ^ 4 / 16)) ≤

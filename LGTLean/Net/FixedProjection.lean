@@ -17,8 +17,6 @@ No topology on `𝒰` and no mean over a group is used. If `𝒰` is the image o
 strongly continuous unitary representation, `P` is the mean over the group, but the statements here
 hold for every group.
 
-This file mentions no gauge theory and belongs in QICLean.
-
 ## Main definitions and results
 
 * `ManyBody.fixedSpace`, `ManyBody.fixedProjection`.

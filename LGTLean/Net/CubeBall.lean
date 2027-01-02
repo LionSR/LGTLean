@@ -23,8 +23,6 @@ normal direction `τ` are the bonds in time.
   influence of the outside on a plaquette and on a link in the middle of a sub-box**, for any two
   outsides: the probability of a connection to the distance `N` in the Potts model, and the bounds
   for open links in the interior.
-
-This file mentions no quantum model; it belongs in QICLean.
 -/
 
 open Finset

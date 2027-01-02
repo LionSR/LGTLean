@@ -18,8 +18,7 @@ The span `W` of `Ψ_1, …, Ψ_m` and `F ⊓ Wᗮ` satisfy the hypotheses of
 `LGT.IsAsymptoticallyLocal.of_band` (`LGT.IsIsolatedBand`). So for a family of such operators the
 projections on the band preserve the asymptotically local families
 (`LGT.IsAsymptoticallyLocal.band_projection`), and so does `A` on the band
-(`LGT.IsAsymptoticallyLocal.apply_of_band`). No gauge theory is mentioned; this file belongs in
-QICLean.
+(`LGT.IsAsymptoticallyLocal.apply_of_band`).
 -/
 
 open Filter Topology ManyBody

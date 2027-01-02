@@ -23,8 +23,6 @@ Let `H` and `H'` be operators on finite linear combinations of an orthonormal ba
 
 The operators `H'` need not differ from `H` by a bounded operator of small norm: a small change of
 the coefficients of `T_a` at small `D` and a change of order one at large `D` is allowed.
-
-This file mentions no gauge theory and belongs in QICLean.
 -/
 
 open Filter Topology LGT

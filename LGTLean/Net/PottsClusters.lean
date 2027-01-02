@@ -22,9 +22,6 @@ space and time of `LGTLean/Net/PottsTrace.lean` are sums over the random cluster
   (`LGT.SpaceTime.FitsTwist`).
 * `LGT.SpaceTime.pathSum_bond`: without a twist, the mean of `1{s_x = s_y}` for neighbours `x`, `y`
   is `1/q + (1 - 1/q) P(x is joined to y)`.
-
-This file mentions no gauge theory. It moves to QICLean together with
-`LGTLean/Net/RandomCluster.lean`.
 -/
 
 open Finset LGT.Clusters LGT.DecisionTree LGT.RandomCluster LGT.HomogeneousClusters LGT.PottsTrace

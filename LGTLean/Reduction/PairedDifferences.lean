@@ -8,11 +8,19 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
 /-!
-# Four differences between two pairs
+# An inequality for the squared differences of four numbers
 
-A negative coefficient on two opposite edges of a four-cycle can be
-paid for with a penalty on each diagonal. The cost in the estimate
-below is exact when the two pairs have equal means.
+Let `u, v, w, z ∈ ℂ`, `x = |u - w|² + |v - z|²` and `y = |u - z|² + |v - w|²`. If `k ≤ a`, `k ≤ b`
+and `2t ≤ a + b`, then
+
+    t (x + y) + (k - t) (|u - v|² + |w - z|²) ≤ a x + b y.
+
+So one of the coefficients `a`, `b` may be negative if the differences within the pairs `{u, v}` and
+`{w, z}` are also controlled. The proof uses `|x - y| ≤ |u - v|² + |w - z|² ≤ x + y`.
+
+## Main results
+
+* `LGT.paired_differences_le`.
 -/
 
 noncomputable section
@@ -32,8 +40,9 @@ private theorem weighted_pair_le {a b k x y d : ℝ} (ha : k ≤ a) (hb : k ≤ 
   · linarith [mul_le_mul_of_nonpos_left hr hk, mul_le_mul_of_nonneg_right hb (sub_nonneg.2 h),
       mul_nonneg hs hx]
 
-/-- A lower bound for a signed sum of squared differences. The
-coefficients of the two matchings can have different signs. -/
+/-- For `k ≤ a`, `k ≤ b` and `2t ≤ a + b`, the sum `a x + b y` of the squared differences between
+the pairs `{u, v}` and `{w, z}`, with `x = |u - w|² + |v - z|²` and `y = |u - z|² + |v - w|²`, is at
+least `t (x + y) + (k - t) (|u - v|² + |w - z|²)`. -/
 theorem paired_differences_le {a b k t : ℝ} (ha : k ≤ a) (hb : k ≤ b)
     (hs : 2 * t ≤ a + b) (u v w z : ℂ) :
     let x := ‖u - w‖ ^ 2 + ‖v - z‖ ^ 2

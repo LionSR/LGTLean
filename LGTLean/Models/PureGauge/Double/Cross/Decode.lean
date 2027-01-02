@@ -7,11 +7,43 @@ import LGTLean.Models.PureGauge.Double.Cross.Factor
 import LGTLean.Net.Readout.Recovery
 
 /-!
-# Exact recovery from two crossing cycles
+# Recovery of the ground states from a cross
 
-Every row and column give an explicit erasure recovery channel.
-The same unitaries work on every logical superposition and recover
-all joint states with arbitrary reference systems.
+The links of the `L × L` torus `LGT.squareTorus L` are the horizontal ones `((x, y), false)` from
+`(x, y)` to `(x + 1, y)` and the vertical ones `((x, y), true)` from `(x, y)` to `(x, y + 1)`,
+`x, y : ZMod L`. The ground space of the quantum double of a finite group `G`
+(`LGT.GroupElement.doubleCode`) consists of the functions of the configurations `links → G` that are
+gauge invariant and vanish unless the product around every plaquette is `1`.
+
+Fix a vertex `r`. The cross `LGT.QuantumDouble.Cross.region r` consists of the `4 L - 2` links that
+start in the column or in the row of `r`. There is a linear map `R` from the matrices on the cross
+to the matrices on all links, a quantum channel, such that
+
+    R (Tr_{off the cross} ρ) = ρ
+
+for every ground state, every mixture of ground states, and more generally, with the identity acting
+on the reference system, for every Hermitian matrix `ρ` on the product of a reference system and the
+links whose columns lie in the ground space for each value of the reference.
+
+A unitary operator `U` supported on the cross has the property
+`LGT.QuantumDouble.Cross.Extracts r U` if it permutes the basis vectors and turns each flat
+configuration, written as a gauge transform by `u` with `u r = 1` of the one with two windings on
+the links of `Cross.marked r`, into one with the two windings on the links at `r` and values that
+depend on `u` only on all other links. Such a `U` exists, and it maps each ground state `v` to a
+product `f ⊗ z`, where `f` is a vector on the two links that start at `r` and `z` is a unit vector
+on the other links which does not depend on `v` (`LGT.QuantumDouble.Cross.Extracts.factor`). The
+channel `R` applies `U`, keeps the two links at `r`, adds the state `z` and applies the inverse of
+`U`.
+
+## Main definitions
+
+* `LGT.QuantumDouble.Cross.residual`: the vector `z`.
+
+## Main results
+
+* `LGT.QuantumDouble.Cross.Extracts.exposes`: the product form, as an instance of
+  `ManyBody.Registers.Exposes`.
+* `LGT.QuantumDouble.Cross.Extracts.recovery`: the channel `R` and the recovery.
 -/
 
 open Finset Matrix ManyBody ManyBody.Reversible LGT.GroupElement LGT.AbelianDuality
@@ -40,14 +72,18 @@ local notation "𝒆" => cutEquiv 𝕏 (tips r)
 variable [Fintype G] [DecidableEq G]
   {U : Matrix (((ZMod L × ZMod L) × Bool) → G) (((ZMod L × ZMod L) × Bool) → G) ℂ}
 
-/-- The normalized common state of the spectator registers. -/
+/-- The normalized vector on the links that do not start at `r` which is the common factor of
+all ground states after the windings are read. -/
 def residual (r : 𝒱) : EuclideanSpace ℂ (ComplConfig 𝕏 (tips r)) :=
   (‖rest (G := G) r‖ : ℂ)⁻¹ • rest r
 
 omit [DecidableEq G] in
+/-- The vector `residual r` has norm `1`. -/
 theorem residual_unit (r : 𝒱) : ‖residual (G := G) r‖ = 1 := by
   simp [residual, norm_smul, rest_ne r]
 
+/-- If `U` has the property `Extracts r`, then `U` maps every ground state to the product of a
+vector on the two links at `r` and the unit vector `residual r`. -/
 theorem Extracts.exposes (h : Extracts r U) :
     Exposes (tips r) (region r) 𝓦 U (residual r) := by
   refine ⟨tips_subset r, h.support, h.unitary, residual_unit _, fun x hx ↦ ?_⟩
@@ -56,9 +92,10 @@ theorem Extracts.exposes (h : Extracts r U) :
   rw [h.factor hx, insertKet_mulVec, residual]
   simp [mul_assoc, rest_ne r]
 
-/-- **Recovery from just the cross.** The input to `R` is the partial
-trace onto the `4L−2` physical links of the cross. The support condition
-is on the actual quantum-double ground space. -/
+/-- **Recovery from a cross.** Let `U` have the property `Extracts r`. The map
+`R = rebuild (region r) U (residual r)` is a quantum channel. For every Hermitian matrix `ρ` on a
+reference system times the links whose columns belong to the ground space for each reference value,
+`R` applied to the partial trace of `ρ` onto the cross gives `ρ`. -/
 theorem Extracts.recovery (h : Extracts r U) :
     let R := rebuild (region r) U (residual r)
     IsChannel R ∧ ∀ {A : Type} (ρ : Matrix (A × 𝕐) (A × 𝕐) ℂ), ρ.IsHermitian →

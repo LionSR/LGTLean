@@ -24,8 +24,6 @@ nonzero intertwiner has `|I| ≡ |J|` modulo `|Ω|`. The determinant tensor is i
 `U^{⊗Ω} ε = det U ε = ε`, so the product of the intertwiner with `k` rows `ε` intertwines the same
 number of factors on both sides, and is a combination of matchings by `Matrix.mem_span_matching`.
 Contracting with `k` columns `ε` gives back `(|Ω|!)^k` times the intertwiner.
-
-The statements mention no gauge theory and move to QICLean.
 -/
 
 open Matrix

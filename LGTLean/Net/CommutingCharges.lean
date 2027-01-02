@@ -33,8 +33,6 @@ Two facts on the size of such coefficients, for charges with values in an interv
   suffice, so that `max c_v ≤ m^{N - 1}` does not depend on the number of charges
   (`exists_separates`).
 
-This file mentions no gauge theory and belongs in QICLean.
-
 ## Main definitions
 
 * `LGT.HasIntegerSpectrum`

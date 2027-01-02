@@ -42,9 +42,6 @@ applies them to `SU(2)` with the Wigner matrices.
   `D^{K/2}` the statements are `LGT.CompactGroup.IrrepFamily.linkL2_leftHom` and
   `LGT.CompactGroup.IrrepFamily.linkL2_rightHom`.
 
-The family `LGT.SU2Irreps.wignerFamily` mentions no gauge theory and moves to QICLean with
-`LGT.SU2Irreps`.
-
 ## Main definitions
 
 * `LGT.SU2Irreps.wignerFamily` — the irreducible representations of `SU(2)`, by the doubled spin.

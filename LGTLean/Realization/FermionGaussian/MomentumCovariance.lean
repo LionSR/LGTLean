@@ -23,9 +23,6 @@ the state of BCS type with the amplitudes `α`, `β`,
 at the momenta `χ ∈ S` of the pairs (`LGT.FermionFock.covMomentum_smul_bcsState`). This is how the
 output of the Gaussian map determines the amplitudes, up to a common factor.
 
-Nothing in this file mentions gauge theory. It belongs in QICLean, next to the fermionic Gaussian
-states, and is here until its interface is settled.
-
 Source: Zohar, Burrello, Wahl and Cirac, arXiv:1507.08837, `U1PEPS.tex`, lines 664–690
 (`FT_Majorana`, `Gamma_k`) and 943–985 (`BCSfuncs0`).
 

@@ -9,17 +9,23 @@ import LGTLean.Net.NeutralGap
 /-!
 # Neutral local operators
 
-A local operator on the links of the plane is *neutral* if it commutes with all `A_v`, that is, if
-it does not change the static charges (`LGT.Z2.neutralOperators`). For one vertex the mean
-`(X + A_v X A_v) / 2` commutes with `A_v`; it keeps the products `Π_{e ∈ G} Z_e Π_{e ∈ F} X_e` with
-an even number of the links in `G` at `v`, and maps the others to zero. Hence
+Consider qubits on the links of the plane `ℤ²`, with the operators `Z_e` and `X_e`, and for every
+vertex `v` the product `A_v` of the `X_e` at `v`; a static charge at `v` means `A_v = -1`. A local
+operator is *neutral* if it commutes with all `A_v`, that is, if it does not change the static
+charges (`LGT.Z2.neutralOperators`). For one vertex the mean `(X + A_v X A_v) / 2` commutes with
+`A_v`; it keeps the products `Π_{e ∈ G} Z_e Π_{e ∈ F} X_e` with an even number of the links in `G`
+at `v`, and maps the others to zero. Hence
 
-* a neutral local operator is a combination of products for *closed* sets `G` with links on the same
-  sites (`LGT.Z2.mem_span_closed`);
+* a neutral local operator is a combination of products for *closed* sets `G` with links on the
+  same sites (`LGT.Z2.mem_span_closed`);
 * a quasi-local operator that commutes with all `A_v` is a limit of neutral local operators
   (`LGT.Z2.mem_closure_neutralOperators`);
 * the dynamics of the Hamiltonian without a second field maps the neutral local operators to such
   limits (`LGT.Z2.starDynamics_neutral`).
+
+## Main definitions
+
+* `LGT.Z2.starOp`, `LGT.Z2.starMean`, `LGT.Z2.neutralOperators`.
 -/
 
 open Filter Finset ManyBody Topology
@@ -44,6 +50,7 @@ abbrev starOp (v : ℤ × ℤ) : 𝔅 := signFlip ∅ (shiftStar (Equiv.addRight
 /-- The sign that a product with the set `G` gets from `A_v`. -/
 def starSign (G : Finset 𝔼) (v : ℤ × ℤ) : ℤˣ := ∏ e ∈ shiftStar (Equiv.addRight 1) v, σ G e
 
+/-- A set of links is closed if and only if the product of its `Z_e` commutes with every `A_v`. -/
 theorem isClosedSet_iff {G : Finset 𝔼} : IsClosedSet G ↔ ∀ v, starSign G v = 1 := by
   simp only [Prod.forall, starSign, prod_shiftStar]
   rfl
@@ -52,6 +59,7 @@ theorem starOp_apply (v : ℤ × ℤ) (f : ConfigL2 𝔼 ℤˣ) (x : 𝔼 → �
     starOp v f x = f (x * σ (shiftStar (Equiv.addRight 1) v)) := by
   rw [signFlip_apply, signAt_empty, one_mul]
 
+/-- `A_v² = 1`. -/
 theorem starOp_mul_self (v : ℤ × ℤ) : starOp v * starOp v = 1 := by
   refine ContinuousLinearMap.ext fun f ↦ lp.ext (funext fun x ↦ ?_)
   rw [mul_apply_eq_comp, starOp_apply, starOp_apply, mul_assoc, Matrix.signOn_mul_self, mul_one,
@@ -74,6 +82,7 @@ theorem starOp_conj_signFlip (v : ℤ × ℤ) (G F : Finset 𝔼) :
     _root_.smul_apply, lp.coeFn_smul, Pi.smul_apply, smul_eq_mul, signFlip_apply]
   ring
 
+/-- The operators `A_v` commute with each other. -/
 theorem commute_starOp (v w : ℤ × ℤ) : Commute (starOp v) (starOp w) := by
   have h1 := starOp_conj_signFlip v ∅ (shiftStar (Equiv.addRight 1) w)
   have h2 : starSign ∅ v = 1 := prod_eq_one fun e _ ↦ rfl
@@ -91,6 +100,8 @@ def starMean (v : ℤ × ℤ) : 𝔅 →ₗ[ℂ] 𝔅 :=
 theorem starMean_apply (v : ℤ × ℤ) (X : 𝔅) :
     starMean v X = (1 / 2 : ℂ) • (X + starOp v * (X * starOp v)) := rfl
 
+/-- The mean keeps a product with a set `G` that meets the links at `v` in an even number, and
+maps the others to zero. -/
 theorem starMean_signFlip (v : ℤ × ℤ) (G F : Finset 𝔼) :
     starMean v (signFlip G F) = if starSign G v = 1 then signFlip G F else 0 := by
   rw [starMean_apply, ← mul_assoc, starOp_conj_signFlip]
@@ -100,10 +111,12 @@ theorem starMean_signFlip (v : ℤ × ℤ) (G F : Finset 𝔼) :
   · rw [ite_eq_right (by rw [h]; decide), h, Units.val_neg, Units.val_one, Int.cast_neg,
       Int.cast_one, neg_one_smul, add_neg_cancel, smul_zero]
 
+/-- The mean leaves the operators that commute with `A_v` unchanged. -/
 theorem starMean_eq_self {v : ℤ × ℤ} {X : 𝔅} (h : Commute (starOp v) X) : starMean v X = X := by
   rw [starMean_apply, ← h.eq, ← mul_assoc, starOp_mul_self, one_mul, ← two_smul ℂ, smul_smul]
   norm_num
 
+/-- The mean commutes with `A_v`. -/
 theorem commute_starMean (v : ℤ × ℤ) (X : 𝔅) : Commute (starOp v) (starMean v X) := by
   rw [starMean_apply]
   refine Commute.smul_right ?_ _
@@ -111,12 +124,14 @@ theorem commute_starMean (v : ℤ × ℤ) (X : 𝔅) : Commute (starOp v) (starM
   have h := starOp_mul_self v
   rw [mul_add, add_mul, ← mul_assoc, h, one_mul, mul_assoc, mul_assoc X, h, mul_one, add_comm]
 
+/-- If an operator commutes with `A_w`, so does its mean for `A_v`. -/
 theorem Commute.starMean {v w : ℤ × ℤ} {X : 𝔅} (h : Commute (starOp w) X) :
     Commute (starOp w) (starMean v X) := by
   rw [starMean_apply]
   exact (h.add_right ((commute_starOp w v).mul_right (h.mul_right (commute_starOp w v)))).smul_right
     _
 
+/-- The mean does not increase the norm. -/
 theorem norm_starMean_le (v : ℤ × ℤ) (X : 𝔅) : ‖starMean v X‖ ≤ ‖X‖ := by
   have h1 : ‖starOp v‖ ≤ 1 := norm_signFlip_le _ _
   have h2 : ‖starOp v * (X * starOp v)‖ ≤ ‖X‖ := by
@@ -129,6 +144,7 @@ theorem norm_starMean_le (v : ℤ × ℤ) (X : 𝔅) : ‖starMean v X‖ ≤ �
   norm_num
   linarith
 
+/-- The mean of an operator on `S₀` acts on `S₀` and the links at `v`. -/
 theorem starMean_mem_region {v : ℤ × ℤ} {S₀ : Finset 𝔼} {X : 𝔅}
     (hX : X ∈ (configNet 𝔼 ℤˣ).region S₀) : starMean v X ∈
       (configNet 𝔼 ℤˣ).region (S₀ ∪ shiftStar (Equiv.addRight 1) v) := by
@@ -139,7 +155,8 @@ theorem starMean_mem_region {v : ℤ × ℤ} {S₀ : Finset 𝔼} {X : 𝔅}
   rw [starMean_apply]
   exact Subalgebra.smul_mem _ (add_mem h3 (mul_mem h2 (mul_mem h3 h2))) _
 
-/-- The vertices whose star meets a set of links. -/
+/-- An operator on links that start in the box of size `r` commutes with `A_v` if `v` is outside
+of the box of size `r + 1`. -/
 theorem commute_starOp_of_far {S₀ : Finset 𝔼} {r : ℕ} (hr : ∀ e ∈ S₀, e.1 ∈ boxVertices r)
     {X : 𝔅} (hX : X ∈ (configNet 𝔼 ℤˣ).region S₀) {v : ℤ × ℤ} (hv : v ∉ boxVertices (r + 1)) :
     Commute (starOp v) X := by
@@ -158,7 +175,8 @@ theorem exists_near_box (S₀ : Finset 𝔼) : ∃ r : ℕ, ∀ e ∈ S₀, e.1 
     rw [mem_boxVertices]
     omega⟩
 
-/-- **Neutral local operators are combinations of products for closed sets.** -/
+/-- A local operator on the links of `S₀` that commutes with all `A_v` is a linear combination of
+the products `Π_{e ∈ G} Z_e Π_{e ∈ F} X_e` with `G, F ⊆ S₀` and `G` closed. -/
 theorem mem_span_closed {S₀ : Finset 𝔼} {X : 𝔅} (hX : X ∈ (configNet 𝔼 ℤˣ).region S₀)
     (hc : ∀ v, Commute (starOp v) X) :
     X ∈ Submodule.span ℂ {T | ∃ G F, G ⊆ S₀ ∧ F ⊆ S₀ ∧ IsClosedSet G ∧ T = signFlip G F} := by
@@ -237,6 +255,7 @@ theorem mem_closure_neutralOperators {X : quasiLocalStarAlgebra 𝔼 ℤˣ}
 
 /-! ### The dynamics -/
 
+/-- The product `W_p` of the `Z_e` of a plaquette commutes with every `A_v`. -/
 theorem starSign_plaquette (p v : ℤ × ℤ) :
     starSign (shiftPlaquette (Equiv.addRight 1) p) v = 1 := by
   have hstar : ∀ e : 𝔼, σ (shiftStar (Equiv.addRight 1) v) e =

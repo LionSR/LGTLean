@@ -7,11 +7,36 @@ import LGTLean.Examples.AbelianFlow.AdaptiveOrder
 import LGTLean.Examples.AbelianFlow.ReadoutSize
 
 /-!
-# Detection distance and coherent readout within a logarithmic factor of linear
+# Detection distance and readout of a band up to logarithmic factors
 
-The same radius `flowBuffer` suffices to exhibit a logical transition and to recover
-the whole code coherently. It is bounded by `1 + 4 x (1 + log(1+x))` for a logarithmic
-error budget `x`. At fixed error both upper bounds are `O(L log L log log L)`.
+`HasUniformCodeBounds W g M` says that for every filter index `p ≥ 1` operators far from some cross
+(a column and a row of links) are nearly scalar on `W`, states with short-range correlations have
+small overlap with `W`, and `W` has a decoder on every region that contains a cross. The errors
+decay in the relevant distance `r` like `exp (-(κ / (2 p)) r ^ (p / (p + 1)))`, with `κ` depending
+only on `g` and `M`. Every `W` with `HasDressedCode W a b J h g M` has this property.
+`ScalarCompression W O ε` means that there is a number `z` with `|⟨x, O y⟩ - z ⟨x, y⟩| ≤ ε ‖x‖ ‖y‖`
+for all `x, y ∈ W`. `HasDecoder X (G × G) W K ε` means that operators supported in `K` define an
+isometry that maps every unit vector of `W` to a state of a register of dimension `|G| ^ 2` times
+one fixed residual state, up to an error `ε` in norm.
+
+Let `HasUniformCodeBounds W g M`, and let `r = flowBuffer (g / 4) M ε L`, the distance from which on
+the error bound `L · flowError (g / 4) M r` is at most `ε`. It satisfies
+`r ≤ 1 + 4 x (1 + log (1 + x))`, where `x` is a constant times `max 0 (log (C L / ε))`. For fixed
+`ε` it is thus of order `log L log log L`.
+
+* For `0 < ε < 1 / 2` the smallest number `d` of links supporting an operator `O`, `‖O‖ ≤ 1`, that
+  violates `ScalarCompression W O ε` satisfies `c ε L < d ≤ 2 L (2 r - 1)`.
+* For `ε > 0`, `W` has a decoder with the error `ε` on every thick cross of radius `r`, which has at
+  most `4 L (2 r - 1)` links. Conversely every decoder with the error `ε` acts on at least
+  `c (1 - 2 ε ^ 2) L` links, if `G` is nontrivial.
+
+Here `c = 1 / codePrefactor 1 (g / 4) M`.
+
+## Main results
+
+* `LGT.AbelianFields.flowBuffer_le`: the bound of the radius.
+* `LGT.AbelianFields.HasUniformCodeBounds.distance`: the detection distance.
+* `LGT.AbelianFields.HasUniformCodeBounds.readout`: the decoders.
 -/
 
 open Matrix ManyBody.SpectralFlow SpectralFilter
@@ -26,7 +51,8 @@ open AbelianDuality
 variable {G : Type*} [Fintype G] [DecidableEq G] {L : ℕ} [NeZero L]
   {W : Submodule ℂ (EuclideanSpace ℂ (TorusLink L L → G))} {g s M ε : ℝ} {r : ℕ}
 
-/-- Finite bound on the common radius, down to volume one. -/
+/-- For `s > 0` and `M ≥ 0`, `flowBuffer s M ε L ≤ 1 + 4 x (1 + log (1 + x))` with
+`x = max 0 (log (flowAmplitude s M · L / ε)) / flowRate s M`. -/
 theorem flowBuffer_le (hs : 0 < s) (hM : 0 ≤ M) (ε : ℝ) (L : ℕ) :
     let x := max 0 (Real.log (flowAmplitude s M * L / ε)) / flowRate s M
     (flowBuffer s M ε L : ℝ) ≤ 1 + 4 * x * logScale x :=
@@ -34,8 +60,9 @@ theorem flowBuffer_le (hs : 0 < s) (hM : 0 ≤ M) (ε : ℝ) (L : ℕ) :
 
 namespace HasUniformCodeBounds
 
-/-- A supported contraction interchanges two orthogonal states in one direction, up to
-the stated full vector norm error. -/
+/-- On the strip of radius `r` about the column `x` there is an operator `O` with `‖O‖ ≤ 1` such
+that `‖O v - w‖` is at most `L · flowError (g / 4) M r` for some orthogonal unit vectors
+`v, w ∈ W`. -/
 theorem strip (h : HasUniformCodeBounds W g M) (x : ZMod L) (r : ℕ) :
     ∃ O ∈ (linkNet G L).region (windingStrip x r), ‖O‖ ≤ 1 ∧
       ∃ v ∈ W, ∃ w ∈ W, ‖v‖ = 1 ∧ ‖w‖ = 1 ∧ ⟪w, v⟫_ℂ = 0 ∧
@@ -47,7 +74,9 @@ theorem strip (h : HasUniformCodeBounds W g M) (x : ZMod L) (r : ℕ) :
   exact mul_le_mul_of_nonneg_left
     (costs_le_flowError h.scale_pos h.coupling_nonneg (Nat.cast_nonneg r)).1 (Nat.cast_nonneg _)
 
-/-- **Two-sided distance estimate**, uniform over all supports in the lower bound. -/
+/-- **Two-sided bound on the detection distance.** For `0 < ε < 1 / 2`, the smallest number `d` of
+links supporting a contraction that is not scalar on `W` up to `ε` satisfies
+`ε L / codePrefactor 1 (g / 4) M < d ≤ 2 L (2 r - 1)`, where `r = flowBuffer (g / 4) M ε L`. -/
 theorem distance (h : HasUniformCodeBounds W g M) (hε : 0 < ε) (hε' : 2 * ε < 1) :
     let d := detectionDistance (fun _ : TorusLink L L ↦ G) W ε
     ε / codePrefactor 1 (g / 4) M * L < d ∧
@@ -61,7 +90,8 @@ theorem distance (h : HasUniformCodeBounds W g M) (hε : 0 < ε) (hε' : 2 * ε 
   exact ⟨((h.code 1 le_rfl).distance hε hε').1,
     (Nat.sInf_le h2).trans (card_windingStrip_le ..)⟩
 
-/-- Coherent readout on every sufficiently thick winding cross. -/
+/-- For `r ≥ 1`, `W` has a decoder on every thick cross of radius `r` with the error
+`L · flowError (g / 4) M r`. -/
 theorem thin (h : HasUniformCodeBounds W g M) (z : ZMod L × ZMod L) (hr : 1 ≤ r) :
     HasDecoder (fun _ ↦ G) (G × G) W (thickCross z r) (L * flowError (g / 4) M r) := by
   have hp := adaptiveIndex_pos r
@@ -76,8 +106,10 @@ theorem thin (h : HasUniformCodeBounds W g M) (z : ZMod L × ZMod L) (hr : 1 ≤
   exact mul_le_mul_of_nonneg_left
     (costs_le_flowError h.scale_pos h.coupling_nonneg (Nat.cast_nonneg r)).2 (Nat.cast_nonneg _)
 
-/-- **Coherent decoding within a double logarithmic correction to the strip width.**
-The lower bound applies to arbitrary shapes. -/
+/-- **Decoders on thick crosses, and a lower bound for all decoders.** Let `G` be nontrivial,
+`ε > 0` and `r = flowBuffer (g / 4) M ε L`. On every thick cross of radius `r`, which has at most
+`4 L (2 r - 1)` links, `W` has a decoder with the error `ε`. Every set `K` of links on which `W` has
+a decoder with the error `ε` satisfies `(1 - 2 ε ^ 2) L ≤ codePrefactor 1 (g / 4) M · |K|`. -/
 theorem readout [Nontrivial G] (h : HasUniformCodeBounds W g M) (hε : 0 < ε) :
     (∀ z : ZMod L × ZMod L, ∃ K : Finset (TorusLink L L),
       K = thickCross z (flowBuffer (g / 4) M ε L) ∧

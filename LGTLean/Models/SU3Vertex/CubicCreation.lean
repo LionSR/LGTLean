@@ -8,13 +8,40 @@ import LGTLean.Models.SU3Vertex.KetLoops
 import LGTLean.Models.SU3Vertex.ChainExchange
 
 /-!
-# The product of determinant creators in the ordered cubic bases
+# The product of the two determinant creators between eigenbases of the cubic operator
 
-The stronger question in `docs/conjectures/seventh_casimir.md` (motivation,
-arXiv:2407.19181v2, lines 883–885) concerns the matrix of the two creators
-between cubic eigenbases. Here we identify it in the Fock space for both
-choices of the excess species. The matrix in the naive kets sends the
-`j`-th column to the sum of columns `j` and `j+1` in the longer chain.
+On the Fock space of a trivalent `SU(3)` vertex let `T_A†` and `T_B†` (`tripleCreate false` and
+`tripleCreate true`) be the two determinant creation operators. Their product raises each of the
+six labels of a sector by one. On the naive kets of a chain (powers `a + j, b + j, c + j` of the
+links `L†₀₁, L†₁₂, L†₂₀` and `d - j, e - j, f - j` of `L†₁₀, L†₂₁, L†₀₂`) it acts by
+
+  `T_B† T_A† ket_j = ket'_j + ket'_{j+1}`,
+
+where `ket'` is the chain that starts at `a, b, c, d + 1, e + 1, f + 1`. So its matrix is the
+`(n + 2) × (n + 1)` matrix `E` with ones on two diagonals (`pairInclusion n`).
+
+Both sectors have a basis of eigenvectors of the cubic operator with decreasing eigenvalues and
+positive coefficients in the kets (`Excess.state`, from the matrices
+`V_n(t) = s.basis n 1 (s.rho n t)` of `CubicBasis.lean`). In these bases `T_B† T_A†` has the real
+matrix
+
+  `D = V_{n+1}(t)⁻¹ E V_n(t)`   (`Excess.creation`).
+
+The identity holds in the Fock space and for both species `σ` of the unpaired determinants. The
+sign of the minors of `D` is the subject of `CubicTotalPositivity.lean`, the stronger question in
+`docs/conjectures/seventh_casimir.md` (motivation,
+arXiv:2407.19181v2, lines 883–885).
+
+## Main definitions
+
+* `LGT.SU3Vertex.pairInclusion` — the matrix `E`.
+* `LGT.SU3Vertex.Excess.creation` — the matrix `D`.
+
+## Main results
+
+* `LGT.SU3Vertex.pair_create_chainKet` — the action of `T_B† T_A†` on the kets.
+* `LGT.SU3Vertex.Excess.IsChain.create_state` — the matrix of `T_B† T_A†` in the eigenbases is
+  `D`.
 -/
 
 open Matrix MvPolynomial Finset
@@ -36,6 +63,8 @@ private theorem pair_create_false (t a b c d e f : ℕ) :
   rw [create_same, create_other]
   rfl
 
+/-- The product of the two determinant creators maps a naive ket to the sum of two kets: one has
+the three powers `a, b, c` raised by one, the other has `d, e, f` raised by one. -/
 theorem pair_create_ket (σ : Bool) (t a b c d e f : ℕ) :
     tripleCreate true (tripleCreate false (ket (quanta a b c d e f) σ t)) =
       ket (quanta (a + 1) (b + 1) (c + 1) d e f) σ t +
@@ -47,6 +76,8 @@ theorem pair_create_ket (σ : Bool) (t a b c d e f : ℕ) :
       exchange_true, swapSpecies_ket, swapSpecies_ket, swapSpecies_ket, add_comm] at he
     exact he
 
+/-- The product of the two determinant creators maps ket `j` of a chain to the sum of the kets `j`
+and `j + 1` of the chain with `d, e, f` raised by one. -/
 theorem pair_create_chainKet (σ : Bool) (t a b c d e f : ℕ) {j : ℕ}
     (hj : j ≤ chainLength d e f) :
     tripleCreate true (tripleCreate false (chainKet σ t a b c d e f j)) =
@@ -58,7 +89,8 @@ theorem pair_create_chainKet (σ : Bool) (t a b c d e f : ℕ) {j : ℕ}
     show d + 1 - j = d - j + 1 by omega, show e + 1 - j = e - j + 1 by omega,
     show f + 1 - j = f - j + 1 by omega]
 
-/-- Matrix of the two creators on the naive kets. -/
+/-- The `(n + 2) × (n + 1)` matrix `E` with `E_{ij} = 1` for `i = j` and `i = j + 1`, and `0`
+otherwise. -/
 def pairInclusion (n : ℕ) : Matrix (Fin (n + 2)) (Fin (n + 1)) ℝ :=
   .of fun i j ↦ (if i = j.castSucc then 1 else 0) + (if i = j.succ then 1 else 0)
 
@@ -79,14 +111,18 @@ namespace Excess
 
 variable (s : Excess) (n : ℕ)
 
-/-- Matrix of the two creators from length `n+1` to length `n+2`, in
-the ordered cubic bases with alternating sums of absolute value one. -/
+/-- The matrix `D = V_{n+1}(t)⁻¹ E V_n(t)` of `T_B† T_A†` between the ordered eigenbases of the
+cubic operator on a chain of `n + 1` kets and on the chain of `n + 2` kets with the same excesses.
+-/
 def creation (t : ℝ) : Matrix (Fin (n + 2)) (Fin (n + 1)) ℝ :=
   (s.basis (n + 1) 1 (s.rho (n + 1) t))⁻¹ *
     (pairInclusion n * s.basis n 1 (s.rho n t))
 
 variable {s n} {a b c d e f : ℕ}
 
+/-- For the eigenvectors `ψ_j` of the cubic operator (`Excess.state`),
+`T_B† T_A† ψ_j = ∑ i, D_{ij} • ψ'_i`, where `ψ'` are the eigenvectors for the chain with `d, e, f`
+raised by one and `D = s.creation n t`. -/
 theorem IsChain.create_state (h : s.IsChain n a b c d e f) (σ : Bool) (t : ℕ)
     (j : Fin (n + 1)) :
     tripleCreate true (tripleCreate false (s.state σ n t a b c d e f j)) =

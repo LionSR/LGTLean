@@ -14,8 +14,6 @@ matrix element `⟨x| A |x'⟩` vanishes unless `r x x'`. Selection rules are st
 differ by a given amount. The property passes to linear combinations, and to products when the
 relations compose.
 
-This file mentions no gauge theory and belongs in QICLean.
-
 ## Main definitions
 
 * `ManyBody.ElementsIn`.
@@ -40,6 +38,7 @@ namespace ElementsIn
 
 variable {r r' r'' : X → X → Prop} {A B : Module.End ℂ M}
 
+/-- The property passes to a larger relation. -/
 theorem mono (hA : ElementsIn b r A) (h : ∀ x x', r x x' → r' x x') : ElementsIn b r' A :=
   fun x x' hx ↦ h x x' (hA x x' hx)
 
@@ -52,6 +51,8 @@ theorem one (h : ∀ x, r x x) : ElementsIn b r (1 : Module.End ℂ M) := fun x 
     exact h x'
   · exact absurd (Finsupp.single_eq_of_ne h1) hx
 
+/-- If the matrix elements of `A` vanish off `r`, those of `B` vanish off `r'`, and `r x y` and
+`r' y z` imply `r'' x z`, then the matrix elements of `A B` vanish off `r''`. -/
 theorem mul (h : ∀ x y z, r x y → r' y z → r'' x z) (hA : ElementsIn b r A)
     (hB : ElementsIn b r' B) : ElementsIn b r'' (A * B) := fun x x' hx ↦ by
   rw [mul_apply_eq_comp, ← b.linearCombination_repr (B (b x')), Finsupp.linearCombination_apply,
@@ -72,6 +73,7 @@ theorem add (hA : ElementsIn b r A) (hB : ElementsIn b r B) : ElementsIn b r (A 
       exact hB x x' hx
     · exact hA x x' h
 
+/-- The property passes to finite sums. -/
 theorem sum {ι : Type*} (s : Finset ι) {A : ι → Module.End ℂ M}
     (hA : ∀ i ∈ s, ElementsIn b r (A i)) : ElementsIn b r (∑ i ∈ s, A i) := fun x x' hx ↦ by
   rw [LinearMap.sum_apply, map_sum, Finsupp.finsetSum_apply] at hx

@@ -19,8 +19,6 @@ element `o`, and `AddCommGroup.cosetLength u l` is the least `|k|` with `l = o +
 at most `|m|` under `l ↦ l + m u` (`AddCommGroup.abs_cosetLength_add_zsmul_sub_le`), and each coset
 contains finitely many elements of length at most `R` (`AddCommGroup.finite_cosetLength_le`). For
 `F = ℤ` and `u = 1` it is the distance from an integer; for `u` of finite order it is bounded.
-
-This file mentions no gauge theory and belongs in QICLean.
 -/
 
 noncomputable section

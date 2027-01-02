@@ -8,17 +8,41 @@ import LGTLean.Examples.Z2Square.PhaseDiagram
 import LGTLean.Examples.Z2Square.LocalOrder
 
 /-!
-# Changes of plaquette signs in a fixed electric sector
+# Signs of the plaquette terms at fixed static charges
 
-Consider the square torus with arbitrary magnetic coefficients `b p`.
-Changing the sign on an even number of plaquettes is a unitary conjugation
-by a product of electric link flips. The same product works for all electric
-couplings, all static charges and both winding numbers. The proof uses
-surjectivity of the flux map onto sign patterns of product one.
+Consider on the states of the links of the `L × L` torus the Hamiltonian
 
-For a uniform magnitude this leaves two cases, the original Hamiltonian
-and the reversal of a single plaquette. We exhibit the maps between
-eigenspaces, including their inverses.
+`H_{a,b} = a Σ_e (1 - X_e) - Σ_p b_p W_p`
+
+with an arbitrary coefficient `b_p` for every plaquette, where `X_e` flips the link `e` and `W_p`
+is the product of the signs around the plaquette `p`. Static charges `s` are the eigenvalues of
+the products `A_v` of the `X_e` at the vertices, and `w` denotes the values of the two 't Hooft
+loops around the torus.
+
+Let `r` and `t` be two patterns of signs on the plaquettes with `Π_p r_p = Π_p t_p`. There is a
+product `U` of operators `X_e`, which does not depend on `a` and `b`, with
+
+`H_{a, b r} U = U H_{a, b t}`.
+
+Since `U` commutes with all `A_v` and with the 't Hooft loops, the two Hamiltonians have the same
+eigenvalues with the same multiplicities for every `s` and every `w`. For coefficients `b_p = ± b`
+only two cases remain: the original Hamiltonian, and the one in which the sign of a single
+plaquette is reversed.
+
+*Proof.* Conjugation with the product of `X_e` over the links with `c_e = -1` multiplies `b_p` by
+the holonomy of `c` around `p`, and every pattern of signs with product one is the pattern of
+holonomies of some `c`.
+
+## Main definitions
+
+* `LGT.Z2.plaquetteHamiltonian`: the Hamiltonian `H_{a,b}`.
+* `LGT.Z2.classEigenspaceEquiv`: the map between eigenspaces given by a product of `X_e`.
+
+## Main results
+
+* `LGT.Z2.exists_flipOp_plaquetteHamiltonian`: the intertwining relation above.
+* `LGT.Z2.finrank_plaquetteHamiltonian_eq`: equality of the multiplicities.
+* `LGT.Z2.exists_flipOp_unfrustrated`, `LGT.Z2.exists_flipOp_frustrated`: the two cases.
 -/
 
 open Finset ManyBody
@@ -37,22 +61,26 @@ local notation "𝒞" => ((ZMod L × ZMod L) × Bool → ℤˣ)
 
 local notation "𝓕" => flipOp (ZMod L × ZMod L) ((ZMod L × ZMod L) × Bool)
 
-/-- Independent magnetic coefficients on the plaquettes of the square torus. -/
+/-- The Hamiltonian `a Σ_e (1 - X_e) - Σ_p b_p W_p` on the square torus, with a coefficient for
+every plaquette. -/
 def plaquetteHamiltonian (a : ℂ) (b : 𝕍 → ℂ) : Module.End ℂ 𝓗 :=
   a • electricHamiltonian (squareTorus L) -
     ∑ p, b p • (system (L := L)).wilsonLoop (squarePlaquette p)
 
+/-- For constant coefficients this is the Hamiltonian of the `ℤ₂` gauge theory. -/
 theorem plaquetteHamiltonian_const (a b : ℂ) :
     plaquetteHamiltonian (L := L) a (fun _ ↦ b) =
       (couplings (L := L) a b).interaction.hamiltonian := by
   rw [hamiltonian_eq, magneticHamiltonian, smul_sum]
   rfl
 
+/-- A product of operators `X_e` is its own inverse. -/
 theorem flipOp_apply_twice (c : 𝒞) (φ : 𝓗) : 𝓕 c (𝓕 c φ) = φ := by
   change (𝓕 c * 𝓕 c) φ = φ
   rw [flipOp_mul_self]
   rfl
 
+/-- A product of operators `X_e` preserves the inner product. -/
 theorem stateInner_flipOp (c : 𝒞) (φ ψ : 𝓗) :
     stateInner L (𝓕 c φ) (𝓕 c ψ) = stateInner L φ ψ := by
   rw [stateInner_eq_sum, stateInner_eq_sum, ← Equiv.sum_comp (Equiv.mulRight c)]
@@ -61,6 +89,8 @@ theorem stateInner_flipOp (c : 𝒞) (φ ψ : 𝓗) :
     rw [mul_assoc, mul_self_config, mul_one]
   simp only [linkFun, configBasis_repr_flipOp, hc]
 
+/-- A product of operators `X_e` preserves the static charges and the values of the 't Hooft
+loops. -/
 theorem flipOp_mem_chargeClass (c : 𝒞) {s : 𝕍 → ℤˣ} {w : ℤˣ × ℤˣ} {φ : 𝓗}
     (h : φ ∈ chargeClass L s w) : 𝓕 c φ ∈ chargeClass L s w := by
   have he (d : 𝒞) : 𝓕 d (𝓕 c φ) = 𝓕 c (𝓕 d φ) :=
@@ -70,7 +100,8 @@ theorem flipOp_mem_chargeClass (c : 𝒞) {s : 𝕍 → ℤˣ} {w : ℤˣ × ℤ
   exact ⟨fun v ↦ by rw [starOperator_eq_flipOp, he, h.1, map_smul],
     fun u ↦ by rw [tHooftLoop, he, h.2, map_smul]⟩
 
-/-- The sign on a plaquette changes by the holonomy of the chosen link flips. -/
+/-- Conjugation with the product of the `X_e` over the links with `c_e = -1` multiplies the
+coefficient `b_p` by the holonomy of `c` around `p`. -/
 theorem plaquetteHamiltonian_flipOp (a : ℂ) (b : 𝕍 → ℂ) (c : 𝒞) (φ : 𝓗) :
     plaquetteHamiltonian a b (𝓕 c φ) =
       𝓕 c (plaquetteHamiltonian a (fun p ↦ b p * ((plaquetteSign c p : ℤ) : ℂ)) φ) := by
@@ -108,8 +139,8 @@ theorem exists_flipOp_plaquetteHamiltonian {r t : 𝕍 → ℤˣ}
       unitSign_mul_self, one_mul]
   simp only [plaquetteHamiltonian_flipOp, ht]
 
-/-- An electric flip intertwining two operators induces an equivalence of
-every pair of corresponding eigenspaces in a fixed charge and winding class. -/
+/-- If a product of operators `X_e` intertwines `A` and `B`, it maps the eigenspaces of `B`
+bijectively to those of `A`, at fixed static charges and fixed values of the 't Hooft loops. -/
 def classEigenspaceEquiv {A B : Module.End ℂ 𝓗} (c : 𝒞)
     (h : ∀ φ, A (𝓕 c φ) = 𝓕 c (B φ)) (s : 𝕍 → ℤˣ) (w : ℤˣ × ℤˣ) (z : ℂ) :
     ↥(chargeClass L s w ⊓ Module.End.eigenspace B z) ≃ₗ[ℂ]
@@ -143,6 +174,7 @@ theorem finrank_plaquetteHamiltonian_eq {r t : 𝕍 → ℤˣ}
   obtain ⟨c, hc⟩ := exists_flipOp_plaquetteHamiltonian h
   exact (classEigenspaceEquiv c (hc a b) s w z).finrank_eq.symm
 
+/-- The Hamiltonian with the sign of the single plaquette `p` reversed. -/
 theorem plaquetteHamiltonian_single (a b : ℂ) (p : 𝕍) :
     plaquetteHamiltonian a (fun q ↦ b * ((((Pi.mulSingle p (-1) : 𝕍 → ℤˣ) q : ℤˣ) : ℤ) : ℂ)) =
       frustratedHamiltonian L a b p := by
@@ -179,7 +211,8 @@ theorem exists_flipOp_frustrated {r : 𝕍 → ℤˣ} (hr : ∏ p, r p = -1) (p 
   exact ⟨c, fun a b φ ↦ by
     rw [hc a (fun _ ↦ b), plaquetteHamiltonian_single]⟩
 
-/-- An even number of reversals preserves the entire spectrum in every class. -/
+/-- A pattern of signs with product one is removed by a product of operators `X_e`, the same for
+all couplings `a` and `b`. -/
 theorem exists_flipOp_unfrustrated {r : 𝕍 → ℤˣ} (hr : ∏ p, r p = 1) :
     ∃ c : 𝒞, ∀ (a b : ℂ) (φ : 𝓗),
       plaquetteHamiltonian a (fun q ↦ b * ((r q : ℤ) : ℂ)) (𝓕 c φ) =

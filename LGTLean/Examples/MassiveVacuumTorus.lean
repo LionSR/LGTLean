@@ -669,10 +669,10 @@ real with `|t_e| = θ`, `0 < θ ≤ x₀ a`, let the coefficients of the plaquet
 fermions, the staggered mass `m` (`LGT.YangMills.staggeredEnergy`) and no truncation, on the
 gauge-invariant states, and `j = θ²/(a C_F)`. Then
 
-* if `12 (D + 1) e^{-L^D/2} j ≤ ε m N`, then `H` has one ground state with the gap
-  `(1 - ε) min (2 D N j) (m N L^D)`, and at every vertex the mean number of the fermions differs by
-  at most `ε N` from that of the filling `s`, which has `N` fermions at the vertices with `s v` and
-  none at the others;
+* if `12 (D + 1) e^{-L^D/2} j ≤ ε m N`, then `H` has one ground state with a gap of at least
+  `(1 - ε) min (2 D N j) (m N L^D)`, and at every vertex the mean number of the fermions differs
+  by at most `ε N` from that of the filling `s`, which has `N` fermions at the vertices with `s v`
+  and none at the others;
 * if `m N L^D ≤ (1 - ε) 2 D N j`, then `H` has two orthonormal eigenvectors with energies within
   `(1 + ε) m N L^D + 6 (D + 1) L^D e^{-L^D/2} j`, and all other energies are at least
   `(1 - ε) 2 D N j` above the lower end of this interval;

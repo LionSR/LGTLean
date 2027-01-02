@@ -19,8 +19,6 @@ single steps that decay exponentially.
   `C ε M³ ≤ 1/2`, a chain from `x` reaches the distance `R` with a probability of at most
   `2 e^{-θ R}`.** So the clusters of the first kind have to decay only, and those of the second
   kind have to be rare.
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open Finset

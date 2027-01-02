@@ -19,8 +19,6 @@ column sums of `m` are at most `C`, then there is `S` with these blocks and `‖
 (`ManyBody.IsProjectionFamily.exists_of_blocks`), the block form of the Schur test. The index set is
 arbitrary. With `m` diagonal this gives the block-diagonal part of a bounded operator.
 
-The file states no gauge theory and belongs in QICLean.
-
 *Source.* I. Schur, *Bemerkungen zur Theorie der beschränkten Bilinearformen mit unendlich vielen
 Veränderlichen*, J. reine angew. Math. 140 (1911) 1–28, for scalar blocks.
 -/

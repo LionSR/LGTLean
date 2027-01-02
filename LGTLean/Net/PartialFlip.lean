@@ -26,8 +26,7 @@ pair and annihilates the others. For finitely many partial flips `f_p` and weigh
   configurations in which nothing can be flipped
   (`ManyBody.PartialFlip.hamiltonian_mulVec_eq_zero_iff`).
 
-The statements are not taken from a source. They mention no gauge theory and belong in QICLean; the
-plaquette flips of a quantum link model are in `LGTLean.Examples.QuantumLinkFlip`.
+The statements are not taken from a source.
 -/
 
 open Matrix Module

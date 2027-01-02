@@ -21,9 +21,6 @@ but `x` and `y` (`LGT.SpaceTime.squareFlux`). In the dual gauge theory these are
   eigenvalue with the twists is below the largest one without them by at least `σ |x - y| - C`**,
   for all `M` from some size on, with `σ > 0` and `C` independent of `M`, of the charges, and of the
   holonomies around the torus.
-
-This file mentions no gauge theory. It moves to QICLean together with
-`LGTLean/Net/RandomCluster.lean`.
 -/
 
 open Finset Filter Matrix LGT.DecisionTree LGT.RandomCluster LGT.HomogeneousClusters LGT.BadChains

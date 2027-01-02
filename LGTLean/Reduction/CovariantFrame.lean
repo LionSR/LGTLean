@@ -29,8 +29,6 @@ quadratic term if `η` and `K` are first order and `M` is second order.
 The bounds do not depend on the number of the indices. The root of the Gram matrix is found from
 the fixed point equation of `LGT.exists_inverse_root`, and the decay is expressed by the norms of
 the conjugates with `e^{κ ρ(i, ·) / 2}`.
-
-The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open ManyBody LGT.FluxTail LGT.ProductVacuum LGT.PatternGap

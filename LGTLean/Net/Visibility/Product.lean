@@ -9,12 +9,23 @@ import QICLean.ManyBody.Sites.Product.ProductVector
 import LGTLean.Net.RegisterStates
 
 /-!
-# From product inputs to columns without a depth penalty
+# Preparing product vectors with single-site unitaries
 
-Realize the product by a layer of free single-site rotations.
-There is no normalization assumption on the individual factors.
+Let `V` be a finite set of sites with product basis `Config X`. A product vector is
+`x ↦ ∏ v, p v (x v)` (`productVector p`); its factors need not be normalized and may vanish. At
+each site there is a unitary that maps a given basis vector to a multiple of the given factor, and
+single-site unitaries do not count towards the depth of a circuit. So if `c` is a unitary circuit
+and `a` a configuration, there is a circuit `d` of the same depth with
 
-These finite-register lemmas belong with site placement and channels in QICLean.
+    c.op (productVector p) = z • d.op e_a   for some complex number z.
+
+If a multiple `v` of this vector has norm one, then `‖⟪v, w⟫‖ = ‖(d.opᴴ w) a‖` for all `w`. Bounds
+for outputs of circuits on basis states thus apply to product inputs, at the same depth.
+
+## Main results
+
+* `ManyBody.Visibility.realize`: product inputs replaced by basis states.
+* `ManyBody.Visibility.realize_unit`: the version for normalized outputs.
 -/
 
 open Finset Matrix ManyBody.SpectralFlow
@@ -36,6 +47,8 @@ local notation "ℋ" => EuclideanSpace ℂ (Config X)
 
 variable {Γ : QuantumCircuit.Geometry V}
 
+/-- For every unitary circuit `c`, product vector and configuration `a` there are a circuit `d` of
+the same depth and a complex number `z` with `c.op (productVector p) = z • d.op e_a`. -/
 theorem realize (c : UnitaryCircuit Γ X) (p : ∀ v, X v → ℂ) (a : 𝒳) :
     ∃ d : UnitaryCircuit Γ X, d.depth = c.depth ∧ ∃ z : ℂ,
       c.op *ᵥ productVector p = z • (d.op *ᵥ Pi.single a 1) := by
@@ -48,6 +61,9 @@ theorem realize (c : UnitaryCircuit Γ X) (p : ∀ v, X v → ℂ) (a : 𝒳) :
 
 variable [∀ i, Nonempty (X i)]
 
+/-- Let `v` be a unit vector proportional to the output of the circuit `c` on a product vector.
+Then there are a circuit `d` of the same depth and a configuration `a` with
+`‖⟪v, w⟫‖ = ‖(d.opᴴ w) a‖` for all vectors `w`. -/
 theorem realize_unit (c : UnitaryCircuit Γ X) (p : ∀ v, X v → ℂ) (α : ℂ)
     (h : v.ofLp = α • (c.op *ᵥ productVector p)) (hn : ‖v‖ = 1) :
     ∃ (d : UnitaryCircuit Γ X) (a : 𝒳), d.depth = c.depth ∧

@@ -34,8 +34,6 @@ Let `f` be the kernel of QICLean whose Fourier transform is one at `0` and vanis
 and `|ω| |g(ω)| ≤ s |g(ω)|`. In the form `‖e^{-ihH} u - e^{-ihE} u‖ ≤ s |h| ‖u‖` it passes to the
 strong limit of the unitary groups. A vector with a Lipschitz orbit is in the domain of the
 generator, since the generator is self-adjoint.
-
-This file mentions no gauge theory and belongs in QICLean.
 -/
 
 open Filter Topology MeasureTheory SpectralFilter

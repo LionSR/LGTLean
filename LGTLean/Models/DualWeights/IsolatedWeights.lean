@@ -7,12 +7,35 @@ import LGTLean.Models.DualWeights.WilsonExpansion
 import LGTLean.Reduction.PathPolymers
 
 /-!
-# Isolating local weights of the Wilson expansion
+# Inserting an isolated local configuration into the Wilson expansion
 
-To isolate a prescribed occupation, set to zero all other plaquettes meeting its links.
-This gives the local weight times the Wilson partition function with the whole set of
-incident plaquettes deleted. Several occupations need only use disjoint **links**. Their
-sets of deleted plaquettes may overlap.
+Setting: `SU(N)` lattice gauge theory on the torus `(ℤ/L)^d`, with `U_p` the product of the link
+variables around the plaquette `p`. In the expansion of the Wilson weight in powers of `tr U_p`
+and `tr U_p†`, the occupation numbers `n_p`, `n̄_p` have the weight
+`W(n, n̄) = ∫ ∏_p (tr U_p)^{n_p} (tr U_p†)^{n̄_p} dU` (`weight`), with the normalized Haar measure
+on the links. An occupation `m` is a function on the oriented plaquettes,
+`taylor t m = ∏_q t^{m_q} / m_q!`, and `splitWeight N R m` is the variant of the weight in which a
+second field is used on the links of a set `R` (`LGTLean/Models/DualWeights/WilsonFields.lean`).
+Call the links of the plaquettes with `m_q ≠ 0` *occupied*, and let
+`activity N t R m = taylor t m · splitWeight N R m`.
+
+Let `n` be an occupation that agrees with `m` on all plaquettes with a side among the occupied
+links of `m`. Then the two sets of occupied links of `m` and `n - m` are disjoint, and the
+integral factors. The sum of the terms of the Wilson expansion over all such `n` is therefore
+
+`activity N t R m · Z(C)`,
+
+with `Z(C)` the Wilson partition function in which the set `C` of plaquettes incident to the
+occupied links of `m` is omitted. Several occupations can be inserted if their sets of occupied
+links are pairwise disjoint; their sets `C` may overlap.
+
+## Main definitions
+
+* `LGT.DualWeights.occupiedLinks`, `LGT.DualWeights.incident`, `LGT.DualWeights.activity`
+
+## Main results
+
+* `LGT.DualWeights.activity_sum`, `LGT.DualWeights.WilsonSeries.hasSum_isolated`
 -/
 
 open MeasureTheory Finset
@@ -23,11 +46,11 @@ namespace LGT.DualWeights
 
 variable {N d L : ℕ} [NeZero L]
 
-/-- Links carrying an occupied face. -/
+/-- The links that are a side of a plaquette with `n_q ≠ 0`. -/
 def occupiedLinks (n : Occupations d L) : Finset (Link d L) :=
   (univ.filter fun q ↦ n q ≠ 0).biUnion fun q ↦ univ.image (side q.1)
 
-/-- All plaquettes touching a set of links. -/
+/-- The plaquettes with a side in the set `E` of links. -/
 def incident (E : Finset (Link d L)) : Finset (Plaquette d L) :=
   univ.filter fun p ↦ ∃ k, side p k ∈ E
 
@@ -65,10 +88,11 @@ private theorem card_side_le (e : Link d L) (k : Fin 4) :
   let other (p : Plaquette d L) := if k = 0 ∨ k = 2 then p.2.val.2 else p.2.val.1
   refine le_trans ?_ (show #(univ : Finset (Fin d)) ≤ d by simp)
   refine card_le_card_of_injOn other (fun _ _ ↦ mem_univ _) ?_
-  rintro ⟨x, ⟨⟨i,j⟩, h⟩⟩ hp ⟨y, ⟨⟨u,v⟩, h'⟩⟩ hp' he
+  rintro ⟨x, ⟨⟨i, j⟩, h⟩⟩ hp ⟨y, ⟨⟨u, v⟩, h'⟩⟩ hp' he
   have hh := (mem_filter.mp hp).2.trans (mem_filter.mp hp').2.symm
   fin_cases k <;> simp [other, side] at he hh <;> grind
 
+/-- At most `4 d |E|` plaquettes have a side in `E`. -/
 theorem card_incident_le (E : Finset (Link d L)) : #(incident E) ≤ #E * (4 * d) := by
   have h : incident E = E.biUnion fun e ↦
       univ.biUnion fun k : Fin 4 ↦ univ.filter fun p : Plaquette d L ↦ side p k = e := by
@@ -80,12 +104,17 @@ theorem card_incident_le (E : Finset (Link d L)) : #(incident E) ≤ #E * (4 * d
   simpa using card_biUnion_le_card_mul univ
     (fun k ↦ univ.filter fun p : Plaquette d L ↦ side p k = e) d (fun k _ ↦ card_side_le e k)
 
+/-- If the occupied links of `m` and `n` are disjoint, then `n` vanishes on the plaquettes
+incident to the occupied links of `m`. -/
 theorem zero_of_disjoint {m n : Occupations d L}
     (h : Disjoint (occupiedLinks m) (occupiedLinks n)) {p : Plaquette d L}
     (hp : p ∈ incident (occupiedLinks m)) (b : Bool) : n (p, b) = 0 := by
   obtain ⟨k, hk⟩ := mem_incident.mp hp
   exact by_contra fun hn ↦ disjoint_left.mp h hk (side_mem_occupiedLinks hn k)
 
+/-- Let the occupied links of the `m_i`, `i ∈ s`, be pairwise disjoint. Then `n` agrees with
+`∑ m_i` on the plaquettes incident to the occupied links of the sum if and only if it agrees with
+every `m_i` on those incident to the occupied links of `m_i`. -/
 theorem prescribed_sum_iff {ι : Type*} {s : Finset ι} {m : ι → Occupations d L}
     (h : (s : Set ι).PairwiseDisjoint (fun i ↦ occupiedLinks (m i))) (n : Occupations d L) :
     Prescribed (incident (occupiedLinks (∑ i ∈ s, m i))) (∑ i ∈ s, m i) n ↔
@@ -117,6 +146,8 @@ theorem traceProduct_congr {m : Occupations d L} {R R' : Finset (Link d L)}
   have h2 (k) := hW _ (inr_mem_disjSum.mpr (he k))
   simp only [splitTrace_eq, forwardField, hR _ (he _), h1, h2]
 
+/-- For `R` contained in the occupied links of `m`, the integrand of `splitWeight N R m` depends
+only on the two fields on the occupied links. -/
 theorem selectedProduct_congr {m : Occupations d L} {R : Finset (Link d L)}
     (hR : R ⊆ occupiedLinks m) {W W' : Fields N d L}
     (hW : ∀ e ∈ (occupiedLinks m).disjSum (occupiedLinks m), W e = W' e) :
@@ -133,10 +164,13 @@ private theorem kernelProduct_add {m n : Occupations d L} {R : Finset (Link d L)
     simp only [Pi.add_apply, zero_of_disjoint hd hq q.2, add_zero]
   · exact fun _ hp k hk ↦ hp (mem_incident.mpr ⟨k, hR hk⟩)
 
-/-- The local activity includes the Taylor coefficient. -/
+/-- The weight of the occupation `n` with its coefficient in the Wilson expansion:
+`∏_q t^{n_q} / n_q!` times `splitWeight N R n`. -/
 def activity (N : ℕ) (t : ℝ) (R : Finset (Link d L)) (n : Occupations d L) : ℂ :=
   taylor t n * splitWeight N R n
 
+/-- The activity of the sum of two occupations with disjoint sets of occupied links is the product
+of the activities. -/
 theorem activity_add (N : ℕ) (t : ℝ) {m n : Occupations d L}
     {R T : Finset (Link d L)} (hR : R ⊆ occupiedLinks m) (hT : T ⊆ occupiedLinks n)
     (hd : Disjoint (occupiedLinks m) (occupiedLinks n)) :
@@ -180,6 +214,8 @@ theorem activity_add (N : ℕ) (t : ℝ) {m n : Occupations d L}
       (fun _ _ ↦ selectedProduct_congr hT)
   rw [activity, activity, activity, hc, Complex.ofReal_mul, he, mul_mul_mul_comm]
 
+/-- The activity of a sum of occupations with pairwise disjoint sets of occupied links is the
+product of the activities. -/
 theorem activity_sum (N : ℕ) (t : ℝ) {ι : Type*} {s : Finset ι} {m : ι → Occupations d L}
     {R : ι → Finset (Link d L)} (hR : ∀ i, R i ⊆ occupiedLinks (m i))
     (h : (s : Set ι).PairwiseDisjoint (fun i ↦ occupiedLinks (m i))) :
@@ -195,8 +231,10 @@ theorem activity_sum (N : ℕ) (t : ℝ) {ι : Type*} {s : Finset ι} {m : ι �
     · rw [occupiedLinks_sum, disjoint_biUnion_right]
       exact fun j hj ↦ h.2 j hj (fun he ↦ hi (he ▸ hj))
 
-/-- Insert an isolated configuration accepted by the chosen Wilson series.
-Re-index the remaining occupations by translating by `m`. -/
+/-- **Insertion of an isolated configuration.** Let `R` be a set of occupied links of `m`, and let
+the factor of the series satisfy `a(m + n) = a(n)`. The terms of the occupations `n` that agree
+with `m` on the plaquettes incident to its occupied links sum to `activity N t R m` times the
+partition function with these plaquettes omitted. -/
 theorem WilsonSeries.hasSum_isolated {t : ℝ} (A : WilsonSeries N d L t)
     (m : Occupations d L) {R : Finset (Link d L)} (hR : R ⊆ occupiedLinks m)
     (hA : ∀ n, A.factor (m + n) = A.factor n) :

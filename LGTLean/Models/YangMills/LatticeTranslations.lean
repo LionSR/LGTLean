@@ -9,11 +9,28 @@ import LGTLean.Net.GappedLimitState
 import LGTLean.Reduction.LocalLimits
 
 /-!
-# Spatial translations of the vacuum representation
+# The translations in the vacuum representation of the infinite lattice
 
-Finite-volume ground states may transform by phases. Remove the phase before passing
-to the limit. Then the translation on the Hilbert space of the infinite lattice acts
-on every local vector by translating its observable.
+On the links of `ℤ^D` the local operators are those of finite support on the square-summable
+functions of the labels of the links. At uniform strong coupling the ground states of finite
+lattices define a state on them, whose GNS representation is a Hilbert space with the dense set of
+vectors `X Ω` (`localVacuumVector`), `X` a local operator and `Ω` the vacuum.
+
+Consider finite lattices embedded in `ℤ^D`, with ground states `Ω_i` and permutations `σ_i` of their
+links that agree with the translation by `z` on every link of `ℤ^D` for large `i`, and let `Ω_i` be
+multiplied by a phase `λ_i` under `σ_i`. Then there is a unitary operator `U` on the vacuum
+representation with `U (X Ω) = (τ_z X) Ω`, where `τ_z X` is the translated operator. If vectors
+`y_i` of the finite lattices converge locally to `x`, then the translated vectors, with the phase
+`λ_i` removed, converge locally to `U x`.
+
+## Main definitions
+
+* `LGT.YangMills.localShift`: the translation `τ_z` of local operators.
+* `LGT.YangMills.normalizedRelabel`: a permutation of the links with a phase removed.
+
+## Main results
+
+* `LGT.YangMills.IsLinkBasis.exists_vacuumTranslation`: the unitary translation.
 -/
 
 open Filter ManyBody MeasureTheory Topology
@@ -33,7 +50,7 @@ private def moveLocal (σ : Equiv.Perm (IntLink D)) (X : localOperators D κ) :
   obtain ⟨B, hB⟩ := mem_localOperators.1 X.property
   exact ⟨_, relabelOperator_mem σ hB⟩
 
-/-- Translation of an operator of finite support. -/
+/-- The translation by `z ∈ ℤ^D` of the local operators on the links, as a linear equivalence. -/
 def localShift (z : Fin D → ℤ) : localOperators D κ ≃ₗ[ℂ] localOperators D κ where
   toFun := moveLocal (linkShift z)
   invFun := moveLocal (linkShift z).symm
@@ -59,6 +76,7 @@ def localShift (z : Fin D → ℤ) : localOperators D κ ≃ₗ[ℂ] localOperat
 theorem localShift_apply (z : Fin D → ℤ) (X : localOperators D κ) :
     (localShift z X).val = relabelOperator (linkShift z) X.val := rfl
 
+/-- The translations of local operators form a representation of `ℤ^D`. -/
 theorem localShift_add (z w : Fin D → ℤ) (X : localOperators D κ) :
     localShift (z + w) X = localShift z (localShift w X) := by
   have he : linkShift (z + w) = (linkShift w).trans (linkShift z) := by
@@ -68,7 +86,7 @@ theorem localShift_add (z w : Fin D → ℤ) (X : localOperators D κ) :
   apply Subtype.ext
   rw [localShift_apply, he, relabelOperator_trans, localShift_apply, localShift_apply]
 
-/-- Remove the phase of a finite-volume shift on the ground state. -/
+/-- The isometry given by a permutation `σ` of the links, multiplied by the inverse of a phase. -/
 def normalizedRelabel (V : Type*) {E : Type*} (σ : Equiv.Perm E) {phase : ℂ} (hlam : ‖phase‖ = 1) :
     ℓ²((V → Unit) × (E → κ), ℂ) →ₗᵢ[ℂ] ℓ²((V → Unit) × (E → κ), ℂ) where
   toLinearMap := phase⁻¹ • (latticeRelabel V σ).toLinearMap
@@ -76,6 +94,8 @@ def normalizedRelabel (V : Type*) {E : Type*} (σ : Equiv.Perm E) {phase : ℂ} 
     change ‖phase⁻¹ • latticeRelabel V σ x‖ = ‖x‖
     rw [norm_smul, norm_inv, hlam, inv_one, one_mul, LinearIsometry.norm_map]
 
+/-- If the permutation `σ` of the links maps `x` to the phase times `y`, then the normalized
+isometry maps `x` to `y`. -/
 theorem normalizedRelabel_apply {V E : Type*} {σ : Equiv.Perm E} {phase : ℂ} (hlam : ‖phase‖ = 1)
     {x y : ℓ²((V → Unit) × (E → κ), ℂ)} (hxy : latticeRelabel V σ x = phase • y) :
     normalizedRelabel V σ hlam x = y := by
@@ -89,14 +109,17 @@ variable {G : Type*} [Group G] {n : Type*} [Fintype n] [DecidableEq n] {D₀ : G
   {b : Module.Basis κ ℂ (Space D₀)} {ev : κ → ℝ} {o : κ} {c a ρ : ℝ} {β : ℂ}
   (hb : IsLinkBasis μ hD hU T b ev o c) (hs : IsUniformStrongCoupling (Fintype.card n) D c a β ρ)
 
-/-- The local vectors have dense range in the vacuum representation. -/
+/-- The vectors `X Ω`, for the local operators `X`, are dense in the vacuum representation. -/
 theorem IsLinkBasis.denseRange_localVacuumVector : DenseRange (hb.localVacuumVector hs) := by
   refine (dense_gnsVector_local (hb.infiniteVolumeFunctional hs)).mono ?_
   rintro _ ⟨X, hX, rfl⟩
   exact ⟨⟨X.val, mem_localOperators.2 hX⟩, rfl⟩
 
-/-- A shift that agrees locally with permutations of the finite lattices is implemented
-by a unitary in the vacuum representation. The same unitary transports local limits. -/
+/-- **The translation in the vacuum representation.** Let vectors `Ω_i` of finite lattices embedded
+in `ℤ^D` satisfy `‖X Ω_i‖ → ‖X Ω‖` for all local `X`, and let permutations `σ_i` of their links
+multiply `Ω_i` by phases and agree with the translation by `z` on every link of `ℤ^D` for large `i`.
+Then there is a unitary `U` with `U (X Ω) = (τ_z X) Ω`, and it maps the local limit of vectors `y_i`
+to the local limit of the vectors translated by `σ_i`, with the phase removed. -/
 theorem IsLinkBasis.exists_vacuumTranslation {I : Type*} {l : Filter I} [l.NeBot]
     {V E : I → Type*} {η : ∀ i, E i ↪ IntLink D}
     {Ω : ∀ i, ℓ²((V i → Unit) × (E i → κ), ℂ)}

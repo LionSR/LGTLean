@@ -27,8 +27,6 @@ with `C` and `ρ` depending on `w` only (`exists_forall_norm_condProj_le`).
 This holds at every coupling: for the Boltzmann factor `w = exp(β Re χ)` the constant `ρ` tends to
 one as `β` grows, and is less than one for every `β`. For two rectangles of plaquettes, `N + 1` is
 the number of plaquettes of the overlap (`LGTLean/Gauge/PlanarChart.lean`).
-
-This file mentions no gauge theory and belongs in QICLean.
 -/
 
 open Finset Matrix

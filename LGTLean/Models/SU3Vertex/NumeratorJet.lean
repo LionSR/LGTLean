@@ -7,11 +7,29 @@ Authors: LGTLean contributors
 import LGTLean.Models.SU3Vertex.FallingPowers
 
 /-!
-# Degree twelve for the numerator of the seventh Casimir
+# The numerator of the two annihilators has degree twelve in the exponents
 
-Each denominator-cleared annihilation costs at most two degrees in the labels.
-The estimate charges one degree for a derivative and one for the linear number
-factor, or two for a trace. It does not grow with the irrep labels.
+## Setting
+
+For seven exponents `u : Fin 7 → ℕ` let `m(u)` (`bareKet s u`) be the product of powers of the
+pairings `N_{01}, N_{12}, N_{20}, N_{10}, N_{21}, N_{02}` and of the determinant of species `s`, in
+the Fock space of the trivalent `SU(3)` vertex. The polynomial `ketNumerator s u` is `T_A T_B m(u)`
+with the denominators cleared. Each of the six annihilators in it is a derivative times a number of
+degree one in `u`, minus a boson times the operator `trace I`, which has two derivatives.
+
+Let `E = evalChain s r` be the evaluation at the point at which the bosons of species `s` form the
+identity matrix, `N_{01}` has the value `r`, the other pairings of different legs have the value
+one, and the traces `N_{II}` vanish.
+
+## Main results
+
+`HasJet E v d x` says that `E (∂_l x(u)) = v(u) P_l(u)` with polynomials `P_l` with rational
+coefficients of degree at most `d + |l|`, for all lists `l` of variables.
+
+* `LGT.SU3Vertex.jet_bareKet`: `HasJet E v 0 m` with `v(u) = r^{u₀}`, for rational `r ≠ 0`.
+* `LGT.SU3Vertex.HasJet.removeDet`: a determinant of three annihilators adds at most six to `d`,
+  two for each.
+* `LGT.SU3Vertex.jet_ketNumerator`: `HasJet E v 12 (ketNumerator s)`.
 -/
 
 open MvPolynomial
@@ -23,15 +41,19 @@ namespace LGT.SU3Vertex
 
 variable {s : Bool} {r : ℚ}
 
+/-- The pairings `N_{IJ}` have rational coefficients. -/
 theorem pair_mem_ratPoly (I J : Fin 3) : pair false I J ∈ ratPoly :=
   sum_mem fun _ _ ↦ mul_mem (X_mem_ratPoly _) (X_mem_ratPoly _)
 
+/-- The determinants of the bosons of one species have rational coefficients. -/
 theorem triple_mem_ratPoly (s : Bool) : triple s ∈ ratPoly := by
   refine sum_mem fun _ _ ↦ ?_
   rw [smul_eq_C_mul, map_intCast]
   exact mul_mem (intCast_mem _ _) (mul_mem (X_mem_ratPoly _)
     (mul_mem (X_mem_ratPoly _) (X_mem_ratPoly _)))
 
+/-- For rational `r ≠ 0`, the value of `∂_l m(u)` at the point is `r^{u₀}` times a polynomial in
+`u` with rational coefficients of degree at most `|l|`. -/
 theorem jet_bareKet (s : Bool) (hr : r ≠ 0) :
     HasJet (evalChain s r) (fun u ↦ (r : ℂ) ^ u 0) 0 (bareKet s) := by
   have hp (I J : Fin 3) (h : I ≠ J) : evalChain s r (pair false I J) ≠ 0 := by
@@ -56,6 +78,8 @@ theorem jet_bareKet (s : Bool) (hr : r ≠ 0) :
   rw [he]
   simpa [evalChain_pair, ht] using h0
 
+/-- A fixed polynomial with rational coefficients has the property `HasJet` with degree zero and
+factor one. -/
 theorem jet_constant {p : Fock} (hp : p ∈ ratPoly) (s : Bool) (r : ℚ) :
     HasJet (evalChain s r) (fun _ ↦ 1) 0 (fun _ ↦ p) := by
   intro l
@@ -71,11 +95,14 @@ namespace HasJet
 
 variable {x : KetPowers → Fock} {v : KetPowers → ℂ} {d : ℕ}
 
+/-- The operator `trace I`, a sum of second derivatives, adds two to the degree. -/
 theorem trace (hx : HasJet (evalChain s r) v d x) (I : Fin 3) :
     HasJet (evalChain s r) v (d + 2) (fun u ↦ SU3Vertex.trace I (x u)) := by
   simp only [SU3Vertex.trace, LinearMap.sum_apply, LinearMap.comp_apply, Derivation.coeFn_coe]
   exact HasJet.sum _ fun c ↦ (hx.deriv (true, I, c)).deriv (false, I, c)
 
+/-- An annihilator with cleared denominator `z(u)`, of degree one in `u`, adds two to the
+degree. -/
 theorem remove (hx : HasJet (evalChain s r) v d x) (b : Bool) (I c : Fin 3)
     {z : KetPowers → ℂ} (hz : HasParam (fun _ ↦ 1) 1 z) :
     HasJet (evalChain s r) v (d + 2) (fun u ↦ removeBoson b I c (z u) (x u)) := by
@@ -85,6 +112,8 @@ theorem remove (hx : HasJet (evalChain s r) v d x) (b : Bool) (I c : Fin 3)
   simp only [one_mul, zero_add] at ht
   exact h.sub ht
 
+/-- A determinant of three annihilators with cleared denominators of degree one in `u` adds six to
+the degree. -/
 theorem removeDet (hx : HasJet (evalChain s r) v d x) (b : Bool)
     {z : KetPowers → Fin 3 → ℂ} (hz : ∀ I, HasParam (fun _ ↦ 1) 1 (fun u ↦ z u I)) :
     HasJet (evalChain s r) v (d + 6) (fun u ↦ removeTriple b (z u) (x u)) := by
@@ -95,6 +124,8 @@ theorem removeDet (hx : HasJet (evalChain s r) v d x) (b : Bool)
 
 end HasJet
 
+/-- **Degree twelve.** For rational `r ≠ 0`, the value of `∂_l (ketNumerator s u)` at the point is
+`r^{u₀}` times a polynomial in `u` with rational coefficients of degree at most `12 + |l|`. -/
 theorem jet_ketNumerator (s : Bool) (hr : r ≠ 0) :
     HasJet (evalChain s r) (fun u ↦ (r : ℂ) ^ u 0) 12 (ketNumerator s) := by
   have h := (jet_bareKet s hr).removeDet true

@@ -7,11 +7,22 @@ import LGTLean.Reduction.EigenvalueMatching
 import LGTLean.Reduction.SilentBand
 
 /-!
-# Comparing the energies of an isolated band with a finite matrix
+# Comparing the energies of an isolated band with the eigenvalues of a finite matrix
 
-A uniform bound on the row sums of the absolute errors of a Hermitian
-matrix suffices to approximate every level of an isolated band, including
-multiplicities. A scalar shift of the band may be separated off first.
+Let `H = d + T` act on an orthonormal family `Φ` of `ℓ²(X)` by a Hermitian matrix `t`. If `B` is a
+Hermitian matrix with `∑_j ‖(t - e - B) i j‖ ≤ η` for every `i`, then the span of `Φ` has an
+orthonormal basis of eigenvectors of `H` with the eigenvalues `τ i` such that
+
+    |τ i - e - λ i| ≤ η,
+
+where `λ i` is any enumeration of the eigenvalues of `B` with multiplicity. In particular this holds
+for the band of an operator with `LGT.PatternGap.IsIsolatedBand`
+(`LGTLean/Reduction/SilentBand.lean`).
+
+## Main results
+
+* `LGT.YangMills.exists_eigenstates`, `LGT.YangMills.exists_matching_eigenstates`.
+* `LGT.PatternGap.IsIsolatedBand.exists_matching_states`.
 -/
 
 open Matrix ManyBody LGT.FluxTail LGT.PatternGap
@@ -77,9 +88,11 @@ variable {X I : Type*} [Fintype I] [DecidableEq I] {m : ℕ} {F : Submodule ℂ 
     {d : X → ℝ} {T : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)} {Ψ : Fin (m + 1) → ℓ²(X, ℂ)}
     {E : Fin (m + 1) → ℝ} {Φ : I → ℓ²(X, ℂ)} {t : Matrix I I ℂ} {γ : ℝ}
 
-/-- Matching in an orthonormal family on which the Hamiltonian acts
-by a Hermitian matrix. One may prescribe any enumeration of the comparison
-spectrum, including multiplicity. -/
+/-- Let `d + T` act on the orthonormal family `Φ` by the Hermitian matrix `t`, and let `B` be a
+Hermitian matrix with the eigenvalues `lam i`, listed with multiplicity in any order. If the sums of
+the absolute values of the entries in the rows of `t - e - B` are at most `η`, the span of `Φ` has
+an orthonormal basis of eigenvectors of `d + T` whose eigenvalues `τ i` satisfy
+`|τ i - e - lam i| ≤ η`. -/
 theorem exists_matching_eigenstates
     (hΦ : Orthonormal ℂ Φ)
     (hHΦ : ∀ j x, (d x : ℂ) * Φ j x + T (Φ j) x = ∑ i, t i j * Φ i x)
@@ -106,7 +119,9 @@ theorem exists_matching_eigenstates
     (τ := fun i ↦ τ i + e) he
   exact ⟨φ, fun i ↦ τ i + e, hφ, hspan, hE, fun i ↦ by rw [add_sub_cancel_right]; exact hτ i⟩
 
-/-- Comparison with a finite effective Hamiltonian including multiplicities. -/
+/-- If `t` is the matrix of an isolated band and the row sums of `|t - e - B|` are at most `η`, with
+`B` Hermitian, the band has an orthonormal eigenbasis whose eigenvalues differ from `e` plus the
+eigenvalues of `B`, counted with multiplicity, by at most `η`. -/
 theorem _root_.LGT.PatternGap.IsIsolatedBand.exists_matching_states
     (h : PatternGap.IsIsolatedBand F d T Ψ E Φ t γ) {e η : ℝ} {B : Matrix I I ℂ}
     (hB : B.IsHermitian) (hη : 0 ≤ η)

@@ -10,10 +10,10 @@ import LGTLean.Examples.Z2Square.TrivialPhase
 /-!
 # Exchange of the two fields of the toric code
 
-`H(κ, b, J, h) = κ Σ_e (1 - X_e) - b Σ_p W_p - J Σ_v A_v - h Σ_e Z_e` on the space of all states of
-the links of the `L × L` torus (`LGT.Z2.twoFieldHamiltonian`). The Hadamard matrix at every link
-exchanges `X_e` and `Z_e`, and the map from the links to the links of the dual lattice exchanges the
-plaquettes and the vertices.
+`H(κ, b, J, h) = κ Σ_e (1 - X_e) - b Σ_p W_p - J Σ_v A_v - h Σ_e Z_e` on the space of all states
+of the links of the `L × L` torus (`LGT.Z2.twoFieldHamiltonian`). The Hadamard matrix at every
+link exchanges `X_e` and `Z_e`, and the map from the links to the links of the dual lattice
+exchanges the plaquettes and the vertices.
 
 * `LGT.Z2.dualEquiv` — both together, a linear equivalence `D` of the space of states;
   `LGT.Z2.sum_norm_sq_dualEquiv`: it preserves the norm of the wave functions, so it is unitary.
@@ -29,9 +29,13 @@ plaquettes and the vertices.
 The second axis has no gauge theory in it: for `κ = 0`, `h ≠ 0` the fluxes are conserved and the
 charges move.
 
-**The duality is not new.** The symmetry of the phase diagram is known: arXiv:0804.3175 maps the
-toric code in two fields to a classical model that is self-dual for all couplings (lines 262–269).
-Here it is a statement about the operators on every finite torus.
+For the symmetry of the phase diagram see also arXiv:0804.3175, which maps the toric code in two
+fields to a classical model that is self-dual for all couplings (lines 262–269). Here it is a
+statement about the operators on every finite torus.
+
+## Main definitions
+
+* `LGT.Z2.crossingLink`, `LGT.Z2.dualFunEquiv`, `LGT.Z2.dualEquiv`.
 -/
 
 open Finset Matrix
@@ -84,9 +88,10 @@ theorem image_plaquetteSet (v : ZMod L × ZMod L) :
     (by change ((x, y + 1 - 1), true) = _; rw [add_sub_cancel_right]) rfl
 
 variable (L) in
-/-- The vertices become plaquettes. -/
+/-- The vertex `v` becomes the plaquette with the corner `v - (1, 1)` of the dual lattice. -/
 def shiftedVertex : (ZMod L × ZMod L) ≃ (ZMod L × ZMod L) := Equiv.subRight (1, 1)
 
+/-- The links at a vertex are mapped to those of a plaquette of the dual lattice. -/
 theorem image_starSet (v : ZMod L × ZMod L) :
     (starSet L v).image (crossingLink L) = plaquetteSet L (shiftedVertex L v) := by
   obtain ⟨x, y⟩ := v
@@ -122,6 +127,8 @@ variable (L) in
 /-- **The exchange of `X` and `Z`** with the map to the dual lattice, on the states. -/
 def dualEquiv : 𝓗 ≃ₗ[ℂ] 𝓗 := (linkEquiv L).trans ((dualFunEquiv L).trans (linkEquiv L).symm)
 
+/-- The equivalence `dualEquiv` on the wave functions is multiplication by the matrix of the
+Hadamard transform at every link, combined with the map to the dual lattice. -/
 theorem linkEquiv_dualEquiv (φ : 𝓗) :
     linkEquiv L (dualEquiv L φ) =
       (QubitField.dualMatrix (crossingLink L)).map ((↑) : ℝ → ℂ) *ᵥ linkEquiv L φ :=
@@ -178,6 +185,7 @@ theorem twoFieldHamiltonian_dualEquiv_iff (κ b J h : ℝ) (φ : 𝓗) (μ : ℂ
 
 /-! ### The two phases under the exchange -/
 
+/-- Topological order at `(κ, b, J, h)` implies topological order at `(h, J, b, κ)`. -/
 theorem HasTwoFieldOrder.dual {κ b J h : ℝ} (H : HasTwoFieldOrder κ b J h) :
     HasTwoFieldOrder h J b κ := by
   obtain ⟨C, c, g, hc, hg, L₀, H⟩ := H
@@ -205,6 +213,7 @@ exchange of the two couplings. -/
 theorem hasTwoFieldOrder_dual_iff {κ b J h : ℝ} :
     HasTwoFieldOrder h J b κ ↔ HasTwoFieldOrder κ b J h := ⟨.dual, .dual⟩
 
+/-- One ground state with a gap `g` at `(κ, b, J, h)` implies the same at `(h, J, b, κ)`. -/
 theorem HasUniqueGap.dual {κ b J h g : ℝ} (H : HasUniqueGap κ b J h g) :
     HasUniqueGap h J b κ g := by
   intro L _

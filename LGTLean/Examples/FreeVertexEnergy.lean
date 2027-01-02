@@ -18,7 +18,7 @@ vertices of `A` only if it consists of two links with a common vertex of `B`. So
 
 `Φ(ν) = Φ(0) + ∑_x ν_x (Φ(1_x) - Φ(0)) + W τ⁴ ∑_{z ∈ B} n_z (n_z - 1) / 2`
 
-(`LGT.YangMills.MatterSites.IsFreeModel.fillingEnergy_eq`), if all hopping amplitudes have the
+(`LGT.YangMills.MatterSites.fillingEnergy_eq`), if all hopping amplitudes have the
 modulus `τ`, where `n_z` is the number of the links from `z` to full vertices and `W` the repulsion
 of `LGTLean/Examples/FreeVertexPairs.lean`.
 -/

@@ -7,13 +7,20 @@ import LGTLean.Net.Crossing.OrbitFidelity
 import QICLean.Channel.Schmidt.Rank
 
 /-!
-# Expanding a vector into its rank many products
+# Writing a bipartite vector as a sum of few products
 
-Use an orthonormal basis of the column span. Parseval in each column
-preserves the total squared norm, without having to control any
-change of basis on the other side.
+Let `T ≃ A × B` be the basis of a bipartite space and `y : T → ℂ` a vector of Schmidt rank `k`,
+the rank of the matrix `y(a, b)`. Then
 
-This belongs with the finite bipartite estimates in QICLean.
+    y(a, b) = ∑ i < k, f i a * g i b,    ‖f i‖ = 1,    ∑ i < k, ‖g i‖² = ‖y‖².
+
+The `f i` form an orthonormal basis of the span of the columns, and `g i b` is the coefficient of
+the column `b`; the sum of the norms is Parseval's identity in each column. The `g i` are not
+claimed orthogonal, so this is weaker than the Schmidt decomposition.
+
+## Main results
+
+* `ManyBody.Crossing.rank_expansion`.
 -/
 
 open Matrix Finset
@@ -26,6 +33,8 @@ namespace ManyBody.Crossing
 variable {T J A B : Type*} [Fintype T] [Fintype J] [Fintype A] [Fintype B]
   {x y : T → ℂ}
 
+/-- A vector `y` on `T ≃ A × B` is a sum of `k` products `f i ⊗ g i`, where `k` is its Schmidt
+rank, the `f i` have norm one, and the squared norms of the `g i` add up to that of `y`. -/
 theorem rank_expansion (e : T ≃ A × B) (y : T → ℂ) :
     ∃ (k : ℕ) (f : Fin k → A → ℂ) (g : Fin k → B → ℂ),
       k = schmidtRank (y ∘ e.symm) ∧

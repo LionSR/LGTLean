@@ -20,7 +20,7 @@ import LGTLean.Examples.Z2Square.TopologicalOrder
   around the torus is at least `E₀ + σ L`, `σ > 0` (`LGT.Z2.HasFluxTension`), so there is no
   topological order;
 * **for `κ ≥ l |β|`**, the critical point included: with the reversed sign at one plaquette the
-  lowest energy is at most `E₀ + m` for every `m` with `m² ⌊L/2⌋ > 64 b (2 κ + 1)`
+  lowest energy is at most `E₀ + m` for every `m > 0` with `m² ⌊L/2⌋ > 64 b (2 κ + 1)`
   (`LGT.Z2.exists_frustrated_le`). So the energy of a reversed plaquette, that is of one magnetic
   excitation, closes at the critical point and vanishes at least like `L^{-1/2}` above it.
 
@@ -34,7 +34,18 @@ the infrared bound uses reflections. That there is no topological order at the c
 is `LGT.Z2.exists_topologicalOrder_iff` (`LGTLean/Examples/Z2Square/CriticalPoint.lean`). It is not
 proved that the even states have a gap for `κ > l |β|`. The identification with
 the charges of `LGT.GroupElement.HasLinearEnergyLimit` is that of
-`LGTLean/Examples/Z2Square/TopologicalOrder.lean`.
+`LGTLean/Examples/Z2Square/StaticCharges.lean`.
+
+## Main definitions
+
+* `LGT.Z2.IsLowestEnergy`, `LGT.Z2.frustratedHamiltonian`, `LGT.Z2.HasFluxTension`,
+  `LGT.Z2.HasFrustrationGap`.
+
+## Main results
+
+* `LGT.Z2.exists_sharp_phases` — the two phases.
+* `LGT.Z2.HasFluxTension.not_hasTopologicalOrder`, `LGT.Z2.hasFrustrationGap_of_criterion`,
+  `LGT.Z2.exists_frustrated_le`.
 -/
 
 open LGT.GroupElement (sgn)
@@ -106,7 +117,7 @@ theorem exists_components (κ b : ℝ) {φ : StateSpace (ZMod L × ZMod L) ((ZMo
   by_contra! h1
   exact hφ0 (by rw [show x = 0 from funext h1, map_zero])
 
-/-- Antiperiodic boundary conditions raise the lowest energy. -/
+/-- Antiperiodic boundary conditions do not lower the lowest energy. -/
 theorem exists_sectorEigenvalue_ge {κ b : ℝ} (hκ : 0 ≤ κ) (hb : 0 < b) (s : Fin 2 → ℤˣ)
     (i : (Fin 2 → ZMod L) → ℤ₂) :
     ∃ j, sectorEigenvalue (L := L) κ b s i ≤ sectorEigenvalue (L := L) κ b 1 j := by

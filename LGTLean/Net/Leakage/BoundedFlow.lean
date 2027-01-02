@@ -22,8 +22,6 @@ formula of the bounded operators `P H_k P` in the Banach algebra of bounded oper
 (`ManyBody.UnitaryFlow.formula_apply_eq`), so that the bounds of the Trotter error with nested
 commutators of `LGTLean.Net.ProductFormula.CommutatorScaling` apply.
 
-These statements mention no gauge theory and belong in QICLean.
-
 *Sources.* arXiv:2110.06942 (Tong, Albert, McClean, Preskill and Su), `main_quantum.tex`, lines
 1217–1265, for product formulas of truncated Hamiltonians; arXiv:1912.08854 (Childs, Su, Tran,
 Wiebe and Zhu), `prelim.tex`, lines 126–151, for product formulas.

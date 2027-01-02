@@ -26,8 +26,7 @@ Let `V t = e^{-itH}` be a strongly continuous unitary group on a Hilbert space, 
   `H` has a gap above a space of low states, this is a low state of `H`
   (`ManyBody.UnitaryFlow.filterVec_mem_of_gap`).
 
-For matrices these are in `LGTLean/Net/FilteredIntertwiner.lean`. The file mentions no gauge theory
-and belongs in QICLean.
+For matrices these are in `LGTLean/Net/FilteredIntertwiner.lean`.
 -/
 
 open MeasureTheory Filter Topology

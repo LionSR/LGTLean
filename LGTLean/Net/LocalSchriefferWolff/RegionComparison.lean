@@ -83,8 +83,6 @@ of the library, and, except for the equivalence, the range of `𝒟` commutes wi
   arXiv:1105.0675 (line 1823), and the two Hamiltonians are not truncated, so that this is not a
   formalization of `thm:iso`.
 
-The file states no gauge theory and belongs in QICLean.
-
 ## Main definitions
 
 * `ManyBody.LocalBlockSplitting.IsReduced`.

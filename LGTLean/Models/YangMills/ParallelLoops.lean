@@ -7,12 +7,30 @@ import LGTLean.Models.YangMills.LoopPairs
 import LGTLean.Realization.AntisymmetricFlux
 
 /-!
-# Resolving two parallel Wilson loops on a shared link
+# Two Wilson loops through a common link in the same direction
 
-A link traversed twice in the same direction carries the symmetric and antisymmetric
-parts of two flux lines. For the one-glueball problem in `mission.yaml`, the point
-is to compute the two projections without choosing bases of intertwiners.
-Interchanging the incoming indices joins the loops into a single trace.
+*Setting.* A compact group with the Lie algebra of `SU(N)` acts through its defining representation,
+and the colour matrices are normalized by `tr (T_a T_b) = δ_ab / 2`.
+The states are the square-summable functions of the labels of the links, for an eigenbasis of the
+electric energy `E²` of one link (`IsLinkBasis`), and `1` is the state without flux. The loop
+operator of a closed list of steps is the trace of the product of its link variables.
+
+Let `W` and `W'` be loop operators of `(e, s) :: l` and `(e, s) :: l'`, where the remaining steps
+`l` and `l'` avoid the link `e`. On `e` the product of two link variables is the sum of its parts in
+the antisymmetric and in the symmetric tensors of rank two, on which `E²` has the values
+`A = (N + 1) (N - 2) / N` and `A + 2`. Exchanging the two row indices on `e` joins the two loops to
+a single one, `V = tr (U_e U_l U_e U_{l'})`. Therefore
+
+* `½ (W W' 1 - V 1)` is the part of `W W' 1` with `E_e² = A`,
+* `½ (W W' 1 + V 1)` is the part with `E_e² = A + 2`.
+
+The argument does not choose bases of intertwiners.
+
+## Main results
+
+* `LGT.YangMills.IsLinkBasis.casimir_step_pair`: `E²` on a product of two link variables.
+* `LGT.YangMills.IsLinkBasis.energy_parallel_loops`: the energies of the sum and of the difference.
+* `LGT.YangMills.IsLinkBasis.cut_parallel_loops`: the projection on the antisymmetric part.
 -/
 
 open Matrix ManyBody MeasureTheory LGT.CompactGroup LGT.FluxTail LGT.PatternGap
@@ -37,7 +55,8 @@ include hb
 
 variable [Nonempty n] [DecidableEq ι']
 
-/-- The Casimir on two parallel steps interchanges their two row indices. -/
+/-- The electric energy of a link on the product of two of its variables exchanges the row indices:
+`E² (U_ij U_km) = (A + 1) U_ij U_km + U_kj U_im` with `A = (N + 1) (N - 2) / N`. -/
 theorem IsLinkBasis.casimir_step_pair (hT : IsColourBasis T)
     (hD0 : ∀ X, X ∈ lieAlgebra D ↔ X.trace = 0) (s : Bool) (i j k m : n) :
     casimir T (stepMatrix D s i j (stepMatrix D s k m (b o))) =
@@ -59,8 +78,8 @@ theorem IsLinkBasis.casimir_step_pair (hT : IsColourBasis T)
     rw [smul_comm r]
 
 omit [Nonempty n] [DecidableEq ι'] in
-/-- Passing a one-link eigenvector through the rest of the two loops leaves its
-electric eigenvalue unchanged. -/
+/-- Let `f` be an eigenfunction of `E²` of the link `e` with the eigenvalue `a`. Applying the line
+operators of two paths that avoid `e` gives a state whose energy on `e` is still `a`. -/
 theorem IsLinkBasis.energy_two_tails {e : 𝔼} {l l' : List (𝔼 × Bool)}
     (hl : e ∉ l.map Prod.fst) (hl' : e ∉ l'.map Prod.fst) (i j k m : n)
     {f : Space D} {a : ℝ} (hf : casimir T f = (a : ℂ) • f) {x : 𝔼 → κ}
@@ -74,7 +93,9 @@ theorem IsLinkBasis.energy_two_tails {e : 𝔼} {l l' : List (𝔼 × Bool)}
   exact eq_of_repr_ne_zero_of_eigen b hb.casimir_eq hf (linkKet_apply_ne_zero hz).1
 
 omit [Nonempty n] [DecidableEq ι'] in
-/-- Joining the two traces interchanges the row indices attached to the common link. -/
+/-- The loop operator of the joined path `(e, s), l, (e, t), l'` on a basis state, expanded in the
+matrix elements of the lines along `l` and `l'` and of the two variables of the link `e`, whose row
+indices are exchanged in comparison with the product of two loops. -/
 theorem IsLinkBasis.loopOperator_join {e : 𝔼} {s t : Bool} {l l' : List (𝔼 × Bool)}
     (y : 𝔼 → κ) :
     hb.loopOperator (((e, s) :: l) ++ ((e, t) :: l')) (ketL2 y) =
@@ -94,8 +115,9 @@ theorem IsLinkBasis.loopOperator_join {e : 𝔼} {s t : Bool} {l l' : List (𝔼
     Finset.sum_congr rfl fun m _ ↦ ?_
   exact hb.two_steps_linkKet (e := e) (s := s) (t := t) (l := l) (l' := l') y i j k k m i
 
-/-- At each configuration the symmetric and antisymmetric sums have the
-two Casimir eigenvalues. The zero vector is allowed in either channel. -/
+/-- With `w = W W' 1` and the joined loop `v = V 1`, the state `w - v` has the electric energy
+`A = (N + 1) (N - 2) / N` on the common link and `w + v` has the energy `A + 2`. Either state may
+vanish. -/
 theorem IsLinkBasis.energy_parallel_loops (hT : IsColourBasis T)
     (hD0 : ∀ X, X ∈ lieAlgebra D ↔ X.trace = 0) {e : 𝔼} {s : Bool} {l l' : List (𝔼 × Bool)}
     (hl : e ∉ l.map Prod.fst) (hl' : e ∉ l'.map Prod.fst)
@@ -127,8 +149,8 @@ theorem IsLinkBasis.energy_parallel_loops (hT : IsColourBasis T)
     push_cast
     module
 
-/-- Projection on the antisymmetric flux at a link traversed twice in the
-same direction. The result is one half of the difference of the two contractions. -/
+/-- The projection of `W W' 1` on the energy `A = (N + 1) (N - 2) / N` of the common link, the
+antisymmetric part, is `½ (W W' 1 - V 1)`, where `V` is the joined loop. -/
 theorem IsLinkBasis.cut_parallel_loops (hT : IsColourBasis T)
     (hD0 : ∀ X, X ∈ lieAlgebra D ↔ X.trace = 0) {e : 𝔼} {s : Bool} {l l' : List (𝔼 × Bool)}
     (hl : e ∉ l.map Prod.fst) (hl' : e ∉ l'.map Prod.fst) :

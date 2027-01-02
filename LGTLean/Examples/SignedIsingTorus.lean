@@ -23,8 +23,6 @@ of vertices and links of `ℤ²` in the square `|x_μ| ≤ r`, and `F_S B_Q` the
 *Proof.* The couplings outside of the box are switched off (`LGT.Ising.exists_change_le`,
 `LGT.Ising.groundMean_extendMatrix`). In the box the signs with given products around the plaquettes
 are unique up to a change of the signs of the spins (`LGT.Ising.exists_boxPotential`).
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open Finset Matrix ManyBody

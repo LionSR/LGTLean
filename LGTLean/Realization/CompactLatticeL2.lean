@@ -60,9 +60,6 @@ left and right actions (lines 103–110), the gauge transformation `gaugetr` and
 (lines 356–370). The source states the bases on one link and does not discuss convergence; the
 statements on `L²(G^E)` are not stated there.
 
-The statements on fixed vectors of unitary representations mention no gauge theory and move to
-QICLean with the Peter–Weyl theorem.
-
 ## Main definitions
 
 * `LGT.CompactGroup.gaugeL2` — the unitary representation of the gauge group on `L²(G^E)`.

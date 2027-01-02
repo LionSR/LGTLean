@@ -23,10 +23,8 @@ with the filter `f`, `∫ f = 1`, and `X_F(Γ) = e^{iφ C_Γ} e^{-iφ (C_Γ + K_
   are operators on the supports of the terms of `F`, however large `Γ` is. Only the terms that
   change the charge of `Γ` contribute.
 * `LGT.ChargeEnds.endOp_congr`: they depend only on the part of `Γ` in these supports.
-* `LGT.ChargeEnds.intertwine_endOp`: a symmetry of the Hamiltonian maps them to those of the moved
-  sets.
-
-The file mentions no gauge theory and belongs in QICLean.
+* `LGT.ChargeEnds.IsChargeSymmetry.intertwine_endOp`: a symmetry of the Hamiltonian maps them to
+  those of the moved sets.
 -/
 
 open Filter ManyBody MeasureTheory SpectralFilter Topology

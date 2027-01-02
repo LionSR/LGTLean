@@ -13,8 +13,9 @@ import Mathlib.Tactic.NoncommRing
 
 Let `L₁, L₂, L₃` be symmetric operators on a finite-dimensional complex inner product space with
 `[L₁, L₂] = i L₃` and its cyclic permutations. An eigenvalue of `L² = ∑ L_a²` is zero or at least
-`3/4` (`LGT.QuantumLinkSU2.casimir_eq_zero_or_le`): the spin is zero or at least one half. The proof
-uses two steps down from a vector of highest weight and no classification of the representations.
+`3/4` (`LGT.QuantumLinkSU2.IsAngularMomentum.casimir_eq_zero_or_le`): the spin is zero or at least
+one half. The proof uses two steps down from a vector of highest weight and no classification of the
+representations.
 -/
 
 open scoped InnerProductSpace

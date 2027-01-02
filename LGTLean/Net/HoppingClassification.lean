@@ -8,12 +8,33 @@ import LGTLean.Net.HoppingMiddle
 import Mathlib.Combinatorics.SimpleGraph.Coloring.Constructions
 
 /-!
-# Classification of simultaneous particle-number-preserving real hopping
+# The Lie algebra of hopping on a connected graph
 
-For connected simple graphs on at least four sites, see `full_iff` for the
-criterion and `classification` for all four alternatives. The generators are
-exactly those of HoppingGraph. This addresses the graph-dependence question
-in arXiv:2309.15547v4 (Quantum.tex line 267). Move to QICLean with HoppingGraph.
+Let `G` be a simple graph on a finite set `V`. For an edge `{i, j}` let
+`T_{ij} = σ⁺_i σ⁻_j - σ⁻_i σ⁺_j` be the real antisymmetric hopping matrix on the occupation
+configurations, the subsets of `V`. These matrices generate the real Lie algebra
+`ManyBody.Hopping.algebra G`, which acts on all particle numbers simultaneously and is contained in
+the algebra `ManyBody.numberLie V` of all real antisymmetric matrices that conserve the particle
+number.
+
+For a connected graph with at least four vertices, equality holds if and only if `G` contains an odd
+cycle and a vertex with at least three neighbours. The remaining cases are
+
+* a path: the algebra is `so(V)`, acting on the exterior powers of `ℝ^V`;
+* a cycle: it is `so(V) × so(V)`, acting on the odd and on the even exterior powers;
+* a bipartite graph with a vertex of degree at least three: the blocks for `k` and `|V| - k`
+  particles are related by a signed particle–hole transformation, which for `2 k = |V|` is a
+  condition on the block itself, and the only further condition is that a trace vanishes at half
+  filling.
+
+A path or a cycle is described by an order of its vertices, `ManyBody.Hopping.Layout G`, which is
+`Closed` for a cycle. This addresses the graph-dependence question in arXiv:2309.15547v4
+(Quantum.tex line 267).
+
+## Main results
+
+* `ManyBody.Hopping.full_iff`: the criterion for the full algebra.
+* `ManyBody.Hopping.classification`: the four cases.
 -/
 
 attribute [local instance 100] LieRing.ofAssociativeRing
@@ -29,7 +50,7 @@ variable {V : Type*} [Fintype V] [DecidableEq V]
 variable {G : SimpleGraph V} {i j k l : V}
 
 omit [Fintype V] [DecidableEq V] in
-/-- A shortest odd closed walk is a simple cycle. -/
+/-- A graph has a cycle of odd length if and only if it is not bipartite. -/
 theorem odd_cycle_iff :
     (∃ (x : V) (w : G.Walk x x), w.IsCycle ∧ Odd w.length) ↔ ¬G.IsBipartite := by
   classical
@@ -69,6 +90,8 @@ theorem odd_cycle_iff :
   · exact hab
   · exact (sep (by lia) (by lia) (by lia) h.symm).elim
 
+/-- If `S` and `T` have the same number of elements, the elementary antisymmetric matrix of the
+configurations `S` and `T` conserves the particle number. -/
 theorem plane_number {S T : Finset V} (h : S.card = T.card) : plane S T ∈ numberLie V := by
   refine ⟨?_, fun U W hne ↦ ?_⟩
   · ext U W
@@ -99,8 +122,8 @@ private theorem wedge_zero (p : Layout G) (A : Matrix V V ℝ)
   have := Finset.ext_iff.mp e j
   grind
 
-/-- Neither a path nor a cycle can rotate configurations that differ
-at four sites by an elementary Lie generator. -/
+/-- If the vertices of `G` can be ordered as a path or a cycle and there are at least four, the
+hopping matrices do not generate all antisymmetric matrices that conserve the particle number. -/
 theorem Layout.not_full (p : Layout G) (hn : 4 ≤ Fintype.card V) :
     algebra G ≠ numberLie V := by
   obtain ⟨i, j, k, l, hij, hik, hil, hjk, hjl, hkl⟩ := four_sites hn
@@ -116,8 +139,8 @@ theorem Layout.not_full (p : Layout G) (hn : 4 ≤ Fintype.card V) :
     grind
   simp [Layout.parity, byWeight, wedge_zero p _ hij hik hil hjk hjl, plane_apply, ne] at t
 
-/-- The first and penultimate weights cannot be independently controlled
-on any bipartite graph. -/
+/-- For a bipartite graph with at least four vertices, the hopping matrices do not generate all
+antisymmetric matrices that conserve the particle number. -/
 theorem not_full_of_bipartite (hn : 4 ≤ Fintype.card V) (h : G.IsBipartite) :
     algebra G ≠ numberLie V := by
   obtain ⟨i, j, _, _, hij, -⟩ := four_sites hn
@@ -132,8 +155,10 @@ theorem not_full_of_bipartite (hn : 4 ≤ Fintype.card V) (h : G.IsBipartite) :
     lia
   simp [plane_apply, ne, hij, phase_ne_zero] at t
 
-/-- **Full simultaneous Lie control iff the graph contains an odd cycle
-and has a vertex with at least three neighbours.** -/
+/-- **Criterion for the full algebra.** For a connected graph with at least four vertices, the
+hopping matrices on the edges generate all real antisymmetric matrices that conserve the particle
+number if and only if the graph has a cycle of odd length and a vertex with at least three
+neighbours. -/
 theorem full_iff (hG : G.Connected) (hn : 4 ≤ Fintype.card V) :
     algebra G = numberLie V ↔
       (∃ (x : V) (w : G.Walk x x), w.IsCycle ∧ Odd w.length) ∧ Branching G := by
@@ -145,8 +170,8 @@ theorem full_iff (hG : G.Connected) (hn : 4 ≤ Fintype.card V) :
   exact p.not_full hn h
 
 omit [DecidableEq V] in
-/-- The square of signed complement does not depend on the chosen proper
-two-colouring when the number of sites is even. -/
+/-- For a connected graph with an even number of vertices, the product over the vertices of the
+signs of a proper two-colouring is the same for all proper two-colourings. -/
 theorem phase_independent (hG : G.Connected) (hn : Even (Fintype.card V))
     {f g : V → Bool} (hf : ∀ ⦃i j⦄, G.Adj i j → f i ≠ f j)
     (hg : ∀ ⦃i j⦄, G.Adj i j → g i ≠ g j) :
@@ -167,11 +192,18 @@ theorem phase_independent (hG : G.Connected) (hn : Even (Fintype.card V))
   rw [e]
   simp [phase, Finset.prod_neg, hn.neg_one_pow]
 
-/-- **Exhaustive simultaneous classification.** The first two cases are
-the ordered exterior representations (`Layout.wedge_lie`, `Layout.parity_lie`);
-injectivity is proved in `Layout.wedge_injective` and `Layout.parity_injective`.
-In the last case `Blocks` gives independent real skew blocks below half filling.
-The middle block is identified in `shape_split` and `shape_complex`. -/
+/-- **Classification of the hopping algebras.** Let `G` be connected with at least four vertices.
+Then one of the following holds. (1) `G` is a path, and the algebra consists of the exterior actions
+`p.wedge A` of the antisymmetric matrices `A` on `ℝ^V`. (2) `G` is a cycle, and it consists of the
+matrices that act as `p.wedge A` for odd and as `p.wedge B` for even particle number, with
+independent antisymmetric `A` and `B`. (3) `G` has a vertex with three neighbours and is not
+bipartite, and the algebra contains all antisymmetric matrices that conserve the particle number.
+(4) `G` has a vertex with three neighbours and a proper two-colouring `f`, and for every vertex `t`
+the algebra consists of the matrices `assemble t f X Y` with `Blocks t f X Y`. Here the
+antisymmetric matrix `X` acts on one set of each pair `{S, Sᶜ}` and conserves the particle number;
+so the blocks below half filling are independent, and they determine those above it. The matrix `Y`
+only acts at half filling and satisfies `Yᵀ = -φ(V) Y`, `φ(V) = ±1` the sign `phase f` of `V`, and
+`tr Y = 0`. -/
 theorem classification (hG : G.Connected) (hn : 4 ≤ Fintype.card V) :
     (∃ p : Layout G, ¬p.Closed ∧ ∀ X, X ∈ algebra G ↔
       ∃ A : Matrix V V ℝ, Aᵀ = -A ∧ X = p.wedge A) ∨

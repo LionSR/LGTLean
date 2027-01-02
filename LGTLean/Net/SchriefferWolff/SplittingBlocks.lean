@@ -30,8 +30,6 @@ the one of `LGTLean.Net.SchriefferWolff.Series`, whose coefficients are those of
 `ManyBody.BlockSplitting.effectiveCoeff_ofInverse`). The two recursions differ, and the one for two
 blocks gives the better radius `5 κ ‖V‖ |ε| ≤ 1` in place of `10 κ ‖V‖ |ε| ≤ 1`.
 
-The file states no gauge theory and belongs in QICLean.
-
 Source for two blocks: Bravyi, DiVincenzo and Loss, Ann. Phys. 326 (2011) 2793, arXiv:1105.0675,
 `longSWpaper_v5.tex`, lines 853–1015. Families of more than two blocks are not in the source.
 

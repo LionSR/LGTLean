@@ -6,11 +6,28 @@ Authors: LGTLean contributors
 import LGTLean.Models.DualWeights.AverageSign
 
 /-!
-# A lower bound on the Wilson average sign
+# A lower bound on the average sign of the Wilson expansion
 
-For periods at least two each plaquette has zero mean trace. The tangent
-line at the origin bounds the Wilson partition function below by one.
-Use the absolute trace bound for the denominator. Here `t = β/(2N)`.
+Setting: `SU(N)` lattice gauge theory on the torus `(ℤ/L)^d`, with `U_p` the product of the link
+variables around the plaquette `p`. In the expansion of the Wilson weight in powers of `tr U_p`
+and `tr U_p†`, the occupation numbers `n_p`, `n̄_p` have the weight
+`W(n, n̄) = ∫ ∏_p (tr U_p)^{n_p} (tr U_p†)^{n̄_p} dU` (`weight`), with the normalized Haar measure
+on the links. The Wilson partition function is `Z = ∫ ∏_p exp(2 t Re tr U_p) dU` with `t = β/(2N)`
+(`partition`). It is the sum over the occupations of `∏_q t^{n_q} / n_q! · W(n)`, and
+`absolutePartition` is the sum of the absolute values of these terms. Their quotient is the
+average sign (`averageSign`).
+
+For `N ≥ 2`, `L ≥ 2` and `t ≥ 0` this file proves that the average sign is at least
+`exp(-2 t N P) = exp(-β P)`, with `P` the number of plaquettes.
+
+*Idea of the proof.* The traces `tr U_p` have mean zero, so `e^x ≥ 1 + x`, applied to the whole
+exponent, gives `Z ≥ 1`. Since `|W(n)| ≤ N^{∑ n_q}`, the sum of the absolute values is at most
+`exp(2 t N P)`.
+
+## Main results
+
+* `LGT.DualWeights.one_le_partition`, `LGT.DualWeights.absolutePartition_le`,
+  `LGT.DualWeights.exp_le_averageSign`
 -/
 
 open MeasureTheory Finset
@@ -21,6 +38,7 @@ namespace LGT.DualWeights
 
 variable {N d L : ℕ}
 
+/-- The trace has Haar mean zero on `SU(N)`, for `N ≥ 2`. -/
 theorem integral_tr_zero (hN : 2 ≤ N) : ∫ U, tr U ∂haar N = 0 := by
   have : Nontrivial (Fin N) :=
     Fintype.one_lt_card_iff_nontrivial.mp (by rw [Fintype.card_fin]; exact hN)
@@ -43,6 +61,7 @@ private theorem continuous_plaquette (p : Plaquette d L) :
   unfold plaquetteVariable
   fun_prop
 
+/-- The trace of a plaquette has mean zero, for `N ≥ 2` and `L ≥ 2`. -/
 theorem integral_plaquette_zero (hN : 2 ≤ N) (hL : 2 ≤ L) (p : Plaquette d L) :
     ∫ U, tr (plaquetteVariable U p) ∂linkMeasure N _ = 0 := by
   have : Fact (1 < L) := ⟨hL⟩
@@ -62,8 +81,9 @@ theorem integral_plaquette_zero (hN : 2 ≤ N) (hL : 2 ≤ L) (p : Plaquette d L
     rw [integral_mul_right_eq_self, integral_tr_zero hN]
   simp only [hz, integral_zero]
 
-/-- The tangent at zero controls any Wilson integral with centered
-plaquette traces. -/
+/-- Let `T_q(x)` be continuous on a compact probability space and let `T_{(p, true)}` have mean
+zero for every plaquette `p`. Then the integral of `∏_p exp(2 t Re T_{(p, true)})` is at least
+`1`, by `e^y ≥ 1 + y`. -/
 theorem one_le_boltzmann {X : Type*} [TopologicalSpace X] [CompactSpace X]
     [MeasurableSpace X] [BorelSpace X] (μ : Measure X) [IsProbabilityMeasure μ]
     (T : X → Oriented d L → ℂ) (hc : ∀ q, Continuous fun x ↦ T x q)
@@ -90,12 +110,15 @@ theorem one_le_boltzmann {X : Type*} [TopologicalSpace X] [CompactSpace X]
   refine (Real.add_one_le_exp _).trans_eq ?_
   simp [boltzmann, Real.exp_sum, A]
 
+/-- The Wilson partition function of `SU(N)` is at least `1`, for `N ≥ 2` and `L ≥ 2`. -/
 theorem one_le_partition (hN : 2 ≤ N) (hL : 2 ≤ L) (t : ℝ) :
     1 ≤ partition N t (∅ : Finset (Plaquette d L)) :=
   one_le_boltzmann (linkMeasure N _)
     (fun U q ↦ tr (plaquetteVariable U q.1)) (fun q ↦ continuous_plaquette q.1)
     (integral_plaquette_zero hN hL) t
 
+/-- The sum of `∏_q t^{n_q} / n_q!` over all occupations is `e^{2t}` to the power of the number of
+plaquettes. -/
 theorem tsum_taylor (d L : ℕ) [NeZero L] (t : ℝ) :
     (∑' n : Occupations d L, taylor t n) = Real.exp (2 * t) ^ Fintype.card (Plaquette d L) := by
   have h := hasSum_prod_pi (E := Oriented d L)
@@ -109,6 +132,8 @@ theorem tsum_taylor (d L : ℕ) [NeZero L] (t : ℝ) :
     ← Complex.exp_eq_exp_ℂ, ← Complex.exp_add, ← two_mul, prod_const, card_univ,
     Complex.ofReal_exp, Complex.ofReal_mul, Complex.ofReal_ofNat]
 
+/-- The sum of the absolute values of the terms of the expansion is at most `e^{2tN}` to the power
+of the number of plaquettes, for `t ≥ 0`. -/
 theorem absolutePartition_le (N d L : ℕ) [NeZero L] {t : ℝ} (ht : 0 ≤ t) :
     absolutePartition N d L t ≤ Real.exp (2 * t * N) ^ Fintype.card (Plaquette d L) := by
   rw [mul_assoc, ← tsum_taylor]
@@ -123,7 +148,8 @@ theorem absolutePartition_le (N d L : ℕ) [NeZero L] {t : ℝ} (ht : 0 ≤ t) :
     abs_of_nonneg ht] using
     norm_taylor_mul_le t n (splitTrace ∅ W) (norm_splitTrace_le ∅ W)
 
-/-- The average sign after summing labels is at least `exp(-β #plaquettes)`. -/
+/-- **Lower bound on the average sign**: with `β = 2 t N` it is at least `e^{-β}` to the power of
+the number of plaquettes, for `N ≥ 2`, `L ≥ 2` and `t ≥ 0`. -/
 theorem exp_le_averageSign (hN : 2 ≤ N) (d : ℕ) (hL : 2 ≤ L) {t : ℝ} (ht : 0 ≤ t) :
     Real.exp (-(2 * t * N)) ^ Fintype.card (Plaquette d L) ≤ averageSign N d L t := by
   have hp := (partition_pos _ _ _).trans_le (partition_le_absolutePartition N d L t)

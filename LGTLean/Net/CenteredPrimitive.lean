@@ -24,8 +24,6 @@ homomorphisms of the algebra of values (`ManyBody.PeriodicFunction.centeredPrimi
 The constant `T / 4` is attained by `f = 1` on the first half of the period and `f = -1` on the
 second half, for which `F(0) = -T / 4`.
 
-This file mentions no gauge theory and belongs in QICLean.
-
 ## Main definitions
 
 * `ManyBody.PeriodicFunction.shift` — the translation `f(· + τ)`.

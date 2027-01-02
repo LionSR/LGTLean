@@ -20,7 +20,7 @@ The local facts on a cylinder of even circumference `2 r ≥ 4` that are used in
   (`pathElt_piece`). With `r` winding loops before and after it the word is `a_{r+1} a_r⁻¹`.
 * The letters `a_1` and `a_{r+1}` need not commute. So eight closed sequences of columns of the same
   length (`windowCols`) have the elements `w w`, for the words `w` of three letters in two free
-  generators (`pathElt_windowCols`). They play ping-pong (`pingPong_shiftWord`).
+  generators (`closedPath_windowCols`). They play ping-pong (`pingPong_shiftWord`).
 -/
 
 open Finset

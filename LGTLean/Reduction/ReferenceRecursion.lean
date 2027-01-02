@@ -19,8 +19,6 @@ are exponentially small in the number of the sites of the largest small sets. By
 `LGT.PatternGap.norm_inner_localDynamics_sub_le` the means of local observables in `Φ` change
 slowly.
 `Ω` need not have the least energy: it is enough that every change on a small set costs energy.
-
-The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open ManyBody LGT.FluxTail LGT.ProductVacuum Filter Topology NormedSpace

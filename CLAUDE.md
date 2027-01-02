@@ -38,6 +38,7 @@ lake build LGTLean.Path.To.File
 python3 scripts/check_import_layers.py
 python3 scripts/check_paper_gaps.py
 python3 scripts/check_citations.py
+python3 scripts/check_style.py
 rg -n "sorry|admit|native_decide|unsafeCast|^\s*axiom\b" LGTLean LGTLean.lean comparator/*/Solution.lean || true
 ```
 
@@ -81,8 +82,9 @@ Rules taken over from TNLean's `docs/many_body_circuit_architecture.md`:
 
 - **A declaration lives in the lowest layer whose objects suffice to state it.**
   A declaration that mentions no gauge theory belongs in QICLean; state it
-  here only while its interface is unsettled, and say so in the module
-  docstring together with the step that moves it.
+  here only while its interface is unsettled, and list the file in
+  `docs/upstream.md` unless it is in `Net/`. Docstrings do not say that a file
+  is to move: they are about the mathematics.
 - **One definition for each object.** A finite-dimensional model is an instance
   of the general definition and unfolds to it; it does not get a second
   definition with lemmas translating between the two.
@@ -151,6 +153,15 @@ lake env lean --run ../QICLean/scripts/redundant.lean LGTLean
 It lists statements and definitions that occur more than once, statements that
 QICLean or TNLean already prove, and private declarations without use. Keep the
 proof in the lowest layer, make it public there, and delete the others.
+
+### Documents
+
+- `README.md` is an introduction. It holds no list of results.
+- A new result goes into the page of its subject under `docs/results/`, in the
+  format described in `docs/results/README.md`. A theorem that generalizes an
+  entry replaces the entry. No dates, pull requests or branches: git has them.
+- A longer account of one result is a note in `docs/notes/`. A claim of the
+  literature that is proved or refuted goes into `docs/conjectures/`.
 
 ### General rules
 

@@ -6,11 +6,26 @@ Authors: LGTLean contributors
 import LGTLean.Reduction.SecondOrderBand
 
 /-!
-# Matrix elements of the reduced resolvent
+# Matrix elements of the reduced resolvent of a multiplication operator
 
-The electric level at which the resolvent is evaluated may itself occur in
-a product of two loop states. Its inverse weight is zero. This convention
-matters for the SU(3) problem in `mission.yaml`.
+Let `d` be a real function on `X` and `ε` a real number. The reduced resolvent is the multiplication
+by `1/(d x - ε)` where `d x ≠ ε` and by `0` where `d x = ε`, and `resolventForm d ε φ ψ` is its
+matrix element between `φ, ψ ∈ ℓ²(X)`. In perturbation theory `d` is the electric energy and `ε` the
+unperturbed level. If `ψ` is supported where `d = ε + r`, the matrix element is `r⁻¹ ⟪φ, ψ⟫`; for
+two values `r` and `s` on the support it is the sum of two such terms. The formulas also hold for
+`r = 0`, with `0⁻¹ = 0`.
+
+Suppose that the values of `d` other than `ε` have a distance of at least `δ > 0` from `ε`. An
+operator that has matrix elements only between points with the same value of `d` commutes with the
+reduced resolvent; if it is an isometry, matrix elements between eigenvectors with different
+eigenvalues vanish.
+
+## Main results
+
+* `LGT.PatternGap.resolventForm_split`, `LGT.PatternGap.resolventForm_one_level`,
+  `LGT.PatternGap.resolventForm_sum_complex`.
+* `LGT.PatternGap.commute_bandInverse_of_support`,
+  `LGT.PatternGap.eq_phase_of_resolventForm_ne_zero`.
 -/
 
 open ManyBody LGT.FluxTail LGT.ProductVacuum
@@ -22,8 +37,9 @@ namespace LGT.PatternGap
 
 variable {X : Type*} {d : X → ℝ} {ε δ : ℝ}
 
-/-- The two electric energies can include the reference energy.
-Only the vector on the right needs to be supported on the two levels. -/
+/-- If `d = ε + r` on the part of the support of `ψ` in `S` and `d = ε + s` on the rest, the matrix
+element is `r⁻¹ ⟪φ, 1_S ψ⟫ + s⁻¹ (⟪φ, ψ⟫ - ⟪φ, 1_S ψ⟫)`. Either of `r` and `s` may be zero, with
+`0⁻¹ = 0`, and `φ` is arbitrary. -/
 theorem resolventForm_split {r s : ℝ} (φ : ℓ²(X, ℂ)) {ψ : ℓ²(X, ℂ)} (S : Set X)
     (h₁ : ∀ x ∈ S, ψ x ≠ 0 → d x = ε + r)
     (h₂ : ∀ x ∉ S, ψ x ≠ 0 → d x = ε + s) :
@@ -48,7 +64,7 @@ theorem resolventForm_split {r s : ℝ} (φ : ℓ²(X, ℂ)) {ψ : ℓ²(X, ℂ)
     rw [h₂ x hx hz, add_sub_cancel_left]
     ring
 
-/-- On one electric level the inverse acts by a scalar. -/
+/-- If `d = ε + r` on the support of `ψ`, the matrix element is `r⁻¹ ⟪φ, ψ⟫`. -/
 theorem resolventForm_one_level {r : ℝ} (φ : ℓ²(X, ℂ)) {ψ : ℓ²(X, ℂ)}
     (h : ∀ x, ψ x ≠ 0 → d x = ε + r) :
     resolventForm d ε φ ψ = ((r⁻¹ : ℝ) : ℂ) * ⟪φ, ψ⟫_ℂ := by
@@ -60,7 +76,8 @@ theorem resolventForm_one_level {r : ℝ} (φ : ℓ²(X, ℂ)) {ψ : ℓ²(X, �
   rw [h x hz, add_sub_cancel_left]
   ring
 
-/-- Sesquilinearity for finite superpositions, including complex couplings. -/
+/-- The matrix element between finite linear combinations is the sesquilinear sum of the matrix
+elements, if the values of `d` other than `ε` have a distance of at least `δ > 0` from `ε`. -/
 theorem resolventForm_sum_complex {I J : Type*} [Fintype I] [Fintype J]
     (hδ : 0 < δ) (hd : ∀ x, d x = ε ∨ δ ≤ |d x - ε|) (v : I → ℂ) (w : J → ℂ)
     (φ : I → ℓ²(X, ℂ)) (ψ : J → ℓ²(X, ℂ)) :
@@ -73,7 +90,9 @@ theorem resolventForm_sum_complex {I J : Type*} [Fintype I] [Fintype J]
   rw [map_smul, inner_smul_left, inner_smul_right, inner_bandInverse, mul_assoc]
   rfl
 
-/-- An operator preserving each electric level commutes with the reduced inverse. -/
+/-- If the values of `d` other than `ε` have a distance of at least `δ > 0` from `ε`, an operator
+with matrix elements only between points with the same value of `d` commutes with the reduced
+resolvent. -/
 theorem commute_bandInverse_of_support (hδ : 0 < δ)
     (hd : ∀ x, d x = ε ∨ δ ≤ |d x - ε|) {S : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)}
     (hS : ∀ x y, S (ketL2 y) x ≠ 0 → d y = d x) :
@@ -97,7 +116,10 @@ theorem commute_bandInverse_of_support (hδ : 0 < δ)
   push_cast
   rfl
 
-/-- A nonzero matrix element forces equality of the two eigenphases. -/
+/-- Let the values of `d` other than `ε` have a distance of at least `δ > 0` from `ε`. Let the
+isometry `S` have matrix elements only between points with the same value of `d`, and let
+`S φ = z φ`, `S ψ = w ψ`. If the matrix element of the reduced resolvent between `φ` and `ψ` is not
+zero, then `z = w`. -/
 theorem eq_phase_of_resolventForm_ne_zero (hδ : 0 < δ)
     (hd : ∀ x, d x = ε ∨ δ ≤ |d x - ε|) {S : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)}
     (hS : ∀ x y, S (ketL2 y) x ≠ 0 → d y = d x) (hi : ∀ v, ‖S v‖ = ‖v‖)

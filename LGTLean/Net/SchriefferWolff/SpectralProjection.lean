@@ -28,8 +28,6 @@ file proves these facts and the following.
 * **Identification.** If `b` commutes with `p = χ_s(a)` and `‖b - a‖ < Δ / 2`, then `p` is the
   spectral projection of `b` as well, with no hypothesis on the position of the two parts.
 
-The file states no gauge theory and belongs in QICLean.
-
 Source: Bravyi, DiVincenzo and Loss, Ann. Phys. 326 (2011) 2793, arXiv:1105.0675,
 `longSWpaper_v5.tex`, lines 768–845 (`epsilon_c`, `lemma:per1`), in finite dimension.
 

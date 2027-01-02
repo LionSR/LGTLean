@@ -10,11 +10,15 @@ import LGTLean.Net.PlaquetteSteps
 /-!
 # The toric code in two fields: the dual correlations decay, uniformly in the time step
 
-The classical model of `LGTLean/Examples/Z2Square/ClassicalModel.lean` with the time step
-`1/(m + 1)`, without the couplings of the links. Its closed plaquettes are the random clusters of
-the dual Ising model. `LGT.Z2.IsGoodStep κ β M R m`: the finite criterion holds at the time step
-`1/(m + 1)` for a box whose sides `M + 1` in space and `R + 1` in time do not depend on `m`. In the
-phase with topological order this is true for some `M`, `R` and infinitely many `m`
+The partition function of the toric code in two fields,
+`H = κ Σ_e (1 - X_e) - b Σ_p W_p - J Σ_v A_v - s Σ_e Z_e`, is the limit `m → ∞` of that of a
+classical model of spins `±1` on the links of a cubic lattice in space and time, with the time
+step `1/(m + 1)`, couplings of the plaquettes (from `κ` and `b`) and of single links (from `J` and
+`s`); see `LGTLean/Examples/Z2Square/ClassicalModel.lean`. Here this model is considered without
+the couplings of the links, `b = -2β > 0`. Its closed plaquettes are the random clusters of the
+dual Ising model. `LGT.Z2.IsGoodStep κ β M R m`: the finite criterion holds at the time step
+`1/(m + 1)` for a box whose sides `M + 1` in space and `R + 1` in time do not depend on `m`. In
+the phase with topological order this is true for some `M`, `R` and infinitely many `m`
 (`LGT.Z2.hasFiniteCriterion_iff`).
 
 For every such `m`, every sub-box of every box, and with `c = log 2 / (M + R + 2)`:
@@ -26,6 +30,10 @@ For every such `m`, every sub-box of every box, and with `c = log 2 / (M + R + 2
   distance `d` in blocks is at most `4 e^{-c d}`.
 
 A block has the side one in space and `m + 1` steps in time.
+
+## Main definitions
+
+* `LGT.Z2.IsGoodStep`, `LGT.Z2.dualRate`.
 -/
 
 open Finset Filter LGT.Ising LGT.SpinClusters LGT.CubicCells
@@ -47,6 +55,8 @@ def IsGoodStep (κ β : ℝ) (M R m : ℕ) : Prop :=
   ∃ S : Finset (Box (sides (M + 1) ((R + 1) * (m + 1)))), Disjoint S (Ising.walls _) ∧
     ∃ x₀ ∈ S, exitWeight _ (stepPlane κ β m) S x₀ ≤ 1 / 2
 
+/-- The finite criterion holds if and only if for some box, with sides `M + 1` and `R + 1`, there
+are infinitely many time steps `1/(m + 1)` with `IsGoodStep κ β M R m`. -/
 theorem hasFiniteCriterion_iff {κ β : ℝ} :
     HasFiniteCriterion κ β ↔ ∃ M R : ℕ, ∃ᶠ m : ℕ in atTop, IsGoodStep κ β M R m := Iff.rfl
 
@@ -66,7 +76,8 @@ def dualDirection : Fin 3 ≃ Option (Fin 2) where
     · rfl
     · fin_cases i <;> rfl
 
-/-- The dual of the couplings of the plaquettes. -/
+/-- If `t` is the coupling of a plaquette at the time step `1/(m + 1)`, the dual coupling
+`(1 - t)/(1 + t)` is that of the dual Ising model, `stepPlane κ β m`. -/
 theorem dual_plaqCoupling (κ β : ℝ) (m : ℕ) (k : Fin 3) :
     (1 - plaqCoupling (1 / ((m : ℝ) + 1) * κ) (1 / ((m : ℝ) + 1) * (-(2 * β))) k) /
       (1 + plaqCoupling (1 / ((m : ℝ) + 1) * κ) (1 / ((m : ℝ) + 1) * (-(2 * β))) k) =
@@ -84,7 +95,8 @@ theorem dual_plaqCoupling (κ β : ℝ) (m : ℕ) (k : Fin 3) :
     rw [h2]
     rfl
 
-/-- The same for the probabilities of the random clusters. -/
+/-- The same for the probabilities `q = 2t/(1 + t)` of the random clusters, for `κ ≥ 0`, `β ≤ 0`:
+`1 - q` is the coupling of the dual Ising model. -/
 theorem one_sub_couplingProb_plaq (κ β : ℝ) (hκ : 0 ≤ κ) (hβ : β ≤ 0) (m : ℕ) (k : Fin 3) :
     1 - 2 * plaqCoupling (1 / ((m : ℝ) + 1) * κ) (1 / ((m : ℝ) + 1) * (-(2 * β))) k /
       (1 + plaqCoupling (1 / ((m : ℝ) + 1) * κ) (1 / ((m : ℝ) + 1) * (-(2 * β))) k) =
@@ -101,10 +113,11 @@ theorem one_sub_couplingProb_plaq (κ β : ℝ) (hκ : 0 ≤ κ) (hβ : β ≤ 0
 /-- The rate of the decay per block. -/
 def dualRate (M R : ℕ) : ℝ := Real.log 2 / (M + R + 2 : ℕ)
 
+/-- The rate `log 2 / (M + R + 2)` is positive. -/
 theorem dualRate_pos (M R : ℕ) : 0 < dualRate M R :=
   div_pos (Real.log_pos one_lt_two) (Nat.cast_pos.2 (Nat.succ_pos _))
 
-/-- The number of steps of `M + R + 2` blocks in `r` blocks. -/
+/-- `(1/2)^⌊r/(M + R + 2)⌋ ≤ 2 e^{-c r}` with `c = log 2 / (M + R + 2)`. -/
 theorem half_pow_le (M R r : ℕ) :
     ((1 : ℝ) / 2) ^ (r / (M + R + 2)) ≤ 2 * Real.exp (-(dualRate M R * r)) := by
   have hl2 : 0 < Real.log 2 := Real.log_pos one_lt_two
@@ -125,7 +138,8 @@ theorem half_pow_le (M R r : ℕ) :
       nlinarith
     _ = _ := by rw [Real.exp_add, Real.exp_log two_pos]
 
-/-- The sides of the finite set in blocks. -/
+/-- `⌊r/(M + R + 2)⌋` translations by a side of the box of the finite criterion, plus one, fit into
+`r` blocks in every direction. -/
 theorem steps_le (M R m r : ℕ) (j : Fin 3) :
     r / (M + R + 2) * (sides (M + 1) ((R + 1) * (m + 1)) (dualDirection j) + 1) ≤
       blockSide 2 (m + 1) j * r := by
@@ -146,7 +160,9 @@ theorem steps_le (M R m r : ℕ) (j : Fin 3) :
 
 variable {n lo hi : Fin 3 → ℕ} {κ β : ℝ} {M R m : ℕ}
 
-/-- The mean with sets of two cubes and the one with two bonds ends. -/
+/-- For `x ≠ y` the mean of the product of the spins at `x` and `y`, where a plaquette couples the
+set of its two cubes, is the mean in the Ising model whose bonds join the two cubes of each
+plaquette. Here `x` and `y` are cubes or the exterior of the sub-box. -/
 theorem coupledMean_subEnds {t : BoxPlaq n → ℝ} (hlo : ∀ j, lo j < hi j) (hn : ∀ j, hi j ≤ n j)
     (ht : ∀ p, t p ≠ 0 → p ∈ plaqSet n lo hi) {x y : Option (BoxCube n)} (hxy : x ≠ y) :
     coupledMean (subEnds lo hi) t (spin {x, y}) =

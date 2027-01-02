@@ -15,8 +15,6 @@ the label `k` gives one for the label `ℓ`, with a factor `|W|²` for the numbe
 
 It is used to pass from the electric energies to the energies that contain the walls between
 vertices, where `ν` are the numbers of fermions.
-
-The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open ManyBody LGT.FluxTail

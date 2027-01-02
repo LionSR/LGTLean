@@ -9,12 +9,42 @@ import LGTLean.Examples.AbelianFlow.ThinRecovery
 import LGTLean.Net.SpectralFlow.WindowBasis
 
 /-!
-# From a uniform spectral rectangle to a family of codes
+# Codes from spectral windows in a rectangle of couplings
 
-The spectral hypothesis need only hold for positive first field. At first field zero the
-same bounds follow by a finite-volume limit. The resulting rectangle is closed on all
-four sides. Spectral flow then gives all exponents on the *same* subspace, with constants
-independent of the couplings in the rectangle and the size of the torus.
+Let `G` be a finite abelian group. The links of the `L × L` torus are the pairs `(v, b)` of a base
+point `v ∈ ℤ_L × ℤ_L` and a direction, horizontal (`false`) or vertical (`true`). The Hilbert space
+has the orthonormal basis of all configurations `g : TorusLink L L → G`; no gauge constraint is
+imposed. The Hamiltonian is `twoFieldMatrix G L a b J h = a ∑ e, (1 - P_e) + b ∑ v, (1 - Q_v) + J ∑
+v, (1 - R_v) + h ∑ e, (1 - S_e)`. Here `P_e` averages over the group element on the link `e`, `Q_v`
+projects onto trivial flux through the plaquette at `v`, `R_v` averages over the gauge
+transformations at the vertex `v`, and `S_e` projects onto `g e = 1`.
+
+`HasFieldWindow G L a b J h δ g` says that `|G| ^ 2` eigenvalues of this matrix, counted with
+multiplicity, lie within `δ` of some number `e`, and all others are at least `e + g`. If this holds
+for all `0 < a ≤ a₀`, then it also holds for `a = 0` with the same constants, by continuity of the
+eigenvalues.
+
+Suppose that it holds for all `a ∈ [0, a₀]` and `h ∈ [0, h₀]`, with `0 ≤ 8 δ ≤ g`, `g > 0`, and that
+`G` is nontrivial. Then for every point of the rectangle and every orthonormal family of `|G| ^ 2`
+low eigenfunctions at this point, the span `W` satisfies `HasDressedCode W a b J h g M` with
+`M = a₀ + |b| + |J| + h₀`. This property consists of the bound `|a| + |b| + |J| + |h| ≤ M` and
+
+* the gap along the ray from `(0, b, J, 0)` to the given point, `HasRayGap w a b J h (g / 4)`: bands
+  of `|G| ^ 2` levels in an interval `[e, e + g / 4]` with all others at least `e + g`;
+* the estimates of `HasUniformCodeBounds W g M`: for every filter index `p ≥ 1`, near-scalarity of
+  local operators on `W`, bounds on the overlap with short-range correlated states, and local
+  decoders. The constants depend only on `p`, `g` and `M`.
+
+## Main definitions
+
+* `LGT.AbelianFields.HasFieldWindow`: the spectral hypothesis at one point.
+* `LGT.AbelianFields.HasUniformCodeBounds`, `LGT.AbelianFields.HasDressedCode`: the conclusions.
+
+## Main results
+
+* `LGT.AbelianFields.HasFieldWindow.close_left`: the limit `a → 0`.
+* `LGT.AbelianFields.HasRayGap.dressedCode`: the conclusion from a gap along one ray.
+* `LGT.AbelianFields.dressedCode_of_rectangle`: the conclusion for a rectangle.
 -/
 
 open Filter Matrix ManyBody ManyBody.SpectralFlow SpectralFilter
@@ -29,26 +59,34 @@ open AbelianDuality
 variable {G : Type*} [Fintype G] [DecidableEq G] {L : ℕ} [NeZero L]
   {a b J h a₀ h₀ δ g M : ℝ}
 
-/-- The code and coherent recovery estimates for all positive filter indices. They use the
-spectral threshold `g` and an upper bound `M` on the sum of coupling magnitudes. -/
+/-- Estimates for a subspace `W` of the link space, for every filter index `p ≥ 1`, with constants
+depending only on `p`, the spectral threshold `g > 0` and the bound `M ≥ 0` on the total size of the
+couplings. -/
 structure HasUniformCodeBounds (W : Submodule ℂ (EuclideanSpace ℂ (TorusLink L L → G)))
     (g M : ℝ) : Prop where
+  /-- The spectral threshold is positive. -/
   gap_pos : 0 < g
+  /-- The bound on the couplings is nonnegative. -/
   coupling_nonneg : 0 ≤ M
+  /-- For every `p ≥ 1`, the estimates `HasCodeBounds` on local operators, strips and preparation,
+  with the exponent `p / (p + 1)`. -/
   code : ∀ p : ℕ, 1 ≤ p → HasCodeBounds W (codePrefactor p (g / 4) M)
     (rate p (g / 4) 8 2 M / 2) (kernelExponent p)
+  /-- For every `p ≥ 1`, the decoders `HasCutDecoder` on regions that contain a cross, with the
+  exponent `p / (p + 1)`. -/
   decoder : ∀ p : ℕ, 1 ≤ p → HasCutDecoder W (decoderCost (g / 4) M)
     (rate p (g / 4) 8 2 M) (kernelExponent p)
 
 variable [CommGroup G]
 
-/-- A spectral window for all link configurations, counting `|G|²` levels. -/
+/-- The Hamiltonian `twoFieldMatrix G L a b J h` has `|G| ^ 2` eigenvalues within `δ` of some `e`,
+counted with multiplicity, and all others are at least `e + g`. -/
 def HasFieldWindow (G : Type*) [Fintype G] [DecidableEq G] [CommGroup G]
     (L : ℕ) [NeZero L] (a b J h δ g : ℝ) : Prop :=
   HasLowWindow (twoFieldMatrix_hermitian G L a b J h) (Fintype.card G ^ 2) δ g
 
-/-- **Uniformity up to the first-field axis.** No decrease of the gap or loss in the
-splitting estimate is needed at the boundary. -/
+/-- **The window at the end point `a = 0`.** If the window with the parameters `δ`, `g` exists for
+all `0 < a ≤ a₀`, `a₀ > 0`, then it exists for all `0 ≤ a ≤ a₀`, with the same parameters. -/
 theorem HasFieldWindow.close_left (ha₀ : 0 < a₀)
     (H : ∀ a ∈ Set.Ioc 0 a₀, HasFieldWindow G L a b J h δ g) :
     ∀ a ∈ Set.Icc 0 a₀, HasFieldWindow G L a b J h δ g := by
@@ -67,8 +105,9 @@ theorem HasFieldWindow.close_left (ha₀ : 0 < a₀)
     exact H u hu
   · exact H a ⟨ha', ha.2⟩
 
-/-- A window at every point of the open segment plus a specified final family gives
-the transport hypothesis, with no choice of compatible energy origins. -/
+/-- Let `ψ` be an orthonormal low family of `twoFieldMatrix G L a b J h` with the parameters `δ`,
+`g`, `0 ≤ 8 δ ≤ g`, and let the Hamiltonians with the couplings `(t a, b, J, t h)`, `0 < t < 1`,
+have windows with these parameters. Then `HasRayGap ψ a b J h (g / 4)`. -/
 theorem rayGap_of_windows {e : ℝ}
     {ψ : Fin (Fintype.card G ^ 2) → (TorusLink L L → G) → ℂ}
     (hf : IsLowFamily (twoFieldMatrix G L a b J h) ψ e δ g)
@@ -81,7 +120,8 @@ theorem rayGap_of_windows {e : ℝ}
   obtain ⟨e', ψ', hf'⟩ := HasLowWindow.exists_family (H t ht)
   exact ⟨_, _, hf'.vacua (twoFieldMatrix_hermitian G L ..) hw hg⟩
 
-/-- **All exponents simultaneously.** The states are given in advance. -/
+/-- Let `G` be nontrivial, `HasRayGap w a b J h (g / 4)`, `g > 0` and `|a| + |b| + |J| + |h| ≤ M`.
+The span of the `w i` satisfies `HasUniformCodeBounds` with `g` and `M`. -/
 theorem HasRayGap.uniformCodeBounds [Nontrivial G]
     {w : Fin (Fintype.card G ^ 2) → EuclideanSpace ℂ (TorusLink L L → G)}
     (H : HasRayGap w a b J h (g / 4)) (hg : 0 < g) (hM : |a| + |b| + |J| + |h| ≤ M) :
@@ -89,22 +129,31 @@ theorem HasRayGap.uniformCodeBounds [Nontrivial G]
   ⟨hg, le_trans (by positivity) hM, fun _ hp ↦ H.codeBounds hp (by positivity) hM,
     fun _ hp ↦ H.cutDecoder hp (by positivity) hM⟩
 
-/-- In addition to uniform error estimates, retain the gapped path that constructs
-the code. This supplies an encoder on the *same* band, at any desired precision. -/
+/-- The estimates of `HasUniformCodeBounds W g M`, together with their origin: `W` is the span of a
+band of `|G| ^ 2` states of `twoFieldMatrix G L a b J h` with a gap along the ray from
+`(0, b, J, 0)`, and the couplings have total size at most `M`. -/
 structure HasDressedCode (W : Submodule ℂ (EuclideanSpace ℂ (TorusLink L L → G)))
     (a b J h g M : ℝ) : Prop extends HasUniformCodeBounds W g M where
+  /-- The bound on the couplings. -/
   strength : |a| + |b| + |J| + |h| ≤ M
+  /-- The subspace is the span of a band with a gap along the ray, in the sense of `HasRayGap` with
+  the width `g / 4`. -/
   path : ∃ w : Fin (Fintype.card G ^ 2) → EuclideanSpace ℂ (TorusLink L L → G),
     HasRayGap w a b J h (g / 4) ∧ W = Submodule.span ℂ (Set.range w)
 
+/-- Let `G` be nontrivial, `HasRayGap w a b J h (g / 4)`, `g > 0` and `|a| + |b| + |J| + |h| ≤ M`.
+Then the span of the `w i` satisfies `HasDressedCode` with these parameters. -/
 theorem HasRayGap.dressedCode [Nontrivial G]
     {w : Fin (Fintype.card G ^ 2) → EuclideanSpace ℂ (TorusLink L L → G)}
     (H : HasRayGap w a b J h (g / 4)) (hg : 0 < g) (hM : |a| + |b| + |J| + |h| ≤ M) :
     HasDressedCode (Submodule.span ℂ (Set.range w)) a b J h g M :=
   ⟨H.uniformCodeBounds hg hM, hM, w, H, rfl⟩
 
-/-- A free choice of orthonormal eigenfunctions at the specified point in the closed
-rectangle. The same low family works for all estimates. -/
+/-- **Codes at every point of a rectangle.** Let `G` be nontrivial, `g > 0` and `0 ≤ 8 δ ≤ g`, and
+let all Hamiltonians with first field in `[0, a₀]` and second field in `[0, h₀]` have windows with
+the parameters `δ`, `g`. For `a ∈ [0, a₀]`, `h ∈ [0, h₀]` and every orthonormal low family `ψ` of
+`twoFieldMatrix G L a b J h`, the span of `ψ` satisfies `HasDressedCode` with `g` and
+`M = a₀ + |b| + |J| + h₀`. -/
 theorem dressedCode_of_rectangle [Nontrivial G] {e : ℝ}
     {ψ : Fin (Fintype.card G ^ 2) → (TorusLink L L → G) → ℂ}
     (hf : IsLowFamily (twoFieldMatrix G L a b J h) ψ e δ g)

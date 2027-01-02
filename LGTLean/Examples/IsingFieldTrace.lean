@@ -16,8 +16,6 @@ at least `1 + x²/2 Σ_{u, v} ⟨σ_u σ_v⟩` times that without a field
 others sum up to at least `(m + 1) χ`, for infinitely many time steps `1/(m + 1)`, then
 `(1 + T h² l² χ/2) tr e^{-T H} ≤ tr e^{-T (H - h S)}`
 (`LGT.Ising.one_add_mul_trace_le`).
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open LGT.GroupElement (sgn)

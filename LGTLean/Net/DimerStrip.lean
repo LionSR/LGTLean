@@ -21,8 +21,6 @@ and `t k` are missing, then adding them does not decrease the partition function
 The hypotheses are the bounds for `F` that follow from its expansion at one vertex. The
 induction moves the missing vertex `t 0` along the path.
 
-The statements mention no gauge theory; they move to QICLean with its next pin.
-
 ## Main results
 
 * `DimerStrip.mul_le_of_expansion` — **two missing vertices at the ends of a strip can be added.**

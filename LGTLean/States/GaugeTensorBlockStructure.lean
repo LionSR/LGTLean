@@ -50,9 +50,6 @@ Proposition `prop:BstructGeneral` (line 1017, proof at lines 2006–2044), `eq:B
 (line 1126), `rem:XYfreedom` (lines 1182–1189) and Proposition `prop:RXLYconnectionNormal`
 (line 1215, proof at lines 2402–2411).
 
-The sections on block-diagonal matrices and on similarity mention no gauge theory; they belong in
-QICLean.
-
 ## Main results
 
 * `LGT.MPS.sector_block_eq_zero_or_equiv` — Proposition `prop:ElemBBlock` for the sector blocks.

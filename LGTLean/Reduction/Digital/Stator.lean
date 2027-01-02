@@ -26,9 +26,6 @@ polynomial of a pair are pairs (`Matrix.statorEigenpairs`), and over `ℂ` expon
 are a pair (`Matrix.IsStatorEigenpair.exp`). Products are taken in the same order on both
 sides: with `Θ_B S = S Θ_A` and `Θ'_B S = S Θ'_A`, `Θ_B Θ'_B S = S Θ_A Θ'_A`.
 
-Nothing here mentions a gauge theory, and this module moves to QICLean, next to the circuit
-layer and `QICLean.Analysis.Exponential.KroneckerExponential`, once its interface has settled.
-
 Source: Zohar, Farace, Reznik and Cirac, arXiv:1607.08121, `DigSimLong_Final.tex`,
 section "Stators", lines 455–499: the stator (lines 458–463), its Kraus expansion and isometry
 (lines 463–467), the eigenoperator relation `Eq:StatorRel` (lines 468–472) and its use for

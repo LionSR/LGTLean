@@ -6,12 +6,33 @@ Authors: LGTLean contributors
 import LGTLean.Net.Readout.Exact
 
 /-!
-# Uniform recovery after discarding every site outside the support
+# Recovery of an encoded state from a region
 
-Both the encoding and the recovery are channels on *all* density
-matrices. The logical register can contain unused dimensions.
+Let `V` be a finite set of sites with product basis `Config X`. Let a unitary `U` supported on `K`
+map every vector of a subspace `W` to a product `f ⊗ z`, with `f` in the register `C ⊆ K` and a
+fixed unit vector `z` (`Exposes C K W U z`), and let `put U z` be the isometry `f ↦ Uᴴ (f ⊗ z)`.
+The recovery map
 
-These finite-register lemmas belong with site placement and channels in QICLean.
+    rebuild K U z : matrices on K → matrices on the whole system
+
+reads the register `C` from the sites in `K` and encodes the result again with the isometry
+`put U z`. It is a channel, and it does not depend on the state.
+
+Let `ρ` be a matrix all of whose columns and all columns of whose adjoint lie in `W`. Then
+`rebuild K U z (tr_{V \ K} ρ) = ρ`. The same holds in the presence of a reference system `R`: if
+`ρ` is a Hermitian matrix on `R` and the system, whose columns lie in `W` for every label of the
+reference, then the partial trace over the sites outside `K`, followed by the recovery, both
+acting on the system only, gives back `ρ`. Neither positivity nor normalization is assumed.
+
+## Main definitions
+
+* `ManyBody.Registers.rebuild`: the recovery channel.
+
+## Main results
+
+* `ManyBody.Registers.Exposes.channel`: complete positivity and trace preservation.
+* `ManyBody.Registers.Exposes.rebuild_block`: recovery of a matrix supported on `W`.
+* `ManyBody.Registers.Exposes.with_reference`: recovery with a reference system.
 -/
 
 open Finset Matrix
@@ -34,7 +55,8 @@ local notation "𝒆" => cutEquiv X C
 
 variable [∀ i, Nonempty (X i)]
 
-/-- Decode from `K`, add the common spectator and undo the unitary. -/
+/-- The map from matrices on `K` to matrices on the whole system that reads the register `C` and
+applies the encoding `ρ ↦ put U z ρ (put U z)ᴴ`. -/
 def rebuild (K : Finset V) (U : 𝑴 𝒯) (z : EuclideanSpace ℂ (ComplConfig X C)) :
     𝑴 (RegionConfig X K) →ₗ[ℂ] 𝑴 𝒯 :=
   singleKrausMap (put U z) ∘ₗ localRead C K U
@@ -44,27 +66,33 @@ namespace Exposes
 variable (h : Exposes C K W U z)
 include h
 
+/-- The recovery map is completely positive and trace preserving. -/
 theorem channel : IsChannel (rebuild K U z) :=
   isChannel_comp (localRead_channel C K h.unitary) (singleKrausMap_isChannel _ h.isometry)
 
-/-- Recovery is exact even on arbitrary transition matrices in the larger range. -/
+/-- The recovery map restores every matrix of the form `put U z ρ (put U z)ᴴ`, for an arbitrary
+matrix `ρ` on the register, from its partial trace onto `K`. -/
 theorem rebuild_image (ρ : 𝑴 𝒜) :
     rebuild K U z (retain X K (singleKrausMap (put U z) ρ)) =
       singleKrausMap (put U z) ρ := by
   rw [rebuild, LinearMap.comp_apply, localRead_retain h.subset h.support, h.inverse]
 
 omit [∀ i, Nonempty (X i)] in
+/-- The projection onto the range of `put U z` fixes every vector of `W`. -/
 theorem project {x : EuclideanSpace ℂ 𝒯} (hx : x ∈ W) :
     (put U z * (put U z)ᴴ) *ᵥ x.ofLp = x.ofLp := by
   obtain ⟨f, hf⟩ := h.range hx
   rw [hf, mulVec_mulVec, Matrix.mul_assoc, h.isometry, Matrix.mul_one]
 
 omit [∀ i, Nonempty (X i)] in
+/-- The projection onto the range of `put U z` fixes every matrix whose columns lie in `W`. -/
 theorem project_columns (ρ : 𝑴 𝒯) (hc : ∀ y, WithLp.toLp 2 (fun x ↦ ρ x y) ∈ W) :
     put U z * (put U z)ᴴ * ρ = ρ := by
   ext x y
   exact congrFun (h.project (hc y)) x
 
+/-- If the columns of `ρ` and the columns of `ρᴴ` lie in `W`, then the recovery map restores `ρ`
+from its partial trace onto `K`. -/
 theorem rebuild_block (ρ : 𝑴 𝒯) (hc : ∀ y, WithLp.toLp 2 (fun x ↦ ρ x y) ∈ W)
     (hr : ∀ y, WithLp.toLp 2 (fun x ↦ ρᴴ x y) ∈ W) :
     rebuild K U z (retain X K ρ) = ρ := by
@@ -76,9 +104,10 @@ theorem rebuild_block (ρ : 𝑴 𝒯) (hc : ∀ y, WithLp.toLp 2 (fun x ↦ ρ 
       Matrix.mul_assoc, hr']
   simpa only [he] using h.rebuild_image ((put U z)ᴴ * ρ * put U z)
 
-/-- **Erasure with arbitrary reference.** The column condition is
-equivalent to support in the reference tensored with the code for
-a Hermitian input. No purity or normalization assumption. -/
+/-- **Exact recovery with an arbitrary reference system.** Let `ρ` be a Hermitian matrix on a
+reference and the system, whose columns, for every label of the reference, lie in `W`. Then the
+partial trace over the sites outside `K` followed by the recovery map, both acting on the system
+only, gives back `ρ`. No positivity or normalization is assumed. -/
 theorem with_reference {R : Type*} (ρ : 𝑴 (R × 𝒯)) (hh : ρ.IsHermitian)
     (hs : ∀ a y, WithLp.toLp 2 (fun x ↦ ρ (a, x) y) ∈ W) :
     idTensorMap (rebuild K U z) (idTensorMap (retain X K) ρ) = ρ := by

@@ -6,20 +6,32 @@ Authors: LGTLean contributors
 import LGTLean.Net.InversePositive.LongComparison
 
 /-!
-# Two necessary conditions for a first zero
+# Two inequalities at a first zero of a solution
 
-Consider two coupled band equations. Positive diagonal rescaling
-makes every forward jump of length two have magnitude one.
-At the first zero of one of the two solutions, five scalar
-inequalities follow from individual rows and sums of rows.
-They give *lower* bounds on the spectral parameter `r`.
+Let `x`, `y` be nonnegative solutions of two coupled five-diagonal equations `A x + √r y = 0`,
+`B y + √r x = 0` on an initial interval, and suppose that `x` has its first zero at the site `j`.
+Rows of the equations near `j`, and sums of the first rows, give five linear inequalities between
+the two values of each solution before `j` and the value of `y` at `j`. They are the structure
+`Contact`, whose coefficients `P, Q, K, R` come from the entries at distance one from the diagonal,
+`d, D, E` from the diagonal, and `u, v, b` from the entries at distance two and from column sums.
+This file contains only the algebra of these inequalities.
 
-The second bound uses the previous diagonal of the opposite
-factor, through its residual `b`. This matters when the two
-diagonals have different orders of growth.
+If the coefficients satisfy sign conditions and one further inequality (`Window`), a contact
+implies lower bounds for the coupling `r`:
 
-Move this matrix result to QICLean once the interface for products
-of nonsymmetric factors has settled.
+  `(P Q - Q v - E) d < r`,
+  `a K b + (D + a R) (d - u (v + K / 2)) ≤ r`
+
+for every `a > 0` with `a (P + R) ≤ P Q - D` and `2 E ≤ a K`. Thus there is no first zero at `j` if
+`r` violates one of them.
+
+## Main definitions
+
+* `ManyBody.InversePositive.Window`, `ManyBody.InversePositive.Contact`.
+
+## Main results
+
+* `ManyBody.InversePositive.Window.first`, `ManyBody.InversePositive.Window.second`.
 -/
 
 open Matrix Finset
@@ -30,40 +42,65 @@ namespace ManyBody.InversePositive
 
 variable {P Q K R d D E u v b r x y w z l : ℝ}
 
-/-- Local coefficients around the site immediately before a first zero.
-Here `P Q K` are nearest coefficients, `d D E` diagonal coefficients. -/
+/-- Conditions on the coefficients near a site. In the application `P, Q, K` come from entries at
+distance one from the diagonal and `d, D, E` are diagonal entries. -/
 structure Window (P Q K R d D E u v b : ℝ) : Prop where
+  /-- `P` is positive. -/
   p : 0 < P
+  /-- `Q` is positive. -/
   q : 0 < Q
+  /-- `K` is positive. -/
   k : 0 < K
+  /-- `R` is nonnegative. -/
   hR : 0 ≤ R
+  /-- `d` is nonnegative. -/
   hd : 0 ≤ d
+  /-- `D` is nonnegative. -/
   hD : 0 ≤ D
+  /-- `E` is nonnegative. -/
   hE : 0 ≤ E
+  /-- `u` is nonnegative. -/
   hu : 0 ≤ u
+  /-- `v` is nonnegative. -/
   hv : 0 ≤ v
+  /-- `b` is nonnegative. -/
   hb : 0 ≤ b
+  /-- The diagonal entry `d` is at least `u (K + v)`. -/
   room : 0 ≤ d - u * (K + v)
+  /-- The coefficient `P` is at most `K`. -/
   drop : P ≤ K
+  /-- The inequality `(P + R) E < K (P Q - D)`. -/
   gap : (P + R) * E < K * (P * Q - D)
 
-/-- Scalar information from a first zero. `x,l` are the preceding two
-entries and `w,y,z` are entries of the opposite solution multiplied by
-the coupling. Boundary equations further away enter only via inequalities. -/
+/-- The inequalities satisfied at a first zero of one of the two solutions. Up to positive factors,
+`x` and `l` are its two preceding values, and `w`, `y`, `z` are the values of the other solution at
+the zero and at the two preceding sites. -/
 structure Contact (P Q K R d D E u v b r x y w z l : ℝ) : Prop where
+  /-- The coupling is positive. -/
   hr : 0 < r
+  /-- The value before the zero is positive. -/
   hx : 0 < x
+  /-- The value of the other solution before the zero is positive. -/
   hy : 0 < y
+  /-- The value of the other solution two sites before the zero is positive. -/
   hz : 0 < z
+  /-- The value two sites before the zero is nonnegative. -/
   hl : 0 ≤ l
+  /-- The sum of the rows up to the site before the zero, combined with the row at the zero, in the
+  equation for the solution with the zero. -/
   lower : P * (y + (d - u * (K + v)) * x + u * z) ≤ w
+  /-- The row before the zero in the equation for the other solution. -/
   upper : Q * w ≤ D * y + r * x
+  /-- The row two sites before the zero in the equation for the solution with the zero. -/
   prev : K * x ≤ E * l + z
+  /-- The sum of the first rows up to two sites before the zero, for the solution with the zero. -/
   sum : z ≤ (K + v) * x
+  /-- The sum of the first rows up to two sites before the zero, for the other solution. -/
   opposite : r * l + b * z ≤ R * y + w
 
 namespace Window
 
+/-- If the inequalities of a first zero hold, then `(P Q - Q v - E) d < r`. -/
 theorem first (h : Window P Q K R d D E u v b)
     (g : Contact P Q K R d D E u v b r x y w z l) :
     (P * Q - Q * v - E) * d < r := by
@@ -100,6 +137,8 @@ private theorem second_aux (h : Window P Q K R d D E u v b)
     mul_le_mul_of_nonneg_right h₁ hw.le, mul_le_mul_of_nonneg_left g.opposite (mul_pos h.p ha).le,
     mul_le_mul_of_nonneg_left g.lower (add_nonneg h.hD (mul_nonneg ha.le h.hR))]
 
+/-- If the inequalities of a first zero hold, then `a K b + (D + a R) (d - u (v + K / 2)) ≤ r` for
+every `a > 0` with `a (P + R) ≤ P Q - D` and `2 E ≤ a K`. -/
 theorem second (h : Window P Q K R d D E u v b)
     (g : Contact P Q K R d D E u v b r x y w z l) {a : ℝ} (ha : 0 < a)
     (h₁ : a * (P + R) ≤ P * Q - D) (h₂ : 2 * E ≤ a * K) :
@@ -124,7 +163,7 @@ theorem second (h : Window P Q K R d D E u v b)
     have hk : a * (r * l + b * z) ≤ r * x := by
       exact (le_add_of_nonneg_right (mul_nonneg hp hn)).trans aux
     linarith only [mul_le_mul_of_nonneg_left he' ha.le, mul_le_mul_of_nonneg_left hk h.hE,
-      mul_le_mul_of_nonneg_right h₂ (mul_pos g.hr g.hx).le,h₀]
+      mul_le_mul_of_nonneg_right h₂ (mul_pos g.hr g.hx).le, h₀]
   have hd : b * (K * x) ≤ r * l + b * z := by
     linarith only [mul_le_mul_of_nonneg_left g.prev h.hb, mul_le_mul_of_nonneg_right hb.le g.hl]
   apply le_of_mul_le_mul_right _ g.hx

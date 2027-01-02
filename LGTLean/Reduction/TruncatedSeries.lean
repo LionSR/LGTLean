@@ -29,8 +29,6 @@ equal matrix elements below the cutoff is used in the source when the theorem is
 paragraph there remarks that the spin-`l` ladder operators satisfy it for `l = 1` only. Nothing is
 assumed on the convergence of the series.
 
-This file states no gauge theory, and belongs in QICLean (`QICLean/Spectral/Perturbation/`).
-
 ## Main definitions
 
 * `LGT.PerturbationSeries.IsSeries` — the equations of the Rayleigh–Schrödinger series.

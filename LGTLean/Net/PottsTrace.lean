@@ -21,8 +21,6 @@ are the two parts of the Potts model with twists, `-H = α · bondSum + β · si
   the sums over the spins `s_{i, x}`, `i ∈ ℤ/(k n)`, with the weight `φ(s_0)` times the product of
   `1 + (α/n) 1{s_{i, src e} c_e = s_{i, dst e}}` over the bonds in space and of
   `1{s_{i, x} = s_{i+1, x}} + β/(q n)` over those in time.
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open Finset Filter Matrix

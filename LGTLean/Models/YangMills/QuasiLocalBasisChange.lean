@@ -20,8 +20,6 @@ isomorphism of the C*-algebras of the quasi-local operators (`ManyBody.quasiLoca
 which maps the operators on `A` onto the operators on `A`
 (`ManyBody.quasiLocalBasisChange_mem_region_iff`). For an infinite set of sites `Θ` is not given by
 a unitary.
-
-This file mentions no gauge theory and belongs in QICLean, with `ManyBody.quasiLocalStarAlgebra`.
 -/
 
 open Filter LGT LGT.ProductVacuum Topology

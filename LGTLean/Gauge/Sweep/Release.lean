@@ -6,11 +6,43 @@ Authors: LGTLean contributors
 import LGTLean.Gauge.Sweep.Relay
 
 /-!
-# One interaction per nonpivot boundary link
+# Moving the values of the boundary links to their sites
 
-Detach each value from its buffer and place it at its physical
-address. The buffer itself holds the last value. No cleanup pass
-is needed.
+The setting is a layout `l : LGT.GaugeSweep.Layout V E I M`: a directed graph with vertices `V`,
+links `E` and a root vertex, in which a link may carry a mark `m : M`; a division of the vertices
+into blocks `i : I`; a finite set `l.core` of vertices, called boundary vertices here; and one
+chosen link for every block, its pivot. For a group `G`, an input `x = (k, c)` consists of a gauge
+transformation `k : V → G` with `k root = 1` and of a control value `c m : G` for every mark. The
+value of the link `e` is
+
+  `u e = k (src e) * c (mark e) * (k (dst e))⁻¹`   (`LGT.GaugeSweep.Layout.result`),
+
+without the middle factor if `e` has no mark. A link with both ends at boundary vertices is a
+boundary link, every other link an interior link. The home block is the block of the root.
+
+A record (`LGT.GaugeSweep.Bag`) is a list of vertices, marks and links; a site with this record
+knows the values `k v`, `c m` and `u e` of its entries. A reversible program
+(`ManyBody.Routing.Path`) changes the records of one site at no cost, or of two sites at cost one,
+such that the sites involved together determine the same data before and after; the costs in the
+statements are upper bounds. At all times the record of each site is determined by at most `b` group
+elements (`LGT.GaugeSweep.Layout.Small`). In this file there is one site for each link.
+
+Let the layout be valid (`LGT.GaugeSweep.Layout.Valid`); in particular the pivot of each block is a
+boundary link that starts in it. After the boundary stage, the pivot of each block stores the values
+of all boundary links that start in the block, the sites of the other boundary links are empty, and
+the site of an interior link stores its value. One two-site gate moves one value from the pivot to
+its own site. The last value remaining at a pivot is that of the pivot itself. The cost is therefore
+at most the number `|l.remote|` of boundary links that are not pivots, and nothing else is left in
+the memory.
+
+## Main definitions
+
+* `LGT.GaugeSweep.Layout.output` — the final record of a site, the value of its link.
+* `LGT.GaugeSweep.Layout.issue` — the records after the links of `U` have been moved.
+
+## Main results
+
+* `LGT.GaugeSweep.Layout.deliver` — all values are moved with at most `|l.remote|` gates.
 -/
 
 open Finset ManyBody.Routing
@@ -26,10 +58,13 @@ variable [DecidableEq I] [Fintype E] [Fintype M]
 
 variable [Fintype I] [DecidableEq E] (l)
 
-/-- Store the final answer at one site. -/
+/-- The final record of the site of `e`: the value `u e`, and nothing else. -/
 def output (e : E) : Bag V E M := ⟨∅, ∅, {e}⟩
 
-/-- The links of `U` have already been delivered. -/
+/-- The records after the values of the links in `U` have been moved to their sites. The pivot of a
+block has the values of the boundary links that start in the block and are not in `U`. The site of
+any other link has the value of this link if the link is in `U` or an interior link, and nothing
+otherwise. -/
 def issue (U : Finset E) (e : E) : Bag V E M :=
   if l.pivot (l.src e) = e then ⟨∅, ∅, l.outgoing (l.src e) \ U⟩
   else if e ∈ U then output e else l.standby e
@@ -37,11 +72,14 @@ def issue (U : Finset E) (e : E) : Bag V E M :=
 variable {l}
 
 omit [Fintype M] [Fintype I] in
+/-- Before the first move, the pivots hold the values of all boundary links. -/
 theorem issue_empty : l.issue ∅ = l.place l.readyLinks := by
   funext e
   simp [issue, place, readyLinks]
 
 omit [Fintype M] in
+/-- After all boundary links other than the pivots have been moved, each site holds the value of
+its own link. -/
 theorem Valid.issue_full (hl : l.Valid) : l.issue l.remote = output := by
   funext e
   by_cases hp : l.IsPivot e
@@ -109,7 +147,9 @@ private theorem issue_one (hl : l.Valid) (h : ∀ j, l.Small b (l.readyLinks j))
   grind
 
 omit [Fintype M] in
-/-- Only nonpivot links still on the boundary require an interaction. -/
+/-- In a valid layout in which the values of the boundary links from any block are determined by
+`b ≥ 1` group elements, at most `|l.remote|` two-site gates move the value of each boundary link
+from the pivot of its block to its own site. -/
 theorem deliver (hl : l.Valid) (h : ∀ j, l.Small b (l.readyLinks j)) (hb : 0 < b) :
     l.Route G b l.remote.card (l.place l.readyLinks) output := by
   have hh := Path.batch l.remote l.issue (fun _ he U _ hu ↦ issue_one G hl h hb he U hu)

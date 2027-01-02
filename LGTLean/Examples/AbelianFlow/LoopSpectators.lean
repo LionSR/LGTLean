@@ -7,12 +7,33 @@ import LGTLean.Examples.AbelianFlow.LoopPacking
 import LGTLean.Net.RegisterTensor
 
 /-!
-# Parallel loops with auxiliary registers
+# Overlap with the eigenspaces at zero field in the presence of registers
 
-For a fixed auxiliary vector `a` use the space `W ⊗ a`, of dimension at
-most `dim W`. Every physical logical loop preserves this space. The
-direction of the loops is chosen from the joint state, before choosing
-`a`. In particular no restriction on the correlations of `a` is needed.
+Let `G` be a finite abelian group. The links of the `L × L` torus are the pairs `(v, b)` of a base
+point `v ∈ ℤ_L × ℤ_L` and a direction, horizontal (`false`) or vertical (`true`). The Hilbert space
+has the orthonormal basis of all configurations `g : TorusLink L L → G`; no gauge constraint is
+imposed, and `G` is nontrivial. Let every link `v` carry in addition a register with a finite set
+`Y v` of basis labels, so that the labels of both together are `Z v ≃ G × Y v`. For a vector `z` of
+the joint system and a vector `x` of the links, `fidelityAfterDiscard e z x` is the squared fidelity
+of the pure state `x` with the state that remains of `z` after discarding the registers.
+
+`ClustersAt (linkGeometry L) x d η` means `|⟨x, A B x⟩ - ⟨x, A x⟩ ⟨x, B x⟩| ≤ η` for all
+contractions `A`, `B` supported in regions at distance more than `d`, where the distance
+`linkGeometry L` of two links is the sum of the two cyclic distances of their base points. Let `z`
+be a unit vector whose correlations beyond distance `D n`, for operators on links and registers, are
+at most `dyadicError n` for all `n < l`, where twice the width of the hierarchy of level `l` with
+the separations `D n` is at most `L`. Then every unit vector `x` of an eigenspace `S` of the
+Hamiltonian at zero fields, `twoFieldMatrix G L 0 b J 0`, satisfies
+
+    fidelityAfterDiscard e z x ≤ dim S · dyadicLoss l,  dyadicLoss l = (19 / 20) exp (-2 ^ l / 20).
+
+The bound does not depend on the dimensions of the registers. For the proof, the fidelity is the
+supremum of `|⟨z, x ⊗ a⟩| ^ 2` over unit vectors `a` of the registers. The loop operators preserve
+`S ⊗ a`, whose dimension is at most `dim S`, and they are chosen before `a`.
+
+## Main results
+
+* `LGT.AbelianFields.zeroField_dyadic_aux`: the bound.
 -/
 
 open Matrix ManyBody ManyBody.SpectralFlow
@@ -35,8 +56,11 @@ local notation "𝓨" => Config Y
 local notation "𝓩" => Config Z
 
 omit [∀ v, DecidableEq (Y v)] in
-/-- **Overlap with a zero-field level after discarding all the registers.**
-The dimension factor counts states of the original system only. -/
+/-- **Overlap after discarding the registers.** Let `G` be nontrivial. Let the unit vector `z` of
+the links with registers have correlations at most `dyadicError n` beyond distance `D n` for every
+`n < l`, and let `2 · dyadicWidth D l ≤ L`. Then for every unit vector `x` of an eigenspace `S` at
+zero fields the squared fidelity of `x` with the state of the links is at most
+`dim S · dyadicLoss l`. -/
 theorem zeroField_dyadic_aux {b J E : ℝ} {l : ℕ} {D : ℕ → ℕ}
     {x : EuclideanSpace ℂ 𝓧} {z : EuclideanSpace ℂ 𝓩}
     (hz : ‖z‖ = 1) (hx : x ∈ groundSpace (twoFieldMatrix G L 0 b J 0) E)

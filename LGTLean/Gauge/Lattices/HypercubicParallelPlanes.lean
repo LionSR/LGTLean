@@ -6,12 +6,36 @@ Authors: LGTLean contributors
 import LGTLean.Gauge.Lattices.HypercubicOverlapBound
 
 /-!
-# The contribution from parallel translates
+# The form of neighbouring plaquettes on a torus of side two
 
-In each row of the adjoint incidence operator, Cauchy–Schwarz with
-the actual support size bounds the sum of the diagonal losses by the
-full loss divided by `D-1`. At most half of the diagonal energy can
-come from double counting. All periods greater than one are allowed.
+On the torus `(ℤ_L)^D`, `L ≥ 2`, a plaquette is a pair `(z, q)` of a vertex `z` and a pair of
+directions `q = (μ, ν)`, `μ < ν`, in Lean `q : ManyBody.PairIndex (Fin D)`. Two different
+plaquettes are neighbours if they have a common link (`LGT.IsNeighbour`). Let `k` be a vector of
+`D` real numbers and `χ` the character of `(ℤ_L)^D` with `χ (e_μ) = exp (i k_μ)` for the unit
+vectors `e_μ`.
+
+For `v : PairIndex (Fin D) → ℂ` let `P(v)` be the sum of `|v_q - χ(-z) v_{q'}|²` over all `z`, `q`,
+`q'` such that `(z, q)` and `(0, q')` are neighbours (`LGT.neighbourForm`).
+
+Let `B(k)` be the matrix with the rows `q = (μ, ν)` and the columns the directions, with the
+entries `1 + exp (i k_ν)` in the column `μ` and `1 + exp (i k_μ)` in the column `ν` and `0`
+elsewhere (`ManyBody.pairFactor 1 (LGT.plusWave k)`), and let `W(v) = 8 (D - 1) ‖v‖² - ‖B(k)ᴴ v‖²`
+(`LGT.waveDeficit k v`).
+
+If each term of `P(v)` is multiplied by the number of common links of the two plaquettes, the sum
+is `2 W(v)` (`LGT.sum_plaquetteOverlap_eq`). For `L ≥ 3` this number is one for all neighbours. For
+`L = 2` two parallel plaquettes can have two common links, and the main result bounds the resulting
+difference: for all `L ≥ 2` and `D ≥ 2`
+
+  `(2 D - 3) W(v) ≤ (D - 1) P(v)`.
+
+*Proof.* Only the terms with `q = q'` can have the weight two, hence `2 W(v) ≤ P(v) + S / 2`, where
+`S` is the sum of the weighted terms with `q = q'`. Each direction belongs to `D - 1` pairs `q`,
+and the Cauchy–Schwarz inequality for the components of `B(k)ᴴ v` gives `(D - 1) S ≤ 2 W(v)`.
+
+## Main results
+
+* `LGT.waveDeficit_le_neighbourForm` — the comparison for all `L ≥ 2`.
 -/
 
 open Matrix Finset ManyBody
@@ -124,8 +148,9 @@ private theorem overlap_term_le (z : Fin D → ZMod L) (q p : PairIndex (Fin D))
     rw [add_zero]
     exact mul_le_of_le_one_left (sq_nonneg _) (plaquetteOverlap_ne (Ne.symm h))
 
-/-- Only translates in the same plane can contribute repeated terms.
-At most one part in `2(D-1)` of the full weighted form is lost. -/
+/-- For `L ≥ 2`, `D ≥ 2` and a character `χ` with `χ (e_μ) = exp (i k_μ)`, the form of the
+neighbouring plaquettes satisfies `(2 D - 3) waveDeficit k v ≤ (D - 1) P(v)`. For `L ≥ 3` the
+identity `P(v) = 2 waveDeficit k v` is stronger. -/
 theorem waveDeficit_le_neighbourForm (hD : 2 ≤ D)
     {χ : AddChar (Fin D → ZMod L) ℂ} {k : Fin D → ℝ}
     (hk : ∀ μ, χ (Pi.single μ 1) = Complex.exp (Complex.I * k μ))

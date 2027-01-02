@@ -21,8 +21,7 @@ form, by a part of the energy of the configurations with neighbouring quarks and
 * `LGT.StringBreaking.IsModel.survival_ge`: **away from the resonance the string stays for all
   times**.
 
-The bounds do not depend on the length `k`. The statements mention no gauge theory; the file moves
-to QICLean.
+The bounds do not depend on the length `k`.
 -/
 
 open Finset Matrix

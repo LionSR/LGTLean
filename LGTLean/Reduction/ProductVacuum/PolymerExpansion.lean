@@ -35,8 +35,7 @@ Keep only the sets of polymers whose connected parts have total order at most `M
 
 The orders larger than `M` are put into one polymer for every `I`, so that the family is finite.
 
-The argument is that of `docs/conjectures/peps_from_expansion.md`. This file mentions no gauge
-theory; it belongs in QICLean.
+The argument is that of `docs/conjectures/peps_from_expansion.md`.
 -/
 
 open ManyBody Finset

@@ -6,11 +6,32 @@ Authors: LGTLean contributors
 import LGTLean.Examples.FreeVertexOneWall
 
 /-!
-# Labelling the one-wall configurations by their positions
+# Fillings of a ring with one defect
 
-The free sublattice of the ring has odd length. At each of its bonds there is a unique
-lowest classical filling with a defect there. The lower of the two kinds of defects
-changes when the field passes through the repulsion.
+Consider a ring whose vertices are divided into two alternating sublattices. The vertices with
+`s v = true` are always full. Those with `s v = false`, called free, are full or empty, and `σ`
+maps a free vertex to the next one. Let `m` be the number of free vertices, which equals the
+number of full ones, and let `m` be odd. The classical energy of a filling `ν` of the free
+vertices is the sum over the bonds `(v, σ v)` of
+
+`h/2` if both ends are empty, `0` if exactly one is full, `W - h/2` if both are full
+
+(`wallSum`). For `0 < h < 2W` it is lowest for alternating fillings. Since `m` is odd, there is at
+least one exceptional bond, or wall, where two neighbours are both empty or both full.
+
+For `0 < h < W` or `W < h < 2W` the fillings of lowest energy `min (h/2, W - h/2)` have exactly
+one wall, of the cheaper kind: empty for `h < W` and full for `h > W`. There is one for each free
+vertex `v`, with the wall at `(v, σ v)`, and every other filling has an energy greater by at least
+`D`, with `D = min (h, W - h)` in the first case and `D = min (h - W, 2W - h)` in the second.
+
+## Main definitions
+
+* `LGT.YangMills.MatterSites.IsOneWallFamily`: a family of these fillings, labelled by the
+  position of the wall.
+
+## Main results
+
+* `LGT.YangMills.MatterSites.IsWallRing.exists_one_wall_family`: its existence.
 -/
 
 namespace LGT.YangMills.MatterSites
@@ -18,17 +39,27 @@ namespace LGT.YangMills.MatterSites
 variable {V E : Type*} [Fintype V] [DecidableEq V] [Fintype E]
   {Λ : Lattice V E} {s : V → Bool} {σ : Equiv.Perm V} {e₁ e₂ : V → E}
 
-/-- The configurations of the lowest level, with the position and the value of the
-exceptional bond. Its left endpoint `v` belongs to the free sublattice. -/
+/-- The fillings `p i` of lowest classical energy on a ring, one for each free vertex `i`:
+alternating except at the bond from `i` to `σ i`, whose ends are both empty for `h < W` and both
+full for `h > W`. They have the same number `M` of full vertices, and all other fillings have an
+energy greater by at least `D`. -/
 structure IsOneWallFamily (Λ : Lattice V E) (s : V → Bool) (σ : Equiv.Perm V)
     (h W D : ℝ) (M : ℕ) (p : {v // s v = false} → V → Bool) : Prop where
+  /-- Every filling of the family has `M` full vertices, with those of the full sublattice. -/
   number : ∀ i, fullNumber s (p i) = M
+  /-- The number of full vertices for an empty wall. -/
   below : h < W → 2 * M + 1 = 3 * (Finset.univ.filter fun v ↦ s v = true).card
+  /-- The number of full vertices for a full wall. -/
   above : W < h → 2 * M = 3 * (Finset.univ.filter fun v ↦ s v = true).card + 1
+  /-- The ends of the bond `i` are both empty for `h < W` and both full for `h > W`. -/
   wall : ∀ i, p i i = decide (W < h) ∧ p i (σ i) = decide (W < h)
+  /-- At every other bond exactly one end is full. -/
   alternating : ∀ i v, s v = false → v ≠ i.val → p i (σ v) = !p i v
+  /-- The energy of every filling of the family is `min (h/2, W - h/2)`. -/
   energy : ∀ i, wallSum Λ s h W (p i) = min (h / 2) (W - h / 2)
+  /-- Different labels belong to different fillings. -/
   distinct : ∀ i j, (∀ v, s v = false → p i v = p j v) → i = j
+  /-- A filling that is not in the family has an energy greater by at least `D`. -/
   gap : ∀ ν : V → Bool, (∃ i, ∀ v, s v = false → p i v = ν v) ∨
     min (h / 2) (W - h / 2) + D ≤ wallSum Λ s h W ν
 
@@ -53,8 +84,10 @@ private theorem relabelWallTable {α : Type*} [Finite α] {p p' : α → V → B
   obtain ⟨i, rfl⟩ := Finite.surjective_of_injective hi' j
   exact ⟨i, fun v hv ↦ (h i v hv).symm.trans (hj v hv)⟩
 
-/-- The order on the two sides of the wall, together with the classical gap
-`D = min h (W-h)` for the empty wall and `D = min (h-W) (2W-h)` for the full wall. -/
+/-- On a ring with an odd number of free vertices let `0 < D`, and either `h < W` and
+`D = min (h, W - h)`, or `W < h` and `D = min (h - W, 2W - h)`. Then there are a number `M` and a
+family of fillings with one wall at each position which have the lowest energy, while all others
+have an energy greater by at least `D`. -/
 theorem IsWallRing.exists_one_wall_family (hR : IsWallRing Λ s σ e₁ e₂)
     (hs : ∀ e, s (Λ.dst e) = !s (Λ.src e))
     (hq : ∀ x, s x = false → (Finset.univ.filter fun e ↦ freeEnd Λ s e = x).card = 2)

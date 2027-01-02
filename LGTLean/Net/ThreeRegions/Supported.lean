@@ -6,12 +6,27 @@ Authors: LGTLean contributors
 import LGTLean.Net.ThreeRegions.Family
 
 /-!
-# Exact local realizations
+# Path operators with exact supports
 
-These data can be checked at a solvable point and then transported.
-A common envelope suffices for all four commutators.
+Let `W` be a subspace of the Hilbert space of a finite system. `Realizes X W M N K` says that
+there are unitaries `U₁` on the region `M`, `U₂` on the region `N` and an orthogonal projection
+`Q` on the region `K`, exactly supported there, with
 
-These finite-register lemmas belong with site placement and channels in QICLean.
+    Q z = z,    U₂ z = U₁ z,    Q U₁ z = 0    for all z ∈ W.
+
+`Clear g r M N K` says that no site is within distance `r` of all three regions. These two
+conditions are the exact version of `ManyBody.ThreeRegions.Obstruction` for one region; they can
+be verified in models with commuting terms. If one region `S` contains `M`, `N` and `K`, then
+`U₁`, `U₂`, `Q` and `Q U₁` are contractions on `S`, and commute with everything disjoint from `S`.
+
+## Main definitions
+
+* `ManyBody.ThreeRegions.Localized`, `ManyBody.ThreeRegions.Realizes`,
+  `ManyBody.ThreeRegions.Clear`.
+
+## Main results
+
+* `ManyBody.ThreeRegions.Localized.controls`: the four operators are contractions on `S`.
 -/
 
 open Finset Matrix QuantumCircuit ManyBody.Visibility ManyBody.Visibility.Dilation
@@ -44,21 +59,26 @@ variable {Y : Submodule ℂ (EuclideanSpace ℂ (Config X))}
 
 variable {I : Type*} {A : I → Finset V} {r : ℕ}
 
-/-- The two paths and the separating measurement, specified by
-their support regions in the original model. -/
+/-- The two unitaries of `p` act on the regions `M` and `N`, and the projection on the region
+`K`. -/
 structure Localized (X : V → Type) [∀ i, Fintype (X i)] [∀ i, DecidableEq (X i)]
     (p : Paths (Config X)) (M N K : Finset V) : Prop where
+  /-- The first unitary acts on `M`. -/
   first : p.first ∈ supportedOperators X M
+  /-- The second unitary acts on `N`. -/
   second : p.second ∈ supportedOperators X N
+  /-- The projection acts on `K`. -/
   check : p.check ∈ supportedOperators X K
 
-/-- Physical realization on a whole subspace. -/
+/-- There are unitaries on `M` and `N` and a projection on `K` satisfying the three identities of
+`Paths.Valid` at every vector of the subspace `W`. -/
 def Realizes (X : V → Type) [∀ i, Fintype (X i)] [∀ i, DecidableEq (X i)]
     (W : Submodule ℂ (EuclideanSpace ℂ (Config X))) (M N K : Finset V) : Prop :=
   ∃ p : Paths (Config X), Localized X p M N K ∧ ∀ z ∈ W, p.Valid z
 
 variable {M N : Finset V} {p : Paths (Config X)}
 
+/-- A unitary matrix has operator norm at most one. -/
 theorem unitary_le {n : Type*} [Fintype n] [DecidableEq n]
     {U : Matrix n n ℂ} (h : U ∈ unitary _) : ‖U‖ ≤ 1 := by
   have he := l2_opNorm_conjTranspose_mul_self U
@@ -66,6 +86,8 @@ theorem unitary_le {n : Type*} [Fintype n] [DecidableEq n]
   have h1 : IsStarProjection (1 : Matrix n n ℂ) := .one _
   nlinarith [h1.norm_le]
 
+/-- If `M`, `N`, `K` are contained in `S`, the operators `U₁`, `U₂`, `Q` and `Q U₁` act on `S` and
+have norm at most one. -/
 theorem Localized.controls (hl : Localized X p M N K)
     (hm : M ⊆ S) (hn : N ⊆ S) (hk : K ⊆ S) :
     p.Controls (fun O ↦ O ∈ supportedOperators X S ∧ ‖O‖ ≤ 1) := by
@@ -78,10 +100,11 @@ theorem Localized.controls (hl : Localized X p M N K)
     (supportedOperators X S).mul_mem hc ha, (norm_mul_le _ _).trans
       ((mul_le_of_le_one_right (norm_nonneg _) hu).trans hv)⟩
 
-/-- No point is close to all three regions. -/
+/-- No site is within distance `r` of each of the regions `M`, `N` and `K`. -/
 def Clear (g : ManyBody.SpectralFlow.Geometry V D m) (r : ℕ) (M N K : Finset V) :=
   Disjoint (reach g r M ∩ reach g r N) (reach g r K)
 
+/-- The condition `Clear` persists when the radius is decreased. -/
 theorem Clear.mono {s : ℕ} (h : Clear g r M N K) (hs : s ≤ r) : Clear g s M N K :=
   Disjoint.mono (inter_subset_inter (reach_mono hs Subset.rfl) (reach_mono hs Subset.rfl))
     (reach_mono hs Subset.rfl) h

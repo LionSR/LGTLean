@@ -6,10 +6,29 @@ Authors: LGTLean contributors
 import LGTLean.Examples.QuarkWall.WallLaw
 
 /-!
-# A band of different quark numbers for the closed Hamiltonian
+# The spectrum of the closed Hamiltonian from low states of different quark numbers
 
-The transfer to the closed operator uses the variational characterization already
-available in LGTLean. A band need not be contained in a single charge sector.
+Consider `SU(N)` gauge theory with staggered quarks on the ring `ℤ/L`, with Hamiltonian
+`H - μ' 𝒩`, where `𝒩` is the quark number. In the representation by functions of the
+configurations, let `Ψ_i`, `i ∈ I`, be `k ≥ 1` orthonormal physical eigenvectors with quark
+numbers `Q_i` and energies `E_i ∈ [e, e + δ]`, and let the energies on their orthogonal complement
+be at least `e + Δ` (`LGT.FluxTail.IsGappedGroundSpaceOn`). The numbers `Q_i` may be different.
+Then:
+
+* the closure of `H - μ' 𝒩` on the Hilbert space of the gauge-invariant states is self-adjoint,
+  has `k` eigenvalues, with multiplicity, in `[e, e + δ]`, and its remaining spectrum is in
+  `[e + Δ, ∞)` (`ManyBody.HasLowEigenspace`);
+* the lowest energy `F(n)` among the states with `n` quarks satisfies `e ≤ F(Q_i) ≤ E_i`, and
+  `F(n) ≥ e + Δ` if `n` is none of the `Q_i` and there are physical states with `n` quarks.
+
+Each `Ψ_i` is a trial state for its quark number. A subspace with another quark number is
+orthogonal to all `Ψ_i`.
+
+## Main results
+
+* `LGT.FluxTail.IsGappedGroundSpaceOn.trial_in`, `LGT.FluxTail.IsGappedGroundSpaceOn.bound_in`:
+  the two general facts on subspaces.
+* `LGT.YangMills.IsQuarkLinkBasis.mixed_band`: the theorem.
 -/
 
 open LGT.FluxTail
@@ -22,7 +41,8 @@ namespace LGT.FluxTail
 variable {X I : Type*} {K S : Submodule ℂ ℓ²(X, ℂ)} {T : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)}
     {d : X → ℝ} {ψ : I → ℓ²(X, ℂ)} {E : I → ℝ} {e δ Δ : ℝ} {B : ℕ → Set X}
 
-/-- A single member of the band gives a variational bound in its own sector. -/
+/-- If one of the low eigenvectors `ψ_i` of `d + T` in `K` lies in the subspace `S`, then `K ∩ S`
+contains a normalized state with mean energy at most `E_i`. -/
 theorem IsGappedGroundSpaceOn.trial_in (h : IsGappedGroundSpaceOn K d T ψ E e δ Δ)
     {i : I} (hi : ψ i ∈ S) : HasTrialState (K ⊓ S) d T (E i) := by
   refine ⟨ψ i, ⟨h.mem i, hi⟩, h.orthonormal.1 i, (E i : ℂ) • ψ i - T (ψ i), fun x ↦ ?_, ?_⟩
@@ -31,7 +51,9 @@ theorem IsGappedGroundSpaceOn.trial_in (h : IsGappedGroundSpaceOn K d T ψ E e �
   · rw [sub_add_cancel, inner_smul_right, inner_self_eq_norm_sq_to_K, h.orthonormal.1 i]
     simp
 
-/-- A sector orthogonal to the band inherits the bound on its complement. -/
+/-- Let all low eigenvectors `ψ_i` be orthogonal to the subspace `S`, and let `K` be preserved by
+the restriction to an increasing sequence of finite sets of configurations that exhausts them.
+Then all normalized states of `K ∩ S` with finite energy have mean energy at least `e + Δ`. -/
 theorem IsGappedGroundSpaceOn.bound_in [Finite I] (h : IsGappedGroundSpaceOn K d T ψ E e δ Δ)
     (hB : ∀ n, (B n).Finite) (hmono : Monotone B) (hex : ∀ x, ∃ n, x ∈ B n)
     (hBK : ∀ n, ∀ z ∈ K, cut (B n) z ∈ K) (hS : ∀ i, ∀ z ∈ S, ⟪ψ i, z⟫_ℂ = 0) :
@@ -60,9 +82,12 @@ variable {N : ℕ} {ι : Type*} [Fintype ι] [DecidableEq ι]
 
 attribute [local instance high] LinearOrder.toDecidableEq
 
-/-- Sector minima and the spectrum on all physical states. Each low vector may
-belong to a different charge sector. Equality at the bottom of a sector follows
-whenever the corresponding energy attains the common lower bound. -/
+/-- Let `k ≥ 1` orthonormal physical eigenvectors `Ψ_i` with quark numbers `Q_i` have energies in
+`[e, e + δ]`, and let the energies on their orthogonal complement be at least `e + Δ`, `Δ ≥ 0`.
+Then the closed Hamiltonian at the chemical potential `μ'` has exactly `k` eigenvalues, with
+multiplicity, in `[e, e + δ]`, and no other spectrum below `e + Δ`. For each `i` the states with
+`Q_i` quarks are nonzero and their lowest energy lies in `[e, E_i]`; for every other quark number
+that occurs it is at least `e + Δ`. -/
 theorem IsQuarkLinkBasis.mixed_band
     [μ.IsOpenPosMeasure] [Nontrivial (Fin N)]
     {κ : Type} {b : Module.Basis κ ℂ (Space (specialUnitaryHom (Fin N)))} {ev : κ → ℝ} {o : κ}

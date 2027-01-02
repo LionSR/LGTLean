@@ -19,8 +19,6 @@ direct sum of the eigenspaces of `T` and the orthonormal basis can be chosen to 
 eigenvectors (`ManyBody.exists_orthonormal_eigenbasis`). An example is the Casimir operator on the
 representative functions of a compact matrix group with the inner product of `L²`.
 
-This file mentions no gauge theory and belongs in QICLean, with `LGTLean/Net/BasisInner.lean`.
-
 ## Main results
 
 * `ManyBody.exists_orthonormal_basis` — the Gram–Schmidt basis.

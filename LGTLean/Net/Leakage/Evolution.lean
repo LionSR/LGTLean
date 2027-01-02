@@ -26,8 +26,6 @@ is isometric there, and extends to the Hilbert space. So for `r < 1` the hypothe
 `eq:conditions_ham_general` of arXiv:2110.06942 determine the evolution, and no essential
 self-adjointness has to be assumed. For a bounded `W` one may take `F n = ⊤`; that evolution is
 `ManyBody.UnitaryFlow.perturb`, and it is the evolution for every other filtration as well.
-
-This file mentions no gauge theory and belongs in QICLean.
 -/
 
 open MeasureTheory intervalIntegral Filter Topology

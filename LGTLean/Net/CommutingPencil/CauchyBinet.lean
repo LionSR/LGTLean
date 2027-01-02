@@ -7,13 +7,24 @@ import LGTLean.Net.CommutingPencil.Cauchy
 import Mathlib.Data.Finset.Sort
 
 /-!
-# Cauchy–Binet and strict total positivity of a product
+# The Cauchy–Binet formula and products of strictly totally positive matrices
 
-We sum over strictly increasing lists in the intermediate space. For positivity
-of every minor the intermediate dimension must be at least the smaller outer
-dimension. This includes both the single determinant maps and the Gram matrix
-in the question of `docs/conjectures/seventh_casimir.md` (arXiv:2407.19181v2,
-lines 883–885).
+For a `k × μ` matrix `A` and a `μ × k` matrix `B` over a commutative ring, where `μ` is a finite
+linearly ordered set, `det (A B)` is the sum of `det A_{[k],P} det B_{P,[k]}` over the `k`-element
+subsets `P` of `μ`, here written as strictly increasing maps `p : Fin k → μ`. The proof expands the
+determinant over all maps `Fin k → μ`, discards those that are not injective, and sorts the others.
+
+A matrix is strictly totally positive if all its square minors, with rows and columns in increasing
+order, are positive (`Matrix.IsStrictlyTotallyPos`). By the formula a product `A B` of two such
+matrices is strictly totally positive if the intermediate dimension `|μ|` is at least the smaller
+outer dimension; in particular so is the Gram matrix `Bᵀ B` if `B` has at least as many rows as
+columns. This includes the matrices in the question of `docs/conjectures/seventh_casimir.md`
+(arXiv:2407.19181v2, lines 883–885).
+
+## Main results
+
+* `Matrix.det_mul_cauchyBinet`, `Matrix.det_mul_submatrix_cauchyBinet`: the formula.
+* `Matrix.IsStrictlyTotallyPos.mul`, `Matrix.IsStrictlyTotallyPos.gram`: strict total positivity.
 -/
 
 open Finset Function Equiv
@@ -55,7 +66,8 @@ private theorem det_mul_expand (A : Matrix (Fin k) μ R) (B : Matrix μ (Fin k) 
   rw [Finset.sum_comm]
 
 open scoped Classical in
-/-- Cauchy–Binet for a linearly ordered intermediate basis. -/
+/-- **The Cauchy–Binet formula**: `det (A B) = ∑_p det (A_{·,p}) det (B_{p,·})`, over the strictly
+increasing maps `p : Fin k → μ`. -/
 theorem det_mul_cauchyBinet [LinearOrder μ] (A : Matrix (Fin k) μ R) (B : Matrix μ (Fin k) R) :
     (A * B).det = ∑ p : Fin k → μ with StrictMono p,
       (A.submatrix id p).det * (B.submatrix p id).det := by
@@ -97,7 +109,9 @@ theorem det_mul_cauchyBinet [LinearOrder μ] (A : Matrix (Fin k) μ R) (B : Matr
         exact ⟨(q, σ), mem_product.mpr ⟨mem_filter.mpr ⟨mem_univ _, hq⟩, mem_univ _⟩, he⟩
 
 open scoped Classical in
-/-- The version with lists of outer rows and columns. -/
+/-- The Cauchy–Binet formula for the minor of `A B` with the rows `r` and the columns `c`:
+`det ((A B)_{r,c}) = ∑_p det (A_{r,p}) det (B_{p,c})`, over the strictly increasing `p : Fin k → μ`.
+-/
 theorem det_mul_submatrix_cauchyBinet [LinearOrder μ] (A : Matrix ι μ R) (B : Matrix μ κ R)
     (r : Fin k → ι) (c : Fin k → κ) :
     ((A * B).submatrix r c).det = ∑ p : Fin k → μ with StrictMono p,
@@ -105,7 +119,7 @@ theorem det_mul_submatrix_cauchyBinet [LinearOrder μ] (A : Matrix ι μ R) (B :
   rw [submatrix_mul A B r id c bijective_id, det_mul_cauchyBinet]
   rfl
 
-/-- If the intermediate dimension is too small, every larger minor vanishes. -/
+/-- If the intermediate dimension is less than `k`, every `k × k` minor of `A B` vanishes. -/
 theorem det_mul_submatrix_eq_zero_of_card_lt [LinearOrder μ]
     (A : Matrix ι μ R) (B : Matrix μ κ R)
     (r : Fin k → ι) (c : Fin k → κ) (h : Fintype.card μ < k) :
@@ -121,7 +135,8 @@ theorem det_mul_submatrix_eq_zero_of_card_lt [LinearOrder μ]
 variable [LinearOrder μ] [PartialOrder ι] [PartialOrder κ] [LinearOrder R] [IsStrictOrderedRing R]
     {A : Matrix ι μ R} {B : Matrix μ κ R}
 
-/-- Positivity for any order for which an intermediate minor is available. -/
+/-- If `A` and `B` are strictly totally positive and `k` is at most the intermediate dimension,
+every `k × k` minor of `A B` with increasing rows and columns is positive. -/
 theorem IsStrictlyTotallyPos.det_mul_submatrix_pos (hA : A.IsStrictlyTotallyPos)
     (hB : B.IsStrictlyTotallyPos) {r : Fin k → ι} {c : Fin k → κ}
     (hr : StrictMono r) (hc : StrictMono c) (hk : k ≤ Fintype.card μ) :
@@ -137,7 +152,8 @@ theorem IsStrictlyTotallyPos.det_mul_submatrix_pos (hA : A.IsStrictlyTotallyPos)
     e.strictMono.comp (show StrictMono (Fin.castLE hk) from fun _ _ h => h)
   exact ⟨_, mem_filter.mpr ⟨mem_univ _, he⟩⟩
 
-/-- The product is strictly totally positive up to the exact dimension obstruction. -/
+/-- The product of two strictly totally positive matrices is strictly totally positive if the
+intermediate dimension is at least the smaller of the two outer dimensions. -/
 theorem IsStrictlyTotallyPos.mul [Fintype ι] [Fintype κ] (hA : A.IsStrictlyTotallyPos)
     (hB : B.IsStrictlyTotallyPos)
     (h : min (Fintype.card ι) (Fintype.card κ) ≤ Fintype.card μ) :
@@ -149,8 +165,8 @@ theorem IsStrictlyTotallyPos.mul [Fintype ι] [Fintype κ] (hA : A.IsStrictlyTot
   rw [Fintype.card_fin] at hi hj
   exact (le_min hi hj).trans h
 
-/-- In particular, a tall strictly totally positive matrix has a strictly
-totally positive Gram matrix. -/
+/-- If `B` is strictly totally positive and has at least as many rows as columns, then `Bᵀ B` is
+strictly totally positive. -/
 theorem IsStrictlyTotallyPos.gram [Fintype κ] (hB : B.IsStrictlyTotallyPos)
     (h : Fintype.card κ ≤ Fintype.card μ) : (Bᵀ * B).IsStrictlyTotallyPos :=
   hB.transpose.mul hB ((min_le_left _ _).trans h)

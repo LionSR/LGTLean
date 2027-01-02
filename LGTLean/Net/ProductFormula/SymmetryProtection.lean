@@ -43,8 +43,6 @@ bound the partial sums of `[H_m, O]`, to which the averages do not contribute, a
 with the `H_m`. By the Jacobi identity `[D_i, [Θ, O]] = [[D_i, Θ], O]`, and `[D_i, Θ]` is a partial
 sum of the rotated `[D_i, T_j]`.
 
-This file mentions no gauge theory and belongs in QICLean.
-
 *Source.* Simulations with interlaced symmetry transformations are due to Tran, Su, Carney and
 Taylor, arXiv:2006.16248, `main-arxiv.tex`, lines 247–315, who bound the error of the evolution
 operator, with norms of the whole Hamiltonian (`lem:pf1finalbound`, lines 479–491), and study local

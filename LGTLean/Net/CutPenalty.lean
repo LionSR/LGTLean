@@ -21,8 +21,6 @@ the projection onto the states with small heights, and
   effective by more than a factor of two.
 * `ManyBody.inner_cutPenalty_le`: `⟨v, h v⟩ ≤ 2 λ ‖Y v‖² + 3 λ y₀² ‖(1 - Q) v‖²`: the error in a low
   state with `Y v` small is the probability of the large heights.
-
-This file mentions no gauge theory and belongs in QICLean.
 -/
 
 open scoped InnerProductSpace

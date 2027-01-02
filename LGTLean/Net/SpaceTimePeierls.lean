@@ -23,9 +23,6 @@ neighbouring columns are bad if all are closed; the probability is at most
 number of disjoint sets, given all others. If two neighbouring vertices of the square lattice are
 not joined to each other, then one of at most three such sets is bad. So Peierls' bound
 (`LGT.sum_separated_le`) applies.
-
-This file mentions no gauge theory. It moves to QICLean together with
-`LGTLean/Net/RandomCluster.lean`.
 -/
 
 open Finset LGT.Clusters LGT.DecisionTree LGT.RandomCluster LGT.HomogeneousClusters

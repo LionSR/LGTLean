@@ -21,8 +21,6 @@ The product `∏_e G_e` acts on all modes together (`LGT.FermionFock.piHom`).
 
 Proof: `det(1 + ⨁_e D_e(g_e)) = ∏_e det(1 + D_e(g_e))`, and the integral over the product is the
 product of the integrals. The groups need not be second countable.
-
-This file mentions no gauge theory and belongs in QICLean.
 -/
 
 open Matrix MeasureTheory

@@ -23,8 +23,6 @@ another stage, whose creators are of second order, and a remainder of operators 
 sites.** In particular the numbers `d_X` of the new stage are again bounded by `μ`: they are the
 difference of the mean values of a local operator `T_X` in the two vacua, hence a mean value of
 `T_X - C T_X C*`.
-
-The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open ManyBody LGT.FluxTail LGT.ProductVacuum Filter Topology NormedSpace

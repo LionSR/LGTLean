@@ -8,13 +8,36 @@ import LGTLean.Net.Wiring.Wires
 import LGTLean.Net.Crossing.RankOne
 
 /-!
-# A rank certificate for each adaptive computation path
+# Bounding Schmidt ranks by cuts of the wiring graph
 
-Record the actual sizes of all intermediate wire alphabets, independently
-of the input. For any bipartition of the gates and output terminals,
-every wire crossing contributes at most one dimension factor.
+Let `c` be a circuit on the finite set of wires `V`, whose layers may depend on earlier outcomes,
+and `z` a branch of it, that is, a sequence of outcomes. Suppose that along the branch every gate
+acts on at most `a` wires, where `a > 0`, and every wire leaving a layer has dimension at most `χ`
+(`Fits a χ c z`). Then there is a wiring graph `d` (`QuantumCircuit.Wiring.Diagram`), whose nodes
+are the gates, the single wires idle in a layer, and the output ends of the wires, such that for
+every two-coloring `p` of its nodes
 
-The circuit estimates belong in QICLean with the cut-rank interface.
+    rank across the cut of the outputs ≤ χ ^ (split edges) · rank across the cut of the inputs.
+
+Here the output of the branch is cut according to the colors of the output nodes, the input
+according to those of the input nodes, and an edge is split if its ends have different colors. The
+graph depends on the branch only, not on the matrices of the gates or the input. It satisfies
+
+    (edges) + |V| = (nodes) + ∑ over the gates, (arity - 1),
+
+and has degrees at most `2a`. For a product input the last factor is at most one.
+
+The graph is built by induction, adding the first layer with `Diagram.prepend` and using the rank
+inequality for one layer.
+
+## Main definitions
+
+* `QuantumCircuit.Wiring.Fits`.
+
+## Main results
+
+* `QuantumCircuit.Wiring.contraction`: the inequality for arbitrary inputs.
+* `QuantumCircuit.Wiring.branch_diagram`: product inputs.
 -/
 
 open Matrix Finset ManyBody
@@ -27,16 +50,19 @@ variable {V : Type} [Fintype V] [DecidableEq V] {X Y Z : V → Type}
   {Γ : Geometry V} {G : Finset V → (V → Type) → (V → Type) → Type 1} [GateFamily G]
   {a χ : ℕ}
 
-/-- On one selected branch all gates have arity at most `a`, and all
-wires leaving layers have dimension at most `χ`. -/
+/-- Along the branch `z` every gate acts on at most `a` wires, and every wire leaving a layer has
+dimension at most `χ`. -/
 def Fits (a χ : ℕ) : {X Z : V → Type} → (c : Circuit Γ G X Z) → c.Index → Prop
   | _, _, Circuit.done _, _ => True
   | _, _, Circuit.step (Y := Y) L next, z =>
     (∀ b ∈ L.cells, (Γ.cell b).card ≤ a) ∧
       (∀ v, Fintype.card (Y v) ≤ χ) ∧ Fits a χ (next z.1) z.2
 
-/-- A single finite graph certifies every cut, simultaneously for all
-interpretations of the gates and all input states. -/
+/-- If `0 < a` and `Fits a χ c z`, there is a wiring graph `d` with
+`d.Budget a (work (joinCost Γ) c z)` such that, for all matrices of the gates, all inputs `u` and
+all two-colorings `p` of the nodes, the cut rank of the output of the branch `z` along the colors
+of the output nodes is at most `χ ^ splits d.ends p` times that of `u` along the colors of the
+input nodes. -/
 theorem contraction (ha : 0 < a) :
     {X Z : V → Type} → [∀ v, Fintype (X v)] → [∀ v, DecidableEq (X v)] →
       (c : Circuit Γ G X Z) → ∀ z, Fits a χ c z →
@@ -66,8 +92,10 @@ theorem contraction (ha : 0 < a) :
 
 variable [∀ v, Fintype (X v)] [∀ v, DecidableEq (X v)]
 
-/-- Product inputs cost no rank, including when the branch is rescaled
-after the measurement. -/
+/-- Let `u` be a multiple of the output of the branch `z` on a product input, where `0 < a` and
+`Fits a χ c z`. There is a wiring graph `d` with `d.Budget a (work (joinCost Γ) c z)` such that
+the cut rank of `u` along the colors of the output nodes is at most `χ ^ splits d.ends p` for
+every two-coloring `p`. -/
 theorem branch_diagram (ha : 0 < a) (ev : Interpretation G) (c : Circuit Γ G X Z)
     (z : c.Index) (h : Fits a χ c z) (α : ℂ) (f : ∀ i, X i → ℂ)
     {u : Config Z → ℂ} (he : u = α • (c.kraus ev z *ᵥ fun x ↦ ∏ i, f i (x i))) :

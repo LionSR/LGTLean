@@ -6,15 +6,36 @@ Authors: LGTLean contributors
 import LGTLean.Net.ReversibleUpdate
 
 /-!
-# Compiling in-place reversible updates
+# Circuits for reversible updates from a schedule
 
-The clock determines sequential order, the slot determines simultaneous blocks.
-An update may read a site scheduled in the same or a later layer. If two updates
-in one layer share an input, they belong to the same block. A separate triangular
-order certifies reversibility, allowing a whole chain to become a single block gate.
+Let `V` be a finite set of sites with finite sets `X v` of labels, and let `F` be a map of the
+configurations `(x v)_v` to themselves. Suppose that the new value `F x v` depends only on the
+coordinates in a finite set `D v ∋ v` (`ManyBody.Reversible.Reads F D`), and that for a rank
+function on the sites `x v` is determined by `F x v` and the coordinates of smaller rank
+(`ManyBody.Reversible.Triangular F rank`). Then every partial update, which replaces only the
+coordinates in a set of sites (`ManyBody.Reversible.write`), is a permutation of the configurations.
 
-This belongs with the unitary circuit model in QICLean once its block gate
-interface settles.
+A schedule gives every site `v` a clock value `time v` and a number `slot v`. The sites with the
+same clock value are updated in one layer of a circuit, and those with the same clock value and the
+same slot by one gate. The conditions (`Schedule`) are that `F` changes no site with `time v ≥ d`,
+that a site is updated before or together with the sites it reads, that two sites of one layer with
+a common input belong to one gate, and that the set of inputs of every gate has a property `P` for
+which a one-step gate exists (`ManyBody.SpectralFlow.Regional.HasBlocks`).
+
+The main theorem says that the permutation matrix `|y⟩ ↦ |F y⟩` is then realized exactly, with no
+additional sites, by a unitary circuit whose depth is at most the number `d` of clock values and
+which has at most `∑_{t < d} n t` gates, where `n t` bounds the slots at the time `t`. The proof is
+an induction over the clock: because the inputs of a site are updated no earlier than the site, the
+composition of the partial updates of the layers is the partial update of their union.
+
+## Main definitions
+
+* `ManyBody.Reversible.tile`: the sites with a given clock value and a given slot.
+* `ManyBody.Reversible.Schedule`: the conditions on a schedule.
+
+## Main results
+
+* `ManyBody.Reversible.Schedule.compile`: the circuit with depth `≤ d` and `≤ ∑_{t < d} n t` gates.
 -/
 
 open Finset Matrix QuantumCircuit QuantumCircuit.UnitaryCircuit
@@ -29,7 +50,7 @@ variable {V : Type} [Fintype V] [DecidableEq V] {X : V → Type}
   {F : Config X → Config X} {R S T : Finset V} {D : V → Finset V}
   [∀ v, Nonempty (X v)] {P : Finset V → Prop} {rank time slot : V → ℕ} {d : ℕ} {n : ℕ → ℕ}
 
-/-- Writes with clock `t` in block `j`. -/
+/-- The set of the sites `v` with `time v = t` and `slot v = j`, which one gate updates together. -/
 def tile (time slot : V → ℕ) (t j : ℕ) := univ.filter fun v ↦ time v = t ∧ slot v = j
 
 omit [DecidableEq V] in
@@ -37,16 +58,24 @@ omit [DecidableEq V] in
 theorem mem_tile {t j : ℕ} {v : V} : v ∈ tile time slot t j ↔ time v = t ∧ slot v = j := by
   simp [tile]
 
-/-- The first `d` layers, with at most `n t` gates in layer `t`.
-Sites with clock `d` or larger are never changed. -/
+/-- The conditions under which the update `F`, whose coordinate `v` reads the sites `D v`, is
+carried out in `d` layers with at most `n t` gates in layer `t`. The site `v` is updated in the
+layer `time v` by the gate with the number `slot v`; sites with `d ≤ time v` are not changed by `F`.
+The property `P` describes the sets of sites on which a gate may act. -/
 structure Schedule (F : Config X → Config X) (D : V → Finset V) (time slot : V → ℕ)
     (d : ℕ) (n : ℕ → ℕ) (P : Finset V → Prop) : Prop where
+  /-- `F x v` depends only on the coordinates of `x` in `D v`, and `v ∈ D v`. -/
   reads : Reads F D
+  /-- Sites with a clock value of at least `d` are not changed. -/
   idle : ∀ v, d ≤ time v → ∀ x, F x v = x v
+  /-- The slots of the layer `t` are smaller than `n t`. -/
   bound : ∀ v, time v < d → slot v < n (time v)
+  /-- No site that `v` reads is updated in an earlier layer than `v`. -/
   later : ∀ v, time v < d → ∀ u ∈ D v, time v ≤ time u
+  /-- Two sites of one layer that read a common site have the same slot. -/
   merge : ∀ u v, time u < d → time u = time v →
     ∀ z ∈ D u, z ∈ D v → slot u = slot v
+  /-- The set of all sites read by one gate has the property `P`. -/
   allowed : ∀ t < d, ∀ j < n t, P ((tile time slot t j).biUnion D)
 
 namespace Schedule
@@ -125,9 +154,11 @@ private theorem upTo (h : Schedule F D time slot d n P) (hF : Triangular F rank)
     · rw [op_comp, he, h.reads.write_union hdep]
       exact eb.mul ea
 
-/-- **Simulation with no workspace.** Depth is at most the number of clock values
-and gate count at most the sum of the numbers of slots. Both bounds refer to the
-same circuit, which realizes the exact permutation on all basis labels. -/
+/-- **Circuit of a schedule.** Let `F` be triangular for some rank function, let `h` be a schedule
+with `d` layers and at most `n t` gates in layer `t`, and suppose that every nonempty set of sites
+with the property `P` is a cell of `Γ` of cost at most one. Then a single unitary circuit on `Γ`,
+acting on the same sites, has depth at most `d`, at most `∑_{t < d} n t` gates, and maps every basis
+vector `|y⟩` to `|F y⟩`. -/
 theorem compile (h : Schedule F D time slot d n P) (hF : Triangular F rank)
     (hΓ : HasBlocks Γ P) :
     ∃ c : UnitaryCircuit Γ X, c.depth ≤ d ∧ c.gateCount ≤ ∑ t ∈ range d, n t ∧

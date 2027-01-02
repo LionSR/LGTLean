@@ -11,13 +11,23 @@ import LGTLean.Examples.Z2Square.PlaneState
 /-!
 # Means in the lowest states with static charges
 
-`H = κ Σ_e (1 - X_e) - b Σ_p W_p - J Σ_v A_v` on the `L × L` torus. Let `ψ` be a lowest state among
-those with the static charges `A_v = s_v`. For a set `S` of plaquettes and a set `F` of links the
-mean of `Π_{p ∈ S} W_p Π_{e ∈ F} X_e` in `ψ` is a convex combination of four numbers, one for each
-class of the 't Hooft loops around the torus. Each is the mean of `F_S B_Q` in the Ising model on
-the dual lattice, `Q` the dual links of `F`, with couplings `κ j_e` whose signs have the products
-`s_v` around the dual plaquettes, times `Π_{e ∈ F} j_e`
-(`LGT.Z2.IsLowestChargeEnergy.exists_weights`).
+`H = κ Σ_e (1 - X_e) - b Σ_p W_p - J Σ_v A_v` on the `L × L` torus. Let `ψ` be a lowest state
+among those with the static charges `A_v = s_v`, normalized, and let `b > 0`. For a set `S` of
+plaquettes and a set `F` of links the mean of `Π_{p ∈ S} W_p Π_{e ∈ F} X_e` in `ψ` is a convex
+combination of four numbers, one for each class of the 't Hooft loops around the torus. Each is the
+mean of the product of the spin flips at the vertices `S` of the dual lattice and of the couplings
+of neighbouring spins on `Q` in the ground state of the transverse-field Ising model on the dual
+lattice, `Q` the dual links of `F`, with couplings `κ j_e` whose signs have the products `s_v`
+around the dual plaquettes, times `Π_{e ∈ F} j_e` (`LGT.Z2.IsLowestChargeEnergy.exists_weights`).
+
+## Main definitions
+
+* `LGT.Z2.chargeMap` — the map from the dual model to the states with static charges.
+* `LGT.Z2.dualVertices`, `LGT.Z2.dualLinks`.
+
+## Main results
+
+* `LGT.Z2.exists_dual_eq_groundVector`, `LGT.Z2.IsLowestChargeEnergy.exists_weights`.
 -/
 
 open LGT.GroupElement (sgn)
@@ -44,11 +54,13 @@ local notation "𝒞" => ((ZMod L × ZMod L) × Bool → ℤˣ)
 
 /-! ### The dual operators -/
 
+/-- The operator `S_j` on the wave functions is multiplication by the character of `j`. -/
 theorem linkFun_signOp (j : 𝒞) (φ : 𝓗) (g : 𝒞) :
     linkFun (signOp j φ) g = ((linkCharacter j g : ℤ) : ℂ) * linkFun φ g :=
   (configBasis _ _).repr_apply_eq_mul_of_apply_eq_smul (signOp j)
     (fun q ↦ ((linkCharacter j q.2 : ℤ) : ℂ)) (signOp_configBasis j) φ (fun _ ↦ (), g)
 
+/-- The operator `S_j` preserves the inner product. -/
 theorem stateInner_signOp (j : 𝒞) (φ φ' : 𝓗) :
     stateInner L (signOp j φ) (signOp j φ') = stateInner L φ φ' := by
   rw [stateInner_eq_sum, stateInner_eq_sum]
@@ -60,6 +72,8 @@ theorem stateInner_signOp (j : 𝒞) (φ φ' : 𝓗) :
 /-- The state with static charges of a state of the dual model. -/
 def chargeMap (j : 𝒞) : DualSpace (ZMod L × ZMod L) →ₗ[ℂ] 𝓗 := signOp j ∘ₗ torusDualityMap 1
 
+/-- The map from the dual model intertwines `X_e` with `j_e` times the coupling of the two dual
+spins at the dual link. -/
 theorem linkX_comp_chargeMap (j : 𝒞) (e : (ZMod L × ZMod L) × Bool) :
     linkX L e ∘ₗ chargeMap j = chargeMap j ∘ₗ (((j e : ℤ) : ℂ) •
       dualBond (squareTorus L) (squareTorusPlaquettes L) e) := LinearMap.ext fun x ↦ by
@@ -69,12 +83,15 @@ theorem linkX_comp_chargeMap (j : 𝒞) (e : (ZMod L × ZMod L) × Bool) :
   rw [LinearMap.comp_apply, LinearMap.comp_apply, chargeMap, LinearMap.comp_apply,
     LinearMap.comp_apply, linkX, linkEmb_flip_signOp, h1, LinearMap.smul_apply, map_smul, map_smul]
 
+/-- The map from the dual model intertwines the plaquette operator `W_p` with the dual field at
+`p`. -/
 theorem wilsonLoop_comp_chargeMap (j : 𝒞) (p : ZMod L × ZMod L) :
     (system (L := L)).wilsonLoop (squarePlaquette p) ∘ₗ chargeMap j = chargeMap j ∘ₗ dualZ p :=
   LinearMap.ext fun x ↦ by
     have h2 := LinearMap.congr_fun (wilsonLoop_comp_torusDualityMap (L := L) 1 p) x
     exact (wilsonLoop_signOp j _ _).trans (congrArg _ h2)
 
+/-- A product of plaquette operators on the wave functions. -/
 theorem linkFun_wilsonLoop_prod (l : List (ZMod L × ZMod L)) (φ : 𝓗) (g : 𝒞) :
     linkFun ((l.map fun p ↦ (system (L := L)).wilsonLoop (squarePlaquette p)).prod φ) g =
       (l.map fun p ↦ ((plaquetteSign g p : ℤ) : ℂ)).prod * linkFun φ g := by
@@ -103,6 +120,7 @@ def dualVertices (S : Finset (ZMod L × ZMod L)) : Finset (Fin 2 → ZMod L) :=
 def dualLinks (F : Finset ((ZMod L × ZMod L) × Bool)) : Finset ((Fin 2 → ZMod L) × Fin 2) :=
   F.map dualLinkEquiv.toEmbedding
 
+/-- A product of couplings with signs in the basis of the couplings of the dual model. -/
 theorem dualFourier_signedBond_list (j : 𝒞) (l : List ((ZMod L × ZMod L) × Bool)) (hl : l.Nodup)
     (x : DualSpace (ZMod L × ZMod L)) (U : (Fin 2 → ZMod L) → ℤ₂) :
     dualFourier ((l.map fun e ↦ ((j e : ℤ) : ℂ) •
@@ -151,10 +169,13 @@ theorem exists_localProduct_chargeMap (j : 𝒞) {G F : Finset ((ZMod L × ZMod 
 
 /-! ### The lowest state in one class -/
 
-/-- The energy that the dual model has in addition. -/
+/-- The constant `2 κ L² - b L²` by which the dual model differs from the Ising model in a
+transverse field. -/
 def dualConstant (L : ℕ) [NeZero L] (κ b : ℝ) : ℝ :=
   κ * Fintype.card ((Fin 2 → ZMod L) × Fin 2) - b * L ^ 2
 
+/-- The dual model with the signs `j`, in the basis of the couplings, is an Ising model in a
+transverse field with the couplings `κ j_e`, up to a constant. -/
 theorem dualFourier_signedDualHamiltonian_eq (j : 𝒞) (κ b : ℝ) (x : DualSpace (ZMod L × ZMod L)) :
     dualFourier (signedDualHamiltonian j κ b x) =
       isingEnergy torusSrc torusDst (fun e ↦ κ * sgnR (dualSigns j e)) b *ᵥ dualFourier x +
@@ -182,6 +203,8 @@ theorem dualFourier_signedDualHamiltonian_eq (j : 𝒞) (κ b : ℝ) (x : DualSp
   simp only [smul_eq_mul]
   ring
 
+/-- The map from the dual model for signs `j` has its image in the class of the static charges and
+loops given by `j`. -/
 theorem chargeMap_mem {j : 𝒞} {s : ZMod L × ZMod L → ℤˣ} {w : ℤˣ × ℤˣ}
     (h1 : ∀ v, linkCharacter j (starConfig v) = s v)
     (h2 : ∀ u, linkCharacter j (windingConfig u) = sectorSign w u)
@@ -189,6 +212,8 @@ theorem chargeMap_mem {j : 𝒞} {s : ZMod L × ZMod L → ℤˣ} {w : ℤˣ × 
   have h3 := signOp_mem_chargeClass h1 h2 (torusDualityMap_one_mem x)
   rwa [mul_one, mul_one] at h3
 
+/-- Every state in the class given by the signs `j` is the image of a state of the dual model that
+satisfies the constraint. -/
 theorem exists_chargeMap_eq {j : 𝒞} {s : ZMod L × ZMod L → ℤˣ} {w : ℤˣ × ℤˣ}
     (h1 : ∀ v, linkCharacter j (starConfig v) = s v)
     (h2 : ∀ u, linkCharacter j (windingConfig u) = sectorSign w u) {φ : 𝓗}
@@ -222,6 +247,7 @@ def IsClassLowerBound (κ b J : ℝ) (s : ZMod L × ZMod L → ℤˣ) (w : ℤˣ
   ∀ φ ∈ chargeClass L s w, φ ≠ 0 → ∀ E' : ℝ,
     twoFieldHamiltonian L κ b J (0 : ℝ) φ = (E' : ℂ) • φ → E ≤ E'
 
+/-- The lowest energy with the charges `s` is a lower bound in each of the four classes. -/
 theorem IsLowestChargeEnergy.isClassLowerBound {κ b J E : ℝ} {s : ZMod L × ZMod L → ℤˣ}
     (hE : IsLowestChargeEnergy L κ b J s E) (w : ℤˣ × ℤˣ) : IsClassLowerBound L κ b J s w E :=
   fun φ hφ h0 _ h ↦ hE.2 ⟨φ, (Submodule.mem_inf.1 hφ).1, h0, h⟩
@@ -333,6 +359,8 @@ theorem exists_dual_eq_groundVector {κ b J E : ℝ} (hb : 0 < b) {j : 𝒞}
 
 /-! ### The means -/
 
+/-- The inner product of two images under the map from the dual model does not depend on the signs
+`j`. -/
 theorem stateInner_chargeMap (j : 𝒞) (x y : DualSpace (ZMod L × ZMod L)) :
     stateInner L (chargeMap j x) (chargeMap j y) =
       stateInner L (torusDualityMap 1 x) (torusDualityMap 1 y) :=

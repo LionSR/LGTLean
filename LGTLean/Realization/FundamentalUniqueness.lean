@@ -27,8 +27,7 @@ function `F(g, g')` it depends only on `g⁻¹ g'`, and this makes a function in
 the `(U⁻¹)_{ab}`, which are matrix elements of the conjugate of the defining representation, as
 those of `J` are of the conjugate of `J`.
 
-No theorem on highest weights is needed. The file mentions no gauge theory except for its names, and
-belongs in QICLean.
+No theorem on highest weights is needed.
 -/
 
 open Matrix Module LGT.CompactGroup LGT.SpecialLinear

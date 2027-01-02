@@ -7,9 +7,31 @@ import LGTLean.Net.Routing.Supported
 import LGTLean.Net.Routing.Scan
 
 /-!
-# Regional support certificates for parallel operations
+# Simultaneous updates and difference maps supported on a region
 
-This finite-register construction belongs with the unitary circuit model in QICLean.
+Let `V` be a finite set of sites, each with the finite set `G` of basis labels, and let every pair
+allowed by a relation `A` be a cell of cost at most one of the circuit geometry `Γ`
+(`HasBlocks Γ (Pair A)`). `Localized Γ S d n F` says that a unitary circuit of depth at most `d`
+and gate count at most `n` maps each basis state `|x⟩` to `|F x⟩`, and that its matrix acts only
+on the sites in `S`.
+
+* Let finitely many operations `i ∈ T` replace the label at a target `t i` by
+  `f i (x (s i)) (x (t i))`, where every `f i g` is injective, `A (t i) (s i)` holds, the sources
+  `s i` are pairwise distinct, the targets are pairwise distinct, and no source is a target. If all
+  sources and targets lie in `S`, then the combined map is localized on `S`, in depth one with at
+  most `|T|` gates.
+* Let `a i 0, …, a i n` be disjoint chains of sites in `S`, one for each `i` in a finite type `I`,
+  on which sites at distance at most `2 ^ k` along the chain are allowed pairs
+  (`Chain.Fits a n k A`). The map that replaces the label at `a i (j + 1)` by the difference of the
+  labels at `a i j` and `a i (j + 1)`, with a boundary map `B i` applied to the label at `a i 0`, is
+  localized on `S`, in depth `n / 2 ^ k + 2 k` with at most `|I| (2 n - n / 2 ^ k)` gates.
+
+Both circuits are those obtained without the condition on the support, which is then read off from
+the map.
+
+## Main results
+
+* `ManyBody.Reversible.local_stream`, `ManyBody.Reversible.Chain.Fits.localized`.
 -/
 
 open Finset Matrix QuantumCircuit ManyBody.Reversible ManyBody.Routing
@@ -27,6 +49,11 @@ local notation "𝕏" => (fun _ : V ↦ G)
 
 variable {S : Finset V}
 
+/-- Let the operations `i ∈ T` have pairwise distinct sources `s i ∈ S` and pairwise distinct
+targets `t i ∈ S`, with no source equal to a target and with `A (t i) (s i)`, and let every
+`f i g` be injective. The map that replaces the label at each `t i` by `f i (x (s i)) (x (t i))`
+and keeps all others is realized in depth one with at most `|T|` gates by a unitary supported on
+`S`. -/
 theorem local_stream {J : Type} (hΓ : HasBlocks Γ (Pair A)) (T : Finset J) (s t : J → V)
     (f : J → G → G → G) (hs : Set.InjOn s T) (ht : Set.InjOn t T)
     (ha : ∀ i ∈ T, A (t i) (s i))
@@ -47,6 +74,11 @@ theorem local_stream {J : Type} (hΓ : HasBlocks Γ (Pair A)) (T : Finset J) (s 
   obtain ⟨i, hi, rfl⟩ := hh
   rw [he x i hi, he y i hi, eq _ hv, eq _ (hR i hi).1]
 
+/-- Let `a i 0, …, a i n` be disjoint chains of sites in `S`, with sites at distance at most
+`2 ^ k` along a chain allowed as pairs. The map that replaces the label at every `a i (j + 1)` by
+its difference `D` from the label at `a i j`, with the boundary map `B i` applied to the label at
+`a i 0`, is realized in depth `n / 2 ^ k + 2 k` with at most `|I| (2 n - n / 2 ^ k)` gates by a
+unitary supported on `S`. -/
 theorem Chain.Fits.localized {a : I → ℕ → V} (hfit : Chain.Fits a n k A)
     (hΓ : HasBlocks Γ (Pair A)) (D : Chain.Difference G) (B : I → G → G)
     (hR : ∀ i j, j ≤ n → a i j ∈ S) :

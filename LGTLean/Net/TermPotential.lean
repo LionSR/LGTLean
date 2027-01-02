@@ -17,8 +17,6 @@ and the vertices of `ℤ²`. If `v` can be read off from one site of its support
   support lies in the region.
 * `ManyBody.IsFiniteRange.ofTerms`, `ManyBody.IsFiniteRange.add`: the potential has a finite range
   if the terms are bounded, small, and every site is in at most `m` supports.
-
-This file mentions no gauge theory and belongs in QICLean.
 -/
 
 open Finset LGT

@@ -23,8 +23,6 @@ configurations of a finite set of sites (`ManyBody.siteAction`).
   over the sites in `S` (`ManyBody.HasSiteProducts`). An operator of one site with a defect is one
   product (`ManyBody.HasDefect.isProductSum`), and products over disjoint sets of sites and sums
   behave as expected.
-
-The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open LGT

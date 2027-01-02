@@ -27,8 +27,6 @@ exponentially weighted norm (`LGT.PatternGap.exists_linear_solutionAt`). It gene
   `|X| (∑_{Y ∋ e} w_Y) ≤ q J`.
 * The configurations without excitation inside `X` are given by a set `Λ X` of labels, which can
   contain other vacua than `p` and can depend on the size of `X`.
-
-The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open ManyBody LGT.FluxTail LGT.ProductVacuum Filter Topology

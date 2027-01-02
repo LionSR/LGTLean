@@ -6,12 +6,33 @@ Authors: LGTLean contributors
 import LGTLean.Net.IntegerGaussian.Line
 
 /-!
-# A uniform Sobolev inequality in a rectangular box
+# The Sobolev inequality in a three-dimensional box with zero boundary values
 
-Apply the line estimate to the three directions. Two applications of
-Cauchy–Schwarz give the three-dimensional Loomis–Whitney inequality.
-The resulting bound on the sixth power uses the unnormalized counting
-measure and the Dirichlet energy.
+The box is `Sites l m n = Fin l × Fin m × Fin n`. For real functions `f, g` on the box, extended
+by zero outside, `energy f g` is the sum of `(f(y) - f(x)) (g(y) - g(x))` over the
+nearest-neighbour bonds `{x, y}` with at least one end in the box. We prove
+
+`∑_x f(x)⁶ ≤ 8⁶ (energy f f)³`,
+
+with a constant that does not depend on the side lengths.
+
+On each line parallel to an axis, `f(x)⁴` is bounded by `8` times the square roots of the energy
+on that line and of the sum of `f⁶` over that line
+(`ManyBody.IntegerGaussian.Box.fourth_le_line`). Multiplying the bounds for the three directions
+bounds `f(x)⁶` by the product of the square roots of three functions, each independent of one
+coordinate. The discrete Loomis–Whitney inequality `ManyBody.IntegerGaussian.Box.loom` sums this
+product. The result is `M² ≤ (8 Q^{1/2} M^{1/2})³` with `M = ∑ f⁶` and `Q` the energy, which is
+solved for `M`.
+
+## Main definitions
+
+* `ManyBody.IntegerGaussian.Box.Sites`: the sites of the box.
+* `ManyBody.IntegerGaussian.Box.energy`: the bilinear form of the Dirichlet Laplacian.
+
+## Main results
+
+* `ManyBody.IntegerGaussian.Box.loom`: the Loomis–Whitney inequality for finite sums.
+* `ManyBody.IntegerGaussian.Box.sobolev`: the Sobolev inequality.
 -/
 
 open Finset
@@ -25,7 +46,9 @@ section
 
 variable {X Y Z : Type*} [Fintype X] [Fintype Y] [Fintype Z]
 
-/-- Three nonnegative functions, each missing one coordinate. -/
+/-- **The Loomis–Whitney inequality for finite sums.** For nonnegative functions `a(y, z)`,
+`b(x, z)` and `c(x, y)`, the sum of `(a b c)^{1/2}` over all `(x, y, z)` is at most
+`(∑ c)^{1/2} ((∑ b) (∑ a))^{1/2}`. -/
 theorem loom (a : Y → Z → ℝ) (b : X → Z → ℝ) (c : X → Y → ℝ)
     (ha : ∀ y z, 0 ≤ a y z) (hb : ∀ x z, 0 ≤ b x z) (hc : ∀ x y, 0 ≤ c x y) :
     (∑ x, ∑ y, ∑ z, √(c x y) * (√(a y z) * √(b x z))) ≤
@@ -39,7 +62,7 @@ theorem loom (a : Y → Z → ℝ) (b : X → Z → ℝ) (c : X → Y → ℝ)
   have H := Real.sum_sqrt_mul_sqrt_le univ (fun p : X × Y ↦ hc p.1 p.2) hd
   rw [he, Fintype.sum_prod_type, Fintype.sum_prod_type] at H
   refine le_trans (sum_le_sum fun x _ ↦ sum_le_sum fun y _ ↦ ?_) H
-  rw [← mul_sum, show √(d (x,y)) = _ from Real.sqrt_mul
+  rw [← mul_sum, show √(d (x, y)) = _ from Real.sqrt_mul
     (sum_nonneg fun z _ ↦ ha y z) (∑ z, b x z)]
   exact mul_le_mul_of_nonneg_left (Real.sum_sqrt_mul_sqrt_le univ (ha y) (hb x))
     (Real.sqrt_nonneg _)
@@ -48,14 +71,16 @@ end
 
 variable {l m n : ℕ}
 
-/-- A rectangular array. A side may have length one. -/
+/-- The sites of the box with side lengths `l`, `m` and `n`. -/
 abbrev Sites (l m n : ℕ) := Fin l × Fin m × Fin n
 
-/-- Bilinear form of the Dirichlet Laplacian. -/
+/-- The bilinear form of the Dirichlet Laplacian on the box: the sum of
+`(f(y) - f(x)) (g(y) - g(x))` over the nearest-neighbour bonds with at least one end in the box,
+where `f` and `g` are extended by zero. -/
 def energy (f g : Sites l m n → ℝ) : ℝ :=
-  (∑ y, ∑ z, line (fun x ↦ f (x,y,z)) (fun x ↦ g (x,y,z))) +
-  (∑ x, ∑ z, line (fun y ↦ f (x,y,z)) (fun y ↦ g (x,y,z))) +
-  ∑ x, ∑ y, line (fun z ↦ f (x,y,z)) (fun z ↦ g (x,y,z))
+  (∑ y, ∑ z, line (fun x ↦ f (x, y, z)) (fun x ↦ g (x, y, z))) +
+  (∑ x, ∑ z, line (fun y ↦ f (x, y, z)) (fun y ↦ g (x, y, z))) +
+  ∑ x, ∑ y, line (fun z ↦ f (x, y, z)) (fun z ↦ g (x, y, z))
 
 theorem energy_nonneg (f : Sites l m n → ℝ) : 0 ≤ energy f f := by
   unfold energy
@@ -88,7 +113,7 @@ private theorem sum_bound {X Y : Type*} [Fintype X] [Fintype Y]
 
 private theorem eliminate {Q M : ℝ} (hQ : 0 ≤ Q) (hM : 0 ≤ M)
     (h : M ^ 2 ≤ (8 * √Q * √M) ^ 3) : M ≤ 8 ^ 6 * Q ^ 3 := by
-  rcases hM.eq_or_lt with hM|hM
+  rcases hM.eq_or_lt with hM | hM
   · rw [← hM]
     positivity
   apply le_of_mul_le_mul_right _ (pow_pos hM 3)
@@ -98,12 +123,13 @@ private theorem eliminate {Q M : ℝ} (hQ : 0 ≤ Q) (hM : 0 ≤ M)
     _ = ((8 : ℝ) ^ 2 * √Q ^ 2 * √M ^ 2) ^ 3 := by ring
     _ = _ := by rw [Real.sq_sqrt hQ, Real.sq_sqrt hM.le]; ring
 
-/-- The box Sobolev inequality with zero boundary heights. -/
+/-- **The Sobolev inequality with zero boundary values**: `∑_x f(x)⁶ ≤ 8⁶ (energy f f)³` for every
+real function `f` on a box, with no dependence on the side lengths. -/
 theorem sobolev (f : Sites l m n → ℝ) :
     ∑ i, f i ^ 6 ≤ 8 ^ 6 * energy f f ^ 3 := by
-  let a y z := bound (fun x ↦ f (x,y,z))
-  let b x z := bound (fun y ↦ f (x,y,z))
-  let c x y := bound (fun z ↦ f (x,y,z))
+  let a y z := bound (fun x ↦ f (x, y, z))
+  let b x z := bound (fun y ↦ f (x, y, z))
+  let c x y := bound (fun z ↦ f (x, y, z))
   let M := ∑ i, f i ^ 6
   let Q := energy f f
   let B := 8 * √Q * √M
@@ -119,14 +145,14 @@ theorem sobolev (f : Sites l m n → ℝ) :
       (loom a b c ha hb hc)
     rw [← Real.sqrt_mul (ha y z), ← Real.sqrt_mul (hc x y)]
     apply Real.le_sqrt_of_sq_le
-    rw [show (f (x,y,z) ^ 6) ^ 2 =
-        f (x,y,z) ^ 4 * (f (x,y,z) ^ 4 * f (x,y,z) ^ 4) by ring]
-    exact mul_le_mul (fourth_le_line (fun z ↦ f (x,y,z)) z)
-      (mul_le_mul (fourth_le_line (fun x ↦ f (x,y,z)) x)
-        (fourth_le_line (fun y ↦ f (x,y,z)) y) (by positivity) (ha _ _))
+    rw [show (f (x, y, z) ^ 6) ^ 2 =
+        f (x, y, z) ^ 4 * (f (x, y, z) ^ 4 * f (x, y, z) ^ 4) by ring]
+    exact mul_le_mul (fourth_le_line (fun z ↦ f (x, y, z)) z)
+      (mul_le_mul (fourth_le_line (fun x ↦ f (x, y, z)) x)
+        (fourth_le_line (fun y ↦ f (x, y, z)) y) (by positivity) (ha _ _))
       (by positivity) (hc _ _)
   have h₁ : ∑ y, ∑ z, a y z ≤ B := by
-    refine sum_bound (fun y z x ↦ f (x,y,z)) ?_ ?_
+    refine sum_bound (fun y z x ↦ f (x, y, z)) ?_ ?_
     · unfold Q energy
       apply le_add_of_le_of_nonneg
       · exact le_add_of_nonneg_right (sum_nonneg fun _ _ ↦ sum_nonneg fun _ _ ↦ line_nonneg _)
@@ -135,7 +161,7 @@ theorem sobolev (f : Sites l m n → ℝ) :
       conv_rhs => rw [sum_comm]
       exact sum_congr rfl fun _ _ ↦ sum_comm
   have h₂ : ∑ x, ∑ z, b x z ≤ B := by
-    refine sum_bound (fun x z y ↦ f (x,y,z)) ?_ ?_
+    refine sum_bound (fun x z y ↦ f (x, y, z)) ?_ ?_
     · unfold Q energy
       apply le_add_of_le_of_nonneg
       · exact le_add_of_nonneg_left (sum_nonneg fun _ _ ↦ sum_nonneg fun _ _ ↦ line_nonneg _)
@@ -143,7 +169,7 @@ theorem sobolev (f : Sites l m n → ℝ) :
     · simp only [M, Fintype.sum_prod_type]
       exact sum_congr rfl fun _ _ ↦ sum_comm
   have h₃ : ∑ x, ∑ y, c x y ≤ B := by
-    refine sum_bound (fun x y z ↦ f (x,y,z)) ?_ ?_
+    refine sum_bound (fun x y z ↦ f (x, y, z)) ?_ ?_
     · unfold Q energy
       exact le_add_of_nonneg_left (add_nonneg
         (sum_nonneg fun _ _ ↦ sum_nonneg fun _ _ ↦ line_nonneg _)

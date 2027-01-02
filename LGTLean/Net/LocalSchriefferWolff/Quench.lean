@@ -33,8 +33,6 @@ that are created anywhere can move, and nothing here excludes that they meet at 
 
 The proof uses the dressed number `Y* N Y` of arXiv:1509.05386, lines 785–830. The statements are
 not in that source.
-
-This file mentions no gauge theory and belongs in QICLean.
 -/
 
 open Finset NormedSpace LGT LGT.PeriodicAverage

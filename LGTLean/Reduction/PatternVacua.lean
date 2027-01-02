@@ -23,8 +23,6 @@ patterns and that the interaction preserves, for example the space of the gauge-
 
 The constants depend on `κ₀` only. It is not claimed that the eigenvectors are close in norm to
 combinations of the patterns.
-
-The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open ManyBody LGT.FluxTail LGT.LocalCutoff LGT.UniformTrotter Filter Topology

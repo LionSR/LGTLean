@@ -22,8 +22,6 @@ the variables of these configurations be those with values in a finite register 
 * `LGT.FluxTail.IsLocalShiftSystem.isSectorGroundState_fromRegister`: a unique gapped ground state
   on the register that satisfies the condition gives the unique gapped ground state of the truncated
   theory in the sector.
-
-The statements mention no gauge theory; the file moves to QICLean with `LGT.FluxTail`.
 -/
 
 open Finset Matrix ManyBody

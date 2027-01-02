@@ -32,9 +32,9 @@ The filters minimize **among the filters that are invariant under an on-site sym
 (`ManyBody.OnsiteSymmetry.invariantPatchDomain`), and `Ω` is invariant. For the trivial symmetry the
 minimum is that over all filters. The Hamiltonian need not commute with the symmetry here.
 
-The proof is that of TNLean, `PEPS/Approximation/NestedPatches/{NestedPatchEnergy,
-RangeNestedPatchEnergy}.lean`, with `LGT.ProductTerms.re_inner_sub_le_of_chain` in place of the
-bound with the dimension. The statements mention no gauge theory and belong in QICLean or TNLean.
+The proof is that of TNLean,
+`PEPS/Approximation/NestedPatches/{NestedPatchEnergy, RangeNestedPatchEnergy}.lean`, with
+`LGT.ProductTerms.re_inner_sub_le_of_chain` in place of the bound with the dimension.
 
 ## References
 

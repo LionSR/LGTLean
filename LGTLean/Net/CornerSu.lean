@@ -14,8 +14,6 @@ import Mathlib.Analysis.InnerProductSpace.PiL2
 `P X = X = X P`. For an orthogonal projection `P` of rank `card κ` the two are isomorphic
 (`ManyBody.nonempty_cornerSu_equiv`). The dimension of `su (2 ^ k)` is `4 ^ k - 1`
 (`ManyBody.finrank_suLie`).
-
-The file mentions no gauge theory and is to be moved to QICLean.
 -/
 
 attribute [local instance 100] LieRing.ofAssociativeRing

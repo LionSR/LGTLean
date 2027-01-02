@@ -22,8 +22,6 @@ span do, with a constant that is larger by a factor of the order `q`.
 (`LGT.SiteEntropy.weightedEntropy_mul_le`). The operator `N Nᴴ` is the sum of the `M_j M_jᴴ`, and
 the entropy of a sum of `q` positive operators is at most the sum of the entropies and that of the
 weights.
-
-The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open Matrix

@@ -19,8 +19,6 @@ their matrix elements.
 *Proof.* For one charge the part that changes `m` by `c` modulo `L` is the average
 `L⁻¹ Σ_{n < L} e^{2πi n c / L} R⁻ⁿ X Rⁿ` over the powers of the rotation `R = e^{2πi m / L}`. The
 charges `g_i` are written as the digits of one charge in the base `2 r + 1`.
-
-This file mentions no gauge theory and belongs in QICLean.
 -/
 
 open Finset LGT ProductFormula

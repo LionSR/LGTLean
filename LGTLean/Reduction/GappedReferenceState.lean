@@ -24,8 +24,6 @@ slowly.
 The recursion and its bounds are those of `ManyBody.LocalSplitting`. After `n` steps, `n` of the
 order of `κ₀ g / J`, the parts of the terms that change `Ω` have the size `2^{-n} J`, and the terms
 on sets that are not small are bounded by the decay in the number of the sites.
-
-The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open ManyBody ManyBody.Potential NormedSpace Finset

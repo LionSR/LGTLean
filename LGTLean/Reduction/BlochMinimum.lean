@@ -20,8 +20,6 @@ with equal components at the momentum zero, and an error of the hopping matrix t
 exponentially contributes at most a multiple of
 `∑_μ (1 - cos k_μ) |v|² + ∑_{q, q'} |v_q - v_{q'}|²` (`LGT.sum_exp_mul_norm_sub_sq_le`), which
 vanishes at this state.
-
-This file mentions no gauge theory and belongs in QICLean.
 -/
 
 open Finset ManyBody

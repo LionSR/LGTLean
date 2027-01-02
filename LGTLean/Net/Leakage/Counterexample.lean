@@ -35,8 +35,6 @@ the theorem holds. The conclusions that the source draws, of the form
 `Λ(t)^{1-r} = Λ₀^{1-r} + O(χ t)`, are not affected; a correct bound with explicit constants is
 `ManyBody.UnitaryFlow.IsEvolution.leakage_long_time`. See
 `docs/paper-gaps/tamps22_long_time_leakage.tex`.
-
-This file mentions no gauge theory and belongs in QICLean.
 -/
 
 open Matrix

@@ -22,8 +22,6 @@ That a gauge-invariant state carries the flux on its bonds is the construction o
 gauge-invariant projected entangled pair states of E. Zohar, M. Burrello, T. B. Wahl and
 J. I. Cirac, arXiv:1407.1025, and of E. Zohar and M. Burrello, arXiv:1511.08426; here it is a
 projection that applies to every tensor network.
-
-The statements mention no gauge theory; the file moves to TNLean.
 -/
 
 open Finset ManyBody

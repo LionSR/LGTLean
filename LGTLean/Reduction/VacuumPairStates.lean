@@ -28,8 +28,6 @@ interval.** There are two uses.
 
 In between, when the energy of the false vacuum is comparable to that of the excitations, only the
 first statement is of use. Nothing is claimed about an eigenvector near the false vacuum then.
-
-The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open ManyBody LGT.FluxTail LGT.LocalCutoff LGT.UniformTrotter Filter Topology

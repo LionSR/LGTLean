@@ -7,14 +7,28 @@ import LGTLean.Net.Winding.Domination
 import LGTLean.Net.SpinRatio
 
 /-!
-# Changing the graph in Gaussian domination
+# Gaussian domination for a graph embedded in a reflection symmetric graph
 
-Embed the sites of one graph in a second graph admitting enough
-reflections. Keep the bonds for which both endpoints match, and set
-all other shifts on the second graph to zero. A missing bond costs at
-most 2a for spins in [-1,1]. An added spin costs nothing in the
-transverse term because the constant wave function on that spin has
-zero Dirichlet energy.
+Let `score ψ f` be the expectation in a real wave function `ψ` of minus the Hamiltonian of a spin
+system on a finite graph with sites `V` and links `E`,
+`b ∑_v k_v - (a/2) ∑_e (s_{src e} - s_{dst e} - f_e)²`, with a real field `f` on the links
+(`LGT.Winding.score`). Here `|s| ≤ 1`, `k` is an involution of the spin values and `a, b ≥ 0`. If
+the graph has enough reflections, a bound `score ψ 0 ≤ B ‖ψ‖²` for all `ψ` extends to all fields
+`f` by `LGT.Winding.score_le_zero_field`. We treat a graph without reflections.
+
+Let the sites and links be embedded in those of a second graph with links `D`, in which every link
+joins the two halves of a reflection, and let `A ⊆ E` be a set of links for which the embedding
+respects the ends. Then `score ψ 0 ≤ B ‖ψ‖²` for all `ψ` implies, for all `ψ` and `f`,
+
+`score ψ f ≤ (B + 2a (|E| + |D| - 2|A|)) ‖ψ‖²`.
+
+Each link outside `A`, on either graph, costs at most `2a`, and the sites of the second graph
+outside the image of `V` cost nothing, since the wave function may be taken constant in their
+spins.
+
+## Main results
+
+* `LGT.Winding.score_bound_of_extension`: the bound above.
 -/
 
 open Finset
@@ -46,9 +60,9 @@ private theorem full_action (hk : Function.Involutive k) (ψ : (V → S) → ℝ
     have h := Fintype.sum_bijective T ht.bijective (fun x ↦ ψ (T x) ^ 2)
       (fun x ↦ ψ x ^ 2) (fun _ ↦ rfl)
     change ∑ x, (ψ x - ψ (T x)) ^ 2 = 2 * (∑ x, ψ x ^ 2) - 2 * ∑ x, ψ x * ψ (T x)
-    simp only [sub_sq, mul_assoc (2 : ℝ), sum_sub_distrib, sum_add_distrib, ← mul_sum,h]
+    simp only [sub_sq, mul_assoc (2 : ℝ), sum_sub_distrib, sum_add_distrib, ← mul_sum, h]
     ring
-  simp only [action, he, sum_sub_distrib, sum_const, card_univ, nsmul_eq_mul, ← mul_sum,score]
+  simp only [action, he, sum_sub_distrib, sum_const, card_univ, nsmul_eq_mul, ← mul_sum, score]
   ring
 
 private theorem action_ge (ha : 0 ≤ a) (hb : 0 ≤ b) (ψ : (V → S) → ℝ)
@@ -73,18 +87,18 @@ private theorem action_le (ha : 0 ≤ a) (hs : ∀ g, |s g| ≤ 1) (ψ : (V → 
   have h₁ : ∑ i ∈ A, changeCost k ψ i = ∑ i, changeCost k ψ i := by
     refine sum_subset (subset_univ _) ?_
     intro i _ hi
-    simp [changeCost,hψ i hi]
+    simp [changeCost, hψ i hi]
   let C (e) := bondCost s ψ (src e) (dst e) (f e)
   have he (e) (h : e ∈ Bᶜ) : C e ≤ 4 * ∑ x, ψ x ^ 2 := by
     unfold C bondCost
     rw [hf _ (mem_compl.mp h), mul_sum]
     refine sum_le_sum fun x _ ↦ ?_
-    rw [sub_zero,mul_comm (ψ x ^ 2)]
+    rw [sub_zero, mul_comm (ψ x ^ 2)]
     refine mul_le_mul_of_nonneg_right ?_ (sq_nonneg _)
     have h' := (abs_sub _ _).trans (add_le_add (hs (x (src e))) (hs (x (dst e))))
     nlinarith [sq_abs (s (x (src e)) - s (x (dst e))), abs_nonneg (s (x (src e)) - s (x (dst e)))]
   have h₂ := sum_le_sum he
-  rw [sum_const,nsmul_eq_mul,card_compl,Nat.cast_sub (card_le_univ B)] at h₂
+  rw [sum_const, nsmul_eq_mul, card_compl, Nat.cast_sub (card_le_univ B)] at h₂
   unfold action
   rw [h₁]
   change _ + a / 2 * (∑ e, C e) ≤ _ + a / 2 * (∑ e ∈ B, C e) + _
@@ -99,21 +113,21 @@ local notation "Y" => ({w // w ∉ Set.range J} → S)
 open Classical in
 private theorem change_glue (φ : (W → S) → ℝ) (k : S → S) (i : V) :
     changeCost k φ (J i) =
-      ∑ y : Y, changeCost k (fun x ↦ φ (glue J (x,y))) i := by
+      ∑ y : Y, changeCost k (fun x ↦ φ (glue J (x, y))) i := by
   classical
   have h (x : V → S) (y : Y) :
-      Function.update (glue J (x,y)) (J i) (k (glue J (x,y) (J i))) =
+      Function.update (glue J (x, y)) (J i) (k (glue J (x, y) (J i))) =
         glue J (Function.update x i (k (x i)), y) := by
     funext w
     by_cases hw : w ∈ Set.range J
-    · obtain ⟨j,rfl⟩ := hw
+    · obtain ⟨j, rfl⟩ := hw
       by_cases hj : j = i
       · subst j
-        rw [Function.update_self,glue_apply_image,glue_apply_image]
+        rw [Function.update_self, glue_apply_image, glue_apply_image]
         exact (Function.update_self i (k (x i)) x).symm
-      rw [Function.update_of_ne (J.injective.ne hj),glue_apply_image,glue_apply_image]
+      rw [Function.update_of_ne (J.injective.ne hj), glue_apply_image, glue_apply_image]
       exact (Function.update_of_ne hj (k (x i)) x).symm
-    rw [Function.update_of_ne (show w ≠ J i from fun h ↦ hw ⟨i,h.symm⟩),
+    rw [Function.update_of_ne (show w ≠ J i from fun h ↦ hw ⟨i, h.symm⟩),
       glue_apply_outside J _ hw, glue_apply_outside J _ hw]
   unfold changeCost
   rw [← (glue J).sum_comp, Fintype.sum_prod_type_right]
@@ -125,12 +139,12 @@ include h₁ h₂ in
 private theorem action_glue (φ : (W → S) → ℝ) (f : E → ℝ) (g : D → ℝ)
     (hg : ∀ e ∈ A, g (K e) = f e) :
     action u v s k a b φ g (univ.map J) (A.map K) =
-      ∑ y : Y, action src dst s k a b (fun x ↦ φ (glue J (x,y))) f univ A := by
+      ∑ y : Y, action src dst s k a b (fun x ↦ φ (glue J (x, y))) f univ A := by
   have h (e) (he : e ∈ A) :
       bondCost s φ (u (K e)) (v (K e)) (g (K e)) =
-      ∑ y : Y, bondCost s (fun x ↦ φ (glue J (x,y))) (src e) (dst e) (f e) := by
+      ∑ y : Y, bondCost s (fun x ↦ φ (glue J (x, y))) (src e) (dst e) (f e) := by
     unfold bondCost
-    rw [← (glue J).sum_comp, Fintype.sum_prod_type_right,h₁ _ he,h₂ _ he,hg _ he]
+    rw [← (glue J).sum_comp, Fintype.sum_prod_type_right, h₁ _ he, h₂ _ he, hg _ he]
     simp only [glue_apply_image]
   unfold action
   rw [sum_map, sum_map, sum_add_distrib, ← mul_sum, ← mul_sum,
@@ -145,22 +159,24 @@ private theorem extension_lower (ha : 0 ≤ a) (hb : 0 ≤ b) (hs : ∀ g, |s g|
       B * ∑ x, ψ x ^ 2) (φ : (W → S) → ℝ) :
     (b * Fintype.card V - B - 2 * a * (Fintype.card E - (A.card : ℝ))) *
       (∑ x, φ x ^ 2) ≤ action u v s k a b φ 0 univ univ := by
-  let ψ (y : Y) x := φ (glue J (x,y))
+  let ψ (y : Y) x := φ (glue J (x, y))
   refine le_trans ?_ (action_ge ha hb φ 0 (univ.map J) (A.map K))
   rw [action_glue J K A h₁ h₂ φ 0 0 (fun _ _ ↦ rfl),
-    ← (glue J).sum_comp, Fintype.sum_prod_type_right,mul_sum]
+    ← (glue J).sum_comp, Fintype.sum_prod_type_right, mul_sum]
   refine sum_le_sum fun y _ ↦ ?_
   have h := action_le (src := src) (dst := dst) (k := k) (b := b) ha hs
     (ψ y) 0 univ A (fun i hi ↦ (hi (mem_univ i)).elim) (fun _ _ ↦ rfl)
   rw [full_action hk] at h
   change _ * (∑ x, ψ y x ^ 2) ≤ action src dst s k a b (ψ y) 0 univ A
-  linarith only [h,hB (ψ y)]
+  linarith only [h, hB (ψ y)]
 
 omit [Fintype W] [DecidableEq W] in
 include h₁ h₂ in
-/-- **Gaussian domination through an embedding.** The bonds in the
-common set A incur no loss. Every remaining bond, on either
-graph, contributes at most 2a to the error. -/
+/-- **Gaussian domination through an embedding.** Let `a, b ≥ 0`, `|s| ≤ 1`, and `k` an
+involution. Embed the graph with links `E` in a graph with links `D` in which every link joins the
+two halves of a link reflection, such that the links in `A ⊆ E` keep their ends. If
+`score ψ 0 ≤ B ‖ψ‖²` for all `ψ`, then `score ψ f ≤ (B + 2a (|E| + |D| - 2|A|)) ‖ψ‖²` for all `ψ`
+and all fields `f`. -/
 theorem score_bound_of_extension [Finite W] [Nonempty S] (ha : 0 ≤ a) (hb : 0 ≤ b)
     (hs : ∀ g, |s g| ≤ 1) (hk : Function.Involutive k)
     (href : ∀ e, ∃ (R : Equiv.Perm W) (ρ : Equiv.Perm D) (H : W → Prop),
@@ -175,32 +191,32 @@ theorem score_bound_of_extension [Finite W] [Nonempty S] (ha : 0 ≤ a) (hb : 0 
   let g (d : D) := if d ∈ A.map K then Function.extend K f 0 d else 0
   have hg (e) (he : e ∈ A) : g (K e) = f e := by
     unfold g
-    rw [ite_eq_left (mem_map.mpr ⟨e,he,rfl⟩), K.injective.extend_apply]
-  have hφ (x y) : φ (glue J (x,y)) = ψ x :=
-    congrArg ψ (funext fun i ↦ glue_apply_image J (x,y) i)
+    rw [ite_eq_left (mem_map.mpr ⟨e, he, rfl⟩), K.injective.extend_apply]
+  have hφ (x y) : φ (glue J (x, y)) = ψ x :=
+    congrArg ψ (funext fun i ↦ glue_apply_image J (x, y) i)
   have he (i) (hi : i ∉ (univ.map J)) (x : W → S) :
       φ (Function.update x i (k (x i))) = φ x := by
     apply congrArg ψ
     funext j
     exact Function.update_of_ne (show J j ≠ i from
-      fun h ↦ hi (mem_map.mpr ⟨j,mem_univ _,h⟩)) _ _
+      fun h ↦ hi (mem_map.mpr ⟨j, mem_univ _, h⟩)) _ _
   let M : ℝ := Fintype.card Y
   have hn : ∑ x, φ x ^ 2 = M * ∑ x, ψ x ^ 2 := by
-    rw [← (glue J).sum_comp,Fintype.sum_prod_type_right]
-    simp only [hφ,sum_const,card_univ,nsmul_eq_mul,M]
+    rw [← (glue J).sum_comp, Fintype.sum_prod_type_right]
+    simp only [hφ, sum_const, card_univ, nsmul_eq_mul, M]
   have hc : action u v s k a b φ g (univ.map J) (A.map K) =
       M * action src dst s k a b ψ f univ A := by
     rw [action_glue J K A h₁ h₂ φ f g hg]
-    simp only [hφ,sum_const,card_univ,nsmul_eq_mul,M]
+    simp only [hφ, sum_const, card_univ, nsmul_eq_mul, M]
   have hm : 0 < M := Nat.cast_pos.mpr Fintype.card_pos
   have hu := action_le (src := u) (dst := v) (b := b) ha hs φ g
     (univ.map J) (A.map K) he (fun e h ↦ ite_eq_right h)
-  rw [hn,hc,card_map] at hu
-  obtain ⟨χ,hχ,h⟩ := score_le_zero_field href s k ha b φ g
+  rw [hn, hc, card_map] at hu
+  obtain ⟨χ, hχ, h⟩ := score_le_zero_field href s k ha b φ g
   have hl := extension_lower J K A h₁ h₂ ha hb hs hk hB χ
-  rw [hχ,hn] at hl
+  rw [hχ, hn] at hl
   have hi : action u v s k a b χ 0 univ univ ≤ action u v s k a b φ g univ univ := by
-    rw [full_action hk, full_action hk,hχ]
+    rw [full_action hk, full_action hk, hχ]
     exact sub_le_sub_left h _
   have hx := action_ge (src := src) (dst := dst) (s := s) (k := k) ha hb ψ f univ A
   rw [full_action hk] at hx

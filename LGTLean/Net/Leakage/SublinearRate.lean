@@ -39,8 +39,7 @@ the coefficient of `ℓ` is `3` here, and `1` in `ManyBody.UnitaryFlow.IsEvoluti
 which needs the decomposition. By their example `H = b + b†` (line 261) the power is optimal for
 `r = 1/2`.
 
-This file mentions no gauge theory and belongs in QICLean. The statements are not taken from a
-source.
+The statements are not taken from a source.
 -/
 
 open LGT

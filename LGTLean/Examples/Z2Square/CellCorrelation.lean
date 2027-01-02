@@ -10,21 +10,24 @@ import LGTLean.Net.InnerShells
 /-!
 # The toric code in two fields: correlations of functions of several cells
 
-The classical model of `LGTLean/Examples/Z2Square/ClassicalModel.lean` on the three-dimensional
-torus, in random clusters.
+The toric code in two fields, `H = κ Σ_e (1 - X_e) - b Σ_p W_p - J Σ_v A_v - s Σ_e Z_e`, is the
+limit of small time steps `1/(m + 1)` of a classical model of spins on the links of a cubic
+lattice in space and time (`LGTLean/Examples/Z2Square/ClassicalModel.lean`). We consider its
+random cluster representation on the three-dimensional torus; plaquettes and links, the cells, are
+open or closed.
 
 * `LGT.SpinClusters.abs_covariance_le`: if the mean of `φ`, given all elements outside of `K`,
   changes by at most `δ` with their values, then `|E[φ φ'] - E[φ] E[φ']| ≤ 2 δ E|φ'|` for every
   function `φ'` of the elements outside of `K`.
-* `LGT.Z2.exists_influence_le`: **the influence of everything outside of a box of the side of about
-  `L` on a function of the cells in a fixed ball in its middle is at most `C e^{-c L}`** times a
-  bound for the conditional means of its absolute value, uniformly in the time step.
+* `LGT.Z2.exists_influence_le`: **the influence of everything outside of a box of the side of
+  about `L` on a function of the cells in a fixed ball in its middle is at most `C e^{-c L}`**
+  times a bound for the conditional means of its absolute value, uniformly in the time step.
 * `LGT.Z2.exists_cell_covariance_le`: **the covariance of a function of the cells at the time `0`
   in a square of a fixed size and a function of cells at the time `L` is at most `C e^{-c L}`**
   times bounds for the two functions, on the torus with the length `2 L` of the time.
 
-The constants are the same for all `κ` in a bounded interval. The hypotheses hold up to the critical
-point, see `LGT.Z2.exists_cellInputs_of_criterion` in
+The constants are the same for all `κ` in a bounded interval. The hypotheses hold up to the
+critical point, see `LGT.Z2.exists_cellInputs_of_criterion` in
 `LGTLean/Examples/Z2Square/StableLocalOrder.lean`.
 
 *Proof.* Shells around the ball that are good decouple it from the torus
@@ -115,12 +118,14 @@ variable {L : ℕ} [NeZero L] {n R m : ℕ}
 
 /-! ### The box in the torus -/
 
+/-- A box of half side `R` in units of space and time fits into the torus if `2R + 1 ≤ L` and the
+number of time steps is large enough. -/
 theorem boxSides_le_time (hRL : 2 * R + 1 ≤ L) (hn : 2 * R * (m + 1) + 1 ≤ n + 1) (j : Fin 3) :
     boxSides R m j + 1 ≤ timeSides L n j := by
   fin_cases j
   exacts [hRL, hRL, hn]
 
-/-- The weight of a cell that is not in the surface is small. -/
+/-- The weight of a cell that is not in the surface is at most `(2κ + b + 2J + s)/(m + 1)`. -/
 theorem cellWeight_le {κ b J s : ℝ} (hκ : 0 ≤ κ) (hb : 0 ≤ b) (hJ : 0 ≤ J) (hs : 0 ≤ s)
     {n : Fin 3 → ℕ} {i : BoxPlaq n ⊕ BoxLink n} (hi : ¬IsBoundaryCell i) :
     cellWeight n (plaqCoupling (1 / ((m : ℝ) + 1) * κ) (1 / ((m : ℝ) + 1) * b))
@@ -131,7 +136,8 @@ theorem cellWeight_le {κ b J s : ℝ} (hκ : 0 ≤ κ) (hb : 0 ≤ b) (hJ : 0 �
   refine (mul_one_sub_le (mul_nonneg hy hκ) (mul_nonneg hy hb) (mul_nonneg hy hJ)
     (mul_nonneg hy hs) i).trans (le_of_eq (by ring))
 
-/-- The number of the cells in a sub-box in the interior. -/
+/-- A sub-box with `k` blocks to each side in the interior has at most `6 (2k + 1)³ (m + 1)` cells.
+-/
 theorem card_ballCells_le {n : Fin 3 → ℕ} {x : BoxVertex n} {k : ℕ} (hx : IsDeep 2 (m + 1) x k) :
     ((ballCells 2 (m + 1) x k).card : ℝ) ≤ (2 * k + 1) ^ 3 * (6 * ((m : ℝ) + 1)) := by
   classical
@@ -197,6 +203,7 @@ theorem openProb_torus_mem {κ b J s : ℝ} (hκ : 0 ≤ κ) (hb : 0 ≤ b) (hJ 
 
 /-! ### The influence of everything outside of the box -/
 
+/-- `(R + 1)⁴ e^{-θR/2}` is at most a constant, depending on `θ`, times `e^{-θR/4}`. -/
 theorem pow_four_mul_exp_le {θ : ℝ} (hθ : 0 < θ) (R : ℕ) :
     ((R : ℝ) + 1) ^ 4 * Real.exp (-(θ / 2 * R)) ≤
       24 * Real.exp (θ / 4) / (θ / 4) ^ 4 * Real.exp (-(θ / 4 * R)) := by
@@ -216,7 +223,7 @@ theorem pow_four_mul_exp_le {θ : ℝ} (hθ : 0 < θ) (R : ℕ) :
         Real.exp (-(θ / 4 * R)) := by gcongr
     _ = _ := by rw [mul_assoc, h4, mul_one]
 
-/-- The number of shells between the ball of radius `k` and the one of radius about `R / 2`. -/
+/-- For `0 < 2k ≤ R` there is a number `N ≤ R` of doublings of `k` with `R/4 ≤ 2^N k ≤ R/2`. -/
 theorem exists_shells {R k : ℕ} (hk : 0 < k) (hR : 2 * k ≤ R) :
     ∃ N, 2 * (2 ^ N * k) ≤ R ∧ R ≤ 4 * (2 ^ N * k) ∧ N ≤ R := by
   have h0 : 0 < 2 * k := by omega
@@ -232,7 +239,9 @@ theorem exists_shells {R k : ℕ} (hk : 0 < k) (hR : 2 * k ≤ R) :
   have h9 : 2 ^ N ≤ 2 ^ N * k := Nat.le_mul_of_pos_right _ hk
   exact ⟨N, by omega, by omega, by omega⟩
 
-/-- The cells in the inner half of the box do not notice the surface of the box. -/
+/-- If the influence of the boundary on single cells decays at the rate `θ`, the probabilities of
+the cells in the inner half of a box of half side `R` change, by the values outside of the box, by
+a sum of at most a constant times `(R + 1)³ e^{-θR/2}`. -/
 theorem sum_openProb_sub_le {M : Set ℕ} {κ b J h C θ : ℝ} (hκ : 0 ≤ κ) (hb : 0 ≤ b)
     (hJ : 0 ≤ J) (hh : 0 ≤ h) (hC : 0 ≤ C) (hθ : 0 < θ) (hcell : CellDecayWith C θ M κ b J h)
     (hm : m ∈ M) {s : ℝ} (hs : s ∈ Set.Ioc 0 h) (hn : ∀ j, boxSides R m j + 1 ≤ timeSides L n j)
@@ -274,9 +283,14 @@ theorem sum_openProb_sub_le {M : Set ℕ} {κ b J h C θ : ℝ} (hκ : 0 ≤ κ)
     refine (mul_le_mul_of_nonneg_right h4 (by positivity)).trans (le_of_eq ?_)
     field_simp
 
-/-- **The influence of everything outside of a box on a function of the cells in a ball.** See the
-module docstring. `R` is the half side of the box, in units of space and of time, and `k` the radius
-of the ball. The constants are the same for all `κ ≤ κ₀`. -/
+/-- **The influence of everything outside of a box on a function of the cells in a ball.** Let
+shells be good except with exponentially small probability (`RareInnerShellsWith`), and let the
+influence of the boundary on single cells decay (`CellDecayWith`). For every sufficiently large
+radius `k` there are `C'` and `c' > 0` such that for a box with half side `R ≥ R₀`, in units of
+space and of time, embedded in the torus, the conditional mean of a function `F` of the cells in
+the ball of radius `k` in its middle, given the cells outside of the box, varies by at most
+`B C' e^{-c'R}`, where `B` bounds the conditional means of `|F|` given the cells outside of the
+ball. The constants are the same for all `κ ≤ κ₀`. -/
 theorem exists_influence_le {κ₀ b J h C₀ c₀ C θ : ℝ} (hκ₀ : 0 ≤ κ₀) (hb : 0 ≤ b)
     (hJ : 0 ≤ J) (hh : 0 ≤ h) (hC₀ : 0 ≤ C₀) (hc₀ : 0 < c₀) (hC : 0 ≤ C) (hθ : 0 < θ) :
     ∃ k₀ : ℕ, ∀ k ≥ k₀, ∃ C' c' : ℝ, 0 ≤ C' ∧ 0 < c' ∧ ∃ R₀ : ℕ, ∀ κ ∈ Set.Icc 0 κ₀, ∀ M : Set ℕ,
@@ -400,6 +414,7 @@ def torusCorner {N : Fin 3 → ℕ} : (TorusVertex N × Fin 3) ⊕ TorusLink N �
   | .inl p => p.1
   | .inr l => l.1
 
+/-- The corner of a cell of the box, placed in the torus. -/
 theorem torusCorner_cellPlace {N : Fin 3 → ℕ} [∀ j, NeZero (N j)] {n : Fin 3 → ℕ}
     (hn : ∀ j, n j + 1 ≤ N j) (o : TorusVertex N) (e : BoxPlaq n ⊕ BoxLink n) :
     torusCorner (cellPlace hn o e) = place o (cellCorner e) := by
@@ -499,8 +514,12 @@ theorem notMem_box (hn : ∀ j, boxSides R m j + 1 ≤ timeSides L n j) (v v' : 
   rw [Nat.mod_eq_of_lt (by omega), Nat.mod_eq_of_lt hz'] at h5
   omega
 
-/-- **The covariance of functions of the cells at two times.** See the module docstring.
-The constants are the same for all `κ ≤ κ₀`. -/
+/-- **The covariance of functions of the cells at two times.** On the torus with the length `2L`
+of the time, under the hypotheses `RareInnerShellsWith` and `CellDecayWith`, let `φ` depend on
+cells with their corners at the time `0` in a square of side `r`, and `φ'` on cells with their
+corners at the time `L` or one step earlier. Then `|E[φ φ'] - E[φ] E[φ']| ≤ B B' C' e^{-c'L}`,
+where `B` bounds the mean of `|φ|` for every law with the given probabilities at the cells of `φ`,
+and `B'` the mean of `|φ'|`. The constants depend on `r` and are the same for all `κ ≤ κ₀`. -/
 theorem exists_cell_covariance_le {κ₀ b J h C₀ c₀ C θ : ℝ} (hκ₀ : 0 ≤ κ₀) (hb : 0 ≤ b)
     (hJ : 0 ≤ J) (hh : 0 ≤ h) (hC₀ : 0 ≤ C₀) (hc₀ : 0 < c₀) (hC : 0 ≤ C) (hθ : 0 < θ) (r : ℕ) :
     ∃ C' c' : ℝ, 0 ≤ C' ∧ 0 < c' ∧ ∃ L₀ : ℕ, ∀ κ ∈ Set.Icc 0 κ₀, ∀ M : Set ℕ,
@@ -595,10 +614,12 @@ theorem exists_cell_covariance_le {κ₀ b J h C₀ c₀ C θ : ℝ} (hκ₀ : 0
 
 /-! ### The inputs from the pure gauge theory -/
 
+/-- The estimate for the shells holds for a smaller interval of the second field. -/
 theorem RareInnerShellsWith.mono {C₀ c₀ : ℝ} {M : Set ℕ} {κ b J h h' : ℝ} (hh : h' ≤ h)
     (H : RareInnerShellsWith C₀ c₀ M κ b J h) : RareInnerShellsWith C₀ c₀ M κ b J h' :=
   fun m hm s hs ↦ H m hm s ⟨hs.1, hs.2.trans hh⟩
 
+/-- The decay of the influence of the boundary holds for a smaller interval of the second field. -/
 theorem CellDecayWith.mono {C θ : ℝ} {M : Set ℕ} {κ b J h h' : ℝ} (hh : h' ≤ h)
     (H : CellDecayWith C θ M κ b J h) : CellDecayWith C θ M κ b J h' :=
   fun m hm s hs ↦ H m hm s ⟨hs.1, hs.2.trans hh⟩

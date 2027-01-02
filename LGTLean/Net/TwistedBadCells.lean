@@ -21,9 +21,6 @@ belong to one cluster. So the part `φ_C` of `φ` at the bonds that touch a clus
 and the product of `φ_C` along a line in the direction `i` is the same for all lines that differ
 in the direction `j`. It is trivial if `C` does not meet one of the planes. The product over all
 clusters is `γ i`. No path of good vertices is needed.
-
-This file mentions no gauge theory. It moves to QICLean together with
-`LGTLean/Net/RandomCluster.lean`.
 -/
 
 open Finset

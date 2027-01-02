@@ -7,13 +7,32 @@ import LGTLean.Net.Elementary
 import LGTLean.Net.HoppingGraph
 
 /-!
-# Commutators of exchanges dressed by spectator signs
+# Commutators of hopping operators with signs
 
-For the edge convention of arXiv:2610.07173v1 (supplement, single excitations) we
-generalize the intermediate-site calculation of arXiv:2605.00979v2 (lie_qc.tex,
-lines 221–235) to *two* dressed inputs. This gives a finite replacement for
-transport by signed swaps. Move with HoppingGraph to QICLean once the graph
-classification interface is settled.
+Let `V` be a finite set of sites; a subset `S ⊆ V` is the set of occupied sites. For distinct sites
+`i, j` and a function `m : V → Bool` the real matrix `dressed i j m` on the subsets moves a particle
+between `i` and `j`, antisymmetrically, with the sign `∏ (-1)^{m x}` over the occupied sites `x`
+other than `i` and `j`. In terms of Pauli matrices it is `σ⁺_i σ⁻_j - σ⁻_i σ⁺_j` times the product
+of the `Z_x` with `m x = true`, and for `m = false` it is `ManyBody.Hopping.pairRot i j`.
+
+For three distinct sites the commutator of two such operators with a common site is again one:
+
+`[dressed i j m, dressed j k n] = dressed i k (join i j k m n)`,
+
+where the new function is `m x ⊕ n x` at the other sites and `¬(m k ⊕ n i)` at the intermediate site
+`j`. The edge convention is that of arXiv:2610.07173v1 (supplement, single excitations), and the
+calculation at the intermediate site generalizes that of arXiv:2605.00979v2 (lie_qc.tex,
+lines 221–235) to two operators with signs.
+
+## Main definitions
+
+* `ManyBody.Hopping.phase`: the sign `∏_{x ∈ S} (-1)^{m x}`.
+* `ManyBody.Hopping.dressed`: the hopping operator with signs.
+* `ManyBody.Hopping.join`: the function of the commutator.
+
+## Main results
+
+* `ManyBody.Hopping.dressed_chain`: the commutator.
 -/
 
 attribute [local instance 100] LieRing.ofAssociativeRing
@@ -28,12 +47,13 @@ open LGT (oddSign oddSign_xor oddSign_false oddSign_not)
 
 variable {V : Type*}
 
-/-- A Walsh character evaluated on a configuration. -/
+/-- The sign `∏_{x ∈ S} (-1)^{m x}` of the set `S` of occupied sites. -/
 def phase (m : V → Bool) (S : Finset V) : ℝ := ∏ x ∈ S, oddSign (m x)
 
 theorem phase_sq (m : V → Bool) (S : Finset V) : phase m S * phase m S = 1 := by
   simp [phase, ← Finset.prod_mul_distrib, ← oddSign_xor]
 
+/-- The sign is multiplicative: that of `m ⊕ n` is the product of the signs of `m` and `n`. -/
 theorem phase_xor (m n : V → Bool) (S : Finset V) :
     phase (fun x ↦ m x ^^ n x) S = phase m S * phase n S := by
   simp [phase, oddSign_xor, Finset.prod_mul_distrib]
@@ -43,11 +63,13 @@ variable [DecidableEq V]
 theorem phase_insert (m : V → Bool) {i : V} {S : Finset V} (hi : i ∉ S) :
     phase m (insert i S) = oddSign (m i) * phase m S := Finset.prod_insert hi
 
-/-- Directed exchange, with a sign on the spectator configuration. -/
+/-- The matrix on the subsets of `V` whose entry `(S, T)` is nonzero only if `i ∈ S`, `j ∉ S` and
+`T` is `S` with `i` replaced by `j`, and then equals the sign of `m` on `S \ {i}`. -/
 def move (i j : V) (m : V → Bool) : Matrix (Finset V) (Finset V) ℝ :=
   fun S T ↦ if i ∈ S ∧ j ∉ S ∧ T = insert j (S.erase i) then phase m (S.erase i) else 0
 
-/-- An exchange dressed by a product of spectator Z operators. -/
+/-- The antisymmetric hopping operator `move i j m - move j i m` between `i` and `j`, with the sign
+of `m` on the other occupied sites. -/
 def dressed (i j : V) (m : V → Bool) := move i j m - move j i m
 
 theorem dressed_swap (i j : V) (m : V → Bool) : dressed j i m = -dressed i j m :=
@@ -55,6 +77,7 @@ theorem dressed_swap (i j : V) (m : V → Bool) : dressed j i m = -dressed i j m
 
 variable [Fintype V]
 
+/-- Without signs the operator is the rotation `σ⁺_i σ⁻_j - σ⁻_i σ⁺_j` on the pair of sites. -/
 theorem dressed_zero {i j : V} (h : i ≠ j) :
     dressed i j (fun _ ↦ false) = pairRot i j := by
   ext S T
@@ -76,7 +99,8 @@ theorem dressed_zero {i j : V} (h : i ≠ j) :
     have := Finset.ext_iff.mp he x
     grind
 
-/-- The shared site tests the two displaced endpoint bits and contributes its own sign. -/
+/-- The function of the sign in `[dressed i j m, dressed j k n]`: `¬(m k ⊕ n i)` at `j`, `false` at
+`i` and `k`, and `m x ⊕ n x` at every other site `x`. -/
 def join (i j k : V) (m n : V → Bool) (x : V) : Bool :=
   if x = j then !(m k ^^ n i) else if x = i ∨ x = k then false else m x ^^ n x
 
@@ -132,7 +156,8 @@ private theorem move_chain (hij : i ≠ j) (hjk : j ≠ k) (hik : i ≠ k)
     split <;> ring
   · rw [phase_join (i := i) (j := j) (k := k) (S := S.erase i) (by simp) (by grind) (by grind)]
 
-/-- Exact dressed commutator on the full occupation space. -/
+/-- For distinct sites `i`, `j`, `k`,
+`[dressed i j m, dressed j k n] = dressed i k (join i j k m n)`. -/
 theorem dressed_chain (hij : i ≠ j) (hjk : j ≠ k) (hik : i ≠ k) (m n : V → Bool) :
     ⁅dressed i j m, dressed j k n⁆ = dressed i k (join i j k m n) := by
   have eq : join k j i n m = join i j k m n := by

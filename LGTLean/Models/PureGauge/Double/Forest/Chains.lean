@@ -8,11 +8,38 @@ import LGTLean.Models.PureGauge.Double.GroupDifference
 import LGTLean.Net.Routing.Stride
 
 /-!
-# Forest chains in either direction
+# The links of the forest as chains of registers
 
-Number the slots backwards from the tip. Each edge lands in the slot
-of its source vertex and reads the preceding slot. Only slot zero can
-be a pinned root.
+The links of the `L × L` torus `LGT.squareTorus L` are the horizontal ones `((x, y), false)` from
+`(x, y)` to `(x + 1, y)` and the vertical ones `((x, y), true)` from `(x, y)` to `(x, y + 1)`,
+`x, y : ZMod L`. For `r ≥ 1` cut both coordinates into intervals of `r` points, the last one
+possibly shorter. This gives `chunks L r ^ 2` rectangles, `chunks L r = (L - 1) / r + 1`, and the
+last vertex of each in both directions is its root. The links of the forest lead to the right in
+each rectangle, and upwards in its last column (`LGTLean.Models.PureGauge.Double.Forest.Registers`).
+The bijection `encode r` reads the value on the forest link that leaves a vertex as the gauge at
+this vertex, with `1` at the roots, and applies this gauge transformation to the configuration that
+is `1` on the forest and keeps the other values.
+
+The updates of the forest links at their targets replace the value on each link by its product with
+the inverse of the gauge at the target, which is the value on the next link of the forest. The
+structure `Lines r c a m` describes the forest links of one direction `c` as disjoint lines: for
+each `i` in an index set, `a i 0, …, a i (m i)` are vertices, `m i ≤ r - 1`, the forest link that
+leaves `a i (j + 1)` leads to `a i j`, and all forest links of the direction `c` arise in this way.
+The registers of the outgoing links of these vertices then form chains, to which the circuits for
+differences along chains apply (`Chain.Segments`). If the first vertex `a i 0` is a root, its gauge
+is `1`, and the value in its register is not used (`boundary`).
+
+## Main definitions
+
+* `LGT.QuantumDouble.Forest.Lines`, `LGT.QuantumDouble.Forest.wire`,
+  `LGT.QuantumDouble.Forest.boundary`.
+
+## Main results
+
+* `LGT.QuantumDouble.Forest.Lines.place`: the registers form chains in which near positions have
+  small distance.
+* `LGT.QuantumDouble.Forest.Lines.size`: the sum of the lengths is the number of links.
+* `LGT.QuantumDouble.Forest.Lines.input`: the gauges along a line.
 -/
 
 open Finset Matrix ManyBody ManyBody.Reversible LGT.GroupElement LGT.AbelianDuality
@@ -33,16 +60,26 @@ variable {k t : ℕ} {Γ : QuantumCircuit.Geometry ((ZMod L × ZMod L) × Bool)}
 
 variable {I : Type} {c : Bool} {a : I → ℕ → ZMod L × ZMod L} {m : I → ℕ}
 
-/-- Disjoint lines covering the forest registers in one direction. -/
+/-- The forest links of the direction `c`, for rectangles of side `r`, as disjoint lines of vertices
+`a i 0, …, a i (m i)`. -/
 structure Lines (r : ℕ) (c : Bool) (a : I → ℕ → 𝒱) (m : I → ℕ) : Prop where
+  /-- Each line has at most `r - 1` links. -/
   length : ∀ i, m i ≤ r - 1
+  /-- The vertices at different positions are different. -/
   inj : ∀ {i j u v}, u ≤ m i → v ≤ m j → a i u = a j v → i = j ∧ u = v
+  /-- The outgoing link of the vertex at the position `j + 1` is a forest link of the direction
+  `c` and leads to the vertex at the position `j`. -/
   step : ∀ i j, j < m i → reg r (a i (j + 1)) ∈ dirs (forest L r) c ∧
     (squareTorus L).dst (reg r (a i (j + 1))) = a i j
+  /-- Every forest link of the direction `c` leaves the vertex at a position `j + 1` of some
+  line. -/
   onto : ∀ e ∈ dirs (forest L r) c, ∃ i j, j < m i ∧ reg r (a i (j + 1)) = e
 
+/-- The register at the position `j` of the line `i`: the outgoing link of the vertex `a i j`. -/
 def wire (r : ℕ) (a : I → ℕ → 𝒱) (i : I) (j : ℕ) := reg r (a i j)
 
+/-- For `2 ^ k ≤ t` the registers of the lines form disjoint chains in which positions differing
+by at most `2 ^ k` have distance at most `t`. -/
 theorem Lines.place (h : Lines r c a m) (ht : 2 ^ k ≤ t) :
     Chain.Segments (wire r a) m k (near t) := by
   refine ⟨fun hu hv he ↦ h.inj hu hv (reg_inj he), ?_⟩
@@ -62,6 +99,7 @@ theorem Lines.place (h : Lines r c a m) (ht : 2 ^ k ≤ t) :
     have := ih (by omega)
     omega
 
+/-- The sum of the lengths `m i` is the number of forest links of the direction `c`. -/
 theorem Lines.size [Fintype I] (h : Lines r c a m) :
     ∑ i, m i = (dirs (forest L r) c).card := by
   let S := (univ : Finset I).sigma fun i ↦ range (m i)
@@ -84,10 +122,13 @@ theorem Lines.size [Fintype I] (h : Lines r c a m) :
   rw [← hs, card_image_of_injOn hinj, card_sigma]
   simp only [card_range]
 
-/-- The read at the start of a line may deliberately ignore its input. -/
+/-- The gauge at the first vertex of the line `i` if its register contains `x`: `1` if the
+vertex is a root, and `x` otherwise. -/
 def boundary (r : ℕ) (a : I → ℕ → 𝒱) (i : I) (x : G) :=
   if a i 0 ∈ roots L r then 1 else x
 
+/-- The gauge at the vertex `a i j` is the value in the register at the position `j`, replaced
+by `1` if `j = 0` and the vertex is a root. -/
 theorem Lines.input (h : Lines r c a m) (x : ℰ → G) (i : I) (j : ℕ) (hj : j ≤ m i) :
     key r x (a i j) = Chain.operand (boundary r a) i j (x (wire r a i j)) := by
   cases j

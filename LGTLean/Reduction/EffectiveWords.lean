@@ -22,8 +22,6 @@ real linear function of the families, for example the expectation in one state w
   this is the case.
 * **Two couplings with disjoint supports do not interact**
   (`LGT.PatternGap.effectiveTerms_add_of_disjoint`).
-
-The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open ManyBody LGT.FluxTail LGT.ProductVacuum

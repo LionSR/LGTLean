@@ -28,8 +28,6 @@ estimated without a coupling of the laws and without an exploration.
 
 With `Q` a shell around the box `K` this bounds the influence of the boundary of a large box by the
 influence in the small box `K`, times the influence of the boundary on the elements of the shell.
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open Finset LGT.Ising

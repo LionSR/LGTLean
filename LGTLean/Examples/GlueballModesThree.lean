@@ -7,12 +7,33 @@ import LGTLean.Examples.GlueballInfiniteThree
 import LGTLean.Models.YangMills.ModesThree
 
 /-!
-# Mode counts for the physical SU(3) band
+# The eigenvalues of the `SU(3)` band at each momentum
 
-Apply `IsGlueballSpectrumThree.modes` to the spectrum obtained in
-`exists_glueball_dispersion_three`. The same labeling counts roots
-at degeneracies. Flat branches refer to the prediction, not to
-exactly constant energies beyond the controlled order.
+Let `M(k)` be the matrix of the first band of energies of pure `SU(3)` gauge theory on `ℤ^D`, for
+the Hamiltonian `a ∑_e E_e² + β ∑_p (tr U_p + h.c.)`, `β` real. The hypothesis is
+`IsGlueballSpectrumThree a β g δ σ M`: the eigenvalues of `M(k)` belong to the spectrum `σ` and
+are matched, with multiplicity, with those of the second-order matrix `blochThree a β k` up to
+`δ`.
+
+For `D ≥ 3` the `D (D - 1)` eigenvalues of `blochThree a β k` are
+
+* `evenCenter D a β`, independent of `k`, `D (D - 3) / 2` times;
+* the `D` roots `e_i` of an explicit polynomial `evenSecular a β k`;
+* `oddCenter D a β`, independent of `k`, `(D - 1) (D - 2) / 2` times;
+* `oddMoving a β k`, `D - 1` times.
+
+So the energies of the band are within `δ` of these. Even and odd refer to charge conjugation. For
+`D = 2` there are two energies, one even and one odd.
+
+## Main definitions
+
+* `LGT.YangMills.ThreeMode`, `LGT.YangMills.modeEnergy`: the four families and their energies.
+
+## Main results
+
+* `LGT.YangMills.charpoly_modes`: the characteristic polynomial of the second-order matrix.
+* `LGT.YangMills.IsGlueballSpectrumThree.modes`: the energies of the band for `D ≥ 3`.
+* `LGT.YangMills.IsGlueballSpectrumThree.square`: the energies for `D = 2`.
 -/
 
 open Matrix ManyBody Finset
@@ -25,16 +46,21 @@ variable {D : ℕ} {a β : ℝ}
 
 open Polynomial
 
-/-- Even flat, even residual, odd flat and odd moving modes, respectively.
-Used for D ≥ 3. -/
+/-- The labels of the `D (D - 1)` eigenvalues for `D ≥ 3`: `D (D - 3) / 2` even ones independent of
+the momentum, `D` other even ones, `(D - 1) (D - 2) / 2` odd ones independent of the momentum, and
+`D - 1` other odd ones. -/
 abbrev ThreeMode (D : ℕ) :=
   Fin (D.choose 2 - D) ⊕ Fin D ⊕ Fin (D.choose 2 - (D - 1)) ⊕ Fin (D - 1)
 
-/-- Only `e`, the D roots of the symmetric secular polynomial, must be supplied. -/
+/-- The second-order energies of the four families, where `e` lists the `D` roots of
+`evenSecular a β k`. -/
 def modeEnergy (a β : ℝ) (k : Fin D → ℝ) (e : Fin D → ℝ) : ThreeMode D → ℝ :=
   Sum.elim (fun _ ↦ evenCenter D a β) (Sum.elim e (Sum.elim (fun _ ↦ oddCenter D a β)
     (fun _ ↦ oddMoving a β k)))
 
+/-- For `D ≥ 3`, the polynomial `evenSecular a β k` has `D` real roots `e_i`, and the characteristic
+polynomial of `blochThree a β k` is the product of `X - modeEnergy a β k e i` over all labels `i`.
+-/
 theorem charpoly_modes (hD : 3 ≤ D) (a β : ℝ) (k : Fin D → ℝ) :
     ∃ e : Fin D → ℝ, evenSecular a β k = ∏ i, (X - C (e i : ℂ)) ∧
       (blochThree a β fun μ ↦ k μ).charpoly =
@@ -52,9 +78,9 @@ namespace IsGlueballSpectrumThree
 variable {g δ : ℝ} {σ : Set ℂ}
   {M : (Fin D → ℂ) → Matrix (Plane D × Bool) (Plane D × Bool) ℂ}
 
-/-- **Mode counts with a certified error for every physical energy**.
-In particular the two flat families have D(D−3)/2 and (D−1)(D−2)/2
-members within error δ. No separation of the predictions is needed. -/
+/-- For `D ≥ 3` and every real momentum `k`, the eigenvalues of `M(k)`, with multiplicity, can be
+labelled by `ThreeMode D` such that each belongs to the spectrum `σ` and differs from
+`modeEnergy a β k e i` by at most `δ`, where `e` lists the roots of `evenSecular a β k`. -/
 theorem modes (h : IsGlueballSpectrumThree a β g δ σ M) (hD : 3 ≤ D) (k : Fin D → ℝ) :
     ∃ (e : Fin D → ℝ) (E : ThreeMode D → ℝ),
       evenSecular a β k = ∏ i, (X - C (e i : ℂ)) ∧
@@ -65,7 +91,8 @@ theorem modes (h : IsGlueballSpectrumThree a β g δ σ M) (hD : 3 ≤ D) (k : F
   exact ⟨e, E, he, hE, fun i ↦
     ⟨(h.band k _ ((mem_spectrum_of_product_iff hE).2 ⟨i, rfl⟩)).1, h2 i⟩⟩
 
-/-- There are only two modes on the square lattice. -/
+/-- For `D = 2` the matrix `M(k)` has two eigenvalues, which belong to the spectrum `σ`. The even
+one differs from `evenSquare a β k`, and the odd one from `oddMoving a β k`, by at most `δ`. -/
 theorem square {M : (Fin 2 → ℂ) → Matrix (Plane 2 × Bool) (Plane 2 × Bool) ℂ}
     (h : IsGlueballSpectrumThree a β g δ σ M) (k : Fin 2 → ℝ) :
     ∃ E : Bool → ℝ, (M fun μ ↦ k μ).charpoly = ∏ i, (X - C (E i : ℂ)) ∧

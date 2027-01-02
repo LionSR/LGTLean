@@ -109,6 +109,7 @@ theorem mul_mulSingle_mul_mulSingle {ι : Type*} [DecidableEq ι] (x : ι → �
     x * Pi.mulSingle i (-1) * Pi.mulSingle i (-1) = x := by
   rw [mul_assoc, ← Pi.mulSingle_mul, neg_one_mul, neg_neg, Pi.mulSingle_one, mul_one]
 
+/-- The operator `σ^z` at `v` multiplies the wave function by the sign of the matter at `v`. -/
 theorem higgsFun_matterZ (v : 𝒱) (Ψ : 𝓚) (m : 𝒱 → ℤˣ) (g : 𝒞) :
     higgsFun (matterZ L v Ψ) m g = ((m v : ℤ) : ℂ) * higgsFun Ψ m g :=
   (higgsBasis _ _).repr_apply_eq_mul_of_apply_eq_smul (matterZ L v) (fun q ↦ ((q.1 v : ℤ) : ℂ))
@@ -123,6 +124,8 @@ theorem higgsFun_higgsLinkZ (e : ℰ) (Ψ : 𝓚) (m : 𝒱 → ℤˣ) (g : 𝒞
       rw [tensorBasisBasis_apply]
       exact diagLink_tensorBasis (squareTorus L) _ e _ q.1 q.2) Ψ (m, g)
 
+/-- The operator `σ^x` at `v` reverses the sign of the matter at `v` in the argument of the wave
+function. -/
 theorem higgsFun_matterX (v : 𝒱) (Ψ : 𝓚) (m : 𝒱 → ℤˣ) (g : 𝒞) :
     higgsFun (matterX L v Ψ) m g = higgsFun Ψ (m * Pi.mulSingle v (-1)) g := by
   have h2 := (higgsBasis _ _).repr_apply_eq_of_apply_eq_basis (matterX L v)
@@ -246,6 +249,8 @@ theorem higgsSquareAlgebra_le_span (v : 𝒱) (r : ℕ) {O : Module.End ℂ 𝓚
 
 /-! ### From the theory with matter to the links -/
 
+/-- The gauge transformation by `m` multiplies a configuration by the pure gauge configuration of
+`m`. -/
 theorem gaugeAct_eq_mul_one (m : 𝒱 → ℤˣ) (g : 𝒞) : gaugeAct (Λ := squareTorus L) m g =
     g * gaugeAct (Λ := squareTorus L) m 1 := funext fun e ↦ by
   simp only [gaugeAct, Pi.mul_apply, Pi.one_apply, mul_one]
@@ -277,6 +282,7 @@ def gaugeMean : 𝓚 →ₗ[ℂ] 𝓗 where
     rw [Pi.smul_apply, smul_eq_mul, mul_left_comm, mul_sum univ _ z]
     simp only [higgsFun_smul]
 
+/-- The defining formula of the mean over the gauge transformations. -/
 theorem linkFun_gaugeMean (Ψ : 𝓚) (g : 𝒞) : linkFun (gaugeMean L Ψ) g =
     ((2 : ℂ) ^ Fintype.card 𝒱)⁻¹ * ∑ m, higgsFun Ψ m (gaugeAct (Λ := squareTorus L) m g) :=
   congrFun ((linkEquiv L).apply_symm_apply _) g
@@ -460,6 +466,7 @@ theorem higgsInner_unitaryGauge (φ : 𝓗) (Ψ : 𝓚) :
   rw [← mul_sum]
   field_simp
 
+/-- The mean over the gauge transformations is a left inverse of the map from the unitary gauge. -/
 theorem gaugeMean_unitaryGauge (φ : 𝓗) :
     gaugeMean L (unitaryGauge (squareTorus L) φ) = φ := by
   refine linkFun_injective (funext fun g ↦ ?_)
@@ -489,6 +496,8 @@ def HasHiggsLocalOrder (κ b J h : ℝ) : Prop :=
               ‖higgsInner L (ψ i) (O (ψ j)) - if i = j then z else 0‖ ≤
                 B * (C' r * Real.exp (-(c' r * L)))
 
+/-- The deconfined phase with all local operators implies four exponentially close gauge-invariant
+levels and a uniform gap. -/
 theorem HasHiggsLocalOrder.hasHiggsOrder {κ b J h : ℝ} (H : HasHiggsLocalOrder κ b J h) :
     HasHiggsOrder κ b J h := by
   obtain ⟨C, c, g, hc, hg, L₀, _, _, _, _, H⟩ := H
@@ -584,8 +593,12 @@ theorem HasTwoFieldLocalOrder.higgs {κ b J h : ℝ} (H : HasTwoFieldLocalOrder 
   exact ⟨z, fun i j ↦ by rw [hinner]; exact h5 i j⟩
 
 /-- **The phases of the `ℤ₂` gauge theory with dynamical charges in two dimensions, with all local
-operators.** `l` is the critical value of the pure gauge theory. See the module docstring, also for
-what is not proved. -/
+operators.** There is a number `l > 0`, for which the pure gauge theory has topological order if
+and only if `κ < l b / 2`, such that for all `b, J > 0`: for every `κ₀ < l b / 2` there is
+`h₀ > 0` with `HasHiggsLocalOrder` for `|κ| ≤ κ₀`, `|h| ≤ h₀`; for every `h₁ < l J / 2` there is
+`κ₁ > 0` with this property for `|κ| ≤ κ₁`, `|h| ≤ h₁`; and for `√(κ² + h²) > 96 e (b + J)` the
+property fails, and there is one gauge-invariant ground state with a gap at least `√(κ² + h²)` on
+every torus. -/
 theorem exists_higgsLocalPhases : ∃ l : ℝ, 0 < l ∧
     (∀ {κ b : ℝ}, 0 < κ → 0 < b → (HasTopologicalOrder κ b ↔ κ < l * b / 2)) ∧
     ∀ {b J : ℝ}, 0 < b → 0 < J →

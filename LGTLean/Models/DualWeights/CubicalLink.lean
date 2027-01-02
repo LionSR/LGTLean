@@ -7,11 +7,37 @@ import LGTLean.Models.DualWeights.CubicalStar
 import LGTLean.Models.DualWeights.TwoPairHaar
 
 /-!
-# The link tensor of a cubical surface
+# The integral over a link of a cubical surface
 
-Use one matching of adjacent strands around a chosen cube color, together with
-its traceless complement. Both ends of a link then see the same choice in
-`Cubical.vertex`. The only coefficients on the links are nonnegative.
+Setting: choose a subset `h` of the unit cubes of the torus `(ℤ/L)³` (`Region L`). A plaquette is
+*active* if exactly one of the two cubes next to it is chosen; the active plaquettes, oriented
+from the chosen to the other cube, form the boundary surface of `h`. Around a link there are four
+plaquettes, of which none, two or four are active (`Pattern`). For each active plaquette the
+product of traces contains a matrix entry of the link variable `U ∈ SU(N)` or a conjugate entry,
+alternating around the link.
+
+The file computes the Haar integral of this product as a sum over two channels of products of one
+tensor for each end of the link:
+
+`∫ ∏_i U^{(*)}_{x_i y_i} dU = ∑_s c_s T_s(x) T_s(y)`.
+
+With `A` the pairing of neighbouring plaquettes around the chosen cubes and `B` the other pairing,
+as products of Kronecker deltas, the tensors are `T_first = A` and `T_second = N B - A`, and the
+coefficients are
+
+* `1` and `1/N` in the first channel if zero or two plaquettes are active;
+* `1/N²` in the first and `1/(N² (N² - 1))` in the second channel if all four are active.
+
+All coefficients are nonnegative, and both ends of a link see the same pairing.
+
+## Main definitions
+
+* `LGT.DualWeights.Cubical.coefficient`, `LGT.DualWeights.Cubical.endTensor`,
+  `LGT.DualWeights.Cubical.linkTensor`, `LGT.DualWeights.Cubical.strands`
+
+## Main results
+
+* `LGT.DualWeights.Cubical.integral_strands`
 -/
 
 open MeasureTheory Finset LGT.LoopPolynomial
@@ -23,8 +49,9 @@ namespace LGT.DualWeights.Cubical
 
 variable {N : ℕ}
 
-/-- Inverse squared lengths of the local tensors. The unused channel has
-coefficient zero. -/
+/-- The coefficients `c_s` of the two channels, `false` for the first. They are `1`, `1/N` and
+`1/N²` in the first channel for zero, two and four active plaquettes, and `1/(N² (N² - 1))` in the
+second channel for four; the second channel does not occur otherwise. -/
 def coefficient (N : ℕ) : Pattern → Bool → ℂ
   | .empty, false => 1
   | .pair _ _, false => (N : ℂ)⁻¹
@@ -45,7 +72,8 @@ theorem coefficient_nonneg (hN : 2 ≤ N) (p : Pattern) (s : Bool) :
     (by exact_mod_cast (show 1 < N ^ 2 by nlinarith))
   cases p <;> simp only [coefficient] <;> positivity
 
-/-- Tensor at one end of a link. -/
+/-- The tensor `T_s` at one end of a link, as a function of the colours `x` of the four
+plaquettes. -/
 def endTensor (p : Pattern) (s : Bool) (x : Fin 4 → Fin N) : ℂ :=
   LoopPolynomial.value x ((choices id p).choose s)
 
@@ -55,7 +83,7 @@ theorem endTensor_comp {T : Type} (p : Pattern) (s : Bool) (x : T → Fin N) (u 
   | four b => cases b <;> cases s <;> rfl
   | _ => cases s <;> rfl
 
-/-- The sum over the two channels of a link. -/
+/-- The sum over the two channels, `∑_s c_s T_s(x) T_s(y)`. -/
 def linkTensor (p : Pattern) (x y : Fin 4 → Fin N) : ℂ :=
   ∑ s, coefficient N p s * (endTensor p s x * endTensor p s y)
 
@@ -115,13 +143,14 @@ private theorem four_rev (hN : 2 ≤ N) (x y : Fin 4 → Fin N) (b : Bool) :
     Choices.choose, LoopPolynomial.value, matchingValue, delta, map_add, map_mul,
     map_pow, map_inv₀, map_natCast, map_sub, map_one, hd]
 
-/-- A single side contributes an entry, its complex conjugate, or one for an
-unoccupied plaquette. -/
+/-- The factor of one plaquette in the product at a link: the entry `U_{ij}` or its conjugate if
+the plaquette is active, and `1` otherwise. -/
 def strand (active forward : Bool) (U : SU N) (i j : Fin N) : ℂ :=
   if active then if forward then entry U i j else star (entry U i j) else 1
 
-/-- The product at a link. The sign of the ordering of axes decides which
-transitions are forward. -/
+/-- The product of the factors of the four plaquettes around a link, for the marks `r` of the
+cubes. The bit `orientation` decides which of the transitions between cubes carry `U` and which
+the conjugate. -/
 def strands (r : Fin 4 → Bool) (orientation : Bool) (x y : Fin 4 → Fin N) (U : SU N) : ℂ :=
   ∏ i : Fin 4, strand (r i != r (i - 1)) (r i == orientation) U (x i) (y i)
 
@@ -130,7 +159,8 @@ private theorem empty_eq (x y : Fin 4 → Fin N) :
   simp [linkTensor, coefficient, endTensor, LoopPolynomial.value, Choices.choose, choices,
     matchingValue, delta]
 
-/-- Exact link decomposition with two common choices at the two ends of a link. -/
+/-- **The integral over a link**, for `N ≥ 2`: the Haar integral of the product of the entries of
+`U` for the four plaquettes around the link equals `∑_s c_s T_s(x) T_s(y)`. -/
 theorem integral_strands (hN : 2 ≤ N) (r : Fin 4 → Bool) (orientation : Bool)
     (x y : Fin 4 → Fin N) :
     (∫ U, strands r orientation x y U ∂haar N) = linkTensor (pattern r) x y := by

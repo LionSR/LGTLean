@@ -24,8 +24,6 @@ and fixed links in the boundary (`LGT.SpinClusters.oscillation`).
 the error; for free links they are taken away by monotonicity. The two means that remain are those
 of the dual Ising models without and with the bonds between the cubes and the exterior, and
 `LGT.SpinClusters.coupledMean_sub_le_dual` compares them.
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open Finset LGT.Ising

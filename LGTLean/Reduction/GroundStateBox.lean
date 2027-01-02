@@ -34,8 +34,6 @@ orthogonal to `Ω`, so that the gap of `H` bounds its energy.
 For the operators of `LGT.FluxTail.HopData` the hypotheses are stated with the action and the energy
 form of the data, `LGT.FluxTail.HopData.IsGappedGroundState`.
 
-The statements mention no gauge theory; the file moves to QICLean with `LGT.FluxTail`.
-
 ## Main definitions
 
 * `LGT.FluxTail.IsGappedGroundState`, `LGT.FluxTail.HopData.IsGappedGroundState` — a normalized

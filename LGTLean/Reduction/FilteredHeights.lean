@@ -26,8 +26,6 @@ If in addition `‖x‖ ≤ d`, then `‖1_{f_e > M} x‖² ≤ d C' e^{-c' (M +
 
 A bound of the tails is a bound of the mean of every energy `u ≤ c₀ (1 + f)^a` of the site
 (`LGT.LocalCutoff.potentialEnergy_le_of_tails`).
-
-The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open ManyBody MeasureTheory SpectralFilter LGT.FluxTail

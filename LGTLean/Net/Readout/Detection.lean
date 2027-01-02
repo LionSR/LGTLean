@@ -8,13 +8,25 @@ import LGTLean.Net.SpectralFlow.Distance
 import Mathlib.Data.Matrix.Basis
 
 /-!
-# Scalar compression outside an exposed register
+# Operators away from an exposed register are scalar on the encoded space
 
-The lifted algebra acts on every label of the exposed register.
-Consequently an observable on disjoint sites compresses to a scalar
-even on the larger subspace where all labels are allowed.
+Let `V` be a finite set of sites with product basis `Config X`. Let a unitary `U` supported on `K`
+map every vector `x` of a subspace `W` to a product `f ⊗ z`, with `f` in the register `C ⊆ K` and
+a fixed unit vector `z` (`Exposes C K W U z`). Let `put U z` be the isometry `f ↦ Uᴴ (f ⊗ z)` from
+the register to the system, whose range contains `W`.
 
-These finite-register lemmas belong with site placement and channels in QICLean.
+If `O` acts on a set of sites disjoint from `K`, then for some complex number `a`
+
+    (put U z)ᴴ O (put U z) = a • 1,
+
+because `O` commutes with the operators `Uᴴ (A ⊗ 1) U`, which act as all matrices `A` on the
+register. Consequently `⟪x, O y⟫ = a ⟪x, y⟫` for all `x, y ∈ W`, which is the statement
+`ScalarCompression W O 0`.
+
+## Main results
+
+* `ManyBody.Registers.Exposes.scalar`: the compression to the whole register.
+* `ManyBody.Registers.Exposes.detection`: the compression to `W`.
 -/
 
 open Finset Matrix ManyBody.SpectralFlow
@@ -40,6 +52,8 @@ namespace Exposes
 variable (h : Exposes C K W U z)
 include h
 
+/-- If `O` acts on sites disjoint from `K`, then its compression `(put U z)ᴴ O (put U z)` to the
+whole register is a multiple of the identity. -/
 theorem scalar (hO : O ∈ supportedOperators X S) (hd : Disjoint S K) :
     ∃ a : ℂ, (put U z)ᴴ * O * put U z = a • (1 : 𝑴 𝒜) := by
   have hc (A : 𝑴 𝒜) : Commute A ((put U z)ᴴ * O * put U z) := by
@@ -56,6 +70,8 @@ theorem scalar (hO : O ∈ supportedOperators X S) (hd : Disjoint S K) :
   ext i j
   by_cases h : i = j <;> simp [h, Matrix.scalar_apply]
 
+/-- If `O` acts on sites disjoint from `K`, there is a complex number `a` with
+`⟪x, O y⟫ = a ⟪x, y⟫` for all `x, y ∈ W`. -/
 theorem detection (hO : O ∈ supportedOperators X S) (hd : Disjoint S K) :
     ScalarCompression W O 0 := by
   obtain ⟨a, ha⟩ := h.scalar hO hd

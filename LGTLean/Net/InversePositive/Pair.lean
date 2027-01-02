@@ -7,15 +7,33 @@ import LGTLean.Net.InversePositive.DifferenceSigns
 import LGTLean.Net.InversePositive.NextLevel
 
 /-!
-# A local test for a simple second level of a product
+# The two smallest positive eigenvalues of a product of five-diagonal matrices
 
-Normalize the two blocks on the positive ground ray and its image.
-The mixed inequalities give irreducible Z-matrices on both quotient
-chains. They can therefore be used without computing the ground vector
-or testing minors of growing size.
+Let `A` and `B` be five-diagonal Z-matrices (`FiveZ`: nonpositive off-diagonal entries, negative
+ones at distance one from the diagonal, zero ones at distance more than two) of order at least two
+whose real eigenvalues are positive; this is the structure `Pair A B`. Then `A * B` has a smallest
+positive eigenvalue `l` with a strictly positive eigenvector `v`. Assume in addition the
+inequalities `Cross A B` and `Cross B A` for the entries at distance one and two from the diagonal:
 
-Move this matrix result to QICLean once the interface for products
-of nonsymmetric factors has settled.
+  `0 < A i j * B j k + A i i * B i k`   for consecutive `i, j, k` in either order,
+
+and the same with `A` and `B` exchanged. Then the next real eigenvalue of `A * B` has a
+one-dimensional eigenspace, spanned by a vector `x` whose ratios `x i / v i` strictly increase.
+
+For the proof rescale the bases by `v` and by the positive vector `B v`, so that both factors have
+row sums one. Their actions on differences, `U` and `V`, are again five-diagonal Z-matrices with
+positive real eigenvalues, and `U * V` is the reduced matrix of `A * B`. The hypotheses concern only
+entries of `A` and `B`; the vector `v` need not be known. The Perron–Frobenius theorem enters as the
+hypothesis `PerronFor`.
+
+## Main definitions
+
+* `ManyBody.InversePositive.Pair`.
+
+## Main results
+
+* `ManyBody.InversePositive.Pair.deflate`: the pair `U`, `V`.
+* `ManyBody.InversePositive.Pair.second`: the second eigenvalue.
 -/
 
 open Matrix Finset
@@ -26,17 +44,25 @@ namespace ManyBody.InversePositive
 
 variable {n : ℕ} {A B : Matrix (Fin n) (Fin n) ℝ}
 
-/-- Sign and root conditions on the two factors. -/
+/-- Two five-diagonal Z-matrices whose real eigenvalues are all positive. -/
 structure Pair (A B : Matrix (Fin n) (Fin n) ℝ) : Prop where
+  /-- The sign pattern of `A`. -/
   left : FiveZ A
+  /-- The sign pattern of `B`. -/
   right : FiveZ B
+  /-- The real eigenvalues of `A` are positive. -/
   left_pos : PositiveRoots A
+  /-- The real eigenvalues of `B` are positive. -/
   right_pos : PositiveRoots B
 
+/-- The product `A * B` has a smallest positive eigenvalue, with a one-dimensional eigenspace
+spanned by a strictly positive vector. -/
 theorem Pair.bottom [Nonempty (Fin n)] (h : Pair A B) (pf : PerronFor (Fin n)) :
     ∃ l v, IsBottom (A * B) l v :=
   h.left.connected.product h.right.connected h.left_pos h.right_pos pf
 
+/-- If `v` is the positive eigenvector of `A * B` at its smallest positive eigenvalue, then `B v`
+is strictly positive. -/
 theorem Pair.middle [Nonempty (Fin n)] (h : Pair A B) (pf : PerronFor (Fin n))
     {l : ℝ} {v : Fin n → ℝ} (hg : IsBottom (A * B) l v) : ∀ i, 0 < (B *ᵥ v) i := by
   have hn : v ≠ 0 := by
@@ -50,6 +76,8 @@ theorem Pair.middle [Nonempty (Fin n)] (h : Pair A B) (pf : PerronFor (Fin n))
   exact mul_pos hg.pos (mulVec_pos (h.left.connected.inv_pos h.left_pos pf)
     (fun j ↦ (hg.strict j).le) hn i)
 
+/-- Rescaling a product by `l` and `v` is the product of the rescaled factors, with any positive
+scale `w` between them. -/
 theorem normalize_mul (A B : Matrix (Fin n) (Fin n) ℝ) (l : ℝ) (v w : Fin n → ℝ)
     (hw : ∀ i, 0 < w i) :
     normalize (A * B) l v v = normalize A l v w * normalize B 1 w v := by
@@ -65,7 +93,8 @@ variable {n : ℕ} {A B : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ}
   {x : Fin (n + 1) → ℝ} {y : Fin n → ℝ} {r : ℝ}
 variable {l : ℝ} {v : Fin (n + 1) → ℝ}
 
-/-- The pair in which each factor has row sums one. -/
+/-- If `Cross A B` and `Cross B A` hold, the actions on differences of the two rescaled factors
+form again a `Pair`, and their product is the reduced matrix of `A * B`. -/
 theorem Pair.deflate (h : Pair A B) (pf : PerronFor (Fin (n + 1)))
     (hg : IsBottom (A * B) l v) (h₁ : Cross A B) (h₂ : Cross B A) :
     let U := normalize A l v (B *ᵥ v)
@@ -81,21 +110,23 @@ theorem Pair.deflate (h : Pair A B) (pf : PerronFor (Fin (n + 1)))
   have hV : FiveZ V := h.right.normalize one_pos hw hg.strict
   refine ⟨⟨(h₂.normalize one_pos hg.pos hw hg.strict).derivative hV hU hv hu,
     (h₁.normalize hg.pos one_pos hg.strict hw).derivative hU hV hu hv,
-    hU.connected.derivative_roots hu,hV.connected.derivative_roots hv⟩,hg,?_,?_⟩
+    hU.connected.derivative_roots hu, hV.connected.derivative_roots hv⟩, hg, ?_, ?_⟩
   · rw [normalize_mul A B l v _ hw, derivative_mul hu]
   · intro z hz he
     apply hU.connected.no_resonance hV.connected hu hv hz (r := 1) _ rfl
     rw [derivative_mul hu, one_smul, he]
 
-/-- The first two real positive levels are simple. -/
+/-- If `Cross A B` and `Cross B A` hold, the next real eigenvalue of `A * B` after the smallest
+positive one has a one-dimensional eigenspace, spanned by a vector `x` with strictly increasing
+ratios `x i / v i`. -/
 theorem Pair.second [Nonempty (Fin n)] (h : Pair A B) (pf : PerronFor (Fin (n + 1)))
     (pf' : PerronFor (Fin n)) (hg : IsBottom (A * B) l v)
     (h₁ : Cross A B) (h₂ : Cross B A) :
     ∃ r x, IsNext (A * B) l r x ∧ StrictMono (x / v) := by
-  obtain ⟨h',hd⟩ := h.deflate pf hg h₁ h₂
-  obtain ⟨r,y,hy⟩ := h'.bottom pf'
-  obtain ⟨x,_,hx⟩ := hd.second hy
-  exact ⟨r * l,x,hx⟩
+  obtain ⟨h', hd⟩ := h.deflate pf hg h₁ h₂
+  obtain ⟨r, y, hy⟩ := h'.bottom pf'
+  obtain ⟨x, _, hx⟩ := hd.second hy
+  exact ⟨r * l, x, hx⟩
 
 end Reduction
 

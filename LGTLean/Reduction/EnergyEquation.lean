@@ -17,8 +17,6 @@ has a solution if the `V_Y` are small relative to the energies
 (`LGT.PatternGap.exists_linear_solution`). The bound is **in the same norm with the same exponential
 weight** as that of `K`: the number of the places where the `V_Y` act is paid by the energy that
 `O_X` has created, and not by a part of the weight.
-
-The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open ManyBody LGT.FluxTail LGT.ProductVacuum Filter Topology

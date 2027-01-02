@@ -16,8 +16,6 @@ to a matrix that commutes with all permutations of the basis. Then `B` has the e
 `m - c J` with `c ≥ 0`, then `|e_A - (m - 3 c)| ≤ 75 δ` and `|e_E - m| ≤ 75 δ`
 (`LGT.exists_symmetric_levels`). In contrast to `LGT.exists_eigenvalues_near` the two eigenvalues
 close to `m` are equal.
-
-This file mentions no gauge theory and belongs in QICLean.
 -/
 
 open Finset Matrix

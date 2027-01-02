@@ -15,9 +15,7 @@ A family of operators `V_X`, one for every set `X` of sites, has the size `a` wi
 family (`LGT.PatternGap.commFamily`), with a part of the weight lost
 (`LGT.PatternGap.hasWeight_commSize`). After `n` commutators with the same family the loss can be
 divided among them, so that the factorial of the exponential series compensates for it
-(`LGT.PatternGap.exists_adjoint_series`).
-
-The file mentions no gauge theory and belongs in QICLean.
+(`LGT.PatternGap.IsBoundedFamily.exists_adjoint_series`).
 -/
 
 open ManyBody LGT.FluxTail LGT.ProductVacuum Filter Topology

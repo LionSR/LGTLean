@@ -26,9 +26,7 @@ gaps, ground spaces and propagation bounds apply to it through `ManyBody.Interac
 ## Implementation notes
 
 `ManyBody.Interaction.netEquiv` relates two spellings of one object and exists only while
-`ManyBody.LocalNet` lives in this library. When the net moves to QICLean,
-`ManyBody.Interaction X S` becomes an abbreviation of `(matrixNet X).Interaction S` and this
-equivalence is deleted.
+`ManyBody.LocalNet` lives in this library.
 -/
 
 open Matrix

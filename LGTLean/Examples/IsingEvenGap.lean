@@ -17,13 +17,11 @@ then all pairs of spins are correlated in the ground state, with a constant that
 *Proof.* Let `G(y, J)` be the correlation of two spins at the distance `y` and the time distance
 `J`. By the inequality of Griffiths `G(y, J)²` is at most the correlation of `s_p s_q` at the time
 zero with `s_{p+y} s_{q+y}` at the time `J`. These functions are even, so this is at most
-`⟨s_p s_q⟩ + e^{-gJ}` (`LGT.Ising.groundTwo_le`). So either all pairs `p, q` are correlated, or
-`G(y, J)` is small for all `y`, and then by `LGT.Ising.exists_side_or_long_time` there is for every
-`r < L/2` a point `y` with a coordinate `± r` whose spin is correlated with that at `0`. Reflections
-and the inequality of Griffiths give the correlation for the distance `2 r` along an axis, and if
-`L` is odd for all distances.
-
-This file mentions no gauge theory; it belongs in QICLean.
+`⟨s_p s_q⟩ + e^{-gJ}` (`LGT.Ising.HasEvenGap.groundTwo_le`). So either all pairs `p, q` are
+correlated, or `G(y, J)` is small for all `y`, and then by `LGT.Ising.exists_side_or_long_time`
+there is for every `r < L/2` a point `y` with a coordinate `± r` whose spin is correlated with that
+at `0`. Reflections and the inequality of Griffiths give the correlation for the distance `2 r`
+along an axis, and if `L` is odd for all distances.
 -/
 
 open LGT.GroupElement (sgn)

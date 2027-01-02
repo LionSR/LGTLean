@@ -7,15 +7,21 @@ Authors: LGTLean contributors
 import LGTLean.Net.Krylov.EvenBand
 
 /-!
-# Size and dependencies of the recurrence
+# The number of products in the determinant recurrence for band matrices
 
-The table has `m * w` entries. Every entry depends only on the last `2w`
-rows, and every residual depends only on the last `2w` rows of the finished
-table. These are arithmetic dependency bounds. They do not count bit operations
-or assert memoization by the Lean evaluator.
+Let `M` be an `n × n` matrix of bandwidth `w` with units on its outermost upper diagonal,
+`n = m + w`. Its determinant is computed from an `m × w` table, filled by forward substitution, and
+a `w × w` matrix of residuals (`table` and `shoot`). This file records which entries enter:
 
-This accounting can move to QICLean together with the band solver once the
-application interface has settled.
+* an entry of the table depends on the entries of the same column in the `2w` preceding rows
+  (`table_step`);
+* an entry of the residual matrix depends on the last `2w` rows of the table
+  (`IsBand.shoot_apply`).
+
+Counting one product for each such dependence gives at most `2 w² (m + w)` products
+(`dependencyCount_le`), which is linear in `n` for fixed `w`. This is an arithmetic count: it does
+not include the product of the pivots, the final `w × w` determinant, or the sizes of the numbers,
+and it says nothing about the evaluation of these definitions by Lean.
 -/
 
 open Matrix Finset
@@ -25,10 +31,11 @@ namespace ManyBody.Band
 
 variable {R : Type*} [CommRing R] {m n w b : ℕ}
 
-/-- Suffix of the table needed by the residual matrix. -/
+/-- The last `b` of the `m` row indices: those with `m ≤ l + b`. -/
 def suffix (m b : ℕ) : Finset (Fin m) :=
   univ.filter fun l ↦ m ≤ l.val + b
 
+/-- There are at most `b` indices in the last `b` rows. -/
 theorem card_suffix_le (m b : ℕ) : (suffix m b).card ≤ b := by
   refine le_trans (card_le_card_of_injOn (fun l ↦ m - 1 - l.val)
     (t := range b) ?_ ?_) (card_range _).le
@@ -41,6 +48,7 @@ theorem card_suffix_le (m b : ℕ) : (suffix m b).card ≤ b := by
     dsimp only at he
     omega
 
+/-- The recursion for the table: row `i` is obtained from the `2w` preceding rows. -/
 theorem table_step (h : n = m + w) (M : Matrix (Fin n) (Fin n) R) (d : Fin n → Fin n → R)
     (i : Fin m) (j : Fin w) :
     table h M d i j = inversePivots h d i *
@@ -48,6 +56,7 @@ theorem table_step (h : n = m + w) (M : Matrix (Fin n) (Fin n) R) (d : Fin n →
         (rotated h M).toBlocks₁₁ i l * table h M d l j) :=
   forward_step _ _ _ _ _ _
 
+/-- The residual matrix depends only on the last `2w` rows of the table. -/
 theorem IsBand.shoot_apply {M : Matrix (Fin n) (Fin n) R} {d : Fin n → Fin n → R}
     (hM : IsBand w M d) (h : n = m + w) (i j : Fin w) :
     shoot h M d i j =
@@ -62,11 +71,13 @@ theorem IsBand.shoot_apply {M : Matrix (Fin n) (Fin n) R} {d : Fin n → Fin n �
   rw [rows_inr, columns_inl]
   omega
 
-/-- Count predecessor products in the forward and residual tables. The final
-order-`w` determinant and the pivot product are separate. -/
+/-- The number of products of a matrix entry with an earlier table entry, in the computation of the
+`m × w` table and of the `w × w` residual matrix. The final determinant of order `w` and the
+product of the pivots are not counted. -/
 def dependencyCount (m w : ℕ) : ℕ :=
   (∑ i : Fin m, w * (previous (2 * w) i).card) + w * w * (suffix m (2 * w)).card
 
+/-- At most `2 w² (m + w)` products are needed for the table and the residual matrix. -/
 theorem dependencyCount_le (m w : ℕ) : dependencyCount m w ≤ 2 * w ^ 2 * (m + w) := by
   have he : ∑ i : Fin m, w * (previous (2 * w) i).card ≤ m * (w * (2 * w)) := by
     simpa using (sum_le_sum (s := univ) fun i _ ↦

@@ -7,12 +7,27 @@ import LGTLean.Net.Winding.ManyPowers
 import LGTLean.Net.Winding.Spectrum
 
 /-!
-# Counting on the full torus
+# Low energy states from translations in both directions of a torus
 
-A two-dimensional mode changes by at most 2/L² on each flip. With a
-square of side n the product test thus costs a constant times 1/n² and
-the power test a constant times M³/L². No relation between n and M
-apart from the momentum separation is needed.
+Consider a finite spin system on an `L × L` torus with Hamiltonian `H`, simple ground state `ψ`
+and energy `E` (`LGT.Winding.IsFlipHamiltonian`), invariant under two translations `T` and `S`,
+where `T^L` is the global spin flip `U`. Let `B_{jk}` be the translates of the average of the
+spins over a square of side `n`, with second moment at least `d`, and let `r` bound the quotients
+of neighbouring amplitudes of `ψ`. Averaged over all translates, the changes under single flips
+have squares adding up to at most `4/L²`. We give two lower bounds for the number `m` of
+orthonormal eigenstates, invariant under `U`, with energies in `(E, E + u]`.
+
+* If `M ≤ dn/2`, `32 b r / (d² n²) ≤ u` and `64 b r M³ / (d² L²) ≤ u`, then `m + 1 ≥ M/4`.
+* If `M ≤ R ≤ 2L`, `R² ≤ d n² / 64` and `(256 b r / d) (M²/L² + 64/R²) ≤ u`, then `m + 1 ≥ M/28`.
+
+The first uses products of translates and powers of a single Fourier mode
+(`LGT.Winding.TwistedOrbit.count_plane`), the second the powers of all modes of small momentum
+(`LGT.Winding.TwistedOrbit.count_many_powers`). In the second, with `R` proportional to `n`, the
+width `u` is of order `M²/L² + 1/n²`.
+
+## Main results
+
+* `LGT.Winding.exists_tower_plane`, `LGT.Winding.exists_tower_many`: the two bounds.
 -/
 
 open Filter Finset
@@ -27,9 +42,9 @@ variable {N K : ℕ} [NeZero N] [NeZero K] {Ω ι : Type*} [Fintype Ω] [Fintype
   {H : Module.End ℂ (EuclideanSpace ℂ Ω)} {T S : Equiv.Perm Ω}
   {B : ZMod N → ZMod K → Ω → ℂ} {b r d E n e₁ u : ℝ} {L M : ℕ}
 
-/-- A finite family of orthonormal, even excitations from a plane
-of translated observables. The error bounds on the variation, the
-first difference and the two-dimensional modes are those of squares. -/
+/-- Let `1 ≤ M ≤ dn/2`, `32 b r / (d² n²) ≤ u` and `64 b r M³ / (d² L²) ≤ u`. Under the hypotheses
+on `H` and on the translates of an average over a square of side `n`, there are `m ≥ M/4 - 1`
+orthonormal eigenvectors of `H`, invariant under the global flip, with energies in `(E, E + u]`. -/
 theorem exists_tower_plane
     (A : IsFlipHamiltonian H ψ U τ b E)
     (P : ∀ k, TwistedOrbit ψ T U (fun j ↦ B j k) τ L r (4 / n ^ 2) e₁ (2 / n) d)
@@ -45,8 +60,8 @@ theorem exists_tower_plane
         e i ≤ E + u ∧ H (v i) = (e i : ℂ) • v i := by
   have hu : 0 < u := lt_of_lt_of_le (by positivity) hprod
   have hstep : (d * n / 4 * (2 / n)) ^ 2 ≤ d ^ 2 / 4 := by field_simp; norm_num
-  have hsep (t : ℕ) (_ : t ∣ L) (_ : Odd (L/t)) (h : 2 * (d*n/4) < t) : M ≤ t := by
-    exact_mod_cast (show (M : ℝ) ≤ t by linarith only [hs,h])
+  have hsep (t : ℕ) (_ : t ∣ L) (_ : Odd (L / t)) (h : 2 * (d * n / 4) < t) : M ≤ t := by
+    exact_mod_cast (show (M : ℝ) ≤ t by linarith only [hs, h])
   have hprod' : b * (r * (4 * (4 / n ^ 2))) ≤ u * d ^ 2 / 2 := by
     field_simp at hprod ⊢
     linarith only [hprod]
@@ -56,7 +71,7 @@ theorem exists_tower_plane
     linarith only [hpow]
   refine A.exists_excitations (P 0).unit fun m v W ↦ ?_
   rcases TwistedOrbit.count_plane P hvar W hS h₂ hd.le hu hb.le hr.le (by positivity)
-    (by positivity : 0 ≤ d ^ 2 / (M : ℝ)) hL (by positivity : 0 ≤ d*n/4)
+    (by positivity : 0 ≤ d ^ 2 / (M : ℝ)) hL (by positivity : 0 ≤ d * n / 4)
     hstep hsep hprod' hpow' with h | h
   · rw [Fintype.card_fin, ← mul_div_assoc, le_div_iff₀ (by positivity)] at h
     apply (mul_le_mul_iff_right₀ (show 0 < d ^ 2 by positivity)).mp
@@ -64,9 +79,10 @@ theorem exists_tower_plane
   rw [Fintype.card_fin] at h
   linarith [Nat.cast_nonneg (α := ℝ) m]
 
-/-- **Tower estimate from a square by the two differences.** Every
-M ≤ R is admissible. One may take R comparable with the side n of the
-square. The window then has size proportional to M²/L² + 1/n². -/
+/-- Let `M ≤ R ≤ 2L`, `0 < R`, `R² ≤ d n² / 64` and `(256 b r / d) (M²/L² + 64/R²) ≤ u`. Under the
+hypotheses on `H` and on the translates of an average over a square of side `n`, there are
+`m ≥ M/28 - 1` orthonormal eigenvectors of `H`, invariant under the global flip, with energies in
+`(E, E + u]`. -/
 theorem exists_tower_many {R : ℕ} [NeZero L]
     {B : ZMod (2 * L) → ZMod (2 * L) → Ω → ℂ}
     (A : IsFlipHamiltonian H ψ U τ b E)

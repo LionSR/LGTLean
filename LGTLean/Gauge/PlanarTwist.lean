@@ -6,13 +6,29 @@ Authors: LGTLean contributors
 import LGTLean.Gauge.PlanarStrip
 
 /-!
-# Spreading a twist over a rectangle
+# Changing the plaquettes of a rectangle by a constant group element
 
-A group element `z` with `z^(m n) = 1` can be put on all `m n` plaquettes of
-a rectangle by changing only interior links. The construction uses powers of
-a single element and works in any group. For a commutative group, translating
-any configuration by these links multiplies all plaquettes in the rectangle
-by `z`, without changing the others.
+A planar chart `C` of size `M × N` (`LGT.PlanarChart`, `LGTLean/Gauge/PlanarChart.lean`) gives the
+horizontal links `C.h i j` and the vertical links `C.v i j` of an `M × N` rectangle of plaquettes in
+a lattice. Let `z` be an element of the group `G` with `z^(mn) = 1`. This file constructs a
+configuration that is `1` except on the links inside an `m × n` rectangle and has the holonomy `z`
+around each of its `mn` plaquettes; all entries are powers of `z`, so `G` may be any group.
+
+Let `G` be commutative. Then multiplication by this configuration multiplies the plaquettes of the
+rectangle by `z` and does not change the others. More generally, any holonomies `D p` with the
+product `1` are attained by links inside the rectangle. If `x` and `y` are two configurations and
+`z^(mn)` is the product over the rectangle of the plaquettes of `x⁻¹ y`, there is an `r` with
+`x r = y` outside the rectangle and the holonomy `z` around each of its plaquettes.
+
+## Main definitions
+
+* `LGT.PlanarChart.faceHom`: the holonomy of a plaquette as a homomorphism.
+
+## Main results
+
+* `LGT.PlanarChart.exists_uniform_twist`, `LGT.PlanarChart.exists_plaquettes`.
+* `LGT.PlanarChart.exists_region_shift`, `LGT.PlanarChart.exists_rectangle_shift`,
+  `LGT.PlanarChart.exists_strip_shift`.
 -/
 
 noncomputable section
@@ -29,8 +45,9 @@ section Group
 
 variable [Group G] (C : PlanarChart W w M N) [DecidableEq E]
 
-/-- Assign horizontal and vertical links in a rectangle. The boundary values
-are required to be one, so the construction tolerates boundary identifications. -/
+/-- For prescribed values `H` and `V` on the horizontal and vertical links of a rectangle that are
+`1` on its boundary, there is a configuration with these values that is `1` on all links outside the
+interior. The boundary links need not be different from each other. -/
 theorem assign_region (hi : i + m ≤ M) (hj : j + n ≤ N) (H V : ℕ → ℕ → G)
     (hH : ∀ k t, i ≤ k → k < i + m → t = j ∨ t = j + n → H k t = 1)
     (hV : ∀ k t, j ≤ t → t < j + n → k = i ∨ k = i + m → V k t = 1) :
@@ -73,7 +90,8 @@ theorem assign_region (hi : i + m ≤ M) (hj : j + n ≤ N) (H V : ℕ → ℕ �
     (hy _).2.1 k t h₁ h₂ h₃ h₄ rfl, fun k t h₁ h₂ h₃ h₄ ↦
     (hy _).2.2 k t h₁ h₂ h₃ h₄ rfl⟩
 
-/-- A uniform twist on a rectangle, with every exterior and boundary link fixed. -/
+/-- If `z^(mn) = 1`, some configuration is `1` except on the links inside the `m × n` rectangle and
+has the holonomy `z` around each of its plaquettes. -/
 theorem exists_uniform_twist (hi : i + m ≤ M) (hj : j + n ≤ N) {z : G}
     (hz : z ^ (m * n) = 1) :
     ∃ y : E → G, AgreeOff (C.region i (i + m) j (j + n)) 1 y ∧
@@ -107,7 +125,8 @@ section Commutative
 
 variable [CommGroup G] (C : PlanarChart W w M N)
 
-/-- For abelian spins, the plaquette holonomy is a group homomorphism. -/
+/-- For a commutative group, the holonomy around the plaquette `p` of the chart as a homomorphism
+from the configurations to the group. -/
 def faceHom (p : ℕ × ℕ) : (E → G) →* G where
   toFun x := planarHolonomy C.h C.v x p.1 p.2
   map_one' := by simp [planarHolonomy]
@@ -121,6 +140,7 @@ theorem continuous_faceHom [TopologicalSpace G] [IsTopologicalGroup G] (p : ℕ 
   unfold planarHolonomy
   fun_prop
 
+/-- For `N ≥ 2` the holonomy around a plaquette of the chart takes every value. -/
 theorem surjective_faceHom (hN : 2 ≤ N) (p : ℕ × ℕ) (hp : p ∈ range M ×ˢ range N) :
     Function.Surjective (C.faceHom p) := by
   classical
@@ -142,8 +162,9 @@ theorem surjective_faceHom (hN : 2 ≤ N) (p : ℕ × ℕ) (hp : p ∈ range M �
 
 variable [DecidableEq E]
 
-/-- Prescribe arbitrary plaquette holonomies in an abelian group, provided
-their product is one. All boundary links are kept at the identity. -/
+/-- For a commutative group and elements `D p` with the product `1` over an `m × n` rectangle, some
+configuration is `1` except on the links inside the rectangle and has the holonomy `D p` around each
+plaquette `p` of it. -/
 theorem exists_plaquettes (hi : i + m ≤ M) (hj : j + n ≤ N) (D : ℕ × ℕ → G)
     (hD : ∏ p ∈ Ico i (i + m) ×ˢ Ico j (j + n), D p = 1) :
     ∃ y : E → G, AgreeOff (C.region i (i + m) j (j + n)) 1 y ∧
@@ -176,8 +197,10 @@ theorem exists_plaquettes (hi : i + m ≤ M) (hj : j + n ≤ N) (D : ℕ × ℕ 
     rw [← mul_assoc, mul_inv_cancel_right, inv_mul_cancel_left]
   · simp [H, V, ht, h, h.ne, hs]
 
-/-- Distribute an arbitrary mismatch of exterior data evenly over a rectangle.
-The required root is of the product of the plaquette mismatches. -/
+/-- Let `x`, `y` be configurations in a commutative group, and let `z^(mn)` be the product of the
+holonomies of `x⁻¹ y` over the plaquettes of an `m × n` rectangle. Then there is an `r` such that
+`x r` and `y` agree except on the links inside the rectangle, and the holonomy of `r` around each
+plaquette of the rectangle is `z`. -/
 theorem exists_region_shift (hi : i + m ≤ M) (hj : j + n ≤ N) (x y : E → G) {z : G}
     (hz : z ^ (m * n) = ∏ p ∈ Ico i (i + m) ×ˢ Ico j (j + n), C.faceHom p (x⁻¹ * y)) :
     ∃ r : E → G, AgreeOff (C.region i (i + m) j (j + n)) y (x * r) ∧
@@ -193,8 +216,9 @@ theorem exists_region_shift (hi : i + m ≤ M) (hj : j + n ≤ N) (x y : E → G
   rw [map_mul, hs p hp]
   exact (mul_inv_cancel_left ..)
 
-/-- The twist is a translation of the whole configuration space. Its action
-on plaquettes is constant inside the rectangle and trivial elsewhere. -/
+/-- If `z^(mn) = 1` in a commutative group, some configuration, equal to `1` except on the links
+inside the rectangle, has the holonomy `z` around each plaquette of the rectangle and `1` around the
+other plaquettes of the chart. -/
 theorem exists_rectangle_shift (hi : i + m ≤ M) (hj : j + n ≤ N) {z : G}
     (hz : z ^ (m * n) = 1) :
     ∃ y : E → G, AgreeOff (C.region i (i + m) j (j + n)) 1 y ∧
@@ -209,8 +233,9 @@ theorem exists_rectangle_shift (hi : i + m ≤ M) (hj : j + n ≤ N) {z : G}
     rw [← map_one (C.faceHom p)]
     exact C.planarHolonomy_congr hi hj hp.1 hp.2 (by omega) hy.symm
 
-/-- Spread a boundary mismatch uniformly over a strip. Multiplication by
-the resulting configuration sends the first exterior to the second. -/
+/-- The case of a column of `n` plaquettes: if `z^n` is the holonomy of `x⁻¹ y` around the column,
+there is an `r` such that `x r` and `y` agree except on the links inside the column, and the
+holonomy of `r` around each plaquette of the column is `z`. -/
 theorem exists_strip_shift (hi : i < M) (hj : j + n ≤ N) (x y : E → G) {z : G}
     (hz : z ^ n = C.stripHol (x⁻¹ * y) i j n) :
     ∃ r : E → G, AgreeOff (C.strip i j n) y (x * r) ∧

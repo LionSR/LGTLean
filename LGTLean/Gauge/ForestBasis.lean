@@ -7,11 +7,18 @@ import LGTLean.Gauge.ForestGradient
 import Mathlib.Data.Finset.Max
 
 /-!
-# An acyclic basis preserves all component comparisons
+# A maximal forest in a set of links
 
-If an edge crosses a cut respected by the selected forest, one can
-insert that edge. Adjust a realizing gauge by right multiplication
-on one side. This proof works with loops and parallel links.
+Every finite set `D` of links of a lattice with finitely many vertices contains a forest `F`
+(`ForestOn`, `LGTLean/Gauge/ForestLeaf.lean`) such that every function on the vertices with values
+in a set of two elements that is constant along the links of `F` is constant along the links of `D`;
+that is, `F` has the same connected components as `D`. One takes a maximal forest in `D`. If a
+function constant along `F` took different values at the ends of a link `e` of `D`, the set
+`F ∪ {e}` would again be a forest. Loops and parallel links are allowed in `D`.
+
+## Main results
+
+* `LGT.Lattice.ForestOn.insert_of_split`, `LGT.Lattice.forest_basis`.
 -/
 
 open Finset
@@ -26,6 +33,8 @@ variable {V E A : Type*} [DecidableEq V] [DecidableEq E] [Fintype A]
 variable [Finite V]
 
 omit [DecidableEq V] in
+/-- Let `p` be a function on the vertices that is constant along the links of the forest `D` and
+takes different values at the ends of `e`. Then `D ∪ {e}` is a forest. -/
 theorem ForestOn.insert_of_split (h : Λ.ForestOn D)
     {I : Type*} (p : V → I) (he : p (Λ.src e) ≠ p (Λ.dst e))
     (hp : ∀ i ∈ D, p (Λ.src i) = p (Λ.dst i)) : Λ.ForestOn (insert e D) := by
@@ -44,6 +53,8 @@ theorem ForestOn.insert_of_split (h : Λ.ForestOn D)
   exact hk i hi
 
 omit [DecidableEq V] in
+/-- Every finite set `D` of links contains a forest `F` such that every two-valued function on the
+vertices that is constant along the links of `F` is constant along the links of `D`. -/
 theorem forest_basis (Λ : Lattice V E) (D : Finset E) :
     ∃ F ⊆ D, Λ.ForestOn F ∧
       ∀ p : V → Bool, (∀ e ∈ F, p (Λ.src e) = p (Λ.dst e)) →

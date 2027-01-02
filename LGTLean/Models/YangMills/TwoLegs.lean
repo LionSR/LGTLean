@@ -15,8 +15,6 @@ space of the invariant tensors of `⊗_x ρ_x` has the dimension one if `ρ_y` i
 complex conjugate of `ρ_z`, and zero otherwise (`LGT.YangMills.finrank_invariants_twoLegs`). If all
 are trivial and one-dimensional, the dimension is one
 (`LGT.YangMills.finrank_invariants_noLegs`).
-
-The file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open Matrix LGT.CompactGroup

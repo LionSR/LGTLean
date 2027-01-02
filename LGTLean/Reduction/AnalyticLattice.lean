@@ -7,12 +7,12 @@ import LGTLean.Net.ExponentialSeries
 import LGTLean.Reduction.BlochLimit
 
 /-!
-# Joint analytic continuation up to the exponential decay rate
+# Analyticity of Fourier series with exponentially decaying coefficients
 
-The full open strip corresponds to the dual norm of the maximum
-norm on the lattice. In particular convergence of power series holds
-on a neighbourhood in all momentum variables at once. This Fourier
-analysis belongs in QICLean.
+Let `s : ℤ^D → ℂ` satisfy `|s z| ≤ C e^{-c max_μ |z_μ|}`. Then the Fourier series
+`latticeSum s k = ∑_z e^{i k·z} s z` is analytic in all variables together on the strip
+`{k ∈ ℂ^D : ∑_μ |Im k_μ| < c}` (`momentumStrip c`). The sum of the imaginary parts is the norm dual
+to the maximum norm. In a neighbourhood of each point of the strip the series converges uniformly.
 -/
 
 open Finset ManyBody
@@ -23,7 +23,8 @@ namespace LGT
 
 variable {D : ℕ} {s : (Fin D → ℤ) → ℂ} {C c : ℝ}
 
-/-- Exponential decay gives joint analyticity on the full open strip. -/
+/-- If `|s z| ≤ C e^{-c |z|}` in the maximum norm, the Fourier series of `s` is analytic in the
+strip `∑_μ |Im k_μ| < c`. -/
 theorem analyticOnNhd_latticeSum (hC : 0 ≤ C)
     (hs : ∀ z, ‖s z‖ ≤ C * Real.exp (-(c * intNorm z))) :
     AnalyticOnNhd ℂ (latticeSum s) (momentumStrip c) := by

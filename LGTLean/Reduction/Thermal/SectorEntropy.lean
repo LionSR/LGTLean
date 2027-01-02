@@ -33,8 +33,7 @@ two factors are the states of the two sides with that flux. The label has the pr
 The last statement is the argument of Wolf, Verstraete, Hastings and Cirac, arXiv:0704.3906, for the
 area law of the mutual information, in every sector at once. The decomposition of the entropy of a
 region over the flux through its boundary is in Van Acoleyen, Bultinck, Haegeman, Marien, Scholz and
-Verstraete, arXiv:1511.04369. This file mentions no gauge theory and moves to QICLean with
-`LGTLean.Reduction.Thermal.GibbsState`.
+Verstraete, arXiv:1511.04369.
 -/
 
 open scoped Matrix ComplexOrder MatrixOrder Kronecker Matrix.Norms.L2Operator

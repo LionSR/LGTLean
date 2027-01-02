@@ -32,8 +32,6 @@ three kernels of positive type.
 
 The method of duplicate variables is that of J. Ginibre, *General formulation of Griffiths'
 inequalities*, Commun. Math. Phys. 16, 310 (1970), which was not read.
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open Matrix MeasureTheory Finset Filter

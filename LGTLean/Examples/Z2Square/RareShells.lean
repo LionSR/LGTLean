@@ -7,16 +7,32 @@ import LGTLean.Examples.IsingGaugeLinear
 import LGTLean.Examples.Z2Square.ShellInputs
 
 /-!
-# The toric code in two fields: bad shells are rare
+# Shells that do not decouple the inside from the outside are rare
 
-The classical model of `LGTLean/Examples/Z2Square/ClassicalModel.lean` in a large box with free
-links, with `m + 1` steps for a unit of time.
+The toric code in two fields, `H = κ Σ_e (1 - X_e) - b Σ_p W_p - J Σ_v A_v - s Σ_e Z_e`, is the
+limit `m → ∞` of a classical model of spins on the links of a cubic lattice in space and time with
+the time step `1/(m + 1)`; see `LGTLean/Examples/Z2Square/ClassicalModel.lean`. In its random
+cluster representation plaquettes and links, the cells, are open or closed. Consider a box with
+free links, a vertex `x`, and the shell between the sub-boxes with `k` and with `2k` blocks to
+each side of `x`; a block has the side one in space and `m + 1` steps in time. The shell is good
+if its configuration decouples the inside from the outside (`LGT.CubicCells.goodShells`).
 
-* `LGT.Z2.exists_hasRareBadShells`: **if the correlations of the dual Ising model decay
-  (`LGT.Z2.HasDualDecay`), then for every `J > 0` there is `h > 0` with `LGT.Z2.HasRareBadShells`**
-  (Lemma 15 of section 4.5 of `docs/conjectures/z2_phase_diagram.md`). This is
-  `LGT.CubicCells.exists_notGood_le` for the shell between the sub-boxes with `k` and `2k` blocks to
-  each side of a vertex.
+Let the correlations of the dual Ising model of the plaquettes decay exponentially
+(`LGT.Z2.HasDualDecay`), and let `b, J > 0`. Then there is `h > 0` such that for all `s ∈ (0, h]`
+the shell is not good with a probability that is exponentially small in `k`, whatever the state of
+the cells outside of the larger sub-box (`LGT.Z2.HasRareBadShells`). This is Lemma 15 of section
+4.5 of `docs/conjectures/z2_phase_diagram.md`. It is an application of
+`LGT.CubicCells.exists_notGood_le`. The statement is also proved for a box that is embedded in a
+larger system, such as a torus.
+
+## Main definitions
+
+* `LGT.Z2.RareInnerShellsWith`: the estimate for a box in a larger system.
+
+## Main results
+
+* `LGT.Z2.exists_rareBadShells_of_isBox`, `LGT.Z2.exists_rareBadShellsWith`,
+  `LGT.Z2.exists_hasRareBadShells`.
 -/
 
 open Finset LGT.Ising LGT.CubicCells LGT.SpinClusters LGT.Clusters
@@ -30,6 +46,7 @@ namespace LGT.Z2
 
 /-! ### The probabilities -/
 
+/-- For the coupling `tanh x` the probability of an open cell is `1 - e^{-2x}`. -/
 theorem one_sub_couplingProb_tanh (x : ℝ) :
     1 - 2 * Real.tanh x / (1 + Real.tanh x) = Real.exp (-(2 * x)) := by
   have h1 := Real.exp_pos (-(2 * x))
@@ -37,6 +54,7 @@ theorem one_sub_couplingProb_tanh (x : ℝ) :
   field_simp
   ring
 
+/-- For the coupling `e^{-2x}` the probability of an open cell is `1 - tanh x`. -/
 theorem couplingProb_exp (x : ℝ) :
     2 * Real.exp (-(2 * x)) / (1 + Real.exp (-(2 * x))) = 1 - Real.tanh x := by
   have h1 := Real.exp_pos (-(2 * x))
@@ -68,8 +86,10 @@ theorem boxProb_mem {n : Fin 3 → ℕ} {κ b J s : ℝ} {m : ℕ} (hκ : 0 ≤ 
 /-! ### The shells -/
 
 /-- **Shells that are not good are rare, for a box inside of a larger system** `S`, for example of a
-torus, with any values of everything outside of the shell: `LGT.Z2.RareBadShellsWith` is the case
-that `S` is the box. -/
+torus, with any values of everything outside of the larger sub-box: for `m ∈ M`, `s ∈ (0, h]` and
+`k ≥ 1` the shell between the sub-boxes with `k` and `2k` blocks is not good with a probability of
+at most `min (1, C₀ k³ e^{-c₀ k})`. `LGT.Z2.RareBadShellsWith`, with `s₁ = 1`, is the case that `S`
+is the box. -/
 def RareInnerShellsWith (C₀ c₀ : ℝ) (M : Set ℕ) (κ b J h : ℝ) : Prop :=
   ∀ m ∈ M, ∀ s ∈ Set.Ioc 0 h, ∀ (n : Fin 3 → ℕ) (V E : Type)
       [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E] (S : E → Finset V)

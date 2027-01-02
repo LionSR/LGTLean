@@ -22,8 +22,6 @@ empty. The deviations from it are the quarks (`LGT.StripString.quarks`).
   the broken string, with one quark next to each static charge and no flux, have a higher energy.
 * `LGT.StripString.step`: the chains between the string and the broken string. The hop from each one
   to the next has an element of at least `1 / √N` (`LGT.StripString.coef_step`).
-
-The statements mention no gauge theory; the file moves to QICLean.
 -/
 
 open Finset

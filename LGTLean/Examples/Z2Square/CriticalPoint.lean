@@ -24,6 +24,11 @@ of the flux is then not exponentially small for large odd `L`.
 are exponentially close in `L` *and* a gap above them that is uniform in `L`, for all large `L`. The
 theorem says that these cannot hold together at the critical point; it does not say which of them
 fails. The spectrum at the critical point is not determined.
+
+## Main results
+
+* `LGT.Z2.exists_topologicalOrder_iff` — topological order holds if and only if `κ < l |β|`.
+* `LGT.Z2.not_hasTopologicalOrder_of` — the critical point.
 -/
 
 open Finset Filter LGT.Ising LGT.FieldResponse
@@ -42,7 +47,10 @@ local notation "ℤ₂" => Multiplicative (ZMod 2)
 
 variable {L : ℕ} [NeZero L]
 
-/-- **The gap above four levels is a gap of the even states** of the dual Ising model. -/
+/-- **The gap above four levels is a gap of the even states** of the dual Ising model: if there are
+four independent eigenvectors, one for each pair of values of the 't Hooft loops, and all
+gauge-invariant eigenvectors with an energy below `E₀ + g` are combinations of them, then the even
+states of the periodic dual model have the gap `g`. -/
 theorem hasEvenGap_of_levels {κ b g E₀ : ℝ} (hκ : 0 ≤ κ) (hb : 0 < b)
     (hE₀ : IsLowestEnergy L κ b E₀) {E : ℤˣ × ℤˣ → ℝ}
     {ψ : ℤˣ × ℤˣ → StateSpace (ZMod L × ZMod L) ((ZMod L × ZMod L) × Bool)}

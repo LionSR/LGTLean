@@ -6,13 +6,20 @@ Authors: LGTLean contributors
 import LGTLean.Reduction.MomentumGrid
 
 /-!
-# A torus grid centred at rest
+# The momenta of a torus in the cube `[-π, π]^D`
 
-Subtract the frequency with every component equal to `⌊L/2⌋`.
-This puts the representatives in the closed cube from `-π` to
-`π`, with the negative endpoint used when the period is even.
-Translation of the frequency indices preserves the distinctness
-of the characters.
+The momenta `2π p / L`, `0 ≤ p i < L`, of the torus `(ℤ/L)^D` lie in `[0, 2π)^D`. Subtracting
+`2π ⌊L/2⌋ / L` from each component gives representatives in `[-π, π]^D`, with `-π` but not `π` for
+even `L`. This translation permutes the momenta of the torus modulo `2π`, so the corresponding
+characters are again all different.
+
+## Main definitions
+
+* `LGT.momentumCenter`, `LGT.centeredMomentum`, `LGT.centeredCharacter`.
+
+## Main results
+
+* `LGT.centeredMomentum_mem`, `LGT.centeredCharacter_phase`.
 -/
 
 open Filter Real Set Topology
@@ -23,18 +30,21 @@ namespace LGT
 
 variable {D L : ℕ}
 
-/-- The grid point subtracted in each coordinate. -/
+/-- The number `2π ⌊L/2⌋ / L`. -/
 def momentumCenter (L : ℕ) : ℝ := 2 * π / L * ((L / 2 : ℕ) : ℝ)
 
-/-- The centred representatives of the momentum lattice. -/
+/-- The momentum `2π (p - ⌊L/2⌋) / L` of a tuple `p` with `0 ≤ p i < L`. -/
 def centeredMomentum (p : Fin D → Fin L) : Fin D → ℝ :=
   gridMomentum p - fun _ ↦ momentumCenter L
 
-/-- Characters indexed by the centred grid. -/
+/-- The injective map from the tuples `p` to the characters of the torus with the momenta
+`centeredMomentum p`. -/
 def centeredCharacter [NeZero L] : (Fin D → Fin L) ↪ AddChar (Fin D → ZMod L) ℂ where
   toFun p := gridCharacterFin p - gridCharacter L (fun _ ↦ L / 2)
   inj' _ _ h := gridCharacterFin.injective (sub_left_inj.mp h)
 
+/-- The character of `p` has the value `e^{i (centeredMomentum p)_j}` at the unit vector of the
+direction `j`. -/
 theorem centeredCharacter_phase [NeZero L] (p : Fin D → Fin L) (i : Fin D) :
     centeredCharacter p (Pi.single i 1) = Complex.exp (Complex.I * centeredMomentum p i) := by
   change (gridCharacterFin p - gridCharacter L (fun _ ↦ L / 2) :
@@ -43,6 +53,7 @@ theorem centeredCharacter_phase [NeZero L] (p : Fin D → Fin L) (i : Fin D) :
     ← mul_sub, ← Complex.ofReal_sub]
   rfl
 
+/-- The points `centeredMomentum p` are momenta of the torus. -/
 theorem isTorusMomentum_centeredMomentum [NeZero L] (p : Fin D → Fin L) :
     IsTorusMomentum L (fun μ ↦ centeredMomentum p μ) :=
   ⟨_, centeredCharacter_phase p⟩
@@ -53,6 +64,7 @@ private theorem momentumCenter_le (hL : (0 : ℝ) < L) : momentumCenter L ≤ π
   rw [momentumCenter, div_mul_eq_mul_div, div_le_iff₀ hL, mul_comm 2, mul_assoc]
   exact mul_le_mul_of_nonneg_left hc pi_pos.le
 
+/-- The centred momenta lie in `[-π, π]^D`. -/
 theorem centeredMomentum_mem [NeZero L] (p : Fin D → Fin L) :
     centeredMomentum p ∈ Icc (fun _ ↦ -π) (fun _ ↦ π) := by
   have hL : (0 : ℝ) < L := Nat.cast_pos.mpr (NeZero.pos _)
@@ -68,6 +80,7 @@ theorem centeredMomentum_mem [NeZero L] (p : Fin D → Fin L) :
     rw [← mul_sub, div_mul_eq_mul_div, div_le_iff₀ hL, mul_comm 2, mul_assoc]
     exact mul_le_mul_of_nonneg_left (by linarith only [hp i]) pi_pos.le
 
+/-- `2π ⌊L/2⌋ / L → π` as `L → ∞`. -/
 theorem tendsto_momentumCenter : Tendsto momentumCenter atTop (𝓝 π) := by
   have hlim := tendsto_const_div_atTop_nhds_zero_nat (2 * π)
   refine tendsto_iff_norm_sub_tendsto_zero.mpr (squeeze_zero' (Eventually.of_forall

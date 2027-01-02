@@ -27,8 +27,6 @@ With `s ^ (8 K) = q` a bad cell costs a power of `q`, uniformly in the number of
 
 The theorem `LGT.LinkHistory.sum_bad_le` is the case of plaquettes with four links, one rate and two
 phases, with its own constants; it is older and is not derived from the present one.
-
-The file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open Finset Function

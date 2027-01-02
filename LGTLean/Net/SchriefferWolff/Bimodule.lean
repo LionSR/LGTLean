@@ -37,8 +37,8 @@ of the extension is not reduced, since `𝒟 L = L` there, and the normalization
 meaning for `S ∈ A`; it is replaced by `L (δ S) = S`, which is equivalent to it for a reduced
 splitting with `E = A` (`ManyBody.BlockSplitting.IsReduced.prim_eq_self_iff`).
 
-The file states no gauge theory and belongs in QICLean. The statement is not in the sources of
-`LGTLean.Net.SchriefferWolff.Splitting`, which treat bounded operators.
+The statement is not in the sources of `LGTLean.Net.SchriefferWolff.Splitting`, which treat bounded
+operators.
 
 ## Main definitions
 

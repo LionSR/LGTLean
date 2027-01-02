@@ -7,14 +7,29 @@ import LGTLean.Net.GroundVectorLimit
 import LGTLean.Net.SpectralFlow.Correctability
 
 /-!
-# An uncertainty estimate for crossing unitaries
+# An uncertainty relation for unitaries that commute up to a phase
 
-If two unitaries commute up to a scalar phase, their two expectation values obey an
-inequality depending only on the distance of that phase from one. We use the elementary
-covariance inequality twice. The application to crossed families does not require the
-test state to be in an invariant subspace.
+Let `U` and `V` be unitary matrices with `U V = z V U`, `|z| = 1`, and let `x` be a unit vector.
+Write `expect x A = ⟨x, A x⟩`. Then
 
-This belongs with the matrix subspace tools in QICLean once their interface settles.
+    |1 - z| |⟨x, U x⟩| |⟨x, V x⟩| ≤ 2 - |⟨x, U x⟩| ^ 2 - |⟨x, V x⟩| ^ 2,
+
+so that for `z ≠ 1` the two expectation values cannot both have modulus close to one. The proof
+applies the bound `2 |⟨x, U V x⟩ - ⟨x, U x⟩ ⟨x, V x⟩| ≤ 2 - |⟨x, U x⟩| ^ 2 - |⟨x, V x⟩| ^ 2` to both
+orders of the product.
+
+If all members of a family `A i` commute with all members of a family `B j` up to the same phase
+`z`, then one of the two families has expectation values of modulus at most `ρ` throughout, for
+every `ρ ≥ 0` with `2 ≤ (2 + |1 - z|) ρ ^ 2`.
+
+## Main definitions
+
+* `ManyBody.SpectralFlow.expect`: the expectation value `⟨x, A x⟩`.
+
+## Main results
+
+* `ManyBody.SpectralFlow.crossing_uncertainty`: the inequality.
+* `ManyBody.SpectralFlow.crossing_dichotomy`: the statement for two families.
 -/
 
 open Matrix
@@ -44,14 +59,17 @@ private theorem covariance_bound {x y z : E}
 variable {n : Type*} [Fintype n] [DecidableEq n]
   {U V : Matrix n n ℂ} {x : EuclideanSpace ℂ n} {z : ℂ}
 
-/-- Expectation of a matrix in a vector, with no implicit normalization. -/
+/-- The expectation value `⟨x, U x⟩`. The vector `x` is not normalized here. -/
 def expect (x : EuclideanSpace ℂ n) (U : Matrix n n ℂ) := ⟪x, toEuclideanLin U x⟫_ℂ
 
+/-- `⟨x, U* V x⟩ = ⟨U x, V x⟩`. -/
 theorem expect_star_mul (x : EuclideanSpace ℂ n) (U V : Matrix n n ℂ) :
     expect x (star U * V) = ⟪toEuclideanLin U x, toEuclideanLin V x⟫_ℂ := by
   rw [expect, toEuclideanLin_mul_apply, star_eq_conjTranspose,
     toEuclideanLin_conjTranspose_eq_adjoint, LinearMap.adjoint_inner_right]
 
+/-- For a unit vector `x` and unitaries `U`, `V`, the connected correlation satisfies
+`2 |⟨x, U V x⟩ - ⟨x, U x⟩ ⟨x, V x⟩| ≤ 2 - |⟨x, U x⟩| ^ 2 - |⟨x, V x⟩| ^ 2`. -/
 theorem expect_mul_sub_le (hx : ‖x‖ = 1)
     (hU : U ∈ unitary (Matrix n n ℂ)) (hV : V ∈ unitary (Matrix n n ℂ)) :
     2 * ‖expect x (U * V) - expect x U * expect x V‖ ≤
@@ -62,8 +80,8 @@ theorem expect_mul_sub_le (hx : ‖x‖ = 1)
     LinearMap.adjoint_inner_left, LinearMap.adjoint_inner_left, ← toEuclideanLin_mul_apply] at h
   exact h
 
-/-- **Crossing uncertainty.** The price of simultaneously having large absolute expectation
-values is controlled by the distance of the crossing phase from one. -/
+/-- **Uncertainty relation.** For a unit vector `x` and unitaries with `U V = z V U`, `|z| = 1`,
+`|1 - z| |⟨x, U x⟩| |⟨x, V x⟩| ≤ 2 - |⟨x, U x⟩| ^ 2 - |⟨x, V x⟩| ^ 2`. -/
 theorem crossing_uncertainty (hx : ‖x‖ = 1)
     (hU : U ∈ unitary (Matrix n n ℂ)) (hV : V ∈ unitary (Matrix n n ℂ))
     (hz : ‖z‖ = 1) (h : U * V = z • (V * U)) :
@@ -80,8 +98,9 @@ theorem crossing_uncertainty (hx : ‖x‖ = 1)
   rw [norm_mul, hz]
   linarith
 
-/-- If every pair consisting of a member of each family crosses with the same nontrivial
-phase, one whole family has small expectation in the given unit vector. -/
+/-- Let `A i B j = z B j A i` for all `i`, `j`, with unitaries `A i`, `B j` and one phase `z`. Let
+`ρ ≥ 0` satisfy `2 ≤ (2 + |1 - z|) ρ ^ 2`. For every unit vector `x`, either `|⟨x, A i x⟩| ≤ ρ` for
+all `i`, or `|⟨x, B j x⟩| ≤ ρ` for all `j`. -/
 theorem crossing_dichotomy {ι κ : Type*} {A : ι → Matrix n n ℂ} {B : κ → Matrix n n ℂ}
     (hx : ‖x‖ = 1) (hA : ∀ i, A i ∈ unitary (Matrix n n ℂ))
     (hB : ∀ j, B j ∈ unitary (Matrix n n ℂ)) (hz : ‖z‖ = 1)

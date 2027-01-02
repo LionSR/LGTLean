@@ -8,12 +8,27 @@ import LGTLean.Net.Krylov.Pencil
 import Mathlib.LinearAlgebra.Matrix.SchurComplement
 
 /-!
-# Polynomial reduction over the coefficient ring
+# The polynomial matrix of a block recurrence over a commutative ring
 
-In the overlap representation write the full recurrence as `N + D * A`.
-Here `N` is the shift, `D` selects the end of each chain and `A` stores only
-the terminal rows. Block elimination gives the determinant identity without
-inverting a matrix or dividing by the spectral parameter.
+A block recurrence with chains of lengths `m r`, `r : κ`, is given by labels `a : ι → κ` and
+`j : ι → ℕ` (the chain and the position in it) and a matrix `A` with one row for the end of each
+chain. Its polynomial matrix, with one row and column for each chain, is
+
+  `transfer a j m A = diagonal (X ^ m r) - A * powers`,
+
+where `powers` has the entry `X ^ (j i)` in row `i` and column `a i`. Over `ℂ`, and with
+`A r i = conj (c r i)`, this is the matrix `reduced a j m c` of the eigenvalue problem on a block
+Krylov basis. It is defined here over any commutative ring and commutes with ring homomorphisms.
+
+The comparison of determinants uses the following elimination: if `B F = D Z`, `det B = det Z` and
+`det Z ≠ 0`, then `det (B - D A) = det (Z - A F)`. It is proved over a domain by block elimination,
+and neither `B` nor `Z` is inverted.
+
+## Main results
+
+* `ManyBody.Krylov.reduced_eq_transfer`: the comparison with `reduced`.
+* `ManyBody.Krylov.map_transfer`: compatibility with ring homomorphisms.
+* `ManyBody.Krylov.det_elimination`: the determinant identity.
 -/
 
 open Matrix Polynomial Finset
@@ -23,15 +38,18 @@ namespace ManyBody.Krylov
 
 variable {ι κ R : Type*} [CommRing R] [Fintype ι] [DecidableEq κ]
 
-/-- One power in each row. -/
+/-- The matrix over `R[X]` with entry `X ^ (j i)` in row `i` and column `a i`, and zero
+elsewhere. -/
 def powers (R : Type*) [CommRing R] (a : ι → κ) (j : ι → ℕ) : Matrix ι κ R[X] :=
   Matrix.of fun i s ↦ if a i = s then X ^ j i else 0
 
-/-- Monic polynomial matrix from the terminal rows, over any coefficient ring. -/
+/-- The polynomial matrix `diagonal (X ^ m r) - A * powers R a j`, for a matrix `A` over any
+commutative ring. -/
 def transfer (a : ι → κ) (j : ι → ℕ) (m : κ → ℕ) (A : Matrix κ ι R) :
     Matrix κ κ R[X] :=
   Matrix.diagonal (fun r ↦ X ^ m r) - A.map C * powers R a j
 
+/-- The entries of `transfer a j m A`. -/
 theorem transfer_apply (a : ι → κ) (j : ι → ℕ) (m : κ → ℕ) (A : Matrix κ ι R) (r s : κ) :
     transfer a j m A r s = (if r = s then X ^ m s else 0) -
       ∑ i, if a i = s then C (A r i) * X ^ j i else 0 := by
@@ -39,12 +57,15 @@ theorem transfer_apply (a : ι → κ) (j : ι → ℕ) (m : κ → ℕ) (A : Ma
     Matrix.map_apply, powers, Matrix.of_apply, mul_ite, mul_zero]
   split <;> simp_all
 
+/-- The polynomial matrix of a block Krylov basis is `transfer` for the matrix of conjugated
+coefficients. -/
 theorem reduced_eq_transfer (a : ι → κ) (j : ι → ℕ) (m : κ → ℕ) (c : κ → ι → ℂ) :
     reduced a j m c = transfer a j m (Matrix.of fun r i ↦ star (c r i)) := by
   ext r s : 1
   rw [transfer_apply]
   rfl
 
+/-- The matrix `transfer` commutes with homomorphisms of the coefficient ring. -/
 theorem map_transfer {S : Type*} [CommRing S] (f : R →+* S) (a : ι → κ)
     (j : ι → ℕ) (m : κ → ℕ) (A : Matrix κ ι R) :
     (transfer a j m A).map (Polynomial.map f) = transfer a j m (A.map f) := by
@@ -55,7 +76,8 @@ theorem map_transfer {S : Type*} [CommRing S] (f : R →+* S) (a : ι → κ)
 
 variable [Fintype κ] [DecidableEq ι]
 
-/-- Schur elimination with an exact rectangular polynomial solution. -/
+/-- Over a domain, if `B * F = D * Z`, `det B = det Z` and `det Z ≠ 0`, then
+`det (B - D * A) = det (Z - A * F)`, where `B` and `Z` may have different orders. -/
 theorem det_elimination [IsDomain R] (B : Matrix ι ι R) (D F : Matrix ι κ R)
     (A : Matrix κ ι R) (Z : Matrix κ κ R) (hF : B * F = D * Z)
     (hd : B.det = Z.det) (hz : Z.det ≠ 0) :

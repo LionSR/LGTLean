@@ -49,8 +49,6 @@ the property that `𝒟` and `𝒮` preserve the local algebras. The sites need 
 for commuting terms `h_n` that overlap in space, one takes the `h_n` themselves as sites (see
 `ManyBody.LocalNet.generate`).
 
-This file mentions no gauge theory and belongs in QICLean.
-
 Source: Abanin, De Roeck, Ho and Huveneers, arXiv:1509.05386
 (`slowheating_nonperturbative_submitted.tex`): the recursion, lines 924–977 and 1236–1300; the
 bounds, lines 1006–1082. There `N = Σ_x N_x` with `N_x` acting on the site `x` and with integer

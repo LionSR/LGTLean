@@ -26,8 +26,6 @@ self-adjoint and in general unbounded.
   (`ManyBody.UnitaryFlow.IsInvariantCore.denseRange_toGraph`), a theorem of Nelson. For a diagonal
   operator on `ℓ²` the finitely supported functions are an invariant core; for a bounded `A` the
   whole space is one. Commutators with `A` are taken in the algebra of the linear maps of `M`.
-
-This file mentions no gauge theory and belongs in QICLean.
 -/
 
 open Filter Topology MeasureTheory

@@ -6,12 +6,12 @@ Authors: LGTLean contributors
 import LGTLean.Reduction.BlochMeasure
 
 /-!
-# Centering the momentum cube
+# The distribution of a periodic function over a centred cube
 
-The distribution of a periodic energy is unchanged when the
-period cube is centred at the origin. This places a minimum at
-rest in the interior, including all its nearby momenta in one
-coordinate system.
+For a measurable function `F` on `ℝ^D` with the period `2π` in every variable, the image of the
+Lebesgue measure on `[0, 2π]^D`, called `blochLevelMeasure F`, is also the image of the Lebesgue
+measure on `[-π, π]^D`. With the centred cube, a neighbourhood of zero momentum lies in the
+interior. The proof adds `2π` to the negative coordinates, which preserves the measure.
 -/
 
 open MeasureTheory Set Real
@@ -59,8 +59,8 @@ private theorem map_wrapMomentum :
     Measure.map_add _ _ measurable_wrapMomentum, h₂, h₃, restrict_Ico_eq_restrict_Icc,
     add_comm]
 
-/-- A periodic measurable level has the same energy distribution
-on the period cube centred at zero. -/
+/-- For a measurable periodic `F`, the image of the Lebesgue measure on `[0, 2π]^D` under `F` is the
+image of that on `[-π, π]^D`. -/
 theorem blochLevelMeasure_eq_map_centered {D : ℕ} {F : (Fin D → ℝ) → ℝ}
     (hf : Measurable F) (hp : ∀ k (n : Fin D → ℤ), F (fun i ↦ k i + 2 * π * n i) = F k) :
     blochLevelMeasure F =

@@ -27,8 +27,6 @@ these activities are small in the sense of `LGT.ProductVacuum.IsSmallActivity`
 *Proof.* Both sides satisfy the same recursion: for a site `e`, either no polymer of `C` is at `e`,
 or there is exactly one connected component of `C` at `e`. The bound is
 `ManyBody.sum_connected_prod_le`.
-
-This file mentions no gauge theory and no quantum mechanics; it belongs in QICLean.
 -/
 
 open Finset ManyBody

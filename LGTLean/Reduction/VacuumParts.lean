@@ -20,8 +20,6 @@ Let `O` be a creator from the configuration `p` on the set `X`
   is `-(M + M*)`, where `M` is `O` with every matrix element multiplied by the change of the energy;
 * `LGT.PatternGap.hasColumn_vacPart`: the columns of the part `(1 - L) T P` of a local operator,
   with the projection `P` on `p` and the projection `L` on the low configurations.
-
-The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open ManyBody LGT.FluxTail LGT.ProductVacuum Filter Topology

@@ -26,9 +26,6 @@ a wired boundary at the distance `2n` (`LGT.SpaceTime.curveProb`).
 So there is one critical value of `t`, possibly `±∞`, with exponential decay below it and long
 connections above it, both uniformly in `m`. That it is finite for `d ≥ 1` is in
 `LGTLean/Net/SpaceTimeCritical.lean`.
-
-This file mentions no gauge theory. It moves to QICLean together with
-`LGTLean/Net/RandomCluster.lean`.
 -/
 
 open Finset Filter LGT.HomogeneousClusters

@@ -24,8 +24,6 @@ effect of fixed spins.
 vertices, whose correlations are at most those of the free model on all vertices. For the second
 statement add links with the coupling one between the vertices of `B` and use
 `LGT.Ising.simon_lieb`.
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open Finset LGT.RandomCluster

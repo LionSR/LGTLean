@@ -42,8 +42,6 @@ terms is Theorem 2.1 of Nachtergaele, Raz, Schlein and Sims, arXiv:0712.3820. Th
 net of local algebras on `ℓ²(X)`, the bound with its constants and the proof are the library's own.
 The constants are not optimized.
 
-The statements mention no gauge theory; the file moves to QICLean with `ManyBody.LocalNet`.
-
 ## Main definitions
 
 * `LGT.limitDynamics` — **the dynamics in infinite volume**.

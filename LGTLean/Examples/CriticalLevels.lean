@@ -7,12 +7,39 @@ import LGTLean.Examples.AbelianFluxTrace
 import LGTLean.Net.OrderedPottsLevels
 
 /-!
-# Reduction of the critical level count to two scalar traces
+# The low levels at the transition from two traces
 
-The same energy reference must normalize the untwisted trace and one nontrivial
-twist at all three temperatures. This module does not prove that normalization.
-The comparison between the remaining twists is available unconditionally at the
-large-order transition from `exists_two_phases_and_separation`.
+Let `G` be a finite abelian group of order `q`, and `H = a ∑_e (1 - P_e) + b ∑_p (1 - Q_p)` the
+Hamiltonian of its pure gauge theory on a square torus of side `2 ℓ`, with the projections `P_e`
+on zero electric flux and `Q_p` on trivial holonomy. The dual description is a Potts model with
+spins in the dual group; its trace with a spatial twist `γ` and a twist `k` in time is
+`twistedTrace (2 ℓ) γ k a b`, and `spinTrace` is the trace without twists. In discrete time with
+`r` steps per unit, the Potts model is a sum over random sets `O` of open bonds of the space-time
+torus (`SpaceTime.prob`).
+
+At the transition one expects `q² + 1` levels near the ground-state energy: one in each of the
+`q²` electric flux sectors, as in the phase with topological order, and one more in the sector of
+zero flux. This file derives this from estimates of two numbers. `TwoTraces G L a b z ε` says
+that, with a factor `z`, the untwisted trace is `q + 1` and one trace with a nontrivial twist is
+`1`, up to `ε`. `TwistsAgree G L a b τ` says that all traces with nontrivial twists differ by at
+most `τ` times the untwisted one.
+
+If both hold at the inverse temperatures `1`, `2`, `3`, in units of the side `L`, with one
+reference energy `E₀`, then the sector `γ` has exactly `2` (for `γ = 1`) or `1` (otherwise)
+energies near `E₀`, and all its others are at least `E₀ + g`. The traces of the sectors are
+averages of twisted traces over the twist in time, and three temperatures suffice to count the
+levels.
+
+The estimate `TwoTraces` is a hypothesis here. At the transition of groups of large order it is
+proved in `LGTLean/Examples/CriticalThermalTraces.lean`.
+
+## Main definitions
+
+* `LGT.AbelianPotts.TwoTraces`.
+
+## Main results
+
+* `LGT.AbelianPotts.exists_critical_levels_of_two_traces`, `LGT.AbelianPotts.TwoTraces.sector`.
 -/
 
 open Filter Finset Matrix ManyBody
@@ -26,14 +53,17 @@ open SpaceTime AbelianFields TwistedPotts PottsTrace GroupElement AbelianDuality
 variable {G : Type*} [CommGroup G] [Fintype G] [DecidableEq G] {L : ℕ} [NeZero L]
   {a b ε τ z : ℝ}
 
-/-- Two scalar targets, with a common normalization and an arbitrary nontrivial twist. -/
+/-- After multiplication by `z`, the untwisted trace is within `ε` of `q + 1`, and the trace with
+some nontrivial twist is within `ε` of `1`. -/
 def TwoTraces (G : Type*) [CommGroup G] [Fintype G] [DecidableEq G] (L : ℕ) [NeZero L]
     (a b z ε : ℝ) : Prop :=
   |z * spinTrace G L a b - (Fintype.card G + 1 : ℝ)| ≤ ε ∧
   ∃ (η : Fin 2 → Dual G) (l : Dual G), (η ≠ 1 ∨ l ≠ 1) ∧
     |z * twistedTrace L η l a b - 1| ≤ ε
 
-/-- Each physical sector is a time average. Only one contains the untwisted term. -/
+/-- If `TwoTraces G L a b z ε` and `TwistsAgree G L a b τ` hold, `z, τ ≥ 0`, then the trace in the
+flux sector `γ`, `q⁻¹ ∑_k twistedTrace L (spaceTwists γ) k a b` with `spaceTwists γ = (γ₂, γ₁⁻¹)`,
+multiplied by `z`, is within `ε + τ (q + 1 + ε)` of `2` if `γ = 1`, and of `1` otherwise. -/
 theorem TwoTraces.sector (h : TwoTraces G L a b z ε) (H : TwistsAgree G L a b τ)
     (hz : 0 ≤ z) (hτ : 0 ≤ τ) (γ : Dual G × Dual G) :
     |z * ((Fintype.card G : ℝ)⁻¹ * ∑ k, twistedTrace L (spaceTwists γ) k a b) -
@@ -75,18 +105,18 @@ theorem TwoTraces.sector (h : TwoTraces G L a b z ε) (H : TwistsAgree G L a b �
   rw [sum_const, card_univ, card_dual, nsmul_eq_mul]
   exact inv_mul_cancel_left₀ hq.ne' _
 
-
-/-- The expected sector multiplicities add up to `q² + 1`. -/
+/-- The numbers of levels, `2` in the trivial sector and `1` in the others, add up to `q² + 1`. -/
 theorem sum_sector_counts (G : Type*) [CommGroup G] [Fintype G] :
     ∑ γ : Dual G × Dual G, (if γ = 1 then 2 else 1 : ℕ) = Fintype.card G ^ 2 + 1 := by
   have he (γ : Dual G × Dual G) :
       (if γ = 1 then 2 else 1 : ℕ) = 1 + if γ = 1 then 1 else 0 := by split <;> simp
   simp [he, sum_add_distrib, sq]
 
-/-- **Conditional critical spectrum.** A complete basis in each flux sector, with
-two levels near `E₀` in the trivial sector, one in every other sector, and all
-remaining energies at least `E₀ + g`. See `eventually_threeTraces` in
-`CriticalThermalTraces` for the estimates at coexistence on even tori. -/
+/-- **The low levels from two traces.** Suppose that `TwistsAgree` with error `τ` and `TwoTraces`
+with error `ε` and the common reference energy `E₀` hold at the couplings `k a`, `k b` for
+`k = 1, 2, 3`. Let `δ ≥ ε + τ (q + 1 + ε)`, `δ ≤ 1/100` and `16 δ ≤ e^{-L g}`. Then every flux
+sector `γ` has an orthogonal eigenbasis in which exactly `2` energies, if `γ = 1`, or `1`,
+otherwise, are within `2 √(8 δ) / L` of `E₀`, and all others are at least `E₀ + g`. -/
 theorem exists_critical_levels_of_two_traces
     (H : ∀ k : ℕ, 1 ≤ k → k ≤ 3 → TwistsAgree G L (k * a) (k * b) τ)
     {E₀ g δ : ℝ} (hT : ∀ k : ℕ, 1 ≤ k → k ≤ 3 →
@@ -127,8 +157,9 @@ theorem exists_critical_levels_of_two_traces
     apply le_of_mul_le_mul_left _ hL
     linarith only [hu]
 
-/-- The twist input at all three temperatures follows from separation, also when
-the couplings lie exactly on the transition ray. -/
+/-- If `Separated G (k a) (k b)` holds for `k = 1, 2, 3`, then on all large tori of even side `2 ℓ`
+the nontrivially twisted traces agree at the three couplings, up to the relative error
+`e^{-2 ℓ / 64}`. The couplings may lie on the transition line. -/
 theorem eventually_twistsAgree_three
     (h : ∀ k : ℕ, 1 ≤ k → k ≤ 3 → Separated G (k * a) (k * b)) :
     ∀ᶠ ℓ : ℕ in atTop, ∀ [NeZero ℓ], ∀ k : ℕ, 1 ≤ k → k ≤ 3 →

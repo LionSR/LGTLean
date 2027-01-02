@@ -9,18 +9,30 @@ import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 /-!
 # The saddle-point equations of the `SU(N)` Polyakov-loop model in the parameter `K`
 
-For the action `S_g(ρ) = b ρ²` of arXiv:2111.00474 the saddle-point equations at charge density `u`
-reduce, in the parameter `K ∈ (0, 1)` of the one-link integral, to two explicit equations
-`α² / 4 = L(b, u, K)` and `μ = M(b, u, K)` (`LGT.OneLink.mfL`, `LGT.OneLink.mfM`). With
-`R = (1 - K) + u (1 + K)`, for `-1 < b < 1`,
+The effective model of arXiv:2111.00474 for the Polyakov loops of an `SU(N)` lattice gauge theory
+with a chemical potential `μ` has the action `S_g(ρ) = b ρ²` and a one-link integral with the
+coupling `α`. At a charge density `u > 0` its large-`N` saddle-point equations reduce, in the
+parameter `K ∈ (0, 1)` of the one-link integral, to two explicit equations `α² / 4 = L(b, u, K)`
+and `μ = M(b, u, K)` (`LGT.OneLink.mfL`, `LGT.OneLink.mfM`). This file computes their partial
+derivatives. With `R = (1 - K) + u (1 + K)`, for `-1 < b < 1`,
 
 * `∂L/∂K = D N₂ N₃ / ((1 - K²)³ R³) > 0` (`LGT.OneLink.hasDerivAt_mfL`, `LGT.OneLink.mfLK_pos`);
-* along a curve of constant `L`,
-  `dM/du = (ℓ - y) + y (R² + b (1 - K)²) / N₂ > 0`, `y = (1 - K) / R`, `ℓ = log (R / (u (1 + K)))`
-  (`LGT.OneLink.mfSlope_eq`, `LGT.OneLink.mfSlope_pos`).
+* along a curve of constant `L`, where `L > 0`, `dM/du = (ℓ - y) + y (R² + b (1 - K)²) / N₂ > 0`,
+  `y = (1 - K) / R`, `ℓ = log (R / (u (1 + K)))` (`LGT.OneLink.mfSlope_eq`,
+  `LGT.OneLink.mfSlope_pos`).
 
-Here `N₂ = R² - b ((1 - K)² + 2 u (1 - K²))`, `N₃ = R² - b (1 - K)²`,
-`D = (1 - K)³ + u (1 + K)³`.
+Here `N₂ = R² - b ((1 - K)² + 2 u (1 - K²))`, `N₃ = R² - b (1 - K)²`, `D = (1 - K)³ + u (1 + K)³`.
+
+So `K` is a function of `u` at fixed `α`, and `μ` is strictly increasing in `u`. The equations are
+solved in `LGTLean/Examples/OneLink/MeanFieldSolve.lean`.
+
+The names contain the function (`R`, `X`, `Y`, `L`, `M`, `N`) followed by the variable of
+differentiation (`K`, `u`): `mfXK` is `∂X/∂K`.
+
+## Main definitions
+
+* `LGT.OneLink.mfL`, `LGT.OneLink.mfM`: the two right sides. `LGT.OneLink.mfSlope`: `dM/du` at
+  constant `L`.
 -/
 
 open Set
@@ -30,16 +42,18 @@ namespace LGT.OneLink
 /-- `R = (1 - K) + u (1 + K)`. -/
 def mfR (u K : ℝ) : ℝ := (1 - K) + u * (1 + K)
 
-/-- `R² (1 - b γ)`, `γ` the derivative of the exponent `Φ` in `h² / 4`. -/
+/-- `X = R² (1 - b γ)`, where `γ` is the derivative of the exponent `Φ` of the one-link integral
+with respect to `h² / 4`, `h` its source. -/
 def mfX (b u K : ℝ) : ℝ := mfR u K ^ 2 - b * (1 - K) * ((1 - K) + u * (1 + K) ^ 2)
 
-/-- `K R² (1 - b γ - 4 b u / h²)`. -/
+/-- `Y = K X - b u (1 - K²)² = K R² (1 - b γ - 4 b u / h²)`, with the notation of `mfX`. -/
 def mfY (b u K : ℝ) : ℝ := K * mfX b u K - b * u * (1 - K ^ 2) ^ 2
 
-/-- `α² / 4` at the saddle point. -/
+/-- The function `L = X Y / ((1 - K²)² R²)`, which equals `α² / 4` at the saddle point. -/
 noncomputable def mfL (b u K : ℝ) : ℝ := mfX b u K * mfY b u K / ((1 - K ^ 2) ^ 2 * mfR u K ^ 2)
 
-/-- `μ` at the saddle point. -/
+/-- The function `M = u log (R / (u (1 + K))) - 1 + 2 K / (1 + K) + log (X / Y) / 2`, which equals
+the chemical potential `μ` at the saddle point. -/
 noncomputable def mfM (b u K : ℝ) : ℝ :=
   u * (Real.log (mfR u K) - Real.log u - Real.log (1 + K)) - 1 + 2 * K / (1 + K) +
     (Real.log (mfX b u K) - Real.log (mfY b u K)) / 2
@@ -82,10 +96,12 @@ noncomputable def mfMu (b u K : ℝ) : ℝ :=
 
 variable {b u K : ℝ}
 
+/-- `R > 0` for `u > 0` and `0 ≤ K < 1`. -/
 theorem mfR_pos (hu : 0 < u) (h0 : 0 ≤ K) (h1 : K < 1) : 0 < mfR u K := by
   have := sub_pos.mpr h1
   unfold mfR; positivity
 
+/-- `X > 0` for `b < 1`, `u > 0` and `0 ≤ K < 1`. -/
 theorem mfX_pos (hb : b < 1) (hu : 0 < u) (h0 : 0 ≤ K) (h1 : K < 1) : 0 < mfX b u K := by
   have h2 := sub_pos.mpr h1
   have h3 := sub_pos.mpr hb
@@ -93,6 +109,7 @@ theorem mfX_pos (hb : b < 1) (hu : 0 < u) (h0 : 0 ≤ K) (h1 : K < 1) : 0 < mfX 
       u * (1 + K) * ((1 - K) ^ 2 + u * (1 + K)) := by unfold mfX mfR; ring
   rw [e]; positivity
 
+/-- `N₂ > 0` for `b < 1`, `u > 0` and `0 ≤ K < 1`. -/
 theorem mfN_pos (hb : b < 1) (hu : 0 < u) (h0 : 0 ≤ K) (h1 : K < 1) : 0 < mfN b u K := by
   have h2 := sub_pos.mpr h1
   have h3 := sub_pos.mpr hb
@@ -100,6 +117,7 @@ theorem mfN_pos (hb : b < 1) (hu : 0 < u) (h0 : 0 ≤ K) (h1 : K < 1) : 0 < mfN 
       u ^ 2 * (1 + K) ^ 2 := by unfold mfN mfR; ring
   rw [e]; positivity
 
+/-- `N₃ = R² - b (1 - K)² > 0` for `b < 1`, `u > 0` and `0 ≤ K < 1`. -/
 theorem mfN₃_pos (hb : b < 1) (hu : 0 < u) (h0 : 0 ≤ K) (h1 : K < 1) :
     0 < mfR u K ^ 2 - b * (1 - K) ^ 2 := by
   have h2 := sub_pos.mpr h1
@@ -108,6 +126,7 @@ theorem mfN₃_pos (hb : b < 1) (hu : 0 < u) (h0 : 0 ≤ K) (h1 : K < 1) :
       (2 * u * ((1 - K) * (1 + K)) + u ^ 2 * (1 + K) ^ 2) := by unfold mfR; ring
   rw [e]; positivity
 
+/-- `∂L/∂K > 0` for `b < 1`, `u > 0` and `0 ≤ K < 1`. -/
 theorem mfLK_pos (hb : b < 1) (hu : 0 < u) (h0 : 0 ≤ K) (h1 : K < 1) : 0 < mfLK b u K := by
   have h2 := sub_pos.mpr h1
   have h3 := mfN_pos hb hu h0 h1
@@ -150,6 +169,7 @@ theorem hasDerivAt_mfY_u : HasDerivAt (fun u ↦ mfY b u K) (mfYu b u K) u := by
   refine this.congr_deriv ?_
   simp only [mfYu]; ring
 
+/-- `∂L/∂K = D N₂ N₃ / ((1 - K²)³ R³)`, for `u > 0` and `0 ≤ K < 1`. -/
 theorem hasDerivAt_mfL (hu : 0 < u) (h0 : 0 ≤ K) (h1 : K < 1) :
     HasDerivAt (mfL b u) (mfLK b u K) K := by
   have h5 := mfR_pos hu h0 h1
@@ -165,6 +185,7 @@ theorem hasDerivAt_mfL (hu : 0 < u) (h0 : 0 ≤ K) (h1 : K < 1) :
   unfold mfYK mfY mfXK mfX mfN mfR
   ring
 
+/-- `∂L/∂u` is `mfLu`, for `u > 0` and `0 ≤ K < 1`. -/
 theorem hasDerivAt_mfL_u (hu : 0 < u) (h0 : 0 ≤ K) (h1 : K < 1) :
     HasDerivAt (fun u ↦ mfL b u K) (mfLu b u K) u := by
   have h5 := mfR_pos hu h0 h1
@@ -178,6 +199,7 @@ theorem hasDerivAt_mfL_u (hu : 0 < u) (h0 : 0 ≤ K) (h1 : K < 1) :
   push_cast
   field_simp
 
+/-- `∂M/∂K` is `mfMK`, for `u > 0` and `0 ≤ K < 1`, where `X, Y > 0`. -/
 theorem hasDerivAt_mfM (hu : 0 < u) (h0 : 0 ≤ K) (h1 : K < 1) (hX : 0 < mfX b u K)
     (hY : 0 < mfY b u K) : HasDerivAt (mfM b u) (mfMK b u K) K := by
   have h5 := mfR_pos hu h0 h1
@@ -192,6 +214,7 @@ theorem hasDerivAt_mfM (hu : 0 < u) (h0 : 0 ≤ K) (h1 : K < 1) (hX : 0 < mfX b 
   field_simp
   ring
 
+/-- `∂M/∂u` is `mfMu`, for `u > 0` and `0 ≤ K < 1`, where `X, Y > 0`. -/
 theorem hasDerivAt_mfM_u (hu : 0 < u) (h0 : 0 ≤ K) (h1 : K < 1) (hX : 0 < mfX b u K)
     (hY : 0 < mfY b u K) : HasDerivAt (fun u ↦ mfM b u K) (mfMu b u K) u := by
   have h5 := mfR_pos hu h0 h1
@@ -203,9 +226,11 @@ theorem hasDerivAt_mfM_u (hu : 0 < u) (h0 : 0 ≤ K) (h1 : K < 1) (hX : 0 < mfX 
   simp only [mfMu, id, Pi.sub_apply]
   ring
 
-/-- `dM/du` along a curve of constant `L`. -/
+/-- The derivative `dM/du = ∂M/∂u - ∂M/∂K (∂L/∂u) / (∂L/∂K)` along a curve of constant `L`. -/
 noncomputable def mfSlope (b u K : ℝ) : ℝ := mfMu b u K - mfMK b u K * (mfLu b u K / mfLK b u K)
 
+/-- Along a curve of constant `L`, `dM/du = ℓ - y + y (R² + b (1 - K)²) / N₂` with `y = (1 - K) / R`
+and `ℓ = log (R / (u (1 + K)))`, for `b < 1`, `u > 0`, `0 ≤ K < 1` and `Y > 0`. -/
 theorem mfSlope_eq (hb : b < 1) (hu : 0 < u) (h0 : 0 ≤ K) (h1 : K < 1) (hY : 0 < mfY b u K) :
     mfSlope b u K = (Real.log (mfR u K) - Real.log u - Real.log (1 + K) - (1 - K) / mfR u K) +
       (1 - K) / mfR u K * ((mfR u K ^ 2 + b * (1 - K) ^ 2) / mfN b u K) := by
@@ -253,6 +278,8 @@ theorem mfSlope_eq (hb : b < 1) (hu : 0 < u) (h0 : 0 ≤ K) (h1 : K < 1) (hY : 0
   rw [mfSlope, key, mfMu]
   ring
 
+/-- `M` is strictly increasing in `u` along a curve of constant `L`: `dM/du > 0` for `-1 < b < 1`,
+`u > 0`, `0 ≤ K < 1` and `Y > 0`. -/
 theorem mfSlope_pos (hb : b < 1) (hb' : -1 < b) (hu : 0 < u) (h0 : 0 ≤ K) (h1 : K < 1)
     (hY : 0 < mfY b u K) : 0 < mfSlope b u K := by
   have h5 := mfR_pos hu h0 h1
@@ -275,6 +302,7 @@ theorem mfSlope_pos (hb : b < 1) (hb' : -1 < b) (hu : 0 < u) (h0 : 0 ≤ K) (h1 
   have : 0 < (1 - K) / mfR u K * ((mfR u K ^ 2 + b * (1 - K) ^ 2) / mfN b u K) := by positivity
   linarith
 
+/-- For `b < 1` and `u > 0`, `L` is strictly increasing in `K` on `[0, 1)`. -/
 theorem strictMonoOn_mfL (hb : b < 1) (hu : 0 < u) : StrictMonoOn (mfL b u) (Ico 0 1) := by
   refine strictMonoOn_of_deriv_pos (convex_Ico 0 1) (fun K hK ↦
     (hasDerivAt_mfL hu hK.1 hK.2).continuousAt.continuousWithinAt) fun K hK ↦ ?_
@@ -282,7 +310,7 @@ theorem strictMonoOn_mfL (hb : b < 1) (hu : 0 < u) : StrictMonoOn (mfL b u) (Ico
   rw [(hasDerivAt_mfL hu hK.1.le hK.2).deriv]
   exact mfLK_pos hb hu hK.1.le hK.2
 
-/-- `L > 0` exactly if `Y > 0`. -/
+/-- For `b < 1`, `u > 0` and `0 ≤ K < 1`, `L > 0` if and only if `Y > 0`. -/
 theorem mfL_pos_iff (hb : b < 1) (hu : 0 < u) (h0 : 0 ≤ K) (h1 : K < 1) :
     0 < mfL b u K ↔ 0 < mfY b u K := by
   have h5 := mfR_pos hu h0 h1

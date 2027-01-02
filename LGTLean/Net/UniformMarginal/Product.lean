@@ -7,9 +7,17 @@ import LGTLean.Net.UniformMarginal.Rank
 import QICLean.ManyBody.Sites.Product.ProductVector
 
 /-!
-# Cost of product input for a maximally mixed cut
+# Product vectors have cut rank at most one
 
-The finite tensor product arguments belong in QICLean.
+Let `V` be a finite set of sites with product basis `Config X`, and let `D` be a set of sites. A
+vector on the configurations is a matrix with rows labelled by the configurations of `D` and
+columns by those of the other sites; its rank is the cut rank `cutRank D ψ`, the Schmidt rank of
+`ψ` across the cut. For a product vector `ψ x = ∏ v, f v (x v)` this matrix is the product of a
+column and a row, so its rank is at most one. The rank is zero if the product vector vanishes.
+
+## Main results
+
+* `ManyBody.cutRank_productVector`.
 -/
 
 open Matrix Finset
@@ -29,6 +37,8 @@ open QuantumCircuit
 
 omit [∀ v, DecidableEq (X v)] [∀ v, Fintype (X v)] in
 variable [∀ v, Finite (X v)] in
+/-- The Schmidt rank of a product vector across the cut between `D` and the other sites is at most
+one. The factors need not be normalized and may vanish. -/
 theorem cutRank_productVector (f : ∀ v, X v → ℂ) :
     cutRank D (productVector f) ≤ 1 := by
   have h :

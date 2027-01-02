@@ -7,13 +7,30 @@ import LGTLean.Models.YangMills.ChargeCost
 import LGTLean.Models.YangMills.FreeLinks
 
 /-!
-# Comparing magnetic couplings
+# The change of the energy under a change of the magnetic couplings
 
-Changing the magnetic term on some plaquettes changes every normalized energy
-by at most the sum of the individual operator bounds there. In particular one
-can release finitely many links at a cost that depends only on the incident
-plaquettes. This estimate is used in the screening question of arXiv:1701.06941,
-§4.2, lines 1757–1768.
+*Setting.* For a compact group `G` with the defining representation `D` the states are the vectors
+of `(⨂_v MM v) ⊗ (⨂_e Space D)`: static matter at the vertices and representative functions on the
+links. Such a vector `ψ` has at a configuration `u : E → G` the value `value u ψ` in the matter
+space. The gauge-invariant vectors are `(system Λ matter).physical`, and `casimir T` is the electric
+energy `E²` of a link (`Models/YangMills/Defs.lean`).
+
+For two families `β, β'` of couplings of the plaquettes the Hamiltonians
+`H(β) = ∑_e a_e E_e² + ∑_p (β_p tr U_p + h.c.)` satisfy
+
+  `⟨ψ, H(β) ψ⟩ ≤ ⟨ψ, H(β') ψ⟩ + (∑_p 2 N |β_p - β'_p|) ‖ψ‖²`
+
+for `N × N` unitary matrices, because `|tr U_p| ≤ N`. The same bound holds, for `a_e > 0`, for the
+infimum of the energy of normalized states of the theory without matter (`leastEnergy`). In
+particular the magnetic terms that contain a link of a finite set `S` can be removed at a cost that
+depends only on the plaquettes incident to `S`. This estimate is used in the screening question of
+arXiv:1701.06941, §4.2, lines 1757–1768.
+
+## Main results
+
+* `LGT.YangMills.re_latticeInner_couplingHamiltonian_le`: the comparison on a state.
+* `LGT.YangMills.leastEnergy_le_add_magnetic`: the comparison of the least energies.
+* `LGT.YangMills.exists_disjoint_magnetic_coeff`: removal of the plaquettes incident to `S`.
 -/
 
 open Matrix ManyBody MeasureTheory
@@ -37,6 +54,8 @@ variable {MM : V → Type*} [∀ v, AddCommGroup (MM v)] [∀ v, Module ℂ (MM 
   (matter : ∀ v, Matter D (Module.End ℂ (MM v)))
 
 omit [Fintype V] [DecidableEq ι] in
+/-- Two Hamiltonians that differ in the couplings of the plaquettes differ by the magnetic operator
+with the differences of the couplings. -/
 theorem couplingHamiltonian_sub_magnetic_coeff (β' : P → ℂ) :
     couplingHamiltonian Λ matter T a β plaq - couplingHamiltonian Λ matter T a β' plaq =
       magnetic Λ matter (β - β') plaq := by
@@ -52,7 +71,8 @@ variable [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G] [Measurabl
 
 omit [μ.IsMulLeftInvariant] [μ.IsOpenPosMeasure] [DecidableEq ι] in
 include hD hU in
-/-- Comparison on the same state, with arbitrary static matter. -/
+/-- For every state `ψ`, with arbitrary static matter, the energy with the couplings `β` is at most
+the energy with `β'` plus `(∑_p 2 N |β_p - β'_p|) ‖ψ‖²`. -/
 theorem re_latticeInner_couplingHamiltonian_le (β' : P → ℂ)
     (ψ : (⨂[ℂ] v, MM v) ⊗[ℂ] (⨂[ℂ] _ : E, Space D)) :
     (latticeInner bM μ ψ (couplingHamiltonian Λ matter T a β plaq ψ)).re ≤
@@ -70,8 +90,8 @@ theorem re_latticeInner_couplingHamiltonian_le (β' : P → ℂ)
   exact le_of_eq (by ring)
 
 include hD hU in
-/-- The unrestricted infimum bounds the quadratic form, including on states
-of indefinite gauge charge. -/
+/-- The least energy over all states, gauge invariant or not, bounds the quadratic form from below:
+`leastEnergy H · ‖ψ‖² ≤ Re ⟨ψ, H ψ⟩`, for positive electric couplings. -/
 theorem leastEnergy_mul_le_re_latticeInner (hT : IsColourBasis T) (ha : ∀ e, 0 < a e)
     (ψ : (⨂[ℂ] v, MM v) ⊗[ℂ] (⨂[ℂ] _ : E, Space D)) :
     leastEnergy bM μ (couplingHamiltonian Λ matter T a β plaq) * (latticeInner bM μ ψ ψ).re ≤
@@ -88,7 +108,8 @@ variable [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G] [Measurabl
   (hD : Continuous D) (hU : ∀ g, D g ∈ unitaryGroup n ℂ)
 
 include hD hU in
-/-- The same comparison holds for the bottom energy of the pure theory. -/
+/-- Without matter and for positive electric couplings the least energy with the couplings `β` is at
+most the one with `β'` plus `∑_p 2 N |β_p - β'_p|`. -/
 theorem leastEnergy_le_add_magnetic (hT : IsColourBasis T) (ha : ∀ e, 0 < a e) (β' : P → ℂ) :
     leastEnergy (noMatterBasis V) μ (couplingHamiltonian Λ (noMatter V D) T a β plaq) ≤
       leastEnergy (noMatterBasis V) μ (couplingHamiltonian Λ (noMatter V D) T a β' plaq) +
@@ -102,8 +123,9 @@ theorem leastEnergy_le_add_magnetic (hT : IsColourBasis T) (ha : ∀ e, 0 < a e)
     (re_latticeInner_couplingHamiltonian_le (noMatterBasis V) (noMatter V D) μ hD hU β' φ)
 
 omit [Fintype V] [DecidableEq V] [Fintype E] in
-/-- Removing the terms incident to `S` costs at most the sum of the incident
-weights. Terms meeting `S` more than once are removed just once. -/
+/-- For a finite set `S` of links let `w_e` bound the sum of `2 N |β_p|` over the plaquettes `p`
+containing `e ∈ S`. Then there are couplings `β'` that vanish on all plaquettes that meet `S`, with
+`∑_p 2 N |β_p - β'_p| ≤ ∑_{e ∈ S} w_e`. -/
 theorem exists_disjoint_magnetic_coeff (n : Type*) [Fintype n] (S : Finset E)
     {w : E → ℝ} (hw : ∀ e ∈ S, ∑ p with e ∈ (plaq p).2.links, 2 * ‖β p‖ * Fintype.card n ≤ w e) :
     ∃ β' : P → ℂ, (∀ p, β' p ≠ 0 → Disjoint S (plaq p).2.links) ∧

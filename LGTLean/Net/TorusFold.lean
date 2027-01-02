@@ -17,8 +17,6 @@ even, splits for every reflection through the centres of links
 *Proof.* A square in one half depends on one of the two configurations. For a square that crosses
 the plane, `U = a a'⁻¹` on the two links that cross, and the trace is
 `tr D(m(a) m(a')⁻¹) = Σ_{αβ} D(m(a))_{αβ} D(m(a'))_{αβ}‾` with a product `m` of three links.
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open Matrix Finset Function

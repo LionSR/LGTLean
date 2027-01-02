@@ -24,8 +24,6 @@ their sum is zero, one of them is `1/N` or `-1/N`
 centre: `e^{2πi/N}` acts by `e^{±2πi/N}`. With the sign `+` the representation is the defining one
 (`LGT.RepFunctions.eq_fundamental_of_casimir_eq`), and with `-` its complex conjugate has the sign
 `+`.
-
-The file mentions no gauge theory except for its names, and belongs in QICLean.
 -/
 
 open Matrix ManyBody MeasureTheory Module LGT.CompactGroup

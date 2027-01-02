@@ -34,8 +34,6 @@ differ, without a dependence on the number of sites.
 `Z(S) = Z(S \ {e}) + Σ_{J ∋ e} w(J) Z(S \ J)`. For the second one changes the activities one at a
 time: `Z` is affine in `w J`, with the coefficient `Z(S \ J)`. No series is expanded and no
 logarithm is taken.
-
-This file mentions no gauge theory and no quantum mechanics; it belongs in QICLean.
 -/
 
 open Finset

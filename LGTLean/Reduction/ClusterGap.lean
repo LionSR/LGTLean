@@ -25,9 +25,6 @@ restriction on the labels (`LGT.IsWeaklyCoupled.exists_add_mul_le`). Since the e
 tends to infinity, this gives the ground state and its gap
 (`LGTLean/Reduction/GappedVacuum.lean`).
 
-The statements mention no gauge theory; the file moves to QICLean with
-`LGTLean/Reduction/ClusterEquation.lean`.
-
 ## Main results
 
 * `LGT.IsWeaklyCoupled.exists_isGappedVacuum` — the gap for labels in a finite set.

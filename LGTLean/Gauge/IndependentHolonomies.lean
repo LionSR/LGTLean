@@ -7,19 +7,25 @@ import LGTLean.Gauge.ForestGauge
 import LGTLean.Gauge.PathNodup
 
 /-!
-# Prescribing holonomies on paths with disjoint links
+# Configurations with given holonomies along two paths
 
-Every nonempty path without repeated links can realize every holonomy.
-Two such paths with disjoint links can realize two prescribed group elements
-at once. They may share vertices. This is the nonvanishing step in the
-screening question of arXiv:1701.06941, §4.2, lines 1757–1768.
+For a path of positive length without repeated links and any group `G`, every element of `G` is the
+holonomy of some configuration: one chooses the value on the first link and sets the others to one.
+If two such paths have no common link, the two holonomies can be prescribed independently, even if
+the paths have common vertices. This is the nonvanishing step in the question on screening in
+arXiv:1701.06941, §4.2, lines 1757–1768.
+
+## Main results
+
+* `LGT.Lattice.Path.surjective_holonomy`, `LGT.Lattice.Path.exists_holonomy_eq_pair`.
 -/
 
 namespace LGT.Lattice.Path
 
 variable {V E G : Type*} [DecidableEq E] [Group G] {Λ : Lattice V E} {x y z w : V}
 
-/-- Vary the first link and set all others to the identity. -/
+/-- For a path of positive length without repeated links, every group element is the holonomy of a
+configuration. -/
 theorem surjective_holonomy (p : Λ.Path x y) (hn : 0 < p.length)
     (hp : p.links.card = p.length) :
     Function.Surjective (fun u : E → G ↦ p.holonomy u) := by
@@ -44,7 +50,8 @@ theorem surjective_holonomy (p : Λ.Path x y) (hn : 0 < p.length)
       exact Function.update_of_ne (show f ≠ e from fun a ↦ h.1 (a ▸ hf)) _ _
     exact ⟨u, by simp only [holonomy, hu, mul_one, u, Function.update_self, inv_inv]⟩
 
-/-- Two paths can meet at vertices. Only their link sets need to be disjoint. -/
+/-- For two paths of positive length without repeated links and without a common link, and any `g`,
+`h`, some configuration has the holonomy `g` along the first and `h` along the second path. -/
 theorem exists_holonomy_eq_pair (p : Λ.Path x y) (q : Λ.Path z w) (hp : 0 < p.length)
     (hq : 0 < q.length) (hp' : p.links.card = p.length) (hq' : q.links.card = q.length)
     (hd : Disjoint p.links q.links) (g h : G) :

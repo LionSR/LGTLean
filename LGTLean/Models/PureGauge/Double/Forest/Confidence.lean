@@ -7,12 +7,23 @@ import LGTLean.Models.PureGauge.Double.Forest.Comparison
 import Mathlib.Data.Nat.Sqrt
 
 /-!
-# Confidence and rounding
+# Inequalities between powers of `2 / 3`, `5 / 6`, `1 / 2` and `1 / q`
 
-The tail bound converts a threshold with probability `2^(-j-1)` into
-at most `j` extra defects after a constant factor increase in depth.
-To preserve a ground probability, allow an extra square root of the
-logarithm of the group order in the depth factor.
+The lower bounds for circuits on the torus give probabilities at most `2 ^ k * (5 / 6) ^ a` or
+`(2 / 3) ^ a`, where `a` is a number of tiles. Two elementary consequences are used to compare them
+with the states prepared by explicit circuits.
+
+* If `2 ^ (-(n + 1)) ≤ 2 ^ k * (5 / 6) ^ a`, then `a < 4 (k + n + 1)`.
+* Let `q ≥ 1` and `m = ⌊√(2 ⌈log₂ q⌉)⌋ + 1`. Then `(2 / 3) ^ (m ^ 2) ≤ 1 / q`, and hence
+  `(2 / 3) ^ a ≤ q ^ (-n)` if `m ^ 2 n ≤ a`.
+
+## Main definitions
+
+* `LGT.QuantumDouble.Forest.radix`: the number `m`.
+
+## Main results
+
+* `LGT.QuantumDouble.Forest.half_bound`, `LGT.QuantumDouble.Forest.attenuate`.
 -/
 
 open Finset LGT.QuantumDouble.TreeRegisters
@@ -21,6 +32,7 @@ namespace LGT.QuantumDouble.Forest
 
 variable {L r C t d a n k : ℕ}
 
+/-- If `2 ^ (-(n + 1)) ≤ 2 ^ k * (5 / 6) ^ a`, then `a < 4 (k + n + 1)`. -/
 theorem half_bound (h : (2 : ℝ)⁻¹ ^ (n + 1) ≤ 2 ^ k * (5 / 6) ^ a) :
     a < 4 * (k + n + 1) := by
   by_contra! hh
@@ -34,9 +46,10 @@ theorem half_bound (h : (2 : ℝ)⁻¹ ^ (n + 1) ≤ 2 ^ k * (5 / 6) ^ a) :
     one_pow, one_mul] at ht
   exact lt_irrefl _ ht
 
-/-- Enough room for the change in exponential base. -/
+/-- The number `⌊√(2 ⌈log₂ q⌉)⌋ + 1`, whose square is at least `2 log₂ q`. -/
 def radix (q : ℕ) := Nat.sqrt (2 * Nat.clog 2 q) + 1
 
+/-- For `q ≥ 1` and `m = radix q` one has `(2 / 3) ^ (m ^ 2) ≤ 1 / q`. -/
 theorem radix_bound {q : ℕ} (hq : 0 < q) :
     (2 / 3 : ℝ) ^ (radix q ^ 2) ≤ (q : ℝ)⁻¹ := by
   have he : 2 * Nat.clog 2 q ≤ radix q ^ 2 := (Nat.lt_succ_sqrt' _).le
@@ -49,6 +62,7 @@ theorem radix_bound {q : ℕ} (hq : 0 < q) :
   apply one_div_le_one_div_of_le (by positivity)
   exact_mod_cast Nat.le_pow_clog (by decide : 1 < 2) q
 
+/-- If `q ≥ 1` and `radix q ^ 2 * n ≤ a`, then `(2 / 3) ^ a ≤ q ^ (-n)`. -/
 theorem attenuate {q : ℕ} (hq : 0 < q) (h : radix q ^ 2 * n ≤ a) :
     (2 / 3 : ℝ) ^ a ≤ (q : ℝ)⁻¹ ^ n := by
   refine (pow_le_pow_of_le_one (by norm_num) (by norm_num) h).trans ?_

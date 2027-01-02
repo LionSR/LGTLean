@@ -12,9 +12,26 @@ import Mathlib.Algebra.CharP.Basic
 # A segment along an axis of the torus is a straight string
 
 On the torus `(ℤ/L)^D` the links `(x₀ + k μ̂, μ)`, `k < r`, form a segment of length `r` in the
-direction `μ` (`LGT.torusString`). For `2 r < L` it is a straight string
-(`LGT.isStraightString_torus`): the slices are the sets of the links in the direction `μ` that
-start in a hyperplane `x_μ = j`.
+direction `μ` (`LGT.torusString`). For `r < L` it is a path without self-intersections. For
+`2 r < L` it is a straight string (`LGT.isStraightString_torus`) in the sense of `IsStraightString`
+(`Gauge/Lattices/StraightString.lean`): there are disjoint sets of links, the slices, such that
+
+* the links of the segment lie in different slices, and these are fewer than half of all slices;
+* for a conserved flow, a function on the links with values in a commutative group whose product
+  over the links leaving a vertex equals that over the links entering it, the product over a slice
+  is the same for all slices;
+* a conserved flow that is trivial off the slices of the segment is trivial.
+
+Here the slice `j ∈ ℤ/L` consists of the links in the direction `μ` that start in the hyperplane
+`x_μ = j`. Conservation of the flow between two neighbouring hyperplanes gives the second property.
+
+## Main definitions
+
+* `LGT.torusString`, `LGT.torusStringVertex`: the links and the vertices of the segment.
+
+## Main results
+
+* `LGT.isStringPath_torus`, `LGT.isStraightString_torus`.
 -/
 
 open Finset
@@ -27,7 +44,7 @@ variable {L D : ℕ}
 def torusString (x₀ : Fin D → ZMod L) (μ : Fin D) (r : ℕ) (k : Fin r) :
     (Fin D → ZMod L) × Fin D := (x₀ + Pi.single μ (k : ZMod L), μ)
 
-/-- The vertices of the segment. -/
+/-- The vertices `x₀ + k μ̂`, `0 ≤ k ≤ r`, of the segment. -/
 def torusStringVertex (x₀ : Fin D → ZMod L) (μ : Fin D) (r : ℕ) (k : Fin (r + 1)) :
     Fin D → ZMod L := x₀ + Pi.single μ (k : ZMod L)
 
@@ -51,7 +68,8 @@ section Flow
 
 variable {Q : Type*} [CommGroup Q] [NeZero L] {f : (Fin D → ZMod L) × Fin D → Q}
 
-/-- The products over the links that leave and enter a set of vertices. -/
+/-- For a conserved flow the product over the links that leave the vertices of a set `S` equals the
+product over the links that enter vertices of `S`. -/
 theorem IsConservedFlow.prod_eq (hf : IsConservedFlow (hypercubicTorus L D) f)
     (S : Finset (Fin D → ZMod L)) : ∏ e with e.1 ∈ S, f e =
       ∏ e with (hypercubicTorus L D).dst e ∈ S, f e := by
@@ -65,7 +83,8 @@ theorem IsConservedFlow.prod_eq (hf : IsConservedFlow (hypercubicTorus L D) f)
   rw [h1 Prod.fst, h1 (hypercubicTorus L D).dst]
   exact prod_congr rfl fun v _ ↦ hf v
 
-/-- The flow through a hyperplane does not depend on the hyperplane. -/
+/-- For a conserved flow the products over the links in the direction `μ` that start in the
+hyperplanes `x_μ = j + 1` and `x_μ = j` are equal. -/
 theorem IsConservedFlow.slice_succ (hf : IsConservedFlow (hypercubicTorus L D) f) (μ : Fin D)
     (j : ZMod L) : ∏ e with e.2 = μ ∧ e.1 μ = j + 1, f e = ∏ e with e.2 = μ ∧ e.1 μ = j, f e := by
   have h1 := hf.prod_eq (univ.filter fun v ↦ v μ = j + 1)
@@ -90,7 +109,9 @@ theorem IsConservedFlow.slice_succ (hf : IsConservedFlow (hypercubicTorus L D) f
 
 end Flow
 
-/-- **A segment along an axis that is shorter than half of the period is a straight string.** -/
+/-- **A segment along an axis that is shorter than half of the period is a straight string**, for
+`2 r < L` and flows with values in any commutative group `Q`; the slices are the links in the
+direction `μ`, numbered by the coordinate `x_μ` of their initial vertex. -/
 theorem isStraightString_torus (Q : Type*) [CommGroup Q] [NeZero L] (x₀ : Fin D → ZMod L)
     (μ : Fin D) {r : ℕ} (hr : 2 * r < L) :
     IsStraightString Q (hypercubicTorus L D) (torusString x₀ μ r)

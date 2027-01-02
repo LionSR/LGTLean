@@ -21,8 +21,6 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 * `LGT.TraceSpectrum.exists_time` — such a time exists for `δ = l² C e^{-c T}`,
   `Δ' = C l e^{-c l}` and all large `l`, with `g > 0` independent of `l`: `T` is of the order of
   `log l`.
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open Finset Filter Matrix

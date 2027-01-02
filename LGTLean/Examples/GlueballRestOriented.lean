@@ -11,13 +11,36 @@ import LGTLean.Reduction.BlochSign
 import LGTLean.Net.RayleighBounds
 
 /-!
-# Rest energy and polarization in an oriented band
+# Quadratic forms of the band matrices with two orientations per plaquette
 
-A rotation can carry any coordinate plane to any other plane, and
-charge conjugation reverses the orientation of a square. Thus the
-constant vector is an eigenvector at rest. In two dimensions the two
-orientations are the only internal indices, so the same argument
-applies after changing the sign of one orientation.
+Let `H = a ∑_e E_e² - x ∑_p (tr U_p + h.c.)` be the Kogut–Susskind Hamiltonian of pure `SU(N)` gauge
+theory on the torus `(ℤ/L)^D`, acting on gauge-invariant states. Its first band consists of the
+states near the electric energy `4 a C_F` of one plaquette loop above the vacuum,
+`C_F = (N² - 1) / (2 N)`. `IsLinkBasis.IsCovariantBand` (in
+`LGTLean/Models/YangMills/GlueballDispersion.lean`) contains the vacuum `Ψ 0`, the other eigenstates
+`Ψ k` of the band with energies `E k`, an orthonormal basis `Φ (z, q)` of their span which the
+translations permute up to a phase, and the matrix `t` of `H` in this basis; `z` is a site and `q` a
+coordinate plane with an orientation. The constants `K` and `g` control the error terms and the gap
+above the band. At a momentum `k` of the torus put `t(k)_{ij} = ∑_z e^{-i k · z} t_{(z, i), (0, j)}`
+(`blochMatrix`).
+
+The permutations of the axes act transitively on the coordinate planes, and charge conjugation
+reverses all orientations. Therefore the rows of `t(0)` have equal sums `e`, and for a vector `v`
+
+    Re ⟨v, t(k) v⟩ - e |v|² = -½ ∑_{z, i, j} Re t_{(z, i), (0, j)} |v_i - χ(-z) v_j|²,
+
+where `χ(z) = e^{i k · z}`.
+
+For `D = 2` the same holds after a change of sign of one orientation. The file estimates the right
+side from both sides by multiples of `∑_μ (1 - cos k_μ) |v|² + ∑_{i, j} |v_i - v_j|²`.
+
+## Main results
+
+* `LGT.YangMills.IsLinkBasis.IsCovariantBand.signed_form_bounds`: bounds of the form above imply
+  that the constant vector is an eigenvector at `k = 0`, and give the bounds `HasRayleighBounds`
+  at every momentum.
+* `LGT.YangMills.oriented_neighbour_le`, `LGT.YangMills.oriented_tail_le`: the contributions of
+  neighbouring plaquettes, from below, and of an exponentially decaying remainder, from above.
 -/
 
 open Matrix ManyBody MeasureTheory LGT.CompactGroup LGT.FluxTail LGT.PatternGap
@@ -32,13 +55,17 @@ open MatterSites
 
 variable {L D : ℕ} [NeZero L]
 
-/-- Summing the two orientations and controlling their variation costs
-the same constant as comparing the unoriented plaquettes. -/
+/-- The constant `max 1 (D / 4)` of `oriented_neighbour_le`. It is the same as without orientations.
+-/
 abbrev orientedNeighbourConstant (D : ℕ) : ℝ := neighbourConstant D
 
 theorem one_le_orientedNeighbourConstant (D : ℕ) : 1 ≤ orientedNeighbourConstant D :=
   one_le_neighbourConstant D
 
+/-- For a character `χ` of the torus with `χ(e_μ) = e^{i k_μ}` and a vector `v` on the oriented
+planes, `∑_μ (1 - cos k_μ) ∑_i |v_i|² + ∑_{i, j} |v_i - v_j|²` is at most
+`orientedNeighbourConstant D` times the sum of `|v_i - χ(-z) v_j|²` over the pairs of equal
+plaquettes and of plaquettes with a common link. -/
 theorem oriented_neighbour_le [Fact (1 < L)]
     {χ : AddChar (Fin D → ZMod L) ℂ} {k : Fin D → ℝ}
     (hk : ∀ μ, χ (Pi.single μ 1) = Complex.exp (Complex.I * k μ))
@@ -47,6 +74,9 @@ theorem oriented_neighbour_le [Fact (1 < L)]
       orientedNeighbourConstant D * internalNeighbourForm (fun z ↦ χ (-z)) v := by
   exact sum_le_internalNeighbourForm_nontrivial hk v
 
+/-- For a character `χ` of the torus with `χ(e_μ) = e^{i k_μ}`, the sum of `|v_i - χ(-z) v_j|²` over
+all `z, i, j` with weights `e^{-dist(0, z) / 4}` is at most `2 tailConstant D` times
+`∑_μ (1 - cos k_μ) ∑_i |v_i|² + ∑_{i, j} |v_i - v_j|²`. -/
 theorem oriented_tail_le [Fact (1 < L)]
     {χ : AddChar (Fin D → ZMod L) ℂ} {k : Fin D → ℝ}
     (hk : ∀ μ, χ (Pi.single μ 1) = Complex.exp (Complex.I * k μ))
@@ -62,6 +92,9 @@ theorem oriented_tail_le [Fact (1 < L)]
   push_cast
   linarith [show 0 ≤ distanceSum D (1 / 4) from tsum_nonneg fun _ ↦ by positivity]
 
+/-- An inequality between real numbers: if `S ≤ C P`, `R ≤ 2 T S`, `w P ≤ -H + M R` and
+`4 C (T + 1) M ≤ w`, then `w / (4 C) · S ≤ -H / 2`. It absorbs the remainder `M R` of the hopping
+form `H`. -/
 theorem oriented_form_lower {S P R H w C T M : ℝ} (hw : 0 ≤ w) (hc : 1 ≤ C)
     (hM : 0 ≤ M) (hS : 0 ≤ S) (hsm : 4 * C * (T + 1) * M ≤ w) (hP : S ≤ C * P)
     (hR : R ≤ 2 * T * S) (hH : w * P ≤ -H + M * R) :
@@ -75,6 +108,10 @@ theorem oriented_form_lower {S P R H w C T M : ℝ} (hw : 0 ≤ w) (hc : 1 ≤ C
   rw [div_mul_eq_mul_div, div_le_iff₀ (by positivity)]
   linarith
 
+/-- Suppose that the hopping matrix satisfies `-Re A_{(z, i), (0, j)} ≤ (w + M) e^{-dist(0, z) / 4}`
+for `z ≠ 0`, with `0 ≤ w` and `M ≤ w`. Then the form of the constant vector,
+`-½ ∑_{z, i, j} Re A_{(z, i), (0, j)} |1 - χ(-z)|²`, is at most
+`w (2 tailConstant D) ∑_μ (1 - cos k_μ) · D (D - 1)`. -/
 theorem oriented_form_upper [Fact (1 < L)]
     {A : Matrix ((Fin D → ZMod L) × Plane D × Bool)
       ((Fin D → ZMod L) × Plane D × Bool) ℂ} {w M : ℝ} (hw : 0 ≤ w) (hsm : M ≤ w)
@@ -117,7 +154,7 @@ variable {N : ℕ} [MeasurableSpace (specialUnitaryGroup (Fin N) ℂ)]
     {t : Matrix ((Fin D → ZMod L) × Plane D × Bool)
       ((Fin D → ZMod L) × Plane D × Bool) ℂ} {lam : (Fin D → ZMod L) → ℂ}
 
-/-- Charge conjugation reverses the orientation of every plaquette. -/
+/-- The matrix of the band at a real coupling does not change if all orientations are reversed. -/
 theorem IsLinkBasis.IsCovariantBand.reverse_matrix_oriented (hT : IsColourBasis T)
     (h : hb.IsCovariantBand Prod.fst Prod.snd (fun _ ↦ -(x : ℂ)) a θ K g Ψ E Φ t lam)
     (i j : (Fin D → ZMod L) × Plane D × Bool) :
@@ -178,8 +215,13 @@ private theorem IsLinkBasis.IsCovariantBand.transitive_signed (hT : IsColourBasi
   rw [signedMatrix_apply, signedMatrix_apply, h.reverse_matrix_oriented hT]
   exact congrArg (fun y : ℝ ↦ (y : ℂ) * t p q) (hh p.2.2 q.2.2)
 
-/-- The estimates on the Dirichlet form imply the Bloch comparisons
-in the basis with the chosen signs. -/
+/-- Let `s` be a sign for each orientation, with `D = 2` if the two signs differ. Suppose that the
+Dirichlet form of the hopping matrix, conjugated with `s`, is bounded below by
+`c₁ (∑_μ (1 - cos k_μ) |v|² + ∑_{i, j} |v_i - v_j|²)`, and on the constant vector above by
+`c₂ ∑_μ (1 - cos k_μ) · D (D - 1)`. Then the constant vector is an eigenvector of the conjugated
+matrix at momentum `0`, with a real eigenvalue `e`. At every momentum `k` of the torus the
+conjugated matrix has the lower bound `e + c₁ ∑_μ (1 - cos k_μ)`, and its constant vector the upper
+bound `e + c₂ ∑_μ (1 - cos k_μ)`. -/
 theorem IsLinkBasis.IsCovariantBand.signed_form_bounds (hT : IsColourBasis T)
     (h : hb.IsCovariantBand Prod.fst Prod.snd (fun _ ↦ -(x : ℂ)) a θ K g Ψ E Φ t lam)
     {s : Bool → ℝ} (hs : ∀ b, s b * s b = 1) (hs' : s false ≠ s true → D = 2)

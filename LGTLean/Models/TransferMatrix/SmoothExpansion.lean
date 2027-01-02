@@ -7,11 +7,34 @@ import LGTLean.Models.TransferMatrix.Smoothing
 import Mathlib.Analysis.Calculus.ParametricIntegral
 
 /-!
-# The smoothing map takes values in `C¹` functions
+# The smoothing of an integrable function of the links is continuously differentiable
 
-The smoothing of a square-integrable function on `SU(N)^L` is `C¹` as a function of the complex
-links (`LGT.TransferMatrix.contDiff_smooth`), and its first-order expansion along the group is
-uniform over the unit ball of `L²` (`LGT.TransferMatrix.exists_smooth_expansion`).
+Setting: functions `h` on `SU(N)^L`, for a finite set `L` of links, with the normalized Haar
+measure, and their smoothing
+
+`(smooth δ h)(Y) = m_δ⁻¹ ∫ ρ_δ(Y V⁻¹) h(V) dV`
+
+at a scale `δ`, a function of a family `Y` of complex `N × N` matrices
+(`LGTLean/Models/TransferMatrix/Smoothing.lean`). The gradient of a function along the left action
+of the group is `groupGrad`, with values in the families of traceless skew-Hermitian matrices, and
+`⟨X, Y⟩ = ∑_l Re tr(X_l† Y_l)` (`innF`).
+
+For integrable `h` the file proves that `φ = smooth δ h` is `C¹`, and that there are constants
+`A₀` and `C(η)`, which depend on `δ` but not on `h`, such that `‖groupGrad φ(U)‖ ≤ A₀ ‖h‖₁` and,
+for every `η > 0` and all `U, V ∈ SU(N)^L`,
+
+`|φ(V U) - φ(U) - ⟨groupGrad φ(U), V⟩| ≤ A₀ ‖h‖₁ (η |V| + C(η) |V|²)`, `|V| = ∑_l ‖V_l - 1‖`.
+
+Since the measure is a probability measure, `‖h‖₁ ≤ ‖h‖₂`, and the estimates are uniform over the
+unit ball of `L²`.
+
+*Idea of the proof.* One may differentiate under the integral. The kernel and its derivative are
+uniformly continuous on a compact set, and `h` enters only through the integral of `|h|`.
+
+## Main results
+
+* `LGT.TransferMatrix.contDiff_integral_mul`, `LGT.TransferMatrix.contDiff_smooth`,
+  `LGT.TransferMatrix.exists_smooth_expansion`
 -/
 
 open Matrix MeasureTheory Set Filter Topology
@@ -33,6 +56,8 @@ variable {Ω E : Type*} [TopologicalSpace Ω] [CompactSpace Ω]
   [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E] {Φ : Ω × E → ℝ}
   {Φ' : Ω × E → E →L[ℝ] ℝ} {h : Ω → ℝ}
 
+/-- Two continuous functions of `(z, Y)`, with `z` in a compact space, are bounded for `Y` in the
+closed ball of radius one about `Y₀`. -/
 theorem exists_local_bound (hΦ : Continuous Φ) (hΦ' : Continuous Φ') (Y₀ : E) :
     ∃ M : ℝ, 0 ≤ M ∧ ∀ z, ∀ Y ∈ Metric.closedBall Y₀ 1, ‖Φ (z, Y)‖ ≤ M ∧ ‖Φ' (z, Y)‖ ≤ M := by
   have : ProperSpace E := FiniteDimensional.proper ℝ E
@@ -57,6 +82,9 @@ theorem integrable_smul_param {F : Type*} [NormedAddCommGroup F] [NormedSpace �
     (Eventually.of_forall fun z ↦ by
       rw [norm_smul]; exact mul_le_mul_of_nonneg_left (hM z) (norm_nonneg _))
 
+/-- Differentiation under the integral: if `Φ(z, ·)` has the derivative `Φ'(z, ·)`, with `Φ` and
+`Φ'` jointly continuous and `z` in a compact space, and `h` is integrable, then
+`Y ↦ ∫ h(z) Φ(z, Y) dz` has the derivative `∫ h(z) Φ'(z, Y) dz`. -/
 theorem hasFDerivAt_integral_smul (hΦ : Continuous Φ) (hΦ' : Continuous Φ')
     (hd : ∀ z Y, HasFDerivAt (fun Y ↦ Φ (z, Y)) (Φ' (z, Y)) Y) (hh : Integrable h P) (Y₀ : E) :
     HasFDerivAt (fun Y ↦ ∫ z, h z • Φ (z, Y) ∂P) (∫ z, h z • Φ' (z, Y₀) ∂P) Y₀ := by
@@ -76,6 +104,8 @@ theorem hasFDerivAt_integral_smul (hΦ : Continuous Φ) (hΦ' : Continuous Φ')
     (Eventually.of_forall (aestronglyMeasurable_smul_param hΦ hh)) h1
     (aestronglyMeasurable_smul_param hΦ' hh Y₀) h2 (hh.norm.mul_const M) h3
 
+/-- For integrable `h` and jointly continuous `Φ`, `Φ'` on a compact space times `E`, the map
+`Y ↦ ∫ h(z) Φ'(z, Y) dz` is continuous. -/
 theorem continuous_integral_smul (hΦ : Continuous Φ) (hΦ' : Continuous Φ') (hh : Integrable h P) :
     Continuous fun Y ↦ ∫ z, h z • Φ' (z, Y) ∂P :=
   continuous_iff_continuousAt.2 fun Y₀ ↦ by
@@ -92,8 +122,9 @@ theorem continuous_integral_smul (hΦ : Continuous Φ) (hΦ' : Continuous Φ') (
       (bound := fun z ↦ ‖h z‖ * M)
       (Eventually.of_forall (aestronglyMeasurable_smul_param hΦ' hh)) h1 (hh.norm.mul_const M) h2
 
-/-- An integral over a compact space of functions that are `C¹` in a parameter, with an integrable
-weight, is `C¹` in the parameter. -/
+/-- Let `Φ(z, Y)` and its derivative in `Y` be jointly continuous, with `z` in a compact space,
+and let `h` be integrable. Then `Y ↦ ∫ h(z) Φ(z, Y) dz` is `C¹`, and its derivative is the
+integral of `h(z)` times the derivative of `Φ(z, ·)`. -/
 theorem contDiff_integral_mul (hΦ : Continuous Φ) (hΦ' : Continuous Φ')
     (hd : ∀ z Y, HasFDerivAt (fun Y ↦ Φ (z, Y)) (Φ' (z, Y)) Y) (hh : Integrable h P) :
     ContDiff ℝ 1 (fun Y ↦ ∫ z, h z * Φ (z, Y) ∂P) ∧
@@ -117,7 +148,7 @@ open Orbifold
 
 variable {n : Type*} [Fintype n] [DecidableEq n] {L : Type*} [Fintype L] [DecidableEq L]
 
-/-- The kernel as a function of two families of matrices. -/
+/-- The kernel `(V, Y) ↦ ρ_δ(Y V†)` as a function of two families of complex matrices. -/
 def bumpPair (δ : ℝ) (p : (L → Matrix n n ℂ) × (L → Matrix n n ℂ)) : ℝ :=
   bumpKernel δ fun l ↦ p.2 l * (p.1 l)ᴴ
 
@@ -137,7 +168,7 @@ theorem bumpPair_eq (δ : ℝ) (V : L → specialUnitaryGroup n ℂ) (Y : L → 
   change _ = 1 * Y l * (V l : Matrix n n ℂ)ᴴ
   rw [Matrix.one_mul]; rfl
 
-/-- The derivative of the kernel in the second family. -/
+/-- The derivative of `Y ↦ ρ_δ(Y V†)` at a family `V` of group elements. -/
 def bumpPairDeriv (δ : ℝ) (q : (L → specialUnitaryGroup n ℂ) × (L → Matrix n n ℂ)) :
     (L → Matrix n n ℂ) →L[ℝ] ℝ :=
   (fderiv ℝ (bumpPair δ) (coeLinks q.1, q.2)).comp
@@ -167,10 +198,13 @@ theorem bumpPairDeriv_apply (δ : ℝ) (V : L → specialUnitaryGroup n ℂ) (Y 
       ((biAct 1 V).toContinuousLinearEquiv.hasFDerivAt)
   rw [h1.unique h2]; rfl
 
-/-- The tangent vector of the group at `U` in the direction of `V`. -/
+/-- The family `q(V_l - 1) U_l` of matrices, with `q` the orthogonal projection onto the Lie
+algebra of `SU(N)`: the tangent vector of the group at `U` that approximates `V U - U`. -/
 def tangent (V U : L → specialUnitaryGroup n ℂ) : L → Matrix n n ℂ :=
   fun l ↦ lieProj ((V l : Matrix n n ℂ) - 1) * coeLinks U l
 
+/-- The derivative of `φ` at `U` along `tangent V U` is the scalar product `⟨groupGrad φ(U), V⟩`.
+-/
 theorem fderiv_tangent [Nonempty n] (φ : (L → Matrix n n ℂ) → ℝ)
     (V U : L → specialUnitaryGroup n ℂ) :
     fderiv ℝ φ (coeLinks U) (tangent V U) = innF (groupGrad φ (coeLinks U)) (coeLinks V) := by
@@ -194,6 +228,8 @@ theorem smooth_eq (δ : ℝ) (h : (L → specialUnitaryGroup n ℂ) → ℝ) :
   rw [smooth]
   simp only [bumpPair_eq, mul_comm (h _)]
 
+/-- For integrable `h` the smoothing is `C¹`, and its derivative is the integral of `h` times the
+derivative of the kernel. -/
 theorem smooth_deriv (δ : ℝ) (hh : Integrable h (haarLinks ν L)) :
     ContDiff ℝ 1 (smooth ν δ h) ∧ ∀ Y X, fderiv ℝ (smooth ν δ h) Y X = (bumpMass ν L δ)⁻¹ *
       ∫ V, h V * bumpPairDeriv δ (V, Y) X ∂(haarLinks ν L) := by
@@ -209,10 +245,16 @@ theorem smooth_deriv (δ : ℝ) (hh : Integrable h (haarLinks ν L)) :
   have h3 := ((h1.differentiable one_ne_zero Y).hasFDerivAt.const_mul (bumpMass ν L δ)⁻¹).fderiv
   rw [h3, _root_.smul_apply, h2, smul_eq_mul]
 
+/-- The smoothing of an integrable function on `SU(N)^L` is `C¹` on the families of complex
+matrices. -/
 theorem contDiff_smooth (δ : ℝ) (hh : Integrable h (haarLinks ν L)) :
     ContDiff ℝ 1 (smooth ν δ h) := (smooth_deriv ν δ hh).1
 
-/-- **The first-order expansion of a smoothed function** is uniform over the unit ball of `L²`. -/
+/-- **The first-order expansion of a smoothed function, uniform in the function.** There are
+`A₀ ≥ 0` and `C(η) ≥ 0`, independent of the integrable function `h`, such that with
+`φ = smooth δ h`, `‖h‖₁ = ∫ |h|` and `|V| = ∑_l ‖V_l - 1‖` one has
+`‖groupGrad φ(U)‖² ≤ (A₀ ‖h‖₁)²` and, for all `η > 0`,
+`|φ(V U) - φ(U) - ⟨groupGrad φ(U), V⟩| ≤ A₀ ‖h‖₁ (η |V| + C(η) |V|²)`. -/
 theorem exists_smooth_expansion [Nonempty n] (δ : ℝ) :
     ∃ (A₀ : ℝ) (C : ℝ → ℝ), 0 ≤ A₀ ∧ (∀ η, 0 < η → 0 ≤ C η) ∧
       ∀ h : (L → specialUnitaryGroup n ℂ) → ℝ, Integrable h (haarLinks ν L) →

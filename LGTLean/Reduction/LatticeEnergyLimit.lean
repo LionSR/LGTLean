@@ -6,13 +6,27 @@ Authors: LGTLean contributors
 import LGTLean.Reduction.MomentumIndex
 
 /-!
-# An energy distribution on the integer lattice
+# Convergence of lists of energies to a discrete limit
 
-At momentum spacing `2π/L` the natural energy unit near a
-quadratic minimum is `(2π/L)²`. We retain all integer modes in
-the limit. The class of test functions includes every positive
-time heat trace and every step with its jump off the limiting
-levels.
+For each `i` let `T i` be a finite list of real numbers, and let `Q : ℤ^D → ℝ`.
+`IsLatticeEnergyLimit T Q` says that `∑_j f (T i j) → ∑_{z ∈ ℤ^D} f (Q z)` for every `f` with
+`|f x| ≤ C e^{-t x}` for some `t > 0` that is continuous at all numbers `Q z`. In the application
+`T i` lists the energies on the torus of period `L = P i`, above the lowest and in units of
+`(2π/L)²`, and `Q z` is the limit at the momentum `2π z / L`. The exponential functions are allowed
+as `f`, and so are the indicator functions of `(-∞, b]` for `b` different from all `Q z`.
+
+The limit is proved from the convergence at each fixed `z` and a lower bound `a |z|²` of all
+energies at the momentum `2π z / L`, which allows the limit under the sum.
+
+## Main definitions
+
+* `LGT.IsLatticeEnergyLimit`.
+
+## Main results
+
+* `LGT.isLatticeEnergyLimit_of_grid`: the criterion.
+* `LGT.IsLatticeEnergyLimit.heat`: convergence of `∑_j e^{-t T i j}`.
+* `LGT.IsLatticeEnergyLimit.count`: the number of entries `≤ b` is eventually constant.
 -/
 
 open Filter Topology Set Real
@@ -24,8 +38,8 @@ namespace LGT
 variable {D n : ℕ} {d : ℕ → ℕ} {T : ∀ i, Fin (d i) → ℝ}
     {Q : (Fin D → ℤ) → ℝ}
 
-/-- Convergence of complete energy lists against exponentially
-decreasing tests continuous at the energy of each integer mode. -/
+/-- For every `f` with `|f x| ≤ C e^{-t x}`, `C, t > 0`, that is continuous at all numbers `Q z`,
+the sum `∑_z f (Q z)` converges absolutely and is the limit of `∑_j f (T i j)`. -/
 def IsLatticeEnergyLimit (T : ∀ i, Fin (d i) → ℝ) (Q : (Fin D → ℤ) → ℝ) : Prop :=
   ∀ (f : ℝ → ℝ) {C t : ℝ}, 0 < C → 0 < t →
     (∀ x, ‖f x‖ ≤ C * Real.exp (-(t * x))) →
@@ -33,7 +47,7 @@ def IsLatticeEnergyLimit (T : ∀ i, Fin (d i) → ℝ) (Q : (Fin D → ℤ) →
     Summable (fun z ↦ f (Q z)) ∧
     Tendsto (fun i ↦ ∑ j, f (T i j)) atTop (𝓝 (∑' z, f (Q z)))
 
-/-- The heat trace converges with the multiplicities of the integer modes. -/
+/-- For every `t > 0`, `∑_j e^{-t T i j}` converges to `∑_z e^{-t Q z}`. -/
 theorem IsLatticeEnergyLimit.heat (h : IsLatticeEnergyLimit T Q) {t : ℝ} (ht : 0 < t) :
     Summable (fun z ↦ Real.exp (-(t * Q z))) ∧
     Tendsto (fun i ↦ ∑ j, Real.exp (-(t * T i j))) atTop
@@ -48,8 +62,10 @@ private theorem tendsto_test_of_exp_bound {f : ℝ → ℝ} {C t : ℝ} (ht : 0 
   apply squeeze_zero_norm' (Eventually.of_forall hf)
   simpa only [Function.comp_def, mul_zero] using (Real.tendsto_exp_atBot.comp he).const_mul C
 
-/-- At fixed integer momentum, all indices except the bottom one
-escape to infinity in the new energy unit. -/
+/-- Let `G i k → a k` for finitely many `k`, with `a j` strictly the least, and let `m i → a j` and
+`r i → 0⁺`. If `(G i j - m i) / r i² → y`, then `∑_k f ((G i k - m i) / r i²) → f y` for every `f`
+that tends to zero at infinity and is continuous at `y`, because the terms with `k ≠ j` escape to
+infinity. -/
 theorem tendsto_sum_at_index {a : Fin n → ℝ} {j : Fin n} {G : ℕ → Fin n → ℝ} {r m : ℕ → ℝ}
     (hr : Tendsto r atTop (𝓝[>] 0)) (hm : Tendsto m atTop (𝓝 (a j)))
     (hj : ∀ k, k ≠ j → a j < a k) (hG : ∀ k, Tendsto (fun i ↦ G i k) atTop (𝓝 (a k)))
@@ -69,10 +85,12 @@ theorem tendsto_sum_at_index {a : Fin n → ℝ} {j : Fin n} {G : ℕ → Fin n 
   simp_rw [div_eq_mul_inv]
   exact hf.comp (((hG k).sub hm).pos_mul_atTop (sub_pos.mpr (hj k hk)) hsq)
 
-/-- **Summation at fixed momentum spacing in rescaled units.**
-The lower bound is needed only for indices present on the finite
-grid. Pointwise convergence alone would allow low levels to
-escape to arbitrarily large wave numbers. -/
+/-- **A criterion for the discrete limit.** Let the list `T i` consist of the levels `G i` at all
+momenta of the torus of period `P i → ∞`. If these levels are at least `a |z|²` at the momentum
+`2π z / P i`, `a > 0`, and for each fixed `z` and each `f` that tends to zero at infinity and is
+continuous at `Q z` the sum of `f` over the levels at this momentum converges to `f (Q z)`, then
+`IsLatticeEnergyLimit T Q`. Without the lower bound, low levels could occur at momenta whose index
+`z` tends to infinity. -/
 theorem isLatticeEnergyLimit_of_grid {P : ℕ → ℕ} (hP : Tendsto P atTop atTop)
     {G : ℕ → (Fin D → ℝ) → Fin n → ℝ} {a : ℝ} (ha : 0 < a)
     (hs : ∀ i (f : ℝ → ℝ), ∑ j, f (T i j) =
@@ -128,8 +146,7 @@ theorem isLatticeEnergyLimit_of_grid {P : ℕ → ℕ} (hP : Tendsto P atTop atT
   exact (sum_centeredMomentum_eq_tsum (L := P i)
     (fun p ↦ ∑ k, f (G i p k))).symm
 
-/-- Only finitely many limiting levels, counted with their labels,
-lie below a fixed threshold. -/
+/-- Only finitely many `z` satisfy `Q z ≤ b`. -/
 theorem IsLatticeEnergyLimit.finite (h : IsLatticeEnergyLimit T Q) (b : ℝ) :
     {z | Q z ≤ b}.Finite := by
   have ht := (h.heat zero_lt_one).1.tendsto_cofinite_zero
@@ -139,8 +156,8 @@ theorem IsLatticeEnergyLimit.finite (h : IsLatticeEnergyLimit T Q) (b : ℝ) :
   change Q z ≤ b at hz
   simpa only [one_mul, Real.exp_lt_exp, neg_lt_neg_iff, not_lt] using hz
 
-/-- At a threshold off the limiting shells, the integer count is
-eventually exact, even if a level in the limit has multiplicity. -/
+/-- If no `Q z` is equal to `b`, then for all large `i` the number of entries `T i j ≤ b` is the
+number of the `z` with `Q z ≤ b`. -/
 theorem IsLatticeEnergyLimit.count (h : IsLatticeEnergyLimit T Q)
     {b : ℝ} (hb : ∀ z, Q z ≠ b) :
     ∀ᶠ i in atTop, {j | T i j ≤ b}.ncard = {z | Q z ≤ b}.ncard := by
@@ -179,7 +196,8 @@ theorem IsLatticeEnergyLimit.count (h : IsLatticeEnergyLimit T Q)
   exact hn.eventually (show ∀ᶠ n in 𝓝 {z | Q z ≤ b}.ncard, n = {z | Q z ≤ b}.ncard by
     simp [nhds_discrete])
 
-/-- The same count holds for a moving threshold away from limiting shells. -/
+/-- If `r i → b` and no `Q z` is equal to `b`, then for all large `i` the number of entries
+`T i j ≤ r i` is the number of the `z` with `Q z ≤ b`. -/
 theorem IsLatticeEnergyLimit.count_of_tendsto (h : IsLatticeEnergyLimit T Q)
     {r : ℕ → ℝ} {b : ℝ} (hr : Tendsto r atTop (𝓝 b)) (hb : ∀ z, Q z ≠ b) :
     ∀ᶠ i in atTop, {j | T i j ≤ r i}.ncard = {z | Q z ≤ b}.ncard := by
@@ -215,8 +233,9 @@ theorem IsLatticeEnergyLimit.count_of_tendsto (h : IsLatticeEnergyLimit T Q)
   exact le_antisymm ((ncard_le_ncard (fun j hj ↦ le_trans hj h₂.le)).trans_eq hi')
     (hi.ge.trans (ncard_le_ncard fun j hj ↦ le_trans hj h₁.le))
 
-/-- Count in the original energy units. The limit of `L r` is
-finite and the threshold avoids the values on the integer lattice. -/
+/-- Let the energies `Y i j`, measured from `m i` in units of `(2π / P i)²`, converge to `Q`. If
+`P i · r i → R` and no `Q z` is equal to `(R / 2π)²`, then for all large `i` the number of energies
+up to `m i + r i²` is the number of the `z` with `Q z ≤ (R / 2π)²`. -/
 theorem IsLatticeEnergyLimit.count_of_radius {P : ℕ → ℕ} [∀ i, NeZero (P i)]
     {Y : ∀ i, Fin (d i) → ℝ} {m r : ℕ → ℝ} {R : ℝ}
     (h : IsLatticeEnergyLimit (fun i j ↦ (Y i j - m i) / (2 * π / P i) ^ 2) Q)

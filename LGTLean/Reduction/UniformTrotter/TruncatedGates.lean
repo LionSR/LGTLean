@@ -30,8 +30,6 @@ differs from the circuit of the exact ones on `φ` by at most
 `N` the number of the gates. The margin `D` contains the fluxes that the gates themselves create
 (`LGT.FluxTail.norm_cut_le_of_support`); it is logarithmic in the accuracy.
 
-The statements mention no gauge theory; the file moves to QICLean with `LGT.FluxTail`.
-
 ## Main definitions
 
 * `LGT.UniformTrotter.truncCell`, `LGT.UniformTrotter.truncGate` — the magnetic energy of a
@@ -41,7 +39,7 @@ The statements mention no gauge theory; the file moves to QICLean with `LGT.Flux
 
 ## Main results
 
-* `LGT.UniformTrotter.norm_cut_prod_cellGate_le` — the fluxes created by the gates.
+* `LGT.UniformTrotter.norm_cut_cellGates_le` — the fluxes created by the gates.
 * `LGT.UniformTrotter.norm_truncGate_sub_le` — the error of one truncated gate.
 * `LGT.UniformTrotter.norm_prod_truncGate_sub_le` — **the error of a circuit of truncated gates**.
 * `LGT.UniformTrotter.commute_cut_truncStep` — the circuit acts on the register.

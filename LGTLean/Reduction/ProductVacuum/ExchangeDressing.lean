@@ -27,8 +27,6 @@ The terms have to preserve a charge `q` for which the neutral configurations are
 (`LGT.ProductVacuum.IsCentralCharge`): for fermions the total parity. Then all iterates are neutral,
 and their creation operators commute.
 
-This file mentions no gauge theory; it belongs in QICLean.
-
 ## Main definitions
 
 * `LGT.ProductVacuum.IsCentralCharge` — a charge preserved by the terms whose neutral configurations

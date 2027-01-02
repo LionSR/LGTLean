@@ -9,13 +9,32 @@ import Mathlib.Algebra.Order.Ring.Cast
 import Mathlib.Algebra.Order.Ring.Rat
 
 /-!
-# Exact energy counts from two forward streams
+# An algorithm for the multiplicities of the energies at zero field
 
-Order the first species by increasing energy and the second by decreasing
-energy. Count a lower interval in one sweep, a single level by subtracting
-two sweeps. No division by a coupling, enumeration of links or storage of
-a table of binomial coefficients is needed. Use integers or rationals to
-execute this algorithm.
+Let `b`, `J` be elements of a linearly ordered ring and let `ways q n k` be the natural numbers
+`(n choose k) ((q - 1) ^ k + (-1) ^ k (q - 1))`. For the abelian gauge model on the `L × L` torus
+with `q = |G|` and `n = L ^ 2`, the eigenvalue `e` at zero fields has the multiplicity
+
+    ∑ {(k, l) | k b + l J = e}, ways q n k · ways q n l,    0 ≤ k, l ≤ n
+
+(`LGT.AbelianFields.FourierTree.multiplicity`). This file computes such sums. For a property `p` of
+energies that is inherited by smaller energies, `cumulative q n b J p` is the sum over all `(k, l)`
+such that `k b + l J` has the property. Ordering `k b` increasingly and `l J` decreasingly, the
+admissible pairs form a staircase, whose boundary is followed in at most `2 (n + 1)` steps. The
+multiplicity of `e` is the difference of the counts for `≤ e` and `< e`.
+
+The algorithm uses only additions, multiplications and comparisons in the ring, and can be executed
+for integers and rational numbers. The signs of `b` and `J` are arbitrary.
+
+## Main definitions
+
+* `LGT.AbelianFields.FourierTree.cumulative`, `LGT.AbelianFields.FourierTree.levelCount`: the two
+  counts.
+
+## Main results
+
+* `LGT.AbelianFields.FourierTree.cumulative_eq`, `LGT.AbelianFields.FourierTree.levelCount_eq`: they
+  agree with the double sums.
 -/
 
 open Finset ManyBody ManyBody.MonotoneSweep
@@ -24,15 +43,17 @@ namespace LGT.AbelianFields.FourierTree
 
 variable {A : Type*} [Ring A] [LinearOrder A] [IsStrictOrderedRing A]
 
-/-- Include all energies accepted by a lower cut, for n plaquettes and n
-vertices. At most `2 * (n + 1)` comparisons. -/
+/-- The count over a staircase: the sum of `ways q n k · ways q n l` over the pairs `k, l ≤ n` such
+that `k b + l J` satisfies `p`, for a property `p` inherited by smaller elements. It is computed in
+at most `2 (n + 1)` steps. -/
 def cumulative (q n : ℕ) (b J : A) (p : A → Prop) [DecidablePred p] : ℕ :=
   let u := decide (b < 0)
   let v := decide (0 < J)
   MonotoneSweep.count (stream u q n) (stream v q n)
     (fun k l ↦ p (revIndex u n k * b + revIndex v n l * J)) (n + 1) (n + 1) (q ^ n)
 
-/-- Count one level, including all coincidences of the two excitation energies. -/
+/-- The sum of `ways q n k · ways q n l` over the pairs `k, l ≤ n` with `k b + l J = e`, computed as
+a difference of two cumulative counts. -/
 def levelCount (q n : ℕ) (b J e : A) : ℕ :=
   cumulative q n b J (· ≤ e) - cumulative q n b J (· < e)
 
@@ -54,6 +75,9 @@ private theorem decreasing (J : A) (n : ℕ) :
   · simp only [revIndex, hJ, decide_false, Bool.false_eq_true, ↓reduceIte]
     exact mul_le_mul_of_nonpos_right (Nat.cast_le.2 hij) (le_of_not_gt hJ)
 
+/-- If `∑ k ≤ n, ways q n k = q ^ n`, and `p y` implies `p x` for `x ≤ y`, then
+`cumulative q n b J p` is the sum of `ways q n k · ways q n l` over the pairs `k, l ≤ n` for which
+`p (k b + l J)` holds. -/
 theorem cumulative_eq {q n : ℕ} (hs : ∑ k ∈ range (n + 1), ways q n k = q ^ n)
     (b J : A) (p : A → Prop) [DecidablePred p] (hp : ∀ x y, x ≤ y → p y → p x) :
     cumulative q n b J p =
@@ -76,6 +100,8 @@ theorem cumulative_eq {q n : ℕ} (hs : ∑ k ∈ range (n + 1), ways q n k = q 
     if p (k * b + l * J) then x * ways q n l else 0))
   exact sum_congr rfl fun i _ ↦ hr (revIndex u n i) ((stream u q n).coeff i)
 
+/-- If `∑ k ≤ n, ways q n k = q ^ n`, then `levelCount q n b J e` is the sum of
+`ways q n k · ways q n l` over the pairs `k, l ≤ n` with `k b + l J = e`. -/
 theorem levelCount_eq {q n : ℕ} (hs : ∑ k ∈ range (n + 1), ways q n k = q ^ n)
     (b J e : A) :
     levelCount q n b J e =

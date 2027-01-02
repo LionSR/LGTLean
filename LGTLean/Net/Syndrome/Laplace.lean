@@ -6,13 +6,24 @@ Authors: LGTLean contributors
 import LGTLean.Net.Syndrome.Moment
 
 /-!
-# A lower-tail bound without negative association
+# A lower-tail bound for the number of failed tests
 
-An arbitrary nonnegative integer cost may be used, provided it
-counts at least the number of failed tests.
+Let `p` be a probability distribution on a finite set of outcomes `i`, and let `good i` be the set
+of the tests in the finite set `J` that are passed at the outcome `i`. Assume `Law p good a`: for
+every set `R` of tests, all of them are passed with probability at most `a ^ |R|`. Let `N i` be a
+natural number that is at least the number of tests failed at `i`. For `0 ≤ z ≤ 1`,
 
-These finite-system lemmas belong with measurement in QICLean once
-the subspace and weight interfaces settle.
+    𝔼 (z ^ N) ≤ ((1 - z) a + z) ^ |J|,
+    z ^ k * p (N ≤ k) ≤ ((1 - z) a + z) ^ |J|   for every k.
+
+The second line is the exponential Markov inequality applied to the first. Neither independence
+nor negative association of the tests is assumed. At `z = 0` and `k = 0` the second line reads
+`p (N = 0) ≤ a ^ |J|`, since `0 ^ 0 = 1`.
+
+## Main results
+
+* `ManyBody.Syndrome.Law.moment`: the bound on the generating function of `N`.
+* `ManyBody.Syndrome.Law.tail`: the bound on the lower tail of `N`.
 -/
 
 open Finset
@@ -24,6 +35,8 @@ namespace ManyBody.Syndrome
 variable {n J : Type*} [Fintype n] [Fintype J] [DecidableEq J]
   {p : n → ℝ} {good : n → Finset J} {a z : ℝ} {N : n → ℕ}
 
+/-- If `N i` is at least the number of tests failed at the outcome `i`, then the mean of `z ^ N`
+is at most `((1 - z) a + z) ^ |J|` for `0 ≤ z ≤ 1`, where `|J|` is the number of tests. -/
 theorem Law.moment (h : Law p good a)
     (hc : ∀ i, (good i).card + N i ≥ Fintype.card J)
     (hz : 0 ≤ z) (hz' : z ≤ 1) :
@@ -38,7 +51,9 @@ theorem Law.moment (h : Law p good a)
   have := hc i
   omega
 
-/-- A Chernoff bound at any discount, including zero at the ground level. -/
+/-- If `N i` is at least the number of tests failed at the outcome `i`, then
+`z ^ k * p (N ≤ k) ≤ ((1 - z) a + z) ^ |J|` for all `0 ≤ z ≤ 1` and all `k`. The value `z = 0` is
+allowed, with `0 ^ 0 = 1`. -/
 theorem Law.tail (h : Law p good a) (hc : ∀ i, (good i).card + N i ≥ Fintype.card J)
     (hz : 0 ≤ z) (hz' : z ≤ 1) (k : ℕ) :
     z ^ k * (∑ i with N i ≤ k, p i) ≤ ((1 - z) * a + z) ^ Fintype.card J := by

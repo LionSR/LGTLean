@@ -20,8 +20,6 @@ entanglement entropy grows by at most `log |B|`
 `G(N) = S(N Nᴴ) - η(tr N Nᴴ)` of a finite section, `Σ_b G(M_b) ≤ G(M)`, a contraction does not
 increase `G(M_b)`, and `S` is subadditive, so that the entropy of the new matrix is at most
 `Σ_b G(M_b)` plus the entropy `Σ_b η(p_b) - η(Σ_b p_b) ≤ log |B|` of the weights.
-
-The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open Matrix

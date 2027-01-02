@@ -7,12 +7,28 @@ import LGTLean.Models.Digitization.TorusGauge
 import Mathlib.Analysis.SpecialFunctions.Complex.Circle
 
 /-!
-# Wilson loops and plaquettes on the torus
+# Wilson loops of a `U(1)` gauge field as functions on a torus
 
-For an integer combination `p` of links the function `cos (∑ p_l θ_l)` is `C¹`, and it is gauge
-invariant when `p` has no boundary at the vertices with Gauss's law (`LGT.Digitization.IsCycle`).
-A plaquette is a `p` with entries `±1` on its links. For `p ≠ 0` the powers of this function span
-trial spaces of every dimension for the energy form.
+Setting: a finite set `L` of links with sources `s l` and targets `t l` in a set `V` of vertices.
+A `U(1)` gauge field is a point `y ∈ (ℝ/ℤ)^L`, with angles in units of `2π`. Gauss's law is
+imposed at the vertices of a subset `W`: a function is gauge invariant if it does not change under
+`y_l ↦ y_l + g(s l) - g(t l)` for `g` supported on `W`.
+
+For integers `p_l` consider the function `cos(2π ∑_l p_l y_l)` (`wilsonCos p`), the real part of a
+Wilson loop if `p` is the sum of the links of a closed path with signs. The file proves that it is
+`C¹`, and gauge invariant if `p` has no boundary at the vertices of `W` (`IsCycle`). If `p ≠ 0`,
+it takes infinitely many values, so its powers `1, x, …, x^k` are linearly independent in `L²`.
+They span spaces of every finite dimension on which the energy of the gauge field can be
+evaluated.
+
+## Main definitions
+
+* `LGT.Digitization.flux`, `LGT.Digitization.wilsonCos`, `LGT.Digitization.IsCycle`
+
+## Main results
+
+* `LGT.Digitization.isC1_wilsonCos`, `LGT.Digitization.isGaugeInvariant_wilsonCos`,
+  `LGT.Digitization.circleNorm_combo_pow_pos`
 -/
 
 open MeasureTheory Set Filter Topology
@@ -28,12 +44,13 @@ open Orbifold
 variable {L V : Type*} [Fintype L] [DecidableEq L] [Fintype V] {N : ℕ} [NeZero N]
   {s t : L → V} {W : Set V}
 
-/-- The flux `∑ p_l y_l` through an integer combination of links. -/
+/-- The sum `∑_l p_l y_l ∈ ℝ/ℤ` for an integer combination `p` of links. -/
 def flux (p : L → ℤ) (y : UnitAddTorus L) : UnitAddCircle := ∑ l, p l • y l
 
 theorem flux_add (p : L → ℤ) (y z : UnitAddTorus L) : flux p (y + z) = flux p y + flux p z := by
   simp only [flux, Pi.add_apply, smul_add, Finset.sum_add_distrib]
 
+/-- Moving the variable of the link `l` by `r` changes the flux by `p_l r`. -/
 theorem flux_shift (p : L → ℤ) (l : L) (r : ℝ) :
     flux p (shift l r) = ((p l * r : ℝ) : UnitAddCircle) := by
   rw [flux, Finset.sum_eq_single l]
@@ -45,7 +62,7 @@ theorem flux_shift (p : L → ℤ) (l : L) (r : ℝ) :
 theorem continuous_flux (p : L → ℤ) : Continuous (flux p) :=
   continuous_finsetSum _ fun l _ ↦ (continuous_apply l).zsmul (p l)
 
-/-- The cosine of the flux: the real part of the Wilson loop of `p`. -/
+/-- The function `y ↦ cos(2π ∑_l p_l y_l)`, the real part of the Wilson loop of `p`. -/
 def wilsonCos (p : L → ℤ) (y : UnitAddTorus L) : ℝ :=
     ((AddCircle.toCircle (flux p y) : Circle) : ℂ).re
 
@@ -64,7 +81,7 @@ theorem continuous_toCircle_coe :
     Continuous fun c : UnitAddCircle ↦ ((AddCircle.toCircle c : Circle) : ℂ) :=
   continuous_induced_dom.comp AddCircle.continuous_toCircle
 
-/-- The real part of a Wilson loop is `C¹`. -/
+/-- The function `cos(2π ∑_l p_l y_l)` on the torus is `C¹`. -/
 theorem isC1_wilsonCos (p : L → ℤ) : IsC1 (wilsonCos p) := by
   refine (IsC1.of_hasDerivAt (φ := wilsonCos p)
     (φ' := fun l y ↦ -(2 * Real.pi * p l) * ((AddCircle.toCircle (flux p y) : Circle) : ℂ).im)
@@ -84,11 +101,13 @@ theorem isC1_wilsonCos (p : L → ℤ) : IsC1 (wilsonCos p) := by
   simp only [mul_zero, add_zero] at h2
   exact h2.congr_deriv (by ring)
 
-/-- `p` has no boundary at the vertices of `W`. -/
+/-- The boundary of `p` vanishes at the vertices of `W`: at every `v ∈ W` the sum of `p_l` over
+the links that start at `v` equals the sum over those that end at `v`. -/
 def IsCycle [DecidableEq V] (s t : L → V) (W : Set V) (p : L → ℤ) : Prop :=
   ∀ v ∈ W, ∑ l, p l * ((if s l = v then 1 else 0) - if t l = v then 1 else 0) = 0
 
-/-- The flux through a cycle is gauge invariant. -/
+/-- If `p` has no boundary on `W`, then the flux of a gauge transformation at the vertices of `W`
+is zero. -/
 theorem flux_coboundary [DecidableEq V] {p : L → ℤ} (hp : IsCycle s t W p)
     (g : V → UnitAddCircle) : flux p (coboundary s t W g) = 0 := by
   classical
@@ -106,10 +125,13 @@ theorem flux_coboundary [DecidableEq V] {p : L → ℤ} (hp : IsCycle s t W p)
   · rw [hp v hv, zero_smul]
   · simp [g', hv]
 
+/-- If `p` has no boundary on `W`, then `cos(2π ∑_l p_l y_l)` is invariant under the gauge
+transformations at the vertices of `W`. -/
 theorem isGaugeInvariant_wilsonCos [DecidableEq V] {p : L → ℤ} (hp : IsCycle s t W p) :
     IsGaugeInvariant s t W (wilsonCos p) := fun g y ↦ by
   rw [wilsonCos, flux_add, flux_coboundary hp, add_zero, wilsonCos]
 
+/-- For `p ≠ 0` the function `cos(2π ∑_l p_l y_l)` takes infinitely many values. -/
 theorem infinite_range_wilsonCos {p : L → ℤ} (hp : p ≠ 0) : (range (wilsonCos p)).Infinite := by
   obtain ⟨l, hl⟩ := Function.ne_iff.1 hp
   have hl' : (p l : ℝ) ≠ 0 := Int.cast_ne_zero.2 hl
@@ -120,8 +142,8 @@ theorem infinite_range_wilsonCos {p : L → ℤ} (hp : p ≠ 0) : (range (wilson
 
 /-! ### Trial spaces -/
 
-/-- A nonzero combination of the powers of a continuous function with infinitely many values has
-positive norm. -/
+/-- If `x` is a continuous function on the torus with infinitely many values and `c ≠ 0`, then
+`∫ (∑_{i ≤ k} c_i x^i)² > 0`: the powers of `x` are linearly independent in `L²`. -/
 theorem circleNorm_combo_pow_pos {x : UnitAddTorus L → ℝ} (hx : Continuous x)
     (hinf : (range x).Infinite) {k : ℕ} {c : Fin (k + 1) → ℝ} (hc : c ≠ 0) :
     0 < circleNorm (combo c fun (i : Fin (k + 1)) y ↦ x y ^ (i : ℕ)) := by
@@ -147,6 +169,7 @@ theorem circleNorm_combo_pow_pos {x : UnitAddTorus L → ℝ} (hx : Continuous x
   exact ((p.continuous.comp hx).pow 2).integral_pos_of_hasCompactSupport_nonneg_ne_zero
     (HasCompactSupport.of_compactSpace _) (fun u ↦ sq_nonneg _) (x := u) (pow_ne_zero 2 hu)
 
+/-- The powers of a `C¹` function on the torus are `C¹`. -/
 theorem IsC1.pow {φ : UnitAddTorus L → ℝ} (hφ : IsC1 φ) (j : ℕ) : IsC1 fun y ↦ φ y ^ j :=
   (IsC1.of_hasDerivAt (φ := fun y ↦ φ y ^ j)
     (φ' := fun l y ↦ j * φ y ^ (j - 1) * pderiv l φ y) (hφ.continuous.pow j)

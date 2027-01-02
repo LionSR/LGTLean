@@ -20,8 +20,6 @@ the domain of an extension of `A` to a larger Hilbert space, and `y` the project
 
 The gap of an operator on an invariant subspace is used in this form for the operator on the whole
 space (`ManyBody.IsCompactResolvent.gap_le_inner_of_symmetric`).
-
-This file mentions no gauge theory and belongs in QICLean.
 -/
 
 open scoped InnerProductSpace

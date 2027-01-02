@@ -30,8 +30,7 @@ The hypothesis holds if `𝓗` is the closed orthogonal sum of invariant subspac
 dimension (`LGT.exists_isSymmetrySectors_of_invariant`), and if a compact positive injective
 operator commutes with `𝒢` (`LGT.exists_isSymmetrySectors_of_compact`).
 
-The proof is Schur's lemma for two subspaces (`LGT.exists_partialIsometry`). The statements mention
-no gauge theory and belong in QICLean.
+The proof is Schur's lemma for two subspaces (`LGT.exists_partialIsometry`).
 -/
 
 open scoped InnerProductSpace lp

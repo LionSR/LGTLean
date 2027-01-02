@@ -21,8 +21,6 @@ is a nonnegative multiple of a constant that does not depend on `m` and `B`
 For `m ≠ 0` one eliminates the first block. The Schur complement is `-m⁻¹ J (m² + B† B)`. With the
 square root `Q` of `m² + B† B`, which has quaternion blocks, it is `-m⁻¹ Qᵀ J Q`, and the Pfaffian
 is `det Q ≥ 0` times a constant. The case `m = 0` follows by continuity.
-
-The file mentions no gauge theory and is to be moved to QICLean.
 -/
 
 open Matrix ComplexConjugate Filter Topology

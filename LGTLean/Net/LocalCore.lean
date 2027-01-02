@@ -28,8 +28,6 @@ matrix elements (`ManyBody.isFlowCommutator_diagonalFlow_iff`).
 **Boundary terms.** For a decaying potential the commutator of a local observable, evolved in the
 region `Λ`, with the terms that leave `Λ` tends to zero in the norm
 (`ManyBody.IsDecayingPotential.tendsto_boundary_commutator`).
-
-This file mentions no gauge theory and belongs in QICLean.
 -/
 
 open Filter MeasureTheory Topology LGT LGT.PeriodicAverage

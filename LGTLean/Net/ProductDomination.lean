@@ -23,8 +23,6 @@ elements.
 * `LGT.SpinClusters.sum_bernoulli_mul_inter` — a mean over independent elements of a function of the
   elements of a set `A`, as a sum over the subsets of `A` with the weight
   `LGT.Clusters.oddsWeight`.
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open Finset LGT.Ising

@@ -24,8 +24,6 @@ pointwise. The mean values of `d` are bounded, so that the weight outside `{d �
 `1/C` uniformly in `n`, and the convergence is in norm. Since `E₀ ‖z‖² ≤ ⟨z, H z⟩` for
 `z = y_n + t δ_x` and all complex `t`, the components of `H y_n - E₀ y_n` tend to zero.
 
-The statements mention no gauge theory; the file moves to QICLean with `LGT.FluxTail`.
-
 ## Main results
 
 * `LGT.FluxTail.exists_apply_eq_groundEnergy` — **the ground state exists**.

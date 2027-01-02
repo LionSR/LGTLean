@@ -27,9 +27,6 @@ makes bad chains more probable than any other one.
 
 The proof is that of `LGT.HomogeneousClusters.exists_deriv_radiusProb_ge`, with bad chains in place
 of open connections and free boundaries in place of wired ones.
-
-This file mentions no gauge theory. It moves to QICLean together with
-`LGTLean/Net/DecisionTree.lean`.
 -/
 
 open Finset LGT.DecisionTree LGT.RandomCluster

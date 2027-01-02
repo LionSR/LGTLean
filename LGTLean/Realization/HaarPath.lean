@@ -7,12 +7,23 @@ import LGTLean.Realization.HaarHolonomy
 import Mathlib.MeasureTheory.Integral.Prod
 
 /-!
-# The Haar law of an open or closed path
+# The holonomy of a path through a link that it uses once has Haar law
 
-A single occurrence of one link suffices for the holonomy to have Haar law.
-The averaging identity below allows arbitrary continuous tests, including
-products of traces of different powers, as needed in the glueball problem
-of `mission.yaml`.
+Setting: a lattice with a finite set `E` of links and a second-countable compact group `G`. The
+links carry independent variables `g_e ∈ G` with a left-invariant probability measure `μ`, which is
+the Haar measure. The holonomy of a path is the ordered product of `g_e` or `g_e⁻¹` along it.
+
+If some link occurs exactly once in the path, in either direction, then the holonomy has the law
+`μ`: `∫ f(hol(g)) ∏_e dμ(g_e) = ∫ f dμ` for every continuous `f : G → ℂ`. The path may be open or
+closed. The functions `f` may be, for example, products of traces of different powers of the
+holonomy.
+
+*Idea of the proof.* With the other variables fixed the holonomy is `A g_e^{±1} B`, and the Haar
+measure of a compact group is invariant under translations from both sides and under inversion.
+
+## Main results
+
+* `LGT.YangMills.continuous_holonomy`, `LGT.CompactGroup.integral_holonomy`
 -/
 
 open MeasureTheory
@@ -39,9 +50,9 @@ variable [Fintype E] [DecidableEq E] [CompactSpace G] [SecondCountableTopology G
   [MeasurableSpace G] [BorelSpace G] (μ : Measure G) [IsProbabilityMeasure μ]
   [μ.IsMulLeftInvariant]
 
-/-- Integrating any continuous test of the holonomy of a path that uses some
-link just once gives the single-group Haar integral. The traversed link may
-have either orientation. -/
+/-- **Haar law of a holonomy.** Let the link `e` occur exactly once in the path `p`, in either
+direction. Then the integral of `f(hol_p(g))` over all link variables is `∫ f dμ`, for every
+continuous `f : G → ℂ`. -/
 theorem integral_holonomy {x y : V} (p : Λ.Path x y) {e : E}
     (he : p.linkList.count e = 1) {f : G → ℂ} (hf : Continuous f) :
     ∫ g, f (p.holonomy g) ∂Measure.pi (fun _ : E ↦ μ) = ∫ h, f h ∂μ := by

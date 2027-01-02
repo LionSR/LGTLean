@@ -6,12 +6,29 @@ Authors: LGTLean contributors
 import LGTLean.Net.Winding.TranslationSpectrum
 
 /-!
-# Resolving both momenta of a twisted spin system
+# Eigenstates with prescribed momenta in two directions
 
-A trial vector which transforms by two translation characters gives
-a true eigenvector with the same two characters, provided the joint
-eigenspace is invariant. Distinct pairs are orthogonal. We use a
-nontrivial first character to exclude the simple ground state.
+Let `H` be a Hamiltonian on `ℓ²(Ω)`, `Ω` a finite set of spin configurations, with simple ground
+state `ψ` and energy `E` (`LGT.Winding.IsFlipHamiltonian`). Let `H` commute with two translations
+`T` and `S` that leave `ψ` invariant, in the sense that it preserves their eigenspaces
+(`PreservesMomenta`), and let `T^L` be the global spin flip `U`. A function `f` with
+`f ∘ T = z f`, `f ∘ S = w f`, `z ≠ 1`, `z^L = 1`, `f ψ ≠ 0` and `b flipForm ψ τ f ≤ u ‖f ψ‖²`
+gives a normalized eigenvector of `H` with the same eigenvalues `z`, `w` under the translations,
+invariant under `U`, and with energy in `(E, E + u]`.
+
+Eigenvectors with different pairs `(z, w)` are orthogonal. `HasMomentumStates H U T S E C u`
+expresses that there are at least `C` orthonormal eigenvectors of this kind with distinct pairs
+`(z, w)`, `z ≠ 1`. We show that it suffices to give one eigenvector for each element of a set of
+at least `C` pairs of arguments.
+
+## Main definitions
+
+* `LGT.Winding.PreservesMomenta`, `LGT.Winding.HasMomentumStates`.
+
+## Main results
+
+* `LGT.Winding.IsFlipHamiltonian.exists_joint_state`: an eigenvector for a given pair of momenta.
+* `LGT.Winding.hasMomentumStates_of_args`: many eigenvectors from distinct pairs of arguments.
 -/
 
 open Finset AddChar
@@ -26,14 +43,15 @@ variable {Ω ι : Type*} [Fintype Ω] [Fintype ι]
   {H : Module.End ℂ (EuclideanSpace ℂ Ω)} {T S : Equiv.Perm Ω} {b E u : ℝ}
   {L N : ℕ} [NeZero N]
 
-/-- The Hamiltonian preserves the translation eigenspaces. -/
+/-- The operator `H` maps every eigenspace `{v : v ∘ T = z v}` of the translation `T` into itself.
+-/
 def PreservesMomenta (H : Module.End ℂ (EuclideanSpace ℂ Ω)) (T : Equiv.Perm Ω) : Prop :=
   ∀ (z : ℂ) (v : EuclideanSpace ℂ Ω), (∀ x, v (T x) = z * v x) →
     ∀ x, H v (T x) = z * H v x
 
-/-- At least `C` orthonormal even eigenstates strictly above `E`, with
-energy increment at most `u`. All pairs of momenta are distinct and
-the first momentum is nontrivial. -/
+/-- There are at least `C` orthonormal eigenvectors of `H`, invariant under the global flip `U`,
+with energies in `(E, E + u]`, which are eigenvectors of the translations `T` and `S` with
+distinct pairs of eigenvalues `(z, w)` and `z ≠ 1`. -/
 def HasMomentumStates (H : Module.End ℂ (EuclideanSpace ℂ Ω)) (U : Ω → Ω)
     (T S : Equiv.Perm Ω) (E C u : ℝ) : Prop :=
   ∃ (m : ℕ) (v : Fin m → EuclideanSpace ℂ Ω) (e : Fin m → ℝ) (z w : Fin m → ℂ),
@@ -42,6 +60,9 @@ def HasMomentumStates (H : Module.End ℂ (EuclideanSpace ℂ Ω)) (U : Ω → �
       H (v i) = (e i : ℂ) • v i ∧ z i ≠ 1 ∧
       (∀ x, v i (T x) = z i * v i x) ∧ ∀ x, v i (S x) = w i * v i x
 
+/-- Let `z ≠ 1`, `z^L = 1`, and let `f` have the eigenvalues `z` under `T` and `w` under `S`, with
+`f ψ ≠ 0` and `b flipForm ψ τ f ≤ u ‖f ψ‖²`. Then `H` has a normalized eigenvector with the same
+eigenvalues, invariant under `U`, with energy in `(E, E + u]`. -/
 theorem IsFlipHamiltonian.exists_joint_state
     (A : IsFlipHamiltonian H ψ U τ b E)
     (hT : ∀ x, ψ (T x) = ψ x) (hS : ∀ x, ψ (S x) = ψ x)
@@ -55,16 +76,18 @@ theorem IsFlipHamiltonian.exists_joint_state
       H v = (e : ℂ) • v ∧ (∀ x, v (T x) = z * v x) ∧ ∀ x, v (S x) = w * v x := by
   let V := translationSpace T z ⊓ translationSpace S w
   have inv : ∀ y ∈ V, H y ∈ V := fun y hy ↦ ⟨hHT z y hy.1, hHS w y hy.2⟩
-  have hx : trial ψ f ∈ V := ⟨fun x ↦ by simp [hf,hT,mul_assoc],
-    fun x ↦ by simp [hg,hS,mul_assoc]⟩
-  obtain ⟨v,e,hv,hv',hel,heu,heig⟩ := A.exists_state_in hT hz V inv inf_le_left hx hn he
+  have hx : trial ψ f ∈ V := ⟨fun x ↦ by simp [hf, hT, mul_assoc],
+    fun x ↦ by simp [hg, hS, mul_assoc]⟩
+  obtain ⟨v, e, hv, hv', hel, heu, heig⟩ := A.exists_state_in hT hz V inv inf_le_left hx hn he
   have hvT := (translationSpace_mem.mp hv'.1)
-  refine ⟨v,e,hv,?_,hel,heu,heig,hvT,hv'.2⟩
+  refine ⟨v, e, hv, ?_, hel, heu, heig, hvT, hv'.2⟩
   intro x
-  rw [← ht,perm_iterate hvT,hzL,one_mul]
+  rw [← ht, perm_iterate hvT, hzL, one_mul]
 
-/-- A set of distinct pairs of principal arguments with a normalized
-eigenvector at each pair gives the full count, with no projection loss. -/
+/-- Let `D` be a set of at least `C` pairs of real numbers, each the pair of arguments of unit
+complex numbers `z ≠ 1` and `w` for which `H` has a normalized eigenvector with these eigenvalues
+under `T` and `S`, invariant under `U`, with energy in `(E, E + u]`. Then
+`HasMomentumStates H U T S E C u`. -/
 theorem hasMomentumStates_of_args (D : Finset (ℝ × ℝ)) {C : ℝ} (hc : C ≤ #D)
     (h : ∀ a ∈ D, ∃ (v : EuclideanSpace ℂ Ω) (e : ℝ) (z w : ℂ),
       a = (z.arg, w.arg) ∧ ‖z‖ = 1 ∧ ‖w‖ = 1 ∧ ‖v‖ = 1 ∧
@@ -75,12 +98,12 @@ theorem hasMomentumStates_of_args (D : Finset (ℝ × ℝ)) {C : ℝ} (hc : C �
   choose v e z w he hz hw hv hspec using fun i ↦ h (a i) (a i).property
   have hi : Function.Injective (fun i ↦ (z i, w i)) := by
     intro i j hij
-    obtain ⟨h₁,h₂⟩ := Prod.mk.inj hij
+    obtain ⟨h₁, h₂⟩ := Prod.mk.inj hij
     apply D.equivFin.symm.injective
     apply Subtype.ext
     change (a i).val = (a j).val
     rw [he i, he j, h₁, h₂]
-  refine ⟨#D,v,e,z,w,hc,⟨hv,?_⟩,hi,hspec⟩
+  refine ⟨#D, v, e, z, w, hc, ⟨hv, ?_⟩, hi, hspec⟩
   intro i j hij
   have hT (i) := (hspec i).2.2.2.2.2.1
   have hS (i) := (hspec i).2.2.2.2.2.2

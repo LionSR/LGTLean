@@ -23,8 +23,6 @@ most the product of `w` over `U` and of `1 - p e + p e * u e * h (other end) e` 
 
 The edge `f` through which a vertex is reached is not counted again. So the bound also applies to
 edges that are open with a probability near one, if these form paths.
-
-The statements mention no gauge theory; the file moves to QICLean.
 -/
 
 open Finset LGT.SpinClusters

@@ -56,12 +56,12 @@ The result applies to the exact physical matrix in the infinite lattice.
 There is no requirement that its roots vary without crossings. -/
 theorem IsGlueballEdgeThree.diagonal (h : IsGlueballEdgeThree a β g δ η σ M E) :
     ∃ F, IsDiagonalThree a β (E 0) δ η M F := by
-  obtain ⟨N,hN,hs,hdiff,hcomp⟩ := h.representative
+  obtain ⟨N, hN, hs, hdiff, hcomp⟩ := h.representative
   let F (j : PairMode) (t : ℝ) := energy D (diagonalCoefficients N t) j
   have hd := h.dispersion.dim
   have hn : 2 ≤ Fintype.card (Fin D) := by simpa
   have hq : Nonempty (ArrowPair (Fin D)) :=
-    ⟨(⟨(⟨0, by omega⟩, ⟨1, by omega⟩), Fin.mk_lt_mk.mpr zero_lt_one⟩,false)⟩
+    ⟨(⟨(⟨0, by omega⟩, ⟨1, by omega⟩), Fin.mk_lt_mk.mpr zero_lt_one⟩, false)⟩
   refine ⟨F, hd, h.weak, h.dispersion.nonneg, h.small, fun t ↦ ?_,
     analytic_diagonal_energy hN, periodic_diagonal_energy hN,
     fun j hj t ↦ ?_, fun j hj x y ↦ ?_, ?_, ?_⟩
@@ -79,7 +79,7 @@ theorem IsGlueballEdgeThree.diagonal (h : IsGlueballEdgeThree a β g δ η σ M 
     rw [← diagonalModelThree_sub]
     exact le_trans (le_of_eq (congrArg abs (by ring))) hh
   · simp [F, energy, hs.odd_rest hN]
-  · obtain ⟨hy,hz⟩ := hs.even_corner hN
+  · obtain ⟨hy, hz⟩ := hs.even_corner hN
     simp [F, energy, hy, hz]
 
 end LGT.YangMills

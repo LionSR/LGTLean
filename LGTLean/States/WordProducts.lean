@@ -6,13 +6,17 @@ Authors: LGTLean contributors
 import TNLean.MPS.Tensor.Defs
 
 /-!
-# Words of matrices as ordered products
+# Coefficients of matrix product vectors as traces of products
 
-The evaluation of a word of matrices is the product of the list of its letters, and a coefficient
-of a matrix product vector is the trace of such a product. Both statements belong next to
-`Kraus.evalWord` in QICLean and `MPSTensor.mpv` in TNLean.
+For a finite family of square matrices `A_p`, `p ∈ P`, TNLean defines the value of a word
+`p_1 … p_k` recursively (`Kraus.evalWord`), and the matrix product vector of length `N` by its
+coefficients (`MPTensor.mpv`). This file writes them with Mathlib's product of a list: the value
+of a word is `A_{p_1} ⋯ A_{p_k}`, and the coefficient of `σ : {1, …, N} → P` is
+`tr(A_{σ_1} ⋯ A_{σ_N})`.
 
-* `LGT.MPS.evalWord_eq_prod`, `LGT.MPS.mpv_eq_trace_prod`.
+## Main results
+
+* `LGT.MPS.evalWord_eq_prod`, `LGT.MPS.mpv_eq_trace_prod`
 -/
 
 namespace LGT

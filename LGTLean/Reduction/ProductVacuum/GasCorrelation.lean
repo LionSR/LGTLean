@@ -28,8 +28,6 @@ The smallness condition is `Σ_{J ∋ e} u(J) |J| e^{(a + κ) |J|} ≤ e^{-2a}/2
 *Proof.* `Z(S)/Z(S \ {e}) = 1 + Σ_{J ∋ e} w(J) Z(S \ J)/Z(S \ {e})`, where the last factor is a
 product of ratios for smaller sets of sites. This gives the first statement by induction on the
 number of sites. No logarithm of the partition function and no series is used.
-
-This file mentions no gauge theory and no quantum mechanics; it belongs in QICLean.
 -/
 
 open Finset

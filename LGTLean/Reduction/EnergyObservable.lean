@@ -19,8 +19,6 @@ the `A'_X` relative to the energy decay exponentially in `|X|`
 For a bounded observable `A` on `X₀` there is also the bound `‖U A - A U‖ ≤ s |X₀| ‖A‖`
 (`LGT.PatternGap.IsNearlyLocal`). It needs neither a bound relative to the energy nor that `A` is
 in one of the given spaces.
-
-The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open ManyBody LGT.FluxTail LGT.ProductVacuum Filter Topology NormedSpace

@@ -9,8 +9,9 @@ import Mathlib.Algebra.BigOperators.Pi
 /-!
 # The hypercubic torus is connected
 
-Any two vertices of the periodic lattice `(ℤ_L)^d` are joined by a path: go along the directions
-one after the other.
+The lattice `LGT.hypercubicTorus L d` has the vertices `(ℤ_L)^d` and the links `(x, μ)` from `x` to
+`x + e_μ`. For `L ≥ 1` any two vertices `x`, `y` are joined by a path: for each direction `μ` in
+turn it makes `(y_μ - x_μ) mod L` steps in the positive direction `μ`.
 
 ## Main results
 
@@ -21,7 +22,7 @@ namespace LGT
 
 variable {L d : ℕ}
 
-/-- **The hypercubic torus is connected.** -/
+/-- **The hypercubic torus is connected**: for `L ≥ 1` any two vertices are joined by a path. -/
 theorem hypercubicTorus_connected [NeZero L] (x y : Fin d → ZMod L) :
     Nonempty ((hypercubicTorus L d).Path x y) := by
   -- Steps along one direction.

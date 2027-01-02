@@ -28,8 +28,6 @@ energy less than `(E₀ + κ) ‖·‖²`, and `⟨w₁, (H - E₀ - κ) w₂⟩
 definite on the span of their restrictions to a large finite set, against the condition on pairs
 (`LGT.FluxTail.le_re_inner_of_pairs`). This is applied to `ψ` and a function orthogonal to it.
 
-The statements mention no gauge theory; the file moves to QICLean with `LGT.FluxTail`.
-
 ## Main results
 
 * `LGT.FluxTail.exists_groundState_of_pairs` — **a unique ground state with a gap**.

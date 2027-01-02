@@ -77,8 +77,8 @@ variable (C : RepBasis.Coupling (d := fun k : ℕ ↦ Fin (k + 1)) (irrep D) D) 
 /-- **The couplings of the Kogut–Susskind Hamiltonian of `SU(2)`** without mass and hopping terms:
 the electric energy `(g²/2) j(j+1)` on every link and `β` for both orientations of every plaquette.
 The coupling `C` of the links is that of all spins (`LGT.SU2Irreps.normCoupling`) or the one cut off
-at `j ≤ N/2` (`LGT.SU2Irreps.truncatedCoupling`). Source: arXiv:1503.02312v2, `eq:KS_Ham`, with
-`β = -1/(2g²)`. -/
+at `j ≤ N/2` (`LGT.SU2Lattice.Untruncated.truncatedCoupling`). Source: arXiv:1503.02312v2,
+`eq:KS_Ham`, with `β = -1/(2g²)`. -/
 def gaugeCouplings :
     (GaugeSystem.tensor Λ (fun _ : E ↦ C.gaugeLink) matter).KogutSusskind (P ⊕ P) Empty where
   electric _ := RepBasis.electric (casimir (g2 : ℂ))

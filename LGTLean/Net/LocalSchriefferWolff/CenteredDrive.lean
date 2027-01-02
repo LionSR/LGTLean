@@ -55,8 +55,6 @@ for the period `N τ` gives the symmetry. The number of steps is there of the or
 `(λ₀ / λ) / (1 + ln (λ₀ / λ))³` with `λ₀` proportional to `1 / ((N + 3) (N + 4) τ)`, and here of
 the order of `1 / (N τ λ)`, without the logarithm.
 
-This file mentions no gauge theory and belongs in QICLean.
-
 ## Main definitions
 
 * `ManyBody.PeriodicDrive.centeredSplitting` — time average and primitive of mean zero.

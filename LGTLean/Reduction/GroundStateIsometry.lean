@@ -13,8 +13,6 @@ a bounded map from `ℓ²(X)` to `ℓ²(X')` with `H' J = J H` that is isometric
 maps it onto a subspace `K'`. Then a ground state of `H` with a gap on `K` is mapped to one of `H'`
 with the same gap on `K'` (`LGT.FluxTail.IsGappedGroundStateOn.map_isometry`). In
 `LGTLean/Reduction/GroundStateTransform.lean` the two spaces are the same.
-
-The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open ManyBody

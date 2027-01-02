@@ -6,15 +6,23 @@ Authors: LGTLean contributors
 import LGTLean.Net.PolynomialCertificate.Radix
 
 /-!
-# Parallel comparison of natural coefficients with a guard bit
+# Comparing many numbers by one bitwise operation
 
-Pack each coefficient in a slot with one extra bit. Add the mask
-of all high bits to the larger candidate and subtract the other
-packed integer. Each guard prevents borrowing from the next slot.
-A single bitwise intersection tests every comparison at once.
+Let `f i, g i < 2^h`, `i < n`. Store them in two natural numbers with `h + 1` bits for each, so
+that the highest bit of each group, called the guard bit, is zero. Adding `2^h` to every group of
+the first number and subtracting the second gives the groups `f i + 2^h - g i`. There is no borrow
+between groups, and the guard bit of group `i` is one exactly when `g i ≤ f i`. One bitwise
+conjunction with the number `mask h n`, which consists of all guard bits, therefore tests
+`g i ≤ f i` for all `i`.
 
-Move the calculation to QICLean once the coefficient certificate
-interface has been tested on the vertex inequalities.
+## Main definitions
+
+* `ManyBody.PolynomialCertificate.mask`: the number consisting of all guard bits.
+* `ManyBody.PolynomialCertificate.guards`: the test.
+
+## Main results
+
+* `ManyBody.PolynomialCertificate.guards_le`: if the test succeeds, `g i ≤ f i` for all `i < n`.
 -/
 
 open Finset
@@ -23,29 +31,33 @@ noncomputable section
 
 namespace ManyBody.PolynomialCertificate
 
-/-- One guard in each group of `h+1` bits. -/
+/-- The natural number with the highest bit of each of `n` groups of `h + 1` bits set. -/
 def mask (h n : ℕ) :=
   let q := 2 ^ (h + 1)
   2 ^ h * ((q ^ n - 1) / (q - 1))
 
-/-- Test all slots from the two unsigned integers. -/
+/-- The test whether all guard bits of `p + mask h n - m` are set. -/
 def guards (h n p m : ℕ) : Bool :=
   let b := mask h n
   ((p + b - m) &&& b) == b
 
 variable {h n i : ℕ} {f g : ℕ → ℕ}
 
+/-- The number `mask h n` has the base-`2^(h+1)` digits `2^h`. -/
 theorem mask_eq_pack (h n : ℕ) :
     mask h n = pack (2 ^ (h + 1)) n (fun _ ↦ 2 ^ h) := by
   have hq : 1 < (2 : ℕ) ^ (h + 1) := Nat.one_lt_two_pow (by omega)
   simp only [mask, pack, ← mul_sum]
   rw [Nat.div_eq_of_eq_mul_left (Nat.sub_pos_of_lt hq) (geom_sum_mul_of_one_le hq.le n).symm]
 
+/-- The highest bit of the `i`th group is that of the `i`th digit. -/
 theorem pack_testBit (hf : ∀ i < n, f i < 2 ^ (h + 1)) (hi : i < n) :
     (pack (2 ^ (h + 1)) n f).testBit (h + (h + 1) * i) = (f i).testBit h := by
   rw [Nat.testBit_add, pow_mul, ← pack_digit hf hi, Nat.testBit_mod_two_pow]
   simp
 
+/-- If `f i, g i < 2^h` for `i < n` and the test succeeds for the packed numbers, then `g i ≤ f i`
+for all `i < n`. -/
 theorem guards_le (hf : ∀ i < n, f i < 2 ^ h) (hg : ∀ i < n, g i < 2 ^ h)
     (ht : guards h n (pack (2 ^ (h + 1)) n f) (pack (2 ^ (h + 1)) n g) = true)
     (hi : i < n) : g i ≤ f i := by

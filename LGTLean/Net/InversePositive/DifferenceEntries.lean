@@ -6,13 +6,21 @@ Authors: LGTLean contributors
 import LGTLean.Net.InversePositive.DifferenceSigns
 
 /-!
-# How the first three diagonals transform under differencing
+# Entries near the diagonal of the action on differences
 
-At a boundary there is no ghost entry. The same inequalities follow
-from the half-chain sums, including the last available edge.
+Let `A` be a matrix on `n + 1` sites and `derivative A` the `n × n` matrix of its action on the
+differences `x (i+1) - x i`. The file computes or bounds the entries of `derivative A` at distance
+at most two from the diagonal by entries of `A`. The formulas for differences of two neighbouring
+entries hold for every `A`. For a five-diagonal Z-matrix (`FiveZ`), with row sums one where entries
+below the diagonal are concerned, an entry at distance two is an entry of `A` at distance two, and
+the off-diagonal entries are bounded by differences of two entries of `A` in the same column. The
+rows at the ends need no separate treatment.
 
-Move this matrix result to QICLean once the interface for products
-of nonsymmetric factors has settled.
+## Main results
+
+* `ManyBody.InversePositive.derivative_adjacent`.
+* `ManyBody.InversePositive.FiveZ.right_bound`, `ManyBody.InversePositive.FiveZ.left_bound`.
+* `ManyBody.InversePositive.FiveZ.right_outer`, `ManyBody.InversePositive.FiveZ.left_outer`.
 -/
 
 open Matrix Finset
@@ -24,6 +32,8 @@ namespace ManyBody.InversePositive
 variable {n : ℕ} {A B : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ}
   {x : Fin (n + 1) → ℝ} {y : Fin n → ℝ} {r : ℝ}
 
+/-- The difference of a diagonal entry of `derivative A` and its neighbour in the same row is a
+difference of two entries of `A` in one column. Here `j = i + 1`. -/
 theorem derivative_adjacent (A : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ)
     (i j : Fin n) (h : i.val + 1 = j.val) :
     derivative A i i - derivative A i j = A i.succ i.succ - A i.castSucc i.succ ∧
@@ -43,6 +53,7 @@ theorem derivative_adjacent (A : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ)
       delta_apply, neg_sub]
     rfl
 
+/-- For `i < j`, the entry `(i, j)` of `derivative A` is at most `A (i+1) (j+1) - A i (j+1)`. -/
 theorem FiveZ.right_bound (h : FiveZ A) (i j : Fin n) (hij : i < j) :
     derivative A i j ≤ A i.succ j.succ - A i.castSucc j.succ := by
   rw [derivative_right, ← add_sum_erase _ _ (mem_univ j.succ), ite_eq_left (by simp)]
@@ -54,6 +65,8 @@ theorem FiveZ.right_bound (h : FiveZ A) (i j : Fin n) (hij : i < j) :
     exact h.off _ _ (fun e ↦ by have := congrArg Fin.val e; simp at this; omega)
   · exact le_rfl
 
+/-- If the row sums are one and `j < i`, the entry `(i, j)` of `derivative A` is at most
+`A i j - A (i+1) j`. -/
 theorem FiveZ.left_bound (h : FiveZ A) (h₁ : A *ᵥ 1 = 1) (i j : Fin n) (hij : j < i) :
     derivative A i j ≤ A i.castSucc j.castSucc - A i.succ j.castSucc := by
   rw [derivative_left h₁, ← add_sum_erase _ _ (mem_univ j.castSucc), ite_eq_left (by simp)]
@@ -65,6 +78,7 @@ theorem FiveZ.left_bound (h : FiveZ A) (h₁ : A *ᵥ 1 = 1) (i j : Fin n) (hij 
     exact h.off _ _ (fun e ↦ by have := congrArg Fin.val e; simp at this; omega)
   · exact le_rfl
 
+/-- Above the diagonal, the entry `(i, i+2)` of `derivative A` is `A (i+1) (i+3)`. -/
 theorem FiveZ.right_outer (h : FiveZ A) (i j : Fin n) (hij : i.val + 2 = j.val) :
     derivative A i j = A i.succ j.succ := by
   rw [derivative_right, sum_eq_single j.succ]
@@ -76,6 +90,7 @@ theorem FiveZ.right_outer (h : FiveZ A) (i j : Fin n) (hij : i.val + 2 = j.val) 
     · rfl
   · simp
 
+/-- If the row sums are one, the entry `(j+2, j)` of `derivative A` is `A (j+2) j`. -/
 theorem FiveZ.left_outer (h : FiveZ A) (h₁ : A *ᵥ 1 = 1) (i j : Fin n) (hij : j.val + 2 = i.val) :
     derivative A i j = A i.castSucc j.castSucc := by
   rw [derivative_left h₁, sum_eq_single j.castSucc]

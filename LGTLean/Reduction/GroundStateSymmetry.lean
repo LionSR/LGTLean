@@ -18,8 +18,6 @@ orthogonal. In steps, this gives **the symmetry of the ground state at weak coup
 sites**: if `W` fixes the product state, it fixes the ground state
 (`LGT.LocalCutoff.exists_isGappedGroundState_of_isWeakCoupling_symm`). For a gauge theory the
 isometries `W` are the gauge transformations, and the ground state satisfies the Gauss law.
-
-The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open Filter ManyBody LGT.ProductVacuum

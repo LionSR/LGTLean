@@ -25,8 +25,6 @@ operator of the seam is that of the other bonds.
 The cells and the bonds are allowed to be different. An open chain is the case in which the operator
 of the seam is a product of an operator of the first and one of the last cell.
 
-This file mentions no gauge theory; it belongs in QICLean.
-
 Source for the use of the construction: Zohar, Wahl, Burrello and Cirac, arXiv:1607.08115,
 `SU2PEPS.tex`, `transfer` and `contract-transfer`, lines 1227–1250, where the rows of a cylinder are
 contracted.

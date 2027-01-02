@@ -8,12 +8,37 @@ import LGTLean.Net.Visibility.Dilation.Square
 import LGTLean.Net.Visibility.Pairs
 
 /-!
-# Depth versus success probability for an arbitrary target sector
+# Lower bounds on the depth of protocols that prepare ground states
 
-Both lower bounds are uniform over separable inputs, arbitrary
-nontrivial finite groups and every subspace of the ground sector.
-The gates can be nonadaptive quantum channels with unrestricted
-local work spaces.
+The links of the `L × L` torus `LGT.squareTorus L` are the horizontal ones `((x, y), false)` from
+`(x, y)` to `(x + 1, y)` and the vertical ones `((x, y), true)` from `(x, y)` to `(x, y + 1)`,
+`x, y : ZMod L`. The ground space of the quantum double of a finite group `G`
+(`LGT.GroupElement.doubleCode`) consists of the functions of the configurations `links → G` that are
+gauge invariant and vanish unless the product around every plaquette is `1`.
+
+`Achieves Γ X Y F d` (`ManyBody.Visibility.Dilation.Achieves`) says that a protocol of depth at most
+`d`, a circuit of trace-preserving maps on the cells of `Γ` without feedforward and with arbitrary
+auxiliary registers, turns some mixture of product states into a state of weight at least `F` in the
+subspace `Y`.
+
+Let `G` be a nontrivial finite group and `W` a subspace of the ground space. If the weight `F` is
+reached in depth `d`, then
+
+* `(L - a ^ d) ^ 2 ≤ L ^ 2 (1 - F)` if every gate acts on at most `a` links,
+* `(L - (2 t d + 1)) ^ 2 ≤ L ^ 2 (1 - F)` if every gate acts on a set of diameter at most `t`,
+
+where negative differences are replaced by `0` (`ManyBody.Visibility.Dilation.Constraint`). For
+`F = 1` and gates on pairs at distance at most `t` this gives `⌈log₂ L⌉ ≤ d` and `L ≤ 2 t d + 1`.
+
+The proof counts the crosses, the sets of the links that start in the column or the row of a vertex,
+that are disjoint from a light cone. The ground states can be recovered from each of the `L²`
+crosses.
+
+## Main results
+
+* `LGT.QuantumDouble.Cross.arity`, `LGT.QuantumDouble.Cross.radius`: the two inequalities.
+* `LGT.QuantumDouble.Cross.both`: both for two-site gates of range `t`.
+* `LGT.QuantumDouble.Cross.exact_lower`: the case `F = 1`.
 -/
 
 open Finset Matrix ManyBody ManyBody.Reversible LGT.GroupElement LGT.AbelianDuality
@@ -45,20 +70,29 @@ private theorem translate (hw : W ≤ 𝓦) (hf : Achieves Γ 𝕏 W F d)
   simpa only [sub_zero] using
     hf.square (rank L G) hw (by simp [sq]) hc le_rfl he
 
+/-- If every gate acts on at most `a` links, and gates of cost zero on at most one, and a
+protocol of depth `d` reaches the weight `F` in a subspace of the ground space, then
+`(L - a ^ d) ^ 2 ≤ L ^ 2 (1 - F)`. -/
 theorem arity (h : Fan Γ a) (hw : W ≤ 𝓦) (hf : Achieves Γ 𝕏 W F d) :
     Constraint L (a ^ d) F :=
   translate hw hf (size_coverage h (SquareTorus.sq_sub_le_card ..) fun _ hs ↦ missed_card hs)
 
+/-- If every gate acts on a set of diameter at most `t`, and zero for gates of cost zero, and a
+protocol of depth `d` reaches the weight `F` in a subspace of the ground space, then
+`(L - (2 t d + 1)) ^ 2 ≤ L ^ 2 (1 - F)`. -/
 theorem radius (h : RangeBound Γ (linkGeometry L) t) (hw : W ≤ 𝓦)
     (hf : Achieves Γ 𝕏 W F d) : Constraint L (2 * (t * d) + 1) F :=
   translate hw hf (range_coverage h (SquareTorus.sq_sub_le_card ..) fun i _ hs ↦ missed_ball i hs)
 
-/-- Joint bounds for the binary geometry. -/
+/-- For gates on pairs of links at distance at most `t`, the weight `F` reached in depth `d` in a
+subspace of the ground space satisfies `(L - 2 ^ d) ^ 2 ≤ L ^ 2 (1 - F)` and
+`(L - (2 t d + 1)) ^ 2 ≤ L ^ 2 (1 - F)`. -/
 theorem both (hw : W ≤ 𝓦) (hf : Achieves (couplings (near t)) 𝕏 W F d) :
     Constraint L (2 ^ d) F ∧ Constraint L (2 * (t * d) + 1) F :=
   ⟨arity (fan_couplings _) hw hf, radius (range_couplings fun _ _ h ↦ h) hw hf⟩
 
-/-- Exact preparation forces both cones to span a full coordinate. -/
+/-- If a protocol of depth `d` with gates on pairs of links at distance at most `t` reaches
+weight `1` in a subspace of the ground space, then `⌈log₂ L⌉ ≤ d` and `L ≤ 2 t d + 1`. -/
 theorem exact_lower (hw : W ≤ 𝓦) (hf : Achieves (couplings (near t)) 𝕏 W 1 d) :
     Nat.clog 2 L ≤ d ∧ L ≤ 2 * (t * d) + 1 := by
   obtain ⟨ha, hr⟩ := both hw hf

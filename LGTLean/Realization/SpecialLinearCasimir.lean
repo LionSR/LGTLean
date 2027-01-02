@@ -44,9 +44,6 @@ least `|A| (N - |A|) ≥ N - 1` and `N Σ_i r_i² = Σ_{i<j} (r_i - r_j)² ≥ N
 For `gl_N` with integers `r_i`, of which `k ≥ 1` do not vanish, `Σ_i r_i² ≥ k` and
 `Σ_{i<j} (r_i - r_j) ≥ k (N - k)`, and `k + k (N - k) - N = (k - 1)(N - k) ≥ 0`.
 
-The file mentions no gauge theory and belongs in QICLean, with the representation theory of
-`QICLean/Representation/`.
-
 ## Main definitions
 
 * `LGT.SpecialLinear.IsUnits` — operators with the commutation relations of the matrix units.

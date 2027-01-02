@@ -8,20 +8,31 @@ import LGTLean.Net.OneScale
 import LGTLean.Net.ShellScales
 
 /-!
-# The toric code in two fields: the influence of the boundary at one scale
+# The influence of the boundary of a box on a cell in its middle
 
-The classical model of `LGTLean/Examples/Z2Square/ClassicalModel.lean` with the time step
-`1/(m + 1)`, in a box with `r` blocks to each side of the corner of a plaquette or a link; a block
-has the side one in space and `m + 1` steps in time. This is Lemma 17 of section 4.5 of
-`docs/conjectures/z2_phase_diagram.md`.
+The partition function of the toric code in two fields,
+`H = κ Σ_e (1 - X_e) - b Σ_p W_p - J Σ_v A_v - s Σ_e Z_e` with `b = -2β > 0`, is the limit `m → ∞`
+of that of a classical model of spins `±1` on the links of a cubic lattice in space and time, with
+the time step `1/(m + 1)` and couplings of plaquettes and of single links; see
+`LGTLean/Examples/Z2Square/ClassicalModel.lean`. Consider it in a box whose middle has `r` blocks
+on each side, where a block has the side one in space and `m + 1` steps in time. The boundary
+links are either free or fixed to `+1`. For a plaquette or a link with its corner in the middle
+let the oscillation be the change of its mean between the two boundary conditions, with its own
+coupling removed (`LGT.SpinClusters.oscillation`).
 
-* `LGT.Z2.oscillation_le`: for every time step with the finite criterion of the pure gauge theory
-  (`LGT.Z2.IsGoodStep`), for all `r ≥ 1` and all couplings `s ≥ 0` of the second field, the mean of
-  the plaquette or the link, without its own coupling, changes between free links and fixed links in
-  the boundary by at most
-  `3 (2r+1)³ s + (1 + e^{2J}) (2r+1)² e^{-2Jr} + 8 e^{-cr}`, `c = log 2 / (M + R + 2)`.
-* `LGT.Z2.exists_oscillation_le_pow`: so it is at most `C (s r³ + r³ e^{-c' r})`, where `C` and
-  `c' > 0` do not depend on `m`, `r` and `s`. It is small for a large `r` and then a small `s`.
+Suppose that the correlations of the dual model of the plaquettes decay, in the sense that the
+finite criterion holds at this time step for a space-time box with sides `M + 1` and `R + 1`
+(`LGT.Z2.IsGoodStep`). Then for all `r ≥ 1` and `s ≥ 0` the oscillation is at most
+
+`3 (2r+1)³ s + (1 + e^{2J}) (2r+1)² e^{-2Jr} + 8 e^{-cr}`, `c = log 2 / (M + R + 2)`.
+
+For `J > 0` it is therefore at most `C (s r³ + r³ e^{-c' r})` with `C` and `c' > 0` independent of
+`κ`, `m`, `r` and `s`: it is small if `r` is large and `s` is small depending on `r`. This is
+Lemma 17 of section 4.5 of `docs/conjectures/z2_phase_diagram.md`.
+
+## Main results
+
+* `LGT.Z2.oscillation_le`, `LGT.Z2.exists_oscillation_le_pow`: the two bounds.
 -/
 
 open Finset Filter LGT.Ising LGT.SpinClusters LGT.CubicCells
@@ -39,7 +50,8 @@ open GroupElement
 /-- The sides of the box with `r` blocks to each side of its middle. -/
 def scaleSides (r m : ℕ) (j : Fin 3) : ℕ := 2 * (blockSide 2 (m + 1) j * r)
 
-/-- The error of the inner links in units of the box. -/
+/-- The contribution of the couplings of single links to the oscillation is at most
+`3 (2r+1)³ s + (1 + e^{2J}) (2r+1)² e^{-2Jr}`, uniformly in the time step. -/
 theorem linkError_le {J s : ℝ} (hJ : 0 ≤ J) (hs : 0 ≤ s) {r : ℕ} (hr : 0 < r) (m : ℕ) :
     linkError (scaleSides r m) ((m + 1) * r) (Real.tanh (1 / ((m : ℝ) + 1) * s))
       (Real.exp (-(2 * (1 / ((m : ℝ) + 1) * J)))) ≤
@@ -101,13 +113,16 @@ theorem linkError_le {J s : ℝ} (hJ : 0 ≤ J) (hs : 0 ≤ s) {r : ℕ} (hr : 0
           (Real.exp (-(2 * J * r)) + Real.exp (2 * J) * Real.exp (-(2 * J * r))) := by gcongr
       _ = _ := by ring
 
+/-- If the lower corner of a box is the origin, no cube is identified with the exterior. -/
 theorem collapse_zero {n : Fin 3 → ℕ} (q : Option (BoxCube n)) : collapse 0 n q = q := by
   rcases q with - | q
   · exact collapse_none fun ⟨_, h, _⟩ ↦ by simp at h
   · exact collapse_some fun j ↦ ⟨Nat.zero_le _, (q j).isLt⟩
 
-/-- **The influence of the boundary at one scale**, for every time step with the finite
-criterion. -/
+/-- Let the finite criterion hold at the time step `1/(m + 1)` for a box with sides `M + 1` and
+`R + 1` (`IsGoodStep`). For `r ≥ 1`, `s ≥ 0`, `J ≥ 0` the oscillation of a cell with its corner in
+the middle of the box with `r` blocks on each side is at most
+`3 (2r+1)³ s + (1 + e^{2J}) (2r+1)² e^{-2Jr} + 8 e^{-cr}`, `c = log 2 / (M + R + 2)`. -/
 theorem oscillation_le {κ β J : ℝ} (hκ : 0 ≤ κ) (hβ : β < 0) (hJ : 0 ≤ J) {M R m : ℕ}
     (hm : IsGoodStep κ β M R m) {r : ℕ} (hr : 0 < r) {s : ℝ} (hs : 0 ≤ s)
     (i : BoxPlaq (scaleSides r m) ⊕ BoxLink (scaleSides r m))
@@ -208,7 +223,10 @@ theorem oscillation_le {κ β J : ℝ} (hκ : 0 ≤ κ) (hβ : β < 0) (hJ : 0 �
   exact (mul_le_mul_of_nonneg_left (h3.trans ((half_pow_le M R (r - 1)).trans h4))
     zero_le_two).trans (by linarith)
 
-/-- **The influence of the boundary at one scale**, with constants that do not depend on `κ`. -/
+/-- Let `β < 0` and `J > 0`. There are `C` and `c > 0`, depending on `M`, `R` and `J` only, such
+that for all `κ ≥ 0`, all time steps with the finite criterion for the box `(M, R)`, and all
+`r ≥ 1`, `s ≥ 0`, the oscillation of a cell in the middle of the box is at most
+`C (s r³ + r³ e^{-cr})`. -/
 theorem exists_oscillation_le_pow {β J : ℝ} (hβ : β < 0) (hJ : 0 < J) (M R : ℕ) :
     ∃ C c : ℝ, 0 ≤ C ∧ 0 < c ∧ ∀ κ : ℝ, 0 ≤ κ → ∀ m : ℕ, IsGoodStep κ β M R m → ∀ r : ℕ, 0 < r →
       ∀ s : ℝ, 0 ≤ s → ∀ i : BoxPlaq (scaleSides r m) ⊕ BoxLink (scaleSides r m),

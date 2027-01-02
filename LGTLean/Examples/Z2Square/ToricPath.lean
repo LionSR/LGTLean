@@ -7,19 +7,25 @@ import LGTLean.Examples.Z2Square.ToricGeometry
 import LGTLean.Examples.Z2Square.InsertedTrace
 
 /-!
-# Local interactions on the straight path of the two-field toric code
+# The toric code in two fields as a sum of local terms along a straight path
 
-The sign convention is that of `LGT.Z2.fieldMatrix`, the negative of
-the Hamiltonian. For the path `(tκ, ts)`, assign each plaquette to the
-horizontal link leaving its lower left vertex and each star to the
-vertical link leaving its vertex. Each link also carries the field term
-`t (κ (1 - X) - s Z)`. The identity term retains the energy convention
-of `LGT.Z2.chargedMatrix_add_eq`.
+Let `M(κ, s)` be the matrix `LGT.Z2.fieldMatrix`, which is minus the Hamiltonian of the toric code
+in two fields `κ Σ_e (1 - X_e) - b Σ_p W_p - J Σ_v A_v - s Σ_e Z_e` on the link configurations of
+the `L × L` torus. We write the path `-M(tκ, ts)`, `0 ≤ t ≤ 1`, from the toric code without
+fields, as a sum `Σ_i h(t, i)` over the links `i`. The term of a link consists of
+`t (κ (1 - X_i) - s Z_i)` and, for the horizontal link from `v`, the plaquette at `v`, for the
+vertical link from `v`, the operator `A_v`. Then
 
-All supports are expressed in the algebra of link configurations.
-Their radius is measured in `LGT.AbelianDuality.torusDist` between link
-tails. Both norms and Lipschitz constants are uniform on the closed
-rectangle of field strengths and in the side of the torus.
+* `h(t, i)` is Hermitian and supported on the links whose starting points have distance at most
+  two from that of `i`;
+* `‖h(t, i)‖ ≤ B` and `‖h(t, i) - h(u, i)‖ ≤ B |t - u|`,
+
+with a constant `B` that depends on `b`, `J` and bounds `κ₀`, `s₀` of the fields, but not on `L`.
+These are the hypotheses on the terms in `LGT.IsTorusPath`.
+
+## Main results
+
+* `LGT.Z2.exists_uniform_fieldMatrix_path`: the decomposition.
 -/
 
 open Matrix Finset ManyBody
@@ -196,9 +202,11 @@ private theorem fieldMatrix_path_eq (b J κ s t : ℝ) :
   simp only [map_sub, map_add, map_smul, map_sum, h1]
   module
 
-/-- A uniformly bounded Lipschitz path of local interactions. The same
-constant works for all sides `L` and every endpoint in the closed rectangle.
-One may take `1 + |b| + |J| + 2 * |κ₀| + |s₀|`. -/
+/-- For all `b`, `J`, `κ₀`, `s₀` there is `B > 0` such that for all `L` and all fields
+`0 ≤ κ ≤ κ₀`, `0 ≤ s ≤ s₀` the matrices `-fieldMatrix` along the straight path `(tκ, ts)`,
+`0 ≤ t ≤ 1`, are sums over the links of Hermitian terms supported on balls of radius two, with
+norms at most `B` and Lipschitz constant `B` in `t`. One may take
+`B = 1 + |b| + |J| + 2|κ₀| + |s₀|`. -/
 theorem exists_uniform_fieldMatrix_path (b J κ₀ s₀ : ℝ) :
     ∃ B > (0 : ℝ), ∀ (L : ℕ) [NeZero L], ∀ κ ∈ Set.Icc 0 κ₀, ∀ s ∈ Set.Icc 0 s₀,
       ∃ h : ℝ → ((ZMod L × ZMod L) × Bool) →

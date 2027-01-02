@@ -26,8 +26,7 @@ are placed on `𝔼` with the state `o` on all other sites (`LGT.FluxTail.placeS
   tightness**, where the energy has finitely many states below every level, uniformly in the size of
   the lattices.
 
-The counterpart for the fluxes on the links is `LGTLean/Reduction/LimitState.lean`. The file
-mentions no gauge theory and belongs in QICLean.
+The counterpart for the fluxes on the links is `LGTLean/Reduction/LimitState.lean`.
 -/
 
 open Filter Topology ManyBody ManyBody.LocalNet LGT.LocalCutoff LGT.ProductVacuum

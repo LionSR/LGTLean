@@ -46,8 +46,8 @@ and `X = χ` a nontrivial character the two are projectively equivalent, yet `B 
 See `docs/paper-gaps/kmzc17_gauge_tensor_blocks.tex`.
 
 The first section (Schur's lemma for irreducible families of matrices indexed by any type, and
-the irreducibility of the transpose and of the inverse) mentions no gauge theory; it belongs in
-QICLean next to `Matrix.IsIrreducibleAction` and moves there with the next QICLean pin. TNLean's
+the irreducibility of the transpose and of the inverse) does not
+mention a gauge theory; TNLean's
 `MPSTensor.eq_zero_or_exists_inverse_of_intertwines` and
 `MPSTensor.exists_eq_smul_one_of_intertwines` are the cases of families indexed by `Fin d`.
 

@@ -8,11 +8,27 @@ import LGTLean.Models.YangMills.ExteriorFlux.Electric
 import LGTLean.Models.YangMills.ExteriorFlux.Weighted
 
 /-!
-# Weighted electric eigenvalues with static sources
+# A lower bound of the electric energy with static charges
 
-In the orientation of arXiv:1409.3085v2, lines 356–362, a nonzero
-Peter–Weyl coefficient in a physical electric eigenstate has both
-the prescribed energy and the central flux fixed by the sources.
+On a finite lattice with static matter let `ψ` be a gauge-invariant eigenvector of the electric
+energy `∑_e w_e E_e²`. Expand it in products of matter states and matrix elements of irreducible
+representations `J e` on the links. If a central element `z` of the gauge group acts on `J` by
+`e^{2πi q(J)/N}` and on the matter at the vertex `v` by `e^{-2πi Q_v/N}`, then in every nonzero
+coefficient
+
+* the residues `q (J e)` have the divergence `Q`, by Gauss' law for `z`, in the orientation of
+  arXiv:1409.3085v2, lines 356–362;
+* `∑_e w_e C (J e)` is the eigenvalue, where `C J` is the Casimir of `J`.
+
+For `SU(N)` and weights `w ≥ 0` every eigenvalue is therefore real and at least
+`centralMinimum Λ w Q`, the least value of `∑_e w_e fluxCost (l e)` over the fluxes `l : E → ℤ/N` of
+divergence `Q` (`Forests.lean`), where `fluxCost x` is the least Casimir of a representation of
+residue `x`.
+
+## Main results
+
+* `LGT.RepFunctions.divergence_and_energy_of_eigenvalue`: the two properties of the coefficients.
+* `LGT.RepFunctions.centralMinimum_le_eigenvalue`: the lower bound.
 -/
 
 open MeasureTheory
@@ -39,7 +55,10 @@ variable [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G] [Measurabl
   {A : ZMod N → ι} {w : E → ℝ}
   {ψ : (⨂[ℂ] v, MM v) ⊗[ℂ] (⨂[ℂ] _ : E, Space D)}
 
-/-- Both constraints hold for every nonzero coefficient separately. -/
+/-- Let `ψ` be a gauge-invariant eigenvector of `∑_e w_e E_e²` with the eigenvalue `λ`, and let a
+central element act on the representation `J` by the phase of `q J` and on the matter at `v` by that
+of `-Q v`. For every nonzero coefficient of `ψ` in the basis of matter states and matrix elements of
+representations `J e`, the residues `q (J e)` have the divergence `Q`, and `λ = ∑_e w_e C (J e)`. -/
 theorem divergence_and_energy_of_eigenvalue
     (hb : IsIrrepBasis R b) (hC : ∀ i, casimir T (b i) = (C i.1 : ℂ) • b i)
     (hz : z ∈ Subgroup.center G) (hq : ∀ J, R.rep J z = (fluxPhase (q J) : ℂ) • 1)
@@ -79,8 +98,9 @@ variable {α : Type*} [Fintype α] [DecidableEq α] {T : α → lieAlgebra (spec
   {z : specialUnitaryGroup (Fin N) ℂ}
   {ψ : (⨂[ℂ] v, MM v) ⊗[ℂ] (⨂[ℂ] _ : E, Space (specialUnitaryHom (Fin N)))}
 
-/-- Every physical eigenvalue is real and is at least the central
-transport cost. The weights may vanish on some of the links. -/
+/-- For `SU(N)`, weights `w ≥ 0` and static matter on which the generator of the centre acts at `v`
+by the phase of `-Q v`, every eigenvalue of `∑_e w_e E_e²` on the gauge-invariant vectors is real
+and at least `centralMinimum Λ w Q`. -/
 theorem centralMinimum_le_eigenvalue
     (bM : ∀ v, Module.Basis (κM v) ℂ (MM v))
     {w : E → ℝ} (hw : ∀ e, 0 ≤ w e) {Q : V → ZMod N}

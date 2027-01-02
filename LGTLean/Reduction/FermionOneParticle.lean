@@ -32,10 +32,6 @@ from the fermionic ordering:
 The positivity of `N_m` enters once: a vector with `N_m w = 0` is annihilated by every
 `c_{m x}`, since `⟪w, N_m w⟫ = Σ_x ‖c_{m x} w‖²`.
 
-This file states no gauge theory. It is stated here, beside its one application, the loop method
-with fermionic ancillas of `LGT.LoopMethodFermion`, while its interface is settled; it belongs
-with the many-body layers of QICLean.
-
 Source: the canonical anticommutation relations of the fermionic ancillas of the loop method,
 Zohar, Cirac and Reznik, arXiv:1303.5040v3 (`Gauge.tex`), lines 1042–1056 (two species `ψ`, `χ`
 of fermions with hopping terms `ψ†_n U ψ_{n + k}`), and arXiv:1503.02312, lines 2367–2412.

@@ -8,11 +8,34 @@ import LGTLean.Models.PureGauge.Double.Coordinates
 import LGTLean.Net.Crossing.OrbitFidelity
 
 /-!
-# A lower bound on entanglement across any bipartition
+# The overlap of ground states with products across a cut
 
-Each eight separated corner comparisons cost at least one power
-of the group order in squared product overlap. The bound depends
-on the cut and holds throughout the quantum-double ground space.
+The links of the `L × L` torus `LGT.squareTorus L` are the horizontal ones `((x, y), false)` from
+`(x, y)` to `(x + 1, y)` and the vertical ones `((x, y), true)` from `(x, y)` to `(x, y + 1)`,
+`x, y : ZMod L`. The ground space of the quantum double of a finite group `G`
+(`LGT.GroupElement.doubleCode`) consists of the functions of the configurations `links → G` that are
+gauge invariant and vanish unless the product around every plaquette is `1`.
+
+Let `D` be a set of links and `y` a unit vector that is a product of a function of the links in `D`
+and a function of the other links. Let `S` be a set of pairs of links of the form
+`LGT.SquareTorus.cornerPair i`, each consisting of two links that meet at a vertex, and suppose that
+`D` contains exactly one link of each pair. For `L > 1` and every normalized ground state `x` there
+is a number `m` with `|S| ≤ 8 m` and
+
+    |G| ^ m * |⟨y, x⟩|² ≤ 1.
+
+Proof. By `LGT.QuantumDouble.exists_signals` there are `|G| ^ m` gauge transformations such that at
+most one of them, applied on `D` only, gives a flat configuration for fixed values outside `D`. The
+state `x` is invariant under all of them and vanishes off the flat configurations, and
+`ManyBody.Crossing.orbit_fidelity` gives the bound.
+
+## Main definitions
+
+* `LGT.QuantumDouble.transform`: a gauge transformation as a permutation of the configurations.
+
+## Main results
+
+* `LGT.QuantumDouble.separated_overlap`.
 -/
 
 open Finset Matrix ManyBody LGT.GroupElement LGT.SquareTorus
@@ -34,13 +57,16 @@ local notation "𝓦" => doubleCode G (squareTorusPlaquettes L)
 variable {x y : EuclideanSpace ℂ (((ZMod L × ZMod L) × Bool) → G)}
   {S : Finset ((ZMod L × ZMod L) × Bool)}
 
-/-- Change every link by a specified vertex gauge. -/
+/-- The gauge transformation by `k` as a permutation of the configurations. -/
 def transform (k : 𝒱 → G) : Equiv.Perm (ℰ → G) where
   toFun := gaugeAct (Λ := squareTorus L) k
   invFun := gaugeAct (Λ := squareTorus L) k⁻¹
   left_inv z := by rw [gaugeAct_gaugeAct, inv_mul_cancel, gaugeAct_one]
   right_inv z := by rw [gaugeAct_gaugeAct, mul_inv_cancel, gaugeAct_one]
 
+/-- Let `L > 1`, let `x` be a normalized ground state, and `y` a unit vector that is a product
+across `D`. If `D` contains exactly one link of each pair `cornerPair i`, `i ∈ S`, then
+`|G| ^ m * |⟨y, x⟩|² ≤ 1` for some `m` with `|S| ≤ 8 m`. -/
 theorem separated_overlap (hL : 1 < L)
     (hS : ∀ i ∈ S, ¬ ((cornerPair i).1 ∈ D ↔ (cornerPair i).2 ∈ D))
     (hx : x ∈ 𝓦) (hn : ‖x‖ = 1) (hy : ‖y‖ = 1)

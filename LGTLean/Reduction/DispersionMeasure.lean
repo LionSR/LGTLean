@@ -9,12 +9,24 @@ import LGTLean.Reduction.BlochLimit
 import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
 
 /-!
-# Absolute continuity of energy and velocity
+# Absolute continuity of the distributions of energy and velocity
 
-Along each momentum circle both the energy and its angular derivative are
-analytic. A velocity estimate close to a sine wave forces each to be
-nonconstant on every circle. Translation invariance transfers the null-set
-property to the entire torus in any dimension.
+Let `E` be a real function on the torus `𝕋^D` of momenta and `v` its derivative in the direction `j`
+with respect to the angle (`IsGroupVelocity E j v`, `LGTLean/Net/FourierMoment.lean`). If along
+every circle `r ↦ t + momentumShift j r` the function `E` is real analytic and `v` is not constant,
+then the images of the Haar measure under `E` and under `v` are absolutely continuous with respect
+to the Lebesgue measure.
+
+On one circle this holds because a nonconstant real analytic function on `ℝ` pulls back null sets to
+null sets (`LGTLean/Reduction/AnalyticDispersion.lean`); Fubini's theorem and the invariance of the
+Haar measure give the statement on the torus. The file also verifies the two hypotheses: `E` is
+analytic if it is the real part of a periodic function holomorphic in the strip
+`momentumStrip (1/16)`, and `v` is not constant if `|v - a sin k_j| ≤ C < a`.
+
+## Main results
+
+* `LGT.IsGroupVelocity.quasiMeasurePreserving`.
+* `LGT.analyticOnNhd_shift`, `LGT.nonconstant_velocity_of_sin`.
 -/
 
 open Filter ManyBody MeasureTheory Set Topology UnitAddTorus
@@ -23,8 +35,8 @@ noncomputable section
 
 namespace LGT
 
-/-- Restricting a holomorphic function of the momenta to a line gives a real
-analytic dispersion on that line. -/
+/-- If `F` is holomorphic in the strip and `v` is an entire curve that maps `ℝ` into the strip, then
+`x ↦ Re F(v x)` is real analytic on `ℝ`. -/
 theorem analyticOnNhd_dispersion_line {D : ℕ} {F : (Fin D → ℂ) → ℂ}
     (hF : DifferentiableOn ℂ F (momentumStrip (1 / 16))) {v : ℂ → Fin D → ℂ}
     (hv : Differentiable ℂ v) (hr : ∀ x : ℝ, v x ∈ momentumStrip (1 / 16)) :
@@ -35,8 +47,8 @@ theorem analyticOnNhd_dispersion_line {D : ℕ} {F : (Fin D → ℂ) → ℂ}
     ((isOpen_momentumStrip _).mem_nhds (hr x))] with z hz
   exact (hF.differentiableAt ((isOpen_momentumStrip _).mem_nhds hz)).comp _ (hv z)
 
-/-- Check absolute continuity along one-parameter orbits. Fubini and translation
-invariance then give absolute continuity in the full momentum space. -/
+/-- If along every circle in the direction `j` the measurable function `f` pulls back Lebesgue null
+sets to null sets, then it pulls them back to null sets of the Haar measure on the torus. -/
 theorem quasiMeasurePreserving_of_orbits {D : ℕ} {f : UnitAddTorus (Fin D) → ℝ}
     (hf : Measurable f) (j : Fin D)
     (h : ∀ t, QuasiMeasurePreserving (fun r ↦ f (t + momentumShift j r)) volume volume) :
@@ -57,7 +69,8 @@ theorem quasiMeasurePreserving_of_orbits {D : ℕ} {f : UnitAddTorus (Fin D) →
   rw [Measure.map_apply hf hs]
   exact (mul_eq_zero.mp h₁).resolve_right (NeZero.ne _)
 
-/-- Analyticity on every line winding once around the Brillouin zone. -/
+/-- For a periodic function `F` holomorphic in the strip, `r ↦ Re F` along the circle in the
+direction `j` through any point is real analytic. -/
 theorem analyticOnNhd_shift {D : ℕ} {F : (Fin D → ℂ) → ℂ}
     (hF : DifferentiableOn ℂ F (momentumStrip (1 / 16)))
     (hp : ∀ k (n : Fin D → ℤ), F (fun i ↦ k i + 2 * Real.pi * n i) = F k)
@@ -82,8 +95,9 @@ theorem analyticOnNhd_shift {D : ℕ} {F : (Fin D → ℂ) → ℂ}
   simp_rw [he]
   exact analyticOnNhd_dispersion_line hF hd (fun r ↦ (hr r).symm ▸ ofReal_mem_momentumStrip _)
 
-/-- Analytic dispersion and a nonconstant angular velocity along the orbits
-give absolutely continuous distributions of both energy and velocity. -/
+/-- **Absolute continuity of energy and velocity.** If `E` is real analytic and its angular
+derivative `v` is not constant along every circle in the direction `j`, then `E` and `v` pull back
+Lebesgue null sets to null sets of the Haar measure. -/
 theorem IsGroupVelocity.quasiMeasurePreserving {D : ℕ} {E v : UnitAddTorus (Fin D) → ℝ}
     {j : Fin D} (h : IsGroupVelocity E j v)
     (ha : ∀ t, AnalyticOnNhd ℝ (fun r ↦ E (t + momentumShift j r)) univ)
@@ -108,6 +122,8 @@ theorem IsGroupVelocity.quasiMeasurePreserving {D : ℕ} {E v : UnitAddTorus (Fi
       exact (ha t).deriv
     exact quasiMeasurePreserving_of_analytic hv hab
 
+/-- If `|v t - A sin k_j| ≤ C` with `C < A`, then `v` takes two different values on every circle in
+the direction `j`. -/
 theorem nonconstant_velocity_of_sin {D : ℕ} {v : UnitAddTorus (Fin D) → ℝ} {A C : ℝ}
     {j : Fin D} (hc : C < A) (he : ∀ t, |v t - A * Real.sin (physicalMomentum t j)| ≤ C)
     (t : UnitAddTorus (Fin D)) :

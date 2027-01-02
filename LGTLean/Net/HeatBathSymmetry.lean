@@ -18,8 +18,6 @@ This can be iterated without any loss or commutativity assumption on the differe
 The invariant part of a function is controlled by the bound on `A`. Its orthogonal complement
 has zero average over the support. The key fact is that the two parts are orthogonal *also
 for each single-site form*, since conditional expectations preserve invariance.
-
-This file belongs with the product heat-bath forms when their interface moves to QICLean.
 -/
 
 noncomputable section

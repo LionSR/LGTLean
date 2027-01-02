@@ -8,12 +8,35 @@ import LGTLean.Examples.GlueballOrientedBand
 import LGTLean.Reduction.BandComparison
 
 /-!
-# The mass gap on the torus for four or more colours
+# The mass gap of `SU(N)` lattice gauge theory on a torus for `N ≥ 4`
 
-The minimum of the second-order matrix determines the mass gap
-up to a uniform cubic error. Both signs of the real coupling give
-the same quadratic approximation. This continues the calculation
-of the first band in `mission.yaml` on the full physical Hilbert space.
+Let `H = a ∑_e E_e² - x ∑_p (tr U_p + h.c.)` be the Kogut–Susskind Hamiltonian of pure `SU(N)`
+gauge theory on the torus `(ℤ/L)^D`, acting on gauge-invariant states. Its first band consists of
+the states near the electric energy `4 a C_F` of one plaquette loop above the vacuum,
+`C_F = (N² - 1) / (2 N)`. `IsLinkBasis.IsOrientedBand` (in
+`LGTLean/Examples/GlueballOrientedBand.lean`) contains the vacuum `Ψ 0`, the other eigenstates
+`Ψ k` of the band with energies `E k`, and the matrix `t` of `H` in an orthonormal basis indexed
+by the oriented plaquettes, known to second order in the coupling.
+
+For `N ≥ 4`, `D ≥ 2`, `L ≥ 5` and small `|x| / a`, the least excitation energy, over all
+gauge-invariant states orthogonal to the vacuum, is
+
+    a · 4 C_F + c(N, D) x² / a + O(|x|³ / a²),
+
+with an error constant independent of `L`, and it is attained at a state of the band. The
+coefficient `c(N, D)` is `parityLower N D r`, where `r = lightParity N D` is the charge
+conjugation parity with the lower energy: odd for `D = 2`, `N ≥ 5`, and even otherwise.
+
+The proof matches the energies of the band with the eigenvalues of the explicit second-order
+matrix and uses its least eigenvalue.
+
+## Main definitions
+
+* `LGT.YangMills.massSecond`: the energy through second order.
+
+## Main results
+
+* `LGT.YangMills.exists_glueball_gap_torus`: the expansion of the gap on all tori of side `L ≥ 5`.
 -/
 
 open Matrix ManyBody MeasureTheory LGT.CompactGroup LGT.FluxTail LGT.PatternGap
@@ -42,8 +65,9 @@ variable {ε a θ K g : ℝ} {m : ℕ}
     {t : Matrix (PlaquetteIndex L D × Bool) (PlaquetteIndex L D × Bool) ℂ}
 
 omit [μ.IsMulLeftInvariant] in
-/-- A least matrix shift gives an expansion of the least energy in the band,
-with the error bound from the matching of all eigenvalues. -/
+/-- Suppose that `M - a ε` is the least eigenvalue of the second-order matrix (`orientedShifts`).
+Then the least energy `E k`, `k ≠ 0`, of the band satisfies `|E k - E 0 - M| ≤ K (θ³ / a²) S`, with
+`S = plaquetteSum D (D (D - 1))`. -/
 theorem IsLinkBasis.IsOrientedBand.minimum_of_isLeast
     {β : PlaquetteIndex L D → ℂ} {M : ℝ} (h : hb.IsOrientedBand β ε a θ K g Ψ E Φ t)
     (hL : 5 ≤ L) (hK : 0 < K) (hθ : 0 < θ)
@@ -76,6 +100,7 @@ theorem IsLinkBasis.IsOrientedBand.minimum_of_isLeast
     linarith [hk' j.succ (by simp)]
 
 omit [μ.IsMulLeftInvariant] in
+/-- If `g ≤ ε / 8`, every energy of the band satisfies `E 0 < E k ≤ E 0 + a (ε + g)`. -/
 theorem IsLinkBasis.IsOrientedBand.window
     {β : PlaquetteIndex L D → ℂ} (h : hb.IsOrientedBand β ε a θ K g Ψ E Φ t)
     (ha : 0 < a) (he : 0 < ε) (hg' : g ≤ ε / 8) {k : Fin (m + 1)} (hk : k ≠ 0) :
@@ -83,12 +108,16 @@ theorem IsLinkBasis.IsOrientedBand.window
   obtain ⟨h1, h2⟩ := abs_le.1 (h.energy k hk)
   constructor <;> nlinarith [mul_le_mul_of_nonneg_left hg' ha.le]
 
-/-- Energy through second order for uniform coupling `-x` on a torus
-with `N ≥ 4` colours. -/
+/-- The mass gap through second order at the coupling `-x` of all plaquettes, for `N ≥ 4`:
+`4 a C_F + parityLower N D r · x² / a`, where `r = lightParity N D` is the parity with the lower
+energy. -/
 def massSecond (N D : ℕ) (a x : ℝ) : ℝ :=
   a * (4 * fundamentalCasimir (Fin N)) + parityLower N D (lightParity N D) * (x ^ 2 / a)
 
 omit [μ.IsMulLeftInvariant] in
+/-- For `N ≥ 4`, `D ≥ 2` and `L ≥ 5`, the least energy `E k`, `k ≠ 0`, of the band at the uniform
+coupling `-x` satisfies `|E k - E 0 - massSecond N D a x| ≤ K (θ³ / a²) S`, with
+`S = plaquetteSum D (D (D - 1))`. -/
 theorem IsLinkBasis.IsOrientedBand.minimum {x : ℝ}
     (h : hb.IsOrientedBand (fun _ ↦ -(x : ℂ)) (4 * fundamentalCasimir (Fin N)) a θ K g Ψ E Φ t)
     (hN : 4 ≤ N) (hD : 2 ≤ D) (hL : 5 ≤ L) (ha : 0 < a)
@@ -102,11 +131,11 @@ theorem IsLinkBasis.IsOrientedBand.minimum {x : ℝ}
 
 end Band
 
-/-- **The mass gap of SU(N) through second order for N ≥ 4.**
-At either sign of the uniform coefficient `-x`, the least excitation
-energy is `massSecond N D a x` to within `K' |x|³ / a²`. It is attained
-by a physical eigenstate. The constants can depend on the number of
-colours and the spatial dimension and are uniform over sides `L ≥ 5`. -/
+/-- **The mass gap of `SU(N)` on a torus through second order, for `N ≥ 4`.** Let `D ≥ 2`. There are
+`x₀, K' > 0` such that for all `L ≥ 5`, `a > 0` and `0 < |x| ≤ x₀ a`, the least energy above the
+vacuum of a gauge-invariant state orthogonal to it is attained at an eigenstate of the band and
+differs from `massSecond N D a x` by at most `K' |x|³ / a²`. The constants depend on `N` and `D`,
+and not on `L`. -/
 theorem exists_glueball_gap_torus {N : ℕ} (hN : 4 ≤ N)
     [MeasurableSpace (specialUnitaryGroup (Fin N) ℂ)]
     [BorelSpace (specialUnitaryGroup (Fin N) ℂ)] (μ : Measure (specialUnitaryGroup (Fin N) ℂ))

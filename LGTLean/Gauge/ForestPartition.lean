@@ -6,12 +6,24 @@ Authors: LGTLean contributors
 import LGTLean.Gauge.ForestMerge
 
 /-!
-# A terminal-weighted partition of a forest
+# Dividing a forest into blocks with a bounded number of terminals
 
-Cut one edge whenever the detached part already contains at least
-`t` terminals. Smaller parts are merged into the adjacent node.
-Both the block capacity and the charge for every cut refer only to
-the output terminals, irrespective of the size of the forest.
+Let `f : A → V` place finitely many terminals at the vertices of a lattice and let `D` be a forest
+of links (`ForestOn`). A map `g : V → V` divides the vertices into blocks, its fibres;
+`load (g ∘ f) x` is the number of terminals in the block of `x`, and `Λ.changes D g` the number of
+links of `D` between different blocks. Suppose that at every vertex the number of terminals plus
+`t - 1` times the number of ends of links of `D` is at most `B` (`Fits D t B f`,
+`LGTLean/Gauge/ForestMerge.lean`). Then there is a `g` with
+
+    load (g ∘ f) x ≤ B for all x,    t · Λ.changes D g ≤ |A|.
+
+Neither bound contains the number of vertices. One removes leaves one after the other: if at least
+`t` terminals have been collected at a leaf, its link is cut; otherwise the terminals are moved to
+the other end of the link.
+
+## Main results
+
+* `LGT.Lattice.ForestOn.partition`.
 -/
 
 open Finset QuantumCircuit.Wiring
@@ -30,6 +42,9 @@ private theorem endpoints_sub (Λ : Lattice V E) (e : E) (D : Finset E) :
   simp only [endpoints, image_insert]
   exact union_subset_union (subset_insert ..) (subset_insert ..)
 
+/-- The division for links `D` in an order in which leaves are removed (`Peels`): each block has at
+most `B` terminals, and `t` times the number of cut links is at most the number of the terminals at
+the endpoints of `D`. -/
 theorem Peels.partition (h : Λ.Peels D U w) (f : A → V) (hf : Λ.Fits D t B f) :
     ∃ g : V → V, (∀ x, load (g ∘ f) x ≤ B) ∧
       t * Λ.changes D g ≤ ∑ v ∈ Λ.endpoints D, load f v := by
@@ -56,6 +71,9 @@ theorem Peels.partition (h : Λ.Peels D U w) (f : A → V) (hf : Λ.Fits D t B f
       (by split <;> simp only [mul_zero, mul_one] <;> omega) hc
 
 variable [Finite V] in
+/-- **Division of a forest.** If `Fits D t B f`, the vertices can be divided into blocks with at
+most `B` terminals each, such that `t` times the number of the links of the forest between different
+blocks is at most the number of all terminals. -/
 theorem ForestOn.partition (h : Λ.ForestOn D) (o : V) (f : A → V)
     (hf : Λ.Fits D t B f) :
     ∃ g : V → V, (∀ x, load (g ∘ f) x ≤ B) ∧

@@ -45,8 +45,6 @@ seminorm `ψ(X) = sup_z ‖[X, z]‖`, `z` running through the path of `O` under
   `∑_a q_a ≤ ∑_a sup_{B ∈ P_a} ‖[B, O]‖ + 4gγ|t| ∑_a q_a`, a Lieb–Robinson bound for the sum of the
   commutators, in which no distance is needed.
 
-These statements mention no gauge theory and belong in QICLean.
-
 *Sources.* Childs, Su, Tran, Wiebe and Zhu, "A Theory of Trotter Error", arXiv:1912.08854,
 `local-observable.tex`, and `app.tex`, lines 198–317, for local observables of Hamiltonians with
 bounded terms (see `LGTLean.Net.ProductFormula.LocalObservable` for the comparison). Tong, Albert,

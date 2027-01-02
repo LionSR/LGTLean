@@ -19,8 +19,6 @@ For `ε = 1` it is symmetric for `B` and for `ε = -1` it is skew. If `A` is sym
 `e`, and to `w` if `ε = -1` (`LGT.QubitEmbedding.lie_rankTwo`). If a Lie algebra contains `R^ε_u`
 for both signs and all `u` orthogonal to `e`, then it contains all operators of trace zero
 (`LGT.QubitEmbedding.mem_of_trace_eq_zero`), for a nondegenerate form.
-
-These statements mention no gauge theory and belong in QICLean.
 -/
 
 open Module

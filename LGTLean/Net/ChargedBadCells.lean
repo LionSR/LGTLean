@@ -24,9 +24,6 @@ flux of `φ_C` is that of `φ` or trivial, and it is trivial if `C` has no corne
 of the fluxes of any function of the bonds over all squares of the torus is trivial. So the flux at
 `x` is balanced at another square, which can only be `y`. The holonomies of `c` around the torus do
 not matter.
-
-This file mentions no gauge theory. It moves to QICLean together with
-`LGTLean/Net/RandomCluster.lean`.
 -/
 
 open Finset

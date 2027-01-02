@@ -6,11 +6,33 @@ Authors: LGTLean contributors
 import LGTLean.Examples.CriticalEndpoints
 
 /-!
-# The two normalized heat traces at coexistence
+# The untwisted and the twisted trace at the transition
 
-At each inverse temperature use the *same* thermodynamic energy density.
-The inverse temperature multiplier is allowed to vary within the range of
-the contour estimate. The threshold on the side can depend on this multiplier.
+Let `G` be a finite abelian group of order `q`, and `H = a ∑_e (1 - P_e) + b ∑_p (1 - Q_p)` the
+Hamiltonian of its pure gauge theory on a square torus of side `2 ℓ`, with the projections `P_e`
+on zero electric flux and `Q_p` on trivial holonomy. The dual description is a Potts model with
+spins in the dual group; its trace with a spatial twist `γ` and a twist `k` in time is
+`twistedTrace (2 ℓ) γ k a b`, and `spinTrace` is the trace without twists. In discrete time with
+`r` steps per unit, the Potts model is a sum over random sets `O` of open bonds of the space-time
+torus (`SpaceTime.prob`).
+
+For groups of large order the energy per plaquette `e(b)` has a corner at `a = λ b`
+(`HasCornerSlopes`). At a point `(a, b)` of this line, and for a multiple `c > 0` in a suitable
+range, put `p = c (2 a + b - e(b))` and `M = 2 j`. Then for all large `j`, up to the error
+`e^{-M / 512}`,
+
+* `e^{-M³ p} tr e^{M S} = q + 1` at the couplings `c a`, `c b` of the Potts matrix `S`;
+* the same quantity with some nontrivial twist is `1`.
+
+In particular this holds at three temperatures with one reference energy, which is the hypothesis
+for the count of the low levels in `LGTLean/Examples/CriticalLevels.lean`. The bound on `j` can
+depend on `c`.
+
+## Main results
+
+* `LGT.AbelianPotts.eventually_twoTraces_at_corner`: the statement above.
+* `LGT.AbelianPotts.eventually_threeTraces`: the same at the multiples `u`, `2 u`, `3 u`, with
+  `u a = 8 log q`.
 -/
 
 open Filter Topology Set
@@ -41,8 +63,11 @@ private theorem eventually_trace_error (b q l r : ℝ) :
   exact ⟨h₁, by linarith only [h₂, h₄], Real.exp_lt_one_iff.mpr (by linarith only [hm']),
     by linarith only [h₃, le_mul_of_one_le_left (Real.exp_pos (-(M : ℝ) / 256)).le h3]⟩
 
-/-- At the corner the normalized untwisted trace is close to `q+1` and a
-nontrivially twisted one is close to `1`, with exponential absolute errors. -/
+/-- Let the energy have a corner at `a = lam b`, let `c > 0` and `l < 0 < r`. Suppose that
+`IsLargeOrderFor q p`, that `c a e^l` and `c a e^r` lie in `[4 log q, 4 p log q]`, and that
+`1 ≤ c a e^r < c b`. For all large `j`, on the torus of side `M = 2 j`, the untwisted trace at
+`c a`, `c b` times `exp (-M³ c (2 a + b - e b))` is within `e^{-M / 512}` of `q + 1`, and that with
+some nontrivial twist is within the same distance of `1`. -/
 theorem eventually_twoTraces_at_corner (hs : HasCornerSlopes G lam) (hlam : 0 < lam)
     (he : IsBulkEnergy G a e) (ha : 0 < a) (hcrit : a = lam * b) (hc : 0 < c)
     (hl : l < 0) (hr : 0 < r) (hp : 1 ≤ p) (hG : IsLargeOrderFor (Fintype.card G) p)
@@ -70,9 +95,11 @@ theorem eventually_twoTraces_at_corner (hs : HasCornerSlopes G lam) (hlam : 0 < 
   obtain ⟨hU, γ, k', hn, hD⟩ := ht
   exact ⟨hU.trans herr, γ, k', hn, hD.trans herr⟩
 
-/-- Three temperatures, one bulk reference, at arbitrary overall energy scale.
-The thermal multiplier `u` makes the shortest slab have electric coupling
-`8 log q`. -/
+/-- Let the energy have a corner at `a = lam b`, `0 < lam < 4/5`, let `IsLargeOrderFor q 8` and
+`log q ≥ 1`, and choose `u` with `u a = 8 log q`. For all large `j` and `k = 1, 2, 3`, on the torus
+of side `M = 2 j` at the couplings `k u a`, `k u b`, the nontrivially twisted traces agree up to the
+relative error `e^{-M / 64}`, and `TwoTraces` holds with the error `e^{-M / 512}` and the reference
+energy `u M² e(b)`, common to the three values of `k`. -/
 theorem eventually_threeTraces (hs : HasCornerSlopes G lam) (hlam : 0 < lam)
     (hlam' : lam < 4 / 5) (he : IsBulkEnergy G a e) (ha : 0 < a) (hcrit : a = lam * b)
     (hG : IsLargeOrderFor (Fintype.card G) 8) (hq : 1 ≤ Real.log (Fintype.card G))

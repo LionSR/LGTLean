@@ -7,13 +7,39 @@ import LGTLean.Examples.CircleHeatBathMixing
 import LGTLean.Gauge.CircleDepth
 
 /-!
-# The conserved cosine model on a finite graph
+# Heat-bath and gradient rates of the conserved cosine model on a connected graph
 
-Normalized Haar measure pushes forward under divergence to the same
-measure for every connected graph with the given vertex set. Thus a
-one-column torus computes the variance of a winding observable even on
-a graph with no rectangular subgraphs. Each link still acts on only
-two phases.
+Let `Λ` be a finite connected graph with vertices `V` and links `E`, and let `x ∈ U(1)^E`. The
+divergence `z_v` is the product of the `x_e` on the links leaving `v`, divided by that on the
+links entering `v`. The model has the density `∏_v exp(β Re z_v)` with respect to Haar measure
+(`circleWeight`). On the dual of a two-dimensional torus it is the Wilson lattice gauge theory of
+`U(1)`.
+
+The winding `∑_v arg z_v` is an integer multiple of `2 π`. Its regularization `circleCharge` cuts
+off the argument near `z_v = -1`, where `1 - Re z_v` is larger than `b < 2`. Its variance and its
+expected square gradient give bounds from above for spectral gaps. For `β ≥ 52` and `|V| ≥ 12`,
+with a universal constant `C`,
+
+    gap ≤ C (|E| / |V|) (β + 1)² exp (max (1, 2 π² β / |V|) - 2 β),
+
+for the heat-bath dynamics of single links (`gapL2`) and for the gradient form (`gradientGap`).
+The variance does not depend on the graph with the given vertices, since the divergences of Haar
+distributed links always have the same law. So it can be computed on the dual of a torus with one
+column.
+
+Conversely, suppose that the entropy tensorizes over the links with a constant of the order
+`poly(β) e^{2β}`. Then these two gaps and the two corresponding entropy rates are `e^{-2β + o(β)}`,
+for `β → ∞`, `|V| → ∞` and `|E| / |V|` bounded.
+
+## Main definitions
+
+* `LGT.Lattice.circleWeight`, `LGT.Lattice.circleCharge`, `LGT.Lattice.divergenceTests`.
+
+## Main results
+
+* `LGT.Lattice.circleCharge_lower`, `LGT.Lattice.circleGap_upper`,
+  `LGT.Lattice.circleGradient_upper`, `LGT.Lattice.circleRates_lower`,
+  `LGT.Lattice.tendsto_log_circle_rates_of_tensorizes`.
 -/
 
 noncomputable section
@@ -26,6 +52,8 @@ open HeatBath Landscape AngleModel
 
 variable {β b : ℝ} {M N : ℕ} [NeZero M] [NeZero N]
 
+/-- The Wilson weight of `U(1)` on the `M × N` torus is `exp (β (M N - A))`, where
+`A = ∑_v (1 - Re z_v)` is the action of the divergences on the dual torus. -/
 theorem law_dualTorus (hβ : 0 ≤ β) :
     Law (dualTorus M N).circleAction β (M * (N : ℝ)) ((wilson hβ).torus M N) := by
   intro x
@@ -54,7 +82,8 @@ private theorem deriv_one {t : ℝ} (ht : 1 < t) : deriv Real.smoothTransition t
     exact Real.smoothTransition.one_of_one_le (le_of_lt hy)
   rw [h.deriv_eq, deriv_const']
 
-/-- Angular derivative of the regularized argument. -/
+/-- The derivative `d/dt charge b (e^{it} z)` at `t = 0` of the regularized argument `charge b` of a
+point `z` of the circle. It is `1` for `1 - Re z < b`. -/
 def slope (b : ℝ) (z : Circle) : ℝ :=
   deriv Real.smoothTransition (gate b z) * (2 * -(z : ℂ).im / (2 - b)) * (z : ℂ).arg +
     Real.smoothTransition (gate b z)
@@ -118,8 +147,8 @@ private theorem deriv_charge (hb : b < 2) (z : Circle) :
     change Real.smoothTransition (gate b (Circle.exp t * z)) * _ = _
     rw [Real.smoothTransition.zero_of_nonpos (le_of_lt ht), zero_mul]
 
-/-- Take a cutoff layer of order `1/(1+β)` in action, hence order
-`1/√(1+β)` in angle. -/
+/-- The cutoff `b = 2 - 1 / (β + 1)` for the action `1 - Re z` of a phase. The argument is then
+modified at a distance of order `1 / √(1 + β)` from `z = -1`. -/
 def cutoff (β : ℝ) : ℝ := 2 - (β + 1)⁻¹
 
 theorem cutoff_lt (hβ : 0 ≤ β) : cutoff β < 2 := sub_lt_self _ (by positivity)
@@ -128,6 +157,7 @@ theorem one_le_cutoff (hβ : 0 ≤ β) : 1 ≤ cutoff β := by
   unfold cutoff
   linarith only [inv_le_one_of_one_le₀ (show 1 ≤ β + 1 by linarith)]
 
+/-- The derivative of the regularized argument is `1` where `1 - Re z < b`. -/
 theorem slope_one (hb : b < 2) {z : Circle} (hz : action z < b) :
     slope b z = 1 := by
   have h : 1 < gate b z := by
@@ -149,6 +179,8 @@ private theorem slope_factor (hβ : 0 ≤ β) {z : Circle} (hz : cutoff β ≤ a
   field_simp
   norm_num
 
+/-- There is a constant `A > 0` such that for all `β ≥ 0` and `z` in the circle, with the cutoff
+`b = 2 - 1 / (β + 1)`, `(slope b z - 1)² ≤ A (β + 1) e^{-2β} e^{-2β Re z}`. -/
 theorem exists_slope_cost :
     ∃ A : ℝ, 0 < A ∧ ∀ {β : ℝ}, 0 ≤ β → ∀ z : Circle,
       (slope (cutoff β) z - 1) ^ 2 ≤
@@ -201,6 +233,8 @@ theorem exists_slope_cost :
   apply le_mul_of_one_le_right (by positivity)
   exact Real.one_le_exp_iff.mpr (by linarith)
 
+/-- If `p` is rotated by `t` and `q` by `-t`, the sum of their regularized arguments has the
+derivative `slope b p - slope b q` at `t = 0`. -/
 theorem along_pair (hb : b < 2) (p q : Circle) :
     HasDerivAt (fun t ↦ charge b (Circle.exp t * p) + charge b (Circle.exp (-t) * q))
       (slope b p - slope b q) 0 := by
@@ -220,8 +254,9 @@ variable {V E U D : Type*} [DecidableEq V] [Fintype V] [Fintype E]
   (ν : Measure Circle) [ν.IsHaarMeasure] [IsProbabilityMeasure ν]
 
 omit [Fintype V] [Fintype U] in
-/-- Haar integrals of divergence observables are independent of the
-choice of connected graph, including all cycle multiplicities. -/
+/-- Let `Λ` and `Γ` be connected graphs with an identification of their vertices. A continuous
+function of the divergences at all vertices has the same integral over independent Haar distributed
+links for both graphs. -/
 theorem integral_circleDivergence [Finite V] [Finite U] (p : ∀ v, Λ.Path v r)
     (q : ∀ u, Γ.Path u s) (e : V ≃ U)
     {f : (V → Circle) → ℝ} (hf : Continuous f) :
@@ -267,25 +302,30 @@ theorem integral_circleDivergence [Finite V] [Finite U] (p : ∀ v, Λ.Path v r)
 
 variable (Λ) {β b : ℝ}
 
-/-- The Boltzmann law with one factor `exp(β Re z)` per vertex phase. -/
+/-- The density `∏_v exp (β Re z_v)` of the links, where `z_v` is the divergence at the vertex `v`.
+-/
 def circleWeight (β : ℝ) : Weight E Circle where
   val := ⟨weight Λ.circleDivergence β univ,
     continuous_weight Λ.circleDivergence Λ.continuous_circleDivergence _⟩
   pos _ := prod_pos fun _ _ ↦ Real.exp_pos _
 
+/-- The density is `exp (β (|V| - A))` with the action `A = ∑_v (1 - Re z_v)`. -/
 theorem law_circleWeight : Law Λ.circleAction β (Fintype.card V) (Λ.circleWeight β) := by
   intro x
   change (∏ v, Real.exp (β * (Λ.circleDivergence v x : ℂ).re)) = _
   rw [← Real.exp_sum, ← mul_sum]
   simp [circleAction, nsmul_eq_mul]
 
-/-- Sum of the regularized principal arguments of the divergence. -/
+/-- The regularized winding `∑_v charge b (z_v)`, with the argument of the divergence `z_v` cut off
+where `1 - Re z_v` is larger than `b`. -/
 def circleCharge (hb : b < 2) : C(E → Circle, ℝ) :=
   ⟨fun x ↦ ∑ v, charge b (Λ.circleDivergence v x), continuous_finsetSum _ fun v _ ↦
     (continuous_charge hb).comp (Λ.continuous_circleDivergence v)⟩
 
 variable {Λ}
 
+/-- For connected graphs with the same number of vertices, a function of the regularized winding has
+the same unnormalized expectation value. -/
 theorem mass_circleCharge (p : ∀ v, Λ.Path v r) (q : ∀ u, Γ.Path u s) (e : V ≃ U)
     (β : ℝ) (hb : b < 2) (φ : C(ℝ, ℝ)) :
     (Λ.circleWeight β).mass (fun _ ↦ ν) (φ.comp (Λ.circleCharge hb)) =
@@ -303,6 +343,7 @@ theorem mass_circleCharge (p : ∀ v, Λ.Path v r) (q : ∀ u, Γ.Path u s) (e :
     e.sum_comp (fun u ↦ charge b (Γ.circleDivergence u y))]
   rfl
 
+/-- For connected graphs with the same number of vertices, the partition functions are equal. -/
 theorem mass_one_circleWeight (p : ∀ v, Λ.Path v r) (q : ∀ u, Γ.Path u s) (e : V ≃ U)
     (β : ℝ) :
     (Λ.circleWeight β).mass (fun _ ↦ ν) 1 = (Γ.circleWeight β).mass (fun _ ↦ ν) 1 :=
@@ -326,6 +367,8 @@ private theorem energy_circleCharge_le (p : ∀ v, Λ.Path v r) (q : ∀ u, Γ.P
   rw [hP]
   exact mass_circleCharge ν p q e β hb ⟨fun t ↦ (t - c) ^ 2, by fun_prop⟩
 
+/-- For connected graphs with the same number of vertices, the unnormalized variances of the
+regularized winding are equal. -/
 theorem energy_circleCharge (p : ∀ v, Λ.Path v r) (q : ∀ u, Γ.Path u s) (e : V ≃ U)
     (β : ℝ) (hb : b < 2) :
     (Λ.circleWeight β).energy (fun _ ↦ ν) univ (Λ.circleCharge hb) =
@@ -333,21 +376,25 @@ theorem energy_circleCharge (p : ∀ v, Λ.Path v r) (q : ∀ u, Γ.Path u s) (e
   exact le_antisymm (energy_circleCharge_le ν p q e β hb)
     (energy_circleCharge_le ν q p e.symm β hb)
 
-/-- The canonical graph model gives the existing Wilson law on the dual torus. -/
+/-- On the dual of the `M × N` torus the density is the Wilson weight of `U(1)`. -/
 theorem circleWeight_dualTorus (M N : ℕ) [NeZero M] [NeZero N] (hβ : 0 ≤ β) :
     (dualTorus M N).circleWeight β = (wilson hβ).torus M N := by
   apply Weight.ext
   ext x
   rw [law_circleWeight, law_dualTorus hβ, Fintype.card_prod, ZMod.card, ZMod.card, Nat.cast_mul]
 
+/-- On the dual of the `M × N` torus the regularized winding is the regularized topological charge.
+-/
 theorem circleCharge_dualTorus (M N : ℕ) [NeZero M] [NeZero N] (hb : b < 2) :
     (dualTorus M N).circleCharge hb = totalCharge M N hb := by
   ext x
   simp only [circleCharge, totalCharge, torusPlaquetteSum, ContinuousMap.coe_mk,
     dualTorus_divergence]
 
-/-- A quantitative lower bound on winding fluctuations. A one-column
-torus with the same number of vertices suffices for every graph. -/
+/-- Let `Λ` be connected, `β ≥ 0`, `1 ≤ b < 2` and `12 ≤ k ≤ |V|` with
+`k · cost β · e^{-β/4} ≤ 1/2`. The unnormalized variance of the regularized winding is at least the
+partition function times `2 |V| π² / (48 k e^{β twistCost k})`, where `twistCost k` is the action of
+one full turn spread over `k` vertices. -/
 theorem energy_circleCharge_ge (p : ∀ v, Λ.Path v r) (hβ : 0 ≤ β)
     (hb : 1 ≤ b) (hb' : b < 2) {k : ℕ} (hk : 12 ≤ k) (hn : k ≤ Fintype.card V)
     (he : (k : ℝ) * cost β * Real.exp (-(β / 4)) ≤ 1 / 2) :
@@ -419,13 +466,14 @@ private theorem rotated_pair (hb : b < 2) (x : E → Circle) {e : E}
     div_one, one_div] at hs
   linarith only [hs]
 
-/-- Each link sees just the two endpoint slopes, even in the presence of
-loops or parallel edges. -/
+/-- The angular derivative of the regularized winding with respect to the link `e`: the difference
+of the slopes at the source and at the target of `e`. -/
 def chargeGradient (hb : b < 2) (e : E) : C(E → Circle, ℝ) :=
   ⟨fun x ↦ slope b (Λ.circleDivergence (Λ.src e) x) - slope b (Λ.circleDivergence (Λ.dst e) x),
     ((continuous_slope hb).comp (Λ.continuous_circleDivergence _)).sub
       ((continuous_slope hb).comp (Λ.continuous_circleDivergence _))⟩
 
+/-- The functions `chargeGradient` are the partial derivatives of the regularized winding. -/
 theorem hasAngularGradient_circleCharge (hb : b < 2) :
     HasAngularGradient (Λ.circleCharge hb) (Λ.chargeGradient hb) := by
   intro e x
@@ -454,6 +502,9 @@ private theorem flipPenalty_le (hβ : 0 ≤ β) (v : V) :
       (singleton_subset_iff.mpr (mem_univ v))
 
 omit [DecidableEq E] in
+/-- Let `β ≥ 0` and `(slope b z - 1)² ≤ A e^{-2β Re z}` for all `z`. Then the unnormalized mean
+square of every partial derivative of the regularized winding is at most `4 A` times the partition
+function. -/
 theorem chargeGradient_le {A : ℝ} (hA : 0 < A) (hβ : 0 ≤ β) (hb : b < 2)
     (hc : ∀ z : Circle, (slope b z - 1) ^ 2 ≤ A * Real.exp (-(2 * β * (z : ℂ).re)))
     (e : E) :
@@ -516,8 +567,8 @@ private theorem single_update {e : E} {x y : E → Circle} (h : AgreeOff {e} x y
   · simp [hi]
   · simp [hi, h i (by simpa using hi)]
 
-/-- A single-link heat bath can change total winding only across a pair
-with enough combined action at one endpoint. -/
+/-- For `β ≥ 0` and `b < 2`, the heat-bath form of the regularized winding at one link is at most
+`(4 π)² e^{-β b} (cost β)²` times the partition function. -/
 theorem link_circleCharge_le (hβ : 0 ≤ β) (hb : b < 2) (e : E) :
     (Λ.circleWeight β).energy (fun _ ↦ ν) {e} (Λ.circleCharge hb) ≤
       ((4 * π) ^ 2 * Real.exp (-(β * b)) * cost β ^ 2) *
@@ -549,8 +600,8 @@ theorem link_circleCharge_le (hβ : 0 ≤ β) (hb : b < 2) (e : E) :
 
 variable {Λ}
 
-/-- The regularized winding has fluctuations of order at least
-`|V|/(1+β)` when `|V| ≥ β`, uniformly over the graph. -/
+/-- Let `Λ` be connected, `β ≥ 52`, `|V| ≥ 12` and `1 ≤ b < 2`. The variance of the regularized
+winding is at least `2 π² |V| / (1920 (β + 1) exp (max (1, 2 π² β / |V|)))`. -/
 theorem circleCharge_lower (p : ∀ v, Λ.Path v r) (hβ : 52 ≤ β)
     (hV : 12 ≤ Fintype.card V) (hb : 1 ≤ b) (hb' : b < 2) :
     (2 * (Fintype.card V : ℝ) * (Λ.circleWeight β).mass (fun _ ↦ ν) 1) /
@@ -591,8 +642,9 @@ private theorem circleCharge_rate (p : ∀ v, Λ.Path v r) (hβ : 52 ≤ β)
   field_simp at h ⊢
   linarith only [h]
 
-/-- A quantitative obstruction on any connected graph. The only cost
-of the geometry is the number of links per vertex. -/
+/-- **The heat-bath gap is at most of order `e^{-2β}` up to powers of `β`.** For a connected graph
+with `β ≥ 52` and `|V| ≥ 12`, the spectral gap of the dynamics that resamples single links is at
+most `15360 (π e)² (|E| / |V|) (β + 1)² exp (max (1, 2 π² β / |V|) - 2 β)`. -/
 theorem circleGap_upper [Nonempty E] (p : ∀ v, Λ.Path v r) (hβ : 52 ≤ β)
     (hV : 12 ≤ Fintype.card V) :
     (Λ.circleWeight β).gapL2 (fun _ ↦ ν) ≤
@@ -622,8 +674,10 @@ theorem circleGap_upper [Nonempty E] (p : ∀ v, Λ.Path v r) (hβ : 52 ≤ β)
   field_simp
   ring
 
-/-- The best angular Poincaré rate satisfies the same bound up to a
-universal factor. This holds for any sector containing the winding test. -/
+/-- There is a universal constant `C > 0` such that for every connected graph with `β ≥ 52` and
+`|V| ≥ 12`, and every set `S` of test functions containing the regularized winding with the cutoff
+`cutoff β`, the gap of the gradient form on `S` is at most
+`C (|E| / |V|) (β + 1)² exp (max (1, 2 π² β / |V|) - 2 β)`. -/
 theorem circleGradient_upper :
     ∃ C : ℝ, 0 < C ∧ ∀ {V E : Type*} [DecidableEq V] [Fintype V] [Fintype E] [DecidableEq E]
       {Λ : Lattice V E} {r : V} (_ : ∀ v, Λ.Path v r) {β : ℝ} (h₀ : 0 ≤ β)
@@ -657,21 +711,25 @@ open HeatBath Landscape AngleModel CircleHeatBath
 variable {V E : Type*} [DecidableEq V] [Fintype V] [Fintype E]
   (Λ : Lattice V E) {r : V}
 
-/-- Functions of the vertex phases, invariant under all flat fields. -/
+/-- The continuous functions of the links which depend only on the divergences at the vertices. -/
 def divergenceTests : Set C(E → Circle, ℝ) :=
   {f | ∀ x y, (∀ v, Λ.circleDivergence v x = Λ.circleDivergence v y) → f x = f y}
 
 variable {Λ}
 
 omit [Fintype V] in
+/-- The set of functions of the divergences is invariant under addition of constants. -/
 theorem divergenceTests_add_const (f : C(E → Circle, ℝ)) (hf : f ∈ Λ.divergenceTests) (c : ℝ) :
     ContinuousMap.const _ c + f ∈ Λ.divergenceTests := fun x y h ↦
   congrArg (c + ·) (hf x y h)
 
+/-- The regularized winding is a function of the divergences. -/
 theorem circleCharge_mem {b : ℝ} (hb : b < 2) : Λ.circleCharge hb ∈ Λ.divergenceTests := by
   intro x y h
   simp only [circleCharge, ContinuousMap.coe_mk, h]
 
+/-- On a connected graph, a continuous function which is constant on every connected subset of a
+level set of the action depends only on the divergences. -/
 theorem levelTests_subset_divergenceTests (p : ∀ v, Λ.Path v r) :
     levelTests Λ.circleAction ⊆ Λ.divergenceTests := by
   intro f hf x y hxy
@@ -685,8 +743,12 @@ theorem levelTests_subset_divergenceTests (p : ∀ v, Λ.Path v r) :
 
 variable [DecidableEq E] (ν : Measure Circle) [ν.IsHaarMeasure] [IsProbabilityMeasure ν]
 
-/-- All four inequalities follow from a single entropy tensorization
-bound on the physical spins. -/
+/-- Let `Λ` be connected with at least four vertices, and suppose that the entropy tensorizes over
+the links with the constant `K`. Then the heat-bath gap and the heat-bath entropy rate are at least
+`1 / K`, and for a set `S` of test functions which contains those of the divergences and is
+invariant under constants, the gradient entropy rate on `S` is at least `1 / (125760 K)`. The
+entropy rate is at most `1 + θ` times the gap, and twice the gradient entropy rate is at most the
+gradient gap. -/
 theorem circleRates_lower [Nonempty E] (p : ∀ v, Λ.Path v r) (hn : 4 ≤ Fintype.card V)
     {β K θ : ℝ} (hK : 0 < K) (hθ : 0 ≤ θ)
     (ht : (Λ.circleWeight β).Tensorizes (fun _ ↦ ν) univ K)
@@ -713,9 +775,10 @@ theorem circleRates_lower [Nonempty E] (p : ∀ v, Λ.Path v r) (hn : 4 ≤ Fint
   rw [inv_mul_le_iff₀ (by positivity), mul_comm (125760 : ℝ)]
   exact hh.logSobolev ν Λ.law_circleWeight hK.le ht hd
 
-/-- A tensorization bound of order `poly(β) exp(2β)` implies all the
-activation laws on any family of connected graphs with bounded edge
-density. No relation between the temperature and the size is required. -/
+/-- Consider a family of connected graphs with `β → ∞`, `|V| → ∞` and `|E| / |V|` bounded, and
+suppose that the entropy tensorizes over the links with the constant `c (β + 1)^m e^{2β}`. Then the
+logarithms of the heat-bath gap, the heat-bath entropy rate, the gradient gap and the gradient
+entropy rate, divided by `β`, all tend to `-2`. No relation between `β` and `|V|` is assumed. -/
 theorem tendsto_log_circle_rates_of_tensorizes
     {ι : Type*} {l : Filter ι} {β : ι → ℝ} (hb : Tendsto β l atTop)
     {V E : ι → Type*} [∀ i, DecidableEq (V i)] [∀ i, Fintype (V i)]

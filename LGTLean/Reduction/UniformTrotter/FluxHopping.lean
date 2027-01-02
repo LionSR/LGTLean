@@ -26,8 +26,6 @@ commutes with all but `D` others (`LGT.UniformTrotter.FluxHopping.IsLocal`), the
 most `2 D κ²` times `g² ‖x_e χ‖`, `g²/2` and `δ`, for `κ` a bound of the coefficients and `δ` of the
 change of `M` in a hop. None contains a power of `1/g`.
 
-The statements mention no gauge theory; the file moves to QICLean with `LGT.FluxTail`.
-
 ## Main definitions
 
 * `LGT.UniformTrotter.FluxHopping` — a bounded potential and one hopping term for every link.

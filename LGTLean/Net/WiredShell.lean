@@ -24,9 +24,6 @@ generally those of `LGTLean/Net/RandomCluster.lean` for two subgroups.
   set differ by at most `(C + Y) log Q / (t₂ - t₁)`**, if the wired set costs at most the factor
   `Q ^ (C + κ)`, with `κ` the number of the closed bonds in a set `F`, and `Y` bounds the mean of
   `κ`. The number of the open bonds is the derivative of the logarithm of the partition function.
-
-This file mentions no gauge theory. It moves to QICLean together with
-`LGTLean/Net/RandomCluster.lean`.
 -/
 
 open Finset LGT.DecisionTree LGT.RandomCluster LGT.Clusters

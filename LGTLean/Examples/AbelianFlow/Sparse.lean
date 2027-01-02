@@ -6,12 +6,27 @@ Authors: LGTLean contributors
 import LGTLean.Examples.AbelianFlow.Scaling
 
 /-!
-# Indistinguishability for scattered errors
+# Indistinguishability for operators on a small number of links
 
-Each disturbed link rules out at most `2 r - 1` choices for the horizontal cut and the
-same number for the vertical cut. The two choices are independent. Thus errors on an
-arbitrary set of fewer than `L / (2 r - 1)` links have the same scalar compression bound
-as errors on a square leaving a buffer of radius `r`. No connectedness assumption is needed.
+The cross at `z = (z₁, z₂)` consists of all links with base point in the column `z₁` or in the row
+`z₂` (`windingCuts z`), and `clearance z e` is the smaller of the two cyclic distances of the base
+point of `e` from that column and that row. `ScalarCompression W O ε` means that there is a number
+`m` with `|⟨x, O y⟩ - m ⟨x, y⟩| ≤ ε ‖x‖ ‖y‖` for all `x, y ∈ W`. Let `W` be a subspace of the space
+of states on the links of the `L × L` torus with the property `HasBufferedOrder W A c α`: an
+operator `O` supported on links with clearance at least `r` from some cross satisfies
+`ScalarCompression W O (A L exp (-c r ^ α) ‖O‖)`.
+
+Let `R` be any set of links with `|R| (2 r - 1) < L`. Each of its links excludes at most `2 r - 1`
+columns and at most `2 r - 1` rows, so that there is a cross from which all links of `R` have
+clearance at least `r`. Hence the error bound applies to every operator supported on `R`, whatever
+the shape of `R`.
+
+## Main results
+
+* `LGT.AbelianDuality.exists_clearance_of_card`: the cross.
+* `LGT.AbelianFields.HasBufferedOrder.sparse`,
+  `LGT.AbelianFields.HasBufferedOrder.sparse_tolerance`: the error for given `r`, and the number of
+  links for a given error.
 -/
 
 open Finset ManyBody.SpectralFlow
@@ -23,7 +38,7 @@ namespace LGT.AbelianDuality
 
 variable {L : ℕ} [NeZero L]
 
-/-- A strict ball on a cycle, also valid when the interval wraps around the origin. -/
+/-- On the cycle `ℤ_L` at most `2 r - 1` points have distance less than `r` from a given point. -/
 theorem card_cycleDist_lt_le (x : ZMod L) (r : ℕ) :
     (univ.filter fun y ↦ cycleDist x y < r).card ≤ 2 * r - 1 := by
   have hi : Function.Injective fun y ↦ (x - y).valMinAbs := by
@@ -48,7 +63,8 @@ private theorem exists_cut {ι : Type*} (R : Finset ι) (f : ι → ZMod L) {r :
   exact ⟨z, fun e he ↦ le_of_not_gt fun h ↦ hz (mem_biUnion.2
     ⟨e, he, mem_filter.2 ⟨mem_univ _, h⟩⟩)⟩
 
-/-- **A pair of distant winding cuts for arbitrary small sets of links.** -/
+/-- If `|R| (2 r - 1) < L`, there is a cross from which every link of `R` has clearance at least
+`r`. -/
 theorem exists_clearance_of_card {R : Finset (TorusLink L L)} {r : ℕ}
     (hR : R.card * (2 * r - 1) < L) :
     ∃ z : ZMod L × ZMod L, ∀ e ∈ R, r ≤ clearance z e := by
@@ -66,14 +82,17 @@ variable {G : Type*} [Fintype G] [DecidableEq G] {L : ℕ} [NeZero L]
   {W : Submodule ℂ (EuclideanSpace ℂ (TorusLink L L → G))} {A c α ε : ℝ}
   {R : Finset (TorusLink L L)} {O : LinkMatrix G L}
 
-/-- A support of size `m` admits a buffer up to roughly `L / (2m)`, whatever its shape. -/
+/-- An operator `O` supported on a set `R` of links with `|R| (2 r - 1) < L` is scalar on `W` up to
+the error `A L exp (-c r ^ α) ‖O‖`. -/
 theorem sparse (h : HasBufferedOrder W A c α) {r : ℕ} (hR : R.card * (2 * r - 1) < L)
     (hO : O ∈ (linkNet G L).region R) :
     ScalarCompression W O (A * L * Real.exp (-(c * (r : ℝ) ^ α)) * ‖O‖) := by
   obtain ⟨z, hz⟩ := exists_clearance_of_card hR
   exact h z r R hz O hO
 
-/-- **Scattered errors at fixed tolerance** with the same logarithmic buffer as for squares. -/
+/-- **Few links at a given accuracy.** Let `A, c, α, ε > 0` and
+`|R| (2 · requiredBuffer A c α ε L - 1) < L`. Every operator `O` supported on `R` is scalar on `W`
+up to the error `ε ‖O‖`. -/
 theorem sparse_tolerance (h : HasBufferedOrder W A c α)
     (hA : 0 < A) (hc : 0 < c) (hα : 0 < α) (hε : 0 < ε)
     (hR : R.card * (2 * requiredBuffer A c α ε L - 1) < L)

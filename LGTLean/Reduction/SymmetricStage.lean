@@ -26,8 +26,6 @@ terms to each other.
 * `LGT.PatternGap.HasSplitting.hasStepRule`: with a splitting the recursion works
   (`LGT.PatternGap.HasStepRule`), and `LGT.PatternGap.exists_transform_of_splitting` gives the
   transformation of the interaction.
-
-The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open ManyBody LGT.FluxTail LGT.ProductVacuum NormedSpace

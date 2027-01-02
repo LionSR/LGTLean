@@ -6,13 +6,27 @@ Authors: LGTLean contributors
 import LGTLean.Net.Routing.Step
 
 /-!
-# Changing the register representation at no interaction cost
+# Changing the encoding at the two ends of a circuit
 
-Independent changes of local coordinates require no charged gates.
-The representation of an output may thus be chosen independently of
-the compact packing used in intermediate steps.
+Let `S` be a finite set of sites with registers of basis `R`, and let `X, Y : Ω → S → R` be the
+contents of the registers as functions of an input in `Ω`. `Moves n X Y` says that a product of at
+most `n` two-site unitary gates, with free single-site unitaries, maps the basis state `X x` to
+`Y x` for all inputs.
 
-This finite-register construction belongs with the unitary circuit model in QICLean.
+If at every site the contents of `X` and of `Y` distinguish the same pairs of inputs, then `X` is
+mapped to `Y` by single-site permutations, so `Moves 0 X Y`.
+
+Let `Path fit same k A B` be a sequence of reversible steps of cost `k` between assignments of
+abstract records, where `same t x y` says that the inputs `x` and `y` agree on the record `t`. If a
+faithful encoding of all records that fit into a register exists, and the records of `A` and `B`
+fit, then `Moves k X Y` holds for any `X` and `Y` whose contents at each site carry the same
+information as the records of `A` and of `B`. So the encodings at the ends may differ from the
+encoding used in between.
+
+## Main results
+
+* `ManyBody.Routing.Moves.onsite`: a change of encoding at every site.
+* `ManyBody.Routing.Path.endpoints`: circuits with prescribed encodings at both ends.
 -/
 
 open Finset Matrix QuantumCircuit ManyBody.Reversible
@@ -24,6 +38,8 @@ namespace ManyBody.Routing
 variable {S R Ω : Type} [Fintype S] [DecidableEq S] [Fintype R] [DecidableEq R]
   {X Y Z : Ω → S → R} {i j : S} {k m : ℕ}
 
+/-- If the contents of each register in `X` and in `Y` distinguish the same pairs of inputs, then
+`X` is mapped to `Y` without two-site gates. -/
 theorem Moves.onsite (h : ∀ i x y, X x i = X y i ↔ Y x i = Y y i) :
     Moves 0 X Y := by
   let f := fun (U : Finset S) (x : Ω) (i : S) ↦ if i ∈ U then Y x i else X x i
@@ -37,8 +53,10 @@ theorem Moves.onsite (h : ∀ i x y, X x i = X y i ↔ Y x i = Y y i) :
       simpa [f, hi] using h i x y
   simpa [f] using H univ
 
-/-- Realize the same reversible program between any two faithful
-endpoint encodings. -/
+/-- Let the records of `A` be changed into those of `B` by reversible steps of cost `k`, and let
+`code` encode every record that fits faithfully in one register. Let all records of `A` and `B` fit.
+If the contents of `X` at each site carry the same information as the record of `A` there, and those
+of `Y` the same as the record of `B`, then at most `k` two-site gates map `X` to `Y`. -/
 theorem Path.endpoints {T : Type*} {fit : T → Prop} {same : T → Ω → Ω → Prop}
     {A B : S → T} (h : Path fit same k A B) (code : T → Ω → R)
     (hc : ∀ t, fit t → ∀ x y, code t x = code t y ↔ same t x y)

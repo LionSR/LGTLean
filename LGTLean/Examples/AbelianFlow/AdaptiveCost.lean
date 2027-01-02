@@ -7,12 +7,33 @@ import LGTLean.Examples.AbelianFlow.Rectangles
 import LGTLean.Net.SpectralFlow.IndexBounds
 
 /-!
-# A common almost exponential bound on the torus
+# One almost exponential error bound for all properties of a band
 
-In dimension two, all prefactors are at most cubic in the filter index. The fixed
-strength term goes into the constant, outside the optimization over the index.
-A logarithmic index gives a common error profile for local detection, winding
-transitions, preparation and coherent readout.
+The estimates for a low-energy band of the abelian gauge model on the `L × L` torus depend on a
+filter index `p ≥ 1`. Their errors have the form `B_p exp (-(κ / (2 p)) r ^ (p / (p + 1)))`, where
+`r` is a distance, `κ = rateBase s 8 2 M`, `s` is the bandwidth of the filter, `M` bounds the
+couplings, and the numbers `8` and `2` are the growth constants of the torus. The prefactors are
+`codePrefactor p s M`, for local operators and the preparation of states, and
+`recoveryCost (decoderCost s M) (κ / p) (p / (p + 1))`, for decoders.
+
+We show that for `s > 0` and `M ≥ 0` both prefactors are at most `exp (torusScale s M) p ^ 3`. Put
+`logScale x = 1 + log (1 + x)` and `nearLinear x = x / logScale x`. With the index
+`p = adaptiveIndex r = ⌊log (1 + r)⌋ + 1` both errors are therefore at most
+
+    flowError s M r = flowAmplitude s M · exp (-flowRate s M · nearLinear r).
+
+The constants depend only on `s` and `M`.
+
+## Main definitions
+
+* `LGT.AbelianFields.torusScale`: the logarithm of the prefactor.
+* `LGT.AbelianFields.flowRate`, `LGT.AbelianFields.flowAmplitude`, `LGT.AbelianFields.flowError`:
+  the common error bound.
+
+## Main results
+
+* `LGT.AbelianFields.costs_le`: the prefactors grow at most like `p ^ 3`.
+* `LGT.AbelianFields.costs_le_flowError`: the bound at the index adapted to `r`.
 -/
 
 open ManyBody.SpectralFlow SpectralFilter
@@ -23,7 +44,7 @@ namespace LGT.AbelianFields
 
 variable {p : ℕ} {s M r : ℝ}
 
-/-- Logarithm of the constant multiplying the cubic cost of the filter index. -/
+/-- The logarithm of the coefficient of `p ^ 3` in the bound of the prefactors. -/
 def torusScale (s M : ℝ) : ℝ :=
   let J := generatorStrength s 8 2 M
   2 * J + Real.log (8 + (80 + 24 * J) * massScale s 8 2 M)
@@ -35,13 +56,15 @@ theorem torusScale_nonneg (hs : 0 < s) (hM : 0 ≤ M) : 0 ≤ torusScale s M := 
   exact add_nonneg (by positivity) (Real.log_nonneg
     (le_trans (by norm_num : (1 : ℝ) ≤ 8) (le_add_of_nonneg_right (by positivity))))
 
-/-- Rate and prefactor independent of the order of the group at fixed gap and couplings. -/
+/-- The rate in the almost exponential error bound. -/
 def flowRate (s M : ℝ) : ℝ := adaptiveRate (rateBase s 8 2 M / 2)
 
+/-- The prefactor in the almost exponential error bound. -/
 def flowAmplitude (s M : ℝ) : ℝ :=
   Real.exp (torusScale s M) * adaptiveCost 3 (rateBase s 8 2 M / 2) 1
 
-/-- Common almost exponential error per unit of support, at buffer `r`. -/
+/-- The function `flowAmplitude s M · exp (-flowRate s M · r / (1 + log (1 + r)))` of the distance
+`r`. -/
 def flowError (s M r : ℝ) : ℝ :=
   flowAmplitude s M * Real.exp (-(flowRate s M * nearLinear r))
 
@@ -54,8 +77,9 @@ theorem flowAmplitude_pos (s M : ℝ) : 0 < flowAmplitude s M :=
 theorem flowError_pos (s M r : ℝ) : 0 < flowError s M r :=
   mul_pos (flowAmplitude_pos ..) (Real.exp_pos _)
 
-/-- **Cubic prefactor bound** for both detection and recovery. Only the spatial
-weight sum still depends on the order of the filter. -/
+/-- **Cubic growth of the prefactors.** For `p ≥ 1`, `s > 0` and `M ≥ 0`, the prefactors
+`codePrefactor p s M` and `recoveryCost (decoderCost s M) (rate p s 8 2 M) (p / (p + 1))` are at
+most `exp (torusScale s M) p ^ 3`. -/
 theorem costs_le (hp : 1 ≤ p) (hs : 0 < s) (hM : 0 ≤ M) :
     let B := Real.exp (torusScale s M) * p ^ 3
     codePrefactor p s M ≤ B ∧
@@ -90,12 +114,15 @@ theorem costs_le (hp : 1 ≤ p) (hs : 0 < s) (hM : 0 ≤ M) :
       linarith [mul_le_mul_of_nonneg_left hw hJ, show 0 ≤ W * p ^ 3 by positivity])
         (Real.exp_pos _).le
 
+/-- For every natural `p`, `p ^ 3 ≤ exp (3 p)`. -/
 theorem cube_le_exp (p : ℕ) : (p : ℝ) ^ 3 ≤ Real.exp (3 * (p : ℝ)) := by
   rw [show (3 : ℝ) = ((3 : ℕ) : ℝ) by norm_num, Real.exp_natCast_mul]
   exact pow_le_pow_left₀ (by positivity)
     ((le_add_of_nonneg_right zero_le_one).trans (Real.add_one_le_exp _)) _
 
-/-- **Adaptive index bound** for both detection and recovery. -/
+/-- **The common error bound.** For `s > 0`, `M ≥ 0`, `r ≥ 0` and `p = adaptiveIndex r`, each of the
+two prefactors of `costs_le`, multiplied by `exp (-(rate p s 8 2 M / 2) r ^ (p / (p + 1)))`, is at
+most `flowError s M r`. -/
 theorem costs_le_flowError (hs : 0 < s) (hM : 0 ≤ M) (hr : 0 ≤ r) :
     let p := adaptiveIndex r
     let f := Real.exp (-(rate p s 8 2 M / 2 * r ^ kernelExponent p))

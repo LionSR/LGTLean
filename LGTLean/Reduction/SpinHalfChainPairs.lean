@@ -21,8 +21,6 @@ The state `LGT.SpinHalfChain.dimers` is the product of the pairs on the links `(
 It is a singlet of the pseudospin (`LGT.SpinHalfChain.pairRemoval_dimers`), and up to the phases of
 the paths it is a sum of states of paths with nonnegative coefficients
 (`LGT.SpinHalfChain.pos_dimers`).
-
-The statements mention no gauge theory; the file moves to QICLean.
 -/
 
 open ManyBody

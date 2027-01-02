@@ -7,13 +7,30 @@ import LGTLean.Models.YangMills.SignedLinkWaves
 import LGTLean.Reduction.ParityMatrix
 
 /-!
-# The boundary of an oriented square
+# Incidence matrices of links and squares
 
-The odd incidence matrix takes a sum of squares to its oriented edge
-boundary. For the even matrix all incidence numbers are positive.
-On a periodic lattice the sum of all translates of a fixed
-oriented square has zero boundary. At other momenta both matrices
-act on the link directions through explicit two-term waves.
+On the torus `(ℤ/L)^D` let `squareIncidence L D r` be the matrix with a row for every link `e` and a
+column for every plaquette `p` that is zero unless `e` is a link of `p`. For `r = false` (even) its
+entries on the links of `p` are `1`; for `r = true` (odd) they are `±1` according to the direction
+in which `p` traverses `e`, so that the matrix is, up to a sign, the boundary operator from squares
+to links.
+
+The Gram matrices `BᴴB` are the numbers of common links, for `r = false`, and the scalar products of
+the boundaries, for `r = true`. At a momentum of the torus the matrices become the vectors
+`linkWave` and `-boundaryWave`. The sum over all translates of a square with fixed plane and
+orientation has zero boundary.
+
+## Main definitions
+
+* `LGT.YangMills.squareIncidence`: the two incidence matrices.
+
+## Main results
+
+* `LGT.YangMills.squareIncidence_gram_even`, `LGT.YangMills.squareIncidence_gram_odd`: the Gram
+  matrices.
+* `LGT.YangMills.sum_squareIncidence_character`: the Fourier transform.
+* `LGT.YangMills.squareIncidence_mulVec_const`: translation-invariant combinations of squares are
+  cycles.
 -/
 
 open Matrix Finset
@@ -24,8 +41,9 @@ namespace LGT.YangMills
 
 variable {L D : ℕ}
 
-/-- Link by plaquette incidence. At odd parity this is the boundary
-operator. At even parity all traversals of a link have weight one. -/
+/-- The incidence matrix of links and plaquettes: the entry at a link of `p` is `1` if `p` traverses
+it backward, and otherwise `1` for `r = false` and `-1` for `r = true`. All other entries are
+zero. -/
 def squareIncidence (L D : ℕ) (r : Bool) :
     Matrix ((Fin D → ZMod L) × Fin D) (PlaquetteIndex L D) ℂ :=
   .of fun e p ↦ if e ∈ (hypercubicSquares L D p).2.links then
@@ -61,6 +79,9 @@ theorem squareDirection_ne_of_plane_eq {p q : PlaquetteIndex L D} (hpq : p ≠ q
 
 variable [NeZero L]
 
+/-- The Gram matrix of the plaquettes: the sum over the common links of `1` if `p` and `q` traverse
+the link in the same direction, and of `1` (even) or `-1` (odd) if they traverse it in opposite
+directions. -/
 theorem squareIncidence_gram (r : Bool) (p q : PlaquetteIndex L D) :
     ((squareIncidence L D r)ᴴ * squareIncidence L D r) p q =
       ∑ e ∈ (hypercubicSquares L D p).2.links ∩ (hypercubicSquares L D q).2.links,
@@ -79,13 +100,14 @@ theorem squareIncidence_gram (r : Bool) (p q : PlaquetteIndex L D) :
     · simp [hq]
   · simp [hp]
 
+/-- The Gram matrix of the unsigned incidence matrix counts the common links of two plaquettes. -/
 theorem squareIncidence_gram_even (p q : PlaquetteIndex L D) :
     ((squareIncidence L D false)ᴴ * squareIncidence L D false) p q =
       ((faceLinks p ∩ faceLinks q).card : ℂ) := by
   simp [squareIncidence_gram, faceLinks, oddSign]
 
-/-- The convention in `squareIncidence` reverses the sign of `boundaryEntry`
-on the support. The product of two incidences has the same sign. -/
+/-- The Gram matrix of the signed incidence matrix is `boundaryGram`. The entries of
+`squareIncidence` have the opposite sign of `boundaryEntry`, which cancels in the product. -/
 theorem squareIncidence_gram_odd (p q : PlaquetteIndex L D) :
     ((squareIncidence L D true)ᴴ * squareIncidence L D true) p q = boundaryGram p q := by
   rw [squareIncidence_gram, boundaryGram]
@@ -113,14 +135,14 @@ theorem sum_squareIncidence_character {χ : AddChar (Fin D → ZMod L) ℂ} {k :
     cases h : squareDirection ((z, q), false) e <;>
       simp [squareIncidence, oddSign, boundaryEntry, h, faceLinks, mul_ite, neg_ite]
 
-/-- At each link the two incident translates of a fixed square have
-opposite incidence numbers. -/
+/-- For every link the signed incidence numbers of all translates of a plaquette sum to zero: two
+translates contain the link, and they traverse it in opposite directions. -/
 theorem sum_squareIncidence_odd (e : (Fin D → ZMod L) × Fin D) (q : Plane D) :
     ∑ y, squareIncidence L D true e (y, q) = 0 := by
   simpa [boundaryWave_zero] using
     sum_squareIncidence_character (χ := 1) (k := 0) (by simp) true e q
 
-/-- Every translation-invariant combination of squares is a cycle. -/
+/-- A combination of plaquettes whose coefficients depend only on the plane has zero boundary. -/
 theorem squareIncidence_mulVec_const (v : Plane D → ℂ) :
     squareIncidence L D true *ᵥ (fun p ↦ v p.2) = 0 := by
   funext e

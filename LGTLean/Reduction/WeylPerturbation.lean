@@ -32,12 +32,6 @@ min–max step is `LinearMap.IsSymmetric.eigenvalue_le_of_trial_subspace` of QIC
 `x = y + z` with `y = P_U x`, the form of `H₂ - H₁` at `x` is the form at `y`, of size at most
 `η ‖x‖²`, plus two cross terms of size at most `2 s ‖z‖ ‖x‖` each.
 
-This file states no gauge theory, and belongs in QICLean (`QICLean/Spectral/Perturbation/`,
-next to the Weyl bound `Matrix.IsHermitian.abs_eigenvalues₀_sub_le` for matrices). It is stated
-here while its interface is settled against its one application, the quantum-rotor limit of the
-Gauss-law penalty in `LGTLean.Examples.PenaltyPlaquetteRotorWindow`, and moves with the next
-QICLean pin, together with `LGT.Feshbach`.
-
 Source: the rotor limit of Zohar, Cirac and Reznik, arXiv:1503.02312, lines 1786–1793 (the
 regime "where the expectation value, as well as the uncertainty of `δ` are much smaller than
 `N₀`") and lines 1809–1811 (the electric energy from local scattering). Weyl's perturbation

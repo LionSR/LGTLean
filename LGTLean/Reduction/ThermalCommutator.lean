@@ -14,8 +14,6 @@ be a bounded operator, not necessarily unitary or self-adjoint, that commutes wi
 change `u`. If `S` and its adjoint preserve the subspace, then `ρ(S O) = ρ(O S)` for every bounded
 operator `O` (`LGT.IsThermalFamily.hasSum_commutator`). For the generators `S` of a continuous
 symmetry these are the relations between the correlations of a multiplet.
-
-The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open ManyBody

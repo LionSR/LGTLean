@@ -29,8 +29,6 @@ The proofs are in `LGTLean/Reduction/ProductVacuum/ExchangeDressing.lean`, for t
 for an exchange factor, such as those of fermions. The definitions here are the case of the trivial
 exchange factor.
 
-This file mentions no gauge theory; it belongs in QICLean.
-
 ## Main definitions
 
 * `LGT.ProductVacuum.coupled` — the interaction with the terms `c_i V_i`.

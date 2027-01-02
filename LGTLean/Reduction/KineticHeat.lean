@@ -7,11 +7,25 @@ import LGTLean.Reduction.KineticMass
 import LGTLean.Reduction.QuadraticHeat
 
 /-!
-# The exact kinetic coefficient fixes the limiting return amplitude
+# Gaussian limit of the heat kernel with the exact kinetic coefficient
 
-Extend the local quartic remainder over the compact chart and use
-the global lattice lower bound. This proof needs regularity of the
-energy only near zero, so it allows crossings away from rest.
+Let `E : ℝ^D → ℝ` be the continuous lowest level of a Bloch matrix, with a quadratic minimum at
+zero: `E(k) - E(0) = b |k|² + O(|k|⁴)` (`HasKineticCoefficient E b`,
+`LGTLean/Reduction/KineticMass.lean`), and `E(k) - E(0)` bounded below by a multiple of
+`∑_μ (2 - 2 cos k_μ)` (part of `IsQuadraticBand M E w η`, `LGTLean/Reduction/QuadraticBand.lean`).
+If also `|b - w (2 - 2/D)| ≤ η w (2 - 2/D)`, this file proves that for a constant `K`, all `t > 0`
+and all `x`
+
+    |(4π b t)^{D/2} p_t(x) - e^{-|x|² / (4 b t)}| ≤ K / t,
+
+with `p_t(x)` the Fourier integral of `e^{-t (E(k) - E(0))}` over the Brillouin zone
+(`HasGaussianLimit E b K`). Away from zero only the continuity of `E` and the lower bound are used,
+so levels may cross there.
+
+## Main results
+
+* `LGT.HasKineticCoefficient.global`: the quartic remainder on the whole Brillouin zone.
+* `LGT.IsQuadraticBand.gaussian`: the Gaussian limit.
 -/
 
 open Finset Real Filter Matrix
@@ -27,14 +41,16 @@ variable {D : ℕ}
 variable {I : Type*} [Fintype I] [DecidableEq I]
   {M : (Fin D → ℂ) → Matrix I I ℂ} {E : (Fin D → ℝ) → ℝ} {b w η : ℝ}
 
-/-- The constant can depend on the band, including the coupling. -/
+/-- If `E` is continuous and has the kinetic coefficient `b` at zero, then
+`|E(k) - E(0) - b |k|²| ≤ b A |k|⁴` on the whole Brillouin zone, with a constant `A` that depends on
+`E`. Near zero this is the Taylor expansion, and elsewhere it follows from compactness. -/
 theorem HasKineticCoefficient.global (h : HasKineticCoefficient E b) (he : Continuous E) :
     ∃ A, 0 ≤ A ∧ ∀ k ∈ brillouinZone D,
       |E k - E 0 - b * momentumSq k| ≤ b * (A * momentumSq k ^ 2) := by
-  obtain ⟨C,hC,hr⟩ := h.expansion
-  obtain ⟨δ,hδ,hd⟩ := Metric.eventually_nhds_iff.mp hr
+  obtain ⟨C, hC, hr⟩ := h.expansion
+  obtain ⟨δ, hδ, hd⟩ := Metric.eventually_nhds_iff.mp hr
   have hb := h.pos
-  obtain ⟨L,hL⟩ := (isCompact_closedBall (0 : Fin D → ℝ) π).exists_bound_of_continuousOn
+  obtain ⟨L, hL⟩ := (isCompact_closedBall (0 : Fin D → ℝ) π).exists_bound_of_continuousOn
     (f := fun k ↦ E k - E 0 - b * momentumSq k) (by fun_prop)
   let A := max C (|L| / δ ^ 4)
   refine ⟨A / b, by unfold A; positivity, ?_⟩
@@ -54,13 +70,14 @@ theorem HasKineticCoefficient.global (h : HasKineticCoefficient E b) (he : Conti
     exact ((div_le_iff₀ (by positivity)).mp hm).trans
       (mul_le_mul_of_nonneg_left ((pow_le_pow_left₀ hδ.le hk' 4).trans hq) ha)
 
-/-- **Gaussian propagation at the exact kinetic coefficient**, with no
-residual perturbative error and no restriction on spatial separation. -/
+/-- **Gaussian limit of the heat kernel.** For a continuous level `E` with a quadratic band edge,
+with the kinetic coefficient `b` and `|b - w (2 - 2/D)| ≤ η w (2 - 2/D)`, the rescaled heat kernel
+differs from `e^{-|x|²/(4bt)}` by at most `K / t`, uniformly in `x`, for some constant `K`. -/
 theorem IsQuadraticBand.gaussian (h : IsQuadraticBand M E w η) (he : Continuous E)
     (hb : HasKineticCoefficient E b)
     (ha : |b - w * waveSlope D| ≤ η * (w * waveSlope D)) :
     ∃ K, HasGaussianLimit E b K := by
-  obtain ⟨A,hA,hk⟩ := hb.global he
+  obtain ⟨A, hA, hk⟩ := hb.global he
   let c := heatDecay η / (1 + η)
   have hη := h.nonneg
   have hc := h.decay_pos

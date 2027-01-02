@@ -19,8 +19,6 @@ entropy is therefore that of the vector in the tensor product of the spaces of t
 *Proof.* A finite section of the coefficients of `Ω'` is `U M Vᵀ` with a finite section `M` of the
 coefficients of `Ω` and matrices `U`, `V` with orthonormal rows, and contractions do not increase
 the weighted entropy (`LGT.SiteEntropy.weightedEntropy_mul_le`).
-
-This file mentions no gauge theory and belongs in QICLean.
 -/
 
 open Matrix ManyBody LGT.SiteEntropy

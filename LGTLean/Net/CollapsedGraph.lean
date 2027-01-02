@@ -15,8 +15,6 @@ The map `π : X → W` collapses `B` to `o` and is injective on the other vertic
 are bonds of `X` by an embedding, and all other bonds of `X` have no coupling.
 
 The mean of a spin increases if more spins are fixed to be `+1` (`LGT.Ising.plusMean_mono`).
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open Finset LGT.RandomCluster LGT.SpinClusters

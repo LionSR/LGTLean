@@ -7,13 +7,26 @@ import LGTLean.Net.PolynomialCertificate.CoefficientTest
 import Mathlib.Tactic.Ring
 
 /-!
-# Splitting a polynomial expression into two natural polynomials
+# Polynomial expressions as differences of polynomials with natural coefficients
 
-Subtraction exchanges the two parts of the subtrahend. The degree
-calculation follows the expression tree without expanding the products.
+An `Expr k` is an expression in `k` variables built from natural numbers by addition, subtraction
+and multiplication. Its value in a commutative ring is a difference `u - v` of the values of two
+polynomials with natural coefficients. These are formed recursively: a subtraction exchanges the
+two polynomials of its second argument, and for a product
+`(u - v) (u' - v') = (u u' + v v') - (v u' + u v')`. The pair can be evaluated in any commutative
+semiring (`parts`) without expanding the products. The number `degree`, read off from the
+expression, bounds the total degrees of both polynomials.
 
-Move the calculation to QICLean once the coefficient certificate
-interface has been tested on the vertex inequalities.
+## Main definitions
+
+* `ManyBody.PolynomialCertificate.Expr`: the expressions, with `Expr.value`, `Expr.parts`,
+  `Expr.polys`.
+
+## Main results
+
+* `ManyBody.PolynomialCertificate.Expr.degree_polys`: the bound on the degrees.
+* `ManyBody.PolynomialCertificate.Expr.parts_eq`: evaluation of the two polynomials.
+* `ManyBody.PolynomialCertificate.Expr.value_eq`: the value as a difference.
 -/
 
 open MvPolynomial
@@ -22,12 +35,18 @@ noncomputable section
 
 namespace ManyBody.PolynomialCertificate
 
-/-- Expressions over the integers, built without division. -/
+/-- Polynomial expressions in `k` variables, built from natural numbers by addition, subtraction
+and multiplication. -/
 inductive Expr (k : ℕ) where
+  /-- A natural number. -/
   | lit (n : ℕ)
+  /-- A variable. -/
   | var (i : Fin k)
+  /-- A sum. -/
   | plus (a b : Expr k)
+  /-- A difference. -/
   | minus (a b : Expr k)
+  /-- A product. -/
   | times (a b : Expr k)
 
 namespace Expr
@@ -40,12 +59,15 @@ instance : Add (Expr k) := ⟨.plus⟩
 instance : Sub (Expr k) := ⟨.minus⟩
 instance : Mul (Expr k) := ⟨.times⟩
 
+/-- The formal degree of an expression: the maximum for sums and differences, the sum for
+products. -/
 def degree : Expr k → ℕ
   | .lit _ => 0
   | .var _ => 1
   | .plus a b | .minus a b => max a.degree b.degree
   | .times a b => a.degree + b.degree
 
+/-- The value of an expression at a point of a commutative ring. -/
 def value {R : Type*} [CommRing R] (x : Fin k → R) : Expr k → R
   | .lit n => n
   | .var i => x i
@@ -53,9 +75,11 @@ def value {R : Type*} [CommRing R] (x : Fin k → R) : Expr k → R
   | .minus a b => value x a - value x b
   | .times a b => value x a * value x b
 
+/-- The values at a point of a commutative semiring of the two polynomials whose difference is the
+expression. -/
 def parts {R : Type*} [CommSemiring R] (x : Fin k → R) : Expr k → R × R
-  | .lit n => (n,0)
-  | .var i => (x i,0)
+  | .lit n => (n, 0)
+  | .var i => (x i, 0)
   | .plus a b => ((parts x a).1 + (parts x b).1, (parts x a).2 + (parts x b).2)
   | .minus a b => ((parts x a).1 + (parts x b).2, (parts x a).2 + (parts x b).1)
   | .times a b =>
@@ -63,9 +87,11 @@ def parts {R : Type*} [CommSemiring R] (x : Fin k → R) : Expr k → R × R
     let v := parts x b
     (u.1 * v.1 + u.2 * v.2, u.2 * v.1 + u.1 * v.2)
 
+/-- The two polynomials with natural coefficients whose difference is the expression. -/
 def polys (e : Expr k) : MvPolynomial (Fin k) ℕ × MvPolynomial (Fin k) ℕ :=
   e.parts X
 
+/-- The total degrees of the two polynomials are at most the formal degree of the expression. -/
 theorem degree_polys (e : Expr k) :
     e.polys.1.totalDegree ≤ e.degree ∧ e.polys.2.totalDegree ≤ e.degree := by
   unfold polys
@@ -87,6 +113,8 @@ theorem degree_polys (e : Expr k) :
     exact ⟨(totalDegree_add _ _).trans (max_le (hprod ha.1 hb.1) (hprod ha.2 hb.2)),
       (totalDegree_add _ _).trans (max_le (hprod ha.2 hb.1) (hprod ha.1 hb.2))⟩
 
+/-- At a point `x` with natural coordinates, `parts x e` consists of the values of the two
+polynomials. -/
 theorem parts_eq (x : Fin k → ℕ) (e : Expr k) :
     (eval x e.polys.1, eval x e.polys.2) = e.parts x := by
   unfold polys
@@ -96,6 +124,7 @@ theorem parts_eq (x : Fin k → ℕ) (e : Expr k) :
   | plus a b ha hb | minus a b ha hb | times a b ha hb =>
     simp only [parts, map_mul, map_add, ← ha, ← hb]
 
+/-- The value of an expression is the difference of the values of its two polynomials. -/
 theorem value_eq {R : Type*} [CommRing R] (x : Fin k → R) (e : Expr k) :
     e.value x = eval₂ (Nat.castRingHom R) x e.polys.1 -
       eval₂ (Nat.castRingHom R) x e.polys.2 := by

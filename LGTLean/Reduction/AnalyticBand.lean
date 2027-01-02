@@ -9,13 +9,20 @@ import LGTLean.Reduction.BlochRepresentative
 import LGTLean.Reduction.BlochMatrixLimit
 
 /-!
-# Analyticity of a simple dispersion relation
+# Analyticity of the lowest level where it is simple
 
-A switch between nonorthogonal and orthonormal frames is harmless
-because we only identify characteristic polynomials. Continuity of
-the lowest level holds on the whole real torus. Analyticity holds at
-every simple point, in particular throughout an explicit neighbourhood
-in the quadratic case. This file belongs in QICLean.
+Let `M k` be a family of matrices, and let `N` be an analytic periodic family that is Hermitian at
+real momenta and has there the characteristic polynomials of `M` (`IsBlochRepresentative M N`,
+`LGTLean/Reduction/BlochRepresentative.lean`). Let `E k` be the least eigenvalue of `M k` for real
+`k`. Then `E` is continuous on `ℝ^D`, and it is real analytic at every `k` where it is a simple root
+of the characteristic polynomial. For a family with a quadratic band edge
+(`IsQuadraticBand M E w η`), the lowest level is simple, hence analytic, if
+`(1 + η) Δ(k) < (1 - η) D` with `Δ(k) = ∑_μ (2 - 2 cos k_μ)`, in particular near zero.
+
+## Main results
+
+* `LGT.IsBlochRepresentative.continuous_lowest`, `LGT.IsBlochRepresentative.analytic_lowest`.
+* `LGT.IsQuadraticBand.analytic`, `LGT.IsQuadraticBand.analytic_zero`.
 -/
 
 open Matrix Filter Finset
@@ -31,6 +38,7 @@ variable {D : ℕ} {I : Type*} [Fintype I] [DecidableEq I]
 
 namespace IsBlochRepresentative
 
+/-- The entries of the representative `N` are real analytic functions of the real momenta. -/
 theorem analytic_real (h : IsBlochRepresentative M N) (i j : I) (k : Fin D → ℝ) :
     AnalyticAt ℝ (fun x : Fin D → ℝ ↦ N (fun μ ↦ x μ) i j) k := by
   let f (x : Fin D → ℝ) (μ : Fin D) := (x μ : ℂ)
@@ -41,11 +49,12 @@ theorem analytic_real (h : IsBlochRepresentative M N) (i j : I) (k : Fin D → �
   have hk : f k ∈ momentumStrip (1 / 4) := by simp [f, momentumStrip]
   exact AnalyticAt.comp (g := fun y ↦ N y i j) ((h.analytic i j _ hk).restrictScalars) hf
 
+/-- At real momenta the matrices `N k` and `M k` have the same spectrum. -/
 theorem spectrum_eq (h : IsBlochRepresentative M N) (k : Fin D → ℝ) :
     spectrum ℂ (N fun μ ↦ k μ) = spectrum ℂ (M fun μ ↦ k μ) :=
   spectrum_eq_of_charpoly_eq (h.charpoly k)
 
-/-- Global continuity, allowing crossings. -/
+/-- The least eigenvalue is a continuous function of the real momenta, also where levels cross. -/
 theorem continuous_lowest (h : IsBlochRepresentative M N)
     (he : ∀ k, (E k : ℂ) ∈ spectrum ℂ (M fun μ ↦ k μ))
     (hl : ∀ k, ∀ z ∈ spectrum ℂ (M fun μ ↦ k μ), E k ≤ z.re) : Continuous E := by
@@ -75,7 +84,8 @@ theorem continuous_lowest (h : IsBlochRepresentative M N)
   rw [Real.dist_eq]
   exact abs_lt.mpr ⟨by linarith [(abs_le.mp hy').1], by linarith [(abs_le.mp hx').2]⟩
 
-/-- Analyticity holds at every simple point of the lowest branch. -/
+/-- The least eigenvalue is real analytic at every momentum where it is a simple root of the
+characteristic polynomial. -/
 theorem analytic_lowest (h : IsBlochRepresentative M N)
     (he : ∀ k, (E k : ℂ) ∈ spectrum ℂ (M fun μ ↦ k μ))
     (hl : ∀ k, ∀ z ∈ spectrum ℂ (M fun μ ↦ k μ), E k ≤ z.re) (k : Fin D → ℝ)
@@ -93,11 +103,14 @@ end IsBlochRepresentative
 
 namespace IsQuadraticBand
 
+/-- The lowest level of a quadratic band edge is real analytic where `(1 + η) Δ(k) < (1 - η) D`,
+with `Δ(k) = ∑_μ (2 - 2 cos k_μ)`. -/
 theorem analytic (h : IsQuadraticBand M E w η) (hN : IsBlochRepresentative M N)
     (k : Fin D → ℝ) (hk : (1 + η) * laplaceWave k < (1 - η) * D) :
     AnalyticAt ℝ E k :=
   hN.analytic_lowest h.mem h.least k (h.simple_of_small k hk).simple
 
+/-- The lowest level of a quadratic band edge is real analytic at zero momentum. -/
 theorem analytic_zero (h : IsQuadraticBand M E w η) (hN : IsBlochRepresentative M N) :
     AnalyticAt ℝ E 0 := by
   have hd : 0 < D := by have := h.dim; omega

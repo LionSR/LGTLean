@@ -30,8 +30,6 @@ that
 `⟨ψ, H ψ⟩ ≥ (1 - 100 a - 2 A) D + ∑_y |χ(y)|² Φ(z(y)) - ε ‖ψ‖²` for `χ = U ψ` of the energy `D`,
 and `⟨ψ, H ψ⟩ ≤ Φ(z) + ε` for the image `ψ = U^* |z⟩` of a configuration without energy, with an
 error `ε` of the fifth order for every site.
-
-The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open ManyBody LGT.FluxTail LGT.ProductVacuum Filter Topology

@@ -7,40 +7,62 @@ import Mathlib.Algebra.BigOperators.Intervals
 import Mathlib.Algebra.BigOperators.Ring.Finset
 
 /-!
-# Weighted counting under a monotone boundary
+# Evaluating a double sum over a staircase region in linear time
 
-Count pairs satisfying a predicate that is antitone in the first index
-and monotone in the second. A step discards one row or one column. No array
-of weights is needed. Two forward streams and the remaining column weight
-suffice. This counting lemma is independent of gauge theory and belongs in
-QICLean.
+Let `a_0, …, a_{m-1}` and `b_0, …, b_{n-1}` be natural numbers and let `P i j` be a decidable
+relation that, in each row `i`, holds from some column on, and for which these columns move to the
+right as `i` grows. The program `count` evaluates `∑_{i < m, j < n, P i j} a_i b_j` with at most
+`m + n` evaluations of `P`. It starts at `(0, 0)` with `t = ∑_j b_j`. If `P i j` holds, it adds
+`a_i t` and proceeds to the next row; otherwise it subtracts `b_j` from `t` and proceeds to the next
+column.
+
+The two sequences are given by states that are advanced by one step at a time (`Row`), so that they
+need not be stored.
+
+## Main definitions
+
+* `ManyBody.MonotoneSweep.Row`: a sequence produced by successive states.
+* `ManyBody.MonotoneSweep.Staircase`: the monotonicity of `P`.
+* `ManyBody.MonotoneSweep.count`: the program.
+
+## Main results
+
+* `ManyBody.MonotoneSweep.count_eq`: its value is the double sum.
 -/
 
 open Finset
 
 namespace ManyBody.MonotoneSweep
 
-/-- A stream that advances from index k to index k + 1. Only the first state
-is needed at run time. -/
+/-- A sequence of natural numbers that is read off from a state, which is advanced from the index
+`i` to `i + 1`. -/
 structure Row (σ : Type) where
+  /-- The state at each index. The program uses only the first one. -/
   state : ℕ → σ
+  /-- The step from the state at `i` to the state at `i + 1`. -/
   advance : ℕ → σ → σ
+  /-- The term of the sequence at `i` as a function of the state. -/
   read : ℕ → σ → ℕ
+  /-- Advancing the state at `i` gives the state at `i + 1`. -/
   next : ∀ i, advance i (state i) = state (i + 1)
 
 variable {σ τ : Type} (A : Row σ) (B : Row τ) {m n : ℕ}
   (P : ℕ → ℕ → Prop) [DecidableRel P]
 
-/-- The reference sequence. -/
+/-- The `i`-th term of the sequence. -/
 def Row.coeff (a : Row σ) (i : ℕ) := a.read i (a.state i)
 
-/-- Truth extends to the right, falsity extends downwards. -/
+/-- For indices `i < m` and `j < n`, the relation `P i j` is preserved when `j` grows, and its
+negation is preserved when `i` grows. -/
 structure Staircase (P : ℕ → ℕ → Prop) (m n : ℕ) : Prop where
+  /-- If `P i j` holds, it holds for all larger columns. -/
   right : ∀ i < m, ∀ j k, j ≤ k → k < n → P i j → P i k
+  /-- If `P i j` fails, it fails for all larger rows. -/
   down : ∀ j < n, ∀ i k, i ≤ k → k < m → ¬P i j → ¬P k j
 
-/-- Tail recursion. Each comparison consumes one unit of fuel, and the two
-streams need not be materialized. -/
+/-- The loop of the program with the arguments: number of remaining steps, current row `i` and
+column `j`, states of the two sequences, sum of `b_l` over the remaining columns `l ≥ j`, and
+accumulated result. -/
 def sweep (m n : ℕ) : ℕ → ℕ → ℕ → σ → τ → ℕ → ℕ → ℕ
   | 0, _, _, _, _, _, acc => acc
   | fuel + 1, i, j, a, b, tail, acc =>
@@ -89,9 +111,12 @@ private theorem sweep_spec (h : Staircase P m n)
       · have hj : n ≤ j := by omega
         simp [Ico_eq_empty_of_le hj]
 
-/-- Count a weighted staircase in at most m + n steps. -/
+/-- The program for `∑_{i < m, j < n, P i j} a_i b_j`, with `total = ∑_{j < n} b_j` as an input. It
+makes at most `m + n` steps. -/
 def count (m n total : ℕ) : ℕ := sweep A B P m n (m + n) 0 0 (A.state 0) (B.state 0) total 0
 
+/-- If `P` is a staircase for `m` rows and `n` columns and `total = ∑ l < n, b_l`, then `count`
+returns `∑ k < m, ∑ l < n, if P k l then a_k * b_l else 0`. -/
 theorem count_eq (h : Staircase P m n) {total : ℕ} (ht : total = ∑ l ∈ range n, B.coeff l) :
     count A B P m n total =
       ∑ k ∈ range m, ∑ l ∈ range n, if P k l then A.coeff k * B.coeff l else 0 := by

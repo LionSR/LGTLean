@@ -31,8 +31,6 @@ the support of `Φ`. A term is zero if the variables with a charge do not occur 
 factors. Otherwise it has `D ≥ 1` factors `f_{p,a}`, each with a factor `ε`, and is an integral of
 the same kind for an observable with a charge for which at least `N - D` plaquettes are needed.
 The removal of the other factors costs a constant for every plaquette.
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open MeasureTheory Finset Function

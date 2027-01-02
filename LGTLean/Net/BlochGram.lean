@@ -7,12 +7,31 @@ import LGTLean.Net.BlochMultiplier
 import LGTLean.Net.MatrixMultiplier
 
 /-!
-# Gram matrices of translates in Fourier space
+# Gram matrices of lattice translates in Fourier space
 
-Let `T` be a change of basis with matrix `C(t)` in momentum space. The scalar products
-of its translates with a family of vectors are the Fourier coefficients of the
-columns obtained by applying `C(t)ᴴ` to that family. In particular the Gram matrix of
-the translates has symbol `C(t)ᴴ C(t)`.
+Let `ManyBody.BlochSpace D Q` be the space of the square-integrable functions on the torus `(ℝ/ℤ)^D`
+with values in `ℂ^Q`. The translate by `x ∈ ℤ^D` of the basis vector `q` is the function
+`ManyBody.BlochSpace.wave (x, q) = e^{-2π i x·t} e_q`. Let `T` be a bounded operator that commutes
+with translations. It acts as the multiplication by a matrix function `C(t)`
+(`ManyBody.IsMatrixMultiplier`). For a family `v_j` of vectors let `v(t)` be the matrix with the
+columns `v_j(t)` (`ManyBody.BlochSpace.columns`). Then
+
+`∑_n e^{2π i n·t} ⟨T (wave (-n, i)), v_j⟩ = (C(t)ᴴ v(t))_{i j}` for almost every `t`,
+
+if the series converge absolutely. For `v_j = T (wave (0, j))` the right side is the Gram matrix
+`C(t)ᴴ C(t)`.
+
+## Main definitions
+
+* `ManyBody.BlochSpace.series s`: the matrix function `∑_n e^{2π i n·t} s i j n`.
+
+## Main results
+
+* `ManyBody.BlochSpace.multiplier_of_wave`: the operator `T` is the multiplication by the matrix
+  with the columns `T (wave (0, q))`.
+* `ManyBody.BlochSpace.series_eq_gram`: the formula above.
+* `ManyBody.BlochSpace.intertwine_of_series`: for an invertible `T`, a relation between two such
+  series gives a similarity of matrices for almost every `t`.
 -/
 
 open Filter Matrix MeasureTheory UnitAddTorus
@@ -25,12 +44,13 @@ namespace ManyBody.BlochSpace
 variable {D : ℕ} {Q : Type*} [Fintype Q] [DecidableEq Q]
 
 omit [DecidableEq Q] in
-/-- Matrix Fourier series with the positive sign in the exponential. -/
+/-- The matrix function `t ↦ ∑_n e^{2π i n·t} s i j n`, for a family `s i j` of functions on
+`ℤ^D`. -/
 def series (s : Q → Q → (Fin D → ℤ) → ℂ) (t : UnitAddTorus (Fin D)) : Matrix Q Q ℂ :=
   Matrix.of fun i j ↦ ∑' n, mFourier n t * s i j n
 
-/-- A change of basis taking each character to the same character times a fixed
-column acts by matrix multiplication on arbitrary vectors. -/
+/-- If `T` maps `wave (x, q)` to `e^{-2π i x·t} v_q(t)`, for all `x` and `q`, then `T` is the
+multiplication by the matrix with the columns `v_q(t)`. -/
 theorem multiplier_of_wave (T : BlochSpace D Q →L[ℂ] BlochSpace D Q) (v : Q → BlochSpace D Q)
     (hT : ∀ x q, ∀ᵐ t ∂momentumMeasure D, T (wave (x, q)) t = mFourier (-x) t • v q t) :
     IsMatrixMultiplier (LinearIsometryEquiv.refl ℂ _) T (columns v) := by
@@ -38,8 +58,10 @@ theorem multiplier_of_wave (T : BlochSpace D Q →L[ℂ] BlochSpace D Q) (v : Q 
     (fun p ↦ basis_apply p) v ?_
   simpa only [basis_apply] using hT
 
-/-- **Fourier series of the scalar products.** The vector with the indicated
-coefficients is simply the image under the adjoint of the change of basis. -/
+/-- **The Fourier series of the inner products of the translates with a family of vectors.** If `T`
+is the multiplication by `C(t)` and the inner products `s i j n = ⟨T (wave (-n, i)), v_j⟩` are
+absolutely summable in `n`, then their Fourier series is `C(t)ᴴ v(t)` for almost every `t`, where
+`v(t)` has the columns `v_j(t)`. -/
 theorem series_eq_gram (T : BlochSpace D Q →L[ℂ] BlochSpace D Q)
     {C : UnitAddTorus (Fin D) → Matrix Q Q ℂ}
     (hT : IsMatrixMultiplier (LinearIsometryEquiv.refl ℂ _) T C)
@@ -58,9 +80,11 @@ theorem series_eq_gram (T : BlochSpace D Q →L[ℂ] BlochSpace D Q)
     exact h₁.symm.trans (congrFun h₂ i)
   exact he.mono fun _ ht ↦ Matrix.ext ht
 
-/-- **Cancellation of the Gram factor.** If the change of basis is onto and an
-equation holds between the Fourier transforms of the two tables of scalar products,
-the corresponding matrices are similar almost everywhere. -/
+/-- Let `T` be invertible and the multiplication by the matrix `v(t)` with the columns `v_j(t)`, and
+let `w_j(t) = S(t) v_j(t)`. Let `s` and `h` be the inner products of the `T (wave (-n, i))` with
+`v_j` and with `w_j`, absolutely summable in `n`, and let their Fourier series satisfy
+`series s t * F t = series h t`. Then, for almost every `t`, `v(t)` is invertible and
+`S(t) v(t) = v(t) F(t)`. -/
 theorem intertwine_of_series {T : BlochSpace D Q ≃L[ℂ] BlochSpace D Q}
     {v w : Q → BlochSpace D Q}
     (hT : IsMatrixMultiplier (LinearIsometryEquiv.refl ℂ _) T (columns v))

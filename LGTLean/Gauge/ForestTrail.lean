@@ -9,11 +9,18 @@ import LGTLean.Gauge.SpanningTree
 import Mathlib.GroupTheory.FreeGroup.Basic
 
 /-!
-# Uniqueness of trails in a forest
+# Uniqueness of the path between two vertices of a forest
 
-On a forest the endpoints determine every holonomy. Take the
-configuration of free generators. A trail gives a reduced word, so
-the holonomy determines the trail itself.
+Let `s` be a set of links without cycles (`(Λ.sublattice s id).IsForest`) in a lattice with finitely
+many vertices. Two paths in `s` with the same ends have the same holonomy for every configuration
+with values in any group. Two paths in `s` with the same ends that use no link twice are equal. For
+the proof one takes the configuration that assigns to each link the corresponding generator of the
+free group: a path without repeated links gives a reduced word, from which its steps can be read
+off.
+
+## Main results
+
+* `LGT.Lattice.Path.holonomy_eq_of_isForest`, `LGT.Lattice.Path.eq_of_isForest`.
 -/
 
 namespace LGT.Lattice.Path
@@ -48,11 +55,14 @@ private theorem sigma_eq_of_steps_eq {x y : V} (p : Λ.Path x y) :
       have hh := Sigma.mk.inj_iff.mp (ih r hr)
       rw [eq_of_heq hh.2]
 
+/-- A path with given ends is determined by the list of its links and the directions in which it
+follows them. -/
 theorem steps_injective {x y : V} : Function.Injective (steps (Λ := Λ) (x := x) (y := y)) :=
   fun p q h ↦ eq_of_heq (Sigma.mk.inj_iff.mp (sigma_eq_of_steps_eq p q h)).2
 
-/-- The Boolean in `steps` marks reversal, so the value of a forward
-link is the inverse of the free generator in this formula. -/
+/-- The word of the steps of a path in the free group on the links is its holonomy for the
+configuration `e ↦ e⁻¹`. The inverse appears because `steps` marks the links followed backwards with
+`true`. -/
 theorem mk_steps : ∀ {x y : V} (p : Λ.Path x y),
     FreeGroup.mk p.steps = p.holonomy (fun e ↦ (FreeGroup.of e)⁻¹)
   | _, _, .nil _ => rfl
@@ -65,12 +75,14 @@ theorem mk_steps : ∀ {x y : V} (p : Λ.Path x y),
 
 variable [DecidableEq E] {x y : V} {s : Finset E}
 
+/-- The word of a path without repeated links is reduced. -/
 theorem isReduced_steps {p : Λ.Path x y} (hp : p.links.card = p.length) :
     FreeGroup.IsReduced p.steps := by
   have hh := nodup_linkList_of_card hp
   rw [linkList, List.Nodup, List.pairwise_map] at hh
   exact (hh.imp (fun h he ↦ (h he).elim)).isChain
 
+/-- Two paths with the same ends and with links in a common forest have the same holonomy. -/
 theorem holonomy_eq_of_isForest [Finite V] {G : Type*} [Group G]
     (hf : (Λ.sublattice s id).IsForest) {p q : Λ.Path x y}
     (hp : p.links ⊆ s) (hq : q.links ⊆ s) (u : E → G) :
@@ -83,8 +95,8 @@ theorem holonomy_eq_of_isForest [Finite V] {G : Type*} [Group G]
     q.holonomy_eq_of_eq_on_links (v := v) (fun e h ↦ he e (hq h))]
   simp only [v, holonomy_conj, holonomy_one]
 
-/-- Two trails with the same endpoints in a common forest agree,
-including all orientations and the order of the links. -/
+/-- Two paths with the same ends, without repeated links and with links in a common forest, are
+equal. -/
 theorem eq_of_isForest [Finite V] (hf : (Λ.sublattice s id).IsForest)
     {p q : Λ.Path x y} (hp : p.links.card = p.length) (hq : q.links.card = q.length)
     (hs : p.links ⊆ s) (ht : q.links ⊆ s) : p = q := by

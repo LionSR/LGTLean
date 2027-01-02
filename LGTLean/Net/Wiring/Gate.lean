@@ -6,13 +6,26 @@ Authors: LGTLean contributors
 import LGTLean.Net.Crossing.JoinCost
 
 /-!
-# A partition of the sites at each layer
+# The partition of the sites given by a layer of gates
 
-Keep every nonempty gate cell, and make the free wires singleton
-parts. The decrease in the number of parts from the singleton
-partition is exactly the work of the layer.
+A layer of a circuit on the finite set of sites `V` consists of gates on pairwise disjoint sets of
+sites, the cells, and of operations on the single sites met by no cell, the free sites. The
+nonempty cells and the singletons of the free sites partition `V`. The parts are indexed by
+`Parts L`, and `owner L v` is the part containing the site `v`. The number of parts satisfies
 
-The circuit estimates belong in QICLean with the cut-rank interface.
+    |V| = |Parts L| + ∑ over the cells b, (|b| - 1),
+
+so the number of sites minus the number of parts is the cost of the layer in the sense of
+`QuantumCircuit.Cut.joinCost`.
+
+## Main definitions
+
+* `QuantumCircuit.Wiring.Parts`, `QuantumCircuit.Wiring.sites`, `QuantumCircuit.Wiring.owner`.
+
+## Main results
+
+* `QuantumCircuit.Wiring.membership`: every site lies in exactly one part.
+* `QuantumCircuit.Wiring.card_parts`: the number of parts.
 -/
 
 open Matrix Finset ManyBody
@@ -26,11 +39,11 @@ variable {V : Type} [DecidableEq V] {X Y Z : V → Type}
 
 variable (L : Layer Γ G X Y)
 
-/-- Include every site, including those acted on only by onsite maps. -/
+/-- The parts of the partition: the nonempty cells of the layer and the free sites. -/
 abbrev Parts (L : Layer Γ G X Y) :=
   ↥(L.cells.filter fun b ↦ (Γ.cell b).Nonempty) ⊕ L.Free
 
-/-- The sites sharing a gate, or a single free site. -/
+/-- The set of sites of a part: the cell, or the single free site. -/
 def sites : Parts L → Finset V
   | .inl b => Γ.cell b
   | .inr v => {v.val}
@@ -42,6 +55,7 @@ theorem sites_nonempty (i : Parts L) : (sites L i).Nonempty := by
   | inr v => exact singleton_nonempty _
 
 omit [GateFamily G] in
+/-- Every site lies in exactly one part. -/
 theorem membership (v : V) : ∃! i, v ∈ sites L i := by
   by_cases h : v ∈ L.cells.biUnion Γ.cell
   · obtain ⟨b, hb, hv⟩ := mem_biUnion.1 h
@@ -59,21 +73,24 @@ theorem membership (v : V) : ∃! i, v ∈ sites L i := by
   | inl j => exact (h (mem_biUnion.2 ⟨j, (mem_filter.1 j.property).1, hi⟩)).elim
   | inr u => exact congrArg Sum.inr (Subtype.ext (mem_singleton.1 hi).symm)
 
-/-- The node owning the wire at this layer. -/
+/-- The part containing the site `v`. -/
 def owner (v : V) := (membership L v).choose
 
 omit [GateFamily G] in
+/-- The part containing `v` is `i` if and only if `v` is one of the sites of `i`. -/
 theorem owner_eq (v : V) (i : Parts L) : owner L v = i ↔ v ∈ sites L i :=
   ⟨fun h ↦ h ▸ (membership L v).choose_spec.1,
     fun h ↦ ((membership L v).choose_spec.2 i h).symm⟩
 
 omit [GateFamily G] in
+/-- Every part contains a site. -/
 theorem owner_onto : Function.Surjective (owner L) := by
   intro i
   obtain ⟨v, hv⟩ := sites_nonempty L i
   exact ⟨v, (owner_eq L v i).2 hv⟩
 
 omit [GateFamily G] in
+/-- Two sites of one cell lie in the same part. -/
 theorem owner_constant {b : Γ.Cell} (hb : b ∈ L.cells) {u v : V} (hu : u ∈ Γ.cell b)
     (hv : v ∈ Γ.cell b) : owner L u = owner L v := by
   let i : Parts L := .inl ⟨b, mem_filter.2 ⟨hb, u, hu⟩⟩
@@ -82,11 +99,13 @@ theorem owner_constant {b : Γ.Cell} (hb : b ∈ L.cells) {u v : V} (hu : u ∈ 
 variable [Fintype V]
 
 omit [GateFamily G] in
+/-- The sites whose part is `i` are the sites of `i`. -/
 theorem owner_fiber (i : Parts L) : univ.filter (fun v ↦ owner L v = i) = sites L i := by
   ext v
   simp [owner_eq]
 
 omit [GateFamily G] in
+/-- If every cell has at most `a` sites and `a > 0`, every part has at most `a` sites. -/
 theorem owner_size {a : ℕ} (ha : 0 < a) (h : ∀ b ∈ L.cells, (Γ.cell b).card ≤ a)
     (i : Parts L) : (univ.filter fun v ↦ owner L v = i).card ≤ a := by
   rw [owner_fiber]
@@ -95,6 +114,7 @@ theorem owner_size {a : ℕ} (ha : 0 < a) (h : ∀ b ∈ L.cells, (Γ.cell b).ca
   | inr v => simpa [sites] using (show 1 ≤ a from ha)
 
 omit [GateFamily G] in
+/-- The number of sites is the number of parts plus the sum of `|b| - 1` over the cells `b`. -/
 theorem card_parts :
     Fintype.card V = Fintype.card (Parts L) + ∑ b ∈ L.cells, Cut.joinCost Γ b := by
   have h1 : Fintype.card V = ∑ i : Parts L, (sites L i).card := by

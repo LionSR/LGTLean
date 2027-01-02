@@ -6,13 +6,21 @@ Authors: LGTLean contributors
 import LGTLean.Net.VectorForms
 
 /-!
-# A counting-measure bound from invariant amplitudes
+# The weight of an event met once by a family of symmetries
 
-No group structure on the index set is needed. If at most one of
-the permutations can take any point to an event, the event has
-probability at most the reciprocal of their number.
+Let `x : T → ℂ` be a function on a finite set, invariant under permutations `σ j`, `j ∈ J`, that
+need not form a group. Let `P` be an event such that for each `t` at most one of the points
+`σ j t` lies in `P`. Then
 
-This belongs with the finite bipartite estimates in QICLean.
+    |J| ∑ t ∈ P, |x t|² ≤ ∑ t, |x t|²,
+
+since the sets `σ j⁻¹ P` are disjoint and have equal weight. The sum on the right is
+`ManyBody.normSqSum x`. The file also proves that this sum is multiplicative for a product
+`y t = f a g b`, where `t` corresponds to `(a, b)`.
+
+## Main results
+
+* `ManyBody.Crossing.orbit_bound`, `ManyBody.Crossing.normSqSum_factor`.
 -/
 
 open Matrix Finset
@@ -25,6 +33,8 @@ namespace ManyBody.Crossing
 variable {T J A B : Type*} [Fintype T] [Fintype J] [Fintype A] [Fintype B]
   {x y : T → ℂ}
 
+/-- If `x` is invariant under the permutations `σ j` and no point is carried into the event `P` by
+two different `σ j`, then `|J| ∑ t ∈ P, |x t|² ≤ ∑ t, |x t|²`. -/
 theorem orbit_bound (σ : J → Equiv.Perm T) (hx : ∀ j t, x (σ j t) = x t)
     (P : T → Prop) [DecidablePred P]
     (hu : ∀ t i j, P (σ i t) → P (σ j t) → i = j) :
@@ -46,6 +56,8 @@ theorem orbit_bound (σ : J → Equiv.Perm T) (hx : ∀ j t, x (σ j t) = x t)
     simp
   simp [not_exists.1 hn]
 
+/-- For `y t = f a * g b` with `t ↔ (a, b)`, the sum of `|y t|²` is the product of the sums for
+`f` and for `g`. -/
 theorem normSqSum_factor (e : T ≃ A × B) (f : A → ℂ) (g : B → ℂ)
     (hy : ∀ t, y t = f (e t).1 * g (e t).2) :
     normSqSum y = normSqSum f * normSqSum g := by

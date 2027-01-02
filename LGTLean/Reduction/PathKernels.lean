@@ -25,8 +25,6 @@ point `z_e` is added to the path. So the kernels of the operators `(A B)^n A`, w
 `A` and a multiplication operator `B`, are given by paths (`LGT.HasKernel.exists_isPathKernel`). For
 the heat kernel of a group and `B = e^{-h V}` these are the paths of the product formula for
 `e^{-t H}`.
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open MeasureTheory

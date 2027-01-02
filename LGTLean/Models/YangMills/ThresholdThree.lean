@@ -9,12 +9,37 @@ import LGTLean.Reduction.BlochMatrixLimit
 import LGTLean.Net.GramTrial
 
 /-!
-# Sharp thresholds of the two SU(3) parity blocks at second order
+# The least second-order energies of the two parities of an `SU(3)` glueball
 
-The unsigned incidence matrix has maximal squared norm `8 (D - 1)`
-at zero momentum. The boundary matrix vanishes there. Because their
-coefficients have opposite signs, both block minima are attained at
-zero momentum. This calculation concerns the second-order symbol.
+*Setting.* For `SU(3)` on the lattice `ℤ^D` with the Hamiltonian
+`a ∑_e E_e² + ∑_p (β tr U_p + h.c.)`, `β` real, the one-glueball states at the momentum `k` have a
+matrix indexed by the plane and the orientation of a plaquette. Its expansion in `β` through the
+second order, `blochThree a β k`, is the direct sum of the even and the odd part under reversal of
+the orientation, `evenThree` and `oddThree`, indexed by the planes `μ < ν` (`FourierThree.lean`).
+Each is a constant, `evenCenter` or `oddCenter`, plus a multiple of `B Bᴴ`, where `B` has one column
+for every direction of a link.
+
+The unsigned Gram matrix `B₊ B₊ᴴ` has the largest eigenvalue `8 (D - 1)`, attained at `k = 0` by the
+constant vector, and has a negative coefficient. The signed one vanishes at `k = 0` and has a
+positive coefficient. Hence, for `a > 0`, both parts have their least eigenvalue over all real
+momenta at `k = 0`:
+
+  `evenThreshold = 16 a / 3 + β + (β² / a) c_D`,  `oddCenter = 16 a / 3 - β + (β² / a) c'_D`,
+
+with `c_D = massCoefficientThree D` and `c'_D = oddCoefficient D`. For `|β| D ≤ a` the smaller of
+the two is the even one if `β ≤ 0` and the odd one if `β > 0`. These statements concern the
+second-order matrix, not the exact energies.
+
+## Main definitions
+
+* `LGT.YangMills.evenThreshold`: the least even energy.
+* `LGT.YangMills.signedMassThree`: the least energy, with the branch selected by the sign of `β`.
+
+## Main results
+
+* `LGT.YangMills.threshold_le_blochThree`, `LGT.YangMills.thresholds_mem_blochThree`: the lower
+  bound of the spectrum, and that both numbers are eigenvalues at `k = 0`.
+* `LGT.YangMills.signedMassThree_eq_min`: the selection of the branch.
 -/
 
 open Matrix ManyBody Finset
@@ -25,10 +50,11 @@ namespace LGT.YangMills
 
 variable {D : ℕ} {a β : ℝ}
 
-/-- Coefficient of `β² / a` at the bottom of the odd block. -/
+/-- The coefficient `1/4 - (11/612) (8 D - 12) - 4 · 5/1224` of `β² / a` in the least odd energy. -/
 def oddCoefficient (D : ℕ) : ℝ := 1 / 4 - 11 / 612 * (8 * D - 12) - 4 * (5 / 1224)
 
-/-- Lowest even energy to second order. The odd counterpart is `oddCenter`. -/
+/-- The least even energy through the second order,
+`16 a / 3 + β + (β² / a) massCoefficientThree D`. The least odd energy is `oddCenter`. -/
 def evenThreshold (D : ℕ) (a β : ℝ) :=
   16 / 3 * a + β + scaleThree a β * massCoefficientThree D
 
@@ -36,12 +62,15 @@ theorem oddCoefficient_two : oddCoefficient 2 = 11 / 68 := by norm_num [oddCoeff
 
 theorem oddCoefficient_three : oddCoefficient 3 = 11 / 612 := by norm_num [oddCoefficient]
 
+/-- The least even energy is `evenCenter + evenHopping · 8 (D - 1)`. -/
 theorem evenThreshold_eq (hD : 1 ≤ D) (a β : ℝ) :
     evenThreshold D a β =
       evenCenter D a β + evenHopping a β * (8 * ((D - 1 : ℕ) : ℝ)) := by
   rw [evenThreshold, evenCenter, massCoefficientThree, evenHopping, Nat.cast_sub hD, Nat.cast_one]
   ring
 
+/-- For `a > 0` the even part is at least `evenThreshold` as a quadratic form, at every real
+momentum. -/
 theorem evenThree_form_ge (hD : 1 ≤ D) (ha : 0 < a) (β : ℝ) (k : Fin D → ℝ)
     (v : Plane D → ℂ) :
     evenThreshold D a β * ∑ q, ‖v q‖ ^ 2 ≤
@@ -53,6 +82,7 @@ theorem evenThree_form_ge (hD : 1 ≤ D) (ha : 0 < a) (β : ℝ) (k : Fin D → 
   exact mul_le_mul_of_nonpos_left h
     (mul_nonpos_of_nonpos_of_nonneg (by norm_num) (by unfold scaleThree; positivity))
 
+/-- For `a > 0` the odd part is at least `oddCenter` as a quadratic form, at every real momentum. -/
 theorem oddThree_form_ge (ha : 0 < a) (β : ℝ) (k : Fin D → ℝ)
     (v : Plane D → ℂ) :
     oddCenter D a β * ∑ q, ‖v q‖ ^ 2 ≤
@@ -61,6 +91,8 @@ theorem oddThree_form_ge (ha : 0 < a) (β : ℝ) (k : Fin D → ℝ)
   exact le_add_of_nonneg_right (mul_nonneg (by unfold oddHopping scaleThree; positivity)
     (sum_nonneg fun _ _ ↦ sq_nonneg _))
 
+/-- At `k = 0` the constant vector is an eigenvector of the even part with the eigenvalue
+`evenThreshold`. -/
 theorem evenThree_zero_mulVec (hD : 1 ≤ D) (a β : ℝ) :
     evenThree a β (0 : Fin D → ℂ) *ᵥ (fun _ ↦ (1 : ℂ)) =
       (evenThreshold D a β : ℂ) • (fun _ ↦ (1 : ℂ)) := by
@@ -71,18 +103,21 @@ theorem evenThree_zero_mulVec (hD : 1 ≤ D) (a β : ℝ) :
   push_cast
   rfl
 
+/-- At `k = 0` the odd part is the scalar matrix `oddCenter`. -/
 theorem oddThree_zero (D : ℕ) (a β : ℝ) :
     oddThree a β (0 : Fin D → ℂ) = (oddCenter D a β : ℂ) • 1 := by
   ext q q'
   simp [oddThree, Matrix.one_apply, boundaryWave_zero]
 
+/-- The spectrum of `blochThree` is the union of the spectra of the even and the odd part. -/
 theorem mem_spectrum_blochThree {z : ℂ} {k : Fin D → ℂ} :
     z ∈ spectrum ℂ (blochThree a β k) ↔
       z ∈ spectrum ℂ (evenThree a β k) ∨ z ∈ spectrum ℂ (oddThree a β k) := by
   simp only [Matrix.mem_spectrum_iff_isRoot_charpoly, charpoly_blochThree, Polynomial.IsRoot,
     Polynomial.eval_mul, mul_eq_zero]
 
-/-- A lower bound for every eigenvalue at every real momentum. -/
+/-- For `a > 0` every eigenvalue of `blochThree` at a real momentum has a real part at least
+`min evenThreshold oddCenter`. -/
 theorem threshold_le_blochThree (hD : 1 ≤ D) (ha : 0 < a) {k : Fin D → ℝ} {z : ℂ}
     (hz : z ∈ spectrum ℂ (blochThree a β fun μ ↦ k μ)) :
     min (evenThreshold D a β) (oddCenter D a β) ≤ z.re := by
@@ -90,7 +125,7 @@ theorem threshold_le_blochThree (hD : 1 ≤ D) (ha : 0 < a) {k : Fin D → ℝ} 
   · exact (min_le_left _ _).trans (le_re_spectrum_form (evenThree_form_ge hD ha _ k) h)
   · exact (min_le_right _ _).trans (le_re_spectrum_form (oddThree_form_ge ha _ k) h)
 
-/-- Both predicted thresholds occur, including when they coincide. -/
+/-- For `D ≥ 2` both `evenThreshold` and `oddCenter` are eigenvalues of `blochThree` at `k = 0`. -/
 theorem thresholds_mem_blochThree (hD : 2 ≤ D) (a β : ℝ) :
     (evenThreshold D a β : ℂ) ∈ spectrum ℂ (blochThree a β (0 : Fin D → ℂ)) ∧
     (oddCenter D a β : ℂ) ∈ spectrum ℂ (blochThree a β (0 : Fin D → ℂ)) := by
@@ -104,19 +139,20 @@ theorem thresholds_mem_blochThree (hD : 2 ≤ D) (a β : ℝ) :
       (Matrix.exists_mulVec_eq_zero_iff.mp ⟨_, hv, ?_⟩)))
     rw [oddThree_zero, sub_self, zero_mulVec]
 
-/-- The second-order mass prediction with the conventional *negative*
-magnetic coupling selecting the even branch. -/
+/-- The least energy through the second order, `16 a / 3 - |β|` plus `β² / a` times the coefficient
+of the even part for `β ≤ 0` and of the odd part for `β > 0`. -/
 def signedMassThree (D : ℕ) (a β : ℝ) :=
   16 / 3 * a - |β| + scaleThree a β * (if β ≤ 0 then massCoefficientThree D else oddCoefficient D)
 
-/-- Agreement with the negative-coupling convention of `GlueballMinimumThree`. -/
+/-- For `β = -x ≤ 0` the number `signedMassThree` is `massThree D a x`. -/
 theorem signedMassThree_neg (D : ℕ) (a : ℝ) {x : ℝ} (hx : 0 ≤ x) :
     signedMassThree D a (-x) = massThree D a x := by
   rw [signedMassThree, abs_neg, abs_of_nonneg hx, ite_eq_left (neg_nonpos.mpr hx),
     massThree, scaleThree]
   ring
 
-/-- A simple sufficient condition for selecting the lower branch. -/
+/-- If `|β| D ≤ a`, then `signedMassThree` is the smaller of the least even and the least odd
+energy. -/
 theorem signedMassThree_eq_min (hD : 1 ≤ D) (ha : 0 < a) (hβ : |β| * D ≤ a) :
     signedMassThree D a β = min (evenThreshold D a β) (oddCenter D a β) := by
   have h : |massCoefficientThree D - oddCoefficient D| ≤ D := by

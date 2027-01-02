@@ -42,9 +42,7 @@ noncomputable section
 
 namespace LGT
 
-/-! ### The free energy at low temperature
-
-These statements mention no gauge theory and belong in QICLean. -/
+/-! ### The free energy at low temperature -/
 
 section Limit
 

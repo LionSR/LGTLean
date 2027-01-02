@@ -24,8 +24,6 @@ to this is to show that it is connected through faces; here no surface is constr
 other bonds, are a flat function, since around a square with a corner in `S` they are the
 differences of `F`. So they are those of a function `H`. `F / H` is constant on `S` and next
 to it, and `H` is constant along paths outside of `S`.
-
-This file mentions no gauge theory. It moves to QICLean.
 -/
 
 namespace LGT.FlatGradient

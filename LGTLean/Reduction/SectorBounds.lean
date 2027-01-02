@@ -25,8 +25,6 @@ Let `H = d + T`, and let `F` be a subspace, for example the states with a given 
   energies in `F` are at least `E + (1 - r) m - η`.
 
 No configuration without energy is needed.
-
-The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open ManyBody LGT.FluxTail LGT.LocalCutoff
@@ -144,7 +142,7 @@ theorem IsTransform.hasTrialState (hT : IsTransform h I J 𝒞 V κ₀ η r U E)
 
 /-- **The transformation from a splitting, with the domains.** This is
 `LGT.PatternGap.exists_transform_of_splitting` together with the statement that `U` transforms the
-Hamiltonian on its domain, `LGT.PatternGap.IsEquivalent`. -/
+Hamiltonian on its domain, `LGT.IsEquivalent`. -/
 theorem exists_equivalent_of_splitting {κ₀ : ℝ} (hκ : 0 < κ₀) {Cs : ℝ} (hCs : 1 ≤ Cs) :
     ∃ a₀ C : ℝ, 0 < a₀ ∧ 0 ≤ C ∧ C * a₀ ≤ 1 / 4 ∧ ∀ {𝔼 κ B : Type*} [Fintype 𝔼] [DecidableEq 𝔼]
       [Fintype B] {h : B → (𝔼 → κ) → ℝ} {I : B → Finset 𝔼} {J : ℝ} {n₀ : ℕ}

@@ -87,11 +87,14 @@ local notation "ℰ" => (ZMod L × ZMod L) × Bool
 
 /-! ### Local operators under the exchange of the two fields -/
 
+/-- The operator `X_e` reverses the sign of the link `e` in the argument of the wave function. -/
 theorem linkFun_linkX (e : ℰ) (φ : 𝓗) (g : 𝒞) :
     linkFun (linkX L e φ) g = linkFun φ (g * Pi.mulSingle e (-1)) := by
   have h1 := linkFun_linkX_prod [e] φ g
   simpa using h1
 
+/-- The exchange of the two fields on the wave functions: the Hadamard transform at every link,
+composed with the map to the dual lattice. -/
 theorem linkFun_dualEquiv (φ : 𝓗) (g : 𝒞) : linkFun (dualEquiv L φ) g =
     ∑ g' : 𝒞, ((QubitField.tens (fun _ ↦ QubitField.hadamard) (g ∘ crossingLink L) g' : ℝ) : ℂ) *
       linkFun φ g' := by
@@ -145,6 +148,7 @@ theorem dualEquiv_linkZ (e : ℰ) (φ : 𝓗) :
   push_cast
   ring
 
+/-- A link in a square lies in every larger square with the same corner. -/
 theorem InSquare.mono {v : ZMod L × ZMod L} {r r' : ℕ} (h : r ≤ r') {e : ℰ}
     (H : InSquare v r e) : InSquare v r' e := by
   obtain ⟨i, j, hi, hj, h1⟩ := H
@@ -180,12 +184,15 @@ def HasTwoFieldLocalOrder (κ b J h : ℝ) : Prop :=
         ∀ r, L' r ≤ L → ∀ (v : ZMod L × ZMod L), ∀ O ∈ squareAlgebra v r, ∀ B : ℝ, 0 ≤ B →
           HasNormLE O B → IsNearlyScalar ψ O (B * (C' r * Real.exp (-(c' r * L))))
 
+/-- Topological order for all local operators, uniformly for `|h| ≤ h₀`, implies the property at
+each of these `h`. -/
 theorem HasUniformLocalOrder.hasTwoFieldLocalOrder {κ b J h₀ h : ℝ}
     (H : HasUniformLocalOrder κ b J h₀) (hh : |h| ≤ h₀) : HasTwoFieldLocalOrder κ b J h := by
   obtain ⟨C, c, g, hc, hg, L₀, C', c', L', hc', H⟩ := H
   exact ⟨C, c, g, hc, hg, L₀, C', c', L', hc', fun L _ hL ↦ H L hL h hh⟩
 
-/-- The property contains four levels and a gap. -/
+/-- Topological order for all local operators implies four exponentially close levels with a
+uniform gap above them. -/
 theorem HasTwoFieldLocalOrder.hasTwoFieldOrder {κ b J h : ℝ} (H : HasTwoFieldLocalOrder κ b J h) :
     HasTwoFieldOrder κ b J h := by
   obtain ⟨C, c, g, hc, hg, L₀, _, _, _, _, H⟩ := H
@@ -294,6 +301,8 @@ theorem HasTwoFieldLocalOrder.dual {κ b J h : ℝ} (H : HasTwoFieldLocalOrder �
     (fun L _ ↦ stateInner_dualEquiv) (fun L _ φ ↦ twoFieldHamiltonian_dualEquiv κ b J h φ)
     fun _ _ _ _ ↦ dual_square_generators
 
+/-- Topological order for all local operators at `(h, J, b, κ)` is equivalent to that at
+`(κ, b, J, h)`. -/
 theorem hasTwoFieldLocalOrder_dual_iff {κ b J h : ℝ} :
     HasTwoFieldLocalOrder h J b κ ↔ HasTwoFieldLocalOrder κ b J h := ⟨.dual, .dual⟩
 
@@ -326,7 +335,7 @@ theorem flip_square_generators {v : ZMod L × ZMod L} {r r' : ℕ} (hr : r ≤ r
     rw [h1]
     exact Algebra.subset_adjoin ⟨_, he.mono hr, .inr rfl⟩
 
-/-- The sign of the second field. -/
+/-- The property is invariant under `h ↦ -h`. -/
 theorem HasTwoFieldLocalOrder.neg_right {κ b J h : ℝ} (H : HasTwoFieldLocalOrder κ b J h) :
     HasTwoFieldLocalOrder κ b J (-h) := by
   refine H.map (fun L _ ↦ flipLinks) (fun _ _ ↦ 0) (fun L _ ↦ stateInner_flipLinks)
@@ -334,14 +343,15 @@ theorem HasTwoFieldLocalOrder.neg_right {κ b J h : ℝ} (H : HasTwoFieldLocalOr
   · rw [Complex.ofReal_zero, zero_smul, add_zero]
     exact twoFieldHamiltonian_flipLinks κ b J h φ
 
-/-- The sign of the first field. -/
+/-- The property is invariant under `κ ↦ -κ`. -/
 theorem HasTwoFieldLocalOrder.neg_left {κ b J h : ℝ} (H : HasTwoFieldLocalOrder κ b J h) :
     HasTwoFieldLocalOrder (-κ) b J h := H.dual.neg_right.dual
 
 /-! ### The phases -/
 
-/-- **Topological order for all local operators in a rectangle around the axis.** `l` is the
-critical value of the `ℤ₂` gauge theory. -/
+/-- **Topological order for all local operators in a rectangle around the axis.** Let `l` be the
+critical value of the `ℤ₂` gauge theory. For `b, J > 0` and `κ₀ < l b / 2` there is `h₀ > 0` such
+that the property holds for all `|κ| ≤ κ₀`, `|h| ≤ h₀`. -/
 theorem exists_twoFieldLocalOrder_rectangle : ∃ l : ℝ, 0 < l ∧
     (∀ {κ b : ℝ}, 0 < κ → 0 < b → (HasTopologicalOrder κ b ↔ κ < l * b / 2)) ∧
     ∀ {b J κ₀ : ℝ}, 0 < b → 0 < J → κ₀ < l * b / 2 →
@@ -391,11 +401,19 @@ theorem inter_frontier_nonempty {X : Type*} [TopologicalSpace X] {S R : Set X}
 /-- The points `(κ, h)` with topological order for all local operators. -/
 def localOrderRegion (b J : ℝ) : Set (ℝ × ℝ) := {p | HasTwoFieldLocalOrder p.1 b J p.2}
 
+/-- The region with topological order for all local operators is contained in the region with four
+levels and a gap. -/
 theorem localOrderRegion_subset (b J : ℝ) : localOrderRegion b J ⊆ orderRegion b J :=
   fun _ h ↦ h.hasTwoFieldOrder
 
-/-- **The phases of the toric code in two fields, with all local operators.** See the module
-docstring, also for what is not proved. -/
+/-- **The phases of the toric code in two fields, with all local operators.** There is a number
+`l > 0`, for which the `ℤ₂` gauge theory has topological order if and only if `κ < l b / 2`, such
+that for all `b, J > 0`: the interior of the region `localOrderRegion b J` contains the segments
+`h = 0`, `|κ| < l b / 2` and `κ = 0`, `|h| < l J / 2`; for `√(κ² + h²) > 96 e (b + J)` there is
+one ground state with a gap at least `√(κ² + h²)`, and the point is not in the region; the region
+is invariant under `κ ↦ -κ` and `h ↦ -h`, and `(κ, h) ↦ (h, κ)` maps it to the region for
+`(J, b)`; and every connected set with points in the region and in strong fields meets its
+boundary. -/
 theorem exists_twoFieldLocalPhases : ∃ l : ℝ, 0 < l ∧
     (∀ {κ b : ℝ}, 0 < κ → 0 < b → (HasTopologicalOrder κ b ↔ κ < l * b / 2)) ∧
     ∀ {b J : ℝ}, 0 < b → 0 < J →

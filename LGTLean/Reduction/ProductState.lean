@@ -20,9 +20,6 @@ vertex.
 
 A permutation of the sites permutes the factors of a product of operators
 (`LGT.LocalCutoff.IsSiteProduct.relabel`).
-
-The statements mention no gauge theory; the file moves to QICLean with
-`LGTLean.Reduction.SiteProductSymmetry`.
 -/
 
 open ManyBody LGT.FluxTail

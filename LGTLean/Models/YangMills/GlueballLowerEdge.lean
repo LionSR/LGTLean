@@ -7,12 +7,34 @@ import LGTLean.Models.YangMills.BlochVariation
 import LGTLean.Reduction.PacketEdge
 
 /-!
-# Lebesgue measure at the bottom of a glueball band
+# The density of states at the bottom of the glueball band
 
-Exponential decay of the off-site hopping gives a common Lipschitz
-bound for all ordered energies. The bottom branch therefore charges
-every set of positive length between its minimum and its value at
-the opposite corner of the momentum cube.
+*Setting.* On the torus `(ℤ/L)^D` let `H = a ∑_e E_e² + ∑_p (β tr U_p + h.c.)`, for a compact gauge
+group, act on the square-summable functions of the labels of the links, for an eigenbasis of `E²` on
+one link with the gap `c` (`IsLinkBasis`). `IsLinkBasis.IsCovariantBand` (`GlueballDispersion.lean`)
+describes the lowest levels at strong coupling: a vacuum `Ψ_0` of energy `E_0`; orthonormal
+gauge-invariant eigenvectors `Ψ_1, …, Ψ_m`, the band of one glueball, with
+`|E_k - E_0 - 4 a c| ≤ K θ`; no other gauge-invariant state below `E_0 + (1 - K θ / a) a (4 c + g)`;
+and an orthonormal basis `Φ_{x,q}` of the band, permuted by the translations, in which `H` has the
+matrix `t`. The index `q ∈ Q` gives the plane and the orientation of a plaquette, and
+`t(k) = blochMatrix t k` is the `Q × Q` matrix of `H` at the momentum `k`.
+
+In infinite volume the glueball has the matrix `M(k)` (`IsLinkBasis.IsInfiniteBlochMatrix`): it is
+holomorphic in a strip, `2π`-periodic, and, up to similarity, the limit of `t(k) - E_0` on large
+tori. Its eigenvalues at real `k`, with multiplicity, are `F k 0 ≥ F k 1 ≥ …`
+(`IsOrderedBlochSpectrum`).
+
+Suppose that every torus of period `L ≥ 5` has such a band, with the same constants. The exponential
+decay of the hopping amplitudes gives a common Lipschitz constant for all branches `F_i`. Let `A(k)`
+be the least eigenvalue of `M(k)`, with a quadratic minimum at `k = 0`. Then Lebesgue measure on
+`[A(0), A(π, …, π)]` is absolutely continuous with respect to the density of states `∑_i F_i (dk)`
+(`blochEnergyMeasure F`). In particular every subset of positive length of this interval has
+positive density of states.
+
+## Main results
+
+* `LGT.YangMills.IsLinkBasis.IsInfiniteBlochMatrix.exists_lipschitz`: the Lipschitz bound.
+* `LGT.YangMills.IsLinkBasis.IsInfiniteBlochMatrix.volume_lower_edge`: the absolute continuity.
 -/
 
 open Filter Topology
@@ -42,8 +64,9 @@ variable {G : Type*} [Group G] {n : Type*} [Fintype n] [DecidableEq n] {D₀ : G
 
 open scoped NNReal
 
-/-- This bound uses only the first estimate on the hopping and
-does not require a second order expansion in the coupling. -/
+/-- If every torus of period at least five has a band with the constants `K, θ ≥ 0`, then the
+ordered eigenvalues of the infinite-volume matrix are Lipschitz functions of the real momentum, with
+a common constant. -/
 theorem IsLinkBasis.IsInfiniteBlochMatrix.exists_lipschitz
     (hM : hb.IsInfiniteBlochMatrix dir ori β a θ K g K' M)
     {F : (Fin D → ℝ) → Fin (Fintype.card Q) → ℝ}
@@ -76,8 +99,8 @@ theorem IsLinkBasis.IsInfiniteBlochMatrix.exists_lipschitz
   intro z hz i j
   simpa [hz] using ht.norm_sub_le (z, i) (0, j)
 
-/-- Lebesgue measure on the interval traced by the lowest branch
-is absolutely continuous with respect to the full density of states. -/
+/-- Lebesgue measure on the interval from the minimum `E(0)` of the lowest branch to its value
+`E(π, …, π)` is absolutely continuous with respect to the density of states. -/
 theorem IsLinkBasis.IsInfiniteBlochMatrix.volume_lower_edge
     (hM : hb.IsInfiniteBlochMatrix dir ori β a θ K g K' M)
     {F : (Fin D → ℝ) → Fin (Fintype.card Q) → ℝ}

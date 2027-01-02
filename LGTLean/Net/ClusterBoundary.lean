@@ -25,8 +25,7 @@ group `G` on a finite graph, with the spins on `B` equal to each other.
 touch it, the other bonds have the weight of the free model in which all bonds that touch `C` are
 closed, and this condition is decreasing.
 
-This is standard. The file mentions no gauge theory. It moves to QICLean together with
-`LGTLean/Net/RandomCluster.lean`.
+This is standard.
 -/
 
 open Finset LGT.Clusters LGT.DecisionTree LGT.RandomCluster

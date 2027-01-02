@@ -8,14 +8,35 @@ import LGTLean.Net.SpectralFlow.Adaptive
 import LGTLean.Net.SpectralFlow.PairBound
 
 /-!
-# Uniform spatial summation with a minimum of two weights
+# The minimum of two weights
 
-Admissible weights are closed under pointwise minimum. At each centre take the
-estimate corresponding to the smaller weight there. The strength is the larger
-of two constants, with no sum of rates. Splitting the minimum by the geometric mean
-then pays for distance with the variable exponent and for summation with a fixed one.
+`g : Geometry V D m` is a pseudodistance `g.dist` with natural values on the finite set `V` of
+sites, such that every closed ball of radius `r` has at most `D (1 + r) ^ m` points. The spectral
+flow with filter index `p` propagates tails for two weights in a distance coordinate `ρ`, with
+`κ = rateBase s D m M`: `exp (-(κ / p) ρ ^ (p / (p + 1)))` and `exp (-(κ / 2) ρ ^ (1 / 2))`. The
+first decays faster at large distances, and the sum of the second over all sites is bounded
+independently of `p`. Their pointwise minimum is `mixedWeight`.
 
-This belongs with spectral flow in QICLean once the local net interface settles.
+The strength of an interaction for `min ω η` is at most the maximum of the strengths for `ω` and
+`η`, since at every site one can use the bound for the smaller weight. Hence `mixedWeight` is again
+admissible (`IsShellWeight`), with the strength `mixedStrength s D m M`. Moreover, for a set `K` of
+sites at distance at least `r` from `x`,
+
+    ∑ y ∈ K, mixedWeight (dist x) y ≤ C exp (-(κ / (2 p)) r ^ (p / (p + 1))),
+
+where `C = mixedMass s D m M` does not depend on `p`. For the proof bound the minimum by the
+geometric mean.
+
+## Main definitions
+
+* `ManyBody.SpectralFlow.mixedWeight`, `ManyBody.SpectralFlow.mixedStrength`,
+  `ManyBody.SpectralFlow.mixedMass`.
+
+## Main results
+
+* `ManyBody.SpectralFlow.HasStrength.min`: the strength for the minimum of two weights.
+* `ManyBody.SpectralFlow.Geometry.sum_mixedWeight_le`: the sum over distant sites.
+* `ManyBody.SpectralFlow.Geometry.sum_mixedWeight_adaptive`: the same with the index adapted to `r`.
 -/
 
 open Finset Matrix SpectralFilter
@@ -29,8 +50,8 @@ variable {V A : Type*} [Fintype V] [DecidableEq V] [CStarAlgebra A]
   {p m : ℕ} {D s M : ℝ} {g : Geometry V D m} {ω η : V → ℝ} {J L : ℝ}
 
 omit [Fintype V] in
-/-- The smaller of two weights still propagates. The decision is made anew at each
-centre, without any comparison of the two profiles at different sites. -/
+/-- If an interaction has strength at most `J` for the weight `ω ≥ 0` and at most `L` for `η ≥ 0`,
+then it has strength at most `max J L` for the pointwise minimum of the two. -/
 theorem HasStrength.min {ι : Type*} [Fintype ι] {S : ι → Finset V} {T : ι → A}
     (h : HasStrength ω J S T) (h' : HasStrength η L S T)
     (hn : ∀ x, 0 ≤ ω x) (hn' : ∀ x, 0 ≤ η x) :
@@ -47,18 +68,20 @@ theorem HasStrength.min {ι : Type*} [Fintype ι] {S : ι → Finset V} {T : ι 
     exact sum_le_sum fun i _ ↦ mul_le_mul_of_nonneg_left
       (sum_le_sum fun y _ ↦ min_le_right _ _) (norm_nonneg _)
 
+/-- The minimum of two admissible weights is admissible, with the maximum of the two strengths. -/
 theorem IsShellWeight.min (h : IsShellWeight A g p s M ω J)
     (h' : IsShellWeight A g p s M η L) :
     IsShellWeight A g p s M (fun x ↦ min (ω x) (η x)) (max J L) :=
   ⟨fun x ↦ le_min (h.nonneg x) (h'.nonneg x), h.strength_nonneg.trans (le_max_left ..),
     fun N T hT ↦ (h.bound N T hT).min (h'.bound N T hT) h.nonneg h'.nonneg⟩
 
-/-- A single weight adapted both to the filter index and to summation. -/
+/-- The minimum of `exp (-(κ / p) ρ ^ (p / (p + 1)))` and `exp (-(κ / 2) ρ ^ (1 / 2))` at the site
+`y`, where `κ = rateBase s D m M`. -/
 def mixedWeight (ρ : V → ℕ) (p : ℕ) (s D : ℝ) (m : ℕ) (M : ℝ) (y : V) : ℝ :=
   min (weight ρ (rate p s D m M) (kernelExponent p) y)
     (weight ρ (rateBase s D m M / 2) (kernelExponent 1) y)
 
-/-- Strength used for all mixed weights, independent of the order of the filter. -/
+/-- The larger of the strengths for the two weights. It does not depend on the filter index. -/
 def mixedStrength (s D : ℝ) (m : ℕ) (M : ℝ) : ℝ :=
   max (generatorStrength s D m M) (coarseStrength s D m M)
 
@@ -66,6 +89,8 @@ theorem mixedStrength_nonneg (hs : 0 < s) (hD : 0 ≤ D) (m : ℕ) (hM : 0 ≤ M
     0 ≤ mixedStrength s D m M :=
   (generatorStrength_nonneg hs hD m hM).trans (le_max_left ..)
 
+/-- The minimum of the two weights in a distance coordinate `ρ` is admissible with the strength
+`mixedStrength s D m M`. -/
 theorem Geometry.IsDistance.mixed (A : Type*) [CStarAlgebra A]
     (hp : 1 ≤ p) (hs : 0 < s) (hD : 0 ≤ D) (hM : 0 ≤ M) {ρ : V → ℕ}
     (hρ : g.IsDistance ρ) :
@@ -73,12 +98,14 @@ theorem Geometry.IsDistance.mixed (A : Type*) [CStarAlgebra A]
   (hρ.isShellWeight A hp hs hD hM).min (hρ.isShellWeight_coarse A hp hs hD hM)
 
 omit [DecidableEq V] in
+/-- For `p ≥ 1`, the mixed weight of the distance from `x` has the value one at `x`. -/
 theorem mixedWeight_self (g : Geometry V D m) (hp : 1 ≤ p) (s M : ℝ) (x : V) :
     mixedWeight (g.dist x) p s D m M x = 1 := by
   simp [mixedWeight, weight, g.refl, Real.zero_rpow (kernelExponent_pos hp).ne',
     Real.zero_rpow (kernelExponent_pos le_rfl).ne']
 
-/-- Fixed summation cost per centre. -/
+/-- A bound, independent of `p`, for the sum over all sites of the mixed weight of the distance from
+a point, as used in `Geometry.sum_mixedWeight_le`. -/
 def mixedMass (s D : ℝ) (m : ℕ) (M : ℝ) : ℝ :=
   weightMass D m (rateBase s D m M / 4) (kernelExponent 1)
 
@@ -87,8 +114,10 @@ theorem mixedMass_nonneg (s : ℝ) (hD : 0 ≤ D) (m : ℕ) (M : ℝ) :
   mul_nonneg hD (tsum_nonneg fun _ ↦ by positivity)
 
 omit [DecidableEq V] in
-/-- **No polynomial cost in the index.** The same constant works from zero
-distance to infinity and for all choices of the filter. -/
+/-- For `p ≥ 1`, `s > 0`, and a set `K` of sites at distance at least `r ≥ 0` from `x`, the sum over
+`K` of the mixed weight of the distance from `x` is at most
+`mixedMass s D m M * exp (-(κ / (2 p)) r ^ (p / (p + 1)))`, `κ = rateBase s D m M`. The prefactor
+does not depend on `p`. -/
 theorem Geometry.sum_mixedWeight_le (g : Geometry V D m)
     (hp : 1 ≤ p) (hs : 0 < s) (hD : 0 ≤ D) (hM : 0 ≤ M)
     {r : ℝ} (hr : 0 ≤ r) (x : V) (K : Finset V) (hsep : ∀ y ∈ K, r ≤ g.dist x y) :
@@ -112,8 +141,10 @@ theorem Geometry.sum_mixedWeight_le (g : Geometry V D m)
   · exact min_le_of_right_le (Real.exp_le_exp.2 (by linarith))
 
 omit [DecidableEq V] in
-/-- **Adaptive summed tail.** The rate is the same as in the pointwise comparison,
-and the amplitude is just a fixed square-root exponential sum. -/
+/-- Let `s > 0` and `r ≥ 0`. With the filter index `adaptiveIndex r = ⌊log (1 + r)⌋ + 1`, the sum
+over sites at distance at least `r` of the mixed weight is at most
+`mixedMass s D m M * exp (-c r / (1 + log (1 + r)))`, where `c = adaptiveRate (rateBase s D m M)`.
+-/
 theorem Geometry.sum_mixedWeight_adaptive (g : Geometry V D m)
     (hs : 0 < s) (hD : 0 ≤ D) (hM : 0 ≤ M) {r : ℝ} (hr : 0 ≤ r)
     (x : V) (K : Finset V) (hsep : ∀ y ∈ K, r ≤ g.dist x y) :

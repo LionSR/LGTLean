@@ -7,12 +7,22 @@ import LGTLean.Net.AffineGram
 import LGTLean.Net.RankOneDeterminant
 
 /-!
-# Characteristic polynomials of rectangular Gram matrices
+# Characteristic polynomials of `x + y B Bᴴ` and `x + y Bᴴ B`
 
-Move the spectral parameter by the scalar term before applying
-Sylvester's identity. The resulting polynomial identity works with
-either ordering of the two sizes and at zero hopping strength.
-This linear algebra belongs in QICLean.
+Let `B` be a complex matrix with the finite index sets `I` and `J`, let `x` and `y` be real, and let
+`ManyBody.affineGram x y B` be the `I × I` matrix `x + y B Bᴴ`. Then
+
+`(X - x) ^ |J| · charpoly (x + y B Bᴴ) = (X - x) ^ |I| · charpoly (x + y Bᴴ B)`.
+
+So the two matrices have the same eigenvalues with multiplicity, apart from `x`. No assumption is
+made on `y`, which may vanish, or on which of the two sets is larger. The proof shifts the variable
+by `x` and uses Sylvester's identity for `charpoly (A B)` and `charpoly (B A)`.
+
+## Main results
+
+* `ManyBody.charpoly_shift`: the characteristic polynomial of `x + A`.
+* `ManyBody.affineGram_charpoly`: the identity above.
+* `ManyBody.affineGram_charpoly_of_le`: its quotient by a power of `X - x` for `|J| ≤ |I|`.
 -/
 
 open Matrix Finset Polynomial
@@ -23,6 +33,7 @@ namespace ManyBody
 
 variable {I J : Type*} [Fintype I] [Fintype J] [DecidableEq I] [DecidableEq J]
 
+/-- The characteristic polynomial of `x + A` is that of `A` at `X - x`. -/
 theorem charpoly_shift (x : ℂ) (A : Matrix I I ℂ) :
     (x • (1 : Matrix I I ℂ) + A).charpoly = A.charpoly.comp (X - C x) := by
   have h : x • (1 : Matrix I I ℂ) + A = A - Matrix.scalar I (-x) := by
@@ -30,7 +41,7 @@ theorem charpoly_shift (x : ℂ) (A : Matrix I I ℂ) :
     rfl
   rw [h, Matrix.charpoly_sub_scalar, map_neg, sub_eq_add_neg]
 
-/-- The exact reduction, as a polynomial identity with no division. -/
+/-- `(X - x) ^ |J| · charpoly (x + y B Bᴴ) = (X - x) ^ |I| · charpoly (x + y Bᴴ B)`. -/
 theorem affineGram_charpoly (x y : ℝ) (B : Matrix I J ℂ) :
     (X - C (x : ℂ)) ^ Fintype.card J * (affineGram x y B).charpoly =
       (X - C (x : ℂ)) ^ Fintype.card I * (affineGram x y Bᴴ).charpoly := by
@@ -40,7 +51,7 @@ theorem affineGram_charpoly (x y : ℝ) (B : Matrix I J ℂ) :
   simp only [affineGram, conjTranspose_conjTranspose, charpoly_shift]
   exact h
 
-/-- Excess rows give exact scalar factors with multiplicities. -/
+/-- For `|J| ≤ |I|`, `charpoly (x + y B Bᴴ) = (X - x) ^ (|I| - |J|) · charpoly (x + y Bᴴ B)`. -/
 theorem affineGram_charpoly_of_le (x y : ℝ) (B : Matrix I J ℂ)
     (h : Fintype.card J ≤ Fintype.card I) :
     (affineGram x y B).charpoly =

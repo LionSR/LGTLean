@@ -7,8 +7,8 @@ Lean files: `LGTLean/Net/{HoppingLie,HoppingGraph}.lean`. This is a statement ab
 | Connected graph with a triangle: the rotations on the edges generate all antisymmetric real matrices that conserve the particle number, `⊕_k so(D_k)` with `D_k = binom(N, k)` | Lean, `ManyBody.lieSpan_pairRot` |
 | In the sector with `k` particles they generate `so(D_k)`, for every `k` | Lean, `ManyBody.lieSpan_sectorRot` |
 | Ring of `N ≥ 4` sites with one bond `(i, i+2)`: the same, for every `N`, `k` and `i` | Lean, `ManyBody.lieSpan_ring` |
-| Ring or open chain without the additional bond: dimension `N(N-1)/2` in a sector | Lean proves the faithful ordered exterior action at each nontrivial weight on the [path and cycle](../new-results/hopping_classification.md). The numerical dimension follows on paper |
-| Connected graphs without a triangle | Lean for all connected simple graphs with at least four sites, [classification](../new-results/hopping_classification.md) |
+| Ring or open chain without the additional bond: dimension `N(N-1)/2` in a sector | Lean proves the faithful ordered exterior action at each nontrivial weight on the [path and cycle](../notes/hopping_classification.md). The numerical dimension follows on paper |
+| Connected graphs without a triangle | Lean for all connected simple graphs with at least four sites, [classification](../notes/hopping_classification.md) |
 | The Hubbard circuits of the source | not treated |
 
 ## The statement of the source
@@ -41,7 +41,7 @@ The proof does not use that the ring is closed; the open chain with one such bon
 
 ## Graphs without a triangle
 
-See the [simultaneous graph classification](../new-results/hopping_classification.md) for the proof, the precise
+See the [simultaneous graph classification](../notes/hopping_classification.md) for the proof, the precise
 comparison with the literature and 772 modular rank checks. In particular a triangle is sufficient but can be
 replaced by any odd cycle together with a vertex of degree at least three.
 

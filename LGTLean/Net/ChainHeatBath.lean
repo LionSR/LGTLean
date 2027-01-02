@@ -27,8 +27,6 @@ inverse gap to `32 d r²` (`energy_le_of_balanced_intervals`). If in every run o
 spins there is a cut of ratio `q` after averaging intervening sites, the general
 window length can be reduced from order `d r` to order `(2 c + d) q`
 (`energy_le_of_order_of_marginal`). A scan bound is still needed on this window.
-
-This file belongs with the other heat-bath estimates in QICLean when their interface moves there.
 -/
 
 noncomputable section

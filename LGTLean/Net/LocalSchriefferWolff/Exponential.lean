@@ -36,8 +36,6 @@ expansion. The bound here, `8 e^{-κ'} / (κ - κ') ‖Q‖_κ ‖Φ‖_κ` for 
 finite at `κ' = 0`. It is the absence of the factor `1 / κ'` and the freedom in the choice of
 the decay rates that remove the logarithms of the source in the final theorem.
 
-This file mentions no gauge theory and belongs in QICLean.
-
 ## Main definitions
 
 * `ManyBody.Potential.adSeries` — `Σ_m a_m ad_Q^m Φ`, for coefficients with `|a_m| ≤ 1 / m!`.

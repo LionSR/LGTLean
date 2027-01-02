@@ -34,7 +34,6 @@ this is the Potts model with `|K|` colours; it depends on the group only through
 
 The bonds are numbered in this way since `LGT.TwistedPotts` is the dual of a gauge theory on the
 torus: the vertex `v` is the plaquette with the corner `v`, and the bond `e` crosses the link `e`.
-The file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open Finset Function

@@ -28,8 +28,6 @@ sites, two kinds of terms are bounded in the norm `Σ_I ‖P_I f‖_1` of
   If a site is missing from the cycle, the sum over the four indices of the squares of the norms of
   the products of the others, applied to `f`, is at most `N^{4-m} ‖f‖²` for `m` sites
   (`LGT.ProductVacuum.sum_norm_sq_cycle_le`), and `√(N^{4-m} N^m) = N²`.
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open Matrix ManyBody

@@ -20,8 +20,6 @@ corner `x` (`LGT.Block.average`), with the coefficients `c_x^n` (`LGT.Block.coef
 * **Doubling.** If a seminorm of the difference of two averages is at most `κ/√n` for every such
   shift, it is at most `12 κ/√n` for any two squares of the side `n`
   (`LGT.Block.seminorm_sub_le`), uniformly in `L`.
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open Finset

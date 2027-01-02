@@ -7,11 +7,30 @@ import LGTLean.Examples.Z2Square.CircuitCost
 import LGTLean.Examples.AbelianFlow.EncodingOverhead
 
 /-!
-# Optimal scaling in the commuting-square model
+# The order of the depth and of the number of gates at a fixed overlap
 
-At any fixed squared fidelity strictly between zero and one, every gate
-side in a nonempty interval admits matching bounds for depth and total
-work. Its lower endpoint grows at most as log L times log log L.
+Consider the toric code in two fields on the `L × L` torus and four low states `ψ_i`. Circuits
+consist of layers of commuting gates on squares of side `s` and act on product states. Let
+`0 < F < 1` be the required squared overlap with a unit vector `χ` in the span of the `ψ_i`. The
+property `OptimalCircuits ψ g M F` states that for all `s` between a threshold
+`squareThreshold g M F L` and `L` and every such `χ`
+
+* there is a circuit with squared overlap at least `F`, depth `D ≤ 68 L/s` and number of gates
+  `N ≤ 848 (L/s)²`;
+* every circuit with squared overlap at least `F` has depth `D > c_F L/s`, where
+  `c_F = depthFraction F`, and number of gates `N > (L/s)²/72`.
+
+So depth and number of gates are of the orders `L/s` and `(L/s)²`. The threshold grows with `L` at
+most like `log L · log log L`. We derive this property from the estimates
+`LGT.AbelianFields.HasDressedCode` for large `L`.
+
+## Main definitions
+
+* `LGT.Z2.squareThreshold`, `LGT.Z2.OptimalCircuits`.
+
+## Main results
+
+* `LGT.Z2.optimalCircuits_of_code`.
 -/
 
 open Finset Matrix ManyBody ManyBody.SpectralFlow SpectralFilter
@@ -34,11 +53,14 @@ local notation "𝓜" => Matrix (TorusLink L L → ℤˣ) (TorusLink L L → ℤ
 
 variable {F : ℝ} {ψ : Fin 4 → StateSpace (ZMod L × ZMod L) ((ZMod L × ZMod L) × Bool)}
 
-/-- The fixed-fidelity lower bound on the gate side for the upper construction. -/
+/-- The smallest side of the squares for which the construction of the circuit is stated, for the
+squared overlap `F` and the constants `g`, `M`. -/
 def squareThreshold (g M F : ℝ) (L : ℕ) := 2 * encodingDiameter (g / 4) M (1 - F) L + 1
 
-/-- The upper bound gives the original commuting-layer witness together
-with the length of its gate list. The lower bounds hold separately. -/
+/-- For every side `s` with `squareThreshold g M F L ≤ s ≤ L` and every unit vector `χ` in the
+span of the four states: some circuit with gates of side `s` reaches the squared overlap `F` with
+`D s ≤ 68 L` and `N s² ≤ 848 L²`; every circuit that reaches it has `D s > depthFraction F · L`;
+and every circuit with at most `N` gates that reaches it has `72 N s² > L²`. -/
 def OptimalCircuits (ψ : Fin 4 → 𝓗) (g M F : ℝ) : Prop :=
   ∀ s : ℕ, squareThreshold g M F L ≤ s → s ≤ L →
     ∀ χ ∈ Submodule.span ℂ (Set.range ψ), (∑ u, ‖linkFun χ u‖ ^ 2 = 1) →
@@ -58,6 +80,9 @@ private theorem sq_overlap (hF : 0 < F) (hF' : F < 1) {x y : 𝓚}
   rw [norm_sub_sq (𝕜 := ℂ), RCLike.re_to_complex, hy, hx] at h
   nlinarith [Complex.re_le_norm ⟪y, x⟫_ℂ, sq_nonneg (1 - ‖⟪y, x⟫_ℂ‖)]
 
+/-- Let the span of four low states satisfy `HasDressedCode`, let `0 < F < 1`, and let `L ≥ 2` be
+so large that the two numerical hypotheses on `depthOffset` and `gateLoss` hold. Then
+`OptimalCircuits ψ g M F`. -/
 theorem optimalCircuits_of_code
     (H : HasDressedCode (linkCode ψ) (2 * κ) (2 * b) (2 * J) (2 * h) g M)
     (hF : 0 < F) (hF' : F < 1) (hL : 2 ≤ L)

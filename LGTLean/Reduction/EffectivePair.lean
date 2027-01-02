@@ -19,8 +19,6 @@ effective terms of `LGTLean/Reduction/FluxTwoSteps.lean` in `ω` is
 (`LGT.PatternGap.inner_effectiveTerms_ketL2`), with the inverse `E⁻¹` of the energy, zero on the
 states without energy. These are the second to fourth orders of Rayleigh–Schrödinger perturbation
 theory. The hypothesis holds for one coupling and for a pair of couplings that meet.
-
-The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open ManyBody LGT.FluxTail LGT.ProductVacuum

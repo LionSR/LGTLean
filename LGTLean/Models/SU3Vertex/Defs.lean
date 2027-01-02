@@ -20,7 +20,7 @@ The irreducible Schwinger bosons are, with `P`, `Q` the numbers of `a` and `b` b
   `A†_c = a†_c - (P + Q + 1)⁻¹ (a†·b†) b_c`,   `B†_c = b†_c - (P + Q + 1)⁻¹ (a†·b†) a_c`,
 
 and `A_c`, `B_c` are their adjoints. The gauge-invariant operators are `L†_{IJ} = A†(I)·B†(J)`,
-`T_A† = ε A†(1) A†(2) A†(3)` and `T_B† = ε B†(1) B†(2) B†(3)`; the naive loop-string-hadron kets are
+`T_A† = ε A†(0) A†(1) A†(2)` and `T_B† = ε B†(0) B†(1) B†(2)`; the naive loop-string-hadron kets are
 the products of the `L†_{IJ}`, `I ≠ J`, and of the powers of one of `T_A†`, `T_B†`, applied to
 the vacuum. The legs `1, 2, 3` of the source are `0, 1, 2` here.
 
@@ -47,23 +47,25 @@ namespace LGT
 
 namespace SU3Vertex
 
-/-- The modes: species, leg, colour. -/
+/-- The modes `(s, I, c)`: species `s` (`false` for `a`, `true` for `b`), leg `I`, colour `c`. -/
 abbrev Mode : Type := Bool × Fin 3 × Fin 3
 
-/-- The Fock space of the vertex. -/
+/-- The Fock space of the vertex: complex polynomials in the `18` creation operators `X (s, I, c)`.
+The vacuum is the constant polynomial `1`. -/
 abbrev Fock : Type := MvPolynomial Mode ℂ
 
 /-- The number `P + Q` of bosons of the leg `I` in a monomial. -/
 def legNumber (I : Fin 3) (α : Mode →₀ ℕ) : ℕ := ∑ s : Bool, ∑ c, α (s, I, c)
 
-/-- The operator `(P + Q + n)⁻¹` of the leg `I`. -/
+/-- The operator `(P + Q + n)⁻¹` of the leg `I`: it multiplies a monomial with `P + Q` bosons on the
+leg `I` by `(P + Q + n)⁻¹` (by zero if `P + Q + n = 0`). -/
 def legScale (I : Fin 3) (n : ℕ) : Fock →ₗ[ℂ] Fock :=
   (basisMonomials Mode ℂ).constr ℂ fun α ↦ monomial α ((legNumber I α + n : ℂ)⁻¹)
 
-/-- The pairing `a†(I)·b†(J)`, with `a` the species `s` and `b` the other one. -/
+/-- The pairing `∑_c a†_c(I) b†_c(J)`, with `a` the species `s` and `b` the other one. -/
 def pair (s : Bool) (I J : Fin 3) : Fock := ∑ c, X (s, I, c) * X (!s, J, c)
 
-/-- The trace operator `a(I)·b(I)`. -/
+/-- The trace operator `a(I)·b(I) = ∑_c ∂_{a_c(I)} ∂_{b_c(I)}`. -/
 def trace (I : Fin 3) : Fock →ₗ[ℂ] Fock :=
   ∑ c, (pderiv (false, I, c)).toLinearMap ∘ₗ (pderiv (true, I, c)).toLinearMap
 
@@ -78,16 +80,19 @@ def annihilate (s : Bool) (I c : Fin 3) : Fock →ₗ[ℂ] Fock :=
   (pderiv (s, I, c)).toLinearMap -
     LinearMap.mulLeft ℂ (X (!s, I, c)) ∘ₗ trace I ∘ₗ legScale I 1
 
-/-- `L†_{IJ} = A†(I)·B†(J)`. -/
+/-- The gauge-invariant operator `L†_{IJ} = A†(I)·B†(J)`, which creates a link from the leg `I` to
+the leg `J`. -/
 def linkCreate (I J : Fin 3) : Module.End ℂ Fock :=
   ∑ c, create false I c ∘ₗ create true J c
 
-/-- `T_A† = ε A†(1) A†(2) A†(3)` (`s = false`) and `T_B†` (`s = true`). -/
+/-- The determinants of irreducible creation operators `T_A† = ε A†(0) A†(1) A†(2)` (`s = false`)
+and `T_B† = ε B†(0) B†(1) B†(2)` (`s = true`), where `ε` contracts the colours of the three legs. -/
 def tripleCreate (s : Bool) : Module.End ℂ Fock :=
   ∑ τ : Equiv.Perm (Fin 3), ((Equiv.Perm.sign τ : ℤ) : ℂ) •
     (create s 0 (τ 0) ∘ₗ create s 1 (τ 1) ∘ₗ create s 2 (τ 2))
 
-/-- `T_A = ε A(1) A(2) A(3)` (`s = false`) and `T_B` (`s = true`). -/
+/-- The determinants of irreducible annihilation operators `T_A = ε A(1) A(2) A(3)` (`s = false`)
+and `T_B = ε B(1) B(2) B(3)` (`s = true`). -/
 def tripleAnnihilate (s : Bool) : Module.End ℂ Fock :=
   ∑ τ : Equiv.Perm (Fin 3), ((Equiv.Perm.sign τ : ℤ) : ℂ) •
     (annihilate s 0 (τ 0) ∘ₗ annihilate s 1 (τ 1) ∘ₗ annihilate s 2 (τ 2))
@@ -104,7 +109,7 @@ def label (n : Fin 3 → Fin 3 → ℕ) (s : Bool) (t : ℕ) : Bool × Fin 3 →
   | (false, I) => ∑ J ∈ Finset.univ.erase I, n I J + if s = false then t else 0
   | (true, J) => ∑ I ∈ Finset.univ.erase J, n I J + if s = true then t else 0
 
-/-- **The sector** `(p₁, q₁, p₂, q₂, p₃, q₃)`: the span of the naive kets with these labels. -/
+/-- **The sector** `(p₀, q₀, p₁, q₁, p₂, q₂)`: the span of the naive kets with these labels. -/
 def sector (w : Bool × Fin 3 → ℕ) : Submodule ℂ Fock :=
   Submodule.span ℂ {v | ∃ n s t, label n s t = w ∧ v = ket n s t}
 

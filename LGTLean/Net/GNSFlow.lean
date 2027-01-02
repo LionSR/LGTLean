@@ -23,14 +23,12 @@ construction (`ManyBody.IsStateFlow`). Then
 is a strongly continuous unitary group `V t = e^{-itH}` (`ManyBody.IsStateFlow.unitaryFlow`), and
 
 * `V t` implements `τ`: `V(-t) X V(t) = τ_t(X)` in the representation, if the `τ_t` are
-  multiplicative (`ManyBody.IsStateFlow.apply_gns_apply`);
+  multiplicative (`ManyBody.IsStateFlow.unitaryFlow_gnsStarAlgHom_apply`);
 * its self-adjoint generator `H` satisfies `H O Ω = C Ω`, if
   `ω(Y* τ_t(O)) - ω(Y* O) = i ∫_0^t ω(Y* τ_s(C)) ds` for all `Y`
   (`ManyBody.IsStateFlow.mem_generator_graph`), that is, if `C = [H, O]`. If this holds for the
   pairs of a symmetric relation, `H` is a self-adjoint extension of the symmetric operator of
   `ManyBody.gnsHamiltonian` (`ManyBody.IsStateFlow.gnsHamiltonian_le`).
-
-This file mentions no gauge theory and belongs in QICLean.
 -/
 
 open Filter MeasureTheory Topology UniformSpace

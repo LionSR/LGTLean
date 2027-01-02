@@ -10,8 +10,23 @@ import Mathlib.Tactic.Ring
 /-!
 # Determinants and characteristic polynomials for a rank-one update
 
-All formulas are polynomial identities. They require neither inverses
-nor distinct diagonal entries. This linear algebra belongs in QICLean.
+Let `L` be a square matrix over a commutative ring and `x`, `y` vectors. Then
+
+`det (L + x yᵀ) = det L + ∑ i, x i · det (L with the row i replaced by y)`.
+
+For a diagonal matrix with the entries `d i` this is `∏ i, d i + ∑ i, x i y i ∏_{j ≠ i} d j`, and
+the characteristic polynomial of `diag d + x yᵀ` is
+`∏ i, (X - d i) - ∑ i, x i y i ∏_{j ≠ i} (X - d j)`. These are polynomial identities: no matrix has
+to be invertible and the `d i` need not be distinct.
+
+## Main definitions
+
+* `ManyBody.secular d w`: the polynomial `∏ i, (X - d i) - ∑ i, w i ∏_{j ≠ i} (X - d j)`.
+
+## Main results
+
+* `ManyBody.det_add_vecMulVec`, `ManyBody.det_diagonal_add_vecMulVec`: the determinants.
+* `ManyBody.charpoly_diagonal_add_vecMulVec`: the characteristic polynomial.
 -/
 
 open Finset Matrix Polynomial
@@ -22,7 +37,9 @@ namespace ManyBody
 
 variable {I : Type*} [Fintype I] [DecidableEq I]
 
-/-- **The determinant of a perturbation of rank one**, for a matrix that need not be invertible. -/
+/-- **The determinant of a perturbation of rank one**: `det (L + x yᵀ)` is `det L` plus the sum over
+`i` of `x i` times the determinant of `L` with the row `i` replaced by `y`. The matrix `L` need not
+be invertible. -/
 theorem det_add_vecMulVec {R : Type*} [CommRing R] (L : Matrix I I R) (x y : I → R) :
     (L + vecMulVec x y).det = L.det + ∑ i, x i * (L.updateRow i y).det := by
   -- add the perturbation row by row
@@ -62,7 +79,7 @@ theorem det_add_vecMulVec {R : Type*} [CommRing R] (L : Matrix I I R) (x y : I �
 
 variable {R : Type*} [CommRing R]
 
-/-- Determinant lemma for a diagonal base, even when several entries vanish. -/
+/-- `det (diag d + x yᵀ) = ∏ i, d i + ∑ i, x i y i ∏_{j ≠ i} d j`. The entries `d i` may vanish. -/
 theorem det_diagonal_add_vecMulVec (d x y : I → R) :
     (diagonal d + vecMulVec x y).det = (∏ i, d i) +
       ∑ i, x i * y i * ∏ j ∈ univ.erase i, d j := by
@@ -73,11 +90,12 @@ theorem det_diagonal_add_vecMulVec (d x y : I → R) :
     adjugate_diagonal, mulVec_diagonal]
   ring
 
-/-- The denominator-free secular polynomial of a diagonal matrix plus
-a rank-one term with diagonal entries `w`. -/
+/-- The polynomial `∏ i, (X - d i) - ∑ i, w i ∏_{j ≠ i} (X - d j)`. It is the characteristic
+polynomial of `diag d + x yᵀ` if `w i = x i y i`. -/
 def secular (d w : I → R) : R[X] :=
   (∏ i, (X - C (d i))) - ∑ i, C (w i) * ∏ j ∈ univ.erase i, (X - C (d j))
 
+/-- The characteristic polynomial of `diag d + x yᵀ` is `secular d w` with `w i = x i y i`. -/
 theorem charpoly_diagonal_add_vecMulVec (d x y : I → R) :
     (diagonal d + vecMulVec x y).charpoly = secular d (fun i ↦ x i * y i) := by
   have h : (diagonal d + vecMulVec x y).charmatrix =

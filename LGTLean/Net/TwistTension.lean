@@ -22,9 +22,8 @@ the open bonds fit the twist (`LGT.SpaceTime.tendsto_ratio`), so it is at most `
 `B = M^d e^{-s}` and `s` of the order of `M` (`LGT.SpaceTime.mean_isCompatible_le`, with the
 distance `n` so large that `Δ e^{-c n} ≤ 1/e`). For `k → ∞` the traces give the largest eigenvalues.
 
-The decay of the bad chains is a hypothesis here; for the duals of large finite abelian gauge
-groups in two dimensions it is proved in `LGTLean/Examples/LargeAbelianBadChains.lean`. This file
-mentions no gauge theory. It moves to QICLean together with `LGTLean/Net/RandomCluster.lean`.
+The decay of the bad chains is a hypothesis here; for the duals of large finite abelian gauge groups
+in two dimensions it is proved in `LGTLean/Examples/LargeAbelianBadChains.lean`.
 -/
 
 open Finset Filter Matrix Topology LGT.DecisionTree LGT.RandomCluster LGT.HomogeneousClusters

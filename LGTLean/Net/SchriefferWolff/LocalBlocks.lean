@@ -30,8 +30,6 @@ up to `8 (c k J)² Σ_a ‖V_a‖` (`ManyBody.IsLocalVacuumNet.abs_lowestEnergy_
 statement in terms of commutants needs no tensor product of site spaces, so that it applies to
 fermions, whose operators on different sites anticommute.
 
-This file mentions no gauge theory and belongs in QICLean.
-
 Source: Bravyi, DiVincenzo and Loss, Ann. Phys. 326 (2011) 2793, arXiv:1105.0675,
 `longSWpaper_v5.tex`, lines 1799–1900 (the projections `P_A` and the local inverse of the
 commutator) and `thm:local`, line 1938.

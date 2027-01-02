@@ -29,8 +29,6 @@ the one in which `v` is merged with `ω`; the latter is a graph with other ends 
 without `e`, so there are no infinite fields. The inequality for real numbers is
 `LGT.Ising.exists_field`. That the influence is nonnegative is the inequality of Fortuin, Kasteleyn
 and Ginibre, from Mathlib (`fkg`).
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open Finset

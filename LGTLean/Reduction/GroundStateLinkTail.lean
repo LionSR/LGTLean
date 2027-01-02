@@ -42,8 +42,7 @@ right side is `(2 n c / a)^M / (M!)²`.
 
 The statements and the constants are the library's own. The bounds of `LGT.FluxTail.HopData` in
 `LGTLean/Reduction/FluxTail.lean` treat low-energy states of other Hamiltonians; here the state is
-the ground state and the coefficients may be cut off. The file mentions no gauge theory and moves to
-QICLean with `LGT.FluxTail`.
+the ground state and the coefficients may be cut off.
 
 ## Main definitions
 

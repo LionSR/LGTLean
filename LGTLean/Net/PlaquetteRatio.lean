@@ -23,8 +23,6 @@ open: free and fixed links outside.
 * `LGT.CubicCells.groupFactor_eq_comp`: **so for fixed links outside, the closed plaquettes in the
   interior have the law of the open bonds of the Potts model with `q` colours on the cubes of the
   sub-box**, without the exterior.
-
-This file mentions no quantum model; it belongs in QICLean.
 -/
 
 open Finset

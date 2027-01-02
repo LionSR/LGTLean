@@ -37,8 +37,6 @@ That the error of product formulas for local observables does not depend on the 
 is known for bounded local terms (Childs, Su, Tran, Wiebe and Zhu, arXiv:1912.08854,
 Section 4.2); here the on-site terms may have an arbitrarily large norm.
 
-The statements mention no gauge theory; the file moves to QICLean with `ManyBody.LocalNet`.
-
 ## Main definitions
 
 * `ManyBody.LocalNet.dualRegion` — the elements that commute with all regions disjoint from `Y`.

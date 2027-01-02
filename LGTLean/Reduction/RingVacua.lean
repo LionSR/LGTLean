@@ -34,8 +34,6 @@ same, and so is the first, since the translation acts on `W` as a unitary matrix
 The theorem for spins with bounded terms and a charge with integer values is arXiv:2001.06458v3,
 `thm:Index` (lines 416–424) and `cor:LSM` (lines 778–786). The proof with determinants follows its
 main argument.
-
-The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open LGT.AbelianDuality (cycleDist cycleDist_comm cycleDist_triangle)

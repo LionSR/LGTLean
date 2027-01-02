@@ -52,8 +52,6 @@ exponential of a block-off-diagonal antihermitian `S` has the positive block-dia
 canonical choice `𝒟 S = 0` made here and the choice `𝒟(U) > 0` (the direct rotation, or des
 Cloizeaux's choice) thus differ from the third order in `S` on.
 
-The file states no gauge theory and belongs in QICLean.
-
 Source: Bravyi, DiVincenzo and Loss, Ann. Phys. 326 (2011) 2793, arXiv:1105.0675,
 `longSWpaper_v5.tex`, lines 853–1015, for two blocks, a self-adjoint `H₀` and finite dimension. The
 statement for a general splitting, its constants and the uniqueness are not in the source.
@@ -70,7 +68,7 @@ statement for a general splitting, its constants and the uniqueness are not in t
 
 * `ManyBody.BlockSplitting.exp_generator_mem_graph`,
   `ManyBody.BlockSplitting.exp_generator_conj` — the block-diagonalization.
-* `ManyBody.BlockSplitting.norm_generator_le`, `ManyBody.BlockSplitting.norm_effective_le`,
+* `ManyBody.BlockSplitting.norm_generator_le`, `ManyBody.BlockSplitting.norm_effective_smul_le`,
   `ManyBody.BlockSplitting.norm_generator_sub_sum_le`,
   `ManyBody.BlockSplitting.norm_effective_sub_sum_le` — norms and truncation errors.
 * `ManyBody.BlockSplitting.existsUnique` — existence and uniqueness.

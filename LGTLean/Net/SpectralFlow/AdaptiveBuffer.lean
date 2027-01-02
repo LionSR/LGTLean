@@ -6,12 +6,25 @@ Authors: LGTLean contributors
 import LGTLean.Net.SpectralFlow.Adaptive
 
 /-!
-# Explicit inversion of the almost exponential bound
+# The distance needed for a given almost exponential error
 
-A buffer of order `log X log log X` suffices to make an almost exponential smaller than
-`1/X`. We avoid the Lambert W function and cover small volumes as well.
+Put `logScale x = 1 + log (1 + x)`, `nearLinear x = x / logScale x`. For `B, a, ε > 0` we give a
+natural number `r₀ = adaptiveBuffer B a ε ≥ 1` such that
 
-This belongs with the spectral filters in QICLean once their interface settles.
+    B exp (-a · nearLinear r) ≤ ε    for all `r ≥ r₀`.
+
+With `x = max 0 (log (B / ε)) / a` it satisfies `r₀ ≤ 1 + 4 x (1 + log (1 + x))`, so that up to a
+logarithmic factor it is the distance needed for the exponential decay with the rate `a`. The proof
+uses the inequality `x ≤ nearLinear (4 x · logScale x)` for `x ≥ 0`.
+
+## Main definitions
+
+* `SpectralFilter.adaptiveBuffer`: the number `r₀`.
+
+## Main results
+
+* `SpectralFilter.adaptiveBuffer_le`: its upper bound.
+* `SpectralFilter.adaptiveBuffer_spec`: the error beyond this distance.
 -/
 
 noncomputable section
@@ -20,7 +33,7 @@ namespace SpectralFilter
 
 variable {x B a ε : ℝ} {r : ℕ}
 
-/-- A right inverse estimate, valid down to zero. -/
+/-- For `x ≥ 0`, `x ≤ nearLinear (4 x (1 + log (1 + x)))`. -/
 theorem le_nearLinear_mul_logScale (hx : 0 ≤ x) : x ≤ nearLinear (4 * x * logScale x) := by
   have h1 : logScale x ≤ 1 + x := by
     unfold logScale
@@ -40,14 +53,15 @@ theorem le_nearLinear_mul_logScale (hx : 0 ≤ x) : x ≤ nearLinear (4 * x * lo
   rw [nearLinear, le_div_iff₀ (logScale_pos (by positivity))]
   exact (mul_le_mul_of_nonneg_left h5 hx).trans_eq (by ring)
 
-/-- Radius for a target error, always at least one. With `x = log(B/ε) / a ≥ 0`,
-this is at most `1 + 4 x (1 + log(1+x))`. -/
+/-- The natural number `max 1 ⌈4 x (1 + log (1 + x))⌉` with `x = max 0 (log (B / ε)) / a`. -/
 def adaptiveBuffer (B a ε : ℝ) : ℕ :=
   let x := max 0 (Real.log (B / ε)) / a
   max 1 ⌈4 * x * logScale x⌉₊
 
 theorem adaptiveBuffer_pos (B a ε : ℝ) : 1 ≤ adaptiveBuffer B a ε := le_max_left ..
 
+/-- For `a > 0`, `adaptiveBuffer B a ε ≤ 1 + 4 x (1 + log (1 + x))` with
+`x = max 0 (log (B / ε)) / a`. -/
 theorem adaptiveBuffer_le (B ε : ℝ) (ha : 0 < a) :
     let x := max 0 (Real.log (B / ε)) / a
     (adaptiveBuffer B a ε : ℝ) ≤ 1 + 4 * x * logScale x := by
@@ -59,6 +73,8 @@ theorem adaptiveBuffer_le (B ε : ℝ) (ha : 0 < a) :
   exact max_le (le_add_of_nonneg_right (by positivity))
     ((Nat.ceil_lt_add_one (by positivity)).le.trans_eq (add_comm ..))
 
+/-- For `B, a, ε > 0` and every `r ≥ adaptiveBuffer B a ε`,
+`B exp (-a r / (1 + log (1 + r))) ≤ ε`. -/
 theorem adaptiveBuffer_spec (hB : 0 < B) (ha : 0 < a) (hε : 0 < ε)
     (hr : adaptiveBuffer B a ε ≤ r) : B * Real.exp (-(a * nearLinear r)) ≤ ε := by
   let x := max 0 (Real.log (B / ε)) / a

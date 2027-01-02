@@ -28,8 +28,6 @@ that the estimate can be applied in one direction of a torus after the other.
 *Proof.* If the values at the constant configurations are positive, divide `F^{2ℓ}` by the
 right-hand side. The quotient is reflection positive too, and a maximizer with the least number of
 places where the symbol changes is constant. In general add a small number to `F`.
-
-The statements mention no gauge theory; they move to QICLean with `LGTLean.Net.ReflectionMaximum`.
 -/
 
 namespace ReflectionMaximum

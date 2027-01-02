@@ -8,13 +8,21 @@ import LGTLean.Net.Krylov.PolynomialFamily
 import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
 
 /-!
-# A cyclic leading term and a test for simplicity
+# Cyclic vectors of Hessenberg matrices and simple eigenvalues
 
-A matrix with no entries below the first subdiagonal and no zeros on that
-subdiagonal has a cyclic first vector. Applied to a transposed matrix,
-cyclicity means that an eigenvector is determined by one coordinate. These
-two tests can move to QICLean with the polynomial family interface once it
-has settled.
+An `n × n` matrix `N` over a field is upper Hessenberg if `N i j = 0` for `i > j + 1`. If moreover
+no entry `N (j + 1) j` vanishes, then `N ^ j e_0` has a nonzero coordinate at `j` and none beyond,
+so the vectors `N ^ j e_0`, `0 ≤ j < n`, are a basis: the Krylov matrix `powerTable N 0` with these
+columns is invertible.
+
+Let now `N` be any `n × n` matrix. If `e_r` is cyclic for the transpose `Nᵀ`, an eigenvector `v` of
+`N` at `μ` is determined by its coordinate `v r`, since `(N ^ k v) r = μ ^ k v r`. In particular
+every eigenspace of `N` then has dimension at most one.
+
+## Main results
+
+* `ManyBody.Krylov.det_powerTable_ne_zero`: cyclicity of the first unit vector.
+* `ManyBody.Krylov.eq_zero_of_powerTable`: an eigenvector with `v r = 0` vanishes.
 -/
 
 open Matrix Finset
@@ -24,7 +32,8 @@ namespace ManyBody.Krylov
 
 variable {K : Type*} [Field K] {n : ℕ} {N : Matrix (Fin n) (Fin n) K}
 
-/-- An unreduced upper Hessenberg matrix has a cyclic first vector. -/
+/-- The first unit vector is cyclic for an upper Hessenberg matrix with no zero on its first
+subdiagonal. -/
 theorem det_powerTable_ne_zero [NeZero n]
     (hz : ∀ i j : Fin n, j.val + 1 < i.val → N i j = 0)
     (hp : ∀ i j : Fin n, j.val + 1 = i.val → N i j ≠ 0) :
@@ -61,7 +70,8 @@ theorem det_powerTable_ne_zero [NeZero n]
   rw [Matrix.det_of_isUpperTriangular ht]
   exact prod_ne_zero_iff.mpr fun i _ ↦ (he i.val i).2 rfl
 
-/-- One seed in the transpose detects every nonzero eigenvector. -/
+/-- If the unit vector `e_r` is cyclic for the transpose of `N`, an eigenvector `v` of `N` with
+`v r = 0` vanishes. -/
 theorem eq_zero_of_powerTable {r : Fin n} (h : (powerTable Nᵀ r).det ≠ 0)
     {v : Fin n → K} {μ : K} (he : N *ᵥ v = μ • v) (hv : v r = 0) : v = 0 := by
   have hp (k : ℕ) : N ^ k *ᵥ v = μ ^ k • v := by

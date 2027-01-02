@@ -29,8 +29,6 @@ The constants depend on the sides `M_i` only. So the criterion can be used with 
 discretized time, in which the coupling tends to one and the sides tend to infinity: the decay is
 uniform in the time step if `M_i` is a fixed time. The proof is that of
 `LGT.Ising.decays_of_exitSum_lt`, with the inequality of Simon and Lieb.
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open Finset

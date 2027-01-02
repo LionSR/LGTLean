@@ -23,8 +23,6 @@ The spaces of local operators with symmetries satisfy the hypothesis on the oper
 for all sets of sites, if every site has an energy that vanishes only in the state of `p`
 (`LGT.PatternGap.isPatternSpace_of_single`). The supports may be restricted to a class of sets that
 contains the unions of its sets that meet (`LGT.PatternGap.isPatternSpace_of_single_of_class`).
-
-The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open ManyBody LGT.FluxTail LGT.ProductVacuum LGT.UniformTrotter Filter Topology

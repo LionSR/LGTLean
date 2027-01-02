@@ -42,8 +42,6 @@ gap uniform in the volume is proved here for general `V`. If all the terms are b
 vacuum is an eigenvector and the gap is at least `Δ - 2 J`, uniformly in the volume
 (`ManyBody.IsLocalVacuum.gap_of_blockDiagonal`).
 
-This file mentions no gauge theory and belongs in QICLean.
-
 Source: Bravyi, DiVincenzo and Loss, Ann. Phys. 326 (2011) 2793, arXiv:1105.0675,
 `longSWpaper_v5.tex`, `thm:local` (line 1938) and Lemma `lemma:new` (line 1558).
 

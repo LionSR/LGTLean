@@ -34,7 +34,7 @@ multiplets with spin one.
 
 ## Main results
 
-* `LGT.QuantumLink.chiralityX_apply_of_flippable`, `LGT.QuantumLink.chiralityY_apply_of_flippable`.
+* `LGT.QuantumLink.chiralityX_apply_linkConfig`, `LGT.QuantumLink.chiralityY_apply_linkConfig`.
 * `LGT.QuantumLink.triangleEquiv`, `LGT.QuantumLink.coe_triangleEquiv`.
 -/
 

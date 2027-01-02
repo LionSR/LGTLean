@@ -7,12 +7,19 @@ import QICLean.ManyBody.Sites.Support
 import Mathlib.Analysis.SpecialFunctions.Complex.CircleAddChar
 
 /-!
-# A zero-sum phase on every nontrivial finite alphabet
+# Functions of modulus one with zero sum
 
-A cyclic ordering of the alphabet suffices, regardless of any other
-algebraic structure.
+On every finite set with at least two elements there is a function `f` to the unit circle with
+`∑ i, f i = 0`: number the elements by `ZMod n` and take the `n`-th roots of unity. The diagonal
+matrix of a function of modulus one is unitary.
 
-These finite-register lemmas belong with site placement and channels in QICLean.
+For a finite group `G` this gives a unitary function of a group-valued variable with mean zero
+over `G`. It need not be a character, so it exists also when `G` is perfect.
+
+## Main results
+
+* `ManyBody.ThreeRegions.balanced`: existence of the function.
+* `ManyBody.ThreeRegions.phase_unitary`: its diagonal matrix is unitary.
 -/
 
 open Finset Matrix
@@ -22,7 +29,8 @@ noncomputable section
 
 namespace ManyBody.ThreeRegions
 
-/-- Uniformly distributed roots of unity as a balanced phase. -/
+/-- On a finite type with at least two elements there is a complex function of modulus one with
+sum zero. -/
 theorem balanced (T : Type*) [Fintype T] [Nontrivial T] :
     ∃ f : T → ℂ, (∀ i, ‖f i‖ = 1) ∧ ∑ i, f i = 0 := by
   let n := Fintype.card T
@@ -38,6 +46,7 @@ theorem balanced (T : Type*) [Fintype T] [Nontrivial T] :
   rw [he]
   rfl
 
+/-- The diagonal matrix of a function of modulus one is unitary. -/
 theorem phase_unitary {T : Type*} [Fintype T] [DecidableEq T] {f : T → ℂ}
     (h : ∀ i, ‖f i‖ = 1) : diagonal f ∈ unitary (Matrix T T ℂ) := by
   change diagonal f ∈ unitaryGroup T ℂ

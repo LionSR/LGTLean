@@ -19,8 +19,6 @@ be chosen with positive overlaps, up to the phases, with all `φ_i`
 The signs are a hypothesis on the family. For the states of an interacting system the family
 consists of common eigenvectors of the diagonal terms, for instance of the numbers and of the
 electric energies of a gauge theory in one dimension.
-
-The statements mention no gauge theory; the file moves to QICLean.
 -/
 
 open Matrix ManyBody

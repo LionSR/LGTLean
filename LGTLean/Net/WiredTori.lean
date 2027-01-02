@@ -27,9 +27,6 @@ let `offProb` be the probability that the ends of `e` are joined by the open bon
 *Proof.* On both tori the probability is at most the one with a wired boundary, which is the same
 for the two tori, since it belongs to a finite box; and it is at least this one minus the
 probability of a bad chain (`LGT.SpaceTime.mean_pattern_wired_le`).
-
-This file mentions no gauge theory. It moves to QICLean together with
-`LGTLean/Net/SpaceTimeTorus.lean`.
 -/
 
 open Finset LGT.DecisionTree LGT.RandomCluster LGT.HomogeneousClusters LGT.BadChains Relation

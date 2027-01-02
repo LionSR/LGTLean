@@ -6,12 +6,29 @@ Authors: LGTLean contributors
 import LGTLean.Reduction.BlochRepresentative
 
 /-!
-# Symmetries with a different translation on each internal state
+# Symmetries of a hopping matrix that shift the internal states
 
-The permutation `(x,q) ↦ (σx − d(q), ρq)` on a torus intertwines
-the fibres at dual momenta, up to the diagonal factors `χ'(d(q))`.
-The identity survives subtraction of a vacuum energy and a common
-thermodynamic limit. This file belongs in QICLean.
+Let `t` be a matrix indexed by `(ℤ/L)^D × Q` that is invariant under the translations of `(ℤ/L)^D`.
+Its Bloch matrix is the `Q × Q` matrix `blochMatrix t k`, with the entries
+`∑_z e^{-ik·z} t (z, q) (0, q')` at the momenta of the torus, those with `e^{i L k_μ} = 1`
+(`IsTorusMomentum L k`).
+
+Let `σ` be an automorphism of `(ℤ/L)^D`, `ρ` a permutation of `Q` and `d : Q → (ℤ/L)^D`, and suppose
+that `t` is invariant under `(x, q) ↦ (σ x - d q, ρ q)`. If the characters `χ`, `χ'` of the momenta
+`k`, `k'` satisfy `χ' ∘ σ = χ`, then with `u i = χ' (d i)`
+
+    blochMatrix t k' (ρ i) (ρ j) · u j = u i · blochMatrix t k i j,
+
+that is, the two Bloch matrices are conjugate by a permutation with phases. The relation is
+preserved when a multiple of the identity is subtracted and in the limit of growing tori.
+
+## Main definitions
+
+* `LGT.IsBlochIntertwiner`.
+
+## Main results
+
+* `LGT.intertwine_blochMatrix`, `LGT.IsHoppingLimit.intertwine`, `LGT.IsBlochIntertwiner.charpoly`.
 -/
 
 open Matrix Finset Filter
@@ -24,12 +41,14 @@ open scoped Topology
 
 variable {D L : ℕ} {Q : Type*} [Fintype Q] [DecidableEq Q]
 
-/-- The same symmetry in Fourier coordinates. -/
+/-- The matrices satisfy `B (ρ i) (ρ j) u j = u i A i j`: `B` is the conjugate of `A` by the
+permutation `ρ` with the factors `u`. -/
 def IsBlochIntertwiner (A B : Matrix Q Q ℂ) (ρ : Equiv.Perm Q) (u : Q → ℂ) : Prop :=
   ∀ i j, B (ρ i) (ρ j) * u j = u i * A i j
 
 variable {A B : Matrix Q Q ℂ} {ρ : Equiv.Perm Q} {u : Q → ℂ}
 
+/-- If all factors `u i` are nonzero, the two matrices have the same characteristic polynomial. -/
 theorem IsBlochIntertwiner.charpoly (h : IsBlochIntertwiner A B ρ u)
     (hu : ∀ i, u i ≠ 0) : B.charpoly = A.charpoly := by
   let C := B.reindex ρ.symm ρ.symm
@@ -51,6 +70,8 @@ theorem IsBlochIntertwiner.charpoly (h : IsBlochIntertwiner A B ρ u)
       rw [h1, Matrix.mul_assoc, Matrix.charpoly_mul_comm, Matrix.mul_assoc, h3, Matrix.mul_one]
 
 omit [Fintype Q] in
+/-- The relation is preserved if the same multiple of the identity is subtracted from both matrices.
+-/
 theorem IsBlochIntertwiner.shift (h : IsBlochIntertwiner A B ρ u) (z : ℂ) :
     IsBlochIntertwiner (A - z • 1) (B - z • 1) ρ u := by
   intro i j
@@ -60,7 +81,9 @@ theorem IsBlochIntertwiner.shift (h : IsBlochIntertwiner A B ρ u) (z : ℂ) :
   by_cases hi : i = j <;> simp [hi, mul_comm]
 
 omit [Fintype Q] [DecidableEq Q] in
-/-- **Affine covariance of the Bloch matrix**. -/
+/-- **The Bloch matrices of a hopping matrix with a symmetry** `(x, q) ↦ (σ x - d q, ρ q)`: the
+matrices at the momenta `k` and `k'` with `χ' ∘ σ = χ` are related by `IsBlochIntertwiner` with the
+permutation `ρ` and the factors `χ' (d i)`. -/
 theorem intertwine_blochMatrix [NeZero L]
     {t : Matrix ((Fin D → ZMod L) × Q) ((Fin D → ZMod L) × Q) ℂ}
     (hinv : ∀ v x i y j, t (x + v, i) (y + v, j) = t (x, i) (y, j))
@@ -86,8 +109,9 @@ theorem intertwine_blochMatrix [NeZero L]
   linear_combination -χ' (-σ z) * χ' (d i) * t (z, i) (0, j) * he
 
 omit [Fintype Q] in
-/-- **Passing a change of basis to the same limiting symbol**.
-No convergence of eigenvectors is required. -/
+/-- **The symmetry of the limit.** If on all tori the Bloch matrices at the momenta `x` and `f x`
+are related by the factors `b x`, with `f` and `b` continuous, then the limits of the Bloch matrices
+are related in the same way at every real momentum. -/
 theorem IsHoppingLimit.intertwine {I : Type*} {l : Filter I} [l.NeBot] {P : I → ℕ}
     [∀ i, NeZero (P i)]
     {t : ∀ i, Matrix ((Fin D → ZMod (P i)) × Q) ((Fin D → ZMod (P i)) × Q) ℂ}

@@ -6,12 +6,25 @@ Authors: LGTLean contributors
 import LGTLean.Reduction.BandSeparation
 
 /-!
-# Variational thresholds in a subspace of the physical space
+# The least energy in a subspace, from an eigenbasis of the band
 
-Given an eigenbasis of the first band, a member of the basis minimizes
-the energy in a prescribed subspace if it belongs to that subspace and
-all lower band states are orthogonal to the subspace. This test remains
-valid at degeneracies and for subspaces which need not contain the vacuum.
+Let `H = d + T` on `ℓ²(X)`, with `d` the multiplication by a real function, possibly unbounded, and
+`T` bounded and self-adjoint. `IsIsolatedBand F d T Ψ E Φ t γ` (`LGTLean/Reduction/SilentBand.lean`)
+says that `Ψ 0, …, Ψ m` are orthonormal eigenvectors of `H` in the subspace `F` with the eigenvalues
+`E k`, that `H ≥ γ` on the vectors of `F` orthogonal to all of them, and that `Φ` is another
+orthonormal basis of the span of `Ψ 1, …, Ψ m` (the band), in which `H` has the matrix `t`.
+
+Let `V j` be an orthonormal eigenbasis of the band with the eigenvalues `τ j`, and suppose that
+`E 0 < E k ≤ γ` for `k ≠ 0`. Let `G` be a subspace that contains `V i` and is orthogonal to all
+`V j` with `τ j < τ i`. Then `τ i - E 0` is the minimum of `⟪w, H w⟫ - E 0` over the unit vectors of
+`F ∩ G` in the domain of `H` orthogonal to `Ψ 0`. In particular, if an isometry `U` has the
+eigenvectors `V j` with the eigenvalues `s j`, the least energy in the eigenspace of `s i` is the
+least `τ j` with `s j = s i`.
+
+## Main results
+
+* `LGT.PatternGap.IsIsolatedBand.isLeast_subspace`,
+  `LGT.PatternGap.IsIsolatedBand.isLeast_eigenspace`.
 -/
 
 open Matrix
@@ -26,9 +39,9 @@ variable {X I J : Type*} [Fintype I] [Finite J] {m : ℕ} {F : Submodule ℂ ℓ
     {E : Fin (m + 1) → ℝ} {Φ : I → ℓ²(X, ℂ)} {t : Matrix I I ℂ} {γ : ℝ}
     {V : J → ℓ²(X, ℂ)} {τ : J → ℝ}
 
-/-- One can test orthogonality using any one orthonormal eigenbasis of
-the band, including when a symmetry acts nontrivially in a degenerate
-eigenspace. -/
+/-- Let `V` be an orthonormal eigenbasis of the band with the eigenvalues `τ`. If `w ∈ F` is in the
+domain of `H`, orthogonal to `Ψ 0` and to every `V i` with `τ i < b`, then
+`⟪w, H w⟫ ≥ min γ b · ‖w‖²`. -/
 theorem IsIsolatedBand.le_inner_of_frame (h : IsIsolatedBand F d T Ψ E Φ t γ)
     (hT : IsSelfAdjoint T) (hV : Orthonormal ℂ V)
     (hspan : Submodule.span ℂ (Set.range V) = Submodule.span ℂ (Set.range Φ))
@@ -50,9 +63,10 @@ theorem IsIsolatedBand.le_inner_of_frame (h : IsIsolatedBand F d T Ψ E Φ t γ)
     rw [hV.inner_right_fintype] at ho
     rw [ho, map_zero, zero_mul]
 
-/-- **Variational principle for a subspace.** In addition to the minimum,
-record that the chosen band eigenvector is physical, orthogonal to the
-vacuum and strictly above it. -/
+/-- **The least energy in a subspace.** Suppose that `E 0 < E k ≤ γ` for `k ≠ 0`. Let `V` be an
+orthonormal eigenbasis of the band, and let `G` contain `V i` and be orthogonal to all `V j` of
+lower energy. Then `V i` is a vector of `F` orthogonal to `Ψ 0`, its energy `τ i` is above `E 0`,
+and `τ i - E 0` is the least excitation energy in `F ∩ G`. -/
 theorem IsIsolatedBand.isLeast_subspace (h : IsIsolatedBand F d T Ψ E Φ t γ)
     (hT : IsSelfAdjoint T) (hV : Orthonormal ℂ V)
     (hspan : Submodule.span ℂ (Set.range V) = Submodule.span ℂ (Set.range Φ))
@@ -83,8 +97,10 @@ theorem IsIsolatedBand.isLeast_subspace (h : IsIsolatedBand F d T Ψ E Φ t γ)
     rw [min_eq_right hwi.2, hn, one_pow, mul_one] at hc
     exact sub_le_sub hc le_rfl
 
-/-- A minimum in a fixed symmetry sector is the minimum over the
-corresponding labels in a simultaneous eigenbasis of the first band. -/
+/-- **The least energy in a symmetry sector.** Suppose that `E 0 < E k ≤ γ` for `k ≠ 0`. Let the
+isometry `U` be diagonal in the eigenbasis `V` of the band, `U V j = s j V j`. If `τ i ≤ τ j` for
+all `j` with `s j = s i`, then `τ i - E 0` is the least excitation energy among the vectors of `F`
+with `U w = s i w`. -/
 theorem IsIsolatedBand.isLeast_eigenspace (h : IsIsolatedBand F d T Ψ E Φ t γ)
     (hT : IsSelfAdjoint T) (hV : Orthonormal ℂ V)
     (hspan : Submodule.span ℂ (Set.range V) = Submodule.span ℂ (Set.range Φ))

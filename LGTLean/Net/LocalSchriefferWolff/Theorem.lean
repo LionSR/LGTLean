@@ -38,8 +38,6 @@ has two reasons: the commutator bound without the factor `1 / κ'`
 steps, `κ_1 = (κ₀ + κ') / 2` followed by equal steps, in place of one sequence for all `n`. The
 first step alone takes half of the rate, which makes `D̂ - D` and `Y - 1` of order `1 / λ`.
 
-This file mentions no gauge theory and belongs in QICLean.
-
 ## Main definitions
 
 * `ManyBody.LocalSplitting.scale` — the energy `λ₀`.

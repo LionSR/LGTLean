@@ -53,9 +53,6 @@ Hermitian generators of the source, not equal to them; on spin `½` they are `σ
 commutation relations, the Casimir and the relations with the link variable are invariant under
 this change of basis. See `docs/paper-gaps/su2_monomial_coupling.tex`.
 
-Like the rest of `LGT.SU2Irreps`, the infinitesimal representation mentions no gauge theory and
-moves to QICLean with it.
-
 ## Main definitions
 
 * `LGT.SU2Irreps.dsubst` — the infinitesimal substitution, a derivation of the polynomials.

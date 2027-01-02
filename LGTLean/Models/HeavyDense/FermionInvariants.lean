@@ -24,8 +24,7 @@ which are in `SU(N)` up to signs. So `T_{AA} = ∑_B |T_{AB}|² ≥ n T_{AA}²`,
 of images of `A`, and the sum of `T_{AA}` over the images is at most `1`. The number of classes of
 states `A` under permutations is at most `(N + 1)^(2^M)`.
 
-These statements mention no gauge theory and belong in QICLean. They are used in
-`LGTLean/Models/HeavyDense/LargeColorLimit.lean`.
+They are used in `LGTLean/Models/HeavyDense/LargeColorLimit.lean`.
 -/
 
 open Matrix MeasureTheory Finset LGT.DualWeights

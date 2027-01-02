@@ -7,13 +7,30 @@ import LGTLean.Net.SpectralFlow.Transverse
 import LGTLean.Net.SpectralFlow.TestSpacing
 
 /-!
-# Separation criterion for crossing tests
+# Transported symmetries nearly commute with tests in distant balls
 
-In every group of k other balls find one at distance at least a
-constant times k times the chosen filter index. The commutator bound
-then compensates for the cost of moving through all k tests.
+`g : Geometry V D m` is a pseudodistance `g.dist` with natural values on the finite set `V` of
+sites, such that every closed ball of radius `r` has at most `D (1 + r) ^ m` points. Let `f i`, for
+`i` in a finite type `ι`, be centres of balls of radius `r`, and let `A` be a contraction with the
+two tails of `HasTwoTails` in a distance coordinate `ρ`, with the filter index
+`p = adaptiveIndex x = ⌊log (1 + x)⌋ + 1`, where `p |ι| ≤ x`.
 
-This belongs with spectral flow in QICLean once the local net interface settles.
+Suppose that for a given `i` every nonempty set `J` of indices other than `i` contains some `j` with
+
+    ρ (f j) ≥ r + N p |J|,    N = ballStep s D m M r.
+
+Then for this `j` every contraction `P` supported in the ball about `f j` satisfies
+`‖[P, A]‖ ≤ 4 ^ (-|J|) / 64`. This is the property
+`ManyBody.Crossing.Avoids X (fun j ↦ ball (f j) r) i A`. The number `N` does not depend on `x`, on
+the number of balls or on the number of sites.
+
+## Main definitions
+
+* `ManyBody.SpectralFlow.ballStep`: the number `N`.
+
+## Main results
+
+* `ManyBody.SpectralFlow.HasTwoTails.avoids`: the statement above.
 -/
 
 open Finset Matrix SpectralFilter
@@ -25,11 +42,13 @@ namespace ManyBody.SpectralFlow
 
 open Crossing
 
-/-- The cost for testing one ball against a transported contraction. -/
+/-- The prefactor in the bound of the commutator of a contraction supported in a ball of radius `r`
+with an operator that has the two tails of `HasTwoTails`. -/
 def ballTestCost (s D : ℝ) (m : ℕ) (M : ℝ) (r : ℕ) : ℝ :=
   Real.exp (2 * generatorStrength s D m M) * 2 * volumeBound D m r
 
-/-- Separation factor independent of the index and the total number of tests. -/
+/-- The coefficient `N` of the required distance `r + N p k` of the `k`-th test. It depends on the
+radius `r` of the balls, not on the filter index `p` or on the number of balls. -/
 def ballStep (s D : ℝ) (m : ℕ) (M : ℝ) (r : ℕ) : ℕ :=
   testSpacing (rateBase s D m M) (ballTestCost s D m M r)
 
@@ -42,6 +61,9 @@ variable {V : Type} [Fintype V] [DecidableEq V] {X : V → Type}
   {W : Finset V → Matrix (Config X) (Config X) ℂ} {A O : Matrix (Config X) (Config X) ℂ}
   {x : ℝ} {o : V} {r k : ℕ}
 
+/-- Let `A` have the two tails in `ρ` with the index `p = adaptiveIndex x`, let `k ≥ 1`, `p k ≤ x`,
+and let `ρ o ≥ r + ballStep s D m M r * (p k)`. Then every contraction `O` supported in the ball of
+radius `r` about `o` satisfies `‖O A - A O‖ ≤ 4 ^ (-k) / 64`. -/
 theorem HasTwoTails.ball_test (h : HasTwoTails X ρ (adaptiveIndex x) s D m M A)
     (hs : 0 < s) (hD : 0 ≤ D) (hM : 0 ≤ M) (hρ : g.IsDistance ρ)
     (hk : 1 ≤ k) (hx : (adaptiveIndex x : ℝ) * k ≤ x)
@@ -64,6 +86,10 @@ theorem HasTwoTails.ball_test (h : HasTwoTails X ρ (adaptiveIndex x) s D m M A)
   push_cast
   exact testSpacing_spec (rateBase_pos hs D m hM) hc hk hx
 
+/-- Let `A` have the two tails in `ρ` with the index `p = adaptiveIndex x`, `p |ι| ≤ x`. If every
+nonempty set `J` of indices other than `i` contains a `j` with
+`ρ (f j) ≥ r + ballStep s D m M r * (p |J|)`, then for every such `J` there is a `j ∈ J` such that
+all contractions supported in the ball about `f j` commute with `A` up to `4 ^ (-|J|) / 64`. -/
 theorem HasTwoTails.avoids {ι : Type*} [Fintype ι] {f : ι → V} {i : ι}
     (h : HasTwoTails X ρ (adaptiveIndex x) s D m M A)
     (hs : 0 < s) (hD : 0 ≤ D) (hM : 0 ≤ M) (hρ : g.IsDistance ρ)

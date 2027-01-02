@@ -59,9 +59,9 @@ theorem orientationShift_eq_exchange (hN : 5 ≤ N) :
     orientationShift N = (8 - 26 / ((N : ℝ) ^ 2 + 1)) * parallelExchange N := by
   have hn : (5 : ℝ) ≤ N := by exact_mod_cast hN
   have h : (0 : ℝ) < N := by linarith
-  have h₁ : (0 : ℝ) < (N : ℝ)^2 - 1 := by nlinarith
-  have h₂ : (0 : ℝ) < (N : ℝ)^2 + 1 := by positivity
-  have h₃ : (0 : ℝ) < 4 * (N : ℝ)^2 - 9 := by nlinarith
+  have h₁ : (0 : ℝ) < (N : ℝ) ^ 2 - 1 := by nlinarith
+  have h₂ : (0 : ℝ) < (N : ℝ) ^ 2 + 1 := by positivity
+  have h₃ : (0 : ℝ) < 4 * (N : ℝ) ^ 2 - 9 := by nlinarith
   rw [orientationShift, ite_eq_right (by omega), neutralReturn_eq (by omega)]
   simp only [parallelExchange, fundamentalCasimir, Fintype.card_fin]
   field_simp

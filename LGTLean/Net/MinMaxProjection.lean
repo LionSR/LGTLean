@@ -25,8 +25,6 @@ Lipschitz in `t`, so the kernel cannot have one after a small step in `t` either
 
 The use is a ground state with a symmetry: `P` is the projection on the invariant vectors. No
 estimate of the overlap with the ground state of `D` is needed.
-
-This file mentions no gauge theory and belongs in QICLean.
 -/
 
 open scoped InnerProductSpace lp

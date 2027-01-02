@@ -6,14 +6,22 @@ Authors: LGTLean contributors
 import LGTLean.Net.Krylov.ConstantBand
 
 /-!
-# One extra coordinate for a zero eigenvalue
+# Bordering a band matrix by a column and a zero row
 
-Appending a column with a zero final row preserves the band
-if the new column has the same support and outer coefficient.
-The new column of a product only depends on the second appended
-column. This makes it possible to keep both factors uniform.
+For an `n × n` matrix `A` and a vector `b` let `border A b` be the matrix `(A, b; 0, 0)` of order
+`n + 1`. Its characteristic polynomial is `X * charpoly A`, so one eigenvalue zero has been added.
 
-Move this to QICLean with the band solver once its interface settles.
+If `A` has bandwidth `w > 0` and constant outermost upper diagonal `a` (`ConstantBand w a A`), and
+`b` vanishes except in its last `w` entries, the first of which is `a`, then `border A b` has the
+same bandwidth and the same outer diagonal. For products,
+`border A b * border B c = border (A * B) (A c)`: the new column of the product depends only on the
+column added to the second factor.
+
+## Main results
+
+* `ManyBody.Band.border_charpoly`: the characteristic polynomial.
+* `ManyBody.Band.border_mul`: products of bordered matrices.
+* `ManyBody.Band.ConstantBand.border`: stability of the constant outer diagonal.
 -/
 
 open Matrix Finset
@@ -25,7 +33,8 @@ namespace ManyBody.Band
 variable {R S : Type*} [CommRing R] [CommRing S] {n w : ℕ}
   (A B : Matrix (Fin n) (Fin n) R) (b c : Fin n → R)
 
-/-- Append a column and a zero row. -/
+/-- The matrix `(A, b; 0, 0)` of order `n + 1`, with the column `b` appended on the right and a
+zero row at the bottom. -/
 def border : Matrix (Fin (n + 1)) (Fin (n + 1)) R :=
   Matrix.of fun i j ↦ Fin.lastCases (motive := fun _ ↦ R) 0
     (fun k ↦ Fin.lastCases (motive := fun _ ↦ R) (b k) (A k) j) i
@@ -44,6 +53,7 @@ theorem border_map (f : R →+* S) :
   ext i j
   cases i using Fin.lastCases <;> cases j using Fin.lastCases <;> simp
 
+/-- The product of bordered matrices is the bordered product, with appended column `A c`. -/
 theorem border_mul : border A b * border B c = border (A * B) (A *ᵥ c) := by
   ext i j
   rw [Matrix.mul_apply, Fin.sum_univ_castSucc]
@@ -55,6 +65,8 @@ variable (v : Fin (n + 1) → R)
 theorem border_mulVec_last : (border A b *ᵥ v) (Fin.last n) = 0 := by
   simp [mulVec, dotProduct]
 
+/-- The first `n` coordinates of `border A b *ᵥ v` are `A v' + v_n • b`, with `v'` the first `n`
+coordinates of `v`. -/
 theorem border_mulVec_init :
     (border A b *ᵥ v) ∘ Fin.castSucc = A *ᵥ (v ∘ Fin.castSucc) + v (Fin.last n) • b := by
   funext i
@@ -62,6 +74,7 @@ theorem border_mulVec_init :
   rw [Fin.sum_univ_castSucc]
   simp [mul_comm]
 
+/-- Bordering multiplies the characteristic polynomial by `X`. -/
 theorem border_charpoly : (border A b).charpoly = Polynomial.X * A.charpoly := by
   have hm : ((border A b).charmatrix).submatrix Fin.castSucc Fin.castSucc = A.charmatrix := by
     ext i j
@@ -72,12 +85,14 @@ theorem border_charpoly : (border A b).charpoly = Polynomial.X * A.charpoly := b
   intro j _ hj
   simp [Matrix.charmatrix, Matrix.scalar_apply, Ne.symm hj]
 
+/-- If `b i = 0` for `i + w < n` and `b i = a` for `i + w = n`, bordering by `b` preserves the
+bandwidth `w > 0` and the constant outermost upper diagonal `a`. -/
 theorem ConstantBand.border {A : Matrix (Fin n) (Fin n) R} {a : R} (hA : ConstantBand w a A)
     (hw : 0 < w) (hz : ∀ i : Fin n, i.val + w < n → b i = 0)
     (hb : ∀ i : Fin n, i.val + w = n → b i = a) : ConstantBand w a (Band.border A b) := by
   constructor <;> intro i j h <;> cases i using Fin.lastCases <;> cases j using Fin.lastCases <;>
     simp only [Fin.val_castSucc, Fin.val_last] at h <;>
-    simp only [border_last,border_column,border_apply] <;>
+    simp only [border_last, border_column, border_apply] <;>
     first | omega | exact hz _ h | exact hb _ h | exact hA.right _ _ h | exact hA.left _ _ h |
       exact hA.pivot _ _ h
 

@@ -25,8 +25,6 @@ implicit in the existence of the family `φ_j`.
 `∫ A(g) f dg` is fixed (`LGT.hasSum_norm_sq_inner_fixed`). So the right side is
 `Σ_k Σ_j e^{-β λ_k} |⟨φ_j, ψ_k⟩|²`. Only terms with `λ_k = μ_j` contribute, and the sum over `k` is
 one for every `j`.
-
-The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open ManyBody MeasureTheory

@@ -227,7 +227,7 @@ Steps 2 to 5 are uniform in `m`, as at `h = 0`.  The proof of 4.2 does not help 
 
 ### 5.3 Local operators for `h > 0`
 
-**Uniform norm bound.** [Spectral flow from zero fields](../new-results/macroscopic_order.md)
+**Uniform norm bound.** [Spectral flow from zero fields](../notes/macroscopic_order.md)
 gives an estimate independent of the number of links for operators of norm at most one.
 For every `η > 0`, `η ≤ 1` it covers squares with `r + ηL ≤ L` and `8 ≤ ηL`
 anywhere on the torus. The error is at most `A_η exp(−a_η L/(1+log(1+L)))`.

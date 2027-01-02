@@ -7,12 +7,35 @@ import LGTLean.Realization.ExteriorFlux.Residue
 import LGTLean.Realization.FundamentalUniqueness
 
 /-!
-# A single electric link with prescribed action of the centre
+# A lower bound on the electric energy of a link with a given central charge
 
-The central element has eigenvalue `exp(2π i k/N)` for the left action.
-The traceless diagonal generators then have eigenvalues in `ℤ - k/N`.
-Applying the arithmetic estimate to a highest vector gives the electric lower
-bound, with the normalization of arXiv:hep-lat/0107007v2, (56)–(59).
+Setting: the representative functions `f` on `SU(N)` (`Space D₀`, with `D₀` the defining
+representation), the states of one link. `E_{ij}` denotes the generator of the left translations
+for the traceless matrix unit `e_{ij} - δ_{ij}/N`, and the electric energy is the Casimir operator
+for generators with `tr(T_a T_b) = δ_{ab}/2`. Let `z₀ = e^{2πi/N} · 1` be the generator of the
+centre, acting by left translation.
+
+Let `p ≠ 0` be a finite-dimensional space of states, invariant under all `E_{ij}`, on which `z₀`
+acts by `e^{2πi k/N}`, `0 ≤ k < N`, and the Casimir operator by the number `c`. Then
+
+`c ≥ C_k`, `C_k = (N + 1) k (N - k) / (2 N)` (`exteriorCasimir N k`),
+
+the value for the `k`-th exterior power of the defining representation. If equality holds, `p`
+contains a highest vector with the weight of this power (`exteriorWeight k`). The normalization is
+that of arXiv:hep-lat/0107007v2, (56)–(59).
+
+*Idea of the proof.* `p` contains a highest vector `f`: `E_{ii} f = r_i f` and `E_{ij} f = 0` for
+`i < j`. Its Casimir number is `½ ∑ r_i² + ¼ ∑_{i,j} |r_i - r_j|`. The action of `z₀` forces
+`r_i ∈ ℤ - k/N`, with `∑ r_i = 0`, and for such `r` the number is at least
+`C_k + ½ ∑ (r_i - w_i)²`, with `w` the weight of the exterior power.
+
+## Main definitions
+
+* `LGT.RepFunctions.IsHighest`
+
+## Main results
+
+* `LGT.RepFunctions.exists_highest_cost`, `LGT.RepFunctions.exteriorCasimir_le_of_invariant`
 -/
 
 open Matrix Finset LGT.SpecialLinear LGT.CompactGroup
@@ -26,12 +49,15 @@ local notation "D₀" => specialUnitaryHom (Fin N)
 local notation "E₀" => fun i j : Fin N ↦ leftGen D₀ (tracelessUnit i j)
 
 
-/-- The diagonal and strictly upper triangular equations of a highest vector. -/
+/-- The function `f` satisfies the equations of a highest vector of weight `r` for the left
+translations: `E_{ii} f = r_i f` for all `i` and `E_{ij} f = 0` for `i < j`. The case `f = 0` is
+not excluded. -/
 def IsHighest (f : Space D₀) (r : Fin N → ℝ) : Prop :=
   (∀ i, E₀ i i f = (r i : ℂ) • f) ∧ (∀ i j, i < j → E₀ i j f = 0)
 
-/-- Symmetrizing the two orders of the generators gives the absolute differences
-in the highest weight formula. -/
+/-- **The Casimir number of a highest vector**: if `f` is a highest vector of weight `r` and
+`r_1 ≥ r_2 ≥ …`, then the Casimir operator multiplies `f` by `½ ∑ r_i² + ¼ ∑_{i,j} |r_i - r_j|`.
+-/
 theorem IsHighest.casimir_eq {f : Space D₀} {r : Fin N → ℝ} (h : IsHighest f r)
     (hr : Antitone r) {κ : Type*} [Fintype κ] [DecidableEq κ]
     {T : κ → lieAlgebra D₀} (hT : IsColourBasis T) :
@@ -75,7 +101,8 @@ theorem IsHighest.casimir_eq {f : Space D₀} {r : Fin N → ℝ} (h : IsHighest
 variable [NeZero N]
 variable {z₀ : specialUnitaryGroup (Fin N) ℂ}
 
-/-- The central character fixes every diagonal weight modulo the integers. -/
+/-- If `f ≠ 0` has the eigenvalue `e^{2πi k/N}` under the central element `e^{2πi/N} · 1`, then
+every eigenvalue of `E_{ii}` on `f` lies in `ℤ - k/N`. -/
 theorem diagonal_residue (hz₀ : D₀ z₀ = rootN N • 1) {f : Space D₀} (hf : f ≠ 0)
     (hc : leftHom D₀ z₀ f = rootN N ^ k • f)
     {i : Fin N} {w : ℂ} (hw : E₀ i i f = w • f) :
@@ -94,8 +121,9 @@ theorem diagonal_residue (hz₀ : D₀ z₀ = rootN N • 1) {f : Space D₀} (h
   push_cast
   field_simp
 
-/-- In a stable subspace with scalar central action there is a highest vector
-with integral lift of sum `k`. -/
+/-- A nonzero finite-dimensional space that is invariant under all `E_{ij}`, and on which the
+central element `e^{2πi/N} · 1` acts by `e^{2πi k/N}`, contains a nonzero highest vector of weight
+`r_i = z_i - k/N`, with integers `z_1 ≥ z_2 ≥ …` of sum `k`. -/
 theorem exists_highest_residue (hz₀ : D₀ z₀ = rootN N • 1)
     {p : Submodule ℂ (Space D₀)} [FiniteDimensional ℂ p] (hp : p ≠ ⊥)
     (hinv : ∀ i j, ∀ f ∈ p, E₀ i j f ∈ p)
@@ -130,8 +158,11 @@ theorem exists_highest_residue (hz₀ : D₀ z₀ = rootN N • 1)
   · rw [← hm']
     exact hm i
 
-/-- The lower bound, including the term which measures the distance of the
-highest weight from its minimum. -/
+/-- **Lower bound with a remainder.** Let `0 ≤ k < N`, and let `p ≠ 0` be a finite-dimensional
+space, invariant under all `E_{ij}`, on which the central element `e^{2πi/N} · 1` acts by
+`e^{2πi k/N}` and the Casimir operator by `c`. Then `p` contains a nonzero highest vector of some
+weight `r` with `C_k + ½ ∑_i (r_i - w_i)² ≤ c`, where `C_k = exteriorCasimir N k` and
+`w = exteriorWeight k`. -/
 theorem exists_highest_cost (hk : k < N) (hz₀ : D₀ z₀ = rootN N • 1)
     {p : Submodule ℂ (Space D₀)} [FiniteDimensional ℂ p] (hp : p ≠ ⊥)
     (hinv : ∀ i j, ∀ f ∈ p, E₀ i j f ∈ p)
@@ -157,8 +188,10 @@ theorem exists_highest_cost (hk : k < N) (hz₀ : D₀ z₀ = rootN N • 1)
   · exact Or.inl (by exact_mod_cast hle)
   exact Or.inr (by exact_mod_cast (show 1 ≤ l by omega))
 
-/-- The irreducible lower bound in a form that also applies to a whole sum of
-irreducible subspaces of the same Casimir and central character. -/
+/-- **The exterior power has the least Casimir number for its central character.** Under the
+hypotheses of `exists_highest_cost`, `C_k ≤ c`, and if `c ≤ C_k`, then `p` contains a nonzero
+highest vector with the weight of the `k`-th exterior power. The space `p` need not be
+irreducible. -/
 theorem exteriorCasimir_le_of_invariant (hk : k < N) (hz₀ : D₀ z₀ = rootN N • 1)
     {p : Submodule ℂ (Space D₀)} [FiniteDimensional ℂ p] (hp : p ≠ ⊥)
     (hinv : ∀ i j, ∀ f ∈ p, E₀ i j f ∈ p)

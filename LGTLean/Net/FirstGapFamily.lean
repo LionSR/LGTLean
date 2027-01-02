@@ -8,11 +8,11 @@ import LGTLean.Net.FirstGap
 /-!
 # The distance of the two lowest energies below a family of levels
 
-* `LGT.HasFirstGap.le_of_family`: if independent eigenvectors `ψ_i`, at least two, have energies
-  within `ε` of `E₀`, and all eigenvectors outside of their span have an energy above `E₀`, then the
-  distance of the two lowest energies (`LGT.HasFirstGap`) is at most `2 ε`.
-
-The statement mentions no gauge theory; the file belongs in QICLean.
+Let `T` be a linear map on a complex vector space whose two lowest eigenvalues, counted with
+multiplicity, have the distance `δ` (`LGT.HasFirstGap ⊤ T δ`). Let `ψ i` be a finite family of at
+least two linearly independent eigenvectors with eigenvalues within `ε` of a real number `E₀`, and
+let every eigenvector outside of their span have a real eigenvalue of at least `E₀`. Then `δ ≤ 2 ε`
+(`LGT.HasFirstGap.le_of_family`).
 -/
 
 set_option linter.unusedFintypeInType false
@@ -23,7 +23,9 @@ namespace LGT
 
 variable {A : Type*} [AddCommGroup A] [Module ℂ A]
 
-/-- **Several low levels**: the first gap is at most twice their distance from `E₀`. -/
+/-- **Several low levels**: if at least two linearly independent eigenvectors `ψ i` have eigenvalues
+within `ε` of `E₀`, and every eigenvector outside of their span has a real eigenvalue of at least
+`E₀ + g` with `g ≥ 0`, then the distance of the two lowest eigenvalues of `T` is at most `2 ε`. -/
 theorem HasFirstGap.le_of_family {T : Module.End ℂ A} {δ : ℝ} (H : HasFirstGap ⊤ T δ) {ι : Type*}
     [Fintype ι] {ψ : ι → A} (hli : LinearIndependent ℂ ψ) {E : ι → ℝ} {E₀ ε g : ℝ}
     (hψ : ∀ i, T (ψ i) = (E i : ℂ) • ψ i ∧ |E i - E₀| ≤ ε) (hg : 0 ≤ g)

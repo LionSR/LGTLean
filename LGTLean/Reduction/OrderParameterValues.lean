@@ -28,8 +28,6 @@ close to one. The basis is not given by the symmetry: for a finite system the ei
 * `LGT.PatternGap.double_commutator_le`: for a sum of local terms with small bounds relative to the
   energy, the double commutator with a function of one site is small **uniformly in the number of
   the sites**, in every state in which each of the local energies is bounded.
-
-The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open Filter ManyBody Topology LGT.FluxTail LGT.ProductVacuum

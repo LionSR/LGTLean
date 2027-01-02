@@ -27,8 +27,6 @@ the block Schur test does not give the statement.
 If `R` is the inverse of `D`, the equation is `(Γ Y) R - R (Γ Y) = R (Y - 𝒟 Y) R`
 (`ManyBody.IsProjectionFamily.mul_sub_mul_eq`).
 
-The file states no gauge theory and belongs in QICLean.
-
 ## Main results
 
 * `ManyBody.IsProjectionFamily.exists_levelInverse` — the operator `Γ`.

@@ -27,9 +27,6 @@ The quantum Potts model of a finite abelian group on the torus `(ℤ/M)^d`, `X =
 * `LGT.SpaceTime.HasDecay.hasLocalLimits`: this is so where the random clusters decay.
 
 With `LGT.SpaceTime.HasDecay.exists_local` the same holds for the lowest states.
-
-This file mentions no gauge theory. It moves to QICLean together with
-`LGTLean/Net/RandomCluster.lean`.
 -/
 
 open Finset Filter Matrix LGT.RandomCluster LGT.HomogeneousClusters LGT.PottsTrace

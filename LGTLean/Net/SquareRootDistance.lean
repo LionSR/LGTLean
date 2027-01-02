@@ -22,8 +22,6 @@ trace class operators are not used.
 
 *Proof.* `‖ρ - σ‖₁ ≤ ‖ρ^{1/2} - σ^{1/2}‖₂ ‖ρ^{1/2} + σ^{1/2}‖₂`, and the square of the first norm is
 twice one minus the overlap. The Hilbert–Schmidt norms are written in the vectors `ψ_k`.
-
-The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open scoped InnerProductSpace

@@ -28,8 +28,6 @@ In a system with a discretized time the rungs of a ladder in a time interval of 
 
 *Proof.* Without the links in `W` the weight has the additional factor `Π_{e ∈ W} (1 - t β_e)`, up
 to a constant, and `X ≥ 0` holds for this model too.
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open Finset LGT.RandomCluster

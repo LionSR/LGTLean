@@ -24,8 +24,6 @@ there is an `X ∈ 𝒜` with `‖y_i - v_i(X)‖ ≤ ε` eventually (`LGT.IsAsy
   (`LGT.IsAsymptoticallyLocal.map`).
 * The spectral projection on an isolated part of the spectrum is a uniform limit of polynomials in
   the resolvents (`LGT.norm_smoothStep_sub_le`), so it preserves them, too.
-
-No gauge theory is mentioned; this file belongs in QICLean.
 -/
 
 open Filter Topology

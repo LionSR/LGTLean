@@ -6,12 +6,27 @@ Authors: LGTLean contributors
 import LGTLean.Examples.GlueballOrderingThree
 
 /-!
-# The exact bottom mode on the whole diagonal
+# The lowest band energy of `SU(3)` on the momentum diagonal
 
-The uniform branch rises strictly. It stays simple all the way to
-the corner, where its algebraic multiplicity is `D.choose 2`.
-The bound on its separation from the other labels vanishes at exactly
-that corner (modulo the period).
+For pure `SU(3)` gauge theory on `ℤ^D` with Hamiltonian `a ∑_e E_e² + β ∑_p (tr U_p + h.c.)`,
+`β < 0` and `|β| D ≤ a`, let `M(k)` be the matrix of the first band of energies at momentum `k`,
+whose indices are the coordinate planes with an orientation. At the diagonal momenta
+`k = (t, …, t)` the lattice symmetries split its characteristic polynomial into five factors,
+`∏_j (X - F_j(t))^{d_j}`. The labels `j : PairMode` are `evenUniform`, `evenStandard`,
+`evenResidual`, `oddStandard` and `oddResidual`, where even and odd refer to charge conjugation,
+and `d_j = PairMode.multiplicity D j`. The structure `IsDiagonalThree a β m δ η M F` (in
+`LGTLean/Examples/GlueballDiagonalThree.lean`) compares the `F_j` with the second-order model,
+with relative error `η ≤ 1/32`. Write `w = (11 / 612) β² / a` (`weightThree`).
+
+The branch `F_evenUniform` is the lowest one at every `t`, and all other branches with `d_j > 0`
+are higher by at least `D w (1 + cos t)`. So the least eigenvalue of `M(t, …, t)` is simple for
+`cos t ≠ -1`. At `t = π` the three even branches meet, and its multiplicity is `D (D - 1) / 2`.
+
+## Main results
+
+* `LGT.YangMills.IsDiagonalThree.uniform_gap`: the distance to the other branches.
+* `LGT.YangMills.IsDiagonalThree.simple`: simplicity for `cos t > -1`.
+* `LGT.YangMills.IsDiagonalThree.corner`: the multiplicity at `t = π`.
 -/
 
 open Matrix ManyBody ManyBody.PairMode Finset
@@ -30,7 +45,8 @@ variable {m : ℝ} (h : IsDiagonalThree a β m δ η M F)
 
 include h
 
-/-- Lower bound against every other active label. -/
+/-- Every other label `j` of positive multiplicity satisfies
+`F_j(t) - F_evenUniform(t) ≥ D w (1 + cos t)`. -/
 theorem uniform_gap {j : PairMode} (hj : 0 < PairMode.multiplicity D j)
     (hu : j ≠ .evenUniform) (t : ℝ) :
     D * weightThree a β * (1 + Real.cos t) ≤ F j t - F .evenUniform t := by
@@ -52,11 +68,12 @@ theorem uniform_gap {j : PairMode} (hj : 0 < PairMode.multiplicity D j)
     linarith [mul_le_mul_of_nonneg_left (Real.cos_le_one t)
       (show 0 ≤ D * weightThree a β by positivity), abs_nonneg β]
 
+/-- `F_evenUniform(t)` is an eigenvalue of `M(t, …, t)`. -/
 theorem uniform_mem (t : ℝ) : (F .evenUniform t : ℂ) ∈ spectrum ℂ (M fun _ ↦ t) :=
   ((h.factors t).mem_iff _).mpr ⟨.evenUniform, by simp [PairMode.multiplicity], rfl⟩
 
-/-- **Only one simple level below the explicit threshold**, up to
-the momentum at which the even block becomes scalar. -/
+/-- For `cos t > -1`, `F_evenUniform(t)` is a simple eigenvalue of `M(t, …, t)`, and every other
+eigenvalue has a real part at least `F_evenUniform(t) + D w (1 + cos t)`. -/
 theorem simple {t : ℝ} (ht : -1 < Real.cos t) :
     IsSimpleBottom (M fun _ ↦ (t : ℂ)) (F .evenUniform t)
       (F .evenUniform t + D * weightThree a β * (1 + Real.cos t)) := by
@@ -73,15 +90,16 @@ theorem simple {t : ℝ} (ht : -1 < Real.cos t) :
         simp [hne]
       · simp [Nat.eq_zero_of_not_pos hn]
     · simp
-  · obtain ⟨j,hi,rfl⟩ := ((h.factors t).mem_iff _).mp hz
+  · obtain ⟨j, hi, rfl⟩ := ((h.factors t).mem_iff _).mp hz
     by_cases hj : j = .evenUniform
     · exact .inl (by rw [hj])
     · exact .inr (by rw [Complex.ofReal_re]; linarith [h.uniform_gap hi hj t])
 
+/-- The least eigenvalue `E(k)` of `M(k)` is `F_evenUniform(t)` at `k = (t, …, t)`. -/
 theorem bottom (he : IsQuadraticBand M E (weightThree a β) η) (t : ℝ) :
     E (fun _ ↦ t) = F .evenUniform t := by
   refine le_antisymm (he.least _ _ (h.uniform_mem t)) ?_
-  obtain ⟨j,hj,h'⟩ := ((h.factors t).mem_iff _).mp (he.mem (fun _ ↦ t))
+  obtain ⟨j, hj, h'⟩ := ((h.factors t).mem_iff _).mp (he.mem (fun _ ↦ t))
   rw [Complex.ofReal_injective h']
   by_cases h1 : j = .evenUniform
   · exact h1 ▸ le_refl _
@@ -89,6 +107,7 @@ theorem bottom (he : IsQuadraticBand M E (weightThree a β) η) (t : ℝ) :
     have hh : 0 ≤ 1 + Real.cos t := by linarith [Real.neg_one_le_cos t]
     exact sub_nonneg.mp (le_trans (by positivity) (h.uniform_gap hj h1 t))
 
+/-- At `k = (π, …, π)` the least eigenvalue has the algebraic multiplicity `D (D - 1) / 2`. -/
 theorem corner :
     (M fun _ ↦ (Real.pi : ℂ)).charpoly.rootMultiplicity (F .evenUniform Real.pi : ℂ) =
       D.choose 2 := by

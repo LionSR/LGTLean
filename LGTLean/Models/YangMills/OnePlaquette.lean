@@ -29,9 +29,8 @@ without a truncation of the electric field. Let `A = Σ_{e ∈ p} a_e` and `b = 
 * **The spectrum.** At strong coupling, `20 π |b| ≤ A`, the self-adjoint operator `H` has an
   orthonormal basis of eigenvectors `v_J`, `J = 0, 1, 2, …`, with simple eigenvalues
   `E_0 < E_1 < ⋯` and `|E_J - (A / 4) J (J + 2)| ≤ 80 π b² / A` for all `J`, and its spectrum is
-  the set of the `E_J` (`LGT.YangMills.exists_hilbertBasis_onePlaquette`,
-  `LGT.YangMills.spectrumSet_onePlaquette`). One unitary transformation diagonalizes `H` in the
-  basis of the characters for all spins at the same time.
+  the set of the `E_J` (`LGT.YangMills.exists_hilbertBasis_onePlaquette`). One unitary
+  transformation diagonalizes `H` in the basis of the characters for all spins at the same time.
 
 The condition `20 π |b| ≤ A` is a strong-coupling condition: for `a_e = g² / 2` and
 `β = -1 / (2 g²)` it reads `g⁴ ≥ 40 π / n`. The theorem concerns one plaquette of a fixed lattice

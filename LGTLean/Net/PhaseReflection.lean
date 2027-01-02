@@ -36,8 +36,6 @@ square root `κ`. For `F = D + Σ_e δ_e (χ(g_{t_e}) - ζ(u_e) χ(g_{t_e})‾)`
 The Gaussian domination of Fröhlich, Simon and Spencer uses a factor `e^{J Re χ(x) χ(y)‾}` of the
 kernel. The heat kernel of `U(1)` is not such a factor times a kernel of positive type, since its
 Fourier coefficients decrease faster than those of `e^{J cos θ}`.
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open MeasureTheory Finset

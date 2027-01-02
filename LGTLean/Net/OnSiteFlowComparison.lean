@@ -18,8 +18,6 @@ in `B` is at most
 `|t| · 2 ‖B‖ e^{2 J |t|} Σ_{Z ⊆ Λ', Z ⊄ Λ} ‖Φ_Z‖ Σ_{x ∈ Z} ω(x)`
 
 (`ManyBody.norm_flow_onSite_sub_flow_onSite_le`). The norms of the `K_x` do not enter.
-
-This file mentions no gauge theory and belongs in QICLean.
 -/
 
 open Finset LGT.PeriodicAverage NormedSpace

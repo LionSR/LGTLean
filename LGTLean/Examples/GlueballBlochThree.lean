@@ -8,10 +8,25 @@ import LGTLean.Models.YangMills.GlueballParityThree
 import LGTLean.Reduction.BlochLimit
 
 /-!
-# The SU(3) band at a momentum of the torus
+# The `SU(3)` band matrix at a momentum of the torus through second order
 
-The localized hopping error sums to a dimension-dependent constant,
-uniformly in momentum, coupling and period.
+Let `H = a ∑_e E_e² + β ∑_p (tr U_p + h.c.)`, `β` real, be the Hamiltonian of pure `SU(3)` gauge
+theory on the torus `(ℤ/L)^D`, `L ≥ 5`, with vacuum energy `E 0`. Its first band has a translation
+invariant matrix `t` in a basis indexed by the plaquettes with an orientation
+(`IsLinkBasis.IsCovariantBand`), and the matrix at momentum `k` is
+`t(k) = ∑_z e^{-i k · z} t_{(z, ·), (0, ·)}` (`blochMatrix`). The explicit matrix through second
+order is `blochThree a β k` (`LGTLean/Models/YangMills/FourierThree.lean`).
+
+The entries of `t` are known up to `K (θ³ / a²) e^{-dist / 4}`. Summation over the lattice gives
+for every entry
+
+    |t(k) - E 0 - blochThree a β k| ≤ K S θ³ / a²,
+
+with `S = cubeMass D (1 / 4)`, uniformly in `k` and `L`.
+
+## Main results
+
+* `LGT.YangMills.IsLinkBasis.IsCovariantBand.norm_blochMatrix_sub_three`.
 -/
 
 open Matrix ManyBody MeasureTheory LGT.CompactGroup LGT.RepFunctions
@@ -41,8 +56,9 @@ variable {a θ K g : ℝ} {m : ℕ}
 
 variable {β : ℝ}
 
-/-- Second-order estimate in both parity sectors, with the exact vacuum
-energy subtracted. No volume factor appears in the remainder. -/
+/-- Let `L ≥ 5`, `a > 0` and `k` a momentum of the torus. Every entry of the band matrix at `k`,
+minus the vacuum energy, differs from that of the second-order matrix `blochThree a β k` by at most
+`K (θ³ / a²) cubeMass D (1 / 4)`. -/
 theorem IsLinkBasis.IsCovariantBand.norm_blochMatrix_sub_three
     (h : hb.IsCovariantBand Prod.fst Prod.snd (fun _ ↦ (β : ℂ)) a θ K g Ψ E Φ t lam)
     (hT : IsColourBasis T) (hL : 5 ≤ L) (ha : 0 < a) {k : Fin D → ℝ}

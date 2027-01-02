@@ -33,8 +33,7 @@ For `A = B` this is reflection positive, and for `A_α = ± i B_α F` with odd `
 of the kind allowed for fermions. The hopping through a cut link, with `α` a colour, and a square
 through two cut links, with `α` a pair of colours, are both of this form.
 
-The splittings of the single cut sites give that of all of them (`LGT.IsSplitBy.pi`). The file
-mentions no gauge theory and belongs in QICLean.
+The splittings of the single cut sites give that of all of them (`LGT.IsSplitBy.pi`).
 -/
 
 open Matrix

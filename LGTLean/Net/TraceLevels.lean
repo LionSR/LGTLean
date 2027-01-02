@@ -24,8 +24,6 @@ import LGTLean.Net.TraceSpectrum
 The last one reduces the stability of a group of levels, with a uniform gap, to one estimate: that
 the mean of the perturbation in a finite volume depends little on the length of the time. No bound
 of the perturbation by the energy is used.
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open Finset Filter Matrix

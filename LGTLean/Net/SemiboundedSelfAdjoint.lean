@@ -47,8 +47,6 @@ from below, on a graph of bounded degree that is complete in a weighted metric. 
 arXiv:1211.0407v2, `main.tex`, Definition `D:intrinsic`, lines 175–184). The theorems here have no
 metric, but a function `ℓ`, no condition on the degree of the graph, and allow blocks. They are not
 taken from these sources.
-
-This file mentions no gauge theory and belongs in QICLean.
 -/
 
 open Filter Topology LGT

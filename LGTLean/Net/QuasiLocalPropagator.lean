@@ -25,8 +25,6 @@ by `η_s ∘ α_{s,t} = β_{s,t} ∘ η_t`, if the conjugations with `Y_Λ(t)` c
 Drives given by potentials with a finite norm are an example; see
 `LGTLean.Net.LocalSchriefferWolff.DrivenDynamics`.
 
-This file mentions no gauge theory and belongs in QICLean.
-
 ## Main definitions
 
 * `ManyBody.HasPropagator`, `ManyBody.HasPropagator.propagator`.

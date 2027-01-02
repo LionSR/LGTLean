@@ -8,14 +8,37 @@ import LGTLean.Gauge.ForestPath
 import LGTLean.Models.YangMills.ExteriorFlux.Reduction
 
 /-!
-# Electric flux between opposite charges
+# The least electric energy between two opposite charges
 
-For a pair of charges, reducing the occupied links to a forest
-leaves a path joining them. The comparison retains a lower bound
-on the energy of the other occupied links, including links in
-nontrivial representations on which the centre acts trivially.
-The Casimir convention is arXiv:hep-lat/0107007v2, Appendix A.3,
-(56)–(59).
+*Setting.* The irreducible representations `J` of `SU(N)` have the quadratic Casimir `C J` and the
+residue `q J ∈ ℤ/N` by which the centre acts. In the class of a residue `x` there is a unique
+representation `A x` of least Casimir, the exterior power of degree `k`, `0 ≤ k < N` the
+representative of `x`, with the Casimir `fluxCost x = (N + 1) k (N - k) / (2 N)`. These facts, with
+a gap to the other representations of the class, are collected in `IsFluxMinimum C q A`
+(`Characters.lean`).
+
+Assign a representation `J e` to every link `e` of a finite lattice, and let the residues `q (J e)`
+have the divergence `Q`, outgoing minus incoming, at the vertices. For link weights `w` the electric
+energy is `∑_e w_e C (J e)`, and `centralMinimum Λ w Q` is the least value of
+`∑_e w_e fluxCost (l e)` over the fluxes `l : E → ℤ/N` of divergence `Q`.
+
+Let all weights be positive. For two charges `a ≠ 0` at `x` and `-a` at `y`, a flux of least energy
+is carried by one path of least weight, and for unit weights `centralMinimum` is the distance of `x`
+and `y` times `fluxCost a`. Every assignment `J` contains a path `p` from `x` to `y` of links with
+nonzero residue, and for `N ≥ 2`
+
+  `(∑_{e ∈ p} w_e) fluxCost a + linkPrice N · ∑_{e ∉ p, J e nontrivial} w_e ≤ ∑_e w_e C (J e)`.
+
+The second term also counts links whose nontrivial representation has residue zero. The path is
+obtained by reducing the support to a forest. The Casimir convention is arXiv:hep-lat/0107007v2,
+Appendix A.3, (56)–(59).
+
+## Main results
+
+* `LGT.RepFunctions.exists_path_of_centralMinimum`, `LGT.RepFunctions.centralMinimum_pair`: the
+  least energy of residues.
+* `LGT.RepFunctions.IsFluxMinimum.exists_path`, `LGT.RepFunctions.IsFluxMinimum.pair_count`: the
+  lower bound for representations.
 -/
 
 open Finset
@@ -32,11 +55,15 @@ open LGT.Lattice
 variable [DecidableEq E] {x y : V} {a : ZMod N}
 
 omit [DecidableEq V] [Fintype E] in
+/-- The flux `± a` along a path without repeated links has the cost `fluxCost a` on every link of
+the path. -/
 theorem fluxCost_path (a : ZMod N) (p : Λ.Path x y) (hp : p.links.card = p.length)
     {e : E} (he : e ∈ p.links) : fluxCost (p.flow e • a) = fluxCost a := by
   rcases p.flow_eq_one_or_neg_one hp e he with h | h <;> simp [h, fluxCost_neg]
 
 omit [DecidableEq V] in
+/-- The flux `a` along a path `p` without repeated links has the energy
+`(∑_{e ∈ p} w_e) · fluxCost a`. -/
 theorem sum_fluxCost_path (w : E → ℝ) (a : ZMod N)
     (p : Λ.Path x y) (hp : p.links.card = p.length) :
     (∑ e, w e * fluxCost (p.flow e • a)) = (∑ e ∈ p.links, w e) * fluxCost a := by
@@ -45,6 +72,8 @@ theorem sum_fluxCost_path (w : E → ℝ) (a : ZMod N)
   exact sum_congr rfl fun e he ↦ by rw [fluxCost_path a p hp he]
 
 omit [DecidableEq V] [NeZero N] in
+/-- For `a ≠ 0` the support of the flux `a` along a path without repeated links is the set of links
+of the path. -/
 theorem support_path (ha : a ≠ 0) (p : Λ.Path x y) (hp : p.links.card = p.length) :
     (univ.filter fun e ↦ p.flow e • a ≠ 0) = p.links := by
   ext e
@@ -58,9 +87,8 @@ theorem support_path (ha : a ≠ 0) (p : Λ.Path x y) (hp : p.links.card = p.len
 
 variable [Finite V]
 
-/-- At fixed opposite charges, every minimum of the central problem
-is a single path of minimum total weight among paths that traverse
-each link at most once. -/
+/-- For positive weights and charges `a ≠ 0` at `x` and `-a` at `y`, every flux of least energy is
+the flux `a` along a path without repeated links whose weight is least among such paths. -/
 theorem exists_path_of_centralMinimum (hw : ∀ e, 0 < w e)
     (ha : a ≠ 0) {l : E → ZMod N} (hl : Λ.divergence l = pairCharge x y a)
     (hm : ∑ e, w e * fluxCost (l e) = centralMinimum Λ w (pairCharge x y a)) :
@@ -76,8 +104,8 @@ theorem exists_path_of_centralMinimum (hw : ∀ e, 0 < w e)
   exact le_of_mul_le_mul_right hr' (fluxCost_pos ha)
 
 omit [DecidableEq E] in
-/-- For unit weights the minimum over central residues is precisely
-the exterior Casimir times the distance. -/
+/-- For unit weights the least energy of a flux of residues between the charges `a ≠ 0` at `x` and
+`-a` at `y` is the length of a shortest path times `fluxCost a`. -/
 theorem centralMinimum_pair (ha : a ≠ 0)
     (p : Λ.Path x y) (hp : ∀ r : Λ.Path x y, p.length ≤ r.length) :
     centralMinimum Λ (fun _ ↦ 1) (pairCharge x y a) = p.length * fluxCost a := by
@@ -94,10 +122,10 @@ theorem centralMinimum_pair (ha : a ≠ 0)
 
 variable {ι : Type*} [DecidableEq ι] {C : ι → ℝ} {q : ι → ZMod N} {A : ZMod N → ι}
 
-/-- An arbitrary representation network of the prescribed divergence
-contains a path paying the full exterior cost. Each occupied link
-outside it contributes at least `linkPrice N` times its weight to
-the lower bound. -/
+/-- Let `N ≥ 2`, let all weights be positive, and let the residues of `J` have the divergence of the
+charges `a ≠ 0` at `x` and `-a` at `y`. Then there is a path `p` without repeated links, all of
+nonzero residue, such that the energy is at least `(∑_{e ∈ p} w_e) fluxCost a` plus `linkPrice N`
+times the weight of the links outside `p` with a nontrivial representation. -/
 theorem IsFluxMinimum.exists_path (h : IsFluxMinimum C q A) (hN : 2 ≤ N)
     (hw : ∀ e, 0 < w e) (ha : a ≠ 0) {J : E → ι}
     (hJ : Λ.divergence (fun e ↦ q (J e)) = pairCharge x y a) :
@@ -112,8 +140,9 @@ theorem IsFluxMinimum.exists_path (h : IsFluxMinimum C q A) (hN : 2 ≤ N)
   exact ⟨p, hp, fun e hh hn ↦ (mem_filter.mp (hs hh)).2 (hz e hn), hle⟩
 
 omit [DecidableEq E] in
-/-- At unit weights the excess over the minimum controls all
-nontrivial links in excess of the distance. -/
+/-- For unit weights, `N ≥ 2` and charges `a ≠ 0`, `-a` whose distance is at least `d`, the energy
+is at least `d · fluxCost a + linkPrice N · (n - d)`, where `n` is the number of links with a
+nontrivial representation. -/
 theorem IsFluxMinimum.pair_count (h : IsFluxMinimum C q A) (hN : 2 ≤ N)
     (ha : a ≠ 0) {J : E → ι} (hJ : Λ.divergence (fun e ↦ q (J e)) = pairCharge x y a)
     {d : ℕ} (hd : ∀ p : Λ.Path x y, d ≤ p.length) :

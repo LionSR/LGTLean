@@ -6,11 +6,37 @@ Authors: LGTLean contributors
 import LGTLean.Models.DualWeights.AbsoluteResolution
 
 /-!
-# Sum over all labels except at the selected links
+# The sum over the labels with the sign representation fixed on some links
 
-At each link in `R` demand the sign representation on either two or `N`
-forward strands. The insertion there is a split field with the corresponding
-kernel. Outside `R` the permutation projectors sum to the identity.
+Setting: `SU(N)` lattice gauge theory on the torus `(ℤ/L)^d`, with `U_p` the product of the link
+variables around the plaquette `p`. In the expansion of the Wilson weight in powers of `tr U_p`
+and `tr U_p†`, the occupation numbers `n_p`, `n̄_p` have the weight
+`W(n, n̄) = ∫ ∏_p (tr U_p)^{n_p} (tr U_p†)^{n̄_p} dU` (`weight`), with the normalized Haar measure
+on the links. Let the *forward strands* of a link `e` be the factors `U_e` in the product of
+traces; its other factors are conjugates. Inserting at every link `e` the central projector of an
+irreducible representation `λ_e` of the permutations of the forward strands decomposes `W(n, n̄)`
+into terms `W(n, n̄, {λ_e})` (`resolved`).
+
+Let `R` be a set of links with two or `N` forward strands each (`Admissible`). The file proves
+that the sum of `W(n, n̄, {λ_e})` over all labels with `λ_e` the sign representation for `e ∈ R`,
+and `λ_e` arbitrary for the other links, equals the integral `splitWeight N R n`, in which the
+forward strands on `R` are taken from an independent field.
+
+It follows that, if for some occupation this sum, with the coefficient of the Wilson expansion, is
+negative, then the quotient of the partition function and the sum of the absolute values of all
+terms decays exponentially in the volume `L^d`.
+
+*Idea of the proof.* At a link outside `R` the central projectors of all representations sum to
+the identity. At a link of `R` the projector of the sign representation is a Haar integral, by
+`LGT.DualWeights.pair_insertion` or `LGT.DualWeights.determinant_insertion`.
+
+## Main definitions
+
+* `LGT.DualWeights.Admissible`, `LGT.DualWeights.signOn`
+
+## Main results
+
+* `LGT.DualWeights.sum_resolved_signOn`, `LGT.DualWeights.WilsonSeries.resolvedSign_bound`
 -/
 
 open MeasureTheory Finset
@@ -21,11 +47,11 @@ namespace LGT.DualWeights
 
 variable {N d L : ℕ} [NeZero L]
 
-/-- Each selected link allows a determinant or alternating-square insertion. -/
+/-- Every link of `R` has two or `N` forward strands in the occupation `n`. -/
 def Admissible (N : ℕ) (R : Finset (Link d L)) (n : Occupations d L) : Prop :=
   ∀ e ∈ R, Fintype.card (Forward (facesOf n) e) = 2 ∨ Fintype.card (Forward (facesOf n) e) = N
 
-/-- Select the sign representation on `R`, leaving every other label free. -/
+/-- The labels `r` have the sign representation at every link of `R`. -/
 def signOn (R : Finset (Link d L)) (n : Occupations d L) (r : labelsOf n) : Prop :=
   ∀ e ∈ R, r e = antisymmetrizerBlock _
 
@@ -104,8 +130,10 @@ private theorem sum_integrand_signOn (hN : 2 ≤ N) (R : Finset (Link d L)) (n :
     rw [prod_eq_zero (mem_univ e) (ite_eq_right (fun h ↦ hne (h he))), zero_mul]
 
 open Classical in
-/-- Fixing a block at a set of links can be done without any restriction on the
-occupation or the number of strands elsewhere. -/
+/-- **Fixing the sign representation on `R`**: if every link of `R` has two or `N ≥ 2` forward
+strands, then the sum of the terms `W(n, r)` over the labels `r` with the sign representation on
+`R` is `splitWeight N R n`. The occupation and the number of strands on the other links are
+arbitrary. -/
 theorem sum_resolved_signOn (hN : 2 ≤ N) (R : Finset (Link d L)) (n : Occupations d L)
     (hR : Admissible N R n) :
     (∑ r, if signOn R n r then resolved N n r else 0) = splitWeight N R n := by
@@ -121,6 +149,7 @@ theorem sum_resolved_signOn (hN : 2 ≤ N) (R : Finset (Link d L)) (n : Occupati
   rw [integral_finsetSum _ fun r _ ↦ hi r]
   exact sum_congr rfl fun r _ ↦ by split_ifs <;> simp [resolved, resolvedWeight, facesOf]
 
+/-- A link with two or `N ≥ 2` forward strands is a side of an occupied plaquette. -/
 theorem Admissible.occupied (hN : 2 ≤ N) {R : Finset (Link d L)} {n : Occupations d L}
     (hR : Admissible N R n) : R ⊆ occupiedLinks n := by
   intro e he
@@ -130,6 +159,7 @@ theorem Admissible.occupied (hN : 2 ≤ N) {R : Finset (Link d L)} {n : Occupati
   obtain ⟨⟨p, b⟩, i⟩ := s.val.1
   cases b <;> exact Nat.ne_of_gt (Nat.zero_lt_of_lt i.isLt)
 
+/-- The condition `Admissible` is invariant under translations. -/
 theorem Admissible.move {R : Finset (Link d L)} {n : Occupations d L}
     (hR : Admissible N R n) (x : TorusSite d L) :
     Admissible N (moveSet x R) (moveOccupation x n) := by
@@ -138,6 +168,8 @@ theorem Admissible.move {R : Finset (Link d L)} {n : Occupations d L}
   rw [forward_move]
   exact hR e ((mem_moveSet x R e).mp he)
 
+/-- If `n` agrees with `m` on the plaquettes incident to the occupied links of `m`, then a set of
+links that is `Admissible` for `m` is so for `n`. -/
 theorem Admissible.prescribed (hN : 2 ≤ N) {R : Finset (Link d L)} {m n : Occupations d L}
     (hR : Admissible N R m) (hn : Prescribed (incident (occupiedLinks m)) m n) :
     Admissible N R n := by
@@ -148,8 +180,12 @@ theorem Admissible.prescribed (hN : 2 ≤ N) {R : Finset (Link d L)} {m n : Occu
   rw [forward_prescribed hn hw]
   exact hR e he
 
-/-- A negative sum with sign labels fixed on selected links forces exponential
-decay even with unrestricted occupations and representations elsewhere. -/
+/-- **Exponential decay from one negative partial sum.** Let the occupation `m` have at most `K`
+occupied links, let `R` be a set of links with two or `N` forward strands, and let the sum of the
+terms of `m` with the sign representation on `R`, with the coefficient of the expansion, be
+`-a < 0`. Let the factor of the series satisfy `a(m' + n) = a(n)` for the translates `m'` of `m`.
+Then the partition function divided by the sum of the absolute values of all terms is at most
+`exp(-γ L^d)`, with `γ = signRate N d K t a > 0`. -/
 theorem WilsonSeries.resolvedSign_bound (hN : 2 ≤ N) {t a : ℝ} {K : ℕ}
     (A : WilsonSeries N d L t)
     (hs : Summable fun n ↦ ∑ r, ‖(taylor t n : ℂ) * (A.factor n * resolved N n r)‖)

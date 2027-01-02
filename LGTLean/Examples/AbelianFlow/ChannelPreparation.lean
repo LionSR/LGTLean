@@ -7,11 +7,44 @@ import LGTLean.Examples.AbelianFlow.BufferScale
 import LGTLean.Examples.AbelianFlow.ChannelCost
 
 /-!
-# Uniform channel-depth scaling throughout a gapped regime
+# The least depth of a preparation is proportional to `L / t`
 
-The lower slope depends only on the requested weight. A common
-volume cutoff works even if the finite abelian group varies with
-volume, provided the band and coupling bounds are uniform.
+Let `G` be a finite abelian group. The links of the `L × L` torus are the pairs `(v, b)` of a base
+point `v ∈ ℤ_L × ℤ_L` and a direction, horizontal (`false`) or vertical (`true`). The Hilbert space
+has the orthonormal basis of all configurations `g : TorusLink L L → G`; no gauge constraint is
+imposed. `HasDressedCode W a b J h g M` means that `W` is the span of `|G| ^ 2` orthonormal
+low-energy states of `twoFieldMatrix G L a b J h`, that along the whole ray `(t a, b, J, t h)`,
+`0 < t ≤ 1`, the Hamiltonian has `|G| ^ 2` levels in some interval `[e, e + g / 4]` and all others
+at least `e + g` (`HasRayGap` with `s = g / 4`), and that `|a| + |b| + |J| + |h| ≤ M`.
+`HasUniformCodeBounds W g M` says that for every filter index `p ≥ 1` operators far from some cross
+(a column and a row of links) are nearly scalar on `W`, states with short-range correlations have
+small overlap with `W`, and `W` has a decoder on every region that contains a cross. The errors
+decay in the relevant distance `r` like `exp (-(κ / (2 p)) r ^ (p / (p + 1)))`, with `κ` depending
+only on `g` and `M`. Every `W` with `HasDressedCode W a b J h g M` has this property.
+
+`Achieves Γ X Y F d` means that some nonadaptive protocol of depth at most `d` with gates in `Γ`,
+that is, a circuit of trace preserving local maps in which no gate depends on an earlier outcome,
+maps some normalized mixture of product states to a state of weight at least `F` in `Y`. The sites
+may carry additional registers of any finite dimension. `Attains Γ X Y F d` is the same property
+with a unitary circuit on the original sites.
+
+Fix `g > 0`, `M ≥ 0`, a weight `f` and a number `θ` with `2 θ < 1 - √(1 - f)`. There is an `L₀` such
+that for every `L ≥ L₀` the following holds for all finite groups `G` and all subspaces `Y ⊆ W`.
+
+* If `HasUniformCodeBounds W g M`, and a nonadaptive protocol of depth `d` with gates of diameter at
+  most `t` reaches a weight `F ≥ f` in `Y`, then `θ L < d t`.
+* Let `HasDressedCode W a b J h g M`, `Y ≠ 0`, `f ≤ F < 1`, and let `t ≤ L` be at least
+  `min L (44 · dressingRadius (g / 4) M (√(1 - F)) L)`. Then the least depths `d` of a nonadaptive
+  protocol and `u` of a unitary circuit that reach the weight `F` in `Y` satisfy `θ L < d t`,
+  `d ≤ u` and `u t ≤ 34 L`.
+
+The number `L₀` depends only on `g`, `M`, `f` and `θ`. As `f → 1` the slope `θ` may approach
+`1 / 2`.
+
+## Main results
+
+* `LGT.AbelianFields.exists_channel_cutoff`, `LGT.AbelianFields.exists_matching_channels`: the two
+  statements.
 -/
 
 open Finset Matrix ManyBody ManyBody.SpectralFlow ManyBody.SpectralFlow.Regional SpectralFilter
@@ -25,9 +58,11 @@ open AbelianDuality
 
 variable {s g M θ f F : ℝ} {L t d : ℕ}
 
-/-- **Asymptotic nonadaptive lower bound**, with no restriction
-on gate arity. The upper endpoint for the slope tends to one half
-as the requested weight tends to one. -/
+/-- **A lower bound for nonadaptive protocols.** Let `g > 0`, `M ≥ 0` and `2 θ < 1 - √(1 - f)`.
+There is an `L₀` such that for all `L ≥ L₀`, every finite set `G` of values on the links, every `W`
+with `HasUniformCodeBounds W g M` and every `Y ⊆ W`: if a nonadaptive protocol of depth at most `d`,
+whose gates have diameter at most `t`, reaches a weight `F ≥ f` in `Y`, then `θ L < d t`. The number
+of links on which a gate acts is not restricted. -/
 theorem exists_channel_cutoff (hg : 0 < g) (hM : 0 ≤ M)
     (hθ : 2 * θ < 1 - Real.sqrt (1 - f)) :
     ∃ L₀ : ℕ, ∀ L : ℕ, ∀ [NeZero L], L₀ ≤ L →
@@ -43,10 +78,12 @@ theorem exists_channel_cutoff (hg : 0 < g) (hM : 0 ≤ M)
   rw [mul_comm (d : ℝ), ← Nat.cast_mul]
   exact h L hL _ ((required_mono hf).trans (H.minimum_reach hY ha hr))
 
-/-- **Two-sided depth scaling for every nonempty target subspace.**
-Use any diameter at least the stated simulation width, capped at
-the full system diameter. The two optima separately allow noisy
-channels and physical unitary gates. -/
+/-- **Two-sided bounds for the least depths.** Let `g > 0`, `M ≥ 0` and `2 θ < 1 - √(1 - f)`. There
+is an `L₀` such that for all `L ≥ L₀`, every finite abelian group `G`, every `W` with
+`HasDressedCode W a b J h g M`, every subspace `0 ≠ Y ⊆ W`, every `f ≤ F < 1`, and every `t ≤ L`
+with `t ≥ min L (44 · dressingRadius (g / 4) M (√(1 - F)) L)`: the least depth `d` of a nonadaptive
+protocol and the least depth `u` of a unitary circuit, with gates of diameter at most `t`, that
+reach the weight `F` in `Y` exist and satisfy `θ L < d t`, `d ≤ u` and `u t ≤ 34 L`. -/
 theorem exists_matching_channels (hg : 0 < g) (hM : 0 ≤ M)
     (hθ : 2 * θ < 1 - Real.sqrt (1 - f)) :
     ∃ L₀ : ℕ, ∀ L : ℕ, ∀ [NeZero L], L₀ ≤ L →

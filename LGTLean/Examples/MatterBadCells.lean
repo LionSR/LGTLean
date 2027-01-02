@@ -19,7 +19,8 @@ rate `y`; a flat plaquette has the weight `b²` and an aligned link the weight `
   without good cells, for any set of kinds of good cells with an energy inequality.
 * `LGT.MatterCells.total_true_le`: the bound of `LGT.LinkHistory.sum_badCells_le` for bad cells
   everywhere, by the plaquettes with two even coordinates, which have no variable in common.
-* `LGT.MatterCells.le_total_false`: the total weight is at least that of each of the three phases:
+* `LGT.MatterCells.le_total_order`, `LGT.MatterCells.le_total_confinement`,
+  `LGT.MatterCells.le_total_higgs`: the total weight is at least that of each of the three phases:
   `b² (1 + q y)`, `(1 + q x)² (1 + q y)` and `b² n⁸` for each plaquette and step, `q = |G|`.
 -/
 

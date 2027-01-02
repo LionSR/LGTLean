@@ -8,11 +8,40 @@ import LGTLean.Net.Visibility.Dilation.Mixtures
 /-!
 # Depth lower bounds for nonadaptive quantum channels
 
-The input can be any separable state with arbitrary finite local
-alphabets. All gates may be noisy. Classical feedforward across
-sites and conditioning on a successful branch are outside this model.
+Let `V` be a finite set of sites with output configurations `Config X`, and let `Γ` be a circuit
+geometry, the family of cells on which gates act. A protocol of depth at most `d` is a circuit of
+trace preserving local maps in which no gate depends on an earlier outcome, so there is neither
+feedforward of measurement results nor conditioning on a successful outcome. `Achieves Γ X Y f d`
+says that for some finite input labels some protocol of depth at most `d`, applied to a normalized
+finite mixture of product states, gives a state of weight at least `f` in the subspace `Y`.
 
-These finite-register lemmas belong with site placement and channels in QICLean.
+Let `Y ≤ W` with `dim W ≥ 2`, and let `A j`, for `j` in a nonempty finite type `I`, be sets of
+sites. Assume
+
+* `Coverage Γ A d m`: there are at least `m` sets `A j`, and in every circuit of depth at most `d`
+  the forward light cone of each site is disjoint from at least `m` of them;
+* `Private X W (A j) (δ j)` with `δ j ≥ 0`: observables of norm at most one acting outside `A j`,
+  and arbitrarily on an environment, distinguish joint vectors with components in `W` and equal
+  reduced states on the environment with advantage at most `δ j`.
+
+Then `Achieves Γ X Y f d` implies
+
+    m ≤ |I| (1 - f) + ∑ j, δ j.
+
+The coverage hypothesis is derived from a bound on the number of sites in a cell, or on the
+diameter of a cell.
+
+## Main definitions
+
+* `ManyBody.Visibility.Dilation.Achieves`: the weight `f` in `Y` is reached by a protocol of depth
+  `d`.
+
+## Main results
+
+* `ManyBody.Visibility.Dilation.Achieves.bound`: the displayed inequality.
+* `ManyBody.Visibility.Dilation.size_coverage`, `ManyBody.Visibility.Dilation.range_coverage`:
+  sufficient conditions for coverage.
+* `ManyBody.Visibility.Dilation.depth_window`: least depths of channels and of unitary circuits.
 -/
 
 open Finset Matrix QuantumCircuit ManyBody.SpectralFlow
@@ -45,24 +74,33 @@ variable {Y : Submodule ℂ (EuclideanSpace ℂ (Config X))}
 
 open ManyBody.Crossing
 
-/-- A nonadaptive preparation reaching at least the specified
-physical code weight. The ancillary dimensions are unrestricted. -/
+/-- For some nonempty finite sets of input labels, some protocol of depth at most `d`, applied to
+some normalized finite mixture of product states, gives a state of weight at least `f` in the
+subspace `Y`. The sizes of the input sets and of the systems inside the protocol are not
+restricted. -/
 inductive Achieves (Γ : QuantumCircuit.Geometry V) (X : V → Type)
     [∀ i, Fintype (X i)] [∀ i, DecidableEq (X i)]
     (Y : Submodule ℂ (EuclideanSpace ℂ (Config X))) (f : ℝ) (d : ℕ) : Prop where
+  /-- The data of a preparation: the channel `Φ` of a protocol of depth at most `d`, a normalized
+  mixture `ρ` of product states, and the bound `f ≤ Re tr (P_Y Φ(ρ))`. -/
   | protocol {B : V → Type} [∀ i, Fintype (B i)] [∀ i, DecidableEq (B i)] [∀ i, Nonempty (B i)]
       {Φ : Matrix (Config B) (Config B) ℂ →ₗ[ℂ] Matrix (Config X) (Config X) ℂ}
       {ρ : Matrix (Config B) (Config B) ℂ} (h : IsProtocol Γ d Φ)
       (hp : ProductMixture B ρ) (hn : ρ.trace = 1)
       (hf : f ≤ (Y.starProjectionMatrix * Φ ρ).trace.re) : Achieves Γ X Y f d
 
+/-- A weight reached by a unitary circuit of depth at most `d` on the sites of the system is
+reached by a protocol of depth at most `d`. -/
 theorem Achieves.of_unitary [∀ i, Nonempty (X i)] (h : Attains Γ X Y f d) :
     Achieves Γ X Y f d := by
   obtain ⟨c, hd, ρ, hp, hn, hf⟩ := h
   exact .protocol (unitary_protocol c hd) hp hn (by rw [Routing.unitary_map]; exact hf)
 
-/-- **Readout obstruction for quantum channels**, with a sum of
-privacy errors independent of the input and discarded dimensions. -/
+/-- **Few accessible readouts bound the weight reached by a shallow protocol.** Let `Y ≤ W` with
+`dim W ≥ 2`, and let the sets `A j`, `j ∈ I`, satisfy `Coverage Γ A d m` and
+`Private X W (A j) (δ j)` with `δ j ≥ 0`. If a protocol of depth at most `d` reaches the weight
+`f` in `Y`, then `m ≤ |I| (1 - f) + ∑ j, δ j`. The sizes of the input and of the discarded systems
+do not enter. -/
 theorem Achieves.bound [Nonempty I] (h : Achieves Γ X Y f d)
     (hW : 1 < Module.finrank ℂ W) (hY : Y ≤ W)
     (hc : Coverage Γ A d m) (hδ : ∀ j, 0 ≤ δ j) (ha : ∀ j, Private X W (A j) (δ j)) :
@@ -76,6 +114,9 @@ theorem Achieves.bound [Nonempty I] (h : Achieves Γ X Y f d)
     rw [le_sub_comm, div_le_iff₀ hi, mul_comm, sub_le_iff_le_add]
     exact hc.basis hW hY hδ ha hΨ a
 
+/-- Let every cell have at most `a` sites and every cell of cost zero at most one. If `m ≤ |I|`
+and every set of at most `a ^ d` sites is disjoint from at least `m` of the sets `A j`, then
+`Coverage Γ A d m` holds. -/
 theorem size_coverage (h : Fan Γ a) (hm : m ≤ Fintype.card I)
     (hA : ∀ S : Finset V, S.card ≤ a ^ d → m ≤ (missed A S).card) :
     Coverage Γ A d m := by
@@ -84,6 +125,9 @@ theorem size_coverage (h : Fan Γ a) (hm : m ≤ Fintype.card I)
   rw [card_singleton, mul_one] at hh
   exact hh.trans (Nat.pow_le_pow_right h.pos hd)
 
+/-- Let every cell have diameter at most `t`, and diameter zero if its cost is zero. If `m ≤ |I|`
+and every set of sites contained in a ball of radius `t d` is disjoint from at least `m` of the
+sets `A j`, then `Coverage Γ A d m` holds. -/
 theorem range_coverage {D : ℝ} {s t : ℕ} {g : ManyBody.SpectralFlow.Geometry V D s}
     (h : RangeBound Γ g t) (hm : m ≤ Fintype.card I)
     (hA : ∀ (i : V) (S : Finset V), (∀ x ∈ S, g.dist i x ≤ t * d) →
@@ -93,8 +137,10 @@ theorem range_coverage {D : ℝ} {s t : ℕ} {g : ManyBody.SpectralFlow.Geometry
   exact fun _ hx ↦ (forward_range h c p hx).trans (Nat.mul_le_mul_left _ hd)
 
 
-/-- Sandwich both optima between any necessary channel depth
-condition and any explicit physical unitary construction. -/
+/-- Let the weight `f` in `Y` be reached by a unitary circuit of depth at most `d`, and let `P n`
+be a necessary condition for reaching it by a protocol of depth at most `n`. Then the least depth
+`n` of a protocol and the least depth `u` of a unitary circuit that reach `f` exist, and `P n` and
+`n ≤ u ≤ d` hold. -/
 theorem depth_window [∀ i, Nonempty (X i)] (h : Attains Γ X Y f d) {P : ℕ → Prop}
     (lower : ∀ n, Achieves Γ X Y f n → P n) :
     ∃ n u, IsLeast {k | Achieves Γ X Y f k} n ∧ IsLeast {k | Attains Γ X Y f k} u ∧

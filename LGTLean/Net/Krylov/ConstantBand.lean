@@ -7,14 +7,31 @@ import LGTLean.Net.Krylov.TableSize
 import Mathlib.LinearAlgebra.Matrix.Charpoly.Basic
 
 /-!
-# Spectral recurrence with no division
+# Band matrices whose outermost upper diagonal is constant
 
-A constant outer diagonal is preserved by changing the ring and
-multiplies under matrix multiplication. When that diagonal is one
-the entire shifted determinant calculation works in any commutative
-ring. This includes integer polynomials and scalar evaluation.
+`ConstantBand w a M` says that the `n × n` matrix `M` over a commutative ring vanishes at distance
+greater than `w` from the diagonal and has all entries on the outermost upper diagonal `j = i + w`
+equal to `a`. This class is stable under ring homomorphisms, under `M ↦ z - M` (for `w > 0`, with
+`-a`), and under products: bandwidths add and constants multiply.
 
-This can move to QICLean with the band solver once its interface settles.
+If `a * a = 1`, the outer entries are units and the determinant recurrence for band matrices
+applies without division. For `n = m + w`, with `w > 0`, and `w` even or `m = 0`,
+
+  `det A = a ^ m * det (shoot h A a)`,
+
+where `shoot` is the `w × w` matrix of residuals of the last `w` equations after solving the first
+`m`. For `a = 1`, applied to `z - A`, this computes the characteristic polynomial over any
+commutative ring, for instance over the integers.
+
+A matrix of order `n < w` is covered by replacing `w` with `min n w` (`splitLength`,
+`ConstantBand.clip`).
+
+## Main results
+
+* `ManyBody.Band.ConstantBand.mul`: products of matrices with constant outer diagonals.
+* `ManyBody.Band.ConstantBand.det`: the determinant formula for `a * a = 1`.
+* `ManyBody.Band.ConstantBand.eval`, `ManyBody.Band.ConstantBand.charpoly`: the characteristic
+  polynomial.
 -/
 
 open Matrix Finset
@@ -25,22 +42,28 @@ namespace ManyBody.Band
 
 variable {R S : Type*} [CommRing R] [CommRing S] {m n w b : ℕ}
 
-/-- A band with constant upper outer diagonal. -/
+/-- `M` vanishes at distance greater than `w` from the diagonal, and all its entries on the
+outermost upper diagonal `j = i + w` are equal to `a`. -/
 structure ConstantBand (w : ℕ) (a : R) (M : Matrix (Fin n) (Fin n) R) : Prop where
+  /-- Entries more than `w` places to the right of the diagonal vanish. -/
   right : ∀ i j : Fin n, i.val + w < j.val → M i j = 0
+  /-- Entries more than `w` places to the left of the diagonal vanish. -/
   left : ∀ i j : Fin n, j.val + w < i.val → M i j = 0
+  /-- Entries on the outermost upper diagonal equal `a`. -/
   pivot : ∀ i j : Fin n, i.val + w = j.val → M i j = a
 
-/-- A shorter matrix uses the whole vector as its boundary block. -/
+/-- The decomposition of `n` into `n - w` rows solved by the recurrence and `min n w` boundary
+values. For `n ≤ w` all rows are boundary rows. -/
 theorem splitLength (n w : ℕ) : n = (n - w) + min n w := by omega
 
+/-- If the whole index set is moved, the order of the columns does not change. -/
 theorem rotationSign_empty (h : n = 0 + w) : rotationSign h = 1 := by
   have hcol : columns h = rows h := by
     ext i
     cases i with
     | inl i => exact Fin.elim0 i
     | inr j => rw [columns_inr, rows_inr, Nat.zero_add]
-  simp [rotationSign,hcol]
+  simp [rotationSign, hcol]
 
 namespace ConstantBand
 
@@ -48,17 +71,21 @@ variable {a c : R} {A B : Matrix (Fin n) (Fin n) R} (hA : ConstantBand w a A)
 
 include hA
 
+/-- The bandwidth of an `n × n` matrix may be replaced by `min n w`. -/
 theorem clip : ConstantBand (min n w) a A := by
   rcases le_total w n with hw | hw
   · rwa [min_eq_right hw]
   rw [min_eq_left hw]
   constructor <;> intro i j h <;> omega
 
+/-- A ring homomorphism maps a constant outer diagonal `a` to the constant outer diagonal `f a`. -/
 theorem map (f : R →+* S) : ConstantBand w (f a) (A.map f) where
   right i j h := by rw [Matrix.map_apply, hA.right i j h, map_zero]
   left i j h := by rw [Matrix.map_apply, hA.left i j h, map_zero]
   pivot i j h := by rw [Matrix.map_apply, hA.pivot i j h]
 
+/-- The product of matrices with constant outer diagonals `a` at distance `w` and `c` at distance
+`b` has constant outer diagonal `a * c` at distance `w + b`. -/
 theorem mul (hB : ConstantBand b c B) : ConstantBand (w + b) (a * c) (A * B) := by
   constructor
   · intro i j hij
@@ -83,6 +110,7 @@ theorem mul (hB : ConstantBand b c B) : ConstantBand (w + b) (a * c) (A * B) := 
     · rw [hA.right _ _ h, zero_mul]
     rw [hB.right k j (by omega), mul_zero]
 
+/-- For `w > 0`, the matrix `z - A` has constant outer diagonal `-a`. -/
 theorem shift (hw : 0 < w) (z : R) :
     ConstantBand w (-a) (Matrix.scalar (Fin n) z - A) := by
   have hn (i j : Fin n) (h : i ≠ j) :
@@ -96,11 +124,14 @@ theorem shift (hw : 0 < w) (z : R) :
   · intro i j h
     rw [hn i j (by omega), hA.pivot _ _ h]
 
+/-- If `a * a = 1`, the outer entries are units with inverse `a`. -/
 theorem band (ha : a * a = 1) : IsBand w A (fun _ _ ↦ a) where
   right := hA.right
   left := hA.left
   pivot i j h := by rw [hA.pivot i j h, ha]
 
+/-- The determinant of a matrix with constant outer diagonal `a`, `a * a = 1`, for `w > 0` and
+either `w` even or `m = 0`. -/
 theorem det (h : n = m + w) (hw : 0 < w) (he : Even w ∨ m = 0) (ha : a * a = 1) :
     A.det = a ^ m * (shoot h A (fun _ _ ↦ a)).det := by
   have hsign : rotationSign h = 1 := by
@@ -108,7 +139,7 @@ theorem det (h : n = m + w) (hw : 0 < w) (he : Even w ∨ m = 0) (ha : a * a = 1
     · exact rotationSign_even h hw he
     · exact rotationSign_empty h
   have hd := (hA.band ha).det_shoot h
-  rw [hsign,Units.val_one, Int.cast_one, one_mul] at hd
+  rw [hsign, Units.val_one, Int.cast_one, one_mul] at hd
   rw [hd]
   congr 1
   rw [← show ∏ _ : Fin m, a = a ^ m by simp]
@@ -116,16 +147,20 @@ theorem det (h : n = m + w) (hw : 0 < w) (he : Even w ∨ m = 0) (ha : a * a = 1
 
 end ConstantBand
 
-/-- Residual at any parameter for an upper outer diagonal of ones. -/
+/-- For a matrix `A` with outer diagonal one, the `w × w` residual matrix of `z - A`. -/
 def residual (h : n = m + w) (A : Matrix (Fin n) (Fin n) R) (z : R) :=
   shoot h (Matrix.scalar (Fin n) z - A) (fun _ _ ↦ -1)
 
+/-- The value at `z` of the characteristic polynomial of a matrix with outer diagonal one is
+`(-1) ^ m * det (residual h A z)`, for `w > 0` and either `w` even or `m = 0`. -/
 theorem ConstantBand.eval {A : Matrix (Fin n) (Fin n) R} (hA : ConstantBand w 1 A)
     (h : n = m + w) (hw : 0 < w) (he : Even w ∨ m = 0) (z : R) :
     Polynomial.eval z A.charpoly = (-1) ^ m * (residual h A z).det := by
   rw [Matrix.eval_charpoly]
   exact (hA.shift hw z).det h hw he (by simp)
 
+/-- The characteristic polynomial of a matrix with outer diagonal one, by the same recurrence over
+`R[X]`. -/
 theorem ConstantBand.charpoly {A : Matrix (Fin n) (Fin n) R} (hA : ConstantBand w 1 A)
     (h : n = m + w) (hw : 0 < w) (he : Even w ∨ m = 0) :
     A.charpoly = (-1) ^ m * (residual h (A.map Polynomial.C) Polynomial.X).det := by
@@ -133,6 +168,8 @@ theorem ConstantBand.charpoly {A : Matrix (Fin n) (Fin n) R} (hA : ConstantBand 
   rw [map_one] at hc
   exact (hc.shift hw _).det h hw he (by simp)
 
+/-- The parity condition of `ConstantBand.det` holds for the splitting `n = (n - w) + min n w` when
+`w` is even. -/
 theorem clipped_even (n : ℕ) (he : Even w) : Even (min n w) ∨ n - w = 0 := by
   rcases le_total w n with h | h
   · exact Or.inl (by rwa [min_eq_right h])

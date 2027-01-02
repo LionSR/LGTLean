@@ -7,13 +7,21 @@ import Mathlib.Analysis.InnerProductSpace.Adjoint
 import Mathlib.MeasureTheory.Function.L2Space
 
 /-!
-# The average of a family of contractions
+# The integral of a family of contractions
 
-For a strongly measurable family of contractions `T_a` of a normed space and an integrable function
-`c`, the operator `∫ c(a) T_a dν(a)` (`ManyBody.smearedOp`) is bounded by `∫ |c| dν`. It commutes
-with what commutes with every `T_a`.
+Let `T_a` be operators on a complex normed space `K` with `‖T_a v‖ ≤ ‖v‖`, for `a` in a measure
+space `(X, ν)`, such that `a ↦ T_a v` is strongly measurable for every `v`, and let `c : X → ℂ` be
+integrable. The operator `v ↦ ∫ c(a) T_a v dν(a)` is bounded, with norm at most `∫ |c| dν`. If `K`
+is complete, every bounded operator that commutes with all `T_a` commutes with it.
 
-This file mentions no gauge theory and belongs in QICLean.
+## Main definitions
+
+* `ManyBody.smearedOp`: the operator `∫ c(a) T_a dν(a)`.
+
+## Main results
+
+* `ManyBody.commute_smearedOp`: commutation with the commutant of the `T_a`.
+* `ManyBody.inner_smearedOp`: the matrix elements.
 -/
 
 open MeasureTheory
@@ -26,6 +34,8 @@ namespace ManyBody
 variable {X K : Type*} [MeasurableSpace X] {ν : Measure X} [NormedAddCommGroup K]
   [NormedSpace ℂ K]
 
+/-- The function `a ↦ c(a) T_a v` is integrable if `c` is integrable and `T` is a strongly
+measurable family of contractions. -/
 theorem integrable_smul_contraction {T : X → K →L[ℂ] K}
     (hT : ∀ v, AEStronglyMeasurable (fun a ↦ T a v) ν) (hb : ∀ a v, ‖T a v‖ ≤ ‖v‖) {c : X → ℂ}
     (hc : Integrable c ν) (v : K) : Integrable (fun a ↦ c a • T a v) ν :=

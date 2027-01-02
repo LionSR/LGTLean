@@ -15,8 +15,6 @@ the same in both models (`LGT.Ising.groundMean_extendMatrix`).
 
 With `LGT.Ising.exists_change_le` the means of local operators in two different large graphs, that
 agree in a large region, can be compared: switch off the couplings outside of the region in both.
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open LGT.GroupElement (sgn)

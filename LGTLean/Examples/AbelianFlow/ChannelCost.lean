@@ -8,11 +8,37 @@ import LGTLean.Examples.AbelianFlow.OptimalPreparation
 import LGTLean.Net.Visibility.Blocks
 
 /-!
-# Depth envelope across physical unitaries and noisy protocols
+# The least depth for unitary circuits and for noisy protocols
 
-For each target inside the band, compare unrestricted nonadaptive
-channels with unitaries on the original links. The same physical
-construction also controls the number of gates.
+Let `G` be a finite abelian group. The links of the `L × L` torus are the pairs `(v, b)` of a base
+point `v ∈ ℤ_L × ℤ_L` and a direction, horizontal (`false`) or vertical (`true`). The Hilbert space
+has the orthonormal basis of all configurations `g : TorusLink L L → G`; no gauge constraint is
+imposed. `HasDressedCode W a b J h g M` means that `W` is the span of `|G| ^ 2` orthonormal
+low-energy states of `twoFieldMatrix G L a b J h`, that along the whole ray `(t a, b, J, t h)`,
+`0 < t ≤ 1`, the Hamiltonian has `|G| ^ 2` levels in some interval `[e, e + g / 4]` and all others
+at least `e + g` (`HasRayGap` with `s = g / 4`), and that `|a| + |b| + |J| + |h| ≤ M`.
+
+The gates are arbitrary unitaries on sets of links of diameter at most `t`, each of cost one
+(`linkBlocks L t`). `Achieves Γ X Y F d` means that some nonadaptive protocol of depth at most `d`
+with gates in `Γ`, that is, a circuit of trace preserving local maps in which no gate depends on an
+earlier outcome, maps some normalized mixture of product states to a state of weight at least `F` in
+`Y`. The sites may carry additional registers of any finite dimension. `Attains Γ X Y F d` is the
+same property with a unitary circuit on the original sites.
+
+Let `HasDressedCode W u b J h g M`, let `Y ≠ 0` be a subspace of `W`, and let `F < 1`. Let `t ≤ L`
+be at least `min L (44 · dressingRadius (g / 4) M (√(1 - F)) L)`. Then the least depth `d` of a
+nonadaptive protocol and the least depth `v` of a unitary circuit that reach the weight `F` in `Y`
+exist, and
+
+    required L F ≤ 2 t d + gridWidth (g / 4) M L,    d ≤ v,    v t ≤ 34 L.
+
+Here `required L F = ⌊(1 - √(1 - F)) L⌋`, and the width `gridWidth` is of order `log L log log L`.
+For fixed `0 < F < 1` and large `L` both depths are therefore of order `L / t`.
+
+## Main results
+
+* `LGT.AbelianFields.PreparedWithin.attains`: a preparation of a vector gives a weight in `Y`.
+* `LGT.AbelianFields.HasDressedCode.channel_depth`: the bounds on both depths.
 -/
 
 open Finset Matrix ManyBody ManyBody.SpectralFlow ManyBody.SpectralFlow.Regional SpectralFilter
@@ -34,10 +60,14 @@ local notation "ℰ" => TorusLink L L
 local notation "𝕏" => (fun _ : ℰ ↦ G)
 local notation "𝓚" => EuclideanSpace ℂ (TorusLink L L → G)
 
+/-- The gates of the geometry `linkBlocks L t` have diameter at most `t`, and all of them have
+positive cost. -/
 theorem range_linkBlocks (L t : ℕ) [NeZero L] :
     RangeBound (linkBlocks L t) (linkGeometry L) t :=
   range_blocks _ _
 
+/-- If a unit vector `x ∈ Y` is prepared within `ε` by a circuit of depth at most `d`, then a
+unitary circuit of depth at most `d` reaches every weight `F ≤ 1 - ε ^ 2` in `Y`. -/
 theorem PreparedWithin.attains {x : 𝓚} (hp : PreparedWithin x t d n ε)
     (hx : x ∈ Y) (hn : ‖x‖ = 1) (hF : F ≤ 1 - ε ^ 2) :
     Attains (linkBlocks L t) 𝕏 Y F d := by
@@ -50,9 +80,11 @@ theorem PreparedWithin.attains {x : 𝓚} (hp : PreparedWithin x t d n ε)
 
 variable [CommGroup G] {u b J h : ℝ}
 
-/-- A finite size statement with the same upper bound on both
-optima and the same lower bound on both. The noisy model allows
-unbounded ancillary dimensions. -/
+/-- **Bounds for the least depths.** Let `HasDressedCode W u b J h g M`, `0 ≠ Y ⊆ W`, `F < 1` and
+`min L (44 · dressingRadius (g / 4) M (√(1 - F)) L) ≤ t ≤ L`. Let gates have diameter at most `t`.
+The least depth `d` of a nonadaptive protocol reaching the weight `F` in `Y` and the least depth `v`
+of such a unitary circuit exist, and they satisfy `required L F ≤ 2 t d + gridWidth (g / 4) M L`,
+`d ≤ v` and `v t ≤ 34 L`. -/
 theorem HasDressedCode.channel_depth (H : HasDressedCode W u b J h g M)
     (hY : Y ≤ W) (hne : Y ≠ ⊥) (hF : F < 1)
     (ht : min L (44 * dressingRadius (g / 4) M (Real.sqrt (1 - F)) L) ≤ t)

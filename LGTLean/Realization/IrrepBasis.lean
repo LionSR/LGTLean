@@ -19,9 +19,6 @@ properties of `D` from which the basis is constructed.
 * `LGT.RepFunctions.IsIrrepBasis.leftHom_apply`, `LGT.RepFunctions.IsIrrepBasis.rightHom_apply`: the
   left translations act on the index `a` by `D^J` and the right translations on `c` by its complex
   conjugate.
-
-Except for the notation the file mentions no gauge theory; it belongs in QICLean, with the
-Peter–Weyl theorem.
 -/
 
 open Matrix ManyBody MeasureTheory Module LGT.CompactGroup

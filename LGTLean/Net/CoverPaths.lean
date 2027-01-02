@@ -20,9 +20,6 @@ The random clusters on the torus `(ℤ/M)^d × ℤ/T` in space and time
 * `LGT.SpaceTime.prob_joined_sq_le`: **`P(0 → z)² ≤ P(0 → 2 z_i e_i)`**, by the reflection of the
   other coordinates. So a decay along one axis in space is one for all points that are far in this
   direction, at all times.
-
-This file mentions no gauge theory. It moves to QICLean together with
-`LGTLean/Net/RandomCluster.lean`.
 -/
 
 open Finset LGT.Clusters LGT.DecisionTree LGT.RandomCluster LGT.HomogeneousClusters

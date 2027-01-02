@@ -24,7 +24,7 @@ is unique (`LGT.GroundStateMPS.isGapped_kronecker_add_penalty`).
 An operator on the box whose matrix elements read the variables of one link and its ends only is a
 term on this link, with a matrix of no larger norm (`LGT.GroundStateMPS.exists_eq_linkTerm`).
 
-The statements mention no gauge theory; they move to TNLean. They are the library's own.
+They are the library's own.
 
 ## Main results
 

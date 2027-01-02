@@ -22,8 +22,6 @@ import LGTLean.Net.ShellComparison
 
 This is the hypothesis `hosc` of `LGT.SpinClusters.openProb_sub_le_exp`
 (`LGTLean/Net/ShellIteration.lean`), with `c i = t_i (1 - t_i)`.
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open Finset LGT.Ising

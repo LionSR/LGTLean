@@ -15,8 +15,6 @@ Let a group, with or without a topology, act by isometries `U g` on a Hilbert sp
 
 *Proof.* `z` is the vector of the smallest norm in the closed convex hull of the vectors `U g x`.
 As in `LGTLean/Net/GroupProjection.lean`, no average over the group is needed.
-
-This file mentions no gauge theory and belongs in QICLean.
 -/
 
 open scoped InnerProductSpace

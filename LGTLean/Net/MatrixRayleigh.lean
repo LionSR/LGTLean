@@ -18,8 +18,6 @@ Let the elements of the matrix `N` of the size `n` differ by at most `δ` from t
   at most `n δ` from `c` (`LGT.exists_abs_eigenvalue_sub_le`).
 * If `N` is Hermitian and `⟨w, N w⟩ ≤ c ‖w‖²` for one `w ≠ 0`, then `N` has an eigenvalue `≤ c`
   (`LGT.exists_eigenvalue_le`).
-
-This file mentions no gauge theory and belongs in QICLean.
 -/
 
 open Finset Matrix

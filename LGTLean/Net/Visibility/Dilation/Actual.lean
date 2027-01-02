@@ -7,12 +7,29 @@ import LGTLean.Net.Visibility.Dilation.Blocks
 import LGTLean.Net.SpectralFlow.Decoder
 
 /-!
-# Commuting a decoder past a joint test
+# A joint vector after the operators of a decoder on the system
 
-The test expectation splits as a sum over actual decoder outcomes,
-provided the test's physical blocks commute with every decoder operator.
+Let `e : T × R ≃ Z` identify pairs of a system label and an environment label with joint labels,
+and let `D i`, `i ∈ ι`, be matrices on the system with `∑ i, (D i)ᴴ D i = 1` (`Kraus.IsTP D`), the
+Kraus operators of a channel. Applied to the system part of a joint vector `v` they give the joint
+vectors `actual e D v i = (D i ⊗ 1) v`, whose components along the environment basis are
+`D i (slice e v r)`.
 
-These finite-register lemmas belong with site placement and channels in QICLean.
+The squared norms of these vectors add up to `‖v‖ ^ 2`. Let `O` be a matrix on the joint system
+all of whose blocks `block e O r s` between environment labels commute with every `D i`. Then
+
+    ∑ i, ⟪actual e D v i, O (actual e D v i)⟫ = ⟪v, O v⟫,
+
+so the expectation of `O` can be computed after the channel. This applies when `O` and the `D i`
+act on disjoint sets of sites of the system.
+
+## Main definitions
+
+* `ManyBody.Visibility.Dilation.actual`: the vectors `(D i ⊗ 1) v`.
+
+## Main results
+
+* `ManyBody.Visibility.Dilation.actual_norm`, `ManyBody.Visibility.Dilation.actual_test`.
 -/
 
 open Finset Matrix QuantumCircuit ManyBody.SpectralFlow
@@ -33,11 +50,13 @@ variable [DecidableEq T] [DecidableEq Z] {ι : Type} [Fintype ι]
   {D : ι → Matrix T T ℂ} {b : ι → EuclideanSpace ℂ T} {z : EuclideanSpace ℂ T}
   {ε : ℝ} {O : Matrix Z Z ℂ}
 
-/-- Actual joint output in one decoder coordinate. -/
+/-- The joint vector `(D i ⊗ 1) v`, obtained by applying the matrix `D i` to every component of
+`v` along the environment basis. -/
 def actual (e : T × R ≃ Z) (D : ι → Matrix T T ℂ) (v : ℙ) (i : ι) :=
   collect e fun r ↦ toEuclideanLin (D i) (slice e v r)
 
 omit [DecidableEq Z] [Fintype R] in
+/-- If `∑ i, (D i)ᴴ D i = 1`, the squared norms of the vectors `(D i ⊗ 1) v` add up to `‖v‖ ^ 2`. -/
 theorem actual_norm [Finite R] (e : T × R ≃ Z) (hd : Kraus.IsTP D) (v : ℙ) :
     ∑ i, ‖actual e D v i‖ ^ 2 = ‖v‖ ^ 2 := by
   let _ := Fintype.ofFinite R
@@ -56,6 +75,9 @@ private theorem preserve (hd : Kraus.IsTP D) (P : Matrix T T ℂ)
   exact sum_congr rfl fun i _ ↦ (inner_conjugate (D i) P x y).symm
 
 omit [Fintype R] in
+/-- If `∑ i, (D i)ᴴ D i = 1` and every block of `O` between environment labels commutes with every
+`D i`, then the expectations of `O` in the vectors `(D i ⊗ 1) v` add up to its expectation in `v`.
+-/
 theorem actual_test [Finite R] (hd : Kraus.IsTP D) (hc : ∀ r s i, Commute (D i) (block e O r s))
     (v : ℙ) :
     ∑ i, ⟪actual e D v i, toEuclideanLin O (actual e D v i)⟫_ℂ =

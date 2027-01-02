@@ -20,8 +20,6 @@ configurations that obey Gauss' law with those that do not.
   (`LGT.isGapped_add_penalty`). A gap among the gauge-invariant states is so a gap of a Hamiltonian
   on all states: the additional term is a sum over the vertices of projections to the violation of
   Gauss' law, which is as local as Gauss' law.
-
-The statements are elementary linear algebra and mention no gauge theory; the file moves to QICLean.
 -/
 
 open Finset Matrix ManyBody

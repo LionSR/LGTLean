@@ -40,10 +40,6 @@ Since `C^0 = ½ · 1`, any `X'` with `𝓡 · C = C X'` equals `X`, and `X` is n
 `LGT.MPS.IsLeftCanonicalBNTExpansion.copySum_exists_unitary_of_gauge_invariant` holds except
 canonical form II of the copies, and its conclusion fails.
 
-Two auxiliary lemmas mention no gauge theory: `pair_invariant_of_transform` (a transformation law
-with `X X' = 1` gives two-site invariance of the matrix product vectors) belongs in TNLean, and
-`trace_copyDiagonal` next to `LGT.MPS.copyDiagonal`.
-
 Source: Kull, Molnár, Zohar and Cirac, arXiv:1708.00362v2, `def:CF` (line 396), `def:CFII`
 (lines 404–406), `def:BNT` (line 424), `eq:BNTexpansion` (lines 430–432),
 `thm:OnlyFieldGaugeGroup` (line 849, `eq:XStruct1` at line 870) and `thm:InvFieldTensor`

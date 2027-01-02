@@ -7,13 +7,18 @@ import Mathlib.Analysis.Real.Sqrt
 import Mathlib.Data.Fintype.BigOperators
 
 /-!
-# Cauchy–Schwarz on a finite graph
+# Cauchy–Schwarz for the contraction of tensors on a graph
 
-Every index occurs in exactly two tensors at distinct vertices. Sum over one
-index at a time, applying Cauchy–Schwarz to just those two tensors. This gives
-the product of their Euclidean norms, also on graphs with odd cycles and
-parallel edges. Each vertex has its own set of ports, with a common finite
-alphabet on the edges.
+Let `V` be a finite set of vertices and `E` a finite set of edges. Every vertex `v` has a finite set
+`P v` of ports and a real tensor `f v : (P v → X) → ℝ` with one index in the finite set `X` for each
+port. The map `p v : P v → E` gives the edge at each port. Assume that every edge is at exactly two
+ports, and that these belong to different vertices (`LGT.GraphCauchySchwarz.TwoEnds p`). Then
+
+`|∑_{y : E → X} ∏_v f v (y ∘ p v)| ≤ ∏_v (∑_z f v z²)^{1/2}`
+
+(`LGT.GraphCauchySchwarz.abs_sum_prod_le`). The graph may have parallel edges and odd cycles. One
+sums over the index of one edge at a time and applies the inequality of Cauchy and Schwarz to the
+two tensors at its ends, while the partial norms of the other tensors do not depend on this index.
 -/
 
 open Finset
@@ -23,7 +28,7 @@ namespace LGT.GraphCauchySchwarz
 variable {V E X : Type*} {P : V → Type*} [Fintype V] [Fintype E] [∀ v, Fintype (P v)]
   [Fintype X] [DecidableEq E] [∀ v, DecidableEq (P v)] [DecidableEq X]
 
-/-- Every edge is seen at two ports on distinct vertices. -/
+/-- Every edge is at exactly two ports, which belong to different vertices. -/
 def TwoEnds (p : (v : V) → P v → E) : Prop :=
   ∀ e, ∃ u i v j, u ≠ v ∧ ∀ w a, p w a = e ↔
     (⟨w, a⟩ : Σ v, P v) = ⟨u, i⟩ ∨ (⟨w, a⟩ : Σ v, P v) = ⟨v, j⟩
@@ -137,8 +142,9 @@ private theorem partial_bound (p : (v : V) → P v → E) (hp : TwoEnds p)
       exact localNorm_other _ _ (fun a ↦ by simp [h, Sigma.mk.injEq, hu, hv]) _ _ t
 
 omit [DecidableEq X] in
-/-- **Graph Cauchy–Schwarz.** Bound a tensor contraction by the product of the
-Euclidean norms. The absolute value is taken after summing the edge indices. -/
+/-- **Cauchy–Schwarz on a graph**: if every edge joins two different vertices, the absolute value
+of the contraction of the tensors `f v` over all edges is at most the product of their Euclidean
+norms. -/
 theorem abs_sum_prod_le (p : (v : V) → P v → E) (hp : TwoEnds p)
     (f : (v : V) → (P v → X) → ℝ) :
     |∑ y : E → X, ∏ w, f w (y ∘ p w)| ≤

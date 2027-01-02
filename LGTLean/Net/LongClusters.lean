@@ -19,8 +19,6 @@ The links of a box are open independently, with the probabilities of
   is the hypothesis `hδ₁` of `LGT.Clusters.sum_isBad_le`. *Proof:* a cluster with a link in space
   reaches the distance `w/2` from this link; a cluster without one contains all links in time over
   one point during `W` units of time.
-
-This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open Finset LGT.Clusters

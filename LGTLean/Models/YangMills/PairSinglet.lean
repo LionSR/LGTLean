@@ -9,13 +9,31 @@ import LGTLean.Models.YangMills.StaticRepresentation
 import LGTLean.Realization.FiniteFourier
 
 /-!
-# The singlet at the identity configuration
+# Gauge-invariant states of a pair of charges on a forest
 
-Gauge transformations act on a static pair by multiplication on the left
-and on the right, with the orientations of arXiv:1503.02312v2, lines
-1087–1093. At the identity configuration the two multipliers can be
-chosen to be inverses of each other. Schur's lemma then determines
-the colour tensor up to a scalar.
+*Setting.* For a compact group `G` with the defining representation `D` the states are the vectors
+of `(⨂_v MM v) ⊗ (⨂_e Space D)`: static matter at the vertices and representative functions on the
+links. Such a vector `ψ` has at a configuration `u : E → G` the value `value u ψ` in the matter
+space. The gauge-invariant vectors are `(system Λ matter).physical`, and `casimir T` is the electric
+energy `E²` of a link (`Models/YangMills/Defs.lean`).
+
+Here the matter consists of a charge at `x` in a representation `B` and its conjugate at `y ≠ x`
+(`staticPair`). A tensor of the two charges is a matrix `A` (`pairTensor`, `PairMatrix.lean`), and a
+gauge transformation `g` acts by `A ↦ B(g_x) A B(g_y)⁻¹`, with the orientations of
+arXiv:1503.02312v2, lines
+1087–1093. At the configuration `u = 1` the value of a gauge-invariant vector is unchanged by
+constant transformations, hence its matrix commutes with `B`, and by Schur's lemma it is a multiple
+of the identity if `B` is irreducible.
+
+If moreover the vector depends only on the links of a forest, its value at `u = 1` determines it
+(`ForestState.lean`). Hence, for irreducible `B`, a gauge-invariant vector that depends only on a
+forest containing a path from `x` to `y` is a multiple of the Wilson line along this path.
+
+## Main results
+
+* `LGT.YangMills.gauge_pairTensor`: the action of the gauge group on the matrix.
+* `LGT.YangMills.exists_value_one_staticPair`: the value at the identity.
+* `LGT.YangMills.eq_smul_of_staticPair`: uniqueness of the state on a forest.
 -/
 
 open Matrix ManyBody LGT.StaticColour LGT.RepFunctions
@@ -31,6 +49,8 @@ variable [Fintype n] [DecidableEq n] [Fintype V] {G : Type*} [Group G]
   {m : Type*} [Fintype m] [DecidableEq m] {B : G →* Matrix n n ℂ}
   {D : G →* Matrix m m ℂ}
 
+/-- A gauge transformation acts on the product `u ⊗ v` of colour vectors by `B(g_x)` on `u` and by
+the transposed inverse of `B(g_y)` on `v`. -/
 theorem gauge_pairVec (D : G →* Matrix m m ℂ) (B : G →* Matrix n n ℂ)
     (hxy : x ≠ y) (g : V → G) (u v : n → ℂ) :
     ((matterSystem (staticPair D B x y)).gauge g).val (pairVec x y u v) =
@@ -50,6 +70,8 @@ theorem gauge_pairVec (D : G →* Matrix m m ℂ) (B : G →* Matrix n n ℂ)
   rw [pairColour_of_ne hx hy]
   rfl
 
+/-- A gauge transformation acts on the coefficient matrix of the two charges by
+`A ↦ B(g_x) A B(g_y)⁻¹`. -/
 theorem gauge_pairTensor (D : G →* Matrix m m ℂ) (B : G →* Matrix n n ℂ)
     (hxy : x ≠ y) (g : V → G) (A : Matrix n n ℂ) :
     ((matterSystem (staticPair D B x y)).gauge g).val (pairTensor x y A) =
@@ -79,6 +101,8 @@ variable {E : Type*} [DecidableEq E] [Fintype E] {Λ : Lattice V E}
   {ψ φ : (⨂[ℂ] v, ((pairColour x y v).Index n → ℂ)) ⊗[ℂ] (⨂[ℂ] _ : E, Space D)}
   [(mulVecRepresentation B).IsIrreducible]
 
+/-- If `B` is irreducible, then the value of a gauge-invariant vector at the configuration `u = 1`
+is a multiple of the tensor with the identity matrix. -/
 theorem exists_value_one_staticPair (hxy : x ≠ y)
     (hψ : ψ ∈ (system Λ (staticPair D B x y)).physical) :
     ∃ c : ℂ, value (1 : E → G) ψ = c • pairTensor x y (1 : Matrix n n ℂ) := by
@@ -95,9 +119,10 @@ theorem exists_value_one_staticPair (hxy : x ≠ y)
   rw [← hA, ← hc, Matrix.scalar_apply, ← Matrix.smul_one_eq_diagonal]
   simp only [pairTensor, Matrix.smul_apply, Finset.smul_sum, smul_smul, smul_eq_mul]
 
-/-- Every physical pair state supported on the links of a forest is
-proportional to the Wilson line if these links contain a path joining
-the endpoints and the charge representation is irreducible. -/
+/-- **Uniqueness of the state on a forest.** Let `B` be irreducible and let `s` be a set of links
+that is a forest and contains a path `p` from `x` to `y`. Then a gauge-invariant vector that depends
+only on the links of `s` is a multiple of the vector `φ` whose values are those of the Wilson line
+along `p`. -/
 theorem eq_smul_of_staticPair (hxy : x ≠ y) {s : Finset E}
     (hf : (Λ.sublattice s id).IsForest) (hψ : ψ ∈ (system Λ (staticPair D B x y)).physical)
     (hs : DependsOnLinks s ψ) (p : Λ.Path x y) (hp : p.links ⊆ s)

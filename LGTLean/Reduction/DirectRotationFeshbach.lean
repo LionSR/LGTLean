@@ -30,8 +30,6 @@ level. Here the comparison is between operators, and the eigenvalues, with their
 follow from the unitary equivalence. The specialization to a Gauss-law penalty is
 `LGT.DirectRotationFeshbach.norm_effective_add_secondOrder_le`.
 
-The first two sections state no gauge theory and belong in QICLean, with `LGT.Feshbach`.
-
 Source: Bravyi, DiVincenzo and Loss, Ann. Phys. 326 (2011) 2793, arXiv:1105.0675,
 `longSWpaper_v5.tex`, `Heff` and `H1` (lines 981 and 1003). For the penalty, Zohar, Cirac and
 Reznik, arXiv:1503.02312, `eq:HG` (lines 1749–1760) and lines 1815–1834.

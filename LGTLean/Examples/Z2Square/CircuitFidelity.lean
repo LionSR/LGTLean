@@ -7,17 +7,34 @@ import LGTLean.Examples.Z2Square.LongRangeEntanglement
 import LGTLean.Examples.Z2Square.MacroscopicOrder
 
 /-!
-# Overlap of the toric code band with circuit outputs
+# The overlap of low states of the toric code with outputs of circuits
 
-A circuit of range `o(L)` has vanishing overlap with the entire band,
-uniformly on the two rectangles of fields. Here the range is the depth
-times the side of a gate square. The circuit has no auxiliary qubits.
+Consider the toric code in two fields on the `L × L` torus, in a rectangle of fields below the
+critical value, with four low states `ψ_i` (`LGT.Z2.IsLowStates`). Let `U` be a circuit of depth
+`D`, each layer being a product of commuting unitary gates on squares of side `s`
+(`LGT.Z2.IsCircuit`), and let `Ω` be a product state of the links. We prove: for every `δ > 0`
+there are `K` and `N` such that for `L ≥ N`, `K D s ≤ L`, every unit vector `χ` in the span of the
+`ψ_i`, and all such `U` and `Ω`
 
-The light cone argument of arXiv:quant-ph/0603121, lines 285–318, applies
-to a single local test. We apply `square_fidelity_bound` to all translates
-of a square whose side approaches the period from below. The order of the
-quantifiers on the square size is essential. For each desired overlap
-bound we use one fixed fraction of the period, then let the period grow.
+`|⟨U Ω, χ⟩|² ≤ δ`.
+
+So a circuit that reaches a fixed overlap with some low state must have `D s` of order `L`. The
+constants are the same for all fields of the rectangle, both signs included, and for the rectangle
+with the two fields exchanged. The circuit acts on the links only, without auxiliary qubits.
+
+By `LGT.Z2.square_fidelity_bound` the overlap is at most `1 - (r/L)² + 32ε` if the states are
+indistinguishable up to `ε` on squares of side `r + 2Ds`. Taking `r = (1 - 1/k) L` approximately,
+where the error is exponentially small (`LGT.Z2.HasSquareBand`), one obtains the bound `4/k` up to
+an exponentially small term. The argument with one local test is that of arXiv:quant-ph/0603121,
+lines 285–318.
+
+## Main definitions
+
+* `LGT.Z2.HasCircuitFidelityLE`: the bound for the overlap.
+
+## Main results
+
+* `LGT.Z2.HasSquareBand.circuit_fidelity`, `LGT.Z2.exists_linear_circuit_bound`.
 -/
 
 open Finset ManyBody Filter
@@ -57,9 +74,9 @@ private theorem area_bound {L r k : ℕ} [NeZero L] (hr : r ≤ L) (hd : k * (L 
     mul_le_mul_of_nonneg_left hf (Nat.cast_nonneg (α := ℝ) k),
     mul_nonneg (Nat.cast_nonneg (α := ℝ) k) (sq_nonneg ((L : ℝ) - r))]
 
-/-- A uniform fidelity bound at fixed volume. The bound applies to
-every superposition of the four low states, with the circuit and its
-product input chosen after the superposition. -/
+/-- On the `L × L` torus there are four orthonormal low states such that every unit vector `χ` of
+their span satisfies `|⟨U Ω, χ⟩|² ≤ δ` for every circuit `U` of depth `D` with gates of side `s`,
+`K D s ≤ L`, and every product state `Ω`. -/
 def HasCircuitFidelityLE (L : ℕ) [NeZero L] (κ b J h g : ℝ) (K : ℕ) (δ : ℝ) : Prop :=
   ∃ ψ : Fin 4 → StateSpace (ZMod L × ZMod L) ((ZMod L × ZMod L) × Bool),
     IsLowStates L κ b J h 1 g g ψ ∧
@@ -67,7 +84,9 @@ def HasCircuitFidelityLE (L : ℕ) [NeZero L] (κ b J h g : ℝ) (K : ℕ) (δ :
       ∀ s D : ℕ, K * (D * s) ≤ L → ∀ U Ω, IsCircuit s D U → IsProductState Ω →
         ‖stateInner L (U Ω) χ‖ ^ 2 ≤ δ
 
-/-- At scale `k` the squared overlap is bounded by `4/k` plus an exponentially small error. -/
+/-- Let four low states be indistinguishable on macroscopic squares (`HasSquareBand`), let `k ≥ 2`
+and `8k ≤ L`, and let `L` be at least `size k`. If `4/k + 128 e^{-c_k L} ≤ δ`, then the squared
+overlap is at most `δ` for all circuits with `8k D s ≤ L`. -/
 theorem HasSquareBand.circuit_fidelity {L : ℕ} [NeZero L] {κ b J h g : ℝ}
     {c : ℕ → ℝ} {size : ℕ → ℕ} (H : HasSquareBand L κ b J h g c size 0)
     {k : ℕ} (hk : 2 ≤ k) (hsize : size k ≤ L) (hL : 8 * k ≤ L) {δ : ℝ}
@@ -88,9 +107,11 @@ theorem HasSquareBand.circuit_fidelity {L : ℕ} [NeZero L] {κ b J h g : ℝ}
   apply le_of_mul_le_mul_left _ hp
   exact ha.trans (by linarith only [hδ])
 
-/-- Linear range is necessary for any prescribed positive squared overlap.
-The same constants work throughout both rectangles of fields, including
-the axes. The threshold for the volume may depend on the target overlap. -/
+/-- Let `l` be the critical value of the `ℤ₂` gauge theory and `0 < a < l |β|`, `J > 0`. There are
+`h₀, g > 0` such that for every `δ > 0` there are `K` and `N` with the following property: for all
+`L ≥ N` and `|κ| ≤ a`, `|h| ≤ h₀` the squared overlap of every low state with the output of a
+circuit with `K D s ≤ L` on a product state is at most `δ`, at the couplings `(κ, 2|β|, J, h)` and
+at `(h, J, 2|β|, κ)`. -/
 theorem exists_linear_circuit_bound : ∃ l : ℝ, 0 < l ∧ ∀ {a β : ℝ}, 0 < a → β < 0 →
     (HasTopologicalOrder a (2 * |β|) ↔ a < l * |β|) ∧
       (a < l * |β| → ∀ J : ℝ, 0 < J → ∃ h₀ > 0, ∃ g > 0,

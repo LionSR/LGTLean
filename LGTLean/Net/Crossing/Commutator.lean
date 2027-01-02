@@ -6,17 +6,26 @@ Authors: LGTLean contributors
 import LGTLean.Net.Crossing.Tests
 
 /-!
-# Relative control of commutators with the earlier tests
+# The commutator of a unitary with a product of projections
 
-When moving a symmetry past a product, order the tests so that the
-smallest commutator occurs on the right. Bound that term immediately.
-In the other term keep this test on the input. Each later commutator
-then acts on an input which has already passed some of the tests.
+Let `P i` be pairwise commuting orthogonal projections, `P_I` their product over a finite set `I`,
+and `R`, `U` matrices. Suppose that in each nonempty `J ⊆ I` there is a `j` with
+`‖[P j, U]‖ ≤ 4^(-|J|) / 64` (`ManyBody.Crossing.Tests.Decays`), and that, in Hilbert–Schmidt
+norm,
 
-This gives a multiplicative estimate even though the individual
-commutators are measured in absolute operator norm.
+    hs (P_S R) ≤ σ ^ |S| hs R    for all S ⊆ I,    σ = 127/128.
 
-This belongs with the finite-dimensional subspace tools in QICLean.
+Then `hs ([P_I, U] R) ≤ σ ^ |I| hs R / 64`. The commutators `[P j, U]` are bounded in operator
+norm, without reference to `R`, but the result is small relative to the bound on `P_I R`.
+
+The proof removes the projections from `I` one at a time, starting with one of smallest
+commutator. Its commutator is estimated immediately; in the other term it remains next to `R`, so
+that the next commutators act on a product `P_S R` with `S` growing. The errors are
+`4^(-k) σ^(-k) ≤ 2^(-k)` relative to the claimed bound and are summed.
+
+## Main results
+
+* `ManyBody.Crossing.Tests.Decays.drift_le`.
 -/
 
 open Matrix Finset
@@ -84,7 +93,8 @@ private theorem drift_aux (h : p.Decays U I)
     rw [h2]
     exact drift_budget _ _ (hs_nonneg _)
 
-/-- Commutator bound at the scale of the inductive norm estimate. -/
+/-- If `p.Decays U I` and `hs (P_S R) ≤ σ ^ |S| hs R` for all `S ⊆ I`, with `σ = 127/128`, then
+`hs ([P_I, U] R) ≤ σ ^ |I| hs R / 64`. -/
 theorem Decays.drift_le (h : p.Decays U I)
     (hprev : ∀ S ⊆ I, hs (p.joint S * R) ≤ survival ^ S.card * hs R) :
     drift (p.joint I) U R ≤ survival ^ I.card * hs R / 64 := by

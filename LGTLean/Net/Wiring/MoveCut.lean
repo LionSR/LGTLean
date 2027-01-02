@@ -6,13 +6,23 @@ Authors: LGTLean contributors
 import QICLean.ManyBody.Sites.CutMatrix
 
 /-!
-# Move a bipartition across a set of wires
+# The Schmidt rank under a change of the cut
 
-A wire moved to the opposite side of a cut costs at most its dimension
-in Schmidt rank. Factor the old coefficient matrix through a minimal
-index set and add the wire value to this index.
+Let `u` be a vector on the configurations of a finite set of sites `V` with local dimensions
+`|X v|`. For a region `D` let `cutRank D u` be the rank of the matrix `u(x_D, x_D')` with rows the
+configurations of `D` and columns those of the complement. Adding a site `v` to `D`, or removing
+it, multiplies the rank by at most `|X v|`. If two regions `D`, `E` agree outside a set `U` of
+sites of dimension at most `q`, then
 
-The circuit estimates belong in QICLean with the cut-rank interface.
+    cutRank E u ≤ q ^ |U| · cutRank D u.
+
+To add a site, write `u(x_D, x_D') = ∑ i, A(x_D, i) B(i, x_D')` with as many terms as the rank,
+and include the value at `v` in the summation index.
+
+## Main results
+
+* `QuantumCircuit.Wiring.rank_insert`, `QuantumCircuit.Wiring.rank_erase`: one site.
+* `QuantumCircuit.Wiring.rank_move`: a set of sites.
 -/
 
 open Matrix Finset ManyBody
@@ -24,6 +34,7 @@ namespace QuantumCircuit.Wiring
 variable {V : Type*} [Finite V] [DecidableEq V] {X : V → Type*}
   [∀ v, Fintype (X v)] {D E U : Finset V} {q : ℕ}
 
+/-- Adding the site `v` to the region multiplies the cut rank by at most the dimension of `v`. -/
 theorem rank_insert (D : Finset V) (u : Config X → ℂ) (v : V) :
     cutRank (insert v D) u ≤ Fintype.card (X v) * cutRank D u := by
   classical
@@ -67,6 +78,8 @@ theorem rank_insert (D : Finset V) (u : Config X → ℂ) (v : V) :
   exact (rank_mul_le_right _ _).trans ((rank_le_card_height B').trans_eq
     (by rw [Fintype.card_prod, Fintype.card_fin]))
 
+/-- Removing the site `v` from the region multiplies the cut rank by at most the dimension of
+`v`. -/
 theorem rank_erase (D : Finset V) (u : Config X → ℂ) (v : V) :
     cutRank (D.erase v) u ≤ Fintype.card (X v) * cutRank D u := by
   let := Fintype.ofFinite V
@@ -74,7 +87,8 @@ theorem rank_erase (D : Finset V) (u : Config X → ℂ) (v : V) :
   rw [← cutRank_compl, h, ← cutRank_compl (D := D) u]
   exact rank_insert ..
 
-/-- Only changed sites need obey the dimension bound. -/
+/-- If `D` and `E` contain the same sites outside `U`, and each site of `U` has dimension at most
+`q`, then `cutRank E u ≤ q ^ |U| · cutRank D u`. The dimensions of the other sites do not matter. -/
 theorem rank_move (u : Config X → ℂ) (h : ∀ v ∉ U, v ∈ D ↔ v ∈ E)
     (hq : ∀ v ∈ U, Fintype.card (X v) ≤ q) :
     cutRank E u ≤ q ^ U.card * cutRank D u := by

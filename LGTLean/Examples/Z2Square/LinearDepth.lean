@@ -7,13 +7,30 @@ import LGTLean.Examples.AbelianFlow.DepthCutoff
 import LGTLean.Examples.Z2Square.LightCone
 
 /-!
-# Linear preparation depth at arbitrary fixed fidelity
+# The depth needed to prepare low states of the toric code with a given overlap
 
-This strengthens `exists_lowStates_not_circuit` of `LongRangeEntanglement`. We use
-the same commuting-layer circuits, product inputs and low states. A finite-size estimate
-on the squared overlap decays almost exponentially for bounded depth. For every fixed
-positive target fidelity the gate side times the depth must grow at least linearly in
-`L`, uniformly over the signed two-field rectangle and the superposition in the band.
+Consider the toric code in two fields on the `L × L` torus, and four low states whose span
+satisfies the estimates `LGT.AbelianFields.HasUniformCodeBounds` with constants `g`, `M`. Let `U`
+be a circuit of depth `D` with layers of commuting gates on squares of side `s`, `Ω` a product
+state of the links, and `χ` a unit vector in the span. For `L ≥ 2` we prove
+
+`|⟨U Ω, χ⟩|² ≤ 4 exp (-L / (80 (4 D s + q(L))))`,
+
+where `q(L) = depthOffset (g/4) M L` is of order `(log L)²`. For bounded `D s` the overlap is
+therefore almost exponentially small in `L`. If the squared overlap is at least `ε`, then
+`L ≤ 80 log (4/ε) (4 D s + q(L))`, so that `D s` is at least a fixed fraction of `L` for large
+`L`. The fraction `depthFraction ε = 1 / (16 (1 + |80 log (4/ε)|))` depends on `ε` only.
+
+The bound of the depth holds uniformly in a rectangle of fields below the critical value of the `ℤ₂`
+gauge theory, for both signs of the fields.
+
+## Main definitions
+
+* `LGT.Z2.depthFraction`: the fraction of `L`.
+
+## Main results
+
+* `LGT.Z2.Spreads.fidelity`, `LGT.Z2.IsCircuit.depth_bound`, `LGT.Z2.exists_linearDepth`.
 -/
 
 open Matrix ManyBody.SpectralFlow SpectralFilter
@@ -34,6 +51,8 @@ local notation "𝒞" => (ZMod L × ZMod L) × Bool → ℤˣ
 
 variable {s D R : ℕ} {ε : ℝ}
 
+/-- The wave function of a vector in the span of the four states lies in the subspace `linkCode ψ`
+of `ℓ²`. -/
 theorem mem_linkCode {ψ : Fin 4 → 𝓗} {χ : 𝓗}
     (hχ : χ ∈ Submodule.span ℂ (Set.range ψ)) : WithLp.toLp 2 (linkFun χ) ∈ linkCode ψ := by
   let F := (linkEquiv L).trans (WithLp.linearEquiv 2 ℂ (𝒞 → ℂ)).symm
@@ -47,6 +66,7 @@ theorem link_norm {χ : 𝓗} (hχ : ∑ u, ‖linkFun χ u‖ ^ 2 = 1) :
   rw [EuclideanSpace.norm_sq_eq, one_pow]
   exact hχ
 
+/-- The image of a product state under a unitary operator with `Spreads` has norm one. -/
 theorem output_norm {U : 𝓗 ≃ₗ[ℂ] 𝓗} (hU : Spreads U R) {Ω : 𝓗}
     (hΩ : IsProductState Ω) :
     ‖(WithLp.toLp 2 (linkFun (U Ω)) : EuclideanSpace ℂ 𝒞)‖ = 1 := by
@@ -54,7 +74,9 @@ theorem output_norm {U : 𝓗 ≃ₗ[ℂ] 𝓗} (hU : Spreads U R) {Ω : 𝓗}
   simp only [stateInner_eq_inner, inner_self_eq_norm_sq_to_K, hΩ.norm] at he
   exact (sq_eq_sq₀ (norm_nonneg _) zero_le_one).1 (by exact_mod_cast he)
 
-/-- **Finite-volume fidelity obstruction for every bounded light cone.** -/
+/-- Let the span of four states satisfy the estimates `HasUniformCodeBounds` with `g`, `M`, and let
+the unitary `U` enlarge squares by at most `R`. Then for `L ≥ 2`, every product state `Ω` and every
+unit vector `χ` of the span, `|⟨U Ω, χ⟩|² ≤ 4 exp (-L / (80 (4R + depthOffset (g/4) M L)))`. -/
 theorem Spreads.fidelity {ψ : Fin 4 → 𝓗} (hc : HasUniformCodeBounds (linkCode ψ) g M)
     (hL : 2 ≤ L) {U : 𝓗 ≃ₗ[ℂ] 𝓗} (hU : Spreads U R) {Ω : 𝓗} (hΩ : IsProductState Ω)
     {χ : 𝓗} (hχ : χ ∈ Submodule.span ℂ (Set.range ψ)) (hn : ∑ u, ‖linkFun χ u‖ ^ 2 = 1) :
@@ -66,7 +88,10 @@ theorem Spreads.fidelity {ψ : Fin 4 → 𝓗} (hc : HasUniformCodeBounds (linkC
   norm_num [show Fintype.card ℤˣ = 2 from rfl] at h1
   exact h1
 
-/-- **Necessary depth at any target fidelity** for the original circuit definition. -/
+/-- Let the span of four states satisfy the estimates `HasUniformCodeBounds` with `g`, `M`, and let
+`L ≥ 2`. If a circuit of depth `D` with gates of side `s` maps a product state to a state whose
+squared overlap with some unit vector of the span is at least `ε > 0`, then
+`L ≤ 80 log (4/ε) (4 D s + depthOffset (g/4) M L)`. -/
 theorem IsCircuit.depth_bound {ψ : Fin 4 → 𝓗} (hc : HasUniformCodeBounds (linkCode ψ) g M)
     (hL : 2 ≤ L) {U : 𝓗 ≃ₗ[ℂ] 𝓗} (hU : IsCircuit s D U) {Ω : 𝓗} (hΩ : IsProductState Ω)
     {χ : 𝓗} (hχ : χ ∈ Submodule.span ℂ (Set.range ψ)) (hn : ∑ u, ‖linkFun χ u‖ ^ 2 = 1)
@@ -79,13 +104,16 @@ theorem IsCircuit.depth_bound {ψ : Fin 4 → 𝓗} (hc : HasUniformCodeBounds (
   norm_num [show Fintype.card ℤˣ = 2 from rfl] at h1
   exact h1
 
-/-- A fixed fraction of the side, independent of the first and second fields. -/
+/-- The number `1 / (16 (1 + |80 log (4/ε)|))`, the fraction of the side `L` that bounds `D s`
+from below at the squared overlap `ε`. -/
 def depthFraction (ε : ℝ) : ℝ := 1 / (16 * (1 + |80 * Real.log (4 / ε)|))
 
 theorem depthFraction_pos (ε : ℝ) : 0 < depthFraction ε := by
   unfold depthFraction
   positivity
 
+/-- For `g > 0`, `M ≥ 0` and all large `L`, every `d` with `0 ≤ d ≤ depthFraction ε · L` satisfies
+`80 log (4/ε) (4d + depthOffset (g/4) M L) < L`. -/
 theorem depth_cutoff (hg : 0 < g) (hM : 0 ≤ M) (ε : ℝ) :
     ∃ L₀ : ℕ, ∀ L : ℕ, L₀ ≤ L → ∀ d : ℝ, 0 ≤ d → d ≤ depthFraction ε * L →
       80 * Real.log (4 / ε) * (4 * d + depthOffset (g / 4) M L) < L := by
@@ -96,9 +124,11 @@ theorem depth_cutoff (hg : 0 < g) (hM : 0 ≤ M) (ε : ℝ) :
   obtain ⟨L₀, h0⟩ := exists_depth_cutoff (by positivity : 0 < g / 4) hM h
   exact ⟨L₀, fun L hL d hd hd' ↦ h0 L hL _ (by positivity) (by linarith)⟩
 
-/-- **Linear depth at fixed fidelity.** For all large enough sizes, all circuits below
-the stated fraction have squared overlap strictly below `ε` with every normalized vector
-in the low band. The size cutoff is independent of both fields, depth and gate side. -/
+/-- Let `l` be the critical value of the `ℤ₂` gauge theory and `κ₀ < l b / 2`, `b, J > 0`. There
+is a rectangle `|κ| ≤ κ₀`, `|h| ≤ h₀` of fields such that for every `ε > 0`, all `L` larger than a
+number that depends on `ε` but not on the fields, and all fields of the rectangle there are four
+low states with the following property: a circuit with `D s ≤ depthFraction ε · L`, applied to a
+product state, has squared overlap less than `ε` with every unit vector of their span. -/
 theorem exists_linearDepth : ∃ l : ℝ, 0 < l ∧
     (∀ {κ b : ℝ}, 0 < κ → 0 < b → (HasTopologicalOrder κ b ↔ κ < l * b / 2)) ∧
     ∀ {b J κ₀ : ℝ}, 0 < b → 0 < J → κ₀ < l * b / 2 →

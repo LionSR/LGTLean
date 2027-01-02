@@ -26,9 +26,6 @@ uniformly in the time step.
 *Proof.* `h` plus the number of the open bonds in `D` is increasing, and so is this number minus
 `h`. For one bond: given all others, `e` is open with the probability `a_e/(1 + a_e)` if its ends
 are joined by the others, and with the probability `a_e/(q + a_e)` if not.
-
-This file mentions no gauge theory. It moves to QICLean together with
-`LGTLean/Net/RandomCluster.lean`.
 -/
 
 open Finset LGT.Clusters LGT.DecisionTree LGT.RandomCluster

@@ -8,12 +8,26 @@ import LGTLean.Models.SU3Vertex.CasimirMultiplicity
 import LGTLean.Models.SU3Vertex.SwapSpecies
 
 /-!
-# Exact nine-diagonal structure of the seventh Casimir
+# The seventh Casimir operator has nine diagonals in the naive kets
 
-In the original nonorthogonal ket basis, the fourth diagonals on both sides
-are everywhere nonzero, and everything farther away vanishes. To treat the
-two extremes with a single filtration we exchange the two species. The order
-of annihilation after the exchange is immaterial for the leading term.
+## Setting
+
+Let `C_T = (T_A T_B)† T_A T_B` be the seventh Casimir operator (`seventhCasimir`) of a trivalent
+`SU(3)` vertex. The chain of naive kets `k_i` (`chainKet`), `0 ≤ i ≤ N = min(d, e, f)`, has
+`a + i, b + i, c + i` quanta on the links `01, 12, 20`, `d - i, e - i, f - i` on `10, 21, 02`, and
+`t` factors `T_A†` or `T_B†`. Let `C_T k_i = Σ_l g_l k_l` be an expansion in the kets of the chain.
+
+## Main results
+
+* `LGT.SU3Vertex.casimir_column_right`: `g_l = 0` for `l > i + 4`, and `g_{i+4} ≠ 0`.
+* `LGT.SU3Vertex.casimir_column_left`: `g_l = 0` for `l < i - 4`, and `g_{i-4} ≠ 0`.
+
+The coefficients outside the chain are not considered, so the statement on `g_{i±4}` applies when
+this index belongs to the chain. For the first statement, count the quanta on the links
+`10, 21, 02`: each ket of the chain has three less than the one before, each of `T_A` and `T_B`
+lowers this number by at most six, and the coefficient of the lowest term is not zero. The second
+is obtained from it by the exchange of the bosons `A` and `B`, which reverses the order of the
+kets.
 -/
 
 open MvPolynomial
@@ -26,6 +40,8 @@ namespace LGT.SU3Vertex
 variable {s : Bool} {t a b c d e f : ℕ}
   {i : Fin (chainLength d e f + 1)} {g : Fin (chainLength d e f + 1) → ℂ}
 
+/-- If `C_T k_i = Σ_l g_l k_l`, then `g_l = 0` for `l > i + 4`, and `g_{i+4} ≠ 0` if
+`i + 4 ≤ N`. -/
 theorem casimir_column_right
     (hg : seventhCasimir (chainKet s t a b c d e f i) =
       ∑ l, g l • chainKet s t a b c d e f l) (l : Fin (chainLength d e f + 1)) :
@@ -58,6 +74,7 @@ theorem casimir_column_right
       exact HasReverseTerm.coeff_ne_zero hx hinj k he
   · omega
 
+/-- If `C_T k_i = Σ_l g_l k_l`, then `g_l = 0` for `l < i - 4`, and `g_{i-4} ≠ 0` if `i ≥ 4`. -/
 theorem casimir_column_left
     (hg : seventhCasimir (chainKet s t a b c d e f i) =
       ∑ l, g l • chainKet s t a b c d e f l) (l : Fin (chainLength d e f + 1)) :

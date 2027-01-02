@@ -27,8 +27,6 @@ all sites the ground space is the line of `√W` (`HasHeatBathGap.groundSpace_un
 
 On a finite alphabet with uniform reference law the real Poincaré inequality is equivalent
 to this complex matrix gap with reciprocal constant (`Weight.poincare_iff_hasHeatBathGap`).
-
-This file mentions no gauge theory and belongs in QICLean.
 -/
 
 open Finset Matrix

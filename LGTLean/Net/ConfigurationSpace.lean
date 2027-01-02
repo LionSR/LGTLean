@@ -26,8 +26,6 @@ An injective map `j : A → B` gives an isometry `ℓ²(A) → ℓ²(B)`, `|a⟩
 (`ManyBody.embedL2`). For a finite set `A` the matrix of an operator `O` on `ℓ²(B)` between the
 vectors `|j a⟩` is `ManyBody.compressMatrix`; its norm is at most that of `O`.
 
-This file mentions no gauge theory and belongs in QICLean.
-
 ## Main definitions
 
 * `ManyBody.embedL2` — the isometry of an injective map.

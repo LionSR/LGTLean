@@ -18,8 +18,6 @@ energies with one of them and the interaction
 if every configuration in `c` has the energy `Z`
 (`LGT.PatternGap.IsStar.expectation_pair`). The first term is the second order squared, the second
 one the gain of the two couplings together.
-
-The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open ManyBody LGT.FluxTail LGT.ProductVacuum
