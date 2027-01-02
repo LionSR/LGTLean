@@ -29,6 +29,10 @@ site in a slab, so the cells are the points of the torus `SpaceTime.Vertex d M N
   a free boundary, is at most `C e^{-c n}` for all `n`. By `LGT.RandomCluster.boxMean_le_given`
   the free boundary is the worst one, so the bound holds whatever is outside of the box.
 
+* `LGT.SpaceTime.farProb_anti_odds`: bad chains in a free box are less probable for larger odds.
+* `LGT.SpaceTime.BadDecaysWith`: the decay with the constants `C`, `c` and `R`;
+  `LGT.SpaceTime.BadDecaysWith.mono`: it holds also for a larger coupling in space and a smaller one
+  in time, with the same constants.
 * `LGT.SpaceTime.BadDecays.mono`, `LGT.SpaceTime.BadDecays.mono_sites`: this holds with more open
   bonds, that is at larger `t`, and at smaller `β` alone.
 
@@ -319,6 +323,50 @@ theorem BadDecays.mono_sites {G : Type*} [CommGroup G] [Finite G] {q α β β' t
   rw [mean_not (LGT.RandomCluster.weight_pos ha), mean_not (LGT.RandomCluster.weight_pos ha')] at h1
   simp only [badProb, farProb, freeBox]
   linarith
+
+/-! ### Given constants -/
+
+/-- **Bad chains are less probable for larger odds.** -/
+theorem farProb_anti_odds {G : Type*} [CommGroup G] [Finite G] {a a' : Bond d M (N * r) → ℝ}
+    (ha : ∀ e, 0 < a e) (h : ∀ e, a e ≤ a' e) (n : ℕ)
+    (x : Vertex d M N) :
+    farProb (cellBlock r) (IsBadCell r) CellAdj cellDist (fun e ↦ constOn G (ends e))
+        (constOn G ∅) a' n x ≤
+      farProb (cellBlock r) (IsBadCell r) CellAdj cellDist (fun e ↦ constOn G (ends e))
+        (constOn G ∅) a n x := by
+  classical
+  have ha' : ∀ e, 0 < a' e := fun e ↦ (ha e).trans_le (h e)
+  have h1 := LGT.RandomCluster.mean_mono_odds (K := boxSub (fun e ↦ constOn G (ends e))
+    (ball (cellBlock r) cellDist x (2 * n))) (D := constOn G ∅) ha h
+    (monotone_not_farBad (Adj := CellAdj) (ρ := cellDist) (isSystem_cells d M N r).bad_anti x n)
+  beta_reduce at h1
+  rw [mean_not (LGT.RandomCluster.weight_pos ha),
+    mean_not (LGT.RandomCluster.weight_pos ha')] at h1
+  simp only [farProb, freeBox]
+  linarith
+
+/-- **Bad chains decay with the constants `C`, `c` and `R`** at the couplings `α` in space and `β`
+in time. -/
+def BadDecaysWith (G : Type*) [CommGroup G] [Finite G] (d : ℕ) (q α β C c : ℝ) (R : ℕ) : Prop :=
+  ∀ᶠ m : ℕ in atTop, ∀ (M N : ℕ) [NeZero M] [NeZero N], R ≤ M → R ≤ N →
+    ∀ (n : ℕ) (x : Vertex d M N), farProb (cellBlock (m + 1)) (IsBadCell (m + 1)) CellAdj cellDist
+      (fun e ↦ constOn G (ends e)) (constOn G ∅) (odds q α β ((m : ℝ) + 1)) n x ≤
+        C * Real.exp (-(c * n))
+
+theorem BadDecays.exists_with {G : Type*} [CommGroup G] [Finite G] {d : ℕ} {q α β t : ℝ}
+    (H : BadDecays G d q α β t) : ∃ C c : ℝ, 0 < c ∧ ∃ R : ℕ,
+      BadDecaysWith G d q (α * Real.exp t) (β * Real.exp (-t)) C c R := H
+
+theorem BadDecaysWith.mono {G : Type*} [CommGroup G] [Finite G] {d : ℕ} {q α α' β β' C c : ℝ}
+    {R : ℕ} (hq : 0 < q) (hα : 0 < α) (h : α ≤ α') (hβ' : 0 < β') (h' : β' ≤ β)
+    (H : BadDecaysWith G d q α β C c R) : BadDecaysWith G d q α' β' C c R := by
+  refine Eventually.mono H fun m hm M N _ _ hM hN n x ↦ le_trans ?_ (hm M N hM hN n x)
+  have hτ : (0 : ℝ) < (m : ℝ) + 1 := by positivity
+  refine farProb_anti_odds (odds_pos hq hα (hβ'.trans_le h') hτ) (fun e ↦ ?_) n x
+  unfold odds
+  split_ifs
+  · exact div_le_div_of_nonneg_left (by positivity) hβ' h'
+  · exact div_le_div_of_nonneg_right h hτ.le
 
 end LGT.SpaceTime
 

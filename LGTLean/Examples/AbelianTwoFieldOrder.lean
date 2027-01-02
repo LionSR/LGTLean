@@ -118,19 +118,24 @@ theorem openProb_mem_Icc {L : ℕ} [NeZero L] {a b J s : ℝ} (ha : 0 < a) (hb :
   rw [h2] at h1
   exact h1
 
-/-- **The mean of `P'_e` depends little on the length of the time**, uniformly in `0 < a ≤ a'` and
-`0 ≤ s ≤ h₀`. -/
-theorem exists_unitStability {a' b J κ : ℝ}
-    (H : SpaceTime.HasDecay (AbelianPotts.Dual G) 2 a' b κ) (ha' : 0 < a') (hb : 0 < b)
-    (hJ : 0 < J) (hκ : 0 < κ) : ∃ h₀ C c : ℝ, 0 < h₀ ∧ 0 ≤ C ∧ 0 < c ∧ ∃ L₀ : ℕ,
-      ∀ (L : ℕ) [NeZero L], L₀ ≤ L → ∀ a ∈ Set.Ioc 0 a', ∀ s ∈ Set.Icc 0 h₀, ∀ k : ℕ, 1 ≤ k →
-        ∀ e : TorusLink L L, |unitMean G L a b J (k * L) s e - unitMean G L a b J L s e| ≤
-          C * Real.exp (-(c * L)) := by
-  obtain ⟨h₀, C, θ, hh₀, hC, hθ, hbox⟩ := exists_cellDecay (B := Additive G) ha'.le hb hJ hκ
-  have hfreq := CubicCells.frequently_torusDecay (B := Additive G) H
+/-- **The mean of `P'_e` depends little on the length of the time**, if the influence of the surface
+of a box decays, for infinitely many numbers of time steps. `A` is a set of couplings `a`. -/
+theorem unitStability_of_box {A : Set ℝ} (hA : ∀ a ∈ A, 0 < a) {b J h₀ C θ : ℝ} (hb : 0 < b)
+    (hJ : 0 < J) (hh₀ : 0 < h₀) (hC : 0 ≤ C) (hθ : 0 < θ) {P : ℕ → Prop}
+    (hfreq : ∃ᶠ m : ℕ in atTop, P m) (hbox : ∀ m, P m → ∀ a ∈ A, ∀ s ∈ Set.Icc 0 h₀,
+      ∀ (n : Fin 3 → ℕ) (i : CubicCells.BoxPlaq n ⊕ CubicCells.BoxLink n),
+        FactorClusters.openProb (CubicCells.groupFactor n (Additive G))
+            (fixedProb n (Nat.card (Additive G)) a b J s (m + 1)) i -
+          FactorClusters.openProb (CubicCells.groupFactor n (Additive G))
+            (cellProb n (Nat.card (Additive G)) a b J s (m + 1)) i ≤
+        C * weight n (Nat.card (Additive G)) a b J s (m + 1) i *
+          Real.exp (-(θ * CubicCells.depth 2 (m + 1) (CubicCells.cellCorner i)))) :
+    ∃ C c : ℝ, 0 ≤ C ∧ 0 < c ∧ ∃ L₀ : ℕ, ∀ (L : ℕ) [NeZero L], L₀ ≤ L → ∀ a ∈ A,
+      ∀ s ∈ Set.Icc 0 h₀, ∀ k : ℕ, 1 ≤ k → ∀ e : TorusLink L L,
+        |unitMean G L a b J (k * L) s e - unitMean G L a b J L s e| ≤ C * Real.exp (-(c * L)) := by
   set q : ℝ := (Nat.card (Additive G) : ℝ) with hq
   have hq1 : 1 ≤ q := Nat.one_le_cast.2 Nat.card_pos
-  refine ⟨h₀, C * q ^ 2 * Real.exp θ, θ / 2, hh₀, by positivity, by positivity, 4,
+  refine ⟨C * q ^ 2 * Real.exp θ, θ / 2, by positivity, by positivity, 4,
     fun L _ hL a ha s hs k hk e ↦ ?_⟩
   -- the case of a positive second field
   suffices key : ∀ s ∈ Set.Ioc 0 h₀, |unitMean G L a b J (k * L) s e - unitMean G L a b J L s e| ≤
@@ -149,14 +154,14 @@ theorem exists_unitStability {a' b J κ : ℝ}
   have hRL : 2 * R + 1 ≤ L := by omega
   have hLR : L ≤ 2 * R + 2 := by omega
   have hkL : L ≤ k * L := Nat.le_mul_of_pos_left L hk
-  have hlim := ((tendsto_openProb (G := G) (L := L) ha.1 hb hJ hs.1 (T := k * L)
+  have hlim := ((tendsto_openProb (G := G) (L := L) (hA a ha) hb hJ hs.1 (T := k * L)
     (Nat.mul_pos hk (by omega)) e).sub
-      (tendsto_openProb (G := G) (L := L) ha.1 hb hJ hs.1 (T := L) (by omega) e)).abs
+      (tendsto_openProb (G := G) (L := L) (hA a ha) hb hJ hs.1 (T := L) (by omega) e)).abs
   push_cast at hlim
   refine le_of_tendsto_of_frequently hlim (hfreq.mono fun m hm ↦ ?_)
-  have h1 := openProb_mem_Icc (G := G) ha.1 hb hJ hs.1.le m hR0 hRL (hRL.trans hkL) e
-  have h2 := openProb_mem_Icc (G := G) ha.1 hb hJ hs.1.le m hR0 hRL hRL e
-  have h3 := hbox (m + 1) m.succ_pos hm a ha.1 ha.2 s ⟨hs.1.le, hs.2⟩ (boxSides R m)
+  have h1 := openProb_mem_Icc (G := G) (hA a ha) hb hJ hs.1.le m hR0 hRL (hRL.trans hkL) e
+  have h2 := openProb_mem_Icc (G := G) (hA a ha) hb hJ hs.1.le m hR0 hRL hRL e
+  have h3 := hbox m hm a ha s ⟨hs.1.le, hs.2⟩ (boxSides R m)
     (.inr (centerLink hR0 m e.2))
   -- the weight of the link in the middle
   have hnb : ¬CubicCells.IsBoundaryCell (.inr (centerLink hR0 m e.2) :
@@ -202,6 +207,20 @@ theorem exists_unitStability {a' b J κ : ℝ}
   obtain ⟨h10, h11⟩ := h2
   constructor <;> linarith
 
+/-- **The mean of `P'_e` depends little on the length of the time**, uniformly in `0 < a ≤ a'` and
+`0 ≤ s ≤ h₀`. -/
+theorem exists_unitStability {a' b J κ : ℝ}
+    (H : SpaceTime.HasDecay (AbelianPotts.Dual G) 2 a' b κ) (ha' : 0 < a') (hb : 0 < b)
+    (hJ : 0 < J) (hκ : 0 < κ) : ∃ h₀ C c : ℝ, 0 < h₀ ∧ 0 ≤ C ∧ 0 < c ∧ ∃ L₀ : ℕ,
+      ∀ (L : ℕ) [NeZero L], L₀ ≤ L → ∀ a ∈ Set.Ioc 0 a', ∀ s ∈ Set.Icc 0 h₀, ∀ k : ℕ, 1 ≤ k →
+        ∀ e : TorusLink L L, |unitMean G L a b J (k * L) s e - unitMean G L a b J L s e| ≤
+          C * Real.exp (-(c * L)) := by
+  obtain ⟨h₀, C, θ, hh₀, hC, hθ, hbox⟩ := exists_cellDecay (B := Additive G) ha'.le hb hJ hκ
+  obtain ⟨C', c, hC', hc, L₀, h⟩ := unitStability_of_box (G := G) (A := Set.Ioc 0 a')
+    (fun a ha ↦ ha.1) hb hJ hh₀ hC hθ (CubicCells.frequently_torusDecay (B := Additive G) H)
+      fun m hm a ha ↦ hbox (m + 1) m.succ_pos hm a ha.1 ha.2
+  exact ⟨h₀, C', c, hh₀, hC', hc, L₀, h⟩
+
 /-! ### The levels of the matrix -/
 
 theorem perturbedMean_eq {L : ℕ} [NeZero L] (a b J u s : ℝ) :
@@ -210,30 +229,33 @@ theorem perturbedMean_eq {L : ℕ} [NeZero L] (a b J u s : ℝ) :
   simp only [TraceSpectrum.perturbedMean, unitMean, fieldMatrix]
   rw [← sum_div, Matrix.sum_mul, trace_sum]
 
-/-- **The `q²` levels of the matrix**, with the same constants for `0 < a ≤ a'` and
-`0 ≤ h ≤ h₀`. -/
-theorem exists_matrixLevels {a' b J κ : ℝ}
-    (H : SpaceTime.HasDecay (AbelianPotts.Dual G) 2 a' b κ) (ha' : 0 < a') (hb : 0 < b)
-    (hJ : 0 < J) (hκ : 0 < κ) : ∃ h₀ c : ℝ, 0 < h₀ ∧ 0 < c ∧ ∃ L₀ : ℕ, ∀ (L : ℕ) [NeZero L],
-      L₀ ≤ L → ∀ a ∈ Set.Ioc 0 a', ∀ h ∈ Set.Icc 0 h₀,
-        ∃ (x₀ : ℝ) (S : Finset (TorusLink L L → G)), S.card = Fintype.card G ^ 2 ∧
+/-- **The levels of the matrix from the traces without the second field.** `A` is a set of couplings
+`a`, and for `h = 0` the traces at three times are those of `N` levels. -/
+theorem matrixLevels_of_traces {A : Set ℝ} {N₀ : ℕ} (hN₀ : 1 ≤ N₀) {b J h₀ A₁ C₂ c₁ c₂ : ℝ}
+    (hh₀ : 0 < h₀) (hA₁ : 0 ≤ A₁) (hC₂ : 0 ≤ C₂) (hc₁ : 0 < c₁) (hc₂ : 0 < c₂) {L₁ L₂ : ℕ}
+    (hest : ∀ (L : ℕ) [NeZero L], L₁ ≤ L → ∀ a ∈ A, ∃ Λ : ℝ, ∀ k : ℕ, 1 ≤ k → k ≤ 3 →
+      |∑ i, Real.exp (k * L * ((isHermitian_chargedMatrix (G := G) (L := L) a b J).eigenvalues i -
+        Λ)) - (N₀ : ℝ)| ≤ (N₀ : ℝ) * (Real.exp (A₁ * L ^ 3 * Real.exp (-(c₁ * L))) - 1))
+    (hst : ∀ (L : ℕ) [NeZero L], L₂ ≤ L → ∀ a ∈ A, ∀ s ∈ Set.Icc 0 h₀, ∀ k : ℕ, 1 ≤ k →
+      ∀ e : TorusLink L L, |unitMean G L a b J (k * L) s e - unitMean G L a b J L s e| ≤
+        C₂ * Real.exp (-(c₂ * L))) : ∃ c : ℝ, 0 < c ∧ ∃ L₀ : ℕ, ∀ (L : ℕ) [NeZero L],
+      L₀ ≤ L → ∀ a ∈ A, ∀ h ∈ Set.Icc 0 h₀,
+        ∃ (x₀ : ℝ) (S : Finset (TorusLink L L → G)), S.card = N₀ ∧
           (∀ i ∈ S, |(isHermitian_fieldMatrix (G := G) (L := L) a b J h).eigenvalues i - x₀| ≤
             Real.exp (-(c * L)) ∧ 1 / 2 ≤ Real.exp (L *
               ((isHermitian_fieldMatrix (G := G) (L := L) a b J h).eigenvalues i - x₀))) ∧
           (∀ i ∉ S,
             (isHermitian_fieldMatrix (G := G) (L := L) a b J h).eigenvalues i ≤ x₀ - c) ∧
           ∑ i, Real.exp (L * ((isHermitian_fieldMatrix (G := G) (L := L) a b J h).eigenvalues i -
-            x₀)) ^ 2 ≤ 2 * (Fintype.card G : ℝ) ^ 2 := by
-  obtain ⟨A₁, c₁, hA₁, hc₁, L₁, hest⟩ := exists_chargedTrace H hκ hb hJ
-  obtain ⟨h₀, C₂, c₂, hh₀, hC₂, hc₂, L₂, hst⟩ := exists_unitStability H ha' hb hJ hκ
+            x₀)) ^ 2 ≤ 2 * (N₀ : ℝ) := by
   set c := min c₁ c₂ with hc
   have hc0 : 0 < c := lt_min hc₁ hc₂
-  set A := A₁ + 6 * h₀ * C₂ with hA
-  have hA0 : 0 ≤ A := by positivity
-  set N : ℝ := ((Fintype.card G ^ 2 : ℕ) : ℝ) with hN
-  have hN1 : 1 ≤ N := Nat.one_le_cast.2 (Nat.pow_pos Fintype.card_pos)
-  obtain ⟨L₃, hsmall⟩ := exists_pow_mul_exp_le A hc0 (ν := 1 / (2400 * N)) (by positivity)
-  refine ⟨h₀, c / 4, hh₀, by linarith, max L₁ (max L₂ L₃),
+  set A' := A₁ + 6 * h₀ * C₂ with hA
+  have hA0 : 0 ≤ A' := by positivity
+  set N : ℝ := ((N₀ : ℕ) : ℝ) with hN
+  have hN1 : 1 ≤ N := Nat.one_le_cast.2 hN₀
+  obtain ⟨L₃, hsmall⟩ := exists_pow_mul_exp_le A' hc0 (ν := 1 / (2400 * N)) (by positivity)
+  refine ⟨c / 4, by linarith, max L₁ (max L₂ L₃),
     fun L _ hL a ha h ⟨hh, hhh₀⟩ ↦ ?_⟩
   simp only [max_le_iff] at hL
   obtain ⟨hL1, hL2, hL3⟩ := hL
@@ -241,7 +263,7 @@ theorem exists_matrixLevels {a' b J κ : ℝ}
   have hLone : (1 : ℝ) ≤ L := by exact_mod_cast NeZero.one_le (n := L)
   have hL0 : (0 : ℝ) ≤ L := zero_le_one.trans hLone
   have hLpos : (0 : ℝ) < L := by linarith
-  set η := A * L ^ 3 * Real.exp (-(c * L)) with hη
+  set η := A' * L ^ 3 * Real.exp (-(c * L)) with hη
   have hη0 : 0 ≤ η := by positivity
   set q := Real.exp (-(c / 4 * L)) with hq
   have hq0 : 0 < q := Real.exp_pos _
@@ -264,10 +286,10 @@ theorem exists_matrixLevels {a' b J κ : ℝ}
   have hε0 : 0 ≤ ε := by positivity
   have h0 : ∀ k : ℕ, 1 ≤ k → k ≤ 3 →
       |∑ i, Real.exp (k * L * ((isHermitian_chargedMatrix (G := G) (L := L) a b J).eigenvalues i -
-        Λ)) - ((Fintype.card G ^ 2 : ℕ) : ℝ)| ≤ δ := fun k hk1 hk3 ↦ by
+        Λ)) - ((N₀ : ℕ) : ℝ)| ≤ δ := fun k hk1 hk3 ↦ by
     refine (hΛ k hk1 hk3).trans ?_
     have h1 : A₁ * L ^ 3 * Real.exp (-(c₁ * L)) ≤ η := by
-      have h2 : A₁ ≤ A := by
+      have h2 : A₁ ≤ A' := by
         have : 0 ≤ 6 * h₀ * C₂ := by positivity
         linarith
       have h3 : c ≤ c₁ := min_le_left _ _
@@ -287,13 +309,13 @@ theorem exists_matrixLevels {a' b J κ : ℝ}
       push_cast
       ring
   have hεη : 3 * L * h * ε ≤ η := by
-    have h2 : 6 * h * C₂ ≤ A := by
+    have h2 : 6 * h * C₂ ≤ A' := by
       have : h * C₂ ≤ h₀ * C₂ := mul_le_mul_of_nonneg_right hhh₀ hC₂
       linarith
     have h3 : c ≤ c₂ := min_le_right _ _
     calc 3 * L * h * ε = 6 * h * C₂ * L ^ 3 * Real.exp (-(c₂ * L)) := by rw [hε]; ring
       _ ≤ η := by rw [hη]; gcongr
-  have hδ' : δ + (((Fintype.card G ^ 2 : ℕ) : ℝ) + δ) * (Real.exp (3 * L * h * ε) - 1) ≤
+  have hδ' : δ + (((N₀ : ℕ) : ℝ) + δ) * (Real.exp (3 * L * h * ε) - 1) ≤
       1 / 400 * q ^ 2 := by
     rw [← hN]
     have h2 : Real.exp (3 * L * h * ε) ≤ Real.exp η := Real.exp_le_exp.2 hεη
@@ -344,10 +366,31 @@ theorem exists_matrixLevels {a' b J κ : ℝ}
     linarith
   · have h2 := (abs_le.1 (hpow 2 one_le_two (by norm_num))).2
     replace h2 : ∑ i, Real.exp (L * x i - Λ') ^ 2 - N ≤ 1 / 400 * q ^ 2 := h2
-    have h3 : N = (Fintype.card G : ℝ) ^ 2 := by rw [hN]; push_cast; rfl
     simp only [hxΛ]
-    rw [← h3]
     linarith
+
+/-- **The `q²` levels of the matrix**, with the same constants for `0 < a ≤ a'` and
+`0 ≤ h ≤ h₀`. -/
+theorem exists_matrixLevels {a' b J κ : ℝ}
+    (H : SpaceTime.HasDecay (AbelianPotts.Dual G) 2 a' b κ) (ha' : 0 < a') (hb : 0 < b)
+    (hJ : 0 < J) (hκ : 0 < κ) : ∃ h₀ c : ℝ, 0 < h₀ ∧ 0 < c ∧ ∃ L₀ : ℕ, ∀ (L : ℕ) [NeZero L],
+      L₀ ≤ L → ∀ a ∈ Set.Ioc 0 a', ∀ h ∈ Set.Icc 0 h₀,
+        ∃ (x₀ : ℝ) (S : Finset (TorusLink L L → G)), S.card = Fintype.card G ^ 2 ∧
+          (∀ i ∈ S, |(isHermitian_fieldMatrix (G := G) (L := L) a b J h).eigenvalues i - x₀| ≤
+            Real.exp (-(c * L)) ∧ 1 / 2 ≤ Real.exp (L *
+              ((isHermitian_fieldMatrix (G := G) (L := L) a b J h).eigenvalues i - x₀))) ∧
+          (∀ i ∉ S,
+            (isHermitian_fieldMatrix (G := G) (L := L) a b J h).eigenvalues i ≤ x₀ - c) ∧
+          ∑ i, Real.exp (L * ((isHermitian_fieldMatrix (G := G) (L := L) a b J h).eigenvalues i -
+            x₀)) ^ 2 ≤ 2 * (Fintype.card G : ℝ) ^ 2 := by
+  obtain ⟨A₁, c₁, hA₁, hc₁, L₁, hest⟩ := exists_chargedTrace H hκ hb hJ
+  obtain ⟨h₀, C₂, c₂, hh₀, hC₂, hc₂, L₂, hst⟩ := exists_unitStability H ha' hb hJ hκ
+  obtain ⟨c, hc, L₀, h⟩ := matrixLevels_of_traces (Nat.pow_pos Fintype.card_pos) hh₀ hA₁ hC₂ hc₁ hc₂
+    hest hst
+  refine ⟨h₀, c, hh₀, hc, L₀, fun L _ hL a ha s hs ↦ ?_⟩
+  have h1 := h L hL a ha s hs
+  push_cast at h1
+  exact h1
 
 /-! ### The operator -/
 

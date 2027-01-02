@@ -365,6 +365,22 @@ theorem trace_gaugeSum_mul_exp (a b u : ℝ) :
 
 /-! ### The traces for decaying dual clusters -/
 
+/-- **The trace over the gauge-invariant functions** in terms of the dual Potts models. -/
+theorem trace_gauge_eq_sum (a b u : ℝ) :
+    ((Fintype.card G : ℝ) ^ L ^ 2)⁻¹ * ((∑ g, gaugeMatrix (G := G) (L := L) g) *
+      NormedSpace.exp (u • groupMatrix G L a b)).trace =
+        (Fintype.card G : ℝ)⁻¹ * ∑ γ : Dual G × Dual G, (SpaceTime.globalSum 2 L (Dual G) *
+          NormedSpace.exp (u • SpaceTime.pottsMatrix (spaceTwists γ) a b)).trace := by
+  have h1 := trace_gaugeSum_mul_exp (G := G) (L := L) a b u
+  set q : ℝ := (Fintype.card G : ℝ) with hq
+  have hq0 : 0 < q := Nat.cast_pos.2 Fintype.card_pos
+  have h3 : q ^ (2 * L ^ 2) = q ^ L ^ 2 * q ^ L ^ 2 := by rw [two_mul, pow_add]
+  rw [h3, pow_succ] at h1
+  have h4 : q ^ L ^ 2 ≠ 0 := pow_ne_zero _ hq0.ne'
+  rw [inv_mul_eq_div, inv_mul_eq_div, div_eq_div_iff h4 hq0.ne']
+  refine mul_left_cancel₀ h4 ?_
+  linear_combination h1
+
 open SpaceTime in
 /-- **The trace over the gauge-invariant states** is `q² e^{k L E}` at the times `k L`,
 `k = 1, 2, 3`, up to an exponentially small relative error. The constants are the same for all
@@ -450,19 +466,7 @@ theorem exists_sectorTrace {a' b c : ℝ} (H : HasDecay (Dual G) 2 a' b c) (hc :
         _ ≤ _ := mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 (by linarith)) hq0.le
   have hcard : (Fintype.card (Dual G × Dual G) : ℝ) = q ^ 2 := by
     rw [Fintype.card_prod, Nat.cast_mul, hqD, sq]
-  have h1 := trace_gaugeSum_mul_exp (G := G) (L := L) a b (k * L)
-  rw [← hq] at h1
-  have h2 : (q ^ L ^ 2)⁻¹ * ((∑ g, gaugeMatrix (G := G) (L := L) g) *
-      NormedSpace.exp ((k * L : ℝ) • groupMatrix G L a b)).trace =
-        q⁻¹ * ∑ γ : Dual G × Dual G, (globalSum 2 L (Dual G) *
-          NormedSpace.exp ((k * L : ℝ) • pottsMatrix (spaceTwists γ) a b)).trace := by
-    have h3 : q ^ (2 * L ^ 2) = q ^ L ^ 2 * q ^ L ^ 2 := by rw [two_mul, pow_add]
-    rw [h3, pow_succ] at h1
-    have h4 : q ^ L ^ 2 ≠ 0 := pow_ne_zero _ hq0.ne'
-    rw [inv_mul_eq_div, inv_mul_eq_div, div_eq_div_iff h4 hq0.ne']
-    refine mul_left_cancel₀ h4 ?_
-    linear_combination h1
-  rw [h2]
+  rw [trace_gauge_eq_sum, ← hq]
   have h5 : ∀ y : ℝ, q⁻¹ * ∑ _γ : Dual G × Dual G, q * y = q ^ 2 * y := fun y ↦ by
     rw [sum_const, card_univ, nsmul_eq_mul, hcard]
     field_simp
