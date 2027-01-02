@@ -1010,6 +1010,7 @@ import LGTLean.Examples.TwoFieldGoodCells
 import LGTLean.Examples.TwoFieldLayerPaths
 import LGTLean.Examples.TwoFieldLevels
 import LGTLean.Examples.TwoFieldLift
+import LGTLean.Examples.TwoFieldOneLevel
 import LGTLean.Examples.TwoFieldRegimes
 import LGTLean.Examples.TwoFieldStuck
 import LGTLean.Examples.TwoFieldTilt

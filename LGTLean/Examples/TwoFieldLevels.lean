@@ -30,9 +30,11 @@ by a corner of the energy at one field `h_c`.
   addition, for every `g > 0` there are couplings `h` arbitrarily near `h_c` and arbitrarily large
   tori on which there is not one ground state with a gap `g`.
 
-Away from `h_c` there is only one level, see `LGTLean/Examples/TwoFieldGap.lean`. Not proved: that
-this is so for every `h ≠ h_c` on large tori. In the second statement the
-tori may have an odd size.
+* `LGT.GroupElement.exists_not_hasGap_of_corner`: the last statement for any corner of the energy.
+
+Away from `h_c` there is only one level, see `LGTLean/Examples/TwoFieldGap.lean` for all even `L`
+and `LGTLean/Examples/TwoFieldOneLevel.lean` for every `h ≠ h_c` and large even `L`. In the second
+statement the tori may have an odd size.
 -/
 
 open Finset Filter Topology
@@ -99,6 +101,49 @@ theorem exists_order_two_levels {K : ℝ} (hK : 1 ≤ K) : ∃ q₀ : ℕ, ∀ q
     rw [mul_inv_cancel_left₀ h10.ne'] at h11
     linarith
 
+/-- **The conditions on the couplings of half a slab**, for slabs of the length `16 K log q / s`. -/
+theorem isLarge_scale {G : Type*} [Fintype G] {K s a b J τ : ℝ} (hK : 1 ≤ K)
+    (h1 : (1 : ℝ) < Fintype.card G) (h3 : 51 * (8 * K ^ 2 * Real.log (Fintype.card G)) ≤
+      ((Fintype.card G : ℝ) ^ (1 / 1024 : ℝ)) ^ 8) (hs : 0 < s) (hsa : s ≤ a) (hsb : s ≤ b)
+    (hsJ : s ≤ J) (haK : a ≤ K * s) (hJK : J ≤ K * s) (hab : s ≤ K * (2 * a - b))
+    (hτ : τ = 16 * K * Real.log (Fintype.card G) / s) :
+    IsLarge G ((Fintype.card G : ℝ) ^ (1 / 1024 : ℝ)) (τ * a / 2) (τ * b / 2) (τ * J / 2)
+      (8 * K ^ 2 * Real.log (Fintype.card G)) ∧
+        τ * b / 2 + Real.log (Fintype.card G) < 2 * (τ * a / 2) := by
+  set q : ℝ := (Fintype.card G : ℝ) with hq
+  set lq := Real.log q with hlq
+  have hq0 : 0 < q := by linarith
+  have hlq0 : 0 < lq := Real.log_pos h1
+  have hK0 : 0 < K := by linarith
+  have hτ0 : 0 < τ := by rw [hτ]; positivity
+  have hτs : τ * s = 16 * K * lq := by rw [hτ]; field_simp
+  have e1 : ∀ c, s ≤ c → 8 * lq ≤ τ * c / 2 := fun c hc ↦ by
+    have h4 : τ * s ≤ τ * c := mul_le_mul_of_nonneg_left hc hτ0.le
+    nlinarith
+  have e2 : ∀ c, c ≤ K * s → τ * c / 2 ≤ 8 * K ^ 2 * lq := fun c hc ↦ by
+    have h4 : τ * c ≤ τ * (K * s) := mul_le_mul_of_nonneg_left hc hτ0.le
+    have h5 : τ * (K * s) = K * (16 * K * lq) := by rw [← hτs]; ring
+    nlinarith
+  refine ⟨?_, ?_⟩
+  · exact
+      { one_le := Real.one_le_rpow h1.le (by norm_num)
+        card := by rw [← Real.rpow_natCast, ← Real.rpow_mul hq0.le]; norm_num; exact hq
+        links := e1 a hsa
+        links_le := e2 a haK
+        vertices := e1 J hsJ
+        vertices_le := e2 J hJK
+        plaquettes := by have := e1 b hsb; linarith
+        size := h3 }
+  · have h4 : τ * s ≤ τ * (K * (2 * a - b)) := mul_le_mul_of_nonneg_left hab hτ0.le
+    rw [hτs] at h4
+    have h5 : 16 * lq ≤ τ * (2 * a - b) := by
+      refine le_of_mul_le_mul_left ?_ hK0
+      calc K * (16 * lq) = 16 * K * lq := by ring
+        _ ≤ _ := h4
+        _ = _ := by ring
+    have h6 : τ * (2 * a - b) = 2 * (τ * a) - τ * b := by ring
+    linarith
+
 /-- **At most two low levels, for every field `h ≥ 0`.** -/
 theorem exists_two_levels {K : ℝ} (hK : 1 ≤ K) : ∃ q₀ : ℕ,
     ∀ (G : Type*) [Group G] [Fintype G] [DecidableEq G], q₀ ≤ Fintype.card G →
@@ -118,34 +163,7 @@ theorem exists_two_levels {K : ℝ} (hK : 1 ≤ K) : ∃ q₀ : ℕ,
   have hK0 : 0 < K := by linarith
   set τ := 16 * K * lq / s with hτ
   have hτ0 : 0 < τ := by positivity
-  have hτs : τ * s = 16 * K * lq := by rw [hτ]; field_simp
-  have e1 : ∀ c, s ≤ c → 8 * lq ≤ τ * c / 2 := fun c hc ↦ by
-    have h4 : τ * s ≤ τ * c := mul_le_mul_of_nonneg_left hc hτ0.le
-    nlinarith
-  have e2 : ∀ c, c ≤ K * s → τ * c / 2 ≤ 8 * K ^ 2 * lq := fun c hc ↦ by
-    have h4 : τ * c ≤ τ * (K * s) := mul_le_mul_of_nonneg_left hc hτ0.le
-    have h5 : τ * (K * s) = K * (16 * K * lq) := by rw [← hτs]; ring
-    nlinarith
-  have H : IsLarge G (q ^ (1 / 1024 : ℝ)) (τ * a / 2) (τ * b / 2) (τ * J / 2)
-      (8 * K ^ 2 * lq) :=
-    { one_le := Real.one_le_rpow h1.le (by norm_num)
-      card := by rw [← Real.rpow_natCast, ← Real.rpow_mul hq0.le]; norm_num; exact hq
-      links := e1 a hsa
-      links_le := e2 a haK
-      vertices := e1 J hsJ
-      vertices_le := e2 J hJK
-      plaquettes := by have := e1 b hsb; linarith
-      size := h3 }
-  have horder : τ * b / 2 + lq < 2 * (τ * a / 2) := by
-        have h4 : τ * s ≤ τ * (K * (2 * a - b)) := mul_le_mul_of_nonneg_left hab hτ0.le
-        rw [hτs] at h4
-        have h5 : 16 * lq ≤ τ * (2 * a - b) := by
-          refine le_of_mul_le_mul_left ?_ hK0
-          calc K * (16 * lq) = 16 * K * lq := by ring
-            _ ≤ _ := h4
-            _ = _ := by ring
-        have h6 : τ * (2 * a - b) = 2 * (τ * a) - τ * b := by ring
-        linarith
+  obtain ⟨H, horder⟩ := isLarge_scale hK h1 h3 hs hsa hsb hsJ haK hJK hab hτ
   refine finrank_le_two_torus (g := s / (2 ^ 17 * K)) hτ0 (hs.trans_le hsa) (hs.le.trans hsb)
     (hs.trans_le hsJ) hh H horder (by positivity) ?_ hf W fun f hfW hf0 ↦ (hW f hfW hf0).trans_eq ?_
   · refine le_trans ?_ h2
@@ -196,6 +214,48 @@ theorem not_hasDerivAt_of_jump {e : ℝ → ℝ} {c A B e' : ℝ} (hc : 0 < c) (
     (Filter.eventually_of_mem self_mem_nhdsWithin h5)
   linarith
 
+/-- **Near a corner of the energy there is not one ground state with a gap**, for any given gap. -/
+theorem exists_not_hasGap_of_corner {G : Type*} [Group G] [Fintype G] [DecidableEq G]
+    {a b J h_c ε : ℝ} (ha : 0 < a) (hb : 0 < b) (hJ : 0 < J) (hε : ε < 1 / 2) {e : ℝ → ℝ}
+    (he : ∀ h, 0 ≤ h → ∀ E₀ : ℕ → ℝ, (∀ (L : ℕ) [NeZero L], 2 ≤ L →
+      ∃ f : EuclideanSpace ℂ ((ZMod L × ZMod L) × Bool → G), IsLowest a b J h (E₀ L) f) →
+        Tendsto (fun L : ℕ ↦ E₀ L / (L : ℝ) ^ 2) atTop (𝓝 (e h))) (hc0 : 0 < h_c)
+    (hj1 : ∀ x y, 0 ≤ x → x < y → y < h_c → 2 * (1 - ε) * (y - x) ≤ e y - e x)
+    (hj2 : ∀ x y, h_c < x → x < y → e y - e x ≤ 2 * ε * (y - x)) {g r : ℝ} (hg : 0 < g)
+    (hr : 0 < r) (L₀ : ℕ) : ∃ h : ℝ, |h - h_c| < r ∧ ∃ L : ℕ, L₀ ≤ L ∧ L ≠ 0 ∧
+      ∀ [NeZero L], ¬ HasGap G L a b J h g := by
+  by_contra! hno
+  set r' := min r h_c with hr'
+  have hr0 : 0 < r' := lt_min hr hc0
+  have hgap : ∀ u, |u| < r' → ∀ (L : ℕ) [NeZero L], max L₀ 2 ≤ L →
+      HasGap G L (a + u * 0) b J (h_c + u * 1) g := fun u hu L hL hL' ↦ by
+    obtain ⟨_, h1⟩ := hno (h_c + u)
+      (by rw [add_sub_cancel_left]; exact hu.trans_le (min_le_left _ _)) L
+        ((le_max_left _ _).trans hL') (NeZero.ne L)
+    rwa [mul_zero, add_zero, mul_one]
+  have hlim : ∀ u, |u| < r' → ∀ E₀ : ℕ → ℝ, (∀ (L : ℕ) [NeZero L], max L₀ 2 ≤ L →
+      ∃ f : EuclideanSpace ℂ ((ZMod L × ZMod L) × Bool → G),
+        IsLowest (a + u * 0) b J (h_c + u * 1) (E₀ L) f) →
+          Tendsto (fun L : ℕ ↦ E₀ L / (L : ℝ) ^ 2) atTop (𝓝 (e (h_c + u))) := fun u hu E₀ hE ↦ by
+    have h2 := (abs_lt.1 hu).1
+    have h3 := min_le_right r h_c
+    have h4 : 0 ≤ h_c + u := by linarith
+    simp only [mul_zero, add_zero, mul_one] at hE
+    -- the lowest energies of the small tori
+    obtain ⟨E₁, hE₁⟩ := exists_states (G := G) ha hJ hb.le h4
+    have h5 := he (h_c + u) h4 (fun L ↦ if max L₀ 2 ≤ L then E₀ L else E₁ L) fun L hL hL2 ↦ by
+      split_ifs with h6
+      exacts [hE L h6, hE₁ L hL2]
+    refine h5.congr' ?_
+    filter_upwards [eventually_ge_atTop (max L₀ 2)] with L hL
+    rw [ite_eq_left hL]
+  obtain ⟨e', h1⟩ := exists_hasDerivAt_energy (e := fun u ↦ e (h_c + u)) hg hr0 hgap hlim
+  refine not_hasDerivAt_of_jump hc0 (by linarith : 2 * ε < 2 * (1 - ε)) hj1 hj2
+    (e' := e') ?_
+  have h2 := HasDerivAt.comp_sub_const (x := h_c) (a := h_c) (f := fun u ↦ e (h_c + u))
+    (f' := e') (by rwa [sub_self])
+  simpa using h2
+
 /-- **Two low levels near the transition.** At most two levels for every `h ≥ 0`, and one is not
 enough in any neighbourhood of `h_c`. -/
 theorem exists_two_levels_and_no_gap {K : ℝ} (hK : 1 ≤ K) : ∃ q₀ : ℕ,
@@ -227,38 +287,8 @@ theorem exists_two_levels_and_no_gap {K : ℝ} (hK : 1 ≤ K) : ∃ q₀ : ℕ,
   rw [min_eq_right hba] at hc1
   refine ⟨h_c, hc0, hc1, hq₁ G ((le_max_left _ _).trans hG) s a b J hs hsa hsb hsJ haK hJK hab,
     fun g r hg hr L₀ ↦ ?_⟩
-  by_contra! hno
-  set r' := min r h_c with hr'
-  have hr0 : 0 < r' := lt_min hr hc0
-  have hgap : ∀ u, |u| < r' → ∀ (L : ℕ) [NeZero L], max L₀ 2 ≤ L →
-      HasGap G L (a + u * 0) b J (h_c + u * 1) g := fun u hu L hL hL' ↦ by
-    obtain ⟨_, h1⟩ := hno (h_c + u)
-      (by rw [add_sub_cancel_left]; exact hu.trans_le (min_le_left _ _)) L
-        ((le_max_left _ _).trans hL') (NeZero.ne L)
-    rwa [mul_zero, add_zero, mul_one]
-  have hlim : ∀ u, |u| < r' → ∀ E₀ : ℕ → ℝ, (∀ (L : ℕ) [NeZero L], max L₀ 2 ≤ L →
-      ∃ f : EuclideanSpace ℂ ((ZMod L × ZMod L) × Bool → G),
-        IsLowest (a + u * 0) b J (h_c + u * 1) (E₀ L) f) →
-          Tendsto (fun L : ℕ ↦ E₀ L / (L : ℝ) ^ 2) atTop (𝓝 (e (h_c + u))) := fun u hu E₀ hE ↦ by
-    have h2 := (abs_lt.1 hu).1
-    have h3 := min_le_right r h_c
-    have h4 : 0 ≤ h_c + u := by linarith
-    simp only [mul_zero, add_zero, mul_one] at hE
-    -- the lowest energies of the small tori
-    obtain ⟨E₁, hE₁⟩ := exists_states (G := G) (hs.trans_le hsa) (hs.trans_le hsJ)
-      (hs.trans_le hsb).le h4
-    have h5 := he (h_c + u) h4 (fun L ↦ if max L₀ 2 ≤ L then E₀ L else E₁ L) fun L hL hL2 ↦ by
-      split_ifs with h6
-      exacts [hE L h6, hE₁ L hL2]
-    refine h5.congr' ?_
-    filter_upwards [eventually_ge_atTop (max L₀ 2)] with L hL
-    rw [ite_eq_left hL]
-  obtain ⟨e', h1⟩ := exists_hasDerivAt_energy (e := fun u ↦ e (h_c + u)) hg hr0 hgap hlim
-  refine not_hasDerivAt_of_jump hc0 (by norm_num : 2 * (1 / 4 : ℝ) < 2 * (1 - 1 / 4)) hj1 hj2
-    (e' := e') ?_
-  have h2 := HasDerivAt.comp_sub_const (x := h_c) (a := h_c) (f := fun u ↦ e (h_c + u))
-    (f' := e') (by rwa [sub_self])
-  simpa using h2
+  exact exists_not_hasGap_of_corner (hs.trans_le hsa) (hs.trans_le hsb) (hs.trans_le hsJ)
+    (by norm_num) he hc0 hj1 hj2 hg hr L₀
 
 end LGT.GroupElement
 

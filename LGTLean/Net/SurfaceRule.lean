@@ -19,14 +19,19 @@ there is a connected surface of good cells (`LGTLean/Net/SeparatingSurface.lean`
 copy has one kind. If there are more copies than allowed kinds, then two copies have the same kind,
 and these are exchanged below the surface: three copies for both kinds, and two copies for one kind.
 
+With `k₀` disjoint layers of good cells (`LGTLean/Net/SurfaceLayers.lean`) the rule takes the first
+layer on which two copies have the same kind.
+
 * `LGT.EventHistory.isGoodCell_exchange`: **the exchange does not change the set of good cells.** So
-  the surface and the choice of the two copies are the same after it.
+  the layers and the choice of the two copies are the same after it.
 * `LGT.EventHistory.isRule_surfaceRule`: this is a rule in the sense of `LGT.EventHistory.IsRule`.
-* `LGT.EventHistory.exists_choice`: with more copies than allowed kinds the rule makes a choice
-  whenever there is a surface.
+* `LGT.EventHistory.IsStuck`: the rule makes no choice on the layers `k < k₀`.
+* `LGT.EventHistory.IsStuck.kind_ne`: then two copies have different kinds on each layer that is
+  below the last two slabs.
+* `LGT.EventHistory.IsStuck.exists_below`: with more copies than allowed kinds the rule makes a
+  choice whenever there is a surface.
 * `LGT.EventHistory.abs_sum_surface_le`: **the mean of `F₀ F₁`, `F₀` antisymmetric in the copies, is
-  at most `sup |F₀ F₁|` times the weight of the families in which a chain of cells that are not good
-  joins the first slab with the last but one.**
+  at most `sup |F₀ F₁|` times the weight of the families for which the rule makes no choice.**
 -/
 
 open Finset

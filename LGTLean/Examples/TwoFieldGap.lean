@@ -22,8 +22,9 @@ and of the Higgs regime in the simplest states are equal at the field `h* = (2 a
 The proof uses two copies of the history, and only the cells of the regime with the lower energy are
 good. The other regime costs energy in each cell.
 
-Not proved: a gap inside the window `|h - h*| < s q^(-1/200)`, which contains the field `h_c` of
-the corner of the energy. There `LGT.GroupElement.exists_two_levels` gives at most two levels.
+The window `|h - h*| < s q^(-1/200)` contains the field `h_c` of the corner of the energy. There
+`LGT.GroupElement.exists_two_levels` gives at most two levels, and for `h ≠ h_c` and large even `L`
+there is one, see `LGTLean/Examples/TwoFieldOneLevel.lean`.
 -/
 
 open Finset Filter Topology

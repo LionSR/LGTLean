@@ -105,13 +105,13 @@ Between these bounds, where the line ends is not determined, and nothing is said
 
 The jumps in `Examples/MatterPressure.lean` are for the theory with matter variables in `G` on the vertices, with no Gauss law; the theorems of `Examples/LargeGroupHiggsLine.lean` are for the links alone.
 
-Not in Lean: the gap in the region `C max(b, J) < δ(a, h)`, the hypothesis of the last theorem. Not proved: that there is only one low level on each side of the line inside the small window of section 9, part B.
+Not in Lean: the gap in the region `C max(b, J) < δ(a, h)`, the hypothesis of the last theorem. That there is only one low level on each side of the line is proved in section 9, part B.
 
 ## 9. The low levels near the line
 
-**Status.** January 2027. **Part A is proved in Lean**, `LGT.GroupElement.exists_two_levels` (`Examples/TwoFieldLevels.lean`): *for every `K ≥ 1` there is `q₀` such that for every finite group with at least `q₀` elements, abelian or not, all couplings `a, b, J ≥ s > 0` with `a, J ≤ K s` and `2a - b ≥ s/K`, every `h ≥ 0` and every torus of even size `L ≥ 2`, a space of states with energies below `E₀ + s/(2¹⁸ K)` has dimension at most two.* **Part B-I is proved in Lean**, `LGT.GroupElement.exists_gap`: one ground state with a gap for all fields `h` outside of a window of the width `s q^{-1/200}` around `(2a + J - b)/2`. **Part B-II**, one level for every `h ≠ h_c` on large tori, is a paper argument.
+**Status.** January 2027. **Part A is proved in Lean**, `LGT.GroupElement.exists_two_levels` (`Examples/TwoFieldLevels.lean`): *for every `K ≥ 1` there is `q₀` such that for every finite group with at least `q₀` elements, abelian or not, all couplings `a, b, J ≥ s > 0` with `a, J ≤ K s` and `2a - b ≥ s/K`, every `h ≥ 0` and every torus of even size `L ≥ 2`, a space of states with energies below `E₀ + s/(2¹⁸ K)` has dimension at most two.* **Part B-I is proved in Lean**, `LGT.GroupElement.exists_gap`: one ground state with a gap for all fields `h` outside of a window of the width `s q^{-1/200}` around `(2a + J - b)/2`. **Part B-II is proved in Lean**, `LGT.GroupElement.exists_gap_of_ne` (`Examples/TwoFieldOneLevel.lean`): for every `h ≠ h_c` there is `L₀(h)` such that on every torus of even size `L ≥ L₀(h)` there is one ground state with the gap `s/(2²² K)`. So for no `h ≠ h_c` does the gap close as `L` grows.
 
-An independent AI reader found a gap in the first version, which used two copies of the history and the sea of each one, and proposed the argument of part A. What the first version did wrong: the improbable phase is not controlled by the estimate of bad cells, which holds for the whole measure only. The exchange was also tested by a program. No human expert has read the argument.
+An independent AI reader found a gap in the first version, which used two copies of the history and the sea of each one, and proposed the argument of part A. What the first version did wrong: the improbable phase is not controlled by the estimate of bad cells, which holds for the whole measure only. The exchange was also tested by a program. No human expert has read the argument on paper; the proofs in Lean are complete.
 
 Let `L` be even, `q ≥ q₀`, quotients at most `K`, and `2a - b ≥ min(a, b, J)/K`. Let `τ` be the length of a slab, `u = q^{-c}`. The history is the one of the ground state, as a limit of tori `L × L × m`, `m → ∞`.
 
@@ -227,7 +227,7 @@ Take **two** copies and count as good only the cells of the kind `κ` that has t
 | E4 | The chains, the closing and the total weight as in C1 to D2, for two copies. | every even `L` | `LGT.MatterCells.chainBound_torus` |
 | E5 | `τ` is a multiple of `log q · max(K/s, 1/\|h - h*\|)`. So `g(h)` is a multiple of `min(s/K, \|h - h*\|)`, and E2 allows `\|h - h*\| ≥ s q^{-1/200}`. | `q ≥ q₀(K)` | `LGT.GroupElement.exists_order_gap` |
 
-**B-II. Every `h ≠ h_c`.** *Claim.* For `q ≥ q₀(K)` and every `h ≥ 0`, `h ≠ h_c`, there is `L₀(h)` such that for even `L ≥ L₀(h)` there is one ground state with a gap of at least `c s/K`, with `c` independent of `h`. `L₀(h)` is not explicit, since the convergence of the energy per vertex has no rate. The argument is by the coordinator of this work; checked by the author on paper, not yet in Lean.
+**B-II. Every `h ≠ h_c`: proved in Lean**, `LGT.GroupElement.exists_gap_of_ne` (`Examples/TwoFieldOneLevel.lean`). *For the groups and couplings of part A with `q ≥ q₀(K)` there is `h_c > 0` with `|h_c - h*| ≤ (2a + J)/√q` such that for every `h ≥ 0`, `h ≠ h_c`, there is `L₀(h)` with: for even `L ≥ L₀(h)` there is one ground state with a gap of at least `s/(2²² K)`. For every `g > 0` there are fields arbitrarily near `h_c` and arbitrarily large tori without a gap `g`.* `q₀` is not that of part A. `L₀(h)` is not explicit, since the convergence of the energy per vertex has no rate. It depends also on the group and the couplings. In the last statement the tori may have an odd size. The argument is by the coordinator of this work.
 
 Two copies, and both kinds are allowed; a cell is good if it is good in both copies, in the sense of part A. There are `T` slabs, and `k₀ = T/4`.
 
@@ -238,6 +238,17 @@ Two copies, and both kinds are allowed; a cell is good if it is good in both cop
 5. **Another field.** Let `h > h_c` and `h_c < h' < h`. The weight of a closed history at `h` is that at `h'` times `exp((h - h') · A)`, `A` the time integral of the number of the links with the value one. With a fraction `c₁` of confined boxes `A ≤ (1 - c₁) 2L² t`. So these histories have at most the weight `C_L e^{t l(h)} exp(t (E₀(h) - E₀(h') - 2 c₁ (h - h') L²))`, `l(h)` the largest eigenvalue. As the slopes of the energy per vertex after `h_c` are at most `2ε`, this is `C_L e^{t l(h)} e^{-c t (h - h') L²}` for `ε < c₁` and `L ≥ L₀(h)`. For `h < h_c` take `h < h' < h_c` and the Higgs boxes, where `A ≥ c₁ 2L² t`, and the slopes before `h_c`, at least `2(1 - ε)`.
 
 The rate in step 3 does not depend on `h` and `L`, and those in steps 4 and 5 grow like `L²`.
+
+| step | in Lean | file |
+|---|---|---|
+| 1 | `LGT.Surface.Within`, `LGT.Surface.IsLayer.isGood`, `LGT.Surface.IsLayer.eq`, `LGT.Surface.exists_isLayer` | `Net/SurfaceLayers.lean` |
+| 2 | `LGT.EventHistory.isRule_surfaceRule`, `LGT.EventHistory.IsStuck.kind_ne`, `LGT.EventHistory.card_levels_le_of_stuckBound` | `Net/SurfaceRule.lean`, `Net/HistoryLevels.lean` |
+| 3 | `LGT.ChainCount.exists_path_of_within`, `LGT.ChainCount.sum_paths_le`, `LGT.MatterCells.sum_within_le`: with at most `k` good cells on the way, the weight is at most `3L² · 109 · 8829^{M₀} v^{M₀ - k} Z²`, `v⁸¹ ≥ 18 q^{-1/1024}` | `Net/LayerPaths.lean`, `Examples/TwoFieldLayerPaths.lean` |
+| 4 | `LGT.MatterCells.card_layers_le`: for each regime, `L² k₀` is at most the number of the boxes that are off, plus that of the cells in this regime in both copies | `Examples/TwoFieldStuck.lean` |
+| 5 | `LGT.MatterCells.circleWeight_tilt`, `LGT.MatterCells.sum_phase_le`: `N` cells in the other regime cost `e^{-τ λ N}`, `λ = \|h - h'\|`, apart from the change of the energies | `Examples/TwoFieldTilt.lean` |
+| all | `LGT.MatterCells.stuckBound_torus`, `LGT.GroupElement.hasGap_of_slope` | `Examples/TwoFieldStuck.lean`, `Examples/TwoFieldOneLevel.lean` |
+
+In Lean there are `M₀ + 2` slabs with `M₀ = 16 j` and `k₀ = 4 j` layers. Of the `4 j L²` pairs of a plaquette and a layer at least `2 j L²` belong to boxes that are off, or at least `j L²` to cells of one copy in the other regime. This is enough if the difference of the lowest energies for `h` and `h'` agrees with the slope `0` or `2` of the ground state up to `λ L²/32`. The corner of section 6 gives this with `ε = 1/128`.
 
 An older argument used the seas of the two copies in windows of time. It had a gap: one surface with different kinds is not improbable enough, since there are too many of them near `h_c`. The disjoint layers avoid this, since no surface has to be counted.
 
