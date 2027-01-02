@@ -3827,6 +3827,7 @@ import LGTLean.Net.SelfAdjointPerturbation
 import LGTLean.Net.SemiboundedSelfAdjoint
 import LGTLean.Net.SeparatedBadCells
 import LGTLean.Net.SeparatingSpins
+import LGTLean.Net.SeparatingSurface
 import LGTLean.Net.SeparatorThermal
 import LGTLean.Net.SeveralVacua
 import LGTLean.Net.ShellBlocks
