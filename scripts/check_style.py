@@ -16,6 +16,7 @@ Rules, by the name used in the list of exceptions:
 * `module-doc`: the module docstring has a title and at least two lines of text.
 * `migration`: a docstring does not say that the file is to move to another library; that is recorded in
   `docs/upstream.md`.
+* `quoted-name`: the declarations quoted in docstrings exist; `scripts/check_doc_references.py` checks it.
 
 `scripts/style_exceptions.txt` lists the files that break a rule today. The list may only become shorter:
 fix the file and delete its line. It is not a place to register new files.
@@ -108,7 +109,7 @@ def main() -> int:
     if (length := len((ROOT / "README.md").read_text().split("\n"))) > README_LINES:
         errors.append(f"README.md: {length} lines; results belong in docs/results/")
     print("\n".join(errors))
-    stale = {x for x in exceptions if x and not x.startswith("#")} - used
+    stale = {x for x in exceptions if x and not x.startswith(("#", "quoted-name"))} - used
     print("\n".join(f"fixed, delete from style_exceptions.txt: {x}" for x in sorted(stale)))
     print(f"{len(errors)} problems, {len(used & exceptions)} exceptions in use")
     return 1 if errors else 0
