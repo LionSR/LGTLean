@@ -8,15 +8,27 @@ import LGTLean.Examples.Z2Square.ChargeStates
 /-!
 # The limit states with static charges
 
-For every distribution `s₀` of static charges on the plane, also with infinitely many charges, there
-is one state `ω_{s₀}` of the quasi-local operators such that *every* sequence of lowest states on
-larger and larger tori, with charges that converge to `s₀` at every vertex, converges to `ω_{s₀}`.
-If `s₀` and `s₀'` agree in the box `|x_μ| ≤ m`, the values of the products of `Z_e` and `X_e` with
-links in the box `|x_μ| ≤ r` differ by at most `C (2 r + 3)⁴ e^{-κ (m - r - 1)}`
+Consider `H = κ Σ_e (1 - X_e) - 2|β| Σ_p W_p - J Σ_v A_v` on the `L × L` torus, below the critical
+point of the `ℤ₂` gauge theory. The operators `A_v`, the products of the `X_e` at a vertex,
+commute with `H`, and static charges are values `A_v = s_v = ±1`. For every distribution `s₀` of
+static charges on the plane, also with infinitely many charges, there is one state `ω_{s₀}` of the
+quasi-local operators such that *every* sequence of lowest states on larger and larger tori, with
+charges that converge to `s₀` at every vertex, converges to `ω_{s₀}`. If `s₀` and `s₀'` agree in
+the box `|x_μ| ≤ m`, the values of the products of `Z_e` and `X_e` with links in the box
+`|x_μ| ≤ r`, `r < m`, differ by at most `C (2 r + 3)⁴ e^{-c (m - r - 1)}`
 (`LGT.Z2.exists_chargeStates`).
 
-*Proof.* One sequence has a convergent subsequence (`ManyBody.exists_subseq_limitState`); all others
-have the same limit by `LGT.Z2.exists_inner_sub_le`.
+*Proof.* One sequence has a convergent subsequence (`ManyBody.exists_subseq_limitState`); all
+others have the same limit by `LGT.Z2.exists_inner_sub_le`.
+
+## Main definitions
+
+* `LGT.Z2.linkProduct` — the product of operators `Z_e` and `X_e` as a quasi-local operator.
+* `LGT.Z2.boxError` — the error `C (2 r + 3)⁴ e^{-c (m - r - 1)}`.
+
+## Main results
+
+* `LGT.Z2.exists_lowestState_box`, `LGT.Z2.exists_chargeStates`.
 -/
 
 open Filter Finset ManyBody Topology
@@ -46,7 +58,8 @@ variable {L : ℕ} [NeZero L]
 
 local notation "𝓗" => StateSpace (ZMod L × ZMod L) ((ZMod L × ZMod L) × Bool)
 
-/-- The coupling of the `A_v` does not matter. -/
+/-- A lowest state with given static charges is one for every value of the coupling `J` of the
+`A_v`. -/
 theorem IsLowestChargeState.of_coupling {κ b J : ℝ} {s : ZMod L × ZMod L → ℤˣ} {ψ : 𝓗}
     (h : IsLowestChargeState L κ b J s ψ) (J' : ℝ) : IsLowestChargeState L κ b J' s ψ := by
   obtain ⟨E, hE, hψ⟩ := h.energy
@@ -66,7 +79,8 @@ theorem IsLowestChargeState.of_coupling {κ b J : ℝ} {s : ZMod L × ZMod L →
     push_cast
     rfl
 
-/-- **There are lowest states for all static charges with the product one.** -/
+/-- **There are lowest states for all static charges with the product one**, if `b > 0` and the dual
+Ising models have a simple largest eigenvalue, with a gap `c > 0` for all signs of the couplings. -/
 theorem exists_isLowestChargeState {κ b c : ℝ} (hb : 0 < b) (hc : 0 < c)
     (hgap : ∀ (J : (Fin 2 → ZMod L) × Fin 2 → ℤˣ) (i₀ : (Fin 2 → ZMod L) → ℤ₂),
       (∀ i, (isHermitian_twistedMatrix J κ b).eigenvalues i ≤
@@ -118,10 +132,12 @@ theorem exists_torusCharges (s₀ : ℤ × ℤ → ℤˣ) {m : ℕ} (hL : 2 * m 
 
 end Torus
 
-/-- The error for a box of size `m` and operators within the distance `r` of its centre. -/
+/-- The error `C (2 r + 3)⁴ e^{-κ (m - r - 1)}` for a box of size `m` and operators within the
+distance `r < m` of its centre. -/
 def boxError (C κ : ℝ) (m r : ℕ) : ℝ :=
   C * (2 * (r + 1 : ℕ) + 1) ^ 4 * Real.exp (-(κ * ((m - (r + 1) : ℕ) : ℝ)))
 
+/-- For fixed `r` the error `boxError C κ m r` tends to zero as `m → ∞`. -/
 theorem tendsto_boxError (C : ℝ) {κ : ℝ} (hκ : 0 < κ) (r : ℕ) :
     Tendsto (fun m ↦ boxError C κ m r) atTop (𝓝 0) := by
   have h1 : Tendsto (fun m : ℕ ↦ κ * ((m - (r + 1) : ℕ) : ℝ)) atTop atTop :=

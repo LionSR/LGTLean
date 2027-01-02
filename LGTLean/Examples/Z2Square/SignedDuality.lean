@@ -7,16 +7,40 @@ import LGTLean.Examples.Z2Square.PlaquetteSigns
 import LGTLean.Examples.Z2Square.ChargeMeans
 
 /-!
-# Electric charges and magnetic signs on the square torus
+# Duality with static charges and signs of the plaquettes
 
-Prescribe static charges, the two winding numbers and a sign `r p` on
-each plaquette. The first two data specify the bonds of a dual Ising
-model. The product of the plaquette signs specifies the parity under
-global spin reversal. We give an equivalence on each eigenspace.
+Consider on the states of the links of the `L × L` torus the Hamiltonian
 
-The change of basis is elementary. Multiplication by the spin character
-of `r` absorbs the signs of the transverse fields. The character acquires
-the factor `∏ p, r p` under global spin reversal.
+`H = a Σ_e (1 - X_e) - b Σ_p r_p W_p`, `r_p = ±1`,
+
+restricted to the states with static charges `s`, that is `A_v = s_v` for the products `A_v` of
+the `X_e` at the vertices, and with values `w` of the two 't Hooft loops. We prove that it is dual
+to an Ising model in a transverse field on the dual lattice:
+
+* the charges `s` and the values `w` become signs `J_e` of the couplings of neighbouring spins
+  (`LGT.Z2.dualSigns`);
+* the signs `r` enter only through their product: the spin functions have the parity
+  `f(-σ) = (Π_p r_p) f(σ)`.
+
+More precisely, with the matrix `T = LGT.Z2.twistedMatrix J a b`, for every `z` the eigenspace of
+`H` with eigenvalue `z` is isomorphic to the space of the spin functions of this parity with
+`T f = (-z - b L²) f`.
+
+*Proof.* The duality map for `r = 1` is followed by multiplication with the character
+`σ ↦ Π_{p : r_p = -1} σ_p`, the product of the spins at the plaquettes with `r_p = -1`. It removes
+the signs of the transverse fields, and it changes by the factor `Π_p r_p` if all spins are
+reversed.
+
+## Main definitions
+
+* `LGT.Z2.signedFourier`: the Fourier transform with this character.
+* `LGT.Z2.plaquetteDualHamiltonian`, `LGT.Z2.spinParity`.
+* `LGT.Z2.HasClassEigenvalue`: an eigenvalue at fixed charges and 't Hooft loops.
+
+## Main results
+
+* `LGT.Z2.signedEigenspaceEquiv`: the isomorphism of eigenspaces.
+* `LGT.Z2.hasClassEigenvalue_iff`: the eigenvalues at fixed charges and 't Hooft loops.
 -/
 
 open Matrix Finset ManyBody
@@ -36,7 +60,8 @@ local notation "𝒞" => ((ZMod L × ZMod L) × Bool → ℤˣ)
 local notation "𝕌" => (Fin 2 → ZMod L) → Multiplicative (ZMod 2)
 local notation "𝓓" => DualSpace (ZMod L × ZMod L)
 
-/-- Multiplication by a spin character is an involution. -/
+/-- Multiplication of the functions of the spins by the product of the spins at the plaquettes
+with `r_p = -1`. It is its own inverse. -/
 def mulSpinCharacter (r : 𝕍 → ℤˣ) : (𝕌 → ℂ) ≃ₗ[ℂ] (𝕌 → ℂ) where
   toFun f U := ((spinCharacter U r : ℤ) : ℂ) * f U
   invFun f U := ((spinCharacter U r : ℤ) : ℂ) * f U
@@ -49,13 +74,15 @@ def mulSpinCharacter (r : 𝕍 → ℤˣ) : (𝕌 → ℂ) ≃ₗ[ℂ] (𝕌 →
   map_add' f g := funext fun U ↦ mul_add _ _ _
   map_smul' z f := funext fun U ↦ mul_left_comm _ _ _
 
-/-- The signed Fourier transform on the plaquette variables. -/
+/-- The Fourier transform in the plaquette variables, multiplied by the spin character of `r`. -/
 def signedFourier (r : 𝕍 → ℤˣ) : 𝓓 ≃ₗ[ℂ] (𝕌 → ℂ) :=
   dualFourierEquiv.trans (mulSpinCharacter r)
 
 theorem signedFourier_apply (r : 𝕍 → ℤˣ) (x : 𝓓) (U : 𝕌) :
     signedFourier r x U = ((spinCharacter U r : ℤ) : ℂ) * dualFourier x U := rfl
 
+/-- A state satisfies the constraint of the duality if and only if its transform with the signs
+`r` has the parity `Π_p r_p`. -/
 theorem mem_constraint_iff_parity (r : 𝕍 → ℤˣ) (x : 𝓓) :
     x ∈ dualConstraint L ↔
       ∀ U, signedFourier r x (flipAll U) = ((((∏ p, r p) : ℤˣ) : ℤ) : ℂ) * signedFourier r x U := by
@@ -72,10 +99,12 @@ theorem mem_constraint_iff_parity (r : 𝕍 → ℤˣ) (x : 𝓓) :
     apply mul_left_cancel₀ _ hu
     exact mul_ne_zero (by exact_mod_cast Units.ne_zero _) (by exact_mod_cast Units.ne_zero _)
 
-/-- The dual operator before the change of basis. -/
+/-- The dual Hamiltonian with the signs `j` of the couplings and the signs `r` of the transverse
+fields. -/
 def plaquetteDualHamiltonian (j : 𝒞) (r : 𝕍 → ℤˣ) (a b : ℂ) : Module.End ℂ 𝓓 :=
   signedDualHamiltonian j a b + ∑ p, (b - b * ((r p : ℤ) : ℂ)) • dualZ p
 
+/-- The dual Hamiltonian preserves the constraint. -/
 theorem plaquetteDualHamiltonian_mem (j : 𝒞) (r : 𝕍 → ℤˣ) (a b : ℂ) {x : 𝓓}
     (hx : x ∈ dualConstraint L) : plaquetteDualHamiltonian j r a b x ∈ dualConstraint L := by
   simp only [plaquetteDualHamiltonian, LinearMap.add_apply, LinearMap.sum_apply,
@@ -83,6 +112,8 @@ theorem plaquetteDualHamiltonian_mem (j : 𝒞) (r : 𝕍 → ℤˣ) (a b : ℂ)
   exact Submodule.add_mem _ (signedDualHamiltonian_mem j a b hx)
     (Submodule.sum_mem _ fun p _ ↦ Submodule.smul_mem _ _ (dualZ_mem_dualConstraint p hx))
 
+/-- The duality map intertwines the dual Hamiltonian with the Hamiltonian of the gauge theory with
+the plaquette signs `r`. -/
 theorem plaquetteHamiltonian_chargeMap (j : 𝒞) (r : 𝕍 → ℤˣ) (a b : ℂ) (x : 𝓓) :
     plaquetteHamiltonian a (fun p ↦ b * ((r p : ℤ) : ℂ)) (chargeMap j x) =
       chargeMap j (plaquetteDualHamiltonian j r a b x) := by
@@ -104,7 +135,9 @@ theorem plaquetteHamiltonian_chargeMap (j : 𝒞) (r : 𝕍 → ℤˣ) (a b : �
   simp only [hs, sum_sub_distrib]
   abel
 
-/-- The signed transform removes all the plaquette signs from the matrix. -/
+/-- After the transform with the signs `r` the dual Hamiltonian is `-T - b L²`, with the matrix
+`T` of the Ising model with the signs `dualSigns j` of the couplings. The signs `r` do not occur in
+it. -/
 theorem signedFourier_plaquetteDualHamiltonian (j : 𝒞) (r : 𝕍 → ℤˣ) (a b : ℝ) (x : 𝓓) :
     signedFourier r (plaquetteDualHamiltonian j r a b x) =
       -((twistedMatrix (dualSigns j) a b).map ((↑) : ℝ → ℂ)).mulVec
@@ -133,6 +166,7 @@ theorem signedFourier_plaquetteDualHamiltonian (j : 𝒞) (r : 𝕍 → ℤˣ) (
   dsimp only [c]
   ring
 
+/-- The duality map is injective on the states that satisfy the constraint. -/
 theorem chargeMap_inj (j : 𝒞) {x y : 𝓓} (hx : x ∈ dualConstraint L)
     (hy : y ∈ dualConstraint L) : chargeMap j x = chargeMap j y ↔ x = y := by
   refine ⟨fun h ↦ sub_eq_zero.mp ?_, fun h ↦ congrArg _ h⟩
@@ -141,7 +175,8 @@ theorem chargeMap_inj (j : 𝒞) {x y : 𝓓} (hx : x ∈ dualConstraint L)
   rw [← signOp_signOp j (torusDualityMap 1 (x - y))]
   exact (congrArg (signOp j) he).trans (map_zero _)
 
-/-- The two energy conventions differ by a sign and a scalar shift. -/
+/-- The image of `x` under the duality map is an eigenvector with eigenvalue `z` if and only if
+the transform of `x` is an eigenvector of `T` with eigenvalue `-z - b L²`. -/
 theorem signed_eigen_iff (j : 𝒞) (r : 𝕍 → ℤˣ) (a b : ℝ) (z : ℂ) {x : 𝓓}
     (hx : x ∈ dualConstraint L) :
     plaquetteHamiltonian a (fun p ↦ b * ((r p : ℤ) : ℂ)) (chargeMap j x) = z • chargeMap j x ↔
@@ -162,6 +197,8 @@ def spinParity (L : ℕ) [NeZero L] (ε : ℤˣ) :
   smul_mem' := fun z f hf U ↦ by
     rw [Pi.smul_apply, hf, Pi.smul_apply, smul_eq_mul, smul_eq_mul, mul_left_comm]
 
+/-- The transform with the signs `r` maps the states that satisfy the constraint to the functions
+of parity `Π_p r_p`. -/
 theorem signedFourier_mem_spinParity (r : 𝕍 → ℤˣ) (x : 𝓓) :
     signedFourier r x ∈ spinParity L (∏ p, r p) ↔ x ∈ dualConstraint L :=
   (mem_constraint_iff_parity r x).symm
@@ -210,10 +247,14 @@ def signedEigenspaceEquiv {j : 𝒞} {s : 𝕍 → ℤˣ} {w : ℤˣ × ℤˣ}
     simp only [T, LinearMap.codRestrict_apply, LinearMap.domRestrict_apply, LinearMap.comp_apply,
       LinearEquiv.coe_toLinearMap, LinearEquiv.symm_apply_apply, hxφ]
 
-/-- An eigenvalue witnessed by a nonzero state of specified charges and windings. -/
+/-- The number `z` is an eigenvalue of `A` with a nonzero eigenvector that has the static charges
+`s` and the values of the 't Hooft loops given by `w`. -/
 def HasClassEigenvalue (A : Module.End ℂ 𝓗) (s : 𝕍 → ℤˣ) (w : ℤˣ × ℤˣ) (z : ℂ) : Prop :=
   ∃ φ ∈ chargeClass L s w, φ ≠ 0 ∧ A φ = z • φ
 
+/-- The number `z` is an eigenvalue of the gauge theory at fixed charges and 't Hooft loops if and
+only if `-z - b L²` is an eigenvalue of the matrix `T` of the dual model on the functions of
+parity `Π_p r_p`. -/
 theorem hasClassEigenvalue_iff {j : 𝒞} {s : 𝕍 → ℤˣ} {w : ℤˣ × ℤˣ}
     (h1 : ∀ v, linkCharacter j (starConfig v) = s v)
     (h2 : ∀ u, linkCharacter j (windingConfig u) = sectorSign w u)

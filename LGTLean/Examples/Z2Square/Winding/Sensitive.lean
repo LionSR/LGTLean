@@ -8,13 +8,38 @@ import LGTLean.Examples.Z2Square.Winding.SoftMode
 import LGTLean.Examples.Winding.PlaneOrbit
 
 /-!
-# From a sensitive-site estimate to a winding tower
+# Excited levels from functions that few spin flips change
 
-The two inputs are order in a square and a bound on the expected
-number of sites where a flip can affect the observable.
-Taking the square to have side proportional to L and the probability
-of sensitivity to have order 1/L gives a tower with energies bounded
-by a constant times M²/L³ for M up to a constant times L.
+Consider the `ℤ₂` gauge theory `a Σ_e (1 - X_e) - b Σ_p W_p` on the `L × L` torus in a sector
+`s ≠ 1` of the values of the two 't Hooft loops, and the ground state `ψ` of the dual Ising model
+with the signs `s`. Let `B_{j,k}`, `j, k ∈ ℤ/2L`, be functions of the spins with `|B| ≤ 1`, odd
+under the reversal of all spins, such that the two translations shift the indices `j` and `k`.
+Assume that
+
+* the flip of one spin changes each `B_{j,k}` by at most `c`;
+* for every site and every configuration, the flip at this site changes at most the fraction `q`
+  of the functions `B_{j,k}`;
+* for every `j, k` the mean number of sites at which a flip changes `B_{j,k}` is at most `m`, in
+  the probabilities `|ψ(x)|²`;
+* the average of `B_{j,k}` over a square of side `n` of indices has a second moment of at least
+  `d > 0`.
+
+Then for `M ≤ R ≤ 2L` with `0 < R² ≤ d n² / 64` the sector contains excited states with the
+momenta `p, 2p, …, M p`, and the energy of the `k`-th one exceeds the lowest one by at most
+`A k²`,
+
+`A = 2 b c² q m · 32 (2L)² / (d R²)`.
+
+If `n` and `R` are proportional to `L` and `c² q m` is of order `L⁻³`, then `A` is of order `L⁻³`.
+The assumptions are hypotheses; they are not derived here.
+
+*Proof.* One Fourier component of `B` has a second moment of at least `d R² / (32 (2L)²)`, and the
+mean squared change of it under the flips is at most `c² q m`, by the Cauchy–Schwarz inequality.
+Then `LGT.Z2.isSectorProgression_of_joint_mode` applies.
+
+## Main results
+
+* `LGT.Z2.hasSectorProgression_of_sensitive`.
 -/
 
 open Matrix Finset
@@ -32,9 +57,14 @@ local notation "𝕍" => Fin 2 → ZMod L
 local notation "𝒮" => (Fin 2 → ZMod L) → ℤ₂
 local notation "ℐ" => ZMod (2 * L)
 
-/-- The translates of a bounded odd test suffice. The support
-fraction q, the one-flip bound c and the mean count m can be
-specified separately. -/
+/-- **Excited levels from functions that few flips change.** Let `B_{j,k}` be odd functions of the
+spins, `|B| ≤ 1`, such that the two translations shift the indices. Let a flip change each
+`B_{j,k}` by at most `c`, let a flip at a given site change at most the fraction `q` of the
+`B_{j,k}`, and let the mean number of sites at which a flip changes `B_{j,k}` be at most `m`. If
+the average of `B` over a square of side `n` of indices has a second moment of at least `d`,
+`M ≤ R ≤ 2L` and `0 < R² ≤ d n² / 64`, the sector `s` contains excited states with momenta
+`p, 2p, …, M p` and energies of at most `A k²` above the lowest one,
+`A = 2 b c² q m · 32 (2L)² / (d R²)`. -/
 theorem hasSectorProgression_of_sensitive (hb : 0 < b) (hd : 0 < d)
     (μ : Fin 2) (hs : (![s.2, s.1] : Fin 2 → ℤˣ) μ = -1)
     {i : 𝒮} (hi : ∀ j, sectorEigenvalue (L := L) a b ![s.2, s.1] j ≤

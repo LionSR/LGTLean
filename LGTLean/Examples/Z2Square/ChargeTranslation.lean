@@ -8,10 +8,35 @@ import LGTLean.Examples.Z2Square.ChargeLimit
 /-!
 # Translations of the torus and static charges
 
-The translation by `z` of the states of the links of the torus maps a lowest state with the static
-charges `s` to a lowest state with the static charges `v ↦ s (v + z)`
-(`LGT.Z2.IsLowestChargeState.translate`), and on a large torus it moves the products of `Z_e` and
-`X_e` near the origin to the products near `z` (`LGT.Z2.inner_translate`).
+Consider the toric code in two fields,
+`H = κ Σ_e (1 - X_e) - b Σ_p W_p - J Σ_v A_v - h Σ_e Z_e`, on the states of the links of the
+`L × L` torus, where `A_v` is the product of the `X_e` at the vertex `v`, and a distribution `s`
+of static charges is a choice of the eigenvalues `A_v = s_v = ±1`. For `z ∈ (ℤ/L)²` let `T_z` be
+the operator `LGT.Z2.translate z`, which pulls the wave function back along the translation by
+`-z`. Then `T_z` is unitary, commutes with `H`, and
+
+`A_v T_z = T_z A_{v+z}`.
+
+For `h = 0` it therefore maps a state of lowest energy with the static charges `s` to one with the
+static charges `v ↦ s (v + z)`. On a large torus it moves the products
+`Π_{e ∈ G} Z_e Π_{e ∈ F} X_e` near the origin to the products near `z`.
+
+The states whose means are those of Ising models with signs of the couplings
+(`LGT.Z2.HasSignedMeans`) have the same property, since a translation of the links is a
+translation of the links of the dual lattice.
+
+## Main definitions
+
+* `LGT.Z2.translate`, `LGT.Z2.planeTranslation`: the translations of the states of the torus and
+  of the links of the plane.
+* `LGT.Z2.IsLowestClassState`: a state of lowest energy for given charges and values of the 't
+  Hooft loops.
+
+## Main results
+
+* `LGT.Z2.twoFieldHamiltonian_translate`: the Hamiltonian commutes with the translations.
+* `LGT.Z2.IsLowestChargeState.translate`, `LGT.Z2.HasSignedMeans.translate`.
+* `LGT.Z2.inner_translate`: the means of products of `Z_e` and `X_e` in a translated state.
 -/
 
 open LGT.SquareTorus (linkTranslation)
@@ -39,15 +64,18 @@ local notation "𝒞" => ((ZMod L × ZMod L) × Bool → ℤˣ)
 theorem linkTranslation_apply (z v : ZMod L × ZMod L) (i : Bool) :
     linkTranslation z (v, i) = (v + z, i) := rfl
 
-/-- The translation of the states by `-z`. -/
+/-- The translation of the states by `-z`: the wave function of `translate z φ` at the
+configuration `g` is that of `φ` at the configuration `e ↦ g (e - z)`. -/
 def translate (z : ZMod L × ZMod L) : 𝓗 →ₗ[ℂ] 𝓗 :=
   (linkEquiv L).symm.toLinearMap ∘ₗ LinearMap.funLeft ℂ ℂ
     (fun g : 𝒞 ↦ g ∘ (linkTranslation z).symm) ∘ₗ (linkEquiv L).toLinearMap
 
+/-- The wave function of a translated state. -/
 theorem linkFun_translate (z : ZMod L × ZMod L) (φ : 𝓗) (g : 𝒞) :
     linkFun (translate z φ) g = linkFun φ (g ∘ (linkTranslation z).symm) :=
   congrFun ((linkEquiv L).apply_symm_apply _) g
 
+/-- The translations by `z` and `-z` are inverse to each other. -/
 theorem translate_neg_translate (z : ZMod L × ZMod L) (φ : 𝓗) :
     translate (-z) (translate z φ) = φ := by
   refine linkFun_injective (funext fun g ↦ ?_)
@@ -57,7 +85,8 @@ theorem translate_neg_translate (z : ZMod L × ZMod L) (φ : 𝓗) :
   change g ((v + -z) + - -z, i) = g (v, i)
   rw [neg_neg, neg_add_cancel_right]
 
-/-- **The products of local operators under translations.** -/
+/-- **The products of local operators under translations**: `Π_{e ∈ G} Z_e Π_{e ∈ F} X_e` on the
+translated state is the translate of the product for the sets `G + z` and `F + z`. -/
 theorem localProduct_translate (z : ZMod L × ZMod L) (G F : Finset ((ZMod L × ZMod L) × Bool))
     (φ : 𝓗) : localProduct G F (translate z φ) = translate z (localProduct
       (G.map (linkTranslation z).toEmbedding) (F.map (linkTranslation z).toEmbedding) φ) := by
@@ -72,6 +101,7 @@ theorem localProduct_translate (z : ZMod L × ZMod L) (G F : Finset ((ZMod L × 
     congr 1
     exact if_congr mem_map_equiv.symm rfl rfl
 
+/-- The translations preserve the inner product. -/
 theorem stateInner_translate (z : ZMod L × ZMod L) (φ φ' : 𝓗) :
     stateInner L (translate z φ) (translate z φ') = stateInner L φ φ' := by
   rw [stateInner_eq_sum, stateInner_eq_sum]
@@ -79,6 +109,7 @@ theorem stateInner_translate (z : ZMod L × ZMod L) (φ φ' : 𝓗) :
   exact Equiv.sum_comp ((linkTranslation z).arrowCongr (Equiv.refl ℤˣ))
     fun g : 𝒞 ↦ star (linkFun φ g) * linkFun φ' g
 
+/-- The translation maps the links at the vertex `v` to those at `v + z`. -/
 theorem map_starSet_translation (z v : ZMod L × ZMod L) :
     (starSet L v).map (linkTranslation z).toEmbedding = starSet L (v + z) := by
   simp only [starSet, map_eq_image, image_symmDiff _ _ (linkTranslation z).injective,
@@ -89,6 +120,7 @@ theorem map_starSet_translation (z v : ZMod L × ZMod L) :
     Prod.ext (sub_add_eq_add_sub _ _ _) rfl
   rw [h1, h2]
 
+/-- The translation maps the links of the plaquette `v` to those of the plaquette `v + z`. -/
 theorem map_plaquetteSet_translation (z v : ZMod L × ZMod L) :
     (plaquetteSet L v).map (linkTranslation z).toEmbedding = plaquetteSet L (v + z) := by
   simp only [plaquetteSet, map_eq_image, image_symmDiff _ _ (linkTranslation z).injective,
@@ -99,11 +131,13 @@ theorem map_plaquetteSet_translation (z v : ZMod L × ZMod L) :
     Prod.ext (add_right_comm _ _ _) rfl
   rw [h1, h2]
 
+/-- `A_v T_z = T_z A_{v+z}`. -/
 theorem starOperator_translate (z v : ZMod L × ZMod L) (φ : 𝓗) :
     starOperator L v (translate z φ) = translate z (starOperator L (v + z) φ) := by
   rw [starOperator_eq_localProduct, localProduct_translate, starOperator_eq_localProduct,
     map_starSet_translation, Finset.map_empty]
 
+/-- The translate of a state with the static charges `s` has the static charges `v ↦ s (v + z)`. -/
 theorem translate_mem_chargeSpace {s : ZMod L × ZMod L → ℤˣ} {φ : 𝓗} (hφ : φ ∈ chargeSpace L s)
     (z : ZMod L × ZMod L) : translate z φ ∈ chargeSpace L fun v ↦ s (v + z) :=
   mem_chargeSpace.2 fun v ↦ by
@@ -158,6 +192,7 @@ theorem IsLowestChargeState.translate {κ b J : ℝ} {s : ZMod L × ZMod L → �
       exact h4.symm
     · rw [twoFieldHamiltonian_translate, h3, map_smul]
 
+/-- The product of the signs of the links at a vertex, for a translated configuration. -/
 theorem linkCharacter_comp_translation (j : 𝒞) (z v : ZMod L × ZMod L) :
     linkCharacter (j ∘ linkTranslation z) (starConfig v) =
       linkCharacter j (starConfig (v + z)) := by
@@ -168,6 +203,7 @@ theorem linkCharacter_comp_translation (j : 𝒞) (z v : ZMod L × ZMod L) :
   rw [linkCharacter_starConfig, linkCharacter_starConfig]
   simp only [Function.comp_apply, linkTranslation_apply, h1, h2]
 
+/-- The holonomies of the plaquettes of a translated configuration. -/
 theorem plaquetteSign_comp_translation (g : 𝒞) (z p : ZMod L × ZMod L) :
     plaquetteSign (g ∘ linkTranslation z) p = plaquetteSign g (p + z) := by
   have h1 : ((p.1 + 1, p.2) : ZMod L × ZMod L) + z = ((p + z).1 + 1, (p + z).2) :=
@@ -184,6 +220,7 @@ theorem vertexEquiv_add' (p z : ZMod L × ZMod L) :
     vertexEquiv L (p + z) = vertexEquiv L p + vertexEquiv L z := funext fun μ ↦ by
   fin_cases μ <;> rfl
 
+/-- The dual link of a translated link is the translate of the dual link. -/
 theorem dualLinkEquiv_translation (z : ZMod L × ZMod L) (e : (ZMod L × ZMod L) × Bool) :
     dualLinkEquiv (linkTranslation z e) = dualTranslation z (dualLinkEquiv e) := by
   obtain ⟨⟨a, b⟩, i⟩ := e
@@ -199,6 +236,7 @@ theorem dualLinkEquiv_translation (z : ZMod L × ZMod L) (e : (ZMod L × ZMod L)
     exact congrArg (fun u ↦ (vertexEquiv L u, (0 : Fin 2)))
       (Prod.ext (sub_add_eq_add_sub _ _ _).symm rfl)
 
+/-- The signs of the couplings of the dual model for a translated configuration. -/
 theorem dualSigns_comp_translation (j : 𝒞) (z : ZMod L × ZMod L) :
     dualSigns (j ∘ linkTranslation z) = dualSigns j ∘ dualTranslation z := funext fun e ↦ by
   obtain ⟨e, rfl⟩ := dualLinkEquiv.surjective e
@@ -249,6 +287,8 @@ structure IsLowestClassState (κ b J : ℝ) (s : ZMod L × ZMod L → ℤˣ) (w 
   /-- The energy is the lowest one. -/
   lowest : IsClassLowerBound L κ b J s w E
 
+/-- For `b > 0` the means in a state of lowest energy in one class are those of an Ising model
+with signs of the couplings. -/
 theorem IsLowestClassState.hasSignedMeans {κ b J E : ℝ} (hb : 0 < b) {s : ZMod L × ZMod L → ℤˣ}
     {w : ℤˣ × ℤˣ} {ψ : 𝓗} (h : IsLowestClassState L κ b J s w E ψ) :
     HasSignedMeans L κ b s ψ := by
@@ -276,7 +316,9 @@ def planeTranslation (z : ℤ × ℤ) : 𝔼 ↪ 𝔼 :=
 theorem planeTranslation_apply (z v : ℤ × ℤ) (i : Bool) :
     planeTranslation z (v, i) = (v + z, i) := rfl
 
-/-- **The translation of the products near the origin.** -/
+/-- **The translation of the products near the origin.** If the sets `G` and `F` of links of the
+plane start in the box of size `r` and the torus is large compared with `|z| + r`, the mean of
+their product in `T_z ψ` is the mean in `ψ` of the product for the sets translated by `z`. -/
 theorem inner_translate {z : ℤ × ℤ} {r : ℕ} (hL : 2 * (z.1.natAbs + z.2.natAbs + r) < L)
     {G F : Finset 𝔼} (hG : ∀ e ∈ G, e.1 ∈ boxVertices r) (hF : ∀ e ∈ F, e.1 ∈ boxVertices r)
     (ψ : 𝓗) :

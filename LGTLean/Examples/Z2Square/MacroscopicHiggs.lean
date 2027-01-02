@@ -7,11 +7,29 @@ import LGTLean.Examples.Z2Square.HiggsLocalOrder
 import LGTLean.Examples.Z2Square.CodeSquares
 
 /-!
-# Macroscopic local order with dynamical charges
+# The gauge theory with charges on squares of side at most `(1 - η) L - 1`
 
-Lift the toric-code band into the physical space of the gauge theory with matter.
-Fixing the unitary gauge enlarges a square by one lattice step. The spectral gap,
-splitting, norm bound and almost exponential compression error are unchanged.
+Consider the `ℤ₂` gauge theory with Higgs matter on the `L × L` torus,
+`κ Σ_e (1 - X_e) - b Σ_p W_p - J Σ_v σ^x_v - h Σ_e σ^z_{src e} Z_e σ^z_{dst e}`, on its
+gauge-invariant states. In the unitary gauge it is the toric code in two fields, and an operator
+on the matter and the links of a square of side `r` becomes an operator on the links of a square
+of side `r + 1`. From the estimates `LGT.Z2.HasToricCode` we obtain four orthonormal
+gauge-invariant eigenstates with energies within `C e^{-cL}`, a gap `g` above them, and for
+`0 < η ≤ 1`, `8 ≤ ηL` and `r + 1 + ηL ≤ L` the estimate
+
+`|⟨Ψ_i, O Ψ_j⟩ - z δ_{ij}| ≤ B A(η) exp (-a(η) L / (1 + log (1 + L)))`
+
+for operators `O` of norm at most `B` on a square of side `r`, which need not be gauge invariant.
+This holds in a rectangle of fields around each axis, below the critical value of the pure gauge
+theory.
+
+## Main definitions
+
+* `LGT.Z2.HasHiggsCodeLevels`: the four states with the estimate.
+
+## Main results
+
+* `LGT.Z2.HasToricCode.higgs`, `LGT.Z2.exists_higgsMacroscopicOrder`.
 -/
 
 open SpectralFilter
@@ -29,8 +47,11 @@ local notation "ℰ" => (ZMod L × ZMod L) × Bool
 local notation "𝓚" => HiggsSpace (ZMod L × ZMod L) ((ZMod L × ZMod L) × Bool)
 
 variable (L) in
-/-- Four gauge-invariant eigenstates with macroscopic order for matter and links. The
-operator being tested need not preserve the physical subspace. -/
+/-- There are four orthonormal gauge-invariant eigenstates with energies within `C e^{-cL}` of
+`E₀`, all gauge-invariant eigenvectors outside of their span have energy at least `E₀ + g`, and
+for `0 < η ≤ 1`, `8 ≤ ηL`, `r + 1 + ηL ≤ L` every operator of norm at most `B` on the matter and
+the links of a square of side `r` is a multiple of the identity between them up to
+`B · regionCost (g/4) M η · exp (-regionRate (g/4) M η · nearLinear L)`. -/
 def HasHiggsCodeLevels (κ b J h C c g M : ℝ) : Prop :=
   ∃ (E₀ : ℝ) (E : Fin 4 → ℝ), (∀ i, |E i - E₀| ≤ C * Real.exp (-(c * L))) ∧
     ∃ Ψ : Fin 4 → 𝓚, (∀ i j, higgsInner L (Ψ i) (Ψ j) = if i = j then 1 else 0) ∧
@@ -42,6 +63,8 @@ def HasHiggsCodeLevels (κ b J h C c g M : ℝ) : Prop :=
           ∃ z : ℂ, ∀ i j, ‖higgsInner L (Ψ i) (O (Ψ j)) - if i = j then z else 0‖ ≤
             B * (regionCost (g / 4) M η * Real.exp (-(regionRate (g / 4) M η * nearLinear L)))
 
+/-- The estimates `HasToricCode` for the toric code in two fields imply `HasHiggsCodeLevels` for
+the gauge theory with charges at the same couplings. -/
 theorem HasToricCode.higgs (H : HasToricCode L κ b J h C c g M) :
     HasHiggsCodeLevels L κ b J h C c g M := by
   obtain ⟨ψ, hψ, hcode⟩ := H.states
@@ -51,9 +74,10 @@ theorem HasToricCode.higgs (H : HasToricCode L κ b J h C c g M) :
     (restrictOperator_mem hO) hB (hasNormLE_restrictOperator hn)
   exact ⟨z, fun i j ↦ by rw [hi]; exact hz i j⟩
 
-/-- **Uniform macroscopic Higgs order along both axes**, with either sign of the fields.
-This uses the critical value at zero second field. The size of the interval transverse
-to the axis is existential. -/
+/-- Let `l` be the critical value of the pure `ℤ₂` gauge theory and `κ₀ < l b / 2`, `b, J > 0`.
+There are `h₀ > 0` and constants such that for all large `L` and all real `κ, h` with `|κ| ≤ κ₀`,
+`|h| ≤ h₀` the property `HasHiggsCodeLevels` holds at `(κ, b, J, h)` and at the exchanged
+couplings `(h, J, b, κ)`. No value of `h₀` is given. -/
 theorem exists_higgsMacroscopicOrder : ∃ l : ℝ, 0 < l ∧
     (∀ {κ b : ℝ}, 0 < κ → 0 < b → (HasTopologicalOrder κ b ↔ κ < l * b / 2)) ∧
     ∀ {b J κ₀ : ℝ}, 0 < b → 0 < J → κ₀ < l * b / 2 →

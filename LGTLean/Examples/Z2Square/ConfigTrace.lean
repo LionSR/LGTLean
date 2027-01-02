@@ -21,10 +21,20 @@ four pairs of periodic and antiperiodic boundary conditions. Since
 `2 cosh (u J) = e^{u J} (1 + e^{-2 u J})`, all states with charges together contribute at most the
 fraction `(1 + e^{-2 u J})^{L²} - 1`.
 
-*Proof.* The kernel `K(g; s, U) = χ_s(w(g)) χ_U(Φ(g))`, with the windings `w` and the fluxes `Φ`,
-intertwines `M` with the `N_s` (`LGT.Z2.configMatrix_mul_sectorKernel`), and `K Kᵀ` is a multiple
-of the sum over all gauge transformations (`LGT.Z2.sectorKernel_mul_transpose`), since a
-configuration is determined up to a gauge transformation by `Φ` and `w`.
+*Proof.* The kernel `K(g; s, U) = χ_s(w(g)) χ_U(Φ(g))`, with the windings `w`, the fluxes `Φ`, a
+sector `s` of the boundary conditions and a configuration `U` of the dual spins, intertwines `M`
+with the `N_s` (`LGT.Z2.configMatrix_mul_sectorKernel`), and `K Kᵀ` is a multiple of the sum over
+all gauge transformations (`LGT.Z2.sectorKernel_mul_transpose`), since a configuration is
+determined up to a gauge transformation by `Φ` and `w`.
+
+## Main definitions
+
+* `LGT.Z2.gaugeMatrix`, `LGT.Z2.chargedMatrix`, `LGT.Z2.sectorKernel`, `LGT.Z2.sectorMatrix`.
+
+## Main results
+
+* `LGT.Z2.configMatrix_mul_sectorKernel`, `LGT.Z2.sectorKernel_mul_transpose`,
+  `LGT.Z2.trace_chargedMatrix_le`.
 -/
 
 open LGT.GroupElement (sgn)
@@ -75,6 +85,7 @@ theorem gaugeMatrix_nonneg (k : ZMod L × ZMod L → ℤˣ) (g g' : 𝒞) : 0 �
   rw [gaugeMatrix_apply]
   split_ifs <;> norm_num
 
+/-- The gauge transformations commute with the matrix of the gauge theory. -/
 theorem commute_gaugeMatrix (κ b : ℝ) (k : ZMod L × ZMod L → ℤˣ) :
     Commute (gaugeMatrix k) (configMatrix (L := L) κ b) := by
   ext g g'
@@ -107,6 +118,7 @@ def sectorKernel : Matrix 𝒞 𝒟 ℝ :=
 theorem sectorKernel_apply (g : 𝒞) (q : 𝒟) : sectorKernel g q =
     sgnR (sectorSign q.2 (winding g)) * sgnR (spinCharacter q.1 (Φ g)) := rfl
 
+/-- The kernel of the duality is gauge invariant. -/
 theorem sectorKernel_gaugeAct (k : ZMod L × ZMod L → ℤˣ) (g : 𝒞) (q : 𝒟) :
     sectorKernel (gaugeAct (Λ := squareTorus L) k g) q = sectorKernel g q := by
   rw [sectorKernel_apply, sectorKernel_apply, fluxMap_gaugeAct, winding_gaugeAct]
@@ -142,6 +154,8 @@ def trivialCount : ℕ :=
 theorem trivialCount_pos : 0 < trivialCount L :=
   card_pos.2 ⟨1, mem_filter.2 ⟨mem_univ _, gaugeAct_one _⟩⟩
 
+/-- The sum over all gauge transformations has the entry `trivialCount L` at two configurations
+with the same windings and fluxes, and zero otherwise. -/
 theorem sum_gaugeMatrix_apply (g g' : 𝒞) : (∑ k, gaugeMatrix k) g g' =
     if winding g = winding g' ∧ Φ g = Φ g' then (trivialCount L : ℝ) else 0 := by
   rw [Matrix.sum_apply]
@@ -207,6 +221,8 @@ theorem isHermitian_sectorMatrix (κ b : ℝ) : (sectorMatrix (L := L) κ b).IsH
   rw [IsHermitian, sectorMatrix, blockDiagonal_conjTranspose]
   exact congrArg _ (funext fun s ↦ (isHermitian_twistedMatrix _ κ b).eq)
 
+/-- The kernel of the duality maps the flip of a link to the coupling of the two dual spins at the
+dual link, with the sign of the boundary condition. -/
 theorem sectorKernel_flip (g : 𝒞) (e : (ZMod L × ZMod L) × Bool) (U : (Fin 2 → ZMod L) → ℤ₂)
     (s : ℤˣ × ℤˣ) : sectorKernel (g * Pi.mulSingle e (-1)) (U, s) =
       sgnR (torusSign ![s.2, s.1] (dualLink e)) * (sgn (U (dualLink e).1) *
@@ -220,6 +236,7 @@ theorem sectorKernel_flip (g : 𝒞) (e : (ZMod L × ZMod L) × Bool) (U : (Fin 
     fluxMap_mul_mulSingle, spinCharacter_mul, sgnR_mul, sgnR_mul, h1, ← twistSign_eq, twistSign]
   ring
 
+/-- The kernel of the duality maps the flip of a dual spin to the holonomy of the plaquette. -/
 theorem sectorKernel_flipSpin (g : 𝒞) (p : ZMod L × ZMod L) (U : (Fin 2 → ZMod L) → ℤ₂)
     (s : ℤˣ × ℤˣ) : sectorKernel g (flipSpin (vertexEquiv L p) U, s) =
       ((plaquetteSign g p : ℤ) : ℝ) * sectorKernel g (U, s) := by
@@ -271,6 +288,7 @@ theorem configMatrix_mul_sectorKernel (κ b : ℝ) :
 
 /-! ### The bound of the partition function -/
 
+/-- The trace of `e^{uN}` for the four Ising models together is the sum of the four traces. -/
 theorem trace_exp_sectorMatrix (κ b u : ℝ) :
     (NormedSpace.exp (u • sectorMatrix (L := L) κ b)).trace =
       ∑ s : ℤˣ × ℤˣ, twistedTrace (torusSign (l := L) ![s.2, s.1]) κ b u := by

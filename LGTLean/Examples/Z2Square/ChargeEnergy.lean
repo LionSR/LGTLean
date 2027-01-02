@@ -8,13 +8,24 @@ import LGTLean.Examples.Z2Square.ChargePlane
 /-!
 # The energy of states with static charges as a sum of local energies
 
-`H = κ Σ_e (1 - X_e) - b Σ_p W_p - J Σ_v A_v` on the `L × L` torus. The energy of an eigenvector
-with the static charges `s` is `Σ_u e(u) - J Σ_v s_v`, where `e(u)` is the mean of the terms of the
-two links and of the plaquette at the vertex `u`; it is written as the energy at the origin of the
-state translated by `-u` (`LGT.Z2.energy_eq_sum`). The lowest energy with static charges is at
-least that without charges, apart from the term with the `A_v` (`LGT.Z2.energy_one_le`): the
-absolute values of the coefficients of a state with charges, in the basis of the configurations of
-the links, are those of a state without charges whose energy is not larger.
+Consider `H = κ Σ_e (1 - X_e) - b Σ_p W_p - J Σ_v A_v` on the `L × L` torus, where `A_v` is the
+product of the `X_e` at the vertex `v`, and static charges `s` are given eigenvalues
+`A_v = s_v = ±1`. For `L ≥ 3` the energy of a normalized eigenvector with the charges `s` is
+`Σ_u e(u) - J Σ_v s_v`, where `e(u)` is the mean of the terms of the two links and of the
+plaquette at the vertex `u`; it is written as the energy at the origin of the state translated by
+`-u` (`LGT.Z2.energy_eq_sum`). For `κ ≥ 0` the lowest energy with static charges is at least that
+without charges, apart from the term with the `A_v` (`LGT.Z2.energy_one_le`): the absolute values of
+the coefficients of a state with charges, in the basis of the configurations of the links, are those
+of a state without charges whose energy is not larger.
+
+## Main definitions
+
+* `LGT.Z2.originEnergy` — the energy of the terms at the origin, as a function of the means.
+* `LGT.Z2.torusMean` — the means of the products of `Z_e` and `X_e` in a state of the torus.
+
+## Main results
+
+* `LGT.Z2.energy_eq_sum`, `LGT.Z2.energy_one_le`.
 -/
 
 open LGT.SquareTorus (linkTranslation)
@@ -44,6 +55,8 @@ theorem shiftPlaquette_zero_near : ∀ e ∈ shiftPlaquette (Equiv.addRight 1) (
     e.1 ∈ boxVertices 1 := by
   decide
 
+/-- If the means of the products in the box of size one differ by at most `δ`, the energies at the
+origin differ by at most `(2 κ + b) δ`. -/
 theorem abs_originEnergy_sub_le {κ b δ : ℝ} (hκ : 0 ≤ κ) (hb : 0 ≤ b)
     {f f' : Finset 𝔼 → Finset 𝔼 → ℂ} (h : ∀ G F, (∀ e ∈ G, e.1 ∈ boxVertices 1) →
       (∀ e ∈ F, e.1 ∈ boxVertices 1) → ‖f G F - f' G F‖ ≤ δ) :
@@ -99,7 +112,9 @@ theorem centred_zero : centred L 0 = 0 := by
   have h := centred_intCast L (x := 0) (by have := NeZero.pos L; simpa using this)
   rwa [Int.cast_zero] at h
 
-/-- **The energy as a sum of local energies.** -/
+/-- **The energy as a sum of local energies.** If a normalized eigenvector `ψ` of `H` has the
+static charges `s`, its energy is the sum over `u` of the energies at the origin of the state
+translated by `-u`, minus `J Σ_v s_v`. -/
 theorem energy_eq_sum (hL : 3 ≤ L) {κ b J E : ℝ} {s : ZMod L × ZMod L → ℤˣ} {ψ : 𝓗}
     (hψ : ψ ∈ chargeSpace L s) (h1 : ‖torusState L ψ‖ = 1)
     (hE : twoFieldHamiltonian L κ b J (0 : ℝ) ψ = (E : ℂ) • ψ) :
@@ -145,7 +160,8 @@ theorem energy_eq_sum (hL : 3 ≤ L) {κ b J E : ℝ} {s : ZMod L × ZMod L → 
   rw [Fintype.sum_prod_type_right, Fintype.sum_bool]
   simp only [sum_sub_distrib, sum_add_distrib, ← mul_sum]
 
-/-- **Static charges do not lower the energy**, apart from the term with the `A_v`. -/
+/-- **Static charges do not lower the energy**, apart from the term with the `A_v`: for `J = 0`
+and `κ ≥ 0` the lowest energy with the charges `s` is at least that without charges. -/
 theorem energy_one_le (hL : 2 ≤ L) {κ b E₀ E : ℝ} (hκ : 0 ≤ κ) {s : ZMod L × ZMod L → ℤˣ}
     (h₀ : IsLowestChargeEnergy L κ b 0 (fun _ ↦ 1) E₀) (h : IsLowestChargeEnergy L κ b 0 s E) :
     E₀ ≤ E := by

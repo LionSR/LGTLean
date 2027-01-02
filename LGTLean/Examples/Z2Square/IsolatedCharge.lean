@@ -35,6 +35,17 @@ compactness; only the energy distinguishes the phases, and it is that of the app
 That `ω_v` is unique, or has a gap above it, is not proved. Nor is it that `ω_v` is a ground state
 for all local operators, also those that change or move the charges.
 Nothing is said about `κ = l |β|` and about a second field `h ≠ 0`.
+
+## Main definitions
+
+* `LGT.Z2.planeStar`, `LGT.Z2.boxLoop` — the operator `A_v` and the loop around a box, on the
+  plane.
+* `LGT.Z2.IsStaticGroundState` — a ground state of the plane with given static charges.
+
+## Main results
+
+* `LGT.Z2.exists_oneCharge_limit`, `LGT.Z2.areDisjoint_of_boxLoop`,
+  `LGT.Z2.exists_isolatedCharge`.
 -/
 
 open Finset Filter ManyBody Topology
@@ -171,7 +182,7 @@ def planeStar (v : ℤ × ℤ) : quasiLocalStarAlgebra 𝔼 ℤˣ :=
   ⟨signFlip ∅ (shiftStar (Equiv.addRight 1) v),
     LocalNet.region_le_quasiLocal _ _ (signFlip_mem_region _ _)⟩
 
-/-- The vertices with coordinates of at most `R`. -/
+/-- The vertices with coordinates of absolute value at most `R`. -/
 def boxVertices (R : ℕ) : Finset (ℤ × ℤ) := Icc (-(R : ℤ)) R ×ˢ Icc (-(R : ℤ)) R
 
 theorem mem_boxVertices {R : ℕ} {v : ℤ × ℤ} :
@@ -202,11 +213,14 @@ the box. It measures the parity of the charge in the box. -/
 def boxLoop (R : ℕ) : quasiLocalStarAlgebra 𝔼 ℤˣ :=
   ⟨signFlip ∅ (boxCut R), LocalNet.region_le_quasiLocal _ _ (signFlip_mem_region _ _)⟩
 
+/-- The closed 't Hooft loop around a box has norm at most one. -/
 theorem norm_boxLoop_le (R : ℕ) : ‖boxLoop R‖ ≤ 1 := norm_signFlip_le _ _
 
+/-- The closed 't Hooft loop around a box is self-adjoint. -/
 theorem star_boxLoop (R : ℕ) : star (boxLoop R) = boxLoop R :=
   Subtype.ext (star_signFlip (.inl rfl))
 
+/-- The square of the closed 't Hooft loop around a box is the identity. -/
 theorem boxLoop_mul_self (R : ℕ) : boxLoop R * boxLoop R = 1 := by
   refine Subtype.ext (ContinuousLinearMap.ext fun f ↦ lp.ext (funext fun x ↦ ?_))
   change signFlip ∅ (boxCut R) (signFlip ∅ (boxCut R) f) x = f x
@@ -228,6 +242,8 @@ theorem commute_boxLoop {S₀ : Finset 𝔼} {X : quasiLocalStarAlgebra 𝔼 ℤ
   · obtain ⟨⟨x, y⟩, i⟩ := e
     cases i <;> simp only [linkEnd, Bool.false_eq_true, ite_true, ite_false] at h2 ⊢ <;> omega
 
+/-- The commutators of the loops around larger and larger boxes with a fixed local operator tend
+to zero. -/
 theorem tendsto_commutator_boxLoop {X : quasiLocalStarAlgebra 𝔼 ℤˣ}
     (hX : X ∈ {X : quasiLocalStarAlgebra 𝔼 ℤˣ | ∃ S₀, X.val ∈ (configNet 𝔼 ℤˣ).region S₀}) :
     Tendsto (fun R ↦ boxLoop R * X - X * boxLoop R) atTop (𝓝 0) := by
@@ -258,7 +274,7 @@ variable {L : ℕ} [NeZero L]
 local notation "𝓗" => StateSpace (ZMod L × ZMod L) ((ZMod L × ZMod L) × Bool)
 
 variable (L) in
-/-- The links of the torus with one end in the box. -/
+/-- The links of the torus with exactly one end in the box. -/
 def torusCut (R : ℕ) : Finset ((ZMod L × ZMod L) × Bool) :=
   univ.filter fun e ↦ ¬(torusVertex L ((squareTorus L).src e) ∈ boxVertices R ↔
     torusVertex L ((squareTorus L).dst e) ∈ boxVertices R)
@@ -272,6 +288,7 @@ theorem natAbs_centred_add_one_le {R : ℕ} (hL : 2 * R + 6 < L) (x : ZMod L) :
     rw [torusShift_centred] at h1
     omega
 
+/-- For `L > 2R + 6` the links of the torus that leave the box are those of the plane. -/
 theorem map_torusCut {R : ℕ} (hL : 2 * R + 6 < L) :
     (torusCut L R).map (torusLink L) = boxCut R := by
   have hend : ∀ e : (ZMod L × ZMod L) × Bool, torusVertex L ((squareTorus L).dst e) ∈
@@ -332,6 +349,7 @@ theorem map_starSet_eq {u : ZMod L × ZMod L} (h1 : 2 * (torusVertex L u).1.natA
   rw [map_starSet, shiftStar, shiftStar, torusShift_symm_eq L h1, torusShift_symm_eq L h2]
   rfl
 
+/-- The operator `A_u` of the torus on the states of the torus placed on the plane. -/
 theorem starOperator_torusState (u : ZMod L × ZMod L) (φ : 𝓗) :
     torusState L (starOperator L u φ) =
       signFlip ∅ ((starSet L u).map (torusLink L)) (torusState L φ) := by

@@ -7,17 +7,40 @@ import LGTLean.Examples.Winding.IsingTower
 import LGTLean.Examples.Z2Square.LocalIndistinguishability
 
 /-!
-# Excitations above the minimum of a winding sector
+# Excited levels at fixed 't Hooft loops in the `ℤ₂` gauge theory
 
-We transfer the orthonormal family in the even spin space through Wegner
-duality to the gauge-invariant state space of LGTLean. The sector is
-specified by the joint eigenvalues of the two 't Hooft loops, in the same
-convention as IsSectorGround. The scalar shift of the energy is the same
-for every state and for the sector minimum.
+Consider the `ℤ₂` gauge theory `H = a Σ_e (1 - X_e) - b Σ_p W_p` on the gauge-invariant states of
+the links of the `L × L` torus, `a ≥ 0`, `b > 0`. The two 't Hooft loops around the torus commute
+with `H`; the gauge-invariant states with given values `s = (s₁, s₂)`, `s_i = ±1`, form a sector.
+The sector is nontrivial if `s ≠ 1`, and its lowest state then contains an electric string that
+winds around the torus.
 
-The remaining input is a lower bound for the second moment in one
-specified square of the signed Ising model. The conditional conclusion
-uses neither the critical point nor the parity of the side length.
+By duality the sector is the space of even functions of the spins of an Ising model in a
+transverse field with matrix `T_s = LGT.Z2.twistedMatrix (torusSign s) a b`, whose couplings have
+the sign `-1` across a line of the torus for every nontrivial component of `s`. The energy is
+`-t - b L²` for the eigenvalue `t` of `T_s`. An orthonormal family of even eigenvectors of the
+dual model therefore gives an orthonormal family of gauge-invariant eigenvectors with the same
+differences of energies.
+
+Main consequence: let `0 < α`, `0 < γ`, `α + 3γ ≤ 1`, and let `γ ≤ α`, or `L` be a prime number or
+a power of two. If in the ground state of `T_s`, `s ≠ 1`, the mean of the spins over a square of
+side `⌊L^α⌋` has a second moment of at least `d > 0`, then for all large `L` the sector has at
+least `(d / 256) L^γ` levels above its lowest energy by at most
+
+`64 (b + 8 a) d^{-2} L^{-2α}`.
+
+The lower bound for the second moment is a hypothesis.
+
+## Main definitions
+
+* `LGT.Z2.IsSectorTower`: an orthonormal family of excited states of a sector with bounds for
+  their energies.
+* `LGT.Z2.HasSectorTower`: a lower bound for the number of excited levels of a sector in a window.
+
+## Main results
+
+* `LGT.Z2.isSectorTower_of_even`, `LGT.Z2.hasSectorTower_of_even`: the transfer by duality.
+* `LGT.Z2.eventually_hasSectorTower_of_moment`: the main consequence.
 -/
 
 open LGT.GroupElement (sgn)
@@ -37,8 +60,9 @@ local notation "𝒮" => (Fin 2 → ZMod L) → ℤ₂
 local notation "𝓗" => StateSpace (ZMod L × ZMod L) ((ZMod L × ZMod L) × Bool)
 
 variable (L) in
-/-- An orthonormal family of physical eigenvectors in sector s.
-Each specified energy increment is measured from the exact sector minimum. -/
+/-- The vectors `v_i` are orthonormal gauge-invariant eigenvectors of `H` with the values `s` of
+the 't Hooft loops, and the energy of `v_i` is larger than the lowest energy `E` of this sector
+and at most `E + u_i`. -/
 def IsSectorTower (a b : ℝ) (s : ℤˣ × ℤˣ) {m : ℕ} (u : Fin m → ℝ)
     (v : Fin m → 𝓗) : Prop :=
   ∃ (E : ℝ) (φ : 𝓗) (e : Fin m → ℝ), IsSectorGround L a b s φ ∧
@@ -51,14 +75,16 @@ def IsSectorTower (a b : ℝ) (s : ℤˣ × ℤˣ) {m : ℕ} (u : Fin m → ℝ)
       (couplings (L := L) a b).interaction.hamiltonian (v i) = (e i : ℂ) • v i
 
 variable (L) in
-/-- A lower bound k on the number of levels, counted with multiplicity,
-strictly above the minimum of sector s and at most u above it. -/
+/-- The sector `s` has at least `k` levels, counted with multiplicity, with energies in
+`(E, E + u]`, where `E` is the lowest energy of the sector. -/
 def HasSectorTower (a b : ℝ) (s : ℤˣ × ℤˣ) (k u : ℝ) : Prop :=
   ∃ (m : ℕ) (v : Fin m → 𝓗), k ≤ m ∧ IsSectorTower L a b s (fun _ ↦ u) v
 
 variable {a b k u : ℝ} {s : ℤˣ × ℤˣ} {m : ℕ}
   {i : (Fin 2 → ZMod L) → ℤ₂}
 
+/-- The lowest energy of the sector `s` is `-t - b L²`, `t` the largest eigenvalue of the dual
+matrix with the signs `s`. -/
 theorem IsSectorGround.energy_of_max (hb : 0 < b) {φ : 𝓗} (h : IsSectorGround L a b s φ)
     (hi : ∀ j, sectorEigenvalue (L := L) a b ![s.2, s.1] j ≤
       sectorEigenvalue a b ![s.2, s.1] i) :
@@ -78,8 +104,10 @@ private theorem gauge_independent {v : Fin m → 𝓗}
   have h := congrArg (stateInner L (v i)) hg
   simpa [map_sum, map_smul, ho] using h
 
-/-- An orthonormal family of even dual eigenvectors lifts to an
-orthonormal family in the prescribed physical sector. -/
+/-- An orthonormal family of even eigenvectors of the dual model with the signs `s`, whose
+energies exceed the lowest one by more than zero and at most `w_j`, gives an orthonormal family of
+gauge-invariant eigenvectors in the sector `s` with the same bounds. It is the image under the
+duality map, multiplied by a constant. -/
 theorem isSectorTower_of_even (hb : 0 < b)
     (hi : ∀ j, sectorEigenvalue (L := L) a b ![s.2, s.1] j ≤
       sectorEigenvalue a b ![s.2, s.1] i)
@@ -146,7 +174,9 @@ theorem isSectorTower_of_even (hb : 0 < b)
   · unfold y
     rw [map_smul, hH, smul_comm]
 
-/-- A common window for the even states gives the same count in the gauge sector. -/
+/-- If the dual model with the signs `s` has at least `k` orthonormal even eigenvectors with
+energies in `(E, E + u]`, `E` its lowest energy, then the sector `s` of the gauge theory has at
+least `k` levels in the window of width `u` above its lowest energy. -/
 theorem hasSectorTower_of_even (hb : 0 < b)
     (hi : ∀ j, sectorEigenvalue (L := L) a b ![s.2, s.1] j ≤
       sectorEigenvalue a b ![s.2, s.1] i)
@@ -160,6 +190,7 @@ theorem hasSectorTower_of_even (hb : 0 < b)
   obtain ⟨c, hc⟩ := isSectorTower_of_even hb hi (v := v) (e := e) (w := fun _ ↦ u) ho hv
   exact ⟨m, _, hk, hc⟩
 
+/-- The bounds for the energies may be increased. -/
 theorem IsSectorTower.mono {v : Fin m → 𝓗} {w w' : Fin m → ℝ}
     (h : IsSectorTower L a b s w v) (hle : ∀ j, w j ≤ w' j) : IsSectorTower L a b s w' v := by
   obtain ⟨E, φ, e, hφ, hH, hlin, horth, hv⟩ := h
@@ -167,14 +198,14 @@ theorem IsSectorTower.mono {v : Fin m → 𝓗} {w w' : Fin m → ℝ}
   obtain ⟨hp, hs, hlt, hu, he⟩ := hv j
   exact ⟨hp, hs, hlt, hu.trans (add_le_add_right (hle j) _), he⟩
 
-/-- **Low excitations of a winding electric string.** For every nontrivial
-electric flux on any sufficiently large torus, the indicated second moment
-of one dual square gives an explicit lower bound on the number of levels
-above the minimum in that very sector. No statement about that second
-moment is assumed in the untwisted model.
-
-For α = 1/1200 take γ = 1/1200 on all tori and γ = 1199/3600 on prime
-or dyadic side lengths. The threshold is independent of the couplings. -/
+/-- **Low excitations in a nontrivial sector of the 't Hooft loops.** Let `α, γ, d > 0` and
+`α + 3 γ ≤ 1`. For all sufficiently large `L`, all `a ≥ 0`, `b > 0` and all `s ≠ 1`: let `γ ≤ α`,
+or `L` be a prime number or a power of two. If the mean of the spins over the square of side
+`⌊L^α⌋` has a second moment of at least `d` in the ground state of the dual model with the signs
+`s`, the sector `s` has at least `(d / 256) L^γ` levels above its lowest energy by at most
+`64 (b + 8 a) d^{-2} L^{-2α}`. The bound for `L` does not depend on the couplings. For example
+`α = γ = 1/1200` is allowed for all `L`, and `α = 1/1200`, `γ = 1199/3600` if `L` is a prime
+number or a power of two. -/
 theorem eventually_hasSectorTower_of_moment {α γ d : ℝ} (hγ : 0 < γ) (hα : 0 < α)
     (hα' : α + 3 * γ ≤ 1)
     (hd : 0 < d) :

@@ -8,17 +8,34 @@ import LGTLean.Examples.Z2Square.OneScale
 import LGTLean.Net.BadShellBound
 
 /-!
-# The toric code in two fields: the two inputs from the pure gauge theory
+# Two estimates in the classical model of the toric code from the pure gauge theory
 
-For the set of all time steps `1/(m + 1)` with the finite criterion of the pure `ℤ₂` gauge theory
-(`LGT.Z2.IsGoodStep`), which is infinite for some `M`, `R` in the phase with topological order:
+The toric code in two fields, `H = κ Σ_e (1 - X_e) - b Σ_p W_p - J Σ_v A_v - s Σ_e Z_e` with
+`b = -2β > 0`, is the limit of a classical model of spins on the links of a cubic lattice in space
+and time with the time step `1/(m + 1)`; plaquettes and links are its cells. In the phase of the
+pure `ℤ₂` gauge theory with topological order the finite criterion for the decay of the
+correlations of the dual Ising model holds for a fixed box with sides `M + 1` and `R + 1` and for
+infinitely many `m` (`LGT.Z2.IsGoodStep`). For all these time steps we prove, with constants that
+depend only on `M`, `R` and `J`:
 
-* `LGT.Z2.hasDualDecay`: the correlations of the dual Ising model of every sub-box decay, which is
-  the input of `LGT.CubicCells.exists_notGood_le` in `LGTLean/Net/BadShellBound.lean`;
-* `LGT.Z2.hasSmallOscillation`: the influence of the boundary at one scale is small, the hypothesis
-  `LGT.Z2.HasSmallOscillation` of `LGTLean/Examples/Z2Square/BoxDecay.lean`.
+* the correlations of the dual Ising model of every sub-box decay exponentially, with free and
+  with wired exterior (`LGT.Z2.HasDualDecay`). This is the hypothesis of
+  `LGT.CubicCells.exists_notGood_le` in `LGTLean/Net/BadShellBound.lean`;
+* the mean of a cell in the middle of a box with `k` blocks to each side, computed without its own
+  coupling, changes by at most `C (s k³ + k³ e^{-ck})` between free and fixed links at the boundary
+  (`LGT.Z2.HasSmallOscillation`).
 
-The constants depend on `M`, `R` and `J` only.
+These are the inputs of the induction in `LGTLean/Examples/Z2Square/BoxDecay.lean`.
+
+## Main definitions
+
+* `LGT.Z2.plaqProb`, `LGT.Z2.DualDecayWith`, `LGT.Z2.HasDualDecay`.
+
+## Main results
+
+* `LGT.Z2.exists_dualDecayWith`, `LGT.Z2.hasDualDecay`: the decay of the dual correlations.
+* `LGT.Z2.exists_smallOscillationWith`, `LGT.Z2.hasSmallOscillation`: the influence of the
+  boundary.
 -/
 
 open Finset Filter LGT.Ising LGT.SpinClusters LGT.CubicCells
@@ -27,11 +44,14 @@ noncomputable section
 
 namespace LGT.Z2
 
-/-- The probabilities of the plaquettes with the time step `1/(m + 1)`. -/
+/-- The probability that the plaquette `p` is open in the random cluster representation, for the
+time step `1/(m + 1)` and the couplings `κ` and `b`. -/
 def plaqProb (n : Fin 3 → ℕ) (κ b : ℝ) (m : ℕ) (p : BoxPlaq n) : ℝ :=
   couplingProb (plaqCoupling (1 / ((m : ℝ) + 1) * κ) (1 / ((m : ℝ) + 1) * b)) p.val.2
 
-/-- The decay of the dual correlations in all sub-boxes, with given constants. -/
+/-- For all `m ∈ M` and all sub-boxes of all boxes, the correlations of the dual Ising model with
+free and with wired exterior decay exponentially with the rate `κ₁` for each block and the
+constant `C₀`. -/
 def DualDecayWith (C₀ κ₁ : ℝ) (M : Set ℕ) (κ b : ℝ) : Prop :=
   ∀ m ∈ M, ∀ n lo hi : Fin 3 → ℕ, (∀ j, hi j ≤ n j) →
     HasFreeDecay 2 (m + 1) lo hi (plaqProb n κ b m) C₀ κ₁ ∧

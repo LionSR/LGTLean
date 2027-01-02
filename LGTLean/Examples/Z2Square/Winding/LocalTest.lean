@@ -6,12 +6,40 @@ Authors: LGTLean contributors
 import LGTLean.Examples.Z2Square.Winding.Sensitive
 
 /-!
-# A local test for the winding tower
+# Excited levels from a local function of the dual spins
 
-The input consists of the probability of sensitivity to a single flip
-averaged over a square, and order for the average of all translates
-in a larger square. All other hypotheses on the test are deterministic.
-The construction of such a test is a separate question.
+Consider the `ℤ₂` gauge theory `a Σ_e (1 - X_e) - b Σ_p W_p` on the `L × L` torus in a nontrivial
+sector `s ≠ 1` of the two 't Hooft loops. Its dual is an Ising model in a transverse field on the
+torus whose couplings have the sign `-1` across a line for every nontrivial component of `s`; let
+`ψ` be the ground state of this model and `⟨·⟩` the mean in the probabilities `ψ(x)²`. Let `f` be
+a function of the spins with `|f| ≤ 1`, odd under the reversal of all spins, which depends only on
+the spins in the square `[0, r)²`, and which changes by at most `c / r²` if one spin is flipped.
+Assume:
+
+* the mean number of sites at which a flip changes `f` is at most `η r²`;
+* the average `f̄` of the translates of `f` over a square of side `n`, `r + n ≤ L`, satisfies
+  `⟨|f̄|²⟩ ≥ d > 0`.
+
+Then the sector has, for `M ≤ R ≤ n` with `R² ≤ d n² / 64`, excited states with momenta
+`p, 2p, …, M p`, and the energy of the `k`-th one exceeds the lowest energy of the sector by at
+most
+
+`256 b c² η k² / (d R²)`.
+
+If `n ≥ ε L` and `η ≤ C / L`, this is a constant times `k² / L³`, for all `k ≤ M`, where `M` is of
+order `L`. The existence of such an `f` with constants that do not depend on `L` is a hypothesis.
+
+*Proof.* Translates of `f` that cross the line of negative couplings are given the corresponding
+signs. Their Fourier components, multiplied by `ψ`, are trial states, and
+`LGT.Z2.hasSectorProgression_of_sensitive` bounds their energies.
+
+## Main definitions
+
+* `LGT.Z2.testMean`: the average of the translates of `f` over a square.
+
+## Main results
+
+* `LGT.Z2.hasSectorProgression_of_local_test`, `LGT.Z2.hasSectorProgression_inverse_cubic`.
 -/
 
 open Matrix Finset
@@ -107,8 +135,8 @@ private theorem sensitive_translate {ψ : EuclideanSpace ℂ 𝒮} {m : ℝ}
   apply congrArg (‖ψ x‖ ^ 2 * ·)
   exact if_congr Iff.rfl rfl rfl
 
-/-- The spatial mean of the translates of an arbitrary local test in
-a single coordinate chart. No signs have been inserted in this mean. -/
+/-- The average of the translates of a function `f` of the spins over the displacements in the
+square `[0, n)²`. -/
 def testMean (n : ℕ) (f : 𝒮 → ℂ) (x : 𝒮) : ℂ :=
   𝔼 i ∈ range n, 𝔼 j ∈ range n, f (fun p ↦ x (Block.shift p i j))
 
@@ -150,12 +178,14 @@ private theorem testMean_eq_window
   simp only [h₂]
   rw [expect_comm]
 
-/-- **Local test criterion.** The function f depends on a square of
-side r, and a single flip changes it by at most c/r². The statistical
-hypotheses are an upper bound η on the average probability that
-a flip has any effect, and order on a larger square of side n.
-No choice of Fourier mode or translation permutation occurs in the
-criterion. The tests may be different at each circumference. -/
+/-- **Excited levels from a local function.** Let `s ≠ 1`, and let `f`, `|f| ≤ 1`, be an odd
+function of the spins in a square of side `r` that changes by at most `c / r²` under the flip of
+one spin. Assume that in the ground state of the dual model with the signs `s` the mean number of
+sites at which a flip changes `f` is at most `η r²`, and that the average of the translates of `f`
+over a square of side `n`, `r + n ≤ L`, has a second moment of at least `d`. If `M ≤ R ≤ n` and
+`R² ≤ d n² / 64`, the sector `s` contains excited states with momenta `p, 2p, …, M p`, whose
+energies exceed the lowest one by at most `256 b c² η k² / (d R²)` for the `k`-th state. The
+function `f` may depend on `L`. -/
 theorem hasSectorProgression_of_local_test (hb : 0 < b) (hd : 0 < d) (hs : s ≠ 1)
     {i : 𝒮} (hi : ∀ j, sectorEigenvalue (L := L) a b ![s.2, s.1] j ≤
       sectorEigenvalue a b ![s.2, s.1] i)
@@ -200,12 +230,11 @@ theorem hasSectorProgression_of_local_test (hb : 0 < b) (hd : 0 < d) (hs : s ≠
   field_simp
   ring
 
-/-- **The inverse-cubic tower from a local test.** Here the averaging side
-n is at least ε L. If the mean fraction of flips having an effect is at
-most C/L, there is a progression of M distinct physical momenta.
-The state at the k-th momentum costs at most a constant times k²/L³
-above the sector minimum, for every k from one to M.
-The two bounds on the test refer to this same winding sector. -/
+/-- **Energies of order `k² / L³` from a local function.** In the situation of
+`LGT.Z2.hasSectorProgression_of_local_test` let `n ≥ ε L`, let the mean number of sites at which a
+flip changes `f` be at most `(C / L) r²`, and let `0 < M ≤ d ε L / 16`, `d ≤ 1`. Then the sector
+`s` contains excited states with momenta `p, 2p, …, M p`, and the energy of the `k`-th one exceeds
+the lowest energy of the sector by at most `65536 b C c² k² / (d³ ε² L³)`. -/
 theorem hasSectorProgression_inverse_cubic {ε C : ℝ} (hb : 0 < b) (hd : 0 < d)
     (hd' : d ≤ 1) (hs : s ≠ 1) (hε : 0 < ε) (hC : 0 ≤ C)
     {i : 𝒮} (hi : ∀ j, sectorEigenvalue (L := L) a b ![s.2, s.1] j ≤

@@ -10,19 +10,36 @@ import LGTLean.Examples.Z2Square.UniformRectangle
 import LGTLean.Examples.Z2Square.StateSpaceOrder
 
 /-!
-# Macroscopic local order for the toric code in two fields
+# Local indistinguishability on squares of macroscopic size
 
-Throughout one closed rectangle of fields there is an isolated band of
-four levels. On any square of side at most a fixed fraction of the
-torus side, two normalized vectors in the band have exponentially close
-means for every Hermitian contraction. The exponential rate can depend
-on the fraction. Neither the field rectangle nor the band depends on it.
+Consider the toric code in two fields, `κ Σ_e (1 - X_e) - b Σ_p W_p - J Σ_v A_v - h Σ_e Z_e`,
+`b, J > 0`, on the `L × L` torus. Let `l` be the number for which the `ℤ₂` gauge theory has
+topological order if and only if `κ < l b / 2`, and let `κ₀ < l b / 2`. We prove that there is
+`h₀ > 0` such that for all `|κ| ≤ κ₀`, `|h| ≤ h₀` and all large `L` there are four orthonormal
+eigenstates `ψ_i` with energies within `e^{-gL}` of a number `E₀`, all other energies are at least
+`E₀ + g`, `g > 0`, and for every `k`, all `L` larger than a number depending on `k`, every square of
+side `r` with `L ≤ k (L - r)`, and every operator `O` of norm at most `B` on its links
 
-The condition at zero field is TQO-1 for the toric code,
-arXiv:1001.0344, §2.4. The proof here transports a weak
-form of it and applies the readout inequality at the endpoint. The
-rectangle is obtained from the finite criterion and the single-link
-thermal estimate in the lattice library.
+`|⟨ψ_i, O ψ_j⟩ - z δ_{ij}| ≤ 4 B e^{-c_k L}`
+
+with a number `z`. The condition on `r` is `r ≤ (1 - 1/k) L`, so that the square may cover any
+fixed fraction less than one of the side of the torus. The rate `c_k > 0` depends on `k`, but
+`h₀`, `g` and the states do not.
+
+At zero fields the statement is exact: it is TQO-1 for the toric code, arXiv:1001.0344, §2.4
+(`LGT.Z2.exists_erasure_origin`). It is carried along the straight path to `(κ, h)`, on which the
+gap is uniform (`LGT.Z2.exists_uniformGappedVacua_of_criterion`), by
+`LGT.eventually_exponential_erasure`. The other signs of the fields and the exchange of the two
+fields follow by unitary maps.
+
+## Main definitions
+
+* `LGT.Z2.HasSquareBand`: four low states with the estimate on all squares.
+
+## Main results
+
+* `LGT.Z2.exists_macroscopic_band_of_criterion`, `LGT.Z2.exists_macroscopicLocalOrder`,
+  `LGT.Z2.exists_macroscopicLocalOrder_axes`.
 -/
 
 open Matrix Finset ManyBody Filter
@@ -46,10 +63,12 @@ private theorem scale_origin {L k r : ℕ} [NeZero L] (hr : L ≤ k * (L - r)) :
   apply (Nat.mul_le_mul_left k h).trans
   nlinarith
 
-/-- A rank-four band and one set of rates for all squares. For example
-`k = 2` allows side `L / 2`. Any fixed fraction strictly below one is
-allowed by taking `k` sufficiently large. This estimate is on all vectors
-in the band, including arbitrary superpositions. -/
+/-- Let the finite criterion hold at `(κ₀, β)`, `κ₀ > 0`, `β < 0`, and let `J > 0`. There are
+`h₀, g > 0` and rates `c_k > 0` such that for all large `L` and all `0 ≤ κ ≤ κ₀`, `0 ≤ s ≤ h₀` the
+matrix of the toric code in two fields has a four-dimensional low energy space with spread
+`e^{-gL}` and gap `g`, and, for `L` larger than a number depending on `k`, the means of every
+Hermitian contraction on a square of side `r`, `L ≤ k (L - r)`, differ by at most `2 e^{-c_k L}`
+between its unit vectors. -/
 theorem exists_macroscopic_band_of_criterion {κ₀ β J : ℝ} (hκ₀ : 0 < κ₀)
     (hβ : β < 0) (hJ : 0 < J) (hcrit : HasFiniteCriterion κ₀ β) :
     ∃ h₀ > 0, ∃ g > 0, ∃ L₀ : ℕ, ∃ (c : ℕ → ℝ) (L' : ℕ → ℕ), (∀ k, 0 < c k) ∧
@@ -105,14 +124,14 @@ theorem exists_macroscopic_band_of_criterion {κ₀ β J : ℝ} (hκ₀ : 0 < κ
   intro i hi j hj
   exact hkd.trans (Nat.mul_le_mul_left _ (hY i (hD i hi) j hj))
 
-/-- Macroscopic local order in the state space of the toric code.
-For every closed subinterval of the topologically ordered axis starting
-at zero, a uniform two-sided neighbourhood has four low states on which
-the compression of every square operator is exponentially close to a
-scalar. The side of the square can be any fixed fraction of the period
-strictly below one. This is the matrix element estimate in the sense of
-arXiv:1001.0344, §2 (TQO-1), with an exponential error. The equivalence
-locating the transition refers to the pure gauge axis. -/
+/-- **Local indistinguishability on macroscopic squares.** There is `l > 0`, for which the `ℤ₂`
+gauge theory with couplings `a > 0` and `2|β|` has topological order if and only if `a < l |β|`,
+such that in this case and for every `J > 0` there are `h₀, g > 0` and rates `c_k > 0` with the
+following property. For all large `L`, `0 ≤ κ ≤ a` and `|h| ≤ h₀` there are four orthonormal low
+states with a gap `g` between which, for `L` larger than a number depending on `k`, every operator
+of norm at most `B` on a square of side `r`, `L ≤ k (L - r)`, is a multiple of the identity up to
+`4 B e^{-c_k L}`. This is the matrix element estimate in the sense of arXiv:1001.0344, §2 (TQO-1),
+with an exponential error. -/
 theorem exists_macroscopicLocalOrder : ∃ l : ℝ, 0 < l ∧ ∀ {a β : ℝ}, 0 < a → β < 0 →
     (HasTopologicalOrder a (2 * |β|) ↔ a < l * |β|) ∧
       (a < l * |β| → ∀ J : ℝ, 0 < J → ∃ h₀ > 0, ∃ g > 0, ∃ L₀ : ℕ,
@@ -142,10 +161,11 @@ theorem exists_macroscopicLocalOrder : ∃ l : ℝ, 0 < l ∧ ∀ {a β : ℝ}, 
     exists_stateSpace_order_uniform (C := 1) (c := g) hgap (by simp) heig hsign
   exact ⟨ψ, hlow, fun k hk r hr x ↦ htest (Real.exp_pos _).le (hvis k hk r hr x)⟩
 
-/-- A common basis of four low states for all square measurements.
-The additional margin `d` counts how many lattice spacings are needed
-for changes of variables. In the final estimate it is zero.
-The rates and thresholds are independent of the square's position. -/
+/-- There are four orthonormal eigenstates with energies within `e^{-gL}` of a number `E₀`, all
+other energies are at least `E₀ + g`, and for every `k` with `size k ≤ L` and every square of side
+`r` with `L ≤ k (L - (r + d))` each operator of norm at most `B` on the square is a multiple of the
+identity between them up to `4 B e^{-c_k L}`. The number `d` of additional lattice spacings is used
+for changes of variables that enlarge squares. -/
 def HasSquareBand (L : ℕ) [NeZero L] (κ b J h g : ℝ) (c : ℕ → ℝ)
     (size : ℕ → ℕ) (d : ℕ) : Prop :=
   ∃ ψ : Fin 4 → StateSpace (ZMod L × ZMod L) ((ZMod L × ZMod L) × Bool),
@@ -158,7 +178,7 @@ namespace HasSquareBand
 
 variable {L : ℕ} [NeZero L] {κ b J h g : ℝ} {c : ℕ → ℝ} {size : ℕ → ℕ} {d : ℕ}
 
-/-- The global link flip leaves the supports of the tests unchanged. -/
+/-- The property is invariant under the change of sign of the second field. -/
 theorem neg_right (H : HasSquareBand L κ b J h g c size d) :
     HasSquareBand L κ b J (-h) g c size d := by
   obtain ⟨ψ, hlow, htest⟩ := H
@@ -170,7 +190,8 @@ theorem neg_right (H : HasSquareBand L κ b J h g c size d) :
   rw [← he, stateInner_flipLinks]
   exact hz i j
 
-/-- Duality costs at most one extra lattice spacing at the boundary. -/
+/-- The exchange of the two fields, together with that of `b` and `J`, increases `d` by at most
+one. -/
 theorem dual (H : HasSquareBand L κ b J h g c size d) :
     HasSquareBand L h J b κ g c size (d + 1) := by
   obtain ⟨ψ, hlow, htest⟩ := H
@@ -185,7 +206,7 @@ theorem dual (H : HasSquareBand L κ b J h g c size d) :
   exact hz i j
 
 omit [NeZero L] in
-/-- Absorb a change of support by one half of the relative margin. -/
+/-- If `L ≤ k (L - r)` and `2kd ≤ L`, then `L ≤ 2k (L - (r + d))`. -/
 theorem margin {k r : ℕ} (hr : L ≤ k * (L - r)) (hd : 2 * k * d ≤ L) :
     L ≤ 2 * k * (L - (r + d)) := by
   have he : L - r ≤ L - (r + d) + d := by omega
@@ -193,8 +214,8 @@ theorem margin {k r : ℕ} (hr : L ≤ k * (L - r)) (hd : 2 * k * d ≤ L) :
   rw [Nat.mul_add] at hc
   nlinarith only [hc, hd]
 
-/-- For sufficiently large tori we can absorb a bounded loss of width
-by using the estimate with half the relative margin. -/
+/-- The property with a margin `d` implies the property with margin zero, with the rates `c_{2k}`
+and larger thresholds for `L`. -/
 theorem trim (H : HasSquareBand L κ b J h g c size d) {m : ℕ} (hm : d ≤ m) :
     HasSquareBand L κ b J h g (fun k ↦ c (2 * k))
       (fun k ↦ max (size (2 * k)) (2 * k * m)) 0 := by
@@ -205,10 +226,11 @@ theorem trim (H : HasSquareBand L κ b J h g c size d) {m : ℕ} (hm : d ≤ m) 
 
 end HasSquareBand
 
-/-- Macroscopic local order for both signs of both fields and for the
-dual rectangle, with one set of constants. The exchange of fields
-interchanges the plaquette and star couplings. The characterization
-of the transition is restricted to the pure gauge axis. -/
+/-- **Local indistinguishability on macroscopic squares near both axes.** Let `l` be the critical
+value of the `ℤ₂` gauge theory and `0 < a < l |β|`, `J > 0`. There are `h₀, g > 0` and rates
+`c_k > 0` such that for all large `L` and all real `κ, h` with `|κ| ≤ a` and `|h| ≤ h₀` the
+property `HasSquareBand` holds at the couplings `(κ, 2|β|, J, h)` and at the exchanged couplings
+`(h, J, 2|β|, κ)`, with the same constants. -/
 theorem exists_macroscopicLocalOrder_axes : ∃ l : ℝ, 0 < l ∧ ∀ {a β : ℝ}, 0 < a → β < 0 →
     (HasTopologicalOrder a (2 * |β|) ↔ a < l * |β|) ∧
       (a < l * |β| → ∀ J : ℝ, 0 < J → ∃ h₀ > 0, ∃ g > 0, ∃ L₀ : ℕ,

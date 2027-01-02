@@ -30,6 +30,17 @@ charges is at least that without charges, and `- J Σ_v A_v` is at least `2 J` h
 **Scope.** The field is along the axis of the electric term only; with a field along a second axis
 the charges move and the argument does not apply. For weak fields along all axes the stability is a
 theorem of arXiv:1001.0344. See `docs/conjectures/toric_code_critical_point.md`.
+
+## Main definitions
+
+* `LGT.Z2.starOperator`, `LGT.Z2.toricCodeFieldHamiltonian`, `LGT.Z2.HasToricCodeOrder`.
+* `LGT.Z2.configMatrix`, `LGT.Z2.chargePart` — the matrix of the gauge theory on all states, and
+  the component of a state with given charges.
+
+## Main results
+
+* `LGT.Z2.exists_physical_le` — charges do not lower the energy.
+* `LGT.Z2.hasToricCodeOrder_of`, `LGT.Z2.exists_toricCodeOrder`.
 -/
 
 open LGT.GroupElement (sgn)
@@ -60,7 +71,10 @@ variable (L) in
 def toricCodeFieldHamiltonian (κ b J : ℂ) : Module.End ℂ 𝓗 :=
   (couplings (L := L) κ b).interaction.hamiltonian - J • ∑ v, starOperator L v
 
-/-- **Topological order on the space of all states.** -/
+/-- **Topological order on the space of all states**: for all large `L` four linearly independent
+eigenvectors with `A_v = 1`, one for each pair of values of the 't Hooft loops, with energies in
+`[E₀, E₀ + C L e^{-c L}]`, `E₀` the lowest energy, and all eigenvectors with an energy below
+`E₀ + g` are combinations of them. -/
 def HasToricCodeOrder (κ b J : ℝ) : Prop :=
   ∃ C c g : ℝ, 0 < c ∧ 0 < g ∧ ∃ L₀ : ℕ, ∀ (L : ℕ) [NeZero L], L₀ ≤ L →
     ∃ (E₀ : ℝ) (E : ℤˣ × ℤˣ → ℝ)
@@ -93,6 +107,7 @@ theorem isHermitian_configMatrix (κ b : ℝ) : (configMatrix (L := L) κ b).IsH
   · rw [h]
   · rw [ite_eq_right h, ite_eq_right (Ne.symm h)]
 
+/-- For `κ ≥ 0` the entries of the matrix outside the diagonal are nonnegative. -/
 theorem configMatrix_nonneg {κ : ℝ} (hκ : 0 ≤ κ) (b : ℝ) (g g' : (ZMod L × ZMod L) × Bool → ℤˣ)
     (h : g ≠ g') : 0 ≤ configMatrix κ b g g' := by
   rw [configMatrix, Matrix.of_apply, ite_eq_right (Ne.symm h), add_zero]
@@ -115,6 +130,7 @@ theorem gaugeAct_mul (k : ZMod L × ZMod L → ℤˣ) (g g' : (ZMod L × ZMod L)
   simp only [gaugeAct, Pi.mul_apply]
   rw [← mul_assoc (k _), mul_right_comm]
 
+/-- The matrix is invariant under gauge transformations of both indices. -/
 theorem configMatrix_gauge (κ b : ℝ) (k : ZMod L × ZMod L → ℤˣ)
     (g g' : (ZMod L × ZMod L) × Bool → ℤˣ) :
     configMatrix κ b (gaugePermHom k g) (gaugePermHom k g') = configMatrix κ b g g' := by
@@ -227,6 +243,8 @@ def chargePart (U : (Fin 2 → ZMod L) → Multiplicative (ZMod 2)) : Module.End
   ∑ k : ZMod L × ZMod L → ℤˣ, ((spinCharacter U k : ℤ) : ℂ) •
     ((system (L := L)).gauge k : Module.End ℂ 𝓗)
 
+/-- The components of a state for all charge configurations add up to the state times the number
+of gauge transformations. -/
 theorem sum_chargePart (φ : 𝓗) :
     ∑ U, chargePart U φ = (2 : ℂ) ^ Fintype.card (ZMod L × ZMod L) • φ := by
   simp only [chargePart, LinearMap.sum_apply, LinearMap.smul_apply]
@@ -235,11 +253,13 @@ theorem sum_chargePart (φ : 𝓗) :
   rw [map_one]
   rfl
 
+/-- The map to the component with charges `U` commutes with every gauge-invariant operator. -/
 theorem commute_chargePart (U : (Fin 2 → ZMod L) → Multiplicative (ZMod 2))
     {A : Module.End ℂ 𝓗} (hA : ∀ k, Commute ((system (L := L)).gauge k : Module.End ℂ 𝓗) A) :
     Commute (chargePart U) A :=
   Commute.sum_left _ _ _ fun k _ ↦ (hA k).smul_left _
 
+/-- On the component with charges `U` the operator `A_v` is the sign of `U` at `v`. -/
 theorem starOperator_chargePart (U : (Fin 2 → ZMod L) → Multiplicative (ZMod 2))
     (v : ZMod L × ZMod L) (φ : 𝓗) : starOperator L v (chargePart U φ) =
       ((sgn (U (vertexEquiv L v)) : ℝ) : ℂ) • chargePart U φ := by
@@ -262,6 +282,7 @@ theorem starOperator_chargePart (U : (Fin 2 → ZMod L) → Multiplicative (ZMod
   rw [h1]
   rfl
 
+/-- The component without charges is gauge invariant. -/
 theorem chargePart_one_mem (φ : 𝓗) : chargePart 1 φ ∈ (system (L := L)).physical := by
   have h1 : chargePart (L := L) 1 φ = gaugeSum (squareTorus L) φ := by
     simp only [chargePart, gaugeSum, LinearMap.sum_apply, LinearMap.smul_apply]
@@ -277,6 +298,8 @@ theorem chargePart_one_mem (φ : 𝓗) : chargePart 1 φ ∈ (system (L := L)).p
 def chargeSum (U : (Fin 2 → ZMod L) → Multiplicative (ZMod 2)) : ℝ :=
   ∑ v : ZMod L × ZMod L, sgn (U (vertexEquiv L v))
 
+/-- The sum of the signs of the charges is at most `L²`, and at most `L² - 2` if there is a
+charge. -/
 theorem chargeSum_le (U : (Fin 2 → ZMod L) → Multiplicative (ZMod 2)) :
     chargeSum U ≤ L ^ 2 ∧ (U ≠ 1 → chargeSum U ≤ L ^ 2 - 2) := by
   have hle : ∀ g, sgn g ≤ 1 := fun g ↦ by rcases GroupElement.sgn_eq g with h | h <;> linarith

@@ -7,11 +7,27 @@ import LGTLean.Examples.Z2Square.AbelianComparison
 import LGTLean.Examples.Z2Square.FlowCoordinates
 
 /-!
-# A signed rectangle of toric codes on each side of the duality
+# Uniform estimates for the low states in a rectangle of fields
 
-The endpoint with vanishing first field is included. The whole interval in the second
-field, the spectral constants and the coupling bound are uniform up to any fixed
-subcritical first field. The same constants work on the dual rectangle.
+Consider the toric code in two fields, `κ Σ_e (1 - X_e) - b Σ_p W_p - J Σ_v A_v - h Σ_e Z_e`,
+`b, J > 0`, on the `L × L` torus. Let `HasToricCode L κ b J h C c g M` mean that there are four
+orthonormal eigenstates with energies within `C e^{-cL}` and a gap `g` above them, and that the
+span of any such four states satisfies the estimates `LGT.AbelianFields.HasDressedCode`: local
+indistinguishability on squares of macroscopic size and bounds on the preparation by circuits,
+with constants depending only on `g` and a bound `M` for the couplings.
+
+Let `l` be the number for which the `ℤ₂` gauge theory has topological order if and only if
+`κ < l b / 2`. For every `κ₀ < l b / 2` there are `h₀ > 0` and constants such that for all large
+`L` the property holds for all real `κ, h` with `|κ| ≤ κ₀`, `|h| ≤ h₀`, and also at the exchanged
+couplings `(h, J, b, κ)`. The point `κ = 0` is included, and `h₀` does not depend on `L`.
+
+## Main definitions
+
+* `LGT.Z2.HasToricCode`.
+
+## Main results
+
+* `LGT.Z2.exists_codeRectangle`: the property in the rectangle.
 -/
 
 open Matrix ManyBody.SpectralFlow SpectralFilter
@@ -31,12 +47,16 @@ local notation "𝓗" => StateSpace (ZMod L × ZMod L) ((ZMod L × ZMod L) × Bo
 local notation "𝒞" => (ZMod L × ZMod L) × Bool → ℤˣ
 
 variable (L) in
-/-- The four states exist, and every such family has the code estimates. -/
+/-- On the `L × L` torus there are four orthonormal low states with energies within `C e^{-cL}`
+and a gap `g`, and the span of every such family satisfies the estimates `HasDressedCode` with the
+constants `g` and `M`. -/
 def HasToricCode (κ b J h C c g M : ℝ) : Prop :=
   (∃ ψ, IsLowStates L κ b J h C c g ψ) ∧
     ∀ ψ, IsLowStates L κ b J h C c g ψ →
       HasDressedCode (linkCode ψ) (2 * κ) (2 * b) (2 * J) (2 * h) g M
 
+/-- The property `HasToricCode` gives four low states whose span satisfies the uniform estimates
+`HasUniformCodeBounds`. -/
 theorem HasToricCode.states (H : HasToricCode L κ b J h C c g M) :
     ∃ ψ, IsLowStates L κ b J h C c g ψ ∧ HasUniformCodeBounds (linkCode ψ) g M := by
   obtain ⟨ψ, hψ⟩ := H.1
@@ -55,10 +75,11 @@ private theorem code_of_windows {κ₀ h₀ : ℝ} (hC : 0 ≤ C) (hg : 0 < g)
   · rw [abs_mul, abs_of_pos ht.1]
     exact (mul_le_of_le_one_left (abs_nonneg _) ht.2.le).trans hh
 
-/-- **Uniform macroscopic codes below the critical ratio, with either sign of either
-field.** The same constants apply to the dual Hamiltonian. In particular the parameter
-`h₀` need not shrink as `L` grows. This uses the critical value of the original gauge
-model, with its factor of two in the magnetic coupling. -/
+/-- **Uniform estimates below the critical value.** There is `l > 0`, for which the `ℤ₂` gauge
+theory has topological order if and only if `κ < l b / 2`, such that for all `b, J > 0` and
+`κ₀ < l b / 2` there are `h₀, C, c, g > 0` and `M ≥ 0` with the following property: for all large
+`L`, `8 C e^{-cL} ≤ g`, and for all real `κ, h` with `|κ| ≤ κ₀` and `|h| ≤ h₀`, `HasToricCode` holds
+at `(κ, b, J, h)` and at `(h, J, b, κ)`. -/
 theorem exists_codeRectangle : ∃ l : ℝ, 0 < l ∧
     (∀ {κ b : ℝ}, 0 < κ → 0 < b → (HasTopologicalOrder κ b ↔ κ < l * b / 2)) ∧
     ∀ {b J κ₀ : ℝ}, 0 < b → 0 < J → κ₀ < l * b / 2 →

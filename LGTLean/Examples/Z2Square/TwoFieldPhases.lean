@@ -80,13 +80,13 @@ theorem exists_cellDecayWith_of_criterion {κ₀ β J : ℝ} (hκ₀ : 0 ≤ κ�
   exact ⟨{m | IsGoodStep κ₀ β M R m}, hM, h₀, hh₀, C', θ, hC', hθ, fun κ hκ m hm ↦
     H κ hκ _ (hbad κ _ hκ.1 (hdual hκ.1 hβ)) (hosc κ hκ.1) m (isGoodStep_mono hκ.1 hκ.2 hβ hm)⟩
 
-/-- The sign of the second field. -/
+/-- Topological order is invariant under the change of sign of the second field `h`. -/
 theorem HasTwoFieldOrder.neg_right {κ b J h : ℝ} (H : HasTwoFieldOrder κ b J h) :
     HasTwoFieldOrder κ b J (-h) := by
   obtain ⟨C, c, g, hc, hg, L₀, H⟩ := H
   exact ⟨C, c, g, hc, hg, L₀, fun L _ hL ↦ hasFourLevels_neg (H L hL)⟩
 
-/-- The sign of the first field. -/
+/-- Topological order is invariant under the change of sign of the first field `κ`. -/
 theorem HasTwoFieldOrder.neg_left {κ b J h : ℝ} (H : HasTwoFieldOrder κ b J h) :
     HasTwoFieldOrder (-κ) b J h := H.dual.neg_right.dual
 
@@ -138,7 +138,9 @@ theorem mem_orderRegion {b J : ℝ} {p : ℝ × ℝ} :
 theorem swap_mem_orderRegion {b J : ℝ} {p : ℝ × ℝ} :
     p.swap ∈ orderRegion J b ↔ p ∈ orderRegion b J := hasTwoFieldOrder_dual_iff
 
-/-- **The topological order is lost on every way to the strong fields.** -/
+/-- Let `b, J ≥ 0`. A connected set of parameters `(κ, h)` that contains a point with topological
+order and a point with `√(κ² + h²) > 96 e (b + J)` contains a boundary point of the region with
+topological order. -/
 theorem inter_frontier_orderRegion_nonempty {b J : ℝ} (hb : 0 ≤ b) (hJ : 0 ≤ J)
     {S : Set (ℝ × ℝ)} (hS : IsPreconnected S) {p q : ℝ × ℝ} (hp : p ∈ S) (hq : q ∈ S)
     (h1 : p ∈ orderRegion b J) (h2 : 96 * Real.exp 1 * (b + J) < √(q.1 ^ 2 + q.2 ^ 2)) :
@@ -156,8 +158,13 @@ theorem inter_frontier_orderRegion_nonempty {b J : ℝ} (hb : 0 ≤ b) (hJ : 0 �
     ⟨q, hq, (hmem q hq).resolve_left fun h3 ↦ hq' (interior_subset h3)⟩
   exact hx' (subset_closure (interior_subset hx))
 
-/-- **The phases of the toric code in two fields.** See the module docstring, also for what is not
-proved. -/
+/-- **The phases of the toric code in two fields.** There is a number `l > 0`, for which the `ℤ₂`
+gauge theory has topological order if and only if `κ < l b / 2`, such that for all `b, J > 0`: the
+interior of the region with topological order contains the segments `h = 0`, `|κ| < l b / 2` and
+`κ = 0`, `|h| < l J / 2`; for `√(κ² + h²) > 96 e (b + J)` there is one ground state with a gap at
+least `√(κ² + h²)` on every torus, and no topological order; the region is invariant under
+`κ ↦ -κ` and `h ↦ -h`, and `(κ, h) ↦ (h, κ)` maps it to the region for `(J, b)`; and every
+connected set with points in the region and in strong fields meets the boundary of the region. -/
 theorem exists_twoFieldPhases : ∃ l : ℝ, 0 < l ∧
     (∀ {κ b : ℝ}, 0 < κ → 0 < b → (HasTopologicalOrder κ b ↔ κ < l * b / 2)) ∧
     ∀ {b J : ℝ}, 0 < b → 0 < J →

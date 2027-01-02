@@ -8,25 +8,26 @@ import LGTLean.Examples.Z2Square.ChargeEnergy
 /-!
 # There is no force between distant static charges, up to an exponentially small one
 
-`H = κ Σ_e (1 - X_e) - 2|β| Σ_p W_p - J Σ_v A_v` on the `L × L` torus, for `0 < κ < l |β|`, `l` the
-critical value. Let `E₀` be the lowest energy without charges.
+Consider `H = κ Σ_e (1 - X_e) - 2|β| Σ_p W_p - J Σ_v A_v` on the `L × L` torus, where `A_v` is the
+product of the `X_e` at the vertex `v` and a static charge at `v` means `A_v = -1`, for
+`0 < κ < l |β|`, `l` the critical value. Let `E₀` be the lowest energy without charges.
 
-* **Two charges** (`LGT.Z2.exists_pairEnergy`): there are `ε ≥ 0`, `C` and `c > 0` such that for all
-  large `L`, all `v ≠ w` and all `J` the lowest energy `E₁` with charges at `v` and `w` satisfies
-  `|E₁ - E₀ - 2 (2 J + ε)| ≤ C e^{-c |v - w|}`. So `2 J + ε` is half of the limit of `E₁ - E₀` for
-  distant charges, and it does not depend on the positions.
+* **Two charges** (`LGT.Z2.exists_pairEnergy`): there are `ε ≥ 0`, `C` and `c > 0` such that for
+  all large `L`, all `v ≠ w` and all `J` the lowest energy `E₁` with charges at `v` and `w`
+  satisfies `|E₁ - E₀ - 2 (2 J + ε)| ≤ C e^{-c |v - w|}`. So `2 J + ε` is half of the limit of
+  `E₁ - E₀` for distant charges, and it does not depend on the positions.
 * **Several charges** (`LGT.Z2.exists_chargeEnergy`): with the same `ε`, for every set `A` of at
   least two charges, `|E - E₀ - |A| (2 J + ε)| ≤ C Σ_{v ≠ w ∈ A} e^{-c |v - w|}`, the sum over the
   ordered pairs.
 
-`2 J + ε` is the energy of one charge on the plane: `ε` is the sum over `y ∈ ℤ²` of the energy that
-a charge at `y` adds to the terms of `H` at the origin, in the limit state `ω_s` of
-`LGT.Z2.exists_chargeStates_plane` (`LGT.Z2.addedEnergy`). By translations this is the sum over the
-terms of `H` of the energy added by one charge at the origin.
+`2 J + ε` is the energy of one charge on the plane: `ε` is the sum over `y ∈ ℤ²` of the energy
+that a charge at `y` adds to the terms of `H` at the origin, in the limit state `ω_s` of
+`LGT.Z2.exists_chargeStates_plane` (`LGT.Z2.addedEnergy`). By translations this is the sum over
+the terms of `H` of the energy added by one charge at the origin.
 
-*Proof.* The energy is a sum of local energies (`LGT.Z2.energy_eq_sum`). Near the nearest charge the
-other ones add an exponentially small amount, and conversely, since the local energies depend on
-distant charges in this way only (`LGT.Z2.exists_localEnergy`). `ε ≥ 0` follows from
+*Proof.* The energy is a sum of local energies (`LGT.Z2.energy_eq_sum`). Near the nearest charge
+the other ones add an exponentially small amount, and conversely, since the local energies depend
+on distant charges in this way only (`LGT.Z2.exists_localEnergy`). `ε ≥ 0` follows from
 `LGT.Z2.energy_one_le` for pairs at a large distance.
 
 **Limits.** It is not proved that `ε > 0`. The bound for several charges is useful if all of them
@@ -56,9 +57,11 @@ local notation "𝔼" => (ℤ × ℤ) × Bool
 /-- The larger one of the coordinates, without the signs. -/
 def supNorm (y : ℤ × ℤ) : ℕ := max y.1.natAbs y.2.natAbs
 
+/-- The box of size `R` is the ball of radius `R` for `supNorm`. -/
 theorem mem_boxVertices_iff {y : ℤ × ℤ} {R : ℕ} : y ∈ boxVertices R ↔ supNorm y ≤ R := by
   rw [mem_boxVertices, supNorm, max_le_iff]
 
+/-- The sum `Σ_y e^{-κ |y|}` over the plane converges for `κ > 0`. -/
 theorem summable_exp_supNorm {κ : ℝ} (hκ : 0 < κ) :
     Summable fun y : ℤ × ℤ ↦ Real.exp (-(κ * supNorm y)) := by
   set ρ := Real.exp (-(κ / 2)) with hρ
@@ -107,6 +110,8 @@ theorem le_exp_of_boxError (hC : 0 < C) (hκ : 0 < κ) {m : ℕ} {x : ℝ} (h0 :
     have h3 : 0 < C * 5 ^ 4 := by positivity
     nlinarith
 
+/-- The means of products of `Z_e` and `X_e` in a normalized state have absolute value at most
+one. -/
 theorem norm_torusMean_le {L : ℕ} [NeZero L]
     {ψ : StateSpace (ZMod L × ZMod L) ((ZMod L × ZMod L) × Bool)} (h : ‖torusState L ψ‖ = 1)
     (G F : Finset 𝔼) : ‖torusMean ψ G F‖ ≤ 1 := by
@@ -116,6 +121,7 @@ theorem norm_torusMean_le {L : ℕ} [NeZero L]
   rw [h, one_mul]
   exact h1.trans (norm_signFlip_le G F)
 
+/-- The values of a state on products of `Z_e` and `X_e` have absolute value at most one. -/
 theorem norm_apply_linkProduct_le {ω : quasiLocalStarAlgebra 𝔼 ℤˣ →ₚ[ℂ] ℂ} (h : ω 1 = 1)
     (G F : Finset 𝔼) : ‖ω (linkProduct G F)‖ ≤ 1 :=
   (norm_apply_le_of_map_one h _).trans (norm_signFlip_le G F)
@@ -182,6 +188,7 @@ variable {D : ℝ} (hD : 0 < D) (hκ : 0 < κ)
   (hplane : ∀ (m : ℕ) (s₀ s₀' : ℤ × ℤ → ℤˣ), (∀ v ∈ boxVertices m, s₀ v = s₀' v) →
     |planeEnergy a b ω s₀ - planeEnergy a b ω s₀'| ≤ D * Real.exp (-(κ * m)))
 
+/-- The energy that a charge at `y` adds at the origin is exponentially small in `|y|`. -/
 include hD hκ h0 hplane in
 theorem abs_addedEnergy_le (y : ℤ × ℤ) :
     |addedEnergy a b ω y| ≤ D * Real.exp κ * Real.exp (-(κ * supNorm y)) := by
@@ -199,6 +206,8 @@ theorem abs_addedEnergy_le (y : ℤ × ℤ) :
       push_cast
       ring
 
+/-- The sum over `y` of the energies that a charge at `y` adds at the origin converges absolutely.
+-/
 include hD hκ h0 hplane in
 theorem summable_addedEnergy : Summable (addedEnergy a b ω) :=
   Summable.of_norm_bounded ((summable_exp_supNorm hκ).mul_left (D * Real.exp κ)) fun y ↦ by
@@ -320,6 +329,7 @@ theorem abs_originEnergy_set_le (hL : 5 ≤ L) (hb : 0 < b) {A : Finset (ZMod L 
 
 /-! ### The sums over the torus -/
 
+/-- An exponential sum over the torus is at most the one over the plane. -/
 theorem sum_exp_torusVertex_le {κ : ℝ} (hκ : 0 < κ) (v : ZMod L × ZMod L) :
     ∑ u, Real.exp (-(κ * supNorm (torusVertex L (v - u)))) ≤
       ∑' y : ℤ × ℤ, Real.exp (-(κ * supNorm y)) := by
@@ -330,7 +340,8 @@ theorem sum_exp_torusVertex_le {κ : ℝ} (hκ : 0 < κ) (v : ZMod L × ZMod L) 
   exact h1
 
 include hD hκ h0 hplane in
-/-- The added energy on the torus and on the plane. -/
+/-- The sum over a torus of side at least `2 d` of the energies that a charge at `v` adds to the
+local energies differs from the sum over the plane by at most a constant times `e^{-κ d / 2}`. -/
 theorem abs_sum_addedEnergy_sub_le {d : ℕ} (hd : 2 * d ≤ L) (v : ZMod L × ZMod L) :
     |∑ u, addedEnergy a b ω (torusVertex L (v - u)) - ∑' y, addedEnergy a b ω y| ≤
       D * Real.exp κ * Real.exp (-(κ / 2 * d)) *
@@ -370,6 +381,7 @@ theorem abs_sum_addedEnergy_sub_le {d : ℕ} (hd : 2 * d ≤ L) (v : ZMod L × Z
     have h4 : (d : ℝ) ≤ supNorm y := by exact_mod_cast h3
     nlinarith
 
+/-- The triangle inequality for the distance on the torus. -/
 theorem supNorm_torusVertex_sub_le (u v w : ZMod L × ZMod L) : supNorm (torusVertex L (v - w)) ≤
     supNorm (torusVertex L (v - u)) + supNorm (torusVertex L (w - u)) := by
   have key : ∀ x y z : ZMod L, (centred L (y - z)).natAbs ≤
@@ -386,6 +398,8 @@ theorem supNorm_torusVertex_sub_le (u v w : ZMod L × ZMod L) : supNorm (torusVe
       max (centred L (w.1 - u.1)).natAbs (centred L (w.2 - u.2)).natAbs
   omega
 
+/-- The sum over `u` of `e^{-κ max(|v - u|, |w - u|)}` is at most a constant times
+`e^{-κ |v - w| / 4}`. -/
 theorem sum_exp_max_le {κ : ℝ} (hκ : 0 < κ) (v w : ZMod L × ZMod L) :
     ∑ u, Real.exp (-(κ * (max (supNorm (torusVertex L (v - u)))
       (supNorm (torusVertex L (w - u))) : ℕ))) ≤
@@ -418,7 +432,9 @@ theorem sum_setCharge (A : Finset (ZMod L × ZMod L)) :
   ring
 
 include hD hκ h0 hplane htorus in
-/-- **The energy of several charges** on one torus. -/
+/-- **The energy of several charges** on one torus: for a set `A` of at least two charges,
+`|E - E₀ - |A| (2 J + Σ_y e(y))|` is at most a constant times `Σ_{v ≠ w ∈ A} e^{-κ |v - w| / 4}`,
+where `e(y)` is the energy that a charge at `y` adds at the origin. -/
 theorem abs_setEnergy_sub_le (hL : 5 ≤ L) (hb : 0 < b) {A : Finset (ZMod L × ZMod L)}
     (hA : 1 < A.card) {J E₀ E : ℝ} (h₀ : IsLowestChargeEnergy L a b J (fun _ ↦ 1) E₀)
     (h₁ : IsLowestChargeEnergy L a b J (setCharge L A) E) :
@@ -487,6 +503,7 @@ end Estimates
 
 end Local
 
+/-- The distance on the torus is at most twice the one in the maximum norm. -/
 theorem vertexDist_le_two_mul {L : ℕ} (v w : ZMod L × ZMod L) :
     vertexDist L v w ≤ 2 * supNorm (torusVertex L (v - w)) := by
   have h1 : vertexDist L v w =
@@ -497,6 +514,7 @@ theorem vertexDist_le_two_mul {L : ℕ} (v w : ZMod L × ZMod L) :
   change _ ≤ 2 * max (v.1 - w.1).valMinAbs.natAbs (v.2 - w.2).valMinAbs.natAbs
   omega
 
+/-- Charges at `v` and `w` are the charges at the vertices of the set `{v, w}`. -/
 theorem pairCharge_eq_setCharge {L : ℕ} [NeZero L] (v w : ZMod L × ZMod L) :
     pairCharge v w = setCharge L {v, w} := funext fun u ↦ by
   rw [pairCharge, setCharge]

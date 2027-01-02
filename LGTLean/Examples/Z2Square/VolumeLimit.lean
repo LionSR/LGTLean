@@ -30,6 +30,11 @@ links that fits into both (`LGT.Z2.exists_influence_le`).
 That it is a gapped ground state of the dynamics of the infinite plane is proved in
 `LGTLean/Examples/Z2Square/PlaneState.lean`. Nothing is said about other ground states in the
 infinite plane.
+
+## Main definitions
+
+* `LGT.Z2.linkAt` — the link at a given position relative to a vertex.
+* `LGT.Z2.limitMean`, `LGT.Z2.limitExpectation` — the limits of the local expectations.
 -/
 
 open Finset Matrix Filter
@@ -47,7 +52,8 @@ variable {V E V' E' : Type*} [Fintype V] [DecidableEq V] [Fintype E] [DecidableE
   [Fintype V'] [DecidableEq V'] [Fintype E'] [DecidableEq E'] {S : E → Finset V}
   {S' : E' → Finset V'} {ι : V' ↪ V} {j : E' ↪ E}
 
-/-- **Everything outside of the inner system is closed.** -/
+/-- **If everything outside of the inner system is closed**, the mean of a function of the elements
+of the inner system is its mean in the inner system alone. -/
 theorem IsBox.mean_outer_empty (hbox : IsBox S' S ι j) (p : E → ℝ) (G : Finset E' → ℝ) :
     mean S (outerValues (univ.map j) p ∅) (fun O ↦ G (innerPart j O)) = mean S' (p ∘ j) G := by
   have h1 : ∀ e, e ∉ Set.range j → outerValues (univ.map j) p ∅ e = 0 := fun e he ↦ by
@@ -63,7 +69,8 @@ theorem IsBox.mean_outer_empty (hbox : IsBox S' S ι j) (p : E → ℝ) (G : Fin
   rw [h3]
   exact hbox.mean_comp _ _
 
-/-- A mean differs little from one with given values outside. -/
+/-- If the means given the elements outside of `K` differ by at most `δ` from the one with
+everything outside closed, so does the mean without conditions. -/
 theorem abs_mean_sub_outer_le {p : E → ℝ} (K : Finset E) (hp : ∀ e, 0 ≤ p e) (hp1 : ∀ e, p e ≤ 1)
     {φ : Finset E → ℝ} {δ : ℝ}
     (h : ∀ η, |mean S (outerValues K p η) φ - mean S (outerValues K p ∅) φ| ≤ δ) :
@@ -92,6 +99,7 @@ open GroupElement LGT.Ising LGT.CubicCells LGT.SpinClusters
 def linkAt {L : ℕ} (v : ZMod L × ZMod L) (e : (ℕ × ℕ) × Bool) : (ZMod L × ZMod L) × Bool :=
   ((v.1 + (e.1.1 : ZMod L), v.2 + (e.1.2 : ZMod L)), e.2)
 
+/-- For `r ≤ L` different positions in a square of side `r` give different links of the torus. -/
 theorem linkAt_injOn {L : ℕ} [NeZero L] (v : ZMod L × ZMod L) {r : ℕ} (hr : r ≤ L)
     {P : Finset ((ℕ × ℕ) × Bool)} (hP : ∀ e ∈ P, e.1.1 < r ∧ e.1.2 < r) :
     Set.InjOn (linkAt v) P := fun e he e' he' h ↦ by
@@ -321,6 +329,7 @@ theorem tendsto_twoTimeMean {L : ℕ} [NeZero L] (hL : 1 < L) {κ b J s : ℝ} (
   simp only [localInsertion_empty, mul_one] at e2
   rw [e2, mul_assoc]
 
+/-- The mean of a matrix in the state `e^{-2uH}` is continuous in the second field. -/
 theorem continuous_twoTimeMean {L : ℕ} [NeZero L] (κ b J u : ℝ)
     (O : Matrix ((ZMod L × ZMod L) × Bool → ℤˣ) ((ZMod L × ZMod L) × Bool → ℤˣ) ℝ) :
     Continuous fun s ↦ twoTimeMean κ b J u s O := by
@@ -401,6 +410,8 @@ theorem exists_volume_independence {κ β J : ℝ} (hκ : 0 < κ) (hβ : β < 0)
 
 /-! ### The limit -/
 
+/-- The links of a pattern with positions less than `r`, placed at `v`, lie in the square with the
+corner `v` and the side `r`. -/
 theorem inSquare_linkAt {L r : ℕ} [NeZero L] (v : ZMod L × ZMod L)
     {P Q : Finset ((ℕ × ℕ) × Bool)} (hPQ : ∀ e ∈ P ∪ Q, e.1.1 < r ∧ e.1.2 < r) :
     ∀ e ∈ P.image (linkAt v) ∪ Q.image (linkAt v), InSquare v r e := fun e he ↦ by

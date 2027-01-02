@@ -8,26 +8,27 @@ import LGTLean.Examples.Z2Square.ChargeTranslation
 /-!
 # The states of the plane with static charges
 
-`H = κ Σ_e (1 - X_e) - 2|β| Σ_p W_p - J Σ_v A_v` on the links of `ℤ²`, for `0 < κ < l |β|`, `l` the
-critical value, that is in the whole phase with topological order
-(`LGT.Z2.exists_chargeStates_plane`).
+Consider `H = κ Σ_e (1 - X_e) - 2|β| Σ_p W_p - J Σ_v A_v` on the links of `ℤ²`, where `A_v` is the
+product of the `X_e` at the vertex `v` and a distribution `s` of static charges is a choice of the
+eigenvalues `A_v = s_v = ±1`. Let `0 < κ < l |β|`, `l` the critical value, that is, consider the
+whole phase with topological order. The following is proved in `LGT.Z2.exists_chargeStates_plane`.
 
-* For every distribution `s` of static charges on the plane there is a state `ω_s` that is the limit
-  of every sequence of lowest states on tori with charges that converge to `s`
+* For every distribution `s` of static charges on the plane there is a state `ω_s` that is the
+  limit of every sequence of lowest states on tori with charges that converge to `s`
   (`LGT.Z2.IsChargeLimit`). It is a ground state among the states with these charges.
 * If `s` and `s'` agree in the box of size `m` around `z`, the values of the products of `Z_e` and
-  `X_e` in the box of size `r` around `z` differ by at most `C (2 r + 3)⁴ e^{-κ (m - r - 1)}`.
-* Translations move the charges, the closed 't Hooft loops measure the parity of the charge inside,
-  and without charges `ω_s` is the gapped state of `LGT.Z2.exists_planeState`.
-* **One charge** (`LGT.Z2.exists_isolatedChargeState`): the state of `LGT.Z2.exists_isolatedCharge`
-  is the only limit of pairs of charges, no subsequence is needed, and far from the charge it is
-  exponentially close to the vacuum.
+  `X_e` in the box of size `r < m` around `z` differ by at most `C (2 r + 3)⁴ e^{-c (m - r - 1)}`.
+* Translations move the charges, the closed 't Hooft loops measure the parity of the charge
+  inside, and without charges `ω_s` is, for `J > 0`, the gapped state of `LGT.Z2.exists_planeState`.
+* **One charge** (`LGT.Z2.exists_isolatedChargeState`): the state of
+  `LGT.Z2.exists_isolatedCharge` is the only limit of pairs of charges, no subsequence is needed,
+  and far from the charge it is exponentially close to the vacuum.
 
 **Limits.** The uniqueness is that of the limit of *lowest states on tori*. It is not claimed that
 `ω_s` is the only state of the plane with the charges `s` and the properties of a ground state
 (`LGT.Z2.IsStaticGroundState`). The gap above `ω_s` at fixed charges is
-`LGT.Z2.exists_chargeState_gap`. Nothing is said about open boundary conditions, about `κ ≥ l |β|`,
-or about a second field.
+`LGT.Z2.exists_chargeState_gap`. Nothing is said about open boundary conditions, about
+`κ ≥ l |β|`, or about a second field.
 -/
 
 open Filter Finset ManyBody Topology
@@ -58,6 +59,7 @@ def IsChargeLimit (a b : ℝ) (ω : (ℤ × ℤ → ℤˣ) → quasiLocalStarAlg
     ∀ X, Tendsto (fun n ↦ ⟪torusState (L n) (ψ n), X.val (torusState (L n) (ψ n))⟫_ℂ) atTop
       (𝓝 (ω s₀ X))
 
+/-- A vertex `v` with `|v₁| + |v₂| ≤ R` is in the box of size `R`. -/
 theorem mem_boxVertices_of_le {v : ℤ × ℤ} {R : ℕ} (h : v.1.natAbs + v.2.natAbs ≤ R) :
     v ∈ boxVertices R := mem_boxVertices.2 (by omega)
 
@@ -65,7 +67,8 @@ section Limit
 
 variable {a β : ℝ} {ω : (ℤ × ℤ → ℤˣ) → quasiLocalStarAlgebra 𝔼 ℤˣ →ₚ[ℂ] ℂ}
 
-/-- A sequence of tori with lowest states. -/
+/-- For every distribution `s₀` of static charges on the plane there is a sequence of lowest
+states on tori whose size tends to infinity, with charges that converge to `s₀` at every vertex. -/
 theorem exists_chargeSequence (ha : 0 ≤ a) (hβ : β < 0) (h : HasFiniteCriterion a β)
     (s₀ : ℤ × ℤ → ℤˣ) : ∃ (L : ℕ → ℕ) (_ : ∀ n, NeZero (L n))
       (s : ∀ n, ZMod (L n) × ZMod (L n) → ℤˣ)

@@ -35,6 +35,10 @@ local operators between the four states are in `LGT.Z2.exists_stableLocalOrder`
 (`LGTLean/Examples/Z2Square/StableLocalOrder.lean`). That topological order
 holds only for `κ < l |β|` is a statement on the gauge theory, `J = h = 0` with the Gauss law.
 The group is `ℤ₂` and the lattice a square lattice with periodic boundary conditions.
+
+## Main results
+
+* `LGT.Z2.exists_hasBoxDecay_of_criterion`, `LGT.Z2.exists_uniformTwoFieldOrder`.
 -/
 
 open Finset Filter

@@ -9,10 +9,31 @@ import LGTLean.Net.Winding.PlaneTower
 import LGTLean.Net.Winding.SquareSpectrum
 
 /-!
-# Counting physical excitations using both translation directions
+# Excited levels from the second moment of the spins in one square
 
-The second moment of a single square gives two bounds on the energy
-window. The number of powers is limited by the width of the square.
+Consider the `ℤ₂` gauge theory `a Σ_e (1 - X_e) - b Σ_p W_p` on the gauge-invariant states of the
+`L × L` torus, `a ≥ 0`, `b > 0`, in a sector `s ≠ 1` of the values of the two 't Hooft loops. Let
+the mean of the spins over one square of side `n ≤ L`, in the ground state of the dual Ising model
+with the signs `s`, have a second moment of at least `d > 0`. We prove two bounds.
+
+* **Number of levels.** Let `0 < M ≤ d n / 2`. The sector has at least `M / 4 - 1` levels above
+  its lowest energy by at most the larger one of `16 (b + 8 a) / (d² n²)` and
+  `32 (b + 8 a) M³ / (d² L²)`.
+* **Number of momenta.** Let `M ≤ R` and `0 < R² ≤ d n² / 64`. The sector contains excited states
+  with at least `M / 14` different momenta above its lowest energy by at most
+  `(32 b / d) (M² / L² + 64 / R²)`.
+
+*Proof.* The translates of the mean over the square in both directions, with signs for the spins
+that cross the line of negative couplings, form a family of functions indexed by two integers
+modulo `2L`. Its Fourier components, multiplied by the ground state, have different momenta, and
+their energies are bounded by the change of the means under the flip of one spin.
+
+## Main results
+
+* `LGT.Z2.exists_square_plane`: the family of translates and its properties.
+* `LGT.Z2.hasSectorTower_of_square_plane`: the number of levels.
+* `LGT.Z2.exists_square_momenta`, `LGT.Z2.hasSectorMomenta_of_square`: the number of momenta, in
+  the dual model and in the gauge theory.
 -/
 
 open Matrix Finset
@@ -29,8 +50,13 @@ local notation "𝒮" => (Fin 2 → ZMod L) → ℤ₂
 
 open scoped BigOperators
 
-/-- All signed translates of one ordered square, with the estimates
-on their first differences and average changes under a single flip. -/
+/-- Under the hypothesis on the second moment there are functions `B_{j,l}` of the spins,
+`j, l ∈ ℤ/2L`, and translations `T` in a direction `μ` with `s_μ = -1` and `S` in the other
+direction, both compatible with the Hamiltonian, such that `T` and `S` shift the indices `j` and
+`l`, the differences of `B` for neighbouring indices `l` are at most `2 / n`, for every `l` the
+functions `B_{j,l}` have the properties collected in `TwistedOrbit`, and
+`Σ_p (mean over j, l of |B_{j,l}(x^p) - B_{j,l}(x)|)² ≤ 4 / L²`, where `x^p` is `x` with the spin
+at `p` flipped. -/
 theorem exists_square_plane (ha : 0 ≤ a) (hb : 0 < b) (hs : s ≠ 1)
     (hn : 0 < n) (hL : n ≤ L) {i : 𝒮}
     (hi : ∀ j, sectorEigenvalue (L := L) a b ![s.2, s.1] j ≤
@@ -84,8 +110,10 @@ theorem exists_square_plane (ha : 0 ≤ a) (hb : 0 < b) (hs : s ≠ 1)
   rw [← Function.iterate_succ_apply, Function.iterate_succ_apply', ← hcomm.iterate_right j.val _]
   exact squareSpinMean_step (μ + 1) hn hL haxis _
 
-/-- The order on one square of side n bounds the number of excited
-states in the same sector below a specified energy threshold. -/
+/-- **The number of levels from one square.** Let the second moment of the mean of the spins over
+a square of side `n ≤ L` be at least `d > 0`, and let `0 < M ≤ d n / 2` and `k + 1 ≤ M / 4`. If
+`u` is at least `16 (b + 8 a) / (d² n²)` and at least `32 (b + 8 a) M³ / (d² L²)`, the sector
+`s ≠ 1` has at least `k` levels above its lowest energy by at most `u`. -/
 theorem hasSectorTower_of_square_plane
     (ha : 0 ≤ a) (hb : 0 < b) (hd : 0 < d) (hs : s ≠ 1)
     (hn : 0 < n) (hL : n ≤ L) (hM : 0 < M) (hsep : (M : ℝ) ≤ d * n / 2)
@@ -106,9 +134,12 @@ theorem hasSectorTower_of_square_plane
     (by rw [h₃]; exact hprod) (by rw [h₄]; exact hpow)
   exact hasSectorTower_of_even hb hi (v := v) (e := e) (by linarith only [hk, hc']) horth he
 
-/-- The order on one square forces at least M/14 different pairs of
-translation characters in the indicated window. The first direction
-has negative boundary sign, and its character is nontrivial. -/
+/-- **The number of momenta in the dual model.** Let the second moment of the mean of the spins
+over a square of side `n ≤ L` be at least `d > 0`, `M ≤ R`, `0 < R² ≤ d n² / 64` and
+`(32 b / d) (M² / L² + 64 / R²) ≤ u`. Then the dual model with the signs `s ≠ 1` has even excited
+states with at least `M / 14` different pairs of eigenvalues of the two translations, with
+energies of at most `u` above the lowest one. The first translation is in a direction `μ` with
+`s_μ = -1`, and its eigenvalues are different from one. -/
 theorem exists_square_momenta {R : ℕ}
     (ha : 0 ≤ a) (hb : 0 < b) (hd : 0 < d) (hs : s ≠ 1)
     (hn : 0 < n) (hL : n ≤ L) (hM : M ≤ R) (hR : 0 < R)
@@ -160,9 +191,10 @@ theorem exists_square_momenta {R : ℕ}
   field_simp
   ring
 
-/-- **Finite tower criterion.** The integers M and R govern the desired
-rank and the number of powers for which there is no ambiguity modulo
-2π. Both may be chosen proportional to the side of the square. -/
+/-- **The number of momenta in the gauge theory.** Let the second moment of the mean of the spins
+over a square of side `n ≤ L` be at least `d > 0`, `M ≤ R`, `0 < R² ≤ d n² / 64`, `k ≤ M / 14` and
+`(32 b / d) (M² / L² + 64 / R²) ≤ u`. Then the sector `s ≠ 1` contains excited states with at
+least `k` different momenta and with energies of at most `u` above the lowest one. -/
 theorem hasSectorMomenta_of_square {R : ℕ}
     (ha : 0 ≤ a) (hb : 0 < b) (hd : 0 < d) (hs : s ≠ 1)
     (hn : 0 < n) (hL : n ≤ L) (hM : M ≤ R) (hR : 0 < R)

@@ -13,11 +13,19 @@ import LGTLean.Net.OneScale
 
 The estimate `LGT.Z2.HasBoxDecay` of `LGTLean/Examples/Z2Square/ClassicalModel.lean` for the
 classical model of the toric code in two fields, from two statements about boxes of one size
-(section 4.5 of `docs/conjectures/z2_phase_diagram.md`).
+(section 4.5 of `docs/conjectures/z2_phase_diagram.md`). The model has spins `±1` on the links of
+a cubic box in space and time, with the time step `1/(m + 1)`, couplings of the plaquettes (from
+`κ` and `b`) and of the single links (from `J` and the second field, here `s ∈ (0, λ]`).
+Plaquettes and links are called cells. In the random cluster representation every cell is open or
+closed. `HasBoxDecay κ b J h` says that, for second fields in `[0, h]`, all large `R` and infinitely
+many `m`, the mean of the link in the middle of a box changes by at most `C e^{-cR}` between free
+and fixed links at the boundary, `R` the distance to it. The shell between the boxes with `k` and
+`2k` blocks to each side of a vertex is good if its configuration decouples the inside from the
+outside (`LGT.CubicCells.goodShells`).
 
-* `LGT.Z2.HasRareBadShells`: shells that are not good are rare (Lemma 15).
-* `LGT.Z2.HasSmallOscillation`: the influence of the surface of a box of the side `2 k` on the cell
-  in its middle is at most `C (λ k³ + k³ e^{-c k})` (Lemma 17).
+* `LGT.Z2.HasRareBadShells`: a shell is not good with exponentially small probability (Lemma 15).
+* `LGT.Z2.HasSmallOscillation`: the influence of the surface of a box of the side `2 k` on the
+  cell in its middle is at most `C (λ k³ + k³ e^{-c k})` (Lemma 17).
 * `LGT.Z2.exists_hasCellDecay`: both together imply that the influence of the boundary on any cell
   of any box decays exponentially with the depth of the cell, for all small `λ > 0`.
 * `LGT.Z2.exists_hasBoxDecay`: **both together imply `HasBoxDecay` for all small `λ ≥ 0`**; in
@@ -27,12 +35,19 @@ classical model of the toric code in two fields, from two statements about boxes
 
 **Neither of the two statements is proved here.** So this file is a reduction. They are proved in
 `LGT.Z2.exists_hasRareBadShells` and `LGT.Z2.hasSmallOscillation`, and the theorem without
-hypotheses is `LGT.Z2.exists_uniformTwoFieldOrder` (`LGTLean/Examples/Z2Square/TwoFieldOrder.lean`).
+hypotheses is `LGT.Z2.exists_uniformTwoFieldOrder`
+(`LGTLean/Examples/Z2Square/TwoFieldOrder.lean`).
 
-*Proof.* `LGT.CubicCells.openProb_sub_le_exp_depth` for the probabilities of the open elements, with
-the weights `t (1 - t)`. The probability that a link is open gives its mean if its coupling is not
-zero. The case `λ = 0` is the limit `λ → 0` at a fixed time step, since the constants do not depend
-on `λ`.
+*Proof.* `LGT.CubicCells.openProb_sub_le_exp_depth` for the probabilities of the open elements,
+with the weights `t (1 - t)`. The probability that a link is open gives its mean if its coupling
+is not zero. The case `λ = 0` is the limit `λ → 0` at a fixed time step, since the constants do
+not depend on `λ`.
+
+## Main definitions
+
+* `LGT.Z2.boxProb`, `LGT.Z2.cellWeight` — the probabilities of open cells with free links, and the
+  weight `t (1 - t)` of a cell.
+* `LGT.Z2.HasRareBadShells`, `LGT.Z2.HasSmallOscillation`, `LGT.Z2.HasCellDecay`.
 -/
 
 open Finset Filter Topology LGT.Ising LGT.SpinClusters LGT.CubicCells
@@ -54,6 +69,8 @@ variable {n : Fin 3 → ℕ} {τ : Fin 3} {m : ℕ}
 /-- The sides of the sub-box with `k` blocks to each side of a vertex. -/
 def ballSides (τ : Fin 3) (m k : ℕ) (j : Fin 3) : ℕ := 2 * (blockSide τ m j * k)
 
+/-- A sub-box with `k` blocks to each side of a vertex lies in the box if the vertex has depth
+`k`. -/
 theorem ballLo_add_le {x : BoxVertex n} {k : ℕ} (hx : IsDeep τ m x k) (j : Fin 3) :
     ballLo τ m x k j + ballSides τ m k j ≤ n j := by
   have := hx j
@@ -135,6 +152,7 @@ section
 
 variable {V E : Type*} [Fintype V] [DecidableEq V] [Fintype E] {S : E → Finset V}
 
+/-- For couplings in `[0, 1]` the mean of a product of spins is at most one. -/
 theorem coupledMean_spin_le_one {t : E → ℝ} (ht : ∀ e, 0 ≤ t e) (ht1 : ∀ e, t e ≤ 1)
     (A : Finset V) : coupledMean S t (spin A) ≤ 1 := by
   rw [coupledMean, div_le_one (sum_coupledWeight_pos ht ht1)]
@@ -170,6 +188,7 @@ def cellWeight (n : Fin 3 → ℕ) (tp tl : Fin 3 → ℝ) (i : BoxPlaq n ⊕ Bo
 
 variable (hp : ∀ k, 0 ≤ tp k) (hp1 : ∀ k, tp k ≤ 1) (hl : ∀ i, 0 ≤ tl i) (hl1 : ∀ i, tl i ≤ 1)
 
+/-- The couplings with free links at the boundary are at most those with fixed links. -/
 include hl1 in
 theorem freeCoupling_le_fixed (i : BoxPlaq n ⊕ BoxLink n) :
     freeCoupling n tp tl i ≤ fixedCoupling n tp tl i := by
@@ -179,6 +198,7 @@ theorem freeCoupling_le_fixed (i : BoxPlaq n ⊕ BoxLink n) :
     split_ifs
     exacts [hl1 _, le_rfl]
 
+/-- Away from the boundary the couplings with free and with fixed links agree. -/
 theorem fixedCoupling_eq {i : BoxPlaq n ⊕ BoxLink n} (hi : ¬IsBoundaryCell i) :
     fixedCoupling n tp tl i = freeCoupling n tp tl i := by
   rcases i with p | l
@@ -193,7 +213,8 @@ theorem cellWeight_nonneg (i : BoxPlaq n ⊕ BoxLink n) : 0 ≤ cellWeight n tp 
   · exact mul_nonneg (freeCoupling_nonneg hp hl i)
       (sub_nonneg.2 ((freeCoupling_le_fixed hl1 i).trans (fixedCoupling_le_one hp1 hl1 i)))
 
-/-- The influence of the surface on a cell. -/
+/-- The probability that a cell is open changes by at most the weight of the cell between free and
+fixed links at the surface. -/
 theorem openProb_sub_le_cellWeight (i : BoxPlaq n ⊕ BoxLink n) :
     openProb (boxSet n) (couplingProb (fixedCoupling n tp tl)) i -
       openProb (boxSet n) (couplingProb (freeCoupling n tp tl)) i ≤ cellWeight n tp tl i := by
@@ -249,7 +270,8 @@ def boxProb (n : Fin 3 → ℕ) (κ b J s : ℝ) (m : ℕ) : BoxPlaq n ⊕ BoxLi
     (linkCoupling (1 / ((m : ℝ) + 1) * J) (1 / ((m : ℝ) + 1) * s)))
 
 open scoped Classical in
-/-- The bound of the probability that a shell is not good, with given constants. -/
+/-- For `m ∈ M`, `s ∈ (0, h]` and `k ≥ s₁` the shell between the sub-boxes with `k` and `2k` blocks
+is not good with a probability of at most `min (1, C₀ k³ e^{-c₀ k})`, for any values outside. -/
 def RareBadShellsWith (C₀ c₀ : ℝ) (s₁ : ℕ) (M : Set ℕ) (κ b J h : ℝ) : Prop :=
   ∀ m ∈ M, ∀ s ∈ Set.Ioc 0 h, ∀ (n : Fin 3 → ℕ)
     (x : BoxVertex n) (k : ℕ), s₁ ≤ k → IsDeep 2 (m + 1) x (2 * k) → ∀ η,
@@ -286,6 +308,8 @@ def HasSmallOscillation (M : Set ℕ) (κ b J h : ℝ) : Prop :=
 
 /-! ### The weights in a block -/
 
+/-- The weight `t (1 - t)` of a cell is at most `2κ + b + 2J + s`, hence of the order of the time
+step. -/
 theorem mul_one_sub_le {κ b J s : ℝ} (hκ : 0 ≤ κ) (hb : 0 ≤ b) (hJ : 0 ≤ J) (hs : 0 ≤ s)
     {n : Fin 3 → ℕ} (i : BoxPlaq n ⊕ BoxLink n) :
     freeCoupling n (plaqCoupling κ b) (linkCoupling J s) i *
@@ -313,7 +337,7 @@ theorem mul_one_sub_le {κ b J s : ℝ} (hκ : 0 ≤ κ) (hb : 0 ≤ b) (hJ : 0 
     · exact (he J hJ).trans (by linarith)
 
 open scoped Classical in
-/-- The number of the cells with their corner in a block. -/
+/-- At most `6 m` cells outside the surface have their corner in a given block. -/
 theorem card_blockCells_le {n : Fin 3 → ℕ} {m : ℕ} (hm : 0 < m) (B : BoxVertex n) :
     #{i : BoxPlaq n ⊕ BoxLink n | vertexBlock 2 m (cellCorner i) = B ∧ ¬IsBoundaryCell i} ≤
       6 * m := by
@@ -341,7 +365,7 @@ theorem card_blockCells_le {n : Fin 3 → ℕ} {m : ℕ} (hm : 0 < m) (B : BoxVe
 
 /-! ### The estimate in one box -/
 
-/-- The middle of the box has the distance `R` from the surface. -/
+/-- The middle of the box has at least the distance `R` from the surface. -/
 theorem le_depth_boxCenter (R m : ℕ) : (R : ℝ) ≤ depth 2 (m + 1) (boxCenter R m) := by
   rw [depth, le_inf'_iff]
   intro j _
@@ -361,7 +385,9 @@ theorem le_depth_boxCenter (R m : ℕ) : (R : ℝ) ≤ depth 2 (m + 1) (boxCente
     rw [le_div_iff₀ hm]
     exact le_min le_rfl (by linarith)
 
-/-- **The influence of the outside of a sub-box**, from the influence of its surface. -/
+/-- **The influence of the outside of a sub-box**: if the influence of the surface of the box of `k`
+blocks on the cells in its middle is at most `φ`, the cells outside of the sub-box around a cell
+change the probability that the cell is open by at most `φ` times its weight. -/
 theorem openProb_ballCells_sub_le {κ b J s : ℝ} (hκ : 0 ≤ κ) (hb : 0 ≤ b) (hJ : 0 ≤ J)
     (hs : 0 ≤ s) {n : Fin 3 → ℕ} {m k : ℕ} (hm : 0 < m) (hk : 0 < k) {φ : ℝ}
     (hφ : ∀ i : BoxPlaq (ballSides 2 m k) ⊕ BoxLink (ballSides 2 m k),
@@ -419,7 +445,8 @@ theorem openProb_ballCells_sub_le {κ b J s : ℝ} (hκ : 0 ≤ κ) (hb : 0 ≤ 
       (fixedCoupling_le_one (fun k ↦ (plaqCoupling_mem hκ hb k).2)
         (fun k ↦ (linkCoupling_mem hJ hs k).2) i)
 
-/-- The scale and the size of the second field. -/
+/-- For positive constants there are a rate `θ ≤ θ₀`, a scale `k ≥ k₀` and an interval `(0, h']`,
+`h' ≤ h`, of the second field with `C (h' k³ + k³ e^{-ck}) K k³ e^{Kθk} ≤ 1`. -/
 theorem exists_scale {C c K θ₀ h : ℝ} (hC : 0 ≤ C) (hc : 0 < c) (hK : 0 < K) (hθ₀ : 0 < θ₀)
     (hh : 0 < h) (k₀ : ℕ) : ∃ θ, 0 < θ ∧ θ ≤ θ₀ ∧ ∃ k ≥ k₀, ∃ h', 0 < h' ∧ h' ≤ h ∧
       C * (h' * k ^ 3 + k ^ 3 * Real.exp (-(c * k))) *

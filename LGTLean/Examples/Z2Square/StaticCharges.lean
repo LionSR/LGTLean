@@ -26,7 +26,13 @@ states satisfy the Gauss law with these charges. This file identifies the two de
 * `LGT.Z2.exists_isolatedCharge_energy`: with the critical value `l` of
   `LGT.Z2.exists_topologicalOrder_iff`, **the energy of two charges is bounded, uniformly in the
   size of the torus and the positions, if `κ < l |β|`, and grows at least linearly with their
-  distance if `κ > l |β|`**.
+  distance on large tori if `κ > l |β|`**.
+
+## Main definitions
+
+* `LGT.Z2.chargeSpace`, `LGT.Z2.IsLowestChargeEnergy`, `LGT.Z2.pairCharge`.
+* `LGT.Z2.chargeEquiv` — states with one-dimensional charges at the vertices as states of the
+  links.
 -/
 
 open Finset Matrix ManyBody
@@ -159,6 +165,7 @@ def chargeEquiv : ((⨂[ℂ] v, MM v) ⊗[ℂ] (⨂[ℂ] _ : (Fin 2 → ZMod L) 
   ((groupBasis bM).equivFun.trans (LinearEquiv.funCongrLeft ℂ ℂ
     (linkElements.trans (Equiv.uniqueProd _ _).symm))).trans (linkEquiv L).symm
 
+/-- The identification `chargeEquiv` on the wave functions. -/
 theorem linkFun_chargeEquiv
     (x : (⨂[ℂ] v, MM v) ⊗[ℂ] (⨂[ℂ] _ : (Fin 2 → ZMod L) × Fin 2, (ℤ₂ →₀ ℂ))) (g : 𝒞) :
     linkFun (chargeEquiv bM x) g = (groupBasis bM).repr x (default, linkElements g) :=
@@ -300,6 +307,8 @@ variable (L) in
 def chargeSpace (s : ZMod L × ZMod L → ℤˣ) : Submodule ℂ 𝓗 :=
   ⨅ v, LinearMap.ker (starOperator L v - ((s v : ℤ) : ℂ) • 1)
 
+/-- A state has the static charges `s` if and only if it is an eigenvector of every `A_v` with the
+eigenvalue `s_v`. -/
 theorem mem_chargeSpace {s : ZMod L × ZMod L → ℤˣ} {φ : 𝓗} :
     φ ∈ chargeSpace L s ↔ ∀ v, starOperator L v φ = ((s v : ℤ) : ℂ) • φ := by
   simp only [chargeSpace, Submodule.mem_iInf, LinearMap.mem_ker, LinearMap.sub_apply,
@@ -375,7 +384,8 @@ def IsLowestChargeEnergy (κ b J : ℝ) (s : ZMod L × ZMod L → ℤˣ) (E : �
   IsLeast {E : ℝ | ∃ φ ∈ chargeSpace L s, φ ≠ 0 ∧
     twoFieldHamiltonian L κ b J (0 : ℝ) φ = (E : ℂ) • φ} E
 
-/-- The term with the `A_v` is a number on the states with given charges. -/
+/-- On the states with the charges `s` the term with the `A_v` is the number `-J Σ_v s_v`: `E` is
+the lowest energy for the coupling `J` if and only if `E + J Σ_v s_v` is that for `J = 0`. -/
 theorem isLowestChargeEnergy_iff_zero {κ b J : ℝ} {s : ZMod L × ZMod L → ℤˣ} {E : ℝ} :
     IsLowestChargeEnergy L κ b J s E ↔
       IsLowestChargeEnergy L κ b 0 s (E + J * ∑ v, ((s v : ℤ) : ℝ)) := by
@@ -446,6 +456,7 @@ instance (c : StaticColour) : Unique (c.Index Unit) :=
   | .quark => inferInstanceAs (Unique Unit)
   | .antiquark => inferInstanceAs (Unique Unit)
 
+/-- The nontrivial element of the group of order two acts in the charged representation by `-1`. -/
 theorem cyclicCharge_two_ofAdd_one : cyclicCharge 2 (Multiplicative.ofAdd 1) () () = -1 := by
   have h1 := trace_cyclicCharge (Multiplicative.ofAdd 1)
   rw [Matrix.trace, Fintype.sum_unique, diag_apply] at h1
@@ -509,6 +520,8 @@ theorem isLowestChargeEnergy_iff_pair {a β : ℝ} {x y : Fin 2 → ZMod L} {J :
   isLowestChargeEnergy_iff_isLeast (fun v ↦ Pi.basisFun ℂ ((pairColour x y v).Index Unit))
     quarkPair_charge h E
 
+/-- For `J = 0` there are lowest energies without charges and with two charges at different
+vertices. -/
 theorem exists_isLowestChargeEnergy_zero (κ b : ℝ) {v w : ZMod L × ZMod L} (hvw : v ≠ w) :
     (∃ E, IsLowestChargeEnergy L κ b 0 (fun _ ↦ 1) E) ∧
       ∃ E, IsLowestChargeEnergy L κ b 0 (pairCharge v w) E := by

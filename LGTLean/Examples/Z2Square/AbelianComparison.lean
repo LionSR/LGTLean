@@ -11,18 +11,27 @@ import LGTLean.Examples.Z2Square.HiggsPhases
 /-!
 # The critical coupling of the general theorem for the group `ℤ₂`
 
-For the group `ℤ₂` topological order in the sense of `LGTLean/Examples/AbelianTopologicalOrder.lean`
-at the couplings `2κ` and `2b` of the projections is equivalent to that of
+In `LGTLean/Examples/AbelianTopologicalOrder.lean` the gauge theory of a finite abelian group is
+considered with the Hamiltonian `a Σ_e (1 - P_e) + b Σ_p (1 - Q_p)`, where `P_e` projects onto the
+states without electric flux on the link `e` and `Q_p` onto those without magnetic flux through
+the plaquette `p`. For `ℤ₂` one has `1 - X_e = 2 (1 - P_e)` and `1 - W_p = 2 (1 - Q_p)`. For this
+group topological order in the sense of `LGTLean/Examples/AbelianTopologicalOrder.lean` at the
+couplings `2κ` and `2b` of the projections is equivalent to that of
 `LGTLean/Examples/Z2Square/TopologicalOrder.lean` for `κ Σ_e (1 - X_e) - b Σ_p W_p`.
+Both definitions ask for constants `c, g > 0` and `C` such that on all large `L × L` tori there are
+four independent eigenvectors, one in each sector of the electric flux, with energies that differ
+by at most `C e^{-c L}`, respectively `C L e^{-c L}`, and all gauge-invariant eigenvectors with an
+energy below the lowest one plus `g` are combinations of them. The general definition asks in
+addition that local operators do not distinguish these states.
 
 * `LGT.Z2.exists_abelian_topologicalOrder_iff`: with one number `l`, topological order in either
   sense is equivalent to `κ < l b/2`. So **for `ℤ₂` the critical couplings of
-  `LGT.AbelianPotts.exists_criticalCoupling_iff` and of `LGT.Z2.exists_topologicalOrder_iff` are the
-  same point**, `a_c = (l/2) b'` for the couplings `a = 2κ` and `b' = 2b` of the projections, and
-  there is no topological order at this point.
+  `LGT.AbelianPotts.exists_criticalCoupling_iff` and of `LGT.Z2.exists_topologicalOrder_iff` are
+  the same point**, `a_c = (l/2) b'` for the couplings `a = 2κ` and `b' = 2b` of the projections,
+  and there is no topological order at this point.
 
-The two critical points are found by different methods, here from the exploration of random clusters
-and there from the inequalities for Ising spins.
+The two critical points are found by different methods, that of `LGT.AbelianPotts` from the
+exploration of random clusters and that of `LGT.Z2` from the inequalities for Ising spins.
 -/
 
 open Matrix (signOn)
@@ -112,7 +121,7 @@ theorem lowest_trivial_sector {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b)
   have h10 := smul_left_injective ℂ h4 h9
   exact h8 (Complex.ofReal_injective h10).ge
 
-/-- The energies are real. -/
+/-- The eigenvalues of nonzero gauge-invariant eigenvectors are real. -/
 theorem im_eq_zero_of_eigenvector {a b : ℝ} {f : (TorusLink L L → G) → ℂ}
     (hf : f ∈ gaugeInvariant G L L) (hf0 : f ≠ 0) {z : ℂ}
     (hz : gaugeHamiltonian a b f = z • f) : z = (z.re : ℂ) := by
@@ -123,8 +132,9 @@ theorem im_eq_zero_of_eigenvector {a b : ℝ} {f : (TorusLink L L → G) → ℂ
   rw [h2] at h1
   exact (Complex.conj_eq_iff_re.1 (mul_right_cancel₀ (fun h ↦ hf0 (dot_self_eq_zero h)) h1)).symm
 
-/-- **The energies of the gauge-invariant states** are real and at least that of the level without
-electric flux. -/
+/-- **The energies of the gauge-invariant states** are real and at least the energy `E_1` without
+electric flux, if the `ψ_γ` are eigenvectors in the sectors `γ` and every gauge-invariant
+eigenvector with an energy below `E_1` is a combination of them. -/
 theorem energy_ge_of_levels {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b)
     {ψ : Dual G × Dual G → TorusState G L L} {E : Dual G × Dual G → ℝ}
     (hψ : ∀ γ, groupFun G _ _ (ψ γ) ∈ fluxSector L L γ ∧
@@ -169,14 +179,18 @@ variable {L : ℕ} [NeZero L]
 
 local notation "𝓗" => StateSpace (ZMod L × ZMod L) ((ZMod L × ZMod L) × Bool)
 
+/-- The two notations for the wave function of a state agree for the group `ℤ₂`. -/
 theorem groupFun_eq_linkFun (φ : 𝓗) :
     groupFun ℤˣ (ZMod L × ZMod L) ((ZMod L × ZMod L) × Bool) φ = linkFun φ := rfl
 
+/-- Two expressions for the Hamiltonian `κ Σ_e (1 - X_e) - b Σ_p W_p` of the gauge theory on the
+torus. -/
 theorem couplings_eq_gaugeHam (κ b : ℝ) : (couplings (L := L) κ b).interaction.hamiltonian =
     gaugeHam (squareTorus L) (fun v ↦ ⟨v, squarePlaquette v⟩) κ b := by
   rw [hamiltonian_eq]
 
-/-- The two forms of the Hamiltonian differ by a constant. -/
+/-- `κ Σ_e (1 - X_e) - b Σ_p W_p` is the Hamiltonian of the projections with the couplings `2κ` and
+`2b`, minus the constant `b L²`. -/
 theorem linkFun_couplings (κ b : ℝ) (φ : 𝓗) :
     linkFun ((couplings (L := L) κ b).interaction.hamiltonian φ) =
       gaugeHamiltonian ((2 * κ : ℝ) : ℂ) ((2 * b : ℝ) : ℂ) (linkFun φ) -
@@ -220,6 +234,8 @@ theorem linkFun_couplings (κ b : ℝ) (φ : 𝓗) :
   push_cast
   ring
 
+/-- The gauge-invariant states are the same for the sign representation and the regular
+representation. -/
 theorem physical_iff (φ : 𝓗) : φ ∈ (system (L := L)).physical ↔
     φ ∈ (pureSystem (𝕜 := ℂ) (regularRep ℂ ℤˣ) (rectangularTorus L L)).physical := by
   rw [AbelianPotts.mem_physical_iff, groupFun_eq_linkFun]
@@ -234,8 +250,10 @@ def dualSign (s : ℤˣ) : Dual ℤˣ where
     push_cast
     rfl
 
+/-- The value of the character with the label `s` at `a`. -/
 theorem chr_dualSign (s a : ℤˣ) : chr (dualSign s) a = ((signPairing s a : ℤ) : ℂ) := rfl
 
+/-- Every character of `ℤ₂` has exactly one label `s = ±1`. -/
 theorem dualSign_bijective : Function.Bijective dualSign := by
   rw [Fintype.bijective_iff_injective_and_card]
   refine ⟨fun s s' h ↦ ?_, card_dual.symm⟩
@@ -289,7 +307,9 @@ theorem mem_fluxSector_iff {φ : 𝓗} (hφ : φ ∈ (system (L := L)).physical)
     rw [h3, h2 (a, b)]
     simp [linkFun]
 
-/-- Eigenvectors of the two Hamiltonians. -/
+/-- A state is an eigenvector of `κ Σ_e (1 - X_e) - b Σ_p W_p` with the eigenvalue `z` if and only
+if it is one of the Hamiltonian of the projections, with the couplings `2κ` and `2b`, with the
+eigenvalue `z + b L²`. -/
 theorem couplings_eq_smul_iff (κ b : ℝ) (φ : 𝓗) (z : ℂ) :
     (couplings (L := L) κ b).interaction.hamiltonian φ = z • φ ↔
       projectionHamiltonian ℤˣ (rectangularTorus L L) (torusPlaquettes L L) ((2 * κ : ℝ) : ℂ)
@@ -305,7 +325,8 @@ theorem couplings_eq_smul_iff (κ b : ℝ) (φ : 𝓗) (z : ℂ) :
     ← linkFun_injective.eq_iff (a := projectionHamiltonian _ _ _ _ _ φ),
     linkFun_couplings, h1, h1, h2, sub_eq_iff_eq_add, add_smul]
 
-/-- **From `ℤ₂` to the general form.** -/
+/-- **From `ℤ₂` to the general form**: topological order at `(κ, b)` implies the statement on the
+four levels for the Hamiltonian of the projections at `(2κ, 2b)`. -/
 theorem HasTopologicalOrder.hasLevels {κ b : ℝ} (H : HasTopologicalOrder κ b) :
     HasLevels ℤˣ (2 * κ) (2 * b) := by
   obtain ⟨C, c, g, hc, hg, L₀, h⟩ := H
@@ -346,7 +367,8 @@ theorem HasTopologicalOrder.hasLevels {κ b : ℝ} (H : HasTopologicalOrder κ b
       sectorEquiv.symm.surjective.range_comp ψ
     rwa [h10]
 
-/-- **From the general form to `ℤ₂`.** -/
+/-- **From the general form to `ℤ₂`**: for `κ, b ≥ 0` the statement on the four levels for the
+Hamiltonian of the projections at `(2κ, 2b)` implies topological order at `(κ, b)`. -/
 theorem hasTopologicalOrder_of_hasLevels {κ b : ℝ} (hκ : 0 ≤ κ) (hb : 0 ≤ b)
     (H : HasLevels ℤˣ (2 * κ) (2 * b)) : HasTopologicalOrder κ b := by
   obtain ⟨C, c, g, hc, hg, L₀, h⟩ := H

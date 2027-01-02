@@ -7,21 +7,34 @@ import LGTLean.Examples.IsingWalkCriterion
 import LGTLean.Examples.Z2Square.CriticalUpperBound
 
 /-!
-# The square `ℤ₂` theory has topological order for `625 a < 172 b`
+# Topological order of the `ℤ₂` gauge theory for `625a < 172b`
 
-A bound on paths in the space-time Ising model improves the one-column
-estimate `4 a < b`. In the convention `b = 2 |β|` of
-`docs/conjectures/z2_phase_diagram.md`, Section 1, the critical ratio
-therefore lies in `[344/625, 2]`. The strict inequality on the couplings
-is essential to this deduction.
+Consider the `ℤ₂` gauge theory `H = a Σ_e (1 - X_e) - b Σ_p W_p` on the gauge-invariant states of
+the `L × L` torus. Topological order (`LGT.Z2.HasTopologicalOrder`) means four levels
+exponentially close in `L` and a gap above them that is uniform in `L`. We prove it for `0 ≤ a`
+and `625a < 172b`, which contains the range `4a < b` of
+`LGT.Z2.hasTopologicalOrder_of_four_mul_lt`. Together with `LGT.Z2.criticalRatio_le_two`, the
+critical ratio `l`, for which topological order at `b = 2|β|` is equivalent to `a < l |β|`, lies
+in the interval `[344/625, 2]`.
+
+The criterion `LGT.GroupElement.HasFiniteCriterion` for the exponential decay of the correlations of
+the dual Ising model in space and time is verified by a bound on sums over paths
+(`LGT.GroupElement.hasFiniteCriterion_of_walk`). Conventions as in
+`docs/conjectures/z2_phase_diagram.md`, Section 1.
+
+## Main results
+
+* `LGT.Z2.hasTopologicalOrder_of_walk`, `LGT.Z2.walk_le_criticalRatio`,
+  `LGT.Z2.exists_topologicalOrder_iff_walk`.
 -/
 
 namespace LGT.Z2
 
 open GroupElement
 
-/-- A sufficient condition for four exponentially close low levels and a uniform
-gap above them, in the notation of `docs/conjectures/z2_phase_diagram.md`, Section 1. -/
+/-- If `0 ≤ a` and `625a < 172b`, the `ℤ₂` gauge theory with electric coupling `a` and magnetic
+coupling `b` has topological order on the torus. Notation of
+`docs/conjectures/z2_phase_diagram.md`, Section 1. -/
 theorem hasTopologicalOrder_of_walk {a b : ℝ} (ha : 0 ≤ a) (hab : 625 * a < 172 * b) :
     HasTopologicalOrder a b := by
   have hb : -(b / 2) < 0 := by linarith
@@ -29,8 +42,8 @@ theorem hasTopologicalOrder_of_walk {a b : ℝ} (ha : 0 ≤ a) (hab : 625 * a < 
   simpa only [show -(2 * -(b / 2)) = b by ring] using
     hasTopologicalOrder_of_criterion ha hb hc
 
-/-- A lower bound for any critical ratio characterizing topological order as in
-`docs/conjectures/z2_phase_diagram.md`, Section 1. -/
+/-- If for some `l > 0` topological order at `(a, 2|β|)` is equivalent to `a < l |β|` for all
+`a > 0`, `β < 0`, then `l ≥ 344/625`. See `docs/conjectures/z2_phase_diagram.md`, Section 1. -/
 theorem walk_le_criticalRatio {l : ℝ} (hl : 0 < l)
     (h : ∀ {a β : ℝ}, 0 < a → β < 0 →
       (HasTopologicalOrder a (2 * |β|) ↔ a < l * |β|)) : 344 / 625 ≤ l := by
@@ -39,8 +52,11 @@ theorem walk_le_criticalRatio {l : ℝ} (hl : 0 < l)
   norm_num at ht
   exact ht (hasTopologicalOrder_of_walk hl.le (by linarith))
 
-/-- The phase diagram in Section 1 of `docs/conjectures/z2_phase_diagram.md`
-with the walk lower bound and the chain upper bound on the same critical ratio. -/
+/-- There is a number `l ∈ [344/625, 2]` such that for all `a > 0`, `β < 0`, with magnetic
+coupling `2|β|`: topological order holds if and only if `a < l |β|`; for `a < l |β|` a reversed
+plaquette costs a uniform energy and two static charges have bounded energy; for `a > l |β|` the
+electric flux around the torus has an energy proportional to its length and static charges are
+linearly confined. See Section 1 of `docs/conjectures/z2_phase_diagram.md`. -/
 theorem exists_topologicalOrder_iff_walk :
     ∃ l : ℝ, 344 / 625 ≤ l ∧ l ≤ 2 ∧
       ∀ {a β : ℝ}, 0 < a → β < 0 →
