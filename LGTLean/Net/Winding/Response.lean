@@ -104,9 +104,9 @@ private theorem difference_interval (n : ℕ) (f : ZMod N → ℂ) (hf : ∀ i, 
   exact div_le_div_of_nonneg_right ((norm_sub_le _ _).trans (show ‖g n‖ + ‖g 0‖ ≤ 2 by
     unfold g; linarith only [hf (j + n), hf (j + (0 : ℕ))])) (Nat.cast_nonneg _)
 
+omit [Fintype Ω] [NeZero N] in
 /-- If `|B_{jk}| ≤ 1`, the average over a square of side `n` changes by at most `2/n` under a unit
 translation in the first direction. -/
-omit [Fintype Ω] [NeZero N] in
 theorem difference_window₁ (hn : 0 < n) (hb : ∀ j k x, ‖B j k x‖ ≤ 1) (j k x) :
     ‖spatialWindow n B (j + 1) k x - spatialWindow n B j k x‖ ≤ 2 / n := by
   rw [spatialWindow, spatialWindow, expect_product, expect_product,
@@ -116,9 +116,9 @@ theorem difference_window₁ (hn : 0 < n) (hb : ∀ j k x, ‖B j k x‖ ≤ 1) 
     (expect_le (show (range n).Nonempty from ⟨0, mem_range.mpr hn⟩) fun l _ ↦
       difference_interval n (fun i ↦ B i (k + l) x) (fun _ ↦ hb _ _ _) j)
 
+omit [Fintype Ω] [NeZero N] in
 /-- If `|B_{jk}| ≤ 1`, the average over a square of side `n` changes by at most `2/n` under a unit
 translation in the second direction. -/
-omit [Fintype Ω] [NeZero N] in
 theorem difference_window₂ (hn : 0 < n) (hb : ∀ j k x, ‖B j k x‖ ≤ 1) (j k x) :
     ‖spatialWindow n B j (k + 1) x - spatialWindow n B j k x‖ ≤ 2 / n := by
   rw [spatialWindow, spatialWindow, expect_product, expect_product, ← expect_sub_distrib]

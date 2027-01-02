@@ -45,10 +45,10 @@ variable {N K L M : ℕ} [NeZero N] [NeZero K] {Ω ι J : Type*}
 variable (P : ∀ k, TwistedOrbit ψ T U (fun j ↦ B j k) τ L r e e₁ s d)
   (hvar : ∀ x, ∑ a, (𝔼 j, 𝔼 k, ‖B j k (τ a x) - B j k x‖) ^ 2 ≤ e₂)
 
+include P hvar in
 /-- The Fourier mode of momentum `t` in the second index is again a twisted orbit in the first
 index, with the bound `e₂` on the mean change under flips, and with the trivial bounds for the
 remaining quantities. -/
-include P hvar in
 theorem transverse_orbit (t : ZMod K) :
     TwistedOrbit ψ T U (fun j ↦ mode (B j) t) τ L r
       (Fintype.card ι * 2 ^ 2) e₂ 2 0 := by

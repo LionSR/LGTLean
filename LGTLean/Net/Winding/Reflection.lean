@@ -110,9 +110,9 @@ private def joinHalves [DecidablePred H] :
     · rfl
     · rw [hR]
 
+include hR hH in
 /-- If `R` is an involution that exchanges `H` and its complement, every real function `ψ` of the
 configurations has reflected states `P` and `Q`. -/
-include hR hH in
 theorem exists_reflectedStates (ψ : (V → S) → ℝ) :
     ∃ P Q, ReflectedStates R H ψ P Q := by
   classical

@@ -36,11 +36,11 @@ variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] {f : V → ℝ}
 
 /-- The function `f` has the expansion `f x = f 0 + B(x, x) + O(‖x‖⁴)` at the origin, with the
 continuous bilinear form `B`. -/
-def HasQuadraticExpansion (f : V → ℝ) (B : V [×2] → L[ℝ] ℝ) : Prop :=
+def HasQuadraticExpansion (f : V → ℝ) (B : V [×2]→L[ℝ] ℝ) : Prop :=
   ∃ C : ℝ, 0 < C ∧ ∀ᶠ x in 𝓝 (0 : V), |f x - f 0 - B (fun _ ↦ x)| ≤ C * ‖x‖ ^ 4
 
 /-- For an `n`-linear form, `A(a x, …, a x) = aⁿ A(x, …, x)`. -/
-theorem multilinear_smul_const {n : ℕ} (A : V [×n] → L[ℝ] ℝ) (a : ℝ) (x : V) :
+theorem multilinear_smul_const {n : ℕ} (A : V [×n]→L[ℝ] ℝ) (a : ℝ) (x : V) :
     A (fun _ ↦ a • x) = a ^ n * A (fun _ ↦ x) := by
   simpa using A.map_smul_univ (fun _ ↦ a) (fun _ ↦ x)
 
@@ -70,7 +70,7 @@ theorem exists_quadratic_expansion (ha : AnalyticAt ℝ f 0) (he : ∀ x, f (-x)
 
 /-- If `f` has the quadratic expansion `B` at the origin, then `(f (t v) - f 0) / t² → B(v, v)` as
 `t → 0`, `t ≠ 0`, for every `v`. -/
-theorem HasQuadraticExpansion.tendsto {B : V [×2] → L[ℝ] ℝ}
+theorem HasQuadraticExpansion.tendsto {B : V [×2]→L[ℝ] ℝ}
     (h : HasQuadraticExpansion f B) (v : V) :
     Tendsto (fun t : ℝ ↦ (f (t • v) - f 0) / t ^ 2) (𝓝[≠] 0) (𝓝 (B (fun _ ↦ v))) := by
   obtain ⟨C, -, hC⟩ := h

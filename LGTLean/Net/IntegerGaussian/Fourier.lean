@@ -77,8 +77,8 @@ theorem pairing_apply (v w : C(UnitAddTorus ι, ℂ)) :
     pairing v w = ∫ x, w x * conj (v x) ∂torusMeasure ι :=
   MeasureTheory.ContinuousMap.inner_toLp _ _ _
 
-/-- The characters of the torus are orthonormal. -/
 open scoped Classical in
+/-- The characters of the torus are orthonormal. -/
 theorem pairing_char (k l : ι → ℤ) :
     pairing (mFourier k) (mFourier l) = if k = l then 1 else 0 :=
   orthonormal_iff_ite.mp (orthonormal_mFourier (d := ι)) k l

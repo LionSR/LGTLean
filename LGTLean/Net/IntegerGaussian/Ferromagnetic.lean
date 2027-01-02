@@ -84,9 +84,9 @@ theorem isPositive_heightPair_sub (hp : Pinned D p.2) (i j : ι) :
   exact (((isPositive_sumDiff D hp i false).mul (isPositive_sumDiff D hp j true)).add
     ((isPositive_sumDiff D hp i true).mul (isPositive_sumDiff D hp j false))).smul (by norm_num)
 
+omit [DecidableEq ι] in
 /-- The product of the weights of two fields is the product over `i, j` of
 `exp (-π A_{ij} (x_i x_j + y_i y_j))`. -/
-omit [DecidableEq ι] in
 theorem wt_mul_wt (A : Matrix ι ι ℝ) (p : Copies ι) :
     wt A p.1 * wt A p.2 =
       ∏ i, ∏ j, Real.exp ((-π * A i j) * (heightPair i j p.1 + heightPair i j p.2)) := by

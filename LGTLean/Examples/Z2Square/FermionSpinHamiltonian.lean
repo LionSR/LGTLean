@@ -187,9 +187,9 @@ section Terms
 
 variable [Fact (1 < M)] [Fact (1 < N)]
 
+omit [NeZero M] [NeZero N] in
 /-- The phase `ξ_e` of the hard-core bosons for the horizontal link at `v`, as a product of signs
 of fluxes. -/
-omit [NeZero M] [NeZero N] in
 theorem linkSign_xiLinks_hor (v : ZMod M × ZMod N) (l : (ZMod M × ZMod N) × Bool → ZMod 2) :
     linkSign ((rectOrder M N).xiLinks (v, false)) l =
       LGT.paritySign (l (v, true)) * LGT.paritySign (l (rectLeft v)) * LGT.paritySign
@@ -198,9 +198,9 @@ theorem linkSign_xiLinks_hor (v : ZMod M × ZMod N) (l : (ZMod M × ZMod N) × B
   rw [rectOrder_xiLinks_hor]
   simp [linkSign, mul_assoc]
 
+omit [NeZero M] [NeZero N] in
 /-- The phase `ξ_e` of the hard-core bosons for the vertical link at `v`, as a product of signs of
 fluxes. -/
-omit [NeZero M] [NeZero N] in
 theorem linkSign_xiLinks_vert (v : ZMod M × ZMod N) (l : (ZMod M × ZMod N) × Bool → ZMod 2) :
     linkSign ((rectOrder M N).xiLinks (v, true)) l =
       LGT.paritySign (l (rectLeft v)) * LGT.paritySign (l (rectDown v)) := by

@@ -188,8 +188,8 @@ variable {D : ℝ} (hD : 0 < D) (hκ : 0 < κ)
   (hplane : ∀ (m : ℕ) (s₀ s₀' : ℤ × ℤ → ℤˣ), (∀ v ∈ boxVertices m, s₀ v = s₀' v) →
     |planeEnergy a b ω s₀ - planeEnergy a b ω s₀'| ≤ D * Real.exp (-(κ * m)))
 
-/-- The energy that a charge at `y` adds at the origin is exponentially small in `|y|`. -/
 include hD hκ h0 hplane in
+/-- The energy that a charge at `y` adds at the origin is exponentially small in `|y|`. -/
 theorem abs_addedEnergy_le (y : ℤ × ℤ) :
     |addedEnergy a b ω y| ≤ D * Real.exp κ * Real.exp (-(κ * supNorm y)) := by
   rcases Nat.eq_zero_or_pos (supNorm y) with hy | hy
@@ -206,9 +206,9 @@ theorem abs_addedEnergy_le (y : ℤ × ℤ) :
       push_cast
       ring
 
+include hD hκ h0 hplane in
 /-- The sum over `y` of the energies that a charge at `y` adds at the origin converges absolutely.
 -/
-include hD hκ h0 hplane in
 theorem summable_addedEnergy : Summable (addedEnergy a b ω) :=
   Summable.of_norm_bounded ((summable_exp_supNorm hκ).mul_left (D * Real.exp κ)) fun y ↦ by
     rw [Real.norm_eq_abs]

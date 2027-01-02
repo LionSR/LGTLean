@@ -61,10 +61,10 @@ variable (n ℬ) in
 /-- The span of the operators `x ⊗ β`, where `x` creates `k` fermions. -/
 def wedgeSpan (k : ℕ) : Submodule ℂ (Module.End ℂ (Fock n) ⊗[ℂ] ℬ) :=
   Submodule.span ℂ (Set.image2 (fun x β ↦ Algebra.lmul ℂ (Fock n) x ⊗ₜ[ℂ] β)
-    (⋀[ℂ] ^ k (n → ℂ) : Submodule ℂ (Fock n)) Set.univ)
+    (⋀[ℂ]^k (n → ℂ) : Submodule ℂ (Fock n)) Set.univ)
 
 theorem wedgeSpan_eq_bot [Fintype n] {k : ℕ} (hk : Fintype.card n < k) : wedgeSpan n ℬ k = ⊥ := by
-  have h : (⋀[ℂ] ^ k (n → ℂ) : Submodule ℂ (Fock n)) = ⊥ := by
+  have h : (⋀[ℂ]^k (n → ℂ) : Submodule ℂ (Fock n)) = ⊥ := by
     rw [← Submodule.finrank_eq_zero, exteriorPower.finrank_eq, Module.finrank_fintype_fun_eq_card,
       Nat.choose_eq_zero_of_lt hk]
   rw [wedgeSpan, h, Submodule.span_eq_bot]

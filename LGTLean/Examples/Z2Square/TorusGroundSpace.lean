@@ -112,8 +112,8 @@ theorem winding_gaugeAct (k : ZMod L × ZMod L → ℤˣ) (g : (ZMod L × ZMod L
     winding (GroupElement.gaugeAct (Λ := squareTorus L) k g) = winding g := by
   rw [gaugeAct_eq_mul, winding_mul, winding_gaugeAct_one, one_mul]
 
-/-- The configurations `windingConfig w` are flat. -/
 omit [NeZero L] in
+/-- The configurations `windingConfig w` are flat. -/
 theorem plaquetteSign_windingConfig (w : ℤˣ × ℤˣ) (v : ZMod L × ZMod L) :
     plaquetteSign (windingConfig w) v = 1 := by
   obtain ⟨a, b⟩ := w

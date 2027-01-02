@@ -185,16 +185,16 @@ theorem reduce_surjective : Function.Surjective (reduce (ι := ι)) := by
   intro x
   exact ⟨fun i ↦ (AddCircle.equivIco 1 0 (x i)).val, funext fun _ ↦ AddCircle.coe_equivIco⟩
 
-/-- The Fourier series with coefficients `exp (-π k·Ak)` takes real values. -/
 omit [DecidableEq ι] in
+/-- The Fourier series with coefficients `exp (-π k·Ak)` takes real values. -/
 theorem wrapped_real (hA : A.PosDef) (x : UnitAddTorus ι) :
     amplitude (fun k ↦ (wt A k : ℂ)) x = (wrapped A x : ℂ) := by
   classical
   obtain ⟨α, rfl⟩ := reduce_surjective x
   simp only [wrapped, amplitude_wrapped hA, Complex.ofReal_re]
 
-/-- For positive definite `A` the function `wrapped A` is positive everywhere. -/
 omit [DecidableEq ι] in
+/-- For positive definite `A` the function `wrapped A` is positive everywhere. -/
 theorem wrapped_pos (hA : A.PosDef) (x : UnitAddTorus ι) : 0 < wrapped A x := by
   classical
   obtain ⟨α, rfl⟩ := reduce_surjective x

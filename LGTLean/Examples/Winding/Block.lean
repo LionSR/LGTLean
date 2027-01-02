@@ -69,8 +69,8 @@ theorem transverse_ne : μ ≠ μ + 1 := by revert μ; decide
 theorem norm_signR_complex (g : ℤ₂) : ‖(sgn g : ℂ)‖ = 1 := by
   rcases GroupElement.sgn_eq g with h | h <;> simp [h]
 
-/-- The average over the square as a double sum along the direction `μ` and the other one. -/
 omit [NeZero L] in
+/-- The average over the square as a double sum along the direction `μ` and the other one. -/
 theorem squareSpinMean_apply (n : ℕ) (x : 𝒮) :
     squareSpinMean n x =
       (∑ t ∈ range n, ∑ k ∈ range n, (sgn (x (Pi.single (μ + 1) (t : ZMod L) +
@@ -119,10 +119,10 @@ theorem norm_translatedMean_le (hn : 0 < n) (j : ZMod (2 * L)) (x : 𝒮) :
         (norm_signR_complex _).le)
     _ = _ := by simp [sq]
 
+omit [NeZero L] in
 /-- Let `T` be a permutation of the configurations whose powers `T^k`, `k < L`, translate the
 spins on the line `p_μ = 0` without a sign. Then for `0 < n ≤ L` the average over the square
 changes by at most `2/n` under `T`. -/
-omit [NeZero L] in
 theorem squareSpinMean_step {T : Equiv.Perm 𝒮} (hn : 0 < n) (hL : n ≤ L)
     (haxis : ∀ (z : 𝒮) (p : 𝕍), p μ = 0 → ∀ {k : ℕ}, k < L →
       T^[k] z p = z (p + Pi.single μ (k : ZMod L))) (y : 𝒮) :

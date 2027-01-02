@@ -168,9 +168,9 @@ theorem pinned_covariance_le (hA : A.PosDef) (hF : ∀ i j, i ≠ j → A i j �
     (sum_pinnedWeight_pos D hA) (summable_heightPair hA i j) (summable_pinnedPair D hA i j)
     (signPerm D) (sum_pinTest_nonneg D hF i j)
 
+omit [DecidableEq ι] in
 /-- If `A` is positive definite with nonpositive off-diagonal entries, all covariances are
 nonnegative. -/
-omit [DecidableEq ι] in
 theorem covariance_nonneg (hA : A.PosDef) (hF : ∀ i j, i ≠ j → A i j ≤ 0) (i j : ι) :
     0 ≤ covariance A i j := by
   classical

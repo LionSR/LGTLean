@@ -89,7 +89,7 @@ theorem IsHypercubic.single {X : Type*} {f : (Fin D → ℝ) → X} (h : IsHyper
   funext k
   simp only [axisMomentum, Pi.single_apply, Equiv.symm_apply_eq, Equiv.swap_apply_left]
 
-variable {f : (Fin D → ℝ) → ℝ} {B : (Fin D → ℝ) [×2] → L[ℝ] ℝ}
+variable {f : (Fin D → ℝ) → ℝ} {B : (Fin D → ℝ) [×2]→L[ℝ] ℝ}
 
 /-- If `f (t u) = f (t v)` for all real `t`, then the quadratic term of the expansion of `f` at the
 origin satisfies `B(u, u) = B(v, v)`. -/
@@ -100,7 +100,7 @@ theorem HasQuadraticExpansion.congr (h : HasQuadraticExpansion f B) {u v : Fin D
 /-- For a continuous bilinear form `A`, not necessarily symmetric,
 `A(x + y, x + y) + A(x - y, x - y) = 2 (A(x, x) + A(y, y))`. -/
 theorem diagonal_parallelogram {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
-    (A : V [×2] → L[ℝ] ℝ) (x y : V) :
+    (A : V [×2]→L[ℝ] ℝ) (x y : V) :
     A (fun _ ↦ x + y) + A (fun _ ↦ x - y) = 2 * (A (fun _ ↦ x) + A (fun _ ↦ y)) := by
   let C := continuousMultilinearCurryFin1 ℝ V ℝ
   have h (z : V) : A (fun _ ↦ z) = C (A.curryLeft z) z := by
