@@ -20,6 +20,7 @@ links at the density `1/2` of the links with `g_e = 1`.
 * `LGT.TwoFieldCut.exists_plane`: if both parts have states with energies below `E₀ + δ`, there is a
   plane of states with energies below `E₀ + 2 δ`.
 * `LGT.TwoFieldCut.hasGap_contra`: then there is not one ground state with a gap `g > 2 δ`.
+* `LGT.TwoFieldCut.IsCrossing`: a field at which both parts have the same lowest energy.
 * `LGT.TwoFieldCut.exists_crossing_field`: **if the density of the links with `g_e ≠ 1` is at least
   `3/4` at the field `h₁` and at most `1/4` at `h₂ > h₁`, and there is a gap at both fields, then at
   some field between them two levels are at most `E₀ + 2 C ε`.**
@@ -442,6 +443,21 @@ theorem parts_cutTop (ha : 0 ≤ a) (hb : 0 ≤ b) (hJ : 0 ≤ J) (hh : 0 ≤ h)
   exact ⟨fun h ↦ h2 (.inr rfl) (h4 h), fun h ↦ h2 (.inl rfl) (h5 h),
     (half_or_half Ω).imp (fun h ↦ h2 (.inl rfl) h) fun h ↦ h2 (.inr rfl) h⟩
 
+/-- **The field `h` is a crossing with the error `δ`**: the configurations with at most half of the
+links equal to one and the others have the same lowest energy, this energy is at most `E₀ + δ`, `E₀`
+the lowest energy, and a plane of states has energies of at most `E₀ + 2 δ`. -/
+structure IsCrossing (G : Type*) [Group G] [Fintype G] [DecidableEq G] {V E P : Type*}
+    [DecidableEq V] [DecidableEq E] [Fintype V] [Fintype E] [Fintype P] (Λ : Lattice V E)
+    (plaq : P → Σ x, Λ.Path x x) (a b J h δ : ℝ) : Prop where
+  /-- The two parts have the same lowest energy. -/
+  cut_eq : cutTop (eventMatrix (G := G) Λ plaq a b J h) (low G E) =
+    cutTop (eventMatrix Λ plaq a b J h) (high G E)
+  /-- The lowest energy of a part, and two levels that are close. -/
+  levels : ∃ (E₀ : ℝ) (f : EuclideanSpace ℂ (E → G)), IsLowestTwoField Λ plaq a b J h E₀ f ∧
+    totalCoupling V E P a b J h - cutTop (eventMatrix (G := G) Λ plaq a b J h) (low G E) ≤ E₀ + δ ∧
+    ∃ W : Submodule ℂ (EuclideanSpace ℂ (E → G)), Module.finrank ℂ W = 2 ∧
+      ∀ f ∈ W, RCLike.re ⟪f, twoFieldHamiltonian Λ plaq a b J h f⟫_ℂ ≤ (E₀ + 2 * δ) * ‖f‖ ^ 2
+
 open scoped Classical in
 /-- **The crossing on one lattice.** -/
 theorem exists_crossing_field [Nontrivial G] {h₁ h₂ g : ℝ} (ha : 0 < a) (hb : 0 ≤ b) (hJ : 0 ≤ J)
@@ -456,12 +472,8 @@ theorem exists_crossing_field [Nontrivial G] {h₁ h₂ g : ℝ} (ha : 0 < a) (h
       fieldMean f ≤ 1 / 4)
     (hg₁ : HasGapTwoField G Λ plaq a b J h₁ g) (hg₂ : HasGapTwoField G Λ plaq a b J h₂ g)
     (hcost : 2 * (totalCoupling V E P a b J h₂ * ε) < g) :
-    ∃ h ∈ Set.Icc h₁ h₂, cutTop (eventMatrix Λ plaq a b J h) (low G E) =
-        cutTop (eventMatrix Λ plaq a b J h) (high G E) ∧
-      ∃ (E₀ : ℝ) (f : EuclideanSpace ℂ (E → G)), IsLowestTwoField Λ plaq a b J h E₀ f ∧
-      ∃ W : Submodule ℂ (EuclideanSpace ℂ (E → G)), Module.finrank ℂ W = 2 ∧
-        ∀ f ∈ W, RCLike.re ⟪f, twoFieldHamiltonian Λ plaq a b J h f⟫_ℂ ≤
-          (E₀ + 2 * (totalCoupling V E P a b J h * ε)) * ‖f‖ ^ 2 := by
+    ∃ h ∈ Set.Icc h₁ h₂,
+      IsCrossing G Λ plaq a b J h (totalCoupling V E P a b J h * ε) := by
   have hA0 : (low G E).Nonempty := low_nonempty
   have hB0 : (high G E).Nonempty := high_nonempty (by omega)
   have hAB : Disjoint (low G E) (high G E) := Set.disjoint_left.2 fun _ h h' ↦ h' h
@@ -495,7 +507,6 @@ theorem exists_crossing_field [Nontrivial G] {h₁ h₂ g : ℝ} (ha : 0 < a) (h
     (d := fun g ↦ (oneCount g : ℝ)) (fun s t x y ↦ eventMatrix_field s t x y) hA0 hB0 hhh h1 h2
   have hh0 : 0 ≤ h := hh.trans hmem.1
   obtain ⟨l, Ω, hΩ, hl⟩ := key h hh0
-  refine ⟨h, hmem, h3, _, _, isLowest_realState ha.le hb hJ hh0 hΩ hl, ?_⟩
   have h5 : l - totalCoupling V E P a b J h * ε ≤
         cutTop (eventMatrix Λ plaq a b J h) (low G E) ∧
       l - totalCoupling V E P a b J h * ε ≤
@@ -505,7 +516,8 @@ theorem exists_crossing_field [Nontrivial G] {h₁ h₂ g : ℝ} (ha : 0 < a) (h
     rcases (parts_cutTop ha.le hb hJ hh0 hD hv hDE hΩ hl (hε _ hh0 l Ω hΩ hl)).2.2 with h4 | h4
     · exact ⟨h4, h4.trans_eq h3'⟩
     · exact ⟨h4.trans_eq h3'.symm, h4⟩
-  exact exists_plane ha hb hJ hh0 hΩ hl hA0 hB0 hAB h5.1 h5.2
+  exact ⟨h, hmem, h3, _, _, isLowest_realState ha.le hb hJ hh0 hΩ hl, by linarith [h5.1],
+    exists_plane ha hb hJ hh0 hΩ hl hA0 hB0 hAB h5.1 h5.2⟩
 
 /-! ### Trial states at another field -/
 

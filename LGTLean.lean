@@ -248,6 +248,7 @@ import LGTLean.Examples.CubeGoodCells
 import LGTLean.Examples.CubeLayerPaths
 import LGTLean.Examples.CubeLevels
 import LGTLean.Examples.CubeOneLevel
+import LGTLean.Examples.CubePersistence
 import LGTLean.Examples.CubePhaseDiagram
 import LGTLean.Examples.CubePhases
 import LGTLean.Examples.CubeRounding
@@ -1930,6 +1931,7 @@ import LGTLean.Models.PureGauge.TreeRegisters
 import LGTLean.Models.PureGauge.TreeSchedule
 import LGTLean.Models.PureGauge.TwoFieldCurvature
 import LGTLean.Models.PureGauge.TwoFieldCut
+import LGTLean.Models.PureGauge.TwoFieldPersistence
 import LGTLean.Models.PureGauge.TwoFieldHamiltonian
 import LGTLean.Models.PureGauge.TwoFieldHistory
 import LGTLean.Models.PureGauge.VisibleCharge

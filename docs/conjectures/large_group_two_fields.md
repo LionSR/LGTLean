@@ -206,6 +206,8 @@ The isoperimetric inequality with the best power `#γ^{d/(d-1)}` is not needed. 
 
 **The transition on a finite torus**: `LGT.Hypercubic.exists_rounding` (`Examples/CubeRounding.lean`), a clause of `LGT.Hypercubic.IsTransition`. *For every `δ > 0` and every even `L ≥ L₀(δ)` there is a field `h_L` with `|h_L - h_c| < δ` at which two levels are as close as above, and at every field `h ≥ 0` with `|h - h_L| ≥ s/(d L^d)` there is one ground state with a gap of at least `c s/K`.* Here `L₀` does not depend on `h`. The steps are those for `d = 2` (`Examples/TwoFieldRounding.lean`) and hold on every finite lattice, `LGT.TwoFieldCut.exists_slope_of_crossing`.
 
+**Each regime persists at `h_L`**: `LGT.Hypercubic.IsTransition.persistence` (`Examples/CubePersistence.lean`). *Let `f` be the lowest state of one of the two parts at `h_L`, `ε = 3 (da + Db + J + dh_L) L^{2d} e^{-L^{d-1}/16}` and `g = c s/K`. If the field at the time `t` is `η(t)`, continuous, and `ψ` solves the Schrödinger equation with `ψ(0) = f`, then `‖ψ(t) - e^{-iE₀t} f‖ ≤ 2 √(ε/g) + 2 ε t + d L^d ∫₀ᵗ |η - h_L|`, and the weight of the other part in `ψ(t)` is at most the square of this.* So at `h_L` the system stays in its regime for all times much shorter than `1/ε`, which is exponentially large in the area `L^{d-1}`. The argument is that for `d = 2` below. It holds on every finite lattice at a field at which the two parts have the same lowest energy: `LGT.TwoFieldCut.IsCrossing.persistence` (`Models/PureGauge/TwoFieldPersistence.lean`).
+
 Not proved: a value for `L₀(δ)`, a lower bound for the distance of the two levels, and the tension of a wall as the constant in the exponent.
 
 ### Step 3 as a list of inequalities
