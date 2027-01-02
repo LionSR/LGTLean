@@ -20,6 +20,7 @@ vertex. Let `h_c` be the field at which the slope of the energy per vertex jumps
 * `LGT.GroupElement.hasGap_of_slope`: one ground state with a gap `g`, if the difference of the
   lowest energies for `h` and for a field at the distance `λ` is that of one regime, up to
   `λ L² / 32`.
+* `LGT.GroupElement.exists_gap_of_corner`: the same on both sides of a corner of the energy.
 * `LGT.GroupElement.exists_gap_of_ne`: **for a group of large order and every `h ≠ h_c` there is
   one ground state with the gap `s / (2 ^ 22 K)` on all tori of even size `L ≥ L₀(h)`**, which does
   not depend on `L`, `q` or `h`; and for every `g > 0` there are fields arbitrarily near `h_c` and
@@ -118,32 +119,30 @@ theorem exists_order_one_level {K : ℝ} (hK : 1 ≤ K) : ∃ q₀ : ℕ, ∀ q 
   · rw [e1, ← mul_assoc]
     exact key h7
 
-/-- **One ground state with a gap at every field `h ≠ h_c`**, on all tori of large even size. For
-every `g > 0` there are fields near `h_c` and large tori without a gap `g`. -/
-theorem exists_gap_of_ne {K : ℝ} (hK : 1 ≤ K) : ∃ q₀ : ℕ,
-    ∀ (G : Type*) [Group G] [Fintype G] [DecidableEq G], q₀ ≤ Fintype.card G →
-    ∀ s a b J : ℝ, 0 < s → s ≤ a → s ≤ b → s ≤ J → a ≤ K * s → J ≤ K * s → s ≤ K * (2 * a - b) →
-    ∃ h_c : ℝ, 0 < h_c ∧ |h_c - (2 * a + J - b) / 2| ≤ (2 * a + J) / √(Fintype.card G) ∧
-      (∀ h : ℝ, 0 ≤ h → h ≠ h_c → ∃ L₀ : ℕ, ∀ (ℓ : ℕ) [NeZero ℓ], L₀ ≤ 2 * ℓ →
-        HasGap G (2 * ℓ) a b J h (s / (2 ^ 22 * K))) ∧
-      ∀ g r : ℝ, 0 < g → 0 < r → ∀ L₀ : ℕ, ∃ h : ℝ, |h - h_c| < r ∧ ∃ L : ℕ, L₀ ≤ L ∧ L ≠ 0 ∧
-        ∀ [NeZero L], ¬ HasGap G L a b J h g := by
-  obtain ⟨q₁, hq₁⟩ := exists_order_one_level hK
-  obtain ⟨q₂, hq₂⟩ := exists_corner_field (ε := 1 / 128) (by norm_num) (by norm_num)
-  refine ⟨max q₁ q₂, fun G _ _ _ hG s a b J hs hsa hsb hsJ haK hJK hab ↦ ?_⟩
-  obtain ⟨h1, h2, h3, h4, h5, h6⟩ := hq₁ _ ((le_max_left _ _).trans hG)
+/-- **One ground state with a gap on both sides of a corner of the energy.** -/
+theorem exists_gap_of_corner {G : Type*} [Group G] [Fintype G] [DecidableEq G] {K s a b J : ℝ}
+    (hK : 1 ≤ K) (h1 : (1 : ℝ) < Fintype.card G)
+    (h2 : 51 * (8 * K ^ 2 * Real.log (Fintype.card G)) ≤
+      ((Fintype.card G : ℝ) ^ (1 / 1024 : ℝ)) ^ 8)
+    (h4 : 18 / (Fintype.card G : ℝ) ^ (1 / 1024 : ℝ) ≤
+      ((Fintype.card G : ℝ) ^ (-(1 / 90000) : ℝ)) ^ 81)
+    (h5 : 8829 ^ 16 * ((Fintype.card G : ℝ) ^ (-(1 / 90000) : ℝ)) ^ 12 ≤
+      (Fintype.card G : ℝ) ^ (-(1 / 16384) : ℝ))
+    (h6 : 2 ^ 32 * (18 / (Fintype.card G : ℝ) ^ (1 / 1024 : ℝ)) ≤
+      (Fintype.card G : ℝ) ^ (-(1 / 16384) : ℝ))
+    (hs : 0 < s) (hsa : s ≤ a) (hsb : s ≤ b) (hsJ : s ≤ J) (haK : a ≤ K * s) (hJK : J ≤ K * s)
+    (hab : s ≤ K * (2 * a - b)) {e : ℝ → ℝ} {h_c : ℝ}
+    (he : ∀ h, 0 ≤ h → ∀ E₀ : ℕ → ℝ, (∀ (L : ℕ) [NeZero L], 2 ≤ L →
+      ∃ f : EuclideanSpace ℂ ((ZMod L × ZMod L) × Bool → G), IsLowest a b J h (E₀ L) f) →
+        Tendsto (fun L : ℕ ↦ E₀ L / (L : ℝ) ^ 2) atTop (𝓝 (e h))) (hc0 : 0 < h_c)
+    (hj1 : ∀ x y, 0 ≤ x → x < y → y < h_c → 2 * (1 - 1 / 128) * (y - x) ≤ e y - e x)
+    (hj2 : ∀ x y, h_c < x → x < y → e y - e x ≤ 2 * (1 / 128) * (y - x)) {h : ℝ} (hh : 0 ≤ h)
+    (hne : h ≠ h_c) : ∃ L₀ : ℕ, ∀ (ℓ : ℕ) [NeZero ℓ], L₀ ≤ 2 * ℓ →
+      HasGap G (2 * ℓ) a b J h (s / (2 ^ 22 * K)) := by
   have hK0 : 0 < K := by linarith
   have ha := hs.trans_le hsa
   have hb := hs.trans_le hsb
   have hJ := hs.trans_le hsJ
-  have hba : b ≤ 2 * a := by
-    have := (pos_iff_pos_of_mul_pos (hs.trans_le hab)).1 hK0
-    linarith
-  obtain ⟨e, h_c, he, -, hc1, hc0, hj1, hj2, -⟩ := hq₂ G ((le_max_right _ _).trans hG) a b J ha hb
-    hJ ((max_le haK hJK).trans (mul_le_mul h3 (le_min (le_min hsa hsb) hsJ) hs.le (by positivity)))
-  rw [min_eq_right hba] at hc1
-  refine ⟨h_c, hc0, hc1, fun h hh hne ↦ ?_, fun g r hg hr L₀ ↦
-    exists_not_hasGap_of_corner ha hb hJ (by norm_num) he hc0 hj1 hj2 hg hr L₀⟩
   -- a field between `h` and `h_c`
   obtain ⟨κ, lam, hlam, hh', hsl⟩ : ∃ (κ : Bool) (lam : ℝ), 0 < lam ∧
       0 ≤ h + (bif κ then lam else -lam) ∧ e h + (bif κ then 2 * lam else 0) ≤
@@ -205,6 +204,34 @@ theorem exists_gap_of_ne {K : ℝ} (hK : 1 ≤ K) : ∃ q₀ : ℕ,
   · rw [← sub_div, div_lt_iff₀ hV] at h10
     have h12 := mul_le_mul_of_nonneg_right hsl hV.le
     linarith
+
+/-- **One ground state with a gap at every field `h ≠ h_c`**, on all tori of large even size. For
+every `g > 0` there are fields near `h_c` and large tori without a gap `g`. -/
+theorem exists_gap_of_ne {K : ℝ} (hK : 1 ≤ K) : ∃ q₀ : ℕ,
+    ∀ (G : Type*) [Group G] [Fintype G] [DecidableEq G], q₀ ≤ Fintype.card G →
+    ∀ s a b J : ℝ, 0 < s → s ≤ a → s ≤ b → s ≤ J → a ≤ K * s → J ≤ K * s → s ≤ K * (2 * a - b) →
+    ∃ h_c : ℝ, 0 < h_c ∧ |h_c - (2 * a + J - b) / 2| ≤ (2 * a + J) / √(Fintype.card G) ∧
+      (∀ h : ℝ, 0 ≤ h → h ≠ h_c → ∃ L₀ : ℕ, ∀ (ℓ : ℕ) [NeZero ℓ], L₀ ≤ 2 * ℓ →
+        HasGap G (2 * ℓ) a b J h (s / (2 ^ 22 * K))) ∧
+      ∀ g r : ℝ, 0 < g → 0 < r → ∀ L₀ : ℕ, ∃ h : ℝ, |h - h_c| < r ∧ ∃ L : ℕ, L₀ ≤ L ∧ L ≠ 0 ∧
+        ∀ [NeZero L], ¬ HasGap G L a b J h g := by
+  obtain ⟨q₁, hq₁⟩ := exists_order_one_level hK
+  obtain ⟨q₂, hq₂⟩ := exists_corner_field (ε := 1 / 128) (by norm_num) (by norm_num)
+  refine ⟨max q₁ q₂, fun G _ _ _ hG s a b J hs hsa hsb hsJ haK hJK hab ↦ ?_⟩
+  obtain ⟨h1, h2, h3, h4, h5, h6⟩ := hq₁ _ ((le_max_left _ _).trans hG)
+  have hK0 : 0 < K := by linarith
+  have ha := hs.trans_le hsa
+  have hb := hs.trans_le hsb
+  have hJ := hs.trans_le hsJ
+  have hba : b ≤ 2 * a := by
+    have := (pos_iff_pos_of_mul_pos (hs.trans_le hab)).1 hK0
+    linarith
+  obtain ⟨e, h_c, he, -, hc1, hc0, hj1, hj2, -⟩ := hq₂ G ((le_max_right _ _).trans hG) a b J ha hb
+    hJ ((max_le haK hJK).trans (mul_le_mul h3 (le_min (le_min hsa hsb) hsJ) hs.le (by positivity)))
+  rw [min_eq_right hba] at hc1
+  exact ⟨h_c, hc0, hc1, fun h hh hne ↦ exists_gap_of_corner hK h1 h2 h4 h5 h6 hs hsa hsb hsJ haK hJK
+    hab he hc0 hj1 hj2 hh hne, fun g r hg hr L₀ ↦
+      exists_not_hasGap_of_corner ha hb hJ (by norm_num) he hc0 hj1 hj2 hg hr L₀⟩
 
 end LGT.GroupElement
 

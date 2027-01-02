@@ -109,7 +109,7 @@ Not in Lean: the gap in the region `C max(b, J) < δ(a, h)`, the hypothesis of t
 
 ## 9. The low levels near the line
 
-**Status.** January 2027. **Part A is proved in Lean**, `LGT.GroupElement.exists_two_levels` (`Examples/TwoFieldLevels.lean`): *for every `K ≥ 1` there is `q₀` such that for every finite group with at least `q₀` elements, abelian or not, all couplings `a, b, J ≥ s > 0` with `a, J ≤ K s` and `2a - b ≥ s/K`, every `h ≥ 0` and every torus of even size `L ≥ 2`, a space of states with energies below `E₀ + s/(2¹⁸ K)` has dimension at most two.* **Part B-I is proved in Lean**, `LGT.GroupElement.exists_gap`: one ground state with a gap for all fields `h` outside of a window of the width `s q^{-1/200}` around `(2a + J - b)/2`. **Part B-II is proved in Lean**, `LGT.GroupElement.exists_gap_of_ne` (`Examples/TwoFieldOneLevel.lean`): for every `h ≠ h_c` there is `L₀(h)` such that on every torus of even size `L ≥ L₀(h)` there is one ground state with the gap `s/(2²² K)`. So for no `h ≠ h_c` does the gap close as `L` grows.
+**Status.** January 2027. **Part A is proved in Lean**, `LGT.GroupElement.exists_two_levels` (`Examples/TwoFieldLevels.lean`): *for every `K ≥ 1` there is `q₀` such that for every finite group with at least `q₀` elements, abelian or not, all couplings `a, b, J ≥ s > 0` with `a, J ≤ K s` and `2a - b ≥ s/K`, every `h ≥ 0` and every torus of even size `L ≥ 2`, a space of states with energies below `E₀ + s/(2¹⁸ K)` has dimension at most two.* **Part B-I is proved in Lean**, `LGT.GroupElement.exists_gap`: one ground state with a gap for all fields `h` outside of a window of the width `s q^{-1/200}` around `(2a + J - b)/2`. **Part B-II is proved in Lean**, `LGT.GroupElement.exists_gap_of_ne` (`Examples/TwoFieldOneLevel.lean`): for every `h ≠ h_c` there is `L₀(h)` such that on every torus of even size `L ≥ L₀(h)` there is one ground state with the gap `s/(2²² K)`. So for no `h ≠ h_c` does the gap close as `L` grows. **Part C is proved in Lean**, `LGT.GroupElement.exists_exponential_gap`: on every large torus of even size there is a field near `h_c` at which two levels are at most `C L⁴ e^{-L/16}` above the lowest energy.
 
 An independent AI reader found a gap in the first version, which used two copies of the history and the sea of each one, and proposed the argument of part A. What the first version did wrong: the improbable phase is not controlled by the estimate of bad cells, which holds for the whole measure only. The exchange was also tested by a program. No human expert has read the argument on paper; the proofs in Lean are complete.
 
@@ -254,7 +254,7 @@ An older argument used the seas of the two copies in windows of time. It had a g
 
 ### Part C: near `h_c` the gap is exponentially small
 
-*Claim.* For the groups and couplings of part B and every `δ > 0` there is `L₀` such that for every even `L ≥ L₀` there is a field `h_L` with `|h_L - h_c| < δ` and two orthogonal states with energies at most `E₀ + C L⁴ e^{-L/16}`. By part A a third level is at least `s/(2¹⁸ K)` above `E₀`. *Status: a paper argument, not yet in Lean.*
+**Proved in Lean**, `LGT.GroupElement.exists_exponential_gap` (`Examples/TwoFieldExponential.lean`). *For the groups and couplings of part B, with a `q₀` that may be larger, and for every `δ > 0` there is `L₀` such that for every even `L ≥ L₀` there is a field `h ≥ 0` with `|h - h_c| < δ` and a plane of states with energies at most `E₀ + 6 (2a + b + J + 2h) L⁴ e^{-L/16}`. A space of states with energies below `E₀ + s/(2¹⁸ K)` has dimension at most two. At every `h ≠ h_c` there is the gap of part B, with the same `h_c`.* `L₀` is not explicit. Not proved: that the field can be `h_c` itself, and a lower bound for the distance of the two levels.
 
 Let `V = L²`, so that there are `2V` links, and let `n(g)` be the number of the links with `g_e = 1`. Let `f > 0` be the ground state, normalized, and `w(h)` the weight in `f²` of the configurations with `V/2 ≤ n ≤ 3V/2`.
 
@@ -266,6 +266,15 @@ Let `V = L²`, so that there are `2V` links, and let `n(g)` be the number of the
 2. **Two parts of the configurations.** Let `A` be the configurations with `n ≤ V`, `B` the others, and `E_A(h)`, `E_B(h)` the lowest energies of the states supported in `A` and in `B`. Cutting `f` costs little: `E_A ≤ E₀ + R w/(2 μ_A)`, `μ_A` the weight of `A` in `f²`, `R` a bound for the sums of the rows of the matrix of `-H` without the constant. A term of `H` changes `n` by at most four, so only configurations with `V - 4 ≤ n ≤ V + 4` are cut. The same holds for `B`. One of the weights is at least `1/2`.
 3. **If `E_A, E_B ≤ E₀ + ε`, then there are two levels below `E₀ + 2ε`.** The two lowest states are orthogonal. Let `m` be the matrix element of `H` between them. The lowest energy in their span is at least `E₀`, so `|m| ≤ ε`, and the highest one is at most `E₀ + 2ε`.
 4. **The crossing.** At `h_c + δ/2` the density of the links with `g_e ≠ 1` is small in the ground state (section 6), so `μ_B ≥ 1/2` and `E_B ≤ E₀ + R w`. If also `E_A ≤ E_B`, then step 3 contradicts the gap of part B for `L ≥ L₀`. So `E_B < E_A`. At `h_c - δ/2` it is the other way round. `E_A` and `E_B` are continuous in `h`, so they are equal at some `h_L` between. There one of the weights is at least `1/2`, both energies are at most `E₀ + R w`, and step 3 gives the claim. No continuity of the ground state is needed.
+
+| step | in Lean | file |
+|---|---|---|
+| 1, one kind up to `Σ #γ²` boxes | `LGT.PlanarClusters.part_flux`, `LGT.PlanarClusters.exists_potential_part`, `LGT.PlanarClusters.exists_sea` | `Net/PlanarClusters.lean` |
+| 1, the components | `LGT.RandomClusters.sum_large_cluster_le`, `LGT.RandomClusters.sum_sq_clusters_le` | `Net/ClusterMoments.lean` |
+| 1, closed histories and ground state | `LGT.MatterCells.sum_window_le`, `LGT.CircleLaw.weight_le_of_circle`, `LGT.MatterCells.window_le` | `Examples/TwoFieldDensity.lean`, `Examples/CircleState.lean` |
+| 2 | `LGT.CutLevels.form_cut_ge`, `LGT.CutLevels.le_cutTop`, `LGT.GroupElement.oneCard_le_of_ne_zero` | `Net/CutLevels.lean`, `Examples/TwoFieldClosing.lean` |
+| 3 | `LGT.CutLevels.exists_two_levels`, `LGT.GroupElement.exists_plane` | the same |
+| 4 | `LGT.CutLevels.exists_crossing`, `LGT.GroupElement.hasGap_contra`, `LGT.GroupElement.exists_crossing_field` | `Net/CutLevels.lean`, `Examples/TwoFieldExponential.lean` |
 
 In words, and not as a theorem: a slow passage through `h_c` on the `L × L` torus needs a time that grows exponentially with `L`.
 

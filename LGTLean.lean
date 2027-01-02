@@ -124,6 +124,7 @@ import LGTLean.Examples.CircleHeatBathTwist
 import LGTLean.Examples.CircleLangevin
 import LGTLean.Examples.CircleLaw
 import LGTLean.Examples.CircleMonotone
+import LGTLean.Examples.CircleState
 import LGTLean.Examples.CircleTrace
 import LGTLean.Examples.ClassPreservingWilsonLoops
 import LGTLean.Examples.ClusterDuality.Chain
@@ -1005,6 +1006,9 @@ import LGTLean.Examples.TorusWindingLoops
 import LGTLean.Examples.TwistedIsingTrace
 import LGTLean.Examples.TwoColourDensity
 import LGTLean.Examples.TwoFieldChains
+import LGTLean.Examples.TwoFieldClosing
+import LGTLean.Examples.TwoFieldDensity
+import LGTLean.Examples.TwoFieldExponential
 import LGTLean.Examples.TwoFieldGap
 import LGTLean.Examples.TwoFieldGoodCells
 import LGTLean.Examples.TwoFieldLayerPaths
@@ -2940,6 +2944,7 @@ import LGTLean.Net.CubicCells
 import LGTLean.Net.CubicOscillation
 import LGTLean.Net.CurveEvolution
 import LGTLean.Net.CutBoxes
+import LGTLean.Net.CutLevels
 import LGTLean.Net.CutPenalty
 import LGTLean.Net.CutoffDecay
 import LGTLean.Net.CutoffFlow
