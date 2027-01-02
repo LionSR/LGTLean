@@ -18,8 +18,6 @@ import LGTLean.Net.ShellScales
 *Proof.* The chain contains `s + 1` cells in a path of bounded steps, with disjoint sub-boxes, and a
 chain of `N` bad cells begins in each of them. The sub-boxes are revealed one after another; the
 bound for one does not depend on what the others show.
-
-This file mentions no quantum model; it belongs in QICLean.
 -/
 
 open Finset
@@ -149,6 +147,38 @@ theorem card_cellBall (b : Fin 3 → ℤ) (k : ℕ) : (cellBall b k).card = (2 *
 
 variable {B : Type*} [AddCommGroup B] [Finite B] {P : BoxPlaq n ⊕ BoxLink n → ℝ}
 
+/-- A chain of bad cells near `a` lies in every set that contains the cells near `a`. -/
+theorem exists_badReach_subtype {Y : Finset (Fin 3 → ℤ)} [Fintype {a // a ∈ Y}]
+    {a z : Fin 3 → ℤ} {k : ℕ} (hY : ∀ z, boxCellDist a z ≤ k → z ∈ Y)
+    (h : BadReach (Near (IsBad m) boxCellDist a k) CellNear O {a} z) :
+    ∃ (ha : a ∈ Y) (hz : z ∈ Y), BadReach
+      (fun (z : {a // a ∈ Y}) O ↦ z ∈ (univ : Finset {a // a ∈ Y}) ∧ IsBad m z.val O)
+      (fun a a' ↦ CellNear a.val a'.val) O {⟨a, ha⟩} ⟨z, hz⟩ := by
+  have ha : a ∈ Y := hY a (by rw [boxCellDist_self]; exact Nat.zero_le _)
+  induction h with
+  | @start z hz hB =>
+    obtain rfl := Set.mem_singleton_iff.1 hz
+    exact ⟨ha, ha, .start rfl ⟨mem_univ _, hB.2⟩⟩
+  | step _ hadj hB ih =>
+    obtain ⟨_, h8, h9⟩ := ih
+    exact ⟨ha, hY _ hB.1, .step h9 hadj ⟨mem_univ _, hB.2⟩⟩
+
+/-- **The union bound** for an event that implies one of the events `F p`, `p ∈ Q`. -/
+theorem mean_ite_le_sum (hP0 : ∀ e, 0 ≤ P e) (hP1 : ∀ e, P e ≤ 1) {X : Type*} (Q : Finset X)
+    {A : Finset (BoxPlaq n ⊕ BoxLink n) → Prop} {F : X → Finset (BoxPlaq n ⊕ BoxLink n) → Prop}
+    [DecidablePred A] [∀ p, DecidablePred (F p)] (h : ∀ O, A O → ∃ p ∈ Q, F p O) :
+    mean (groupFactor n B) P (fun O ↦ if A O then 1 else 0) ≤
+      ∑ p ∈ Q, mean (groupFactor n B) P fun O ↦ if F p O then 1 else 0 := by
+  rw [← FactorClusters.mean_sum]
+  refine mean_mono hP0 hP1 fun O ↦ ?_
+  have h0 : ∀ p ∈ Q, (0 : ℝ) ≤ if F p O then 1 else 0 := fun p _ ↦ by split_ifs <;> norm_num
+  by_cases hA : A O
+  · obtain ⟨p, hp, h1⟩ := h O hA
+    rw [ite_eq_left hA]
+    exact (ite_eq_left h1).ge.trans (single_le_sum h0 hp)
+  · rw [ite_eq_right hA]
+    exact sum_nonneg h0
+
 open scoped Classical in
 /-- **Long chains of bad cells from the surface.** See the module docstring. -/
 theorem mean_isNearOuter_le (hm : 0 < m) (hP0 : ∀ e, 0 ≤ P e) (hP1 : ∀ e, P e ≤ 1) {N s : ℕ}
@@ -204,21 +234,10 @@ theorem mean_isNearOuter_le (hm : 0 < m) (hP0 : ∀ e, 0 ≤ P e) (hP1 : ∀ e, 
       rw [hk]
       exact Nat.mul_ne_zero (by omega) (Nat.succ_ne_zero s)
     obtain ⟨z, hz, h6⟩ := h5.resolve_left hk0
-    have h7 : ∀ z, BadReach (Near (IsBad m) boxCellDist a k) CellNear O {a} z →
-        ∃ (haX : a ∈ cellBall b (k + 2)) (hzX : z ∈ cellBall b (k + 2)),
-          BadReach (fun z O ↦ z ∈ (univ : Finset X) ∧ Bad z O) Adj O {⟨a, haX⟩} ⟨z, hzX⟩ :=
-      fun z hz ↦ by
-        have haX : a ∈ cellBall b (k + 2) := mem_cellBall.2 (by omega)
-        have hmem : ∀ z, boxCellDist a z ≤ k → z ∈ cellBall b (k + 2) := fun z hz ↦
-          mem_cellBall.2 (by have := boxCellDist_triangle b a z; omega)
-        induction hz with
-        | @start z hz hB =>
-          obtain rfl := Set.mem_singleton_iff.1 hz
-          exact ⟨haX, haX, .start rfl ⟨mem_univ _, hB.2⟩⟩
-        | step _ ha hB ih =>
-          obtain ⟨_, h8, h9⟩ := ih
-          exact ⟨haX, hmem _ hB.1, .step h9 ha ⟨mem_univ _, hB.2⟩⟩
-    obtain ⟨haX, hzX, h8⟩ := h7 z h6
+    obtain ⟨haX, hzX, h8⟩ : ∃ (haX : a ∈ cellBall b (k + 2)) (hzX : z ∈ cellBall b (k + 2)),
+        BadReach (fun z O ↦ z ∈ (univ : Finset X) ∧ Bad z O) Adj O {⟨a, haX⟩} ⟨z, hzX⟩ :=
+      exists_badReach_subtype (fun z hz ↦
+        mem_cellBall.2 (by have := boxCellDist_triangle b a z; omega)) h6
     obtain ⟨p, hp, h9, h10⟩ := exists_farBad_path (N := N) (R := R) (s := s) (ρ := ρ) (Bad := Bad)
       (Z := univ) (W := W) (fun a ↦ boxCellDist_self _) (fun a b ↦ boxCellDist_comm _ _)
       (fun a b c ↦ boxCellDist_triangle _ _ _) (fun a b h ↦ h.dist_le) (fun a b h ↦ h.symm)
@@ -231,18 +250,10 @@ theorem mean_isNearOuter_le (hm : 0 < m) (hP0 : ∀ e, 0 ≤ P e) (hP1 : ∀ e, 
   let Q := (paths ρ univ W (2 * R) s).filter fun p ↦ ∀ i j, i ≠ j → R ≤ ρ (p i) (p j)
   have hsum : mean (groupFactor n B) P (fun O ↦ if IsNearOuter m x O then 1 else 0) ≤
       ∑ p ∈ Q, mean (groupFactor n B) P fun O ↦
-        if ∀ i ∈ univ, FarBad (IsBad m) CellNear boxCellDist (p i).val N O then 1 else 0 := by
-    rw [← FactorClusters.mean_sum]
-    refine mean_mono hP0 hP1 fun O ↦ ?_
-    have h0 : ∀ p ∈ Q, (0 : ℝ) ≤ if ∀ i ∈ univ, FarBad (IsBad m) CellNear boxCellDist
-        (p i).val N O then 1 else 0 := fun p _ ↦ by split_ifs <;> norm_num
-    by_cases h : IsNearOuter m x O
-    · obtain ⟨p, hp, h1, h2⟩ := hpath O h
-      rw [ite_eq_left h]
-      refine le_trans (le_of_eq ?_) (single_le_sum h0 (mem_filter.2 ⟨hp, h1⟩))
-      exact (ite_eq_left fun i _ ↦ h2 i).symm
-    · rw [ite_eq_right h]
-      exact sum_nonneg h0
+        if ∀ i ∈ univ, FarBad (IsBad m) CellNear boxCellDist (p i).val N O then 1 else 0 :=
+    mean_ite_le_sum hP0 hP1 Q fun O h ↦ by
+      obtain ⟨p, hp, h1, h2⟩ := hpath O h
+      exact ⟨p, mem_filter.2 ⟨hp, h1⟩, fun i _ ↦ h2 i⟩
   have hterm : ∀ p ∈ Q, mean (groupFactor n B) P (fun O ↦
       if ∀ i ∈ univ, FarBad (IsBad m) CellNear boxCellDist (p i).val N O then 1 else 0) ≤
         v ^ (s + 1) := fun p hp ↦ by

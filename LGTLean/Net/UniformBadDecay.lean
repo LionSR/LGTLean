@@ -14,17 +14,11 @@ import LGTLean.Net.TwistTension
 * `LGT.SpaceTime.exists_trace_twist_le`: **then the trace of `e^{k M X_γ}` for a twist `γ ≠ 1` is at
   most `e^{-c' M}` times that without a twist**, for all `k ≥ 1` and all large `M`, with constants
   that depend on `C`, `c` and `R` only.
-
-This file mentions no gauge theory. It moves to QICLean together with
-`LGTLean/Net/RandomCluster.lean`.
 -/
 
 open Finset Filter Matrix LGT.PottsTrace LGT.RandomCluster LGT.HomogeneousClusters LGT.BadChains
   LGT.DecisionTree
 open scoped Topology Matrix.Norms.Operator
-
-set_option linter.unusedDecidableInType false
-set_option linter.unusedFintypeInType false
 
 noncomputable section
 

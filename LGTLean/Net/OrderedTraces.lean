@@ -30,16 +30,10 @@ for all `β' ≤ β` at the same time (`LGT.SpaceTime.RejoinedAgree.exists_level
 `E`, whose traces are `q e^{k M E}`, of which the invariant functions have the share `1/q`
 (`LGT.SpaceTime.exists_trace_globalSum_le_uniform`). The traces with a twist are bounded in
 `LGTLean/Net/UniformBadDecay.lean`.
-
-This file mentions no gauge theory. It moves to QICLean together with
-`LGTLean/Net/RandomCluster.lean`.
 -/
 
 open Finset Filter Matrix LGT.PottsTrace LGT.RandomCluster
 open scoped Topology Matrix.Norms.Operator
-
-set_option linter.unusedDecidableInType false
-set_option linter.unusedFintypeInType false
 
 noncomputable section
 
@@ -152,6 +146,52 @@ theorem trace_le_trace_globalSum (γ : Fin d → K) {α β u : ℝ} (hβ : 0 ≤
   simp only [Matrix.trace, Matrix.diag_apply, Matrix.mul_apply]
   exact sum_le_sum fun s _ ↦ sum_le_sum fun s' _ ↦ mul_le_mul_of_nonneg_right (h1 s s') (h0 _ _)
 
+/-- The sum over the global shifts is at most `|K|` times a projection, hence the bound of the
+traces. -/
+theorem trace_globalSum_mul_exp_le (γ : Fin d → K) (α β u : ℝ) :
+    (globalSum d M K * NormedSpace.exp (u • pottsMatrix (M := M) γ α β)).trace ≤
+      Fintype.card K * (NormedSpace.exp (u • pottsMatrix (M := M) γ α β)).trace := by
+  have hγh := isHermitian_pottsMatrix (M := M) γ α β
+  rw [hγh.trace_mul_exp_smul, hγh.trace_exp_smul, mul_sum]
+  refine sum_le_sum fun i _ ↦ ?_
+  rw [mul_comm (Fintype.card K : ℝ)]
+  exact mul_le_mul_of_nonneg_left (hγh.element_le (isHermitian_globalSum (d := d) (M := M) (K := K))
+    globalSum_mul_self (Nat.cast_pos.2 Fintype.card_pos) i) (Real.exp_pos _).le
+
+/-- A common factor of the couplings of the transfer matrix. -/
+theorem pottsMatrix_eq_smul (γ : Fin d → K) {α r : ℝ} (β : ℝ) (hr : r ≠ 0) :
+    pottsMatrix (M := M) γ α β = r • pottsMatrix γ (α / r) (β / r) := by
+  rw [pottsMatrix, pottsMatrix, smul_add, smul_smul, smul_smul, mul_div_cancel₀ _ hr,
+    mul_div_cancel₀ _ hr]
+
+/-- The errors of `LGT.SpaceTime.exists_invariant_traces` in the exponent. -/
+theorem one_add_mul_exp_le {ρ k M r E x : ℝ} (hM : 1 ≤ M) (hx : 0 < x) (hr : 0 < r) (hrρ : r ≤ ρ)
+    (hk : k ≤ 3) : k * (M * r) * x ≤ 3 * ρ * (M * x) ∧
+      (1 + 2 * M * x) * Real.exp (k * (M * r) * (E + x)) ≤
+        Real.exp (k * M * (r * E) + (3 * ρ * (M * x) + 2 * (M * x))) ∧
+      (1 + x) * ((1 + 2 * M * x) * Real.exp (k * (M * r) * (E + x))) ≤
+        Real.exp (k * M * (r * E) + (3 * ρ * (M * x) + 2 * (M * x) + M * x)) := by
+  have hMx : 0 ≤ M * x := by positivity
+  have hxM : x ≤ M * x := le_mul_of_one_le_left hx.le hM
+  have herr : k * (M * r) * x ≤ 3 * ρ * (M * x) := by
+    have : k * r ≤ 3 * ρ := mul_le_mul hk hrρ hr.le (by norm_num)
+    calc _ = (k * r) * (M * x) := by ring
+      _ ≤ _ := mul_le_mul_of_nonneg_right this hMx
+  have hup : (1 + 2 * M * x) * Real.exp (k * (M * r) * (E + x)) ≤
+      Real.exp (k * M * (r * E) + (3 * ρ * (M * x) + 2 * (M * x))) := by
+    have h5 := Real.add_one_le_exp (2 * (M * x))
+    calc _ ≤ Real.exp (2 * (M * x)) * Real.exp (k * (M * r) * (E + x)) :=
+          mul_le_mul_of_nonneg_right (by linarith) (Real.exp_pos _).le
+      _ = Real.exp (2 * (M * x) + k * (M * r) * (E + x)) := (Real.exp_add _ _).symm
+      _ ≤ _ := Real.exp_le_exp.2 (by linarith)
+  refine ⟨herr, hup, ?_⟩
+  have h5 := Real.add_one_le_exp x
+  calc _ ≤ Real.exp x * Real.exp (k * M * (r * E) + (3 * ρ * (M * x) + 2 * (M * x))) :=
+        mul_le_mul (by linarith) hup (by positivity) (Real.exp_pos _).le
+    _ ≤ _ := by
+        rw [← Real.exp_add]
+        exact Real.exp_le_exp.2 (by linarith)
+
 /-- **The traces over the invariant functions are those of one level.** See the module docstring. -/
 theorem exists_invariant_traces (hd : 2 ≤ d) {α' β C c ρ : ℝ} {R : ℕ} (hc : 0 < c) (hα' : 0 < α')
     (hβ : 0 < β) (hρ : 1 ≤ ρ) (H : BadDecaysWith K d (Fintype.card K) α' β C c R)
@@ -190,12 +230,9 @@ theorem exists_invariant_traces (hd : 2 ≤ d) {α' β C c ρ : ℝ} {R : ℕ} (
   -- the model with the coupling `α'`
   set X := pottsMatrix (M := M) (1 : Fin d → K) α' (β / r) with hX
   set hXh := isHermitian_pottsMatrix (M := M) (1 : Fin d → K) α' (β / r) with hXhdef
-  have hscale : pottsMatrix (M := M) (1 : Fin d → K) α β = r • X := by
-    rw [hX, pottsMatrix, pottsMatrix, smul_add, smul_smul, smul_smul, hr, div_mul_cancel₀ _ hα'.ne',
-      mul_div_cancel₀ _ (div_pos hα hα').ne']
   obtain ⟨E, S, hcard, hnear, hfar, hsum⟩ := hlev M hM1 (β / r) hβr
   have hexp : ∀ t : ℝ, t • pottsMatrix (M := M) (1 : Fin d → K) α β = (t * r) • X := fun t ↦ by
-    rw [hscale, smul_smul]
+    rw [pottsMatrix_eq_smul _ _ hr0.ne', smul_smul, hr, div_div_cancel₀ hα.ne']
   set μ := hXh.eigenvalues with hμ
   set x := Real.exp (-(c' * M)) with hx
   have hx0 : 0 < x := Real.exp_pos _
@@ -229,18 +266,7 @@ theorem exists_invariant_traces (hd : 2 ≤ d) {α' β C c ρ : ℝ} {R : ℕ} (
         ∑ i, Real.exp (k * (M * r) * μ i) * hXh.element (globalSum d M K) i i := by
     rw [hexp, hXh.trace_mul_exp_smul, mul_assoc]
   have hMx : 0 ≤ M * x := by positivity
-  have hxM : x ≤ M * x := le_mul_of_one_le_left hx0.le hMr
-  have herr : k * (M * r) * x ≤ 3 * ρ * (M * x) := by
-    have : (k : ℝ) * r ≤ 3 * ρ := mul_le_mul hk3r hrρ hr0.le (by norm_num)
-    calc _ = (k * r) * (M * x) := by ring
-      _ ≤ _ := mul_le_mul_of_nonneg_right this hMx
-  have hup : (1 + 2 * M * x) * Real.exp (k * (M * r) * (E + x)) ≤
-      Real.exp (k * M * (r * E) + (3 * ρ * (M * x) + 2 * (M * x))) := by
-    have h5 := Real.add_one_le_exp (2 * (M * x))
-    calc _ ≤ Real.exp (2 * (M * x)) * Real.exp (k * (M * r) * (E + x)) :=
-          mul_le_mul_of_nonneg_right (by linarith) (Real.exp_pos _).le
-      _ = Real.exp (2 * (M * x) + k * (M * r) * (E + x)) := (Real.exp_add _ _).symm
-      _ ≤ _ := Real.exp_le_exp.2 (by linarith)
+  obtain ⟨herr, hup, hup2⟩ := one_add_mul_exp_le (k := k) (E := E) hMr hx0 hr0 hrρ hk3r
   have hinv : ∀ {y z : ℝ}, y ≤ q * z → q⁻¹ * y ≤ z := fun h ↦ by
     rwa [inv_mul_le_iff₀ hq0]
   have hA : (3 * ρ + 3) * M * x = 3 * ρ * (M * x) + 2 * (M * x) + M * x := by ring
@@ -253,26 +279,13 @@ theorem exists_invariant_traces (hd : 2 ≤ d) {α' β C c ρ : ℝ} {R : ℕ} (
     linarith
   · rw [hTr2]
     refine hinv (h4.trans ?_)
-    have h5 := Real.add_one_le_exp x
     calc _ = q * ((1 + x) * ((1 + 2 * M * x) * Real.exp (k * (M * r) * (E + x)))) := by ring
-      _ ≤ q * (Real.exp x * Real.exp (k * M * (r * E) + (3 * ρ * (M * x) + 2 * (M * x)))) :=
-          mul_le_mul_of_nonneg_left (mul_le_mul (by linarith) hup (by positivity)
-            (Real.exp_pos _).le) hq0.le
-      _ ≤ _ := by
-          rw [← Real.exp_add]
-          exact mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 (by linarith)) hq0.le
+      _ ≤ _ := mul_le_mul_of_nonneg_left hup2 hq0.le
   · have h5 := htw α β hα hβ hdecay M hM3 γ hγ k hk1
     push_cast at h5
     rw [hTr1] at h5
-    have hγh := isHermitian_pottsMatrix (M := M) γ α β
-    have h6 : (globalSum d M K * NormedSpace.exp ((k * M : ℝ) •
-        pottsMatrix (M := M) γ α β)).trace ≤
-          q * (NormedSpace.exp ((k * M : ℝ) • pottsMatrix (M := M) γ α β)).trace := by
-      rw [hγh.trace_mul_exp_smul, hγh.trace_exp_smul, mul_sum]
-      refine sum_le_sum fun i _ ↦ ?_
-      rw [mul_comm q]
-      exact mul_le_mul_of_nonneg_left (hγh.element_le hP hP2 hq0 i) (Real.exp_pos _).le
-    refine hinv (h6.trans (mul_le_mul_of_nonneg_left (h5.trans ?_) hq0.le))
+    refine hinv ((trace_globalSum_mul_exp_le γ α β _).trans
+      (mul_le_mul_of_nonneg_left (h5.trans ?_) hq0.le))
     calc _ ≤ x * (q * (1 + 2 * M * x) * Real.exp (k * (M * r) * (E + x))) :=
           mul_le_mul (hexple ((min_le_right _ _).trans (min_le_right _ _))) h3
             (sum_nonneg fun _ _ ↦ (Real.exp_pos _).le) hx0.le

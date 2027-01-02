@@ -41,10 +41,6 @@ critical points themselves: a point that is not regular need not have a vanishin
 
 open Set Filter Topology
 
-set_option linter.unusedDecidableInType false
-set_option linter.unusedFintypeInType false
-set_option linter.unusedSectionVars false
-
 noncomputable section
 
 namespace LGT.AbelianFields
@@ -164,9 +160,11 @@ theorem exists_not_isRegular [Nontrivial G] {b J : ℝ} {S : Set (ℝ × ℝ)} (
     ((h C c g L₀ hc hg).and_eventually (h1.filter_mono (nhdsWithin_mono r hSq))).exists
   exact (h4 L hL).elim h2 h3
 
+omit [DecidableEq G] in
 /-- Strong fields on the axes. -/
 theorem exists_strong (b J x : ℝ) : ∃ y, x ≤ y ∧ 0 < y ∧ IsStrong G b J (y, 0) ∧
     IsStrong G b J (0, y) := by
+  classical
   obtain ⟨y, hy⟩ : ∃ y, max (max x 1) (160 * Real.exp 1 * max |b| |J|) ≤ y := ⟨_, le_rfl⟩
   have hx : x ≤ y := ((le_max_left _ _).trans (le_max_left _ _)).trans hy
   have hy0 : 0 < y := one_pos.trans_le (((le_max_right _ _).trans (le_max_left _ _)).trans hy)
@@ -175,6 +173,60 @@ theorem exists_strong (b J x : ℝ) : ∃ y, x ≤ y ∧ 0 < y ∧ IsStrong G b 
     isStrong_of_abs_sub le_rfl hy0.le hy0.ne ?_⟩
   · simpa only [sub_zero, abs_of_pos hy0] using h1
   · simpa only [zero_sub, abs_neg, abs_of_pos hy0] using h1
+
+/-- Near a point of the axis `h = 0` the second field is small. -/
+theorem eventually_near_fst {a a₁ a₂ h₀ : ℝ} (h1 : a₁ < a) (h2 : a < a₂) (h3 : 0 < h₀) :
+    ∀ᶠ r : ℝ × ℝ in 𝓝[quadrant] (a, 0), r.1 ∈ Icc a₁ a₂ ∧ r.2 ∈ Icc 0 h₀ := by
+  have h4 : ∀ᶠ r : ℝ × ℝ in 𝓝 (a, (0 : ℝ)), r.1 ∈ Ioo a₁ a₂ ∧ r.2 < h₀ :=
+    ((continuous_fst.tendsto _).eventually (Ioo_mem_nhds h1 h2)).and
+      ((continuous_snd.tendsto _).eventually (gt_mem_nhds h3))
+  filter_upwards [h4.filter_mono nhdsWithin_le_nhds, self_mem_nhdsWithin] with r h5 h6
+  exact ⟨⟨h5.1.1.le, h5.1.2.le⟩, h6.2, h5.2.le⟩
+
+/-- Near a point of the axis `a = 0` the first field is small. -/
+theorem eventually_near_snd {h a₁ a₂ a₀ : ℝ} (h1 : a₁ < h) (h2 : h < a₂) (h3 : 0 < a₀) :
+    ∀ᶠ r : ℝ × ℝ in 𝓝[quadrant] (0, h), r.2 ∈ Icc a₁ a₂ ∧ r.1 ∈ Icc 0 a₀ := by
+  have h4 : ∀ᶠ r : ℝ × ℝ in 𝓝 ((0 : ℝ), h), r.2 ∈ Ioo a₁ a₂ ∧ r.1 < a₀ :=
+    ((continuous_snd.tendsto _).eventually (Ioo_mem_nhds h1 h2)).and
+      ((continuous_fst.tendsto _).eventually (gt_mem_nhds h3))
+  filter_upwards [h4.filter_mono nhdsWithin_le_nhds, self_mem_nhdsWithin] with r h5 h6
+  exact ⟨⟨h5.1.1.le, h5.1.2.le⟩, h6.1, h5.2.le⟩
+
+/-- If there is topological order at `(x / 2, 0)` and all points of the axis `h = 0` other than
+`(x, 0)` are regular, then `(x, 0)` is not. -/
+theorem not_isRegular_fst [Nontrivial G] {b J x : ℝ} (hx : 0 < x)
+    (hord : HasLevelOrder G (x / 2) b J 0)
+    (hreg : ∀ a : ℝ, 0 < a → a ≠ x → IsRegular G b J (a, 0)) : ¬IsRegular G b J (x, 0) := by
+  intro h5
+  obtain ⟨y, hxy, hy0, hy, -⟩ := exists_strong (G := G) b J (x / 2)
+  obtain ⟨r, ⟨h9, h10⟩, h11⟩ := exists_not_isRegular (G := G) (b := b) (J := J)
+    (S := Icc (x / 2) y ×ˢ {0}) (isPreconnected_Icc.prod isPreconnected_singleton)
+    (isCompact_Icc.prod isCompact_singleton)
+    (fun p hp ↦ ⟨(half_pos hx).le.trans hp.1.1, (mem_singleton_iff.1 hp.2).ge⟩)
+    (p := (x / 2, 0)) (q := (y, 0)) ⟨⟨le_rfl, hxy⟩, rfl⟩ ⟨⟨hxy, le_rfl⟩, rfl⟩ hord hy
+  obtain ⟨r₁, r₂⟩ := r
+  obtain rfl : r₂ = 0 := h10
+  by_cases h12 : r₁ = x
+  · exact h11 (h12 ▸ h5)
+  · exact h11 (hreg r₁ ((half_pos hx).trans_le h9.1) h12)
+
+/-- If there is topological order at `(0, x / 2)` and all points of the axis `a = 0` other than
+`(0, x)` are regular, then `(0, x)` is not. -/
+theorem not_isRegular_snd [Nontrivial G] {b J x : ℝ} (hx : 0 < x)
+    (hord : HasLevelOrder G 0 b J (x / 2))
+    (hreg : ∀ h : ℝ, 0 < h → h ≠ x → IsRegular G b J (0, h)) : ¬IsRegular G b J (0, x) := by
+  intro h5
+  obtain ⟨y, hxy, hy0, -, hy⟩ := exists_strong (G := G) b J (x / 2)
+  obtain ⟨r, ⟨h9, h10⟩, h11⟩ := exists_not_isRegular (G := G) (b := b) (J := J)
+    (S := {0} ×ˢ Icc (x / 2) y) (isPreconnected_singleton.prod isPreconnected_Icc)
+    (isCompact_singleton.prod isCompact_Icc)
+    (fun p hp ↦ ⟨(mem_singleton_iff.1 hp.1).ge, (half_pos hx).le.trans hp.2.1⟩)
+    (p := (0, x / 2)) (q := (0, y)) ⟨rfl, ⟨le_rfl, hxy⟩⟩ ⟨rfl, ⟨hxy, le_rfl⟩⟩ hord hy
+  obtain ⟨r₁, r₂⟩ := r
+  obtain rfl : r₁ = 0 := h9
+  by_cases h12 : r₂ = x
+  · exact h11 (h12 ▸ h5)
+  · exact h11 (hreg r₂ ((half_pos hx).trans_le h10.1) h12)
 
 /-! ### The diagram near the axes -/
 
@@ -226,81 +278,40 @@ theorem exists_axes_diagram : ∃ q₀ : ℕ, ∀ (G : Type) [CommGroup G] [Fint
     have hh' : 0 < h' := (mul_pos h1 hJ).trans h4
     obtain ⟨s, hs, h6⟩ := ((h3 h' J hh' hJ).2 h4).2
     exact exists_oneLevel_above_dual hh' h5 hb hJ hs h6
-  -- neighbourhoods in the quadrant
-  have hnear : ∀ {a a₁ a₂ h₀ : ℝ}, a₁ < a → a < a₂ → 0 < h₀ →
-      ∀ᶠ r : ℝ × ℝ in 𝓝[quadrant] (a, 0), r.1 ∈ Icc a₁ a₂ ∧ r.2 ∈ Icc 0 h₀ := fun h5 h6 h7 ↦ by
-    have h8 : ∀ᶠ r : ℝ × ℝ in 𝓝 (_, (0 : ℝ)), r.1 ∈ Ioo _ _ ∧ r.2 < _ :=
-      ((continuous_fst.tendsto _).eventually (Ioo_mem_nhds h5 h6)).and
-        ((continuous_snd.tendsto _).eventually (gt_mem_nhds h7))
-    filter_upwards [h8.filter_mono nhdsWithin_le_nhds, self_mem_nhdsWithin] with r h9 h10
-    exact ⟨⟨h9.1.1.le, h9.1.2.le⟩, h10.2, h9.2.le⟩
-  have hnear' : ∀ {h a₁ a₂ a₀ : ℝ}, a₁ < h → h < a₂ → 0 < a₀ →
-      ∀ᶠ r : ℝ × ℝ in 𝓝[quadrant] (0, h), r.2 ∈ Icc a₁ a₂ ∧ r.1 ∈ Icc 0 a₀ := fun h5 h6 h7 ↦ by
-    have h8 : ∀ᶠ r : ℝ × ℝ in 𝓝 ((0 : ℝ), _), r.2 ∈ Ioo _ _ ∧ r.1 < _ :=
-      ((continuous_snd.tendsto _).eventually (Ioo_mem_nhds h5 h6)).and
-        ((continuous_fst.tendsto _).eventually (gt_mem_nhds h7))
-    filter_upwards [h8.filter_mono nhdsWithin_le_nhds, self_mem_nhdsWithin] with r h9 h10
-    exact ⟨⟨h9.1.1.le, h9.1.2.le⟩, h10.1, h9.2.le⟩
   have hreg : ∀ a : ℝ, 0 < a → a ≠ lam' * b → IsRegular G b J (a, 0) := fun a ha hne ↦ by
     rcases lt_or_gt_of_ne hne with h5 | h5
     · obtain ⟨a', h6, h7⟩ := exists_between h5
       obtain ⟨h₀, C, c, g, hh₀, -, hc, hg, L₀, h8⟩ := hbelow a' (ha.trans h6) h7
       refine ⟨C, c, g, L₀, hc, hg, ?_⟩
-      filter_upwards [hnear (half_lt_self ha) h6 hh₀] with r h9 L _ hL
+      filter_upwards [eventually_near_fst (half_lt_self ha) h6 hh₀] with r h9 L _ hL
       exact .inl ((h8 L hL).2 r.1 ⟨(half_pos ha).trans_le h9.1.1, h9.1.2⟩ r.2 h9.2).hasLowLevels
     · obtain ⟨a', h6, h7⟩ := exists_between h5
       obtain ⟨h₀, g, hh₀, hg, L₀, h8⟩ := habove a' (a + 1) h6 (by linarith)
       refine ⟨0, 1, g, L₀, one_pos, hg, ?_⟩
-      filter_upwards [hnear h7 (lt_add_one a) hh₀] with r h9 L _ hL
+      filter_upwards [eventually_near_fst h7 (lt_add_one a) hh₀] with r h9 L _ hL
       exact .inr (h8 L hL r.1 h9.1 r.2 h9.2)
   have hreg' : ∀ h : ℝ, 0 < h → h ≠ lam' * J → IsRegular G b J (0, h) := fun h hh hne ↦ by
     rcases lt_or_gt_of_ne hne with h5 | h5
     · obtain ⟨h', h6, h7⟩ := exists_between h5
       obtain ⟨a₀, C, c, g, ha₀, -, hc, hg, L₀, h8⟩ := hbelow' h' (hh.trans h6) h7
       refine ⟨C, c, g, L₀, hc, hg, ?_⟩
-      filter_upwards [hnear' (half_lt_self hh) h6 ha₀] with r h9 L _ hL
+      filter_upwards [eventually_near_snd (half_lt_self hh) h6 ha₀] with r h9 L _ hL
       exact .inl ((h8 L hL).2 r.2 ⟨(half_pos hh).trans_le h9.1.1, h9.1.2⟩ r.1 h9.2).hasLowLevels
     · obtain ⟨h', h6, h7⟩ := exists_between h5
       obtain ⟨a₀, g, ha₀, hg, L₀, h8⟩ := habove' h' (h + 1) h6 (by linarith)
       refine ⟨0, 1, g, L₀, one_pos, hg, ?_⟩
-      filter_upwards [hnear' h7 (lt_add_one h) ha₀] with r h9 L _ hL
+      filter_upwards [eventually_near_snd h7 (lt_add_one h) ha₀] with r h9 L _ hL
       exact .inr (h8 L hL r.2 h9.1 r.1 h9.2)
   refine ⟨hbelow, habove, hbelow', habove', fun a ha ↦ ⟨?_, hreg a ha⟩, fun h hh ↦
     ⟨?_, hreg' h hh⟩⟩
   · rintro h5 rfl
-    set x := lam' * b / 2 with hx
-    have hx0 : 0 < x := by positivity
-    obtain ⟨y, hxy, hy0, hy, -⟩ := exists_strong (G := G) b J x
-    obtain ⟨h₀, C, c, g, hh₀, -, hc, hg, L₀, h8⟩ := hbelow x hx0 (half_lt_self ha)
-    obtain ⟨r, ⟨h9, h10⟩, h11⟩ := exists_not_isRegular (G := G) (b := b) (J := J)
-      (S := Icc x y ×ˢ {0}) (isPreconnected_Icc.prod isPreconnected_singleton)
-      (isCompact_Icc.prod isCompact_singleton)
-      (fun p hp ↦ ⟨hx0.le.trans hp.1.1, (mem_singleton_iff.1 hp.2).ge⟩)
-      (p := (x, 0)) (q := (y, 0)) ⟨⟨le_rfl, hxy⟩, rfl⟩ ⟨⟨hxy, le_rfl⟩, rfl⟩
-      ⟨C, c, g, hc, hg, L₀, fun L _ hL ↦
-        ((h8 L hL).2 x ⟨hx0, le_rfl⟩ 0 ⟨le_rfl, hh₀.le⟩).hasLowLevels⟩ hy
-    obtain ⟨r₁, r₂⟩ := r
-    obtain rfl : r₂ = 0 := h10
-    by_cases h12 : r₁ = lam' * b
-    · exact h11 (h12 ▸ h5)
-    · exact h11 (hreg r₁ (hx0.trans_le h9.1) h12)
+    obtain ⟨h₀, C, c, g, hh₀, -, hc, hg, L₀, h8⟩ := hbelow _ (half_pos ha) (half_lt_self ha)
+    exact not_isRegular_fst ha ⟨C, c, g, hc, hg, L₀, fun L _ hL ↦
+      ((h8 L hL).2 _ ⟨half_pos ha, le_rfl⟩ 0 ⟨le_rfl, hh₀.le⟩).hasLowLevels⟩ hreg h5
   · rintro h5 rfl
-    set x := lam' * J / 2 with hx
-    have hx0 : 0 < x := by positivity
-    obtain ⟨y, hxy, hy0, -, hy⟩ := exists_strong (G := G) b J x
-    obtain ⟨a₀, C, c, g, ha₀, -, hc, hg, L₀, h8⟩ := hbelow' x hx0 (half_lt_self hh)
-    obtain ⟨r, ⟨h9, h10⟩, h11⟩ := exists_not_isRegular (G := G) (b := b) (J := J)
-      (S := {0} ×ˢ Icc x y) (isPreconnected_singleton.prod isPreconnected_Icc)
-      (isCompact_singleton.prod isCompact_Icc)
-      (fun p hp ↦ ⟨(mem_singleton_iff.1 hp.1).ge, hx0.le.trans hp.2.1⟩)
-      (p := (0, x)) (q := (0, y)) ⟨rfl, ⟨le_rfl, hxy⟩⟩ ⟨rfl, ⟨hxy, le_rfl⟩⟩
-      ⟨C, c, g, hc, hg, L₀, fun L _ hL ↦
-        ((h8 L hL).2 x ⟨hx0, le_rfl⟩ 0 ⟨le_rfl, ha₀.le⟩).hasLowLevels⟩ hy
-    obtain ⟨r₁, r₂⟩ := r
-    obtain rfl : r₁ = 0 := h9
-    by_cases h12 : r₂ = lam' * J
-    · exact h11 (h12 ▸ h5)
-    · exact h11 (hreg' r₂ (hx0.trans_le h10.1) h12)
+    obtain ⟨a₀, C, c, g, ha₀, -, hc, hg, L₀, h8⟩ := hbelow' _ (half_pos hh) (half_lt_self hh)
+    exact not_isRegular_snd hh ⟨C, c, g, hc, hg, L₀, fun L _ hL ↦
+      ((h8 L hL).2 _ ⟨half_pos hh, le_rfl⟩ 0 ⟨le_rfl, ha₀.le⟩).hasLowLevels⟩ hreg' h5
 
 end LGT.AbelianFields
 

@@ -27,8 +27,6 @@ space-time torus (`LGT.SpaceTime.IsOpenCell`).
 open is the worst one. Without open links in space and without open columns the links in time are
 removed by gauge transformations of the sub-box, and the closed plaquettes are the open bonds of
 Potts clusters with a free boundary. The interior of the sub-box is a part of a large torus.
-
-This file mentions no quantum model; it belongs in QICLean.
 -/
 
 open Finset
@@ -627,6 +625,28 @@ theorem oddsProb_plaqBond {q : BoxPlaq n → ℝ} (hq : HasPottsOdds 2 m B α β
     simp only [h2]
   rw [oddsProb, oddsProb, h1]
 
+/-- More open elements make longer chains of bad cells. -/
+theorem farBad_mono (hm : 0 < m) {y : Fin 3 → ℤ} {N : ℕ} {O O' : Finset (BoxPlaq n ⊕ BoxLink n)}
+    (hO : O ⊆ O') (h : FarBad (IsBad m) CellNear boxCellDist y N O) :
+    FarBad (IsBad m) CellNear boxCellDist y N O' :=
+  h.imp_right fun ⟨z, hz, h2⟩ ↦ ⟨z, hz, h2.mono fun _ ha ↦ ⟨ha.1, ha.2.mono hm hO⟩⟩
+
+/-- A box of cells around a deep cell has a positive extent in time and lies in the large box. -/
+theorem cellLo_lt_cellHi [NeZero m] {y : Fin 3 → ℤ} {K : ℕ} (hy : IsDeepCell n m y K) :
+    cellLo m y K 2 < cellHi m y K 2 ∧ ∀ j, cellHi m y K j ≤ n j := by
+  have hcor := cell_corners hy
+  constructor
+  · have h1 := hcor 2
+    have h3 : (blockSide 2 m 2 : ℤ) * (y 2 - K) < blockSide 2 m 2 * (y 2 + K + 1) :=
+      mul_lt_mul_of_pos_left (by omega) (by exact_mod_cast blockSide_pos (τ := 2) (NeZero.pos m) 2)
+    rw [← h1.1, ← h1.2] at h3
+    exact_mod_cast h3
+  · intro j
+    have h1 := (hcor j).2
+    have h2 := (hy j).2
+    rw [← h1] at h2
+    exact_mod_cast h2
+
 open scoped Classical in
 /-- **Chains of bad cells at one scale, for every outside.** See the module docstring. -/
 theorem mean_farBad_le [NeZero m] (hα : 0 < α) (hβ : 0 < β) {P : BoxPlaq n ⊕ BoxLink n → ℝ}
@@ -641,19 +661,7 @@ theorem mean_farBad_le [NeZero m] (hα : 0 < α) (hβ : 0 < β) {P : BoxPlaq n �
   have hm := NeZero.pos m
   set lo := cellLo m y (2 * N + 1) with hlo
   set hi := cellHi m y (2 * N + 1) with hhi
-  have hcor := cell_corners hy
-  have hside := blockSide_pos (τ := 2) hm
-  have hn' : ∀ j, hi j ≤ n j := fun j ↦ by
-    have h1 := (hcor j).2; have h2 := (hy j).2
-    rw [← h1] at h2
-    exact_mod_cast h2
-  have hτ : lo 2 < hi 2 := by
-    have h1 := hcor 2
-    have h3 : (blockSide 2 m 2 : ℤ) * (y 2 - (2 * N + 1 : ℕ)) <
-        blockSide 2 m 2 * (y 2 + (2 * N + 1 : ℕ) + 1) :=
-      mul_lt_mul_of_pos_left (by omega) (by exact_mod_cast hside 2)
-    rw [← h1.1, ← h1.2] at h3
-    exact_mod_cast h3
+  obtain ⟨hτ, hn'⟩ : lo 2 < hi 2 ∧ ∀ j, hi j ≤ n j := cellLo_lt_cellHi hy
   -- a large torus
   obtain ⟨R, H⟩ := H
   obtain ⟨L, hLn⟩ : ∃ L, ∀ j, n j ≤ L := ⟨univ.sup n, fun j ↦ le_sup (mem_univ j)⟩
@@ -675,9 +683,7 @@ theorem mean_farBad_le [NeZero m] (hα : 0 < α) (hβ : 0 < β) {P : BoxPlaq n �
       if FarBad (IsBad m) CellNear boxCellDist y N O then (1 : ℝ) else 0 := fun O O' hO ↦ by
     beta_reduce
     by_cases h1 : FarBad (IsBad m) CellNear boxCellDist y N O
-    · have h2 : FarBad (IsBad m) CellNear boxCellDist y N O' := h1.imp_right fun ⟨z, hz, h2⟩ ↦
-        ⟨z, hz, h2.mono fun a ha ↦ ⟨ha.1, ha.2.mono hm hO⟩⟩
-      rw [ite_eq_left h1, ite_eq_left h2]
+    · rw [ite_eq_left h1, ite_eq_left (farBad_mono hm hO h1)]
     · rw [ite_eq_right h1]; split_ifs <;> norm_num
   refine (FactorClusters.mean_le_mean (SpinClusters.outerValues_nonneg K hP0 η) hu1
     (SpinClusters.outerValues_mono K (subset_univ η)) hmono).trans ?_

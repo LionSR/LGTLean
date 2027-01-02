@@ -30,8 +30,6 @@ Hamiltonian.
 
 Only the ground state enters, and not the traces of `e^{tM}` as in `LGTLean/Net/TraceLevels.lean`
 and `LGTLean/Net/LevelVariance.lean`. So nothing has to be known on the number of all states.
-
-This file mentions no gauge theory and belongs in QICLean.
 -/
 
 open Finset Matrix Filter Topology

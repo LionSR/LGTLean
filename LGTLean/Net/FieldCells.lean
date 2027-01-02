@@ -31,8 +31,6 @@ one and one coordinate is the same.
 
 This is the counterpart, for the couplings where the dual clusters have an infinite cluster, of the
 good shells in `LGTLean/Net/GoodShell.lean`.
-
-This file mentions no quantum model; it belongs in QICLean.
 -/
 
 open Finset

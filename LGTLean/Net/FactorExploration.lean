@@ -24,8 +24,6 @@ and let `p = p'` outside of `T O`, for all `O`.
 *Proof.* Given the explored set `T` and the open elements in it, the open elements outside of `T`
 have the law of independent elements with the factor `f`, on the condition that the exploration
 ends with `T`. This condition is decreasing, and the inequality of Holley applies.
-
-The file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open Finset

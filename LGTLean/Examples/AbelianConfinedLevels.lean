@@ -36,10 +36,6 @@ of large order it is `LGT.AbelianPotts.exists_badDecays`.
 open Finset Matrix Filter Topology
 open scoped Matrix.Norms.Operator
 
-set_option linter.unusedDecidableInType false
-set_option linter.unusedFintypeInType false
-set_option linter.unusedSectionVars false
-
 noncomputable section
 
 namespace LGT.AbelianFields

@@ -27,8 +27,6 @@ the ground state. Take `k` independent copies `x = (x_1, …, x_k)`.
 For `n` phases and `n + 1` copies two of the copies are in the same phase, and an exchange of these
 two at times before a surface where this is so gives the decay. No phase has to be singled out, and
 nothing has to be known on their probabilities. `C_F` may depend on the volume.
-
-This file mentions no gauge theory and belongs in QICLean.
 -/
 
 open Finset Matrix Filter Topology

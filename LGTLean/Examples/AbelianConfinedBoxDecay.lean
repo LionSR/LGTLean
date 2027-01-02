@@ -358,6 +358,66 @@ theorem fixed_sub_free_le (ha : 0 < a) (hb : 0 < b) (hJ : 0 < J) (hs : 0 ≤ s) 
     exact h1.trans (mul_le_mul_of_nonneg_left (by linarith) hW0)
   exact ⟨h5.trans (mul_le_of_le_one_right (hw ▸ hW0) h4), fun _ ↦ h5⟩
 
+omit [AddCommGroup B] [Finite B] in
+/-- The probabilities with a fixed surface lie between 0 and 1. -/
+theorem fixedProb_mem (hq : (1 : ℝ) ≤ Nat.card B) (ha : 0 < a) (hb : 0 < b) (hJ : 0 < J)
+    (hs : 0 ≤ s) (hm : 0 < m) (e : BoxPlaq n ⊕ BoxLink n) :
+    0 ≤ fixedProb n (Nat.card B) a b J s m e ∧ fixedProb n (Nat.card B) a b J s m e ≤ 1 := by
+  have hP := cellProb_mem (n := n) hq ha hb hJ hs hm e
+  unfold fixedProb
+  split_ifs
+  exacts [⟨zero_le_one, le_rfl⟩, ⟨hP.1, hP.2.le⟩]
+
+open scoped Classical in
+/-- Chains of bad cells at one scale around a deep cell, for every outside and with a fixed
+surface. -/
+theorem mean_farBad_fixed_le [NeZero m] (hq : (1 : ℝ) ≤ Nat.card B) (ha : 0 < a) (hb : 0 < b)
+    (hJ : 0 < J) (hs : 0 ≤ s) {C c : ℝ} (hdec : CellDecay B m a b C c) {N : ℕ} {y : Fin 3 → ℤ}
+    (hy : IsDeepCell n m y (2 * N + 1)) (η : Finset (BoxPlaq n ⊕ BoxLink n)) :
+    FactorClusters.mean (groupFactor n B) (outerValues (innerCells n (cellLo m y (2 * N + 1))
+      (cellHi m y (2 * N + 1))) (fixedProb n (Nat.card B) a b J s m) η) (fun O ↦
+        if BadChains.FarBad (IsBad m) CellNear boxCellDist y N O then 1 else 0) ≤
+      2 * (3 * (2 * (2 * N + 1 : ℕ) + 2) ^ 3 * s + (2 * (2 * N + 1 : ℕ) + 2) ^ 3 *
+        Real.exp (-(J / (Nat.card B + J) * (2 * (2 * N + 1) + 1 : ℕ)))) +
+          C * Real.exp (-(c * N)) := by
+  have hm := NeZero.pos m
+  have hF := fixedProb_mem (n := n) (B := B) hq ha hb hJ hs hm
+  have hodds : HasPottsOdds 2 m B a b fun p ↦ fixedProb n (Nat.card B) a b J s m (.inl p) := by
+    have h3 : (fun p : BoxPlaq n ↦ fixedProb n (Nat.card B) a b J s m (.inl p)) =
+        fun p ↦ cellProb n (Nat.card B) a b J s m (.inl p) := funext fun p ↦ ite_eq_right id
+    rw [h3]
+    exact hasPottsOdds ha hb hJ hs hm
+  have h3 := mean_farBad_le (B := B) ha hb (fun e ↦ (hF e).1) (fun e ↦ (hF e).2) (α := a)
+    (β := b) (C := C) (c := c) hodds hdec hy η
+  have h4 := columnBound_cell_le (a := a) (b := b) hq hJ hs hm hy
+  rw [columnBound_congr (p := fixedProb n (Nat.card B) a b J s m)
+    (p' := cellProb n (Nat.card B) a b J s m) fun l hl ↦ ite_eq_right fun ⟨j, hj, hl'⟩ ↦ by
+      have h5 := hl.2 j hj
+      have h6 : cellHi m y (2 * N + 1) j ≤ n j := by
+        have h7 := (hy j).2
+        rw [← (cell_corners hy j).2] at h7
+        exact_mod_cast h7
+      omega] at h3
+  linarith
+
+/-- A length `d > L + D` is at least `k + 1` and at most `k + 2` steps of the length `L` more than
+`D`, for one `k`. -/
+theorem exists_steps {L D d : ℝ} (hL : 0 < L) (h : L + D < d) :
+    ∃ k : ℕ, L * (k + 1) + D < d ∧ d ≤ L * (k + 2) + D := by
+  have h4 : 1 < (d - D) / L := by rw [lt_div_iff₀ hL]; linarith
+  obtain ⟨k, hk⟩ : ∃ k, ⌈(d - D) / L⌉₊ = k + 2 := by
+    have h5 := Nat.lt_ceil.2 (show ((1 : ℕ) : ℝ) < (d - D) / L by exact_mod_cast h4)
+    exact ⟨_, (Nat.sub_add_cancel h5).symm⟩
+  refine ⟨k, ?_, ?_⟩
+  · have h5 : ((k + 1 : ℕ) : ℝ) < (d - D) / L := Nat.lt_ceil.1 (by omega)
+    rw [lt_div_iff₀ hL] at h5
+    push_cast at h5
+    linarith
+  · have h5 := Nat.le_ceil ((d - D) / L)
+    rw [hk, div_le_iff₀ hL] at h5
+    push_cast at h5
+    linarith
+
 /-- **The influence of the surface of a box on an element decays exponentially with the distance**,
 if chains of bad cells of the dual clusters decay: for all couplings `a ≥ a'` and all
 `0 ≤ s ≤ h₀`, with the same constants, for all numbers `m` of time steps with this decay. -/
@@ -411,22 +471,7 @@ theorem exists_confinedCellDecay {a' C c : ℝ} (ha' : 0 < a') (hb : 0 < b) (hJ 
       _ = _ := by ring
   push Not at hsmall
   -- the number of the separated cells
-  obtain ⟨k, hk1, hk2⟩ : ∃ k : ℕ, (L * (k + 1) + 2 * N + 5 : ℝ) < d ∧
-      d ≤ L * (k + 2) + 2 * N + 5 := by
-    have h3 : 0 < (d - (2 * N + 5)) / L := div_pos (by linarith) hLr
-    have h4 : 1 < (d - (2 * N + 5)) / L := by rw [lt_div_iff₀ hLr]; linarith
-    obtain ⟨k, hk⟩ : ∃ k, ⌈(d - (2 * N + 5)) / L⌉₊ = k + 2 := by
-      have h5 := Nat.lt_ceil.2 (show ((1 : ℕ) : ℝ) < (d - (2 * N + 5)) / L by exact_mod_cast h4)
-      exact ⟨_, (Nat.sub_add_cancel h5).symm⟩
-    refine ⟨k, ?_, ?_⟩
-    · have h5 : ((k + 1 : ℕ) : ℝ) < (d - (2 * N + 5)) / L := Nat.lt_ceil.1 (by omega)
-      rw [lt_div_iff₀ hLr] at h5
-      push_cast at h5
-      linarith
-    · have h5 := Nat.le_ceil ((d - (2 * N + 5)) / L)
-      rw [hk, div_le_iff₀ hLr] at h5
-      push_cast at h5
-      linarith
+  obtain ⟨k, hk1, hk2⟩ := exists_steps (D := 2 * N + 5) hLr (by linarith)
   have hdeep : IsDeep 2 m (cellCorner i) (L * (k + 1) + 2 * N + 3 + 2) :=
     (lt_depth_iff hm).1 (by push_cast; linarith)
   have hbd : ¬IsBoundaryCell i := fun hb' ↦ by
@@ -442,38 +487,18 @@ theorem exists_confinedCellDecay {a' C c : ℝ} (ha' : 0 < a') (hb : 0 < b) (hJ 
   set v : ℝ := 2 * (3 * (2 * (2 * N + 1 : ℕ) + 2) ^ 3 * s + (2 * (2 * N + 1 : ℕ) + 2) ^ 3 *
     Real.exp (-(J / (Nat.card B + J) * (2 * (2 * N + 1) + 1 : ℕ)))) + C * Real.exp (-(c * N))
     with hv
-  have hF1 : ∀ e, fixedProb n (Nat.card B) a b J s m e ≤ 1 := fun e ↦ by
-    unfold fixedProb; split_ifs; exacts [le_rfl, (hP e).2.le]
-  have hF0 : ∀ e, 0 ≤ fixedProb n (Nat.card B) a b J s m e := fun e ↦ by
-    unfold fixedProb; split_ifs; exacts [zero_le_one, (hP e).1]
-  have hodds : HasPottsOdds 2 m B a b fun p ↦ fixedProb n (Nat.card B) a b J s m (.inl p) := by
-    have h3 : (fun p : BoxPlaq n ↦ fixedProb n (Nat.card B) a b J s m (.inl p)) =
-        fun p ↦ cellProb n (Nat.card B) a b J s m (.inl p) := funext fun p ↦ ite_eq_right id
-    rw [h3]
-    exact hasPottsOdds ha0 hb hJ hs.1 hm
+  have hF := fixedProb_mem (n := n) (B := B) hq ha0 hb hJ hs.1 hm
   have hone : ∀ y, IsDeepCell n m y (2 * N + 1) → ∀ η,
       FactorClusters.mean (groupFactor n B) (outerValues (innerCells n (cellLo m y (2 * N + 1))
         (cellHi m y (2 * N + 1))) (fixedProb n (Nat.card B) a b J s m) η) (fun O ↦
           if BadChains.FarBad (IsBad m) CellNear boxCellDist y N O then 1 else 0) ≤ v :=
-    fun y hy η ↦ by
-      have h3 := mean_farBad_le (B := B) ha0 hb hF0 hF1 (α := a) (β := b) (C := C) (c := c)
-        hodds (hdec.mono ha' ha hb) hy η
-      have h4 := columnBound_cell_le (a := a) (b := b) hq hJ hs.1 hm hy
-      rw [columnBound_congr (p := fixedProb n (Nat.card B) a b J s m)
-        (p' := cellProb n (Nat.card B) a b J s m) fun l hl ↦ ite_eq_right fun ⟨j, hj, hl'⟩ ↦ by
-          have h5 := hl.2 j hj
-          have h6 : cellHi m y (2 * N + 1) j ≤ n j := by
-            have h7 := (hy j).2
-            rw [← (cell_corners hy j).2] at h7
-            exact_mod_cast h7
-          omega] at h3
-      linarith
+    fun y hy η ↦ mean_farBad_fixed_le hq ha0 hb hJ hs.1 (hdec.mono ha' ha hb) hy η
   have hv0 : 0 ≤ v := by
     have h3 := hone y (hy.of_dist (k := 0) (boxCellDist_self y).le (by omega)) ∅
-    refine le_trans (mean_nonneg _ (SpinClusters.outerValues_nonneg _ hF0 _)
-      (SpinClusters.outerValues_le_one _ hF1 _) fun O ↦ ?_) h3
+    refine le_trans (mean_nonneg _ (SpinClusters.outerValues_nonneg _ (fun e ↦ (hF e).1) _)
+      (SpinClusters.outerValues_le_one _ (fun e ↦ (hF e).2) _) fun O ↦ ?_) h3
     split_ifs <;> norm_num
-  have h3 := mean_isNearOuter_le (B := B) hm hF0 hF1 hv0 hone hiy hy
+  have h3 := mean_isNearOuter_le (B := B) hm (fun e ↦ (hF e).1) (fun e ↦ (hF e).2) hv0 hone hiy hy
   set Δ : ℕ := (4 * (4 * N + 3) + 1) ^ 3 with hΔ
   have hΔ1 : (1 : ℝ) ≤ Δ := by rw [hΔ]; exact_mod_cast Nat.one_le_pow _ _ (by omega)
   have h4 : ((A * Δ ^ k : ℕ) : ℝ) * v ^ (k + 1) ≤ A * Real.exp (-1) ^ (k + 1) := by

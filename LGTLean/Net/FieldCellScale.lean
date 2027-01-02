@@ -18,8 +18,6 @@ elements outside are open.
   outsides.
 * `LGT.CubicCells.mean_all_le_pow`: **events in disjoint sets of elements**, each with probability
   at most `v` for every outside of its set, hold together with probability at most `v ^ k`.
-
-This file mentions no quantum model; it belongs in QICLean.
 -/
 
 open Finset
